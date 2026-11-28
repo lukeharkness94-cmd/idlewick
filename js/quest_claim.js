@@ -32,22 +32,24 @@ const tiles = q => {
   const r = q.reward || {}, out = [];
   if(q.guild)out.push({cls:'guild',art:DQ.artImage('skill',q.guild,64),n:0,label:q.guildTier==='welcome'?'Guild membership seal':D.MASTERY_GUILDS[q.guild].title+' · title & specialist seal',col:D.SK[q.guild].col});
   if (q.unlocks && D.SK[q.unlocks]) out.push({ cls: 'unlock', art: DQ.artImage ? DQ.artImage('skill', q.unlocks, 64) : ico(q.unlocks), n: 0, label: `Learned ${D.SK[q.unlocks].name}`, col: D.SK[q.unlocks].col });
-  for (const [k, v] of Object.entries(r.xp || {})) if (D.SK[k]) out.push({ art: DQ.artImage ? DQ.artImage('skill', k, 64) : ico(k), n: v, unit: ' XP', label: D.SK[k].name, col: D.SK[k].col });
-  if (r.coins) out.push({ art: `<span class="qr-coin">${ico('coin')}</span>`, n: r.coins, unit: '', label: 'coins', col: '#f3d58a' });
-  for (const [k, v] of Object.entries(r.items || {})) if (D.ITEMS[k]) out.push({ art: DQ.itemIco(D.ITEMS[k]), n: v, unit: '×', pre: true, label: D.ITEMS[k].name, col: D.ITEMS[k].col || '#c8b890' });
+  for (const [k, v] of Object.entries(r.xp || {})) if (D.SK[k]) out.push({ rw: 'xp:' + k, art: DQ.artImage ? DQ.artImage('skill', k, 64) : ico(k), n: v, unit: ' XP', label: D.SK[k].name, col: D.SK[k].col });
+  if (r.coins) out.push({ rw: 'coins', art: `<span class="qr-coin">${ico('coin')}</span>`, n: r.coins, unit: '', label: 'coins', col: '#f3d58a' });
+  for (const [k, v] of Object.entries(r.items || {})) if (D.ITEMS[k]) out.push({ rw: 'item:' + k, art: DQ.itemIco(D.ITEMS[k]), n: v, unit: '×', pre: true, label: D.ITEMS[k].name, col: D.ITEMS[k].col || '#c8b890' });
   return out;
 };
 const html = () => {
   const q = D.QM[reveal.id]; if (!q) return '';
   const list = tiles(q), calm = S().settings.reduceFx;
   return `<section style="${reveal.height ? `height:${reveal.height}px;min-height:${reveal.height}px` : ''}" class="panel quest-reveal ${calm ? 'calm' : ''}" aria-live="polite"><div class="qrv-head">${DQ.folkPortrait ? DQ.folkPortrait(q.giver, 96, 'qrv-face') : ''}<div><span class="k">Quest complete</span><h2>${esc(q.name)}</h2><p class="qrv-thanks">${esc(q.giver)}: “${esc(DQ.questThanks?DQ.questThanks(q):q.thanks||'Thank you.')}”</p></div></div>
-    <div class="qrv-tiles">${list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '✦'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
+    <div class="qrv-tiles">${list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '✦'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
     <div class="quest-actions"><button class="btn primary" data-do="qrevealdone">Continue</button></div></section>`;
 };
 /* amounts count up after each tile has popped in; driven by elapsed time */
 const animate = () => {
   if (S().settings.reduceFx) return;
-  const start = performance.now(), STAGGER = 160, POP = 260, COUNT = 700;
+  /* the tiles' pop and stagger come from polish stage 3's table (js/travel_rules.js): each reward leaves as its tile pops */
+  const RT = (DQ.TRAVEL && DQ.TRAVEL.T.reward) || { pop: .26, stagger: .16 };
+  const start = performance.now(), STAGGER = RT.stagger * 1000, POP = RT.pop * 1000, COUNT = 700;
   const step = (dt, now) => { /* on the shared animation clock (util.js); returning false ends it */
     const els = document.querySelectorAll('.quest-reveal [data-count]'); if (!els.length || !reveal) return false;
     let busy = false;

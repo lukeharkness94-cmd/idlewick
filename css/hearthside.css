@@ -1506,3 +1506,18 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 /* figures inside buttons and tabs ("Beginner 1-19", "11/40") stay in the button's pixel label face and size; the food
    chip and the pinned quest keep Vollkorn counts (rules above) */
 :root.type-hearthside:not(.type-classic) :is(button:not(.food-tile,.pinchip),.btn,.tab,.stab) .mono{font-family:var(--f-ui)!important;font-weight:400!important;font-size:inherit}
+/* ---------- Things show where they go (polish stage 3, 28 Nov 2026; js/travel.js, timings in js/travel_rules.js) ----------
+   Items in flight between where they were and where they are kept (the paper doll, the pack, the bank, the purse), at a
+   whole-number scale of their drawn size; a place waiting for what is flying into it shows empty until it lands; a
+   stack that went fades where it stood. Under calm and reduced motion none of it shows (the end state stands). */
+.lw-travel{position:fixed;z-index:9000;pointer-events:none;display:flex;align-items:center;gap:2px;filter:drop-shadow(0 3px 5px #0006)}
+.lw-travel img{display:block;image-rendering:pixelated}
+.lw-travel .ic{display:block;width:16px;height:16px;color:var(--brass-hi)}
+.lw-travel b{font:700 14px var(--f-body);color:#fff;background:rgba(22,17,12,.82);border-radius:var(--r-info);padding:0 5px;margin-left:-6px;align-self:flex-end}
+.lw-await :is(img,.ic,.pxi){opacity:0}
+html.calm .lw-travel{display:none}
+html.calm .lw-await :is(img,.ic,.pxi){opacity:1}
+@media (prefers-reduced-motion:reduce){.lw-travel{display:none}.lw-await :is(img,.ic,.pxi){opacity:1}}
+#lw-travel-layer{position:fixed;inset:0;z-index:9000;pointer-events:none;contain:layout style;overflow:visible}
+.lw-travel:is([data-k="idle"]){display:none}.lw-travel:is([data-k="img"],[data-k="ghost"]) .lw-tx-ic,.lw-travel[data-k="ic"] img,.lw-travel:is([data-k="ghost"],[data-n=""]) b{display:none}
+.lw-travel[data-k="ghost"]{filter:none}

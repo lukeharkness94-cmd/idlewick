@@ -108,3 +108,14 @@ rules each stage adds; docs/rules-history.md has the decision.
   fire (flare, sparks, crackle), mantel clock (wound to your hour, tick, tock, chime), candle (up, down) and the
   sleeper on the rug (a pat by kind; the companion's body keeps its pen); each town's bell post (its own D.TOWN_BELLS
   bell), passers-by (a wave and a hello for the hour) and yard animals; the farm's crows; a beast at the ranch.
+- Stage 3, things show where they go ("Things show where they go"): `js/travel_rules.js` (timings table, pure decisions),
+  `js/travel.js` (drawing and wiring), `tests/polish-travel.cjs`. Equipping flies the item from its tile (or the bank,
+  the shop, the item sheet) into its slot on the paper doll, which waits empty and settles as it lands; unequipping or a
+  swap flies the old one back to the pack; deposits, withdrawals and Bank all fly between pack and bank (a short stream,
+  at most 8, the rest merged); a sale flies the item to the purse beside stage 1's coins; harvests and produce fly to
+  the pack and seeds into their plots; a quest's rewards leave their reveal tiles for the purse, the pack and the rail;
+  restoration deliveries fly to the site's sign. The material sound lands with the first arrival. Quests, choice cards,
+  backpack and bank tiles, plots, pens and the field guide glide to their new places (FLIP with stable keys), a new
+  stack rises in, one that went fades where it stood, and focus and scroll survive. Changing figures turn over (up to
+  three steps) or count (more): quest objectives, requirement tiles, stacks, rail levels, the guide's counts and the
+  purse, which counts down on spends in a third of a second.

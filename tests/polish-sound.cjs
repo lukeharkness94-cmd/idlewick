@@ -97,22 +97,26 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.evaluate(() => DQ.setMuted(false)); await p.waitForTimeout(300);
 
     /* ---- item sounds ---- */
+    /* a move made with the page's own buttons flies the item to where it is kept and its sound lands with the arrival
+       (polish stage 3, js/travel.js; T.flight up to 0.7 s), so those wait for the landing (LAND); a move made in code,
+       with no flight, still sounds at once */
+    const LAND = 900;
     const setup = await p.evaluate(() => { const S = DQ.S, ids = ['bronze_sword', 'leather_vest', 'ring_sapphire', 'shrimp', 'log_oak', 'potion_heal', 'robe_apprentice_body']; ids.forEach(id => DQ.give(id, 2));
       DQ.go('character'); return ids.every(id => DQ.have(id) >= 2); });
     assert.ok(setup, 'fixture: two of each test item in the pack');
     await p.waitForTimeout(300);
-    d = await diff(() => DQ.ui.DO.equip('leather_vest')); assert.deepEqual(only(d, 'mat_'), { mat_leather: 1 }, 'equipping a leather body creaks once: ' + JSON.stringify(d)); assert.ok(!d.equip, 'and the old equip thump does not double it');
+    d = await diff(() => DQ.ui.DO.equip('leather_vest'), null, LAND); assert.deepEqual(only(d, 'mat_'), { mat_leather: 1 }, 'equipping a leather body creaks once: ' + JSON.stringify(d)); assert.ok(!d.equip, 'and the old equip thump does not double it');
     await p.waitForTimeout(150);
-    d = await diff(() => DQ.ui.DO.equip('ring_sapphire')); assert.deepEqual(only(d, 'mat_'), { mat_gem: 1 }, 'a ring ticks like glass');
+    d = await diff(() => DQ.ui.DO.equip('ring_sapphire'), null, LAND); assert.deepEqual(only(d, 'mat_'), { mat_gem: 1 }, 'a ring ticks like glass');
     await p.waitForTimeout(150);
-    d = await diff(() => DQ.ui.DO.unequip('body')); assert.deepEqual(only(d, 'mat_'), { mat_leather: 1 }, 'unequipping sounds by what comes off');
+    d = await diff(() => DQ.ui.DO.unequip('body'), null, LAND); assert.deepEqual(only(d, 'mat_'), { mat_leather: 1 }, 'unequipping sounds by what comes off');
     await p.waitForTimeout(150);
-    d = await diff(() => DQ.ui.DO.deposit('potion_heal', 1)); assert.deepEqual(only(d, 'mat_'), { mat_potion: 1 }, 'a potion to the bank clinks and sloshes'); assert.ok(!d.tab, 'no extra tab blip');
+    d = await diff(() => DQ.ui.DO.deposit('potion_heal', 1), null, LAND); assert.deepEqual(only(d, 'mat_'), { mat_potion: 1 }, 'a potion to the bank clinks and sloshes'); assert.ok(!d.tab, 'no extra tab blip');
     await p.waitForTimeout(150);
-    d = await diff(() => DQ.ui.DO.withdraw('potion_heal', 'all')); assert.deepEqual(only(d, 'mat_'), { mat_potion: 1 }, 'and back');
+    d = await diff(() => DQ.ui.DO.withdraw('potion_heal', 'all'), null, LAND); assert.deepEqual(only(d, 'mat_'), { mat_potion: 1 }, 'and back');
     await p.waitForTimeout(150);
     const stats0 = await p.evaluate(() => DQ.itemSoundStats());
-    d = await diff(() => DQ.ui.DO.depositall()); const stats1 = await p.evaluate(() => DQ.itemSoundStats());
+    d = await diff(() => DQ.ui.DO.depositall(), null, LAND); const stats1 = await p.evaluate(() => DQ.itemSoundStats());
     assert.ok(stats1.queued - stats0.queued >= 5, 'bank everything moves many items: ' + (stats1.queued - stats0.queued));
     assert.equal(Object.values(only(d, 'mat_')).reduce((a, n) => a + n, 0), 1, 'Bank everything makes one sound: ' + JSON.stringify(d));
     assert.equal(stats1.flushed - stats0.flushed, 1, 'debounced into one');

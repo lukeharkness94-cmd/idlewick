@@ -6231,6 +6231,21 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 /* figures inside buttons and tabs ("Beginner 1-19", "11/40") stay in the button's pixel label face and size; the food
    chip and the pinned quest keep Vollkorn counts (rules above) */
 :root.type-hearthside:not(.type-classic) :is(button:not(.food-tile,.pinchip),.btn,.tab,.stab) .mono{font-family:var(--f-ui)!important;font-weight:400!important;font-size:inherit}
+/* ---------- Things show where they go (polish stage 3, 28 Nov 2026; js/travel.js, timings in js/travel_rules.js) ----------
+   Items in flight between where they were and where they are kept (the paper doll, the pack, the bank, the purse), at a
+   whole-number scale of their drawn size; a place waiting for what is flying into it shows empty until it lands; a
+   stack that went fades where it stood. Under calm and reduced motion none of it shows (the end state stands). */
+.lw-travel{position:fixed;z-index:9000;pointer-events:none;display:flex;align-items:center;gap:2px;filter:drop-shadow(0 3px 5px #0006)}
+.lw-travel img{display:block;image-rendering:pixelated}
+.lw-travel .ic{display:block;width:16px;height:16px;color:var(--brass-hi)}
+.lw-travel b{font:700 14px var(--f-body);color:#fff;background:rgba(22,17,12,.82);border-radius:var(--r-info);padding:0 5px;margin-left:-6px;align-self:flex-end}
+.lw-await :is(img,.ic,.pxi){opacity:0}
+html.calm .lw-travel{display:none}
+html.calm .lw-await :is(img,.ic,.pxi){opacity:1}
+@media (prefers-reduced-motion:reduce){.lw-travel{display:none}.lw-await :is(img,.ic,.pxi){opacity:1}}
+#lw-travel-layer{position:fixed;inset:0;z-index:9000;pointer-events:none;contain:layout style;overflow:visible}
+.lw-travel:is([data-k="idle"]){display:none}.lw-travel:is([data-k="img"],[data-k="ghost"]) .lw-tx-ic,.lw-travel[data-k="ic"] img,.lw-travel:is([data-k="ghost"],[data-n=""]) b{display:none}
+.lw-travel[data-k="ghost"]{filter:none}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -15784,6 +15799,168 @@ const gate = ({ sim = false, forecasting = false, hidden = false, calm = false }
 
 DQ.POKE = { T, rate, HELLO, dayPart, greeting, voiceOf, beastVoice, animalAnswer, ANIMAL_LABEL, fireLevel, sparks, clockHands, CLOCK_STOPPED, clockShown,
   lampNext, lampLabel, lampAt, bellTilt, BELLS, CROWS, crowAt, HEARTH, BELL_SPOT, CROW_SPOT, fitTargets, gate };
+})();
+
+</script>
+<script>
+/* Idlewick: things show where they go, the rules (polish stage 3, owner 28 Nov 2026: "Things show where they go";
+   docs/polish-pass.md). Objects keep their identity on screen: something that moves between lists glides there,
+   something gained travels to where it is stored, and a changing value counts from its old figure.
+   This file is only the timings table (seconds, read by the picture and the sound alike) and the decisions, as pure
+   functions: no DOM, no audio, no Math.random, nothing read from or written to the save, so Node can test them
+   (tests/polish-travel.cjs). js/travel.js draws and wires what these decide. */
+(() => {
+const DQ = window.DQ;
+
+/* ---------- the timings, in seconds ---------- */
+const T = {
+  /* interface motion: a list that reorders glides to its new places, a stack that appears fades and rises in, one that
+     goes fades where it stood, the slot or tile something lands in settles; ease-out, about a quarter second, no bounce */
+  ui: .25,
+  glide: { dur: .25, min: 2 },
+  appear: .22, leave: .22, settle: .25,
+  /* flights: an item from where it was to where it is kept (0.35 to 0.7 s); a burst leaves one after another, at most
+     cap at once (Bank all is a short stream, never one flight per item), and never more than live in the air */
+  flight: { equip: .45, back: .45, bank: .5, sale: .45, reward: .6, deliver: .6, farm: .5, stagger: .06, cap: 8, live: 12 },
+  /* the item's material sound (js/audio.js DQ.itemSound) lands with the first flight's arrival */
+  sound: { at: 'land' },
+  /* a changing figure: up to turnMax steps turn over one by one (the new figure rises in), more count up with an
+     ease-out that takes longer for a bigger change; a spend counts down quickly so a price is never in doubt */
+  count: { step: .14, turnMax: 3, min: .35, max: .9, perDecade: .15, spend: .35, frames: 12 },
+  /* a quest's rewards (js/quest_claim.js): each tile pops in after the one before, and its reward leaves for where it
+     goes as it pops */
+  reward: { pop: .26, stagger: .16, coins: 3 },
+  /* restoration deliveries: at most this many items fly to the site's sign */
+  deliver: { cap: 6 },
+  /* time away is reported by the redraws that follow it: for this long after a catch-up nothing moves */
+  offline: 1
+};
+const EASE = 'cubic-bezier(.16,1,.3,1)'; /* ease-out, no overshoot */
+const ARC = 'cubic-bezier(.45,.05,.35,1)';
+
+/* ---------- when an effect may play ---------- */
+/* drop: nothing at all (a simulation, a forecast, time away, a hidden window); still: the end state at once, nothing
+   moves (Reduce effects, the device's reduced motion, or a pop-up over the page); show: play it */
+const gate = ({ sim = false, forecasting = false, hidden = false, offline = false, calm = false, popup = false } = {}) => {
+  if (sim || forecasting || hidden || offline) return 'drop';
+  return calm || popup ? 'still' : 'show';
+};
+
+/* ---------- where things went ---------- */
+/* before and after: { inv, bank, equip, ammo } as plain counts. The result lists every item that changed place, as
+   { id, n, from, to } with places 'pack', 'bank', 'slot:<slot>', 'origin' (it came from the thing you acted on: a
+   plot, a pen, a quest) and 'sink' (it left for the thing you acted on: a sale, a planted plot, a site). Equipment
+   arrivals take from the pack first, then the bank; what leaves a slot goes back to the pack (or the bank when only
+   the bank grew). */
+const slotsOf = s => { const o = {}; for (const [k, v] of Object.entries((s && s.equip) || {})) if (v && k !== 'ammo') o[k] = v; if (s && s.ammo && s.ammo.id && s.ammo.n > 0) o.ammo = s.ammo.id; return o; };
+const moves = (before = {}, after = {}) => {
+  const out = [], inv = {}, bank = {};
+  const ids = new Set([...Object.keys(before.inv || {}), ...Object.keys(after.inv || {}), ...Object.keys(before.bank || {}), ...Object.keys(after.bank || {})]);
+  for (const id of ids) { inv[id] = ((after.inv || {})[id] || 0) - ((before.inv || {})[id] || 0); bank[id] = ((after.bank || {})[id] || 0) - ((before.bank || {})[id] || 0); }
+  const s0 = slotsOf(before), s1 = slotsOf(after), ammoN = s => (s && s.ammo && s.ammo.n) || 0;
+  const take = (id, n, store) => { const d = store[id] || 0; if (d < 0) { const k = Math.min(n, -d); store[id] = d + k; return k; } return 0; };
+  const put = (id, n, store) => { const d = store[id] || 0; if (d > 0) { const k = Math.min(n, d); store[id] = d - k; return k; } return 0; };
+  for (const slot of new Set([...Object.keys(s0), ...Object.keys(s1)])) {
+    const a = s0[slot], b = s1[slot];
+    /* the old item leaves its slot first, so a swap reads: new one in, old one back */
+    if (a && a !== b) { const n = slot === 'ammo' ? Math.max(1, ammoN(before)) : 1, p = put(a, n, inv), q = p < n ? put(a, n - p, bank) : 0;
+      out.push({ id: a, n, from: 'slot:' + slot, to: p || !q ? 'pack' : 'bank' }); }
+    if (b && a !== b) { const n = slot === 'ammo' ? Math.max(1, ammoN(after)) : 1, p = take(b, n, inv), q = p < n ? take(b, n - p, bank) : 0;
+      out.unshift({ id: b, n, from: p ? 'pack' : q ? 'bank' : 'origin', to: 'slot:' + slot }); }
+    else if (b && a === b && slot === 'ammo' && ammoN(after) > ammoN(before)) { const n = ammoN(after) - ammoN(before); const p = take(b, n, inv); out.push({ id: b, n, from: p ? 'pack' : 'bank', to: 'slot:ammo' }); }
+  }
+  for (const id of ids) {
+    const di = inv[id] || 0, db = bank[id] || 0;
+    if (di < 0 && db > 0) { const n = Math.min(-di, db); out.push({ id, n, from: 'pack', to: 'bank' }); inv[id] += n; bank[id] -= n; }
+    else if (di > 0 && db < 0) { const n = Math.min(di, -db); out.push({ id, n, from: 'bank', to: 'pack' }); inv[id] -= n; bank[id] += n; }
+    if (inv[id] > 0) out.push({ id, n: inv[id], from: 'origin', to: 'pack' });
+    if (inv[id] < 0) out.push({ id, n: -inv[id], from: 'pack', to: 'sink' });
+    if (bank[id] > 0) out.push({ id, n: bank[id], from: 'origin', to: 'bank' });
+    if (bank[id] < 0) out.push({ id, n: -bank[id], from: 'bank', to: 'sink' });
+  }
+  return out;
+};
+/* which flight time a move takes */
+const flightKind = m => m.to.startsWith('slot:') ? 'equip' : m.from.startsWith('slot:') ? 'back' : m.to === 'sink' && m.sale ? 'sale' : (m.from === 'pack' && m.to === 'bank') || (m.from === 'bank' && m.to === 'pack') ? 'bank' : 'reward';
+
+/* ---------- bursts ---------- */
+/* many moves become a short stream: the same item on the same route merges, equipment goes first, then the biggest
+   amounts; at most cap fly, one stagger apart; the rest arrive without a flight (merged: how many items that is) */
+const burst = (list, { cap = T.flight.cap, stagger = T.flight.stagger, live = 0 } = {}) => {
+  const by = new Map();
+  for (const m of list || []) { const k = m.id + '|' + m.from + '|' + m.to; if (by.has(k)) by.get(k).n += m.n; else by.set(k, { ...m }); }
+  const rank = m => (m.to.startsWith('slot:') ? 0 : m.from.startsWith('slot:') ? 1 : 2);
+  const all = [...by.values()].map((m, i) => ({ m, i })).sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i).map(x => x.m);
+  const room = Math.max(0, Math.min(cap, T.flight.live - live));
+  const flights = all.slice(0, room).map((m, i) => ({ ...m, delay: +(i * stagger).toFixed(3), dur: T.flight[flightKind(m)] || T.flight.reward }));
+  return { flights, merged: all.slice(room).reduce((a, m) => a + m.n, 0), total: all.length };
+};
+/* when the last flight of a burst lands (seconds), and the first */
+const landing = flights => (flights || []).reduce((a, f) => ({ first: Math.min(a.first, f.delay + f.dur), last: Math.max(a.last, f.delay + f.dur) }), { first: Infinity, last: 0 });
+
+/* ---------- the path of a flight: a lift, then down into place (page pixels, no scale: the art keeps its size) ---------- */
+const arc = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, lift = Math.min(-28, dy * .3 - 30);
+  return [{ translate: '0 0', opacity: 0, offset: 0 }, { translate: '0 -6px', opacity: 1, offset: .12 }, { translate: `${(dx * .5).toFixed(1)}px ${(dy * .5 + lift).toFixed(1)}px`, opacity: 1, offset: .5 },
+    { translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px`, opacity: 1, offset: .9 }, { translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px`, opacity: 0, offset: 1 }]; };
+/* the art flies at a whole-number multiple of its drawn size, as near the target size as that allows */
+const scaleFor = (drawn, target = 32) => Math.max(1, Math.round(target / Math.max(1, drawn || 16)));
+
+/* ---------- lists that reorder: first, last, invert, play ---------- */
+/* a and b are the old and new boxes in screen pixels; zoom turns them into page pixels. Null: no glide (it did not move,
+   or it is off screen both before and after) */
+const flipDelta = (a, b, { zoom = 1, min = T.glide.min, vw = Infinity, vh = Infinity } = {}) => {
+  if (!a || !b) return null;
+  const dx = (a.left - b.left) / zoom, dy = (a.top - b.top) / zoom;
+  if (Math.abs(dx) < min && Math.abs(dy) < min) return null;
+  const seen = r => r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw && r.width > 0 && r.height > 0;
+  if (!seen(a) && !seen(b)) return null;
+  return { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 };
+};
+/* the keyed lists of stage 3 and how each element's key is made from its data attributes */
+const KEYS = {
+  quest: d => d.a && 'q:' + d.a,
+  card: d => d.taskId && 'c:' + (d.page || '') + ':' + d.taskId,
+  pack: d => d.a && 'p:' + d.a,
+  bank: d => d.a && 'b:' + d.a,
+  plot: d => d.i != null && 'plot:' + d.i,
+  pen: d => (d.i != null ? 'pen:' + d.i : d.id ? 'beast:' + d.id : null),
+  guide: d => d.a && 'g:' + d.a,
+  topic: d => d.a && 't:' + d.a
+};
+const keyOf = (kind, dataset) => { const f = KEYS[kind]; const k = f && dataset ? f(dataset) : null; return k || null; };
+/* focus through a rebuild: the same key if it is still there, else the one now at its place in the list */
+const focusAfter = (key, index, keys) => { if (!keys || !keys.length) return -1; const i = keys.indexOf(key); return i >= 0 ? i : Math.min(Math.max(0, index), keys.length - 1); };
+
+/* ---------- figures that change ---------- */
+/* the first whole number in a label, if it can be counted (a "1.2K" or "4.5" is shown as it is) */
+const numToken = text => {
+  const s = String(text == null ? '' : text), m = /\d[\d,]*(?:\.\d+)?[kKMB]?/.exec(s); if (!m) return null;
+  const t = m[0]; if (/[.kKMB]/.test(t) || (t.includes(',') && !/^\d{1,3}(,\d{3})+$/.test(t))) return null;
+  return { i: m.index, len: t.length, value: parseInt(t.replace(/,/g, ''), 10), comma: t.includes(',') };
+};
+const fmtN = (v, comma) => comma || Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : String(Math.round(v));
+const withNumber = (text, tok, v) => { const s = String(text); return tok ? s.slice(0, tok.i) + fmtN(v, tok.comma) + s.slice(tok.i + tok.len) : s; };
+/* how a figure goes from one value to another: a few steps turn over, more count */
+const rollPlan = (from, to, { spend = false } = {}) => {
+  const d = Math.abs(to - from); if (!d || !isFinite(d)) return null;
+  if (d <= T.count.turnMax) return { mode: 'turn', steps: d, dur: +(d * T.count.step).toFixed(3) };
+  const dur = spend ? T.count.spend : Math.min(T.count.max, Math.max(T.count.min, T.count.min + T.count.perDecade * Math.log10(d)));
+  return { mode: 'count', steps: d, dur: +dur.toFixed(3) };
+};
+/* the figure shown t seconds in: a turn shows each new step as it starts; a count eases out and ends on the value */
+const rollValue = (plan, from, to, t) => {
+  if (!plan || t >= plan.dur) return to; if (t < 0 || (t === 0 && plan.mode === 'count')) return from; /* not started yet (a delayed roll, or a frame stamped before it began) */
+  const sign = to > from ? 1 : -1;
+  if (plan.mode === 'turn') return from + sign * Math.min(plan.steps, Math.floor(Math.max(0, t) / T.count.step) + 1);
+  /* at most T.count.frames distinct figures on the way: each new figure is a change to the page, and a count reads as
+     a count at a dozen figures as well as at sixty */
+  const k = Math.min(1, t / plan.dur), e = 1 - Math.pow(1 - k, 3), n = Math.min(plan.steps, T.count.frames), q = Math.round(e * n) / n;
+  return Math.round(from + (to - from) * q);
+};
+/* the turn of one step: the new figure rises in */
+const turnFrames = () => [{ translate: '0 .32em', opacity: .15 }, { translate: '0 0', opacity: 1 }];
+
+DQ.TRAVEL = { T, EASE, ARC, gate, moves, flightKind, burst, landing, arc, scaleFor, flipDelta, KEYS, keyOf, focusAfter, numToken, withNumber, fmtN, rollPlan, rollValue, turnFrames };
 })();
 
 </script>
@@ -30745,22 +30922,24 @@ const tiles = q => {
   const r = q.reward || {}, out = [];
   if(q.guild)out.push({cls:'guild',art:DQ.artImage('skill',q.guild,64),n:0,label:q.guildTier==='welcome'?'Guild membership seal':D.MASTERY_GUILDS[q.guild].title+' · title & specialist seal',col:D.SK[q.guild].col});
   if (q.unlocks && D.SK[q.unlocks]) out.push({ cls: 'unlock', art: DQ.artImage ? DQ.artImage('skill', q.unlocks, 64) : ico(q.unlocks), n: 0, label: `Learned ${D.SK[q.unlocks].name}`, col: D.SK[q.unlocks].col });
-  for (const [k, v] of Object.entries(r.xp || {})) if (D.SK[k]) out.push({ art: DQ.artImage ? DQ.artImage('skill', k, 64) : ico(k), n: v, unit: ' XP', label: D.SK[k].name, col: D.SK[k].col });
-  if (r.coins) out.push({ art: `<span class="qr-coin">${ico('coin')}</span>`, n: r.coins, unit: '', label: 'coins', col: '#f3d58a' });
-  for (const [k, v] of Object.entries(r.items || {})) if (D.ITEMS[k]) out.push({ art: DQ.itemIco(D.ITEMS[k]), n: v, unit: '×', pre: true, label: D.ITEMS[k].name, col: D.ITEMS[k].col || '#c8b890' });
+  for (const [k, v] of Object.entries(r.xp || {})) if (D.SK[k]) out.push({ rw: 'xp:' + k, art: DQ.artImage ? DQ.artImage('skill', k, 64) : ico(k), n: v, unit: ' XP', label: D.SK[k].name, col: D.SK[k].col });
+  if (r.coins) out.push({ rw: 'coins', art: `<span class="qr-coin">${ico('coin')}</span>`, n: r.coins, unit: '', label: 'coins', col: '#f3d58a' });
+  for (const [k, v] of Object.entries(r.items || {})) if (D.ITEMS[k]) out.push({ rw: 'item:' + k, art: DQ.itemIco(D.ITEMS[k]), n: v, unit: '×', pre: true, label: D.ITEMS[k].name, col: D.ITEMS[k].col || '#c8b890' });
   return out;
 };
 const html = () => {
   const q = D.QM[reveal.id]; if (!q) return '';
   const list = tiles(q), calm = S().settings.reduceFx;
   return `<section style="${reveal.height ? `height:${reveal.height}px;min-height:${reveal.height}px` : ''}" class="panel quest-reveal ${calm ? 'calm' : ''}" aria-live="polite"><div class="qrv-head">${DQ.folkPortrait ? DQ.folkPortrait(q.giver, 96, 'qrv-face') : ''}<div><span class="k">Quest complete</span><h2>${esc(q.name)}</h2><p class="qrv-thanks">${esc(q.giver)}: “${esc(DQ.questThanks?DQ.questThanks(q):q.thanks||'Thank you.')}”</p></div></div>
-    <div class="qrv-tiles">${list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '✦'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
+    <div class="qrv-tiles">${list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '✦'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
     <div class="quest-actions"><button class="btn primary" data-do="qrevealdone">Continue</button></div></section>`;
 };
 /* amounts count up after each tile has popped in; driven by elapsed time */
 const animate = () => {
   if (S().settings.reduceFx) return;
-  const start = performance.now(), STAGGER = 160, POP = 260, COUNT = 700;
+  /* the tiles' pop and stagger come from polish stage 3's table (js/travel_rules.js): each reward leaves as its tile pops */
+  const RT = (DQ.TRAVEL && DQ.TRAVEL.T.reward) || { pop: .26, stagger: .16 };
+  const start = performance.now(), STAGGER = RT.stagger * 1000, POP = RT.pop * 1000, COUNT = 700;
   const step = (dt, now) => { /* on the shared animation clock (util.js); returning false ends it */
     const els = document.querySelectorAll('.quest-reveal [data-count]'); if (!els.length || !reveal) return false;
     let busy = false;
@@ -31449,12 +31628,18 @@ const page = v => v / (Q.zoom || 1);
 const snapshot = (arg, finish) => {
   const [id, item] = String(arg).split('|'), lines = [...document.querySelectorAll('.village-projects .proj-line')];
   const src = lines.filter(l => { const b = l.querySelector('[data-do="projectgive"]'); return b && (finish || !item || String(b.dataset.a).split('|')[1] === item); })
-    .map(l => { const ic = l.querySelector('.proj-ic') || l.querySelector('[data-do="projectgive"] .bundle-option > span') || l.querySelector('[data-do="projectgive"]'); if (!ic) return null; const r = ic.getBoundingClientRect(); return { html: ic.innerHTML, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).filter(Boolean);
+    .map(l => { const b = l.querySelector('[data-do="projectgive"]'), ic = l.querySelector('.proj-ic') || l.querySelector('[data-do="projectgive"] .bundle-option > span') || b; if (!ic) return null; const r = ic.getBoundingClientRect(), id = String(b && b.dataset.a || '').split('|')[1] || null, n = id ? Math.max(0, Q.have(id)) : 0;
+      return { html: ic.innerHTML, id, n, x: r.left + r.width / 2, y: r.top + r.height / 2, rect: { left: r.left, top: r.top, width: r.width, height: r.height, right: r.right, bottom: r.bottom } }; }).filter(Boolean);
   const img = document.querySelector('.village-scene > img.scene');
   return { id, src, old: img ? img.src : null, was: !!S().projects[id] };
 };
+/* polish stage 3 (js/travel.js): the items fly from the list to the site's sign on the scene, as every other thing that
+   travels does (its timings table, a whole-number scale of the item's own sprite, a short stream, a click finishes it,
+   nothing in a hidden window); only the item's own icon is drawn by hand when it has no sprite */
 const fly = (snap) => {
   const spot = document.querySelector('.village-scene .site-spot[data-a="' + snap.id + '"]'); if (!spot || !snap.src.length) return;
+  const sign = spot.querySelector('.site-mark') || spot;
+  if (Q.travel && Q.travel.stream) { const items = snap.src.map(s => ({ id: s.id, from: s.rect, n: 0, art: s.id && D.ITEMS[s.id] ? null : { html: s.html, w: 32 } })); Q.travel.stream(items, sign, 'deliver'); return; }
   const r = spot.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height * .6;
   snap.src.slice(0, 6).forEach((s, i) => {
     const g = document.createElement('div'); g.className = 'supply-ghost'; g.innerHTML = s.html; g.setAttribute('aria-hidden', 'true');
@@ -31474,7 +31659,7 @@ const reveal = (snap) => {
 const wrapDO = (name, finish) => { const f = UI.DO[name]; if (!f) return; UI.DO[name] = arg => {
   if (UI.view !== 'projects') return f(arg);
   const snap = snapshot(arg, finish); const r = f(arg); if (calm()) return r;
-  requestAnimationFrame(() => { fly(snap); if (S().projects[snap.id] && !snap.was) reveal(snap); }); return r; }; };
+  fly(snap); requestAnimationFrame(() => { if (S().projects[snap.id] && !snap.was) reveal(snap); }); return r; }; };
 wrapDO('projectgive', false); wrapDO('projectfinish', true);
 })();
 
@@ -33939,14 +34124,15 @@ const inks = () => {
   const sub = document.querySelector('#subnav .subnav'); if (sub) ink(sub, sub.querySelector('.stab.on'), 'sub:' + sub.className);
 };
 
-/* coins roll up to a new total (gains only; spending shows at once so a price is never in doubt) */
+/* coins roll to a new total: gains count up; a spend counts down quickly (polish stage 3, "a value that changes counts
+   from its old figure": js/travel_rules.js T.count.spend, about a third of a second, so a price is never in doubt) */
 const shown = new WeakMap();
 const coins0 = UI.B && UI.B.coins;
 if (coins0) UI.B.coins = e => {
   const target = DQ.S.coins, st = shown.get(e);
   if (st && target === st.to) { if (!st.raf) coins0(e); return; }
-  if (!st || calm() || target < st.to || target - st.to > 1e7) { if (st && st.raf) DQ.frame.remove(st.raf); shown.set(e, { from: target, to: target, now: target }); return coins0(e); }
-  const from = st.now, start = performance.now(), dur = Math.min(900, 380 + Math.log10(target - from + 1) * 120);
+  if (!st || calm() || document.hidden || Math.abs(target - st.to) > 1e7) { if (st && st.raf) DQ.frame.remove(st.raf); shown.set(e, { from: target, to: target, now: target }); return coins0(e); }
+  const spend = (DQ.TRAVEL && DQ.TRAVEL.T.count.spend) || .35, from = st.now, start = performance.now(), dur = target < from ? spend * 1000 : Math.min(900, 380 + Math.log10(target - from + 1) * 120);
   if (st.raf) DQ.frame.remove(st.raf);
   /* on the shared animation clock (util.js): st.raf holds the running step, and returning false ends it */
   const step = (dt, t) => { const k = Math.min(1, (t - start) / dur), ease = 1 - Math.pow(1 - k, 3), v = Math.round(from + (target - from) * ease);
@@ -39225,6 +39411,406 @@ const modal0 = DQ.modal;
 if (modal0) DQ.modal = (...a) => { const r = modal0(...a); try { mark(); } catch (e) { console.error(e); } return r; };
 DQ.on('ui', () => { try { mark(); } catch (e) { /* a page mid-redraw */ } });
 DQ.on('shop', () => setTimeout(mark, 0));
+})();
+
+</script>
+<script>
+/* Idlewick: things show where they go (polish stage 3, owner 28 Nov 2026; docs/polish-pass.md "Things show where they
+   go"). Objects keep their identity on screen. js/travel_rules.js holds the timings table (seconds) and the decisions as
+   pure functions; this file only draws what they decide, after the game has already changed.
+   - Flights: equipping flies the item from its backpack tile (or the bank, the shop, the item sheet) into its slot on
+     the paper doll, which settles as it arrives; unequipping or a swap flies the old one back to the pack. Bank moves
+     (deposit, withdraw, Bank all) fly between the pack and the bank (the bank button on the Hero page, the backpack
+     chip on the Bank page), a sale flies the item to the purse, farm harvests and produce fly to the pack and seeds to
+     their plots, a quest's rewards leave their reveal tiles for the purse, the pack and the rail rows, and restoration
+     deliveries fly to the site's sign (js/restoration_fx.js). A burst is a short stream (at most 8, merged); the item's
+     material sound lands with the first arrival. Phones fly to the Hero portrait, as the work flights do.
+   - Glides: lists that rebuild keep each thing's key (quests, choice cards, backpack and bank tiles, farm plots, pens,
+     the field guide's entries and topics); a thing that moved glides from its old place, a new one rises in, one that
+     went fades where it stood. Keyboard focus and scroll positions survive every rebuild.
+   - Figures: a changing count turns over (a few steps) or counts (more) from its old figure: quest objectives, held
+     counts on requirement tiles, backpack and bank stacks, rail levels, the field guide's counts; the purse counts
+     down on spends (js/finish.js).
+   The state changes first and nothing waits for a picture: every button works mid-flight, and a click or a key
+   finishes every effect. Nothing here plays in a simulation, a forecast, time away or a hidden window; under Reduce
+   effects and reduced motion everything stands in its end state at once. Web Animations (transform, translate,
+   opacity) and the one frame clock (DQ.frame); never Math.random, never the save. tests/polish-travel.cjs. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, R = DQ.TRAVEL;
+if (!R || !UI) return;
+const T = R.T, ms = s => Math.round(s * 1000);
+const COMP = 'replace'; /* glides and settles own the transform for their quarter second; hover lifts use translate */
+const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const popup = () => !!document.querySelector('.modal, .story-stage, .encounter-moment, #intro:not([hidden])');
+/* time away (DQ.simulate) counts as offline until a moment after it returns, so the redraw that reports it moves nothing */
+let simEnd = -1e9, simming = 0;
+const sim0 = DQ.simulate; if (sim0) DQ.simulate = (...a) => { simming++; try { return sim0(...a); } finally { simming--; simEnd = performance.now(); } };
+const gate = () => travel.enabled ? R.gate({ sim: !!(DQ.sim && DQ.sim.on), forecasting: !!DQ.forecasting, hidden: document.hidden, offline: simming > 0 || performance.now() - simEnd < ms(T.offline), calm: calm(), popup: popup() }) : 'still';
+const page = v => DQ.toPage ? DQ.toPage(v) : v;
+const zoom = () => DQ.zoom || 1;
+const box = r => r && { left: r.left, top: r.top, width: r.width, height: r.height, right: r.right, bottom: r.bottom };
+const visible = r => !!r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+const shown = el => !!el && el.isConnected && el.getClientRects().length > 0 && visible(el.getBoundingClientRect());
+const q1 = sel => document.querySelector(sel);
+const stats = { flights: 0, landed: 0, hurried: 0, merged: 0, glides: 0, appears: 0, leaves: 0, rolls: 0, turns: 0, settles: 0, focus: 0, kinds: {} };
+const log = [];
+const note = (type, o) => { log.push({ type, at: Math.round(performance.now()), ...o }); if (log.length > 60) log.shift(); };
+const travel = DQ.travel = { enabled: true, off: {}, stats, log };
+
+/* ---------- a click or a key finishes every effect ---------- */
+const live = new Set();
+const keep = e => { live.add(e); return e; };
+const hurry = () => { if (!live.size) return; stats.hurried++; for (const e of [...live]) { live.delete(e); try { e.finish(); } catch (x) {} } };
+document.addEventListener('pointerdown', hurry, { capture: true, passive: true });
+document.addEventListener('keydown', e => { if (!e.repeat) hurry(); }, { capture: true, passive: true });
+const trackAnim = a => { if (!a) return a; const e = keep({ finish: () => { try { a.finish(); } catch (x) { try { a.cancel(); } catch (y) {} } } }); const off = () => live.delete(e); a.addEventListener('finish', off); a.addEventListener('cancel', off); return a; };
+
+/* ---------- where things are kept ---------- */
+const packTarget = () => [q1('#hud .packchip'), q1('#hud .h-hero')].find(shown) || null;
+const heroTarget = () => [q1('#hud .h-hero')].find(shown) || null;
+const purse = () => [q1('#hud .h-coin'), q1('.hud .h-coin')].find(shown) || null;
+const esc = id => CSS.escape(String(id));
+const packTile = id => { const el = q1(`#view #packgrid .slot[data-a="${esc(id)}"]`); return shown(el) ? el : null; };
+const bankTile = id => { const el = q1(`#view #bankgrid .slot[data-a="${esc(id)}"]`); return shown(el) ? el : null; };
+const bankDoor = () => [q1('#view [data-do="go"][data-a="bank"]'), q1('#view [data-do="hub"][data-a="hero"]')].find(shown) || null;
+const slotEl = s => { const el = q1(`#view .ds-${s} > .eq`); return shown(el) ? el : null; };
+const dest = (place, id, g) => {
+  if (place === 'pack') return packTile(id) || packTarget();
+  if (place === 'bank') return bankTile(id) || bankDoor();
+  if (place.startsWith('slot:')) return slotEl(place.slice(5)) || heroTarget();
+  if (place === 'sink') return g.sink ? g.sink(id) : null;
+  return null;
+};
+
+/* ---------- the item's own sprite, at a whole-number scale of its drawn size ---------- */
+const spriteOf = id => { const A = DQ.pixelArt, u = A && A.itemUrl && A.itemUrl(id); if (u) return u;
+  const t = document.createElement('template'); t.innerHTML = DQ.itemIco ? DQ.itemIco(D.ITEMS[id]) : ''; const img = t.content.querySelector('img'); return img ? img.getAttribute('src') : null; };
+/* a drawn sprite's own size, read from its PNG header when the art system did not note a logical size */
+const pngSize = src => { try { const m = /^data:image\/png;base64,(.{32})/.exec(src); if (!m) return null; const b = atob(m[1]), u = i => (b.charCodeAt(i) << 24 | b.charCodeAt(i + 1) << 16 | b.charCodeAt(i + 2) << 8 | b.charCodeAt(i + 3)) >>> 0;
+  const w = u(16), h = u(20); return w > 0 && h > 0 && w < 4096 ? [w, h] : null; } catch (e) { return null; } };
+const artOf = (id, target = 32) => {
+  if (id === 'coins') return { html: DQ.ico ? DQ.ico('coin') : '', w: 16 };
+  const src = spriteOf(id); if (!src) return null;
+  const A = DQ.pixelArt || {}, lg = (A.logicalOf && A.logicalOf(src)) || pngSize(src) || [16, 16], k = R.scaleFor(lg[0], target);
+  return { src, w: lg[0] * k, h: lg[1] * k };
+};
+
+/* ---------- arrivals: the place settles; a chip gulps; the purse takes ---------- */
+const bump = (el, cls, t) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms(t) + 60); };
+const arrive = el => {
+  if (!el || !el.isConnected || calm()) return; stats.settles++;
+  if (el.matches('.packchip')) return bump(el, 'pack-gulp', .42);
+  if (el.matches('.h-hero')) return bump(el, 'pack-bounce', .42);
+  if (el.matches('.h-coin')) return bump(el, 'lw-take', T.ui);
+  el.animate([{ transform: 'translateY(-3px)' }, { transform: 'none' }], { duration: ms(T.settle), easing: R.EASE, composite: COMP });
+};
+
+/* ---------- one flight ---------- */
+/* everything in flight is drawn by a small pool of elements in one layer, added to the page once: putting a new element
+   into this page restyles all of it (about 900 elements, its html:has() rules; measured 28 Nov 2026), so a flight only
+   fills a waiting element (its picture, place and figure) and hides it again when it lands */
+const POOL = T.flight.live + 12;
+let hostEl = null; const pool = [];
+const layer = () => {
+  if (hostEl && hostEl.isConnected) return hostEl;
+  hostEl = document.createElement('div'); hostEl.id = 'lw-travel-layer'; hostEl.setAttribute('aria-hidden', 'true'); pool.length = 0;
+  for (let i = 0; i < POOL; i++) { const el = document.createElement('span'); el.className = 'lw-travel'; el.dataset.k = 'idle';
+    el.innerHTML = '<img alt="" width="32" height="32"><span class="lw-tx-ic"></span><b class="mono"> </b>'; /* sized here at a whole-number scale, so the page's pixel snapper leaves it alone (no .pxa) */ hostEl.appendChild(el); pool.push(el); }
+  document.body.appendChild(hostEl); return hostEl;
+};
+const borrow = () => { layer(); return pool.find(e => e.dataset.k === 'idle') || null; };
+const giveBack = el => { el.getAnimations().forEach(a => { try { a.cancel(); } catch (x) {} }); el.dataset.k = 'idle'; };
+const dress = (el, art, n, kind) => {
+  const img = el.firstElementChild, ic = img.nextElementSibling, b = ic.nextElementSibling;
+  if (art.src) { if (img.getAttribute('src') !== art.src) img.setAttribute('src', art.src); if (+img.getAttribute('width') !== art.w || +img.getAttribute('height') !== (art.h || art.w)) { img.setAttribute('width', art.w); img.setAttribute('height', art.h || art.w); } }
+  else if (ic.innerHTML !== art.html) ic.innerHTML = art.html;
+  b.firstChild.nodeValue = n > 1 ? '×' + (DQ.fmt ? DQ.fmt(n) : n) : ' ';
+  el.dataset.k = art.src ? 'img' : 'ic'; el.dataset.n = n > 1 ? '1' : ''; el.dataset.kind = kind || '';
+};
+const flying = () => [...live].filter(e => e.flight).length;
+const fly = o => { if (travel.off.flights) return null;
+  const from = o.from, to = o.to && (o.to.getBoundingClientRect ? o.to.getBoundingClientRect() : o.to);
+  if (!from || !to || !visible(from) || !visible(to)) return null;
+  const art = o.art || artOf(o.id); if (!art) return null;
+  const el = borrow(); if (!el) return null;
+  dress(el, art, o.n, o.kind);
+  const half = art.w / 2, x0 = page(from.left + from.width / 2) - half, y0 = page(from.top + from.height / 2) - half, x1 = page(to.left + to.width / 2) - half, y1 = page(to.top + to.height / 2) - half;
+  Object.assign(el.style, { left: x0.toFixed(1) + 'px', top: y0.toFixed(1) + 'px' });
+  const anim = el.animate(R.arc(x0, y0, x1, y1), { duration: ms(o.dur), delay: ms(o.delay || 0), easing: R.ARC, fill: 'backwards' });
+  stats.flights++; stats.kinds[o.kind] = (stats.kinds[o.kind] || 0) + 1; note('flight', { kind: o.kind, id: o.id, n: o.n || 1 });
+  let done = false;
+  const land = hurried => { if (done) return; done = true; live.delete(entry); giveBack(el); stats.landed++; note('land', { kind: o.kind, id: o.id, hurried: !!hurried });
+    if (o.await) o.await.classList.remove('lw-await');
+    if (!hurried) arrive(o.settle ? o.settle() : o.to && o.to.isConnected ? o.to : null);
+    if (o.onLand) o.onLand(hurried); };
+  const entry = keep({ flight: true, finish: () => { land(true); try { anim.cancel(); } catch (x) {} } });
+  anim.onfinish = () => land(false); anim.oncancel = () => { if (!done) land(true); };
+  if (o.await && o.await.classList) o.await.classList.add('lw-await');
+  return { anim, land, at: (o.delay || 0) + o.dur };
+};
+travel.fly = fly;
+
+/* ---------- the material sound lands with the arrival ---------- */
+let held = null;
+const sound0 = DQ.itemSound;
+if (sound0) DQ.itemSound = (id, ...r) => { if (held) { held.push(id); return DQ.itemMaterial ? DQ.itemMaterial(id) : null; } return sound0(id, ...r); };
+const release = ids => { if (sound0) for (const id of ids) sound0(id); };
+
+/* ---------- gestures: what moved where, read from the save before and after the action ---------- */
+const snapState = () => { const s = S(); return { inv: { ...s.inv }, bank: { ...s.bank }, equip: { ...s.equip }, ammo: { ...(s.ammo || {}) }, coins: s.coins || 0, xp: { ...s.xp } }; };
+const rectsNow = () => {
+  const m = new Map(), put = (k, el) => { if (el && el.getClientRects().length) m.set(k, box(el.getBoundingClientRect())); };
+  for (const el of document.querySelectorAll('#view #packgrid .slot[data-a]')) put('pack:' + el.dataset.a, el);
+  for (const el of document.querySelectorAll('#view #bankgrid .slot[data-a]')) put('bank:' + el.dataset.a, el);
+  for (const el of document.querySelectorAll('#view .ds > .eq')) { const s = [...el.parentElement.classList].find(c => c.startsWith('ds-')); if (s) put('slot:' + s.slice(3), el); }
+  put('detail', q1('#view #detailbox .dt-h .itm') || q1('#selbar .sb-ic')); put('hero', heroTarget()); put('packchip', packTarget()); put('bankdoor', bankDoor()); put('purse', purse());
+  return m;
+};
+let lastPress = null;
+const pressAt = t => { const b = t && t.closest && t.closest('button,[data-do]'); if (b) lastPress = { el: b, rect: box(b.getBoundingClientRect()), at: performance.now() }; };
+document.addEventListener('pointerdown', e => pressAt(e.target), { capture: true, passive: true });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') pressAt(document.activeElement); }, { capture: true, passive: true });
+/* the art of the item inside what was pressed (a shop card, the sheet), else the pressed thing itself */
+const pressRect = (el, id) => {
+  const p = el && el.getBoundingClientRect ? { el, rect: box(el.getBoundingClientRect()) } : lastPress && performance.now() - lastPress.at < 4000 ? lastPress : null;
+  if (!p) return null;
+  const host = p.el && p.el.closest && p.el.closest('.illustrated-card,.shop-task,.srow,.detail,.selbar,.lo-card');
+  const art = host && id && host.querySelector(`[data-tip="item:${esc(id)}"] img, img`);
+  return art && art.isConnected ? box(art.getBoundingClientRect()) : p.rect;
+};
+/* where a thing leaves from: the first of its places that was on screen (its tile, the item sheet, what was pressed,
+   then the chip or door it is kept behind) */
+const first = (...list) => { for (const f of list) { const r = typeof f === 'function' ? f() : f; if (r && visible(r)) return r; } return null; };
+const source = (place, id, g, rects, i) => {
+  if (place === 'pack') return first(rects.get('pack:' + id), UI.sel === id && UI.selFrom !== 'bank' && rects.get('detail'), () => g.press(id), rects.get('packchip'));
+  if (place === 'bank') return first(rects.get('bank:' + id), UI.sel === id && UI.selFrom === 'bank' && rects.get('detail'), () => g.press(id), rects.get('bankdoor'));
+  if (place.startsWith('slot:')) return first(rects.get(place), rects.get('hero'));
+  if (place === 'origin') return first(g.origins && g.origins.length ? g.origins[i % g.origins.length] : null, () => g.press(id));
+  return null;
+};
+let depth = 0;
+const claimed = new Set(); /* tiles that left in a flight fade no ghost */
+const gesture = (name, opt = {}) => {
+  const f = UI.DO[name]; if (typeof f !== 'function' || f.__travel) return;
+  const w = (...a) => {
+    if (depth || gate() === 'drop') return f(...a);
+    const g = gate(), before = snapState(), rects = g === 'show' ? rectsNow() : null, el = a.find(x => x && x.nodeType === 1) || null;
+    const ctx = { name, args: a, press: id => pressRect(el, id), pre: opt.pre ? opt.pre(a, rects) : null };
+    claimed.clear(); held = []; depth++; let r, sounds = [];
+    try { r = f(...a); } finally { depth--; sounds = held || []; held = null; }
+    try { if (g === 'show' && gate() === 'show') { const at = launch(ctx, before, snapState(), rects, opt); if (at >= 0) { landSound(sounds, at); return r; } } }
+    catch (e) { console.error('travel', e); }
+    release(sounds); return r;
+  };
+  w.__travel = true; UI.DO[name] = w;
+};
+/* the held sounds play when the first flight lands, or at once when a click or a key finishes the flights */
+const landSound = (ids, at) => { if (!ids.length) return; let out = false;
+  const go = () => { if (out) return; out = true; live.delete(e); clearTimeout(t); release(ids); }, e = keep({ finish: go }), t = setTimeout(go, ms(at)); };
+/* returns when the first flight lands (seconds), or -1 when nothing flew */
+const launch = (ctx, before, after, rects, opt) => {
+  let list = R.moves(before, after);
+  if (opt.sale) list = list.map(m => m.to === 'sink' ? { ...m, sale: true } : m);
+  const g = { press: ctx.press, origins: opt.origins ? opt.origins(ctx, before, after) : null, sink: opt.sink ? id => opt.sink(ctx, id) : null };
+  const plan = R.burst(list, { live: flying() }); stats.merged += plan.merged;
+  let soonest = Infinity, i = 0;
+  for (const m of plan.flights) {
+    const from = source(m.from, m.id, g, rects, i), to = dest(m.to, m.id, g); i++;
+    if (!from || !to) continue;
+    /* a tile or slot that is new in this rebuild waits, empty, for what is flying into it */
+    const fresh = to.closest && to.closest('#view') && (to.matches('.slot') ? !rects.has((to.closest('#bankgrid') ? 'bank:' : 'pack:') + m.id) : to.matches('.eq'));
+    if (fresh) to.getAnimations().forEach(x => { if (x.id === 'lw-appear') x.cancel(); });
+    if (m.from === 'pack' || m.from === 'bank') claimed.add((m.from === 'pack' ? 'p:' : 'b:') + m.id);
+    const kind = R.flightKind(m), fl = fly({ id: m.id, n: m.n, from, to, dur: m.dur, delay: m.delay + (from.delay || 0), kind, await: fresh ? to : null });
+    if (!fl) continue;
+    soonest = Math.min(soonest, fl.at);
+    if (to.matches && to.matches('.slot')) delayRoll('s|' + (to.closest('#bankgrid') ? 'bank:' : 'pack:') + m.id, fl.at);
+  }
+  if (opt.coins && after.coins > before.coins) soonest = Math.min(soonest, coinFlights(after.coins - before.coins, opt.coins(ctx)));
+  if (opt.xp) flowXp(before, after, opt.xp(ctx));
+  if (plan.flights.length || list.length) note('gesture', { name: ctx.name, moves: list.length, flights: plan.flights.length, merged: plan.merged });
+  return isFinite(soonest) ? soonest : -1;
+};
+
+/* coins: a few coins from where the reward was to the purse; the purse takes the first */
+const coinFlights = (coins, from) => {
+  const to = purse(); if (!from || !to) { note('skip', { kind: 'coins', purse: !!to }); return Infinity; }
+  const n = Math.min(T.reward.coins, coins >= 1000 ? 3 : coins >= 100 ? 2 : 1); let first = Infinity;
+  for (let i = 0; i < n; i++) { const fl = fly({ id: 'coins', art: artOf('coins'), from: from.rect || from, to, dur: T.flight.reward, delay: (from.delay || 0) + i * T.flight.stagger, kind: 'coins' }); if (fl) first = Math.min(first, fl.at); }
+  return first;
+};
+/* XP drifts into each skill's rail row (js/ui_feel.js DQ.flowXp) as its tile pops */
+const flowXp = (before, after, at) => {
+  if (!DQ.flowXp) return;
+  const gains = Object.keys(after.xp).map(sk => [sk, (after.xp[sk] || 0) - (before.xp[sk] || 0)]).filter(([, v]) => v > 0).slice(0, 4);
+  for (const [sk, v] of gains) { const o = at && at(sk); const go = () => { if (gate() === 'show') DQ.flowXp(sk, Math.round(v), o && o.el && o.el.isConnected ? o.el : undefined); };
+    const d = o ? o.delay || 0 : 0; if (d > 0) { const e = keep({ finish: () => { clearTimeout(t); live.delete(e); } }), t = setTimeout(() => { live.delete(e); go(); }, ms(d)); } else go(); }
+};
+
+/* ---------- the gestures ---------- */
+['equip', 'unequip', 'deposit', 'withdraw', 'depositall', 'loapply', 'loprev'].forEach(n => gesture(n));
+gesture('sell', { sale: true, sink: () => purse() });
+let sinkI = 0;
+/* farm: what grew leaves the plot or pen for the pack; seeds go into the plots they were planted in */
+const plotState = () => (S().farm && S().farm.plots || []).map(p => p && p.crop || null);
+const plotEl = i => { const el = q1(`#view .plots .plot[data-i="${i}"]`); return shown(el) ? el : null; };
+const penEl = i => { const el = q1(`#view .pens .pen[data-i="${i}"]`); return shown(el) ? el : null; };
+const farmPre = () => (sinkI = 0, { plots: plotState(), rects: plotState().map((c, i) => { const el = plotEl(i); return el ? box(el.getBoundingClientRect()) : null; }),
+  pens: (S().farm && S().farm.animals || []).map(a => a ? a.stored : 0), penRects: (S().farm && S().farm.animals || []).map((a, i) => { const el = penEl(i); return el ? box(el.getBoundingClientRect()) : null; }) });
+const farmOrigins = ctx => { const p = ctx.pre, now = plotState(), out = [];
+  now.forEach((c, i) => { if (p.plots[i] && p.plots[i] !== c && p.rects[i]) out.push(p.rects[i]); });
+  (S().farm.animals || []).forEach((a, i) => { if (a && p.pens[i] > a.stored && p.penRects[i]) out.push(p.penRects[i]); });
+  return out; };
+const farmSink = ctx => { const p = ctx.pre, now = plotState(), list = now.map((c, i) => (!p.plots[i] && c ? i : -1)).filter(i => i >= 0); if (!list.length) return null;
+  const i = list[sinkI++ % list.length], el = plotEl(i); return el; };
+for (const n of ['plot', 'plantall', 'harvestall', 'collect', 'collectall']) gesture(n, { pre: farmPre, origins: ctx => farmOrigins(ctx), sink: ctx => farmSink(ctx) });
+/* a quest's rewards leave their tiles in the reveal (js/quest_claim.js) as each pops in; elsewhere, the button */
+const tileAt = sel => { const el = q1('#view .quest-reveal ' + sel); if (!el) return null; const i = +el.style.getPropertyValue('--i') || 0, delay = T.reward.pop + i * T.reward.stagger; return { el, rect: { ...box(el.getBoundingClientRect()), delay }, delay }; };
+gesture('qclaim', {
+  origins: ctx => { const ids = Object.keys((D.QM[ctx.args[0]] || {}).reward && D.QM[ctx.args[0]].reward.items || {}); return ids.map(id => { const t = tileAt(`[data-rw="item:${esc(id)}"]`); return t ? t.rect : null; }).filter(Boolean); },
+  coins: ctx => tileAt('[data-rw="coins"]') || (ctx.press() ? { rect: ctx.press() } : null),
+  xp: ctx => sk => tileAt(`[data-rw="xp:${esc(sk)}"]`)
+});
+
+/* ---------- lists that rebuild: first, last, invert, play ---------- */
+const SETS = [
+  ['quest', '#view .qlist .qrow[data-a]'], ['card', '#view .illustrated-card[data-task-id]'], ['pack', '#view #packgrid .slot[data-a]', true], ['bank', '#view #bankgrid .slot[data-a]', true],
+  ['plot', '#view .plots .plot[data-i]'], ['pen', '#view .pens .pen[data-i], #view .pen-cell .pen[data-id]'], ['guide', '#view .guide-entry-list .gt[data-a]'], ['topic', '#view .guide-index .gi[data-a]']
+];
+const MAX_GLIDES = 160;
+const measure = () => {
+  const out = [], ae = document.activeElement; let focus = null;
+  for (const [kind, sel, ghost] of SETS) {
+    const els = document.querySelectorAll(sel); if (!els.length) { out.push(null); continue; }
+    const m = new Map(); let n = 0;
+    for (const el of els) { const k = R.keyOf(kind, el.dataset); if (!k) continue;
+      const r = n++ < MAX_GLIDES ? box(el.getBoundingClientRect()) : null, img = ghost && r && visible(r) ? el.querySelector('img') : null;
+      m.set(k, { r, img: img ? { src: img.getAttribute('src'), w: img.offsetWidth, h: img.offsetHeight, r: box(img.getBoundingClientRect()) } : null });
+      if (el === ae) focus = { kind, sel, key: k, index: n - 1 }; }
+    out.push(m);
+  }
+  return { sets: out, focus };
+};
+let ghosts = [];
+const ghostFlush = () => { const list = ghosts; ghosts = []; if (gate() !== 'show' || travel.off.ghosts) return;
+  for (const g of list.slice(0, 12)) { if (claimed.has(g.key) || !g.img) continue;
+    const el = borrow(); if (!el) break; dress(el, { src: g.img.src, w: g.img.w, h: g.img.h }, 0, 'leave'); el.dataset.k = 'ghost';
+    Object.assign(el.style, { left: page(g.img.r.left).toFixed(1) + 'px', top: page(g.img.r.top).toFixed(1) + 'px' }); stats.leaves++;
+    const a = el.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 4px' }], { duration: ms(T.leave), easing: R.EASE });
+    a.onfinish = a.oncancel = () => giveBack(el); trackAnim(a); }
+  claimed.clear(); };
+const glide = before => {
+  const z = zoom(), vw = innerWidth, vh = innerHeight; let n = 0;
+  SETS.forEach(([kind, sel, ghost], si) => {
+    const old = before.sets[si]; if (!old) return;
+    const now = new Set();
+    for (const el of document.querySelectorAll(sel)) {
+      const k = R.keyOf(kind, el.dataset); if (!k) continue; now.add(k);
+      const o = old.get(k);
+      if (o) { if (!o.r || n >= MAX_GLIDES || travel.off.glides) continue; const d = R.flipDelta(o.r, el.getBoundingClientRect(), { zoom: z, vw, vh }); if (!d) continue; n++; stats.glides++;
+        trackAnim(el.animate([{ transform: `translate(${d.dx}px, ${d.dy}px)` }, { transform: 'none' }], { duration: ms(T.glide.dur), easing: R.EASE, composite: COMP })); }
+      else if (old.size && !travel.off.appears && shown(el)) { stats.appears++;
+        const a = el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: getComputedStyle(el).opacity, transform: 'none' }], { id: 'lw-appear', duration: ms(T.appear), easing: R.EASE, composite: COMP }); trackAnim(a); }
+    }
+    if (ghost) for (const [k, o] of old) if (!now.has(k) && o.img && visible(o.img.r)) ghosts.push({ key: k, img: o.img });
+  });
+  if (n) note('glide', { n, view: UI.view });
+  if (ghosts.length) queueMicrotask(ghostFlush);
+};
+/* focus through a rebuild: the same thing, or the one now at its place */
+const refocus = before => {
+  const f = before.focus; if (!f) return; const ae = document.activeElement;
+  if (ae && ae !== document.body && ae.isConnected) return;
+  const els = [...document.querySelectorAll(f.sel)], keys = els.map(el => R.keyOf(f.kind, el.dataset)), i = R.focusAfter(f.key, f.index, keys);
+  if (i >= 0) { els[i].focus({ preventScroll: true }); stats.focus++; }
+};
+
+/* ---------- figures that change ---------- */
+const memory = new Map(), rolls = new Map();
+const scope = e => (e.closest('#view') ? 'v|' : 'c|');
+const inline = e => getComputedStyle(e).display === 'inline';
+/* a figure changes its text node in place (no new node: a new child restyles more of this page) */
+const put = (el, s) => { const t = el.firstChild; if (t && t.nodeType === 3 && !t.nextSibling) { if (t.nodeValue !== s) t.nodeValue = s; } else el.textContent = s; };
+const step = (dt, now) => {
+  for (const [key, r] of rolls) {
+    const t = (now - r.t0) / 1000, v = R.rollValue(r.plan, r.from, r.to, t);
+    if (v !== r.shown) { r.shown = v;
+      for (const [el, fin] of r.els) { if (!el.isConnected) { r.els.delete(el); continue; } if (el.childElementCount) continue;
+        put(el, v === r.to ? fin.text : R.withNumber(fin.text, fin.tok, v));
+        if (r.plan.mode === 'turn' && t >= 0 && !inline(el)) { stats.turns++; el.animate(R.turnFrames(), { duration: ms(Math.min(T.ui, T.count.step * 1.6)), easing: R.EASE }); } } }
+    if (t >= r.plan.dur) rolls.delete(key);
+  }
+  if (!rolls.size) { ticking = false; live.delete(rollEntry); return false; }
+};
+let ticking = false;
+const tick = () => { if (!ticking) { ticking = true; DQ.frame.add(step); } };
+const endRolls = () => { for (const [, r] of rolls) for (const [el, fin] of r.els) if (el.isConnected && !el.childElementCount) put(el, fin.text); rolls.clear(); };
+const rollEntry = { finish: () => endRolls() };
+const startRoll = (key, el, from, to, text, tok, spend) => { if (travel.off.rolls) return;
+  const plan = R.rollPlan(from, to, { spend }); if (!plan) return;
+  let r = rolls.get(key);
+  if (r && r.to === to) { r.els.set(el, { text, tok }); if (r.shown !== to) put(el, R.withNumber(text, tok, r.shown)); return; }
+  const now = performance.now(), at = r ? r.shown : from;
+  r = { from: at, to, plan: R.rollPlan(at, to, { spend }) || plan, t0: now, shown: at, els: new Map([[el, { text, tok }]]) };
+  rolls.set(key, r); stats.rolls++; note('roll', { key, from: at, to });
+  put(el, R.withNumber(text, tok, at)); live.add(rollEntry); tick();
+};
+const delayRoll = (key, sec) => { const r = rolls.get(key); if (r) r.t0 = performance.now() + ms(sec); };
+const seen = (key, el, text) => {
+  const tok = R.numToken(text); if (!tok) { memory.delete(key); return; }
+  const v = tok.value, r = rolls.get(key);
+  if (r && r.to === v) { r.els.set(el, { text, tok }); if (r.shown !== v && !el.childElementCount) put(el, R.withNumber(text, tok, r.shown)); return; }
+  const m = memory.get(key); memory.set(key, v);
+  if (m == null || m === v) return;
+  if (gate() !== 'show' || el.childElementCount || !shown(el)) { if (r) rolls.delete(key); return; }
+  startRoll(key, el, r ? r.shown : m, v, text, tok);
+};
+/* the live figures: bound with data-b (ui_core.js binders), so the key survives every rebuild */
+const BOUND = ['qtxt', 'ing', 'count', 'lvl', 'combat', 'adv', 'totlvl', 'pencount', 'trough', 'runes', 'packn', 'unlockcount', 'qsteps', 'packchip'];
+for (const k of BOUND) { const f = UI.B[k]; if (typeof f !== 'function') continue;
+  UI.B[k] = (e, ...a) => { const r = f(e, ...a); try { if (travel.enabled) seen(scope(e) + e.dataset.b, e, e.textContent); } catch (x) {} return r; }; }
+/* the figures drawn into the page itself: keyed by what they count */
+const STATIC = [
+  ['#view #packgrid .slot[data-a] > .n', e => 'pack:' + e.parentElement.dataset.a],
+  ['#view #bankgrid .slot[data-a] > .n', e => 'bank:' + e.parentElement.dataset.a],
+  ['#view .need-tile .nt-c', e => { const t = e.closest('.need-tile'); return t && t.dataset.tip ? 'need:' + t.dataset.tip : null; }],
+  ['#view .guide-entry-list .gt[data-a] .gt-status', e => 'gt:' + e.closest('.gt').dataset.a],
+  ['#view .guide-index .gi[data-a] > em', e => 'gi:' + e.parentElement.dataset.a]
+];
+const scanStatic = () => { for (const [sel, keyOf] of STATIC) for (const el of document.querySelectorAll(sel)) { if (el.childElementCount) continue; const k = keyOf(el); if (k) seen('s|' + k, el, el.textContent); } };
+const forget = () => { for (const k of [...memory.keys()]) if (!k.startsWith('c|')) memory.delete(k); for (const k of [...rolls.keys()]) if (!k.startsWith('c|')) rolls.delete(k); };
+
+/* ---------- every rebuild of the page ---------- */
+let lastView = UI.view;
+const render0 = UI.render;
+UI.render = (fresh, ...rest) => {
+  const same = !fresh && UI.view === lastView && travel.enabled, g = same ? gate() : 'drop';
+  let before = null;
+  if (same) { try { before = measure(); } catch (e) { before = null; } }
+  else if (fresh || UI.view !== lastView) { forget(); claimed.clear(); } /* a new page: figures start from what it shows */
+  const r = render0(fresh, ...rest);
+  try {
+    lastView = UI.view;
+    if (before) { if (g === 'show') glide(before); else claimed.clear(); refocus(before); }
+    if (travel.enabled) scanStatic();
+  } catch (e) { console.error('travel', e); }
+  return r;
+};
+/* calm turned on mid-effect: everything stands at its end */
+DQ.on && DQ.on('settings', () => { if (calm()) hurry(); });
+
+Object.assign(travel, {
+  hurry, gate, live: () => live.size, flying,
+  rolling: () => [...rolls.keys()],
+  /* tests and the Art showcase: a flight between two elements, through the same gate */
+  flyBetween: (id, fromEl, toEl, kind = 'test', n = 1) => gate() === 'show' && fromEl && toEl ? !!fly({ id, n, from: box(fromEl.getBoundingClientRect()), to: toEl, dur: T.flight.reward, kind }) : false,
+  /* restoration deliveries (js/restoration_fx.js) and anyone else: a stream of flights to one place */
+  stream: (items, toEl, kind = 'deliver', cap = T.deliver.cap) => {
+    if (gate() !== 'show' || !toEl) return 0; let n = 0;
+    (items || []).slice(0, cap).forEach((it, i) => { if (fly({ id: it.id, art: it.art, n: it.n, from: it.from, to: toEl, dur: T.flight[kind] || T.flight.reward, delay: i * T.flight.stagger, kind })) n++; });
+    return n;
+  }
+});
 })();
 
 </script>

@@ -46,14 +46,15 @@ const inks = () => {
   const sub = document.querySelector('#subnav .subnav'); if (sub) ink(sub, sub.querySelector('.stab.on'), 'sub:' + sub.className);
 };
 
-/* coins roll up to a new total (gains only; spending shows at once so a price is never in doubt) */
+/* coins roll to a new total: gains count up; a spend counts down quickly (polish stage 3, "a value that changes counts
+   from its old figure": js/travel_rules.js T.count.spend, about a third of a second, so a price is never in doubt) */
 const shown = new WeakMap();
 const coins0 = UI.B && UI.B.coins;
 if (coins0) UI.B.coins = e => {
   const target = DQ.S.coins, st = shown.get(e);
   if (st && target === st.to) { if (!st.raf) coins0(e); return; }
-  if (!st || calm() || target < st.to || target - st.to > 1e7) { if (st && st.raf) DQ.frame.remove(st.raf); shown.set(e, { from: target, to: target, now: target }); return coins0(e); }
-  const from = st.now, start = performance.now(), dur = Math.min(900, 380 + Math.log10(target - from + 1) * 120);
+  if (!st || calm() || document.hidden || Math.abs(target - st.to) > 1e7) { if (st && st.raf) DQ.frame.remove(st.raf); shown.set(e, { from: target, to: target, now: target }); return coins0(e); }
+  const spend = (DQ.TRAVEL && DQ.TRAVEL.T.count.spend) || .35, from = st.now, start = performance.now(), dur = target < from ? spend * 1000 : Math.min(900, 380 + Math.log10(target - from + 1) * 120);
   if (st.raf) DQ.frame.remove(st.raf);
   /* on the shared animation clock (util.js): st.raf holds the running step, and returning false ends it */
   const step = (dt, t) => { const k = Math.min(1, (t - start) / dur), ease = 1 - Math.pow(1 - k, 3), v = Math.round(from + (target - from) * ease);

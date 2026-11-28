@@ -22,6 +22,18 @@ The equipped copy is stored separately from inventory. Equipping consumes exactl
 
 Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, with an accessible currency label. Do not restore "8 coins each" prose on cards. Buy/sell totals show quantity and the coin amount; rare offers and inventory selling use the same visual treatment. Locked/owned rare cards retain their visible prices.
 
+## Polish pass, stage 3: things show where they go (28 Nov 2026, Claude Code)
+- Objects keep their identity on screen. `js/travel_rules.js` (loaded before audio.js: `DQ.TRAVEL`, the timings table
+  `T` in seconds and the pure decisions: `gate`, `moves` (what went where, from the save before and after an action:
+  pack, bank, a doll slot, the thing acted on), `burst` (merge, at most 8, a stagger apart, room under 12 in the air),
+  `arc`, `scaleFor`, `flipDelta`, `KEYS`/`keyOf`, `focusAfter`, `numToken`/`withNumber`, `rollPlan`/`rollValue`),
+  `js/travel.js` (loaded last before boot.js, so its `UI.render` wrapper is outermost: `DQ.travel` stats/log/fly/stream).
+  Gestures wrap `UI.DO.equip/unequip/deposit/withdraw/depositall/loapply/loprev/sell`, the farm's
+  `plot/plantall/harvestall/collect/collectall` and `qclaim`; `DQ.itemSound` is held during a gesture and released
+  when the first flight lands. js/quest_claim.js tiles carry `data-rw` and read `T.reward`; js/restoration_fx.js flies
+  deliveries through `DQ.travel.stream`; js/finish.js counts the purse down on spends (`T.count.spend`).
+  Test: `tests/polish-travel.cjs`; tests/polish-sound.cjs waits for the landing on button moves.
+
 ## Polish pass, stage 2: things to poke (28 Nov 2026, Claude Code)
 - Objects in the pictures answer a click or a key and do nothing else. `js/poke_rules.js` (loaded before audio.js:
   `DQ.POKE`, the timings table `T` in seconds, the targets' layout `HEARTH`/`BELL_SPOT`/`CROW_SPOT`, and the pure

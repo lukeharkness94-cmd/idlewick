@@ -406,3 +406,10 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   nothing else (hearth fire, clock, candle, the sleeper on the rug; each town's bell, passers-by and animals; the farm's
   crows; a beast at the ranch); they never replace a way in, are keyboard-reachable with names, rate-limited, cosmetic and
   still under calm. Added the Things to poke rule in AGENTS.md section 2 (Motion).
+- 28 Nov 2026 (owner, polish stage 3, "Things show where they go", "crack on with stage 3"): objects keep their identity
+  on screen. Equipping flies the item into its doll slot (a swap or unequip flies the old one back to the pack), bank
+  moves fly between pack and bank (Bank all a short stream of at most 8), sales to the purse, harvests and quest
+  rewards to where they are kept, deliveries to the site's sign; the material sound lands with the arrival. Keyed lists
+  (quests, choice cards, backpack and bank tiles, plots, pens, the field guide) glide instead of jumping, keeping focus
+  and scroll; changing figures count from their old figure, and the purse now counts down on spends too (replaces
+  "spending shows at once", js/finish.js). Added the rule in AGENTS.md section 2 (Motion).

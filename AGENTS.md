@@ -172,7 +172,24 @@ dated line to the history file.
   group, arrows between them), sits where every framing shows it, is rate-limited (`POKE.rate`: a gap per poke, at most
   `burst.n` sounds in `burst.win` s), changes nothing in the save, uses its own generator (a town bell runs with it
   standing in for Math.random), runs on `DQ.frame` and never in a simulation, forecast or hidden window; under calm it
-  answers with its sound and a still change of state.
+  answers with its sound and a still change of state. **Things show where they go** (stage 3; js/travel_rules.js
+  `DQ.TRAVEL` holds the timings table `T` and the pure decisions, js/travel.js draws and wires them, loaded last so its
+  render wrapper is outermost; `tests/polish-travel.cjs`): objects keep their identity. What moved is read from the save
+  before and after a button's action (`TRAVEL.moves`) and flies from where it was to where it is kept, item art at a
+  whole-number scale, 0.35-0.7 s: equipping into its doll slot (which waits empty, then settles), unequips and swaps back
+  to the pack, bank moves between pack and bank (or the bank button / backpack chip when the other grid is not on the
+  page), sales to the purse, harvests and quest rewards to the pack, purse and rail, restoration deliveries to the
+  site's sign; phones fly to the Hero portrait. A burst is a short stream (`TRAVEL.burst`: same item merged, at most 8,
+  under 12 in the air) and the material sound is held until the first arrival. Lists that rebuild glide with stable
+  keys (`TRAVEL.KEYS`: quests, choice cards, backpack and bank tiles, plots, pens, the guide's entries and topics),
+  ease-out about 0.25 s: a moved thing glides from its old place, a new one rises in, one that went fades where it stood;
+  keyboard focus (to its key, else the thing now in its place) and scroll positions survive. Changing figures count
+  from their old figure (`TRAVEL.rollPlan`: up to three steps turn over, more count, under a second; bound `data-b`
+  figures by their binding, figures drawn into the page by what they count); the purse counts down on spends in a third
+  of a second. A new keyed list, a new place things are kept or a new counted figure is added there. The game changes
+  first: no button, state or save waits; a second click works mid-flight; a click or key finishes everything; nothing
+  in a simulation, a forecast, time away (and the second after it) or a hidden window; calm and reduced motion show
+  the end state at once; Web Animations on transform, translate and opacity, rolls on `DQ.frame`, never Math.random.
 - **Music and sound are synthesised** (`js/audio.js`, no audio files): one theme per region plus title, combat and boss
   (`D.MUSIC`), played lo-fi (`D.MUSIC_LOFI`); ambience per town with ruined/mending/restored tiers (`D.AMBIENCE`). A new
   region needs a theme row and ambience. Work sounds land on each visible strike (`js/strike_sync.js`). Quest and boss
@@ -187,7 +204,7 @@ dated line to the history file.
   Always daytime; on the ambience bus and the Room filter. Pop-ups (`DQ.modal`, so the story screen and world events
   too) hush music and ambience by `D.HUSH` (-9 dB and a low-pass, 250 ms down, 600 ms back; one state, never deeper
   when pop-ups replace or stack). Equipping, unequipping and bank moves sound by the item's material
-  (`DQ.itemMaterial`: metal, leather, cloth, wood, paper, gem, food, potion), one sound per gesture, Interface filter.
+  (`DQ.itemMaterial`: metal, leather, cloth, wood, paper, gem, food, potion), one sound per gesture, landing with the item's flight (stage 3), Interface filter.
   Nothing plays in a simulation or forecast, while hidden or before the first click (`tests/room-sound.cjs`,
   `tests/polish-sound.cjs`).
 
@@ -441,5 +458,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `skill-realism`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `skill-realism`. HANDOFF.md has the
 full list.
