@@ -38,7 +38,7 @@ const q1 = sel => document.querySelector(sel);
 const stats = { flights: 0, landed: 0, hurried: 0, merged: 0, glides: 0, appears: 0, leaves: 0, rolls: 0, turns: 0, settles: 0, focus: 0, kinds: {} };
 const log = [];
 const note = (type, o) => { log.push({ type, at: Math.round(performance.now()), ...o }); if (log.length > 60) log.shift(); };
-const travel = DQ.travel = { enabled: true, off: {}, stats, log };
+const travel = DQ.flights = { enabled: true, off: {}, stats, log };
 
 /* ---------- a click or a key finishes every effect ---------- */
 const live = new Set();

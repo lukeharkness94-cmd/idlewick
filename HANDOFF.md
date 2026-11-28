@@ -27,11 +27,11 @@ Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, w
   `T` in seconds and the pure decisions: `gate`, `moves` (what went where, from the save before and after an action:
   pack, bank, a doll slot, the thing acted on), `burst` (merge, at most 8, a stagger apart, room under 12 in the air),
   `arc`, `scaleFor`, `flipDelta`, `KEYS`/`keyOf`, `focusAfter`, `numToken`/`withNumber`, `rollPlan`/`rollValue`),
-  `js/travel.js` (loaded last before boot.js, so its `UI.render` wrapper is outermost: `DQ.travel` stats/log/fly/stream).
+  `js/travel.js` (loaded last before boot.js, so its `UI.render` wrapper is outermost: `DQ.flights` stats/log/fly/stream; never `DQ.travel`, which is town travel).
   Gestures wrap `UI.DO.equip/unequip/deposit/withdraw/depositall/loapply/loprev/sell`, the farm's
   `plot/plantall/harvestall/collect/collectall` and `qclaim`; `DQ.itemSound` is held during a gesture and released
   when the first flight lands. js/quest_claim.js tiles carry `data-rw` and read `T.reward`; js/restoration_fx.js flies
-  deliveries through `DQ.travel.stream`; js/finish.js counts the purse down on spends (`T.count.spend`).
+  deliveries through `DQ.flights.stream`; js/finish.js counts the purse down on spends (`T.count.spend`).
   Test: `tests/polish-travel.cjs`; tests/polish-sound.cjs waits for the landing on button moves.
 
 ## Materials by role, the signboard and lighter lettering (28 Nov 2026, Claude Code)
