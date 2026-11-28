@@ -119,8 +119,8 @@ dated line to the history file.
   something else"; picked over Silkscreen, Jersey 10, Pixelify Sans, Micro 5, Handjet, DotGothic16 and VT323 for its
   mid-width, slightly narrow letters like the reference GUI, light strokes and a 5 that never reads as S; one regular
   weight, `size-adjust` 122% in fonts/fonts.css): buttons, menus, tabs, the rail, card and quest names, numbers, tags and
-  badges (`--f-ui`, `--f-mono`; 14px buttons and names, 13px small labels), in their own case; title tabs and the
-  signboard are capitals. **No bold unless it earns it** (owner, 28 Nov: "the fat bold font used on crops & fields and
+  badges (`--f-ui`, `--f-mono`; 14px buttons and names, 13px small labels), in their own case, never CSS-uppercased (it
+  changes what innerText and some screen readers read). **No bold unless it earns it** (owner, 28 Nov: "the fat bold font used on crops & fields and
   livestock & pasture for example is horrendous ... I'm not keen on bold fonts if not necessary"): everything draws at
   400 with faux bold off (Lettering by weight, end of css/hearthside.css); weight stays only on count figures (`.mono`,
   Vollkorn semibold) and a word stressed inside a sentence (600); Silkscreen bold is gone. Sentences (quest stories,
@@ -140,7 +140,7 @@ dated line to the history file.
   panel inside a panel is a sunk well; navigation (rail rows, page tabs, choice cards, quest rows) is wood too.
   **Title tabs**: a top-level panel's main heading (`.phead h2`, its own h1/h2, pop-up titles, Combat's Your fighter)
   sits on a tab in its hub's colour (`--hub-tab` from `body[data-hub]`: Home brass `--tab-home`, Skills moss, Combat
-  deep red, Quests ink blue, Town slate teal, Journal plum, Hero rust leather), cream capitals, a notched rim and brass
+  deep red, Quests ink blue, Town slate teal, Journal plum, Hero rust leather), cream lettering, a notched rim and brass
   pins, lifted onto the frame's top edge when it heads the panel; headings inside panels stay plain. **Parchment**
   (`--parch` #efe2c2 with a grain, ink `--parch-ink` 12:1, secondary `--parch-mute` 5.5:1, links 5.8:1): where you read
   sentences (quest story and detail `.journal-reading`, item details `.detail-info`, help `.help-read` and first-visit

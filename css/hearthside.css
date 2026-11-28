@@ -1554,7 +1554,7 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
   background-image:var(--px-pin),var(--px-pin),linear-gradient(180deg,rgba(255,255,255,.18) 0 2px,transparent 2px calc(100% - 3px),rgba(0,0,0,.32) calc(100% - 3px));
   background-size:6px 6px,6px 6px,auto;background-repeat:no-repeat;background-position:2px 2px,calc(100% - 2px) 2px,0 0;
   box-shadow:-2px 0 0 var(--px-rim),2px 0 0 var(--px-rim),0 -2px 0 var(--px-rim),0 4px 0 -1px rgba(0,0,0,.35);
-  border-radius:0;text-transform:uppercase;letter-spacing:.06em;line-height:1.15}
+  border-radius:0;letter-spacing:.05em;line-height:1.15}
 :root[data-theme="dark"] .modal>.m-card>h2{margin-block:0 10px}
 /* a heading at the very top of its panel is lifted onto the frame's edge; one under a kicker line stays in its row */
 :root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-child,.panel:not(.panel .panel)>.phead:first-child>h2,.panel:not(.panel .panel)>.phead:first-child>div:first-child>h2:first-child){--tab-lift:6px;padding:5px 16px 4px;margin-block:-5px -4px;align-self:flex-start}

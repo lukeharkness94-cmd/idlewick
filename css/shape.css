@@ -278,11 +278,12 @@
       box-shadow:0 0 0 2px var(--px-rim),inset 0 2px 0 #7f6750,inset 0 -3px 0 #281d16,inset -2px 0 0 #1a120e,0 5px 0 2px rgba(0,0,0,.3)!important}
     :root[data-theme="dark"] #hud .topnav>.tnav:first-child{border-radius:4px 0 0 4px!important}
     :root[data-theme="dark"] #hud .topnav>.tnav:last-child{border-radius:0 4px 4px 0!important;box-shadow:0 0 0 2px var(--px-rim),inset 0 2px 0 #7f6750,inset 0 -3px 0 #281d16,0 5px 0 2px rgba(0,0,0,.3)!important}
-    :root[data-theme="dark"] #hud .topnav>.tnav:not(.on):hover{background-color:#6a5440;translate:none!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav:not(.on,.lw-press):hover{background-color:#6a5440;translate:none!important}
     :root[data-theme="dark"] #hud .topnav>.tnav.on{background-color:var(--nav-on)!important;background-image:linear-gradient(180deg,rgba(255,240,190,.18),transparent 55%,rgba(0,0,0,.1))!important;color:var(--nav-ink)!important;
-      box-shadow:0 0 0 2px #2a1a06,inset 0 2px 0 #f6d47a,inset 0 -3px 0 #6a4a14,0 5px 0 2px rgba(0,0,0,.3)!important;translate:none!important}
+      box-shadow:0 0 0 2px #2a1a06,inset 0 2px 0 #f6d47a,inset 0 -3px 0 #6a4a14,0 5px 0 2px rgba(0,0,0,.3)!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav.on:not(.lw-press){translate:none!important}
     :root[data-theme="dark"] #hud .topnav>.tnav .ic{width:32px!important;height:32px!important} /* the 16px icons at 2x (a whole multiple) */
-    :root[data-theme="dark"] #hud .topnav>.tnav.lw-press{translate:0 1px!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav.lw-press.lw-press{translate:0 1px!important} /* the sign's segments never lift on hover; held, they sink like every control */
     html.lw-1600 #hud .topnav>.tnav{--sign-pad:16px}
     html.lw-1300 #hud .topnav>.tnav{--sign-pad:11px}
   }
