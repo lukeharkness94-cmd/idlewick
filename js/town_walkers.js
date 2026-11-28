@@ -115,6 +115,9 @@ Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected)
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); tick.start();
   return { L, remove: () => { L.ro && L.ro.disconnect(); cv.remove(); layers.delete(L); } }; };
 Q.townWalkersMake = (town, W, count) => makeWalkers(town, W, count);
+/* the Home and Village layers (never the opening's), for things to poke (js/pokes.js): a passer-by waved at stops
+   (rest), turns to you (face 0) and waves (pose 'wave' / 'wave2'), then walks on by itself */
+Q.townWalkersLayers = () => [...layers].filter(L => L.cv.isConnected && !L.own);
 /* a quest giver's chibi look, from their portrait (the opening's Wren) */
 Q.townGiverLook = f => f ? giverLook({ giver: f, cloth: (f.look && f.look.clothes) || '#6a6a74' }) : null;
 const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performance.now(); this.raf = Q.frame.add((dt, t) => this.run(t)); } }, /* the shared animation clock (util.js) */

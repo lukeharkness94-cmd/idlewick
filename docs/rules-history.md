@@ -402,3 +402,7 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   numbers instead of Silkscreen; ability and food tile names are Vollkorn so they show whole. Replaces "sentences are
   Alegreya Sans" and "numbers in Silkscreen". With it: html.short now starts under 1000 page px (was 940) and html.mid-h
   covers 1000-1060, so the Combat page's left column fits a 1536 x 864 laptop and a maximised 1920 browser.
+- 28 Nov 2026 (owner, polish stage 2, "Things to poke"): objects in the game's pictures answer a click or a key and do
+  nothing else (hearth fire, clock, candle, the sleeper on the rug; each town's bell, passers-by and animals; the farm's
+  crows; a beast at the ranch); they never replace a way in, are keyboard-reachable with names, rate-limited, cosmetic and
+  still under calm. Added the Things to poke rule in AGENTS.md section 2 (Motion).

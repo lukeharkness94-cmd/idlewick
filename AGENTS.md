@@ -160,7 +160,19 @@ dated line to the history file.
   light the scene and (rarest, first find of that item only, from `S.seen.items`) title by `D.RARITY` band; sales drop more coins with a deeper clunk; crits and killing
   blows stagger further and hit-stop the stage sprites under 80 ms. Hooked after the game changes; a click or key
   finishes any effect; nothing in simulations, forecasts, time away or a hidden window; calm shows end states still;
-  own randomness only, never Math.random or the save; new sounds peak below -1 dBFS (`DQ.sfxPeak`).
+  own randomness only, never Math.random or the save; new sounds peak below -1 dBFS (`DQ.sfxPeak`). **Things to poke**
+  (stage 2; js/poke_rules.js `DQ.POKE` holds the timings table `T`, the targets' layout and the pure decisions, js/pokes.js
+  draws and wires them, the `poke_*` sounds are in audio.js on the effects bus and the Room filter; `tests/polish-poke.cjs`):
+  objects in the pictures that answer a click or a key and do nothing else: the hearth's fire, mantel clock, mantel candle and
+  the sleeper on the rug (a companion's body keeps the way to its pen, its head takes the pat; its voice and move by kind,
+  `POKE.beastVoice`), each town scene's bell post (one stroke of that town's `D.TOWN_BELLS` bell), passers-by (a wave and
+  a hello for the hour) and yard animals, the farm's crows, the ranch sheet's beast. A poke never replaces a way in
+  (pick a separate target), is a real button (`.hearth-spot.lw-poke`, `data-do="poke"`, an accessible name, the scene
+  glow, a 48 px target that `POKE.fitTargets` keeps from overlapping its neighbours; moving ones are one keyboard stop per
+  group, arrows between them), sits where every framing shows it, is rate-limited (`POKE.rate`: a gap per poke, at most
+  `burst.n` sounds in `burst.win` s), changes nothing in the save, uses its own generator (a town bell runs with it
+  standing in for Math.random), runs on `DQ.frame` and never in a simulation, forecast or hidden window; under calm it
+  answers with its sound and a still change of state.
 - **Music and sound are synthesised** (`js/audio.js`, no audio files): one theme per region plus title, combat and boss
   (`D.MUSIC`), played lo-fi (`D.MUSIC_LOFI`); ambience per town with ruined/mending/restored tiers (`D.AMBIENCE`). A new
   region needs a theme row and ambience. Work sounds land on each visible strike (`js/strike_sync.js`). Quest and boss
@@ -429,5 +441,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `skill-realism`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `skill-realism`. HANDOFF.md has the
 full list.

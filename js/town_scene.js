@@ -191,12 +191,14 @@ const folkLook = r => ({ skin: pick(Object.values(SKIN).slice(0, 5), r), hair: p
 /* dir: 1 right, -1 left, 0 facing you; frame: 0 or 1 (stride), 'cheer' arms up */
 const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir, () => {
   const s = new Spr(11, 15), sk = s.mat(lk.skin || SKIN.light), hr = s.mat(lk.hair || '#3a2414'), cl = s.mat(lk.cloth || '#5e5e6a'), lg = s.mat('#3a3038'), k = s.mat(fixed('#141018'));
-  const side = dir !== 0, F = frame === 1, cheer = frame === 'cheer';
+  const side = dir !== 0, F = frame === 1, cheer = frame === 'cheer', wave = frame === 'wave' || frame === 'wave2';
   /* legs and feet */
   if (side) { s.rect(F ? 3 : 4, 11, 2, 2, lg, { flat: 1 }); s.rect(F ? 6 : 5, 11, 2, 2, lg, { flat: 2 }); } else { s.rect(4, 11, 1, 2, lg, { flat: F ? 1 : 2 }); s.rect(6, 11, 1, F ? 1 : 2, lg, { flat: 2 }); s.rect(4, 11, 3, 1, lg, { flat: 1 }); }
   /* body, arms; an apron or shawl */
   s.rect(3, 8, 5, 3, cl); if (lk.apron) s.rect(4, 9, 3, 2, s.mat(lk.apron), { flat: 3 }); if (lk.shawl) s.rect(3, 8, 5, 1, s.mat(lk.shawl), { flat: 3 });
   if (cheer) { s.rect(2, 4, 1, 4, sk, { flat: 3 }); s.rect(8, 4, 1, 4, sk, { flat: 2 }); }
+  /* a wave (js/pokes.js): one hand up beside the head, then out to the side; the other arm at rest */
+  else if (wave) { s.rect(2, 8, 1, 3, cl, { flat: 3 }); if (frame === 'wave') s.rect(8, 4, 1, 4, sk, { flat: 2 }); else { s.rect(8, 7, 1, 1, cl, { flat: 2 }); s.rect(9, 4, 1, 3, sk, { flat: 2 }); } }
   else if (side) s.rect(5, 8, 1, 3, cl, { flat: 1 }); else { s.rect(2, 8, 1, 3, cl, { flat: 3 }); s.rect(8, 8, 1, 3, cl, { flat: 1 }); }
   /* head (big, chibi) and hair */
   s.ell(5.5, 5, 3.2, 3, sk); const hs = lk.hs || 'short';
@@ -213,7 +215,7 @@ const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir
     else if (hk === 'tricorn' || hk === 'brim') { s.rect(1, 3, 9, 1, h, { flat: 1 }); s.rect(3, 1, 5, 2, h); }
     else if (hk === 'circlet') s.rect(3, 3, 5, 1, h, { flat: 3 });
     else { s.ell(5.5, 2.8, 3.2, 1.8, h); if (hk === 'cap') s.rect(dir < 0 ? 1 : 7, 3, 3, 1, h, { flat: 1 }); } }
-  if (lk.basket && !cheer) { const b = s.mat('#9a7448'); s.rect(dir < 0 ? 0 : 8, 8, 3, 2, b); s.dot(dir < 0 ? 1 : 9, 7, s.mat('#c8483a'), 3); }
+  if (lk.basket && !cheer && !wave) { const b = s.mat('#9a7448'); s.rect(dir < 0 ? 0 : 8, 8, 3, 2, b); s.dot(dir < 0 ? 1 : 9, 7, s.mat('#c8483a'), 3); }
   s.outline();
   /* eyes go on after the outline, so they read as eyes */
   if (!side) { s.dot(4, 5, k, 2); s.dot(7, 5, k, 2); } else s.dot(dir > 0 ? 7 : 3, 5, k, 2);

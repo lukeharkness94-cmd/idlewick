@@ -1112,6 +1112,15 @@ html.calm .hearth>.hearth-dim{transition:none}
 html.calm .hearth-spot.hearth-letter{transition:none}
 /* townsfolk you know, walking the town scene: an invisible hover target that glows (js/town_walkers.js) */
 .hearth-spot.town-giver{z-index:4}
+/* things to poke (js/pokes.js, polish stage 2): scene hotspots that glow like the rest; the sleeper on the rug has its
+   own layer under the room's light; the town's bell post, feathers and the farm's crows draw on a layer of their own */
+.hearth>canvas.hearth-pet{position:absolute;image-rendering:pixelated;pointer-events:none;max-width:none;z-index:1}
+canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixelated;margin:0;display:block;z-index:1;max-width:none}
+.lw-poke-say{position:absolute;z-index:4;pointer-events:none;translate:-50% -100%;padding:2px 7px 3px;border-radius:var(--r-info,4px);background:#f6ecd2;color:#3a2a18;font:14px/1.25 var(--f-body);white-space:nowrap;box-shadow:0 0 0 2px #120a08,0 3px 6px rgba(0,0,0,.45)}
+.hearth-spot.lw-poke-walker,.hearth-spot.lw-poke-animal{z-index:3} /* a quest giver's own target (People) stays on top */
+.rs-art.hearth-spot.lw-poke{position:relative;z-index:auto;flex:none;border-radius:12px;background:radial-gradient(ellipse at 50% 90%,#6aa24455,#0000 70%)!important}
+.rs-art.hearth-spot.lw-poke:is(:hover,:focus-visible){background-color:rgba(255,214,140,.16)!important}
+.lw-poke-heart{position:absolute;left:50%;top:6%;pointer-events:none;image-rendering:pixelated;z-index:3;translate:-50% 0}
 /* a letter on parchment, the same paper in both themes (ink on cream) */
 .letter-paper{display:grid;gap:10px;padding:16px 20px 18px;border-radius:var(--r-panel,12px);color:#3a2a18;background:#f6ecd2;background-image:var(--paper-grain);background-blend-mode:multiply;font:500 17px/1.5 var(--f-body);box-shadow:inset 0 0 30px rgba(120,80,30,.18)}
 .letter-paper p{margin:0}
