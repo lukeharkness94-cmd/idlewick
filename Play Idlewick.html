@@ -6219,6 +6219,9 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 /* field guide index: a long name ("Emberfall Citadel observations") wraps to two lines inside the 86px card, never cut */
 #view .guide-entry-list .gt{grid-template-rows:auto auto 4px}
 :root.type-hearthside:not(.type-classic) #view .guide-entry-list .gt>b{white-space:normal!important;line-height:1.08;overflow-wrap:normal}
+/* figures inside buttons and tabs ("Beginner 1-19", "11/40") stay in the button's pixel label face and size; the food
+   chip and the pinned quest keep Vollkorn counts (rules above) */
+:root.type-hearthside:not(.type-classic) :is(button:not(.food-tile,.pinchip),.btn,.tab,.stab) .mono{font-family:var(--f-ui)!important;font-weight:400!important;font-size:inherit}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
