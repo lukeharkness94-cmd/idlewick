@@ -218,7 +218,7 @@ const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1,
       const t0 = performance.now(), iv = setInterval(() => { const n = [document.getElementById('av-foe'), document.getElementById('av-you')].flatMap(e => e ? e.getAnimations({ subtree: true }) : []).filter(x => x.playState === 'paused').length; paused = Math.max(paused, n);
         if (performance.now() - t0 > 1400) { clearInterval(iv); res({ paused, same: window.__snap() === a, page: document.querySelectorAll('body *').length > 0 && document.documentElement.getAnimations().filter(x => x.playState === 'paused').length }); } }, 4); }));
     w = await W();
-    assert.equal(w.stats.hits - s0.hits, 1); assert.equal(w.stats.sounds.crit, 1, 'a crit lands with a heavier sound');
+    assert.equal(w.stats.hits - s0.hits, 1); assert.equal((w.stats.sounds.crit || 0) - (s0.sounds.crit || 0), 1, 'a crit lands with a heavier sound'); /* a delta: under load a real crit can land before the pause */
     assert.equal(w.stats.stops - s0.stops, 1, 'a hit-stop'); assert.ok(crit.paused > 0, 'it holds the stage sprites'); assert.ok(crit.same, 'a crit: the save is unchanged');
     const stopLog = await p.evaluate(() => DQ.weight.log.filter(x => x.type === 'hit').pop()); assert.ok(stopLog.stop < .08, 'under 80 ms');
     /* a killing blow: the first splat that leaves the creature at 0 */
