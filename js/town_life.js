@@ -93,6 +93,9 @@ const build = (town, meta, share0) => { const rnd = seeded(hash(town + ':life'))
 const step = (L, dt) => { L.t += dt; const W = L.meta.W, H = L.meta.H, wx = L.weatherFn ? L.weatherFn() : Q.townWeather(L.town);
   for (const a of L.animals) {
     if (a.kind === 'gull') { a.a += a.sp * dt; continue; }
+    /* poked (js/pokes.js): held looking up for a moment, or rushing off at four times its pace */
+    if (a.held > 0) { a.held -= dt; a.f = 0; continue; }
+    if (a.rush > 0) { a.rush -= dt; const d = a.pace * 4 * dt; a.x = clamp(a.x + a.dir * d, a.x0, a.x1); a.f = Math.floor(L.t * 12) % 2; if (a.rush <= 0 || a.x <= a.x0 || a.x >= a.x1) { a.rush = 0; a.mode = 'idle'; a.wait = 3; } continue; }
     if (a.mode === 'idle') { a.wait -= dt; a.f = a.kind === 'chicken' ? (Math.sin(L.t * 7 + a.x) > .4 ? 1 : 0) : a.kind === 'cat' ? (Math.sin(L.t * 1.3 + a.x) > .6 ? 1 : 0) : (Math.sin(L.t * 2 + a.x) > .7 ? 1 : 0);
       if (a.wait <= 0) { a.mode = 'walk'; a.goal = clamp(a.x + (Math.random() - .5) * (a.kind === 'sheep' ? 24 : 40), a.x0, a.x1); a.dir = a.goal < a.x ? -1 : 1; } }
     else { const d = a.pace * dt; a.x += a.dir * d; a.f = Math.floor(L.t * 6) % 2;
@@ -177,6 +180,8 @@ Q.townLifeMount = (img, o = {}) => { const meta = o.meta || (A.sceneMeta && A.sc
 /* the colour the hour's light multiplies over a scene (the opening's road uses it, under the hero) */
 Q.townTint = h => tintOf(Q.townLight(((h % 24) + 24) % 24));
 Q.townLifeScan = () => document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]').forEach(attach);
+/* the Home and Village layers (never the opening's), for things to poke (js/pokes.js) */
+Q.townLifeLayers = () => [...layers].filter(L => L.img.isConnected && !L.own);
 /* for tests: what each layer is showing right now */
 Q.townLifeLive = () => [...layers].filter(L => L.img.isConnected).map(L => ({ town: L.town, phase: L.tint.dataset.phase, tint: L.tint.style.backgroundColor, weather: L.weather, windows: (L.meta.windows || []).length, chimneys: (L.meta.chimneys || []).length,
   animals: L.animals.map(a => ({ kind: a.kind, x: Math.round(a.kind === 'gull' ? a.cx + Math.cos(a.a) * a.r * 1.6 : a.x) })), drops: L.drops.length }));

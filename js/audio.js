@@ -153,6 +153,8 @@ const SFX = {
   /* Weighted moments (polish stage 1, 28 Nov 2026; js/weight_rules.js names them, js/weight.js times them). Their own
      little generator for jitter and noise: the game's rolls (Math.random) are never drawn from by these. */
   ...weighted(),
+  /* Things to poke (polish stage 2, 28 Nov 2026; js/poke_rules.js names and times them, js/pokes.js plays them) */
+  ...pokeSounds(),
 };
 /* the weighted sounds: ordinary level chimes pitched by how many milestones are behind you, a deeper chord for each
    milestone (99 the grandest), find chimes that grow longer by rarity band, sale clunks that deepen with the sum, and
@@ -195,6 +197,76 @@ function weighted() {
      dull tail as the creature drops */
   out.crit = () => { wn(.12, { type: 'lowpass', f: 700, v: .26 }); tone(wj(110), .2, { type: 'triangle', v: .22, to: 55 }); wn(.05, { f: 2600, q: 1.5, v: .12 }); };
   out.killblow = () => { wn(.16, { type: 'lowpass', f: 520, v: .28 }); tone(wj(82), .32, { type: 'triangle', v: .26, to: 40 }); wn(.05, { f: 2200, q: 1.5, v: .11 }); wn(.3, { type: 'lowpass', f: 260, to: 120, v: .1, at: .12 }); };
+  return out;
+}
+/* the sounds of things to poke (polish stage 2): the fire stoked, the mantel clock wound, the lantern turned up or
+   down, a pat for each kind of beast, a passer-by's hello in three voices, the town animals, the crows and one stroke of
+   each town's own bell (BELL below, the same cast bells that ring the hour). On the effects bus, in the Room filter
+   (js/polish.js). Their own little generator for jitter and noise: the game's rolls (Math.random) are never drawn from
+   (a town bell, which jitters by Math.random, runs with this generator standing in for it). Timed from DQ.POKE.T, the
+   table the pictures read. Peaks stay below -1 dBFS at full volume (tests/polish-poke.cjs). */
+function pokeSounds() {
+  let seed = 0x6d2b79f5;
+  const pr = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
+  const pj = (f, r = .04) => f * (1 + (pr() * 2 - 1) * r);
+  const pn = (dur, o) => noise(dur, { ...o, rand: pr });
+  const cosmetic = fn => { const r0 = Math.random; Math.random = pr; try { fn(); } finally { Math.random = r0; } };
+  const T = (DQ.POKE && DQ.POKE.T) || { fire: { whoosh: .04, crackle: .12 }, clock: { clicks: [0, .28, .56], ticks: [1.6, 2.1, 2.6], chime: 3 } };
+  /* a noise bed whose loudness throbs (a purr, a growl): its own noise, a filter, a gain pulsed by a slow oscillator */
+  const throb = (dur, { f = 300, q = .8, type = 'lowpass', rate = 24, v = .1, at = 0, depth = .9 } = {}) => {
+    if (!ctx) return; const t = ctx.currentTime + at, n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = pr() * 2 - 1;
+    const s = ctx.createBufferSource(); s.buffer = b; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const am = ctx.createGain(); am.gain.value = 1 - depth / 2; const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = rate; lg.gain.value = depth / 2; lfo.connect(lg); lg.connect(am.gain);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * .25); g.gain.setValueAtTime(v, t + dur * .6); g.gain.linearRampToValueAtTime(.0001, t + dur);
+    s.connect(fl); fl.connect(am); am.connect(g); g.connect(sfxG); s.start(t); s.stop(t + dur + .02); lfo.start(t); lfo.stop(t + dur + .02); };
+  /* a voiced syllable: a buzzy source through two vowel formants, its pitch gliding (a hello, a bleat, a quack, a caw) */
+  const voice = (f0, f1, dur, { at = 0, v = .05, F = [700, 1200], q = 6, vib = 0, vibRate = 6, type = 'sawtooth' } = {}) => {
+    if (!ctx) return; const t = ctx.currentTime + at, o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    if (vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = vibRate; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .05); }
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .025); g.gain.setValueAtTime(v, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0006, t + dur);
+    for (const [ff, k] of [[F[0], 1], [F[1], .55]]) { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = ff; b.Q.value = q; const bg = ctx.createGain(); bg.gain.value = k; o.connect(b); b.connect(bg); bg.connect(g); }
+    g.connect(sfxG); o.start(t); o.stop(t + dur + .05); };
+  const out = {};
+  /* the fire: the poker scrapes the grate and shifts a log (a dull thump), the flame takes a breath (a swelling low
+     roar at T.fire.whoosh), and a handful of crackles follow from T.fire.crackle */
+  out.poke_stoke = () => { pn(.16, { f: 1700, to: 800, q: 1.2, v: .07 }); tone(pj(96), .16, { type: 'triangle', v: .14, to: 58, at: .03 });
+    throb(.7, { f: 520, rate: 9, depth: .5, v: .14, at: T.fire.whoosh });
+    for (let i = 0; i < 7; i++) pn(.008 + pr() * .014, { type: 'highpass', f: 2200 + pr() * 1800, v: .1 + pr() * .1, at: T.fire.crackle + pr() * .9 }); };
+  /* the mantel clock: three turns of the key (ratchet clicks), tick, tock, tick as it runs, then a small two-note chime */
+  out.poke_clock = () => { const C = T.clock;
+    C.clicks.forEach(at => { pn(.014, { f: 3400, q: 3, v: .16, at }); tone(pj(2300), .03, { v: .03, at: at + .004 }); });
+    C.ticks.forEach((at, i) => { tone(i % 2 ? 1500 : 1850, .03, { v: .05, at }); pn(.01, { type: 'highpass', f: 4200, v: .07, at }); });
+    bell(mtof(84), C.chime, .03); bell(mtof(79), C.chime + .28, .026); };
+  /* the lantern: the wick wound up (a rising hiss and a little clink of the glass) or down (a falling hiss) */
+  out.poke_lamp_up = () => { pn(.28, { f: 1900, to: 3200, q: 1.5, v: .13 }); tone(pj(2650), .06, { v: .04, at: .02 }); tone(pj(3900), .12, { type: 'triangle', v: .028, at: .2 }); };
+  out.poke_lamp_down = () => { pn(.22, { f: 2600, to: 1300, q: 1.5, v: .11 }); tone(pj(1900), .06, { v: .036, at: .02 }); };
+  /* a pat, by what kind of beast it is (DQ.POKE.beastVoice): a cat's purr in two breaths, a bird's chirps, a soft
+     whicker, a low rumble, a spirit's twinkle, a squeak, a croak, a slime's blorp, a golem's grind, a sprite's giggle */
+  out.poke_purr = () => { throb(1.1, { f: 320, rate: 23, v: .28, depth: .95 }); throb(.9, { f: 280, rate: 21, v: .22, at: 1.15, depth: .95 }); };
+  out.poke_chirp = () => { [0, .1, .19].forEach((at, i) => tone(pj(2300 + i * 220), .07, { type: 'triangle', v: .08, to: 3300 + i * 200, at })); };
+  out.poke_whicker = () => voice(pj(300), 210, .55, { v: .12, F: [650, 1100], q: 3, vib: 25, vibRate: 13 });
+  out.poke_rumble = () => { throb(.75, { f: 180, rate: 17, v: .2, depth: .9 }); tone(pj(62), .7, { type: 'triangle', v: .06, to: 55 }); };
+  out.poke_twinkle = () => { [91, 88, 95, 93].forEach((m, i) => bell(mtof(m), i * .09, .02)); };
+  out.poke_squeak = () => { tone(pj(1900), .07, { type: 'triangle', v: .08, to: 2800 }); tone(pj(2100), .08, { type: 'triangle', v: .075, to: 3000, at: .12 }); };
+  out.poke_croak = () => { [0, .3].forEach(at => voice(pj(130), 110, .2, { at, v: .16, F: [450, 900], q: 4, type: 'square', vib: 18, vibRate: 32 })); };
+  out.poke_blorp = () => { tone(pj(320), .2, { v: .1, to: 110 }); tone(pj(520), .07, { v: .05, to: 950, at: .16 }); };
+  out.poke_grind = () => { pn(.32, { type: 'lowpass', f: 520, v: .16 }); tone(pj(66), .3, { type: 'triangle', v: .1, to: 52 }); pn(.05, { f: 1500, q: 2, v: .06, at: .18 }); };
+  out.poke_giggle = () => { [560, 640, 600, 700].forEach((f, i) => voice(pj(f), f * .9, .07, { at: i * .085, v: .13, F: [800, 1600], q: 3, type: 'triangle' })); };
+  /* a passer-by's hello: two voiced syllables ("eve-ning"), the second falling; a low, a middle and a high voice */
+  [110, 160, 225].forEach((f0, i) => { out['poke_hello' + i] = () => { voice(pj(f0, .03) * 1.06, f0 * 1.02, .17, { v: .22, F: [560, 1800], q: 5 }); voice(f0 * 1.02, f0 * .82, .26, { at: .16, v: .2, F: [380, 2300], q: 5 }); }; });
+  /* the town's animals: clucks, a bleat with its wobble, two quacks, a mew */
+  out.poke_cluck = () => { [0, .11, .2, .36].forEach((at, i) => voice(pj(520 + (i === 3 ? 140 : 0)), 380, .06, { at, v: .16, F: [900, 1800], q: 3, type: 'square' })); };
+  out.poke_baa = () => voice(pj(250, .03), 215, .6, { v: .18, F: [800, 1300], q: 4, vib: 9, vibRate: 7 });
+  out.poke_quack = () => { [0, .2].forEach(at => voice(pj(380), 290, .14, { at, v: .16, F: [1100, 2200], q: 5 })); };
+  out.poke_mew = () => voice(pj(620), 520, .38, { v: .22, F: [900, 1900], q: 4, type: 'triangle', vib: 40, vibRate: 3 });
+  /* the crows: two caws and the clatter of wings as they lift */
+  out.poke_crows = () => { [0, .32].forEach((at, i) => voice(pj(640 - i * 40), 500, .22, { at, v: .16, F: [1200, 2300], q: 3 }));
+    for (let i = 0; i < 6; i++) pn(.05, { type: 'lowpass', f: 900, v: .09, at: .06 + i * .085 }); };
+  /* one stroke of a town's own bell (D.TOWN_BELLS kinds), up close: the same cast bell as the hour, on the effects bus */
+  for (const kind of ['church', 'farm', 'harbour', 'gong', 'knock', 'clang', 'chimes', 'cracked']) out['poke_bell_' + kind] = () => cosmetic(() => {
+    const lp = bandOf('lowpass', 6000, .5), g = gainOf(2.2); lp.connect(g); g.connect(sfxG); if (sverb) { const w = gainOf(.35); g.connect(w); w.connect(sverb); }
+    BELL[kind](lp, ctx.currentTime + .02, { strokes: 1, horn: false, kind }); });
   return out;
 }
 /* Sounds that fire once per finished task are thinned out and varied so they never become a metronome */

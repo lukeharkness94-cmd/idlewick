@@ -103,3 +103,8 @@ rules each stage adds; docs/rules-history.md has the decision.
   short title moment and a deeper chord, ordinary levels a chime pitched by tier; finds glint, light the scene and
   (rarest, the first find of each item only) title by their `D.RARITY` band; sales drop more coins with a deeper clunk as the sum grows; crits and
   killing blows stagger further, sound heavier and hit-stop the stage sprites for under 80 ms.
+- Stage 2, things to poke ("Things to poke"): `js/poke_rules.js` (timings table, layout, pure decisions), `js/pokes.js`
+  (drawing and wiring), the `poke_*` sounds in `js/audio.js` (`pokeSounds()`), `tests/polish-poke.cjs`. The hearth's
+  fire (flare, sparks, crackle), mantel clock (wound to your hour, tick, tock, chime), candle (up, down) and the
+  sleeper on the rug (a pat by kind; the companion's body keeps its pen); each town's bell post (its own D.TOWN_BELLS
+  bell), passers-by (a wave and a hello for the hour) and yard animals; the farm's crows; a beast at the ranch.

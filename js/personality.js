@@ -162,6 +162,8 @@ const hop = (img, k = 1) => { const st = state.get(img); if (st && st.asleep) wa
   return animate(img, [{ translate: '0 0', easing: up }, { translate: `0 ${-h}px`, offset: .36, easing: down }, { translate: '0 0', offset: .7, easing: up }, { translate: `0 ${-Math.round(h / 4)}px`, offset: .84, easing: down }, { translate: '0 0' }], { duration: 560, easing: 'linear', id: 'lw-pet-hop' }); };
 const cheer = () => { if (quiet() || calm() || document.hidden) return; P.idleSince = performance.now(); for (const img of document.querySelectorAll(PET_SEL)) hop(img); };
 P.cheer = cheer;
+/* for things to poke (js/pokes.js): a beast's own frames (ears, tail, sleep) and its happy hop */
+P.framesOf = img => makeFrames(img); P.hop = hop;
 Q.on('slain', () => { if (quiet()) return; UI.afterImpact ? UI.afterImpact(cheer, Q.battleTiming?.impact || 390) : cheer(); }); /* when the killing blow visibly lands */
 Q.on('huntcatch', cheer); Q.on('capturekept', cheer); Q.on('levelup', () => setTimeout(cheer, 120));
 Q.on('workcycle', e => { if (e && e.kind === 'fish' && e.quantity > 0) setTimeout(cheer, 300); });

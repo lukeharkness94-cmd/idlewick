@@ -8,7 +8,7 @@
    Phones and small tablets (≤ 860px) use the responsive layout at 100%.
    CSS zoom does not rescale vh/vw units, so --vh / --vh100 / --vw100 carry the scaled viewport for the stylesheet,
    and DQ.toPage() converts screen coordinates (getBoundingClientRect, mouse events) into page pixels for anything
-   placed by script. Classes on <html>: scaled (desktop), short (page height under 940px), lw-1600 / lw-1300 (page
+   placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1600 / lw-1300 (page
    width under 1600 / 1300 page pixels: layouts drop to fewer columns), lw-wide (over 2300 page pixels: ultrawide). */
 (() => {
   const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85;
@@ -22,7 +22,10 @@
     DQ.zoom = z; root.style.zoom = z === 1 ? '' : String(z);
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');
-    root.classList.toggle('scaled', desk); root.classList.toggle('short', desk && h < 940);
+    root.classList.toggle('scaled', desk); root.classList.toggle('short', desk && h < 1000);
+    /* between short and the full 1080 (a 1536 x 864 laptop at the 85% floor, a maximised browser at 1920): the combat
+       column's paper doll gives up its slot labels so Abilities stays inside the window */
+    root.classList.toggle('mid-h', desk && h >= 1000 && h < 1060);
     /* 17 skills: the left column uses its compact rows on any window under 1180 page pixels tall */
     root.classList.toggle('rail-tight', desk && h < 1180);
     root.classList.toggle('lw-1600', desk && w < 1600); root.classList.toggle('lw-1300', desk && w < 1300); root.classList.toggle('lw-wide', desk && w > 2300);

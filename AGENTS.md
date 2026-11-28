@@ -113,12 +113,14 @@ dated line to the history file.
 - **One theme: dark** (owner, 28 Nov: "I only want the dark theme"). There is no light theme, theme setting, picker or
   shortcut; `DQ.applyTheme` always sets `data-theme="dark"` and drops an old save's choice. Don't add theme variants.
 - **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now dark and pixel-framed; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
-  Lettering (owner, 28 Nov): the default is pixel lettering, Silkscreen labels and Tiny5 sentences on desktop; on phones only labels are pixel and sentences keep Alegreya Sans; Terminal (Silkscreen + VT323), Classic
+  Lettering (owner, 28 Nov): the default is pixel labels in Silkscreen and every sentence you read in Vollkorn (18.5px body), desktop and phone alike; Terminal (Silkscreen + VT323), Classic
   (Cinzel + Alegreya Sans), Storybook, Adventurer and Original stay in Settings. Labels take the capital pixel face Silkscreen (owner, 28 Nov:
   "go with the capital pixelated font on more places too"): buttons, menus, tabs, the rail, card and quest names,
-  numbers, tags and badges (`--f-ui`, `--f-mono`; 14px buttons and names, 13px small labels); sentences are Tiny5 on
-  desktop (owner, 28 Nov: "B or E"; Terminal in Settings uses VT323, scaled 128% in fonts.css) and Alegreya Sans on
-  phones. The rail is 212px on desktop so Silkscreen names show whole. A quest ready
+  numbers, tags and badges (`--f-ui`, `--f-mono`; 14px buttons and names, 13px small labels); sentences (quest stories, letters,
+  conversations, tooltips, descriptions, guides, captions) are Vollkorn (owner, 28 Nov: "the pixel font is a little hard
+  to read", then "volkorn"; Terminal in Settings keeps VT323, scaled 128% in fonts.css). Counts and figures (`.mono`:
+  0 / 5, stack counts, coins) are Vollkorn semibold with even-width numbers (`--f-count`, at least 15px), and names in
+  narrow tiles (abilities, food) are Vollkorn so they show whole, never cut to "…". The rail is 212px on desktop so Silkscreen names show whole. A quest ready
   to hand in carries a wax seal. Use the `--f-display/--f-body/--f-ui/--f-mono` variables, never a hard-coded family.
   Type: 16.5px body, 16px buttons, 14px meta; nothing visible under 13px in the design.
 - **Pixel frames** (owner, 28 Nov, chosen from the owner's reference GUI over the 26-27 Nov "no lines" rule): panels are dark
@@ -158,7 +160,19 @@ dated line to the history file.
   light the scene and (rarest, first find of that item only, from `S.seen.items`) title by `D.RARITY` band; sales drop more coins with a deeper clunk; crits and killing
   blows stagger further and hit-stop the stage sprites under 80 ms. Hooked after the game changes; a click or key
   finishes any effect; nothing in simulations, forecasts, time away or a hidden window; calm shows end states still;
-  own randomness only, never Math.random or the save; new sounds peak below -1 dBFS (`DQ.sfxPeak`).
+  own randomness only, never Math.random or the save; new sounds peak below -1 dBFS (`DQ.sfxPeak`). **Things to poke**
+  (stage 2; js/poke_rules.js `DQ.POKE` holds the timings table `T`, the targets' layout and the pure decisions, js/pokes.js
+  draws and wires them, the `poke_*` sounds are in audio.js on the effects bus and the Room filter; `tests/polish-poke.cjs`):
+  objects in the pictures that answer a click or a key and do nothing else: the hearth's fire, mantel clock, mantel candle and
+  the sleeper on the rug (a companion's body keeps the way to its pen, its head takes the pat; its voice and move by kind,
+  `POKE.beastVoice`), each town scene's bell post (one stroke of that town's `D.TOWN_BELLS` bell), passers-by (a wave and
+  a hello for the hour) and yard animals, the farm's crows, the ranch sheet's beast. A poke never replaces a way in
+  (pick a separate target), is a real button (`.hearth-spot.lw-poke`, `data-do="poke"`, an accessible name, the scene
+  glow, a 48 px target that `POKE.fitTargets` keeps from overlapping its neighbours; moving ones are one keyboard stop per
+  group, arrows between them), sits where every framing shows it, is rate-limited (`POKE.rate`: a gap per poke, at most
+  `burst.n` sounds in `burst.win` s), changes nothing in the save, uses its own generator (a town bell runs with it
+  standing in for Math.random), runs on `DQ.frame` and never in a simulation, forecast or hidden window; under calm it
+  answers with its sound and a still change of state.
 - **Music and sound are synthesised** (`js/audio.js`, no audio files): one theme per region plus title, combat and boss
   (`D.MUSIC`), played lo-fi (`D.MUSIC_LOFI`); ambience per town with ruined/mending/restored tiers (`D.AMBIENCE`). A new
   region needs a theme row and ambience. Work sounds land on each visible strike (`js/strike_sync.js`). Quest and boss
@@ -181,7 +195,7 @@ dated line to the history file.
 
 - **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` zooms by innerWidth / 1920 (capped at innerHeight /
   1080 when above 1; `html.lw-wide` over 2300 page px), times Settings → Interface size, never below 85%; laptops adapt
-  with `html.lw-1600` / `html.lw-1300` / `html.short` instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
+  with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Phones (≤ 860px) stay responsive at 100%.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
   Quests, Town (projects, shop, house, workers, map), Shop and Journal (field guide, collection, achievements, museum, skill
@@ -429,5 +443,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `skill-realism`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `skill-realism`. HANDOFF.md has the
 full list.

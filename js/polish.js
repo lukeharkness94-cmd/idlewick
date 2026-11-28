@@ -18,6 +18,8 @@ const CAT = { tab: 'ui', page: 'ui', quill: 'ui', click: 'ui', error: 'ui', equi
    blows combat */
 for (let i = 0; i < 7; i++) { CAT['lvchime' + i] = 'rewards'; CAT['milestone' + i] = 'rewards'; CAT['find' + i] = 'rewards'; CAT['sale' + i] = 'ui'; }
 CAT.crit = 'combat'; CAT.killblow = 'combat';
+/* things to poke (js/pokes.js): the sounds of the room and the town, so they follow the Room filter */
+for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^poke_/.test(n)) CAT[n] = 'room';
 const BUZZ = { level: [18, 40, 18], perk: [14, 30, 14], ach: [18, 40, 18], quest: [18, 40, 18], unlock: [12, 30, 12], gem: [14], boss: [40], death: [90] };
 const sfx0 = DQ.sfx;
 DQ.sfx = name => {
