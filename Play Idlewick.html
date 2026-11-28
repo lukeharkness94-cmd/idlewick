@@ -5828,6 +5828,15 @@ html.calm .hearth>.hearth-dim{transition:none}
 html.calm .hearth-spot.hearth-letter{transition:none}
 /* townsfolk you know, walking the town scene: an invisible hover target that glows (js/town_walkers.js) */
 .hearth-spot.town-giver{z-index:4}
+/* things to poke (js/pokes.js, polish stage 2): scene hotspots that glow like the rest; the sleeper on the rug has its
+   own layer under the room's light; the town's bell post, feathers and the farm's crows draw on a layer of their own */
+.hearth>canvas.hearth-pet{position:absolute;image-rendering:pixelated;pointer-events:none;max-width:none;z-index:1}
+canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixelated;margin:0;display:block;z-index:1;max-width:none}
+.lw-poke-say{position:absolute;z-index:4;pointer-events:none;translate:-50% -100%;padding:2px 7px 3px;border-radius:var(--r-info,4px);background:#f6ecd2;color:#3a2a18;font:14px/1.25 var(--f-body);white-space:nowrap;box-shadow:0 0 0 2px #120a08,0 3px 6px rgba(0,0,0,.45)}
+.hearth-spot.lw-poke-walker,.hearth-spot.lw-poke-animal{z-index:3} /* a quest giver's own target (People) stays on top */
+.rs-art.hearth-spot.lw-poke{position:relative;z-index:auto;flex:none;border-radius:12px;background:radial-gradient(ellipse at 50% 90%,#6aa24455,#0000 70%)!important}
+.rs-art.hearth-spot.lw-poke:is(:hover,:focus-visible){background-color:rgba(255,214,140,.16)!important}
+.lw-poke-heart{position:absolute;left:50%;top:6%;pointer-events:none;image-rendering:pixelated;z-index:3;translate:-50% 0}
 /* a letter on parchment, the same paper in both themes (ink on cream) */
 .letter-paper{display:grid;gap:10px;padding:16px 20px 18px;border-radius:var(--r-panel,12px);color:#3a2a18;background:#f6ecd2;background-image:var(--paper-grain);background-blend-mode:multiply;font:500 17px/1.5 var(--f-body);box-shadow:inset 0 0 30px rgba(120,80,30,.18)}
 .letter-paper p{margin:0}
@@ -14226,12 +14235,14 @@ const folkLook = r => ({ skin: pick(Object.values(SKIN).slice(0, 5), r), hair: p
 /* dir: 1 right, -1 left, 0 facing you; frame: 0 or 1 (stride), 'cheer' arms up */
 const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir, () => {
   const s = new Spr(11, 15), sk = s.mat(lk.skin || SKIN.light), hr = s.mat(lk.hair || '#3a2414'), cl = s.mat(lk.cloth || '#5e5e6a'), lg = s.mat('#3a3038'), k = s.mat(fixed('#141018'));
-  const side = dir !== 0, F = frame === 1, cheer = frame === 'cheer';
+  const side = dir !== 0, F = frame === 1, cheer = frame === 'cheer', wave = frame === 'wave' || frame === 'wave2';
   /* legs and feet */
   if (side) { s.rect(F ? 3 : 4, 11, 2, 2, lg, { flat: 1 }); s.rect(F ? 6 : 5, 11, 2, 2, lg, { flat: 2 }); } else { s.rect(4, 11, 1, 2, lg, { flat: F ? 1 : 2 }); s.rect(6, 11, 1, F ? 1 : 2, lg, { flat: 2 }); s.rect(4, 11, 3, 1, lg, { flat: 1 }); }
   /* body, arms; an apron or shawl */
   s.rect(3, 8, 5, 3, cl); if (lk.apron) s.rect(4, 9, 3, 2, s.mat(lk.apron), { flat: 3 }); if (lk.shawl) s.rect(3, 8, 5, 1, s.mat(lk.shawl), { flat: 3 });
   if (cheer) { s.rect(2, 4, 1, 4, sk, { flat: 3 }); s.rect(8, 4, 1, 4, sk, { flat: 2 }); }
+  /* a wave (js/pokes.js): one hand up beside the head, then out to the side; the other arm at rest */
+  else if (wave) { s.rect(2, 8, 1, 3, cl, { flat: 3 }); if (frame === 'wave') s.rect(8, 4, 1, 4, sk, { flat: 2 }); else { s.rect(8, 7, 1, 1, cl, { flat: 2 }); s.rect(9, 4, 1, 3, sk, { flat: 2 }); } }
   else if (side) s.rect(5, 8, 1, 3, cl, { flat: 1 }); else { s.rect(2, 8, 1, 3, cl, { flat: 3 }); s.rect(8, 8, 1, 3, cl, { flat: 1 }); }
   /* head (big, chibi) and hair */
   s.ell(5.5, 5, 3.2, 3, sk); const hs = lk.hs || 'short';
@@ -14248,7 +14259,7 @@ const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir
     else if (hk === 'tricorn' || hk === 'brim') { s.rect(1, 3, 9, 1, h, { flat: 1 }); s.rect(3, 1, 5, 2, h); }
     else if (hk === 'circlet') s.rect(3, 3, 5, 1, h, { flat: 3 });
     else { s.ell(5.5, 2.8, 3.2, 1.8, h); if (hk === 'cap') s.rect(dir < 0 ? 1 : 7, 3, 3, 1, h, { flat: 1 }); } }
-  if (lk.basket && !cheer) { const b = s.mat('#9a7448'); s.rect(dir < 0 ? 0 : 8, 8, 3, 2, b); s.dot(dir < 0 ? 1 : 9, 7, s.mat('#c8483a'), 3); }
+  if (lk.basket && !cheer && !wave) { const b = s.mat('#9a7448'); s.rect(dir < 0 ? 0 : 8, 8, 3, 2, b); s.dot(dir < 0 ? 1 : 9, 7, s.mat('#c8483a'), 3); }
   s.outline();
   /* eyes go on after the outline, so they read as eyes */
   if (!side) { s.dot(4, 5, k, 2); s.dot(7, 5, k, 2); } else s.dot(dir > 0 ? 7 : 3, 5, k, 2);
@@ -15508,6 +15519,223 @@ DQ.WEIGHT = { T, MARKS, SALE, levelTier, levelMoment, titleTimes, findTier, work
 
 </script>
 <script>
+/* Idlewick: things to poke, the rules (polish stage 2, owner 28 Nov 2026: "Things to poke"; docs/polish-pass.md).
+   A few objects in the game's pictures answer a click or a key and do nothing else: the fire, the mantel clock, the
+   candle and the sleeping companion in the hearth; the town's bell, the passers-by and the animals in a town scene; the
+   crows on the farm fence; a beast at the ranch. This file is only the timings table (seconds, read by the picture and
+   the sound alike), the layout of the targets and the decisions, as pure functions: no DOM, no audio, no Math.random,
+   nothing read from or written to the save, so Node can test them (tests/polish-poke.cjs). js/pokes.js draws and wires
+   what these decide; js/audio.js holds the sounds they name. */
+(() => {
+const DQ = window.DQ;
+
+/* ---------- the timings, in seconds ---------- */
+const T = {
+  /* rate limits: one poke answers at most once per gap; across every poke at most burst.n answers carry a sound in any
+     burst.win seconds (mashing gets the picture, never a wall of noise) */
+  gap: { fire: .9, clock: 3.2, lamp: .45, pet: 1.1, bell: 1.4, wave: 1.6, animal: 1.1, crows: 1.2, beast: 1.1 },
+  burst: { n: 5, win: 4 },
+  /* the fire: it flares to its peak, settles stoked, then slowly back to how it was; sparks rise for a moment;
+     the sound's whoosh lands with the flare and the crackle carries on under it */
+  fire: { peak: .12, flare: 1.4, settle: .35, warm: 30, sparks: 1.3, whoosh: .04, crackle: .12 },
+  /* the mantel clock: three turns of the key, then the hands run on to the hour, then it ticks and chimes */
+  clock: { clicks: [0, .28, .56], sweep: [.75, 1.55], ticks: [1.6, 2.1, 2.6], chime: 3.0 },
+  /* the candle on the mantel: up, down, back; the light eases to its new level */
+  lamp: { ease: .3, levels: [1, 1.7, .45] },
+  /* a pat: the ear flicks, then the kind's own move (a hop, a bob, a wiggle), then it curls up again; the voice comes
+     with the flick */
+  pet: { voice: .06, flick: .14, move: [.14, .7], curl: [.72, 2.4] },
+  /* the bell: one stroke, the bell swings out and settles; under calm it hangs tilted for a moment */
+  bell: { strike: 0, swing: 1.8, still: 2 },
+  /* a passer-by: turns to you at once, waves (four beats), says hello, then stands a moment before walking on */
+  wave: { beat: .2, waves: 4, hold: 2.8, say: [.1, 2.4], voice: .12 },
+  /* animals: look up, or scatter for a moment (a few feathers drift down where a chicken was) */
+  animal: { look: 1.8, scatter: 1.2, voice: 0, feathers: .9 },
+  /* the crows: up and off, away a while, back to the fence; under calm they are simply gone for a moment */
+  crows: { caw: 0, away: 1.3, gone: 5, back: 1.5, still: 5 },
+  /* a beast at the ranch: a hop and a heart; under calm the heart shows still */
+  beast: { voice: .06, hop: .56, heart: 1.1, still: 2 },
+  /* interface motion elsewhere in the polish pass: ease-out, about a quarter of a second */
+  ui: .25
+};
+
+/* ---------- rate limits ---------- */
+/* hist: { last: { id: seconds }, sounds: [seconds] } (or null); now in seconds. ok: answer at all; sound: with a sound */
+const rate = (hist, id, now) => {
+  const h = hist || { last: {}, sounds: [] }, gap = T.gap[id] != null ? T.gap[id] : 1;
+  if (h.last[id] != null && now - h.last[id] < gap) return { ok: false, sound: false, hist: h };
+  const recent = h.sounds.filter(t => now - t < T.burst.win), sound = recent.length < T.burst.n;
+  return { ok: true, sound, hist: { last: Object.assign({}, h.last, { [id]: now }), sounds: sound ? recent.concat(now) : recent } };
+};
+
+/* ---------- greetings ---------- */
+const HELLO = {
+  morning: ['Morning!', 'Mornin’!', 'Lovely morning.', 'Up early, are we?'],
+  afternoon: ['Afternoon!', 'Hello there!', 'Afternoon. Busy one?', 'Good day!'],
+  evening: ['Evening!', 'Evening! Lamps are on.', 'Nice evening for it.', 'Evening, all.'],
+  night: ['Evening! Late one.', 'Can’t sleep either?', 'Mind the dark, love.', 'Night!'],
+  rain: ['Wet one!', 'Bring a hat!'], snow: ['Cold one!', 'Mind the ice!'], mist: ['Can’t see a thing!', 'Thick out, isn’t it?']
+};
+const dayPart = hour => { const h = ((Math.floor(+hour || 0) % 24) + 24) % 24; return h < 5 || h >= 22 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; };
+/* the hour's own hello; now and then (one passer-by in three) the weather instead. seed: a walker's own number */
+const greeting = (hour, seed = 0, weather = 'clear') => {
+  const s = Math.abs(Math.floor(seed)) || 0, wx = HELLO[weather];
+  if (wx && s % 3 === 0) return wx[Math.floor(s / 3) % wx.length];
+  const L = HELLO[dayPart(hour)]; return L[s % L.length];
+};
+/* three voices for passers-by (low, middle, high), fixed for each walker */
+const voiceOf = seed => 'poke_hello' + (Math.abs(Math.floor(seed)) % 3);
+
+/* ---------- a beast's voice and its happy move, from what kind of beast it is ---------- */
+const VOICES = [
+  [/\bcat\b/, 'purr', 'curl'],
+  [/slime|custard|pudding/, 'blorp', 'bob'],
+  [/golem|pebble/, 'grind', 'wiggle'],
+  [/wyrm|dragon|basilisk|kraken|serpent|salamander|troll|sphinx|lion|\bcub\b/, 'rumble', 'wiggle'],
+  [/sprite|shade|wisp|\blight\b|nixie|spirit|ghost/, 'twinkle', 'bob'],
+  [/brownie|\bimp\b|goblin|dryad|inkling|whelp/, 'giggle', 'hop'],
+  [/bird|\broc\b|chick|kite|cockatrice|griff|phoenix|hatchling|\bowl\b/, 'chirp', 'hop'],
+  [/stag|unicorn|kelpie|kirin|horse|goat|grazer|deer|horn/, 'whicker', 'wiggle'],
+  [/toad|frog/, 'croak', 'hop'],
+  [/fox|hare|skitter|seal|selkie|rabbit|mouse/, 'squeak', 'hop']
+];
+/* a captured beast's kind of capture (D.MYTHS: small, winged, spirit, hoofed, fierce) when its name says nothing */
+const BY_CAPTURE = { small: ['squeak', 'hop'], winged: ['chirp', 'hop'], spirit: ['twinkle', 'bob'], hoofed: ['whicker', 'wiggle'], fierce: ['rumble', 'wiggle'] };
+const beastVoice = ({ kind = '', name = '', capture = '' } = {}) => {
+  const k = String(kind).toLowerCase(), n = String(name).toLowerCase();
+  /* its kind first ("Fire sprite"), then its name ("Thimblefox"), then how it is caught */
+  for (const s of [k, n]) for (const [re, sound, move] of VOICES) if (re.test(s)) return { sound: 'poke_' + sound, move };
+  const c = BY_CAPTURE[capture]; return c ? { sound: 'poke_' + c[0], move: c[1] } : { sound: 'poke_squeak', move: 'hop' };
+};
+/* town animals: chickens scatter clucking (one in three just looks up), sheep look up and bleat, ducks paddle off,
+   the cat looks round and mews */
+const animalAnswer = (kind, seed = 0) => {
+  const s = Math.abs(Math.floor(seed)) || 0;
+  if (kind === 'chicken') return { how: s % 3 === 2 ? 'look' : 'scatter', sound: 'poke_cluck', feathers: s % 3 !== 2 };
+  if (kind === 'sheep') return { how: 'look', sound: 'poke_baa', feathers: false };
+  if (kind === 'duck') return { how: 'scatter', sound: 'poke_quack', feathers: false };
+  if (kind === 'cat') return { how: 'look', sound: 'poke_mew', feathers: false };
+  return null;
+};
+const ANIMAL_LABEL = { chicken: 'Shoo the chickens', sheep: 'Call to the sheep', duck: 'Splash at the ducks', cat: 'Say hello to the cat' };
+
+/* ---------- the fire ---------- */
+/* how stoked the fire is s seconds after a poke: 0 (as it was) to 1 (the flare). Under calm it is simply brighter for
+   the warm spell and then back, with no flare */
+const fireLevel = (s, calm = false) => {
+  const F = T.fire; if (!(s >= 0) || s >= F.warm) return 0;
+  if (calm) return F.settle;
+  if (s < F.peak) return s / F.peak;
+  if (s < F.flare) return 1 - (1 - F.settle) * (s - F.peak) / (F.flare - F.peak);
+  return F.settle * (1 - (s - F.flare) / (F.warm - F.flare));
+};
+/* sparks rising off the stoked logs: [{ x, y, a }] room pixels from the fire's centre at the base of the flames */
+const sparks = (s, seed = 1) => {
+  if (!(s >= 0) || s >= T.fire.sparks) return [];
+  let r = (seed >>> 0) || 1; const rn = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
+  const out = [];
+  for (let i = 0; i < 9; i++) { const d = rn() * .35, life = .6 + rn() * .6, vx = (rn() - .5) * 18, vy = 22 + rn() * 26, k = (s - d) / life;
+    if (k < 0 || k >= 1) { rn(); continue; } const w = rn();
+    out.push({ x: Math.round(vx * k * life + Math.sin(k * 6 + w * 6) * 1.5), y: -Math.round(vy * k * life), a: +(1 - k).toFixed(2) }); }
+  return out;
+};
+
+/* ---------- the mantel clock ---------- */
+/* the hands as pixels on its 6 x 6 face, from the face's own top-left; the centre is the pixel at (2, 2) */
+const DIRS = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+const handOf = (turn, len) => { const d = DIRS[((Math.round(turn * 8) % 8) + 8) % 8], out = [];
+  for (let i = 1; i <= len; i++) { const x = 2 + d[0] * i, y = 2 + d[1] * i; if (x >= 0 && x < 6 && y >= 0 && y < 6) out.push([x, y]); } return out; };
+const clockHands = hour => { const h = ((+hour % 12) + 12) % 12; return { minute: handOf(h % 1, 3), hour: handOf(h / 12, 2), centre: [2, 2] }; };
+/* the clock as it was found: stopped at half past three */
+const CLOCK_STOPPED = 3.5;
+/* the hour the hands show s seconds after winding: they run forward from where they were to the hour (eased), at once
+   under calm */
+const clockShown = (s, from, to, calm = false) => {
+  const target = to >= from ? to : to + 12; if (calm || s >= T.clock.sweep[1]) return target % 12;
+  if (s <= T.clock.sweep[0]) return from % 12;
+  const k = (s - T.clock.sweep[0]) / (T.clock.sweep[1] - T.clock.sweep[0]), e = 1 - Math.pow(1 - k, 3);
+  return (from + (target - from) * e) % 12;
+};
+
+/* ---------- the candle on the mantel ---------- */
+const lampNext = level => { const L = T.lamp.levels, i = L.findIndex(v => Math.abs(v - level) < 1e-6); return L[(i + 1) % L.length]; };
+const lampLabel = level => lampNext(level) > level ? 'Turn the candle up' : 'Turn the candle down';
+const lampAt = (s, from, to, calm = false) => { if (calm || s >= T.lamp.ease) return to; if (s <= 0) return from; const k = s / T.lamp.ease, e = 1 - Math.pow(1 - k, 3); return from + (to - from) * e; };
+
+/* ---------- the bell ---------- */
+/* its tilt in whole pixels (-1, 0, 1) s seconds after a stroke: a damped swing; under calm it hangs out for a moment */
+const bellTilt = (s, calm = false) => {
+  if (!(s >= 0)) return 0; if (calm) return s < T.bell.still ? 1 : 0; if (s >= T.bell.swing) return 0;
+  return Math.max(-1, Math.min(1, Math.round(1.6 * Math.exp(-s * 1.8) * Math.sin(s * 6.283 * 1.3 + .4))));
+};
+/* each town's bell (D.TOWN_BELLS kinds) and what you do to it */
+const BELLS = {
+  church: { label: 'Ring the bell', art: 'bell' }, farm: { label: 'Ring the yard bell', art: 'smallbell' }, harbour: { label: 'Ring the harbour bell', art: 'bell' },
+  gong: { label: 'Strike the gong', art: 'gong' }, knock: { label: 'Knock the wooden bell', art: 'block' }, clang: { label: 'Ring the bronze bell', art: 'bell' },
+  chimes: { label: 'Ring the chimes', art: 'chimes' }, cracked: { label: 'Ring the cracked bell', art: 'cracked' }
+};
+
+/* ---------- the crows on the farm fence ---------- */
+/* where each crow is s seconds after it was shooed: { x, y, flap } (district pixels, feet) or null while away */
+const CROWS = [{ x: 159, y: 67 }, { x: 177, y: 67 }];
+const crowAt = (i, s, calm = false) => {
+  const c = CROWS[i], C = T.crows; if (!c) return null;
+  if (!(s >= 0)) return { x: c.x, y: c.y, flap: 0 };
+  if (calm) return s < C.still ? null : { x: c.x, y: c.y, flap: 0 };
+  const up = (i ? .1 : 0), fl = s2 => Math.floor(s2 / .09) % 2 + 1;
+  if (s < C.away) { const k = Math.max(0, (s - up) / (C.away - up)); return { x: Math.round(c.x + 70 * k * k + 6 * k), y: Math.round(c.y - 60 * k), flap: fl(s) }; }
+  const back = C.away + C.gone; if (s < back) return null;
+  if (s < back + C.back) { const k = (s - back) / C.back, e = 1 - Math.pow(1 - k, 2); return { x: Math.round(c.x - 60 * (1 - e)), y: Math.round(c.y - 50 * (1 - e)), flap: k < .9 ? fl(s) : 0 }; }
+  return { x: c.x, y: c.y, flap: 0 };
+};
+
+/* ---------- the hearth's targets (room pixels, the room's own coordinates as js/hearth.js SPOTS) ---------- */
+const HEARTH = {
+  fire: { x: 72, y: 128, w: 56, h: 44, label: 'Stoke the fire' },
+  clock: { x: 95, y: 87, w: 12, h: 12, label: 'Wind the mantel clock' },
+  /* the candle on the mantel (the hanging lantern sits under Home's own buttons on a phone) */
+  lamp: { x: 57, y: 81, w: 10, h: 18 },
+  /* the companion on the rug: its body keeps the way to its pen, its head (it faces the fire) takes the pat */
+  pen: { x: 92, y: 196, w: 22, h: 26 },
+  pat: { x: 114, y: 196, w: 18, h: 26 },
+  /* the house cat, when no companion is home */
+  cat: { x: 98, y: 203, w: 24, h: 15, label: 'Stroke the cat' }
+};
+/* the town bell's post in every town scene (scene pixels): the top-left corner of the square, which every framing of the
+   picture shows (Home's crop on a phone keeps x 142 to 498, y 96 to 294) and no restoration site, lane or street uses */
+const BELL_SPOT = { x: 270, y: 166, w: 16, h: 24 };
+/* the crows' perch on the farm (district pixels): two fence posts that every desktop framing of the farm shows */
+const CROW_SPOT = { x: 152, y: 56, w: 32, h: 13 };
+
+/* ---------- touch targets that never overlap ----------
+   list: [{ key, x, y, w, h, poke }] boxes of the things themselves (css px). Each target grows to at least min square
+   round its own box; where a poke's target meets another, they share the gap between the two things at its middle. The
+   things themselves stay inside their own targets. Returns { key: { x, y, w, h } }. */
+const fitTargets = (list, min = 48) => {
+  const H = list.map(r => { const w = Math.max(min, r.w), h = Math.max(min, r.h); return { key: r.key, poke: !!r.poke, d: r, x: r.x - (w - r.w) / 2, y: r.y - (h - r.h) / 2, w, h }; });
+  const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < H.length; i++) for (let j = i + 1; j < H.length; j++) {
+    const a = H[i], b = H[j]; if (!(a.poke || b.poke) || !hit(a, b)) continue;
+    const A = a.d, B = b.d, gx = Math.max(B.x - (A.x + A.w), A.x - (B.x + B.w)), gy = Math.max(B.y - (A.y + A.h), A.y - (B.y + B.h));
+    if (gx < 0 && gy < 0) continue; /* the things themselves overlap: nothing to share */
+    if (gx >= gy) { const [l, r] = A.x < B.x ? [a, b] : [b, a], s = ((l.d.x + l.d.w) + r.d.x) / 2;
+      if (l.x + l.w > s) l.w = s - l.x; if (r.x < s) { r.w -= s - r.x; r.x = s; } }
+    else { const [t, u] = A.y < B.y ? [a, b] : [b, a], s = ((t.d.y + t.d.h) + u.d.y) / 2;
+      if (t.y + t.h > s) t.h = s - t.y; if (u.y < s) { u.h -= s - u.y; u.y = s; } }
+  }
+  return Object.fromEntries(H.map(r => [r.key, { x: r.x, y: r.y, w: r.w, h: r.h }]));
+};
+
+/* ---------- when a poke may answer ---------- */
+/* never in a simulation or forecast or while the window is hidden; under calm it answers still */
+const gate = ({ sim = false, forecasting = false, hidden = false, calm = false } = {}) => sim || forecasting || hidden ? 'drop' : calm ? 'still' : 'show';
+
+DQ.POKE = { T, rate, HELLO, dayPart, greeting, voiceOf, beastVoice, animalAnswer, ANIMAL_LABEL, fireLevel, sparks, clockHands, CLOCK_STOPPED, clockShown,
+  lampNext, lampLabel, lampAt, bellTilt, BELLS, CROWS, crowAt, HEARTH, BELL_SPOT, CROW_SPOT, fitTargets, gate };
+})();
+
+</script>
+<script>
 /* Idlewick: synthesised sound effects and ambient music (no audio files). */
 (() => {
 const DQ = window.DQ, { rnd, pick } = DQ;
@@ -15663,6 +15891,8 @@ const SFX = {
   /* Weighted moments (polish stage 1, 28 Nov 2026; js/weight_rules.js names them, js/weight.js times them). Their own
      little generator for jitter and noise: the game's rolls (Math.random) are never drawn from by these. */
   ...weighted(),
+  /* Things to poke (polish stage 2, 28 Nov 2026; js/poke_rules.js names and times them, js/pokes.js plays them) */
+  ...pokeSounds(),
 };
 /* the weighted sounds: ordinary level chimes pitched by how many milestones are behind you, a deeper chord for each
    milestone (99 the grandest), find chimes that grow longer by rarity band, sale clunks that deepen with the sum, and
@@ -15705,6 +15935,76 @@ function weighted() {
      dull tail as the creature drops */
   out.crit = () => { wn(.12, { type: 'lowpass', f: 700, v: .26 }); tone(wj(110), .2, { type: 'triangle', v: .22, to: 55 }); wn(.05, { f: 2600, q: 1.5, v: .12 }); };
   out.killblow = () => { wn(.16, { type: 'lowpass', f: 520, v: .28 }); tone(wj(82), .32, { type: 'triangle', v: .26, to: 40 }); wn(.05, { f: 2200, q: 1.5, v: .11 }); wn(.3, { type: 'lowpass', f: 260, to: 120, v: .1, at: .12 }); };
+  return out;
+}
+/* the sounds of things to poke (polish stage 2): the fire stoked, the mantel clock wound, the lantern turned up or
+   down, a pat for each kind of beast, a passer-by's hello in three voices, the town animals, the crows and one stroke of
+   each town's own bell (BELL below, the same cast bells that ring the hour). On the effects bus, in the Room filter
+   (js/polish.js). Their own little generator for jitter and noise: the game's rolls (Math.random) are never drawn from
+   (a town bell, which jitters by Math.random, runs with this generator standing in for it). Timed from DQ.POKE.T, the
+   table the pictures read. Peaks stay below -1 dBFS at full volume (tests/polish-poke.cjs). */
+function pokeSounds() {
+  let seed = 0x6d2b79f5;
+  const pr = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
+  const pj = (f, r = .04) => f * (1 + (pr() * 2 - 1) * r);
+  const pn = (dur, o) => noise(dur, { ...o, rand: pr });
+  const cosmetic = fn => { const r0 = Math.random; Math.random = pr; try { fn(); } finally { Math.random = r0; } };
+  const T = (DQ.POKE && DQ.POKE.T) || { fire: { whoosh: .04, crackle: .12 }, clock: { clicks: [0, .28, .56], ticks: [1.6, 2.1, 2.6], chime: 3 } };
+  /* a noise bed whose loudness throbs (a purr, a growl): its own noise, a filter, a gain pulsed by a slow oscillator */
+  const throb = (dur, { f = 300, q = .8, type = 'lowpass', rate = 24, v = .1, at = 0, depth = .9 } = {}) => {
+    if (!ctx) return; const t = ctx.currentTime + at, n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = pr() * 2 - 1;
+    const s = ctx.createBufferSource(); s.buffer = b; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const am = ctx.createGain(); am.gain.value = 1 - depth / 2; const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = rate; lg.gain.value = depth / 2; lfo.connect(lg); lg.connect(am.gain);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * .25); g.gain.setValueAtTime(v, t + dur * .6); g.gain.linearRampToValueAtTime(.0001, t + dur);
+    s.connect(fl); fl.connect(am); am.connect(g); g.connect(sfxG); s.start(t); s.stop(t + dur + .02); lfo.start(t); lfo.stop(t + dur + .02); };
+  /* a voiced syllable: a buzzy source through two vowel formants, its pitch gliding (a hello, a bleat, a quack, a caw) */
+  const voice = (f0, f1, dur, { at = 0, v = .05, F = [700, 1200], q = 6, vib = 0, vibRate = 6, type = 'sawtooth' } = {}) => {
+    if (!ctx) return; const t = ctx.currentTime + at, o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    if (vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = vibRate; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .05); }
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .025); g.gain.setValueAtTime(v, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0006, t + dur);
+    for (const [ff, k] of [[F[0], 1], [F[1], .55]]) { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = ff; b.Q.value = q; const bg = ctx.createGain(); bg.gain.value = k; o.connect(b); b.connect(bg); bg.connect(g); }
+    g.connect(sfxG); o.start(t); o.stop(t + dur + .05); };
+  const out = {};
+  /* the fire: the poker scrapes the grate and shifts a log (a dull thump), the flame takes a breath (a swelling low
+     roar at T.fire.whoosh), and a handful of crackles follow from T.fire.crackle */
+  out.poke_stoke = () => { pn(.16, { f: 1700, to: 800, q: 1.2, v: .07 }); tone(pj(96), .16, { type: 'triangle', v: .14, to: 58, at: .03 });
+    throb(.7, { f: 520, rate: 9, depth: .5, v: .14, at: T.fire.whoosh });
+    for (let i = 0; i < 7; i++) pn(.008 + pr() * .014, { type: 'highpass', f: 2200 + pr() * 1800, v: .1 + pr() * .1, at: T.fire.crackle + pr() * .9 }); };
+  /* the mantel clock: three turns of the key (ratchet clicks), tick, tock, tick as it runs, then a small two-note chime */
+  out.poke_clock = () => { const C = T.clock;
+    C.clicks.forEach(at => { pn(.014, { f: 3400, q: 3, v: .16, at }); tone(pj(2300), .03, { v: .03, at: at + .004 }); });
+    C.ticks.forEach((at, i) => { tone(i % 2 ? 1500 : 1850, .03, { v: .05, at }); pn(.01, { type: 'highpass', f: 4200, v: .07, at }); });
+    bell(mtof(84), C.chime, .03); bell(mtof(79), C.chime + .28, .026); };
+  /* the lantern: the wick wound up (a rising hiss and a little clink of the glass) or down (a falling hiss) */
+  out.poke_lamp_up = () => { pn(.28, { f: 1900, to: 3200, q: 1.5, v: .13 }); tone(pj(2650), .06, { v: .04, at: .02 }); tone(pj(3900), .12, { type: 'triangle', v: .028, at: .2 }); };
+  out.poke_lamp_down = () => { pn(.22, { f: 2600, to: 1300, q: 1.5, v: .11 }); tone(pj(1900), .06, { v: .036, at: .02 }); };
+  /* a pat, by what kind of beast it is (DQ.POKE.beastVoice): a cat's purr in two breaths, a bird's chirps, a soft
+     whicker, a low rumble, a spirit's twinkle, a squeak, a croak, a slime's blorp, a golem's grind, a sprite's giggle */
+  out.poke_purr = () => { throb(1.1, { f: 320, rate: 23, v: .28, depth: .95 }); throb(.9, { f: 280, rate: 21, v: .22, at: 1.15, depth: .95 }); };
+  out.poke_chirp = () => { [0, .1, .19].forEach((at, i) => tone(pj(2300 + i * 220), .07, { type: 'triangle', v: .08, to: 3300 + i * 200, at })); };
+  out.poke_whicker = () => voice(pj(300), 210, .55, { v: .12, F: [650, 1100], q: 3, vib: 25, vibRate: 13 });
+  out.poke_rumble = () => { throb(.75, { f: 180, rate: 17, v: .2, depth: .9 }); tone(pj(62), .7, { type: 'triangle', v: .06, to: 55 }); };
+  out.poke_twinkle = () => { [91, 88, 95, 93].forEach((m, i) => bell(mtof(m), i * .09, .02)); };
+  out.poke_squeak = () => { tone(pj(1900), .07, { type: 'triangle', v: .08, to: 2800 }); tone(pj(2100), .08, { type: 'triangle', v: .075, to: 3000, at: .12 }); };
+  out.poke_croak = () => { [0, .3].forEach(at => voice(pj(130), 110, .2, { at, v: .16, F: [450, 900], q: 4, type: 'square', vib: 18, vibRate: 32 })); };
+  out.poke_blorp = () => { tone(pj(320), .2, { v: .1, to: 110 }); tone(pj(520), .07, { v: .05, to: 950, at: .16 }); };
+  out.poke_grind = () => { pn(.32, { type: 'lowpass', f: 520, v: .16 }); tone(pj(66), .3, { type: 'triangle', v: .1, to: 52 }); pn(.05, { f: 1500, q: 2, v: .06, at: .18 }); };
+  out.poke_giggle = () => { [560, 640, 600, 700].forEach((f, i) => voice(pj(f), f * .9, .07, { at: i * .085, v: .13, F: [800, 1600], q: 3, type: 'triangle' })); };
+  /* a passer-by's hello: two voiced syllables ("eve-ning"), the second falling; a low, a middle and a high voice */
+  [110, 160, 225].forEach((f0, i) => { out['poke_hello' + i] = () => { voice(pj(f0, .03) * 1.06, f0 * 1.02, .17, { v: .22, F: [560, 1800], q: 5 }); voice(f0 * 1.02, f0 * .82, .26, { at: .16, v: .2, F: [380, 2300], q: 5 }); }; });
+  /* the town's animals: clucks, a bleat with its wobble, two quacks, a mew */
+  out.poke_cluck = () => { [0, .11, .2, .36].forEach((at, i) => voice(pj(520 + (i === 3 ? 140 : 0)), 380, .06, { at, v: .16, F: [900, 1800], q: 3, type: 'square' })); };
+  out.poke_baa = () => voice(pj(250, .03), 215, .6, { v: .18, F: [800, 1300], q: 4, vib: 9, vibRate: 7 });
+  out.poke_quack = () => { [0, .2].forEach(at => voice(pj(380), 290, .14, { at, v: .16, F: [1100, 2200], q: 5 })); };
+  out.poke_mew = () => voice(pj(620), 520, .38, { v: .22, F: [900, 1900], q: 4, type: 'triangle', vib: 40, vibRate: 3 });
+  /* the crows: two caws and the clatter of wings as they lift */
+  out.poke_crows = () => { [0, .32].forEach((at, i) => voice(pj(640 - i * 40), 500, .22, { at, v: .16, F: [1200, 2300], q: 3 }));
+    for (let i = 0; i < 6; i++) pn(.05, { type: 'lowpass', f: 900, v: .09, at: .06 + i * .085 }); };
+  /* one stroke of a town's own bell (D.TOWN_BELLS kinds), up close: the same cast bell as the hour, on the effects bus */
+  for (const kind of ['church', 'farm', 'harbour', 'gong', 'knock', 'clang', 'chimes', 'cracked']) out['poke_bell_' + kind] = () => cosmetic(() => {
+    const lp = bandOf('lowpass', 6000, .5), g = gainOf(2.2); lp.connect(g); g.connect(sfxG); if (sverb) { const w = gainOf(.35); g.connect(w); w.connect(sverb); }
+    BELL[kind](lp, ctx.currentTime + .02, { strokes: 1, horn: false, kind }); });
   return out;
 }
 /* Sounds that fire once per finished task are thinned out and varied so they never become a metronome */
@@ -22992,6 +23292,8 @@ const CAT = { tab: 'ui', page: 'ui', quill: 'ui', click: 'ui', error: 'ui', equi
    blows combat */
 for (let i = 0; i < 7; i++) { CAT['lvchime' + i] = 'rewards'; CAT['milestone' + i] = 'rewards'; CAT['find' + i] = 'rewards'; CAT['sale' + i] = 'ui'; }
 CAT.crit = 'combat'; CAT.killblow = 'combat';
+/* things to poke (js/pokes.js): the sounds of the room and the town, so they follow the Room filter */
+for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^poke_/.test(n)) CAT[n] = 'room';
 const BUZZ = { level: [18, 40, 18], perk: [14, 30, 14], ach: [18, 40, 18], quest: [18, 40, 18], unlock: [12, 30, 12], gem: [14], boss: [40], death: [90] };
 const sfx0 = DQ.sfx;
 DQ.sfx = name => {
@@ -31497,7 +31799,7 @@ const shelf = () => { const f = foodsHeld(), cur = chosenFood();
 const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, food = chosenFood();
   const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.min(100, 100 * (o.bondXp - base) / (next - base));
   const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
-  return `<section class="panel ranch-sheet"><div class="rs-head"><span class="rs-art"${p.lore ? ` data-tip="text:${esc(p.lore)}"` : ''}>${Q.petSprite(p, 96)}</span><div><span class="k">${active ? 'Companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</h2></div></div>
+  return `<section class="panel ranch-sheet"><div class="rs-head"><button class="rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? ' · ' + p.lore : ''))}">${Q.petSprite(p, 96)}</button><div><span class="k">${active ? 'Companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</h2></div></div>
     ${UI.beastJourney ? UI.beastJourney(id) : ''}
     <p class="rs-passive">${esc(Q.beastPassiveText(id))}</p>
     <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
@@ -36847,6 +37149,9 @@ Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected)
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); tick.start();
   return { L, remove: () => { L.ro && L.ro.disconnect(); cv.remove(); layers.delete(L); } }; };
 Q.townWalkersMake = (town, W, count) => makeWalkers(town, W, count);
+/* the Home and Village layers (never the opening's), for things to poke (js/pokes.js): a passer-by waved at stops
+   (rest), turns to you (face 0) and waves (pose 'wave' / 'wave2'), then walks on by itself */
+Q.townWalkersLayers = () => [...layers].filter(L => L.cv.isConnected && !L.own);
 /* a quest giver's chibi look, from their portrait (the opening's Wren) */
 Q.townGiverLook = f => f ? giverLook({ giver: f, cloth: (f.look && f.look.clothes) || '#6a6a74' }) : null;
 const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performance.now(); this.raf = Q.frame.add((dt, t) => this.run(t)); } }, /* the shared animation clock (util.js) */
@@ -36994,6 +37299,9 @@ const build = (town, meta, share0) => { const rnd = seeded(hash(town + ':life'))
 const step = (L, dt) => { L.t += dt; const W = L.meta.W, H = L.meta.H, wx = L.weatherFn ? L.weatherFn() : Q.townWeather(L.town);
   for (const a of L.animals) {
     if (a.kind === 'gull') { a.a += a.sp * dt; continue; }
+    /* poked (js/pokes.js): held looking up for a moment, or rushing off at four times its pace */
+    if (a.held > 0) { a.held -= dt; a.f = 0; continue; }
+    if (a.rush > 0) { a.rush -= dt; const d = a.pace * 4 * dt; a.x = clamp(a.x + a.dir * d, a.x0, a.x1); a.f = Math.floor(L.t * 12) % 2; if (a.rush <= 0 || a.x <= a.x0 || a.x >= a.x1) { a.rush = 0; a.mode = 'idle'; a.wait = 3; } continue; }
     if (a.mode === 'idle') { a.wait -= dt; a.f = a.kind === 'chicken' ? (Math.sin(L.t * 7 + a.x) > .4 ? 1 : 0) : a.kind === 'cat' ? (Math.sin(L.t * 1.3 + a.x) > .6 ? 1 : 0) : (Math.sin(L.t * 2 + a.x) > .7 ? 1 : 0);
       if (a.wait <= 0) { a.mode = 'walk'; a.goal = clamp(a.x + (Math.random() - .5) * (a.kind === 'sheep' ? 24 : 40), a.x0, a.x1); a.dir = a.goal < a.x ? -1 : 1; } }
     else { const d = a.pace * dt; a.x += a.dir * d; a.f = Math.floor(L.t * 6) % 2;
@@ -37078,6 +37386,8 @@ Q.townLifeMount = (img, o = {}) => { const meta = o.meta || (A.sceneMeta && A.sc
 /* the colour the hour's light multiplies over a scene (the opening's road uses it, under the hero) */
 Q.townTint = h => tintOf(Q.townLight(((h % 24) + 24) % 24));
 Q.townLifeScan = () => document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]').forEach(attach);
+/* the Home and Village layers (never the opening's), for things to poke (js/pokes.js) */
+Q.townLifeLayers = () => [...layers].filter(L => L.img.isConnected && !L.own);
 /* for tests: what each layer is showing right now */
 Q.townLifeLive = () => [...layers].filter(L => L.img.isConnected).map(L => ({ town: L.town, phase: L.tint.dataset.phase, tint: L.tint.style.backgroundColor, weather: L.weather, windows: (L.meta.windows || []).length, chimneys: (L.meta.chimneys || []).length,
   animals: L.animals.map(a => ({ kind: a.kind, x: Math.round(a.kind === 'gull' ? a.cx + Math.cos(a.a) * a.r * 1.6 : a.x) })), drops: L.drops.length }));
@@ -37217,6 +37527,18 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
       else { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); }
       ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1); } } };
 
+/* ---------- the house cat asleep on the rug (in room pixels, inside the translated room) ----------
+   base: curled on its side, head up; 'up': it lifts its head with its eyes open (a pat); 'curl': nose tucked into its
+   tail, settling back to sleep */
+const catArt = (x, frame = 'base') => { const { f, ell } = A.townPainter(x, RW, RH), cat = '#6a6470', INK = '#120a08', X = PET.x, Y = PET.y;
+  const lit = c2 => mix(c2, '#fff2c8', .28), dk = mix(cat, '#000000', .3);
+  ell(INK, X + 14, Y - 4, 10, 5); ell(cat, X + 14, Y - 4, 9, 4); f(lit(cat), X + 9, Y - 7, 6, 1);
+  if (frame === 'curl') { f(INK, X + 4, Y - 9, 8, 6); f(cat, X + 5, Y - 8, 6, 4); f(cat, X + 5, Y - 9, 1, 1); f(cat, X + 9, Y - 9, 1, 1); f(dk, X + 5, Y - 2, 16, 2); f(dk, X + 4, Y - 4, 2, 2); return; }
+  const up = frame === 'up' ? 2 : 0;
+  f(INK, X + 3, Y - 12 - up, 8, 7); f(cat, X + 4, Y - 9 - up, 6, 5); f(cat, X + 4, Y - 11 - up, 2, 2); f(cat, X + 8, Y - 11 - up, 2, 2);
+  if (up) { f('#e8d060', X + 5, Y - 8 - up, 1, 1); f('#e8d060', X + 8, Y - 8 - up, 1, 1); f(INK, X + 4, Y - 7, 6, 1); }
+  f(dk, X + 18, Y - 3, 8, 2); };
+
 /* ---------- the room itself (redrawn when the quarter hour, weather, season or companion changes) ---------- */
 const load = src => new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const room = async (town, light, weather, season, petId, keep = [], letters = 0, o = {}) => {
@@ -37277,11 +37599,12 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   const C2 = SPOTS.chest; box(C2.x, C2.y + 6, C2.w, C2.h - 6, wood); box(C2.x - 1, C2.y, C2.w + 2, 8, woodLt); f('#c8a050', C2.x + C2.w / 2 - 2, C2.y + 8, 4, 5); f('#f0d080', C2.x + C2.w / 2 - 2, C2.y + 8, 2, 1); for (const bx of [C2.x + 4, C2.x + C2.w - 7]) { f('#5a5e6a', bx, C2.y, 3, C2.h); f('#8a8e9a', bx, C2.y, 1, C2.h); }
   /* rug in front of the fire */
   ell(INK, 100, 214, 63, 15); ell('#5a2420', 100, 214, 62, 14); ell('#8a3430', 100, 214, 56, 11); ell('#b8843a', 100, 214, 44, 7); ell('#8a3430', 100, 214, 38, 5); for (let q = 44; q < 158; q += 6) f('#d8b060', q, 214 + Math.round(Math.sin(q) * 1), 2, 1);
-  /* the hero by the fire, the companion (or the house cat) asleep on the rug */
+  /* the hero by the fire, the companion (or the house cat) asleep on the rug; Home draws the sleeper on its own layer
+     (o.noPet), so a pat can move it (js/pokes.js) */
   const hero = o.noHero ? null : await load(Q.heroFigureUrl && Q.heroFigureUrl(S().look)); if (hero) x.drawImage(hero, HERO.x, HERO.y - 32, 24, 32);
-  const pet = await load(petId ? petArt(petId) : null);
+  const pet = o.noPet ? null : await load(petId ? petArt(petId) : null);
   if (pet) x.drawImage(pet, PET.x, PET.y - 32 + 6, 32, 32);
-  else { const cat = '#6a6470'; ell(INK, PET.x + 14, PET.y - 4, 10, 5); f(INK, PET.x + 3, PET.y - 12, 8, 7); ell(cat, PET.x + 14, PET.y - 4, 9, 4); f(cat, PET.x + 4, PET.y - 9, 6, 5); f(cat, PET.x + 4, PET.y - 11, 2, 2); f(cat, PET.x + 8, PET.y - 11, 2, 2); f(lit(cat), PET.x + 9, PET.y - 7, 6, 1); f(mix(cat, '#000000', .3), PET.x + 18, PET.y - 3, 8, 2); }
+  else if (!o.noPet) catArt(x, 'base');
   /* what you have gathered over time, and any letters waiting on the desk (envelopes with a red seal, a little stacked) */
   await drawKeep(x, P, keep);
   for (let i = 0; i < Math.min(3, letters); i++) { const ex = LETTER.x + 2 + i * 2, ey = LETTER.y + 5 - i * 2; f(INK, ex - 1, ey - 1, 14, 10); f('#c8b890', ex, ey, 13, 8); f('#e8dcc0', ex, ey, 12, 7); f('#b8ac90', ex, ey, 6, 1); f('#b8ac90', ex + 6, ey, 6, 1); f('#b8ac90', ex + 1, ey + 1, 1, 1); f('#b8ac90', ex + 10, ey + 1, 1, 1); f('#b8ac90', ex + 2, ey + 2, 1, 1); f('#b8ac90', ex + 9, ey + 2, 1, 1); f('#b8302a', ex + 5, ey + 2, 3, 3); f('#e86050', ex + 5, ey + 2, 1, 1); }
@@ -37289,20 +37612,28 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
 };
 
 /* ---------- the living parts: fire, firelight, embers, candle, sleeping breaths ---------- */
-const lights = (x, t, dark, moving) => { x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY); const fl = moving ? .5 + .5 * Math.sin(t * 9) * Math.sin(t * 5.3 + 1) : .6;
+/* home: the Home card's own room, where the things to poke live (js/pokes.js sets Q.hearthPokeFx: how stoked the fire
+   is, the mantel candle's level, and what it draws under and over the light); the opening's lodging passes none */
+const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY); const fl = moving ? .5 + .5 * Math.sin(t * 9) * Math.sin(t * 5.3 + 1) : .6;
+  const fx = home ? Q.hearthPokeFx : null, boost = fx ? fx.fire() : 0, lamp = fx ? fx.lamp() : 1;
+  if (fx) fx.under(x, t, dark, moving);
   const glow = (cx, cy, rx, ry, a) => { for (let k = 6; k >= 1; k--) { x.fillStyle = `rgba(255,170,80,${(a / k * .5).toFixed(3)})`; const w = rx * k / 6, h = ry * k / 6; x.beginPath(); x.ellipse(cx, cy, w, h, 0, 0, 6.283); x.fill(); } };
-  glow(100, 176, 150, 50, .16 + .1 * dark + .05 * fl); glow(100, 150, 90, 70, .08 + .08 * dark);
-  /* flames: three tongues and a bed of coals, a frame every ~70 ms so they flicker like pixel flame */
+  glow(100, 176, 150, 50, .16 + .1 * dark + .05 * fl + .12 * boost); glow(100, 150, 90, 70, .08 + .08 * dark + .08 * boost);
+  /* flames: three tongues and a bed of coals, a frame every ~70 ms so they flicker like pixel flame; a stoked fire
+     burns taller */
   const fr = moving ? Math.floor(t * 14) : 0, base = FIRE.y + FIRE.h - 10;
-  for (let i = 0; i < 7; i++) { const cx = FIRE.x + 12 + i * 5.5, h = 8 + ((fr * 7 + i * 13) % 9) + (i === 3 ? 6 : 0); for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round(3 - j * 2.6 / h)); x.fillStyle = j < h * .35 ? '#ffe08a' : j < h * .7 ? '#ff9a3a' : '#d8482a'; x.fillRect(Math.round(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base - j, w, 1); } }
+  for (let i = 0; i < 7; i++) { const cx = FIRE.x + 12 + i * 5.5, h = Math.round((8 + ((fr * 7 + i * 13) % 9) + (i === 3 ? 6 : 0)) * (1 + .75 * boost)); for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round(3 - j * 2.6 / h)); x.fillStyle = j < h * .35 ? '#ffe08a' : j < h * .7 ? '#ff9a3a' : '#d8482a'; x.fillRect(Math.round(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base - j, w, 1); } }
   x.fillStyle = '#ffb04a'; for (let i = 0; i < 10; i++) x.fillRect(FIRE.x + 10 + ((i * 7 + fr) % 36), base + 2 + (i % 2), 2, 1);
   if (moving) for (let i = 0; i < 4; i++) { const k = ((t * .35 + i * .27) % 1); x.fillStyle = `rgba(255,${180 - k * 80 | 0},80,${(1 - k).toFixed(2)})`; x.fillRect(Math.round(FIRE.x + 24 + Math.sin(t * 2 + i) * 6), Math.round(base - 12 - k * 40), 1, 1); }
   /* candles on the mantel and the desk */
-  for (const [cx, cy] of [[61, 84], [SPOTS.desk.x + 11, SPOTS.desk.y - 11]]) { glow(cx + 1, cy + 1, 16, 12, .1 + .1 * dark); x.fillStyle = '#ffe08a'; x.fillRect(cx, cy - (moving && Math.sin(t * 11 + cx) > .6 ? 1 : 0), 2, 3); }
+  /* the mantel candle can be turned up or down (js/pokes.js): its pool and its flame follow */
+  for (const [cx, cy, k] of [[61, 84, lamp], [SPOTS.desk.x + 11, SPOTS.desk.y - 11, 1]]) { glow(cx + 1, cy + 1, 16 * Math.sqrt(k), 12 * Math.sqrt(k), (.1 + .1 * dark) * k); const fh = k > 1.3 ? 5 : k < .7 ? 2 : 3;
+    x.fillStyle = '#ffe08a'; x.fillRect(cx, cy + 3 - fh - (moving && Math.sin(t * 11 + cx) > .6 ? 1 : 0), 2, fh); if (k > 1.3) { x.fillStyle = '#fff8e0'; x.fillRect(cx, cy + 3 - fh + 1, 1, 2); } }
   /* the companion breathing in its sleep, and a slow z now and then */
   if (moving) { const z = (t * .4) % 1; if (z < .7) { x.fillStyle = `rgba(250,246,236,${(.9 - z).toFixed(2)})`; const zx = PET.x + 28 + z * 10, zy = PET.y - 22 - z * 18; x.fillRect(zx, zy, 4, 1); x.fillRect(zx + 2, zy + 1, 1, 1); x.fillRect(zx + 1, zy + 2, 1, 1); x.fillRect(zx, zy + 3, 4, 1); } }
   /* the lantern's warm pool on the rafters */
   glow(250.5, 40 - OY, 26, 18, .1 + .14 * dark);
+  if (fx) fx.over(x, t, dark, moving);
   x.restore(); };
 
 /* the opening (js/intro.js) borrows the room for the hero's lodgings far down the road: drawn without the hero (who
@@ -37323,30 +37654,49 @@ const keepSpot = e => `<button class="hearth-spot hearth-keep" data-spot="${esc(
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);
   const tip = n > 1 ? `${n} letters on your desk · the first is from ${f ? f.n : 'a friend'}` : `A letter from ${f ? f.n : 'a friend'} · open it`;
   return `<button class="hearth-spot hearth-letter" data-spot="letter" data-do="letteropen" data-a="${esc(L.id)}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}"></button>`; };
-UI.hearth = () => { const keep = Q.hearthKeep(); st.extra = { letter: LETTER }; for (const e of keep) st.extra[e.key] = e;
-  return `<div class="hearth" data-hearth><img class="hearth-room" alt="Your room by the fire" draggable="false"><canvas class="hearth-lights" width="${RW}" height="${RH}" aria-hidden="true"></canvas><div class="hearth-dim" aria-hidden="true"></div>
+/* the things to poke (js/pokes.js: the fire, the clock, the mantel candle, a pat for the sleeper on the rug) have their own
+   hotspots beside the ways in; with a companion on the rug its body keeps the way to its pen and its head takes the pat */
+const pokeSpot = e => `<button class="hearth-spot lw-poke" data-spot="${esc(e.key)}" data-poke="${e.poke}" data-do="poke" data-a="${e.poke}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}"></button>`;
+UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.hearthPokeSpots() : []; st.extra = { letter: LETTER }; for (const e of keep) st.extra[e.key] = e;
+  for (const e of pokes) st.extra[e.key] = e; if (pokes.some(e => e.poke === 'pet') && Q.POKE && S().pets && S().pets.active) st.extra.pet = Q.POKE.HEARTH.pen;
+  return `<div class="hearth" data-hearth><img class="hearth-room" alt="Your room by the fire" draggable="false"><canvas class="hearth-pet" width="${RW}" height="${RH}" aria-hidden="true"></canvas><canvas class="hearth-lights" width="${RW}" height="${RH}" aria-hidden="true"></canvas><div class="hearth-dim" aria-hidden="true"></div>
   <button class="hearth-note" data-do="go" data-a="quests" data-tip="text:Today's goal · open Quests">${goalNote()}</button>
   ${Object.entries(SPOTS).filter(([k]) => k !== 'board' && (k !== 'pet' || (S().pets && S().pets.active))).map(([k, s]) => `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(s.label)}" data-tip="text:${esc(s.label)}"></button>`).join('')}
-  ${keep.map(keepSpot).join('')}${letterSpot()}</div>`; };
+  ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
   const img = H.querySelector('.hearth-room'), bw = H.clientWidth, bh = H.clientHeight; /* the room's own box: on phones the buttons get a strip below it */ if (!bw || !bh) return;
   const k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))), w = RW * k, h = RH * k, left = Math.round((bw - w) / 2), top = bh - h;
   /* with priority: the page's sprite snapper and scene rules size pictures with !important */
-  for (const el of [img, H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
-  H.dataset.scale = k;
-  /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner */
-  for (const b of H.querySelectorAll('.hearth-spot')) { const s = SPOTS[b.dataset.spot] || (st.extra || {})[b.dataset.spot]; if (!s) continue; const sw = Math.max(48, s.w * k), sh = Math.max(48, s.h * k);
-    Object.assign(b.style, { left: left + s.x * k - (sw - s.w * k) / 2 + 'px', top: top + (s.y + OY) * k - (sh - s.h * k) / 2 + 'px', width: sw + 'px', height: sh + 'px' }); }
+  for (const el of [img, H.querySelector('.hearth-pet'), H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) if (el) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
+  H.dataset.scale = k; st.place = { left, top, k };
+  /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner; a thing to
+     poke shares the gap with its neighbours so no two targets overlap (DQ.POKE.fitTargets) */
+  const spots = [...H.querySelectorAll('.hearth-spot')].map(b => ({ b, s: (st.extra || {})[b.dataset.spot] || SPOTS[b.dataset.spot] })).filter(e => e.s);
+  const rects = spots.map(({ b, s }) => ({ key: b.dataset.spot, poke: b.classList.contains('lw-poke'), x: left + s.x * k, y: top + (s.y + OY) * k, w: s.w * k, h: s.h * k }));
+  const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
+  for (const { b } of spots) { const r = fit[b.dataset.spot]; Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); }
   const n = H.querySelector('.hearth-note'), N = SPOTS.board; Object.assign(n.style, { left: left + (N.x + 2) * k + 'px', top: top + (N.y + OY + 3) * k + 'px', width: Math.max(150, (N.w - 2) * k) + 'px' }); };
 const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : document.querySelector('.home-scene .hearth'); if (!H) return; const L = lightNow(), season = Q.season(), pet = S().pets && S().pets.active;
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
   const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '')).join(','), letters].join('|');
   const dim = H.querySelector('.hearth-dim'); dim.style.backgroundColor = `rgb(${[255, 255, 255].map((v, i) => Math.round(v + ([150, 112, 84][i] - v) * L.dark * .55)).join(',')})`;
-  if (key !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters); st.key = key; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
-  const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark; };
+  if (key !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true }); st.key = key; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
+  const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
+  /* the sleeper on the rug, on its own layer */
+  const cv = H.querySelector('.hearth-pet'); if (cv && (cv !== pl.cv || pet !== pl.id)) { const id = pet || null; pl.cv = cv; pl.id = id; pl.im = id ? await load(petArt(id)) : null; if (pl.id === id) petPaint(null); } };
+/* the companion (or the house cat) on the rug, on a layer of its own under the room's light, so a pat can lift or curl it
+   (js/pokes.js). frame: null (asleep as usual), an image (one of the companion's own frames, js/personality.js) or, for
+   the cat, 'up' or 'curl' */
+const pl = { cv: null, id: undefined, im: null };
+const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const x = cv.getContext('2d'); x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY);
+  const im = pl.id && pl.im ? (frame && typeof frame === 'object' ? frame : pl.im) : null;
+  if (im) x.drawImage(im, PET.x, PET.y - 32 + 6, 32, 32);
+  else catArt(x, typeof frame === 'string' ? frame : 'base'); /* the house cat (or a companion with no drawing yet, as before) */
+  x.restore(); return true; };
+Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: () => pl.im, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1) };
 /* one subscriber on the shared clock (DQ.frame, js/util.js): elapsed time at native refresh, paused while hidden */
 const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = document.querySelector('.home-scene .hearth')); if (!H) { st.on = false; return false; } const moving = !still(); if (moving) st.t += dt;
-  if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving);
+  if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);
   const n = now || performance.now(); if (Math.floor(n / 30000) !== st.minute) { st.minute = Math.floor(n / 30000); refresh(); } };
 const start = () => { st.H = document.querySelector('.home-scene .hearth'); place(); refresh(); if (!st.on) { st.on = true; if (Q.frame) Q.frame.add(tick); else { const loop = n => { if (tick(1 / 60, n) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); } } };
 Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: H.querySelector('.hearth-note').innerText, src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };
@@ -37897,6 +38247,8 @@ const hop = (img, k = 1) => { const st = state.get(img); if (st && st.asleep) wa
   return animate(img, [{ translate: '0 0', easing: up }, { translate: `0 ${-h}px`, offset: .36, easing: down }, { translate: '0 0', offset: .7, easing: up }, { translate: `0 ${-Math.round(h / 4)}px`, offset: .84, easing: down }, { translate: '0 0' }], { duration: 560, easing: 'linear', id: 'lw-pet-hop' }); };
 const cheer = () => { if (quiet() || calm() || document.hidden) return; P.idleSince = performance.now(); for (const img of document.querySelectorAll(PET_SEL)) hop(img); };
 P.cheer = cheer;
+/* for things to poke (js/pokes.js): a beast's own frames (ears, tail, sleep) and its happy hop */
+P.framesOf = img => makeFrames(img); P.hop = hop;
 Q.on('slain', () => { if (quiet()) return; UI.afterImpact ? UI.afterImpact(cheer, Q.battleTiming?.impact || 390) : cheer(); }); /* when the killing blow visibly lands */
 Q.on('huntcatch', cheer); Q.on('capturekept', cheer); Q.on('levelup', () => setTimeout(cheer, 120));
 Q.on('workcycle', e => { if (e && e.kind === 'fish' && e.quantity > 0) setTimeout(cheer, 300); });
@@ -38236,6 +38588,301 @@ Object.assign(DQ.weight, {
   hit: (tier, delay = 180) => { const w = W.hitTier(tier); if (w) answerHit(w, delay); return w; },
   stop: hitStop
 });
+})();
+
+</script>
+<script>
+/* Idlewick: things to poke (polish stage 2, owner 28 Nov 2026: "Things to poke"; docs/polish-pass.md). A few objects in
+   the game's pictures answer a click or a key (Enter, Space) and do nothing else. js/poke_rules.js holds the timings
+   table (seconds), the layout and the decisions as pure functions; this file only draws and plays what they decide.
+   - The hearth (js/hearth.js): stoke the fire (it flares and crackles, sparks rise inside the room, and it burns a
+     little higher for half a minute), wind the mantel clock (three turns of the key, the hands run on to the hour by
+     your clock, tick, tock, a small chime; it keeps the time from then on), turn the candle on the mantel up or down
+     (its flame and the room's light shift a touch), pat the companion asleep on the rug (its own voice by kind and its own frames from
+     js/personality.js: an ear flick, a hop, a bob or a wiggle, then it curls up again; its body keeps the way to its
+     pen) or stroke the house cat (it lifts its head and purrs, then tucks its nose in).
+   - Town scenes, Home "Step outside" and Village (js/town_scene.js, js/town_walkers.js, js/town_life.js): ring the
+     town's own bell on its post at the corner of the square (one stroke of D.TOWN_BELLS' sound for that town); wave to a
+     passer-by (they stop, turn, wave and say hello for the hour; quest givers keep opening People); shoo the chickens,
+     call to the sheep, splash at the ducks, say hello to the cat.
+   - The farm (js/farm_scene.js): two crows on the fence posts by the scarecrow flap off, caw, and come back.
+   - The ranch (js/ranch.js): the selected beast's portrait answers a pat with its voice, a hop and a heart, and the
+     beast hops in its pen.
+   Every poke is a real button (focusable, with a name, the hand pointer, the scene hotspots' glow on hover and focus);
+   rate-limited (DQ.POKE.rate); never in a simulation, a forecast or a hidden window; it changes nothing in the save and
+   draws its randomness from its own little generator, never Math.random. Under Reduce effects and reduced motion a poke
+   still answers with its sound and a still change of state (a brighter fire, the clock's hands moved, the candle's new
+   level, the cat curled, the bell hanging out, the crows gone a while, a heart), and nothing moves. Moving parts run on
+   the one clock (DQ.frame). tests/polish-poke.cjs. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, P = Q.POKE;
+if (!P || !Q.frame || !UI) return;
+const T = P.T;
+const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sec = () => performance.now() / 1000;
+const esc = Q.esc;
+/* its own generator: nothing here draws from Math.random (the game's rolls) */
+let seed = ((Date.now() ^ 0x2f6b9e37) >>> 0) || 7;
+const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
+
+/* ---------- answering: the gate, the rate limit, the sound ---------- */
+const stats = { answered: {}, refused: 0, quiet: 0, still: 0, sounds: {} };
+const log = [];
+let hist = null;
+const play = name => { if (!name || !Q.sfx) return; stats.sounds[name] = (stats.sounds[name] || 0) + 1; Q.sfx(name); };
+const answer = (id, run) => {
+  const g = P.gate({ sim: !!(Q.sim && Q.sim.on), forecasting: !!Q.forecasting, hidden: document.hidden, calm: calm() });
+  if (g === 'drop') return false;
+  const r = P.rate(hist, id, sec()); hist = r.hist;
+  if (!r.ok) { stats.refused++; return false; }
+  stats.answered[id] = (stats.answered[id] || 0) + 1; if (!r.sound) stats.quiet++; if (g === 'still') stats.still++;
+  log.push({ id, at: sec(), sound: r.sound, still: g === 'still' }); if (log.length > 60) log.shift();
+  run({ still: g === 'still', sound: r.sound }); return true;
+};
+
+/* ---------- the one clock: moving parts subscribe while they move ---------- */
+const live = new Set(); let running = false;
+const kick = fn => { live.add(fn); if (running) return; running = true;
+  Q.frame.add(() => { const t0 = performance.now(), t = t0 / 1000; for (const f of [...live]) { let keep = false; try { keep = f(t); } catch (e) { if (Q.debug) console.error(e); } if (!keep) live.delete(f); }
+    cost.ms += performance.now() - t0; cost.frames++; if (!live.size) { running = false; return false; } }); };
+const cost = { ms: 0, frames: 0 }; /* this file's own time on the clock (docs: frame cost) */
+const anim = (el, frames, o) => { if (!el || !el.isConnected || calm() || document.hidden) return null; try { return el.animate(frames, Object.assign({ composite: 'add' }, o)); } catch (e) { return null; } };
+const imgCache = new Map();
+const loadImg = src => imgCache.get(src) || (imgCache.set(src, new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; })), imgCache.get(src));
+const handlers = {};
+UI.DO.poke = (id, b, el) => { const h = handlers[id]; if (h) h(el, b); };
+
+/* ================= the hearth ================= */
+const H = { stokeAt: -1e9, sparkSeed: 1, clock: null, lamp: { level: 1, from: 1, to: 1, at: -1e9 }, pet: null };
+const R = () => Q.HEARTH_ROOM || { fire: { x: 72, y: 128, w: 56, h: 44 } };
+const lampNow = () => P.lampAt(sec() - H.lamp.at, H.lamp.from, H.lamp.to, calm());
+const hourNow = () => { try { return Q.townHour ? Q.townHour() : 13; } catch (e) { return 13; } };
+const clockNow = () => { const c = H.clock; if (!c) return null; const s = sec() - c.at; return s < T.clock.sweep[1] && !calm() ? P.clockShown(s, c.from, c.to, false) : hourNow() % 12; };
+const petInfo = () => { const id = Q.hearthPet && Q.hearthPet.id(), p = id && D.PET[id];
+  return p ? { id, name: p.name, voice: P.beastVoice({ kind: p.kind, name: p.name, capture: p.myth && D.MYTH && D.MYTH[p.myth] ? D.MYTH[p.myth].kind : '' }) } : { id: null, name: 'the cat', voice: P.beastVoice({ kind: 'house cat' }) }; };
+Q.hearthPokeSpots = () => { const X = P.HEARTH, active = S() && S().pets && S().pets.active && D.PET[S().pets.active];
+  return [{ key: 'poke:fire', poke: 'fire', ...X.fire }, { key: 'poke:clock', poke: 'clock', ...X.clock }, { key: 'poke:lamp', poke: 'lamp', ...X.lamp, label: P.lampLabel(H.lamp.to) },
+    active ? { key: 'poke:pet', poke: 'pet', ...X.pat, label: 'Pat ' + active.name } : { key: 'poke:pet', poke: 'pet', ...X.cat }]; };
+/* the room's light reads these (js/hearth.js lights()): the fire's stoke, the candle, and what the pokes draw */
+const dimOf = (dark, c) => c.map((v, i) => Math.round(v * (255 + ([150, 112, 84][i] - 255) * dark * .55) / 255));
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+Q.hearthPokeFx = {
+  fire: () => P.fireLevel(sec() - H.stokeAt, calm()),
+  lamp: lampNow,
+  /* under the light: the mantel clock's face and hands, once it has been wound (until then it stands at half past three,
+     as painted) */
+  under: (x, t, dark) => { const h = clockNow(); if (h == null) return;
+    const face = `rgb(${dimOf(dark, hexRgb('#e8e0cc')).join(',')})`, ink = '#120a08', hands = P.clockHands(h);
+    x.fillStyle = face; x.fillRect(98, 90, 6, 6); x.fillStyle = ink; x.fillRect(100, 92, 1, 1);
+    for (const [a, b] of hands.minute) x.fillRect(98 + a, 90 + b, 1, 1);
+    x.fillStyle = `rgb(${dimOf(dark, hexRgb('#6a3a20')).join(',')})`; for (const [a, b] of hands.hour) x.fillRect(98 + a, 90 + b, 1, 1); },
+  /* over the light: sparks off the stoked logs, and the room's light shifting with the candle */
+  over: (x, t, dark, moving) => { const F = R().fire, s = sec() - H.stokeAt;
+    if (moving && s < T.fire.sparks) for (const sp of P.sparks(s, H.sparkSeed)) { x.fillStyle = `rgba(255,${190 - Math.round((1 - sp.a) * 80)},80,${sp.a})`; x.fillRect(F.x + F.w / 2 + sp.x, F.y + F.h - 14 + sp.y, 1, 1); }
+    /* the room's light shifts a touch with the candle: warmer turned up, a little dimmer turned down */
+    const L = lampNow(); if (Math.abs(L - 1) < .01) return;
+    if (L > 1) { x.fillStyle = `rgba(255,190,110,${(.06 * Math.min(1, (L - 1) / .7)).toFixed(3)})`; x.fillRect(0, -40, 320, 280); }
+    else { x.fillStyle = `rgba(14,10,30,${(.14 * Math.min(1, (1 - L) / .55)).toFixed(3)})`; x.fillRect(0, -40, 320, 280); } }
+};
+const relabel = (el, label) => { if (!el) return; el.setAttribute('aria-label', label); el.dataset.tip = 'text:' + label; };
+handlers.fire = () => answer('fire', o => { H.stokeAt = sec(); H.sparkSeed = 1 + Math.floor(rnd() * 1e9); if (o.sound) play('poke_stoke'); });
+handlers.clock = () => answer('clock', o => { const from = clockNow(); H.clock = { at: sec(), from: from == null ? P.CLOCK_STOPPED : from, to: hourNow() % 12 }; if (o.sound) play('poke_clock'); });
+handlers.lamp = el => answer('lamp', o => { const cur = lampNow(), to = P.lampNext(H.lamp.to); H.lamp = { level: to, from: cur, to, at: sec() };
+  relabel(el, P.lampLabel(to)); if (o.sound) play(to > cur ? 'poke_lamp_up' : 'poke_lamp_down'); });
+/* the pat: the beast's own frames, from js/personality.js (an ear flick, a tail wiggle, asleep), or the cat's */
+const petFrames = async () => { const HP = Q.hearthPet; if (!HP.id()) return { cat: true };
+  const im = HP.image(), F = im && Q.personality && Q.personality.framesOf ? Q.personality.framesOf(im) : null; if (!F) return {};
+  const [ears, tail, sleep] = await Promise.all([loadImg(F.ears), loadImg(F.tail), loadImg(F.sleep)]); return { ears, tail, sleep }; };
+handlers.pet = () => answer('pet', async o => { const HP = Q.hearthPet; if (!HP || !HP.layer()) return; const info = petInfo(), v = info.voice;
+  if (o.sound) play(v.sound);
+  const F = await petFrames(), at = sec(), still = o.still, k = HP.scale(), layer = HP.layer();
+  H.pet = { at, still, move: v.move, F };
+  const frameAt = s => { const C = T.pet, cat = !!F.cat;
+    if (still) return s < C.curl[1] ? (cat ? 'curl' : F.sleep) : null;
+    if (s < C.flick) return cat ? 'up' : F.ears;
+    if (s < C.move[1]) { if (cat) return 'up'; if (v.move === 'wiggle') return Math.floor((s - C.move[0]) / .09) % 2 ? F.tail : null; return null; }
+    if (s >= C.curl[0] && s < C.curl[0] + C.curl[1]) return cat ? 'curl' : F.sleep;
+    return null; };
+  if (!still && layer) { const span = (T.pet.move[1] - T.pet.move[0]) * 1000, delay = T.pet.move[0] * 1000;
+    if (v.move === 'hop') anim(layer, [{ translate: '0 0', easing: 'cubic-bezier(.2,.7,.4,1)' }, { translate: `0 ${-3 * k}px`, offset: .4, easing: 'cubic-bezier(.6,0,.8,.4)' }, { translate: '0 0', offset: .75 }, { translate: `0 ${-k}px`, offset: .87 }, { translate: '0 0' }], { duration: span, delay, easing: 'linear', id: 'lw-poke-pet' });
+    else if (v.move === 'bob') anim(layer, [{ translate: '0 0' }, { translate: `0 ${-2 * k}px`, offset: .5 }, { translate: '0 0' }], { duration: span, delay, easing: 'ease-in-out', id: 'lw-poke-pet' }); }
+  let shown;
+  kick(t => { const s = t - at; if (H.pet && H.pet.at !== at) return false; const f = frameAt(s), key = f && typeof f === 'object' ? f.src : f;
+    if (key !== shown) { shown = key; HP.paint(f || null); }
+    const end = still ? T.pet.curl[1] : T.pet.curl[0] + T.pet.curl[1]; if (s >= end) { HP.paint(null); H.pet = null; return false; } return true; }); });
+/* the light is redrawn every frame by the hearth's own clock; the fire's stoke and the clock read the table */
+
+/* ================= town scenes ================= */
+const towns = new Map(); /* img -> layer */
+const INK = '#120a08';
+const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
+const bellKind = town => { const B = D.TOWN_BELLS && D.TOWN_BELLS.towns; return (B && B[town] && B[town].kind) || 'church'; };
+/* the bell post at the corner of the square, in the outlined house style: two posts, a beam with a little roof, and the
+   town's own bell (or gong, wooden block, chimes) hanging from it; tilt swings what hangs */
+const drawPost = (x, kind, tilt) => { const { x: X0, y: Y0 } = P.BELL_SPOT, wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', art = (P.BELLS[kind] || P.BELLS.church).art;
+  /* ground shadow, posts, beam and its little roof */
+  x.fillStyle = 'rgba(6,8,14,.4)'; x.fillRect(X0 + 1, Y0 + 22, 15, 2);
+  for (const pxx of [X0 + 2, X0 + 12]) { px(x, INK, pxx - 1, Y0 + 5, 4, 19); px(x, wood, pxx, Y0 + 6, 2, 17); px(x, woodLt, pxx, Y0 + 6, 1, 17); }
+  px(x, INK, X0, Y0 + 3, 16, 4); px(x, woodDk, X0 + 1, Y0 + 4, 14, 2); px(x, woodLt, X0 + 1, Y0 + 4, 14, 1);
+  px(x, INK, X0 + 3, Y0, 10, 3); px(x, '#7a2a26', X0 + 4, Y0 + 1, 8, 1); px(x, '#a84a3a', X0 + 5, Y0, 6, 1);
+  const cx = X0 + 8, top = Y0 + 7, sh = j => (j >= 3 ? tilt : 0);
+  if (art === 'gong') { px(x, '#2a1c10', cx - 3, top, 1, 3); px(x, '#2a1c10', cx + 2, top, 1, 3);
+    const R0 = [[-2, 4], [-3, 6], [-3, 6], [-3, 6], [-2, 4]]; R0.forEach(([a, w], j) => { px(x, INK, cx + a - 1 + tilt, top + 3 + j, w + 2, 1); px(x, j < 2 ? '#e8b048' : '#b07a28', cx + a + tilt, top + 3 + j, w, 1); });
+    px(x, '#fff0b0', cx - 1 + tilt, top + 4, 1, 1); px(x, '#5a3a12', cx + tilt, top + 5, 1, 1); return; }
+  if (art === 'block') { px(x, '#2a1c10', cx, top, 1, 3); for (let j = 0; j < 7; j++) { px(x, INK, cx - 3 + sh(j), top + 3 + j, 7, 1); if (j && j < 6) px(x, j < 2 ? '#a07a4a' : '#7a5a36', cx - 2 + sh(j), top + 3 + j, 5, 1); }
+    px(x, '#3e2818', cx - 1 + tilt, top + 6, 3, 1); return; }
+  if (art === 'chimes') { [[-3, 6], [0, 8], [3, 5]].forEach(([dx, len], i) => { const tt = i === 1 ? tilt : -tilt; px(x, '#2a2a34', cx + dx, top, 1, 2);
+    for (let j = 0; j < len; j++) { const s = j >= len / 2 ? tt : 0; px(x, INK, cx + dx - 1 + s, top + 2 + j, 3, 1); px(x, j < 2 ? '#e8f0f8' : '#a8b8c8', cx + dx + s, top + 2 + j, 1, 1); } }); return; }
+  /* a bell: crown, shoulders, a flared lip and the clapper under it */
+  const small = art === 'smallbell', body = art === 'cracked' ? ['#3e4a40', '#6a7a6a', '#8a9a88'] : ['#7a4a14', '#c8963a', '#f0c870'];
+  px(x, '#2a1c10', cx, top, 1, 2);
+  const rows = small ? [[-1, 3], [-2, 5], [-2, 5], [-3, 7]] : [[-1, 3], [-2, 5], [-2, 5], [-3, 7], [-3, 7], [-4, 9]];
+  rows.forEach(([a, w], j) => { const s = sh(j); px(x, INK, cx + a - 1 + s, top + 2 + j, w + 2, 1); px(x, j ? body[1] : body[2], cx + a + s, top + 2 + j, w, 1); px(x, body[2], cx + a + s, top + 2 + j, 1, 1); px(x, body[0], cx + a + w - 1 + s, top + 2 + j, 1, 1); });
+  const lip = top + 2 + rows.length; px(x, INK, cx - 4 - (small ? -1 : 0) + tilt, lip, small ? 9 : 11, 1);
+  px(x, '#3a2a14', cx + tilt * 2, lip + 1, 1, 1);
+  if (art === 'cracked') { px(x, '#1a201a', cx + 1 + tilt, top + 4, 1, 1); px(x, '#1a201a', cx + tilt, top + 5, 1, 1); px(x, '#1a201a', cx + 1 + tilt, top + 6, 1, 1); } };
+const feathersOf = (f, s) => [0, 1, 2].map(i => ({ x: f.x + (i - 1) * (2 + s * 8) + Math.sin(s * 9 + i + f.seed) * 1.2, y: f.y - 2 + s * 7 + i, a: Math.max(0, 1 - s / T.animal.feathers) }));
+const drawTown = TL => { const x = TL.x, W = TL.cv.width, H2 = TL.cv.height, t = sec(); x.clearRect(0, 0, W, H2);
+  drawPost(x, TL.kind, P.bellTilt(t - TL.bellAt, TL.bellStill));
+  for (const f of TL.feathers) { const s = t - f.at; if (s < T.animal.feathers) for (const p of feathersOf(f, s)) { x.fillStyle = `rgba(244,240,232,${p.a.toFixed(2)})`; x.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); } } };
+/* the picture's geometry, read once a frame before anything is written (no read-after-write thrash) */
+const geom = TL => { const img = TL.img, box = img.parentElement; return { s: img.offsetWidth / TL.W, ox: img.offsetLeft, oy: img.offsetTop, w: img.offsetWidth, h: img.offsetHeight, bw: box.clientWidth, bh: box.clientHeight }; };
+const fitCanvas = (TL, G) => { const k = [G.ox, G.oy, G.w, G.h].join(','); if (TL.fit === k) return; TL.fit = k; const cs = getComputedStyle(TL.img);
+  Object.assign(TL.cv.style, { left: G.ox + 'px', top: G.oy + 'px', width: G.w + 'px', height: G.h + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition }); };
+const mkBtn = (cls, poke, label, tip) => { const b = document.createElement('button'); b.className = 'hearth-spot lw-poke ' + cls; b.dataset.poke = poke; b.dataset.do = 'poke'; b.dataset.a = poke;
+  b.setAttribute('aria-label', label); b.dataset.tip = 'text:' + (tip || label); return b; };
+/* scene pixels to the button's box: at least a 48 px target round the thing, centred on it; hidden when the thing is
+   outside the part of the picture this framing shows */
+/* a moving thing's target follows it in steps of q px (it is 48 px wide, so a few px behind is still on it): far fewer
+   style writes a second than every frame */
+const putBtn = (b, G, X, Y, w, h, keep, q = 1) => { const bw = Math.max(48, w * G.s), bh = Math.max(48, h * G.s), l = Math.round((G.ox + (X + w / 2) * G.s - bw / 2) / q) * q, tp = Math.round((G.oy + (Y + h / 2) * G.s - bh / 2) / q) * q;
+  const vis = keep || (l + bw / 2 > 0 && l + bw / 2 < G.bw && tp + bh / 2 > 0 && tp + bh / 2 < G.bh), k = l + ',' + tp + ',' + Math.round(bw) + ',' + Math.round(bh) + (vis ? '' : 'h');
+  if (b._k !== k) { b._k = k; Object.assign(b.style, { left: l + 'px', top: tp + 'px', width: Math.round(bw) + 'px', height: Math.round(bh) + 'px', display: vis ? '' : 'none' }); }
+  return vis; };
+/* a group (the passers-by, the animals) is one stop on the keyboard: the arrow keys move between its members */
+const rove = list => { let first = true; for (const b of list) { const on = b.style.display !== 'none', want = on && first ? 0 : -1; if (b.tabIndex !== want) b.tabIndex = want; if (on) first = false; } };
+document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('.lw-poke[data-group]'); if (!b || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+  const list = [...b.parentElement.querySelectorAll(`.lw-poke[data-group="${b.dataset.group}"]`)].filter(x => x.style.display !== 'none'); const i = list.indexOf(b); if (i < 0) return;
+  const n = list[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; e.preventDefault(); for (const x of list) x.tabIndex = x === n ? 0 : -1; n.focus({ preventScroll: true }); });
+const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const W = img.naturalWidth, H2 = img.naturalHeight; if (!W || !H2) return;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H2; cv.className = 'lw-poke-layer'; cv.setAttribute('aria-hidden', 'true'); img.after(cv);
+  const town = img.dataset.town, kind = bellKind(town), label = (P.BELLS[kind] || P.BELLS.church).label;
+  const TL = { img, cv, x: cv.getContext('2d'), W, H: H2, town, kind, bellAt: -1e9, bellStill: false, feathers: [], walkers: new Map(), animals: new Map(), key: '' };
+  TL.bell = mkBtn('lw-poke-bell', 'bell', label); TL.bell.dataset.b = town; cv.after(TL.bell);
+  /* the picture's geometry is read again only when it is resized (no layout read in the frame loop) */
+  if (window.ResizeObserver) { TL.ro = new ResizeObserver(() => { TL.G = null; }); TL.ro.observe(img); TL.ro.observe(img.parentElement); }
+  towns.set(img, TL); TL.G = geom(TL); fitCanvas(TL, TL.G); drawTown(TL); kick(followTowns); };
+const dropTown = TL => { TL.ro && TL.ro.disconnect(); TL.cv.remove(); TL.bell.remove(); for (const b of TL.walkers.values()) b.remove(); for (const b of TL.animals.values()) b.remove(); for (const s of TL.says || []) s.el.remove(); towns.delete(TL.img); };
+const walkerLayer = TL => (Q.townWalkersLayers ? Q.townWalkersLayers() : []).find(L => L.img === TL.img);
+const lifeLayer = TL => (Q.townLifeLayers ? Q.townLifeLayers() : []).find(L => L.img === TL.img);
+/* each frame: keep the canvas over the picture, the buttons on the people and animals they name, and redraw only when
+   something here changed */
+function followTowns() {
+  for (const TL of [...towns.values()]) {
+    if (!TL.img.isConnected) { dropTown(TL); continue; }
+    const G = (window.ResizeObserver && TL.G) || (TL.G = geom(TL)); fitCanvas(TL, G); const B = P.BELL_SPOT; putBtn(TL.bell, G, B.x, B.y, B.w, B.h, true);
+    /* passers-by (never the quest givers, who open People) */
+    const WL = !calm() && walkerLayer(TL), seen = new Set();
+    if (WL) WL.walkers.forEach((w, i) => { if (w.hidden || w.leave) return; let b = TL.walkers.get(w);
+      if (!b) { b = mkBtn('lw-poke-walker', 'wave', 'Wave to a passer-by', 'Wave hello'); b.dataset.group = 'walkers'; b.dataset.b = String(i); b._w = w; TL.walkers.set(w, b); TL.cv.after(b); }
+      seen.add(w); putBtn(b, G, w.x - 3, w.y - 14, 11, 15, false, 6); });
+    for (const [w, b] of TL.walkers) if (!seen.has(w)) { b.remove(); TL.walkers.delete(w); }
+    rove([...TL.walkers.values()]);
+    /* the animals in the yards, pens and ponds (not the gulls in the air) */
+    const LL = !calm() && lifeLayer(TL), seenA = new Set();
+    if (LL) LL.animals.forEach(a => { if (!P.animalAnswer(a.kind)) return; let b = TL.animals.get(a);
+      if (!b) { b = mkBtn('lw-poke-animal', 'animal', P.ANIMAL_LABEL[a.kind]); b.dataset.group = 'animals'; b._a = a; b._L = LL; TL.animals.set(a, b); TL.cv.after(b); }
+      seenA.add(a); putBtn(b, G, a.x - 2, a.y - 6, 9, 7, false, 6); });
+    for (const [a, b] of TL.animals) if (!seenA.has(a)) { b.remove(); TL.animals.delete(a); }
+    rove([...TL.animals.values()]);
+    /* greetings stay over their speaker, and go */
+    const t = sec(); TL.says = (TL.says || []).filter(s => { if (t - s.at > T.wave.say[1] || !s.el.isConnected) { s.el.remove(); return false; } s.el.style.left = Math.round(G.ox + (s.w.x + 2.5) * G.s) + 'px'; s.el.style.top = Math.round(G.oy + (s.w.y - 15) * G.s - 4) + 'px'; return true; });
+    TL.feathers = TL.feathers.filter(f => t - f.at < T.animal.feathers);
+    const key = P.bellTilt(t - TL.bellAt, TL.bellStill) + '|' + TL.feathers.map(f => Math.floor((t - f.at) * 30)).join(',');
+    if (key !== TL.key) { TL.key = key; drawTown(TL); }
+  }
+  return towns.size > 0;
+}
+const townOf = el => { const img = el && el.parentElement && el.parentElement.querySelector(':scope > img.scene[data-town]'); return img && towns.get(img); };
+handlers.bell = el => { const TL = townOf(el); if (!TL) return; answer('bell', o => { TL.bellAt = sec(); TL.bellStill = o.still; TL.key = ''; drawTown(TL); if (o.sound) play('poke_bell_' + TL.kind); kick(followTowns); }); };
+handlers.wave = el => { const TL = townOf(el), w = el && el._w; if (!TL || !w) return; answer('wave', o => {
+  if (w._pokeSeed == null) w._pokeSeed = Math.floor(rnd() * 1e6);
+  let wx = 'clear'; try { wx = Q.townWeather ? Q.townWeather(TL.town) : 'clear'; } catch (e) {}
+  const line = P.greeting(hourNow(), w._pokeSeed, wx), at = sec();
+  w.rest = T.wave.hold; w.face = 0; w.pose = o.still ? null : 'wave';
+  const say = document.createElement('span'); say.className = 'lw-poke-say'; say.setAttribute('role', 'status'); say.textContent = line; TL.cv.after(say);
+  (TL.says = TL.says || []).push({ el: say, w, at }); log[log.length - 1].say = line;
+  if (o.sound) play(P.voiceOf(w._pokeSeed));
+  if (!o.still) kick(t => { const s = t - at; if (s >= T.wave.beat * T.wave.waves) { w.pose = null; return false; } w.pose = Math.floor(s / T.wave.beat) % 2 ? 'wave2' : 'wave'; return true; });
+  kick(followTowns); }); };
+handlers.animal = el => { const TL = townOf(el), a = el && el._a; if (!TL || !a) return; answer('animal', o => {
+  if (a._pokeSeed == null) a._pokeSeed = Math.floor(rnd() * 1e6);
+  const r = P.animalAnswer(a.kind, a._pokeSeed++); if (!r) return;
+  if (r.how === 'look') { a.held = T.animal.look; a.rush = 0; }
+  else { a.held = 0; a.rush = T.animal.scatter; a.dir = rnd() < .5 ? -1 : 1; if (r.feathers) TL.feathers.push({ x: a.x + 1, y: a.y - 3, at: sec(), seed: rnd() * 6 }); }
+  if (o.sound) play(r.sound); log[log.length - 1].how = r.how; kick(followTowns); }); };
+
+/* ================= the farm's crows ================= */
+const farms = new Map(); /* scene element -> layer */
+const drawCrow = (x, c) => { if (!c) return; const X = c.x, Y = c.y, body = '#1e1c24', lt = '#4a4858';
+  px(x, INK, X - 3, Y - 5, 7, 4); px(x, body, X - 2, Y - 4, 5, 3); px(x, lt, X - 2, Y - 4, 3, 1);
+  px(x, INK, X - 4, Y - 6, 3, 3); px(x, body, X - 3, Y - 6, 2, 2); px(x, '#c8a040', X - 5, Y - 5, 1, 1); px(x, '#e8e0cc', X - 3, Y - 6, 1, 1);
+  px(x, body, X + 3, Y - 3, 2, 1);
+  if (c.flap === 1) { px(x, INK, X - 2, Y - 9, 5, 4); px(x, body, X - 1, Y - 8, 3, 3); }
+  else if (c.flap === 2) { px(x, INK, X - 2, Y - 2, 5, 3); px(x, body, X - 1, Y - 2, 3, 2); }
+  else { px(x, '#3a3030', X - 1, Y - 1, 1, 1); px(x, '#3a3030', X + 1, Y - 1, 1, 1); } };
+const drawFarm = FL => { const x = FL.x; x.clearRect(0, 0, 240, 100); const s = sec() - FL.at; P.CROWS.forEach((c, i) => drawCrow(x, P.crowAt(i, s, FL.still))); };
+const attachFarm = sc => { if (farms.has(sc)) return; const cv = document.createElement('canvas'); cv.width = 240; cv.height = 100; cv.className = 'lw-poke-layer lw-poke-farm'; cv.setAttribute('aria-hidden', 'true');
+  sc.prepend(cv); const btn = mkBtn('lw-poke-crows', 'crows', 'Shoo the crows'); sc.append(btn);
+  const FL = { sc, cv, x: cv.getContext('2d'), btn, at: -1e9, still: false, key: '', dirty: true }; if (window.ResizeObserver) { FL.ro = new ResizeObserver(() => { FL.dirty = true; kick(followFarms); }); FL.ro.observe(sc); }
+  farms.set(sc, FL); drawFarm(FL); kick(followFarms); };
+function followFarms() {
+  for (const FL of [...farms.values()]) { if (!FL.sc.isConnected) { FL.ro && FL.ro.disconnect(); farms.delete(FL.sc); continue; }
+    if (FL.dirty || !window.ResizeObserver) { FL.dirty = false; const w = FL.sc.clientWidth, h = FL.sc.clientHeight, PX = 3, C = P.CROW_SPOT;
+      if (FL.w !== w || FL.h !== h) { FL.w = w; FL.h = h; Object.assign(FL.cv.style, { width: 240 * PX + 'px', height: 100 * PX + 'px', left: Math.round(w / 2 - 120 * PX) + 'px', top: h - 100 * PX + 'px' });
+      const bw = C.w * PX, bh = Math.max(48, C.h * PX); Object.assign(FL.btn.style, { left: Math.round(w / 2 + (C.x - 120) * PX) + 'px', top: Math.round(h - (100 - C.y - C.h / 2) * PX - bh / 2) + 'px', width: bw + 'px', height: bh + 'px' }); } }
+    const s = sec() - FL.at, key = P.CROWS.map((c, i) => JSON.stringify(P.crowAt(i, s, FL.still))).join('|');
+    if (key !== FL.key) { FL.key = key; drawFarm(FL); } }
+  /* it rests while the crows sit still; a poke or a resize wakes it */
+  const C = T.crows, busy = C.away + C.gone + C.back + .2;
+  return [...farms.values()].some(FL => FL.dirty || sec() - FL.at < Math.max(busy, C.still + .2));
+}
+handlers.crows = el => { const FL = farms.get(el && el.parentElement); if (!FL) return;
+  const s = sec() - FL.at, home = P.CROWS.every((c, i) => { const p = P.crowAt(i, s, FL.still); return p && p.x === c.x && p.y === c.y; });
+  if (!home) return; /* they are still away: nothing to shoo */
+  answer('crows', o => { FL.at = sec(); FL.still = o.still; FL.key = ''; if (o.sound) play('poke_crows'); kick(followFarms); }); };
+
+/* ================= a beast at the ranch ================= */
+let heartUrl = '';
+const heart = () => { if (heartUrl) return heartUrl; const c = document.createElement('canvas'); c.width = 7; c.height = 6; const x = c.getContext('2d');
+  ['.11.11.', '1221221', '1222221', '.12221.', '..121..', '...1...'].forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = ch === '1' ? '#6a1a24' : (i < 3 && j < 2 ? '#ff9aa8' : '#e0405a'); x.fillRect(i, j, 1, 1); }));
+  return (heartUrl = c.toDataURL()); };
+const popHeart = (host, k, still) => { if (!host) return; const h = document.createElement('img'); h.className = 'pxa lw-poke-heart'; h.src = heart(); h.alt = ''; h.setAttribute('aria-hidden', 'true');
+  Object.assign(h.style, { width: 7 * k + 'px', height: 6 * k + 'px' }); host.append(h); const at = sec(), life = still ? T.beast.still : T.beast.heart;
+  anim(h, [{ translate: '-50% 0', opacity: 0 }, { translate: `-50% ${-4 * k}px`, opacity: 1, offset: .25 }, { translate: `-50% ${-10 * k}px`, opacity: 0 }], { duration: life * 1000, easing: 'cubic-bezier(.16,1,.3,1)', composite: 'replace' });
+  kick(t => { if (t - at < life && h.isConnected) return true; h.remove(); return false; }); return h; };
+handlers.beast = (el, id) => { const p = D.PET[id]; if (!p) return; answer('beast', o => {
+  const v = P.beastVoice({ kind: p.kind, name: p.name, capture: p.myth && D.MYTH && D.MYTH[p.myth] ? D.MYTH[p.myth].kind : '' }); if (o.sound) play(v.sound);
+  const pen = document.querySelector(`#view .pen[data-id="${CSS.escape(id)}"]`), penImg = pen && pen.querySelector('.pen-beast img'), artImg = el && el.querySelector('img');
+  const k = pen ? (+getComputedStyle(pen).getPropertyValue('--k') || 2) : 2;
+  if (!o.still && Q.personality && Q.personality.hop) { Q.personality.hop(artImg); Q.personality.hop(penImg); }
+  popHeart(el, 3, o.still); if (pen) popHeart(pen.querySelector('.pen-beast') || pen, k, o.still); }); };
+
+/* ---------- finding the pictures after each render (only the Home and Village scenes, the farm and the ranch) ---------- */
+const scan = () => {
+  for (const img of document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]')) { if (img.complete && img.naturalWidth) attachTown(img); else img.addEventListener('load', () => attachTown(img), { once: true }); }
+  const sc = document.querySelector('#view .farm-work .activity-scene.farm'); if (sc) attachFarm(sc);
+};
+const render0 = UI.render;
+UI.render = (...a) => { const r = render0(...a); try { scan(); } catch (e) { console.error('pokes', e); } return r; };
+
+/* for tests: what the pokes have done and how things stand (nothing here is saved) */
+Q.pokes = { stats, log, T, cost: () => ({ ms: +cost.ms.toFixed(2), frames: cost.frames }),
+  state: () => ({ fire: +Q.hearthPokeFx.fire().toFixed(3), lamp: +lampNow().toFixed(3), clock: clockNow(), pet: H.pet ? { move: H.pet.move, still: H.pet.still } : null,
+    towns: [...towns.values()].filter(t => t.img.isConnected).map(t => ({ town: t.town, kind: t.kind, tilt: P.bellTilt(sec() - t.bellAt, t.bellStill), walkers: t.walkers.size, animals: t.animals.size, says: (t.says || []).map(s => s.el.textContent) })),
+    farms: [...farms.values()].filter(f => f.sc.isConnected).map(f => P.CROWS.map((c, i) => P.crowAt(i, sec() - f.at, f.still))) }),
+  /* tests start each check from a clean rate limit */
+  reset: () => { hist = null; } };
 })();
 
 </script>

@@ -392,3 +392,7 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   owner; everything cosmetic (reads the game, never changes it); particles only inside game pictures (work scenes, the
   fight stage, the hearth, town scenes, item art), never on interface chrome. Stage 1, weighted moments, added the rule
   in AGENTS.md section 2 (Motion).
+- 28 Nov 2026 (owner, polish stage 2, "Things to poke"): objects in the game's pictures answer a click or a key and do
+  nothing else (hearth fire, clock, candle, the sleeper on the rug; each town's bell, passers-by and animals; the farm's
+  crows; a beast at the ranch); they never replace a way in, are keyboard-reachable with names, rate-limited, cosmetic and
+  still under calm. Added the Things to poke rule in AGENTS.md section 2 (Motion).

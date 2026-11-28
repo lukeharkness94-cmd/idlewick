@@ -112,6 +112,18 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
       else { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); }
       ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1); } } };
 
+/* ---------- the house cat asleep on the rug (in room pixels, inside the translated room) ----------
+   base: curled on its side, head up; 'up': it lifts its head with its eyes open (a pat); 'curl': nose tucked into its
+   tail, settling back to sleep */
+const catArt = (x, frame = 'base') => { const { f, ell } = A.townPainter(x, RW, RH), cat = '#6a6470', INK = '#120a08', X = PET.x, Y = PET.y;
+  const lit = c2 => mix(c2, '#fff2c8', .28), dk = mix(cat, '#000000', .3);
+  ell(INK, X + 14, Y - 4, 10, 5); ell(cat, X + 14, Y - 4, 9, 4); f(lit(cat), X + 9, Y - 7, 6, 1);
+  if (frame === 'curl') { f(INK, X + 4, Y - 9, 8, 6); f(cat, X + 5, Y - 8, 6, 4); f(cat, X + 5, Y - 9, 1, 1); f(cat, X + 9, Y - 9, 1, 1); f(dk, X + 5, Y - 2, 16, 2); f(dk, X + 4, Y - 4, 2, 2); return; }
+  const up = frame === 'up' ? 2 : 0;
+  f(INK, X + 3, Y - 12 - up, 8, 7); f(cat, X + 4, Y - 9 - up, 6, 5); f(cat, X + 4, Y - 11 - up, 2, 2); f(cat, X + 8, Y - 11 - up, 2, 2);
+  if (up) { f('#e8d060', X + 5, Y - 8 - up, 1, 1); f('#e8d060', X + 8, Y - 8 - up, 1, 1); f(INK, X + 4, Y - 7, 6, 1); }
+  f(dk, X + 18, Y - 3, 8, 2); };
+
 /* ---------- the room itself (redrawn when the quarter hour, weather, season or companion changes) ---------- */
 const load = src => new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const room = async (town, light, weather, season, petId, keep = [], letters = 0, o = {}) => {
@@ -172,11 +184,12 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   const C2 = SPOTS.chest; box(C2.x, C2.y + 6, C2.w, C2.h - 6, wood); box(C2.x - 1, C2.y, C2.w + 2, 8, woodLt); f('#c8a050', C2.x + C2.w / 2 - 2, C2.y + 8, 4, 5); f('#f0d080', C2.x + C2.w / 2 - 2, C2.y + 8, 2, 1); for (const bx of [C2.x + 4, C2.x + C2.w - 7]) { f('#5a5e6a', bx, C2.y, 3, C2.h); f('#8a8e9a', bx, C2.y, 1, C2.h); }
   /* rug in front of the fire */
   ell(INK, 100, 214, 63, 15); ell('#5a2420', 100, 214, 62, 14); ell('#8a3430', 100, 214, 56, 11); ell('#b8843a', 100, 214, 44, 7); ell('#8a3430', 100, 214, 38, 5); for (let q = 44; q < 158; q += 6) f('#d8b060', q, 214 + Math.round(Math.sin(q) * 1), 2, 1);
-  /* the hero by the fire, the companion (or the house cat) asleep on the rug */
+  /* the hero by the fire, the companion (or the house cat) asleep on the rug; Home draws the sleeper on its own layer
+     (o.noPet), so a pat can move it (js/pokes.js) */
   const hero = o.noHero ? null : await load(Q.heroFigureUrl && Q.heroFigureUrl(S().look)); if (hero) x.drawImage(hero, HERO.x, HERO.y - 32, 24, 32);
-  const pet = await load(petId ? petArt(petId) : null);
+  const pet = o.noPet ? null : await load(petId ? petArt(petId) : null);
   if (pet) x.drawImage(pet, PET.x, PET.y - 32 + 6, 32, 32);
-  else { const cat = '#6a6470'; ell(INK, PET.x + 14, PET.y - 4, 10, 5); f(INK, PET.x + 3, PET.y - 12, 8, 7); ell(cat, PET.x + 14, PET.y - 4, 9, 4); f(cat, PET.x + 4, PET.y - 9, 6, 5); f(cat, PET.x + 4, PET.y - 11, 2, 2); f(cat, PET.x + 8, PET.y - 11, 2, 2); f(lit(cat), PET.x + 9, PET.y - 7, 6, 1); f(mix(cat, '#000000', .3), PET.x + 18, PET.y - 3, 8, 2); }
+  else if (!o.noPet) catArt(x, 'base');
   /* what you have gathered over time, and any letters waiting on the desk (envelopes with a red seal, a little stacked) */
   await drawKeep(x, P, keep);
   for (let i = 0; i < Math.min(3, letters); i++) { const ex = LETTER.x + 2 + i * 2, ey = LETTER.y + 5 - i * 2; f(INK, ex - 1, ey - 1, 14, 10); f('#c8b890', ex, ey, 13, 8); f('#e8dcc0', ex, ey, 12, 7); f('#b8ac90', ex, ey, 6, 1); f('#b8ac90', ex + 6, ey, 6, 1); f('#b8ac90', ex + 1, ey + 1, 1, 1); f('#b8ac90', ex + 10, ey + 1, 1, 1); f('#b8ac90', ex + 2, ey + 2, 1, 1); f('#b8ac90', ex + 9, ey + 2, 1, 1); f('#b8302a', ex + 5, ey + 2, 3, 3); f('#e86050', ex + 5, ey + 2, 1, 1); }
@@ -184,20 +197,28 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
 };
 
 /* ---------- the living parts: fire, firelight, embers, candle, sleeping breaths ---------- */
-const lights = (x, t, dark, moving) => { x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY); const fl = moving ? .5 + .5 * Math.sin(t * 9) * Math.sin(t * 5.3 + 1) : .6;
+/* home: the Home card's own room, where the things to poke live (js/pokes.js sets Q.hearthPokeFx: how stoked the fire
+   is, the mantel candle's level, and what it draws under and over the light); the opening's lodging passes none */
+const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY); const fl = moving ? .5 + .5 * Math.sin(t * 9) * Math.sin(t * 5.3 + 1) : .6;
+  const fx = home ? Q.hearthPokeFx : null, boost = fx ? fx.fire() : 0, lamp = fx ? fx.lamp() : 1;
+  if (fx) fx.under(x, t, dark, moving);
   const glow = (cx, cy, rx, ry, a) => { for (let k = 6; k >= 1; k--) { x.fillStyle = `rgba(255,170,80,${(a / k * .5).toFixed(3)})`; const w = rx * k / 6, h = ry * k / 6; x.beginPath(); x.ellipse(cx, cy, w, h, 0, 0, 6.283); x.fill(); } };
-  glow(100, 176, 150, 50, .16 + .1 * dark + .05 * fl); glow(100, 150, 90, 70, .08 + .08 * dark);
-  /* flames: three tongues and a bed of coals, a frame every ~70 ms so they flicker like pixel flame */
+  glow(100, 176, 150, 50, .16 + .1 * dark + .05 * fl + .12 * boost); glow(100, 150, 90, 70, .08 + .08 * dark + .08 * boost);
+  /* flames: three tongues and a bed of coals, a frame every ~70 ms so they flicker like pixel flame; a stoked fire
+     burns taller */
   const fr = moving ? Math.floor(t * 14) : 0, base = FIRE.y + FIRE.h - 10;
-  for (let i = 0; i < 7; i++) { const cx = FIRE.x + 12 + i * 5.5, h = 8 + ((fr * 7 + i * 13) % 9) + (i === 3 ? 6 : 0); for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round(3 - j * 2.6 / h)); x.fillStyle = j < h * .35 ? '#ffe08a' : j < h * .7 ? '#ff9a3a' : '#d8482a'; x.fillRect(Math.round(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base - j, w, 1); } }
+  for (let i = 0; i < 7; i++) { const cx = FIRE.x + 12 + i * 5.5, h = Math.round((8 + ((fr * 7 + i * 13) % 9) + (i === 3 ? 6 : 0)) * (1 + .75 * boost)); for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round(3 - j * 2.6 / h)); x.fillStyle = j < h * .35 ? '#ffe08a' : j < h * .7 ? '#ff9a3a' : '#d8482a'; x.fillRect(Math.round(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base - j, w, 1); } }
   x.fillStyle = '#ffb04a'; for (let i = 0; i < 10; i++) x.fillRect(FIRE.x + 10 + ((i * 7 + fr) % 36), base + 2 + (i % 2), 2, 1);
   if (moving) for (let i = 0; i < 4; i++) { const k = ((t * .35 + i * .27) % 1); x.fillStyle = `rgba(255,${180 - k * 80 | 0},80,${(1 - k).toFixed(2)})`; x.fillRect(Math.round(FIRE.x + 24 + Math.sin(t * 2 + i) * 6), Math.round(base - 12 - k * 40), 1, 1); }
   /* candles on the mantel and the desk */
-  for (const [cx, cy] of [[61, 84], [SPOTS.desk.x + 11, SPOTS.desk.y - 11]]) { glow(cx + 1, cy + 1, 16, 12, .1 + .1 * dark); x.fillStyle = '#ffe08a'; x.fillRect(cx, cy - (moving && Math.sin(t * 11 + cx) > .6 ? 1 : 0), 2, 3); }
+  /* the mantel candle can be turned up or down (js/pokes.js): its pool and its flame follow */
+  for (const [cx, cy, k] of [[61, 84, lamp], [SPOTS.desk.x + 11, SPOTS.desk.y - 11, 1]]) { glow(cx + 1, cy + 1, 16 * Math.sqrt(k), 12 * Math.sqrt(k), (.1 + .1 * dark) * k); const fh = k > 1.3 ? 5 : k < .7 ? 2 : 3;
+    x.fillStyle = '#ffe08a'; x.fillRect(cx, cy + 3 - fh - (moving && Math.sin(t * 11 + cx) > .6 ? 1 : 0), 2, fh); if (k > 1.3) { x.fillStyle = '#fff8e0'; x.fillRect(cx, cy + 3 - fh + 1, 1, 2); } }
   /* the companion breathing in its sleep, and a slow z now and then */
   if (moving) { const z = (t * .4) % 1; if (z < .7) { x.fillStyle = `rgba(250,246,236,${(.9 - z).toFixed(2)})`; const zx = PET.x + 28 + z * 10, zy = PET.y - 22 - z * 18; x.fillRect(zx, zy, 4, 1); x.fillRect(zx + 2, zy + 1, 1, 1); x.fillRect(zx + 1, zy + 2, 1, 1); x.fillRect(zx, zy + 3, 4, 1); } }
   /* the lantern's warm pool on the rafters */
   glow(250.5, 40 - OY, 26, 18, .1 + .14 * dark);
+  if (fx) fx.over(x, t, dark, moving);
   x.restore(); };
 
 /* the opening (js/intro.js) borrows the room for the hero's lodgings far down the road: drawn without the hero (who
@@ -218,30 +239,49 @@ const keepSpot = e => `<button class="hearth-spot hearth-keep" data-spot="${esc(
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);
   const tip = n > 1 ? `${n} letters on your desk · the first is from ${f ? f.n : 'a friend'}` : `A letter from ${f ? f.n : 'a friend'} · open it`;
   return `<button class="hearth-spot hearth-letter" data-spot="letter" data-do="letteropen" data-a="${esc(L.id)}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}"></button>`; };
-UI.hearth = () => { const keep = Q.hearthKeep(); st.extra = { letter: LETTER }; for (const e of keep) st.extra[e.key] = e;
-  return `<div class="hearth" data-hearth><img class="hearth-room" alt="Your room by the fire" draggable="false"><canvas class="hearth-lights" width="${RW}" height="${RH}" aria-hidden="true"></canvas><div class="hearth-dim" aria-hidden="true"></div>
+/* the things to poke (js/pokes.js: the fire, the clock, the mantel candle, a pat for the sleeper on the rug) have their own
+   hotspots beside the ways in; with a companion on the rug its body keeps the way to its pen and its head takes the pat */
+const pokeSpot = e => `<button class="hearth-spot lw-poke" data-spot="${esc(e.key)}" data-poke="${e.poke}" data-do="poke" data-a="${e.poke}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}"></button>`;
+UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.hearthPokeSpots() : []; st.extra = { letter: LETTER }; for (const e of keep) st.extra[e.key] = e;
+  for (const e of pokes) st.extra[e.key] = e; if (pokes.some(e => e.poke === 'pet') && Q.POKE && S().pets && S().pets.active) st.extra.pet = Q.POKE.HEARTH.pen;
+  return `<div class="hearth" data-hearth><img class="hearth-room" alt="Your room by the fire" draggable="false"><canvas class="hearth-pet" width="${RW}" height="${RH}" aria-hidden="true"></canvas><canvas class="hearth-lights" width="${RW}" height="${RH}" aria-hidden="true"></canvas><div class="hearth-dim" aria-hidden="true"></div>
   <button class="hearth-note" data-do="go" data-a="quests" data-tip="text:Today's goal · open Quests">${goalNote()}</button>
   ${Object.entries(SPOTS).filter(([k]) => k !== 'board' && (k !== 'pet' || (S().pets && S().pets.active))).map(([k, s]) => `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(s.label)}" data-tip="text:${esc(s.label)}"></button>`).join('')}
-  ${keep.map(keepSpot).join('')}${letterSpot()}</div>`; };
+  ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
   const img = H.querySelector('.hearth-room'), bw = H.clientWidth, bh = H.clientHeight; /* the room's own box: on phones the buttons get a strip below it */ if (!bw || !bh) return;
   const k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))), w = RW * k, h = RH * k, left = Math.round((bw - w) / 2), top = bh - h;
   /* with priority: the page's sprite snapper and scene rules size pictures with !important */
-  for (const el of [img, H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
-  H.dataset.scale = k;
-  /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner */
-  for (const b of H.querySelectorAll('.hearth-spot')) { const s = SPOTS[b.dataset.spot] || (st.extra || {})[b.dataset.spot]; if (!s) continue; const sw = Math.max(48, s.w * k), sh = Math.max(48, s.h * k);
-    Object.assign(b.style, { left: left + s.x * k - (sw - s.w * k) / 2 + 'px', top: top + (s.y + OY) * k - (sh - s.h * k) / 2 + 'px', width: sw + 'px', height: sh + 'px' }); }
+  for (const el of [img, H.querySelector('.hearth-pet'), H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) if (el) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
+  H.dataset.scale = k; st.place = { left, top, k };
+  /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner; a thing to
+     poke shares the gap with its neighbours so no two targets overlap (DQ.POKE.fitTargets) */
+  const spots = [...H.querySelectorAll('.hearth-spot')].map(b => ({ b, s: (st.extra || {})[b.dataset.spot] || SPOTS[b.dataset.spot] })).filter(e => e.s);
+  const rects = spots.map(({ b, s }) => ({ key: b.dataset.spot, poke: b.classList.contains('lw-poke'), x: left + s.x * k, y: top + (s.y + OY) * k, w: s.w * k, h: s.h * k }));
+  const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
+  for (const { b } of spots) { const r = fit[b.dataset.spot]; Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); }
   const n = H.querySelector('.hearth-note'), N = SPOTS.board; Object.assign(n.style, { left: left + (N.x + 2) * k + 'px', top: top + (N.y + OY + 3) * k + 'px', width: Math.max(150, (N.w - 2) * k) + 'px' }); };
 const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : document.querySelector('.home-scene .hearth'); if (!H) return; const L = lightNow(), season = Q.season(), pet = S().pets && S().pets.active;
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
   const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '')).join(','), letters].join('|');
   const dim = H.querySelector('.hearth-dim'); dim.style.backgroundColor = `rgb(${[255, 255, 255].map((v, i) => Math.round(v + ([150, 112, 84][i] - v) * L.dark * .55)).join(',')})`;
-  if (key !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters); st.key = key; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
-  const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark; };
+  if (key !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true }); st.key = key; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
+  const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
+  /* the sleeper on the rug, on its own layer */
+  const cv = H.querySelector('.hearth-pet'); if (cv && (cv !== pl.cv || pet !== pl.id)) { const id = pet || null; pl.cv = cv; pl.id = id; pl.im = id ? await load(petArt(id)) : null; if (pl.id === id) petPaint(null); } };
+/* the companion (or the house cat) on the rug, on a layer of its own under the room's light, so a pat can lift or curl it
+   (js/pokes.js). frame: null (asleep as usual), an image (one of the companion's own frames, js/personality.js) or, for
+   the cat, 'up' or 'curl' */
+const pl = { cv: null, id: undefined, im: null };
+const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const x = cv.getContext('2d'); x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY);
+  const im = pl.id && pl.im ? (frame && typeof frame === 'object' ? frame : pl.im) : null;
+  if (im) x.drawImage(im, PET.x, PET.y - 32 + 6, 32, 32);
+  else catArt(x, typeof frame === 'string' ? frame : 'base'); /* the house cat (or a companion with no drawing yet, as before) */
+  x.restore(); return true; };
+Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: () => pl.im, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1) };
 /* one subscriber on the shared clock (DQ.frame, js/util.js): elapsed time at native refresh, paused while hidden */
 const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = document.querySelector('.home-scene .hearth')); if (!H) { st.on = false; return false; } const moving = !still(); if (moving) st.t += dt;
-  if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving);
+  if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);
   const n = now || performance.now(); if (Math.floor(n / 30000) !== st.minute) { st.minute = Math.floor(n / 30000); refresh(); } };
 const start = () => { st.H = document.querySelector('.home-scene .hearth'); place(); refresh(); if (!st.on) { st.on = true; if (Q.frame) Q.frame.add(tick); else { const loop = n => { if (tick(1 / 60, n) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); } } };
 Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: H.querySelector('.hearth-note').innerText, src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };

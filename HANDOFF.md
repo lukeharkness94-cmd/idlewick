@@ -22,6 +22,18 @@ The equipped copy is stored separately from inventory. Equipping consumes exactl
 
 Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, with an accessible currency label. Do not restore "8 coins each" prose on cards. Buy/sell totals show quantity and the coin amount; rare offers and inventory selling use the same visual treatment. Locked/owned rare cards retain their visible prices.
 
+## Polish pass, stage 2: things to poke (28 Nov 2026, Claude Code)
+- Objects in the pictures answer a click or a key and do nothing else. `js/poke_rules.js` (loaded before audio.js:
+  `DQ.POKE`, the timings table `T` in seconds, the targets' layout `HEARTH`/`BELL_SPOT`/`CROW_SPOT`, and the pure
+  decisions: `rate`, `greeting`, `beastVoice`, `animalAnswer`, `fireLevel`, `sparks`, `clockHands`/`clockShown`,
+  `lampNext`/`lampAt`, `bellTilt`, `crowAt`, `fitTargets`), `js/pokes.js` (loaded before ui_feel.js: `UI.DO.poke`, the
+  hearth's `DQ.hearthPokeSpots`/`DQ.hearthPokeFx`, the town poke layer and buttons, the farm's crows, the ranch pat;
+  `DQ.pokes` stats/log/state for tests), the `poke_*` sounds in audio.js `pokeSounds()` (Room filter in polish.js).
+  hearth.js now draws the sleeper on its own layer (`canvas.hearth-pet`, `DQ.hearthPet`), passes `home` to its lights
+  for the pokes' hooks and fits all its hotspots with `POKE.fitTargets`; town_scene.js has 'wave'/'wave2' frames;
+  town_walkers.js and town_life.js expose their Home/Village layers (animals take `held`/`rush`); personality.js exposes
+  `framesOf` and `hop`; ranch.js's sheet portrait is a poke button. Test: `tests/polish-poke.cjs`.
+
 ## Polish pass, stage 1: weighted moments (28 Nov 2026, Claude Code)
 - Owner: eight cosmetic polish stages from docs/polish-pass.md, in order, each merged on its own; nothing changes a
   menu, a style or the game. Stage 1 makes bigger moments feel bigger: `js/weight_rules.js` (loaded before audio.js:
