@@ -1,12 +1,12 @@
 /* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
 :root{--ground:#18251f;--panel:#23352b;--panel2:#2c4034;--line:#425a4a;--line2:#61745f;--ink:#f1ebdf;--mute:#c0cbbb;--brass:#d7b16a;--brass-hi:#f4d69e;--brass-lo:#946638;--good:#8ac8a3;--bad:#f29286;--warn:#e8c27d;--hs-action-ink:#211b12;--hs-paper-shadow:rgba(0,0,0,.13);--backdrop-wash:rgba(24,37,31,.94)}
-:root.type-hearthside{--f-display:'Silkscreen','Tiny5',monospace;--f-body:'Vollkorn','Alegreya Sans',Georgia,serif;--f-ui:'Silkscreen','Tiny5',monospace;--f-mono:'Silkscreen','Tiny5',monospace;--f-count:'Vollkorn',Georgia,serif}
+:root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Vollkorn','Alegreya Sans',Georgia,serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:'Vollkorn',Georgia,serif}
 /* Terminal: the same pixel layout with VT323 for sentences (owner, 28 Nov 2026: "B or E") */
 :root.type-terminal{--f-body:'VT323','Alegreya Sans',system-ui,sans-serif}
 /* reading text everywhere is Vollkorn (owner, 28 Nov 2026: "the pixel font is a little hard to read", then "volkorn"); labels stay pixel */
 
 :root.type-classic{--f-display:'Cinzel','Alegreya SC',Georgia,serif;--f-body:'Alegreya Sans',system-ui,sans-serif;--f-ui:'Alegreya Sans',system-ui,sans-serif;--f-mono:'Alegreya Sans',system-ui,sans-serif}
-.type-sample-hearthside b,.type-sample-terminal b{font-family:'Silkscreen',monospace}.type-sample-hearthside span{font-family:'Vollkorn',serif}.type-sample-terminal span{font-family:'VT323',monospace}.type-sample-classic b{font-family:'Cinzel',serif}.type-sample-classic span{font-family:'Alegreya Sans',sans-serif}
+.type-sample-hearthside b,.type-sample-terminal b{font-family:'Jersey 15','Silkscreen',monospace;font-weight:400;font-size:1.15em}.type-sample-hearthside span{font-family:'Vollkorn',serif}.type-sample-terminal span{font-family:'VT323',monospace}.type-sample-classic b{font-family:'Cinzel',serif}.type-sample-classic span{font-family:'Alegreya Sans',sans-serif}
 :root.type-hearthside body{font-size:18.5px;font-weight:400}
 :root.type-hearthside :is(button,input,textarea){font-weight:500;font-variant-numeric:lining-nums tabular-nums}
 :root.type-hearthside :is(h1,h2,h3){font-weight:500;letter-spacing:.015em}
@@ -1195,19 +1195,19 @@ html.calm :is(.packchip.pack-gulp,.h-hero.pack-bounce){animation:none}
    of its shading, not a separate outline); a panel inside a panel is a sunk well. Corners are square-ish (3-4 px).
    The shape layer (css/shape.css) reads these tokens, so every control takes the bevel without listing them. */
 :root[data-theme="dark"]{
-  --ground:#0b0c10;--panel:#2b2019;--panel2:#33261e;--line:#4a3a2e;--line2:#6a5440;--ink:#efe3c4;--mute:#b8a888;
+  --ground:#0b0c10;--panel:#36291f;--panel2:#3f3025;--line:#574435;--line2:#6a5440;--ink:#efe3c4;--mute:#c6b898;
   --brass:#d9a441;--brass-hi:#f6d47a;--brass-lo:#8a6224;--good:#7ac46a;--bad:#e8705e;--warn:#e8c060;--hs-action-ink:#1c1206;
   --backdrop-wash:rgba(9,10,14,.9);
-  --px-rim:#0e0907;--px-hi:#5e4736;--px-hi2:#46352a;--px-lo:#1a120e;--px-well:#18110d;--px-well-hi:#33271e;
+  --px-rim:#0e0907;--px-hi:#6c5340;--px-hi2:#523e30;--px-lo:#1e1510;--px-well:#211811;--px-well-hi:#3d2f24;
   --paper-grain:repeating-linear-gradient(180deg,transparent 0 17px,rgba(0,0,0,.2) 17px 18px,transparent 18px 19px,rgba(255,220,170,.025) 19px 20px);
   --paper-mottle:none;
   --paper-edge:inset 0 2px 0 var(--px-hi),inset 2px 0 0 var(--px-hi2),inset 0 -2px 0 var(--px-lo),inset -2px 0 0 var(--px-lo);
   --paper-lift:0 0 0 2px var(--px-rim),0 5px 0 2px rgba(0,0,0,.32);
   --px-pin:radial-gradient(circle at 3px 3px,#ffe08a 0 .9px,#c8902e 1px 1.8px,#5a3c14 1.9px 2.6px,transparent 2.7px);
   --r-act:3px;--r-panel:4px;--r-info:2px;
-  --act-fill:#47372b;--act-fill-on:#6a4c1e;
-  --act-lift:0 0 0 2px var(--px-rim),inset 0 2px 0 #6e5844,inset 0 -3px 0 #281d16,0 4px 0 2px rgba(0,0,0,.3);
-  --act-lift-hi:0 0 0 2px var(--px-rim),inset 0 2px 0 #8a6e52,inset 0 -3px 0 #281d16,0 5px 0 2px rgba(0,0,0,.3);
+  --act-fill:#55432f;--act-fill-on:#6a4c1e;
+  --act-lift:0 0 0 2px var(--px-rim),inset 0 2px 0 #7c6550,inset 0 -3px 0 #2e2219,0 4px 0 2px rgba(0,0,0,.3);
+  --act-lift-hi:0 0 0 2px var(--px-rim),inset 0 2px 0 #97795c,inset 0 -3px 0 #2e2219,0 5px 0 2px rgba(0,0,0,.3);
   --act-glow:rgba(246,212,122,.0);
   --nav-on:#b0822e;--nav-on-hi:#d6a84c;--nav-ink:#1c1206;
   --sel-bevel:0 0 0 2px #2a1a06,inset 0 2px 0 #c89a40,inset 0 -3px 0 #3a2810,0 4px 0 2px rgba(0,0,0,.3);
@@ -1222,9 +1222,9 @@ html[data-theme="dark"] body{background-color:var(--ground)}
 /* a panel inside a panel, and the quiet boxes inside one: sunk wells */
 :root[data-theme="dark"] .panel .panel:not(button,[data-do]){background-color:var(--px-well);background-image:none;box-shadow:inset 2px 2px 0 #0a0706,inset -2px -2px 0 var(--px-well-hi)}
 /* the main action: a green bevel (the gold one was the loudest thing on every page); danger is red */
-:root[data-theme="dark"] :is(.btn,button).primary:not(:disabled){background:#3f8a4f;color:#f2ecd0;text-shadow:0 1px 0 #10200e;
+:root[data-theme="dark"] :is(.btn,button).primary:not(:disabled){background:#337a45;color:#f6f0d6;text-shadow:0 1px 0 #10200e;
   box-shadow:0 0 0 2px #0b1a0e,inset 0 2px 0 #6ab878,inset 0 -3px 0 #24552f,0 4px 0 2px rgba(0,0,0,.3)!important}
-:root[data-theme="dark"] :is(.btn,button).primary:not(:disabled):hover{background:#479a59}
+:root[data-theme="dark"] :is(.btn,button).primary:not(:disabled):hover{background:#3a8650}
 /* bars: a dark trough with brass end caps; the fill keeps a lit top edge */
 :root[data-theme="dark"] .bar{border-radius:1px;background:#0a0707;box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.04);border-left:2px solid #c8902e;border-right:2px solid #c8902e}
 :root[data-theme="dark"] .bar>i{border-radius:0;background-image:linear-gradient(180deg,rgba(255,255,255,.28) 0 1px,transparent 1px 60%,rgba(0,0,0,.18))}
@@ -1235,24 +1235,24 @@ html[data-theme="dark"] body{background-color:var(--ground)}
 /* the capital pixel face on everything that is a label (owner, 28 Nov 2026: "go with the capital pixelated font on more
    places too"): buttons, menus, tabs, the rail, card and quest names, numbers, tags and badges; sentences are
    Vollkorn (VT323 under Terminal) so they read easily */
-:root.type-hearthside:not(.type-classic){--f-ui:'Silkscreen','Tiny5',monospace;--f-mono:'Silkscreen','Tiny5',monospace}
+:root.type-hearthside:not(.type-classic){--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace}
 :root.type-hearthside:not(.type-classic) :is(.illustrated-card>b,.qrow b,.h-name>b,#nowcard b,.tag,.chipx,.state,.notice-badge,.lvchip,.k,.phead>small,.phead small:not(.dim),.est-count,.rw,.req-chip,.need-tile b,.eq small,.cw-area h3,.area-card b,.dk-h,.estate-fields h3,.estate-pasture h3,.activity-caption small,.mast-line,.stat){
   font-family:var(--f-ui)!important;font-weight:400;letter-spacing:.03em}
 :root.type-hearthside:not(.type-classic) :is(.btn,button,.tnav,.tab,.stab,.dk-n,.nav){font-weight:400!important;letter-spacing:.03em}
-/* Silkscreen sizes: its capitals stand taller and wider than a book face at the same size */
+/* pixel label sizes (Silkscreen until 28 Nov, Jersey 15 since): a pixel face stands taller than a book face at the same size */
 :root.type-hearthside:not(.type-classic) :is(.btn,button,.tnav,.tab,.stab,.nav,.choice-button){font-size:14px}
 :root.type-hearthside:not(.type-classic) #skilldock .dk .dk-n,:root.type-hearthside:not(.type-classic) #dock .dk .dk-n{font-family:var(--f-ui)!important;font-size:13px!important;letter-spacing:0!important;font-weight:400!important}
 :root.type-hearthside:not(.type-classic) :is(.illustrated-card>b,.qrow b,.area-card b,.need-tile b){font-size:14px}
 :root.type-hearthside:not(.type-classic) :is(.tag,.chipx,.state,.lvchip,.k,.phead>small,.phead small:not(.dim),.est-count,.rw,.req-chip,.eq small,.dk-h,.activity-caption small,.mast-line,.stat){font-size:13px}
-/* phones: a row of four or more tabs in Silkscreen sits two by two so every label shows whole */
+/* phones: a row of four or more tabs in the pixel face sits two by two so every label shows whole */
 @media(max-width:860px){:root.type-hearthside:not(.type-classic) #view .tabs:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 :root.type-hearthside:not(.type-classic) .gt b{font-family:var(--f-body)!important;font-size:15px!important;letter-spacing:0!important}
-/* phones: a long Silkscreen label wraps inside its button rather than pushing past the screen */
+/* phones: a long pixel label wraps inside its button rather than pushing past the screen */
 @media(max-width:860px){:root.type-hearthside:not(.type-classic) #view :is(.btn,button){max-width:100%;white-space:normal;overflow-wrap:normal;word-break:normal}
  /* the farm's four section tabs fit one row without their small pictures; the two field actions sit side by side */
  :root.type-hearthside:not(.type-classic) .estate-mobile-tabs .btn>:is(img,.ic,svg){display:none!important}
  :root.type-hearthside:not(.type-classic) .estate-mobile-tabs .btn,:root.type-hearthside:not(.type-classic) .estate-actions .btn{font-size:13px!important;letter-spacing:0!important}}
-/* the fighting-style tiles: Silkscreen at its label size, whole words only */
+/* the fighting-style tiles: the pixel face at its label size, whole words only */
 :root.type-hearthside:not(.type-classic) :is(.cx-styles .ss-btn,.cx-stats>button,.cx-stats>[data-do],.cx-stats>div){font-size:13px!important}
 :root.type-hearthside:not(.type-classic) :is(.cx-styles .ss-btn,.cx-stats>*) *{overflow-wrap:normal!important;word-break:normal!important}
 /* the rail's notice dot sits on the corner of the skill's picture, so the name keeps its whole width */
@@ -1268,7 +1268,7 @@ html[data-theme="dark"] body{background-color:var(--ground)}
 /* short windows: the Capture card keeps its button, the sentence under its title goes (the button says the same) */
 @media(min-width:861px){html.short .ranch-side .panel:last-child>p{display:none}}
 @media(min-width:861px){html.short .ranch-side{gap:8px!important}html.short .ranch-side>.panel{padding-block:9px!important}}
-/* phones: the fitted farm and Scholarship pages keep their controls above the bottom bar in Silkscreen */
+/* phones: the fitted farm and Scholarship pages keep their controls above the bottom bar  in the pixel face */
 @media(max-width:860px){
  :root.type-hearthside:not(.type-classic) .farm-estate .estate-scenery{display:none!important}
  :root.type-hearthside:not(.type-classic) .pen .pen-collect{font-family:var(--f-body)!important;letter-spacing:0!important}
@@ -1471,9 +1471,9 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
    never smaller than 15px; names inside the narrow ability and food tiles are Vollkorn so they show whole instead of
    ending in "…"; the pinned quest's objective and count use the ribbon's own ink, not a faded tint. */
 :root.type-hearthside:not(.type-classic) :is(.mono,b.mono,small.mono,span.mono){font-family:var(--f-count)!important;font-weight:600!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0!important;font-size:max(15px,1em)}
-:root.type-hearthside:not(.type-classic) #view :is(.ab-tile>b,.food-tile b){font-family:var(--f-body)!important;font-weight:700!important;font-size:16px!important;letter-spacing:0!important;line-height:1.1;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal;word-break:normal}
+:root.type-hearthside:not(.type-classic) #view :is(.ab-tile>b,.food-tile b){font-family:var(--f-body)!important;font-weight:400!important;font-size:16px!important;letter-spacing:0!important;line-height:1.1;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal;word-break:normal}
 :root.type-hearthside:not(.type-classic) #view .ab-tile small{font-size:14px}
-:root.type-hearthside:not(.type-classic) :is(.pinchip .pc-t small,.pinchip .mono){color:inherit!important;opacity:.92!important;font-family:var(--f-body)!important;font-weight:600!important;font-size:15px!important;letter-spacing:0!important}
+:root.type-hearthside:not(.type-classic) :is(.pinchip .pc-t small,.pinchip .mono){color:inherit!important;opacity:.92!important;font-family:var(--f-body)!important;font-weight:400!important;font-size:15px!important;letter-spacing:0!important}
 /* ability tiles: icon beside the name so a two-word name never pushes the panel past the window */
 :root.type-hearthside:not(.type-classic) #view .ab-slots .ab-tile{display:grid!important;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:1px;align-items:center;justify-items:start;text-align:left;width:auto;min-height:0;padding:6px 8px}
 :root.type-hearthside:not(.type-classic) #view .ab-slots .ab-tile>.ic{grid-row:1/3;grid-column:1;width:28px;height:28px}
@@ -1521,3 +1521,122 @@ html.calm .lw-await :is(img,.ic,.pxi){opacity:1}
 #lw-travel-layer{position:fixed;inset:0;z-index:9000;pointer-events:none;contain:layout style;overflow:visible}
 .lw-travel:is([data-k="idle"]){display:none}.lw-travel:is([data-k="img"],[data-k="ghost"]) .lw-tx-ic,.lw-travel[data-k="ic"] img,.lw-travel:is([data-k="ghost"],[data-n=""]) b{display:none}
 .lw-travel[data-k="ghost"]{filter:none}
+
+/* ===================== Materials by role (owner, 28 Nov 2026: "the dark brown backgrounds do all feel just a tad too
+   dark and the top menu could be more nicely presented" and "there's just a lot of the SAME brown across the UI - use
+   the examples I've given to update the UI to have a slightly more varied style to it") =====================
+   The wood is a step lighter (Pixel frames tokens above) and the page ground stays dark. Each job has its own material,
+   from the owner's reference GUIs, read from these tokens so no page carries its own skin:
+   - wood: panels and their frames (brass pins), navigation (rail rows, page tabs, the top signboard), choice cards
+   - title tab: a panel's main heading sits on a tab on the frame's top edge, coloured by the hub you are in (--hub-tab)
+   - parchment: places you read sentences (quest story and detail, item details, help and first-visit guides, the
+     field guide's entry text, letters, tooltips): cream with a grain, dark ink in the sentence face, a sunk bevel
+   - slot cells: item and material grids and the paper doll's slots are lighter tan cells framed in the item's
+     category colour (js/item_category.js); the doll's figure stands in a sunk dark well
+   - buttons by role: green main action, pale stone for everyday secondary actions, brass for selected and current,
+     red for danger; all raised bevels in box-shadow with --r-act, pressed the same way (css/shape.css, end)
+   - stat rows alternate faint bands; gains are green chips and losses red */
+:root[data-theme="dark"]{
+  /* parchment (contrast on the cream: ink 13.6:1, secondary ink 6.0:1, link ink 6.6:1; WCAG AA is 4.5:1) */
+  --parch:#efe2c2;--parch-ink:#2e2216;--parch-mute:#6a5440;--parch-link:#7a4a12;--parch-good:#2f6a26;--parch-bad:#9a2f22;
+  --parch-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .16  0 0 0 .55 -.22'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  --parch-sink:inset 2px 2px 0 #b59c70,inset -2px -2px 0 #fff7e2,inset 0 0 18px -6px rgba(120,80,30,.35);
+  /* slot cells: tan with a lit top edge and a dark lip */
+  --slot:#aa8559;--slot-hi:#d2ab7a;--slot-lo:#6a4a2c;--slot-ink:#21160b;--doll-well:#17100b;
+  /* stone: everyday secondary buttons */
+  --stone:#8f9ba8;--stone-hi:#c8d1da;--stone-lo:#57626e;--stone-rim:#0f1418;--stone-ink:#121a22;
+  /* danger: a red bevel */
+  --danger:#8e3328;--danger-hi:#c0584a;--danger-lo:#511a14;--danger-ink:#fbe9e0;
+  /* category frames (js/item_category.js) */
+  --cat-weapon:#e8823a;--cat-armour:#e0b93e;--cat-jewel:#b07ae6;--cat-tool:#5f9be0;--cat-food:#6fbf5a;--cat-potion:#3fc2b4;--cat-material:#97897a;
+  /* hub title tabs: cream lettering (--tab-ink) on each */
+  --tab-ink:#fbf1d6;
+  --tab-home:#8a5e1c;--tab-skills:#4a6e2e;--tab-combat:#8e2c24;--tab-quests:#2e4f86;--tab-town:#2c6466;--tab-journal:#6b3a70;--tab-hero:#8f4f1f;
+  --hub-tab:var(--tab-home)}
+body[data-hub="skills"]{--hub-tab:var(--tab-skills)}body[data-hub="combat"]{--hub-tab:var(--tab-combat)}body[data-hub="quests"]{--hub-tab:var(--tab-quests)}
+body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-tab:var(--tab-journal)}body[data-hub="hero"],body[data-hub="settings"]{--hub-tab:var(--tab-hero)}
+
+/* ---------- title tabs: the panel's main heading on a coloured tab at the frame's top edge (reference a's green tabs).
+   At the top of a panel the tab's box keeps the heading's height (padding and margin cancel) and translate lifts it
+   onto the frame. Its rim is drawn with offset shadows (notched pixel corners), brass pins in its top corners. ---------- */
+/* which heading: the panel's own h1/h2, or the h2 of its first heading row (.phead, or a first plain block); on the
+   Combat page the column heading over Your fighter */
+:root[data-theme="dark"] #view :is(.combat-d .combat-targets>.step-h,.panel:not(.panel .panel)>:is(h1,h2):first-of-type,.panel:not(.panel .panel)>.phead:first-of-type>h2,.panel:not(.panel .panel)>:is(.phead,div):first-child>div:first-child>h2,.panel:not(.panel .panel)>div:first-child>h2:first-of-type),
+:root[data-theme="dark"] .modal>.m-card>h2{
+  display:inline-flex;align-items:center;gap:8px;width:fit-content;max-width:100%;
+  padding:3px 14px 2px;margin-block:1px;translate:0 calc(-1 * var(--tab-lift,0px));
+  background-color:var(--hub-tab);color:var(--tab-ink)!important;text-shadow:0 2px 0 rgba(0,0,0,.45);
+  background-image:var(--px-pin),var(--px-pin),linear-gradient(180deg,rgba(255,255,255,.18) 0 2px,transparent 2px calc(100% - 3px),rgba(0,0,0,.32) calc(100% - 3px));
+  background-size:6px 6px,6px 6px,auto;background-repeat:no-repeat;background-position:2px 2px,calc(100% - 2px) 2px,0 0;
+  box-shadow:-2px 0 0 var(--px-rim),2px 0 0 var(--px-rim),0 -2px 0 var(--px-rim),0 4px 0 -1px rgba(0,0,0,.35);
+  border-radius:0;letter-spacing:.05em;line-height:1.15}
+:root[data-theme="dark"] .modal>.m-card>h2{margin-block:0 10px}
+/* a heading at the very top of its panel is lifted onto the frame's edge; one under a kicker line stays in its row */
+:root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-child,.panel:not(.panel .panel)>.phead:first-child>h2,.panel:not(.panel .panel)>.phead:first-child>div:first-child>h2:first-child){--tab-lift:6px;padding:5px 16px 4px;margin-block:-5px -4px;align-self:flex-start}
+:root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-of-type,.panel:not(.panel .panel)>.phead:first-of-type>h2,.panel:not(.panel .panel)>:is(.phead,div):first-child>div:first-child>h2,.panel:not(.panel .panel)>div:first-child>h2:first-of-type)::before{display:none}
+/* objective pictures not yet earned: a dark ghost on the cream (the light ghost is for wood) */
+:root[data-theme="dark"] .journal-reading .obj-pic .qp-cell img{filter:brightness(0) opacity(.2)}
+
+/* ---------- parchment insets for reading: the colour tokens are re-pointed inside, so whatever sits on the cream
+   (counts, labels, ticks, links, chips) takes ink colours without its own rule ---------- */
+:root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip,.parchment){
+  --ink:var(--parch-ink);--mute:var(--parch-mute);--brass:var(--parch-link);--brass-hi:var(--parch-link);--good:var(--parch-good);--bad:var(--parch-bad);
+  --info-fill:rgba(106,84,64,.16);--line:#c9b48a;--line2:#b59c70;
+  color:var(--parch-ink);background-color:var(--parch);background-image:var(--parch-grain);background-blend-mode:multiply;
+  box-shadow:var(--parch-sink);border-radius:var(--r-panel);font-family:var(--f-body)}
+:root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read){padding:12px 14px}
+:root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip) :is(.dim,small,em,.k,.tt-k,.sm,.item-origin,.gear-purpose){color:var(--parch-mute)!important}
+:root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip) :is(b,strong,h3,h4,.stat-l,.tt-head b,.flav,.mono,p,li,blockquote){color:var(--parch-ink)!important}
+:root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip) :is(.ok,.up,.good){color:var(--parch-good)!important}
+:root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip) :is(.bad,.down,.no){color:var(--parch-bad)!important}
+:root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip) a{color:var(--parch-link)}
+:root[data-theme="dark"] .journal-reading blockquote{border-left-color:var(--parch-link)!important}
+/* flat labels and reward chips on the cream: a faint ink wash, ink lettering */
+:root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip) :is(.rw,.tag,.chipx,.perk,.req-chip,span.chip,.item-route-icon){background-color:rgba(106,84,64,.16)!important;color:var(--parch-ink)!important}
+/* tooltips: a parchment card in a dark wood rim (a tooltip is passive; its rim is the frame of the card itself) */
+:root[data-theme="dark"] #tip{background:var(--parch) var(--parch-grain)!important;background-blend-mode:multiply!important;border-color:transparent!important;
+  box-shadow:var(--parch-sink),0 0 0 2px var(--px-rim),0 6px 0 2px rgba(0,0,0,.35)!important}
+
+/* ---------- slot cells: lighter tan squares so the item art pops (reference a), framed by category (reference c) ---------- */
+:root[data-theme="dark"] :is(.slot,.eq,.need-tile,.ingredient,.qrv-tile){--c-frame:var(--slot-lo)}
+:root[data-theme="dark"] [data-cat="weapon"]{--c-frame:var(--cat-weapon)}
+:root[data-theme="dark"] [data-cat="armour"]{--c-frame:var(--cat-armour)}
+:root[data-theme="dark"] [data-cat="jewel"]{--c-frame:var(--cat-jewel)}
+:root[data-theme="dark"] [data-cat="tool"]{--c-frame:var(--cat-tool)}
+:root[data-theme="dark"] [data-cat="food"]{--c-frame:var(--cat-food)}
+:root[data-theme="dark"] [data-cat="potion"]{--c-frame:var(--cat-potion)}
+:root[data-theme="dark"] [data-cat="material"]{--c-frame:var(--cat-material)}
+:root[data-theme="dark"] :is(button.slot,button.eq){background-color:var(--slot)!important;color:var(--slot-ink);
+  --act-lift:0 0 0 2px var(--px-rim),inset 0 0 0 2px var(--c-frame),inset 0 4px 0 var(--slot-hi),inset 0 -5px 0 var(--slot-lo),0 3px 0 2px rgba(0,0,0,.3);
+  --act-lift-hi:0 0 0 2px var(--px-rim),inset 0 0 0 2px var(--c-frame),inset 0 4px 0 #e2bf8e,inset 0 -5px 0 var(--slot-lo),0 4px 0 2px rgba(0,0,0,.3)}
+/* labels on a tan cell are dark ink; the count in the corner sits on a small dark plate */
+:root[data-theme="dark"] :is(button.slot,button.eq) small{color:var(--slot-ink)!important}
+:root[data-theme="dark"] :is(button.slot,button.eq)>:is(b.mono,.n){color:#fbf1d6!important;background:rgba(24,14,6,.74);padding:0 3px;border-radius:2px;line-height:1.15;text-shadow:none!important;top:4px;left:4px}
+/* an empty place in the doll: a darker sunk cell with pale lettering */
+:root[data-theme="dark"] .eq.empty:not(button) small{color:#e4d3b4!important}
+/* recipe and requirement tiles you can't click: the tan cell with a category lip (css/shape.css, Materials by role) */
+/* the doll's figure stands in a sunk dark well (reference a's equipment window) */
+:root[data-theme="dark"] .paper-doll .dollc{background:var(--doll-well);border-radius:var(--r-panel);box-shadow:inset 3px 3px 0 #070504,inset -2px -2px 0 #3a2a1e}
+
+/* ---------- stat rows: alternating bands, gains in green chips and losses in red (reference c) ---------- */
+:root[data-theme="dark"] .bonuses>div{background-color:rgba(255,236,200,.035)!important}
+:root[data-theme="dark"] :is(.bonuses>div:nth-child(4n+1),.bonuses>div:nth-child(4n+2)){background-color:rgba(255,236,200,.09)!important}
+:root[data-theme="dark"] :is(.bonuses b.mono,.cmprow>em){padding:0 6px;border-radius:var(--r-info);background:rgba(0,0,0,.24)}
+:root[data-theme="dark"] :is(.bonuses b.mono.up,.cmprow.up>em){background:#2f6a2a;color:#e6f7d8!important}
+:root[data-theme="dark"] :is(.bonuses b.mono.down,.cmprow.down>em){background:#7e2a22;color:#fde3dc!important}
+:root[data-theme="dark"] .cmprow:nth-child(even){background-color:rgba(255,236,200,.06)}
+
+/* ===================== Lettering by weight (owner, 28 Nov 2026: "the fat bold font used on crops & fields and livestock
+   & pasture for example is horrendous - choose something else. I'm not keen on bold fonts if not necessary") =====
+   Labels are Jersey 15 (one regular weight; the old Silkscreen bold is gone) and sentences Vollkorn 400. Nothing is
+   drawn bold or faux-bold, whatever an older rule asked for; weight stays only where it carries meaning: the count
+   figures (.mono, Vollkorn semibold, Reading above) and a word stressed inside a sentence (semibold). */
+:root.type-hearthside:not(.type-classic){font-synthesis-weight:none}
+:root.type-hearthside:not(.type-classic) :is(*,*::before,*::after){font-weight:400!important}
+:root.type-hearthside:not(.type-classic) :is(p,li,blockquote,.flav,.flavour) :is(b,strong):not(.mono){font-weight:600!important}
+/* the label face's capitals are narrower than Silkscreen's: a touch more tracking on headings and the signboard */
+:root.type-hearthside:not(.type-classic) :is(h1,h2,h3,.tnav){letter-spacing:.05em}
+/* figures and captions inside a brass (selected) control read in dark ink, not the pale --mute meant for wood */
+:root[data-theme="dark"] :is(.tab,.stab,[role=tab],.btn,#pagebar button):is(.on,.selected,.active,[aria-pressed=true],[aria-selected=true],[aria-current=page]):not(.primary,.danger){--mute:#2e1f08}
+/* a price inside a button takes the button's own lettering (gold figures vanished on stone) */
+:root[data-theme="dark"] .btn .money{color:inherit!important}

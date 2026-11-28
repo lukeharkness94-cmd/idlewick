@@ -65,7 +65,6 @@
 }
 /* Silkscreen (SIL Open Font License): a pixel display face for big numbers and short headlines */
 @font-face { font-family: 'Silkscreen'; font-style: normal; font-weight: 400; font-display: swap; src: url(./Silkscreen-400.woff2) format('woff2'); }
-@font-face { font-family: 'Silkscreen'; font-style: normal; font-weight: 700; font-display: swap; src: url(./Silkscreen-700.woff2) format('woff2'); }
 
 /* Fantasy type (Nov 2026): Cinzel, Alegreya and MedievalSharp, Latin subsets, variable weights (SIL Open Font License) */
 @font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(./Cinzel.woff2) format('woff2'); }
@@ -84,3 +83,9 @@
   font-display: swap;
   src: url(./Vollkorn.woff2) format('woff2');
 }
+/* Jersey 15 (SIL Open Font License, Google Fonts, latin subset): the pixel label face (owner, 28 Nov 2026: "use those
+   examples i've given as well to decide if we need to use a different font ... I'm not keen on bold fonts if not
+   necessary"). Mid-width, slightly narrow capitals like the reference GUI's lettering, one regular weight only (there is
+   no bold to fall back to). Its pixel grid is finer than Jersey 10's (also tried), so its strokes are lighter at the same height;
+   scaled 122% so its capitals stand a little taller than Silkscreen's did at the same font-size. */
+@font-face { font-family: 'Jersey 15'; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 122%; src: url(./Jersey15.woff2) format('woff2'); }

@@ -34,6 +34,26 @@ Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, w
   deliveries through `DQ.travel.stream`; js/finish.js counts the purse down on spends (`T.count.spend`).
   Test: `tests/polish-travel.cjs`; tests/polish-sound.cjs waits for the landing on button moves.
 
+## Materials by role, the signboard and lighter lettering (28 Nov 2026, Claude Code)
+
+Owner, 28 Nov: "the dark brown backgrounds do all feel just a tad too dark and the top menu could be more nicely
+presented", "there's just a lot of the SAME brown across the UI - use the examples I've given", then "the fat bold font
+used on crops & fields and livestock & pasture for example is horrendous - choose something else. I'm not keen on bold
+fonts if not necessary". The AGENTS.md Pixel frames, Lettering and Shell rules carry the result; in short:
+- **Tokens** (css/hearthside.css, Pixel frames, then Materials by role): wood one step lighter (`--panel` #36291f,
+  `--act-fill` #55432f), parchment (`--parch*`), slot cells (`--slot*`), stone (`--stone*`), danger (`--danger*`),
+  category frames (`--cat-*`) and hub tab colours (`--tab-*`, picked by `body[data-hub]`, which `UI.render` now sets
+  from `UI.hubOf`). Button materials live at the end of css/shape.css inside `@layer shape`: a material re-points
+  `--act-fill`/`--act-lift`/`--act-lift-hi` on the control, so the shape rule and press feedback keep working.
+- **Category colours**: `js/item_category.js` (`D.ITEM_CAT`, `DQ.itemCat`) and a MutationObserver that stamps
+  `data-cat` on item tiles as they are added (only added nodes are searched). `tests/item-category.cjs`.
+- **Parchment** is applied by class: `.journal-reading`, `#detailbox .detail-info`, `.help-read` (the page help body in
+  js/experience.js now wraps in it), `.first-visit`, `.guide-ladder`, `#tip`, `.parchment` for anything new.
+- **Lettering**: labels are Jersey 15 (fonts/Jersey15.woff2, `size-adjust` 122%), Silkscreen stays as the fallback and
+  its bold file is gone; everything is weight 400 with `font-synthesis-weight:none`, counts (`.mono`) semibold.
+  Comparison sheets are in the session report, not the repo.
+- Not touched (other branches in flight): the fight stage and its HUD, item flights and count rolls.
+
 ## Polish pass, stage 2: things to poke (28 Nov 2026, Claude Code)
 - Objects in the pictures answer a click or a key and do nothing else. `js/poke_rules.js` (loaded before audio.js:
   `DQ.POKE`, the timings table `T` in seconds, the targets' layout `HEARTH`/`BELL_SPOT`/`CROW_SPOT`, and the pure

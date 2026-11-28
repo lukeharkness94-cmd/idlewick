@@ -2,9 +2,10 @@
    replaces the 26-27 Nov "no lines, 8px floating controls" rule). Checked on every page, in a fight and in the common
    pop-ups, in the dark theme at 1440 x 900. Needs the preview server.
    S1  anything you can click (button, [data-do], [role=button], [role=tab], [role=switch], a[href], text fields) wider
-       than 20px has the pixel corner (--r-act, 3px, all four corners), no CSS outline and no border lines, and carries
-       its bevel: a box-shadow with a lit or shaded inset edge (a disabled control may sit flat)
-   S2  only panels are framed (.panel, the rail, the top bar: a rim and bevel drawn with box-shadow); anything else you
+       than 20px has the pixel corner (--r-act, 3px, all four corners; the desktop top bar's joined signboard is square
+       where its segments meet and 4px at its ends), no CSS outline and no border lines, and carries its bevel: a
+       box-shadow with a lit or shaded inset edge (a disabled control may sit flat)
+   S2  only panels are framed (.panel, the rail, the top bar, the tooltip card: a rim and bevel drawn with box-shadow); anything else you
        can't click (labels, chips, badges, counts, tags) draws no line round itself: no border on three or more sides,
        no outline, no box-shadow ring; the same for ::before and ::after
    S3  inside a control, the control's frame is the only line: no ring round a dot, frame round a portrait or dashed
@@ -27,7 +28,8 @@ const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-s
 const NAV = '#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,#hud .packchip,#hud .h-hero,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]';
 const problems = [];
 /* panels carry the pixel frame (a rim and bevel in box-shadow) */
-const FRAMED = '.panel,.sidebar,#hud';
+/* the tooltip is a parchment card in its own dark rim, framed like a panel (Materials by role, 28 Nov 2026) */
+const FRAMED = '.panel,.sidebar,#hud,#tip';
 
 const MODALS = {
   unlock: () => { localStorage.setItem('idlewick.reveals', '1'); const n = DQ.S.settings.notify; DQ.S.settings.notify = true; DQ.S.playtime = 10 * 60000; DQ.go('overview'); DQ.ui.render(true); DQ.notify({ kind: 'unlock', key: 'unlock:sailing', title: 'Sailing unlocked', text: 'Boats await.' }); DQ.S.settings.notify = n; localStorage.removeItem('idlewick.reveals'); },
@@ -81,7 +83,10 @@ const MODALS = {
             if (outer) { const o = outer.getBoundingClientRect(); if (Math.abs(o.width - box.width) < 6 && Math.abs(o.height - box.height) < 6) continue; }
             const cs = getComputedStyle(e);
             const rad = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => cs[`border${k}Radius`]);
-            const okR = rad.every(v => v === R_ACT);
+            /* the desktop top bar is one joined signboard (owner, 28 Nov 2026, style A): its segments touch, square where
+               they meet and rounded 4px only on the sign's outer ends */
+            const sign = e.matches('#hud .topnav > .tnav') && innerWidth > 860;
+            const okR = sign ? rad.every(v => v === '0px' || v === '4px') : rad.every(v => v === R_ACT);
             let okB, why;
             { /* navigation floats too (owner, 27 Nov 2026: "get rid of all the borders around the menu items") */
               /* the pixel bevel (owner, 28 Nov 2026): a lit or shaded inset edge in the control's own box-shadow */

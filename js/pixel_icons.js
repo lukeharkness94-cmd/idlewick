@@ -105,10 +105,21 @@ const I = {
   ring_logo: s => { s.ell(8, 9, 5.6, 5.6, M.gold); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j <= 10) s.erase(8 + i, 9 + j); s.ell(8, 3, 2, 2, M.violet); },
   museum: s => { s.poly([[1, 5], [8, 1], [15, 5]], M.red); s.rect(1, 5, 14, 2, M.paper); for (const x of [2, 5, 10, 13]) s.rect(x, 7, 1, 6, M.paper); s.rect(1, 13, 14, 2, M.stone); s.ell(8, 10, 1.4, 1.6, M.gold); },
   bit: s => { s.ell(8, 8, 3, 3, M.gold); },
+  /* the Journal's pages each get their own picture (owner, 28 Nov 2026: "make them all unique") */
+  guide: s => { s.poly([[1, 4], [7, 3], [8, 4], [9, 3], [15, 4], [15, 14], [1, 14]], rp('#3f7a4a')); s.poly([[2, 4], [7, 3], [8, 4], [8, 12], [7, 11], [2, 12]], M.paper); s.poly([[8, 4], [9, 3], [14, 4], [14, 12], [9, 11], [8, 12]], M.paper);
+    for (const y of [6, 8, 10]) s.line(3, y, 6, y - .4, null, '#9a8460'); s.ell(11.4, 9.6, 1.8, 1.5, M.dark); for (const [x, y] of [[9.6, 6.8], [11.4, 6], [13.2, 6.8]]) s.ell(x, y, .9, .9, M.dark); s.line(8, 4, 8, 12, null, '#9a8460'); },
+  story: s => { s.poly([[14, 1], [15, 2], [9, 9], [7, 10], [8, 8]], M.white); s.line(14, 1, 8, 9, null, '#b8ac90'); ln(s, 8, 9, 6, 12, M.dark, 1); s.rect(2, 10, 7, 4, M.ink); s.rect(3, 9, 5, 1, M.ink); s.rect(4, 8, 3, 1, M.slate); s.fix(3, 11, '#6a6a90'); s.rect(1, 14, 9, 1, M.dark); },
+  chest: s => { s.rect(2, 8, 12, 6, M.wood); s.poly([[2, 8], [3, 3], [13, 3], [14, 8]], M.dark); s.rect(2, 8, 12, 1, M.iron); s.rect(7, 9, 2, 3, M.brass); s.fix(7, 9, SHINE);
+    s.ell(5, 7, 1.4, 1.2, M.red); s.ell(8, 6.4, 1.4, 1.3, M.blue); s.ell(11, 7, 1.4, 1.2, M.green); fixes(s, [[4, 6], [7, 5], [10, 6]], '#ffffff'); s.rect(2, 13, 12, 1, M.iron); },
+  levels: s => { s.rect(1, 14, 14, 1, M.dark); s.rect(2, 10, 3, 4, M.bronze); s.rect(6, 7, 3, 7, M.steel); s.rect(10, 3, 3, 11, M.gold); fixes(s, [[2, 10], [6, 7], [10, 3]], SHINE); s.poly([[13, 1], [15, 3], [13, 3]], M.green); },
+  medal: s => { s.poly([[3, 1], [7, 1], [9, 6], [6, 7]], M.blue); s.poly([[13, 1], [9, 1], [7, 6], [10, 7]], M.red); s.ell(8, 10.3, 4.1, 4.1, M.gold); s.ell(8, 10.3, 2.7, 2.7, M.bronze);
+    const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.1 : 2.6, a = -Math.PI / 2 + i * Math.PI / 5; p.push([8 + Math.cos(a) * r, 10.4 + Math.sin(a) * r]); } s.poly(p, M.white, { flat: true }); s.fix(6, 8, SHINE); },
   hammer: s => { s.rect(7, 6, 2, 8, M.wood); s.rect(3, 2, 10, 4, M.iron); s.rect(13, 3, 1, 2, M.iron); s.rect(2, 3, 1, 2, M.iron); s.fix(4, 2, SHINE); s.rect(6, 14, 4, 1, M.dark); }
 };
 /* the Skills hub had the generic star; the approved mockup shows the crossed pick and axe */
 if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
+/* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
+if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
 const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = Spr(16, 16); f(s); return s; };
 
