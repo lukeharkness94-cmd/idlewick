@@ -391,3 +391,9 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   hard to read"; chose "Alegreya Sans for reading" over long-text-only and a bigger Tiny5): every sentence you read is
   Alegreya Sans on desktop as on phones; labels, buttons, names and numbers stay Silkscreen. Replaces "Tiny5 sentences on
   desktop". Pixelify Sans was tried and ruled out (its pixel forms turn "five" into "Ave" and 5 into S).
+- 28 Nov 2026 (owner, after seeing Alegreya Sans: "still hard to read as it's small. Give me some other classic fantasy
+  font ideas"; chose Vollkorn from nine rendered in the game, and "the font that's used for 0 / 5 there is hard to read -
+  can we amend this too?"): sentences are Vollkorn; counts and figures (.mono) are Vollkorn semibold with even-width
+  numbers instead of Silkscreen; ability and food tile names are Vollkorn so they show whole. Replaces "sentences are
+  Alegreya Sans" and "numbers in Silkscreen". With it: html.short now starts under 1000 page px (was 940) and html.mid-h
+  covers 1000-1060, so the Combat page's left column fits a 1536 x 864 laptop and a maximised 1920 browser.

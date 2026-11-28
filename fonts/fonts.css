@@ -75,3 +75,12 @@
 /* Tiny5 and VT323 (SIL Open Font License, via Fontsource): sentence text beside the Silkscreen labels (owner, 28 Nov 2026) */
 @font-face { font-family: 'Tiny5'; font-style: normal; font-weight: 400; font-display: swap; src: url(./Tiny5.woff2) format('woff2'); }
 @font-face { font-family: 'VT323'; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 128%; src: url(./VT323.woff2) format('woff2'); }
+/* Vollkorn (SIL Open Font License, Google Fonts, latin subset, variable weight 400-900): every sentence you read and
+   the figures in counts (owner, 28 Nov 2026: "volkorn", and the 0 / 5 counts were hard to read in Silkscreen) */
+@font-face {
+  font-family: 'Vollkorn';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(./Vollkorn.woff2) format('woff2');
+}
