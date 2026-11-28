@@ -411,3 +411,19 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   bar is Home, Quests, Town, Shop, Journal (phones keep Skills in the bottom bar); the Journal's tabs get their own
   icons (field guide: open book with a paw; collection: chest of gems; skill levels: rising bars; mastery: medal; story:
   quill and inkpot). Replaces "the top bar holds the page menu, Home, Skills, Quests, Town and Journal".
+- 28 Nov 2026 (owner: "the dark brown backgrounds do all feel just a tad too dark and the top menu could be more nicely
+  presented" and "there's just a lot of the SAME brown across the UI - use the exaples I've given to update the Ui to
+  have a slightly more varied style to it"): the wood is a step lighter and the UI takes four materials by role from the
+  owner's reference GUIs: coloured title tabs per hub on each panel's main heading, cream parchment insets where you
+  read, tan slot cells framed by item category, and stone secondary buttons beside the green main action, brass
+  selection and red danger; stat rows band with green and red chips. Replaces the Pixel frames rule's "every control is
+  a raised bevel in its own colour" on one brown fill.
+- 28 Nov 2026 (owner chose style A, "joined signboard", for "the top menu could be more nicely presented"): the five
+  desktop top-bar pages sit in one joined wooden sign, 52px tall with 32px icons, the current page brass. Added to the
+  Shell rule.
+- 28 Nov 2026 (owner: "use those examples i've given as well to decide if we need to use a different font - the fat bold
+  font used on crops & fields and livestock & pasture for example is horrendous - choose something else. I' not keen on
+  bold fonts if not necessary. Feel free to make your own choices"): labels are Jersey 15 instead of Silkscreen (compared
+  with Jersey 10, Pixelify Sans, Micro 5, Handjet, DotGothic16 and VT323 in the game's materials), in their own case;
+  nothing is drawn bold except count figures and a stressed word in a sentence; Silkscreen bold removed. Replaces
+  "Labels take the capital pixel face Silkscreen".
