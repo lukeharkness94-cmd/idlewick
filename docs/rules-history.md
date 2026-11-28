@@ -392,3 +392,8 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   owner; everything cosmetic (reads the game, never changes it); particles only inside game pictures (work scenes, the
   fight stage, the hearth, town scenes, item art), never on interface chrome. Stage 1, weighted moments, added the rule
   in AGENTS.md section 2 (Motion).
+- 28 Nov 2026 (owner: "we don't need skills at the top on desktop, we do need shop though" and "achievements and mastery,
+  collection and skill levels and journal and field guide all use the same icons - make them all unique"): the desktop top
+  bar is Home, Quests, Town, Shop, Journal (phones keep Skills in the bottom bar); the Journal's tabs get their own
+  icons (field guide: open book with a paw; collection: chest of gems; skill levels: rising bars; mastery: medal; story:
+  quill and inkpot). Replaces "the top bar holds the page menu, Home, Skills, Quests, Town and Journal".
