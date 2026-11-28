@@ -1506,3 +1506,27 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 /* figures inside buttons and tabs ("Beginner 1-19", "11/40") stay in the button's pixel label face and size; the food
    chip and the pinned quest keep Vollkorn counts (rules above) */
 :root.type-hearthside:not(.type-classic) :is(button:not(.food-tile,.pinchip),.btn,.tab,.stab) .mono{font-family:var(--f-ui)!important;font-weight:400!important;font-size:inherit}
+
+/* Combat motion (owner, 28 Nov 2026: "I want combat to feel immersive and like I'm watching a real fight"; js/combat_motion.js,
+   docs/combat-motion.md). Each fighter is a box the size of its drawing at its own whole-number scale (--cm-k: the hero
+   at the stage's scale, each creature by its real size beside a six-foot hero), a contact shadow, and a root that moves
+   (transform only) holding a canvas drawn at the drawing's own pixels and shown pixelated at that whole-number scale.
+   The fighters face each other across a real gap (--cm-x, set by the layout), and hit numbers ride over each one's head. */
+#view .encounter-arena .avatar.cm-on::before{display:none!important}
+#view .encounter-arena .avatar .cm-fighter{position:relative!important;display:block!important;flex:none;width:calc(var(--cm-w) * var(--cm-k) * 1px)!important;height:calc(var(--cm-h) * var(--cm-k) * 1px)!important;line-height:0;overflow:visible;z-index:1}
+#view .encounter-arena .cm-fighter .cm-root{position:absolute;inset:0;display:block;pointer-events:none}
+#view .encounter-arena .cm-fighter .cm-px{position:absolute;display:block;left:calc(var(--cm-l) * var(--cm-k) * 1px);bottom:calc(var(--cm-b) * var(--cm-k) * 1px);width:calc(var(--cm-cw) * var(--cm-k) * 1px)!important;height:calc(var(--cm-ch) * var(--cm-k) * 1px)!important;max-width:none!important;image-rendering:pixelated;image-rendering:crisp-edges;visibility:hidden}
+#view .encounter-arena .cm-fighter.cm-ready .cm-px{visibility:visible}
+#view .encounter-arena .cm-fighter .cm-fallback{position:absolute;left:0;bottom:0;width:calc(var(--cm-w, 24) * var(--cm-k, 5) * 1px)!important;height:calc(var(--cm-h, 32) * var(--cm-k, 5) * 1px)!important;max-width:none!important;image-rendering:pixelated}
+#view .encounter-arena .cm-foe .cm-fallback{transform:scaleX(-1);object-fit:contain}
+#view .encounter-arena .cm-fighter.cm-ready .cm-fallback{display:none}
+#view .encounter-arena .cm-fighter .cm-shadow{position:absolute;left:calc(var(--cm-sl, 0) * var(--cm-k) * 1px);bottom:calc(-1px * var(--cm-k));width:calc(var(--cm-sw, 16) * var(--cm-k) * 1px);height:calc(2px * var(--cm-k) + 4px);background:radial-gradient(closest-side,rgba(6,5,8,.6) 97%,transparent 100%);pointer-events:none;z-index:-1}
+#view .encounter-arena .cm-fighter.cm-gone{opacity:0;transition:opacity .25s}
+#view .encounter-arena>.side>.avatar,#view .encounter-arena>.side>.splats{translate:var(--cm-x, 0px) 0}
+#view .encounter-arena>.cm-fx{position:absolute;left:0;top:0;z-index:2;pointer-events:none;image-rendering:pixelated}
+@media (min-width:861px){
+  #view .combat-d .encounter-arena>.side>.splats{bottom:calc(var(--cm-top, 160px) + 8px)!important}
+  #view .combat-d .encounter-arena>.side:has(img.px-big)>.splats{bottom:calc(var(--cm-top, 160px) + 8px)!important}
+}
+html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
+#view .encounter-arena .avatar.cm-on.slain,#view .encounter-arena .avatar.cm-on.hit{animation:none!important}

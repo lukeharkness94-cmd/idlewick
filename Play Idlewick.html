@@ -6231,6 +6231,30 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 /* figures inside buttons and tabs ("Beginner 1-19", "11/40") stay in the button's pixel label face and size; the food
    chip and the pinned quest keep Vollkorn counts (rules above) */
 :root.type-hearthside:not(.type-classic) :is(button:not(.food-tile,.pinchip),.btn,.tab,.stab) .mono{font-family:var(--f-ui)!important;font-weight:400!important;font-size:inherit}
+
+/* Combat motion (owner, 28 Nov 2026: "I want combat to feel immersive and like I'm watching a real fight"; js/combat_motion.js,
+   docs/combat-motion.md). Each fighter is a box the size of its drawing at its own whole-number scale (--cm-k: the hero
+   at the stage's scale, each creature by its real size beside a six-foot hero), a contact shadow, and a root that moves
+   (transform only) holding a canvas drawn at the drawing's own pixels and shown pixelated at that whole-number scale.
+   The fighters face each other across a real gap (--cm-x, set by the layout), and hit numbers ride over each one's head. */
+#view .encounter-arena .avatar.cm-on::before{display:none!important}
+#view .encounter-arena .avatar .cm-fighter{position:relative!important;display:block!important;flex:none;width:calc(var(--cm-w) * var(--cm-k) * 1px)!important;height:calc(var(--cm-h) * var(--cm-k) * 1px)!important;line-height:0;overflow:visible;z-index:1}
+#view .encounter-arena .cm-fighter .cm-root{position:absolute;inset:0;display:block;pointer-events:none}
+#view .encounter-arena .cm-fighter .cm-px{position:absolute;display:block;left:calc(var(--cm-l) * var(--cm-k) * 1px);bottom:calc(var(--cm-b) * var(--cm-k) * 1px);width:calc(var(--cm-cw) * var(--cm-k) * 1px)!important;height:calc(var(--cm-ch) * var(--cm-k) * 1px)!important;max-width:none!important;image-rendering:pixelated;image-rendering:crisp-edges;visibility:hidden}
+#view .encounter-arena .cm-fighter.cm-ready .cm-px{visibility:visible}
+#view .encounter-arena .cm-fighter .cm-fallback{position:absolute;left:0;bottom:0;width:calc(var(--cm-w, 24) * var(--cm-k, 5) * 1px)!important;height:calc(var(--cm-h, 32) * var(--cm-k, 5) * 1px)!important;max-width:none!important;image-rendering:pixelated}
+#view .encounter-arena .cm-foe .cm-fallback{transform:scaleX(-1);object-fit:contain}
+#view .encounter-arena .cm-fighter.cm-ready .cm-fallback{display:none}
+#view .encounter-arena .cm-fighter .cm-shadow{position:absolute;left:calc(var(--cm-sl, 0) * var(--cm-k) * 1px);bottom:calc(-1px * var(--cm-k));width:calc(var(--cm-sw, 16) * var(--cm-k) * 1px);height:calc(2px * var(--cm-k) + 4px);background:radial-gradient(closest-side,rgba(6,5,8,.6) 97%,transparent 100%);pointer-events:none;z-index:-1}
+#view .encounter-arena .cm-fighter.cm-gone{opacity:0;transition:opacity .25s}
+#view .encounter-arena>.side>.avatar,#view .encounter-arena>.side>.splats{translate:var(--cm-x, 0px) 0}
+#view .encounter-arena>.cm-fx{position:absolute;left:0;top:0;z-index:2;pointer-events:none;image-rendering:pixelated}
+@media (min-width:861px){
+  #view .combat-d .encounter-arena>.side>.splats{bottom:calc(var(--cm-top, 160px) + 8px)!important}
+  #view .combat-d .encounter-arena>.side:has(img.px-big)>.splats{bottom:calc(var(--cm-top, 160px) + 8px)!important}
+}
+html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
+#view .encounter-arena .avatar.cm-on.slain,#view .encounter-arena .avatar.cm-on.hit{animation:none!important}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -10729,7 +10753,7 @@ function heroSide(o = {}) {
   else if (bt === 'robe') s.line(13, Y(15), 13, 22 + dy, null, R.gold.base);
   s.rect(8, 20 + dy, 8, 1, belt); s.fix(14, 20 + dy, '#f2c84a');
   /* walking: the near arm swings against the near leg (back as it steps forward), hanging as the legs pass */
-  if (wk >= 0) { const sw = [-1, 0, 1, 0][wk], hx = 12 + sw * 3, hy = 21 - Math.abs(sw);
+  if (wk >= 0 && !o.noArm) { const sw = [-1, 0, 1, 0][wk], hx = 12 + sw * 3, hy = 21 - Math.abs(sw);
     s.line(11, Y(15), hx - (sw < 0 ? -1 : 0), hy - 1, br); s.line(12, Y(15), hx + (sw > 0 ? 0 : 1), hy - 1, br); s.rect(hx, hy, 2, 2, sk); }
   /* head in profile: face to the right, the ear mid-head, a nose and a mouth */
   s.ell(11.5, Y(8.3), 5.2, 5.1, sk); s.rect(10, Y(13), 3, 1, sk); s.dot(17, Y(10), sk);
@@ -15571,6 +15595,457 @@ DQ.WEIGHT = { T, MARKS, SALE, levelTier, levelMoment, titleTimes, findTier, work
 
 </script>
 <script>
+/* Idlewick: combat motion, the rules (owner, 28 Nov 2026: "I want combat to feel immersive and like I'm watching a real
+   fight between myself and these creatures. Consider numerous animations, smoothing etc and how each monster might react
+   differently, flinch, die, move etc etc"; docs/combat-motion.md).
+   This file is only data and decisions, as pure functions (no DOM, no audio, no randomness, nothing read from or written
+   to the save), so Node can test them (tests/combat-motion.cjs). js/combat_motion.js draws and plays what they decide.
+
+   - Every creature has an archetype (how its body moves) and a tier (normal, mini-boss, boss): archetypeOf.
+   - Every archetype has one timings table in seconds (T.arch) that the picture and the sound both read, and the same set
+     of states (STATES): idle, approach, windup, attack, recover, flinch, dodge, block, telegraph, death, dead.
+   - creaturePose(arch, state, t, o) and heroPose(style, state, t, o) give the pose at time t (seconds into the state):
+     plain numbers (root movement, lean, squash, head, legs, tail, wings, rotation, flash...) that the drawing turns into
+     pixels. The same t always gives the same pose: no clock, no randomness.
+   - stillAt(...) is the one moment each state shows under Reduce effects and reduced motion: a clear still pose.
+   - plan(...) turns an engine event (a splat) into what each fighter does and when its blow lands. */
+(() => {
+const DQ = window.DQ, D = DQ.data || {};
+
+/* ---------- archetypes ---------- */
+const ARCH = ['biped', 'beast', 'flier', 'crawler', 'blob', 'plant', 'spirit', 'swarm', 'giant'];
+const LABEL = { biped: 'Biped (humanoid)', beast: 'Quadruped beast', flier: 'Flier', crawler: 'Slitherer or crawler', blob: 'Blob', plant: 'Plant or treant',
+  spirit: 'Spirit or ghost', swarm: 'Swarm or insect', giant: 'Giant' };
+const STATES = ['idle', 'approach', 'windup', 'attack', 'recover', 'flinch', 'dodge', 'block', 'telegraph', 'death', 'dead'];
+const HERO_STATES = ['idle', 'approach', 'track', 'windup', 'attack', 'recover', 'flinch', 'stagger', 'dodge', 'block', 'eat', 'victory', 'defeat', 'retreat'];
+
+/* the creatures whose drawing says more than their data (looked at one by one, 28 Nov 2026) */
+const BY_ID = {
+  chicken: 'beast', rat: 'beast', goblin: 'biped', grubnash: 'biped', boar: 'beast', wolf: 'beast', scarecrow: 'biped', oldtusk: 'biped',
+  bandit: 'biped', smuggler: 'biped', pirate: 'biped', barnacle: 'biped', bat: 'flier', icewolf: 'beast', raider: 'biped', troll: 'giant',
+  frostmaw: 'giant', zombie: 'biped', skeleton: 'biped', bogsnapper: 'crawler', wraith: 'spirit', morwenna: 'biped', imp: 'flier', hound: 'beast',
+  drake: 'flier', emberlord: 'biped', pyrrhax: 'flier', golem: 'giant', wyvern: 'flier', zephyrion: 'flier', voidknight: 'biped', shade: 'spirit',
+  horror: 'blob', hollowking: 'biped',
+  brambleback: 'beast', lanternmoth: 'flier', rilljaw: 'crawler', tattercap: 'plant', rootbound: 'plant', kelplantern: 'spirit', wreckling: 'biped',
+  snowcoil: 'crawler', cairnmimic: 'crawler', rimewing: 'flier', murkbell: 'blob', reedstalker: 'swarm', siltmarionette: 'biped', ashveil: 'spirit',
+  cinderloom: 'swarm', furnacemite: 'swarm', thunderloom: 'flier', galehermit: 'biped', echohusk: 'blob', paleorbit: 'spirit', threadsaint: 'spirit',
+  nullbloom: 'plant', thicket_spider: 'swarm', mossback_spider: 'swarm', barrow_ghoul: 'biped', sea_hag: 'biped', reef_serpent: 'crawler',
+  seal: 'crawler', giant_leech: 'crawler', fen_ghoul: 'beast', ember_wraith: 'spirit', storm_elemental: 'spirit', void_stalker: 'swarm',
+  hollow_wight: 'spirit', ice_wight: 'spirit', yeti: 'giant', giant_eland: 'beast', bramble_witch: 'biped', bog_hag: 'biped', pirate_bosun: 'biped', sky_pirate: 'biped', pheasant: 'beast', magma_golem: 'giant', cloud_giant: 'giant', mudling: 'blob',
+  gnarlroot: 'plant', rookmother: 'flier', brinemaw: 'swarm', lanternjack: 'biped', hoarfang: 'beast', cairnwarden: 'giant', bellringer: 'spirit',
+  gallowmoth: 'flier', slagmaw: 'blob', ashmatriarch: 'flier', stormram: 'beast', cloudbreaker: 'flier',
+  tw_squeak: 'beast', tw_greenknight: 'biped', tw_keeper: 'biped', tw_rimebeard: 'giant', tw_abbot: 'biped', tw_ashka: 'biped', tw_bellringer: 'biped',
+  tw_shadow: 'spirit', ev_hart: 'beast', walrus: 'crawler', elephant_seal: 'crawler'
+};
+/* by the data's body type, then by name: what a new creature falls into without anyone listing it */
+const BODY = { humanoid: 'biped', beast: 'beast', winged: 'flier', spectral: 'spirit', clawed: 'swarm' };
+const WORDS = [
+  [/\b(giant|troll|ogre|golem|yeti|colossus|titan)\b/i, 'giant'],
+  [/\b(serpent|snake|coil|leech|worm|eel|seal|slug)s?\b/i, 'crawler'],
+  [/\b(spider|mite|beetle|ant|wasp|swarm|crab|scorpion|mantis|locust)s?\b/i, 'swarm'],
+  [/\b(slime|ooze|blob|mud|jelly|horror)\b/i, 'blob'],
+  [/\b(root|bramble|bloom|treant|thorn|vine|shroom|fungus|tree)s?\b/i, 'plant'],
+  [/\b(ghost|wraith|shade|wight|spirit|spectre|phantom|wisp|elemental)s?\b/i, 'spirit'],
+  [/\b(bat|moth|wyvern|drake|dragon|roc|harpy|hawk|crow|rook|eagle|owl|imp)s?\b/i, 'flier'],
+  [/\b(wolf|hound|boar|bear|deer|rat|fox|goat|ram|ox|bull|cat|lynx|hare|rabbit|sheep|elk|moose|bison|buffalo|yak)s?\b/i, 'beast'],
+];
+const tierOf = m => !m ? 'normal' : m.boss ? 'boss' : m.mini ? 'mini' : 'normal';
+const archetypeOf = (m, data = D) => {
+  if (!m) return { arch: 'biped', tier: 'normal', by: 'default' };
+  const id = String(m.id || ''), tier = tierOf(m);
+  if (BY_ID[id]) return { arch: BY_ID[id], tier, by: 'id' };
+  /* a tower's floor fights as the creature it is made from */
+  const base = m.base && data.MON && data.MON[m.base]; if (base && base !== m) return { arch: archetypeOf(base, data).arch, tier, by: 'base' };
+  const name = String(m.name || id), words = id.replace(/_/g, ' ');
+  for (const [re, a] of WORDS) if (re.test(name) || re.test(words)) return { arch: a, tier, by: 'name' };
+  const ex = data.EXTRA_CREATURES && data.EXTRA_CREATURES[id], body = (ex && ex.body) || m.body;
+  /* game birds walk: a hunting animal with wings is a beast on the ground */
+  if (m.hl != null && body === 'winged') return { arch: 'beast', tier, by: 'body' };
+  if (body && BODY[body]) return { arch: BODY[body], tier, by: 'body' };
+  return { arch: m.hl != null ? 'beast' : 'biped', tier, by: 'default' };
+};
+/* casters and slingers fight from where they stand: a bolt or a stone crosses to the hero */
+const CASTER = /hexer|witch|hag\b|cultist|shaman|mage|sorcer|abbot|keeper|elemental|morwenna|kelplantern|murkbell|paleorbit|threadsaint|ashveil|bellringer|galehermit|storm/i;
+const SLINGER = /slinger|archer|bow/i;
+const attackKind = (m, arch) => { const s = String((m && (m.id + ' ' + m.name)) || '');
+  if (SLINGER.test(s)) return 'sling'; if (CASTER.test(s)) return 'cast';
+  return { biped: 'swing', beast: 'bite', flier: 'dive', crawler: 'strike', blob: 'slam', plant: 'lash', spirit: 'swoop', swarm: 'scuttle', giant: 'smash' }[arch] || 'swing'; };
+/* who can block a missed blow (raise a shield or a forearm) instead of dodging it */
+const BLOCKERS = /knight|warden|golem|cairn|raider|kobold|skeleton|emberlord|rimebeard|hollowking|greenknight|bosun/i;
+
+/* ---------- the timings, in seconds: the picture and the sound both read these ---------- */
+/* per archetype: breath (one idle cycle), windup, strike (the blow until it lands), recover, flinch, dodge, block,
+   approach (walking, flying or oozing in), telegraph (one cycle of the boss's tell, it loops), death (to lying still),
+   land (into the death, when the body hits the ground: the thud) */
+const T = {
+  arch: {
+    biped:   { breath: 3.0, windup: .34, strike: .14, recover: .42, flinch: .34, dodge: .38, block: .36, approach: .80, telegraph: .90, death: 1.15, land: .78 },
+    beast:   { breath: 2.4, windup: .30, strike: .12, recover: .40, flinch: .32, dodge: .36, block: .34, approach: .70, telegraph: .80, death: 1.30, land: .62 },
+    flier:   { breath: 1.4, windup: .30, strike: .14, recover: .46, flinch: .30, dodge: .34, block: .32, approach: .90, telegraph: .70, death: 1.10, land: .70 },
+    crawler: { breath: 2.8, windup: .38, strike: .12, recover: .44, flinch: .30, dodge: .34, block: .34, approach: 1.0, telegraph: .90, death: 1.20, land: .50 },
+    blob:    { breath: 1.6, windup: .40, strike: .16, recover: .40, flinch: .34, dodge: .36, block: .34, approach: .90, telegraph: .80, death: .95, land: .30 },
+    plant:   { breath: 3.6, windup: .44, strike: .16, recover: .48, flinch: .36, dodge: .40, block: .36, approach: .90, telegraph: 1.0, death: 1.40, land: 1.0 },
+    spirit:  { breath: 2.2, windup: .38, strike: .14, recover: .46, flinch: .32, dodge: .34, block: .30, approach: 1.0, telegraph: .80, death: 1.30, land: 0 },
+    swarm:   { breath: .90, windup: .26, strike: .10, recover: .36, flinch: .26, dodge: .30, block: .30, approach: .60, telegraph: .70, death: 1.00, land: .30 },
+    giant:   { breath: 3.6, windup: .52, strike: .18, recover: .56, flinch: .40, dodge: .44, block: .42, approach: 1.20, telegraph: 1.10, death: 1.60, land: 1.10 }
+  },
+  /* a mini-boss and a boss move like their archetype, bigger, slower and heavier; a boss's death is long */
+  tier: { normal: { time: 1, amp: 1, death: 1 }, mini: { time: 1.15, amp: 1.15, death: 1.25 }, boss: { time: 1.3, amp: 1.3, death: 1.6 } },
+  /* the creature's blow lands where the engine has always shown it (its splat delay 0.9 s - 0.18 s + 0.39 s) */
+  foeImpact: 1.11,
+  /* the hero, per way of fighting: from the moment the engine strikes (0) */
+  hero: {
+    slash: { windup: [0, .22], strike: [.22, .39], follow: [.39, .52], recover: [.52, .84], impact: .39, step: [.04, .30], back: [.52, .84], swish: .22 },
+    stab:  { windup: [0, .24], strike: [.24, .39], follow: [.39, .48], recover: [.48, .80], impact: .39, step: [.06, .34], back: [.48, .80], swish: .26 },
+    crush: { windup: [0, .30], strike: [.30, .48], follow: [.48, .62], recover: [.62, .98], impact: .48, step: [.06, .40], back: [.62, .98], swish: .32 },
+    bow:   { windup: [0, .26], strike: [.26, .32], follow: [.32, .50], recover: [.50, .82], release: .32, flight: 260, impactMin: .42 },
+    staff: { windup: [0, .20], strike: [.20, .36], follow: [.36, .56], recover: [.56, .88], release: .36, flight: 200, impactMin: .46 },
+    /* reactions: from the creature's blow landing (flinch, stagger) or before it (dodge, block start this early) */
+    flinch: .34, stagger: .66, dodgeLead: .18, dodge: .52, blockLead: .16, block: .50,
+    eat: { total: .80, mouth: .28, bite: .34, lower: .62, sparkle: [.34, .95] },
+    approach: .72, victory: 1.0, defeat: 1.5, defeatLand: 1.05, retreat: .62, blink: [2.6, 6.4]
+  },
+  /* sizes of the moves, in sprite pixels at the fighter's own drawing (scaled by the tier's amp) */
+  gap: { melee: 10, ranged: 26, magic: 24 },
+  /* the stage waits this long after the killing blow before it shows the next creature: the death plays out */
+  deathHold: { normal: 1.15, mini: 1.5, boss: 1.9 }
+};
+const timesOf = (arch, tier = 'normal') => { const a = T.arch[arch] || T.arch.biped, k = T.tier[tier] || T.tier.normal, o = {};
+  for (const n in a) o[n] = +(a[n] * (n === 'death' || n === 'land' ? k.death : n === 'breath' ? 1 : k.time)).toFixed(3); return o; };
+
+/* ---------- easing and keyframes ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const EASE = { lin: k => k, in: k => k * k, out: k => 1 - (1 - k) * (1 - k), io: k => k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k),
+  in3: k => k * k * k, out3: k => 1 - (1 - k) ** 3, back: k => { const c = 1.6; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; }, hold: () => 0, step: k => k >= 1 ? 1 : 0 };
+const lerp = (a, b, k) => a + (b - a) * k;
+/* the neutral pose: nothing moved */
+const ZERO = { x: 0, y: 0, lean: 0, sx: 1, sy: 1, hx: 0, hy: 0, legs: 0, tx: 0, ty: 0, wing: 0, arm: 0, rot: 0, piv: 0, flip: 0, alpha: 1, flash: 0, tint: 0, dissolve: 0, scatter: 0, shadow: 1, kneel: 0 };
+const NUMS = Object.keys(ZERO);
+/* keys: [[fraction, {params}, ease into it], ...]; params missing from a key keep the previous key's value */
+const keyed = (keys, k) => {
+  const full = []; let prev = { ...ZERO }; for (const [at, p, e] of keys) { prev = { ...prev, ...p }; full.push([at, prev, e || 'io']); }
+  let i = 0; while (i < full.length - 2 && full[i + 1][0] <= k) i++;
+  const [t0, a] = full[i], [t1, b, e] = full[Math.min(i + 1, full.length - 1)]; const f = t1 > t0 ? (EASE[e] || EASE.io)(clamp((k - t0) / (t1 - t0))) : 1, o = {};
+  for (const n of NUMS) o[n] = lerp(a[n], b[n], f); return o; };
+const add = (p, q) => { const o = { ...p }; for (const n in q) o[n] = (n === 'sx' || n === 'sy' || n === 'alpha' || n === 'shadow') ? (o[n] ?? 1) * q[n] : (o[n] || 0) + q[n]; return o; };
+const TAU = Math.PI * 2;
+/* a smooth deterministic wobble from a number (a tremor that never draws from Math.random) */
+const wob = (t, f, ph = 0) => Math.sin(t * f * TAU + ph) * .6 + Math.sin(t * f * 2.31 * TAU + ph * 1.7) * .4;
+
+/* ---------- creatures ---------- */
+/* o: { reach: sprite px forward to touch the hero, w: weight of the hit taken (1 normal .. 2.4 a killing blow), amp, kind } */
+const idlePose = (arch, t, tm, amp = 1) => {
+  const b = tm.breath, s = Math.sin(t / b * TAU), c = Math.cos(t / b * TAU);
+  switch (arch) {
+    case 'beast': { const flick = Math.max(0, Math.sin(t / 3.1 * TAU)) ** 10; return { sy: 1 + .025 * s, hy: .6 * s, ty: -1.5 * flick, tx: .8 * flick, lean: .2 * s }; }
+    case 'flier': { const beat = Math.sin(t / .42 * TAU); return { y: 2 * Math.sin(t / b * TAU), wing: 2.2 * beat, sy: 1 + .02 * beat, hy: .4 * c }; }
+    case 'crawler': return { sx: 1 + .03 * s, hx: .8 * Math.sin(t / b * 2 * TAU), hy: .5 * c, tx: -.8 * s };
+    case 'blob': return { sy: 1 + .07 * s, sx: 1 - .05 * s };
+    case 'plant': return { lean: 1.2 * s, hx: .5 * c, sy: 1 + .01 * c };
+    case 'spirit': return { y: 2.2 * s, lean: .8 * c, alpha: .88 + .1 * c };
+    case 'swarm': return { legs: .9 * Math.sin(t / .24 * TAU), x: .5 * wob(t, .7), hy: .4 * Math.sin(t / .31 * TAU) };
+    case 'giant': return { sy: 1 + .02 * s, lean: .5 * s, hy: .5 * s, arm: 2 * s };
+    default: return { sy: 1 + .02 * s, lean: .3 * s, hy: .4 * s, arm: 1.5 * c };
+  }
+};
+/* the windup, the blow and the recovery are one movement, keyed over windup + strike + recover; contact is the end of
+   the strike */
+const attackKeys = (arch, kind, R, A, H = 0) => {
+  const r = R, a = A, dip = H * .5; /* a flier dives from its height to the hero's chest */
+  if (kind === 'cast' || kind === 'sling') return [[0, {}], [.55, { lean: -2 * a, y: arch === 'spirit' || arch === 'flier' ? 2 : 0, arm: -10 * a, sy: 1.04, flash: kind === 'cast' ? .35 : 0 }, 'out'], [.7, { lean: 2.5 * a, arm: 16 * a, sy: .97, x: 1.5, flash: 0 }, 'in'], [1, {}, 'io']];
+  switch (arch) {
+    case 'beast': return [[0, {}], [.5, { x: -2 * a, sy: .9, sx: 1.06, lean: -1.2 * a, hy: 1.5, legs: -.8 }, 'out'], [.58, { x: r * .5, y: 2 * a, lean: 1 * a, hy: -1, legs: 1.5 }, 'in'], [.7, { x: r, y: 0, sy: 1.02, sx: 1.04, lean: 2 * a, hx: 2.5 * a, hy: 1.5, legs: .5 }, 'out'], [.82, { x: r * .6, hx: 0, hy: 0, lean: .5 }, 'io'], [1, {}, 'io']];
+    case 'flier': return [[0, {}], [.5, { y: 6 * a, x: -3 * a, wing: 4, lean: -2 * a, sy: 1.04 }, 'out'], [.7, { y: -dip, x: r, wing: -3.5, lean: 3 * a, hx: 2 * a }, 'in'], [.85, { y: 4 * a, x: r * .3, wing: 2.5, hx: 0, lean: 0 }, 'out'], [1, {}, 'io']];
+    case 'crawler': return [[0, {}], [.55, { x: -3 * a, sx: .8, sy: 1.12, hy: -3 * a, hx: -2 * a, lean: -2 * a }, 'out'], [.7, { x: r, sx: 1.22, sy: .92, hy: 1, hx: 4 * a, lean: 2 * a }, 'in3'], [.84, { x: r * .5, sx: 1.05, hx: 1 }, 'out'], [1, {}, 'io']];
+    case 'blob': return [[0, {}], [.5, { sy: .72, sx: 1.22, x: -1 }, 'out'], [.6, { sy: 1.25, sx: .84, y: 9 * a, x: r * .5 }, 'out'], [.7, { sy: .7, sx: 1.3, y: 0, x: r }, 'in'], [.82, { sy: 1.08, sx: .95, x: r * .7 }, 'out'], [1, {}, 'io']];
+    case 'plant': return [[0, {}], [.55, { lean: -5 * a, hx: -2 * a, sy: 1.04, arm: -18 * a }, 'out'], [.7, { lean: 6 * a, hx: 4 * a, hy: 2, x: r * .55, arm: 24 * a }, 'in3'], [.84, { lean: 2 * a, hx: 1, x: r * .3, arm: 6 }, 'out'], [1, {}, 'io']];
+    case 'spirit': return [[0, {}], [.5, { y: 9 * a, x: -2, lean: -2.5 * a, alpha: .7 }, 'out'], [.7, { y: 3, x: r, lean: 3 * a, alpha: 1, sx: 1.08, sy: .94 }, 'in'], [.85, { y: 6, x: r * .4, alpha: .85 }, 'out'], [1, {}, 'io']];
+    case 'swarm': return [[0, {}], [.45, { x: -2 * a, sy: .9, legs: 1.5 }, 'out'], [.55, { x: r * .4, legs: -1.5 }, 'lin'], [.62, { x: r * .7, legs: 1.5, y: 2 }, 'lin'], [.7, { x: r, legs: -1, y: 0, hx: 2.5 * a, hy: 1 }, 'in'], [.84, { x: r * .5, hx: 0, legs: 1 }, 'out'], [1, {}, 'io']];
+    case 'giant': return [[0, {}], [.55, { lean: -3 * a, arm: -30 * a, sy: 1.05, x: -1 }, 'out'], [.7, { lean: 4.5 * a, arm: 34 * a, sy: .93, x: r * .8, legs: 1.2, hy: 2 }, 'in3'], [.8, { lean: 3.5 * a, arm: 30 * a, sy: .95, x: r * .8 }, 'hold'], [.9, { lean: 1, arm: 6, x: r * .4, sy: 1, legs: .3 }, 'io'], [1, {}, 'io']];
+    /* a biped: weight back and the arm up, then a skipping step in (the front foot reaches, the body rides up a pixel), the blow, a step back */
+    default: return [[0, {}], [.55, { x: -1.5, lean: -2.5 * a, arm: -24 * a, sy: 1.03, legs: -1.4 }, 'out'], [.6, { x: r * .3, y: 1.5, legs: .4, sy: 1.02 }, 'in'], [.64, { x: r * .62, y: 1, legs: 2.6 }, 'lin'], [.7, { x: r, y: 0, lean: 3 * a, arm: 30 * a, sy: .95, legs: 2.8, hx: 1 }, 'out'], [.8, { x: r * .7, legs: 1.6, lean: 1.5, arm: 14 }, 'io'], [.9, { x: r * .3, y: .8, legs: -.8, lean: .4, arm: 4 }, 'io'], [1, {}, 'io']];
+  }
+};
+const flinchKeys = (arch, w, a) => {
+  const k = Math.min(2.6, w || 1), kb = arch === 'giant' ? .45 : arch === 'blob' ? .8 : 1;
+  switch (arch) {
+    case 'blob': return [[0, { flash: 1 }], [.18, { sy: .78, sx: 1.18, x: -1.5 * k, flash: .4 }, 'out'], [.5, { sy: 1.08, sx: .94, flash: 0 }, 'io'], [1, {}, 'io']];
+    case 'spirit': return [[0, { flash: 1, alpha: .5 }], [.2, { x: -3 * k, y: 2 * k, alpha: .45, lean: -2, flash: .3 }, 'out'], [.45, { alpha: .9, flash: 0 }, 'io'], [1, {}, 'io']];
+    case 'flier': return [[0, { flash: 1 }], [.2, { x: -3 * k, y: 4 * k, wing: 3, lean: -2.5 * k, flash: .3 }, 'out'], [.6, { y: 1 * k, wing: -1, flash: 0 }, 'io'], [1, {}, 'io']];
+    case 'plant': return [[0, { flash: 1 }], [.22, { lean: -4 * k, hx: -1.5 * k, flash: .3 }, 'out'], [.55, { lean: 1.2 * k, flash: 0 }, 'io'], [1, {}, 'io']];
+    case 'swarm': return [[0, { flash: 1 }], [.15, { x: -3 * k, legs: 2, sy: .88, flash: .3 }, 'out'], [.45, { x: -1 * k, legs: -1.5, sy: 1, flash: 0 }, 'io'], [1, {}, 'io']];
+    case 'crawler': return [[0, { flash: 1 }], [.2, { x: -2 * k, sx: .86, sy: 1.08, hx: -2 * k, hy: -1.5, flash: .3 }, 'out'], [.55, { sx: 1.02, sy: 1, flash: 0 }, 'io'], [1, {}, 'io']];
+    default: return [[0, { flash: 1 }], [.2, { x: -2.2 * k * kb, lean: -2.2 * k * kb, hx: -1.2 * k, hy: -.8 * k, sy: .96, legs: -.5, flash: .3 }, 'out'], [.55, { x: -.6 * k * kb, lean: .6 * kb, sy: 1.01, flash: 0 }, 'io'], [1, {}, 'io']];
+  }
+};
+const dodgeKeys = (arch, a, block) => {
+  if (block) return [[0, {}], [.3, { arm: -26 * a, lean: -1.5, x: -1, sy: .97 }, 'out'], [.45, { arm: -26 * a, lean: -2.2, x: -2, flash: .25 }, 'out'], [.7, { arm: -20 * a, flash: 0 }, 'hold'], [1, {}, 'io']];
+  switch (arch) {
+    case 'beast': return [[0, {}], [.18, { sy: .9, legs: -1 }, 'out'], [.45, { x: -7 * a, y: 5 * a, sy: 1.04, lean: -1.5, legs: 1 }, 'out'], [.7, { x: -6 * a, y: 0, sy: .94, legs: 0 }, 'in'], [1, {}, 'io']];
+    case 'flier': return [[0, {}], [.4, { y: 10 * a, x: -4 * a, wing: 4, lean: -2 }, 'out'], [1, {}, 'io']];
+    case 'crawler': return [[0, {}], [.35, { x: -5 * a, sx: .8, sy: 1.12, hy: -2 }, 'out'], [1, {}, 'io']];
+    case 'blob': return [[0, {}], [.3, { sy: .8, sx: 1.15, x: -2 }, 'out'], [.55, { sy: 1.15, sx: .9, x: -6 * a, y: 5 }, 'out'], [.75, { sy: .9, sx: 1.08, y: 0, x: -5 * a }, 'in'], [1, {}, 'io']];
+    case 'plant': return [[0, {}], [.35, { lean: -7 * a, hx: -3 }, 'out'], [1, {}, 'io']];
+    case 'spirit': return [[0, {}], [.2, { alpha: .25, x: -2 }, 'out'], [.5, { alpha: .2, x: -7 * a, y: 3 }, 'io'], [.75, { alpha: .9 }, 'io'], [1, {}, 'io']];
+    case 'swarm': return [[0, {}], [.3, { x: -8 * a, legs: 2, y: 1 }, 'out'], [.45, { legs: -2 }, 'lin'], [1, {}, 'io']];
+    case 'giant': return [[0, {}], [.4, { lean: -3, x: -2, arm: -20 }, 'out'], [1, {}, 'io']];
+    default: return [[0, {}], [.18, { legs: -1, sy: .96 }, 'out'], [.42, { x: -6 * a, lean: -3, legs: 1.2, sy: 1 }, 'out'], [.7, { x: -5 * a, lean: -1, legs: -.6 }, 'io'], [1, {}, 'io']];
+  }
+};
+/* death to stillness; piv: where it turns (-1 the rear foot, 0 the middle, 1 the front foot); rot in degrees, positive
+   tips it backwards (away from the hero) */
+const deathKeys = (arch, a, land, H = 0) => {
+  const L = land;
+  switch (arch) {
+    /* a beast: the blow rocks it, the front legs go, then the back, and it drops onto its side; the head sinks last */
+    case 'beast': return [[0, { flash: 1 }], [.12, { x: -2, lean: -2, flash: .3, legs: -1 }, 'out'], [L * .6, { kneel: .45, lean: 1.5, hy: 2, legs: 0, flash: 0 }, 'io'], [L, { kneel: .92, lean: 0, rot: 9, piv: -1, sx: 1.06, hy: 3, tint: .12 }, 'in'], [L + .07, { kneel: .85, y: 1 }, 'out'], [L + .14, { kneel: .92, y: 0 }, 'in'], [.8, { hy: 4.5, tint: .25 }, 'io'], [1, { kneel: .92, rot: 9, hy: 4.5, tint: .3, shadow: 1.25 }, 'io']];
+    /* a flier: the wings stop, it drops out of the air, bounces once and lies crumpled */
+    case 'flier': return [[0, { flash: 1, y: H }], [.12, { y: H + 4, x: -3, wing: 4, flash: .3 }, 'out'], [L, { y: 0, x: -5, wing: -2.5, rot: 16, piv: 0, flash: 0, sy: .92 }, 'in'], [L + .06, { y: 1.5, rot: 22 }, 'out'], [L + .13, { y: 0, rot: 24, kneel: .55, sy: .9 }, 'in'], [1, { rot: 24, kneel: .6, wing: -2.5, tint: .3, sy: .9 }, 'io']];
+    case 'crawler': return [[0, { flash: 1 }], [.15, { sx: .8, sy: 1.15, hy: -3, flash: .2 }, 'out'], [L, { sx: 1.15, sy: .7, hy: 2, hx: 1, flash: 0 }, 'in'], [L + .1, { sy: .78 }, 'out'], [1, { sx: 1.18, sy: .66, tint: .3, flip: 0 }, 'io']];
+    case 'blob': return [[0, { flash: 1 }], [.2, { sy: 1.2, sx: .86, flash: .3 }, 'out'], [L, { sy: .3, sx: 1.6, flash: 0 }, 'in3'], [L + .1, { sy: .38, sx: 1.5 }, 'out'], [1, { sy: .26, sx: 1.7, tint: .35, alpha: .85 }, 'io']];
+    case 'plant': return [[0, { flash: 1 }], [.15, { lean: -3, flash: .3 }, 'out'], [.3, { lean: 2, flash: 0 }, 'io'], [L, { rot: 90, piv: -1, lean: 0 }, 'in3'], [L + .06, { rot: 82 }, 'out'], [L + .14, { rot: 90 }, 'in'], [1, { rot: 90, tint: .35 }, 'io']];
+    case 'spirit': return [[0, { flash: 1, y: H }], [.15, { y: H + 3, flash: .6 }, 'out'], [.85, { dissolve: 1, y: H + 8, alpha: .9, flash: 0 }, 'in'], [1, { dissolve: 1, alpha: 0, y: H + 10 }, 'io']];
+    case 'swarm': return [[0, { flash: 1 }], [.12, { y: 6, flash: .3 }, 'out'], [L, { y: 0, flip: 1, flash: 0, legs: 2 }, 'in'], [L + .08, { legs: -2 }, 'lin'], [L + .16, { legs: 1.5 }, 'lin'], [.62, { legs: 0, scatter: 0 }, 'lin'], [1, { scatter: 1, alpha: 0 }, 'in']];
+    case 'giant': return [[0, { flash: 1 }], [.14, { x: -3, lean: -3, flash: .3 }, 'out'], [.4, { x: -1, kneel: .45, lean: 2, legs: -1.2, flash: 0 }, 'io'], [.52, { kneel: .48, lean: 1, tint: .05 }, 'hold'], [L, { rot: 90, piv: -1, kneel: .3, lean: 0 }, 'in3'], [L + .06, { rot: 85, y: 1.5 }, 'out'], [L + .12, { rot: 90, y: 0 }, 'in'], [1, { rot: 90, tint: .3, shadow: 1.3 }, 'io']];
+    /* a biped: staggered back, the knees give, then it goes over backwards */
+    default: return [[0, { flash: 1 }], [.14, { x: -2, lean: -3, flash: .3 }, 'out'], [.34, { kneel: .42, legs: -1, lean: 1.5, flash: 0 }, 'io'], [L, { rot: 90, piv: -1, kneel: .3, lean: 0 }, 'in3'], [L + .07, { rot: 84, y: 1 }, 'out'], [L + .14, { rot: 90, y: 0 }, 'in'], [1, { rot: 90, tint: .3, shadow: 1.2 }, 'io']];
+  }
+};
+const approachKeys = (arch, from) => {
+  switch (arch) {
+    case 'flier': return [[0, { x: -from, y: 10 }], [1, { x: 0, y: 0 }, 'out']];
+    case 'spirit': return [[0, { x: -from * .6, alpha: 0, y: 6 }], [1, { x: 0, alpha: 1, y: 0 }, 'out']];
+    case 'plant': return [[0, { sy: .05, alpha: 1 }], [.7, { sy: 1.08 }, 'out'], [1, { sy: 1 }, 'io']];
+    case 'blob': return [[0, { x: -from }], [.25, { x: -from * .66, y: 6, sy: 1.15, sx: .9 }, 'out'], [.4, { x: -from * .4, y: 0, sy: .8, sx: 1.15 }, 'in'], [.65, { x: -from * .14, y: 5, sy: 1.12, sx: .92 }, 'out'], [.8, { x: 0, y: 0, sy: .85, sx: 1.12 }, 'in'], [1, {}, 'io']];
+    default: return [[0, { x: -from }], [1, { x: 0 }, 'out']];
+  }
+};
+const telegraphKeys = (arch, a) => [[0, {}], [.3, { lean: -2.5 * a, sy: 1.06, sx: .98, tint: 0, flash: .35, arm: -18 * a, hy: -1.5, y: arch === 'flier' || arch === 'spirit' ? 4 : 0 }, 'out'], [.6, { lean: -2 * a, sy: 1.05, flash: .1, arm: -14 * a }, 'io'], [1, {}, 'io']];
+
+/* the attack keys are written on one clock: the windup ends at .55, the blow lands at .7, the recovery ends at 1; this
+   maps seconds into it from the archetype's own windup, strike and recover times */
+const CONTACT = .7, WOUND = .55;
+const attackClock = (t, tm) => { if (t <= tm.windup) return WOUND * clamp(t / tm.windup); const s = t - tm.windup; if (s <= tm.strike) return WOUND + (CONTACT - WOUND) * (s / tm.strike);
+  return Math.min(1, CONTACT + (1 - CONTACT) * ((s - tm.strike) / tm.recover)); };
+/* the creature's pose: t is seconds into the state; o.reach sprite px forward to the hero; o.w the hit's weight */
+const creaturePose = (arch, state, t, o = {}) => {
+  const tier = o.tier || 'normal', tm = o.times || timesOf(arch, tier), a = (T.tier[tier] || T.tier.normal).amp * (o.amp || 1), idle = idlePose(arch, o.idleT != null ? o.idleT : t, tm, a);
+  /* fliers and spirits keep off the ground: H sprite px (the stage works it out from the real hover height) */
+  const H = arch === 'flier' || arch === 'spirit' ? (o.hover != null ? o.hover : arch === 'flier' ? 8 : 3) : 0, up = { y: H, shadow: arch === 'flier' ? .7 : arch === 'spirit' ? .55 : 1 };
+  const walk = (k, n) => ({ legs: 1.3 * Math.sin(k * n * Math.PI), hy: .7 * Math.abs(Math.sin(k * n * Math.PI)), y: arch === 'swarm' || arch === 'crawler' ? 0 : .6 * Math.abs(Math.sin(k * n * Math.PI)) });
+  switch (state) {
+    case 'idle': return add(add(ZERO, idle), H ? up : {});
+    case 'approach': { const k = clamp(t / tm.approach), p = keyed(approachKeys(arch, o.from || 40), k); const g = arch === 'flier' ? { wing: 2.5 * Math.sin(t / .2 * TAU) } : arch === 'spirit' || arch === 'plant' || arch === 'blob' ? {} : walk(k, 6);
+      return add(add(p, g), H ? up : {}); }
+    case 'windup': case 'attack': case 'recover': {
+      /* one movement: windup + strike + recover; t counts from the start of the windup */
+      const k = attackClock(t, tm), keys = attackKeys(arch, o.kind || 'swing', o.reach || 8, a, H);
+      return add(add(keyed(keys, k), arch === 'flier' ? { wing: 1.5 * Math.sin(t / .16 * TAU) } : {}), H ? up : {}); }
+    case 'flinch': { const k = clamp(t / tm.flinch); return add(add(keyed(flinchKeys(arch, o.w || 1, a), k), arch === 'flier' ? { wing: idle.wing } : {}), H ? up : {}); }
+    case 'dodge': case 'block': { const k = clamp(t / (state === 'block' ? tm.block : tm.dodge)); return add(add(keyed(dodgeKeys(arch, a, state === 'block'), k), arch === 'flier' ? { wing: idle.wing } : {}), H ? up : {}); }
+    case 'telegraph': { const k = (t % tm.telegraph) / tm.telegraph, base = keyed(telegraphKeys(arch, a), k); return add(add(base, { x: .6 * wob(t, 7), wing: arch === 'flier' ? idle.wing : 0 }), H ? up : {}); }
+    case 'death': case 'dead': { const len = tm.death, k = state === 'dead' ? 1 : clamp(t / len), land = clamp(tm.land / len, .05, .95), p = keyed(deathKeys(arch, a, land, H), k);
+      /* a boss's last breaths are a tremor that stops */
+      if (state === 'death' && k < land && tier !== 'normal') return add(p, { x: .7 * wob(t, 9) * (1 - k / land) });
+      return p; }
+  }
+  return { ...ZERO };
+};
+/* the creature's still pose for each state under Reduce effects: the moment that says what it is doing */
+const STILL = { idle: 0, approach: 1, flinch: .2, dodge: .45, block: .45, telegraph: .3, death: 1, dead: 1 };
+const stillAt = (arch, state, tier = 'normal') => { const tm = timesOf(arch, tier);
+  if (state === 'windup' || state === 'attack' || state === 'recover') return tm.windup + tm.strike; /* the blow, landing */
+  return (STILL[state] ?? 0) * stateLen(arch, state, tier); };
+const stateLen = (arch, state, tier = 'normal') => { const tm = timesOf(arch, tier);
+  return { idle: tm.breath, approach: tm.approach, windup: tm.windup + tm.strike + tm.recover, attack: tm.windup + tm.strike + tm.recover, recover: tm.windup + tm.strike + tm.recover, flinch: tm.flinch,
+    dodge: tm.dodge, block: tm.block, telegraph: tm.telegraph, death: tm.death, dead: 0 }[state] ?? 0; };
+
+/* ---------- the hero ---------- */
+/* the way the hero fights from what they hold: slash (swords, cutlasses), stab (daggers), crush (warhammers), bow, staff */
+const heroMove = (weapon, data = D) => { const it = weapon && data.ITEMS && data.ITEMS[weapon];
+  if (!it) return 'slash'; if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff';
+  const t = it.wtype || (/dagger/.test(weapon) ? 'dagger' : /hammer/.test(weapon) ? 'hammer' : 'sword'); return t === 'dagger' ? 'stab' : t === 'hammer' ? 'crush' : 'slash'; };
+/* hero poses in the work rig's body coordinates (24 x 32 profile, facing right): hx, hy the weapon hand, a the weapon's
+   angle (deg, 0 points ahead, -90 straight up), nx, ny the near hand, x the root (hero px forward), lean (px at the head),
+   step (walk frame 0..3 or -1 standing), crouch (0 stand, 1 crouch, 2 kneel), smear (the blade's trail), draw (bow string
+   pulled 0..1), glow (the staff's gathered light 0..1), arrow (an arrow on the string) */
+const HZ = { hx: 16, hy: 19, a: -60, nx: 14, ny: 20, x: 0, y: 0, lean: 0, rot: 0, sy: 1, step: -1, crouch: 0, smear: 0, draw: 0, glow: 0, arrow: 0, flash: 0, tint: 0, mouth: 0, sparkle: 0, shield: 0 };
+const HNUM = Object.keys(HZ).filter(k => k !== 'step' && k !== 'crouch');
+const hkeyed = (keys, k, base) => {
+  const full = []; let prev = { ...base }; for (const [at, p, e] of keys) { prev = { ...prev, ...p }; full.push([at, prev, e || 'io']); }
+  let i = 0; while (i < full.length - 2 && full[i + 1][0] <= k) i++;
+  const [t0, a] = full[i], [t1, b, e] = full[Math.min(i + 1, full.length - 1)]; const f = t1 > t0 ? (EASE[e] || EASE.io)(clamp((k - t0) / (t1 - t0))) : 1, o = {};
+  for (const n of HNUM) o[n] = lerp(a[n], b[n], f);
+  /* stepped values: the walk frame and the posture change at the key, never in between */
+  o.step = f >= 1 || k >= t1 ? b.step : a.step; o.crouch = f >= .5 ? b.crouch : a.crouch; return o; };
+/* the guard each way of fighting stands in */
+const READY = {
+  slash: { hx: 16, hy: 19, a: -58, nx: 14, ny: 20 }, stab: { hx: 17, hy: 20, a: -12, nx: 14, ny: 19 }, crush: { hx: 15, hy: 20, a: -78, nx: 14, ny: 21 },
+  bow: { hx: 14, hy: 21, a: -70, nx: 17, ny: 21 }, staff: { hx: 19, hy: 20, a: -84, nx: 14, ny: 20 }
+};
+/* seconds -> fraction keys: the timings table above decides where each key falls */
+const heroAttackKeys = (move, R, L) => { const H = T.hero[move], f = s => s;
+  if (move === 'bow') return [[0, {}], [f(.1), { hx: 13, hy: 15, nx: 20, ny: 16, a: -90, arrow: 1 }, 'out'], [H.windup[1], { hx: 9, hy: 15, draw: 1, lean: -.6 }, 'io'], [H.strike[1] - .001, { hx: 9, hy: 15, draw: 1 }, 'hold'], [H.strike[1], { hx: 8, hy: 15, draw: 0, arrow: 0, lean: -1.2, x: -1 }, 'step'], [H.follow[1], { hx: 7, hy: 14, nx: 20, ny: 16, lean: -.4, x: -.5 }, 'out'], [H.recover[1], {}, 'io']];
+  if (move === 'staff') return [[0, {}], [H.windup[1], { hx: 15, hy: 13, a: -100, nx: 16, ny: 16, glow: .35, lean: -1 }, 'out'], [H.strike[1], { hx: 17, hy: 12, a: -105, glow: 1, lean: -1.4, y: .5 }, 'io'], [H.strike[1] + .06, { hx: 21, hy: 17, a: -62, nx: 20, ny: 17, glow: 0, lean: 1.6, x: 1.5, y: 0 }, 'out'], [H.follow[1], { hx: 20, hy: 18, a: -66, lean: 1 }, 'io'], [H.recover[1], {}, 'io']];
+  if (move === 'stab') return [[0, {}], [H.windup[1], { hx: 11, hy: 19, a: -6, nx: 15, ny: 18, lean: -1.4, x: L * .45, step: 1 }, 'out'], [H.strike[1], { hx: 22, hy: 18, a: 0, nx: 13, ny: 20, lean: 2.4, x: L, step: 2, smear: 1 }, 'in'], [H.follow[1], { hx: 21, hy: 18.5, a: 2, smear: 0 }, 'hold'], [H.recover[1] - .14, { hx: 18, hy: 19, a: -8, lean: .4, x: L * .3, step: 3 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
+  if (move === 'crush') return [[0, {}], [H.windup[1], { hx: 11, hy: 7, a: -118, nx: 12, ny: 9, lean: -2.2, x: L * .5, step: 1 }, 'out'], [H.strike[1], { hx: 19, hy: 21, a: 28, nx: 18, ny: 20, lean: 3.4, x: L, step: 2, smear: 1, crouch: 1 }, 'in3'], [H.follow[1], { hx: 19, hy: 21, a: 30, lean: 3, smear: 0 }, 'hold'], [H.recover[1] - .16, { hx: 16, hy: 20, a: -40, lean: .6, x: L * .3, step: 3, crouch: 0 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
+  /* slash: the blade back over the shoulder as the front foot steps in, then through the target from high to low */
+  return [[0, {}], [H.windup[1], { hx: 11, hy: 9, a: -152, nx: 15, ny: 18, lean: -1.6, x: L * .5, step: 1 }, 'out'], [H.strike[1], { hx: 20, hy: 20, a: 22, nx: 13, ny: 21, lean: 2.6, x: L, step: 2, smear: 1 }, 'in'], [H.follow[1], { hx: 19, hy: 21, a: 36, lean: 1.8, smear: 0 }, 'out'], [H.recover[1] - .14, { hx: 16, hy: 20, a: -30, lean: .4, x: L * .3, step: 3 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
+};
+const heroLen = move => T.hero[move].recover[1];
+const heroPose = (move, state, t, o = {}) => {
+  const R = { ...HZ, ...READY[move] || READY.slash }, H = T.hero, br = Math.sin(t / 3.2 * TAU);
+  const idle = { ...R, sy: 1 + .02 * br, hy: R.hy + .3 * br, lean: .2 * br, shield: o.shield ? 1 : 0 };
+  switch (state) {
+    case 'idle': return idle;
+    case 'track': return { ...R, crouch: 1, lean: .8 + .4 * br, hy: R.hy + 2, ny: R.ny + 2 };
+    case 'approach': { const k = clamp(t / H.approach); return { ...R, x: -(o.from || 30) * (1 - EASE.out(k)), step: k >= 1 ? -1 : Math.floor(t / .12) % 4, y: 0, walk: 1 }; }
+    case 'retreat': { const k = clamp(t / H.retreat); return { ...R, x: -(o.from || 14) * EASE.io(k), step: k >= 1 ? -1 : 3 - Math.floor(t / .12) % 4, lean: -.8, walk: 1, hy: R.hy - 2, a: R.a - 10 }; }
+    case 'windup': case 'attack': case 'recover': { const k = clamp(t, 0, heroLen(move)); return hkeyed(heroAttackKeys(move, R, o.lunge != null ? o.lunge : T.gap.melee - 3), k, R); }
+    case 'flinch': { const k = clamp(t / H.flinch), w = Math.min(2.4, o.w || 1);
+      return hkeyed([[0, { flash: 1 }], [.2, { x: -1.6 * w, lean: -1.8 * w, hy: R.hy + 1, flash: .2, tint: .5 }, 'out'], [.6, { x: -.4 * w, lean: .3, tint: 0, flash: 0 }, 'io'], [1, {}, 'io']], k, R); }
+    case 'stagger': { const k = clamp(t / H.stagger), w = Math.min(2.4, o.w || 1.6);
+      return hkeyed([[0, { flash: 1 }], [.18, { x: -3.2 * w, lean: -3, hy: R.hy + 2, a: R.a + 25, flash: .2, tint: .6, crouch: 1 }, 'out'], [.5, { x: -2.4 * w, lean: -1, tint: .2, flash: 0 }, 'io'], [1, { crouch: 0 }, 'io']], k, R); }
+    case 'dodge': { const k = clamp(t / H.dodge);
+      return hkeyed([[0, {}], [.3, { x: -6, lean: -2.6, step: 3, hy: R.hy - 1 }, 'out'], [.6, { x: -5, lean: -1, step: 0 }, 'io'], [1, { x: 0, lean: 0, step: -1 }, 'io']], k, R); }
+    case 'block': { const k = clamp(t / H.block), sh = o.shield;
+      return hkeyed([[0, {}], [.3, sh ? { nx: 18, ny: 16, shield: 1, lean: -1, crouch: 0 } : { hx: 17, hy: 15, a: -100, nx: 16, ny: 16, lean: -1 }, 'out'], [.55, { x: -1.2, lean: -1.4 }, 'out'], [.8, {}, 'io'], [1, { x: 0, lean: 0 }, 'io']], k, { ...R, shield: sh ? 1 : 0 }); }
+    case 'eat': { const E = H.eat, k = clamp(t / E.total), far = move === 'bow'; /* the free hand: the near one, or the drawing hand of an archer whose near hand holds the bow */
+      const at = (x, y, m) => far ? { hx: x, hy: y, mouth: m } : { nx: x, ny: y, mouth: m };
+      return hkeyed([[0, {}], [E.mouth / E.total, { ...at(16, 12, 1), lean: -.4 }, 'out'], [E.bite / E.total, at(16.5, 12, 1), 'io'], [E.lower / E.total, at(15, 14, .4), 'io'], [1, { mouth: 0 }, 'io']], k, R); }
+    case 'victory': { const k = clamp(t / H.victory), boss = o.boss;
+      return hkeyed(boss ? [[0, {}], [.35, { hx: 14, hy: 6, a: -95, lean: -.6 }, 'out'], [.65, { hx: 14, hy: 6, a: -92 }, 'hold'], [1, { hx: 15, hy: 23, a: 40, lean: .4, sy: .98 }, 'io']]
+        : [[0, {}], [.4, { hx: 15, hy: 23, a: 45, nx: 13, ny: 22, lean: .6, sy: .97 }, 'out'], [.7, { sy: 1.01, lean: -.2 }, 'io'], [1, { hx: 15, hy: 23, a: 45, sy: 1 }, 'io']], k, R); }
+    case 'defeat': { const k = clamp(t / H.defeat), L = H.defeatLand / H.defeat;
+      /* the blow lands, they reel back, the knees go, and they fall flat on their back, the weapon slipping */
+      return hkeyed([[0, { flash: 1 }], [.12, { x: -3, lean: -2.4, flash: 0, tint: .45 }, 'out'], [.34, { crouch: 1, hy: 24, a: 10, lean: .6, tint: .1 }, 'io'], [.48, { crouch: 1, tint: 0 }, 'hold'], [L, { rot: 90, crouch: 0, hy: 22, a: 40, lean: 0 }, 'in3'], [L + .05, { rot: 84 }, 'out'], [L + .1, { rot: 90 }, 'in'], [1, { rot: 90 }, 'io']], k, R); }
+  }
+  return idle;
+};
+const HERO_STILL = { idle: 0, track: 0, approach: 1, windup: .2, attack: null, recover: null, flinch: .2, stagger: .2, dodge: .3, block: .5, eat: .34, victory: .5, defeat: 1, retreat: 1 };
+/* the moment a still pose shows: for an attack, the blow at the instant it lands (or the arrow loosed) */
+const heroStill = (move, state, o = {}) => { const H = T.hero;
+  if (state === 'windup' || state === 'attack' || state === 'recover') return move === 'bow' ? H.bow.strike[1] - .002 : move === 'staff' ? H.staff.strike[1] : H[move].impact;
+  if (state === 'flinch') return H.flinch * .2; if (state === 'stagger') return H.stagger * .2; if (state === 'dodge') return H.dodge * .3; if (state === 'block') return H.block * .5;
+  if (state === 'eat') return H.eat.bite; if (state === 'victory') return H.victory; if (state === 'defeat') return H.defeat; if (state === 'retreat') return H.retreat; if (state === 'approach') return H.approach;
+  return 0; };
+/* when the hero's blow lands, from the engine's strike (s); arrows and spells: release + the flight across `dist` hero px */
+const heroImpact = (move, dist = 30) => { const H = T.hero[move];
+  if (move === 'bow' || move === 'staff') return +Math.max(H.impactMin, H.release + dist / H.flight).toFixed(3);
+  return H.impact; };
+
+/* ---------- events into actions ---------- */
+/* a splat from the engine (side: whose number it is, 'foe' or 'you'; delay ms): who moves, how, and when it lands.
+   The engine's own numbers keep their times: the hero's blow at 0 + its impact, the creature's at T.foeImpact */
+const plan = (side, text, kind = '', delay = 0, ctx = {}) => {
+  const s = String(text), num = /^\d/.test(s), n = num ? parseInt(s, 10) || 0 : 0, miss = String(kind).includes('miss'), heal = String(kind).includes('heal') || /^\+/.test(s);
+  if (side === 'foe') {
+    if (num && !delay) return { who: 'hero', act: 'attack', hit: !miss && n > 0, n, at: 0, impact: heroImpact(ctx.move || 'slash', ctx.dist), react: !miss && n > 0 ? 'flinch' : (ctx.blocker ? 'block' : 'dodge') };
+    if (num && n > 0) return { who: 'foe', act: 'flinch', at: Math.max(0, delay - 180) / 1000 + .39, n, extra: true };
+    return null; /* a label (Cleave, Echo, Stunned...) rides on the blow it belongs to */
+  }
+  if (side === 'you') {
+    if (heal) return { who: 'hero', act: 'sparkle', at: Math.max(0, delay - 180) / 1000 + .39 };
+    if (num && delay >= 900) { const special = /!$/.test(s); return { who: 'foe', act: 'attack', hit: n > 0, n, special, at: 0, impact: T.foeImpact, react: n > 0 ? (ctx.shield || ctx.defensive ? 'block' : (ctx.maxHp && n >= ctx.maxHp * .25) || special ? 'stagger' : 'flinch') : (ctx.shield ? 'block' : 'dodge') }; }
+    if (!num && miss) return { who: 'hero', act: 'block', at: Math.max(0, delay - 180) / 1000 + .2, parry: true };
+  }
+  return null;
+};
+/* the weight of a blow on the creature, as the stage reads it (1 a light hit .. 2.4 a killing blow); js/weight_rules.js
+   decides crits and kills, this only turns its tier into how far the body is pushed */
+const hitWeight = tier => ({ normal: 1, big: 1.5, crit: 2, kill: 2.4, boss: 2.4 }[tier] || 1);
+
+DQ.COMBAT_MOTION = { ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
+  heroMove, heroPose, heroStill, heroImpact, heroLen, READY, plan, hitWeight, keyed, wob, attackClock, CONTACT };
+})();
+
+</script>
+<script>
+/* Idlewick: how big things really are (owner, 28 Nov 2026: "presume the main character is around 6 ft tall, a lot of
+   the bosses should be larger larger but some of the small creatures should be barely up to his knee for example -
+   consider scale in all of the skills to bring in realism").
+   One shared table of real sizes in metres, for the fight stage now and the skills and the home room later:
+   - DQ.realSize(kind, id): { h, l, cls } — h how tall it stands (or hovers, top of the body above its feet), l its
+     length nose to tail where that is what you notice (serpents, seals), cls its size class. kind: 'hero', 'creature'
+     (anything in D.MON: monsters, hunting animals, bosses) or 'beast' (a companion; D.PET, by the creature it is).
+   - D.CREATURE_SIZE: every creature's size, filled on first use from the list below, then from its name, its archetype
+     (js/combat_motion_rules.js) and its tier, so a new creature gets a sensible size without anyone listing it.
+   - DQ.stageScale(o): the whole-number scale a sprite is drawn at so it stands its real height beside the hero.
+   Pure: no DOM, no randomness, nothing in the save (tests/combat-motion.cjs). */
+(() => {
+const DQ = window.DQ, D = DQ.data || {};
+const HERO_H = 1.83; /* six foot */
+/* size classes by standing height (metres): what the eye reads against a 1.83 m hero */
+const CLASSES = [['tiny', .45, 'at the ankle or shin'], ['small', .75, 'up to the knee'], ['low', 1.1, 'up to the waist'], ['medium', 1.5, 'up to the chest'],
+  ['man', 2.05, 'about the hero\'s height'], ['large', 2.8, 'a head or two taller'], ['huge', 4, 'twice the hero'], ['colossal', Infinity, 'towering']];
+const sizeClass = h => (CLASSES.find(c => h < c[1]) || CLASSES[CLASSES.length - 1])[0];
+/* heights (and lengths) in metres, by id: looked up from the real animal, or judged from the drawing and the name */
+const H = {
+  chicken: .45, rat: .3, goblin: 1.25, grubnash: 2.0, boar: .9, wolf: .9, scarecrow: 2.0, oldtusk: 2.9, bandit: 1.78, smuggler: 1.74, pirate: 1.8, barnacle: 2.1,
+  bat: .45, icewolf: 1.0, raider: 1.35, troll: 3.0, frostmaw: 3.9, zombie: 1.75, skeleton: 1.76, bogsnapper: [.7, 1.6], wraith: 2.0, morwenna: 2.3, imp: .9,
+  hound: 1.1, drake: 2.4, emberlord: 2.2, pyrrhax: 5.6, golem: 3.2, wyvern: 3.0, zephyrion: 5.0, voidknight: 2.3, shade: 2.0, horror: 3.2, hollowking: 4.2,
+  brambleback: .6, lanternmoth: .55, rilljaw: [.6, 1.6], tattercap: 1.0, rootbound: 2.3, kelplantern: 1.3, wreckling: 1.7, snowcoil: 1.0, cairnmimic: 1.2,
+  rimewing: 1.5, murkbell: 1.3, reedstalker: 2.1, siltmarionette: 1.9, ashveil: 1.9, cinderloom: 1.4, furnacemite: .6, thunderloom: 2.2, galehermit: 1.7,
+  echohusk: 1.6, paleorbit: 1.3, threadsaint: 2.0, nullbloom: 1.6, goblin_slinger: 1.15, thicket_spider: .5, goblin_hexer: 1.15, goblin_brute: 1.6,
+  rabbit: .28, pheasant: .5, sheep: .9, poacher: 1.76, mossback_spider: .75, barrow_ghoul: 1.55, grave_robber: 1.74, bramble_witch: 1.7, dire_wolf: 1.25,
+  red_deer: 1.9, tide_thief: 1.7, drowned_sailor: 1.78, pirate_bosun: 1.9, sea_hag: 1.6, reef_serpent: 1.6, seal: [.6, 1.9], kobold: 1.0,
+  ice_wight: 1.95, yeti: 2.7, mountain_goat: 1.1, woolly_yak: 1.9, giant_leech: [.5, 1.6], bog_hag: 1.6, fen_ghoul: 1.2, ash_cultist: 1.76, magma_golem: 3.1,
+  ember_wraith: 2.0, harpy: 1.6, sky_pirate: 1.8, storm_elemental: 2.7, cloud_giant: 4.2, void_stalker: 1.5, hollow_wight: 2.0,
+  rock_dove: .3, mallard: .4, greylag_goose: .75, red_grouse: .38, capercaillie: .7, turkey: 1.0, great_bustard: 1.0, brown_hare: .45, roe_deer: 1.1,
+  red_fox: .5, fallow_deer: 1.3, beaver: [.45, 1.1], ibex: 1.4, lynx: .7, black_bear: 1.0, reindeer: 1.6, wolverine: .45, elk: 2.3, musk_ox: 1.5,
+  aurochs: 1.9, moose: 2.3, brown_bear: 1.3, bison: 1.9, water_buffalo: 1.7, argali: 1.3, walrus: [1.1, 3.2], giant_eland: 1.9, cape_buffalo: 1.6,
+  elephant_seal: [1.4, 4.5], gaur: 2.0, polar_bear: 1.5,
+  mudling: .6, goblin_raider: 1.2, gnarlroot: 3.2, rookmother: 2.4, brinemaw: 2.8, lanternjack: 2.6, hoarfang: 2.0, cairnwarden: 3.6, bellringer: 2.6,
+  gallowmoth: 2.6, slagmaw: 3.0, ashmatriarch: 4.2, stormram: 2.6, cloudbreaker: 3.8,
+  tw_squeak: 1.0, tw_greenknight: 2.4, tw_keeper: 2.3, tw_rimebeard: 2.9, tw_abbot: 2.4, tw_ashka: 2.7, tw_bellringer: 2.5, tw_shadow: 3.4,
+  ev_raider: 1.78, ev_bandits: 1.78, ev_hart: 1.8
+};
+/* a creature nobody listed: from its name first, then from how its body moves */
+const WORDS = [[/\b(rat|mouse|rabbit|hare)s?\b/i, .3], [/\b(chicken|dove|pigeon|grouse|duck|mallard)s?\b/i, .4], [/\b(spider|mite|beetle)s?\b/i, .6], [/\b(goblin|kobold|imp)s?\b/i, 1.2],
+  [/\b(fox|wolverine|badger)\b/i, .5], [/\b(wolf|hound|boar|lynx)\b/i, 1.0], [/\b(deer|goat|sheep)\b/i, 1.3], [/\b(bear|ox|bison|buffalo|yak|elk|moose)\b/i, 1.9],
+  [/\b(troll|ogre|yeti|golem)s?\b/i, 3.0], [/\b(giant|colossus|titan)s?\b/i, 4.2], [/\b(dragon|wyrm)s?\b/i, 5.0], [/\b(drake|wyvern)s?\b/i, 2.8]];
+const BY_ARCH = { biped: 1.78, beast: 1.0, flier: 1.0, crawler: .8, blob: 1.0, plant: 1.8, spirit: 1.9, swarm: .7, giant: 3.2 };
+const TIER = { normal: 1, mini: 1.3, boss: 1.6 };
+const pick = v => Array.isArray(v) ? { h: v[0], l: v[1] } : { h: v, l: 0 };
+/* one creature's size, and how it was decided */
+const deriveSize = (m, data = D) => {
+  if (!m) return { h: 1, l: 0, cls: sizeClass(1), by: 'default' };
+  const id = String(m.id || '');
+  if (H[id] != null) { const s = pick(H[id]); return { ...s, cls: sizeClass(s.h), by: 'table' }; }
+  /* a tower's floor is the creature it is made from, a little grown */
+  const base = m.base && data.MON && data.MON[m.base]; if (base && base !== m) { const b = deriveSize(base, data); return { h: +(b.h * 1.2).toFixed(2), l: +(b.l * 1.2).toFixed(2), cls: sizeClass(b.h * 1.2), by: 'base' }; }
+  const name = String(m.name || id), CM = DQ.COMBAT_MOTION, a = CM ? CM.archetypeOf(m, data) : { arch: 'biped', tier: m.boss ? 'boss' : m.mini ? 'mini' : 'normal' };
+  for (const [re, h] of WORDS) if (re.test(name) || re.test(id.replace(/_/g, ' '))) { const hh = +(h * TIER[a.tier]).toFixed(2); return { h: hh, l: 0, cls: sizeClass(hh), by: 'name' }; }
+  const hh = +((BY_ARCH[a.arch] || 1.5) * TIER[a.tier]).toFixed(2); return { h: hh, l: a.arch === 'crawler' ? +(hh * 2.5).toFixed(2) : 0, cls: sizeClass(hh), by: 'archetype' };
+};
+let built = -1;
+const table = () => { const mon = D.MON || {}, n = Object.keys(mon).length; if (n !== built) { built = n; const T = D.CREATURE_SIZE = {}; for (const id in mon) T[id] = deriveSize(mon[id]); } return D.CREATURE_SIZE; };
+const realSize = (kind, id) => {
+  if (kind === 'hero') return { h: HERO_H, l: 0, cls: 'man', by: 'hero' };
+  if (kind === 'beast' || kind === 'pet') { const p = D.PET && D.PET[id], mon = p && D.MON && D.MON[p.mon || p.id]; if (mon) return table()[mon.id];
+    const n = String((p && (p.kind + ' ' + p.name)) || id); for (const [re, h] of WORDS) if (re.test(n)) return { h, l: 0, cls: sizeClass(h), by: 'name' }; return { h: .6, l: 0, cls: sizeClass(.6), by: 'default' }; }
+  const t = table(); return t[id] || deriveSize(D.MON && D.MON[id]);
+};
+/* the whole-number scale for a sprite: its drawn height `drawn` (opaque rows, sprite px) shown so it stands `real`
+   metres beside the hero, whose `heroDrawn` rows are shown at `heroK`; a long, low creature (l set, `drawnW` its
+   drawn width) is judged by whichever of its height and length asks for more. Never below 1x; `maxPx` caps how tall
+   it may be drawn on this stage (a towering boss may rise past the frame: the cap is generous). */
+/* a floor of a little under half the hero's scale (2x beside a 5x hero): smaller, and its pixels would be finer than
+   the hero's by more than the eye forgives; a creature that small is shown a touch large instead */
+const minScale = heroK => Math.max(1, Math.round(heroK * .4));
+const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity } = {}) => {
+  const px = heroDrawn * heroK / HERO_H; /* page px per metre */
+  let want = (real * px) / Math.max(1, drawn); if (len && drawnW) want = Math.max(want, .85 * (len * px) / drawnW);
+  let s = Math.max(minScale(heroK), Math.round(want));
+  while (s > minScale(heroK) && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
+  return s;
+};
+DQ.REAL_SIZE = { HERO_H, CLASSES, H, deriveSize, sizeClass, table, minScale };
+DQ.realSize = realSize; DQ.sizeClass = sizeClass; DQ.stageScale = stageScale;
+})();
+
+</script>
+<script>
 /* Idlewick: things to poke, the rules (polish stage 2, owner 28 Nov 2026: "Things to poke"; docs/polish-pass.md).
    A few objects in the game's pictures answer a click or a key and do nothing else: the fire, the mantel clock, the
    candle and the sleeping companion in the hearth; the town's bell, the passers-by and the animals in a town scene; the
@@ -15824,8 +16299,11 @@ function applyVolumes() {
   /* ambience sits under everything, and dips during fights so combat reads clearly */
   if (ambG) ambG.gain.setTargetAtTime(s.ambience === false ? 0 : (s.ambVol ?? .45) * .6 * (DQ.act && DQ.act.kind === 'fight' ? .25 : 1), t, .8);
 }
+/* a sound may be scheduled a little ahead on the audio clock (js/combat_motion.js: a blow is heard when it lands on
+   screen, while the game's own roll for the sound's texture still happens when the game plays it) */
+let atShift = 0;
 function tone(f, dur, o = {}) {
-  if (!ctx) return; const t = ctx.currentTime + (o.at || 0);
+  if (!ctx) return; const t = ctx.currentTime + (o.at || 0) + atShift;
   const osc = ctx.createOscillator(), g = ctx.createGain();
   osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
   if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
@@ -15835,7 +16313,7 @@ function tone(f, dur, o = {}) {
   src.connect(g); g.connect(o.dest || sfxG); if (o.wet && sverb) g.connect(sverb); osc.start(t); osc.stop(t + dur + .05);
 }
 function noise(dur, o = {}) {
-  if (!ctx) return; const t = ctx.currentTime + (o.at || 0);
+  if (!ctx) return; const t = ctx.currentTime + (o.at || 0) + atShift;
   const n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
   const R = o.rand || Math.random; for (let i = 0; i < n; i++) d[i] = R() * 2 - 1;
   const src = ctx.createBufferSource(); src.buffer = buf;
@@ -15846,7 +16324,7 @@ function noise(dur, o = {}) {
 /* paper and quill: noise whose loudness jumps every few milliseconds (the grain of a crinkle or a nib on paper), through
    a band-pass that can sweep, with a quick rise and a soft tail. grain = milliseconds per crinkle (default 4–9) */
 function paper(dur, o = {}) {
-  if (!ctx) return; const t = ctx.currentTime + (o.at || 0), sr = ctx.sampleRate, n = Math.floor(sr * dur), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  if (!ctx) return; const t = ctx.currentTime + (o.at || 0) + atShift, sr = ctx.sampleRate, n = Math.floor(sr * dur), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
   let amp = 1, next = 0; for (let i = 0; i < n; i++) { if (i >= next) { amp = .25 + Math.random() * .75; next = i + Math.floor(sr * (o.grain || (4 + Math.random() * 5)) / 1000); } const k = i / n; d[i] = (Math.random() * 2 - 1) * amp * Math.min(1, k * 14) * Math.pow(1 - k, 1.6); }
   const src = ctx.createBufferSource(); src.buffer = buf;
   const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(o.f || 3000, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur); f.Q.value = o.q || .7;
@@ -16078,7 +16556,10 @@ DQ.sfx = name => {
   const IMPORTANT = new Set(['level', 'quest', 'boss', 'death', 'restore', 'region', 'adventure', 'discover', 'unlock', 'ach', 'collection', 'unique']);
   recent.push(now); while (recent.length && now - recent[0] > 400) recent.shift();
   if (recent.length > 5 && !IMPORTANT.has(name) && !/^(milestone|find|lvchime|sale)\d$/.test(name)) return;
-  last[name] = now; played[name] = (played[name] || 0) + 1; try { SFX[name] && SFX[name](); } catch (e) {}
+  last[name] = now; played[name] = (played[name] || 0) + 1;
+  /* the fight stage may ask for the sound to land with its blow (DQ.sfxShift, seconds ahead, at most 2) */
+  atShift = DQ.sfxShift ? Math.max(0, Math.min(2, +DQ.sfxShift(name) || 0)) : 0;
+  try { SFX[name] && SFX[name](); } catch (e) {} finally { atShift = 0; }
 };
 /* Strike sounds (20 Nov 2026): js/strike_sync.js plays the work sound as each swing lands on screen. While it does,
    the once-per-finished-task sound for that kind stays quiet so nothing doubles up. */
@@ -16087,6 +16568,17 @@ DQ.sfxStrike = name => {
   const s = S(); if (!s.sfx || s.muted || quiet() || !ctx || s.taskSounds === 'off') return;
   const now = performance.now(); if (now - (last['strike:' + name] || 0) < 140) return;
   last['strike:' + name] = now; try { SFX[name] && SFX[name](); } catch (e) {}
+};
+/* a sound the fight stage adds of its own (a swing's whoosh, a footstep, a body landing), at seconds ahead on the audio
+   clock: its texture comes from a private generator, so it never draws from Math.random and the game's rolls are the
+   same whether the stage animates or not (tests/combat-motion.cjs) */
+let pseed = 0x2545f491;
+const prand = () => { pseed ^= pseed << 13; pseed >>>= 0; pseed ^= pseed >>> 17; pseed ^= pseed << 5; pseed >>>= 0; return pseed / 4294967296; };
+DQ.sfxPrivate = (name, at = 0) => {
+  const s = S(); if (!s.sfx || s.muted || quiet() || !ctx || s.taskSounds === 'off' || !SFX[name]) return false;
+  const R = Math.random; Math.random = prand; atShift = Math.max(0, Math.min(2, +at || 0));
+  try { SFX[name](); } catch (e) {} finally { Math.random = R; atShift = 0; }
+  played[name] = (played[name] || 0) + 1; return true;
 };
 /* Measure one effect offline (tests, docs/polish-pass.md): the sound is rendered into an OfflineAudioContext through
    the same gain staging as the effects bus at the given volumes (default: everything at full), with its reverb, and the
@@ -16648,6 +17140,7 @@ DQ.storyBell = (kind = 'church', strokes = 3, k = 2.4) => { if (!storyOk() || !B
 DQ.storyKnock = () => { if (!storyOk()) return null; const g = gainOf(1.6); g.connect(sfxG); try { BELL.knock(g, ctx.currentTime + .02, { strokes: 2 }); } catch (e) { return null; } played['story:knock'] = (played['story:knock'] || 0) + 1; return true; };
 /* a wax seal cracking (a dry snap, the seal's dull give, then the paper unfolding) and a soft footstep on a dirt road */
 SFX.seal = () => { noise(.05, { type: 'highpass', f: 2600, v: .08 }); noise(.09, { type: 'bandpass', f: 900, q: 2, v: .06, at: .03 }); tone(jit(190), .08, { type: 'triangle', v: .045, at: .02, to: 120 }); paper(.4, { f: 2600, to: 1700, v: .035, at: .14 }); };
+SFX.fall = () => { noise(.16, { type: 'lowpass', f: 420, to: 140, v: .22 }); tone(70, .3, { type: 'triangle', v: .2, to: 38 }); noise(.08, { f: 1200, q: .8, v: .04, at: .03 }); };
 SFX.step = () => noise(.07, { type: 'lowpass', f: jit(380, .18), v: .028 });
 /* the music thins while the town empties: a gentle dip of the music bus only (k 0 to 1), on top of the volume */
 DQ.musicDim = k => { musDim = Math.max(0, Math.min(1, +k || 0)); if (!ctx) return; const s = S(); musG.gain.setTargetAtTime(s.music ? s.musicVol * .45 * musDim : 0, ctx.currentTime, 1.2); };
@@ -23546,7 +24039,7 @@ DQ.on('act', () => {
 
 </script>
 <script>
-/* Scene-local effects driven by real combat hits and completed work cycles.
+/* Scene-local effects driven by completed work cycles (the fight stage moves in js/combat_motion.js).
    No simulation timers or permanent animation loop are added. */
 (() => {
 const Q=window.DQ,UI=Q.ui;
@@ -23575,48 +24068,7 @@ function sparks(scene,x,y,col,count=4){
   fly(el,[{transform:'translate(0,0)',opacity:1},{transform:`translate(${(i%2?-1:1)*(10+i*6)}px,${-12-i*5}px)`,opacity:.9,offset:.5},{transform:`translate(${(i%2?-1:1)*(15+i*7)}px,${8+i*4}px)`,opacity:0}],{duration:450+i*35,easing:'cubic-bezier(.22,.7,.3,1)'});
  }
 }
-Q.on('splat',(side,text,kind,delay=0)=>{
- if(calm()||document.hidden||UI.view!=='combat'||Q.sim.on)return;
- const arena=document.querySelector('.encounter-arena'),you=document.getElementById('av-you'),foe=document.getElementById('av-foe');if(!arena||!you||!foe)return;
- const numeric=/^\d/.test(String(text));if(!numeric)return;
- const actor=side==='foe'?you:foe,target=side==='foe'?foe:you,dir=side==='foe'?1:-1;
- const style=side==='foe'?Q.pstats().style:'melee',landed=!kind.includes('miss');
- setTimeout(()=>{
-  if(!arena.isConnected||calm()||document.hidden||UI.view!=='combat')return;
-  const end=point(target,arena);
-  const pose=style==='melee'?[{transform:'translateX(0)'},{transform:`translateX(${-dir*5}px) rotate(${-dir*3}deg)`,offset:.22},{transform:`translateX(${dir*20}px) rotate(${dir*5}deg)`,offset:.48},{transform:'translateX(0)'}]:[{transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.3},{transform:'translateY(0)'}];
-  Q.poseBattle?.(actor,style,'attack',animate);
-  animate(actor,pose.map(frame=>({...frame,easing:'cubic-bezier(.22,.7,.3,1)'})),{duration:Q.battleTiming?.duration||720,easing:'linear'});
-  const timing=Q.battleTiming||{release:210,impact:390};let impactAt=performance.now()+timing.impact,projectileFlight;
-  if(side==='foe')UI.impactUntil=Math.max(UI.impactUntil||0,impactAt);
-  setTimeout(()=>{
-   if(!arena.isConnected||calm()||document.hidden)return;
-   const hand=actor.querySelector(style==='magic'?'.rig-held-weapon':'.rig-hand-anchor')||actor;
-   const launch=point(hand,arena);
-   if(style==='ranged'||style==='magic'){
-    const projectile=effect(arena,'combat-projectile '+style,style==='ranged'?Q.ico('arrow_ammo'):'',launch.x,launch.y);
-    if(style==='magic')projectile.style.setProperty('--spell-color',Q.fight?.lastEl==='fire'?'#ebaa65':Q.fight?.lastEl==='frost'?'#a8d8e2':'#c3ace7');
-    const angle=Math.atan2(end.y-launch.y,end.x-launch.x)*180/Math.PI;
-    const flight=projectileFlight=fly(projectile,[{transform:`translate(-50%,-50%) rotate(${angle+45}deg)`,opacity:1},{transform:`translate(calc(-50% + ${end.x-launch.x}px),calc(-50% + ${end.y-launch.y}px)) rotate(${angle+45}deg)`,opacity:1}],{duration:timing.impact-timing.release,easing:'linear'});
-    impactAt=Math.max(impactAt,performance.now()+timing.impact-timing.release);
-    if(side==='foe'&&flight){UI.impactUntil=Math.max(UI.impactUntil||0,impactAt);const flights=UI.impactFlights||=new Set();flights.add(flight);const done=()=>flights.delete(flight);flight.finished.then(done,done);}
-   }else{
-    const slash=effect(arena,'combat-slash','',end.x,end.y);
-    fly(slash,[{transform:'translate(-50%,-50%) rotate(-65deg) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) rotate(15deg) scale(1)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) rotate(80deg) scale(1.1)',opacity:0}],{duration:260,easing:'cubic-bezier(.2,.7,.3,1)'});
-   }
-  },timing.release);
-  const impact=()=>{
-   if(!arena.isConnected||calm()||document.hidden)return;
-   const remaining=impactAt-performance.now();if(remaining>1){setTimeout(impact,remaining);return;}
-   if(projectileFlight&&['running','paused'].includes(projectileFlight.playState)){projectileFlight.finished.then(impact,()=>{});return;}
-   Q.poseBattle?.(target,style,landed?'hit':'miss',animate);
-   if(landed){
-    animate(target,[{transform:'translateX(0)',filter:'brightness(1)'},{transform:`translateX(${dir*7}px)`,filter:'brightness(1.35)',offset:.2},{transform:`translateX(${-dir*3}px)`,filter:'brightness(1)',offset:.5},{transform:'translateX(0)',filter:'brightness(1)'}],{duration:310,easing:'cubic-bezier(.22,.7,.3,1)'});
-    sparks(arena,end.x,end.y,side==='you'?'#d99882':'#e2cca0',String(text).includes('!')?6:4);
-   }else animate(target,[{transform:'translateX(0)'},{transform:`translateX(${dir*9}px)`,offset:.45},{transform:'translateX(0)'}],{duration:350,easing:'cubic-bezier(.22,.7,.3,1)'});
-  };setTimeout(impact,timing.impact);
- },Math.max(0,delay-180));
-});
+/* the fight stage's blows, projectiles and reactions are drawn by js/combat_motion.js (28 Nov 2026) */
 /* the catch: the output rises from the target and flies toward the yield, and a fish leaps. Both stay inside the
    scene (the flight is clamped below its top edge) and both survive a redraw of the scene part-way through (owner,
    26 Nov 2026: "the animations of the fish being caught are chopped sometimes"): a redraw shortly after a catch
@@ -30095,6 +30547,10 @@ Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);
   return A.heroSideUrl({ face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }); };
+/* a step of the stride without the near arm or the slung weapon: the fight stage (js/combat_motion.js) draws the arms
+   and the weapon in hand while the feet step in and out */
+Q.heroStrideUrl = (look, frame = 0) => { const o = heroOpts(look);
+  return A.heroSideUrl({ face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, walk: ((frame % 4) + 4) % 4, noArm: true }); };
 /* the colours the work rig dresses the arms in: sleeves of the body armour (or the tunic) and the skin */
 Q.heroRigLook = look => { const o = heroOpts(look); return { skin: o.skin, sleeve: o.body ? o.body.col : o.tunic, sleeveType: o.body ? o.body.type : 'cloth' }; };
 /* the same figure with an idle-life expression (blink, yawn, stretch, pack, wipe; js/personality.js); no frame is the
@@ -31204,7 +31660,10 @@ UI.render=fresh=>{render0(fresh);document.documentElement.classList.toggle('comp
  if(UI.view==='combat'&&Q.beastActive()){const arena=view.querySelector('.encounter-arena');if(arena&&!arena.querySelector('.battle-companion')){const el=document.createElement('span'),id=Q.beastActive();el.className='battle-companion';el.innerHTML=Q.petSprite(D.PET[id],128)+`<small>${esc(D.PET[id].name)} · Bond ${Q.petLevel(id)}</small>`;arena.appendChild(el);}
   /* the companion stands beside the hero at the fighters' own pixel scale (Nov 2026, from the player: "why is my companion so
      small?"): about two thirds of the hero's height, whole-number scale, feet on the hero's ground line */
-  const comp=arena&&arena.querySelector('.battle-companion');if(comp){const z=Q.zoom||1,ar=arena.getBoundingClientRect(),hero=[...arena.querySelectorAll('img')].filter(e=>!comp.contains(e)&&e.getBoundingClientRect().height>40).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left)[0];
+  const comp=arena&&arena.querySelector('.battle-companion');if(comp&&arena.querySelector('.cm-hero')){
+   /* the fight stage (js/combat_motion.js): the companion at the whole-number scale of its real size beside the hero, on the hero's ground line, just behind them */
+   const z=Q.zoom||1,ar=arena.getBoundingClientRect(),hb=arena.querySelector('.cm-hero').getBoundingClientRect(),img=comp.querySelector('img'),k=Math.max(1,Math.round(parseFloat(getComputedStyle(arena).getPropertyValue('--k'))||3)),id=Q.beastActive(),real=Q.realSize?Q.realSize('beast',id).h:.8,s=Q.stageScale?Q.stageScale({real:Math.min(real,1.4),drawn:26,heroK:k}):2,sz=32*Math.max(1,s);
+   if(img){img.style.width=img.style.height=sz+'px';img.style.maxWidth=img.style.maxHeight='none';}comp.style.bottom=((ar.bottom-hb.bottom)/z-3*(sz/32))+'px';comp.style.transform='none';comp.classList.add('placed');Q.combatMotion&&Q.combatMotion.layout();}else if(comp){const z=Q.zoom||1,ar=arena.getBoundingClientRect(),hero=[...arena.querySelectorAll('img')].filter(e=>!comp.contains(e)&&e.getBoundingClientRect().height>40).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left)[0];
    if(hero){const hr=hero.getBoundingClientRect(),hh=hr.height/z,k=Math.max(2,Math.round(hh*.62/32)),sz=32*k,img=comp.querySelector('img');if(img){img.style.width=img.style.height=sz+'px';img.style.maxWidth=img.style.maxHeight='none';}
     comp.style.left=((hr.right-ar.left)/z-sz*.15)+'px';comp.style.bottom=((ar.bottom-hr.bottom)/z-4)+'px';comp.style.transform='none';comp.classList.add('placed');}}}
  const src=UI.routeSource;if(src&&src.page===UI.view){const n=D.NODE[src.kind+':'+src.id],needs=src.town&&src.town!==S().town&&(src.kind==='shop'||src.kind==='fight'||src.kind==='recipe'&&D.RECIPES[src.id]?.town||(n&&!Q.nodeHere(n)));if(needs&&!view.querySelector('.route-travel')){const row=document.createElement('div');row.className='route-travel';row.innerHTML=`<span>${esc(D.ITEMS[src.item]?.name||src.name||'This activity')} · ${esc(D.TOWN[src.town].name)}</span><button class="btn primary" data-do="routetravel" data-a="${src.town}" ${Q.townUnlocked(src.town)?'':'disabled'}>${Q.townUnlocked(src.town)?'Travel & return to this task':'Road not open yet'}</button>`;view.prepend(row);}}
@@ -35149,6 +35608,8 @@ Q.workRig = {
   TOOLS: Object.keys(TOOL), toolLength, STATIONS: Object.keys(STATION),
   SPEC, FRAMES, RW, RH, OX, OY, PX, specFor, specKey, poseAt, drawFrame, contactOf, pieceScale, stationCanvas,
   mount, show, burst, heat, ctxFor, calm, frameOf,
+  /* the drawing kit, for the fight stage (js/combat_motion.js): the same arms, tools and bow at the same scale */
+  kit: { layer, arm, TOOL, bowDraw, at, lookFor, darker, ARM, PAL, IRON, STEEL, WOOD, LEATHER },
   /* for personality.js: the current cycle and when a brow wipe fits (never over a strike) */
   beatNow: () => { const r = Q.workRig.live; if (!r || !r.spec.wipe) return null; return { beat: r.beat, key: r.cycleKey, phase: r.t, wipe: r.spec.wipe }; },
   wipeOk: () => { const r = Q.workRig.live; if (!r) return true; const W = r.spec.wipe; return !!W && r.t >= W[0] - .03 && r.t <= W[1] + .08; },
@@ -35876,7 +36337,11 @@ const shape = () => {
   const x = document.querySelector('#view .combat-x'); if (!x) return;
   const col = x.querySelector('.combat-targets'), arena = x.querySelector('.encounter-arena'), hud = x.querySelector('.combat-hud'), act = fightAct();
   if (!col) return;
-  x.classList.add('cw-reorg'); x.classList.toggle('cw-fighting', !!act); x.classList.toggle('cw-idle', !act);
+  /* a fight that just ended plays out on the stage first (a death, a fall, a last breath: js/combat_motion.js); the
+     Where to fight window takes the stage when it has */
+  const outro = !act && (UI.stageOutroUntil || 0) > performance.now();
+  if (outro) { clearTimeout(shape.t); shape.t = setTimeout(() => { if (UI.view === 'combat') try { shape(); } catch (e) {} }, UI.stageOutroUntil - performance.now() + 20); }
+  x.classList.add('cw-reorg'); x.classList.toggle('cw-fighting', !!act || outro); x.classList.toggle('cw-idle', !act && !outro);
   const where = x.querySelector('.where'), boss = x.querySelector('.boss-foot');
   if (where) { where.querySelector('.wh-areas')?.remove(); where.querySelector('.wh-quest')?.remove(); where.querySelector('.phead')?.remove(); where.querySelector('.wh-minis-h')?.remove(); }
   /* the fight row's first panel: foe, or what to take on next */
@@ -35898,7 +36363,7 @@ const shape = () => {
     body?.querySelector('.cw-route-fight')?.remove();
     if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : 'Next boss';
     if (where && body && !body.contains(where)) { if (where.querySelector('.wh-minis')) body.prepend(where); else where.remove(); }
-    if (arena && !arena.querySelector('.cw-window')) arena.insertAdjacentHTML('beforeend', windowHtml());
+    if (arena && !arena.querySelector('.cw-window') && !outro) arena.insertAdjacentHTML('beforeend', windowHtml());
     const title = x.querySelector('.cx-title'); if (title) title.innerHTML = `<small>${esc(D.TOWN[S().town].name)}</small><b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'}</b>`;
     x.querySelector('.cx-go')?.remove();
   }
@@ -38149,9 +38614,8 @@ D.LEVEL_SPREAD = { moved, kept };
    its tail (frames made from its own sprite: a row of pixels moved by one), hops on a kill (when the blow visibly lands),
    a catch, a capture or a level, and curls up asleep with a small Zzz once nothing has run for SLEEP_MS.
 
-   Creatures on the combat stage wind up before each attack: a lean back and crouch that starts in proportion to their
-   own attack interval, peaks as their swing begins and releases into it, so the existing lunge and impact
-   (js/scene_motion.js, UI.afterImpact) land where they always did. A landed blow makes them stagger back and dip.
+   Creatures and the hero on the combat stage move in js/combat_motion.js (wind-ups, blows, flinches, deaths by
+   archetype; the hero's blink there too).
 
    Everything is off under Settings > Reduce effects (html.calm) and the device's reduced-motion setting, in the
    simulator and in forecasts. Motion is WAAPI/CSS on transform properties only (`translate`, added onto whatever else
@@ -38184,7 +38648,7 @@ const HERO_FRAMES = ['blink', 'yawn', 'stretch', 'pack', 'wipe'];
 const heroUrl = (frame, work) => Q.heroFrameUrl ? Q.heroFrameUrl(S().look, frame, work) : null;
 const warmed = new Set();
 const heroBase = work => { const base = heroUrl(null, work); if (base && !warmed.has(base)) { warmed.add(base); HERO_FRAMES.forEach(f => preload(heroUrl(f, work))); } return base; };
-const heroEls = () => [...document.querySelectorAll('.fig-stage .fig-img, #av-you .rig-torso img, .scene-worker img')];
+const heroEls = () => [...document.querySelectorAll('.fig-stage .fig-img, .scene-worker img')]; /* the fight stage's hero blinks in js/combat_motion.js */
 const state = new WeakMap();
 const stOf = (el, mk) => { let st = state.get(el); if (!st) { st = mk(); state.set(el, st); } return st; };
 const show = (el, st, url) => { if (url && el.getAttribute('src') !== url) el.setAttribute('src', url); st.set = url; };
@@ -38305,35 +38769,8 @@ Q.on('slain', () => { if (quiet()) return; UI.afterImpact ? UI.afterImpact(cheer
 Q.on('huntcatch', cheer); Q.on('capturekept', cheer); Q.on('levelup', () => setTimeout(cheer, 120));
 Q.on('workcycle', e => { if (e && e.kind === 'fish' && e.quantity > 0) setTimeout(cheer, 300); });
 
-/* ---------- creatures on the combat stage ---------- */
-const foeRig = () => document.querySelector('.encounter-arena #av-foe .foe-rig');
-const foeMon = () => { const id = Q.fight && Q.fight.id || document.querySelector('.encounter-arena #av-foe')?.dataset.a; return id && D.MON[id]; };
-Q.on('splat', (side, text, kind = '', delay = 0) => {
-  if (quiet() || calm() || document.hidden || UI.view !== 'combat' || !/^\d/.test(String(text))) return;
-  const start = Math.max(0, delay - 180), T = Q.battleTiming || { impact: 390, duration: 720 }, m = foeMon();
-  if (side === 'you') {
-    /* the wind-up: longer for slow, heavy hitters; it peaks as the creature's swing begins (scene_motion starts it at
-       delay - 180) and lets go into the lunge, finishing as the blow lands */
-    const wind = Math.min(start - 40, Math.max(300, Math.min(640, (m && m.attackMs || 2000) * .24)));
-    if (wind < 150) return;
-    setTimeout(() => {
-      const rig = foeRig(); if (!rig || calm()) return; const u = parseFloat(getComputedStyle(rig).getPropertyValue('--rig-unit')) || 4, back = Math.round(u * 2.5), dip = Math.round(u), all = wind + T.impact;
-      rig.dataset.windup = '1'; P.lastWindup = { at: performance.now(), wind, impactAt: performance.now() + all };
-      const a = animate(rig, [{ translate: '0 0', easing: 'cubic-bezier(.45,0,.4,1)' }, { translate: `${back}px ${dip}px`, offset: wind / all }, { translate: `${back}px ${dip}px`, offset: (wind + 140) / all, easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 0' }], { duration: all, easing: 'linear', id: 'lw-windup' });
-      const done = () => { if (rig.dataset.windup) delete rig.dataset.windup; }; if (a) { a.onfinish = done; a.oncancel = done; } else done();
-    }, start - wind);
-  } else if (side === 'foe' && !kind.includes('miss')) {
-    /* a stagger when the blow visibly lands: pushed back and the knees give a little, more for a big hit */
-    /* crits and killing blows stagger it further and a little longer (polish stage 1: js/weight_rules.js hitTier) */
-    const n = parseInt(text, 10) || 0, w = Q.weight && Q.weight.hitOf(side, text, kind), big = String(text).includes('!') || (m && n >= m.hp * .2);
-    const k = w ? Math.max(w.stagger, big ? 1.6 : 1) : big ? 1.6 : 1, dur = w ? Math.round(w.staggerS * 1000) : big ? 460 : 360;
-    const go = () => { const rig = foeRig(); if (!rig) return; const u = parseFloat(getComputedStyle(rig).getPropertyValue('--rig-unit')) || 4;
-      animate(rig, [{ translate: '0 0' }, { translate: `${Math.round(u * k)}px ${Math.round(u * .5 * k)}px`, offset: .22 }, { translate: `${-Math.round(u * .25 * k)}px 0`, offset: .6 }, { translate: '0 0' }], { duration: dur, easing: 'cubic-bezier(.22,.7,.3,1)', id: 'lw-stagger' }); };
-    UI.afterImpact ? UI.afterImpact(go, start + T.impact) : setTimeout(go, start + T.impact);
-  }
-});
-/* each creature breathes at its own pace: heavy, slow hitters slower */
-const breathe = () => { const rig = foeRig(), m = foeMon(); if (!rig || !m || rig.dataset.breath === m.id) return; rig.dataset.breath = m.id; rig.style.animationDuration = Math.round(Math.max(2400, Math.min(4400, (m.attackMs || 2000) * 1.45))) + 'ms'; };
+/* creatures on the combat stage: their wind-up, blows, flinches and deaths are drawn by js/combat_motion.js, by
+   archetype (owner, 28 Nov 2026) */
 
 /* ---------- the clock: one timer, set for the next thing due (never a fixed-rate loop) ---------- */
 let timer = 0;
@@ -38342,7 +38779,7 @@ const tick = () => {
   const now = performance.now(); if (Q.act) P.idleSince = now;
   if (!P.nextFidget || P.nextFidget < P.idleSince + P.IDLE_MS) P.nextFidget = P.idleSince + P.IDLE_MS;
   let next = 400; const due = ms => { if (ms > 0 && ms < next) next = ms; };
-  if (!document.hidden && S()) { const idle = now - P.idleSince; try { heroTick(now, idle, due); petTick(now, idle, due); breathe(); } catch (e) { P.err = String(e && e.stack || e); if (Q.debug) console.error(e); } }
+  if (!document.hidden && S()) { const idle = now - P.idleSince; try { heroTick(now, idle, due); petTick(now, idle, due); } catch (e) { P.err = String(e && e.stack || e); if (Q.debug) console.error(e); } }
   timer = setTimeout(tick, Math.max(16, Math.min(400, next)));
 };
 P.tick = tick;
@@ -38613,7 +39050,9 @@ const hitOf = (side, text, kind = '') => cur && cur.side === side && cur.text ==
 const hitStop = sec => {
   const els = [document.getElementById('av-foe'), document.getElementById('av-you')].filter(Boolean);
   const anims = els.flatMap(e => e.getAnimations({ subtree: true })).filter(a => a.playState === 'running');
-  if (!anims.length) return; stats.stops++;
+  /* the fight stage's own clock (js/combat_motion.js) holds its fighters' poses for the same moment */
+  const held = !!(DQ.combatMotion && DQ.combatMotion.hold && DQ.combatMotion.hold(sec));
+  if (!anims.length && !held) return; stats.stops++;
   anims.forEach(a => { try { a.pause(); } catch (e) {} });
   let done = false; const entry = { finish: () => { if (done) return; done = true; live.delete(entry); anims.forEach(a => { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); } };
   live.add(entry); setTimeout(entry.finish, ms(sec));
@@ -38640,6 +39079,511 @@ Object.assign(DQ.weight, {
   hit: (tier, delay = 180) => { const w = W.hitTier(tier); if (w) answerHit(w, delay); return w; },
   stop: hitStop
 });
+})();
+
+</script>
+<script>
+/* Idlewick: combat motion (owner, 28 Nov 2026: "Thought we'd updated the animations in combat - still just rocks back
+   and forth and the monsters don't look like they've got much life to them either. This could be done SO much better.
+   I want combat to feel immersive and like I'm watching a real fight between myself and these creatures"; and the same
+   day: "presume the main character is around 6 ft tall ... some of the small creatures should be barely up to his
+   knee"). docs/combat-motion.md.
+
+   The fight stage as a real exchange of blows. The rules (archetypes, the timings table, every pose) are pure functions
+   in js/combat_motion_rules.js; sizes in js/real_size.js. This file draws and wires them:
+   - The hero stands side-on (js/pixelart.js heroSide) with arms and the weapon actually held, drawn with the work rig's
+     own kit (js/work_rig.js): melee steps in, winds up and cuts, thrusts or smashes through the target and steps back;
+     a bow is drawn, anchored and loosed with an arrow that flies to the creature; a staff gathers a glow and releases a
+     bolt in the spell's colour. They block, dodge, flinch, stagger, eat, track, win and fall.
+   - A creature is its own side drawing turned into a puppet: every frame its pixels are re-sampled at the drawing's own
+     resolution through a smooth warp (lean, squash and stretch, head, legs, tail, wings, the weapon arm, rotation),
+     then shown at a whole-number scale, so pixels stay square and outlined and nothing is smeared. Its archetype
+     decides how it breathes, attacks, flinches, dodges and dies.
+   - Each fighter is drawn at the whole-number scale that matches its real size beside a six-foot hero.
+   - Root movement (steps, lunges, hops, falls) is continuous: a transform on the frame clock (DQ.frame), elapsed-time
+     driven, never a fixed-rate loop. Drawn frames step only when a pixel would change.
+   Presentation only. It reads the engine's events (splat, slain, encounter, bossTell, act) and never changes timing or
+   outcomes; nothing waits on it; its sounds come from a private generator (DQ.sfxPrivate) and the engine's own sounds
+   only move on the audio clock to land with the blow (DQ.sfxShift). Off in simulations, forecasts and hidden windows;
+   under Reduce effects and reduced motion every state shows one clear still pose. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, CM = Q.COMBAT_MOTION, S = () => Q.S;
+if (!CM || !A || !UI) return;
+const T = CM.T;
+const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const quiet = () => !!((Q.sim && Q.sim.on) || Q.forecasting);
+const pnow = () => performance.now();
+/* its own little generator (blinks only): never Math.random, so the game's rolls are untouched */
+let rs = (Date.now() ^ 0x6d2b79f5) >>> 0 || 7;
+const rnd = () => { rs ^= rs << 13; rs >>>= 0; rs ^= rs >>> 17; rs ^= rs << 5; rs >>>= 0; return rs / 4294967296; };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const sm = (x, a, b) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const BLEND = 0.09; /* seconds to ease from one action into the next */
+const IDLE_FPS = 12; /* breathing and swaying are drawn at 12 frames a second (sprite frames step; actions are drawn every frame) */
+
+const M = Q.combatMotion = { enabled: true, log: [], stats: { frames: 0, draws: 0, busyMs: 0, holds: 0, plans: 0 }, freeze: null };
+const note = e => { if (M.log.length > 120) M.log.shift(); M.log.push(Object.assign({ at: pnow() }, e)); };
+
+/* ---------- the source drawings ---------- */
+const srcs = new Map();
+const bboxOf = (px, w, h) => { let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[y * w + x] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x1 < 0 ? { x0: 0, y0: 0, x1: w - 1, y1: h - 1 } : { x0, y0, x1, y1 }; };
+const fromCanvas = c => { const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), px = new Uint32Array(d.data.buffer.slice(0)); return { w: c.width, h: c.height, px, bb: bboxOf(px, c.width, c.height), ready: true }; };
+const loadSrc = url => { let s = srcs.get(url); if (s) return s; s = { url, ready: false, wait: [] }; srcs.set(url, s); if (!url) return s;
+  const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); Object.assign(s, fromCanvas(c)); s.wait.splice(0).forEach(f => f()); } catch (e) { s.failed = true; } };
+  im.src = url; return s; };
+/* the stage's creature drawing: a boss's 64 x 64 side view where it has one, else the 32 x 32 one */
+const foeUrl = id => { const k = String(id).replace(/^wild_/, ''); return (A.creatureBigViewUrl && A.creatureBigViewUrl(k, 'side')) || (A.creatureBigUrl && A.creatureBigUrl(k)) || A.creatureViewUrl(k, 'side') || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : ''); };
+
+/* ---------- the puppet: re-sample a drawing through a smooth warp, pixel for pixel ---------- */
+const colCache = (out, n) => { if (!out.cols || out.cols.n !== n) out.cols = { n, x: new Float32Array(n), wh: new Float32Array(n), leg: new Float32Array(n), rear: new Float32Array(n), wing: new Float32Array(n), arm: new Float32Array(n) }; return out.cols; };
+/* src { w, h, px (Uint32 ABGR), bb }; P a pose (CM.ZERO's fields); out { cw, ch, ox, oy, mirror, u32 } */
+const render = (src, P, out, opt = {}) => {
+  const SW = src.w, SH = src.h, px = src.px, { x0, x1, y1 } = src.bb, W = x1 - x0 + 1, HH = y1 - src.bb.y0 + 1, g = y1 + 1, cx = (x0 + x1 + 1) / 2;
+  const u32 = out.u32, CW = out.cw, CH = out.ch, ox = out.ox, oy = out.oy; u32.fill(0);
+  const rot = (P.rot || 0) * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot), pvx = (P.piv || 0) < -.5 ? (opt.pivBack != null ? opt.pivBack : x0) : (P.piv || 0) > .5 ? x1 + 1 : cx, pvy = g;
+  const sx = P.sx || 1, sy = P.sy || 1, lean = P.lean || 0, hx = P.hx || 0, hy = P.hy || 0, legs = P.legs || 0, tx = P.tx || 0, ty = P.ty || 0, wing = P.wing || 0, arm = (P.arm || 0) * Math.PI / 180, flip = (P.flip || 0) > .5;
+  const shx = x0 + W * .56, shy = g - HH * .62, rigid = !!opt.rigid, kn = clamp(P.kneel || 0, 0, .95), LB = HH * .32;
+  /* kneeling: the legs fold (the lowest band squashes onto the ground) and everything above sinks with them */
+  const kneel = y => { if (!kn) return y; const d = g - y; return g - (d < LB * (1 - kn) ? d / (1 - kn) : d + LB * kn); };
+  const fl = clamp(P.flash || 0) * .7, ti = clamp(P.tint || 0), tc = opt.tintCol || [30, 26, 42], al = clamp(P.alpha == null ? 1 : P.alpha), dis = P.dissolve || 0, sil = !!opt.sil;
+  const colour = (c, a) => { let r = c & 255, gg = (c >>> 8) & 255, b = (c >>> 16) & 255;
+    if (sil) { r = 18; gg = 14; b = 22; }
+    if (ti) { r += (tc[0] - r) * ti; gg += (tc[1] - gg) * ti; b += (tc[2] - b) * ti; }
+    if (fl) { r += (255 - r) * fl; gg += (250 - gg) * fl; b += (240 - b) * fl; }
+    return ((a << 24) | ((b | 0) << 16) | ((gg | 0) << 8) | (r | 0)) >>> 0; };
+  const put = (X, Y, c) => { if (X < 0 || Y < 0 || X >= CW || Y >= CH) return; u32[Y * CW + (out.mirror ? CW - 1 - X : X)] = c; };
+  if ((P.scatter || 0) > 0) { /* a swarm breaking up: blocks of four pixels skitter outwards and fade */
+    const k = P.scatter, cy = g - HH / 2, A2 = Math.round(255 * al * (1 - k * .6)); if (A2 <= 0) return;
+    for (let iy = 0; iy < SH; iy++) for (let ix = 0; ix < SW; ix++) { const c = px[iy * SW + ix]; if (!(c >>> 24)) continue;
+      const bx = ix >> 2, by = iy >> 2, h = hash(bx, by + 31), ang = Math.atan2((by * 4 + 2) - cy, (bx * 4 + 2) - cx) + (h - .5) * 1.4, sp = (8 + 18 * h) * k;
+      const yy = flip ? (src.bb.y0 + y1 + 1) - iy - 1 : iy; put(Math.round(ox + ix + Math.cos(ang) * sp * 1.4), Math.round(oy + yy + Math.sin(ang) * sp * .5 + 3 * k), colour(c, A2)); }
+    return; }
+  const plain = !sil && !ti && !fl && al >= 1 && !dis, mir = out.mirror;
+  const sample = (X, Y, x, y) => { const ix = Math.floor(x), iy = Math.floor(y); if (ix < 0 || iy < 0 || ix >= SW || iy >= SH) return; const c = px[iy * SW + ix], a = c >>> 24; if (!a) return;
+    if (dis > 0 && dis > .06 + .62 * ((g - iy) / HH) + .3 * hash(ix, iy)) return;
+    u32[Y * CW + (mir ? CW - 1 - X : X)] = plain ? c : colour(c, Math.round(a * al)); };
+  if (!rot) {
+    /* no rotation: every weight that hangs on the column or the row is worked out once (most frames take this path) */
+    const cols = colCache(out, CW), cxs = cols.x, wU = cols.wh, lU = cols.leg, rU = cols.rear, gU = cols.wing, aU = cols.arm, y0b = src.bb.y0;
+    for (let X = 0; X < CW; X++) { const x = cx + (X + .5 - ox - cx) / sx, u = (x - x0) / W; cxs[X] = x; wU[X] = sm(u, .45, .85); lU[X] = Math.tanh((u - .5) * 5); rU[X] = 1 - sm(u, .1, .32); gU[X] = Math.min(1, Math.abs(u - .5) * 2.2); aU[X] = sm(u, .55, .8); }
+    for (let Y = 0; Y < CH; Y++) {
+      let y = Y + .5 - oy; if (flip) y = (y0b + y1 + 1) - y; y = kneel(g - (g - y) / sy);
+      const v = (g - y) / HH; if (v < -.2 || v > 1.6) continue;
+      const ld = lean * Math.pow(clamp(v, 0, rigid ? 1.4 : 1.3), 1.2);
+      if (rigid) { for (let X = 0; X < CW; X++) sample(X, Y, cxs[X] - ld, y); continue; }
+      const wV = sm(v, .35, .7), lV = legs ? 1 - sm(v, .1, .3) : 0, rV = sm(v, .2, .5), gV = sm(v, .4, .8), aV = arm ? sm(v, .25, .45) * (1 - sm(v, .85, 1)) : 0;
+      for (let X = 0; X < CW; X++) {
+        const wh = wU[X] * wV, wt = rU[X] * rV;
+        let x = cxs[X] - ld - hx * wh - legs * lU[X] * lV - tx * wt, yy = y - hy * wh - ty * wt + wing * gU[X] * gV;
+        if (aV) { const wa = aU[X] * aV; if (wa > 0) { const an = -arm * wa, c2 = Math.cos(an), s2 = Math.sin(an), dx = x - shx, dy = yy - shy; x = shx + c2 * dx - s2 * dy; yy = shy + s2 * dx + c2 * dy; } }
+        sample(X, Y, x, yy);
+      }
+    }
+  } else for (let Y = 0; Y < CH; Y++) for (let X = 0; X < CW; X++) {
+    let x = X + .5 - ox, y = Y + .5 - oy;
+    { const dx = x - pvx, dy = y - pvy; x = pvx + cr * dx - sr * dy; y = pvy + sr * dx + cr * dy; }
+    if (flip) y = (src.bb.y0 + y1 + 1) - y;
+    x = cx + (x - cx) / sx; y = kneel(g - (g - y) / sy);
+    const v = (g - y) / HH;
+    if (rigid) x -= lean * Math.pow(clamp(v, 0, 1.4), 1.2);
+    else {
+      const u = (x - x0) / W; let ddx = lean * Math.pow(clamp(v, 0, 1.3), 1.2), ddy = 0;
+      if (hx || hy) { const wh = sm(u, .45, .85) * sm(v, .35, .7); ddx += hx * wh; ddy += hy * wh; }
+      if (legs) ddx += legs * Math.tanh((u - .5) * 5) * (1 - sm(v, .1, .3));
+      if (tx || ty) { const wt = (1 - sm(u, .1, .32)) * sm(v, .2, .5); ddx += tx * wt; ddy += ty * wt; }
+      if (wing) ddy -= wing * Math.min(1, Math.abs(u - .5) * 2.2) * sm(v, .4, .8);
+      x -= ddx; y -= ddy;
+      if (arm) { const wa = sm(u, .55, .8) * sm(v, .25, .45) * (1 - sm(v, .85, 1)); if (wa > 0) { const an = -arm * wa, c2 = Math.cos(an), s2 = Math.sin(an), dx = x - shx, dy = y - shy; x = shx + c2 * dx - s2 * dy; y = shy + s2 * dx + c2 * dy; } }
+    }
+    sample(X, Y, x, y);
+  }
+  /* a spirit's dissolving pixels rise as motes, drifting, and go out */
+  if (dis > 0) for (let iy = 0; iy < SH; iy++) for (let ix = 0; ix < SW; ix++) { const c = px[iy * SW + ix]; if (!(c >>> 24)) continue;
+    const th = .06 + .62 * ((g - iy) / HH) + .3 * hash(ix, iy), age = dis - th; if (age <= 0 || age > .36 || hash(iy, ix) > .45) continue;
+    const r = c & 255, gg = (c >>> 8) & 255, b = (c >>> 16) & 255, m = .55, A2 = Math.round(255 * al * (1 - age / .36));
+    put(Math.round(ox + ix + Math.sin(hash(ix + 7, iy) * 6.28 + age * 14) * 2), Math.round(oy + iy - age * HH * 1.6), ((A2 << 24) | (((b + (255 - b) * m) | 0) << 16) | (((gg + (255 - gg) * m) | 0) << 8) | ((r + (255 - r) * m) | 0)) >>> 0); }
+};
+
+/* ---------- the hero: arms and the weapon in hand, drawn with the work rig's kit ---------- */
+const RIG = () => Q.workRig && Q.workRig.kit;
+const RW = 112, RH = 72, OX = 40, OY = 40, BODY_FRONT = 18, BODY_BACK = 4;
+const bodyImgs = new Map();
+const imgOf = url => { if (!url) return null; let i = bodyImgs.get(url); if (!i) { i = new Image(); i.src = url; bodyImgs.set(url, i); i.onload = () => { M.dirty = true; wake(); }; } return i.complete && i.naturalWidth ? i : null; };
+const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[eq.weapon], move = CM.heroMove(eq.weapon);
+  const wt = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : 'sword';
+  return { move, wt, col: w ? w.col : null, id: w ? w.id : '', shield: move !== 'bow' && move !== 'staff' && eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null,
+    bowLen: w && /long|yew|magic/.test(w.id) ? 30 : 24, orb: w && w.id === 'witch_staff' ? '#b79cff' : '#8fc0ff' }; };
+const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
+const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
+const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
+const bodyUrl = P => { const look = S().look; if (P.step >= 0 && Q.heroStrideUrl) return Q.heroStrideUrl(look, P.step);
+  const posture = P.crouch >= 2 ? 'kneel' : P.crouch >= 1 ? 'crouch' : 'stand'; return Q.heroFrameUrl(look, P.blink ? 'blink' : null, posture); };
+const comps = new Map(); let scratch = null;
+const composite = (P, W) => {
+  const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
+  const q = (v, s) => Math.round(v / s);
+  const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' ? spellCol() : ''].join('|');
+  let c = comps.get(key); if (c) return c;
+  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.Spr, ramp = A.ramp, look = lookFor(S().look);
+  const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
+  const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
+  if (W.move === 'bow') {
+    const drawn = P.draw > .5, wood = ramp(W.col || '#9b6a3e');
+    bowDraw(g.front, N, P.a, W.bowLen, wood, drawn ? [P.hx + 1, P.hy] : null);
+    if (P.arrow > .5) { const from = drawn ? [P.hx + 1, P.hy] : [N[0] - 6, N[1] - 1], to = drawn ? at(from, 0, 14) : [N[0] + 7, N[1] - 1]; g.front.line(from, to, ramp('#c8a070')); g.front.fix(to, '#c7d2cd'); }
+    arm(g.front, 'near', N, look, dy); arm(g.back, 'far', H, look, dy);
+  } else if (W.move === 'staff') {
+    const B = at(H, P.a, -9), orb = ramp(W.orb, { gl: .85 }); TOOL.staff(g.back, B, P.a, orb);
+    const tip = at(B, P.a, 29);
+    if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .8 + P.glow * 1.8; g.front.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) g.front.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); }
+    arm(g.back, 'far', H, look, dy); arm(g.front, 'near', N, look, dy);
+  } else {
+    const L = W.wt === 'dagger' ? 7.5 : W.wt === 'warhammer' ? 12 : 16;
+    /* the blade's trail through the swing: a pale arc behind the edge (a thrust leaves a straight streak) */
+    if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0');
+      if (W.move === 'stab') { for (let u = -9; u < 0; u++) g.back.fix(at(H, P.a, L + u, 0), u < -5 ? dim.base : col.base); }
+      else for (let d = 8; d <= 74; d += 6) { const a2 = P.a - d; g.back.fix(at(H, a2, L - 1), d > 40 ? dim.base : col.base); g.back.fix(at(H, a2, L - 2.5), d > 30 ? dim.base : col.lo); } }
+    (TOOL[W.wt] || TOOL.sword)(g.back, H, P.a, metal); arm(g.back, 'far', H, look, dy);
+    if (W.shield) { const m = ramp(W.shield, { gl: .7 }), sx = P.nx - 2 + P.shield * 2, sy = P.ny - 6 - P.shield * 2; g.front.poly([[sx, sy], [sx + 4, sy], [sx + 4, sy + 8], [sx + 2, sy + 11], [sx, sy + 8]], m); g.front.fix([sx, sy], m.gl); }
+    if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
+    arm(g.front, 'near', N, look, dy);
+  }
+  if (W.move === 'staff' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
+  if (W.move === 'bow' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.hx - 1, P.hy - 2], 3, 2, ramp(it.col || '#c08a4a')); }
+  if (!scratch) { scratch = document.createElement('canvas'); scratch.width = RW; scratch.height = RH; }
+  const x = scratch.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, RW, RH); x.drawImage(A.toCanvas(g.back.spr), 0, 0); x.drawImage(body, OX, OY); x.drawImage(A.toCanvas(g.front.spr), 0, 0);
+  c = fromCanvas(scratch); c.bb = { x0: OX + BODY_BACK, y0: OY, x1: OX + BODY_FRONT, y1: OY + 31 }; c.key = key;
+  if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
+};
+/* where the weapon is in the hero's body coordinates (the arrow's nock, the staff's head) */
+const launchOf = (P, W) => { const K = RIG(); if (!K) return [20, 16]; if (W.move === 'bow') return [P.nx + 2, P.ny - 1]; if (W.move === 'staff') { const B = K.at([P.hx, P.hy], P.a, -9); return K.at(B, P.a, 29); } return [P.hx + 10, P.hy]; };
+
+/* ---------- the fighters ---------- */
+const fighter = role => ({ role, cur: { state: 'idle', t0: pnow(), o: {} }, queue: [], blend: null, frozen: null, key: '', el: null, ready: false, last: null, lastT: 0 });
+const F = { hero: fighter('hero'), foe: fighter('foe') };
+M.fighters = F;
+const ENDLESS = new Set(['idle', 'track', 'telegraph', 'dead']);
+const lenOf = (f, c) => {
+  if (f.role === 'hero') { const H = T.hero, mv = f.move || 'slash';
+    return { windup: CM.heroLen(mv), attack: CM.heroLen(mv), recover: CM.heroLen(mv), flinch: H.flinch, stagger: H.stagger, dodge: H.dodge, block: H.block, eat: H.eat.total, victory: c.o.boss ? H.victory * 1.4 : H.victory, defeat: H.defeat, retreat: H.retreat, approach: H.approach }[c.state] || 0; }
+  return CM.stateLen(f.arch || 'biped', c.state, f.tier || 'normal') || 0; };
+const LOCKED = new Set(['death', 'dead', 'defeat']);
+const begin = (f, state, at, o = {}) => {
+  const c = f.cur; if (LOCKED.has(c.state) && !o.revive) return false;
+  if (f.last && !calm()) f.blend = { from: f.last, t0: at, ms: (o.blend != null ? o.blend : BLEND) * 1000 }; else f.blend = null;
+  f.cur = { state, t0: at, o }; f.frozen = null; f.key = ''; note({ who: f.role, state, id: f.id || '' }); return true; };
+/* a state starts at its moment by the clock the hit numbers use (a timer), not at the next frame, so a flinch and its
+   number always share the frame they first appear on */
+const promote = (f, now) => { while (f.queue.length && f.queue[0].at <= now + 1) { const q = f.queue.shift(); if (now - q.at > 2500 && !LOCKED.has(q.state)) continue; begin(f, q.state, q.at, q.o); } };
+const schedule = (f, state, at, o = {}) => { f.queue.push({ state, at, o }); f.queue.sort((a, b) => a.at - b.at); setTimeout(() => { promote(f, pnow()); wake(); }, Math.max(0, at - pnow())); };
+const poseFor = (f, state, t, o) => {
+  if (f.role === 'hero') return CM.heroPose(f.move || 'slash', state, t, Object.assign({ shield: !!(f.W && f.W.shield), lunge: f.lunge }, o));
+  return CM.creaturePose(f.arch || 'biped', state, t, Object.assign({ tier: f.tier, times: f.times, reach: f.reach, kind: f.kind, idleT: state === 'idle' ? Math.floor(pnow() / 1000 * IDLE_FPS) / IDLE_FPS : null, from: f.from, hover: f.hover }, o)); };
+const stillFor = (f, state) => f.role === 'hero' ? CM.heroStill(f.move || 'slash', state) : CM.stillAt(f.arch || 'biped', state, f.tier || 'normal');
+const NUM_H = ['hx', 'hy', 'a', 'nx', 'ny', 'x', 'y', 'lean', 'rot', 'sy', 'draw', 'glow', 'flash', 'tint', 'mouth', 'shield', 'arrow', 'smear'];
+const NUM_C = Object.keys(CM.ZERO);
+const mixPose = (a, b, k, hero) => { const o = Object.assign({}, b); for (const n of hero ? NUM_H : NUM_C) if (typeof a[n] === 'number' && typeof b[n] === 'number') o[n] = a[n] + (b[n] - a[n]) * k; return o; };
+
+/* one fighter, one frame: start what is due, end what is done, find the pose, blend into it, show it */
+const step = (f, now) => {
+  promote(f, now);
+  let c = f.cur, t;
+  if (f.frozen) { if (now < f.frozen.until) t = f.frozen.t; else { c.t0 += f.frozen.ms; f.frozen = null; } }
+  if (t == null) t = Math.max(0, (now - c.t0) / 1000);
+  const len = lenOf(f, c);
+  if (!ENDLESS.has(c.state) && len > 0 && t >= len) {
+    const next = c.state === 'death' ? 'dead' : c.state === 'defeat' ? null : (f.role === 'hero' && Q.fight && Q.fight.tracking > 0) ? 'track' : 'idle';
+    if (next) { const was = c.state; begin(f, next, c.t0 + len * 1000, { revive: was === 'death', blend: next === 'dead' ? 0 : BLEND }); c = f.cur; t = Math.max(0, (now - c.t0) / 1000); }
+    else t = len;
+  }
+  const fz = M.freeze && M.freeze[f.role];
+  let P;
+  if (fz) P = poseFor(f, fz.state, fz.t, fz.o || {});
+  else if (calm()) P = poseFor(f, c.state, stillFor(f, c.state), c.o);
+  else { P = poseFor(f, c.state, c.state === 'idle' || c.state === 'track' ? Math.floor(t * IDLE_FPS) / IDLE_FPS : t, c.o); if (f.blend) { const k = (now - f.blend.t0) / f.blend.ms; if (k >= 1 || k < 0) f.blend = null; else P = mixPose(f.blend.from, P, CM.EASE.io(clamp(k)), f.role === 'hero'); } }
+  if (f.role === 'hero') { if (!fz && !calm() && (c.state === 'idle' || c.state === 'track') && f.blinkUntil > now) P.blink = 1; }
+  f.last = P; f.lastT = t; return P;
+};
+
+/* ---------- the DOM: one fighter box, its shadow, a root that moves, a canvas that is drawn ---------- */
+/* the stage inside #view, from a live list the browser keeps current: a frame never searches the page */
+let viewEl = null, arenas = null;
+const arenaEl = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; arenas = v ? v.getElementsByClassName('encounter-arena') : null; } return (arenas && arenas[0]) || null; };
+const kOf = arena => Math.max(1, Math.round(parseFloat(getComputedStyle(arena).getPropertyValue('--k')) || 0) || (innerWidth <= 860 ? 3 : 5));
+const setVars = (el, o) => { for (const k in o) el.style.setProperty('--cm-' + k, o[k]); };
+const heroHtml = () => { const look = S().look, base = Q.heroFrameUrl ? Q.heroFrameUrl(look, null, 'stand') : '';
+  return `<span class="px-hero cm-fighter cm-hero" role="img" aria-label="Your equipped hero" data-move="${CM.heroMove((S().equip || {}).weapon)}"><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" width="${RW}" height="${RH}" aria-hidden="true"></canvas><img class="pxa cm-fallback" src="${base}" width="24" height="32" alt="" draggable="false"></span></span>`; };
+const foeHtml = (m, known = true) => { const a = CM.archetypeOf(m, D), url = foeUrl(m.id), nm = known ? m.name : 'Unknown creature';
+  return `<span class="px-foe cm-fighter cm-foe" role="img" aria-label="${Q.esc(nm)} ready for battle" data-creature="${m.id}" data-arch="${a.arch}" data-tier="${a.tier}"${known ? '' : ' data-sil="1"'}><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" aria-hidden="true"></canvas><img class="pxa cm-fallback ${known ? '' : 'sil'}" src="${url}" alt="${Q.esc(nm)}" draggable="false"></span></span>`; };
+Q.battleHero = heroHtml; Q.battleFoe = foeHtml;
+/* the old pose hooks have nothing left to move: the stage is drawn here */
+Q.poseBattle = () => true;
+
+const setupOut = (f, cw, ch, ox, oy, mirror) => { const cv = f.el.querySelector('canvas.cm-px'); if (!cv) return; if (cv.width !== cw) cv.width = cw; if (cv.height !== ch) cv.height = ch;
+  const x = cv.getContext('2d'); f.out = { cv, x, cw, ch, ox, oy, mirror, img: x.createImageData(cw, ch) }; f.out.u32 = new Uint32Array(f.out.img.data.buffer); f.key = ''; };
+const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena); f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
+  el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
+  setVars(el, { k: f.k, w: 24, h: 32, l: -OX, b: -(RH - OY - 32), cw: RW, ch: RH, sw: 15, sl: BODY_BACK - 1 });
+  setupOut(f, RW, RH, 0, 0, false); f.ready = true; M.relayout = true; };
+const bindFoe = (el, arena) => {
+  const f = F.foe, id = el.dataset.creature, m = D.MON[id]; f.el = el; f.arena = arena;
+  if (f.id !== id) { /* a new creature: its own body, size and timings */
+    const a = CM.archetypeOf(m, D); Object.assign(f, { id, m, arch: a.arch, tier: a.tier, times: CM.timesOf(a.arch, a.tier), kind: CM.attackKind(m, a.arch), blocker: CM.BLOCKERS.test(id + ' ' + (m && m.name)) || a.arch === 'giant', size: Q.realSize('creature', id) });
+    f.cur = { state: 'idle', t0: pnow(), o: {} }; f.queue = []; f.blend = null; f.frozen = null; f.last = null;
+    if (Q.fight && Q.fight.id === id && !calm()) { if (Q.fight.tracking > 0) f.waitTrack = true; else if (M.comeIn) begin(f, 'approach', pnow(), { revive: true, blend: 0 }); } }
+  el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
+  f.sil = !!el.dataset.sil; f.ready = false;
+  const src = loadSrc(foeUrl(id)); const go = () => { if (f.el !== el) return; f.src = src; sizeFoe(f); f.ready = true; M.relayout = true; M.dirty = true; wake(); };
+  if (src.ready) go(); else src.wait.push(go); };
+/* the creature's whole-number scale by its real size beside the hero; the canvas has room to lean, hop and fall */
+const sizeFoe = f => {
+  const src = f.src, { x0, y0, x1, y1 } = src.bb, W = x1 - x0 + 1, HH = y1 - y0 + 1, k = kOf(f.arena), Z = Q.zoom || 1;
+  const arH = f.arena.getBoundingClientRect().height / Z || 500;
+  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx: arH * (innerWidth <= 860 ? .95 : 1.06) });
+  const rear = HH + 4, front = Math.ceil(W * .45) + 6, top = Math.ceil(HH * .7) + 4, cw = rear + W + front, ch = top + HH + 2, ox = rear - x0, oy = top - y0;
+  /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
+  setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });
+  setupOut(f, cw, ch, ox, oy, true);
+  f.reach = null; f.from = Math.round(150 / f.s);
+  /* fliers keep to the air at about chest height (big ones lower), spirits drift a hand above the ground */
+  const ppm = 31 * k / 1.83, hm = f.arch === 'flier' ? clamp(1.25 - .45 * f.size.h, .1, 1) : f.arch === 'spirit' ? .25 : 0; f.hover = hm * ppm / f.s;
+};
+
+/* ---------- placing the fighters: facing each other across a real gap, centred, a huge boss cropped at its back ---------- */
+const layout = () => {
+  const h = F.hero, f = F.foe, arena = (h.el || f.el) && (h.arena || f.arena); if (!arena || !arena.isConnected) return; M.relayout = false;
+  const Z = Q.zoom || 1, ar = arena.getBoundingClientRect(), k = kOf(arena); if (!ar.width) return;
+  if (h.el && h.k !== k) { h.k = k; setVars(h.el, { k }); }
+  if (f.el && f.src && f.ready && f.k0 !== k) { f.k0 = k; sizeFoe(f); }
+  const side = el => el && el.closest('.side'), mv = h.move || 'slash', gapH = mv === 'bow' ? T.gap.ranged : mv === 'staff' ? T.gap.magic : T.gap.melee;
+  const L = ar.left / Z, R = ar.right / Z, mid = (L + R) / 2, gap = gapH * k;
+  const hs = side(h.el), fs = side(f.el), hb = h.el && h.el.getBoundingClientRect(), fb = f.el && f.ready && f.el.getBoundingClientRect();
+  const curX = s => s ? parseFloat(s.style.getPropertyValue('--cm-x')) || 0 : 0;
+  const heroFront0 = hb ? hb.left / Z - curX(hs) + BODY_FRONT * k : mid - gap / 2, foeFront0 = fb ? fb.left / Z - curX(fs) : mid + gap / 2, foeW = fb ? fb.width / Z : 0;
+  let heroFront = mid - gap / 2, bias = 0;
+  const over = heroFront + gap + foeW - (R - 10); if (over > 0) { const room = heroFront - BODY_FRONT * k - (L + (document.querySelector('#view .encounter-arena .battle-companion') ? 26 * k : 14)); bias = Math.min(over, Math.max(0, room)); }
+  heroFront -= bias; const foeFront = heroFront + gap;
+  if (hs) hs.style.setProperty('--cm-x', Math.round(heroFront - heroFront0) + 'px');
+  if (fs && fb) fs.style.setProperty('--cm-x', Math.round(foeFront - foeFront0) + 'px');
+  if (fs && fb) fs.style.setProperty('--cm-top', Math.round(Math.min(fb.height / Z, ar.height / Z - 90)) + 'px');
+  if (hs && hb) hs.style.setProperty('--cm-top', Math.round(hb.height / Z) + 'px');
+  /* the gap the creature closes to strike: its front to the hero's, less a pixel of contact, in its own pixels */
+  if (f.s) f.reach = Math.max(2, (gap - 2 * k) / f.s);
+  M.geom = { k, gap, heroFront, foeFront, foeS: f.s || 0, arenaL: L, arenaR: R };
+  /* the companion stands just behind the hero, on the same ground */
+  const comp = arena.querySelector('.battle-companion'); if (comp && hb) { const img = comp.querySelector('img'), id = Q.beastActive && Q.beastActive(), real = id && Q.realSize ? Q.realSize('beast', id).h : .8, sz = 32 * Q.stageScale({ real: Math.min(real, 1.4), drawn: 26, heroK: k });
+    if (img) { img.style.width = img.style.height = sz + 'px'; img.style.maxWidth = img.style.maxHeight = 'none'; }
+    comp.style.left = Math.round(heroFront - (BODY_FRONT - BODY_BACK) * k - sz - 4 - L) + 'px'; comp.classList.add('placed', 'cm-placed'); }
+};
+addEventListener('resize', () => { M.relayout = true; wake(); });
+
+/* ---------- drawing ---------- */
+const kq = (P, n, s) => Math.round((P[n] || 0) / s);
+const drawHero = (f, P) => { const comp = composite(P, f.W); if (!comp || !f.out) return;
+  const key = comp.key + '#' + kq(P, 'lean', .5) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'rot', 3) + ',' + kq(P, 'flash', .15) + ',' + kq(P, 'tint', .15);
+  if (key === f.key) return; f.key = key; M.stats.draws++;
+  render(comp, { lean: P.lean, sx: 1, sy: P.sy || 1, rot: P.rot, piv: -1, flash: P.flash, tint: P.tint }, f.out, { rigid: true, tintCol: [200, 40, 44], pivBack: OX + 7 });
+  f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
+const drawFoe = (f, P) => { if (!f.src || !f.out) return;
+  const key = ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing', 'kneel'].map(n => kq(P, n, .5)).join(',') + '|' + kq(P, 'sx', .02) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'arm', 2) + ',' + kq(P, 'rot', 2) + ',' + (P.piv || 0) + ',' + (P.flip > .5 ? 1 : 0) + ',' + kq(P, 'alpha', .05) + ',' + kq(P, 'flash', .12) + ',' + kq(P, 'tint', .05) + ',' + kq(P, 'dissolve', .015) + ',' + kq(P, 'scatter', .015) + (f.sil ? 's' : '');
+  if (key === f.key) return; f.key = key; M.stats.draws++;
+  render(f.src, P, f.out, { sil: f.sil }); f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
+/* root movement and the contact shadow: continuous, sub-pixel, transform only */
+const place = (f, P, k) => { const root = f.el.querySelector('.cm-root'), sh = f.el.querySelector('.cm-shadow'); if (!root) return;
+  const dir = f.role === 'hero' ? 1 : -1, x = (P.x || 0) * k * dir, y = (P.y || 0) * k;
+  root.style.translate = `${x.toFixed(2)}px ${(-y).toFixed(2)}px`;
+  /* a body that tips over lies beside where it stood: the shadow slides under it and stretches to its length */
+  let lx = 0, lw = 1; const bb = f.role === 'hero' ? { W: BODY_FRONT - BODY_BACK, H: 32 } : f.src && { W: f.src.bb.x1 - f.src.bb.x0 + 1, H: f.src.bb.y1 - f.src.bb.y0 + 1 };
+  if (bb && P.rot) { const sn = Math.sin(Math.abs(P.rot) * Math.PI / 180), back = (P.rot > 0 ? 1 : -1), piv = f.role === 'hero' ? -1 : (P.piv || 0);
+    const shift = piv < -.5 ? (bb.H / 2 + bb.W / 2) : piv > .5 ? (bb.H / 2 - bb.W / 2) : bb.H / 2; lx = -back * shift * sn * k * dir; lw = 1 + (bb.H / bb.W - 1) * sn * .9; }
+  if (sh) { const air = clamp(1 - y / (40 * k) * .9, .35, 1), w = (P.shadow == null ? 1 : P.shadow) * air; sh.style.translate = `${(x + lx).toFixed(2)}px 0`; sh.style.scale = `${(w * lw).toFixed(3)} ${w.toFixed(3)}`; sh.style.opacity = (clamp(P.alpha == null ? 1 : P.alpha) * (.6 + .4 * air)).toFixed(2); } };
+
+/* ---------- effects inside the stage picture: sparks, dust, motes of healing, the arrow and the bolt ---------- */
+const fx = { parts: [], shots: [], cv: null, x: null, k: 5, w: 0, h: 0, live: false };
+const fxCanvas = arena => { if (fx.cv && fx.cv.isConnected && fx.cv.parentElement === arena) return fx.cv;
+  const c = document.createElement('canvas'); c.className = 'cm-fx'; c.setAttribute('aria-hidden', 'true'); arena.appendChild(c); fx.cv = c; fx.x = c.getContext('2d'); fx.w = 0; return c; };
+const fxSize = arena => { const Z = Q.zoom || 1, r = arena.getBoundingClientRect(), k = kOf(arena), w = Math.ceil(r.width / Z / k), h = Math.ceil(r.height / Z / k);
+  if (w !== fx.w || h !== fx.h || k !== fx.k) { fx.w = w; fx.h = h; fx.k = k; fx.cv.width = w; fx.cv.height = h; fx.cv.style.width = w * k + 'px'; fx.cv.style.height = h * k + 'px'; } fx.L = r.left / Z; fx.T = r.top / Z; };
+/* a page point (CSS px at zoom 1) into the effects canvas' pixels */
+const toFx = (x, y) => { const a = fx.cv && fx.cv.parentElement; if (a) { const Z = Q.zoom || 1, r = a.getBoundingClientRect(); fx.L = r.left / Z; fx.T = r.top / Z; } /* read now: a phone page may have scrolled */
+  return [(x - fx.L) / fx.k, (y - fx.T) / fx.k]; };
+let fxSeed = 1;
+const burst = (x, y, cols, n, o = {}) => { if (calm() || quiet()) return; const t0 = pnow(), s = fxSeed++;
+  for (let i = 0; i < n; i++) { const h = hash(s, i), h2 = hash(i, s + 9), ang = (o.dir != null ? o.dir : -Math.PI / 2) + (h - .5) * (o.spread || 2.6), sp = (o.speed || 40) * (.5 + h2);
+    fx.parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: o.g == null ? 90 : o.g, t0, life: (o.life || .42) * (.7 + .6 * h2), col: cols[i % cols.length], size: o.size || 1, rise: o.rise }); }
+  fx.live = true; wake(); };
+const shoot = (kind, from, to, t0, t1, col) => { if (calm() || quiet()) return; fx.shots.push({ kind, from, to, t0, t1, col }); fx.live = true; wake(); };
+const drawFx = now => { if (!fx.live || !fx.cv) return; const x = fx.x; x.clearRect(0, 0, fx.w, fx.h); let any = false;
+  for (const p of fx.parts) { const t = (now - p.t0) / 1000; if (t < 0) { any = true; continue; } if (t > p.life) continue; any = true;
+    const k = t / p.life, X = p.x + p.vx * t, Y = p.y + p.vy * t + .5 * p.g * t * t; x.globalAlpha = k > .6 ? 1 - (k - .6) / .4 : 1; x.fillStyle = p.col;
+    if (p.rise) { x.fillRect(Math.round(X), Math.round(Y) - 1, 1, 3); x.fillRect(Math.round(X) - 1, Math.round(Y), 3, 1); } else x.fillRect(Math.round(X), Math.round(Y), p.size, p.size); }
+  for (const s of fx.shots) { const k = (now - s.t0) / (s.t1 - s.t0); if (k < 0) { any = true; continue; } if (k > 1) continue; any = true;
+    const [fx0, fy0] = s.from, [fx1, fy1] = s.to, arc = s.kind === 'arrow' ? -Math.sin(k * Math.PI) * 2 : s.kind === 'stone' ? -Math.sin(k * Math.PI) * 5 : 0, X = fx0 + (fx1 - fx0) * k, Y = fy0 + (fy1 - fy0) * k + arc;
+    x.globalAlpha = 1;
+    if (s.kind === 'arrow') { const ang = Math.atan2(fy1 - fy0 + Math.cos(k * Math.PI) * -6, fx1 - fx0), c = Math.cos(ang), sn = Math.sin(ang);
+      for (let i = -6; i <= 1; i++) { x.fillStyle = i >= 0 ? '#d8e0dc' : i <= -5 ? '#e8e0d0' : '#a8784a'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
+    else if (s.kind === 'stone') { x.fillStyle = '#8a8274'; x.fillRect(Math.round(X) - 1, Math.round(Y) - 1, 2, 2); }
+    else { /* a bolt: a bright core in the spell's colour with a short tail */
+      const dx = fx1 - fx0, dy = fy1 - fy0, n = Math.hypot(dx, dy) || 1; x.fillStyle = s.col; for (let i = 1; i <= 4; i++) { x.globalAlpha = 1 - i * .2; x.fillRect(Math.round(X - dx / n * i * 1.6) - (i < 3 ? 1 : 0), Math.round(Y - dy / n * i * 1.6) - (i < 3 ? 1 : 0), i < 3 ? 2 : 1, i < 3 ? 2 : 1); }
+      x.globalAlpha = 1; x.fillRect(Math.round(X) - 1, Math.round(Y) - 1, 3, 3); x.fillStyle = '#ffffff'; x.fillRect(Math.round(X), Math.round(Y), 1, 1); } }
+  x.globalAlpha = 1;
+  if (!any) { fx.parts.length = 0; fx.shots.length = 0; fx.live = false; } else { fx.parts = fx.parts.filter(p => (now - p.t0) / 1000 <= p.life); fx.shots = fx.shots.filter(s => now <= s.t1); } };
+/* points on the fighters, in page px: the creature's chest, the hero's chest, the weapon */
+const foeChest = () => { const f = F.foe; if (!f.el || !f.src) return null; const Z = Q.zoom || 1, r = f.el.getBoundingClientRect(), P = f.last || {}, x = (P.x || 0) * f.s;
+  return [r.left / Z + r.width / Z * .3 - x, r.bottom / Z - r.height / Z * .58 - (P.y || 0) * f.s]; };
+const foeGround = () => { const f = F.foe; if (!f.el) return null; const Z = Q.zoom || 1, r = f.el.getBoundingClientRect(), P = f.last || {}; return [r.left / Z + r.width / Z * .5 - (P.x || 0) * (f.s || 1), r.bottom / Z]; };
+const heroPoint = (bx, by) => { const f = F.hero; if (!f.el) return null; const Z = Q.zoom || 1, r = f.el.getBoundingClientRect(), P = f.last || {};
+  return [r.left / Z + (bx + (P.x || 0)) * f.k, r.bottom / Z - (32 - by) * f.k - (P.y || 0) * f.k]; };
+
+/* ---------- events in, actions out ---------- */
+const at = []; /* [time, fn]: things that happen at a moment of the exchange (sparks, a projectile leaving) */
+const later = (when, fn) => { at.push([when, fn]); at.sort((a, b) => a[0] - b[0]); wake(); };
+const pending = {}; /* engine sounds waiting for their blow: name -> [page times] */
+const expect = (name, when) => { (pending[name] = pending[name] || []).push(when); };
+Q.sfxShift = name => { const q = pending[name]; if (!q || !q.length) return 0; const n = pnow(); while (q.length && q[0] < n - 60) q.shift(); if (!q.length) return 0; const w = q.shift(); return Math.max(0, (w - n) / 1000); };
+const quietSfx = (name, when) => { if (Q.sfxPrivate) Q.sfxPrivate(name, Math.max(0, (when - pnow()) / 1000)); };
+const live = () => M.enabled && !quiet() && !document.hidden && UI.view === 'combat' && !!arenaEl();
+const ensure = () => { bindAll(); return !!(F.hero.el || F.foe.el); };
+const heroCtx = () => { const st = (Q.pstats && Q.pstats().style) || 'melee', sty = (S().style || {})[st]; return { move: F.hero.move || 'slash', shield: !!(F.hero.W && F.hero.W.shield), defensive: sty === 'defensive', maxHp: Q.maxHp ? Q.maxHp() : 0, blocker: F.foe.blocker, dist: M.geom ? M.geom.gap / (M.geom.k || 5) + BODY_FRONT - 6 : 30 }; };
+M.lastHeroImpact = 0; M.foeImpactAt = 0; M.heroBusyUntil = 0;
+const heroAttack = (p, t0, w) => {
+  const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
+  if (!begin(h, 'attack', t0)) return;
+  UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
+  if (mv === 'bow' || mv === 'staff') {
+    expect(mv === 'bow' ? 'bow' : 'cast', t0 + H.release * 1000);
+    later(t0 + H.release * 1000, () => { const P = h.last || CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
+      shoot(mv === 'bow' ? 'arrow' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), pnow(), imp, spellCol()); });
+  } else { expect(p.hit ? 'hit' : 'miss', imp); quietSfx('swish', t0 + H.strike[0] * 1000); }
+  /* the creature answers when the blow arrives: hit, it flinches by the blow's weight; missed, it dodges or blocks */
+  if (p.hit) { later(imp, () => { const c = foeChest(); if (c) burst(...toFx(c[0], c[1]), mv === 'staff' ? [spellCol(), '#ffffff'] : ['#fff2c0', '#f4c060', '#ffffff'], w >= 2 ? 9 : 6, { speed: w >= 2 ? 60 : 44, dir: Math.PI * .15, spread: 2.4 }); });
+    schedule(f, 'flinch', imp, { w }); }
+  else schedule(f, f.blocker ? 'block' : 'dodge', imp - (f.blocker ? .1 : .14) * 1000);
+};
+const foeAttack = (p, t0) => {
+  const f = F.foe, h = F.hero; if (!f.el) return; const tm = f.times || CM.timesOf(f.arch || 'biped', f.tier || 'normal'), imp = t0 + p.impact * 1000;
+  const start = Math.max(t0, imp - (tm.windup + tm.strike) * 1000); M.foeImpactAt = imp; M.stats.plans++;
+  schedule(f, 'attack', start, { special: p.special, amp: p.special ? 1.3 : 1 });
+  if (f.kind === 'cast' || f.kind === 'sling') later(start + tm.windup * 1000, () => { const a = foeChest(), b = heroPoint(14, 16); if (!a || !b || !fx.cv) return; shoot(f.kind === 'sling' ? 'stone' : 'bolt', toFx(a[0] - 6, a[1]), toFx(b[0], b[1]), pnow(), imp, (f.m && f.m.col) || '#c8b0ff'); });
+  if (p.hit) { expect('hurt', imp); schedule(h, p.react === 'block' ? 'block' : p.react, p.react === 'block' ? imp - T.hero.blockLead * 1000 : imp, { w: p.special ? 2.2 : Math.min(2.4, 1 + p.n / Math.max(1, heroCtx().maxHp) * 4) });
+    later(imp, () => { const c = heroPoint(15, 17); if (c) burst(...toFx(c[0], c[1]), ['#ff8a6a', '#ffe0d0', '#d8403a'], p.special ? 10 : 6, { speed: p.special ? 60 : 42, dir: Math.PI * .85, spread: 2.2 });
+      if (p.special && f.el) { const r = heroPoint(10, 32); if (r) burst(...toFx(r[0] + 20, r[1]), ['#d8c8a0', '#a89878'], 10, { speed: 50, dir: -Math.PI / 2, spread: 3, g: 120, life: .5 }); } }); }
+  else { quietSfx('swish', start + tm.windup * 1000); schedule(h, p.react, imp - (p.react === 'block' ? T.hero.blockLead : T.hero.dodgeLead) * 1000); }
+};
+const W8 = () => Q.weight && Q.weight.hitOf;
+Q.on('splat', (side, text, kind = '', delay = 0) => {
+  if (!live() || !ensure()) return;
+  const ctx = heroCtx(), p = CM.plan(side, text, kind, delay, ctx), t0 = pnow(); if (!p) return;
+  if (p.who === 'hero' && p.act === 'attack') { const wt = W8() && Q.weight.hitOf(side, text, kind); heroAttack(p, t0, wt ? CM.hitWeight(wt.tier) : 1); }
+  else if (p.who === 'foe' && p.act === 'attack') foeAttack(p, t0);
+  else if (p.who === 'foe' && p.act === 'flinch') { const w = t0 + p.at * 1000; schedule(F.foe, 'flinch', Math.max(w, M.lastHeroImpact), { w: .6 }); }
+  else if (p.who === 'hero' && p.act === 'sparkle') later(t0 + p.at * 1000, () => { const c = heroPoint(13, 14); if (c) burst(...toFx(c[0], c[1]), ['#7cf08c', '#e8ffe0', '#b8f0a0'], 7, { speed: 14, dir: -Math.PI / 2, spread: 2.8, g: -30, life: .8, rise: 1 }); });
+  else if (p.who === 'hero' && p.act === 'block') schedule(F.hero, 'block', t0 + p.at * 1000);
+});
+/* the killing blow: the creature dies when it visibly lands; the stage holds the next creature back while it does */
+Q.on('slain', () => {
+  if (!live() || !ensure() || !F.foe.el) return;
+  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact > n - 1500 ? M.lastHeroImpact : n), tm = f.times || CM.timesOf(f.arch, f.tier);
+  f.queue = f.queue.filter(q => q.at < when - 1); schedule(f, 'death', when, { revive: true, blend: 0 });
+  f.deadUntil = when + (T.deathHold[f.tier] || T.deathHold.normal) * 1000; f.diedAt = when;
+  UI.deathHold = Math.max(UI.deathHold || 0, f.deadUntil);
+  if (tm.land > 0) quietSfx('fall', when + tm.land * 1000);
+  later(when + tm.land * 1000, () => { const c = foeGround(); if (c && f.arch !== 'spirit' && f.arch !== 'swarm') burst(...toFx(c[0], c[1] - 2), ['#c8b898', '#8a7a60'], f.tier === 'boss' ? 14 : 7, { speed: f.tier === 'boss' ? 46 : 30, dir: -Math.PI / 2, spread: 3, g: 100, life: .55 }); });
+  schedule(F.hero, 'victory', Math.max(when + 260, M.heroBusyUntil), { boss: f.tier !== 'normal' });
+  note({ who: 'foe', event: 'slain', id: f.id, arch: f.arch });
+});
+/* a boss's tell: it rears and gathers itself until the special comes */
+Q.on('bossTell', (m, next) => { if (!live() || !ensure() || !F.foe.el) return; const f = F.foe;
+  if (next) schedule(f, 'telegraph', Math.max(pnow(), M.foeImpactAt + (f.times ? f.times.recover * 1000 : 400))); else if (f.cur.state === 'telegraph') begin(f, 'idle', pnow()); });
+/* a fight starts: the hero walks in; the creature comes in (or waits to be tracked down) */
+let wasFighting = false;
+Q.on('act', () => { const fighting = !!(Q.act && Q.act.kind === 'fight');
+  if (fighting && !wasFighting && live()) { M.comeIn = true; setTimeout(() => { M.comeIn = false; }, 400); requestAnimationFrame(() => { if (!ensure()) return; if (!calm()) begin(F.hero, 'approach', pnow(), { from: 22, blend: 0 }); if (F.foe.el && !(Q.fight && Q.fight.tracking > 0) && !calm()) begin(F.foe, 'approach', pnow(), { revive: true, blend: 0 }); wake(); }); }
+  wasFighting = fighting; if (fighting) wake(); });
+Q.on('encounter', () => { M.comeIn = true; setTimeout(() => { M.comeIn = false; }, Math.max(1500, (UI.deathHold || 0) - pnow() + 600)); wake(); });
+/* eating: the food goes to the mouth after the creature's blow has landed; the bite is heard as it is taken */
+const eat0 = Q.eat;
+Q.eat = (id, auto) => {
+  const go = live() && Q.act && Q.act.kind === 'fight' && ensure() && F.hero.el;
+  let start = 0; if (go) { start = Math.max(pnow(), M.foeImpactAt + 140, M.heroBusyUntil); expect('eat', start + T.hero.eat.bite * 1000); M.food = id; }
+  const r = eat0(id, auto);
+  if (go && r) { schedule(F.hero, 'eat', start); later(start + T.hero.eat.sparkle[0] * 1000, () => { const c = heroPoint(13, 13); if (c) burst(...toFx(c[0], c[1]), ['#7cf08c', '#e8ffe0', '#b8f0a0'], 8, { speed: 14, dir: -Math.PI / 2, spread: 2.8, g: -30, life: .85, rise: 1 }); }); }
+  else if (go && pending.eat) pending.eat.pop();
+  return r;
+};
+/* the fight ends on the stage, not under the next menu: a defeat, a win that ends the fight, the engine's retreat */
+const stop0 = Q.stopAct;
+Q.stopAct = (...a) => {
+  const on = live() && Q.act && Q.act.kind === 'fight' && ensure(), f = Q.fight, dead = on && S().hp <= 0, won = on && f && f.hp <= 0, fled = on && !dead && a[1] && /retreat/i.test(String(a[1]));
+  const r = stop0(...a); if (!on) return r;
+  const n = pnow();
+  if (dead) { const when = Math.max(n, M.foeImpactAt); schedule(F.hero, 'defeat', when, { revive: false }); UI.stageOutroUntil = when + (T.hero.defeat + .35) * 1000; quietSfx('fall', when + T.hero.defeatLand * 1000); }
+  else if (won) UI.stageOutroUntil = Math.max(n, M.lastHeroImpact) + (T.deathHold[F.foe.tier] || 1.2) * 1000;
+  else if (fled) { begin(F.hero, 'retreat', n, { from: 14 }); UI.stageOutroUntil = n + T.hero.retreat * 1000 + 120; }
+  if (UI.stageOutroUntil > n) { UI.deathHold = Math.max(UI.deathHold || 0, UI.stageOutroUntil); setTimeout(() => { if (UI.view === 'combat' && UI.updateEncounter) UI.updateEncounter(); }, UI.stageOutroUntil - n + 30); wake(); }
+  return r;
+};
+/* the hit-stop (js/weight.js): both fighters hold their pose for its few dozen milliseconds */
+M.hold = sec => { if (!live()) return false; const n = pnow(), ms = sec * 1000; let any = false;
+  for (const f of [F.hero, F.foe]) if (f.el && f.cur && !ENDLESS.has(f.cur.state)) { f.frozen = { until: n + ms, t: Math.max(0, (n - f.cur.t0) / 1000), ms }; any = true; }
+  if (any) M.stats.holds++; return any; };
+
+/* ---------- the clock ---------- */
+let subscribed = false;
+const bindAll = () => {
+  const arena = arenaEl(); if (!arena) { F.hero.el = null; F.foe.el = null; return; }
+  const you = document.getElementById('av-you'), foe = document.getElementById('av-foe'), he = you && you.getElementsByClassName('cm-hero')[0], fe = foe && foe.getElementsByClassName('cm-foe')[0];
+  if (he && he !== F.hero.el) bindHero(he, arena); else if (!he) F.hero.el = null;
+  if (fe && fe !== F.foe.el) bindFoe(fe, arena); else if (!fe) F.foe.el = null;
+  if (F.hero.el && F.hero.W && F.hero.W.id !== ((S().equip || {}).weapon || '')) { F.hero.W = weaponInfo(); F.hero.move = F.hero.W.move; M.relayout = true; }
+  fxCanvas(arena);
+};
+const tick = (dt, now) => {
+  const t0 = pnow(); bindAll();
+  if (!F.hero.el && !F.foe.el) { subscribed = false; return false; }
+  const arena = F.hero.arena || F.foe.arena; if (M.relayout) { layout(); if (fx.cv) fxSize(arena); }
+  while (at.length && at[0][0] <= t0) { const [w, fn] = at.shift(); if (t0 - w < 400) try { fn(); } catch (e) { M.err = String(e && e.stack || e); } }
+  const h = F.hero, f = F.foe;
+  /* blinking: a drawn frame for a moment every few seconds */
+  if (h.el && !(h.blinkNext > t0)) { h.blinkUntil = t0 + 130; h.blinkNext = t0 + (T.hero.blink[0] + rnd() * (T.hero.blink[1] - T.hero.blink[0])) * 1000; }
+  /* tracking: the hero crouches and searches; the creature is found and comes in */
+  const tracking = !!(Q.fight && Q.fight.tracking > 0);
+  if (h.el && tracking && h.cur.state === 'idle') begin(h, 'track', t0); else if (h.el && !tracking && h.cur.state === 'track') begin(h, 'idle', t0);
+  if (f.el && f.waitTrack && !tracking) { f.waitTrack = false; begin(f, 'approach', t0, { revive: true, blend: 0 }); }
+  /* the same creature again after a kill (a rematch, or the next of its kind): it comes back in once its body has gone */
+  if (f.el && (f.cur.state === 'dead' || f.cur.state === 'death') && Q.fight && Q.fight.id === f.id && Q.fight.hp > 0 && t0 > (f.deadUntil || 0) + 80) { if (tracking) { f.waitTrack = true; begin(f, 'idle', t0, { revive: true, blend: 0 }); f.el.classList.remove('cm-gone'); } else begin(f, 'approach', t0, { revive: true, blend: 0 }); }
+  if (f.el) f.el.classList.toggle('cm-gone', f.cur.state === 'dead' && t0 > (f.deadUntil || 0) - 260 && !calm());
+  if (h.el && h.ready) { const P = step(h, t0); drawHero(h, P); place(h, P, h.k); }
+  if (f.el && f.ready) { const P = step(f, t0); drawFoe(f, P); place(f, P, f.s); }
+  drawFx(t0);
+  M.stats.frames++; M.stats.busyMs += pnow() - t0;
+  /* keep running while anything is going on or a fight is on the stage (idle life); stop when the stage is still */
+  const busy = (Q.fight && Q.act && Q.act.kind === 'fight') || fx.live || at.length || (UI.stageOutroUntil || 0) > t0 || h.queue.length || f.queue.length || (h.cur.state !== 'idle' && h.cur.state !== 'dead') || (f.cur.state !== 'idle' && f.cur.state !== 'dead') || M.freeze || M.dirty;
+  M.dirty = false;
+  if (!busy) { subscribed = false; return false; }
+};
+const wake = () => { if (subscribed || !Q.frame) return; subscribed = true; Q.frame.add(tick); };
+M.wake = wake;
+/* redraws: the arena is rebuilt by a full render; same-page refreshes (UI.updateEncounter) keep it */
+const render0 = UI.render; UI.render = (...a) => { const r = render0(...a); if (UI.view === 'combat') { M.relayout = true; M.dirty = true; wake(); } return r; };
+const wrapUpdate = () => { const u0 = UI.updateEncounter; if (!u0 || u0._cm) return; UI.updateEncounter = (...a) => { const r = u0(...a); if (UI.view === 'combat') { M.relayout = true; M.dirty = true; wake(); } return r; }; UI.updateEncounter._cm = true; };
+setTimeout(wrapUpdate, 0);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { M.dirty = true; wake(); } });
+
+/* ---------- for tests, the frame strips and the Art showcase ---------- */
+M.render = render; M.composite = composite; M.layout = () => { M.relayout = true; wake(); };
+M.show = (role, state, t, o) => { M.freeze = M.freeze || {}; M.freeze[role] = { state, t, o }; M.dirty = true; wake(); };
+M.release = () => { M.freeze = null; M.dirty = true; wake(); };
+M.poseNow = role => { const f = F[role]; return f && f.last ? Object.assign({ state: f.cur.state, key: f.key }, f.last) : null; };
+M.state = role => F[role] && F[role].cur.state;
+M.fxLive = () => ({ parts: fx.parts.length, shots: fx.shots.map(x => x.kind) });
+/* the creature on the stage, as a test or a screenshot can wait on it: which one, what it is doing, and whether it can be
+   seen (drawn, not dying, not faded out, not hidden by the stage) */
+M.foeShown = () => { const f = F.foe, el = f.el, cv = el && el.isConnected && el.querySelector('canvas.cm-px');
+  const seen = !!(cv && el.classList.contains('cm-ready') && !el.classList.contains('cm-gone') && getComputedStyle(cv).visibility === 'visible' && +getComputedStyle(el).opacity > .5);
+  return { id: f.id || null, state: f.cur.state, ready: !!(el && el.classList.contains('cm-ready')), visible: seen && f.cur.state !== 'death' && f.cur.state !== 'dead' }; };
 })();
 
 </script>

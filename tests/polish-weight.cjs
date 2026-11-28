@@ -213,13 +213,13 @@ const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1,
     await p.waitForFunction(() => DQ.fight && document.getElementById('av-foe'), null, { timeout: 8000 });
     await p.evaluate(() => { DQ.paused = true; }); await p.waitForTimeout(1500);
     s0 = (await W()).stats;
-    const crit = await p.evaluate(() => new Promise(res => { const f = DQ.fight, m = DQ.data.MON[f.id]; let paused = 0; const a = window.__snap();
+    const crit = await p.evaluate(() => new Promise(res => { const f = DQ.fight, m = DQ.data.MON[f.id]; let paused = 0; const a = window.__snap(), h0 = DQ.combatMotion ? DQ.combatMotion.stats.holds : 0;
       DQ.splat('foe', Math.max(1, Math.round(m.hp * .4)), 'hit power', 180);
       const t0 = performance.now(), iv = setInterval(() => { const n = [document.getElementById('av-foe'), document.getElementById('av-you')].flatMap(e => e ? e.getAnimations({ subtree: true }) : []).filter(x => x.playState === 'paused').length; paused = Math.max(paused, n);
-        if (performance.now() - t0 > 1400) { clearInterval(iv); res({ paused, same: window.__snap() === a, page: document.querySelectorAll('body *').length > 0 && document.documentElement.getAnimations().filter(x => x.playState === 'paused').length }); } }, 4); }));
+        if (performance.now() - t0 > 1400) { clearInterval(iv); res({ paused, held: (DQ.combatMotion ? DQ.combatMotion.stats.holds : 0) - h0, same: window.__snap() === a, page: document.querySelectorAll('body *').length > 0 && document.documentElement.getAnimations().filter(x => x.playState === 'paused').length }); } }, 4); }));
     w = await W();
     assert.equal(w.stats.hits - s0.hits, 1); assert.equal((w.stats.sounds.crit || 0) - (s0.sounds.crit || 0), 1, 'a crit lands with a heavier sound'); /* a delta: under load a real crit can land before the pause */
-    assert.equal(w.stats.stops - s0.stops, 1, 'a hit-stop'); assert.ok(crit.paused > 0, 'it holds the stage sprites'); assert.ok(crit.same, 'a crit: the save is unchanged');
+    assert.equal(w.stats.stops - s0.stops, 1, 'a hit-stop'); assert.ok(crit.paused > 0 || crit.held > 0, 'it holds the stage sprites (the fight stage holds its own pose: js/combat_motion.js) ' + JSON.stringify(crit)); assert.ok(crit.same, 'a crit: the save is unchanged');
     const stopLog = await p.evaluate(() => DQ.weight.log.filter(x => x.type === 'hit').pop()); assert.ok(stopLog.stop < .08, 'under 80 ms');
     /* a killing blow: the first splat that leaves the creature at 0 */
     const kill = await p.evaluate(() => { const f = DQ.fight, hp = f.hp, n0 = DQ.weight.log.filter(x => x.type === 'hit').length; f.hp = 0;

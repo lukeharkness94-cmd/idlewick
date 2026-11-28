@@ -4,8 +4,8 @@
        then curls up asleep with a Zzz and wakes when work starts;
    (2) in a work scene the brow wipe only ever fills the recovery of a swing (after the strike lands, js/strike_sync.js)
        and leaves the swing's own timing alone;
-   (3) on the combat stage the creature winds up before its blow: the wind-up starts before its swing (scene_motion
-       starts it at delay - 180 ms) and ends as the blow lands; a landed hit makes it stagger;
+   (3) on the combat stage the creature winds up before its blow and staggers when hit (drawn by js/combat_motion.js
+       since 28 Nov 2026, by archetype; tests/combat-motion.cjs);
    (4) the companion hops on a kill, after the killing blow visibly lands;
    (5) all of it is off under Reduce effects (html.calm) and under the device's reduced-motion setting. */
 const assert = require('node:assert/strict');
@@ -66,23 +66,20 @@ const { chromium } = require('playwright');
     assert.equal(wipe.dur, wipe.beat, 'the swing keeps strike_sync\'s beat');
     await p.evaluate(() => { DQ.personality.WIPE_EVERY = [5, 8]; DQ.stopAct(true); });
 
-    /* (3) the creature's wind-up comes before its blow; (4) the companion hops when the killing blow lands */
-    await p.evaluate(() => { DQ.go('combat'); DQ.startAct('fight', 'goblin', { quiet: true }); DQ.ui.render(false); });
-    await p.waitForSelector('.encounter-arena #av-foe .foe-rig'); await p.waitForSelector('.battle-companion img');
+    /* (3) the creature's wind-up comes before its blow and it staggers when hit: now the fight stage's own archetype
+       motion (js/combat_motion.js, owner 28 Nov 2026; tests/combat-motion.cjs checks it in full); here, that the wind-up
+       starts well before the blow lands at 720 + 390 ms and the stagger when the hero's blow lands, not before.
+       (4) the companion hops when the killing blow lands */
+    await p.evaluate(() => { DQ.go('combat'); DQ.startAct('fight', 'goblin', { quiet: true }); if (DQ.fight) DQ.fight.tracking = 0; DQ.ui.render(false); });
+    await p.waitForSelector('.encounter-arena #av-foe .cm-foe.cm-ready'); await p.waitForSelector('.battle-companion img');
     await p.evaluate(() => { DQ.paused = true; }); await p.waitForTimeout(1500);
-    const wind = await p.evaluate(() => new Promise(res => { const rig = document.querySelector('#av-foe .foe-rig'), t0 = performance.now(); let first = null, peak = 0, peakAt = 0, attackAt = null;
-      DQ.splat('you', 3, 'hit', 900);
-      const iv = setInterval(() => { const t = performance.now() - t0, w = rig.getAnimations().find(a => a.id === 'lw-windup'); if (w && first === null) first = t;
-        const x = parseFloat(getComputedStyle(rig).translate) || 0; if (x > peak) { peak = x; peakAt = t; }
-        if (attackAt === null && rig.getAnimations().some(a => !(a instanceof CSSAnimation) && a.id !== 'lw-windup' && a.id !== 'lw-stagger')) attackAt = t;
-        if (t > 1400) { clearInterval(iv); res({ first, peak, peakAt, attackAt, impactAt: DQ.personality.lastWindup && DQ.personality.lastWindup.impactAt - t0, left: !!rig.getAnimations().find(a => a.id === 'lw-windup') }); } }, 8); }));
-    assert.ok(wind.first !== null && wind.peak >= 4, 'the creature leans back before attacking ' + JSON.stringify(wind));
-    assert.ok(wind.attackAt !== null && wind.first < wind.attackAt - 100, 'the wind-up starts well before its swing');
-    assert.ok(wind.peakAt <= wind.attackAt + 160, 'and peaks as the swing begins');
-    assert.ok(Math.abs(wind.impactAt - 1110) < 60 && !wind.left, 'and has let go by the time the blow lands (720 + 390 ms)');
-    const stag = await p.evaluate(() => new Promise(res => { const rig = document.querySelector('#av-foe .foe-rig'), t0 = performance.now(); let at = null; DQ.splat('foe', 2, 'hit', 0);
-      const iv = setInterval(() => { if (at === null && rig.getAnimations().some(a => a.id === 'lw-stagger')) at = performance.now() - t0; if (performance.now() - t0 > 900) { clearInterval(iv); res(at); } }, 8); }));
-    assert.ok(stag !== null && stag >= 360, 'a landed hit staggers the creature when it lands, not before: ' + stag);
+    const wind = await p.evaluate(() => new Promise(res => { const M = DQ.combatMotion, t0 = performance.now(); DQ.splat('you', 3, 'hit', 900);
+      setTimeout(() => res({ attack: (M.log.find(e => e.who === 'foe' && e.state === 'attack' && e.at >= t0) || {}).at - t0, flinch: (M.log.find(e => e.who === 'hero' && ['flinch', 'stagger'].includes(e.state) && e.at >= t0) || {}).at - t0 }), 1500); }));
+    assert.ok(wind.attack > 0 && wind.attack < 1110 - 300, 'the creature winds up well before its blow lands ' + JSON.stringify(wind));
+    assert.ok(Math.abs(wind.flinch - 1110) < 120, 'and the hero takes it as it lands (720 + 390 ms)');
+    const stag = await p.evaluate(() => new Promise(res => { const M = DQ.combatMotion, t0 = performance.now(); DQ.splat('foe', 2, 'hit', 0);
+      setTimeout(() => res((M.log.find(e => e.who === 'foe' && e.state === 'flinch' && e.at >= t0) || {}).at - t0), 900); }));
+    assert.ok(stag >= 360, 'a landed hit staggers the creature when it lands, not before: ' + stag);
     await p.waitForTimeout(600);
     const hop = await p.evaluate(() => new Promise(res => { const img = document.querySelector('.battle-companion img'), t0 = performance.now(); let at = null, top = 0; DQ.emit('slain');
       const iv = setInterval(() => { if (at === null && img.getAnimations().some(a => a.id === 'lw-pet-hop')) at = performance.now() - t0; const y = parseFloat((getComputedStyle(img).translate || '0 0').split(' ')[1]) || 0; top = Math.min(top, y);
@@ -96,7 +93,7 @@ const { chromium } = require('playwright');
       else { await p.evaluate(() => { DQ.S.settings.reduceFx = false; DQ.ui.render(false); }); await p.emulateMedia({ reducedMotion: 'reduce' }); }
       const off = await p.evaluate(() => new Promise(res => { const P = DQ.personality; P.BLINK = [100, 150]; P.FLICK = [100, 150]; P.retime();
         const lw = () => document.getAnimations().filter(a => /^lw-/.test(a.id || a.animationName || '') && a.playState === 'running').map(a => a.id || a.animationName);
-        const imgs = () => [...document.querySelectorAll('#av-you .rig-torso img, .battle-companion img')].map(i => i.getAttribute('src'));
+        const imgs = () => [...document.querySelectorAll('.battle-companion img')].map(i => i.getAttribute('src'));
         const before = imgs(); DQ.splat('you', 3, 'hit', 900); DQ.emit('slain'); const seen = new Set();
         const iv = setInterval(() => { lw().forEach(n => seen.add(n)); if (imgs().join() !== before.join()) seen.add('frame swap'); }, 10);
         setTimeout(() => { clearInterval(iv); res({ seen: [...seen], calm: document.documentElement.classList.contains('calm') }); }, 1600); }));
@@ -108,7 +105,7 @@ const { chromium } = require('playwright');
         assert.ok(still.every(n => n === 'none'), `${mode} ${page}: no breathing ${still}`);
       }
       await p.evaluate(() => { DQ.stopAct(true); DQ.go('combat'); DQ.startAct('fight', 'goblin', { quiet: true }); DQ.ui.render(false); DQ.paused = true; });
-      await p.waitForSelector('.encounter-arena #av-foe .foe-rig');
+      await p.waitForSelector('.encounter-arena #av-foe .cm-foe');
     }
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     assert.deepEqual(errors, []);

@@ -91,6 +91,10 @@ Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);
   return A.heroSideUrl({ face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }); };
+/* a step of the stride without the near arm or the slung weapon: the fight stage (js/combat_motion.js) draws the arms
+   and the weapon in hand while the feet step in and out */
+Q.heroStrideUrl = (look, frame = 0) => { const o = heroOpts(look);
+  return A.heroSideUrl({ face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, walk: ((frame % 4) + 4) % 4, noArm: true }); };
 /* the colours the work rig dresses the arms in: sleeves of the body armour (or the tunic) and the skin */
 Q.heroRigLook = look => { const o = heroOpts(look); return { skin: o.skin, sleeve: o.body ? o.body.col : o.tunic, sleeveType: o.body ? o.body.type : 'cloth' }; };
 /* the same figure with an idle-life expression (blink, yawn, stretch, pack, wipe; js/personality.js); no frame is the

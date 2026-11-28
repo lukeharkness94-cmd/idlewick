@@ -442,6 +442,8 @@ Q.workRig = {
   TOOLS: Object.keys(TOOL), toolLength, STATIONS: Object.keys(STATION),
   SPEC, FRAMES, RW, RH, OX, OY, PX, specFor, specKey, poseAt, drawFrame, contactOf, pieceScale, stationCanvas,
   mount, show, burst, heat, ctxFor, calm, frameOf,
+  /* the drawing kit, for the fight stage (js/combat_motion.js): the same arms, tools and bow at the same scale */
+  kit: { layer, arm, TOOL, bowDraw, at, lookFor, darker, ARM, PAL, IRON, STEEL, WOOD, LEATHER },
   /* for personality.js: the current cycle and when a brow wipe fits (never over a strike) */
   beatNow: () => { const r = Q.workRig.live; if (!r || !r.spec.wipe) return null; return { beat: r.beat, key: r.cycleKey, phase: r.t, wipe: r.spec.wipe }; },
   wipeOk: () => { const r = Q.workRig.live; if (!r) return true; const W = r.spec.wipe; return !!W && r.t >= W[0] - .03 && r.t <= W[1] + .08; },

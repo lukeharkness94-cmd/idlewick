@@ -165,25 +165,22 @@ const fs=require('node:fs');
   assert.ok(await page.locator('.work-result').count());
   /* effects remove themselves when their animation finishes; allow for a busy machine, but never leave one behind */
   await page.waitForFunction(()=>!document.querySelector('.scene-effect'),null,{timeout:2500});assert.equal(await page.locator('.scene-effect').count(),0);
-  await page.evaluate(()=>{DQ.go('combat');DQ.startAct('fight','chicken',{quiet:true});DQ.ui.render(false);});
-  await page.waitForTimeout(300);assert.ok(await page.evaluate(()=>new Promise(resolve=>{const ob=new MutationObserver(()=>{if(document.querySelector('.combat-slash')){ob.disconnect();clearTimeout(timer);resolve(true);}});ob.observe(document.querySelector('.encounter-arena'),{childList:true,subtree:true});const timer=setTimeout(()=>{ob.disconnect();resolve(false);},2500);DQ.splat('foe',2,'hit',0);})));
-  /* pixel sprites move as a whole */
+  await page.evaluate(()=>{DQ.go('combat');DQ.startAct('fight','chicken',{quiet:true});if(DQ.fight)DQ.fight.tracking=0;DQ.ui.render(false);});
+  await page.waitForSelector('#av-you .cm-hero.cm-ready');await page.waitForSelector('#av-foe .cm-foe.cm-ready');await page.waitForTimeout(1200);
+  /* the fighters (js/combat_motion.js, owner 28 Nov 2026): the hero steps in and swings, moving continuously (the root on
+     every frame) while the drawn pose steps through its frames, and the blow throws sparks inside the stage */
   assert.ok(await page.locator('#av-you .px-hero').count());
   assert.ok(await page.locator('#av-foe .px-foe').count());
-  await page.evaluate(()=>DQ.splat('foe',2,'hit',0));await page.waitForTimeout(40);
-  assert.ok(await page.evaluate(()=>{
-   /* the scripted attack swing, not the gentle CSS idle bob */
-   const bone=document.querySelector('#av-you .px-hero'),all=bone?bone.getAnimations():[],animation=all.find(a=>!(typeof CSSAnimation!=='undefined'&&a instanceof CSSAnimation))||all[0];
-   if(!animation)return false;
-   animation.pause();const poses=new Set();
-   const span=Math.min(1000*80/120,Number(animation.effect.getTiming().duration)||666);
-   for(let frame=0;frame<80;frame++){animation.currentTime=frame*span/80;poses.add(getComputedStyle(bone).transform);}
-   animation.play();return poses.size>70;
-  }),'attack poses interpolate at 120 samples per second');
+  const swing=await page.evaluate(()=>new Promise(resolve=>{const M=DQ.combatMotion,roots=new Set(),keys=new Set();let sparks=0;DQ.paused=true;DQ.splat('foe',2,'hit',0);const t0=performance.now();
+   const iv=setInterval(()=>{roots.add(document.querySelector('#av-you .cm-root').style.translate);const P=M.poseNow('hero');if(P&&P.state==='attack')keys.add(P.key);sparks=Math.max(sparks,M.fxLive().parts);if(performance.now()-t0>1000){clearInterval(iv);
+    /* the motion itself is continuous: sampled at 120 a second, the step in and back never holds still */
+    const CM=DQ.COMBAT_MOTION,xs=new Set();for(let i=0;i<100;i++){const q=CM.heroPose('slash','attack',i/120,{lunge:6});xs.add([q.x,q.a,q.hx,q.lean].map(v=>v.toFixed(3)).join());}resolve({roots:roots.size,keys:keys.size,sparks,smooth:xs.size});}},8);}));
+  /* (a busy machine may deliver only a few frames in that second: what is drawn changes, sparks fly, the pose is smooth) */
+  assert.ok(swing.roots>=2&&swing.keys>=2&&swing.sparks>0&&swing.smooth>=90,'the swing moves, draws its frames and throws sparks '+JSON.stringify(swing));
   await page.waitForTimeout(900);
-  for(const [weapon,style] of [['bow_normal','ranged'],['staff_normal','magic']]){
+  for(const [weapon,shot] of [['bow_normal','arrow'],['staff_normal','bolt']]){
    await page.evaluate(weapon=>{DQ.stopAct(true);DQ.S.equip.weapon=weapon;DQ.fxDirty();DQ.ui.render(false);},weapon);
-   await page.waitForTimeout(300);assert.ok(await page.evaluate(style=>new Promise(resolve=>{const ob=new MutationObserver(()=>{if(document.querySelector('.combat-projectile.'+style)){ob.disconnect();clearTimeout(timer);resolve(true);}});ob.observe(document.querySelector('.encounter-arena'),{childList:true,subtree:true});const timer=setTimeout(()=>{ob.disconnect();resolve(false);},2500);DQ.splat('foe',2,'hit',0);}),style));
+   await page.waitForTimeout(500);assert.ok(await page.evaluate(shot=>new Promise(resolve=>{DQ.splat('foe',2,'hit',0);const t0=performance.now(),iv=setInterval(()=>{if(DQ.combatMotion.fxLive().shots.includes(shot)){clearInterval(iv);resolve(true);}else if(performance.now()-t0>2500){clearInterval(iv);resolve(false);}},10);}),shot),shot+' in flight');
    await page.waitForTimeout(900);
   }
   await page.evaluate(()=>{DQ.S.settings.reduceFx=true;DQ.ui.render(false);DQ.splat('foe',2,'hit',0);});
