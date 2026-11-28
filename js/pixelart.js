@@ -314,7 +314,7 @@ function heroSide(o = {}) {
   else if (bt === 'robe') s.line(13, Y(15), 13, 22 + dy, null, R.gold.base);
   s.rect(8, 20 + dy, 8, 1, belt); s.fix(14, 20 + dy, '#f2c84a');
   /* walking: the near arm swings against the near leg (back as it steps forward), hanging as the legs pass */
-  if (wk >= 0) { const sw = [-1, 0, 1, 0][wk], hx = 12 + sw * 3, hy = 21 - Math.abs(sw);
+  if (wk >= 0 && !o.noArm) { const sw = [-1, 0, 1, 0][wk], hx = 12 + sw * 3, hy = 21 - Math.abs(sw);
     s.line(11, Y(15), hx - (sw < 0 ? -1 : 0), hy - 1, br); s.line(12, Y(15), hx + (sw > 0 ? 0 : 1), hy - 1, br); s.rect(hx, hy, 2, 2, sk); }
   /* head in profile: face to the right, the ear mid-head, a nose and a mouth */
   s.ell(11.5, Y(8.3), 5.2, 5.1, sk); s.rect(10, Y(13), 3, 1, sk); s.dot(17, Y(10), sk);

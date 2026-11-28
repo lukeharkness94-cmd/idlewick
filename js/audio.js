@@ -34,8 +34,11 @@ function applyVolumes() {
   /* ambience sits under everything, and dips during fights so combat reads clearly */
   if (ambG) ambG.gain.setTargetAtTime(s.ambience === false ? 0 : (s.ambVol ?? .45) * .6 * (DQ.act && DQ.act.kind === 'fight' ? .25 : 1), t, .8);
 }
+/* a sound may be scheduled a little ahead on the audio clock (js/combat_motion.js: a blow is heard when it lands on
+   screen, while the game's own roll for the sound's texture still happens when the game plays it) */
+let atShift = 0;
 function tone(f, dur, o = {}) {
-  if (!ctx) return; const t = ctx.currentTime + (o.at || 0);
+  if (!ctx) return; const t = ctx.currentTime + (o.at || 0) + atShift;
   const osc = ctx.createOscillator(), g = ctx.createGain();
   osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
   if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
@@ -45,7 +48,7 @@ function tone(f, dur, o = {}) {
   src.connect(g); g.connect(o.dest || sfxG); if (o.wet && sverb) g.connect(sverb); osc.start(t); osc.stop(t + dur + .05);
 }
 function noise(dur, o = {}) {
-  if (!ctx) return; const t = ctx.currentTime + (o.at || 0);
+  if (!ctx) return; const t = ctx.currentTime + (o.at || 0) + atShift;
   const n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
   const R = o.rand || Math.random; for (let i = 0; i < n; i++) d[i] = R() * 2 - 1;
   const src = ctx.createBufferSource(); src.buffer = buf;
@@ -56,7 +59,7 @@ function noise(dur, o = {}) {
 /* paper and quill: noise whose loudness jumps every few milliseconds (the grain of a crinkle or a nib on paper), through
    a band-pass that can sweep, with a quick rise and a soft tail. grain = milliseconds per crinkle (default 4–9) */
 function paper(dur, o = {}) {
-  if (!ctx) return; const t = ctx.currentTime + (o.at || 0), sr = ctx.sampleRate, n = Math.floor(sr * dur), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  if (!ctx) return; const t = ctx.currentTime + (o.at || 0) + atShift, sr = ctx.sampleRate, n = Math.floor(sr * dur), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
   let amp = 1, next = 0; for (let i = 0; i < n; i++) { if (i >= next) { amp = .25 + Math.random() * .75; next = i + Math.floor(sr * (o.grain || (4 + Math.random() * 5)) / 1000); } const k = i / n; d[i] = (Math.random() * 2 - 1) * amp * Math.min(1, k * 14) * Math.pow(1 - k, 1.6); }
   const src = ctx.createBufferSource(); src.buffer = buf;
   const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(o.f || 3000, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur); f.Q.value = o.q || .7;
@@ -288,7 +291,10 @@ DQ.sfx = name => {
   const IMPORTANT = new Set(['level', 'quest', 'boss', 'death', 'restore', 'region', 'adventure', 'discover', 'unlock', 'ach', 'collection', 'unique']);
   recent.push(now); while (recent.length && now - recent[0] > 400) recent.shift();
   if (recent.length > 5 && !IMPORTANT.has(name) && !/^(milestone|find|lvchime|sale)\d$/.test(name)) return;
-  last[name] = now; played[name] = (played[name] || 0) + 1; try { SFX[name] && SFX[name](); } catch (e) {}
+  last[name] = now; played[name] = (played[name] || 0) + 1;
+  /* the fight stage may ask for the sound to land with its blow (DQ.sfxShift, seconds ahead, at most 2) */
+  atShift = DQ.sfxShift ? Math.max(0, Math.min(2, +DQ.sfxShift(name) || 0)) : 0;
+  try { SFX[name] && SFX[name](); } catch (e) {} finally { atShift = 0; }
 };
 /* Strike sounds (20 Nov 2026): js/strike_sync.js plays the work sound as each swing lands on screen. While it does,
    the once-per-finished-task sound for that kind stays quiet so nothing doubles up. */
@@ -297,6 +303,17 @@ DQ.sfxStrike = name => {
   const s = S(); if (!s.sfx || s.muted || quiet() || !ctx || s.taskSounds === 'off') return;
   const now = performance.now(); if (now - (last['strike:' + name] || 0) < 140) return;
   last['strike:' + name] = now; try { SFX[name] && SFX[name](); } catch (e) {}
+};
+/* a sound the fight stage adds of its own (a swing's whoosh, a footstep, a body landing), at seconds ahead on the audio
+   clock: its texture comes from a private generator, so it never draws from Math.random and the game's rolls are the
+   same whether the stage animates or not (tests/combat-motion.cjs) */
+let pseed = 0x2545f491;
+const prand = () => { pseed ^= pseed << 13; pseed >>>= 0; pseed ^= pseed >>> 17; pseed ^= pseed << 5; pseed >>>= 0; return pseed / 4294967296; };
+DQ.sfxPrivate = (name, at = 0) => {
+  const s = S(); if (!s.sfx || s.muted || quiet() || !ctx || s.taskSounds === 'off' || !SFX[name]) return false;
+  const R = Math.random; Math.random = prand; atShift = Math.max(0, Math.min(2, +at || 0));
+  try { SFX[name](); } catch (e) {} finally { Math.random = R; atShift = 0; }
+  played[name] = (played[name] || 0) + 1; return true;
 };
 /* Measure one effect offline (tests, docs/polish-pass.md): the sound is rendered into an OfflineAudioContext through
    the same gain staging as the effects bus at the given volumes (default: everything at full), with its reverb, and the
@@ -858,6 +875,7 @@ DQ.storyBell = (kind = 'church', strokes = 3, k = 2.4) => { if (!storyOk() || !B
 DQ.storyKnock = () => { if (!storyOk()) return null; const g = gainOf(1.6); g.connect(sfxG); try { BELL.knock(g, ctx.currentTime + .02, { strokes: 2 }); } catch (e) { return null; } played['story:knock'] = (played['story:knock'] || 0) + 1; return true; };
 /* a wax seal cracking (a dry snap, the seal's dull give, then the paper unfolding) and a soft footstep on a dirt road */
 SFX.seal = () => { noise(.05, { type: 'highpass', f: 2600, v: .08 }); noise(.09, { type: 'bandpass', f: 900, q: 2, v: .06, at: .03 }); tone(jit(190), .08, { type: 'triangle', v: .045, at: .02, to: 120 }); paper(.4, { f: 2600, to: 1700, v: .035, at: .14 }); };
+SFX.fall = () => { noise(.16, { type: 'lowpass', f: 420, to: 140, v: .22 }); tone(70, .3, { type: 'triangle', v: .2, to: 38 }); noise(.08, { f: 1200, q: .8, v: .04, at: .03 }); };
 SFX.step = () => noise(.07, { type: 'lowpass', f: jit(380, .18), v: .028 });
 /* the music thins while the town empties: a gentle dip of the music bus only (k 0 to 1), on top of the volume */
 DQ.musicDim = k => { musDim = Math.max(0, Math.min(1, +k || 0)); if (!ctx) return; const s = S(); musG.gain.setTargetAtTime(s.music ? s.musicVol * .45 * musDim : 0, ctx.currentTime, 1.2); };

@@ -52,11 +52,12 @@ const { chromium } = require('playwright');
     await p.setViewportSize({ width: 1440, height: 900 });
     await p.evaluate(() => { const S = DQ.S, D = DQ.data; for (const k of Object.keys(S.xp)) S.xp[k] = D.XPF[99]; S.settings.reduceFx = false; S.equip = {}; for (const g of ['rune_sword', 'rune_helm', 'rune_body', 'rune_legs']) { DQ.give(g, 1); DQ.equipItem(g); } DQ.fxDirty(); S.hp = DQ.maxHp(); S.town = 'willowbrook'; DQ.paused = false; DQ.go('combat'); DQ.startAct('fight', 'goblin', { quiet: true }); DQ.ui.render(true); window.__k0 = S.stats.kill; });
     await p.waitForFunction(() => DQ.S.stats.kill >= window.__k0 + 2, null, { timeout: 30000 });
-    /* the next creature fades in over ~320 ms after each kill; wait for it rather than sampling a fixed moment, which
-       could land mid-fade right after another kill on a loaded machine */
-    await p.waitForFunction(() => { const img = document.querySelector('#av-foe img'); return img && getComputedStyle(img).visibility === 'visible' && +getComputedStyle(img).opacity > .5; }, null, { timeout: 4000 }).catch(() => {});
-    const foe = await p.evaluate(() => { const img = document.querySelector('#av-foe img'); const cs = img && getComputedStyle(img); return img ? { vis: cs.visibility, op: +cs.opacity, id: document.querySelector('#av-foe').dataset.a, cur: DQ.fight && DQ.fight.id } : null; });
-    assert.ok(foe && foe.vis === 'visible' && foe.op > .5, 'the next creature is visible after a kill: ' + JSON.stringify(foe));
+    /* the next creature comes in after the last one has died (the death plays out first, js/combat_motion.js): wait on the
+       stage's own state (DQ.combatMotion.foeShown: the current fight's creature, drawn, not dying, not faded) rather
+       than on a fixed time, which a kill on a loaded machine could land in the middle of */
+    await p.waitForFunction(() => { const s = DQ.combatMotion.foeShown(); return s.visible && DQ.fight && s.id === DQ.fight.id; }, null, { timeout: 12000 }).catch(() => {});
+    const foe = await p.evaluate(() => { const s = DQ.combatMotion.foeShown(); return { vis: s.visible ? 'visible' : 'hidden', op: s.visible ? 1 : 0, id: s.id, state: s.state, ready: s.ready, cur: DQ.fight && DQ.fight.id }; });
+    assert.ok(foe && foe.vis === 'visible' && foe.op > .5 && foe.id === foe.cur, 'the next creature is visible after a kill: ' + JSON.stringify(foe));
     await p.evaluate(() => { DQ.stopAct(true); DQ.paused = true; });
     assert.deepEqual(errors, []);
     console.log('PASS visual audit regressions: no bystanders, corner badges, skill icons, tool shelf keeps every tier, doll slots clickable at 1280x720, tower floors, level-up wording, next creature visible after a kill');

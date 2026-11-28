@@ -170,8 +170,8 @@ dated line to the history file.
   main view (View Transitions, ~200 ms, `finish.js`); off under calm, reduced motion and in automated browsers unless
   `localStorage['idlewick.transitions'] = '1'` (`tests/motion-clock.cjs`, docs/motion-performance.md). Characters and animals have idle life (`js/personality.js`, owner
   27 Nov): the hero breathes, blinks, fidgets when idle and wipes their brow between strikes (never over one); the
-  companion breathes, flicks, hops on wins and sleeps when nothing runs; creatures wind up before each blow and stagger
-  when hit. Expressions are drawn frames on the same sprite; impacts and hit numbers keep `UI.afterImpact`.
+  companion breathes, flicks, hops on wins and sleeps when nothing runs; creatures on the fight stage move by archetype
+  (`js/combat_motion.js`, Combat page rule). Expressions are drawn frames on the same sprite; impacts and hit numbers keep `UI.afterImpact`.
   Feedback that travels (owner, 27 Nov; js/ui_feel.js, `tests/ui-feel.cjs`): items a work action yields fly from the
   work scene to the backpack chip (the Hero portrait on phones), which gulps, at most one flight per 0.6 s with bursts
   merged; work and fight XP drifts into its skill's rail row (the phone bar's Skills tab) after `UI.afterImpact`, and the
@@ -296,9 +296,28 @@ dated line to the history file.
   takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Below: **This fight** (the foe card:
   level, health, speed, max hit, "You deal <type>", weaknesses ticked, drops found; or challenges and the next boss out
   of a fight) beside **Food** ("+N HP each", auto-eat). Level tags are flat labels. Phones stack Where to fight, Your
-  fighter, then This fight and Food. The stage shows every fighter at one whole-number scale of its drawn size (hero 24 × 32, creatures 32 × 32,
-  bosses 64 × 64 so they tower; 5× at 1920, 4× laptops, 3× short windows and phones, phone bosses 2×) on a hard-edged
-  ground shadow (css/hearthside.css, end). Same-page refreshes keep the arena and training DOM (`UI.updateEncounter`) and
+  fighter, then This fight and Food. **The fight is a real exchange of blows** (owner, 28 Nov:
+  "I want combat to feel immersive and like I'm watching a real fight between myself and these creatures";
+  `js/combat_motion_rules.js` pure rules and the timings table `DQ.COMBAT_MOTION.T`, `js/combat_motion.js` drawing and
+  wiring, docs/combat-motion.md, `tests/combat-motion.cjs`): the hero stands side-on with the weapon actually in hand
+  (the work rig's kit) and fights by its kind: a slash, stab or crush steps in and cuts through and back, a bow draws,
+  anchors and looses an arrow that lands on the creature, a staff gathers a glow and releases a bolt in the spell's
+  colour; they block, dodge, flinch, stagger, eat, track, win and fall. Every creature moves by its archetype (biped,
+  beast, flier, crawler, blob, plant, spirit, swarm, giant; `archetypeOf`, a new creature needs one): its own idle,
+  approach, windup and attack, flinch by the blow's weight, dodge or block, telegraph and death, drawn by re-sampling its
+  side drawing through a smooth warp at its own pixels (never a fractional scale); mini-bosses and bosses bigger, slower
+  and heavier with a telegraph and a long death. Root movement is continuous on `DQ.frame`; drawn frames step. It reads
+  the engine's events and never changes timing or outcomes: the hero's number waits for the blow (`UI.impactUntil`), the
+  creature's keeps its time and the hero reacts on it; engine sounds move only on the audio clock (`DQ.sfxShift`), the
+  stage's own sounds use `DQ.sfxPrivate`; no Math.random; a fight that ends in a death plays out before Where to fight
+  (`UI.stageOutroUntil`). Under calm and reduced motion each state is one still pose. **Real sizes** (owner, 28 Nov:
+  "presume the main character is around 6 ft tall, a lot of the bosses should be larger ... some of the small creatures
+  should be barely up to his knee"; `js/real_size.js`, `DQ.realSize(kind, id)` in metres, `D.CREATURE_SIZE`, for the
+  skills and the home room too): the hero is 1.83 m at the stage scale (5× at 1920, 4× laptops, 3× short windows and
+  phones) and each fighter is drawn at its own whole-number scale for its real height (`DQ.stageScale`: rats at the
+  shin, goblins at the chest, wolves at the waist, trolls and bosses towering; never under 2× beside a 5× hero), on one
+  ground line with its own contact shadow; a huge boss is cropped at its back or crown by the stage, never shrunk below
+  its size (a cap only at the stage's height). Same-page refreshes keep the arena and training DOM (`UI.updateEncounter`) and
   never shake the page; hit numbers wait for the visible impact (`UI.afterImpact`).
 - **Home**: the live journey, selected goal, real giver and objective progress (`js/hearthside.js`), one clear main
   action, the hearth (`js/hearth.js`, owner 27 Nov: the hero's room by the fire at a whole-number scale; today's goal
@@ -489,5 +508,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `skill-realism`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `skill-realism`, `combat-motion`. HANDOFF.md has the
 full list.
