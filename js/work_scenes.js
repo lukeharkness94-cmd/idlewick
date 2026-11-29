@@ -448,6 +448,8 @@ Q.on('act', () => { const s = session(); if (s && s.burnSeen == null) s.burnSeen
 
 Q.workScenes = {
   strike, MARK: Object.keys(MARK), LIFE: Object.keys(LIFE),
+  /* a new tree or rock in the same place (js/work_progress.js): the notch, pits and chips start again; the pile stays */
+  resetTarget: () => { if (!ses) return; ses.notch = 0; ses.pits = []; ses.bits = []; ses.rev++; },
   /* for tests: what the scene is showing now */
   live: () => { const r = R().live; return { key: ses && ses.key, spec: r && r.spec.id, strikes: ses ? ses.s : 0, yields: ses ? ses.n : 0, pile: ses ? ses.items.length : 0, cap: r && MARK[r.spec.id] ? MARK[r.spec.id].cap : 0, bits: ses ? ses.bits.length : 0,
     mounted: !!(L && L.sc.isConnected), outdoor: !!(L && L.P.out), weather: L ? L.weather : null, drops: L ? L.drops.length : 0, still: !!(L && L.still), phase: L ? L.phase : null, tint: L ? L.tint.style.backgroundColor : null,

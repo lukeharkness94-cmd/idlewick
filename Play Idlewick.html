@@ -37601,6 +37601,8 @@ Q.on('act', () => { const s = session(); if (s && s.burnSeen == null) s.burnSeen
 
 Q.workScenes = {
   strike, MARK: Object.keys(MARK), LIFE: Object.keys(LIFE),
+  /* a new tree or rock in the same place (js/work_progress.js): the notch, pits and chips start again; the pile stays */
+  resetTarget: () => { if (!ses) return; ses.notch = 0; ses.pits = []; ses.bits = []; ses.rev++; },
   /* for tests: what the scene is showing now */
   live: () => { const r = R().live; return { key: ses && ses.key, spec: r && r.spec.id, strikes: ses ? ses.s : 0, yields: ses ? ses.n : 0, pile: ses ? ses.items.length : 0, cap: r && MARK[r.spec.id] ? MARK[r.spec.id].cap : 0, bits: ses ? ses.bits.length : 0,
     mounted: !!(L && L.sc.isConnected), outdoor: !!(L && L.P.out), weather: L ? L.weather : null, drops: L ? L.drops.length : 0, still: !!(L && L.still), phase: L ? L.phase : null, tint: L ? L.tint.style.backgroundColor : null,
@@ -37610,6 +37612,126 @@ Q.workScenes = {
 };
 /* painted pixels on a layer (how tests tell "showing" from "empty") */
 const ink = c => { const d = c.getContext('2d').getImageData(0, 0, DW, DH).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+})();
+
+</script>
+<script>
+/* Idlewick: work shows its progress (polish stage 9, owner 29 Nov 2026: "the shrimp slowly cooks, the tree gets chips
+   in it and falls after so many logs have chopped into it and then look through all of the other skills and see where
+   similar polish could be added"). The pure rules: one timings table in seconds (T) and the decisions, with Node tests
+   (tests/work-progress.cjs); js/work_progress.js draws them on the live work scene.
+   - A tree you are chopping falls after a run of logs (T.fell.min..max, picked per tree by a seeded hash, never
+     Math.random), leaves its stump, and a new one grows in its place.
+   - A rock you are mining cracks with each ore and breaks after a run of ores (T.crumble), then a fresh one rises.
+   - Anything made at a station (a shrimp on the fire, a bar on the anvil, a hide on the bench, a log on the saw, a rune
+     on the slab, herbs in the mortar) shows its main ingredient laid over the finished piece, fading out in T.stages
+     steps as the action runs: raw to cooked, bar to blade, hide to coif.
+   Presentation only: nothing here is saved or changes a roll, and nothing runs in a forecast, time away or a hidden
+   window. */
+(() => {
+const Q = window.DQ || (window.DQ = {});
+const T = {
+  fell: { min: 5, max: 8, fall: .9, settle: .35, stump: 1.4, grow: .8, angle: 86 },
+  crumble: { min: 6, max: 10, shake: .25, fall: .4, gone: .9, grow: .6, drop: .45 },
+  stages: 4
+};
+/* a small seeded hash (FNV-1a) for a whole number in [a, b] */
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const pickInt = (seed, a, b) => a + hash(String(seed)) % (b - a + 1);
+/* how many logs fell this tree (the n-th tree of this activity), how many ores break this rock */
+const fellAt = (key, n) => pickInt('fell|' + key + '|' + n, T.fell.min, T.fell.max);
+const breakAt = (key, n) => pickInt('break|' + key + '|' + n, T.crumble.min, T.crumble.max);
+/* how much of the raw ingredient still shows: stepped, so the piece changes in a few visible stages, never a blur */
+const rawShows = (frac, steps = T.stages) => { const f = Math.max(0, Math.min(1, +frac || 0)); return 1 - Math.min(steps, Math.floor(f * steps)) / steps; };
+/* the ingredient to lay over the finished piece: the one the piece is made from (its raw form, a bar, a hide), else the
+   first consumed input that has a picture */
+const mainInput = (r, D) => { if (!r || !r.in) return null; const ids = Object.keys(r.in).filter(id => D.ITEMS && D.ITEMS[id] && D.ITEMS[id].type !== 'tool');
+  const out = Object.keys(r.out || {})[0] || '';
+  return ids.find(id => id === 'raw_' + out || id.replace(/^raw_/, '') === out) || ids.find(id => /^(raw_|bar_|ore_|log_|hide|leather|herb_|crop_)/.test(id)) || ids[0] || null; };
+/* the felled tree's phase at time t seconds after it began to fall: its angle, the stump left, and the new tree's growth */
+const fallPose = t => { const F = T.fell; if (t < F.fall) { const k = t / F.fall; return { phase: 'fall', angle: F.angle * k * k, fade: 1, grow: 0 }; }
+  const u = t - F.fall; if (u < F.settle) return { phase: 'fall', angle: F.angle, fade: 1 - u / F.settle, grow: 0 };
+  if (u < F.settle + F.stump) return { phase: 'stump', angle: F.angle, fade: 0, grow: 0 };
+  const g = (u - F.settle - F.stump) / F.grow; if (g < 1) return { phase: 'grow', angle: 0, fade: 0, grow: 1 - (1 - g) * (1 - g) };
+  return { phase: 'stand', angle: 0, fade: 0, grow: 1 }; };
+/* the broken rock: a shake, then it slumps and goes; a fresh one rises from the ground */
+const breakPose = t => { const C = T.crumble; if (t < C.shake) return { phase: 'shake', dx: Math.round(Math.sin(t * 90)), sy: 1, fade: 1, grow: 0 };
+  const u = t - C.shake; if (u < C.fall) { const k = u / C.fall; return { phase: 'break', dx: 0, sy: 1 - .55 * k, fade: 1 - k, grow: 0 }; }
+  const v = u - C.fall; if (v < C.gone) return { phase: 'gone', dx: 0, sy: .45, fade: 0, grow: 0 };
+  const g = (v - C.gone) / C.grow; if (g < 1) return { phase: 'grow', dx: 0, sy: 1, fade: 0, grow: 1 - (1 - g) * (1 - g) };
+  return { phase: 'stand', dx: 0, sy: 1, fade: 0, grow: 1 }; };
+const total = { fell: T.fell.fall + T.fell.settle + T.fell.stump + T.fell.grow, crumble: T.crumble.shake + T.crumble.fall + T.crumble.gone + T.crumble.grow };
+Q.WORK_PROGRESS = { T, hash, fellAt, breakAt, rawShows, mainInput, fallPose, breakPose, total };
+if (typeof module !== 'undefined') module.exports = Q.WORK_PROGRESS;
+})();
+
+</script>
+<script>
+/* Idlewick: work shows its progress (polish stage 9; rules and timings in js/work_progress_rules.js). Draws on the live
+   work scene (js/work_rig.js `live`), from state kept here, every frame of the one clock (DQ.frame), so a page redraw in
+   the middle of a fall picks up where it was:
+   - the tree: after its run of logs a copy of its picture topples away from the hero (slow, then fast), the tree itself
+     is cut down to its own stump, and a new one grows in from the base; the notch and chips start again
+   - the rock: after its run of ores it shakes, slumps and goes, and a fresh one rises from the ground
+   - a station's piece: its main ingredient (raw shrimp, a bronze bar, a hide) lies over the finished piece and fades in
+     steps as the action runs, so each cook visibly turns raw to done
+   Under Reduce effects and reduced motion nothing topples or rises and a station's piece shows finished;
+   nothing here runs in a forecast, time away or a hidden window, and nothing is saved. */
+(() => {
+const Q = window.DQ, D = Q.data, P = Q.WORK_PROGRESS;
+if (!Q.workRig || !Q.frame || !P) return;
+const R = () => Q.workRig, now = () => performance.now() / 1000;
+const calm = () => (R().calm ? R().calm() : false);
+const st = { key: null, n: 0, tree: 0, at: 0, t0: -1, kind: null };
+const keyOf = a => (a ? a.kind + ':' + a.id : null);
+const reset = a => Object.assign(st, { key: keyOf(a), kind: a && a.kind, n: 0, tree: 0, at: a ? (a.kind === 'mine' ? P.breakAt(keyOf(a), 0) : P.fellAt(keyOf(a), 0)) : 0, t0: -1 });
+const live = () => { const r = R().live; return r && r.sc && r.sc.isConnected ? r : null; };
+const quiet = () => document.hidden || Q.forecasting || (Q.sim && Q.sim.on);
+/* a real yield: count it toward the fall (wood) or the break (mine) */
+Q.on('workcycle', e => { if (quiet() || !e || !(e.quantity > 0)) return; const r = live(); if (!r || !r.act || e.kind !== r.act.kind || e.id !== r.act.id) return;
+  if (e.kind !== 'wood' && e.kind !== 'mine') return; if (st.key !== keyOf(r.act)) reset(r.act);
+  if (st.t0 >= 0) return; /* already falling: the log lands on the pile, the next tree counts from zero */
+  st.n += e.quantity; if (st.n >= st.at && !calm()) { st.t0 = now(); Q.workScenes && Q.workScenes.resetTarget && Q.workScenes.resetTarget(); wake(); } });
+
+/* ---------- the tree and the rock ---------- */
+/* copies sit beside the picture in its own wrapper, so they share its box */
+const copyOf = (tgt, img, cls) => { const host = img.parentElement; let c = host.querySelector(':scope > img.' + cls); if (!c) { c = img.cloneNode(); c.className = cls; c.removeAttribute('id'); c.alt = ''; c.setAttribute('aria-hidden', 'true'); if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(c); }
+  Object.assign(c.style, { position: 'absolute', left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', maxWidth: 'none', pointerEvents: 'none', imageRendering: 'pixelated' }); return c; };
+const clear = tgt => { if (!tgt) return; tgt.querySelectorAll('img.wp-fall,img.wp-raw').forEach(e => e.remove()); const img = tgt.querySelector('img'); if (img) { img.style.clipPath = ''; img.style.transform = ''; img.style.opacity = ''; img.style.transformOrigin = ''; } };
+const drawTree = (tgt, img, t) => { const p = P.fallPose(t);
+  if (p.phase === 'stand') { clear(tgt); return false; }
+  const c = copyOf(tgt, img, 'wp-fall'); c.style.transformOrigin = '50% 100%'; c.style.transform = `rotate(${p.angle.toFixed(2)}deg)`; c.style.opacity = p.fade.toFixed(3); if (p.fade <= 0) c.style.visibility = 'hidden'; else c.style.visibility = '';
+  /* the stump: the bottom of the tree's own picture */
+  if (p.phase === 'grow') { img.style.clipPath = ''; img.style.transformOrigin = '50% 100%'; img.style.transform = `scale(${(.25 + .75 * p.grow).toFixed(3)})`; img.style.opacity = Math.min(1, p.grow * 1.6).toFixed(3); }
+  else { img.style.clipPath = 'inset(88% 0 0 0)'; img.style.transform = ''; img.style.opacity = ''; }
+  return true; };
+const drawRock = (tgt, img, t) => { const p = P.breakPose(t);
+  if (p.phase === 'stand') { clear(tgt); return false; }
+  const c = copyOf(tgt, img, 'wp-fall'); c.style.transformOrigin = '50% 100%'; c.style.transform = `translateX(${p.dx}px) scale(${(1 + (1 - p.sy) * .35).toFixed(3)},${p.sy.toFixed(3)})`; c.style.opacity = p.fade.toFixed(3);
+  if (p.phase === 'grow') { img.style.transformOrigin = '50% 100%'; img.style.transform = `translateY(${((1 - p.grow) * 40).toFixed(1)}%)`; img.style.opacity = p.grow.toFixed(3); }
+  else { img.style.opacity = '0'; img.style.transform = ''; }
+  return true; };
+
+/* ---------- a station's piece: the ingredient fading as the action runs ---------- */
+const drawPiece = (r, tgt, img) => { const rec = D.RECIPES[r.act.id], inId = P.mainInput(rec, D); if (!inId || !Q.pixelArt || !Q.pixelArt.itemUrl) return false;
+  const c = copyOf(tgt, img, 'wp-raw'); const url = Q.pixelArt.itemUrl(inId); if (url && c.dataset.item !== inId) { c.src = url; c.dataset.item = inId; }
+  const a = Q.act, frac = a && a.dur ? (Date.now() - a.t0) / a.dur : 0; const o = P.rawShows(frac); if (c.style.opacity !== String(o)) c.style.opacity = String(o); return true; };
+
+/* ---------- the clock ---------- */
+let on = false;
+const frame = () => { const r = live(); if (!r || !r.act || quiet()) { on = false; return false; }
+  const tgt = r.sc.querySelector(':scope > .scene-target'), img = tgt && tgt.querySelector('img:not(.wp-fall):not(.wp-raw)'); if (!img) return;
+  if (st.key !== keyOf(r.act)) { clear(tgt); reset(r.act); }
+  /* under Reduce effects the piece shows finished and nothing keeps the clock going */
+  if (calm()) { clear(tgt); st.t0 = -1; on = false; return false; }
+  if (r.act.kind === 'recipe') { if (tgt.classList.contains('on-station')) drawPiece(r, tgt, img); return; }
+  if (st.t0 < 0) return;
+  const t = now() - st.t0, busy = r.act.kind === 'mine' ? drawRock(tgt, img, t) : r.act.kind === 'wood' ? drawTree(tgt, img, t) : false;
+  if (!busy) { st.t0 = -1; st.n = 0; st.tree++; st.at = r.act.kind === 'mine' ? P.breakAt(st.key, st.tree) : P.fellAt(st.key, st.tree); } };
+const wake = () => { if (on) return; on = true; Q.frame.add(frame); };
+Q.on('act', () => wake()); Q.on('workcycle', () => wake());
+const render0 = Q.ui && Q.ui.render; if (render0) Q.ui.render = (...a) => { const x = render0(...a); if (Q.act) wake(); return x; };
+Q.workProgress = { state: () => ({ ...st, falling: st.t0 >= 0 }), wake };
 })();
 
 </script>
