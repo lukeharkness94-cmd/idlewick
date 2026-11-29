@@ -18,6 +18,8 @@ recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,ta
 recipe('inscribe_runes','enchanting',25,{ore_quartz:2,ore_moonstone:1},{rune:60},{xp:90,study:'rune_patterns',note:'An advanced batch unlocked by a practical Scholarship study.'});
 recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
+/* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */
+recipe('cook_bread','cooking',8,{crop_wheat:2},{bread:3},{xp:20,note:'A plain loaf from your own wheat. Bread goes into lures, bait, surveys and more.'});
 recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Kept permanently. Regional surveys finish 25% faster.'});
 recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Kept permanently. Deliberate training gives 20% more bond XP; the cooldown stays unchanged.'});
 recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Kept permanently. Unlocks a saved planting plan for each plot. Choose its next crop with the plot’s plan icon; seeds are spent only when replanting.'});
