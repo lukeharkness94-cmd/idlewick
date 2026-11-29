@@ -82,8 +82,10 @@ birch, maple, magic, palm and gloomwood 15, oak and ash 20, cedar, pine and wind
 Measured from the drawings at the activity scenes' frame (148 px tall, 279 wide beside a 3x hero;
 `DQ.realScaleReport()`):
 
-- **Eclipse roc**: 6 m wants 10.5x of its 32 px drawing; held at 5x by the frame. A 64 x 64 side drawing, at least.
-- **Kraken calf**: a 6 m calf wants 9x; held at 5x by the frame. A long 64 px side drawing.
+- **Done (stage 10, 29 Nov 2026)**: the eclipse roc, kraken calf, polar bear, elephant seal and the fight's big creatures
+  (troll, yeti, cloud giant, sky and magma golems, drake, wyvern, horror, storm elemental) have 64 x 64 side drawings
+  (js/pixel_big_beasts.js); fights and the hunting and capture scenes use them, at half the scale, so their pixels match
+  the hero's. The house hero has a 48 x 64 drawing (js/pixel_hero_fine.js) for the same reason.
 - **Every tree but flax**: 5 to 25 m wants 6x to 30x of its 32 x 48 drawing; the stage holds it at 3x (4x on a tall
   window). A tree needs a drawing as tall as the stage (a trunk and lower crown, cropped at the top) to stand as
   trees do over the hero.

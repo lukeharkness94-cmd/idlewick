@@ -63,7 +63,14 @@ dated line to the history file.
   (routes every art hook; loaded last). Chunky and outlined (owner, 28 Nov;
   docs/pixel-art-style.md): top-left light, five-step ramps with cool shadows and warm lights, sphere-lit round forms,
   each silhouette outlined in its material's darkest colour; the hero and humanoid creatures are chibis with big heads
-  and two-pixel eyes; bosses have 64 × 64 drawings for the combat stage. No image files, AI-generated, traced or
+  and two-pixel eyes; bosses have 64 × 64 drawings for the combat stage. **One pixel size for characters** (owner, 29 Nov:
+  "all creatures, monsters and the main character should use the same pixel count ... I like the count for the
+  creatures"): a figure shown much larger than its drawing gets a bigger drawing rather than bigger pixels. The hero has
+  a 48 × 64 drawing at twice the detail (`js/pixel_hero_fine.js`, front, side and walk, every armour and weapon kind),
+  used where the hero is shown large beside creatures (the house); creatures taller or longer than the hero have 64 × 64
+  side drawings (`js/pixel_big_beasts.js`: troll, yeti, cloud giant, golems, drake, wyvern, horror, storm elemental,
+  elephant seal, polar bear, kraken calf, eclipse roc) used by the fight stage and the hunting and capture scenes, so
+  their pixels match the hero's. No image files, AI-generated, traced or
   recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is the living reference.
 - **Chunky pixels at whole-number scales.** `SMOOTH = false` (pixelart.js) and `HIRES_ON = false` (hires.js) stay off.
   Show every sprite and scene at a whole-number multiple of the size it was drawn; crop rather than shrink or stretch.
@@ -421,8 +428,10 @@ dated line to the history file.
   house"; js/hearth_walk.js `DQ.HEARTH_WALK`, `tests/hearth-walk.cjs`): they walk between the fire, the bookshelf, the
   desk and the chest in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
   few stops (a seeded plan); the room is drawn without them while they walk and they have a layer of their own at the
-  room's scale that takes no clicks, so the hotspots hold no share for them (the fire behind them still takes its poke); under calm they stand
-  by the fire, drawn into the room; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
+  room's scale that takes no clicks, so the hotspots hold no share for them (the fire behind them still takes its poke),
+  drawn at twice the detail (48 × 64, `js/pixel_hero_fine.js`) at half the small hero's 3x so their pixels match the
+  creatures'; a beast in a basket or on the rug whose feet are nearer the viewer covers them (the layer drops behind the
+  beasts' layer); under calm they stand still by the fire on the same layer; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
   scene with walking townsfolk, remembered in `settings.homeView`; automated browsers see the town unless
   `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
   over the fire per boss beaten (dated from `S.trophies`), owned named weapons on a rack, finished museum wings, relics
@@ -597,7 +606,9 @@ dated line to the history file.
   towers (`D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
 - **World events** (`js/world_events.js`): none in the first 15 minutes, 30–60 minutes apart. While someone is playing an
   event opens full-screen with work running behind it; Decide later or Escape keeps it. Events due while idle (5 min) or
-  hidden, and events rolled for time away, wait in `S.inbox` (Activity, Home and Welcome Back count them), never expire,
+  hidden, and events rolled for time away, wait in `S.inbox` (Home lists them as cards, five then "N more on Activity";
+  Activity and Welcome Back count them; owner, 29 Nov), never expire, a chosen one leads on ("Next decision · N left",
+  "Back to <page>"),
   at most three (`DQ.WORLD_CAP`); choices resolve atomically, unaffordable ones show why, fights need the event's town,
   every event has a free choice. Buildings can be damaged, never destroyed; repair is cheap. No spendable reputation.
 - **Away encounters** (plan.js, 21 types): least-seen first, never discarded at capacity, outcomes replace their slot,

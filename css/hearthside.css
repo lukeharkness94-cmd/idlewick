@@ -1728,3 +1728,10 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 .home-decisions .hd-card span{display:grid;min-width:0}
 .home-decisions .hd-card b{font-family:var(--f-ui);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-decisions .hd-card small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+
+/* phones: each fighter stands on its own name-and-health card, so the cards keep one height and both stand on one ground
+   line (stage 10: a boss's health wrapped to two lines and lifted it 27 px above the hero) */
+@media (max-width:860px){
+  #view .encounter-arena .side>.mono{white-space:nowrap;line-height:1.2;min-height:0}
+  #view .encounter-arena .side>.nm{white-space:normal;height:43px;overflow:hidden}
+}

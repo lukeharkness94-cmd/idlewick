@@ -508,3 +508,10 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: stage 9 for the rest of the skills (owner: "carry on"): crafting, runes, enchanting, herbalism, surveys
   and fishing show the piece being worked. The title screen takes the game's lettering (owner: "Use the new font on the
   home load screen too, it still uses the old one"): Jersey 15 for the name and buttons, Vollkorn for sentences.
+- 29 Nov 2026: one pixel size for characters (owner: "my character just walked behind my companions but his feet appeared
+  in front. These characters also look a different resolution ... everything should use the same pixel amount ... I like
+  the count for the creatures"; chosen: a finer hero). The hero gets a 48 x 64 drawing for the house, big creatures get
+  64 x 64 side drawings for fights, hunting and capture, and the house hero passes behind nearer beasts. Decisions waiting
+  are listed on Home and a chosen one leads on to the next or back (owner: "makes sense for these to be visible ... it
+  wasn't easy to get back"). Deaths: a biped or giant crumples instead of falling like a plank, and the stage waits for a
+  slow death to land. Edited in place in AGENTS.md sections 2, 3 and 5.

@@ -117,7 +117,10 @@ const T = {
   /* sizes of the moves, in sprite pixels at the fighter's own drawing (scaled by the tier's amp) */
   gap: { melee: 10, ranged: 26, magic: 24 },
   /* the stage waits this long after the killing blow before it shows the next creature: the death plays out */
-  deathHold: { normal: 1.15, mini: 1.5, boss: 1.9 }
+  deathHold: { normal: 1.15, mini: 1.5, boss: 1.9 },
+  /* and never less than the creature's own death plus a moment lying still (stage 10: a giant's 1.6 s fall was cut off by
+     the 1.15 s hold, so the next one walked in before it lay down) */
+  lie: .5
 };
 const timesOf = (arch, tier = 'normal') => { const a = T.arch[arch] || T.arch.biped, k = T.tier[tier] || T.tier.normal, o = {};
   for (const n in a) o[n] = +(a[n] * (n === 'death' || n === 'land' ? k.death : n === 'breath' ? 1 : k.time)).toFixed(3); return o; };
@@ -203,6 +206,8 @@ const dodgeKeys = (arch, a, block) => {
 };
 /* death to stillness; piv: where it turns (-1 the rear foot, 0 the middle, 1 the front foot); rot in degrees, positive
    tips it backwards (away from the hero) */
+/* seconds the stage holds the next creature back after a death: the tier's hold, or the death itself and a beat lying still */
+const holdFor = (tier, times) => Math.max(T.deathHold[tier] || T.deathHold.normal, ((times && times.death) || 0) + T.lie);
 const deathKeys = (arch, a, land, H = 0) => {
   const L = land;
   switch (arch) {
@@ -215,9 +220,11 @@ const deathKeys = (arch, a, land, H = 0) => {
     case 'plant': return [[0, { flash: 1 }], [.15, { lean: -3, flash: .3 }, 'out'], [.3, { lean: 2, flash: 0 }, 'io'], [L, { rot: 90, piv: -1, lean: 0 }, 'in3'], [L + .06, { rot: 82 }, 'out'], [L + .14, { rot: 90 }, 'in'], [1, { rot: 90, tint: .35 }, 'io']];
     case 'spirit': return [[0, { flash: 1, y: H }], [.15, { y: H + 3, flash: .6 }, 'out'], [.85, { dissolve: 1, y: H + 8, alpha: .9, flash: 0 }, 'in'], [1, { dissolve: 1, alpha: 0, y: H + 10 }, 'io']];
     case 'swarm': return [[0, { flash: 1 }], [.12, { y: 6, flash: .3 }, 'out'], [L, { y: 0, flip: 1, flash: 0, legs: 2 }, 'in'], [L + .08, { legs: -2 }, 'lin'], [L + .16, { legs: 1.5 }, 'lin'], [.62, { legs: 0, scatter: 0 }, 'lin'], [1, { scatter: 1, alpha: 0 }, 'in']];
-    case 'giant': return [[0, { flash: 1 }], [.14, { x: -3, lean: -3, flash: .3 }, 'out'], [.4, { x: -1, kneel: .45, lean: 2, legs: -1.2, flash: 0 }, 'io'], [.52, { kneel: .48, lean: 1, tint: .05 }, 'hold'], [L, { rot: 90, piv: -1, kneel: .3, lean: 0 }, 'in3'], [L + .06, { rot: 85, y: 1.5 }, 'out'], [L + .12, { rot: 90, y: 0 }, 'in'], [1, { rot: 90, tint: .3, shadow: 1.3 }, 'io']];
-    /* a biped: staggered back, the knees give, then it goes over backwards */
-    default: return [[0, { flash: 1 }], [.14, { x: -2, lean: -3, flash: .3 }, 'out'], [.34, { kneel: .42, legs: -1, lean: 1.5, flash: 0 }, 'io'], [L, { rot: 90, piv: -1, kneel: .3, lean: 0 }, 'in3'], [L + .07, { rot: 84, y: 1 }, 'out'], [L + .14, { rot: 90, y: 0 }, 'in'], [1, { rot: 90, tint: .3, shadow: 1.2 }, 'io']];
+    /* a giant and a biped crumple rather than topple like a plank (stage 10, owner, 29 Nov 2026: "lying-down death poses"):
+       the knees fold and stay folded, the body goes over backwards a little short of flat (the bent legs hold it up), the
+       head lolls back, the arm flops out, and the body settles a touch squashed into the ground */
+    case 'giant': return [[0, { flash: 1 }], [.14, { x: -3, lean: -3, flash: .3 }, 'out'], [.4, { x: -1, kneel: .55, lean: 2.5, legs: -1.2, hy: 1, arm: 16, flash: 0 }, 'io'], [.52, { kneel: .6, lean: 1.5, tint: .05 }, 'hold'], [L, { rot: 82, piv: -1, kneel: .72, lean: -2, hy: 2.5, arm: 40, sy: .94 }, 'in3'], [L + .06, { rot: 76, y: 1.5, arm: 48 }, 'out'], [L + .12, { rot: 82, y: 0, arm: 40 }, 'in'], [1, { rot: 82, kneel: .72, lean: -2, hy: 3, arm: 40, sy: .92, tint: .3, shadow: 1.3 }, 'io']];
+    default: return [[0, { flash: 1 }], [.14, { x: -2, lean: -3, flash: .3 }, 'out'], [.34, { kneel: .55, legs: -1, lean: 2, hy: 1, arm: 18, flash: 0 }, 'io'], [L, { rot: 84, piv: -1, kneel: .7, lean: -2, hy: 2.5, arm: 40, sy: .94 }, 'in3'], [L + .07, { rot: 78, y: 1, arm: 46 }, 'out'], [L + .14, { rot: 84, y: 0, arm: 38 }, 'in'], [1, { rot: 84, kneel: .7, lean: -2, hy: 3, arm: 38, sy: .92, tint: .3, shadow: 1.2 }, 'io']];
   }
 };
 const approachKeys = (arch, from) => {
@@ -364,6 +371,6 @@ const plan = (side, text, kind = '', delay = 0, ctx = {}) => {
    decides crits and kills, this only turns its tier into how far the body is pushed */
 const hitWeight = tier => ({ normal: 1, big: 1.5, crit: 2, kill: 2.4, boss: 2.4 }[tier] || 1);
 
-DQ.COMBAT_MOTION = { CLOSE, closeUp, ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
+DQ.COMBAT_MOTION = { CLOSE, closeUp, holdFor, ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
   heroMove, heroPose, heroStill, heroImpact, heroLen, READY, plan, hitWeight, keyed, wob, attackClock, CONTACT };
 })();

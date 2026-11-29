@@ -47,6 +47,9 @@ const fitScene = sc => {
   const kind = sc.dataset.kind, k = KINDS[kind]; if (!k) return;
   const tgt = sc.querySelector(':scope > .scene-target'), img = tgt && tgt.querySelector('img'); if (!img || tgt.classList.contains('on-station')) return;
   const id = sc.dataset.task, W = sc.offsetWidth || 450;
+  /* a big creature with a 64 x 64 side drawing (js/pixel_big_beasts.js) stands in it, at half the scale, so its pixels
+     match the hero's (owner, 29 Nov 2026) */
+  if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big) { img.src = big; delete img.dataset.realScale; } }
   const r = Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
   if (!r) return;
   /* a big beast stands back from the hero rather than in them: the hero stands `stand` district px left of the middle

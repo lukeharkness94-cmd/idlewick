@@ -405,7 +405,7 @@ Q.on('slain', () => {
   if (!live() || !ensure() || !F.foe.el) return;
   const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact > n - 1500 ? M.lastHeroImpact : n), tm = f.times || CM.timesOf(f.arch, f.tier);
   f.queue = f.queue.filter(q => q.at < when - 1); schedule(f, 'death', when, { revive: true, blend: 0 });
-  f.deadUntil = when + (T.deathHold[f.tier] || T.deathHold.normal) * 1000; f.diedAt = when;
+  f.deadUntil = when + CM.holdFor(f.tier, tm) * 1000; f.diedAt = when;
   UI.deathHold = Math.max(UI.deathHold || 0, f.deadUntil);
   if (tm.land > 0) quietSfx('fall', when + tm.land * 1000);
   later(when + tm.land * 1000, () => { const c = foeGround(); if (c && f.arch !== 'spirit' && f.arch !== 'swarm') burst(...toFx(c[0], c[1] - 2), ['#c8b898', '#8a7a60'], f.tier === 'boss' ? 14 : 7, { speed: f.tier === 'boss' ? 46 : 30, dir: -Math.PI / 2, spread: 3, g: 100, life: .55 }); });
@@ -438,7 +438,7 @@ Q.stopAct = (...a) => {
   const r = stop0(...a); if (!on) return r;
   const n = pnow();
   if (dead) { const when = Math.max(n, M.foeImpactAt); schedule(F.hero, 'defeat', when, { revive: false }); UI.stageOutroUntil = when + (T.hero.defeat + .35) * 1000; quietSfx('fall', when + T.hero.defeatLand * 1000); }
-  else if (won) UI.stageOutroUntil = Math.max(n, M.lastHeroImpact) + (T.deathHold[F.foe.tier] || 1.2) * 1000;
+  else if (won) UI.stageOutroUntil = Math.max(n, M.lastHeroImpact) + CM.holdFor(F.foe.tier, F.foe.times || CM.timesOf(F.foe.arch, F.foe.tier)) * 1000;
   else if (fled) { begin(F.hero, 'retreat', n, { from: 14 }); UI.stageOutroUntil = n + T.hero.retreat * 1000 + 120; }
   if (UI.stageOutroUntil > n) { UI.deathHold = Math.max(UI.deathHold || 0, UI.stageOutroUntil); setTimeout(() => { if (UI.view === 'combat' && UI.updateEncounter) UI.updateEncounter(); }, UI.stageOutroUntil - n + 30); wake(); }
   return r;
