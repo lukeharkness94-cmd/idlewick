@@ -64,7 +64,7 @@
   :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):not(:disabled,.locked):hover{box-shadow:var(--act-lift-hi)!important;translate:0 -1px}
   html.calm :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):hover{translate:none}
   :is(#topnav .tnav,#pagebar :is(button,[data-do]),#combatnav :is(button,[data-do]),#skilldock .dk,#dock .dk,.cg-tile,#hud :is(.iconb,.packchip,.h-hero),[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily]):is(.on,.selected,.active,.current,.here,[aria-selected=true],[aria-pressed=true],[aria-current=page]){
-    background:var(--nav-on)!important;color:var(--nav-ink,var(--ink))!important;box-shadow:0 0 0 2px #2a1a06,inset 0 2px 0 #f6d47a,inset 0 -3px 0 #6a4614,0 4px 0 2px rgba(0,0,0,.3)!important}
+    background:var(--nav-on)!important;color:var(--nav-ink,var(--ink))!important;box-shadow:var(--sel-ring)!important}
 
   /* ---------- every other control floats: no outline, a raised fill and a soft shadow ----------
      (owner, 27 Nov 2026: "we can just either make it float on over or have a slight backdrop so its obvious it's
@@ -244,19 +244,17 @@
   /* stone: Queue, Manage, Sell 1, Bank all, filters and the in-panel tab rows (reference d) */
   :root[data-theme="dark"] :is(.btn,.tabs>button,.tabs>[role=tab]):not(#hud *,#pagebar *,#skilldock *,#dock *,#rail *,#title *,[data-do=shopcategory],[data-do=toolfamily],.tool-families>*,.shop-categories>*,.primary,.task-primary,.danger,.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page]){
     --act-fill:var(--stone);--mute:#1f2a33;--ink:var(--stone-ink);color:var(--stone-ink)!important;text-shadow:0 1px 0 rgba(255,255,255,.28)!important;
-    --act-lift:0 0 0 2px var(--stone-rim),inset 0 2px 0 var(--stone-hi),inset 0 -3px 0 var(--stone-lo),0 4px 0 2px rgba(0,0,0,.3);
-    --act-lift-hi:0 0 0 2px var(--stone-rim),inset 0 2px 0 #e6ecf1,inset 0 -3px 0 var(--stone-lo),0 5px 0 2px rgba(0,0,0,.3);
-    --act-press:0 0 0 2px var(--stone-rim),inset 0 2px 0 var(--stone-lo),inset 0 -1px 0 var(--stone-hi);
+    --act-lift:var(--stone-lift);--act-lift-hi:var(--stone-lift-hi);--act-press:var(--stone-press);
     background:var(--stone)!important}
   :root[data-theme="dark"] :is(.btn,.tabs>button,.tabs>[role=tab]):not(#hud *,#pagebar *,#skilldock *,#dock *,#rail *,#title *,[data-do=shopcategory],[data-do=toolfamily],.tool-families>*,.shop-categories>*,.primary,.task-primary,.danger,.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page]):disabled{background:#56606a!important;color:#e8ecef!important;text-shadow:none!important}
   :root[data-theme="dark"] :is(.btn,.tabs>button,.tabs>[role=tab]):not(#hud *,#pagebar *,#skilldock *,#dock *,#rail *,#title *,[data-do=shopcategory],[data-do=toolfamily],.tool-families>*,.shop-categories>*,.primary,.task-primary,.danger,.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page]) :is(.ic,.pxi,img){filter:drop-shadow(0 1px 0 rgba(255,255,255,.25))}
   /* selected and current: brass, dark lettering (as the page you're on) */
   :root[data-theme="dark"] .btn:is(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true]):not(#hud *,#skilldock *,#dock *,.primary,.task-primary,.danger,[role=switch],.tog){
     --mute:#2e1f08;--ink:var(--nav-ink);background:var(--nav-on)!important;color:var(--nav-ink)!important;text-shadow:0 1px 0 rgba(255,230,160,.35)!important;
-    box-shadow:0 0 0 2px #2a1a06,inset 0 2px 0 #f6d47a,inset 0 -3px 0 #6a4614,0 4px 0 2px rgba(0,0,0,.3)!important}
+    box-shadow:var(--sel-ring)!important}
   /* danger: a red bevel */
   :root[data-theme="dark"] :is(.btn,button).danger:not(:disabled){background:var(--danger)!important;color:var(--danger-ink)!important;text-shadow:0 1px 0 rgba(0,0,0,.4)!important;
-    box-shadow:0 0 0 2px #1e0806,inset 0 2px 0 var(--danger-hi),inset 0 -3px 0 var(--danger-lo),0 4px 0 2px rgba(0,0,0,.3)!important}
+    box-shadow:var(--act-lift)!important}
 
   /* slot cells (css/hearthside.css): a selected slot keeps its tan and its category frame under a brass bevel */
   :root[data-theme="dark"] :is(button.slot,button.eq):is(.sel,.on,.selected){background-color:var(--slot)!important;
@@ -273,18 +271,52 @@
   @media (min-width:861px){
     :root[data-theme="dark"] #hud .topnav{justify-content:center!important;gap:0!important}
     :root[data-theme="dark"] #hud .topnav>.tnav{border-radius:0!important;margin:0!important;padding:0 var(--sign-pad,24px)!important;height:52px!important;min-height:52px!important;
-      font-size:15px!important;letter-spacing:.08em!important;gap:9px!important;background-color:#5a4632;
-      background-image:linear-gradient(180deg,rgba(255,236,200,.06),transparent 55%,rgba(0,0,0,.12))!important;
-      box-shadow:0 0 0 2px var(--px-rim),inset 0 2px 0 #7f6750,inset 0 -3px 0 #281d16,inset -2px 0 0 #1a120e,0 5px 0 2px rgba(0,0,0,.3)!important}
-    :root[data-theme="dark"] #hud .topnav>.tnav:first-child{border-radius:4px 0 0 4px!important}
-    :root[data-theme="dark"] #hud .topnav>.tnav:last-child{border-radius:0 4px 4px 0!important;box-shadow:0 0 0 2px var(--px-rim),inset 0 2px 0 #7f6750,inset 0 -3px 0 #281d16,0 5px 0 2px rgba(0,0,0,.3)!important}
-    :root[data-theme="dark"] #hud .topnav>.tnav:not(.on,.lw-press):hover{background-color:#6a5440;translate:none!important}
-    :root[data-theme="dark"] #hud .topnav>.tnav.on{background-color:var(--nav-on)!important;background-image:linear-gradient(180deg,rgba(255,240,190,.18),transparent 55%,rgba(0,0,0,.1))!important;color:var(--nav-ink)!important;
-      box-shadow:0 0 0 2px #2a1a06,inset 0 2px 0 #f6d47a,inset 0 -3px 0 #6a4a14,0 5px 0 2px rgba(0,0,0,.3)!important}
+      font-size:15px!important;letter-spacing:.08em!important;gap:9px!important;background-color:var(--sign-fill);color:var(--sign-ink)!important;
+      background-image:none!important;box-shadow:var(--sign-lift),inset -2px 0 0 var(--px-rim)!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav:first-child{border-radius:var(--r-act) 0 0 var(--r-act)!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav:last-child{border-radius:0 var(--r-act) var(--r-act) 0!important;box-shadow:var(--sign-lift)!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav:not(.on,.lw-press):hover{background-color:var(--sign-fill-hi);translate:none!important}
+    :root[data-theme="dark"] #hud .topnav>.tnav.on{background-color:var(--nav-on)!important;background-image:none!important;color:var(--nav-ink)!important;
+      box-shadow:var(--sign-lift),inset -2px 0 0 var(--px-rim)!important}
     :root[data-theme="dark"] #hud .topnav>.tnav.on:not(.lw-press){translate:none!important}
     :root[data-theme="dark"] #hud .topnav>.tnav .ic{width:32px!important;height:32px!important} /* the 16px icons at 2x (a whole multiple) */
     :root[data-theme="dark"] #hud .topnav>.tnav.lw-press.lw-press{translate:0 1px!important} /* the sign's segments never lift on hover; held, they sink like every control */
     html.lw-1600 #hud .topnav>.tnav{--sign-pad:16px}
     html.lw-1300 #hud .topnav>.tnav{--sign-pad:11px}
   }
+}
+
+/* ===================== Oak and parchment, storybook shapes (owner, 29 Nov 2026; tokens in css/hearthside.css) =====
+   Controls are painted parchment (--act-fill) in an inked outline with a solid drop, so their lettering is dark ink:
+   the colour tokens are re-pointed on the control (--ctl-ink), and what sits inside it (counts, small labels) follows.
+   The main action (green), danger (red), selected and current (brass) set their own ink; scene hotspots keep the
+   scene's look. */
+@layer shape {
+  :root[data-theme="dark"] :where(button,[data-do],[role=button],[role=tab],[role=switch],a.btn,.btn,.tab,.stab):not(:where(.primary,.danger,.task-primary,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *)){
+    --ink:var(--ctl-ink);--mute:var(--ctl-mute);--brass:#8a5a12;--good:#2f6a26;--bad:#9a2f22;color:var(--ctl-ink)!important;text-shadow:none!important}
+  /* every control wears the parchment paint, whatever wood its older rule gave it; selected and current wear brass;
+     the ones whose colour means something keep it (item slots, the main action, danger, HUD icons, toggles' tracks) */
+  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):not(:where(.primary,.danger,.task-primary,.slot,.eq,.need-tile,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.bellb,.pinchip,.ps-ready,.food-tile.low,.tog-track,.swatch,.portrait,.qp-cell,.map-pin,[style*="--cat"],.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true],:disabled)){
+    background-color:var(--act-fill)!important;background-image:none!important}
+  :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]):not(:where(.primary,.danger,.task-primary,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,svg *,#title *,#hud .iconb,#hud .h-hero,[role=switch],.tog)){
+    background-color:var(--nav-on)!important;background-image:none!important;--ink:var(--nav-ink);--mute:#3a2810;color:var(--nav-ink)!important}
+  /* a chosen card stays parchment, brighter, in a brass ring (a whole card in brass was too loud) */
+  :root[data-theme="dark"] :is(.illustrated-card,.catalogue-card,.shop-card,.gt,.qrow,.guild-row):is(.selected,.sel,.on,.active,[aria-pressed=true],[aria-current=true]){
+    background-color:#f8ecc8!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important;
+    box-shadow:0 0 0 2px var(--px-rim),0 0 0 6px var(--nav-on),0 0 0 8px var(--px-rim),0 6px 0 6px var(--px-rim)!important}
+  /* text fields are paper you write on: parchment with dark ink */
+  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search){background-color:#f6ead0!important;color:var(--ctl-ink)!important;caret-color:var(--ctl-ink)}
+  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search)::placeholder{color:#7a6448}
+  /* toggles are controls, not choices: parchment even when on (the track shows the state) */
+  :root[data-theme="dark"] :is(.tog,.filter-toggle,[role=switch]):not(:disabled){background-color:var(--act-fill)!important;background-image:none!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important}
+  /* small badges on the HUD and tabs: brass with dark ink */
+  :root[data-theme="dark"] :is(#hud .h-lv,.belldot,.notice-badge,.state.new,.bundle-indicator){background-color:var(--nav-on)!important;color:var(--nav-ink)!important;text-shadow:none!important}
+  /* stack counts on tan item slots: dark ink with a light lip (cream on tan was 3:1) */
+  :root[data-theme="dark"] :is(.slot,.eq) .n{color:var(--slot-ink)!important;text-shadow:0 1px 0 rgba(255,240,210,.55)!important}
+  /* on brass, green reads as a deep green */
+  :root[data-theme="dark"] :where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-current=page]){--good:#1d4716}
+  /* level figures in a skill's own colour: ink on parchment controls, cream on the oak */
+  :root[data-theme="dark"] :is(button,[data-do]) b.mono[style*="color"],:root[data-theme="dark"] :is(.skrow,.ss-cl) :is(b,.mono){color:var(--ctl-ink)!important}
+  :root[data-theme="dark"] .sk-lv,:root[data-theme="dark"] .towninfo h2{color:var(--ink)!important}
+  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq){background-color:#f6ead0!important}
 }

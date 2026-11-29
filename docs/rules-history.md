@@ -488,3 +488,10 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   polish sound and the worst-case mixer stack below -1 dBFS) and tests/polish-calm.cjs (nothing of the polish moves
   or keeps the frame clock under calm or reduced motion). Under Reduce effects life.js and pokes.js now let the clock go
   once their pictures stand still. Named in the Polish pass rule (AGENTS.md section 2) and section 6.
+- 29 Nov 2026: oak and parchment with storybook shapes (owner, after four style directions were shown on the real game:
+  "I like the style ethos of storybook but the oak and parchment workshop look. So the button style from storybook but
+  the colour palette from oak and parchment workshop"; earlier "there's still a lot of darkness to the UI" and "I want
+  them to be more varied than that - I'm talking a whole new palette, not just a colour change - maybe even a style
+  change"). Replaces the 28 Nov bevelled dark-wood pixel frames: honey-oak boards in ink outlines on a night-blue page,
+  parchment content with re-pointed ink, flat parchment-painted controls with an ink ring and a solid drop, rounded
+  corners, ribbon title tabs. Edited in place in AGENTS.md section 2; tests/shape-rule.cjs reads the new frame.

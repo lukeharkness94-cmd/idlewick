@@ -126,7 +126,7 @@ dated line to the history file.
   the area's own scene (two per region, keyed like `saltmere:1`); a new area needs a recipe there.
 - **One theme: dark** (owner, 28 Nov: "I only want the dark theme"). There is no light theme, theme setting, picker or
   shortcut; `DQ.applyTheme` always sets `data-theme="dark"` and drops an old save's choice. Don't add theme variants.
-- **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now dark and pixel-framed; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
+- **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now honey oak and parchment with storybook shapes; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
   Lettering (owner, 28 Nov): the default is pixel labels in Jersey 15 and every sentence you read in Vollkorn (18.5px body), desktop and phone alike; Terminal (Jersey 15 + VT323), Classic
   (Cinzel + Alegreya Sans), Storybook, Adventurer and Original stay in Settings. Labels take the pixel face Jersey 15
   (owner, 28 Nov: "use those examples i've given as well to decide if we need to use a different font ... choose
@@ -145,35 +145,38 @@ dated line to the history file.
   desktop. A quest ready to hand in carries a wax seal. Use the `--f-display/--f-body/--f-ui/--f-mono` variables, never
   a hard-coded family.
   Type: 16.5px body, 16px buttons, 14px meta; nothing visible under 13px in the design.
-- **Pixel frames and materials by role** (owner, 28 Nov, from the owner's reference GUIs: frames over the 26-27 Nov "no
-  lines" rule, then "the dark brown backgrounds do all feel just a tad too dark" and "there's just a lot of the SAME
-  brown across the UI - use the examples I've given"): the page ground stays near-black and each job has its own
-  material, all from tokens in css/hearthside.css (Pixel frames, then Materials by role), never per-page skins.
-  **Wood** (one step lighter than before, `--panel` #36291f): panels in a frame (a near-black rim, a lit top-left bevel,
-  a shaded lower edge, brass pins in the corners, a fine plank grain; `--paper-edge`, `--paper-lift`, `--px-pin`), a
-  panel inside a panel is a sunk well; navigation (rail rows, page tabs, choice cards, quest rows) is wood too.
-  **Title tabs**: a top-level panel's main heading (`.phead h2`, its own h1/h2, pop-up titles, Combat's Your fighter)
-  sits on a tab in its hub's colour (`--hub-tab` from `body[data-hub]`: Home brass `--tab-home`, Skills moss, Combat
-  deep red, Quests ink blue, Town slate teal, Journal plum, Hero rust leather), cream lettering, a notched rim and brass
-  pins, lifted onto the frame's top edge when it heads the panel; headings inside panels stay plain. **Parchment**
-  (`--parch` #efe2c2 with a grain, ink `--parch-ink` 12:1, secondary `--parch-mute` 5.5:1, links 5.8:1): where you read
-  sentences (quest story and detail `.journal-reading`, item details `.detail-info`, help `.help-read` and first-visit
-  guides, field guide ladders, letters, tooltips) a cream inset with a sunk bevel; the colour tokens are re-pointed
-  inside so chips, ticks and counts take ink colours. **Slot cells**: item and material grids (backpack, bank, shop
-  needs, recipe inputs) and the paper doll's slots are tan cells (`--slot`, lit top, dark lip) framed in the item's
-  **category colour** (`D.ITEM_CAT` in js/item_category.js stamps `data-cat`: weapons orange, armour gold, jewellery
-  and gems purple, tools blue, food and seeds green, potions teal, materials neutral; `tests/item-category.cjs`);
-  selection is a brass bevel on top; rarity is unchanged; the doll's figure stands in a sunk dark well. **Buttons by
-  role**, each a raised bevel in its own colour drawn with box-shadow (no border or CSS outline) and the pixel corner
-  `--r-act` (3px): the main action green (`.primary`), everyday secondary actions pale stone (`.btn` and in-panel tab
-  rows: Queue, Manage, Sell 1, Bank all, filters; `--stone`, slate lettering), selected and current brass (`--nav-on`,
-  `--sel-bevel`, dark lettering), danger red (`--danger`); disabled sits flat. A material re-points `--act-fill` and
-  `--act-lift` on the control, so `css/shape.css` (linked last, one `@layer shape`) still draws and presses it.
-  **Stat rows** (gear bonuses, item comparisons) alternate faint bands with green gain and red loss chips. Labels,
-  chips, badges and counts stay flat tinted fills (`--r-info`). Bars are troughs with brass end caps. Circles only for
-  round things you don't click (pips, dots). Pixel-scene hotspots (Village sites and their colour-only signs, tower
-  rooms, the SVG map, the creature on the combat stage) glow or tint instead, and drawn scene art keeps its pixel-art
-  outlines. `tests/shape-rule.cjs` checks every page, a fight and the pop-ups; text on every material meets WCAG AA.
+- **Oak and parchment, storybook shapes** (owner, 29 Nov: "I like the style ethos of storybook but the oak and
+  parchment workshop look. So the button style from storybook but the colour palette from oak and parchment workshop";
+  chosen from four directions over the 28 Nov bevelled dark wood): all from tokens in css/hearthside.css (Oak and
+  parchment, then Materials by role), never per-page skins. **The page** is a night blue (`--page`) under the panels.
+  **Oak** (`--panel` #6e4c2d, a plank grain): panels, the rail and the top bar are honey-oak boards in a thick ink
+  outline with a solid drop (`--paper-lift`), rounded `--r-panel` (14px), no bevel or pins; cream lettering on oak.
+  **Parchment** (`--px-well` #eadcb8): a panel inside a panel, item-use lists and the reading insets (quest story and
+  detail `.journal-reading`, item details `.detail-info`, help and first-visit guides, field guide ladders, letters,
+  tooltips; `--parch` with a grain) are parchment with a sunk edge, their colour tokens (`--ink`, `--mute`, `--brass`,
+  `--good`, `--bad`) re-pointed to dark ink inside so whatever sits in them reads without its own rule (ink 12:1).
+  **Controls** are storybook buttons: a flat painted fill in an inked outline with a solid drop below it (`--act-lift`:
+  a 2px ink ring and a 3px ink drop; hover lifts the drop, press loses it), rounded `--r-act` (10px), no bevel; every
+  button, tab, rail row, choice card, quest row and guide entry is painted parchment (`--act-fill`) with dark ink
+  (`--ctl-ink`, re-pointed on the control), whatever wood an older rule gave it (css/shape.css, end). Selected and
+  current are brass (`--nav-on`, dark ink); a chosen card stays bright parchment inside a brass ring. The main action is
+  sage green (`--go`, dark ink), everyday secondary actions pale stone (`--stone`, flat), danger red (`--danger`); toggles
+  stay parchment when on (the track shows the state); disabled sits flat. Locked pictures on parchment are a soft ink
+  silhouette. **Title tabs** are ribbons: a top-level panel's main heading (`.phead h2`, its own h1/h2, pop-up titles,
+  Combat's Your fighter) in its hub's colour (`--hub-tab` from `body[data-hub]`: Home brass, Skills moss, Combat deep
+  red, Quests ink blue, Town slate teal, Journal plum, Hero rust leather), cream lettering, rounded 6px, an ink outline
+  drawn with offset shadows and a drop, lifted onto the frame's top edge when it heads the panel. **Sunken fills**
+  (toggle tracks, inputs, small item chips, quest boxes) are deep oak (`--ground`, no longer the page colour).
+  **Slot cells**: item and material grids (backpack, bank, shop needs, recipe inputs) and the paper doll's slots are tan
+  cells (`--slot`) framed in the item's **category colour** (`D.ITEM_CAT` in js/item_category.js stamps `data-cat`:
+  weapons orange, armour gold, jewellery and gems purple, tools blue, food and seeds green, potions teal, materials
+  neutral; `tests/item-category.cjs`), stack counts in dark ink; selection is brass on top; rarity is unchanged; the
+  doll's figure stands in a sunk dark well. **Stat rows** (gear bonuses, item comparisons) alternate faint bands with
+  green gain and red loss chips. Labels, chips, badges and counts stay flat tinted fills (`--r-info`, 8px); HUD and tab
+  badges are brass with dark ink. Bars are troughs with brass end caps. Circles only for round things you don't click
+  (pips, dots). Pixel-scene hotspots (Village sites and their colour-only signs, tower rooms, the SVG map, the creature on
+  the combat stage) glow or tint instead, and drawn scene art keeps its pixel-art outlines. `tests/shape-rule.cjs`
+  checks every page, a fight and the pop-ups; text on every material meets WCAG AA (4.5:1, large text 3:1).
   Controls press (owner, 27 Nov): held by pointer, Enter or Space they sink 1px with a softer shadow and spring back on
   release (`.lw-press`/`.lw-release`, js/ui_feel.js); a drag or scroll lets go; no shrink-on-press.
 - **Motion** (`js/finish.js`, Finish layer in css/style.css): browser timelines at native refresh, elapsed-time motion,
@@ -319,9 +322,9 @@ dated line to the history file.
   Quests, Town (projects, shop, house, workers, map), Shop and Journal (field guide, collection, achievements, museum, skill
   levels, mastery, story); Skills is not in it on desktop because the left rail lists every skill (owner, 28 Nov: "we
   don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
-  in the bottom bar. On desktop the five sit in one joined wooden signboard centred in the top bar (owner, 28 Nov: "the
-  top menu could be more nicely presented", style A): segments touch with a dark divider between each, 32px icons (the
-  16px icons at 2x), 52px tall, the outer ends rounded 4px, the page you're on brass; the HUD's other parts keep their
+  in the bottom bar. On desktop the five sit in one joined signboard centred in the top bar (owner, 28 Nov: "the
+  top menu could be more nicely presented", style A): parchment segments touch with an ink divider between each, 32px
+  icons (the 16px icons at 2x), 52px tall, the outer ends rounded like every control (`--r-act`), the page you're on brass; the HUD's other parts keep their
   places (css/shape.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. Hero is the
   portrait: backpack and equipment, tools, bank, settings. Exploration sits with the skills. A menu shows a dot only for
   something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. Phones

@@ -13,11 +13,11 @@
 body[data-town=willowbrook]{--town:#82b957} body[data-town=saltmere]{--town:#4fb3c8} body[data-town=ironpeak]{--town:#a7b4c0} body[data-town=gloomfen]{--town:#9b87e0} body[data-town=emberfall]{--town:#e8703a}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background-color:var(--ground);
+body{margin:0;background-color:var(--page,var(--ground));
   background-image:radial-gradient(1100px 560px at 88% -8%,color-mix(in srgb,var(--town) 16%,transparent),transparent 62%),radial-gradient(900px 520px at -6% 104%,#3b2b1455,transparent 60%);
   background-attachment:fixed;color:var(--ink);font:400 17px/1.45 var(--f-body);-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));transition:background-image .6s}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ground)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--page,var(--ground))}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
@@ -2650,7 +2650,9 @@ body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:500}
    see-through so the scene shows around and beneath them. */
 :root{--backdrop-wash:rgba(8,12,16,.32)}
 html.has-backdrop,html.has-backdrop body{background:linear-gradient(var(--backdrop-wash),var(--backdrop-wash)),var(--backdrop) center bottom/cover fixed no-repeat,var(--ground,#0f1418)!important;image-rendering:pixelated}
-html.has-backdrop #app :is(.panel,.hud),html.has-backdrop .sidebar :is(.dk,.now,.combat-entry){background-color:color-mix(in srgb,var(--panel) 88%,transparent)!important}
+/* over the page backdrop the oak boards are a touch see-through; what sits inside them (parchment wells, rail rows,
+   controls) keeps its own paint (owner, 29 Nov 2026: oak and parchment) */
+html.has-backdrop #app :is(.panel:not(.panel .panel,button,[data-do]),.hud){background-color:color-mix(in srgb,var(--panel) 88%,transparent)!important}
 html.has-backdrop #app .panel :is(.panel,.illustrated-card){background-color:color-mix(in srgb,var(--panel2) 92%,transparent)}
 .bd-opts{display:flex;gap:12px;flex-wrap:wrap}
 .bd-opt{display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);cursor:pointer;font:600 15px var(--f-ui)}

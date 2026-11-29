@@ -1,10 +1,10 @@
-/* node tests/shape-rule.cjs: the pixel frame rule (owner, 28 Nov 2026: bevelled pixel frames, from the reference GUI;
-   replaces the 26-27 Nov "no lines, 8px floating controls" rule). Checked on every page, in a fight and in the common
+/* node tests/shape-rule.cjs: the frame rule (owner, 29 Nov 2026: oak and parchment with storybook shapes; replaces the
+   28 Nov bevelled pixel frames, which replaced the 26-27 Nov "no lines, 8px floating controls" rule). Checked on every page, in a fight and in the common
    pop-ups, in the dark theme at 1440 x 900. Needs the preview server.
    S1  anything you can click (button, [data-do], [role=button], [role=tab], [role=switch], a[href], text fields) wider
-       than 20px has the pixel corner (--r-act, 3px, all four corners; the desktop top bar's joined signboard is square
-       where its segments meet and 4px at its ends), no CSS outline and no border lines, and carries its bevel: a
-       box-shadow with a lit or shaded inset edge (a disabled control may sit flat)
+       than 20px has the rounded corner (--r-act, 10px, all four corners; the desktop top bar's joined signboard is square
+       where its segments meet and rounded at its ends), no CSS outline and no border lines, and carries its frame: an
+       inked ring with a solid drop in box-shadow, or an inset bevel (a disabled control may sit flat)
    S2  only panels are framed (.panel, the rail, the top bar, the tooltip card: a rim and bevel drawn with box-shadow); anything else you
        can't click (labels, chips, badges, counts, tags) draws no line round itself: no border on three or more sides,
        no outline, no box-shadow ring; the same for ::before and ::after
@@ -86,13 +86,14 @@ const MODALS = {
             /* the desktop top bar is one joined signboard (owner, 28 Nov 2026, style A): its segments touch, square where
                they meet and rounded 4px only on the sign's outer ends */
             const sign = e.matches('#hud .topnav > .tnav') && innerWidth > 860;
-            const okR = sign ? rad.every(v => v === '0px' || v === '4px') : rad.every(v => v === R_ACT);
+            const okR = sign ? rad.every(v => v === '0px' || v === '4px' || v === R_ACT) : rad.every(v => v === R_ACT);
             let okB, why;
             { /* navigation floats too (owner, 27 Nov 2026: "get rid of all the borders around the menu items") */
-              /* the pixel bevel (owner, 28 Nov 2026): a lit or shaded inset edge in the control's own box-shadow */
+              /* the control's frame (owner, 29 Nov 2026, oak and parchment with storybook shapes): an inked outline drawn
+                 as a box-shadow ring with a solid drop below it, or a lit or shaded inset edge where a bevel remains */
               const lined = sides(cs) > 0 || outline(cs);
-              const bevel = /inset/.test(cs.boxShadow) || e.disabled || e.matches('input,textarea');
-              okB = !lined && bevel; why = lined ? ' border or outline lines' : ' no bevel';
+              const frame = /inset/.test(cs.boxShadow) || /\b0px 0px 0px [1-4]px/.test(cs.boxShadow) || e.disabled || e.matches('input,textarea');
+              okB = !lined && frame; why = lined ? ' border or outline lines' : ' no frame';
             }
             if (!okR || !okB) r.click.push(sig(e) + ' < ' + where(e) + (okR ? '' : ' radius=' + [...new Set(rad)].join('/')) + (okB ? '' : why));
           }
