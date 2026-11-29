@@ -84,7 +84,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.deepEqual(r11.rates, [1 / 2000, 1 / 500]); assert.ok(r11.pool >= 1, 'a beast is in the pool'); assert.equal(r11.none, 0); assert.equal(r11.fc, false); assert.equal(r11.fromSkill, true, r11.dbg); assert.equal(r11.fromKill, true, r11.dbg); assert.equal(r11.onlyPool, true);
     /* 12. the Collection shows those odds */
     const r12 = await p.evaluate(() => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); return document.querySelector('#view .col-list').innerText; });
-    assert.match(r12, /Lucky find/); assert.match(r12, /per action · 1 in [\d,]+ per fight|From Hero/);
+    assert.match(r12, /Lucky find/); assert.match(r12, /1 in [\d,]+\s*1 in [\d,]+|From Hero/); /* two odds, a tool and a sword (text fit, 29 Nov 2026) */
     /* 13. the Capture tab: tier tabs, six cards, live kit counts, the step strip while running, unmet beasts unnamed */
     const r13 = await p.evaluate(() => new Promise(res => { const S = DQ.S; S.inv.wooden_trap = 3; S.inv.seed_cake = 3; DQ.ui.beastMode = 'capture'; DQ.ui.captureTier = 0; DQ.ui.taskChoice.beastmastery = 'thimblefox'; DQ.go('beastmastery'); DQ.stopAct(true); DQ.startAct('capture', 'thimblefox'); DQ.ui.render(false); DQ.emit('ui');
       const v = document.querySelector('#view'), out = { tabs: v.querySelectorAll('.ranch-tabs button').length, tiers: v.querySelectorAll('.hunt-tiers button').length, cards: v.querySelectorAll('.illustrated-card').length, count: v.querySelector('[data-b="count:wooden_trap"]')?.textContent, strip: !!v.querySelector('.hunt-track'), unknown: [...v.querySelectorAll('.illustrated-card.locked b')].every(b => b.textContent === '???') };

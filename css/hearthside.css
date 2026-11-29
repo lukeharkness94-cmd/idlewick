@@ -1803,6 +1803,5 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 }
 /* the fight's nameplates: the health reads as numbers beside its bar, so the name keeps more of the plate */
 @media (min-width:861px){ #view .combat-d .encounter-arena>.side>.nm{max-width:calc(var(--hud-w) - 120px)} }
-/* where to fight: each creature tile wide enough for its "Lv 40 · 26%" on one line */
-#view .cw-mons{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
-#view .cw-mon small{white-space:nowrap}
+/* where to fight: a creature tile's level and share on one line, tight */
+#view .cw-mon small{white-space:nowrap;letter-spacing:-.02em}

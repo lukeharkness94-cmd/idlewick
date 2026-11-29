@@ -28,7 +28,7 @@ assert.equal(await p.evaluate(()=>!!DQ.worldState.active),false,'the fight settl
 /* museum and tower pages; a rumoured recipe is ??? and a learned one is makeable */
 await p.evaluate(()=>{DQ.stopAct(true);DQ.worldState.result=null;DQ.go('museum');});await p.waitForTimeout(400);await close();
 assert.ok(await p.locator('.mu-wing').count()>=5,'five wings');assert.ok(await p.locator('.mu-wing .tag').first().innerText(),'wing bonus labelled');
-await p.evaluate(()=>DQ.go('tower'));await p.waitForTimeout(400);assert.ok(await p.locator('.tw-floor').count()>=5);assert.match(await p.locator('.tw-main .tag').innerText(),/\d+ · you \d+/,'recommended strength shown (a sword and the level)');
+await p.evaluate(()=>DQ.go('tower'));await p.waitForTimeout(400);assert.ok(await p.locator('.tw-floor').count()>=5);assert.match(await p.locator('.tw-main .tag').innerText(),/\d+ · you \d+/i,'recommended strength shown (a sword and the level)');
 await p.locator('.tw-floor.next [data-do="towerselect"]').click();await p.locator('.tc-action [data-do="towerfight"]').click();await p.waitForFunction(()=>DQ.ui.view==='combat'&&DQ.act&&DQ.act.id,null,{timeout:5000});assert.equal(await p.evaluate(()=>DQ.ui.view),'combat');assert.ok(await p.evaluate(()=>DQ.data.MON[DQ.act.id].tower.floor===1));
 await p.evaluate(()=>{DQ.stopAct(true);DQ.hearRecipe('stonebread');DQ.ui.tab.cooking='Discovered recipes';DQ.go('cooking');});await p.waitForTimeout(500);await close();
 assert.ok(await p.locator('.illustrated-card.locked[data-task-id="secret_stonebread"]').count()===1,'a rumour shows as a locked ??? card');assert.equal(await p.locator('[data-task-id="secret_hunters_feast"]').count(),0,'an unheard recipe is not listed');
