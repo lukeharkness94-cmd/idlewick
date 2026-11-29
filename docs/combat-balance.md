@@ -8,6 +8,29 @@ Evidence from the game's own fight forecast (96 seeded fights per row). Reproduc
 - `PARITY=1 node scripts/sim-bosses.cjs`: melee, ranged and magic at the same combat level
 - `node scripts/sim-uniques.cjs` (new): each unique against the regular gear it replaces
 
+## Boss edge (29 Nov 2026, owner: "go with your picks")
+
+Goal: a plain hero at a boss's requirement wins about 70%, a prepared one (the field guide's counter, its ability, good
+food) about 95%, so preparation matters. `D.BOSS_EDGE` (end of js/data3.js) scales each main boss's health and hits;
+Grubnash, mini-bosses and towers are unchanged. Evidence (`node scripts/sim-bosses.cjs`, `COUNTER=1 node
+scripts/sim-bosses.cjs`, 96 seeded fights per row; rows move by up to about 10 points between runs because the bosses
+share one random sequence):
+
+| Boss | Edge (hp × / hit ×) | Plain at requirement | Prepared at requirement |
+|---|---|---|---|
+| Grubnash | – | 100% | 100% |
+| Old Tusk | 1.8 / 1.25 | 68% | 100% |
+| Barnacle | 1 / 1.5 | 99% | 94% |
+| Frostmaw | 1 / 1.05 | 68% | 100% |
+| Morwenna | 1.1 / 1.25 | 76% | 90% |
+| Pyrrhax | 1.1 / 1.25 | 77% | 100% |
+| Zephyrion | 1.2 / 1.25 | 70% | 100% |
+| Hollow King | – | 69% | 98% |
+
+Barnacle stays easy: its field-guide counter (magic with Spark at combat 25) loses faster than plain melee as the boss
+gets tougher, so a harder Barnacle would punish the player who followed the advice. Style parity (PARITY=1): every
+style wins 75–100% at each boss from Old Tusk on. Forecasts, not playtests.
+
 ## Findings and changes
 
 | Finding | Change |

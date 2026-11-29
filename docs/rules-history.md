@@ -538,3 +538,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   restorations. Edited in place in AGENTS.md section 5 and docs/connected-systems.md.
 - 29 Nov 2026: beasts (owner: "go with your picks"): each mythical companion its own trick, a second companion at
   Beastmastery 75, pens produce materials, eggs continue with mythical beasts. Edited in place in AGENTS.md section 5.
+- 29 Nov 2026: bosses are harder at their requirement (owner: "go with your picks"): about 70% plain, about 95% prepared
+  (D.BOSS_EDGE, docs/combat-balance.md); Grubnash, mini-bosses and towers unchanged.
