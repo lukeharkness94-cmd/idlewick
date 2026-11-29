@@ -681,7 +681,8 @@ const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
 const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)), nx = nextStep(sk);
   const soon = nx && nx.kind === 'method' ? nx : null; if (!open.length && !soon) return '';
   const cur = DQ.depthMethod(sk), list = open.length ? [STD, ...open] : [];
-  if (list.length > 3 && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'How you work', value: cur.id, act: { do: 'depthmethod', a: sk },
+  /* the farm's method is a secondary choice beside its fields, so it always takes the dropdown */
+  if ((list.length > 3 || (sk === 'farming' && list.length > 1)) && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'How you work', value: cur.id, act: { do: 'depthmethod', a: sk },
     options: [...list.map(m => ({ value: m.id, label: m.name, icon: ico(methodIcon(m)), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
   const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${ico(methodIcon(m))}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
   const lock = soon ? `<button class="btn sm dp-m dp-soon" disabled data-tip="${esc(lockTip(sk, soon))}" aria-label="A new way to work at level ${soon.lvl}">${ico('lock')}<span><b>Lv ${soon.lvl}</b></span></button>` : '';

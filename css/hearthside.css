@@ -1946,3 +1946,4 @@ html.calm .lw-dd-list{animation:none}
 .dp-order .dp-otxt{display:inline-flex;gap:6px;align-items:baseline;min-width:0}
 @media (max-width:860px){.dp-order{flex-wrap:wrap}}
 .lw-dd-opt.on small{color:inherit;opacity:.85}
+@media (max-width:860px){.dp-farm .dp-m small{display:none}.dp-farm .dp-m{min-height:32px}}
