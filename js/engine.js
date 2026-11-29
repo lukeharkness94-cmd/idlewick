@@ -742,12 +742,14 @@ function kill(m) {
 function complete() {
   const a = DQ.act; if (!a) return;
   const beforeCount = a.count;
+  if (DQ.depthBegin) DQ.depthBegin(a); /* skill depth (js/depth.js) watches what this cycle yields */
   if (a.kind === 'recipe') recipeDone(D.RECIPES[a.id]);
   else if (a.kind === 'alch') alchDone(a.id);
   else if (a.kind === 'fight') combatRound();
   else if (a.kind === 'thieve') thieveDone(D.NODE['thieve:' + a.id]);
   else if (EXT[a.kind]) EXT[a.kind].done(a);
   else gatherDone(a.kind, D.NODE[a.kind + ':' + a.id]);
+  if (DQ.depthCycle) DQ.depthCycle(a, a.count - beforeCount);
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);
   DQ.checkActionUnlocks?.();
   if (!DQ.sim.on && a.kind !== 'fight') DQ.emit('workcycle', { kind: a.kind, id: a.id, quantity: a.count - beforeCount });

@@ -449,6 +449,7 @@ DQ.nodeHere = n => !!n && (n.town === DQ.S.town || (!DQ.nodeRegional(n) && DQ.no
 DQ.toolKey = sk => { const t = D.TOOLS.find(t => t[1] === sk); return t && t[0]; };
 DQ.toolTier = sk => { const k = DQ.toolKey(sk); if (!k) return 0; for (const t of [...D.TOOL_ORDER].reverse()) if (DQ.have(`tool_${k}_${t}`)) return t; return 0; };
 DQ.perkSpeed = sk => { const l = DQ.lvl(sk); return D.PERKS.reduce((a, p) => a + (p.speed && l >= p.lvl ? p.speed : 0), 0); };
-DQ.speedMult = sk => clamp(1 - D.TOOL_SPEED[DQ.toolTier(sk)] - DQ.perkSpeed(sk) - (DQ.extraSpeed ? DQ.extraSpeed(sk) : 0), .3, 1);
+/* the ceiling rises above 1 only for a slower skill-depth method (js/depth.js sets DQ.SPEED_CEIL) */
+DQ.speedMult = sk => clamp(1 - D.TOOL_SPEED[DQ.toolTier(sk)] - DQ.perkSpeed(sk) - (DQ.extraSpeed ? DQ.extraSpeed(sk) : 0), .3, DQ.SPEED_CEIL || 1);
 DQ.dblChance = sk => (DQ.lvl(sk) >= 99 ? .1 : 0) + ((DQ.fx && DQ.fx().dbl) || 0);
 })();

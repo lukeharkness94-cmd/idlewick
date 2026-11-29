@@ -1,0 +1,143 @@
+/* Skill depth (owner, 29 Nov 2026; js/depth.js, docs/skill-depth.md): every skill's ten-step ladder and the shared
+   layers behind it, checked in the real page with an isolated test hero (granted levels, coins and items).
+   1 every skill has exactly ten steps at 10, 20 ... 90 and 99, of known kinds; 'have' steps name something the game
+     really unlocks at that level; methods named by a step exist at that level; every method is a trade-off
+   2 every step kind is implemented: methods move speed, double and XP through the three wrappers; conditions are
+     deterministic and add +15% double and rare x3 when the weather or hour matches; spot events double the yield and
+     run out on their own in DQ.simulate; quality, records, by-products, legends, own spot, commissions and bounties
+   3 a rare thing for every fishing spot, tree, rock, mark, hunting animal, crop, voyage and survey, each with its own
+     art, and the museum's Rare finds wing takes them (Donate consumes one)
+   4 commissions pay atomically: a failed save puts everything back
+   5 nothing changes in DQ.forecast
+   6 the page: the ladder strip, method buttons, the spot's line and an order on the activity caption; the skill header
+     on Melee; no horizontal scroll at 1920 x 1080, 1280 x 720 and 390 x 844 */
+const { chromium } = require('playwright'), assert = require('node:assert/strict');
+(async () => {
+  const b = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+  try {
+    const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }), errors = []; p.on('pageerror', e => errors.push(e.message));
+    await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#crname').fill('Depth QA'); await p.locator('#cr-go').click();
+    await p.waitForTimeout(700);
+    await p.evaluate(() => { const S = DQ.S, D = DQ.data; DQ.paused = true; Object.assign(S.settings, { muted: true, notify: false, storyScenes: false }); S.tut.hidden = true; for (let i = 0; i < 12; i++) DQ.closeModal && DQ.closeModal();
+      for (const sk of Object.keys(S.xp)) { S.xp[sk] = D.XPF[60]; S.unlocked[sk] = true; } for (const t of D.TOWNS) S.towns[t.id] = S.towns[t.id] || { visited: true }; S.coins = 50000; DQ.fxDirty(); });
+
+    /* 1. the ladders */
+    const r1 = await p.evaluate(() => { const D = DQ.data, bad = [], SK = ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting', 'research', 'sailing', 'exploration', 'beastmastery', 'melee', 'ranged', 'magic', 'defence', 'hitpoints'];
+      const kinds = new Set();
+      for (const sk of SK) { const L = D.DEPTH[sk]; if (!L) { bad.push(sk + ' has no ladder'); continue; }
+        if (L.map(s => s.lvl).join() !== '10,20,30,40,50,60,70,80,90,99') bad.push(sk + ' levels ' + L.map(s => s.lvl).join());
+        for (const s of L) { kinds.add(s.kind); if (!D.DEPTH_KINDS.includes(s.kind)) bad.push(`${sk} ${s.lvl} kind ${s.kind}`); if (!s.name || !s.text) bad.push(`${sk} ${s.lvl} unnamed`);
+          if (s.kind === 'have' && !((D.UNL[sk] || {})[s.lvl] || []).some(x => String(x).includes(s.arg.unl))) bad.push(`${sk} ${s.lvl}: ${s.arg.unl} is not unlocked at that level`);
+          if (s.kind === 'method') for (const id of [].concat(s.arg)) { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); if (!m || m.lvl !== s.lvl) bad.push(`${sk} ${s.lvl}: method ${id}`); }
+          if (s.kind === 'legend') { const c = D.DEPTH_CFG[sk].legend, m = c && (D.DEPTH_METHODS[sk] || []).find(x => x.id === c.method); if (!c || !m || m.lvl > s.lvl || !L.some(x => x.kind === 'cond' && x.lvl <= s.lvl)) bad.push(sk + ' legend needs its method and conditions first'); } } }
+      /* a trade-off: something better and something worse than the standard way */
+      for (const [sk, list] of Object.entries(D.DEPTH_METHODS)) for (const m of list) { const better = m.speed > 0 || m.dbl > 0 || m.xp > 1 || m.rare > 1, worse = m.speed < 0 || m.dbl < 0 || m.xp < 1 || m.rare < 1; if (!better || !worse) bad.push(`${sk} ${m.id} is not a trade-off`); }
+      return { bad, kinds: [...kinds].sort(), all: [...D.DEPTH_KINDS].sort() }; });
+    assert.deepEqual(r1.bad, []); assert.deepEqual(r1.kinds, r1.all, 'every step kind is used by some ladder');
+
+    /* 2a. methods act only through DQ.extraSpeed, DQ.dblChance and DQ.extraXp, while that skill works */
+    const r2 = await p.evaluate(() => { const S = DQ.S; S.town = 'willowbrook'; DQ.depthState().method.fishing = 'standard'; DQ.startAct('fish', 'shrimp');
+      const before = { sp: DQ.speedMult('fishing'), dbl: DQ.dblChance('fishing'), xp: DQ.extraXp('fishing'), dur: DQ.durFor('fish', 'shrimp') };
+      DQ.depthState().method.fishing = 'live_bait'; const bait = { sp: DQ.speedMult('fishing'), dbl: DQ.dblChance('fishing'), xp: DQ.extraXp('fishing') };
+      DQ.depthState().method.fishing = 'harpoon'; const harpoonLocked = DQ.depthMethod('fishing').id;
+      DQ.stopAct(true); DQ.depthState().method.fishing = 'live_bait'; const idle = { dbl: DQ.dblChance('fishing') };
+      DQ.depthState().method.fishing = 'standard'; return { before, bait, harpoonLocked, idle }; });
+    assert.ok(Math.abs(r2.bait.sp - r2.before.sp - .10) < 1e-9, 'live bait is 10% slower, even without other speed bonuses: ' + JSON.stringify(r2));
+    assert.ok(Math.abs(r2.bait.dbl - r2.before.dbl - .06) < 1e-9, '+6% double catch'); assert.equal(r2.bait.xp, r2.before.xp, 'live bait leaves XP');
+    assert.equal(r2.harpoonLocked, 'standard', 'a method above your level does not apply (harpoon at 80, hero at 60)'); assert.equal(r2.idle.dbl, r2.before.dbl, 'no bonus while not fishing');
+
+    /* 2b. conditions: one per spot, the same every time; matching weather or hour adds +15% double and rare x3 */
+    const r3 = await p.evaluate(() => { const D = DQ.data, keys = ['fish:shrimp', 'wood:oak', 'mine:iron', 'thieve:farmer', 'hunt:boar', 'crop:potato', 'sail:gull_rock', 'survey:willowbrook'];
+      const c1 = keys.map(DQ.depthCondOf), c2 = keys.map(DQ.depthCondOf), S = DQ.S; S.town = 'willowbrook'; DQ.startAct('fish', 'shrimp');
+      const c = DQ.depthCondOf('fish:shrimp'), isW = ['rain', 'mist', 'snow', 'cloud', 'clear'].includes(c);
+      DQ.townWeatherOverride = 'clear'; DQ.townTimeOverride = 13; const off = { on: DQ.depthCondOn('fish:shrimp'), dbl: DQ.dblChance('fishing'), rare: DQ.depthRareMult('fishing', 'fish:shrimp') };
+      if (isW) DQ.townWeatherOverride = c; else DQ.townTimeOverride = { dawn: 6.2, day: 13, dusk: 18.9, night: 23 }[c];
+      const on = { on: DQ.depthCondOn('fish:shrimp'), dbl: DQ.dblChance('fishing'), rare: DQ.depthRareMult('fishing', 'fish:shrimp') };
+      DQ.stopAct(true); delete DQ.townWeatherOverride; DQ.townTimeOverride = null;
+      const line = (() => { S.settings.townWeather = false; const w = DQ.depthNow().weather; delete S.settings.townWeather; return w; })();
+      return { c1, c2, c, off, on, line, allHave: keys.every(k => D.DEPTH_CFG[DQ.depthSkillOfKey(k)].conds.includes(DQ.depthCondOf(k))) }; });
+    assert.deepEqual(r3.c1, r3.c2, 'conditions are deterministic'); assert.ok(r3.allHave);
+    if (r3.c !== 'clear' && r3.c !== 'day') assert.equal(r3.off.on, false);
+    assert.equal(r3.on.on, true, 'the favoured condition matches: ' + r3.c); assert.ok(Math.abs(r3.on.dbl - r3.off.dbl - (r3.off.on ? 0 : .15)) < 1e-9, '+15% double'); assert.equal(r3.on.rare, r3.off.on ? r3.off.rare : r3.off.rare * 3, 'rare finds x3');
+    assert.equal(r3.line, 'clear', 'with weather off in Settings it is always clear');
+
+    /* 2c. a spot event doubles the yield and resolves by itself while time passes (DQ.simulate) */
+    const r4 = await p.evaluate(() => { const S = DQ.S, D = DQ.data; S.town = 'willowbrook'; S.inv = {}; DQ.startAct('fish', 'shrimp'); DQ.depthStartEvent('fishing', 'fish:shrimp');
+      const ev = JSON.parse(JSON.stringify(DQ.depthState().event)); const n0 = DQ.have('raw_shrimp');
+      const sim = DQ.simulate(10 * 60000, 10 * 60000); const after = DQ.depthState().event; const got = DQ.have('raw_shrimp') - n0;
+      DQ.stopAct(true); return { ev, after, actions: sim.actions, got }; });
+    assert.equal(r4.ev.left, 6); assert.ok(r4.ev.name); assert.equal(r4.after, null, 'the event ran out on its own'); assert.ok(r4.got >= r4.actions + 6, 'six actions gave double: ' + JSON.stringify(r4));
+
+    /* 2d. quality, records, by-products, legend, own spot and rare finds (chances raised for the check) */
+    const r5 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, keep = { f: D.DEPTH_FINE, p: D.DEPTH_PRIZE, by: D.DEPTH_BY, r: D.DEPTH_RARE_CHANCE, l: D.DEPTH_LEGEND_CHANCE, e: D.DEPTH_EVENT };
+      S.xp.fishing = D.XPF[99]; S.town = 'willowbrook'; S.inv = {}; DQ.depthState().event = null; D.DEPTH_EVENT = 0;
+      const one = (fineP, prizeP) => { D.DEPTH_FINE = fineP; D.DEPTH_PRIZE = prizeP; const a = DQ.act, n0 = DQ.have('raw_swordfish'), r0 = Math.random; Math.random = () => .5; /* every ordinary roll misses (double catch, flourish, pouch) */ try { a.progress = 0; a.dur = DQ.actDur(a); DQ.advanceTime(a.dur + 5, a.dur + 5, 0); } finally { Math.random = r0; } return DQ.have('raw_swordfish') - n0; };
+      DQ.startAct('fish', 'swordfish'); const noQ = one(0, 0), fine = one(1, 0), prize = one(0, 1);
+      const rec = DQ.depthState().best['fish:swordfish'];
+      D.DEPTH_FINE = 0; D.DEPTH_PRIZE = 0; D.DEPTH_BY = 1; one(0, 0); const oil = DQ.have('fish_oil'); D.DEPTH_BY = 0;
+      D.DEPTH_RARE_CHANCE = 1; one(0, 0); const rare = DQ.have('rare_fish_swordfish'), found = !!DQ.depthState().found.rare_fish_swordfish; D.DEPTH_RARE_CHANCE = keep.r;
+      /* the legend: harpoon and the swordfish's own weather or hour, never otherwise */
+      D.DEPTH_LEGEND_CHANCE = 1; DQ.depthState().method.fishing = 'nets'; const c = DQ.depthCondOf('fish:swordfish'); if (['rain', 'mist', 'snow', 'cloud', 'clear'].includes(c)) DQ.townWeatherOverride = c; else DQ.townTimeOverride = { dawn: 6.2, day: 13, dusk: 18.9, night: 23 }[c];
+      one(0, 0); const wrongMethod = DQ.have('legend_fishing'); DQ.depthState().method.fishing = 'harpoon'; one(0, 0); const legend = DQ.have('legend_fishing');
+      delete DQ.townWeatherOverride; DQ.townTimeOverride = null; DQ.depthState().method.fishing = 'standard'; D.DEPTH_LEGEND_CHANCE = keep.l;
+      /* own spot: rare x2 and +10% double there only */
+      const r0 = DQ.depthRareMult('fishing', 'fish:swordfish'), d0 = DQ.dblChance('fishing'); DQ.depthSetOwn('fishing', 'fish:swordfish'); const own = { rare: DQ.depthRareMult('fishing', 'fish:swordfish') / r0, dbl: DQ.dblChance('fishing') - d0, other: DQ.depthRareMult('fishing', 'fish:shrimp') };
+      DQ.stopAct(true); Object.assign(D, { DEPTH_FINE: keep.f, DEPTH_PRIZE: keep.p, DEPTH_BY: keep.by, DEPTH_EVENT: keep.e }); S.xp.fishing = D.XPF[60];
+      return { noQ, fine, prize, rec, oil, rare, found, wrongMethod, legend, own }; });
+    assert.equal(r5.fine - r5.noQ, 1, 'fine: one extra'); assert.equal(r5.prize - r5.noQ, 2, 'prize: two extra'); assert.ok(r5.rec.fine >= 1 && r5.rec.prize >= 1 && r5.rec.first > 0, 'records kept');
+    assert.equal(r5.oil, 1, 'fish oil from a level-50 spot'); assert.equal(r5.rare, 1); assert.ok(r5.found); assert.equal(r5.wrongMethod, 0, 'no legend with the wrong method'); assert.equal(r5.legend, 1, 'legend with harpoon in its condition');
+    assert.ok(Math.abs(r5.own.rare - 2) < 1e-9 && Math.abs(r5.own.dbl - .1) < 1e-9, 'own spot: rare x2, +10% double ' + JSON.stringify(r5.own));
+
+    /* 3. a rare thing at every spot, each with its own art; by-products have recipes; the museum takes rare things */
+    const r6 = await p.evaluate(() => { const D = DQ.data, A = DQ.pixelArt, bad = [], seen = new Map();
+      const spots = [...D.NODES.fish.map(n => 'fish:' + n.id), ...D.NODES.wood.map(n => 'wood:' + n.id), ...D.NODES.mine.map(n => 'mine:' + n.id), ...D.NODES.thieve.map(n => 'thieve:' + n.id), ...D.HUNT_GROUND.map(id => 'hunt:' + id), ...D.CROPS.map(c => 'crop:' + c.id), ...D.VOYAGES.map(v => 'sail:' + v.id), ...D.SURVEYS.map(s => 'survey:' + s.town)];
+      for (const k of spots) { const id = DQ.depthRareOf(k); if (!id || !D.ITEMS[id]) { bad.push(k + ' has no rare thing'); continue; } if (D.DEPTH_RARE[id].spot !== k) bad.push(id + ' spot');
+        const px = A.itemSprite(id).render().join(','); if (seen.has(px)) bad.push(id + ' looks like ' + seen.get(px)); seen.set(px, id); }
+      for (const by of ['fish_oil', 'resin', 'sap', 'ore_dust', 'sinew']) if (!Object.values(D.RECIPES).some(r => r.in[by])) bad.push(by + ' has no recipe');
+      return { bad, n: spots.length, wing: !!D.WINGS.find(w => w.id === 'rarefinds'), entries: D.WINGS.find(w => w.id === 'rarefinds').entries().length }; });
+    assert.deepEqual(r6.bad, []); assert.ok(r6.n >= 150, 'spots ' + r6.n); assert.ok(r6.wing); assert.ok(r6.entries > r6.n, 'every rare thing and legend is a museum entry');
+    const r7 = await p.evaluate(() => { const S = DQ.S; S.inv.rare_fish_shrimp = 2; DQ.ui.sel = 'rare_fish_shrimp'; DQ.ui.selFrom = 'pack'; DQ.go('character'); const btn = !!document.querySelector('[data-do="depthdonate"][data-a="rare_fish_shrimp"]');
+      DQ.ui.DO.depthdonate('rare_fish_shrimp'); return { btn, left: DQ.have('rare_fish_shrimp'), donated: !!DQ.depthState().donated.rare_fish_shrimp, museum: DQ.museumHas('d:rare_fish_shrimp'), again: DQ.depthDonate('rare_fish_shrimp'), uses: DQ.usesOf('rare_fish_shrimp').map(u => u.text).join('|') }; });
+    assert.ok(r7.btn, 'Donate in the item detail'); assert.equal(r7.left, 1); assert.ok(r7.donated && r7.museum); assert.equal(r7.again, false, 'one of each'); assert.match(r7.uses, /museum/);
+
+    /* 4. commissions: an order from someone you have met, paid atomically; bounties count kills */
+    const r8 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, q = D.QUESTS.find(q => q.giver === 'Mabel the Cook'); S.q[q.id] = { s: 'done', p: [] };
+      S.xp.cooking = D.XPF[70]; const z = DQ.depthState(); delete z.comm.cooking; const o = DQ.depthOrder('cooking'); if (!o) return { none: true };
+      S.inv[o.item] = o.n; const snap = JSON.stringify({ coins: S.coins, xp: S.xp.cooking, n: DQ.have(o.item), comm: z.comm.cooking });
+      const save0 = DQ.save; DQ.save = () => false; const failed = DQ.depthDeliver('cooking'); DQ.save = save0;
+      const after = JSON.stringify({ coins: DQ.S.coins, xp: DQ.S.xp.cooking, n: DQ.have(o.item), comm: DQ.depthState().comm.cooking });
+      const c0 = DQ.S.coins, ok = DQ.depthDeliver('cooking'); const paid = DQ.S.coins - c0, left = DQ.have(o.item), next = !!DQ.depthState().comm.cooking;
+      /* a swap waits 20 minutes of play */
+      const swapNow = DQ.depthNewOrder('cooking'); DQ.S.gameTime += 21 * 60000; const swapLater = DQ.depthNewOrder('cooking');
+      /* a bounty counts kills of its creature after it was given */
+      const S2 = DQ.S; /* the failed save put a fresh copy of the save in place */ S2.beast.kills.goblin = (S2.beast.kills.goblin || 0) + 3; const oq = D.QUESTS.find(q => q.giver === 'Sergeant Orrin'); S2.q[oq.id] = { s: 'done', p: [] }; delete DQ.depthState().comm.melee;
+      const bo = DQ.depthOrder('melee'), p0 = bo ? DQ.depthOrderProgress('melee', bo) : -1; if (bo) S2.beast.kills[bo.mon] += 2; const p1 = bo ? DQ.depthOrderProgress('melee', bo) : -1;
+      return { o, giver: o.giver, failed, same: snap === after, ok, paid, left, next, swapNow, swapLater, bounty: bo && bo.type, p0, p1 }; });
+    assert.ok(!r8.none, 'an order appears'); assert.equal(r8.failed, false); assert.ok(r8.same, 'a failed save changes nothing');
+    assert.equal(r8.ok, true); assert.equal(r8.paid, r8.o.coins); assert.equal(r8.left, 0); assert.ok(r8.next, 'a fresh order follows');
+    assert.equal(r8.swapNow, false, 'no instant re-roll'); assert.equal(r8.swapLater, true); assert.equal(r8.bounty, 'kill'); assert.equal(r8.p0, 0); assert.equal(r8.p1, 2);
+
+    /* 5. nothing changes in a forecast */
+    const r9 = await p.evaluate(() => { const S = DQ.S; S.town = 'willowbrook'; DQ.depthStartEvent('fishing', 'fish:shrimp'); const before = JSON.stringify(S.depth), inv = JSON.stringify(S.inv), coins = S.coins;
+      const m = Object.values(DQ.data.MON).find(x => x.town === 'willowbrook' && !x.boss && !x.mini && !x.tower && !x.ground); const f = DQ.forecast(m.id);
+      const same = JSON.stringify(DQ.S.depth) === before && JSON.stringify(DQ.S.inv) === inv && DQ.S.coins === coins; DQ.depthState().event = null; return { same, f: !!f }; });
+    assert.ok(r9.f); assert.ok(r9.same, 'DQ.forecast leaves the depth state, pack and purse alone');
+
+    /* 6. the page */
+    await p.evaluate(() => { DQ.paused = false; DQ.S.xp.fishing = DQ.data.XPF[85]; DQ.S.town = 'willowbrook'; DQ.ui.taskChoice.fishing = 'shrimp'; for (let i = 0; i < 8; i++) DQ.closeModal(); DQ.go('fishing'); });
+    await p.waitForTimeout(300);
+    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-caption .depth'); return d && { steps: d.querySelectorAll('.dp-st').length, on: d.querySelectorAll('.dp-st.on').length, methods: [...d.querySelectorAll('[data-do="depthmethod"]')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: (d.querySelector('.dp-rare') || {}).textContent || '' }; });
+    assert.ok(ui, 'the depth block is on the fishing caption'); assert.equal(ui.steps, 10); assert.equal(ui.on, 8); assert.deepEqual(ui.methods, ['Standard', 'Live bait', 'Nets', 'Harpoon']);
+    assert.match(ui.cond, /best (in|at|by|under)/); assert.match(ui.rare, /Rare|Golden/);
+    await p.locator('#view [data-do="depthmethod"][data-b="nets"]').click(); assert.equal(await p.evaluate(() => DQ.S.depth.method.fishing), 'nets');
+    assert.equal(await p.locator('#view [data-do="depthmethod"][data-b="nets"]').getAttribute('aria-pressed'), 'true');
+    await p.locator('#view [data-do="depthladder"]').first().click(); assert.equal(await p.locator('.modal .dp-list li').count(), 10); await p.evaluate(() => DQ.closeModal());
+    await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth .dp-st').count(), 10, 'Melee shows its ladder in the skill header');
+    await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .dp-combat [data-do="depthladder"]').count(), 5, 'the combat page lists the five fighting ladders');
+    for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844]]) { await p.setViewportSize({ width: w, height: h });
+      for (const page of ['fishing', 'smithing', 'hunting', 'farming', 'research', 'melee', 'combat']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(80);
+        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${page} at ${w}x${h}: no horizontal scroll`); } }
+    assert.deepEqual(errors, []);
+    console.log('PASS skill depth: 21 ladders of ten real steps, methods as trade-offs, conditions, events in time away, quality, records, by-products, legends, own spots, rare finds with art and a museum wing, atomic orders and bounties, nothing in forecasts, and the page');
+  } finally { await b.close(); }
+})().catch(e => { console.error(e); process.exit(1); });

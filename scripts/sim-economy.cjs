@@ -27,6 +27,8 @@ function boot() {
   load('build_costs');
   /* the game loads this last, after every ladder is defined: each gathering spot and recipe on its own level */
   if (!process.env.NO_SPREAD) load('level_spread');
+  /* skill depth (29 Nov 2026): quality, spot events, rare finds and by-products ride on every gathering action; NO_DEPTH=1 to compare */
+  if (!process.env.NO_DEPTH) load('depth');
   q.S = q.newState(); q.fxDirty(); return q;
 }
 const q = boot(), D = q.data, S = q.S; S.settings.notify = false;
