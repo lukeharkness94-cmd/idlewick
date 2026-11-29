@@ -25,9 +25,31 @@ for (const [id, s] of Object.entries(D.BEAST_SPECIES)) {
    wild_<id>, a bonus that grows with the beast's tier. Four were the old regional signature beasts, whose egg fieldwork's
    wooden traps can still leave (skills_new.js DQ.signatureOf, beast_capture.js). */
 const MYTH_BONUS = [['dmg', v => `+${v}% damage`], ['dr', v => `${v}% less damage taken`], ['coin', v => `+${v}% coins from every source`], ['xpAll', v => `+${v}% XP to every skill`], ['speed', v => `Every task is ${v}% faster`]];
+/* each mythical companion has its own trick from its lore (owner, 29 Nov 2026: "go with your picks"; the audit found
+   the 30 were five bonuses repeated, so the top beast of each kind made the rest pointless). The size grows with the
+   beast's tier (v = 2..6); a trick for one skill is twice the size of one for everything. Kinds: skill speed (sk), skill
+   XP (xp), crop growth (grow), gathering speed (gather), health recovery (regen), healing (heal), damage (dmg), damage
+   taken (dr), coins (coin), all XP (xpAll), every task (speed). */
+const SKN = k => (D.SK && D.SK[k] && D.SK[k].name) || (k === 'research' ? 'Scholarship' : k[0].toUpperCase() + k.slice(1));
+const TRICK = {
+  thimblefox: ['sk', 'thieving'], bellhare: ['xp', 'herbalism'], candletoad: ['coin'], tideglass: ['sk', 'fishing'], hearth_hare: ['grow'],
+  cockatrice: ['dmg'], prismkite: ['xp', 'research'], will_o_wisp: ['xp', 'exploration'], chimehorn: ['sk', 'mining'], glassback: ['sk', 'smithing'],
+  kelpie: ['sk', 'sailing'], moon_hare: ['xp', 'magic'], moonpearl_seal: ['xp', 'fishing'], storm_pegasus: ['sk', 'hunting'], mirelight_stag: ['sk', 'woodcutting'],
+  fire_salamander: ['xp', 'smithing'], nimbusgrazer: ['xp', 'farming'], kirin: ['xpAll'], cinder_basilisk: ['dr'], firebird: ['xp', 'crafting'],
+  twilight_unicorn: ['heal'], griffin: ['dmg'], phoenix_hen: ['regen'], sphinx_cub: ['xp', 'enchanting'], thunderbird: ['speed'],
+  star_stag: ['gather'], kraken_calf: ['dr'], sun_phoenix: ['coin'], celestial_unicorn: ['xpAll'], eclipse_roc: ['dmg']
+};
+const trickOf = (m, v) => { const [k, sk] = TRICK[m.id] || MYTH_BONUS[m.index % MYTH_BONUS.length].slice(0, 1), one = 2 * v / 100, all = v / 100;
+  if (k === 'sk') return [{ speedSk: { [sk]: one } }, `${SKN(sk)} ${2 * v}% faster`];
+  if (k === 'xp') return [{ xp: { [sk]: one } }, `+${2 * v}% ${SKN(sk)} XP`];
+  if (k === 'grow') return [{ grow: one }, `Crops grow ${2 * v}% faster`];
+  if (k === 'gather') return [{ gather: one }, `Gathering ${2 * v}% faster`];
+  if (k === 'regen') return [{ regen: one }, `Health comes back ${2 * v}% faster`];
+  if (k === 'heal') return [{ heal: all }, `Food heals ${v}% more`];
+  const [, say] = MYTH_BONUS.find(([key]) => key === k) || MYTH_BONUS[0]; return [{ [k]: all }, say(v)]; };
 for (const m of D.MYTHS || []) { const id = 'wild_' + m.id; if (D.PET[id]) continue;
-  const [k, say] = MYTH_BONUS[m.index % MYTH_BONUS.length], v = [2, 3, 4, 5, 6][m.tier];
-  const p = { id, name: m.name, kind: 'Mythical beast', spr: 'quad', mon: m.id, myth: m.id, town: m.town, col: m.col, lore: m.note, collectible: true, signature: ['thimblefox', 'tideglass', 'candletoad', 'prismkite'].includes(m.id), src: { type: 'capture', myth: m.id }, bonus: { [k]: v / 100 }, text: say(v) };
+  const v = [2, 3, 4, 5, 6][m.tier], [bonus, text] = trickOf(m, v);
+  const p = { id, name: m.name, kind: 'Mythical beast', spr: 'quad', mon: m.id, myth: m.id, town: m.town, col: m.col, lore: m.note, collectible: true, signature: ['thimblefox', 'tideglass', 'candletoad', 'prismkite'].includes(m.id), src: { type: 'capture', myth: m.id }, bonus, text };
   D.PETS.push(p); D.PET[id] = p; }
 D.BEAST_TRAPS = {
   basic: { name: 'Basic trap', cost: 40, hours: 1, common: .4, rare: .1, consolation: 5 },

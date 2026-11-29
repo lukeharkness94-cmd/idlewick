@@ -580,7 +580,11 @@ dated line to the history file.
   (`DQ.awardPet(id, { hatched: true })`); one you own is let go for the XP. The beast stands at its real size in the
   scene and in its pen. Never in forecasts. Companions caught from
   ordinary animals are let go on load (owner, 28 Nov: "Get rid"). Every companion is mythical: the bond, skill and boss
-  pets that were ordinary animals are creatures of fable with the same ids and bonuses (docs/beastmastery.md). No bond XP from captures: deliberate paid training
+  pets that were ordinary animals are creatures of fable with the same ids and bonuses (docs/beastmastery.md). Each mythical companion has its own trick from its lore (owner, 29 Nov: a skill's speed or XP, crop growth,
+  gathering, healing, damage...; `TRICK` in js/beastmastery_data.js), sized by tier. From Beastmastery 75 a second
+  companion's bonus counts too (`DQ.setPet2`; the first stays at your side). A mythical beast kept in its pen makes its
+  kind's material every 30 minutes, up to 12 batches (`D.PEN_YIELD`, js/ranch.js). Eggs hatch the four bond beasts first,
+  then mythical beasts you could already catch. No bond XP from captures: deliberate paid training
   (cooldown, no repeating training) stays the only repeating bond growth; ten bond levels as in docs/beastmastery.md.
 - **Eggs** are lucky finds: 1 in 2,000 skilling actions and 1 in 500 victories or catches (`D.EGG_DROP`), hatching at the
   ranch after 10/30/60 minutes; all older egg sources stay and hatch only companions that exist. Expeditions are

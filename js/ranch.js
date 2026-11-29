@@ -39,6 +39,21 @@ const shelf = () => { const f = foodsHeld(), cur = chosenFood();
   const tiles = f.length ? f.map(id => { const it = D.ITEMS[id]; return `<button class="shelf-food ${id === cur ? 'on' : ''}" data-do="beastfood" data-a="${id}" aria-pressed="${id === cur}" data-tip="item:${id}">${Q.itemIco(it)}<span><b>${esc(it.name)}</b><small>×${fmt(Q.have(id))} · +${it.heal}</small></span></button>`; }).join('')
     : `<span class="shelf-none">The shelf is bare. Cook fish in Cooking, or buy bread at the shop: each session uses 2 cooked food.</span>`;
   return `<div class="ranch-shelf"><span class="shelf-label">Food shelf</span><div class="shelf-items">${tiles}</div></div>`; };
+/* pens produce (owner, 29 Nov 2026: "go with your picks"): a mythical beast kept in its pen, not at your side, makes its
+   kind's material every 30 minutes, up to 12 batches stored, collected here; time away counts. Batches grow with tier. */
+D.PEN_YIELD = { small: ['down', 1], winged: ['feather', 3], hoofed: ['wool', 1], spirit: ['rune', 3], fierce: ['horn', 1] };
+Q.PEN_MS = 30 * 60000; Q.PEN_CAP = 12;
+const mythOf = id => { const p = D.PET[id]; return p && p.myth && (D.MYTHS || []).find(m => m.id === p.myth); };
+Q.penYieldOf = id => { const m = mythOf(id), y = m && D.PEN_YIELD[m.kind]; return y && D.ITEMS[y[0]] ? { item: y[0], n: y[1] * (1 + Math.floor(m.tier / 2)) } : null; };
+Q.penReady = (id, now = Date.now()) => { const o = S().pets.owned[id], y = Q.penYieldOf(id); if (!o || !y || S().pets.active === id || (Q.secondPet && Q.secondPet() === id)) return 0;
+  if (!Number.isFinite(o.penAt)) { o.penAt = now; return 0; } return Math.max(0, Math.min(Q.PEN_CAP, Math.floor((now - o.penAt) / Q.PEN_MS))); };
+Q.collectPen = id => { const n = Q.penReady(id), y = Q.penYieldOf(id); if (!n || !y) return 0; const o = S().pets.owned[id], before = JSON.parse(JSON.stringify(S()));
+  o.penAt = n >= Q.PEN_CAP ? Date.now() : o.penAt + n * Q.PEN_MS; Q.give(y.item, n * y.n); if (Q.save && !Q.save()) { Q.S = before; return 0; } Q.sfx && Q.sfx('gem'); return n * y.n; };
+UI.DO.pencollect = id => { const got = Q.collectPen(id); if (got) { UI.beastStatus = `Collected ${got} ${D.ITEMS[Q.penYieldOf(id).item].name.toLowerCase()}`; UI.render(false); } };
+const plural = (n, name) => n > 1 && !/(wool|down)$/.test(name) ? name + 's' : name;
+const penRow = id => { const y = Q.penYieldOf(id); if (!y) return ''; const it = D.ITEMS[y.item], nm = plural(y.n, it.name.toLowerCase());
+  if (S().pets.active === id || (Q.secondPet && Q.secondPet() === id)) return `<p class="sm dim rs-pen">In its pen it makes ${y.n} ${esc(nm)} every 30 min.</p>`;
+  const n = Q.penReady(id); return `<p class="sm rs-pen">${Q.artImage ? Q.artImage('item', y.item, 20) : ''} Pen: ${y.n} ${esc(nm)} / 30 min · ${n}/${Q.PEN_CAP} ready <button class="btn sm" data-do="pencollect" data-a="${id}" ${n ? '' : 'disabled'}>Collect ${n ? n * y.n : ''}</button></p>`; };
 const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, food = chosenFood();
   const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.min(100, 100 * (o.bondXp - base) / (next - base));
   const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
@@ -48,8 +63,9 @@ const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLev
     <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <small class="rs-xp">${lv >= MAX ? 'Bond complete' : `${fmt(o.bondXp)} / ${fmt(next)} bond XP`}</small>
     <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · final upgrade' : 'passive upgrade'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div>
+    ${penRow(id)}
     <p class="sm dim rs-cost">${lv >= MAX ? 'This bond is complete.' : `${t.coins} coins + 2 ${esc(foodName)} → +${t.xp} bond XP · 45 min nap`}</p>
-    <div class="btnrow wrap"><button class="btn primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Feed & train · +${t.xp} bond XP` : esc(t.reason)}</button>${active ? `<span class="rs-with">★ Companion</span>` : `<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`}</div></section>`; };
+    <div class="btnrow wrap"><button class="btn primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Feed & train · +${t.xp} bond XP` : esc(t.reason)}</button>${active ? `<span class="rs-with">★ Companion</span>` : `<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`}${!active && Q.secondSlotOpen && Q.secondSlotOpen() ? (Q.secondPet() === id ? `<span class="rs-with">☆ Second companion</span>` : `<button class="btn" data-do="setpet2" data-a="${id}" title="From Beastmastery ${Q.SECOND_SLOT_LVL}: a second companion's bonus counts too">Second companion</button>`) : ''}</div></section>`; };
 const shedTeaser = () => { const j = S().pets.expedition;
   /* captures replaced the Trapper (26 Nov 2026); an expedition sent before then still comes back by itself */
   if (UI.captureView) return `<section class="panel ranch-shedcard"><span class="k">Capture</span><p>${j && D.PET[j.species] ? `<b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left` : 'Catch a mythical beast and keep it.'}</p><button class="btn" data-do="beastmode" data-a="capture">Capture a beast</button><button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`;

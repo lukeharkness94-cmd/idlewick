@@ -536,3 +536,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: restorations pay again (owner: "go with your picks"): every building's own small effect for every save,
   plus a reward per fully restored town (D.TOWN_RESTORED). Replaces the 26 Nov standing-and-supplies-only rule for new
   restorations. Edited in place in AGENTS.md section 5 and docs/connected-systems.md.
+- 29 Nov 2026: beasts (owner: "go with your picks"): each mythical companion its own trick, a second companion at
+  Beastmastery 75, pens produce materials, eggs continue with mythical beasts. Edited in place in AGENTS.md section 5.

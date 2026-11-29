@@ -185,6 +185,7 @@ Object.assign(UI.DO, {
   refreshboard: () => DQ.refreshBoard(GT() - S().hire.at < 600000),
   beasttab: a => { UI.beastTab = a; R(); },
   setpet: a => { DQ.setPet(a); DQ.sfx('perk'); UI.renderHud(); R(); },
+  setpet2: a => { if (DQ.setPet2(a)) { DQ.sfx('perk'); UI.renderHud(); R(); } },
   buypet: a => { const p = D.PET[a]; if (S().coins < p.src.price) return DQ.toast('Not enough coins', true); S().coins -= p.src.price; DQ.awardPet(a); UI.renderHud(); R(); },
   petpet: () => { const p = S().pets.active && D.PET[S().pets.active]; if (!p) return; DQ.sfx('perk'); DQ.floatAt($('.hud-pet'), '♥', '#f08aa0'); DQ.flash($('.hud-pet'), 'hop'); },
 });

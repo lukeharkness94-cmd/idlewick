@@ -29,11 +29,13 @@ DQ.fx = () => {
     if (key.startsWith('speed_')) f.speed[key.slice(6)] = (f.speed[key.slice(6)] || 0) + value; else if (key.startsWith('xp_')) f.xp[key.slice(3)] = (f.xp[key.slice(3)] || 0) + value; else f[key] = (f[key] || 0) + value;
   }
   f.dmg += f.trophy * Object.values(S().towns).filter(t => t.boss).length;
-  const ap = S().pets.active && D.PET[S().pets.active];
-  if (ap) {
+  /* the companion with you, and from Beastmastery 75 a second one (owner, 29 Nov 2026) */
+  for (const pid of [S().pets.active, DQ.secondPet && DQ.secondPet()]) { const ap = pid && D.PET[pid]; if (!ap || !S().pets.owned[pid]) continue;
     const m = (1 + .25 * (Math.min(5, DQ.petLevel(ap.id)) - 1) + .05 * Math.max(0, DQ.petLevel(ap.id) - 5)) * (DQ.beastMult ? DQ.beastMult() : 1), b = ap.bonus;
     if (b.xpAll) f.xpAll += b.xpAll * m; if (b.coin) f.coin += b.coin * m; if (b.dmg) f.dmg += b.dmg * m; if (b.dr) f.dr += b.dr * m; if (b.heal) f.heal += b.heal * m; if (b.speed) f.speedAll += b.speed * m;
+    if (b.grow) f.grow = (f.grow || 0) + b.grow * m; if (b.gather) f.gather = (f.gather || 0) + b.gather * m; if (b.regen) f.regen = (f.regen || 0) + b.regen * m;
     Object.entries(b.xp || {}).forEach(([k, v]) => f.xp[k] = (f.xp[k] || 0) + v * m);
+    Object.entries(b.speedSk || {}).forEach(([k, v]) => f.speed[k] = (f.speed[k] || 0) + v * m);
   }
   return (fxCache = f);
 };
@@ -66,7 +68,12 @@ DQ.petRoll = (type, key) => {
     if (s.type === type && (type === 'harvest' || s.skill === key || s.mon === key) && chance(s.chance)) DQ.awardPet(p.id);
   }
 };
-DQ.setPet = id => { if (id && !S().pets.owned[id]) return; S().pets.active = id; DQ.fxDirty(); DQ.emit('pets'); };
+DQ.setPet = id => { if (id && !S().pets.owned[id]) return; S().pets.active = id; if (S().pets.second === id) S().pets.second = null; DQ.fxDirty(); DQ.emit('pets'); };
+/* a second companion from Beastmastery 75: its bonus counts too; the first stays the one at your side (and on the rug) */
+DQ.SECOND_SLOT_LVL = 75;
+DQ.secondSlotOpen = () => DQ.lvl('beastmastery') >= DQ.SECOND_SLOT_LVL;
+DQ.secondPet = () => { const id = S().pets && S().pets.second; return id && DQ.secondSlotOpen() && S().pets.owned[id] && id !== S().pets.active ? id : null; };
+DQ.setPet2 = id => { if (!DQ.secondSlotOpen() || (id && (!S().pets.owned[id] || id === S().pets.active))) return false; S().pets.second = id || null; DQ.fxDirty(); DQ.emit('pets'); return true; };
 
 /* ---------- Bestiary ---------- */
 DQ.beastStars = id => { const k = (S().beast.kills[id] || 0); return k >= 250 ? 3 : k >= 50 ? 2 : k >= 10 ? 1 : 0; };

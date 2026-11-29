@@ -1168,4 +1168,17 @@ test('every cooked dish that heals is fight food; Steady retreats when the food 
   const m=D.MON.wolf||D.MON.goblin;S.hp=q.maxHp();const deaths=S.stats.deaths;q.startAct('fight',m.id,{quiet:true});q.simulate(20*60000);
   assert.equal(S.stats.deaths,deaths,'Steady pace retreats at low health with no food instead of dying');
 });
+test('beasts: each mythical companion its own trick, a second companion at Beastmastery 75, pens produce, eggs never dry up (29 Nov 2026)',()=>{
+  const {q,load}=harness();for(const f of ['hunt_tiers_data','beastmastery_data','beast_capture','ranch'])try{load(f);}catch(e){}const S=q.S,D=q.data;
+  const myths=D.PETS.filter(p=>p.myth);if(!myths.length)return;
+  const sig=p=>JSON.stringify(p.bonus);assert.ok(new Set(myths.map(sig)).size>=20,'at least 20 different tricks among the 30 beasts');
+  assert.ok(myths.some(p=>p.bonus.speedSk)&&myths.some(p=>p.bonus.xp)&&myths.some(p=>p.bonus.grow),'skill speed, skill XP and crop growth tricks exist');
+  const a='wild_thimblefox',b='wild_tideglass';S.pets.owned[a]={bondXp:0,trainingUntil:0};S.pets.owned[b]={bondXp:0,trainingUntil:0};q.setPet(a);S.unlocked.beastmastery=true;
+  S.xp.beastmastery=D.XPF[74];assert.equal(q.setPet2(b),false,'no second slot before 75');
+  S.xp.beastmastery=D.XPF[75];q.fxDirty();const before=q.fx().speed.fishing||0;assert.equal(q.setPet2(b),true);q.fxDirty();assert.ok((q.fx().speed.fishing||0)>before,'the second companion counts');assert.ok((q.fx().speed.thieving||0)>0,'and so does the first');
+  assert.equal(q.setPet2(a),false,'the same beast cannot fill both slots');
+  if(q.penYieldOf){const c='wild_cockatrice';S.pets.owned[c]={bondXp:0,trainingUntil:0,penAt:Date.now()-95*60000};const y=q.penYieldOf(c);assert.ok(y&&D.ITEMS[y.item],'a winged beast makes something');assert.equal(q.penReady(c),3,'three batches after 95 minutes');const had=q.have(y.item);assert.equal(q.collectPen(c),3*y.n);assert.equal(q.have(y.item),had+3*y.n);assert.equal(q.penReady(c),0);
+    assert.equal(q.penReady(b),0,'a companion at your side makes nothing in a pen');}
+  if(q.eggPool){const su=q.skillUnlocked;q.skillUnlocked=k=>k==='beastmastery'||su(k);for(const id of Object.keys(D.BEAST_SPECIES))S.pets.owned[id]={bondXp:0,trainingUntil:0};for(const t of Object.keys(S.towns))S.towns[t].visited=true;const pool=q.eggPool();assert.ok(pool.length>0&&pool.every(id=>D.PET[id].myth),'after the four bond beasts, eggs hatch mythical beasts '+pool.length);}
+});
 console.log(tests+' regression checks passed');

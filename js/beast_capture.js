@@ -131,7 +131,11 @@ if (uses0) Q.usesOf = id => { const out = uses0(id), it = D.ITEMS[id]; if (!it) 
   return [{ k: 'capture', text: `${what}${now ? ' · ' + now : ''}`, go: { do: 'capturetier', a: String(tier), label: 'Beastmastery' } }, ...out].slice(0, 3); };
 
 /* ---------- eggs as lucky finds ---------- */
-Q.eggPool = () => Object.entries(D.BEAST_SPECIES || {}).filter(([id, s]) => D.PET[id] && !S().pets.owned[id] && !(Q.eggOf && Q.eggOf(id)) && Q.advLvl() >= s.hero && !!(S().towns[s.town] && S().towns[s.town].visited)).map(([id]) => id);
+/* the four bond beasts first; then (owner, 29 Nov 2026: eggs never dry up) any mythical beast you could already catch:
+   its town visited and your Beastmastery at its level, so an egg is a lucky shortcut, never a skip ahead */
+Q.eggPool = () => { const bond = Object.entries(D.BEAST_SPECIES || {}).filter(([id, s]) => D.PET[id] && !S().pets.owned[id] && !(Q.eggOf && Q.eggOf(id)) && Q.advLvl() >= s.hero && !!(S().towns[s.town] && S().towns[s.town].visited)).map(([id]) => id);
+  if (bond.length || !Q.skillUnlocked('beastmastery')) return bond;
+  return (D.MYTHS || []).filter(m => { const id = 'wild_' + m.id; return D.PET[id] && !S().pets.owned[id] && !(Q.eggOf && Q.eggOf(id)) && Q.lvl('beastmastery') >= m.bl && !!(S().towns[m.town] && S().towns[m.town].visited); }).map(m => 'wild_' + m.id); };
 Q.eggDrop = kind => {
   if (Q.forecasting || !Q.S || !S().pets) return false;
   const pool = Q.eggPool(), p = D.EGG_DROP[kind] || 0; if (!pool.length || !p || !Q.chance(p)) return false;
