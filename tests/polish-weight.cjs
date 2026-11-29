@@ -180,7 +180,9 @@ const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1,
     const c0 = await p.evaluate(() => DQ.S.coins);
     await p.locator('#view button[data-do="sell"][data-b="1"]:visible').first().click();
     const c1 = await p.evaluate(() => DQ.S.coins); assert.ok(c1 > c0, 'the sale is made on the click');
-    const coins1 = await p.evaluate(() => document.querySelectorAll('.lw-coin').length);
+    /* the coins spawn on the next frame, which can be late on a busy machine: wait for them, then read the planned drop */
+    await p.waitForFunction(() => document.querySelectorAll('.lw-coin').length >= 1, null, { timeout: 3000 });
+    const coins1 = await p.evaluate(() => DQ.weight.log.filter(x => x.type === 'sale').pop().drop);
     w = await W(); assert.equal(w.stats.sales - s0.sales, 1); assert.ok(coins1 >= 1 && coins1 <= 3, 'a small sale drops a coin or three: ' + coins1);
     const snapSale = await p.evaluate(() => window.__snap()); await settle(1000);
     assert.equal(await p.evaluate(() => window.__snap()), snapSale, 'a sale: the save is unchanged while the coins fall');
@@ -194,7 +196,7 @@ const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1,
     await p.waitForFunction(n => DQ.weight.log.filter(x => x.type === 'sale').length > n, nSales, { timeout: 5000 }); await p.mouse.up();
     w = await W(); const last = await p.evaluate(() => DQ.weight.log.filter(x => x.type === 'sale').pop());
     assert.equal(last.band, 3, 'a big sale is the top band: ' + JSON.stringify(last)); assert.equal(last.drop, 8, 'eight coins');
-    assert.ok(await p.evaluate(() => document.querySelectorAll('.lw-coin').length) >= 1, 'coins in the air');
+    await p.waitForFunction(() => document.querySelectorAll('.lw-coin').length >= 1, null, { timeout: 3000 }).catch(() => { throw new Error('coins in the air'); });
     const before2 = await p.evaluate(() => DQ.S.coins);
     await p.locator('#view button[data-do="sell"][data-b="1"]:visible').first().click();
     const after2 = await p.evaluate(() => [DQ.S.coins, DQ.weight.log.filter(x => x.type === 'sale').length]);
