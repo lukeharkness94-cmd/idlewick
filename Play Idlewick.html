@@ -6368,7 +6368,7 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
   border-radius:6px;letter-spacing:.05em;line-height:1.15}
 :root[data-theme="dark"] .modal>.m-card>h2{margin-block:0 10px}
 /* a heading at the very top of its panel is lifted onto the frame's edge; one under a kicker line stays in its row */
-:root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-child,.panel:not(.panel .panel)>.phead:first-child>h2,.panel:not(.panel .panel)>.phead:first-child>div:first-child>h2:first-child){--tab-lift:6px;padding:5px 16px 4px;margin-block:-5px -4px;align-self:flex-start}
+:root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-child,.panel:not(.panel .panel)>.phead:first-child>h2,.panel:not(.panel .panel)>.phead:first-child>div:first-child>h2:first-child){--tab-lift:6px;padding:5px 16px 4px;margin-block:2px -2px;align-self:flex-start}
 :root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-of-type,.panel:not(.panel .panel)>.phead:first-of-type>h2,.panel:not(.panel .panel)>:is(.phead,div):first-child>div:first-child>h2,.panel:not(.panel .panel)>div:first-child>h2:first-of-type)::before{display:none}
 /* objective pictures not yet earned: a dark ghost on the cream (the light ghost is for wood) */
 :root[data-theme="dark"] .journal-reading .obj-pic .qp-cell img{filter:brightness(0) opacity(.2)}
@@ -6601,6 +6601,11 @@ body>.modal.chest-moment{display:block;padding:0;z-index:260;background:radial-g
 .chest-moment.cm-over .cm-hint{display:none}
 @media (max-width:860px){.chest-moment .cm-title{font-size:24px}.chest-moment .cm-coins b{font-size:32px}.chest-moment .cm-find{font-size:13px}}
 html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:none}
+
+/* breathing room at the top of a page (owner, 29 Nov 2026: "shop badge is right on top of the area, bit tight. Could be
+   slightly less buffer around the menu items at the top"): the panel's heading tab sits inside its frame (above), the
+   page buttons are a little slimmer and the row sits closer to the page */
+@media(min-width:861px){#pagebar #subnav .stab{padding-block:3px}#pagebar{margin-bottom:8px}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
