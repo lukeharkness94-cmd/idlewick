@@ -100,7 +100,9 @@ const { harness } = require('./engine-harness.cjs');
 
 /* ---------------- Browser ---------------- */
 const { chromium } = require('playwright');
-const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
+/* index.html (the source of Play Idlewick.html) keeps each script its own file, so a stack names the file that drew
+   (polish stage 8: the packaged page's stacks name only line numbers, and the check below would never match) */
+const URL = new globalThis.URL('index.html', process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/').href;
 const SHOTS = process.env.LIFE_SHOTS || ''; /* a folder for screenshots (never in the repo) */
 
 const FIX = () => {

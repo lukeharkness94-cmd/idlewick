@@ -18494,6 +18494,31 @@ DQ.musicPeak = async ({ id = 'willowbrook', variant = 'day', season = null, laye
   for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; sq += x * x; n++; } }
   return { peak: pk, dbfs: pk > 0 ? 20 * Math.log10(pk) : -Infinity, rms: Math.sqrt(sq / n), bpm: th.bpm, key: th.key, seconds: t };
 };
+/* Measure a worst-case stack on the whole mixer (tests/polish-peaks.cjs, polish stage 8): several effects at once on
+   the effects bus, a town's hour bell on the ambience bus and, if asked, the first bars of a theme on the music bus,
+   rendered together into one OfflineAudioContext through the mixer's own gain staging at full volume (effects .8,
+   ambience .6 of ambVol, music .45, master 1) with their reverbs, seeded generators standing in for Math.random. The
+   peak and RMS of the master bus come back. Nothing is heard and the live mixer is untouched. */
+DQ.mixPeak = async ({ sfx = [], bell = null, music = null, amb = .45, seconds = 5 } = {}) => {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return null;
+  const sr = 44100, off = new OAC(2, Math.ceil(sr * seconds), sr), R0 = Math.random;
+  const keep = [ctx, master, sfxG, sverb, musG, verb, tape, theme, bar, bus, forceLayer, ambG, aVerb, verbBuf];
+  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gain = (v, to) => { const g = off.createGain(); g.gain.value = v; g.connect(to); return g; };
+  const m = gain(1, off.destination), g = gain(.8, m), mg = gain(.45, m), ag = gain(amb * .6, m);
+  const len = sr * 2.6, buf = off.createBuffer(2, len, sr); for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
+  const verbOf = (v, to) => { const cv = off.createConvolver(); cv.buffer = buf; cv.connect(gain(v, to)); return cv; };
+  try { Math.random = rnd; ctx = off; master = m; sfxG = g; sverb = verbOf(.32, g); musG = mg; verb = verbOf(.7, mg); tape = null; ambG = ag; aVerb = null; verbBuf = buf;
+    if (music && MUS[music.id]) { const mood = DQ.MOOD && ((music.variant && music.variant !== 'day') || music.season) ? { variant: music.variant || 'day', season: music.season || null } : null;
+      theme = build(music.id, mood); bar = 0; forceLayer = music.layer == null ? 'all' : music.layer; bus = mkBus(theme, 0, 0); let t = .05; for (let i = 0; i < (music.bars || 2); i++) { t += playBar(t); bar++; } }
+    for (const n of sfx) if (SFX[n]) SFX[n]();
+    if (bell) { const plan = DQ.bellPlan(bell.town || 'willowbrook', bell.hour == null ? 12 : bell.hour), lp = bandOf('lowpass', plan.lp, .5), wet = gainOf(plan.wet);
+      lp.connect(ambG); lp.connect(wet); wet.connect(ambVerb()); BELL[plan.kind](lp, .05, plan); }
+  } finally { Math.random = R0; [ctx, master, sfxG, sverb, musG, verb, tape, theme, bar, bus, forceLayer, ambG, aVerb, verbBuf] = keep; }
+  const out = await off.startRendering(); let pk = 0, sq = 0, n = 0;
+  for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; sq += x * x; n++; } }
+  return { peak: pk, dbfs: pk > 0 ? 20 * Math.log10(pk) : -Infinity, rms: Math.sqrt(sq / n) };
+};
 DQ.on('act', () => { if (ctx) musicTick(); applyVolumes(); });
 DQ.on('encounter', () => { if (ctx) musicTick(); });
 document.addEventListener('visibilitychange', () => { if (ctx) { if (document.hidden) ctx.suspend(); else ctx.resume(); } });
@@ -41640,7 +41665,7 @@ const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.class
   const TL = { img, cv, x: cv.getContext('2d'), W, H: H2, town, kind, bellAt: -1e9, bellStill: false, feathers: [], walkers: new Map(), animals: new Map(), key: '' };
   TL.bell = mkBtn('lw-poke-bell', 'bell', label); TL.bell.dataset.b = town; cv.after(TL.bell);
   /* the picture's geometry is read again only when it is resized (no layout read in the frame loop) */
-  if (window.ResizeObserver) { TL.ro = new ResizeObserver(() => { TL.G = null; }); TL.ro.observe(img); TL.ro.observe(img.parentElement); }
+  if (window.ResizeObserver) { TL.ro = new ResizeObserver(() => { TL.G = null; kick(followTowns); }); TL.ro.observe(img); TL.ro.observe(img.parentElement); }
   towns.set(img, TL); TL.G = geom(TL); fitCanvas(TL, TL.G); drawTown(TL); kick(followTowns); };
 const dropTown = TL => { TL.ro && TL.ro.disconnect(); TL.cv.remove(); TL.bell.remove(); for (const b of TL.walkers.values()) b.remove(); for (const b of TL.animals.values()) b.remove(); for (const s of TL.says || []) s.el.remove(); towns.delete(TL.img); };
 const walkerLayer = TL => (Q.townWalkersLayers ? Q.townWalkersLayers() : []).find(L => L.img === TL.img);
@@ -41671,7 +41696,9 @@ function followTowns() {
     const key = P.bellTilt(t - TL.bellAt, TL.bellStill) + '|' + TL.feathers.map(f => Math.floor((t - f.at) * 30)).join(',');
     if (key !== TL.key) { TL.key = key; drawTown(TL); }
   }
-  return towns.size > 0;
+  /* under Reduce effects nothing walks, so one pass places everything and the clock is let go (a resize, a new scene or
+     a poke follows again) */
+  return towns.size > 0 && !calm();
 }
 const townOf = el => { const img = el && el.parentElement && el.parentElement.querySelector(':scope > img.scene[data-town]'); return img && towns.get(img); };
 handlers.bell = el => { const TL = townOf(el); if (!TL) return; answer('bell', o => { TL.bellAt = sec(); TL.bellStill = o.still; TL.key = ''; drawTown(TL); if (o.sound) play('poke_bell_' + TL.kind); kick(followTowns); }); };
@@ -42737,7 +42764,7 @@ const frame = dt => {
   if (!parts.size) { on = false; return false; }
   if (g === 'off') return;
   const still = g === 'still' || !life.enabled, t = now(); writes = 0;
-  if (still && stilled) return; /* one resting frame, then nothing moves */
+  if (still && stilled) { on = false; return false; } /* one resting frame, then nothing moves and the clock is let go (a redraw or a pop-up scans again) */
   for (const p of parts.values()) if (onScreen(p.el) || still) { try { p.tick(t, still); } catch (e) { console.error('life', e); } }
   stilled = still;
   const ms = performance.now() - t0, st = life.stats; st.frames++; st.busyMs += ms; st.maxMs = Math.max(st.maxMs, ms); st.writes += writes; st.last.push(+ms.toFixed(3)); if (st.last.length > 240) st.last.shift();
@@ -42748,7 +42775,7 @@ life.scan = scan; life.react = reactTo; life.keeperUrl = keeperUrl;
 life.debug = () => { const ps = [...parts.values()], m = ps.find(p => p.kind === 'map'), g = ps.find(p => p.kind === 'guide'), k = ps.find(p => p.kind === 'keeper');
   return { map: m ? { smoke: m.plan.smoke.map(s => s.id), chimneys: m.chimneys, boats: m.boats } : null, keeper: k ? { town: k.town, fit: k.fit } : null,
     portraits: ps.filter(p => p.kind === 'portrait').map(p => ({ folk: p.folk, mood: p.mood })), guide: g ? { mode: g.mode } : null, shelf: ps.filter(p => p.kind === 'shelf').map(p => p.n) }; };
-life.rest = () => { stilled = false; };
+life.rest = () => { stilled = false; if (parts.size) wake(); };
 const render0 = UI.render; UI.render = (...a) => { const r = render0(...a); stilled = false; setTimeout(scan, 0); return r; };
 if (DQ.openStory) { const o = DQ.openStory; DQ.openStory = (...a) => { const r = o(...a); setTimeout(scan, 0); return r; }; }
 if (DQ.modal) { const m = DQ.modal; DQ.modal = (...a) => { const r = m(...a); setTimeout(scan, 0); return r; }; }

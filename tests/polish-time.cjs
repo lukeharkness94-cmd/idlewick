@@ -124,7 +124,9 @@ const src = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
 
 /* ---------------- Browser ---------------- */
 const { chromium } = require('playwright');
-const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
+/* index.html (the source of Play Idlewick.html) keeps each script its own file, so a stack names the file that drew
+   (polish stage 8: the packaged page's stacks name only line numbers, and the check below would never match) */
+const URL = new globalThis.URL('index.html', process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/').href;
 const AUDIO = src('audio.js').split('\n');
 const TIMED = [AUDIO.findIndex(l => l.startsWith('function timeSounds()')) + 1, AUDIO.findIndex((l, i) => i > AUDIO.findIndex(x => x.startsWith('function timeSounds()')) && l.startsWith('  return out;')) + 1];
 
