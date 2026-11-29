@@ -192,7 +192,15 @@ dated line to the history file.
   row's bar fills when it lands. None of it in simulations, forecasts, under a pop-up, calm or reduced motion.
   **Polish pass** (owner, 28 Nov; docs/polish-pass.md is the standing reference for its eight stages): cosmetic only,
   never a menu or style change; particles only inside game pictures (work scenes, fight stage, hearth, town scenes,
-  item art), never on interface chrome. **Weighted moments** (stage 1; js/weight_rules.js, js/weight.js,
+  item art), never on interface chrome. Proved by stage 8's tests, which a new stage or moment joins:
+  `tests/polish-purity.cjs` (a mid-game save plays one script with every stage on and with all off under calm, on a
+  fixed clock with seeded rolls per call site: the same save apart from `S.seen.days`, the same game rolls, no polish
+  file calling Math.random, the same forecast and time away, and the Node sim unchanged with the rules files loaded),
+  `tests/polish-frame.cjs` (polish's own frame work under 4 ms at p95 on each screen, no per-frame whole-page search),
+  `tests/polish-peaks.cjs` (every polish sound, mood and the worst-case stack on the mixer, `DQ.mixPeak`, below -1 dBFS
+  and audible) and `tests/polish-calm.cjs` (under calm and reduced motion no polish animation runs and no polish frame
+  subscriber keeps the clock going). Tests that read stacks load index.html, whose scripts keep their file names.
+  **Weighted moments** (stage 1; js/weight_rules.js, js/weight.js,
   `tests/polish-weight.cjs`): weight scales with significance. Each stage keeps one timings table in seconds that the
   picture and the sound both read (`DQ.WEIGHT.T`), and its decisions (tier, sound, queue or not) are pure functions with
   Node tests. Ordinary levels chime by tier; milestones (10/25/50/75/90/99, skills and Hero) get a click-through title
@@ -593,5 +601,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `skill-realism`, `combat-motion`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `skill-realism`, `combat-motion`. HANDOFF.md has the
 full list.

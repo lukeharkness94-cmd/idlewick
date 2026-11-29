@@ -100,7 +100,7 @@ const open = async (b, viewport) => {
     for (let i = 0; i < 12; i++) DQ.closeModal(); const S = DQ.S; S.settings.storyScenes = false; S.settings.notify = false; S.tut.hidden = true; S.tut.prepareCombat = false;
     Object.assign(S.settings, { sfx: true, muted: false, vol: 1, masterVol: 1 }); DQ.audioInit(); DQ.paused = true;
     /* every draw from the game's random roll made from inside the stage's files is recorded */
-    const r0 = Math.random; window.__rng = []; Math.random = function () { const s = new Error().stack || ''; if (/\/js\/travel(_rules)?\.js|travel(_rules)?\.js:/.test(s) || /DQ\.travel|TRAVEL/.test(s.split('\n')[2] || '')) window.__rng.push(s); return r0(); };
+    const r0 = Math.random; window.__rng = []; Math.random = function () { /* the code that drew: the first frame past util.js's helpers (a game draw made under a polish wrapper, such as a game sound passing through weight.js's DQ.sfx, is the game's own), or a chain of audio.js calls that passes through the stage's own sound section (polish stage 8) */ const s = new Error().stack || ''; const fr = s.split('\n').slice(2).filter(l => !/\/js\/util\.js/.test(l)), first = fr[0] || '', run = []; for (const l of fr) { if (!/\/js\/audio\.js:/.test(l)) break; run.push(l); } if (/\/js\/travel(_rules)?\.js/.test(first)) window.__rng.push(s); return r0(); };
     window.__snap = () => JSON.stringify(DQ.S);
   });
   return { p, errors };

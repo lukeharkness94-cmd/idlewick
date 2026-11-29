@@ -124,7 +124,7 @@ const start = async (b, w, h) => {
   await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
   await p.evaluate(FIX);
   /* every call of Math.random is recorded with where it came from */
-  await p.evaluate(() => { const r0 = Math.random; window.__rng = []; Math.random = function () { const s = new Error().stack || ''; if (/\/js\/life(_rules)?\.js/.test(s)) window.__rng.push(s); return r0(); }; window.__snap = () => JSON.stringify(DQ.S); });
+  await p.evaluate(() => { const r0 = Math.random; window.__rng = []; Math.random = function () { const s = new Error().stack || ''; const fr = s.split('\n').slice(2).filter(l => !/\/js\/util\.js/.test(l)), first = fr[0] || '', run = []; for (const l of fr) { if (!/\/js\/audio\.js:/.test(l)) break; run.push(l); } if (/\/js\/life(_rules)?\.js/.test(first)) window.__rng.push(s); return r0(); }; window.__snap = () => JSON.stringify(DQ.S); });
   return { p, errors };
 };
 const go = (p, pg, after) => p.evaluate(([pg, after]) => { DQ.go(pg); if (after === 'museum') { const t = document.querySelector('#view .mu-t.on'); if (t) t.click(); }

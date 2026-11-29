@@ -478,3 +478,9 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   the bookshelf that wear with the towns walked to. One layout table (js/remember_rules.js); no two hotspots in the
   room overlap at any scale any more (Home's 48 px button minimum no longer reaches the hearth's own targets, which
   share the gap with their neighbours and keep off the hero). Added to the Home rule in AGENTS.md section 3.
+- 29 Nov 2026 (owner, polish stage 8, "proof"; all eight stages approved): the polish pass is proved, not assumed:
+  tests/polish-purity.cjs (same save and game rolls with every stage on or off, no polish Math.random, forecasts and
+  sims unchanged), tests/polish-frame.cjs (frame cost table in docs/polish-pass.md), tests/polish-peaks.cjs (every
+  polish sound and the worst-case mixer stack below -1 dBFS) and tests/polish-calm.cjs (nothing of the polish moves
+  or keeps the frame clock under calm or reduced motion). Under Reduce effects life.js and pokes.js now let the clock go
+  once their pictures stand still. Named in the Polish pass rule (AGENTS.md section 2) and section 6.
