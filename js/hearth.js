@@ -298,9 +298,10 @@ const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : d
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
   const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '') + (e.row === 'tools' && e.id ? '=' + e.id : '')).join(','), letters].join('|');
   const dim = H.querySelector('.hearth-dim'); dim.style.backgroundColor = `rgb(${[255, 255, 255].map((v, i) => Math.round(v + ([150, 112, 84][i] - v) * L.dark * .55)).join(',')})`;
-  /* the hero walking about the room (js/hearth_walk.js) has a layer of their own: the room is drawn without them */
+  /* the hero has a layer of their own (js/hearth_walk.js), walking about the room or, under Reduce effects, standing by
+     the fire: the room is drawn without them */
   const walking = !!(Q.hearthWalk && Q.hearthWalk.active());
-  if (key + walking !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true, noHero: walking }); st.key = key + walking; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
+  if (key + walking !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true, noHero: true }); st.key = key + walking; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
   const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
   /* the sleeper on the rug, on its own layer */
   const cv = H.querySelector('.hearth-pet'), beds = keep.filter(e => e.row === 'bed' && !e.more), bedKey = beds.map(e => e.key).join(',');

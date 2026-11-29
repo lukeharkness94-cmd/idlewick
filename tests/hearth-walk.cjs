@@ -31,8 +31,12 @@ const { chromium } = require('playwright');
     assert.ok(moved.some(s => s.endsWith(':walk')) && new Set(moved.map(s => s.split(':')[0])).size >= 3, 'the hero walks about the room: ' + moved.join(' '));
     const spots1 = await p.evaluate(() => [...document.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot + '@' + b.style.left + ',' + b.style.top).join('|'));
     assert.equal(spots1, spots0, 'the room\'s hotspots stay where they were');
-    /* under Reduce effects: no layer, the hero drawn by the fire */
-    const calm = await p.evaluate(async () => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); DQ.ui.render(true); await new Promise(r => setTimeout(r, 800)); return { layer: !!document.querySelector('img.hearth-hero'), active: DQ.hearthWalk.active() }; });
-    assert.deepEqual(calm, { layer: false, active: false }, 'nobody walks under Reduce effects');
+    /* the hero is drawn at twice the detail (js/pixel_hero_fine.js): 48 x 64 pixels, each half the small hero's 3x */
+    const fine = await p.evaluate(() => { const l = document.querySelector('img.hearth-hero'), k = DQ.hearthPlaceNow().k; return { nw: l.naturalWidth, nh: l.naturalHeight, f: +l.dataset.fine, want: Math.max(1, Math.round(DQ.HEARTH_ROOM.heroK * k / 2)), w: parseFloat(l.style.width) }; });
+    assert.deepEqual([fine.nw, fine.nh, fine.f, fine.w], [48, 64, fine.want, 48 * fine.want], 'the finer hero at whole page pixels: ' + JSON.stringify(fine));
+    /* under Reduce effects: the hero stands still by the fire on the same layer, and the clock lets go */
+    const calm = await p.evaluate(async () => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); DQ.ui.render(true); await new Promise(r => setTimeout(r, 800));
+      const l = document.querySelector('img.hearth-hero'), a = l && l.style.left; await new Promise(r => setTimeout(r, 1500)); return { stop: l && l.dataset.stop, walking: l && l.dataset.walking, still: l && l.style.left === a, active: DQ.hearthWalk.active() }; });
+    assert.deepEqual(calm, { stop: 'home', walking: '0', still: true, active: false }, 'nobody walks under Reduce effects');
     assert.deepEqual(errors, []); console.log('PASS hearth walk (Home)');
   } finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });
