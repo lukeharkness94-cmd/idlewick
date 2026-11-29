@@ -413,6 +413,12 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   (quests, choice cards, backpack and bank tiles, plots, pens, the field guide) glide instead of jumping, keeping focus
   and scroll; changing figures count from their old figure, and the purse now counts down on spends too (replaces
   "spending shows at once", js/finish.js). Added the rule in AGENTS.md section 2 (Motion).
+- 29 Nov 2026 (owner, polish stage 4, "Life on screens that are still today", "continue through all of the stages too"):
+  screens you only look at move gently, only their pictures: the map (cloud shadows, smoke from restored towns only,
+  owned boats, birds, the sea's glint, the hero blinking), a keeper behind each town's shop counter (nods at a purchase,
+  waves at a sale), quest givers who blink, breathe and look expectant when a quest is ready, the field guide's selected
+  entry (locked entries never move), glints on found things in the Collection and Museum, a shimmer on maxed skill
+  bars. No sound; nothing on Welcome Back (it has no picture). Added the Alive at rest rule in AGENTS.md section 2.
 - 28 Nov 2026 (owner: "we don't need skills at the top on desktop, we do need shop though" and "achievements and mastery,
   collection and skill levels and journal and field guide all use the same icons - make them all unique"): the desktop top
   bar is Home, Quests, Town, Shop, Journal (phones keep Skills in the bottom bar); the Journal's tabs get their own

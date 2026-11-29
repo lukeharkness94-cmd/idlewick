@@ -22,6 +22,19 @@ The equipped copy is stored separately from inventory. Equipping consumes exactl
 
 Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, with an accessible currency label. Do not restore "8 coins each" prose on cards. Buy/sell totals show quantity and the coin amount; rare offers and inventory selling use the same visual treatment. Locked/owned rare cards retain their visible prices.
 
+## Polish pass, stage 4: life on still screens (28 Nov 2026, Claude Code)
+- Screens you only look at move gently. `js/life_rules.js` (loaded with the other rules: `DQ.LIFE`, the timings table
+  `T` in seconds and the pure decisions: `gate`, `hash`/`seedOf`/`inSlot`, `mapPlan`/`smokeFor`, `cloudAt`, `puff`,
+  `boatBob`, `birdsAt`, `glintsAt`, `clearSea`, `nearestSea`, `KEEPERS`/`keeperFrame`/`fitBox`, `portraitMood`/
+  `portraitFrame`, `guideLife`/`creatureAt`/`swayAt`/`rustleAt`/`glintSpot`, `shelfPick`, `shimmerOn`), `js/life.js`
+  (after travel.js: `DQ.life` with `stats`, `debug()`, `enabled` and `at` for tests and measuring). The map's sea and
+  shore cells come from js/pixelmap.js (`UI.mapCells`); portrait frames from js/folk.js (`DQ.folkFrameUrl`, `img[data-folk]`,
+  `DQ.folkQuestStates`); the guide page's art carries `data-kind/key/locked` (js/guide_materials.js); the hero's marker
+  blinks with `DQ.heroBustFrameUrl` (pixel_runtime.js). The keeper reacts to `UI.DO.buy/buyupgrade/localbuy/rarebuy/
+  buycommission/buysmithgear` (coins went down) and `DQ.sell`. Also: a field-guide or tower silhouette's alt text is
+  "Unknown creature" (it named the creature), and the title's fireflies use the seeded hash instead of Math.random.
+  Test: `tests/polish-life.cjs`.
+
 ## Polish pass, stage 3: things show where they go (28 Nov 2026, Claude Code)
 - Objects keep their identity on screen. `js/travel_rules.js` (loaded before audio.js: `DQ.TRAVEL`, the timings table
   `T` in seconds and the pure decisions: `gate`, `moves` (what went where, from the save before and after an action:

@@ -6252,6 +6252,26 @@ html.calm .lw-await :is(img,.ic,.pxi){opacity:1}
 .lw-travel:is([data-k="idle"]){display:none}.lw-travel:is([data-k="img"],[data-k="ghost"]) .lw-tx-ic,.lw-travel[data-k="ic"] img,.lw-travel:is([data-k="ghost"],[data-n=""]) b{display:none}
 .lw-travel[data-k="ghost"]{filter:none}
 
+/* ---------- Life on still screens (polish stage 4, 28 Nov 2026; js/life.js, timings in js/life_rules.js) ----------
+   Only pictures move: the map's life layer is a canvas of its own laid exactly over the map (its own compositing layer, so the map is never repainted for it) and takes no clicks; the shopkeeper is
+   placed in the shop header's free corner (absolutely, so nothing moves) at a whole-number scale; a sparkle sits inside
+   the picture it glints on; a maxed skill bar's shimmer crosses the bar now and then (one sweep of T.shimmer.sweep in
+   every T.shimmer.every seconds: 1.4 / 9 = 15.6% of the cycle). Under calm and reduced motion nothing moves. */
+.lw-maplife-host{position:relative}
+.lw-maplife{position:absolute;pointer-events:none;display:block;image-rendering:pixelated;will-change:transform;z-index:0;max-width:none!important}
+.lw-keeper-host{position:relative}
+.lw-keeper{position:absolute;pointer-events:none;display:block;line-height:0;z-index:0}
+.lw-keeper img{display:block;image-rendering:pixelated;max-width:none!important;max-height:none!important}
+.lw-glint-host{position:relative}
+.lw-spark{position:absolute;pointer-events:none;image-rendering:pixelated;opacity:0;z-index:1;max-width:none!important;max-height:none!important}
+.bar.lw-max{position:relative;overflow:hidden}
+.bar.lw-max::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 38%,rgba(255,232,160,.5) 50%,transparent 62%);
+  transform:translateX(-100%);animation:lw-shimmer var(--lw-shimmer,9s) ease-out infinite}
+@keyframes lw-shimmer{0%{transform:translateX(-100%)}15.6%,100%{transform:translateX(100%)}}
+html.calm .bar.lw-max::after{animation:none;display:none}
+html.calm .lw-spark{display:none}
+@media (prefers-reduced-motion:reduce){.bar.lw-max::after{animation:none;display:none}.lw-spark{display:none}}
+
 /* ===================== Materials by role (owner, 28 Nov 2026: "the dark brown backgrounds do all feel just a tad too
    dark and the top menu could be more nicely presented" and "there's just a lot of the SAME brown across the UI - use
    the examples I've given to update the UI to have a slightly more varied style to it") =====================
@@ -16155,6 +16175,224 @@ DQ.TRAVEL = { T, EASE, ARC, gate, moves, flightKind, burst, landing, arc, scaleF
 
 </script>
 <script>
+/* Idlewick: life on still screens, the rules (polish stage 4, owner 28 Nov 2026: "Alive at rest"; docs/polish-pass.md).
+   Screens the player looks at without acting move gently: cloud shadows, chimney smoke, boats, birds and the sea's glint
+   on the map; a shopkeeper behind each town's counter; quest givers who blink, breathe and look expectant when a quest
+   is ready; the selected field-guide entry breathing, swaying, rustling or glinting; a slow glint on what you have
+   found in the Collection and the Museum; a quiet brass shimmer on maxed skill bars.
+   This file is only the timings table (seconds, read by the picture and any sound alike: there is no sound in this
+   stage) and the decisions, as pure functions: no DOM, no audio, no Math.random, nothing read from or written to the
+   save (callers pass in what the player knows), so Node can test them (tests/polish-life.cjs). js/life.js draws and
+   wires what these decide. */
+(() => {
+const DQ = window.DQ;
+
+/* ---------- the timings, in seconds ---------- */
+const T = {
+  /* how often the screen is looked over for new pictures (after a redraw it is at once); never every frame */
+  rescan: 1.5,
+  /* the map (js/pixelmap.js): cloud shadows drift west to east across the whole map (units of the 980 x 500 map, per
+     second); smoke rises from the chimneys of towns you have restored; a boat you own bobs at Saltmere; now and then a
+     few birds cross; the sea glints in a few places at a time; the hero on their town blinks */
+  map: {
+    cloud: { n: 3, speed: [5, 9], alpha: .2 },
+    smoke: { period: 3.4, puffs: 3, rise: 26, drift: 7 },
+    boat: { bob: 2.8 },
+    birds: { slot: 34, cross: 10, flap: .32 },
+    glint: { slots: 6, slot: 4.2, on: .7 },
+    blink: { slot: 5.5, dur: .16 }
+  },
+  /* the shopkeeper (each town's own): blinks; between customers they polish a mug or glance about; a purchase gets a
+     nod, a sale a wave. Reactions start at once and never hold anything back */
+  keeper: {
+    blink: { slot: 4.6, dur: .15 },
+    act: { slot: 9, polish: 3.2, glance: 1.8, beat: .36 },
+    nod: { dip: .12, hold: .55 },
+    wave: { beat: .2, beats: 6 }
+  },
+  /* quest givers' portraits: a blink every few seconds, a slow breath (shoulders up a pixel, then down), and an
+     expectant look while one of their quests is ready to hand in (brows up, a smile, a quicker double blink) */
+  portrait: { blink: { slot: 5.2, dur: .13 }, breath: 3.8, inhale: 1.6, eager: { slot: 3.2, dur: .11, gap: .16 } },
+  /* the selected field-guide entry: a creature or animal breathes and now and then hops or leans; a fish sways; a tree
+     rustles in a gust; ore glints */
+  guide: {
+    breath: 3.2, inhale: 1.3,
+    idle: { slot: 7.5, dur: .5 },
+    sway: 3.0,
+    rustle: { slot: 6.5, beat: .2, beats: 4 },
+    glint: { slot: 3.6, dur: .7 }
+  },
+  /* the Collection and the Museum: one found thing at a time catches the light, the selected one more often */
+  shelf: { slot: 3.8, dur: .8, big: 2.6 },
+  /* a maxed skill bar: a brass shimmer crosses it now and then (CSS, css/hearthside.css) */
+  shimmer: { every: 9, sweep: 1.4 },
+  /* interface motion elsewhere in the polish pass: ease-out, about a quarter second */
+  ui: .25,
+  /* a frame of life must stay cheap: the work of one frame, in milliseconds, that the tests hold it to */
+  budget: 1.5
+};
+
+/* ---------- when life may run ---------- */
+/* off: nothing (a simulation, a forecast, a hidden window); still: one resting frame, nothing moves (Reduce effects or the
+   device's reduced motion); live: move */
+const gate = ({ sim = false, forecasting = false, hidden = false, calm = false } = {}) => sim || forecasting || hidden ? 'off' : calm ? 'still' : 'live';
+
+/* ---------- its own randomness: a hash of a seed and a number, never Math.random or the game's rolls ---------- */
+const hash = (a, b = 0) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+const seedOf = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h | 0; };
+/* events in slots: in each slot of the given length one event of length dur starts at a seeded moment. Returns the
+   phase (0..1) inside the event, or -1 when none is happening at time t (seconds) */
+const inSlot = (seed, t, slot, dur) => { if (!(slot > 0) || !(dur > 0) || !(t >= 0)) return -1; const k = Math.floor(t / slot), off = hash(seed, k) * Math.max(0, slot - dur), u = t - k * slot - off; return u >= 0 && u < dur ? u / dur : -1; };
+const slotIndex = (t, slot) => Math.floor(Math.max(0, t) / slot);
+
+/* ---------- the map ---------- */
+/* what the map may show, from what the player knows: towns: [{ id, open, done, total }] (finished, undamaged
+   restorations of the town and how many it has), boats: tiers of the boats owned, here: the town the hero is in.
+   Smoke rises only from towns you have restored something in: one chimney while mending, two once restored. A locked
+   town is under fog and shows nothing. */
+const smokeFor = (done, total) => !(done > 0) || !(total > 0) ? 0 : done / total >= .75 ? 2 : 1;
+const mapPlan = ({ towns = [], boats = [], here = null } = {}) => ({
+  smoke: towns.filter(t => t.open).map(t => ({ id: t.id, chimneys: smokeFor(t.done, t.total) })).filter(s => s.chimneys > 0),
+  boats: Math.min(2, (boats || []).filter(b => b > 0).length),
+  fog: towns.filter(t => !t.open).map(t => t.id),
+  here
+});
+/* a cloud shadow: where it is at time t (map units); clouds wrap from the east edge to the west */
+const cloudAt = (i, t, W = 980, H = 500) => { const S = T.map.cloud, sp = S.speed[0] + hash(71, i) * (S.speed[1] - S.speed[0]), span = W + 240;
+  return { x: ((hash(72, i) * span + sp * t) % span) - 200, y: Math.round(40 + hash(73, i) * (H - 160)), w: 120 + Math.round(hash(74, i) * 70) }; };
+/* the cells of a cloud's shadow: a lumpy blob, in map cells (5 units each), the same every time for a seed */
+const cloudCells = (seed, w = 24, h = 9) => { const out = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const nx = (x + .5 - w / 2) / (w / 2), ny = (y + .5 - h / 2) / (h / 2), lump = .18 * Math.sin(x * .9 + seed) + .14 * Math.sin(y * 1.7 + seed * 2);
+    if (nx * nx + ny * ny * 1.1 <= .86 + lump) out.push([x, y]); }
+  return out; };
+/* a puff of chimney smoke: offset from the chimney (map units), its size in cells and how opaque */
+const puff = (chimney, j, t) => { const S = T.map.smoke, ph = ((t / S.period) + j / S.puffs + hash(81, chimney)) % 1;
+  return { dx: Math.round(Math.sin(ph * Math.PI * 1.4 + chimney) * 2 + ph * S.drift), dy: -Math.round(ph * S.rise), cells: ph < .4 ? 1 : 2, a: +(Math.min(1, ph * 5) * (1 - ph) * .9).toFixed(3) }; };
+/* the boat at Saltmere: up and down a unit or so, rocking between two frames */
+const boatBob = (t, i = 0) => { const ph = ((t / T.map.boat.bob) + i * .37) % 1; return { dy: Math.round(Math.sin(ph * Math.PI * 2) * 1.5), tilt: ph < .5 ? 0 : 1 }; };
+/* birds: in each slot one small flock may cross the map (seven slots in ten); null when none is in the air */
+const birdsAt = (t, W = 980, H = 500) => { const S = T.map.birds, k = slotIndex(t, S.slot), go = hash(91, k) < .7; if (!go) return null;
+  const ph = inSlot(91 + k, t, S.slot, S.cross); if (ph < 0) return null; const ltr = hash(92, k) < .5, y0 = 50 + hash(93, k) * (H - 180), n = 2 + Math.floor(hash(94, k) * 2);
+  const x = ltr ? -40 + ph * (W + 80) : W + 40 - ph * (W + 80);
+  return Array.from({ length: n }, (_, i) => ({ x: Math.round(x + (ltr ? -1 : 1) * i * 16), y: Math.round(y0 + Math.sin(ph * 6 + i) * 6 + i * 7), flap: Math.floor((t + i * .11) / S.flap) % 2, ltr })); };
+/* the sea's glints: a few at a time, each in its own slot at a seeded sea cell (cells: [[i, j], ...] in map cells) */
+const glintsAt = (t, cells) => { const S = T.map.glint, out = []; if (!cells || !cells.length) return out;
+  for (let g = 0; g < S.slots; g++) { const tt = t + g * S.slot / S.slots, ph = inSlot(101 + g, tt, S.slot, S.on); if (ph < 0) continue;
+    const k = slotIndex(tt, S.slot), c = cells[Math.floor(hash(102 + g, k) * cells.length) % cells.length]; out.push({ i: c[0], j: c[1], a: +Math.sin(ph * Math.PI).toFixed(3), big: ph > .3 && ph < .7 }); }
+  return out; };
+/* sea cells to glint on: away from the fog over towns not yet reached (fog radii in map cells, as js/pixelmap.js draws) */
+const clearSea = (cells, fogTowns, cell = 5) => (cells || []).filter(([i, j]) => !(fogTowns || []).some(t => Math.hypot((i - t.x / cell) / 17, (j - t.y / cell) / 15) <= 1));
+/* the nearest sea cell to a place (a harbour for the boats) */
+const nearestSea = (cells, x, y, cell = 5) => { let best = null, bd = Infinity; for (const c of cells || []) { const d = (c[0] + .5 - x / cell) ** 2 + (c[1] + .5 - y / cell) ** 2; if (d < bd) { bd = d; best = c; } } return best; };
+
+/* ---------- the shopkeeper ---------- */
+/* each town's own keeper: a hero-style chibi (js/pixelart.js hero) with their own face, hair, clothes and apron or hood,
+   and the shelf behind them stocked with what the town is known for */
+const KEEPERS = {
+  willowbrook: { face: 'freckled', skin: 0, hair: 3, tunic: '#5f7f43', apron: '#d8c8a0', goods: ['loaf', 'jar', 'loaf', 'jar', 'pot'] },
+  mossbarrow: { face: 'bearded', skin: 1, hair: 1, tunic: '#8a6a3a', apron: '#4f6e3a', goods: ['sack', 'sack', 'jar', 'wheat', 'sack'] },
+  saltmere: { face: 'bright', skin: 2, hair: 0, tunic: '#2e4a6c', hood: ['coif', '#c8b890'], goods: ['fish', 'rope', 'bottle', 'fish', 'rope'] },
+  ironpeak: { face: 'bearded', skin: 0, hair: 4, tunic: '#5a5a66', apron: '#7a4e28', goods: ['lamp', 'ingot', 'pick', 'ingot', 'lamp'] },
+  gloomfen: { face: 'bright', skin: 1, hair: 0, tunic: '#3a4a3a', hood: ['hood', '#4a5e3a'], goods: ['bottle', 'jar', 'bottle', 'mush', 'bottle'] },
+  emberfall: { face: 'bearded', skin: 3, hair: 0, tunic: '#7a3a2a', apron: '#3e2c22', goods: ['ingot', 'ember', 'ingot', 'ember', 'ingot'] },
+  skyreach: { face: 'bright', skin: 0, hair: 2, tunic: '#7a90bc', hood: ['hood', '#e4eaf2'], goods: ['scroll', 'crystal', 'scroll', 'crystal', 'scroll'] },
+  hollow: { face: 'freckled', skin: 0, hair: 4, tunic: '#3a2e4a', hood: ['hood', '#2e2640'], goods: ['candle', 'skull', 'candle', 'bottle', 'candle'] }
+};
+const keeperOf = town => KEEPERS[town] || KEEPERS.willowbrook;
+/* the frames a keeper is drawn in */
+const KEEPER_FRAMES = ['idle', 'blink', 'down', 'polish1', 'polish2', 'side', 'nod', 'wave1', 'wave2'];
+/* the frame at time t (seconds), seeded by the town; react: { kind: 'nod' | 'wave', t0 } the last purchase or sale.
+   still: the resting frame (idle) and nothing else */
+const keeperFrame = (seed, t, react = null, still = false) => {
+  if (still) return 'idle';
+  const K = T.keeper;
+  if (react && t >= react.t0) { const u = t - react.t0;
+    if (react.kind === 'nod' && u < K.nod.dip + K.nod.hold) return 'nod';
+    if (react.kind === 'wave' && u < K.wave.beat * K.wave.beats) return Math.floor(u / K.wave.beat) % 2 ? 'wave2' : 'wave1'; }
+  const k = slotIndex(t, K.act.slot), kind = hash(seed + 7, k) < .55 ? 'polish' : 'glance', dur = kind === 'polish' ? K.act.polish : K.act.glance, ph = inSlot(seed + 7, t, K.act.slot, dur);
+  if (ph >= 0) { const u = ph * dur;
+    if (kind === 'polish') return u < .2 || u > dur - .2 ? 'down' : Math.floor(u / K.act.beat) % 2 ? 'polish2' : 'polish1';
+    return u < dur * .45 ? 'side' : u < dur * .55 ? 'blink' : 'idle'; }
+  return inSlot(seed + 3, t, K.blink.slot, K.blink.dur) >= 0 ? 'blink' : 'idle';
+};
+/* where the keeper's picture fits in the shop's header without covering anything: the largest whole-number scale (of
+   those given) and the lowest place at the right edge that clears every obstacle. panel and obstacles are boxes
+   { x, y, w, h } in the same units; pad keeps a margin to the panel's frame. null: nowhere (the picture is left out) */
+const fitBox = (panel, obstacles, w, h, scales = [3, 2, 1], pad = 6, step = 2, reach = .5) => {
+  if (!panel) return null;
+  const clear = b => !(obstacles || []).some(o => b.x < o.x + o.w + 4 && b.x + b.w > o.x - 4 && b.y < o.y + o.h + 2 && b.y + b.h > o.y - 2);
+  /* the biggest scale first; at each, the right edge first, then a little further left (at most `reach` of the panel) */
+  for (const k of scales) { const W = w * k, H = h * k; if (W > panel.w - pad * 2 || H > panel.h - pad * 2) continue;
+    const x0 = panel.x + panel.w - pad - W, xMin = Math.max(panel.x + pad, panel.x + panel.w * (1 - reach) - pad);
+    for (let x = x0; x >= xMin; x -= step * 4) for (let y = panel.y + panel.h - pad - H; y >= panel.y + pad; y -= step) { const b = { x, y, w: W, h: H }; if (clear(b)) return { ...b, k }; } }
+  return null;
+};
+
+/* ---------- quest givers' portraits ---------- */
+/* their mood from what you can see in the journal: eager while one of their quests is ready to hand in */
+const portraitMood = states => (states || []).includes('ready') ? 'eager' : 'calm';
+/* the frame at time t: { blink, breathe, eager } for the painter (js/folk.js DQ.folkFrameUrl); still: the plain face */
+const portraitFrame = (seed, t, mood = 'calm', still = false) => {
+  const eager = mood === 'eager'; if (still) return { blink: false, breathe: false, eager };
+  const P = T.portrait, breathe = (((t + hash(seed, 1) * P.breath) % P.breath) < P.inhale);
+  let blink = inSlot(seed, t, P.blink.slot, P.blink.dur) >= 0;
+  /* expectant: a quicker double blink, as if waiting for you */
+  if (eager && !blink) { const ph = inSlot(seed + 11, t, P.eager.slot, P.eager.dur * 2 + P.eager.gap); if (ph >= 0) { const u = ph * (P.eager.dur * 2 + P.eager.gap); blink = u < P.eager.dur || u > P.eager.dur + P.eager.gap; } }
+  return { blink, breathe, eager };
+};
+const portraitKey = f => (f.eager ? 'e' : '') + (f.blink ? 'b' : '') + (f.breathe ? 'r' : '');
+
+/* ---------- the field guide ---------- */
+/* how the selected entry lives, from what you know of it: locked entries (a silhouette, ???) never move, so nothing about
+   them shows by how they move. kind: the guide's kind (creature, fish, wood, mine, ...) */
+const guideLife = ({ kind, locked = false, known = true } = {}) => {
+  if (locked) return null;
+  if (kind === 'creature') return known ? 'breathe' : null;
+  if (kind === 'fish') return 'sway';
+  if (kind === 'wood') return 'rustle';
+  if (kind === 'mine') return 'glint';
+  return null;
+};
+/* a creature at time t: the breath frame, and a little hop or lean now and then (in art pixels) */
+const creatureAt = (seed, t, still = false) => {
+  if (still) return { breathe: false, dx: 0, dy: 0 };
+  const G = T.guide, breathe = ((t + hash(seed, 2) * G.breath) % G.breath) < G.inhale, ph = inSlot(seed + 5, t, G.idle.slot, G.idle.dur);
+  if (ph < 0) return { breathe, dx: 0, dy: 0 };
+  const hop = hash(seed + 5, slotIndex(t, G.idle.slot)) < .5, s = Math.sin(ph * Math.PI);
+  return { breathe, dx: hop ? 0 : Math.round(s), dy: hop ? -Math.round(s) : 0 };
+};
+/* a fish: a slow sway, continuous, at most one art pixel each way */
+const swayAt = (seed, t, still = false) => { if (still) return { dx: 0, dy: 0 }; const ph = (t / T.guide.sway + hash(seed, 3)) % 1, a = ph * Math.PI * 2; return { dx: +Math.sin(a).toFixed(3), dy: +(Math.sin(a * 2) * .5).toFixed(3) }; };
+/* a tree: in a gust the crown leans a pixel with the wind and back, a few beats */
+const rustleAt = (seed, t, still = false) => { if (still) return 0; const R = T.guide.rustle, ph = inSlot(seed, t, R.slot, R.beat * R.beats); return ph < 0 ? 0 : Math.floor(ph * R.beats) % 2 ? 0 : 1; };
+/* a glint: the phase (0..1) of a sparkle now, or -1; slot and dur from the table */
+const glintPhase = (seed, t, slot, dur, still = false) => still ? -1 : inSlot(seed, t, slot, dur);
+/* where a glint sits: on a lit pixel near the top left of the art (light comes from the top left). px: { w, h, at(x, y)
+   -> [r, g, b, a] }. Returns [x, y] in art pixels, or null when the art has nothing bright */
+const glintSpot = (px, seed = 0) => { if (!px || !px.w) return null; const cand = [];
+  for (let y = 0; y < px.h; y++) for (let x = 0; x < px.w; x++) { const c = px.at(x, y); if (!c || c[3] < 200) continue; const l = .299 * c[0] + .587 * c[1] + .114 * c[2];
+    cand.push({ x, y, s: l - (x + y) * 2.2 }); }
+  if (!cand.length) return null; cand.sort((a, b) => b.s - a.s || a.y - b.y || a.x - b.x); const top = cand.filter(c => c.s >= cand[0].s - 24).slice(0, 6); /* among the few brightest */
+  const c = top[Math.floor(hash(seed, 9) * top.length) % top.length]; return [c.x, c.y]; };
+
+/* ---------- the Collection and the Museum ---------- */
+/* only what you have found may glint; which one now: one at a time, in turn, seeded */
+const shelfPick = (t, n, seed = 0, still = false) => { if (still || !(n > 0)) return null; const S = T.shelf, ph = inSlot(seed, t, S.slot, S.dur); if (ph < 0) return null;
+  return { i: Math.floor(hash(seed + 1, slotIndex(t, S.slot)) * n) % n, ph }; };
+
+/* ---------- skill bars ---------- */
+const shimmerOn = (lvl, max = 99) => lvl >= max;
+
+DQ.LIFE = { T, gate, hash, seedOf, inSlot, slotIndex,
+  smokeFor, mapPlan, cloudAt, cloudCells, puff, boatBob, birdsAt, glintsAt, clearSea, nearestSea,
+  KEEPERS, keeperOf, KEEPER_FRAMES, keeperFrame, fitBox,
+  portraitMood, portraitFrame, portraitKey,
+  guideLife, creatureAt, swayAt, rustleAt, glintPhase, glintSpot,
+  shelfPick, shimmerOn };
+})();
+
+</script>
+<script>
 /* Idlewick: synthesised sound effects and ambient music (no audio files). */
 (() => {
 const DQ = window.DQ, { rnd, pick } = DQ;
@@ -22087,6 +22325,10 @@ function buildBase() {
     if (!coast && b === 'ironpeak' && noise(i, j, 7, 41) > .7) c = '#eef3f7';
     px(i, j, c);
   }
+  /* open sea, away from every shore: where js/life.js lets the sea glint and moors a boat (polish stage 4) */
+  const sea = []; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) if (!L(i, j) && !L(i + 1, j) && !L(i - 1, j) && !L(i, j + 1) && !L(i, j - 1)) sea.push([i, j]);
+  const shore = []; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) if (!L(i, j) && (L(i + 1, j) || L(i - 1, j) || L(i, j + 1) || L(i, j - 1))) shore.push([i, j]);
+  UI.mapCells = { W, H, CELL, sea, shore };
   /* small features */
   const stamp = (i, j, rows, pal) => rows.forEach((r, dy) => [...r].forEach((ch, dx) => { if (pal[ch]) px(i + dx, j + dy, pal[ch]); }));
   const SPR = {
@@ -25524,7 +25766,7 @@ const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.que
   const rows = e.ladder.map((l, i) => `<li class="${l.done ? 'done' : i === nextI ? 'next' : 'later'}"><span class="gl-dot" aria-hidden="true">${l.done ? '✓' : i + 1}</span><div><b>${l.done || i === nextI ? esc(l.name) : '???'}</b>${l.done || i === nextI ? `<small>${esc(l.text)}</small>` : ''}${i === nextI && e.known ? `<span class="gl-prog"><span class="bar"><i style="width:${e.pct}%"></i></span><em class="mono">${fmt(e.n)} / ${fmt(l.at)}</em></span>` : ''}</div>${l.done || (i === nextI && e.known) ? '' : `<em class="gl-at mono">${fmt(l.at)}</em>`}</li>`).join('');
   const act = e.kind === 'creature' ? `<button class="btn primary" data-do="guide" data-a="${e.key}">${sq ? `Read it for ${esc(sq.giver)}` : 'Read the full page'}</button>` : e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : `<button class="btn primary" data-do="guidemat" data-a="${e.kind}" data-b="${esc(e.key)}">Go there</button>`;
   const discovery=Q.studyDiscovery?.(e.kind,e.key),discoveryHtml=discovery&&e.known?`<p class="guide-discovery">${ico('book')} ${esc(discovery.text)} · ${fmt(discovery.left)} more Guide progress</p>`:'';
-  return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
+  return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
 const page0 = UI.V.bestiary;
 UI.guideSel = {};
 UI.V.bestiary = () => { if (UI.beastTab === 'pets') return page0();
@@ -30413,7 +30655,8 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   if (kind === 'plant') { const [stage, col] = String(id).split('|'), c = D.CROPS.find(x => x.col === col); return img(A.plantUrl(+stage, c ? c.id : null), 16, 16, size, cls, alt); }
   return '';
 };
-Q.monSprite = (m, size = 96, cls = '') => Q.artImage('creature', m.id, size, cls, m.name);
+/* a silhouette never names the creature, not even in its alt text (AGENTS.md section 4: locked content is never named) */
+Q.monSprite = (m, size = 96, cls = '') => Q.artImage('creature', m.id, size, cls, /(^|\s)sil(\s|$)/.test(cls) ? 'Unknown creature' : m.name);
 Q.petSprite = (p, size = 48, cls = '') => { const id = A.hasCreature(p.id) ? p.id : p.mon || p.id; return Q.artImage('creature', id, size, cls, p.name); };
 Q.animalSprite = (a, size = 96, cls = '') => Q.artImage('creature', a.id, size, cls, a.name);
 /* crop plots: soil, sprout, young plant, mature (the live binder in ui_extra.js re-renders through this) */
@@ -30474,6 +30717,8 @@ Q.heroFrameUrl = (look, frame, work) => work ? sideUrl(look, { posture: typeof w
 Q.heroCanvas = (look, scale = 1) => { const c = document.createElement('canvas'); c.width = 48 * scale; c.height = 64 * scale; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; const im = new Image(); im.src = heroUrl(look); x.drawImage(im, 0, 0, c.width, c.height); return c; };
 Q.heroBustUrl = look => { const k = 'bust:' + JSON.stringify(heroOpts(look)); return A.url(k, () => { const full = A.hero(heroOpts(look)), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
 Q.heroUrl = Q.heroBustUrl;
+/* the bust in an idle-life frame (blink; polish stage 4, js/life.js: the hero's marker on the map) */
+Q.heroBustFrameUrl = (look, frame) => { if (!frame) return Q.heroBustUrl(look); const o = heroOpts(look, { expr: frame }), k = 'bust:' + JSON.stringify(o); return A.url(k, () => { const full = A.hero(o), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
 UI.portrait = (size = 48, cls = '') => `<span class="portrait px-portrait ${cls}" style="width:${size}px;height:${size}px"><img class="pxa" src="${Q.heroBustUrl(Q.S && Q.S.look)}" width="${size}" height="${size}" alt="Your hero"></span>`;
 /* combat: the hero and foe as whole sprites; attacks move the whole figure, hits flash */
 Q.battleHero = () => `<span class="battle-rig hero-rig px-hero encounter-hero" role="img" aria-label="Your equipped hero"><span class="rig-torso"><img class="pxa" src="${Q.heroFigureUrl(Q.S.look)}" width="144" height="192" alt="" draggable="false"></span></span>`;
@@ -30979,18 +31224,21 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const i = (y * 32 + x) * 4; if (src[i + 3]) continue; const n = [at(x, y + 1), at(x + 1, y), at(x, y - 1), at(x - 1, y)].find(v => v >= 0); if (n == null) continue;
       p[i] = Math.round(src[n] * .26 + 16 * .74); p[i + 1] = Math.round(src[n + 1] * .26 + 12 * .74); p[i + 2] = Math.round(src[n + 2] * .26 + 34 * .74); p[i + 3] = 255; }
     g.putImageData(d, 0, 0); };
-  const paint = f => {
+  /* fr: an idle-life frame (polish stage 4, js/life.js): blink (eyes shut), breathe (shoulders up a pixel) and eager
+     (brows up and a smile while a quest of theirs is ready); none is the plain portrait */
+  const paint = (f, fr = {}) => {
     const L = f.look, c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
     const P = (x, y, col, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
     const sk = SKIN[L.skin] || SKIN.light, [hc, hs] = L.hair || ['#5a3a20', 'short'], hd = shade(hc, -.35), hl = shade(hc, .25);
     const inFace = (x, y) => ((x - 15.5) / 6.6) ** 2 + ((y - 16) / 7.6) ** 2 <= 1;
     const cl = L.clothes || '#5a4a3a', cd = shade(cl, -.35), ch = shade(cl, .2);
     // shoulders
-    for (let y = 24; y < 32; y++) { const hw = 7 + (y - 24) * 1.3; for (let x = Math.round(15.5 - hw); x <= Math.round(15.5 + hw); x++) P(x, y, x > 18 ? cd : x < 11 ? ch : cl); }
-    for (let y = 24; y < 32; y++) { const hw = 7 + (y - 24) * 1.3; P(Math.round(15.5 - hw) - 1, y, shade(cl, -.6)); P(Math.round(15.5 + hw) + 1, y, shade(cl, -.6)); }
-    if (L.apron) { for (let y = 26; y < 32; y++) P(12, y, L.apron, 8); }
-    if (L.shawl) { for (let y = 24; y < 29; y++) { const hw = 8 + (y - 24) * 1.2; P(Math.round(15.5 - hw), y, L.shawl, Math.round(hw * 2)); } }
-    if (L.tape) { for (let i = 0; i < 9; i++) P(9 + i, 25 + (i > 4 ? 1 : 0), '#e8c040'); }
+    const up = fr.breathe ? 1 : 0; /* a breath lifts the shoulders a pixel */
+    for (let y = 24 - up; y < 32; y++) { const hw = 7 + (y - 24 + up) * 1.3; for (let x = Math.round(15.5 - hw); x <= Math.round(15.5 + hw); x++) P(x, y, x > 18 ? cd : x < 11 ? ch : cl); }
+    for (let y = 24 - up; y < 32; y++) { const hw = 7 + (y - 24 + up) * 1.3; P(Math.round(15.5 - hw) - 1, y, shade(cl, -.6)); P(Math.round(15.5 + hw) + 1, y, shade(cl, -.6)); }
+    if (L.apron) { for (let y = 26 - up; y < 32; y++) P(12, y, L.apron, 8); }
+    if (L.shawl) { for (let y = 24 - up; y < 29 - up; y++) { const hw = 8 + (y - 24 + up) * 1.2; P(Math.round(15.5 - hw), y, L.shawl, Math.round(hw * 2)); } }
+    if (L.tape) { for (let i = 0; i < 9; i++) P(9 + i, 25 - up + (i > 4 ? 1 : 0), '#e8c040'); }
     // neck
     P(13, 22, sk[1], 6, 3); P(13, 22, sk[2], 1, 3);
     // long hair behind the face
@@ -31001,10 +31249,12 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
     P(8, 15, sk[1], 1, 3); P(23, 15, sk[2], 1, 3); // ears
     // eyes, brows, nose, mouth
     const eye = L.glow || '#1e1610';
-    P(12, 15, eye, 2, 2); P(18, 15, eye, 2, 2); if (!L.glow) { P(12, 15, '#f4ece0'); P(18, 15, '#f4ece0'); }
-    P(11, 13, hs === 'bald' ? sk[2] : hd, 4); P(17, 13, hs === 'bald' ? sk[2] : hd, 4);
+    if (fr.blink) { P(12, 15, sk[0], 2, 2); P(18, 15, sk[0], 2, 2); P(12, 16, sk[2], 2); P(18, 16, sk[2], 2); } /* shut: a lid line */
+    else { P(12, 15, eye, 2, 2); P(18, 15, eye, 2, 2); if (!L.glow) { P(12, 15, '#f4ece0'); P(18, 15, '#f4ece0'); } }
+    const by = fr.eager ? 12 : 13; P(11, by, hs === 'bald' ? sk[2] : hd, 4); P(17, by, hs === 'bald' ? sk[2] : hd, 4);
     P(16, 17, sk[1], 1, 2); P(15, 19, sk[2], 2, 1);
     if (L.grin) { P(13, 21, '#7a2a24', 6); P(14, 21, '#f4ece0', 4); } else P(14, 21, '#8a4434', 4);
+    if (fr.eager && !L.grin) { P(13, 20, '#8a4434'); P(18, 20, '#8a4434'); } /* the corners of a smile */
     if (L.rosy) { P(10, 18, '#e08a7a', 2); P(20, 18, '#d07a6a', 2); }
     if (L.freckles) { P(11, 18, sk[2]); P(13, 19, sk[2]); P(19, 18, sk[2]); P(20, 19, sk[2]); }
     if (L.old) { P(11, 17, sk[2], 2); P(19, 17, sk[2], 2); P(12, 22, sk[2]); P(19, 22, sk[2]); }
@@ -31046,13 +31296,18 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
   };
   const cache = {};
   DQ.folkUrl = f => cache[f.id] || (cache[f.id] = paint(f));
-  DQ.folkPortrait = (giver, size = 64, cls = '') => { const f = DQ.folkOf(giver); return f ? `<img class="px folk-face ${cls}" src="${DQ.folkUrl(f)}" width="${size}" height="${size}" alt="${esc(f.n)}">` : ''; };
+  /* the same portrait in an idle-life frame; key: 'e' eager, 'b' blink, 'r' breathe, in that order (js/life_rules.js
+     portraitKey); '' is the plain portrait */
+  DQ.folkFrameUrl = (f, key = '') => { if (!key) return DQ.folkUrl(f); const k = f.id + ':' + key; return cache[k] || (cache[k] = paint(f, { eager: key.includes('e'), blink: key.includes('b'), breathe: key.includes('r') })); };
+  DQ.folkPortrait = (giver, size = 64, cls = '') => { const f = DQ.folkOf(giver); return f ? `<img class="px folk-face ${cls}" data-folk="${f.id}" src="${DQ.folkUrl(f)}" width="${size}" height="${size}" alt="${esc(f.n)}">` : ''; };
 
   /* what you know: a note shows once its quest is finished; "meet" once any of their quests is under way */
   const qs = f => D.QUESTS.filter(q => q.giver === f.n);
   const met = f => qs(f).some(q => ['active', 'ready', 'done'].includes(DQ.questState(q)));
   const known = f => f.notes.filter(([k]) => k === 'meet' ? met(f) : DQ.questState(D.QM[k] || {}) === 'done');
   DQ.folkMet = () => F.filter(met);
+  /* the states of someone's quests as the journal shows them (js/life.js reads it for their mood) */
+  DQ.folkQuestStates = id => { const f = F.find(x => x.id === id); return f ? qs(f).map(q => DQ.questState(q)) : []; };
 
   /* a quiet line in the bell when you learn something new about someone (no pop-up, no count of what is left) */
   const sync = () => {
@@ -31067,12 +31322,12 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
   UI.V.people = () => {
     const ppl = DQ.folkMet(); if (!ppl.length) return `<section class="panel"><h2>People</h2>${UI.emptyState('bench', 'An empty bench. Everyone is busy, or hiding.', 'Accept a quest and the person who gave it will appear here.')}</section>`;
     const sel = ppl.find(f => f.id === UI.tab.folk) || ppl[0]; UI.tab.folk = sel.id;
-    const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" src="${DQ.folkUrl(f)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(D.TOWN[f.town].name)}</small></button>`).join('');
+    const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" data-folk="${f.id}" src="${DQ.folkUrl(f)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(D.TOWN[f.town].name)}</small></button>`).join('');
     const done = qs(sel).filter(q => DQ.questState(q) === 'done');
     const personality=DQ.folkPersonality?.(sel.n);
     const notes = known(sel).map(([, t]) => `<li>${esc(t)}</li>`).join('');
     return `<div class="folk-layout"><nav class="panel folk-list" aria-label="People you have met"><div class="phead"><h2>People</h2><small>${ppl.length} met</small></div><div class="folk-grid">${list}</div></nav>
-      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" src="${DQ.folkUrl(sel)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(D.TOWN[sel.town].name)}</small></div></div>
+      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" src="${DQ.folkUrl(sel)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(D.TOWN[sel.town].name)}</small></div></div>
       ${personality?`<div class="folk-personality"><p>${esc(personality.outlook)}</p><p><b>Mostly talks about</b> ${esc(personality.major[0].toLowerCase()+personality.major.slice(1))}.</p><p><b>Also fond of</b> ${esc(personality.minor[0].toLowerCase()+personality.minor.slice(1))}.</p></div>`:''}<div class="k">What you know</div><ul class="folk-notes">${notes}</ul>
       ${done.length ? `<div class="k">You have helped with</div><div class="folk-quests">${done.map(q => `<span class="chip">${ico(q.main ? 'star' : 'quest')}${esc(q.name)}</span>`).join('')}</div>` : ''}</section></div>`;
   };
@@ -40043,6 +40298,315 @@ Object.assign(travel, {
 
 </script>
 <script>
+/* Idlewick: life on still screens (polish stage 4, owner 28 Nov 2026: "Alive at rest"; docs/polish-pass.md).
+   js/life_rules.js holds the timings table (seconds) and the decisions as pure functions; this file only draws what they
+   decide, on the one frame clock (DQ.frame), touching only the pictures that are on screen:
+   - the map: cloud shadows drift across, smoke rises from the chimneys of towns you have restored (only those), a boat
+     you own bobs off Saltmere, a few birds cross now and then, the sea glints, and the hero on their town blinks. One
+     canvas at the map's own size laid between the map and its towns, so the towns, names and pin stay on top and
+     clickable.
+   - the shop: each town's keeper behind the counter in the shop's header (a hero-style chibi drawn in code, 64 x 40 at
+     a whole-number scale, placed where it covers nothing and left out where nothing is free), who blinks, polishes a
+     mug or glances about, nods when you buy and waves when you sell.
+   - quest givers' portraits (Quests, People, the conversation screen, letters): they blink, breathe (shoulders up a
+     pixel) and look expectant while a quest of theirs is ready to hand in. Frames of the same 32 x 32 portrait.
+   - the field guide's selected entry: a creature or animal you have met breathes and now and then hops or leans; a fish
+     sways; a tree rustles in a gust; ore glints. Locked entries (silhouettes) never move.
+   - the Collection and the Museum: one thing you have found at a time catches the light, the selected one more often.
+   - Skill levels: a maxed bar gets a slow brass shimmer (CSS, css/hearthside.css).
+   There is no sound. Nothing here runs in a simulation, a forecast or a hidden window (the frame clock stops), and what
+   is off screen is skipped (IntersectionObserver). Under Reduce effects and reduced motion each picture shows one
+   resting frame and nothing moves. It never draws from the game's random rolls (Math.random) and never touches the save.
+   tests/polish-life.cjs. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, L = DQ.LIFE;
+if (!L || !UI || !DQ.frame) return;
+const T = L.T;
+const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gate = () => L.gate({ sim: !!(DQ.sim && DQ.sim.on), forecasting: !!DQ.forecasting, hidden: document.hidden, calm: calm() });
+const zoom = () => DQ.zoom || 1;
+const A = () => DQ.pixelArt;
+
+const life = DQ.life = {
+  enabled: true,           /* off: every picture rests (for measuring the cost of a frame before and after) */
+  at: null,                /* tests: a fixed time in seconds instead of the clock */
+  stats: { frames: 0, busyMs: 0, maxMs: 0, writes: 0, scans: 0, reacts: { nod: 0, wave: 0 }, last: [] },
+  parts: () => [...parts.values()].map(p => p.kind)
+};
+const now = () => life.at != null ? life.at : performance.now() / 1000;
+let writes = 0; /* style and attribute changes this frame (the tests bound them) */
+const setSrc = (img, url) => { if (url && img.getAttribute('src') !== url) { img.setAttribute('src', url); writes++; } };
+const setStyle = (el, k, v) => { if (el.style[k] !== v) { el.style[k] = v; writes++; } };
+const keep = []; const preload = url => { if (!url) return; const im = new Image(); im.src = url; if (im.decode) im.decode().catch(() => {}); keep.push(im); if (keep.length > 240) keep.splice(0, keep.length - 240); };
+
+/* ---------- what is on screen ---------- */
+const vis = new WeakMap();
+const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => { for (const e of es) vis.set(e.target, e.isIntersecting); }) : null;
+const watch = el => { if (!vis.has(el)) { vis.set(el, true); if (io) io.observe(el); } };
+const onScreen = el => el.isConnected && vis.get(el) !== false;
+/* the pixels of an image (art drawn in code: same origin), cached by its source */
+const pixCache = new Map();
+const pixelsOf = img => { const src = img && img.getAttribute('src'); if (!src || !img.complete || !img.naturalWidth) return null; if (pixCache.has(src)) return pixCache.get(src);
+  const w = img.naturalWidth, h = img.naturalHeight; if (w > 128 || h > 128) { pixCache.set(src, null); return null; }
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0); let d; try { d = x.getImageData(0, 0, w, h).data; } catch (e) { pixCache.set(src, null); return null; }
+  const o = { w, h, d, at: (i, j) => i < 0 || j < 0 || i >= w || j >= h ? null : [d[(j * w + i) * 4], d[(j * w + i) * 4 + 1], d[(j * w + i) * 4 + 2], d[(j * w + i) * 4 + 3]] };
+  if (pixCache.size > 200) pixCache.clear(); pixCache.set(src, o); return o; };
+/* a frame made from an image's own pixels: rows above `cut` (a share of the drawing's height) moved by (dx, dy) */
+const frameCache = new Map();
+const shifted = (img, cut, dx, dy) => { const p = pixelsOf(img); if (!p) return null; const key = img.getAttribute('src').length + ':' + img.getAttribute('src').slice(-48) + ':' + cut + ':' + dx + ':' + dy; if (frameCache.has(key)) return frameCache.get(key);
+  let y0 = p.h, y1 = -1; for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) if (p.d[(j * p.w + i) * 4 + 3]) { y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+  if (y1 < 0) { frameCache.set(key, null); return null; }
+  const lim = y0 + Math.round((y1 - y0 + 1) * cut), c = document.createElement('canvas'); c.width = p.w; c.height = p.h; const x = c.getContext('2d'), out = x.createImageData(p.w, p.h);
+  out.data.set(p.d);
+  /* the moved part is drawn over the rest, so nothing tears where they meet */
+  for (let j = y0; j < lim; j++) for (let i = 0; i < p.w; i++) { const k = (j * p.w + i) * 4; if (!p.d[k + 3]) continue; const X = i + dx, Y = j + dy; if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) continue; const q = (Y * p.w + X) * 4; for (let n = 0; n < 4; n++) out.data[q + n] = p.d[k + n]; }
+  if (dy < 0) for (let i = 0; i < p.w; i++) { const k = ((lim - 1) * p.w + i) * 4, below = (lim * p.w + i) * 4; if (lim < p.h && p.d[below + 3] && !out.data[k + 3]) for (let n = 0; n < 4; n++) out.data[k + n] = p.d[below + n]; }
+  x.putImageData(out, 0, 0); const u = c.toDataURL(); preload(u); if (frameCache.size > 200) frameCache.clear(); frameCache.set(key, u); return u; };
+/* the glint: a five-pixel sparkle, drawn once */
+let sparkUrl = '';
+const spark = () => { if (sparkUrl) return sparkUrl; const c = document.createElement('canvas'); c.width = 5; c.height = 5; const x = c.getContext('2d');
+  const P = (i, j, col) => { x.fillStyle = col; x.fillRect(i, j, 1, 1); }; P(2, 0, '#fff2c8'); P(2, 4, '#fff2c8'); P(0, 2, '#fff2c8'); P(4, 2, '#fff2c8'); P(2, 1, '#ffffff'); P(2, 3, '#ffffff'); P(1, 2, '#ffffff'); P(3, 2, '#ffffff'); P(2, 2, '#ffffff');
+  return (sparkUrl = c.toDataURL()); };
+const sparkEl = () => { const s = document.createElement('img'); s.className = 'lw-spark pxa'; s.alt = ''; s.setAttribute('aria-hidden', 'true'); s.draggable = false; s.src = spark(); s.style.opacity = '0'; return s; };
+/* place a sparkle over pixel (x, y) of an image, at the image's own scale, inside the image's box */
+const sparkOver = (sp, img, x, y) => { const k = Math.max(1, Math.round(img.offsetWidth / (img.naturalWidth || 1))); setStyle(sp, 'width', 5 * k + 'px'); setStyle(sp, 'height', 5 * k + 'px');
+  setStyle(sp, 'left', (img.offsetLeft + (x - 2) * k) + 'px'); setStyle(sp, 'top', (img.offsetTop + (y - 2) * k) + 'px'); };
+
+/* ================= the map ================= */
+const CHIMNEYS = [[-9, -31], [9, -29]]; /* from a town's centre, in map units, above its roof */
+const towns = () => (D.TOWNS || []).map(t => { const P = Object.entries(D.PROJECTS || {}).filter(([, p]) => p.town === t.id), st = S();
+  return { id: t.id, x: t.x, y: t.y, open: !!(DQ.townUnlocked && DQ.townUnlocked(t.id)), done: P.filter(([id]) => st.projects && st.projects[id] && !(st.damaged || {})[id]).length, total: P.length }; });
+const ownedBoats = () => (D.BOATS || []).filter(b => DQ.have && DQ.have(b[0]) > 0).map(b => b[2]);
+const cloudArt = new Map();
+const cloudCanvas = i => { if (cloudArt.has(i)) return cloudArt.get(i); const w = 20 + (i * 7) % 9, h = 7 + (i * 3) % 4, cells = L.cloudCells(i * 3 + 1, w, h), c = document.createElement('canvas'); c.width = w * 5; c.height = h * 5;
+  const x = c.getContext('2d'); x.fillStyle = `rgba(6,14,28,${T.map.cloud.alpha})`; for (const [a, b] of cells) x.fillRect(a * 5, b * 5, 5, 5); cloudArt.set(i, c); return c; };
+const boatCanvas = (col, tilt) => { const k = col + tilt; if (cloudArt.has(k)) return cloudArt.get(k); const c = document.createElement('canvas'); c.width = 25; c.height = 20; const x = c.getContext('2d'), P = (i, j, cc) => { x.fillStyle = cc; x.fillRect(i * 5, j * 5, 5, 5); };
+  P(2, 0, '#efe6cf'); P(2, 1, '#efe6cf'); P(1 + tilt, 1, '#d8cbb0'); P(2, 2, '#5a3a22'); [0, 1, 2, 3, 4].forEach(i => P(i, 2, i === 0 || i === 4 ? '#3a2416' : col)); [1, 2, 3].forEach(i => P(i, 3, '#3a2416')); cloudArt.set(k, c); return c; };
+const birdCanvas = (flap, ltr) => { const k = 'bird' + flap + ltr; if (cloudArt.has(k)) return cloudArt.get(k); const c = document.createElement('canvas'); c.width = 15; c.height = 10; const x = c.getContext('2d'); x.fillStyle = '#1c1a24';
+  const rows = flap ? ['x.x', '.x.'] : ['.x.', 'x.x']; rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'x') x.fillRect(i * 5, j * 5, 5, 5); })); cloudArt.set(k, c); return c; };
+
+const mapPart = svg => {
+  const base = svg.querySelector(':scope > image'); if (!base) return null;
+  /* a canvas of its own laid exactly over the map (its own layer: the map's picture is never repainted for it) */
+  const host = svg.parentElement, cv = document.createElement('canvas'); cv.width = 980; cv.height = 500; cv.className = 'lw-maplife'; cv.setAttribute('aria-hidden', 'true');
+  host.classList.add('lw-maplife-host'); host.appendChild(cv);
+  const x = cv.getContext('2d');
+  const place = () => { const z = zoom(), hr = host.getBoundingClientRect(), r = svg.getBoundingClientRect(), k = Math.min(r.width / 980, r.height / 500), w = 980 * k, h = 500 * k;
+    const hs = getComputedStyle(host), bl = parseFloat(hs.borderLeftWidth) || 0, bt = parseFloat(hs.borderTopWidth) || 0;
+    Object.assign(cv.style, { left: ((r.left - hr.left + (r.width - w) / 2) / z - bl) + 'px', top: ((r.top - hr.top + (r.height - h) / 2) / z - bt) + 'px', width: w / z + 'px', height: h / z + 'px' }); };
+  place(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null; if (ro) ro.observe(svg);
+  const T0 = towns(), plan = L.mapPlan({ towns: T0, boats: ownedBoats(), here: S().town }), cells = UI.mapCells || { sea: [], shore: [] };
+  const fog = T0.filter(t => !t.open), sea = L.clearSea(cells.sea, fog), salt = D.TOWN && D.TOWN.saltmere, harbour = salt && plan.boats ? L.nearestSea(L.clearSea(cells.shore, fog), salt.x, salt.y) : null;
+  const chimneys = []; for (const s of plan.smoke) { const t = D.TOWN[s.id]; for (let c = 0; c < s.chimneys; c++) chimneys.push({ x: t.x + CHIMNEYS[c][0], y: t.y + CHIMNEYS[c][1], n: chimneys.length }); }
+  const boatCols = (D.BOATS || []).filter(b => DQ.have && DQ.have(b[0]) > 0).slice(-plan.boats).map(b => b[6] || '#a07a4f');
+  const pin = svg.querySelector('#hero-pin image'), look = S().look, pinBase = pin && pin.getAttribute('href'), pinBlink = pin && DQ.heroBustFrameUrl ? DQ.heroBustFrameUrl(look, 'blink') : null;
+  if (pinBlink) preload(pinBlink);
+  let rested = false, dirty = [[0, 0, 980, 500]];
+  /* only what was drawn last frame is cleared (a few small boxes, not the whole map) */
+  const img = (c, X, Y) => { x.drawImage(c, X, Y); next.push([X - 1, Y - 1, c.width + 2, c.height + 2]); }, box = (X, Y, w, h) => { x.fillRect(X, Y, w, h); next.push([X - 1, Y - 1, w + 2, h + 2]); };
+  let next = [];
+  const draw = (t, still) => {
+    for (const r of dirty) x.clearRect(r[0], r[1], r[2], r[3]); next = []; writes++;
+    for (let i = 0; i < T.map.cloud.n; i++) { const c = L.cloudAt(i, still ? 40 + i * 30 : t); img(cloudCanvas(i), Math.round(c.x), c.y); }
+    for (const ch of chimneys) for (let j = 0; j < T.map.smoke.puffs; j++) { const p = L.puff(ch.n, j, still ? 1.2 + j * 1.1 : t); if (p.a <= 0) continue;
+      x.fillStyle = `rgba(222,214,200,${p.a})`; const s = p.cells * 5; box(Math.round(ch.x + p.dx - s / 2), Math.round(ch.y + p.dy - s / 2), s, s); }
+    if (harbour) boatCols.forEach((col, i) => { const b = still ? { dy: 0, tilt: 0 } : L.boatBob(t, i); img(boatCanvas(col, b.tilt), harbour[0] * 5 - 10 + i * 24, harbour[1] * 5 - 14 + b.dy); });
+    if (!still) { for (const g of L.glintsAt(t, sea)) { x.fillStyle = `rgba(220,240,255,${g.a})`; const X = g.i * 5, Y = g.j * 5; box(X + 1, Y + 1, 3, 3); if (g.big) { box(X - 2, Y + 2, 9, 1); box(X + 2, Y - 2, 1, 9); } }
+      const birds = L.birdsAt(t); if (birds) for (const b of birds) img(birdCanvas(b.flap, b.ltr), b.x, b.y); }
+    dirty = next;
+    if (pin && pinBlink) { const blink = !still && L.inSlot(L.seedOf('pin'), t, T.map.blink.slot, T.map.blink.dur) >= 0, want = blink ? pinBlink : pinBase; if (pin.getAttribute('href') !== want) { pin.setAttribute('href', want); writes++; } }
+  };
+  return { kind: 'map', el: svg, plan, chimneys: chimneys.length, boats: harbour ? boatCols.length : 0,
+    tick(t, still) { if (still) { if (!rested) { draw(t, true); rested = true; } return; } rested = false; draw(t, false); },
+    dispose() { if (ro) ro.disconnect(); cv.remove(); } };
+};
+
+/* ================= the shopkeeper ================= */
+const GOODS = {
+  loaf: ['#c98a48', (s, x, y, r) => { s.ell(x + 2, y + 3, 2.6, 1.6, r); }], jar: ['#7aa0b8', (s, x, y, r) => { s.rect(x + 1, y + 1, 3, 4, r); s.rect(x + 1, y, 3, 1, A().ramp('#c8a060')); }],
+  pot: ['#a86a3a', (s, x, y, r) => { s.ell(x + 2, y + 3, 2, 2, r); }], sack: ['#c8b080', (s, x, y, r) => { s.rect(x, y + 1, 5, 4, r); s.rect(x + 1, y, 3, 1, r); }],
+  wheat: ['#e0c060', (s, x, y, r) => { for (const i of [0, 2, 4]) s.line(x + i, y, x + 2, y + 4, r); }], fish: ['#8ab0c8', (s, x, y, r) => { s.rect(x, y + 2, 4, 2, r); s.fix(x + 4, y + 1, '#6a90a8'); s.fix(x + 4, y + 4, '#6a90a8'); }],
+  rope: ['#c8a870', (s, x, y, r) => { s.ell(x + 2, y + 3, 2.4, 1.8, r); s.fix(x + 2, y + 3, '#7a5a30'); }], bottle: ['#5aa06a', (s, x, y, r) => { s.rect(x + 1, y + 2, 3, 3, r); s.rect(x + 2, y, 1, 2, r); }],
+  lamp: ['#e8b84a', (s, x, y, r) => { s.rect(x + 1, y + 1, 3, 4, A().ramp('#4a4a52')); s.fix(x + 2, y + 2, '#ffe08a'); s.fix(x + 2, y + 3, '#f0b040'); }], ingot: ['#b8c2cc', (s, x, y, r) => { s.rect(x, y + 3, 5, 2, r); }],
+  pick: ['#8a8a92', (s, x, y, r) => { s.line(x, y + 1, x + 4, y, r); s.line(x + 2, y + 1, x + 2, y + 5, A().ramp('#8a5a30')); }], mush: ['#b84a3a', (s, x, y, r) => { s.ell(x + 2, y + 2, 2.4, 1.4, r); s.rect(x + 2, y + 3, 1, 2, A().ramp('#e8dcc0')); }],
+  ember: ['#e8703a', (s, x, y, r) => { s.rect(x, y + 3, 5, 2, r); s.fix(x + 1, y + 3, '#ffd070'); }], scroll: ['#efe2c4', (s, x, y, r) => { s.rect(x, y + 2, 5, 3, r); s.fix(x, y + 2, '#b89a60'); s.fix(x + 4, y + 4, '#b89a60'); }],
+  crystal: ['#9fd8ff', (s, x, y, r) => { s.poly([[x + 2.5, y], [x + 4.5, y + 3], [x + 2.5, y + 5], [x + .5, y + 3]], r); }], candle: ['#efe2c4', (s, x, y, r) => { s.rect(x + 1, y + 2, 2, 3, r); s.fix(x + 1, y + 1, '#ffd070'); s.fix(x + 2, y + 1, '#f09030'); }],
+  skull: ['#e6dccc', (s, x, y, r) => { s.ell(x + 2, y + 2, 2, 1.8, r); s.rect(x + 1, y + 4, 3, 1, r); s.fix(x + 1, y + 2, '#2a1c1f'); s.fix(x + 3, y + 2, '#2a1c1f'); }]
+};
+const keeperArt = new Map();
+/* a keeper in a frame: 64 x 40, the shelf behind, the keeper (the hero painter with their own looks), the counter in
+   front with a mug and the shop bell; the frames move only the eyes, the arms, the mug and (a nod) the whole figure */
+const keeperUrl = (town, frame) => { const key = town + ':' + frame; if (keeperArt.has(key)) return keeperArt.get(key); const P = A(); if (!P || !P.hero) return null;
+  const K = L.keeperOf(town), s = P.Spr(64, 40), R = P.R, ink = P.INK;
+  /* the shelf and what is on it */
+  const shelf = P.ramp('#7a5236'); s.rect(3, 13, 58, 2, shelf); s.rect(5, 15, 2, 3, shelf); s.rect(57, 15, 2, 3, shelf);
+  K.goods.forEach((g, i) => { const G = GOODS[g] || GOODS.jar, X = [4, 13, 42, 49, 56][i]; G[1](s, X, 7, P.ramp(G[0])); });
+  /* the keeper */
+  const ex = frame === 'blink' || frame === 'nod' ? 'blink' : null, o = { face: K.face, skin: K.skin, hair: K.hair, tunic: K.tunic, body: K.apron ? { type: 'vest', col: K.apron } : null, helm: K.hood ? { type: K.hood[0], col: K.hood[1] } : null, expr: ex };
+  const h = P.hero(o), ox = 20, oy = frame === 'nod' ? 5 : 4; s.stamp(h, ox, oy);
+  const at = (x, y) => s.at(ox + x, oy + y), sleeve = (at(5, 17) || {}).r || P.ramp(K.tunic), skin = P.SKIN[K.skin] || P.SKIN[0];
+  const eyes = dy => { for (const ex2 of [9, 14]) { s.dot(ox + ex2, oy + 9, skin); s.dot(ox + ex2, oy + 10, skin); s.fix(ox + ex2 + (dy === 'side' ? 1 : 0), oy + 9 + (dy === 'down' ? 1 : 0), ink); s.fix(ox + ex2 + (dy === 'side' ? 1 : 0), oy + 10 + (dy === 'down' ? 1 : 0), ink); } };
+  if (frame === 'down' || frame === 'polish1' || frame === 'polish2') eyes('down');
+  if (frame === 'side') eyes('side');
+  const polishing = frame === 'polish1' || frame === 'polish2';
+  if (polishing) { /* both hands come in to the mug held at the chest, a cloth turning round it */
+    for (const [x, y] of [[5, 21], [6, 21], [5, 22], [6, 22], [17, 21], [18, 21], [17, 22], [18, 22]]) s.erase(ox + x, oy + y);
+    s.rect(ox + 6, oy + 19, 2, 2, sleeve); s.rect(ox + 16, oy + 19, 2, 2, sleeve);
+    const mug = P.ramp('#d8d0c0'), cloth = P.ramp('#e8e0c8'); s.rect(ox + 10, oy + 18, 4, 4, mug); s.rect(ox + 14, oy + 19, 1, 2, mug);
+    s.rect(ox + 8, oy + 20, 2, 2, skin); s.rect(ox + 14, oy + 20, 2, 2, skin);
+    if (frame === 'polish1') s.rect(ox + 9, oy + 17, 3, 2, cloth); else s.rect(ox + 12, oy + 19, 3, 2, cloth); }
+  if (frame === 'wave1' || frame === 'wave2') { /* the right arm up beside the head, the hand going side to side */
+    for (let y = 16; y <= 22; y++) for (const x of [17, 18]) s.erase(ox + x, oy + y);
+    const hx = frame === 'wave1' ? 19 : 20; s.rect(ox + 17, oy + 13, 2, 4, sleeve); s.rect(ox + 18, oy + 11, 2, 2, sleeve); s.rect(ox + hx, oy + 8, 2, 3, skin); }
+  /* the counter: a lit top board, panelled front; a mug on it unless it is being polished, and the shop bell */
+  const top = P.ramp('#b07a48'), front = P.ramp('#6a4630');
+  s.rect(0, 27, 64, 2, top); s.rect(1, 29, 62, 11, front); for (const X of [16, 32, 48]) s.line(X, 30, X, 39, null, front.lo);
+  if (!polishing) { const mug = P.ramp('#d8d0c0'); s.rect(47, 23, 4, 4, mug); s.rect(51, 24, 1, 2, mug); }
+  const brass = R.gold || P.ramp('#e6b84a'); s.ell(9, 25, 2.2, 1.8, brass); s.rect(7, 26, 5, 1, brass); s.fix(9, 22, brass.lo);
+  const u = P.toCanvas(s).toDataURL(); keeperArt.set(key, u); preload(u); return u; };
+
+let react = null; /* the last purchase or sale: { kind, t0 } */
+const KW = 64, KH = 40;
+const keeperPart = head => {
+  const town = S().town, seed = L.seedOf('keeper:' + town);
+  const box = document.createElement('span'); box.className = 'lw-keeper'; box.setAttribute('aria-hidden', 'true');
+  const img = document.createElement('img'); img.className = 'pxa'; img.alt = ''; img.draggable = false; box.appendChild(img);
+  head.classList.add('lw-keeper-host'); head.appendChild(box);
+  L.KEEPER_FRAMES.forEach(f => keeperUrl(town, f));
+  let fit = null;
+  const place = () => {
+    const z = zoom(), hr = head.getBoundingClientRect(), rel = r => ({ x: (r.left - hr.left) / z, y: (r.top - hr.top) / z, w: r.width / z, h: r.height / z });
+    const obstacles = [...head.querySelectorAll('h2,h3,small,p,button,.tab,.btn,.k,.tag,.chip,label,input')].filter(e => !box.contains(e) && e.getClientRects().length).map(e => rel(e.getBoundingClientRect()));
+    const cs = getComputedStyle(head), bw = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
+    fit = L.fitBox({ x: bw, y: bt, w: head.clientWidth, h: head.clientHeight }, obstacles, KW, KH, [3, 2, 1], 8);
+    if (!fit) { box.hidden = true; return; }
+    box.hidden = false; Object.assign(box.style, { left: (fit.x - bw) + 'px', top: (fit.y - bt) + 'px', width: fit.w + 'px', height: fit.h + 'px' }); img.width = fit.w; img.height = fit.h;
+    Object.assign(img.style, { width: fit.w + 'px', height: fit.h + 'px' });
+  };
+  img.src = keeperUrl(town, 'idle'); place();
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => place()) : null; if (ro) ro.observe(head);
+  return { kind: 'keeper', el: box, town, get fit() { return fit; },
+    tick(t, still) { if (box.hidden) return; setSrc(img, keeperUrl(town, L.keeperFrame(seed, t, react, still))); },
+    dispose() { if (ro) ro.disconnect(); box.remove(); head.classList.remove('lw-keeper-host'); } };
+};
+const onShop = () => document.body.dataset.page === 'shop' || UI.view === 'shop';
+const shopHead = () => onShop() ? document.querySelector('#view > .panel:first-child, #view > section.panel') : null;
+const reactTo = kind => { if (gate() !== 'live') return; react = { kind, t0: now() }; life.stats.reacts[kind]++; };
+/* a purchase that went through (coins went down) gets a nod; a sale (coins in) a wave. After the game has changed. */
+for (const name of ['buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buysmithgear']) {
+  const f = UI.DO && UI.DO[name]; if (typeof f !== 'function') continue;
+  const w = UI.DO[name] = (...a) => { const before = S().coins, r = f(...a); if (S().coins < before) reactTo('nod'); return r; };
+  Object.assign(w, f);
+}
+const sell0 = DQ.sell;
+if (typeof sell0 === 'function') DQ.sell = (...a) => { const r = sell0(...a); if (r > 0 && !(DQ.sim && DQ.sim.on) && !DQ.forecasting) reactTo('wave'); return r; };
+
+/* ================= quest givers' portraits ================= */
+const FOLK = () => { const m = {}; for (const f of D.FOLK || []) m[f.id] = f; return m; };
+let folkBy = null;
+const portraitPart = img => {
+  folkBy = folkBy || FOLK(); const f = folkBy[img.dataset.folk]; if (!f || !DQ.folkFrameUrl) return null;
+  const seed = L.seedOf('folk:' + f.id) + (img.width || 0);
+  let mood = 'calm';
+  const refresh = () => { mood = L.portraitMood(DQ.folkQuestStates ? DQ.folkQuestStates(f.id) : []); };
+  refresh(); ['', 'b', 'r', 'br', 'e', 'eb', 'er', 'ebr'].forEach(k => { if (mood === 'eager' || !k.includes('e')) preload(DQ.folkFrameUrl(f, k)); });
+  return { kind: 'portrait', el: img, folk: f.id, get mood() { return mood; }, refresh,
+    tick(t, still) { setSrc(img, DQ.folkFrameUrl(f, L.portraitKey(L.portraitFrame(seed, t, mood, still)))); },
+    dispose() { if (img.isConnected) img.setAttribute('src', DQ.folkUrl(f)); } };
+};
+
+/* ================= the field guide ================= */
+const dpr = () => window.devicePixelRatio || 1;
+const snap = v => Math.round(v * zoom() * dpr()) / (zoom() * dpr());
+const guidePart = box => {
+  const img = box.querySelector('img'); if (!img) return null;
+  const mode = L.guideLife({ kind: box.dataset.kind, locked: box.dataset.locked === '1', known: box.dataset.locked !== '1' });
+  if (!mode) return { kind: 'guide', el: box, mode: null, tick() {}, dispose() {} };
+  const seed = L.seedOf('guide:' + box.dataset.kind + ':' + box.dataset.key), base = img.getAttribute('src');
+  const k = () => Math.max(1, Math.round(img.offsetWidth / (img.naturalWidth || 1)));
+  let sp = null, spot = null, alt = null;
+  if (mode === 'glint') { box.classList.add('lw-glint-host'); sp = sparkEl(); box.appendChild(sp); }
+  const ready = () => img.complete && img.naturalWidth > 0;
+  /* the second frame (a breath: the upper part a pixel up; a gust: the crown a pixel over) is made once, from the plain one */
+  const second = () => alt || (img.getAttribute('src') === base && (alt = mode === 'breathe' ? shifted(img, .55, 0, -1) : shifted(img, .5, 1, 0))) || null;
+  return { kind: 'guide', el: box, mode,
+    tick(t, still) {
+      if (!ready()) return;
+      if (mode === 'breathe') { const c = L.creatureAt(seed, t, still), u = c.breathe ? second() : base; setSrc(img, u || base); setStyle(img, 'translate', c.dx || c.dy ? `${c.dx * k()}px ${c.dy * k()}px` : ''); }
+      else if (mode === 'sway') { const s = L.swayAt(seed, t, still); setStyle(img, 'translate', s.dx || s.dy ? `${snap(s.dx * k()).toFixed(2)}px ${snap(s.dy * k()).toFixed(2)}px` : ''); }
+      else if (mode === 'rustle') { const g = L.rustleAt(seed, t, still); setSrc(img, g ? second() || base : base); }
+      else if (mode === 'glint') { const ph = L.glintPhase(seed, t, T.guide.glint.slot, T.guide.glint.dur, still);
+        if (ph < 0) { setStyle(sp, 'opacity', '0'); return; } if (!spot) { const p = pixelsOf(img); spot = (p && L.glintSpot(p, seed)) || [8, 8]; } sparkOver(sp, img, spot[0], spot[1]); setStyle(sp, 'opacity', Math.sin(ph * Math.PI).toFixed(2)); }
+    },
+    dispose() { if (sp) sp.remove(); box.classList.remove('lw-glint-host'); if (img.isConnected) { img.setAttribute('src', base); img.style.translate = ''; } } };
+};
+
+/* ================= the Collection and the Museum ================= */
+const shelfPart = (host, sel, bigSel) => {
+  const items = [...host.querySelectorAll(sel)].filter(i => i.tagName === 'IMG'), big = bigSel ? host.querySelector(bigSel) : null;
+  if (!items.length && !big) return null;
+  const seed = L.seedOf('shelf:' + (UI.view || '')), sp = sparkEl(), bsp = big ? sparkEl() : null; let cur = null, spots = new Map();
+  if (big) { big.parentElement.classList.add('lw-glint-host'); big.parentElement.appendChild(bsp); }
+  const spotOf = img => { if (spots.has(img)) return spots.get(img); const p = pixelsOf(img); const s = p ? L.glintSpot(p, seed + spots.size) : null; if (p) spots.set(img, s); return s; };
+  return { kind: 'shelf', el: host, n: items.length,
+    tick(t, still) {
+      const pick = L.shelfPick(t, items.length, seed, still);
+      if (!pick) { if (cur) setStyle(sp, 'opacity', '0'); }
+      else { const img = items[pick.i], s = img && img.isConnected && img.complete && spotOf(img);
+        if (s) { const holder = img.parentElement; if (sp.parentElement !== holder) { holder.classList.add('lw-glint-host'); holder.appendChild(sp); writes++; } cur = img; sparkOver(sp, img, s[0], s[1]); setStyle(sp, 'opacity', Math.sin(pick.ph * Math.PI).toFixed(2)); } }
+      if (big) { const ph = L.glintPhase(seed + 3, t, T.shelf.big, T.shelf.dur, still); if (ph < 0 || !big.complete) setStyle(bsp, 'opacity', '0'); else { const s = spotOf(big); if (s) { sparkOver(bsp, big, s[0], s[1]); setStyle(bsp, 'opacity', Math.sin(ph * Math.PI).toFixed(2)); } } }
+    },
+    dispose() { sp.remove(); if (bsp) bsp.remove(); } };
+};
+
+/* ================= skill bars (CSS does the shimmer) ================= */
+const shimmer = () => { for (const row of document.querySelectorAll('#view .skill-summary .skrow[data-a]')) { const bar = row.querySelector('.bar'); if (!bar) continue; const on = L.shimmerOn(DQ.lvl ? DQ.lvl(row.dataset.a) : 0); bar.classList.toggle('lw-max', on); } };
+document.documentElement.style.setProperty('--lw-shimmer', T.shimmer.every + 's');
+
+/* ================= the screen, looked over now and then ================= */
+const parts = new Map();
+const add = (el, make, ...a) => { if (parts.has(el)) return; const p = make(el, ...a); if (p) { parts.set(el, p); watch(p.el === el ? el : p.el); } };
+const scan = () => {
+  life.stats.scans++;
+  for (const [el, p] of parts) if (!el.isConnected || (p.kind === 'keeper' && !onShop())) { try { p.dispose(); } catch (e) {} parts.delete(el); }
+  if (!life.enabled) { for (const [el, p] of parts) { try { p.dispose(); } catch (e) {} parts.delete(el); } return; }
+  const svg = document.querySelector('#view svg.pxmap'); if (svg && UI.mapCells !== undefined) add(svg, mapPart);
+  const head = shopHead(); if (head && !head.querySelector('.lw-keeper')) add(head, keeperPart);
+  for (const img of document.querySelectorAll('img.folk-face[data-folk]')) add(img, portraitPart);
+  for (const p of parts.values()) if (p.kind === 'portrait') p.refresh();
+  const g = document.querySelector('#view .guide-page .gp-art[data-kind]'); if (g) add(g, guidePart);
+  const mu = document.querySelector('#view .museum'); if (mu) add(mu, shelfPart, '.mu-t.on img', '.mu-card .mu-big img');
+  const col = document.querySelector('#view .col-panel'); if (col) add(col, shelfPart, '.col-row.got .col-art img', null);
+  shimmer();
+  if (parts.size) wake();
+};
+/* one subscriber on the frame clock while any picture lives; it lets go when none does */
+let on = false, acc = 0, stilled = false;
+const frame = dt => {
+  const t0 = performance.now(), g = gate();
+  acc += dt; if (acc >= T.rescan) { acc = 0; scan(); }
+  if (!parts.size) { on = false; return false; }
+  if (g === 'off') return;
+  const still = g === 'still' || !life.enabled, t = now(); writes = 0;
+  if (still && stilled) return; /* one resting frame, then nothing moves */
+  for (const p of parts.values()) if (onScreen(p.el) || still) { try { p.tick(t, still); } catch (e) { console.error('life', e); } }
+  stilled = still;
+  const ms = performance.now() - t0, st = life.stats; st.frames++; st.busyMs += ms; st.maxMs = Math.max(st.maxMs, ms); st.writes += writes; st.last.push(+ms.toFixed(3)); if (st.last.length > 240) st.last.shift();
+};
+const wake = () => { if (!on) { on = true; acc = 0; stilled = false; DQ.frame.add(frame); } };
+life.scan = scan; life.react = reactTo; life.keeperUrl = keeperUrl;
+/* for tests: what each living picture decided */
+life.debug = () => { const ps = [...parts.values()], m = ps.find(p => p.kind === 'map'), g = ps.find(p => p.kind === 'guide'), k = ps.find(p => p.kind === 'keeper');
+  return { map: m ? { smoke: m.plan.smoke.map(s => s.id), chimneys: m.chimneys, boats: m.boats } : null, keeper: k ? { town: k.town, fit: k.fit } : null,
+    portraits: ps.filter(p => p.kind === 'portrait').map(p => ({ folk: p.folk, mood: p.mood })), guide: g ? { mode: g.mode } : null, shelf: ps.filter(p => p.kind === 'shelf').map(p => p.n) }; };
+life.rest = () => { stilled = false; };
+const render0 = UI.render; UI.render = (...a) => { const r = render0(...a); stilled = false; setTimeout(scan, 0); return r; };
+if (DQ.openStory) { const o = DQ.openStory; DQ.openStory = (...a) => { const r = o(...a); setTimeout(scan, 0); return r; }; }
+if (DQ.modal) { const m = DQ.modal; DQ.modal = (...a) => { const r = m(...a); setTimeout(scan, 0); return r; }; }
+})();
+
+</script>
+<script>
 /* Idlewick: title screen, character creation and startup. */
 (() => {
 const DQ = window.DQ, D = DQ.data, { $, $$, ico, esc } = DQ;
@@ -40051,7 +40615,9 @@ DQ.started = false;
 function fireflies(cv) {
   const tint = '243,213,138';
   const cx = cv.getContext('2d'); let w, h; const fit = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; }; fit(); addEventListener('resize', fit);
-  const fl = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, p: Math.random() * 6, s: .02 + Math.random() * .05 }));
+  /* their own seeded randomness (polish stage 4: life never draws from Math.random, the game's rolls) */
+  const hsh = DQ.LIFE ? DQ.LIFE.hash : (a, b) => ((Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1 + 1) % 1; let born = 0;
+  const fl = Array.from({ length: 46 }, (_, i) => ({ x: hsh(201, i), y: hsh(202, i), r: .6 + hsh(203, i) * 1.8, p: hsh(204, i) * 6, s: .02 + hsh(205, i) * .05 }));
   let lastFrame=performance.now();
   /* reduced motion: one still frame of fireflies, no drifting (27 Nov 2026 audit: the loop ignored the setting) */
   const still = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (DQ.S && DQ.S.settings && DQ.S.settings.reduceFx);
@@ -40060,7 +40626,7 @@ function fireflies(cv) {
     if (!cv.isConnected) return false;
     if (still()) { if (drawnStill) return; drawnStill = true; t = 0; } else drawnStill = false;
     const frames=Math.max(0,Math.min(3,(t-lastFrame)/(1000/60)));lastFrame=t; cx.clearRect(0, 0, w, h);
-    for (const f of fl) { f.x += Math.sin(t / 2400 + f.p) * .0004 * frames; f.y -= f.s * .0006 * frames; if (f.y < -.02) { f.y = 1.02; f.x = Math.random(); } const a = .35 + .65 * Math.abs(Math.sin(t / 900 + f.p)); cx.fillStyle = `rgba(${tint},${a * .85})`; cx.beginPath(); cx.arc(f.x * w, f.y * h, f.r, 0, 6.3); cx.fill(); cx.fillStyle = `rgba(${tint},${a * .12})`; cx.beginPath(); cx.arc(f.x * w, f.y * h, f.r * 6, 0, 6.3); cx.fill(); }
+    for (const f of fl) { f.x += Math.sin(t / 2400 + f.p) * .0004 * frames; f.y -= f.s * .0006 * frames; if (f.y < -.02) { f.y = 1.02; f.x = hsh(206, born++); } const a = .35 + .65 * Math.abs(Math.sin(t / 900 + f.p)); cx.fillStyle = `rgba(${tint},${a * .85})`; cx.beginPath(); cx.arc(f.x * w, f.y * h, f.r, 0, 6.3); cx.fill(); cx.fillStyle = `rgba(${tint},${a * .12})`; cx.beginPath(); cx.arc(f.x * w, f.y * h, f.r * 6, 0, 6.3); cx.fill(); }
   };
   DQ.frame.add(loop);
 }

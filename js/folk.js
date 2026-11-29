@@ -73,18 +73,21 @@
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const i = (y * 32 + x) * 4; if (src[i + 3]) continue; const n = [at(x, y + 1), at(x + 1, y), at(x, y - 1), at(x - 1, y)].find(v => v >= 0); if (n == null) continue;
       p[i] = Math.round(src[n] * .26 + 16 * .74); p[i + 1] = Math.round(src[n + 1] * .26 + 12 * .74); p[i + 2] = Math.round(src[n + 2] * .26 + 34 * .74); p[i + 3] = 255; }
     g.putImageData(d, 0, 0); };
-  const paint = f => {
+  /* fr: an idle-life frame (polish stage 4, js/life.js): blink (eyes shut), breathe (shoulders up a pixel) and eager
+     (brows up and a smile while a quest of theirs is ready); none is the plain portrait */
+  const paint = (f, fr = {}) => {
     const L = f.look, c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
     const P = (x, y, col, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
     const sk = SKIN[L.skin] || SKIN.light, [hc, hs] = L.hair || ['#5a3a20', 'short'], hd = shade(hc, -.35), hl = shade(hc, .25);
     const inFace = (x, y) => ((x - 15.5) / 6.6) ** 2 + ((y - 16) / 7.6) ** 2 <= 1;
     const cl = L.clothes || '#5a4a3a', cd = shade(cl, -.35), ch = shade(cl, .2);
     // shoulders
-    for (let y = 24; y < 32; y++) { const hw = 7 + (y - 24) * 1.3; for (let x = Math.round(15.5 - hw); x <= Math.round(15.5 + hw); x++) P(x, y, x > 18 ? cd : x < 11 ? ch : cl); }
-    for (let y = 24; y < 32; y++) { const hw = 7 + (y - 24) * 1.3; P(Math.round(15.5 - hw) - 1, y, shade(cl, -.6)); P(Math.round(15.5 + hw) + 1, y, shade(cl, -.6)); }
-    if (L.apron) { for (let y = 26; y < 32; y++) P(12, y, L.apron, 8); }
-    if (L.shawl) { for (let y = 24; y < 29; y++) { const hw = 8 + (y - 24) * 1.2; P(Math.round(15.5 - hw), y, L.shawl, Math.round(hw * 2)); } }
-    if (L.tape) { for (let i = 0; i < 9; i++) P(9 + i, 25 + (i > 4 ? 1 : 0), '#e8c040'); }
+    const up = fr.breathe ? 1 : 0; /* a breath lifts the shoulders a pixel */
+    for (let y = 24 - up; y < 32; y++) { const hw = 7 + (y - 24 + up) * 1.3; for (let x = Math.round(15.5 - hw); x <= Math.round(15.5 + hw); x++) P(x, y, x > 18 ? cd : x < 11 ? ch : cl); }
+    for (let y = 24 - up; y < 32; y++) { const hw = 7 + (y - 24 + up) * 1.3; P(Math.round(15.5 - hw) - 1, y, shade(cl, -.6)); P(Math.round(15.5 + hw) + 1, y, shade(cl, -.6)); }
+    if (L.apron) { for (let y = 26 - up; y < 32; y++) P(12, y, L.apron, 8); }
+    if (L.shawl) { for (let y = 24 - up; y < 29 - up; y++) { const hw = 8 + (y - 24 + up) * 1.2; P(Math.round(15.5 - hw), y, L.shawl, Math.round(hw * 2)); } }
+    if (L.tape) { for (let i = 0; i < 9; i++) P(9 + i, 25 - up + (i > 4 ? 1 : 0), '#e8c040'); }
     // neck
     P(13, 22, sk[1], 6, 3); P(13, 22, sk[2], 1, 3);
     // long hair behind the face
@@ -95,10 +98,12 @@
     P(8, 15, sk[1], 1, 3); P(23, 15, sk[2], 1, 3); // ears
     // eyes, brows, nose, mouth
     const eye = L.glow || '#1e1610';
-    P(12, 15, eye, 2, 2); P(18, 15, eye, 2, 2); if (!L.glow) { P(12, 15, '#f4ece0'); P(18, 15, '#f4ece0'); }
-    P(11, 13, hs === 'bald' ? sk[2] : hd, 4); P(17, 13, hs === 'bald' ? sk[2] : hd, 4);
+    if (fr.blink) { P(12, 15, sk[0], 2, 2); P(18, 15, sk[0], 2, 2); P(12, 16, sk[2], 2); P(18, 16, sk[2], 2); } /* shut: a lid line */
+    else { P(12, 15, eye, 2, 2); P(18, 15, eye, 2, 2); if (!L.glow) { P(12, 15, '#f4ece0'); P(18, 15, '#f4ece0'); } }
+    const by = fr.eager ? 12 : 13; P(11, by, hs === 'bald' ? sk[2] : hd, 4); P(17, by, hs === 'bald' ? sk[2] : hd, 4);
     P(16, 17, sk[1], 1, 2); P(15, 19, sk[2], 2, 1);
     if (L.grin) { P(13, 21, '#7a2a24', 6); P(14, 21, '#f4ece0', 4); } else P(14, 21, '#8a4434', 4);
+    if (fr.eager && !L.grin) { P(13, 20, '#8a4434'); P(18, 20, '#8a4434'); } /* the corners of a smile */
     if (L.rosy) { P(10, 18, '#e08a7a', 2); P(20, 18, '#d07a6a', 2); }
     if (L.freckles) { P(11, 18, sk[2]); P(13, 19, sk[2]); P(19, 18, sk[2]); P(20, 19, sk[2]); }
     if (L.old) { P(11, 17, sk[2], 2); P(19, 17, sk[2], 2); P(12, 22, sk[2]); P(19, 22, sk[2]); }
@@ -140,13 +145,18 @@
   };
   const cache = {};
   DQ.folkUrl = f => cache[f.id] || (cache[f.id] = paint(f));
-  DQ.folkPortrait = (giver, size = 64, cls = '') => { const f = DQ.folkOf(giver); return f ? `<img class="px folk-face ${cls}" src="${DQ.folkUrl(f)}" width="${size}" height="${size}" alt="${esc(f.n)}">` : ''; };
+  /* the same portrait in an idle-life frame; key: 'e' eager, 'b' blink, 'r' breathe, in that order (js/life_rules.js
+     portraitKey); '' is the plain portrait */
+  DQ.folkFrameUrl = (f, key = '') => { if (!key) return DQ.folkUrl(f); const k = f.id + ':' + key; return cache[k] || (cache[k] = paint(f, { eager: key.includes('e'), blink: key.includes('b'), breathe: key.includes('r') })); };
+  DQ.folkPortrait = (giver, size = 64, cls = '') => { const f = DQ.folkOf(giver); return f ? `<img class="px folk-face ${cls}" data-folk="${f.id}" src="${DQ.folkUrl(f)}" width="${size}" height="${size}" alt="${esc(f.n)}">` : ''; };
 
   /* what you know: a note shows once its quest is finished; "meet" once any of their quests is under way */
   const qs = f => D.QUESTS.filter(q => q.giver === f.n);
   const met = f => qs(f).some(q => ['active', 'ready', 'done'].includes(DQ.questState(q)));
   const known = f => f.notes.filter(([k]) => k === 'meet' ? met(f) : DQ.questState(D.QM[k] || {}) === 'done');
   DQ.folkMet = () => F.filter(met);
+  /* the states of someone's quests as the journal shows them (js/life.js reads it for their mood) */
+  DQ.folkQuestStates = id => { const f = F.find(x => x.id === id); return f ? qs(f).map(q => DQ.questState(q)) : []; };
 
   /* a quiet line in the bell when you learn something new about someone (no pop-up, no count of what is left) */
   const sync = () => {
@@ -161,12 +171,12 @@
   UI.V.people = () => {
     const ppl = DQ.folkMet(); if (!ppl.length) return `<section class="panel"><h2>People</h2>${UI.emptyState('bench', 'An empty bench. Everyone is busy, or hiding.', 'Accept a quest and the person who gave it will appear here.')}</section>`;
     const sel = ppl.find(f => f.id === UI.tab.folk) || ppl[0]; UI.tab.folk = sel.id;
-    const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" src="${DQ.folkUrl(f)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(D.TOWN[f.town].name)}</small></button>`).join('');
+    const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" data-folk="${f.id}" src="${DQ.folkUrl(f)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(D.TOWN[f.town].name)}</small></button>`).join('');
     const done = qs(sel).filter(q => DQ.questState(q) === 'done');
     const personality=DQ.folkPersonality?.(sel.n);
     const notes = known(sel).map(([, t]) => `<li>${esc(t)}</li>`).join('');
     return `<div class="folk-layout"><nav class="panel folk-list" aria-label="People you have met"><div class="phead"><h2>People</h2><small>${ppl.length} met</small></div><div class="folk-grid">${list}</div></nav>
-      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" src="${DQ.folkUrl(sel)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(D.TOWN[sel.town].name)}</small></div></div>
+      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" src="${DQ.folkUrl(sel)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(D.TOWN[sel.town].name)}</small></div></div>
       ${personality?`<div class="folk-personality"><p>${esc(personality.outlook)}</p><p><b>Mostly talks about</b> ${esc(personality.major[0].toLowerCase()+personality.major.slice(1))}.</p><p><b>Also fond of</b> ${esc(personality.minor[0].toLowerCase()+personality.minor.slice(1))}.</p></div>`:''}<div class="k">What you know</div><ul class="folk-notes">${notes}</ul>
       ${done.length ? `<div class="k">You have helped with</div><div class="folk-quests">${done.map(q => `<span class="chip">${ico(q.main ? 'star' : 'quest')}${esc(q.name)}</span>`).join('')}</div>` : ''}</section></div>`;
   };

@@ -43,6 +43,10 @@ function buildBase() {
     if (!coast && b === 'ironpeak' && noise(i, j, 7, 41) > .7) c = '#eef3f7';
     px(i, j, c);
   }
+  /* open sea, away from every shore: where js/life.js lets the sea glint and moors a boat (polish stage 4) */
+  const sea = []; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) if (!L(i, j) && !L(i + 1, j) && !L(i - 1, j) && !L(i, j + 1) && !L(i, j - 1)) sea.push([i, j]);
+  const shore = []; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) if (!L(i, j) && (L(i + 1, j) || L(i - 1, j) || L(i, j + 1) || L(i, j - 1))) shore.push([i, j]);
+  UI.mapCells = { W, H, CELL, sea, shore };
   /* small features */
   const stamp = (i, j, rows, pal) => rows.forEach((r, dy) => [...r].forEach((ch, dx) => { if (pal[ch]) px(i + dx, j + dy, pal[ch]); }));
   const SPR = {
