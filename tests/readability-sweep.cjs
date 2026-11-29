@@ -22,6 +22,8 @@ const cut = sel => [...document.querySelectorAll(sel)].filter(e => e.offsetWidth
       const geo = await p.evaluate(async t => { const Q = DQ; if (t !== 'willowbrook') { Q.S.towns[t] = { visited: true, boss: false }; Q.S.town = t; Q.stopAct(true);
           const m = Q.data.MONLIST.find(x => x.town === t && !x.boss && !x.mini && !x.hl && !x.tower); for (const sk of ['melee', 'defence', 'hitpoints']) for (let i = 0; i < 80; i++) Q.addXp(sk, 4000, { quiet: true }); Q.startAct('fight', m.id, { quiet: true }); Q.go('combat'); Q.ui.render(true); }
         await new Promise(r => setTimeout(r, 300));
+        /* the foe steps in before it stands still: wait for it (slow on a busy machine) */
+        for (let i = 0; i < 40 && Q.combatMotion && Q.combatMotion.foeShown && !Q.combatMotion.foeShown(); i++) await new Promise(r => setTimeout(r, 100));
         const foe = document.getElementById('av-foe'); Q.floatAt(foe, `${Q.ico('coin')}+12 coins · 2 bones`, '#f3d58a'); Q.floatAt(foe, `+4 XP`, '#9ad');
         await new Promise(r => setTimeout(r, 250));
         const fr = foe.getBoundingClientRect(), fl = [...document.querySelectorAll('#fx .fl')].map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { r: [r.left, r.top, r.right, r.bottom], bg: cs.backgroundColor }; });
