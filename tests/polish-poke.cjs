@@ -166,8 +166,10 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     /* 3: mashing */
     await p.waitForTimeout(1300); await p.evaluate(() => DQ.pokes.reset()); let s0 = await answered(p);
     /* ten clicks inside half a second (a mash) */
-    await p.evaluate(() => new Promise(r => { const b = document.querySelector('.lw-poke[data-poke="fire"]'); let i = 0; const go = () => { b.click(); if (++i < 10) setTimeout(go, 45); else r(); }; go(); }));
-    let s1 = await answered(p); assert.equal(s1.answered.fire - s0.answered.fire, 1, 'mashing the fire: one answer per gap'); assert.ok(s1.refused - s0.refused >= 8, 'the rest refused');
+    const mashMs = await p.evaluate(() => new Promise(r => { const b = document.querySelector('.lw-poke[data-poke="fire"]'), t0 = performance.now(); let i = 0; const go = () => { b.click(); if (++i < 10) setTimeout(go, 45); else r(performance.now() - t0); }; go(); }));
+    /* one answer per 0.9 s gap of real time (a busy machine can stretch the ten clicks past one gap) */
+    const gaps = 1 + Math.floor(mashMs / 900);
+    let s1 = await answered(p); assert.ok(s1.answered.fire - s0.answered.fire >= 1 && s1.answered.fire - s0.answered.fire <= gaps, `mashing the fire: one answer per gap (${s1.answered.fire - s0.answered.fire} in ${Math.round(mashMs)} ms)`); assert.ok(s1.refused - s0.refused >= 10 - gaps - 1, 'the rest refused');
     await p.waitForTimeout(3500); await p.evaluate(() => DQ.pokes.reset()); s0 = await answered(p);
     const soundsOf = s => Object.values(s.sounds).reduce((a, b) => a + b, 0);
     await p.evaluate(() => { for (let r = 0; r < 3; r++) for (const k of ['fire', 'clock', 'lamp', 'pet']) document.querySelector(`.lw-poke[data-poke="${k}"]`).click(); });

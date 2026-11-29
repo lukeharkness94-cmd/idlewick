@@ -84,7 +84,7 @@ const { harness } = require('./engine-harness.cjs');
     /* what a scene draws: the target's scale and drawn height, the hero's, and whether its feet meet the hero's */
     const measure = sel => p.evaluate(sel => { const img = document.querySelector(sel), hero = document.querySelector('#view .scene-worker img'); if (!img) return null;
       const b = DQ.spriteBox(img), s = +img.dataset.realScale, r = img.getBoundingClientRect(), z = r.width / img.offsetWidth || 1, feet = r.top + (b.y1 + 1) * s * z;
-      return { s, h: b.h * s, w: b.w * s, whole: img.offsetWidth === img.naturalWidth * s && img.offsetHeight === img.naturalHeight * s, feet, heroFeet: hero ? hero.getBoundingClientRect().bottom : null, heroH: hero ? hero.offsetHeight * 31 / 32 : 93, z }; }, sel);
+      return { s, eq: s * img.naturalWidth / 32, h: b.h * s, w: b.w * s, whole: img.offsetWidth === img.naturalWidth * s && img.offsetHeight === img.naturalHeight * s, feet, heroFeet: hero ? hero.getBoundingClientRect().bottom : null, heroH: hero ? hero.offsetHeight * 31 / 32 : 93, z }; }, sel);
     const hunt = id => p.evaluate(id => { DQ.stopAct(); DQ.S.beast.kills[id] = 1; DQ.ui.taskChoice.hunting = id; const t = DQ.huntTierOf(id); DQ.ui.huntTier = DQ.data.HUNT_TIERS.indexOf(t); DQ.go('hunting'); DQ.startAct('hunt', id); DQ.ui.render(true); }, id);
     const got = {};
     for (const id of ['chicken', 'red_deer', 'moose', 'walrus']) { await hunt(id); await p.waitForTimeout(400); got[id] = await measure('#view .activity-scene.hunt .scene-target img');
@@ -114,7 +114,8 @@ const { harness } = require('./engine-harness.cjs');
     await p.evaluate(() => { DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); }); await p.waitForTimeout(400);
     const pens = await p.evaluate(() => [...document.querySelectorAll('#view .pen[data-id] .pen-beast img')].map(img => ({ id: img.closest('.pen').dataset.id, s: +img.dataset.realScale, k: +getComputedStyle(img.closest('.pen')).getPropertyValue('--k'), whole: img.offsetWidth === img.naturalWidth * +img.dataset.realScale })));
     for (const id of ['thimblefox', 'griffin']) { const pen = pens.find(e => e.id === 'wild_' + id); assert.ok(pen && pen.whole, id + ' in its pen ' + JSON.stringify(pens));
-      assert.ok(Math.abs(pen.s * 3 / pen.k - got[id].s) <= 1, `${id} in its pen matches Capture: ${pen.s} at ${pen.k}x vs ${got[id].s}`); }
+      /* compared in 32 px drawing steps: Capture may show a big beast's twice-as-detailed drawing at half the scale (no pixel bigger than the hero's) */
+      assert.ok(Math.abs(pen.s * 3 / pen.k - got[id].eq) <= 1, `${id} in its pen matches Capture: ${pen.s} at ${pen.k}x vs ${got[id].eq} (Capture ${got[id].s}x)`); }
     /* the farm: the hen and the cow in the pasture */
     await p.evaluate(() => { const F = DQ.S.farm; F.pensBought = Math.max(F.pensBought, 2); F.animals = [{ id: 'hen', t: 0, stored: 0, happy: 0, name: 'Poppy' }, { id: 'cow', t: 0, stored: 0, happy: 0, name: 'Daisy' }];
       DQ.plant(0, DQ.data.CROPS[0].id, { quiet: true }); DQ.stopAct(); DQ.go('farming'); DQ.ui.render(true); }); await p.waitForTimeout(500);
