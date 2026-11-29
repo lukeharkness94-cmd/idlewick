@@ -20,6 +20,9 @@ for (let i = 0; i < 7; i++) { CAT['lvchime' + i] = 'rewards'; CAT['milestone' + 
 CAT.crit = 'combat'; CAT.killblow = 'combat';
 /* things to poke (js/pokes.js): the sounds of the room and the town, so they follow the Room filter */
 for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^poke_/.test(n)) CAT[n] = 'room';
+/* time passing (js/time.js): the day and the seasons are the world's own sounds (Room); a first arrival and a chapter
+   are rewards */
+for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^time_/.test(n)) CAT[n] = /^time_(region_|chapter)/.test(n) ? 'rewards' : 'room';
 const BUZZ = { level: [18, 40, 18], perk: [14, 30, 14], ach: [18, 40, 18], quest: [18, 40, 18], unlock: [12, 30, 12], gem: [14], boss: [40], death: [90] };
 const sfx0 = DQ.sfx;
 DQ.sfx = name => {

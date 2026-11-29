@@ -39,7 +39,7 @@ const play = (name, delay = 0) => { if (!name || !DQ.sfx) return; stats.sounds[n
 const live = new Set();
 const track = anim => { if (!anim) return anim; const e = { finish: () => { try { anim.finish(); } catch (x) { try { anim.cancel(); } catch (y) {} } } }; live.add(e);
   const off = () => live.delete(e); anim.addEventListener('finish', off); anim.addEventListener('cancel', off); return anim; };
-const hurry = () => { if (!live.size) return; stats.hurried++; for (const e of [...live]) { try { e.finish(); } catch (x) {} } };
+const hurry = () => { if (DQ.titleMoment) DQ.titleMoment.finish(); if (!live.size) return; stats.hurried++; for (const e of [...live]) { try { e.finish(); } catch (x) {} } };
 document.addEventListener('pointerdown', hurry, { capture: true, passive: true });
 document.addEventListener('keydown', e => { if (!e.repeat) hurry(); }, { capture: true, passive: true });
 
@@ -68,8 +68,8 @@ const glintVars = () => { const B = D.RARITY || []; const root = document.docume
   root.setProperty('--lw-glint-s', ms(T.find.glint) + 'ms'); };
 try { glintVars(); } catch (e) { /* headless start-up without a canvas: the flight simply has no star */ }
 
-/* ---------- the title moment ---------- */
-let showing = null, queue = [];
+/* ---------- the title moment: drawn by the shared component (js/title_moment.js), which keeps one title on screen and
+   one queue for every kind of title (stage 5's days, seasons, regions and chapters too), behind pop-ups and fights ---------- */
 const titleHtml = m => {
   if (m.type === 'find') { const it = D.ITEMS[m.id], A = DQ.pixelArt || {}, u = A.itemUrl && A.itemUrl(m.id), lg = (u && A.logicalOf && A.logicalOf(u)) || [16, 16];
     /* the item's own sprite at 4x its drawn size (whole-number scale, as js/pixel_runtime.js keeps it) */
@@ -78,45 +78,16 @@ const titleHtml = m => {
   const art = hero ? (DQ.heroFigureUrl ? `<img class="pxa" src="${DQ.heroFigureUrl(S().look)}" width="48" height="64" alt="">` : DQ.ico('star')) : DQ.artImage ? DQ.artImage('skill', m.id, 64, 'pxa', '') : DQ.ico(m.id);
   return `<span class="lwm-art">${art}</span><span class="lwm-txt"><small>${m.rank === W.MARKS.length ? 'Mastered' : 'Milestone'}</small><b>${DQ.esc(name)} ${m.level}</b></span>`;
 };
-const place = el => {
-  const v = document.getElementById('view'), r = v && shown(v) ? v.getBoundingClientRect() : { left: 0, width: innerWidth, top: 60 };
-  const top = Math.max(r.top, 0) + (innerWidth <= 860 ? 8 : 14);
-  Object.assign(el.style, { left: page(r.left + r.width / 2) + 'px', top: page(top) + 'px' });
-};
-const showTitle = m => {
-  if (showing) { queue = W.queueAdd(queue, m, performance.now()); return; }
-  const times = m.times || W.titleTimes(m.rank || 0), still = calm();
-  const el = document.createElement('div'); el.className = `lw-moment ${m.type}${m.rank === W.MARKS.length ? ' grand' : ''}${m.band ? ' band-' + m.band : ''}`;
-  el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  if (m.col) el.style.setProperty('--lwm-c', m.col); else if (m.type === 'level' && m.who !== 'hero' && D.SK[m.id]) el.style.setProperty('--lwm-c', D.SK[m.id].col);
-  el.innerHTML = titleHtml(m); document.body.appendChild(el); place(el);
-  stats.titles++; note('title', { m: { type: m.type, id: m.id, level: m.level, rank: m.rank, band: m.band }, still });
-  if (m.chord) play(m.chord, T.title.chord);
-  let done = false, timer = 0, anim = null;
-  const end = () => { if (done) return; done = true; clearTimeout(timer); el.remove(); live.delete(entry); if (showing === entry) showing = null; setTimeout(flush, 0); };
-  const entry = { el, m, finish: end, still }; showing = entry; live.add(entry);
-  if (still) { timer = setTimeout(end, ms(times.total)); return; }
-  const k1 = times.in / times.total, k2 = (times.in + times.hold) / times.total, out = 'cubic-bezier(.16,1,.3,1)';
-  anim = el.animate([{ opacity: 0, translate: '-50% -10px', easing: out }, { opacity: 1, translate: '-50% 0', offset: k1 }, { opacity: 1, translate: '-50% 0', offset: k2, easing: out }, { opacity: 0, translate: '-50% -6px' }],
-    { duration: ms(times.total), easing: 'linear', fill: 'both' });
-  anim.onfinish = end; anim.oncancel = end;
-};
+const TM = () => DQ.titleMoment;
 const title = m => {
-  const g = gate(true);
-  if (g === 'drop') return;
-  if (g === 'queue') { stats.queued++; queue = W.queueAdd(queue, m, performance.now()); note('queued', { m: { type: m.type, id: m.id, level: m.level } }); return; }
-  showTitle(m);
+  if (gate(true) === 'drop' || !TM()) return;
+  const col = m.col || (m.type === 'level' && m.who !== 'hero' && D.SK[m.id] ? D.SK[m.id].col : null);
+  const r = TM().request({ ...m, cls: `${m.type}${m.rank === W.MARKS.length ? ' grand' : ''}${m.band ? ' band-' + m.band : ''}`, col,
+    times: m.times || W.titleTimes(m.rank || 0), html: () => titleHtml(m), sound: m.chord ? () => play(m.chord, T.title.chord) : null,
+    onShow: still => { stats.titles++; note('title', { m: { type: m.type, id: m.id, level: m.level, rank: m.rank, band: m.band }, still }); } });
+  if (r === 'queue') { stats.queued++; note('queued', { m: { type: m.type, id: m.id, level: m.level } }); }
 };
-const flush = () => {
-  if (showing || !queue.length) return;
-  queue = W.queueReady(queue, performance.now()); if (!queue.length) return;
-  const g = gate(true); if (g === 'queue' || g === 'drop') return;
-  queue.sort((a, b) => (b.type === 'level') - (a.type === 'level') || (b.rank || 0) - (a.rank || 0));
-  showTitle(queue.shift());
-};
-const close0 = DQ.closeModal; if (close0) DQ.closeModal = (...a) => { const r = close0(...a); if (queue.length) setTimeout(flush, 320); return r; };
-DQ.on('act', () => { if (queue.length) setTimeout(flush, 0); });
-DQ.on('ui', () => { if (queue.length && !showing) flush(); });
+const flush = () => TM() && TM().flush();
 
 /* ---------- levels ---------- */
 let batch = null;
@@ -276,8 +247,8 @@ Object.assign(DQ.weight, {
   stats, log, track, hurry, hitOf,
   lastWorkFind: ev => lastFind && lastFind.ev === ev ? lastFind : null,
   dropTier: d => d && d.rar ? W.findTier(d.rar[3], { unique: !!(D.ITEMS[d.id] || {}).unique }) : null,
-  showing: () => showing && { type: showing.m.type, id: showing.m.id, level: showing.m.level, still: showing.still },
-  queued: () => queue.map(q => ({ type: q.type, id: q.id, level: q.level, rank: q.rank })),
+  showing: () => TM() ? TM().showing() : null,
+  queued: () => TM() ? TM().queued() : [],
   flush,
   /* tests and the Art showcase: run a moment directly, through the same gates */
   levelUp: (who, id, level) => levelUp(who, id, level),

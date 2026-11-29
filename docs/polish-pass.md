@@ -135,6 +135,22 @@ rules each stage adds; docs/rules-history.md has the decision.
   already had its fireflies (now seeded). Measured in headless Chromium (software raster, 1920 x 1080): life's own work
   0.1-0.9 ms a frame; whole main-thread time per frame on the map about 13.0 ms without and 14.6 ms with (the map's
   overlay canvas), the shop, quests and guide within noise (about 1-2 ms either way).
+- Stage 5, time passing ("Every action answered": the big ones get a short title moment that takes no clicks):
+  `js/time_rules.js` (timings table, pure decisions), `js/title_moment.js` (the one title component, which stage 1's
+  milestones and finds now use too), `js/time.js` (pictures and wiring), the `time_*` sounds in `js/audio.js`
+  (`timeSounds()`), `tests/polish-time.cjs`. Surveyed first: `DQ.season()`, town_life's hour and weather and the Welcome
+  Back diary are read, not repeated; stage 1's title, queue and calm behaviour became the shared component; the region
+  arrival in js/adventures.js was a sting only, so it became the arrival title (the journal keeps its line); the story
+  screen already gives Willowbrook's chapters and every boss victory a scene, so only main-story chapters without one
+  get a chapter title; the opening is left alone and titles wait behind it. Moments: a new day (first play after dawn
+  each day: "Day N", the town and its weather over a picture of that hour), the season turning (its title carries the
+  day, over a tree with leaves, snow, blossom or butterflies), a first arrival (name, kind of place, a line, the
+  landmark cropped from the town's scene, the opening phrase of its theme), a new chapter (name, giver's portrait, a
+  page turn and cadence). One title at a time; waiting ones queue one per kind and show by priority. Kept in the save:
+  `S.seen.days` ({ last, n, season }), because nothing else records which days were played. In the first-hour flow
+  days are counted silently. Measured in headless Chromium (software raster, 1920 x 1080): the frame clock's work while
+  a title's picture animates is within noise (about 0.6-2 ms a frame either way, the first frame building the picture);
+  sound peaks -17 to -23 dBFS. Not checked here: how it sounds and feels by ear, on real displays and over real days.
 - Stage 6, music follows the mood ("Sound": the music follows the mood, season, time of day and tension, and rests
   between phrases): `js/mood_rules.js` (timings table in seconds, arrangement factors, pure decisions), `js/mood.js`
   (what is on screen for the reading dip), the plumbing in `js/audio.js` (the sequencer, `DQ.musicPeak`),
