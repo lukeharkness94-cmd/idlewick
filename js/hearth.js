@@ -275,7 +275,10 @@ UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.h
   ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
   const img = H.querySelector('.hearth-room'), bw = H.clientWidth, bh = H.clientHeight; /* the room's own box: on phones the buttons get a strip below it */ if (!bw || !bh) return;
-  const k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))), w = RW * k, h = RH * k, left = Math.round((bw - w) / 2), top = bh - h;
+  /* the largest whole-number scale that fills the box, stepped down until the room's height fits with at most a sliver
+     cropped (owner, 29 Nov 2026: on a very wide window the room took its scale from the width and lost its top half) */
+  let k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))); while (k > 1 && RH * k > bh * 1.08) k--;
+  const w = RW * k, h = RH * k, left = Math.round((bw - w) / 2), top = bh - h;
   /* with priority: the page's sprite snapper and scene rules size pictures with !important */
   for (const el of [img, H.querySelector('.hearth-pet'), H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) if (el) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
   H.dataset.scale = k; st.place = { left, top, k }; if (Q.hearthWalk) Q.hearthWalk.wake(); /* the hero about the room (js/hearth_walk.js) */

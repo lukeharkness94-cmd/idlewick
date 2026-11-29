@@ -165,7 +165,7 @@ UI.lockedPage = sk => {
   const s = D.SK[sk], need = s.unlock, cur = DQ.advLvl();
   if(s.actionReq){
     /* every requirement with live progress and a direct route; quests that hand over a required item are named too */
-    const items=DQ.actionProgress(sk).map(r=>r.item||(r.stat.startsWith('tool:')?`tool_${DQ.toolKey(r.skill)}_1`:null)).filter(Boolean);
+    const items=DQ.actionProgress(sk).map(r=>r.item||(r.stat.startsWith('tool:')?`tool_${DQ.toolKey(r.skill||r.stat.split(':')[1])}_${D.TOOL_ORDER[0]}`:null /* the first tier (copper), the one Brannoc hands over (owner, 29 Nov 2026: no way to find the copper pickaxe) */)).filter(Boolean);
     const qs=D.QUESTS.filter(q=>!q.secret&&q.reward&&q.reward.items&&items.some(i=>q.reward.items[i])&&DQ.questState(q)!=='done');
     return `<section class="panel locked-page" style="--c:${s.col}">${DQ.artImage('skill',sk,64,'',s.name)}<h2>${s.name} is not learned yet</h2><p>${esc(s.blurb)}</p><h3>What you need</h3><div class="unlock-steps">${UI.unlockSteps?UI.unlockSteps(sk):esc(DQ.unlockHow(sk))}</div>${qs.length?`<p class="sm">Also from a quest: ${qs.map(q=>`<button class="linkish" data-do="openquest" data-a="${q.id}">${esc(q.name)}</button> (${esc(q.giver)}, ${esc(D.TOWN[q.town].name)})`).join(', ')}.</p>`:''}<p class="hint">“Kept” items stay with you; “used” items are spent once.</p></section>`;}
 
