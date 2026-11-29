@@ -6887,7 +6887,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* level figures in a skill's own colour: ink on parchment controls, cream on the oak */
   :root[data-theme="dark"] :is(button,[data-do]) b.mono[style*="color"],:root[data-theme="dark"] :is(.skrow,.ss-cl) :is(b,.mono){color:var(--ctl-ink)!important}
   :root[data-theme="dark"] .sk-lv,:root[data-theme="dark"] .towninfo h2{color:var(--ink)!important}
-  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq){background-color:#f6ead0!important}
+  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#f6ead0!important}
 }
 </style>
 
@@ -37736,6 +37736,63 @@ Q.workProgress = { state: () => ({ ...st, falling: st.t0 >= 0 }), wake };
 
 </script>
 <script>
+/* Idlewick: the hero lives in their room (polish stage 9, owner 29 Nov 2026: "have our character move around in their
+   house - rather than standing there awkwardly"). On Home's hearth the hero walks between places in the room and
+   lingers at each, facing it: warming their hands at the fire, at the bookshelf, at the desk, at the chest, and back
+   to their spot by the fire. The room is then drawn without them (js/hearth.js, noHero) and the hero has a layer of
+   their own at the room's scale (HERO_K, the same six-foot hero), in the real side-on walk cycle (DQ.heroWalkUrl) while
+   moving. Their spot by the fire stays where the room's hotspots are laid out around them; the layer takes no clicks.
+   Pure plan below (DQ.HEARTH_WALK: stops, timings in seconds and a seeded order; tests/hearth-walk.cjs). Under Reduce
+   effects and reduced motion the hero stands by the fire as before (drawn into the room); nothing is saved, no
+   Math.random, and the clock is let go while Home is not showing. */
+(() => {
+const Q = window.DQ, P = Q.WORK_PROGRESS;
+/* stops (room pixels: the figure's left edge and where its feet stand) and which way the hero faces there */
+const STOPS = {
+  home: { x: 146, y: 172, face: 'front' },
+  fire: { x: 126, y: 182, face: 'left' },
+  shelf: { x: 22, y: 180, face: 'left' },
+  desk: { x: 214, y: 190, face: 'right' },
+  chest: { x: 202, y: 214, face: 'left' }
+};
+const T = { speed: 42 /* room px a second: a walk across the room */, step: .12 /* seconds a walk frame */, dwell: { home: [7, 12], fire: [5, 8], shelf: [5, 9], desk: [6, 10], chest: [4, 7] } };
+/* the n-th stop of the round and how long the hero stays there: seeded, never twice in a row, home every few stops */
+const ORDER = ['fire', 'shelf', 'desk', 'chest'];
+const hash = P ? P.hash : (s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; });
+const stopAt = (seed, n, prev) => { if (n % 4 === 3) return 'home'; let s = ORDER[hash(seed + '|' + n) % ORDER.length]; if (s === prev) s = ORDER[(ORDER.indexOf(s) + 1) % ORDER.length]; return s; };
+const dwellAt = (seed, n, stop) => { const [a, b] = T.dwell[stop]; return a + (hash(seed + '|d' + n) % 1000) / 1000 * (b - a); };
+const walkTime = (from, to) => Math.hypot(STOPS[to].x - STOPS[from].x, STOPS[to].y - STOPS[from].y) / T.speed;
+/* where the hero is at time t seconds into the round: { x, y, face, walking, frame, stop } */
+const poseAt = (seed, t) => { let at = 'home', n = 0, clock = dwellAt(seed, -1, 'home');
+  if (t < clock) return { ...STOPS.home, walking: false, frame: 0, stop: 'home' };
+  for (let guard = 0; guard < 400; guard++) { const to = stopAt(seed, n, at), w = walkTime(at, to);
+    if (t < clock + w) { const k = (t - clock) / w, A = STOPS[at], B = STOPS[to]; return { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k, face: B.x >= A.x ? 'right' : 'left', walking: true, frame: Math.floor((t - clock) / T.step) % 4, stop: to }; }
+    clock += w; const d = dwellAt(seed, n, to); if (t < clock + d) return { ...STOPS[to], walking: false, frame: 0, stop: to }; clock += d; at = to; n++; }
+  return { ...STOPS.home, walking: false, frame: 0, stop: 'home' }; };
+Q.HEARTH_WALK = { STOPS, T, ORDER, stopAt, dwellAt, walkTime, poseAt };
+if (!Q.frame || !Q.ui) return;
+
+const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Q.S && Q.S.settings && Q.S.settings.reduceFx);
+const active = () => !calm();
+let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
+const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + (Q.S && Q.S.equip && Q.S.equip.weapon);
+  if (urls.key !== key) urls = { key, front: Q.heroFigureUrl ? Q.heroFigureUrl(look) : null, walk: [0, 1, 2, 3].map(i => Q.heroWalkUrl ? Q.heroWalkUrl(look, i) : null) }; return urls; };
+const frame = () => { const H = document.querySelector('.home-scene .hearth'), place = Q.hearthPlaceNow && Q.hearthPlaceNow();
+  if (!H || !place || document.hidden || !active()) { if (layer && !layer.isConnected) layer = null; on = false; return false; }
+  if (!layer || !layer.isConnected) { layer = H.querySelector('img.hearth-hero'); if (!layer) { layer = document.createElement('img'); layer.className = 'hearth-hero'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.draggable = false; H.appendChild(layer); t0 = performance.now() / 1000; } }
+  const K = Q.HEARTH_ROOM, k = place.k, p = poseAt(seed, performance.now() / 1000 - t0), A = art();
+  const src = p.walking ? A.walk[p.frame] : p.face === 'front' ? A.front : (A.walk[0] || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
+  const w = 24 * K.heroK * k, h = 32 * K.heroK * k, left = place.left + Math.round(p.x) * k, top = place.top + (Math.round(p.y) - 32 * K.heroK + K.oy) * k;
+  const flip = p.face === 'left' ? -1 : 1;
+  Object.assign(layer.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none', zIndex: 2, transform: flip < 0 ? 'scaleX(-1)' : '' });
+  layer.dataset.stop = p.stop; layer.dataset.walking = p.walking ? '1' : '0'; };
+const wake = () => { if (on || !active()) return; on = true; Q.frame.add(frame); };
+const render0 = Q.ui.render; Q.ui.render = (...a) => { const r = render0(...a); if (document.querySelector('.home-scene .hearth')) wake(); return r; };
+Q.hearthWalk = { active, wake, pose: () => layer && { stop: layer.dataset.stop, walking: layer.dataset.walking === '1' } };
+})();
+
+</script>
+<script>
 /* Idlewick: the farm's work scene (owner, 28 Nov 2026: "worth looking at farming work scenes").
    Farming has no running activity (plots grow on their own clocks), so the Farming page gets its own close-up: the
    farm district (towns.js districtFor 'farm', 240 x 100 at 3x), your first plots' crops standing in the furrow at
@@ -39811,6 +39868,7 @@ const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH)
 
 /* the opening (js/intro.js) borrows the room for the hero's lodgings far down the road: drawn without the hero (who
    stands in it as a living figure), its window onto another town, and the fire's own living light on the same clock */
+Q.hearthPlaceNow = () => st.place || null;
 Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, heroK: HERO_K, fire: FIRE, pet: PET, window: SPOTS.window, spots: SPOTS, rows: ROWS, letter: LETTER, rug: RUG };
 Q.hearthRoomUrl = (town, hour = 9, weather = 'clear') => { const L = Q.townLight ? Q.townLight(hour) : { dark: 0, warm: 0 }, tint = Q.townTint ? Q.townTint(hour) : [255, 255, 255];
   return room(town, { dark: L.dark, warm: L.warm, tint }, weather, Q.season(), null, [], 0, { noHero: true }); };
@@ -39842,7 +39900,7 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   const k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))), w = RW * k, h = RH * k, left = Math.round((bw - w) / 2), top = bh - h;
   /* with priority: the page's sprite snapper and scene rules size pictures with !important */
   for (const el of [img, H.querySelector('.hearth-pet'), H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) if (el) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
-  H.dataset.scale = k; st.place = { left, top, k };
+  H.dataset.scale = k; st.place = { left, top, k }; if (Q.hearthWalk) Q.hearthWalk.wake(); /* the hero about the room (js/hearth_walk.js) */
   /* the beasts' layer draws at page resolution (a pixel of a small beast is finer than a room pixel) */
   const cv = H.querySelector('.hearth-pet'); if (cv && cv.width !== RW * k) { cv.width = RW * k; cv.height = RH * k; if (cv === pl.cv) petPaint(null); }
   /* the companion's hotspots follow its drawing: its body keeps the way to its pen, its head (the right part) the pat */
@@ -39867,7 +39925,9 @@ const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : d
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
   const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '') + (e.row === 'tools' && e.id ? '=' + e.id : '')).join(','), letters].join('|');
   const dim = H.querySelector('.hearth-dim'); dim.style.backgroundColor = `rgb(${[255, 255, 255].map((v, i) => Math.round(v + ([150, 112, 84][i] - v) * L.dark * .55)).join(',')})`;
-  if (key !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true }); st.key = key; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
+  /* the hero walking about the room (js/hearth_walk.js) has a layer of their own: the room is drawn without them */
+  const walking = !!(Q.hearthWalk && Q.hearthWalk.active());
+  if (key + walking !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true, noHero: walking }); st.key = key + walking; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
   const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
   /* the sleeper on the rug, on its own layer */
   const cv = H.querySelector('.hearth-pet'), beds = keep.filter(e => e.row === 'bed' && !e.more), bedKey = beds.map(e => e.key).join(',');

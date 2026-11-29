@@ -1,0 +1,54 @@
+/* Idlewick: the hero lives in their room (polish stage 9, owner 29 Nov 2026: "have our character move around in their
+   house - rather than standing there awkwardly"). On Home's hearth the hero walks between places in the room and
+   lingers at each, facing it: warming their hands at the fire, at the bookshelf, at the desk, at the chest, and back
+   to their spot by the fire. The room is then drawn without them (js/hearth.js, noHero) and the hero has a layer of
+   their own at the room's scale (HERO_K, the same six-foot hero), in the real side-on walk cycle (DQ.heroWalkUrl) while
+   moving. Their spot by the fire stays where the room's hotspots are laid out around them; the layer takes no clicks.
+   Pure plan below (DQ.HEARTH_WALK: stops, timings in seconds and a seeded order; tests/hearth-walk.cjs). Under Reduce
+   effects and reduced motion the hero stands by the fire as before (drawn into the room); nothing is saved, no
+   Math.random, and the clock is let go while Home is not showing. */
+(() => {
+const Q = window.DQ, P = Q.WORK_PROGRESS;
+/* stops (room pixels: the figure's left edge and where its feet stand) and which way the hero faces there */
+const STOPS = {
+  home: { x: 146, y: 172, face: 'front' },
+  fire: { x: 126, y: 182, face: 'left' },
+  shelf: { x: 22, y: 180, face: 'left' },
+  desk: { x: 214, y: 190, face: 'right' },
+  chest: { x: 202, y: 214, face: 'left' }
+};
+const T = { speed: 42 /* room px a second: a walk across the room */, step: .12 /* seconds a walk frame */, dwell: { home: [7, 12], fire: [5, 8], shelf: [5, 9], desk: [6, 10], chest: [4, 7] } };
+/* the n-th stop of the round and how long the hero stays there: seeded, never twice in a row, home every few stops */
+const ORDER = ['fire', 'shelf', 'desk', 'chest'];
+const hash = P ? P.hash : (s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; });
+const stopAt = (seed, n, prev) => { if (n % 4 === 3) return 'home'; let s = ORDER[hash(seed + '|' + n) % ORDER.length]; if (s === prev) s = ORDER[(ORDER.indexOf(s) + 1) % ORDER.length]; return s; };
+const dwellAt = (seed, n, stop) => { const [a, b] = T.dwell[stop]; return a + (hash(seed + '|d' + n) % 1000) / 1000 * (b - a); };
+const walkTime = (from, to) => Math.hypot(STOPS[to].x - STOPS[from].x, STOPS[to].y - STOPS[from].y) / T.speed;
+/* where the hero is at time t seconds into the round: { x, y, face, walking, frame, stop } */
+const poseAt = (seed, t) => { let at = 'home', n = 0, clock = dwellAt(seed, -1, 'home');
+  if (t < clock) return { ...STOPS.home, walking: false, frame: 0, stop: 'home' };
+  for (let guard = 0; guard < 400; guard++) { const to = stopAt(seed, n, at), w = walkTime(at, to);
+    if (t < clock + w) { const k = (t - clock) / w, A = STOPS[at], B = STOPS[to]; return { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k, face: B.x >= A.x ? 'right' : 'left', walking: true, frame: Math.floor((t - clock) / T.step) % 4, stop: to }; }
+    clock += w; const d = dwellAt(seed, n, to); if (t < clock + d) return { ...STOPS[to], walking: false, frame: 0, stop: to }; clock += d; at = to; n++; }
+  return { ...STOPS.home, walking: false, frame: 0, stop: 'home' }; };
+Q.HEARTH_WALK = { STOPS, T, ORDER, stopAt, dwellAt, walkTime, poseAt };
+if (!Q.frame || !Q.ui) return;
+
+const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Q.S && Q.S.settings && Q.S.settings.reduceFx);
+const active = () => !calm();
+let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
+const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + (Q.S && Q.S.equip && Q.S.equip.weapon);
+  if (urls.key !== key) urls = { key, front: Q.heroFigureUrl ? Q.heroFigureUrl(look) : null, walk: [0, 1, 2, 3].map(i => Q.heroWalkUrl ? Q.heroWalkUrl(look, i) : null) }; return urls; };
+const frame = () => { const H = document.querySelector('.home-scene .hearth'), place = Q.hearthPlaceNow && Q.hearthPlaceNow();
+  if (!H || !place || document.hidden || !active()) { if (layer && !layer.isConnected) layer = null; on = false; return false; }
+  if (!layer || !layer.isConnected) { layer = H.querySelector('img.hearth-hero'); if (!layer) { layer = document.createElement('img'); layer.className = 'hearth-hero'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.draggable = false; H.appendChild(layer); t0 = performance.now() / 1000; } }
+  const K = Q.HEARTH_ROOM, k = place.k, p = poseAt(seed, performance.now() / 1000 - t0), A = art();
+  const src = p.walking ? A.walk[p.frame] : p.face === 'front' ? A.front : (A.walk[0] || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
+  const w = 24 * K.heroK * k, h = 32 * K.heroK * k, left = place.left + Math.round(p.x) * k, top = place.top + (Math.round(p.y) - 32 * K.heroK + K.oy) * k;
+  const flip = p.face === 'left' ? -1 : 1;
+  Object.assign(layer.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none', zIndex: 2, transform: flip < 0 ? 'scaleX(-1)' : '' });
+  layer.dataset.stop = p.stop; layer.dataset.walking = p.walking ? '1' : '0'; };
+const wake = () => { if (on || !active()) return; on = true; Q.frame.add(frame); };
+const render0 = Q.ui.render; Q.ui.render = (...a) => { const r = render0(...a); if (document.querySelector('.home-scene .hearth')) wake(); return r; };
+Q.hearthWalk = { active, wake, pose: () => layer && { stop: layer.dataset.stop, walking: layer.dataset.walking === '1' } };
+})();
