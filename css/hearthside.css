@@ -1291,6 +1291,13 @@ html[data-theme="dark"] body{background-color:var(--ground)}
   #view .combat-d .encounter-arena{--k:5}
   html.lw-1600 #view .combat-d .encounter-arena{--k:4}
   html.short #view .combat-d .encounter-arena{--k:3}
+  /* close-up for ordinary creatures (owner, 29 Nov 2026; js/combat_motion_rules.js CLOSE): one step larger, so the hero
+     and small creatures read better; bosses, mini-bosses and towering creatures keep the wide stage above */
+  #view .combat-d .encounter-arena.cx-close{--k:6}
+  html.lw-1600 #view .combat-d .encounter-arena.cx-close{--k:5}
+  html.short #view .combat-d .encounter-arena.cx-close{--k:4}
+  /* the VS bar sits mid-stage; on a short stage the close-up hero's head reaches it, so it rides higher */
+  html.short #view .combat-d .encounter-arena.cx-close>.mid{translate:0 calc(-8px * var(--k))}
   #view .combat-d .encounter-arena .avatar{position:relative;height:auto!important;min-height:calc(32px * var(--k));display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important}
   #view .combat-d .encounter-arena .side{align-self:end}
   #view .combat-d .encounter-arena .avatar .battle-rig,#view .combat-d .encounter-arena .avatar .rig-torso,#view .combat-d .encounter-arena .avatar .foe-torso,#view .combat-d .encounter-arena .avatar .foe-face{width:auto!important;height:auto!important;display:block;line-height:0;position:relative;z-index:1}
@@ -1304,6 +1311,7 @@ html[data-theme="dark"] body{background-color:var(--ground)}
 /* phones: the same one-scale stage at 3x (bosses at 2x so two fighters fit 390 px side by side, still a head taller) */
 @media (max-width:860px){
   #view .combat-d .encounter-arena{--k:3}
+  #view .combat-d .encounter-arena.cx-close{--k:4}
   #view .combat-d .encounter-arena .avatar{position:relative;height:auto!important;min-height:calc(32px * var(--k));display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important}
   #view .combat-d .encounter-arena .avatar .battle-rig,#view .combat-d .encounter-arena .avatar .rig-torso,#view .combat-d .encounter-arena .avatar .foe-torso,#view .combat-d .encounter-arena .avatar .foe-face{width:auto!important;height:auto!important;display:block;line-height:0;position:relative;z-index:1}
   #view .combat-d .encounter-arena .avatar .hero-rig img{width:calc(24px * var(--k))!important;height:calc(32px * var(--k))!important;max-width:none!important}

@@ -53,6 +53,12 @@ const WORDS = [
   [/\b(wolf|hound|boar|bear|deer|rat|fox|goat|ram|ox|bull|cat|lynx|hare|rabbit|sheep|elk|moose|bison|buffalo|yak)s?\b/i, 'beast'],
 ];
 const tierOf = m => !m ? 'normal' : m.boss ? 'boss' : m.mini ? 'mini' : 'normal';
+/* the camera (owner, 29 Nov 2026: "have the character and smaller animals appear a little larger and only when a large
+   boss comes do we have him appear small again"): an ordinary creature no taller than CLOSE.maxH metres is fought in
+   close-up, the whole stage one whole step larger (CLOSE.step) and small creatures never under CLOSE.floor of the
+   hero's scale; bosses, mini-bosses, tower floors and anything taller keep the wide stage so they tower */
+const CLOSE = { maxH: 2.4, step: 1, floor: .5 };
+const closeUp = (m, size) => !!m && tierOf(m) === 'normal' && !!size && size.h <= CLOSE.maxH;
 const archetypeOf = (m, data = D) => {
   if (!m) return { arch: 'biped', tier: 'normal', by: 'default' };
   const id = String(m.id || ''), tier = tierOf(m);
@@ -358,6 +364,6 @@ const plan = (side, text, kind = '', delay = 0, ctx = {}) => {
    decides crits and kills, this only turns its tier into how far the body is pushed */
 const hitWeight = tier => ({ normal: 1, big: 1.5, crit: 2, kill: 2.4, boss: 2.4 }[tier] || 1);
 
-DQ.COMBAT_MOTION = { ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
+DQ.COMBAT_MOTION = { CLOSE, closeUp, ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
   heroMove, heroPose, heroStill, heroImpact, heroLen, READY, plan, hitWeight, keyed, wob, attackClock, CONTACT };
 })();

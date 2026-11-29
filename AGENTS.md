@@ -381,7 +381,9 @@ dated line to the history file.
   "presume the main character is around 6 ft tall, a lot of the bosses should be larger ... some of the small creatures
   should be barely up to his knee"; `js/real_size.js`, `DQ.realSize(kind, id)` in metres, `D.CREATURE_SIZE`, for the
   skills and the home room too): the hero is 1.83 m at the stage scale (5× at 1920, 4× laptops, 3× short windows and
-  phones) and each fighter is drawn at its own whole-number scale for its real height (`DQ.stageScale`: rats at the
+  phones; an ordinary creature up to 2.4 m is fought in close-up one step larger, 6×/5×/4×/4×, with small creatures
+  at least half the hero's scale, while bosses, mini-bosses, tower floors and taller creatures keep the wide stage so
+  they tower: `CM.closeUp`, `.cx-close`, owner 29 Nov) and each fighter is drawn at its own whole-number scale for its real height (`DQ.stageScale`: rats at the
   shin, goblins at the chest, wolves at the waist, trolls and bosses towering; never under 2× beside a 5× hero), on one
   ground line with its own contact shadow; a huge boss is cropped at its back or crown by the stage, never shrunk below
   its size (a cap only at the stage's height). Same-page refreshes keep the arena and training DOM (`UI.updateEncounter`) and

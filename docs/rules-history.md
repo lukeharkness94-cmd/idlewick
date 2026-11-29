@@ -478,3 +478,7 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   the bookshelf that wear with the towns walked to. One layout table (js/remember_rules.js); no two hotspots in the
   room overlap at any scale any more (Home's 48 px button minimum no longer reaches the hearth's own targets, which
   share the gap with their neighbours and keep off the hero). Added to the Home rule in AGENTS.md section 3.
+- 29 Nov 2026: combat close-up (owner: "have the character and smaller animals appear a little larger and only when a
+  large boss comes do we have him appear small again like currently"): ordinary creatures up to 2.4 m are fought one
+  whole step larger with a higher floor for small creatures; bosses, mini-bosses, tower floors and taller creatures keep
+  the wide stage. Edited in place in AGENTS.md section 3 (Combat page).

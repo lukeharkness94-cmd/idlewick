@@ -246,9 +246,12 @@ const bindFoe = (el, arena) => {
   const f = F.foe, id = el.dataset.creature, m = D.MON[id]; f.el = el; f.arena = arena;
   if (f.id !== id) { /* a new creature: its own body, size and timings */
     const a = CM.archetypeOf(m, D); Object.assign(f, { id, m, arch: a.arch, tier: a.tier, times: CM.timesOf(a.arch, a.tier), kind: CM.attackKind(m, a.arch), blocker: CM.BLOCKERS.test(id + ' ' + (m && m.name)) || a.arch === 'giant', size: Q.realSize('creature', id) });
+    f.close = CM.closeUp(m, f.size);
     f.cur = { state: 'idle', t0: pnow(), o: {} }; f.queue = []; f.blend = null; f.frozen = null; f.last = null;
     if (Q.fight && Q.fight.id === id && !calm()) { if (Q.fight.tracking > 0) f.waitTrack = true; else if (M.comeIn) begin(f, 'approach', pnow(), { revive: true, blend: 0 }); } }
   el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
+  /* the camera: an ordinary creature is fought in close-up (css: .encounter-arena.cx-close, one --k step larger) */
+  if (arena.classList.contains('cx-close') !== !!f.close) { arena.classList.toggle('cx-close', !!f.close); M.relayout = true; }
   f.sil = !!el.dataset.sil; f.ready = false;
   const src = loadSrc(foeUrl(id)); const go = () => { if (f.el !== el) return; f.src = src; sizeFoe(f); f.ready = true; M.relayout = true; M.dirty = true; wake(); };
   if (src.ready) go(); else src.wait.push(go); };
@@ -256,7 +259,7 @@ const bindFoe = (el, arena) => {
 const sizeFoe = f => {
   const src = f.src, { x0, y0, x1, y1 } = src.bb, W = x1 - x0 + 1, HH = y1 - y0 + 1, k = kOf(f.arena), Z = Q.zoom || 1;
   const arH = f.arena.getBoundingClientRect().height / Z || 500;
-  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx: arH * (innerWidth <= 860 ? .95 : 1.06) });
+  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx: arH * (innerWidth <= 860 ? .95 : 1.06), min: f.close ? k * CM.CLOSE.floor : 0 });
   const rear = HH + 4, front = Math.ceil(W * .45) + 6, top = Math.ceil(HH * .7) + 4, cw = rear + W + front, ch = top + HH + 2, ox = rear - x0, oy = top - y0;
   /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
   setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });

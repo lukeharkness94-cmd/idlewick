@@ -6021,6 +6021,13 @@ html[data-theme="dark"] body{background-color:var(--ground)}
   #view .combat-d .encounter-arena{--k:5}
   html.lw-1600 #view .combat-d .encounter-arena{--k:4}
   html.short #view .combat-d .encounter-arena{--k:3}
+  /* close-up for ordinary creatures (owner, 29 Nov 2026; js/combat_motion_rules.js CLOSE): one step larger, so the hero
+     and small creatures read better; bosses, mini-bosses and towering creatures keep the wide stage above */
+  #view .combat-d .encounter-arena.cx-close{--k:6}
+  html.lw-1600 #view .combat-d .encounter-arena.cx-close{--k:5}
+  html.short #view .combat-d .encounter-arena.cx-close{--k:4}
+  /* the VS bar sits mid-stage; on a short stage the close-up hero's head reaches it, so it rides higher */
+  html.short #view .combat-d .encounter-arena.cx-close>.mid{translate:0 calc(-8px * var(--k))}
   #view .combat-d .encounter-arena .avatar{position:relative;height:auto!important;min-height:calc(32px * var(--k));display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important}
   #view .combat-d .encounter-arena .side{align-self:end}
   #view .combat-d .encounter-arena .avatar .battle-rig,#view .combat-d .encounter-arena .avatar .rig-torso,#view .combat-d .encounter-arena .avatar .foe-torso,#view .combat-d .encounter-arena .avatar .foe-face{width:auto!important;height:auto!important;display:block;line-height:0;position:relative;z-index:1}
@@ -6034,6 +6041,7 @@ html[data-theme="dark"] body{background-color:var(--ground)}
 /* phones: the same one-scale stage at 3x (bosses at 2x so two fighters fit 390 px side by side, still a head taller) */
 @media (max-width:860px){
   #view .combat-d .encounter-arena{--k:3}
+  #view .combat-d .encounter-arena.cx-close{--k:4}
   #view .combat-d .encounter-arena .avatar{position:relative;height:auto!important;min-height:calc(32px * var(--k));display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important}
   #view .combat-d .encounter-arena .avatar .battle-rig,#view .combat-d .encounter-arena .avatar .rig-torso,#view .combat-d .encounter-arena .avatar .foe-torso,#view .combat-d .encounter-arena .avatar .foe-face{width:auto!important;height:auto!important;display:block;line-height:0;position:relative;z-index:1}
   #view .combat-d .encounter-arena .avatar .hero-rig img{width:calc(24px * var(--k))!important;height:calc(32px * var(--k))!important;max-width:none!important}
@@ -8917,6 +8925,8 @@ recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,ta
 recipe('inscribe_runes','enchanting',25,{ore_quartz:2,ore_moonstone:1},{rune:60},{xp:90,study:'rune_patterns',note:'An advanced batch unlocked by a practical Scholarship study.'});
 recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
+/* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */
+recipe('cook_bread','cooking',8,{crop_wheat:2},{bread:3},{xp:20,note:'A plain loaf from your own wheat. Bread goes into lures, bait, surveys and more.'});
 recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Kept permanently. Regional surveys finish 25% faster.'});
 recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Kept permanently. Deliberate training gives 20% more bond XP; the cooldown stays unchanged.'});
 recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Kept permanently. Unlocks a saved planting plan for each plot. Choose its next crop with the plot’s plan icon; seeds are spent only when replanting.'});
@@ -15898,6 +15908,12 @@ const WORDS = [
   [/\b(wolf|hound|boar|bear|deer|rat|fox|goat|ram|ox|bull|cat|lynx|hare|rabbit|sheep|elk|moose|bison|buffalo|yak)s?\b/i, 'beast'],
 ];
 const tierOf = m => !m ? 'normal' : m.boss ? 'boss' : m.mini ? 'mini' : 'normal';
+/* the camera (owner, 29 Nov 2026: "have the character and smaller animals appear a little larger and only when a large
+   boss comes do we have him appear small again"): an ordinary creature no taller than CLOSE.maxH metres is fought in
+   close-up, the whole stage one whole step larger (CLOSE.step) and small creatures never under CLOSE.floor of the
+   hero's scale; bosses, mini-bosses, tower floors and anything taller keep the wide stage so they tower */
+const CLOSE = { maxH: 2.4, step: 1, floor: .5 };
+const closeUp = (m, size) => !!m && tierOf(m) === 'normal' && !!size && size.h <= CLOSE.maxH;
 const archetypeOf = (m, data = D) => {
   if (!m) return { arch: 'biped', tier: 'normal', by: 'default' };
   const id = String(m.id || ''), tier = tierOf(m);
@@ -16203,7 +16219,7 @@ const plan = (side, text, kind = '', delay = 0, ctx = {}) => {
    decides crits and kills, this only turns its tier into how far the body is pushed */
 const hitWeight = tier => ({ normal: 1, big: 1.5, crit: 2, kill: 2.4, boss: 2.4 }[tier] || 1);
 
-DQ.COMBAT_MOTION = { ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
+DQ.COMBAT_MOTION = { CLOSE, closeUp, ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
   heroMove, heroPose, heroStill, heroImpact, heroLen, READY, plan, hitWeight, keyed, wob, attackClock, CONTACT };
 })();
 
@@ -16322,11 +16338,12 @@ const realSize = (kind, id) => {
 /* a floor of a little under half the hero's scale (2x beside a 5x hero): smaller, and its pixels would be finer than
    the hero's by more than the eye forgives; a creature that small is shown a touch large instead */
 const minScale = heroK => Math.max(1, Math.round(heroK * .4));
-const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity } = {}) => {
+const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity, min = 0 } = {}) => {
   const px = heroDrawn * heroK / HERO_H; /* page px per metre */
   let want = (real * px) / Math.max(1, drawn); if (len && drawnW) want = Math.max(want, .85 * (len * px) / drawnW);
-  let s = Math.max(minScale(heroK), Math.round(want));
-  while (s > minScale(heroK) && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
+  const lo = Math.max(minScale(heroK), Math.round(min) || 0); /* `min`: a higher floor (the fight's close-up) */
+  let s = Math.max(lo, Math.round(want));
+  while (s > lo && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
   return s;
 };
 /* ---------- the scenes outside combat ----------
@@ -41205,9 +41222,12 @@ const bindFoe = (el, arena) => {
   const f = F.foe, id = el.dataset.creature, m = D.MON[id]; f.el = el; f.arena = arena;
   if (f.id !== id) { /* a new creature: its own body, size and timings */
     const a = CM.archetypeOf(m, D); Object.assign(f, { id, m, arch: a.arch, tier: a.tier, times: CM.timesOf(a.arch, a.tier), kind: CM.attackKind(m, a.arch), blocker: CM.BLOCKERS.test(id + ' ' + (m && m.name)) || a.arch === 'giant', size: Q.realSize('creature', id) });
+    f.close = CM.closeUp(m, f.size);
     f.cur = { state: 'idle', t0: pnow(), o: {} }; f.queue = []; f.blend = null; f.frozen = null; f.last = null;
     if (Q.fight && Q.fight.id === id && !calm()) { if (Q.fight.tracking > 0) f.waitTrack = true; else if (M.comeIn) begin(f, 'approach', pnow(), { revive: true, blend: 0 }); } }
   el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
+  /* the camera: an ordinary creature is fought in close-up (css: .encounter-arena.cx-close, one --k step larger) */
+  if (arena.classList.contains('cx-close') !== !!f.close) { arena.classList.toggle('cx-close', !!f.close); M.relayout = true; }
   f.sil = !!el.dataset.sil; f.ready = false;
   const src = loadSrc(foeUrl(id)); const go = () => { if (f.el !== el) return; f.src = src; sizeFoe(f); f.ready = true; M.relayout = true; M.dirty = true; wake(); };
   if (src.ready) go(); else src.wait.push(go); };
@@ -41215,7 +41235,7 @@ const bindFoe = (el, arena) => {
 const sizeFoe = f => {
   const src = f.src, { x0, y0, x1, y1 } = src.bb, W = x1 - x0 + 1, HH = y1 - y0 + 1, k = kOf(f.arena), Z = Q.zoom || 1;
   const arH = f.arena.getBoundingClientRect().height / Z || 500;
-  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx: arH * (innerWidth <= 860 ? .95 : 1.06) });
+  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx: arH * (innerWidth <= 860 ? .95 : 1.06), min: f.close ? k * CM.CLOSE.floor : 0 });
   const rear = HH + 4, front = Math.ceil(W * .45) + 6, top = Math.ceil(HH * .7) + 4, cw = rear + W + front, ch = top + HH + 2, ox = rear - x0, oy = top - y0;
   /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
   setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });

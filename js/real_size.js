@@ -111,11 +111,12 @@ const realSize = (kind, id) => {
 /* a floor of a little under half the hero's scale (2x beside a 5x hero): smaller, and its pixels would be finer than
    the hero's by more than the eye forgives; a creature that small is shown a touch large instead */
 const minScale = heroK => Math.max(1, Math.round(heroK * .4));
-const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity } = {}) => {
+const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity, min = 0 } = {}) => {
   const px = heroDrawn * heroK / HERO_H; /* page px per metre */
   let want = (real * px) / Math.max(1, drawn); if (len && drawnW) want = Math.max(want, .85 * (len * px) / drawnW);
-  let s = Math.max(minScale(heroK), Math.round(want));
-  while (s > minScale(heroK) && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
+  const lo = Math.max(minScale(heroK), Math.round(min) || 0); /* `min`: a higher floor (the fight's close-up) */
+  let s = Math.max(lo, Math.round(want));
+  while (s > lo && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
   return s;
 };
 /* ---------- the scenes outside combat ----------
