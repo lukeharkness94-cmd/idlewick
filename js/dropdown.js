@@ -1,0 +1,53 @@
+/* Idlewick: the one game-styled dropdown (owner, 29 Nov 2026: dropdowns are allowed for choices in the new skill areas,
+   "such as choosing bait or a method"; native <select> and <details> stay banned). Use UI.dropdown wherever a choice
+   has more than three options or is secondary; two or three always-visible buttons read better otherwise.
+   UI.dropdown({ id, label, value, options: [{ value, label, icon, note, locked, lvl, tip }], act: { do, a } })
+   Closed: a bevel button with the current choice's picture, name and a caret. Open: a small pixel-framed list of
+   options with pictures, names and one-line notes; a locked option shows a lock and its level, never its name.
+   Choosing calls UI.DO[act.do](act.a, value). Keyboard: Enter/Space/ArrowDown open, arrows move, Enter/Space choose,
+   Escape closes; role=listbox/option. A click outside closes it. Nothing scrolls the page: the list is placed with
+   position: fixed beside its button. Motion is opacity/transform only, and none under calm or reduced motion. */
+(() => {
+const DQ = window.DQ, UI = DQ.ui || (DQ.ui = {}), esc = DQ.esc;
+UI.ddOpen = null;
+UI.dropdown = ({ id, label, value, options, act }) => {
+  const cur = options.find(o => o.value === value && !o.locked) || options.find(o => !o.locked) || options[0];
+  const opt = (o, i) => o.locked
+    ? `<li class="lw-dd-opt locked" role="option" aria-disabled="true" aria-selected="false" tabindex="-1" data-i="${i}" aria-label="Opens at level ${o.lvl}">${DQ.ico('lock')}<span><b>Lv ${o.lvl}</b></span></li>`
+    : `<li class="lw-dd-opt ${o.value === cur.value ? 'on' : ''}" role="option" aria-selected="${o.value === cur.value}" tabindex="-1" data-i="${i}" data-value="${esc(o.value)}"${o.tip ? ` data-tip="text:${esc(o.tip)}"` : ''}>${o.icon || ''}<span><b>${esc(o.label)}</b>${o.note ? `<small>${esc(o.note)}</small>` : ''}</span></li>`;
+  return `<div class="lw-dropdown" data-dd="${esc(id)}" data-do-act="${esc(act.do)}" data-act-a="${esc(act.a)}">
+    <button type="button" class="btn sm lw-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(cur.label)}"${cur.tip ? ` data-tip="text:${esc(cur.tip)}"` : ''}>${cur.icon || ''}<span><b>${esc(cur.label)}</b>${cur.note ? `<small>${esc(cur.note)}</small>` : ''}</span><i class="lw-dd-caret" aria-hidden="true"></i></button>
+    <ul class="lw-dd-list" role="listbox" aria-label="${esc(label)}" hidden>${options.map(opt).join('')}</ul></div>`;
+};
+if (typeof document === 'undefined') return;
+const zoom = () => DQ.zoom || 1;
+const place = dd => { const btn = dd.querySelector('.lw-dd-btn'), list = dd.querySelector('.lw-dd-list'), r = btn.getBoundingClientRect(), z = zoom();
+  /* the page may be zoomed (js/scale.js): fixed coordinates are in page pixels */
+  list.style.left = Math.round(r.left / z) + 'px'; list.style.minWidth = Math.round(r.width / z) + 'px';
+  const below = innerHeight - r.bottom, h = list.offsetHeight * z;
+  list.style.top = (below >= h + 8 || below >= r.top ? Math.round(r.bottom / z + 4) : Math.round((r.top - h) / z - 4)) + 'px'; };
+const close = (focusBtn) => { const dd = UI.ddOpen && document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); UI.ddOpen = null; if (!dd) return;
+  const list = dd.querySelector('.lw-dd-list'); list.hidden = true; dd.classList.remove('open'); const btn = dd.querySelector('.lw-dd-btn'); btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus({ preventScroll: true }); };
+const open = (dd, focusSel) => { if (UI.ddOpen && UI.ddOpen !== dd.dataset.dd) close(); UI.ddOpen = dd.dataset.dd; const list = dd.querySelector('.lw-dd-list'); list.hidden = false; dd.classList.add('open');
+  dd.querySelector('.lw-dd-btn').setAttribute('aria-expanded', 'true'); place(dd); if (focusSel) (list.querySelector('.lw-dd-opt.on') || list.querySelector('.lw-dd-opt:not(.locked)'))?.focus({ preventScroll: true }); };
+const choose = (dd, li) => { if (!li || li.classList.contains('locked')) return; const v = li.dataset.value, fn = UI.DO && UI.DO[dd.dataset.doAct]; close(true); if (fn) fn(dd.dataset.actA, v); };
+document.addEventListener('click', e => { const t = e.target; if (!t.closest) return;
+  const btn = t.closest('.lw-dd-btn'), li = t.closest('.lw-dd-opt'), dd = t.closest('.lw-dropdown');
+  if (btn && dd) { e.preventDefault(); e.stopPropagation(); if (UI.ddOpen === dd.dataset.dd) close(); else open(dd, false); return; }
+  if (li && dd) { e.preventDefault(); e.stopPropagation(); choose(dd, li); return; }
+  if (UI.ddOpen && !dd) close(); }, true);
+document.addEventListener('keydown', e => { const t = e.target, dd = t && t.closest && t.closest('.lw-dropdown'); if (!dd) { if (e.key === 'Escape' && UI.ddOpen) close(); return; }
+  const opts = [...dd.querySelectorAll('.lw-dd-opt')], i = opts.indexOf(t);
+  if (t.matches('.lw-dd-btn')) { if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); open(dd, true); } return; }
+  if (i < 0) return;
+  const move = d => { let j = i; do { j = (j + d + opts.length) % opts.length; } while (opts[j].classList.contains('locked') && j !== i); opts[j].focus({ preventScroll: true }); };
+  if (e.key === 'ArrowDown') { e.preventDefault(); move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+  else if (e.key === 'Home') { e.preventDefault(); opts.find(o => !o.classList.contains('locked'))?.focus({ preventScroll: true }); }
+  else if (e.key === 'End') { e.preventDefault(); [...opts].reverse().find(o => !o.classList.contains('locked'))?.focus({ preventScroll: true }); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(dd, t); }
+  else if (e.key === 'Escape' || e.key === 'Tab') { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } close(e.key === 'Escape'); } }, true);
+/* the page redraws: a list that was open stays open on its new button; scrolling or resizing closes it */
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const id = UI.ddOpen, r = r0.apply(this, a); if (id) { const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(id)}"]`); UI.ddOpen = null; if (dd) open(dd, false); } return r; }; }
+addEventListener('resize', () => close(), { passive: true });
+document.addEventListener('scroll', () => { if (UI.ddOpen) close(); }, { passive: true, capture: true });
+})();

@@ -1918,3 +1918,31 @@ html.calm .depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)
 .dp-pop{display:flex;flex-direction:column;gap:12px}
 .dp-cskill{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.14)}
 .dp-cskill h3{display:flex;align-items:center;gap:6px;margin:0;font:400 16px var(--f-ui)}
+/* in a skill header the methods sit on one short line: name and its effect side by side */
+.skillhero .depth.in-hero .dp-m{min-height:30px;padding:2px 9px 2px 6px}
+.skillhero .depth.in-hero .dp-m>span{flex-direction:row;align-items:baseline;gap:6px}
+.skillhero .depth.in-hero .dp-chip,.skillhero .depth.in-hero .dp-order{min-height:30px;padding-top:0;padding-bottom:0}
+.skillhero .depth.in-hero .dp-order .dp-face,.skillhero .depth.in-hero .dp-order .dp-ipic,.skillhero .depth.in-hero .dp-order .dp-ipic img{width:24px;height:24px}
+/* on a phone the farm shows its methods with the fields only, as one short button */
+@media (max-width:860px){.farm-estate:not([data-section="fields"]):not([data-section="seeds"]) .dp-farm{display:none}.dp-farm .lw-dd-btn small{display:none}.dp-farm .lw-dd-btn{min-height:32px}}
+/* ---------- the game's dropdown (js/dropdown.js; owner, 29 Nov 2026): a bevel button and a pixel-framed list ---------- */
+.lw-dropdown{position:relative;display:inline-flex}
+.lw-dd-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 8px 3px 7px;text-align:left}
+.lw-dd-btn>span,.lw-dd-opt>span{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.lw-dd-btn b,.lw-dd-opt b{font:400 13px var(--f-ui)}
+.lw-dd-btn small,.lw-dd-opt small{font:400 13px var(--f-ui);opacity:.78;white-space:nowrap}
+.lw-dd-caret{width:0;height:0;margin-left:4px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0;flex:none}
+.lw-dropdown.open .lw-dd-caret{rotate:180deg}
+.lw-dd-list{position:fixed;z-index:60;margin:0;padding:4px;list-style:none;display:flex;flex-direction:column;gap:2px;border-radius:var(--r-act,3px);background:var(--panel2,#2c4034);box-shadow:var(--paper-edge,0 0 0 2px #100c22),0 6px 18px rgba(0,0,0,.45);animation:lwDdIn .14s ease-out both}
+.lw-dd-list[hidden]{display:none}
+.lw-dd-opt{display:flex;align-items:center;gap:7px;min-height:34px;padding:3px 10px 3px 6px;border-radius:var(--r-act,3px);color:var(--ink);cursor:pointer}
+.lw-dd-opt:hover,.lw-dd-opt:focus{background:color-mix(in srgb,var(--brass) 22%,transparent);outline:none}
+.lw-dd-opt.on{background:var(--nav-on,var(--brass));color:var(--nav-ink,#2a1a0e)}
+.lw-dd-opt.locked{opacity:.5;cursor:default}
+.lw-dd-opt .ic,.lw-dd-btn .ic{width:16px!important;height:16px!important;flex:none}
+@keyframes lwDdIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+html.calm .lw-dd-list{animation:none}
+@media (prefers-reduced-motion:reduce){.lw-dd-list{animation:none}.lw-dropdown.open .lw-dd-caret{rotate:none}}
+.dp-order .dp-otxt{display:inline-flex;gap:6px;align-items:baseline;min-width:0}
+@media (max-width:860px){.dp-order{flex-wrap:wrap}}
+.lw-dd-opt.on small{color:inherit;opacity:.85}

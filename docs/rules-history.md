@@ -553,3 +553,8 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   perks fold in later; no pilot, all 21 skills at once). Then (owner: "I don't want it to show 'ladders' - i just want
   each skill to have their own level of depth"): no step list or count on screen; each mechanic shows once it opens and
   is announced through D.UNL. Added to AGENTS.md section 5 (Skill depth).
+- 29 Nov 2026: dropdowns allowed for choices in the new skill areas (owner: "such as choosing bait or a method"), only
+  through the game's UI.dropdown (js/dropdown.js); <select> and <details> stay banned. Was: no dropdowns anywhere.
+  Edited in AGENTS.md section 3. Same day, the depth UI's wording (owner: "'chance of finding a rare x2' makes more
+  sense. Use this tone of voice and writing style across the entire UI"): short plain phrases that say what a thing
+  does, numbers in tooltips. Added to AGENTS.md section 4 (Words).

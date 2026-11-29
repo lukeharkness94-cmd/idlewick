@@ -375,9 +375,13 @@ dated line to the history file.
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels
   scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs, "Back to …"
   and pinned quests share one `#pagebar` row. `tests/ui-fit.cjs` checks it at 1280 × 720.
-- **No dropdowns or collapsed disclosures anywhere** (no `<select>`, no `<details>`): visible wrapping buttons, tabs and
-  illustrated cards. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting
-  output and the actual enemy visible.
+- **No native dropdowns or collapsed disclosures** (no `<select>`, no `<details>`): visible wrapping buttons, tabs and
+  illustrated cards. The one exception (owner, 29 Nov 2026: dropdowns are allowed "for choices in the new skill areas,
+  such as choosing bait or a method"): a choice among options may use the game's own `UI.dropdown` (js/dropdown.js,
+  `.lw-dropdown`: a bevel button, a pixel-framed list, role=listbox, keyboard, locked options show only their level)
+  where there are more than three options or the choice is secondary; two or three options stay buttons. Keep the
+  illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output and the actual enemy
+  visible.
 - **Choice cards** stack picture, name, one short caption and state, centred. On every activity page, choices you can use
   come before locked ones (`UI.taskPanel`). Locked cards show the blacked-out picture, ??? and what to do in a few words
   ("Lv 26 · Reach Saltmere", "Find Feather", "Make the Willowbrook field chart"; never "Requirements not met"); the full
@@ -486,8 +490,12 @@ dated line to the history file.
   comic: specific everyday detail, dry jokes, no epic register; let the heartfelt line land straight. Quest requests
   sound like a person speaking, with a clear referent and a truthful task, rendered once through `questVoice`. Character
   voices live in js/folk_personality.js. Boss quests keep their plain requirement sentence ("You need combat level 25.").
-- **Wording for RPG players**: stat lines over sentences ("+10% attack speed", "Lv 15"); detail in tooltips. All quest
-  acceptance says **Accept quest**.
+- **Wording for RPG players**: short plain phrases that say what a thing does (owner, 29 Nov 2026: "'chance of finding a
+  rare x2' makes more sense. Use this tone of voice and writing style across the entire UI to more clearly explain
+  (only where necessary) what a different area or action does"): "Chance of finding a rare ×2", "Speed +20%", "Fish
+  bite best at night", "Doubles your catch for 6 more casts", "Mabel wants 27 raw shark"; never bare tokens like
+  "rare ×2" or odds like "1 in 2,000". Explain only what the picture doesn't; numbers and detail go in tooltips
+  ("Lv 15" stays). All quest acceptance says **Accept quest**.
 - **Say why it matters now**, from the live save, never generic text: item uses `DQ.usesOf`, sites `DQ.projectState`,
   food `DQ.expedition`, companion jobs `DQ.beastJob`. New items, sites or companions need a truthful entry there
   (`tests/ux-roles.cjs`).

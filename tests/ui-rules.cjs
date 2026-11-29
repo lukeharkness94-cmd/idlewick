@@ -3,7 +3,7 @@
    R1  locked content is never named: unreached fish, trees, rocks, marks, recipes, crops, livestock, voyages and
        unmet creatures stay ??? / "Something new" / "Unknown creature", on the page and in tooltips
    R2  locked choice cards show a blacked-out picture and ???
-   R3  no dropdowns or collapsed disclosures (<select>, <details>)
+   R3  no native dropdowns or collapsed disclosures (<select>, <details>); a dropdown only through UI.dropdown
    R4  every font comes from the Lettering faces (no hard-coded family)
    R5  no visible text under 13px in the 1920 design (desktop)
    R6  sprites at whole-number scales (the Village town scene is the one exception)
@@ -97,6 +97,8 @@ const SETUP = {
         root.querySelectorAll('.illustrated-card.locked').forEach(c => { if (!vis(c)) return; const t = c.innerText; if (!/\?\?\?/.test(t)) r.push(['R2', `locked card without ???: ${t.replace(/\s+/g, ' ').slice(0, 60)}`]); if (!c.querySelector('.blackout,.sil,.locked-art,[class*=blackout]')) r.push(['R2', `locked card picture not blacked out: ${t.replace(/\s+/g, ' ').slice(0, 40)}`]); });
         /* R3 */
         document.querySelectorAll('select,details').forEach(e => { if (vis(e)) r.push(['R3', `<${e.tagName.toLowerCase()}> ${e.className}`]); });
+        /* 29 Nov 2026 (owner): dropdowns for choices only through the game's own UI.dropdown (.lw-dropdown) */
+        document.querySelectorAll('[role="listbox"],[aria-haspopup="listbox"]').forEach(e => { if (vis(e) && !e.closest('.lw-dropdown')) r.push(['R3', `a listbox outside UI.dropdown: ${e.className}`]); });
         /* R4, R5 */
         const z = typeof DQ.zoom === 'function' ? DQ.zoom() : (+DQ.zoom || 1), seen = new Set();
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
