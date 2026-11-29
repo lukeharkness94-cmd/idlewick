@@ -159,8 +159,8 @@ rules each stage adds; docs/rules-history.md has the decision.
   dropped, 14% slower, about 3 dB softer through a darker filter, the lead an octave down where it sits high, the
   accompaniment on every other beat, only the kick's downbeat, longer and more frequent rests. It changes at a phrase
   boundary (8 bars) or a rest, crossfaded from the bar line. Seasons add one touch: a soft winter bell doubling a bar's
-  first note, a spring harp, a shade warmer in autumn. A boss, mini-boss or tower fight starts with only pad and lead
-  and builds as the creature's health falls (percussion at 75%, the bass ostinato and fiddle at 45%, everything at 20%),
+  first note, a spring harp, a shade warmer in autumn. A boss, mini-boss or tower fight starts with only pad, lead and a
+  timpani heartbeat, played louder while thin so a boss never sounds smaller than an ordinary fight, and builds as the creature's health falls (percussion at 75%, the bass ostinato and fiddle at 45%, everything at 20%),
   each change on a bar line and never falling back within the fight; a victory resolves on the next bar line with a
   cadence (dominant, then the tonic held under a bell after a timpani roll) and the town's theme follows its end; a
   defeat fades out over 2.6 s, rests 1.4 s, then the town returns. Ordinary fights are unchanged. Reading (the
@@ -169,5 +169,5 @@ rules each stage adds; docs/rules-history.md has the decision.
   never -15), the two moving together so nothing overshoots. Region themes and the title rest a bar every 4-8 bars (one
   or two every 3-6 at night), placed by the stage's seeded hash; fights never rest. Off in simulations, forecasts and
   hidden windows, and in automated browsers unless forced. Measured offline at full music volume: every region by day
-  -18.4 to -11.0 dBFS and by night -20.2 to -13.6, the season touches -11.0 to -10.6, the boss layers -23.4, -16.3,
-  -13.0, -13.0, its cadence -11.9; not heard by anyone yet (see the stage's checklist).
+  -18.4 to -11.0 dBFS and by night -20.2 to -13.6, the season touches -11.0 to -10.6, the boss layers -12.9, -12.4,
+  -9.9, -9.9 (an ordinary fight -11.5), its cadence -11.9; not heard by anyone yet (see the stage's checklist).

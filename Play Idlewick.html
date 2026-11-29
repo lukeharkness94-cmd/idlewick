@@ -17145,12 +17145,14 @@ const ARR = {
   /* the seasons' small touches on the region themes (never fights): winter doubles a bar's first note with a soft bell
      two octaves up, spring with a harp an octave up, autumn is a shade warmer; summer is as composed */
   season: { winter: { chime: { inst: 'bell', oct: 24, v: .18 } }, spring: { chime: { inst: 'harp', oct: 12, v: .32 } }, autumn: { cutoff: 1600 }, summer: {} },
-  /* the boss's layers by the share of its health left: <= .75 percussion, <= .45 the bass ostinato, <= .2 everything */
+  /* the boss's layers by the share of its health left: <= .75 percussion, <= .45 the bass ostinato, <= .2 everything.
+     The opening layer keeps the timpani as a heartbeat, and the thin layers are
+     played louder (`gain`), so a boss never sounds smaller than an ordinary fight while it builds */
   boss: {
     at: [.75, .45, .2],
     parts: [
-      { pad: true, lead: true, acc: false, bass: false, drums: [] },
-      { pad: true, lead: true, acc: false, bass: false, drums: ['k', 's', 'timp'] },
+      { pad: true, lead: true, acc: false, bass: false, drums: ['timp'], gain: 1.8 },
+      { pad: true, lead: true, acc: false, bass: false, drums: ['k', 's', 'timp'], gain: 1.6 },
       { pad: true, lead: true, acc: true, bass: true, drums: ['k', 's', 'timp'] },
       { pad: true, lead: true, acc: true, bass: true, drums: 'all' }
     ]
@@ -17769,8 +17771,9 @@ const partsNow = th => { const M = DQ.MOOD; if (!M || forceLayer === 'all') retu
 const ALLP = { pad: true, lead: true, acc: true, bass: true, drums: 'all' };
 function playBar(t0) {
   const th = theme, sd = stepLen(th), chord = th.prog[bar % th.prog.length], n = th.steps, barLen = sd * n;
-  const tri = [chord, chord + 2, chord + 4].map(d => scaleNote(th, d)), V = .2, at = i => t0 + i * sd + (n === 16 && i % 2 ? sd * LOFI.swing : 0);
-  const P = partsNow(th) || ALLP, ev = th.accEvery || 1, dg = th.drumGain || 1, every = list => list.filter((_, j) => j % ev === 0);
+  const P = partsNow(th) || ALLP;
+  const tri = [chord, chord + 2, chord + 4].map(d => scaleNote(th, d)), V = .2 * (P.gain || 1), at = i => t0 + i * sd + (n === 16 && i % 2 ? sd * LOFI.swing : 0);
+  const ev = th.accEvery || 1, dg = th.drumGain || 1, every = list => list.filter((_, j) => j % ev === 0);
   /* pad or choir under everything */
   if (th.pad && P.pad) tri.forEach(m => (th.acc === 'choir' ? INST.choir : INST.pad)(t0, m, barLen * 1.05, V * .5));
   /* accompaniment (at night on every other beat: th.accEvery) */

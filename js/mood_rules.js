@@ -41,12 +41,14 @@ const ARR = {
   /* the seasons' small touches on the region themes (never fights): winter doubles a bar's first note with a soft bell
      two octaves up, spring with a harp an octave up, autumn is a shade warmer; summer is as composed */
   season: { winter: { chime: { inst: 'bell', oct: 24, v: .18 } }, spring: { chime: { inst: 'harp', oct: 12, v: .32 } }, autumn: { cutoff: 1600 }, summer: {} },
-  /* the boss's layers by the share of its health left: <= .75 percussion, <= .45 the bass ostinato, <= .2 everything */
+  /* the boss's layers by the share of its health left: <= .75 percussion, <= .45 the bass ostinato, <= .2 everything.
+     The opening layer keeps the timpani as a heartbeat, and the thin layers are
+     played louder (`gain`), so a boss never sounds smaller than an ordinary fight while it builds */
   boss: {
     at: [.75, .45, .2],
     parts: [
-      { pad: true, lead: true, acc: false, bass: false, drums: [] },
-      { pad: true, lead: true, acc: false, bass: false, drums: ['k', 's', 'timp'] },
+      { pad: true, lead: true, acc: false, bass: false, drums: ['timp'], gain: 1.8 },
+      { pad: true, lead: true, acc: false, bass: false, drums: ['k', 's', 'timp'], gain: 1.6 },
       { pad: true, lead: true, acc: true, bass: true, drums: ['k', 's', 'timp'] },
       { pad: true, lead: true, acc: true, bass: true, drums: 'all' }
     ]

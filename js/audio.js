@@ -509,8 +509,9 @@ const partsNow = th => { const M = DQ.MOOD; if (!M || forceLayer === 'all') retu
 const ALLP = { pad: true, lead: true, acc: true, bass: true, drums: 'all' };
 function playBar(t0) {
   const th = theme, sd = stepLen(th), chord = th.prog[bar % th.prog.length], n = th.steps, barLen = sd * n;
-  const tri = [chord, chord + 2, chord + 4].map(d => scaleNote(th, d)), V = .2, at = i => t0 + i * sd + (n === 16 && i % 2 ? sd * LOFI.swing : 0);
-  const P = partsNow(th) || ALLP, ev = th.accEvery || 1, dg = th.drumGain || 1, every = list => list.filter((_, j) => j % ev === 0);
+  const P = partsNow(th) || ALLP;
+  const tri = [chord, chord + 2, chord + 4].map(d => scaleNote(th, d)), V = .2 * (P.gain || 1), at = i => t0 + i * sd + (n === 16 && i % 2 ? sd * LOFI.swing : 0);
+  const ev = th.accEvery || 1, dg = th.drumGain || 1, every = list => list.filter((_, j) => j % ev === 0);
   /* pad or choir under everything */
   if (th.pad && P.pad) tri.forEach(m => (th.acc === 'choir' ? INST.choir : INST.pad)(t0, m, barLen * 1.05, V * .5));
   /* accompaniment (at night on every other beat: th.accEvery) */
