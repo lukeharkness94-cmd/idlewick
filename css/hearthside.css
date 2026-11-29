@@ -1924,7 +1924,7 @@ html.calm .depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)
 .skillhero .depth.in-hero .dp-chip,.skillhero .depth.in-hero .dp-order{min-height:30px;padding-top:0;padding-bottom:0}
 .skillhero .depth.in-hero .dp-order .dp-face,.skillhero .depth.in-hero .dp-order .dp-ipic,.skillhero .depth.in-hero .dp-order .dp-ipic img{width:24px;height:24px}
 /* on a phone the farm shows its methods with the fields only, as one short button */
-@media (max-width:860px){.farm-estate:not([data-section="fields"]):not([data-section="seeds"]) .dp-farm{display:none}.dp-farm .lw-dd-btn small{display:none}.dp-farm .lw-dd-btn{min-height:32px}}
+@media (max-width:860px){.farm-estate:not([data-section="fields"]) .dp-farm{display:none}.dp-farm .lw-dd-btn small{display:none}.dp-farm .lw-dd-btn{min-height:32px}}
 /* ---------- the game's dropdown (js/dropdown.js; owner, 29 Nov 2026): a bevel button and a pixel-framed list ---------- */
 .lw-dropdown{position:relative;display:inline-flex}
 .lw-dd-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 8px 3px 7px;text-align:left}
