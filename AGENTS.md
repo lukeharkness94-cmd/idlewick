@@ -666,6 +666,15 @@ dated line to the history file.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
 - **Mastery guilds** (`js/mastery_guilds.js`) extend all skills at 99 through side quests; never reset earned ranks.
+- **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): every skill has a ten-step ladder
+  (`D.DEPTH`, at 10, 20 ... 90 and 99), each step a real layer or something the game already unlocks then (`have`,
+  checked against `D.UNL`): methods (trade-offs only, through `DQ.extraSpeed`/`dblChance`/`extraXp`, saved in
+  `S.depth.method`), the spot's weather or hour (`DQ.townWeather`, `DQ.townLight`; +15% double, rare x3; seasons stay
+  visual), spot events that resolve on their own (being there adds one rare roll), quality and records, commissions and
+  bounties from met townsfolk (atomic, 20-minute swap), legends, by-products with recipes, and your own spot at 99. Every
+  gathering spot, hunting animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its
+  own art, donated to the museum's Rare finds wing. Nothing runs in forecasts. The +1% perks stay until they fold into
+  the steps (`tests/depth.cjs`).
 
 ## 6. Tests to know
 

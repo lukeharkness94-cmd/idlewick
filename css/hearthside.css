@@ -1862,18 +1862,18 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 /* ---------- skill depth (js/depth.js; owner, 29 Nov 2026): the ladder strip, methods, a spot's weather or hour,
    spot events, records, orders and your own spot. Flat tinted labels for what you read, raised buttons for what you
    press (shape.css), the reached steps in brass. Lines are 14px, labels 13px, nothing smaller. ---------- */
-.depth{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;padding:8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 7%,transparent);border:1px solid color-mix(in srgb,var(--brass) 22%,transparent);font-size:14px;line-height:1.3}
+.depth{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;padding:8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 9%,transparent);font-size:14px;line-height:1.3}
 .depth p{margin:0}
 #view .depth p,#view .depth .dp-bits>span,.modal .depth p{font-size:14px;line-height:1.3}
-.depth .dp-k{font-family:var(--f-ui);font-size:13px;color:var(--mute);white-space:nowrap}
-.depth .dp-k b{color:var(--ink);font-weight:700}
-.depth .ic{width:16px!important;height:16px!important;flex:none}
+:is(.depth,.dp-pop) .dp-k{font-family:var(--f-ui);font-size:13px;color:var(--mute);white-space:nowrap}
+:is(.depth,.dp-pop) .dp-k b{color:var(--ink);font-weight:700}
+:is(.depth,.dp-pop) .ic{width:16px!important;height:16px!important;flex:none}
 .dp-ladder{display:grid;grid-template-columns:1fr auto;grid-template-areas:"k all" "steps steps";align-items:center;gap:4px 6px}
 .dp-ladder>.dp-k{grid-area:k}.dp-ladder>.dp-all{grid-area:all}
 .dp-steps{grid-area:steps;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:0;padding:0;list-style:none;min-width:0}
 .dp-st{display:flex;align-items:center;justify-content:center;height:22px;border-radius:3px;font-family:var(--f-ui);font-size:13px;line-height:1;color:var(--mute);background:rgba(0,0,0,.22);cursor:help}
 .dp-st.on{background:var(--nav-on,var(--brass));color:var(--nav-ink,#2a1a0e)}
-.dp-st.next{color:var(--ink);box-shadow:inset 0 0 0 2px var(--brass)}
+.dp-st.next{color:var(--ink);background:color-mix(in srgb,var(--brass) 38%,rgba(0,0,0,.3))}
 .dp-ladder .dp-all{min-height:26px;padding:2px 8px;font-size:13px}
 .dp-nextline{font-size:14px;color:var(--mute)}
 .dp-nextline b{color:var(--ink);font-weight:600}
@@ -1924,11 +1924,11 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-list li.on .dp-lv{color:var(--brass-hi,#f4d69e)}
 .dp-list .dp-kind{font-family:var(--f-ui);font-size:13px;color:var(--mute);margin-left:4px}
 .dp-list .dp-txt{font-size:14px;color:var(--mute)}
-/* the combat page, out of a fight: the five fighting ladders and their bounties */
-.dp-combat{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.dp-cbs{display:flex;flex-wrap:wrap;gap:4px}
-.dp-cb{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:2px 8px;font-size:13px}
-.dp-cb .mono{opacity:.85}
-.dp-cb.ready{--act:var(--good)}
-.cw-fighting .dp-combat{display:none}
+/* the combat page: one button to the five fighting ladders and their bounties, in a pop-up */
+.dp-cx{position:relative}
+.dp-cx .dp-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--good)}
+.dp-cpop{gap:12px}
+.dp-cskill{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.14)}
+.dp-cskill h3{display:flex;align-items:center;gap:6px;margin:0;font:400 16px var(--f-ui)}
+.dp-cskill .ic{width:16px;height:16px}
 @media (max-width:860px){.dp-st{height:26px}}

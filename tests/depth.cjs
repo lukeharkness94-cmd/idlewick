@@ -133,7 +133,8 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(await p.locator('#view [data-do="depthmethod"][data-b="nets"]').getAttribute('aria-pressed'), 'true');
     await p.locator('#view [data-do="depthladder"]').first().click(); assert.equal(await p.locator('.modal .dp-list li').count(), 10); await p.evaluate(() => DQ.closeModal());
     await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth .dp-st').count(), 10, 'Melee shows its ladder in the skill header');
-    await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .dp-combat [data-do="depthladder"]').count(), 5, 'the combat page lists the five fighting ladders');
+    await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .cx-tools [data-do="depthcombat"]').count(), 1, 'the combat page opens the fighting ladders');
+    await p.locator('#view .cx-tools [data-do="depthcombat"]').click(); assert.equal(await p.locator('.modal .dp-cskill').count(), 5, 'Melee, Ranged, Magic, Defence and Health ladders with their bounties'); await p.evaluate(() => DQ.closeModal());
     for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844]]) { await p.setViewportSize({ width: w, height: h });
       for (const page of ['fishing', 'smithing', 'hunting', 'farming', 'research', 'melee', 'combat']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(80);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${page} at ${w}x${h}: no horizontal scroll`); } }

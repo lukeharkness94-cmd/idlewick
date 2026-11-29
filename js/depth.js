@@ -584,6 +584,8 @@ const deliverables = sk => { const L = lvl(sk), out = [];
 const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), kills = (S().beast || {}).kills || {}, taken = new Set(Object.entries(Z().comm).filter(([k, c]) => k !== sk && c.mon).map(([, c]) => c.mon));
   return (D.MONLIST || []).filter(m => !m.boss && !m.mini && !m.tower && !m.ground && !(DQ.isAnimal && DQ.isAnimal(m.id)) && (kills[m.id] || 0) > 0 && (!DQ.townUnlocked || DQ.townUnlocked(m.town)) && (m.cl || 1) <= cl + 3 && !taken.has(m.id))
     .sort((a, b) => (b.cl || 0) - (a.cl || 0)).slice(0, 6); };
+/* a creature already on another style's bounty is used only when there is no other */
+const killablesFor = sk => { const own = killables(sk); if (own.length) return own; const keep = Z().comm; const saved = {}; for (const [k, c] of Object.entries(keep)) if (k !== sk && c.mon) { saved[k] = c; delete keep[k]; } try { return killables(sk); } finally { Object.assign(keep, saved); } };
 DQ.depthKillables = killables;
 const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.floor(lvl(sk) / 3), xpEach: Math.max(8, ...((D.NODES.thieve || []).filter(n => n.lvl <= lvl(sk)).map(n => n.xp))) * .6 }
   : sk === 'research' ? { what: 'studies finished', n: 3 + Math.floor(lvl(sk) / 30), xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
@@ -595,7 +597,7 @@ const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; con
     const acts = d.gear ? 2 + Math.floor(L / 25) : 8 + Math.floor(L / 5), n = Math.max(1, Math.round(acts * d.each)), it = D.ITEMS[d.item];
     return Object.assign(base, { type: 'deliver', item: d.item, n, coins: Math.round(n * Math.max(1, it.val || 1) * 1.5 + 15 + L * 2), xp: Math.round(acts * d.xp * 1.25) }); }
   if (c.comm === 'count') { const j = countJob(sk); return Object.assign(base, { type: 'count', what: j.what, n: j.n, coins: Math.round(40 + L * 8), xp: Math.round(j.n * j.xpEach) }); }
-  if (c.comm === 'kill') { const list = killables(sk); if (!list.length) return null; const m = list[(hash(sk) + done) % list.length], n = 10 + Math.floor(L / 6);
+  if (c.comm === 'kill') { const list = killablesFor(sk); if (!list.length) return null; const m = list[(hash(sk) + done) % list.length], n = 10 + Math.floor(L / 6);
     return Object.assign(base, { type: 'kill', mon: m.id, start: (S().beast.kills || {})[m.id] || 0, n, coins: Math.round(n * ((m.cl || 1) * 2 + 5)), xp: Math.round(n * (m.hp || 10) * 1.2) }); }
   return null; };
 DQ.depthOrder = sk => { if (!reached(sk, 'commission')) return null; const z = Z(); let o = z.comm[sk];
@@ -670,7 +672,8 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
     bits.push(`<span class="dp-leg ${ok ? 'on' : ''}" data-tip="text:A legendary find, 1 in 5,000: needs ${esc(m ? m.name : 'the right method')} and this spot’s own weather or hour.">${ico('star')}Legend: ${ok ? 'possible now' : `needs ${esc(m ? m.name : '')}${condOn(key) ? '' : ' + its weather or hour'}`}</span>`); }
   return bits.length ? `<div class="dp-bits">${bits.join('')}</div>` : ''; };
 const orderHtml = sk => { const o = DQ.depthOrder(sk); if (!reached(sk, 'commission')) return '';
-  if (!o) return `<p class="dp-order dim">${ico('quest')}<span>${(CFG[sk] || {}).comm === 'kill' ? 'Bounties start once you have met someone in town and beaten a creature.' : 'Orders start once you have met someone in town.'}</span></p>`;
+  if (!o) { const kill = (CFG[sk] || {}).comm === 'kill', why = !met().length ? `${kill ? 'Bounties' : 'Orders'} start once you have met someone in town.` : kill ? 'Bounties start once you have beaten a creature in a town you can reach.' : (CFG[sk] || {}).comm === 'deliver' ? 'Orders start once you have made or found something they want.' : 'No order just now.';
+    return `<p class="dp-order dim">${ico('quest')}<span>${why}</span></p>`; }
   const f = DQ.folkOf ? DQ.folkOf(o.giver) : null, have = DQ.depthOrderProgress(sk, o), ready = have >= o.n, wait = DQ.depthOrderWait(sk);
   const what = o.type === 'deliver' ? `${fmt(o.n)} ${esc(nm(o.item))}` : o.type === 'kill' ? `defeat ${fmt(o.n)} ${esc(DQ.monName ? DQ.monName(D.MON[o.mon]) : D.MON[o.mon].name)}` : `${fmt(o.n)} ${esc(o.what)}`;
   return `<div class="dp-order ${ready ? 'ready' : ''}">${f && DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ico('quest')}<span class="dp-otxt"><b>${esc(o.giver)}</b> ${o.type === 'kill' ? 'bounty' : 'order'}: ${what} <span class="mono">${fmt(have)}/${fmt(o.n)}</span><small>${UI.money ? UI.money(o.coins) : fmt(o.coins) + ' coins'} · ${fmt(o.xp)} XP</small></span>
@@ -690,7 +693,7 @@ UI.depthLadderHtml = sk => { const steps = D.DEPTH[sk] || [], L = lvl(sk), open 
 UI.DO = UI.DO || {};
 UI.DO.depthladder = sk => { if (!D.DEPTH[sk] || !DQ.modal) return; popSk = sk; DQ.modal({ title: `${D.DEPTH_SKILL_NAME(sk)} ladder`, wide: true, body: UI.depthLadderHtml(sk), actions: [{ label: 'Close' }] }); };
 let popSk = null;
-const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m && popSk) m.outerHTML = UI.depthLadderHtml(popSk); if (UI.render) UI.render(false); };
+const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m && popSk) m.outerHTML = popSk === 'combat' ? UI.depthCombatHtml() : UI.depthLadderHtml(popSk); if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
   if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
 UI.DO.depthdeliver = sk => { if (DQ.depthDeliver(sk)) rerender(); };
@@ -714,12 +717,14 @@ const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed
 if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}</div>` + h.slice(at); }; }
 /* the combat page, out of a fight: each fighting skill's ladder, and any bounty ready to claim */
 const COMBAT = ['melee', 'ranged', 'magic', 'defence', 'hitpoints'];
-UI.depthCombatHtml = () => { const rows = COMBAT.map(sk => { const o = reached(sk, 'commission') ? DQ.depthOrder(sk) : null, L = lvl(sk), n = (D.DEPTH[sk] || []).filter(x => L >= x.lvl).length, have = o ? DQ.depthOrderProgress(sk, o) : 0, ready = o && have >= o.n;
-    return `<button class="btn sm dp-cb ${ready ? 'ready' : ''}" data-do="depthladder" data-a="${sk}" data-tip="text:${esc(D.DEPTH_SKILL_NAME(sk))} ladder${o ? ` · bounty: ${esc(DQ.monName ? DQ.monName(D.MON[o.mon]) : '')} ${have}/${o.n}` : ''}">${ico(sk)}<span>${esc(D.DEPTH_SKILL_NAME(sk))}</span><span class="mono">${o ? `${have}/${o.n}` : `${n}/10`}</span></button>`; }).join('');
-  return `<div class="dp-combat"><span class="dp-k">Ladders &amp; bounties</span><div class="dp-cbs">${rows}</div></div>`; };
-if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a);
-  try { if (UI.view === 'combat' && typeof document !== 'undefined') { const body = document.querySelector('#view .cw-next-body'); if (body) { body.querySelector('.dp-combat')?.remove(); body.insertAdjacentHTML('beforeend', UI.depthCombatHtml()); } } } catch (e) {}
-  return r; }; }
+UI.depthCombatHtml = () => `<div class="dp-pop dp-cpop">${COMBAT.map(sk => `<section class="dp-cskill"><h3>${ico(sk)}${esc(D.DEPTH_SKILL_NAME(sk))}</h3>${UI.depthLadder(sk)}${(D.DEPTH_METHODS[sk] || []).length ? methodsHtml(sk) : ''}${orderHtml(sk)}</section>`).join('')}</div>`;
+const bountyReady = () => COMBAT.some(sk => reached(sk, 'commission') && Z().comm[sk] && DQ.depthOrderReady(sk));
+UI.DO.depthcombat = () => { if (!DQ.modal) return; popSk = 'combat'; DQ.modal({ title: 'Fighting ladders and bounties', wide: true, body: UI.depthCombatHtml(), actions: [{ label: 'Close' }] }); };
+/* the combat page's tool row: one button to the five fighting ladders, with a dot when a bounty is ready to claim */
+const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined') { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthcombat" aria-label="Fighting ladders and bounties">${ico('levels')}Ladders${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); return r; }; }
+/* the header is redrawn on its own as the fight changes (js/combat_simple.js) */
+if (UI.updateCombatHeader) { const h0 = UI.updateCombatHeader; UI.updateCombatHeader = (...a) => { const r = h0(...a); combatButton(); return r; }; }
 
 /* the backpack: a rare thing can go to the museum */
 if (DQ.openButtons) { const ob0 = DQ.openButtons; DQ.openButtons = (id, n, from, small) => { const h = ob0(id, n, from, small); if (!D.DEPTH_RARE[id]) return h;

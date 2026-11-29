@@ -548,3 +548,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: chests that reach the backpack open there (Open / Open all), and a treasure chest gets a full-screen
   opening moment (owner: "let's do a full-screen animation when opening a chest - zombie survivors esque"). Added to
   AGENTS.md section 2 (Motion).
+- 29 Nov 2026: skill depth, stage 1: every skill gets its ten-step ladder from the owner's design ("Idlewick skill
+  depth ladders": weather and hour affect what you catch, seasons stay visual; spot events resolve on their own; the
+  +1% perks fold in later; no pilot, all 21 skills at once). Added to AGENTS.md section 5 (Skill depth).
