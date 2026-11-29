@@ -70,7 +70,10 @@ dated line to the history file.
   used where the hero is shown large beside creatures (the house); creatures taller or longer than the hero have 64 × 64
   side drawings (`js/pixel_big_beasts.js`: troll, yeti, cloud giant, golems, drake, wyvern, horror, storm elemental,
   elephant seal, polar bear, kraken calf, eclipse roc) used by the fight stage and the hunting and capture scenes, so
-  their pixels match the hero's. No image files, AI-generated, traced or
+  their pixels match the hero's. Woodcutting's trees are drawn as tall as they stand (64 × 100, `A.treeTallUrl`,
+  js/pixel_nodes.js) and shown at the scene's own 3x with the crown cropped by the frame; cards keep the 32 × 48 trees.
+  The work scenes keep the 24 × 32 hero: at 3x it already shares the workplace's pixel size (the finer hero would need
+  1.5x there). No image files, AI-generated, traced or
   recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is the living reference.
 - **Chunky pixels at whole-number scales.** `SMOOTH = false` (pixelart.js) and `HIRES_ON = false` (hires.js) stay off.
   Show every sprite and scene at a whole-number multiple of the size it was drawn; crop rather than shrink or stretch.

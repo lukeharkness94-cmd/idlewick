@@ -29945,9 +29945,9 @@ const rp = (c, o) => ramp(c, o);
 /* a deterministic 0..1 hash for leaf and stone texture */
 const hsh = (x, y, k = 0) => { let h = Math.imul(x + 101 * k, 374761393) ^ Math.imul(y + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /* shift the light step of every sphere-lit pixel of one material: leaf tufts and stone grain */
-const texture = (s, r, k, f) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.px[y * s.w + x]; if (p && p.r === r && !p.fix) { const lv = p.lv != null ? p.lv : 2, n = f(x, y, lv, hsh(x, y, k)); if (n != null && n !== lv) s.px[y * s.w + x] = { r, fix: null, lv: n }; } } };
+const texture = (s, r, k, f) => { s = s.base || s; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.px[y * s.w + x]; if (p && p.r === r && !p.fix) { const lv = p.lv != null ? p.lv : 2, n = f(x, y, lv, hsh(x, y, k)); if (n != null && n !== lv) s.px[y * s.w + x] = { r, fix: null, lv: n }; } } };
 /* leaves: flecks of light on the lit side, small dark pockets inside, so a crown reads as foliage, not a ball */
-const leafy = (s, r, k = 1, amt = 1) => { const tufts = []; texture(s, r, k, (x, y, lv, h) => { if (lv === 3 && h < .07 * amt) tufts.push([x + 1, y]); return lv === 3 && h < .07 * amt ? 4 : lv === 2 && h < .05 * amt ? 1 : null; });
+const leafy = (s, r, k = 1, amt = 1) => { s = s.base || s; const tufts = []; texture(s, r, k, (x, y, lv, h) => { if (lv === 3 && h < .07 * amt) tufts.push([x + 1, y]); return lv === 3 && h < .07 * amt ? 4 : lv === 2 && h < .05 * amt ? 1 : null; });
   for (const [x, y] of tufts) { const p = s.at(x, y); if (p && p.r === r && p.lv >= 2) s.tone(x, y, r, 4); } };
 /* a sphere-lit mass, rasterised at pixel centres so its rim has no one-pixel nubs */
 const blob = (s, cx, cy, rx, ry, r, o = {}) => { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -30364,6 +30364,123 @@ const MARKS = {
     blob(s, 16, 17, 4, 4, BRASS); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; s.line(16, 17, 16 + Math.cos(a) * 6.5, 17 + Math.sin(a) * 6.5, BRASS); } disc(s, 15.5, 16.5, 1.2, 1.2, rp('#5a4420')); }
 };
 function markSprite(id) { const f = MARKS[id]; if (!f) return null; const s = Spr(32, 32); f(s); return s; }
+
+/* ================= Trees as tall as the woodcutting stage (64 x 100) =================
+   Stage 10 (owner, 29 Nov 2026: one pixel size for everything; a tree of 5 to 25 m drawn 32 x 48 had to be shown far
+   smaller than life). In the woodcutting scene the hero is 32 of these pixels tall (1.83 m, 1 px about 5.7 cm), so a
+   tree towers out of the frame: each is drawn as the stage shows it, the trunk from its roots and the lower crown, the
+   top cropped by the frame, at the scene's own 3x (js/real_scale.js uses it there; cards keep the 32 x 48 trees).
+   The trunk's left side is clear bark from the ground to well above the hero's head, so the axe meets bark
+   (js/work_rig.js finds the edge at the hero's hip). Each species keeps its look from its small drawing. */
+const TW = 64, TH = 100, G = 98;
+/* a trunk from the ground to y0, centre cx, widths at the base and the top, swaying by f(y) */
+const bole = (s, cx, wb, wt, y0, bark, sway = () => 0) => { if (s.base) { y0 += s.dy; s = s.base; } for (let y = G; y >= y0; y--) { const t = (G - y) / (G - y0), w = wb + (wt - wb) * Math.sqrt(t), x = cx + sway(y) - w / 2;
+  for (let i = 0; i < Math.round(w); i++) s.dot(Math.round(x + i), y, bark); }
+  /* bark grain and the lit edge */
+  for (let y = y0 + 2; y < G - 1; y++) for (let x = 0; x < TW; x++) { const p = s.at(x, y); if (!p || p.r !== bark || p.lv != null) continue; const l = s.at(x - 1, y), r = s.at(x + 1, y);
+    if (l && l.r === bark && r && r.r === bark && hsh(x, (y / 4) | 0, 31) < .22) s.tone(x, y, bark, 1); } };
+/* root flare at the foot of the trunk */
+const roots = (s, cx, w, bark) => { s = s.base || s; s.poly([[cx - w / 2 - 6, G + 1], [cx - w / 2 + 1, G - 6], [cx - w / 2 + 2, G + 1]], bark); s.poly([[cx + w / 2 + 6, G + 1], [cx + w / 2 - 1, G - 6], [cx + w / 2 - 2, G + 1]], bark); };
+/* a thick limb from (x0, y0) to (x1, y1), tapering */
+const limb = (s, x0, y0, x1, y1, w, bark) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const t = i / n, ww = Math.max(1, Math.round(w * (1 - t * .6)));
+  for (let k = 0; k < ww; k++) s.dot(Math.round(x0 + (x1 - x0) * t) + k - (ww >> 1), Math.round(y0 + (y1 - y0) * t), bark); } };
+const fallLeaf = (s, pts, a, b) => pts.forEach(([x, y], i) => { s.fix(x, y, i % 2 ? a : b); });
+const TT = {
+  normal: s => { const L = rp('#5f9a45'), Dp = rp('#3f6f3c'), b = rp('#7a5236');
+    limb(s, 36, 58, 14, 34, 5, b); limb(s, 38, 54, 58, 30, 5, b); bole(s, 36, 14, 8, 0, b); roots(s, 36, 14, b);
+    clumps(s, [[32, 14, 30, 18], [8, 38, 9, 8], [56, 34, 9, 8], [20, 44, 8, 6], [48, 44, 8, 6]], Dp);
+    clumps(s, [[18, 12, 13, 10], [44, 10, 14, 10], [30, 28, 14, 9], [10, 32, 7, 6], [55, 28, 7, 6], [22, 40, 6, 4], [46, 40, 6, 4]], L); leafy(s, L); leafy(s, Dp, 2); },
+  oak: s => { const L = rp('#6a9a3e'), Dp = rp('#41683a'), b = rp('#6e4a30');
+    limb(s, 32, 62, 6, 42, 7, b); limb(s, 38, 58, 62, 40, 7, b); limb(s, 34, 50, 26, 24, 5, b); bole(s, 35, 20, 14, 0, b, y => Math.round(Math.sin(y / 9) * 1.2)); roots(s, 35, 20, b);
+    clumps(s, [[32, 16, 32, 20], [4, 44, 8, 7], [60, 40, 8, 7], [18, 48, 9, 5], [48, 47, 9, 5]], Dp);
+    clumps(s, [[14, 14, 12, 10], [34, 8, 14, 9], [52, 16, 12, 10], [24, 32, 12, 8], [46, 32, 12, 8], [6, 38, 6, 5], [60, 36, 5, 5]], L);
+    leafy(s, L); leafy(s, Dp, 2); for (const [x, y] of [[18, 30], [44, 28], [30, 20], [10, 42], [54, 42]]) { s.fix(x, y, '#c89a4a'); s.fix(x, y + 1, '#7a5a2a'); } },
+  willow: s => { const L = rp('#9ab86a'), Dp = rp('#5f8848'), b = rp('#6a604a');
+    bole(s, 34, 12, 7, 0, b, y => Math.round(Math.sin(y / 14) * 3)); roots(s, 34, 12, b); limb(s, 34, 36, 54, 14, 4, b); limb(s, 33, 40, 16, 18, 4, b);
+    clumps(s, [[32, 10, 30, 14]], Dp); clumps(s, [[20, 8, 12, 7], [44, 8, 12, 7], [32, 16, 12, 6]], L);
+    /* the hanging curtains: long on the right and behind, short over the hero's side so the trunk stays clear */
+    for (let x = 2; x <= 62; x++) { if (x >= 26 && x <= 42) continue; const end = x < 26 ? 46 + Math.round(hsh(x, 1, 4) * 8) : 70 + Math.round(hsh(x, 2, 4) * 18), r = (x % 3) ? L : Dp;
+      for (let y = 16; y <= end; y++) s.dot(x + ((y > end - 6) ? ((y - end + 6) >> 2) : 0), y, r); }
+    leafy(s, L, 3); },
+  maple: s => { const L = rp('#e0702e'), Dp = rp('#a8402a'), Gd = rp('#f0a840'), b = rp('#5e4030');
+    limb(s, 34, 56, 12, 36, 4, b); limb(s, 36, 52, 56, 32, 4, b); bole(s, 34, 11, 7, 0, b); roots(s, 34, 11, b);
+    clumps(s, [[32, 18, 30, 20], [10, 40, 8, 6], [56, 38, 8, 6]], Dp); clumps(s, [[18, 12, 12, 9], [44, 12, 12, 9], [30, 30, 13, 8], [8, 36, 6, 5], [58, 32, 5, 5]], L); clumps(s, [[20, 8, 5, 3], [42, 6, 5, 3], [32, 24, 5, 3]], Gd);
+    leafy(s, L, 5); leafy(s, Dp, 6); fallLeaf(s, [[6, 58], [12, 70], [52, 62], [58, 78], [46, 88], [8, 90], [20, 96], [50, 97], [56, 96]], '#f0a840', '#c0502a'); },
+  yew: s => { const L = rp('#2f6a4e'), Dp = rp('#1e4a3a'), b = rp('#7a3e2e');
+    bole(s, 34, 18, 14, 0, b, y => Math.round(Math.sin(y / 6) * 1.5)); roots(s, 34, 18, b);
+    clumps(s, [[32, 10, 30, 16], [34, 32, 30, 14], [40, 52, 22, 10]], Dp); clumps(s, [[24, 8, 16, 9], [26, 28, 18, 9], [36, 46, 14, 6], [52, 52, 8, 5]], L);
+    leafy(s, L, 7, 1.3); leafy(s, Dp, 8, 1.3); for (const [x, y] of [[14, 20], [40, 14], [24, 36], [50, 38], [30, 50], [58, 54]]) { s.fix(x, y, '#ff5a6a'); s.fix(x, y + 1, '#a8203a'); } },
+  magic: s => { const L = rp('#8a70d8'), Dp = rp('#4e3a96'), b = rp('#4a3a7a');
+    bole(s, 34, 10, 6, 0, b, y => Math.round(Math.sin(y / 7) * 3)); roots(s, 34, 10, b); limb(s, 33, 46, 14, 28, 3, b); limb(s, 36, 42, 56, 24, 3, b);
+    clumps(s, [[32, 14, 28, 18]], Dp); clumps(s, [[20, 12, 11, 8], [44, 12, 11, 8], [32, 26, 12, 7], [32, 4, 8, 4]], L); leafy(s, L, 11);
+    for (const [x, y] of [[18, 10], [44, 8], [32, 22], [52, 20], [12, 24]]) s.fix(x, y, '#f0e0ff');
+    for (const [x, y] of [[6, 40], [58, 44], [10, 62], [54, 66], [48, 82], [14, 86]]) s.fix(x, y, '#d8c0ff'); s.fix(34, 74, '#e8d8ff'); s.fix(35, 75, '#a888ff'); },
+  birch: s => { const L = rp('#a8cc5a'), Dp = rp('#6f9a3e'), b = rp('#e8e2d2', { lo: .42 });
+    bole(s, 33, 8, 5, 0, b); limb(s, 32, 40, 16, 24, 2, b); limb(s, 34, 34, 52, 16, 2, b); limb(s, 33, 52, 48, 40, 2, b);
+    clumps(s, [[16, 22, 12, 9], [50, 16, 12, 9], [32, 8, 16, 9], [48, 34, 10, 6], [18, 36, 9, 6], [32, 22, 9, 7], [6, 14, 6, 6], [60, 6, 6, 6]], Dp); clumps(s, [[14, 20, 9, 7], [48, 14, 9, 7], [30, 6, 12, 6], [46, 32, 7, 4], [16, 34, 6, 4], [30, 20, 6, 4], [6, 12, 4, 4]], L); leafy(s, L, 13, 1.4);
+    for (let y = 6; y < G - 2; y += 4) { const x = 30 + ((y * 7) % 5); s.fix(x, y, '#2e2a2a'); s.fix(x + 1, y, '#2e2a2a'); if (y % 3) s.fix(x + 2, y + 1, '#4a4440'); } },
+  gloomwood: s => { const L = rp('#5a4a82'), Dp = rp('#32285a'), b = rp('#3e2e4e');
+    bole(s, 34, 14, 8, 0, b, y => Math.round(Math.sin(y / 5) * 3)); roots(s, 34, 14, b); limb(s, 33, 44, 8, 30, 4, b); limb(s, 36, 40, 60, 26, 4, b);
+    clumps(s, [[16, 14, 16, 12], [48, 12, 16, 12], [32, 6, 14, 8]], Dp); clumps(s, [[16, 12, 12, 8], [46, 10, 12, 8], [32, 4, 10, 5]], L); leafy(s, L, 15);
+    for (const [x, len] of [[4, 18], [10, 24], [20, 12], [46, 14], [54, 26], [60, 16]]) for (let y = 26; y < 26 + len; y++) s.dot(x + ((y >> 2) % 2), y, Dp);
+    for (const [x, y] of [[12, 12], [48, 10], [30, 4]]) s.fix(x, y, '#c89aff'); s.fix(33, 62, '#ffe07a'); s.fix(35, 62, '#ffe07a'); s.fix(33, 63, '#1a1020'); s.fix(35, 63, '#1a1020'); },
+  ash: s => { const L = rp('#8ab868'), Dp = rp('#5a8a4c'), b = rp('#a8a294');
+    bole(s, 34, 12, 7, 0, b); roots(s, 34, 12, b); limb(s, 33, 48, 10, 22, 4, b); limb(s, 35, 44, 58, 18, 4, b); limb(s, 34, 30, 30, 4, 3, b);
+    clumps(s, [[12, 20, 12, 10], [56, 16, 10, 10], [30, 6, 16, 9], [46, 32, 10, 6], [16, 36, 8, 5], [32, 20, 10, 7], [44, 8, 9, 7]], Dp); clumps(s, [[10, 18, 9, 7], [54, 14, 7, 7], [28, 4, 11, 6], [44, 30, 7, 4], [30, 18, 7, 5], [42, 6, 6, 4]], L); leafy(s, L, 19, 1.5);
+    for (const [x, y] of [[14, 30], [50, 24], [26, 12]]) { s.fix(x, y, '#c8a86a'); s.fix(x + 1, y + 1, '#a8884a'); } },
+  palm: s => { const L = rp('#6aa848'), Dp = rp('#457a3a'), b = rp('#a88a58');
+    for (let y = G; y >= 10; y--) { const x = 22 + Math.round(Math.pow((G - y) / 88, 1.7) * 20); for (let i = 0; i < 7 - Math.round((G - y) / 30); i++) s.dot(x + i, y, b); if (y % 4 === 0) for (let i = 0; i < 6 - Math.round((G - y) / 30); i++) s.tone(x + i, y, b, 1); }
+    const cx = 44, cy = 10;
+    for (const [dx, dy, r] of [[-26, 18, Dp], [22, 16, Dp], [-18, -8, L], [18, -10, L], [-26, 6, L], [26, 4, L], [-8, 24, Dp], [10, 26, L]]) { const n = 26;
+      for (let i = 0; i <= n; i++) { const t = i / n, x = cx + dx * t, y = cy + dy * t + t * t * 6; s.dot(x, y, r); s.dot(x, y + 1, r); if (i > 3 && i % 2 === 0) { s.dot(x, y + 2 + (i % 4 ? 1 : 0), r); s.dot(x, y + 3, r); } } }
+    s.ell(42, 16, 3, 3, rp('#6a4a2a')); s.ell(47, 17, 3, 3, rp('#7a5a32')); s.ell(44, 20, 2.6, 2.6, rp('#6a4a2a')); },
+  cedar: s => { const L = rp('#3f7a52'), Dp = rp('#26553a'), b = rp('#8a4a30');
+    bole(s, 34, 14, 9, 0, b); roots(s, 34, 14, b);
+    for (const [y, l, r] of [[6, 24, 22], [22, 28, 26], [38, 26, 28], [52, 14, 22]]) { s.ell(34 - l / 2, y + 2, l / 2 + 2, 4, Dp); s.ell(34 + r / 2, y + 2, r / 2 + 2, 4, Dp); s.ell(34 - l / 2, y, l / 2, 3, L); s.ell(34 + r / 2, y, r / 2, 3, L); }
+    leafy(s, L, 21, 1.2); },
+  pine: s => { const L = rp('#2f7050'), Dp = rp('#1e4a36'), b = rp('#6a4a30');
+    bole(s, 34, 10, 6, 0, b); roots(s, 34, 10, b);
+    for (let i = 0; i < 6; i++) { const y = -6 + i * 11, half = 14 + i * 3.4, bot = y + 14; s.poly([[34, y], [34.5 + half, bot - 1], [34 + half, bot + 2], [34, bot - 1], [34 - half, bot + 2], [33.5 - half, bot - 1]], Dp);
+      s.poly([[34, y + 1], [33 + half * .8, bot - 3], [34, bot - 3], [35 - half * .9, bot - 2]], L); }
+    leafy(s, L, 23, 1.2); for (const [x, y] of [[16, 46], [50, 40], [26, 28], [44, 18]]) { s.dot(x, y, rp('#8a5a30')); s.dot(x, y + 1, rp('#8a5a30')); s.fix(x, y, '#c8904a'); } },
+  mangrove: s => { const L = rp('#5a8c4a'), Dp = rp('#3a6a3a'), b = rp('#5a4030');
+    for (let y = 72; y >= 0; y--) { const w = 9; for (let i = 0; i < w; i++) s.dot(30 + i, y, b); }
+    for (const x1 of [2, 14, 50, 62, 24, 42]) for (let i = 0; i <= 60; i++) { const t = i / 60, x = Math.round(34 + (x1 - 34) * t), y = Math.round(64 + 34 * t - Math.sin(t * Math.PI) * 12); s.dot(x, y, b); s.dot(x + 1, y, b); }
+    clumps(s, [[32, 14, 30, 16]], Dp); clumps(s, [[18, 10, 13, 8], [46, 10, 13, 8], [32, 22, 12, 6]], L); leafy(s, L, 25);
+    for (const x of [12, 22, 44, 54]) { s.line(x, 28, x, 40, null, b.base); s.fix(x, 41, b.lo); } },
+  cinderbark: s => { const b = rp('#2e2422'), E = '#ffb04a', E2 = '#e85a2a';
+    bole(s, 34, 16, 8, 0, b, y => Math.round(Math.sin(y / 8) * 1.5)); roots(s, 34, 16, b);
+    for (const [a, c, d, e, w] of [[33, 50, 8, 30, 4], [8, 30, 2, 18, 2], [36, 46, 60, 26, 4], [60, 26, 62, 14, 2], [34, 32, 18, 10, 3], [35, 28, 50, 6, 3]]) limb(s, a, c, d, e, w, b);
+    for (const [x0, y0, x1, y1] of [[34, 90, 36, 74], [36, 74, 33, 58], [34, 48, 36, 30], [35, 20, 33, 8]]) s.line(x0, y0, x1, y1, null, E2);
+    for (const [x, y] of [[35, 82], [34, 66], [35, 40], [14, 26], [54, 26], [44, 14]]) s.fix(x, y, E);
+    for (const [x, y] of [[12, 10], [44, 4], [56, 12], [22, 2], [40, 18], [8, 48], [58, 52]]) s.fix(x, y, (x + y) % 2 ? E : E2); },
+  windpine: s => { const L = rp('#7aa2b4'), Dp = rp('#4e7a90'), b = rp('#8a96a6');
+    bole(s, 26, 10, 6, 0, b, y => Math.round((G - y) * .26)); roots(s, 26, 10, b); limb(s, 38, 50, 62, 44, 2, b); limb(s, 42, 34, 63, 30, 2, b);
+    clumps(s, [[48, 24, 16, 7], [52, 42, 12, 5], [44, 8, 14, 6]], Dp); clumps(s, [[46, 22, 12, 5], [52, 40, 8, 3], [42, 6, 10, 4]], L); leafy(s, L, 27); },
+  wraithbark: s => { const L = rp('#cdd6e8'), Dp = rp('#8a96b4'), b = rp('#b8b8cc');
+    bole(s, 34, 12, 7, 0, b, y => Math.round(Math.sin(y / 6) * 2)); roots(s, 34, 12, b);
+    clumps(s, [[32, 10, 26, 12]], Dp); clumps(s, [[22, 8, 10, 6], [44, 8, 10, 6]], L);
+    for (let x = 8; x <= 60; x += 3) { if (x >= 26 && x <= 42) continue; const len = (x < 26 ? 22 : 36) + Math.round(hsh(x, 3, 29) * 14); for (let y = 18; y < 18 + len; y++) s.dot(x + (((y + x) >> 3) % 2), y, (x / 3) % 2 ? L : Dp); }
+    for (const [x, y] of [[18, 6], [46, 4], [32, 2], [6, 44], [60, 50]]) s.fix(x, y, '#ffffff'); s.fix(33, 60, '#bfe8ff'); s.fix(36, 60, '#bfe8ff'); s.fix(33, 61, '#6a7aa8'); s.fix(36, 61, '#6a7aa8'); },
+  hazel: s => { const L = rp('#7aaa50'), Dp = rp('#4e7a3c'), b = rp('#8a6a44');
+    /* a coppiced shrub about four metres high: straight rods fanning from a stool, round leaves in mounds */
+    s.poly([[24, G + 1], [44, G + 1], [42, G - 4], [26, G - 4]], b);
+    for (const [x0, x1, y1] of [[27, 6, 38], [30, 14, 26], [32, 26, 20], [35, 38, 20], [38, 50, 26], [41, 60, 40]]) { s.line(x0, G - 4, x1, y1, b); s.line(x0 + 1, G - 4, x1 + 1, y1, b); }
+    clumps(s, [[10, 40, 9, 9], [56, 40, 9, 9], [32, 26, 16, 11], [20, 54, 7, 6], [46, 54, 7, 6]], Dp); clumps(s, [[10, 37, 6, 6], [55, 36, 6, 6], [30, 23, 11, 7], [20, 51, 5, 4], [45, 51, 5, 4]], L); leafy(s, L, 17, 1.3);
+    for (const [x, y] of [[12, 48], [40, 44], [24, 60], [52, 58], [32, 36]]) { s.ell(x, y, 1.4, 1.4, rp('#b88a4a')); s.fix(x, y - 1, '#e0c080'); } },
+  elder: s => { const L = rp('#7a9a4e'), Dp = rp('#4e6e3c'), b = rp('#9a8a6a'), F = rp('#f2ead0');
+    for (const [x0, x1, y1] of [[30, 6, 48], [32, 18, 32], [34, 34, 26], [36, 48, 30], [38, 60, 46]]) { const n = 60; for (let i = 0; i <= n; i++) { const t = i / n, x = Math.round(x0 + (x1 - x0) * t * t), y = Math.round(G - (G - y1) * t); s.dot(x, y, b); s.dot(x + 1, y, b); } }
+    clumps(s, [[14, 50, 12, 10], [52, 48, 12, 10], [32, 36, 16, 12]], Dp); clumps(s, [[14, 47, 9, 7], [50, 45, 9, 7], [30, 33, 11, 8]], L); leafy(s, L, 14);
+    for (const [cx, cy, w] of [[12, 40, 4], [32, 26, 6], [52, 38, 4], [22, 50, 3], [42, 52, 3]]) { for (let i = -w; i <= w; i++) s.dot(cx + i, cy, F); for (let i = 1 - w; i < w; i++) s.dot(cx + i, cy + 1, F); } }
+};
+/* the crown drawn lower by dy rows (the trunk still rises from the ground), so its underside hangs just above the hero's
+   head in the stage's window of about 49 rows (2.8 m); trees whose foliage already reaches low keep 0 */
+const DROP = { normal: 10, oak: 8, willow: 8, maple: 10, yew: 0, magic: 10, birch: 12, gloomwood: 10, ash: 12, palm: 0, cedar: 6, pine: 0, mangrove: 0, cinderbark: 6, windpine: 10, wraithbark: 6, hazel: 0, elder: 0 };
+const shifted = (s, dy) => !dy ? s : { base: s, dy, w: s.w, h: s.h, px: s.px, at: (x, y) => s.at(x, y + dy), dot: (x, y, r) => s.dot(x, y + dy, r), tone: (x, y, r, l) => s.tone(x, y + dy, r, l), fix: (x, y, c) => s.fix(x, y + dy, c),
+  ell: (cx, cy, rx, ry, r, o) => s.ell(cx, cy + dy, rx, ry, r, o), poly: (pts, r) => s.poly(pts.map(([x, y]) => [x, y + dy]), r), line: (x0, y0, x1, y1, r, f) => s.line(x0, y0 + dy, x1, y1 + dy, r, f), rect: (x, y, w, h, r) => s.rect(x, y + dy, w, h, r) };
+function treeTall(id) { const f = TT[id]; if (!f) return null; const s = Spr(TW, TH); f(shifted(s, DROP[id] || 0)); return s; }
+A.treeTallUrl = id => TT[id] ? A.url('treetall:' + id, () => treeTall(id)) : null;
+A.TREE_TALL = Object.keys(TT);
 
 /* ================= wire in ================= */
 const baseTree = A.treeSprite, baseRock = A.rockSprite;
@@ -40991,6 +41108,12 @@ const fitScene = sc => {
   const id = sc.dataset.task, W = sc.offsetWidth || 450;
   /* a big creature with a 64 x 64 side drawing (js/pixel_big_beasts.js) stands in it, at half the scale, so its pixels
      match the hero's (owner, 29 Nov 2026) */
+  /* a tree as tall as the stage (js/pixel_nodes.js A.treeTallUrl): trunk and lower crown at the scene's own 3x */
+  if (kind === 'wood' && A.treeTallUrl) { const tall = A.treeTallUrl(id); if (tall) { if (img.getAttribute('src') !== tall) img.src = tall;
+    /* at the hero's own 3x, standing on the ground line; the stage's frame crops the crown (a tree is taller than any stage) */
+    const w = 64 * HERO_K, h = 100 * HERO_K; if (img.getAttribute('width') !== String(w)) { img.setAttribute('width', w); img.setAttribute('height', h);
+      for (const [p, v] of [['width', w + 'px'], ['height', h + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }
+    img.dataset.snapped = 1; img.dataset.realScale = HERO_K; img.style.marginBottom = -(1 * HERO_K) + 'px'; return; } }
   if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big) { img.src = big; delete img.dataset.realScale; } }
   const r = Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
   if (!r) return;

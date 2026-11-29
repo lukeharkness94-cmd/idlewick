@@ -521,3 +521,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: no backdrop choice (owner: "remove the two background options too - use the live backgrounds from each
   town/skill etc"). The page shows the current town's scene, a skill's workplace or the fight's area; Starlit hills and
   Twilight forest are no longer a setting. Edited in place in AGENTS.md section 2.
+- 29 Nov 2026: stage 10's trees (owner: "do this"): every woodcutting tree is drawn as tall as it stands and shown at
+  the hero's 3x, the crown cropped by the stage. The work scenes keep the small hero, whose pixels already match the
+  workplace at 3x (a finer hero would need 1.5x). Edited in place in AGENTS.md section 2.

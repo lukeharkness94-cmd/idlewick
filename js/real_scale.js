@@ -49,6 +49,12 @@ const fitScene = sc => {
   const id = sc.dataset.task, W = sc.offsetWidth || 450;
   /* a big creature with a 64 x 64 side drawing (js/pixel_big_beasts.js) stands in it, at half the scale, so its pixels
      match the hero's (owner, 29 Nov 2026) */
+  /* a tree as tall as the stage (js/pixel_nodes.js A.treeTallUrl): trunk and lower crown at the scene's own 3x */
+  if (kind === 'wood' && A.treeTallUrl) { const tall = A.treeTallUrl(id); if (tall) { if (img.getAttribute('src') !== tall) img.src = tall;
+    /* at the hero's own 3x, standing on the ground line; the stage's frame crops the crown (a tree is taller than any stage) */
+    const w = 64 * HERO_K, h = 100 * HERO_K; if (img.getAttribute('width') !== String(w)) { img.setAttribute('width', w); img.setAttribute('height', h);
+      for (const [p, v] of [['width', w + 'px'], ['height', h + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }
+    img.dataset.snapped = 1; img.dataset.realScale = HERO_K; img.style.marginBottom = -(1 * HERO_K) + 'px'; return; } }
   if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big) { img.src = big; delete img.dataset.realScale; } }
   const r = Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
   if (!r) return;
