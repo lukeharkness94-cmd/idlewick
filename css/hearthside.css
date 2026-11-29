@@ -1889,7 +1889,7 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-rare.got{color:var(--brass-hi,#f4d69e)}
 .dp-leg{color:var(--mute)}.dp-leg.on{color:#d8c0ff}
 .dp-cond{color:var(--mute)}.dp-cond.on{color:var(--ink)}
-.dp-cond.on b{color:var(--good);font-weight:600}
+.dp-cond.on b{color:var(--brass-hi,#f4d69e);font-weight:600}
 .dp-live{display:flex;flex-direction:column;gap:6px}
 .dp-live:empty{display:none}
 .dp-event{padding:4px 8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 22%,transparent);color:var(--ink)}
