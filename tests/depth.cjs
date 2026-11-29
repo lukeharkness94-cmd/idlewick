@@ -31,7 +31,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
           if (s.kind === 'method') for (const id of [].concat(s.arg)) { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); if (!m || m.lvl !== s.lvl) bad.push(`${sk} ${s.lvl}: method ${id}`); }
           if (s.kind === 'legend') { const c = D.DEPTH_CFG[sk].legend, m = c && (D.DEPTH_METHODS[sk] || []).find(x => x.id === c.method); if (!c || !m || m.lvl > s.lvl || !L.some(x => x.kind === 'cond' && x.lvl <= s.lvl)) bad.push(sk + ' legend needs its method and conditions first'); } } }
       /* a trade-off: something better and something worse than the standard way */
-      for (const [sk, list] of Object.entries(D.DEPTH_METHODS)) for (const m of list) { const better = m.speed > 0 || m.dbl > 0 || m.xp > 1 || m.rare > 1, worse = m.speed < 0 || m.dbl < 0 || m.xp < 1 || m.rare < 1; if (!better || !worse) bad.push(`${sk} ${m.id} is not a trade-off`); }
+      for (const [sk, list] of Object.entries(D.DEPTH_METHODS)) for (const m of list) { const better = m.speed > 0 || m.dbl > 0 || m.xp > 1 || m.rare > 1, worse = m.speed < 0 || m.dbl < 0 || m.xp < 1 || m.rare < 1 || m.risk > 0; if (!better || !worse) bad.push(`${sk} ${m.id} is not a trade-off`); }
       return { bad, kinds: [...kinds].sort(), all: [...D.DEPTH_KINDS].sort() }; });
     assert.deepEqual(r1.bad, []); assert.deepEqual(r1.kinds, r1.all, 'every step kind is used by some skill');
 
@@ -87,6 +87,19 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(r5.fine - r5.noQ, 1, 'fine: one extra'); assert.equal(r5.prize - r5.noQ, 2, 'prize: two extra'); assert.ok(r5.rec.fine >= 1 && r5.rec.prize >= 1 && r5.rec.first > 0, 'records kept');
     assert.equal(r5.oil, 1, 'fish oil from a level-50 spot'); assert.equal(r5.rare, 1); assert.ok(r5.found); assert.equal(r5.wrongMethod, 0, 'no legend with the wrong method'); assert.equal(r5.legend, 1, 'legend with harpoon in its condition');
     assert.ok(Math.abs(r5.own.rare - 2) < 1e-9 && Math.abs(r5.own.dbl - .1) < 1e-9, 'own spot: rare x2, +10% double ' + JSON.stringify(r5.own));
+
+    /* 2e. each skill's own pieces: a catch's weight, Mining's shoring risk, Thieving's wary marks, Farming's soil and
+       compost, Cooking's seasoning */
+    const r10 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}, one = () => { const a = DQ.act, r0 = Math.random; Math.random = () => 0; try { a.progress = 0; a.dur = DQ.actDur(a); DQ.advanceTime(a.dur + 5, a.dur + 5, 0); } finally { Math.random = r0; } };
+      S.town = 'willowbrook'; S.xp.fishing = D.XPF[60]; DQ.startAct('fish', 'shrimp'); one(); one(); out.kg = (DQ.depthState().best['fish:shrimp'] || {}).kg; DQ.stopAct(true);
+      S.xp.mining = D.XPF[60]; DQ.depthState().method.mining = 'shoring'; DQ.startAct('mine', 'copper'); const d0 = DQ.actDur(DQ.act); one(); out.stall = DQ.act.depthStall > 0 && DQ.actDur(DQ.act) > d0 * 2; one(); out.cleared = !DQ.act.depthStall || DQ.act.depthStall === Math.round(3 * DQ.act.dur); DQ.stopAct(true); DQ.depthState().method.mining = 'standard';
+      S.xp.thieving = D.XPF[20]; S.hp = 999; const n = D.NODE['thieve:villager'], p0 = DQ.successChance('thieve', n); DQ.startAct('thieve', 'villager'); for (let i = 0; i < 4; i++) one(); out.alert = Math.round(DQ.depthAlert('villager')); out.wary = Math.round((p0 - DQ.successChance('thieve', n)) * 1000) / 1000; DQ.stopAct(true); S.gameTime += 10 * 60000; out.cooled = DQ.depthAlert('villager');
+      S.xp.farming = D.XPF[20]; S.farm.plotsBought = Math.max(1, S.farm.plotsBought); DQ.syncPlots(); S.inv.burnt = 2; out.compost = DQ.depthCompost(); out.soil = DQ.depthSoil(out.compost); out.burntLeft = DQ.have('burnt');
+      S.xp.cooking = D.XPF[20]; const h0 = DQ.fx().heal; DQ.ui.DO.depthseason('cooking', 'herbs'); out.heal = Math.round((DQ.fx().heal - h0) * 100) / 100; DQ.ui.DO.depthseason('cooking', 'plain');
+      return out; });
+    assert.ok(r10.kg > 0, 'catches are weighed and the heaviest kept'); assert.ok(r10.stall, 'shoring can give way and the next swing takes longer');
+    assert.equal(r10.alert, 4, 'four lifts make the mark wary'); assert.ok(r10.wary > .05 && r10.wary <= .06, '1.5% less success a point (cooling as time passes): ' + r10.wary); assert.equal(r10.cooled, 0, 'it calms down while you are elsewhere');
+    assert.equal(r10.soil, 1, 'compost enriches a plot'); assert.equal(r10.burntLeft, 0, 'from two burnt dishes'); assert.equal(r10.heal, .03, 'herbs: the food you eat heals 3% more');
 
     /* 3. a rare thing at every spot, each with its own art; by-products have recipes; the museum takes rare things */
     const r6 = await p.evaluate(() => { const D = DQ.data, A = DQ.pixelArt, bad = [], seen = new Map();

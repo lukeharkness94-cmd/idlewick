@@ -9,7 +9,7 @@
    options with pictures, names and one-line notes; a locked option shows a lock and its level, never its name.
    Choosing calls UI.DO[act.do](act.a, value). Keyboard: Enter/Space/ArrowDown open, arrows move, Enter/Space choose,
    Escape closes; role=listbox/option. A click outside closes it. Nothing scrolls the page: the list is placed with
-   position: fixed beside its button. Motion is opacity/transform only, and none under calm or reduced motion. */
+   position: fixed beside its button and follows it if a panel scrolls. Motion is opacity/transform only, and none under calm or reduced motion. */
 (() => {
 const DQ = window.DQ, UI = DQ.ui || (DQ.ui = {}), esc = DQ.esc;
 UI.ddOpen = null;
@@ -53,5 +53,6 @@ document.addEventListener('keydown', e => { const t = e.target, dd = t && t.clos
 /* the page redraws: a list that was open stays open on its new button; scrolling or resizing closes it */
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const id = UI.ddOpen, r = r0.apply(this, a); if (id) { const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(id)}"]`); UI.ddOpen = null; if (dd) open(dd, false); } return r; }; }
 addEventListener('resize', () => close(), { passive: true });
-document.addEventListener('scroll', () => { if (UI.ddOpen) close(); }, { passive: true, capture: true });
+/* a panel scrolling under it keeps the list beside its button; it closes only if the button leaves the window */
+document.addEventListener('scroll', () => { if (!UI.ddOpen) return; const dd = document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); if (!dd) return; const r = dd.querySelector('.lw-dd-btn').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) close(); else place(dd); }, { passive: true, capture: true });
 })();

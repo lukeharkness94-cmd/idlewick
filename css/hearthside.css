@@ -1960,3 +1960,18 @@ html.calm .lw-dd-list{animation:none}
 .rc-clustered .rc-push{flex:1}
 @media(max-width:860px){.rc-clustered .rc-row{grid-template-columns:1fr;gap:4px}}
 .lw-dd-btn .lw-dd-k{opacity:.75}
+/* each skill's own pieces: a fish's weight, a mark's wariness, rubble, compost and the soil on each plot */
+.dp-pips{display:inline-flex;gap:2px}
+.dp-pips i,.dp-soilpips i{display:block;width:6px;height:10px;border-radius:1px;background:rgba(255,255,255,.18)}
+.dp-alert .dp-pips i.on{background:#e8c060}
+.dp-alert.hot{background:color-mix(in srgb,var(--bad) 26%,rgba(0,0,0,.2))}.dp-alert.hot .dp-pips i.on{background:var(--bad)}
+.dp-alert .dp-cpic,.dp-kg .dp-cpic,.dp-compost .dp-cpic,.dp-rubble .dp-cpic{filter:none}
+.dp-rubble{background:color-mix(in srgb,#8c8478 40%,rgba(0,0,0,.2))}
+.btn.dp-compost{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 10px 2px 4px;text-align:left}
+.btn.dp-compost>span{display:flex;flex-direction:column;line-height:1.05}.btn.dp-compost b,.btn.dp-compost small{font:400 13px var(--f-ui)}.btn.dp-compost small{opacity:.78}
+.dp-soilpips{position:absolute;left:6px;top:6px;display:inline-flex;gap:2px;pointer-events:auto}
+.dp-soilpips i{width:5px;height:8px;background:rgba(60,40,20,.45)}
+.dp-soilpips i.on{background:#7cc050;box-shadow:0 0 0 1px #3a2814}
+.plot{position:relative}
+.lw-dd-list .lw-dd-opt.on small,.lw-dd-list .lw-dd-opt.on b{color:var(--nav-ink,#2a1a0e)!important;opacity:.85}
+.depth .dp-methods+.dp-methods{margin-top:-2px}

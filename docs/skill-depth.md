@@ -46,6 +46,27 @@ leads, translations, lectures, treatises and legend maps; Sailing cargo between 
 staged ruins, hidden paths that shorten travel; breeding and beast jobs; attack-type choices, stances, combos,
 champions and Health's own milestones (second wind, last stand, resistances). The +1% perks fold into steps later.
 
+## Each skill's own pieces (owner: "every skill's new additions to feel unique to the skill")
+
+The shared layers carry each craft's own names, pictures and words, and five skills have mechanics of their own:
+
+- **Fishing**: every catch is weighed (a size from the fish's level, more for a good-sized or specimen catch); your
+  heaviest is kept per spot and shown as "Best 1.8 kg". Bait, nets and a harpoon; bites by weather and hour; shoals.
+- **Mining**: shoring is a risk you choose: speed +20%, but 5% of swings it gives way and clearing the rubble costs
+  three swings' time (a "Clearing rubble" banner). Ore purity (pure, flawless), prospecting, blasting, ore dust.
+- **Thieving**: each mark's alertness rises with every lift there (−1.5% success a point, up to 10) and cools off at a
+  point every 30 seconds of play while you work another mark (an eye and five pips). Tools, patrols by hour, clean and
+  perfect lifts.
+- **Farming**: each plot keeps its own soil (0 to 3). Compost from two burnt dishes or an old bone enriches the poorest
+  plot; rich soil gives one extra crop a level at harvest and wears by one. Prize vegetables are weighed like fish.
+- **Cooking**: seasoning is its own choice beside the method: herbs (the food you eat heals 3% more, cooking 10%
+  slower) or pepper (Cooking XP +8%, burns 3% more often).
+
+Each skill's fine and prize words come from the craft (good-sized and specimen fish, sound and flawless logs, pure and
+flawless ore, clean and perfect lifts, good and trophy game...), and each spot's rare thing is themed: a golden fish, a
+petrified tree heart, a starlit geode, a mark's lost cameo, a golden trophy head, a golden vegetable, a pearled sea
+treasure, a fossil.
+
 ## Every skill's steps
 
 ### Fishing
@@ -86,7 +107,7 @@ champions and Health's own milestones (second wind, last stand, resistances). Th
 | 20 | Gem pockets | spot event | A gem pocket or a rich seam opens: double ore for a few swings and a small gift. |
 | 30 | Prospecting | method | Prospecting: −15% speed, +5% XP, rare finds ×2. |
 | 40 | Lamps and shifts | weather/hour | Each rock shows its seams best at one hour: +15% double ore and rare finds ×3 then. |
-| 50 | Shoring | method | Shoring: +15% speed, −10% XP, rare finds ×0.6. |
+| 50 | Shoring | method | Shoring: speed +20%, but 5% of swings the shoring gives way and clearing the rubble costs three swings’ time. |
 | 60 | Blasting | method | Blasting: −5% speed, +12% double ore, −20% XP, rare finds ×0.5. |
 | 70 | Commissions | commission | Orders for ore from people you know. |
 | 80 | Ore dust | by-product | Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. |
@@ -97,11 +118,11 @@ champions and Health's own milestones (second wind, last stand, resistances). Th
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Clean lifts | quality | A lift comes fine (8%, the coins again) or prize (1.5%, twice again and some XP). |
+| 10 | Mark alertness | undefined | Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another. |
 | 20 | Night shift and patrols | weather/hour | Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3. |
 | 30 | Tool choice | method | Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3. |
 | 40 | Busy markets | spot event | A crowd gathers: double coins for a few lifts and a small gift. |
-| 50 | Records | records | Your fine and prize lifts are kept per mark. |
+| 50 | Clean lifts | quality | A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark. |
 | 60 | Distractions | method | Distraction: +15% speed, −15% XP, rare finds ×0.7. |
 | 70 | Guild jobs | commission | A job from someone you know: a number of clean lifts, paid in coins and XP. |
 | 80 | Disguises | method | Disguises: −15% speed, +20% XP, rare finds ×1.8. |
@@ -112,7 +133,7 @@ champions and Health's own milestones (second wind, last stand, resistances). Th
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Soil and compost | method | Compost rows: crops grow 10% slower, +8% chance of a double harvest, rare finds ×1.2. |
+| 10 | Soil and compost | undefined | Each plot has its own soil. Compost made from burnt food or old bones enriches the poorest plot; rich soil gives extra crops at harvest and is used up a little each time. |
 | 20 | Rain and sun | weather/hour | Each crop harvests best in one weather or at one hour: +15% double harvest and rare finds ×3 then. |
 | 30 | Crop rotation | method | Crop rotation: +6% double harvest, −10% XP. |
 | 40 | Prize crops | quality | A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). |
@@ -120,7 +141,7 @@ champions and Health's own milestones (second wind, last stand, resistances). Th
 | 60 | Show records | records | Your fine and prize harvests are kept per crop. |
 | 70 | Market orders | commission | Orders for crops from people you know. |
 | 80 | Glass cloches | method | Glass cloches: crops grow 15% faster, −15% XP, rare finds ×0.6. |
-| 90 | Heirloom seeds | legend | With compost rows, harvesting a crop in its own weather or hour: 1 in 5,000 for a legendary find. |
+| 90 | Heirloom seeds | legend | With crop rotation, harvesting a crop in its own weather or hour: 1 in 5,000 for a legendary find. |
 | 99 | Prize show | own spot | Pick your show crop: rare finds ×2 and +10% double harvest from it. |
 
 ### Hunting
@@ -142,7 +163,7 @@ champions and Health's own milestones (second wind, last stand, resistances). Th
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Quick fry | method | Quick fry: +15% speed, −15% XP, masterworks ×0.6. |
+| 10 | Seasoning | undefined | Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often. |
 | 20 | Masterwork dishes | quality | 1% of dishes are masterworks: one extra. |
 | 30 | Slow simmer | method | Slow simmer: −15% speed, +15% XP, masterworks ×2. |
 | 40 | Preserves | method | Preserving batch: −10% speed, +8% double dishes, −10% XP. |
