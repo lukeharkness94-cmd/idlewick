@@ -135,3 +135,23 @@ rules each stage adds; docs/rules-history.md has the decision.
   already had its fireflies (now seeded). Measured in headless Chromium (software raster, 1920 x 1080): life's own work
   0.1-0.9 ms a frame; whole main-thread time per frame on the map about 13.0 ms without and 14.6 ms with (the map's
   overlay canvas), the shop, quests and guide within noise (about 1-2 ms either way).
+- Stage 6, music follows the mood ("Sound": the music follows the mood, season, time of day and tension, and rests
+  between phrases): `js/mood_rules.js` (timings table in seconds, arrangement factors, pure decisions), `js/mood.js`
+  (what is on screen for the reading dip), the plumbing in `js/audio.js` (the sequencer, `DQ.musicPeak`),
+  `tests/polish-mood.cjs`. At dusk and night by the towns' own clock (Always daytime keeps the day) each region theme
+  plays its night arrangement, a pure transform of the theme's data: the same key and chords, the tune's off-beat notes
+  dropped, 14% slower, about 3 dB softer through a darker filter, the lead an octave down where it sits high, the
+  accompaniment on every other beat, only the kick's downbeat, longer and more frequent rests. It changes at a phrase
+  boundary (8 bars) or a rest, crossfaded from the bar line. Seasons add one touch: a soft winter bell doubling a bar's
+  first note, a spring harp, a shade warmer in autumn. A boss, mini-boss or tower fight starts with only pad and lead
+  and builds as the creature's health falls (percussion at 75%, the bass ostinato and fiddle at 45%, everything at 20%),
+  each change on a bar line and never falling back within the fight; a victory resolves on the next bar line with a
+  cadence (dominant, then the tonic held under a bell after a timpani roll) and the town's theme follows its end; a
+  defeat fades out over 2.6 s, rests 1.4 s, then the town returns. Ordinary fights are unchanged. Reading (the
+  conversation screen, a letter, a quest's detail after 1.2 s without a click, a long tooltip) dips the music only by
+  6 dB with a mild low-pass, 0.4 s down and 0.8 s back; with the pop-up hush it is one state and the deeper wins (-9 dB,
+  never -15), the two moving together so nothing overshoots. Region themes and the title rest a bar every 4-8 bars (one
+  or two every 3-6 at night), placed by the stage's seeded hash; fights never rest. Off in simulations, forecasts and
+  hidden windows, and in automated browsers unless forced. Measured offline at full music volume: every region by day
+  -18.4 to -11.0 dBFS and by night -20.2 to -13.6, the season touches -11.0 to -10.6, the boss layers -23.4, -16.3,
+  -13.0, -13.0, its cadence -11.9; not heard by anyone yet (see the stage's checklist).

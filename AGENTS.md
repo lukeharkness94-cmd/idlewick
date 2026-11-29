@@ -260,6 +260,24 @@ dated line to the history file.
   too) hush music and ambience by `D.HUSH` (-9 dB and a low-pass, 250 ms down, 600 ms back; one state, never deeper
   when pop-ups replace or stack). Equipping, unequipping and bank moves sound by the item's material
   (`DQ.itemMaterial`: metal, leather, cloth, wood, paper, gem, food, potion), one sound per gesture, landing with the item's flight (stage 3), Interface filter.
+  **Music follows the mood** (polish stage 6, owner 29 Nov; js/mood_rules.js `DQ.MOOD` holds the timings table `T` in
+  seconds, the arrangement factors `ARR` and the pure decisions, js/mood.js says what is on screen, audio.js plays it;
+  `tests/polish-mood.cjs`): at dusk and night by the towns' own clock (`DQ.townHour`; Always daytime stays day) each
+  region theme plays its night arrangement (`MOOD.nightTheme`, a pure transform of the theme's data, never a new theme:
+  same key and chords, the tune's off-beat notes dropped, slower, softer, darker, the lead an octave down when it sits
+  high, only the kick's downbeat, longer rests), switched at a phrase boundary (8 bars) or a rest and crossfaded on the
+  bar line; seasons add one touch (`MOOD.seasonTouch`: a winter bell, a spring harp, a warmer autumn), never on fights or
+  the title. A boss, mini-boss or tower fight builds with the creature's health (`MOOD.bossLayer`: thin above 75%, then
+  percussion, the bass ostinato at 45%, everything at 20%; within one fight it only rises, read from the fight, each
+  change on a bar line); a victory takes the next bar line for a cadence (`MOOD.cadence`) and the town's theme follows its
+  end; a defeat fades out, rests, then the town comes back. Ordinary fights keep the combat theme. Reading (the
+  conversation screen, a letter, a quest's detail after 1.2 s without a click, until 90 s; a tooltip of 160+ characters
+  that stays 1.2 s) dips the music only, -6 dB and a 2.6 kHz low-pass, 0.4 s down, 0.8 s back, on its own nodes after
+  the music bus; with `D.HUSH` it is one state (`MOOD.duck`: the deeper wins, so a pop-up over reading is -9, never -15).
+  Region themes and the title rest a bar every 4-8 bars (one or two every 3-6 at night), placed by the stage's own seeded
+  hash (`MOOD.restPlan`); fights never rest. Off in simulations, forecasts and hidden windows, and in automated browsers
+  unless `localStorage['idlewick.mood'] = '1'` (the music is then as before); never Math.random or the save; every
+  arrangement peaks below -1 dBFS (`DQ.musicPeak`, rendered offline).
   Nothing plays in a simulation or forecast, while hidden or before the first click (`tests/room-sound.cjs`,
   `tests/polish-sound.cjs`).
 
@@ -541,5 +559,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `skill-realism`, `combat-motion`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `skill-realism`, `combat-motion`. HANDOFF.md has the
 full list.

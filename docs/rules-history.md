@@ -419,6 +419,11 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   waves at a sale), quest givers who blink, breathe and look expectant when a quest is ready, the field guide's selected
   entry (locked entries never move), glints on found things in the Collection and Museum, a shimmer on maxed skill
   bars. No sound; nothing on Welcome Back (it has no picture). Added the Alive at rest rule in AGENTS.md section 2.
+- 29 Nov 2026 (owner, polish stage 6, "music follows the mood", approved with all eight stages): region themes take a
+  night arrangement at dusk and night by the towns' clock (a transform of the theme, switched at a phrase boundary),
+  seasons add one small touch, boss fights build layers as the boss's health falls and resolve to a cadence or fade on a
+  defeat, reading dips the music only (one state with the pop-up hush, the deeper wins), and themes rest a bar every few
+  bars. Added the Music follows the mood rule to "Music and sound are synthesised" in AGENTS.md section 2.
 - 28 Nov 2026 (owner: "we don't need skills at the top on desktop, we do need shop though" and "achievements and mastery,
   collection and skill levels and journal and field guide all use the same icons - make them all unique"): the desktop top
   bar is Home, Quests, Town, Shop, Journal (phones keep Skills in the bottom bar); the Journal's tabs get their own
