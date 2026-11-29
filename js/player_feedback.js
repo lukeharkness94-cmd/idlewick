@@ -70,6 +70,9 @@ U.render=(...args)=>{const result=render(...args);
   const wrap=document.querySelector('#view .village-map>.phead');if(wrap&&!wrap.querySelector('.village-standing')){
    const town=S().town,have=Q.localStanding(town),max=Object.values(D.PROJECTS).filter(p=>p.town===town&&!p.relic).length*10;
    wrap.querySelector('small')?.remove();wrap.insertAdjacentHTML('beforeend',`<div class="village-standing" role="group" aria-label="Village standing"><b>Local standing ${have} / ${max}</b><span class="bar"><i style="width:${max?have/max*100:0}%"></i></span><small>Restore buildings to open local supplies. Standing is permanent and never spent.</small></div>`);
+   const r=D.TOWN_RESTORED&&D.TOWN_RESTORED[town],all=Q.townSites(town),done=all.filter(id=>S().projects[id]).length;
+   /* the whole-town reward (local_standing.js): what restoring every building earns, and how far along it is */
+   if(r)wrap.insertAdjacentHTML('beforeend',`<div class="town-reward ${Q.townRestored(town)?'done':''}" title="${Q.townRestored(town)?'Earned by restoring every building in this town':'Restore every building in this town to earn this'}">${ico('house')}<b>${Q.townRestored(town)?(Q.townRewardActive(town)?'Town restored':'Paused: repair'):`Town ${done}/${all.length}`}</b><span>${esc(r.text)}</span></div>`);
   }
 
  }

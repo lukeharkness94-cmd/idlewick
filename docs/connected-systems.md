@@ -18,6 +18,8 @@ Every non-relic building now previews specific supplies. Examples: the tannery s
 
 This intentionally lets an established save retain its earned advantage while receiving the new supply options. It does not silently remove investments or award legacy bonuses to later restorations.
 
+**Update, 29 Nov 2026 (owner: "go with your picks"):** every restored building's `fx` applies again for every save (`DQ.projectBenefitActive` is true for any finished building), on top of its standing and supplies; `legacyRestoration` is still written and read but no longer changes anything. Restoring all six buildings of a town earns that town's reward (`D.TOWN_RESTORED` in js/local_standing.js, applied in js/systems.js, shown in the Village header). A damaged building pauses its own effect and its town's reward until repaired. The save schema and restoration version are unchanged.
+
 ### Shop/crafting overlap
 
 | Fortune route | Before | After |

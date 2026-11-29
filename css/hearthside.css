@@ -1829,3 +1829,9 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 /* Journal: four places, a group's second page as a smaller tab beside it (js/shell.js, owner 29 Nov 2026) */
 #subnav .subnav.journal .stab-sub{font-size:13px!important;padding:5px 10px!important;min-height:0!important;align-self:center}
 #subnav .subnav.journal .stab-sub :is(.ic,img,svg){width:18px!important;height:18px!important}
+/* the whole-town reward in the Village header (js/player_feedback.js, owner 29 Nov 2026) */
+.village-map>.phead .town-reward{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;font:400 14px/1.2 var(--f-body);color:var(--mute)}
+.village-map>.phead .town-reward b{font:400 14px/1.1 var(--f-ui);color:var(--brass);white-space:nowrap}
+.village-map>.phead .town-reward.done b{color:var(--good)}
+.village-map>.phead .town-reward :is(.ic,img,svg){width:20px;height:20px;flex:none}
+@media(max-width:860px){.village-map>.phead .town-reward{flex-basis:100%}}

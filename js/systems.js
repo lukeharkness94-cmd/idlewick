@@ -24,6 +24,10 @@ DQ.fx = () => {
   for(const [id,p] of Object.entries(D.PROJECTS||{}))if(S().projects[id]&&(!DQ.projectBenefitActive||DQ.projectBenefitActive(id))&&p.fx&&!(S().damaged||{})[id])for(const [key,value] of Object.entries(p.fx)){
     if(key.startsWith('speed_'))f.speed[key.slice(6)]=(f.speed[key.slice(6)]||0)+value; else if(key.startsWith('xp_'))f.xp[key.slice(3)]=(f.xp[key.slice(3)]||0)+value; else f[key]=(f[key]||0)+value;
   }
+  /* a fully restored town's own reward (local_standing.js D.TOWN_RESTORED); paused while any of its buildings is damaged */
+  for (const [town, r] of Object.entries(D.TOWN_RESTORED || {})) if (DQ.townRewardActive && DQ.townRewardActive(town)) for (const [key, value] of Object.entries(r.fx)) {
+    if (key.startsWith('speed_')) f.speed[key.slice(6)] = (f.speed[key.slice(6)] || 0) + value; else if (key.startsWith('xp_')) f.xp[key.slice(3)] = (f.xp[key.slice(3)] || 0) + value; else f[key] = (f[key] || 0) + value;
+  }
   f.dmg += f.trophy * Object.values(S().towns).filter(t => t.boss).length;
   const ap = S().pets.active && D.PET[S().pets.active];
   if (ap) {

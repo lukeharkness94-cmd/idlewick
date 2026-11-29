@@ -608,7 +608,9 @@ dated line to the history file.
   it, Skip shows after the first input, Escape skips; it grants nothing and records `S.seen.intro`; under calm and
   reduced motion each beat is one still frame. Replay from the Journal; automated browsers skip it unless
   `localStorage['idlewick.intro'] = '1'` (`tests/intro.cjs`).
-- **Restoration** shows what changed (ruined and restored art, the benefit, a villager's thanks). Standing is derived
+- **Restoration** shows what changed (ruined and restored art, the benefit, a villager's thanks). Every restored building gives its own small effect (its `fx`; owner, 29 Nov: switched back on for every
+  save) and restoring all six in a town earns the town's reward (`D.TOWN_RESTORED`, shown in the Village header); damage
+  pauses both until repaired. Standing is derived
   (10 per finished non-relic project), never a currency; local supplies need standing and the restored, undamaged
   building. Restoration migration version 1 rules in docs/connected-systems.md.
 - **Guidance**: Next step never sends a hero to train with less food than their health (`DQ.foodStep`); the Before
