@@ -59,6 +59,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
    through an indoor window) over them, under the hunting step tag and the strike effects. Nothing takes a click. */
 .activity-scene .work-layer{position:absolute;left:calc(50% - 360px);bottom:0;width:720px;height:300px;max-width:none;image-rendering:pixelated;pointer-events:none;margin:0}
 .activity-scene .work-marks,.activity-scene .work-life{z-index:1}
+.activity-scene .work-prog{z-index:1} /* the piece being worked: after the station in the page, so over it; under the hero */
 .activity-scene .work-tint{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:multiply;background-color:#fff}
 .activity-scene .work-sky{z-index:3}
 /* the farm's work scene (js/farm_scene.js): heads the Farming page's right-hand column; the crops stand on the ground

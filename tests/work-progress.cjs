@@ -52,5 +52,11 @@ const { chromium } = require('playwright');
     const seen = new Set(); for (let i = 0; i < 14; i++) { seen.add(await p.evaluate(() => { const r = document.querySelector('img.wp-raw'); return r && r.dataset.item + '@' + r.style.opacity; })); await p.waitForTimeout(150); }
     const op = [...seen].filter(Boolean); assert.ok(op.every(x => x.startsWith('raw_shrimp@')), 'the raw shrimp: ' + op.join(' '));
     assert.ok(new Set(op).size >= 3, 'it fades in steps across a cook: ' + op.join(' '));
+    /* the piece being worked at a bench or slab: drawn on its own layer over the station, stepping as the action runs */
+    const runes = await p.evaluate(async () => { const Q = DQ; Q.stopAct(true); Q.S.unlocked.magic = true; for (let i = 0; i < 6; i++) Q.addXp('magic', 300, { quiet: true }); Q.give('ore_copper', 40); Q.give('log_normal', 40);
+      Q.ui.tab = Q.ui.tab || {}; Q.ui.tab.magic = 'Runes'; Q.ui.taskChoice.magic = 'craft_runes'; Q.go('magic'); Q.startAct('recipe', 'craft_runes', { quiet: true }); Q.ui.render(true);
+      const seen = new Set(); for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 120)); const c = document.querySelector('.activity-scene canvas.work-prog'); if (c) seen.add(c.toDataURL().length); }
+      return { layer: !!document.querySelector('.activity-scene canvas.work-prog'), spec: Q.workRig.live && Q.workRig.live.spec.id, looks: seen.size }; });
+    assert.equal(runes.spec, 'runes'); assert.ok(runes.layer && runes.looks >= 3, 'the rune is cut stroke by stroke: ' + JSON.stringify(runes));
     assert.deepEqual(errors, []); console.log('PASS work progress (live scene)');
   } finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });

@@ -127,7 +127,7 @@ dated line to the history file.
 - **One theme: dark** (owner, 28 Nov: "I only want the dark theme"). There is no light theme, theme setting, picker or
   shortcut; `DQ.applyTheme` always sets `data-theme="dark"` and drops an old save's choice. Don't add theme variants.
 - **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now honey oak and parchment with storybook shapes; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
-  Lettering (owner, 28 Nov): the default is pixel labels in Jersey 15 and every sentence you read in Vollkorn (18.5px body), desktop and phone alike; Terminal (Jersey 15 + VT323), Classic
+  Lettering (owner, 28 Nov; the title screen too, 29 Nov): the default is pixel labels in Jersey 15 and every sentence you read in Vollkorn (18.5px body), desktop and phone alike; Terminal (Jersey 15 + VT323), Classic
   (Cinzel + Alegreya Sans), Storybook, Adventurer and Original stay in Settings. Labels take the pixel face Jersey 15
   (owner, 28 Nov: "use those examples i've given as well to decide if we need to use a different font ... choose
   something else"; picked over Silkscreen, Jersey 10, Pixelify Sans, Micro 5, Handjet, DotGothic16 and VT323 for its
@@ -283,7 +283,11 @@ dated line to the history file.
   toppling away from the hero while the tree is cut to its own stump, then a new one grows from the base and the notch
   starts again (`DQ.workScenes.resetTarget`); a rock breaks after a run of ores (`breakAt`, 6-10), slumps and goes, and a
   fresh one rises; a station's piece shows its main ingredient (`mainInput`: raw shrimp, ore, a bar, a log, never a
-  tool) over the finished piece, fading in four steps as the action runs (`rawShows`). Nothing saved, no Math.random,
+  tool) over the finished piece, fading in four steps as the action runs (`rawShows`). Where the station has no piece of
+  its own, the work is drawn on its own layer over the station (`work-prog`, js/work_scenes.js `PROG`, eight steps of the
+  action, repainted only when the step changes): stitches march along the hide at the bench, a rune is cut stroke by
+  stroke on the slab or the enchanting plate, the mortar's leaves turn the brew's colour, a survey's route is inked onto
+  the chart, rings spread on the water as a bite comes. Nothing saved, no Math.random,
   nothing in a forecast, time away or a hidden window; under calm nothing topples and the piece shows finished. A new
   workplace with a target or a station gets its progress here.
 - **Music and sound are synthesised** (`js/audio.js`, no audio files): one theme per region plus title, combat and boss

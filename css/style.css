@@ -2172,7 +2172,7 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
 #packfilter-select>.choice-button,#bankfilter-select>.choice-button{flex:0 0 auto;min-height:36px;padding:5px 10px;gap:6px;font-size:13.5px;white-space:nowrap}
 #packfilter-select>.choice-button .ic,#bankfilter-select>.choice-button .ic{width:16px;height:16px}
 #packfilter-select>.choice-button span,#bankfilter-select>.choice-button span{overflow-wrap:normal}
-.logo h1{font-family:'Pixelify Sans','Alegreya SC',serif}
+.logo h1{font-family:var(--f-ui)}
 #hud .h-stop .ic{width:16px!important;height:16px!important;margin:0}
 .dk-new{margin-left:auto;margin-right:6px;padding:1px 6px;border-radius:999px;background:var(--brass);color:#1b1405;font:700 10.5px/1.4 var(--f-ui);letter-spacing:.05em;text-transform:uppercase;flex:none}
 /* Hunting lists: each creature preview at 64px (2x its 32px sprite); wide cards pack rows into columns. */
@@ -2243,7 +2243,11 @@ p{font-size:inherit}
 #hud .h-name .h-hp .bar{flex:1 1 auto;min-width:60px;height:5px;display:block}#hud .h-name .h-hp small{font-size:12.5px;white-space:nowrap}
 .h-stats{min-width:auto!important;flex:0 0 auto!important}
 #view .illustrated-card small,#view .illustrated-card .meta{font-size:13.5px}#view .illustrated-card b{font-size:15.5px!important}
-.logo h1,#title .logo h1{font-family:'Pixelify Sans','Alegreya SC',serif!important}
+/* the title screen in the game's lettering (owner, 29 Nov 2026: "Use the new font on the home load screen too"): the
+   name and every button in the label face, the tagline and the version line in the reading face */
+.logo h1,#title .logo h1{font-family:var(--f-ui)!important;font-weight:400!important}
+#title :is(.tbtn,.cr-steps button,.cr-row .tbtn) :is(span,b),#title :is(.tbtn,.cr-steps button){font-family:var(--f-ui)!important;font-weight:400!important}
+#title .tbtn{font-size:18px}#title .cr-steps button{font-size:16px}
 /* combat: one selected encounter, labelled danger, start/retreat beside the arena, slots-first abilities, food stepper */
 .arena-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .arena-ctl:empty{display:none}

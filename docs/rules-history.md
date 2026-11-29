@@ -505,3 +505,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   He should be at least 1.5x as tall as that"); their spot moves to the front of the hearth, and as they walk on a layer
   that takes no clicks the room's hotspots no longer keep clear of them. The field guide's creature stands by itself on
   the page, no frame (owner: "I don't want them in a portrait"). Edited in place in AGENTS.md sections 3 and 5.
+- 29 Nov 2026: stage 9 for the rest of the skills (owner: "carry on"): crafting, runes, enchanting, herbalism, surveys
+  and fishing show the piece being worked. The title screen takes the game's lettering (owner: "Use the new font on the
+  home load screen too, it still uses the old one"): Jersey 15 for the name and buttons, Vollkorn for sentences.
