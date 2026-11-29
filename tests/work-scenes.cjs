@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     await until(() => DQ.workScenes.live().mounted);
     const lay = await p.evaluate(() => { const sc = document.querySelector('#view .activity-scene'), c = [...sc.querySelectorAll(':scope > canvas.work-layer')];
       return { n: c.length, size: c.map(e => [e.width, e.height, e.offsetWidth, e.offsetHeight].join('x')), tint: !!sc.querySelector(':scope > .work-tint'), clicks: c.every(e => getComputedStyle(e).pointerEvents === 'none'), old: sc.querySelectorAll('.weather,.tod-tint').length }; });
-    assert.equal(lay.n, 3, 'marks, life and sky layers'); assert.ok(lay.size.every(s => s === '240x100x720x300'), 'each layer is the 240 x 100 district at 3x: ' + lay.size);
+    assert.equal(lay.n, 4, 'marks, life, sky and the piece in progress (polish stage 9)'); assert.ok(lay.size.every(s => s === '240x100x720x300'), 'each layer is the 240 x 100 district at 3x: ' + lay.size);
     assert.ok(lay.tint && lay.clicks, 'a wash for the hour; nothing takes a click'); assert.equal(lay.old, 0, 'the old fixed region weather is gone from work scenes');
 
     /* (2) marks: a real yield grows the pile */

@@ -5618,7 +5618,7 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:ha
  #view .home-glance>.home-scene .scene{height:100%!important;aspect-ratio:auto!important;object-fit:cover;object-position:center 60%}
  #view .home-glance>:not(.home-scene){grid-column:2}
  #view .home-glance>.home-glance-row{grid-template-columns:minmax(0,1fr) auto}
- #view .home-glance>[data-home-unit="flag"]{align-self:start}
+ #view .home-glance>[data-home-unit="flag"]{align-self:start;min-height:0;overflow:hidden}
 }
 /* the top bar keeps its coin count on Home too, like every other page */
 html:has(.home-glance) #hud .h-stats{display:revert}
@@ -6462,6 +6462,16 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 }
 html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 #view .encounter-arena .avatar.cm-on.slain,#view .encounter-arena .avatar.cm-on.hit{animation:none!important}
+
+/* decisions waiting, on Home (js/hearthside.js) */
+.home-decisions{display:grid;gap:8px;margin:0}
+.home-decisions h3{margin:0}
+.home-decisions .hd-list{display:grid;gap:6px}
+.home-decisions .hd-card{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:6px 10px;min-height:52px}
+.home-decisions .hd-card .ic{width:32px;height:32px}
+.home-decisions .hd-card span{display:grid;min-width:0}
+.home-decisions .hd-card b{font-family:var(--f-ui);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-decisions .hd-card small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -35300,7 +35310,9 @@ const homeGlance = () => {
    : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? 'Accept quest' /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.title)}</button>`;
  const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
- const flag = count ? `<button class="btn" data-do="go" data-a="activity">${count} ${count === 1 ? 'decision' : 'decisions'} waiting</button>` :
+ /* decisions waiting show on Home itself, one card each (owner, 29 Nov 2026: "makes sense for these to be visible"); a card
+    opens its scene, and the scene leads on to the next decision or back here (js/player_feedback.js) */
+ const flag = count ? Q.homeDecisionsHtml() :
    S().lastAway && !S().lastAway.gone ? '<button class="btn" data-do="go" data-a="activity">Welcome Back summary</button>' :
    local && local !== project ? `<button class="btn" data-do="openproject" data-a="${local}">${ico('house')}${esc(D.PROJECTS[local].name)}${Q.projectReady(local) ? ' · Ready' : ''}</button>` : '';
  return `<div class="home-glance">
@@ -35315,6 +35327,13 @@ const homeGlance = () => {
   ${flag ? `<div data-home-unit="flag">${flag}</div>` : ''}</div>`;
 };
 U.V.overview = homeGlance;
+/* decisions waiting show on Home itself, one card each (owner, 29 Nov 2026: "makes sense for these to be visible"); a card
+   opens its scene, and the scene leads on to the next decision or back here (js/player_feedback.js) */
+Q.homeDecisionsHtml = () => { const SHOW = 5, dec = (Q.S && Q.S.inbox) || [], n = dec.length; if (!n) return '';
+  const card = e => `<button class="hd-card" data-do="openevent" data-a="${Q.esc(e.id)}" style="--c:${Q.esc(e.col || 'var(--brass)')}">${Q.ico(e.ic || 'scroll')}<span><b>${Q.esc(e.title)}</b><small>${Q.esc(String(e.text || '').split(/(?<=[.!?])\s/)[0])}</small></span></button>`;
+  return `<section class="panel home-decisions"><h3>${n} ${n === 1 ? 'decision' : 'decisions'} waiting</h3><div class="hd-list">${dec.slice(0, SHOW).map(card).join('')}</div>${n > SHOW ? `<button class="btn sm" data-do="go" data-a="activity">${n - SHOW} more on Activity</button>` : ''}</section>`; };
+Q.on && Q.on('inbox', () => { const box = document.querySelector('#view .home-glance [data-home-unit="flag"]'); if (box && box.querySelector('.home-decisions')) { const h = Q.homeDecisionsHtml(); if (h) box.innerHTML = h; } });
+
 U.B.homerate = e => U.set(e, homeRate());
 let lastHomeHtml = '', lastHomeCheck = 0;
 Q.on('ui', () => {
@@ -35726,7 +35745,16 @@ U.render=(...args)=>{const result=render(...args);
 // Rare opportunities get a full scene when opened, with the outcome in exactly the same place.
 const inbox=U.inboxHtml;
 U.eventScene=id=>{const t=document.createElement('template');t.innerHTML=inbox();const card=[...t.content.children].find(e=>e.dataset.eventId===String(id));return card?.outerHTML||'<p>This opportunity has already been settled.</p>';};
-U.DO.openevent=id=>{const event=S().inbox.find(e=>String(e.id)===String(id));if(!event)return;U.activeEvent=String(id);/* world events (world_events.js) bring their own art and town, and close with Decide later: the event keeps waiting */const world=event.type==='world',town=D.TOWN[event.town]?event.town:S().town;const m=Q.modal({title:event.title,wide:true,body:`<section class="encounter-moment" style="--event-scene:url('${Q.sceneUrl(town)}')"><div class="event-panorama" aria-hidden="true"><span class="event-subject">${U.eventArt?.(event)||(event.item&&D.ITEMS[event.item]?Q.itemIco(D.ITEMS[event.item]):event.type==='chest'&&D.ITEMS.treasure_chest?Q.itemIco(D.ITEMS.treasure_chest):ico(event.ic))}</span></div><div class="events" id="inboxbox">${U.eventScene(id)}</div></section>`,actions:[world?{label:'Decide later'}:{label:'Return to the adventure',primary:true}]});m.classList.add('event-fullscreen');if(world){m.classList.add('world-moment');m.querySelector('.ev-opt:not([disabled])')?.focus({preventScroll:true});}};
+U.DO.openevent=id=>{const event=S().inbox.find(e=>String(e.id)===String(id));if(!event)return;U.activeEvent=String(id);/* world events (world_events.js) bring their own art and town, and close with Decide later: the event keeps waiting */const world=event.type==='world',town=D.TOWN[event.town]?event.town:S().town;const m=Q.modal({title:event.title,wide:true,body:`<section class="encounter-moment" style="--event-scene:url('${Q.sceneUrl(town)}')"><div class="event-panorama" aria-hidden="true"><span class="event-subject">${U.eventArt?.(event)||(event.item&&D.ITEMS[event.item]?Q.itemIco(D.ITEMS[event.item]):event.type==='chest'&&D.ITEMS.treasure_chest?Q.itemIco(D.ITEMS.treasure_chest):ico(event.ic))}</span></div><div class="events" id="inboxbox">${U.eventScene(id)}</div></section>`,actions:[world?{label:'Decide later'}:{label:'Return to the adventure',primary:true}]});m.classList.add('event-fullscreen');m.dataset.eventId=String(id);if(world){m.classList.add('world-moment');m.querySelector('.ev-opt:not([disabled])')?.focus({preventScroll:true});}};
+/* once a scene's choice is made, it leads on (owner, 29 Nov 2026: "when i chose the action on one, it wasn't easy to get
+   back"): the next decision waiting, or back to the page you opened it from, both plain buttons where the old one was */
+const pageName=v=>({overview:'Home',activity:'Activity'})[v]||(D.SK&&D.SK[v]?D.SK[v].name:'the page');
+const leadOn=()=>{const m=document.querySelector('.modal.event-fullscreen');if(!m||!m.dataset.eventId)return;const id=m.dataset.eventId;if((S().inbox||[]).some(e=>String(e.id)===id))return;
+ const act=m.querySelector('.m-act');if(!act||act.dataset.led===id)return;act.dataset.led=id;const rest=(S().inbox||[]).filter(e=>String(e.id)!==id),next=rest[0];
+ act.innerHTML=`<button class="btn" data-lead="back">Back to ${Q.esc(pageName(U.view))}</button>${next?`<button class="btn primary" data-lead="next">Next decision · ${rest.length} left</button>`:''}`;
+ act.querySelector('[data-lead="back"]').onclick=()=>Q.closeModal();if(next)act.querySelector('[data-lead="next"]').onclick=()=>{Q.closeModal();U.DO.openevent(next.id);};
+ (act.querySelector('.primary')||act.querySelector('.btn')).focus({preventScroll:true});};
+Q.on('inbox',()=>setTimeout(leadOn,0));
 U.inboxHtml=()=>{if(document.querySelector('.encounter-moment'))return U.eventScene(U.activeEvent);const t=document.createElement('template');t.innerHTML=inbox();for(const event of t.content.querySelectorAll('.event')){const opts=event.querySelector('.ev-opts');if(opts){const b=document.createElement('button');b.className='btn primary';b.textContent='Explore this encounter';b.dataset.do='openevent';b.dataset.a=event.dataset.eventId;opts.replaceWith(b);}}return t.innerHTML;};
 const inboxPanel=U.inboxPanel;U.inboxPanel=()=>{const h=inboxPanel(),t=document.createElement('template');t.innerHTML=h;for(const event of t.content.querySelectorAll('.event')){const id=event.dataset.eventId;event.querySelector('.ev-opts')?.replaceWith(Object.assign(document.createElement('button'),{className:'btn primary',textContent:'Explore this encounter'}));const button=event.querySelector('button');if(button){button.dataset.do='openevent';button.dataset.a=id;}}return t.innerHTML;};
 })();
@@ -37834,7 +37862,12 @@ const frame = () => { const H = document.querySelector('.home-scene .hearth'), p
   const src = p.walking ? A.walk[p.frame] : p.face === 'front' ? A.front : (A.walk[0] || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
   const w = 24 * K.heroK * k, h = 32 * K.heroK * k, left = place.left + Math.round(p.x) * k, top = place.top + (Math.round(p.y) - 32 * K.heroK + K.oy) * k;
   const flip = p.face === 'left' ? -1 : 1;
-  Object.assign(layer.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none', zIndex: 2, transform: flip < 0 ? 'scaleX(-1)' : '' });
+  /* depth (owner, 29 Nov 2026: "my character just walked behind my companions but his feet appeared in front"): a beast
+     asleep in a basket or on the rug whose feet stand nearer the viewer than the hero's covers the hero, so the hero's
+     layer drops under the beasts' layer while they overlap */
+  const fx0 = p.x + 18, fx1 = p.x + 54, behind = ((Q.hearthPet && Q.hearthPet.depths && Q.hearthPet.depths()) || []).some(d => d.x1 > fx0 && d.x0 < fx1 && d.ground > p.y);
+  Object.assign(layer.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none', zIndex: behind ? 0 : 2, transform: flip < 0 ? 'scaleX(-1)' : '' });
+  layer.dataset.behind = behind ? '1' : '0';
   layer.dataset.stop = p.stop; layer.dataset.walking = p.walking ? '1' : '0'; };
 const wake = () => { if (on || !active()) return; on = true; Q.frame.add(frame); };
 const render0 = Q.ui.render; Q.ui.render = (...a) => { const r = render0(...a); if (document.querySelector('.home-scene .hearth')) wake(); return r; };
@@ -40011,7 +40044,9 @@ const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return
   return true; };
 /* the companion's scale on the rug, for tests/real-scale.cjs */
 Q.hearthBeastScale = () => { const k = st.place ? st.place.k : 1, f = pl.id && pl.im ? fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW) : null; return f ? { s: f.s, heroK: HERO_K * k, want: f.r.want, capped: f.r.capped, h: f.b.h * f.s } : null; };
-Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: () => pl.im, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1), rect: petRect };
+Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: () => pl.im, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1), rect: petRect,
+  /* what stands on the beasts' layer and where its feet are (room px), so the walking hero can pass behind it */
+  depths: () => [...(pl.beds || []).map(({ e }) => ({ x0: e.x, x1: e.x + ROWS.bed.w, ground: e.y + 26 })), ...((r => r ? [{ x0: r.x, x1: r.x + r.w, ground: RUG.ground }] : [])(petRect()))] };
 /* one subscriber on the shared clock (DQ.frame, js/util.js): elapsed time at native refresh, paused while hidden */
 const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = document.querySelector('.home-scene .hearth')); if (!H) { st.on = false; return false; } const moving = !still(); if (moving) st.t += dt;
   if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);

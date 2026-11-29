@@ -24,7 +24,7 @@ const fs=require('node:fs');
    assert.ok(contrast(entrance.name,entrance.nameBg)>=4.5,`${theme} entrance name contrast`);
    assert.ok(contrast(entrance.back,entrance.backBg)>=4.5,`${theme} entrance Back contrast`);
    assert.ok(contrast(entrance.begin,entrance.primary)>=4.5,`${theme} primary button contrast`);
-   assert.match(entrance.form,/Alegreya/); /* Hearthside uses the bundled Alegreya Sans reading face. */assert.match(entrance.logo,/Pixelify Sans/);
+   assert.match(entrance.form,/Alegreya/); /* Hearthside uses the bundled Alegreya Sans reading face. */assert.match(entrance.logo,/Jersey 15/); /* the title is lettered like the rest of the game (owner, 29 Nov 2026) */
    assert.equal(entrance.overflow,false);
   }
   if(process.env.ENTRANCE_PREVIEW){await page.setViewportSize({width:738,height:800});await page.screenshot({path:process.env.ENTRANCE_PREVIEW});}

@@ -874,7 +874,7 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:ha
  #view .home-glance>.home-scene .scene{height:100%!important;aspect-ratio:auto!important;object-fit:cover;object-position:center 60%}
  #view .home-glance>:not(.home-scene){grid-column:2}
  #view .home-glance>.home-glance-row{grid-template-columns:minmax(0,1fr) auto}
- #view .home-glance>[data-home-unit="flag"]{align-self:start}
+ #view .home-glance>[data-home-unit="flag"]{align-self:start;min-height:0;overflow:hidden}
 }
 /* the top bar keeps its coin count on Home too, like every other page */
 html:has(.home-glance) #hud .h-stats{display:revert}
@@ -1718,3 +1718,13 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 }
 html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 #view .encounter-arena .avatar.cm-on.slain,#view .encounter-arena .avatar.cm-on.hit{animation:none!important}
+
+/* decisions waiting, on Home (js/hearthside.js) */
+.home-decisions{display:grid;gap:8px;margin:0}
+.home-decisions h3{margin:0}
+.home-decisions .hd-list{display:grid;gap:6px}
+.home-decisions .hd-card{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:6px 10px;min-height:52px}
+.home-decisions .hd-card .ic{width:32px;height:32px}
+.home-decisions .hd-card span{display:grid;min-width:0}
+.home-decisions .hd-card b{font-family:var(--f-ui);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-decisions .hd-card small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}

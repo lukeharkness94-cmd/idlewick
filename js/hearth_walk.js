@@ -46,7 +46,12 @@ const frame = () => { const H = document.querySelector('.home-scene .hearth'), p
   const src = p.walking ? A.walk[p.frame] : p.face === 'front' ? A.front : (A.walk[0] || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
   const w = 24 * K.heroK * k, h = 32 * K.heroK * k, left = place.left + Math.round(p.x) * k, top = place.top + (Math.round(p.y) - 32 * K.heroK + K.oy) * k;
   const flip = p.face === 'left' ? -1 : 1;
-  Object.assign(layer.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none', zIndex: 2, transform: flip < 0 ? 'scaleX(-1)' : '' });
+  /* depth (owner, 29 Nov 2026: "my character just walked behind my companions but his feet appeared in front"): a beast
+     asleep in a basket or on the rug whose feet stand nearer the viewer than the hero's covers the hero, so the hero's
+     layer drops under the beasts' layer while they overlap */
+  const fx0 = p.x + 18, fx1 = p.x + 54, behind = ((Q.hearthPet && Q.hearthPet.depths && Q.hearthPet.depths()) || []).some(d => d.x1 > fx0 && d.x0 < fx1 && d.ground > p.y);
+  Object.assign(layer.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none', zIndex: behind ? 0 : 2, transform: flip < 0 ? 'scaleX(-1)' : '' });
+  layer.dataset.behind = behind ? '1' : '0';
   layer.dataset.stop = p.stop; layer.dataset.walking = p.walking ? '1' : '0'; };
 const wake = () => { if (on || !active()) return; on = true; Q.frame.add(frame); };
 const render0 = Q.ui.render; Q.ui.render = (...a) => { const r = render0(...a); if (document.querySelector('.home-scene .hearth')) wake(); return r; };
