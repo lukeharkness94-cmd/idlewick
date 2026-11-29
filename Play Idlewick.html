@@ -6689,6 +6689,16 @@ html.lw-1300 .skillhero .depth.in-hero .dp-mline,html.lw-1600 .skillhero .depth.
 @media (max-width:860px){.dp-st{height:26px}}
 /* the farm on a phone fits one screen: the ladder's line and its Steps button (methods and orders are in the pop-up) */
 @media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px;margin:0}.dp-farm .depth>:not(.dp-ladder),.dp-farm .dp-steps{display:none}.dp-farm .dp-ladder{grid-template-areas:"k all"}}
+/* on an activity page the block sits above the list of choices: the ladder, method and the spot's finds on the left,
+   what changes as you watch (the hour, an event, an order) on the right */
+.activity-choices>.depth.in-list{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;align-items:start;gap:4px 16px;margin:0 0 8px;padding:6px 8px}
+.depth.in-list>*{grid-column:1}
+.depth.in-list>.dp-live{grid-column:2;grid-row:1 / span 4}
+.depth.in-list .dp-ladder{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"k steps all"}
+.depth.in-list .dp-nextline{display:none}
+.depth.in-list .dp-bits{flex-direction:row;flex-wrap:wrap;gap:2px 14px}
+.depth.in-list .dp-live:not(:has(*)){display:none}
+@media (max-width:860px){.activity-choices>.depth.in-list{grid-template-columns:minmax(0,1fr)}.depth.in-list>.dp-live{grid-column:1;grid-row:auto}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -42686,9 +42696,10 @@ const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, reci
 if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, choices, verb) => { const h = tp0(key, title, kind, choices, verb); if (!PAGE_KIND[kind]) return h;
   try { const id = UI.taskChoice && UI.taskChoice[key], c = (choices || []).find(x => x.id === id), dk = id != null ? DQ.depthKey({ kind, id }) : null;
     const sk = (dk && skillOfKey(dk)) || (D.SK[key] && D.DEPTH[key] ? key : null); if (!sk || !D.DEPTH[sk]) return h;
-    const block = UI.depthBlock(sk, c && !c.locked ? dk : null, { cls: 'in-caption' });
-    /* at the end of the caption, so the task's own controls stay where they were; the caption scrolls in its panel */
-    const cards = h.indexOf('<section class="panel activity-choices"'), at = cards < 0 ? -1 : h.lastIndexOf('</div></section>', cards); if (at < 0 || at < h.indexOf('activity-caption')) return h;
+    const block = UI.depthBlock(sk, c && !c.locked ? dk : null, { cls: 'in-list' });
+    /* above the list of choices, beside the work scene: the scene and the caption's own controls keep their place, and
+       only the cards below it scroll */
+    const at = h.indexOf('<div class="illustrated-choices">', Math.max(0, h.indexOf('activity-choices'))); if (at < 0) return h;
     return h.slice(0, at) + block + h.slice(at); } catch (e) { return h; } }; }
 /* pages that open with the skill's own header: Scholarship, Melee, Ranged and Magic */
 const HERO_SKILLS = new Set(['research', 'melee', 'ranged', 'magic']);

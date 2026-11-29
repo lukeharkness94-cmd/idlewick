@@ -1946,5 +1946,13 @@ html.lw-1300 .skillhero .depth.in-hero .dp-mline,html.lw-1600 .skillhero .depth.
 @media (max-width:860px){.dp-st{height:26px}}
 /* the farm on a phone fits one screen: the ladder's line and its Steps button (methods and orders are in the pop-up) */
 @media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px;margin:0}.dp-farm .depth>:not(.dp-ladder),.dp-farm .dp-steps{display:none}.dp-farm .dp-ladder{grid-template-areas:"k all"}}
-/* the ladder block never squeezes the work scene: the scene keeps its own height and the caption scrolls instead */
-@media (min-width:861px){.workspace-focus>.activity-stage:has(.depth.in-caption)>.activity-scene{flex-shrink:0}}
+/* on an activity page the block sits above the list of choices: the ladder, method and the spot's finds on the left,
+   what changes as you watch (the hour, an event, an order) on the right */
+.activity-choices>.depth.in-list{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;align-items:start;gap:4px 16px;margin:0 0 8px;padding:6px 8px}
+.depth.in-list>*{grid-column:1}
+.depth.in-list>.dp-live{grid-column:2;grid-row:1 / span 4}
+.depth.in-list .dp-ladder{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"k steps all"}
+.depth.in-list .dp-nextline{display:none}
+.depth.in-list .dp-bits{flex-direction:row;flex-wrap:wrap;gap:2px 14px}
+.depth.in-list .dp-live:not(:has(*)){display:none}
+@media (max-width:860px){.activity-choices>.depth.in-list{grid-template-columns:minmax(0,1fr)}.depth.in-list>.dp-live{grid-column:1;grid-row:auto}}

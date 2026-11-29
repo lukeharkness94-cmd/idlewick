@@ -126,8 +126,8 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 6. the page */
     await p.evaluate(() => { DQ.paused = false; DQ.S.xp.fishing = DQ.data.XPF[85]; DQ.S.town = 'willowbrook'; DQ.ui.taskChoice.fishing = 'shrimp'; for (let i = 0; i < 8; i++) DQ.closeModal(); DQ.go('fishing'); });
     await p.waitForTimeout(300);
-    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-caption .depth'); return d && { steps: d.querySelectorAll('.dp-st').length, on: d.querySelectorAll('.dp-st.on').length, methods: [...d.querySelectorAll('[data-do="depthmethod"]')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: (d.querySelector('.dp-rare') || {}).textContent || '' }; });
-    assert.ok(ui, 'the depth block is on the fishing caption'); assert.equal(ui.steps, 10); assert.equal(ui.on, 8); assert.deepEqual(ui.methods, ['Standard', 'Live bait', 'Nets', 'Harpoon']);
+    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { steps: d.querySelectorAll('.dp-st').length, on: d.querySelectorAll('.dp-st.on').length, methods: [...d.querySelectorAll('[data-do="depthmethod"]')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: (d.querySelector('.dp-rare') || {}).textContent || '' }; });
+    assert.ok(ui, 'the depth block is above the fishing choices'); assert.equal(ui.steps, 10); assert.equal(ui.on, 8); assert.deepEqual(ui.methods, ['Standard', 'Live bait', 'Nets', 'Harpoon']);
     assert.match(ui.cond, /best (in|at|by|under)/); assert.match(ui.rare, /Rare|Golden/);
     await p.locator('#view [data-do="depthmethod"][data-b="nets"]').click(); assert.equal(await p.evaluate(() => DQ.S.depth.method.fishing), 'nets');
     assert.equal(await p.locator('#view [data-do="depthmethod"][data-b="nets"]').getAttribute('aria-pressed'), 'true');
