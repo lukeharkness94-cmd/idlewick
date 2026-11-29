@@ -652,46 +652,87 @@ const pctTxt = v => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
 DQ.depthMethodLine = m => m.id === 'standard' ? 'No trade-off' : [m.speed ? `${pctTxt(m.speed)} speed` : '', m.dbl ? `${pctTxt(m.dbl)} double` : '', m.xp !== 1 ? `${pctTxt(m.xp - 1)} XP` : '', m.rare !== 1 ? `rare ×${m.rare}` : ''].filter(Boolean).join(' · ');
 const dateTxt = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
 const condWord = c => D.DEPTH_COND_WORD[c] || c;
-const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)); if (!open.length) return '';
+/* Show, don't explain (owner, 29 Nov 2026): each mechanic is a small picture with a few words; the detail lives in its
+   passive tooltip. The next mechanic within reach shows as a dim, locked slot with its level. */
+const MAKERS = new Set(['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']);
+const pc = v => Math.round(Math.abs(v) * 100);
+/* the one-stat line on a method button: its main gain, then its main cost */
+const methodStat = (sk, m) => { if (m.id === 'standard') return ''; const rareWord = MAKERS.has(sk) ? 'masterwork' : 'rare';
+  const gain = [[m.rare > 1 ? (m.rare - 1) : 0, `${rareWord} ×${m.rare}`], [m.xp > 1 ? (m.xp - 1) * 2 : 0, `+${pc(m.xp - 1)}% XP`], [m.dbl > 0 ? m.dbl * 3 : 0, `+${pc(m.dbl)}% double`], [m.speed > 0 ? m.speed * 2 : 0, 'faster']].sort((x, y) => y[0] - x[0])[0];
+  const cost = [[m.speed < 0 ? -m.speed * 2 : 0, 'slower'], [m.xp < 1 ? (1 - m.xp) * 2 : 0, `−${pc(1 - m.xp)}% XP`], [m.rare < 1 ? (1 - m.rare) : 0, `fewer ${rareWord}`]].sort((x, y) => y[0] - x[0])[0];
+  return [gain[0] > 0 ? gain[1] : '', cost[0] > 0 ? cost[1] : ''].filter(Boolean).join(' · '); };
+const methodIcon = m => { if (m.id === 'standard') return 'check'; const best = [[m.rare - 1, 'gem'], [(m.xp - 1) * 2, 'star'], [m.dbl * 3, 'bag'], [m.speed * 2, 'clock']].sort((x, y) => y[0] - x[0])[0]; return best[1]; };
+/* the next step a skill will open, for its dim slot */
+const nextStep = sk => { const L = lvl(sk); return (D.DEPTH[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
+const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
+const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)), nx = nextStep(sk);
+  const soon = nx && nx.kind === 'method' ? nx : null; if (!open.length && !soon) return '';
   const cur = DQ.depthMethod(sk);
-  const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(m.name)}: ${esc(DQ.depthMethodLine(m))}. ${esc(m.note)}">${esc(m.name)}</button>`;
-  return `<div class="dp-row dp-methods" role="group" aria-label="Method"><span class="dp-k">Method</span>${[STD, ...open].map(b).join('')}</div>
-    <p class="dp-mline">${esc(cur.name)} · ${esc(DQ.depthMethodLine(cur))}${cur.scope ? ` · ${cur.scope === 'drill' ? 'practice yard only' : 'Alchemy only'}` : ''}</p>`; };
-/* the spot's weather or hour, honestly: what it likes, what it is now, and why it may never match */
+  const b = m => { const stat = methodStat(sk, m); return `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(m.name)}${m.id === 'standard' ? '' : `: ${esc(DQ.depthMethodLine(m))}${m.scope ? (m.scope === 'drill' ? ' (practice yard)' : ' (Alchemy)') : ''}. ${esc(m.note)}`}">${ico(methodIcon(m))}<span><b>${esc(m.name)}</b>${stat ? `<small>${esc(stat)}</small>` : ''}</span></button>`; };
+  const lock = soon ? `<button class="btn sm dp-m dp-soon" disabled data-tip="${esc(lockTip(sk, soon))}" aria-label="A new way to work at level ${soon.lvl}">${ico('lock')}<span><b>Lv ${soon.lvl}</b></span></button>` : '';
+  return `<div class="dp-methods" role="group" aria-label="How you work">${open.length ? [STD, ...open].map(b).join('') : ''}${lock}</div>`; };
+/* weather and hour pictures, drawn in code (16 x 16) */
+const CONDPIC = {};
+const condPic = c => { const A = DQ.pixelArt; if (!A || !A.url || !A.Spr) return ''; return A.url('depthcond:' + c, () => { const s = A.Spr(16, 16), R = A.ramp;
+  const sun = R('#f2c040'), cloud = R('#c8d4e0'), dark = R('#7c8ca4'), moon = R('#e8e2c0'), drop = R('#5aa0e0'), snow = R('#f4f8ff'), mist = R('#b8c4cc'), dawn = R('#f0a070'), dusk = R('#e07050'), land = R('#5a6a4a');
+  const cl = (x, y, r) => { s.ell(x, y + 1, 3.5, 2.2, r); s.ell(x + 3, y, 3, 2.6, r); s.ell(x + 5.5, y + 1.5, 2.5, 1.8, r); };
+  if (c === 'day' || c === 'clear') { s.ell(8, 8, 4, 4, sun); if (c === 'clear') for (const [x, y] of [[8, 1], [8, 15], [1, 8], [15, 8], [3, 3], [13, 3], [3, 13], [13, 13]]) s.dot(x, y, sun); }
+  else if (c === 'dawn' || c === 'dusk') { s.ell(8, 11, 5, 5, c === 'dawn' ? dawn : dusk); s.rect(1, 11, 14, 4, land); for (const x of [2, 6, 10, 14]) s.dot(x, 4, c === 'dawn' ? dawn : dusk); }
+  else if (c === 'night') { s.ell(7, 8, 5, 5, moon); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x - 10) * (x - 10) + (y - 6) * (y - 6) < 18) s.erase(x, y); s.dot(13, 3, moon); s.dot(12, 12, moon); }
+  else if (c === 'rain') { cl(3, 4, dark); for (const [x, y] of [[4, 10], [7, 12], [10, 10], [5, 14], [11, 14]]) { s.dot(x, y, drop); s.dot(x, y + 1, drop); } }
+  else if (c === 'snow') { for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) s.line(8 - 5 * dx, 8 - 5 * dy, 8 + 5 * dx, 8 + 5 * dy, snow); }
+  else if (c === 'mist') { for (const y of [4, 8, 12]) for (let x = 1; x < 15; x++) s.dot(x, y + (x % 4 < 2 ? 0 : 1), mist); }
+  else if (c === 'cloud') { cl(2, 6, cloud); }
+  return s; }); };
+const condImg = (c, size = 32) => { const u = condPic(c); return u ? `<img class="px dp-cpic" src="${u}" width="${size}" height="${size}" alt="">` : ico(c === 'night' || c === 'dusk' ? 'moon' : 'sun'); };
+const COND_LABEL = { rain: 'Rain', mist: 'Mist', snow: 'Snow', cloud: 'Cloud', clear: 'Clear', dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' };
+/* the spot's weather or hour: its picture, lit when it matches now; the reasons in the tooltip */
 const condHtml = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !reached(sk, 'cond')) return '';
   const n = DQ.depthNow(), on = condOn(key), isW = WEATHER.includes(c), verb = (CFG[sk] || {}).verb || 'Best';
-  const why = isW && weatherOff() && c !== 'clear' ? 'weather is off in Settings, so not while it stays off' : !isW && alwaysDay() && c !== 'day' ? 'Always daytime is on in Settings, so not while it stays on' : '';
-  const icon = isW ? (c === 'clear' ? 'sun' : 'flag') : (c === 'dusk' || c === 'night' ? 'moon' : 'sun');
-  return `<p class="dp-cond ${on ? 'on' : ''}">${ico(icon)}<span>${esc(verb)} ${esc(condWord(c))} · ${on ? `now ✓ <b>+15% double, rare ×3</b>` : why ? esc(why) : `now: ${esc(NOW_WORD[isW ? n.weather : n.phase] || '')}`}</span></p>`; };
+  const off = isW && weatherOff() && c !== 'clear' ? ' Weather is off in Settings.' : !isW && alwaysDay() && c !== 'day' ? ' Always daytime is on in Settings.' : '';
+  const bonus = sk === 'beastmastery' ? '+15% double XP' : `+15% double, ${MAKERS.has(sk) ? 'masterwork' : 'rare'} ×3`;
+  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${verb} ${condWord(c)}: ${bonus}. Now: ${NOW_WORD[isW ? n.weather : n.phase] || ''}.${off}`)}">${condImg(c)}<b>${COND_LABEL[c] || c}</b>${on ? `<i class="dp-on">${esc(bonus.split(',')[0])}</i>` : ''}</span>`; };
 const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !(key === 'research' && ev.key === 'research'))) return '';
-  return `<p class="dp-event">${ico('star')}<span><b>${esc(ev.name)}!</b> Double · ${ev.left} left</span></p>`; };
-const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid = rareOfKey[key], z = Z(), bits = [];
-  if (rid) { const f = z.found[rid]; bits.push(f ? `<span class="dp-rare got" data-tip="item:${rid}">${ico('gem')}${esc(nm(rid))} ${z.donated[rid] ? '· in the museum' : `· found ${esc(dateTxt(f.t))}`}</span>` : `<span class="dp-rare" data-tip="text:Every spot hides one rare thing. Methods, the spot’s weather or hour and your own spot raise the odds.">${ico('gem')}Rare here: not found · 1 in ${fmt(Math.round(1 / (D.DEPTH_RARE_CHANCE * rareMult(sk, key))))}</span>`); }
-  if (recordsOn(sk) && b) { const r = key.startsWith('recipe:') ? `${fmt(b.master || 0)} masterwork${b.master === 1 ? '' : 's'}` : key.startsWith('study:') ? `finished ${fmt(b.done || 0)}×` : `${fmt(b.fine || 0)} fine · ${fmt(b.prize || 0)} prize`;
-    bits.push(`<span class="dp-rec">${ico('trophy')}Records: ${r}${b.first ? ` · first ${esc(dateTxt(b.first))}` : ''}</span>`); }
-  const L = (CFG[sk] || {}).legend; if (L && reached(sk, 'legend') && !z.found[L.id] && SPOT[key] || L && reached(sk, 'legend') && !z.found[L.id] && key.startsWith('recipe:')) { const ok = DQ.depthLegendOk(sk, key), m = methodsOf(sk).find(x => x.id === L.method);
-    bits.push(`<span class="dp-leg ${ok ? 'on' : ''}" data-tip="text:A legendary find, 1 in 5,000: needs ${esc(m ? m.name : 'the right method')} and this spot’s own weather or hour.">${ico('star')}Legend: ${ok ? 'possible now' : `needs ${esc(m ? m.name : '')}${condOn(key) ? '' : ' + its weather or hour'}`}</span>`); }
-  return bits.length ? `<div class="dp-bits">${bits.join('')}</div>` : ''; };
-const orderHtml = sk => { const o = DQ.depthOrder(sk); if (!reached(sk, 'commission')) return '';
-  if (!o) { const kill = (CFG[sk] || {}).comm === 'kill', why = !met().length ? `${kill ? 'Bounties' : 'Orders'} start once you have met someone in town.` : kill ? 'Bounties start once you have beaten a creature in a town you can reach.' : (CFG[sk] || {}).comm === 'deliver' ? 'Orders start once you have made or found something they want.' : 'No order just now.';
-    return `<p class="dp-order dim">${ico('quest')}<span>${why}</span></p>`; }
-  const f = DQ.folkOf ? DQ.folkOf(o.giver) : null, have = DQ.depthOrderProgress(sk, o), ready = have >= o.n, wait = DQ.depthOrderWait(sk);
-  const what = o.type === 'deliver' ? `${fmt(o.n)} ${esc(nm(o.item))}` : o.type === 'kill' ? `defeat ${fmt(o.n)} ${esc(DQ.monName ? DQ.monName(D.MON[o.mon]) : D.MON[o.mon].name)}` : `${fmt(o.n)} ${esc(o.what)}`;
-  return `<div class="dp-order ${ready ? 'ready' : ''}">${f && DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ico('quest')}<span class="dp-otxt"><b>${esc(o.giver)}</b> ${o.type === 'kill' ? 'bounty' : 'order'}: ${what} <span class="mono">${fmt(have)}/${fmt(o.n)}</span><small>${UI.money ? UI.money(o.coins) : fmt(o.coins) + ' coins'} · ${fmt(o.xp)} XP</small></span>
-    <span class="dp-obtn"><button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button><button class="btn sm" data-do="depthneworder" data-a="${sk}" ${wait > 0 ? 'disabled' : ''} data-tip="text:Swap this order for another, at most once every 20 minutes">${wait > 0 ? `New in ${Math.ceil(wait / MIN)}m` : 'New order'}</button></span></div>`; };
-const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key;
-  return mine ? `<p class="dp-own on">${ico('star')}<span>Your spot: rare finds ×2, +10% double</span></p>` : `<p class="dp-own"><button class="btn sm" data-do="depthown" data-a="${sk}" data-b="${esc(key)}">Make this my spot</button>${Z().own[sk] ? `<small>now ${esc(keyName(Z().own[sk]))}</small>` : ''}</p>`; };
+  return `<span class="dp-event" data-dpk="event" data-tip="text:${esc(ev.name)}: double ${ev.sk === 'research' || XP_FAMILY.has(ev.sk) ? 'XP' : 'yield'} for ${ev.left} more.">${ico('star')}<b>${esc(DQ.cap(ev.name.replace(/^An? /, '')))}</b><span class="mono">×2 · ${ev.left}</span></span>`; };
+/* what a spot hides and keeps: its rare thing (a silhouette until found), records, the legend, its by-product */
+const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
+const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid = rareOfKey[key], z = Z(), bits = [], maker = key.startsWith('recipe:');
+  if (rid) { const f = z.found[rid]; bits.push(f ? `<span class="dp-chip dp-rare got" data-dpk="rare" data-tip="text:${esc(nm(rid))}, found ${esc(dateTxt(f.t))}${z.donated[rid] ? ' · in the museum' : ''}">${itemPic(rid)}${z.donated[rid] ? ico('museum') : ''}</span>`
+    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Methods, its weather or hour and your own spot make it likelier.">${itemPic(rid, true)}<b>?</b></span>`); }
+  if (recordsOn(sk) && b && (b.fine || b.prize || b.master || b.done)) bits.push(`<span class="dp-chip dp-rec" data-dpk="record" data-tip="text:${esc(maker ? `${b.master || 0} masterworks here` : key.startsWith('study:') ? `Finished ${b.done || 0} times` : `${b.fine || 0} fine and ${b.prize || 0} prize here`)}${b.first ? esc(` · first ${dateTxt(b.first)}`) : ''}">${ico('trophy')}<span class="mono">${maker ? fmt(b.master || 0) : `${fmt(b.fine || 0)} · ${fmt(b.prize || 0)}`}</span></span>`);
+  const L = (CFG[sk] || {}).legend; if (L && reached(sk, 'legend') && (SPOT[key] || maker)) { const got = !!z.found[L.id], ok = DQ.depthLegendOk(sk, key), m = methodsOf(sk).find(x => x.id === L.method);
+    bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find: ${esc(m ? m.name : '')} and its weather or hour`}">${got ? itemPic(L.id) : ico('star')}<b>Legend</b></span>`); }
+  const by = (CFG[sk] || {}).by; if (by && reached(sk, 'byproduct') && SPOT[key] && SPOT[key].lvl >= 50) bits.push(`<span class="dp-chip dp-by" data-dpk="by" data-tip="text:Sometimes: ${esc(by.map(nm).join(' or '))}">${by.map(id => itemPic(id)).join('')}</span>`);
+  return bits.join(''); };
+/* the next mechanic within reach, as a dim slot (methods have theirs in the method row) */
+const SOON_ICON = { cond: 'sun', event: 'star', quality: 'trophy', record: 'trophy', commission: 'quest', legend: 'star', byproduct: 'bag', own: 'pin' };
+const soonHtml = sk => { const x = nextStep(sk); if (!x || x.kind === 'method') return ''; return `<span class="dp-chip dp-soon" data-tip="${esc(lockTip(sk, x))}" aria-label="Something new at level ${x.lvl}">${x.kind === 'cond' ? condImg('cloud') : ico(SOON_ICON[x.kind] || 'star')}${ico('lock', 'dp-lk')}<b>Lv ${x.lvl}</b></span>`; };
+/* an order: who, what, how many, the pay, Deliver */
+const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = DQ.depthOrder(sk);
+  if (!o) { const kill = (CFG[sk] || {}).comm === 'kill', why = !met().length ? 'Meet someone in town to get orders.' : kill ? 'Beat a creature in a town you can reach for bounties.' : (CFG[sk] || {}).comm === 'deliver' ? 'Make or find something people want.' : 'No order just now.';
+    return `<span class="dp-chip dp-order idle" data-dpk="order" data-tip="text:${esc(why)}">${ico('quest')}</span>`; }
+  const have = DQ.depthOrderProgress(sk, o), ready = have >= o.n, wait = DQ.depthOrderWait(sk), m = o.type === 'kill' ? D.MON[o.mon] : null;
+  const pic = o.type === 'deliver' ? itemPic(o.item) : m ? `<span class="dp-ipic">${DQ.monSprite ? DQ.monSprite(m, 32) : ''}</span>` : `<span class="dp-ipic">${ico(sk)}</span>`;
+  const what = o.type === 'deliver' ? `${o.n} ${nm(o.item)}` : o.type === 'kill' ? `Defeat ${o.n} ${DQ.monName ? DQ.monName(m) : m.name}` : `${o.n} ${o.what}`;
+  return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}: ${what}. ${fmt(o.coins)} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="mono dp-count">${fmt(have)}/${fmt(o.n)}</span>${UI.money ? UI.money(o.coins) : ''}
+    <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button><button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" ${wait > 0 ? 'disabled' : ''} aria-label="Swap for another order" data-tip="text:Swap for another order (once every 20 minutes)">${wait > 0 ? `${Math.ceil(wait / MIN)}m` : '↻'}</button></div>`; };
+const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key, tip = sk === 'beastmastery' ? '+10% double XP' : `${MAKERS.has(sk) ? 'masterwork' : 'rare'} ×2, +10% double`;
+  return mine ? `<span class="dp-chip dp-own on" data-dpk="own" data-tip="text:Your own spot: ${tip}">${ico('pin')}<b>Yours</b></span>` : `<button class="btn sm dp-own" data-dpk="own" data-do="depthown" data-a="${sk}" data-b="${esc(key)}" data-tip="text:Make this yours: ${tip}${Z().own[sk] ? ` (now ${esc(keyName(Z().own[sk]))})` : ''}">${ico('pin')}Make mine</button>`; };
 /* the parts that change while you watch (the hour, an event, an order's count) */
 const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) : sk === 'research' ? eventHtml('research') : ''}${orderHtml(sk)}`;
 UI.depthBlock = (sk, key, o = {}) => { if (!D.DEPTH[sk] || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return '';
-  const inner = `${methodsHtml(sk)}${key ? recordHtml(key) : ''}`, live = liveHtml(sk, key), own = key ? ownHtml(sk, key) : '';
-  /* the live part keeps its binder even when empty, so an event or an order that turns up mid-page appears in place */
+  const meth = methodsHtml(sk), finds = `${key ? recordHtml(key) : ''}${key ? ownHtml(sk, key) : ''}${soonHtml(sk)}`, live = liveHtml(sk, key);
+  if (!meth && !finds && !live) return '';
   const keyArg = esc((key || '').replace(/:/g, '|'));
-  if (!inner && !own && !live && !reached(sk, 'event') && !reached(sk, 'cond') && !reached(sk, 'commission')) return '';
-  return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${inner}<div class="dp-live" data-b="depthlive:${sk}:${keyArg}">${live}</div>${own}</div>`; };
+  return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${meth}<div class="dp-row">${finds}<span class="dp-live" data-b="depthlive:${sk}:${keyArg}">${live}</span></div></div>`; };
 UI.B = UI.B || {};
 UI.B.depthlive = (el, sk, k) => { const key = k ? k.replace(/\|/g, ':') : null, h = liveHtml(sk, key); if (el.dataset.sig !== h) { el.dataset.sig = h; el.innerHTML = h; } };
-
+/* a level-up that opens a mechanic: it arrives with the game's unlock moment (js/unlock_moment.js) */
+let dpSeen = { page: null, keys: new Set() };
+const unlockMoment = () => { try { if (typeof document === 'undefined') return; const page = UI.view, keys = new Set([...document.querySelectorAll('#view .depth [data-dpk]')].map(e => e.dataset.dpk));
+    if (page === dpSeen.page) { const fresh = [...keys].filter(k => !dpSeen.keys.has(k)); if (fresh.length) { requestAnimationFrame(() => { for (const k of fresh) { const e = document.querySelector(`#view .depth [data-dpk="${k}"]`); if (!e) continue; e.classList.remove('just-unlocked'); void e.offsetWidth; e.classList.add('just-unlocked'); setTimeout(() => e.isConnected && e.classList.remove('just-unlocked'), 2400); } }); DQ.sfx && DQ.sfx('unlock'); } }
+    dpSeen = { page, keys }; } catch (e) {} };
+DQ.depthUnlockMoment = unlockMoment;
 UI.DO = UI.DO || {};
 const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m) m.outerHTML = UI.depthBountiesHtml(); if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
@@ -713,7 +754,9 @@ if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, 
     return h.slice(0, at) + block + h.slice(at); } catch (e) { return h; } }; }
 /* pages that open with the skill's own header: Scholarship, Melee, Ranged and Magic */
 const HERO_SKILLS = new Set(['research', 'melee', 'ranged', 'magic']);
-if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') => { const h = sh0(sk, extra); if (!HERO_SKILLS.has(sk) || !D.DEPTH[sk]) return h; const i = h.lastIndexOf('</section>'); return i < 0 ? h : h.slice(0, i) + UI.depthBlock(sk, null, { cls: 'in-hero' }) + h.slice(i); }; }
+/* a "Next · Lv N" chip that names nothing (the next unlock is still locked content) is left out (owner, 29 Nov 2026) */
+if (UI.goalLine) { const g0 = UI.goalLine; UI.goalLine = sk => { const nx = UI.nextUnlock && UI.nextUnlock(sk); return nx && UI.unlockShort && !UI.unlockShort(nx) ? '' : g0(sk); }; }
+if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') => { let h = sh0(sk, extra).replace(/<button class="sh-next-btn"[^>]*><span class="sh-next-k">Next · Lv \d+<\/span><\/button>/, ''); if (!HERO_SKILLS.has(sk) || !D.DEPTH[sk]) return h; const i = h.lastIndexOf('</section>'); return i < 0 ? h : h.slice(0, i) + UI.depthBlock(sk, null, { cls: 'in-hero' }) + h.slice(i); }; }
 /* the farm: the seed you have chosen is the spot */
 const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed]) ? UI.seed : D.CROP[F.next] ? F.next : D.CROP[F.last] ? F.last : null; return c ? 'crop:' + c : null; };
 if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}</div>` + h.slice(at); }; }
@@ -727,7 +770,7 @@ UI.DO.depthbounties = () => { if (!DQ.modal || !bountySkills().length) return; D
 /* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
 const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined' || innerWidth <= 860) return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
 const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined' && bountySkills().length) { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthbounties" aria-label="Bounties">${ico('quest')}Bounties${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
-if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); farmPlace(); return r; }; }
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); farmPlace(); unlockMoment(); return r; }; }
 /* the header is redrawn on its own as the fight changes (js/combat_simple.js) */
 if (UI.updateCombatHeader) { const h0 = UI.updateCombatHeader; UI.updateCombatHeader = (...a) => { const r = h0(...a); combatButton(); return r; }; }
 

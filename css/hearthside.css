@@ -1859,66 +1859,59 @@ body>.modal.chest-moment{display:block;padding:0;z-index:260;background:radial-g
 @media (max-width:860px){.chest-moment .cm-title{font-size:24px}.chest-moment .cm-coins b{font-size:32px}.chest-moment .cm-find{font-size:13px}}
 html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:none}
 
-/* ---------- skill depth (js/depth.js; owner, 29 Nov 2026): each skill's own mechanics, shown once they open: methods,
-   a spot's weather or hour, spot events, records, rare and legendary finds, orders and your own spot. Flat tinted labels
-   for what you read, raised buttons for what you press (shape.css). Lines are 14px, labels 13px, nothing smaller. ---------- */
-.depth{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;padding:8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 9%,transparent);font-size:14px;line-height:1.3}
-.depth p{margin:0}
-#view .depth p,#view .depth .dp-bits>span,.modal .dp-pop p{font-size:14px;line-height:1.3}
-:is(.depth,.dp-pop) .dp-k{font-family:var(--f-ui);font-size:13px;color:var(--mute);white-space:nowrap}
+/* ---------- skill depth (js/depth.js; owner, 29 Nov 2026): each skill's own mechanics as small pictures with a few
+   words, shown once they open; the next one within reach as a dim locked slot. Raised buttons for what you press
+   (shape.css), flat tinted chips for what you read, the detail in passive tooltips. Labels 13px --f-ui. ---------- */
+.depth{display:flex;flex-direction:column;gap:6px;padding:6px 8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 9%,transparent)}
 :is(.depth,.dp-pop) .ic{width:16px!important;height:16px!important;flex:none}
-.dp-methods{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.dp-methods .dp-k{margin-right:2px}
-.dp-methods .dp-m{min-height:28px;padding:2px 8px;font-size:13px}
-.dp-mline{font-size:14px;color:var(--mute)}
-.dp-bits{display:flex;flex-direction:column;gap:3px}
-.dp-bits>span,.dp-cond,.dp-event,.dp-own.on{display:flex;align-items:flex-start;gap:6px;font-size:14px;color:var(--ink)}
-.dp-bits .ic,.dp-cond .ic,.dp-event .ic,.dp-own .ic{margin-top:1px}
-.dp-rare:not(.got){color:var(--mute)}
-.dp-rare.got{color:var(--brass-hi,#f4d69e)}
-.dp-leg{color:var(--mute)}.dp-leg.on{color:#d8c0ff}
-.dp-cond{color:var(--mute)}.dp-cond.on{color:var(--ink)}
-.dp-cond.on b{color:var(--brass-hi,#f4d69e);font-weight:600}
-.dp-live{display:flex;flex-direction:column;gap:6px}
-.dp-live:empty{display:none}
-.dp-event{padding:4px 8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 22%,transparent);color:var(--ink)}
-.dp-event b{color:var(--brass-hi,#f4d69e)}
-.dp-order{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 8px;padding:6px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.18)}
-.dp-order.dim{display:flex;gap:6px;color:var(--mute);background:none;padding:0}
-.dp-order.ready{background:color-mix(in srgb,var(--good) 16%,transparent)}
+.dp-methods{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
+.dp-m{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 10px 3px 7px;text-align:left}
+.dp-m>span{display:flex;flex-direction:column;line-height:1.05}
+.dp-m b{font:400 13px var(--f-ui)}
+.dp-m small{font:400 13px var(--f-ui);opacity:.78;white-space:nowrap}
+.dp-m.dp-soon{opacity:.55}
+.dp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dp-live{display:contents}
+.dp-chip{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:2px 8px 2px 4px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.2);font:400 13px var(--f-ui);color:var(--mute);cursor:help}
+.dp-chip b{font-weight:400;color:var(--ink)}
+.dp-chip .dp-ipic{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center}
+.dp-chip .dp-ipic img,.dp-order .dp-ipic img{width:32px;height:32px;image-rendering:pixelated}
+.dp-cpic{width:32px;height:32px;image-rendering:pixelated;filter:grayscale(.85) brightness(.75)}
+.dp-cond.on{background:color-mix(in srgb,var(--brass) 30%,rgba(0,0,0,.2))}
+.dp-cond.on .dp-cpic{filter:none}
+.dp-cond .dp-on{font-style:normal;color:var(--brass-hi,#f4d69e)}
+.dp-rare:not(.got) b{color:var(--mute)}
+.dp-rare.got{background:color-mix(in srgb,var(--brass) 22%,rgba(0,0,0,.2))}
+.dp-leg:not(.on):not(.got){opacity:.6}.dp-leg.on{background:color-mix(in srgb,#c8a0ff 26%,rgba(0,0,0,.2))}.dp-leg.on b{color:#e2d0ff}
+.dp-soon{opacity:.55;filter:grayscale(.6)}
+.dp-soon .dp-lk{width:13px!important;height:13px!important;margin-left:-8px;align-self:flex-end}
+.dp-event{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 10px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 34%,rgba(0,0,0,.2));font:400 13px var(--f-ui);color:var(--ink)}
+.dp-event b{font-weight:400;color:var(--brass-hi,#f4d69e)}
+.dp-order{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:3px 6px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.2);font:400 13px var(--f-ui);color:var(--ink)}
+.dp-order.ready{background:color-mix(in srgb,var(--good) 22%,rgba(0,0,0,.2))}
+.dp-order.idle{min-height:36px;opacity:.6}
 .dp-order .dp-face{width:32px;height:32px;image-rendering:pixelated}
-.dp-otxt{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;min-width:0}
-.dp-otxt small{flex-basis:100%;font-size:13px;color:var(--mute)}
-.dp-obtn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
-.dp-obtn .btn{min-height:28px;padding:2px 10px;font-size:13px}
-.dp-own{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dp-own small{font-size:13px;color:var(--mute)}
-.dp-own.on{color:var(--brass-hi,#f4d69e)}
-.dp-own .btn{min-height:28px;padding:2px 10px;font-size:13px}
-/* on an activity page, above the list of choices: method and the spot's finds on the left, what changes as you watch
-   (the hour, an event, an order) on the right; only the cards below scroll */
-.activity-choices>.depth.in-list{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;align-items:start;gap:4px 16px;margin:0 0 8px;padding:6px 8px}
-.depth.in-list>*{grid-column:1}
-.depth.in-list>.dp-live{grid-column:2;grid-row:1 / span 4}
-.depth.in-list .dp-bits{flex-direction:row;flex-wrap:wrap;gap:2px 14px}
+.dp-order .dp-ipic{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center}
+.dp-order .btn{min-height:30px;padding:2px 10px;font-size:13px}
+.dp-order .dp-new{padding:2px 8px}
+.dp-own.on{color:var(--brass-hi,#f4d69e);background:color-mix(in srgb,var(--brass) 22%,rgba(0,0,0,.2))}
+.btn.dp-own{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;font-size:13px}
+/* a mechanic that just opened arrives with the game's unlock moment (js/unlock_moment.js keyframes) */
+.depth .just-unlocked{animation:unlockPop .7s cubic-bezier(.3,1.5,.5,1) both,unlockGlow 2.2s ease-out both}
+html.calm .depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}
+@media (prefers-reduced-motion:reduce){.depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}}
+/* on an activity page: one band above the list of choices; only the cards below scroll */
+.activity-choices>.depth.in-list{flex:none;margin:0 0 8px}
 /* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page */
-.skillhero .depth.in-hero{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;padding:4px 8px}
-.skillhero .depth.in-hero .dp-order.dim{display:none}
-.skillhero .depth.in-hero .dp-live{flex:1 1 300px}
-.skillhero .depth.in-hero .dp-live:not(:has(*)){display:none}
-html.lw-1300 .skillhero .depth.in-hero .dp-mline,html.lw-1600 .skillhero .depth.in-hero .dp-mline,html.short .skillhero .depth.in-hero .dp-mline{display:none}
+.skillhero .depth.in-hero{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;padding:4px 8px}
 /* the farm: under the fields on desktop (js/depth.js moves it), so the farm scene keeps its height */
 .dp-farm{margin:6px 0 4px}
 .dp-farm .depth{margin:0}
-@media (min-width:861px){
-  .estate-land>.dp-farm{flex:none;margin:8px 0 0}
-  .dp-farm .depth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;padding:6px 8px}
-  .dp-farm .depth>*{grid-column:1}
-  .dp-farm .depth>.dp-live{grid-column:2;grid-row:1 / span 4}
-}
+@media (min-width:861px){.estate-land>.dp-farm{flex:none;margin:8px 0 0}.dp-farm .depth{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}}
 /* the farm on a phone fits one screen: the method buttons only, on one line */
-@media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px}.dp-farm .depth>:not(.dp-methods){display:none}.dp-farm .dp-methods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.dp-farm .dp-methods .dp-m{flex:none}
-  .activity-choices>.depth.in-list{grid-template-columns:minmax(0,1fr)}.depth.in-list>.dp-live{grid-column:1;grid-row:auto}}
+@media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px}.dp-farm .depth>:not(.dp-methods){display:none}.dp-farm .dp-methods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.dp-farm .dp-methods .dp-m{flex:none}}
+/* the left column of an activity page fills its height: the details panel takes the room under the scene */
+@media (min-width:861px){.workspace-focus>.activity-stage{height:100%}.workspace-focus>.activity-stage>.activity-scene{flex-grow:0}.workspace-focus>.activity-stage>.activity-caption{flex-grow:1}}
 /* the bounties pop-up from the combat header */
 .dp-cx{position:relative}
 .dp-cx .dp-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--good)}
