@@ -28,7 +28,7 @@ const ALIAS = { world: ['town', 'map'], village: ['town', 'projects'], shop: ['t
 /* a menu entry is "on" for its own pages and, for Skills, Combat's */
 const topOf = id => id === 'combat' ? 'skills' : id;
 const UTILITIES = { id: 'settings', name: 'Settings', pages: ['balance'] };
-const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], collection:['Collection','chest'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Skill levels', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'house'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['House', 'house'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Mastery', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
+const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], collection:['Collection','chest'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'house'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['House', 'house'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
 UI.hubOf = p => HUBS.find(h => h.pages.includes(p)) || (UTILITIES.pages.includes(p) ? UTILITIES : HUBS[0]);
 const lastIn = {};
 const hubDefault = h => {
@@ -76,9 +76,19 @@ UI.B.hubdot = (e, h) => {
   if (e.closest('.tnav')) { e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.tnav'), base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); return; }
   e.className = 'hubdot' + (n ? ' todo' : live ? ' live' : ''); UI.set(e, ''); const b = e.closest('.hub'); if (b) { const base = b.dataset.label || (b.dataset.label = b.getAttribute('aria-label')); b.setAttribute('aria-label', n ? `${base}, ${n} to do` : base); }
 };
+/* the Journal is four places (owner, 29 Nov 2026): Field guide, Museum (with Collection), Story and Records (skill
+   levels, with the mastery guilds and Achievements). Every old page id still opens; a group's second page shows as a small tab
+   beside its main one only while you are in that group, so the page bar stays one row. */
+const GROUP = { collection: 'museum', mastery: 'skillsummary', achievements: 'skillsummary' };
+UI.journalGroupOf = p => GROUP[p] || p;
 const subnav = () => {
   const h = UI.hubOf(UI.view), el = $('#subnav'); if (!el) return;
   if (h.pages.length === 1) { el.innerHTML = ''; return; }
+  if (h.id === 'journal') {
+    const main = UI.journalGroupOf(UI.view), tab = (p, cls = '') => `<button class="stab ${cls} ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || 'gear')}<span>${TAB[p]?.[0] || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`;
+    const html = ['bestiary', 'museum', 'journal', 'skillsummary'].map(p => tab(p, p === main ? 'group-on' : '') + (p === main ? Object.keys(GROUP).filter(k => GROUP[k] === p).map(k => tab(k, 'stab-sub')).join('') : '')).join('');
+    el.innerHTML = `<nav class="subnav journal" aria-label="Journal pages">${html}</nav>`; return;
+  }
   const pages = h.pages.filter(p => p !== 'arts' && ((innerWidth<=860 || !(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
   if(h.id==='skills'&&innerWidth>860){el.innerHTML='';return;}
   const tabs = pages.map(p => `<button class="stab ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || D.SK[p]?.id || 'gear')}<span>${TAB[p]?.[0] || D.SK[p]?.name || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`).join('');

@@ -531,3 +531,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   wrap sweep. Edited in place in AGENTS.md section 2.
 - 29 Nov 2026: cutscenes are one screen (owner: "they should be one screen, not clicking through 2 or 3"). Every line of a
   scene shows at once with any decision underneath; replaces click/Space to the next line. Edited in place in AGENTS.md section 5.
+- 29 Nov 2026: the Journal is four places (owner: "go with your picks"): Field guide, Museum (with Collection), Story,
+  Records (skill levels, guilds, achievements); boss trophies at the hearth open the Museum. Edited in place in AGENTS.md section 3.

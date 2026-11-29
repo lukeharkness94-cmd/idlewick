@@ -1825,3 +1825,7 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
   .modal .bell-row{grid-template-columns:auto minmax(0,1fr)} .modal .bell-row>.btn{grid-column:1/-1;justify-self:start}
   .modal .bell-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* Journal: four places, a group's second page as a smaller tab beside it (js/shell.js, owner 29 Nov 2026) */
+#subnav .subnav.journal .stab-sub{font-size:13px!important;padding:5px 10px!important;min-height:0!important;align-self:center}
+#subnav .subnav.journal .stab-sub :is(.ic,img,svg){width:18px!important;height:18px!important}

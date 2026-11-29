@@ -70,12 +70,12 @@ const { chromium } = require('playwright');
     assert.equal(room.spots.filter(k => k.startsWith('rack:')).length, 4, 'four slots on the rack'); assert.equal(room.more, '+3', 'the rest summarised');
     assert.match(room.tusk, /Grubnash’s tusk · beaten 27 Nov/); assert.match(room.old, /Old Tusk’s other tusk · beaten$/);
     const opens = [];
-    for (const [k, want] of [['trophy:grubnash', 'modal'], ['rack:more', 'character'], ['relic:star_shard', 'museum'], ['bed:acorn', 'beastmastery']]) {
+    for (const [k, want] of [['trophy:grubnash', 'museum'] /* boss wins live in the Museum's Trophy Hall (owner, 29 Nov 2026) */, ['rack:more', 'character'], ['relic:star_shard', 'museum'], ['bed:acorn', 'beastmastery']]) {
       await p.evaluate(() => { DQ.closeModal(); DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector(`.hearth-spot[data-spot="${k}"]`);
       await p.click(`.hearth-spot[data-spot="${k}"]`); await p.waitForTimeout(150);
       opens.push(await p.evaluate(w => w === 'modal' ? !!document.querySelector('.modal') : DQ.ui.view === w, want));
     }
-    assert.deepEqual(opens, [true, true, true, true], 'each keepsake opens its page (guide, backpack, museum, pen)');
+    assert.deepEqual(opens, [true, true, true, true], 'each keepsake opens its page (museum, backpack, museum, pen)');
     assert.equal(await p.evaluate(() => DQ.ui.museumSel), 'r:star_shard', 'the museum opens on that piece');
     await p.evaluate(() => DQ.closeModal());
 
