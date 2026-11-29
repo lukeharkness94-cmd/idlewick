@@ -1805,3 +1805,27 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 @media (min-width:861px){ #view .combat-d .encounter-arena>.side>.nm{max-width:calc(var(--hud-w) - 120px)} }
 /* where to fight: a creature tile's level and share on one line, tight */
 #view .cw-mon small{white-space:nowrap;letter-spacing:-.02em}
+/* ===== Text fit in pop-ups (scripts/audit-wrap.cjs now opens them too) ===== */
+/* field guide: an entry's name over its one-line description, each on its own line */
+.modal .gh,#view .gh{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center}
+.modal .gh>b,#view .gh>b{grid-column:-2;white-space:nowrap}
+.modal .gh>small,#view .gh>small{grid-column:-2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal .gh>.ic,#view .gh>.ic{grid-row:1/3}
+.modal .gladder li b,#view .gladder li b,.modal .gprog .mono{white-space:nowrap}
+.modal .gprog .mono{font-size:15px}
+/* combat equipment: the item's picture beside its words, the button across the bottom on phones; stat gains on one line */
+.modal .combat-gear-item :is(.up,.down){white-space:nowrap}
+.modal .combat-gear-slots .btn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){
+  .modal .combat-gear-item{display:grid!important;grid-template-columns:48px minmax(0,1fr);gap:6px 10px;align-items:start}
+  .modal .combat-gear-item>div{min-width:0!important}
+  .modal .combat-gear-item>.btn{grid-column:1/-1;max-width:none;justify-self:stretch}
+  .modal .combat-gear-item :is(b,small,.cmpline,.gear-purpose){white-space:normal}
+  .modal .ghead{flex-wrap:wrap}
+  .modal .ev-opts{display:grid!important;grid-template-columns:minmax(0,1fr)!important} .modal .btn.ev-opt{max-width:none;width:100%}
+  .modal .ghead small{white-space:normal}
+  .modal .event{grid-template-columns:minmax(0,1fr)} .modal .event>.ev-ic{display:none}
+  .modal .ghead .gtitle{min-width:100%}
+  .modal .bell-row{grid-template-columns:auto minmax(0,1fr)} .modal .bell-row>.btn{grid-column:1/-1;justify-self:start}
+  .modal .bell-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}

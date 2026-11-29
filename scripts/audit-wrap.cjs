@@ -56,6 +56,37 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900,1280x720,390x844').split
       for (const x of r.out) found.push({ size: `${w}x${h}`, page: page + (r.tab ? ':' + r.tab : ''), ...x });
       }
     }
+    /* pop-ups: a representative set, each opened the way the game opens it */
+    const POPS = [
+      ['welcome', "DQ.emit('welcome', { items: { log_normal: 40, raw_shrimp: 12 }, xp: { woodcutting: 1200, fishing: 300 }, coins: 120, kills: {}, levels: [] }, 3 * 3600e3)"],
+      ['world event', "DQ.makeAwayEvents({ items: {} }, 8 * 3600e3); DQ.closeModal(); DQ.go('activity'); DQ.ui.render(true); const ev = (DQ.S.inbox || [])[0]; ev && DQ.ui.DO.openevent(ev.id)"],
+      ['story', "DQ.openStory && DQ.openStory('opening_home', { replay: true })"],
+      ['combat gear', "DQ.go('combat'); DQ.ui.render(true); DQ.ui.DO.combatgear()"],
+      ['food plan', "DQ.go('combat'); DQ.ui.render(true); DQ.ui.DO.planfood(60)"],
+      ['choose goal', "DQ.go('overview'); DQ.ui.render(true); DQ.ui.DO.choosegoal()"],
+      ['egg ways', "DQ.ui.DO.eggways()"],
+      ['skill picker', "DQ.ui.DO.skillpicker && DQ.ui.DO.skillpicker()"],
+      ['perks', "DQ.go('fishing'); DQ.ui.render(true); DQ.ui.DO.perktrack('fishing')"],
+      ['help', "DQ.go('fishing'); DQ.ui.render(true); DQ.ui.DO.pagehelp && DQ.ui.DO.pagehelp()"],
+      ['recent activity', "DQ.openBell && DQ.openBell()"],
+      ['field guide', "DQ.go('bestiary'); DQ.ui.render(true); const b = document.querySelector('#view [data-do=\"guide\"]'); b && b.click()"],
+      ['sell junk', "DQ.give('troll_bone', 5); DQ.go('character'); DQ.ui.render(true); DQ.ui.DO.sellall && DQ.ui.DO.sellall()"]];
+    for (const [name, js] of POPS) {
+      const r = await p.evaluate(async js => { for (let i = 0; i < 8; i++) DQ.closeModal(); try { (0, eval)(js); } catch (e) { return { err: String(e).slice(0, 120) }; }
+        await new Promise(res => setTimeout(res, 350)); const m = document.querySelector('.modal'); if (!m) return { none: true };
+        const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > .05; };
+        const name = e => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+        const SENT = 'p, .es-line, blockquote, .story-line, .lead, .tip, .note, .desc, .lore, .blurb, .help-read, .ev-b p';
+        const out = [], seen = new Set();
+        for (const e of m.querySelectorAll('*')) { const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()); if (!own.length || !vis(e)) continue;
+          const text = e.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 48 || text.length < 2 || e.closest(SENT) || e.closest('svg, canvas, [aria-hidden="true"]')) continue;
+          const tops = new Set(); for (const n of own) { const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1) tops.add(Math.round(q.top / 4)); }
+          if (tops.size < 2) continue; const k = name(e) + '|' + text; if (seen.has(k)) continue; seen.add(k);
+          out.push({ text, el: name(e), box: name(e.closest('button, .chip, .tag, h2, h3, .panel') || e), lines: tops.size, font: Math.round(parseFloat(getComputedStyle(e).fontSize)), w: Math.round(e.getBoundingClientRect().width) }); }
+        for (let i = 0; i < 8; i++) DQ.closeModal(); return { out }; }, js);
+      if (r.err) found.push({ size: `${w}x${h}`, page: 'pop:' + name, text: 'could not open: ' + r.err, el: '', box: '', lines: 0, font: 0, w: 0 });
+      for (const x of r.out || []) found.push({ size: `${w}x${h}`, page: 'pop:' + name, ...x });
+    }
     await p.close();
   }
   await b.close();
