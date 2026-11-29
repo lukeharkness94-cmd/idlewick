@@ -54,7 +54,7 @@ const fitScene = sc => {
     /* at the hero's own 3x, standing on the ground line; the stage's frame crops the crown (a tree is taller than any stage) */
     const w = 64 * HERO_K, h = 100 * HERO_K; if (img.getAttribute('width') !== String(w)) { img.setAttribute('width', w); img.setAttribute('height', h);
       for (const [p, v] of [['width', w + 'px'], ['height', h + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }
-    img.dataset.snapped = 1; img.dataset.realScale = HERO_K; img.style.marginBottom = -(1 * HERO_K) + 'px'; return; } }
+    img.dataset.snapped = 1; img.dataset.realScale = HERO_K; const tb = boxOf(img); if (tb) img.style.marginBottom = -((tb.ch - 1 - tb.y1) * HERO_K) + 'px'; else img.addEventListener('load', () => { const b2 = boxOf(img); if (b2) img.style.marginBottom = -((b2.ch - 1 - b2.y1) * HERO_K) + 'px'; }, { once: true }); return; } }
   if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big) { img.src = big; delete img.dataset.realScale; } }
   const fitIt = () => Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
   let r = fitIt();

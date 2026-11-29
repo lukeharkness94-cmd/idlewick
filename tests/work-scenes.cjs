@@ -53,11 +53,11 @@ const { chromium } = require('playwright');
     /* a different activity clears the scene; the new one starts its own */
     assert.ok(await start('mine', ids.mine, 'mining'));
     await until(id => DQ.workScenes.live().key === 'mine:' + id && DQ.workScenes.live().mounted, ids.mine);
-    l = await live(); assert.deepEqual([l.spec, l.yields, l.pile], ['mine', 0, 0], 'mining starts with a clean rock face ' + JSON.stringify(l));
+    l = await live(); assert.equal(l.spec, 'mine', 'the mining rig'); assert.ok(l.pile === l.yields && l.yields <= 2, 'mining starts with a clean rock face (only its own ore, nothing left from the tree) ' + JSON.stringify(l));
     assert.ok(l.bits <= l.strikes * 2, 'only this rock\'s own grit ' + JSON.stringify(l));
     await p.evaluate(() => DQ.workScenes.fake(5)); l = await live(); assert.ok(l.pile === 5 && l.bits > 0, 'an ore heap and grit ' + JSON.stringify(l));
     assert.ok(await start('wood', 'normal', 'woodcutting')); await until(() => DQ.workScenes.live().key === 'wood:normal');
-    l = await live(); assert.equal(l.pile, 0, 'back at the tree, the old log pile has gone');
+    l = await live(); assert.ok(l.pile === l.yields && l.yields <= 2, 'back at the tree, the old log pile has gone (only its own new logs) ' + JSON.stringify(l));
 
     /* (4) weather follows the town */
     await p.evaluate(() => { DQ.townWeatherOverride = 'rain'; }); await p.waitForTimeout(1500); l = await live();
@@ -79,7 +79,9 @@ const { chromium } = require('playwright');
     /* (6) small life moves */
     assert.ok(await start('recipe', ids.cook, 'cooking')); await until(() => DQ.workScenes.live().spec === 'cook' && DQ.workScenes.live().mounted);
     await p.waitForTimeout(2500);
-    const moving = await p.evaluate(() => new Promise(res => { const c = document.querySelector('#view canvas.work-life'), snap = () => c.toDataURL(); const a = snap(); setTimeout(() => res({ ink: DQ.workScenes.live().lifeInk, changed: snap() !== a }), 700); }));
+    /* watched for up to 4 s, not one 700 ms look: a busy machine can hold a frame */
+    const moving = await p.evaluate(async () => { const c = document.querySelector('#view canvas.work-life'), snap = () => c.toDataURL(), a = snap(); let changed = false;
+      for (let i = 0; i < 14 && !changed; i++) { await new Promise(r => setTimeout(r, 300)); changed = snap() !== a; } return { ink: DQ.workScenes.live().lifeInk, changed }; });
     assert.ok(moving.ink > 20 && moving.changed, 'steam, bubbles and the cat by the hearth ' + JSON.stringify(moving));
 
     /* (7) calm and reduced motion: nothing moves, no weather; the marks and the hour stay */

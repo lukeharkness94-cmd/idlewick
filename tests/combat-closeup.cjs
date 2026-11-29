@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const fight = id => p.evaluate(async id => { for (let i = 0; i < 12; i++) DQ.closeModal(); const Q = DQ, m = Q.data.MON[id]; Q.S.towns[m.town] = { visited: true, boss: false }; Q.S.town = m.town;
       for (const sk of ['melee', 'defence', 'hitpoints']) for (let i = 0; i < 40; i++) Q.addXp(sk, 4000, { quiet: true });
-      Q.give('shrimp', 20); Q.openingCombatNeed = () => null; Q.fightSupplyNeed = () => null; Q.stopAct(true); Q.startAct('fight', id, { quiet: true }); if (Q.fight) Q.fight.tracking = 0; Q.go('combat'); Q.ui.render(true);
+      Q.give('shrimp', 20); Q.openingCombatNeed = () => null; Q.fightSupplyNeed = () => null; Q.paused = false; Q.stopAct(true); Q.startAct('fight', id, { quiet: true }); if (Q.fight) Q.fight.tracking = 0; Q.paused = true; /* the fight stays on the stage while it is measured (a strong hero wins in seconds on a busy machine) */ Q.go('combat'); Q.ui.render(true);
       const bound = () => { const fe = document.querySelector('#av-foe .cm-foe'); return fe && fe.dataset.creature === id && Q.combatMotion.foeShown && Q.combatMotion.foeShown(); };
       for (let i = 0; i < 80 && !bound(); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 200));
       const a = document.querySelector('#view .encounter-arena'); return { fight: Q.fight && Q.fight.id, close: a.classList.contains('cx-close'), k: +getComputedStyle(a).getPropertyValue('--k'), hero: document.querySelector('#av-you .cm-hero').getBoundingClientRect().height }; }, id);

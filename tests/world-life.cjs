@@ -20,10 +20,10 @@ await p.evaluate(()=>{DQ.worldState.result=null;DQ.worldFire('raid');DQ.worldCho
 const dmg=await p.locator('.damaged-row [data-do="repair"]').count();assert.ok(dmg>=2&&dmg<=3,'damaged buildings listed');
 for(let i=0;i<dmg;i++){await p.locator('.damaged-row [data-do="repair"]').first().click();await p.waitForTimeout(150);}assert.equal(await p.locator('.damaged-row').count(),0,'all repaired');assert.equal(await p.evaluate(()=>Object.keys(DQ.S.damaged).length),0);
 /* an event fight: chosen in the scene it starts the fight, a pill shows it under way, the win resolves it */
-await p.evaluate(()=>{DQ.worldState.result=null;DQ.worldFire('bandits');});await p.locator('.world-moment [data-do="decide"][data-b="fight"]').click();await p.waitForTimeout(300);
-assert.equal(await p.locator('.modal').count(),0,'the scene closes for the fight');assert.equal(await p.locator('#worldcard .wc-pill').count(),1,'a pill shows it under way');
+await p.evaluate(()=>{DQ.worldState.result=null;DQ.worldFire('bandits');DQ.paused=true;});await p.locator('.world-moment [data-do="decide"][data-b="fight"]').click();await p.waitForTimeout(300);await p.evaluate(()=>DQ.emit('ui'));
+assert.equal(await p.locator('.modal').count(),0,'the scene closes for the fight');await p.waitForFunction(()=>document.querySelectorAll('#worldcard .wc-pill').length===1,null,{timeout:8000}).catch(()=>{});assert.equal(await p.locator('#worldcard .wc-pill').count(),1,'a pill shows it under way');
 assert.equal(await p.evaluate(()=>DQ.ui.view),'combat');assert.equal(await p.evaluate(()=>DQ.act&&DQ.act.id),'ev_bandits');
-await p.evaluate(()=>{for(let i=0;i<600&&DQ.worldState.active;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);});await p.waitForTimeout(300);
+await p.evaluate(()=>{for(let i=0;i<600&&DQ.worldState.active;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);DQ.paused=false;});await p.waitForTimeout(300);
 assert.equal(await p.evaluate(()=>!!DQ.worldState.active),false,'the fight settled the event');assert.ok(await p.evaluate(()=>DQ.S.journal.some(e=>/Bandits on the road/.test(e.text))));
 /* museum and tower pages; a rumoured recipe is ??? and a learned one is makeable */
 await p.evaluate(()=>{DQ.stopAct(true);DQ.worldState.result=null;DQ.go('museum');});await p.waitForTimeout(400);await close();
