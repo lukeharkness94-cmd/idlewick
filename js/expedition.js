@@ -15,13 +15,13 @@ const rateCache = { key: '', at: 0, res: null };
 const dryRun = monId => {
   const snap = JSON.stringify(S()), act = Q.act, fight = Q.fight, hist = JSON.stringify(Q.hist), awayDone = Q.awayDone, res = { eaten: 0, ms: 0, died: false };
   Q.forecasting = true; const orig = Q.S; /* run on a copy and put the original object back: code that holds the save by reference stays valid */
-  try {
+  try { (Q.ownDice || ((w, f) => f()))('food|' + monId, () => { /* its own dice: never the game's (plan.js) */
     Q.S = JSON.parse(snap); Q.S.queue = []; Q.S.settings.autoEat = true;
     const carried = (Q.foods ? Q.foods() : []); for (const f of (carried.length ? carried : ['shrimp'])) if (D.ITEMS[f]) Q.S.inv[f] = (Q.S.inv[f] || 0) + 999;
     Q.S.hp = Q.maxHp(); Q.fxDirty(); Q.act = null; Q.fight = null;
     if (!Q.startAct('fight', monId, { quiet: true })) { res.blocked = true; } else {
       while (res.ms < 10 * 60000) { const sum = Q.simulate(5000); res.ms += 5000; res.eaten += sum.eaten || 0; if (sum.died) { res.died = true; break; } if (!Q.act) break; } }
-  } finally { Q.S = orig; Q.act = act; Q.fight = fight; Q.hist = JSON.parse(hist); Q.forecasting = false; Q.awayDone = awayDone; Q.fxDirty(); }
+  }); } finally { Q.S = orig; Q.act = act; Q.fight = fight; Q.hist = JSON.parse(hist); Q.forecasting = false; Q.awayDone = awayDone; Q.fxDirty(); }
   return res;
 };
 Q.expedition = () => {

@@ -133,13 +133,28 @@ DQ.supplyInfo = a => {
 };
 
 /* ---------- Battle forecast: a quick dry run against a monster, then everything is put back ---------- */
+/* Dry runs roll their own dice (29 Nov 2026). A forecast or a food estimate simulates fights on a copy of the save; if it
+   drew from the game's random numbers, asking for odds mid-fight would shift the real fight's next roll (polish-purity
+   caught the Food panel's estimate doing exactly that). The dice are seeded by the situation (what is asked, and the
+   save without its settings and what you have seen, so Reduce effects or a first-find record never changes the odds)
+   and by how often that exact situation has been asked about, so a repeat is a fresh sample and the n-th ask always
+   gives the same answer. Call it before the dry run swaps in its copy of the save. */
+const ASKED = new Map();
+DQ.ownDice = (what, fn) => {
+  const snap = JSON.stringify(Object.assign({}, S(), { settings: null, seen: null, lastSeen: null }));
+  let h = 7; for (const s of [what, snap]) for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483645;
+  const n = ASKED.get(h) || 0; if (ASKED.size > 256) ASKED.clear(); ASKED.set(h, n + 1);
+  let seed = (h + n * 7919) % 2147483645 + 1; const R0 = Math.random;
+  Math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  try { return fn(); } finally { Math.random = R0; }
+};
 DQ.forecast = (monId, gearId) => {
   const snap = JSON.stringify(S()), act = DQ.act, fight = DQ.fight, hist = JSON.stringify(DQ.hist), m = D.MON[monId];
   if (!m || m.town !== S().town) return null;
   if (gearId && (!DQ.have(gearId) || !DQ.canEquip(gearId).ok || D.ITEMS[gearId].slot === 'ammo')) return null;
   const awayDone = DQ.awayDone;
   DQ.forecasting = true; const res = { trials: 24, wins: 0, deaths: 0, ms: 0, eaten: 0 };
-  try {
+  try { DQ.ownDice('forecast|' + monId + '|' + (gearId || ''), () => {
     for (let t = 0; t < res.trials; t++) {
       DQ.S = JSON.parse(snap); DQ.S.queue = [];
       if (gearId) DQ.equipItem(gearId);
@@ -149,7 +164,7 @@ DQ.forecast = (monId, gearId) => {
       while (ms < 20 * 60000) { const sum = DQ.simulate(4000); ms += 4000; eaten += sum.eaten || 0; if (sum.died || !DQ.act) { died = !!sum.died; break; } if (DQ.S.stats.kill > k0) break; }
       if (DQ.S.stats.kill > k0) { res.wins++; res.ms += ms; res.eaten += eaten; } else res.deaths++;
     }
-  } finally { DQ.S = JSON.parse(snap); DQ.act = act; DQ.fight = fight; DQ.hist = JSON.parse(hist); DQ.forecasting = false; DQ.awayDone = awayDone; DQ.fxDirty(); }
+  }); } finally { DQ.S = JSON.parse(snap); DQ.act = act; DQ.fight = fight; DQ.hist = JSON.parse(hist); DQ.forecasting = false; DQ.awayDone = awayDone; DQ.fxDirty(); }
   res.winRate = res.wins / res.trials; res.avgMs = res.wins ? res.ms / res.wins : null; res.foodPerKill = res.wins ? res.eaten / res.wins : null;
   return res;
 };

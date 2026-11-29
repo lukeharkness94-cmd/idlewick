@@ -46,8 +46,9 @@ const AUDIO_POLISH = ['function weighted()', 'function pokeSounds()', 'function 
    and how often they draw follows what is on screen and whether things move, so it may differ between the runs */
 const COSMETIC = new Set(['audio.js', 'fx.js', 'feel.js', 'finish.js', 'motion.js', 'personality.js', 'town_walkers.js', 'town_life.js', 'work_scenes.js', 'strike_sync.js', 'scene_motion.js',
   'combat_motion.js', 'shell.js', 'ui_feel.js', 'hearth.js', 'pet_stroke.js', 'restoration_fx.js', 'purchase_feedback.js', 'player_feedback.js', 'backdrop.js', 'intro.js', 'opening_art.js', 'ranch.js', 'farm_scene.js', 'quest_pictures.js', 'touches.js',
-  /* and single presentation lines in files that also hold game code: ui_extra.js's flying reward icons */
-  'ui_extra.js:218']);
+  /* and single presentation lines in files that also hold game code: ui_extra.js's flying reward icons (found by their
+     text, so an edit above them does not move the line out from under the list) */
+  'ui_extra.js:' + (fs.readFileSync(path.join(__dirname, '../js/ui_extra.js'), 'utf8').split('\n').findIndex(l => l.includes('up = -60 - Math.random()')) + 1)]);
 const OPT_INS = ['reveals', 'time', 'mood', 'hearth', 'transitions', 'intro'];
 
 const diffPaths = (a, b, at = '', out = []) => {
