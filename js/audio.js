@@ -1078,6 +1078,31 @@ DQ.musicPeak = async ({ id = 'willowbrook', variant = 'day', season = null, laye
   for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; sq += x * x; n++; } }
   return { peak: pk, dbfs: pk > 0 ? 20 * Math.log10(pk) : -Infinity, rms: Math.sqrt(sq / n), bpm: th.bpm, key: th.key, seconds: t };
 };
+/* Measure a worst-case stack on the whole mixer (tests/polish-peaks.cjs, polish stage 8): several effects at once on
+   the effects bus, a town's hour bell on the ambience bus and, if asked, the first bars of a theme on the music bus,
+   rendered together into one OfflineAudioContext through the mixer's own gain staging at full volume (effects .8,
+   ambience .6 of ambVol, music .45, master 1) with their reverbs, seeded generators standing in for Math.random. The
+   peak and RMS of the master bus come back. Nothing is heard and the live mixer is untouched. */
+DQ.mixPeak = async ({ sfx = [], bell = null, music = null, amb = .45, seconds = 5 } = {}) => {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return null;
+  const sr = 44100, off = new OAC(2, Math.ceil(sr * seconds), sr), R0 = Math.random;
+  const keep = [ctx, master, sfxG, sverb, musG, verb, tape, theme, bar, bus, forceLayer, ambG, aVerb, verbBuf];
+  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gain = (v, to) => { const g = off.createGain(); g.gain.value = v; g.connect(to); return g; };
+  const m = gain(1, off.destination), g = gain(.8, m), mg = gain(.45, m), ag = gain(amb * .6, m);
+  const len = sr * 2.6, buf = off.createBuffer(2, len, sr); for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
+  const verbOf = (v, to) => { const cv = off.createConvolver(); cv.buffer = buf; cv.connect(gain(v, to)); return cv; };
+  try { Math.random = rnd; ctx = off; master = m; sfxG = g; sverb = verbOf(.32, g); musG = mg; verb = verbOf(.7, mg); tape = null; ambG = ag; aVerb = null; verbBuf = buf;
+    if (music && MUS[music.id]) { const mood = DQ.MOOD && ((music.variant && music.variant !== 'day') || music.season) ? { variant: music.variant || 'day', season: music.season || null } : null;
+      theme = build(music.id, mood); bar = 0; forceLayer = music.layer == null ? 'all' : music.layer; bus = mkBus(theme, 0, 0); let t = .05; for (let i = 0; i < (music.bars || 2); i++) { t += playBar(t); bar++; } }
+    for (const n of sfx) if (SFX[n]) SFX[n]();
+    if (bell) { const plan = DQ.bellPlan(bell.town || 'willowbrook', bell.hour == null ? 12 : bell.hour), lp = bandOf('lowpass', plan.lp, .5), wet = gainOf(plan.wet);
+      lp.connect(ambG); lp.connect(wet); wet.connect(ambVerb()); BELL[plan.kind](lp, .05, plan); }
+  } finally { Math.random = R0; [ctx, master, sfxG, sverb, musG, verb, tape, theme, bar, bus, forceLayer, ambG, aVerb, verbBuf] = keep; }
+  const out = await off.startRendering(); let pk = 0, sq = 0, n = 0;
+  for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; sq += x * x; n++; } }
+  return { peak: pk, dbfs: pk > 0 ? 20 * Math.log10(pk) : -Infinity, rms: Math.sqrt(sq / n) };
+};
 DQ.on('act', () => { if (ctx) musicTick(); applyVolumes(); });
 DQ.on('encounter', () => { if (ctx) musicTick(); });
 document.addEventListener('visibilitychange', () => { if (ctx) { if (document.hidden) ctx.suspend(); else ctx.resume(); } });

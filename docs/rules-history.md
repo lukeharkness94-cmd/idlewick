@@ -482,3 +482,9 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   large boss comes do we have him appear small again like currently"): ordinary creatures up to 2.4 m are fought one
   whole step larger with a higher floor for small creatures; bosses, mini-bosses, tower floors and taller creatures keep
   the wide stage. Edited in place in AGENTS.md section 3 (Combat page).
+- 29 Nov 2026 (owner, polish stage 8, "proof"; all eight stages approved): the polish pass is proved, not assumed:
+  tests/polish-purity.cjs (same save and game rolls with every stage on or off, no polish Math.random, forecasts and
+  sims unchanged), tests/polish-frame.cjs (frame cost table in docs/polish-pass.md), tests/polish-peaks.cjs (every
+  polish sound and the worst-case mixer stack below -1 dBFS) and tests/polish-calm.cjs (nothing of the polish moves
+  or keeps the frame clock under calm or reduced motion). Under Reduce effects life.js and pokes.js now let the clock go
+  once their pictures stand still. Named in the Polish pass rule (AGENTS.md section 2) and section 6.

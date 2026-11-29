@@ -200,3 +200,66 @@ rules each stage adds; docs/rules-history.md has the decision.
   keepsakes takes about 1 ms, and up to about 25 ms on the rare call after a field-guide entry has just been finished
   (the pages are cached on the set of finished things; a recipe is checked directly, because building a whole recipe
   topic of the guide took up to 0.4 s). Not checked here: how it looks on real displays and to a player over weeks.
+- Stage 8, proof (29 Nov 2026; "Check like a sceptic"): four tests that prove the pass is cosmetic, cheap, quiet and
+  still, and adds nothing to the game. `tests/polish-purity.cjs`: one mid-game save (Hero ~40 in Mossbarrow before Old
+  Tusk, Woodcutting two logs short of 25, a quest ready, a letter waiting, yesterday's day not yet counted) plays the
+  same script twice in headless Chromium on a fixed clock (Playwright's clock, advanced only by the script): every
+  polish stage forced on (the opt-ins reveals, time, mood, hearth, transitions, intro), then all of them off with
+  Reduce effects and prefers-reduced-motion. The script works oak across the milestone, finds a diamond, sells, equips,
+  swaps and unequips, banks, reads and hands in a quest, fights a boar to a kill and Old Tusk to the end (his music
+  rose through layers 0 to 3), pokes everything on Home and the Village's bell post, opens a letter, the map, the shop
+  (and buys), the field guide, arrives in Saltmere for the first time, runs a forecast and an hour away. Math.random is
+  replaced by a seeded generator per call site (the line that drew, skipping util.js's rnd/pick/chance), so a
+  particle's or a sound's draw cannot shift a game roll. Results: the save (about 13.9 kB) and the stored save are
+  byte-identical apart from `seen.days` (stage 5's record: `{ last: '2026-11-29', n: 12 }` with the stage on,
+  yesterday's `n: 11` with it off) and `settings.reduceFx` (the switch the test turns on); the game's 25,991 rolls at
+  25 call sites (engine, systems, adventures, skill perks, beast capture, world events) are the same number and end in
+  the same state; no polish file and no polish section of audio.js ever called Math.random (each call's stack is
+  checked; the page is loaded from index.html so stacks name their files); the forecast is the same; presentation
+  files drew differently, as expected (audio.js 2,204,288 / 1,805,248 sound-texture draws, town_walkers.js 1,112 / 0,
+  fx.js 126 / 17, town_life.js 21 / 0, ui_extra.js's flying icons 12 / 0, shell.js 398 / 398). The ON run really
+  played: 5 titles, 3 sales and 2 finds answered, 27 flights and 28 glides, 5 kinds of poke, a day counted, an
+  arrival titled, 1,562 frames of life. In Node, six hours of scripts/sim-economy.cjs's engine with seeded random
+  (47,928 rolls) end in the same save with and without the polish rules files loaded. `tests/polish-frame.cjs`: each
+  screen in its own page, ON against OFF (opt-ins off and every polish frame subscriber skipped, so the rest of the
+  game runs as in ON), 3 s after 1.5 s to settle, headless Chromium, software raster, 1920 x 1080, a new hero with
+  granted levels (performance.now is 0.1 ms coarse in this browser):
+
+  | screen | polish's own work, ms a frame (p50 / p95 / max) | frame clock, all subscribers, p95 ms (on / off) | main thread ms a frame (on / off) | frames a second (on / off) |
+  | --- | --- | --- | --- | --- |
+  | Home, town | 0.1 / 0.2 / 0.8 | 0.6 / 0.5 | 3.9 / 4.7 | 56 / 41 |
+  | Home, hearth | 0.0 / 0.0 / 0.0 (stage 7 draws inside the hearth's own subscriber) | 0.4 / 0.3 | 3.8 / 4.6 | 58 / 46 |
+  | work scene (Woodcutting) | 0.0 / 0.0 / 0.6 | 0.5 / 0.3 | 8.6 / 7.6 | 57 / 57 |
+  | fight (goblin) | 0.0 / 0.0 / 0.0 | 5.1 / 4.2 | 11.3 / 10.3 | 50 / 52 |
+  | boss fight (Grubnash) | 0.0 / 0.0 / 0.0 | 3.1 / 4.0 | 7.5 / 8.2 | 57 / 55 |
+  | map | 0.2 / 0.5 / 2.4 | 0.5 / 0.1 | 17.4 / 17.0 | 45 / 46 |
+  | shop | 0.1 / 0.1 / 0.3 | 0.2 / 0.1 | 1.9 / 2.8 | 60 / 60 |
+  | quests | 0.0 / 0.2 / 1.3 | 0.2 / 0.1 | 2.7 / 2.4 | 60 / 60 |
+  | field guide | 0.0 / 0.1 / 0.3 | 0.1 / 0.1 | 1.9 / 2.7 | 60 / 60 |
+
+  The budget asserted is 4 ms at p95 for polish's own work. The main thread's differences are within the noise of a
+  shared machine (OFF is sometimes the slower). No frame subscriber, polish or not, searched the whole page on every
+  frame; life.js looks the page over on its rescans (about 0.01 a frame, every `T.rescan` seconds and after a redraw).
+  `tests/polish-peaks.cjs`: every polish sound rendered offline at full volume: stage 1's weighted sounds -26.1 to
+  -12.7 dBFS (killblow the loudest), stage 2's pokes -27.3 to -14.7 (the fire), stage 3's material landings and the
+  travel sound -37.9 to -21.3 (the sounds' own texture moves a peak by up to a dB or two between renders), stage 5's time sounds -23.3 to -17.2; stage 6's music: regions by day -18.4 to -11.0 and
+  by night -20.2 to -13.6, the title -15.9, the season touches -11.0 to -10.6, the boss layers -12.9, -12.4, -13.0,
+  -13.0, the cadence -11.9, an ordinary fight -12.5. The worst case on the whole mixer (`DQ.mixPeak`, test-only): the
+  99 milestone chord, the biggest sale, a crit and Willowbrook's bell post struck at once peak at -13.5 dBFS (their
+  peaks summed would be -4.7: they do not line up), -12.3 with the noon bell on the ambience bus, and -11.0 over the
+  boss theme at its fullest; the master bus stays below -1 dBFS without a limiter. `tests/polish-calm.cjs`: every page
+  of every hub and two pop-ups, with each page's polish moments set off (a milestone, a find, a sale, equip and
+  unequip, bank moves, a day's and an arrival's title, every poke in view), once under Reduce effects and once under
+  prefers-reduced-motion: no polish animation runs (Element.animate tagged by the file that called it, the polish
+  keyframes, anything moving inside a polish element), no polish frame subscriber keeps the clock running, and the
+  moments still answered (44 titles, 40 of them still, 87 sounds). The proof found and fixed: under Reduce effects
+  life.js kept its frame subscriber after its one resting frame, and pokes.js kept following town scenes every frame
+  though nothing walks, so the clock never stopped on Home, the Village, Quests, the shop, the map or the guide; both now
+  let go (a redraw, a pop-up, a resize or a poke wakes them). And the stage 1-5 tests' Math.random checks looked for
+  `/js/<file>.js` in stacks of the packaged page, whose stacks name only line numbers, so they could never fail; they
+  now load index.html and look at the code that drew (the first frame past util.js's helpers, or a chain of audio.js
+  calls through the stage's own sounds), since a game draw made under a polish wrapper (every game sound passes
+  through weight.js's DQ.sfx) is the game's own. Not proven here: how any of it looks and sounds on real displays, GPUs, speakers and ears, at
+  120 Hz, and whether it feels right over weeks of play; frame costs on a real GPU (these are software raster on a busy
+  machine, so the absolute numbers are high and noisy); audio rendered offline equals what a browser's live mixer
+  plays (the live context's scheduling, the hush and the reading dip are not in the offline stack).

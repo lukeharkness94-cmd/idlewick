@@ -288,7 +288,7 @@ const frame = dt => {
   if (!parts.size) { on = false; return false; }
   if (g === 'off') return;
   const still = g === 'still' || !life.enabled, t = now(); writes = 0;
-  if (still && stilled) return; /* one resting frame, then nothing moves */
+  if (still && stilled) { on = false; return false; } /* one resting frame, then nothing moves and the clock is let go (a redraw or a pop-up scans again) */
   for (const p of parts.values()) if (onScreen(p.el) || still) { try { p.tick(t, still); } catch (e) { console.error('life', e); } }
   stilled = still;
   const ms = performance.now() - t0, st = life.stats; st.frames++; st.busyMs += ms; st.maxMs = Math.max(st.maxMs, ms); st.writes += writes; st.last.push(+ms.toFixed(3)); if (st.last.length > 240) st.last.shift();
@@ -299,7 +299,7 @@ life.scan = scan; life.react = reactTo; life.keeperUrl = keeperUrl;
 life.debug = () => { const ps = [...parts.values()], m = ps.find(p => p.kind === 'map'), g = ps.find(p => p.kind === 'guide'), k = ps.find(p => p.kind === 'keeper');
   return { map: m ? { smoke: m.plan.smoke.map(s => s.id), chimneys: m.chimneys, boats: m.boats } : null, keeper: k ? { town: k.town, fit: k.fit } : null,
     portraits: ps.filter(p => p.kind === 'portrait').map(p => ({ folk: p.folk, mood: p.mood })), guide: g ? { mode: g.mode } : null, shelf: ps.filter(p => p.kind === 'shelf').map(p => p.n) }; };
-life.rest = () => { stilled = false; };
+life.rest = () => { stilled = false; if (parts.size) wake(); };
 const render0 = UI.render; UI.render = (...a) => { const r = render0(...a); stilled = false; setTimeout(scan, 0); return r; };
 if (DQ.openStory) { const o = DQ.openStory; DQ.openStory = (...a) => { const r = o(...a); setTimeout(scan, 0); return r; }; }
 if (DQ.modal) { const m = DQ.modal; DQ.modal = (...a) => { const r = m(...a); setTimeout(scan, 0); return r; }; }

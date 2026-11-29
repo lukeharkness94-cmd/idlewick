@@ -84,7 +84,9 @@ const { harness } = require('./engine-harness.cjs');
 
 /* ---------------- Browser ---------------- */
 const { chromium } = require('playwright');
-const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
+/* index.html (the source of Play Idlewick.html) keeps each script its own file, so a stack names the file that drew
+   (polish stage 8: the packaged page's stacks name only line numbers, and the check below would never match) */
+const URL = new globalThis.URL('index.html', process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/').href;
 const AUDIO = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8').split('\n');
 const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1, AUDIO.findIndex((l, i) => i > 0 && l.startsWith('  return out;')) + 1];
 
@@ -98,7 +100,7 @@ const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1,
       for (let i = 0; i < 12; i++) DQ.closeModal(); const S = DQ.S; S.settings.storyScenes = false; S.settings.notify = false; S.tut.hidden = true; S.tut.prepareCombat = false;
       Object.assign(S.settings, { sfx: true, muted: false, vol: 1, masterVol: 1 }); DQ.audioInit(); DQ.paused = true;
       /* every call of the game's random roll is recorded with where it came from */
-      const r0 = Math.random; window.__rng = []; Math.random = function () { const s = new Error().stack || ''; const own = /\/js\/weight(_rules)?\.js/.test(s) || s.split('\n').some(f => { const m = f.match(/\/js\/audio\.js:(\d+)/); return m && +m[1] >= lo && +m[1] <= hi; }); if (own) window.__rng.push(s); return r0(); };
+      const r0 = Math.random; window.__rng = []; Math.random = function () { /* the code that drew: the first frame past util.js's helpers (a game draw made under a polish wrapper, such as a game sound passing through weight.js's DQ.sfx, is the game's own), or a chain of audio.js calls that passes through the stage's own sound section (polish stage 8) */ const s = new Error().stack || ''; const fr = s.split('\n').slice(2).filter(l => !/\/js\/util\.js/.test(l)), first = fr[0] || '', run = []; for (const l of fr) { if (!/\/js\/audio\.js:/.test(l)) break; run.push(l); } const own = /\/js\/weight(_rules)?\.js/.test(first) || run.some(f => { const m = f.match(/\/js\/audio\.js:(\d+)/); return m && +m[1] >= lo && +m[1] <= hi; }); if (own) window.__rng.push(s); return r0(); };
       window.__snap = () => JSON.stringify(DQ.S);
     }, WEIGHTED);
     const W = () => p.evaluate(() => ({ stats: JSON.parse(JSON.stringify(DQ.weight.stats)), showing: DQ.weight.showing(), queued: DQ.weight.queued(), n: document.querySelectorAll('.lw-moment').length }));

@@ -176,7 +176,7 @@ const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.class
   const TL = { img, cv, x: cv.getContext('2d'), W, H: H2, town, kind, bellAt: -1e9, bellStill: false, feathers: [], walkers: new Map(), animals: new Map(), key: '' };
   TL.bell = mkBtn('lw-poke-bell', 'bell', label); TL.bell.dataset.b = town; cv.after(TL.bell);
   /* the picture's geometry is read again only when it is resized (no layout read in the frame loop) */
-  if (window.ResizeObserver) { TL.ro = new ResizeObserver(() => { TL.G = null; }); TL.ro.observe(img); TL.ro.observe(img.parentElement); }
+  if (window.ResizeObserver) { TL.ro = new ResizeObserver(() => { TL.G = null; kick(followTowns); }); TL.ro.observe(img); TL.ro.observe(img.parentElement); }
   towns.set(img, TL); TL.G = geom(TL); fitCanvas(TL, TL.G); drawTown(TL); kick(followTowns); };
 const dropTown = TL => { TL.ro && TL.ro.disconnect(); TL.cv.remove(); TL.bell.remove(); for (const b of TL.walkers.values()) b.remove(); for (const b of TL.animals.values()) b.remove(); for (const s of TL.says || []) s.el.remove(); towns.delete(TL.img); };
 const walkerLayer = TL => (Q.townWalkersLayers ? Q.townWalkersLayers() : []).find(L => L.img === TL.img);
@@ -207,7 +207,9 @@ function followTowns() {
     const key = P.bellTilt(t - TL.bellAt, TL.bellStill) + '|' + TL.feathers.map(f => Math.floor((t - f.at) * 30)).join(',');
     if (key !== TL.key) { TL.key = key; drawTown(TL); }
   }
-  return towns.size > 0;
+  /* under Reduce effects nothing walks, so one pass places everything and the clock is let go (a resize, a new scene or
+     a poke follows again) */
+  return towns.size > 0 && !calm();
 }
 const townOf = el => { const img = el && el.parentElement && el.parentElement.querySelector(':scope > img.scene[data-town]'); return img && towns.get(img); };
 handlers.bell = el => { const TL = townOf(el); if (!TL) return; answer('bell', o => { TL.bellAt = sec(); TL.bellStill = o.still; TL.key = ''; drawTown(TL); if (o.sound) play('poke_bell_' + TL.kind); kick(followTowns); }); };

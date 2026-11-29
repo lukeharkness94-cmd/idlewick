@@ -92,7 +92,9 @@ const { harness } = require('./engine-harness.cjs');
 
 /* ---------------- Browser ---------------- */
 const { chromium } = require('playwright');
-const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
+/* index.html (the source of Play Idlewick.html) keeps each script its own file, so a stack names the file that drew
+   (polish stage 8: the packaged page's stacks name only line numbers, and the check below would never match) */
+const URL = new globalThis.URL('index.html', process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/').href;
 const SHOTS = process.env.POKE_SHOTS || ''; /* a folder for screenshots mid-answer (never in the repo) */
 const AUDIO = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8').split('\n');
 const POKED = [AUDIO.findIndex(l => l.startsWith('function pokeSounds()')) + 1, AUDIO.findIndex((l, i) => i > AUDIO.findIndex(m => m.startsWith('function pokeSounds()')) && l.startsWith('  return out;')) + 1];
@@ -108,7 +110,7 @@ const start = async (b, w, h, o = {}) => {
     if (full) { for (const s of D.SKILLS) { S.unlocked[s.id] = true; S.xp[s.id] = D.XPF[40]; } for (const c of D.CROPS) DQ.give('seed_' + c.id, 5); DQ.plant(0, D.CROPS[0].id, { quiet: true });
       DQ.awardPet('biscuit', { hatched: true }); DQ.awardPet('cinder', { hatched: true }); for (let i = 0; i < 12; i++) DQ.closeModal(); }
     /* every call of the game's random roll is recorded with where it came from */
-    const r0 = Math.random; window.__rng = []; Math.random = function () { const s = new Error().stack || ''; const own = /\/js\/poke(s|_rules)\.js/.test(s) || s.split('\n').some(f => { const m = f.match(/\/js\/audio\.js:(\d+)/); return m && +m[1] >= lo && +m[1] <= hi; }); if (own) window.__rng.push(s); return r0(); };
+    const r0 = Math.random; window.__rng = []; Math.random = function () { /* the code that drew: the first frame past util.js's helpers (a game draw made under a polish wrapper, such as a game sound passing through weight.js's DQ.sfx, is the game's own), or a chain of audio.js calls that passes through the stage's own sound section (polish stage 8) */ const s = new Error().stack || ''; const fr = s.split('\n').slice(2).filter(l => !/\/js\/util\.js/.test(l)), first = fr[0] || '', run = []; for (const l of fr) { if (!/\/js\/audio\.js:/.test(l)) break; run.push(l); } const own = /\/js\/poke(s|_rules)\.js/.test(first) || run.some(f => { const m = f.match(/\/js\/audio\.js:(\d+)/); return m && +m[1] >= lo && +m[1] <= hi; }); if (own) window.__rng.push(s); return r0(); };
     window.__snap = () => JSON.stringify(DQ.S);
     DQ.go('overview'); DQ.ui.render(true); }, [...POKED, !!o.full]);
   await p.waitForFunction(() => DQ.hearthLive && DQ.hearthLive() && DQ.hearthLive().src && DQ.hearthPet && DQ.hearthPet.layer(), null, { timeout: 8000 });
