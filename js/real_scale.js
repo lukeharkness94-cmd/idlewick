@@ -56,8 +56,14 @@ const fitScene = sc => {
       for (const [p, v] of [['width', w + 'px'], ['height', h + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }
     img.dataset.snapped = 1; img.dataset.realScale = HERO_K; img.style.marginBottom = -(1 * HERO_K) + 'px'; return; } }
   if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big) { img.src = big; delete img.dataset.realScale; } }
-  const r = Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
+  const fitIt = () => Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
+  let r = fitIt();
   if (!r) return;
+  /* no creature's pixels bigger than the hero's (owner, 29 Nov 2026: one pixel size, "I like the count for the
+     creatures"): an animal that would be drawn past the hero's 3x uses its drawing at twice the detail (A.atScale) at
+     half the scale, unless it already has a hand-drawn 64 x 64 one */
+  if ((kind === 'hunt' || kind === 'capture') && r.s > HERO_K && A.atScale && A.VIEWS && A.VIEWS.side) { const key = String(id).replace(/^wild_/, ''), f = A.VIEWS.side[key];
+    if (f && !A.BIG_VIEWS.side[key]) { A.BIG_VIEWS.side[key] = () => A.atScale(2, f); const fineUrl = A.creatureBigViewUrl(key, 'side'); if (fineUrl) { img.src = fineUrl; delete img.dataset.realScale; img.removeAttribute('width'); const r2 = fitIt(); if (r2) r = r2; else return; } } }
   /* a big beast stands back from the hero rather than in them: the hero stands `stand` district px left of the middle
      (js/work_rig.js SPEC), their front about 19 of their 24 px across; the beast's own left edge keeps a step clear,
      and its right edge stays in the scene. A flex item's left margin moves it by half. */
