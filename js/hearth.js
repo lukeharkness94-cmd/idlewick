@@ -119,7 +119,10 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
       /* the sleeper first, then the basket's front rim over its feet */
       /* the sleeper and the basket's front rim are drawn on the beasts' layer at their real size (bedRim, petPaint);
          the "+N" basket keeps its blanket here */
-      if (e.more) { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); bedRim(P, X, base); } } } };
+      if (e.more) { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); bedRim(P, X, base); } } }
+  /* what the world remembers (polish stage 7, js/remember.js): the tool rack, the finished guide pages, the done goals'
+     slips on the board and the boots */
+  if (Q.hearthKeepDraw) await Q.hearthKeepDraw(x, P, list, load); };
 const bedRim = ({ f, ell }, X, base) => { ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1); };
 
 /* ---------- the house cat asleep on the rug (in room pixels, inside the translated room) ----------
@@ -186,7 +189,8 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   for (let s = 0; s < 4; s++) { const sy = B.y + 6 + s * 27; box(B.x + 2, sy + 22, B.w - 4, 3, wood, { noRim: true }); for (let q = B.x + 4, k = s; q < B.x + B.w - 6; k++) { const bw = 3 + (k % 3), bh = 14 + ((k * 5) % 7), col = books[k % books.length]; f(INK, q - 1, sy + 21 - bh, bw + 1, bh + 1); f(col, q, sy + 22 - bh, bw - 1, bh); f(lit(col), q, sy + 22 - bh, 1, bh); f('#d8b050', q, sy + 25 - bh, bw - 1, 1); q += bw + 1; } }
   /* notice board with pins (the goal note itself is a card laid over it) */
   const N = SPOTS.board; box(N.x, N.y, N.w, N.h, woodDk); f('#8a6a44', N.x + 3, N.y + 3, N.w - 6, N.h - 6); for (let i = 0; i < 40; i++) f('#6e5236', N.x + 4 + (i * 13) % (N.w - 8), N.y + 4 + (i * 7) % (N.h - 8), 1, 1);
-  box(N.x + 6, N.y + 40, 14, 12, '#d8ccb0'); box(N.x + 26, N.y + 44, 12, 10, '#c8b890'); f('#c8382e', N.x + 12, N.y + 40, 1, 1); f('#3a6ac8', N.x + 31, N.y + 44, 1, 1);
+  /* two blank slips, until the goals you have finished take their place (js/remember.js) */
+  if (!keep.some(e => e.row === 'slips')) { box(N.x + 6, N.y + 40, 14, 12, '#d8ccb0'); box(N.x + 26, N.y + 44, 12, 10, '#c8b890'); f('#c8382e', N.x + 12, N.y + 40, 1, 1); f('#3a6ac8', N.x + 31, N.y + 44, 1, 1); }
   /* desk under the window: candle, inkpot and quill, an open book */
   const K = SPOTS.desk; box(K.x, K.y + 4, K.w, 5, wood); box(K.x + 4, K.y + 9, 4, 28, woodDk); box(K.x + K.w - 8, K.y + 9, 4, 28, woodDk);
   box(K.x + 30, K.y - 2, 22, 6, '#e0d6bc'); f('#b0a488', K.x + 41, K.y - 2, 1, 6); box(K.x + 60, K.y, 5, 4, '#2a2a3a'); f('#e8e8e8', K.x + 63, K.y - 8, 1, 8); box(K.x + 10, K.y - 8, 4, 12, '#e0d8c4');
@@ -235,7 +239,7 @@ const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH)
 
 /* the opening (js/intro.js) borrows the room for the hero's lodgings far down the road: drawn without the hero (who
    stands in it as a living figure), its window onto another town, and the fire's own living light on the same clock */
-Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, heroK: HERO_K, fire: FIRE, pet: PET, window: SPOTS.window };
+Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, heroK: HERO_K, fire: FIRE, pet: PET, window: SPOTS.window, spots: SPOTS, rows: ROWS, letter: LETTER, rug: RUG };
 Q.hearthRoomUrl = (town, hour = 9, weather = 'clear') => { const L = Q.townLight ? Q.townLight(hour) : { dark: 0, warm: 0 }, tint = Q.townTint ? Q.townTint(hour) : [255, 255, 255];
   return room(town, { dark: L.dark, warm: L.warm, tint }, weather, Q.season(), null, [], 0, { noHero: true }); };
 Q.hearthLightsDraw = lights;
@@ -245,9 +249,10 @@ const st = { key: '', url: '', busy: false, raf: 0, last: 0, t: 0 };
 const lightNow = () => { const town = S().town, h = Q.townHour ? Q.townHour() : 13, L = Q.townLight ? Q.townLight(h) : { dark: 0, warm: 0 };
   const night = [46, 58, 120], sun = [255, 168, 104], tint = [255, 255, 255].map((v, i) => Math.round(v + (sun[i] - v) * L.warm * .62)).map((v, i) => Math.round(v + (night[i] - v) * L.dark * .45 * (1 - L.warm * .45)));
   return { town, dark: L.dark, warm: L.warm, tint, weather: Q.townWeather ? Q.townWeather(town) : 'clear', quarter: Math.floor(h * 4) }; };
+const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return "Today's goal · open Quests" + (done.length ? ' · done before: ' + done.join(', ') : ''); };
 const goalNote = () => { const g = Q.homeGoalNow; return g ? `<b>${esc(g.name)}</b><span>${esc(g.label)} ${g.have} / ${g.need}</span>` : '<b>Your next step</b><span>See Quests</span>'; };
 /* the keepsakes and the letters have their own hotspots, placed like the furniture's (st.extra holds this render's) */
-const keepSpot = e => `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
+const keepSpot = e => e.noSpot ? '' : `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);
   const tip = n > 1 ? `${n} letters on your desk · the first is from ${f ? f.n : 'a friend'}` : `A letter from ${f ? f.n : 'a friend'} · open it`;
   return `<button class="hearth-spot hearth-letter" data-spot="letter" data-do="letteropen" data-a="${esc(L.id)}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}"></button>`; };
@@ -257,7 +262,7 @@ const pokeSpot = e => `<button class="hearth-spot lw-poke" data-spot="${esc(e.ke
 UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.hearthPokeSpots() : []; st.extra = { letter: LETTER }; for (const e of keep) st.extra[e.key] = e;
   for (const e of pokes) st.extra[e.key] = e; if (pokes.some(e => e.poke === 'pet') && Q.POKE && S().pets && S().pets.active) st.extra.pet = Q.POKE.HEARTH.pen;
   return `<div class="hearth" data-hearth><img class="hearth-room" alt="Your room by the fire" draggable="false"><canvas class="hearth-pet" width="${RW}" height="${RH}" aria-hidden="true"></canvas><canvas class="hearth-lights" width="${RW}" height="${RH}" aria-hidden="true"></canvas><div class="hearth-dim" aria-hidden="true"></div>
-  <button class="hearth-note" data-do="go" data-a="quests" data-tip="text:Today's goal · open Quests">${goalNote()}</button>
+  <button class="hearth-note" data-do="go" data-a="quests" data-tip="text:${esc(noteTip(keep))}">${goalNote()}</button>
   ${Object.entries(SPOTS).filter(([k]) => k !== 'board' && (k !== 'pet' || (S().pets && S().pets.active))).map(([k, s]) => `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(s.label)}" data-tip="text:${esc(s.label)}"></button>`).join('')}
   ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
@@ -270,16 +275,25 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   const cv = H.querySelector('.hearth-pet'); if (cv && cv.width !== RW * k) { cv.width = RW * k; cv.height = RH * k; if (cv === pl.cv) petPaint(null); }
   /* the companion's hotspots follow its drawing: its body keeps the way to its pen, its head (the right part) the pat */
   const pr = st.petRect = petRect(); if (pr && st.extra) { const bw = Math.max(8, Math.round(pr.w * .55)); st.extra.pet = { x: pr.x, y: pr.y, w: bw, h: pr.h }; st.extra['poke:pet'] = Object.assign({}, st.extra['poke:pet'] || {}, { x: pr.x + bw, y: pr.y, w: Math.max(6, pr.w - bw), h: pr.h }); }
+  /* a big beast lying in front of the hearth hides the lower flames (lights()): the fire's target keeps the part above it */
+  const fire0 = Q.POKE && Q.POKE.HEARTH.fire; if (st.extra && fire0) { const fr = Object.assign({}, st.extra['poke:fire'] || fire0, { y: fire0.y, h: fire0.h });
+    /* (one that hides the whole opening leaves the fire's target on the stone over it, where its light spills out) */
+    if (pr && pr.y < fr.y + fr.h && pr.x < fr.x + fr.w && pr.x + pr.w > fr.x) { if (pr.y - fr.y >= 10) fr.h = pr.y - fr.y; else { fr.y = 108; fr.h = Math.max(6, pr.y - 108); } }
+    if (st.extra['poke:fire']) st.extra['poke:fire'] = fr; }
   /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner; a thing to
      poke shares the gap with its neighbours so no two targets overlap (DQ.POKE.fitTargets) */
   const spots = [...H.querySelectorAll('.hearth-spot')].map(b => ({ b, s: (st.extra || {})[b.dataset.spot] || SPOTS[b.dataset.spot] })).filter(e => e.s);
-  const rects = spots.map(({ b, s }) => ({ key: b.dataset.spot, poke: b.classList.contains('lw-poke'), x: left + s.x * k, y: top + (s.y + OY) * k, w: s.w * k, h: s.h * k }));
+  /* every target shares the gap with its neighbours (polish stage 7: no two hotspots overlap at any scale), the hero
+     standing among them takes his share too, and every target stays inside the room's picture (tests/hearth-overlap.cjs) */
+  const pxr = s => ({ x: left + s.x * k, y: top + (s.y + OY) * k, w: s.w * k, h: s.h * k });
+  const rects = spots.map(({ b, s }) => Object.assign({ key: b.dataset.spot, poke: true }, pxr(s))).concat([Object.assign({ key: '_hero', poke: true }, pxr({ x: HERO.x, y: HERO.y - 32 * HERO_K, w: 24 * HERO_K, h: 32 * HERO_K }))]);
   const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
-  for (const { b } of spots) { const r = fit[b.dataset.spot]; Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); }
+  for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
+    Object.assign(b.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' }); }
   const n = H.querySelector('.hearth-note'), N = SPOTS.board; Object.assign(n.style, { left: left + (N.x + 2) * k + 'px', top: top + (N.y + OY + 3) * k + 'px', width: Math.max(150, (N.w - 2) * k) + 'px' }); };
 const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : document.querySelector('.home-scene .hearth'); if (!H) return; const L = lightNow(), season = Q.season(), pet = S().pets && S().pets.active;
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
-  const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '')).join(','), letters].join('|');
+  const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '') + (e.row === 'tools' && e.id ? '=' + e.id : '')).join(','), letters].join('|');
   const dim = H.querySelector('.hearth-dim'); dim.style.backgroundColor = `rgb(${[255, 255, 255].map((v, i) => Math.round(v + ([150, 112, 84][i] - v) * L.dark * .55)).join(',')})`;
   if (key !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true }); st.key = key; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
   const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;

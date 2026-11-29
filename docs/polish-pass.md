@@ -151,3 +151,32 @@ rules each stage adds; docs/rules-history.md has the decision.
   days are counted silently. Measured in headless Chromium (software raster, 1920 x 1080): the frame clock's work while
   a title's picture animates is within noise (about 0.6-2 ms a frame either way, the first frame building the picture);
   sound peaks -17 to -23 dBFS. Not checked here: how it sounds and feels by ear, on real displays and over real days.
+- Stage 7, the world remembers ("The world remembers"): `js/remember_rules.js` (timings table, the one layout table,
+  pure decisions), `js/remember.js` (drawing and wiring into the hearth), `tests/polish-remember.cjs`,
+  `tests/hearth-overlap.cjs`. Surveyed first: the hearth already kept boss trophies (dated from `S.trophies`), named
+  weapons, museum pieces, beast baskets and letters (`DQ.hearthKeep`); what else the save records honestly is the tool
+  tier of each family (`DQ.toolTier`), each field-guide entry (`S.mast`, the creatures' kills), the quests done
+  (`S.q`) and the towns visited (`S.towns`). Nothing counts distance travelled, and nothing dates an entry's finish or a
+  goal's completion, so the boots wear with the towns walked to, the pinned pages are the furthest along (highest
+  level) rather than the latest, and the slips are the main story in its own order; no save field was added. The
+  room: the best tool of each family hangs on a rail on the plaster over the window (the one wall space every framing
+  shows that covers nothing: the phone's Step outside button ends just above it), from its own item art at the room's
+  scale, on a peg with a cord; an upgrade swaps it, and the first time Home shows the new one it catches the light once
+  (a sweep across the tool's own pixels on the light layer, 0.9 s after 0.25 s; the last look is kept in memory only);
+  each opens Tools. Field-guide entries finished to their last entry are pinned under the window sill over the desk,
+  parchment with a red pin and a small ink sketch by kind (a paw, a fish, a tree, a rock, a pot...), three slots with
+  "+N"; each opens its page of the guide, selected. Only finished entries appear, and the guide's own topics decide
+  what is known, so nothing locked or unmet is named. The main quests already done stay on the board as up to three
+  faded slips under today's note (the two blank slips until then); the note's tooltip names them. The boots by the
+  bookshelf (an ankle-high pair at their real size beside the hero, about 30 cm) are new, scuffed, worn, patched, then
+  worn through as more towns are reached, and open the map. Every placed thing has its own spot in the one layout
+  table, unit-tested against the room's fixed pieces, the hero and the rug, and the browser test checks the drawn
+  pieces and the real hotspots at 1920 x 1080, 1366 x 768 and a phone with a fresh and a maximal save (with the
+  smallest and the biggest companion). That turned up older overlaps, fixed here: Home's 48 px minimum for its buttons
+  also reached the hearth's targets, so neighbours (the trophies, the companion's two targets) overlapped; every target
+  now shares the gap with its neighbours, the hero takes his share, targets stay inside the picture, and the fire's
+  target moves onto the stone above a companion big enough to hide the flames. No sound in this stage. Measured in headless Chromium (software raster, 1920 x 1080, a busy machine): the
+  hearth's light layer takes about 0.18 ms a frame and about 0.22 ms while a tool glints; working out the room's
+  keepsakes takes about 1 ms, and up to about 25 ms on the rare call after a field-guide entry has just been finished
+  (the pages are cached on the set of finished things; a recipe is checked directly, because building a whole recipe
+  topic of the guide took up to 0.4 s). Not checked here: how it looks on real displays and to a player over weeks.

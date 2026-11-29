@@ -5822,6 +5822,8 @@ html.calm .petted,html.calm .petted img{animation:none}
 .hearth>.hearth-dim{mix-blend-mode:multiply;z-index:1;transition:background-color 4s linear}
 .hearth>canvas.hearth-lights{z-index:2}
 .hearth-spot{position:absolute;z-index:4;padding:0;margin:0;border:0!important;border-radius:var(--r-act,8px);background:transparent!important;box-shadow:none!important;cursor:pointer;transition:background-color .2s,box-shadow .2s}
+/* the hearth places its own targets (js/hearth.js place(): 48 px where there is room, shared with neighbours where there is not); Home's 48 px minimum for its buttons would push them over each other (tests/hearth-overlap.cjs) */
+.home-glance .hearth .hearth-spot{min-height:0;min-inline-size:0}
 .hearth-spot:is(:hover,:focus-visible){background-color:rgba(255,214,140,.16)!important;box-shadow:0 0 22px 2px rgba(255,190,110,.35)!important}
 .hearth-note{position:absolute;z-index:5;display:grid;gap:2px;padding:7px 9px 8px;text-align:left;font:600 14px/1.25 var(--f-body);color:#3a2a18;
   background:#f6ecd2!important;background-image:var(--paper-grain)!important;background-blend-mode:multiply;rotate:-2deg;box-shadow:0 2px 3px rgba(40,20,0,.35),0 8px 14px -8px rgba(40,20,0,.5)!important;border-color:transparent!important}
@@ -17102,6 +17104,158 @@ DQ.TIME = { T, DAWN, KINDS, PRIORITY, SEASONS, ARRIVALS, PARTICLES, titleTimes, 
 
 </script>
 <script>
+/* Idlewick: the world remembers, the rules (polish stage 7, owner 28 Nov 2026: "The world remembers"; docs/polish-pass.md).
+   What the player has done stays visible in the hearth: the best tool of each family hangs on a rack over the window,
+   field-guide entries finished to the last entry are pinned as small sketched pages under the window sill, the main
+   goals already done stay on the notice board as faded slips under today's note, and the boots by the bookshelf wear
+   with how far down the road the hero has walked. Every placed thing has its own spot in one layout table (room pixels,
+   the room's own coordinates as js/hearth.js: x 0-320, y -40 (the rafters) to 240 (the floor's front edge)), and no two
+   spots overlap each other or the room's fixed furniture, the hero or the rug.
+   This file is only the timings table (seconds), the layout and the decisions, as pure functions: no DOM, no audio, no
+   Math.random, nothing read from or written to the save (callers pass in what the save says), so Node can test them
+   (tests/polish-remember.cjs). js/remember.js draws and wires what these decide. */
+(() => {
+const DQ = window.DQ;
+
+/* ---------- the timings, in seconds ---------- */
+const T = {
+  /* a tool that changed since Home last showed the rack (an upgrade bought or smithed) catches the light once */
+  swap: { delay: .25, glint: .9 },
+  /* interface motion elsewhere in the polish pass: ease-out, about a quarter second */
+  ui: .25
+};
+
+/* ---------- the room's fixed pieces (room px; the same numbers as js/hearth.js, checked by tests/hearth-overlap.cjs) ----------
+   what a new piece may never cover. Furniture with a hotspot first, then the rest of what is painted on the wall and
+   the floor. */
+const ROOM = { x: 0, y: -40, w: 320, h: 280 };
+const FIXED = {
+  /* the furniture's own hotspots (js/hearth.js SPOTS) */
+  window: { x: 206, y: 46, w: 96, h: 72, spot: true },
+  board: { x: 152, y: 52, w: 46, h: 62 },
+  shelf: { x: 6, y: 62, w: 40, h: 114, spot: true },
+  map: { x: 6, y: 20, w: 40, h: 36, spot: true },
+  chest: { x: 162, y: 182, w: 38, h: 26, spot: true },
+  desk: { x: 208, y: 146, w: 92, h: 40, spot: true },
+  /* the rest: the window's frame, curtains and sill; the fireplace with its chimney breast and mantel; the timber posts;
+     (as far as they show past the chimney breast and the board), the ceiling beam and the lantern; what stands on the desk (the candle and its flame, the book, the inkpot and quill,
+     the spring and summer flowers); the hero (twice the room's scale, js/hearth.js HERO_K) and the rug */
+  windowFrame: { x: 195, y: 39, w: 118, h: 87 },
+  fireplace: { x: 45, y: 13, w: 110, h: 165 },
+  ceiling: { x: -1, y: -1, w: 322, h: 15 },
+  postL: { x: 47, y: 13, w: 5, h: 160 }, postC: { x: 147, y: 13, w: 4, h: 160 }, postW: { x: 199, y: 13, w: 10, h: 160 }, postR: { x: 303, y: 13, w: 10, h: 160 },
+  lantern: { x: 244, y: -28, w: 13, h: 35 },
+  candle: { x: 217, y: 132, w: 7, h: 19 }, book: { x: 237, y: 141, w: 24, h: 10 }, quill: { x: 267, y: 137, w: 7, h: 14 }, flowers: { x: 276, y: 125, w: 16, h: 20 },
+  letters: { x: 274, y: 137, w: 22, h: 16 },
+  hero: { x: 146, y: 108, w: 48, h: 64 },
+  rug: { x: 37, y: 199, w: 127, h: 31 },
+  /* the earlier keepsakes' rows (js/hearth.js ROWS): the named weapons' rack and the museum shelf under the rafters, the
+     beasts' baskets on the floor (the trophies hang on the chimney breast, inside the fireplace) */
+  weaponRack: { x: 106, y: -24, w: 86, h: 22 }, museumShelf: { x: 12, y: -21, w: 82, h: 19 }, baskets: { x: 206, y: 208, w: 106, h: 30 }
+};
+
+/* ---------- where the new keepsakes go ---------- */
+const SLOTS = {
+  /* the tool rack: a rail on the plaster over the window, between the posts and under the ceiling beam, each tool
+     hanging from its own peg (one per family: D.TOOLS has five) */
+  tools: { slots: [[211, 22], [229, 22], [247, 22], [265, 22], [283, 22]], w: 16, h: 16, rail: { x: 209, y: 17, w: 92, h: 4 } },
+  /* the field guide's finished pages, pinned to the wall under the window sill, over the desk */
+  pages: { slots: [[226, 126], [240, 126], [254, 126]], w: 11, h: 11 },
+  /* the goals already done, faded slips on the notice board under today's note (on the board, so inside it) */
+  slips: { slots: [[156, 82], [170, 86], [184, 81]], w: 11, h: 13, on: 'board' },
+  /* the boots, on the floor between the bookshelf and the rug */
+  boots: { slots: [[10, 192]], w: 24, h: 14 }
+};
+
+/* ---------- boxes ---------- */
+const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const inside = (a, b) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+/* every pair of boxes that overlap, except a piece and the host it sits on (b.on === a.key or the reverse) */
+const overlaps = list => { const out = [];
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j];
+    if ((a.on && a.on === b.key) || (b.on && b.on === a.key)) continue; if (hit(a, b)) out.push([a.key, b.key]); }
+  return out; };
+/* every box of the layout, by key: the fixed pieces and each new slot (tools:0 ...) and the rail */
+const boxes = () => [].concat(Object.entries(FIXED).map(([key, b]) => Object.assign({ key }, b)),
+  ...Object.entries(SLOTS).map(([row, R]) => R.slots.map(([x, y], i) => ({ key: row + ':' + i, x, y, w: R.w, h: R.h, on: R.on }))),
+  [Object.assign({ key: 'tools:rail' }, SLOTS.tools.rail)]);
+
+/* ---------- a row of fixed slots: a full row ends in "+N" in its last slot (as DQ.hearthKeep does) ---------- */
+const row = (name, list) => { const R = SLOTS[name], n = R.slots.length, over = list.length > n, out = [];
+  list.slice(0, over ? n - 1 : n).forEach((e, i) => out.push(Object.assign({ row: name, x: R.slots[i][0], y: R.slots[i][1], w: R.w, h: R.h }, R.on ? { on: R.on } : {}, e)));
+  if (over) { const rest = list.slice(n - 1), [x, y] = R.slots[n - 1];
+    out.push(Object.assign({ row: name, key: name + ':more', more: rest.length, x, y, w: R.w, h: R.h, label: `${rest.length} more: ${rest.map(e => e.name).join(', ')}`, act: rest[0].act }, R.on ? { on: R.on } : {})); }
+  return out; };
+
+/* ---------- the tool rack ----------
+   families: [[key, skill, icon, label]] (D.TOOLS order); tiers: { skill: tier } (DQ.toolTier, 0 = none owned).
+   One tool per family you own one of: the best, so an upgrade swaps it on the rack. */
+const rackTools = (families, tiers) => (families || []).map(([key, skill]) => ({ key, skill, tier: +((tiers || {})[skill] || 0) }))
+  .filter(t => t.tier > 0).map(t => ({ fam: t.key, skill: t.skill, tier: t.tier, id: `tool_${t.key}_${t.tier}` }));
+/* which families changed since the rack was last seen (both { fam: id }); none the first time (nothing remembered) */
+const swapped = (before, now) => !before ? [] : Object.keys(now || {}).filter(f => before[f] && before[f] !== now[f]);
+/* the glint on a swapped tool s seconds after Home showed it: 0 to 1, a sweep across the tool; never under calm */
+const glintAt = (s, calm = false) => { if (calm || !(s >= T.swap.delay)) return -1; const u = (s - T.swap.delay) / T.swap.glint; return u < 1 ? u : -1; };
+
+/* ---------- the field guide's finished pages ----------
+   entries: [{ topic, key, name, kind, lvl, order, filled, total, locked, known }] as the field guide lists them.
+   A page is pinned only when every entry is filled and the thing is known by name (locked or unmet things never
+   appear). The save keeps no date for when an entry was finished, so "the latest" are the furthest along the road:
+   the highest level first (then the guide's own order). */
+const finished = e => !!e && e.total > 0 && e.filled >= e.total && !e.locked && e.known !== false && !!e.name && e.name !== '???';
+const guidePins = entries => (entries || []).filter(finished).slice().sort((a, b) => (b.lvl || 0) - (a.lvl || 0) || (b.order || 0) - (a.order || 0));
+/* a pinned page's little sketch, by what kind of entry it is */
+const SKETCH = { creature: 'paw', capture: 'paw', fish: 'fish', wood: 'tree', mine: 'rock', thieve: 'purse', recipe: 'pot', crop: 'sprout', animal: 'egg', brew: 'bottle', sail: 'boat', train: 'trap', drill: 'sticks' };
+const sketchOf = kind => SKETCH[kind] || 'lines';
+/* the sketches themselves, 7 x 6 room px of ink on the page (x: a stroke) */
+const SKETCHES = {
+  paw: [' x x x ', '       ', '  xxx  ', ' xxxxx ', ' xxxxx ', '  x x  '],
+  fish: ['       ', '  xxx x', ' x x xx', ' xxxxxx', '  xxx x', '       '],
+  tree: ['  xxx  ', ' xxxxx ', 'xxxxxxx', ' xxxxx ', '   x   ', '   x   '],
+  rock: ['       ', '  xxx  ', ' xx xx ', 'xxxxx x', 'xxxxxxx', '       '],
+  purse: ['  x x  ', '   x   ', ' xxxxx ', 'xx   xx', 'xx   xx', ' xxxxx '],
+  pot: ['x xxx x', 'xxxxxxx', ' x   x ', ' x   x ', ' xxxxx ', '       '],
+  sprout: [' xx xx ', '  xxx  ', '   x   ', '   x   ', ' xxxxx ', '       '],
+  egg: ['   x   ', '  x x  ', ' x   x ', ' x   x ', '  xxx  ', '       '],
+  bottle: ['  xxx  ', '   x   ', '  x x  ', ' x   x ', ' xxxxx ', '       '],
+  boat: ['   x   ', '   xx  ', '   xxx ', '   x   ', 'xxxxxxx', ' xxxxx '],
+  trap: ['x x x x', 'xxxxxxx', 'x     x', 'x     x', 'xxxxxxx', '       '],
+  sticks: ['x     x', ' x   x ', '  x x  ', '   x   ', '  x x  ', ' x   x '],
+  lines: ['xxxxx  ', '       ', 'xxxxxx ', '       ', 'xxxx   ', '       ']
+};
+
+/* ---------- the boots: they wear with how far down the road you have walked ----------
+   reached: towns visited (S.towns[id].visited), total: towns on the road. 0 new, 1 scuffed, 2 worn, 3 patched,
+   4 worn through. */
+const BOOT_WEAR = ['new', 'scuffed', 'worn', 'patched', 'worn through'];
+const bootWear = (reached, total = 8) => { const r = Math.max(0, Math.min(total, Math.floor(+reached || 0))); if (r <= 1) return 0; if (r >= total) return 4; return Math.max(1, Math.min(3, Math.floor(r / 2))); };
+const bootLabel = (reached, total = 8) => { const r = Math.max(1, Math.min(total, Math.floor(+reached || 0))), w = BOOT_WEAR[bootWear(r, total)];
+  return `Your boots · ${w} · ${r === 1 ? 'one town' : r + ' towns'} of ${total} walked to`; };
+
+/* ---------- the goals already done: faded slips under today's note ----------
+   chain: the main quests in order; states: { id: 'done' | ... }. The last few done, oldest first (the newest on top). */
+const doneSlips = (chain, states, n = SLIPS_MAX) => (chain || []).filter(id => (states || {})[id] === 'done').slice(-n);
+const SLIPS_MAX = 3;
+
+/* ---------- the whole plan: what the hearth shows from what the save says ----------
+   input: { tools: [{ fam, id, name }], pages: [{ topic, key, name, kind, ... }] (already finished and sorted),
+   slips: [{ id, name }], reached, total }. Returns the placed pieces in room px, each with its hotspot's label and
+   action (slips have none: they sit under the note, which keeps the way to Quests). */
+const plan = ({ tools = [], pages = [], slips = [], reached = 1, total = 8 } = {}) => [].concat(
+  row('tools', tools.map(t => ({ key: 'tool:' + t.fam, id: t.id, fam: t.fam, name: t.name, label: `${t.name} · on the rack · open Tools`, act: ['go', 'tools'] }))),
+  row('pages', pages.map(p => ({ key: 'page:' + p.topic + '|' + p.key, kind: p.kind, sketch: sketchOf(p.kind), name: p.name, label: `Field guide: ${p.name} · every entry`, act: ['rememberguide', p.topic + '|' + p.key] }))),
+  row('slips', slips.map(s => ({ key: 'slip:' + s.id, id: s.id, name: s.name, noSpot: true, label: `Done: ${s.name}` }))),
+  row('boots', [{ key: 'boots:' + bootWear(reached, total), wear: bootWear(reached, total), name: 'Your boots', label: bootLabel(reached, total), act: ['go', 'map'] }]));
+
+/* ---------- when it may run ---------- */
+/* off: nothing (a simulation, a forecast); still: the end state, nothing moves (Reduce effects or reduced motion) */
+const gate = ({ sim = false, forecasting = false, calm = false } = {}) => sim || forecasting ? 'off' : calm ? 'still' : 'live';
+
+DQ.REMEMBER = { T, ROOM, FIXED, SLOTS, hit, inside, overlaps, boxes, row, rackTools, swapped, glintAt, finished, guidePins, SKETCH, SKETCHES, sketchOf, BOOT_WEAR, bootWear, bootLabel, doneSlips, SLIPS_MAX, plan, gate };
+})();
+
+</script>
+<script>
 /* Idlewick: synthesised sound effects and ambient music (no audio files). */
 (() => {
 const DQ = window.DQ, { rnd, pick } = DQ;
@@ -26482,12 +26636,12 @@ const studyQ = m => D.QUESTS.find(q => S().q[q.id] && ['active', 'new'].includes
 const creature = m => { const r = Q.research(m), R = D.RESEARCH.ranks, seen = r.rank > 0, sq = studyQ(m), prev = r.rank ? r.T[Math.min(r.rank, r.T.length) - 1] : 0;
   return { key: m.id, kind: 'creature', name: seen || sq ? m.name : '???', known: seen, quest: sq, filled: r.rank, total: R.length, n: r.kills, pct: r.next ? Math.max(0, Math.min(100, (r.kills - prev) / Math.max(1, r.next - prev) * 100)) : 100, left: r.next ? r.need : 0,
     art: size => Q.monSprite(m, size, seen || sq ? '' : 'sil'), sub: m.hl ? (seen ? `Hunting ${m.hl} · ${fmt(r.kills)} caught${Q.huntLureLine && Q.huntLureLine(m.id) ? ' · ' + Q.huntLureLine(m.id) : ''}` : `Hunting ${m.hl}`) : seen ? `Level ${m.cl}${m.boss ? ' boss' : m.mini ? ' challenge' : ''} · ${fmt(r.kills)} defeated` : `${D.TOWN[m.town].name}`,
-    ladder: R.map((x, i) => ({ name: x[1], text: x[2], at: r.T[i], done: r.rank > i })), unit: 'defeated', m }; };
+    ladder: R.map((x, i) => ({ name: x[1], text: x[2], at: r.T[i], done: r.rank > i })), unit: 'defeated', m, lvl: m.hl || m.cl || 0 }; };
 const material = (kind, x, sk, o = {}) => { const m = Q.mastInfo(kind, x.id), lvl = o.lvl != null ? o.lvl : x.lvl, open = ((o.open != null ? o.open : Q.lvl(sk) >= lvl) || m.n > 0) && (kind!=='recipe'||Q.recipeDiscovered(x)), itemId = o.itemId || (kind === 'recipe' ? Object.keys(x.out)[0] : x.item), it = D.ITEMS[itemId], need = kind==='recipe'&&Q.recipeDiscovery(x)?Q.recipeDiscovery(x).reason:o.need || `${D.SK[sk].name} ${lvl}`;
   const art = size => { try { if (o.art) return `<span class="${open ? '' : 'blackout'}">${o.art(size)}</span>`; if (kind === 'wood' || kind === 'mine' || kind === 'thieve') return `<span class="${open ? '' : 'blackout'}">${Q.artImage(kind, x.id, size, open ? '' : 'sil', x.name)}</span>`; } catch (e) {} return `<span aria-hidden="${!open}" class="activity-item-art guide-item ${open ? '' : 'blackout'}" style="--art-size:${size >= 96 ? 64 : size >= 64 ? 48 : 32}px">${it ? Q.itemIco(it) : ico('book')}</span>`; };
   return { key: x.id, kind, sk, name: open ? (o.name || x.name) : '???', known: m.n > 0, locked: !open, need, filled: m.stars, total: 5, n: m.n, pct: m.pct, left: m.next ? m.next - m.n : 0, art,
     sub: `${need}${m.n ? ` · ${fmt(m.n)} ${VERB[kind]}` : ''}`, itemId,
-    ladder: Q.ENTRY_NAMES.map((nm, i) => ({ name: nm, text: Q.entryPerk(kind, i + 1), at: D.MASTERY_STEPS[i], done: m.stars > i })), unit: VERB[kind] }; };
+    ladder: Q.ENTRY_NAMES.map((nm, i) => ({ name: nm, text: Q.entryPerk(kind, i + 1), at: D.MASTERY_STEPS[i], done: m.stars > i })), unit: VERB[kind], lvl: +lvl || 0 }; };
 const topics = () => { const t = [];
   for (const town of D.TOWNS) if (S().towns[town.id] && S().towns[town.id].visited) t.push({ id: 'c:' + town.id, group: 'Creatures', name: town.name, ic: 'attack', items: () => D.MONLIST.filter(m => m.town === town.id && !m.tower && !m.hl).sort((a, b) => a.cl - b.cl).map(creature) });
   /* animals are on the one hunting ground (26 Nov 2026), so they have one page, by Hunting level; an animal that has
@@ -26510,6 +26664,8 @@ const topics = () => { const t = [];
   if (D.DRILLS) for (const [st, rows] of Object.entries(D.DRILLS)) t.push({ id: 'drill:' + st, group: 'Practice', name: D.SK[st].name, ic: st, items: () => rows.map(r => material('drill', { id: st + ':' + r.id, name: r.name, lvl: r.lvl }, st, { itemId: r.art })) });
   const order = ['Creatures', 'Gathering', 'Growing', 'Making', 'Practice']; t.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group));
   return t; };
+/* the hearth pins the pages you have finished (js/remember.js): the same topics and entries as the book */
+Q.guideTopics = topics;
 /* ---------- the three parts ---------- */
 const tile = (e, sel, near) => `<button class="gt ${sel ? 'on' : ''} ${e.filled >= e.total ? 'full' : ''} ${e.known ? '' : 'unk'} ${e.quest ? 'quest' : ''}" data-do="guidepick" data-a="${esc(e.key)}" aria-pressed="${!!sel}" ${e.locked ? `data-tip="text:${esc(e.need)}"` : ''} aria-label="${esc(e.name)}, ${e.filled} of ${e.total} entries"><span class="gt-art">${e.art(64)}</span><b>${esc(e.name)}</b><small class="gt-status">${e.quest ? 'Quest · ' : ''}${e.filled} / ${e.total} entries${near ? ' · Near next entry' : ''}</small>${e.known ? Q.studyBar(e.filled >= e.total ? 100 : e.pct, e.filled >= e.total) : ''}</button>`;
 const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.quest;
@@ -38205,6 +38361,8 @@ UI.render = (...a) => {
   const regionalPreparation = { boar_hunt: 2, crab_cull: 1 };
 
   Q.currentMainQuest = () => main.find(q => isActive(Q.S.q[q.id]?.s)) || null;
+  /* the main story in order (the hearth's board keeps the ones done as faded slips, js/remember.js) */
+  Q.mainQuestChain = () => main.map(q => q.id);
   Q.reconcileMainQuests = state => {
     for (const [id, start] of Object.entries(regionalPreparation)) {
       const record = state.q[id], objectives = D.QM[id].obj;
@@ -39033,7 +39191,10 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
       /* the sleeper first, then the basket's front rim over its feet */
       /* the sleeper and the basket's front rim are drawn on the beasts' layer at their real size (bedRim, petPaint);
          the "+N" basket keeps its blanket here */
-      if (e.more) { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); bedRim(P, X, base); } } } };
+      if (e.more) { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); bedRim(P, X, base); } } }
+  /* what the world remembers (polish stage 7, js/remember.js): the tool rack, the finished guide pages, the done goals'
+     slips on the board and the boots */
+  if (Q.hearthKeepDraw) await Q.hearthKeepDraw(x, P, list, load); };
 const bedRim = ({ f, ell }, X, base) => { ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1); };
 
 /* ---------- the house cat asleep on the rug (in room pixels, inside the translated room) ----------
@@ -39100,7 +39261,8 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   for (let s = 0; s < 4; s++) { const sy = B.y + 6 + s * 27; box(B.x + 2, sy + 22, B.w - 4, 3, wood, { noRim: true }); for (let q = B.x + 4, k = s; q < B.x + B.w - 6; k++) { const bw = 3 + (k % 3), bh = 14 + ((k * 5) % 7), col = books[k % books.length]; f(INK, q - 1, sy + 21 - bh, bw + 1, bh + 1); f(col, q, sy + 22 - bh, bw - 1, bh); f(lit(col), q, sy + 22 - bh, 1, bh); f('#d8b050', q, sy + 25 - bh, bw - 1, 1); q += bw + 1; } }
   /* notice board with pins (the goal note itself is a card laid over it) */
   const N = SPOTS.board; box(N.x, N.y, N.w, N.h, woodDk); f('#8a6a44', N.x + 3, N.y + 3, N.w - 6, N.h - 6); for (let i = 0; i < 40; i++) f('#6e5236', N.x + 4 + (i * 13) % (N.w - 8), N.y + 4 + (i * 7) % (N.h - 8), 1, 1);
-  box(N.x + 6, N.y + 40, 14, 12, '#d8ccb0'); box(N.x + 26, N.y + 44, 12, 10, '#c8b890'); f('#c8382e', N.x + 12, N.y + 40, 1, 1); f('#3a6ac8', N.x + 31, N.y + 44, 1, 1);
+  /* two blank slips, until the goals you have finished take their place (js/remember.js) */
+  if (!keep.some(e => e.row === 'slips')) { box(N.x + 6, N.y + 40, 14, 12, '#d8ccb0'); box(N.x + 26, N.y + 44, 12, 10, '#c8b890'); f('#c8382e', N.x + 12, N.y + 40, 1, 1); f('#3a6ac8', N.x + 31, N.y + 44, 1, 1); }
   /* desk under the window: candle, inkpot and quill, an open book */
   const K = SPOTS.desk; box(K.x, K.y + 4, K.w, 5, wood); box(K.x + 4, K.y + 9, 4, 28, woodDk); box(K.x + K.w - 8, K.y + 9, 4, 28, woodDk);
   box(K.x + 30, K.y - 2, 22, 6, '#e0d6bc'); f('#b0a488', K.x + 41, K.y - 2, 1, 6); box(K.x + 60, K.y, 5, 4, '#2a2a3a'); f('#e8e8e8', K.x + 63, K.y - 8, 1, 8); box(K.x + 10, K.y - 8, 4, 12, '#e0d8c4');
@@ -39149,7 +39311,7 @@ const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH)
 
 /* the opening (js/intro.js) borrows the room for the hero's lodgings far down the road: drawn without the hero (who
    stands in it as a living figure), its window onto another town, and the fire's own living light on the same clock */
-Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, heroK: HERO_K, fire: FIRE, pet: PET, window: SPOTS.window };
+Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, heroK: HERO_K, fire: FIRE, pet: PET, window: SPOTS.window, spots: SPOTS, rows: ROWS, letter: LETTER, rug: RUG };
 Q.hearthRoomUrl = (town, hour = 9, weather = 'clear') => { const L = Q.townLight ? Q.townLight(hour) : { dark: 0, warm: 0 }, tint = Q.townTint ? Q.townTint(hour) : [255, 255, 255];
   return room(town, { dark: L.dark, warm: L.warm, tint }, weather, Q.season(), null, [], 0, { noHero: true }); };
 Q.hearthLightsDraw = lights;
@@ -39159,9 +39321,10 @@ const st = { key: '', url: '', busy: false, raf: 0, last: 0, t: 0 };
 const lightNow = () => { const town = S().town, h = Q.townHour ? Q.townHour() : 13, L = Q.townLight ? Q.townLight(h) : { dark: 0, warm: 0 };
   const night = [46, 58, 120], sun = [255, 168, 104], tint = [255, 255, 255].map((v, i) => Math.round(v + (sun[i] - v) * L.warm * .62)).map((v, i) => Math.round(v + (night[i] - v) * L.dark * .45 * (1 - L.warm * .45)));
   return { town, dark: L.dark, warm: L.warm, tint, weather: Q.townWeather ? Q.townWeather(town) : 'clear', quarter: Math.floor(h * 4) }; };
+const noteTip = keep => { const done = keep.filter(e => e.row === 'slips' && !e.more).map(e => e.name); return "Today's goal · open Quests" + (done.length ? ' · done before: ' + done.join(', ') : ''); };
 const goalNote = () => { const g = Q.homeGoalNow; return g ? `<b>${esc(g.name)}</b><span>${esc(g.label)} ${g.have} / ${g.need}</span>` : '<b>Your next step</b><span>See Quests</span>'; };
 /* the keepsakes and the letters have their own hotspots, placed like the furniture's (st.extra holds this render's) */
-const keepSpot = e => `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
+const keepSpot = e => e.noSpot ? '' : `<button class="hearth-spot hearth-keep" data-spot="${esc(e.key)}" data-row="${e.row}" data-do="${e.act[0]}" data-a="${esc(e.act[1])}" aria-label="${esc(e.label)}" data-tip="text:${esc(e.label)}">${e.more ? `<b class="hearth-more">+${e.more}</b>` : ''}</button>`;
 const letterSpot = () => { const n = Q.lettersWaiting ? Q.lettersWaiting().length : 0; if (!n) return ''; const L = Q.lettersWaiting()[0], f = D.FOLK.find(x => x.id === L.from);
   const tip = n > 1 ? `${n} letters on your desk · the first is from ${f ? f.n : 'a friend'}` : `A letter from ${f ? f.n : 'a friend'} · open it`;
   return `<button class="hearth-spot hearth-letter" data-spot="letter" data-do="letteropen" data-a="${esc(L.id)}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}"></button>`; };
@@ -39171,7 +39334,7 @@ const pokeSpot = e => `<button class="hearth-spot lw-poke" data-spot="${esc(e.ke
 UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.hearthPokeSpots() : []; st.extra = { letter: LETTER }; for (const e of keep) st.extra[e.key] = e;
   for (const e of pokes) st.extra[e.key] = e; if (pokes.some(e => e.poke === 'pet') && Q.POKE && S().pets && S().pets.active) st.extra.pet = Q.POKE.HEARTH.pen;
   return `<div class="hearth" data-hearth><img class="hearth-room" alt="Your room by the fire" draggable="false"><canvas class="hearth-pet" width="${RW}" height="${RH}" aria-hidden="true"></canvas><canvas class="hearth-lights" width="${RW}" height="${RH}" aria-hidden="true"></canvas><div class="hearth-dim" aria-hidden="true"></div>
-  <button class="hearth-note" data-do="go" data-a="quests" data-tip="text:Today's goal · open Quests">${goalNote()}</button>
+  <button class="hearth-note" data-do="go" data-a="quests" data-tip="text:${esc(noteTip(keep))}">${goalNote()}</button>
   ${Object.entries(SPOTS).filter(([k]) => k !== 'board' && (k !== 'pet' || (S().pets && S().pets.active))).map(([k, s]) => `<button class="hearth-spot" data-spot="${k}" data-do="${s.act[0]}" data-a="${s.act[1]}" aria-label="${esc(s.label)}" data-tip="text:${esc(s.label)}"></button>`).join('')}
   ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
@@ -39184,16 +39347,25 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   const cv = H.querySelector('.hearth-pet'); if (cv && cv.width !== RW * k) { cv.width = RW * k; cv.height = RH * k; if (cv === pl.cv) petPaint(null); }
   /* the companion's hotspots follow its drawing: its body keeps the way to its pen, its head (the right part) the pat */
   const pr = st.petRect = petRect(); if (pr && st.extra) { const bw = Math.max(8, Math.round(pr.w * .55)); st.extra.pet = { x: pr.x, y: pr.y, w: bw, h: pr.h }; st.extra['poke:pet'] = Object.assign({}, st.extra['poke:pet'] || {}, { x: pr.x + bw, y: pr.y, w: Math.max(6, pr.w - bw), h: pr.h }); }
+  /* a big beast lying in front of the hearth hides the lower flames (lights()): the fire's target keeps the part above it */
+  const fire0 = Q.POKE && Q.POKE.HEARTH.fire; if (st.extra && fire0) { const fr = Object.assign({}, st.extra['poke:fire'] || fire0, { y: fire0.y, h: fire0.h });
+    /* (one that hides the whole opening leaves the fire's target on the stone over it, where its light spills out) */
+    if (pr && pr.y < fr.y + fr.h && pr.x < fr.x + fr.w && pr.x + pr.w > fr.x) { if (pr.y - fr.y >= 10) fr.h = pr.y - fr.y; else { fr.y = 108; fr.h = Math.max(6, pr.y - 108); } }
+    if (st.extra['poke:fire']) st.extra['poke:fire'] = fr; }
   /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner; a thing to
      poke shares the gap with its neighbours so no two targets overlap (DQ.POKE.fitTargets) */
   const spots = [...H.querySelectorAll('.hearth-spot')].map(b => ({ b, s: (st.extra || {})[b.dataset.spot] || SPOTS[b.dataset.spot] })).filter(e => e.s);
-  const rects = spots.map(({ b, s }) => ({ key: b.dataset.spot, poke: b.classList.contains('lw-poke'), x: left + s.x * k, y: top + (s.y + OY) * k, w: s.w * k, h: s.h * k }));
+  /* every target shares the gap with its neighbours (polish stage 7: no two hotspots overlap at any scale), the hero
+     standing among them takes his share too, and every target stays inside the room's picture (tests/hearth-overlap.cjs) */
+  const pxr = s => ({ x: left + s.x * k, y: top + (s.y + OY) * k, w: s.w * k, h: s.h * k });
+  const rects = spots.map(({ b, s }) => Object.assign({ key: b.dataset.spot, poke: true }, pxr(s))).concat([Object.assign({ key: '_hero', poke: true }, pxr({ x: HERO.x, y: HERO.y - 32 * HERO_K, w: 24 * HERO_K, h: 32 * HERO_K }))]);
   const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
-  for (const { b } of spots) { const r = fit[b.dataset.spot]; Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); }
+  for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
+    Object.assign(b.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' }); }
   const n = H.querySelector('.hearth-note'), N = SPOTS.board; Object.assign(n.style, { left: left + (N.x + 2) * k + 'px', top: top + (N.y + OY + 3) * k + 'px', width: Math.max(150, (N.w - 2) * k) + 'px' }); };
 const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : document.querySelector('.home-scene .hearth'); if (!H) return; const L = lightNow(), season = Q.season(), pet = S().pets && S().pets.active;
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
-  const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '')).join(','), letters].join('|');
+  const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '') + (e.row === 'tools' && e.id ? '=' + e.id : '')).join(','), letters].join('|');
   const dim = H.querySelector('.hearth-dim'); dim.style.backgroundColor = `rgb(${[255, 255, 255].map((v, i) => Math.round(v + ([150, 112, 84][i] - v) * L.dark * .55)).join(',')})`;
   if (key !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true }); st.key = key; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
   const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
@@ -42292,6 +42464,135 @@ life.rest = () => { stilled = false; };
 const render0 = UI.render; UI.render = (...a) => { const r = render0(...a); stilled = false; setTimeout(scan, 0); return r; };
 if (DQ.openStory) { const o = DQ.openStory; DQ.openStory = (...a) => { const r = o(...a); setTimeout(scan, 0); return r; }; }
 if (DQ.modal) { const m = DQ.modal; DQ.modal = (...a) => { const r = m(...a); setTimeout(scan, 0); return r; }; }
+})();
+
+</script>
+<script>
+/* Idlewick: the world remembers (polish stage 7, owner 28 Nov 2026: "The world remembers"; docs/polish-pass.md). What
+   the player has done stays visible in the hearth (js/hearth.js), read from the save and never written to it:
+   - the tool rack: the best tool you own of each family hangs on a rail over the window, drawn from its own item art at
+     the room's scale; an upgrade swaps it there, and the first time Home shows the new one it catches the light once;
+     each opens Tools;
+   - the field guide's finished pages: an entry filled to its last entry (five for things you do, six for creatures) is
+     pinned as a small sketched page under the window sill, the furthest along first, "+N" for the rest; each opens
+     that page of the guide. Only finished entries appear, so nothing locked or unmet is ever named;
+   - the goals already done: the last few main-story quests you finished stay on the notice board as faded slips under
+     today's note (the note's tooltip names them);
+   - the boots by the bookshelf: new at the start, scuffed, worn, patched and worn through as you walk to more towns.
+   The decisions and the one layout table are pure functions in js/remember_rules.js (tests/polish-remember.cjs); the
+   room's spots never overlap (tests/hearth-overlap.cjs). Nothing here runs in a simulation or a forecast; under calm and
+   reduced motion the glint never plays and the rack simply shows the new tool. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, R = Q.REMEMBER;
+if (!R || !Q.hearthKeep || !A) return;
+const INK = '#120a08', brass = '#c8a050', brassLt = '#f4dc8a', mix = A.mix || ((a) => a);
+const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const off = () => R.gate({ sim: !!(Q.sim && Q.sim.on), forecasting: !!Q.forecasting }) === 'off';
+
+/* ---------- what the save says ---------- */
+const toolsNow = () => R.rackTools(D.TOOLS, Object.fromEntries((D.TOOLS || []).map(([, sk]) => [sk, Q.toolTier ? Q.toolTier(sk) : 0])))
+  .filter(t => D.ITEMS[t.id]).map(t => Object.assign(t, { name: D.ITEMS[t.id].name }));
+/* the guide's own topics and entries (js/guide_materials.js), so a pin is exactly a page the book shows as finished.
+   Cached on the set of finished things (it changes only when an entry finishes, never with each action), and only the
+   topics holding one are read. A recipe topic lists every recipe of its skill (Smithing's takes a good part of a second
+   to build), so a finished recipe is checked the way the guide checks it instead: heard of if secret, and discovered. */
+const pageCache = { sig: null, list: [] };
+const pagesNow = () => { if (!Q.guideTopics) return [];
+  const st = S(), mast = st.mast || {}, kills = (st.beast && st.beast.kills) || {}, done = [], beasts = [];
+  for (const k of Object.keys(mast)) { const i = k.indexOf(':'); if (Q.mastStars(k.slice(0, i), k.slice(i + 1)) >= 5) done.push(k); }
+  for (const id of Object.keys(kills)) { const m = D.MON[id]; if (m && kills[id] > 0 && Q.research) { const r = Q.research(m); if (r && r.rank >= ((D.RESEARCH && D.RESEARCH.ranks.length) || 6)) beasts.push(id); } }
+  const sig = [done.join(','), beasts.join(','), Object.keys(st.towns || {}).filter(t => st.towns[t].visited).join(','), Object.keys(st.unlocked || {}).filter(k => st.unlocked[k]).join(','), Object.keys((st.museum && st.museum.got) || {}).length].join('|');
+  if (sig === pageCache.sig) return pageCache.list;
+  const out = []; let topics = []; try { topics = Q.guideTopics(); } catch (e) { return []; }
+  const want = new Set(done.map(k => { const kind = k.slice(0, k.indexOf(':')), id = k.slice(k.indexOf(':') + 1); return kind === 'recipe' ? null : kind === 'drill' ? 'drill:' + id.split(':')[0] : kind; }).filter(Boolean));
+  const beastTopics = new Set(beasts.map(id => D.MON[id].hl ? 'c:hunt' : 'c:' + D.MON[id].town));
+  topics.forEach((t, ti) => { if (!want.has(t.id) && !beastTopics.has(t.id)) return;
+    let items = []; try { items = t.items(); } catch (e) { return; }
+    items.forEach((e, i) => { if (e.filled >= e.total) out.push({ topic: t.id, key: e.key, name: e.name, kind: e.kind, lvl: e.lvl || 0, order: ti * 1000 + i, filled: e.filled, total: e.total, locked: !!e.locked, known: e.known }); }); });
+  for (const k of done.filter(k => k.startsWith('recipe:'))) { const x = D.RECIPES[k.slice(7)], ti = x ? topics.findIndex(t => t.id === 'recipe:' + x.skill) : -1; if (ti < 0) continue;
+    if (x.secret && !(Q.recipeKnown && Q.recipeKnown(x.secret))) continue; if (Q.recipeDiscovered && !Q.recipeDiscovered(x)) continue;
+    out.push({ topic: 'recipe:' + x.skill, key: x.id, name: x.name, kind: 'recipe', lvl: x.lvl || 0, order: ti * 1000, filled: 5, total: 5, locked: false, known: true }); }
+  pageCache.sig = sig; pageCache.list = R.guidePins(out); return pageCache.list; };
+const slipsNow = () => { const chain = Q.mainQuestChain ? Q.mainQuestChain() : [], q = S().q || {};
+  return R.doneSlips(chain, Object.fromEntries(chain.map(id => [id, q[id] && q[id].s]))).map(id => ({ id, name: (D.QM[id] || {}).name || id })); };
+const reachedNow = () => (D.TOWNS || []).filter(t => S().towns[t.id] && S().towns[t.id].visited).length;
+
+/* the room's keepsakes (js/hearth.js DQ.hearthKeep) gain the rack, the pages, the slips and the boots */
+const keep0 = Q.hearthKeep;
+const rack = { seen: null, at: {} };
+Q.hearthKeep = () => { const out = keep0(); if (off()) return out;
+  try { const tools = toolsNow(), now = Object.fromEntries(tools.map(t => [t.fam, t.id]));
+    /* a tool that changed since Home last showed the rack catches the light (in memory only, never saved) */
+    if (document.querySelector('.home-scene .hearth')) { const t = performance.now() / 1000; for (const f of R.swapped(rack.seen, now)) rack.at[f] = t; rack.seen = now; }
+    return out.concat(R.plan({ tools, pages: pagesNow(), slips: slipsNow(), reached: reachedNow(), total: (D.TOWNS || []).length || 8 })); }
+  catch (e) { console.error('remember', e); return out; } };
+UI.DO.rememberguide = a => { const s = String(a || ''), i = s.indexOf('|'); if (i < 0) return; const topic = s.slice(0, i), key = s.slice(i + 1);
+  UI.beastTab = null; UI.guideTopic = topic; (UI.guideSel = UI.guideSel || {})[topic] = key; Q.go('bestiary'); };
+
+/* ---------- drawing, in room pixels inside the room's translated canvas (js/hearth.js room()) ---------- */
+const imgs = {};
+/* the highest drawn pixel of a 16 x 16 item drawing near its middle columns (where it hangs from its peg) */
+const tops = new WeakMap();
+const topOf = im => { if (tops.has(im)) return tops.get(im); let out = null;
+  try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 16, 16, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data;
+    for (let y = 0; y < 16 && !out; y++) for (const x of [7, 8, 6, 9, 5, 10]) if (d[(y * 16 + x) * 4 + 3] > 40) { out = { x, y }; break; } } catch (e) { /* cosmetic */ }
+  tops.set(im, out); return out; };
+const tag = (f, x, y, w, h) => { f(INK, x - 1, y - 1, w + 2, h + 2); f(brass, x, y, w, h); f(brassLt, x, y, w, 1); };
+const sketch = (f, name, x, y, ink) => { (R.SKETCHES[name] || R.SKETCHES.lines).forEach((line, j) => { for (let i = 0; i < line.length; i++) if (line[i] === 'x') f(ink, x + i, y + j, 1, 1); }); };
+/* a page pinned to the plaster: parchment with its outline, lit top-left, shaded bottom-right, a red pin */
+const page = (f, e) => { const { x, y, w, h } = e, paper = '#d8ccb0';
+  f(INK, x, y + 1, w, h - 1); f(paper, x + 1, y + 2, w - 2, h - 3); f(mix(paper, '#fff2c8', .4), x + 1, y + 2, w - 2, 1); f(mix(paper, '#fff2c8', .4), x + 1, y + 2, 1, h - 3);
+  f(mix(paper, '#1a1838', .3), x + 1, y + h - 2, w - 2, 1); f(mix(paper, '#1a1838', .3), x + w - 2, y + 2, 1, h - 3);
+  if (e.more) tag(f, x + 3, y + 5, 5, 3); else sketch(f, e.sketch, x + 2, y + 3, '#5a4630');
+  f('#7a1a16', x + 5, y, 2, 2); f('#e05a4a', x + 5, y, 1, 1); };
+/* a goal already done: a faded slip with two lines of writing and a tick, held by a dull pin */
+const slip = (f, e, i) => { const { x, y, w, h } = e, paper = mix('#d8ccb0', '#6e5a44', .3 + .1 * i);
+  f(mix(INK, '#6e5236', .3), x, y, w, h); f(paper, x + 1, y + 1, w - 2, h - 2); f(mix(paper, '#fff2c8', .25), x + 1, y + 1, w - 2, 1);
+  f(mix(paper, '#3a2a1a', .35), x + 2, y + 4, w - 4, 1); f(mix(paper, '#3a2a1a', .35), x + 2, y + 6, w - 6, 1);
+  if (e.more) tag(f, x + 3, y + 8, 5, 3); else { const t = mix(paper, '#3a6a3a', .5); f(t, x + 3, y + 9, 1, 1); f(t, x + 4, y + 10, 1, 1); f(t, x + 5, y + 9, 1, 1); f(t, x + 6, y + 8, 1, 1); }
+  f(mix('#8a6a2a', '#6e5236', .3), x + 5, y + 1, 1, 1); };
+/* the boots: an ankle-high pair at their real size beside the six-foot hero (about 30 cm long; 1 room px is about 3 cm),
+   leather outlined in its darkest brown, lit from the top left; they wear with the road. o outline, c the cuff's
+   turned-down top, L the lit edge, b leather, d its shade, s the sole */
+const BOOT = ['oooooo     ', 'occcco     ', 'oLbbdo     ', 'oLbbdo     ', 'oLbbdo     ', 'oLbbdo     ', 'oLbbbdooo  ', 'oLbbbbbbdo ', 'oLbbbbbbbdo', 'osssssssss ', 'oooooooooo '];
+const LEATHER = ['#8e5634', '#86502f', '#7c4a2c', '#734628', '#6a4226'];
+const boot = (f, X, Y, wear) => { const b = LEATHER[wear], col = { o: '#2a140a', c: mix(b, '#fff2c8', .38), L: mix(b, '#fff2c8', .26), b, d: mix(b, '#1a1838', .38), s: '#22140e' };
+  BOOT.forEach((line, j) => { for (let i = 0; i < line.length; i++) { const k = line[i]; if (col[k]) f(col[k], X + i, Y + j, 1, 1); } });
+  f(col.o, X + 10, Y + 9, 1, 1); /* the toe's outline closes round the sole */
+  const mud = '#6a5638', pale = mix(b, '#e8d8b8', .5);
+  if (wear === 0) { f('#f4dcb0', X + 7, Y + 7, 1, 1); f('#f4dcb0', X + 2, Y + 3, 1, 1); f('#e8d8b0', X + 3, Y + 6, 2, 1); } /* new: a shine on the toe and the shaft, a pale lace */
+  else { f(pale, X + 8, Y + 8, 1, 1); f(mix(b, '#e8d8b0', .3), X + 3, Y + 6, 2, 1); } /* a scuff on the toe, the lace gone grey */
+  if (wear >= 2) { f(col.d, X + 2, Y + 4, 2, 1); f(mud, X + 1, Y + 9, 5, 1); f(mud, X + 7, Y + 9, 2, 1); } /* a crease across the ankle, mud along the sole */
+  if (wear >= 3) { f('#5e5246', X + 2, Y + 2, 2, 2); f('#8a7c6a', X + 2, Y + 2, 2, 1); f('#e8d8b0', X + 4, Y + 2, 1, 1); f('#e8d8b0', X + 4, Y + 3, 1, 1); } /* a patch, stitched */
+  if (wear >= 4) { f('#120a08', X + 9, Y + 8, 1, 1); f(mud, X + 2, Y + 8, 3, 1); f(mud, X + 1, Y + 9, 9, 1); f('#120a08', X + 9, Y + 10, 2, 1); } /* worn through at the toe, the sole coming away */ };
+Q.hearthKeepDraw = async (x, P, list, load) => { const { f } = P, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots'].includes(e.row)); if (!mine.length) return;
+  /* the rail over the window and a peg for each tool */
+  const tools = mine.filter(e => e.row === 'tools');
+  const r = R.SLOTS.tools.rail;
+  if (tools.length) { f(INK, r.x, r.y, r.w, r.h); f('#3e2818', r.x + 1, r.y + 1, r.w - 2, r.h - 2); f('#8a6040', r.x + 1, r.y + 1, r.w - 2, 1); }
+  for (const e of tools) { if (e.more) { f(INK, e.x + 7, r.y + r.h - 1, 2, 2); tag(f, e.x + 4, e.y + 6, 8, 5); continue; }
+    const im = imgs[e.id] || (imgs[e.id] = await load(A.itemUrl ? A.itemUrl(e.id) : null)); if (!im) continue;
+    /* a brass-capped peg over the top of the tool's own drawing, and a short cord down to it */
+    const t = topOf(im), px = e.x + (t ? t.x : 7); f(INK, px - 1, r.y + r.h - 1, 2, 2); f('#c8a050', px - 1, r.y + r.h - 1, 1, 1);
+    if (t && t.y > 0) f('#4a3420', px, r.y + r.h + 1, 1, e.y + t.y - (r.y + r.h + 1));
+    x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 16, 16, e.x, e.y, 16, 16); }
+  for (const e of mine.filter(e => e.row === 'pages')) page(f, e);
+  mine.filter(e => e.row === 'slips').forEach((e, i) => slip(f, e, i));
+  /* the pair side by side, the far one a step behind, on a soft shadow */
+  for (const e of mine.filter(e => e.row === 'boots')) { f('rgba(10,6,4,.4)', e.x + 1, e.y + e.h - 1, 23, 1); boot(f, e.x + 12, e.y + e.h - 13, e.wear); boot(f, e.x + 1, e.y + e.h - 12, e.wear); } };
+
+/* ---------- the glint on a swapped tool, on the hearth's light layer (js/hearth.js lights(), js/pokes.js) ---------- */
+const glintCv = document.createElement('canvas'); glintCv.width = glintCv.height = 16;
+const glint = (x, moving) => { if (!moving) return; const now = performance.now() / 1000;
+  for (const [fam, at] of Object.entries(rack.at)) { const u = R.glintAt(now - at, calm()); if (u < 0) { if (now - at > R.T.swap.delay + R.T.swap.glint) delete rack.at[fam]; continue; }
+    const id = rack.seen && rack.seen[fam], im = id && imgs[id], slotI = (D.TOOLS || []).findIndex(t => t[0] === fam), e = slotI >= 0 && R.SLOTS.tools.slots[Math.min(slotI, R.SLOTS.tools.slots.length - 1)]; if (!im || !e) continue;
+    /* the light sweeps across the tool's own pixels, top-left to bottom-right */
+    const g = glintCv.getContext('2d'); g.clearRect(0, 0, 16, 16); g.globalCompositeOperation = 'source-over'; g.drawImage(im, 0, 0, 16, 16, 0, 0, 16, 16); g.globalCompositeOperation = 'source-atop';
+    const p = -6 + u * 38; for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const d = Math.abs(i + j - p); if (d < 2.5) { g.fillStyle = `rgba(255,246,214,${(.85 * (1 - d / 2.5)).toFixed(2)})`; g.fillRect(i, j, 1, 1); } }
+    x.drawImage(glintCv, e[0], e[1]); } };
+const fx = Q.hearthPokeFx; if (fx) { const over0 = fx.over; fx.over = (x, t, dark, moving) => { if (over0) over0(x, t, dark, moving); try { glint(x, moving); } catch (e) { /* cosmetic */ } }; }
+/* for tests: what the room remembers now */
+Q.rememberLive = () => ({ tools: toolsNow().map(t => t.id), pages: pagesNow().map(p => p.topic + '|' + p.key), slips: slipsNow().map(s => s.id), wear: R.bootWear(reachedNow(), (D.TOWNS || []).length), glinting: Object.keys(rack.at) });
 })();
 
 </script>

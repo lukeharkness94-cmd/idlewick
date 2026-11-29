@@ -15,6 +15,8 @@
   const regionalPreparation = { boar_hunt: 2, crab_cull: 1 };
 
   Q.currentMainQuest = () => main.find(q => isActive(Q.S.q[q.id]?.s)) || null;
+  /* the main story in order (the hearth's board keeps the ones done as faded slips, js/remember.js) */
+  Q.mainQuestChain = () => main.map(q => q.id);
   Q.reconcileMainQuests = state => {
     for (const [id, start] of Object.entries(regionalPreparation)) {
       const record = state.q[id], objectives = D.QM[id].obj;

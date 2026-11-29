@@ -466,3 +466,10 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   and baskets) at the fight stage's rule (`DQ.realScale`, js/real_scale.js, docs/real-scale.md); the hearth's hero went
   from the room's own scale to twice it (the desk had come to their chin); work scenes' tools are "1 px about 5.3 to 5.9
   cm" rather than "a 1.7 m hero"; town hens and cats shrank to 4 px.
+- 29 Nov 2026 (owner, polish stage 7, "The world remembers"; all eight stages approved): the hearth keeps more of what
+  the player has done, read from the save and never written to it: the best tool of each family on a rack over the
+  window (an upgrade swaps it and it catches the light once), field-guide entries finished to their last entry pinned
+  as sketched pages under the window sill, the main goals already done as faded slips under today's note, and boots by
+  the bookshelf that wear with the towns walked to. One layout table (js/remember_rules.js); no two hotspots in the
+  room overlap at any scale any more (Home's 48 px button minimum no longer reaches the hearth's own targets, which
+  share the gap with their neighbours and keep off the hero). Added to the Home rule in AGENTS.md section 3.

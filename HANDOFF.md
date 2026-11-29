@@ -22,6 +22,21 @@ The equipped copy is stored separately from inventory. Equipping consumes exactl
 
 Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, with an accessible currency label. Do not restore "8 coins each" prose on cards. Buy/sell totals show quantity and the coin amount; rare offers and inventory selling use the same visual treatment. Locked/owned rare cards retain their visible prices.
 
+## Polish pass, stage 7: the world remembers (29 Nov 2026, Claude Code)
+- The hearth keeps more of what the player has done. `js/remember_rules.js` (loaded with the other rules: `DQ.REMEMBER`,
+  the timings table `T` in seconds, the one layout table `ROOM`/`FIXED`/`SLOTS` with `boxes`/`hit`/`inside`/`overlaps`,
+  and the pure decisions `row` ("+N"), `rackTools`/`swapped`/`glintAt`, `finished`/`guidePins`/`SKETCHES`, `bootWear`/
+  `bootLabel`, `doneSlips`, `plan`, `gate`), `js/remember.js` (after life.js: wraps `DQ.hearthKeep` with the rows
+  `tools`, `pages`, `slips` and `boots`, draws them through `DQ.hearthKeepDraw` (called at the end of hearth.js's
+  `drawKeep`), the swap glint on `DQ.hearthPokeFx.over`, `UI.DO.rememberguide`, `DQ.rememberLive()` for tests). The
+  guide's topics are shared as `DQ.guideTopics` (entries carry `lvl`), the main chain as `DQ.mainQuestChain()`
+  (campaign.js). hearth.js: keepsakes with `noSpot` get no hotspot, the board's two blank slips give way to the done
+  ones, the note's tooltip names them, a tool's id is in the room's cache key, `place()` shares the gap between every
+  pair of targets (`POKE.fitTargets`) with the hero as an obstacle and keeps them inside the picture, the fire's target
+  moves above a big companion; `DQ.HEARTH_ROOM` also exposes `spots`, `rows`, `letter` and `rug`. css/hearthside.css:
+  Home's 48 px button minimum no longer reaches `.hearth-spot`. Tests: `tests/polish-remember.cjs`,
+  `tests/hearth-overlap.cjs`.
+
 ## Polish pass, stage 5: time passing (29 Nov 2026, Claude Code)
 - Big turns of time get a short title that takes no clicks. `js/time_rules.js` (loaded with the other rules: `DQ.TIME`,
   the timings table `T` in seconds and the pure decisions: `dayKey`/`seasonKey`/`seasonOf`/`seedDays`/`step` (the day

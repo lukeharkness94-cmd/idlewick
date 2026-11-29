@@ -377,7 +377,21 @@ dated line to the history file.
   `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
   over the fire per boss beaten (dated from `S.trophies`), owned named weapons on a rack, finished museum wings, relics
   and curiosities on a shelf, a basket per beast kept (the companion stays on the rug); fixed slots, a full row ends in
-  "+N", each one a hotspot that opens its page. Letters (`js/hearth_letters.js`, `S.letters`, never erased): a met
+  "+N", each one a hotspot that opens its page. **The world remembers** (polish stage 7, 29 Nov; js/remember_rules.js
+  `DQ.REMEMBER` holds the timings table `T`, the one layout table (`FIXED`: the room's furniture, hero and rug; `SLOTS`:
+  the new keepsakes) and the pure decisions, js/remember.js draws them into the room through `DQ.hearthKeep` and
+  `DQ.hearthKeepDraw`; `tests/polish-remember.cjs`, `tests/hearth-overlap.cjs`): the best tool you own of each family
+  hangs on a rail over the window from its own item art at the room's scale (an upgrade swaps it; the first time Home
+  shows the new one it catches the light once, never under calm) and opens Tools; a field-guide entry filled to its
+  last entry is pinned under the window sill as a small sketched page that opens that page of the guide (only finished,
+  known, unlocked entries; the save keeps no date, so the furthest along first, then "+N"); the main quests already done
+  stay on the board as faded slips under today's note (the note's tooltip names them; no hotspot of their own); the
+  boots by the bookshelf wear with the towns walked to (new, scuffed, worn, patched, worn through) and open the map.
+  Read from the save only, nothing saved (the rack's last look is kept in memory), nothing in a simulation or forecast.
+  Every placed thing has its own spot in the table and covers no other, the furniture, the hero or the companion; the
+  room's hotspots never overlap at any scale (`place()` shares the gap between neighbours with `POKE.fitTargets`, the
+  hero takes his share, targets stay inside the picture, Home's 48 px button minimum does not reach them). A new
+  keepsake gets a slot there and a row in both tests. Letters (`js/hearth_letters.js`, `S.letters`, never erased): a met
   quest giver leaves one on the desk in their voice (`D.FOLK_LETTERS`), a tip true for the save when written or
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
   waiting; opened on parchment, kept under Letters in the Journal. "Nearly there" once every skill is open, and the Before <boss>
@@ -561,5 +575,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `skill-realism`, `combat-motion`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-remember`, `hearth-overlap`, `skill-realism`, `combat-motion`. HANDOFF.md has the
 full list.
