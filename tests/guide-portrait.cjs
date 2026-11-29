@@ -7,7 +7,7 @@ const assert = require('node:assert/strict'); const { chromium } = require('play
       await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
       for (const id of ['goblin', 'grubnash']) { const r = await p.evaluate(id => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.beast.kills = DQ.S.beast.kills || {}; DQ.S.beast.kills[id] = 40; DQ.ui.openGuide(id);
           const i = document.querySelector('.fguide .gsprite img'), r = i.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), nat: i.naturalWidth }; }, id);
-        await p.waitForTimeout(100); const r2 = await p.evaluate(() => { const i = document.querySelector('.fguide .gsprite img'); return { w: Math.round(i.getBoundingClientRect().width), nat: i.naturalWidth }; });
+        await p.waitForTimeout(100); const r2 = await p.evaluate(() => { const i = document.querySelector('.fguide .gsprite img'); return { w: Math.round(i.getBoundingClientRect().width / (DQ.zoom || 1)), nat: i.naturalWidth }; });
         assert.equal(r2.w, px, `${id} at ${w}px wide: ${JSON.stringify(r2)}`); assert.equal(r2.w % r2.nat, 0, 'a whole-number scale of its drawing: ' + JSON.stringify(r2)); }
       await p.close(); }
     assert.deepEqual(errors, []); console.log('PASS field guide portrait: 192 px desktop, 128 px phone, whole-number scales');
