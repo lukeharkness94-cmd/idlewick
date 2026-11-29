@@ -8,7 +8,7 @@ require(path.join(__dirname, '../js/work_progress_rules.js')); require(path.join
 const H = window.DQ.HEARTH_WALK;
 let prev = 'home'; for (let n = 0; n < 60; n++) { const s = H.stopAt('x', n, prev); assert.ok(s in H.STOPS); assert.notEqual(s, prev, 'never the same stop twice in a row'); if (n % 4 === 3) assert.equal(s, 'home', 'home every fourth stop'); prev = s; }
 const seen = new Set(); let walks = 0; for (let t = 0; t < 240; t += .25) { const p = H.poseAt('x', t); seen.add(p.stop); if (p.walking) { walks++; assert.ok(p.frame >= 0 && p.frame < 4); }
-  assert.ok(p.x >= 0 && p.x + 48 <= 320 && p.y > 150 && p.y <= 240, 'inside the room: ' + JSON.stringify(p)); }
+  assert.ok(p.x >= 0 && p.x + 72 <= 320 && p.y > 150 && p.y <= 240, 'inside the room: ' + JSON.stringify(p)); }
 assert.ok(seen.size >= 4 && walks > 10, 'visits the room and walks between: ' + [...seen]);
 assert.deepEqual(H.poseAt('x', 0), { ...H.STOPS.home, walking: false, frame: 0, stop: 'home' }, 'starts by the fire');
 console.log('PASS hearth walk (plan)');

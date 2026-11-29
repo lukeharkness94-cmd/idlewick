@@ -11,11 +11,11 @@
 const Q = window.DQ, P = Q.WORK_PROGRESS;
 /* stops (room pixels: the figure's left edge and where its feet stand) and which way the hero faces there */
 const STOPS = {
-  home: { x: 146, y: 172, face: 'front' },
-  fire: { x: 126, y: 182, face: 'left' },
-  shelf: { x: 22, y: 180, face: 'left' },
-  desk: { x: 214, y: 190, face: 'right' },
-  chest: { x: 202, y: 214, face: 'left' }
+  home: { x: 80, y: 196, face: 'front' },
+  fire: { x: 118, y: 212, face: 'left' },
+  shelf: { x: 10, y: 210, face: 'left' },
+  desk: { x: 200, y: 214, face: 'right' },
+  chest: { x: 190, y: 236, face: 'left' }
 };
 const T = { speed: 42 /* room px a second: a walk across the room */, step: .12 /* seconds a walk frame */, dwell: { home: [7, 12], fire: [5, 8], shelf: [5, 9], desk: [6, 10], chest: [4, 7] } };
 /* the n-th stop of the round and how long the hero stays there: seeded, never twice in a row, home every few stops */

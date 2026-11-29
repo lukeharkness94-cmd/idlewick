@@ -109,7 +109,7 @@ const { harness } = require('./engine-harness.cjs');
       const rect = await p.evaluate(() => DQ.hearthPet.rect()); assert.ok(rect && rect.w > 0, 'the companion\'s hotspots follow its drawing');
     }
     const room = await p.evaluate(() => ({ heroK: DQ.HEARTH_ROOM.heroK, k: +document.querySelector('.hearth').dataset.scale, layer: document.querySelector('.hearth-pet').width }));
-    assert.equal(room.heroK, 2, 'the hero stands at twice the room\'s scale'); assert.equal(room.layer, 320 * room.k, 'the beasts\' layer is at page resolution');
+    assert.equal(room.heroK, 3, 'the hero stands at three times the room\'s scale (owner, 29 Nov 2026: "at least 1.5x as tall")'); assert.equal(room.layer, 320 * room.k, 'the beasts\' layer is at page resolution');
     /* the ranch: pens at their scale, the same beasts at the same size within one step */
     await p.evaluate(() => { DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); }); await p.waitForTimeout(400);
     const pens = await p.evaluate(() => [...document.querySelectorAll('#view .pen[data-id] .pen-beast img')].map(img => ({ id: img.closest('.pen').dataset.id, s: +img.dataset.realScale, k: +getComputedStyle(img.closest('.pen')).getPropertyValue('--k'), whole: img.offsetWidth === img.naturalWidth * +img.dataset.realScale })));

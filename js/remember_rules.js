@@ -33,7 +33,7 @@ const FIXED = {
   desk: { x: 208, y: 146, w: 92, h: 40, spot: true },
   /* the rest: the window's frame, curtains and sill; the fireplace with its chimney breast and mantel; the timber posts;
      (as far as they show past the chimney breast and the board), the ceiling beam and the lantern; what stands on the desk (the candle and its flame, the book, the inkpot and quill,
-     the spring and summer flowers); the hero (twice the room's scale, js/hearth.js HERO_K) and the rug */
+     the spring and summer flowers); the hero (three times the room's scale, js/hearth.js HERO_K) and the rug */
   windowFrame: { x: 195, y: 39, w: 118, h: 87 },
   fireplace: { x: 45, y: 13, w: 110, h: 165 },
   ceiling: { x: -1, y: -1, w: 322, h: 15 },
@@ -41,7 +41,7 @@ const FIXED = {
   lantern: { x: 244, y: -28, w: 13, h: 35 },
   candle: { x: 217, y: 132, w: 7, h: 19 }, book: { x: 237, y: 141, w: 24, h: 10 }, quill: { x: 267, y: 137, w: 7, h: 14 }, flowers: { x: 276, y: 125, w: 16, h: 20 },
   letters: { x: 274, y: 137, w: 22, h: 16 },
-  hero: { x: 146, y: 108, w: 48, h: 64 },
+  hero: { x: 80, y: 100, w: 72, h: 96 },
   rug: { x: 37, y: 199, w: 127, h: 31 },
   /* the earlier keepsakes' rows (js/hearth.js ROWS): the named weapons' rack and the museum shelf under the rafters, the
      beasts' baskets on the floor (the trophies hang on the chimney breast, inside the fireplace) */

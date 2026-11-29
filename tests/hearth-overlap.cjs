@@ -69,7 +69,9 @@ const check = (m, tag) => {
   for (let i = 0; i < m.spots.length; i++) for (let j = i + 1; j < m.spots.length; j++) { const a = m.spots[i], b = m.spots[j];
     if ((onDesk.has(a.key) && b.key === 'desk') || (onDesk.has(b.key) && a.key === 'desk')) continue;
     assert.ok(!hit(a, b), `${tag}: the ${a.key} and ${b.key} hotspots overlap ${JSON.stringify([a, b])}`); }
-  for (const s of m.spots) { if (own.has(s.key)) continue; assert.ok(!hit(s, hero), `${tag}: the ${s.key} hotspot covers the hero`); if (m.pet.key === 'companion') assert.ok(!hit(s, m.pet), `${tag}: the ${s.key} hotspot covers the companion`); }
+  /* the hero walks about on a layer that takes no clicks (owner, 29 Nov 2026: 1.5x as tall; js/hearth_walk.js), so a
+     hotspot may lie behind them: the fire still takes its poke. Keepsakes drawn in the room still keep off their spot. */
+  for (const s of m.spots) { if (own.has(s.key)) continue; if (m.pet.key === 'companion') assert.ok(!hit(s, m.pet), `${tag}: the ${s.key} hotspot covers the companion`); }
   /* 4 the note */
   for (const e of pieces.filter(e => ['tools', 'pages', 'boots'].includes(e.row))) assert.ok(!hit(e, m.note), `${tag}: ${e.key} sits under today's note`);
 };

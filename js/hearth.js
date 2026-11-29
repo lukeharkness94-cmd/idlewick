@@ -13,7 +13,7 @@
    28 Nov 2026 (the darker pixel rebuild): the room keeps its layout, hotspots and whole-number scale, redrawn in the
    darker house palette with an outline and a bevel round every piece, and its window looks onto the top-down town.
    28 Nov 2026 (real sizes; owner: "consider scaling with the animals and also character in the home room - presume the
-   main character is around 6 ft tall"): the hero stands at twice the room's scale (HERO_K), so the six-foot hero
+   main character is around 6 ft tall"): the hero stands at three times the room's scale (HERO_K; owner, 29 Nov 2026: "at least 1.5x as tall"), so the six-foot hero
    stands over the desk and the chest and the fire's opening comes to their chin (1 room px is about 3 cm); the
    companion on the rug and the beasts in their baskets are drawn on their own layer at page resolution, each at its
    real size beside the hero (DQ.realScale, js/real_size.js): a brownie or a sprite at the hero's shin, a chimera
@@ -39,10 +39,10 @@ const SPOTS = {
 };
 /* where letters wait: on the desk, right of the inkpot (js/hearth_letters.js) */
 const LETTER = { x: 274, y: 137, w: 22, h: 16 };
-const FIRE = { x: 72, y: 128, w: 56, h: 44 }, HERO = { x: 146, y: 172 }, PET = { x: 96, y: 216 };
+const FIRE = { x: 72, y: 128, w: 56, h: 44 }, HERO = { x: 80, y: 196 }, PET = { x: 96, y: 216 };
 /* the hero is drawn at twice the room's own scale (a 1.83 m hero over 62 room px: 1 room px is about 3 cm), the beasts
    on the rug and in the baskets at page resolution by their real size (rug: the sleeper's feet at y 219, centred on x 106) */
-const HERO_K = 2, RUG = { cx: 106, ground: 219, maxH: 92, maxW: 120 };
+const HERO_K = 3, RUG = { cx: 106, ground: 219, maxH: 92, maxW: 120 };
 /* the part of the top-down town (js/town_scene.js) the window looks onto: homes across the lower street */
 const WINDOW_VIEW = [132, 178];
 /* a beast's own sprite where it has one, else the creature it came from (the same choice as DQ.petSprite) */
@@ -284,10 +284,12 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner; a thing to
      poke shares the gap with its neighbours so no two targets overlap (DQ.POKE.fitTargets) */
   const spots = [...H.querySelectorAll('.hearth-spot')].map(b => ({ b, s: (st.extra || {})[b.dataset.spot] || SPOTS[b.dataset.spot] })).filter(e => e.s);
-  /* every target shares the gap with its neighbours (polish stage 7: no two hotspots overlap at any scale), the hero
-     standing among them takes his share too, and every target stays inside the room's picture (tests/hearth-overlap.cjs) */
+  /* every target shares the gap with its neighbours (polish stage 7: no two hotspots overlap at any scale) and every
+     target stays inside the room's picture (tests/hearth-overlap.cjs) */
   const pxr = s => ({ x: left + s.x * k, y: top + (s.y + OY) * k, w: s.w * k, h: s.h * k });
-  const rects = spots.map(({ b, s }) => Object.assign({ key: b.dataset.spot, poke: true }, pxr(s))).concat([Object.assign({ key: '_hero', poke: true }, pxr({ x: HERO.x, y: HERO.y - 32 * HERO_K, w: 24 * HERO_K, h: 32 * HERO_K }))]);
+  /* the hero walks about the room on a layer that takes no clicks (js/hearth_walk.js), so they hold no share of the
+     targets (owner, 29 Nov 2026: the hero 1.5x as tall; the fire behind them still takes its poke) */
+  const rects = spots.map(({ b, s }) => Object.assign({ key: b.dataset.spot, poke: true }, pxr(s)));
   const fit = Q.POKE ? Q.POKE.fitTargets(rects, 48) : Object.fromEntries(rects.map(r => { const sw = Math.max(48, r.w), sh = Math.max(48, r.h); return [r.key, { x: r.x - (sw - r.w) / 2, y: r.y - (sh - r.h) / 2, w: sw, h: sh }]; }));
   for (const { b } of spots) { const r = fit[b.dataset.spot], x0 = Math.max(left, r.x), y0 = Math.max(top, r.y), x1 = Math.min(left + w, r.x + r.w), y1 = Math.min(top + h, r.y + r.h);
     Object.assign(b.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' }); }

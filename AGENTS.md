@@ -411,13 +411,13 @@ dated line to the history file.
   never shake the page; hit numbers wait for the visible impact (`UI.afterImpact`).
 - **Home**: the live journey, selected goal, real giver and objective progress (`js/hearthside.js`), one clear main
   action, the hearth (`js/hearth.js`, owner 27 Nov: the hero's room by the fire at a whole-number scale, the hero at
-  twice the room's scale so a six-foot hero stands over the desk and chest (owner, 28 Nov), the companion on the rug and
+  three times the room's scale (owner, 29 Nov: "at least 1.5x as tall"; 28 Nov: a six-foot hero stands over the desk and chest), the companion on the rug and
   the beasts in their baskets at their real size beside them on a layer at page resolution; today's goal
   pinned to the board; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
   house"; js/hearth_walk.js `DQ.HEARTH_WALK`, `tests/hearth-walk.cjs`): they walk between the fire, the bookshelf, the
   desk and the chest in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
   few stops (a seeded plan); the room is drawn without them while they walk and they have a layer of their own at the
-  room's scale that takes no clicks, the hotspots laid out round their spot by the fire as before; under calm they stand
+  room's scale that takes no clicks, so the hotspots hold no share for them (the fire behind them still takes its poke); under calm they stand
   by the fire, drawn into the room; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
   scene with walking townsfolk, remembered in `settings.homeView`; automated browsers see the town unless
   `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
@@ -436,7 +436,7 @@ dated line to the history file.
   Read from the save only, nothing saved (the rack's last look is kept in memory), nothing in a simulation or forecast.
   Every placed thing has its own spot in the table and covers no other, the furniture, the hero or the companion; the
   room's hotspots never overlap at any scale (`place()` shares the gap between neighbours with `POKE.fitTargets`, the
-  hero takes his share, targets stay inside the picture, Home's 48 px button minimum does not reach them). A new
+  targets stay inside the picture, Home's 48 px button minimum does not reach them). A new
   keepsake gets a slot there and a row in both tests. Letters (`js/hearth_letters.js`, `S.letters`, never erased): a met
   quest giver leaves one on the desk in their voice (`D.FOLK_LETTERS`), a tip true for the save when written or
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
@@ -507,8 +507,10 @@ dated line to the history file.
   capstone, written into `D.UNL`; effects go only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`,
   `DQ.researchRate`, `DQ.brew`. Flourishes (`D.FLOURISH`) repeat an action's XP and output, never in forecasts or for
   burnt food. `NO_PERKS=1` boss sims must match the default.
-- **Field guide** (`js/guide_materials.js`, `js/mastery.js`): a creature's full page shows it large (owner, 29 Nov: "a
-  much larger view"; 192 px on desktop, 128 px on phones, a whole-number scale of its drawing; `tests/guide-portrait.cjs`); creatures have six entries; every fish, tree, ore, pocket,
+- **Field guide** (`js/guide_materials.js`, `js/mastery.js`): a creature's full page shows it large and by itself on the
+  page like a drawn plate, no frame or box (owner, 29 Nov: "a much larger view", then "I don't want them in a portrait. I
+  want them by themselves like someone's taken a photo or drawn them"; 192 px on desktop, 128 px on phones, a
+  whole-number scale of its drawing, a soft ground shadow; `tests/guide-portrait.cjs`); creatures have six entries; every fish, tree, ore, pocket,
   recipe, crop, animal, brew, voyage and training has five (25/100/300/750/1,500: 2% faster each, 5% and 10% double at 3
   and 5), counted in `S.mast`. Every guide page lists its entries left to right in unlock order (owner, 28 Nov;
   `tests/guide-order.cjs`); one near its next entry is marked where it stands, never moved to the front. A thin brass bar on the thing itself; under the action button a labelled line ("Field

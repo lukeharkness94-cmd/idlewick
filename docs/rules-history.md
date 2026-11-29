@@ -501,3 +501,7 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   walks about the hearth room (owner: "have our character move around in their house - rather than standing there
   awkwardly"). The field guide's full page shows the creature at 192 px (owner: "a much larger view"). Added to
   AGENTS.md sections 2, 3 and 5.
+- 29 Nov 2026: the hearth's hero at three times the room's scale (owner: "the character looks way too small in the house.
+  He should be at least 1.5x as tall as that"); their spot moves to the front of the hearth, and as they walk on a layer
+  that takes no clicks the room's hotspots no longer keep clear of them. The field guide's creature stands by itself on
+  the page, no frame (owner: "I don't want them in a portrait"). Edited in place in AGENTS.md sections 3 and 5.
