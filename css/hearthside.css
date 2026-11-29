@@ -1522,6 +1522,26 @@ html.calm .lw-await :is(img,.ic,.pxi){opacity:1}
 .lw-travel:is([data-k="idle"]){display:none}.lw-travel:is([data-k="img"],[data-k="ghost"]) .lw-tx-ic,.lw-travel[data-k="ic"] img,.lw-travel:is([data-k="ghost"],[data-n=""]) b{display:none}
 .lw-travel[data-k="ghost"]{filter:none}
 
+/* ---------- Life on still screens (polish stage 4, 28 Nov 2026; js/life.js, timings in js/life_rules.js) ----------
+   Only pictures move: the map's life layer is a canvas of its own laid exactly over the map (its own compositing layer, so the map is never repainted for it) and takes no clicks; the shopkeeper is
+   placed in the shop header's free corner (absolutely, so nothing moves) at a whole-number scale; a sparkle sits inside
+   the picture it glints on; a maxed skill bar's shimmer crosses the bar now and then (one sweep of T.shimmer.sweep in
+   every T.shimmer.every seconds: 1.4 / 9 = 15.6% of the cycle). Under calm and reduced motion nothing moves. */
+.lw-maplife-host{position:relative}
+.lw-maplife{position:absolute;pointer-events:none;display:block;image-rendering:pixelated;will-change:transform;z-index:0;max-width:none!important}
+.lw-keeper-host{position:relative}
+.lw-keeper{position:absolute;pointer-events:none;display:block;line-height:0;z-index:0}
+.lw-keeper img{display:block;image-rendering:pixelated;max-width:none!important;max-height:none!important}
+.lw-glint-host{position:relative}
+.lw-spark{position:absolute;pointer-events:none;image-rendering:pixelated;opacity:0;z-index:1;max-width:none!important;max-height:none!important}
+.bar.lw-max{position:relative;overflow:hidden}
+.bar.lw-max::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 38%,rgba(255,232,160,.5) 50%,transparent 62%);
+  transform:translateX(-100%);animation:lw-shimmer var(--lw-shimmer,9s) ease-out infinite}
+@keyframes lw-shimmer{0%{transform:translateX(-100%)}15.6%,100%{transform:translateX(100%)}}
+html.calm .bar.lw-max::after{animation:none;display:none}
+html.calm .lw-spark{display:none}
+@media (prefers-reduced-motion:reduce){.bar.lw-max::after{animation:none;display:none}.lw-spark{display:none}}
+
 /* ===================== Materials by role (owner, 28 Nov 2026: "the dark brown backgrounds do all feel just a tad too
    dark and the top menu could be more nicely presented" and "there's just a lot of the SAME brown across the UI - use
    the examples I've given to update the UI to have a slightly more varied style to it") =====================

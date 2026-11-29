@@ -38,7 +38,8 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   if (kind === 'plant') { const [stage, col] = String(id).split('|'), c = D.CROPS.find(x => x.col === col); return img(A.plantUrl(+stage, c ? c.id : null), 16, 16, size, cls, alt); }
   return '';
 };
-Q.monSprite = (m, size = 96, cls = '') => Q.artImage('creature', m.id, size, cls, m.name);
+/* a silhouette never names the creature, not even in its alt text (AGENTS.md section 4: locked content is never named) */
+Q.monSprite = (m, size = 96, cls = '') => Q.artImage('creature', m.id, size, cls, /(^|\s)sil(\s|$)/.test(cls) ? 'Unknown creature' : m.name);
 Q.petSprite = (p, size = 48, cls = '') => { const id = A.hasCreature(p.id) ? p.id : p.mon || p.id; return Q.artImage('creature', id, size, cls, p.name); };
 Q.animalSprite = (a, size = 96, cls = '') => Q.artImage('creature', a.id, size, cls, a.name);
 /* crop plots: soil, sprout, young plant, mature (the live binder in ui_extra.js re-renders through this) */
@@ -103,6 +104,8 @@ Q.heroFrameUrl = (look, frame, work) => work ? sideUrl(look, { posture: typeof w
 Q.heroCanvas = (look, scale = 1) => { const c = document.createElement('canvas'); c.width = 48 * scale; c.height = 64 * scale; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; const im = new Image(); im.src = heroUrl(look); x.drawImage(im, 0, 0, c.width, c.height); return c; };
 Q.heroBustUrl = look => { const k = 'bust:' + JSON.stringify(heroOpts(look)); return A.url(k, () => { const full = A.hero(heroOpts(look)), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
 Q.heroUrl = Q.heroBustUrl;
+/* the bust in an idle-life frame (blink; polish stage 4, js/life.js: the hero's marker on the map) */
+Q.heroBustFrameUrl = (look, frame) => { if (!frame) return Q.heroBustUrl(look); const o = heroOpts(look, { expr: frame }), k = 'bust:' + JSON.stringify(o); return A.url(k, () => { const full = A.hero(o), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
 UI.portrait = (size = 48, cls = '') => `<span class="portrait px-portrait ${cls}" style="width:${size}px;height:${size}px"><img class="pxa" src="${Q.heroBustUrl(Q.S && Q.S.look)}" width="${size}" height="${size}" alt="Your hero"></span>`;
 /* combat: the hero and foe as whole sprites; attacks move the whole figure, hits flash */
 Q.battleHero = () => `<span class="battle-rig hero-rig px-hero encounter-hero" role="img" aria-label="Your equipped hero"><span class="rig-torso"><img class="pxa" src="${Q.heroFigureUrl(Q.S.look)}" width="144" height="192" alt="" draggable="false"></span></span>`;

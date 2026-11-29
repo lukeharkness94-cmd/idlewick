@@ -230,6 +230,21 @@ dated line to the history file.
   first: no button, state or save waits; a second click works mid-flight; a click or key finishes everything; nothing
   in a simulation, a forecast, time away (and the second after it) or a hidden window; calm and reduced motion show
   the end state at once; Web Animations on transform, translate and opacity, rolls on `DQ.frame`, never Math.random.
+  **Alive at rest** (stage 4; js/life_rules.js `DQ.LIFE` holds the timings table `T` in seconds and the pure decisions,
+  js/life.js draws them; `tests/polish-life.cjs`): screens you only look at move gently, and only their pictures move.
+  The map: cloud shadows drift, smoke rises from towns you have restored (`LIFE.mapPlan`: none without a finished,
+  undamaged restoration, none under fog), owned boats bob off Saltmere, birds cross now and then, the sea glints away
+  from the fog, the hero's marker blinks; one canvas of the map's size laid over it (its own layer, no clicks, only
+  last frame's boxes cleared). The shop: each town's keeper (`LIFE.KEEPERS`, a hero-style chibi with its own shelf, 64 ×
+  40) sits where `LIFE.fitBox` finds the shop header free at the biggest whole-number scale (left out if nowhere),
+  blinks, polishes a mug or glances, nods at a purchase and waves at a sale. Quest givers' portraits (`img[data-folk]`,
+  frames from `DQ.folkFrameUrl`) blink and breathe, and look expectant while a quest of theirs is ready. The field
+  guide's selected entry: a met creature breathes and hops, a fish sways, a tree rustles, ore glints; a locked entry
+  never moves (`LIFE.guideLife`). The Collection and the Museum: one found thing at a time glints. Skill levels: maxed
+  bars shimmer (CSS). There is no sound. Everything runs on one `DQ.frame` subscriber that lets go when nothing lives,
+  looks the page over after a redraw and every `T.rescan` seconds (never every frame), skips what is off screen
+  (IntersectionObserver) and stops while hidden; its own seeded hash, never Math.random or the save; calm and reduced
+  motion show one resting frame. A frame of life stays under `T.budget` ms. A new still screen's life is added here.
 - **Music and sound are synthesised** (`js/audio.js`, no audio files): one theme per region plus title, combat and boss
   (`D.MUSIC`), played lo-fi (`D.MUSIC_LOFI`); ambience per town with ruined/mending/restored tiers (`D.AMBIENCE`). A new
   region needs a theme row and ambience. Work sounds land on each visible strike (`js/strike_sync.js`). Quest and boss
@@ -526,5 +541,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `skill-realism`, `combat-motion`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `skill-realism`, `combat-motion`. HANDOFF.md has the
 full list.

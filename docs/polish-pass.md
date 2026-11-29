@@ -119,3 +119,19 @@ rules each stage adds; docs/rules-history.md has the decision.
   stack rises in, one that went fades where it stood, and focus and scroll survive. Changing figures turn over (up to
   three steps) or count (more): quest objectives, requirement tiles, stacks, rail levels, the guide's counts and the
   purse, which counts down on spends in a third of a second.
+- Stage 4, life on still screens ("Alive at rest", "Honest pictures"): `js/life_rules.js` (timings table, pure decisions),
+  `js/life.js` (drawing and wiring on one `DQ.frame` subscriber), `tests/polish-life.cjs`. Surveyed first, so it extends
+  what was alive already (town life and walkers, the hearth, personality, work scenes, the farm, the opening and the
+  title's fireflies) rather than repeating it. The map: cloud shadows drift across, smoke rises only from towns with a
+  finished restoration (two chimneys once restored), boats you own bob off Saltmere, a small flock crosses now and then,
+  the sea glints away from the fog, the hero's marker blinks. The shop: a keeper for each town behind the counter in the
+  header's free corner (placed by `fitBox` at the biggest whole-number scale that covers nothing: 3x on desktop and
+  laptops, 1x on phones), who blinks, polishes a mug or glances about, nods at a purchase and waves at a sale. Quest
+  givers' portraits (Quests, People, the conversation screen, letters, guilds) blink and breathe; one whose quest is
+  ready looks expectant. The field guide's selected entry: met creatures breathe and hop, fish sway, trees rustle, ore
+  glints; locked entries never move. The Collection and the Museum: a slow glint on found things. Skill levels: a brass
+  shimmer on maxed bars. No sound in this stage (the purchase chime from stage 1 is enough). Not done: Welcome Back has
+  no picture to put fireflies in, and the Museum and Collection have no scene for a candle or dust motes; the title
+  already had its fireflies (now seeded). Measured in headless Chromium (software raster, 1920 x 1080): life's own work
+  0.1-0.9 ms a frame; whole main-thread time per frame on the map about 13.0 ms without and 14.6 ms with (the map's
+  overlay canvas), the shop, quests and guide within noise (about 1-2 ms either way).
