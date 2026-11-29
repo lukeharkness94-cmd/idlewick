@@ -51,7 +51,7 @@ D.TECHS = [
   T('study2', 'combat', 3, 'Bestiary Studies II', 'Monster entries unlock another 35% sooner.', { study: .35 }, { coins: 40000, gem_emerald: 3 }, 120, ['study1']),
   T('tactics', 'combat', 3, 'Battle Plans', 'Monsters deal 3% less damage.', { dr: .03 }, { coins: 45000, bar_steel: 15 }, 120, ['medicine']),
 
-  T('herbalism', 'alch', 1, 'Herbalism', 'Unlocks the Healing draught in the Brewery.', {}, { coins: 900, crop_onion: 10 }, 15),
+  T('herbalism', 'alch', 1, 'Healing draughts', 'Unlocks the Healing draught in the Brewery.', {}, { coins: 900, crop_onion: 10 }, 15),
   T('quickening', 'alch', 2, 'Quickening', 'Unlocks the Potion of Haste.', {}, { coins: 6000, feather: 20 }, 45, ['herbalism']),
   T('warbrew', 'alch', 2, 'War Brewing', 'Unlocks the Potion of Might.', {}, { coins: 6000, bar_iron: 10 }, 45, ['herbalism']),
   T('fortune', 'alch', 3, 'Fortune Lore', 'Brew 3 Potions of Fortune per batch: 3 hours of +50% drops.', {}, { coins: 45000, gem_sapphire: 5 }, 120, ['quickening']),

@@ -950,9 +950,11 @@ test('the new skills unlock from things you make, and each has a purpose: planks
   assert.ok(D.RECIPES.smith_handsaw&&D.RECIPES.smith_handsaw.lvl<=5,'the handsaw is an early smithing recipe');
   const tiers=D.ROOMS.flatMap(r=>r.furn).flatMap(f=>f.costs.slice(1));assert.ok(tiers.some(c=>Object.keys(c).some(k=>k.startsWith('plank_'))),'furniture upgrades ask for planks');
   S.xp.sailing=D.XPF[40];S.unlocked.sailing=true;const fs=q.extraSpeed('fishing');S.unlocked.sailing=false;assert.ok(fs-q.extraSpeed('fishing')>.1,'sea legs: Sailing 40 makes Fishing 12% faster');
-  S.unlocked.beastmastery=true;const town='willowbrook',sig=q.signatureOf(town);assert.ok(sig,'each region has a signature companion to befriend');
+  S.unlocked.beastmastery=true;const town='willowbrook',sig=q.signatureOf(town);
+  /* updated 29 Nov 2026: every companion is mythical (owner, 28 Nov); fieldwork never befriends a combat creature */
+  assert.ok(!sig||!(sig.mon&&D.MON[sig.mon]),'no combat creature is a fieldwork companion '+(sig&&sig.id));
   S.inv.wooden_trap=200;assert.ok(q.startAct('train','lure:'+town,{quiet:true}));q.simulate(60*60000);q.stopAct(true);
-  assert.ok(S.pets.owned[sig.id],'an hour of traps befriends the region’s companion');assert.ok(S.inv.wooden_trap<200,'traps wear out');
+  assert.ok(!Object.keys(S.pets.owned).some(id=>{const p=D.PET[id];return p&&p.mon&&D.MON[p.mon];}),'an hour of traps leaves no combat creature as a companion');assert.ok(S.inv.wooden_trap<200,'traps wear out');
 });
 test('field-guide entries: counts fill them, each makes that one task faster, and the save keeps them',()=>{
   const {q}=harness();const S=q.S,D=q.data;
@@ -1156,5 +1158,14 @@ test('P5 saves keep flourish counts and older saves without them still load',()=
   const {q}=perked();q.S.flourish={mining:12};const snap=q.exportSave();
   const r=perked().q;assert.ok(r.importSave(snap));assert.equal(r.S.flourish.mining,12);
   const old=JSON.parse(JSON.stringify(r.S));delete old.flourish;assert.ok(r.validateSave(old));
+});
+test('every cooked dish that heals is fight food; Steady retreats when the food is gone (29 Nov 2026)',()=>{
+  const {q}=harness();const S=q.S,D=q.data;
+  assert.ok(D.ITEMS.veg_stew&&D.ITEMS.veg_stew.heal>0);S.inv.veg_stew=2;S.inv.trout=1;S.inv.crop_potato=5;
+  const f=q.foods();assert.ok(f.includes('veg_stew')&&f.includes('trout'),'stews and fish both count '+f);assert.ok(!f.includes('crop_potato'),'raw crops do not');
+  for(const id of q.foods())if(id!=='veg_stew')delete S.inv[id];S.settings.autoEat=true;S.settings.eatAt=60;S.hp=2;q.fxDirty();assert.ok(q.startAct('fight','goblin',{quiet:true}));q.simulate(30000);assert.ok((S.inv.veg_stew||0)<2,'auto-eat reaches the stew');q.stopAct(true);
+  for(const id of q.foods())delete S.inv[id];S.xp.melee=S.xp.defence=S.xp.hitpoints=D.XPF[3];q.fxDirty();
+  const m=D.MON.wolf||D.MON.goblin;S.hp=q.maxHp();const deaths=S.stats.deaths;q.startAct('fight',m.id,{quiet:true});q.simulate(20*60000);
+  assert.equal(S.stats.deaths,deaths,'Steady pace retreats at low health with no food instead of dying');
 });
 console.log(tests+' regression checks passed');

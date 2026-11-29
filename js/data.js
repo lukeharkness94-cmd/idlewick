@@ -762,7 +762,7 @@ cnt('cook', 'Chef', 'Cook', [100, 1000, 10000], 'cooking');
 cnt('smelt', 'Furnace Hand', 'Smelt', [50, 500, 5000], 'smithing');
 cnt('smith', 'Hammerhand', 'Smith', [25, 250, 2500], 'smithing');
 cnt('craft', 'Artisan', 'Craft', [25, 250, 2500], 'crafting');
-cnt('kill', 'Slayer', 'Defeat monsters:', [50, 500, 5000], 'attack');
+cnt('kill', 'Slayer', 'Defeat creatures:', [50, 500, 5000], 'attack');
 cnt('harvest', 'Green Thumb', 'Harvest crops:', [50, 500, 5000], 'farming');
 cnt('collect', 'Rancher', 'Collect animal produce:', [25, 250, 2500], 'farming');
 cnt('alch', 'Alchemist', 'Cast alchemy', [25, 250, 2500], 'magic');

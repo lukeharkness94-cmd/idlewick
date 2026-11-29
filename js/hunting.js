@@ -40,7 +40,7 @@ DQ.nextEncounter=defeated=>{
   const area=Object.values(D.AREAS).flat().find(a=>a.id===DQ.act.area);if(!area)return null;
   S().hunt.encounters=(S().hunt.encounters||0)+1;
   const cid='wild_'+defeated.id, pet=D.PET[cid];
-  if(pet?.collectible&&!S().pets.owned[cid]&&chance(Math.max(.008,.05-defeated.cl*.00035)))DQ.awardPet(cid);
+  /* combat creatures never become companions (owner, 28 Nov 2026: every companion is mythical, caught through Capture) */
   if (DQ.act.questTarget && !DQ.questWantsKill(DQ.act.target)) {
     if (area.hunt) {
       DQ.stopAct(true);
@@ -58,7 +58,7 @@ D.CREATURE_LEVELS=[0,25,100,300,750];
 const bonusKinds=[['dmg',.02],['dr',.02],['coin',.03],['xpAll',.02],['speed',.02]];
 /* Hunting studies every enemy. Collecting has one signature wild companion
    per region, selected for a clearly different silhouette and anatomy. */
-const collectibleWild=new Set(['lanternmoth','thimblefox','tideglass','snowcoil','candletoad','cinderloom','prismkite','nullbloom']);
+const collectibleWild=new Set(['thimblefox','tideglass','candletoad','prismkite']); /* the mythical ones; lantern moth, snowcoil, cinderloom and nullbloom are combat creatures and no longer companions */
 D.PETS.forEach(p=>p.collectible=true);
 D.MONLIST.filter(m=>!m.boss).forEach((m,i)=>{
   const id='wild_'+m.id;if(D.PET[id])return;const [key,val]=bonusKinds[i%bonusKinds.length],bonus={[key]:val};

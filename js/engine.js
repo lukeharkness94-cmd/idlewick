@@ -469,7 +469,11 @@ DQ.xpSplit = st => {
   const main = st === 'ranged' ? 'ranged' : 'magic';
   return sty[st] === 'defensive' ? [['defence', 4]] : [[main, 2]]; /* the same pace as Melee */
 };
-DQ.foods = () => D.FISH_IDS.filter(id => DQ.have(id)).concat(DQ.have('bread') ? ['bread'] : []).sort((a, b) => D.ITEMS[a].heal - D.ITEMS[b].heal);
+/* every cooked dish that heals is fight food (owner, 29 Nov 2026, systems pass): fish and bread, and the pies, stews and
+   Hunting's roasts too; raw crops are not. The list is built once, after every data file has loaded. */
+let FOOD_IDS = null, FOOD_N = 0;
+DQ.foodIds = () => { const ids = Object.keys(D.ITEMS); if (!FOOD_IDS || ids.length !== FOOD_N) { FOOD_N = ids.length; FOOD_IDS = ids.filter(id => D.ITEMS[id].type === 'food' && D.ITEMS[id].heal > 0); } return FOOD_IDS; };
+DQ.foods = () => DQ.foodIds().filter(id => DQ.have(id)).sort((a, b) => D.ITEMS[a].heal - D.ITEMS[b].heal);
 DQ.eat = (id, auto) => {
   const it = D.ITEMS[id]; if (!it || !it.heal || !DQ.have(id)) return false;
   if (S().hp >= DQ.maxHp() && !auto) { DQ.toast('You are already at full health'); return false; }
@@ -655,7 +659,10 @@ function monsterAttack(f, m, ps, sty) {
   if (S().settings.autoEat && !f.drank && !DQ.foods().length && S().hp < DQ.maxHp() * .25 && DQ.have('potion_heal')) {
     f.drank = 1; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * .4), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
   }
-  if (DQ.act && DQ.act.pace === 'careful' && S().hp < DQ.maxHp() * .35 && !DQ.foods().length) { DQ.stopAct(false, 'You retreated at low health with no food left (Careful pace).'); return 'dead'; }
+  /* out of food and low: Careful pace retreats at 35% health, Steady at 20%; Push fights on (owner, 29 Nov 2026: no
+     more fight-starve-die loops) */
+  const pace = (DQ.act && DQ.act.pace) || 'steady', low = { careful: .35, steady: .2 }[pace];
+  if (DQ.act && low && S().hp < DQ.maxHp() * low && !DQ.foods().length) { DQ.stopAct(false, `You retreated at low health with no food left (${pace === 'careful' ? 'Careful' : 'Steady'} pace).`); return 'dead'; }
 }
 /* field-guide understanding (bestiary.js): wins whose finishing blow used a weak point, and boss specials you answered */
 const beastNote = (key, id) => { const B = S().beast; const T = B[key] = B[key] || {}; T[id] = (T[id] || 0) + 1; };
