@@ -308,6 +308,7 @@ function ringSprite(s, kind, col) {
   if (kind === 'sapphire') { s.tone(6, 5, g, 3); s.tone(9, 5, g, 2); ball(s, 8, 4, 2.6, 2.2, st); s.fix(6, 3, '#ffffff'); }
   if (kind === 'emerald') { paint(s, ['.gggg.', 'gsssSg', 'gsSSsg', 'gssssg', '.gggg.'], { g: [g, 3], s: [st, 2], S: [st, 3] }, 5, 1); s.tone(6, 2, st, 4); s.tone(9, 4, st, 1); s.tone(10, 2, g, 1); s.tone(10, 3, g, 1); }
   if (kind === 'ruby') { ball(s, 8, 4.2, 2.2, 2.2, st); s.fix(7, 3, '#ffffff'); for (const [x, y] of [[5, 2], [10, 2], [5, 6], [10, 6]]) s.tone(x, y, g, x < 8 ? 4 : 2); }
+  if (kind === 'ivory') { const iv = hide('#f4ecd6'); s.tone(5, 5, g, 3); s.tone(10, 5, g, 2); ball(s, 8, 3.8, 3, 2.4, iv, { min: 2 }); s.fix(8, 3, '#c8b896'); s.fix(7, 4, '#c8b896'); s.fix(9, 4, '#c8b896'); }   /* a carved cameo, matte, a little face cut in it */
   if (kind === 'diamond') { paint(s, ['.wwww.', 'wwWWww', '.wwww.', '..ww..'], { w: [st, 3], W: [st, 4] }, 5, 2); s.tone(5, 3, st, 2); s.tone(10, 3, st, 2); s.tone(8, 4, st, 2); s.tone(8, 5, st, 1); s.fix(7, 3, '#ffffff');
     s.fix(12, 1, '#ffffff'); s.fix(12, 0, '#cfe8ff'); s.fix(13, 1, '#cfe8ff'); s.fix(11, 1, '#cfe8ff'); s.fix(12, 2, '#cfe8ff'); }
 }
@@ -319,6 +320,8 @@ function amuletSprite(s, kind, col) {
   if (kind === 'sapphire') { s.tone(7, 8, gold, 4); s.tone(8, 8, gold, 3); ball(s, 8, 11.6, 3.2, 3.4, gold); ball(s, 8, 11.8, 2.2, 2.4, st); s.tone(7, 9, st, 3); s.tone(8, 9, st, 2); s.fix(7, 10, '#ffffff'); }
   if (kind === 'emerald') { paint(s, ['gggggg', 'gSSSsg', 'gSsssg', 'gsssSg', 'gssssg', 'gggggg'], { g: gold, s: [st, 2], S: [st, 3] }, 5, 8); s.tone(6, 9, st, 4); s.tone(9, 12, st, 1); }
   if (kind === 'ruby') { ball(s, 8, 11, 3.2, 3.2, gold); ball(s, 8, 11, 2.2, 2.2, st); s.fix(7, 10, '#ffffff'); s.tone(7, 14, gold, 3); s.tone(8, 14, gold, 2); }
+  if (kind === 'ivory') { const iv = hide('#f4ecd6'); s.tone(7, 8, gold, 4); s.tone(8, 8, gold, 3);   /* a crescent of tusk on a gold cap */
+    paint(s, ['..gg..', '.iiii.', 'ii..ii', 'i....i', 'ii....', '.ii...'], { g: [gold, 3], i: [iv, 3] }, 5, 9); s.tone(5, 11, iv, 4); s.tone(10, 11, iv, 2); s.fix(6, 13, '#c8b896'); }
   if (kind === 'diamond') { s.tone(7, 8, gold, 4); s.tone(8, 8, gold, 3); paint(s, ['..ww..', '.wWWw.', 'wwWwww', '.wwww.', '..ww..', '...w..'], { w: [st, 3], W: [st, 4] }, 5, 8); s.tone(9, 11, st, 1); s.tone(9, 12, st, 1); s.tone(8, 13, st, 1); s.fix(7, 10, '#ffffff');
     for (const [x, y] of [[3, 10], [12, 10], [11, 8], [4, 13]]) s.fix(x, y, '#cfe8ff'); s.fix(12, 11, '#ffffff'); }
 }

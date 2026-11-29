@@ -8367,10 +8367,9 @@ recipe({ id: 'craft_rope_halter', name: 'Rope halter', skill: 'crafting', tab: '
 recipe({ id: 'craft_ironjaw_cage', name: 'Iron-jaw cage', skill: 'crafting', tab: 'Tools', lvl: 52, xp: 290, t: 4000, in: { bar_mithril: 3, plank_maple: 2, bear_pelt: 1, horn: 2, string: 3 }, out: { ironjaw_cage: 1 }, ev: 'craft' });
 recipe({ id: 'craft_starwoven_net', name: 'Starwoven net', skill: 'crafting', tab: 'Tools', lvl: 60, xp: 340, t: 4500, in: { bar_mithril: 2, plank_maple: 2, down: 6, string: 6 }, out: { starwoven_net: 1 }, ev: 'craft' });
 recipe({ id: 'smith_mithril_halter', name: 'Mithril halter', skill: 'smithing', tab: 'Tools', lvl: 60, xp: 320, t: 3600, in: { bar_mithril: 3, deer_hide: 3, antler: 2 }, out: { mithril_halter: 1 }, ev: 'smith' });
-/* the generic hunting drop of the old grounds stays an item (old saves hold it) but nothing drops it now, and its
-   roast is no longer a recipe you could never unlock */
-if (D.RECIPES.cook_roast_game) { const r = D.RECIPES.cook_roast_game; delete D.RECIPES.cook_roast_game; D.RLIST.cooking = D.RLIST.cooking.filter(x => x !== r); }
-if (D.ITEMS.raw_game) D.ITEMS.raw_game.sub = 'Old hunting meat. Nothing drops it any more; the general store still takes it.';
+/* the generic hunting drop of the old grounds stays an item (old saves hold it) but nothing drops it now; it keeps its
+   roast (owner, 29 Nov 2026: every item has a use) */
+if (D.ITEMS.raw_game) D.ITEMS.raw_game.sub = 'Old hunting meat. Nothing drops it any more; roast it over a fire for a meal.';
 if (D.UNL) { const u = (sk, l, n) => { (D.UNL[sk] = D.UNL[sk] || {})[l] = [...(D.UNL[sk][l] || []), n]; };
   for (const l of D.HUNT_LURES) u('cooking', l.lvl, l.name);
   u('cooking', 4, 'Seed cake'); u('cooking', 18, 'Scent bait'); u('cooking', 38, 'Honey bait'); u('cooking', 58, 'Smoked bait'); u('cooking', 78, 'Moonlit bait');
@@ -23440,6 +23439,56 @@ DQ.toast = (msg, bad) => { if (bad && /No free beds/.test(String(msg))) { const 
 
 </script>
 <script>
+/* Uses for materials that piled up with nowhere to go (owner, 29 Nov 2026: "yeah, like those ideas"; the systems
+   audit found down and horn fed one capture tool each, and walrus ivory, old bones and burnt food fed nothing):
+     down       -> the second and third bed and bunk-bed upgrades (softer bedding), beside the fowling nets
+     horn       -> horn bows of maple, yew and magic wood, a little stronger than the plain bow
+     ivory      -> an ivory ring and an ivory amulet (defence), as the item's own text always promised
+     old bones,
+     burnt food -> animal feed from scraps (Cooking), for livestock and beast training
+   Art: the horn bows through the weapon painter (js/pixel_items_weapons.js), the jewellery through the armour file's
+   ring and amulet painter. Levels pass through js/level_spread.js like every other recipe. */
+(() => {
+const D = window.DQ.data;
+const addR = r => { r.t = r.t || 2800; D.RECIPES[r.id] = r; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(r); return r; };
+const unl = (sk, lvl, name) => { D.UNL[sk] = D.UNL[sk] || {}; D.UNL[sk][lvl] = [...(D.UNL[sk][lvl] || []), name]; };
+const mk = (id, o) => { D.ITEMS[id] = Object.assign({ id }, o); };
+
+/* down: softer bedding in the cottage */
+for (const room of D.ROOMS || []) for (const f of room.furn || []) if (f.id === 'bed' || f.id === 'cot') {
+  if (f.costs[1]) f.costs[1].down = Math.max(f.costs[1].down || 0, 10);
+  if (f.costs[2]) f.costs[2].down = Math.max(f.costs[2].down || 0, 30);
+}
+
+/* horn bows: a plain bow's wood, backed with horn (stronger, and a use for the horn great game and fierce beasts give) */
+const HORN_BOWS = [
+  { wood: 'maple', name: 'Maple horn bow', req: 35, rng: 36, lvl: 47, logs: 'log_maple', horn: 2, xp: 120, val: 900 },
+  { wood: 'yew', name: 'Yew horn bow', req: 45, rng: 49, lvl: 68, logs: 'log_yew', horn: 3, xp: 170, val: 2400 },
+  { wood: 'magic', name: 'Magic horn bow', req: 55, rng: 63, lvl: 79, logs: 'log_magic', horn: 4, xp: 230, val: 5200 }
+];
+for (const h of HORN_BOWS) { const id = 'hornbow_' + h.wood, base = D.ITEMS['bow_' + h.wood];
+  mk(id, { name: h.name, ic: 'bow', col: base ? base.col : '#c9a070', val: h.val, type: 'gear', slot: 'weapon', style: 'ranged', req: { ranged: h.req }, b: { rng: h.rng }, flavour: 'Wood on the front, horn on the back, sinew between. It throws further than wood alone.' });
+  addR({ id: 'craft_' + id, skill: 'crafting', tab: 'Bows', name: h.name, lvl: h.lvl, xp: h.xp, in: { [h.logs]: 2, horn: h.horn, string: 1 }, out: { [id]: 1 }, ev: 'craft' });
+  unl('crafting', h.lvl, h.name); }
+
+/* ivory: jewellery (the walrus ivory "jewellers pay for") */
+if (D.ITEMS.ivory) {
+  mk('ring_ivory', { name: 'Ivory ring', ic: 'ring', col: '#f4ecd6', val: 900, type: 'gear', slot: 'ring', b: { def: 6 } });
+  mk('amulet_ivory', { name: 'Ivory amulet', ic: 'amulet', col: '#f4ecd6', val: 1500, type: 'gear', slot: 'amulet', b: { def: 10 } });
+  addR({ id: 'craft_ring_ivory', skill: 'crafting', tab: 'Jewellery', name: 'Ivory ring', lvl: 84, xp: 260, in: { bar_gold: 1, ivory: 1 }, out: { ring_ivory: 1 }, ev: 'craft' }); unl('crafting', 84, 'Ivory ring');
+  addR({ id: 'craft_amulet_ivory', skill: 'crafting', tab: 'Jewellery', name: 'Ivory amulet', lvl: 86, xp: 320, in: { bar_gold: 1, ivory: 2 }, out: { amulet_ivory: 1 }, ev: 'craft' }); unl('crafting', 86, 'Ivory amulet');
+  D.ITEMS.ivory.sub = 'A walrus tusk. Jewellers set it in gold for ivory rings and amulets.';
+}
+
+/* old bones and burnt food: animal feed from scraps */
+if (D.ITEMS.burnt && D.ITEMS.old_bone) {
+  addR({ id: 'cook_scrap_feed', skill: 'cooking', tab: 'Farmhouse', name: 'Animal feed (scraps)', lvl: 3, xp: 8, t: 4000, in: { burnt: 4, old_bone: 1 }, out: { feed: 8 }, ev: 'cook', cross: true });
+  unl('cooking', 3, 'Animal feed from scraps');
+}
+})();
+
+</script>
+<script>
 /* Idlewick: UI for task plans (pace, stop rules, queue), away decisions and combat builds. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc } = DQ;
@@ -28146,6 +28195,7 @@ function ringSprite(s, kind, col) {
   if (kind === 'sapphire') { s.tone(6, 5, g, 3); s.tone(9, 5, g, 2); ball(s, 8, 4, 2.6, 2.2, st); s.fix(6, 3, '#ffffff'); }
   if (kind === 'emerald') { paint(s, ['.gggg.', 'gsssSg', 'gsSSsg', 'gssssg', '.gggg.'], { g: [g, 3], s: [st, 2], S: [st, 3] }, 5, 1); s.tone(6, 2, st, 4); s.tone(9, 4, st, 1); s.tone(10, 2, g, 1); s.tone(10, 3, g, 1); }
   if (kind === 'ruby') { ball(s, 8, 4.2, 2.2, 2.2, st); s.fix(7, 3, '#ffffff'); for (const [x, y] of [[5, 2], [10, 2], [5, 6], [10, 6]]) s.tone(x, y, g, x < 8 ? 4 : 2); }
+  if (kind === 'ivory') { const iv = hide('#f4ecd6'); s.tone(5, 5, g, 3); s.tone(10, 5, g, 2); ball(s, 8, 3.8, 3, 2.4, iv, { min: 2 }); s.fix(8, 3, '#c8b896'); s.fix(7, 4, '#c8b896'); s.fix(9, 4, '#c8b896'); }   /* a carved cameo, matte, a little face cut in it */
   if (kind === 'diamond') { paint(s, ['.wwww.', 'wwWWww', '.wwww.', '..ww..'], { w: [st, 3], W: [st, 4] }, 5, 2); s.tone(5, 3, st, 2); s.tone(10, 3, st, 2); s.tone(8, 4, st, 2); s.tone(8, 5, st, 1); s.fix(7, 3, '#ffffff');
     s.fix(12, 1, '#ffffff'); s.fix(12, 0, '#cfe8ff'); s.fix(13, 1, '#cfe8ff'); s.fix(11, 1, '#cfe8ff'); s.fix(12, 2, '#cfe8ff'); }
 }
@@ -28157,6 +28207,8 @@ function amuletSprite(s, kind, col) {
   if (kind === 'sapphire') { s.tone(7, 8, gold, 4); s.tone(8, 8, gold, 3); ball(s, 8, 11.6, 3.2, 3.4, gold); ball(s, 8, 11.8, 2.2, 2.4, st); s.tone(7, 9, st, 3); s.tone(8, 9, st, 2); s.fix(7, 10, '#ffffff'); }
   if (kind === 'emerald') { paint(s, ['gggggg', 'gSSSsg', 'gSsssg', 'gsssSg', 'gssssg', 'gggggg'], { g: gold, s: [st, 2], S: [st, 3] }, 5, 8); s.tone(6, 9, st, 4); s.tone(9, 12, st, 1); }
   if (kind === 'ruby') { ball(s, 8, 11, 3.2, 3.2, gold); ball(s, 8, 11, 2.2, 2.2, st); s.fix(7, 10, '#ffffff'); s.tone(7, 14, gold, 3); s.tone(8, 14, gold, 2); }
+  if (kind === 'ivory') { const iv = hide('#f4ecd6'); s.tone(7, 8, gold, 4); s.tone(8, 8, gold, 3);   /* a crescent of tusk on a gold cap */
+    paint(s, ['..gg..', '.iiii.', 'ii..ii', 'i....i', 'ii....', '.ii...'], { g: [gold, 3], i: [iv, 3] }, 5, 9); s.tone(5, 11, iv, 4); s.tone(10, 11, iv, 2); s.fix(6, 13, '#c8b896'); }
   if (kind === 'diamond') { s.tone(7, 8, gold, 4); s.tone(8, 8, gold, 3); paint(s, ['..ww..', '.wWWw.', 'wwWwww', '.wwww.', '..ww..', '...w..'], { w: [st, 3], W: [st, 4] }, 5, 8); s.tone(9, 11, st, 1); s.tone(9, 12, st, 1); s.tone(8, 13, st, 1); s.fix(7, 10, '#ffffff');
     for (const [x, y] of [[3, 10], [12, 10], [11, 8], [4, 13]]) s.fix(x, y, '#cfe8ff'); s.fix(12, 11, '#ffffff'); }
 }
@@ -28573,6 +28625,10 @@ TIER.forEach(t => {
 });
 Object.keys(WOODS).forEach(w => { DRAW['bow_' + w] = s => bowOf(s, w); DRAW['staff_' + w] = s => staffOf(s, w); });
 /* the infused bow and staff (js/infused_gear.js): elder wood bound in the new metal, its own stone */
+/* horn bows (js/material_uses.js): the wood's own bow with horn tips and bone-white grip plates */
+DRAW.hornbow_maple = s => bowOf(s, 'maple', { horn: true, grip: LEATHER, wrap: rp('#ece0c4') });
+DRAW.hornbow_yew = s => bowOf(s, 'yew', { horn: true, fit: rp('#ece0c4'), plate: true, grip: LEATHER_D });
+DRAW.hornbow_magic = s => bowOf(s, 'magic', { horn: true, wrap: rp('#ece0c4'), gem: '#f4ecd6' });
 DRAW.voidsteel_bow = s => bowOf(s, 'elder', { grip: rp('#2a1a3a'), fit: metal('#5a3f8a'), plate: true, gem: VOID_G, leaf: false, tips: null });
 DRAW.starmetal_bow = s => bowOf(s, 'elder', { grip: GOLD, fit: metal('#f2e6b0'), plate: true, gem: STAR_G, leaf: false, tips: null, runes: '#ffffff' });
 DRAW.voidsteel_staff = s => staffOf(s, 'elder', { bands: [10, 12], fit: metal('#5a3f8a'), ferrule: true, gem: [11, 4], gemCol: VOID_G });

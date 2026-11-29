@@ -125,10 +125,9 @@ recipe({ id: 'craft_rope_halter', name: 'Rope halter', skill: 'crafting', tab: '
 recipe({ id: 'craft_ironjaw_cage', name: 'Iron-jaw cage', skill: 'crafting', tab: 'Tools', lvl: 52, xp: 290, t: 4000, in: { bar_mithril: 3, plank_maple: 2, bear_pelt: 1, horn: 2, string: 3 }, out: { ironjaw_cage: 1 }, ev: 'craft' });
 recipe({ id: 'craft_starwoven_net', name: 'Starwoven net', skill: 'crafting', tab: 'Tools', lvl: 60, xp: 340, t: 4500, in: { bar_mithril: 2, plank_maple: 2, down: 6, string: 6 }, out: { starwoven_net: 1 }, ev: 'craft' });
 recipe({ id: 'smith_mithril_halter', name: 'Mithril halter', skill: 'smithing', tab: 'Tools', lvl: 60, xp: 320, t: 3600, in: { bar_mithril: 3, deer_hide: 3, antler: 2 }, out: { mithril_halter: 1 }, ev: 'smith' });
-/* the generic hunting drop of the old grounds stays an item (old saves hold it) but nothing drops it now, and its
-   roast is no longer a recipe you could never unlock */
-if (D.RECIPES.cook_roast_game) { const r = D.RECIPES.cook_roast_game; delete D.RECIPES.cook_roast_game; D.RLIST.cooking = D.RLIST.cooking.filter(x => x !== r); }
-if (D.ITEMS.raw_game) D.ITEMS.raw_game.sub = 'Old hunting meat. Nothing drops it any more; the general store still takes it.';
+/* the generic hunting drop of the old grounds stays an item (old saves hold it) but nothing drops it now; it keeps its
+   roast (owner, 29 Nov 2026: every item has a use) */
+if (D.ITEMS.raw_game) D.ITEMS.raw_game.sub = 'Old hunting meat. Nothing drops it any more; roast it over a fire for a meal.';
 if (D.UNL) { const u = (sk, l, n) => { (D.UNL[sk] = D.UNL[sk] || {})[l] = [...(D.UNL[sk][l] || []), n]; };
   for (const l of D.HUNT_LURES) u('cooking', l.lvl, l.name);
   u('cooking', 4, 'Seed cake'); u('cooking', 18, 'Scent bait'); u('cooking', 38, 'Honey bait'); u('cooking', 58, 'Smoked bait'); u('cooking', 78, 'Moonlit bait');

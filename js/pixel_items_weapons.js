@@ -263,6 +263,10 @@ TIER.forEach(t => {
 });
 Object.keys(WOODS).forEach(w => { DRAW['bow_' + w] = s => bowOf(s, w); DRAW['staff_' + w] = s => staffOf(s, w); });
 /* the infused bow and staff (js/infused_gear.js): elder wood bound in the new metal, its own stone */
+/* horn bows (js/material_uses.js): the wood's own bow with horn tips and bone-white grip plates */
+DRAW.hornbow_maple = s => bowOf(s, 'maple', { horn: true, grip: LEATHER, wrap: rp('#ece0c4') });
+DRAW.hornbow_yew = s => bowOf(s, 'yew', { horn: true, fit: rp('#ece0c4'), plate: true, grip: LEATHER_D });
+DRAW.hornbow_magic = s => bowOf(s, 'magic', { horn: true, wrap: rp('#ece0c4'), gem: '#f4ecd6' });
 DRAW.voidsteel_bow = s => bowOf(s, 'elder', { grip: rp('#2a1a3a'), fit: metal('#5a3f8a'), plate: true, gem: VOID_G, leaf: false, tips: null });
 DRAW.starmetal_bow = s => bowOf(s, 'elder', { grip: GOLD, fit: metal('#f2e6b0'), plate: true, gem: STAR_G, leaf: false, tips: null, runes: '#ffffff' });
 DRAW.voidsteel_staff = s => staffOf(s, 'elder', { bands: [10, 12], fit: metal('#5a3f8a'), ferrule: true, gem: [11, 4], gemCol: VOID_G });

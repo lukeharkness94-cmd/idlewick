@@ -554,6 +554,10 @@ dated line to the history file.
   worn, in the backpack, bank, shop, recipe cards (with the full comparison on the selected recipe) and tooltips.
   `DQ.give` refuses ids that are not items. Rarity labels (`D.RARITY`) are bands of a drop's own chance; never change a
   chance to fix a label.
+- **Every item has a use** (owner, 29 Nov: "I want no item in this game to not be useable in at least one way"): beyond
+  selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
+  restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
+  elsewhere; an item nothing drops any more keeps its use for old saves. `tests/item-uses.cjs` lists the tables that count.
 - **Offline**: up to 24 h counted at full speed; the ceiling (`js/offline_ceiling.js`) stops gathering and combat skills
   at the highest content level in the towns reached (Hunting's cap is the top hunting animal, 98; Beastmastery and the
   rest uncapped pending the owner). Never in forecasts or live play.

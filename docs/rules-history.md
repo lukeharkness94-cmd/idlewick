@@ -542,3 +542,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   (D.BOSS_EDGE, docs/combat-balance.md); Grubnash, mini-bosses and towers unchanged.
 - 29 Nov 2026: gear past level 60 (owner: "go with your picks"): Voidsteel (75) and Starmetal (90) infused at the
   enchanting table, since Smithing has no free levels above astral. Edited in place in AGENTS.md section 5.
+- 29 Nov 2026: every item has a use beyond selling (owner: "I want no item in this game to not be useable in at least one
+  way"): down, horn, ivory, old bones and burnt food got uses, the old raw game keeps its roast, and tests/item-uses.cjs
+  fails on any item with none. Added to AGENTS.md section 5 (Gear and items).
