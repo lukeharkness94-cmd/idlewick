@@ -2757,6 +2757,14 @@ body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:500}
 html.has-backdrop,html.has-backdrop body{background:linear-gradient(var(--backdrop-wash),var(--backdrop-wash)),var(--backdrop) center bottom/cover fixed no-repeat,var(--ground,#0f1418)!important;image-rendering:pixelated}
 /* over the page backdrop the oak boards are a touch see-through; what sits inside them (parchment wells, rail rows,
    controls) keeps its own paint (owner, 29 Nov 2026: oak and parchment) */
+/* the live town behind the page (js/backdrop.js): the picture, its town life, then the wash; lights and weather sit
+   half above the wash so a lit window reads as a glow in the dark, not a hole in it */
+#backdrop-live{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--ground,#0f1418)}
+#backdrop-live .bd-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;display:block}
+#backdrop-live .bd-wash{position:absolute;inset:0;z-index:3;background:var(--backdrop-wash)}
+#backdrop-live canvas.town-life-over{z-index:4;opacity:.55}
+html.has-backdrop.backdrop-live,html.has-backdrop.backdrop-live body{background:transparent!important}
+html.has-backdrop.backdrop-live{background:var(--ground,#0f1418)!important}
 html.has-backdrop #app :is(.panel:not(.panel .panel,button,[data-do]),.hud){background-color:color-mix(in srgb,var(--panel) 88%,transparent)!important}
 html.has-backdrop #app .panel :is(.panel,.illustrated-card){background-color:color-mix(in srgb,var(--panel2) 92%,transparent)}
 .bd-opts{display:flex;gap:12px;flex-wrap:wrap}
@@ -3047,32 +3055,6 @@ html.has-backdrop .sidebar .dock .dk-h{background:none!important}
 .btn.ev-opt small{font-size:13px;font-weight:500;opacity:.8;white-space:normal}
 .btn.primary.ev-opt small{color:#3a2508;opacity:.9}
 
-/* Lettering (Nov 2026): fantasy type across the whole game, chosen in Settings → Lettering (js/lettering.js) */
-:root.type-storybook,:root.type-adventurer{--f-body:'Alegreya',Georgia,'Times New Roman',serif;--f-ui:'Alegreya',Georgia,serif;--f-mono:'Alegreya',Georgia,serif}
-:root.type-storybook{--f-display:'Cinzel','Alegreya SC',Georgia,serif}
-:root.type-adventurer{--f-display:'MedievalSharp','Alegreya SC',Georgia,serif}
-:root.type-pixel{--f-display:'Silkscreen','Pixelify Sans',monospace;--f-body:'Pixelify Sans','Alegreya Sans',sans-serif;--f-ui:'Pixelify Sans','Alegreya Sans',sans-serif;--f-mono:'Pixelify Sans',monospace}
-/* book serifs read lighter than a sans at the same size: text is set a step heavier, numbers line up */
-:root.type-storybook body,:root.type-adventurer body{font-weight:500}
-:root.type-storybook .mono,:root.type-adventurer .mono,:root.type-pixel .mono{font-variant-numeric:lining-nums tabular-nums;font-weight:600}
-:root.type-storybook b,:root.type-storybook strong,:root.type-adventurer b,:root.type-adventurer strong{font-weight:700}
-:root.type-storybook .btn,:root.type-adventurer .btn{font-weight:700}
-:root.type-storybook :is(h1,h2,h3){letter-spacing:.04em;font-weight:700}
-:root.type-storybook h2{font-size:20px}
-:root.type-adventurer :is(h1,h2,h3){font-weight:400;letter-spacing:.01em}
-:root.type-pixel :is(h1,h2,h3){font-weight:700;letter-spacing:.02em}
-:root.type-pixel h2{font-size:18px}
-/* the Settings picker shows each lettering in its own fonts */
-.letter-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-.letter-opt{display:grid;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);text-align:left;cursor:pointer}
-.letter-opt.on{border-color:var(--brass);box-shadow:0 0 0 2px color-mix(in srgb,var(--brass) 30%,transparent)}
-.letter-opt b{font-size:17px}.letter-opt span{font-size:16px}.letter-opt small{font-size:13px;color:var(--mute)}
-.type-sample-storybook b{font-family:'Cinzel',serif}.type-sample-storybook span{font-family:'Alegreya',serif;font-weight:500}
-.type-sample-adventurer b{font-family:'MedievalSharp',serif;font-weight:400}.type-sample-adventurer span{font-family:'Alegreya',serif;font-weight:500}
-.type-sample-pixel b{font-family:'Silkscreen',monospace}.type-sample-pixel span{font-family:'Pixelify Sans',sans-serif}
-.type-sample-original b{font-family:'Alegreya SC',serif}.type-sample-original span{font-family:'Alegreya Sans',sans-serif}
-/* full-height figures everywhere (Alegreya's default old-style numerals read small in a game full of numbers) */
-:root.type-storybook body,:root.type-adventurer body{font-variant-numeric:lining-nums}
 /* Thieving perks under the selected target */
 .thief-perks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .thief-perk{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:14px;border:1px solid color-mix(in srgb,#b88af0 50%,var(--line));background:color-mix(in srgb,#b88af0 12%,var(--panel2))}
@@ -4745,12 +4727,8 @@ html.calm .lw-zzz { display:none; }
 <style>/* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
 :root{--ground:#18251f;--panel:#23352b;--panel2:#2c4034;--line:#425a4a;--line2:#61745f;--ink:#f1ebdf;--mute:#c0cbbb;--brass:#d7b16a;--brass-hi:#f4d69e;--brass-lo:#946638;--good:#8ac8a3;--bad:#f29286;--warn:#e8c27d;--hs-action-ink:#211b12;--hs-paper-shadow:rgba(0,0,0,.13);--backdrop-wash:rgba(24,37,31,.94)}
 :root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Vollkorn','Alegreya Sans',Georgia,serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:'Vollkorn',Georgia,serif}
-/* Terminal: the same pixel layout with VT323 for sentences (owner, 28 Nov 2026: "B or E") */
-:root.type-terminal{--f-body:'VT323','Alegreya Sans',system-ui,sans-serif}
 /* reading text everywhere is Vollkorn (owner, 28 Nov 2026: "the pixel font is a little hard to read", then "volkorn"); labels stay pixel */
 
-:root.type-classic{--f-display:'Cinzel','Alegreya SC',Georgia,serif;--f-body:'Alegreya Sans',system-ui,sans-serif;--f-ui:'Alegreya Sans',system-ui,sans-serif;--f-mono:'Alegreya Sans',system-ui,sans-serif}
-.type-sample-hearthside b,.type-sample-terminal b{font-family:'Jersey 15','Silkscreen',monospace;font-weight:400;font-size:1.15em}.type-sample-hearthside span{font-family:'Vollkorn',serif}.type-sample-terminal span{font-family:'VT323',monospace}.type-sample-classic b{font-family:'Cinzel',serif}.type-sample-classic span{font-family:'Alegreya Sans',sans-serif}
 :root.type-hearthside body{font-size:18.5px;font-weight:400}
 :root.type-hearthside :is(button,input,textarea){font-weight:500;font-variant-numeric:lining-nums tabular-nums}
 :root.type-hearthside :is(h1,h2,h3){font-weight:500;letter-spacing:.015em}
@@ -33009,7 +32987,6 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
   /* recipes: sky top→bottom, layers back→front [type, baseline, colour, height], ground, particles, extras */
   const R = {
     hills: { sky: ['#0b1020', '#16223a', '#1d2b3a'], stars: 160, moon: [395, 40], layers: [['hills', 140, '#2c4258', 12], ['hills', 170, '#22344a', 14], ['hills', 205, '#172535', 10]], windows: [[120, 196], [300, 200], [330, 203]] },
-    forest: { sky: ['#2a1d3a', '#3a2d4a', '#2a4048'], layers: [['pines', 200, '#22303a', 100], ['pines', 228, '#1a2630', 90], ['pines', 256, '#111a20', 80]], dots: [40, ['#e8e07a', '#b8d86a'], 150, 270] },
     'willowbrook:0': { sky: ['#30406a', '#c9805a', '#f0b56a'], sun: [380, 150, '#ffd98a'], layers: [['hills', 175, '#5a7a3a', 10], ['hills', 200, '#45652e', 12], ['hills', 230, '#33501f', 8]], dots: [50, ['#f5e8a0', '#ffffff'], 120, 260] },
     'willowbrook:1': { sky: ['#14202a', '#24382e', '#3a4a2e'], layers: [['pines', 190, '#1e3024', 110], ['pines', 220, '#16261c', 95], ['pines', 252, '#0e1a12', 80]], dots: [50, ['#e8e07a', '#c6e06a'], 140, 270] },
     'mossbarrow:0': { sky: ['#4a5560', '#7a8580', '#9aa08a'], layers: [['hills', 190, '#5e6a44', 5], ['fields', 215, '#4a5636', 0], ['hills', 245, '#38422a', 4]], posts: '#2a2a1e', dots: [16, ['#20201a'], 30, 120] },
@@ -33089,12 +33066,34 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
     const t = S().town; return R[t + ':0'] ? t + ':0' : null;
   };
   const townUrl = t => { try { return DQ.sceneUrl ? DQ.sceneUrl(t) : null; } catch (e) { return null; } };
+  /* a live town behind the page (owner, 29 Nov 2026, "do 2-5": moving town backdrops): when the backdrop is the town,
+     its picture sits in a fixed layer behind everything with the town's own life on it (js/town_life.js: the hour's
+     light, lit windows, chimney smoke, animals, weather and season), under the same dark wash as the still backdrop.
+     Under calm and reduced motion nothing moves and the hour's light stays (town_life's own rule). Automated browsers
+     keep the still picture unless localStorage['idlewick.backdropLife'] = '1', so scene tests see only their scene. */
+  const lifeOK = () => { let flag = null; try { flag = localStorage.getItem('idlewick.backdropLife'); } catch (e) { /* storage blocked */ } return flag === '1' || (!navigator.webdriver && flag !== '0'); };
+  let live = null;
+  const dropLive = () => { if (!live) return; try { live.mount && live.mount.remove(); } catch (e) { /* already gone */ } live.el.remove(); live = null; document.documentElement.classList.remove('backdrop-live'); };
+  const showLive = (town, url) => {
+    if (live && live.town === town && live.url === url && live.el.isConnected) return true;
+    const A = DQ.pixelArt, meta = A && A.sceneMeta && A.sceneMeta[town]; if (!DQ.townLifeMount || !meta || !document.body) { dropLive(); return false; }
+    const was = live; live = null;
+    const el = document.createElement('div'); el.id = 'backdrop-live'; el.setAttribute('aria-hidden', 'true');
+    const img = new Image(); img.className = 'bd-scene'; img.alt = ''; img.dataset.town = town;
+    const wash = document.createElement('div'); wash.className = 'bd-wash';
+    el.append(img, wash); document.body.prepend(el); const me = live = { town, url, el, img };
+    /* the old layer stays until the new picture is ready, so a restoration finishing never flashes the page */
+    img.onload = () => { if (live !== me) return; me.mount = DQ.townLifeMount(img, { town, meta }); document.documentElement.classList.add('backdrop-live');
+      if (was) { try { was.mount && was.mount.remove(); } catch (e) { /* gone */ } was.el.remove(); } };
+    img.src = url; return true; };
+  DQ.backdropLive = () => live && live.mount ? { town: live.town, layers: live.el.querySelectorAll('canvas.town-life').length, phase: live.el.querySelector('.town-tint')?.dataset.phase || null } : null;
   let shown = '';
   const apply = () => {
     if (!DQ.S || !DQ.S.settings) return; delete S().settings.backdrop;
     const fixed = (UI.view === 'combat' && combatKey()) || DQ.skillBackdropKey?.(UI.view);
     const town = !fixed && townUrl(S().town), key = fixed || (town ? 'town:' + S().town : 'hills'), url = fixed || !town ? urlOf(key) : town;
     const root = document.documentElement; root.classList.add('has-backdrop'); root.dataset.backdrop = key;
+    if (town && lifeOK()) showLive(S().town, url); else dropLive();
     if (url === shown) return; shown = url;
     root.style.setProperty('--backdrop', `url('${url}')`);
   };
@@ -41285,7 +41284,7 @@ const fitScene = sc => {
     /* at the hero's own 3x, standing on the ground line; the stage's frame crops the crown (a tree is taller than any stage) */
     const w = 64 * HERO_K, h = 100 * HERO_K; if (img.getAttribute('width') !== String(w)) { img.setAttribute('width', w); img.setAttribute('height', h);
       for (const [p, v] of [['width', w + 'px'], ['height', h + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }
-    img.dataset.snapped = 1; img.dataset.realScale = HERO_K; img.style.marginBottom = -(1 * HERO_K) + 'px'; return; } }
+    img.dataset.snapped = 1; img.dataset.realScale = HERO_K; const tb = boxOf(img); if (tb) img.style.marginBottom = -((tb.ch - 1 - tb.y1) * HERO_K) + 'px'; else img.addEventListener('load', () => { const b2 = boxOf(img); if (b2) img.style.marginBottom = -((b2.ch - 1 - b2.y1) * HERO_K) + 'px'; }, { once: true }); return; } }
   if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big) { img.src = big; delete img.dataset.realScale; } }
   const fitIt = () => Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
   let r = fitIt();
