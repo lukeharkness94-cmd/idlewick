@@ -1,5 +1,6 @@
-/* Idlewick: skill depth, stage 1 (owner, 29 Nov 2026: "Idlewick skill depth ladders"; docs/skill-depth.md).
-   Every skill gets a new way to play at 10, 20 ... 90 and 99: its ladder, D.DEPTH[skill], ten steps, each backed by
+/* Idlewick: skill depth, stage 1 (owner, 29 Nov 2026; docs/skill-depth.md). Every skill gets its own depth: a new way
+   to play at 10, 20 ... 90 and 99 (D.DEPTH[skill], ten steps, internal data; the player only sees each mechanic once
+   it opens, announced like any unlock through D.UNL), each backed by
    one of the shared layers built here, or by something already in the game ('have', checked against D.UNL).
      method     ways of working (D.DEPTH_METHODS): each trades speed, double chance, XP and rare finds; chosen per skill
                 in S.depth.method and applied only through DQ.extraSpeed, DQ.dblChance and DQ.extraXp
@@ -146,7 +147,7 @@ const CFG = {
 };
 D.DEPTH_CFG = CFG;
 
-/* ---------- the ladders: ten steps per skill, at 10, 20 ... 90 and 99 ----------
+/* ---------- skill depth: ten steps per skill, at 10, 20 ... 90 and 99 ----------
    kind 'have' names something the game already has at that level (arg.unl is checked against D.UNL[skill][lvl]). */
 const st = (l, name, kind, text, arg) => ({ lvl: l, name, kind, text, arg: arg === undefined ? null : arg });
 const RARE_TEXT = '1 in 2,000 at every spot';
@@ -386,7 +387,13 @@ D.DEPTH = {
 D.DEPTH_KINDS = ['method', 'cond', 'event', 'quality', 'record', 'commission', 'legend', 'byproduct', 'own', 'have'];
 D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
 /* write the steps into the level-up lists (D.UNL) so level-up notes and Skill levels name them */
-for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}, label = `${s.name} (skill depth)`; (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
+/* each step is announced like any unlock: a short stat line in D.UNL, so level-up notes and the "Next" preview name it */
+const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting'].includes(sk), C = CFG[sk] || {};
+  if (k === 'method') return [].concat(s.arg).map(id => { const m = (D.DEPTH_METHODS[sk] || []).find(x => x.id === id); return m ? `${m.name} (${[m.speed ? `${m.speed > 0 ? '+' : '−'}${Math.round(Math.abs(m.speed) * 100)}% speed` : '', m.dbl ? `+${Math.round(m.dbl * 100)}% double` : '', m.xp !== 1 ? `${m.xp > 1 ? '+' : '−'}${Math.round(Math.abs(m.xp - 1) * 100)}% XP` : '', m.rare !== 1 ? `${maker ? 'masterwork' : 'rare'} ×${m.rare}` : ''].filter(Boolean).join(', ')})` : ''; }).filter(Boolean);
+  return [{ cond: sk === 'beastmastery' ? `${s.name} (+15% double XP in its weather or hour)` : `${s.name} (+15% double in its weather or hour)`, event: `${s.name} (spot events: double yield)`, quality: maker ? `${s.name} (1% masterwork, one extra)` : `${s.name} (fine +1, prize +2)`, record: `${s.name} (personal records)`,
+    commission: C.comm === 'kill' ? `${s.name} (defeat a creature for coins and XP)` : C.comm === 'count' ? `${s.name} (jobs for coins and XP)` : `${s.name} (orders for coins and XP)`, legend: `${s.name} (a legendary find)`, byproduct: `${s.name} (by-products from level 50)`,
+    own: sk === 'beastmastery' ? `${s.name} (your own beast: +10% double XP)` : maker ? `${s.name} (your own pick: masterwork ×2, +10% double)` : `${s.name} (your own spot: rare ×2, +10% double)` }[k]].filter(Boolean); };
+for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of unlLine(sk, s)) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
 
 const stepAt = (sk, kind) => (D.DEPTH[sk] || []).find(s => s.kind === kind) || null;
 const reached = (sk, kind) => { const s = stepAt(sk, kind); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
@@ -638,23 +645,17 @@ if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'rarefinds'))
 /* the find moment (js/weight.js): a rare thing found at work is an epic find, titled the first time */
 if (DQ.WEIGHT && DQ.WEIGHT.workFindChance) { const w0 = DQ.WEIGHT.workFindChance; DQ.WEIGHT.workFindChance = o => { const r = D.DEPTH_RARE[o && o.item]; if (r) return r.legend ? D.DEPTH_LEGEND_CHANCE : D.DEPTH_RARE_CHANCE; return w0(o); }; }
 
-/* ================= the page: ladder strip, methods, the spot's line, events, orders ================= */
+/* ================= the page: methods, the spot's line, events, orders; each shows once its level is reached ================= */
 const KIND_LABEL = { method: 'Method', cond: 'Weather and hour', event: 'Spot events', quality: 'Quality', record: 'Records', commission: 'Orders', legend: 'Legendary find', byproduct: 'By-products', own: 'Your spot', have: 'In the game' };
 DQ.depthKindLabel = KIND_LABEL;
 const pctTxt = v => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
 DQ.depthMethodLine = m => m.id === 'standard' ? 'No trade-off' : [m.speed ? `${pctTxt(m.speed)} speed` : '', m.dbl ? `${pctTxt(m.dbl)} double` : '', m.xp !== 1 ? `${pctTxt(m.xp - 1)} XP` : '', m.rare !== 1 ? `rare ×${m.rare}` : ''].filter(Boolean).join(' · ');
 const dateTxt = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
 const condWord = c => D.DEPTH_COND_WORD[c] || c;
-/* the strip of ten: lit when reached, the next one outlined with its level */
-UI.depthLadder = sk => { const steps = D.DEPTH[sk]; if (!steps) return ''; const L = lvl(sk), open = !DQ.skillUnlocked || DQ.skillUnlocked(sk), nx = steps.find(x => !open || L < x.lvl), n = open ? steps.filter(x => L >= x.lvl).length : 0;
-  return `<div class="dp-ladder" data-skill="${sk}"><span class="dp-k">Ladder <b>${n}/10</b></span><ol class="dp-steps" aria-label="${esc(D.DEPTH_SKILL_NAME(sk))} ladder, ${n} of 10 steps">${steps.map(x => { const on = open && L >= x.lvl, next = x === nx;
-    return `<li class="dp-st ${on ? 'on' : next ? 'next' : ''} k-${x.kind}" data-tip="text:Lv ${x.lvl} · ${esc(x.name)}: ${esc(x.text)}${on ? ' (reached)' : ''}" aria-label="Level ${x.lvl}, ${esc(x.name)}${on ? ', reached' : ''}">${x.lvl}</li>`; }).join('')}</ol>
-    <button class="btn sm dp-all" data-do="depthladder" data-a="${sk}" aria-label="All ${esc(D.DEPTH_SKILL_NAME(sk))} ladder steps">Steps</button></div>
-    ${nx ? `<p class="dp-nextline"><span class="dp-k">Next · Lv ${nx.lvl}</span> <b>${esc(nx.name)}</b></p>` : ''}`; };
 const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)); if (!open.length) return '';
-  const cur = DQ.depthMethod(sk), next = all.find(m => !DQ.depthMethodOpen(sk, m));
+  const cur = DQ.depthMethod(sk);
   const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(m.name)}: ${esc(DQ.depthMethodLine(m))}. ${esc(m.note)}">${esc(m.name)}</button>`;
-  return `<div class="dp-row dp-methods" role="group" aria-label="Method"><span class="dp-k">Method</span>${[STD, ...open].map(b).join('')}${next ? `<span class="dp-lock" data-tip="text:${esc(next.name)} at ${esc(D.DEPTH_SKILL_NAME(sk))} ${next.lvl}: ${esc(DQ.depthMethodLine(next))}">${ico('lock')}Lv ${next.lvl}</span>` : ''}</div>
+  return `<div class="dp-row dp-methods" role="group" aria-label="Method"><span class="dp-k">Method</span>${[STD, ...open].map(b).join('')}</div>
     <p class="dp-mline">${esc(cur.name)} · ${esc(DQ.depthMethodLine(cur))}${cur.scope ? ` · ${cur.scope === 'drill' ? 'practice yard only' : 'Alchemy only'}` : ''}</p>`; };
 /* the spot's weather or hour, honestly: what it likes, what it is now, and why it may never match */
 const condHtml = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !reached(sk, 'cond')) return '';
@@ -682,18 +683,17 @@ const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const
   return mine ? `<p class="dp-own on">${ico('star')}<span>Your spot: rare finds ×2, +10% double</span></p>` : `<p class="dp-own"><button class="btn sm" data-do="depthown" data-a="${sk}" data-b="${esc(key)}">Make this my spot</button>${Z().own[sk] ? `<small>now ${esc(keyName(Z().own[sk]))}</small>` : ''}</p>`; };
 /* the parts that change while you watch (the hour, an event, an order's count) */
 const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) : sk === 'research' ? eventHtml('research') : ''}${orderHtml(sk)}`;
-UI.depthBlock = (sk, key, o = {}) => { if (!D.DEPTH[sk]) return ''; const open = !DQ.skillUnlocked || DQ.skillUnlocked(sk);
-  return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${UI.depthLadder(sk)}${open ? methodsHtml(sk) : ''}${open && key ? recordHtml(key) : ''}${open ? `<div class="dp-live" data-b="depthlive:${sk}:${esc((key || '').replace(/:/g, '|'))}">${liveHtml(sk, key)}</div>` : ''}${open && key ? ownHtml(sk, key) : ''}</div>`; };
+UI.depthBlock = (sk, key, o = {}) => { if (!D.DEPTH[sk] || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return '';
+  const inner = `${methodsHtml(sk)}${key ? recordHtml(key) : ''}`, live = liveHtml(sk, key), own = key ? ownHtml(sk, key) : '';
+  /* the live part keeps its binder even when empty, so an event or an order that turns up mid-page appears in place */
+  const keyArg = esc((key || '').replace(/:/g, '|'));
+  if (!inner && !own && !live && !reached(sk, 'event') && !reached(sk, 'cond') && !reached(sk, 'commission')) return '';
+  return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${inner}<div class="dp-live" data-b="depthlive:${sk}:${keyArg}">${live}</div>${own}</div>`; };
 UI.B = UI.B || {};
 UI.B.depthlive = (el, sk, k) => { const key = k ? k.replace(/\|/g, ':') : null, h = liveHtml(sk, key); if (el.dataset.sig !== h) { el.dataset.sig = h; el.innerHTML = h; } };
 
-/* the ladder pop-up: every step, what it does, and the order for skills without a page of their own */
-UI.depthLadderHtml = sk => { const steps = D.DEPTH[sk] || [], L = lvl(sk), open = !DQ.skillUnlocked || DQ.skillUnlocked(sk);
-  return `<div class="dp-pop"><ol class="dp-list">${steps.map(x => { const on = open && L >= x.lvl; return `<li class="${on ? 'on' : ''}"><span class="dp-lv mono">${on ? '✓' : 'Lv'} ${x.lvl}</span><span><b>${esc(x.name)}</b> <small class="dp-kind">${esc(KIND_LABEL[x.kind] || '')}</small><br><span class="dp-txt">${esc(x.text)}</span></span></li>`; }).join('')}</ol>${open ? methodsHtml(sk) + orderHtml(sk) : ''}</div>`; };
 UI.DO = UI.DO || {};
-UI.DO.depthladder = sk => { if (!D.DEPTH[sk] || !DQ.modal) return; popSk = sk; DQ.modal({ title: `${D.DEPTH_SKILL_NAME(sk)} ladder`, wide: true, body: UI.depthLadderHtml(sk), actions: [{ label: 'Close' }] }); };
-let popSk = null;
-const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m && popSk) m.outerHTML = popSk === 'combat' ? UI.depthCombatHtml() : UI.depthLadderHtml(popSk); if (UI.render) UI.render(false); };
+const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m) m.outerHTML = UI.depthBountiesHtml(); if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
   if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
 UI.DO.depthdeliver = sk => { if (DQ.depthDeliver(sk)) rerender(); };
@@ -701,7 +701,7 @@ UI.DO.depthneworder = sk => { if (DQ.depthNewOrder(sk)) rerender(); };
 UI.DO.depthown = (sk, key) => { if (DQ.depthSetOwn(sk, key)) { DQ.sfx && DQ.sfx('perk'); rerender(); } };
 UI.DO.depthdonate = id => { if (DQ.depthDonate(id)) { DQ.toast && DQ.toast(`${nm(id)} is in the museum now.`); DQ.sfx && DQ.sfx('perk'); if (UI.render) UI.render(false); } };
 
-/* into each activity page's caption: the skill's ladder and, for the chosen spot, its line */
+/* into each activity page: the skill's open mechanics and, for the chosen spot, its line */
 const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1 };
 if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, choices, verb) => { const h = tp0(key, title, kind, choices, verb); if (!PAGE_KIND[kind]) return h;
   try { const id = UI.taskChoice && UI.taskChoice[key], c = (choices || []).find(x => x.id === id), dk = id != null ? DQ.depthKey({ kind, id }) : null;
@@ -717,15 +717,16 @@ if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') =>
 /* the farm: the seed you have chosen is the spot */
 const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed]) ? UI.seed : D.CROP[F.next] ? F.next : D.CROP[F.last] ? F.last : null; return c ? 'crop:' + c : null; };
 if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}</div>` + h.slice(at); }; }
-/* the combat page, out of a fight: each fighting skill's ladder, and any bounty ready to claim */
+/* the combat page: once a fighting skill gives bounties, a Bounties button by Guide lists them (Defence and Health
+   have no page of their own); a dot when one is ready to claim */
 const COMBAT = ['melee', 'ranged', 'magic', 'defence', 'hitpoints'];
-UI.depthCombatHtml = () => `<div class="dp-pop dp-cpop">${COMBAT.map(sk => `<section class="dp-cskill"><h3>${ico(sk)}${esc(D.DEPTH_SKILL_NAME(sk))}</h3>${UI.depthLadder(sk)}${(D.DEPTH_METHODS[sk] || []).length ? methodsHtml(sk) : ''}${orderHtml(sk)}</section>`).join('')}</div>`;
-const bountyReady = () => COMBAT.some(sk => reached(sk, 'commission') && Z().comm[sk] && DQ.depthOrderReady(sk));
-UI.DO.depthcombat = () => { if (!DQ.modal) return; popSk = 'combat'; DQ.modal({ title: 'Fighting ladders and bounties', wide: true, body: UI.depthCombatHtml(), actions: [{ label: 'Close' }] }); };
-/* the combat page's tool row: one button to the five fighting ladders, with a dot when a bounty is ready to claim */
+const bountySkills = () => COMBAT.filter(sk => reached(sk, 'commission'));
+UI.depthBountiesHtml = () => `<div class="dp-pop dp-cpop">${bountySkills().map(sk => `<section class="dp-cskill"><h3>${ico(sk)}${esc(D.DEPTH_SKILL_NAME(sk))}</h3>${orderHtml(sk)}</section>`).join('')}</div>`;
+const bountyReady = () => bountySkills().some(sk => Z().comm[sk] && DQ.depthOrderReady(sk));
+UI.DO.depthbounties = () => { if (!DQ.modal || !bountySkills().length) return; DQ.modal({ title: 'Bounties', wide: true, body: UI.depthBountiesHtml(), actions: [{ label: 'Close' }] }); };
 /* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
 const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined' || innerWidth <= 860) return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
-const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined') { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthcombat" aria-label="Fighting ladders and bounties">${ico('levels')}Ladders${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
+const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined' && bountySkills().length) { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthbounties" aria-label="Bounties">${ico('quest')}Bounties${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); farmPlace(); return r; }; }
 /* the header is redrawn on its own as the fight changes (js/combat_simple.js) */
 if (UI.updateCombatHeader) { const h0 = UI.updateCombatHeader; UI.updateCombatHeader = (...a) => { const r = h0(...a); combatButton(); return r; }; }

@@ -1859,28 +1859,17 @@ body>.modal.chest-moment{display:block;padding:0;z-index:260;background:radial-g
 @media (max-width:860px){.chest-moment .cm-title{font-size:24px}.chest-moment .cm-coins b{font-size:32px}.chest-moment .cm-find{font-size:13px}}
 html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:none}
 
-/* ---------- skill depth (js/depth.js; owner, 29 Nov 2026): the ladder strip, methods, a spot's weather or hour,
-   spot events, records, orders and your own spot. Flat tinted labels for what you read, raised buttons for what you
-   press (shape.css), the reached steps in brass. Lines are 14px, labels 13px, nothing smaller. ---------- */
+/* ---------- skill depth (js/depth.js; owner, 29 Nov 2026): each skill's own mechanics, shown once they open: methods,
+   a spot's weather or hour, spot events, records, rare and legendary finds, orders and your own spot. Flat tinted labels
+   for what you read, raised buttons for what you press (shape.css). Lines are 14px, labels 13px, nothing smaller. ---------- */
 .depth{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;padding:8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 9%,transparent);font-size:14px;line-height:1.3}
 .depth p{margin:0}
-#view .depth p,#view .depth .dp-bits>span,.modal .depth p{font-size:14px;line-height:1.3}
+#view .depth p,#view .depth .dp-bits>span,.modal .dp-pop p{font-size:14px;line-height:1.3}
 :is(.depth,.dp-pop) .dp-k{font-family:var(--f-ui);font-size:13px;color:var(--mute);white-space:nowrap}
-:is(.depth,.dp-pop) .dp-k b{color:var(--ink);font-weight:700}
 :is(.depth,.dp-pop) .ic{width:16px!important;height:16px!important;flex:none}
-.dp-ladder{display:grid;grid-template-columns:1fr auto;grid-template-areas:"k all" "steps steps";align-items:center;gap:4px 6px}
-.dp-ladder>.dp-k{grid-area:k}.dp-ladder>.dp-all{grid-area:all}
-.dp-steps{grid-area:steps;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:0;padding:0;list-style:none;min-width:0}
-.dp-st{display:flex;align-items:center;justify-content:center;height:22px;border-radius:3px;font-family:var(--f-ui);font-size:13px;line-height:1;color:var(--mute);background:rgba(0,0,0,.22);cursor:help}
-.dp-st.on{background:var(--nav-on,var(--brass));color:var(--nav-ink,#2a1a0e)}
-.dp-st.next{color:var(--ink);background:color-mix(in srgb,var(--brass) 38%,rgba(0,0,0,.3))}
-.dp-ladder .dp-all{min-height:26px;padding:2px 8px;font-size:13px}
-.dp-nextline{font-size:14px;color:var(--mute)}
-.dp-nextline b{color:var(--ink);font-weight:600}
 .dp-methods{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .dp-methods .dp-k{margin-right:2px}
 .dp-methods .dp-m{min-height:28px;padding:2px 8px;font-size:13px}
-.dp-methods .dp-lock{display:inline-flex;align-items:center;gap:3px;font-family:var(--f-ui);font-size:13px;color:var(--mute);opacity:.85}
 .dp-mline{font-size:14px;color:var(--mute)}
 .dp-bits{display:flex;flex-direction:column;gap:3px}
 .dp-bits>span,.dp-cond,.dp-event,.dp-own.on{display:flex;align-items:flex-start;gap:6px;font-size:14px;color:var(--ink)}
@@ -1906,53 +1895,33 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-own small{font-size:13px;color:var(--mute)}
 .dp-own.on{color:var(--brass-hi,#f4d69e)}
 .dp-own .btn{min-height:28px;padding:2px 10px;font-size:13px}
-/* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page, so the page below keeps its room */
-.skillhero .depth.in-hero{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;padding:4px 8px}
-.skillhero .depth.in-hero .dp-ladder{flex:0 1 520px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"k steps all"}
-.skillhero .depth.in-hero .dp-nextline,.skillhero .depth.in-hero .dp-order.dim{display:none}
-.skillhero .depth.in-hero .dp-methods{flex:0 1 auto}
-.skillhero .depth.in-hero .dp-mline{flex:0 1 auto}
-.skillhero .depth.in-hero .dp-live{flex:1 1 300px}
-.skillhero .depth.in-hero .dp-live:not(:has(*)){display:none}
-html.lw-1300 .skillhero .depth.in-hero .dp-mline,html.lw-1600 .skillhero .depth.in-hero .dp-mline,html.short .skillhero .depth.in-hero .dp-mline{display:none}
-/* the farm: beside the section tabs */
-.dp-farm{margin:6px 0 4px}
-.dp-farm .depth{margin:0}
-/* on desktop the farm's block sits under the fields (js/depth.js moves it there), so the farm scene keeps its height */
-@media (min-width:861px){
-  .estate-land>.dp-farm{flex:none;margin:8px 0 0}
-  .dp-farm .depth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;margin:0;padding:6px 8px}
-  .dp-farm .depth>.dp-ladder{grid-column:1}
-  .dp-farm .depth>.dp-methods{grid-column:2;grid-row:1}
-  .dp-farm .depth>.dp-nextline,.dp-farm .depth>.dp-mline{grid-column:1}
-  .dp-farm .depth>.dp-bits,.dp-farm .depth>.dp-live,.dp-farm .depth>.dp-own{grid-column:2}
-}
-/* the pop-up with every step */
-.dp-pop{display:flex;flex-direction:column;gap:10px}
-.dp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.dp-list li{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:start;padding:6px 8px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.14);font-size:15px}
-.dp-list li.on{background:color-mix(in srgb,var(--brass) 16%,transparent)}
-.dp-list .dp-lv{font-family:var(--f-ui);font-size:14px;color:var(--mute)}
-.dp-list li.on .dp-lv{color:var(--brass-hi,#f4d69e)}
-.dp-list .dp-kind{font-family:var(--f-ui);font-size:13px;color:var(--mute);margin-left:4px}
-.dp-list .dp-txt{font-size:14px;color:var(--mute)}
-/* the combat page: one button to the five fighting ladders and their bounties, in a pop-up */
-.dp-cx{position:relative}
-.dp-cx .dp-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--good)}
-.dp-cpop{gap:12px}
-.dp-cskill{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.14)}
-.dp-cskill h3{display:flex;align-items:center;gap:6px;margin:0;font:400 16px var(--f-ui)}
-.dp-cskill .ic{width:16px;height:16px}
-@media (max-width:860px){.dp-st{height:26px}}
-/* the farm on a phone fits one screen: the ladder's line and its Steps button (methods and orders are in the pop-up) */
-@media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px;margin:0}.dp-farm .depth>:not(.dp-ladder),.dp-farm .dp-steps{display:none}.dp-farm .dp-ladder{grid-template-areas:"k all"}}
-/* on an activity page the block sits above the list of choices: the ladder, method and the spot's finds on the left,
-   what changes as you watch (the hour, an event, an order) on the right */
+/* on an activity page, above the list of choices: method and the spot's finds on the left, what changes as you watch
+   (the hour, an event, an order) on the right; only the cards below scroll */
 .activity-choices>.depth.in-list{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;align-items:start;gap:4px 16px;margin:0 0 8px;padding:6px 8px}
 .depth.in-list>*{grid-column:1}
 .depth.in-list>.dp-live{grid-column:2;grid-row:1 / span 4}
-.depth.in-list .dp-ladder{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"k steps all"}
-.depth.in-list .dp-nextline{display:none}
 .depth.in-list .dp-bits{flex-direction:row;flex-wrap:wrap;gap:2px 14px}
-.depth.in-list .dp-live:not(:has(*)){display:none}
-@media (max-width:860px){.activity-choices>.depth.in-list{grid-template-columns:minmax(0,1fr)}.depth.in-list>.dp-live{grid-column:1;grid-row:auto}}
+/* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page */
+.skillhero .depth.in-hero{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;padding:4px 8px}
+.skillhero .depth.in-hero .dp-order.dim{display:none}
+.skillhero .depth.in-hero .dp-live{flex:1 1 300px}
+.skillhero .depth.in-hero .dp-live:not(:has(*)){display:none}
+html.lw-1300 .skillhero .depth.in-hero .dp-mline,html.lw-1600 .skillhero .depth.in-hero .dp-mline,html.short .skillhero .depth.in-hero .dp-mline{display:none}
+/* the farm: under the fields on desktop (js/depth.js moves it), so the farm scene keeps its height */
+.dp-farm{margin:6px 0 4px}
+.dp-farm .depth{margin:0}
+@media (min-width:861px){
+  .estate-land>.dp-farm{flex:none;margin:8px 0 0}
+  .dp-farm .depth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;padding:6px 8px}
+  .dp-farm .depth>*{grid-column:1}
+  .dp-farm .depth>.dp-live{grid-column:2;grid-row:1 / span 4}
+}
+/* the farm on a phone fits one screen: the method buttons only, on one line */
+@media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px}.dp-farm .depth>:not(.dp-methods){display:none}.dp-farm .dp-methods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.dp-farm .dp-methods .dp-m{flex:none}
+  .activity-choices>.depth.in-list{grid-template-columns:minmax(0,1fr)}.depth.in-list>.dp-live{grid-column:1;grid-row:auto}}
+/* the bounties pop-up from the combat header */
+.dp-cx{position:relative}
+.dp-cx .dp-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--good)}
+.dp-pop{display:flex;flex-direction:column;gap:12px}
+.dp-cskill{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.14)}
+.dp-cskill h3{display:flex;align-items:center;gap:6px;margin:0;font:400 16px var(--f-ui)}

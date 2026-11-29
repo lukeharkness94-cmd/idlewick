@@ -1,4 +1,4 @@
-/* Skill depth (owner, 29 Nov 2026; js/depth.js, docs/skill-depth.md): every skill's ten-step ladder and the shared
+/* Skill depth (owner, 29 Nov 2026; js/depth.js, docs/skill-depth.md): every skill's own depth (ten steps of internal data) and the shared
    layers behind it, checked in the real page with an isolated test hero (granted levels, coins and items).
    1 every skill has exactly ten steps at 10, 20 ... 90 and 99, of known kinds; 'have' steps name something the game
      really unlocks at that level; methods named by a step exist at that level; every method is a trade-off
@@ -9,7 +9,7 @@
      art, and the museum's Rare finds wing takes them (Donate consumes one)
    4 commissions pay atomically: a failed save puts everything back
    5 nothing changes in DQ.forecast
-   6 the page: the ladder strip, method buttons, the spot's line and an order on the activity caption; the skill header
+   6 the page: method buttons, the spot's line and an order above the activity's choices, each only once it opens; the skill header
      on Melee; no horizontal scroll at 1920 x 1080, 1280 x 720 and 390 x 844 */
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
 (async () => {
@@ -21,10 +21,10 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.evaluate(() => { const S = DQ.S, D = DQ.data; DQ.paused = true; Object.assign(S.settings, { muted: true, notify: false, storyScenes: false }); S.tut.hidden = true; for (let i = 0; i < 12; i++) DQ.closeModal && DQ.closeModal();
       for (const sk of Object.keys(S.xp)) { S.xp[sk] = D.XPF[60]; S.unlocked[sk] = true; } for (const t of D.TOWNS) S.towns[t.id] = S.towns[t.id] || { visited: true }; S.coins = 50000; DQ.fxDirty(); });
 
-    /* 1. the ladders */
+    /* 1. the ten steps of each skill */
     const r1 = await p.evaluate(() => { const D = DQ.data, bad = [], SK = ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting', 'research', 'sailing', 'exploration', 'beastmastery', 'melee', 'ranged', 'magic', 'defence', 'hitpoints'];
       const kinds = new Set();
-      for (const sk of SK) { const L = D.DEPTH[sk]; if (!L) { bad.push(sk + ' has no ladder'); continue; }
+      for (const sk of SK) { const L = D.DEPTH[sk]; if (!L) { bad.push(sk + ' has no depth'); continue; }
         if (L.map(s => s.lvl).join() !== '10,20,30,40,50,60,70,80,90,99') bad.push(sk + ' levels ' + L.map(s => s.lvl).join());
         for (const s of L) { kinds.add(s.kind); if (!D.DEPTH_KINDS.includes(s.kind)) bad.push(`${sk} ${s.lvl} kind ${s.kind}`); if (!s.name || !s.text) bad.push(`${sk} ${s.lvl} unnamed`);
           if (s.kind === 'have' && !((D.UNL[sk] || {})[s.lvl] || []).some(x => String(x).includes(s.arg.unl))) bad.push(`${sk} ${s.lvl}: ${s.arg.unl} is not unlocked at that level`);
@@ -33,7 +33,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       /* a trade-off: something better and something worse than the standard way */
       for (const [sk, list] of Object.entries(D.DEPTH_METHODS)) for (const m of list) { const better = m.speed > 0 || m.dbl > 0 || m.xp > 1 || m.rare > 1, worse = m.speed < 0 || m.dbl < 0 || m.xp < 1 || m.rare < 1; if (!better || !worse) bad.push(`${sk} ${m.id} is not a trade-off`); }
       return { bad, kinds: [...kinds].sort(), all: [...D.DEPTH_KINDS].sort() }; });
-    assert.deepEqual(r1.bad, []); assert.deepEqual(r1.kinds, r1.all, 'every step kind is used by some ladder');
+    assert.deepEqual(r1.bad, []); assert.deepEqual(r1.kinds, r1.all, 'every step kind is used by some skill');
 
     /* 2a. methods act only through DQ.extraSpeed, DQ.dblChance and DQ.extraXp, while that skill works */
     const r2 = await p.evaluate(() => { const S = DQ.S; S.town = 'willowbrook'; DQ.depthState().method.fishing = 'standard'; DQ.startAct('fish', 'shrimp');
@@ -126,19 +126,24 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 6. the page */
     await p.evaluate(() => { DQ.paused = false; DQ.S.xp.fishing = DQ.data.XPF[85]; DQ.S.town = 'willowbrook'; DQ.ui.taskChoice.fishing = 'shrimp'; for (let i = 0; i < 8; i++) DQ.closeModal(); DQ.go('fishing'); });
     await p.waitForTimeout(300);
-    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { steps: d.querySelectorAll('.dp-st').length, on: d.querySelectorAll('.dp-st.on').length, methods: [...d.querySelectorAll('[data-do="depthmethod"]')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: (d.querySelector('.dp-rare') || {}).textContent || '' }; });
-    assert.ok(ui, 'the depth block is above the fishing choices'); assert.equal(ui.steps, 10); assert.equal(ui.on, 8); assert.deepEqual(ui.methods, ['Standard', 'Live bait', 'Nets', 'Harpoon']);
-    assert.match(ui.cond, /best (in|at|by|under)/); assert.match(ui.rare, /Rare|Golden/);
+    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { methods: [...d.querySelectorAll('[data-do="depthmethod"]')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: (d.querySelector('.dp-rare') || {}).textContent || '', next: DQ.ui.unlockShort({ lvl: 90, what: DQ.data.UNL.fishing[90].join(', ') }) }; });
+    assert.ok(ui, 'the depth block is above the fishing choices'); assert.deepEqual(ui.methods, ['Standard', 'Live bait', 'Nets', 'Harpoon']);
+    assert.match(ui.cond, /best (in|at|by|under)/); assert.match(ui.rare, /Rare|Golden/); assert.match(ui.next, /Legendary fish \(a legendary find\)/, 'the next mechanic is named like any unlock: ' + ui.next);
     await p.locator('#view [data-do="depthmethod"][data-b="nets"]').click(); assert.equal(await p.evaluate(() => DQ.S.depth.method.fishing), 'nets');
     assert.equal(await p.locator('#view [data-do="depthmethod"][data-b="nets"]').getAttribute('aria-pressed'), 'true');
-    await p.locator('#view [data-do="depthladder"]').first().click(); assert.equal(await p.locator('.modal .dp-list li').count(), 10); await p.evaluate(() => DQ.closeModal());
-    await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth .dp-st').count(), 10, 'Melee shows its ladder in the skill header');
-    await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .cx-tools [data-do="depthcombat"]').count(), 1, 'the combat page opens the fighting ladders');
-    await p.locator('#view .cx-tools [data-do="depthcombat"]').click(); assert.equal(await p.locator('.modal .dp-cskill').count(), 5, 'Melee, Ranged, Magic, Defence and Health ladders with their bounties'); await p.evaluate(() => DQ.closeModal());
+    /* a mechanic shows only once it opens: no placeholders for later ones */
+    const early = await p.evaluate(() => { DQ.S.xp.fishing = DQ.data.XPF[5]; DQ.ui.render(false); const d = document.querySelector('#view .activity-choices .depth'); const r = { methods: d ? d.querySelectorAll('[data-do="depthmethod"]').length : 0, cond: d ? d.querySelectorAll('.dp-cond').length : 0, own: d ? d.querySelectorAll('.dp-own').length : 0, rare: d ? d.querySelectorAll('.dp-rare').length : 0 }; DQ.S.xp.fishing = DQ.data.XPF[85]; return r; });
+    assert.deepEqual(early, { methods: 0, cond: 0, own: 0, rare: 1 }, 'at Fishing 5 only the rare find (there from level 1)');
+    await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth [data-do="depthmethod"]').count(), 3, 'Melee shows its practice-yard methods in the skill header');
+    await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .cx-tools [data-do="depthbounties"]').count(), 1, 'the combat page opens the bounties');
+    await p.locator('#view .cx-tools [data-do="depthbounties"]').click(); assert.equal(await p.locator('.modal .dp-cskill').count(), 5, 'Melee, Ranged, Magic, Defence and Health bounties'); await p.evaluate(() => DQ.closeModal());
+    /* the owner, 29 Nov 2026: each skill simply has its own depth; the word "ladder" is not shown anywhere */
+    for (const page of ['fishing', 'farming', 'research', 'melee', 'magic', 'combat', 'hunting', 'smithing']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(60);
+      assert.doesNotMatch(await p.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('[data-tip],[aria-label]')].map(e => (e.dataset.tip || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' ')), /\bladders?\b/i, page + ' never says ladder'); }
     for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844]]) { await p.setViewportSize({ width: w, height: h });
       for (const page of ['fishing', 'smithing', 'hunting', 'farming', 'research', 'melee', 'combat']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(80);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${page} at ${w}x${h}: no horizontal scroll`); } }
     assert.deepEqual(errors, []);
-    console.log('PASS skill depth: 21 ladders of ten real steps, methods as trade-offs, conditions, events in time away, quality, records, by-products, legends, own spots, rare finds with art and a museum wing, atomic orders and bounties, nothing in forecasts, and the page');
+    console.log('PASS skill depth: 21 skills with ten real steps each, methods as trade-offs, conditions, events in time away, quality, records, by-products, legends, own spots, rare finds with art and a museum wing, atomic orders and bounties, nothing in forecasts, and the page');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

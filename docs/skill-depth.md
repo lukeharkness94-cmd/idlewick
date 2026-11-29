@@ -1,8 +1,10 @@
 # Skill depth, stage 1 (29 Nov 2026)
 
-The owner's design ("Idlewick skill depth ladders"): every skill gets a new way to play at least every ten levels.
-`js/depth.js` holds the ladders (`D.DEPTH`), the shared layers and their page. This file lists every step and the
-mechanic behind it; it is generated from the data (regenerate it when a step changes).
+The owner's skill depth design: every skill gets a new way to play at least every ten levels. `js/depth.js` holds the
+steps (`D.DEPTH`, internal data), the shared layers and their page. The player never sees a list or a count of steps
+(owner: "i just want each skill to have their own level of depth"): each mechanic appears on its page once it opens,
+and is announced like any unlock through a short stat line in `D.UNL` (the level-up note and "Next · Lv N"). This
+file lists every step and the mechanic behind it; it is generated from the data (regenerate it when a step changes).
 
 ## The layers
 
@@ -44,7 +46,7 @@ leads, translations, lectures, treatises and legend maps; Sailing cargo between 
 staged ruins, hidden paths that shorten travel; breeding and beast jobs; attack-type choices, stances, combos,
 champions and Health's own milestones (second wind, last stand, resistances). The +1% perks fold into steps later.
 
-## Every ladder
+## Every skill's steps
 
 ### Fishing
 
