@@ -3163,6 +3163,9 @@ button.rl-i:hover{border-color:var(--brass-hi)}
 .m-card.wide:has(.fguide){width:min(1240px,calc(var(--vw100,100vw) - 48px));max-width:none}
 .fguide .ghero{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.4fr);gap:16px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .fguide .ghero .ghead{margin:0}
+/* the creature large on its full page (owner, 29 Nov 2026); whole-number scales of its drawing */
+.fguide .gsprite{width:208px;height:208px;border-radius:16px}.fguide .gsprite img{width:192px!important;height:192px!important;max-width:none!important;image-rendering:pixelated}
+@media(max-width:860px){.fguide .gsprite{width:140px;height:140px}.fguide .gsprite img{width:128px!important;height:128px!important}}
 .fguide .ghero .gladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
 .fguide .gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:0 22px;margin-top:6px}
 .fguide .gcol{min-width:0;display:flex;flex-direction:column}
