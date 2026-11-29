@@ -91,9 +91,9 @@ const sideUrl = (look, extra = {}) => { const o = heroOpts(look, { shield: null,
 Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
 /* the hero at twice the detail (js/pixel_hero_fine.js), where the hero is shown large beside creatures (the house):
    view 'front', 'side' (standing, facing right) or 'walk' with frame 0-3 */
-Q.heroFineUrl = (look, view = 'front', frame = 0) => { if (!A.heroFineUrl) return null; const o = heroOpts(look);
+Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
   if (view === 'front') return A.heroFineUrl(o);
-  const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape };
+  const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
   return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k); };
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);

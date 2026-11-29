@@ -26,12 +26,23 @@ const dwellAt = (seed, n, stop) => { const [a, b] = T.dwell[stop]; return a + (h
 const walkTime = (from, to) => Math.hypot(STOPS[to].x - STOPS[from].x, STOPS[to].y - STOPS[from].y) / T.speed;
 /* where the hero is at time t seconds into the round: { x, y, face, walking, frame, stop } */
 const poseAt = (seed, t) => { let at = 'home', n = 0, clock = dwellAt(seed, -1, 'home');
-  if (t < clock) return { ...STOPS.home, walking: false, frame: 0, stop: 'home' };
+  if (t < clock) return { ...STOPS.home, walking: false, frame: 0, stop: 'home', since: t, dwell: clock, n: -1 };
   for (let guard = 0; guard < 400; guard++) { const to = stopAt(seed, n, at), w = walkTime(at, to);
     if (t < clock + w) { const k = (t - clock) / w, A = STOPS[at], B = STOPS[to]; return { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k, face: B.x >= A.x ? 'right' : 'left', walking: true, frame: Math.floor((t - clock) / T.step) % 4, stop: to }; }
-    clock += w; const d = dwellAt(seed, n, to); if (t < clock + d) return { ...STOPS[to], walking: false, frame: 0, stop: to }; clock += d; at = to; n++; }
+    clock += w; const d = dwellAt(seed, n, to); if (t < clock + d) return { ...STOPS[to], walking: false, frame: 0, stop: to, since: t - clock, dwell: d, n }; clock += d; at = to; n++; }
   return { ...STOPS.home, walking: false, frame: 0, stop: 'home' }; };
-Q.HEARTH_WALK = { STOPS, T, ORDER, stopAt, dwellAt, walkTime, poseAt };
+/* idle life while the hero lingers (AGENTS.md: the hero breathes, blinks and fidgets when idle): a blink every few
+   seconds and at the spot by the fire one fidget per stay, picked
+   by the seed: a yawn, a stretch, a look in the belt pouch or a wipe of the brow. Side-on, only blinks and breaths. */
+const LIFE = { blink: [3.2, 5.4], blinkLen: .16, breath: 3.4, inhale: 1.3, fidget: 1.4, fidgets: ['yawn', 'stretch', 'pack', 'wipe'] };
+const lifeAt = (seed, t, p) => { if (!p || p.walking) return { expr: null, rise: 0 };
+  const per = LIFE.blink[0] + (hash(seed + '|b' + Math.floor(t / 6)) % 1000) / 1000 * (LIFE.blink[1] - LIFE.blink[0]), blink = (t % per) < LIFE.blinkLen;
+  const rise = 0; /* the whole figure never lifts: the feet stay on the floor */
+  let expr = blink ? 'blink' : null;
+  if (p.stop === 'home' && p.face === 'front' && p.since != null && p.dwell > LIFE.fidget + 2) { const at = p.dwell * .5 - LIFE.fidget / 2;
+    if (p.since >= at && p.since < at + LIFE.fidget) expr = LIFE.fidgets[hash(seed + '|f' + p.n) % LIFE.fidgets.length]; }
+  return { expr, rise }; };
+Q.HEARTH_WALK = { STOPS, T, ORDER, LIFE, stopAt, dwellAt, walkTime, poseAt, lifeAt };
 if (!Q.frame || !Q.ui) return;
 
 const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Q.S && Q.S.settings && Q.S.settings.reduceFx);
@@ -39,7 +50,7 @@ const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hero at twice the detail (js/pixel_hero_fine.js; owner, 29 Nov 2026: the hero at the creatures' pixel size), so a
    hero three times the room's scale is drawn in pixels half that size: front, standing side-on, and the four-step walk */
-const fine = (look, view, f) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f)) || null;
+const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr)) || null;
 const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {});
   if (urls.key !== key) urls = { key, front: fine(look, 'front'), side: fine(look, 'side'), walk: [0, 1, 2, 3].map(i => fine(look, 'walk', i)) }; return urls; };
 Q.HEARTH_HERO_FINE = 2; /* the fine drawing has twice the small hero's pixels each way */
@@ -48,10 +59,11 @@ const frame = () => { const H = document.querySelector('.home-scene .hearth'), p
   const still = !active(); /* under Reduce effects the hero stands by the fire, drawn once, and the clock lets go */
   if (!layer || !layer.isConnected) { layer = H.querySelector('img.hearth-hero'); if (!layer) { layer = document.createElement('img'); layer.className = 'hearth-hero'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.draggable = false; H.appendChild(layer); t0 = performance.now() / 1000; } }
   const K = Q.HEARTH_ROOM, k = place.k, p = still ? { ...STOPS.home, walking: false, frame: 0, stop: 'home' } : poseAt(seed, performance.now() / 1000 - t0), A = art();
-  const src = p.walking ? A.walk[p.frame] : p.face === 'front' ? A.front : (A.side || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
+  const life = still ? { expr: null, rise: 0 } : lifeAt(seed, performance.now() / 1000 - t0, p), look = Q.S && Q.S.look;
+  const src = p.walking ? A.walk[p.frame] : life.expr ? fine(look, p.face === 'front' ? 'front' : 'side', 0, life.expr) : p.face === 'front' ? A.front : (A.side || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
   /* whole page pixels per fine pixel: half the small hero's scale (HERO_K x the room's k), never below one */
   const f = Math.max(1, Math.round(K.heroK * k / Q.HEARTH_HERO_FINE)), w = 24 * Q.HEARTH_HERO_FINE * f, h = 32 * Q.HEARTH_HERO_FINE * f;
-  const left = place.left + Math.round(p.x) * k + Math.round((24 * K.heroK * k - w) / 2), top = place.top + (Math.round(p.y) + K.oy) * k - h;
+  const left = place.left + Math.round(p.x) * k + Math.round((24 * K.heroK * k - w) / 2), top = place.top + (Math.round(p.y) + K.oy) * k - h - life.rise * f;
   const flip = p.face === 'left' ? -1 : 1;
   /* depth (owner, 29 Nov 2026: "my character just walked behind my companions but his feet appeared in front"): a beast
      asleep in a basket or on the rug whose feet stand nearer the viewer than the hero's covers the hero, so the hero's
@@ -59,7 +71,7 @@ const frame = () => { const H = document.querySelector('.home-scene .hearth'), p
   const fx0 = p.x + 18, fx1 = p.x + 54, behind = ((Q.hearthPet && Q.hearthPet.depths && Q.hearthPet.depths()) || []).some(d => d.x1 > fx0 && d.x0 < fx1 && d.ground > p.y);
   Object.assign(layer.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none', zIndex: behind ? 0 : 2, transform: flip < 0 ? 'scaleX(-1)' : '' });
   layer.dataset.behind = behind ? '1' : '0';
-  layer.dataset.stop = p.stop; layer.dataset.walking = p.walking ? '1' : '0'; layer.dataset.fine = String(f);
+  layer.dataset.stop = p.stop; layer.dataset.walking = p.walking ? '1' : '0'; layer.dataset.fine = String(f); layer.dataset.expr = life.expr || '';
   if (still) { on = false; return false; } };
 const wake = () => { if (on) return; on = true; Q.frame.add(frame); };
 const render0 = Q.ui.render; Q.ui.render = (...a) => { const r = render0(...a); if (document.querySelector('.home-scene .hearth')) wake(); return r; };

@@ -10,7 +10,12 @@ let prev = 'home'; for (let n = 0; n < 60; n++) { const s = H.stopAt('x', n, pre
 const seen = new Set(); let walks = 0; for (let t = 0; t < 240; t += .25) { const p = H.poseAt('x', t); seen.add(p.stop); if (p.walking) { walks++; assert.ok(p.frame >= 0 && p.frame < 4); }
   assert.ok(p.x >= 0 && p.x + 72 <= 320 && p.y > 150 && p.y <= 240, 'inside the room: ' + JSON.stringify(p)); }
 assert.ok(seen.size >= 4 && walks > 10, 'visits the room and walks between: ' + [...seen]);
-assert.deepEqual(H.poseAt('x', 0), { ...H.STOPS.home, walking: false, frame: 0, stop: 'home' }, 'starts by the fire');
+assert.deepEqual((({ since, dwell, n, ...p }) => p)(H.poseAt('x', 0)), { ...H.STOPS.home, walking: false, frame: 0, stop: 'home' }, 'starts by the fire');
+/* idle life: blinks while lingering, never while walking; one fidget per stay by the fire, from the fidget set */
+const life = []; for (let t = 0; t < 240; t += .05) { const p = H.poseAt('x', t), l = H.lifeAt('x', t, p); if (p.walking) assert.equal(l.expr, null, 'no faces pulled mid-stride'); life.push([p, l]); }
+assert.ok(life.some(([, l]) => l.expr === 'blink'), 'the hero blinks');
+assert.ok(life.some(([p, l]) => p.stop === 'home' && H.LIFE.fidgets.includes(l.expr)), 'and fidgets by the fire');
+assert.ok(life.every(([p, l]) => !H.LIFE.fidgets.includes(l.expr) || (p.stop === 'home' && p.face === 'front')), 'fidgets only facing the room by the fire');
 console.log('PASS hearth walk (plan)');
 
 const { chromium } = require('playwright');
