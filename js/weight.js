@@ -257,7 +257,9 @@ const hitOf = (side, text, kind = '') => cur && cur.side === side && cur.text ==
 const hitStop = sec => {
   const els = [document.getElementById('av-foe'), document.getElementById('av-you')].filter(Boolean);
   const anims = els.flatMap(e => e.getAnimations({ subtree: true })).filter(a => a.playState === 'running');
-  if (!anims.length) return; stats.stops++;
+  /* the fight stage's own clock (js/combat_motion.js) holds its fighters' poses for the same moment */
+  const held = !!(DQ.combatMotion && DQ.combatMotion.hold && DQ.combatMotion.hold(sec));
+  if (!anims.length && !held) return; stats.stops++;
   anims.forEach(a => { try { a.pause(); } catch (e) {} });
   let done = false; const entry = { finish: () => { if (done) return; done = true; live.delete(entry); anims.forEach(a => { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); } };
   live.add(entry); setTimeout(entry.finish, ms(sec));

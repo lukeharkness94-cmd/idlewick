@@ -440,3 +440,16 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   with Jersey 10, Pixelify Sans, Micro 5, Handjet, DotGothic16 and VT323 in the game's materials), in their own case;
   nothing is drawn bold except count figures and a stressed word in a sentence; Silkscreen bold removed. Replaces
   "Labels take the capital pixel face Silkscreen".
+- 28 Nov 2026 (owner, combat motion: "Thought we'd updated the animations in combat - still just rocks back and forth
+  and the monsters don't look like they've got much life to them either. This could be done SO much better. I want combat
+  to feel immersive and like I'm watching a real fight between myself and these creatures. Consider numerous
+  animations, smoothing etc and how each monster might react differently, flinch, die, move etc etc"): the fight stage
+  became a real exchange of blows: the hero side-on with the weapon in hand fighting by its kind, every creature moving by
+  its archetype (idle, approach, attack, flinch, dodge or block, telegraph, death), impacts with the hit numbers and
+  sounds, still poses under calm. Replaced the creature wind-up and stagger of js/personality.js and the whole-figure
+  rocking of js/scene_motion.js and pixel_runtime.js `poseBattle`. Combat page rule in AGENTS.md section 3.
+- 28 Nov 2026 (owner, real sizes: "presume the main character is around 6 ft tall, a lot of the bosses should be larger
+  larger but some of the small creatures should be barely up to his knee for example - consider scale in all of the
+  skills to bring in realism"): the fight stage's "one whole-number scale for every fighter" became a whole-number scale
+  per fighter by its real size beside a 1.83 m hero (js/real_size.js, `DQ.realSize`), huge bosses cropped rather than
+  shrunk. The skills and the home room are still to follow.

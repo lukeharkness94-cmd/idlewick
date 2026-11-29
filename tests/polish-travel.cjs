@@ -103,11 +103,11 @@ const open = async (b, viewport) => {
   });
   return { p, errors };
 };
-const stats = p => p.evaluate(() => JSON.parse(JSON.stringify(DQ.travel.stats)));
+const stats = p => p.evaluate(() => JSON.parse(JSON.stringify(DQ.flights.stats)));
 const inAir = p => p.evaluate(() => document.querySelectorAll('.lw-travel:not([data-k="idle"])').length);
 const played = p => p.evaluate(() => DQ.audioStats().played);
 const matCount = o => Object.entries(o).filter(([k]) => k.startsWith('mat_')).reduce((a, [, v]) => a + v, 0);
-const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel:not([data-k="idle"])') && DQ.travel.live() === 0, null, { timeout: 5000 });
+const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel:not([data-k="idle"])') && DQ.flights.live() === 0, null, { timeout: 5000 });
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -260,7 +260,7 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
     await p.evaluate(() => { const q = DQ.data.QM.first_steps; DQ.S.q.first_steps = { s: 'active', p: q.obj.map(() => 0) }; DQ.go('quests'); DQ.ui.tab.questSelected = 'first_steps'; DQ.ui.render(true); });
     await p.waitForTimeout(400);
     const turn = await p.evaluate(() => new Promise(res => { const key = 'qtxt:first_steps:0', el = () => document.querySelector(`#view [data-b="${key}"]`), t0 = el().textContent;
-      const o = DQ.data.QM.first_steps.obj[0]; DQ.S.q.first_steps.p[0] = 1; DQ.ui.upd(); const anims = el().getAnimations().length, rolling = DQ.travel.rolling().includes('v|' + key);
+      const o = DQ.data.QM.first_steps.obj[0]; DQ.S.q.first_steps.p[0] = 1; DQ.ui.upd(); const anims = el().getAnimations().length, rolling = DQ.flights.rolling().includes('v|' + key);
       setTimeout(() => res({ t0, t1: el().textContent, anims, rolling }), 600); }));
     assert.equal(turn.t0, '0 / 5'); assert.equal(turn.t1, '1 / 5', 'it ends on the new figure'); assert.ok(turn.rolling, 'the objective count turns over');
     /* a backpack stack counts up */
@@ -271,7 +271,7 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
     assert.ok(cnt.seen.every(v => +v >= cnt.n0 && +v <= cnt.n1), 'from its old figure');
     /* a rail level turns over */
     const lv = await p.evaluate(() => new Promise(res => { const sk = 'fishing', el = () => document.querySelector(`#skilldock [data-b="lvl:${sk}"]`), a = el().textContent; DQ.addXp(sk, DQ.data.XPF[DQ.lvl(sk) + 1] - DQ.S.xp[sk] + 1, { raw: true }); DQ.ui.renderRail(); DQ.ui.renderDock && DQ.ui.renderDock();
-      const r = DQ.travel.rolling(); setTimeout(() => res({ a, b: el().textContent, rolling: r.some(k => k.endsWith('lvl:' + sk)) }), 500); }));
+      const r = DQ.flights.rolling(); setTimeout(() => res({ a, b: el().textContent, rolling: r.some(k => k.endsWith('lvl:' + sk)) }), 500); }));
     assert.equal(+lv.b, +lv.a + 1); assert.ok(lv.rolling, 'the rail level turns over');
     /* the purse counts down on a spend */
     const spend = await p.evaluate(() => new Promise(res => { DQ.S.coins += 900; DQ.ui.upd(); setTimeout(() => { const el = document.querySelector('#hud [data-b="coins"]'), seen = new Set(); DQ.S.coins -= 800; DQ.ui.upd();
@@ -285,7 +285,7 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
     await p.evaluate(() => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); DQ.give('leather_vest', 1); DQ.go('character'); DQ.ui.sel = 'leather_vest'; DQ.ui.render(true); });
     await p.waitForTimeout(200); s0 = await stats(p); m0 = await played(p);
     const calm = await p.evaluate(() => { const id = DQ.ui.packSorted()[0]; DQ.ui.DO.equip('leather_vest'); const g = DQ.ui.packSorted()[0]; DQ.give(g, 25); DQ.ui.render(false);
-      return { air: document.querySelectorAll('.lw-travel:not([data-k="idle"])').length, await: document.querySelectorAll('.lw-await').length, anims: [...document.querySelectorAll('#packgrid .slot')].reduce((a, e) => a + e.getAnimations().length, 0), text: document.querySelector(`#packgrid .slot[data-a="${g}"] .n`).textContent, n: String(DQ.S.inv[g]), rolling: DQ.travel.rolling().length }; });
+      return { air: document.querySelectorAll('.lw-travel:not([data-k="idle"])').length, await: document.querySelectorAll('.lw-await').length, anims: [...document.querySelectorAll('#packgrid .slot')].reduce((a, e) => a + e.getAnimations().length, 0), text: document.querySelector(`#packgrid .slot[data-a="${g}"] .n`).textContent, n: String(DQ.S.inv[g]), rolling: DQ.flights.rolling().length }; });
     await p.waitForTimeout(150); s1 = await stats(p);
     assert.equal(calm.air, 0, 'nothing flies'); assert.equal(calm.await, 0, 'the slot shows its item at once'); assert.equal(calm.anims, 0, 'nothing glides');
     assert.equal(calm.text, calm.n, 'the count stands at its end'); assert.equal(calm.rolling, 0);
@@ -295,7 +295,7 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
 
     /* ---- 7: nothing in a simulation, a forecast or a hidden window ---- */
     await p.evaluate(() => { DQ.give('leather_vest', 2); DQ.give('bronze_body', 2); DQ.ui.render(false); }); await settled(p);
-    const quiet = await p.evaluate(() => { const st = () => { const s = DQ.travel.stats; return [s.flights, s.glides, s.appears, s.leaves, s.rolls].join(); }, a = st(); let b, c;
+    const quiet = await p.evaluate(() => { const st = () => { const s = DQ.flights.stats; return [s.flights, s.glides, s.appears, s.leaves, s.rolls].join(); }, a = st(); let b, c;
       DQ.forecasting = true; try { DQ.ui.DO.equip('bronze_body'); DQ.ui.DO.unequip('body'); DQ.give('shrimp', 7); DQ.ui.render(false); DQ.ui.upd(); b = st(); } finally { DQ.forecasting = false; }
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); try { DQ.ui.DO.equip('leather_vest'); DQ.ui.DO.depositall(); DQ.give('shrimp', 9); DQ.ui.render(false); DQ.ui.upd(); c = st(); } finally { delete document.hidden; }
       return { a, b, c, air: document.querySelectorAll('.lw-travel:not([data-k="idle"])').length }; });
@@ -305,7 +305,7 @@ const settled = p => p.waitForFunction(() => !document.querySelector('.lw-travel
     const lv0 = await p.evaluate(() => { const lv = DQ.lvl('woodcutting'); DQ.simulate(2 * 3600e3, 2 * 3600e3); DQ.ui.render(false); DQ.ui.upd(); return [lv, DQ.lvl('woodcutting')]; });
     await p.waitForTimeout(200); s1 = await stats(p); await p.evaluate(() => DQ.stopAct(true));
     assert.ok(lv0[1] >= lv0[0], 'fixture: time away ran');
-    for (const k of ['flights', 'glides', 'appears', 'leaves', 'rolls']) assert.equal(s1[k], s0[k], `nothing (${k}) from time away` + JSON.stringify(await p.evaluate(() => DQ.travel.log.slice(-5))));
+    for (const k of ['flights', 'glides', 'appears', 'leaves', 'rolls']) assert.equal(s1[k], s0[k], `nothing (${k}) from time away` + JSON.stringify(await p.evaluate(() => DQ.flights.log.slice(-5))));
     assert.deepEqual(errors, [], 'no page errors');
     await p.close();
 

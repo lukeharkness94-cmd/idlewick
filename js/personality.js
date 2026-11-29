@@ -12,9 +12,8 @@
    its tail (frames made from its own sprite: a row of pixels moved by one), hops on a kill (when the blow visibly lands),
    a catch, a capture or a level, and curls up asleep with a small Zzz once nothing has run for SLEEP_MS.
 
-   Creatures on the combat stage wind up before each attack: a lean back and crouch that starts in proportion to their
-   own attack interval, peaks as their swing begins and releases into it, so the existing lunge and impact
-   (js/scene_motion.js, UI.afterImpact) land where they always did. A landed blow makes them stagger back and dip.
+   Creatures and the hero on the combat stage move in js/combat_motion.js (wind-ups, blows, flinches, deaths by
+   archetype; the hero's blink there too).
 
    Everything is off under Settings > Reduce effects (html.calm) and the device's reduced-motion setting, in the
    simulator and in forecasts. Motion is WAAPI/CSS on transform properties only (`translate`, added onto whatever else
@@ -47,7 +46,7 @@ const HERO_FRAMES = ['blink', 'yawn', 'stretch', 'pack', 'wipe'];
 const heroUrl = (frame, work) => Q.heroFrameUrl ? Q.heroFrameUrl(S().look, frame, work) : null;
 const warmed = new Set();
 const heroBase = work => { const base = heroUrl(null, work); if (base && !warmed.has(base)) { warmed.add(base); HERO_FRAMES.forEach(f => preload(heroUrl(f, work))); } return base; };
-const heroEls = () => [...document.querySelectorAll('.fig-stage .fig-img, #av-you .rig-torso img, .scene-worker img')];
+const heroEls = () => [...document.querySelectorAll('.fig-stage .fig-img, .scene-worker img')]; /* the fight stage's hero blinks in js/combat_motion.js */
 const state = new WeakMap();
 const stOf = (el, mk) => { let st = state.get(el); if (!st) { st = mk(); state.set(el, st); } return st; };
 const show = (el, st, url) => { if (url && el.getAttribute('src') !== url) el.setAttribute('src', url); st.set = url; };
@@ -168,35 +167,8 @@ Q.on('slain', () => { if (quiet()) return; UI.afterImpact ? UI.afterImpact(cheer
 Q.on('huntcatch', cheer); Q.on('capturekept', cheer); Q.on('levelup', () => setTimeout(cheer, 120));
 Q.on('workcycle', e => { if (e && e.kind === 'fish' && e.quantity > 0) setTimeout(cheer, 300); });
 
-/* ---------- creatures on the combat stage ---------- */
-const foeRig = () => document.querySelector('.encounter-arena #av-foe .foe-rig');
-const foeMon = () => { const id = Q.fight && Q.fight.id || document.querySelector('.encounter-arena #av-foe')?.dataset.a; return id && D.MON[id]; };
-Q.on('splat', (side, text, kind = '', delay = 0) => {
-  if (quiet() || calm() || document.hidden || UI.view !== 'combat' || !/^\d/.test(String(text))) return;
-  const start = Math.max(0, delay - 180), T = Q.battleTiming || { impact: 390, duration: 720 }, m = foeMon();
-  if (side === 'you') {
-    /* the wind-up: longer for slow, heavy hitters; it peaks as the creature's swing begins (scene_motion starts it at
-       delay - 180) and lets go into the lunge, finishing as the blow lands */
-    const wind = Math.min(start - 40, Math.max(300, Math.min(640, (m && m.attackMs || 2000) * .24)));
-    if (wind < 150) return;
-    setTimeout(() => {
-      const rig = foeRig(); if (!rig || calm()) return; const u = parseFloat(getComputedStyle(rig).getPropertyValue('--rig-unit')) || 4, back = Math.round(u * 2.5), dip = Math.round(u), all = wind + T.impact;
-      rig.dataset.windup = '1'; P.lastWindup = { at: performance.now(), wind, impactAt: performance.now() + all };
-      const a = animate(rig, [{ translate: '0 0', easing: 'cubic-bezier(.45,0,.4,1)' }, { translate: `${back}px ${dip}px`, offset: wind / all }, { translate: `${back}px ${dip}px`, offset: (wind + 140) / all, easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 0' }], { duration: all, easing: 'linear', id: 'lw-windup' });
-      const done = () => { if (rig.dataset.windup) delete rig.dataset.windup; }; if (a) { a.onfinish = done; a.oncancel = done; } else done();
-    }, start - wind);
-  } else if (side === 'foe' && !kind.includes('miss')) {
-    /* a stagger when the blow visibly lands: pushed back and the knees give a little, more for a big hit */
-    /* crits and killing blows stagger it further and a little longer (polish stage 1: js/weight_rules.js hitTier) */
-    const n = parseInt(text, 10) || 0, w = Q.weight && Q.weight.hitOf(side, text, kind), big = String(text).includes('!') || (m && n >= m.hp * .2);
-    const k = w ? Math.max(w.stagger, big ? 1.6 : 1) : big ? 1.6 : 1, dur = w ? Math.round(w.staggerS * 1000) : big ? 460 : 360;
-    const go = () => { const rig = foeRig(); if (!rig) return; const u = parseFloat(getComputedStyle(rig).getPropertyValue('--rig-unit')) || 4;
-      animate(rig, [{ translate: '0 0' }, { translate: `${Math.round(u * k)}px ${Math.round(u * .5 * k)}px`, offset: .22 }, { translate: `${-Math.round(u * .25 * k)}px 0`, offset: .6 }, { translate: '0 0' }], { duration: dur, easing: 'cubic-bezier(.22,.7,.3,1)', id: 'lw-stagger' }); };
-    UI.afterImpact ? UI.afterImpact(go, start + T.impact) : setTimeout(go, start + T.impact);
-  }
-});
-/* each creature breathes at its own pace: heavy, slow hitters slower */
-const breathe = () => { const rig = foeRig(), m = foeMon(); if (!rig || !m || rig.dataset.breath === m.id) return; rig.dataset.breath = m.id; rig.style.animationDuration = Math.round(Math.max(2400, Math.min(4400, (m.attackMs || 2000) * 1.45))) + 'ms'; };
+/* creatures on the combat stage: their wind-up, blows, flinches and deaths are drawn by js/combat_motion.js, by
+   archetype (owner, 28 Nov 2026) */
 
 /* ---------- the clock: one timer, set for the next thing due (never a fixed-rate loop) ---------- */
 let timer = 0;
@@ -205,7 +177,7 @@ const tick = () => {
   const now = performance.now(); if (Q.act) P.idleSince = now;
   if (!P.nextFidget || P.nextFidget < P.idleSince + P.IDLE_MS) P.nextFidget = P.idleSince + P.IDLE_MS;
   let next = 400; const due = ms => { if (ms > 0 && ms < next) next = ms; };
-  if (!document.hidden && S()) { const idle = now - P.idleSince; try { heroTick(now, idle, due); petTick(now, idle, due); breathe(); } catch (e) { P.err = String(e && e.stack || e); if (Q.debug) console.error(e); } }
+  if (!document.hidden && S()) { const idle = now - P.idleSince; try { heroTick(now, idle, due); petTick(now, idle, due); } catch (e) { P.err = String(e && e.stack || e); if (Q.debug) console.error(e); } }
   timer = setTimeout(tick, Math.max(16, Math.min(400, next)));
 };
 P.tick = tick;

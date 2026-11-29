@@ -98,7 +98,11 @@ const shape = () => {
   const x = document.querySelector('#view .combat-x'); if (!x) return;
   const col = x.querySelector('.combat-targets'), arena = x.querySelector('.encounter-arena'), hud = x.querySelector('.combat-hud'), act = fightAct();
   if (!col) return;
-  x.classList.add('cw-reorg'); x.classList.toggle('cw-fighting', !!act); x.classList.toggle('cw-idle', !act);
+  /* a fight that just ended plays out on the stage first (a death, a fall, a last breath: js/combat_motion.js); the
+     Where to fight window takes the stage when it has */
+  const outro = !act && (UI.stageOutroUntil || 0) > performance.now();
+  if (outro) { clearTimeout(shape.t); shape.t = setTimeout(() => { if (UI.view === 'combat') try { shape(); } catch (e) {} }, UI.stageOutroUntil - performance.now() + 20); }
+  x.classList.add('cw-reorg'); x.classList.toggle('cw-fighting', !!act || outro); x.classList.toggle('cw-idle', !act && !outro);
   const where = x.querySelector('.where'), boss = x.querySelector('.boss-foot');
   if (where) { where.querySelector('.wh-areas')?.remove(); where.querySelector('.wh-quest')?.remove(); where.querySelector('.phead')?.remove(); where.querySelector('.wh-minis-h')?.remove(); }
   /* the fight row's first panel: foe, or what to take on next */
@@ -120,7 +124,7 @@ const shape = () => {
     body?.querySelector('.cw-route-fight')?.remove();
     if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : 'Next boss';
     if (where && body && !body.contains(where)) { if (where.querySelector('.wh-minis')) body.prepend(where); else where.remove(); }
-    if (arena && !arena.querySelector('.cw-window')) arena.insertAdjacentHTML('beforeend', windowHtml());
+    if (arena && !arena.querySelector('.cw-window') && !outro) arena.insertAdjacentHTML('beforeend', windowHtml());
     const title = x.querySelector('.cx-title'); if (title) title.innerHTML = `<small>${esc(D.TOWN[S().town].name)}</small><b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'}</b>`;
     x.querySelector('.cx-go')?.remove();
   }

@@ -21,7 +21,7 @@ const snapshot = (arg, finish) => {
 const fly = (snap) => {
   const spot = document.querySelector('.village-scene .site-spot[data-a="' + snap.id + '"]'); if (!spot || !snap.src.length) return;
   const sign = spot.querySelector('.site-mark') || spot;
-  if (Q.travel && Q.travel.stream) { const items = snap.src.map(s => ({ id: s.id, from: s.rect, n: 0, art: s.id && D.ITEMS[s.id] ? null : { html: s.html, w: 32 } })); Q.travel.stream(items, sign, 'deliver'); return; }
+  if (Q.flights && Q.flights.stream) { const items = snap.src.map(s => ({ id: s.id, from: s.rect, n: 0, art: s.id && D.ITEMS[s.id] ? null : { html: s.html, w: 32 } })); Q.flights.stream(items, sign, 'deliver'); return; }
   const r = spot.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height * .6;
   snap.src.slice(0, 6).forEach((s, i) => {
     const g = document.createElement('div'); g.className = 'supply-ghost'; g.innerHTML = s.html; g.setAttribute('aria-hidden', 'true');
