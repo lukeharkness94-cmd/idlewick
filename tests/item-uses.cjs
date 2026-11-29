@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
         for (const [k, v] of Object.entries(o)) { if (D.ITEMS[k] && typeof v === 'number') used.add(k); if (typeof v === 'string' && D.ITEMS[v]) used.add(v); walk(v, depth + 1); } };
       for (const k of USES) walk(D[k], 0);
       for (const q of D.QUESTS || []) for (const o of q.obj || []) if (o.key) used.add(o.key);
-      const self = (id, it) => it.slot || it.type === 'tool' || it.toolSkill || it.heal > 0 || it.drink || /^seed_/.test(id) || it.type === 'container' || /egg/.test(id) || it.unique || it.relic || it.charm;
+      const self = (id, it) => it.slot || it.type === 'tool' || it.toolSkill || it.heal > 0 || it.drink || /^seed_/.test(id) || (it.type === 'container' && DQ.opensFrom && DQ.opensFrom(id)) || /egg/.test(id) || it.unique || it.relic || it.charm;
       return Object.entries(D.ITEMS).filter(([id, it]) => !used.has(id) && !self(id, it)).map(([id, it]) => `${id} (${it.name})`); });
     assert.deepEqual(r, [], 'items with no use but selling');
     assert.deepEqual(errors, []);

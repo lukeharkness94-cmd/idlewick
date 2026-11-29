@@ -1394,7 +1394,9 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 :root.type-hearthside:not(.type-classic) #view :is(.pen-collect,.pen-sell){font:400 15px/1.1 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap!important;min-width:max-content!important}
 :root.type-hearthside:not(.type-classic) #view .seed-choice{width:auto!important;max-width:none!important;flex:0 0 auto!important}
 :root.type-hearthside:not(.type-classic) #view .seed-choice small{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
-:root.type-hearthside:not(.type-classic) #view button.eq small{font:400 13px/1.1 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
+/* an equipped slot's name is a label like an empty slot's (owner, 29 Nov 2026: "the equipped items look a little cramped"): the
+   pixel label face, not the sentence face */
+:root.type-hearthside:not(.type-classic) #view button.eq small{font:400 13px/1.1 var(--f-ui)!important;text-transform:none!important;letter-spacing:0!important}
 :root.type-hearthside:not(.type-classic) #view .ss-btn small{font:400 13px/1.15 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
 :root.type-hearthside:not(.type-classic) #view .cand .btn{white-space:nowrap!important;min-width:max-content!important;flex:0 0 auto}
 :root.type-hearthside:not(.type-classic) #view .shop-categories .notice-badge{position:static!important;margin-left:6px}
@@ -1783,7 +1785,11 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 }
 /* what an item is for: the use keeps one line and its link moves under it when the row is narrow */
 #view .item-uses li{flex-wrap:wrap}
-#view .item-uses li>span:first-child{white-space:nowrap}
+/* the sentence wraps and its route button drops under it when short of room (owner, 29 Nov 2026: a one-line "Needed for
+   … research" pushed the activity caption into a sideways scroll) */
+#view .item-uses li>span:first-child{white-space:normal;min-width:0;flex:1 1 14em}
+#view .activity-caption{overflow-x:hidden}
+#view .item-uses .linkish{font-family:var(--f-ui);font-size:13px;letter-spacing:0}
 /* combat abilities: the picture above the name, so every name keeps one line in the two-wide slots */
 :root.type-hearthside #view .ab-slots .ab-tile.ab-tile{grid-template-columns:minmax(0,1fr)!important;justify-items:center!important;text-align:center!important;row-gap:2px;padding:6px 4px}
 :root.type-hearthside #view .ab-slots .ab-tile.ab-tile>.ic{grid-row:auto!important;grid-column:1!important;width:26px;height:26px}

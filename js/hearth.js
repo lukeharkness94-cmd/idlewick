@@ -225,6 +225,13 @@ const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH)
   if (moving) for (let i = 0; i < 4; i++) { const k = ((t * .35 + i * .27) % 1); x.fillStyle = `rgba(255,${180 - k * 80 | 0},80,${(1 - k).toFixed(2)})`; x.fillRect(Math.round(FIRE.x + 24 + Math.sin(t * 2 + i) * 6), Math.round(base - 12 - k * 40), 1, 1); }
   /* a big beast lying in front of the hearth hides the flames behind it (the light layer is over the beasts' layer) */
   const R1 = home && st.petRect; if (R1 && pl.cv && R1.y < FIRE.y + FIRE.h && R1.x < FIRE.x + FIRE.w && R1.x + R1.w > FIRE.x) { x.save(); x.globalCompositeOperation = 'destination-out'; x.imageSmoothingEnabled = false; x.drawImage(pl.cv, 0, -OY, RW, RH); x.restore(); }
+  /* the hero in front of the fire stays in front of it (owner, 29 Nov 2026: "Player walks behind the fire"): when the
+     hero's layer drops under the beasts' layer (a companion on the rug nearer the viewer, js/hearth_walk.js) it is also
+     under this one, so their figure is cut out of the flames as a beast's is */
+  const hh = home && st.place && document.querySelector('.home-scene .hearth img.hearth-hero[data-behind="1"]');
+  if (hh && hh.complete && hh.naturalWidth) { const P0 = st.place, k = P0.k, W = parseFloat(hh.style.width) / k, Hh = parseFloat(hh.style.height) / k, rx = (parseFloat(hh.style.left) - P0.left) / k, ry = (parseFloat(hh.style.top) - P0.top) / k - OY;
+    if (rx < FIRE.x + FIRE.w && rx + W > FIRE.x && ry < FIRE.y + FIRE.h) { x.save(); x.globalCompositeOperation = 'destination-out'; x.imageSmoothingEnabled = false;
+      if (/-1/.test(hh.style.transform)) { x.translate(rx + W, ry); x.scale(-1, 1); x.drawImage(hh, 0, 0, W, Hh); } else x.drawImage(hh, rx, ry, W, Hh); x.restore(); } }
   glow(100, 176, 150, 50, .16 + .1 * dark + .05 * fl + .12 * boost); glow(100, 150, 90, 70, .08 + .08 * dark + .08 * boost);
   /* candles on the mantel and the desk */
   /* the mantel candle can be turned up or down (js/pokes.js): its pool and its flame follow */
