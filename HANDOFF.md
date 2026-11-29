@@ -22,6 +22,20 @@ The equipped copy is stored separately from inventory. Equipping consumes exactl
 
 Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, with an accessible currency label. Do not restore "8 coins each" prose on cards. Buy/sell totals show quantity and the coin amount; rare offers and inventory selling use the same visual treatment. Locked/owned rare cards retain their visible prices.
 
+## Polish pass, stage 5: time passing (29 Nov 2026, Claude Code)
+- Big turns of time get a short title that takes no clicks. `js/time_rules.js` (loaded with the other rules: `DQ.TIME`,
+  the timings table `T` in seconds and the pure decisions: `dayKey`/`seasonKey`/`seasonOf`/`seedDays`/`step` (the day
+  count and the season boundary, from `S.seen.days`), `suppressed` (the first-hour flow), `chapterDue`/`arrivalDue`,
+  `gate`, `queueAdd`/`queueReady`/`queueNext` with `PRIORITY`, the words (`dayText`, `seasonText`, `regionText`,
+  `chapterText`, `weatherWord`, `SEASONS`, `ARRIVALS`) and the pictures' `phaseOf`/`sunAt`/`drift`), `js/title_moment.js`
+  (before weight.js: `DQ.titleMoment`, the one title for stage 1's milestones and finds and stage 5's moments: one on
+  screen, one queue, the gate, placement, a click finishes it), `js/time.js` (after weight.js: `DQ.timeMoments` with
+  `check`, `show`, `record`, `stats`, `pictures`; `DQ.arrivalMoment`, which js/adventures.js now calls instead of its old
+  `region` sting; a `DQ.startQuest` wrapper for chapters; the clock is `DQ.timeNow` when a test sets it). Sounds:
+  `timeSounds()` in audio.js (`time_day`, `time_<season>`, `time_region_<town>` from each region's `D.MUSIC` theme,
+  `time_chapter`), filtered in polish.js. Also: the title's small label is no longer CSS-uppercased (AGENTS.md: labels in
+  their own case). Test: `tests/polish-time.cjs`.
+
 ## Polish pass, stage 4: life on still screens (28 Nov 2026, Claude Code)
 - Screens you only look at move gently. `js/life_rules.js` (loaded with the other rules: `DQ.LIFE`, the timings table
   `T` in seconds and the pure decisions: `gate`, `hash`/`seedOf`/`inSlot`, `mapPlan`/`smokeFor`, `cloudAt`, `puff`,

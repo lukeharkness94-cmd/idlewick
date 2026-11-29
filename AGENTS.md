@@ -231,6 +231,26 @@ dated line to the history file.
   looks the page over after a redraw and every `T.rescan` seconds (never every frame), skips what is off screen
   (IntersectionObserver) and stops while hidden; its own seeded hash, never Math.random or the save; calm and reduced
   motion show one resting frame. A frame of life stays under `T.budget` ms. A new still screen's life is added here.
+  **Time passing** (stage 5; js/time_rules.js `DQ.TIME` holds the timings table `T` in seconds and the pure decisions,
+  js/title_moment.js is the one title component, js/time.js draws the pictures and wires the moments, the `time_*`
+  sounds are in audio.js on the effects bus, the day and seasons in the Room filter, arrivals and chapters in Rewards;
+  `tests/polish-time.cjs`): big turns of time get a short title that takes no clicks. A new day: the first play after
+  dawn (`TIME.DAWN`, the player's clock) each day, "Day N" with the town and its town_life weather over a 32 × 32
+  picture of that hour at 2x (plain day under Always daytime, no weather when it is off). The season turning (the real
+  month, the same months as `DQ.season()`): its title ("Autumn on the old road") replaces that day's and carries the day,
+  over a tree in the season with falling leaves, snow, blossom or butterflies. A first arrival in a town: its name, kind
+  of place, a line in the game's voice (`TIME.ARRIVALS`), its landmark cropped from its own scene at 1x and the opening
+  phrase of its own theme (adventures.js hands its old sting to `DQ.arrivalMoment`). A main-story chapter accepted with
+  no scene of its own on the story screen: its name and giver's portrait (`TIME.chapterDue`; never a second moment for a
+  chapter that has a cutscene). The only thing saved is `S.seen.days` ({ last, n, season }: days played can't be derived);
+  the day is counted from it, once a day, never backwards, and quietly in the first-hour flow (`TIME.suppressed`: the
+  opening, the first quest not handed in, under 30 minutes of play). Every title, stage 1's milestones and finds too,
+  goes through `DQ.titleMoment`: one on screen, one queue (one per kind, the season carries the day, stale ones let go,
+  `TIME.queueNext` orders region, chapter, season, level, day, find), behind pop-ups, the story screen, the opening and
+  a fight on the stage; 1.5-3 s, ease-out, no bounce, a click or key finishes it, still under calm, nothing in a
+  simulation, forecast, time away (a day then waits behind Welcome Back) or a hidden window; own hash, never
+  Math.random. Automated browsers leave it alone unless `localStorage['idlewick.time'] = '1'`. A new kind of turn adds
+  its kind to `TIME.KINDS`, `T.title.hold`, `T.queue` and `PRIORITY`.
 - **Music and sound are synthesised** (`js/audio.js`, no audio files): one theme per region plus title, combat and boss
   (`D.MUSIC`), played lo-fi (`D.MUSIC_LOFI`); ambience per town with ruined/mending/restored tiers (`D.AMBIENCE`). A new
   region needs a theme row and ambience. Work sounds land on each visible strike (`js/strike_sync.js`). Quest and boss
@@ -523,5 +543,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `skill-realism`, `combat-motion`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `skill-realism`, `combat-motion`. HANDOFF.md has the
 full list.

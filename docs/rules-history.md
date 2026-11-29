@@ -419,6 +419,12 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   waves at a sale), quest givers who blink, breathe and look expectant when a quest is ready, the field guide's selected
   entry (locked entries never move), glints on found things in the Collection and Museum, a shimmer on maxed skill
   bars. No sound; nothing on Welcome Back (it has no picture). Added the Alive at rest rule in AGENTS.md section 2.
+- 29 Nov 2026 (owner, polish stage 5, "the big ones (a new season, a new chapter) get a short title moment", choices
+  left to us): a new day (first play after dawn by the player's clock), the season turning, the first arrival in a
+  region (replacing adventures.js's plain arrival sting) and a main-story chapter without a scene of its own get a short
+  click-through title with a small picture and a sound; stage 1's milestone and find titles now share the same component
+  and queue (one title at a time, by priority). The save gains `S.seen.days` only. Added the Time passing rule in
+  AGENTS.md section 2.
 - 28 Nov 2026 (owner: "we don't need skills at the top on desktop, we do need shop though" and "achievements and mastery,
   collection and skill levels and journal and field guide all use the same icons - make them all unique"): the desktop top
   bar is Home, Quests, Town, Shop, Journal (phones keep Skills in the bottom bar); the Journal's tabs get their own

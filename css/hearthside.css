@@ -1441,7 +1441,7 @@ html[data-theme="dark"] body{background-color:var(--ground)}
   box-shadow:inset 0 2px 0 #0a0705,inset 0 -2px 0 var(--px-well-hi)}
 .lw-moment .lwm-art img{display:block;image-rendering:pixelated}
 .lw-moment .lwm-txt{display:flex;flex-direction:column;gap:4px}
-.lw-moment small{font:13px var(--f-ui);letter-spacing:.04em;color:var(--lwm-c,var(--brass));text-transform:uppercase}
+.lw-moment small{font:13px var(--f-ui);letter-spacing:.04em;color:var(--lwm-c,var(--brass))}
 .lw-moment b{font:22px var(--f-ui);color:var(--brass-hi);line-height:1.1}
 .lw-moment.grand{box-shadow:var(--paper-edge),0 0 0 2px var(--brass-lo),0 0 0 4px var(--px-rim),0 6px 0 4px rgba(0,0,0,.32);overflow:hidden}
 .lw-moment.grand b{font-size:26px}
@@ -1466,6 +1466,17 @@ html.calm .h-coin.lw-take{animation:none}
 @media (max-width:860px){.lw-moment{gap:10px;padding:8px 16px 8px 8px}.lw-moment b{font-size:18px}.lw-moment.grand b{font-size:20px}}
 html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){:is(.lw-moment,.lw-moment *){animation:none!important;transition:none!important}}
+/* ---------- Time passing (polish stage 5, 29 Nov 2026; js/time.js, timings in js/time_rules.js) ----------
+   The same title (js/title_moment.js) for a new day, the season turning, a first arrival and a new chapter: a third
+   line in the game's voice, and a small picture in the art well (a 32 x 32 canvas at 2x, a town's own scene cropped at
+   1x, a giver's portrait at 2x), its colour along the top of the frame. On phones the line may wrap; nothing shrinks. */
+.lw-moment em{font:15px var(--f-body);font-style:normal;color:var(--mute);line-height:1.25;white-space:normal;max-width:340px}
+.lw-moment.time{box-shadow:var(--paper-edge),var(--paper-lift),inset 0 3px 0 var(--lwm-c,var(--brass))}
+.lw-moment .lwm-art{flex:none}
+.lw-moment .lwm-pic{display:block;width:64px;height:64px;image-rendering:pixelated}
+.lw-moment .lwm-scene{display:block;background-repeat:no-repeat;image-rendering:pixelated}
+.lw-moment .lwm-art .folk-face{display:block;width:64px;height:64px;image-rendering:pixelated}
+@media (max-width:860px){.lw-moment.time{white-space:normal;width:max-content;max-width:calc(var(--vw100,100vw) - 24px)}.lw-moment.time b{white-space:nowrap}.lw-moment em{font-size:14px;max-width:none}}
 /* ===== Reading (owner, 28 Nov 2026: "volkorn", and "the font that's used for 0 / 5 there is hard to read") =====
    Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Vollkorn semibold with even-width numbers,
    never smaller than 15px; names inside the narrow ability and food tiles are Vollkorn so they show whole instead of
