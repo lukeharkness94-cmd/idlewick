@@ -10,7 +10,6 @@
   /* recipes: sky top→bottom, layers back→front [type, baseline, colour, height], ground, particles, extras */
   const R = {
     hills: { sky: ['#0b1020', '#16223a', '#1d2b3a'], stars: 160, moon: [395, 40], layers: [['hills', 140, '#2c4258', 12], ['hills', 170, '#22344a', 14], ['hills', 205, '#172535', 10]], windows: [[120, 196], [300, 200], [330, 203]] },
-    forest: { sky: ['#2a1d3a', '#3a2d4a', '#2a4048'], layers: [['pines', 200, '#22303a', 100], ['pines', 228, '#1a2630', 90], ['pines', 256, '#111a20', 80]], dots: [40, ['#e8e07a', '#b8d86a'], 150, 270] },
     'willowbrook:0': { sky: ['#30406a', '#c9805a', '#f0b56a'], sun: [380, 150, '#ffd98a'], layers: [['hills', 175, '#5a7a3a', 10], ['hills', 200, '#45652e', 12], ['hills', 230, '#33501f', 8]], dots: [50, ['#f5e8a0', '#ffffff'], 120, 260] },
     'willowbrook:1': { sky: ['#14202a', '#24382e', '#3a4a2e'], layers: [['pines', 190, '#1e3024', 110], ['pines', 220, '#16261c', 95], ['pines', 252, '#0e1a12', 80]], dots: [50, ['#e8e07a', '#c6e06a'], 140, 270] },
     'mossbarrow:0': { sky: ['#4a5560', '#7a8580', '#9aa08a'], layers: [['hills', 190, '#5e6a44', 5], ['fields', 215, '#4a5636', 0], ['hills', 245, '#38422a', 4]], posts: '#2a2a1e', dots: [16, ['#20201a'], 30, 120] },
@@ -90,12 +89,34 @@
     const t = S().town; return R[t + ':0'] ? t + ':0' : null;
   };
   const townUrl = t => { try { return DQ.sceneUrl ? DQ.sceneUrl(t) : null; } catch (e) { return null; } };
+  /* a live town behind the page (owner, 29 Nov 2026, "do 2-5": moving town backdrops): when the backdrop is the town,
+     its picture sits in a fixed layer behind everything with the town's own life on it (js/town_life.js: the hour's
+     light, lit windows, chimney smoke, animals, weather and season), under the same dark wash as the still backdrop.
+     Under calm and reduced motion nothing moves and the hour's light stays (town_life's own rule). Automated browsers
+     keep the still picture unless localStorage['idlewick.backdropLife'] = '1', so scene tests see only their scene. */
+  const lifeOK = () => { let flag = null; try { flag = localStorage.getItem('idlewick.backdropLife'); } catch (e) { /* storage blocked */ } return flag === '1' || (!navigator.webdriver && flag !== '0'); };
+  let live = null;
+  const dropLive = () => { if (!live) return; try { live.mount && live.mount.remove(); } catch (e) { /* already gone */ } live.el.remove(); live = null; document.documentElement.classList.remove('backdrop-live'); };
+  const showLive = (town, url) => {
+    if (live && live.town === town && live.url === url && live.el.isConnected) return true;
+    const A = DQ.pixelArt, meta = A && A.sceneMeta && A.sceneMeta[town]; if (!DQ.townLifeMount || !meta || !document.body) { dropLive(); return false; }
+    const was = live; live = null;
+    const el = document.createElement('div'); el.id = 'backdrop-live'; el.setAttribute('aria-hidden', 'true');
+    const img = new Image(); img.className = 'bd-scene'; img.alt = ''; img.dataset.town = town;
+    const wash = document.createElement('div'); wash.className = 'bd-wash';
+    el.append(img, wash); document.body.prepend(el); const me = live = { town, url, el, img };
+    /* the old layer stays until the new picture is ready, so a restoration finishing never flashes the page */
+    img.onload = () => { if (live !== me) return; me.mount = DQ.townLifeMount(img, { town, meta }); document.documentElement.classList.add('backdrop-live');
+      if (was) { try { was.mount && was.mount.remove(); } catch (e) { /* gone */ } was.el.remove(); } };
+    img.src = url; return true; };
+  DQ.backdropLive = () => live && live.mount ? { town: live.town, layers: live.el.querySelectorAll('canvas.town-life').length, phase: live.el.querySelector('.town-tint')?.dataset.phase || null } : null;
   let shown = '';
   const apply = () => {
     if (!DQ.S || !DQ.S.settings) return; delete S().settings.backdrop;
     const fixed = (UI.view === 'combat' && combatKey()) || DQ.skillBackdropKey?.(UI.view);
     const town = !fixed && townUrl(S().town), key = fixed || (town ? 'town:' + S().town : 'hills'), url = fixed || !town ? urlOf(key) : town;
     const root = document.documentElement; root.classList.add('has-backdrop'); root.dataset.backdrop = key;
+    if (town && lifeOK()) showLive(S().town, url); else dropLive();
     if (url === shown) return; shown = url;
     root.style.setProperty('--backdrop', `url('${url}')`);
   };

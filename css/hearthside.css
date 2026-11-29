@@ -1,12 +1,8 @@
 /* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
 :root{--ground:#18251f;--panel:#23352b;--panel2:#2c4034;--line:#425a4a;--line2:#61745f;--ink:#f1ebdf;--mute:#c0cbbb;--brass:#d7b16a;--brass-hi:#f4d69e;--brass-lo:#946638;--good:#8ac8a3;--bad:#f29286;--warn:#e8c27d;--hs-action-ink:#211b12;--hs-paper-shadow:rgba(0,0,0,.13);--backdrop-wash:rgba(24,37,31,.94)}
 :root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Vollkorn','Alegreya Sans',Georgia,serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:'Vollkorn',Georgia,serif}
-/* Terminal: the same pixel layout with VT323 for sentences (owner, 28 Nov 2026: "B or E") */
-:root.type-terminal{--f-body:'VT323','Alegreya Sans',system-ui,sans-serif}
 /* reading text everywhere is Vollkorn (owner, 28 Nov 2026: "the pixel font is a little hard to read", then "volkorn"); labels stay pixel */
 
-:root.type-classic{--f-display:'Cinzel','Alegreya SC',Georgia,serif;--f-body:'Alegreya Sans',system-ui,sans-serif;--f-ui:'Alegreya Sans',system-ui,sans-serif;--f-mono:'Alegreya Sans',system-ui,sans-serif}
-.type-sample-hearthside b,.type-sample-terminal b{font-family:'Jersey 15','Silkscreen',monospace;font-weight:400;font-size:1.15em}.type-sample-hearthside span{font-family:'Vollkorn',serif}.type-sample-terminal span{font-family:'VT323',monospace}.type-sample-classic b{font-family:'Cinzel',serif}.type-sample-classic span{font-family:'Alegreya Sans',sans-serif}
 :root.type-hearthside body{font-size:18.5px;font-weight:400}
 :root.type-hearthside :is(button,input,textarea){font-weight:500;font-variant-numeric:lining-nums tabular-nums}
 :root.type-hearthside :is(h1,h2,h3){font-weight:500;letter-spacing:.015em}
