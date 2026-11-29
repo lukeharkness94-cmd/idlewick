@@ -558,3 +558,10 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   Edited in AGENTS.md section 3. Same day, the depth UI's wording (owner: "'chance of finding a rare x2' makes more
   sense. Use this tone of voice and writing style across the entire UI"): short plain phrases that say what a thing
   does, numbers in tooltips. Added to AGENTS.md section 4 (Words).
+- 29 Nov 2026: recipe category buttons stop saying how to unlock them; every category opens and its cards say what each
+  recipe needs. Smithing's bar is split into Smelting / Alloys / Other (owner: "separate smelting, the alloys you can
+  smith with and then the others"; "it shouldn't show you in the button itself how to get to that level"). Added to
+  AGENTS.md section 3.
+- 29 Nov 2026: item requirements start with the skill's action instead of "Find" (owner: "rather than 'find' it should use
+  the action of the skill ... These small action words give the player cues on how they can unlock it"). Edited in
+  AGENTS.md section 3 (Choice cards).

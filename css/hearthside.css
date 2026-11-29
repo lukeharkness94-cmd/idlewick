@@ -1625,7 +1625,7 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
   border-radius:6px;letter-spacing:.05em;line-height:1.15}
 :root[data-theme="dark"] .modal>.m-card>h2{margin-block:0 10px}
 /* a heading at the very top of its panel is lifted onto the frame's edge; one under a kicker line stays in its row */
-:root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-child,.panel:not(.panel .panel)>.phead:first-child>h2,.panel:not(.panel .panel)>.phead:first-child>div:first-child>h2:first-child){--tab-lift:6px;padding:5px 16px 4px;margin-block:-5px -4px;align-self:flex-start}
+:root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-child,.panel:not(.panel .panel)>.phead:first-child>h2,.panel:not(.panel .panel)>.phead:first-child>div:first-child>h2:first-child){--tab-lift:6px;padding:5px 16px 4px;margin-block:2px -2px;align-self:flex-start}
 :root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-of-type,.panel:not(.panel .panel)>.phead:first-of-type>h2,.panel:not(.panel .panel)>:is(.phead,div):first-child>div:first-child>h2,.panel:not(.panel .panel)>div:first-child>h2:first-of-type)::before{display:none}
 /* objective pictures not yet earned: a dark ghost on the cream (the light ghost is for wood) */
 :root[data-theme="dark"] .journal-reading .obj-pic .qp-cell img{filter:brightness(0) opacity(.2)}
@@ -1947,3 +1947,15 @@ html.calm .lw-dd-list{animation:none}
 @media (max-width:860px){.dp-order{flex-wrap:wrap}}
 .lw-dd-opt.on small{color:inherit;opacity:.85}
 @media (max-width:860px){.dp-farm .dp-m small{display:none}.dp-farm .dp-m{min-height:32px}}
+/* breathing room at the top of a page (owner, 29 Nov 2026: "shop badge is right on top of the area, bit tight. Could be
+   slightly less buffer around the menu items at the top"): the panel's heading tab sits inside its frame (above), the
+   page buttons are a little slimmer and the row sits closer to the page */
+@media(min-width:861px){#pagebar #subnav .stab{padding-block:3px}#pagebar{margin-bottom:8px}}
+
+/* Smithing's category bar in labelled rows (js/ui_core.js): Smelting / Alloys / Other */
+.recipe-categories.rc-clustered{display:grid!important;grid-template-columns:auto;gap:6px}
+.rc-clustered .rc-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px}
+.rc-clustered .rc-label{font:400 13px/1 var(--f-ui);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.rc-clustered .rc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.rc-clustered .rc-push{flex:1}
+@media(max-width:860px){.rc-clustered .rc-row{grid-template-columns:1fr;gap:4px}}

@@ -244,20 +244,25 @@ DQ.itemDiscovered = id => {
  if(S().workers.some(w=>(w.made?.[id]||0)>0))return true;
  return Object.entries(S().mast||{}).some(([key,n])=>{if(n<=0)return false;const sep=key.indexOf(':'),kind=key.slice(0,sep),k=key.slice(sep+1);return D.NODE[kind+':'+k]?.item===id||kind==='recipe'&&!!(D.RECIPES[k]?.out[id]||D.RECIPES[k]?.in[id])||kind==='crop'&&id==='crop_'+k||kind==='animal'&&D.ANIMAL[k]?.prod===id||kind==='brew'&&k===id;});
 };
+/* the action word that gets an item (owner, 29 Nov 2026: "rather than 'find' it should use the action of the skill ...
+   These small action words give the player cues on how they can unlock it"): Mine, Catch, Chop, Steal, Harvest, Farm,
+   Smelt, Smith, Cook, Craft, Brew, Enchant, Make, Buy, Hunt or Loot; Find only when nothing says how */
+const MAKE_VERB={smithing:'Smith',cooking:'Cook',crafting:'Craft',herbalism:'Brew',enchanting:'Enchant',carpentry:'Make',magic:'Make',exploration:'Make'};
+const NODE_VERB={fish:'Catch',wood:'Chop',mine:'Mine',thieve:'Steal'};
 DQ.ingredientDiscovery = id => {
  const node=Object.values(D.NODE).filter(n=>n.item===id).sort((a,b)=>a.lvl-b.lvl)[0];
- if(node)return {skill:node.skill,level:node.lvl,page:D.SK[node.skill].page,kind:node.kind,id:node.id,label:`${D.SK[node.skill].name} ${node.lvl}`};
- const crop=D.CROPS?.find(c=>'crop_'+c.id===id);if(crop)return {skill:'farming',level:crop.lvl,page:'farming',label:`Farming ${crop.lvl}`};
- const animal=D.ANIMALS?.find(a=>a.prod===id);if(animal)return {skill:'farming',level:animal.lvl,page:'farming',label:`Farming ${animal.lvl}`};
+ if(node)return {skill:node.skill,level:node.lvl,page:D.SK[node.skill].page,kind:node.kind,id:node.id,verb:NODE_VERB[node.kind]||'Find',label:`${D.SK[node.skill].name} ${node.lvl}`};
+ const crop=D.CROPS?.find(c=>'crop_'+c.id===id);if(crop)return {skill:'farming',level:crop.lvl,page:'farming',verb:'Harvest',label:`Farming ${crop.lvl}`};
+ const animal=D.ANIMALS?.find(a=>a.prod===id);if(animal)return {skill:'farming',level:animal.lvl,page:'farming',verb:'Farm',label:`Farming ${animal.lvl}`};
  const recipe=Object.values(D.RECIPES).filter(r=>Object.keys(r.out||{})[0]===id&&(!r.secret||DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl)[0];
- if(recipe)return {skill:recipe.skill,level:recipe.lvl,page:D.SK[recipe.skill].page,kind:'recipe',id:recipe.id,label:`${D.SK[recipe.skill].name} ${recipe.lvl}`};
- if(D.ITEMS[id]?.type==='gem')return {skill:'mining',level:1,page:'mining',label:'Mining 1 · rare find'};
+ if(recipe)return {skill:recipe.skill,level:recipe.lvl,page:D.SK[recipe.skill].page,kind:'recipe',id:recipe.id,verb:recipe.skill==='smithing'&&(recipe.id.startsWith('smelt_')||D.ITEMS[id]?.ic==='bar')?'Smelt':MAKE_VERB[recipe.skill]||'Make',label:`${D.SK[recipe.skill].name} ${recipe.lvl}`};
+ if(D.ITEMS[id]?.type==='gem')return {skill:'mining',level:1,page:'mining',verb:'Mine',label:'Mining 1 · rare find'};
  const shop=Object.entries(D.SHOPS||{}).find(([town,items])=>items.includes(id)&&DQ.townUnlocked(town))||Object.entries(D.SHOPS||{}).find(([,items])=>items.includes(id));
- if(shop)return {page:'shop',label:`Shop · ${DQ.townUnlocked(shop[0])?D.TOWN[shop[0]].name:'reach a later town'}`};
- const drop=D.MONLIST.find(m=>m.drops?.some(d=>d[0]===id));if(drop)return {page:'combat',label:(drop.boss||drop.mini)?.req?`Combat ${(drop.boss||drop.mini).req} · creature drop`:'Combat · creature drop'};
+ if(shop)return {page:'shop',verb:'Buy',label:`Shop · ${DQ.townUnlocked(shop[0])?D.TOWN[shop[0]].name:'reach a later town'}`};
+ const drop=D.MONLIST.find(m=>m.drops?.some(d=>d[0]===id));if(drop)return {page:'combat',verb:(drop.hl||drop.huntKind||(DQ.isAnimal&&DQ.isAnimal(drop.id)))?'Hunt':'Loot',label:(drop.boss||drop.mini)?.req?`Combat ${(drop.boss||drop.mini).req} · creature drop`:'Combat · creature drop'};
  return {page:'bestiary',label:'Guide · discover its source'};
 };
-DQ.recipeDiscovery = r => {if(!r)return null;const fish=DQ.cookingDiscovery(r);if(fish&&!fish.known)return {...fish,item:fish.node.item,source:DQ.ingredientDiscovery(fish.node.item)};const item=Object.keys(r.in||{}).find(id=>!DQ.itemDiscovered(id)&&!(fish?.known&&(D.NODES.fish||[]).some(n=>n.item===id||n.item.replace(/^raw_/,'')===id)));if(!item)return null;const source=DQ.ingredientDiscovery(item);return {known:false,item,source,reason:`Find ${D.ITEMS[item].name} first · ${source.label}`};};
+DQ.recipeDiscovery = r => {if(!r)return null;const fish=DQ.cookingDiscovery(r);if(fish&&!fish.known)return {...fish,item:fish.node.item,source:DQ.ingredientDiscovery(fish.node.item)};const item=Object.keys(r.in||{}).find(id=>!DQ.itemDiscovered(id)&&!(fish?.known&&(D.NODES.fish||[]).some(n=>n.item===id||n.item.replace(/^raw_/,'')===id)));if(!item)return null;const source=DQ.ingredientDiscovery(item);return {known:false,item,source,reason:`${DQ.findVerb?DQ.findVerb(item):'Find'} ${D.ITEMS[item].name} first · ${source.label}`};};
 DQ.cookingDiscovery = r => {
  if(!r||r.skill!=='cooking')return null;
  const inputs=Object.keys(r.in||{}),nodes=(D.NODES.fish||[]).filter(n=>inputs.includes(n.item)||inputs.includes(n.item.replace(/^raw_/,'')));

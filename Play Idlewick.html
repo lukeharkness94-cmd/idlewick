@@ -6368,7 +6368,7 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
   border-radius:6px;letter-spacing:.05em;line-height:1.15}
 :root[data-theme="dark"] .modal>.m-card>h2{margin-block:0 10px}
 /* a heading at the very top of its panel is lifted onto the frame's edge; one under a kicker line stays in its row */
-:root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-child,.panel:not(.panel .panel)>.phead:first-child>h2,.panel:not(.panel .panel)>.phead:first-child>div:first-child>h2:first-child){--tab-lift:6px;padding:5px 16px 4px;margin-block:-5px -4px;align-self:flex-start}
+:root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-child,.panel:not(.panel .panel)>.phead:first-child>h2,.panel:not(.panel .panel)>.phead:first-child>div:first-child>h2:first-child){--tab-lift:6px;padding:5px 16px 4px;margin-block:2px -2px;align-self:flex-start}
 :root[data-theme="dark"] #view :is(.panel:not(.panel .panel)>:is(h1,h2):first-of-type,.panel:not(.panel .panel)>.phead:first-of-type>h2,.panel:not(.panel .panel)>:is(.phead,div):first-child>div:first-child>h2,.panel:not(.panel .panel)>div:first-child>h2:first-of-type)::before{display:none}
 /* objective pictures not yet earned: a dark ghost on the cream (the light ghost is for wood) */
 :root[data-theme="dark"] .journal-reading .obj-pic .qp-cell img{filter:brightness(0) opacity(.2)}
@@ -6689,6 +6689,19 @@ html.calm .lw-dd-list{animation:none}
 .dp-order .dp-otxt{display:inline-flex;gap:6px;align-items:baseline;min-width:0}
 @media (max-width:860px){.dp-order{flex-wrap:wrap}}
 .lw-dd-opt.on small{color:inherit;opacity:.85}
+@media (max-width:860px){.dp-farm .dp-m small{display:none}.dp-farm .dp-m{min-height:32px}}
+/* breathing room at the top of a page (owner, 29 Nov 2026: "shop badge is right on top of the area, bit tight. Could be
+   slightly less buffer around the menu items at the top"): the panel's heading tab sits inside its frame (above), the
+   page buttons are a little slimmer and the row sits closer to the page */
+@media(min-width:861px){#pagebar #subnav .stab{padding-block:3px}#pagebar{margin-bottom:8px}}
+
+/* Smithing's category bar in labelled rows (js/ui_core.js): Smelting / Alloys / Other */
+.recipe-categories.rc-clustered{display:grid!important;grid-template-columns:auto;gap:6px}
+.rc-clustered .rc-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px}
+.rc-clustered .rc-label{font:400 13px/1 var(--f-ui);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.rc-clustered .rc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.rc-clustered .rc-push{flex:1}
+@media(max-width:860px){.rc-clustered .rc-row{grid-template-columns:1fr;gap:4px}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -19572,20 +19585,25 @@ DQ.itemDiscovered = id => {
  if(S().workers.some(w=>(w.made?.[id]||0)>0))return true;
  return Object.entries(S().mast||{}).some(([key,n])=>{if(n<=0)return false;const sep=key.indexOf(':'),kind=key.slice(0,sep),k=key.slice(sep+1);return D.NODE[kind+':'+k]?.item===id||kind==='recipe'&&!!(D.RECIPES[k]?.out[id]||D.RECIPES[k]?.in[id])||kind==='crop'&&id==='crop_'+k||kind==='animal'&&D.ANIMAL[k]?.prod===id||kind==='brew'&&k===id;});
 };
+/* the action word that gets an item (owner, 29 Nov 2026: "rather than 'find' it should use the action of the skill ...
+   These small action words give the player cues on how they can unlock it"): Mine, Catch, Chop, Steal, Harvest, Farm,
+   Smelt, Smith, Cook, Craft, Brew, Enchant, Make, Buy, Hunt or Loot; Find only when nothing says how */
+const MAKE_VERB={smithing:'Smith',cooking:'Cook',crafting:'Craft',herbalism:'Brew',enchanting:'Enchant',carpentry:'Make',magic:'Make',exploration:'Make'};
+const NODE_VERB={fish:'Catch',wood:'Chop',mine:'Mine',thieve:'Steal'};
 DQ.ingredientDiscovery = id => {
  const node=Object.values(D.NODE).filter(n=>n.item===id).sort((a,b)=>a.lvl-b.lvl)[0];
- if(node)return {skill:node.skill,level:node.lvl,page:D.SK[node.skill].page,kind:node.kind,id:node.id,label:`${D.SK[node.skill].name} ${node.lvl}`};
- const crop=D.CROPS?.find(c=>'crop_'+c.id===id);if(crop)return {skill:'farming',level:crop.lvl,page:'farming',label:`Farming ${crop.lvl}`};
- const animal=D.ANIMALS?.find(a=>a.prod===id);if(animal)return {skill:'farming',level:animal.lvl,page:'farming',label:`Farming ${animal.lvl}`};
+ if(node)return {skill:node.skill,level:node.lvl,page:D.SK[node.skill].page,kind:node.kind,id:node.id,verb:NODE_VERB[node.kind]||'Find',label:`${D.SK[node.skill].name} ${node.lvl}`};
+ const crop=D.CROPS?.find(c=>'crop_'+c.id===id);if(crop)return {skill:'farming',level:crop.lvl,page:'farming',verb:'Harvest',label:`Farming ${crop.lvl}`};
+ const animal=D.ANIMALS?.find(a=>a.prod===id);if(animal)return {skill:'farming',level:animal.lvl,page:'farming',verb:'Farm',label:`Farming ${animal.lvl}`};
  const recipe=Object.values(D.RECIPES).filter(r=>Object.keys(r.out||{})[0]===id&&(!r.secret||DQ.recipeUsable?.(r))).sort((a,b)=>a.lvl-b.lvl)[0];
- if(recipe)return {skill:recipe.skill,level:recipe.lvl,page:D.SK[recipe.skill].page,kind:'recipe',id:recipe.id,label:`${D.SK[recipe.skill].name} ${recipe.lvl}`};
- if(D.ITEMS[id]?.type==='gem')return {skill:'mining',level:1,page:'mining',label:'Mining 1 · rare find'};
+ if(recipe)return {skill:recipe.skill,level:recipe.lvl,page:D.SK[recipe.skill].page,kind:'recipe',id:recipe.id,verb:recipe.skill==='smithing'&&(recipe.id.startsWith('smelt_')||D.ITEMS[id]?.ic==='bar')?'Smelt':MAKE_VERB[recipe.skill]||'Make',label:`${D.SK[recipe.skill].name} ${recipe.lvl}`};
+ if(D.ITEMS[id]?.type==='gem')return {skill:'mining',level:1,page:'mining',verb:'Mine',label:'Mining 1 · rare find'};
  const shop=Object.entries(D.SHOPS||{}).find(([town,items])=>items.includes(id)&&DQ.townUnlocked(town))||Object.entries(D.SHOPS||{}).find(([,items])=>items.includes(id));
- if(shop)return {page:'shop',label:`Shop · ${DQ.townUnlocked(shop[0])?D.TOWN[shop[0]].name:'reach a later town'}`};
- const drop=D.MONLIST.find(m=>m.drops?.some(d=>d[0]===id));if(drop)return {page:'combat',label:(drop.boss||drop.mini)?.req?`Combat ${(drop.boss||drop.mini).req} · creature drop`:'Combat · creature drop'};
+ if(shop)return {page:'shop',verb:'Buy',label:`Shop · ${DQ.townUnlocked(shop[0])?D.TOWN[shop[0]].name:'reach a later town'}`};
+ const drop=D.MONLIST.find(m=>m.drops?.some(d=>d[0]===id));if(drop)return {page:'combat',verb:(drop.hl||drop.huntKind||(DQ.isAnimal&&DQ.isAnimal(drop.id)))?'Hunt':'Loot',label:(drop.boss||drop.mini)?.req?`Combat ${(drop.boss||drop.mini).req} · creature drop`:'Combat · creature drop'};
  return {page:'bestiary',label:'Guide · discover its source'};
 };
-DQ.recipeDiscovery = r => {if(!r)return null;const fish=DQ.cookingDiscovery(r);if(fish&&!fish.known)return {...fish,item:fish.node.item,source:DQ.ingredientDiscovery(fish.node.item)};const item=Object.keys(r.in||{}).find(id=>!DQ.itemDiscovered(id)&&!(fish?.known&&(D.NODES.fish||[]).some(n=>n.item===id||n.item.replace(/^raw_/,'')===id)));if(!item)return null;const source=DQ.ingredientDiscovery(item);return {known:false,item,source,reason:`Find ${D.ITEMS[item].name} first · ${source.label}`};};
+DQ.recipeDiscovery = r => {if(!r)return null;const fish=DQ.cookingDiscovery(r);if(fish&&!fish.known)return {...fish,item:fish.node.item,source:DQ.ingredientDiscovery(fish.node.item)};const item=Object.keys(r.in||{}).find(id=>!DQ.itemDiscovered(id)&&!(fish?.known&&(D.NODES.fish||[]).some(n=>n.item===id||n.item.replace(/^raw_/,'')===id)));if(!item)return null;const source=DQ.ingredientDiscovery(item);return {known:false,item,source,reason:`${DQ.findVerb?DQ.findVerb(item):'Find'} ${D.ITEMS[item].name} first · ${source.label}`};};
 DQ.cookingDiscovery = r => {
  if(!r||r.skill!=='cooking')return null;
  const inputs=Object.keys(r.in||{}),nodes=(D.NODES.fish||[]).filter(n=>inputs.includes(n.item)||inputs.includes(n.item.replace(/^raw_/,'')));
@@ -21597,7 +21615,7 @@ UI.lockedPage = sk => {
   const s = D.SK[sk], need = s.unlock, cur = DQ.advLvl();
   if(s.actionReq){
     /* every requirement with live progress and a direct route; quests that hand over a required item are named too */
-    const items=DQ.actionProgress(sk).map(r=>r.item||(r.stat.startsWith('tool:')?`tool_${DQ.toolKey(r.skill)}_1`:null)).filter(Boolean);
+    const items=DQ.actionProgress(sk).map(r=>r.item||(r.stat.startsWith('tool:')?`tool_${DQ.toolKey(r.skill||r.stat.split(':')[1])}_${D.TOOL_ORDER[0]}`:null /* the first tier (copper), the one Brannoc hands over (owner, 29 Nov 2026: no way to find the copper pickaxe) */)).filter(Boolean);
     const qs=D.QUESTS.filter(q=>!q.secret&&q.reward&&q.reward.items&&items.some(i=>q.reward.items[i])&&DQ.questState(q)!=='done');
     return `<section class="panel locked-page" style="--c:${s.col}">${DQ.artImage('skill',sk,64,'',s.name)}<h2>${s.name} is not learned yet</h2><p>${esc(s.blurb)}</p><h3>What you need</h3><div class="unlock-steps">${UI.unlockSteps?UI.unlockSteps(sk):esc(DQ.unlockHow(sk))}</div>${qs.length?`<p class="sm">Also from a quest: ${qs.map(q=>`<button class="linkish" data-do="openquest" data-a="${q.id}">${esc(q.name)}</button> (${esc(q.giver)}, ${esc(D.TOWN[q.town].name)})`).join(', ')}.</p>`:''}<p class="hint">“Kept” items stay with you; “used” items are spent once.</p></section>`;}
 
@@ -21634,7 +21652,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
     const requirementText=c.short?String(c.short).replace(/^Needs /,''):String(c.reason||'Not unlocked yet').replace(/^Requires [A-Za-z ]+? (\d+)/,'Lv $1').replace(/^Requires /,'');
     /* a long reason is shortened to what to do, never to a vague "Requirements not met" (owner, 26 Nov 2026: "not
        obvious why I can't craft Willowbrook field chart"): the missing ingredient, else the reason's first clause */
-    const shortReason=t=>{t=t.replace(/^Complete the (.+) first$/,'Make the $1');if(t.length<=34)return t;const r=kind==='recipe'&&D.RECIPES[c.id],d=r&&DQ.recipeDiscovery&&DQ.recipeDiscovery(r);if(d&&d.item&&D.ITEMS[d.item])return 'Find '+D.ITEMS[d.item].name;const first=t.split(/ · |: |\. /)[0];return first.length<=34?first:first.slice(0,32).replace(/\s+\S*$/,'')+'…';};
+    const shortReason=t=>{t=t.replace(/^Complete the (.+) first$/,'Make the $1');if(t.length<=34)return t;const r=kind==='recipe'&&D.RECIPES[c.id],d=r&&DQ.recipeDiscovery&&DQ.recipeDiscovery(r);if(d&&d.item&&D.ITEMS[d.item])return DQ.findVerb(d.item)+' '+D.ITEMS[d.item].name;const first=t.split(/ · |: |\. /)[0];return first.length<=34?first:first.slice(0,32).replace(/\s+\S*$/,'')+'…';};
     const requirementLabel=shortReason(requirementText);
     return `<button data-task-id="${c.id}" class="illustrated-card ${working?'active':''} ${choice.id===c.id?'selected':''} ${c.locked?'locked':''} ${c.missing?'missing':''}" data-do="taskselect" data-a="${kind}" data-b="${c.id}" data-page="${key}" aria-pressed="${choice.id===c.id}" ${c.locked?`aria-disabled="true" data-tip="text:${esc(c.reason||'Not unlocked yet')}"`:''}>
       <span class="choice-art">${art(c,96)}</span>${c.secret?'<span class="recipe-origin" title="Learned from a discovered recipe">'+ico('book')+' Found recipe</span>':''}${!c.locked && DQ.mastBadge ? DQ.mastBadge(kind, c.id) : ''}${!c.locked && DQ.gearMark ? (g => g && D.ITEMS[g] && D.ITEMS[g].slot ? DQ.gearMark(g) : '')(c.yieldId || (c.artKind === 'item' ? c.artId || c.id : null)) : ''}<b>${c.locked&&!c.revealed?'???':esc(c.name)}</b><small>${c.locked?`${ico('lock')}<span>${esc(requirementLabel)}</span>`:c.caption||esc(c.reason||'')}</small>${c.locked?'':`<span class="choice-state">${working?'● Working':c.stateText?c.stateText:c.locked?'Locked':c.away?'Travel required':''}</span>`}${working?`<span class="bar prog"><i data-prog="${kind}:${c.id}"></i></span>`:''}</button>`;
@@ -21691,7 +21709,7 @@ UI.focusTask = (page, id, tab, sk) => {
 
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
-const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Rune:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Rune',astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
+const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
@@ -21707,7 +21725,7 @@ UI.V.recipes = sk => {
      make (armour by hide, wood by bows / staves / shields). Each chip says how many are ready, or the level it opens at. */
   /* every list in level order, so new additions never trail at the end */
   const openRecipe=r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)?1:0; /* unlocked before locked, then by level (owner, 26 Nov) */
-  const list=D.RLIST[sk].filter(r=>!DQ.recipeShown||DQ.recipeShown(r)).sort((a,b)=>(openRecipe(b)-openRecipe(a))||a.lvl-b.lvl||a.name.localeCompare(b.name)),grp=r=>DQ.recipeGroup(r),order=['Fish','Fish suppers','Game','Farmhouse','Lures','Bait','Smelting','Bronze','Iron','Steel','Mithril','Adamant','Rune','Astral','Basics','Armour','Wood','Arrows','Jewellery','Charms','Tools','Discovered recipes'],groups=[...new Set(list.map(r=>grp(r).g))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
+  const list=D.RLIST[sk].filter(r=>!DQ.recipeShown||DQ.recipeShown(r)).sort((a,b)=>(openRecipe(b)-openRecipe(a))||a.lvl-b.lvl||a.name.localeCompare(b.name)),grp=r=>DQ.recipeGroup(r),order=['Fish','Fish suppers','Game','Farmhouse','Lures','Bait','Smelting','Bronze','Iron','Steel','Mithril','Adamant','Runite','Astral','Basics','Armour','Wood','Arrows','Jewellery','Charms','Tools','Discovered recipes'],groups=[...new Set(list.map(r=>grp(r).g))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
   const g=UI.tab[sk]=groups.includes(UI.tab[sk])?UI.tab[sk]:(groups.find(x=>list.some(r=>grp(r).g===x&&DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)))||groups[0]);
   const subs=[...new Set(list.filter(r=>grp(r).g===g).map(r=>grp(r).s).filter(Boolean))],sub=UI.tab[sk+'sub']=subs.includes(UI.tab[sk+'sub'])?UI.tab[sk+'sub']:subs[0],only=UI.tab[sk+'ready'];
   const inG=(r,x,y)=>grp(r).g===x&&(!y||grp(r).s===y),chip=(x,y,on,act,b)=>{const rs=list.filter(r=>inG(r,x,y)),ready=rs.filter(r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)).length,min=Math.min(...rs.map(r=>r.lvl)),locked=(DQ.lvl(sk)<min&&!rs.some(r=>DQ.recipeLvlOk(r)))||rs.every(r=>!DQ.recipeDiscovered(r)&&!(r.secret&&DQ.recipeKnown(r.secret)));
@@ -21715,13 +21733,22 @@ UI.V.recipes = sk => {
     /* a category can be locked by level or by an ingredient not found yet; say which (27 Nov 2026 audit: "Steel Lv 30"
        showed greyed at Smithing 30 when the real lock was Coal ore) */
     const byLvl=DQ.lvl(sk)<min&&!rs.some(r=>DQ.recipeLvlOk(r)),first=rs.reduce((a,r)=>r.lvl<a.lvl?r:a,rs[0]),disc=locked&&!byLvl&&first?DQ.recipeDiscovery(first):null,
-      lockLabel=byLvl||!disc?`Lv ${min}`:`Find ${D.ITEMS[disc.item].name}`,lockTip=byLvl||!disc?`Opens at ${D.SK[sk].name} ${min}`:disc.reason;
-    return `<button class="chip rc-chip ${on?'on':''} ${locked?'locked':''}" data-do="tab" data-a="${act}" data-b="${esc(b)}" aria-pressed="${on}"${locked?` data-tip="text:${esc(lockTip)}"`:''}>${art}${locked?ico('lock'):''}<span>${esc(y||x)}</span><small>${locked?esc(lockLabel):ready?`${ready} ready`:''}</small></button>`;};
-  UI.taskToolbar[sk]=`<div class="recipe-categories" role="group" aria-label="Category">${groups.map(x=>chip(x,null,x===g,sk,x)).join('')}<span class="filter-sep" aria-hidden="true"></span><button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only?'true':'false'}" data-do="readyonly" data-a="${sk}"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Ready to make</span><b>${only?'On':'Off'}</b></button></div>${subs.length>1?`<div class="recipe-categories recipe-sub" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y)).join('')}</div>`:''}`;
+      lockLabel=byLvl||!disc?`Lv ${min}`:`${DQ.findVerb(disc.item)} ${D.ITEMS[disc.item].name}`,lockTip=byLvl||!disc?`Opens at ${D.SK[sk].name} ${min}`:disc.reason;
+    /* every category opens; the cards inside say what each recipe needs, the button only names the category (owner,
+       29 Nov 2026: "it shouldn't show you in the button itself how to get to that level ... A bit of exploration is fine") */
+    void lockLabel; void lockTip;
+    return `<button class="chip rc-chip ${on?'on':''}" data-do="tab" data-a="${act}" data-b="${esc(b)}" aria-pressed="${on}">${art}<span>${esc(y||x)}</span>${!locked&&ready?`<small>${ready} ready</small>`:''}</button>`;};
+  /* Smithing's categories in three labelled rows: smelting, the alloys you smith with, and everything else (owner, 29 Nov
+     2026: "separate smelting, the alloys you can smith with and then the others") */
+  const clusterOf=x=>x==='Smelting'?'Smelting':Object.values(METAL).includes(x)?'Alloys':'Other';
+  const toggle=`<button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only?'true':'false'}" data-do="readyonly" data-a="${sk}"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Ready to make</span><b>${only?'On':'Off'}</b></button>`;
+  if(sk==='smithing'){ const row=(name,last)=>{const gs=groups.filter(x=>clusterOf(x)===name);return gs.length||last?`<div class="rc-row"><span class="rc-label">${name}</span><div class="rc-chips">${gs.map(x=>chip(x,null,x===g,sk,x)).join('')}${last?`<span class="rc-push" aria-hidden="true"></span>${toggle}`:''}</div></div>`:'';};
+    UI.taskToolbar[sk]=`<div class="recipe-categories rc-clustered" role="group" aria-label="Category">${row('Smelting')}${row('Alloys')}${row('Other',true)}</div>${subs.length>1?`<div class="recipe-categories recipe-sub" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y)).join('')}</div>`:''}`; }
+  else UI.taskToolbar[sk]=`<div class="recipe-categories" role="group" aria-label="Category">${groups.map(x=>chip(x,null,x===g,sk,x)).join('')}<span class="filter-sep" aria-hidden="true"></span><button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only?'true':'false'}" data-do="readyonly" data-a="${sk}"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Ready to make</span><b>${only?'On':'Off'}</b></button></div>${subs.length>1?`<div class="recipe-categories recipe-sub" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y)).join('')}</div>`:''}`;
   const missingOf=r=>Object.entries(r.in).filter(([id,n])=>DQ.have(id)<n).map(([id,n])=>`${n-DQ.have(id)} ${D.ITEMS[id].name.toLowerCase()}`);
   const choices=list.map(r=>{if(r.secret&&DQ.recipeUsable&&!DQ.recipeUsable(r))return {id:r.id,name:'???',artKind:'item',artId:Object.keys(r.out)[0],visible:inG(r,g,subs.length>1?sub:null)&&!only,locked:true,blocked:true,short:'A rumour',reason:D.SECRET[r.secret].rumour};const outId=Object.keys(r.out)[0],it=D.ITEMS[outId],discovery=DQ.recipeDiscovery(r),undiscovered=!!discovery,gate=DQ.recipeGate?.(r)||'',complete=!!r.once&&DQ.itemDiscovered(outId),lvlLock=!complete&&(!DQ.skillUnlocked(sk)||!DQ.recipeLvlOk(r)||undiscovered||!!gate),miss=lvlLock||complete?[]:missingOf(r);
     return {id:r.id,name:r.name,secret:!!r.secret,revealed:!!r.secret&&DQ.recipeKnown(r.secret),artKind:'item',artId:outId,visible:inG(r,g,subs.length>1?sub:null)&&(!only||DQ.canMake(r)||r.secret&&DQ.recipeKnown(r.secret)),locked:lvlLock,missing:!lvlLock&&miss.length>0,blocked:complete||lvlLock||miss.length>0,
-    discoverItem:undiscovered?discovery.item:null,short:undiscovered?'Find '+D.ITEMS[discovery.item].name:undefined,reason:complete?'Completed · kept permanently':undiscovered?discovery.reason:gate?gate:lvlLock?`Requires ${D.SK[sk].name} ${r.lvl}`:miss.length?`Missing ${miss.join(', ')}`:'',
+    discoverItem:undiscovered?discovery.item:null,short:undiscovered?DQ.findVerb(discovery.item)+' '+D.ITEMS[discovery.item].name:undefined,reason:complete?'Completed · kept permanently':undiscovered?discovery.reason:gate?gate:lvlLock?`Requires ${D.SK[sk].name} ${r.lvl}`:miss.length?`Missing ${miss.join(', ')}`:'',
     stateText:complete?'✓ Completed · kept':gate?gate:lvlLock?`🔒 ${D.SK[sk].name} ${r.lvl} (you are ${DQ.lvl(sk)})`:miss.length?`Missing ${miss.length===1?miss[0]:miss.length+' materials'}`:'Ready to make',
     caption:`Lv ${r.lvl} · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s`,
     info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p>${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s per attempt${r.burn?` · ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
@@ -25800,7 +25827,7 @@ const enc=st=>st.replace(/:/g,'|'),dec=st=>st.replace(/\|/g,':');
 UI.B.unlockcount=(e,sk,stat)=>{const r=DQ.actionProgress(sk).find(r=>r.stat===dec(stat));if(r)UI.set(e,r.kind==='level'?`${r.have}/${r.need}`:`${Math.min(r.have,r.need)}/${r.need}`);};
 UI.B.unlockbar=(e,sk,stat)=>{const r=DQ.actionProgress(sk).find(r=>r.stat===dec(stat));if(r)e.style.width=Math.min(100,r.have/r.need*100)+'%';};
 /* where each requirement is fulfilled: the page (and, for items, the route to obtain them) */
-const reqDest=r=>{const [k,a]=r.stat.includes(':')?r.stat.split(':'):[r.stat,null];if(destinations[k])return {go:destinations[k]};if(k==='hero')return {go:'overview'};if(k==='combat'||k==='beasts')return {go:'combat'};if(k==='skill')return {go:D.SK[a].page};if(k==='visit')return {go:'map'};if(k==='tool')return {route:`tool_${DQ.toolKey(a)}_1`};if(k==='own'||k==='use')return {route:a};return {go:'skillsummary'};};
+const reqDest=r=>{const [k,a]=r.stat.includes(':')?r.stat.split(':'):[r.stat,null];if(destinations[k])return {go:destinations[k]};if(k==='hero')return {go:'overview'};if(k==='combat'||k==='beasts')return {go:'combat'};if(k==='skill')return {go:D.SK[a].page};if(k==='visit')return {go:'map'};if(k==='tool')return {route:`tool_${DQ.toolKey(a)}_${D.TOOL_ORDER[0]}`};if(k==='own'||k==='use')return {route:a};return {go:'skillsummary'};};
 const reqHtml=sk=>DQ.actionProgress(sk.id).map(r=>{const pct=Math.min(100,r.have/r.need*100),d=reqDest(r),done=r.have>=r.need,where=d.route?(DQ.sourceOf&&DQ.sourceOf(d.route)):null,goName=d.go?(D.SK[d.go]?.name||({overview:'Home',combat:'Combat',map:'World',skillsummary:'Skills'})[d.go]||d.go):where?where.name:'';
   return `<button class="unlock-step ${done?'done':''}" aria-label="${esc(DQ.reqLabel(r))} · ${done?'Completed':'Open '+esc(goName)}" data-tip="text:${done?'Completed':'Open '+esc(goName)}" ${d.route?`data-do="route" data-a="${d.route}"`:`data-do="go" data-a="${d.go}"`}><span>${done?ico('check'):''}<b data-b="unlockcount:${sk.id}:${enc(r.stat)}">${r.kind==='level'?`${r.have}/${r.need}`:`${Math.min(r.have,r.need)}/${r.need}`}</b> ${esc(UI.unlockCompactLabel?UI.unlockCompactLabel(r):DQ.reqLabel(r))}</span><span class="bar"><i data-b="unlockbar:${sk.id}:${enc(r.stat)}" style="width:${pct}%"></i></span><small aria-hidden="true">${done?ico('check'):UI.activityIcon(d.go||where?.page||'skillsummary')}</small></button>`}).join('');
 UI.unlockSteps=sk=>reqHtml(D.SK[sk]);
@@ -25818,7 +25845,7 @@ DQ.reqParts=r=>{const [k,a]=r.stat.includes(':')?r.stat.split(':'):[r.stat,null]
   const st=STAT_ART[k]||['star','star'];return {pic:art(st[0],st[1]),label:DQ.cap?DQ.cap(labels[k]||k):(labels[k]||k)};};
 const nextArt=(sk,name)=>{const r=(D.RLIST[sk]||[]).find(x=>x.name===name);if(r)return art('item',Object.keys(r.out)[0]);const n=Object.values(D.NODES).flat().find(x=>x.skill===sk&&x.name===name);if(n&&n.item)return art('item',n.item);const it=Object.values(D.ITEMS).find(x=>x.name===name);return it?art('item',it.id):ico('star');};
 DQ.tips.rail=sk=>{const s=D.SK[sk];if(!s)return '';const lock=!DQ.skillUnlocked(sk),head=`<div class="tt-head">${DQ.artImage('skill',sk,32,'','')}<span><b>${esc(s.name)}</b><small>${lock?'Not learned yet':`Level ${DQ.lvl(sk)}`}</small></span></div>`;
-  if(lock&&s.actionReq)return head+`<div class="tt-k">To learn it</div><ul class="tt-list">${DQ.actionProgress(sk).map(r=>{const p=DQ.reqParts(r),done=r.have>=r.need;const item=r.item||(r.stat.startsWith('tool:')?`tool_${DQ.toolKey(r.skill)}_1`:null),src=!done&&item&&DQ.sourcesOf?DQ.sourcesOf(item):[],how=src.length?`${src[0].text}${src[0].note?` (${src[0].note})`:''}${src.length>1?` · or ${src[1].text.toLowerCase()}`:''}`:'';return `<li class="${done?'ok':''}"><span class="tt-pic">${p.pic}</span><span class="tt-l">${esc(p.label)}${p.note?`<small>${esc(p.note)}</small>`:''}${how?`<small class="tt-how">${ico('arrow')} ${esc(how)}</small>`:''}</span><b class="mono">${done?ico('check'):r.kind==='level'?`${r.have}/${r.need}`:`${Math.min(r.have,r.need)}/${r.need}`}</b></li>`;}).join('')}</ul>`;
+  if(lock&&s.actionReq)return head+`<div class="tt-k">To learn it</div><ul class="tt-list">${DQ.actionProgress(sk).map(r=>{const p=DQ.reqParts(r),done=r.have>=r.need;const item=r.item||(r.stat.startsWith('tool:')?`tool_${DQ.toolKey(r.skill)}_${D.TOOL_ORDER[0]}`:null),src=!done&&item&&DQ.sourcesOf?DQ.sourcesOf(item):[],how=src.length?`${src[0].text}${src[0].note?` (${src[0].note})`:''}${src.length>1?` · or ${src[1].text.toLowerCase()}`:''}`:'';return `<li class="${done?'ok':''}"><span class="tt-pic">${p.pic}</span><span class="tt-l">${esc(p.label)}${p.note?`<small>${esc(p.note)}</small>`:''}${how?`<small class="tt-how">${ico('arrow')} ${esc(how)}</small>`:''}</span><b class="mono">${done?ico('check'):r.kind==='level'?`${r.have}/${r.need}`:`${Math.min(r.have,r.need)}/${r.need}`}</b></li>`;}).join('')}</ul>`;
   if(lock&&s.quest){const q=D.QM[s.quest];return head+`<div class="tt-k">Taught by a quest</div><ul class="tt-list"><li><span class="tt-pic">${ico('quest')}</span><span class="tt-l">${esc(q.name)}<small>${esc(q.giver)}, ${esc(D.TOWN[q.town].name)}${DQ.advLvl()<q.adv?` · from Hero ${q.adv}`:''}</small></span></li></ul>`;}
   if(lock)return head+`<p class="tt-p">${esc(DQ.unlockHow(sk))}</p>`;
   const L=DQ.lvl(sk),need=L>=99?0:Math.max(0,D.XPF[L+1]-(S().xp[sk]||0)),nx=UI.nextUnlock&&UI.nextUnlock(sk);
@@ -26516,7 +26543,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
       const verb = { fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Steal', recipe: 'Make', fight: 'Hunt for' }[src && src.kind];
       if (verb) return task(verb + ' ' + it.name.toLowerCase(), detail, src.kind, src.id);
       if (src) return step('Get ' + it.name.toLowerCase(), detail, 'route', item);
-      return step('Find ' + it.name.toLowerCase(), detail, 'go', 'character');
+      return step(DQ.findVerb(it.id) + ' ' + it.name.toLowerCase(), detail, 'go', 'character');
     }
     if (need.coins && S().coins < need.coins) return step('Raise the project funds', fmt(S().coins) + ' / ' + fmt(need.coins) + ' coins still needed. Sell spare resources or claim quest rewards.', 'go', 'character');
     return step('Complete the project', project.reward + ' Materials are consumed once.', 'projectfinish', id);
@@ -26920,6 +26947,11 @@ DQ.sourceOf = id => {
   return null;
 };
 const ingredient0=DQ.ingredientDiscovery;
+/* the action word that gets an item, from where it really comes from (owner, 29 Nov 2026: action words cue how to
+   unlock it): Mine, Catch, Chop, Steal, Harvest, Farm, Smelt / Smith / Cook / Craft / Brew / Enchant, Hunt, Loot, Buy */
+const FIND_VERB={fish:'Catch',wood:'Chop',mine:'Mine',thieve:'Steal',farm:'Harvest',animal:'Farm',hunt:'Hunt',fight:'Loot',shop:'Buy'};
+const MAKE_VERB={smithing:'Smith',cooking:'Cook',crafting:'Craft',herbalism:'Brew',enchanting:'Enchant'};
+DQ.findVerb=id=>{try{const src=DQ.sourceOf(id);if(src){if(src.kind==='recipe'){const r=D.RECIPES[src.id];return r&&r.skill==='smithing'&&(r.id.startsWith('smelt_')||(D.ITEMS[id]||{}).ic==='bar')?'Smelt':(r&&MAKE_VERB[r.skill])||'Make';}return FIND_VERB[src.kind]||'Find';}const s=ingredient0(id);return (s&&s.verb)||'Find';}catch(e){return 'Find';}};
 DQ.ingredientDiscovery=id=>{const src=DQ.sourceOf(id);if(!src)return ingredient0(id);
  if(src.skill&&D.SK[src.skill])return {...src,level:src.lvl||1,label:D.SK[src.skill].name+' '+(src.lvl||1)};
  if(src.kind==='shop')return {...src,label:'Shop · '+(DQ.townUnlocked(src.town)?D.TOWN[src.town].name:'reach a later town')};
@@ -26936,7 +26968,7 @@ const where = src => {
 UI.routeChip = id => {
   const src=DQ.sourceOf(id);if(!src)return '';
   const unknown=DQ.itemDiscovered&&!DQ.itemDiscovered(id),locked=src.skill&&!DQ.skillUnlocked(src.skill);
-  const label=unknown?'Find '+D.ITEMS[id].name+' · '+DQ.ingredientDiscovery(id).label:`${VERB[src.kind]} ${D.ITEMS[id].name}: ${where(src)}${locked?' · skill locked':''}`;
+  const label=unknown?DQ.findVerb(id)+' '+D.ITEMS[id].name+' · '+DQ.ingredientDiscovery(id).label:`${VERB[src.kind]} ${D.ITEMS[id].name}: ${where(src)}${locked?' · skill locked':''}`;
   return `<button class="route-chip route-icon" data-do="route" data-a="${id}" data-tip="text:${esc(label)}" aria-label="${esc(label)}">${UI.activityIcon(src.page)}</button>`;
 };
 
@@ -41416,7 +41448,10 @@ UI.hearth = () => { const keep = Q.hearthKeep(), pokes = Q.hearthPokeSpots ? Q.h
   ${keep.map(keepSpot).join('')}${letterSpot()}${pokes.map(pokeSpot).join('')}</div>`; };
 const place = () => { const box = document.querySelector('.home-scene'), H = box && box.querySelector('.hearth'); if (!H) return;
   const img = H.querySelector('.hearth-room'), bw = H.clientWidth, bh = H.clientHeight; /* the room's own box: on phones the buttons get a strip below it */ if (!bw || !bh) return;
-  const k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))), w = RW * k, h = RH * k, left = Math.round((bw - w) / 2), top = bh - h;
+  /* the largest whole-number scale that fills the box, stepped down until the room's height fits with at most a sliver
+     cropped (owner, 29 Nov 2026: on a very wide window the room took its scale from the width and lost its top half) */
+  let k = Math.max(1, Math.floor(Math.max(bw / RW, bh / RH))); while (k > 1 && RH * k > bh * 1.08) k--;
+  const w = RW * k, h = RH * k, left = Math.round((bw - w) / 2), top = bh - h;
   /* with priority: the page's sprite snapper and scene rules size pictures with !important */
   for (const el of [img, H.querySelector('.hearth-pet'), H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) if (el) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
   H.dataset.scale = k; st.place = { left, top, k }; if (Q.hearthWalk) Q.hearthWalk.wake(); /* the hero about the room (js/hearth_walk.js) */
@@ -42717,7 +42752,8 @@ const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
 const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)), nx = nextStep(sk);
   const soon = nx && nx.kind === 'method' ? nx : null; if (!open.length && !soon) return '';
   const cur = DQ.depthMethod(sk), list = open.length ? [STD, ...open] : [];
-  if (list.length > 3 && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'How you work', value: cur.id, act: { do: 'depthmethod', a: sk },
+  /* the farm's method is a secondary choice beside its fields, so it always takes the dropdown */
+  if ((list.length > 3 || (sk === 'farming' && list.length > 1)) && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'How you work', value: cur.id, act: { do: 'depthmethod', a: sk },
     options: [...list.map(m => ({ value: m.id, label: m.name, icon: ico(methodIcon(m)), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
   const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${ico(methodIcon(m))}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
   const lock = soon ? `<button class="btn sm dp-m dp-soon" disabled data-tip="${esc(lockTip(sk, soon))}" aria-label="A new way to work at level ${soon.lvl}">${ico('lock')}<span><b>Lv ${soon.lvl}</b></span></button>` : '';
