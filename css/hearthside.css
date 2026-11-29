@@ -1946,3 +1946,5 @@ html.lw-1300 .skillhero .depth.in-hero .dp-mline,html.lw-1600 .skillhero .depth.
 @media (max-width:860px){.dp-st{height:26px}}
 /* the farm on a phone fits one screen: the ladder's line and its Steps button (methods and orders are in the pop-up) */
 @media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px;margin:0}.dp-farm .depth>:not(.dp-ladder),.dp-farm .dp-steps{display:none}.dp-farm .dp-ladder{grid-template-areas:"k all"}}
+/* the ladder block never squeezes the work scene: the scene keeps its own height and the caption scrolls instead */
+@media (min-width:861px){.workspace-focus>.activity-stage:has(.depth.in-caption)>.activity-scene{flex-shrink:0}}
