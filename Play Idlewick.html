@@ -6605,18 +6605,18 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 /* ---------- skill depth (js/depth.js; owner, 29 Nov 2026): the ladder strip, methods, a spot's weather or hour,
    spot events, records, orders and your own spot. Flat tinted labels for what you read, raised buttons for what you
    press (shape.css), the reached steps in brass. Lines are 14px, labels 13px, nothing smaller. ---------- */
-.depth{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;padding:8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 7%,transparent);border:1px solid color-mix(in srgb,var(--brass) 22%,transparent);font-size:14px;line-height:1.3}
+.depth{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;padding:8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 9%,transparent);font-size:14px;line-height:1.3}
 .depth p{margin:0}
 #view .depth p,#view .depth .dp-bits>span,.modal .depth p{font-size:14px;line-height:1.3}
-.depth .dp-k{font-family:var(--f-ui);font-size:13px;color:var(--mute);white-space:nowrap}
-.depth .dp-k b{color:var(--ink);font-weight:700}
-.depth .ic{width:16px!important;height:16px!important;flex:none}
+:is(.depth,.dp-pop) .dp-k{font-family:var(--f-ui);font-size:13px;color:var(--mute);white-space:nowrap}
+:is(.depth,.dp-pop) .dp-k b{color:var(--ink);font-weight:700}
+:is(.depth,.dp-pop) .ic{width:16px!important;height:16px!important;flex:none}
 .dp-ladder{display:grid;grid-template-columns:1fr auto;grid-template-areas:"k all" "steps steps";align-items:center;gap:4px 6px}
 .dp-ladder>.dp-k{grid-area:k}.dp-ladder>.dp-all{grid-area:all}
 .dp-steps{grid-area:steps;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:0;padding:0;list-style:none;min-width:0}
 .dp-st{display:flex;align-items:center;justify-content:center;height:22px;border-radius:3px;font-family:var(--f-ui);font-size:13px;line-height:1;color:var(--mute);background:rgba(0,0,0,.22);cursor:help}
 .dp-st.on{background:var(--nav-on,var(--brass));color:var(--nav-ink,#2a1a0e)}
-.dp-st.next{color:var(--ink);box-shadow:inset 0 0 0 2px var(--brass)}
+.dp-st.next{color:var(--ink);background:color-mix(in srgb,var(--brass) 38%,rgba(0,0,0,.3))}
 .dp-ladder .dp-all{min-height:26px;padding:2px 8px;font-size:13px}
 .dp-nextline{font-size:14px;color:var(--mute)}
 .dp-nextline b{color:var(--ink);font-weight:600}
@@ -6667,13 +6667,13 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-list li.on .dp-lv{color:var(--brass-hi,#f4d69e)}
 .dp-list .dp-kind{font-family:var(--f-ui);font-size:13px;color:var(--mute);margin-left:4px}
 .dp-list .dp-txt{font-size:14px;color:var(--mute)}
-/* the combat page, out of a fight: the five fighting ladders and their bounties */
-.dp-combat{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.dp-cbs{display:flex;flex-wrap:wrap;gap:4px}
-.dp-cb{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:2px 8px;font-size:13px}
-.dp-cb .mono{opacity:.85}
-.dp-cb.ready{--act:var(--good)}
-.cw-fighting .dp-combat{display:none}
+/* the combat page: one button to the five fighting ladders and their bounties, in a pop-up */
+.dp-cx{position:relative}
+.dp-cx .dp-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--good)}
+.dp-cpop{gap:12px}
+.dp-cskill{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.14)}
+.dp-cskill h3{display:flex;align-items:center;gap:6px;margin:0;font:400 16px var(--f-ui)}
+.dp-cskill .ic{width:16px;height:16px}
 @media (max-width:860px){.dp-st{height:26px}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
@@ -42550,6 +42550,8 @@ const deliverables = sk => { const L = lvl(sk), out = [];
 const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), kills = (S().beast || {}).kills || {}, taken = new Set(Object.entries(Z().comm).filter(([k, c]) => k !== sk && c.mon).map(([, c]) => c.mon));
   return (D.MONLIST || []).filter(m => !m.boss && !m.mini && !m.tower && !m.ground && !(DQ.isAnimal && DQ.isAnimal(m.id)) && (kills[m.id] || 0) > 0 && (!DQ.townUnlocked || DQ.townUnlocked(m.town)) && (m.cl || 1) <= cl + 3 && !taken.has(m.id))
     .sort((a, b) => (b.cl || 0) - (a.cl || 0)).slice(0, 6); };
+/* a creature already on another style's bounty is used only when there is no other */
+const killablesFor = sk => { const own = killables(sk); if (own.length) return own; const keep = Z().comm; const saved = {}; for (const [k, c] of Object.entries(keep)) if (k !== sk && c.mon) { saved[k] = c; delete keep[k]; } try { return killables(sk); } finally { Object.assign(keep, saved); } };
 DQ.depthKillables = killables;
 const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.floor(lvl(sk) / 3), xpEach: Math.max(8, ...((D.NODES.thieve || []).filter(n => n.lvl <= lvl(sk)).map(n => n.xp))) * .6 }
   : sk === 'research' ? { what: 'studies finished', n: 3 + Math.floor(lvl(sk) / 30), xpEach: (DQ.researchXp && D.TECH && D.TECH.field_notes ? DQ.researchXp(D.TECH.field_notes) : 60) * .6 }
@@ -42561,7 +42563,7 @@ const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; con
     const acts = d.gear ? 2 + Math.floor(L / 25) : 8 + Math.floor(L / 5), n = Math.max(1, Math.round(acts * d.each)), it = D.ITEMS[d.item];
     return Object.assign(base, { type: 'deliver', item: d.item, n, coins: Math.round(n * Math.max(1, it.val || 1) * 1.5 + 15 + L * 2), xp: Math.round(acts * d.xp * 1.25) }); }
   if (c.comm === 'count') { const j = countJob(sk); return Object.assign(base, { type: 'count', what: j.what, n: j.n, coins: Math.round(40 + L * 8), xp: Math.round(j.n * j.xpEach) }); }
-  if (c.comm === 'kill') { const list = killables(sk); if (!list.length) return null; const m = list[(hash(sk) + done) % list.length], n = 10 + Math.floor(L / 6);
+  if (c.comm === 'kill') { const list = killablesFor(sk); if (!list.length) return null; const m = list[(hash(sk) + done) % list.length], n = 10 + Math.floor(L / 6);
     return Object.assign(base, { type: 'kill', mon: m.id, start: (S().beast.kills || {})[m.id] || 0, n, coins: Math.round(n * ((m.cl || 1) * 2 + 5)), xp: Math.round(n * (m.hp || 10) * 1.2) }); }
   return null; };
 DQ.depthOrder = sk => { if (!reached(sk, 'commission')) return null; const z = Z(); let o = z.comm[sk];
@@ -42657,7 +42659,7 @@ UI.depthLadderHtml = sk => { const steps = D.DEPTH[sk] || [], L = lvl(sk), open 
 UI.DO = UI.DO || {};
 UI.DO.depthladder = sk => { if (!D.DEPTH[sk] || !DQ.modal) return; popSk = sk; DQ.modal({ title: `${D.DEPTH_SKILL_NAME(sk)} ladder`, wide: true, body: UI.depthLadderHtml(sk), actions: [{ label: 'Close' }] }); };
 let popSk = null;
-const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m && popSk) m.outerHTML = UI.depthLadderHtml(popSk); if (UI.render) UI.render(false); };
+const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m && popSk) m.outerHTML = popSk === 'combat' ? UI.depthCombatHtml() : UI.depthLadderHtml(popSk); if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
   if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
 UI.DO.depthdeliver = sk => { if (DQ.depthDeliver(sk)) rerender(); };
@@ -42681,12 +42683,14 @@ const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed
 if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}</div>` + h.slice(at); }; }
 /* the combat page, out of a fight: each fighting skill's ladder, and any bounty ready to claim */
 const COMBAT = ['melee', 'ranged', 'magic', 'defence', 'hitpoints'];
-UI.depthCombatHtml = () => { const rows = COMBAT.map(sk => { const o = reached(sk, 'commission') ? DQ.depthOrder(sk) : null, L = lvl(sk), n = (D.DEPTH[sk] || []).filter(x => L >= x.lvl).length, have = o ? DQ.depthOrderProgress(sk, o) : 0, ready = o && have >= o.n;
-    return `<button class="btn sm dp-cb ${ready ? 'ready' : ''}" data-do="depthladder" data-a="${sk}" data-tip="text:${esc(D.DEPTH_SKILL_NAME(sk))} ladder${o ? ` · bounty: ${esc(DQ.monName ? DQ.monName(D.MON[o.mon]) : '')} ${have}/${o.n}` : ''}">${ico(sk)}<span>${esc(D.DEPTH_SKILL_NAME(sk))}</span><span class="mono">${o ? `${have}/${o.n}` : `${n}/10`}</span></button>`; }).join('');
-  return `<div class="dp-combat"><span class="dp-k">Ladders &amp; bounties</span><div class="dp-cbs">${rows}</div></div>`; };
-if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a);
-  try { if (UI.view === 'combat' && typeof document !== 'undefined') { const body = document.querySelector('#view .cw-next-body'); if (body) { body.querySelector('.dp-combat')?.remove(); body.insertAdjacentHTML('beforeend', UI.depthCombatHtml()); } } } catch (e) {}
-  return r; }; }
+UI.depthCombatHtml = () => `<div class="dp-pop dp-cpop">${COMBAT.map(sk => `<section class="dp-cskill"><h3>${ico(sk)}${esc(D.DEPTH_SKILL_NAME(sk))}</h3>${UI.depthLadder(sk)}${(D.DEPTH_METHODS[sk] || []).length ? methodsHtml(sk) : ''}${orderHtml(sk)}</section>`).join('')}</div>`;
+const bountyReady = () => COMBAT.some(sk => reached(sk, 'commission') && Z().comm[sk] && DQ.depthOrderReady(sk));
+UI.DO.depthcombat = () => { if (!DQ.modal) return; popSk = 'combat'; DQ.modal({ title: 'Fighting ladders and bounties', wide: true, body: UI.depthCombatHtml(), actions: [{ label: 'Close' }] }); };
+/* the combat page's tool row: one button to the five fighting ladders, with a dot when a bounty is ready to claim */
+const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined') { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthcombat" aria-label="Fighting ladders and bounties">${ico('levels')}Ladders${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); return r; }; }
+/* the header is redrawn on its own as the fight changes (js/combat_simple.js) */
+if (UI.updateCombatHeader) { const h0 = UI.updateCombatHeader; UI.updateCombatHeader = (...a) => { const r = h0(...a); combatButton(); return r; }; }
 
 /* the backpack: a rare thing can go to the museum */
 if (DQ.openButtons) { const ob0 = DQ.openButtons; DQ.openButtons = (id, n, from, small) => { const h = ob0(id, n, from, small); if (!D.DEPTH_RARE[id]) return h;

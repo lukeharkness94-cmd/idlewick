@@ -729,6 +729,12 @@ if (UI.updateCombatHeader) { const h0 = UI.updateCombatHeader; UI.updateCombatHe
 /* the backpack: a rare thing can go to the museum */
 if (DQ.openButtons) { const ob0 = DQ.openButtons; DQ.openButtons = (id, n, from, small) => { const h = ob0(id, n, from, small); if (!D.DEPTH_RARE[id]) return h;
   return h + (Z().donated[id] ? `<span class="keepsake-note">${ico('museum')} In the museum</span>` : `<button class="btn ${small ? 'sm ' : ''}primary" data-do="depthdonate" data-a="${id}">Donate to the museum</button>`); }; }
+/* how to get it and where it goes (js/item_navigation.js): a rare thing comes from its skill and goes to the museum */
+if (DQ.itemNavigation) { const n0 = DQ.itemNavigation; DQ.itemNavigation = id => { const r = n0(id), d = D.DEPTH_RARE[id], it = D.ITEMS[id];
+  const push = (list, key, page, label, pic) => { if (list && !list.some(x => x.key === key)) list.push({ key, page, kind: 'page', target: page, label, pic }); };
+  if (d) { const sk = d.skill, page = (D.SK[sk] || {}).page || sk; push(r.get, 'depth:' + sk, page, `${d.legend ? 'A legendary find' : 'A rare find'} in ${D.DEPTH_SKILL_NAME(sk)}`, UI.activityIcon ? UI.activityIcon(page) : ico(sk)); const mu = (r.use || []).find(x => x.page === 'museum'); if (mu) { mu.pic = ico('museum'); mu.label = 'Donate to the museum'; } else push(r.use, 'museum', 'museum', 'Donate to the museum', ico('museum')); }
+  else if (it && it.depthBy) { const sk = it.depthBy, page = (D.SK[sk] || {}).page || sk; push(r.get, 'depth:' + sk, page, `A by-product of ${D.DEPTH_SKILL_NAME(sk)} from level 50 spots`, UI.activityIcon ? UI.activityIcon(page) : ico(sk)); }
+  return r; }; }
 /* why you need it (js/item_uses.js): rare things go to the museum; by-products feed their recipe */
 if (DQ.usesOf) { const u0 = DQ.usesOf; DQ.usesOf = id => { const out = u0(id);
   if (D.DEPTH_RARE[id]) out.unshift({ k: 'museum', text: Z().donated[id] ? 'Already in the museum’s Rare finds wing; spare copies only sell' : 'Donate it to the museum’s Rare finds wing', go: { do: 'go', a: 'museum', label: 'Museum' } });
@@ -756,7 +762,10 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
   /* a small four-point sparkle on empty pixels (never over the drawing) */
   const sparkle = (out, x, y, c, arm) => { const put = (X, Y, col) => { if (inb(X, Y) && !out[idx(X, Y)]) out[idx(X, Y)] = col; };
     put(x, y, '#fffbe8'); if (arm) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(x + a, y + b, c); };
-  const glints = (out, seed, c, n = 2) => { const spots = []; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { if (out[idx(x, y)]) continue; const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inb(x + a, y + b) && out[idx(x + a, y + b)]); if (!near) spots.push([x, y]); }
+  /* glints sit close to the drawing (two pixels off it), in its upper part where the light comes from */
+  const glints = (out, seed, c, n = 2) => { const spots = [], filled = (x, y) => inb(x, y) && out[idx(x, y)];
+    for (let y = 1; y < 11; y++) for (let x = 1; x < W - 1; x++) { if (out[idx(x, y)]) continue; const touch = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => filled(x + a, y + b)); let close = false;
+      for (let b = -2; b <= 2 && !close; b++) for (let a = -2; a <= 2; a++) if (filled(x + a, y + b)) { close = true; break; } if (!touch && close) spots.push([x, y]); }
     for (let i = 0; i < n && spots.length; i++) { const k = (seed >> (i * 5)) % spots.length, [x, y] = spots.splice(k, 1)[0]; sparkle(out, x, y, c, i === 0); } return out; };
   /* stars inside the drawing: single bright pixels on its lighter part */
   const innerStars = (out, seed, n, c) => { const inside = []; for (let y = 1; y < W - 1; y++) for (let x = 1; x < W - 1; x++) { const v = out[idx(x, y)]; if (v && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => out[idx(x + a, y + b)])) inside.push([x, y]); }
