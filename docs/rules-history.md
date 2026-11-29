@@ -552,3 +552,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   recipe needs. Smithing's bar is split into Smelting / Alloys / Other (owner: "separate smelting, the alloys you can
   smith with and then the others"; "it shouldn't show you in the button itself how to get to that level"). Added to
   AGENTS.md section 3.
+- 29 Nov 2026: item requirements start with the skill's action instead of "Find" (owner: "rather than 'find' it should use
+  the action of the skill ... These small action words give the player cues on how they can unlock it"). Edited in
+  AGENTS.md section 3 (Choice cards).

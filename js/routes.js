@@ -51,6 +51,11 @@ DQ.sourceOf = id => {
   return null;
 };
 const ingredient0=DQ.ingredientDiscovery;
+/* the action word that gets an item, from where it really comes from (owner, 29 Nov 2026: action words cue how to
+   unlock it): Mine, Catch, Chop, Steal, Harvest, Farm, Smelt / Smith / Cook / Craft / Brew / Enchant, Hunt, Loot, Buy */
+const FIND_VERB={fish:'Catch',wood:'Chop',mine:'Mine',thieve:'Steal',farm:'Harvest',animal:'Farm',hunt:'Hunt',fight:'Loot',shop:'Buy'};
+const MAKE_VERB={smithing:'Smith',cooking:'Cook',crafting:'Craft',herbalism:'Brew',enchanting:'Enchant'};
+DQ.findVerb=id=>{try{const src=DQ.sourceOf(id);if(src){if(src.kind==='recipe'){const r=D.RECIPES[src.id];return r&&r.skill==='smithing'&&(r.id.startsWith('smelt_')||(D.ITEMS[id]||{}).ic==='bar')?'Smelt':(r&&MAKE_VERB[r.skill])||'Make';}return FIND_VERB[src.kind]||'Find';}const s=ingredient0(id);return (s&&s.verb)||'Find';}catch(e){return 'Find';}};
 DQ.ingredientDiscovery=id=>{const src=DQ.sourceOf(id);if(!src)return ingredient0(id);
  if(src.skill&&D.SK[src.skill])return {...src,level:src.lvl||1,label:D.SK[src.skill].name+' '+(src.lvl||1)};
  if(src.kind==='shop')return {...src,label:'Shop · '+(DQ.townUnlocked(src.town)?D.TOWN[src.town].name:'reach a later town')};
@@ -67,7 +72,7 @@ const where = src => {
 UI.routeChip = id => {
   const src=DQ.sourceOf(id);if(!src)return '';
   const unknown=DQ.itemDiscovered&&!DQ.itemDiscovered(id),locked=src.skill&&!DQ.skillUnlocked(src.skill);
-  const label=unknown?'Find '+D.ITEMS[id].name+' · '+DQ.ingredientDiscovery(id).label:`${VERB[src.kind]} ${D.ITEMS[id].name}: ${where(src)}${locked?' · skill locked':''}`;
+  const label=unknown?DQ.findVerb(id)+' '+D.ITEMS[id].name+' · '+DQ.ingredientDiscovery(id).label:`${VERB[src.kind]} ${D.ITEMS[id].name}: ${where(src)}${locked?' · skill locked':''}`;
   return `<button class="route-chip route-icon" data-do="route" data-a="${id}" data-tip="text:${esc(label)}" aria-label="${esc(label)}">${UI.activityIcon(src.page)}</button>`;
 };
 

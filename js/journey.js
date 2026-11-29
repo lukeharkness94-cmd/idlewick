@@ -233,7 +233,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
       const verb = { fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Steal', recipe: 'Make', fight: 'Hunt for' }[src && src.kind];
       if (verb) return task(verb + ' ' + it.name.toLowerCase(), detail, src.kind, src.id);
       if (src) return step('Get ' + it.name.toLowerCase(), detail, 'route', item);
-      return step('Find ' + it.name.toLowerCase(), detail, 'go', 'character');
+      return step(DQ.findVerb(it.id) + ' ' + it.name.toLowerCase(), detail, 'go', 'character');
     }
     if (need.coins && S().coins < need.coins) return step('Raise the project funds', fmt(S().coins) + ' / ' + fmt(need.coins) + ' coins still needed. Sell spare resources or claim quest rewards.', 'go', 'character');
     return step('Complete the project', project.reward + ' Materials are consumed once.', 'projectfinish', id);

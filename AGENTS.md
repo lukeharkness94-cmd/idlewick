@@ -383,7 +383,9 @@ dated line to the history file.
   exploration is fine"). Smithing's are in labelled rows: Smelting, Alloys, Other.
 - **Choice cards** stack picture, name, one short caption and state, centred. On every activity page, choices you can use
   come before locked ones (`UI.taskPanel`). Locked cards show the blacked-out picture, ??? and what to do in a few words
-  ("Lv 26 · Reach Saltmere", "Find Feather", "Make the Willowbrook field chart"; never "Requirements not met"); the full
+  ("Lv 26 · Reach Saltmere", "Mine Copper ore", "Make the Willowbrook field chart"; never "Requirements not met"; an item
+  requirement starts with the action that gets it, `DQ.findVerb`: Mine, Catch, Chop, Steal, Harvest, Farm, Smelt, Smith, Cook,
+  Craft, Brew, Enchant, Hunt, Loot or Buy, "Find" only when nothing says how; owner, 29 Nov); the full
   wording lives in the tooltip and the selected detail.
 - **Catalogue sizes**: comparable catalogues use fixed footprints (min width 260 design px), packed as many whole cards
   per row as fit, never stretched or with shrunk/wrapped/clipped labels: production cards 180px high, simple shop stock
