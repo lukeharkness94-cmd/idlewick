@@ -30,32 +30,42 @@ const close0=Q.closeModal;
 const ended=a=>{if(!a)return;clearTimeout(a.timer);if(a.onDone)setTimeout(a.onDone,0);};
 Q.closeModal=()=>{if(active){const a=active;S().seen['story:'+a.id]=1;active=null;Q.save();const r=close0();ended(a);return r;}return close0();};
 const finish=()=>{if(!active)return;const a=active,id=a.id;S().seen['story:'+id]=1;Q.journal('story',`Remembered “${defs[id].title}”.`,'book');active=null;Q.save();Q.closeModal();ended(a);};
+/* One screen per scene (owner, 29 Nov 2026: "they should be one screen, not clicking through 2 or 3"): every line of
+   the scene shows at once beside the giver's portrait, a second speaker's lines carry their name and face, and a
+   decision sits underneath; one button returns to the game. */
 function draw(){
- if(!active)return;const s=defs[active.id],frames=s.frames(),decision=active.index>=frames.length,chosen=choiceOf(s),c=s.choices?.find(c=>c.id===chosen),f=frames[Math.min(active.index,frames.length-1)];
- const speaker=decision&&c?(s.type==='quest'?D.QM[s.source].giver:f.speaker):f.speaker;
- const legacyDecision=s.type==='quest'&&Q.questState(D.QM[s.source])==='done'&&!chosen;
- const body=decision?(legacyDecision?'This chapter was completed before its decision was recorded. Your earned progress and rewards are preserved.':c?text(c.response||c.text):(s.ask||'What will you do?')):text(f.text);
- const choices=decision&&!chosen&&!legacyDecision?(s.choices||[]).map(c=>`<button class="story-choice btn" data-do="storychoose" data-a="${s.id}" data-b="${c.id}" ${missing(c)?'disabled':''}><b>${esc(c.label)}</b><small>${esc(missing(c)||text(c.effect)||'This choice will be remembered.')}</small></button>`).join(''):'';
- const step=Math.min(active.index+1,frames.length+(s.choices?1:0)),total=frames.length+(s.choices?1:0);
+ if(!active)return;const s=defs[active.id],frames=s.frames(),chosen=choiceOf(s),c=s.choices?.find(c=>c.id===chosen);
+ const legacyDecision=!!s.choices?.length&&s.type==='quest'&&Q.questState(D.QM[s.source])==='done'&&!chosen;
+ const waiting=!!s.choices?.length&&!chosen&&!legacyDecision;
+ const lead=frames[0]?.speaker||'Narrator',said=frames.map(f=>({who:f.speaker||lead,text:text(f.text)}));
+ if(s.choices?.length){
+  if(legacyDecision)said.push({who:lead,text:'This chapter was completed before its decision was recorded. Your earned progress and rewards are preserved.'});
+  else if(c)said.push({who:s.type==='quest'?D.QM[s.source].giver:lead,text:text(c.response||c.text)});
+  else if(s.ask)said.push({who:lead,text:s.ask});
+ }
+ const choices=waiting?s.choices.map(c=>`<button class="story-choice btn" data-do="storychoose" data-a="${s.id}" data-b="${c.id}" ${missing(c)?'disabled':''}><b>${esc(c.label)}</b><small>${esc(missing(c)||text(c.effect)||'This choice will be remembered.')}</small></button>`).join(''):'';
  const root=active.modal.querySelector('.m-body');
- // Keep the stage and portrait mounted: advancing changes only the dialogue and controls.
- if(!root.querySelector('.story-conversation'))root.innerHTML=`<section class="story-scene story-conversation" data-scene="${s.id}"><div class="story-speaker"><span class="story-location">${esc(D.TOWN[s.town].name)}</span><span class="story-talker"></span></div><div class="story-dialogue"><div class="story-copy"><span class="k story-speaker-name"></span><div class="story-line" role="button" tabindex="0" data-do="storyadvance"></div><div class="story-response"></div><div class="story-options"></div></div></div><div class="story-controls"></div></section>`;
+ // Keep the stage and portrait mounted: a decision changes only the dialogue and controls.
+ if(!root.querySelector('.story-conversation'))root.innerHTML=`<section class="story-scene story-conversation story-one" data-scene="${s.id}"><div class="story-speaker"><span class="story-location">${esc(D.TOWN[s.town].name)}</span><span class="story-talker"></span></div><div class="story-dialogue"><div class="story-copy"><span class="k story-speaker-name"></span><div class="story-line" role="button" tabindex="0" data-do="storyadvance"></div><div class="story-response"></div><div class="story-options"></div></div></div><div class="story-controls"></div></section>`;
  const person=root.querySelector('.story-talker');
- if(person.dataset.speaker!==speaker){person.innerHTML=speaker==='Narrator'?UI.portrait(192):Q.folkPortrait(speaker,192);person.dataset.speaker=speaker;}
- root.querySelector('.story-speaker-name').textContent=speaker;
- const line=root.querySelector('.story-line'),waiting=decision&&!chosen&&!legacyDecision&&!!s.choices?.length;
- line.textContent=body;line.setAttribute('aria-label',body+(waiting?' Choose a response below.':' Click for the next line.'));
- root.querySelector('.story-response').innerHTML=decision&&c?`<small class="story-remembered">Your decision: ${esc(c.label)}${c.effect?' · '+esc(text(c.effect)):''}</small>`:'';
+ if(person.dataset.speaker!==lead){person.innerHTML=lead==='Narrator'?UI.portrait(192):Q.folkPortrait(lead,192);person.dataset.speaker=lead;}
+ root.querySelector('.story-speaker-name').textContent=lead;root.querySelector('.story-speaker').dataset.name=lead;
+ const line=root.querySelector('.story-line'),before=line.querySelectorAll('.story-para').length,all=said.map(l=>l.text).join(' ');
+ line.innerHTML=said.map(l=>`<p class="story-para${l.who!==lead?' story-other':''}">${l.who!==lead?`<span class="story-who">${l.who==='Narrator'?'':Q.folkPortrait(l.who,48)}<b>${esc(l.who)}</b></span>`:''}<span class="story-said">${esc(l.text)}</span></p>`).join('');
+ line.setAttribute('aria-label',all+(waiting?' Choose a response below.':' Press Enter to return to the game.'));
+ root.querySelector('.story-response').innerHTML=c?`<small class="story-remembered">Your decision: ${esc(c.label)}${c.effect?' · '+esc(text(c.effect)):''}</small>`:'';
  root.querySelector('.story-options').innerHTML=(active.error?`<p class="story-error" role="alert">${esc(active.error)}</p>`:'')+(choices?`<div class="story-choices" role="group" aria-label="Your decision">${choices}</div>`:'');
- root.querySelector('.story-controls').innerHTML=`<button class="btn sm" data-do="storyskip">${waiting?'Decide later':'Skip scene'}</button><small>${step} / ${total} · ${waiting?'Choose a response':'Click the dialogue or press Space'} · your task keeps running</small>${choices?'':`<button class="btn primary" data-do="storynext">${decision||(!s.choices&&active.index===frames.length-1)?(s.doneLabel||'Return to game'):'Continue'}</button>`}`;
+ root.querySelector('.story-controls').innerHTML=waiting?`<button class="btn sm" data-do="storyskip">Decide later</button><small>Choose a response · your task keeps running</small>`:`<small>Your task keeps running</small><button class="btn primary" data-do="storynext">${esc(s.doneLabel||'Return to game')}</button>`;
  const reduced=S().settings.reduceFx||matchMedia('(prefers-reduced-motion: reduce)').matches;
- line.getAnimations().forEach(a=>a.cancel());person.getAnimations().forEach(a=>a.cancel());
- if(!reduced){line.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});if(!waiting)person.animate([{transform:'translateY(0)'},{transform:'translateY(-2px)',offset:.25},{transform:'translateY(0)',offset:.5},{transform:'translateY(-1px)',offset:.75},{transform:'translateY(0)'}],{duration:850,easing:'ease-in-out'});}
+ person.getAnimations().forEach(a=>a.cancel());
+ /* the lines arrive one after another, quickly; a decision's answer arrives alone */
+ if(!reduced){[...line.querySelectorAll('.story-para')].slice(before).forEach((el,k)=>el.animate([{opacity:0,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:240,delay:k*140,easing:'ease-out',fill:'backwards'}));
+  if(!waiting)person.animate([{transform:'translateY(0)'},{transform:'translateY(-2px)',offset:.25},{transform:'translateY(0)',offset:.5},{transform:'translateY(-1px)',offset:.75},{transform:'translateY(0)'}],{duration:850,easing:'ease-in-out'});}
  line.focus({preventScroll:true});
- /* a scene that moves on by itself (the opening): each line waits its reading time; a decision waits longer, then
+ /* a scene that moves on by itself (the opening): the screen waits its reading time; a decision waits longer, then
     the scene closes undecided (Decide later), so nothing is ever chosen for the player */
  clearTimeout(active.timer);
- if(active.auto){const a=active,ms=waiting?a.auto.decide:Math.max(2600,Math.min(7000,800+body.split(/\s+/).length*a.auto.word));a.timer=setTimeout(()=>{if(active!==a)return;if(waiting||decision)return finish();UI.DO.storynext();},ms);}
+ if(active.auto){const a=active,ms=waiting?a.auto.decide:Math.max(2600,Math.min(12000,800+all.split(/\s+/).length*a.auto.word));a.timer=setTimeout(()=>{if(active!==a)return;finish();},ms);}
 }
 Q.storyActive=()=>active?{id:active.id,index:active.index}:null;
 Q.openStory=(id,opts={})=>{
@@ -67,8 +77,8 @@ Q.openStory=(id,opts={})=>{
  active={id,index:0,modal:m,onDone:opts.onDone||null,auto:opts.auto||null};draw();return true;
 };
 Object.assign(UI.DO,{
- storyopen:id=>Q.openStory(id),storynext:()=>{if(!active)return;const s=defs[active.id];if(active.index>=s.frames().length-1&&!s.choices||active.index>=s.frames().length)return finish();active.index++;draw();},
- storyadvance:()=>{if(!active)return;const s=defs[active.id];if(active.index>=s.frames().length&&s.choices?.length&&!choiceOf(s)){active.modal.querySelector('[data-do="storychoose"]:not(:disabled)')?.focus();return;}UI.DO.storynext();},
+ storyopen:id=>Q.openStory(id),storynext:()=>{if(active)finish();},
+ storyadvance:()=>{if(!active)return;const s=defs[active.id];if(s.choices?.length&&!choiceOf(s)&&!(s.type==='quest'&&Q.questState(D.QM[s.source])==='done')){active.modal.querySelector('[data-do="storychoose"]:not(:disabled)')?.focus();return;}UI.DO.storynext();},
  storyskip:()=>finish(),storychoose:(id,pick)=>{if(!active||active.id!==id)return;if(Q.chooseStory(id,pick)){active.error=null;draw();UI.renderHud();UI.renderRail();if(UI.view==='overview')UI.render(false);}else{active.error=missing(defs[id].choices.find(c=>c.id===pick)||{})||Q.saveHealth||'This decision could not be saved. Nothing has been spent; please try again.';draw();}},
  storyarchive:()=>Q.go('journal'),restorationdismiss:()=>{UI.restoredSite=null;UI.render(false);},storypage:a=>{UI.storyPage=Math.max(0,+a||0);UI.render(false);},
  storysetting:()=>{S().settings.storyScenes=S().settings.storyScenes===false;pending=null;Q.save();UI.render(false);}

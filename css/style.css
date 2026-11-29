@@ -4426,3 +4426,20 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
 /* Shop: the "Available only" switch above the tool tiers (20 Nov), same look as Ready to make */
 .shop-filter-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px}
 .shop-filter-row small{font-size:14px}
+
+/* One-screen scenes (js/story.js, owner 29 Nov 2026): every line at once, a second speaker named with their face */
+.story-one .story-line{font-size:19px;line-height:1.45;display:flex;flex-direction:column;gap:10px}
+.story-one .story-para{margin:0}
+.story-one .story-para.story-other{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding-top:8px;border-top:2px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.story-one .story-who{display:flex;flex-direction:column;align-items:center;gap:2px;font:400 13px/1.1 var(--f-ui);color:var(--brass);text-align:center;max-width:76px}
+.story-one .story-who img,.story-one .story-who canvas,.story-one .story-who svg{width:48px;height:48px;image-rendering:pixelated}
+.story-one .story-controls{justify-content:space-between}
+.op-talk .story-one .story-line{font-size:21px}
+@media(max-width:860px){.story-one .story-line{font-size:16px;min-height:0}.story-one .story-who{max-width:60px}.modal.op-talk .story-one .story-line{font-size:16px}}
+@media(max-width:860px){
+ .story-modal .story-conversation.story-one{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+ .story-modal .story-one .story-speaker{flex-direction:row;justify-content:flex-start;align-items:center;padding:2px 6px;gap:10px}
+ .story-modal .story-one .story-talker,.story-modal .story-one .story-talker :is(img,.portrait){width:48px!important;height:48px!important}
+ .story-modal .story-one .story-copy>.story-speaker-name{display:none}
+ .story-modal .story-one .story-speaker::after{content:attr(data-name);font:400 14px/1.1 var(--f-ui);color:var(--brass)}
+}

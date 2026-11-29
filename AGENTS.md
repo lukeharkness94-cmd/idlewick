@@ -594,7 +594,9 @@ dated line to the history file.
   their direct skills and levels, except the skill the quest teaches (docs/quest-accessibility.md). Quest givers have a
   32 × 32 portrait and notes revealed by finishing their quests (`js/folk.js`); any new giver needs both.
 - **Story** (`js/story_data.js`, `js/story.js`): cutscenes only for main quests and boss victories, in the one
-  conversation screen (portrait left, dialogue right, click/Space/Enter, Skip, choices, journal replay); work continues
+  conversation screen (portrait left, dialogue right; on phones the portrait sits above). A scene is one screen (owner, 29
+  Nov: "they should be one screen, not clicking through 2 or 3"): every line shows at once, a second speaker's lines
+  carry their name and face, a decision sits underneath, and one button (or Enter) returns to the game; work continues
   behind them; no replays on load. Decisions in `S.choices`, history in `S.seen`. **The opening** (owner, 28 Nov;
   `js/intro.js`, art in `js/opening_art.js`) is a living scene, never a slideshow, built from the game's own systems:
   Willowbrook at noon with its walkers and town life and the bell rung in its belfry; night, the bell taken, the rope at

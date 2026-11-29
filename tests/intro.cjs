@@ -82,8 +82,9 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   assert.match(await p.locator('.op-talk .story-speaker-name').innerText(), /wren/i, 'Wren speaks in the conversation screen');
   assert.equal(await p.evaluate(() => DQ.hushState().on), true, 'the conversation hushes the music');
   await checkScales(p, 'home');
-  const lines = [];
-  for (let i = 0; i < 6 && !(await p.locator('.op-talk [data-do="storychoose"]').count()); i++) { lines.push(await p.locator('.op-talk .story-line').innerText()); await p.locator('.op-talk .story-line').click(); await p.waitForTimeout(300); }
+  /* one screen (owner, 29 Nov 2026): Wren's lines and the reply buttons show together */
+  const lines = [await p.locator('.op-talk .story-line').innerText()];
+  assert.ok(await p.locator('.op-talk [data-do="storychoose"]').count() > 0, 'the reply sits on the same screen');
   assert.match(lines.slice(-2).join(' '), /town back on its feet.*next town opens.*whoever has the bells/is, 'the conversation ends on the plain goal, before the reply');
   await p.locator('.op-talk [data-do="storychoose"][data-b="kettle"]').click(); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => DQ.S.choices.story_opening), 'kettle', 'the reply is kept in S.choices');
