@@ -17,7 +17,7 @@ Q.usesOf = id => {
   const tech = (D.TECHS || []).find(t => t.cost && t.cost[id] && !(Q.techDone && Q.techDone(t.id)) && (!t.req || t.req.every(r => Q.techDone(r))));
   if (tech) out.push({ k: 'research', text: `Needed for ${tech.name.replace(/ (I|II|III|IV)$/, '')} research (${fmt(Math.min(held(id), tech.cost[id]))}/${fmt(tech.cost[id])})`, go: { do: 'go', a: 'research', label: 'Scholarship' } });
   /* 4 the next boat you could build */
-  const boat = (D.BOATS || []).find(([bid]) => !Q.have(bid)); if (boat) { const r = D.RECIPES['build_' + boat[0].slice(5)]; if (r && r.in[id]) out.push({ k: 'boat', text: `Makes your next boat: the ${boat[1].toLowerCase()} (${fmt(Math.min(held(id), r.in[id]))}/${fmt(r.in[id])})`, go: { do: 'go', a: 'carpentry', label: 'Carpentry' } }); }
+  const boat = (D.BOATS || []).find(([bid]) => !Q.have(bid)); if (boat) { const r = D.RECIPES['build_' + boat[0].slice(5)]; if (r && r.in[id]) out.push({ k: 'boat', text: `Next boat: the ${boat[1].toLowerCase()} (${fmt(Math.min(held(id), r.in[id]))}/${fmt(r.in[id])})`, go: { do: 'go', a: 'carpentry', label: 'Carpentry' } }); }
   /* 5 a recipe you can already make with it */
   if (out.length < 3) { const r = Object.values(D.RECIPES).filter(r => r.in && r.in[id] && r.skill !== 'carpentry' && Q.skillUnlocked(r.skill) && Q.recipeLvlOk(r) && Q.recipeDiscovered(r)).sort((a, b) => b.lvl - a.lvl)[0];
     if (r) { const o = Object.keys(r.out)[0]; out.push({ k: 'recipe', text: `${{ cooking: 'Cooks into', smithing: 'Smelts or smiths into', crafting: 'Crafts into' }[r.skill] || 'Makes'} ${D.ITEMS[o] ? D.ITEMS[o].name.toLowerCase() : o}`, go: { do: 'go', a: D.SK[r.skill].page || r.skill, label: D.SK[r.skill].name } }); } }

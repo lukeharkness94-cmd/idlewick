@@ -136,7 +136,7 @@ if (UI && UI.skillHero) {
   UI.skillHero = (sk, extra = '') => {
     const h = hero0(sk, extra), i = h.lastIndexOf('</section>'), nx = UI.nextUnlock && UI.nextUnlock(sk), fl = (S().flourish || {})[sk] || 0;
     if (i < 0 || (!nx && !D.FLOURISH[sk])) return h;
-    const next = nx ? `<button class="sh-next-btn" data-do="perktrack" data-a="${sk}"><span class="sh-next-k">Next · Lv ${nx.lvl}</span>${(s => s ? ` <b>${DQ.esc(s)}</b>` : '')(UI.unlockShort ? UI.unlockShort(nx) : '')}</button>` : '';
+    const next = nx ? `<button class="sh-next-btn" data-do="perktrack" data-a="${sk}"${UI.unlockShort && UI.unlockShort(nx) ? ` data-tip="text:${DQ.esc(UI.unlockShort(nx))}"` : ''}><span class="sh-next-k">Next · Lv ${nx.lvl}</span>${(s => s ? ` <b>${DQ.esc(s)}</b>` : '')(UI.unlockStat ? UI.unlockStat(nx) : UI.unlockShort ? UI.unlockShort(nx) : '')}</button>` : '';
     const flo = D.FLOURISH[sk] ? `<span class="sh-flo" title="${DQ.esc(`Each action: ${(DQ.flourishChance(sk) * 100).toFixed(1)}% chance of “${D.FLOURISH[sk]}”, which repeats its XP and output`)}">✦ ${(DQ.flourishChance(sk) * 100).toFixed(1)}%${fl ? ` · ${DQ.fmt(fl)}` : ''}</span>` : '';
     return h.slice(0, i) + `<div class="sh-next">${next}${flo}</div>` + h.slice(i);
   };

@@ -13,7 +13,7 @@ Q.petOdds = id => { const p = D.PET[id], s = p.src || {}, spec = (D.BEAST_SPECIE
   if (s.type === 'harvest') return { where: 'Farming', p: s.chance, per: 'harvest', tries: S().stats.harvest || 0, unit: 'harvests', go: 'farming' };
   if (s.type === 'boss') return { where: D.MON[s.mon].name, p: s.chance, per: 'victory', tries: S().beast.kills[s.mon] || 0, unit: 'victories', go: 'combat' };
   if (s.type === 'shop') return { where: `Shop · ${D.TOWN[s.town].name}`, price: s.price, go: 'bestiary' };
-  if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${DQ.monName ? DQ.monName(m) : m.name} · ${D.TOWN[m.town].name}, or wooden traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
+  if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${(n => n === 'Unknown creature' ? '' : n + ' · ')(DQ.monName ? DQ.monName(m) : m.name)}${D.TOWN[m.town].name} or traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
   if (spec) return { where: `Trapper · Hero ${spec.hero}`, trap: true, tracks: (S().pets.tracks || {})[id] || 0, go: 'beastmastery' };
   return { where: 'Unknown' }; };
 const meter = (tries, p) => { const exp = Math.max(1, Math.round(1 / p)), pct = Math.min(100, Math.round(tries / exp * 100)); return `<span class="col-meter ${tries > exp ? 'over' : ''}"><span class="bar"><i style="width:${pct}%"></i></span></span>`; };
@@ -21,9 +21,9 @@ const petRow = p => { const own = S().pets.owned[p.id], egg = Q.eggOf && Q.eggOf
   const art = own ? Q.petSprite(p, 48) : `<span class="${egg ? 'egg-wobble' : 'col-unk'}">${Q.eggImg ? Q.eggImg(p.id, 48) : ''}</span>`;
   const state = own ? `<span class="tag ok">✓ ${own.caught ? 'Caught' : 'Hatched'}</span>` : egg ? `<span class="tag warn">In the hatchery · <span data-beast-due="${egg.due}">${Q.fmtTime(Math.max(0, egg.due - Date.now()))}</span></span>` : '';
   /* a lucky-find egg (beast_capture.js) has two odds, per action and per fight; a capture shows its chance per try */
-  const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `${oneIn(o.p)} per action · ${oneIn(o.kill)} per fight` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% per try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
+  const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `<span class="col-odds" data-tip="text:${oneIn(o.p)} per skilling action">${Q.ico('hammer')}${oneIn(o.p)}</span><span class="col-odds" data-tip="text:${oneIn(o.kill)} per victory or catch">${Q.ico('sword')}${oneIn(o.kill)}</span>` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% per try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
   const tries = !own && !egg && o.p && !o.luck ?`<small class="col-tries"><b class="mono">${fmt(o.tries)}</b> ${o.unit} so far${meter(o.tries, o.p)}</small>` : '';
-  return `<article class="col-row ${own ? 'got' : egg ? 'egg' : ''}" style="--c:${p.col}"><span class="col-art">${art}</span><div class="col-t"><b>${own ? esc(p.name) : esc(kind.name)}</b><small>${own ? esc(p.text) : esc(o.where)}</small></div><div class="col-o">${state || `<b>${odds}</b>`}${tries}</div></article>`; };
+  return `<article class="col-row ${own ? 'got' : egg ? 'egg' : ''}" style="--c:${p.col}"><span class="col-art">${art}</span><div class="col-t"><b>${own ? esc(p.name) : esc(kind.name)}</b><small>${own ? esc(p.text) : esc(o.where)}</small></div><div class="col-o">${state || (o.luck ? odds : `<b>${odds}</b>`)}${tries}</div></article>`; };
 const dropRows = () => { const out = [];
   for (const m of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower).sort((a, b) => a.cl - b.cl)) { const kills = S().beast.kills[m.id] || 0, met = kills > 0 || Q.combatLvl() >= (m.boss || m.mini).req;
     for (const [id, , p] of m.drops) { const it = D.ITEMS[id]; if (!it || p >= .2 || !(it.slot || it.unique || it.rare)) continue; const found = !!(S().beast.drops || {})[m.id + ':' + id];

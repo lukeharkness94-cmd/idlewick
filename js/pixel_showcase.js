@@ -28,7 +28,7 @@ UI.V.showcase = () => {
     ${group('Hero: three faces', faces + kitted)}
     ${group('The hero at work (side-on, the work rig draws the arms and tool)', side)}
     ${group('Animation', anim)}
-    ${group('Creatures: one of each family', families)}
+    ${group('One creature per family', families)}
     ${group('Bosses (64 × 64)', bosses)}
     ${group('Mini-bosses (64 × 64)', minis)}
     ${group('Items (inventory size)', items + named)}

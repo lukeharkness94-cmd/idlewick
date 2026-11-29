@@ -1735,3 +1735,74 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
   #view .encounter-arena .side>.mono{white-space:nowrap;line-height:1.2;min-height:0}
   #view .encounter-arena .side>.nm{white-space:normal;height:43px;overflow:hidden}
 }
+
+/* ===== Text fit (owner, 29 Nov 2026: "Check everywhere where text might drop onto two lines and either make it smaller
+   or readjust the whole area to fit better. Also use visuals where they can be used instead of wording").
+   scripts/audit-wrap.cjs finds short labels that break onto a second line; each area is refitted here. ===== */
+/* quests: a wider list, and the state badge in the row's corner so the objective has the row's whole width */
+@media (min-width:861px){ .quest-journal-layout{grid-template-columns:minmax(300px,430px) minmax(0,1fr)} }
+.quest-journal-layout .qrow{position:relative;grid-template-columns:40px minmax(0,1fr)}
+.quest-journal-layout .qrow>.state{position:absolute;top:8px;right:8px}
+.quest-journal-layout .qrow .qr-t>b{padding-right:58px}
+.quest-journal-layout .qr-objective{overflow-wrap:normal}
+/* workers: the candidate takes the hiring board's width; level and wage read as pictures and numbers */
+#view .worker-board .cands{grid-template-columns:minmax(0,1fr)}
+#view .cand small .ic,#view .worker small .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+/* settings: two cards sharing one column */
+#view .settings-workspace>.settings-col{display:grid;gap:12px;align-content:start;min-width:0}
+#view .settings-workspace>.settings-col>.panel{margin:0;padding:14px;min-width:0}
+/* mastery guilds: a wider list so each guild's name keeps one line */
+@media (min-width:861px){ #view .guild-layout{grid-template-columns:380px minmax(0,1fr)} }
+/* collection: a lucky egg's two odds, each with its picture (a tool for any skilling action, a sword for a victory) */
+#view .col-o .col-odds{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:600 14px var(--f-ui);white-space:nowrap}
+#view .col-o .col-odds .ic{width:18px;height:18px}
+/* journal → story: one chapter a row on phones, so its name and line each fit */
+@media (max-width:860px){ #view .story-chapters{grid-template-columns:minmax(0,1fr)!important} #view .story-chapter b,#view .story-chapter small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} }
+/* museum wings on phones: name and count, then the bar and the wing's bonus */
+#view .mu-head h3,#view .mu-head .tag{white-space:nowrap}
+@media (max-width:860px){ #view .mu-head{grid-template-columns:minmax(0,1fr) auto} #view .mu-head .bar{grid-column:1} }
+/* trial tower header on phones: the name across the top, the standing below it */
+@media (max-width:860px){ #view .tc-header{flex-direction:column;align-items:stretch;gap:6px} #view .tc-standing{flex-direction:row;justify-content:space-between;align-items:center} #view .tc-standing .tag{white-space:nowrap} }
+/* worker beds on phones: the picture beside the words, the button across the bottom */
+@media (max-width:860px){ #view .worker-beds .wb-next{grid-template-columns:56px minmax(0,1fr)} #view .worker-beds .wb-next img{width:56px;height:auto} #view .worker-beds .wb-next>.btn{grid-column:1/-1;justify-self:stretch} }
+/* shop categories on phones: "Upgrades" under the pickaxe, so all three fit one line each */
+@media (max-width:860px){ #view .shop-categories .sc-long{display:none} }
+/* an activity's main button keeps its words on one line: it takes the row it needs and Queue moves under it */
+#view .activity-actions .task-primary{flex:1 1 auto;white-space:nowrap}
+#view .activity-actions{flex-wrap:wrap}
+/* short labels beside other things keep one line: also-worth-doing tags, the fighting-style label, standing */
+#view .also-goals li small,#view .hud-train .k,#view .village-standing>b,#view .towninfo b{white-space:nowrap}
+@media (max-width:860px){ #view .village-standing{grid-template-columns:auto minmax(0,1fr)} #view .village-standing>:not(b):not(.bar){grid-column:1/-1} }
+/* skills summary: wider cards so a level and its stat keep one line */
+#view .skill-summary .skl.skl{--packed-card-width:340px}
+/* tower: the cleared count and the prize's effect each keep their own line */
+#view .tc-standing>b{white-space:nowrap}
+#view .prize-fx{display:block;font-size:14px;color:var(--mute)}
+/* phones: the hiring button under the candidate; quest rows with a slimmer portrait and objective at 13px */
+@media (max-width:860px){
+  #view .cand{grid-template-columns:auto minmax(0,1fr)} #view .cand>.btn{grid-column:1/-1}
+  .quest-journal-layout .qrow{grid-template-columns:32px minmax(0,1fr);gap:6px}
+  .quest-journal-layout .qrow .qr-face{width:32px;height:32px}
+  .quest-journal-layout .qr-objective{font-size:13px}
+}
+/* what an item is for: the use keeps one line and its link moves under it when the row is narrow */
+#view .item-uses li{flex-wrap:wrap}
+#view .item-uses li>span:first-child{white-space:nowrap}
+/* combat abilities: the picture above the name, so every name keeps one line in the two-wide slots */
+:root.type-hearthside #view .ab-slots .ab-tile.ab-tile{grid-template-columns:minmax(0,1fr)!important;justify-items:center!important;text-align:center!important;row-gap:2px;padding:6px 4px}
+:root.type-hearthside #view .ab-slots .ab-tile.ab-tile>.ic{grid-row:auto!important;grid-column:1!important;width:26px;height:26px}
+:root.type-hearthside #view .ab-slots .ab-tile.ab-tile>b{grid-column:1!important;white-space:nowrap!important;font-size:15px!important;max-width:100%}
+/* the food panel's heading and total on one line */
+#view .combat-food .kit-head .k,#view .combat-food .phead :is(h2,h3,.k){white-space:nowrap}
+/* short windows: the abilities as a row of pictures (each name in its tooltip and label), so the column fits */
+@media (min-width:861px){
+  html:is(.short,.lw-1300) #view .combat-x.cw-reorg .combat-targets .ab-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+  :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile{padding:6px 2px;position:relative}
+  :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>.ic{width:28px;height:28px}
+}
+/* the fight's nameplates: the health reads as numbers beside its bar, so the name keeps more of the plate */
+@media (min-width:861px){ #view .combat-d .encounter-arena>.side>.nm{max-width:calc(var(--hud-w) - 120px)} }
+/* where to fight: each creature tile wide enough for its "Lv 40 · 26%" on one line */
+#view .cw-mons{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+#view .cw-mon small{white-space:nowrap}

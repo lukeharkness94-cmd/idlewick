@@ -515,3 +515,9 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   are listed on Home and a chosen one leads on to the next or back (owner: "makes sense for these to be visible ... it
   wasn't easy to get back"). Deaths: a biped or giant crumples instead of falling like a plank, and the stage waits for a
   slow death to land. Edited in place in AGENTS.md sections 2, 3 and 5.
+- 29 Nov 2026: one lettering (owner: "get rid of all of the lettering choices in settings - there should be only one
+  option!"). The Lettering card, picker and setting are gone; Terminal, Classic, Storybook, Adventurer and Original are
+  dropped from old saves. Replaces the 28 Nov rule that kept them in Settings. Edited in place in AGENTS.md section 2.
+- 29 Nov 2026: no backdrop choice (owner: "remove the two background options too - use the live backgrounds from each
+  town/skill etc"). The page shows the current town's scene, a skill's workplace or the fight's area; Starlit hills and
+  Twilight forest are no longer a setting. Edited in place in AGENTS.md section 2.

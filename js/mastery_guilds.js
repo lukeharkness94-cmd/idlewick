@@ -82,7 +82,7 @@ UI.V.mastery=()=>{
  if(mode==='ranks')return head+mastery0();
  const keys=Object.keys(D.MASTERY_GUILDS),sk=keys.includes(UI.tab.guildSkill)?UI.tab.guildSkill:keys.find(k=>Q.guildState(k)==='invited')||keys[0];UI.tab.guildSkill=sk;
  const G=D.MASTERY_GUILDS[sk],state=Q.guildState(sk),member=['member','specialist'].includes(state),q=D.QM[member?G.specialist:G.init],status=Q.questState(q),level=Q.lvl(sk),eligible=Q.skillUnlocked(sk)&&level>=99;
- const labels={locked:'Level 99',invited:'Invitation',member:'Member',specialist:'Specialist'};
+ const labels={locked:'Lv 99',invited:'Invitation',member:'Member',specialist:'Specialist'};
  const rows=keys.map(k=>{const g=D.MASTERY_GUILDS[k],s=Q.guildState(k);return `<button class="guild-row ${k===sk?'on':''}" data-do="guildselect" data-a="${k}" aria-pressed="${k===sk}">${Q.artImage('skill',k,32,'',D.SK[k].name)}<span><b>${esc(g.name)}</b><small>${esc(D.SK[k].name)} guild</small></span><small>${labels[s]}</small></button>`;}).join('');
  const next=state==='specialist'?`<button class="btn primary" data-do="guildwear" data-a="${sk}">${S().title==='guild:'+sk?'Title worn':'Wear “'+esc(G.title)+'”'}</button>`:eligible&&status!=='locked'?`<button class="btn primary" data-do="guildquest" data-a="${q.id}">${{new:member?'Read the specialist pursuit':'Read the invitation',active:'Continue the challenge',ready:'Return to '+esc(G.master),done:'Read your story'}[status]}</button>`:eligible?`<button class="btn" data-do="go" data-a="map">Open the map</button>`:'';
  const req=state==='locked'?`<p class="guild-gate">Guild admission: <b>${esc(D.SK[sk].name)} 99</b> · you: ${level}</p>`:status==='locked'?`<div class="guild-gate">${Q.questBlockers(q).map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:'';

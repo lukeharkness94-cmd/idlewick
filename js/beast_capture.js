@@ -148,7 +148,7 @@ const src0 = Q.eggSource; if (src0) Q.eggSource = id => { const p = D.PET[id] ||
 const odds0 = Q.petOdds;
 if (odds0) Q.petOdds = id => { const p = D.PET[id], s = (p && p.src) || {}, spec = (D.BEAST_SPECIES || {})[id];
   if (spec) { const pool = Q.eggPool(), n = Math.max(1, pool.length), here = pool.includes(id);
-    return { where: here ? `Lucky find · any skill or fight (one of ${n} eggs)` : `Lucky find · from Hero ${spec.hero} in ${D.TOWN[spec.town].name}`, luck: true, p: here ? D.EGG_DROP.action / n : 0, per: 'action', tries: 0, go: 'beastmastery', kill: D.EGG_DROP.kill / n }; }
+    return { where: here ? `Lucky find · one of ${n}` : `Lucky find · from Hero ${spec.hero} in ${D.TOWN[spec.town].name}`, luck: true, p: here ? D.EGG_DROP.action / n : 0, per: 'action', tries: 0, go: 'beastmastery', kill: D.EGG_DROP.kill / n }; }
   if (s.type === 'capture') { const m = myth(s.myth), open = m && Q.lvl('beastmastery') >= m.bl;
     return { where: `Capture · Beastmastery ${m ? m.bl : '?'}${open ? '' : ' (not yet)'}`, p: open ? Q.captureChance(m.id) : 0, per: 'try', tries: rec().tries[s.myth] || 0, unit: 'tries', go: 'beastmastery' }; }
   return odds0(id); };

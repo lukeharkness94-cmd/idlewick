@@ -129,13 +129,15 @@ dated line to the history file.
   at their real growth stage on the ground line, the first two animals in your pens in the pasture behind the plot at
   their real size, and, while anything grows, the hero hoeing between the rows
   (`SPEC.hoe`, driven through `DQ.farmWork` by the strike clock when no activity stage is in view); nothing growing,
-  no hero. Not shown on phones (`tests/farm-scene.cjs`). The page backdrop (`js/backdrop.js`) is Starlit hills or Twilight forest; combat shows
+  no hero. Not shown on phones (`tests/farm-scene.cjs`). The page backdrop (`js/backdrop.js`, owner 29 Nov: no backdrop setting) is the live scene for where you are: the
+  current town's own top-down scene (`DQ.sceneUrl`, as restored), a skill page's workplace; combat shows
   the area's own scene (two per region, keyed like `saltmere:1`); a new area needs a recipe there.
 - **One theme: dark** (owner, 28 Nov: "I only want the dark theme"). There is no light theme, theme setting, picker or
   shortcut; `DQ.applyTheme` always sets `data-theme="dark"` and drops an old save's choice. Don't add theme variants.
 - **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now honey oak and parchment with storybook shapes; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
-  Lettering (owner, 28 Nov; the title screen too, 29 Nov): the default is pixel labels in Jersey 15 and every sentence you read in Vollkorn (18.5px body), desktop and phone alike; Terminal (Jersey 15 + VT323), Classic
-  (Cinzel + Alegreya Sans), Storybook, Adventurer and Original stay in Settings. Labels take the pixel face Jersey 15
+  Lettering (owner, 28 Nov; the title screen too, 29 Nov): one lettering only (owner, 29 Nov: "get rid of all of the lettering choices in settings - there should be only one
+  option!"; js/lettering.js drops an old save's choice, no setting or picker): pixel labels in Jersey 15 and every
+  sentence you read in Vollkorn (18.5px body), desktop and phone alike. Labels take the pixel face Jersey 15
   (owner, 28 Nov: "use those examples i've given as well to decide if we need to use a different font ... choose
   something else"; picked over Silkscreen, Jersey 10, Pixelify Sans, Micro 5, Handjet, DotGothic16 and VT323 for its
   mid-width, slightly narrow letters like the reference GUI, light strokes and a 5 that never reads as S; one regular
@@ -146,7 +148,7 @@ dated line to the history file.
   400 with faux bold off (Lettering by weight, end of css/hearthside.css); weight stays only on count figures (`.mono`,
   Vollkorn semibold) and a word stressed inside a sentence (600); Silkscreen bold is gone. Sentences (quest stories,
   letters, conversations, tooltips, descriptions, guides, captions) are Vollkorn (owner, 28 Nov: "the pixel font is a
-  little hard to read", then "volkorn"; Terminal in Settings keeps VT323, scaled 128% in fonts.css). Counts and figures
+  little hard to read", then "volkorn"). Counts and figures
   (`.mono`: 0 / 5, stack counts, coins) are Vollkorn semibold with even-width numbers (`--f-count`, at least 15px), and
   names in narrow tiles (abilities, food) are Vollkorn so they show whole, never cut to "…". The rail is 212px on
   desktop. A quest ready to hand in carries a wax seal. Use the `--f-display/--f-body/--f-ui/--f-mono` variables, never

@@ -38,7 +38,7 @@ const i=U.homeSections.indexOf(journey0);if(i>=0)U.homeSections[i]=U.journeyPane
 const home0 = U.V.overview, activity0 = U.V.activity;
 const homeRate = () => {
  const act = Q.act;
- if (!act) return S().lastPlannedStop || 'No activity running';
+ if (!act) return S().lastPlannedStop || 'Nothing running';
  const skill = Q.actSkill(act), node = D.NODE[act.kind + ':' + act.id], recipe = act.kind === 'recipe' && D.RECIPES[act.id];
  const xp = (recipe || node)?.xp;
  const rate = xp && skill && act.kind !== 'thieve' && !recipe?.burn ? `${Q.fmt(xp * Q.xpMult(skill) * 3600000 / Q.actDur(act))} XP/hour estimated` : 'Earnings vary';

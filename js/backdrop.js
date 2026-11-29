@@ -1,5 +1,5 @@
 /* Backdrops: original pixel-art scenes drawn in code behind the whole game (no image files).
-   Outside combat the player's chosen backdrop shows (Settings: Starlit hills or Twilight forest). On the Combat page
+   Outside combat and the skill pages the town you are in shows (its own scene; no setting). On the Combat page
    the backdrop matches the area being fought in or previewed: every region has two scenes, one per hunting area.
    Each scene is a recipe (sky ramp, terrain layers, ground, particles) painted once at 480 × 270 and cached as a
    data URL; it is shown scaled with pixelated rendering under a theme wash so panels stay readable. */
@@ -78,7 +78,10 @@
   DQ.backdropKeys = () => Object.keys(R);
   DQ.backdropUrl = urlOf;
 
-  /* which scene: the fought or previewed area on Combat, otherwise the player's choice */
+  /* which scene (owner, 29 Nov 2026: "remove the two background options too - use the live backgrounds from each
+     town/skill etc"): the fought or previewed area on Combat, a skill's own workplace on its page (js/skill_backdrops.js),
+     and everywhere else the town you are in, its own top-down scene as it stands now (restorations, boats, crops:
+     DQ.sceneUrl, js/pixel_runtime.js). There is no backdrop setting; an old save's choice is dropped. */
   const combatKey = () => {
     const a = DQ.act && DQ.act.kind === 'fight' && DQ.act.area;
     if (a && R[a]) return a;
@@ -86,21 +89,17 @@
     if (area && R[area.id]) return area.id;
     const t = S().town; return R[t + ':0'] ? t + ':0' : null;
   };
+  const townUrl = t => { try { return DQ.sceneUrl ? DQ.sceneUrl(t) : null; } catch (e) { return null; } };
   let shown = '';
   const apply = () => {
-    if (!DQ.S || !DQ.S.settings) return;
-    const key = (UI.view === 'combat' && combatKey()) || DQ.skillBackdropKey?.(UI.view) || (S().settings.backdrop === 'forest' ? 'forest' : 'hills');
+    if (!DQ.S || !DQ.S.settings) return; delete S().settings.backdrop;
+    const fixed = (UI.view === 'combat' && combatKey()) || DQ.skillBackdropKey?.(UI.view);
+    const town = !fixed && townUrl(S().town), key = fixed || (town ? 'town:' + S().town : 'hills'), url = fixed || !town ? urlOf(key) : town;
     const root = document.documentElement; root.classList.add('has-backdrop'); root.dataset.backdrop = key;
-    if (key === shown) return; shown = key;
-    root.style.setProperty('--backdrop', `url('${urlOf(key)}')`);
+    if (url === shown) return; shown = url;
+    root.style.setProperty('--backdrop', `url('${url}')`);
   };
   DQ.applyBackdrop = apply;
   const render = UI.render; UI.render = fresh => { render(fresh); apply(); };
-  for (const ev of ['act', 'travel', 'settings']) DQ.on && DQ.on(ev, apply);
-
-  /* Settings: choose the everyday backdrop */
-  UI.DO.backdrop = k => { S().settings.backdrop = k === 'forest' ? 'forest' : 'hills'; apply(); UI.render(false); };
-  const settings0 = UI.V.settings;
-  if (settings0) UI.V.settings = () => { const cur = S().settings.backdrop === 'forest' ? 'forest' : 'hills';
-    return settings0() + `<section class="panel backdrop-pick"><div class="phead"><h2>Backdrop</h2><small>${DQ.skillBackdropKey?'Skills show their workplaces; Combat follows its area':'Combat shows the area you fight in'}</small></div><div class="bd-opts">${[['hills', 'Starlit hills'], ['forest', 'Twilight forest']].map(([k, n]) => `<button class="bd-opt ${cur === k ? 'on' : ''}" data-do="backdrop" data-a="${k}" aria-pressed="${cur === k}"><img src="${urlOf(k)}" width="240" height="135" alt=""><span>${n}</span></button>`).join('')}</div></section>`; };
+  for (const ev of ['act', 'travel', 'settings', 'project']) DQ.on && DQ.on(ev, apply);
 })();

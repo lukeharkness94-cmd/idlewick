@@ -6479,6 +6479,77 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
   #view .encounter-arena .side>.mono{white-space:nowrap;line-height:1.2;min-height:0}
   #view .encounter-arena .side>.nm{white-space:normal;height:43px;overflow:hidden}
 }
+
+/* ===== Text fit (owner, 29 Nov 2026: "Check everywhere where text might drop onto two lines and either make it smaller
+   or readjust the whole area to fit better. Also use visuals where they can be used instead of wording").
+   scripts/audit-wrap.cjs finds short labels that break onto a second line; each area is refitted here. ===== */
+/* quests: a wider list, and the state badge in the row's corner so the objective has the row's whole width */
+@media (min-width:861px){ .quest-journal-layout{grid-template-columns:minmax(300px,430px) minmax(0,1fr)} }
+.quest-journal-layout .qrow{position:relative;grid-template-columns:40px minmax(0,1fr)}
+.quest-journal-layout .qrow>.state{position:absolute;top:8px;right:8px}
+.quest-journal-layout .qrow .qr-t>b{padding-right:58px}
+.quest-journal-layout .qr-objective{overflow-wrap:normal}
+/* workers: the candidate takes the hiring board's width; level and wage read as pictures and numbers */
+#view .worker-board .cands{grid-template-columns:minmax(0,1fr)}
+#view .cand small .ic,#view .worker small .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+/* settings: two cards sharing one column */
+#view .settings-workspace>.settings-col{display:grid;gap:12px;align-content:start;min-width:0}
+#view .settings-workspace>.settings-col>.panel{margin:0;padding:14px;min-width:0}
+/* mastery guilds: a wider list so each guild's name keeps one line */
+@media (min-width:861px){ #view .guild-layout{grid-template-columns:380px minmax(0,1fr)} }
+/* collection: a lucky egg's two odds, each with its picture (a tool for any skilling action, a sword for a victory) */
+#view .col-o .col-odds{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:600 14px var(--f-ui);white-space:nowrap}
+#view .col-o .col-odds .ic{width:18px;height:18px}
+/* journal → story: one chapter a row on phones, so its name and line each fit */
+@media (max-width:860px){ #view .story-chapters{grid-template-columns:minmax(0,1fr)!important} #view .story-chapter b,#view .story-chapter small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} }
+/* museum wings on phones: name and count, then the bar and the wing's bonus */
+#view .mu-head h3,#view .mu-head .tag{white-space:nowrap}
+@media (max-width:860px){ #view .mu-head{grid-template-columns:minmax(0,1fr) auto} #view .mu-head .bar{grid-column:1} }
+/* trial tower header on phones: the name across the top, the standing below it */
+@media (max-width:860px){ #view .tc-header{flex-direction:column;align-items:stretch;gap:6px} #view .tc-standing{flex-direction:row;justify-content:space-between;align-items:center} #view .tc-standing .tag{white-space:nowrap} }
+/* worker beds on phones: the picture beside the words, the button across the bottom */
+@media (max-width:860px){ #view .worker-beds .wb-next{grid-template-columns:56px minmax(0,1fr)} #view .worker-beds .wb-next img{width:56px;height:auto} #view .worker-beds .wb-next>.btn{grid-column:1/-1;justify-self:stretch} }
+/* shop categories on phones: "Upgrades" under the pickaxe, so all three fit one line each */
+@media (max-width:860px){ #view .shop-categories .sc-long{display:none} }
+/* an activity's main button keeps its words on one line: it takes the row it needs and Queue moves under it */
+#view .activity-actions .task-primary{flex:1 1 auto;white-space:nowrap}
+#view .activity-actions{flex-wrap:wrap}
+/* short labels beside other things keep one line: also-worth-doing tags, the fighting-style label, standing */
+#view .also-goals li small,#view .hud-train .k,#view .village-standing>b,#view .towninfo b{white-space:nowrap}
+@media (max-width:860px){ #view .village-standing{grid-template-columns:auto minmax(0,1fr)} #view .village-standing>:not(b):not(.bar){grid-column:1/-1} }
+/* skills summary: wider cards so a level and its stat keep one line */
+#view .skill-summary .skl.skl{--packed-card-width:340px}
+/* tower: the cleared count and the prize's effect each keep their own line */
+#view .tc-standing>b{white-space:nowrap}
+#view .prize-fx{display:block;font-size:14px;color:var(--mute)}
+/* phones: the hiring button under the candidate; quest rows with a slimmer portrait and objective at 13px */
+@media (max-width:860px){
+  #view .cand{grid-template-columns:auto minmax(0,1fr)} #view .cand>.btn{grid-column:1/-1}
+  .quest-journal-layout .qrow{grid-template-columns:32px minmax(0,1fr);gap:6px}
+  .quest-journal-layout .qrow .qr-face{width:32px;height:32px}
+  .quest-journal-layout .qr-objective{font-size:13px}
+}
+/* what an item is for: the use keeps one line and its link moves under it when the row is narrow */
+#view .item-uses li{flex-wrap:wrap}
+#view .item-uses li>span:first-child{white-space:nowrap}
+/* combat abilities: the picture above the name, so every name keeps one line in the two-wide slots */
+:root.type-hearthside #view .ab-slots .ab-tile.ab-tile{grid-template-columns:minmax(0,1fr)!important;justify-items:center!important;text-align:center!important;row-gap:2px;padding:6px 4px}
+:root.type-hearthside #view .ab-slots .ab-tile.ab-tile>.ic{grid-row:auto!important;grid-column:1!important;width:26px;height:26px}
+:root.type-hearthside #view .ab-slots .ab-tile.ab-tile>b{grid-column:1!important;white-space:nowrap!important;font-size:15px!important;max-width:100%}
+/* the food panel's heading and total on one line */
+#view .combat-food .kit-head .k,#view .combat-food .phead :is(h2,h3,.k){white-space:nowrap}
+/* short windows: the abilities as a row of pictures (each name in its tooltip and label), so the column fits */
+@media (min-width:861px){
+  html:is(.short,.lw-1300) #view .combat-x.cw-reorg .combat-targets .ab-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+  :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile{padding:6px 2px;position:relative}
+  :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>.ic{width:28px;height:28px}
+}
+/* the fight's nameplates: the health reads as numbers beside its bar, so the name keeps more of the plate */
+@media (min-width:861px){ #view .combat-d .encounter-arena>.side>.nm{max-width:calc(var(--hud-w) - 120px)} }
+/* where to fight: each creature tile wide enough for its "Lv 40 · 26%" on one line */
+#view .cw-mons{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+#view .cw-mon small{white-space:nowrap}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -21028,10 +21099,12 @@ DQ.studyBar = (pct, full, tip) => `<i class="study-bar ${full ? 'full' : pct >= 
 const RECIPE_VERB = { cooking: 'Cook', smithing: 'Smith', crafting: 'Craft', herbalism: 'Brew', enchanting: 'Enchant', carpentry: 'Build', magic: 'Make', farming: 'Make' };
 DQ.mastVerb = (kind, id) => { if (kind === 'recipe') { const r = D.RECIPES[id]; if (r && /^smelt_/.test(r.id)) return 'Smelt'; return (r && RECIPE_VERB[r.skill]) || 'Make'; }
   return ({ fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Pick', crop: 'Harvest', animal: 'Collect', brew: 'Brew', sail: 'Sail', train: 'Set traps', fight: 'Defeat', drill: 'Practise' })[kind] || 'Do'; };
-DQ.mastNext = (kind, id) => { const m = DQ.mastInfo(kind, id), discovery = DQ.studyDiscovery?.(kind, id), v = DQ.mastVerb(kind, id);
+/* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Uses shown" is left to the
+   tooltip (DQ.mastTip, full) */
+DQ.mastNext = (kind, id, full) => { const m = DQ.mastInfo(kind, id), discovery = DQ.studyDiscovery?.(kind, id), v = DQ.mastVerb(kind, id);
   if (discovery) return `${v} ${DQ.fmt(discovery.left)} more · a recipe`;
-  return m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${DQ.entryPerk(kind, m.stars + 1)}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% double` : ''}`; };
-DQ.mastTip = (kind, id) => { const m = DQ.mastInfo(kind, id); return `Field guide ${m.next ? `${m.stars}/${STEPS.length}` : 'complete'} · ${DQ.mastNext(kind, id).replace(/^Complete · /, '')}`; };
+  return m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Uses shown · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% double` : ''}`; };
+DQ.mastTip = (kind, id) => { const m = DQ.mastInfo(kind, id); return `Field guide ${m.next ? `${m.stars}/${STEPS.length}` : 'complete'} · ${DQ.mastNext(kind, id, true).replace(/^Complete · /, '')}`; };
 DQ.mastBadge = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id); return DQ.studyBar(m.pct, !m.next); };
 DQ.mastLine = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id);
   /* a labelled line (owner, 22 Nov: make it obvious this is the field guide, and say what to do: "Catch 54 more") */
@@ -21184,7 +21257,7 @@ const B = UI.B = {
   count: (e, a) => set(e, fmtK(DQ.have(a))),
   ing: (e, a, b) => { const n = DQ.have(a); set(e, `${fmtK(n)}/${b}`); e.classList.toggle('bad', n < +b); },
   fhp: e => { if (DQ.fight) e.style.width = clamp(DQ.fight.hp / D.MON[DQ.fight.id].hp * 100, 0, 100) + '%'; },
-  fhptxt: e => { if (DQ.fight) set(e, `${Math.ceil(Math.max(0, DQ.fight.hp))} / ${D.MON[DQ.fight.id].hp} health`); },
+  fhptxt: e => { if (DQ.fight) set(e, `${Math.ceil(Math.max(0, DQ.fight.hp))} / ${D.MON[DQ.fight.id].hp}`); },
   qbar: (e, a, b) => { const q = D.QM[a], st = S().q[a]; e.style.width = clamp(DQ.objProg(q, st, +b) / q.obj[b].n * 100, 0, 100) + '%'; },
   qtxt: (e, a, b) => { const q = D.QM[a], st = S().q[a]; set(e, `${fmt(DQ.objProg(q, st, +b))} / ${fmt(q.obj[b].n)}`); },
   qall: (e, a) => { const q = D.QM[a], st = S().q[a]; let d = 0, t = 0; q.obj.forEach((o, i) => { d += Math.min(o.n, DQ.objProg(q, st, i)); t += o.n; }); e.style.width = (d / t * 100) + '%'; },
@@ -21437,7 +21510,7 @@ UI.V.combat = () => {
   const f = DQ.act && DQ.act.kind === 'fight' ? D.MON[DQ.act.id] : null, st = DQ.weaponStyle(), ps = DQ.pstats(), sty = S().style;
   const preview = DQ.combatFocus();
   const met = preview && (f || (S().beast.kills[preview.id] || 0) > 0), pname = preview ? (met ? preview.name : 'Unknown creature') : '';
-  const foe = preview ? `<div class="avatar foe-guide ${preview.boss ? 'boss' : ''}" id="av-foe" style="--c:${preview.col}" data-do="guide" data-a="${preview.id}" role="button" tabindex="0" aria-label="${esc(pname)}: open its field guide" data-tip="text:${esc(pname)} · open its field guide">${DQ.battleFoe ? DQ.battleFoe(preview,!!met) : DQ.monSprite(preview,192,met?'':'sil')}</div><div class="nm">${esc(pname)} <span class="lvchip">Lv ${preview.cl}</span></div><span class="bar hpb"><i ${f?'data-b="fhp"':'style="width:100%"'}></i></span><small class="mono" ${f?'data-b="fhptxt"':''}>${preview.hp} / ${preview.hp} health</small>`
+  const foe = preview ? `<div class="avatar foe-guide ${preview.boss ? 'boss' : ''}" id="av-foe" style="--c:${preview.col}" data-do="guide" data-a="${preview.id}" role="button" tabindex="0" aria-label="${esc(pname)}: open its field guide" data-tip="text:${esc(pname)} · open its field guide">${DQ.battleFoe ? DQ.battleFoe(preview,!!met) : DQ.monSprite(preview,192,met?'':'sil')}</div><div class="nm">${esc(pname)} <span class="lvchip">Lv ${preview.cl}</span></div><span class="bar hpb"><i ${f?'data-b="fhp"':'style="width:100%"'}></i></span><small class="mono" ${f?'data-b="fhptxt"':''}>${preview.hp} / ${preview.hp}</small>`
     : `<div class="avatar idle" id="av-foe" style="--c:#4a5a5e">?</div><div class="empty-foe">Choose a target to start fighting.</div>`;
   const cur = st === 'melee' && sty[st] === 'accurate' ? 'aggressive' : sty[st]; /* Melee is one skill now: the old Accurate focus reads as Offensive */
   const wname = S().equip.weapon ? D.ITEMS[S().equip.weapon].name : 'Bare hands';
@@ -21809,7 +21882,7 @@ UI.V.settings = () => {
   const digest = Object.entries(DQ.digestCategories).map(([id, label]) => `<button class="tog ${s.digest?.[id] !== false ? 'on' : ''}" data-do="digestsetting" data-a="${id}" aria-pressed="${s.digest?.[id] !== false}"><span class="sw"></span><span><b>${label}</b></span></button>`).join('');
   return `<div class="setgrid"><section class="panel"><div class="phead"><h2>Audio</h2></div><div class="stack">${tog('muted', 'Mute everything', 'Shortcut: M')}${slider('masterVol', 'Master volume')}${tog('sfx', 'Sound effects')}${slider('vol', 'Effects volume')}${tog('music', 'Ambient music', 'A slow, generated score that changes with each town')}${slider('musicVol', 'Music volume')}${tog('ambience', 'Nature ambience', 'Wind, birds, water and fire for each region')}${slider('ambVol', 'Ambience volume')}
       <div><div class="k" style="margin-bottom:6px">Task sounds</div><div class="seg">${[['off', 'Off'], ['calm', 'Calm'], ['varied', 'Varied']].map(([k, n]) => `<button class="${s.taskSounds === k ? 'on' : ''}" data-do="tasksound" data-a="${k}">${n}</button>`).join('')}</div><small class="dim">Controls how often finished tasks make a sound. Sounds are always varied so they do not repeat exactly.</small></div></div></section>
-    <section class="panel"><div class="phead"><h2>Interface</h2></div><div class="stack">${tog('notify', 'Important alerts')}${tog('unlockReveals', 'Celebrate new systems in a popup', 'New skills and systems are always in the bell.')}${tog('tips', 'Tooltips')}${tog('reduceFx', 'Reduce effects', 'Turns off click ripples, particles and bouncy animations')}
+    <section class="panel"><div class="phead"><h2>Interface</h2></div><div class="stack">${tog('notify', 'Important alerts')}${tog('unlockReveals', 'Celebrate new systems in a popup', 'They always wait in the bell.')}${tog('tips', 'Tooltips')}${tog('reduceFx', 'Reduce effects', 'Turns off click ripples, particles and bouncy animations')}
       <div class="digest-settings"><h3>Recent activity digest</h3><div class="stack tight">${digest}</div></div>
       <label class="nameedit"><span class="k">Hero name</span><input id="heroname" data-in="name" maxlength="20" value="${esc(S().name)}"></label></div></section>
     <section class="panel"><div class="phead"><h2>Gameplay</h2></div><div class="stack">${tog('autoEat', 'Eat automatically in combat', `Eats at ${s.eatAt}% health. Change it on the Combat page.`)}<p class="sm dim">You can close the game at any time. Your current task, your crops, animals and workers keep going while you are away, and you get a summary when you come back. ${DQ.offlinePolicy()}</p></div></section>
@@ -23069,7 +23142,7 @@ UI.V.hirelings = () => {
     const made = Object.entries(w.made).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id, n]) => `<span class="rw" style="--c:${D.ITEMS[id].col}">${ico(D.ITEMS[id].ic)}${fmtK(n)}</span>`).join('');
     const status = w.unpaid ? '<span class="bad">Unpaid, not working</span>' : w.skill === 'farming' ? (w.task ? 'Tending your farm' : 'Waiting for orders') : node ? `Working: ${node.name} (${D.TOWN[node.town].name})` : 'Idle, pick a job below';
     return `<section class="panel worker" data-b="wk:${w.id}" style="--c:${sk.col}"><div class="wk-h"><span class="w-ic">${(DQ.workerArt && DQ.workerArt(w.skill)) || ico(w.skill)}</span><div><b>${esc(w.name)}</b><small>${sk.name} hand · level <span class="wlv mono">${L}</span> · ${tr[0]}: ${tr[3]}</small></div><button class="linkbtn" data-do="dismiss" data-a="${w.id}">Dismiss</button></div>
-      <span class="bar pbar"><i></i></span><small class="dim">${status} · wage ${DQ.workerWage(w).toFixed(1)} coins/min</small>
+      <span class="bar pbar"><i></i></span><small class="dim">${status} · <span data-tip="text:Wage: ${DQ.workerWage(w).toFixed(1)} coins a minute">${ico('coin')}${DQ.workerWage(w).toFixed(1)}/min</span></small>
       ${w.skill === 'farming' ? `<div class="btnrow"><button class="btn sm ${w.task ? '' : 'primary'}" data-do="assign" data-a="${w.id}" data-b="${w.task ? '' : 'farm'}">${w.task ? 'Stop tending' : 'Start tending the farm'}</button></div><small class="dim">Harvests and replants ripe crops and collects from your animals.</small>` : `<label class="page-picker" for="worker-task">Job${UI.choiceButtons(`<select id="worker-task" data-in="worker-task" data-a="${w.id}"><option value="" ${w.task ? '' : 'selected'}>Rest</option>${opts}</select>`)}</label>`}
       ${made ? `<div class="rws"><span class="k">Sent to bank</span>${made}</div>` : ''}</section>`;
   }).join('');
@@ -23077,7 +23150,7 @@ UI.V.hirelings = () => {
   const candidate = S().hire.cands[selectedCandidate];
   const candidateSkill = candidate && D.SK[candidate.skill], trait = candidate && D.HIRE_TRAITS.find(t => t[0] === candidate.trait);
   const canHire = candidate && S().coins >= candidate.fee && ws.length < slots;
-  const cands = candidate ? `<div class="cand" style="--c:${candidateSkill.col}"><span class="w-ic">${ico(candidate.skill)}</span><div><b>${esc(candidate.name)}</b><small>${candidateSkill.name} · level ${candidate.lvl}</small><small>${trait[0]}: ${trait[3]}</small><small class="mono">${candidate.wage} coins/min</small></div><button class="btn sm ${canHire ? 'primary' : ''}" data-do="hire" data-a="${selectedCandidate}" ${canHire ? '' : 'disabled'}>Hire · ${fmt(candidate.fee)}</button></div>` : '<p>No candidates right now.</p>';
+  const cands = candidate ? `<div class="cand" style="--c:${candidateSkill.col}"><span class="w-ic">${ico(candidate.skill)}</span><div><b>${esc(candidate.name)}</b><small data-tip="text:${candidateSkill.name} level ${candidate.lvl}">Lv ${candidate.lvl}</small><small><b>${trait[0]}</b> · ${trait[3]}</small><small class="mono" data-tip="text:Wage: ${candidate.wage} coins a minute">${ico('coin')}${candidate.wage}/min</small></div><button class="btn sm ${canHire ? 'primary' : ''}" data-do="hire" data-a="${selectedCandidate}" ${canHire ? '' : 'disabled'}>Hire · ${fmt(candidate.fee)}</button></div>` : '<p>No candidates right now.</p>';
   const free = GT() - S().hire.at >= 600000;
   const hiring = UI.tab.workersView === 'hire' || !ws.length;
   return `<section class="panel shophead"><div><span class="k">Workers</span><h2>${ws.length} of ${slots} bed${slots > 1 ? 's' : ''} filled</h2><small class="dim">Items go to your bank · wages paid per minute</small></div></section>
@@ -24181,6 +24254,9 @@ UI.markNow = () => { const n = $('#nowcard .now'); if (n) n.classList.toggle('he
    placeholder (Part C Task 26: a preview names a real reward or says nothing), so callers drop the clause on '' */
 UI.unlockShort = nx => { if (!nx) return ''; const all = String(nx.what).split(/, (?![^()]*\))/), perks = all.filter(x => /\(.+\)$/.test(x) && !/^Technique:/.test(x));
   return perks.join(' · '); };
+/* the same as a stat line only, for tight rows (text fit, 29 Nov 2026): "Deep pockets I (+1% coins)" reads "+1% coins";
+   the perk's name goes in the tooltip (UI.unlockShort) */
+UI.unlockStat = nx => UI.unlockShort(nx).split(' · ').map(x => (x.match(/\(([^()]+)\)$/) || [, x])[1]).join(' · ');
 UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk]; if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', ') } : null; };
 // Stable progression order: starter activities, early making, then linked and regional unlocks.
 const dockOrder=['fishing','woodcutting','cooking','mining','farming','crafting','smithing','hunting','carpentry','beastmastery','exploration','thieving','research','herbalism','magic','enchanting','sailing'];
@@ -24307,7 +24383,7 @@ UI.V.overview = () => {
 };
 const skillSummaryRows = skills => skills.map(skill => {
   const locked = !DQ.skillUnlocked(skill.id);
-  return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx ? `<small class="sk-next">Lv ${nx.lvl}${UI.unlockShort(nx) ? ` · ${esc(UI.unlockShort(nx))}` : ''}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
+  return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx ? `<small class="sk-next"${UI.unlockShort(nx) ? ` data-tip="text:${esc(UI.unlockShort(nx))}"` : ''}>Lv ${nx.lvl}${UI.unlockStat(nx) ? ` · ${esc(UI.unlockStat(nx))}` : ''}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
 }).join('');
 UI.V.skillsummary = () => {
   const open = D.SKILLS.filter(skill => DQ.skillUnlocked(skill.id));
@@ -24594,7 +24670,7 @@ UI.toolsPanel = () => {
   const rows = D.TOOLS.map(([k, sk, ic, label]) => {
     const t = DQ.toolTier(sk), own = t ? D.ITEMS[`tool_${k}_${t}`] : null, next = D.ITEMS[`tool_${k}_${D.TOOL_ORDER.find(n=>n>t)}`] || null, open = DQ.skillUnlocked(sk), pct = +(D.TOOL_SPEED[t]*100).toFixed(1);
     return `<div class="toolrow ${open ? '' : 'locked'}" style="--c:${D.SK[sk].col}"><span class="ti">${ico(ic)}</span><div class="tb"><b>${own ? own.name : `No ${label.toLowerCase()}`}</b>
-      <small>${D.SK[sk].name}${open ? ` ${DQ.lvl(sk)}` : ' (locked)'} · ${t ? `${pct}% faster` : 'normal speed'}</small><span class="pips" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span></div>
+      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? `Lv ${DQ.lvl(sk)}` : `${ico('lock')}Locked`} · ${t ? `+${pct}% speed` : 'base speed'}</small><span class="pips" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span></div>
       ${next ? `<button class="btn sm" data-do="go" data-a="shop" data-tip="text:${esc(next.name)}: ${fmt(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)} coins. Opens the shop.">Upgrade ${(p => DQ.fmtK ? DQ.fmtK(p) : fmt(p))(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)}</button>` : '<span class="max">Best</span>'}</div>`;
   }).join('');
   return `<section data-reference="true" class="panel toolsp" id="inventory-tools"><h3>Gathering tools</h3><div class="toolrows">${rows}</div></section>`;
@@ -25459,7 +25535,7 @@ UI.V.balance = () => {
     <p class="sm dim">Based on your current levels, tools and research.</p>
     <div class="btnrow wrap"><span class="rw">Playing <b class="mono">${hours(ts.play)}</b></span><span class="rw">Away <b class="mono">${hours(ts.away)}</b></span><span class="rw">Coins per hour <b class="mono">${fmt(Math.max(0, DQ.coinRate() * 3600000))}</b></span><span class="rw">XP per hour <b class="mono">${fmt(D.SKILLS.reduce((a, x) => a + DQ.xpRate(x.id), 0) * 3600000)}</b></span></div></section>
   <section class="panel"><div class="phead"><h2>Best gathering task, per skill</h2></div><div class="tblwrap"><table class="baltab"><thead><tr><th>Skill</th><th>Lv</th><th>Best task</th><th>XP / h</th><th>Coins / h</th><th>Next level</th><th>+5 levels</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="dim">No gathering skills yet.</td></tr>'}</tbody></table></div></section>
-  <div class="setgrid"><section class="panel"><div class="phead"><h2>When you reached each Hero level</h2><small>Your real play time</small></div><div class="tblwrap"><table class="baltab"><tbody>${marks || '<tr><td class="dim">Play a little to fill this in.</td></tr>'}</tbody></table></div></section>
+  <div class="setgrid"><section class="panel"><div class="phead"><h2>Hero level timeline</h2><small>Your real play time</small></div><div class="tblwrap"><table class="baltab"><tbody>${marks || '<tr><td class="dim">Play a little to fill this in.</td></tr>'}</tbody></table></div></section>
   <section class="panel"><div class="phead"><h2>Unlock schedule</h2><small>Hero level needed</small></div><div class="tblwrap"><table class="baltab"><tbody>${unl.map(([n, l]) => `<tr><td>${n}</td><td class="mono">Hero ${l}</td><td class="mono">${t.adv && t.adv[l] != null ? hours(t.adv[l]) : st.playtime ? '' : ''}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="panel"><div class="phead"><h2>First times</h2><small>When you first did each thing</small></div><div class="tblwrap"><table class="baltab"><tbody>${first || '<tr><td class="dim">Nothing yet.</td></tr>'}</tbody></table></div></section></div>`;
 };
@@ -27529,9 +27605,9 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   const dashHas = sel => !!document.querySelector('#view .combat-dashboard ' + sel);
   /* how long your food lasts against this creature (a dry-run forecast with your gear); opens the food plan */
   const foodPill = (heal, tight) => { let e = null; try { e = DQ.expedition && DQ.expedition(); } catch (x) { e = null; }
-    if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:Plan food for a longer trip">! No food</button>`;
-    if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60">✓ Food ${tight ? heal + ' hp' : heal + ' health'}</button>`;
-    const low = e.minutes < 30; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts ≈ ${esc(DQ.expeditionSpan(e.minutes))} vs ${esc(DQ.monName(e.m))} · click to plan">${low ? '!' : '✓'} Food ${tight ? '' : 'lasts '}≈ ${esc(DQ.expeditionSpan(e.minutes))}</button>`; };
+    if (!heal) return `<button class="rl-i warn" data-do="planfood" data-a="60" data-tip="text:No food packed · plan food for a longer trip">! ${ico('food')} None</button>`;
+    if (!e || e.unknown) return `<button class="rl-i ok" data-do="planfood" data-a="60" data-tip="text:Food heals ${heal} health in all">✓ ${ico('food')} ${heal} hp</button>`;
+    const low = e.minutes < 30; return `<button class="rl-i ${low ? 'warn' : 'ok'}" data-do="planfood" data-a="60" data-tip="text:Food lasts ≈ ${esc(DQ.expeditionSpan(e.minutes))} vs ${esc(DQ.monName(e.m))} · click to plan">${low ? '!' : '✓'} ${ico('food')} ≈ ${esc(DQ.expeditionSpan(e.minutes))}</button>`; };
   /* ---------- Layout E (Dec 2026, from the player: "the combat screen looks poor again"). One header bar names what you
      are fighting or looking at, with its danger, your food and gear, the reference buttons and the one main button
      (Explore, Retreat or Challenge). Under it the fight, on a calm backdrop of the area itself, and under that three
@@ -27551,7 +27627,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
       : tm && (tm.boss || tm.mini || tm.tower) ? (DQ.combatLvl() >= ((tm.boss || tm.mini).req || 0) ? `<button class="btn primary cx-go" data-do="act" data-a="fight" data-b="${tm.id}">Challenge</button>` : `<button class="btn cx-go" disabled>Combat ${(tm.boss || tm.mini).req}</button>`)
       : area ? `<button class="btn primary cx-go" data-do="huntarea" data-a="${area.id}">Explore ${esc(area.name)}</button>` : '';
     return `<div class="ready-line cx-head tone-${tone || 'none'}"><div class="arena-ctl cx-title">${tm ? `<small>${where}</small><b>${esc(nm)}</b>${tm ? `<span class="lvchip">Lv ${tm.cl}</span>` : ''}` : `<b>${nm}</b>`}</div>
-      <div class="cx-chips">${d ? `<span class="rl-i ${tone}" data-tip="text:${esc(d.why || d.label)}">${tone === 'ok' ? '✓' : '!'} ${esc(d.label)}</span>` : ''}${foodPill(heal, false)}<button class="rl-i ${worn < 4 ? 'warn' : 'ok'}" data-do="combatgear" data-tip="text:Equipment: view and change your equipped gear here" aria-label="Equipment ${worn} of ${slots.length} worn">${S().equip.weapon?DQ.itemIco(D.ITEMS[S().equip.weapon]):ico('bag')} <span class="cx-eq-word">Equipment </span>${worn}/${slots.length}</button></div>
+      <div class="cx-chips">${d ? `<span class="rl-i ${tone}" data-tip="text:${esc(d.label)}: ${esc(d.why || '')}" aria-label="${esc(d.label)}">${tone === 'ok' ? '✓' : '!'} ${ico('skull')} ${esc(d.label.replace(/ danger$/, ''))}</span>` : ''}${foodPill(heal, false)}<button class="rl-i ${worn < 4 ? 'warn' : 'ok'}" data-do="combatgear" data-tip="text:Equipment: view and change your equipped gear here" aria-label="Equipment ${worn} of ${slots.length} worn">${S().equip.weapon?DQ.itemIco(D.ITEMS[S().equip.weapon]):ico('bag')} ${worn}/${slots.length}</button></div>
       <div class="cx-tools">${tm ? `<button class="btn sm" data-do="guide" data-a="${tm.id}">${ico('book')}Guide</button>` : ''}${dashHas(byKey('prep').from) ? `<button class="btn sm" data-do="combatmore" data-a="prep">${ico('info')}Details</button>` : ''}${dashHas(byKey('loot').from) ? `<button class="btn sm" data-do="combatmore" data-a="loot">${ico('pouch')}Loot</button>` : ''}</div>${go}</div>`;
   };
   UI.updateCombatHeader=()=>{const el=document.querySelector('#view .ready-line');if(el)el.outerHTML=header();};
@@ -32630,7 +32706,7 @@ UI.V.showcase = () => {
     ${group('Hero: three faces', faces + kitted)}
     ${group('The hero at work (side-on, the work rig draws the arms and tool)', side)}
     ${group('Animation', anim)}
-    ${group('Creatures: one of each family', families)}
+    ${group('One creature per family', families)}
     ${group('Bosses (64 × 64)', bosses)}
     ${group('Mini-bosses (64 × 64)', minis)}
     ${group('Items (inventory size)', items + named)}
@@ -32646,7 +32722,7 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
 </script>
 <script>
 /* Backdrops: original pixel-art scenes drawn in code behind the whole game (no image files).
-   Outside combat the player's chosen backdrop shows (Settings: Starlit hills or Twilight forest). On the Combat page
+   Outside combat and the skill pages the town you are in shows (its own scene; no setting). On the Combat page
    the backdrop matches the area being fought in or previewed: every region has two scenes, one per hunting area.
    Each scene is a recipe (sky ramp, terrain layers, ground, particles) painted once at 480 × 270 and cached as a
    data URL; it is shown scaled with pixelated rendering under a theme wash so panels stay readable. */
@@ -32725,7 +32801,10 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
   DQ.backdropKeys = () => Object.keys(R);
   DQ.backdropUrl = urlOf;
 
-  /* which scene: the fought or previewed area on Combat, otherwise the player's choice */
+  /* which scene (owner, 29 Nov 2026: "remove the two background options too - use the live backgrounds from each
+     town/skill etc"): the fought or previewed area on Combat, a skill's own workplace on its page (js/skill_backdrops.js),
+     and everywhere else the town you are in, its own top-down scene as it stands now (restorations, boats, crops:
+     DQ.sceneUrl, js/pixel_runtime.js). There is no backdrop setting; an old save's choice is dropped. */
   const combatKey = () => {
     const a = DQ.act && DQ.act.kind === 'fight' && DQ.act.area;
     if (a && R[a]) return a;
@@ -32733,23 +32812,19 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
     if (area && R[area.id]) return area.id;
     const t = S().town; return R[t + ':0'] ? t + ':0' : null;
   };
+  const townUrl = t => { try { return DQ.sceneUrl ? DQ.sceneUrl(t) : null; } catch (e) { return null; } };
   let shown = '';
   const apply = () => {
-    if (!DQ.S || !DQ.S.settings) return;
-    const key = (UI.view === 'combat' && combatKey()) || DQ.skillBackdropKey?.(UI.view) || (S().settings.backdrop === 'forest' ? 'forest' : 'hills');
+    if (!DQ.S || !DQ.S.settings) return; delete S().settings.backdrop;
+    const fixed = (UI.view === 'combat' && combatKey()) || DQ.skillBackdropKey?.(UI.view);
+    const town = !fixed && townUrl(S().town), key = fixed || (town ? 'town:' + S().town : 'hills'), url = fixed || !town ? urlOf(key) : town;
     const root = document.documentElement; root.classList.add('has-backdrop'); root.dataset.backdrop = key;
-    if (key === shown) return; shown = key;
-    root.style.setProperty('--backdrop', `url('${urlOf(key)}')`);
+    if (url === shown) return; shown = url;
+    root.style.setProperty('--backdrop', `url('${url}')`);
   };
   DQ.applyBackdrop = apply;
   const render = UI.render; UI.render = fresh => { render(fresh); apply(); };
-  for (const ev of ['act', 'travel', 'settings']) DQ.on && DQ.on(ev, apply);
-
-  /* Settings: choose the everyday backdrop */
-  UI.DO.backdrop = k => { S().settings.backdrop = k === 'forest' ? 'forest' : 'hills'; apply(); UI.render(false); };
-  const settings0 = UI.V.settings;
-  if (settings0) UI.V.settings = () => { const cur = S().settings.backdrop === 'forest' ? 'forest' : 'hills';
-    return settings0() + `<section class="panel backdrop-pick"><div class="phead"><h2>Backdrop</h2><small>${DQ.skillBackdropKey?'Skills show their workplaces; Combat follows its area':'Combat shows the area you fight in'}</small></div><div class="bd-opts">${[['hills', 'Starlit hills'], ['forest', 'Twilight forest']].map(([k, n]) => `<button class="bd-opt ${cur === k ? 'on' : ''}" data-do="backdrop" data-a="${k}" aria-pressed="${cur === k}"><img src="${urlOf(k)}" width="240" height="135" alt=""><span>${n}</span></button>`).join('')}</div></section>`; };
+  for (const ev of ['act', 'travel', 'settings', 'project']) DQ.on && DQ.on(ev, apply);
 })();
 
 </script>
@@ -32912,22 +32987,18 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
 
 </script>
 <script>
-/* Lettering: Hearthside, the default, is pixel lettering (owner, 28 Nov 2026: pixel labels and headings, Jersey 15 since the 28 Nov materials change; the
-   sentences you read are Alegreya Sans on every screen, owner 28 Nov 2026: "the pixel font is a little hard to read"). Classic keeps the old
-   Cinzel + Alegreya Sans; Storybook, Adventurer and Original remain. The old separate Pixel choice is the default now.
-   All fonts are local and embedded by the standalone packager. */
+/* Lettering: one lettering for the whole game (owner, 29 Nov 2026: "get rid of all of the lettering choices in settings -
+   there should be only one option!"). Pixel labels and headings in Jersey 15, the sentences you read in Vollkorn
+   (css/fonts.css, css/hearthside.css). There is no lettering setting, picker or Settings card; an old save's choice
+   (Terminal, Classic, Storybook, Adventurer, Original, Pixel) is dropped on load. All fonts are local and embedded by the
+   standalone packager. */
 (() => {
 const DQ = window.DQ, UI = DQ.ui, root = document.documentElement;
-const OPTS = [['hearthside', 'Pixel', 'Jersey 15 + Vollkorn'], ['terminal', 'Terminal', 'Jersey 15 + VT323'], ['classic', 'Classic', 'Cinzel + Alegreya Sans'], ['storybook', 'Storybook', 'Cinzel + Alegreya'], ['adventurer', 'Adventurer', 'MedievalSharp + Alegreya'], ['original', 'Original', 'Alegreya Sans']];
-const apply = () => { const st = DQ.S && DQ.S.settings; if (st && st.lettering === 'pixel') st.lettering = 'hearthside'; const v = (st && st.lettering) || 'hearthside';
-  /* Classic is the Hearthside layout in its old book faces */
-  OPTS.forEach(([k]) => root.classList.toggle('type-' + k, k === v || (k === 'hearthside' && (v === 'classic' || v === 'terminal')))); root.classList.remove('type-pixel'); };
+const OLD = ['terminal', 'classic', 'storybook', 'adventurer', 'original', 'pixel'];
+const apply = () => { const st = DQ.S && DQ.S.settings; if (st) st.lettering = 'hearthside';
+  root.classList.add('type-hearthside'); for (const k of OLD) root.classList.remove('type-' + k); };
 DQ.applyLettering = apply; apply();
-UI.DO.lettering = v => { if (!OPTS.some(o => o[0] === v)) return; DQ.S.settings.lettering = v; apply(); DQ.save && DQ.save(); UI.render(false); };
-const settings0 = UI.V.settings;
-if (settings0) UI.V.settings = () => { const cur = (DQ.S.settings.lettering) || 'hearthside';
-  return settings0() + `<section class="panel lettering-set"><div class="phead"><h2>Lettering</h2><small>The game's fonts</small></div><div class="letter-opts">${OPTS.map(([k, n, f]) => `<button class="letter-opt type-sample-${k} ${cur === k ? 'on' : ''}" data-do="lettering" data-a="${k}" aria-pressed="${cur === k}"><b>${n}</b><span>The road to Willowbrook</span><small>${f}</small></button>`).join('')}</div></section>`; };
-/* the saved choice arrives with the save: apply it whenever the game renders */
+/* the save arrives after this file runs: settle its lettering whenever the game renders */
 const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a); };
 })();
 
@@ -33987,7 +34058,7 @@ Q.usesOf = id => {
   const tech = (D.TECHS || []).find(t => t.cost && t.cost[id] && !(Q.techDone && Q.techDone(t.id)) && (!t.req || t.req.every(r => Q.techDone(r))));
   if (tech) out.push({ k: 'research', text: `Needed for ${tech.name.replace(/ (I|II|III|IV)$/, '')} research (${fmt(Math.min(held(id), tech.cost[id]))}/${fmt(tech.cost[id])})`, go: { do: 'go', a: 'research', label: 'Scholarship' } });
   /* 4 the next boat you could build */
-  const boat = (D.BOATS || []).find(([bid]) => !Q.have(bid)); if (boat) { const r = D.RECIPES['build_' + boat[0].slice(5)]; if (r && r.in[id]) out.push({ k: 'boat', text: `Makes your next boat: the ${boat[1].toLowerCase()} (${fmt(Math.min(held(id), r.in[id]))}/${fmt(r.in[id])})`, go: { do: 'go', a: 'carpentry', label: 'Carpentry' } }); }
+  const boat = (D.BOATS || []).find(([bid]) => !Q.have(bid)); if (boat) { const r = D.RECIPES['build_' + boat[0].slice(5)]; if (r && r.in[id]) out.push({ k: 'boat', text: `Next boat: the ${boat[1].toLowerCase()} (${fmt(Math.min(held(id), r.in[id]))}/${fmt(r.in[id])})`, go: { do: 'go', a: 'carpentry', label: 'Carpentry' } }); }
   /* 5 a recipe you can already make with it */
   if (out.length < 3) { const r = Object.values(D.RECIPES).filter(r => r.in && r.in[id] && r.skill !== 'carpentry' && Q.skillUnlocked(r.skill) && Q.recipeLvlOk(r) && Q.recipeDiscovered(r)).sort((a, b) => b.lvl - a.lvl)[0];
     if (r) { const o = Object.keys(r.out)[0]; out.push({ k: 'recipe', text: `${{ cooking: 'Cooks into', smithing: 'Smelts or smiths into', crafting: 'Crafts into' }[r.skill] || 'Makes'} ${D.ITEMS[o] ? D.ITEMS[o].name.toLowerCase() : o}`, go: { do: 'go', a: D.SK[r.skill].page || r.skill, label: D.SK[r.skill].name } }); } }
@@ -34430,7 +34501,7 @@ Q.petOdds = id => { const p = D.PET[id], s = p.src || {}, spec = (D.BEAST_SPECIE
   if (s.type === 'harvest') return { where: 'Farming', p: s.chance, per: 'harvest', tries: S().stats.harvest || 0, unit: 'harvests', go: 'farming' };
   if (s.type === 'boss') return { where: D.MON[s.mon].name, p: s.chance, per: 'victory', tries: S().beast.kills[s.mon] || 0, unit: 'victories', go: 'combat' };
   if (s.type === 'shop') return { where: `Shop · ${D.TOWN[s.town].name}`, price: s.price, go: 'bestiary' };
-  if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${DQ.monName ? DQ.monName(m) : m.name} · ${D.TOWN[m.town].name}, or wooden traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
+  if (s.type === 'hunt') { const m = D.MON[s.mon]; return { where: `${(n => n === 'Unknown creature' ? '' : n + ' · ')(DQ.monName ? DQ.monName(m) : m.name)}${D.TOWN[m.town].name} or traps`, p: Math.max(.008, .05 - m.cl * .00035), per: 'defeat', tries: S().beast.kills[m.id] || 0, unit: 'defeated', go: 'combat' }; }
   if (spec) return { where: `Trapper · Hero ${spec.hero}`, trap: true, tracks: (S().pets.tracks || {})[id] || 0, go: 'beastmastery' };
   return { where: 'Unknown' }; };
 const meter = (tries, p) => { const exp = Math.max(1, Math.round(1 / p)), pct = Math.min(100, Math.round(tries / exp * 100)); return `<span class="col-meter ${tries > exp ? 'over' : ''}"><span class="bar"><i style="width:${pct}%"></i></span></span>`; };
@@ -34438,9 +34509,9 @@ const petRow = p => { const own = S().pets.owned[p.id], egg = Q.eggOf && Q.eggOf
   const art = own ? Q.petSprite(p, 48) : `<span class="${egg ? 'egg-wobble' : 'col-unk'}">${Q.eggImg ? Q.eggImg(p.id, 48) : ''}</span>`;
   const state = own ? `<span class="tag ok">✓ ${own.caught ? 'Caught' : 'Hatched'}</span>` : egg ? `<span class="tag warn">In the hatchery · <span data-beast-due="${egg.due}">${Q.fmtTime(Math.max(0, egg.due - Date.now()))}</span></span>` : '';
   /* a lucky-find egg (beast_capture.js) has two odds, per action and per fight; a capture shows its chance per try */
-  const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `${oneIn(o.p)} per action · ${oneIn(o.kill)} per fight` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% per try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
+  const odds = o.price ? `${fmt(o.price)} coins` : o.luck ? (o.p ? `<span class="col-odds" data-tip="text:${oneIn(o.p)} per skilling action">${Q.ico('hammer')}${oneIn(o.p)}</span><span class="col-odds" data-tip="text:${oneIn(o.kill)} per victory or catch">${Q.ico('sword')}${oneIn(o.kill)}</span>` : '') : o.per === 'try' && o.p ? `${Math.round(o.p * 100)}% per try` : o.trap ? `${o.tracks}/5 tracks` : o.p ? `${oneIn(o.p)} per ${o.per}` : '';
   const tries = !own && !egg && o.p && !o.luck ?`<small class="col-tries"><b class="mono">${fmt(o.tries)}</b> ${o.unit} so far${meter(o.tries, o.p)}</small>` : '';
-  return `<article class="col-row ${own ? 'got' : egg ? 'egg' : ''}" style="--c:${p.col}"><span class="col-art">${art}</span><div class="col-t"><b>${own ? esc(p.name) : esc(kind.name)}</b><small>${own ? esc(p.text) : esc(o.where)}</small></div><div class="col-o">${state || `<b>${odds}</b>`}${tries}</div></article>`; };
+  return `<article class="col-row ${own ? 'got' : egg ? 'egg' : ''}" style="--c:${p.col}"><span class="col-art">${art}</span><div class="col-t"><b>${own ? esc(p.name) : esc(kind.name)}</b><small>${own ? esc(p.text) : esc(o.where)}</small></div><div class="col-o">${state || (o.luck ? odds : `<b>${odds}</b>`)}${tries}</div></article>`; };
 const dropRows = () => { const out = [];
   for (const m of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower).sort((a, b) => a.cl - b.cl)) { const kills = S().beast.kills[m.id] || 0, met = kills > 0 || Q.combatLvl() >= (m.boss || m.mini).req;
     for (const [id, , p] of m.drops) { const it = D.ITEMS[id]; if (!it || p >= .2 || !(it.slot || it.unique || it.rare)) continue; const found = !!(S().beast.drops || {})[m.id + ':' + id];
@@ -34670,7 +34741,7 @@ UI.V.tower = () => { const town = S().town, T = (D.TOWERS || {})[town]; if (!T) 
   const tone = cl >= T.rec ? 'ok' : cl >= T.rec - 6 ? 'warn' : 'bad';
   const rows = T.floors.map((id, i) => { const m = D.MON[id], done = i < cleared, cur = i === cleared, top = i === T.floors.length - 1;
     return `<li class="tw-floor ${done ? 'done' : cur ? 'next' : 'later'} ${top ? 'top' : ''}"><span class="tw-n">${done ? '✓' : i + 1}</span><span class="tw-art">${Q.monSprite(m, 48, done || cur ? '' : 'sil')}</span><div><b>${done || cur ? esc(m.name) : '???'}</b><small>Lv ${m.cl}${top ? ' · boss' : ''}</small></div>${cur ? `<button class="btn primary" data-do="towerfight" data-a="${id}">${fighting && Q.act.id === id ? 'Fighting…' : top ? 'Challenge' : 'Climb'}</button>` : done ? `<button class="btn sm" data-do="towerfight" data-a="${id}">Again</button>` : ''}</li>`; }).reverse().join('');
-  return `<div class="tower-page"><section class="panel tw-main"><div class="phead"><div><span class="k">Trial tower · ${esc(D.TOWN[town].name)}</span><h2>${esc(T.name)}</h2></div><span class="tag ${tone}" data-tip="text:Optional. Recommended Combat ${T.rec}; yours is ${cl}.">Combat ${T.rec} · you ${cl}</span></div><ol class="tw-ladder">${rows}</ol><p class="hint">Optional · progress is kept</p></section>
+  return `<div class="tower-page"><section class="panel tw-main"><div class="phead"><div><span class="k">Trial tower · ${esc(D.TOWN[town].name)}</span><h2>${esc(T.name)}</h2></div><span class="tag ${tone}" data-tip="text:Optional. Recommended Combat ${T.rec}; yours is ${cl}.">${DQ.ico('sword')} ${T.rec} · you ${cl}</span></div><ol class="tw-ladder">${rows}</ol><p class="hint">Optional · progress is kept</p></section>
     <aside class="panel tw-side"><span class="k">At the top</span><span class="tw-boss">${Q.monSprite(boss, 96, cleared >= T.floors.length - 1 ? '' : 'sil')}</span><h3>${cleared >= T.floors.length - 1 ? esc(boss.name) : '???'}</h3>
       <div class="tw-prize ${Q.towerDone(town) ? 'got' : ''}" data-tip="item:${T.prize}"><span class="activity-item-art" style="--art-size:48px">${Q.itemIco(prize)}</span><div><b>${esc(prize.name)}</b><small>${esc(prize.unique.text)}</small><small class="dim">${Q.towerDone(town) ? '✓ Won' : 'First victory'}</small></div></div>
       <div class="tw-all">${Object.values(D.TOWERS).map(x => `<span class="tw-dot ${Q.towerDone(x.town) ? 'on' : Q.towerFloor(x.town) ? 'part' : ''}" data-tip="text:${esc(D.TOWN[x.town].name)}: ${Q.towerFloor(x.town)}/${x.floors.length}"></span>`).join('')}</div></aside></div>`; };
@@ -34856,7 +34927,7 @@ if (UI && UI.skillHero) {
   UI.skillHero = (sk, extra = '') => {
     const h = hero0(sk, extra), i = h.lastIndexOf('</section>'), nx = UI.nextUnlock && UI.nextUnlock(sk), fl = (S().flourish || {})[sk] || 0;
     if (i < 0 || (!nx && !D.FLOURISH[sk])) return h;
-    const next = nx ? `<button class="sh-next-btn" data-do="perktrack" data-a="${sk}"><span class="sh-next-k">Next · Lv ${nx.lvl}</span>${(s => s ? ` <b>${DQ.esc(s)}</b>` : '')(UI.unlockShort ? UI.unlockShort(nx) : '')}</button>` : '';
+    const next = nx ? `<button class="sh-next-btn" data-do="perktrack" data-a="${sk}"${UI.unlockShort && UI.unlockShort(nx) ? ` data-tip="text:${DQ.esc(UI.unlockShort(nx))}"` : ''}><span class="sh-next-k">Next · Lv ${nx.lvl}</span>${(s => s ? ` <b>${DQ.esc(s)}</b>` : '')(UI.unlockStat ? UI.unlockStat(nx) : UI.unlockShort ? UI.unlockShort(nx) : '')}</button>` : '';
     const flo = D.FLOURISH[sk] ? `<span class="sh-flo" title="${DQ.esc(`Each action: ${(DQ.flourishChance(sk) * 100).toFixed(1)}% chance of “${D.FLOURISH[sk]}”, which repeats its XP and output`)}">✦ ${(DQ.flourishChance(sk) * 100).toFixed(1)}%${fl ? ` · ${DQ.fmt(fl)}` : ''}</span>` : '';
     return h.slice(0, i) + `<div class="sh-next">${next}${flo}</div>` + h.slice(i);
   };
@@ -35015,10 +35086,11 @@ UI.V.settings=()=>{
  const iface=get('Interface'),audio=get('Audio'),game=get('Gameplay'),save=get('Save data'),about=get('About');
  const name=take(iface,'.nameedit'),dev=take(about,'[data-do="devtog"]');
  const size=body(get('Interface size'));
- const backdrop=body(get('Backdrop'));
  const notation = `<div class="settings-field"><h3>Number notation</h3><div class="btnrow wrap">${[['default','Default'],['suffix','Suffix · 1.2k'],['scientific','Scientific · 1.2e3']].map(([id, label]) => `<button class="btn" data-do="numbernotation" data-a="${id}" aria-pressed="${(Q.S.settings.numberNotation || 'default') === id}">${label}</button>`).join('')}</div></div>`;
- const display=[card('Appearance',`<div class="settings-field"><h3>Interface size</h3>${size}<small class="dim">Size preference applies on desktop.</small></div><div class="settings-field"><h3>Backdrop</h3>${backdrop}</div>`),card('Lettering',body(get('Lettering'))+notation,'lettering-set'),card('Notifications & accessibility',body(iface))];
- if(Q.townLifeSettings)display.splice(1,0,card('Town life',Q.townLifeSettings()));
+ const display=[card('Appearance',`<div class="settings-field"><h3>Interface size</h3>${size}<small class="dim">Size preference applies on desktop.</small></div>${notation}`),card('Notifications & accessibility',body(iface))];
+ /* Appearance and Town life share one column, so Lettering and Notifications get room to keep their labels on one line
+    (text fit, 29 Nov 2026) */
+ if(Q.townLifeSettings)display[0]=`<div class="settings-col">${display[0]}${card('Town life',Q.townLifeSettings())}</div>`;
  const volume=take(audio,'[data-do="set"][data-a="muted"]')+['masterVol','vol','musicVol','ambVol'].map(k=>take(audio,`label:has([data-in="${k}"])`)).join('');
  const musicLabel=audio?.querySelector('[data-do="set"][data-a="music"] b');if(musicLabel)musicLabel.textContent='Music';
  const layers=['music','ambience','sfx'].map(k=>take(audio,`[data-do="set"][data-a="${k}"]`)).join('');
@@ -35216,7 +35288,7 @@ UI.V.tower=()=>{
  const creature=(mon,size,alive,cls='')=>`<span class="tc-creature ${alive?'tc-alive':''} ${cls}" style="--breath:${2.8+mon.tower.floor*.23}s;--phase:-${mon.tower.floor*.61}s">${alive?Q.monSprite(mon,size):Q.artImage('creature',mon.id,size,'sil','Unknown creature')}</span>`;
  const rows=T.floors.map((id,i)=>{const mon=D.MON[id],seen=i<=cleared,won=i<cleared,current=i===cleared;return `<li class="tw-floor ${won?'done':current?'next':'later'} ${i===T.floors.length-1?'top':''}"><button class="tc-room ${i===index?'selected':''}" data-do="towerselect" data-a="${id}" aria-pressed="${i===index}" aria-label="Floor ${i+1}: ${won?'cleared':current?'next encounter':'locked'}"><span class="tc-room-label"><b>${won?'✓ Cleared':current?'→ Next floor':ico('lock')+' Locked'}</b><small>Floor ${i+1}${i===T.floors.length-1?' · Summit':''}</small></span>${creature(mon,64,seen,'tc-room-creature')}<span class="tc-room-window" aria-hidden="true"></span></button></li>`;}).reverse().join('');
  const btn=known?`<button class="btn primary" data-do="towerfight" data-a="${m.id}">${fighting?'Return to fight':done?'Replay floor '+(index+1):index===T.floors.length-1?'Challenge the summit':'Enter floor '+(index+1)} ${ico('arrow')}</button>`:`<button class="btn primary" data-do="towerselect" data-a="${T.floors[next]}">Show next floor ${ico('arrow')}</button>`;
- return `<div class="tower-page tower-cutaway" style="--tower-material:${materials[town]}"><section class="panel tw-main"><header class="tc-header"><div><span class="k">Optional trial · ${esc(D.TOWN[town].name)}</span><h2>${esc(T.name)}</h2></div><div class="tc-standing"><b>${complete?'✓ Tower cleared':cleared+' / '+T.floors.length+' floors cleared'}</b><span class="tag ${tone}" data-tip="text:Recommended Combat ${T.rec}; yours is ${cl}. This is advice, not an entry requirement.">Combat ${T.rec} · you ${cl}</span></div></header><div class="tc-interior"><nav class="tc-building" aria-label="Tower floors"><div class="tc-roof" aria-hidden="true"></div><ol class="tc-rooms">${rows}</ol><div class="tc-foundation">${esc(D.TOWN[town].name)} below</div></nav><section class="tc-focus" aria-label="Selected encounter"><div class="tc-encounter"><span class="k">${done?'Cleared · replay available':known?'Your next encounter':'Keep climbing to discover'} · Floor ${index+1}</span>${creature(m,192,known,'tc-featured-creature')}<h3>${known?esc(m.name):'Unknown guardian'}</h3><small>${known?'Combat level '+m.cl:'Clear floor '+(cleared+1)+' to continue'}</small><p class="tc-flavour">${esc(flavour[town])}</p><div class="tc-preparation"><b>Before you climb</b><p>${esc(T.preparation||'Check your equipment and bring food.')}</p>${known&&index===T.floors.length-1&&T.threat?`<p class="sm dim">${esc(T.threat)}</p>`:''}</div><div class="tw-prize ${complete?'got':''}" data-tip="item:${T.prize}"><span class="activity-item-art" style="--art-size:64px">${Q.itemIco(prize)}</span><div><small>${complete?'✓ Reward earned':'Waiting at the top'}</small><b>${esc(prize.name)}</b><strong class="prize-property">${esc(prize.unique.name)} · ${esc(prize.unique.text)}</strong></div></div></div><div class="tc-action">${btn}<button class="btn" data-do="go" data-a="character">${ico('bag')}Equipment</button></div></section></div><footer class="tc-footer">Progress is kept · One floor at a time · Cleared floors can be replayed</footer></section></div>`;
+ return `<div class="tower-page tower-cutaway" style="--tower-material:${materials[town]}"><section class="panel tw-main"><header class="tc-header"><div><span class="k">Trial · ${esc(D.TOWN[town].name)}</span><h2>${esc(T.name)}</h2></div><div class="tc-standing"><b>${complete?'✓ Tower cleared':cleared+' / '+T.floors.length+' floors cleared'}</b><span class="tag ${tone}" data-tip="text:Recommended Combat ${T.rec}; yours is ${cl}. This is advice, not an entry requirement.">${DQ.ico('sword')} ${T.rec} · you ${cl}</span></div></header><div class="tc-interior"><nav class="tc-building" aria-label="Tower floors"><div class="tc-roof" aria-hidden="true"></div><ol class="tc-rooms">${rows}</ol><div class="tc-foundation">${esc(D.TOWN[town].name)} below</div></nav><section class="tc-focus" aria-label="Selected encounter"><div class="tc-encounter"><span class="k">${done?'Cleared · replay available':known?'Your next encounter':'Keep climbing to discover'} · Floor ${index+1}</span>${creature(m,192,known,'tc-featured-creature')}<h3>${known?esc(m.name):'Unknown guardian'}</h3><small>${known?'Combat level '+m.cl:'Clear floor '+(cleared+1)+' to continue'}</small><p class="tc-flavour">${esc(flavour[town])}</p><div class="tc-preparation"><b>Before you climb</b><p>${esc(T.preparation||'Check your equipment and bring food.')}</p>${known&&index===T.floors.length-1&&T.threat?`<p class="sm dim">${esc(T.threat)}</p>`:''}</div><div class="tw-prize ${complete?'got':''}" data-tip="item:${T.prize}"><span class="activity-item-art" style="--art-size:64px">${Q.itemIco(prize)}</span><div><small>${complete?'✓ Reward earned':'Waiting at the top'}</small><b>${esc(prize.name)}</b><strong class="prize-property">${esc(prize.unique.name)}</strong><small class="prize-fx">${esc(prize.unique.text)}</small></div></div></div><div class="tc-action">${btn}<button class="btn" data-do="go" data-a="character">${ico('bag')}Equipment</button></div></section></div><footer class="tc-footer">Progress is kept · One floor at a time · Cleared floors can be replayed</footer></section></div>`;
 };
 UI.DO.towerselect=id=>{const T=D.TOWERS[Q.S.town];if(!T?.floors.includes(id))return;UI.towerSelection={town:Q.S.town,id,cleared:Q.towerFloor(Q.S.town)};UI.render(false);};
 const fight0=UI.DO.towerfight;
@@ -35309,7 +35381,7 @@ UI.V.mastery=()=>{
  if(mode==='ranks')return head+mastery0();
  const keys=Object.keys(D.MASTERY_GUILDS),sk=keys.includes(UI.tab.guildSkill)?UI.tab.guildSkill:keys.find(k=>Q.guildState(k)==='invited')||keys[0];UI.tab.guildSkill=sk;
  const G=D.MASTERY_GUILDS[sk],state=Q.guildState(sk),member=['member','specialist'].includes(state),q=D.QM[member?G.specialist:G.init],status=Q.questState(q),level=Q.lvl(sk),eligible=Q.skillUnlocked(sk)&&level>=99;
- const labels={locked:'Level 99',invited:'Invitation',member:'Member',specialist:'Specialist'};
+ const labels={locked:'Lv 99',invited:'Invitation',member:'Member',specialist:'Specialist'};
  const rows=keys.map(k=>{const g=D.MASTERY_GUILDS[k],s=Q.guildState(k);return `<button class="guild-row ${k===sk?'on':''}" data-do="guildselect" data-a="${k}" aria-pressed="${k===sk}">${Q.artImage('skill',k,32,'',D.SK[k].name)}<span><b>${esc(g.name)}</b><small>${esc(D.SK[k].name)} guild</small></span><small>${labels[s]}</small></button>`;}).join('');
  const next=state==='specialist'?`<button class="btn primary" data-do="guildwear" data-a="${sk}">${S().title==='guild:'+sk?'Title worn':'Wear “'+esc(G.title)+'”'}</button>`:eligible&&status!=='locked'?`<button class="btn primary" data-do="guildquest" data-a="${q.id}">${{new:member?'Read the specialist pursuit':'Read the invitation',active:'Continue the challenge',ready:'Return to '+esc(G.master),done:'Read your story'}[status]}</button>`:eligible?`<button class="btn" data-do="go" data-a="map">Open the map</button>`:'';
  const req=state==='locked'?`<p class="guild-gate">Guild admission: <b>${esc(D.SK[sk].name)} 99</b> · you: ${level}</p>`:status==='locked'?`<div class="guild-gate">${Q.questBlockers(q).map(b=>`<p>${esc(b)}</p>`).join('')}</div>`:'';
@@ -35468,7 +35540,7 @@ UI.shopCategory=UI.shopCategory||'tools';UI.shopToolFamily='axe';
 UI.shopCatalogFilter=id=>{const it=D.ITEMS[id];return UI.shopCategory==='equipment'?it.type!=='tool'&&!!(it.slot||it.type==='ammo'):it.type!=='tool'&&!it.slot&&it.type!=='ammo'&&(!UI.shopSupplyFilter||UI.shopSupplyFilter(id));};
 UI.shopCardCost=id=>UI.money(Q.buyPrice(id))+`<span class="shop-mat-price">${Object.entries(Q.shopMaterialCost(id)).map(([k,n])=>`<span>${Q.itemDiscovered(k)?Q.itemIco(D.ITEMS[k]):ico('lock')}<b>${n}</b></span>`).join('')}</span>`;
 const tabs0=UI.shopTabs;
-UI.shopTabs=tab=>tabs0(tab)+`<nav class="shop-categories" aria-label="Shop categories">${[['tools','Skill upgrades','mining'],['equipment','Equipment','shield'],['supplies','Supplies','bag']].map(([id,label,ic])=>`<button class="btn ${tab==='buy'&&UI.shopCategory===id?'on':''}" data-do="shopcategory" data-a="${id}">${ico(ic)}<span>${label}</span>${id==='tools'?cues(families.flatMap(f=>f.ids)):''}</button>`).join('')}</nav>`;
+UI.shopTabs=tab=>tabs0(tab)+`<nav class="shop-categories" aria-label="Shop categories">${[['tools','Skill upgrades','mining'],['equipment','Equipment','shield'],['supplies','Supplies','bag']].map(([id,label,ic])=>`<button class="btn ${tab==='buy'&&UI.shopCategory===id?'on':''}" data-do="shopcategory" data-a="${id}">${ico(ic)}<span>${label.replace(/^Skill /,'<span class="sc-long">Skill </span>')}</span>${id==='tools'?cues(families.flatMap(f=>f.ids)):''}</button>`).join('')}</nav>`;
 UI.shopSkillExtraNav=()=>'';
 const familyNav=()=>`<nav class="tool-families" aria-label="Skill upgrades">${families.map(f=>`<button class="btn ${UI.shopTab==='buy'&&UI.shopCategory==='tools'&&f.key===UI.shopToolFamily?'on':''}" data-do="toolfamily" data-a="${f.key}" aria-pressed="${UI.shopTab==='buy'&&UI.shopCategory==='tools'&&f.key===UI.shopToolFamily}">${UI.activityIcon(f.sk)}<span>${esc(f.label)}</span>${cues(f.ids)}</button>`).join('')}${UI.shopSkillExtraNav()}</nav>`;
 const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
@@ -35600,7 +35672,7 @@ const studies=[
  {id:'field_mixtures',br:'alch',tier:1,name:'Field mixtures',desc:'Unlocks an alternative scent-blend batch using farm ingredients.',cost:{coins:150,crop_cabbage:4},mins:5,req:[],fx:{},evidence:['crop','potato',25]}
 ];
 for(const t of studies){D.TECHS.push(t);D.TECH[t.id]=t;}
-const techWhy=Q.techReason;Q.techReason=t=>techWhy(t)||(t.evidence&&Q.mastCount(t.evidence[0],t.evidence[1])<t.evidence[2]?`Guide evidence: ${Q.mastCount(t.evidence[0],t.evidence[1])}/${t.evidence[2]} ${t.evidence[1]} observations`:'');
+const techWhy=Q.techReason;Q.techReason=t=>techWhy(t)||(t.evidence&&Q.mastCount(t.evidence[0],t.evidence[1])<t.evidence[2]?`Field guide ${Q.mastCount(t.evidence[0],t.evidence[1])}/${t.evidence[2]} ${t.evidence[1]}`:'');
 const recipe={id:'blend_studied_scent',skill:'herbalism',lvl:20,in:{crop_potato:2,crop_cabbage:1},out:{trap_blend:3},name:'Studied scent blend',tab:'Field supplies',xp:55,t:4000,ev:'brew',cross:true,study:'field_mixtures'};D.RECIPES[recipe.id]=recipe;D.RLIST.herbalism.push(recipe);
 // Optional discoveries reuse the current side-quest journal and its exact objective routes.
 const request={id:'wren_field_notes',town:'willowbrook',adv:4,req:'first_steps',main:false,name:'A map worth following',giver:'Elder Wren',spoken:true,blurb:'My old map puts the pond where Mabel’s kitchen is standing. Would you survey the village for me? Make a batch of runes while you’re gathering the supplies, too. The little marks on those stones remind me of the symbols on the map. Yours will probably be more accurate.',thanks:'There we are. A pond beside the reeds, a kitchen beside Mabel, and nobody has to get wet looking for lunch. Keep the chart, pet. You did the walking.',obj:[{ev:'craft',key:'rune',n:1,label:'Make one batch of runes'},{ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Willowbrook'}],reward:{coins:120,items:{bread:4}}};D.QUESTS.push(request);D.QM[request.id]=request;
@@ -35761,7 +35833,7 @@ const i=U.homeSections.indexOf(journey0);if(i>=0)U.homeSections[i]=U.journeyPane
 const home0 = U.V.overview, activity0 = U.V.activity;
 const homeRate = () => {
  const act = Q.act;
- if (!act) return S().lastPlannedStop || 'No activity running';
+ if (!act) return S().lastPlannedStop || 'Nothing running';
  const skill = Q.actSkill(act), node = D.NODE[act.kind + ':' + act.id], recipe = act.kind === 'recipe' && D.RECIPES[act.id];
  const xp = (recipe || node)?.xp;
  const rate = xp && skill && act.kind !== 'thieve' && !recipe?.burn ? `${Q.fmt(xp * Q.xpMult(skill) * 3600000 / Q.actDur(act))} XP/hour estimated` : 'Earnings vary';
@@ -36028,8 +36100,8 @@ const v0 = UI.V.tools;
 UI.V.tools = () => {
   const a = (S().smithGear || {}).anvil || 0, h = (S().smithGear || {}).hammer || 0, ranks = S().skillUpgrades || {};
   const row = (art, name, line, sk) => `<div class="toolrow" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${esc(name)}</b><small>${esc(line)}</small></div><button class="btn sm" data-do="skillupgrades" data-a="${sk}">Upgrade</button></div>`;
-  const smith = [a ? row(UI.activityIcon('smithing'), Q.smithGearName('anvil', a), `+${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster Smithing`, 'smithing') : row(UI.activityIcon('smithing'), 'No anvil upgrade', 'Smithing · normal speed', 'smithing'),
-    h ? row(UI.activityIcon('smithing'), Q.smithGearName('hammer', h), `+${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two`, 'smithing') : row(UI.activityIcon('smithing'), 'No hammer upgrade', 'Smithing · one piece at a time', 'smithing')];
+  const smith = [a ? row(UI.activityIcon('smithing'), Q.smithGearName('anvil', a), `+${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster Smithing`, 'smithing') : row(UI.activityIcon('smithing'), 'No anvil upgrade', 'Base speed', 'smithing'),
+    h ? row(UI.activityIcon('smithing'), Q.smithGearName('hammer', h), `+${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two`, 'smithing') : row(UI.activityIcon('smithing'), 'No hammer upgrade', 'One piece a make', 'smithing')];
   const others = Object.entries(ranks).filter(([sk, r]) => r > 0 && D.SK[sk] && D.SKILL_COMMISSIONS && D.SKILL_COMMISSIONS[sk] && sk !== 'smithing').map(([sk, r]) => row(UI.activityIcon(sk), `${D.SKILL_COMMISSIONS[sk].name} ${r}`, `+${r * 3}% ${D.SK[sk].name} XP`, sk));
   return v0() + `<section class="panel toolsp workshop-tools"><h3>Workshop</h3><p class="hint">Upgrades for making things. Bought in the shop under each skill.</p><div class="toolrows">${smith.join('')}${others.join('')}</div></section>`;
 };
@@ -38548,7 +38620,7 @@ const windowHtml = () => {
   const wtabs = ground && DQ.skillUnlocked('hunting') ? `<div class="cw-tabs"><button type="button" class="btn sm" data-do="huntground" data-tip="text:Hunt animals on the Hunting page">${ico('paw')}Hunting ground</button></div>` : '';
   if (UI.cwTab === 'hunt' && ground) return `<div class="cw-window cw-window-hunt" role="region" aria-label="Hunting ground"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your Hunting level ${DQ.huntLevel ? DQ.huntLevel() : DQ.lvl('hunting')}</small>${wtabs}</div><div class="cw-areas">${huntCard(ground)}</div></div>`;
   const cards = areas.map(a => { const odds = DQ.encounterOdds(a), lv = odds.map(x => x.monster.cl), lo = Math.min(...lv), hi = Math.max(...lv);
-    return `<article class="cw-area"><div class="cw-area-h"><div><b>${esc(a.name)}</b><small class="${tone(lo, hi)}">Combat ${lo}–${hi} recommended</small></div><button type="button" class="btn primary" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button></div><div class="cw-mons">${odds.map(x => monTile(x, qt)).join('')}</div></article>`; }).join('');
+    return `<article class="cw-area"><div class="cw-area-h"><div><b>${esc(a.name)}</b><small class="${tone(lo, hi)}" data-tip="text:Recommended combat level ${lo}–${hi}" aria-label="Recommended combat level ${lo} to ${hi}">${ico('sword')} ${lo}–${hi}</small></div><button type="button" class="btn primary" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button></div><div class="cw-mons">${odds.map(x => monTile(x, qt)).join('')}</div></article>`; }).join('');
   const route = routedFight(), needsSupply = !!(DQ.openingCombatNeed?.() || DQ.fightSupplyNeed());
   const quest = route ? routedFightHtml(route) : qm ? `<button type="button" class="cw-quest" data-do="huntquest" data-a="${qt}" ${needsSupply && !(DQ.isAnimal?.(qt) && DQ.skillUnlocked('hunting')) ? 'disabled' : ''}>${DQ.monSprite(qm, 32)}<span><small>Quest${qm.mini ? ' · challenge' : ''}</small><b>${esc(qm.name)}</b></span></button>` : '';
   return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your combat level ${DQ.combatLvl()}</small>${quest}${wtabs}</div>${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div></div>`;
@@ -39277,7 +39349,7 @@ const src0 = Q.eggSource; if (src0) Q.eggSource = id => { const p = D.PET[id] ||
 const odds0 = Q.petOdds;
 if (odds0) Q.petOdds = id => { const p = D.PET[id], s = (p && p.src) || {}, spec = (D.BEAST_SPECIES || {})[id];
   if (spec) { const pool = Q.eggPool(), n = Math.max(1, pool.length), here = pool.includes(id);
-    return { where: here ? `Lucky find · any skill or fight (one of ${n} eggs)` : `Lucky find · from Hero ${spec.hero} in ${D.TOWN[spec.town].name}`, luck: true, p: here ? D.EGG_DROP.action / n : 0, per: 'action', tries: 0, go: 'beastmastery', kill: D.EGG_DROP.kill / n }; }
+    return { where: here ? `Lucky find · one of ${n}` : `Lucky find · from Hero ${spec.hero} in ${D.TOWN[spec.town].name}`, luck: true, p: here ? D.EGG_DROP.action / n : 0, per: 'action', tries: 0, go: 'beastmastery', kill: D.EGG_DROP.kill / n }; }
   if (s.type === 'capture') { const m = myth(s.myth), open = m && Q.lvl('beastmastery') >= m.bl;
     return { where: `Capture · Beastmastery ${m ? m.bl : '?'}${open ? '' : ' (not yet)'}`, p: open ? Q.captureChance(m.id) : 0, per: 'try', tries: rec().tries[s.myth] || 0, unit: 'tries', go: 'beastmastery' }; }
   return odds0(id); };
@@ -42814,7 +42886,7 @@ const settings0 = UI.V.settings;
 UI.V.settings = (...a) => {
   const h = settings0(...a); if (UI.tab.settingsPanel !== 'display') return h;
   const on = S().settings.quillCursor !== false;
-  const tog = `<button class="tog ${on ? 'on' : ''}" data-do="quillcursor" aria-pressed="${on}"><span class="sw"></span><span><b>Pixel pointer</b><small>${finePointer() ? 'A pixel pointing hand for the mouse pointer' : 'For a mouse or trackpad; touch screens keep their own'}</small></span></button>`;
+  const tog = `<button class="tog ${on ? 'on' : ''}" data-do="quillcursor" aria-pressed="${on}"><span class="sw"></span><span><b>Pixel pointer</b><small>${finePointer() ? 'A pixel hand for the mouse' : 'For a mouse or trackpad; touch screens keep their own'}</small></span></button>`;
   /* into the Notifications & accessibility card, beside Reduce effects */
   const i = h.indexOf('<h2>Notifications &amp; accessibility</h2>') >= 0 ? h.indexOf('<h2>Notifications &amp; accessibility</h2>') : h.indexOf('<h2>Notifications & accessibility</h2>');
   if (i < 0) return h;

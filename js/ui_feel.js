@@ -208,7 +208,7 @@ const settings0 = UI.V.settings;
 UI.V.settings = (...a) => {
   const h = settings0(...a); if (UI.tab.settingsPanel !== 'display') return h;
   const on = S().settings.quillCursor !== false;
-  const tog = `<button class="tog ${on ? 'on' : ''}" data-do="quillcursor" aria-pressed="${on}"><span class="sw"></span><span><b>Pixel pointer</b><small>${finePointer() ? 'A pixel pointing hand for the mouse pointer' : 'For a mouse or trackpad; touch screens keep their own'}</small></span></button>`;
+  const tog = `<button class="tog ${on ? 'on' : ''}" data-do="quillcursor" aria-pressed="${on}"><span class="sw"></span><span><b>Pixel pointer</b><small>${finePointer() ? 'A pixel hand for the mouse' : 'For a mouse or trackpad; touch screens keep their own'}</small></span></button>`;
   /* into the Notifications & accessibility card, beside Reduce effects */
   const i = h.indexOf('<h2>Notifications &amp; accessibility</h2>') >= 0 ? h.indexOf('<h2>Notifications &amp; accessibility</h2>') : h.indexOf('<h2>Notifications & accessibility</h2>');
   if (i < 0) return h;
