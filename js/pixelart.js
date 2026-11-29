@@ -143,14 +143,15 @@ const dusk = c => { if (!c || !c.getContext) return c; const x = c.getContext('2
   for (let i = 0; i < q.length; i += 4) { q[i] = duskLut[q[i]] + DUSK.tint[0] * DUSK.tm; q[i + 1] = duskLut[q[i + 1]] + DUSK.tint[1] * DUSK.tm; q[i + 2] = duskLut[q[i + 2]] + DUSK.tint[2] * DUSK.tm; }
   x.putImageData(d, 0, 0); return c; };
 const hires = c => { if (!c || Math.max(c.width, c.height) > 64) return c; let o = c; for (let k = 1; k < HIRES; k *= 2) o = scale2x(o); return o; };
-/* the drawing's own outline in each small sprite (its opaque box, in sprite px): what js/real_scale.js reads to stand a
-   beast at its real height on the ground line, without waiting for the picture to load */
+/* the drawing's own outline in each creature-sized sprite (its opaque box, in sprite px): what js/real_scale.js reads to
+   stand a beast at its real height on the ground line, without waiting for the picture to load. The canvas is kept and
+   read the first time someone asks, so drawing never pays for it */
 const boxes = new Map();
 const boxOfCanvas = c => { try { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
   return x1 < 0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, cw: w, ch: h }; } catch (e) { return null; } };
-const url = (key, make, o) => { if (cache.has(key)) return cache.get(key); const s = make(); let u = null; if (s) { const c = toCanvas(s, o), up = hires(c); u = up.toDataURL(); if (up !== c) logical.set(u, [c.width, c.height]); if (c.width <= 64 && c.height <= 64 && !boxes.has(u)) boxes.set(u, boxOfCanvas(c)); } cache.set(key, u); return u; };
-const boxOf = u => boxes.get(u) || null;
+const url = (key, make, o) => { if (cache.has(key)) return cache.get(key); const s = make(); let u = null; if (s) { const c = toCanvas(s, o), up = hires(c); u = up.toDataURL(); if (up !== c) logical.set(u, [c.width, c.height]); if (c.width <= 64 && c.height >= 20 && c.height <= 64 && !boxes.has(u)) boxes.set(u, c); } cache.set(key, u); return u; };
+const boxOf = u => { let b = boxes.get(u); if (b && b.getContext) { b = boxOfCanvas(b); boxes.set(u, b); } return b || null; }; /* read on first ask, never while drawing */
 /* an <img> at a whole-number scale; size is the target box, the sprite is scaled by the largest integer that fits */
 const img = (u, w, h, box, cls = '', alt = '') => { const k = Math.max(1, Math.floor(Math.min(box / w, box / h))); return `<img class="pxa ${cls}" src="${u}" width="${w * k}" height="${h * k}" alt="${alt.replace(/"/g, '&quot;')}" draggable="false">`; };
 const logicalOf = u => logical.get(u) || null;
