@@ -118,7 +118,7 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Mark alertness | undefined | Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another. |
+| 10 | Mark alertness | the skill's own | Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another. |
 | 20 | Night shift and patrols | weather/hour | Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3. |
 | 30 | Tool choice | method | Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3. |
 | 40 | Busy markets | spot event | A crowd gathers: double coins for a few lifts and a small gift. |
@@ -133,7 +133,7 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Soil and compost | undefined | Each plot has its own soil. Compost made from burnt food or old bones enriches the poorest plot; rich soil gives extra crops at harvest and is used up a little each time. |
+| 10 | Soil and compost | the skill's own | Each plot has its own soil. Compost made from burnt food or old bones enriches the poorest plot; rich soil gives extra crops at harvest and is used up a little each time. |
 | 20 | Rain and sun | weather/hour | Each crop harvests best in one weather or at one hour: +15% double harvest and rare finds ×3 then. |
 | 30 | Crop rotation | method | Crop rotation: +6% double harvest, −10% XP. |
 | 40 | Prize crops | quality | A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). |
@@ -163,7 +163,7 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Seasoning | undefined | Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often. |
+| 10 | Seasoning | the skill's own | Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often. |
 | 20 | Masterwork dishes | quality | 1% of dishes are masterworks: one extra. |
 | 30 | Slow simmer | method | Slow simmer: −15% speed, +15% XP, masterworks ×2. |
 | 40 | Preserves | method | Preserving batch: −10% speed, +8% double dishes, −10% XP. |

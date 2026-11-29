@@ -690,8 +690,10 @@ dated line to the history file.
   records, commissions and bounties from met townsfolk (atomic, 20-minute swap; fighting styles' in the combat
   header's Bounties), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
-  the museum's Rare finds wing. Nothing runs in forecasts. The +1% perks stay until they fold into the steps
-  (`tests/depth.cjs`).
+  the museum's Rare finds wing. Each skill's additions are its own (owner: "every skill's new additions to feel unique
+  to the skill"): the craft's names, pictures and words, and mechanics of its own where the design calls for them
+  (catches weighed, shoring that can give way, wary marks, soil and compost per plot, seasoning). Nothing runs in
+  forecasts. The +1% perks stay until they fold into the steps (`tests/depth.cjs`).
 
 ## 6. Tests to know
 
