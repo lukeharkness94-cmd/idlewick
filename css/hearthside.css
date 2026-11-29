@@ -1906,15 +1906,27 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-own small{font-size:13px;color:var(--mute)}
 .dp-own.on{color:var(--brass-hi,#f4d69e)}
 .dp-own .btn{min-height:28px;padding:2px 10px;font-size:13px}
-/* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page */
-.skillhero .depth.in-hero{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
-.skillhero .depth.in-hero .dp-ladder{flex:1 1 360px}
-.skillhero .depth.in-hero .dp-nextline,.skillhero .depth.in-hero .dp-mline{flex:0 1 auto}
-.skillhero .depth.in-hero .dp-live{flex:1 1 320px}
+/* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page, so the page below keeps its room */
+.skillhero .depth.in-hero{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;padding:4px 8px}
+.skillhero .depth.in-hero .dp-ladder{flex:0 1 520px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"k steps all"}
+.skillhero .depth.in-hero .dp-nextline,.skillhero .depth.in-hero .dp-order.dim{display:none}
+.skillhero .depth.in-hero .dp-methods{flex:0 1 auto}
+.skillhero .depth.in-hero .dp-mline{flex:0 1 auto}
+.skillhero .depth.in-hero .dp-live{flex:1 1 300px}
+.skillhero .depth.in-hero .dp-live:not(:has(*)){display:none}
+html.lw-1300 .skillhero .depth.in-hero .dp-mline,html.lw-1600 .skillhero .depth.in-hero .dp-mline,html.short .skillhero .depth.in-hero .dp-mline{display:none}
 /* the farm: beside the section tabs */
 .dp-farm{margin:6px 0 4px}
 .dp-farm .depth{margin:0}
-@media (min-width:861px){.dp-farm .depth{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px 14px}.dp-farm .depth>*{flex:1 1 300px}}
+/* on desktop the farm's block sits under the fields (js/depth.js moves it there), so the farm scene keeps its height */
+@media (min-width:861px){
+  .estate-land>.dp-farm{flex:none;margin:8px 0 0}
+  .dp-farm .depth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;margin:0;padding:6px 8px}
+  .dp-farm .depth>.dp-ladder{grid-column:1}
+  .dp-farm .depth>.dp-methods{grid-column:2;grid-row:1}
+  .dp-farm .depth>.dp-nextline,.dp-farm .depth>.dp-mline{grid-column:1}
+  .dp-farm .depth>.dp-bits,.dp-farm .depth>.dp-live,.dp-farm .depth>.dp-own{grid-column:2}
+}
 /* the pop-up with every step */
 .dp-pop{display:flex;flex-direction:column;gap:10px}
 .dp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -1932,3 +1944,5 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-cskill h3{display:flex;align-items:center;gap:6px;margin:0;font:400 16px var(--f-ui)}
 .dp-cskill .ic{width:16px;height:16px}
 @media (max-width:860px){.dp-st{height:26px}}
+/* the farm on a phone fits one screen: the ladder's line and its Steps button (methods and orders are in the pop-up) */
+@media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px;margin:0}.dp-farm .depth>:not(.dp-ladder),.dp-farm .dp-steps{display:none}.dp-farm .dp-ladder{grid-template-areas:"k all"}}

@@ -6649,15 +6649,27 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-own small{font-size:13px;color:var(--mute)}
 .dp-own.on{color:var(--brass-hi,#f4d69e)}
 .dp-own .btn{min-height:28px;padding:2px 10px;font-size:13px}
-/* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page */
-.skillhero .depth.in-hero{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
-.skillhero .depth.in-hero .dp-ladder{flex:1 1 360px}
-.skillhero .depth.in-hero .dp-nextline,.skillhero .depth.in-hero .dp-mline{flex:0 1 auto}
-.skillhero .depth.in-hero .dp-live{flex:1 1 320px}
+/* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page, so the page below keeps its room */
+.skillhero .depth.in-hero{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;padding:4px 8px}
+.skillhero .depth.in-hero .dp-ladder{flex:0 1 520px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"k steps all"}
+.skillhero .depth.in-hero .dp-nextline,.skillhero .depth.in-hero .dp-order.dim{display:none}
+.skillhero .depth.in-hero .dp-methods{flex:0 1 auto}
+.skillhero .depth.in-hero .dp-mline{flex:0 1 auto}
+.skillhero .depth.in-hero .dp-live{flex:1 1 300px}
+.skillhero .depth.in-hero .dp-live:not(:has(*)){display:none}
+html.lw-1300 .skillhero .depth.in-hero .dp-mline,html.lw-1600 .skillhero .depth.in-hero .dp-mline,html.short .skillhero .depth.in-hero .dp-mline{display:none}
 /* the farm: beside the section tabs */
 .dp-farm{margin:6px 0 4px}
 .dp-farm .depth{margin:0}
-@media (min-width:861px){.dp-farm .depth{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px 14px}.dp-farm .depth>*{flex:1 1 300px}}
+/* on desktop the farm's block sits under the fields (js/depth.js moves it there), so the farm scene keeps its height */
+@media (min-width:861px){
+  .estate-land>.dp-farm{flex:none;margin:8px 0 0}
+  .dp-farm .depth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;margin:0;padding:6px 8px}
+  .dp-farm .depth>.dp-ladder{grid-column:1}
+  .dp-farm .depth>.dp-methods{grid-column:2;grid-row:1}
+  .dp-farm .depth>.dp-nextline,.dp-farm .depth>.dp-mline{grid-column:1}
+  .dp-farm .depth>.dp-bits,.dp-farm .depth>.dp-live,.dp-farm .depth>.dp-own{grid-column:2}
+}
 /* the pop-up with every step */
 .dp-pop{display:flex;flex-direction:column;gap:10px}
 .dp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -6675,6 +6687,8 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-cskill h3{display:flex;align-items:center;gap:6px;margin:0;font:400 16px var(--f-ui)}
 .dp-cskill .ic{width:16px;height:16px}
 @media (max-width:860px){.dp-st{height:26px}}
+/* the farm on a phone fits one screen: the ladder's line and its Steps button (methods and orders are in the pop-up) */
+@media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px;margin:0}.dp-farm .depth>:not(.dp-ladder),.dp-farm .dp-steps{display:none}.dp-farm .dp-ladder{grid-template-areas:"k all"}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -42673,7 +42687,8 @@ if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, 
   try { const id = UI.taskChoice && UI.taskChoice[key], c = (choices || []).find(x => x.id === id), dk = id != null ? DQ.depthKey({ kind, id }) : null;
     const sk = (dk && skillOfKey(dk)) || (D.SK[key] && D.DEPTH[key] ? key : null); if (!sk || !D.DEPTH[sk]) return h;
     const block = UI.depthBlock(sk, c && !c.locked ? dk : null, { cls: 'in-caption' });
-    const at = h.indexOf('<div class="task-summary">', Math.max(0, h.indexOf('activity-caption'))); if (at < 0) return h;
+    /* at the end of the caption, so the task's own controls stay where they were; the caption scrolls in its panel */
+    const cards = h.indexOf('<section class="panel activity-choices"'), at = cards < 0 ? -1 : h.lastIndexOf('</div></section>', cards); if (at < 0 || at < h.indexOf('activity-caption')) return h;
     return h.slice(0, at) + block + h.slice(at); } catch (e) { return h; } }; }
 /* pages that open with the skill's own header: Scholarship, Melee, Ranged and Magic */
 const HERO_SKILLS = new Set(['research', 'melee', 'ranged', 'magic']);
@@ -42687,8 +42702,10 @@ UI.depthCombatHtml = () => `<div class="dp-pop dp-cpop">${COMBAT.map(sk => `<sec
 const bountyReady = () => COMBAT.some(sk => reached(sk, 'commission') && Z().comm[sk] && DQ.depthOrderReady(sk));
 UI.DO.depthcombat = () => { if (!DQ.modal) return; popSk = 'combat'; DQ.modal({ title: 'Fighting ladders and bounties', wide: true, body: UI.depthCombatHtml(), actions: [{ label: 'Close' }] }); };
 /* the combat page's tool row: one button to the five fighting ladders, with a dot when a bounty is ready to claim */
+/* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
+const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined' || innerWidth <= 860) return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
 const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined') { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthcombat" aria-label="Fighting ladders and bounties">${ico('levels')}Ladders${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
-if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); return r; }; }
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); farmPlace(); return r; }; }
 /* the header is redrawn on its own as the fight changes (js/combat_simple.js) */
 if (UI.updateCombatHeader) { const h0 = UI.updateCombatHeader; UI.updateCombatHeader = (...a) => { const r = h0(...a); combatButton(); return r; }; }
 

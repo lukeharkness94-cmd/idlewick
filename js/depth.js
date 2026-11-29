@@ -707,7 +707,8 @@ if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, 
   try { const id = UI.taskChoice && UI.taskChoice[key], c = (choices || []).find(x => x.id === id), dk = id != null ? DQ.depthKey({ kind, id }) : null;
     const sk = (dk && skillOfKey(dk)) || (D.SK[key] && D.DEPTH[key] ? key : null); if (!sk || !D.DEPTH[sk]) return h;
     const block = UI.depthBlock(sk, c && !c.locked ? dk : null, { cls: 'in-caption' });
-    const at = h.indexOf('<div class="task-summary">', Math.max(0, h.indexOf('activity-caption'))); if (at < 0) return h;
+    /* at the end of the caption, so the task's own controls stay where they were; the caption scrolls in its panel */
+    const cards = h.indexOf('<section class="panel activity-choices"'), at = cards < 0 ? -1 : h.lastIndexOf('</div></section>', cards); if (at < 0 || at < h.indexOf('activity-caption')) return h;
     return h.slice(0, at) + block + h.slice(at); } catch (e) { return h; } }; }
 /* pages that open with the skill's own header: Scholarship, Melee, Ranged and Magic */
 const HERO_SKILLS = new Set(['research', 'melee', 'ranged', 'magic']);
@@ -721,8 +722,10 @@ UI.depthCombatHtml = () => `<div class="dp-pop dp-cpop">${COMBAT.map(sk => `<sec
 const bountyReady = () => COMBAT.some(sk => reached(sk, 'commission') && Z().comm[sk] && DQ.depthOrderReady(sk));
 UI.DO.depthcombat = () => { if (!DQ.modal) return; popSk = 'combat'; DQ.modal({ title: 'Fighting ladders and bounties', wide: true, body: UI.depthCombatHtml(), actions: [{ label: 'Close' }] }); };
 /* the combat page's tool row: one button to the five fighting ladders, with a dot when a bounty is ready to claim */
+/* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
+const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined' || innerWidth <= 860) return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
 const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined') { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthcombat" aria-label="Fighting ladders and bounties">${ico('levels')}Ladders${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
-if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); return r; }; }
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); farmPlace(); return r; }; }
 /* the header is redrawn on its own as the fight changes (js/combat_simple.js) */
 if (UI.updateCombatHeader) { const h0 = UI.updateCombatHeader; UI.updateCombatHeader = (...a) => { const r = h0(...a); combatButton(); return r; }; }
 
