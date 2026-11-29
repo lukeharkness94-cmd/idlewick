@@ -524,7 +524,10 @@ dated line to the history file.
   metal and colour, the first pickaxe included (Willowbrook's shop sells copper ore so Mining can start); all 50 tools
   have Smithing routes (rods and gloves also Crafting); acquired tools can't be rebought. Every purchase explains why
   its effect follows from the item (`D.TOOL_PURPOSE`, `D.SKILL_COMMISSIONS`). Workshop ranks give +3/6/9% XP; Smithing
-  has six anvils (speed) and six hammers (double chance), `S.smithGear`. Anything you can craft, buy, upgrade or get
+  has six anvils (speed) and six hammers (double chance), `S.smithGear`. Past astral (wear 60) come two infused tiers made at the enchanting table (owner, 29 Nov; js/infused_gear.js):
+  Voidsteel (wear 75; astral piece + voidstone + runes, Enchanting 75-84) and Starmetal (wear 90; voidsteel piece +
+  nullite + runes, Enchanting 90-99), ten pieces each including arrows, a bow and a staff, drawn by the weapon and
+  armour painters. Anything you can craft, buy, upgrade or get
   from a quest is named for its alloy or wood (Iron sword, Runite dagger, Oak shortbow, Fine steel longsword); named
   weapons exist only as rare drops from rare creatures, mini-bosses, bosses and towers (`tests/weapon-names.cjs`). The
   29 in `js/rare_weapons.js` (docs/named-weapons.md) each have hand-drawn art, a fitting source, stats a little under the

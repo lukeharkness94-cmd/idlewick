@@ -540,3 +540,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   Beastmastery 75, pens produce materials, eggs continue with mythical beasts. Edited in place in AGENTS.md section 5.
 - 29 Nov 2026: bosses are harder at their requirement (owner: "go with your picks"): about 70% plain, about 95% prepared
   (D.BOSS_EDGE, docs/combat-balance.md); Grubnash, mini-bosses and towers unchanged.
+- 29 Nov 2026: gear past level 60 (owner: "go with your picks"): Voidsteel (75) and Starmetal (90) infused at the
+  enchanting table, since Smithing has no free levels above astral. Edited in place in AGENTS.md section 5.

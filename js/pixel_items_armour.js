@@ -14,7 +14,8 @@ const hide = c => ramp(c, { hi: .2, gl: .36 });            /* leather: matte, a 
 const cloth = c => ramp(c, { hi: .24, gl: .44 });
 const gold = metal('#e6b84a'), brass = metal('#c8963e'), strap = hide('#5e3e26'), lace = ramp('#e8dcc0');
 const DARK = '#15121c';
-const TIERS = ['bronze', 'iron', 'steel', 'mithril', 'adamant', 'rune', 'astral'];
+const TIERS = ['bronze', 'iron', 'steel', 'mithril', 'adamant', 'rune', 'astral', 'voidsteel', 'starmetal']; /* the last two infused (js/infused_gear.js) */
+const VOID_G = '#7affd8', STAR_G = '#8ac8ff';
 
 /* a sphere-lit ellipse on pixel centres (exact symmetry about any half pixel); o.clip(x, y) keeps a part of it */
 const ball = (s, cx, cy, rx, ry, r, o = {}) => {
@@ -30,8 +31,8 @@ const stud = (s, x, y, r) => { s.tone(x, y, r, 4); };
 const star = (s, x, y, c, core = '#ffffff') => { s.fix(x, y, core); s.fix(x - 1, y, c); s.fix(x + 1, y, c); s.fix(x, y - 1, c); s.fix(x, y + 1, c); };
 
 /* ================= metal plate: seven alloys, one shape per piece, a detail per tier ================= */
-const TIER_GEM = { adamant: '#e8484a', rune: '#ffb03a', astral: '#fff2b0' };
-const PLUME = { adamant: '#d8443a', rune: '#2f4fa8', astral: '#f4f0ff' };
+const TIER_GEM = { adamant: '#e8484a', rune: '#ffb03a', astral: '#fff2b0', voidsteel: '#7affd8', starmetal: '#8ac8ff' };
+const PLUME = { adamant: '#d8443a', rune: '#2f4fa8', astral: '#f4f0ff', voidsteel: '#3a1a4a', starmetal: '#ffffff' };
 
 function fullHelm(s, col, t) {
   const m = metal(col), face = metal(mix(col, '#1a1838', .16)), T = TIERS.indexOf(t);
@@ -54,6 +55,8 @@ function fullHelm(s, col, t) {
   if (T >= 3) { for (let x = 2; x <= 13; x++) s.tone(x, 9, gold, x < 6 ? 4 : x > 11 ? 2 : 3); }                                                          /* gold brow */
   if (TIER_GEM[t]) gem(s, 8, 9.5, 1, 1, TIER_GEM[t]);
   if (t === 'astral') { const w = ramp('#f4f0ff', { gl: .8 }); paint(s, ['w.....', 'ww....', 'www...', '.ww...'], { w }, 0, 3); paint(s, ['.....w', '....ww', '...www', '...ww.'], { w }, 10, 3); }
+  if (t === 'voidsteel') { const h = metal('#2a1a3a'); paint(s, ['h.....', 'hh....', '.hh...', '..h...'], { h }, 0, 1); paint(s, ['.....h', '....hh', '...hh.', '...h..'], { h }, 10, 1); s.fix(4, 10, VOID_G); s.fix(11, 10, VOID_G); }
+  if (t === 'starmetal') { for (const x of [3, 8, 12]) { s.tone(x, 1, gold, 4); s.tone(x, 2, gold, 3); } star(s, 8, 1, STAR_G, '#ffffff'); }
   s.tone(4, 4, m, 4); s.tone(5, 3, m, 4);
 }
 
@@ -82,8 +85,10 @@ function plateBody(s, col, t) {
   if (T >= 2) for (let x = 4; x <= 11; x++) s.tone(x, 9, m, x === 7 ? 2 : 1);                                         /* a lame across the belly */
   if (T >= 3) { for (const [x, y] of [[5, 3], [6, 3], [7, 4], [8, 4], [9, 3], [10, 3]]) s.tone(x, y, gold, x < 8 ? 4 : 2); }    /* gold collar */
   if (TIER_GEM[t]) gem(s, 8, 6.5, 1, 1, TIER_GEM[t]);
-  if (t === 'rune' || t === 'astral') { const sp = t === 'astral' ? gold : m; s.tone(2, 2, sp, 4); s.tone(13, 2, sp, 3); s.tone(1, 3, sp, 3); s.tone(14, 3, sp, 2); }   /* pauldron spikes / gold tips */
+  if (['rune', 'astral', 'voidsteel', 'starmetal'].includes(t)) { const sp = t === 'astral' || t === 'starmetal' ? gold : m; s.tone(2, 2, sp, 4); s.tone(13, 2, sp, 3); s.tone(1, 3, sp, 3); s.tone(14, 3, sp, 2); }   /* pauldron spikes / gold tips */
   if (t === 'astral') star(s, 8, 6, '#c8b0ff', '#ffffff');
+  if (t === 'voidsteel') for (const [x, y] of [[5, 5], [6, 6], [6, 7], [10, 5], [9, 6], [9, 8], [5, 9]]) s.fix(x, y, VOID_G);   /* cold light in the cracks */
+  if (t === 'starmetal') { star(s, 8, 6, STAR_G, '#ffffff'); s.fix(5, 8, '#ffffff'); s.fix(10, 8, '#ffffff'); }
 }
 
 function plateLegs(s, col, t) {
@@ -111,14 +116,17 @@ function plateLegs(s, col, t) {
   if (T >= 2) { for (const x of [3, 4, 5, 6, 9, 10, 11, 12]) s.tone(x, 12, m, x === 3 || x === 9 ? 2 : 1); }               /* shin lames */
   if (T >= 3) for (let x = 3; x <= 12; x++) s.tone(x, 2, gold, x < 7 ? 4 : 3);                                          /* gold waist */
   if (TIER_GEM[t]) gem(s, 8, 3.5, 1, 1, TIER_GEM[t]);
-  if (t === 'rune' || t === 'astral') { const sp = t === 'astral' ? gold : k; s.tone(2, 9, sp, 3); s.tone(13, 9, sp, 2); }   /* fluted knee wings */
+  if (['rune', 'astral', 'voidsteel', 'starmetal'].includes(t)) { const sp = t === 'astral' || t === 'starmetal' ? gold : k; s.tone(2, 9, sp, 3); s.tone(13, 9, sp, 2); }   /* fluted knee wings */
   if (t === 'astral') { s.fix(4, 9, '#ffffff'); s.fix(10, 9, '#ffffff'); }
+  if (t === 'voidsteel') { for (const y of [5, 7, 11]) { s.fix(5, y, VOID_G); s.fix(11, y, VOID_G); } }
+  if (t === 'starmetal') { s.fix(4, 9, STAR_G); s.fix(10, 9, STAR_G); s.fix(5, 12, '#ffffff'); s.fix(11, 12, '#ffffff'); }
 }
 
 /* kiteshields: a metal rim round a heraldic field; each alloy carries its own charge */
 const KITE = {
   bronze: { field: '#3f6a3a', charge: 'boss' }, iron: { field: '#3f6fb8', charge: 'pale' }, steel: { field: '#b8403a', charge: 'cross' },
-  mithril: { field: '#e8e0d0', charge: 'chevron' }, adamant: { field: '#2a2a38', charge: 'bend' }, rune: { field: '#24306a', charge: 'star' }, astral: { field: '#3a2a6a', charge: 'sun' }
+  mithril: { field: '#e8e0d0', charge: 'chevron' }, adamant: { field: '#2a2a38', charge: 'bend' }, rune: { field: '#24306a', charge: 'star' }, astral: { field: '#3a2a6a', charge: 'sun' },
+  voidsteel: { field: '#120c1e', charge: 'bend' }, starmetal: { field: '#1e3a6e', charge: 'sun' }
 };
 function kite(s, col, t) {
   const m = metal(col), k = KITE[t] || KITE.iron, f = ramp(k.field), T = TIERS.indexOf(t);

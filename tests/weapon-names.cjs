@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
       const sold = new Set(Object.values(D.SHOPS || {}).flat());
       const given = new Set((D.QUESTS || []).flatMap(q => Object.keys((q.reward && q.reward.items) || {})));
       const dropped = new Set([...D.MONLIST.flatMap(m => (m.drops || []).map(d => d[0])), ...Object.values(D.TOWERS || {}).map(T => T.prize)]);
-      const material = /^(Tempered |Fine )?(Bronze|Iron|Steel|Mithril|Adamant|Runite|Astral|Wooden|Oak|Willow|Maple|Yew|Magic|Elder)\b/i;
+      const material = /^(Tempered |Fine )?(Bronze|Iron|Steel|Mithril|Adamant|Runite|Astral|Voidsteel|Starmetal|Wooden|Oak|Willow|Maple|Yew|Magic|Elder)\b/i;
       const badName = [], namedObtainable = [], namedNoDrop = [];
       for (const [id, it] of Object.entries(D.ITEMS)) { if (it.slot !== 'weapon') continue;
         const ways = [crafted.has(id) && 'recipe', sold.has(id) && 'shop', given.has(id) && 'quest'].filter(Boolean);

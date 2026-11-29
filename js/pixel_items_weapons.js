@@ -13,13 +13,14 @@ const rp = c => ramp(c);
 const metal = (c, o) => ramp(c, Object.assign({ gl: .74 }, o));
 
 /* ---------- materials ---------- */
-const TIER = ['bronze', 'iron', 'steel', 'mithril', 'adamant', 'rune', 'astral'];
-const MCOL = { bronze: '#c58a5a', iron: '#8e98a4', steel: '#c4d0dc', mithril: '#6c7fe0', adamant: '#4fbf7a', rune: '#46c8d8', astral: '#d8c8ff' };
+const TIER = ['bronze', 'iron', 'steel', 'mithril', 'adamant', 'rune', 'astral', 'voidsteel', 'starmetal']; /* the last two infused at the enchanting table (js/infused_gear.js) */
+const MCOL = { bronze: '#c58a5a', iron: '#8e98a4', steel: '#c4d0dc', mithril: '#6c7fe0', adamant: '#4fbf7a', rune: '#46c8d8', astral: '#d8c8ff', voidsteel: '#5a3f8a', starmetal: '#f2e6b0' };
 const M = {}; for (const t of TIER) M[t] = metal(MCOL[t]);
 M.iron = metal(MCOL.iron, { gl: .5, hi: .2 });
 const GOLD = metal('#e6b84a'), BRASS = metal('#c8a040'), DARK = metal('#6a6e80'), BRONZE_D = metal('#9a6438');
 const LEATHER = rp('#8a5a36'), LEATHER_D = rp('#5a3a28'), WRAP = rp('#3a2a3a'), CLOTH_V = rp('#6a4aa8'), CORD = rp('#e8dcc0');
 const WOODS = { normal: '#a07a4f', oak: '#b58a52', willow: '#9db86a', maple: '#c9703f', yew: '#5f9a5a', magic: '#8f7fe0', elder: '#c9e0a8' };
+const VOID_G = '#7affd8', STAR_G = '#8ac8ff';
 const ORB = { normal: '#8fc0ff', oak: '#7fe0b0', willow: '#f0d060', maple: '#ff8a5a', yew: '#c07aff', magic: '#e2d4ff', elder: '#9fffe8' };
 const STRING = '#efe4c8';
 
@@ -92,7 +93,9 @@ const SWORD = {
   mithril: { b: { fuller: true }, g: { r: GOLD, n: 2, kind: 'down' }, G: { r: rp('#4a6ad0'), wrap: rp('#34489a') }, P: { r: GOLD, kind: 'gem', gem: '#5a9aff' } },
   adamant: { b: { w: 4, shape: 'broad' }, g: { r: metal('#2f7a4a'), n: 2, kind: 'block', gem: '#9affc8' }, G: { r: WRAP }, P: { r: metal('#2f7a4a'), kind: 'spike' } },
   rune: { b: { fuller: true, marks: [[9, 6], [11, 4]] }, g: { r: DARK, n: 2, kind: 'wing', gem: '#9ff6ff' }, G: { r: rp('#24384a'), wrap: rp('#3a8a9a') }, P: { r: DARK, kind: 'gem', gem: '#9ff6ff' } },
-  astral: { b: { fuller: true, marks: [[10, 5], [12, 3]], mark: '#ffffff' }, g: { r: GOLD, n: 2, kind: 'wing', gem: '#ff8ad0' }, G: { r: CLOTH_V, wrap: GOLD }, P: { r: GOLD, kind: 'star', gem: '#c8a8ff' } }
+  astral: { b: { fuller: true, marks: [[10, 5], [12, 3]], mark: '#ffffff' }, g: { r: GOLD, n: 2, kind: 'wing', gem: '#ff8ad0' }, G: { r: CLOTH_V, wrap: GOLD }, P: { r: GOLD, kind: 'star', gem: '#c8a8ff' } },
+  voidsteel: { b: { w: 4, shape: 'broad', marks: [[9, 6], [11, 4], [13, 2]], mark: VOID_G }, g: { r: metal('#2a1a3a'), n: 2, kind: 'wing', gem: VOID_G }, G: { r: rp('#2a1a3a'), wrap: rp('#5a3f8a') }, P: { r: metal('#2a1a3a'), kind: 'spike' } },
+  starmetal: { b: { fuller: true, marks: [[9, 6], [11, 4], [13, 2]], mark: '#ffffff' }, g: { r: GOLD, n: 2, kind: 'up', gem: STAR_G }, G: { r: rp('#f4f0ff'), wrap: GOLD }, P: { r: GOLD, kind: 'star', gem: STAR_G } }
 };
 function swordOf(s, t, o = {}) { const S = SWORD[t], b = { r: M[t], base: 9, ...S.b, ...(o.b || {}) };
   const [gx, gy] = blade(s, b);
@@ -107,7 +110,9 @@ const DAGGER = {
   mithril: { b: { w: 3, shape: 'taper' }, g: { r: GOLD, n: 2, kind: 'down' }, G: { r: rp('#4a6ad0') }, P: { r: GOLD, kind: 'gem', gem: '#5a9aff' } },
   adamant: { b: { w: 3, serrate: true }, g: { r: metal('#2f7a4a'), n: 1, kind: 'block', gem: '#9affc8' }, G: { r: WRAP }, P: { r: metal('#2f7a4a'), kind: 'spike' } },
   rune: { b: { w: 3, shape: 'taper', marks: [[9, 7]] }, g: { r: DARK, n: 1, kind: 'wing', gem: '#9ff6ff' }, G: { r: rp('#24384a'), wrap: rp('#3a8a9a') }, P: { r: DARK, kind: 'gem', gem: '#9ff6ff' } },
-  astral: { b: { w: 3, wavy: true, marks: [[10, 6]], mark: '#ffffff' }, g: { r: GOLD, n: 2, kind: 'wing', gem: '#ff8ad0' }, G: { r: CLOTH_V }, P: { r: GOLD, kind: 'star', gem: '#c8a8ff' } }
+  astral: { b: { w: 3, wavy: true, marks: [[10, 6]], mark: '#ffffff' }, g: { r: GOLD, n: 2, kind: 'wing', gem: '#ff8ad0' }, G: { r: CLOTH_V }, P: { r: GOLD, kind: 'star', gem: '#c8a8ff' } },
+  voidsteel: { b: { w: 3, serrate: true, marks: [[9, 7], [10, 6]], mark: VOID_G }, g: { r: metal('#2a1a3a'), n: 2, kind: 'down', gem: VOID_G }, G: { r: rp('#2a1a3a') }, P: { r: metal('#2a1a3a'), kind: 'spike' } },
+  starmetal: { b: { w: 3, shape: 'taper', marks: [[9, 7], [10, 6]], mark: '#ffffff' }, g: { r: GOLD, n: 2, kind: 'up', gem: STAR_G }, G: { r: rp('#f4f0ff'), wrap: GOLD }, P: { r: GOLD, kind: 'star', gem: STAR_G } }
 };
 function daggerOf(s, t, o = {}) { const S = DAGGER[t], b = { r: M[t], tip: 4, base: 8, ...S.b, ...(o.b || {}) };
   if (b.wavy) b.curve = y => (y === 6 ? 1 : 0);
@@ -127,7 +132,9 @@ const HAMMER = {
   mithril: { box: [3, 2, 11, 5], beak: true, collar: GOLD, wrap: rp('#4a6ad0'), gem: '#5a9aff' },
   adamant: { box: [3, 2, 12, 5], flange: true, collar: metal('#2f7a4a'), wrap: WRAP, gem: '#9affc8' },
   rune: { box: [3, 2, 11, 5], spike: true, beak: true, collar: DARK, wrap: rp('#24384a'), rune: '#d8ffff' },
-  astral: { box: [3, 2, 12, 5], spike: true, flange: true, collar: GOLD, wrap: CLOTH_V, star: '#c8a8ff' }
+  astral: { box: [3, 2, 12, 5], spike: true, flange: true, collar: GOLD, wrap: CLOTH_V, star: '#c8a8ff' },
+  voidsteel: { box: [3, 2, 12, 5], spike: true, beak: true, collar: metal('#2a1a3a'), wrap: rp('#2a1a3a'), gem: VOID_G },
+  starmetal: { box: [3, 1, 12, 5], flange: true, collar: GOLD, wrap: rp('#f4f0ff'), star: STAR_G }
 };
 function hammerOf(s, t, o = {}) { const S = { ...HAMMER[t], ...o }, r = S.r || M[t], w = S.wood || rp('#8a6038'), [x0, y0, x1, y1] = S.box;
   for (let y = y1 + 1; y <= 13; y++) { T(s, 7, y, w, 3); T(s, 8, y, w, 1); }
@@ -234,7 +241,9 @@ const ARROW = {
   mithril: { head: 'bodkin', fl: '#4a6ad8', shaft: '#c8a070' },
   adamant: { head: 'broad', fl: '#3a9a5a', shaft: '#6a4a30' },
   rune: { head: 'crystal', fl: '#2a8a9a', shaft: '#3a3a4a', glow: '#d8ffff', vanes: 2 },
-  astral: { head: 'star', fl: '#9a7ae8', shaft: '#e8dcc0', glow: '#ffffff' }
+  astral: { head: 'star', fl: '#9a7ae8', shaft: '#e8dcc0', glow: '#ffffff' },
+  voidsteel: { head: 'crystal', fl: '#3a2a5a', shaft: '#2a2030', glow: VOID_G, vanes: 3 },
+  starmetal: { head: 'broad', fl: '#f4e8b0', shaft: '#fff8e0', glow: STAR_G, vanes: 2 }
 };
 function arrowOf(s, t, x0, y0, len) { const A0 = ARROW[t], sh = rp(A0.shaft), fl = rp(A0.fl), m = M[t];
   for (let i = 0; i < len; i++) T(s, x0 + i, y0 - i, sh, 3);
@@ -253,6 +262,11 @@ TIER.forEach(t => {
   DRAW['arrow_' + t] = s => arrowsOf(s, t);
 });
 Object.keys(WOODS).forEach(w => { DRAW['bow_' + w] = s => bowOf(s, w); DRAW['staff_' + w] = s => staffOf(s, w); });
+/* the infused bow and staff (js/infused_gear.js): elder wood bound in the new metal, its own stone */
+DRAW.voidsteel_bow = s => bowOf(s, 'elder', { grip: rp('#2a1a3a'), fit: metal('#5a3f8a'), plate: true, gem: VOID_G, leaf: false, tips: null });
+DRAW.starmetal_bow = s => bowOf(s, 'elder', { grip: GOLD, fit: metal('#f2e6b0'), plate: true, gem: STAR_G, leaf: false, tips: null, runes: '#ffffff' });
+DRAW.voidsteel_staff = s => staffOf(s, 'elder', { bands: [10, 12], fit: metal('#5a3f8a'), ferrule: true, gem: [11, 4], gemCol: VOID_G });
+DRAW.starmetal_staff = s => staffOf(s, 'elder', { bands: [9, 11, 13], fit: metal('#f2e6b0'), ferrule: true, gem: [11, 4], gemCol: STAR_G });
 
 /* the fine and tempered weapons (data3.js D.WEAPON_BRIDGES): the same metal as their smithed base, finer work.
    Tempered bronze shows the temper colours along the edge; fine work adds a longer, flared guard, a wire-wrapped grip,
