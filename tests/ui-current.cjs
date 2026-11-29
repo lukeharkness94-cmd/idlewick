@@ -200,7 +200,7 @@ const fs=require('node:fs');
   assert.deepEqual(scale,[],'town and district scenes');
   await page.evaluate(()=>{DQ.go('woodcutting');DQ.startAct('wood','normal',{quiet:true});DQ.ui.render(false);});await page.waitForTimeout(200);
   const fig=await page.evaluate(()=>{const w=document.querySelector('.scene-worker img'),t=document.querySelector('.scene-target img'),sc=document.querySelector('.activity-scene');return {w:[w.offsetWidth,w.offsetHeight],t:[t.offsetWidth,t.offsetHeight],bg:getComputedStyle(sc).backgroundSize};});
-  assert.deepEqual(fig,{w:[72,96],t:[96,144],bg:'720px 300px'},'hero, tree and district share one 3x scale');
+  assert.deepEqual(fig,{w:[72,96],t:[192,300],bg:'720px 300px'},'hero, tree (64 x 100, as tall as it stands) and district share one 3x scale');
   await page.evaluate(()=>{DQ.stopAct(true);});
   assert.deepEqual(errors,[]);
   if(process.env.UI_PREVIEW){await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>{DQ.go('woodcutting');DQ.startAct('wood','normal',{quiet:true});DQ.ui.render(false);});await page.waitForTimeout(800);await page.screenshot({path:process.env.UI_PREVIEW,fullPage:true});}
