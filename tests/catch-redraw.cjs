@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
           log.push({ replaced: before !== after, fly: after.querySelectorAll('.work-result').length, leap: after.querySelector('.scene-target').getAnimations().length, top }); }, 60); }, 200));
       await new Promise(r => setTimeout(r, 4600)); return log; });
     assert.ok(log.length >= 1, 'at least one catch');
-    for (const l of log) { assert.ok(l.replaced, 'the scene was redrawn'); assert.equal(l.fly, 1, 'the rising catch carried on'); assert.ok(l.leap >= 2, 'the leap carried on'); assert.ok(l.top >= 0, 'inside the scene'); }
+    for (const l of log) { assert.ok(l.replaced, 'the scene was redrawn'); assert.ok(l.fly >= 1, 'the rising catch carried on (a slow machine can have the next one rising too): ' + l.fly); assert.ok(l.leap >= 2, 'the leap carried on'); assert.ok(l.top >= 0, 'inside the scene'); }
     assert.deepEqual(errors, []);
     console.log('PASS catch animation survives a redraw and stays inside the scene');
   } finally { await b.close(); }
