@@ -63,6 +63,14 @@ Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, w
   buycommission/buysmithgear` (coins went down) and `DQ.sell`. Also: a field-guide or tower silhouette's alt text is
   "Unknown creature" (it named the creature), and the title's fireflies use the seeded hash instead of Math.random.
   Test: `tests/polish-life.cjs`.
+- Polish stage 6, music follows the mood (29 Nov 2026): `js/mood_rules.js` (`DQ.MOOD`: `T`, `ARR`, `variantFor`,
+  `nightTheme`, `seasonTouch`, `arrange`, `swapReady`, `bossLayer`/`bossLayerNext`/`bossParts`, `cadence`, `readingKind`,
+  `duck`/`duckRamp`, `restGap`/`restLen`/`restPlan`, `gate`; before audio.js), `js/mood.js` (`DQ.mood.readInputs`, after
+  life.js), the sequencer in js/audio.js (night arrangements and rests, boss layers read from `DQ.fight`, the cadence on
+  `foedefeated`, the defeat fade on the death sound, the reading dip on `readG`/`readF` between the music bus and the
+  hush). Read-only: `DQ.musicNow()` (variant, layer, pending, untilRest), `DQ.musicLog()`, `DQ.duckState()`; measuring
+  `DQ.musicPeak({ id, variant, season, layer, bars, cadence })`; tests only `DQ.musicSeekBar`. Forced in automated
+  browsers with `localStorage['idlewick.mood'] = '1'`. Test: `tests/polish-mood.cjs`.
 
 ## Polish pass, stage 3: things show where they go (28 Nov 2026, Claude Code)
 - Objects keep their identity on screen. `js/travel_rules.js` (loaded before audio.js: `DQ.TRAVEL`, the timings table

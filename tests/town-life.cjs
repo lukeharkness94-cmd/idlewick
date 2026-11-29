@@ -23,9 +23,10 @@ const { chromium } = require('playwright');
     assert.ok(meta.windows > 10 && meta.chimneys > 5, 'the scene records its windows and chimneys: ' + JSON.stringify(meta));
     assert.equal(meta.layers, 2); assert.ok(meta.tint);
     /* 2 */
-    const at = async h => { await p.evaluate(h => { DQ.townTimeOverride = h; }, h); await p.waitForTimeout(250); return p.evaluate(() => { const t = document.querySelector('.home-scene .town-tint'), cv = document.querySelector('.home-scene canvas.town-life-over'), m = DQ.pixelArt.sceneMeta.willowbrook, [wx, wy] = m.windows[0];
+    /* the light is applied on the next frame, late on a busy machine: wait for the phase the hour gives, then let the overlay draw */
+    const at = async (h, ph) => { await p.evaluate(h => { DQ.townTimeOverride = h; }, h); await p.waitForFunction(ph => { const t = document.querySelector('.home-scene .town-tint'); return t && t.dataset.phase === ph; }, ph, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(250); return p.evaluate(() => { const t = document.querySelector('.home-scene .town-tint'), cv = document.querySelector('.home-scene canvas.town-life-over'), m = DQ.pixelArt.sceneMeta.willowbrook, [wx, wy] = m.windows[0];
       const lit = cv.getContext('2d').getImageData(wx, wy, 1, 1).data[3]; return { phase: t.dataset.phase, tint: t.style.backgroundColor, glow: document.querySelector('.home-scene .town-glow').style.background, lit }; }); };
-    const day = await at(13), night = await at(23.5), dusk = await at(19);
+    const day = await at(13, 'day'), night = await at(23.5, 'night'), dusk = await at(19, 'dusk');
     assert.equal(day.phase, 'day'); assert.match(day.tint, /rgb\(255, 255, 255\)/, 'no tint by day'); assert.equal(day.lit, 0, 'windows are not lit by day');
     assert.equal(night.phase, 'night'); const [r, g, bl] = night.tint.match(/\d+/g).map(Number); assert.ok(bl > r && r < 175, 'a blue tint at night (gentler since the towns are painted at dusk): ' + night.tint); assert.ok(night.lit > 150, 'windows glow at night: ' + night.lit);
     assert.equal(dusk.phase, 'dusk'); assert.match(dusk.glow, /gradient/, 'a warm sky at dusk');

@@ -425,6 +425,11 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   click-through title with a small picture and a sound; stage 1's milestone and find titles now share the same component
   and queue (one title at a time, by priority). The save gains `S.seen.days` only. Added the Time passing rule in
   AGENTS.md section 2.
+- 29 Nov 2026 (owner, polish stage 6, "music follows the mood", approved with all eight stages): region themes take a
+  night arrangement at dusk and night by the towns' clock (a transform of the theme, switched at a phrase boundary),
+  seasons add one small touch, boss fights build layers as the boss's health falls and resolve to a cadence or fade on a
+  defeat, reading dips the music only (one state with the pop-up hush, the deeper wins), and themes rest a bar every few
+  bars. Added the Music follows the mood rule to "Music and sound are synthesised" in AGENTS.md section 2.
 - 28 Nov 2026 (owner: "we don't need skills at the top on desktop, we do need shop though" and "achievements and mastery,
   collection and skill levels and journal and field guide all use the same icons - make them all unique"): the desktop top
   bar is Home, Quests, Town, Shop, Journal (phones keep Skills in the bottom bar); the Journal's tabs get their own

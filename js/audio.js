@@ -1,7 +1,7 @@
 /* Idlewick: synthesised sound effects and ambient music (no audio files). */
 (() => {
 const DQ = window.DQ, { rnd, pick } = DQ;
-let ctx = null, master, sfxG, musG, ambG, verb, sverb, started = false, hushG = null, hushF = null, verbBuf = null;
+let ctx = null, master, sfxG, musG, ambG, verb, sverb, started = false, hushG = null, hushF = null, verbBuf = null, readG = null, readF = null;
 const last = {}, recent = [];
 const PENT = [0, 2, 4, 7, 9];
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -18,7 +18,10 @@ function init() {
   /* music and ambience pass through the hush (a gain and a gentle low-pass) so a pop-up can quieten the world under it;
      interface sounds go straight to master, so clicks inside a pop-up stay clear */
   hushG = ctx.createGain(); hushF = ctx.createBiquadFilter(); hushF.type = 'lowpass'; hushF.Q.value = .5; hushF.frequency.value = HUSH_OPEN;
-  sfxG.connect(master); musG.connect(hushG); ambG.connect(hushG); hushG.connect(hushF); hushF.connect(master); master.connect(ctx.destination);
+  /* the music alone passes first through the reading dip (polish stage 6, js/mood_rules.js): a gain and a low-pass that
+     add only what the hush does not already take, so the two never stack */
+  readG = ctx.createGain(); readF = ctx.createBiquadFilter(); readF.type = 'lowpass'; readF.Q.value = .5; readF.frequency.value = HUSH_OPEN;
+  sfxG.connect(master); musG.connect(readG); readG.connect(readF); readF.connect(hushG); ambG.connect(hushG); hushG.connect(hushF); hushF.connect(master); master.connect(ctx.destination);
   verb = ctx.createConvolver();
   const len = ctx.sampleRate * 2.6, buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
@@ -339,6 +342,8 @@ const GAP = { page: 350, quill: 400, buy: 250, mat_metal: 90, mat_leather: 90, m
 const played = {};
 const quiet = () => !!(DQ.sim.on || DQ.forecasting);
 DQ.sfx = name => {
+  /* a defeat is the game's own death sound: the boss music hears it even with effects off (polish stage 6) */
+  if (name === 'death' && !quiet()) defeatAt = performance.now();
   const s = S(); if (!s.sfx || s.muted || quiet()) return;
   if (!ctx) return; const now = performance.now();
   if (TASK.has(name)) {
@@ -432,6 +437,24 @@ if (DQ.data) DQ.data.MUSIC = MUS;
 const REGION_KEY = { willowbrook: 55, mossbarrow: 50, saltmere: 57, ironpeak: 45, gloomfen: 52, emberfall: 50, skyreach: 53, hollow: 47 };
 const PHRASE = [0, 0, 1, 0, 2, 3, 2, 1];
 let modeId = 'title', themeId = null, bus = null, seqTimer = null, nextT = 0, step = 0, bar = 0, theme = null;
+/* Music follows the mood (polish stage 6, 29 Nov 2026; js/mood_rules.js decides, DQ.MOOD.T times it): night
+   arrangements by the town clock, the boss fight building as its health falls, a cadence for a victory and a fade for a
+   defeat, the reading dip, and rests between phrases. Off in a simulation, a forecast, a hidden window and in automated
+   browsers unless localStorage['idlewick.mood'] = '1'; the music is then exactly as before. */
+let pending = null, cadenceReq = false, cadenceEnd = 0, defeatUntil = 0, defeatAt = -1e9, bossRef = null, bossLv = 0, forceLayer = null;
+let restSeed = 0, restK = 0, untilRest = Infinity, restLeft = 0, runs = 0, dayNight = 'day', moodForced = null;
+const moodLog = [];
+const MT = () => (DQ.MOOD && DQ.MOOD.T) || { night: { crossfade: 2.4 }, theme: { crossfade: .6 }, boss: { tail: 1.6, fade: 2.6, gap: 1.4, defeatWindow: 4 }, read: { check: .25 } };
+const moodOn = () => { const M = DQ.MOOD; if (!M) return false;
+  if (moodForced === null) { try { moodForced = localStorage.getItem('idlewick.mood') === '1'; } catch (e) { moodForced = false; } }
+  return M.gate({ sim: !!(DQ.sim && DQ.sim.on), forecasting: !!DQ.forecasting, hidden: typeof document !== 'undefined' && !!document.hidden,
+    automated: typeof navigator !== 'undefined' && !!navigator.webdriver, forced: moodForced || !!DQ.moodForce }); };
+/* the mood right now: day or night by the same clock as the towns (DQ.townHour: "Always daytime" is always day), and
+   the real month's season (DQ.season) */
+const moodNow = () => { if (!moodOn()) return null; let dark = 0, season = null;
+  try { dark = DQ.townLight && DQ.townHour ? DQ.townLight(DQ.townHour()).dark : 0; } catch (e) {}
+  try { season = DQ.season ? DQ.season() : null; } catch (e) {}
+  dayNight = DQ.MOOD.variantFor({ dark, prev: dayNight }); return { variant: dayNight, season }; };
 const isBossy = () => { const m = DQ.fight && DQ.data && DQ.data.MON[DQ.fight.id]; return !!(m && (m.boss || m.mini || m.tower)); };
 /* what should be playing now: the title, a fight, or the town you are in */
 DQ.musicTheme = () => { if (modeId === 'title') return 'title'; const st = DQ.S; if (DQ.act && DQ.act.kind === 'fight') return isBossy() ? 'boss' : 'combat'; return (st && MUS[st.town]) ? st.town : 'willowbrook'; };
@@ -440,9 +463,10 @@ DQ.musicTheme = () => { if (modeId === 'title') return 'title'; const st = DQ.S;
    and a faint vinyl hiss; leads and drums are softer and the hats nearly gone. The composed tempos stay in D.MUSIC. */
 const LOFI = { tempo: .82, swing: .16, cutoff: 1900, wobble: 7, hiss: .006, hats: .3, snare: .55, kick: .8 };
 if (DQ.data) DQ.data.MUSIC_LOFI = LOFI;
-const build = id => { const town = (DQ.S && DQ.S.town) || 'willowbrook', base = MUS[id] || MUS.title, slow = t => Object.assign({}, t, { bpm: Math.round(t.bpm * LOFI.tempo) });
-  if (!base.fight) return slow(base); const region = MUS[town] || MUS.willowbrook;
-  return slow(Object.assign({}, base, { root: REGION_KEY[town] || 55, lead: base.lead || region.lead || 'fiddle', town })); };
+const build = (id, mood) => { const town = (DQ.S && DQ.S.town) || 'willowbrook', base = MUS[id] || MUS.title, slow = t => Object.assign({}, t, { bpm: Math.round(t.bpm * LOFI.tempo) });
+  let th; if (!base.fight) th = slow(base); else { const region = MUS[town] || MUS.willowbrook; th = slow(Object.assign({}, base, { root: REGION_KEY[town] || 55, lead: base.lead || region.lead || 'fiddle', town })); }
+  const M = DQ.MOOD; if (M && mood && !th.fight) th = M.arrange(base === MUS.title ? Object.assign({}, th, { title: true }) : th, mood);
+  return Object.assign({}, th, { id, key: M ? M.keyOf(id, mood) : id }); };
 /* ---- instruments: each takes (time, midi, seconds, gain) and plays into the theme bus ---- */
 const out = (node, wet = .5) => { node.connect(bus); if (verb && wet) { const w = ctx.createGain(); w.gain.value = wet; node.connect(w); w.connect(verb); } };
 const env = (g, t, a, d, v, rel = .08) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(v * .7, t + a, d * .4); g.gain.setTargetAtTime(0, t + d, rel); };
@@ -472,39 +496,75 @@ const DRUM = {
   timp: (t, v) => { const g = ctx.createGain(), o = osc('sine', 82, t, t + 1.2, g); o.frequency.exponentialRampToValueAtTime(70, t + 1); g.gain.setValueAtTime(v * .9, t); g.gain.exponentialRampToValueAtTime(.0005, t + 1.1); out(g, .4); },
 };
 const scaleNote = (th, deg) => { const sc = MODE[th.mode] || MODE.ionian, o = Math.floor(deg / 7); return th.root + sc[((deg % 7) + 7) % 7] + 12 * o; };
+const stepLen = th => 60 / th.bpm / (th.steps === 12 ? 2 : 4);
+const barLenOf = th => stepLen(th) * th.steps;
+/* which parts play this bar: everything, except in a boss fight under the mood, where the layers follow the boss's
+   health (read from the fight, never changed; within one fight they only rise). Read as each bar is scheduled, so a
+   change always lands on a bar line */
+const partsNow = th => { const M = DQ.MOOD; if (!M || forceLayer === 'all') return null; if (forceLayer != null) return M.bossParts(forceLayer);
+  if (th.id !== 'boss' || !moodOn()) return null;
+  const f = DQ.fight, m = f && DQ.data && DQ.data.MON && DQ.data.MON[f.id];
+  if (f && m) { if (f !== bossRef) { bossRef = f; bossLv = 0; } bossLv = M.bossLayerNext(bossLv, m.hp > 0 ? f.hp / m.hp : 1); }
+  return M.bossParts(bossLv); };
+const ALLP = { pad: true, lead: true, acc: true, bass: true, drums: 'all' };
 function playBar(t0) {
-  const th = theme, sd = 60 / th.bpm / (th.steps === 12 ? 2 : 4), chord = th.prog[bar % th.prog.length], n = th.steps, barLen = sd * n;
-  const tri = [chord, chord + 2, chord + 4].map(d => scaleNote(th, d)), V = .2, at = i => t0 + i * sd + (n === 16 && i % 2 ? sd * LOFI.swing : 0);
+  const th = theme, sd = stepLen(th), chord = th.prog[bar % th.prog.length], n = th.steps, barLen = sd * n;
+  const P = partsNow(th) || ALLP;
+  const tri = [chord, chord + 2, chord + 4].map(d => scaleNote(th, d)), V = .2 * (P.gain || 1), at = i => t0 + i * sd + (n === 16 && i % 2 ? sd * LOFI.swing : 0);
+  const ev = th.accEvery || 1, dg = th.drumGain || 1, every = list => list.filter((_, j) => j % ev === 0);
   /* pad or choir under everything */
-  if (th.pad) tri.forEach(m => (th.acc === 'choir' ? INST.choir : INST.pad)(t0, m, barLen * 1.05, V * .5));
-  /* accompaniment */
-  const acc = th.acc;
-  if (acc === 'harp') for (let i = 0; i < n; i += 2) INST.harp(at(i), tri[[0, 1, 2, 1][(i / 2) % 4]] + 12, sd * 2, V * .5);
-  if (acc === 'arp16') for (let i = 0; i < n; i++) INST.bell(at(i), tri[i % 3] + 12 + (i % 6 > 2 ? 12 : 0), sd, V * .25);
-  if (acc === 'chords68') [0, 3, 6, 9].forEach(i => tri.forEach(m => INST.squeeze(t0 + i * sd, m, sd * 1.6, V * .22)));
+  if (th.pad && P.pad) tri.forEach(m => (th.acc === 'choir' ? INST.choir : INST.pad)(t0, m, barLen * 1.05, V * .5));
+  /* accompaniment (at night on every other beat: th.accEvery) */
+  const acc = P.acc ? th.acc : null;
+  if (acc === 'harp') for (let i = 0; i < n; i += 2 * ev) INST.harp(at(i), tri[[0, 1, 2, 1][(i / 2) % 4]] + 12, sd * 2, V * .5);
+  if (acc === 'arp16') for (let i = 0; i < n; i += ev) INST.bell(at(i), tri[i % 3] + 12 + (i % 6 > 2 ? 12 : 0), sd, V * .25);
+  if (acc === 'chords68') every([0, 3, 6, 9]).forEach(i => tri.forEach(m => INST.squeeze(t0 + i * sd, m, sd * 1.6, V * .22)));
   if (acc === 'drone') INST.fiddle(t0, th.root - 12, barLen, V * .25);
-  if (acc === 'stab') [0, 6, 10].forEach(i => tri.forEach(m => INST.brass(t0 + i * sd, m, sd * 1.5, V * .25)));
-  if (acc === 'ostinato') for (let i = 0; i < n; i += 2) INST.fiddle(at(i), tri[[0, 2, 1, 2][(i / 2) % 4]], sd * 1.8, V * .35);
+  if (acc === 'stab') every([0, 6, 10]).forEach(i => tri.forEach(m => INST.brass(t0 + i * sd, m, sd * 1.5, V * .25)));
+  if (acc === 'ostinato') for (let i = 0; i < n; i += 2 * ev) INST.fiddle(at(i), tri[[0, 2, 1, 2][(i / 2) % 4]], sd * 1.8, V * .35);
   /* bass */
-  const b = th.bass, root = tri[0] - 24;
+  const b = P.bass ? th.bass : null, root = tri[0] - 24;
   if (b === 'root2') [0, n / 2].forEach(i => INST.bass(t0 + i * sd, root, sd * n / 2.2, V));
   if (b === 'jig') [0, 3, 6, 9].forEach((i, k) => INST.bass(t0 + i * sd, k % 2 ? root + 7 : root, sd * 2.6, V));
   if (b === 'shanty') [0, 6].forEach((i, k) => INST.bass(t0 + i * sd, k ? root + 7 : root, sd * 5, V));
   if (b === 'drone') INST.bass(t0, root, barLen * .98, V * .8);
   if (b === 'pulse') [0, 8].forEach(i => INST.bass(t0 + i * sd, root, sd * 6, V * .7));
   if (b === 'drive') for (let i = 0; i < n; i += 2) INST.bass(t0 + i * sd, root + (i === 14 ? 7 : 0), sd * 1.6, V * .9);
-  /* drums */
-  if (th.drums) for (const [k, steps] of Object.entries(th.drums)) for (const i of steps) if (DRUM[k]) DRUM[k](at(i), V * (k === 'h' ? LOFI.hats : k === 's' ? LOFI.snare : k === 'k' ? LOFI.kick : .8));
+  /* drums (at night only the kick's downbeat, softer: th.drumGain) */
+  if (th.drums) for (const [k, steps] of Object.entries(th.drums)) if (DRUM[k] && (P.drums === 'all' || (P.drums || []).includes(k))) for (const i of steps) DRUM[k](at(i), V * dg * (k === 'h' ? LOFI.hats : k === 's' ? LOFI.snare : k === 'k' ? LOFI.kick : .8));
   /* the tune: a phrase of motifs, the last bar of the progression resolving */
-  const mo = th.motifs[PHRASE[bar % PHRASE.length] % th.motifs.length], lead = INST[th.lead] || INST.flute;
+  const mo = P.lead ? th.motifs[PHRASE[bar % PHRASE.length] % th.motifs.length] : null, lead = INST[th.lead] || INST.flute;
   if (mo) for (const [s, deg, len] of mo) lead(at(s), scaleNote(th, chord + deg) + 12 + (th.high || 0), Math.max(sd, len * sd * .95), V * .6);
+  /* a season's touch: every other bar's first note doubled softly (a winter bell, a spring harp) */
+  if (mo && mo.length && th.chime && bar % 2 === 0) { const [s, deg] = mo[0]; (INST[th.chime.inst] || INST.bell)(at(s), scaleNote(th, chord + deg) + 12 + (th.high || 0) + th.chime.oct, sd * 4, V * th.chime.v); }
   return barLen;
 }
+/* the victory cadence (DQ.MOOD.cadence): the dominant struck, then the tonic held under a bell, a timpani roll into it */
+function playCadence(t0) { const th = theme, C = DQ.MOOD.cadence(th), sd = stepLen(th), V = .2;
+  for (const x of C.notes) { const f = INST[x.inst]; if (f) f(t0 + x.at * sd, scaleNote(th, x.deg) + 12 + x.oct, x.len * sd, V * x.v); }
+  for (const d of C.drums) if (DRUM[d.k]) DRUM[d.k](t0 + d.at * sd, V * d.v);
+  return C.steps * sd; }
+const logBar = (kind, t, len) => { moodLog.push({ kind, t: +t.toFixed(3), len: +len.toFixed(3), theme: themeId, key: theme ? theme.key : null, variant: theme && theme.night ? 'night' : 'day',
+  layer: theme && theme.id === 'boss' ? (forceLayer != null ? forceLayer : bossLv) : null, bar }); if (moodLog.length > 96) moodLog.shift(); };
+/* rests start afresh with each arrangement, from a seed of its key and a run count (the stage's own hash) */
+const restReset = () => { const M = DQ.MOOD; restLeft = 0; restK = 0; if (!M || !theme || !theme.rest) { untilRest = Infinity; return; }
+  restSeed = M.seedOf(theme.key + ':' + (++runs)); untilRest = M.restGap(restSeed, 0, theme.rest); };
 function sequencer() {
   if (!ctx || !theme) return;
   /* schedule a little ahead on the audio clock; a timer this coarse never affects timing, only how far ahead we plan */
   if (nextT < ctx.currentTime - .1) nextT = ctx.currentTime + .05; /* back from a hidden tab: start fresh, never catch up */
-  while (nextT < ctx.currentTime + .35) { const len = playBar(nextT); nextT += len; bar++; step++; }
+  const M = DQ.MOOD;
+  while (theme && nextT < ctx.currentTime + .35) {
+    /* a boss beaten: the cadence takes the next bar line */
+    if (cadenceReq && M) { cadenceReq = false; const len = playCadence(nextT); logBar('cadence', nextT, len); cadenceEnd = nextT + len; nextT += len; bar = 0; bossRef = null; restReset(); continue; }
+    const restStart = !!(theme.rest && M && restLeft === 0 && untilRest <= 0);
+    /* a new arrangement (night, day, a season) waits for the phrase boundary; a new theme after a cadence takes its end */
+    if (pending && M && (pending.id !== themeId || M.swapReady({ bar, phrase: PHRASE.length, restStart }))) { swapAt(pending, nextT, restStart); pending = null; continue; }
+    /* a rest: a bar (at night one or two) of near-silence, the tails of the last bar ringing out; the phrase waits */
+    if (restStart) restLeft = M.restLen(restSeed, restK, theme.rest);
+    if (restLeft > 0) { const len = barLenOf(theme); logBar('rest', nextT, len); restLeft--; if (!restLeft) { restK++; untilRest = M.restGap(restSeed, restK, theme.rest); } nextT += len; continue; }
+    const len = playBar(nextT); logBar('bar', nextT, len); nextT += len; bar++; step++; if (theme.rest) untilRest--;
+  }
 }
 let tape = null;
 const tapeChain = () => { if (tape) return tape;
@@ -516,22 +576,64 @@ const tapeChain = () => { if (tape) return tape;
   for (let i = 0; i < n; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3 + (Math.random() < .0004 ? (Math.random() - .5) * .6 : 0); }
   const src = ctx.createBufferSource(); src.buffer = b; src.loop = true; const hg = ctx.createGain(); hg.gain.value = LOFI.hiss; src.connect(hg); hg.connect(lo); src.start();
   return (tape = { in: hp, wob }); };
-function switchTheme(id) {
+/* a theme's own bus: its gain (a night arrangement is softer) and its filter (darker at night, a shade warmer in autumn) */
+const mkBus = (th, at, tc) => { const g = ctx.createGain(), f = lp(th.cutoff || HUSH_OPEN, .5), t = Math.max(ctx.currentTime, at);
+  g.gain.setValueAtTime(0, t); if (tc > 0) g.gain.setTargetAtTime(th.gain || 1, t + .02, tc); else g.gain.setValueAtTime(th.gain || 1, t); g.connect(f); f.connect(tapeChain().in); return g; };
+const retire = (old, at, tc) => { if (!old) return; old.gain.cancelScheduledValues(at); old.gain.setTargetAtTime(0, at, tc);
+  setTimeout(() => { try { old.disconnect(); } catch (e) {} }, Math.max(0, at - ctx.currentTime) * 1000 + tc * 10000 + 1000); };
+function switchTheme(id, mood) {
   if (!ctx) { themeId = null; return; }
   if (id === themeId && bus) return;
-  const t = ctx.currentTime;
-  if (bus) { const old = bus; old.gain.setTargetAtTime(0, t, .5); setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 4000); }
-  bus = ctx.createGain(); bus.gain.setValueAtTime(0, t); bus.gain.setTargetAtTime(1, t + .1, .6); bus.connect(tapeChain().in);
-  themeId = id; theme = build(id); bar = 0; nextT = t + .15;
+  const t = ctx.currentTime, th = build(id, mood);
+  if (bus) retire(bus, t, .5);
+  bus = mkBus(th, t + .1, .6); themeId = id; theme = th; bar = 0; nextT = t + .15; pending = null; cadenceReq = false; cadenceEnd = 0; restReset();
 }
+/* the same theme newly arranged, or the theme after a cadence, from a bar line on the audio clock: the old bus fades as
+   the new one rises (DQ.MOOD.T.night.crossfade, or the cadence's tail) */
+function swapAt(p, at, restStart) { const same = p.id === themeId, th = build(p.id, p.mood), T = MT(), tc = (same ? T.night.crossfade : cadenceEnd && at >= cadenceEnd - .01 ? T.boss.tail : T.theme.crossfade) / 3;
+  retire(bus, at, tc); bus = mkBus(th, at, tc); theme = th; if (!same) { themeId = p.id; bar = 0; }
+  restReset(); if (same && restStart && th.rest) untilRest = 0; logBar('swap', at, 0); }
+/* a defeat in a boss fight: the music fades out, a breath of silence, then the town's own theme */
+function defeat() { const t = ctx.currentTime, B = MT().boss;
+  if (bus) { const old = bus; old.gain.cancelScheduledValues(t); old.gain.setValueAtTime(old.gain.value, t); old.gain.setTargetAtTime(0, t, B.fade / 4); setTimeout(() => { try { old.disconnect(); } catch (e) {} }, (B.fade + 3) * 1000); }
+  logBar('defeat', t, B.fade); bus = null; theme = null; themeId = null; pending = null; cadenceReq = false; cadenceEnd = 0; defeatUntil = t + B.fade + B.gap; }
 function musicTick() {
   if (!ctx || !S().music || ctx.state !== 'running') return;
-  const want = DQ.musicTheme(), th = build(want);
-  if (want !== themeId || (theme && theme.fight && th.root !== theme.root)) switchTheme(want);
+  readTick();
+  const now = ctx.currentTime, want = DQ.musicTheme(), mood = moodNow(), th = build(want, mood);
+  if (defeatUntil) { if (now < defeatUntil) return; defeatUntil = 0; switchTheme(want, mood); }
+  else if (want !== themeId) {
+    if (themeId === 'boss' && mood && performance.now() - defeatAt < MT().boss.defeatWindow * 1000) { defeat(); return; }
+    if (themeId === 'boss' && mood && (cadenceReq || now < cadenceEnd)) pending = { id: want, mood };
+    else switchTheme(want, mood);
+  } else if (theme && theme.fight && th.root !== theme.root) switchTheme(want, mood);
+  else if (theme && th.key !== theme.key) pending = { id: want, mood };
+  else if (pending && pending.id === themeId) pending = null;
   sequencer();
 }
 function musicStep() { if (!seqTimer) seqTimer = setInterval(musicTick, 90); musicTick(); }
-const stopMusic = () => { if (seqTimer) { clearInterval(seqTimer); seqTimer = null; } if (bus && ctx) { const old = bus; old.gain.setTargetAtTime(0, ctx.currentTime, .3); setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 2000); } bus = null; themeId = null; };
+const stopMusic = () => { if (seqTimer) { clearInterval(seqTimer); seqTimer = null; } if (bus && ctx) { const old = bus; old.gain.setTargetAtTime(0, ctx.currentTime, .3); setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 2000); }
+  bus = null; themeId = null; theme = null; pending = null; cadenceReq = false; cadenceEnd = 0; defeatUntil = 0; };
+/* a boss's music resolves when it falls (the game's own event, never in a simulation or forecast) */
+DQ.on('foedefeated', m => { if (ctx && themeId === 'boss' && moodOn() && m && (m.boss || m.mini || m.tower)) cadenceReq = true; });
+/* ---------- the reading dip (polish stage 6): music only, never stacked on the hush ----------
+   js/mood.js says what is on screen; DQ.MOOD.readingKind decides whether it is being read and DQ.MOOD.duck makes the
+   hush and the dip one state (the deeper wins): readG and readF carry only what the hush does not already take, moving
+   with the hush when the hush moves and on the dip's own times (0.4 s down, 0.8 s back) otherwise. */
+let readKind = null, readCheckAt = 0, duckNow = null;
+function readTick(force) { const now = performance.now(); if (!force && now - readCheckAt < MT().read.check * 1000) return; readCheckAt = now;
+  let kind = null; if (moodOn() && DQ.mood && DQ.mood.readInputs) { try { kind = DQ.MOOD.readingKind(DQ.mood.readInputs()); } catch (e) { kind = null; } }
+  if (kind !== readKind) { readKind = kind; duckApply('read'); } }
+function duckApply(cause) { if (!ctx || !readG || !DQ.MOOD) return; const M = DQ.MOOD, H = D.HUSH, t = ctx.currentTime;
+  const d = M.duck({ hush: hushOn, read: !!readKind, hushDb: H.db, hushCut: H.cutoff, open: HUSH_OPEN }), prev = duckNow; duckNow = d;
+  if (cause !== 'instant' && prev && prev.node.db === d.node.db && prev.node.cutoff === d.node.cutoff) return;
+  const dur = cause === 'instant' ? 0 : M.duckRamp({ cause, on: cause === 'hush' ? hushOn : !!readKind, hush: H });
+  for (const [p, v] of [[readG.gain, Math.pow(10, d.node.db / 20)], [readF.frequency, d.node.cutoff]]) { p.cancelScheduledValues(t); if (!dur) { p.setValueAtTime(v, t); continue; } p.setValueAtTime(Math.max(1e-4, p.value), t); p.exponentialRampToValueAtTime(v, t + dur); } }
+/* read-only: the one state (hush, reading, the music's level) and the nodes right now */
+DQ.duckState = () => { if (!ctx || !readG) return null; const hg = hushG.gain.value, rg = readG.gain.value;
+  return { hush: hushOn, read: readKind, db: duckNow ? duckNow.db : 0, by: duckNow ? duckNow.by : null, node: duckNow ? duckNow.node : null, readGain: rg, readCutoff: readF.frequency.value,
+    hushGain: hg, musicGain: rg * hg, musicDb: 20 * Math.log10(Math.max(1e-6, rg * hg)), cutoff: Math.min(readF.frequency.value, hushF.frequency.value) }; };
+DQ.readTick = () => readTick(true);
 /* ---------- Nature ambience: a soft procedural bed per region plus occasional details ---------- */
 /* Data-driven (Dec 2026, World Life): one definition per village. `bed` is the place itself (river, forest, sea, wind);
    `nature` are its own sounds at any time; `tiers` are what the people add as the village is restored. A broken village
@@ -767,6 +869,7 @@ function hushApply(instant) {
   if (!ctx || !hushG) return; const H = D.HUSH, t = ctx.currentTime, dur = instant ? 0 : hushOn ? H.down : H.up;
   const want = [[hushG.gain, hushOn ? Math.pow(10, H.db / 20) : 1], [hushF.frequency, hushOn ? H.cutoff : HUSH_OPEN]];
   for (const [p, v] of want) { p.cancelScheduledValues(t); if (!dur) { p.setValueAtTime(v, t); continue; } p.setValueAtTime(Math.max(1e-4, p.value), t); p.exponentialRampToValueAtTime(v, t + dur); }
+  duckApply(instant ? 'instant' : 'hush');
 }
 const hushCheck = () => { const on = !!(typeof document !== 'undefined' && document.querySelector && document.querySelector('body > .modal')); if (on === hushOn) return; hushOn = on; hushApply(false); };
 if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.body) new MutationObserver(hushCheck).observe(document.body, { childList: true });
@@ -947,7 +1050,34 @@ DQ.musicRefresh = () => { applyVolumes(); if (S().music && ctx) musicStep(); els
 let meter = null; DQ.musicLevel = () => { if (!ctx) return null; if (!meter) { meter = ctx.createAnalyser(); meter.fftSize = 2048; musG.connect(meter); } const d = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(d); let pk = 0, sq = 0; for (const x of d) { pk = Math.max(pk, Math.abs(x)); sq += x * x; } return { peak: pk, rms: Math.sqrt(sq / d.length) }; };
 /* a copy of everything the game plays, as a media stream (used to record samples of the themes) */
 DQ.audioTap = () => { init(); const d = ctx.createMediaStreamDestination(); master.connect(d); return d.stream; };
-DQ.musicNow = () => ({ theme: themeId, want: DQ.musicTheme(), root: theme ? theme.root : null, bpm: theme ? theme.bpm : null, running: !!seqTimer });
+DQ.musicNow = () => ({ theme: themeId, want: DQ.musicTheme(), root: theme ? theme.root : null, bpm: theme ? theme.bpm : null, running: !!seqTimer,
+  key: theme ? theme.key : null, variant: theme ? (theme.night ? 'night' : 'day') : null, season: theme ? theme.season || null : null, gain: theme ? theme.gain || 1 : null, cutoff: theme ? theme.cutoff || null : null,
+  layer: theme && theme.id === 'boss' ? bossLv : null, pending: pending ? build(pending.id, pending.mood).key : null, bar, untilRest, restLeft, cadence: cadenceReq || (ctx ? ctx.currentTime < cadenceEnd : false),
+  defeat: !!defeatUntil, mood: moodOn(), now: ctx ? ctx.currentTime : null, nextT });
+/* read-only: the last bars the sequencer scheduled (bar, rest, swap, cadence, defeat), with their audio-clock times */
+DQ.musicLog = () => moodLog.slice();
+/* tests only: move the phrase counter (and the rest counter) so a boundary or a rest comes at the next bar line */
+DQ.musicSeekBar = (n, o = {}) => { bar = n; if (o.untilRest != null) untilRest = o.untilRest; return bar; };
+/* Measure a theme offline (tests, docs/polish-pass.md): a few bars of it in a mood (variant, season, a boss layer, the
+   cadence) rendered into an OfflineAudioContext through the music's own gain staging at full volume (the music bus at
+   .45, its reverb, the tape), with a seeded generator standing in for Math.random; the peak and RMS of the output come
+   back. Nothing is heard and the live music is untouched. */
+DQ.musicPeak = async ({ id = 'willowbrook', variant = 'day', season = null, layer = null, bars = 4, cadence = false, rest = false } = {}) => {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC || !MUS[id]) return null;
+  const mood = DQ.MOOD && (variant !== 'day' || season) ? { variant, season } : null, th = build(id, mood), sr = 44100, secs = barLenOf(th) * (bars + (cadence ? 2 : 0) + (rest ? 1 : 0)) + 4;
+  const off = new OAC(2, Math.ceil(sr * secs), sr), keep = [ctx, bus, verb, tape, theme, bar, musG, forceLayer], R0 = Math.random;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const m = off.createGain(); m.gain.value = .45; m.connect(off.destination);
+  const len = sr * 2.6, buf = off.createBuffer(2, len, sr); for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
+  const cv = off.createConvolver(); cv.buffer = buf; const vg = off.createGain(); vg.gain.value = .7; cv.connect(vg); vg.connect(m);
+  let t = .05;
+  try { Math.random = rnd; ctx = off; musG = m; verb = cv; tape = null; theme = th; bar = 0; forceLayer = layer == null ? 'all' : layer; bus = mkBus(th, 0, 0);
+    for (let i = 0; i < bars; i++) { t += playBar(t); bar++; } if (rest) t += barLenOf(th); if (cadence && DQ.MOOD) t += playCadence(t);
+  } finally { Math.random = R0; [ctx, bus, verb, tape, theme, bar, musG, forceLayer] = keep; }
+  const out = await off.startRendering(); let pk = 0, sq = 0, n = 0;
+  for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; sq += x * x; n++; } }
+  return { peak: pk, dbfs: pk > 0 ? 20 * Math.log10(pk) : -Infinity, rms: Math.sqrt(sq / n), bpm: th.bpm, key: th.key, seconds: t };
+};
 DQ.on('act', () => { if (ctx) musicTick(); applyVolumes(); });
 DQ.on('encounter', () => { if (ctx) musicTick(); });
 document.addEventListener('visibilitychange', () => { if (ctx) { if (document.hidden) ctx.suspend(); else ctx.resume(); } });
