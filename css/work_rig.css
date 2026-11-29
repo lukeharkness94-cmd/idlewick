@@ -14,7 +14,7 @@
 .activity-scene.rigged .scene-target.on-station{position:absolute;margin:0;transform:translateX(-50%);z-index:2;animation:none!important;filter:drop-shadow(0 3px 0 #21362d40)}
 .activity-scene.rigged .scene-target.on-station .activity-item-art{margin:0}
 .activity-scene.rigged .scene-target.rig-hidden{visibility:hidden}
-.activity-scene.rigged .scene-pet{left:max(0px,calc(var(--worker-x,12%) - 58px))}
+.activity-scene.rigged .scene-pet{left:max(0px,calc(var(--worker-x,12%) - var(--pet-w,58px)))} /* --pet-w: the companion at its real size (js/real_scale.js) */
 .work-fx{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
 .work-fx i{position:absolute;left:-1px;top:-1px;width:3px;height:3px}
 .work-fx i.wide{left:-4px;width:9px}
@@ -67,5 +67,8 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .farm-work>.activity-scene{height:210px}
 .farm-work .farm-crops{position:absolute;inset:0;z-index:1;pointer-events:none}
 .farm-work .farm-crop{position:absolute;bottom:12px;width:48px!important;height:48px!important;max-width:none;image-rendering:pixelated}
+/* your livestock in the pasture behind the plot, each at its real size (js/real_scale.js sets the size and stands its feet on the line) */
+.farm-work .farm-stock{position:absolute;inset:0;z-index:0;pointer-events:none}
+.farm-work .farm-animal{position:absolute;transform:translateX(-50%);max-width:none;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0004)}
 @media(min-width:861px){.farm-estate .estate-land .estate-scenery{display:none}}
 @media(max-width:860px){.farm-work{display:none}}

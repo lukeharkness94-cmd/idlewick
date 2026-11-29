@@ -179,7 +179,7 @@ const swingIndex = deg => clamp(Math.round(deg / 13) + 2, 0, 4);
 
 /* ---------- the lodging: the hearth room, borrowed, with the hero standing in it ---------- */
 function roomShot() {
-  const H0 = DQ.HEARTH_ROOM || { w: 320, h: 280, oy: 40, hero: { x: 140, y: 172 } }, shot = addShot('op-room'), world = el('div', 'op-world'), img = new Image(), lights = canvasEl(H0.w, H0.h, 'op-lights');
+  const H0 = DQ.HEARTH_ROOM || { w: 320, h: 280, oy: 40, hero: { x: 140, y: 172 } }, HK = H0.heroK || 1 /* the hero at twice the room's scale, as at home (js/hearth.js) */, shot = addShot('op-room'), world = el('div', 'op-world'), img = new Image(), lights = canvasEl(H0.w, H0.h, 'op-lights');
   img.className = 'op-scene'; img.alt = ''; img.draggable = false;
   const fig = el('span', 'fig-stage op-hero'), hero = el('img', 'fig-img'); hero.alt = ''; hero.draggable = false; hero.src = DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''; fig.appendChild(hero);
   const env = canvasEl(18, 12, 'op-env'), ea = A().openingEnvelope && A().openingEnvelope('small'); if (ea) env.getContext('2d').drawImage(ea, 0, 0);
@@ -187,10 +187,10 @@ function roomShot() {
   const P = { shot, world, img, lights, lx: lights.getContext('2d'), fig, hero, env, k: 1, tx: 0, ty: 0, t: 0, envAt: null, H0 };
   P.layout = () => { const { w, h, phone } = R.box, k = P.k = phone ? clamp(Math.floor(h * .8 / H0.h), 1, 3) : Math.max(1, Math.floor(Math.min(w / H0.w, h / 240))), W = H0.w * k, H = H0.h * k;
     for (const e of [world, img, lights]) size(e, W, H);
-    for (const [p, v] of Object.entries({ left: H0.hero.x * k + 'px', top: (H0.oy + H0.hero.y - 32) * k + 'px', width: 24 * k + 'px', height: 32 * k + 'px' })) hero.style.setProperty(p, v, 'important');
+    for (const [p, v] of Object.entries({ left: H0.hero.x * k + 'px', top: (H0.oy + H0.hero.y - 32 * HK) * k + 'px', width: 24 * HK * k + 'px', height: 32 * HK * k + 'px' })) hero.style.setProperty(p, v, 'important');
     size(env, 18 * k, 12 * k);
     /* phones see the door side of the room with the hero in it, so the letter's arrival is in view */
-    P.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - (phone ? 98 : H0.hero.x + 12) * k, w - W, 0)); P.ty = Math.round(H <= h ? (phone ? (h - H) * .3 : (h - H) / 2) : clamp(h / 2 - (H0.oy + 150) * k, h - H, 0)); move(world, P.tx, P.ty); P.placeEnv(); };
+    P.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - (phone ? 98 : H0.hero.x + 12 * HK) * k, w - W, 0)); P.ty = Math.round(H <= h ? (phone ? (h - H) * .3 : (h - H) / 2) : clamp(h / 2 - (H0.oy + 150) * k, h - H, 0)); move(world, P.tx, P.ty); P.placeEnv(); };
   /* the envelope: under the door at the left, onto the boards by the wall, short of the rug and well above the bottom */
   const ENV = { from: -20, to: 12, y: H0.oy + 182 };
   P.placeEnv = () => { const k = P.k, a = P.envAt; if (a == null) { env.style.opacity = '0'; return; } env.style.opacity = '1'; move(env, (ENV.from + (ENV.to - ENV.from) * smooth(a)) * k, ENV.y * k); };

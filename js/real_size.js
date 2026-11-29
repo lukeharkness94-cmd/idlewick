@@ -4,7 +4,10 @@
    One shared table of real sizes in metres, for the fight stage now and the skills and the home room later:
    - DQ.realSize(kind, id): { h, l, cls } — h how tall it stands (or hovers, top of the body above its feet), l its
      length nose to tail where that is what you notice (serpents, seals), cls its size class. kind: 'hero', 'creature'
-     (anything in D.MON: monsters, hunting animals, bosses) or 'beast' (a companion; D.PET, by the creature it is).
+     (anything in D.MON: monsters, hunting animals, bosses), 'beast' (a companion, D.PET: its own size, or the mythical
+     beast it was caught as), 'myth' (D.MYTHS), 'livestock' (D.ANIMALS), 'fish', 'tree' or 'rock' (work targets).
+   - DQ.realScale({ kind, id, drawn, drawnW, heroK, maxPx, maxW }): the same rule for the scenes outside combat (the
+     hearth, hunting, capture, the ranch, the farm, the work scenes): { s, want, capped, wants64 }.
    - D.CREATURE_SIZE: every creature's size, filled on first use from the list below, then from its name, its archetype
      (js/combat_motion_rules.js) and its tier, so a new creature gets a sensible size without anyone listing it.
    - DQ.stageScale(o): the whole-number scale a sprite is drawn at so it stands its real height beside the hero.
@@ -57,9 +60,47 @@ const deriveSize = (m, data = D) => {
 };
 let built = -1;
 const table = () => { const mon = D.MON || {}, n = Object.keys(mon).length; if (n !== built) { built = n; const T = D.CREATURE_SIZE = {}; for (const id in mon) T[id] = deriveSize(mon[id]); } return D.CREATURE_SIZE; };
+/* ---------- everything else the hero stands beside (28 Nov 2026, the skills and the home room) ----------
+   h is the top of the body standing (the head of a deer or a horse, the crown of a bird), l the length where that is
+   what you see (a seal, a serpent, a fish in the water). Real animals from field guides; the beasts of fable from their
+   own notes ("a fox no bigger than a teapot", "only the size of a fishing boat", "big enough to blot out the sun"). */
+/* the 30 mythical beasts (D.MYTHS; owned as wild_<id>) */
+const MYTH = {
+  thimblefox: .22, bellhare: .38, candletoad: [.12, .22], tideglass: [.14, .3], hearth_hare: .42, cockatrice: .62,
+  prismkite: .55, will_o_wisp: .35, chimehorn: 1.0, glassback: [.25, .9], kelpie: 2.1, moon_hare: .45, moonpearl_seal: [.6, 1.8],
+  storm_pegasus: 2.2, mirelight_stag: 1.95, fire_salamander: [.28, 1.1], nimbusgrazer: 2.4, kirin: 2.1, cinder_basilisk: [.4, 1.8],
+  firebird: 1.0, twilight_unicorn: 2.05, griffin: 2.0, phoenix_hen: .5, sphinx_cub: .8, thunderbird: 2.6,
+  star_stag: 2.0, kraken_calf: [1.5, 6.0], sun_phoenix: 1.6, celestial_unicorn: 2.2, eclipse_roc: 6.0
+};
+/* the companions that are not caught beasts (D.PETS): small folk of fable, by their kind ("a brownie or a sprite at shin
+   height, a chimera dog-sized, a golem waist-high") */
+const PET = {
+  biscuit: .45, toast: .35, bubbles: .5, acorn: .6, nugget: 1.0, whiskers: .3, cinder: .35, quill: .3, pudding: .35,
+  gobbo: .75, tusky: .6, bill: .45, frostling: 1.1, bogwisp: .35, wyrmling: [.7, 1.6], stormchick: .9, hollowling: .6,
+  bond_wolf: .8, bond_boar: .4, bond_owl: .5, bond_bear: 1.1
+};
+/* the farm's livestock (D.ANIMALS): a hen to the shin, a cow to the hero's chest, the hive on its stand to the hip */
+const LIVESTOCK = { hen: .45, cow: [1.5, 2.4], sheep: .95, pig: [.9, 1.5], goat: .9, bees: .75 };
+/* the work's targets: fish by length as they swim, trees by height (a full-grown tree is far taller than any stage, so
+   it is capped by the frame), ore boulders about a metre high */
+const FISH = { shrimp: .08, minnow: .07, sardine: .2, perch: .3, herring: .3, mackerel: .35, grayling: .4, bogpuffer: .4, bream: .45, flounder: .45,
+  trout: .5, lobster: .5, char: .6, carp: .7, salmon: .8, cinderfish: .8, anglerfish: .9, pike: 1.0, monkfish: 1.0, ghostfin: 1.0, skyfin: 1.2,
+  catfish: 1.5, bogray: 1.5, tuna: 2.0, basaltjaw: 2.0, voideel: 2.0, stormray: 2.5, swordfish: 3.0, shark: 3.5 };
+const TREE = { flax: 1.0, hazel: 5, elder: 5, normal: 9, mangrove: 8, birch: 15, willow: 12, yew: 12, cinderbark: 12, wraithbark: 12,
+  maple: 15, magic: 15, palm: 15, gloomwood: 15, oak: 20, ash: 20, cedar: 25, pine: 25, windpine: 25 };
+const SIZES = { myth: MYTH, pet: PET, livestock: LIVESTOCK, fish: FISH, tree: TREE };
+const sized = (v, by) => { const s = pick(v); return { ...s, cls: sizeClass(s.h), by }; };
 const realSize = (kind, id) => {
   if (kind === 'hero') return { h: HERO_H, l: 0, cls: 'man', by: 'hero' };
-  if (kind === 'beast' || kind === 'pet') { const p = D.PET && D.PET[id], mon = p && D.MON && D.MON[p.mon || p.id]; if (mon) return table()[mon.id];
+  if (kind === 'myth') { const k = String(id).replace(/^wild_/, ''); return MYTH[k] != null ? sized(MYTH[k], 'myth') : { h: .6, l: 0, cls: sizeClass(.6), by: 'default' }; }
+  if (kind === 'livestock') return LIVESTOCK[id] != null ? sized(LIVESTOCK[id], 'livestock') : { h: .9, l: 0, cls: sizeClass(.9), by: 'default' };
+  if (kind === 'fish') { const l = FISH[id] != null ? FISH[id] : .5; return { h: +(l * .3).toFixed(2), l, cls: sizeClass(l * .3), by: FISH[id] != null ? 'fish' : 'default' }; }
+  if (kind === 'tree') return sized(TREE[id] != null ? TREE[id] : 12, TREE[id] != null ? 'tree' : 'default');
+  if (kind === 'rock') return { h: 1.0, l: 0, cls: sizeClass(1), by: 'rock' };
+  if (kind === 'beast' || kind === 'pet') { const p = D.PET && D.PET[id];
+    if (PET[id] != null) return sized(PET[id], 'pet');
+    const myth = String((p && (p.myth || p.mon)) || id).replace(/^wild_/, ''); if (MYTH[myth] != null) return sized(MYTH[myth], 'myth');
+    const mon = p && D.MON && D.MON[p.mon || p.id]; if (mon) return table()[mon.id];
     const n = String((p && (p.kind + ' ' + p.name)) || id); for (const [re, h] of WORDS) if (re.test(n)) return { h, l: 0, cls: sizeClass(h), by: 'name' }; return { h: .6, l: 0, cls: sizeClass(.6), by: 'default' }; }
   const t = table(); return t[id] || deriveSize(D.MON && D.MON[id]);
 };
@@ -77,6 +118,21 @@ const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 
   while (s > minScale(heroK) && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
   return s;
 };
-DQ.REAL_SIZE = { HERO_H, CLASSES, H, deriveSize, sizeClass, table, minScale };
-DQ.realSize = realSize; DQ.sizeClass = sizeClass; DQ.stageScale = stageScale;
+/* ---------- the scenes outside combat ----------
+   Each scene shows the hero at a whole-number page scale (heroK): the activity scenes (hunting, capture, the farm, the
+   work scenes) and a ranch pen at 3x, the hearth room at twice its own scale (the room is 3x on desktop, so the hero
+   is 6x there and 2x on a phone). Everything that stands beside the hero there is drawn at the same rule as the fight
+   stage: the whole number nearest its real height (or 85% of its length) beside the hero, never under
+   minScale(heroK), and never taller than the scene's frame (maxPx) or wider than its room (maxW). A thing that would
+   need 10x or more beside a 3x hero (its pixels three times the hero's) or is held far under its size by the frame
+   wants a bigger drawing: realScale says so (wants64), and the list is in docs/real-scale.md. */
+const SCENES = { hearth: { heroPerRoom: 2 }, hunt: { heroK: 3 }, capture: { heroK: 3 }, farm: { heroK: 3 }, work: { heroK: 3 }, ranch: { heroK: 'pen' } };
+const realScale = ({ kind = 'creature', id, size, drawn, drawnW = 0, heroDrawn = 31, heroK = 3, maxPx = Infinity, maxW = Infinity } = {}) => {
+  const z = size || realSize(kind, id), px = heroDrawn * heroK / HERO_H;
+  let want = (z.h * px) / Math.max(1, drawn); if (z.l && drawnW) want = Math.max(want, .85 * (z.l * px) / drawnW);
+  const s = stageScale({ real: z.h, len: z.l, drawn, drawnW, heroDrawn, heroK, maxPx, maxW }), free = Math.max(minScale(heroK), Math.round(want));
+  return { s, want: +want.toFixed(2), capped: s < free, wants64: want >= heroK * 10 / 3 || (s < free && want - s >= 2), size: z };
+};
+DQ.REAL_SIZE = { HERO_H, CLASSES, H, deriveSize, sizeClass, table, minScale, MYTH, PET, LIVESTOCK, FISH, TREE, SIZES, SCENES };
+DQ.realSize = realSize; DQ.sizeClass = sizeClass; DQ.stageScale = stageScale; DQ.realScale = realScale;
 })();

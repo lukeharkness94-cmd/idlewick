@@ -2074,7 +2074,7 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
 .scene-folk img{image-rendering:pixelated}
 @keyframes folk-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .scene-gear{position:absolute;left:calc(8% + 70px);bottom:14px;z-index:1;transform:rotate(-24deg);transform-origin:bottom center}
-.scene-pet{position:absolute;left:max(0px,calc(12% - 58px));bottom:12px;z-index:1} /* beside the hero, a step behind: never over their legs (27 Nov 2026) */
+.scene-pet{position:absolute;left:max(0px,calc(12% - var(--pet-w,58px)));bottom:12px;z-index:1;line-height:0} /* beside the hero, a step behind: never over their legs (27 Nov 2026) */
 .activity-scene .scene-worker{z-index:2}
 @media(max-width:600px){.scene-pet{left:0}.activity-scene:has(.scene-pet) .scene-worker{left:max(5%,44px)}.activity-stage.working .activity-scene:has(.scene-pet) .action-tool{left:calc(max(5%,44px) + 44px)}}
 .scene-pet.hop{animation:pet-hop .5s cubic-bezier(.3,1.6,.5,1)}
@@ -3373,7 +3373,7 @@ html.short .bp-art{width:56px;height:56px}
 .pen-flag{position:absolute;right:8px;top:8px;z-index:3;padding:2px 10px 2px 8px;font:700 14px var(--f-ui);color:#3a2410;background:linear-gradient(#f6dc86,#d9a441);border:2px solid #5a3e1e;border-radius:3px 8px 8px 3px;box-shadow:0 2px 0 #2e2014}
 .pen-bond{position:absolute;left:8px;top:8px;z-index:3;display:grid;gap:3px;min-width:70px;padding:3px 8px;color:#f6dc86;font:700 14px var(--f-ui);background:#2e2014e0;border-radius:8px;text-align:left}
 .pen-bond .bar{height:5px;background:#0006}
-.pen-bowl{position:absolute;left:50%;bottom:calc(3px * var(--k));transform:translateX(-50%);z-index:3;display:grid;place-items:center;padding:1px 3px 3px;background:#8a6a42;border:2px solid #4a3220;border-radius:50% 50% 40% 40%;line-height:0}
+.pen-bowl{position:absolute;left:34%;bottom:calc(3px * var(--k));transform:translateX(-50%);z-index:3;display:grid;place-items:center;padding:1px 3px 3px;background:#8a6a42;border:2px solid #4a3220;border-radius:50% 50% 40% 40%;line-height:0} /* beside the beast, not over it: a small beast at its real size would hide behind a bowl at its feet (js/real_scale.js) */
 .pen-bowl .item-art{width:32px;height:32px}
 .pen-want{position:absolute;left:50%;top:calc(14px * var(--k));z-index:3;transform:translateX(-50%);font-size:22px;color:#ff7a9a;text-shadow:0 2px 0 #0006;animation:pen-want 1.4s ease-in-out infinite}
 @keyframes pen-want{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-5px) scale(1.15)}}
