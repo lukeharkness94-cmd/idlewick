@@ -565,3 +565,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: item requirements start with the skill's action instead of "Find" (owner: "rather than 'find' it should use
   the action of the skill ... These small action words give the player cues on how they can unlock it"). Edited in
   AGENTS.md section 3 (Choice cards).
+- 29 Nov 2026: dropdowns, clarified (owner: "dropdowns should only be used where there are multiple options to take in
+  the category"): one labelled dropdown per choice category with several options ("Method: Live bait"); never merged
+  choices, never a dropdown for one option. Edited in AGENTS.md section 3.

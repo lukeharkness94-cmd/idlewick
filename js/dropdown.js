@@ -1,6 +1,9 @@
-/* Idlewick: the one game-styled dropdown (owner, 29 Nov 2026: dropdowns are allowed for choices in the new skill areas,
-   "such as choosing bait or a method"; native <select> and <details> stay banned). Use UI.dropdown wherever a choice
-   has more than three options or is secondary; two or three always-visible buttons read better otherwise.
+/* Idlewick: the one game-styled dropdown (owner, 29 Nov 2026: "dropdowns should only be used where there are multiple
+   options to take in the category - 'bait' > dropdown 'different types of bait'"; native <select> and <details> stay
+   banned). One dropdown per choice category (Bait, Method, Lure...), labelled with the category's name; its options are
+   the choices in that category. Only for a category with more than one option you can pick or see locked; a single
+   option is a plain label or button, and two or three always-visible buttons often read better. Closed it reads
+   "Method: Live bait".
    UI.dropdown({ id, label, value, options: [{ value, label, icon, note, locked, lvl, tip }], act: { do, a } })
    Closed: a bevel button with the current choice's picture, name and a caret. Open: a small pixel-framed list of
    options with pictures, names and one-line notes; a locked option shows a lock and its level, never its name.
@@ -11,12 +14,13 @@
 const DQ = window.DQ, UI = DQ.ui || (DQ.ui = {}), esc = DQ.esc;
 UI.ddOpen = null;
 UI.dropdown = ({ id, label, value, options, act }) => {
+  if (options.length < 2) throw new Error('UI.dropdown needs a category with several options');
   const cur = options.find(o => o.value === value && !o.locked) || options.find(o => !o.locked) || options[0];
   const opt = (o, i) => o.locked
     ? `<li class="lw-dd-opt locked" role="option" aria-disabled="true" aria-selected="false" tabindex="-1" data-i="${i}" aria-label="Opens at level ${o.lvl}">${DQ.ico('lock')}<span><b>Lv ${o.lvl}</b></span></li>`
     : `<li class="lw-dd-opt ${o.value === cur.value ? 'on' : ''}" role="option" aria-selected="${o.value === cur.value}" tabindex="-1" data-i="${i}" data-value="${esc(o.value)}"${o.tip ? ` data-tip="text:${esc(o.tip)}"` : ''}>${o.icon || ''}<span><b>${esc(o.label)}</b>${o.note ? `<small>${esc(o.note)}</small>` : ''}</span></li>`;
   return `<div class="lw-dropdown" data-dd="${esc(id)}" data-do-act="${esc(act.do)}" data-act-a="${esc(act.a)}">
-    <button type="button" class="btn sm lw-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(cur.label)}"${cur.tip ? ` data-tip="text:${esc(cur.tip)}"` : ''}>${cur.icon || ''}<span><b>${esc(cur.label)}</b>${cur.note ? `<small>${esc(cur.note)}</small>` : ''}</span><i class="lw-dd-caret" aria-hidden="true"></i></button>
+    <button type="button" class="btn sm lw-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(cur.label)}"${cur.tip ? ` data-tip="text:${esc(cur.tip)}"` : ''}>${cur.icon || ''}<span><b><span class="lw-dd-k">${esc(label)}:</span> ${esc(cur.label)}</b>${cur.note ? `<small>${esc(cur.note)}</small>` : ''}</span><i class="lw-dd-caret" aria-hidden="true"></i></button>
     <ul class="lw-dd-list" role="listbox" aria-label="${esc(label)}" hidden>${options.map(opt).join('')}</ul></div>`;
 };
 if (typeof document === 'undefined') return;

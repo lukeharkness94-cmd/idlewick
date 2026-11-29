@@ -1959,3 +1959,4 @@ html.calm .lw-dd-list{animation:none}
 .rc-clustered .rc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 .rc-clustered .rc-push{flex:1}
 @media(max-width:860px){.rc-clustered .rc-row{grid-template-columns:1fr;gap:4px}}
+.lw-dd-btn .lw-dd-k{opacity:.75}

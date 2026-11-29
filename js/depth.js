@@ -682,11 +682,11 @@ const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return '
   const soon = nx && nx.kind === 'method' ? nx : null; if (!open.length && !soon) return '';
   const cur = DQ.depthMethod(sk), list = open.length ? [STD, ...open] : [];
   /* the farm's method is a secondary choice beside its fields, so it always takes the dropdown */
-  if ((list.length > 3 || (sk === 'farming' && list.length > 1)) && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'How you work', value: cur.id, act: { do: 'depthmethod', a: sk },
+  if ((list.length > 3 || (sk === 'farming' && list.length > 1)) && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'Method', value: cur.id, act: { do: 'depthmethod', a: sk },
     options: [...list.map(m => ({ value: m.id, label: m.name, icon: ico(methodIcon(m)), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
   const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${ico(methodIcon(m))}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
   const lock = soon ? `<button class="btn sm dp-m dp-soon" disabled data-tip="${esc(lockTip(sk, soon))}" aria-label="A new way to work at level ${soon.lvl}">${ico('lock')}<span><b>Lv ${soon.lvl}</b></span></button>` : '';
-  return `<div class="dp-methods" role="group" aria-label="How you work">${list.map(b).join('')}${lock}</div>`; };
+  return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}${lock}</div>`; };
 /* weather and hour pictures, drawn in code (16 x 16) */
 const CONDPIC = {};
 const condPic = c => { const A = DQ.pixelArt; if (!A || !A.url || !A.Spr) return ''; return A.url('depthcond:' + c, () => { const s = A.Spr(16, 16), R = A.ramp;

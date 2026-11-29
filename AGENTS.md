@@ -376,12 +376,13 @@ dated line to the history file.
   scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs, "Back to …"
   and pinned quests share one `#pagebar` row. `tests/ui-fit.cjs` checks it at 1280 × 720.
 - **No native dropdowns or collapsed disclosures** (no `<select>`, no `<details>`): visible wrapping buttons, tabs and
-  illustrated cards. The one exception (owner, 29 Nov 2026: dropdowns are allowed "for choices in the new skill areas,
-  such as choosing bait or a method"): a choice among options may use the game's own `UI.dropdown` (js/dropdown.js,
-  `.lw-dropdown`: a bevel button, a pixel-framed list, role=listbox, keyboard, locked options show only their level)
-  where there are more than three options or the choice is secondary; two or three options stay buttons. Keep the
-  illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output and the actual enemy
-  visible.
+  illustrated cards. The one exception (owner, 29 Nov 2026: "dropdowns should only be used where there are multiple
+  options to take in the category - 'bait' > dropdown 'different types of bait'"): one dropdown per choice category with
+  several options, through the game's own `UI.dropdown` (js/dropdown.js, `.lw-dropdown`: a bevel button reading
+  "Method: Live bait", a pixel-framed list, role=listbox, keyboard, locked options show only their level). Never merge
+  unrelated choices into one; a category with a single option is a plain label or button; two or three options may
+  stay buttons. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output
+  and the actual enemy visible.
 - **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
   make now. Every category opens, and the cards inside carry each recipe's requirement (owner, 29 Nov: "A bit of
   exploration is fine"). Smithing's are in labelled rows: Smelting, Alloys, Other.
