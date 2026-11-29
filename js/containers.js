@@ -30,12 +30,18 @@ Q.openContainer = (id, count) => {
   for (const [it, k] of Object.entries(got.items)) Q.grant(it, k);
   if (Q.save && Q.save() === false && !Q.forecasting) { Q.S = JSON.parse(before); Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so the ' + D.ITEMS[id].name.toLowerCase() + ' stays shut.', true); return null; }
   const parts = [got.coins ? `${Q.fmt(got.coins)} coins` : '', ...Object.entries(got.items).map(([it, k]) => `${k > 1 ? k + ' × ' : ''}${D.ITEMS[it].name}`)].filter(Boolean);
-  Q.toast && Q.toast(`${n > 1 ? `${n} ${D.ITEMS[id].name.toLowerCase()}s` : `The ${D.ITEMS[id].name.toLowerCase()}`}: ${parts.join(', ')}`);
-  if (Q.sfx) try { Q.sfx('coin'); } catch (e) {}
+  got.n = n; got.text = `${n > 1 ? `${n} ${D.ITEMS[id].name.toLowerCase()}s` : `The ${D.ITEMS[id].name.toLowerCase()}`}: ${parts.join(', ')}`;
   return got;
+};
+/* says what came out: a chest gets its full-screen moment (js/chest_moment.js), anything else (or a chest where the
+   moment does not show) a plain note */
+const announce = (id, got) => {
+  const list = Object.keys(got.items).slice(0, 10);
+  if (id === 'treasure_chest' && Q.chestMoment && Q.chestMoment({ n: got.n, coins: got.coins, items: list, counts: got.items })) return;
+  Q.toast && Q.toast(got.text); if (Q.sfx) try { Q.sfx('coin'); } catch (e) {}
 };
 /* the button, in the backpack's item detail and the selection bar (ui_pages.js, ui_meta.js) */
 Q.openButtons = (id, n, from, small) => !OPENS[id] || from === 'bank' ? '' :
   `<button class="btn ${small ? 'sm ' : ''}primary" data-do="opencontainer" data-a="${id}" data-b="1">Open</button>${n > 1 ? `<button class="btn ${small ? 'sm' : ''}" data-do="opencontainer" data-a="${id}" data-b="all">Open all ${n}</button>` : ''}`;
-const UI = Q.ui; if (UI && UI.DO) UI.DO.opencontainer = (a, b) => { Q.openContainer(a, b); if (!Q.have(a) && UI.sel === a) UI.sel = null; UI.render ? UI.render(true) : UI.upd && UI.upd(); };
+const UI = Q.ui; if (UI && UI.DO) UI.DO.opencontainer = (a, b) => { const got = Q.openContainer(a, b); if (got) announce(a, got); if (!Q.have(a) && UI.sel === a) UI.sel = null; UI.render ? UI.render(true) : UI.upd && UI.upd(); };
 })();

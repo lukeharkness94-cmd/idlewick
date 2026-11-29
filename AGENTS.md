@@ -229,7 +229,13 @@ dated line to the history file.
   light the scene and (rarest, first find of that item only, from `S.seen.items`) title by `D.RARITY` band; sales drop more coins with a deeper clunk; crits and killing
   blows stagger further and hit-stop the stage sprites under 80 ms. Hooked after the game changes; a click or key
   finishes any effect; nothing in simulations, forecasts, time away or a hidden window; calm shows end states still;
-  own randomness only, never Math.random or the save; new sounds peak below -1 dBFS (`DQ.sfxPeak`). **Things to poke**
+  own randomness only, never Math.random or the save; new sounds peak below -1 dBFS (`DQ.sfxPeak`).
+  **Opening a chest** (owner, 29 Nov: "a full-screen animation when opening a chest - zombie survivors esque";
+  `js/chest_moment.js`, `tests/chest-moment.cjs`): a treasure chest opened from the backpack (Open / Open all,
+  `js/containers.js`) fills the screen: it drops and shakes, bursts under turning rays and a coin fountain, each kind of
+  find rises into a row with its name while the coins count up; a click finishes it, a second click, Collect or Escape
+  closes it. The rewards are paid and saved first; calm shows the end still; automated browsers skip it unless
+  `localStorage['idlewick.chest'] = '1'`. Coin pouches open with a plain note. **Things to poke**
   (stage 2; js/poke_rules.js `DQ.POKE` holds the timings table `T`, the targets' layout and the pure decisions, js/pokes.js
   draws and wires them, the `poke_*` sounds are in audio.js on the effects bus and the Room filter; `tests/polish-poke.cjs`):
   objects in the pictures that answer a click or a key and do nothing else: the hearth's fire, mantel clock, mantel candle and

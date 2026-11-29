@@ -87,7 +87,7 @@ U.DO.openevent=id=>{const event=S().inbox.find(e=>String(e.id)===String(id));if(
 const pageName=v=>({overview:'Home',activity:'Activity'})[v]||(D.SK&&D.SK[v]?D.SK[v].name:'the page');
 const leadOn=()=>{const m=document.querySelector('.modal.event-fullscreen');if(!m||!m.dataset.eventId)return;const id=m.dataset.eventId;if((S().inbox||[]).some(e=>String(e.id)===id))return;
  const act=m.querySelector('.m-act');if(!act||act.dataset.led===id)return;act.dataset.led=id;const rest=(S().inbox||[]).filter(e=>String(e.id)!==id),next=rest[0];
- act.innerHTML=`<button class="btn" data-lead="back">Back to ${Q.esc(pageName(U.view))}</button>${next?`<button class="btn primary" data-lead="next">Next decision · ${rest.length} left</button>`:''}`;
+ act.innerHTML=`<button class="btn ${next?'':'primary'}" data-lead="back">Back to ${Q.esc(pageName(U.view))}</button>${next?`<button class="btn primary" data-lead="next">Next decision · ${rest.length} left</button>`:''}`;
  act.querySelector('[data-lead="back"]').onclick=()=>Q.closeModal();if(next)act.querySelector('[data-lead="next"]').onclick=()=>{Q.closeModal();U.DO.openevent(next.id);};
  (act.querySelector('.primary')||act.querySelector('.btn')).focus({preventScroll:true});};
 Q.on('inbox',()=>setTimeout(leadOn,0));

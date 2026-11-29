@@ -376,7 +376,9 @@ DQ.resolveEvent = (id, opt) => {
   const after = snap(), items = {};
   for (const k of new Set([...Object.keys(before.items), ...Object.keys(after.items)])) { const d = (after.items[k] || 0) - (before.items[k] || 0); if (d && D.ITEMS[k]) items[k] = d; }
   const opt0 = (e.opts || []).find(o => o[0] === opt);
-  const card=[...document.querySelectorAll('[data-event-id]')].find(el=>el.dataset.eventId===String(e.id));
+  /* the event's own card, never the full-screen pop-up that also carries its id (owner, 29 Nov 2026: the result took the
+     whole window's height and covered its own Back button) */
+  const card=[...document.querySelectorAll('[data-event-id]')].find(el=>el.dataset.eventId===String(e.id)&&!el.classList.contains('modal'));
   const xp=Object.fromEntries(Object.entries(after.xp).map(([sk,n])=>[sk,n-(before.xp[sk]||0)]).filter(([,n])=>n));
   DQ.eventResults = [{ height:card?.offsetHeight||0,xp,id: e.id, title: e.title, ic: e.ic, col: e.col, chose: opt0 ? opt0[1] : '', msg, bad, coins: after.coins - before.coins, hp: after.hp - before.hp, items, buffs: after.buffs.filter(b => !before.buffs.includes(b)) }].concat(DQ.eventResults || []).slice(0, 6);
   /* the result is shown where the choice was made; a short message only when that place is not on screen */

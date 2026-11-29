@@ -1841,3 +1841,20 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 .village-map>.phead .town-reward.done b{color:var(--good)}
 .village-map>.phead .town-reward :is(.ic,img,svg){width:20px;height:20px;flex:none}
 @media(max-width:860px){.village-map>.phead .town-reward{flex-basis:100%}}
+
+/* ---------- the chest moment (js/chest_moment.js; owner, 29 Nov 2026) ----------
+   full screen over everything; the picture is one pixelated canvas, the words sit on it in the label face */
+body>.modal.chest-moment{display:block;padding:0;z-index:260;background:radial-gradient(ellipse at 50% 40%,#2a1c10 0%,#120b06 55%,#060403 100%);backdrop-filter:none;animation:none;cursor:pointer}
+.chest-moment .cm-cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.chest-moment .cm-title{position:absolute;left:0;right:0;top:calc(var(--vh,1vh)*8);margin:0;text-align:center;font:400 34px/1.1 var(--f-ui);color:#ffe7a0;text-shadow:0 3px 0 #3a2410;letter-spacing:.04em}
+.chest-moment .cm-coins{position:absolute;left:0;right:0;top:calc(var(--vh,1vh)*16);display:flex;justify-content:center;align-items:baseline;gap:10px;font:400 22px/1 var(--f-ui);color:#f0d9a0}
+.chest-moment .cm-coins b{font:400 44px/1 var(--f-ui);color:#ffd34a;text-shadow:0 3px 0 #6a4310}
+.chest-moment .cm-find{position:absolute;transform:translateX(-50%);opacity:0;white-space:nowrap;font:400 14px/1.2 var(--f-ui);color:var(--c,#f0d9a0);background:rgba(10,6,3,.78);padding:3px 7px;border-radius:var(--r-info,3px);transition:opacity .25s}
+.chest-moment .cm-find.on{opacity:1}
+.chest-moment .cm-done{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(var(--vh,1vh)*7);min-width:200px;font-size:18px;opacity:0;pointer-events:none;transition:opacity .3s}
+.chest-moment.cm-over .cm-done{opacity:1;pointer-events:auto}
+.chest-moment .cm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.chest-moment .cm-hint{position:absolute;right:20px;bottom:14px;margin:0;font:400 13px/1 var(--f-ui);color:#a89070}
+.chest-moment.cm-over .cm-hint{display:none}
+@media (max-width:860px){.chest-moment .cm-title{font-size:24px}.chest-moment .cm-coins b{font-size:32px}.chest-moment .cm-find{font-size:13px}}
+html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:none}

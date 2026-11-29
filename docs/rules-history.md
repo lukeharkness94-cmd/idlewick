@@ -545,3 +545,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: every item has a use beyond selling (owner: "I want no item in this game to not be useable in at least one
   way"): down, horn, ivory, old bones and burnt food got uses, the old raw game keeps its roast, and tests/item-uses.cjs
   fails on any item with none. Added to AGENTS.md section 5 (Gear and items).
+- 29 Nov 2026: chests that reach the backpack open there (Open / Open all), and a treasure chest gets a full-screen
+  opening moment (owner: "let's do a full-screen animation when opening a chest - zombie survivors esque"). Added to
+  AGENTS.md section 2 (Motion).
