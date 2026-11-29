@@ -1863,3 +1863,11 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
    slightly less buffer around the menu items at the top"): the panel's heading tab sits inside its frame (above), the
    page buttons are a little slimmer and the row sits closer to the page */
 @media(min-width:861px){#pagebar #subnav .stab{padding-block:3px}#pagebar{margin-bottom:8px}}
+
+/* Smithing's category bar in labelled rows (js/ui_core.js): Smelting / Alloys / Other */
+.recipe-categories.rc-clustered{display:grid!important;grid-template-columns:auto;gap:6px}
+.rc-clustered .rc-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px}
+.rc-clustered .rc-label{font:400 13px/1 var(--f-ui);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.rc-clustered .rc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.rc-clustered .rc-push{flex:1}
+@media(max-width:860px){.rc-clustered .rc-row{grid-template-columns:1fr;gap:4px}}

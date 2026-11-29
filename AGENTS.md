@@ -378,6 +378,9 @@ dated line to the history file.
 - **No dropdowns or collapsed disclosures anywhere** (no `<select>`, no `<details>`): visible wrapping buttons, tabs and
   illustrated cards. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting
   output and the actual enemy visible.
+- **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
+  make now. Every category opens, and the cards inside carry each recipe's requirement (owner, 29 Nov: "A bit of
+  exploration is fine"). Smithing's are in labelled rows: Smelting, Alloys, Other.
 - **Choice cards** stack picture, name, one short caption and state, centred. On every activity page, choices you can use
   come before locked ones (`UI.taskPanel`). Locked cards show the blacked-out picture, ??? and what to do in a few words
   ("Lv 26 · Reach Saltmere", "Find Feather", "Make the Willowbrook field chart"; never "Requirements not met"); the full

@@ -6606,6 +6606,14 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
    slightly less buffer around the menu items at the top"): the panel's heading tab sits inside its frame (above), the
    page buttons are a little slimmer and the row sits closer to the page */
 @media(min-width:861px){#pagebar #subnav .stab{padding-block:3px}#pagebar{margin-bottom:8px}}
+
+/* Smithing's category bar in labelled rows (js/ui_core.js): Smelting / Alloys / Other */
+.recipe-categories.rc-clustered{display:grid!important;grid-template-columns:auto;gap:6px}
+.rc-clustered .rc-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px}
+.rc-clustered .rc-label{font:400 13px/1 var(--f-ui);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.rc-clustered .rc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.rc-clustered .rc-push{flex:1}
+@media(max-width:860px){.rc-clustered .rc-row{grid-template-columns:1fr;gap:4px}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -21605,7 +21613,7 @@ UI.focusTask = (page, id, tab, sk) => {
 
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
-const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Rune:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Rune',astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
+const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
@@ -21621,7 +21629,7 @@ UI.V.recipes = sk => {
      make (armour by hide, wood by bows / staves / shields). Each chip says how many are ready, or the level it opens at. */
   /* every list in level order, so new additions never trail at the end */
   const openRecipe=r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)?1:0; /* unlocked before locked, then by level (owner, 26 Nov) */
-  const list=D.RLIST[sk].filter(r=>!DQ.recipeShown||DQ.recipeShown(r)).sort((a,b)=>(openRecipe(b)-openRecipe(a))||a.lvl-b.lvl||a.name.localeCompare(b.name)),grp=r=>DQ.recipeGroup(r),order=['Fish','Fish suppers','Game','Farmhouse','Lures','Bait','Smelting','Bronze','Iron','Steel','Mithril','Adamant','Rune','Astral','Basics','Armour','Wood','Arrows','Jewellery','Charms','Tools','Discovered recipes'],groups=[...new Set(list.map(r=>grp(r).g))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
+  const list=D.RLIST[sk].filter(r=>!DQ.recipeShown||DQ.recipeShown(r)).sort((a,b)=>(openRecipe(b)-openRecipe(a))||a.lvl-b.lvl||a.name.localeCompare(b.name)),grp=r=>DQ.recipeGroup(r),order=['Fish','Fish suppers','Game','Farmhouse','Lures','Bait','Smelting','Bronze','Iron','Steel','Mithril','Adamant','Runite','Astral','Basics','Armour','Wood','Arrows','Jewellery','Charms','Tools','Discovered recipes'],groups=[...new Set(list.map(r=>grp(r).g))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
   const g=UI.tab[sk]=groups.includes(UI.tab[sk])?UI.tab[sk]:(groups.find(x=>list.some(r=>grp(r).g===x&&DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)))||groups[0]);
   const subs=[...new Set(list.filter(r=>grp(r).g===g).map(r=>grp(r).s).filter(Boolean))],sub=UI.tab[sk+'sub']=subs.includes(UI.tab[sk+'sub'])?UI.tab[sk+'sub']:subs[0],only=UI.tab[sk+'ready'];
   const inG=(r,x,y)=>grp(r).g===x&&(!y||grp(r).s===y),chip=(x,y,on,act,b)=>{const rs=list.filter(r=>inG(r,x,y)),ready=rs.filter(r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)).length,min=Math.min(...rs.map(r=>r.lvl)),locked=(DQ.lvl(sk)<min&&!rs.some(r=>DQ.recipeLvlOk(r)))||rs.every(r=>!DQ.recipeDiscovered(r)&&!(r.secret&&DQ.recipeKnown(r.secret)));
@@ -21630,8 +21638,17 @@ UI.V.recipes = sk => {
        showed greyed at Smithing 30 when the real lock was Coal ore) */
     const byLvl=DQ.lvl(sk)<min&&!rs.some(r=>DQ.recipeLvlOk(r)),first=rs.reduce((a,r)=>r.lvl<a.lvl?r:a,rs[0]),disc=locked&&!byLvl&&first?DQ.recipeDiscovery(first):null,
       lockLabel=byLvl||!disc?`Lv ${min}`:`Find ${D.ITEMS[disc.item].name}`,lockTip=byLvl||!disc?`Opens at ${D.SK[sk].name} ${min}`:disc.reason;
-    return `<button class="chip rc-chip ${on?'on':''} ${locked?'locked':''}" data-do="tab" data-a="${act}" data-b="${esc(b)}" aria-pressed="${on}"${locked?` data-tip="text:${esc(lockTip)}"`:''}>${art}${locked?ico('lock'):''}<span>${esc(y||x)}</span><small>${locked?esc(lockLabel):ready?`${ready} ready`:''}</small></button>`;};
-  UI.taskToolbar[sk]=`<div class="recipe-categories" role="group" aria-label="Category">${groups.map(x=>chip(x,null,x===g,sk,x)).join('')}<span class="filter-sep" aria-hidden="true"></span><button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only?'true':'false'}" data-do="readyonly" data-a="${sk}"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Ready to make</span><b>${only?'On':'Off'}</b></button></div>${subs.length>1?`<div class="recipe-categories recipe-sub" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y)).join('')}</div>`:''}`;
+    /* every category opens; the cards inside say what each recipe needs, the button only names the category (owner,
+       29 Nov 2026: "it shouldn't show you in the button itself how to get to that level ... A bit of exploration is fine") */
+    void lockLabel; void lockTip;
+    return `<button class="chip rc-chip ${on?'on':''}" data-do="tab" data-a="${act}" data-b="${esc(b)}" aria-pressed="${on}">${art}<span>${esc(y||x)}</span>${!locked&&ready?`<small>${ready} ready</small>`:''}</button>`;};
+  /* Smithing's categories in three labelled rows: smelting, the alloys you smith with, and everything else (owner, 29 Nov
+     2026: "separate smelting, the alloys you can smith with and then the others") */
+  const clusterOf=x=>x==='Smelting'?'Smelting':Object.values(METAL).includes(x)?'Alloys':'Other';
+  const toggle=`<button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only?'true':'false'}" data-do="readyonly" data-a="${sk}"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Ready to make</span><b>${only?'On':'Off'}</b></button>`;
+  if(sk==='smithing'){ const row=(name,last)=>{const gs=groups.filter(x=>clusterOf(x)===name);return gs.length||last?`<div class="rc-row"><span class="rc-label">${name}</span><div class="rc-chips">${gs.map(x=>chip(x,null,x===g,sk,x)).join('')}${last?`<span class="rc-push" aria-hidden="true"></span>${toggle}`:''}</div></div>`:'';};
+    UI.taskToolbar[sk]=`<div class="recipe-categories rc-clustered" role="group" aria-label="Category">${row('Smelting')}${row('Alloys')}${row('Other',true)}</div>${subs.length>1?`<div class="recipe-categories recipe-sub" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y)).join('')}</div>`:''}`; }
+  else UI.taskToolbar[sk]=`<div class="recipe-categories" role="group" aria-label="Category">${groups.map(x=>chip(x,null,x===g,sk,x)).join('')}<span class="filter-sep" aria-hidden="true"></span><button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only?'true':'false'}" data-do="readyonly" data-a="${sk}"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Ready to make</span><b>${only?'On':'Off'}</b></button></div>${subs.length>1?`<div class="recipe-categories recipe-sub" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y)).join('')}</div>`:''}`;
   const missingOf=r=>Object.entries(r.in).filter(([id,n])=>DQ.have(id)<n).map(([id,n])=>`${n-DQ.have(id)} ${D.ITEMS[id].name.toLowerCase()}`);
   const choices=list.map(r=>{if(r.secret&&DQ.recipeUsable&&!DQ.recipeUsable(r))return {id:r.id,name:'???',artKind:'item',artId:Object.keys(r.out)[0],visible:inG(r,g,subs.length>1?sub:null)&&!only,locked:true,blocked:true,short:'A rumour',reason:D.SECRET[r.secret].rumour};const outId=Object.keys(r.out)[0],it=D.ITEMS[outId],discovery=DQ.recipeDiscovery(r),undiscovered=!!discovery,gate=DQ.recipeGate?.(r)||'',complete=!!r.once&&DQ.itemDiscovered(outId),lvlLock=!complete&&(!DQ.skillUnlocked(sk)||!DQ.recipeLvlOk(r)||undiscovered||!!gate),miss=lvlLock||complete?[]:missingOf(r);
     return {id:r.id,name:r.name,secret:!!r.secret,revealed:!!r.secret&&DQ.recipeKnown(r.secret),artKind:'item',artId:outId,visible:inG(r,g,subs.length>1?sub:null)&&(!only||DQ.canMake(r)||r.secret&&DQ.recipeKnown(r.secret)),locked:lvlLock,missing:!lvlLock&&miss.length>0,blocked:complete||lvlLock||miss.length>0,

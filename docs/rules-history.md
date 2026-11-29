@@ -548,3 +548,7 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: chests that reach the backpack open there (Open / Open all), and a treasure chest gets a full-screen
   opening moment (owner: "let's do a full-screen animation when opening a chest - zombie survivors esque"). Added to
   AGENTS.md section 2 (Motion).
+- 29 Nov 2026: recipe category buttons stop saying how to unlock them; every category opens and its cards say what each
+  recipe needs. Smithing's bar is split into Smelting / Alloys / Other (owner: "separate smelting, the alloys you can
+  smith with and then the others"; "it shouldn't show you in the button itself how to get to that level"). Added to
+  AGENTS.md section 3.
