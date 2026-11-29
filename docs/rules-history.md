@@ -495,3 +495,9 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   change"). Replaces the 28 Nov bevelled dark-wood pixel frames: honey-oak boards in ink outlines on a night-blue page,
   parchment content with re-pointed ink, flat parchment-painted controls with an ink ring and a solid drop, rounded
   corners, ribbon title tabs. Edited in place in AGENTS.md section 2; tests/shape-rule.cjs reads the new frame.
+- 29 Nov 2026: polish stage 9, work shows its progress (owner: "the shrimp slowly cooks, the tree gets chips in it and
+  falls after so many logs have chopped into it and then look through all of the other skills"): trees fall and grow
+  back, rocks break and are replaced, a station's piece shows its raw ingredient fading as the action runs. The hero
+  walks about the hearth room (owner: "have our character move around in their house - rather than standing there
+  awkwardly"). The field guide's full page shows the creature at 192 px (owner: "a much larger view"). Added to
+  AGENTS.md sections 2, 3 and 5.

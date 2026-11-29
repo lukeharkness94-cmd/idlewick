@@ -276,6 +276,16 @@ dated line to the history file.
   simulation, forecast, time away (a day then waits behind Welcome Back) or a hidden window; own hash, never
   Math.random. Automated browsers leave it alone unless `localStorage['idlewick.time'] = '1'`. A new kind of turn adds
   its kind to `TIME.KINDS`, `T.title.hold`, `T.queue` and `PRIORITY`.
+  **Work shows its progress** (stage 9, owner 29 Nov: "the shrimp slowly cooks, the tree gets chips in it and falls
+  after so many logs have chopped into it"; js/work_progress_rules.js `DQ.WORK_PROGRESS` holds the timings table `T` in
+  seconds and the pure decisions, js/work_progress.js draws on the live work scene every frame from its own state;
+  `tests/work-progress.cjs`): a tree falls after a run of logs (`fellAt`, 5-8, seeded per tree), a copy of its picture
+  toppling away from the hero while the tree is cut to its own stump, then a new one grows from the base and the notch
+  starts again (`DQ.workScenes.resetTarget`); a rock breaks after a run of ores (`breakAt`, 6-10), slumps and goes, and a
+  fresh one rises; a station's piece shows its main ingredient (`mainInput`: raw shrimp, ore, a bar, a log, never a
+  tool) over the finished piece, fading in four steps as the action runs (`rawShows`). Nothing saved, no Math.random,
+  nothing in a forecast, time away or a hidden window; under calm nothing topples and the piece shows finished. A new
+  workplace with a target or a station gets its progress here.
 - **Music and sound are synthesised** (`js/audio.js`, no audio files): one theme per region plus title, combat and boss
   (`D.MUSIC`), played lo-fi (`D.MUSIC_LOFI`); ambience per town with ruined/mending/restored tiers (`D.AMBIENCE`). A new
   region needs a theme row and ambience. Work sounds land on each visible strike (`js/strike_sync.js`). Quest and boss
@@ -403,7 +413,12 @@ dated line to the history file.
   action, the hearth (`js/hearth.js`, owner 27 Nov: the hero's room by the fire at a whole-number scale, the hero at
   twice the room's scale so a six-foot hero stands over the desk and chest (owner, 28 Nov), the companion on the rug and
   the beasts in their baskets at their real size beside them on a layer at page resolution; today's goal
-  pinned to the board; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
+  pinned to the board; the hero lives in the room (stage 9, owner 29 Nov: "have our character move around in their
+  house"; js/hearth_walk.js `DQ.HEARTH_WALK`, `tests/hearth-walk.cjs`): they walk between the fire, the bookshelf, the
+  desk and the chest in the side-on walk cycle, linger at each facing it and come back to their spot by the fire every
+  few stops (a seeded plan); the room is drawn without them while they walk and they have a layer of their own at the
+  room's scale that takes no clicks, the hotspots laid out round their spot by the fire as before; under calm they stand
+  by the fire, drawn into the room; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
   scene with walking townsfolk, remembered in `settings.homeView`; automated browsers see the town unless
   `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
   over the fire per boss beaten (dated from `S.trophies`), owned named weapons on a rack, finished museum wings, relics
@@ -492,7 +507,8 @@ dated line to the history file.
   capstone, written into `D.UNL`; effects go only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`,
   `DQ.researchRate`, `DQ.brew`. Flourishes (`D.FLOURISH`) repeat an action's XP and output, never in forecasts or for
   burnt food. `NO_PERKS=1` boss sims must match the default.
-- **Field guide** (`js/guide_materials.js`, `js/mastery.js`): creatures have six entries; every fish, tree, ore, pocket,
+- **Field guide** (`js/guide_materials.js`, `js/mastery.js`): a creature's full page shows it large (owner, 29 Nov: "a
+  much larger view"; 192 px on desktop, 128 px on phones, a whole-number scale of its drawing; `tests/guide-portrait.cjs`); creatures have six entries; every fish, tree, ore, pocket,
   recipe, crop, animal, brew, voyage and training has five (25/100/300/750/1,500: 2% faster each, 5% and 10% double at 3
   and 5), counted in `S.mast`. Every guide page lists its entries left to right in unlock order (owner, 28 Nov;
   `tests/guide-order.cjs`); one near its next entry is marked where it stands, never moved to the front. A thin brass bar on the thing itself; under the action button a labelled line ("Field
@@ -606,5 +622,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `skill-realism`, `combat-motion`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`. HANDOFF.md has the
 full list.
