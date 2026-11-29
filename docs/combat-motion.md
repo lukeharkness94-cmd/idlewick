@@ -14,7 +14,7 @@ creatures should be barely up to his knee for example".
   and the plan that turns an engine splat into who moves and when the blow lands (`plan`).
 - `js/real_size.js` (`DQ.realSize(kind, id)`, `D.CREATURE_SIZE`, `DQ.stageScale`): real sizes in metres for the hero
   (1.83 m), every creature and companions, and the whole-number scale that shows a sprite at its real height beside the
-  hero. Meant for the skills pass and the home room too.
+  hero. The skills and the home room use it too (`DQ.realScale`, docs/real-scale.md).
 - `js/combat_motion.js` (`DQ.combatMotion`): the drawing and wiring. The hero rig (the work rig's kit, `Q.workRig.kit`),
   the creature puppet, the stage layout, projectiles and particles inside the stage, sounds, outro hold, hit-stop.
 - `tests/combat-motion.cjs`.

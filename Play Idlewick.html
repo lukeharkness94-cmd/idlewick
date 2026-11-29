@@ -2175,7 +2175,7 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
 .scene-folk img{image-rendering:pixelated}
 @keyframes folk-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .scene-gear{position:absolute;left:calc(8% + 70px);bottom:14px;z-index:1;transform:rotate(-24deg);transform-origin:bottom center}
-.scene-pet{position:absolute;left:max(0px,calc(12% - 58px));bottom:12px;z-index:1} /* beside the hero, a step behind: never over their legs (27 Nov 2026) */
+.scene-pet{position:absolute;left:max(0px,calc(12% - var(--pet-w,58px)));bottom:12px;z-index:1;line-height:0} /* beside the hero, a step behind: never over their legs (27 Nov 2026) */
 .activity-scene .scene-worker{z-index:2}
 @media(max-width:600px){.scene-pet{left:0}.activity-scene:has(.scene-pet) .scene-worker{left:max(5%,44px)}.activity-stage.working .activity-scene:has(.scene-pet) .action-tool{left:calc(max(5%,44px) + 44px)}}
 .scene-pet.hop{animation:pet-hop .5s cubic-bezier(.3,1.6,.5,1)}
@@ -3474,7 +3474,7 @@ html.short .bp-art{width:56px;height:56px}
 .pen-flag{position:absolute;right:8px;top:8px;z-index:3;padding:2px 10px 2px 8px;font:700 14px var(--f-ui);color:#3a2410;background:linear-gradient(#f6dc86,#d9a441);border:2px solid #5a3e1e;border-radius:3px 8px 8px 3px;box-shadow:0 2px 0 #2e2014}
 .pen-bond{position:absolute;left:8px;top:8px;z-index:3;display:grid;gap:3px;min-width:70px;padding:3px 8px;color:#f6dc86;font:700 14px var(--f-ui);background:#2e2014e0;border-radius:8px;text-align:left}
 .pen-bond .bar{height:5px;background:#0006}
-.pen-bowl{position:absolute;left:50%;bottom:calc(3px * var(--k));transform:translateX(-50%);z-index:3;display:grid;place-items:center;padding:1px 3px 3px;background:#8a6a42;border:2px solid #4a3220;border-radius:50% 50% 40% 40%;line-height:0}
+.pen-bowl{position:absolute;left:34%;bottom:calc(3px * var(--k));transform:translateX(-50%);z-index:3;display:grid;place-items:center;padding:1px 3px 3px;background:#8a6a42;border:2px solid #4a3220;border-radius:50% 50% 40% 40%;line-height:0} /* beside the beast, not over it: a small beast at its real size would hide behind a bowl at its feet (js/real_scale.js) */
 .pen-bowl .item-art{width:32px;height:32px}
 .pen-want{position:absolute;left:50%;top:calc(14px * var(--k));z-index:3;transform:translateX(-50%);font-size:22px;color:#ff7a9a;text-shadow:0 2px 0 #0006;animation:pen-want 1.4s ease-in-out infinite}
 @keyframes pen-want{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-5px) scale(1.15)}}
@@ -6451,7 +6451,7 @@ html.calm .activity-scene.capture .scene-target{animation:none!important}
 .activity-scene.rigged .scene-target.on-station{position:absolute;margin:0;transform:translateX(-50%);z-index:2;animation:none!important;filter:drop-shadow(0 3px 0 #21362d40)}
 .activity-scene.rigged .scene-target.on-station .activity-item-art{margin:0}
 .activity-scene.rigged .scene-target.rig-hidden{visibility:hidden}
-.activity-scene.rigged .scene-pet{left:max(0px,calc(var(--worker-x,12%) - 58px))}
+.activity-scene.rigged .scene-pet{left:max(0px,calc(var(--worker-x,12%) - var(--pet-w,58px)))} /* --pet-w: the companion at its real size (js/real_scale.js) */
 .work-fx{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
 .work-fx i{position:absolute;left:-1px;top:-1px;width:3px;height:3px}
 .work-fx i.wide{left:-4px;width:9px}
@@ -6504,6 +6504,9 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .farm-work>.activity-scene{height:210px}
 .farm-work .farm-crops{position:absolute;inset:0;z-index:1;pointer-events:none}
 .farm-work .farm-crop{position:absolute;bottom:12px;width:48px!important;height:48px!important;max-width:none;image-rendering:pixelated}
+/* your livestock in the pasture behind the plot, each at its real size (js/real_scale.js sets the size and stands its feet on the line) */
+.farm-work .farm-stock{position:absolute;inset:0;z-index:0;pointer-events:none}
+.farm-work .farm-animal{position:absolute;transform:translateX(-50%);max-width:none;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0004)}
 @media(min-width:861px){.farm-estate .estate-land .estate-scenery{display:none}}
 @media(max-width:860px){.farm-work{display:none}}
 </style>
@@ -10775,7 +10778,14 @@ const dusk = c => { if (!c || !c.getContext) return c; const x = c.getContext('2
   for (let i = 0; i < q.length; i += 4) { q[i] = duskLut[q[i]] + DUSK.tint[0] * DUSK.tm; q[i + 1] = duskLut[q[i + 1]] + DUSK.tint[1] * DUSK.tm; q[i + 2] = duskLut[q[i + 2]] + DUSK.tint[2] * DUSK.tm; }
   x.putImageData(d, 0, 0); return c; };
 const hires = c => { if (!c || Math.max(c.width, c.height) > 64) return c; let o = c; for (let k = 1; k < HIRES; k *= 2) o = scale2x(o); return o; };
-const url = (key, make, o) => { if (cache.has(key)) return cache.get(key); const s = make(); let u = null; if (s) { const c = toCanvas(s, o), up = hires(c); u = up.toDataURL(); if (up !== c) logical.set(u, [c.width, c.height]); } cache.set(key, u); return u; };
+/* the drawing's own outline in each small sprite (its opaque box, in sprite px): what js/real_scale.js reads to stand a
+   beast at its real height on the ground line, without waiting for the picture to load */
+const boxes = new Map();
+const boxOfCanvas = c => { try { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  return x1 < 0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, cw: w, ch: h }; } catch (e) { return null; } };
+const url = (key, make, o) => { if (cache.has(key)) return cache.get(key); const s = make(); let u = null; if (s) { const c = toCanvas(s, o), up = hires(c); u = up.toDataURL(); if (up !== c) logical.set(u, [c.width, c.height]); if (c.width <= 64 && c.height <= 64 && !boxes.has(u)) boxes.set(u, boxOfCanvas(c)); } cache.set(key, u); return u; };
+const boxOf = u => boxes.get(u) || null;
 /* an <img> at a whole-number scale; size is the target box, the sprite is scaled by the largest integer that fits */
 const img = (u, w, h, box, cls = '', alt = '') => { const k = Math.max(1, Math.floor(Math.min(box / w, box / h))); return `<img class="pxa ${cls}" src="${u}" width="${w * k}" height="${h * k}" alt="${alt.replace(/"/g, '&quot;')}" draggable="false">`; };
 const logicalOf = u => logical.get(u) || null;
@@ -11152,7 +11162,7 @@ function iconMining() { const s = Spr(16, 16); s.line(4, 14, 11, 5, R.wood); s.l
 /* ---------- public API ---------- */
 const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, platebody, ore, log, gem, potato, cottage, iconFishing, iconWoodcutting, iconMining };
 DQ.pixelArt = {
-  ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, sprites: SPRITES, composeScene,
+  ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
   EYES, sphere, INK, COOL, WARM, lum, atScale,
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
@@ -16171,7 +16181,10 @@ DQ.COMBAT_MOTION = { ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, arc
    One shared table of real sizes in metres, for the fight stage now and the skills and the home room later:
    - DQ.realSize(kind, id): { h, l, cls } — h how tall it stands (or hovers, top of the body above its feet), l its
      length nose to tail where that is what you notice (serpents, seals), cls its size class. kind: 'hero', 'creature'
-     (anything in D.MON: monsters, hunting animals, bosses) or 'beast' (a companion; D.PET, by the creature it is).
+     (anything in D.MON: monsters, hunting animals, bosses), 'beast' (a companion, D.PET: its own size, or the mythical
+     beast it was caught as), 'myth' (D.MYTHS), 'livestock' (D.ANIMALS), 'fish', 'tree' or 'rock' (work targets).
+   - DQ.realScale({ kind, id, drawn, drawnW, heroK, maxPx, maxW }): the same rule for the scenes outside combat (the
+     hearth, hunting, capture, the ranch, the farm, the work scenes): { s, want, capped, wants64 }.
    - D.CREATURE_SIZE: every creature's size, filled on first use from the list below, then from its name, its archetype
      (js/combat_motion_rules.js) and its tier, so a new creature gets a sensible size without anyone listing it.
    - DQ.stageScale(o): the whole-number scale a sprite is drawn at so it stands its real height beside the hero.
@@ -16224,9 +16237,47 @@ const deriveSize = (m, data = D) => {
 };
 let built = -1;
 const table = () => { const mon = D.MON || {}, n = Object.keys(mon).length; if (n !== built) { built = n; const T = D.CREATURE_SIZE = {}; for (const id in mon) T[id] = deriveSize(mon[id]); } return D.CREATURE_SIZE; };
+/* ---------- everything else the hero stands beside (28 Nov 2026, the skills and the home room) ----------
+   h is the top of the body standing (the head of a deer or a horse, the crown of a bird), l the length where that is
+   what you see (a seal, a serpent, a fish in the water). Real animals from field guides; the beasts of fable from their
+   own notes ("a fox no bigger than a teapot", "only the size of a fishing boat", "big enough to blot out the sun"). */
+/* the 30 mythical beasts (D.MYTHS; owned as wild_<id>) */
+const MYTH = {
+  thimblefox: .22, bellhare: .38, candletoad: [.12, .22], tideglass: [.14, .3], hearth_hare: .42, cockatrice: .62,
+  prismkite: .55, will_o_wisp: .35, chimehorn: 1.0, glassback: [.25, .9], kelpie: 2.1, moon_hare: .45, moonpearl_seal: [.6, 1.8],
+  storm_pegasus: 2.2, mirelight_stag: 1.95, fire_salamander: [.28, 1.1], nimbusgrazer: 2.4, kirin: 2.1, cinder_basilisk: [.4, 1.8],
+  firebird: 1.0, twilight_unicorn: 2.05, griffin: 2.0, phoenix_hen: .5, sphinx_cub: .8, thunderbird: 2.6,
+  star_stag: 2.0, kraken_calf: [1.5, 6.0], sun_phoenix: 1.6, celestial_unicorn: 2.2, eclipse_roc: 6.0
+};
+/* the companions that are not caught beasts (D.PETS): small folk of fable, by their kind ("a brownie or a sprite at shin
+   height, a chimera dog-sized, a golem waist-high") */
+const PET = {
+  biscuit: .45, toast: .35, bubbles: .5, acorn: .6, nugget: 1.0, whiskers: .3, cinder: .35, quill: .3, pudding: .35,
+  gobbo: .75, tusky: .6, bill: .45, frostling: 1.1, bogwisp: .35, wyrmling: [.7, 1.6], stormchick: .9, hollowling: .6,
+  bond_wolf: .8, bond_boar: .4, bond_owl: .5, bond_bear: 1.1
+};
+/* the farm's livestock (D.ANIMALS): a hen to the shin, a cow to the hero's chest, the hive on its stand to the hip */
+const LIVESTOCK = { hen: .45, cow: [1.5, 2.4], sheep: .95, pig: [.9, 1.5], goat: .9, bees: .75 };
+/* the work's targets: fish by length as they swim, trees by height (a full-grown tree is far taller than any stage, so
+   it is capped by the frame), ore boulders about a metre high */
+const FISH = { shrimp: .08, minnow: .07, sardine: .2, perch: .3, herring: .3, mackerel: .35, grayling: .4, bogpuffer: .4, bream: .45, flounder: .45,
+  trout: .5, lobster: .5, char: .6, carp: .7, salmon: .8, cinderfish: .8, anglerfish: .9, pike: 1.0, monkfish: 1.0, ghostfin: 1.0, skyfin: 1.2,
+  catfish: 1.5, bogray: 1.5, tuna: 2.0, basaltjaw: 2.0, voideel: 2.0, stormray: 2.5, swordfish: 3.0, shark: 3.5 };
+const TREE = { flax: 1.0, hazel: 5, elder: 5, normal: 9, mangrove: 8, birch: 15, willow: 12, yew: 12, cinderbark: 12, wraithbark: 12,
+  maple: 15, magic: 15, palm: 15, gloomwood: 15, oak: 20, ash: 20, cedar: 25, pine: 25, windpine: 25 };
+const SIZES = { myth: MYTH, pet: PET, livestock: LIVESTOCK, fish: FISH, tree: TREE };
+const sized = (v, by) => { const s = pick(v); return { ...s, cls: sizeClass(s.h), by }; };
 const realSize = (kind, id) => {
   if (kind === 'hero') return { h: HERO_H, l: 0, cls: 'man', by: 'hero' };
-  if (kind === 'beast' || kind === 'pet') { const p = D.PET && D.PET[id], mon = p && D.MON && D.MON[p.mon || p.id]; if (mon) return table()[mon.id];
+  if (kind === 'myth') { const k = String(id).replace(/^wild_/, ''); return MYTH[k] != null ? sized(MYTH[k], 'myth') : { h: .6, l: 0, cls: sizeClass(.6), by: 'default' }; }
+  if (kind === 'livestock') return LIVESTOCK[id] != null ? sized(LIVESTOCK[id], 'livestock') : { h: .9, l: 0, cls: sizeClass(.9), by: 'default' };
+  if (kind === 'fish') { const l = FISH[id] != null ? FISH[id] : .5; return { h: +(l * .3).toFixed(2), l, cls: sizeClass(l * .3), by: FISH[id] != null ? 'fish' : 'default' }; }
+  if (kind === 'tree') return sized(TREE[id] != null ? TREE[id] : 12, TREE[id] != null ? 'tree' : 'default');
+  if (kind === 'rock') return { h: 1.0, l: 0, cls: sizeClass(1), by: 'rock' };
+  if (kind === 'beast' || kind === 'pet') { const p = D.PET && D.PET[id];
+    if (PET[id] != null) return sized(PET[id], 'pet');
+    const myth = String((p && (p.myth || p.mon)) || id).replace(/^wild_/, ''); if (MYTH[myth] != null) return sized(MYTH[myth], 'myth');
+    const mon = p && D.MON && D.MON[p.mon || p.id]; if (mon) return table()[mon.id];
     const n = String((p && (p.kind + ' ' + p.name)) || id); for (const [re, h] of WORDS) if (re.test(n)) return { h, l: 0, cls: sizeClass(h), by: 'name' }; return { h: .6, l: 0, cls: sizeClass(.6), by: 'default' }; }
   const t = table(); return t[id] || deriveSize(D.MON && D.MON[id]);
 };
@@ -16244,8 +16295,23 @@ const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 
   while (s > minScale(heroK) && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
   return s;
 };
-DQ.REAL_SIZE = { HERO_H, CLASSES, H, deriveSize, sizeClass, table, minScale };
-DQ.realSize = realSize; DQ.sizeClass = sizeClass; DQ.stageScale = stageScale;
+/* ---------- the scenes outside combat ----------
+   Each scene shows the hero at a whole-number page scale (heroK): the activity scenes (hunting, capture, the farm, the
+   work scenes) and a ranch pen at 3x, the hearth room at twice its own scale (the room is 3x on desktop, so the hero
+   is 6x there and 2x on a phone). Everything that stands beside the hero there is drawn at the same rule as the fight
+   stage: the whole number nearest its real height (or 85% of its length) beside the hero, never under
+   minScale(heroK), and never taller than the scene's frame (maxPx) or wider than its room (maxW). A thing that would
+   need 10x or more beside a 3x hero (its pixels three times the hero's) or is held far under its size by the frame
+   wants a bigger drawing: realScale says so (wants64), and the list is in docs/real-scale.md. */
+const SCENES = { hearth: { heroPerRoom: 2 }, hunt: { heroK: 3 }, capture: { heroK: 3 }, farm: { heroK: 3 }, work: { heroK: 3 }, ranch: { heroK: 'pen' } };
+const realScale = ({ kind = 'creature', id, size, drawn, drawnW = 0, heroDrawn = 31, heroK = 3, maxPx = Infinity, maxW = Infinity } = {}) => {
+  const z = size || realSize(kind, id), px = heroDrawn * heroK / HERO_H;
+  let want = (z.h * px) / Math.max(1, drawn); if (z.l && drawnW) want = Math.max(want, .85 * (z.l * px) / drawnW);
+  const s = stageScale({ real: z.h, len: z.l, drawn, drawnW, heroDrawn, heroK, maxPx, maxW }), free = Math.max(minScale(heroK), Math.round(want));
+  return { s, want: +want.toFixed(2), capped: s < free, wants64: want >= heroK * 10 / 3 || (s < free && want - s >= 2), size: z };
+};
+DQ.REAL_SIZE = { HERO_H, CLASSES, H, deriveSize, sizeClass, table, minScale, MYTH, PET, LIVESTOCK, FISH, TREE, SIZES, SCENES };
+DQ.realSize = realSize; DQ.sizeClass = sizeClass; DQ.stageScale = stageScale; DQ.realScale = realScale;
 })();
 
 </script>
@@ -35191,7 +35257,7 @@ const swingIndex = deg => clamp(Math.round(deg / 13) + 2, 0, 4);
 
 /* ---------- the lodging: the hearth room, borrowed, with the hero standing in it ---------- */
 function roomShot() {
-  const H0 = DQ.HEARTH_ROOM || { w: 320, h: 280, oy: 40, hero: { x: 140, y: 172 } }, shot = addShot('op-room'), world = el('div', 'op-world'), img = new Image(), lights = canvasEl(H0.w, H0.h, 'op-lights');
+  const H0 = DQ.HEARTH_ROOM || { w: 320, h: 280, oy: 40, hero: { x: 140, y: 172 } }, HK = H0.heroK || 1 /* the hero at twice the room's scale, as at home (js/hearth.js) */, shot = addShot('op-room'), world = el('div', 'op-world'), img = new Image(), lights = canvasEl(H0.w, H0.h, 'op-lights');
   img.className = 'op-scene'; img.alt = ''; img.draggable = false;
   const fig = el('span', 'fig-stage op-hero'), hero = el('img', 'fig-img'); hero.alt = ''; hero.draggable = false; hero.src = DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''; fig.appendChild(hero);
   const env = canvasEl(18, 12, 'op-env'), ea = A().openingEnvelope && A().openingEnvelope('small'); if (ea) env.getContext('2d').drawImage(ea, 0, 0);
@@ -35199,10 +35265,10 @@ function roomShot() {
   const P = { shot, world, img, lights, lx: lights.getContext('2d'), fig, hero, env, k: 1, tx: 0, ty: 0, t: 0, envAt: null, H0 };
   P.layout = () => { const { w, h, phone } = R.box, k = P.k = phone ? clamp(Math.floor(h * .8 / H0.h), 1, 3) : Math.max(1, Math.floor(Math.min(w / H0.w, h / 240))), W = H0.w * k, H = H0.h * k;
     for (const e of [world, img, lights]) size(e, W, H);
-    for (const [p, v] of Object.entries({ left: H0.hero.x * k + 'px', top: (H0.oy + H0.hero.y - 32) * k + 'px', width: 24 * k + 'px', height: 32 * k + 'px' })) hero.style.setProperty(p, v, 'important');
+    for (const [p, v] of Object.entries({ left: H0.hero.x * k + 'px', top: (H0.oy + H0.hero.y - 32 * HK) * k + 'px', width: 24 * HK * k + 'px', height: 32 * HK * k + 'px' })) hero.style.setProperty(p, v, 'important');
     size(env, 18 * k, 12 * k);
     /* phones see the door side of the room with the hero in it, so the letter's arrival is in view */
-    P.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - (phone ? 98 : H0.hero.x + 12) * k, w - W, 0)); P.ty = Math.round(H <= h ? (phone ? (h - H) * .3 : (h - H) / 2) : clamp(h / 2 - (H0.oy + 150) * k, h - H, 0)); move(world, P.tx, P.ty); P.placeEnv(); };
+    P.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - (phone ? 98 : H0.hero.x + 12 * HK) * k, w - W, 0)); P.ty = Math.round(H <= h ? (phone ? (h - H) * .3 : (h - H) / 2) : clamp(h / 2 - (H0.oy + 150) * k, h - H, 0)); move(world, P.tx, P.ty); P.placeEnv(); };
   /* the envelope: under the door at the left, onto the boards by the wall, short of the rug and well above the bottom */
   const ENV = { from: -20, to: 12, y: H0.oy + 182 };
   P.placeEnv = () => { const k = P.k, a = P.envAt; if (a == null) { env.style.opacity = '0'; return; } env.style.opacity = '1'; move(env, (ENV.from + (ENV.to - ENV.from) * smooth(a)) * k, ENV.y * k); };
@@ -36534,13 +36600,25 @@ const ink = c => { const d = c.getContext('2d').getImageData(0, 0, DW, DH).data;
    in view, so the hoe's sound lands on its frame, the brow wipe fits between strokes, clods pile up along the furrow,
    a robin comes for the worms, and the town's weather, hour and season show (js/work_scenes.js) exactly as in the
    other work scenes. Nothing grows: the hero is not in the field. Presentation only: nothing here is saved or
-   changes a crop. */
+   changes a crop.
+   Your livestock stand in the pasture by the fence behind the plot (owner, 28 Nov 2026: "consider scale in all of the
+   skills to bring in realism"): the first two animals in your pens, side-on, each at its real size beside the hero
+   (js/real_scale.js, DQ.realScale): a hen at the shin, a sheep, pig or goat to the hip, a cow to the hero's chest. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S;
 if (!A || !A.districtFor) return;
 const PX = 3, GROUND = 4, SHOW = 6;          /* district px per css px, the ground line, crops shown */
 const X = i => 104 + i * 17;                /* each crop's centre along the furrow (district px; the hero hoes at ~99) */
 const ACT = { kind: 'farm', id: 'plots', t0: Date.now(), dur: 3200 }; /* two strokes per cycle; one stable object */
+/* the livestock's places in the pasture (district px: behind the plot, right of the hero, clear of the crows' perch on
+   the fence and the scarecrow; every desktop framing shows x 31 to 209; the bigger one first) and its ground, a few
+   metres behind the plot, just in front of the fence's foot (towns.js, fence posts to row 80) */
+const STOCK = [132, 164], PASTURE = 85;
+const stockArt = id => { const k = id === 'hen' ? 'chicken' : id; return (A.creatureViewUrl && A.creatureViewUrl(k, 'side')) || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : null) || (A.hasCreature && A.hasCreature(id) ? A.creatureUrl(id) : null); };
+const stockList = () => (S().farm && S().farm.animals || []).filter(a => a && D.ANIMAL[a.id]).slice(0, STOCK.length);
+const stockKey = () => stockList().map(a => a.id).join(',');
+const tall = id => (Q.realSize ? Q.realSize('livestock', id).h : 0);
+const stock = () => stockList().sort((a, b) => tall(b.id) - tall(a.id)).map((a, i) => { const u = stockArt(a.id); return u ? `<img class="px farm-animal" data-id="${a.id}" src="${u}" width="96" height="96" alt="${Q.esc ? Q.esc(a.name + ' the ' + D.ANIMAL[a.id].name.toLowerCase()) : ''}" draggable="false" style="left:calc(50% + ${(STOCK[i] - 120) * PX}px);bottom:${(100 - PASTURE) * PX}px">` : ''; }).join('');
 const stageOf = p => !p || !p.crop ? -1 : Q.plotRipe(p) ? 3 : Q.plotPct(p) < .08 ? 0 : Q.plotPct(p) < .45 ? 1 : 2;
 const growing = () => (S().farm && S().farm.plots || []).some(p => p.crop && !Q.plotRipe(p));
 const crops = () => (S().farm.plots || []).slice(0, SHOW).map((p, i) => { const st = stageOf(p);
@@ -36548,7 +36626,7 @@ const crops = () => (S().farm.plots || []).slice(0, SHOW).map((p, i) => { const 
   const c = D.CROP[p.crop], alt = c ? c.name + (st >= 3 ? ' ready to harvest' : ' growing') : '';
   return `<img class="px farm-crop" data-i="${i}" data-st="${p.crop}:${st}" src="${A.plantUrl(st, p.crop)}" width="${16 * PX}" height="${16 * PX}" alt="${alt}" draggable="false" style="left:calc(50% + ${(X(i) - 120 - 8) * PX}px)">`; }).join('');
 UI.farmStage = () => { const town = S().town, on = growing();
-  return `<section class="panel farm-work" aria-label="Your farm"><div class="activity-scene farm skill-farming" data-kind="farm" data-task="plots" style="--landscape:url('${Q.districtUrl(town, 'farm', 'farming')}')"><span class="farm-crops">${crops()}</span>${on ? `<span class="scene-worker" aria-hidden="true"><img class="px" src="${Q.heroWorkFigureUrl ? Q.heroWorkFigureUrl(S().look) : Q.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span>` : ''}</div></section>`; };
+  return `<section class="panel farm-work" aria-label="Your farm"><div class="activity-scene farm skill-farming" data-kind="farm" data-task="plots" style="--landscape:url('${Q.districtUrl(town, 'farm', 'farming')}')" data-stock="${stockKey()}"><span class="farm-stock">${stock()}</span><span class="farm-crops">${crops()}</span>${on ? `<span class="scene-worker" aria-hidden="true"><img class="px" src="${Q.heroWorkFigureUrl ? Q.heroWorkFigureUrl(S().look) : Q.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span>` : ''}</div></section>`; };
 /* keep the crops' pictures in step with their growth, at most once a second, touching only this scene */
 let cropsAt = 0;
 const refreshCrops = (sc, now) => { if (now - cropsAt < 1000) return; cropsAt = now; const box = sc.querySelector('.farm-crops'); if (!box) return;
@@ -36567,7 +36645,7 @@ Q.farmAct = ACT;
 /* the Farming page: the scene heads the right-hand column (beside the fields it shows) */
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'farming') { const col = document.querySelector('#view .estate-supplies');
-  if (col && !col.querySelector('.farm-work')) col.insertAdjacentHTML('afterbegin', UI.farmStage()); else if (col) { const w = col.querySelector('.farm-work'), on = growing(), has = !!w.querySelector('.scene-worker'); if (on !== has) w.outerHTML = UI.farmStage(); } } } catch (e) { console.error('farm scene', e); } return r; };
+  if (col && !col.querySelector('.farm-work')) col.insertAdjacentHTML('afterbegin', UI.farmStage()); else if (col) { const w = col.querySelector('.farm-work'), on = growing(), has = !!w.querySelector('.scene-worker'); if (on !== has || w.firstElementChild.dataset.stock !== stockKey()) w.outerHTML = UI.farmStage(); } } } catch (e) { console.error('farm scene', e); } return r; };
 })();
 
 </script>
@@ -38184,16 +38262,19 @@ Q.townWeather = (town, now = Date.now()) => { if (Q.townWeatherOverride !== unde
   const table = (Q.season && Q.season() === 'winter' && !/ironpeak|skyreach|emberfall/.test(town) ? [['snow', .3]] : []).concat(WEATHER[town] || []);
   for (const [k, p] of table) { acc += p; if (r < acc) return k; } return 'clear'; };
 
-/* ---------- little animals, drawn at town scale (5 to 7 px), two frames each ---------- */
+/* ---------- little animals, drawn at town scale, two frames each ----------
+   Against the ~12 px townsfolk (a six-foot man; owner, 28 Nov 2026: "some of the small creatures should be barely up
+   to his knee"): a hen or a cat 4 px to the top of its head (the knee of a chibi with its big head), a duck 4, a sheep
+   5 to its back. */
 const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
 const ART = {
   chicken: (x, X, Y, f, dir) => { const o = dir < 0 ? -1 : 1, hx = dir < 0 ? X : X + 2; px(x, '#f4f0e8', X, Y - 2, 3, 2); px(x, '#d8d0c0', X, Y - 1, 3, 1);
-    if (f) { px(x, '#f4f0e8', hx + o, Y - 1); px(x, '#e04030', hx + o, Y - 2); px(x, '#e0a030', hx + 2 * o, Y); } else { px(x, '#f4f0e8', hx, Y - 3); px(x, '#e04030', hx, Y - 4); px(x, '#e0a030', hx + o, Y - 3); }
+    if (f) { px(x, '#f4f0e8', hx + o, Y - 1); px(x, '#e04030', hx + o, Y - 2); px(x, '#e0a030', hx + 2 * o, Y); } else { px(x, '#f4f0e8', hx + o, Y - 2); px(x, '#e04030', hx + o, Y - 3); px(x, '#e0a030', hx + 2 * o, Y - 2); }
     px(x, '#e0a030', X + 1, Y); },
   sheep: (x, X, Y, f, dir) => { px(x, '#f2eee4', X, Y - 4, 6, 3); px(x, '#ffffff', X + 1, Y - 4, 3, 1); px(x, '#d8d2c4', X, Y - 2, 6, 1);
     const hx = dir < 0 ? X - 2 : X + 6; px(x, '#3a3030', hx, f ? Y - 3 : Y - 4, 2, 2); px(x, '#3a3030', X + 1, Y - 1, 1, 1); px(x, '#3a3030', X + 4, Y - 1, 1, 1); },
-  cat: (x, X, Y, f, dir, col) => { const dk = '#00000040'; px(x, col, X, Y - 3, 4, 3); px(x, col, dir < 0 ? X - 1 : X + 3, Y - 5, 2, 2); px(x, col, dir < 0 ? X - 1 : X + 3, Y - 6); px(x, col, dir < 0 ? X : X + 4, Y - 6);
-    const tx = dir < 0 ? X + 4 : X - 1; px(x, col, tx, Y - (f ? 4 : 2), 1, f ? 3 : 2); px(x, dk, X, Y - 1, 4, 1); },
+  cat: (x, X, Y, f, dir, col) => { const dk = '#00000040', hx = dir < 0 ? X - 1 : X + 3; px(x, col, X, Y - 2, 4, 2); px(x, col, hx, Y - 3, 2, 1); px(x, col, hx, Y - 4); px(x, col, hx + 1, Y - 4);
+    const tx = dir < 0 ? X + 4 : X - 1; px(x, col, tx, Y - (f ? 3 : 2), 1, f ? 2 : 1); px(x, dk, X, Y - 1, 4, 1); },
   duck: (x, X, Y, f, dir) => { px(x, '#8a6a42', X, Y - 2, 4, 2); const hx = dir < 0 ? X - 1 : X + 3; px(x, '#3a7a4a', hx, Y - 4, 2, 2); px(x, '#e0a030', dir < 0 ? hx - 1 : hx + 2, Y - 3); px(x, '#ffffff60', X - 1, Y, 6, 1); },
   bird: (x, X, Y, f, dir, col) => { px(x, col, X, Y); px(x, col, X - 1, Y - (f ? 1 : 0)); px(x, col, X + 1, Y - (f ? 1 : 0)); if (f) { px(x, col, X - 2, Y - 1); px(x, col, X + 2, Y - 1); } else { px(x, col, X - 2, Y + 1); px(x, col, X + 2, Y + 1); } }
 };
@@ -38356,7 +38437,13 @@ UI.render = (...a) => { const r = render0(...a); try { Q.townLifeScan(); } catch
    pieces on a shelf, a basket per beast and letters on the desk (js/hearth_letters.js), each with its own hotspot.
    tests/hearth-life.cjs.
    28 Nov 2026 (the darker pixel rebuild): the room keeps its layout, hotspots and whole-number scale, redrawn in the
-   darker house palette with an outline and a bevel round every piece, and its window looks onto the top-down town. */
+   darker house palette with an outline and a bevel round every piece, and its window looks onto the top-down town.
+   28 Nov 2026 (real sizes; owner: "consider scaling with the animals and also character in the home room - presume the
+   main character is around 6 ft tall"): the hero stands at twice the room's scale (HERO_K), so the six-foot hero
+   stands over the desk and the chest and the fire's opening comes to their chin (1 room px is about 3 cm); the
+   companion on the rug and the beasts in their baskets are drawn on their own layer at page resolution, each at its
+   real size beside the hero (DQ.realScale, js/real_size.js): a brownie or a sprite at the hero's shin, a chimera
+   dog-sized, a golem to the waist, a griffin as tall as the hero. A basket holds what fits in it. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, esc = Q.esc, ico = Q.ico;
 if (!A || !A.townPainter) return;
@@ -38378,7 +38465,10 @@ const SPOTS = {
 };
 /* where letters wait: on the desk, right of the inkpot (js/hearth_letters.js) */
 const LETTER = { x: 274, y: 137, w: 22, h: 16 };
-const FIRE = { x: 72, y: 128, w: 56, h: 44 }, HERO = { x: 140, y: 172 }, PET = { x: 96, y: 216 };
+const FIRE = { x: 72, y: 128, w: 56, h: 44 }, HERO = { x: 146, y: 172 }, PET = { x: 96, y: 216 };
+/* the hero is drawn at twice the room's own scale (a 1.83 m hero over 62 room px: 1 room px is about 3 cm), the beasts
+   on the rug and in the baskets at page resolution by their real size (rug: the sleeper's feet at y 219, centred on x 106) */
+const HERO_K = 2, RUG = { cx: 106, ground: 219, maxH: 92, maxW: 120 };
 /* the part of the top-down town (js/town_scene.js) the window looks onto: homes across the lower street */
 const WINDOW_VIEW = [132, 178];
 /* a beast's own sprite where it has one, else the creature it came from (the same choice as DQ.petSprite) */
@@ -38453,9 +38543,10 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
       else { f(a, X, Y + 3, 10, 9); f(mix(a, '#000000', .3), X, Y + 11, 10, 1); f(b, X + 1, Y + 4, 8, 6); f(a, X + 5, Y + 3, 1, 8); } }
     else if (e.row === 'bed') { const X = e.x, base = e.y + 26;
       /* the sleeper first, then the basket's front rim over its feet */
-      if (!e.more) { const im = await load(petArt(e.id)); if (im) x.drawImage(im, 0, 0, 32, 32, X - 1, base - 31, 32, 32); }
-      else { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); }
-      ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1); } } };
+      /* the sleeper and the basket's front rim are drawn on the beasts' layer at their real size (bedRim, petPaint);
+         the "+N" basket keeps its blanket here */
+      if (e.more) { ell('#c8b0d0', X + 15, base - 6, 11, 3); ell('#e0cce8', X + 13, base - 7, 6, 2); bedRim(P, X, base); } } } };
+const bedRim = ({ f, ell }, X, base) => { ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1); };
 
 /* ---------- the house cat asleep on the rug (in room pixels, inside the translated room) ----------
    base: curled on its side, head up; 'up': it lifts its head with its eyes open (a pat); 'curl': nose tucked into its
@@ -38531,7 +38622,7 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   ell(INK, 100, 214, 63, 15); ell('#5a2420', 100, 214, 62, 14); ell('#8a3430', 100, 214, 56, 11); ell('#b8843a', 100, 214, 44, 7); ell('#8a3430', 100, 214, 38, 5); for (let q = 44; q < 158; q += 6) f('#d8b060', q, 214 + Math.round(Math.sin(q) * 1), 2, 1);
   /* the hero by the fire, the companion (or the house cat) asleep on the rug; Home draws the sleeper on its own layer
      (o.noPet), so a pat can move it (js/pokes.js) */
-  const hero = o.noHero ? null : await load(Q.heroFigureUrl && Q.heroFigureUrl(S().look)); if (hero) x.drawImage(hero, HERO.x, HERO.y - 32, 24, 32);
+  const hero = o.noHero ? null : await load(Q.heroFigureUrl && Q.heroFigureUrl(S().look)); if (hero) { x.imageSmoothingEnabled = false; x.drawImage(hero, HERO.x, HERO.y - 32 * HERO_K, 24 * HERO_K, 32 * HERO_K); }
   const pet = o.noPet ? null : await load(petId ? petArt(petId) : null);
   if (pet) x.drawImage(pet, PET.x, PET.y - 32 + 6, 32, 32);
   else if (!o.noPet) catArt(x, 'base');
@@ -38548,19 +38639,21 @@ const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH)
   const fx = home ? Q.hearthPokeFx : null, boost = fx ? fx.fire() : 0, lamp = fx ? fx.lamp() : 1;
   if (fx) fx.under(x, t, dark, moving);
   const glow = (cx, cy, rx, ry, a) => { for (let k = 6; k >= 1; k--) { x.fillStyle = `rgba(255,170,80,${(a / k * .5).toFixed(3)})`; const w = rx * k / 6, h = ry * k / 6; x.beginPath(); x.ellipse(cx, cy, w, h, 0, 0, 6.283); x.fill(); } };
-  glow(100, 176, 150, 50, .16 + .1 * dark + .05 * fl + .12 * boost); glow(100, 150, 90, 70, .08 + .08 * dark + .08 * boost);
   /* flames: three tongues and a bed of coals, a frame every ~70 ms so they flicker like pixel flame; a stoked fire
      burns taller */
   const fr = moving ? Math.floor(t * 14) : 0, base = FIRE.y + FIRE.h - 10;
   for (let i = 0; i < 7; i++) { const cx = FIRE.x + 12 + i * 5.5, h = Math.round((8 + ((fr * 7 + i * 13) % 9) + (i === 3 ? 6 : 0)) * (1 + .75 * boost)); for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round(3 - j * 2.6 / h)); x.fillStyle = j < h * .35 ? '#ffe08a' : j < h * .7 ? '#ff9a3a' : '#d8482a'; x.fillRect(Math.round(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base - j, w, 1); } }
   x.fillStyle = '#ffb04a'; for (let i = 0; i < 10; i++) x.fillRect(FIRE.x + 10 + ((i * 7 + fr) % 36), base + 2 + (i % 2), 2, 1);
   if (moving) for (let i = 0; i < 4; i++) { const k = ((t * .35 + i * .27) % 1); x.fillStyle = `rgba(255,${180 - k * 80 | 0},80,${(1 - k).toFixed(2)})`; x.fillRect(Math.round(FIRE.x + 24 + Math.sin(t * 2 + i) * 6), Math.round(base - 12 - k * 40), 1, 1); }
+  /* a big beast lying in front of the hearth hides the flames behind it (the light layer is over the beasts' layer) */
+  const R1 = home && st.petRect; if (R1 && pl.cv && R1.y < FIRE.y + FIRE.h && R1.x < FIRE.x + FIRE.w && R1.x + R1.w > FIRE.x) { x.save(); x.globalCompositeOperation = 'destination-out'; x.imageSmoothingEnabled = false; x.drawImage(pl.cv, 0, -OY, RW, RH); x.restore(); }
+  glow(100, 176, 150, 50, .16 + .1 * dark + .05 * fl + .12 * boost); glow(100, 150, 90, 70, .08 + .08 * dark + .08 * boost);
   /* candles on the mantel and the desk */
   /* the mantel candle can be turned up or down (js/pokes.js): its pool and its flame follow */
   for (const [cx, cy, k] of [[61, 84, lamp], [SPOTS.desk.x + 11, SPOTS.desk.y - 11, 1]]) { glow(cx + 1, cy + 1, 16 * Math.sqrt(k), 12 * Math.sqrt(k), (.1 + .1 * dark) * k); const fh = k > 1.3 ? 5 : k < .7 ? 2 : 3;
     x.fillStyle = '#ffe08a'; x.fillRect(cx, cy + 3 - fh - (moving && Math.sin(t * 11 + cx) > .6 ? 1 : 0), 2, fh); if (k > 1.3) { x.fillStyle = '#fff8e0'; x.fillRect(cx, cy + 3 - fh + 1, 1, 2); } }
   /* the companion breathing in its sleep, and a slow z now and then */
-  if (moving) { const z = (t * .4) % 1; if (z < .7) { x.fillStyle = `rgba(250,246,236,${(.9 - z).toFixed(2)})`; const zx = PET.x + 28 + z * 10, zy = PET.y - 22 - z * 18; x.fillRect(zx, zy, 4, 1); x.fillRect(zx + 2, zy + 1, 1, 1); x.fillRect(zx + 1, zy + 2, 1, 1); x.fillRect(zx, zy + 3, 4, 1); } }
+  if (moving) { const z = (t * .4) % 1; if (z < .7) { x.fillStyle = `rgba(250,246,236,${(.9 - z).toFixed(2)})`; const R0 = home && st.petRect, zx = (R0 ? R0.x + R0.w - 4 : PET.x + 28) + z * 10, zy = (R0 ? R0.y - 2 : PET.y - 22) - z * 18; x.fillRect(zx, zy, 4, 1); x.fillRect(zx + 2, zy + 1, 1, 1); x.fillRect(zx + 1, zy + 2, 1, 1); x.fillRect(zx, zy + 3, 4, 1); } }
   /* the lantern's warm pool on the rafters */
   glow(250.5, 40 - OY, 26, 18, .1 + .14 * dark);
   if (fx) fx.over(x, t, dark, moving);
@@ -38568,7 +38661,7 @@ const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH)
 
 /* the opening (js/intro.js) borrows the room for the hero's lodgings far down the road: drawn without the hero (who
    stands in it as a living figure), its window onto another town, and the fire's own living light on the same clock */
-Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, fire: FIRE, pet: PET, window: SPOTS.window };
+Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, heroK: HERO_K, fire: FIRE, pet: PET, window: SPOTS.window };
 Q.hearthRoomUrl = (town, hour = 9, weather = 'clear') => { const L = Q.townLight ? Q.townLight(hour) : { dark: 0, warm: 0 }, tint = Q.townTint ? Q.townTint(hour) : [255, 255, 255];
   return room(town, { dark: L.dark, warm: L.warm, tint }, weather, Q.season(), null, [], 0, { noHero: true }); };
 Q.hearthLightsDraw = lights;
@@ -38599,6 +38692,10 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   /* with priority: the page's sprite snapper and scene rules size pictures with !important */
   for (const el of [img, H.querySelector('.hearth-pet'), H.querySelector('.hearth-lights'), H.querySelector('.hearth-dim')]) if (el) for (const [k2, v] of Object.entries({ left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' })) el.style.setProperty(k2, v, 'important');
   H.dataset.scale = k; st.place = { left, top, k };
+  /* the beasts' layer draws at page resolution (a pixel of a small beast is finer than a room pixel) */
+  const cv = H.querySelector('.hearth-pet'); if (cv && cv.width !== RW * k) { cv.width = RW * k; cv.height = RH * k; if (cv === pl.cv) petPaint(null); }
+  /* the companion's hotspots follow its drawing: its body keeps the way to its pen, its head (the right part) the pat */
+  const pr = st.petRect = petRect(); if (pr && st.extra) { const bw = Math.max(8, Math.round(pr.w * .55)); st.extra.pet = { x: pr.x, y: pr.y, w: bw, h: pr.h }; st.extra['poke:pet'] = Object.assign({}, st.extra['poke:pet'] || {}, { x: pr.x + bw, y: pr.y, w: Math.max(6, pr.w - bw), h: pr.h }); }
   /* a small keepsake on a phone gets the 48 px touch target, centred on it rather than hanging off its corner; a thing to
      poke shares the gap with its neighbours so no two targets overlap (DQ.POKE.fitTargets) */
   const spots = [...H.querySelectorAll('.hearth-spot')].map(b => ({ b, s: (st.extra || {})[b.dataset.spot] || SPOTS[b.dataset.spot] })).filter(e => e.s);
@@ -38613,17 +38710,36 @@ const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : d
   if (key !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true }); st.key = key; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
   const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
   /* the sleeper on the rug, on its own layer */
-  const cv = H.querySelector('.hearth-pet'); if (cv && (cv !== pl.cv || pet !== pl.id)) { const id = pet || null; pl.cv = cv; pl.id = id; pl.im = id ? await load(petArt(id)) : null; if (pl.id === id) petPaint(null); } };
+  const cv = H.querySelector('.hearth-pet'), beds = keep.filter(e => e.row === 'bed' && !e.more), bedKey = beds.map(e => e.key).join(',');
+  if (cv && (cv !== pl.cv || pet !== pl.id || bedKey !== pl.bedKey)) { const id = pet || null; pl.cv = cv; pl.id = id; pl.bedKey = bedKey;
+    const [im, ...ims] = await Promise.all([id ? load(petArt(id)) : null, ...beds.map(e => load(petArt(e.id)))]);
+    if (pl.id === id && pl.bedKey === bedKey) { pl.im = im; pl.beds = beds.map((e, i) => ({ e, im: ims[i] })); petPaint(null); place(); } } };
 /* the companion (or the house cat) on the rug, on a layer of its own under the room's light, so a pat can lift or curl it
    (js/pokes.js). frame: null (asleep as usual), an image (one of the companion's own frames, js/personality.js) or, for
    the cat, 'up' or 'curl' */
-const pl = { cv: null, id: undefined, im: null };
-const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const x = cv.getContext('2d'); x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY);
+const pl = { cv: null, id: undefined, im: null, beds: [], bedKey: '' };
+/* a beast's drawing at its real size beside the hero (the hero is HERO_K x the room's scale k): { s, b, r } where b is
+   its drawn box; maxH/maxW (room px) keep it inside the rug's corner of the room or its basket */
+const boxOfIm = im => { if (!im) return null; const u = im.getAttribute && im.getAttribute('src'), b = u && A.boxOf && A.boxOf(u); if (b) return b; if (im._box !== undefined) return im._box;
+  const c = document.createElement('canvas'); c.width = im.naturalWidth || 32; c.height = im.naturalHeight || 32; c.getContext('2d').drawImage(im, 0, 0); return (im._box = A.boxOfCanvas ? A.boxOfCanvas(c) : null); };
+const fitBeast = (id, im, k, maxH, maxW) => { const b = boxOfIm(im); if (!b || !Q.realScale) return null;
+  const r = Q.realScale({ kind: 'beast', id, drawn: b.h, drawnW: b.w, heroK: HERO_K * k, maxPx: maxH * k, maxW: maxW * k }); return { s: r.s, b, r }; };
+/* where the companion lies on the rug, in room px (for its hotspots); null for the cat */
+const petRect = () => { if (!pl.id || !pl.im || !st.place) return null; const k = st.place.k, f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (!f) return null;
+  const w = f.b.w * f.s / k, h = f.b.h * f.s / k; return { x: Math.round(RUG.cx - w / 2), y: Math.round(RUG.ground - h), w: Math.max(6, Math.round(w)), h: Math.max(6, Math.round(h)) }; };
+/* a drawing at scale s (page px) with the middle of its feet at room point (cx, ground) */
+const drawAt = (x, im, b, s, k, cx, ground) => { x.imageSmoothingEnabled = false; x.drawImage(im, Math.round(cx * k - (b.x0 + b.w / 2) * s), Math.round((ground + OY) * k - (b.y1 + 1) * s), (im.naturalWidth || 32) * s, (im.naturalHeight || 32) * s); };
+const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const k = Math.max(1, Math.round(cv.width / RW)), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+  /* the beasts in their baskets, then each basket's front rim over its sleeper */
+  for (const { e, im } of pl.beds || []) { const base = e.y + 26, f = im && fitBeast(e.id, im, k, 24, 28); if (f) drawAt(x, im, f.b, f.s, k, e.x + 15, base - 2);
+    x.save(); x.scale(k, k); x.translate(0, OY); bedRim(A.townPainter(x, RW, RH), e.x, base); x.restore(); }
   const im = pl.id && pl.im ? (frame && typeof frame === 'object' ? frame : pl.im) : null;
-  if (im) x.drawImage(im, PET.x, PET.y - 32 + 6, 32, 32);
-  else catArt(x, typeof frame === 'string' ? frame : 'base'); /* the house cat (or a companion with no drawing yet, as before) */
-  x.restore(); return true; };
-Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: () => pl.im, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1) };
+  if (im) { const f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (f) drawAt(x, im, f.b, f.s, k, RUG.cx, RUG.ground); }
+  else { x.save(); x.scale(k, k); x.translate(0, OY); catArt(x, typeof frame === 'string' ? frame : 'base'); x.restore(); } /* the house cat (or a companion with no drawing yet, as before) */
+  return true; };
+/* the companion's scale on the rug, for tests/real-scale.cjs */
+Q.hearthBeastScale = () => { const k = st.place ? st.place.k : 1, f = pl.id && pl.im ? fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW) : null; return f ? { s: f.s, heroK: HERO_K * k, want: f.r.want, capped: f.r.capped, h: f.b.h * f.s } : null; };
+Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: () => pl.im, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1), rect: petRect };
 /* one subscriber on the shared clock (DQ.frame, js/util.js): elapsed time at native refresh, paused while hidden */
 const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = document.querySelector('.home-scene .hearth')); if (!H) { st.on = false; return false; } const moving = !still(); if (moving) st.t += dt;
   if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);
@@ -38962,6 +39078,96 @@ const apply = () => { document.querySelectorAll('#view .activity-choices .illust
   const img = card.querySelector('.choice-art img'); if (!img) return; const k = Q.cardScale(kind, card.dataset.b);
   card.dataset.scaled = k; card.classList.add('card-scaled'); for (const [p, v] of [['width', t.w * k + 'px'], ['height', t.h * k + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }); };
 const render0 = UI.render; UI.render = (...a) => { const r = render0(...a); try { apply(); } catch (e) { /* cards keep their old size */ } return r; };
+})();
+
+</script>
+<script>
+/* Idlewick: real sizes beside the hero outside combat (owner, 28 Nov 2026: "we need to consider scaling with the
+   animals and also character in the home room - presume the main character is around 6 ft tall, a lot of the bosses
+   should be larger larger but some of the small creatures should be barely up to his knee for example - consider scale
+   in all of the skills to bring in realism").
+   The fight stage already draws each fighter at its real height (js/combat_motion.js). This does the same wherever else
+   the hero stands beside something, with the one rule in js/real_size.js (DQ.realScale): the hero is 1.83 m at the
+   scene's hero scale, and each sprite is drawn at the whole number nearest its real height (or length), standing its
+   lowest drawn pixel on the scene's ground line, never fractional, capped by the frame.
+   - Hunting and Capture: the quarry or the beast in the activity scene (a chicken at the shin, a moose over the hero);
+     a big one steps back so it never stands in the hero.
+   - Fishing: the fish in the water by its length (a shrimp a hand long, a shark longer than the hero is tall).
+   - Woodcutting: the tree as tall as the frame lets it (every full-grown tree is taller than any stage).
+   - The companion that keeps you company in a work scene (js/touches.js), standing beside the hero.
+   - The ranch's pens: each beast at its size against the fence, hut and trough (a pen pixel is a hero pixel).
+   - The farm's livestock in the farm scene (js/farm_scene.js) and the companion on the hearth's rug (js/hearth.js)
+     use DQ.realFit / DQ.realScale directly.
+   Cards, the field guide, the shop and the collection keep their catalogue sizes. Presentation only: nothing is saved.
+   tests/real-scale.cjs, docs/real-scale.md. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S;
+if (!A || !Q.realScale) return;
+/* the drawing's own outline: from the art system when it drew it, else read from the loaded picture */
+const read = new Map();
+const boxOf = img => { const u = img && (img.getAttribute('src') || ''); if (!u) return null; const b = A.boxOf && A.boxOf(u); if (b) return b; if (read.has(u)) return read.get(u);
+  if (!img.complete || !img.naturalWidth || !A.boxOfCanvas) return null;
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); const r = A.boxOfCanvas(c); read.set(u, r); return r; };
+Q.spriteBox = boxOf;
+/* size one picture: o = { kind, id, heroK, maxPx, maxW, ground (stand the lowest drawn pixel on the box's bottom) } */
+Q.realFit = (img, o) => {
+  if (!img) return null; const b = boxOf(img);
+  if (!b) { if (!img.dataset.realWait) { img.dataset.realWait = 1; img.addEventListener('load', () => { delete img.dataset.realWait; Q.realFit(img, o); }, { once: true }); } return null; }
+  const r = Q.realScale({ kind: o.kind, id: o.id, size: o.size, drawn: b.h, drawnW: b.w, heroK: o.heroK || 3, maxPx: o.maxPx, maxW: o.maxW }), s = r.s, w = b.cw * s, h = b.ch * s;
+  if (+img.dataset.realScale !== s || img.getAttribute('width') !== String(w)) {
+    img.setAttribute('width', w); img.setAttribute('height', h);
+    for (const [p, v] of [['width', w + 'px'], ['height', h + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important');
+    img.dataset.snapped = 1; img.dataset.realScale = s; }
+  img.dataset.realWant = r.want; if (r.wants64) img.dataset.wants64 = 1; else delete img.dataset.wants64;
+  if (o.ground) img.style.marginBottom = -((b.ch - 1 - b.y1) * s) + 'px';
+  return { ...r, box: b, w: b.w * s, h: b.h * s };
+};
+/* the hero's page scale in the activity scenes (the 72 x 96 figure, ui_core.js) */
+const HERO_K = 3, GROUND = 12;
+const sceneH = sc => Math.max(96, (sc.offsetHeight || 160) - GROUND);
+/* hunting, capture, fishing and woodcutting: the scene's target */
+const KINDS = { hunt: 'creature', capture: 'myth', fish: 'fish', wood: 'tree' };
+const fitScene = sc => {
+  const kind = sc.dataset.kind, k = KINDS[kind]; if (!k) return;
+  const tgt = sc.querySelector(':scope > .scene-target'), img = tgt && tgt.querySelector('img'); if (!img || tgt.classList.contains('on-station')) return;
+  const id = sc.dataset.task, W = sc.offsetWidth || 450;
+  const r = Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
+  if (!r) return;
+  /* a big beast stands back from the hero rather than in them: the hero stands `stand` district px left of the middle
+     (js/work_rig.js SPEC), their front about 19 of their 24 px across; the beast's own left edge keeps a step clear,
+     and its right edge stays in the scene. A flex item's left margin moves it by half. */
+  /* a long fish swims out past the end of the jetty (about 10 district px left of the middle), not under it */
+  if (kind === 'hunt' || kind === 'capture' || kind === 'fish') { const spec = Q.workRig && Q.workRig.SPEC[kind], stand = (spec && spec.stand) || 56, b = r.box, s = r.s;
+    const clear = kind === 'fish' ? -10 * HERO_K : -stand * HERO_K + 19 * HERO_K + 8;
+    const need = clear + b.cw * s / 2 - b.x0 * s, room = W / 2 - (b.x1 + 1) * s + b.cw * s / 2 - 4, shift = Math.round(Math.max(0, Math.min(need, room)));
+    tgt.style.marginLeft = shift ? 2 * shift + 'px' : ''; }
+};
+/* the companion beside the hero in a work scene (js/touches.js) */
+const fitPet = sc => { const box = sc.querySelector(':scope > .scene-pet'), img = box && box.querySelector('img'), id = S().pets && S().pets.active; if (!img || !id) return;
+  const r = Q.realFit(img, { kind: 'beast', id, heroK: HERO_K, maxPx: Math.min(sceneH(sc), 110), maxW: 120, ground: !box.classList.contains('floats') });
+  if (r) box.style.setProperty('--pet-w', Math.max(12, (r.box.x1 + 1) * r.s - 6) + 'px'); };
+/* the ranch: a pen pixel is a hero pixel (the hut's door and the fence against the beast), the pen's scale --k */
+const fitPens = () => document.querySelectorAll('#view .pen[data-id] .pen-beast img').forEach(img => { const pen = img.closest('.pen'), k = +getComputedStyle(pen).getPropertyValue('--k') || 2;
+  Q.realFit(img, { kind: 'beast', id: pen.dataset.id, heroK: k, maxPx: 54 * k, maxW: 88 * k, ground: true }); });
+/* the farm's livestock in the pasture (js/farm_scene.js), standing a little up the scene, behind the plot */
+const fitStock = sc => sc.querySelectorAll('.farm-animal').forEach(img => Q.realFit(img, { kind: 'livestock', id: img.dataset.id, heroK: HERO_K, maxPx: sceneH(sc) - 36, maxW: 140, ground: true }));
+const apply = () => { const v = document.getElementById('view'); if (!v) return;
+  v.querySelectorAll('.activity-scene[data-kind]').forEach(sc => { fitScene(sc); fitPet(sc); if (sc.dataset.kind === 'farm') fitStock(sc); });
+  if (UI.view === 'beastmastery') fitPens(); };
+Q.realScaleApply = apply;
+const render0 = UI.render;
+UI.render = (...a) => { const r = render0(...a); try { apply(); } catch (e) { console.error('real scale', e); } return r; };
+addEventListener('resize', () => { try { requestAnimationFrame(apply); } catch (e) { /* the next render sizes them */ } });
+/* what wants a bigger drawing, for docs/real-scale.md and the test: every hunting animal, mythical beast, companion and
+   farm animal, at the activity scenes' hero scale, measured from its own drawing (the side view, as the scenes show) */
+Q.realScaleReport = (maxPx = 148, maxW = 279) => { const out = [];
+  const one = (group, kind, id, u, name) => { if (!u) return; const b = A.boxOf && A.boxOf(u); if (!b) return; const r = Q.realScale({ kind, id, drawn: b.h, drawnW: b.w, heroK: HERO_K, maxPx, maxW }); out.push({ group, id, name, h: r.size.h, l: r.size.l, drawn: b.h, drawnW: b.w, s: r.s, want: r.want, wants64: r.wants64 }); };
+  const side = id => (A.creatureViewUrl && A.creatureViewUrl(id, 'side')) || (A.hasCreature && A.hasCreature(id) ? A.creatureUrl(id) : null);
+  for (const id of D.HUNT_GROUND || []) one('hunting', 'creature', id, side(id), D.MON[id] && D.MON[id].name);
+  for (const m of D.MYTHS || []) one('myth', 'myth', m.id, side(m.id), m.name);
+  for (const p of D.PETS || []) if (!/^wild_/.test(p.id)) { const k = A.hasCreature && A.hasCreature(p.id) ? p.id : p.mon || p.id; one('companion', 'beast', p.id, A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : null, p.name + ' (' + p.kind + ')'); }
+  for (const a of D.ANIMALS || []) one('livestock', 'livestock', a.id, side(a.id === 'hen' ? 'chicken' : a.id), a.name);
+  return out; };
 })();
 
 </script>

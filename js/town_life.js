@@ -48,16 +48,19 @@ Q.townWeather = (town, now = Date.now()) => { if (Q.townWeatherOverride !== unde
   const table = (Q.season && Q.season() === 'winter' && !/ironpeak|skyreach|emberfall/.test(town) ? [['snow', .3]] : []).concat(WEATHER[town] || []);
   for (const [k, p] of table) { acc += p; if (r < acc) return k; } return 'clear'; };
 
-/* ---------- little animals, drawn at town scale (5 to 7 px), two frames each ---------- */
+/* ---------- little animals, drawn at town scale, two frames each ----------
+   Against the ~12 px townsfolk (a six-foot man; owner, 28 Nov 2026: "some of the small creatures should be barely up
+   to his knee"): a hen or a cat 4 px to the top of its head (the knee of a chibi with its big head), a duck 4, a sheep
+   5 to its back. */
 const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
 const ART = {
   chicken: (x, X, Y, f, dir) => { const o = dir < 0 ? -1 : 1, hx = dir < 0 ? X : X + 2; px(x, '#f4f0e8', X, Y - 2, 3, 2); px(x, '#d8d0c0', X, Y - 1, 3, 1);
-    if (f) { px(x, '#f4f0e8', hx + o, Y - 1); px(x, '#e04030', hx + o, Y - 2); px(x, '#e0a030', hx + 2 * o, Y); } else { px(x, '#f4f0e8', hx, Y - 3); px(x, '#e04030', hx, Y - 4); px(x, '#e0a030', hx + o, Y - 3); }
+    if (f) { px(x, '#f4f0e8', hx + o, Y - 1); px(x, '#e04030', hx + o, Y - 2); px(x, '#e0a030', hx + 2 * o, Y); } else { px(x, '#f4f0e8', hx + o, Y - 2); px(x, '#e04030', hx + o, Y - 3); px(x, '#e0a030', hx + 2 * o, Y - 2); }
     px(x, '#e0a030', X + 1, Y); },
   sheep: (x, X, Y, f, dir) => { px(x, '#f2eee4', X, Y - 4, 6, 3); px(x, '#ffffff', X + 1, Y - 4, 3, 1); px(x, '#d8d2c4', X, Y - 2, 6, 1);
     const hx = dir < 0 ? X - 2 : X + 6; px(x, '#3a3030', hx, f ? Y - 3 : Y - 4, 2, 2); px(x, '#3a3030', X + 1, Y - 1, 1, 1); px(x, '#3a3030', X + 4, Y - 1, 1, 1); },
-  cat: (x, X, Y, f, dir, col) => { const dk = '#00000040'; px(x, col, X, Y - 3, 4, 3); px(x, col, dir < 0 ? X - 1 : X + 3, Y - 5, 2, 2); px(x, col, dir < 0 ? X - 1 : X + 3, Y - 6); px(x, col, dir < 0 ? X : X + 4, Y - 6);
-    const tx = dir < 0 ? X + 4 : X - 1; px(x, col, tx, Y - (f ? 4 : 2), 1, f ? 3 : 2); px(x, dk, X, Y - 1, 4, 1); },
+  cat: (x, X, Y, f, dir, col) => { const dk = '#00000040', hx = dir < 0 ? X - 1 : X + 3; px(x, col, X, Y - 2, 4, 2); px(x, col, hx, Y - 3, 2, 1); px(x, col, hx, Y - 4); px(x, col, hx + 1, Y - 4);
+    const tx = dir < 0 ? X + 4 : X - 1; px(x, col, tx, Y - (f ? 3 : 2), 1, f ? 2 : 1); px(x, dk, X, Y - 1, 4, 1); },
   duck: (x, X, Y, f, dir) => { px(x, '#8a6a42', X, Y - 2, 4, 2); const hx = dir < 0 ? X - 1 : X + 3; px(x, '#3a7a4a', hx, Y - 4, 2, 2); px(x, '#e0a030', dir < 0 ? hx - 1 : hx + 2, Y - 3); px(x, '#ffffff60', X - 1, Y, 6, 1); },
   bird: (x, X, Y, f, dir, col) => { px(x, col, X, Y); px(x, col, X - 1, Y - (f ? 1 : 0)); px(x, col, X + 1, Y - (f ? 1 : 0)); if (f) { px(x, col, X - 2, Y - 1); px(x, col, X + 2, Y - 1); } else { px(x, col, X - 2, Y + 1); px(x, col, X + 2, Y + 1); } }
 };

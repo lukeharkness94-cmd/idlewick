@@ -71,14 +71,27 @@ dated line to the history file.
   clickable. Layout uses logical sizes (`logicalOf`). Sprite frames may step; motion stays continuous.
 - **Every item and resource looks different**: no shared tool sprites, fish recolours, identical tree silhouettes or
   metal art on leather gear. `node tests/art-pixel.cjs` enforces it.
-- **Sizes follow real things** on gathering cards (`js/card_scale.js`, 96px art box): trees 2×, shrubs (hazel, elder) 1×,
-  flax a low clump; fish 2×/3×/4× by length; ore and thieving marks 2×. Activity backdrops have no bystanders.
+- **Sizes follow real things.** Gathering cards (`js/card_scale.js`, 96px art box): trees 2×, shrubs (hazel, elder) 1×,
+  flax a low clump; fish 2×/3×/4× by length; ore and thieving marks 2×. Beside the hero everything is its real size
+  (owner, 28 Nov: "presume the main character is around 6 ft tall ... some of the small creatures should be barely up
+  to his knee ... consider scale in all of the skills to bring in realism"; `js/real_size.js` `DQ.realSize` and
+  `DQ.realScale`, `js/real_scale.js`, docs/real-scale.md): the hero is 1.83 m at the scene's hero scale and each beast,
+  animal, fish, tree or companion is drawn at the whole number nearest its real height (or 85% of its length) beside
+  them, the fight stage's rule: never fractional, never under a little under half the hero's scale, capped by the frame
+  (cap or crop, never shrink), its lowest drawn pixel on the ground line. That covers hunting's quarry, capture's beast,
+  the fish in the water, the tree, the companion in a work scene, the ranch's pens (a pen pixel is a hero pixel), the
+  farm's livestock and the hearth's rug and baskets: a chicken at the shin, a moose and a bison over the hero, a
+  thimblefox teapot-sized, a griffin or a kirin horse-sized. A new beast, animal, companion or work target needs a size
+  there (`tests/real-scale.cjs`); one that would need 10× or more beside a 3× hero, or that its frame holds well under
+  its size, goes on docs/real-scale.md's list of things that want a bigger drawing. Cards, the field guide, the shop and
+  the collection keep their catalogue sizes. Activity backdrops have no bystanders.
 - **Towns seen from above** (owner, 28 Nov; `js/town_scene.js`): each town scene is 640 × 360 in three-quarter
   top-down view, painted at dusk (warm lamps and lit windows; town_life still sets the hour) in the outlined material
   style: two cobbled streets (walkers' feet on rows 162 and 244), two lanes and a square, cottages with each town's
   roofs and walls, and the town's own character (Willowbrook's fields, Mossbarrow's wheat and windmill, Saltmere's
   harbour, Ironpeak's cliffs and mine, Gloomfen's fen, Emberfall's volcano and lava, Skyreach's monastery above the
-  clouds, the Hollow's graves and castle). One scale: townsfolk ~12px chibis (`A.townFolk`), homes two to three times
+  clouds, the Hollow's graves and castle). One scale: townsfolk ~12px chibis (`A.townFolk`; yard hens and cats 4 px to
+  the head, sheep 5), homes two to three times
   that, restoration sites 32px among them (`A.siteLayout`, `A.stagePiece`: ruined, scaffolded, restored), landmarks two
   to three homes tall. Work and combat scenes stay side-on. Things you own appear in the scene (boats at Saltmere,
   traps, crops); add them through `extras` and the scene cache key in pixel_runtime.js. Townsfolk walk the two streets
@@ -95,7 +108,7 @@ dated line to the history file.
   recipe skill needs a district. Districts and backdrops pass through the one dusk grade (`A.dusk`, pixelart.js) so
   the scenery sits under the dark frames; heroes, targets and creatures are never graded. **Skill realism** (owner, 27 Nov; `js/work_rig.js`, docs/skill-realism.md): at work
   the hero stands side-on facing the job and the rig draws their arms and the tool in the right hand(s) (right-handed:
-  dominant hand behind the body), tools at real size for a 1.7 m hero (1 px ≈ 5.3 cm), working heights at the
+  dominant hand behind the body), tools at real size for the hero (1 px ≈ 5.3 to 5.9 cm), working heights at the
   figure's joints (anvil at the knuckles, trestle and table at the belt), placed so the tool meets the target's edge;
   the motion follows the real phases and every work sound plays on its own frame (`js/strike_sync.js`). A new
   activity needs a work spec there (`tests/skill-realism.cjs`). **Work scenes live** (owner, 28 Nov; `js/work_scenes.js`):
@@ -106,7 +119,8 @@ dated line to the history file.
   reduced motion nothing moves and no weather shows. A new workplace needs its marks and life there
   (`tests/work-scenes.cjs`). **The farm** (owner, 28 Nov; `js/farm_scene.js`) has no running activity, so the Farming
   page's right-hand column carries its own scene: the farm district (`districtFor` 'farm'), the first six plots' crops
-  at their real growth stage on the ground line, and, while anything grows, the hero hoeing between the rows
+  at their real growth stage on the ground line, the first two animals in your pens in the pasture behind the plot at
+  their real size, and, while anything grows, the hero hoeing between the rows
   (`SPEC.hoe`, driven through `DQ.farmWork` by the strike clock when no activity stage is in view); nothing growing,
   no hero. Not shown on phones (`tests/farm-scene.cjs`). The page backdrop (`js/backdrop.js`) is Starlit hills or Twilight forest; combat shows
   the area's own scene (two per region, keyed like `saltmere:1`); a new area needs a recipe there.
@@ -320,7 +334,9 @@ dated line to the history file.
   its size (a cap only at the stage's height). Same-page refreshes keep the arena and training DOM (`UI.updateEncounter`) and
   never shake the page; hit numbers wait for the visible impact (`UI.afterImpact`).
 - **Home**: the live journey, selected goal, real giver and objective progress (`js/hearthside.js`), one clear main
-  action, the hearth (`js/hearth.js`, owner 27 Nov: the hero's room by the fire at a whole-number scale; today's goal
+  action, the hearth (`js/hearth.js`, owner 27 Nov: the hero's room by the fire at a whole-number scale, the hero at
+  twice the room's scale so a six-foot hero stands over the desk and chest (owner, 28 Nov), the companion on the rug and
+  the beasts in their baskets at their real size beside them on a layer at page resolution; today's goal
   pinned to the board; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
   scene with walking townsfolk, remembered in `settings.homeView`; automated browsers see the town unless
   `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
@@ -426,7 +442,8 @@ dated line to the history file.
   on its card, field-guide page and tooltip; the player picks the lure with visible buttons (held counts, ♥/✗/?). The
   strike lands with `DQ.huntCatch`: 80% + 1% a level above the animal (to 95%) with the liked lure, 25% + 1% a level
   (to 45%) with any other; the page never reveals a verdict before the hunt; an escape pays 30% XP. A catch gives
-  drops, quest kills and its field-guide entry, never companions, combat XP or food used. Learning Hunting needs three
+  drops, quest kills and its field-guide entry, never companions, combat XP or food used. In the scene the quarry
+  stands at its real size beside the hero, a big one stepping back from them (docs/real-scale.md). Learning Hunting needs three
   grain mash (Cooking 1). An animal's name stays ??? until your first catch (owner, 27 Nov). Fieldwork lays wooden
   traps for a region's materials (`D.FIELD_MATS`).
 - **Beastmastery Capture** (`js/beast_capture.js`, docs/beastmastery.md) catches the 30 mythical beasts of `D.MYTHS`
@@ -435,7 +452,8 @@ dated line to the history file.
   starwoven net, rope or mithril halter, iron-jaw cage, warded snare or rune trap) and its tier's Cooking bait. Track
   40%, set the trap 30%, coax 30%; odds 55% + 2.5% per Beastmastery level above the beast (35–90%), so lower beasts get
   easier; one bait per try, the tool used only on a keep; a success is a `wild_<id>` beast straight to a pen
-  (`DQ.awardPet(id, { hatched: true })`); one you own is let go for the XP. Never in forecasts. Companions caught from
+  (`DQ.awardPet(id, { hatched: true })`); one you own is let go for the XP. The beast stands at its real size in the
+  scene and in its pen. Never in forecasts. Companions caught from
   ordinary animals are let go on load (owner, 28 Nov: "Get rid"). Every companion is mythical: the bond, skill and boss
   pets that were ordinary animals are creatures of fable with the same ids and bonuses (docs/beastmastery.md). No bond XP from captures: deliberate paid training
   (cooldown, no repeating training) stays the only repeating bond growth; ten bond levels as in docs/beastmastery.md.
@@ -507,6 +525,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `tests/regression.cjs` (Node only). Layout and rules: `ui-fit`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
-`world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`,
+`world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `skill-realism`, `combat-motion`. HANDOFF.md has the
 full list.

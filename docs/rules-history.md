@@ -447,3 +447,10 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   skills to bring in realism"): the fight stage's "one whole-number scale for every fighter" became a whole-number scale
   per fighter by its real size beside a 1.83 m hero (js/real_size.js, `DQ.realSize`), huge bosses cropped rather than
   shrunk. The skills and the home room are still to follow.
+- 28 Nov 2026 (owner, real sizes outside combat: "we need to consider scaling with the animals and also character in the
+  home room - presume the main character is around 6 ft tall ... consider scale in all of the skills to bring in
+  realism"): "Sizes follow real things" grew from the gathering cards to everything beside the hero (hunting's quarry,
+  capture's beast, fish, trees, the companion in work scenes, the ranch's pens, the farm's livestock, the hearth's rug
+  and baskets) at the fight stage's rule (`DQ.realScale`, js/real_scale.js, docs/real-scale.md); the hearth's hero went
+  from the room's own scale to twice it (the desk had come to their chin); work scenes' tools are "1 px about 5.3 to 5.9
+  cm" rather than "a 1.7 m hero"; town hens and cats shrank to 4 px.
