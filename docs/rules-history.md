@@ -524,3 +524,8 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: stage 10's trees (owner: "do this"): every woodcutting tree is drawn as tall as it stands and shown at
   the hero's 3x, the crown cropped by the stage. The work scenes keep the small hero, whose pixels already match the
   workplace at 3x (a finer hero would need 1.5x). Edited in place in AGENTS.md section 2.
+- 29 Nov 2026: "do 2-5" (owner). Big creatures got 64 × 64 front views as well as side views; in hunting and capture
+  scenes no creature's pixels are bigger than the hero's (a creature without a big drawing is redrawn at twice the
+  detail instead of scaled up). The hero at home blinks and fidgets once per stop. The town backdrop now lives: the
+  town's own life runs behind the page under the wash (off in automated browsers unless asked). Pop-ups joined the
+  wrap sweep. Edited in place in AGENTS.md section 2.

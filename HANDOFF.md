@@ -22,6 +22,36 @@ The equipped copy is stored separately from inventory. Equipping consumes exactl
 
 Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, with an accessible currency label. Do not restore "8 coins each" prose on cards. Buy/sell totals show quantity and the coin amount; rare offers and inventory selling use the same visual treatment. Locked/owned rare cards retain their visible prices.
 
+## Stage 10, text fit and "do 2-5" (29 Nov 2026, Claude Code)
+- **One pixel size for characters.** The hero has a 48 × 64 fine drawing (`js/pixel_hero_fine.js`, `Q.heroFineUrl`)
+  used in the house at half the small hero's 3x; thirteen big creatures have 64 × 64 side (`js/pixel_big_beasts.js`)
+  and front (`js/pixel_big_fronts.js`, mirrored halves relit from the top left) drawings in `A.BIG_VIEWS`, read through
+  `A.creatureBigViewUrl(id, view)`. `js/real_scale.js` `fitScene` swaps a hunting or capture animal to its big side
+  view; one that would still be scaled past the hero's 3x is redrawn with `A.atScale(2, builder)`, registered under
+  `A.BIG_VIEWS.side[key]`. Woodcutting trees are 64 × 100 (`A.treeTallUrl`, `A.TREE_TALL`, js/pixel_nodes.js) at a
+  forced 3x with the crown cropped; the ground line comes from the drawing's bottom row (`boxOf`). Deaths crumple for
+  giants and bipeds (`js/combat_motion_rules.js` deathKeys), held for `CM.holdFor(tier, times)`.
+- **The house hero lives** (`js/hearth_walk.js` `LIFE`/`lifeAt`): a blink every 3.2–5.4 s, one fidget per stay
+  facing front (yawn, stretch, pack, wipe), nothing while walking; `layer.dataset.expr` reports it.
+- **Home decisions**: waiting world events show as cards on Home (`Q.homeDecisionsHtml`, five then "N more on
+  Activity"); acting on one swaps the scene's action for "Back to <page>" or "Next decision · N left"
+  (`js/player_feedback.js` `leadOn`).
+- **Text fit** (owner: "Check everywhere where text might drop onto two lines"): `scripts/audit-wrap.cjs` opens every
+  page, tab, a live fight and the pop-ups (welcome, world event, story, combat gear, food plan, choose goal, egg ways,
+  skill picker, perks, help, recent activity, field guide, sell junk) at 1920, 1440, 1280 and 390 wide and reports
+  short labels on two lines; fixes are the "Text fit" sections of css/hearthside.css plus icon-for-word swaps (skulls,
+  food, swords, Lv tags).
+- **One lettering, no backdrop setting.** js/lettering.js always sets `type-hearthside` and drops an old save's
+  choice; the five retired letterings' CSS is gone (the `:not(.type-classic)` guards stay: later rules rely on their
+  weight). js/backdrop.js has no setting: combat area, skill workplace, else the town's own scene, 'hills' only as the
+  fallback before a town is drawn. The town backdrop lives: `#backdrop-live` (fixed, z -1) holds the picture with
+  `DQ.townLifeMount` on it and `.bd-wash` over it; `DQ.backdropLive()` for tests; off in automated browsers unless
+  `localStorage['idlewick.backdropLife'] = '1'`. Cost measured at 1920 × 1080 on Quests in the rain: about 10 ms of
+  script and 25–40 ms of main-thread work a second more than the still picture.
+- **Tests that raced a busy machine** now freeze or sample the live loop: world-life pauses the tick for its event
+  fight, player-feedback-ui records the spell bolt on `DQ.frame`, work-scenes accepts a scene's own new yields,
+  skill-realism waits for two strikes, polish-life needs 4 frames to average.
+
 ## Polish pass, stage 7: the world remembers (29 Nov 2026, Claude Code)
 - The hearth keeps more of what the player has done. `js/remember_rules.js` (loaded with the other rules: `DQ.REMEMBER`,
   the timings table `T` in seconds, the one layout table `ROOM`/`FIXED`/`SLOTS` with `boxes`/`hit`/`inside`/`overlaps`,

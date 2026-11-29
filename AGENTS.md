@@ -68,9 +68,11 @@ dated line to the history file.
   creatures"): a figure shown much larger than its drawing gets a bigger drawing rather than bigger pixels. The hero has
   a 48 × 64 drawing at twice the detail (`js/pixel_hero_fine.js`, front, side and walk, every armour and weapon kind),
   used where the hero is shown large beside creatures (the house); creatures taller or longer than the hero have 64 × 64
-  side drawings (`js/pixel_big_beasts.js`: troll, yeti, cloud giant, golems, drake, wyvern, horror, storm elemental,
-  elephant seal, polar bear, kraken calf, eclipse roc) used by the fight stage and the hunting and capture scenes, so
-  their pixels match the hero's. Woodcutting's trees are drawn as tall as they stand (64 × 100, `A.treeTallUrl`,
+  side and front drawings (`js/pixel_big_beasts.js` side, `js/pixel_big_fronts.js` front: troll, yeti, cloud giant,
+  golems, drake, wyvern, horror, storm elemental, elephant seal, polar bear, kraken calf, eclipse roc) used by the fight
+  stage and the hunting and capture scenes, so their pixels match the hero's. No creature's pixels are bigger than the
+  hero's in a scene: one that would be scaled past the hero's 3x without a big drawing is drawn by its own builder at
+  twice the detail instead (`A.atScale(2, …)`, js/real_scale.js), and small animals keep finer pixels. Woodcutting's trees are drawn as tall as they stand (64 × 100, `A.treeTallUrl`,
   js/pixel_nodes.js) and shown at the scene's own 3x with the crown cropped by the frame; cards keep the 32 × 48 trees.
   The work scenes keep the 24 × 32 hero: at 3x it already shares the workplace's pixel size (the finer hero would need
   1.5x there). No image files, AI-generated, traced or
@@ -134,7 +136,11 @@ dated line to the history file.
   (`SPEC.hoe`, driven through `DQ.farmWork` by the strike clock when no activity stage is in view); nothing growing,
   no hero. Not shown on phones (`tests/farm-scene.cjs`). The page backdrop (`js/backdrop.js`, owner 29 Nov: no backdrop setting) is the live scene for where you are: the
   current town's own top-down scene (`DQ.sceneUrl`, as restored), a skill page's workplace; combat shows
-  the area's own scene (two per region, keyed like `saltmere:1`); a new area needs a recipe there.
+  the area's own scene (two per region, keyed like `saltmere:1`); a new area needs a recipe there. The town backdrop
+  lives (owner 29 Nov, "do 2-5"): a fixed layer behind the page carries the town's own town_life (hour, lit windows,
+  smoke, animals, weather) under the same wash, lights and weather half above it; still under calm and reduced motion;
+  automated browsers keep the still picture unless `localStorage['idlewick.backdropLife'] = '1'`
+  (`tests/backdrop-live.cjs`).
 - **One theme: dark** (owner, 28 Nov: "I only want the dark theme"). There is no light theme, theme setting, picker or
   shortcut; `DQ.applyTheme` always sets `data-theme="dark"` and drops an old save's choice. Don't add theme variants.
 - **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now honey oak and parchment with storybook shapes; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
@@ -436,7 +442,9 @@ dated line to the history file.
   room's scale that takes no clicks, so the hotspots hold no share for them (the fire behind them still takes its poke),
   drawn at twice the detail (48 × 64, `js/pixel_hero_fine.js`) at half the small hero's 3x so their pixels match the
   creatures'; a beast in a basket or on the rug whose feet are nearer the viewer covers them (the layer drops behind the
-  beasts' layer); under calm they stand still by the fire on the same layer; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
+  beasts' layer); at home they blink every few seconds and, facing front at a stop, fidget once per stay (yawn,
+  stretch, a look in the pack, a wipe of the brow), never while walking; under calm they stand still by the fire on the
+  same layer; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
   scene with walking townsfolk, remembered in `settings.homeView`; automated browsers see the town unless
   `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
   over the fire per boss beaten (dated from `S.trophies`), owned named weapons on a rack, finished museum wings, relics
@@ -641,8 +649,8 @@ dated line to the history file.
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
 `tests/regression.cjs` (Node only). Layout and rules: `ui-fit`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
-`card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`. Art: `art-pixel`. Systems:
+`card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups). Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`. HANDOFF.md has the
 full list.
