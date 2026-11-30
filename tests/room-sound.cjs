@@ -77,7 +77,15 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.waitForTimeout(400);
     d = await diff(() => { for (let i = 0; i < 6; i++) DQ.sfx('page'); }); assert.deepEqual(d, { page: 1 }, 'six turns at once rustle once');
     await p.waitForTimeout(400);
-    d = await diff(() => { ['overview', 'quests', 'map', 'character', 'overview'].forEach(v => DQ.go(v)); }); assert.ok(d.page >= 1 && d.page <= 2, 'five rapid page changes never machine-gun: ' + JSON.stringify(d));
+    d = await diff(() => {
+      // Put all route changes inside the same sound window regardless of browser rendering time.
+      const realNow = performance.now;
+      const instant = performance.now();
+      performance.now = () => instant;
+      try { ['overview', 'quests', 'map', 'character', 'overview'].forEach(v => DQ.go(v)); }
+      finally { performance.now = realNow; }
+    });
+    assert.deepEqual(d, { page: 1 }, 'rapid page changes sound once inside one debounce window');
     await p.waitForTimeout(400);
     d = await diff(() => { DQ.ui.DO.tab('characterPanel', 'equipment'); }); assert.deepEqual(d, { page: 1 }, 'a tab inside a page turns a page too');
     await p.waitForTimeout(400);
