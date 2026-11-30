@@ -29,3 +29,9 @@ The separate proposal to put Wren's letter before character creation remains in 
 ## Evidence
 
 Screenshots are captured from the packaged game. Higher-level feature screenshots use isolated saves with granted levels or supplies. The offline screenshot uses a real one-minute simulation. The companion screenshot records a forced test activation. Automated checks and simulations do not measure player enjoyment.
+
+The additional sweep reported zero text-overflow findings across registered pages at 1440×900, 1280×720 and
+390×844 using the repository’s granted midgame fixture. The existing UI audit passed 430 page/state/viewport
+combinations. A separate full Mossbarrow fixture exposed the tactics button overflowing the short-screen
+fighter column; moving it into the equipment heading and keeping it compact on short screens resolved it.
+The corrected 1280×720 screenshot was inspected, including the gear stats beside the tactics control.

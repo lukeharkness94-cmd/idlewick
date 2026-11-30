@@ -26,3 +26,8 @@ Version 2 deployed successfully at 16:29 UTC. The Site mirror commit is
 `4ad26fb8c49aaad5a79d5b1d5d2d3e525b9c8ca3`. Sites returned the current personal URL above,
 replacing the older workspace address in its publication result. Export/import an existing browser save if needed.
 The full game regression run is still in progress; publication is owner-private and does not mean main is merged.
+
+Version 3 deployed successfully at 16:37 UTC with the verified short-screen combat fix.
+Its Site commit is `b158ce12ce978f292ad8e3bc1a6a522fdb3972cc`, built from GitHub commit
+`2f6f0acc854f05bdd595c236f2bc776cc4be3408`. All fighter controls fit at 1280×720 in the
+full Mossbarrow test state, with no column scroll, horizontal overflow or JavaScript errors.
