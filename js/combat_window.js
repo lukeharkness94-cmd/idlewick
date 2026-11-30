@@ -145,7 +145,8 @@ const shape = () => {
   if (train) (eq || stepH || col.lastElementChild) ? (eq ? eq.after(train) : col.append(train)) : col.append(train);
   if (abils) (train && col.contains(train)) ? train.after(abils) : col.append(abils);
   const tactics = col.querySelector('.muse-tactic');
-  if (!tactics && UI.tacticsButton) col.insertAdjacentHTML('beforeend', '<div class="muse-tactic">' + UI.tacticsButton() + '</div>');
+  const gearHeading = eq?.querySelector('h3');
+  if (!tactics && UI.tacticsButton && gearHeading) gearHeading.insertAdjacentHTML('beforeend', '<span class="muse-tactic">' + UI.tacticsButton() + '</span>');
   if (UI.upd) UI.upd();
 };
 /* the stage tells you when it is still tracking */
