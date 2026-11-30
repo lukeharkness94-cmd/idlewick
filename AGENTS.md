@@ -700,8 +700,20 @@ dated line to the history file.
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
   the museum's Rare finds wing. Each skill's additions are its own (owner: "every skill's new additions to feel unique
   to the skill"): the craft's names, pictures and words, and mechanics of its own where the design calls for them
-  (catches weighed, shoring that can give way, wary marks, soil and compost per plot, seasoning). Nothing runs in
-  forecasts. The +1% perks stay until they fold into the steps (`tests/depth.cjs`).
+  (catches weighed, shoring that can give way, wary marks, soil and compost per plot, seasoning). Stage 2 builds each
+  skill's own systems in batches (owner, 30 Nov: about five skills a batch, each tested, merged and published on its
+  own) behind the steps that already name them (a step's `sys`, `DQ.depthSys`; a step is reworded only to say what it
+  now does). Batch 1, the gathering skills (`js/depth_gather.js`): fine and prize fish, logs, ore and crops kept apart
+  (`S.depth.grade`, never more than held, pack and bank together) and used first by recipes for a better masterwork
+  chance (fine +3 points, prize +8, at most +20); the bait each fish prefers (Fishing 10, replacing live bait; learned
+  after the catch, ♥ ✗ ?, a toggle with one bait known, the Bait dropdown with two); fish pots (Fishing 30, three, a
+  catch every 10 minutes up to 6, away too); coppice poles (Woodcutting 30); an ancient tree and a deep shaft at your
+  best spot (Woodcutting and Mining 80, about three hours of swings, saved, a haul, an heirloom for the museum, then a
+  bigger one); notoriety per town (Thieving 40, cools with game time), stolen goods for a met fence (50, atomic sale)
+  and heists (70: case, kit, one roll at the odds shown, two-hour cooldown); cross-bred crops (Farming 50, three
+  hybrids with art, growth stages and a Cooking use, never named before found) and livestock lines (60, generations and
+  an inherited trait). New items have art and a use (`D.DEPTH_USES`). Nothing runs in forecasts; time away uses game
+  time. The +1% perks stay until they fold into the steps (`tests/depth.cjs`, `tests/depth-2a.cjs`).
 
 ## 6. Tests to know
 
@@ -710,5 +722,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups). Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`. HANDOFF.md has the
 full list.

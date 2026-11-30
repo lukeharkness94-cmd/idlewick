@@ -1,4 +1,4 @@
-# Skill depth, stage 1 (29 Nov 2026)
+# Skill depth, stages 1 and 2 (29 and 30 Nov 2026)
 
 The owner's skill depth design: every skill gets a new way to play at least every ten levels. `js/depth.js` holds the
 steps (`D.DEPTH`, internal data), the shared layers and their page. The player never sees a list or a count of steps
@@ -34,17 +34,67 @@ file lists every step and the mechanic behind it; it is generated from the data 
 Nothing in this file runs in a forecast (`DQ.forecasting`). Evidence: `node scripts/sim-economy.cjs 24` loads it
 (`NO_DEPTH=1` to compare); tests in `tests/depth.cjs`.
 
-## Stage 2 (bespoke systems the doc asks for, stood in for by the closest generic layer)
+## Stage 2, batch 1: the gathering skills' own systems (30 Nov 2026)
 
-Fishing bait preferences and pots; log, ore and herb grades carried into making; coppice poles; ancient trees and
-deep shafts as long goals; shoring collapse risk; mark alertness, notoriety, fences and heists; soil per plot,
-cross-breeding and livestock lines; trails tracked over sessions; seasoning, meals, preserves that keep, town menus
-and feasts for restorations; makers' marks, alloying, reforging and named pieces; jewellery sets, trinket charges,
-heirlooms that grow; furniture bonuses, refits, wagons and lifts, ships that open routes; decoctions with two effects,
-elixirs, Herbalism potions on Herbalism levels; enchanting effects of their own, disenchanting, item bonds; Scholarship
-leads, translations, lectures, treatises and legend maps; Sailing cargo between towns, island charts and lost islands;
-staged ruins, hidden paths that shorten travel; breeding and beast jobs; attack-type choices, stances, combos,
-champions and Health's own milestones (second wind, last stand, resistances). The +1% perks fold into steps later.
+`js/depth_gather.js` builds the systems behind steps stage 1 already named (a step's `sys`, `DQ.depthSys`; reworded
+only to say what they now do). Each shows on its skill's band (`UI.depthBlock`) once its step opens, as a small picture
+with a few words and the detail in its tooltip; the long goals show a dim locked card from ten levels before.
+
+- **Grades carry into making** (Woodcutting 10, Mining 10, Farming 40, Fishing 40): a fine or prize fish, log, ore or
+  crop still gives its one or two extra, and also joins a graded pool for that item (`S.depth.grade[item] = { fine,
+  prize }`), never more than you hold in pack and bank together: selling, banking or eating takes plain ones first, and
+  once fewer are left than are graded the fine ones go before the prize ones. A recipe uses graded inputs first (once
+  that craft has masterworks) and each raises its masterwork chance: fine +3 points, prize +8, at most +20. Shown in
+  the item's tooltip ("12 · 3 pure, 1 flawless") and as a brass count on the recipe's ingredient tile.
+- **Fishing 10, bait each fish prefers** (replaces the generic live-bait method): cut bait (Cooking, minnows), bread
+  paste (Cooking, bread), feathered fly (Crafting, feather and string), ten a batch, and the existing fish-oil bait.
+  Each fish prefers one (`n.bait`, from its id). Its favourite: chance of a double catch +10% and chance of finding a
+  rare ×1.5; any other bait +3%; no bait, fishing as usual. One bait a catch; the verdict comes after the roll and is
+  kept in `S.depth.baitKnown`, shown ♥ ✗ ? on the bait choice, the fish cards and the tooltip. One bait known: a
+  toggle; two or more: the labelled Bait dropdown with held counts.
+- **Fishing 30, pots**: a fish pot (Crafting: hazel logs and string, or coppice poles and string) is set at one of
+  eight small-fish and shellfish spots, up to three; each fills with a catch every 10 minutes of game time, up to 6,
+  while you are away too (`S.depth.pots`). Collect from the Fishing band (the fish and half the Fishing XP of catching
+  them); an empty pot lifts back into the pack. Saves atomically; nothing in a forecast.
+- **Woodcutting 30, coppice poles**: coppicing cuts a pole on half its swings; poles make fish pots and pole-frame
+  traps (two wooden traps).
+- **Woodcutting 80 and Mining 80, an ancient tree and a deep shaft**: your best spot (the highest you can work) has a
+  long goal of about three hours of swings (1,200 to 6,000, `D.LONG_HOURS`), counted a swing at a time at that spot,
+  away too, kept in `S.depth.long` across sessions. Finishing gives about 6% of its swings in that spot's item plus
+  by-products (resin and sap, or ore dust), an heirloom the first time (Ancient ring slab, Lamp from the deep: the
+  museum's Rare finds wing takes them), a record (times done, biggest size), and a bigger one (a quarter more swings).
+- **Thieving 40, notoriety**: each town remembers when you are caught there (+1, up to 10; a heist gone wrong +6); it
+  cools a point every 4 minutes of game time, away too, and lowers success at that town's marks by 1.5% a point. A
+  wanted poster with five pips shows for the chosen mark's town; marks in another town don't know you.
+- **Thieving 50, the fence**: 4% of lifts also turn up stolen goods (a silver candlestick, an enamel snuffbox or a
+  second ledger, by the mark's level), which no shop buys. Whisper (or Mother Silt) buys them once met; never an unmet
+  one. The sale is atomic and rolls back on a failed save.
+- **Thieving 70, heists**: one job per town (`D.HEISTS`, Thieving 70 to 95): plan it, case it with 30 lifts at that
+  town's marks, gather the kit (string, bars, bread or runes), then run it on one roll whose odds the button shows
+  (45% + 1.5% a level above the job − 3% a point of notoriety, 25% to 90%). Success: about 60 coins a job level, two
+  ledgers and Thieving XP; failure: the kit is lost and notoriety +6. One at a time, two hours of lying low after.
+- **Farming 50, cross-breeding**: harvesting a crop while a different crop beside it (the plot before or after) is at
+  least half grown can, one time in four, give a hybrid seed: Butterspud (potato × pumpkin, Farming 53), Rosehead
+  cabbage (cabbage × strawberry, 57) and Honeyberry (strawberry × goldleaf, 61). Each is a real crop with its seed,
+  growth stages, a rare find, a field-guide entry and a Cooking recipe; a hybrid harvest gives a seed back half the
+  time. Never sold in shops, never named before it is found.
+- **Farming 60, livestock lines**: every 40 produce collected, an animal raises young that take its place: the
+  generation counts up and the line carries one trait (rolled with the first young, inherited after): productive (one
+  extra produce a collection), hardy (a quarter less feed) or calm (produce 15% faster). Shown on the pen.
+
+New items each have code-drawn art (`tests/art-pixel.cjs`) and a use (`D.DEPTH_USES` for bait, pots, the fence and
+heist kit; `tests/item-uses.cjs`). Checks: `tests/depth-2a.cjs`.
+
+## Stage 2, still to build (stood in for by the closest generic layer)
+
+Shoring collapse risk beyond stage 1's; trails tracked over sessions; seasoning beyond stage 1's, meals, preserves
+that keep, town menus and feasts for restorations; makers' marks, alloying, reforging and named pieces; jewellery sets,
+trinket charges, heirlooms that grow; furniture bonuses, refits, wagons and lifts, ships that open routes; decoctions
+with two effects, elixirs, Herbalism potions on Herbalism levels; enchanting effects of their own, disenchanting, item
+bonds; Scholarship leads, translations, lectures, treatises and legend maps; Sailing cargo between towns, island charts
+and lost islands; staged ruins, hidden paths that shorten travel; breeding and beast jobs; attack-type choices,
+stances, combos, champions and Health's own milestones (second wind, last stand, resistances). The +1% perks fold into
+steps later.
 
 ## Each skill's own pieces (owner: "every skill's new additions to feel unique to the skill")
 
@@ -73,10 +123,10 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Bait choice | method | Live bait: −10% speed, +6% double catch, rare finds ×1.5. |
+| 10 | Bait each fish prefers | the skill's own | Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait. |
 | 20 | Weather and hour bites | weather/hour | Each fish bites best in one weather or at one hour: +15% double catch and rare finds ×3 while it does. |
-| 30 | Nets | method | Nets: +10% speed, +5% double catch, −20% XP, rare finds ×0.5. |
-| 40 | Sizes and records | quality | Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Your bests are kept per spot. |
+| 30 | Nets and pots | method + pots | Nets: +10% speed, +5% double catch, −20% XP, rare finds ×0.5. Fish pots: set up to three at small-fish and shellfish spots; each fills with a catch every 10 minutes, up to 6, while you are away too. |
+| 40 | Sizes and records | quality | Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Good-sized and specimen fish are kept apart and make better dishes. Your bests are kept per spot. |
 | 50 | Shoals | spot event | Now and then a shoal turns up: double catch for a few casts and a small gift. |
 | 60 | Fish oil | by-product | Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait. |
 | 70 | Commissions | commission | A townsperson you know orders fish. Deliver for coins and Fishing XP. |
@@ -88,14 +138,14 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Log grades | quality | Logs come fine (8%, one extra) or prize (1.5%, two extra and some XP). |
+| 10 | Log grades | quality | Logs come fine (8%, one extra) or prize (1.5%, two extra and some XP). Sound and flawless logs are kept apart and make better pieces. |
 | 20 | Nests and hives | spot event | A nest or a wild hive in the branches: double logs for a few swings and a small gift. |
-| 30 | Coppicing | method | Coppicing: +15% speed, −15% XP, rare finds ×0.5. |
+| 30 | Coppicing | method | Coppicing: +15% speed, −15% XP, rare finds ×0.5; half your swings also cut a coppice pole. |
 | 40 | Records | records | Your fine and prize logs are kept per tree. |
 | 50 | Tapping: resin and sap | by-product | Trees from level 50: 5% a log for resin (Enchanting) or sap (Herbalism). |
 | 60 | Weather and windfall | weather/hour | Each tree cuts cleanest in one weather or at one hour: +15% double logs and rare finds ×3 then. |
 | 70 | Commissions | commission | Orders for logs from people you know. |
-| 80 | Old-growth felling | method | Old-growth felling: −20% speed, +20% XP, rare finds ×2. |
+| 80 | Old growth and ancient trees | method + long goal | Old-growth felling: −20% speed, +20% XP, rare finds ×2. Your best tree has an ancient one: every swing there notches it, and felling it after a few hours’ work gives a big haul, an heirloom the first time, and a bigger one grows back. |
 | 90 | Heartwood | legend | Felling old growth in a tree’s own weather or hour: 1 in 5,000 for a legendary find. |
 | 99 | Your own grove | own spot | Make one tree yours: rare finds ×2 and +10% double logs there. |
 
@@ -103,14 +153,14 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Ore purity | quality | Ore comes fine (8%, one extra) or prize (1.5%, two extra and some XP). |
+| 10 | Ore purity | quality | Ore comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Pure and flawless ore is kept apart and makes better bars and pieces. |
 | 20 | Gem pockets | spot event | A gem pocket or a rich seam opens: double ore for a few swings and a small gift. |
 | 30 | Prospecting | method | Prospecting: −15% speed, +5% XP, rare finds ×2. |
 | 40 | Lamps and shifts | weather/hour | Each rock shows its seams best at one hour: +15% double ore and rare finds ×3 then. |
 | 50 | Shoring | method | Shoring: speed +20%, but 5% of swings the shoring gives way and clearing the rubble costs three swings’ time. |
 | 60 | Blasting | method | Blasting: −5% speed, +12% double ore, −20% XP, rare finds ×0.5. |
 | 70 | Commissions | commission | Orders for ore from people you know. |
-| 80 | Ore dust | by-product | Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. |
+| 80 | Deep shafts and ore dust | by-product + long goal | Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. Your best rock has a deep shaft under it: every swing there digs it deeper, and breaking through after a few hours’ work gives a big haul, an heirloom the first time, and a deeper one opens. |
 | 90 | Meteorites | legend | Prospecting at a rock’s own hour: 1 in 5,000 for a legendary find. |
 | 99 | Your own mine | own spot | Make one rock yours: rare finds ×2 and +10% double ore there. |
 
@@ -121,10 +171,10 @@ treasure, a fossil.
 | 10 | Mark alertness | the skill's own | Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another. |
 | 20 | Night shift and patrols | weather/hour | Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3. |
 | 30 | Tool choice | method | Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3. |
-| 40 | Busy markets | spot event | A crowd gathers: double coins for a few lifts and a small gift. |
-| 50 | Clean lifts | quality | A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark. |
+| 40 | Busy markets and notoriety | spot event + notoriety | A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off. |
+| 50 | Clean lifts and the fence | quality + fence | A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark. Now and then a lift turns up stolen goods, which only a fence you know will buy. |
 | 60 | Distractions | method | Distraction: +15% speed, −15% XP, rare finds ×0.7. |
-| 70 | Guild jobs | commission | A job from someone you know: a number of clean lifts, paid in coins and XP. |
+| 70 | Guild jobs and heists | commission + heists | A job from someone you know: a number of clean lifts, paid in coins and XP. Heists: plan a job on a town, case it with lifts there, gather the kit, then run it on one roll you can see; a big haul if it works, a wanted poster if not. |
 | 80 | Disguises | method | Disguises: −15% speed, +20% XP, rare finds ×1.8. |
 | 90 | Grand heist | legend | In disguise, at a mark’s own weather or hour: 1 in 5,000 for a legendary find. |
 | 99 | Your hideout | own spot | Make one mark yours: rare finds ×2 and +10% chance of the coins twice there. |
@@ -136,9 +186,9 @@ treasure, a fossil.
 | 10 | Soil and compost | the skill's own | Each plot has its own soil. Compost made from burnt food or old bones enriches the poorest plot; rich soil gives extra crops at harvest and is used up a little each time. |
 | 20 | Rain and sun | weather/hour | Each crop harvests best in one weather or at one hour: +15% double harvest and rare finds ×3 then. |
 | 30 | Crop rotation | method | Crop rotation: +6% double harvest, −10% XP. |
-| 40 | Prize crops | quality | A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). |
-| 50 | Bumper rows | spot event | A bumper row: double harvests for the next few and a small gift. |
-| 60 | Show records | records | Your fine and prize harvests are kept per crop. |
+| 40 | Prize crops | quality | A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Fine and prize crops are kept apart and make better dishes and brews. |
+| 50 | Bumper rows and cross-breeding | spot event + crosses | A bumper row: double harvests for the next few and a small gift. Two different crops grown side by side can cross: harvesting one now and then gives a seed of something new. |
+| 60 | Show records and livestock lines | records + lines | Your fine and prize harvests are kept per crop. Your animals raise young that carry the line on, with a trait passed down the generations. |
 | 70 | Market orders | commission | Orders for crops from people you know. |
 | 80 | Glass cloches | method | Glass cloches: crops grow 15% faster, −15% XP, rare finds ×0.6. |
 | 90 | Heirloom seeds | legend | With crop rotation, harvesting a crop in its own weather or hour: 1 in 5,000 for a legendary find. |

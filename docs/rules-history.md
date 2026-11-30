@@ -575,3 +575,7 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   categories to use that font size"): css/type.css defines thirteen --fs-* tokens by text category and every font size in
   css/ uses one; replaces "16.5px body, 16px buttons, 14px meta", "18.5px body" and "14px buttons and names, 13px small
   labels". Edited in AGENTS.md section 2; checked by tests/type-scale.cjs.
+- 30 Nov 2026: skill depth stage 2 goes in batches of about five skills, each tested, merged and published on its own
+  (owner); batch 1 builds the gathering skills' own systems behind their existing steps (grades into making, bait each
+  fish prefers replacing the live-bait method, pots, coppice poles, ancient trees and deep shafts, notoriety, the
+  fence, heists, cross-breeding, livestock lines). Edited in AGENTS.md section 5 (Skill depth).
