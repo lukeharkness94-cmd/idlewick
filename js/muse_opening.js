@@ -31,11 +31,12 @@ UI.DO.openingpick = id => {
   const before = JSON.parse(JSON.stringify(S()));
   (S().choices ||= {}).openingPriority = id;
   S().unlocked.cooking = true;
+  Q.closeModal();
   Q.startQuest('first_steps');
-  if (!S().q.first_steps) { Q.S = before; Q.applyOpeningRoute(); return; }
+  if (!S().q.first_steps) { Q.S = before; Q.applyOpeningRoute(); UI.DO.openingchoice(); return; }
   S().q.first_steps.openingRoute = id;
-  if (!Q.save()) { Q.S = before; Q.applyOpeningRoute(); return; }
-  Q.closeModal(); UI.DO.questcontinue('first_steps');
+  if (!Q.save()) { Q.S = before; Q.applyOpeningRoute(); UI.DO.openingchoice(); return; }
+  UI.DO.questcontinue('first_steps');
 };
 const claim = Q.claimQuest;
 Q.claimQuest = (id, ...args) => {
