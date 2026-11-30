@@ -2019,3 +2019,9 @@ html.calm .lw-dd-list{animation:none}
 .plot{position:relative}
 .lw-dd-list .lw-dd-opt.on small,.lw-dd-list .lw-dd-opt.on b{color:var(--nav-ink,#2a1a0e)!important;opacity:.85}
 .depth .dp-methods+.dp-methods{margin-top:-2px}
+/* the seed list scrolls inside its own box once there are more seeds than fit (stage 2 hybrids made it long), so the
+   farm scene above it and the Replant / Buy seeds controls below never move off screen */
+#view .estate-supplies .seed-choices{max-height:224px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+@media(max-width:860px){#view .estate-supplies .seed-choices{max-height:max(150px,calc(var(--vh100,100vh) - 600px))}}
+#view .estate-controls .phead>.page-help.in-head{position:static!important;margin:0 0 0 12px!important;display:inline-flex}
+#view .estate-controls .phead:has(>.page-help.in-head)>small{margin-left:auto}

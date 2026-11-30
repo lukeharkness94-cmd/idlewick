@@ -44,7 +44,9 @@ UI.render=fresh=>{
  if((skill&&Q.skillUnlocked(skill.id)||UI.view==='combat')&&!view.querySelector('.locked-page')){
   // Detailed descriptions are available on demand; first-use lessons remain inline.
   view.querySelectorAll('.guidep').forEach(e=>e.remove());
-  const help=document.createElement('div');help.className='page-help';help.innerHTML=`<button class="btn sm" data-do="pagehelp">${ico('book')} How to use ${esc(skill?.name||'Combat')}</button>`;view.append(help);
+  const help=document.createElement('div');help.className='page-help';help.innerHTML=`<button class="btn sm" data-do="pagehelp">${ico('book')} How to use ${esc(skill?.name||'Combat')}</button>`;
+  /* the farm fills the window to its bottom edge: its help sits in the "Your farm" heading instead of over the seed controls */
+  const farmHead=window.innerWidth>860&&view.querySelector('.farm-estate .estate-controls .phead');if(farmHead){help.classList.add('in-head');farmHead.append(help);}else view.append(help);
  }
 };
 })();
