@@ -1,7 +1,7 @@
 /* Shared requirements: named input, held / required, optional source icon. */
 (() => {
 const DQ=window.DQ,D=DQ.data,UI=DQ.ui,{esc,fmt,ico}=DQ;
-const count=n=>n>=1e4?(n/1e3).toFixed(n>=1e5?0:1)+'k':fmt(n);
+const count=n=>n>=1e6?DQ.fmtK(n):n>=1e4?(n/1e3).toFixed(n>=1e5?0:1)+'k':fmt(n);
 UI.needTile=(id,n,o={})=>{
  const coins=id==='coins',it=coins?null:D.ITEMS[id];if(!coins&&!it)return '';
  const have=coins?DQ.S.coins:DQ.have(id),ok=have>=n,name=coins?'Coins':it.name;

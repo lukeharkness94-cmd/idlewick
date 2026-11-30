@@ -1480,3 +1480,26 @@ scene far more immersive". The old opening (still town pictures with a slow pan 
 - **Limits**: the frame numbers are headless Chromium (software rendering), not real hardware. The townsfolk are still
   the town's 12 px chibis (72 px tall at 6x). Browser checks are evidence, not playtests.
 
+
+## Plain wording, one type scale and the polish audit (Claude, 30 Nov 2026)
+- **Wording** (owner: "'chance of finding a rare x2' makes more sense"): every effect line says what it does. Perks
+  (`DQ.perkText`, skill_perks.js) read "Chance of a double catch +1%" (each skill's own noun), "Chance to repeat an
+  action +0.5%", "Damage taken −0.2%", "XP in every skill +0.5%"; the flourish chip reads "✦ 2.5% chance to repeat" on
+  its own line; methods, weather tips ("Fish bite best at dusk. At dusk: …. It is day now."), museum wings ("Every task
+  1% faster"), field-guide steps, beast bonuses, pens and bait follow suit; depth unlock lines start with a capital.
+- **"Next" previews** (`UI.unlockBrief`, shell.js): one line, the new mechanic or method first ("New method:
+  Distilling · +1 more"), the whole list in the tooltip; the skill page's and activity caption's Next hint is two
+  deliberate lines (label, then what it brings).
+- **One type scale** (`css/type.css`, AGENTS.md section 2): thirteen `--fs-*` tokens by text category; every literal px
+  size in css/ was snapped to its nearest step (tag 13 … title 76); old `--t-*` tokens alias the new ones;
+  `tests/type-scale.cjs` checks the stylesheets and the sizes each page really draws at 1920 and 390.
+- **Polish audit** (owner: "a huge audit of every page, interaction, click and piece of text"): every page and tab at
+  3840 × 2160, 2560 × 1080, 1920 × 1080, 1600 × 900, 1440 × 900, 1366 × 768, 1280 × 720, 1024 × 768, 768 × 1024 and
+  430/390/360 phones, checked for page scroll, spills, clips, cut labels, wrapped labels, things off the edge, icons
+  escaping their box and pixel art at fractional scales, plus pop-ups by eye. Fixed: top-bar labels cut under 1600 wide;
+  "Where to fight" cut at 1024; the third ability slot below the window at 1080 (the technique now sits on the heading
+  under 1180 tall); an empty Next boss panel (now names the next boss); Magic squeezed on 768 tablets; a see-through
+  phone item sheet; "1235k" coin needs (now 1.23M); lowercase "upgrades" on the phone shop; quest-giver portraits at
+  1.5×. Remaining findings are sentences wrapping in narrow phone columns (allowed) and the hero's level badge sitting
+  on its portrait's corner by design. Rerun the sweep with `scripts/audit-polish.cjs W H` (evidence, not a gate); the
+  gates are `type-scale`, `ui-fit` and `scripts/audit-overflow.cjs`.

@@ -3830,6 +3830,8 @@ html.short #view .trophy-wall .trophy{padding:6px 4px;gap:2px}
 @media (min-width:861px){html.short #view .paper-doll{grid-template-rows:repeat(4,52px);gap:6px;margin-bottom:6px}}
 /* Skill goals (js/skill_perks.js): the next unlock and the flourish chance, quietly under the action */
 .sk-goal{display:flex;gap:6px;align-items:baseline;margin:2px 0;font-size:var(--fs-meta);min-width:0}
+/* the Next hint as two deliberate lines (polish audit, 30 Nov 2026): the small label, then what it brings */
+button.sk-goal,.sh-next-btn{display:grid!important;gap:1px!important;justify-items:start;text-align:start}
 .sk-goal>span{color:var(--mute);white-space:nowrap}
 .sk-goal>b{color:var(--ink);font-weight:600;white-space:normal;min-width:0}
 /* the next perk wraps inside its panel instead of running past the edge (27 Nov 2026 audit) */

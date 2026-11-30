@@ -174,6 +174,8 @@
   .goal.ready{box-shadow:0 0 20px -8px var(--c)!important}
   .carrot.ready{box-shadow:0 0 22px -8px var(--brass)!important}
   #detailbox{box-shadow:inset 3px 0 0 var(--brass)!important}
+  /* the phone detail sheet floats over the page: solid, so nothing behind it shows through */
+  @media (max-width:860px){#detailbox{background-color:var(--panel)!important}}
   .srow.spotlight{box-shadow:0 -12px 34px -8px rgba(0,0,0,.55)!important}
   .ranch-board{box-shadow:inset 0 2px 0 #96724a,0 10px 30px -12px #000!important}
   /* selected and current states of things you can't click read as a stronger tint instead of a ring */
