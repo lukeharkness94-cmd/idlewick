@@ -20,7 +20,7 @@ Q.KIND_EXT.train={...train0,
  check:id=>{if(!String(id).startsWith('lure:'))return train0.check(id);const town=id.slice(5);if(!D.TOWN[town])return 'Choose a habitat';if(!Q.skillUnlocked('hunting'))return 'Learn Hunting first';if(!Q.townUnlocked(town))return 'Reach '+D.TOWN[town].name+' first';if(Q.fieldAccessLevel()<Q.lureLvl(town))return 'Requires Hunting '+Q.lureLvl(town);if(!Q.fieldTrap())return 'Craft a wooden field trap first';return '';},
  label:a=>Q.isFieldHunt(a)?'Hunting in '+D.TOWN[a.id.slice(5)].name:train0.label(a),
  done:a=>{if(!Q.isFieldHunt(a))return train0.done(a);const town=a.id.slice(5),trap=Q.fieldTrap(),odds=Q.fieldLootOdds(town);if(!trap)return Q.stopAct(false,'Out of field traps. Craft another to continue.');
- if(Q.act)Q.act.count++;if(Q.chance(trap.break))Q.take(trap.id,1);
+ if(Q.act)Q.act.count++;if(!Q.unattended?.()&&Q.chance(trap.break))Q.take(trap.id,1);
  const sig=Q.signatureOf(town),egg=Q.skillUnlocked('beastmastery')&&sig&&!S().pets.owned[sig.id]&&!Q.forecasting&&Q.chance(Q.befriendChance(town));
  if(egg)Q.awardPet(sig.id);else {const sum=odds.reduce((n,x)=>n+x.weight,0);let roll=Math.random()*sum,pick=odds[odds.length-1].id;for(const o of odds){roll-=o.weight;if(roll<=0){pick=o.id;break;}}Q.grant(pick,1+Math.floor(Math.random()*3));}
  Q.addXp('hunting',Math.round(8*(5+Q.lvl('hunting')*.35)));S().stats.train=(S().stats.train||0)+1;Q.qev('lure',town);Q.qev('fieldhunt',town);

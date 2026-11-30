@@ -1528,3 +1528,12 @@ Weather and hour may affect gameplay, seasons remain visual, and unattended spot
 The owner approved folding small +1% perks into steps while retaining meaningful rewards every five levels.
 This batch retains current perk rates until those replacements are ready and measured. Muse’s gameplay proposals
 and Wren’s opening are separate planning work and require agreement before building.
+
+## Approved Muse implementation, 30 November 2026
+
+The eleven agreed directions are implemented in the muse_*.js modules and integrated with the existing engine,
+quest journal, Hunting, Field Guide, world inbox and town scenes. See docs/muse-implementation.md for entry points,
+exact thresholds and balance choices. The former regional offline ceiling is retired by the owner's explicit
+decision. The 24-hour allowance, normal supplies, queues and combat retreats still apply. Existing accepted
+First Steps and side stories preserve their objectives. New opening routes teach basic Cooking at acceptance.
+The separate Wren letter and character-creation proposal is still planning work.

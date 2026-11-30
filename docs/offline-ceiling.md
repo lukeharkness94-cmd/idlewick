@@ -1,3 +1,9 @@
+# Prepared offline work
+
+The owner selected this policy on 30 November 2026. Within the existing 24-hour allowance, a prepared task continues while its normal requirements and supplies allow. Reaching a regional content level does not stop an already legal activity. Levels, equipment and region unlocks still gate selecting new content. Queue rules, missing ingredients or ammunition and normal combat retreats can end a task. Welcome Back explains those stops.
+
+The earlier regional-ceiling design below is historical evidence. It has been replaced in js/offline_ceiling.js.
+
 # Offline progression ceiling (Part C Task 20)
 
 ## Before

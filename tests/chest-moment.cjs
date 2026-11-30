@@ -29,11 +29,13 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     assert.ok(plan.dice, 'the dice repeat for a seed');
     /* 2 in the page */
     await p.evaluate(() => { const r0 = Math.random; window.__rnd = []; Math.random = function () { const s = new Error().stack || ''; if (/chest_moment\.js/.test(s.split('\n').slice(1, 3).join(' '))) window.__rnd.push(s.split('\n')[1]); return r0(); }; window.__c0 = DQ.S.coins; window.__saves = 0; const oc = DQ.openContainer; DQ.openContainer = (...a) => (window.__got = oc(...a)); const sv = DQ.save; DQ.save = (...a) => { const r = sv(...a); if (r) window.__saves++; return r; }; });
+    // Advance the animation clock explicitly so a busy suite cannot consume the whole reveal before inspection.
+    await p.clock.install();
     await p.locator('[data-do="opencontainer"][data-a="treasure_chest"][data-b="all"]:visible').first().click();
-    await p.waitForSelector('.chest-moment'); await p.waitForTimeout(600);
+    await p.waitForSelector('.chest-moment'); await p.clock.runFor(600);
     const mid = await p.evaluate(() => ({ chests: DQ.have('treasure_chest'), paid: DQ.S.coins - window.__c0, saved: window.__saves > 0, over: !!document.querySelector('.chest-moment.cm-over') }));
     assert.equal(mid.chests, 0, 'Open all opens every chest'); assert.ok(mid.paid > 0, 'coins paid before the moment ends'); assert.ok(mid.saved, 'and saved'); assert.ok(!mid.over, 'still playing after 0.6 s');
-    await p.mouse.click(640, 360); await p.waitForTimeout(150);
+    await p.mouse.click(640, 360); await p.clock.runFor(150);
     const end = await p.evaluate(() => ({ over: !!document.querySelector('.chest-moment.cm-over'), n: document.querySelector('.cm-n').textContent, paid: DQ.fmt(window.__got.coins), labels: [...document.querySelectorAll('.cm-find.on')].length, kinds: document.querySelectorAll('.cm-find').length, rnd: window.__rnd.length }));
     assert.ok(end.over, 'a click finishes it'); assert.equal(end.n, end.paid, 'it shows the coins paid'); assert.ok(end.kinds >= 1 && end.labels === end.kinds, 'one label per kind of find, all shown');
     await p.keyboard.press('Escape'); await p.waitForTimeout(100);

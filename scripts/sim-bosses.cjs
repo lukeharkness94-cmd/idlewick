@@ -20,12 +20,12 @@ const q = ctx.DQ; q.notify = q.pulse = q.floatAt = q.flash = q.burstAt = q.burst
 q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {}, tabState: () => null }; q.tips = { item: () => '' }; q.goals = () => [];
 ['research', 'journey'].forEach(load);
 /* the same gameplay systems the shipped page composes on top: field guide, enchantments, adventures, companion tricks */
-for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
+for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
 const D = q.data;
 if (process.env.MELEE_K) D.STYLE_TUNE.meleeLevel = +process.env.MELEE_K;
 const cookLvl = id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return r ? r.lvl : 1; };
 const run = (boss, extra, useCounter) => {
-  q.S = q.newState(); const S = q.S; S.settings.notify = false; q.fxDirty();
+  q.S = q.newState(); const S = q.S; S.settings.combatTactic = process.env.TACTICS || 'automatic'; S.settings.notify = false; q.fxDirty();
   const req = (boss.tower ? D.TOWERS[boss.tower.town].rec : (boss.boss || boss.mini).req) + extra; let L = 1;
   const setL = n => ['attack', 'strength', 'defence', 'hitpoints'].forEach(k => { S.xp[k] = D.XPF[Math.max(10, n)] || 0; });
   while (L < 99) { setL(L); if (q.combatLvl() >= req) break; L++; }
@@ -80,13 +80,13 @@ if (process.env.BOSSES) for (const [id, o] of Object.entries(JSON.parse(process.
               Gobbo companion's heckle, and 25 food
    over     - general at +5 levels in every melee skill
    Preparation cost is estimated from the game's own numbers: XP to train, shop prices, gems, food. */
-const xpRate = (boss, setup, sk) => { q.S = q.newState(); const S = q.S; S.settings.notify = false; setup(S); q.fxDirty(); const reg = D.MONLIST.filter(m => m.town === boss.town && !m.boss).sort((a, b) => b.cl - a.cl)[0]; S.town = boss.town; D.TOWNS.slice(0, D.TOWN[boss.town].idx + 1).forEach(t => { S.towns[t.id] = { visited: true, boss: t.id !== boss.town }; }); S.inv.shark = 500; S.hp = q.maxHp(); const x0 = S.xp[sk]; if (!q.startAct('fight', reg.id, { quiet: true })) return 0; q.simulate(20 * 60000); return (S.xp[sk] - x0) * 3; };
+const xpRate = (boss, setup, sk) => { q.S = q.newState(); const S = q.S; S.settings.combatTactic = process.env.TACTICS || 'automatic'; S.settings.notify = false; setup(S); q.fxDirty(); const reg = D.MONLIST.filter(m => m.town === boss.town && !m.boss).sort((a, b) => b.cl - a.cl)[0]; S.town = boss.town; D.TOWNS.slice(0, D.TOWN[boss.town].idx + 1).forEach(t => { S.towns[t.id] = { visited: true, boss: t.id !== boss.town }; }); S.inv.shark = 500; S.hp = q.maxHp(); const x0 = S.xp[sk]; if (!q.startAct('fight', reg.id, { quiet: true })) return 0; q.simulate(20 * 60000); return (S.xp[sk] - x0) * 3; };
 const compare = boss => {
   const rows = [], base = run(boss, 0, false);
   const L = q.lvl('attack');
   const lv0 = Math.max(10, base.L), general = (S2, extraLv = 0) => { for (const k of ['attack', 'strength', 'defence', 'hitpoints']) S2.xp[k] = D.XPF[Math.min(99, lv0 + extraLv)] || 0; };
   const res = (label, setupFn, costText) => {
-    q.S = q.newState(); const S = q.S; S.settings.notify = false; q.fxDirty(); setupFn(S);
+    q.S = q.newState(); const S = q.S; S.settings.combatTactic = process.env.TACTICS || 'automatic'; S.settings.notify = false; q.fxDirty(); setupFn(S);
     S.hp = q.maxHp(); q.fxDirty(); if (process.env.DEBUG === boss.id && label === 'general') console.log('general:', JSON.stringify(S.equip), S.abilities, Object.keys(S.inv).filter(k=>S.inv[k]), q.maxHp(), q.lvl('attack'), q.lvl('defence')); const fs4 = [0, 1, 2, 3].map(() => q.forecast(boss.id)); const w = fs4.reduce((n, x) => n + (x ? x.wins : 0), 0), e = fs4.reduce((n, x) => n + (x ? x.eaten : 0), 0);
     rows.push(`    ${label.padEnd(9)} win ${String(Math.round(w / 96 * 100)).padStart(3)}%  food/win ${w ? (e / w).toFixed(1) : '-'}  | ${costText}`);
   };
@@ -128,7 +128,7 @@ const parity = boss => {
   const savedWeak = D.WEAK[boss.id], savedMech = boss.id === 'hollowking' ? D.HOLLOW_PHASES : null;
   D.WEAK[boss.id] = { weak: [], resist: [] }; if (savedMech) D.HOLLOW_PHASES = D.HOLLOW_PHASES.map(() => ({ weak: [], resist: [] }));
   for (const style of ['melee', 'ranged', 'magic']) {
-    q.S = q.newState(); const S = q.S; S.settings.notify = false; S.town = town; D.TOWNS.slice(0, tier + 1).forEach(t => { S.towns[t.id] = { visited: true, boss: t.id !== town }; });
+    q.S = q.newState(); const S = q.S; S.settings.combatTactic = process.env.TACTICS || 'automatic'; S.settings.notify = false; S.town = town; D.TOWNS.slice(0, tier + 1).forEach(t => { S.towns[t.id] = { visited: true, boss: t.id !== town }; });
     /* the levels that make exactly this combat level for this style */
     let L = 10; const set = n => { S.xp.defence = D.XPF[n]; S.xp.hitpoints = D.XPF[n]; if (style === 'melee') { S.xp.attack = D.XPF[n]; S.xp.strength = D.XPF[n]; } else { S.unlocked[style] = true; S.xp[style] = D.XPF[n]; } };
     while (L < 99) { set(L); q.fxDirty(); if (q.combatLvl() >= req) break; L++; }

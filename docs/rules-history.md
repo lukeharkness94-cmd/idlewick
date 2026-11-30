@@ -579,3 +579,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   (owner); batch 1 builds the gathering skills' own systems behind their existing steps (grades into making, bait each
   fish prefers replacing the live-bait method, pots, coppice poles, ancient trees and deep shafts, notoriety, the
   fence, heists, cross-breeding, livestock lines). Edited in AGENTS.md section 5 (Skill depth).
+
+- 30 Nov 2026, owner approved all eleven Muse directions. Prepared offline tasks may continue past regional level ceilings within the 24-hour allowance. First Steps may teach basic Cooking as part of its food/timber choice. The implementation and balance decisions are recorded in docs/muse-implementation.md.

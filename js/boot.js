@@ -124,7 +124,7 @@ function start(isNew) {
   S.tele = S.tele || { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }; S.tele.sessions++; DQ.sessMs = 0; DQ.sessStart = Date.now();
   DQ.startLoop(); DQ.checkAch();
   if (isNew) {
-    DQ.log(`Welcome to Willowbrook, ${S.name}. Start by catching some shrimp.`);
+    DQ.log(`Welcome to Willowbrook, ${S.name}. Wren and Mabel could use a hand. Choose a village job to begin.`);
     setTimeout(() => { DQ.firstRun = false; }, 900);
     setTimeout(() => { const q = D.QUESTS.filter(x => DQ.questState(x) === 'new'); q.forEach(x => S.seen['q:' + x.id] = 1); }, 100);
   } else DQ.firstRun = false;

@@ -1,0 +1,26 @@
+/* Player-selected combat preparation. One policy drives live play, forecasts and time away. */
+(() => {
+const Q = window.DQ, UI = Q.ui, S = () => Q.S;
+const PRESETS = {
+  automatic: { name: 'Automatic', text: 'Use offensive abilities on their usual rhythm. Defensive abilities answer specials whenever ready.' },
+  finish: { name: 'Finish strong', text: 'Hold Power Strike, Aimed Shot, Cleave, Volley and Overcharge until the foe is below half health. Their usual attack intervals still apply.' },
+  guarded: { name: 'Guarded', text: 'Use abilities normally. Retreat before your next attack if food is gone and your health is below half. Defensive abilities answer specials whenever ready.' }
+};
+Q.combatTactic = () => Object.hasOwn(PRESETS, S().settings.combatTactic) ? S().settings.combatTactic : 'automatic';
+Q.tacticalAbility = id => Q.ability(id) && !(Q.combatTactic() === 'finish' && ['power', 'aimed', 'cleave', 'volley', 'overcharge'].includes(id)
+  && Q.fight && Q.fight.hp > Q.data.MON[Q.fight.id].hp * .5);
+Q.tacticalRetreat = () => {
+  if (Q.combatTactic() !== 'guarded' || Q.foods().length || S().hp >= Q.maxHp() * .5) return false;
+  Q.stopAct(true, 'Guarded tactics: you withdrew with no food and less than half health. Prepare food before returning.');
+  return true;
+};
+UI.DO.tactics = () => Q.modal({ title: 'Combat tactics', body: `<p>Choose how your fighter handles the next fight. These rules also apply while you are away.</p><div class="muse-choices">${Object.entries(PRESETS).map(([id, p]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="settactic" data-a="${id}"><b>${p.name}</b><span>${p.text}</span></button>`).join('')}</div>` });
+UI.DO.settactic = id => {
+  if (!Object.hasOwn(PRESETS, id)) return;
+  const previous = S().settings.combatTactic;
+  S().settings.combatTactic = id;
+  if (!Q.save()) S().settings.combatTactic = previous;
+  Q.closeModal(); UI.render(false);
+};
+UI.tacticsButton = () => `<button class="btn sm" data-do="tactics" aria-label="Choose combat tactics">${Q.ico('shield')}${PRESETS[Q.combatTactic()].name}</button>`;
+})();

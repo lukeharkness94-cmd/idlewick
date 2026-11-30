@@ -1,0 +1,70 @@
+/* The first village job chooses an order of preparation, then rejoins the same campaign. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
+const quest = D.QM.first_steps, original = { obj: quest.obj, blurb: quest.blurb };
+const routes = {
+  kitchen: { name: 'Help Mabel feed the repair crew', giver: 'Mabel the Cook', project: 'inn', item: 'shrimp', n: 3,
+    text: 'Catch five shrimp and cook three for Mabel’s repair crew. Then cut five logs for your own equipment and the village. Your supper contribution goes towards the inn.',
+    objectives: [{ ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:3, label:'Cook 3 shrimp' }, { ev:'deliver', key:'shrimp', n:3, label:'Bring 3 cooked shrimp for the repair crew' }, { ev:'chop', key:'normal', n:5, label:'Cut 5 logs for the next preparations' }] },
+  timber: { name: 'Help Wren repair the well’s winch', giver: 'Elder Wren', project: 'well', item: 'log_normal', n: 3,
+    text: 'Cut five logs and set three aside for the well’s winch. Catch five shrimp and cook a serving before facing the goblins. Your timber contribution starts the well restoration.',
+    objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:3, label:'Bring 3 logs for the well’s winch' }, { ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:1, label:'Cook a shrimp before your first fight' }] }
+};
+Q.applyOpeningRoute = () => {
+  const record = S()?.q.first_steps, route = routes[S()?.choices?.openingPriority];
+  const eligible = route && (!record || record.openingRoute || record.p?.length === 4);
+  quest.obj = eligible ? route.objectives : original.obj;
+  quest.blurb = eligible ? route.text : original.blurb;
+};
+Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
+UI.DO.openingchoice = () => Q.modal({ title:'Where can you help first?', body:`<p>Wren has timber to replace. Mabel has hungry people to feed. Both jobs help Willowbrook, and both prepare you for the road.</p><div class="muse-choices">${Object.entries(routes).map(([id,r]) => `<button class="btn muse-choice" data-do="openingpick" data-a="${id}">${Q.folkPortrait(r.giver,48)}<b>${r.name}</b><span>${r.text}</span><small>Learn basic Cooking · Accept quest</small></button>`).join('')}</div>` });
+const start = Q.startQuest;
+Q.startQuest = id => {
+  if (id === 'first_steps' && !S().q[id] && !routes[S().choices?.openingPriority]) {
+    if (Q.forecasting || Q.sim?.on) return;
+    return UI.DO.openingchoice();
+  }
+  Q.applyOpeningRoute(); return start(id);
+};
+UI.DO.openingpick = id => {
+  if (!routes[id] || S().q.first_steps || Q.forecasting) return;
+  const before = JSON.parse(JSON.stringify(S()));
+  (S().choices ||= {}).openingPriority = id;
+  S().unlocked.cooking = true;
+  Q.startQuest('first_steps');
+  if (!S().q.first_steps) { Q.S = before; Q.applyOpeningRoute(); return; }
+  S().q.first_steps.openingRoute = id;
+  if (!Q.save()) { Q.S = before; Q.applyOpeningRoute(); return; }
+  Q.closeModal(); UI.DO.questcontinue('first_steps');
+};
+const claim = Q.claimQuest;
+Q.claimQuest = id => {
+  Q.applyOpeningRoute();
+  const route = id === 'first_steps' && routes[S().q[id]?.openingRoute];
+  const wasReady = route && S().q[id].s === 'ready';
+  const before = wasReady ? JSON.parse(JSON.stringify(S())) : null;
+  const result = claim(id);
+  if (wasReady && S().q[id].s === 'done' && !S().q[id].openingGiven) {
+    S().q[id].openingGiven = true;
+    if (!S().projects[route.project]) {
+      const given = S().projectGiven[route.project] ||= {};
+      given[route.item] = Math.min(D.PROJECTS[route.project].cost[route.item], (given[route.item] || 0) + route.n);
+    }
+    Q.journal?.('quest', `${route.giver} put your contribution to work. ${D.PROJECTS[route.project].name} has begun.`, 'house');
+    if (!Q.save()) { Q.S = before; Q.xpAliases?.(Q.S); Q.fxDirty(); Q.toast('Your quest reward could not be saved. Please try claiming it again.', true); }
+    Q.emit('project');
+  }
+  return result;
+};
+const render = UI.render;
+UI.render = (...args) => { Q.applyOpeningRoute(); return render(...args); };
+const resume = Q.resumeAfterLoad;
+Q.resumeAfterLoad = (...args) => { Q.applyOpeningRoute(); return resume(...args); };
+// The welcome scene describes the selected job and refers to the same next steps as the quest journal.
+const frames = D.STORY_SCENES.willowbrook_welcome.frames;
+D.STORY_SCENES.willowbrook_welcome.frames = () => {
+  const result = frames(), route = routes[S().choices?.openingPriority];
+  if (route) result[result.length - 1] = { ...result[result.length - 1], text: route.text };
+  return result;
+};
+})();

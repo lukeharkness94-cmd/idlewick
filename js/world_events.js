@@ -106,7 +106,7 @@ DQ.inboxRefresh = () => { if (DQ.S) waiting().forEach(refresh); };
 /* the least-seen eligible event, never one already waiting */
 const choose = id => { const pool = D.WORLD_EVENTS.filter(e => (!id || e.id === id) && !waiting().some(w => w.ev === e.id) && (() => { try { return e.ok(); } catch (x) { return false; } })()); if (!pool.length) return null;
   const seen = S().seen || {}, least = Math.min(...pool.map(e => seen['world:' + e.id] || 0)); return pick(pool.filter(e => (seen['world:' + e.id] || 0) === least)); };
-const queue = (def, how) => { if (waiting().length >= CAP) return null; const data = def.make(); const town = S().town;
+const queue = (def, how) => { if (waiting().length >= CAP) return null; const data = def.make(); const town = D.TOWN[data.venueTown] ? data.venueTown : S().town;
   if (data.mon && D.MON[data.mon]) data.foe = JSON.parse(JSON.stringify(D.MON[data.mon]));
   const e = { id: `world-${def.id}-${Date.now().toString(36)}${rnd(100, 999)}`, type: 'world', ev: def.id, at: Date.now(), town, how, title: def.title, ic: def.ic, col: def.col, text: data.text, data };
   refresh(e); inbox().push(e); S().seen = S().seen || {}; S().seen['world:' + def.id] = (S().seen['world:' + def.id] || 0) + 1; W.fired++;

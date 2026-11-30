@@ -63,7 +63,7 @@ const KEY = 'dashboard-quest-save-v2';
 
     /* (3) save, reload, open from Activity and choose in hindsight */
     await p.evaluate(() => DQ.save());
-    await p.reload(); await p.locator('#t-cont').click();
+    await p.reload(); /* Prepared work now simulates the full absence, including on a new hero. */ await p.locator('#t-cont').click({ timeout:180000 });
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden); await closeAll();
     assert.equal(await p.evaluate(() => DQ.S.inbox.filter(e => e.type === 'world').length), 2, 'both still waiting after reload');
     await p.evaluate(() => { DQ.go('activity'); DQ.ui.render(true); }); await p.waitForTimeout(300);
@@ -90,8 +90,8 @@ const KEY = 'dashboard-quest-save-v2';
 
     /* (5) time away: up to three waiting world events, counted on Welcome Back */
     await p.evaluate(k => { const S = DQ.S; S.inbox = []; S.settings.storyScenes = false; DQ.save(); localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), lastSeen: Date.now() - 9 * 3600000 })); }, KEY);
-    await p.reload(); await p.locator('#t-cont').click();
-    await p.locator('.wb-digest').waitFor({ timeout: 60000 });
+    await p.reload(); /* Prepared work now simulates the full absence, including on a new hero. */ await p.locator('#t-cont').click({ timeout:180000 });
+    await p.locator('.wb-digest').waitFor({ timeout: 180000 });
     const away = await p.evaluate(() => ({ world: DQ.S.inbox.filter(e => e.type === 'world').map(e => e.how), all: DQ.S.inbox.length }));
     assert.equal(away.world.length, 3, 'nine hours away leaves three waiting world events ' + JSON.stringify(away));
     assert.ok(away.world.every(h => h === 'away'), 'marked as from time away');

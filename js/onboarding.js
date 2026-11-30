@@ -73,7 +73,7 @@ UI.render=fresh=>{
 let firstSeenView=null;
 Object.assign(UI.DO,{
   introskip:()=>{S().tut.done.intro=true;DQ.save();UI.render(false);},
-  introstart:()=>{S().tut.done.intro=true;DQ.save();if(DQ.questState(D.QM.first_steps)==='new')DQ.startQuest('first_steps');DQ.go('fishing');},
+  introstart:()=>{S().tut.done.intro=true;DQ.save();if(DQ.questState(D.QM.first_steps)==='new')DQ.startQuest('first_steps');if(!DQ.openingChoiceRequired?.())DQ.go('fishing');},
   resetguides:()=>{S().tut={...S().tut,done:{},hidden:false,version:1,restarted:true};DQ.save();DQ.go('overview');UI.render(false);},
   toggleguides:()=>{S().tut.hidden=!S().tut.hidden;DQ.save();UI.render(false);}
 });

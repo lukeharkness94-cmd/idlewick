@@ -147,7 +147,10 @@ const hg0 = UI.DO.huntgo; if (hg0) UI.DO.huntgo = a => { const id = String(a).sp
 UI.DO.huntlure = arg => { const [id, lure] = String(arg).split('|'); if (!animal(id) || !LURES().includes(lure)) return; const h = H(), before = h.lureSel[id];
   if (before === lure) delete h.lureSel[id]; else h.lureSel[id] = lure;
   if (Q.act && Q.act.kind === 'hunt' && Q.act.id === id) { const need = Q.huntKitNeed(id); if (need) Q.stopAct(false, `${need} to keep hunting.`); }
-  Q.save && Q.save(); UI.render(false); };
+  if (Q.save && !Q.save()) {
+    if (before === undefined) delete h.lureSel[id]; else h.lureSel[id] = before;
+  }
+  UI.render(false); };
 /* an old save mid-fight with an animal carries on as a hunt */
 const resume0 = Q.resumeAfterLoad;
 Q.resumeAfterLoad = (...args) => {
@@ -195,7 +198,7 @@ const lureRow = id => { const m = animal(id), lay = Q.huntLure(id), sel = H().lu
   const btn = l => { const it = D.ITEMS[l], n = Q.have(l), k = Q.lureKnown(id, l), mark = k === true ? '♥' : k === false ? '✗' : '?', say = k === true ? `likes it · ${Math.round(o.liked * 100)}%` : k === false ? `ignores it · ${Math.round(o.other * 100)}%` : 'not tried on it yet';
     return `<button type="button" class="btn sm hunt-lure ${l === lay ? 'on' : ''} ${n ? 'ok' : 'miss'} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="huntlure" data-a="${id}|${l}" aria-pressed="${l === sel}" data-tip="text:${esc(it.name)} · ${n} held · ${say}${l === sel ? ' · chosen (press again to let the game choose)' : ''}" aria-label="${esc(it.name)}: ${n} held, ${say}">${Q.itemIco(it)}<span class="hl-name">${esc(it.name)}</span><b class="mono" data-b="count:${l}">${n}</b><i aria-hidden="true">${mark}</i></button>`; };
   const make = !lay ? `<button type="button" class="btn sm" data-do="huntkit" data-a="${(sel && D.ITEMS[sel] ? sel : shown[0]) || 'grain_mash'}">${UI.activityIcon ? UI.activityIcon('cooking') : ''}Cook lures</button>` : '';
-  return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">One lure per hunt. ${lay ? `Laying ${esc(D.ITEMS[lay].name.toLowerCase())}${sel ? '' : ' (chosen for you)'}.` : 'You hold no lure for this hunt.'}${hidden ? ` ${hidden} more to find in Cooking.` : ''}</small></div>`; };
+  return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">Saved for this quarry. One lure per hunt. ${lay ? `Laying ${esc(D.ITEMS[lay].name.toLowerCase())}${sel ? ' · ' + Q.have(lay) + ' attempts supplied; stops when this lure runs out' : ' (automatic fallback to a held lure)'}.` : 'You hold no lure for this hunt.'}${hidden ? ` ${hidden} more to find in Cooking.` : ''}</small></div>`; };
 const oddsLine = id => { const lay = Q.huntLure(id), k = lay ? Q.lureKnown(id, lay) : false, o = Q.huntOdds(id);
   return k === undefined ? `${Math.round(o.other * 100)}% if it ignores the ${esc(D.ITEMS[lay].name.toLowerCase())}, ${Math.round(o.liked * 100)}% if it likes it: this hunt tells you which.` : `${Math.round(Q.huntCatch(id, lay) * 100)}% chance the strike lands; otherwise it slips away and you start tracking again.`; };
 const groundPage = () => {

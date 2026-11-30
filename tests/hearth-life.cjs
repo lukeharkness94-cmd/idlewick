@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
     /* 2 letters: nobody met yet, so none however long you play */
     const none = await p.evaluate(() => { for (let i = 0; i < 12 * 60; i++) DQ.letterTick(5000); return DQ.S.letters.list.length; });
     assert.equal(none, 0, 'no letters before you have met anyone');
-    await p.evaluate(() => { DQ.S.letters = null; DQ.startQuest('first_steps'); DQ.startQuest('goblin_menace'); });
+    await p.evaluate(() => { DQ.S.letters = null; DQ.S.q.first_steps={s:'active',p:[0,0]}; DQ.applyOpeningRoute(); DQ.startQuest('goblin_menace'); });
     const clock = await p.evaluate(() => { const out = [], tick = min => { for (let i = 0; i < min * 12; i++) DQ.letterTick(5000); };
       tick(15); out.push(DQ.S.letters.list.length); /* 15 minutes: nothing yet */
       let t = 15; while (!DQ.S.letters.list.length && t < 60) { tick(1); t++; } out.push(t);

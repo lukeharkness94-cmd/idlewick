@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Idlewick</title>
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 
@@ -6792,6 +6793,27 @@ html.calm .lw-dd-list{animation:none}
 @media(max-width:860px){#view .estate-supplies .seed-choices{max-height:max(150px,calc(var(--vh100,100vh) - 600px))}}
 #view .estate-controls .phead>.page-help.in-head{position:static!important;margin:0 0 0 12px!important;display:inline-flex}
 #view .estate-controls .phead:has(>.page-help.in-head)>small{margin-left:auto}
+
+/* Preparation choices share the game's existing buttons and type scale. */
+.muse-choices { display:grid; gap:var(--gap, 10px); }
+.muse-choice { display:flex; flex-direction:column; align-items:flex-start; text-align:left; white-space:normal; gap:6px; padding:12px; }
+.muse-choice span { font-family:var(--f-body); font-size:var(--fs-body); }
+.muse-tactic { padding:6px 0; }
+
+.muse-companion-row { display:flex; align-items:center; gap:12px; }
+.muse-companion-row p { margin:4px 0; }
+.muse-pet-moment { animation:muse-pet-bob .8s ease-in-out; }
+@keyframes muse-pet-bob { 50% { transform:translateY(-4px); } }
+@media (prefers-reduced-motion:reduce) { .muse-pet-moment { animation:none; } }
+
+.muse-idle-note { display:flex; align-items:center; gap:6px; font-size:var(--fs-meta); padding:4px 0; }
+
+.muse-labour { padding:10px 0; border-block:1px solid var(--line); }
+.muse-labour h3,.muse-labour p { margin:4px 0; }
+/* The return digest has two banner children. Its status must not inherit the older three-column banner. */
+.wb-digest .wb-banner { grid-template-columns:minmax(0,1fr); }
+.wb-digest .wb-hello { min-width:0; }
+.wb-digest .wb-banner > .wb-status { display:block; justify-self:start; max-width:100%; white-space:normal; }
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -15338,6 +15360,12 @@ function sceneFor(town, stages = {}, extras = {}) {
       f('#1a1008', X + 6, Y + 12, 20, 6); f('#6e4a2c', X + 7, Y + 12, 18, 3); f('#8a6040', X + 7, Y + 12, 18, 1); f('#3e2818', X + 8, Y + 15, 2, 3); f('#3e2818', X + 22, Y + 15, 2, 3); }); continue; }
     put(Y + 32, () => { shadow(X + 16, Y + 30, 15, 3.5, sg >= 4 ? .3 : .45); const sp = stagePiece(pj.art || id, sg); blit(memo(`sitec:${pj.art || id}:${sg}`, () => sp.canvas()), X, Y);
       if (sg >= 4 && /forge|smith|smelter|kiln|hearth|inn|library|archive|scriptorium|refuge|hall/.test(pj.art || id)) META.windows.push([X + 7, Y + 24, T.glow, 4, 3]);
+      if (sg < 4 && extras.crews?.includes(id)) {
+        const crew = seeded(id + ':salvage');
+        drawFolk(x, X + 32, Y + 31, folkLook(crew), 0, -1);
+        drawFolk(x, X + 25, Y + 34, folkLook(crew), 0, 1);
+        f('#785432', X - 3, Y + 33, 12, 2); f('#b88b55', X - 3, Y + 32, 12, 1);
+      }
       if (sg > 0 && sg < 4) drawFolk(x, X - 6, Y + 32, folkLook(seeded(id + ':builder')), 0, 1);
       if (sg >= 4) { const lr = seeded(town + ':' + id + ':folk'); drawFolk(x, X - 7, Y + 33, folkLook(lr), 0, 1); drawFolk(x, X + 32, Y + 34, folkLook(lr), 0, -1); } }); }
   /* ---- 9 trees, bushes and the small things in the gaps ---- */
@@ -19823,6 +19851,7 @@ function thieveDone(n) {
     if (DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); DQ.addCoins(c); DQ.trickNote(`echo! +${c} coins`); }
     if (n.loot && chance(Math.min(n.loot[1] * 2, n.loot[1] * (1 + Math.max(0, DQ.lvl('thieving') - n.lvl) * .02)))) { DQ.grant(n.loot[0]); DQ.log(`You also lift ${itemName(n.loot[0]).toLowerCase()}.`, 'good'); }
   } else {
+    if (DQ.unattended?.()) return;
     if (DQ.trick && DQ.trick('paws') && (S().gameTime || 0) - (S().pets.paws ?? -1e12) >= 60000) { S().pets.paws = S().gameTime || 0; fxHit('paws'); DQ.trickNote('covered for you!'); return; }
     const d = Math.max(1, Math.round(rnd(1, n.dmg) * DQ.pace().risk)); S().hp -= d; DQ.sfx('hurt');
     DQ.log(`You are caught! (${d} damage)`, 'bad'); DQ.floatAt(document.querySelector('.hud .hp'), `-${d} health`, '#e2574c');
@@ -19870,7 +19899,7 @@ DQ.isEquipped = id => Object.values(S().equip).includes(id);
 /* ---------- Combat ---------- */
 /* every unique effect and companion trick counts its triggers here (transient, never saved): tests prove each one
    fires in live play, offline catch-up and forecasts, and the arena shows the moment it happens */
-const fxHit = (k, n = 1) => { const H = DQ.effectHits = DQ.effectHits || {}; H[k] = (H[k] || 0) + n; };
+const fxHit = (k, n = 1) => { DQ.companionContribution?.(k); const H = DQ.effectHits = DQ.effectHits || {}; H[k] = (H[k] || 0) + n; };
 DQ.fxHit = fxHit;
 const pickSpell = () => {
   const sp = D.SPELLS.find(s => s.id === S().spell);
@@ -19943,8 +19972,9 @@ DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side,
 DQ.TRACK_MS = 4000;
 DQ.trackRounds = () => Math.max(1, Math.round(DQ.TRACK_MS / Math.max(600, DQ.combatInterval())));
 function combatRound() {
+  if (DQ.tacticalRetreat?.()) return;
   if (DQ.fight && DQ.fight.tracking > 0) { DQ.fight.tracking--; return; }
-  const f = DQ.fight, m = D.MON[f.id], ps = DQ.pstats(), A = DQ.ability, U = DQ.uniqueFx(), RX = DQ.rareFx(), rx = k => RX && RX.fx === k; DQ.lastFoe = f.id; f.round++; f.pa = (f.pa || 0) + 1;
+  const f = DQ.fight, m = D.MON[f.id], ps = DQ.pstats(), A = DQ.tacticalAbility || DQ.ability, U = DQ.uniqueFx(), RX = DQ.rareFx(), rx = k => RX && RX.fx === k; DQ.lastFoe = f.id; f.round++; f.pa = (f.pa || 0) + 1;
   const sty = ps.style, W = D.WTYPES[D.weaponType()], mhp = m.hp;
   if (sty === 'ranged') {
     if (S().ammo.n <= 0 && S().ammo.id && DQ.have(S().ammo.id)) { const n = Math.min(DQ.have(S().ammo.id), 500); DQ.take(S().ammo.id, n); S().ammo.n += n; }
@@ -20190,6 +20220,7 @@ function complete() {
   else if (EXT[a.kind]) EXT[a.kind].done(a);
   else gatherDone(a.kind, D.NODE[a.kind + ':' + a.id]);
   if (DQ.depthCycle) DQ.depthCycle(a, a.count - beforeCount);
+  DQ.companionActivity?.(a, a.count - beforeCount);
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);
   DQ.checkActionUnlocks?.();
   if (!DQ.sim.on && a.kind !== 'fight') DQ.emit('workcycle', { kind: a.kind, id: a.id, quantity: a.count - beforeCount });
@@ -24104,7 +24135,7 @@ UI.bossIntel = m => {
   const B = D.BOSSMECH[m.id]; if (!B) return '';
   const w = DQ.weakOf(m), mu = DQ.matchup(m);
   const alternatives = Object.keys({ ...S().inv, ...S().bank }).filter(id => D.ITEMS[id].slot && D.ITEMS[id].slot !== 'ammo' && DQ.canEquip(id).ok && S().equip[D.ITEMS[id].slot] !== id);
-  const compare = alternatives.length ? `<section data-reference="true"><h3>Compare an equipment change</h3><p class="sm">Simulated with your current health and food.</p><div class="btnrow wrap">${alternatives.map(id => `<button class="btn sm" data-do="comparegear" data-a="${m.id}" data-b="${id}">${esc(D.ITEMS[id].name)}</button>`).join('')}</div></section>` : '';
+  const compare = alternatives.length && (!DQ.scoutKnown || DQ.scoutKnown(m.id)) ? `<section data-reference="true"><h3>Compare an equipment change</h3><p class="sm">Simulated with your current health and food.</p><div class="btnrow wrap">${alternatives.map(id => `<button class="btn sm" data-do="comparegear" data-a="${m.id}" data-b="${id}">${esc(D.ITEMS[id].name)}</button>`).join('')}</div></section>` : '';
   return `<div class="intel"><div class="k">Prepare for this fight</div>${UI.bossReadiness(m)}${UI.prepSteps(m)}<p class="sm">${B.text}</p>${UI.specialLine(m)}
     ${m.id === 'hollowking' ? '' : `<div class="chips">${w.weak.map(t => dchip(t, 'weak')).join('')}${w.resist.map(t => dchip(t, 'res')).join('')}</div>`}
     <div class="sm"><b>Counters:</b> ${B.counters.join(' · ')}</div>
@@ -26972,7 +27003,7 @@ const startAct0 = DQ.startAct;
 DQ.startAct = (kind, id, o = {}) => {
   const r = startAct0(kind, id, o);
   const first = D.QM.first_steps;
-  if (r && !DQ.forecasting && !(DQ.sim && DQ.sim.on) && first && DQ.questState(first) === 'new' && first.obj.some(ob => ({ fish: 'catch', wood: 'chop' })[kind] === ob.ev && (ob.key === id || ob.key === '*'))) {
+  if (r && !DQ.openingChoiceRequired?.() && !DQ.forecasting && !(DQ.sim && DQ.sim.on) && first && DQ.questState(first) === 'new' && first.obj.some(ob => ({ fish: 'catch', wood: 'chop' })[kind] === ob.ev && (ob.key === id || ob.key === '*'))) {
     DQ.startQuest('first_steps'); DQ.toast && DQ.toast('First Steps accepted: your catch now counts toward it');
   }
   return r;
@@ -27635,7 +27666,7 @@ UI.render=fresh=>{
 let firstSeenView=null;
 Object.assign(UI.DO,{
   introskip:()=>{S().tut.done.intro=true;DQ.save();UI.render(false);},
-  introstart:()=>{S().tut.done.intro=true;DQ.save();if(DQ.questState(D.QM.first_steps)==='new')DQ.startQuest('first_steps');DQ.go('fishing');},
+  introstart:()=>{S().tut.done.intro=true;DQ.save();if(DQ.questState(D.QM.first_steps)==='new')DQ.startQuest('first_steps');if(!DQ.openingChoiceRequired?.())DQ.go('fishing');},
   resetguides:()=>{S().tut={...S().tut,done:{},hidden:false,version:1,restarted:true};DQ.save();DQ.go('overview');UI.render(false);},
   toggleguides:()=>{S().tut.hidden=!S().tut.hidden;DQ.save();UI.render(false);}
 });
@@ -27821,7 +27852,7 @@ const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.que
   const rows = e.ladder.map((l, i) => `<li class="${l.done ? 'done' : i === nextI ? 'next' : 'later'}"><span class="gl-dot" aria-hidden="true">${l.done ? '✓' : i + 1}</span><div><b>${l.done || i === nextI ? esc(l.name) : '???'}</b>${l.done || i === nextI ? `<small>${esc(l.text)}</small>` : ''}${i === nextI && e.known ? `<span class="gl-prog"><span class="bar"><i style="width:${e.pct}%"></i></span><em class="mono">${fmt(e.n)} / ${fmt(l.at)}</em></span>` : ''}</div>${l.done || (i === nextI && e.known) ? '' : `<em class="gl-at mono">${fmt(l.at)}</em>`}</li>`).join('');
   const act = e.kind === 'creature' ? `<button class="btn primary" data-do="guide" data-a="${e.key}">${sq ? `Read it for ${esc(sq.giver)}` : 'Read the full page'}</button>` : e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : `<button class="btn primary" data-do="guidemat" data-a="${e.kind}" data-b="${esc(e.key)}">Go there</button>`;
   const discovery=Q.studyDiscovery?.(e.kind,e.key),discoveryHtml=discovery&&e.known?`<p class="guide-discovery">${ico('book')} ${esc(discovery.text)} · ${fmt(discovery.left)} more Guide progress</p>`:'';
-  return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
+  return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}${Q.ui.rareProgressHtml && e.known ? Q.ui.rareProgressHtml(e.kind, e.key) : ''}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
 const page0 = UI.V.bestiary;
 UI.guideSel = {};
 UI.V.bestiary = () => { if (UI.beastTab === 'pets') return page0();
@@ -33459,9 +33490,9 @@ const scenes = {};
 Q.sceneUrl = id => { const ids = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === id), stages = {};
   for (const k of ids) stages[k] = Q.projectStage ? Q.projectStage(k) : ((Q.S && Q.S.projects && Q.S.projects[k]) ? 4 : 0);
   /* what else belongs in the town at its own scale: your boats at Saltmere, traps where you lay them, your crops */
-  const S = Q.S || {}, un = S.unlocked || {}, extras = { boats: id === 'saltmere' ? (D.BOATS || []).filter(([b]) => Q.have && Q.have(b) > 0).map(r => r[2]) : [],
+  const S = Q.S || {}, un = S.unlocked || {}, extras = { crews: ids.filter(k => S.projectLabour?.[k] && !S.projects[k]), boats: id === 'saltmere' ? (D.BOATS || []).filter(([b]) => Q.have && Q.have(b) > 0).map(r => r[2]) : [],
     traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming };
-  const key = id + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '');
+  const key = id + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',');
   if (!scenes[key]) { const c = A.sceneFor(id, stages, extras); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); } return scenes[key]; };
 /* the part of town where a skill happens, at the hero's scale (towns.js districtFor) */
 const districts = {};
@@ -35626,7 +35657,7 @@ DQ.inboxRefresh = () => { if (DQ.S) waiting().forEach(refresh); };
 /* the least-seen eligible event, never one already waiting */
 const choose = id => { const pool = D.WORLD_EVENTS.filter(e => (!id || e.id === id) && !waiting().some(w => w.ev === e.id) && (() => { try { return e.ok(); } catch (x) { return false; } })()); if (!pool.length) return null;
   const seen = S().seen || {}, least = Math.min(...pool.map(e => seen['world:' + e.id] || 0)); return pick(pool.filter(e => (seen['world:' + e.id] || 0) === least)); };
-const queue = (def, how) => { if (waiting().length >= CAP) return null; const data = def.make(); const town = S().town;
+const queue = (def, how) => { if (waiting().length >= CAP) return null; const data = def.make(); const town = D.TOWN[data.venueTown] ? data.venueTown : S().town;
   if (data.mon && D.MON[data.mon]) data.foe = JSON.parse(JSON.stringify(D.MON[data.mon]));
   const e = { id: `world-${def.id}-${Date.now().toString(36)}${rnd(100, 999)}`, type: 'world', ev: def.id, at: Date.now(), town, how, title: def.title, ic: def.ic, col: def.col, text: data.text, data };
   refresh(e); inbox().push(e); S().seen = S().seen || {}; S().seen['world:' + def.id] = (S().seen['world:' + def.id] || 0) + 1; W.fired++;
@@ -36474,7 +36505,7 @@ Q.KIND_EXT.train={...train0,
  check:id=>{if(!String(id).startsWith('lure:'))return train0.check(id);const town=id.slice(5);if(!D.TOWN[town])return 'Choose a habitat';if(!Q.skillUnlocked('hunting'))return 'Learn Hunting first';if(!Q.townUnlocked(town))return 'Reach '+D.TOWN[town].name+' first';if(Q.fieldAccessLevel()<Q.lureLvl(town))return 'Requires Hunting '+Q.lureLvl(town);if(!Q.fieldTrap())return 'Craft a wooden field trap first';return '';},
  label:a=>Q.isFieldHunt(a)?'Hunting in '+D.TOWN[a.id.slice(5)].name:train0.label(a),
  done:a=>{if(!Q.isFieldHunt(a))return train0.done(a);const town=a.id.slice(5),trap=Q.fieldTrap(),odds=Q.fieldLootOdds(town);if(!trap)return Q.stopAct(false,'Out of field traps. Craft another to continue.');
- if(Q.act)Q.act.count++;if(Q.chance(trap.break))Q.take(trap.id,1);
+ if(Q.act)Q.act.count++;if(!Q.unattended?.()&&Q.chance(trap.break))Q.take(trap.id,1);
  const sig=Q.signatureOf(town),egg=Q.skillUnlocked('beastmastery')&&sig&&!S().pets.owned[sig.id]&&!Q.forecasting&&Q.chance(Q.befriendChance(town));
  if(egg)Q.awardPet(sig.id);else {const sum=odds.reduce((n,x)=>n+x.weight,0);let roll=Math.random()*sum,pick=odds[odds.length-1].id;for(const o of odds){roll-=o.weight;if(roll<=0){pick=o.id;break;}}Q.grant(pick,1+Math.floor(Math.random()*3));}
  Q.addXp('hunting',Math.round(8*(5+Q.lvl('hunting')*.35)));S().stats.train=(S().stats.train||0)+1;Q.qev('lure',town);Q.qev('fieldhunt',town);
@@ -39732,6 +39763,8 @@ const shape = () => {
   const eq = col.querySelector('.combat-equipped'), train = hud && hud.querySelector('.hud-train'), abils = hud && hud.querySelector('.combat-abils');
   if (train) (eq || stepH || col.lastElementChild) ? (eq ? eq.after(train) : col.append(train)) : col.append(train);
   if (abils) (train && col.contains(train)) ? train.after(abils) : col.append(abils);
+  const tactics = col.querySelector('.muse-tactic');
+  if (!tactics && UI.tacticsButton) col.insertAdjacentHTML('beforeend', '<div class="muse-tactic">' + UI.tacticsButton() + '</div>');
   if (UI.upd) UI.upd();
 };
 /* the stage tells you when it is still tracking */
@@ -40098,7 +40131,10 @@ const hg0 = UI.DO.huntgo; if (hg0) UI.DO.huntgo = a => { const id = String(a).sp
 UI.DO.huntlure = arg => { const [id, lure] = String(arg).split('|'); if (!animal(id) || !LURES().includes(lure)) return; const h = H(), before = h.lureSel[id];
   if (before === lure) delete h.lureSel[id]; else h.lureSel[id] = lure;
   if (Q.act && Q.act.kind === 'hunt' && Q.act.id === id) { const need = Q.huntKitNeed(id); if (need) Q.stopAct(false, `${need} to keep hunting.`); }
-  Q.save && Q.save(); UI.render(false); };
+  if (Q.save && !Q.save()) {
+    if (before === undefined) delete h.lureSel[id]; else h.lureSel[id] = before;
+  }
+  UI.render(false); };
 /* an old save mid-fight with an animal carries on as a hunt */
 const resume0 = Q.resumeAfterLoad;
 Q.resumeAfterLoad = (...args) => {
@@ -40146,7 +40182,7 @@ const lureRow = id => { const m = animal(id), lay = Q.huntLure(id), sel = H().lu
   const btn = l => { const it = D.ITEMS[l], n = Q.have(l), k = Q.lureKnown(id, l), mark = k === true ? '♥' : k === false ? '✗' : '?', say = k === true ? `likes it · ${Math.round(o.liked * 100)}%` : k === false ? `ignores it · ${Math.round(o.other * 100)}%` : 'not tried on it yet';
     return `<button type="button" class="btn sm hunt-lure ${l === lay ? 'on' : ''} ${n ? 'ok' : 'miss'} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="huntlure" data-a="${id}|${l}" aria-pressed="${l === sel}" data-tip="text:${esc(it.name)} · ${n} held · ${say}${l === sel ? ' · chosen (press again to let the game choose)' : ''}" aria-label="${esc(it.name)}: ${n} held, ${say}">${Q.itemIco(it)}<span class="hl-name">${esc(it.name)}</span><b class="mono" data-b="count:${l}">${n}</b><i aria-hidden="true">${mark}</i></button>`; };
   const make = !lay ? `<button type="button" class="btn sm" data-do="huntkit" data-a="${(sel && D.ITEMS[sel] ? sel : shown[0]) || 'grain_mash'}">${UI.activityIcon ? UI.activityIcon('cooking') : ''}Cook lures</button>` : '';
-  return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">One lure per hunt. ${lay ? `Laying ${esc(D.ITEMS[lay].name.toLowerCase())}${sel ? '' : ' (chosen for you)'}.` : 'You hold no lure for this hunt.'}${hidden ? ` ${hidden} more to find in Cooking.` : ''}</small></div>`; };
+  return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">Saved for this quarry. One lure per hunt. ${lay ? `Laying ${esc(D.ITEMS[lay].name.toLowerCase())}${sel ? ' · ' + Q.have(lay) + ' attempts supplied; stops when this lure runs out' : ' (automatic fallback to a held lure)'}.` : 'You hold no lure for this hunt.'}${hidden ? ` ${hidden} more to find in Cooking.` : ''}</small></div>`; };
 const oddsLine = id => { const lay = Q.huntLure(id), k = lay ? Q.lureKnown(id, lay) : false, o = Q.huntOdds(id);
   return k === undefined ? `${Math.round(o.other * 100)}% if it ignores the ${esc(D.ITEMS[lay].name.toLowerCase())}, ${Math.round(o.liked * 100)}% if it likes it: this hunt tells you which.` : `${Math.round(Q.huntCatch(id, lay) * 100)}% chance the strike lands; otherwise it slips away and you start tracking again.`; };
 const groundPage = () => {
@@ -40862,52 +40898,18 @@ UI.bossChecklistHtml = step => {
 
 </script>
 <script>
-/* Idlewick: the progression ceiling for time away (Part C Task 20).
-   Before this file, offline earnings were limited only by time: DQ.simulate (engine.js) runs DQ.advanceTime for
-   DQ.offlineEff(gap) = min(gap, 24 h) at full rate, and each completed action pays its full XP and items whatever the
-   skill's level. Nothing compared a skill with the content the player had reached, so a two-minute hero left fishing for
-   six hours came back far above anything they had unlocked.
-   The ceiling is a second, separate limit, applied after counted time and only while catching up on time away (a
-   report-mode DQ.simulate, never a forecast, never live play): an activity stops when its skill reaches the highest
-   level requirement of the content the player has unlocked. Stopping is the existing DQ.stopAct, so XP and items from
-   that activity stop together, the next queued task still starts, other skills are untouched and nothing earned is
-   removed. Only skills with a real content gate in the code are capped:
-     fishing, woodcutting, mining, thieving: the highest node level (D.NODES) among the towns reached;
-     hunting: the highest Hunting level (m.hl) on the one hunting ground (26 Nov 2026: the ground no longer belongs to
-       towns, so this is the top animal's level, 98, whatever the region; the tier kit is the real gate);
-     melee, ranged, magic, defence, health (fights): the highest creature combat level among the towns reached
-       (areas, challenges and bosses; trial towers excluded).
-   Every other skill has no clean gate and is listed in docs/offline-ceiling.md for the owner's decision. */
+/* Owner decision, 30 Nov 2026. Prepared work continues within the 24-hour time budget.
+   Levels still gate new activities, recipes, regions and equipment. Supplies, queue rules and combat retreats can
+   still stop the running task. Existing high skill levels never stop an otherwise legal offline action. */
 (() => {
-const Q = window.DQ, D = Q.data, S = () => Q.S;
-const NODE_KIND = { fishing: 'fish', woodcutting: 'wood', mining: 'mine', thieving: 'thieve' };
-const COMBAT = ['melee', 'ranged', 'magic', 'defence', 'hitpoints'];
-const reached = town => Q.townUnlocked(town);
-Q.progressCeiling = skill => {
-  if (NODE_KIND[skill]) { const ls = D.NODES[NODE_KIND[skill]].filter(n => reached(n.town)).map(n => n.lvl || 1); return ls.length ? Math.max(...ls) : null; }
-  /* one hunting ground for every town (26 Nov 2026): its content reaches the top animal's level whatever the region */
-  if (skill === 'hunting') { const ls = D.MONLIST.filter(m => m.hl && !m.tower && (D.HUNT_GROUND ? m.ground : reached(m.town))).map(m => m.hl); return ls.length ? Math.max(...ls) : null; }
-  if (COMBAT.includes(skill)) { const ls = D.MONLIST.filter(m => !m.hl && !m.tower && m.cl && reached(m.town)).map(m => m.cl); return ls.length ? Math.max(...ls) : null; }
-  return null; /* unmapped: no gate in the code maps cleanly onto this skill */
-};
-Q.CEILING_SKILLS = [...Object.keys(NODE_KIND), 'hunting', ...COMBAT];
-const away = () => Q.sim && Q.sim.on && Q.sim.activities && !Q.forecasting;
-const skillOf = a => { const sk = Q.actSkill(a); return sk === 'health' ? 'hitpoints' : sk; };
-Q.ceilingText = (skill, lvl) => `${D.SK[skill] ? D.SK[skill].name : skill} stopped at level ${lvl}. That is as far as your current quests and regions reach. Beat a boss or unlock a region to push it further.`;
-const check = () => {
-  const a = Q.act; if (!a || !away()) return false;
-  const sk = skillOf(a), cap = Q.progressCeiling(sk); if (!cap || Q.lvl(sk) < cap) return false;
-  Q.sim.ceiling = { skill: sk, lvl: Q.lvl(sk), cap };
-  Q.stopAct(true, Q.ceilingText(sk, Q.lvl(sk)));
-  return true;
-};
-Q.checkCeiling = check;
-/* after each XP gain while away: the action that reaches the ceiling is the last one */
-const addXp0 = Q.addXp;
-Q.addXp = (...args) => { const r = addXp0(...args); if (away() && Q.act && skillOf(Q.act) === args[0]) check(); return r; };
-/* a skill already at or past its ceiling earns nothing more while away: stop before the first action */
-const advance0 = Q.advanceTime;
-Q.advanceTime = (...args) => { if (away()) { let n = 0; while (check() && n++ < 10); } return advance0(...args); };
+const Q = window.DQ;
+Q.progressCeiling = () => null;
+Q.CEILING_SKILLS = [];
+Q.checkCeiling = () => false;
+// Old return reports may still name a previous regional stop.
+Q.ceilingText = (skill, level) => `${Q.data.SK[skill]?.name || skill} previously stopped at level ${level}. Prepared tasks can now continue within the 24-hour offline allowance.`;
+const policy = Q.offlinePolicy;
+Q.offlinePolicy = () => policy() + ' Prepared tasks continue while supplies and their normal requirements allow.';
 })();
 
 </script>
@@ -42750,13 +42752,13 @@ DQ.depthCycle = (a, made, extra) => {
   if (ok && !z.event && reached(sk, 'event') && kind !== 'drill' && kind !== 'alch' && chance(D.DEPTH_EVENT)) startEvent(sk, key);
   if (ok && y && !xpFamily) quality(sk, key, y, r);
   if (ok && SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
-  if (ok) legendRoll(sk, key);
+  if (ok) { DQ.legendLeadTick?.(sk, key); legendRoll(sk, key); }
   if (ok && reached(sk, 'byproduct') && SPOT[key] && SPOT[key].lvl >= 50 && chance(D.DEPTH_BY)) { const by = CFG[sk].by || []; if (by.length) { const id = by.length > 1 ? DQ.pick(by) : by[0]; give(id, 1); say(`You also get ${nm(id).toLowerCase()}.`); } }
   if (ok) orderTick(sk, key, a);
   /* Mining's shoring: now and then it gives way, and clearing the rubble costs time (the next swing takes longer) */
-  const mth = DQ.depthMethod(sk); if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.sim && DQ.sim.on) && chance(mth.risk)) { a.depthStall = Math.round(3 * (a.dur || 0)); z.rubble = { key, at: GT() }; say('The shoring gives way! You spend a while clearing rubble.', 'warn'); }
+  const mth = DQ.depthMethod(sk); if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) { a.depthStall = Math.round(3 * (a.dur || 0)); z.rubble = { key, at: GT() }; say('The shoring gives way! You spend a while clearing rubble.', 'warn'); }
   /* Thieving's alertness: each lift makes the mark warier; it cools while you work elsewhere */
-  if (ok && kind === 'thieve' && reached('thieving', 'signature')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
+  if (ok && kind === 'thieve' && !DQ.unattended?.() && reached('thieving', 'signature')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
 };
 const ALERT_MAX = 10, ALERT_COOL = 30000;
 const alertOf = id => { const a = (Z().alert || {})[id]; return a ? Math.max(0, a.v - (GT() - a.t) / ALERT_COOL) : 0; };
@@ -42771,7 +42773,7 @@ const startEvent = (sk, key) => { const c = CFG[sk] || {}, names = c.events || [
   if (gift && D.ITEMS[gift]) give(gift, 1);
   say(`${name} at ${keyName(key).toLowerCase()}! Double for the next ${D.DEPTH_EVENT_LEN}${gift && D.ITEMS[gift] ? `, and ${nm(gift).toLowerCase()}` : ''}.`);
   /* being there when it starts: one extra rare roll (never while away or hidden) */
-  const watching = !(DQ.sim && DQ.sim.on) && typeof document !== 'undefined' && !document.hidden;
+  const watching = !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && typeof document !== 'undefined' && !document.hidden;
   if (watching) { Z().event.seen = true; if (SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1); }
   note({ key: 'depthevent', icon: (D.SK[sk] || {}).ic || 'star', col: '#f3d58a', title: name + '!', text: `Double for the next ${D.DEPTH_EVENT_LEN} at ${keyName(key).toLowerCase()}.` });
   if (DQ.emit && !silent()) DQ.emit('depthevent', Z().event); };
@@ -42800,7 +42802,13 @@ const gradeWords = sk => GRADES[sk] || ['fine', 'prize'];
 DQ.depthGradeWords = gradeWords;
 const kgTxt = kg => kg < 1 ? `${Math.round(kg * 1000)} g` : kg < 100 ? `${(Math.round(kg * 10) / 10).toFixed(1)} kg` : `${Math.round(kg)} kg`;
 DQ.depthKg = kgTxt;
-const rareRoll = (sk, key, n) => { const id = rareOfKey[key]; if (!id) return; for (let i = 0; i < n; i++) if (chance(D.DEPTH_RARE_CHANCE * rareMult(sk, key))) { foundRare(id, key, sk); return; } };
+D.DEPTH_RARE_GUARANTEE = 4000;
+const rareRoll = (sk, key, n, advance = true) => {
+  const id = rareOfKey[key]; if (!id) return;
+  const z = Z(), progress = z.rareProgress ||= {};
+  if (advance && !z.found[id]) progress[id] = Math.min(D.DEPTH_RARE_GUARANTEE, (Number(progress[id]) || 0) + 1);
+  for (let i = 0; i < n; i++) if ((!z.found[id] && progress[id] >= D.DEPTH_RARE_GUARANTEE) || chance(D.DEPTH_RARE_CHANCE * rareMult(sk, key))) { foundRare(id, key, sk); return; }
+};
 const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(id, 1);
   if (first) z.found[id] = { t: Date.now(), town: S().town };
   say(`${first ? 'A rare find' : 'Another rare find'} at ${keyName(key).toLowerCase()}: ${nm(id)}!`, 'quest');
@@ -42808,8 +42816,8 @@ const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(i
 DQ.depthFoundRare = foundRare;
 const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !reached(sk, 'legend')) return; const z = Z(); if (z.found[L.id]) return;
   if (DQ.depthMethod(sk).id !== L.method || !condOn(key)) return;
-  if (!chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
-  give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; say(`A legendary find: ${L.name}!`, 'quest');
+  if (!DQ.legendEarned?.(sk) && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
+  give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
   note({ key: 'depthlegend:' + sk, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
@@ -43400,7 +43408,7 @@ DQ.depthHeistRun = () => { const st = DQ.depthHeistStage(); if (!st || st.stage 
   return { won, coins: r.c }; };
 /* a successful lift: stolen goods now and then, and casing a planned job; a caught one: notoriety */
 const thieveAfter = (key, made) => { const id = key.slice(7), n = D.NODE['thieve:' + id]; if (!n) return;
-  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; }
+  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; }
   if (sys('thieving', 'fence') && chance(D.STOLEN_CHANCE)) { const g = stolenFor(n); DQ.grant(g, 1); say(`You also lift ${lc(nm(g))}. Only a fence will want it.`); }
   const hp = Z().heist; if (hp && HEIST_OF[hp.id] && HEIST_OF[hp.id].town === n.town && (hp.cased || 0) < HEIST_OF[hp.id].case) hp.cased = (hp.cased || 0) + 1; };
 
@@ -43714,6 +43722,473 @@ A.itemSprite = id => {
   const s = A.Spr(16, 16);
   arts[id](s, A.ramp);
   return s;
+};
+})();
+
+</script>
+<script>
+/* Player-selected combat preparation. One policy drives live play, forecasts and time away. */
+(() => {
+const Q = window.DQ, UI = Q.ui, S = () => Q.S;
+const PRESETS = {
+  automatic: { name: 'Automatic', text: 'Use offensive abilities on their usual rhythm. Defensive abilities answer specials whenever ready.' },
+  finish: { name: 'Finish strong', text: 'Hold Power Strike, Aimed Shot, Cleave, Volley and Overcharge until the foe is below half health. Their usual attack intervals still apply.' },
+  guarded: { name: 'Guarded', text: 'Use abilities normally. Retreat before your next attack if food is gone and your health is below half. Defensive abilities answer specials whenever ready.' }
+};
+Q.combatTactic = () => Object.hasOwn(PRESETS, S().settings.combatTactic) ? S().settings.combatTactic : 'automatic';
+Q.tacticalAbility = id => Q.ability(id) && !(Q.combatTactic() === 'finish' && ['power', 'aimed', 'cleave', 'volley', 'overcharge'].includes(id)
+  && Q.fight && Q.fight.hp > Q.data.MON[Q.fight.id].hp * .5);
+Q.tacticalRetreat = () => {
+  if (Q.combatTactic() !== 'guarded' || Q.foods().length || S().hp >= Q.maxHp() * .5) return false;
+  Q.stopAct(true, 'Guarded tactics: you withdrew with no food and less than half health. Prepare food before returning.');
+  return true;
+};
+UI.DO.tactics = () => Q.modal({ title: 'Combat tactics', body: `<p>Choose how your fighter handles the next fight. These rules also apply while you are away.</p><div class="muse-choices">${Object.entries(PRESETS).map(([id, p]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="settactic" data-a="${id}"><b>${p.name}</b><span>${p.text}</span></button>`).join('')}</div>` });
+UI.DO.settactic = id => {
+  if (!Object.hasOwn(PRESETS, id)) return;
+  const previous = S().settings.combatTactic;
+  S().settings.combatTactic = id;
+  if (!Q.save()) S().settings.combatTactic = previous;
+  Q.closeModal(); UI.render(false);
+};
+UI.tacticsButton = () => `<button class="btn sm" data-do="tactics" aria-label="Choose combat tactics">${Q.ico('shield')}${PRESETS[Q.combatTactic()].name}</button>`;
+})();
+
+</script>
+<script>
+/* Record observed tricks, without attributing ordinary loot or passive bonuses to them. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui;
+let lastMoment = -Infinity;
+Q.companionContribution = key => {
+  if (Q.forecasting || !Q.S) return;
+  const id = Q.S.pets.active, pet = D.PET[id], trick = D.TRICKS[id];
+  if (!pet || !trick || !Q.S.pets.owned[id] || trick.key !== key.replace(/^trick/, '')) return;
+  if (Q.sim?.on) {
+    const rows = Q.sim.companionWork ||= {};
+    const row = rows[id] ||= { tricks: {} };
+    row.tricks[trick.name] = (row.tricks[trick.name] || 0) + 1;
+    return;
+  }
+  const now = Q.S.gameTime || 0;
+  if (now - lastMoment < 90000 || document.hidden || Q.S.settings.reduceFx || document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  lastMoment = now;
+  const where = document.querySelector('.scene-pet,.hud-pet,.nowp');
+  const lines = {
+    bellows: 'fans the embers, then inspects the extra metal with obvious pride.',
+    school: 'points insistently at a ripple you nearly missed.',
+    fetch: 'returns with a little more than you asked for.',
+    heckle: 'has apparently said something deeply insulting.',
+    cold: 'steps between you and the worst of the blow.',
+    echo: 'looks very pleased with having done that twice.'
+  };
+  if (where) { where.classList.add('muse-pet-moment'); setTimeout(() => where.classList.remove('muse-pet-moment'), 900); }
+  Q.log(`${pet.name} ${lines[trick.key] || 'gives you a satisfied look. A little help goes a long way.'}`, 'good');
+};
+Q.companionActivity = (activity, count) => {
+  if (Q.forecasting || !Q.sim?.on || count <= 0) return;
+  for (const id of [Q.S.pets.active,Q.secondPet?.()].filter((id,index,all)=>id && all.indexOf(id)===index && D.PET[id] && Q.S.pets.owned[id])) {
+    const row = (Q.sim.companionWork ||= {})[id] ||= {tricks:{}};
+    row.actions = (row.actions || 0) + count;
+  }
+};
+const support = Q.beastAttack;
+if (support) Q.beastAttack = (...args) => {
+  const damage = support(...args), id = Q.S.pets.active;
+  if (damage > 0 && Q.sim?.on && !Q.forecasting && D.PET[id]) {
+    const row = (Q.sim.companionWork ||= {})[id] ||= {tricks:{}};
+    row.damage = (row.damage || 0) + damage;
+  }
+  return damage;
+};
+UI.companionWorkHtml = sum => {
+  const rows = Object.entries(sum.companionWork || {}).filter(([id]) => D.PET[id]);
+  if (!rows.length) return '';
+  return `<section class="wb-sec muse-companions"><h3>Your companions helped</h3>${rows.map(([id, work]) => `<div class="muse-companion-row">${Q.petSprite(D.PET[id],48)}<div><b>${Q.esc(D.PET[id].name)}</b>${work.damage ? `<p>${Q.fmt(work.damage)} support damage dealt.</p>` : ''}${work.actions ? `<p>Worked alongside you for ${Q.fmt(work.actions)} completed actions.</p>` : ''}${!Object.keys(work.tricks || {}).length && !work.damage ? `<small>${Q.esc(Q.beastPassiveText ? Q.beastPassiveText(id) : D.PET[id].text)}</small>` : ''}${Object.entries(work.tricks || {}).map(([name,n]) => `<p>${Q.esc(name)} triggered ${Q.fmt(n)} time${n === 1 ? '' : 's'}.</p>`).join('')}</div></div>`).join('')}</section>`;
+};
+const welcome = UI.welcomeBody;
+UI.welcomeBody = (sum, gap) => welcome(sum, gap).replace('<div class="wb-activities">', UI.companionWorkHtml(sum) + '<div class="wb-activities">');
+})();
+
+</script>
+<script>
+/* The first village job chooses an order of preparation, then rejoins the same campaign. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
+const quest = D.QM.first_steps, original = { obj: quest.obj, blurb: quest.blurb };
+const routes = {
+  kitchen: { name: 'Help Mabel feed the repair crew', giver: 'Mabel the Cook', project: 'inn', item: 'shrimp', n: 3,
+    text: 'Catch five shrimp and cook three for Mabel’s repair crew. Then cut five logs for your own equipment and the village. Your supper contribution goes towards the inn.',
+    objectives: [{ ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:3, label:'Cook 3 shrimp' }, { ev:'deliver', key:'shrimp', n:3, label:'Bring 3 cooked shrimp for the repair crew' }, { ev:'chop', key:'normal', n:5, label:'Cut 5 logs for the next preparations' }] },
+  timber: { name: 'Help Wren repair the well’s winch', giver: 'Elder Wren', project: 'well', item: 'log_normal', n: 3,
+    text: 'Cut five logs and set three aside for the well’s winch. Catch five shrimp and cook a serving before facing the goblins. Your timber contribution starts the well restoration.',
+    objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:3, label:'Bring 3 logs for the well’s winch' }, { ev:'catch', key:'shrimp', n:5, label:'Catch 5 shrimp' }, { ev:'cook', key:'shrimp', n:1, label:'Cook a shrimp before your first fight' }] }
+};
+Q.applyOpeningRoute = () => {
+  const record = S()?.q.first_steps, route = routes[S()?.choices?.openingPriority];
+  const eligible = route && (!record || record.openingRoute || record.p?.length === 4);
+  quest.obj = eligible ? route.objectives : original.obj;
+  quest.blurb = eligible ? route.text : original.blurb;
+};
+Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
+UI.DO.openingchoice = () => Q.modal({ title:'Where can you help first?', body:`<p>Wren has timber to replace. Mabel has hungry people to feed. Both jobs help Willowbrook, and both prepare you for the road.</p><div class="muse-choices">${Object.entries(routes).map(([id,r]) => `<button class="btn muse-choice" data-do="openingpick" data-a="${id}">${Q.folkPortrait(r.giver,48)}<b>${r.name}</b><span>${r.text}</span><small>Learn basic Cooking · Accept quest</small></button>`).join('')}</div>` });
+const start = Q.startQuest;
+Q.startQuest = id => {
+  if (id === 'first_steps' && !S().q[id] && !routes[S().choices?.openingPriority]) {
+    if (Q.forecasting || Q.sim?.on) return;
+    return UI.DO.openingchoice();
+  }
+  Q.applyOpeningRoute(); return start(id);
+};
+UI.DO.openingpick = id => {
+  if (!routes[id] || S().q.first_steps || Q.forecasting) return;
+  const before = JSON.parse(JSON.stringify(S()));
+  (S().choices ||= {}).openingPriority = id;
+  S().unlocked.cooking = true;
+  Q.startQuest('first_steps');
+  if (!S().q.first_steps) { Q.S = before; Q.applyOpeningRoute(); return; }
+  S().q.first_steps.openingRoute = id;
+  if (!Q.save()) { Q.S = before; Q.applyOpeningRoute(); return; }
+  Q.closeModal(); UI.DO.questcontinue('first_steps');
+};
+const claim = Q.claimQuest;
+Q.claimQuest = id => {
+  Q.applyOpeningRoute();
+  const route = id === 'first_steps' && routes[S().q[id]?.openingRoute];
+  const wasReady = route && S().q[id].s === 'ready';
+  const before = wasReady ? JSON.parse(JSON.stringify(S())) : null;
+  const result = claim(id);
+  if (wasReady && S().q[id].s === 'done' && !S().q[id].openingGiven) {
+    S().q[id].openingGiven = true;
+    if (!S().projects[route.project]) {
+      const given = S().projectGiven[route.project] ||= {};
+      given[route.item] = Math.min(D.PROJECTS[route.project].cost[route.item], (given[route.item] || 0) + route.n);
+    }
+    Q.journal?.('quest', `${route.giver} put your contribution to work. ${D.PROJECTS[route.project].name} has begun.`, 'house');
+    if (!Q.save()) { Q.S = before; Q.xpAliases?.(Q.S); Q.fxDirty(); Q.toast('Your quest reward could not be saved. Please try claiming it again.', true); }
+    Q.emit('project');
+  }
+  return result;
+};
+const render = UI.render;
+UI.render = (...args) => { Q.applyOpeningRoute(); return render(...args); };
+const resume = Q.resumeAfterLoad;
+Q.resumeAfterLoad = (...args) => { Q.applyOpeningRoute(); return resume(...args); };
+// The welcome scene describes the selected job and refers to the same next steps as the quest journal.
+const frames = D.STORY_SCENES.willowbrook_welcome.frames;
+D.STORY_SCENES.willowbrook_welcome.frames = () => {
+  const result = frames(), route = routes[S().choices?.openingPriority];
+  if (route) result[result.length - 1] = { ...result[result.length - 1], text: route.text };
+  return result;
+};
+})();
+
+</script>
+<script>
+/* Scouts and attempts unlock details. Forecast calculations remain available to internal guidance. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
+Q.scoutKnown = id => !!S().seen.bossScouts?.[id] || !!S().seen.bossAttempts?.[id] || (S().beast.kills[id] || 0) > 0;
+const remember = (field, id) => { (S().seen[field] ||= {})[id] = true; };
+const start = Q.startAct;
+Q.startAct = (kind, id, ...args) => {
+  const ok = start(kind, id, ...args);
+  if (ok && kind === 'fight' && !Q.forecasting && (D.MON[id]?.boss || D.MON[id]?.mini)) remember('bossAttempts', id);
+  return ok;
+};
+Q.KIND_EXT.scout = {
+  skillFor: () => Q.weaponStyle(), page:'combat', label: a => `Scouting ${D.MON[a.id]?.name || 'a challenge'}`,
+  dur: () => 45000,
+  check: id => !D.MON[id] || !(D.MON[id].boss || D.MON[id].mini) ? 'Choose a boss or challenge.' : D.MON[id].town !== S().town ? `Travel to ${D.TOWN[D.MON[id].town].name} to scout it.` : Q.scoutKnown(id) ? 'You already know this opponent.' : '',
+  done: a => {
+    if (Q.forecasting) return;
+    remember('bossScouts', a.id);
+    Q.stopAct(true, `Scouting complete. Detailed forecasts for ${D.MON[a.id].name} are available.`);
+    Q.save(); Q.emit('quests');
+  }
+};
+UI.DO.scoutboss = id => { if (Q.startAct('scout', id)) { Q.save(); UI.render(false); } };
+const intel = UI.bossIntel;
+UI.bossIntel = m => {
+  const h = intel(m);
+  if (!h || Q.scoutKnown(m.id)) return h;
+  return h.replace('<div class="btnrow"><button class="btn sm" data-do="forecast"', `<p class="sm">Scout for 45 seconds or attempt the fight to unlock detailed estimates. Scouting replaces your current task.</p><button class="btn sm" data-do="scoutboss" data-a="${m.id}">${Q.ico('paw')}Scout ${Q.esc(m.boss?.short || m.name)}</button><div class="btnrow"><button class="btn sm" data-do="forecast"`);
+};
+const forecast = UI.DO.forecast, compare = UI.DO.comparegear;
+UI.DO.forecast = id => {
+  if (Q.scoutKnown(id) || !(D.MON[id]?.boss || D.MON[id]?.mini)) return forecast(id);
+  const r = Q.forecast(id);
+  const advice = r && Q.prepAdvice(id, r)[0];
+  const text = !r || r.blocked ? 'Check your location, level and supplies before fighting.' : `${r.winRate >= .8 ? 'Favourable' : r.winRate >= .4 ? 'Even' : 'Risky'} with your current preparation. ${advice ? advice.title + '.' : 'You look prepared for an attempt.'} Scout or attempt this fight for detailed estimates.`;
+  UI.forecastResults[id] = text;
+  const el = document.getElementById('fc-' + id); if (el) el.textContent = text;
+};
+UI.DO.comparegear = (id, gear) => Q.scoutKnown(id) ? compare(id, gear) : UI.DO.forecast(id);
+})();
+
+</script>
+<script>
+/* Unattended methods keep their output trade-offs without adding injuries or equipment damage. */
+(() => {
+const Q = window.DQ, UI = Q.ui;
+Q.unattended = () => !!Q.sim?.on || !!Q.worldIdle?.();
+const block = UI.depthBlock;
+UI.depthBlock = (skill, key, opts) => {
+  const html = block(skill, key, opts);
+  if (!html || !['mining','thieving','hunting','fishing'].includes(skill)) return html;
+  return html + `<span class="muse-idle-note" data-tip="text:Tasks and spot events resolve automatically. While unattended, failed pickpockets cause no injury or notoriety, shoring cannot collapse and field traps do not break.">${Q.ico('shield')}Safe to leave running</span>`;
+};
+})();
+
+</script>
+<script>
+/* Earned discovery uses the existing Field Guide, quests and legendary grants. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
+(Q.saveChecks ||= []).push(state => {
+  const depth = state.depth;
+  if (!depth || typeof depth !== 'object') return;
+  for (const key of ['rareProgress','legendLeads']) {
+    if (!depth[key] || typeof depth[key] !== 'object' || Array.isArray(depth[key])) depth[key] = {};
+  }
+  for (const [id,n] of Object.entries(depth.rareProgress)) {
+    if (!D.DEPTH_RARE[id]) delete depth.rareProgress[id];
+    else depth.rareProgress[id] = Math.max(0,Math.min(4000,Math.floor(Number(n)||0)));
+  }
+  for (const [sk,r] of Object.entries(depth.legendLeads)) {
+    if (!D.DEPTH_CFG[sk]?.legend || !r || typeof r !== 'object') { delete depth.legendLeads[sk]; continue; }
+    for (const [key,cap] of [['notes',50],['proof',50],['search',250]]) r[key] = Math.max(0,Math.min(cap,Math.floor(Number(r[key])||0)));
+  }
+});
+const lead = sk => {
+  const records = Q.depthState().legendLeads ||= {};
+  return records[sk] ||= { notes:0, proof:0, search:0 };
+};
+const step = sk => D.DEPTH[sk]?.find(s => s.kind === 'legend');
+Q.legendLeadTick = (sk, key) => {
+  const gate = step(sk); if (!gate || Q.lvl(sk) < gate.lvl - 10 || !D.DEPTH_CFG[sk]?.legend) return;
+  const r = lead(sk), L = D.DEPTH_CFG[sk].legend;
+  let event;
+  if (r.notes < 50) { r.notes++; event = 'legend_work'; }
+  else if (r.proof < 50 && Q.depthMethod(sk).id === L.method) { r.proof++; event = 'legend_method'; }
+  else if (r.proof >= 50 && Q.depthLegendOk(sk, key)) r.search = Math.min(250, r.search + 1);
+  if (event) Q.qev(event, sk);
+};
+Q.legendEarned = sk => lead(sk).search >= 250;
+for (const [sk, config] of Object.entries(D.DEPTH_CFG)) {
+  if (!config.legend || !step(sk)) continue;
+  const title = D.DEPTH_SKILL_NAME(sk), method = D.DEPTH_METHODS[sk]?.find(m => m.id === config.legend.method)?.name || 'the legendary method';
+  const quest = { id:'legend_lead_' + sk, name:'A legend in ' + title, town:'willowbrook', giver:'Elder Wren', adv:1, main:false, legendSkill:sk, spoken:true,
+    blurb:`There is a story in the old records, pet. ${config.legend.text} Bring together fifty field notes, test ${method.toLowerCase()} fifty times, then follow the trail in the right weather or hour. You might stumble across it early. If you keep following the signs, you will find it.`,
+    thanks:'I knew there was something in those old stories. You have given the next person something better than a rumour to follow.',
+    obj:[{ev:'legend_work',key:sk,n:50,label:'Gather 50 field notes through your usual work'}, {ev:'legend_method',key:sk,n:50,label:`Test ${method.toLowerCase()} 50 times after gathering the notes`}, {ev:'legend_find',key:sk,n:1,label:'Follow the trail and find the legend'}], reward:{xp:{[sk]:250}} };
+  D.QUESTS.push(quest); D.QM[quest.id] = quest;
+}
+const unlocked = Q.questUnlocked;
+Q.questUnlocked = quest => unlocked(quest) && (!quest.legendSkill || Q.skillUnlocked(quest.legendSkill) && Q.lvl(quest.legendSkill) >= step(quest.legendSkill).lvl);
+const hidden = Q.questHidden;
+Q.questHidden = quest => !!hidden?.(quest) || !!(quest.legendSkill && !S().q[quest.id] && Q.lvl(quest.legendSkill) < step(quest.legendSkill).lvl);
+const blockers = Q.questBlockers;
+Q.questBlockers = quest => {
+  const result = blockers(quest), sk = quest.legendSkill;
+  if (sk && (!Q.skillUnlocked(sk) || Q.lvl(sk) < step(sk).lvl)) result.push(`${D.DEPTH_SKILL_NAME(sk)} ${step(sk).lvl} opens this legend.`);
+  return result;
+};
+const progress = Q.objProg;
+Q.objProg = (quest, state, index) => {
+  if (!quest.legendSkill || !state) return progress(quest,state,index);
+  const sk = quest.legendSkill, r = lead(sk);
+  if (Q.depthState().found[D.DEPTH_CFG[sk].legend.id]) return quest.obj[index].n;
+  return [r.notes,r.proof,0][index];
+};
+const page = Q.objPage;
+Q.objPage = (quest, objective) => quest.legendSkill ? D.SK[quest.legendSkill].page : page(quest,objective);
+UI.rareProgressHtml = (kind, id) => {
+  const key = (kind === 'creature' && Q.isAnimal?.(id) ? 'hunt' : kind) + ':' + id;
+  const rare = Object.values(D.DEPTH_RARE).find(r => r.spot === key);
+  if (!rare) return '';
+  const z = Q.depthState(), got = z.found[rare.item], n = Math.min(D.DEPTH_RARE_GUARANTEE, Number(z.rareProgress?.[rare.item]) || 0);
+  return `<div class="muse-discovery"><b>${got ? 'Rare find recorded' : 'A rare find is waiting here'}</b><p>${got ? Q.esc(D.ITEMS[rare.item].name) : `${Q.fmt(n)} / ${Q.fmt(D.DEPTH_RARE_GUARANTEE)} successful actions · may appear early`}</p>${!got ? `<span class="bar"><i style="width:${n / D.DEPTH_RARE_GUARANTEE * 100}%"></i></span><small>Progress continues while you are away.</small>` : ''}</div>`;
+};
+const block = UI.depthBlock;
+UI.depthBlock = (sk,key,opts) => {
+  const html = block(sk,key,opts), gate = step(sk);
+  if (!html || !gate || Q.lvl(sk) < gate.lvl || !D.DEPTH_CFG[sk]?.legend) return html;
+  const r = lead(sk), found = Q.depthState().found[D.DEPTH_CFG[sk].legend.id];
+  return html + `<button class="btn sm" data-do="openquest" data-a="legend_lead_${sk}">${Q.ico('book')}${found ? 'Legend found' : r.notes < 50 ? `Field notes ${r.notes}/50` : r.proof < 50 ? `Test the lead ${r.proof}/50` : `Follow the trail ${r.search}/250`}</button>`;
+};
+})();
+
+</script>
+<script>
+/* Two established side stories offer practical approaches and permanent recipe rewards. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
+const makeRecipe = (id,name,level,input,output,found) => {
+  const quantity = output === 'feed' ? 8 : 1;
+  const row = { id, output, qty:quantity, skill:'cooking', tab:'Farmhouse', lvl:level, xp:30, in:input, found, rumour:'A villager has a practical recipe to share.', rec:'secret_' + id };
+  D.SECRET_RECIPES.push(row); D.SECRET[id] = row;
+  Q.depthAddRecipe({ id:row.rec, name, skill:'cooking', tab:'Farmhouse', lvl:level, xp:30, in:input, out:{[output]:quantity}, t:3500, ev:'cook', secret:id });
+};
+makeRecipe('wren_supper','Wren’s travelling supper',8,{bread:2,shrimp:2},'watchman_supper','Elder Wren’s thanks for checking his field chart');
+makeRecipe('mabel_scraps','Mabel’s feed from kitchen scraps',5,{burnt:2,crop_potato:1},'feed','Mabel’s thanks for clearing the granary');
+const configs = {
+  wren_field_notes: {
+    reward:'wren_supper', text:'Wren needs a reliable chart. Decide what evidence to bring with your survey.',
+    routes:{
+      field:{name:'Check the pond for yourself',text:'Survey Willowbrook and catch five shrimp. Wren compares your field observations with his old map.',obj:[{ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Willowbrook'}, {ev:'catch',key:'shrimp',n:5,label:'Check the pond by catching 5 shrimp'}]},
+      runes:{name:'Trace the old markings',text:'Survey Willowbrook and make a batch of runes to compare their symbols with the map.',obj:[{ev:'craft',key:'rune',n:1,label:'Make one batch of runes'}, {ev:'survey',key:'chart_willowbrook',n:1,label:'Survey Willowbrook'}]}
+    }
+  },
+  wb_granary: {
+    reward:'mabel_scraps', text:'Mabel wants the grain safe and the clean-up crew fed. Choose your approach.',
+    routes:{
+      clear:{name:'Clear every corner',text:'Defeat twelve rats and cook five shrimp. Mabel can inspect the bins once the granary is quiet.',obj:[{ev:'kill',key:'rat',n:12,label:'Clear 12 rats from the granary'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew'}]},
+      mend:{name:'Patch the grain bins',text:'Defeat six rats, bring five logs for the damaged bins and cook five shrimp. The repairs close the gaps they were using.',obj:[{ev:'kill',key:'rat',n:6,label:'Clear 6 rats from the granary'},{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs to patch the grain bins'},{ev:'cook',key:'shrimp',n:5,label:'Cook 5 shrimp for the crew'}]}
+    }
+  }
+};
+const originals = {};
+for (const id of Object.keys(configs)) { const q = D.QM[id]; originals[id] = { obj:q.obj, blurb:q.blurb }; }
+const apply = () => {
+  for (const [id, config] of Object.entries(configs)) {
+    const q = D.QM[id], record = S()?.q[id], route = config.routes[S()?.choices?.['route:' + id]];
+    // Existing accepted stories retain their objectives. Only a route chosen for this story changes them.
+    q.obj = route ? route.obj : !record ? Object.values(config.routes)[0].obj : originals[id].obj;
+    q.blurb = route ? config.text + ' ' + route.text : originals[id].blurb;
+  }
+};
+const start = Q.startQuest;
+Q.startQuest = id => {
+  apply();
+  const config = configs[id];
+  if (!config || S().q[id] || S().choices?.['route:' + id]) return start(id);
+  if (Q.forecasting || Q.sim?.on) return;
+  const body = `<div class="muse-side-choice" data-quest="${id}"><p>${Q.esc(config.text)}</p><p>Completing either approach teaches a recipe you keep.</p><div class="muse-choices">${Object.entries(config.routes).map(([key,r]) => {
+    const requirements = Q.questPreparation({...D.QM[id],obj:r.obj});
+    return `<button class="btn muse-choice" data-do="sidestorypick" data-a="${id}" data-b="${key}" ${requirements.length ? 'disabled' : ''}><b>${r.name}</b><span>${r.text}</span><small>${requirements.length ? requirements.map(n=>`${D.SK[n.sk].name} ${n.lvl}`).join(' · ') : 'Accept quest'}</small></button>`;
+  }).join('')}</div></div>`;
+  Q.modal({title:D.QM[id].name,body});
+  if (S().q.first_steps?.s === 'done') setTimeout(() => {
+    if (document.querySelector(`.modal .muse-side-choice[data-quest="${id}"]`) && !S().q[id]) Q.closeModal();
+  },60000);
+};
+UI.DO.sidestorypick = (id,key) => {
+  const route = configs[id]?.routes[key]; if (!route || S().q[id] || Q.forecasting || Q.questPreparation({...D.QM[id],obj:route.obj}).length) return;
+  const before = JSON.parse(JSON.stringify(S()));
+  (S().choices ||= {})['route:' + id] = key;
+  apply(); start(id);
+  if (!S().q[id] || !Q.save()) { Q.S = before; apply(); return; }
+  Q.closeModal(); UI.render(false);
+};
+const claim = Q.claimQuest;
+Q.claimQuest = (id,...args) => {
+  const ready = configs[id] && S().q[id]?.s === 'ready', before = ready ? JSON.parse(JSON.stringify(S())) : null;
+  const result = claim(id,...args);
+  if (ready && S().q[id]?.s === 'done') {
+    Q.learnRecipe(configs[id].reward);
+    if (!Q.save()) { Q.S = before; Q.fxDirty(); }
+  }
+  return result;
+};
+const render = UI.render;
+UI.render = (...args) => { apply(); return render(...args); };
+const resume = Q.resumeAfterLoad;
+Q.resumeAfterLoad = (...args) => { apply(); return resume(...args); };
+})();
+
+</script>
+<script>
+/* Town occasions use the persistent world-event inbox and its atomic choice resolver. */
+(() => {
+const Q = window.DQ, D = Q.data;
+const occasions = {
+  willowbrook:['A supper for the repair crew','Mabel has borrowed every table on the lane. The people who helped mend the village have been invited to sit down together.','The meal lasts rather longer than planned. Someone has carved your name on the underside of a bench.'],
+  mossbarrow:['Stories at the mill','The miller has stopped the wheel for an evening of local stories. Half of them involve a missing sack of flour. Nobody agrees about the other half.','You leave with flour on your sleeve and a story the miller swears is true.'],
+  saltmere:['Lanterns on the harbour','The harbour crews are lighting lanterns for the boats still at sea. There is room beside the quay for one more pair of hands.','The lights reach across the water. A returning crew answers with three flashes.'],
+  ironpeak:['The miners’ tune','A restored workshop has become the meeting place for a choir of miners. Brannoc insists the hammer keeps better time than the singers.','They work your name into a verse. Brannoc asks you to ignore the rhyme.'],
+  gloomfen:['Lights along the reedwalk','Neighbours have put little lamps beside the repaired reedwalk. Tonight they are sharing the names of people who kept the paths safe.','The lamps make a winding line through the mist. Nobody has to walk home alone.'],
+  emberfall:['The cooling hearth','The smiths are opening their repaired workshop for an evening of tiny castings and enormous opinions about metal.','A child proudly shows you a crooked casting. The smith calls it a promising first attempt.'],
+  skyreach:['Kites above the cloudline','The monastery has opened its restored courtyard for a kite gathering. A novice has made one much too large to hold alone.','For a moment the kite pulls all of you towards the clouds. The novice is already planning a bigger one.'],
+  hollow:['Names in the quiet garden','The keepers have set out candles at the restored garden. They are remembering the town as a place where people lived, worked and laughed.','Someone tells you a happy story about a house you thought had always been empty.']
+};
+for (const [town,[title,text,result]] of Object.entries(occasions)) {
+  const event = { id:'occasion_' + town,title,ic:'star',col:D.TOWN[town].col || '#e6bd64',
+    ok:() => Q.townUnlocked(town) && Object.entries(D.PROJECTS).some(([id,p])=>p.town===town && !p.relic && Q.S.projects[id] && !Q.S.damaged?.[id]),
+    make:() => ({text,venueTown:town}),
+    choices:() => [
+      {id:'join',label:'Join the gathering',sub:'A town memory · +5% XP for 20 minutes',run:()=>{Q.addBuff('xp',1.05,20*60000,'Town gathering','+5% XP');return result;}},
+      {id:'listen',label:'Send your good wishes',sub:'A town memory · keep working',run:()=>`Your message is read aloud in ${D.TOWN[town].name}. ${result}`}
+    ], lapse:()=> 'The invitation is still waiting for you.' };
+  D.WORLD_EVENTS.push(event); D.WORLD_EVENT[event.id] = event;
+}
+})();
+
+</script>
+<script>
+/* Optional paid salvage crews recover part of a project's ordinary building material. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
+Q.projectLabourOffer = id => {
+  const p = D.PROJECTS[id];
+  if (!p || p.relic || S().projects[id] || S().projectLabour?.[id]) return null;
+  const material = Object.keys(p.cost).find(k => /^(log_|plank_)/.test(k));
+  if (!material) return null;
+  const n = Math.min(Math.ceil(p.cost[material] / 4), Q.projectNeed(id)[material] || 0);
+  return n ? { material, n, coins:Math.max(50, Math.round((p.cost.coins || 100) * 1.5)) } : null;
+};
+Q.hireProjectCrew = id => {
+  const offer = Q.projectLabourOffer(id), p = D.PROJECTS[id];
+  if (!offer || Q.forecasting || S().town !== p.town || S().coins < offer.coins) return false;
+  const before = JSON.parse(JSON.stringify(S()));
+  S().coins -= offer.coins;
+  (S().projectLabour ||= {})[id] = true;
+  const given = S().projectGiven[id] ||= {};
+  given[offer.material] = (given[offer.material] || 0) + offer.n;
+  if (!Q.save()) { Q.S = before; Q.fxDirty(); return false; }
+  Q.journal?.('project', `A salvage crew recovered ${offer.n} ${D.ITEMS[offer.material].name.toLowerCase()} for ${p.name.toLowerCase()}.`, 'house');
+  Q.emit('project'); return true;
+};
+UI.projectLabourHtml = id => {
+  if (S().projects[id]) return '';
+  if (S().projectLabour?.[id]) return '<p class="muse-crew-status">✓ Salvage crew funded · recovered timber is included in your deliveries.</p>';
+  const offer = Q.projectLabourOffer(id); if (!offer) return '';
+  const here = S().town === D.PROJECTS[id].town, affordable = S().coins >= offer.coins;
+  return `<section class="muse-labour"><h3>Hire a salvage crew</h3><p>Recover ${offer.n} ${Q.esc(D.ITEMS[offer.material].name.toLowerCase())} from the ruins. You supply the remaining materials.</p><div class="btnrow">${UI.money(offer.coins)}<button class="btn sm" data-do="projectcrew" data-a="${id}" ${here && affordable ? '' : 'disabled'}>Hire crew</button></div>${!here ? '<small>Visit this town to hire its crew.</small>' : !affordable ? `<small>${Q.fmt(S().coins)} / ${Q.fmt(offer.coins)} coins</small>` : ''}</section>`;
+};
+UI.DO.projectcrew = id => { if (Q.hireProjectCrew(id)) UI.render(false); };
+const panel = UI.projectsPanel;
+UI.projectsPanel = (...args) => {
+  const html = panel(...args), id = UI.tab.projectChoice;
+  return html.replace('<p class="proj-benefit">', UI.projectLabourHtml(id) + '<p class="proj-benefit">');
+};
+})();
+
+</script>
+<script>
+/* Each quarry remembers its own method, alongside its existing lure choice. */
+(() => {
+const Q=window.DQ, D=Q.data, UI=Q.ui;
+const selected = () => UI.taskChoice.hunting;
+const method = Q.depthMethod;
+Q.depthMethod = skill => {
+  if (skill !== 'hunting' || !Q.S) return method(skill);
+  const id = Q.act?.kind === 'hunt' ? Q.act.id : selected();
+  const saved = Q.S.hunt?.quarryMethods?.[id];
+  const m = D.DEPTH_METHODS.hunting.find(x=>x.id===saved);
+  return m && Q.depthMethodOpen(skill,m) ? m : saved === 'standard' ? Q.depthMethods(skill).find(x=>x.id==='standard') : method(skill);
+};
+const choose = UI.DO.depthmethod;
+UI.DO.depthmethod = (skill,id) => {
+  if (skill !== 'hunting' || !Q.isAnimal?.(selected())) return choose(skill,id);
+  const m=D.DEPTH_METHODS.hunting.find(x=>x.id===id);
+  if (id !== 'standard' && (!m || !Q.depthMethodOpen(skill,m))) return;
+  Q.S.hunt ||= {};
+  const methods=Q.S.hunt.quarryMethods ||= {}, quarry=selected(), before=methods[quarry];
+  methods[quarry]=id;
+  if (!Q.save()) {if(before===undefined)delete methods[quarry];else methods[quarry]=before;return;}
+  if (Q.act?.kind==='hunt')Q.act.dur=Q.actDur(Q.act);
+  UI.render(false);
 };
 })();
 
@@ -46599,7 +47074,7 @@ function start(isNew) {
   S.tele = S.tele || { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }; S.tele.sessions++; DQ.sessMs = 0; DQ.sessStart = Date.now();
   DQ.startLoop(); DQ.checkAch();
   if (isNew) {
-    DQ.log(`Welcome to Willowbrook, ${S.name}. Start by catching some shrimp.`);
+    DQ.log(`Welcome to Willowbrook, ${S.name}. Wren and Mabel could use a hand. Choose a village job to begin.`);
     setTimeout(() => { DQ.firstRun = false; }, 900);
     setTimeout(() => { const q = D.QUESTS.filter(x => DQ.questState(x) === 'new'); q.forEach(x => S.seen['q:' + x.id] = 1); }, 100);
   } else DQ.firstRun = false;

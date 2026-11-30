@@ -2025,3 +2025,24 @@ html.calm .lw-dd-list{animation:none}
 @media(max-width:860px){#view .estate-supplies .seed-choices{max-height:max(150px,calc(var(--vh100,100vh) - 600px))}}
 #view .estate-controls .phead>.page-help.in-head{position:static!important;margin:0 0 0 12px!important;display:inline-flex}
 #view .estate-controls .phead:has(>.page-help.in-head)>small{margin-left:auto}
+
+/* Preparation choices share the game's existing buttons and type scale. */
+.muse-choices { display:grid; gap:var(--gap, 10px); }
+.muse-choice { display:flex; flex-direction:column; align-items:flex-start; text-align:left; white-space:normal; gap:6px; padding:12px; }
+.muse-choice span { font-family:var(--f-body); font-size:var(--fs-body); }
+.muse-tactic { padding:6px 0; }
+
+.muse-companion-row { display:flex; align-items:center; gap:12px; }
+.muse-companion-row p { margin:4px 0; }
+.muse-pet-moment { animation:muse-pet-bob .8s ease-in-out; }
+@keyframes muse-pet-bob { 50% { transform:translateY(-4px); } }
+@media (prefers-reduced-motion:reduce) { .muse-pet-moment { animation:none; } }
+
+.muse-idle-note { display:flex; align-items:center; gap:6px; font-size:var(--fs-meta); padding:4px 0; }
+
+.muse-labour { padding:10px 0; border-block:1px solid var(--line); }
+.muse-labour h3,.muse-labour p { margin:4px 0; }
+/* The return digest has two banner children. Its status must not inherit the older three-column banner. */
+.wb-digest .wb-banner { grid-template-columns:minmax(0,1fr); }
+.wb-digest .wb-hello { min-width:0; }
+.wb-digest .wb-banner > .wb-status { display:block; justify-self:start; max-width:100%; white-space:normal; }

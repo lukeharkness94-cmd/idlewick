@@ -31,7 +31,8 @@ const { chromium } = require('playwright');
         if (Q.act) Q.simulate(35000);
         return { id, step, quest: structuredClone(S.q[id]) };
       };
-      Q.startQuest('first_steps');
+      // Preserve coverage for an already accepted classic opening. New branches are exercised in muse.cjs.
+      S.q.first_steps = { s:'active', p:[0,0] }; Q.applyOpeningRoute();
       Q.startQuest('goblin_menace');
       const oneMain = !S.q.goblin_menace && Q.currentMainQuest()?.id === 'first_steps';
       const caught = advance('first_steps');

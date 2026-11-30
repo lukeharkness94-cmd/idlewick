@@ -208,7 +208,7 @@ DQ.depthHeistRun = () => { const st = DQ.depthHeistStage(); if (!st || st.stage 
   return { won, coins: r.c }; };
 /* a successful lift: stolen goods now and then, and casing a planned job; a caught one: notoriety */
 const thieveAfter = (key, made) => { const id = key.slice(7), n = D.NODE['thieve:' + id]; if (!n) return;
-  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; }
+  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; }
   if (sys('thieving', 'fence') && chance(D.STOLEN_CHANCE)) { const g = stolenFor(n); DQ.grant(g, 1); say(`You also lift ${lc(nm(g))}. Only a fence will want it.`); }
   const hp = Z().heist; if (hp && HEIST_OF[hp.id] && HEIST_OF[hp.id].town === n.town && (hp.cased || 0) < HEIST_OF[hp.id].case) hp.cased = (hp.cased || 0) + 1; };
 

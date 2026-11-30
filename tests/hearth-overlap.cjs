@@ -37,7 +37,7 @@ const fixtureMax = big => { const D = DQ.data, S = DQ.S;
   for (const sk of D.SKILLS) { S.unlocked[sk.id] = true; S.xp[sk.id] = D.XPF[99]; }
   S.mast = S.mast || {}; for (const k of ['fish', 'wood', 'mine', 'thieve']) for (const n of D.NODES[k].slice(0, 3)) S.mast[k + ':' + n.id] = 1600;
   for (const r of Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && !r.secret).slice(0, 3)) S.mast['recipe:' + r.id] = 1600;
-  if (!(S.letters && S.letters.list && S.letters.list.length)) { DQ.startQuest('first_steps'); for (let i = 0; i < 3; i++) DQ.letterWrite({ force: true }); }
+  if (!(S.letters && S.letters.list && S.letters.list.length)) { DQ.S.q.first_steps={s:'active',p:[0,0]}; DQ.applyOpeningRoute(); for (let i = 0; i < 3; i++) DQ.letterWrite({ force: true }); }
   for (const id of DQ.mainQuestChain().slice(0, 6)) S.q[id] = Object.assign(S.q[id] || {}, { s: 'done', p: (S.q[id] && S.q[id].p) || [] });
   DQ.fxDirty && DQ.fxDirty(); };
 

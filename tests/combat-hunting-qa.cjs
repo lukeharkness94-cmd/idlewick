@@ -44,7 +44,8 @@ const path = require('node:path');
       Q.ui.DO.route('cowhide');
       check(!Q.act && Q.ui.returnTo.page === 'crafting', 'Cowhide route starts no work');
       check(document.querySelector('[data-do="routefight"][data-a="goblin_raider"]'), 'Exact raider action');
-      Q.startQuest('first_steps');
+      // This regression continues an already accepted classic quest. muse.cjs covers both new opening branches.
+      Q.S.q.first_steps={s:'active',p:[0,0]};Q.applyOpeningRoute();
       work('fish', 'shrimp', () => Q.S.q.first_steps?.p[0] >= 5);
       work('wood', 'normal', () => Q.lvl('woodcutting') >= 2 && Q.have('log_normal') >= 20);
       check(Q.questState(D.QM.first_steps) === 'ready', 'Complete the first main quest before taking the Crafting lesson');

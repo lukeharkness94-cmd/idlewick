@@ -586,9 +586,9 @@ dated line to the history file.
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
   elsewhere; an item nothing drops any more keeps its use for old saves. `tests/item-uses.cjs` lists the tables that count.
-- **Offline**: up to 24 h counted at full speed; the ceiling (`js/offline_ceiling.js`) stops gathering and combat skills
-  at the highest content level in the towns reached (Hunting's cap is the top hunting animal, 98; Beastmastery and the
-  rest uncapped pending the owner). Never in forecasts or live play.
+- **Offline** (owner, 30 Nov 2026): up to 24 h counted at full speed. Prepared activities continue while their normal
+  requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and
+  combat retreats still apply. Keep return summaries explicit about supplies or rules that stop a task.
 
 ### Hunting and Beastmastery (owner, 26 and 28 Nov: two separate things, no animal in both)
 - **Hunting** takes real game for its drops (docs/hunting.md). One hunting ground with five tier tabs
@@ -627,6 +627,15 @@ dated line to the history file.
   (`js/collection.js`) shows real odds.
 
 ### Quests, story and the world
+- **Approved Muse additions** (owner, 30 Nov 2026; docs/muse-implementation.md): Combat has simple saved tactics,
+  quarry methods and lures are remembered per animal, companion reports record real work and effects, First Steps
+  offers Mabel's food route or Wren's timber route and teaches basic Cooking at acceptance. Boss estimates begin
+  qualitative, with details earned through a 45-second scout or a real attempt. Unattended methods cause no new
+  shoring collapse, pickpocket injury/alertness/notoriety or field-trap breakage. Source work guarantees a first rare
+  find by 4,000 successful actions; existing legends also have staged quest leads. Selected side stories offer two
+  approaches and permanent recipes. Restored towns host persistent occasions. Optional paid salvage crews credit
+  up to a quarter of a restoration's timber and appear at the site. Keep ordinary unlocks, consumable use, atomic
+  purchases and existing accepted quest progress consistent. Wren's letter-before-creation proposal is separate.
 - **Quests**: one Current list (ready first, then active, then new), story index with Main/Side grouping, live counts
   and same-card rewards (`docs/quest-journal.md`). Continue names and selects the next objective without starting it.
   Each objective fills a row of pictures of the thing it asks for; quests that teach or give equipment assemble it as a

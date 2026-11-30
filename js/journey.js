@@ -549,7 +549,7 @@ const startAct0 = DQ.startAct;
 DQ.startAct = (kind, id, o = {}) => {
   const r = startAct0(kind, id, o);
   const first = D.QM.first_steps;
-  if (r && !DQ.forecasting && !(DQ.sim && DQ.sim.on) && first && DQ.questState(first) === 'new' && first.obj.some(ob => ({ fish: 'catch', wood: 'chop' })[kind] === ob.ev && (ob.key === id || ob.key === '*'))) {
+  if (r && !DQ.openingChoiceRequired?.() && !DQ.forecasting && !(DQ.sim && DQ.sim.on) && first && DQ.questState(first) === 'new' && first.obj.some(ob => ({ fish: 'catch', wood: 'chop' })[kind] === ob.ev && (ob.key === id || ob.key === '*'))) {
     DQ.startQuest('first_steps'); DQ.toast && DQ.toast('First Steps accepted: your catch now counts toward it');
   }
   return r;

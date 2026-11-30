@@ -549,13 +549,13 @@ DQ.depthCycle = (a, made, extra) => {
   if (ok && !z.event && reached(sk, 'event') && kind !== 'drill' && kind !== 'alch' && chance(D.DEPTH_EVENT)) startEvent(sk, key);
   if (ok && y && !xpFamily) quality(sk, key, y, r);
   if (ok && SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
-  if (ok) legendRoll(sk, key);
+  if (ok) { DQ.legendLeadTick?.(sk, key); legendRoll(sk, key); }
   if (ok && reached(sk, 'byproduct') && SPOT[key] && SPOT[key].lvl >= 50 && chance(D.DEPTH_BY)) { const by = CFG[sk].by || []; if (by.length) { const id = by.length > 1 ? DQ.pick(by) : by[0]; give(id, 1); say(`You also get ${nm(id).toLowerCase()}.`); } }
   if (ok) orderTick(sk, key, a);
   /* Mining's shoring: now and then it gives way, and clearing the rubble costs time (the next swing takes longer) */
-  const mth = DQ.depthMethod(sk); if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.sim && DQ.sim.on) && chance(mth.risk)) { a.depthStall = Math.round(3 * (a.dur || 0)); z.rubble = { key, at: GT() }; say('The shoring gives way! You spend a while clearing rubble.', 'warn'); }
+  const mth = DQ.depthMethod(sk); if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) { a.depthStall = Math.round(3 * (a.dur || 0)); z.rubble = { key, at: GT() }; say('The shoring gives way! You spend a while clearing rubble.', 'warn'); }
   /* Thieving's alertness: each lift makes the mark warier; it cools while you work elsewhere */
-  if (ok && kind === 'thieve' && reached('thieving', 'signature')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
+  if (ok && kind === 'thieve' && !DQ.unattended?.() && reached('thieving', 'signature')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
 };
 const ALERT_MAX = 10, ALERT_COOL = 30000;
 const alertOf = id => { const a = (Z().alert || {})[id]; return a ? Math.max(0, a.v - (GT() - a.t) / ALERT_COOL) : 0; };
@@ -570,7 +570,7 @@ const startEvent = (sk, key) => { const c = CFG[sk] || {}, names = c.events || [
   if (gift && D.ITEMS[gift]) give(gift, 1);
   say(`${name} at ${keyName(key).toLowerCase()}! Double for the next ${D.DEPTH_EVENT_LEN}${gift && D.ITEMS[gift] ? `, and ${nm(gift).toLowerCase()}` : ''}.`);
   /* being there when it starts: one extra rare roll (never while away or hidden) */
-  const watching = !(DQ.sim && DQ.sim.on) && typeof document !== 'undefined' && !document.hidden;
+  const watching = !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && typeof document !== 'undefined' && !document.hidden;
   if (watching) { Z().event.seen = true; if (SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1); }
   note({ key: 'depthevent', icon: (D.SK[sk] || {}).ic || 'star', col: '#f3d58a', title: name + '!', text: `Double for the next ${D.DEPTH_EVENT_LEN} at ${keyName(key).toLowerCase()}.` });
   if (DQ.emit && !silent()) DQ.emit('depthevent', Z().event); };
@@ -599,7 +599,13 @@ const gradeWords = sk => GRADES[sk] || ['fine', 'prize'];
 DQ.depthGradeWords = gradeWords;
 const kgTxt = kg => kg < 1 ? `${Math.round(kg * 1000)} g` : kg < 100 ? `${(Math.round(kg * 10) / 10).toFixed(1)} kg` : `${Math.round(kg)} kg`;
 DQ.depthKg = kgTxt;
-const rareRoll = (sk, key, n) => { const id = rareOfKey[key]; if (!id) return; for (let i = 0; i < n; i++) if (chance(D.DEPTH_RARE_CHANCE * rareMult(sk, key))) { foundRare(id, key, sk); return; } };
+D.DEPTH_RARE_GUARANTEE = 4000;
+const rareRoll = (sk, key, n, advance = true) => {
+  const id = rareOfKey[key]; if (!id) return;
+  const z = Z(), progress = z.rareProgress ||= {};
+  if (advance && !z.found[id]) progress[id] = Math.min(D.DEPTH_RARE_GUARANTEE, (Number(progress[id]) || 0) + 1);
+  for (let i = 0; i < n; i++) if ((!z.found[id] && progress[id] >= D.DEPTH_RARE_GUARANTEE) || chance(D.DEPTH_RARE_CHANCE * rareMult(sk, key))) { foundRare(id, key, sk); return; }
+};
 const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(id, 1);
   if (first) z.found[id] = { t: Date.now(), town: S().town };
   say(`${first ? 'A rare find' : 'Another rare find'} at ${keyName(key).toLowerCase()}: ${nm(id)}!`, 'quest');
@@ -607,8 +613,8 @@ const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(i
 DQ.depthFoundRare = foundRare;
 const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !reached(sk, 'legend')) return; const z = Z(); if (z.found[L.id]) return;
   if (DQ.depthMethod(sk).id !== L.method || !condOn(key)) return;
-  if (!chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
-  give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; say(`A legendary find: ${L.name}!`, 'quest');
+  if (!DQ.legendEarned?.(sk) && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
+  give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
   note({ key: 'depthlegend:' + sk, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
