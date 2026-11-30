@@ -27,8 +27,9 @@ const url = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       }, { hours, cooking });
       await page.reload();
       const started = Date.now();
-      await page.locator('#t-cont').click();
-      await page.locator('.wb-digest').waitFor({ timeout: 60000 });
+      // Prepared work now continues through the full absence. Allow its calculation to finish on a busy runner.
+      await page.locator('#t-cont').click({ timeout:240000 });
+      await page.locator('.wb-digest').waitFor({ timeout: 240000 });
       const ms = Date.now() - started;
       assert.equal(await page.evaluate(hours => DQ.offlineEff(hours * 3600000), hours), Math.min(hours, 24) * wait);
       assert.match(await page.locator('.wb-totals').innerText(), /XP.*coins/is);
