@@ -31,3 +31,8 @@ Version 3 deployed successfully at 16:37 UTC with the verified short-screen comb
 Its Site commit is `b158ce12ce978f292ad8e3bc1a6a522fdb3972cc`, built from GitHub commit
 `2f6f0acc854f05bdd595c236f2bc776cc4be3408`. All fighter controls fit at 1280×720 in the
 full Mossbarrow test state, with no column scroll, horizontal overflow or JavaScript errors.
+
+Version 4 deployed successfully at 16:54 UTC with the quest-choice forwarding correction. Site commit
+`9dbd7f5a8f01b7002688fe3dd5093726fab5af16` mirrors GitHub commit
+`bfefe24523b8fed2ef9982617c60f6774c791803`. The quest-journal integration check passed after the fix,
+including the ledger choice, persisted outcome, same-card reward reveal and five layout cases.

@@ -35,3 +35,7 @@ The additional sweep reported zero text-overflow findings across registered page
 combinations. A separate full Mossbarrow fixture exposed the tactics button overflowing the short-screen
 fighter column; moving it into the equipment heading and keeping it compact on short screens resolved it.
 The corrected 1280×720 screenshot was inspected, including the gear stats beside the tactics control.
+
+The full regression run also caught an existing quest decision being swallowed by the new opening's generic
+claim wrapper. Forwarding its additional arguments preserves the original choice and reward handler.
+`tests/quest-journal-ui.cjs` passed after the correction, covering the ledger decision and its saved outcome.
