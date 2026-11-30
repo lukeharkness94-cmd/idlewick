@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
@@ -17,7 +18,7 @@ manifest = json.loads((root / '.openai/hosting.json').read_text())
 existing = json.loads((target / '.openai/hosting.json').read_text())
 if existing['project_id'] != manifest['project_id']:
     parser.error('The destination belongs to a different Site.')
-subprocess.run(['python3', str(root / 'scripts/package-game.py')], cwd=root, check=True)
+subprocess.run([sys.executable, str(root / 'scripts/package-game.py')], cwd=root, check=True)
 commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
 (target / 'dist').mkdir(exist_ok=True)
 shutil.copyfile(root / 'Play Idlewick.html', target / 'dist/index.html')
