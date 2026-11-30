@@ -1,0 +1,20 @@
+# Idlewick on Sites
+
+The existing owner-private Site is https://idlewick.validonyx1.chatgpt.site
+Project ID: `appgprj_6ae8f0c47e2481918dc4dabcd2bf4e1c`.
+
+GitHub main remains the canonical source. Sites hosts the generated standalone game, with no server or runtime
+package dependencies. Keep the existing URL and access policy. Hosting does not add cloud saves; browser storage
+belongs to this origin. Use Settings → Save data to move an existing hero from another address or device.
+
+After the required game checks pass and the source is pushed:
+
+1. Use the Sites skill to open the existing source repository with a fresh short-lived write credential.
+2. From the canonical checkout, run `python3 scripts/package-site.py <sites-checkout>`.
+3. Commit and push that Site checkout. Its README records the exact canonical source commit.
+4. Package only `.openai/hosting.json` and `dist/` in the deployment tar archive.
+5. Save and deploy that pushed Site commit with the native Sites tools, preserving owner-only access.
+6. Confirm the native deployment result before reporting publication.
+
+Never commit a Site credential, personal save or browser profile. The source and downloadable `Play Idlewick.html`
+remain available in GitHub independently of the hosting provider.

@@ -24,3 +24,6 @@ art-review/
 
 # Local agent worktrees (temporary checkouts, never committed)
 .claude/worktrees/
+
+# Generated static hosting output
+/dist/

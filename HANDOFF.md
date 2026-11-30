@@ -1537,3 +1537,9 @@ exact thresholds and balance choices. The former regional offline ceiling is ret
 decision. The 24-hour allowance, normal supplies, queues and combat retreats still apply. Existing accepted
 First Steps and side stories preserve their objectives. New opening routes teach basic Cooking at acceptance.
 The separate Wren letter and character-creation proposal is still planning work.
+
+## Sites hosting (owner request, 30 November 2026)
+
+Reuse the existing owner-private Idlewick Site, preserving its URL and audience. GitHub main remains canonical.
+`.openai/hosting.json` stores the Site identity, and `scripts/package-site.py` prepares its static mirror with the
+source commit recorded. See docs/sites-hosting.md for publishing. Hosting does not provide cloud-save sync.
