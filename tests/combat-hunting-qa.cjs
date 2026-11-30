@@ -10,6 +10,7 @@ const path = require('node:path');
     const newHero = async (preparedFixture = false) => {
       const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
       page.on('pageerror', error => errors.push(error.message));
+      page.on('console', message => { if (message.type() === 'log' && message.text().startsWith('CHECK earned ')) console.log(message.text()); });
       await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
       await page.locator('#t-new').click();
       await page.locator('#crname').fill('Combat QA');
@@ -38,6 +39,7 @@ const path = require('node:path');
         }
         Q.stopAct(true);
         check(until(), 'Did not finish ' + id);
+        console.log('CHECK earned ' + id + ' in ' + steps + ' simulated work intervals');
       };
       check(Q.sourceOf('cowhide').id === 'goblin_raider', 'Fresh cowhide source');
       Q.go('crafting');
