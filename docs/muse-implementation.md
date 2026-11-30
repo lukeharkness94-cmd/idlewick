@@ -4,7 +4,7 @@ Implemented from the owner's eleven decisions on 30 November 2026, starting at m
 
 | Decision | Implemented behaviour | Entry point |
 |---|---|---|
-| 1. Simple tactics | Automatic retains the existing cadence. Finish strong holds offensive bursts above half foe health. Guarded retreats before the next attack with no food and less than half health. Existing defensive special responses and cooldowns apply. | Combat, fighter column, tactic button |
+| 1. Simple tactics | Automatic retains the existing cadence. Finish strong charges offensive bursts normally and releases a ready burst below half foe health, then respects its cooldown. Guarded retreats before the next attack with no food and less than half health. Existing defensive special responses and cooldowns apply. | Combat, fighter column, tactic button |
 | 2. Quarry setup | Each quarry keeps its chosen lure and method. Supply feedback distinguishes a selected lure's exhaustion from automatic fallback. Failed saves restore the selection. | Hunting, select an animal |
 | 3. Visible companions | Return reports count recorded trick activations. Occasional, throttled personality reactions accompany actual live effects. Passive percentages are described through their existing interface. | Welcome Back and activity scenes |
 | 4. Opening choice | First Steps starts with Mabel's cooked meals or Wren's timber repair. Both introduce basic Cooking, include food and timber preparation, and contribute three units to the matching restoration on completion. Previously accepted quests keep their original objectives. | Accept First Steps |

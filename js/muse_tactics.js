@@ -3,12 +3,23 @@
 const Q = window.DQ, UI = Q.ui, S = () => Q.S;
 const PRESETS = {
   automatic: { name: 'Automatic', text: 'Use offensive abilities on their usual rhythm. Defensive abilities answer specials whenever ready.' },
-  finish: { name: 'Finish strong', text: 'Hold Power Strike, Aimed Shot, Cleave, Volley and Overcharge until the foe is below half health. Their usual attack intervals still apply.' },
+  finish: { name: 'Finish strong', text: 'Charge offensive bursts normally, then release them below half foe health. Defensive responses protect you throughout.' },
   guarded: { name: 'Guarded', text: 'Use abilities normally. Retreat before your next attack if food is gone and your health is below half. Defensive abilities answer specials whenever ready.' }
 };
 Q.combatTactic = () => Object.hasOwn(PRESETS, S().settings.combatTactic) ? S().settings.combatTactic : 'automatic';
 Q.tacticalAbility = id => Q.ability(id) && !(Q.combatTactic() === 'finish' && ['power', 'aimed', 'cleave', 'volley', 'overcharge'].includes(id)
   && Q.fight && Q.fight.hp > Q.data.MON[Q.fight.id].hp * .5);
+Q.burstReady = (id, interval) => {
+  const fight = Q.fight;
+  if (!fight) return false;
+  const uses = fight.tacticUses ||= {};
+  const last = Number(uses[id]) || 0;
+  const ready = fight.pa - last >= interval;
+  const due = Q.combatTactic() === 'finish' ? fight.hp <= Q.data.MON[fight.id].hp * .5 : fight.pa % interval === 0;
+  if (!ready || !due) return false;
+  uses[id] = fight.pa;
+  return true;
+};
 Q.tacticalRetreat = () => {
   if (Q.combatTactic() !== 'guarded' || Q.foods().length || S().hp >= Q.maxHp() * .5) return false;
   Q.stopAct(true, 'Guarded tactics: you withdrew with no food and less than half health. Prepare food before returning.');

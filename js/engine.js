@@ -534,10 +534,10 @@ function combatRound() {
        monsters, so preparation matters without guaranteeing the fight (scripts/sim-bosses.cjs COUNTER=1) */
     let mult = weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1; tag = weak ? 'weak' : resist ? 'resist' : '';
     let acc = ps.acc * W.acc * (weak ? 1.1 : 1), max = ps.max * W.dmg * mult * (1 + DQ.beastBonus(m.id)) * (m.boss || m.mini ? DQ.buffMult('boss') : 1), sure = false;
-    if (A('aimed') && f.pa % 3 === 0) { sure = true; max *= 1.5; }
-    if (A('power') && f.pa % 4 === 0) { max *= 2; tag = 'power'; }
+    if (A('aimed') && (DQ.burstReady ? DQ.burstReady('aimed', 3) : f.pa % 3 === 0)) { sure = true; max *= 1.5; }
+    if (A('power') && (DQ.burstReady ? DQ.burstReady('power', 4) : f.pa % 4 === 0)) { max *= 2; tag = 'power'; }
     if (A('execute') && f.hp < mhp * .3) max *= 1.5;
-    if (A('overcharge') && f.pa % 5 === 0) { max *= 2; tag = 'power'; }
+    if (A('overcharge') && (DQ.burstReady ? DQ.burstReady('overcharge', 5) : f.pa % 5 === 0)) { max *= 2; tag = 'power'; }
     if (A('bloodlust')) max *= 1 + .05 * Math.min(5, f.streak || 0);
     /* unique gear (data.js unique.key) */
     if (U.marked && f.pa <= 3) { sure = true; max *= 1.5; fxHit('marked'); }
@@ -558,7 +558,7 @@ function combatRound() {
     if (sure || Math.random() < hitChance(acc, mDef)) dealt = rnd(1, Math.max(1, Math.round(max)));
     if (dealt && A('deadeye')) dealt = Math.max(dealt, Math.ceil(max / 2));
     f.streak = dealt ? (f.streak || 0) + 1 : 0;
-    if (dealt && ((A('cleave') && f.pa % 5 === 0) || (A('volley') && f.pa % 4 === 0))) { dealt += rnd(1, Math.max(1, Math.round(max))); tag += ' twin'; DQ.splat('foe', A('cleave') ? 'Cleave' : 'Volley', 'hit', 180); }
+    if (dealt && ((A('cleave') && (DQ.burstReady ? DQ.burstReady('cleave', 5) : f.pa % 5 === 0)) || (A('volley') && (DQ.burstReady ? DQ.burstReady('volley', 4) : f.pa % 4 === 0)))) { dealt += rnd(1, Math.max(1, Math.round(max))); tag += ' twin'; DQ.splat('foe', A('cleave') ? 'Cleave' : 'Volley', 'hit', 180); }
     if (dealt && A('echo') && chance(.2)) { dealt += Math.max(1, Math.round(dealt * .5)); DQ.splat('foe', 'Echo', 'hit', 180); }
     if (dealt && A('pin')) f.pinned = 2;
     if (dealt && RX) {

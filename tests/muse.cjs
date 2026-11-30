@@ -46,6 +46,7 @@ const { chromium } = require('playwright');
    reset();grantLevel('melee',60);Q.S.abilities=['power'];Q.fight={id:'grubnash',hp:D.MON.grubnash.hp};
    Q.S.settings.combatTactic='finish';check('finish preset holds burst',!Q.tacticalAbility('power'));
    Q.fight.hp=1;check('finish preset releases burst',Q.tacticalAbility('power'));
+   Q.fight.pa=6;check('reserved burst releases when ready',Q.burstReady('power',4));Q.fight.pa=7;check('reserved burst respects cooldown',!Q.burstReady('power',4));
    Q.S.settings.combatTactic='automatic';Q.fight.hp=D.MON.grubnash.hp;check('automatic preserves ability',Q.tacticalAbility('power'));
    Q.fight=null;
 
