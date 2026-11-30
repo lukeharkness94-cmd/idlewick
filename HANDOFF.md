@@ -1526,8 +1526,8 @@ Added travel meals, shared-heat steel casting, matching gem jewellery, a rowboat
 See [skill-depth.md](docs/skill-depth.md) for gates and effects. Keep the existing all-skill ladder rollout.
 Weather and hour may affect gameplay, seasons remain visual, and unattended spot events resolve automatically.
 The owner approved folding small +1% perks into steps while retaining meaningful rewards every five levels.
-This batch retains current perk rates until those replacements are ready and measured. Muse’s gameplay proposals
-and Wren’s opening are separate planning work and require agreement before building.
+This batch retains current perk rates until those replacements are ready and measured. The eleven Muse gameplay
+decisions are implemented below. Wren’s letter-before-creation proposal remains separate planning work.
 
 ## Approved Muse implementation, 30 November 2026
 
