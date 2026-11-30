@@ -6808,8 +6808,11 @@ html.calm .lw-dd-list{animation:none}
 
 .muse-idle-note { display:flex; align-items:center; gap:6px; font-size:var(--fs-meta); padding:4px 0; }
 
-.muse-labour { padding:10px 0; border-block:1px solid var(--line); }
-.muse-labour h3,.muse-labour p { margin:4px 0; }
+.project-actions { gap:5px;flex-wrap:wrap; }
+.project-actions>.btn { padding-inline:8px;white-space:nowrap; }
+.muse-labour { display:inline-flex;align-items:center;gap:4px;white-space:nowrap; }
+.muse-labour>img,.muse-labour>.ic { width:16px!important;height:16px!important; }
+.muse-crew-status { font-size:var(--fs-meta);color:var(--good); }
 /* The return digest has two banner children. Its status must not inherit the older three-column banner. */
 .wb-digest .wb-banner { grid-template-columns:minmax(0,1fr); }
 .wb-digest .wb-hello { min-width:0; }
@@ -26910,7 +26913,7 @@ UI.projectsPanel = () => {
       ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)} · ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
     <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div><small>${esc(D.TOWN[town].name)} · restoration</small><h2>${esc(project.name)}</h2></div>${pinButton(id)}</div>
       ${story}<p class="proj-benefit"><span class="k">${done ? 'Benefit, active' : 'Benefit'}</span> ${esc(project.reward)}</p>
-      ${done ? `<p class="proj-done-tag">${ico('check')} Restored</p>` : `<div class="proj-stage"><span class="k">${esc(DQ.PROJECT_STAGES[stage])}</span><span class="bar"><i style="width:${pct}%"></i></span><small>${pct}%</small></div>${lines}<div class="btnrow">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Complete project</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}">Deliver all I can</button><button class="btn" data-do="projectnext" data-a="${id}">What next?</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}</div>`}
+      ${done ? `<p class="proj-done-tag">${ico('check')} Restored</p>` : `<div class="proj-stage"><span class="k">${esc(DQ.PROJECT_STAGES[stage])}</span><span class="bar"><i style="width:${pct}%"></i></span><small>${pct}%</small></div>${lines}<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Complete project</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver all I can">Deliver all</button><button class="btn" data-do="projectnext" data-a="${id}">Next step</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`}
     </section></div>`;
 };
 
@@ -44164,17 +44167,15 @@ Q.hireProjectCrew = id => {
 };
 UI.projectLabourHtml = id => {
   if (S().projects[id]) return '';
-  if (S().projectLabour?.[id]) return '<p class="muse-crew-status">✓ Salvage crew funded · recovered timber is included in your deliveries.</p>';
+  if (S().projectLabour?.[id]) return '<span class="muse-crew-status" data-tip="text:Your salvage crew’s recovered timber is included in the deliveries above.">✓ Crew funded</span>';
   const offer = Q.projectLabourOffer(id); if (!offer) return '';
   const here = S().town === D.PROJECTS[id].town, affordable = S().coins >= offer.coins;
-  return `<section class="muse-labour"><h3>Hire a salvage crew</h3><p>Recover ${offer.n} ${Q.esc(D.ITEMS[offer.material].name.toLowerCase())} from the ruins. You supply the remaining materials.</p><div class="btnrow">${UI.money(offer.coins)}<button class="btn sm" data-do="projectcrew" data-a="${id}" ${here && affordable ? '' : 'disabled'}>Hire crew</button></div>${!here ? '<small>Visit this town to hire its crew.</small>' : !affordable ? `<small>${Q.fmt(S().coins)} / ${Q.fmt(offer.coins)} coins</small>` : ''}</section>`;
+  const material = D.ITEMS[offer.material];
+  const detail = `Hire a salvage crew to recover ${offer.n} ${material.name.toLowerCase()} for ${offer.coins} coins. You supply the remaining materials.` +
+    (!here ? ' Visit this town to hire its crew.' : !affordable ? ` You have ${Q.fmt(S().coins)} coins.` : '');
+  return `<button class="btn sm muse-labour" data-do="projectcrew" data-a="${id}" aria-label="${Q.esc(detail)}" data-tip="text:${Q.esc(detail)}" ${here && affordable ? '' : 'disabled'}>Recover ${offer.n} ${Q.itemIco(material)} ${UI.money(offer.coins)}</button>`;
 };
 UI.DO.projectcrew = id => { if (Q.hireProjectCrew(id)) UI.render(false); };
-const panel = UI.projectsPanel;
-UI.projectsPanel = (...args) => {
-  const html = panel(...args), id = UI.tab.projectChoice;
-  return html.replace('<p class="proj-benefit">', UI.projectLabourHtml(id) + '<p class="proj-benefit">');
-};
 })();
 
 </script>

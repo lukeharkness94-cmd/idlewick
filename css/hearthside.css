@@ -2043,8 +2043,11 @@ html.calm .lw-dd-list{animation:none}
 
 .muse-idle-note { display:flex; align-items:center; gap:6px; font-size:var(--fs-meta); padding:4px 0; }
 
-.muse-labour { padding:10px 0; border-block:1px solid var(--line); }
-.muse-labour h3,.muse-labour p { margin:4px 0; }
+.project-actions { gap:5px;flex-wrap:wrap; }
+.project-actions>.btn { padding-inline:8px;white-space:nowrap; }
+.muse-labour { display:inline-flex;align-items:center;gap:4px;white-space:nowrap; }
+.muse-labour>img,.muse-labour>.ic { width:16px!important;height:16px!important; }
+.muse-crew-status { font-size:var(--fs-meta);color:var(--good); }
 /* The return digest has two banner children. Its status must not inherit the older three-column banner. */
 .wb-digest .wb-banner { grid-template-columns:minmax(0,1fr); }
 .wb-digest .wb-hello { min-width:0; }

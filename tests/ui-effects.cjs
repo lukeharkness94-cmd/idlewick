@@ -1,6 +1,6 @@
 /* Every unique gear effect and companion trick, exercised in the real game page (the shipped script order), not an
    isolated copy of a function. For each: equip/activate → it fires in live play, offline catch-up and a forecast;
-   remove it → it stops. Also checks advertised magnitudes that can be measured directly, and that equipment and the
+   remove it → it stops. Unattended thieving needs no Soft Paws protection. Also checks advertised magnitudes that can be measured directly, and that equipment and the
    active companion survive save and reload. Start a server (scripts/preview.py), then node tests/ui-effects.cjs. */
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -101,7 +101,10 @@ const fs=require('node:fs');
     return {on:go(pet,'live'),off:go(pet,'offline'),other:go(pet==='biscuit'?'acorn':'biscuit','live')};
    },[town,kind,id,pet,key]);
    assert.ok(!r.on.blocked&&(r.on[key]||0)>0,`${key}: trick fires (${JSON.stringify(r.on)})`);
-   assert.ok((r.off[key]||0)>0,`${key}: trick fires offline`);
+   assert.ok(!r.off.blocked, `${key}: the offline activity starts`);
+   // Soft Paws averts an attended pickpocket injury. Failed theft cannot injure the hero while away.
+   if (key === 'paws') assert.equal(r.off[key] || 0, 0, 'Soft Paws is not spent on safe unattended failures');
+   else assert.ok((r.off[key] || 0) > 0, `${key}: trick fires offline`);
    assert.equal(r.other[key]||0,0,`${key}: stops after switching companion`);
   }
   /* rate tricks that change a value rather than fire: measured directly */
