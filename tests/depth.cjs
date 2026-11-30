@@ -35,15 +35,16 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       return { bad, kinds: [...kinds].sort(), all: [...D.DEPTH_KINDS].sort() }; });
     assert.deepEqual(r1.bad, []); assert.deepEqual(r1.kinds, r1.all, 'every step kind is used by some skill');
 
-    /* 2a. methods act only through DQ.extraSpeed, DQ.dblChance and DQ.extraXp, while that skill works */
-    const r2 = await p.evaluate(() => { const S = DQ.S; S.town = 'willowbrook'; DQ.depthState().method.fishing = 'standard'; DQ.startAct('fish', 'shrimp');
+    /* 2a. methods act only through DQ.extraSpeed, DQ.dblChance and DQ.extraXp, while that skill works (stage 2 replaced
+       Fishing's live-bait method with the bait each fish prefers, tests/depth-2a.cjs; nets is the method checked here) */
+    const r2 = await p.evaluate(() => { const S = DQ.S; S.town = 'willowbrook'; DQ.depthState().method.fishing = 'standard'; DQ.depthState().bait = null; DQ.startAct('fish', 'shrimp');
       const before = { sp: DQ.speedMult('fishing'), dbl: DQ.dblChance('fishing'), xp: DQ.extraXp('fishing'), dur: DQ.durFor('fish', 'shrimp') };
-      DQ.depthState().method.fishing = 'live_bait'; const bait = { sp: DQ.speedMult('fishing'), dbl: DQ.dblChance('fishing'), xp: DQ.extraXp('fishing') };
+      DQ.depthState().method.fishing = 'nets'; const nets = { sp: DQ.speedMult('fishing'), dbl: DQ.dblChance('fishing'), xp: DQ.extraXp('fishing') };
       DQ.depthState().method.fishing = 'harpoon'; const harpoonLocked = DQ.depthMethod('fishing').id;
-      DQ.stopAct(true); DQ.depthState().method.fishing = 'live_bait'; const idle = { dbl: DQ.dblChance('fishing') };
-      DQ.depthState().method.fishing = 'standard'; return { before, bait, harpoonLocked, idle }; });
-    assert.ok(Math.abs(r2.bait.sp - r2.before.sp - .10) < 1e-9, 'live bait is 10% slower, even without other speed bonuses: ' + JSON.stringify(r2));
-    assert.ok(Math.abs(r2.bait.dbl - r2.before.dbl - .06) < 1e-9, '+6% double catch'); assert.equal(r2.bait.xp, r2.before.xp, 'live bait leaves XP');
+      DQ.stopAct(true); DQ.depthState().method.fishing = 'nets'; const idle = { dbl: DQ.dblChance('fishing') };
+      DQ.depthState().method.fishing = 'standard'; return { before, nets, harpoonLocked, idle }; });
+    assert.ok(Math.abs(r2.before.sp - r2.nets.sp - .10) < 1e-9, 'nets are 10% faster: ' + JSON.stringify(r2));
+    assert.ok(Math.abs(r2.nets.dbl - r2.before.dbl - .05) < 1e-9, '+5% double catch'); assert.ok(Math.abs(r2.nets.xp - r2.before.xp * .8) < 1e-9, 'nets: XP -20%');
     assert.equal(r2.harpoonLocked, 'standard', 'a method above your level does not apply (harpoon at 80, hero at 60)'); assert.equal(r2.idle.dbl, r2.before.dbl, 'no bonus while not fishing');
 
     /* 2b. conditions: one per spot, the same every time; matching weather or hour adds +15% double and rare x3 */
@@ -139,16 +140,16 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 6. the page */
     await p.evaluate(() => { DQ.paused = false; DQ.S.xp.fishing = DQ.data.XPF[85]; DQ.S.town = 'willowbrook'; DQ.ui.taskChoice.fishing = 'shrimp'; for (let i = 0; i < 8; i++) DQ.closeModal(); DQ.go('fishing'); });
     await p.waitForTimeout(300);
-    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { methods: [...d.querySelectorAll('.lw-dropdown .lw-dd-opt:not(.locked) b')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: d.querySelector('.dp-rare') ? 'Rare' : '', next: DQ.ui.unlockShort({ lvl: 90, what: DQ.data.UNL.fishing[90].join(', ') }) }; });
-    assert.ok(ui, 'the depth block is above the fishing choices'); assert.deepEqual(ui.methods, ['Standard', 'Live bait', 'Nets', 'Harpoon']);
+    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { methods: [...d.querySelectorAll('.lw-dropdown[data-dd="method-fishing"] .lw-dd-opt:not(.locked) b')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: d.querySelector('.dp-rare') ? 'Rare' : '', next: DQ.ui.unlockShort({ lvl: 90, what: DQ.data.UNL.fishing[90].join(', ') }) }; });
+    assert.ok(ui, 'the depth block is above the fishing choices'); assert.deepEqual(ui.methods, ['Standard', 'Nets', 'Harpoon']);
     assert.match(ui.cond, /rain|mist|snow|cloud|clear|dawn|day|dusk|night/i, 'the spot shows its weather or hour'); assert.match(ui.rare, /Rare|Golden/); assert.match(ui.next, /Legendary fish \(A legendary find\)/, 'the next mechanic is named like any unlock: ' + ui.next);
-    /* four ways of fishing: the game's dropdown (js/dropdown.js), opened by click or keyboard, never a <select> */
-    await p.locator('#view .lw-dropdown .lw-dd-btn').click(); assert.equal(await p.locator('#view .lw-dd-list[role="listbox"]:visible').count(), 1);
+    /* three ways of fishing: the game's dropdown (js/dropdown.js), opened by click or keyboard, never a <select> */
+    await p.locator('#view .lw-dropdown[data-dd="method-fishing"] .lw-dd-btn').click(); assert.equal(await p.locator('#view .lw-dd-list[role="listbox"]:visible').count(), 1);
     await p.locator('#view .lw-dd-opt[data-value="nets"]').click(); assert.equal(await p.evaluate(() => DQ.S.depth.method.fishing), 'nets');
-    assert.match(await p.locator('#view .lw-dropdown .lw-dd-btn').innerText(), /Nets/);
-    await p.locator('#view .lw-dropdown .lw-dd-btn').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+    assert.match(await p.locator('#view .lw-dropdown[data-dd="method-fishing"] .lw-dd-btn').innerText(), /Nets/);
+    await p.locator('#view .lw-dropdown[data-dd="method-fishing"] .lw-dd-btn').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
     assert.equal(await p.evaluate(() => DQ.S.depth.method.fishing), 'harpoon', 'Enter opens, an arrow moves, Enter chooses');
-    await p.locator('#view .lw-dropdown .lw-dd-btn').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Escape'); assert.equal(await p.locator('#view .lw-dd-list:visible').count(), 0, 'Escape closes');
+    await p.locator('#view .lw-dropdown[data-dd="method-fishing"] .lw-dd-btn').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Escape'); assert.equal(await p.locator('#view .lw-dd-list:visible').count(), 0, 'Escape closes');
     assert.equal(await p.evaluate(() => document.querySelectorAll('select,details').length), 0);
     /* a mechanic shows only once it opens: no placeholders for later ones */
     const early = await p.evaluate(() => { DQ.S.xp.fishing = DQ.data.XPF[5]; DQ.ui.render(false); const d = document.querySelector('#view .activity-choices .depth'); const r = { methods: d ? d.querySelectorAll('[data-do="depthmethod"]').length : 0, cond: d ? d.querySelectorAll('.dp-cond').length : 0, own: d ? d.querySelectorAll('.dp-own').length : 0, rare: d ? d.querySelectorAll('.dp-rare').length : 0, soon: d ? d.querySelectorAll('.dp-soon').length : 0 }; DQ.S.xp.fishing = DQ.data.XPF[85]; return r; });

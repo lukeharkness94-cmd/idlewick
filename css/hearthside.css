@@ -1913,6 +1913,45 @@ html.calm .depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)
 @media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px}.dp-farm .depth>:not(.dp-methods){display:none}.dp-farm .dp-methods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.dp-farm .dp-methods .dp-m{flex:none}}
 /* the left column of an activity page fills its height: the details panel takes the room under the scene */
 @media (min-width:861px){.workspace-focus>.activity-stage{height:100%}.workspace-focus>.activity-stage>.activity-scene{flex-grow:0}.workspace-focus>.activity-stage>.activity-caption{flex-grow:1}}
+/* skill depth stage 2 (js/depth_gather.js): the gathering skills' own systems in the same band */
+.dp-tools{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px 8px}
+.dp-tools>.dp-methods{flex:none}
+.dg-pic{image-rendering:pixelated;flex:none}
+.dp-m.dp-bait.on{background:var(--nav-on,var(--brass))}
+.dp-m.dp-bait .dp-ipic{display:inline-flex;width:32px;height:32px}
+.dp-bait.idle{opacity:.7}
+.dp-potrow{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
+.dp-pot{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 8px 2px 4px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.2);border:0;color:var(--mute);font:400 var(--fs-tag) var(--f-ui);cursor:pointer}
+.dp-pot.ready{background:color-mix(in srgb,var(--good) 24%,rgba(0,0,0,.2));color:var(--ink)}
+.dp-pot .dp-ipic,.dp-potset .dp-ipic,.dp-fence .dp-ipic{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center}
+.dp-pots.idle,.dp-fence.idle{opacity:.7}
+.dp-long{gap:7px;padding-right:10px}
+.dp-long:not(.on):not(.dp-soon){opacity:.75}
+.dp-long.on{background:color-mix(in srgb,var(--brass) 24%,rgba(0,0,0,.2))}
+.dp-lt{display:flex;flex-direction:column;gap:3px;min-width:132px}
+.dp-lbar{display:block;height:7px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
+.dp-lbar i{display:block;height:100%;background:var(--brass);border-radius:4px}
+.dp-noto:not(.on):not(.hot) .dp-cpic{opacity:.55}
+.dp-noto.on{background:color-mix(in srgb,var(--bad) 16%,rgba(0,0,0,.2))}
+.dp-noto.hot{background:color-mix(in srgb,var(--bad) 32%,rgba(0,0,0,.2))}
+.dp-noto .dp-cpic,.dp-heist .dp-cpic,.dp-long .dp-cpic,.dp-cross .dp-cpic,.dp-pots .dp-cpic,.dp-bait .dp-cpic{filter:none}
+.dp-heist:not(.dp-chip){display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;padding:3px 6px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.2);font:400 var(--fs-tag) var(--f-ui);color:var(--ink)}
+.dp-heist .dp-hn{font-weight:400;color:var(--brass-hi,#f4d69e);white-space:nowrap}
+.dp-hs{display:inline-flex;align-items:center;gap:4px;opacity:.65}
+.dp-hs.now,.dp-hs.done{opacity:1}
+.dp-hs .need-tiles{display:inline-flex;gap:3px}
+.dp-arr{color:var(--mute)}
+.dp-heist .btn{min-height:30px;padding:2px 10px;font-size:var(--fs-tag)}
+.btn.dp-heistplan{white-space:nowrap}
+.dp-bmark{position:absolute;top:6px;right:8px;min-width:22px;padding:0 5px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.55);color:#f2ecdc;font:400 var(--fs-tag) var(--f-ui);text-align:center;pointer-events:none}
+.dp-bmark.like{background:#b8405e;color:#fff}
+.dp-bmark.no{background:rgba(40,36,44,.75)}
+.tag.dp-line{margin-left:6px;vertical-align:middle;white-space:nowrap}
+.nt-art{position:relative}
+.dp-gpip{position:absolute;top:-4px;left:-4px;min-width:17px;padding:0 3px;border-radius:8px;background:var(--brass);color:#2a1c10;font:400 var(--fs-tag)/1.15 var(--f-count,var(--f-ui));font-style:normal;text-align:center;pointer-events:none}
+.dp-gline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;color:var(--brass)}
+.dp-gline small{flex-basis:100%;color:var(--mute);font-size:var(--fs-tag)}
+@media (max-width:860px){.dp-lt{min-width:96px}.dp-heist .dp-hn{white-space:normal}}
 /* the bounties pop-up from the combat header */
 .dp-cx{position:relative}
 .dp-cx .dp-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--good)}

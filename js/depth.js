@@ -81,6 +81,7 @@ for (const b of BY) if (!D.ITEMS[b.id]) D.ITEMS[b.id] = { id: b.id, name: b.name
 const freeLvl = (skill, tab, want) => { const used = new Set(Object.values(D.RECIPES).filter(r => r.skill === skill && (r.tab || '') === tab).map(r => r.lvl)); for (let d = 0; d < 40; d++) for (const l of [want + d, want - d]) if (l >= 1 && l <= 99 && !used.has(l)) return l; return want; };
 const addRecipe = r => { if (D.RECIPES[r.id]) return; r.lvl = freeLvl(r.skill, r.tab, r.lvl); D.RECIPES[r.id] = r; if (Array.isArray(D.RECIPE_LIST)) D.RECIPE_LIST.push(r);
   const u = D.UNL[r.skill] = D.UNL[r.skill] || {}; (u[r.lvl] = u[r.lvl] || []).includes(r.name) || u[r.lvl].push(r.name); };
+DQ.depthAddRecipe = addRecipe;
 addRecipe({ id: 'cook_pressed_bait', skill: 'cooking', tab: 'Lures', name: 'Pressed fish-oil bait', lvl: 52, xp: 70, t: 2000, in: { fish_oil: 2, tallow: 1 }, out: { fishoil_bait: 10 }, ev: 'cook', depthBy: true });
 addRecipe({ id: 'enchant_resin_wash', skill: 'enchanting', tab: 'Field supplies', name: 'Resin rune wash', lvl: 52, xp: 80, t: 4000, in: { resin: 3, ore_quartz: 1 }, out: { rune: 30 }, ev: 'craft', depthBy: true, note: 'Resin seals the ink into the stone.' });
 addRecipe({ id: 'brew_sap_draught', skill: 'herbalism', tab: 'Field supplies', name: 'Sap-sweetened draught', lvl: 52, xp: 75, t: 4000, in: { sap: 3 }, out: { calming_draught: 2 }, ev: 'brew', depthBy: true });
@@ -91,8 +92,8 @@ addRecipe({ id: 'craft_sinew_string', skill: 'crafting', tab: 'Leather', name: '
 const M = (id, name, l, speed, dbl, xp, rare, note, scope) => ({ id, name, lvl: l, speed, dbl, xp, rare, note, scope: scope || null });
 const STD = M('standard', 'Standard', 1, 0, 0, 1, 1, 'The usual way.');
 D.DEPTH_METHODS = {
-  fishing: [M('live_bait', 'Live bait', 10, -.10, .06, 1, 1.5, 'Slower to rig, and the fish bite harder.'), M('nets', 'Nets', 30, .10, .05, .8, .5, 'Lots of small fish, none of them clever.'), M('harpoon', 'Harpoon', 80, -.20, 0, 1.25, 2, 'One big throw at a time.')],
-  woodcutting: [M('coppice', 'Coppicing', 30, .15, 0, .85, .5, 'Steady poles off the stool. No great trunks, no surprises.'), M('oldgrowth', 'Old-growth felling', 80, -.20, 0, 1.2, 2, 'Takes all day. You find more in the old wood.')],
+  fishing: [M('nets', 'Nets', 30, .10, .05, .8, .5, 'Lots of small fish, none of them clever.'), M('harpoon', 'Harpoon', 80, -.20, 0, 1.25, 2, 'One big throw at a time.')],
+  woodcutting: [Object.assign(M('coppice', 'Coppicing', 30, .15, 0, .85, .5, 'Steady poles off the stool. No great trunks, no surprises.'), { also: 'Chance of a coppice pole 50%' }), M('oldgrowth', 'Old-growth felling', 80, -.20, 0, 1.2, 2, 'Takes all day. You find more in the old wood.')],
   mining: [M('prospect', 'Prospecting', 30, -.15, 0, 1.05, 2, 'Tap and listen before you swing.'), Object.assign(M('shoring', 'Shoring', 50, .20, 0, 1, 1, 'Quick work under timber props. Now and then the shoring gives way and you spend a while clearing rubble.'), { risk: .05 }), M('blasting', 'Blasting', 60, -.05, .12, .8, .5, 'Big yields. Most of the interesting bits go up with the smoke.')],
   thieving: [M('gloves', 'Soft gloves', 30, -.10, .06, 1, 1.3, 'Slow and quiet. Pockets give up a little more.'), M('distraction', 'Distraction', 60, .15, 0, .85, .7, 'A dropped apple and a quick hand.'), M('disguise', 'Disguises', 80, -.15, 0, 1.2, 1.8, 'Takes a while to dress up. Nobody looks twice.')],
   farming: [M('rotation', 'Crop rotation', 30, 0, .06, .9, 1, 'Rested soil gives more. The rotation chart costs you some learning.'), M('cloches', 'Glass cloches', 80, .15, 0, .85, .6, 'Warm under glass and quick, but tidy.')],
@@ -150,14 +151,16 @@ D.DEPTH_CFG = CFG;
 
 /* ---------- skill depth: ten steps per skill, at 10, 20 ... 90 and 99 ----------
    kind 'have' names something the game already has at that level (arg.unl is checked against D.UNL[skill][lvl]). */
-const st = (l, name, kind, text, arg) => ({ lvl: l, name, kind, text, arg: arg === undefined ? null : arg });
+const st = (l, name, kind, text, arg, sys) => ({ lvl: l, name, kind, text, arg: arg === undefined ? null : arg, sys: sys || null });
+/* stage 2 (js/depth_gather.js): a step may also open a skill's own system (sys: { id, line, card }) beside its layer */
+const SYS = (id, line, card) => ({ id, line, card: !!card });
 const RARE_TEXT = '1 in 2,000 at every spot';
 D.DEPTH = {
   fishing: [
-    st(10, 'Bait choice', 'method', 'Live bait: −10% speed, +6% double catch, rare finds ×1.5.', 'live_bait'),
+    st(10, 'Bait each fish prefers', 'signature', 'Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait.', { id: 'bait', line: 'each fish prefers one bait' }),
     st(20, 'Weather and hour bites', 'cond', 'Each fish bites best in one weather or at one hour: +15% double catch and rare finds ×3 while it does.'),
-    st(30, 'Nets', 'method', 'Nets: +10% speed, +5% double catch, −20% XP, rare finds ×0.5.', 'nets'),
-    st(40, 'Sizes and records', 'quality', 'Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Your bests are kept per spot.'),
+    st(30, 'Nets and pots', 'method', 'Nets: +10% speed, +5% double catch, −20% XP, rare finds ×0.5. Fish pots: set up to three at small-fish and shellfish spots; each fills with a catch every 10 minutes, up to 6, while you are away too.', 'nets', SYS('pots', 'set fish pots that fill while you are away')),
+    st(40, 'Sizes and records', 'quality', 'Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Good-sized and specimen fish are kept apart and make better dishes. Your bests are kept per spot.'),
     st(50, 'Shoals', 'event', 'Now and then a shoal turns up: double catch for a few casts and a small gift.'),
     st(60, 'Fish oil', 'byproduct', 'Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait.'),
     st(70, 'Commissions', 'commission', 'A townsperson you know orders fish. Deliver for coins and Fishing XP.'),
@@ -165,35 +168,35 @@ D.DEPTH = {
     st(90, 'Legendary fish', 'legend', 'With the harpoon, at a spot in its own weather or hour: 1 in 5,000 for a legendary find.'),
     st(99, 'Your named spot', 'own', 'Make one spot yours: rare finds ×2 and +10% double catch there.')],
   woodcutting: [
-    st(10, 'Log grades', 'quality', 'Logs come fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
+    st(10, 'Log grades', 'quality', 'Logs come fine (8%, one extra) or prize (1.5%, two extra and some XP). Sound and flawless logs are kept apart and make better pieces.'),
     st(20, 'Nests and hives', 'event', 'A nest or a wild hive in the branches: double logs for a few swings and a small gift.'),
-    st(30, 'Coppicing', 'method', 'Coppicing: +15% speed, −15% XP, rare finds ×0.5.', 'coppice'),
+    st(30, 'Coppicing', 'method', 'Coppicing: +15% speed, −15% XP, rare finds ×0.5; half your swings also cut a coppice pole.', 'coppice'),
     st(40, 'Records', 'record', 'Your fine and prize logs are kept per tree.'),
     st(50, 'Tapping: resin and sap', 'byproduct', 'Trees from level 50: 5% a log for resin (Enchanting) or sap (Herbalism).'),
     st(60, 'Weather and windfall', 'cond', 'Each tree cuts cleanest in one weather or at one hour: +15% double logs and rare finds ×3 then.'),
     st(70, 'Commissions', 'commission', 'Orders for logs from people you know.'),
-    st(80, 'Old-growth felling', 'method', 'Old-growth felling: −20% speed, +20% XP, rare finds ×2.', 'oldgrowth'),
+    st(80, 'Old growth and ancient trees', 'method', 'Old-growth felling: −20% speed, +20% XP, rare finds ×2. Your best tree has an ancient one: every swing there notches it, and felling it after a few hours’ work gives a big haul, an heirloom the first time, and a bigger one grows back.', 'oldgrowth', SYS('ancient', 'an ancient tree to fell over many swings', true)),
     st(90, 'Heartwood', 'legend', 'Felling old growth in a tree’s own weather or hour: 1 in 5,000 for a legendary find.'),
     st(99, 'Your own grove', 'own', 'Make one tree yours: rare finds ×2 and +10% double logs there.')],
   mining: [
-    st(10, 'Ore purity', 'quality', 'Ore comes fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
+    st(10, 'Ore purity', 'quality', 'Ore comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Pure and flawless ore is kept apart and makes better bars and pieces.'),
     st(20, 'Gem pockets', 'event', 'A gem pocket or a rich seam opens: double ore for a few swings and a small gift.'),
     st(30, 'Prospecting', 'method', 'Prospecting: −15% speed, +5% XP, rare finds ×2.', 'prospect'),
     st(40, 'Lamps and shifts', 'cond', 'Each rock shows its seams best at one hour: +15% double ore and rare finds ×3 then.'),
     st(50, 'Shoring', 'method', 'Shoring: speed +20%, but 5% of swings the shoring gives way and clearing the rubble costs three swings’ time.', 'shoring'),
     st(60, 'Blasting', 'method', 'Blasting: −5% speed, +12% double ore, −20% XP, rare finds ×0.5.', 'blasting'),
     st(70, 'Commissions', 'commission', 'Orders for ore from people you know.'),
-    st(80, 'Ore dust', 'byproduct', 'Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron.'),
+    st(80, 'Deep shafts and ore dust', 'byproduct', 'Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. Your best rock has a deep shaft under it: every swing there digs it deeper, and breaking through after a few hours’ work gives a big haul, an heirloom the first time, and a deeper one opens.', null, SYS('shaft', 'a deep shaft to dig over many swings', true)),
     st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: 1 in 5,000 for a legendary find.'),
     st(99, 'Your own mine', 'own', 'Make one rock yours: rare finds ×2 and +10% double ore there.')],
   thieving: [
     st(10, 'Mark alertness', 'signature', 'Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another.', { id: 'alertness', line: 'marks grow wary; switch to let them cool' }),
     st(20, 'Night shift and patrols', 'cond', 'Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3.'),
     st(30, 'Tool choice', 'method', 'Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3.', 'gloves'),
-    st(40, 'Busy markets', 'event', 'A crowd gathers: double coins for a few lifts and a small gift.'),
-    st(50, 'Clean lifts', 'quality', 'A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark.'),
+    st(40, 'Busy markets and notoriety', 'event', 'A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off.', null, SYS('notoriety', 'towns remember when you are caught')),
+    st(50, 'Clean lifts and the fence', 'quality', 'A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark. Now and then a lift turns up stolen goods, which only a fence you know will buy.', null, SYS('fence', 'stolen goods for a fence')),
     st(60, 'Distractions', 'method', 'Distraction: +15% speed, −15% XP, rare finds ×0.7.', 'distraction'),
-    st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP.'),
+    st(70, 'Guild jobs and heists', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP. Heists: plan a job on a town, case it with lifts there, gather the kit, then run it on one roll you can see; a big haul if it works, a wanted poster if not.', null, SYS('heist', 'plan and run a heist')),
     st(80, 'Disguises', 'method', 'Disguises: −15% speed, +20% XP, rare finds ×1.8.', 'disguise'),
     st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: 1 in 5,000 for a legendary find.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: rare finds ×2 and +10% chance of the coins twice there.')],
@@ -201,9 +204,9 @@ D.DEPTH = {
     st(10, 'Soil and compost', 'signature', 'Each plot has its own soil. Compost made from burnt food or old bones enriches the poorest plot; rich soil gives extra crops at harvest and is used up a little each time.', { id: 'soil', line: 'compost burnt food and old bones into richer soil' }),
     st(20, 'Rain and sun', 'cond', 'Each crop harvests best in one weather or at one hour: +15% double harvest and rare finds ×3 then.'),
     st(30, 'Crop rotation', 'method', 'Crop rotation: +6% double harvest, −10% XP.', 'rotation'),
-    st(40, 'Prize crops', 'quality', 'A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP).'),
-    st(50, 'Bumper rows', 'event', 'A bumper row: double harvests for the next few and a small gift.'),
-    st(60, 'Show records', 'record', 'Your fine and prize harvests are kept per crop.'),
+    st(40, 'Prize crops', 'quality', 'A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Fine and prize crops are kept apart and make better dishes and brews.'),
+    st(50, 'Bumper rows and cross-breeding', 'event', 'A bumper row: double harvests for the next few and a small gift. Two different crops grown side by side can cross: harvesting one now and then gives a seed of something new.', null, SYS('cross', 'neighbouring crops can cross')),
+    st(60, 'Show records and livestock lines', 'record', 'Your fine and prize harvests are kept per crop. Your animals raise young that carry the line on, with a trait passed down the generations.', null, SYS('lines', 'animals raise young with traits')),
     st(70, 'Market orders', 'commission', 'Orders for crops from people you know.'),
     st(80, 'Glass cloches', 'method', 'Glass cloches: crops grow 15% faster, −15% XP, rare finds ×0.6.', 'cloches'),
     st(90, 'Heirloom seeds', 'legend', 'With crop rotation, harvesting a crop in its own weather or hour: 1 in 5,000 for a legendary find.'),
@@ -399,7 +402,7 @@ const A_DOUBLE = new Set(['catch', 'harvest']);
 const dblPhrase = sk => { const w = words(sk)[0]; return `Chance of ${A_DOUBLE.has(w) ? 'a ' : ''}double ${w}`; };
 const MAKERS_SET = new Set(['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']);
 /* every effect of a method, as plain phrases (tooltips and announcements) */
-DQ.depthMethodWords = (sk, m) => [m.speed ? `Speed ${m.speed > 0 ? '+' : '−'}${Math.round(Math.abs(m.speed) * 100)}%` : '', m.dbl ? `${dblPhrase(sk)} +${Math.round(m.dbl * 100)}%` : '', m.xp !== 1 ? `XP ${m.xp > 1 ? '+' : '−'}${Math.round(Math.abs(m.xp - 1) * 100)}%` : '', m.rare > 1 ? `${rarePhrase(sk)} ×${m.rare}` : m.rare < 1 ? (MAKERS_SET.has(sk) ? 'Fewer masterworks' : 'Fewer rare finds') : '', m.risk ? `The shoring gives way ${Math.round(m.risk * 100)}% of swings and the rubble costs time` : ''].filter(Boolean).map((w, i) => i && !/^[A-Z]{2}/.test(w) ? w[0].toLowerCase() + w.slice(1) : w);
+DQ.depthMethodWords = (sk, m) => [m.speed ? `Speed ${m.speed > 0 ? '+' : '−'}${Math.round(Math.abs(m.speed) * 100)}%` : '', m.dbl ? `${dblPhrase(sk)} +${Math.round(m.dbl * 100)}%` : '', m.xp !== 1 ? `XP ${m.xp > 1 ? '+' : '−'}${Math.round(Math.abs(m.xp - 1) * 100)}%` : '', m.rare > 1 ? `${rarePhrase(sk)} ×${m.rare}` : m.rare < 1 ? (MAKERS_SET.has(sk) ? 'Fewer masterworks' : 'Fewer rare finds') : '', m.risk ? `The shoring gives way ${Math.round(m.risk * 100)}% of swings and the rubble costs time` : '', m.also || ''].filter(Boolean).map((w, i) => i && !/^[A-Z]{2}/.test(w) ? w[0].toLowerCase() + w.slice(1) : w);
 /* each step is announced like any unlock: a short stat line in D.UNL, so level-up notes and the "Next" preview name it */
 const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting'].includes(sk), C = CFG[sk] || {};
   if (k === 'signature') return [`${s.name} (${s.arg.line})`];
@@ -407,11 +410,15 @@ const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', '
   return [{ cond: `${s.name} (${(C.verb || 'Best')} in one weather or hour)`, event: `${s.name} (Now and then, double ${words(sk)[0]} for a few ${words(sk)[1]})`, quality: maker ? `${s.name} (Now and then a masterwork: one extra)` : `${s.name} (Now and then a fine or prize find: one or two extra)`, record: `${s.name} (Your best ${words(sk)[0]} on record)`,
     commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : C.comm === 'count' ? `${s.name} (Townsfolk give you jobs)` : `${s.name} (Townsfolk order things from you)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 spots)`,
     own: sk === 'beastmastery' ? `${s.name} (Your own beast: chance of double XP +10%)` : maker ? `${s.name} (Your own pick: chance of a masterwork ×2)` : `${s.name} (Your own spot: chance of finding a rare ×2)` }[k]].filter(Boolean); };
-for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of unlLine(sk, s)) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
+const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines' };
+for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of [...unlLine(sk, s), ...(s.sys ? [`${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`] : [])]) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
 
 const stepAt = (sk, kind) => (D.DEPTH[sk] || []).find(s => s.kind === kind) || null;
 const reached = (sk, kind) => { const s = stepAt(sk, kind); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthReached = reached;
+/* a skill's own system (stage 2): open once the step that carries it is reached */
+DQ.depthSys = (sk, id) => { const s = (D.DEPTH[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
+DQ.depthSysStep = (sk, id) => (D.DEPTH[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
 /* records show from the record step, or from the quality step for skills without one */
 const recordsOn = sk => stepAt(sk, 'record') ? reached(sk, 'record') : reached(sk, 'quality');
 
@@ -430,9 +437,12 @@ const RARE_TXT = { fish: 'Caught once in a very long while. It looks back at you
   thieve: 'A cameo somebody wore close for years. They have not noticed yet.', hunt: 'A trophy so fine the lodge would want it on the wall.', crop: 'Grew gold overnight. Do not eat it.', sail: 'Brought home from a long way off.', survey: 'Older than the town. Older than the hill, probably.' };
 D.DEPTH_RARE = {};
 const rareOfKey = {};
-for (const s of Object.values(SPOT)) { if (!s.rare) continue; const id = 'rare_' + s.kind + '_' + s.id; const name = RARE_NAME[s.kind](s);
+const rareFor = s => { if (!s.rare) return; const id = 'rare_' + s.kind + '_' + s.id; const name = RARE_NAME[s.kind](s);
   if (!D.ITEMS[id]) D.ITEMS[id] = { id, name, type: 'curio', ic: 'gem', col: '#f0c84a', val: 40 + s.lvl * 5, buy: 0, rare: true, desc: RARE_TXT[s.kind], depthRare: s.key };
-  D.DEPTH_RARE[id] = { item: id, spot: s.key, skill: s.skill }; rareOfKey[s.key] = id; }
+  D.DEPTH_RARE[id] = { item: id, spot: s.key, skill: s.skill }; rareOfKey[s.key] = id; };
+for (const s of Object.values(SPOT)) rareFor(s);
+/* a crop added later (stage 2's hybrids, js/depth_gather.js) gets its spot and its rare thing like the rest */
+DQ.depthAddCropSpot = c => { const key = 'crop:' + c.id; if (SPOT[key]) return; rareFor(addSpot({ key, kind: 'crop', id: c.id, skill: 'farming', name: c.name, lvl: c.lvl, item: 'crop_' + c.id, rare: true })); };
 for (const [sk, c] of Object.entries(CFG)) if (c.legend) { const L = c.legend;
   if (!D.ITEMS[L.id]) D.ITEMS[L.id] = { id: L.id, name: L.name, type: 'curio', ic: 'star', col: '#c8a0ff', val: 2500, buy: 0, rare: true, desc: L.text, depthLegend: sk };
   D.DEPTH_RARE[L.id] = { item: L.id, spot: null, skill: sk, legend: true }; }
@@ -462,8 +472,8 @@ DQ.depthCondOn = condOn;
 const ownHere = key => { const sk = skillOfKey(key); return !!key && reached(sk, 'own') && Z().own[sk] === key; };
 DQ.depthOwnHere = ownHere;
 /* the extra double chance the depth layers give at a spot */
-const depthDbl = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.dbl : 0) + (condOn(key) ? .15 : 0) + (ownHere(key) ? .10 : 0); };
-const rareMult = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.rare : 1) * (condOn(key) ? 3 : 1) * (ownHere(key) ? 2 : 1); };
+const depthDbl = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.dbl : 0) + (condOn(key) ? .15 : 0) + (ownHere(key) ? .10 : 0) + (DQ.depthDblExtra ? DQ.depthDblExtra(sk, key) : 0); };
+const rareMult = (sk, key) => { const m = DQ.depthMethod(sk); return (methodLive(sk, m) ? m.rare : 1) * (condOn(key) ? 3 : 1) * (ownHere(key) ? 2 : 1) * (DQ.depthRareExtra ? DQ.depthRareExtra(sk, key) : 1); };
 DQ.depthDbl = depthDbl; DQ.depthRareMult = rareMult;
 const curKey = () => (DQ.act ? DQ.depthKey(DQ.act) : null);
 let harvestKey = null, paying = false, planting = false;
@@ -554,16 +564,18 @@ const startEvent = (sk, key) => { const c = CFG[sk] || {}, names = c.events || [
   if (DQ.emit && !silent()) DQ.emit('depthevent', Z().event); };
 DQ.depthStartEvent = startEvent;
 const best = key => { const b = Z().best; return b[key] || (b[key] = { fine: 0, prize: 0, first: 0 }); };
+/* fish, logs, ore and crops keep their grade (js/depth_gather.js): a graded pool per item that makes better pieces */
+const GRADED = new Set(['fish', 'wood', 'mine', 'crop']);
 const quality = (sk, key, y, r) => {
   const kind = key.slice(0, key.indexOf(':'));
   if (kind === 'recipe') { if (!reached(sk, 'quality')) return; const rc = D.RECIPES[key.slice(7)]; if (!rc || rc.once) return;
-    if (chance(D.DEPTH_MASTER * rareMult(sk, key))) { const [id] = y.items[0]; give(id, rc.out[id] || 1);
+    if (chance(D.DEPTH_MASTER * rareMult(sk, key) + (DQ.depthGradeBonus ? DQ.depthGradeBonus() : 0))) { const [id] = y.items[0]; give(id, rc.out[id] || 1);
       const b = best(key); b.master = (b.master || 0) + 1; if (!b.first) b.first = Date.now(); say(`Masterwork! One extra ${(rc.out[id] || 1) > 1 ? 'batch of ' : ''}${nm(id).toLowerCase()}.`); }
     return; }
   if (!reached(sk, 'quality')) return;
   const main = (y.items && y.items[0]) ? y.items[0][0] : null, [fineW, prizeW] = gradeWords(sk); let grade = 0;
-  if (chance(D.DEPTH_PRIZE)) { grade = 2; if (main) give(main, 2); else if (y.coins) coins(y.coins * 2); xp(sk, (r ? r.xp : 0) * .5); const b = best(key); b.prize++; if (!b.first) b.first = Date.now(); say(`A ${prizeW} ${main ? nm(main).toLowerCase() : 'lift'}! Two extra.`); }
-  else if (chance(D.DEPTH_FINE / (1 - D.DEPTH_PRIZE))) { grade = 1; if (main) give(main, 1); else if (y.coins) coins(y.coins); best(key).fine++; }
+  if (chance(D.DEPTH_PRIZE)) { grade = 2; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 2); if (main) give(main, 2); else if (y.coins) coins(y.coins * 2); xp(sk, (r ? r.xp : 0) * .5); const b = best(key); b.prize++; if (!b.first) b.first = Date.now(); say(`A ${prizeW} ${main ? nm(main).toLowerCase() : 'lift'}! Two extra.`); }
+  else if (chance(D.DEPTH_FINE / (1 - D.DEPTH_PRIZE))) { grade = 1; if (main && DQ.depthGradeAdd && GRADED.has(kind)) DQ.depthGradeAdd(main, 1); if (main) give(main, 1); else if (y.coins) coins(y.coins); best(key).fine++; }
   /* a fish or a vegetable has a size: every one is weighed, and your heaviest is kept */
   if (kind === 'fish' || kind === 'crop') { const sp = SPOT[key], base = kind === 'fish' ? .03 * Math.pow(1.1, sp.lvl) : .15 * Math.pow(1.035, sp.lvl), kg = base * (DQ.rnd ? DQ.rnd(70, 130) : 100) / 100 * (grade === 2 ? 2.2 : grade === 1 ? 1.5 : 1), b = best(key);
     if (!(b.kg >= kg)) { const was = b.kg; b.kg = Math.round(kg * 1000) / 1000; if (was) say(`A new best ${nm(sp.item).toLowerCase()}: ${kgTxt(kg)}.`); } }
@@ -772,7 +784,7 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
   return bits.join(''); };
 /* the next mechanic within reach, as a dim slot (methods have theirs in the method row) */
 const SOON_ICON = { cond: 'sun', event: 'star', quality: 'trophy', record: 'trophy', commission: 'quest', legend: 'star', byproduct: 'bag', own: 'pin' };
-const soonHtml = sk => { const x = nextStep(sk); if (!x || x.kind === 'method') return ''; return `<span class="dp-chip dp-soon" data-tip="${esc(lockTip(sk, x))}" aria-label="Something new at level ${x.lvl}">${x.kind === 'cond' ? condImg('cloud') : ico(SOON_ICON[x.kind] || 'star')}${ico('lock', 'dp-lk')}<b>Lv ${x.lvl}</b></span>`; };
+const soonHtml = sk => { const x = nextStep(sk); if (!x || x.kind === 'method' || (x.sys && x.sys.card)) return ''; return `<span class="dp-chip dp-soon" data-tip="${esc(lockTip(sk, x))}" aria-label="Something new at level ${x.lvl}">${x.kind === 'cond' ? condImg('cloud') : ico(SOON_ICON[x.kind] || 'star')}${ico('lock', 'dp-lk')}<b>Lv ${x.lvl}</b></span>`; };
 /* an order: who, what, how many, the pay, Deliver */
 const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = DQ.depthOrder(sk);
   if (!o) { const kill = (CFG[sk] || {}).comm === 'kill', why = !met().length ? 'Meet someone in town to get orders.' : kill ? 'Beat a creature in a town you can reach for bounties.' : (CFG[sk] || {}).comm === 'deliver' ? 'Make or find something people want.' : 'No order just now.';

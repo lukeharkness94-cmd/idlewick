@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
       for (const rec of Object.values(D.RECIPES)) for (const k of Object.keys(rec.in || {})) used.add(k);
       /* the tables that take items from the player (costs, deliveries, requirements, lures, bait, tools a skill spends);
          drop tables, shops and gathering spots are sources, not uses */
-      const USES = ['ROOMS', 'FURN', 'BUILD', 'PROJECTS', 'QUESTS', 'QM', 'WINGS', 'CAPTURE_TOOLS', 'CAPTURE_BAIT', 'FIELD_TRAPS', 'BEAST_TRAPS', 'HUNT_LURE', 'HUNT_LURES', 'BOATS', 'MASTERY_GUILDS', 'SMITH_GEAR', 'TOOL_UPGRADES', 'SKILL_COMMISSIONS', 'DEPTH_RARE'];
+      const USES = ['ROOMS', 'FURN', 'BUILD', 'PROJECTS', 'QUESTS', 'QM', 'WINGS', 'CAPTURE_TOOLS', 'CAPTURE_BAIT', 'FIELD_TRAPS', 'BEAST_TRAPS', 'HUNT_LURE', 'HUNT_LURES', 'BOATS', 'MASTERY_GUILDS', 'SMITH_GEAR', 'TOOL_UPGRADES', 'SKILL_COMMISSIONS', 'DEPTH_RARE', 'DEPTH_USES'];
       const seen = new Set(), walk = (o, depth) => { if (!o || depth > 7 || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
         for (const [k, v] of Object.entries(o)) { if (D.ITEMS[k] && typeof v === 'number') used.add(k); if (typeof v === 'string' && D.ITEMS[v]) used.add(v); walk(v, depth + 1); } };
       for (const k of USES) walk(D[k], 0);
