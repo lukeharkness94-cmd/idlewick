@@ -43841,7 +43841,7 @@ Q.startQuest = id => {
   Q.applyOpeningRoute(); return start(id);
 };
 UI.DO.openingpick = id => {
-  if (!routes[id] || S().q.first_steps || Q.forecasting) return;
+  if (!Object.hasOwn(routes,id) || S().q.first_steps || Q.forecasting) return;
   const before = JSON.parse(JSON.stringify(S()));
   (S().choices ||= {}).openingPriority = id;
   S().unlocked.cooking = true;
@@ -44061,7 +44061,7 @@ const apply = () => {
 const start = Q.startQuest;
 Q.startQuest = id => {
   apply();
-  const config = configs[id];
+  const config = Object.hasOwn(configs,id) ? configs[id] : null;
   if (!config || S().q[id] || S().choices?.['route:' + id]) return start(id);
   if (Q.forecasting || Q.sim?.on) return;
   const body = `<div class="muse-side-choice" data-quest="${id}"><p>${Q.esc(config.text)}</p><p>Completing either approach teaches a recipe you keep.</p><div class="muse-choices">${Object.entries(config.routes).map(([key,r]) => {
@@ -44074,7 +44074,7 @@ Q.startQuest = id => {
   },60000);
 };
 UI.DO.sidestorypick = (id,key) => {
-  const route = configs[id]?.routes[key]; if (!route || S().q[id] || Q.forecasting || Q.questPreparation({...D.QM[id],obj:route.obj}).length) return;
+  const route = configs[id]?.routes?.[key]; if (!route || S().q[id] || Q.forecasting || Q.questPreparation({...D.QM[id],obj:route.obj}).length) return;
   const before = JSON.parse(JSON.stringify(S()));
   (S().choices ||= {})['route:' + id] = key;
   apply(); start(id);
@@ -44130,7 +44130,7 @@ for (const [town,[title,text,result]] of Object.entries(occasions)) {
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
 Q.projectLabourOffer = id => {
-  const p = D.PROJECTS[id];
+  const p = Object.hasOwn(D.PROJECTS,id) ? D.PROJECTS[id] : null;
   if (!p || p.relic || S().projects[id] || S().projectLabour?.[id]) return null;
   const material = Object.keys(p.cost).find(k => /^(log_|plank_)/.test(k));
   if (!material) return null;

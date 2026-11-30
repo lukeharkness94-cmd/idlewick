@@ -2,7 +2,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
 Q.projectLabourOffer = id => {
-  const p = D.PROJECTS[id];
+  const p = Object.hasOwn(D.PROJECTS,id) ? D.PROJECTS[id] : null;
   if (!p || p.relic || S().projects[id] || S().projectLabour?.[id]) return null;
   const material = Object.keys(p.cost).find(k => /^(log_|plank_)/.test(k));
   if (!material) return null;

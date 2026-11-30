@@ -38,7 +38,7 @@ const apply = () => {
 const start = Q.startQuest;
 Q.startQuest = id => {
   apply();
-  const config = configs[id];
+  const config = Object.hasOwn(configs,id) ? configs[id] : null;
   if (!config || S().q[id] || S().choices?.['route:' + id]) return start(id);
   if (Q.forecasting || Q.sim?.on) return;
   const body = `<div class="muse-side-choice" data-quest="${id}"><p>${Q.esc(config.text)}</p><p>Completing either approach teaches a recipe you keep.</p><div class="muse-choices">${Object.entries(config.routes).map(([key,r]) => {
@@ -51,7 +51,7 @@ Q.startQuest = id => {
   },60000);
 };
 UI.DO.sidestorypick = (id,key) => {
-  const route = configs[id]?.routes[key]; if (!route || S().q[id] || Q.forecasting || Q.questPreparation({...D.QM[id],obj:route.obj}).length) return;
+  const route = configs[id]?.routes?.[key]; if (!route || S().q[id] || Q.forecasting || Q.questPreparation({...D.QM[id],obj:route.obj}).length) return;
   const before = JSON.parse(JSON.stringify(S()));
   (S().choices ||= {})['route:' + id] = key;
   apply(); start(id);

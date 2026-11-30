@@ -27,7 +27,7 @@ Q.startQuest = id => {
   Q.applyOpeningRoute(); return start(id);
 };
 UI.DO.openingpick = id => {
-  if (!routes[id] || S().q.first_steps || Q.forecasting) return;
+  if (!Object.hasOwn(routes,id) || S().q.first_steps || Q.forecasting) return;
   const before = JSON.parse(JSON.stringify(S()));
   (S().choices ||= {}).openingPriority = id;
   S().unlocked.cooking = true;
