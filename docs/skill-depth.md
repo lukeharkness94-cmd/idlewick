@@ -123,7 +123,7 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Bait each fish prefers | the skill's own | Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait. |
+| 10 | Bait choice | the skill's own | Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait. |
 | 20 | Weather and hour bites | weather/hour | Each fish bites best in one weather or at one hour: +15% double catch and rare finds ×3 while it does. |
 | 30 | Nets and pots | method + pots | Nets: +10% speed, +5% double catch, −20% XP, rare finds ×0.5. Fish pots: set up to three at small-fish and shellfish spots; each fills with a catch every 10 minutes, up to 6, while you are away too. |
 | 40 | Sizes and records | quality | Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Good-sized and specimen fish are kept apart and make better dishes. Your bests are kept per spot. |
@@ -145,7 +145,7 @@ treasure, a fossil.
 | 50 | Tapping: resin and sap | by-product | Trees from level 50: 5% a log for resin (Enchanting) or sap (Herbalism). |
 | 60 | Weather and windfall | weather/hour | Each tree cuts cleanest in one weather or at one hour: +15% double logs and rare finds ×3 then. |
 | 70 | Commissions | commission | Orders for logs from people you know. |
-| 80 | Old growth and ancient trees | method + long goal | Old-growth felling: −20% speed, +20% XP, rare finds ×2. Your best tree has an ancient one: every swing there notches it, and felling it after a few hours’ work gives a big haul, an heirloom the first time, and a bigger one grows back. |
+| 80 | Old-growth felling (and ancient trees) | method + long goal | Old-growth felling: −20% speed, +20% XP, rare finds ×2. Your best tree has an ancient one: every swing there notches it, and felling it after a few hours’ work gives a big haul, an heirloom the first time, and a bigger one grows back. |
 | 90 | Heartwood | legend | Felling old growth in a tree’s own weather or hour: 1 in 5,000 for a legendary find. |
 | 99 | Your own grove | own spot | Make one tree yours: rare finds ×2 and +10% double logs there. |
 
@@ -160,7 +160,7 @@ treasure, a fossil.
 | 50 | Shoring | method | Shoring: speed +20%, but 5% of swings the shoring gives way and clearing the rubble costs three swings’ time. |
 | 60 | Blasting | method | Blasting: −5% speed, +12% double ore, −20% XP, rare finds ×0.5. |
 | 70 | Commissions | commission | Orders for ore from people you know. |
-| 80 | Deep shafts and ore dust | by-product + long goal | Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. Your best rock has a deep shaft under it: every swing there digs it deeper, and breaking through after a few hours’ work gives a big haul, an heirloom the first time, and a deeper one opens. |
+| 80 | Ore dust (and deep shafts) | by-product + long goal | Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. Your best rock has a deep shaft under it: every swing there digs it deeper, and breaking through after a few hours’ work gives a big haul, an heirloom the first time, and a deeper one opens. |
 | 90 | Meteorites | legend | Prospecting at a rock’s own hour: 1 in 5,000 for a legendary find. |
 | 99 | Your own mine | own spot | Make one rock yours: rare finds ×2 and +10% double ore there. |
 
@@ -171,10 +171,10 @@ treasure, a fossil.
 | 10 | Mark alertness | the skill's own | Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another. |
 | 20 | Night shift and patrols | weather/hour | Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3. |
 | 30 | Tool choice | method | Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3. |
-| 40 | Busy markets and notoriety | spot event + notoriety | A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off. |
-| 50 | Clean lifts and the fence | quality + fence | A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark. Now and then a lift turns up stolen goods, which only a fence you know will buy. |
+| 40 | Busy markets (and notoriety) | spot event + notoriety | A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off. |
+| 50 | Clean lifts (and the fence) | quality + fence | A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark. Now and then a lift turns up stolen goods, which only a fence you know will buy. |
 | 60 | Distractions | method | Distraction: +15% speed, −15% XP, rare finds ×0.7. |
-| 70 | Guild jobs and heists | commission + heists | A job from someone you know: a number of clean lifts, paid in coins and XP. Heists: plan a job on a town, case it with lifts there, gather the kit, then run it on one roll you can see; a big haul if it works, a wanted poster if not. |
+| 70 | Guild jobs (and heists) | commission + heists | A job from someone you know: a number of clean lifts, paid in coins and XP. Heists: plan a job on a town, case it with lifts there, gather the kit, then run it on one roll you can see; a big haul if it works, a wanted poster if not. |
 | 80 | Disguises | method | Disguises: −15% speed, +20% XP, rare finds ×1.8. |
 | 90 | Grand heist | legend | In disguise, at a mark’s own weather or hour: 1 in 5,000 for a legendary find. |
 | 99 | Your hideout | own spot | Make one mark yours: rare finds ×2 and +10% chance of the coins twice there. |
@@ -187,8 +187,8 @@ treasure, a fossil.
 | 20 | Rain and sun | weather/hour | Each crop harvests best in one weather or at one hour: +15% double harvest and rare finds ×3 then. |
 | 30 | Crop rotation | method | Crop rotation: +6% double harvest, −10% XP. |
 | 40 | Prize crops | quality | A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Fine and prize crops are kept apart and make better dishes and brews. |
-| 50 | Bumper rows and cross-breeding | spot event + crosses | A bumper row: double harvests for the next few and a small gift. Two different crops grown side by side can cross: harvesting one now and then gives a seed of something new. |
-| 60 | Show records and livestock lines | records + lines | Your fine and prize harvests are kept per crop. Your animals raise young that carry the line on, with a trait passed down the generations. |
+| 50 | Bumper rows (and cross-breeding) | spot event + crosses | A bumper row: double harvests for the next few and a small gift. Two different crops grown side by side can cross: harvesting one now and then gives a seed of something new. |
+| 60 | Show records (and livestock lines) | records + lines | Your fine and prize harvests are kept per crop. Your animals raise young that carry the line on, with a trait passed down the generations. |
 | 70 | Market orders | commission | Orders for crops from people you know. |
 | 80 | Glass cloches | method | Glass cloches: crops grow 15% faster, −15% XP, rare finds ×0.6. |
 | 90 | Heirloom seeds | legend | With crop rotation, harvesting a crop in its own weather or hour: 1 in 5,000 for a legendary find. |
