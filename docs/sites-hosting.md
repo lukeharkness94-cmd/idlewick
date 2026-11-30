@@ -1,6 +1,6 @@
 # Idlewick on Sites
 
-The existing owner-private Site is https://idlewick.validonyx1.chatgpt.site
+The existing owner-private Site is https://idlewick.lukeharkness94.chatgpt.site
 Project ID: `appgprj_6ae8f0c47e2481918dc4dabcd2bf4e1c`.
 
 GitHub main remains the canonical source. Sites hosts the generated standalone game, with no server or runtime
@@ -18,3 +18,11 @@ After the required game checks pass and the source is pushed:
 
 Never commit a Site credential, personal save or browser profile. The source and downloadable `Play Idlewick.html`
 remain available in GitHub independently of the hosting provider.
+
+## Published 30 November 2026
+
+Version 2 deployed successfully at 16:29 UTC. The Site mirror commit is
+`a1d21106fe4c52327ecb269b4a1d35e47d8467db`, built from GitHub commit
+`4ad26fb8c49aaad5a79d5b1d5d2d3e525b9c8ca3`. Sites returned the current personal URL above,
+replacing the older workspace address in its publication result. Export/import an existing browser save if needed.
+The full game regression run is still in progress; publication is owner-private and does not mean main is merged.
