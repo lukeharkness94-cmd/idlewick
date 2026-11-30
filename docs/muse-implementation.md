@@ -44,3 +44,9 @@ The opening job choice now closes its dialog before accepting First Steps, so th
 can queue and appear normally. The conversation test passed with keyboard controls and reduced motion.
 The salvage offer now shares the Town Projects action row. Its timber amount and coin price remain visible.
 The full Mossbarrow test state fits at 1920×1080 without scrolling, and `ui-fit.cjs` passed after the change.
+
+The full 128-file run recorded 90 first-pass successes and 32 successes on retry. Six remaining checks passed
+in targeted follow-up runs after corrections to quest-choice forwarding, the opening conversation handover,
+project layout and two test expectations. The sound test now controls the debounce timing rather than relying
+on rendering speed. The companion effects test verifies that Soft Paws still protects attended thieving and
+is not spent on safe unattended failures. All 128 checks have passing results across these runs.
