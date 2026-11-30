@@ -8,7 +8,7 @@ const GT = () => S().gameTime || 0;
 DQ.pace = () => D.PACE[(DQ.act && DQ.act.pace) || 'steady'];
 DQ.riskFail = p => clamp(1 - (1 - p) * DQ.pace().risk, .05, .99);   // success chance after pace
 DQ.buffs = () => (S().buffs || []).filter(b => b.until > GT());
-DQ.buffMult = type => DQ.buffs().filter(b => b.type === type).reduce((a, b) => a * b.mult, 1);
+DQ.buffMult = type => DQ.buffs().reduce((a, b) => a * (b.type === type ? b.mult : b.effects?.[type] ?? 1), 1);
 
 /* ---------- Abilities and weaknesses ---------- */
 DQ.abilSlots = () => DQ.combatLvl() >= 70 ? 4 : DQ.combatLvl() >= 40 ? 3 : 2;
@@ -250,7 +250,7 @@ DQ.prepAdvice = (monId, fc) => {
   /* potions and enchantments: offered only for a boss you are likely to struggle with (or have no forecast for yet) */
   const struggling = m.boss && (!fc || fc.winRate < .8);
   if (struggling) {
-    const active = t => DQ.buffs().some(b => b.type === t);
+    const active = t => DQ.buffs().some(b => b.type === t || b.effects?.[t] != null);
     if (DQ.have('potion_might') && !active('weak')) out.push({ key: 'potion', title: 'Drink a Potion of Might before the fight', text: 'You hit 15% harder for 20 minutes. You have ' + DQ.have('potion_might') + '.', action: 'go', a: 'character' });
     else if (!DQ.have('potion_might') && DQ.skillUnlocked('herbalism') && DQ.techDone && DQ.techDone('warbrew')) { const r = D.POTION_RECIPES.find(x => x.id === 'potion_might'), ok = Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n) && S().coins >= r.coins; out.push({ key: 'potion', title: ok ? 'Brew a Potion of Might' : 'Gather for a Potion of Might', text: `+15% damage for 20 minutes. ${Object.entries(r.in).map(([k, n]) => `${DQ.have(k)}/${n} ${D.ITEMS[k].name.toLowerCase()}`).join(', ')}, ${fmt(r.coins)} coins.`, action: 'go', a: 'brewery' }); }
     if (DQ.have('potion_haste') && !active('slow')) out.push({ key: 'potion', title: 'Drink a Potion of Haste', text: 'You attack 15% faster for 20 minutes. You have ' + DQ.have('potion_haste') + '.', action: 'go', a: 'character' });

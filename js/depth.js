@@ -78,8 +78,20 @@ const BY = [
 ];
 for (const b of BY) if (!D.ITEMS[b.id]) D.ITEMS[b.id] = { id: b.id, name: b.name, type: 'resource', ic: 'bit', col: b.col, val: b.val, buy: 0, desc: b.desc, depthBy: b.skill };
 /* each by-product feeds another skill; levels are free ones in their category (unique-levels rule) */
-const freeLvl = (skill, tab, want) => { const used = new Set(Object.values(D.RECIPES).filter(r => r.skill === skill && (r.tab || '') === tab).map(r => r.lvl)); for (let d = 0; d < 40; d++) for (const l of [want + d, want - d]) if (l >= 1 && l <= 99 && !used.has(l)) return l; return want; };
-const addRecipe = r => { if (D.RECIPES[r.id]) return; r.lvl = freeLvl(r.skill, r.tab, r.lvl); D.RECIPES[r.id] = r; if (Array.isArray(D.RECIPE_LIST)) D.RECIPE_LIST.push(r);
+const freeLvl = recipe => {
+  const recipes = D.RLIST[recipe.skill] || [];
+  const groupOf = DQ.recipeGroup || (r => ({ g: r.tab }));
+  for (let level = recipe.lvl; level <= 99; level++) {
+    const group = groupOf({ ...recipe, lvl: level });
+    if (!recipes.some(r => {
+      if (r.lvl !== level) return false;
+      const other = groupOf(r);
+      return group.g === other.g && group.s === other.s;
+    })) return level;
+  }
+  return recipe.lvl;
+};
+const addRecipe = r => { if (D.RECIPES[r.id]) return; r.lvl = freeLvl(r); D.RECIPES[r.id] = r; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(r);
   const u = D.UNL[r.skill] = D.UNL[r.skill] || {}; (u[r.lvl] = u[r.lvl] || []).includes(r.name) || u[r.lvl].push(r.name); };
 DQ.depthAddRecipe = addRecipe;
 addRecipe({ id: 'cook_pressed_bait', skill: 'cooking', tab: 'Lures', name: 'Pressed fish-oil bait', lvl: 52, xp: 70, t: 2000, in: { fish_oil: 2, tallow: 1 }, out: { fishoil_bait: 10 }, ev: 'cook', depthBy: true });
@@ -225,7 +237,7 @@ D.DEPTH = {
   cooking: [
     st(10, 'Seasoning', 'signature', 'Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often.', { id: 'seasoning', line: 'herbs for healing or pepper for learning' }),
     st(20, 'Masterwork dishes', 'quality', '1% of dishes are masterworks: one extra.'),
-    st(30, 'Slow simmer', 'method', 'Slow simmer: −15% speed, +15% XP, masterworks ×2.', 'simmer'),
+    st(30, 'Travel meals', 'method', 'Slow simmer improves the masterwork chance. Combine cooked dishes into rations for fighting or the trail.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
     st(40, 'Preserves', 'method', 'Preserving batch: −10% speed, +8% double dishes, −10% XP.', 'preserve'),
     st(50, 'Kitchen hours', 'cond', 'Each dish turns out best in one weather or at one hour: +15% double dishes and masterworks ×3 then.'),
     st(60, 'Feast days', 'event', 'A rush of orders: double dishes for a few batches and a small gift.'),
@@ -237,7 +249,7 @@ D.DEPTH = {
     st(10, 'Quality grades', 'quality', '1% of pieces are masterworks: one extra.'),
     st(20, 'Tempering', 'method', 'Careful temper: −15% speed, +10% XP, masterworks ×2.5.', 'temper'),
     st(30, 'Makers’ marks', 'record', 'Your masterworks are kept per piece.'),
-    st(40, 'Batch work', 'method', 'Batch work: +12% speed, +3% double, −15% XP, masterworks ×0.5.', 'batch'),
+    st(40, 'Shared-heat alloying', 'method', 'Batch work is available now. At level 41, cast three steel bars at once with less coal and more time.', 'batch', SYS('shared_heat', 'shared-heat steel opens at 41')),
     st(50, 'Forge hours', 'cond', 'Each piece tempers truest at one hour: +15% double and masterworks ×3 then.'),
     st(60, 'Commissions', 'commission', 'Orders for bars and pieces from people you know.'),
     st(70, 'A roaring forge', 'event', 'The fire runs hot: double pieces for a few heats and a small gift.'),
@@ -247,7 +259,7 @@ D.DEPTH = {
   crafting: [
     st(10, 'Careful stitching', 'method', 'Careful stitching: −12% speed, +10% XP, masterworks ×2.', 'careful'),
     st(20, 'Quality', 'quality', '1% of pieces are masterworks: one extra.'),
-    st(30, 'Quick work', 'method', 'Quick work: +15% speed, −15% XP, masterworks ×0.5.', 'quick'),
+    st(30, 'Jewellery sets', 'method', 'Wear a matching gem ring and amulet for a style bonus. Quick work is available for faster crafting.', 'quick', SYS('jewellery_sets', 'match a ring and amulet')),
     st(40, 'Good light', 'cond', 'Each piece works best in one weather or at one hour: +15% double and masterworks ×3 then.'),
     st(50, 'Working in sets', 'method', 'Working in sets: −8% speed, +7% double, −10% XP.', 'sets'),
     st(60, 'Commissions', 'commission', 'Orders for what you make, from people you know.'),
@@ -257,7 +269,7 @@ D.DEPTH = {
     st(99, 'Your mark', 'own', 'Pick your piece: masterworks ×2 and +10% double when you make it.')],
   carpentry: [
     st(10, 'Seasoned wood', 'method', 'Seasoned wood: −15% speed, +10% XP, masterworks ×2.', 'seasoned'),
-    st(20, 'Wood grades', 'quality', '1% of planks and builds are masterworks: one extra.'),
+    st(20, 'Shallow-water refits', 'quality', 'Refit your fleet to shorten sheltered voyages. Some planks and builds also come out as masterworks.', null, SYS('shallow_refit', 'shorten sheltered voyages')),
     st(30, 'Dry days', 'cond', 'Each job goes best in one weather or at one hour: +15% double and masterworks ×3 then.'),
     st(40, 'Rough sawing', 'method', 'Rough sawing: +15% speed, −15% XP, masterworks ×0.5.', 'rough'),
     st(50, 'Grade records', 'record', 'Your masterworks are kept per job.'),
@@ -269,7 +281,7 @@ D.DEPTH = {
   herbalism: [
     st(10, 'Cold steep', 'method', 'Cold steep: −15% speed, +10% XP, masterworks ×2.', 'cold'),
     st(20, 'Weather herbs', 'cond', 'Each blend steeps best in one weather or at one hour: +15% double and masterworks ×3 then.'),
-    st(30, 'Decoctions', 'method', 'Decoction: −10% speed, +7% double, −5% XP.', 'decoct'),
+    st(30, 'Decoctions', 'method', 'Steep a single decoction that protects field traps and helps you train companions.', 'decoct', SYS('dual_decoction', 'one brew for traps and training')),
     st(40, 'Strength from quality', 'quality', '1% of brews are masterworks: one extra.'),
     st(50, 'Distilling', 'method', 'Distilling: +15% speed, −15% XP, masterworks ×0.6.', 'distil'),
     st(60, 'Apothecary orders', 'commission', 'Orders for brews from people you know.'),
@@ -410,7 +422,7 @@ const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', '
   return [{ cond: `${s.name} (${(C.verb || 'Best')} in one weather or hour)`, event: `${s.name} (Now and then, double ${words(sk)[0]} for a few ${words(sk)[1]})`, quality: maker ? `${s.name} (Now and then a masterwork: one extra)` : `${s.name} (Now and then a fine or prize find: one or two extra)`, record: `${s.name} (Your best ${words(sk)[0]} on record)`,
     commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : C.comm === 'count' ? `${s.name} (Townsfolk give you jobs)` : `${s.name} (Townsfolk order things from you)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 spots)`,
     own: sk === 'beastmastery' ? `${s.name} (Your own beast: chance of double XP +10%)` : maker ? `${s.name} (Your own pick: chance of a masterwork ×2)` : `${s.name} (Your own spot: chance of finding a rare ×2)` }[k]].filter(Boolean); };
-const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines' };
+const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits', dual_decoction: 'Decoctions' };
 for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of [...unlLine(sk, s), ...(s.sys ? [`${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`] : [])]) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
 
 const stepAt = (sk, kind) => (D.DEPTH[sk] || []).find(s => s.kind === kind) || null;

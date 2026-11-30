@@ -111,7 +111,12 @@ DQ.addBuff = (type, mult, ms, name, text, maxMs = 3 * 60 * MIN) => {
 DQ.drink = id => {
   const it = D.ITEMS[id], d = it && it.drink; if (!d || !DQ.have(id)) return;
   if (d.heal) { if (S().hp >= DQ.maxHp()) return DQ.toast('You are already at full health', true); S().hp = Math.min(DQ.maxHp(), S().hp + Math.round(DQ.maxHp() * d.heal)); }
-  else DQ.addBuff(d.buff, d.mult, d.mins * MIN, d.name, d.text);
+  else if (d.effects) {
+    // Preparations replace others in their own group and use the same game-time clock as a potion.
+    const until = GT() + d.mins * MIN;
+    S().buffs = DQ.buffs().filter(b => b.preparation !== d.group)
+      .concat({ effects: d.effects, until, name: d.name, text: d.text, preparation: d.group });
+  } else DQ.addBuff(d.buff, d.mult, d.mins * MIN, d.name, d.text);
   DQ.take(id, 1); DQ.sfx('eat'); DQ.toast(d.heal ? 'You feel better' : `${d.name}: ${d.text}`); DQ.emit('shop');
 };
 DQ.canBrew = r => DQ.techDone(r.tech);
@@ -168,7 +173,7 @@ DQ.goals = (...a) => {
 const tipB = DQ.tips.item;
 DQ.tips.item = id => { const h = tipB(id), it = D.ITEMS[id]; return h && it && it.drink ? h.replace('<div class="dim">Worth', `<div class="ok">${esc(it.drink.text)}</div><div class="dim">Worth`) : h; };
 const detail0 = UI.detail;
-UI.detail = (id, from) => { const h = detail0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<div class="btnrow wrap">', `<div class="btnrow wrap"><button class="btn primary" data-do="drink" data-a="${id}">Drink</button>`) : h; };
+UI.detail = (id, from) => { const h = detail0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<div class="btnrow wrap">', `<div class="btnrow wrap"><button class="btn primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`) : h; };
 const sel0 = UI.selbarHtml;
-UI.selbarHtml = (id, from) => { const h = sel0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<span class="sb-b">', `<span class="sb-b"><button class="btn sm primary" data-do="drink" data-a="${id}">Drink</button>`).replace(/<span class="sb-l">[\s\S]*?<\/span><\/span>/, `<span class="sb-l"><span class="ok">${esc(it.drink.text)}</span></span></span>`) : h; };
+UI.selbarHtml = (id, from) => { const h = sel0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<span class="sb-b">', `<span class="sb-b"><button class="btn sm primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`).replace(/<span class="sb-l">[\s\S]*?<\/span><\/span>/, `<span class="sb-l"><span class="ok">${esc(it.drink.text)}</span></span></span>`) : h; };
 })();

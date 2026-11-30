@@ -85,12 +85,28 @@ with a few words and the detail in its tooltip; the long goals show a dim locked
 New items each have code-drawn art (`tests/art-pixel.cjs`) and a use (`D.DEPTH_USES` for bait, pots, the fence and
 heist kit; `tests/item-uses.cjs`). Checks: `tests/depth-2a.cjs`.
 
+## Stage 2, batch 2: making skills (30 Nov 2026)
+
+- **Cooking 30–31:** Watchman’s supper and Angler’s lunch. Each combines a cooked fish with bread and grants one
+  20-minute benefit. Only one travel meal is active at a time. Eat it from the backpack before a fight or fishing trip.
+- **Smithing 40–41:** Batch work opens at 40. At 41, Shared-heat steel makes three bars from three iron ore and four coal. Save two coal by using a
+  slower batch, or keep the ordinary single-bar recipe for a quick job.
+- **Crafting 30:** Matching gem rings and amulets bring out a gem-specific bonus, shown in the item tooltip.
+  Match the set to your build or keep mixing pieces for their separate effects.
+- **Carpentry 20:** The one-time shallow-water refit uses birch, bronze and string and cuts base voyage time by 15%
+  for every route that only requires a rowboat. It leaves deep-water routes and all boat requirements as they were.
+- **Herbalism 30:** Goodtrail decoction combines trail scent and calming draught for 20 minutes of reduced field-trap
+  breakage and stronger deliberate companion training. It uses the existing buff clock.
+- **Recipe registration:** The existing depth recipes now appear in normal skill lists as well as item routes.
+- **Approved across the ladders:** Weather and hour affect eligible work; seasons stay visual. Spot events finish
+  automatically, with an extra chance while actively attending. The small +1% ranks are scheduled to fold into
+  depth steps once the intervening five-level rewards can be checked across all skills. Existing perk rates remain
+  in this batch.
+
 ## Stage 2, still to build (stood in for by the closest generic layer)
 
-Shoring collapse risk beyond stage 1's; trails tracked over sessions; seasoning beyond stage 1's, meals, preserves
-that keep, town menus and feasts for restorations; makers' marks, alloying, reforging and named pieces; jewellery sets,
-trinket charges, heirlooms that grow; furniture bonuses, refits, wagons and lifts, ships that open routes; decoctions
-with two effects, elixirs, Herbalism potions on Herbalism levels; enchanting effects of their own, disenchanting, item
+Shoring collapse risk beyond stage 1's; trails tracked over sessions; seasoning beyond stage 1's, preserves
+that keep, town menus and feasts for restorations; makers' marks, alloying, reforging and named pieces; trinket charges, heirlooms that grow; furniture bonuses, more refits, wagons and lifts, ships that open routes; elixirs, Herbalism potions on Herbalism levels; enchanting effects of their own, disenchanting, item
 bonds; Scholarship leads, translations, lectures, treatises and legend maps; Sailing cargo between towns, island charts
 and lost islands; staged ruins, hidden paths that shorten travel; breeding and beast jobs; attack-type choices,
 stances, combos, champions and Health's own milestones (second wind, last stand, resistances). The +1% perks fold into
@@ -215,7 +231,7 @@ treasure, a fossil.
 |---|---|---|---|
 | 10 | Seasoning | the skill's own | Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often. |
 | 20 | Masterwork dishes | quality | 1% of dishes are masterworks: one extra. |
-| 30 | Slow simmer | method | Slow simmer: −15% speed, +15% XP, masterworks ×2. |
+| 30 | Slow simmer and travel meals | method + meals | Slow simmer: −15% speed, +15% XP, masterworks ×2. Prepare a meal for combat or fishing. |
 | 40 | Preserves | method | Preserving batch: −10% speed, +8% double dishes, −10% XP. |
 | 50 | Kitchen hours | weather/hour | Each dish turns out best in one weather or at one hour: +15% double dishes and masterworks ×3 then. |
 | 60 | Feast days | spot event | A rush of orders: double dishes for a few batches and a small gift. |
@@ -231,7 +247,7 @@ treasure, a fossil.
 | 10 | Quality grades | quality | 1% of pieces are masterworks: one extra. |
 | 20 | Tempering | method | Careful temper: −15% speed, +10% XP, masterworks ×2.5. |
 | 30 | Makers’ marks | records | Your masterworks are kept per piece. |
-| 40 | Batch work | method | Batch work: +12% speed, +3% double, −15% XP, masterworks ×0.5. |
+| 40 | Shared-heat alloying | method + smelting | Batch work: +12% speed, +3% double, −15% XP, masterworks ×0.5. At 41, shared-heat steel casts three bars with less coal. |
 | 50 | Forge hours | weather/hour | Each piece tempers truest at one hour: +15% double and masterworks ×3 then. |
 | 60 | Commissions | commission | Orders for bars and pieces from people you know. |
 | 70 | A roaring forge | spot event | The fire runs hot: double pieces for a few heats and a small gift. |
@@ -245,7 +261,7 @@ treasure, a fossil.
 |---|---|---|---|
 | 10 | Careful stitching | method | Careful stitching: −12% speed, +10% XP, masterworks ×2. |
 | 20 | Quality | quality | 1% of pieces are masterworks: one extra. |
-| 30 | Quick work | method | Quick work: +15% speed, −15% XP, masterworks ×0.5. |
+| 30 | Jewellery sets | method + equipment | Quick work: +15% speed, −15% XP, masterworks ×0.5. Matching gem jewellery grants an equipment bonus. |
 | 40 | Good light | weather/hour | Each piece works best in one weather or at one hour: +15% double and masterworks ×3 then. |
 | 50 | Working in sets | method | Working in sets: −8% speed, +7% double, −10% XP. |
 | 60 | Commissions | commission | Orders for what you make, from people you know. |
@@ -259,7 +275,7 @@ treasure, a fossil.
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
 | 10 | Seasoned wood | method | Seasoned wood: −15% speed, +10% XP, masterworks ×2. |
-| 20 | Wood grades | quality | 1% of planks and builds are masterworks: one extra. |
+| 20 | Wood grades and shallow-water refits | quality + refit | 1% of planks and builds are masterworks. Refit the fleet for shorter rowboat routes. |
 | 30 | Dry days | weather/hour | Each job goes best in one weather or at one hour: +15% double and masterworks ×3 then. |
 | 40 | Rough sawing | method | Rough sawing: +15% speed, −15% XP, masterworks ×0.5. |
 | 50 | Grade records | records | Your masterworks are kept per job. |
@@ -275,7 +291,7 @@ treasure, a fossil.
 |---|---|---|---|
 | 10 | Cold steep | method | Cold steep: −15% speed, +10% XP, masterworks ×2. |
 | 20 | Weather herbs | weather/hour | Each blend steeps best in one weather or at one hour: +15% double and masterworks ×3 then. |
-| 30 | Decoctions | method | Decoction: −10% speed, +7% double, −5% XP. |
+| 30 | Decoctions | method | Decoction: −10% speed, +7% double, −5% XP. Brew Goodtrail to protect traps and help companions learn. |
 | 40 | Strength from quality | quality | 1% of brews are masterworks: one extra. |
 | 50 | Distilling | method | Distilling: +15% speed, −15% XP, masterworks ×0.6. |
 | 60 | Apothecary orders | commission | Orders for brews from people you know. |

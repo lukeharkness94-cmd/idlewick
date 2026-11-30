@@ -20701,7 +20701,7 @@ const GT = () => S().gameTime || 0;
 DQ.pace = () => D.PACE[(DQ.act && DQ.act.pace) || 'steady'];
 DQ.riskFail = p => clamp(1 - (1 - p) * DQ.pace().risk, .05, .99);   // success chance after pace
 DQ.buffs = () => (S().buffs || []).filter(b => b.until > GT());
-DQ.buffMult = type => DQ.buffs().filter(b => b.type === type).reduce((a, b) => a * b.mult, 1);
+DQ.buffMult = type => DQ.buffs().reduce((a, b) => a * (b.type === type ? b.mult : b.effects?.[type] ?? 1), 1);
 
 /* ---------- Abilities and weaknesses ---------- */
 DQ.abilSlots = () => DQ.combatLvl() >= 70 ? 4 : DQ.combatLvl() >= 40 ? 3 : 2;
@@ -20943,7 +20943,7 @@ DQ.prepAdvice = (monId, fc) => {
   /* potions and enchantments: offered only for a boss you are likely to struggle with (or have no forecast for yet) */
   const struggling = m.boss && (!fc || fc.winRate < .8);
   if (struggling) {
-    const active = t => DQ.buffs().some(b => b.type === t);
+    const active = t => DQ.buffs().some(b => b.type === t || b.effects?.[t] != null);
     if (DQ.have('potion_might') && !active('weak')) out.push({ key: 'potion', title: 'Drink a Potion of Might before the fight', text: 'You hit 15% harder for 20 minutes. You have ' + DQ.have('potion_might') + '.', action: 'go', a: 'character' });
     else if (!DQ.have('potion_might') && DQ.skillUnlocked('herbalism') && DQ.techDone && DQ.techDone('warbrew')) { const r = D.POTION_RECIPES.find(x => x.id === 'potion_might'), ok = Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n) && S().coins >= r.coins; out.push({ key: 'potion', title: ok ? 'Brew a Potion of Might' : 'Gather for a Potion of Might', text: `+15% damage for 20 minutes. ${Object.entries(r.in).map(([k, n]) => `${DQ.have(k)}/${n} ${D.ITEMS[k].name.toLowerCase()}`).join(', ')}, ${fmt(r.coins)} coins.`, action: 'go', a: 'brewery' }); }
     if (DQ.have('potion_haste') && !active('slow')) out.push({ key: 'potion', title: 'Drink a Potion of Haste', text: 'You attack 15% faster for 20 minutes. You have ' + DQ.have('potion_haste') + '.', action: 'go', a: 'character' });
@@ -21816,7 +21816,7 @@ DQ.recipeGroup = r => {
   if(r.skill==='crafting'){ if(r.tab==='Tools')return {g:'Tools'}; if(it.charm)return {g:'Charms'}; if(r.tab==='Jewellery')return {g:'Jewellery'}; if(r.tab==='Arrows')return {g:'Arrows'};
     if(it.slot&&HIDE[m]&&it.slot!=='weapon')return {g:'Armour',s:HIDE[m]}; if(r.tab==='Bows')return {g:'Wood',s:'Bows'}; if(r.tab==='Staves')return {g:'Wood',s:'Staves'}; if(r.tab==='Shields'||it.wood)return {g:'Wood',s:'Shields'}; return {g:'Basics'}; }
   /* the hunting ground's meat, its lures and Beastmastery's capture bait have their own categories (28 Nov 2026) */
-  if(r.skill==='cooking'){ if(it.dish)return {g:'Fish suppers'}; if(r.tab==='Farmhouse')return {g:'Farmhouse'}; if(it.lure)return {g:'Lures'}; if(it.bait)return {g:'Bait'}; if((D.ITEMS[Object.keys(r.in)[0]]||{}).hunt)return {g:'Game'}; const b=r.lvl<=25?'Level 1–25':r.lvl<=50?'Level 26–50':r.lvl<=75?'Level 51–75':'Level 76–99'; return {g:'Fish',s:b}; }
+  if(r.skill==='cooking'){ if(it.dish)return {g:'Fish suppers'}; if(r.tab==='Farmhouse'||r.tab==='Travel meals')return {g:r.tab}; if(it.lure)return {g:'Lures'}; if(it.bait||r.tab==='Fishing bait')return {g:'Bait'}; if((D.ITEMS[Object.keys(r.in)[0]]||{}).hunt)return {g:'Game'}; const b=r.lvl<=25?'Level 1–25':r.lvl<=50?'Level 26–50':r.lvl<=75?'Level 51–75':'Level 76–99'; return {g:'Fish',s:b}; }
   return {g:r.tab||'All'};
 };
 UI.V.recipes = sk => {
@@ -21824,7 +21824,7 @@ UI.V.recipes = sk => {
      make (armour by hide, wood by bows / staves / shields). Each chip says how many are ready, or the level it opens at. */
   /* every list in level order, so new additions never trail at the end */
   const openRecipe=r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)?1:0; /* unlocked before locked, then by level (owner, 26 Nov) */
-  const list=D.RLIST[sk].filter(r=>!DQ.recipeShown||DQ.recipeShown(r)).sort((a,b)=>(openRecipe(b)-openRecipe(a))||a.lvl-b.lvl||a.name.localeCompare(b.name)),grp=r=>DQ.recipeGroup(r),order=['Fish','Fish suppers','Game','Farmhouse','Lures','Bait','Smelting','Bronze','Iron','Steel','Mithril','Adamant','Runite','Astral','Basics','Armour','Wood','Arrows','Jewellery','Charms','Tools','Discovered recipes'],groups=[...new Set(list.map(r=>grp(r).g))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
+  const list=D.RLIST[sk].filter(r=>!DQ.recipeShown||DQ.recipeShown(r)).sort((a,b)=>(openRecipe(b)-openRecipe(a))||a.lvl-b.lvl||a.name.localeCompare(b.name)),grp=r=>DQ.recipeGroup(r),order=['Fish','Fish suppers','Game','Farmhouse','Travel meals','Lures','Bait','Smelting','Bronze','Iron','Steel','Mithril','Adamant','Runite','Astral','Basics','Armour','Wood','Arrows','Jewellery','Charms','Tools','Discovered recipes'],groups=[...new Set(list.map(r=>grp(r).g))].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
   const g=UI.tab[sk]=groups.includes(UI.tab[sk])?UI.tab[sk]:(groups.find(x=>list.some(r=>grp(r).g===x&&DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)))||groups[0]);
   const subs=[...new Set(list.filter(r=>grp(r).g===g).map(r=>grp(r).s).filter(Boolean))],sub=UI.tab[sk+'sub']=subs.includes(UI.tab[sk+'sub'])?UI.tab[sk+'sub']:subs[0],only=UI.tab[sk+'ready'];
   const inG=(r,x,y)=>grp(r).g===x&&(!y||grp(r).s===y),chip=(x,y,on,act,b)=>{const rs=list.filter(r=>inG(r,x,y)),ready=rs.filter(r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)).length,min=Math.min(...rs.map(r=>r.lvl)),locked=(DQ.lvl(sk)<min&&!rs.some(r=>DQ.recipeLvlOk(r)))||rs.every(r=>!DQ.recipeDiscovered(r)&&!(r.secret&&DQ.recipeKnown(r.secret)));
@@ -23382,7 +23382,7 @@ UI.V.sailing = () => {
   const choices = D.VOYAGES.map(v => { const lvlLock = L < v.lvl, boatLock = tier < v.boat, chartLock=!!v.chart&&!DQ.itemDiscovered(v.chart);
     return { id: v.id, name: v.name, artKind: 'island', locked: lvlLock||chartLock, blocked: lvlLock || boatLock||chartLock, reason: [chartLock?'Complete '+D.ITEMS[v.chart].name+' in Exploration':'',lvlLock ? `Requires Sailing ${v.lvl}` : '', boatLock ? `Needs a ${boatName(v.boat).toLowerCase()} or larger` : ''].filter(Boolean).join(' · '),
       short: chartLock?'Survey chart needed':lvlLock ? `Lv ${v.lvl}` : boatLock ? boatName(v.boat) : '', caption: `Level ${v.lvl} · ${boatName(v.boat)}`, stateText: boatLock && !lvlLock ? `Needs a ${boatName(v.boat).toLowerCase()}` : '',
-      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Your largest boat: ${esc(boatName(tier))}.` : 'No boat yet.'} Carpentry builds bigger boats for farther islands.</p><p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP · ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage · ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${v.loot.map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
+      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Your largest boat: ${esc(boatName(tier))}.` : 'No boat yet.'} Carpentry builds bigger boats for farther islands.</p>${v.boat === 1 && DQ.itemDiscovered('shallow_refit') ? '<p class="sm ok">Shallow-water refit active · 15% shorter base voyage</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP · ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage · ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${v.loot.map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
   return UI.taskPanel('sailing', 'Sailing', 'sail', choices, 'Sail to');
 };
 /* one clear way to choose who comes with you: only one companion at a time gives its bonus */
@@ -25841,7 +25841,12 @@ DQ.addBuff = (type, mult, ms, name, text, maxMs = 3 * 60 * MIN) => {
 DQ.drink = id => {
   const it = D.ITEMS[id], d = it && it.drink; if (!d || !DQ.have(id)) return;
   if (d.heal) { if (S().hp >= DQ.maxHp()) return DQ.toast('You are already at full health', true); S().hp = Math.min(DQ.maxHp(), S().hp + Math.round(DQ.maxHp() * d.heal)); }
-  else DQ.addBuff(d.buff, d.mult, d.mins * MIN, d.name, d.text);
+  else if (d.effects) {
+    // Preparations replace others in their own group and use the same game-time clock as a potion.
+    const until = GT() + d.mins * MIN;
+    S().buffs = DQ.buffs().filter(b => b.preparation !== d.group)
+      .concat({ effects: d.effects, until, name: d.name, text: d.text, preparation: d.group });
+  } else DQ.addBuff(d.buff, d.mult, d.mins * MIN, d.name, d.text);
   DQ.take(id, 1); DQ.sfx('eat'); DQ.toast(d.heal ? 'You feel better' : `${d.name}: ${d.text}`); DQ.emit('shop');
 };
 DQ.canBrew = r => DQ.techDone(r.tech);
@@ -25898,9 +25903,9 @@ DQ.goals = (...a) => {
 const tipB = DQ.tips.item;
 DQ.tips.item = id => { const h = tipB(id), it = D.ITEMS[id]; return h && it && it.drink ? h.replace('<div class="dim">Worth', `<div class="ok">${esc(it.drink.text)}</div><div class="dim">Worth`) : h; };
 const detail0 = UI.detail;
-UI.detail = (id, from) => { const h = detail0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<div class="btnrow wrap">', `<div class="btnrow wrap"><button class="btn primary" data-do="drink" data-a="${id}">Drink</button>`) : h; };
+UI.detail = (id, from) => { const h = detail0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<div class="btnrow wrap">', `<div class="btnrow wrap"><button class="btn primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`) : h; };
 const sel0 = UI.selbarHtml;
-UI.selbarHtml = (id, from) => { const h = sel0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<span class="sb-b">', `<span class="sb-b"><button class="btn sm primary" data-do="drink" data-a="${id}">Drink</button>`).replace(/<span class="sb-l">[\s\S]*?<\/span><\/span>/, `<span class="sb-l"><span class="ok">${esc(it.drink.text)}</span></span></span>`) : h; };
+UI.selbarHtml = (id, from) => { const h = sel0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<span class="sb-b">', `<span class="sb-b"><button class="btn sm primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`).replace(/<span class="sb-l">[\s\S]*?<\/span><\/span>/, `<span class="sb-l"><span class="ok">${esc(it.drink.text)}</span></span></span>`) : h; };
 })();
 
 </script>
@@ -42274,8 +42279,20 @@ const BY = [
 ];
 for (const b of BY) if (!D.ITEMS[b.id]) D.ITEMS[b.id] = { id: b.id, name: b.name, type: 'resource', ic: 'bit', col: b.col, val: b.val, buy: 0, desc: b.desc, depthBy: b.skill };
 /* each by-product feeds another skill; levels are free ones in their category (unique-levels rule) */
-const freeLvl = (skill, tab, want) => { const used = new Set(Object.values(D.RECIPES).filter(r => r.skill === skill && (r.tab || '') === tab).map(r => r.lvl)); for (let d = 0; d < 40; d++) for (const l of [want + d, want - d]) if (l >= 1 && l <= 99 && !used.has(l)) return l; return want; };
-const addRecipe = r => { if (D.RECIPES[r.id]) return; r.lvl = freeLvl(r.skill, r.tab, r.lvl); D.RECIPES[r.id] = r; if (Array.isArray(D.RECIPE_LIST)) D.RECIPE_LIST.push(r);
+const freeLvl = recipe => {
+  const recipes = D.RLIST[recipe.skill] || [];
+  const groupOf = DQ.recipeGroup || (r => ({ g: r.tab }));
+  for (let level = recipe.lvl; level <= 99; level++) {
+    const group = groupOf({ ...recipe, lvl: level });
+    if (!recipes.some(r => {
+      if (r.lvl !== level) return false;
+      const other = groupOf(r);
+      return group.g === other.g && group.s === other.s;
+    })) return level;
+  }
+  return recipe.lvl;
+};
+const addRecipe = r => { if (D.RECIPES[r.id]) return; r.lvl = freeLvl(r); D.RECIPES[r.id] = r; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(r);
   const u = D.UNL[r.skill] = D.UNL[r.skill] || {}; (u[r.lvl] = u[r.lvl] || []).includes(r.name) || u[r.lvl].push(r.name); };
 DQ.depthAddRecipe = addRecipe;
 addRecipe({ id: 'cook_pressed_bait', skill: 'cooking', tab: 'Lures', name: 'Pressed fish-oil bait', lvl: 52, xp: 70, t: 2000, in: { fish_oil: 2, tallow: 1 }, out: { fishoil_bait: 10 }, ev: 'cook', depthBy: true });
@@ -42421,7 +42438,7 @@ D.DEPTH = {
   cooking: [
     st(10, 'Seasoning', 'signature', 'Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often.', { id: 'seasoning', line: 'herbs for healing or pepper for learning' }),
     st(20, 'Masterwork dishes', 'quality', '1% of dishes are masterworks: one extra.'),
-    st(30, 'Slow simmer', 'method', 'Slow simmer: −15% speed, +15% XP, masterworks ×2.', 'simmer'),
+    st(30, 'Travel meals', 'method', 'Slow simmer improves the masterwork chance. Combine cooked dishes into rations for fighting or the trail.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
     st(40, 'Preserves', 'method', 'Preserving batch: −10% speed, +8% double dishes, −10% XP.', 'preserve'),
     st(50, 'Kitchen hours', 'cond', 'Each dish turns out best in one weather or at one hour: +15% double dishes and masterworks ×3 then.'),
     st(60, 'Feast days', 'event', 'A rush of orders: double dishes for a few batches and a small gift.'),
@@ -42433,7 +42450,7 @@ D.DEPTH = {
     st(10, 'Quality grades', 'quality', '1% of pieces are masterworks: one extra.'),
     st(20, 'Tempering', 'method', 'Careful temper: −15% speed, +10% XP, masterworks ×2.5.', 'temper'),
     st(30, 'Makers’ marks', 'record', 'Your masterworks are kept per piece.'),
-    st(40, 'Batch work', 'method', 'Batch work: +12% speed, +3% double, −15% XP, masterworks ×0.5.', 'batch'),
+    st(40, 'Shared-heat alloying', 'method', 'Batch work is available now. At level 41, cast three steel bars at once with less coal and more time.', 'batch', SYS('shared_heat', 'shared-heat steel opens at 41')),
     st(50, 'Forge hours', 'cond', 'Each piece tempers truest at one hour: +15% double and masterworks ×3 then.'),
     st(60, 'Commissions', 'commission', 'Orders for bars and pieces from people you know.'),
     st(70, 'A roaring forge', 'event', 'The fire runs hot: double pieces for a few heats and a small gift.'),
@@ -42443,7 +42460,7 @@ D.DEPTH = {
   crafting: [
     st(10, 'Careful stitching', 'method', 'Careful stitching: −12% speed, +10% XP, masterworks ×2.', 'careful'),
     st(20, 'Quality', 'quality', '1% of pieces are masterworks: one extra.'),
-    st(30, 'Quick work', 'method', 'Quick work: +15% speed, −15% XP, masterworks ×0.5.', 'quick'),
+    st(30, 'Jewellery sets', 'method', 'Wear a matching gem ring and amulet for a style bonus. Quick work is available for faster crafting.', 'quick', SYS('jewellery_sets', 'match a ring and amulet')),
     st(40, 'Good light', 'cond', 'Each piece works best in one weather or at one hour: +15% double and masterworks ×3 then.'),
     st(50, 'Working in sets', 'method', 'Working in sets: −8% speed, +7% double, −10% XP.', 'sets'),
     st(60, 'Commissions', 'commission', 'Orders for what you make, from people you know.'),
@@ -42453,7 +42470,7 @@ D.DEPTH = {
     st(99, 'Your mark', 'own', 'Pick your piece: masterworks ×2 and +10% double when you make it.')],
   carpentry: [
     st(10, 'Seasoned wood', 'method', 'Seasoned wood: −15% speed, +10% XP, masterworks ×2.', 'seasoned'),
-    st(20, 'Wood grades', 'quality', '1% of planks and builds are masterworks: one extra.'),
+    st(20, 'Shallow-water refits', 'quality', 'Refit your fleet to shorten sheltered voyages. Some planks and builds also come out as masterworks.', null, SYS('shallow_refit', 'shorten sheltered voyages')),
     st(30, 'Dry days', 'cond', 'Each job goes best in one weather or at one hour: +15% double and masterworks ×3 then.'),
     st(40, 'Rough sawing', 'method', 'Rough sawing: +15% speed, −15% XP, masterworks ×0.5.', 'rough'),
     st(50, 'Grade records', 'record', 'Your masterworks are kept per job.'),
@@ -42465,7 +42482,7 @@ D.DEPTH = {
   herbalism: [
     st(10, 'Cold steep', 'method', 'Cold steep: −15% speed, +10% XP, masterworks ×2.', 'cold'),
     st(20, 'Weather herbs', 'cond', 'Each blend steeps best in one weather or at one hour: +15% double and masterworks ×3 then.'),
-    st(30, 'Decoctions', 'method', 'Decoction: −10% speed, +7% double, −5% XP.', 'decoct'),
+    st(30, 'Decoctions', 'method', 'Steep a single decoction that protects field traps and helps you train companions.', 'decoct', SYS('dual_decoction', 'one brew for traps and training')),
     st(40, 'Strength from quality', 'quality', '1% of brews are masterworks: one extra.'),
     st(50, 'Distilling', 'method', 'Distilling: +15% speed, −15% XP, masterworks ×0.6.', 'distil'),
     st(60, 'Apothecary orders', 'commission', 'Orders for brews from people you know.'),
@@ -42606,7 +42623,7 @@ const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', '
   return [{ cond: `${s.name} (${(C.verb || 'Best')} in one weather or hour)`, event: `${s.name} (Now and then, double ${words(sk)[0]} for a few ${words(sk)[1]})`, quality: maker ? `${s.name} (Now and then a masterwork: one extra)` : `${s.name} (Now and then a fine or prize find: one or two extra)`, record: `${s.name} (Your best ${words(sk)[0]} on record)`,
     commission: C.comm === 'kill' ? `${s.name} (Townsfolk pay you to beat creatures)` : C.comm === 'count' ? `${s.name} (Townsfolk give you jobs)` : `${s.name} (Townsfolk order things from you)`, legend: `${s.name} (A legendary find)`, byproduct: `${s.name} (Extra materials from level 50 spots)`,
     own: sk === 'beastmastery' ? `${s.name} (Your own beast: chance of double XP +10%)` : maker ? `${s.name} (Your own pick: chance of a masterwork ×2)` : `${s.name} (Your own spot: chance of finding a rare ×2)` }[k]].filter(Boolean); };
-const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines' };
+const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits', dual_decoction: 'Decoctions' };
 for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of [...unlLine(sk, s), ...(s.sys ? [`${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`] : [])]) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
 
 const stepAt = (sk, kind) => (D.DEPTH[sk] || []).find(s => s.kind === kind) || null;
@@ -43582,6 +43599,122 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
     cross: P(s => { const a = ramp('#c9a46a'), b = ramp('#ef8a3a'), l = ramp('#5a9a3a'); s.line(8, 14, 8, 8, l); s.ell(5, 5, 3, 2.6, a); s.ell(11, 5, 3, 2.6, b); s.line(5, 7, 8, 9, l); s.line(11, 7, 8, 9, l); s.ell(8, 12, 1.8, 1.4, ramp('#e0a83a')); }),
   });
 }
+})();
+
+</script>
+<script>
+/* Skill depth, stage 2. Cooking, Smithing, Crafting, Carpentry and Herbalism. */
+(() => {
+const Q = window.DQ, D = Q.data;
+const arts = {};
+const addItem = (item, art) => {
+  D.ITEMS[item.id] = { val: 0, buy: 0, ...item };
+  arts[item.id] = art;
+};
+const preparation = ({ id, name, color, ic, group, effects, text }, art) => {
+  addItem({ id, name, type: group === 'meal' ? 'food' : 'potion', ic, col: color, desc: text,
+    drink: { name, group, effects, mins: 20, text, verb: group === 'meal' ? 'Eat' : 'Drink' } }, art);
+};
+preparation({
+  id: 'watchman_supper', name: 'Watchman’s supper', color: '#bd8a52', ic: 'food', group: 'meal',
+  effects: { guard: .95 }, text: 'Take 5% less damage in combat for 20 minutes. Replaces your other travel meal.'
+}, (s, r) => {
+  s.ell(8, 10, 6, 4, r('#c8d2d2'));
+  s.ell(6, 7, 4, 3, r('#b4703a'));
+  s.ell(11, 8, 3, 2, r('#edba57'));
+  s.rect(7, 7, 3, 2, r('#7bac4d'));
+});
+preparation({
+  id: 'trail_lunch', name: 'Angler’s lunch', color: '#dbb85f', ic: 'food', group: 'meal',
+  effects: { mealCatch: 1.05 }, text: 'Gain 5 percentage points of extra-catch chance while Fishing for 20 minutes. Replaces your other travel meal.'
+}, (s, r) => {
+  s.poly([[1, 9], [9, 3], [14, 6], [13, 12], [3, 14]], r('#e5b35a'));
+  s.line(2, 10, 13, 8, r('#73984b'));
+  s.line(3, 12, 12, 10, r('#bc7051'));
+});
+preparation({
+  id: 'trail_decoction', name: 'Goodtrail decoction', color: '#7bab64', ic: 'bottle', group: 'decoction',
+  effects: { trapCare: .88, bondTraining: 1.15 },
+  text: 'Field traps are 12% less likely to break and deliberate companion training gives 15% more bond XP for 20 minutes.'
+}, (s, r) => {
+  const glass = r('#87ae9f');
+  s.ell(8, 10, 5, 4.5, glass);
+  s.rect(6, 3, 4, 4, glass);
+  s.rect(6, 1, 4, 2, r('#9b704c'));
+  s.ell(8, 11, 3.4, 2.4, r('#7ea349'));
+  s.line(5, 8, 5, 11, r('#d5efe3'));
+  s.fix(9, 10, '#eac760');
+});
+addItem({ id: 'shallow_refit', name: 'Shallow-water refit', type: 'tool', ic: 'hammer', col: '#a88564',
+  desc: 'A shallow keel shortens voyages that only require a rowboat by 15%. One refit covers your fleet.' }, (s, r) => {
+  s.poly([[1, 6], [14, 4], [13, 9], [7, 12], [3, 11]], r('#9d714c'));
+  s.line(2, 6, 14, 4, r('#e5bd86'));
+  s.line(5, 12, 12, 10, r('#667f8f'));
+  s.fix(4, 8, '#e9c977');
+  s.fix(11, 7, '#e9c977');
+});
+
+const recipe = (id, skill, tab, lvl, input, out, t, xp, ev, extra = {}) => {
+  const name = extra.name || D.ITEMS[Object.keys(out)[0]].name;
+  Q.depthAddRecipe({ id, skill, tab, lvl, name, in: input, out, t, xp, ev, ...extra });
+};
+recipe('cook_watchman_supper', 'cooking', 'Travel meals', 30, { herring: 1, bread: 1 },
+  { watchman_supper: 1 }, 5000, 44, 'cook', { note: D.ITEMS.watchman_supper.desc });
+recipe('cook_trail_lunch', 'cooking', 'Travel meals', 31, { sardine: 1, bread: 1 },
+  { trail_lunch: 1 }, 5000, 44, 'cook', { note: D.ITEMS.trail_lunch.desc });
+recipe('smelt_shared_heat', 'smithing', 'Bars', 40, { ore_iron: 3, ore_coal: 4 },
+  { bar_steel: 3 }, 10500, 35, 'smelt', {
+    name: 'Shared-heat steel',
+    note: 'Three steel bars use four coal instead of six. The batch spends longer in the forge than three single casts.'
+  });
+recipe('build_shallow_refit', 'carpentry', 'Boat fittings', 20, { log_birch: 8, bar_bronze: 3, string: 4 },
+  { shallow_refit: 1 }, 12000, 110, 'carve', { cross: true, once: true, note: D.ITEMS.shallow_refit.desc });
+recipe('brew_goodtrail', 'herbalism', 'Decoctions', 30, { trap_blend: 1, calming_draught: 1 },
+  { trail_decoction: 2 }, 6500, 85, 'brew', { note: D.ITEMS.trail_decoction.desc });
+
+const doubleChance = Q.dblChance;
+Q.dblChance = skill => doubleChance(skill) + (skill === 'fishing' ? Q.buffMult('mealCatch') - 1 : 0);
+
+const voyage = Q.KIND_EXT.sail;
+const voyageDuration = voyage.dur;
+voyage.dur = id => {
+  const fitted = Q.itemDiscovered('shallow_refit');
+  return Math.round(voyageDuration(id) * (fitted && D.VOYAGE[id].boat === 1 ? .85 : 1));
+};
+
+const sets = {
+  sapphire: ['mag', 3, 'Magic power +3'],
+  emerald: ['rng', 3, 'Ranged accuracy +3'],
+  ruby: ['str', 3, 'Melee power +3'],
+  diamond: ['def', 3, 'Defence +3']
+};
+const bonus = Q.bonus;
+Q.bonus = () => {
+  const b = bonus();
+  const { ring, amulet } = Q.S.equip;
+  const gem = ring?.startsWith('ring_') ? ring.slice(5) : null;
+  if (gem && amulet === 'amulet_' + gem && Object.hasOwn(sets, gem) && Q.depthSys('crafting', 'jewellery_sets')) {
+    const [stat, amount] = sets[gem];
+    b[stat] += amount;
+  }
+  return b;
+};
+const itemTip = Q.tips.item;
+Q.tips.item = id => {
+  const tip = itemTip(id);
+  const gem = /^(?:amulet|ring)_(.+)$/.exec(id)?.[1];
+  const set = gem && Object.hasOwn(sets, gem) && sets[gem];
+  return tip && set ? tip + `<div class="dp-gline">Matching ring and amulet · Crafting 30 · ${set[2]}</div>` : tip;
+};
+
+const A = Q.pixelArt, sprite = A.itemSprite, material = A.materialItem;
+A.materialItem = id => Object.hasOwn(arts, id) || material(id);
+A.itemSprite = id => {
+  if (!Object.hasOwn(arts, id)) return sprite(id);
+  const s = A.Spr(16, 16);
+  arts[id](s, A.ramp);
+  return s;
+};
 })();
 
 </script>
