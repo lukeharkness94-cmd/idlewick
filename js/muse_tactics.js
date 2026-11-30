@@ -33,5 +33,5 @@ UI.DO.settactic = id => {
   if (!Q.save()) S().settings.combatTactic = previous;
   Q.closeModal(); UI.render(false);
 };
-UI.tacticsButton = () => `<button class="btn sm" data-do="tactics" aria-label="Choose combat tactics">${Q.ico('shield')}${PRESETS[Q.combatTactic()].name}</button>`;
+UI.tacticsButton = () => `<button class="btn sm" data-do="tactics" aria-label="Choose combat tactics: ${PRESETS[Q.combatTactic()].name}" data-tip="text:Combat tactics · ${PRESETS[Q.combatTactic()].name}">${Q.ico('shield')}<span class="muse-tactic-label">${PRESETS[Q.combatTactic()].name}</span></button>`;
 })();

@@ -6798,6 +6798,7 @@ html.calm .lw-dd-list{animation:none}
 .combat-equipped h3 { display:flex;align-items:center;justify-content:space-between;gap:8px; }
 .muse-tactic { display:inline-flex;flex:none; }
 .muse-tactic .btn { margin:0;white-space:nowrap; }
+@media(min-width:861px){html.short .combat-equipped h3{justify-content:flex-start;gap:6px}html.short .muse-tactic-label{display:none}html.short .muse-tactic .btn{padding:4px;min-width:30px}}
 
 .muse-companion-row { display:flex; align-items:center; gap:12px; }
 .muse-companion-row p { margin:4px 0; }
@@ -43762,7 +43763,7 @@ UI.DO.settactic = id => {
   if (!Q.save()) S().settings.combatTactic = previous;
   Q.closeModal(); UI.render(false);
 };
-UI.tacticsButton = () => `<button class="btn sm" data-do="tactics" aria-label="Choose combat tactics">${Q.ico('shield')}${PRESETS[Q.combatTactic()].name}</button>`;
+UI.tacticsButton = () => `<button class="btn sm" data-do="tactics" aria-label="Choose combat tactics: ${PRESETS[Q.combatTactic()].name}" data-tip="text:Combat tactics · ${PRESETS[Q.combatTactic()].name}">${Q.ico('shield')}<span class="muse-tactic-label">${PRESETS[Q.combatTactic()].name}</span></button>`;
 })();
 
 </script>
