@@ -83,7 +83,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.waitForTimeout(400);
     d = await diff(() => { DQ.ui.DO.tab('characterPanel', 'equipment'); }); assert.deepEqual(d, {}, 'the tab you are on is silent');
     const qid = await p.evaluate(() => (DQ.data.QUESTS.find(q => DQ.questState(q) === 'new') || {}).id); assert.ok(qid, 'a quest to accept');
-    d = await diff(id => DQ.ui.DO.qstart(id), qid); assert.equal(d.quill, 1, 'accepting a quest scratches the quill once: ' + JSON.stringify(d)); assert.ok(!d.start, 'and the old start blip does not double it');
+    d = await diff(id => { DQ.ui.DO.qstart(id); if (id === 'first_steps') DQ.ui.DO.openingpick('kitchen'); }, qid); assert.equal(d.quill, 1, 'accepting a quest scratches the quill once: ' + JSON.stringify(d)); assert.ok(!d.start, 'and the old start blip does not double it');
     await p.evaluate(() => { DQ.S.coins = 5000; DQ.go('shop'); }); await p.waitForTimeout(400);
     const item = await p.evaluate(() => Object.keys(DQ.data.ITEMS).find(k => DQ.data.ITEMS[k].type !== 'tool' && DQ.buyPrice && DQ.buyPrice(k) > 0 && DQ.buyPrice(k) < 200 && !DQ.lockedSkillFor(k)));
     d = await diff(id => DQ.ui.DO.buy(id, 1), item); await p.waitForTimeout(200);
