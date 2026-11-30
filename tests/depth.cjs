@@ -141,7 +141,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.waitForTimeout(300);
     const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { methods: [...d.querySelectorAll('.lw-dropdown .lw-dd-opt:not(.locked) b')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: d.querySelector('.dp-rare') ? 'Rare' : '', next: DQ.ui.unlockShort({ lvl: 90, what: DQ.data.UNL.fishing[90].join(', ') }) }; });
     assert.ok(ui, 'the depth block is above the fishing choices'); assert.deepEqual(ui.methods, ['Standard', 'Live bait', 'Nets', 'Harpoon']);
-    assert.match(ui.cond, /rain|mist|snow|cloud|clear|dawn|day|dusk|night/i, 'the spot shows its weather or hour'); assert.match(ui.rare, /Rare|Golden/); assert.match(ui.next, /Legendary fish \(a legendary find\)/, 'the next mechanic is named like any unlock: ' + ui.next);
+    assert.match(ui.cond, /rain|mist|snow|cloud|clear|dawn|day|dusk|night/i, 'the spot shows its weather or hour'); assert.match(ui.rare, /Rare|Golden/); assert.match(ui.next, /Legendary fish \(A legendary find\)/, 'the next mechanic is named like any unlock: ' + ui.next);
     /* four ways of fishing: the game's dropdown (js/dropdown.js), opened by click or keyboard, never a <select> */
     await p.locator('#view .lw-dropdown .lw-dd-btn').click(); assert.equal(await p.locator('#view .lw-dd-list[role="listbox"]:visible').count(), 1);
     await p.locator('#view .lw-dd-opt[data-value="nets"]').click(); assert.equal(await p.evaluate(() => DQ.S.depth.method.fishing), 'nets');
