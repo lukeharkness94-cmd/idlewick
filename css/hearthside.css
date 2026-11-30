@@ -1934,6 +1934,7 @@ html.calm .depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)
 .dp-noto:not(.on):not(.hot) .dp-cpic{opacity:.55}
 .dp-noto.on{background:color-mix(in srgb,var(--bad) 16%,rgba(0,0,0,.2))}
 .dp-noto.hot{background:color-mix(in srgb,var(--bad) 32%,rgba(0,0,0,.2))}
+.dp-noto .dp-pips i.on{background:#e8c060}.dp-noto.hot .dp-pips i.on{background:var(--bad)}
 .dp-noto .dp-cpic,.dp-heist .dp-cpic,.dp-long .dp-cpic,.dp-cross .dp-cpic,.dp-pots .dp-cpic,.dp-bait .dp-cpic{filter:none}
 .dp-heist:not(.dp-chip){display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;padding:3px 6px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.2);font:400 var(--fs-tag) var(--f-ui);color:var(--ink)}
 .dp-heist .dp-hn{font-weight:400;color:var(--brass-hi,#f4d69e);white-space:nowrap}
@@ -1943,10 +1944,13 @@ html.calm .depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)
 .dp-arr{color:var(--mute)}
 .dp-heist .btn{min-height:30px;padding:2px 10px;font-size:var(--fs-tag)}
 .btn.dp-heistplan{white-space:nowrap}
+.dp-hp{display:inline-flex}
+html.short .dp-heist .dp-hn{display:none}
 .dp-bmark{position:absolute;top:6px;right:8px;min-width:22px;padding:0 5px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.55);color:#f2ecdc;font:400 var(--fs-tag) var(--f-ui);text-align:center;pointer-events:none}
 .dp-bmark.like{background:#b8405e;color:#fff}
 .dp-bmark.no{background:rgba(40,36,44,.75)}
-.tag.dp-line{margin-left:6px;vertical-align:middle;white-space:nowrap}
+.dp-bmark.unknown{opacity:.5}
+.pen-t .dp-line{align-self:flex-start;padding:0 6px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 30%,rgba(0,0,0,.15));font:400 var(--fs-tag) var(--f-ui);color:var(--ink);white-space:nowrap;cursor:help}
 .nt-art{position:relative}
 .dp-gpip{position:absolute;top:-4px;left:-4px;min-width:17px;padding:0 3px;border-radius:8px;background:var(--brass);color:#2a1c10;font:400 var(--fs-tag)/1.15 var(--f-count,var(--f-ui));font-style:normal;text-align:center;pointer-events:none}
 .dp-gline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;color:var(--brass)}

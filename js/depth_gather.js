@@ -322,9 +322,9 @@ UI.DO.depthfence = () => { if (DQ.depthFenceSell()) UI.render && UI.render(false
 const heistHtml = key => { if (!heistOn()) return ''; const st = DQ.depthHeistStage(), wait = DQ.depthHeistWait();
   if (st) { const h = st.h, odds = Math.round(DQ.depthHeistOdds(h) * 100), tn = D.TOWN[h.town].name;
     const s1 = `<span class="dp-hs ${st.cased >= h.case ? 'done' : 'now'}" data-tip="text:${esc(`Case the place: ${h.case} lifts at marks in ${tn}.`)}">${pic('case')}<span class="mono">${fmt(st.cased)}/${h.case}</span></span>`;
-    const s2 = `<span class="dp-hs ${st.kit ? 'done' : st.stage === 'kit' ? 'now' : ''}">${UI.needTiles ? UI.needTiles(h.kit, { compact: true }) : ''}</span>`;
+    const s2 = `<span class="dp-hs ${st.kit ? 'done' : st.stage === 'kit' ? 'now' : ''}">${UI.needTiles ? UI.needTiles(h.kit, { compact: true, noRoute: true }) : ''}</span>`;
     const s3 = `<button class="btn sm ${st.stage === 'run' ? 'primary' : ''}" data-do="depthheist" ${st.stage === 'run' ? '' : 'disabled'} data-tip="text:${esc(`One roll at ${odds}%. Success: about ${fmt(h.lvl * 60)} coins and two ledgers. Failure: the kit is lost and ${tn} puts up posters.`)}">Run the job · ${odds}%</button>`;
-    return `<div class="dp-heist" data-dpk="heist" aria-label="${esc(h.name)}">${pic('heist')}<b class="dp-hn">${esc(h.name)}</b>${s1}<span class="dp-arr" aria-hidden="true">›</span>${s2}<span class="dp-arr" aria-hidden="true">›</span>${s3}<button class="btn sm dp-new" data-do="depthheistdrop" aria-label="Call off the job" data-tip="text:Call off the job">✕</button></div>`; }
+    return `<div class="dp-heist" data-dpk="heist" aria-label="${esc(h.name)}"><span class="dp-hp" data-tip="text:${esc(`${h.name}, ${tn}`)}">${pic('heist')}</span><b class="dp-hn">${esc(h.name)}</b>${s1}<span class="dp-arr" aria-hidden="true">›</span>${s2}<span class="dp-arr" aria-hidden="true">›</span>${s3}<button class="btn sm dp-new" data-do="depthheistdrop" aria-label="Call off the job" data-tip="text:Call off the job">✕</button></div>`; }
   if (wait > 0) return `<span class="dp-chip dp-heist idle" data-dpk="heist" data-tip="text:${esc('Lying low after the last job.')}">${pic('heist')}<b>Lying low · ${dur(wait)}</b></span>`;
   const town = key && key.startsWith('thieve:') ? markTown(key.slice(7)) : null, h = town && HEIST_OF[town];
   if (!h) return '';
@@ -359,7 +359,7 @@ const baitMarks = () => { try { if (UI.view !== 'fishing' || !baitOn() || typeof
 const penLines = () => { try { if (UI.view !== 'farming' || !linesOn() || typeof document === 'undefined') return; const F = S().farm;
   for (const el of document.querySelectorAll('#view .pen[data-i]')) { const a = F.animals[+el.dataset.i]; el.querySelector('.dp-line')?.remove(); if (!a) continue; const t = a.dpTrait && D.LINE.traits[a.dpTrait], left = D.LINE.young - (a.dpCol || 0);
     const name = el.querySelector('.pen-t b'); if (!name) continue;
-    name.insertAdjacentHTML('afterend', `<span class="tag dp-line" data-tip="text:${esc(`${t ? `${t.name}: ${lc(t.text)}. ` : ''}Raises young after ${left} more ${lc(nm(D.ANIMAL[a.id].prod))}; the young carry the line on.`)}">Gen ${a.dpGen || 1}${t ? ` · ${t.name}` : ''}</span>`); } } catch (e) {} };
+    name.insertAdjacentHTML('afterend', `<span class="dp-line" data-tip="text:${esc(`${t ? `${t.name}: ${lc(t.text)}. ` : ''}Raises young after ${left} more ${lc(nm(D.ANIMAL[a.id].prod))}; the young carry the line on.`)}">Gen ${a.dpGen || 1}${t ? ` · ${t.name}` : ''}</span>`); } } catch (e) {} };
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); baitMarks(); penLines(); return r; }; }
 
 /* ================= art: drawn in code, 16 x 16 ================= */
