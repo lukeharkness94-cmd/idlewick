@@ -44,7 +44,7 @@ Q.migrateBeasts=st=>{
 const ensure=()=>{const p=S().pets;if(p.bondVersion!==1||Object.values(p.owned).some(o=>!Number.isFinite(o.bondXp)))Q.migrateBeasts(S());return p;};
 Q.petLevel=id=>{const o=S().pets.owned[id];return !o?0:Number.isFinite(o.bondXp)?Q.beastLevelFrom(o.bondXp):oldLevel(id);};
 Q.beastPassive=(id,level=Q.petLevel(id))=>{const s=Q.beastSpec(id);if(!s)return null;const lv=Math.max(1,Math.min(MAX,level)),step=D.BOND_MILESTONES.filter(n=>n<=lv).length;return {key:s.passive,value:s.base+step*D.BOND_PASSIVE_STEP,steps:step,level:lv};};
-Q.beastPassiveText=id=>{const p=D.PET[id],b=Q.beastPassive(id);if(!p||!b)return '';if(b.key==='legacy')return `${p.text||'Beast bonus'} · bond multiplier ×${(1+.25*(Math.min(5,b.level)-1)+Math.max(0,b.level-5)*.05).toFixed(2)}`;return `+${+(b.value*100).toFixed(1)}% ${({crit:'critical-hit chance',coin:'coin find',xpAll:'XP gain',boss:'damage against bosses'})[b.key]}${b.level===MAX&&b.key==='crit'?' · critical hits strike twice':''}`;};
+Q.beastPassiveText=id=>{const p=D.PET[id],b=Q.beastPassive(id);if(!p||!b)return '';if(b.key==='legacy')return `${p.text||'Beast bonus'} · ×${+(1+.25*(Math.min(5,b.level)-1)+Math.max(0,b.level-5)*.05).toFixed(2)} from your bond`;return `+${+(b.value*100).toFixed(1)}% ${({crit:'chance of a critical hit',coin:'coins found',xpAll:'XP in every skill',boss:'damage to bosses'})[b.key]}${b.level===MAX&&b.key==='crit'?' · critical hits strike twice':''}`;};
 Q.beastActive=()=>{const id=S().pets.active;return id&&D.PET[id]&&S().pets.owned[id]?id:null;};
 /* Existing signature bonuses stop their old multiplier at five, then grow gently. New species use only their one passive. */
 const fx0=Q.fx;let beastFxCache=null;

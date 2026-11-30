@@ -7,17 +7,17 @@ const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const lore = id => { const L = (D.LORE || {})[id]; return L ? (L.note || '').split('. ')[0] + '.' : ''; };
 const held = id => DQ.have(id) > 0 || ((S().bank || {})[id] || 0) > 0;
 D.WINGS = [
-  { id: 'creatures', name: 'Hall of Creatures', bonus: { xpAll: .01 }, gives: '+1% XP',
+  { id: 'creatures', name: 'Hall of Creatures', bonus: { xpAll: .01 }, gives: 'XP in every skill +1%',
     /* animals that have left the one hunting ground (26 Nov 2026) only count once you have caught one */
     entries: () => D.MONLIST.filter(m => !m.boss && !m.mini && (!DQ.animalListed || DQ.animalListed(m))).map(m => ({ key: 'c:' + m.id, name: m.name, text: lore(m.id), mon: m.id, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
-  { id: 'beasts', name: 'The Menagerie', bonus: { coin: .02 }, gives: '+2% coins',
+  { id: 'beasts', name: 'The Menagerie', bonus: { coin: .02 }, gives: 'Coins +2%',
     entries: () => (DQ.collectiblePets ? DQ.collectiblePets() : D.PETS).flatMap(p => [{ key: 'b:' + p.id, name: p.name, text: p.text, pet: p.id, have: () => !!S().pets.owned[p.id] }]
       .concat((D.BEAST_SPECIES || {})[p.id] ? [{ key: 'e:' + p.id, name: D.BEAST_SPECIES[p.id].evolution, text: `${p.name}, at Bond 10.`, pet: p.id, evolved: true, have: () => !!(S().pets.owned[p.id] && S().pets.owned[p.id].evolved) }] : [])) },
-  { id: 'relics', name: 'Relic Room', bonus: { find: .02 }, gives: '+2% lucky finds',
+  { id: 'relics', name: 'Relic Room', bonus: { find: .02 }, gives: 'Chance of a lucky find +2%',
     entries: () => Object.values(D.ITEMS).filter(it => it.type === 'relic').map(it => ({ key: 'r:' + it.id, name: it.name, text: it.desc || '', item: it.id, have: () => held(it.id) || Object.entries(D.PROJECTS || {}).some(([pid, p]) => p.relic === it.id && S().projects[pid]) })) },
-  { id: 'trophies', name: 'Trophy Hall', bonus: { dmg: .01 }, gives: '+1% damage',
+  { id: 'trophies', name: 'Trophy Hall', bonus: { dmg: .01 }, gives: 'Damage +1%',
     entries: () => D.MONLIST.filter(m => m.boss || m.mini).sort((a, b) => a.cl - b.cl).map(m => ({ key: 't:' + m.id, name: m.name, text: (m.mini && m.mini.won) || lore(m.id), mon: m.id, tower: !!m.tower, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
-  { id: 'curios', name: 'Curiosities', bonus: { speedAll: .01 }, gives: '+1% task speed',
+  { id: 'curios', name: 'Curiosities', bonus: { speedAll: .01 }, gives: 'Every task 1% faster',
     entries: () => (D.CURIOS || []).map(c => ({ key: 'x:' + c.id, name: c.name, text: c.text, ic: c.ic, have: () => !!((S().museum || {}).curios || {})[c.id] })) },
 ];
 /* things that only an event or a secret can add (js/world_events.js, js/secret_recipes.js) */

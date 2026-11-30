@@ -164,7 +164,7 @@ DQ.on('equip', () => {});
    Skill pages: a compact header, then the spots/recipes you came to use, then the "about this skill" guide. */
 UI.skillHero = (sk, extra = '') => {
   const s = D.SK[sk], l = DQ.lvl(sk);
-  const perks = D.GATHER_SKILLS.includes(sk) ? `<div class="perks"><span class="k">Perks</span>${D.PERKS.map(p => `<span class="perk ${l >= p.lvl ? 'on' : ''}" data-tip="text:${p.name} at ${s.name} ${p.lvl}: ${p.speed ? Math.round(p.speed * 100) + '% speed' : Math.round(p.dbl * 100) + '% double'}">${p.lvl}</span>`).join('')}</div>` : '';
+  const perks = D.GATHER_SKILLS.includes(sk) ? `<div class="perks"><span class="k">Perks</span>${D.PERKS.map(p => `<span class="perk ${l >= p.lvl ? 'on' : ''}" data-tip="text:${p.name} at ${s.name} ${p.lvl}: ${p.speed ? Math.round(p.speed * 100) + '% faster' : Math.round(p.dbl * 100) + '% chance of a double'}">${p.lvl}</span>`).join('')}</div>` : '';
   return `<section class="panel skillhero compact" style="--c:${s.col};--sc:${s.col}"><div class="big sm">${(DQ.artImage && DQ.artImage('skill', sk, 32, '', '')) || ico(sk)}</div>
     <div class="sk-main"><div class="sk-top"><h2>${s.name}</h2><b class="mono sk-lv" data-b="lvl:${sk}"></b><span class="chipx" data-tip="skill:${sk}"><span data-b="bonus:${sk}"></span></span></div>
       <span class="bar big"><i data-b="xpbar:${sk}"></i></span><div class="sh-line mono"><span data-b="toNext:${sk}"></span><span data-b="eta:${sk}"></span></div></div>

@@ -35,7 +35,7 @@ DQ.mastTick = (a, n = 1) => {
    progress to the next field-guide entry. The selected task also shows five pips. Details live in the tooltip and on
    the field guide page. DQ.studyBar is shared with creatures (js/where.js). */
 DQ.ENTRY_NAMES = ['Notes', 'Quicker hands', 'Keen eye', 'Second nature', 'Mastered'];
-DQ.entryPerk = (kind, star) => { if (kind === 'brew') return `${star * 2}% double`; const y = YIELD_KINDS.includes(kind), w = SPEED_WORD[kind] || 'faster'; return `${star === 1 ? 'Uses shown · ' : ''}${star * 2}% ${w}${y && star >= 5 ? ' · 10% double' : y && star >= 3 ? ' · 5% double' : ''}`; };
+DQ.entryPerk = (kind, star) => { if (kind === 'brew') return `${star * 2}% chance of a double`; const y = YIELD_KINDS.includes(kind), w = SPEED_WORD[kind] || 'faster'; return `${star === 1 ? 'Uses shown · ' : ''}${star * 2}% ${w}${y && star >= 5 ? ' · 10% chance of a double' : y && star >= 3 ? ' · 5% chance of a double' : ''}`; };
 DQ.studyBar = (pct, full, tip) => `<i class="study-bar ${full ? 'full' : pct >= 90 ? 'near' : ''}" style="--p:${Math.max(0, Math.min(100, Math.round(pct)))}%" ${tip ? `data-tip="text:${DQ.esc(tip)}"` : ''} aria-hidden="true"></i>`;
 /* the verb for "N more": Catch 54 more, Mine 12 more, Cook 30 more (owner, 22 Nov) */
 const RECIPE_VERB = { cooking: 'Cook', smithing: 'Smith', crafting: 'Craft', herbalism: 'Brew', enchanting: 'Enchant', carpentry: 'Build', magic: 'Make', farming: 'Make' };
@@ -45,7 +45,7 @@ DQ.mastVerb = (kind, id) => { if (kind === 'recipe') { const r = D.RECIPES[id]; 
    tooltip (DQ.mastTip, full) */
 DQ.mastNext = (kind, id, full) => { const m = DQ.mastInfo(kind, id), discovery = DQ.studyDiscovery?.(kind, id), v = DQ.mastVerb(kind, id);
   if (discovery) return `${v} ${DQ.fmt(discovery.left)} more · a recipe`;
-  return m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Uses shown · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% double` : ''}`; };
+  return m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Uses shown · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% chance of a double` : ''}`; };
 DQ.mastTip = (kind, id) => { const m = DQ.mastInfo(kind, id); return `Field guide ${m.next ? `${m.stars}/${STEPS.length}` : 'complete'} · ${DQ.mastNext(kind, id, true).replace(/^Complete · /, '')}`; };
 DQ.mastBadge = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id); return DQ.studyBar(m.pct, !m.next); };
 DQ.mastLine = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id);

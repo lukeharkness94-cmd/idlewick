@@ -8,7 +8,7 @@ item('survey_frame','Birch survey frame','book','#c2aa77','tool');
 item('training_frame','Ash training frame','paw','#a77c55','tool');
 item('irrigation_frame','Cedar irrigation frame','hoe','#689e9d','tool');
 item('workshop_jig','Gloomwood fitting jig','hammer','#716c9d','tool');
-potion('reed_bait','Reed bait','fish','#87a46a','fishingBait',1.08,'8% extra-catch chance while Fishing for 20 minutes');
+potion('reed_bait','Reed bait','fish','#87a46a','fishingBait',1.08,'Chance of an extra catch +8% while Fishing, for 20 minutes');
 potion('trap_blend','Trail scent blend','paw','#b6a66c','trapCare',.8,'Field traps break 20% less often for 20 minutes; egg odds unchanged');
 potion('calming_draught','Calming draught','bottle','#90bfa5','bondTraining',1.25,'Deliberate companion training gives 25% more bond XP for 20 minutes');
 potion('field_ward','Field ward','shield','#a4a8d4','specialGuard',.9,'Boss and tower specials deal 10% less damage for 20 minutes');

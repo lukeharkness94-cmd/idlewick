@@ -391,14 +391,15 @@ D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
 /* plain words for each skill: what a double gives, and what one action is called (owner: "Chance of finding a rare ×2",
    "Doubles your catch for 6 more casts") */
 D.DEPTH_WORDS = { fishing: ['catch', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['harvest', 'harvests'], hunting: ['drops', 'catches'],
-  cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['work', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['runes', 'workings'],
+  cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['runes', 'workings'],
   research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
 const words = sk => D.DEPTH_WORDS[sk] || ['yield', 'actions'];
 const rarePhrase = sk => MAKERS_SET.has(sk) ? 'Chance of a masterwork' : 'Chance of finding a rare';
-const dblPhrase = sk => sk === 'research' || sk === 'beastmastery' ? 'Chance of double XP' : `Chance of a double ${words(sk)[0] === 'catch' ? 'catch' : words(sk)[0]}`;
+const A_DOUBLE = new Set(['catch', 'harvest']);
+const dblPhrase = sk => { const w = words(sk)[0]; return `Chance of ${A_DOUBLE.has(w) ? 'a ' : ''}double ${w}`; };
 const MAKERS_SET = new Set(['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']);
 /* every effect of a method, as plain phrases (tooltips and announcements) */
-DQ.depthMethodWords = (sk, m) => [m.speed ? `Speed ${m.speed > 0 ? '+' : '−'}${Math.round(Math.abs(m.speed) * 100)}%` : '', m.dbl ? `${dblPhrase(sk)} +${Math.round(m.dbl * 100)}%` : '', m.xp !== 1 ? `XP ${m.xp > 1 ? '+' : '−'}${Math.round(Math.abs(m.xp - 1) * 100)}%` : '', m.rare > 1 ? `${rarePhrase(sk)} ×${m.rare}` : m.rare < 1 ? (MAKERS_SET.has(sk) ? 'Fewer masterworks' : 'Fewer rare finds') : '', m.risk ? `The shoring gives way ${Math.round(m.risk * 100)}% of swings and the rubble costs time` : ''].filter(Boolean).map((w, i) => i ? w[0].toLowerCase() + w.slice(1) : w);
+DQ.depthMethodWords = (sk, m) => [m.speed ? `Speed ${m.speed > 0 ? '+' : '−'}${Math.round(Math.abs(m.speed) * 100)}%` : '', m.dbl ? `${dblPhrase(sk)} +${Math.round(m.dbl * 100)}%` : '', m.xp !== 1 ? `XP ${m.xp > 1 ? '+' : '−'}${Math.round(Math.abs(m.xp - 1) * 100)}%` : '', m.rare > 1 ? `${rarePhrase(sk)} ×${m.rare}` : m.rare < 1 ? (MAKERS_SET.has(sk) ? 'Fewer masterworks' : 'Fewer rare finds') : '', m.risk ? `The shoring gives way ${Math.round(m.risk * 100)}% of swings and the rubble costs time` : ''].filter(Boolean).map((w, i) => i && !/^[A-Z]{2}/.test(w) ? w[0].toLowerCase() + w.slice(1) : w);
 /* each step is announced like any unlock: a short stat line in D.UNL, so level-up notes and the "Next" preview name it */
 const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting'].includes(sk), C = CFG[sk] || {};
   if (k === 'signature') return [`${s.name} (${s.arg.line})`];
@@ -690,7 +691,7 @@ DQ.depthDonate = id => { if (DQ.forecasting || !D.DEPTH_RARE[id] || Z().donated[
   if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; return false; }
   say(`You donate ${nm(id).toLowerCase()} to the museum.`, 'quest'); return true; };
 if (Array.isArray(D.WINGS) && !D.WINGS.some(w => w.id === 'rarefinds'))
-  D.WINGS.push({ id: 'rarefinds', name: 'Rare finds', bonus: { find: .03 }, gives: '+3% lucky finds',
+  D.WINGS.push({ id: 'rarefinds', name: 'Rare finds', bonus: { find: .03 }, gives: 'Chance of a lucky find +3%',
     entries: () => Object.values(D.DEPTH_RARE).map(r => ({ key: 'd:' + r.item, name: nm(r.item), text: (D.ITEMS[r.item] || {}).desc || '', item: r.item, have: () => !!Z().donated[r.item] })) });
 
 /* the find moment (js/weight.js): a rare thing found at work is an epic find, titled the first time */
@@ -700,7 +701,7 @@ if (DQ.WEIGHT && DQ.WEIGHT.workFindChance) { const w0 = DQ.WEIGHT.workFindChance
 const KIND_LABEL = { method: 'Method', cond: 'Weather and hour', event: 'Spot events', quality: 'Quality', record: 'Records', commission: 'Orders', legend: 'Legendary find', byproduct: 'By-products', own: 'Your spot', have: 'In the game' };
 DQ.depthKindLabel = KIND_LABEL;
 const pctTxt = v => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
-DQ.depthMethodLine = m => m.id === 'standard' ? 'No trade-off' : [m.speed ? `${pctTxt(m.speed)} speed` : '', m.dbl ? `${pctTxt(m.dbl)} double` : '', m.xp !== 1 ? `${pctTxt(m.xp - 1)} XP` : '', m.rare !== 1 ? `rare ×${m.rare}` : ''].filter(Boolean).join(' · ');
+DQ.depthMethodLine = (m, sk) => m.id === 'standard' ? 'No trade-off' : DQ.depthMethodWords(sk || m.sk, m).join(' · ');
 const dateTxt = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
 const condWord = c => D.DEPTH_COND_WORD[c] || c;
 /* Show, don't explain (owner, 29 Nov 2026): each mechanic is a small picture with a few words; the detail lives in its
@@ -752,7 +753,7 @@ const condHtml = key => { const sk = skillOfKey(key), c = condOf(key); if (!c ||
   const n = DQ.depthNow(), on = condOn(key), isW = WEATHER.includes(c), verb = (CFG[sk] || {}).verb || 'Best';
   const off = isW && weatherOff() && c !== 'clear' ? ' Weather is off in Settings.' : !isW && alwaysDay() && c !== 'day' ? ' Always daytime is on in Settings.' : '';
   const bonus = sk === 'beastmastery' ? `${dblPhrase(sk)} +15%` : `${dblPhrase(sk)} +15%, ${rarePhrase(sk).toLowerCase()} ×3`;
-  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${verb} ${condWord(c)}. Then: ${bonus}. Now it is ${NOW_WORD[isW ? n.weather : n.phase] || ''}.${off}`)}">${condImg(c)}<b>Best ${esc(condWord(c))}</b>${on ? '<i class="dp-on">now ✓</i>' : ''}</span>`; };
+  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${verb} ${condWord(c)}. ${condWord(c)[0].toUpperCase() + condWord(c).slice(1)}: ${bonus[0].toLowerCase() + bonus.slice(1)}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}">${condImg(c)}<b>Best ${esc(condWord(c))}</b>${on ? '<i class="dp-on">now ✓</i>' : ''}</span>`; };
 const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !(key === 'research' && ev.key === 'research'))) return '';
   const w = words(ev.sk); return `<span class="dp-event" data-dpk="event">${ico('star')}<b>${esc(ev.name)}!</b><span>Doubles your ${esc(w[0])} for ${ev.left} more ${esc(ev.left === 1 ? w[1].replace(/(es|s)$/, '') : w[1])}</span></span>`; };
 /* what a spot hides and keeps: its rare thing (a silhouette until found), records, the legend, its by-product */

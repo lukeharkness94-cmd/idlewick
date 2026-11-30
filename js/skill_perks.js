@@ -36,12 +36,14 @@ const LINES = {
 /* the flourish each hands-on skill can roll, and the word it shows */
 D.FLOURISH = { fishing: 'Big one!', woodcutting: 'Clean fell!', mining: 'Rich vein!', thieving: 'Clean lift!', cooking: 'Perfect dish!', smithing: 'Masterwork!', crafting: 'Inspired!', magic: 'Surge!', carpentry: 'True grain!', sailing: 'Fair wind!', beastmastery: 'Breakthrough!' };
 D.FLOURISH_BASE = .02;
+const DBL_NOUN = { fishing: 'a double catch', woodcutting: 'double logs', mining: 'double ore', farming: 'a double harvest', thieving: 'double coins', hunting: 'double drops', cooking: 'double dishes', smithing: 'double pieces', crafting: 'double pieces', carpentry: 'double pieces', herbalism: 'a double brew', sailing: 'double loot', exploration: 'double finds' };
+const floPct = sk => pct(DQ.flourishChance(sk));
 const GAP = 5, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const pct = v => { const n = Math.round(v * 1000) / 10; return (Number.isInteger(n) ? n : n.toFixed(1)) + '%'; };
 DQ.perkText = (fx, sk) => Object.entries(fx).map(([k, v]) => {
   const n = D.SK[sk] ? D.SK[sk].name : '';
-  return { xp: `+${pct(v)} ${n} XP`, speed: `+${pct(v)} ${n} speed`, dbl: `+${pct(v)} double yield`, fl: `+${pct(v)} flourish`, find: `+${pct(v)} lucky finds`, coin: `+${pct(v)} coins`, grow: `+${pct(v)} crop growth`, animal: `+${pct(v)} livestock`, burn: `−${pct(v)} burn`, heal: `+${pct(v)} food healing`, regen: `+${pct(v)} health regen`, dr: `+${pct(v)} damage reduction`, dmg: `+${pct(v)} damage`, study: `+${pct(v)} creature study`, xpAll: `+${pct(v)} all XP`, rate: `+${pct(v)} research speed`, brew: `+${pct(v)} double brew` }[k] || `${k} +${pct(v)}`;
-}).join(', ');
+  return { xp: `${n} XP +${pct(v)}`, speed: `${n} ${pct(v)} faster`, dbl: `Chance of ${DBL_NOUN[sk] || 'a double yield'} +${pct(v)}`, fl: `Chance to repeat an action +${pct(v)}`, find: `Chance of a lucky find +${pct(v)}`, coin: `Coins +${pct(v)}`, grow: `Crops grow ${pct(v)} faster`, animal: `Animals produce +${pct(v)}`, burn: `Burnt food −${pct(v)}`, heal: `Food heals +${pct(v)}`, regen: `Health regen +${pct(v)}`, dr: `Damage taken −${pct(v)}`, dmg: `Damage +${pct(v)}`, study: `Creature study +${pct(v)}`, xpAll: `XP in every skill +${pct(v)}`, rate: `Study speed +${pct(v)}`, brew: `Chance of a double brew +${pct(v)}` }[k] || `${k} +${pct(v)}`;
+}).map((w, i) => i && !/^[A-Z]{2}/.test(w) && !Object.values(D.SK).some(x => x.name === w.split(' ')[0]) ? w[0].toLowerCase() + w.slice(1) : w).join(', ');
 
 /* Scholarship's real level gates belong in its unlock list too */
 const unl = (sk, l, name) => { const lv = D.UNL[sk] = D.UNL[sk] || {}; (lv[l] = lv[l] || []).includes(name) || lv[l].push(name); };
@@ -120,7 +122,7 @@ const tick0 = DQ.mastTick;
 DQ.mastTick = (a, ...rest) => { const r = tick0 ? tick0(a, ...rest) : undefined; if (a && a.kind !== 'fight' && !DQ.forecasting && chance(DQ.flourishChance(DQ.actSkill(a)))) DQ.flourish(a); seenSeq = seq; return r; };
 
 /* ---------- the skill page says what is next ---------- */
-UI.floLine = sk => D.FLOURISH[sk] ? ` · <span class="flo-chance" title="${DQ.esc(`${(DQ.flourishChance(sk) * 100).toFixed(1)}% chance each action of “${D.FLOURISH[sk]}”: its XP and output again`)}">✦ ${(DQ.flourishChance(sk) * 100).toFixed(1)}%</span>` : '';
+UI.floLine = sk => D.FLOURISH[sk] ? ` · <span class="flo-chance" title="${DQ.esc(`Each action has a ${floPct(sk)} chance of “${D.FLOURISH[sk]}”: its XP and output again`)}">✦ ${floPct(sk)} chance to repeat</span>` : '';
 UI.goalLine = sk => { const nx = UI.nextUnlock && UI.nextUnlock(sk); if (!nx) return ''; const short = UI.unlockShort ? UI.unlockShort(nx) : nx.what;
   return `<button class="sk-goal" data-do="perktrack" data-a="${sk}" title="${DQ.esc(`${D.SK[sk].name} Lv ${nx.lvl}${short ? ': ' + short : ''} · every perk`)}"><span>Next · Lv ${nx.lvl}</span>${short ? ` <b>${DQ.esc(short)}</b>` : ''}</button>`; };
 /* the whole ladder of a skill's perks: earned, next and ahead (reference detail, so it lives in a pop-up) */
@@ -128,7 +130,7 @@ UI.DO = UI.DO || {};
 UI.DO.perktrack = sk => {
   const s = D.SK[sk], L = DQ.lvl(sk), list = D.SKILL_PERKS[sk] || [], now = DQ.skillPerkFx(sk), next = list.find(p => p.lvl > L);
   const rows = list.map(p => `<li class="pk ${L >= p.lvl ? 'got' : p === next ? 'next' : ''}"><b class="mono">Lv ${p.lvl}</b><span>${DQ.esc(p.name)}</span><small>${DQ.esc(DQ.perkText(p.fx, sk))}</small></li>`).join('');
-  const fl = D.FLOURISH[sk] ? `<p class="pk-flo">✦ <b>${DQ.esc(D.FLOURISH[sk])}</b> ${(DQ.flourishChance(sk) * 100).toFixed(1)}% each action: its XP and output again${(S().flourish || {})[sk] ? ` · ${DQ.fmt(S().flourish[sk])} so far` : ''}</p>` : '';
+  const fl = D.FLOURISH[sk] ? `<p class="pk-flo">✦ <b>${DQ.esc(D.FLOURISH[sk])}</b> ${floPct(sk)} chance each action to get its XP and output again${(S().flourish || {})[sk] ? ` · ${DQ.fmt(S().flourish[sk])} so far` : ''}</p>` : '';
   DQ.modal({ title: `${s.name} perks`, wide: true, body: `<p class="pk-now">${Object.keys(now).length ? `Now: ${DQ.esc(DQ.perkText(now, sk))}` : 'None yet'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
 };
 if (UI && UI.skillHero) {
@@ -137,7 +139,7 @@ if (UI && UI.skillHero) {
     const h = hero0(sk, extra), i = h.lastIndexOf('</section>'), nx = UI.nextUnlock && UI.nextUnlock(sk), fl = (S().flourish || {})[sk] || 0;
     if (i < 0 || (!nx && !D.FLOURISH[sk])) return h;
     const next = nx ? `<button class="sh-next-btn" data-do="perktrack" data-a="${sk}"${UI.unlockShort && UI.unlockShort(nx) ? ` data-tip="text:${DQ.esc(UI.unlockShort(nx))}"` : ''}><span class="sh-next-k">Next · Lv ${nx.lvl}</span>${(s => s ? ` <b>${DQ.esc(s)}</b>` : '')(UI.unlockStat ? UI.unlockStat(nx) : UI.unlockShort ? UI.unlockShort(nx) : '')}</button>` : '';
-    const flo = D.FLOURISH[sk] ? `<span class="sh-flo" title="${DQ.esc(`Each action: ${(DQ.flourishChance(sk) * 100).toFixed(1)}% chance of “${D.FLOURISH[sk]}”, which repeats its XP and output`)}">✦ ${(DQ.flourishChance(sk) * 100).toFixed(1)}%${fl ? ` · ${DQ.fmt(fl)}` : ''}</span>` : '';
+    const flo = D.FLOURISH[sk] ? `<span class="sh-flo" title="${DQ.esc(`Each action has a ${floPct(sk)} chance of “${D.FLOURISH[sk]}”, which repeats its XP and output${fl ? `. ${DQ.fmt(fl)} so far` : ''}`)}">✦ ${floPct(sk)} chance to repeat</span>` : '';
     return h.slice(0, i) + `<div class="sh-next">${next}${flo}</div>` + h.slice(i);
   };
 }
