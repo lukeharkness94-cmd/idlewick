@@ -568,3 +568,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 29 Nov 2026: dropdowns, clarified (owner: "dropdowns should only be used where there are multiple options to take in
   the category"): one labelled dropdown per choice category with several options ("Method: Live bait"); never merged
   choices, never a dropdown for one option. Edited in AGENTS.md section 3.
+- 30 Nov 2026: the plain-wording rule now covers every effect line (perks, flourish chips, methods, weather tips,
+  museum wings, field-guide steps, beast bonuses, pens): "Chance of a double catch +1%", "2.5% chance to repeat", not
+  "+1% double yield" or "✦ 2.5%". Edited in AGENTS.md section 4.

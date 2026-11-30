@@ -499,8 +499,10 @@ dated line to the history file.
 - **Wording for RPG players**: short plain phrases that say what a thing does (owner, 29 Nov 2026: "'chance of finding a
   rare x2' makes more sense. Use this tone of voice and writing style across the entire UI to more clearly explain
   (only where necessary) what a different area or action does"): "Chance of finding a rare ×2", "Speed +20%", "Fish
-  bite best at night", "Doubles your catch for 6 more casts", "Mabel wants 27 raw shark"; never bare tokens like
-  "rare ×2" or odds like "1 in 2,000". Explain only what the picture doesn't; numbers and detail go in tooltips
+  bite best at night", "Doubles your catch for 6 more casts", "Mabel wants 27 raw shark", and for perks, flourishes,
+  wings and beasts "Chance of a double catch +1%", "2.5% chance to repeat", "Damage taken −0.2%", "Every task 1%
+  faster" (each skill's own noun: catch, logs, ore, harvest, brew); never bare tokens like "rare ×2", "+0.5% flourish",
+  "+3% double brew" or odds like "1 in 2,000". Explain only what the picture doesn't; numbers and detail go in tooltips
   ("Lv 15" stays). All quest acceptance says **Accept quest**.
 - **Say why it matters now**, from the live save, never generic text: item uses `DQ.usesOf`, sites `DQ.projectState`,
   food `DQ.expedition`, companion jobs `DQ.beastJob`. New items, sites or companions need a truthful entry there
