@@ -39,3 +39,8 @@ The corrected 1280×720 screenshot was inspected, including the gear stats besid
 The full regression run also caught an existing quest decision being swallowed by the new opening's generic
 claim wrapper. Forwarding its additional arguments preserves the original choice and reward handler.
 `tests/quest-journal-ui.cjs` passed after the correction, covering the ledger decision and its saved outcome.
+
+The opening job choice now closes its dialog before accepting First Steps, so the existing Wren conversation
+can queue and appear normally. The conversation test passed with keyboard controls and reduced motion.
+The salvage offer now shares the Town Projects action row. Its timber amount and coin price remain visible.
+The full Mossbarrow test state fits at 1920×1080 without scrolling, and `ui-fit.cjs` passed after the change.

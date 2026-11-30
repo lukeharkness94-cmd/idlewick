@@ -36,3 +36,10 @@ Version 4 deployed successfully at 16:54 UTC with the quest-choice forwarding co
 `9dbd7f5a8f01b7002688fe3dd5093726fab5af16` mirrors GitHub commit
 `bfefe24523b8fed2ef9982617c60f6774c791803`. The quest-journal integration check passed after the fix,
 including the ledger choice, persisted outcome, same-card reward reveal and five layout cases.
+
+Version 5 deployed at 17:05 UTC from GitHub commit `4987bbe`. It restores the handover from the opening job
+choice to Wren's main-quest scene. The conversation check passed in five layouts and with reduced motion.
+
+Version 6 deployed at 17:49 UTC with the compact salvage offer and shorter Town Projects action labels.
+Site commit `26287d88e6edcd82d7b8ea6efc8d078e013cab6c` mirrors GitHub commit `dd0ad82`.
+The responsive layout check passed, and the hosted build and downloadable HTML have matching checksums.
