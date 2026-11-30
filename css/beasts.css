@@ -5,10 +5,10 @@
    settling beside the trap instead of fading out. */
 .capture-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:0 0 8px;flex:none}
 .capture-bar>.hunt-tiers{margin:0}
-.capture-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px}
+.capture-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:var(--fs-meta)}
 .capture-sum{display:inline-flex;align-items:center;gap:6px}
 .capture-sum .k{margin:0}
-.capture-head .hunt-recent{font-size:14px}
+.capture-head .hunt-recent{font-size:var(--fs-meta)}
 .capture-old-trap{display:inline-flex;align-items:center;gap:5px;color:var(--mute)}
 .capture-old-trap .ic{width:16px;height:16px}
 .capture-gives{display:flex;align-items:center;gap:6px;margin:6px 0 0}

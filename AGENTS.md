@@ -146,23 +146,29 @@ dated line to the history file.
 - **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now honey oak and parchment with storybook shapes; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
   Lettering (owner, 28 Nov; the title screen too, 29 Nov): one lettering only (owner, 29 Nov: "get rid of all of the lettering choices in settings - there should be only one
   option!"; js/lettering.js drops an old save's choice, no setting or picker): pixel labels in Jersey 15 and every
-  sentence you read in Vollkorn (18.5px body), desktop and phone alike. Labels take the pixel face Jersey 15
+  sentence you read in Vollkorn, desktop and phone alike. Labels take the pixel face Jersey 15
   (owner, 28 Nov: "use those examples i've given as well to decide if we need to use a different font ... choose
   something else"; picked over Silkscreen, Jersey 10, Pixelify Sans, Micro 5, Handjet, DotGothic16 and VT323 for its
   mid-width, slightly narrow letters like the reference GUI, light strokes and a 5 that never reads as S; one regular
   weight, `size-adjust` 122% in fonts/fonts.css): buttons, menus, tabs, the rail, card and quest names, numbers, tags and
-  badges (`--f-ui`, `--f-mono`; 14px buttons and names, 13px small labels), in their own case, never CSS-uppercased (it
+  badges (`--f-ui`, `--f-mono`), in their own case, never CSS-uppercased (it
   changes what innerText and some screen readers read). **No bold unless it earns it** (owner, 28 Nov: "the fat bold font used on crops & fields and
   livestock & pasture for example is horrendous ... I'm not keen on bold fonts if not necessary"): everything draws at
   400 with faux bold off (Lettering by weight, end of css/hearthside.css); weight stays only on count figures (`.mono`,
   Vollkorn semibold) and a word stressed inside a sentence (600); Silkscreen bold is gone. Sentences (quest stories,
   letters, conversations, tooltips, descriptions, guides, captions) are Vollkorn (owner, 28 Nov: "the pixel font is a
   little hard to read", then "volkorn"). Counts and figures
-  (`.mono`: 0 / 5, stack counts, coins) are Vollkorn semibold with even-width numbers (`--f-count`, at least 15px), and
+  (`.mono`: 0 / 5, stack counts, coins) are Vollkorn semibold with even-width numbers (`--f-count`, at least label size), and
   names in narrow tiles (abilities, food) are Vollkorn so they show whole, never cut to "…". The rail is 212px on
   desktop. A quest ready to hand in carries a wax seal. Use the `--f-display/--f-body/--f-ui/--f-mono` variables, never
   a hard-coded family.
-  Type: 16.5px body, 16px buttons, 14px meta; nothing visible under 13px in the design.
+  **One type scale** (owner, 30 Nov: "feel free to amend font sizes as long as it creates a rule for all text categories
+  to use that font size"; `css/type.css`): every font size is a `--fs-*` token, chosen by what the text is: tag 13
+  (badges, counts on tiles, level chips, small labels), meta 14 (captions, secondary lines, pixel buttons and tabs, rail
+  names), label 15 (card, item and quest names, figures), body 16 (sentences in dense places, tooltips, notes), read 18
+  (stories, letters, guides, descriptions), h3 20 (panel headings), h2 24 (page and pop-up titles), h1 28, display 32,
+  hero 40, big 48 (a skill page's level), title 76/52 (the game's name). Nothing visible under 13px; no literal px font
+  size in css/; drawn lettering (canvas) and window-scaled sizes (clamp, calc) sit outside it (`tests/type-scale.cjs`).
 - **Oak and parchment, storybook shapes** (owner, 29 Nov: "I like the style ethos of storybook but the oak and
   parchment workshop look. So the button style from storybook but the colour palette from oak and parchment workshop";
   chosen from four directions over the 28 Nov bevelled dark wood): all from tokens in css/hearthside.css (Oak and
@@ -700,7 +706,7 @@ dated line to the history file.
 ## 6. Tests to know
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
-`tests/regression.cjs` (Node only). Layout and rules: `ui-fit`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
+`tests/regression.cjs` (Node only). Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups). Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,

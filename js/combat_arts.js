@@ -46,7 +46,7 @@ const MORE = [['ember_dart', 'Ember Dart', 6, 5, 1, 'fire'], ['gale', 'Gale Cutt
   ['blizzard', 'Blizzard', 66, 36, 5, 'frost'], ['tempest', 'Tempest', 76, 36, 4, 'storm'], ['starfall', 'Starfall', 86, 36, 3, 'aether']];
 for (const [id, name, lvl, max, runes, el] of MORE) if (!D.SPELLS.some(s => s.id === id)) { D.SPELLS.push({ id, name, lvl, max, runes }); D.SPELL_EL[id] = el; ((D.UNL.magic = D.UNL.magic || {})[lvl] = D.UNL.magic[lvl] || []).push(name + ' spell'); }
 D.SPELLS.sort((a, b) => a.lvl - b.lvl);
-for (const [sk, list] of Object.entries(D.ARTS)) for (const a of list) if (a.lvl > 1) ((D.UNL[sk] = D.UNL[sk] || {})[a.lvl] = D.UNL[sk][a.lvl] || []).push(`${a.name} (combat art)`);
+for (const [sk, list] of Object.entries(D.ARTS)) for (const a of list) if (a.lvl > 1) ((D.UNL[sk] = D.UNL[sk] || {})[a.lvl] = D.UNL[sk][a.lvl] || []).push(`${a.name} (New combat art)`);
 /* ---------- which art is in use ---------- */
 const open = a => a && Q.lvl(Object.keys(D.ARTS).find(k => D.ARTS[k].includes(a))) >= a.lvl;
 Q.artFor = style => { const list = D.ARTS[style]; if (!list) return null; const id = (S().arts || {})[style], a = D.ART[id]; return open(a) ? a : list[0]; };

@@ -8,7 +8,7 @@
 .world-moment .m-act{max-width:1200px;width:100%;margin-left:auto;margin-right:auto}
 .world-moment .event-subject{display:flex;flex-direction:column;align-items:center;gap:10px}
 .world-moment .we-art{display:flex;align-items:flex-end;justify-content:center;gap:18px}
-.world-moment .we-when{font-family:var(--f-ui);font-size:14px;padding:4px 12px;border-radius:999px;background:#101a24cc;color:#f4ead2;letter-spacing:.02em}
+.world-moment .we-when{font-family:var(--f-ui);font-size:var(--fs-meta);padding:4px 12px;border-radius:999px;background:#101a24cc;color:#f4ead2;letter-spacing:.02em}
 .world-moment .m-act{justify-content:flex-end}
 .event .ev-opt.ev-no small,.ev-opt[disabled] small{color:var(--warn,#c9833a);opacity:1}
 html:not(.calm) .world-moment .we-art{animation:we-arrive .5s ease-out both}

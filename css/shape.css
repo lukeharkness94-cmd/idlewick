@@ -271,7 +271,7 @@
   @media (min-width:861px){
     :root[data-theme="dark"] #hud .topnav{justify-content:center!important;gap:0!important}
     :root[data-theme="dark"] #hud .topnav>.tnav{border-radius:0!important;margin:0!important;padding:0 var(--sign-pad,24px)!important;height:52px!important;min-height:52px!important;
-      font-size:15px!important;letter-spacing:.08em!important;gap:9px!important;background-color:var(--sign-fill);color:var(--sign-ink)!important;
+      font-size:var(--fs-label)!important;letter-spacing:.08em!important;gap:9px!important;background-color:var(--sign-fill);color:var(--sign-ink)!important;
       background-image:none!important;box-shadow:var(--sign-lift),inset -2px 0 0 var(--px-rim)!important}
     :root[data-theme="dark"] #hud .topnav>.tnav:first-child{border-radius:var(--r-act) 0 0 var(--r-act)!important}
     :root[data-theme="dark"] #hud .topnav>.tnav:last-child{border-radius:0 var(--r-act) var(--r-act) 0!important;box-shadow:var(--sign-lift)!important}

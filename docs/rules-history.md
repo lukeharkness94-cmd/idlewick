@@ -571,3 +571,7 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 30 Nov 2026: the plain-wording rule now covers every effect line (perks, flourish chips, methods, weather tips,
   museum wings, field-guide steps, beast bonuses, pens): "Chance of a double catch +1%", "2.5% chance to repeat", not
   "+1% double yield" or "✦ 2.5%". Edited in AGENTS.md section 4.
+- 30 Nov 2026: one type scale (owner: "feel free to amend font sizes as long as it creates a rule for all text
+  categories to use that font size"): css/type.css defines thirteen --fs-* tokens by text category and every font size in
+  css/ uses one; replaces "16.5px body, 16px buttons, 14px meta", "18.5px body" and "14px buttons and names, 13px small
+  labels". Edited in AGENTS.md section 2; checked by tests/type-scale.cjs.

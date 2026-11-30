@@ -122,8 +122,8 @@ const tick0 = DQ.mastTick;
 DQ.mastTick = (a, ...rest) => { const r = tick0 ? tick0(a, ...rest) : undefined; if (a && a.kind !== 'fight' && !DQ.forecasting && chance(DQ.flourishChance(DQ.actSkill(a)))) DQ.flourish(a); seenSeq = seq; return r; };
 
 /* ---------- the skill page says what is next ---------- */
-UI.floLine = sk => D.FLOURISH[sk] ? ` · <span class="flo-chance" title="${DQ.esc(`Each action has a ${floPct(sk)} chance of “${D.FLOURISH[sk]}”: its XP and output again`)}">✦ ${floPct(sk)} chance to repeat</span>` : '';
-UI.goalLine = sk => { const nx = UI.nextUnlock && UI.nextUnlock(sk); if (!nx) return ''; const short = UI.unlockShort ? UI.unlockShort(nx) : nx.what;
+UI.floLine = sk => D.FLOURISH[sk] ? `<span class="flo-chance" title="${DQ.esc(`Each action has a ${floPct(sk)} chance of “${D.FLOURISH[sk]}”: its XP and output again`)}">✦ ${floPct(sk)} chance to repeat</span>` : '';
+UI.goalLine = sk => { const nx = UI.nextUnlock && UI.nextUnlock(sk); if (!nx) return ''; const short = UI.unlockStat ? UI.unlockStat(nx) : UI.unlockShort ? UI.unlockShort(nx) : nx.what;
   return `<button class="sk-goal" data-do="perktrack" data-a="${sk}" title="${DQ.esc(`${D.SK[sk].name} Lv ${nx.lvl}${short ? ': ' + short : ''} · every perk`)}"><span>Next · Lv ${nx.lvl}</span>${short ? ` <b>${DQ.esc(short)}</b>` : ''}</button>`; };
 /* the whole ladder of a skill's perks: earned, next and ahead (reference detail, so it lives in a pop-up) */
 UI.DO = UI.DO || {};
