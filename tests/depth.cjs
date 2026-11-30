@@ -156,7 +156,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* a level-up that opens a mechanic: it arrives with the unlock moment */
     const arrived = await p.evaluate(async () => { const D = DQ.data; DQ.S.xp.fishing = D.XPF[19]; DQ.ui.render(false); await new Promise(r => requestAnimationFrame(r)); DQ.S.xp.fishing = D.XPF[20]; DQ.ui.render(false); await new Promise(r => setTimeout(r, 80)); const e = document.querySelector('#view .depth .just-unlocked'); DQ.S.xp.fishing = D.XPF[85]; return e ? e.dataset.dpk : null; });
     assert.equal(arrived, 'cond', 'Fishing 20 brings the weather-and-hour picture in with the unlock moment');
-    await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth [data-do="depthmethod"]').count(), 3, 'Melee shows its practice-yard methods in the skill header');
+    await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth .lw-dropdown[data-dd="method-melee"] .lw-dd-opt:not(.locked)').count(), 3, 'Melee shows its practice-yard methods in the skill header, as one Method dropdown (owner: one dropdown per choice category with several options)');
     await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .cx-tools [data-do="depthbounties"]').count(), 1, 'the combat page opens the bounties');
     await p.locator('#view .cx-tools [data-do="depthbounties"]').click(); assert.equal(await p.locator('.modal .dp-cskill').count(), 5, 'Melee, Ranged, Magic, Defence and Health bounties'); await p.evaluate(() => DQ.closeModal());
     /* the owner, 29 Nov 2026: each skill simply has its own depth; the word "ladder" is not shown anywhere */
