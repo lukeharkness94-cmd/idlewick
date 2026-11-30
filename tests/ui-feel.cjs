@@ -30,7 +30,7 @@ const fresh = async (b, opts = {}) => {
     /* ---------- 1. press ---------- */
     await p.evaluate(() => { DQ.paused = true; DQ.go('overview'); DQ.ui.render(true); });
     const nav = p.locator('#topnav .tnav').nth(1), nb = await nav.boundingBox();
-    await p.mouse.move(nb.x + nb.width / 2, nb.y + nb.height / 2); await p.mouse.down(); await p.waitForTimeout(120);
+    await p.mouse.move(nb.x + nb.width / 2, nb.y + nb.height / 2); await p.mouse.down(); await p.waitForFunction(()=>getComputedStyle(document.querySelector('.lw-press')).translate==='0px 1px',null,{timeout:5000});
     const held = await nav.evaluate(e => ({ cls: e.classList.contains('lw-press'), tr: getComputedStyle(e).translate }));
     assert.ok(held.cls, 'a held control is marked pressed'); assert.equal(held.tr, '0px 1px', 'it sinks one pixel');
     await p.mouse.move(nb.x + nb.width / 2 + 40, nb.y + nb.height / 2 + 40); await p.waitForTimeout(30);

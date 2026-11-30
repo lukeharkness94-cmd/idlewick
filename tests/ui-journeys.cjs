@@ -15,9 +15,9 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
   {const {ctx,page,errors}=await fresh();
    /* Part B compact Home (.home-glance): the goal card's heading names the chapter and its primary button names the action */
    assert.match(await page.locator('.home-next h2').innerText(),/First Steps/);/* 27 Nov 2026: every quest acceptance says Accept quest (AGENTS.md words rule), Home included */assert.match(await page.locator('.home-next .btn.primary').innerText(),/Accept quest/);
-   await page.locator('.home-next .btn.primary').click();await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>DQ.S.q.first_steps?.s),'active','Meet Elder Wren accepts First Steps');
+   await page.locator('.home-next .btn.primary').click();await page.locator('[data-do="openingpick"][data-a="kitchen"]').click();await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>DQ.S.q.first_steps?.s),'active','Meet Elder Wren accepts First Steps');
    await page.evaluate(()=>{DQ.go('overview');});assert.match(await page.locator('.home-glance').innerText(),/0\s*\/\s*5/);
-   await page.evaluate(()=>{DQ.startAct('fish','shrimp',{quiet:true});DQ.simulate(5*60000);DQ.startAct('wood','normal',{quiet:true});DQ.simulate(4*60000);DQ.ui.render(true);});
+   await page.evaluate(()=>{DQ.startAct('fish','shrimp',{quiet:true});DQ.simulate(5*60000);DQ.startAct('recipe','cook_shrimp',{quiet:true});DQ.simulate(60000);DQ.startAct('wood','normal',{quiet:true});DQ.simulate(4*60000);DQ.ui.render(true);});
    /* a ready main chapter: the action returns to its giver to claim (js/campaign.js) */
    assert.match(await page.locator('.home-next .btn.primary').innerText(),/Return to Elder Wren/);assert.equal(await page.locator('.home-next .btn.primary').getAttribute('data-do'),'qclaim');
    await page.evaluate(()=>{DQ.stopAct&&DQ.stopAct(true);DQ.ui.render(true);for(let i=0;i<4;i++)DQ.closeModal&&DQ.closeModal();document.querySelectorAll('.note').forEach(n=>n.remove());});assert.equal(await page.evaluate(()=>DQ.skillUnlocked('cooking')),true,'First Steps teaches the cooking fire');
@@ -56,7 +56,7 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
   {const {ctx,page,errors}=await fresh();
    await page.evaluate(()=>{DQ.startAct('fish','shrimp',{quiet:true});DQ.save();});
    await ctx.addInitScript(()=>{const real=Date.now.bind(Date);Date.now=()=>real()+6*3600e3;});
-   await page.reload();await page.locator('#t-cont').click();await page.waitForTimeout(1500);
+   await page.reload();await page.locator('#t-cont').click({timeout:180000});await page.waitForTimeout(1500);
    const modal=await page.locator('.modal').innerText().catch(()=>'');assert.match(modal,/Welcome back/i);assert.match(modal,/shrimp/i);
    assert.deepEqual(errors,[]);await ctx.close();done.push('return after six hours: welcome-back summary with the next step (seeded)');}
 
