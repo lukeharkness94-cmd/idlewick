@@ -106,8 +106,9 @@ const place = () => { if (UI.view !== 'combat') return; const box = document.que
   const st = Q.weaponStyle(), art = st === 'magic' ? (D.SPELLS.find(s => s.id === S().spell && Q.lvl('magic') >= s.lvl) || D.SPELLS[0]) : Q.artFor(st); if (!art) return;
   const kind = st === 'magic' ? 'Spell' : st === 'ranged' ? 'Shot' : 'Technique', page = st === 'magic' ? 'magic' : st;
   const html = `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${page}" data-tip="text:${esc(kind)}: ${esc(art.name)}${art.text ? ' · ' + esc(art.text) : ''} · choose another in ${esc(D.SK[page] ? D.SK[page].name : page)}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>`;
-  /* short windows (html.short): on the panel's heading line, so the column never scrolls */
-  if (document.documentElement.classList.contains('short')) { box.querySelector('.kit-head .k')?.insertAdjacentHTML('afterend', `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${page}" data-tip="text:${esc(kind)}: ${esc(art.name)}${art.text ? ' · ' + esc(art.text) : ''}">${ico('book')}<span>${esc(art.name)}</span></button>`); return; }
+  /* windows under 1180 page px tall (html.rail-tight, a 1080 screen included): on the panel's heading line, so the
+     column's three empty slots stay inside the window (polish audit, 30 Nov 2026) */
+  if (document.documentElement.classList.contains('short') || document.documentElement.classList.contains('rail-tight')) { box.querySelector('.kit-head .k')?.insertAdjacentHTML('afterend', `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${page}" data-tip="text:${esc(kind)}: ${esc(art.name)}${art.text ? ' · ' + esc(art.text) : ''}">${ico('book')}<span>${esc(art.name)}</span></button>`); return; }
   const grid = box.querySelector('.ab-tile')?.parentElement; if (grid) grid.insertAdjacentHTML('afterbegin', html); else box.querySelector('.kit-head')?.insertAdjacentHTML('afterend', html); };
 UI.render = (...a) => { const r = render0(...a); try { place(); setTimeout(place, 0); } catch (e) {} return r; };
 })();

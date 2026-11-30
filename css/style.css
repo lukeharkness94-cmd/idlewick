@@ -1716,7 +1716,7 @@ body[data-page="quests"] .quest.ready { animation: none; }
 .scene-yield .painted-sprite { width:48px!important; height:48px!important; }
 @media(max-width:600px) { .activity-choices .illustrated-card .choice-art .painted-sprite { width:50px!important; height:50px!important; } }
 @media(min-width:701px) and (max-width:860px) {
-  .view > .activity-workspace.task-panel { grid-template-columns:minmax(0,1fr); }
+  .view > .activity-workspace.task-panel, #view .activity-workspace.task-panel { grid-template-columns:minmax(0,1fr); }
   .task-panel .activity-stage { display:grid; grid-template-columns:190px minmax(0,1fr); gap:16px; }
   .task-panel .activity-stage .activity-scene { min-height:190px; height:100%; }
   .task-panel .activity-stage .activity-caption { min-width:0; padding:0; }
@@ -3745,6 +3745,7 @@ html.lw-1600 .guide-book{grid-template-columns:200px minmax(0,1fr) 340px}
 /* narrower desktops: the chips keep one line by dropping the words around them, the tools become icons */
 @media (min-width:861px){html.lw-1600 #view .combat-x .cx-tools .btn{font-size:0;gap:0;padding:6px 8px}html.lw-1600 #view .combat-x .cx-tools .btn .ic{width:18px;height:18px}
  html.lw-1600 #view .combat-x .cx-head{gap:8px!important}html.lw-1600 #view .combat-x .cx-go{min-width:0}}
+html.lw-1300 #view .combat-x .cx-head{flex-wrap:wrap!important;row-gap:6px!important}html.lw-1300 #view .combat-x .cx-title{flex:none}html.lw-1300 #view .combat-x .cx-title b{overflow:visible}
 /* phones: header, fight, where to fight, then the panels, one column */
 @media (max-width:860px){#view .combat-x{display:flex!important;flex-direction:column!important;gap:12px!important}
  #view .combat-x>.combat-live{display:contents!important}
@@ -3839,6 +3840,7 @@ button.sk-goal{max-width:100%;text-align:start}
 .sh-next .sh-next-k{color:var(--mute)}
 .sh-next b{font-weight:600}
 .skillhero>.sh-next{grid-column:2/-1;margin-top:0}
+@media(max-width:860px){.skillhero>.sh-next{grid-column:1/-1}}
 button.sk-goal,.sh-next-btn{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 button.sk-goal:hover b,.sh-next-btn:hover b{color:var(--brass);text-decoration:underline}
 .pk-now{margin:0 0 6px;font-weight:600}.pk-flo{margin:0 0 10px;color:var(--mute)}.pk-flo b{color:var(--brass)}

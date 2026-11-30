@@ -105,7 +105,7 @@ body{background-color:var(--page,var(--ground))}
  html.short .hs-home-heading h1{font-size:var(--fs-h2)}
  html.short .hs-home-primary>.journey{padding:14px;gap:9px}
  html.short .hs-chapter-person{padding-bottom:8px;gap:8px}
- html.short .hs-chapter-person .folk-face{width:48px!important;height:48px!important}
+ html.short .hs-chapter-person .folk-face{width:64px!important;height:64px!important}
  html.short .hs-chapter-step{padding:7px 0}
  html.short .hs-town-card .pxscene{height:132px}
  html.short .hs-town-caption{padding:10px}
@@ -1764,7 +1764,8 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 /* worker beds on phones: the picture beside the words, the button across the bottom */
 @media (max-width:860px){ #view .worker-beds .wb-next{grid-template-columns:56px minmax(0,1fr)} #view .worker-beds .wb-next img{width:56px;height:auto} #view .worker-beds .wb-next>.btn{grid-column:1/-1;justify-self:stretch} }
 /* shop categories on phones: "Upgrades" under the pickaxe, so all three fit one line each */
-@media (max-width:860px){ #view .shop-categories .sc-long{display:none} }
+#view .shop-categories .sc-short{display:none}
+@media (max-width:860px){ #view .shop-categories .sc-long{display:none} #view .shop-categories .sc-short{display:inline} }
 /* an activity's main button keeps its words on one line: it takes the row it needs and Queue moves under it */
 #view .activity-actions .task-primary{flex:1 1 auto;white-space:nowrap}
 #view .activity-actions{flex-wrap:wrap}

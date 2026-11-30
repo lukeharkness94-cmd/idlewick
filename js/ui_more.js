@@ -36,7 +36,7 @@ UI.B.eta = (e, sk) => {
   const rate = DQ.hist.slice(-12).reduce((a, b) => a + (b[sk] || 0), 0) / (Math.min(12, DQ.hist.length) * 5000);
   const L = DQ.lvl(sk); if (L >= 99) return UI.set(e, '');
   const need = D.XPF[L + 1] - S().xp[sk];
-  UI.set(e, rate > 0 ? `level ${L + 1} in about ${DQ.fmtTime(need / rate)}` : 'train it to see time to next level');
+  UI.set(e, rate > 0 ? `Level ${L + 1} in about ${DQ.fmtTime(need / rate)}` : 'Train it to see when the next level comes');
 };
 
 /* ---------- Pinned quests ---------- */

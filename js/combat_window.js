@@ -129,6 +129,13 @@ const shape = () => {
     x.querySelector('.cx-go')?.remove();
   }
   if (boss && body && !body.contains(boss)) body.append(boss);
+  /* nothing left to take on here (the town's boss beaten, no challenges): say so and name the next boss on the road */
+  if (!act && body && !body.querySelector('.boss-foot,.where,.cw-route-fight')) {
+    const town = D.TOWNS.find(t => !(S().towns[t.id] || {}).boss && (D.MONLIST || []).some(m => m.boss && m.town === t.id)), nb = town && D.MONLIST.find(m => m.boss && m.town === town.id);
+    const sig = nb ? nb.id : 'none';
+    if (!body.querySelector('.empty-state') || body.dataset.empty !== sig) { body.dataset.empty = sig; body.innerHTML = UI.emptyState ? UI.emptyState('map', `${esc(D.TOWN[S().town].name)}’s boss is beaten.`, nb ? `Next: ${esc(nb.boss && nb.boss.short || nb.name)}, in ${esc(town.name)}.` : 'Every boss on the road is beaten.', 'row') : ''; }
+    if (label) label.textContent = 'Next boss';
+  } else if (body) { body.querySelector('.empty-state')?.remove(); delete body.dataset.empty; }
   if (!act && (DQ.openingCombatNeed?.() || DQ.fightSupplyNeed())) {
     for (const button of x.querySelectorAll('.cw-window [data-do="hunttrack"], .cw-window [data-do="huntarea"], .wh-mini [data-do="act"]')) button.disabled = true;
   }

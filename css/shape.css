@@ -282,6 +282,8 @@
     :root[data-theme="dark"] #hud .topnav>.tnav .ic{width:32px!important;height:32px!important} /* the 16px icons at 2x (a whole multiple) */
     :root[data-theme="dark"] #hud .topnav>.tnav.lw-press.lw-press{translate:0 1px!important} /* the sign's segments never lift on hover; held, they sink like every control */
     html.lw-1600 #hud .topnav>.tnav{--sign-pad:16px}
+    /* below 1600 the label stacks under its icon (style.css): the segment grows to hold both, lettering at meta size */
+    html.lw-1600:root[data-theme="dark"] #hud .topnav>.tnav{height:64px!important;min-height:64px!important;gap:2px!important;font-size:var(--fs-meta)!important;letter-spacing:.04em!important}
     html.lw-1300 #hud .topnav>.tnav{--sign-pad:11px}
   }
 }
