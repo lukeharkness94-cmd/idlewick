@@ -667,7 +667,7 @@ function monsterAttack(f, m, ps, sty) {
   /* out of food and low: Careful pace retreats at 35% health, Steady at 20%; Push fights on (owner, 29 Nov 2026: no
      more fight-starve-die loops) */
   const pace = (DQ.act && DQ.act.pace) || 'steady', low = { careful: .35, steady: .2 }[pace];
-  if (DQ.act && low && S().hp < DQ.maxHp() * low && !DQ.foods().length) { DQ.stopAct(false, `You retreated at low health with no food left (${pace === 'careful' ? 'Careful' : 'Steady'} pace).`); return 'dead'; }
+  if (DQ.act && low && S().hp < DQ.maxHp() * low && !DQ.foods().length) { const tip = DQ.fight && DQ.fight.id && DQ.mostUsefulChange ? DQ.mostUsefulChange(DQ.fight.id) : ''; /* a retreat is a loss too: it names the same most useful change as a defeat */ DQ.stopAct(false, `You retreated at low health with no food left (${pace === 'careful' ? 'Careful' : 'Steady'} pace).${tip ? ' ' + tip : ''}`); return 'dead'; }
 }
 /* field-guide understanding (bestiary.js): wins whose finishing blow used a weak point, and boss specials you answered */
 const beastNote = (key, id) => { const B = S().beast; const T = B[key] = B[key] || {}; T[id] = (T[id] || 0) + 1; };
