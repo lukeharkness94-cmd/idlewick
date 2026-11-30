@@ -43864,12 +43864,12 @@ UI.DO.openingpick = id => {
   Q.closeModal(); UI.DO.questcontinue('first_steps');
 };
 const claim = Q.claimQuest;
-Q.claimQuest = id => {
+Q.claimQuest = (id, ...args) => {
   Q.applyOpeningRoute();
   const route = id === 'first_steps' && routes[S().q[id]?.openingRoute];
   const wasReady = route && S().q[id].s === 'ready';
   const before = wasReady ? JSON.parse(JSON.stringify(S())) : null;
-  const result = claim(id);
+  const result = claim(id, ...args);
   if (wasReady && S().q[id].s === 'done' && !S().q[id].openingGiven) {
     S().q[id].openingGiven = true;
     if (!S().projects[route.project]) {
