@@ -6933,9 +6933,11 @@ html.calm .lw-dd-list{animation:none}
 .magic-shortcuts .skill-shop-link{position:static}
 @media(min-width:861px){
   #view .magic-task .magic-body>.activity-workspace{display:grid;grid-template-columns:minmax(285px,.9fr) minmax(0,1.4fr);gap:12px}
-  #view .magic-task .activity-stage{display:flex;flex-direction:column;align-self:start;height:auto;max-height:100%;min-height:0;overflow:hidden}
+  #view .magic-task .activity-stage{display:flex;flex-direction:column;position:static;align-self:start;height:auto;max-height:100%;min-height:0;overflow:hidden}
   #view .magic-task .activity-scene{flex:none;height:clamp(100px,calc(var(--vh100) * .18),200px)!important;min-height:0!important}
   #view .magic-task .activity-caption{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px}
+  #view .magic-task .activity-choices{display:flex;flex-direction:column;align-self:start;max-height:100%;min-height:0;overflow:hidden}
+  #view .magic-task .activity-choices .illustrated-choices{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 }
 @media(min-width:861px) and (max-height:800px){
   #view .magic-task .activity-scene{display:flex;height:112px!important}
@@ -43251,7 +43253,7 @@ UI.DO.depthdonate = id => { if (DQ.depthDonate(id)) { DQ.toast && DQ.toast(`${nm
 const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1, drill: 1, alch: 1 };
 UI.activityPreparation = (sk, kind, choice) => {
   const key = PAGE_KIND[kind] && DQ.depthKey({ kind, id: choice.id });
-  const methods = UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
+  const methods = sk === 'magic' && kind !== 'alch' ? '' : UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
   const controls = (choice.preparation || '') + methods + (UI.skillFirstAction?.(sk, kind, choice) || '');
   return controls ? `<div class="activity-preparation" aria-label="Activity preparation">${controls}</div>` : '';
 };

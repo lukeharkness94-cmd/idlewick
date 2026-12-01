@@ -101,6 +101,12 @@ const fs = require('node:fs');
       await draw('magic',{tab, pick:tab==='Runes'?'craft_runes':undefined});
       assert.equal(await p.locator('.magic-heading h2').count(),1);
       if (tab==='Alchemy') assert.equal(await p.locator('.activity-choices .recipe-categories').count(),0);
+      if (tab==='Runes') assert.equal(await p.locator('.activity-preparation [data-dd="method-magic"]').count(),0);
+      if (tab!=='Spellbook') {
+        const selected=await p.locator('.activity-stage').boundingBox();
+        const choices=await p.locator('.activity-choices').boundingBox();
+        assert.ok(Math.abs(selected.y-choices.y)<=2,'Magic '+tab+' panel edges align');
+      }
       const action=p.locator(tab==='Spellbook'?'.magic-spell-focus .primary':'.activity-caption .task-primary');
       const box=await action.boundingBox();
       assert.ok(box && box.y+box.height<=720,'Magic '+tab+' action fits a 720px window');

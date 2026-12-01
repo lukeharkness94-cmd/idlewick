@@ -887,7 +887,7 @@ UI.DO.depthdonate = id => { if (DQ.depthDonate(id)) { DQ.toast && DQ.toast(`${nm
 const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1, drill: 1, alch: 1 };
 UI.activityPreparation = (sk, kind, choice) => {
   const key = PAGE_KIND[kind] && DQ.depthKey({ kind, id: choice.id });
-  const methods = UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
+  const methods = sk === 'magic' && kind !== 'alch' ? '' : UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
   const controls = (choice.preparation || '') + methods + (UI.skillFirstAction?.(sk, kind, choice) || '');
   return controls ? `<div class="activity-preparation" aria-label="Activity preparation">${controls}</div>` : '';
 };
