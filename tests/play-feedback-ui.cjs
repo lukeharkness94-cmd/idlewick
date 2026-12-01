@@ -65,11 +65,26 @@ const { chromium } = require('playwright');
       DQ.grant('raw_shrimp', 8);
       DQ.ui.focusTask('cooking', 'cook_shrimp');
     });
+    const cookingAction = page.locator('.activity-caption .task-primary');
+    const actionBefore = await cookingAction.boundingBox();
     await page.locator('.dp-season .lw-dd-btn').click();
     const icons = await page.locator('.dp-season .lw-dd-opt img').evaluateAll(imgs => imgs.map(img => img.src));
     assert.equal(new Set(icons).size, 3, 'every seasoning uses its own icon');
+    const dropdown = await page.locator('.dp-season .lw-dd-list').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return { opaque: getComputedStyle(el).opacity === '1', inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight };
+    });
+    assert.deepEqual(dropdown, { opaque: true, inside: true });
+    assert.equal(await cookingAction.isHidden(), true, 'open preparation menu masks the action row');
     await shot('idlewick-seasoning');
     await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.dp-season .lw-dd-list').isHidden(), true);
+    assert.deepEqual(await cookingAction.boundingBox(), actionBefore, 'the Cook button stays in place');
+    await page.evaluate(() => { DQ.go('magic'); });
+    const help = page.getByRole('button', { name: 'How to use Magic' });
+    await help.waitFor();
+    assert.ok(await help.evaluate(button => button.closest('.magic-shortcuts')), 'Help is in the header, clear of the spell list');
+    await shot('idlewick-magic-help');
 
     await page.evaluate(() => {
       DQ.go('combat');

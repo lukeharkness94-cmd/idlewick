@@ -45,8 +45,17 @@ UI.render=fresh=>{
   // Detailed descriptions are available on demand; first-use lessons remain inline.
   view.querySelectorAll('.guidep').forEach(e=>e.remove());
   const help=document.createElement('div');help.className='page-help';help.innerHTML=`<button class="btn sm" data-do="pagehelp">${ico('book')} How to use ${esc(skill?.name||'Combat')}</button>`;
-  /* the farm fills the window to its bottom edge: its help sits in the "Your farm" heading instead of over the seed controls */
-  const farmHead=window.innerWidth>860&&view.querySelector('.farm-estate .estate-controls .phead');if(farmHead){help.classList.add('in-head');farmHead.append(help);}else view.append(help);
+  // Full-height workspaces keep help in their header so it cannot cover the last option.
+  const magicTools=view.querySelector('.magic-shortcuts');
+  if(magicTools){
+   help.classList.add('in-head');
+   help.querySelector('button').setAttribute('aria-label','How to use Magic');
+   help.querySelector('button').innerHTML=`${ico('book')} Help`;
+   magicTools.append(help);
+  }else{
+   const farmHead=window.innerWidth>860&&view.querySelector('.farm-estate .estate-controls .phead');
+   if(farmHead){help.classList.add('in-head');farmHead.append(help);}else view.append(help);
+  }
  }
 };
 })();

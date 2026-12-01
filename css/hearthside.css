@@ -1990,7 +1990,7 @@ html.short .dp-heist .dp-hn{display:none}
 .lw-dd-opt.on{background:var(--nav-on,var(--brass));color:var(--nav-ink,#2a1a0e)}
 .lw-dd-opt.locked{opacity:.5;cursor:default}
 .lw-dd-opt .ic,.lw-dd-btn .ic{width:16px!important;height:16px!important;flex:none}
-@keyframes lwDdIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes lwDdIn{from{transform:translateY(-3px)}to{transform:none}}
 html.calm .lw-dd-list{animation:none}
 @media (prefers-reduced-motion:reduce){.lw-dd-list{animation:none}.lw-dropdown.open .lw-dd-caret{rotate:none}}
 .dp-order .dp-otxt{display:inline-flex;gap:6px;align-items:baseline;min-width:0}
@@ -2216,3 +2216,11 @@ html.calm .lw-dd-list{animation:none}
 }
 #view .illustrated-card[data-a="fish"] .choice-art{position:relative}
 #view .illustrated-card[data-a="fish"] .choice-art img{position:absolute;inset:50% auto auto 50%;translate:-50% -50%}
+
+.lw-dd-list{max-width:calc(100vw - 12px);overflow:auto;overscroll-behavior:contain}
+.lw-dd-opt span{min-width:0}
+.lw-dd-opt :is(b,small){overflow-wrap:anywhere}
+
+.magic-shortcuts .page-help{display:inline-flex;margin:0;align-self:center}
+/* A preparation menu temporarily owns the workbench. Keep the action row's space without showing partial buttons. */
+.activity-caption:has(.lw-dropdown.open) .activity-actions{visibility:hidden}

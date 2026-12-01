@@ -27,9 +27,16 @@ if (typeof document === 'undefined') return;
 const zoom = () => DQ.zoom || 1;
 const place = dd => { const btn = dd.querySelector('.lw-dd-btn'), list = dd.querySelector('.lw-dd-list'), r = btn.getBoundingClientRect(), z = zoom();
   /* the page may be zoomed (js/scale.js): fixed coordinates are in page pixels */
-  list.style.left = Math.round(r.left / z) + 'px'; list.style.minWidth = Math.round(r.width / z) + 'px';
-  const below = innerHeight - r.bottom, h = list.offsetHeight * z;
-  list.style.top = (below >= h + 8 || below >= r.top ? Math.round(r.bottom / z + 4) : Math.round((r.top - h) / z - 4)) + 'px'; };
+  const margin = 6, gap = 4, above = r.top - margin, below = innerHeight - r.bottom - margin;
+  list.style.minWidth = Math.round(Math.min(r.width, innerWidth - 2 * margin) / z) + 'px';
+  const useBelow = list.scrollHeight * z + gap <= below || below >= above;
+  list.style.maxHeight = Math.max(0, (Math.max(useBelow ? below : above, 0) - gap) / z) + 'px';
+  const width = list.offsetWidth * z;
+  const left = Math.max(margin, Math.min(r.left, innerWidth - margin - width));
+  const top = useBelow ? r.bottom + gap : r.top - list.offsetHeight * z - gap;
+  list.style.left = Math.round(left / z) + 'px';
+  list.style.top = Math.round(top / z) + 'px';
+};
 const close = (focusBtn) => { const dd = UI.ddOpen && document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); UI.ddOpen = null; if (!dd) return;
   const list = dd.querySelector('.lw-dd-list'); list.hidden = true; dd.classList.remove('open'); const btn = dd.querySelector('.lw-dd-btn'); btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus({ preventScroll: true }); };
 const open = (dd, focusSel) => { if (UI.ddOpen && UI.ddOpen !== dd.dataset.dd) close(); UI.ddOpen = dd.dataset.dd; const list = dd.querySelector('.lw-dd-list'); list.hidden = false; dd.classList.add('open');
@@ -42,7 +49,7 @@ document.addEventListener('click', e => { const t = e.target; if (!t.closest) re
   if (UI.ddOpen && !dd) close(); }, true);
 document.addEventListener('keydown', e => { const t = e.target, dd = t && t.closest && t.closest('.lw-dropdown'); if (!dd) { if (e.key === 'Escape' && UI.ddOpen) close(); return; }
   const opts = [...dd.querySelectorAll('.lw-dd-opt')], i = opts.indexOf(t);
-  if (t.matches('.lw-dd-btn')) { if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); open(dd, true); } return; }
+  if (t.matches('.lw-dd-btn')) { if (e.key === 'Escape' && UI.ddOpen) { e.preventDefault(); e.stopPropagation(); close(true); } else if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); open(dd, true); } return; }
   if (i < 0) return;
   const move = d => { let j = i; do { j = (j + d + opts.length) % opts.length; } while (opts[j].classList.contains('locked') && j !== i); opts[j].focus({ preventScroll: true }); };
   if (e.key === 'ArrowDown') { e.preventDefault(); move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
