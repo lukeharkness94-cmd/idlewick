@@ -589,3 +589,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 1 Dec 2026: current layout work and visual checks target laptop and desktop. Plan a separate phone version.
 
 - 1 Dec 2026: the owner requires regression checks after every major change. Run core regression and affected journeys before handing off the build. The full suite remains required before merging.
+
+- 1 Dec 2026: the owner reduced the pointing hand to about 90% of its previous size.

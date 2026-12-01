@@ -411,7 +411,8 @@ dated line to the history file.
   `DQ.emptyArt` and a dry one-liner in the game's voice ("Even the spiders moved out."), with the plain sentence saying
   what fills it. A new empty list or page uses it.
 - **Pointer**: a pixel pointing hand everywhere (owner, 28 Nov: no quill), drawn in code for mice and trackpads, never
-  touch; Settings → Display → Pixel pointer (`settings.quillCursor`) turns it off. Pointer rules read `--cur-hand`/`--cur-quill`.
+  touch; Settings → Display → Pixel pointer (`settings.quillCursor`) turns it off. The hand uses 29px and 58px images at
+  1× and 2× density with the hotspot on the fingertip. Pointer rules read `--cur-hand`/`--cur-quill`.
 - **Tooltips are passive**: never clickable; source/use icons inside them have no handlers or tab stops; Escape
   dismisses and touch-hold works. Requirements are plain named counts (`held / required`) with a real button for the
   source route (needs.js, item_navigation.js).

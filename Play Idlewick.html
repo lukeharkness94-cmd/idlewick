@@ -46539,10 +46539,13 @@ const adoptSheets = () => {
   for (const sheet of document.styleSheets) { try { walk(sheet.cssRules); } catch (e) { /* a sheet from another origin (web fonts) */ } }
 };
 const cursorValue = (kind, fallback) => {
-  const one = DQ.cursorArt && DQ.cursorArt(kind, 2), two = DQ.cursorArt && DQ.cursorArt(kind, 4), [hx, hy] = (DQ.CURSOR_HOT || {})[kind] || [0, 0];
+  const scale = kind === 'hand' ? 29 / 16 : 2;
+  const one = DQ.cursorArt && DQ.cursorArt(kind, scale), two = DQ.cursorArt && DQ.cursorArt(kind, scale * 2);
   if (!one) return null;
-  const set = `image-set(url("${one}") 1x, url("${two}") 2x) ${hx * 2} ${hy * 2}, ${fallback}`;
-  return CSS.supports('cursor', set) ? set : `url("${one}") ${hx * 2} ${hy * 2}, ${fallback}`;
+  const [hx, hy] = (DQ.CURSOR_HOT || {})[kind] || [0, 0];
+  const hotspot = `${Math.round(hx * scale)} ${Math.round(hy * scale)}`;
+  const set = `image-set(url("${one}") 1x, url("${two}") 2x) ${hotspot}, ${fallback}`;
+  return CSS.supports('cursor', set) ? set : `url("${one}") ${hotspot}, ${fallback}`;
 };
 let cursorOn = null;
 UI.applyCursor = () => {
