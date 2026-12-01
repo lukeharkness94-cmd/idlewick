@@ -2091,3 +2091,100 @@ html.calm .lw-dd-list{animation:none}
 }
 
 .phone-skill-picker button[data-do=pickphoneskill] span{font-size:var(--fs-read)}
+
+/* Small labels and live readouts follow the action-button type. */
+#view .activity-caption :is(.activity-metrics,.flo-chance),
+#view :is(.sh-flo,.sh-next-line,.sh-next-k){
+  font:400 var(--fs-body)/1.2 var(--f-ui);
+}
+#view .activity-caption .activity-metrics :is(b,.mono){font-family:var(--f-ui)!important}
+:root.type-hearthside:not(.type-classic) #view .plot-act{
+  max-width:100%;padding-inline:3px;font:400 var(--fs-label)/1.2 var(--f-ui)!important;
+}
+#view .plots .plot>b{font:400 var(--fs-body)/1.1 var(--f-ui)}
+#view .plots .plot .plot-act:is(.grow,.none){
+  color:var(--ctl-ink);
+  background:transparent;
+  border-color:transparent;
+}
+#view .estate-supplies #farm-settings .tog{
+  width:100%;min-width:0;justify-content:flex-start;gap:8px;
+  white-space:normal;text-align:left;font:400 var(--fs-body)/1.15 var(--f-ui);
+}
+#view #farm-settings .tog .sw{flex:none}
+#view .illustrated-choices .illustrated-card.missing>.choice-state{
+  color:#723324;
+  white-space:normal;
+  text-wrap:balance;
+}
+#view .illustrated-choices .illustrated-card>small{font-family:var(--f-ui)}
+
+/* The guide scrolls its notes within the available height, with a fixed action row. */
+.modal>.m-card:has(.fguide){
+  display:flex;flex-direction:column;min-height:0;
+  max-height:calc(var(--vh100,100dvh) - 36px);overflow:hidden;
+}
+.modal>.m-card:has(.fguide)>.m-body{
+  min-height:0;overflow:auto;overscroll-behavior:contain;
+}
+.modal>.m-card:has(.fguide)>:is(h2,.m-act){flex:none}
+.modal .fguide .ghead{min-width:0}
+.modal .fguide .gprog .mono{white-space:normal;font-family:var(--f-ui)!important}
+.modal .fguide .gladder li{min-width:0;flex-wrap:wrap;column-gap:6px;row-gap:0}
+.modal .fguide .gladder li small{white-space:normal}
+.modal .fguide .gsec.locked,.modal .fguide .gsec.locked .dim{opacity:1;color:var(--ink)}
+@media (max-width:860px){
+  .modal>.m-card:has(.fguide){width:100%;padding:12px;max-height:calc(var(--vh100,100dvh) - 32px)}
+  .modal>.m-card:has(.fguide)>.m-act{gap:5px}
+}
+
+/* Keep the weapon, training action and XP progress aligned down the fighter column. */
+:root.type-hearthside:not(.type-classic) #view .combat-x .ss-weapon :is(b,small){
+  font-family:var(--f-ui)!important;white-space:normal;
+}
+#view .combat-x .cx-styles .ss-btn{grid-template-columns:20px minmax(0,1fr);gap:5px;padding-inline:6px!important}
+#view .combat-x .hud-train .cx-styles .ss-btn>.ss-copy{
+  grid-template-columns:minmax(0,1fr);align-items:start;
+  width:100%;gap:2px;
+}
+#view .combat-x .cx-styles .ss-title{font:400 var(--fs-body)/1.05 var(--f-ui);white-space:normal}
+:root.type-hearthside:not(.type-classic) #view .combat-x .cx-styles .ss-copy :is(small,.ss-fast){
+  font:400 var(--fs-meta)/1.1 var(--f-ui)!important;text-align:left;white-space:normal;
+}
+#view .combat-x .cx-styles .ss-xp,
+#view .combat-x .cx-stats .ss-xp{min-width:0}
+
+/* One compact header for all three Magic workspaces. Only the catalogue scrolls on a short desktop. */
+#view .magic-heading{
+  flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:8px 12px;
+}
+.magic-heading .magic-progress{display:flex;align-items:center;gap:8px;flex:1 0 160px}
+.magic-progress>div{display:flex;flex-direction:column;align-items:start;gap:3px;flex:1;max-width:220px}
+.magic-progress h2{font:400 var(--fs-h3)/1.05 var(--f-ui)}
+.magic-progress .bar{width:100%;height:7px;--c:#9e88ed}
+.magic-progress small{font:400 var(--fs-meta)/1.1 var(--f-ui)}
+.magic-heading .magic-tabs,.magic-shortcuts{display:flex;flex-wrap:wrap;gap:6px}
+.magic-heading .magic-tabs .tab{white-space:nowrap;min-height:40px}
+.magic-shortcuts .skill-shop-link{position:static}
+@media(min-width:861px){
+  #view .magic-task .magic-body>.activity-workspace{display:grid;grid-template-columns:minmax(285px,.9fr) minmax(0,1.4fr);gap:12px}
+  #view .magic-task .activity-stage{display:flex;flex-direction:column;align-self:start;height:auto;max-height:100%;min-height:0;overflow:hidden}
+  #view .magic-task .activity-scene{flex:none;height:clamp(100px,calc(var(--vh100) * .18),200px)!important;min-height:0!important}
+  #view .magic-task .activity-caption{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px}
+}
+@media(min-width:861px) and (max-height:800px){
+  #view .magic-task .activity-scene{display:flex;height:112px!important}
+}
+@media(max-width:860px){
+  #view .magic-heading{gap:6px}
+  .magic-heading .magic-tabs{order:1;flex-basis:100%}
+  .magic-heading .magic-tabs .tab{flex:1;justify-content:center;padding-inline:5px}
+  #view .magic-task .activity-scene{height:128px;min-height:128px}
+}
+
+#view .magic-spell-choices .spell>b{font:400 var(--fs-body)/1.12 var(--f-ui)}
+#view .magic-spell-choices .spell:disabled{
+  background:var(--panel2);color:var(--ink);opacity:1;
+  cursor:default;
+}
+#view .magic-spell-choices .spell:disabled small{color:var(--ink)}

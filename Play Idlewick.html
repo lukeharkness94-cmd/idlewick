@@ -6856,6 +6856,103 @@ html.calm .lw-dd-list{animation:none}
 }
 
 .phone-skill-picker button[data-do=pickphoneskill] span{font-size:var(--fs-read)}
+
+/* Small labels and live readouts follow the action-button type. */
+#view .activity-caption :is(.activity-metrics,.flo-chance),
+#view :is(.sh-flo,.sh-next-line,.sh-next-k){
+  font:400 var(--fs-body)/1.2 var(--f-ui);
+}
+#view .activity-caption .activity-metrics :is(b,.mono){font-family:var(--f-ui)!important}
+:root.type-hearthside:not(.type-classic) #view .plot-act{
+  max-width:100%;padding-inline:3px;font:400 var(--fs-label)/1.2 var(--f-ui)!important;
+}
+#view .plots .plot>b{font:400 var(--fs-body)/1.1 var(--f-ui)}
+#view .plots .plot .plot-act:is(.grow,.none){
+  color:var(--ctl-ink);
+  background:transparent;
+  border-color:transparent;
+}
+#view .estate-supplies #farm-settings .tog{
+  width:100%;min-width:0;justify-content:flex-start;gap:8px;
+  white-space:normal;text-align:left;font:400 var(--fs-body)/1.15 var(--f-ui);
+}
+#view #farm-settings .tog .sw{flex:none}
+#view .illustrated-choices .illustrated-card.missing>.choice-state{
+  color:#723324;
+  white-space:normal;
+  text-wrap:balance;
+}
+#view .illustrated-choices .illustrated-card>small{font-family:var(--f-ui)}
+
+/* The guide scrolls its notes within the available height, with a fixed action row. */
+.modal>.m-card:has(.fguide){
+  display:flex;flex-direction:column;min-height:0;
+  max-height:calc(var(--vh100,100dvh) - 36px);overflow:hidden;
+}
+.modal>.m-card:has(.fguide)>.m-body{
+  min-height:0;overflow:auto;overscroll-behavior:contain;
+}
+.modal>.m-card:has(.fguide)>:is(h2,.m-act){flex:none}
+.modal .fguide .ghead{min-width:0}
+.modal .fguide .gprog .mono{white-space:normal;font-family:var(--f-ui)!important}
+.modal .fguide .gladder li{min-width:0;flex-wrap:wrap;column-gap:6px;row-gap:0}
+.modal .fguide .gladder li small{white-space:normal}
+.modal .fguide .gsec.locked,.modal .fguide .gsec.locked .dim{opacity:1;color:var(--ink)}
+@media (max-width:860px){
+  .modal>.m-card:has(.fguide){width:100%;padding:12px;max-height:calc(var(--vh100,100dvh) - 32px)}
+  .modal>.m-card:has(.fguide)>.m-act{gap:5px}
+}
+
+/* Keep the weapon, training action and XP progress aligned down the fighter column. */
+:root.type-hearthside:not(.type-classic) #view .combat-x .ss-weapon :is(b,small){
+  font-family:var(--f-ui)!important;white-space:normal;
+}
+#view .combat-x .cx-styles .ss-btn{grid-template-columns:20px minmax(0,1fr);gap:5px;padding-inline:6px!important}
+#view .combat-x .hud-train .cx-styles .ss-btn>.ss-copy{
+  grid-template-columns:minmax(0,1fr);align-items:start;
+  width:100%;gap:2px;
+}
+#view .combat-x .cx-styles .ss-title{font:400 var(--fs-body)/1.05 var(--f-ui);white-space:normal}
+:root.type-hearthside:not(.type-classic) #view .combat-x .cx-styles .ss-copy :is(small,.ss-fast){
+  font:400 var(--fs-meta)/1.1 var(--f-ui)!important;text-align:left;white-space:normal;
+}
+#view .combat-x .cx-styles .ss-xp,
+#view .combat-x .cx-stats .ss-xp{min-width:0}
+
+/* One compact header for all three Magic workspaces. Only the catalogue scrolls on a short desktop. */
+#view .magic-heading{
+  flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:8px 12px;
+}
+.magic-heading .magic-progress{display:flex;align-items:center;gap:8px;flex:1 0 160px}
+.magic-progress>div{display:flex;flex-direction:column;align-items:start;gap:3px;flex:1;max-width:220px}
+.magic-progress h2{font:400 var(--fs-h3)/1.05 var(--f-ui)}
+.magic-progress .bar{width:100%;height:7px;--c:#9e88ed}
+.magic-progress small{font:400 var(--fs-meta)/1.1 var(--f-ui)}
+.magic-heading .magic-tabs,.magic-shortcuts{display:flex;flex-wrap:wrap;gap:6px}
+.magic-heading .magic-tabs .tab{white-space:nowrap;min-height:40px}
+.magic-shortcuts .skill-shop-link{position:static}
+@media(min-width:861px){
+  #view .magic-task .magic-body>.activity-workspace{display:grid;grid-template-columns:minmax(285px,.9fr) minmax(0,1.4fr);gap:12px}
+  #view .magic-task .activity-stage{display:flex;flex-direction:column;align-self:start;height:auto;max-height:100%;min-height:0;overflow:hidden}
+  #view .magic-task .activity-scene{flex:none;height:clamp(100px,calc(var(--vh100) * .18),200px)!important;min-height:0!important}
+  #view .magic-task .activity-caption{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px}
+}
+@media(min-width:861px) and (max-height:800px){
+  #view .magic-task .activity-scene{display:flex;height:112px!important}
+}
+@media(max-width:860px){
+  #view .magic-heading{gap:6px}
+  .magic-heading .magic-tabs{order:1;flex-basis:100%}
+  .magic-heading .magic-tabs .tab{flex:1;justify-content:center;padding-inline:5px}
+  #view .magic-task .activity-scene{height:128px;min-height:128px}
+}
+
+#view .magic-spell-choices .spell>b{font:400 var(--fs-body)/1.12 var(--f-ui)}
+#view .magic-spell-choices .spell:disabled{
+  background:var(--panel2);color:var(--ink);opacity:1;
+  cursor:default;
+}
+#view .magic-spell-choices .spell:disabled small{color:var(--ink)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -21819,7 +21916,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   const running = DQ.act && DQ.act.kind === kind && DQ.act.id === choice.id;
   const art = (c, size=96, view='front') => `<span class="${c.locked && !c.revealed || c.blackout ? 'blackout' : ''}" ${c.locked||c.blackout?'aria-hidden="true"':''}>${c.artKind === 'item' ? `<span class="activity-item-art" style="--art-size:${size}px">${DQ.itemIco(D.ITEMS[c.artId || c.id])}</span>` : DQ.artImage(c.artKind || (kind==='fight'?'creature':kind),c.artId || c.id,size,c.locked&&['fight','thieve'].includes(kind)?'sil':'',c.locked||c.blackout?'Locked':c.name,view)}</span>`;
   const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : esc((verb?verb+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&verb?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
-  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Choose a survey':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry'}[kind]||'Choose your spot')}</h2><small>${choices.some(c=>c.town)?`${choices.length} resources · all regions`:D.TOWN[S().town].name}</small></div>${UI.taskToolbar[key] || ''}<div class="illustrated-choices">${choices.filter(c=>c.visible!==false).map(c=>{
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Choose a survey':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry'}[kind]||'Choose your spot')}</h2><small>${choices.some(c=>c.town)?`${choices.length} resources · all regions`:D.TOWN[S().town].name}</small></div>${kind==='recipe' ? UI.taskToolbar[key] || '' : ''}<div class="illustrated-choices">${choices.filter(c=>c.visible!==false).map(c=>{
     const working=DQ.act&&DQ.act.kind===kind&&DQ.act.id===c.id;
     const requirementText=c.short?String(c.short).replace(/^Needs /,''):String(c.reason||'Not unlocked yet').replace(/^Requires [A-Za-z ]+? (\d+)/,'Lv $1').replace(/^Requires /,'');
     /* a long reason is shortened to what to do, never to a vague "Requirements not met" (owner, 26 Nov 2026: "not
@@ -21851,7 +21948,7 @@ UI.V.gather = sk => {
       locked:levelLocked||townLocked,blocked:levelLocked||away,reason:requirements.join(' · '),
       short:[levelLocked?`Lv ${n.lvl}`:'',townLocked?`Reach ${town.name}`:''].filter(Boolean).join(' · '),
       caption:`Lv ${n.lvl}${regional||!DQ.nodeDiscovered(n)?` · ${esc(town.name)}`:''}`,
-      info:`${kind==='thieve'&&UI.thiefPerks?UI.thiefPerks():''}<p>${(n.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor(kind,n.id)/1000).toFixed(1)}s${kind==='thieve'?' · '+Math.round(DQ.successChance(kind,n)*100)+'% success':''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<p>${n.item?`<b class="mono" data-b="count:${n.item}"></b> held`:`${n.cmin}–${n.cmax} coins · ${n.dmg} damage if caught`}</p>`};
+      info:`${kind==='thieve'&&UI.thiefPerks?UI.thiefPerks():''}<p class="activity-metrics">${(n.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor(kind,n.id)/1000).toFixed(1)}s${kind==='thieve'?' · '+Math.round(DQ.successChance(kind,n)*100)+'% success':''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<p class="activity-metrics">${n.item?`<b class="mono" data-b="count:${n.item}"></b> held`:`${n.cmin}–${n.cmax} coins · ${n.dmg} damage if caught`}</p>`};
   });
   if(!UI.taskChoice[sk]&&!DQ.act)UI.taskChoice[sk]=choices.find(c=>!c.blocked)?.id;
   return UI.taskPanel(sk,D.SK[sk].name,kind,choices,{fish:'Fish',wood:'Chop',mine:'Mine',thieve:'Pickpocket'}[kind])+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero(sk,UI.toolLine(sk))}</section>`;
@@ -21923,7 +22020,7 @@ UI.V.recipes = sk => {
     discoverItem:undiscovered?discovery.item:null,short:undiscovered?DQ.findVerb(discovery.item)+' '+D.ITEMS[discovery.item].name:undefined,reason:complete?'Completed · kept permanently':undiscovered?discovery.reason:gate?gate:lvlLock?`Requires ${D.SK[sk].name} ${r.lvl}`:miss.length?`Missing ${miss.join(', ')}`:'',
     stateText:complete?'✓ Completed · kept':gate?gate:lvlLock?`🔒 ${D.SK[sk].name} ${r.lvl} (you are ${DQ.lvl(sk)})`:miss.length?`Missing ${miss.length===1?miss[0]:miss.length+' materials'}`:'Ready to make',
     caption:`Lv ${r.lvl} · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s`,
-    info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p>${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s per attempt${r.burn?` · ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
+    info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p class="activity-metrics">${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s per attempt${r.burn?` · ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
   return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,sk==='cooking'?'Cook':sk==='smithing'||sk==='carpentry'?'Make':'Craft')+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
 };
 
@@ -21932,18 +22029,21 @@ UI.V.magic = () => {
   /* opens on the Spellbook (20 Nov): Alchemy only works from Magic 16 */
   const tab=['Alchemy','Runes'].includes(UI.tab.magic)?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
   const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):DQ.itemIco(D.ITEMS.rune);
-  const header=`<div class="magic-heading">${UI.skillHero('magic')}<div class="tabs magic-tabs">${['Spellbook','Runes','Alchemy'].map(t=>`<button class="tab ${t===tab?'on':''}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</div></div>`;
-  if(tab==='Runes')return `<div class="magic-workshop magic-runes">${header}<div class="magic-body">${UI.V.recipes('magic').replace(/<section data-reference="true"[\s\S]*$/,'')}</div></div>`;
+  const header = `<header class="panel magic-heading">
+    <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
+    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy'].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
+    <div class="magic-shortcuts"><button type="button" class="btn sm" data-do="perktrack" data-a="magic">${ico('star')}Perks</button><button type="button" class="btn sm route-icon" data-do="skillupgrades" data-a="magic" aria-label="Magic upgrades" data-tip="text:Magic upgrades">${ico('shop')}</button></div></header>`;
+  if(tab==='Runes')return `<div class="magic-workshop magic-task magic-runes">${header}<div class="magic-body">${UI.V.recipes('magic').replace(/<section data-reference="true"[\s\S]*$/,'')}</div></div>`;
   let body;
   if(tab==='Alchemy'){
     const ids=Object.keys({...S().inv,...S().bank}).filter(id=>D.ITEMS[id].val>=8&&!DQ.isEquipped(id)&&D.ITEMS[id].type!=='food'&&id!=='rune').sort((a,b)=>D.ITEMS[b].val-D.ITEMS[a].val);
     const choices=ids.map(id=>({id,name:D.ITEMS[id].name,artKind:'item',artId:id,blocked:!alchemy||DQ.have('rune')<alchemy.runes,caption:`${DQ.have(id)} held`,reason:'Find the missing casting supplies.',info:alchemy?`<div class="alchemy-outcome"><span>1 item →</span><b>${UI.money(Math.round(D.ITEMS[id].val*alchemy.mult))}</b></div><p class="sm">${esc(alchemy.name)} · consumes the selected item. Equipped gear stays safe.</p>${UI.needTiles({[id]:1,rune:alchemy.runes})}`:''}));
     body=!alchemy?`<section class="panel magic-empty"><h2>Alchemy opens at Magic ${D.ALCH[0].lvl}</h2><p>Train Magic in combat with a staff. Alchemy turns spare items into coins.</p><button class="btn primary" data-do="tab" data-a="magic" data-b="Spellbook">Prepare a combat spell</button></section>`:choices.length?UI.taskPanel('magic','Alchemy','alch',choices,'Transmute'):`<section class="panel magic-empty"><h2>No spare items to transmute</h2><p>Gather or make an item worth at least 8 coins.</p><button class="btn" data-do="go" data-a="character">Open inventory</button></section>`;
   }else{
-    const spell=D.SPELLS.find(sp=>sp.id===S().spell&&sp.lvl<=level)||D.SPELLS[0],el=D.DTYPES[D.SPELL_EL[spell.id]],staff=DQ.weaponStyle()==='magic',owned=Object.keys({...S().inv,...S().bank}).find(id=>D.ITEMS[id].style==='magic'&&DQ.canEquip(id).ok),runename=DQ.itemDiscovered('rune')?'Arcane runes':'Casting supplies';
-    body=`<div class="magic-spellbook"><section class="panel magic-spell-focus"><div class="magic-emblem">${DQ.artImage('skill','magic',64)}</div><span class="k">Selected combat spell</span><h2>${esc(spell.name)}</h2><p>${esc(el.name)} · base max hit ${spell.max}</p><p>Cast automatically in combat with a staff.</p>${UI.needTiles({rune:spell.runes})}<div class="magic-readiness"><span class="${staff?'ok':'warn'}">${staff?'✓ Staff equipped':'Staff required'}</span><span class="${DQ.have('rune')>=spell.runes?'ok':'warn'}">${DQ.have('rune')>=spell.runes?'✓ '+runename+' ready':'Casting supplies needed'}</span></div><div class="btnrow">${!staff?`<button class="btn" data-do="${owned?'equip':'route'}" data-a="${owned||'staff_normal'}">${owned?'Equip your staff':'Find a staff'}</button>`:''}<button class="btn primary" data-do="go" data-a="combat">Open Combat</button></div></section><section class="panel magic-spell-choices"><div class="phead"><h2>Choose a spell</h2></div><div class="spells">${D.SPELLS.map(sp=>{const locked=level<sp.lvl,element=D.DTYPES[D.SPELL_EL[sp.id]];return `<button class="spell ${sp.id===spell.id?'on':''} ${locked?'locked':''}" data-do="spell" data-a="${sp.id}" aria-pressed="${sp.id===spell.id}" ${locked?'disabled':''}>${ico(locked?'lock':element.ic)}<b>${locked?'???':esc(sp.name)}</b><small>${locked?'Magic '+sp.lvl:`${esc(element.name)} · ${sp.runes} ${DQ.itemDiscovered('rune')?(sp.runes===1?'rune':'runes'):'casting supplies'} per cast`}</small></button>`;}).join('')}</div></section></div>`;
+    const spell=D.SPELLS.find(sp=>sp.id===S().spell&&sp.lvl<=level)||D.SPELLS[0],el=D.DTYPES[D.SPELL_EL[spell.id]],staff=DQ.weaponStyle()==='magic',owned=Object.keys({...S().inv,...S().bank}).find(id=>D.ITEMS[id].style==='magic'&&DQ.canEquip(id).ok);
+    body=`<div class="magic-spellbook"><section class="panel magic-spell-focus"><div class="magic-emblem">${DQ.artImage('skill','magic',64)}</div><span class="k">Selected combat spell</span><h2>${esc(spell.name)}</h2><p>${esc(el.name)} · base max hit ${spell.max}</p><p class="dim">Cast automatically in combat with a staff.</p>${UI.needTiles({rune:spell.runes})}<div class="magic-readiness"><span class="${staff?'ok':'warn'}">${staff?'✓ Staff equipped':'Staff required'}</span><span class="${DQ.have('rune')>=spell.runes?'ok':'warn'}">${DQ.have('rune')>=spell.runes?fmt(Math.floor(DQ.have('rune')/spell.runes))+' casts ready':'Casting supplies needed'}</span></div><div class="btnrow">${!staff?`<button class="btn" data-do="${owned?'equip':'route'}" data-a="${owned||'staff_normal'}">${owned?'Equip your staff':'Find a staff'}</button>`:''}<button class="btn primary" data-do="go" data-a="combat">Open Combat</button></div></section><section class="panel magic-spell-choices"><div class="phead"><h2>Choose a spell</h2></div><div class="spells">${D.SPELLS.map(sp=>{const locked=level<sp.lvl,element=D.DTYPES[D.SPELL_EL[sp.id]];return `<button class="spell ${sp.id===spell.id?'on':''} ${locked?'locked':''}" data-do="spell" data-a="${sp.id}" aria-pressed="${sp.id===spell.id}" ${locked?'disabled':''}>${ico(locked?'lock':element.ic)}<b>${locked?'???':esc(sp.name)}</b><small>${locked?'Magic '+sp.lvl:`${esc(element.name)} · ${sp.runes} ${DQ.itemDiscovered('rune')?(sp.runes===1?'rune':'runes'):'casting supplies'} per cast`}</small></button>`;}).join('')}</div></section></div>`;
   }
-  return `<div class="magic-workshop">${header}<div class="magic-body">${body}</div></div>`;
+  return `<div class="magic-workshop ${tab==='Alchemy'?'magic-task':'magic-casting'}">${header}<div class="magic-body">${body}</div></div>`;
 };
 
 /* ---------- Combat page ---------- */
@@ -22011,7 +22111,12 @@ UI.V.combat = () => {
   /* Fighting style, always beside the fight: the weapon decides melee, ranged or magic; these buttons choose what your
      fights train. The same buttons also sit in the full fighter panel below. */
   const styleSk = { accurate: 'melee', aggressive: 'melee', defensive: 'defence', offense: st };
-  const styleBtns = Object.entries({ aggressive: st === 'melee' && 'Offensive', offense: st !== 'melee' && 'Offensive', defensive: 'Defensive' }).filter(([, l]) => l).map(([v, l]) => `<button type="button" class="choice-button ss-btn ${cur === v ? 'on' : ''}" data-do="style" data-a="${st}" data-b="${v}" aria-pressed="${cur === v}" data-tip="text:Your fights train ${esc(v === 'defensive' && st !== 'melee' ? `${D.SK[st].name} and Defence` : D.SK[styleSk[v]].name)}">${ico(styleSk[v])}<span>Train<small>${v === 'defensive' && st !== 'melee' ? `${D.SK[st].name} + Defence` : D.SK[styleSk[v]].name} <b class="mono" data-b="lvl:${v === 'defensive' ? 'defence' : styleSk[v]}"></b></small>${v !== 'defensive' && DQ.catchUp && DQ.catchUp(styleSk[v]) > 1 ? '<em class="ss-fast" data-tip="text:3× XP until it nears your best style">Learning 3× faster</em>' : ''}<span class="bar ss-xp"><i data-b="xpbar:${v === 'defensive' ? 'defence' : styleSk[v]}"></i></span></span></button>`).join('');
+  const styleBtns = (st === 'melee' ? ['aggressive', 'defensive'] : ['offense', 'defensive']).map(v => {
+    const skill = styleSk[v], paired = v === 'defensive' && st !== 'melee';
+    const label = `Train ${D.SK[skill].name}`;
+    return `<button type="button" class="choice-button ss-btn ${cur === v ? 'on' : ''}" data-do="style" data-a="${st}" data-b="${v}" aria-pressed="${cur === v}" data-tip="text:${esc(paired ? label + ' and ' + D.SK[st].name : label)}">
+      ${ico(skill)}<span class="ss-copy"><span class="ss-title">${esc(label)}</span><small>Lv <b class="mono" data-b="lvl:${skill}"></b>${paired ? ' · +' + D.SK[st].name : ''}</small>${v !== 'defensive' && DQ.catchUp && DQ.catchUp(skill) > 1 ? '<em class="ss-fast" data-tip="text:3× XP until it nears your best style">Catch-up XP</em>' : ''}<span class="bar ss-xp"><i data-b="xpbar:${skill}"></i></span></span></button>`;
+  }).join('');
   /* the combat skills live on the style buttons (level and progress), with Health, which every fight trains, and the
      combat level beside them; the level opens the details */
   const styleExtra = `<span class="ss-hp" data-tip="skill:hitpoints">${ico('hitpoints')}<span>Health<small>Every fight <b class="mono" data-b="lvl:hitpoints"></b></small><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span><button class="ss-cl" data-do="combatmore" data-a="skills" data-tip="text:Combat level breakdown">${ico('attack')}<span>Combat <b class="mono" data-b="combat"></b><small>Details</small></span></button>`;
@@ -23556,7 +23661,7 @@ UI.V.farming = () => {
     <div class="seed-choices" role="group" aria-label="Choose a seed">${D.CROPS.filter(c=>DQ.have('seed_'+c.id)).map(c=>`<button class="seed-choice ${UI.seed===c.id?'on':''}" data-do="seed" data-a="${c.id}" aria-pressed="${UI.seed===c.id}" ${DQ.lvl('farming')<c.lvl?'disabled':''}>${DQ.itemIco(D.ITEMS['seed_'+c.id])}<span>${c.name}<small>${DQ.have('seed_'+c.id)} seeds · ${DQ.lvl('farming')<c.lvl?`Needs Farming ${c.lvl}`:`Level ${c.lvl}`}</small></span></button>`).join('')}</div>
         <div class="btnrow wrap farm-actions"><button class="btn" data-do="harvestall" data-b="farmlead:harvest">Harvest ripe crops</button><button class="btn" data-do="plantall" data-b="farmlead:plant" ${UI.seed ? '' : 'disabled'}>Plant empty plots</button></div>${UI.seed ? `<p>Grows in ${left(DQ.growDur(D.CROP[UI.seed]))}. Crops keep growing while you are away.</p>` : '<p>No seeds available. Buy seeds in the shop.</p>'}
         <div class="plots">${plots}${nextPlot !== undefined ? `<button class="plot buyplot" data-do="buyplot"><span>${ico('crop')}</span><b>Buy a plot</b><small>${UI.buildPrice ? UI.buildPrice(DQ.buildCost('plot')) : fmt(nextPlot) + ' coins'}</small></button>` : ''}</div>
-        <section data-reference="true" id="farm-settings"><h3>Planting settings</h3><button class="tog ${F.autoReplant ? 'on' : ''}" data-do="autoreplant"><span class="sw"></span>Replant after harvest</button></section></section><section class="panel farm-animals"><div class="phead"><h2>Animals</h2></div><div class="btnrow wrap farm-actions"><button class="btn primary" data-do="collectall">Collect all produce</button><button class="btn" data-do="filltrough">Fill feed trough</button><button class="btn" data-do="makefeed" data-tip="text:Quick feed uses at most five of one available crop, never your whole pantry.">Quick feed</button><button class="btn route-icon" data-do="crossrecipe" data-a="cook_feed" aria-label="Plan feed batches in Cooking" data-tip="text:Make feed batches in Cooking">${ico('cooking')}</button></div><p>Trough <b class="mono" data-b="trough"></b> feed · ${fmtK(DQ.have('feed'))} feed in storage</p>
+        <section data-reference="true" id="farm-settings"><h3>Planting settings</h3><button class="tog ${F.autoReplant ? 'on' : ''}" data-do="autoreplant" role="switch" aria-checked="${!!F.autoReplant}" aria-label="Replant after harvest"><span class="sw"></span><span>Auto-replant</span></button></section></section><section class="panel farm-animals"><div class="phead"><h2>Animals</h2></div><div class="btnrow wrap farm-actions"><button class="btn primary" data-do="collectall">Collect all produce</button><button class="btn" data-do="filltrough">Fill feed trough</button><button class="btn" data-do="makefeed" data-tip="text:Quick feed uses at most five of one available crop, never your whole pantry.">Quick feed</button><button class="btn route-icon" data-do="crossrecipe" data-a="cook_feed" aria-label="Plan feed batches in Cooking" data-tip="text:Make feed batches in Cooking">${ico('cooking')}</button></div><p>Trough <b class="mono" data-b="trough"></b> feed · ${fmtK(DQ.have('feed'))} feed in storage</p>
       ${!F.animals.some(Boolean) ? `<div class="first-animal" role="note"><span class="fa-art">${DQ.animalSprite(D.ANIMAL.hen, 48)}</span><div><b>Your pens are empty</b><small>${mossOpen ? `A hen is the easiest start: ${fmt(D.ANIMAL.hen.price)} coins, and she lays eggs while you do other things.` : 'Defeat Grubnash and travel to Mossbarrow to meet the livestock trader.'}</small></div>${mossOpen ? `<button class="btn sm primary" data-do="farmmarket" data-a="hen">Find a hen</button>` : ''}</div>` : ''}<div class="pens">${pens}${nextPen !== undefined ? `<button class="pen buypen" data-do="buypen">Build a pen · ${UI.buildPrice ? UI.buildPrice(DQ.buildCost('pen')) : fmt(nextPen) + ' coins'}</button>` : ''}</div>
       <section data-reference="true" id="livestock-market"><h3>Buy animals</h3>${mossOpen ? `<div class="srows">${market}</div>` : '<p>Defeat Grubnash to reach the livestock trader in Mossbarrow.</p>'}</section></section></div>
     <section data-reference="true" class="panel reference-panel" id="farming-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero('farming', UI.toolLine('farming'))}</section>`;
@@ -44402,7 +44507,8 @@ const studies = [
   { id:'pond_lunch', br:'craft', name:'Pond provisions', desc:'Learn an early Angler’s lunch recipe. It uses sardine and bread and helps you bring back extra fish.',
     cost:{ coins:25, feather:2 } }
 ].map(t => ({ ...t, tier:1, req:[], fx:{}, mins:2 }));
-for (const t of studies) { D.TECHS.push(t); D.TECH[t.id] = t; }
+D.TECHS.unshift(...studies);
+for (const t of studies) D.TECH[t.id] = t;
 const techReason = Q.techReason;
 Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Defeat a Willowbrook goblin first' : '');
 
@@ -44425,7 +44531,7 @@ UI.V.research = () => {
     return action(label, 'crossstudy', t.id);
   });
   const choices = `<div class="first-study" aria-label="Practical studies">${firstJobs.join('')}</div>`;
-  if (innerWidth <= 860) return html.replace(/<div class="scholarship-phone-controls"[^>]*>/, header => header + choices);
+  if (innerWidth <= 860) return html;
   return html.replace('<p>Complete a project', choices + '<p>Complete a project');
 };
 UI.DO.skillgoblin = () => UI.openGuide('goblin');
@@ -44435,6 +44541,7 @@ const patrol = {
   id:'salt_smokers_watch', town:'saltmere', adv:8, req:'crab_cull',
   name:'Supper for the watch', giver:'Harbourmaster Ilsa',
   blurb:'Marla has the smokehouse going again. Cook six shrimp for the night watch and she’ll pack two hot suppers for you. Eat one before facing Barnacle. It’ll help take the sting out of a blow.',
+  spoken:true,
   thanks:'Marla’s got supper waiting at the smokehouse now. Here’s yours. Eat it before you set out, while it’s hot.',
   obj:[{ev:'cook',key:'shrimp',n:6,label:'Cook 6 shrimp for the watch'}],
   reward:{ coins:70, items:{watchman_supper:2} }

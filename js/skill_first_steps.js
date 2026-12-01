@@ -87,7 +87,8 @@ const studies = [
   { id:'pond_lunch', br:'craft', name:'Pond provisions', desc:'Learn an early Angler’s lunch recipe. It uses sardine and bread and helps you bring back extra fish.',
     cost:{ coins:25, feather:2 } }
 ].map(t => ({ ...t, tier:1, req:[], fx:{}, mins:2 }));
-for (const t of studies) { D.TECHS.push(t); D.TECH[t.id] = t; }
+D.TECHS.unshift(...studies);
+for (const t of studies) D.TECH[t.id] = t;
 const techReason = Q.techReason;
 Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Defeat a Willowbrook goblin first' : '');
 
@@ -110,7 +111,7 @@ UI.V.research = () => {
     return action(label, 'crossstudy', t.id);
   });
   const choices = `<div class="first-study" aria-label="Practical studies">${firstJobs.join('')}</div>`;
-  if (innerWidth <= 860) return html.replace(/<div class="scholarship-phone-controls"[^>]*>/, header => header + choices);
+  if (innerWidth <= 860) return html;
   return html.replace('<p>Complete a project', choices + '<p>Complete a project');
 };
 UI.DO.skillgoblin = () => UI.openGuide('goblin');
@@ -120,6 +121,7 @@ const patrol = {
   id:'salt_smokers_watch', town:'saltmere', adv:8, req:'crab_cull',
   name:'Supper for the watch', giver:'Harbourmaster Ilsa',
   blurb:'Marla has the smokehouse going again. Cook six shrimp for the night watch and she’ll pack two hot suppers for you. Eat one before facing Barnacle. It’ll help take the sting out of a blow.',
+  spoken:true,
   thanks:'Marla’s got supper waiting at the smokehouse now. Here’s yours. Eat it before you set out, while it’s hot.',
   obj:[{ev:'cook',key:'shrimp',n:6,label:'Cook 6 shrimp for the watch'}],
   reward:{ coins:70, items:{watchman_supper:2} }
