@@ -9,7 +9,7 @@
      art, and the museum's Rare finds wing takes them (Donate consumes one)
    4 commissions pay atomically: a failed save puts everything back
    5 nothing changes in DQ.forecast
-   6 the page: method buttons, the spot's line and an order above the activity's choices, each only once it opens; the skill header
+   6 the page: methods next to the main action, with spot and order notes over the catalogue; the skill header
      on Melee; no horizontal scroll at 1920 x 1080, 1280 x 720 and 390 x 844 */
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
 (async () => {
@@ -140,7 +140,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 6. the page */
     await p.evaluate(() => { DQ.paused = false; DQ.S.xp.fishing = DQ.data.XPF[85]; DQ.S.town = 'willowbrook'; DQ.ui.taskChoice.fishing = 'shrimp'; for (let i = 0; i < 8; i++) DQ.closeModal(); DQ.go('fishing'); });
     await p.waitForTimeout(300);
-    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { methods: [...d.querySelectorAll('.lw-dropdown[data-dd="method-fishing"] .lw-dd-opt:not(.locked) b')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: d.querySelector('.dp-rare') ? 'Rare' : '', next: DQ.ui.unlockShort({ lvl: 90, what: DQ.data.UNL.fishing[90].join(', ') }) }; });
+    const ui = await p.evaluate(() => { const d = document.querySelector('#view .activity-choices .depth'); return d && { methods: [...document.querySelectorAll('#view .activity-preparation .lw-dropdown[data-dd="method-fishing"] .lw-dd-opt:not(.locked) b')].map(b => b.textContent.trim()), cond: (d.querySelector('.dp-cond') || {}).textContent || '', rare: d.querySelector('.dp-rare') ? 'Rare' : '', next: DQ.ui.unlockShort({ lvl: 90, what: DQ.data.UNL.fishing[90].join(', ') }) }; });
     assert.ok(ui, 'the depth block is above the fishing choices'); assert.deepEqual(ui.methods, ['Standard', 'Nets', 'Harpoon']);
     assert.match(ui.cond, /rain|mist|snow|cloud|clear|dawn|day|dusk|night/i, 'the spot shows its weather or hour'); assert.match(ui.rare, /Rare|Golden/); assert.match(ui.next, /Legendary fish \(A legendary find\)/, 'the next mechanic is named like any unlock: ' + ui.next);
     /* three ways of fishing: the game's dropdown (js/dropdown.js), opened by click or keyboard, never a <select> */

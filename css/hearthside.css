@@ -1,7 +1,7 @@
 /* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
 :root{--ground:#18251f;--panel:#23352b;--panel2:#2c4034;--line:#425a4a;--line2:#61745f;--ink:#f1ebdf;--mute:#c0cbbb;--brass:#d7b16a;--brass-hi:#f4d69e;--brass-lo:#946638;--good:#8ac8a3;--bad:#f29286;--warn:#e8c27d;--hs-action-ink:#211b12;--hs-paper-shadow:rgba(0,0,0,.13);--backdrop-wash:rgba(24,37,31,.94)}
-:root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Vollkorn','Alegreya Sans',Georgia,serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:'Vollkorn',Georgia,serif}
-/* reading text everywhere is Vollkorn (owner, 28 Nov 2026: "the pixel font is a little hard to read", then "volkorn"); labels stay pixel */
+:root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Alegreya Sans',system-ui,sans-serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:var(--f-body)}
+/* reading text uses Alegreya Sans; labels stay pixel */
 
 :root.type-hearthside body{font-size:var(--fs-read);font-weight:400}
 :root.type-hearthside :is(button,input,textarea){font-weight:500;font-variant-numeric:lining-nums tabular-nums}
@@ -1193,7 +1193,7 @@ html.calm :is(.packchip.pack-gulp,.h-hero.pack-bounce){animation:none}
    blue. Content (a panel inside a panel, choice cards, reading insets) is parchment with dark ink. Every control is a
    flat painted fill in an inked outline with a solid drop below it (--act-lift), corners --r-act (10px); it presses by
    losing its drop. The shape layer (css/shape.css) reads these tokens, so every control takes the shape without listing
-   them. Lettering stays: Jersey 15 labels, Vollkorn sentences. */
+   them. Lettering stays: Jersey 15 labels, Alegreya Sans sentences. */
 :root[data-theme="dark"]{
   --page:#16202f;--ground:#3b2817;--panel:#6e4c2d;--panel2:#7a5634;--line:#94704a;--line2:#a8845c;--ink:#f8eed6;--mute:#f0e0bf;
   --brass:#f2c35c;--brass-hi:#f6d47a;--brass-lo:#8a6224;--good:#9ee08a;--bad:#ffb2a2;--warn:#f6d47a;--hs-action-ink:#2a1a0e;
@@ -1245,7 +1245,7 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 @media(min-width:861px){#app{grid-template-columns:212px minmax(0,1fr)}#view .visual-shop{gap:8px}}
 /* the capital pixel face on everything that is a label (owner, 28 Nov 2026: "go with the capital pixelated font on more
    places too"): buttons, menus, tabs, the rail, card and quest names, numbers, tags and badges; sentences are
-   Vollkorn (VT323 under Terminal) so they read easily */
+   Alegreya Sans so they read easily */
 :root.type-hearthside:not(.type-classic){--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace}
 :root.type-hearthside:not(.type-classic) :is(.illustrated-card>b,.qrow b,.h-name>b,#nowcard b,.tag,.chipx,.state,.notice-badge,.lvchip,.k,.phead>small,.phead small:not(.dim),.est-count,.rw,.req-chip,.need-tile b,.eq small,.cw-area h3,.area-card b,.dk-h,.estate-fields h3,.estate-pasture h3,.activity-caption small,.mast-line,.stat){
   font-family:var(--f-ui)!important;font-weight:400;letter-spacing:.03em}
@@ -1499,8 +1499,8 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 .lw-moment .lwm-art .folk-face{display:block;width:64px;height:64px;image-rendering:pixelated}
 @media (max-width:860px){.lw-moment.time{white-space:normal;width:max-content;max-width:calc(var(--vw100,100vw) - 24px)}.lw-moment.time b{white-space:nowrap}.lw-moment em{font-size:var(--fs-meta);max-width:none}}
 /* ===== Reading (owner, 28 Nov 2026: "volkorn", and "the font that's used for 0 / 5 there is hard to read") =====
-   Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Vollkorn semibold with even-width numbers,
-   never smaller than 15px; names inside the narrow ability and food tiles are Vollkorn so they show whole instead of
+   Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Alegreya Sans semibold with even-width numbers,
+   never smaller than 15px; names inside the narrow ability and food tiles are Alegreya Sans so they show whole instead of
    ending in "…"; the pinned quest's objective and count use the ribbon's own ink, not a faded tint. */
 :root.type-hearthside:not(.type-classic) :is(.mono,b.mono,small.mono,span.mono){font-family:var(--f-count)!important;font-weight:600!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0!important;font-size:max(15px,1em)}
 :root.type-hearthside:not(.type-classic) #view :is(.ab-tile>b,.food-tile b){font-family:var(--f-body)!important;font-weight:400!important;font-size:var(--fs-body)!important;letter-spacing:0!important;line-height:1.1;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal;word-break:normal}
@@ -1536,7 +1536,7 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 #view .guide-entry-list .gt{grid-template-rows:auto auto 4px}
 :root.type-hearthside:not(.type-classic) #view .guide-entry-list .gt>b{white-space:normal!important;line-height:1.08;overflow-wrap:normal}
 /* figures inside buttons and tabs ("Beginner 1-19", "11/40") stay in the button's pixel label face and size; the food
-   chip and the pinned quest keep Vollkorn counts (rules above) */
+   chip and the pinned quest keep reading-face counts (rules above) */
 :root.type-hearthside:not(.type-classic) :is(button:not(.food-tile,.pinchip),.btn,.tab,.stab) .mono{font-family:var(--f-ui)!important;font-weight:400!important;font-size:inherit}
 /* ---------- Things show where they go (polish stage 3, 28 Nov 2026; js/travel.js, timings in js/travel_rules.js) ----------
    Items in flight between where they were and where they are kept (the paper doll, the pack, the bank, the purse), at a
@@ -1681,9 +1681,9 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 
 /* ===================== Lettering by weight (owner, 28 Nov 2026: "the fat bold font used on crops & fields and livestock
    & pasture for example is horrendous - choose something else. I'm not keen on bold fonts if not necessary") =====
-   Labels are Jersey 15 (one regular weight; the old Silkscreen bold is gone) and sentences Vollkorn 400. Nothing is
+   Labels are Jersey 15 (one regular weight; the old Silkscreen bold is gone) and sentences Alegreya Sans 400. Nothing is
    drawn bold or faux-bold, whatever an older rule asked for; weight stays only where it carries meaning: the count
-   figures (.mono, Vollkorn semibold, Reading above) and a word stressed inside a sentence (semibold). */
+   figures (.mono, Alegreya Sans semibold, Reading above) and a word stressed inside a sentence (semibold). */
 :root.type-hearthside:not(.type-classic){font-synthesis-weight:none}
 :root.type-hearthside:not(.type-classic) :is(*,*::before,*::after){font-weight:400!important}
 :root.type-hearthside:not(.type-classic) :is(p,li,blockquote,.flav,.flavour) :is(b,strong):not(.mono){font-weight:600!important}
@@ -1898,9 +1898,9 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-own.on{color:var(--brass-hi,#f4d69e);background:color-mix(in srgb,var(--brass) 22%,rgba(0,0,0,.2))}
 .btn.dp-own{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;font-size:var(--fs-tag)}
 /* a mechanic that just opened arrives with the game's unlock moment (js/unlock_moment.js keyframes) */
-.depth .just-unlocked{animation:unlockPop .7s cubic-bezier(.3,1.5,.5,1) both,unlockGlow 2.2s ease-out both}
-html.calm .depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}
-@media (prefers-reduced-motion:reduce){.depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}}
+:is(.depth,.activity-preparation) .just-unlocked{animation:unlockPop .7s cubic-bezier(.3,1.5,.5,1) both,unlockGlow 2.2s ease-out both}
+html.calm :is(.depth,.activity-preparation) .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}
+@media (prefers-reduced-motion:reduce){:is(.depth,.activity-preparation) .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}}
 /* on an activity page: one band above the list of choices; only the cards below scroll */
 .activity-choices>.depth.in-list{flex:none;margin:0 0 8px}
 /* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page */
@@ -2052,3 +2052,42 @@ html.calm .lw-dd-list{animation:none}
 .wb-digest .wb-banner { grid-template-columns:minmax(0,1fr); }
 .wb-digest .wb-hello { min-width:0; }
 .wb-digest .wb-banner > .wb-status { display:block; justify-self:start; max-width:100%; white-space:normal; }
+
+/* Use the primary-action face for decisions and skill navigation. */
+:root.type-hearthside:not(.type-classic) :is(#skilldock,#dock) .dk .dk-n{
+  font-size:var(--fs-read)!important;
+}
+#skilldock .dk .dk-top b{font-size:var(--fs-body)}
+.activity-preparation{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+  padding:8px 0;margin-top:6px;border-top:1px solid var(--line);
+}
+.activity-preparation :is(.dp-m,.lw-dd-btn,.hunt-lure,.first-action .btn){
+  min-height:44px;padding-inline:10px;
+}
+:root.type-hearthside #view :is(.activity-preparation,.dp-farm) :is(.lw-dd-btn b,.dp-m b,.hl-name){
+  font:400 var(--fs-read)/1.05 var(--f-ui);
+}
+:root.type-hearthside #view .activity-preparation :is(.lw-dd-btn small,.dp-m small,.hunt-lures>small){
+  font:400 var(--fs-body)/1.15 var(--f-body);
+  white-space:normal;
+}
+#view .activity-preparation .hunt-lures{width:100%;margin:0}
+.activity-preparation .first-action{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.first-action>span{flex:1 1 160px;font:400 var(--fs-body)/1.15 var(--f-body)}
+.first-action .btn{font-size:var(--fs-body)}
+.first-study{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:6px}
+.first-study .btn{min-height:44px}
+@media (max-width:860px){
+  #view .activity-stage>.activity-scene:has(+ .activity-caption .activity-preparation){
+    height:128px;
+    min-height:128px;
+  }
+  #view .activity-caption:has(.activity-preparation){padding-block:8px}
+}
+.dp-farm .first-action{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+@media (max-width:860px){
+  .dp-farm .first-action{margin-block:6px}
+}
+
+.phone-skill-picker button[data-do=pickphoneskill] span{font-size:var(--fs-read)}

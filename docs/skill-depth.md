@@ -46,7 +46,7 @@ with a few words and the detail in its tooltip; the long goals show a dim locked
   once fewer are left than are graded the fine ones go before the prize ones. A recipe uses graded inputs first (once
   that craft has masterworks) and each raises its masterwork chance: fine +3 points, prize +8, at most +20. Shown in
   the item's tooltip ("12 · 3 pure, 1 flawless") and as a brass count on the recipe's ingredient tile.
-- **Fishing 10, bait each fish prefers** (replaces the generic live-bait method): cut bait (Cooking, minnows), bread
+- **Fishing, bait each fish prefers** (replaces the generic live-bait method): cut bait (Cooking, minnows), bread
   paste (Cooking, bread), feathered fly (Crafting, feather and string), ten a batch, and the existing fish-oil bait.
   Each fish prefers one (`n.bait`, from its id). Its favourite: chance of a double catch +10% and chance of finding a
   rare ×1.5; any other bait +3%; no bait, fishing as usual. One bait a catch; the verdict comes after the roll and is
@@ -120,13 +120,13 @@ The shared layers carry each craft's own names, pictures and words, and five ski
   heaviest is kept per spot and shown as "Best 1.8 kg". Bait, nets and a harpoon; bites by weather and hour; shoals.
 - **Mining**: shoring is a risk you choose: speed +20%, but 5% of swings it gives way and clearing the rubble costs
   three swings' time (a "Clearing rubble" banner). Ore purity (pure, flawless), prospecting, blasting, ore dust.
-- **Thieving**: each mark's alertness rises with every lift there (−1.5% success a point, up to 10) and cools off at a
-  point every 30 seconds of play while you work another mark (an eye and five pips). Tools, patrols by hour, clean and
+- **Thieving**: from the first job, each mark's alertness rises with every lift there (−1.5% success a point, up to 10) and cools off at a
+  point every 30 seconds of play while you work another mark (an eye and five pips; an exact count at level 10). Tools, patrols by hour, clean and
   perfect lifts.
-- **Farming**: each plot keeps its own soil (0 to 3). Compost from two burnt dishes or an old bone enriches the poorest
+- **Farming**: each plot keeps its own soil (0 to 1 initially, up to 3 from Farming 10). Compost from two burnt dishes or an old bone enriches the poorest
   plot; rich soil gives one extra crop a level at harvest and wears by one. Prize vegetables are weighed like fish.
 - **Cooking**: seasoning is its own choice beside the method: herbs (the food you eat heals 3% more, cooking 10%
-  slower) or pepper (Cooking XP +8%, burns 3% more often).
+  slower, from Cooking 10) or pepper (Cooking XP +8%, burns 3% more often).
 
 Each skill's fine and prize words come from the craft (good-sized and specimen fish, sound and flawless logs, pure and
 flawless ore, clean and perfect lifts, good and trophy game...), and each spot's rare thing is themed: a golden fish, a
@@ -139,7 +139,7 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Bait choice | the skill's own | Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait. |
+| 10 | More bait choices | the skill's own | Cut bait, flies and fish-oil bait become usable. Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait. |
 | 20 | Weather and hour bites | weather/hour | Each fish bites best in one weather or at one hour: +15% double catch and rare finds ×3 while it does. |
 | 30 | Nets and pots | method + pots | Nets: +10% speed, +5% double catch, −20% XP, rare finds ×0.5. Fish pots: set up to three at small-fish and shellfish spots; each fills with a catch every 10 minutes, up to 6, while you are away too. |
 | 40 | Sizes and records | quality | Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Good-sized and specimen fish are kept apart and make better dishes. Your bests are kept per spot. |
@@ -184,7 +184,7 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Mark alertness | the skill's own | Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another. |
+| 10 | Read the mark | the skill's own | Marks grow wary as you lift. At level 10 you can read their exact alertness on the target’s indicator. |
 | 20 | Night shift and patrols | weather/hour | Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3. |
 | 30 | Tool choice | method | Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3. |
 | 40 | Busy markets (and notoriety) | spot event + notoriety | A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off. |
@@ -199,7 +199,7 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Soil and compost | the skill's own | Each plot has its own soil. Compost made from burnt food or old bones enriches the poorest plot; rich soil gives extra crops at harvest and is used up a little each time. |
+| 10 | Build richer soil | the skill's own | Compost can enrich a plot up to three times instead of once. Rich soil gives extra crops at harvest. |
 | 20 | Rain and sun | weather/hour | Each crop harvests best in one weather or at one hour: +15% double harvest and rare finds ×3 then. |
 | 30 | Crop rotation | method | Crop rotation: +6% double harvest, −10% XP. |
 | 40 | Prize crops | quality | A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Fine and prize crops are kept apart and make better dishes and brews. |
@@ -229,7 +229,7 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Seasoning | the skill's own | Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often. |
+| 10 | Herb seasoning | the skill's own | Herbs make the food you eat heal a little more but take longer to prepare. Plain and pepper are available from your first dish. |
 | 20 | Masterwork dishes | quality | 1% of dishes are masterworks: one extra. |
 | 30 | Slow simmer and travel meals | method + meals | Slow simmer: −15% speed, +15% XP, masterworks ×2. Prepare a meal for combat or fishing. |
 | 40 | Preserves | method | Preserving batch: −10% speed, +8% double dishes, −10% XP. |

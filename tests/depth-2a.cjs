@@ -57,7 +57,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       Z.bait = fav; const noneHeld = DQ.dblChance('fishing');
       DQ.give(fav, 3); DQ.give(other, 3); const liked = DQ.dblChance('fishing'), rareL = DQ.depthRareMult('fishing', 'fish:shrimp');
       Z.bait = other; const oth = DQ.dblChance('fishing');
-      const before = DQ.depthBaitVerdict('shrimp', other); DQ.ui.taskChoice.fishing = 'shrimp'; DQ.go('fishing'); DQ.ui.render(false); const shown = document.querySelector('#view .depth .lw-dropdown[data-dd="bait-fishing"]') ? 'dropdown' : 'none';
+      const before = DQ.depthBaitVerdict('shrimp', other); DQ.ui.taskChoice.fishing = 'shrimp'; DQ.go('fishing'); DQ.ui.render(false); const shown = document.querySelector('#view .activity-preparation .lw-dropdown[data-dd="bait-fishing"]') ? 'dropdown' : 'none';
       const markBefore = (document.querySelector('#view .dp-bmark') || {}).textContent;
       DQ.depthBegin(DQ.act); DQ.grant('raw_shrimp', 1); DQ.depthCycle(DQ.act, 1); const after = DQ.depthBaitVerdict('shrimp', other), held = DQ.have(other);
       DQ.stopAct(true); Z.bait = null; return { same: JSON.stringify(prefs) === JSON.stringify(again), kinds: kinds.size, base, noneHeld, liked, oth, rare0, rareL, before, after, held, shown, markBefore };`));

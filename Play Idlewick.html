@@ -4765,8 +4765,8 @@ html.calm .lw-zzz { display:none; }
 </style>
 <style>/* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
 :root{--ground:#18251f;--panel:#23352b;--panel2:#2c4034;--line:#425a4a;--line2:#61745f;--ink:#f1ebdf;--mute:#c0cbbb;--brass:#d7b16a;--brass-hi:#f4d69e;--brass-lo:#946638;--good:#8ac8a3;--bad:#f29286;--warn:#e8c27d;--hs-action-ink:#211b12;--hs-paper-shadow:rgba(0,0,0,.13);--backdrop-wash:rgba(24,37,31,.94)}
-:root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Vollkorn','Alegreya Sans',Georgia,serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:'Vollkorn',Georgia,serif}
-/* reading text everywhere is Vollkorn (owner, 28 Nov 2026: "the pixel font is a little hard to read", then "volkorn"); labels stay pixel */
+:root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Alegreya Sans',system-ui,sans-serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:var(--f-body)}
+/* reading text uses Alegreya Sans; labels stay pixel */
 
 :root.type-hearthside body{font-size:var(--fs-read);font-weight:400}
 :root.type-hearthside :is(button,input,textarea){font-weight:500;font-variant-numeric:lining-nums tabular-nums}
@@ -5958,7 +5958,7 @@ html.calm :is(.packchip.pack-gulp,.h-hero.pack-bounce){animation:none}
    blue. Content (a panel inside a panel, choice cards, reading insets) is parchment with dark ink. Every control is a
    flat painted fill in an inked outline with a solid drop below it (--act-lift), corners --r-act (10px); it presses by
    losing its drop. The shape layer (css/shape.css) reads these tokens, so every control takes the shape without listing
-   them. Lettering stays: Jersey 15 labels, Vollkorn sentences. */
+   them. Lettering stays: Jersey 15 labels, Alegreya Sans sentences. */
 :root[data-theme="dark"]{
   --page:#16202f;--ground:#3b2817;--panel:#6e4c2d;--panel2:#7a5634;--line:#94704a;--line2:#a8845c;--ink:#f8eed6;--mute:#f0e0bf;
   --brass:#f2c35c;--brass-hi:#f6d47a;--brass-lo:#8a6224;--good:#9ee08a;--bad:#ffb2a2;--warn:#f6d47a;--hs-action-ink:#2a1a0e;
@@ -6010,7 +6010,7 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 @media(min-width:861px){#app{grid-template-columns:212px minmax(0,1fr)}#view .visual-shop{gap:8px}}
 /* the capital pixel face on everything that is a label (owner, 28 Nov 2026: "go with the capital pixelated font on more
    places too"): buttons, menus, tabs, the rail, card and quest names, numbers, tags and badges; sentences are
-   Vollkorn (VT323 under Terminal) so they read easily */
+   Alegreya Sans so they read easily */
 :root.type-hearthside:not(.type-classic){--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace}
 :root.type-hearthside:not(.type-classic) :is(.illustrated-card>b,.qrow b,.h-name>b,#nowcard b,.tag,.chipx,.state,.notice-badge,.lvchip,.k,.phead>small,.phead small:not(.dim),.est-count,.rw,.req-chip,.need-tile b,.eq small,.cw-area h3,.area-card b,.dk-h,.estate-fields h3,.estate-pasture h3,.activity-caption small,.mast-line,.stat){
   font-family:var(--f-ui)!important;font-weight:400;letter-spacing:.03em}
@@ -6264,8 +6264,8 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 .lw-moment .lwm-art .folk-face{display:block;width:64px;height:64px;image-rendering:pixelated}
 @media (max-width:860px){.lw-moment.time{white-space:normal;width:max-content;max-width:calc(var(--vw100,100vw) - 24px)}.lw-moment.time b{white-space:nowrap}.lw-moment em{font-size:var(--fs-meta);max-width:none}}
 /* ===== Reading (owner, 28 Nov 2026: "volkorn", and "the font that's used for 0 / 5 there is hard to read") =====
-   Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Vollkorn semibold with even-width numbers,
-   never smaller than 15px; names inside the narrow ability and food tiles are Vollkorn so they show whole instead of
+   Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Alegreya Sans semibold with even-width numbers,
+   never smaller than 15px; names inside the narrow ability and food tiles are Alegreya Sans so they show whole instead of
    ending in "…"; the pinned quest's objective and count use the ribbon's own ink, not a faded tint. */
 :root.type-hearthside:not(.type-classic) :is(.mono,b.mono,small.mono,span.mono){font-family:var(--f-count)!important;font-weight:600!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0!important;font-size:max(15px,1em)}
 :root.type-hearthside:not(.type-classic) #view :is(.ab-tile>b,.food-tile b){font-family:var(--f-body)!important;font-weight:400!important;font-size:var(--fs-body)!important;letter-spacing:0!important;line-height:1.1;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal;word-break:normal}
@@ -6301,7 +6301,7 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 #view .guide-entry-list .gt{grid-template-rows:auto auto 4px}
 :root.type-hearthside:not(.type-classic) #view .guide-entry-list .gt>b{white-space:normal!important;line-height:1.08;overflow-wrap:normal}
 /* figures inside buttons and tabs ("Beginner 1-19", "11/40") stay in the button's pixel label face and size; the food
-   chip and the pinned quest keep Vollkorn counts (rules above) */
+   chip and the pinned quest keep reading-face counts (rules above) */
 :root.type-hearthside:not(.type-classic) :is(button:not(.food-tile,.pinchip),.btn,.tab,.stab) .mono{font-family:var(--f-ui)!important;font-weight:400!important;font-size:inherit}
 /* ---------- Things show where they go (polish stage 3, 28 Nov 2026; js/travel.js, timings in js/travel_rules.js) ----------
    Items in flight between where they were and where they are kept (the paper doll, the pack, the bank, the purse), at a
@@ -6446,9 +6446,9 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 
 /* ===================== Lettering by weight (owner, 28 Nov 2026: "the fat bold font used on crops & fields and livestock
    & pasture for example is horrendous - choose something else. I'm not keen on bold fonts if not necessary") =====
-   Labels are Jersey 15 (one regular weight; the old Silkscreen bold is gone) and sentences Vollkorn 400. Nothing is
+   Labels are Jersey 15 (one regular weight; the old Silkscreen bold is gone) and sentences Alegreya Sans 400. Nothing is
    drawn bold or faux-bold, whatever an older rule asked for; weight stays only where it carries meaning: the count
-   figures (.mono, Vollkorn semibold, Reading above) and a word stressed inside a sentence (semibold). */
+   figures (.mono, Alegreya Sans semibold, Reading above) and a word stressed inside a sentence (semibold). */
 :root.type-hearthside:not(.type-classic){font-synthesis-weight:none}
 :root.type-hearthside:not(.type-classic) :is(*,*::before,*::after){font-weight:400!important}
 :root.type-hearthside:not(.type-classic) :is(p,li,blockquote,.flav,.flavour) :is(b,strong):not(.mono){font-weight:600!important}
@@ -6663,9 +6663,9 @@ html.calm .chest-moment .cm-find,html.calm .chest-moment .cm-done{transition:non
 .dp-own.on{color:var(--brass-hi,#f4d69e);background:color-mix(in srgb,var(--brass) 22%,rgba(0,0,0,.2))}
 .btn.dp-own{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;font-size:var(--fs-tag)}
 /* a mechanic that just opened arrives with the game's unlock moment (js/unlock_moment.js keyframes) */
-.depth .just-unlocked{animation:unlockPop .7s cubic-bezier(.3,1.5,.5,1) both,unlockGlow 2.2s ease-out both}
-html.calm .depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}
-@media (prefers-reduced-motion:reduce){.depth .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}}
+:is(.depth,.activity-preparation) .just-unlocked{animation:unlockPop .7s cubic-bezier(.3,1.5,.5,1) both,unlockGlow 2.2s ease-out both}
+html.calm :is(.depth,.activity-preparation) .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}
+@media (prefers-reduced-motion:reduce){:is(.depth,.activity-preparation) .just-unlocked{animation:none;box-shadow:0 0 0 3px var(--brass)}}
 /* on an activity page: one band above the list of choices; only the cards below scroll */
 .activity-choices>.depth.in-list{flex:none;margin:0 0 8px}
 /* in the skill header (Scholarship, Melee, Ranged, Magic): one line across the page */
@@ -6817,6 +6817,45 @@ html.calm .lw-dd-list{animation:none}
 .wb-digest .wb-banner { grid-template-columns:minmax(0,1fr); }
 .wb-digest .wb-hello { min-width:0; }
 .wb-digest .wb-banner > .wb-status { display:block; justify-self:start; max-width:100%; white-space:normal; }
+
+/* Use the primary-action face for decisions and skill navigation. */
+:root.type-hearthside:not(.type-classic) :is(#skilldock,#dock) .dk .dk-n{
+  font-size:var(--fs-read)!important;
+}
+#skilldock .dk .dk-top b{font-size:var(--fs-body)}
+.activity-preparation{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+  padding:8px 0;margin-top:6px;border-top:1px solid var(--line);
+}
+.activity-preparation :is(.dp-m,.lw-dd-btn,.hunt-lure,.first-action .btn){
+  min-height:44px;padding-inline:10px;
+}
+:root.type-hearthside #view :is(.activity-preparation,.dp-farm) :is(.lw-dd-btn b,.dp-m b,.hl-name){
+  font:400 var(--fs-read)/1.05 var(--f-ui);
+}
+:root.type-hearthside #view .activity-preparation :is(.lw-dd-btn small,.dp-m small,.hunt-lures>small){
+  font:400 var(--fs-body)/1.15 var(--f-body);
+  white-space:normal;
+}
+#view .activity-preparation .hunt-lures{width:100%;margin:0}
+.activity-preparation .first-action{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.first-action>span{flex:1 1 160px;font:400 var(--fs-body)/1.15 var(--f-body)}
+.first-action .btn{font-size:var(--fs-body)}
+.first-study{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:6px}
+.first-study .btn{min-height:44px}
+@media (max-width:860px){
+  #view .activity-stage>.activity-scene:has(+ .activity-caption .activity-preparation){
+    height:128px;
+    min-height:128px;
+  }
+  #view .activity-caption:has(.activity-preparation){padding-block:8px}
+}
+.dp-farm .first-action{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+@media (max-width:860px){
+  .dp-farm .first-action{margin-block:6px}
+}
+
+.phone-skill-picker button[data-do=pickphoneskill] span{font-size:var(--fs-read)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -21792,7 +21831,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   }).join('') || UI.emptyState('lens', 'Not a recipe in sight.', 'No recipes match. Try another category.')}</div></section>`;
   if(kind==='fight')return `<section class="panel encounter-controls"><div class="phead"><h2>${esc(choice.name)}</h2><small>Combat <b data-b="combat"></b></small></div>${action}<div class="task-summary">${choice.info||''}</div></section>${cards}`;
   const stage = `<section class="panel activity-stage ${running?'working':''}" style="--c:${D.SK[key]?.col||'var(--brass)'};--work-beat:${Math.max(900,Math.min(1700,(DQ.act?.dur||3600)/3))}ms"><div class="activity-scene ${kind} skill-${key}" data-kind="${kind}" data-task="${choice.id}" style="--landscape:url('${DQ.districtUrl ? DQ.districtUrl(S().town, kind, key, choice) : DQ.sceneUrl ? DQ.sceneUrl(S().town) : ''}')"><span class="scene-target">${art(choice, choice.artKind==='item' ? 48 : kind==='wood' ? 144 : kind==='train' ? 64 : 96, 'side')}</span>${choice.yieldId&&kind!=='fish'?`<span class="scene-yield"><small>Produces</small>${DQ.itemIco(D.ITEMS[choice.yieldId])}</span>`:''}${running?`<span class="scene-worker" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="action-tool" aria-hidden="true">${(t => t ? DQ.itemIco(D.ITEMS[t]) : ico({wood:'woodcutting',mine:'mining',fish:'rod',thieve:'glove',recipe:{cooking:'cooking',smithing:'hammer',crafting:'crafting'}[key],alch:'staff'}[kind]||key))((k => { const n = k && DQ.toolTier(key); return n && D.ITEMS[`tool_${k}_${n}`] ? `tool_${k}_${n}` : null; })(DQ.toolKey && DQ.toolKey(key)))}</span><span class="work-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:''}</div>
-    <div class="activity-caption"><div class="phead"><div><small>${esc(title)} · Level <b data-b="lvl:${key}"></b></small><h2>${esc(running ? DQ.actLabel() : choice.name)}</h2></div><span class="activity-state ${running?'ok':'dim'}">${running?'▶ Running':choice.blocked?'Preview':'Ready'}</span></div>${running?'<span class="bar prog activity-progress" role="img" aria-label="Current action progress"><i data-prog="@"></i></span>':''}${action}${!choice.blackout && DQ.mastLine ? DQ.mastLine(kind, choice.id) : ''}<div class="task-summary">${choice.info||''}${choice.blocked&&!running&&!choice.blackout?`<p class="bad">${esc(choice.reason)}</p>`:''}</div></div></section>`;
+    <div class="activity-caption"><div class="phead"><div><small>${esc(title)} · Level <b data-b="lvl:${key}"></b></small><h2>${esc(running ? DQ.actLabel() : choice.name)}</h2></div><span class="activity-state ${running?'ok':'dim'}">${running?'▶ Running':choice.blocked?'Preview':'Ready'}</span></div>${running?'<span class="bar prog activity-progress" role="img" aria-label="Current action progress"><i data-prog="@"></i></span>':''}${!choice.locked && UI.activityPreparation ? UI.activityPreparation(key, kind, choice) : ''}${action}${!choice.blackout && DQ.mastLine ? DQ.mastLine(kind, choice.id) : ''}<div class="task-summary">${choice.info||''}${choice.blocked&&!running&&!choice.blackout?`<p class="bad">${esc(choice.reason)}</p>`:''}</div></div></section>`;
   return `<div class="activity-workspace task-panel">${stage}${cards}</div>`;
 };
 
@@ -23360,7 +23399,7 @@ DQ.KIND_EXT.sail = {
     if (DQ.act) DQ.act.count++;
     const c = Math.round(rnd(v.coins[0], v.coins[1]) * DQ.coinMult()); DQ.addCoins(c);
     const got = [];
-    for (const [k, [lo, hi], p] of v.loot) if (chance(p)) { const n = rnd(lo, hi); DQ.grant(k, n); got.push(`${n} ${D.ITEMS[k].name.toLowerCase()}`); }
+    for (const [k, [lo, hi], p] of (DQ.voyageLoot?.(v.id) || v.loot)) if (chance(p)) { const n = rnd(lo, hi); DQ.grant(k, n); got.push(`${n} ${D.ITEMS[k].name.toLowerCase()}`); }
     const x = DQ.addXp('sailing', v.xp); S().stats.voyage = (S().stats.voyage || 0) + 1; DQ.qev('sail', v.id); DQ.petRoll && DQ.petRoll('skill', 'sailing');
     if (!DQ.sim.on) { DQ.log(`Back from ${v.name}: ${fmt(c)} coins${got.length ? ', ' + got.join(', ') : ''}.`, 'good'); floatAt(`+${fmt(Math.round(x))} XP · +${fmt(c)} coins`, '#3f8fc8'); DQ.sfx && DQ.sfx('fish'); }
   }
@@ -23416,7 +23455,7 @@ UI.V.sailing = () => {
   const choices = D.VOYAGES.map(v => { const lvlLock = L < v.lvl, boatLock = tier < v.boat, chartLock=!!v.chart&&!DQ.itemDiscovered(v.chart);
     return { id: v.id, name: v.name, artKind: 'island', locked: lvlLock||chartLock, blocked: lvlLock || boatLock||chartLock, reason: [chartLock?'Complete '+D.ITEMS[v.chart].name+' in Exploration':'',lvlLock ? `Requires Sailing ${v.lvl}` : '', boatLock ? `Needs a ${boatName(v.boat).toLowerCase()} or larger` : ''].filter(Boolean).join(' · '),
       short: chartLock?'Survey chart needed':lvlLock ? `Lv ${v.lvl}` : boatLock ? boatName(v.boat) : '', caption: `Level ${v.lvl} · ${boatName(v.boat)}`, stateText: boatLock && !lvlLock ? `Needs a ${boatName(v.boat).toLowerCase()}` : '',
-      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Your largest boat: ${esc(boatName(tier))}.` : 'No boat yet.'} Carpentry builds bigger boats for farther islands.</p>${v.boat === 1 && DQ.itemDiscovered('shallow_refit') ? '<p class="sm ok">Shallow-water refit active · 15% shorter base voyage</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP · ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage · ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${v.loot.map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
+      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Your largest boat: ${esc(boatName(tier))}.` : 'No boat yet.'} Carpentry builds bigger boats for farther islands.</p>${v.boat === 1 && DQ.itemDiscovered('shallow_refit') ? '<p class="sm ok">Shallow-water refit active · 15% shorter base voyage</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP · ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage · ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
   return UI.taskPanel('sailing', 'Sailing', 'sail', choices, 'Sail to');
 };
 /* one clear way to choose who comes with you: only one companion at a time gives its bonus */
@@ -25658,7 +25697,7 @@ const RAR_COL = { common: '#c9c3b3', uncommon: '#5cc08a', rare: '#5f9bff', epic:
 UI.openGuide = id => {
   const m = D.MON[id]; if (!m) return; const r = DQ.research(m), seen = r.rank >= 1, B = S().beast, T = r.T, lore = D.LORE[id] || {};
   const lock = i => `<div class="gsec locked"><div class="gh">${ico('lock')}<b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div><p class="dim">Defeat it ${T[i] - r.kills} more time${T[i] - r.kills > 1 ? 's' : ''} to learn this.</p></div>`;
-  const sec = (i, body) => r.rank > i ? `<div class="gsec"><div class="gh"><b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div>${body}</div>` : lock(i);
+  const sec = (i, body) => r.rank > i || i === 1 && DQ.knows(m, 'weak') ? `<div class="gsec"><div class="gh"><b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div>${body}</div>` : lock(i);
   const drops = (() => {
     const all = DQ.knows(m, 'drops'); const rows = m.drops.slice().sort((a, b) => b[2] - a[2]).map(([item, , p]) => {
       const found = !!B.drops[id + ':' + item], rar = D.rarityOf(p), it = D.ITEMS[item];
@@ -25674,7 +25713,7 @@ UI.openGuide = id => {
      know about fighting it, what it carries, and its story with your slayer goals */
   const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, innerWidth <= 860 ? 128 : 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${seen ? `${m.boss ? 'Boss · ' : ''}${esc(D.TOWN[m.town].name)} · Level ${m.cl}` : 'You have not met this monster yet'}</small>
       <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : Math.round((r.kills - (r.rank ? T[r.rank - 1] : 0)) / (T[r.rank] - (r.rank ? T[r.rank - 1] : 0)) * 100)}%"></i></span><small class="mono">${fmt(r.kills)} defeated · ${nextLine(m, r)}</small></div></div></div>`;
-  const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills; return `<li class="${left <= 0 ? 'on' : ''}">${ico(left <= 0 ? 'check' : 'lock')}<b>${x[1]}</b><small>${left <= 0 ? 'Unlocked' : `${fmt(left)} more defeat${left > 1 ? 's' : ''}`}</small></li>`; }).join('')}</ol>`;
+  const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills, open = left <= 0 || i === 1 && DQ.knows(m, 'weak'); return `<li class="${open ? 'on' : ''}">${ico(open ? 'check' : 'lock')}<b>${x[1]}</b><small>${open ? 'Unlocked' : `${fmt(left)} more defeat${left > 1 ? 's' : ''}`}</small></li>`; }).join('')}</ol>`;
   const know = `${seen ? sec(0, `<p>Found around ${esc(D.TOWN[m.town].name)}. Level ${m.cl}${m.boss ? `, and it guards the road onward` : ''}.</p>`) : lock(0)}
     ${sec(1, `<div class="chips">${UI.weakChips(m)}</div><p class="sm dim" style="margin:6px 0 0">${esc(DQ.typeRuleText(m))}</p>`)}
     ${sec(2, `<p>Health <b class="mono">${m.hp}</b> · Hits up to <b class="mono">${m.max}</b> · Carries <b class="mono">${m.coins[1] ? `${m.coins[0]}-${m.coins[1]}` : 'no'}</b> coins</p>`)}`;
@@ -35360,6 +35399,13 @@ const plural = (n, name) => n > 1 && !/(wool|down)$/.test(name) ? name + 's' : n
 const penRow = id => { const y = Q.penYieldOf(id); if (!y) return ''; const it = D.ITEMS[y.item], nm = plural(y.n, it.name.toLowerCase());
   if (S().pets.active === id || (Q.secondPet && Q.secondPet() === id)) return `<p class="sm dim rs-pen">In its pen it makes ${y.n} ${esc(nm)} every 30 min.</p>`;
   const n = Q.penReady(id); return `<p class="sm rs-pen">${Q.artImage ? Q.artImage('item', y.item, 20) : ''} Pen: ${y.n} ${esc(nm)} every 30 min · ${n} of ${Q.PEN_CAP} ready <button class="btn sm" data-do="pencollect" data-a="${id}" ${n ? '' : 'disabled'}>Collect ${n ? n * y.n : ''}</button></p>`; };
+UI.DO.returnpet = id => {
+  if (S().pets.active !== id) return;
+  Q.setPet(null);
+  if (!Q.save()) Q.setPet(id);
+  UI.renderHud();
+  UI.render(false);
+};
 const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, food = chosenFood();
   const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.min(100, 100 * (o.bondXp - base) / (next - base));
   const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
@@ -35371,7 +35417,7 @@ const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLev
     <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · final upgrade' : 'passive upgrade'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div>
     ${penRow(id)}
     <p class="sm dim rs-cost">${lv >= MAX ? 'This bond is complete.' : `${t.coins} coins + 2 ${esc(foodName)} → +${t.xp} bond XP · 45 min nap`}</p>
-    <div class="btnrow wrap"><button class="btn primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Feed & train · +${t.xp} bond XP` : esc(t.reason)}</button>${active ? `<span class="rs-with">★ Companion</span>` : `<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`}${!active && Q.secondSlotOpen && Q.secondSlotOpen() ? (Q.secondPet() === id ? `<span class="rs-with">☆ Second companion</span>` : `<button class="btn" data-do="setpet2" data-a="${id}" title="From Beastmastery ${Q.SECOND_SLOT_LVL}: a second companion's bonus counts too">Second companion</button>`) : ''}</div></section>`; };
+    <div class="btnrow wrap"><button class="btn primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Feed & train · +${t.xp} bond XP` : esc(t.reason)}</button>${active ? `<button class="btn" data-do="returnpet" data-a="${id}">Return to pen</button>` : `<button class="btn" data-do="setpet" data-a="${id}">Work alongside me</button>`}${!active && Q.secondSlotOpen && Q.secondSlotOpen() ? (Q.secondPet() === id ? `<span class="rs-with">☆ Second companion</span>` : `<button class="btn" data-do="setpet2" data-a="${id}" title="From Beastmastery ${Q.SECOND_SLOT_LVL}: a second companion's bonus counts too">Second companion</button>`) : ''}</div></section>`; };
 const shedTeaser = () => { const j = S().pets.expedition;
   /* captures replaced the Trapper (26 Nov 2026); an expedition sent before then still comes back by itself */
   if (UI.captureView) return `<section class="panel ranch-shedcard"><span class="k">Capture</span><p>${j && D.PET[j.species] ? `<b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left` : 'Catch a mythical beast and keep it.'}</p><button class="btn" data-do="beastmode" data-a="capture">Capture a beast</button><button class="linkish ranch-eggs-link" data-do="eggways">Where do eggs come from?</button></section>`;
@@ -39950,6 +39996,7 @@ Q.KIND_EXT.drill = {
 if (Q.entryPerk) { const ep0 = Q.entryPerk; Q.entryPerk = (kind, star) => kind === 'drill' ? `${star * 2}% faster` : ep0(kind, star); }
 /* ---------- the pages ---------- */
 const tabs = {};
+UI.inStylePractice = st => tabs[st] === 'drill';
 const page = st => () => {
   const t = tabs[st] || (tabs[st] = 'book'), hero = UI.skillHero ? UI.skillHero(st) : '';
   const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button><button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button></nav>`;
@@ -40186,7 +40233,11 @@ const lureRow = id => { const m = animal(id), lay = Q.huntLure(id), sel = H().lu
   const btn = l => { const it = D.ITEMS[l], n = Q.have(l), k = Q.lureKnown(id, l), mark = k === true ? '♥' : k === false ? '✗' : '?', say = k === true ? `likes it · ${Math.round(o.liked * 100)}%` : k === false ? `ignores it · ${Math.round(o.other * 100)}%` : 'not tried on it yet';
     return `<button type="button" class="btn sm hunt-lure ${l === lay ? 'on' : ''} ${n ? 'ok' : 'miss'} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="huntlure" data-a="${id}|${l}" aria-pressed="${l === sel}" data-tip="text:${esc(it.name)} · ${n} held · ${say}${l === sel ? ' · chosen (press again to let the game choose)' : ''}" aria-label="${esc(it.name)}: ${n} held, ${say}">${Q.itemIco(it)}<span class="hl-name">${esc(it.name)}</span><b class="mono" data-b="count:${l}">${n}</b><i aria-hidden="true">${mark}</i></button>`; };
   const make = !lay ? `<button type="button" class="btn sm" data-do="huntkit" data-a="${(sel && D.ITEMS[sel] ? sel : shown[0]) || 'grain_mash'}">${UI.activityIcon ? UI.activityIcon('cooking') : ''}Cook lures</button>` : '';
-  return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">Saved for this quarry. One lure per hunt. ${lay ? `Laying ${esc(D.ITEMS[lay].name.toLowerCase())}${sel ? ' · ' + Q.have(lay) + ' attempts supplied; stops when this lure runs out' : ' (automatic fallback to a held lure)'}.` : 'You hold no lure for this hunt.'}${hidden ? ` ${hidden} more to find in Cooking.` : ''}</small></div>`; };
+  const known = lay && Q.lureKnown(id, lay);
+  const outcome = !lay ? 'No lure held' : known === undefined
+    ? `Try it · ${Math.round(o.other * 100)}–${Math.round(o.liked * 100)}% catch chance`
+    : `${Math.round(Q.huntCatch(id, lay) * 100)}% catch chance`;
+  return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">${outcome}. ${lay ? 'One lure per hunt. ' + (sel ? 'Stops when this lure runs out.' : '') : ''}${hidden ? ` ${hidden} more to find in Cooking.` : ''}</small></div>`; };
 const oddsLine = id => { const lay = Q.huntLure(id), k = lay ? Q.lureKnown(id, lay) : false, o = Q.huntOdds(id);
   return k === undefined ? `${Math.round(o.other * 100)}% if it ignores the ${esc(D.ITEMS[lay].name.toLowerCase())}, ${Math.round(o.liked * 100)}% if it likes it: this hunt tells you which.` : `${Math.round(Q.huntCatch(id, lay) * 100)}% chance the strike lands; otherwise it slips away and you start tracking again.`; };
 const groundPage = () => {
@@ -40200,7 +40251,8 @@ const groundPage = () => {
     /* an animal you have not caught yet stays ??? (UI rules: unmet creatures are never named) */
     return { id, name: known ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: why, short: !open ? 'Lv ' + m.hl : '',
       caption: `Hunting ${m.hl}${wanted ? ' · Quest' : ''}${fav && known ? ` · <span class="hunt-fav" data-tip="text:Likes ${esc(D.ITEMS[fav].name.toLowerCase())}">${Q.itemIco(D.ITEMS[fav])}</span>` : ''}`, stateText: state,
-      info: `<div class="hunt-steps">${D.HUNT_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div>${open ? lureRow(id) : ''}<p class="dim">${open ? oddsLine(id) : ''} ${Q.huntXpShown(id, true)} Hunting XP a catch, ${Q.huntXpShown(id, false)} if it gets away.</p>${known && Q.huntLureLine(id) ? `<p class="hunt-lure-known">${ico('paw')} ${esc(Q.huntLureLine(id))}</p>` : ''}${drops.length ? `<div class="hunt-drops"><span class="k">Drops</span>${drops.map(x => `<span class="cw-drop" data-tip="item:${x}">${Q.itemIco(D.ITEMS[x])}</span>`).join('')}</div>` : ''}` }; });
+      preparation: open ? lureRow(id) : '',
+      info: `<div class="hunt-steps">${D.HUNT_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div><p class="dim">${open ? oddsLine(id) : ''} ${Q.huntXpShown(id, true)} Hunting XP a catch, ${Q.huntXpShown(id, false)} if it gets away.</p>${known && Q.huntLureLine(id) ? `<p class="hunt-lure-known">${ico('paw')} ${esc(Q.huntLureLine(id))}</p>` : ''}${drops.length ? `<div class="hunt-drops"><span class="k">Drops</span>${drops.map(x => `<span class="cw-drop" data-tip="item:${x}">${Q.itemIco(D.ITEMS[x])}</span>`).join('')}</div>` : ''}` }; });
   if (!choices.length) return ttabs + UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} animals here.`);
   /* the catalogue's corner gives the tier's level band, not a town: the ground is the same from everywhere */
   return ttabs + UI.taskPanel('hunting', `Hunting ground · ${T.name}`, 'hunt', choices, 'Hunt').replace(`>${D.TOWN[S().town].name}</small>`, `>Hunting ${T.lo}–${T.hi}</small>`);
@@ -42376,7 +42428,7 @@ const SYS = (id, line, card) => ({ id, line, card: !!card });
 const RARE_TEXT = '1 in 2,000 at every spot';
 D.DEPTH = {
   fishing: [
-    st(10, 'Bait choice', 'signature', 'Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait.', { id: 'bait', line: 'each fish prefers one bait' }),
+    st(10, 'More bait choices', 'signature', 'Cut bait, flies and fish-oil bait become usable. Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait.', { id: 'bait', line: 'each fish prefers one bait' }),
     st(20, 'Weather and hour bites', 'cond', 'Each fish bites best in one weather or at one hour: +15% double catch and rare finds ×3 while it does.'),
     st(30, 'Nets and pots', 'method', 'Nets: +10% speed, +5% double catch, −20% XP, rare finds ×0.5. Fish pots: set up to three at small-fish and shellfish spots; each fills with a catch every 10 minutes, up to 6, while you are away too.', 'nets', SYS('pots', 'set fish pots that fill while you are away')),
     st(40, 'Sizes and records', 'quality', 'Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Good-sized and specimen fish are kept apart and make better dishes. Your bests are kept per spot.'),
@@ -42409,7 +42461,7 @@ D.DEPTH = {
     st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: 1 in 5,000 for a legendary find.'),
     st(99, 'Your own mine', 'own', 'Make one rock yours: rare finds ×2 and +10% double ore there.')],
   thieving: [
-    st(10, 'Mark alertness', 'signature', 'Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another.', { id: 'alertness', line: 'marks grow wary; switch to let them cool' }),
+    st(10, 'Read the mark', 'signature', 'Marks grow wary as you lift. At level 10 you can read their exact alertness on the target’s indicator.', { id: 'alertness', line: 'see exact alertness when choosing a mark' }),
     st(20, 'Night shift and patrols', 'cond', 'Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3.'),
     st(30, 'Tool choice', 'method', 'Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3.', 'gloves'),
     st(40, 'Busy markets', 'event', 'A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off.', null, SYS('notoriety', 'towns remember when you are caught')),
@@ -42420,7 +42472,7 @@ D.DEPTH = {
     st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: 1 in 5,000 for a legendary find.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: rare finds ×2 and +10% chance of the coins twice there.')],
   farming: [
-    st(10, 'Soil and compost', 'signature', 'Each plot has its own soil. Compost made from burnt food or old bones enriches the poorest plot; rich soil gives extra crops at harvest and is used up a little each time.', { id: 'soil', line: 'compost burnt food and old bones into richer soil' }),
+    st(10, 'Build richer soil', 'signature', 'Compost can enrich a plot up to three times instead of once. Rich soil gives extra crops at harvest.', { id: 'soil', line: 'build up to three layers of compost on a plot' }),
     st(20, 'Rain and sun', 'cond', 'Each crop harvests best in one weather or at one hour: +15% double harvest and rare finds ×3 then.'),
     st(30, 'Crop rotation', 'method', 'Crop rotation: +6% double harvest, −10% XP.', 'rotation'),
     st(40, 'Prize crops', 'quality', 'A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Fine and prize crops are kept apart and make better dishes and brews.'),
@@ -42442,7 +42494,7 @@ D.DEPTH = {
     st(90, 'Trophy hall', 'record', 'Your fine and prize catches are kept per animal.'),
     st(99, 'Master hunter', 'own', 'Pick one animal: rare finds ×2 and +10% double drops when you hunt it.')],
   cooking: [
-    st(10, 'Seasoning', 'signature', 'Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often.', { id: 'seasoning', line: 'herbs for healing or pepper for learning' }),
+    st(10, 'Herb seasoning', 'signature', 'Herbs make the food you eat heal a little more but take longer to prepare. Plain and pepper are available from your first dish.', { id: 'seasoning', line: 'herbs for more healing with slower cooking' }),
     st(20, 'Masterwork dishes', 'quality', '1% of dishes are masterworks: one extra.'),
     st(30, 'Travel meals', 'method', 'Slow simmer improves the masterwork chance. Combine cooked dishes into rations for fighting or the trail.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
     st(40, 'Preserves', 'method', 'Preserving batch: −10% speed, +8% double dishes, −10% XP.', 'preserve'),
@@ -42782,13 +42834,13 @@ DQ.depthCycle = (a, made, extra) => {
   /* Mining's shoring: now and then it gives way, and clearing the rubble costs time (the next swing takes longer) */
   const mth = DQ.depthMethod(sk); if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) { a.depthStall = Math.round(3 * (a.dur || 0)); z.rubble = { key, at: GT() }; say('The shoring gives way! You spend a while clearing rubble.', 'warn'); }
   /* Thieving's alertness: each lift makes the mark warier; it cools while you work elsewhere */
-  if (ok && kind === 'thieve' && !DQ.unattended?.() && reached('thieving', 'signature')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
+  if (ok && kind === 'thieve' && !DQ.unattended?.() && DQ.skillUnlocked('thieving')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
 };
 const ALERT_MAX = 10, ALERT_COOL = 30000;
 const alertOf = id => { const a = (Z().alert || {})[id]; return a ? Math.max(0, a.v - (GT() - a.t) / ALERT_COOL) : 0; };
 DQ.depthAlert = alertOf;
 /* a wary mark catches you more often: 1.5% less success a point */
-if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && reached('thieving', 'signature') ? Math.max(.2, p - .015 * alertOf(n.id)) : p; }; }
+if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && DQ.skillUnlocked('thieving') ? Math.max(.2, p - .015 * alertOf(n.id)) : p; }; }
 /* the rubble's extra time goes on the next action only */
 if (DQ.actDur) { const ad0 = DQ.actDur; DQ.actDur = a => { const d = ad0(a); return a && a.depthStall ? d + a.depthStall : d; }; }
 const startEvent = (sk, key) => { const c = CFG[sk] || {}, names = c.events || ['A lucky spell']; const name = names.length > 1 ? DQ.pick(names) : names[0];
@@ -42868,16 +42920,29 @@ const studyDone = tid => { const sk = 'research', key = 'study:' + tid, t = D.TE
 
 /* ---------- Farming's soil: each plot keeps its own; compost from burnt food or old bones enriches the poorest ---------- */
 const SOIL_MAX = 3;
-const soilOf = i => { const z = Z(); z.soil = z.soil || {}; return reached('farming', 'signature') ? Math.max(0, Math.min(SOIL_MAX, z.soil[i] || 0)) : 0; };
+const soilLimit = () => reached('farming', 'signature') ? SOIL_MAX : 1;
+const soilOf = i => { const z = Z(); z.soil = z.soil || {}; return Math.max(0, Math.min(soilLimit(), z.soil[i] || 0)); };
 DQ.depthSoil = soilOf;
 DQ.depthCompostCost = () => DQ.have('old_bone') >= 1 ? { old_bone: 1 } : DQ.have('burnt') >= 2 ? { burnt: 2 } : null;
-DQ.depthCompost = () => { if (DQ.forecasting || !reached('farming', 'signature')) return false; const plots = (S().farm || {}).plots || []; if (!plots.length) return false;
-  let at = -1, low = SOIL_MAX; plots.forEach((p, i) => { const v = soilOf(i); if (v < low) { low = v; at = i; } }); if (at < 0) return false;
-  const cost = DQ.depthCompostCost(); if (!cost) return false; for (const [id, n] of Object.entries(cost)) DQ.take(id, n);
-  const z = Z(); z.soil = z.soil || {}; z.soil[at] = low + 1; say(`You dig compost into plot ${at + 1}.`, ''); if (DQ.save) DQ.save(); return at; };
+DQ.depthCompost = () => { if (DQ.forecasting || !DQ.skillUnlocked('farming')) return false; const plots = (S().farm || {}).plots || []; if (!plots.length) return false;
+  let at = -1, low = soilLimit(); plots.forEach((p, i) => { const v = soilOf(i); if (v < low) { low = v; at = i; } }); if (at < 0) return false;
+  const cost = DQ.depthCompostCost(); if (!cost) return false;
+  const z = Z(), before = z.soil[at];
+  const [id, n] = Object.entries(cost)[0];
+  DQ.take(id, n);
+  z.soil[at] = low + 1;
+  if (DQ.save && !DQ.save()) {
+    if (before === undefined) delete z.soil[at]; else z.soil[at] = before;
+    DQ.S.inv[id] = DQ.have(id) + n;
+    return false;
+  }
+  say(`You dig compost into plot ${at + 1}.`, '');
+  return at;
+};
 /* ---------- Cooking's seasoning: herbs (the food you eat heals more, cooking is slower) or pepper (more XP, more burning) ---------- */
 D.DEPTH_SEASONING = [{ id: 'plain', name: 'Plain', note: 'Just salt' }, { id: 'herbs', name: 'Herbs', note: 'Food heals more, slower cooking', heal: .03, speed: -.10 }, { id: 'pepper', name: 'Pepper', note: 'More XP, burns more often', xp: 1.08, burn: .03 }];
-const season = () => { const id = S() ? Z().season : null; return reached('cooking', 'signature') && D.DEPTH_SEASONING.find(x => x.id === id) || D.DEPTH_SEASONING[0]; };
+const seasoningOpen = id => id !== 'herbs' || reached('cooking', 'signature');
+const season = () => { const id = S() ? Z().season : null; return D.DEPTH_SEASONING.find(x => x.id === id && seasoningOpen(id)) || D.DEPTH_SEASONING[0]; };
 DQ.depthSeason = season;
 { const fx0 = DQ.fx; if (fx0) DQ.fx = () => { const f = fx0(); if (!f._depthSeason) { f._depthSeason = true; const se = season(); if (se.heal) f.heal = (f.heal || 0) + se.heal; if (se.burn) f.burn = (f.burn || 0) - se.burn; } return f; }; }
 
@@ -43020,8 +43085,8 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
     : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about 1 in 2,000.">${itemPic(rid, true)}<b>Rare</b></span>`); }
   const [gw1, gw2] = gradeWords(sk);
   if (b && b.kg) bits.push(`<span class="dp-chip dp-kg" data-dpk="size" data-tip="text:${esc(`Your heaviest ${nm(SPOT[key].item).toLowerCase()}: ${kgTxt(b.kg)}`)}">${condImg('scale')}<b>Best ${esc(kgTxt(b.kg))}</b></span>`);
-  if (key.startsWith('thieve:') && reached('thieving', 'signature')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);
-    bits.push(`<span class="dp-chip dp-alert ${v >= 6 ? 'hot' : ''}" data-dpk="alert" data-tip="text:${esc(`${v < .5 ? 'Not watching you.' : v >= 6 ? 'Watching you closely: you will be caught more often.' : 'Getting wary of you.'} Picking someone else lets this one calm down.`)}">${condImg('eye')}<span class="dp-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`); }
+  if (key.startsWith('thieve:') && DQ.skillUnlocked('thieving')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);
+    bits.push(`<span class="dp-chip dp-alert ${v >= 6 ? 'hot' : ''}" data-dpk="alert" data-tip="text:${esc(`${v < .5 ? 'Not watching you.' : v >= 6 ? 'Watching you closely: you will be caught more often.' : 'Getting wary of you.'} Picking someone else lets this one calm down.`)}">${condImg('eye')}${reached('thieving', 'signature') ? `<b>${Math.ceil(v)}/10</b>` : ''}<span class="dp-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`); }
   if (recordsOn(sk) && b && (b.fine || b.prize || b.master || b.done)) bits.push(`<span class="dp-chip dp-rec" data-dpk="record" data-tip="text:${esc(maker ? `${b.master || 0} masterworks here` : key.startsWith('study:') ? `Finished ${b.done || 0} times` : `${b.fine || 0} ${gw1} and ${b.prize || 0} ${gw2} here`)}${b.first ? esc(` · first ${dateTxt(b.first)}`) : ''}">${ico('trophy')}<span>${maker ? `${fmt(b.master || 0)} masterwork${b.master === 1 ? '' : 's'}` : key.startsWith('study:') ? `${fmt(b.done || 0)} done` : `${fmt(b.fine || 0)} ${esc(gw1)}, ${fmt(b.prize || 0)} ${esc(gw2)}`}</span></span>`);
   const L = (CFG[sk] || {}).legend; if (L && reached(sk, 'legend') && (SPOT[key] || maker)) { const got = !!z.found[L.id], ok = DQ.depthLegendOk(sk, key), m = methodsOf(sk).find(x => x.id === L.method);
     bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, at the right weather or hour.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend</b></span>`); }
@@ -43046,30 +43111,31 @@ const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const
 const rubbleHtml = key => { const z = Z(); return z.rubble && z.rubble.key === key && DQ.act && DQ.act.depthStall ? `<span class="dp-event dp-rubble" data-dpk="rubble">${condImg('rubble')}<b>The shoring gave way</b><span>Clearing rubble</span></span>` : ''; };
 const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${orderHtml(sk)}`;
 /* Cooking's seasoning: its own choice, separate from the method */
-const seasonHtml = sk => { if (sk !== 'cooking' || !reached('cooking', 'signature') || !UI.dropdown) return ''; const cur = season();
+const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
   return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: cur.id, act: { do: 'depthseason', a: 'cooking' },
-    options: D.DEPTH_SEASONING.map(x => ({ value: x.id, label: x.name, icon: ico(x.id === 'herbs' ? 'heart' : x.id === 'pepper' ? 'star' : 'food'), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: no seasoning' })) })}</div>`; };
+    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: ico(x.id === 'herbs' ? 'heart' : x.id === 'pepper' ? 'star' : 'food'), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: no seasoning' })) })}</div>`; };
 /* Farming's compost: a button with what it uses, and the soil shown on each plot */
-const compostHtml = sk => { if (sk !== 'farming' || !reached('farming', 'signature')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= SOIL_MAX);
+const compostHtml = sk => { if (sk !== 'farming' || !DQ.skillUnlocked('farming')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= soilLimit());
   return `<button class="btn sm dp-compost" data-dpk="soil" data-do="depthcompost" ${cost && !full ? '' : 'disabled'} data-tip="text:${esc(full ? 'Every plot’s soil is as rich as it gets.' : cost ? `Dig compost into your poorest plot (uses ${cost.old_bone ? 'an old bone' : 'two burnt dishes'}). Rich soil gives extra crops at harvest.` : 'Compost needs two burnt dishes or an old bone.')}">${condImg('soil')}<span><b>Compost</b><small>${fmt(DQ.have('burnt'))} burnt · ${fmt(DQ.have('old_bone'))} bones</small></span></button>`; };
 UI.depthBlock = (sk, key, o = {}) => { if (!D.DEPTH[sk] || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return '';
   const meth = methodsHtml(sk) + seasonHtml(sk) + compostHtml(sk), finds = `${key ? recordHtml(key) : ''}${key ? ownHtml(sk, key) : ''}${soonHtml(sk)}`, live = liveHtml(sk, key);
-  if (!meth && !finds && !live) return '';
+  if (o.part === 'choices') return meth;
+  if (o.part === 'notes' ? !finds && !live : !meth && !finds && !live) return '';
   const keyArg = esc((key || '').replace(/:/g, '|'));
-  return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${meth}<div class="dp-row">${finds}<span class="dp-live" data-b="depthlive:${sk}:${keyArg}">${live}</span></div></div>`; };
+  return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${o.part === 'notes' ? '' : meth}<div class="dp-row">${finds}<span class="dp-live" data-b="depthlive:${sk}:${keyArg}">${live}</span></div></div>`; };
 UI.B = UI.B || {};
 UI.B.depthlive = (el, sk, k) => { const key = k ? k.replace(/\|/g, ':') : null, h = liveHtml(sk, key); if (el.dataset.sig !== h) { el.dataset.sig = h; el.innerHTML = h; } };
 /* a level-up that opens a mechanic: it arrives with the game's unlock moment (js/unlock_moment.js) */
 let dpSeen = { page: null, keys: new Set() };
-const unlockMoment = () => { try { if (typeof document === 'undefined') return; const page = UI.view, keys = new Set([...document.querySelectorAll('#view .depth [data-dpk]')].map(e => e.dataset.dpk));
-    if (page === dpSeen.page) { const fresh = [...keys].filter(k => !dpSeen.keys.has(k)); if (fresh.length) { requestAnimationFrame(() => { for (const k of fresh) { const e = document.querySelector(`#view .depth [data-dpk="${k}"]`); if (!e) continue; e.classList.remove('just-unlocked'); void e.offsetWidth; e.classList.add('just-unlocked'); setTimeout(() => e.isConnected && e.classList.remove('just-unlocked'), 2400); } }); DQ.sfx && DQ.sfx('unlock'); } }
+const unlockMoment = () => { try { if (typeof document === 'undefined') return; const page = UI.view, keys = new Set([...document.querySelectorAll('#view :is(.depth,.activity-preparation) [data-dpk]')].map(e => e.dataset.dpk));
+    if (page === dpSeen.page) { const fresh = [...keys].filter(k => !dpSeen.keys.has(k)); if (fresh.length) { requestAnimationFrame(() => { for (const k of fresh) { const e = document.querySelector(`#view :is(.depth,.activity-preparation) [data-dpk="${k}"]`); if (!e) continue; e.classList.remove('just-unlocked'); void e.offsetWidth; e.classList.add('just-unlocked'); setTimeout(() => e.isConnected && e.classList.remove('just-unlocked'), 2400); } }); DQ.sfx && DQ.sfx('unlock'); } }
     dpSeen = { page, keys }; } catch (e) {} };
 DQ.depthUnlockMoment = unlockMoment;
 UI.DO = UI.DO || {};
 const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m) m.outerHTML = UI.depthBountiesHtml(); if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
   if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
-UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id) || !reached('cooking', 'signature')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
+UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id && seasoningOpen(id)) || !DQ.skillUnlocked('cooking')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
 UI.DO.depthcompost = () => { if (DQ.depthCompost() !== false) { DQ.sfx && DQ.sfx('wood'); rerender(); } };
 UI.DO.depthdeliver = sk => { if (DQ.depthDeliver(sk)) rerender(); };
 UI.DO.depthneworder = sk => { if (DQ.depthNewOrder(sk)) rerender(); };
@@ -43077,11 +43143,17 @@ UI.DO.depthown = (sk, key) => { if (DQ.depthSetOwn(sk, key)) { DQ.sfx && DQ.sfx(
 UI.DO.depthdonate = id => { if (DQ.depthDonate(id)) { DQ.toast && DQ.toast(`${nm(id)} is in the museum now.`); DQ.sfx && DQ.sfx('perk'); if (UI.render) UI.render(false); } };
 
 /* into each activity page: the skill's open mechanics and, for the chosen spot, its line */
-const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1 };
+const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1, drill: 1, alch: 1 };
+UI.activityPreparation = (sk, kind, choice) => {
+  const key = PAGE_KIND[kind] && DQ.depthKey({ kind, id: choice.id });
+  const methods = UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
+  const controls = (choice.preparation || '') + methods + (UI.skillFirstAction?.(sk, kind, choice) || '');
+  return controls ? `<div class="activity-preparation" aria-label="Activity preparation">${controls}</div>` : '';
+};
 if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, choices, verb) => { const h = tp0(key, title, kind, choices, verb); if (!PAGE_KIND[kind]) return h;
   try { const id = UI.taskChoice && UI.taskChoice[key], c = (choices || []).find(x => x.id === id), dk = id != null ? DQ.depthKey({ kind, id }) : null;
     const sk = (dk && skillOfKey(dk)) || (D.SK[key] && D.DEPTH[key] ? key : null); if (!sk || !D.DEPTH[sk]) return h;
-    const block = UI.depthBlock(sk, c && !c.locked ? dk : null, { cls: 'in-list' });
+    const block = UI.depthBlock(sk, c && !c.locked ? dk : null, { cls: 'in-list', part: 'notes' });
     /* above the list of choices, beside the work scene: the scene and the caption's own controls keep their place, and
        only the cards below it scroll */
     const at = h.indexOf('<div class="illustrated-choices">', Math.max(0, h.indexOf('activity-choices'))); if (at < 0) return h;
@@ -43090,10 +43162,10 @@ if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, 
 const HERO_SKILLS = new Set(['research', 'melee', 'ranged', 'magic']);
 /* a "Next · Lv N" chip that names nothing (the next unlock is still locked content) is left out (owner, 29 Nov 2026) */
 if (UI.goalLine) { const g0 = UI.goalLine; UI.goalLine = sk => { const nx = UI.nextUnlock && UI.nextUnlock(sk); return nx && UI.unlockShort && !UI.unlockShort(nx) ? '' : g0(sk); }; }
-if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') => { let h = sh0(sk, extra).replace(/<button class="sh-next-btn"[^>]*><span class="sh-next-k">Next · Lv \d+<\/span><\/button>/, ''); if (!HERO_SKILLS.has(sk) || !D.DEPTH[sk]) return h; const i = h.lastIndexOf('</section>'); return i < 0 ? h : h.slice(0, i) + UI.depthBlock(sk, null, { cls: 'in-hero' }) + h.slice(i); }; }
+if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') => { let h = sh0(sk, extra).replace(/<button class="sh-next-btn"[^>]*><span class="sh-next-k">Next · Lv \d+<\/span><\/button>/, ''); if (!HERO_SKILLS.has(sk) || !D.DEPTH[sk]) return h; const i = h.lastIndexOf('</section>'); return i < 0 ? h : h.slice(0, i) + UI.depthBlock(sk, null, { cls: 'in-hero', part: UI.inStylePractice?.(sk) ? 'notes' : null }) + h.slice(i); }; }
 /* the farm: the seed you have chosen is the spot */
 const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed]) ? UI.seed : D.CROP[F.next] ? F.next : D.CROP[F.last] ? F.last : null; return c ? 'crop:' + c : null; };
-if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}</div>` + h.slice(at); }; }
+if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}${UI.skillFirstAction?.('farming', 'crop', {}) || ''}</div>` + h.slice(at); }; }
 /* the combat page: once a fighting skill gives bounties, a Bounties button by Guide lists them (Defence and Health
    have no page of their own); a dot when one is ready to claim */
 const COMBAT = ['melee', 'ranged', 'magic', 'defence', 'hitpoints'];
@@ -43102,7 +43174,7 @@ UI.depthBountiesHtml = () => `<div class="dp-pop dp-cpop">${bountySkills().map(s
 const bountyReady = () => bountySkills().some(sk => Z().comm[sk] && DQ.depthOrderReady(sk));
 UI.DO.depthbounties = () => { if (!DQ.modal || !bountySkills().length) return; DQ.modal({ title: 'Bounties', wide: true, body: UI.depthBountiesHtml(), actions: [{ label: 'Close' }] }); };
 /* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
-const soilPips = () => { try { if (UI.view !== 'farming' || !reached('farming', 'signature')) return; for (const el of document.querySelectorAll('#view .plot[data-i]')) { const i = +el.dataset.i, v = soilOf(i); el.querySelector('.dp-soilpips')?.remove();
+const soilPips = () => { try { if (UI.view !== 'farming' || !DQ.skillUnlocked('farming')) return; for (const el of document.querySelectorAll('#view .plot[data-i]')) { const i = +el.dataset.i, v = soilOf(i); el.querySelector('.dp-soilpips')?.remove();
     el.insertAdjacentHTML('beforeend', `<span class="dp-soilpips" data-tip="text:${v ? `Rich soil: ${v} extra crop${v > 1 ? 's' : ''} at the next harvest` : 'Plain soil'}" aria-label="Soil ${v} of ${SOIL_MAX}">${[0, 1, 2].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span>`); } } catch (e) {} };
 const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined' || innerWidth <= 860) return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
 const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined' && bountySkills().length) { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthbounties" aria-label="Bounties">${ico('quest')}Bounties${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
@@ -43309,16 +43381,17 @@ addItem('cut_bait', { name: 'Cut bait', type: 'craft', ic: 'fish', col: '#d8806a
 addItem('bread_paste', { name: 'Bread paste', type: 'craft', ic: 'bread', col: '#e8d6a0', val: 1, desc: 'Bread worked into a ball with a little water. Carp adore it, for some reason.' });
 addItem('feather_fly', { name: 'Feathered fly', type: 'craft', ic: 'feather', col: '#c87a4a', val: 2, desc: 'A hook dressed in a twist of feather. Looks like lunch, from underneath.' });
 addRecipe({ id: 'cook_cut_bait', skill: 'cooking', tab: 'Fishing bait', name: 'Cut bait', lvl: 4, xp: 6, t: 1800, in: { raw_minnow: 2 }, out: { cut_bait: 10 }, ev: 'cook' });
-addRecipe({ id: 'cook_bread_paste', skill: 'cooking', tab: 'Fishing bait', name: 'Bread paste', lvl: 9, xp: 9, t: 1800, in: { bread: 1 }, out: { bread_paste: 10 }, ev: 'cook' });
+addRecipe({ id: 'cook_bread_paste', skill: 'cooking', tab: 'Fishing bait', name: 'Bread paste', lvl: 3, xp: 9, t: 1800, in: { bread: 1 }, out: { bread_paste: 10 }, ev: 'cook' });
 addRecipe({ id: 'craft_feather_fly', skill: 'crafting', tab: 'Field supplies', name: 'Feathered fly', lvl: 12, xp: 12, t: 2200, in: { feather: 1, string: 1 }, out: { feather_fly: 10 }, ev: 'craft' });
 D.FISH_BAITS = ['cut_bait', 'bread_paste', 'feather_fly', 'fishoil_bait'].filter(id => D.ITEMS[id]);
 for (const id of D.FISH_BAITS) USES.bait[id] = 1;
 /* every fish secretly prefers one, the same every time */
 for (const n of (D.NODES && D.NODES.fish) || []) n.bait = D.FISH_BAITS[hash('bait:' + n.id) % D.FISH_BAITS.length];
 DQ.fishBait = id => ((D.NODE && D.NODE['fish:' + id]) || {}).bait || null;
-const baitOn = () => sys('fishing', 'bait');
+const baitAllowed = id => id === 'bread_paste' || sys('fishing', 'bait');
+const baitOn = () => sys('fishing', 'bait') || DQ.have('bread_paste') > 0 || DQ.itemDiscovered('bread_paste');
 /* the bait laid on the next catch: chosen, held, and the step reached */
-DQ.depthBaitNow = () => { if (!baitOn()) return null; const b = Z().bait; return b && D.FISH_BAITS.includes(b) && DQ.have(b) > 0 ? b : null; };
+DQ.depthBaitNow = () => { if (!baitOn()) return null; const b = Z().bait; return b && D.FISH_BAITS.includes(b) && baitAllowed(b) && DQ.have(b) > 0 ? b : null; };
 /* ♥ liked, ✗ ignored, ? not tried yet: only what a catch with it has told you */
 DQ.depthBaitVerdict = (fish, bait) => { const k = (Z().baitKnown[fish] || {})[bait]; return k === 1 ? 'like' : k === 0 ? 'no' : 'unknown'; };
 const MARK = { like: '♥', no: '✗', unknown: '?' };
@@ -43502,18 +43575,25 @@ const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'bl
 const pips = (v, n = 5) => `<span class="dp-pips">${Array.from({ length: n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>`;
 const dur = ms => { const m = Math.ceil(ms / MIN); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
 /* Fishing: the bait (a toggle with one bait known, a labelled dropdown with two or more) */
-const knownBaits = () => D.FISH_BAITS.filter(b => DQ.have(b) > 0 || (DQ.itemDiscovered ? DQ.itemDiscovered(b) : false));
+const knownBaits = () => D.FISH_BAITS.filter(b => baitAllowed(b) && (DQ.have(b) > 0 || DQ.itemDiscovered(b)));
 const baitHtml = key => { if (!baitOn()) return ''; const fish = key && key.startsWith('fish:') ? key.slice(5) : null, known = knownBaits(), cur = Z().bait && known.includes(Z().bait) ? Z().bait : null;
-  const mk = b => fish ? MARK[DQ.depthBaitVerdict(fish, b)] : '';
+  const verdict = b => fish ? DQ.depthBaitVerdict(fish, b) : 'unknown';
+  const mk = b => fish ? MARK[verdict(b)] : '';
+  const baitNote = b => {
+    const n = DQ.have(b);
+    if (!n) return 'None held · fish plain';
+    const effect = { like:'10% extra catch', no:'3% extra catch', unknown:'Try to learn its taste' }[verdict(b)];
+    return `${fmt(n)} held · ${effect}`;
+  };
   const tipOf = b => `${nm(b)}: ${fmt(DQ.have(b))} held.${fish ? ({ like: ' Its favourite: chance of a double catch +10%, chance of finding a rare ×1.5.', no: ' Not its favourite: chance of a double catch +3%.', unknown: ' Try it to learn whether this fish likes it.' }[DQ.depthBaitVerdict(fish, b)]) : ''} One a catch.`;
   if (!known.length) return `<span class="dp-chip dp-bait idle" data-dpk="bait" data-tip="text:${esc('Bait: each fish prefers one. Bait is made in Cooking and Crafting.')}">${pic('bait')}<b>No bait</b></span>`;
   if (known.length === 1) { const b = known[0], on = cur === b;
-    return `<button class="btn sm dp-m dp-bait ${on ? 'on' : ''}" data-dpk="bait" data-do="depthbait" data-a="${on ? 'none' : b}" aria-pressed="${on}" data-tip="text:${esc(tipOf(b))}">${itemPic(b)}<span><b>${esc(nm(b))} ${mk(b)}</b><small>${on ? `${fmt(DQ.have(b))} held · on` : 'Bait off'}</small></span></button>`; }
+    return `<button class="btn sm dp-m dp-bait ${on ? 'on' : ''}" data-dpk="bait" data-do="depthbait" data-a="${on ? 'none' : b}" aria-pressed="${on}" data-tip="text:${esc(tipOf(b))}">${itemPic(b)}<span><b>${esc(nm(b))} ${mk(b)}</b><small>${on ? baitNote(b) : 'Off · save bait'}</small></span></button>`; }
   return `<div class="dp-methods dp-baitdd" data-dpk="bait">${UI.dropdown({ id: 'bait-fishing', label: 'Bait', value: cur || 'none', act: { do: 'depthbait', a: 'fishing' },
     options: [{ value: 'none', label: 'No bait', icon: pic('bait', 16), note: 'Fish bite anyway', tip: 'No bait: fishing works as usual' },
-      ...known.map(b => ({ value: b, label: `${nm(b)} ${mk(b)}`, icon: DQ.itemIco ? DQ.itemIco(D.ITEMS[b]).replace(/data-tip="[^"]*"/, '') : '', note: `${fmt(DQ.have(b))} held`, tip: tipOf(b) }))] })}</div>`; };
+      ...known.map(b => ({ value: b, label: `${nm(b)} ${mk(b)}`, icon: DQ.itemIco ? DQ.itemIco(D.ITEMS[b]).replace(/data-tip="[^"]*"/, '') : '', note: baitNote(b), tip: tipOf(b) }))] })}</div>`; };
 UI.DO = UI.DO || {};
-UI.DO.depthbait = (a, b) => { const id = b === undefined ? a : b; if (id !== 'none' && !D.FISH_BAITS.includes(id)) return; Z().bait = id === 'none' ? null : id; DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); UI.render && UI.render(false); };
+UI.DO.depthbait = (a, b) => { const id = b === undefined ? a : b; if (id !== 'none' && (!D.FISH_BAITS.includes(id) || !baitAllowed(id))) return; Z().bait = id === 'none' ? null : id; DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); UI.render && UI.render(false); };
 /* Fishing: the pots, each with its count; set one at this spot */
 const potsHtml = key => { if (!potsOn()) return ''; const z = Z(), spot = key && key.startsWith('fish:') ? key.slice(5) : null;
   const tiles = z.pots.map((p, i) => { const n = DQ.potReady(p), node = potNode(p); if (!node) return ''; const next = n >= D.POT.cap ? 'full' : `next in ${dur(D.POT.every - ((GT() - p.at) % D.POT.every))}`;
@@ -43570,6 +43650,8 @@ if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {})
     else if (sk === 'thieving') { row = notoHtml(key) + fenceHtml(); const hh = heistHtml(key); if (hh) row += hh; }
     else if (sk === 'farming') row = crossHtml();
   } catch (e) { if (window.console) console.warn('depth stage 2 page', e); }
+  if (o.part === 'choices') return h + top;
+  if (o.part === 'notes') top = '';
   if (!top && !row) return h;
   if (!h) return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${top ? `<div class="dp-tools">${top}</div>` : ''}<div class="dp-row">${row}</div></div>`;
   if (top) { const s = h.indexOf('>') + 1, r = h.indexOf('<div class="dp-row">'); if (r > 0) h = h.slice(0, s) + `<div class="dp-tools">${h.slice(s, r)}${top}</div>` + h.slice(r); }
@@ -43973,6 +44055,7 @@ Q.unattended = () => !!Q.sim?.on || !!Q.worldIdle?.();
 const block = UI.depthBlock;
 UI.depthBlock = (skill, key, opts) => {
   const html = block(skill, key, opts);
+  if (opts?.part === 'choices') return html;
   if (!html || !['mining','thieving','hunting','fishing'].includes(skill)) return html;
   return html + `<span class="muse-idle-note" data-tip="text:Tasks and spot events resolve automatically. While unattended, failed pickpockets cause no injury or notoriety, shoring cannot collapse and field traps do not break.">${Q.ico('shield')}Safe to leave running</span>`;
 };
@@ -44224,6 +44307,184 @@ UI.DO.depthmethod = (skill,id) => {
   methods[quarry]=id;
   if (!Q.save()) {if(before===undefined)delete methods[quarry];else methods[quarry]=before;return;}
   if (Q.act?.kind==='hunt')Q.act.dur=Q.actDur(Q.act);
+  UI.render(false);
+};
+})();
+
+</script>
+<script>
+/* Practical first jobs and local leads use the same activities, journal and study slots as later work. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, { esc } = Q;
+const S = () => Q.S;
+const action = (label, type, id, arg = '') =>
+  `<button type="button" class="btn" data-do="${type}" data-a="${esc(id)}" data-b="${esc(arg)}">${esc(label)}</button>`;
+const lead = (text, ...buttons) => `<div class="first-action"><span>${esc(text)}</span>${buttons.join('')}</div>`;
+const recipe = (label, id) => D.RECIPES[id] ? action(label, 'skillrecipe', id) : '';
+UI.DO.skillrecipe = id => {
+  const r = D.RECIPES[id];
+  if (!r) return;
+  if (UI.view !== D.SK[r.skill].page) UI.returnTo = { page:UI.view, label:D.SK[UI.view]?.name || 'Previous activity' };
+  UI.DO.crossrecipe(id);
+};
+
+
+UI.skillFirstAction = (skill, kind, choice) => {
+  const id = choice.id;
+  switch (skill) {
+    case 'fishing':
+      return !Q.itemDiscovered('bread_paste') && Q.lvl(skill) < 15
+        ? lead('Fish plain to keep your bread for food, or turn it into bait and learn what bites.', recipe('Make bread paste', 'cook_bread_paste')) : '';
+    case 'woodcutting':
+      if (choice.yieldId === 'flax') return lead('Flax makes string for field kit, or canvas for the Mossbarrow market.',
+        recipe('Spin flax string', 'craft_flax_string'), Q.townUnlocked('mossbarrow') && !S().projects.market ? action('View market project', 'openproject', 'market') : '');
+      if (choice.yieldId === 'log_normal' && Q.lvl(skill) < 15) return lead('Save logs for the well, or use them to make traps and other field supplies.',
+        !S().projects.well ? action('View well project', 'openproject', 'well') : '', recipe('Make wooden traps', 'craft_trap'));
+      return '';
+    case 'thieving':
+      return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';
+    case 'melee':
+      return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Try a counter on a creature you have met. Compare damage types in the Field Guide.', action('Read Field Guide', 'go', 'bestiary')) : '';
+    case 'ranged':
+      return kind === 'drill' && Q.lvl(skill) < 15 ? lead('Use the range to learn a shot without spending arrows. Equip your quiver when you head into a fight.', action('Open equipment', 'go', 'character')) : '';
+    case 'farming':
+      return Q.have('crop_potato') > 0 && Q.lvl(skill) < 15
+        ? lead('Cook potatoes for the road, or save the crop for the village gardens.',
+          recipe('Bake potatoes', 'cook_baked_potato'), !S().projects.garden ? action('View village gardens', 'openproject', 'garden') : '') : '';
+    case 'mining':
+      if (id !== 'copper') return '';
+      return lead('Smelt copper into bronze for gear, or turn it into casting supplies in Magic.',
+        recipe('Smelt a bronze bar', Object.values(D.RECIPES).find(r => r.ev === 'smelt' && r.out.bar_bronze)?.id), recipe('Make copper runes', 'craft_runes'));
+    case 'smithing':
+      return D.RECIPES[id]?.out.bar_bronze ? lead('Put your first bronze into a handsaw for Carpentry or choose a piece of armour.',
+        recipe('Make a bronze handsaw', 'smith_handsaw'), recipe('Make a bronze helm', 'smith_bronze_helm')) : '';
+    case 'crafting':
+      return id === 'craft_flax_string' ? lead('Use this string for fieldwork traps, or save it for your first boat.',
+        recipe('Make wooden traps', 'craft_trap'), recipe('Build a skiff', 'boat_skiff')) : '';
+    case 'carpentry':
+      return D.RECIPES[id]?.out.plank_normal ? lead('Turn your first planks into a boat to reach Gull Rock.', recipe('Build a skiff', 'boat_skiff')) : '';
+    case 'herbalism':
+      return id === 'blend_reed_bait' ? lead('Drink Reed bait from your pack before fishing. It gives 8 percentage points more chance of an extra catch for 20 minutes.', action('Open Fishing', 'go', 'fishing')) : '';
+    case 'enchanting':
+      return D.RECIPES[id]?.out.rune ? lead('Keep these runes for your spells or use them on gear at the equipment bench.',
+        action('Open equipment bench', 'crossview', 'enchanting', 'equipment'), action('Open Spellbook', 'go', 'magic')) : '';
+    case 'hunting':
+      if (kind !== 'hunt' || Q.lvl(skill) >= 15) return '';
+      return Q.huntFavourite(id)
+        ? lead('Use what you learned on your next hunt. Craft a wooden trap when you want to try material fieldwork or live capture.',
+          recipe('Make a wooden trap', 'craft_trap'))
+        : lead('The hunt records whether this quarry likes your lure. Save wooden traps for fieldwork and live capture.');
+    case 'exploration': {
+      const town = D.RECIPES[id]?.town;
+      if (!town) return '';
+      if (!Q.surveyKnown(town)) return lead('This survey records a chart and opens a repeatable search for local materials.');
+      if (id === 'survey_' + town) {
+        const material = D.SURVEYS.find(s => s.town === town).material;
+        return lead(`Chart recorded. Follow the marked trail to bring back ${D.ITEMS[material].name.toLowerCase()}.`,
+          recipe('Follow the chart', 'observe_' + town), town === 'saltmere' ? action('View coastal voyages', 'go', 'sailing') : '');
+      }
+      return '';
+    }
+    case 'magic':
+      return id === 'craft_runes' ? lead('These 16 runes supply 16 Spark casts. Check the cost of your spell before heading back.',
+        action('Open Spellbook', 'tab', 'magic', 'Spellbook')) : '';
+    case 'sailing':
+      return voyagePreparation(id);
+    default:
+      return '';
+  }
+};
+
+/* A study teaches one practical result; it runs independently of the current activity. */
+const studies = [
+  { id:'goblin_counter', br:'combat', name:'Goblin counter sketches', desc:'Learn the Willowbrook goblin’s weak point from your encounter. Compare a counter with your current weapon.',
+    cost:{ coins:25, feather:2 } },
+  { id:'pond_lunch', br:'craft', name:'Pond provisions', desc:'Learn an early Angler’s lunch recipe. It uses sardine and bread and helps you bring back extra fish.',
+    cost:{ coins:25, feather:2 } }
+].map(t => ({ ...t, tier:1, req:[], fx:{}, mins:2 }));
+for (const t of studies) { D.TECHS.push(t); D.TECH[t.id] = t; }
+const techReason = Q.techReason;
+Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Defeat a Willowbrook goblin first' : '');
+
+Q.depthAddRecipe({
+  id:'cook_pond_lunch', skill:'cooking', tab:'Travel meals', lvl:8, name:'Pond provisions',
+  in:{ sardine:1, bread:1 }, out:{ trail_lunch:1 }, t:4200, xp:16, ev:'cook', cross:true, study:'pond_lunch',
+  note:D.ITEMS.trail_lunch.desc
+});
+const knows = Q.knows;
+Q.knows = (m, key) => knows(m, key) || key === 'weak' && m.id === 'goblin' && Q.techDone('goblin_counter');
+
+const researchPage = UI.V.research;
+UI.V.research = () => {
+  const html = researchPage();
+  if (!Q.scholarOpen()) return html;
+  const firstJobs = studies.map(t => {
+    const why = Q.techReason(t);
+    if (why === 'done') return t.id === 'goblin_counter' ? action('Read the goblin counter', 'skillgoblin', '') : recipe('Make Angler’s lunch', 'cook_pond_lunch');
+    const label = why === 'active' ? `${t.name} · in progress` : t.id === 'goblin_counter' ? 'Learn a creature counter' : 'Learn a fishing meal';
+    return action(label, 'crossstudy', t.id);
+  });
+  const choices = `<div class="first-study" aria-label="Practical studies">${firstJobs.join('')}</div>`;
+  if (innerWidth <= 860) return html.replace(/<div class="scholarship-phone-controls"[^>]*>/, header => header + choices);
+  return html.replace('<p>Complete a project', choices + '<p>Complete a project');
+};
+UI.DO.skillgoblin = () => UI.openGuide('goblin');
+
+/* A local side story closes part of the gap between the smokehouse and Barnacle. */
+const patrol = {
+  id:'salt_smokers_watch', town:'saltmere', adv:8, req:'crab_cull',
+  name:'Supper for the watch', giver:'Harbourmaster Ilsa',
+  blurb:'Marla has the smokehouse going again. Cook six shrimp for the night watch and she’ll pack two hot suppers for you. Eat one before facing Barnacle. It’ll help take the sting out of a blow.',
+  thanks:'Marla’s got supper waiting at the smokehouse now. Here’s yours. Eat it before you set out, while it’s hot.',
+  obj:[{ev:'cook',key:'shrimp',n:6,label:'Cook 6 shrimp for the watch'}],
+  reward:{ coins:70, items:{watchman_supper:2} }
+};
+D.QUESTS.push(patrol); D.QM[patrol.id] = patrol;
+const questUnlocked = Q.questUnlocked, questBlockers = Q.questBlockers;
+Q.questUnlocked = q => questUnlocked(q) && (q.id !== patrol.id || !!S().projects.salt_smokehouse);
+Q.questBlockers = q => questBlockers(q).concat(q.id === patrol.id && !S().projects.salt_smokehouse ? ['Relight Saltmere’s smokehouse'] : []);
+const regionNext = Q.regionNext;
+Q.regionNext = () => {
+  if (S().town === patrol.town && Q.regionBoss()?.id === D.TOWN.saltmere.boss) {
+    const status = Q.questState(patrol);
+    const fromReward = (S().gameTime || 0) - (S().lastBeatAt ?? 0);
+    if (status === 'ready') return { title:'Collect your watch suppers', detail:'Eat a supper from your pack before facing Barnacle for 5% less damage for 20 minutes.', action:'qclaim', a:patrol.id };
+    if (status === 'new' && fromReward >= 25 * 60000) return { title:'Accept “Supper for the watch”', detail:'Prepare a meal that softens Barnacle’s blows while you train.', action:'qstart', a:patrol.id };
+    if (status === 'active') {
+      const remain = patrol.obj[0].n - Q.objProg(patrol, S().q[patrol.id], 0);
+      const raw = Q.have('raw_shrimp'), cook = Q.recipeDiscovered(D.RECIPES.cook_shrimp) && raw >= remain;
+      return {title:cook ? 'Cook for the night watch' : 'Catch shrimp for the night watch',
+        detail:`${remain} more to cook. Ilsa will send you off with two suppers for Barnacle.`,
+        action:'journeytask', a:cook ? 'recipe' : 'fish', b:cook ? 'cook_shrimp' : 'shrimp'};
+    }
+  }
+  return regionNext();
+};
+
+/* A fit is chosen at the dock and retained by the existing save, including for offline voyages. */
+const voyageFits = {
+  standard: {name:'Shallow rig', time:1},
+  cargo: {name:'Cargo hold', time:1.25, loot:[['ore_quartz',[1,2],.8],['log_birch',[1,2],.7],['cloth',[2,3],1]]}
+};
+Q.voyageFit = id => id === 'reed_inlet' && S()?.choices?.reedInletFit === 'cargo' ? voyageFits.cargo : voyageFits.standard;
+Q.voyageLoot = id => Q.voyageFit(id).loot || D.VOYAGE[id].loot;
+const sailDur = Q.KIND_EXT.sail.dur;
+Q.KIND_EXT.sail.dur = id => Math.round(sailDur(id) * Q.voyageFit(id).time);
+function voyagePreparation(id) {
+  if (id === 'gull_rock') return lead('Bring the cargo back to the workshop. A shallow-water refit shortens future rowboat voyages.',
+    recipe('View the fleet refit', 'build_shallow_refit'));
+  if (id !== 'reed_inlet') return '';
+  const selected = Q.voyageFit(id), baseTime = Q.durFor('sail',id) / selected.time;
+  const text = `Shallow rig: quartz and birch, ${Math.round(baseTime / 1000)}s. Cargo hold: 2–3 cloth per trip, ${Math.round(baseTime * 1.25 / 1000)}s.`;
+  const buttons = Object.entries(voyageFits).map(([key, fit]) =>
+    `<button type="button" class="btn ${fit === selected ? 'on' : ''}" aria-pressed="${fit === selected}" data-do="voyagefit" data-a="${key}" ${Q.act?.kind === 'sail' && Q.act.id === id ? 'disabled' : ''}>${fit.name}</button>`);
+  return lead(text, ...buttons);
+}
+UI.DO.voyagefit = fit => {
+  if (!Object.hasOwn(voyageFits, fit) || !Q.skillUnlocked('sailing') || Q.KIND_EXT.sail.check('reed_inlet') || Q.act?.kind === 'sail' && Q.act.id === 'reed_inlet') return;
+  const choices = S().choices ||= {}, before = choices.reedInletFit;
+  choices.reedInletFit = fit;
+  if (!Q.save()) choices.reedInletFit = before;
   UI.render(false);
 };
 })();

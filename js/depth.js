@@ -169,7 +169,7 @@ const SYS = (id, line, card) => ({ id, line, card: !!card });
 const RARE_TEXT = '1 in 2,000 at every spot';
 D.DEPTH = {
   fishing: [
-    st(10, 'Bait choice', 'signature', 'Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait.', { id: 'bait', line: 'each fish prefers one bait' }),
+    st(10, 'More bait choices', 'signature', 'Cut bait, flies and fish-oil bait become usable. Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait.', { id: 'bait', line: 'each fish prefers one bait' }),
     st(20, 'Weather and hour bites', 'cond', 'Each fish bites best in one weather or at one hour: +15% double catch and rare finds ×3 while it does.'),
     st(30, 'Nets and pots', 'method', 'Nets: +10% speed, +5% double catch, −20% XP, rare finds ×0.5. Fish pots: set up to three at small-fish and shellfish spots; each fills with a catch every 10 minutes, up to 6, while you are away too.', 'nets', SYS('pots', 'set fish pots that fill while you are away')),
     st(40, 'Sizes and records', 'quality', 'Catches come fine (8%, one extra) or prize (1.5%, two extra and some XP). Good-sized and specimen fish are kept apart and make better dishes. Your bests are kept per spot.'),
@@ -202,7 +202,7 @@ D.DEPTH = {
     st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: 1 in 5,000 for a legendary find.'),
     st(99, 'Your own mine', 'own', 'Make one rock yours: rare finds ×2 and +10% double ore there.')],
   thieving: [
-    st(10, 'Mark alertness', 'signature', 'Lifting from one mark makes it wary: each lift there makes the next a little likelier to get you caught; it cools off while you work another.', { id: 'alertness', line: 'marks grow wary; switch to let them cool' }),
+    st(10, 'Read the mark', 'signature', 'Marks grow wary as you lift. At level 10 you can read their exact alertness on the target’s indicator.', { id: 'alertness', line: 'see exact alertness when choosing a mark' }),
     st(20, 'Night shift and patrols', 'cond', 'Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3.'),
     st(30, 'Tool choice', 'method', 'Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3.', 'gloves'),
     st(40, 'Busy markets', 'event', 'A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off.', null, SYS('notoriety', 'towns remember when you are caught')),
@@ -213,7 +213,7 @@ D.DEPTH = {
     st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: 1 in 5,000 for a legendary find.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: rare finds ×2 and +10% chance of the coins twice there.')],
   farming: [
-    st(10, 'Soil and compost', 'signature', 'Each plot has its own soil. Compost made from burnt food or old bones enriches the poorest plot; rich soil gives extra crops at harvest and is used up a little each time.', { id: 'soil', line: 'compost burnt food and old bones into richer soil' }),
+    st(10, 'Build richer soil', 'signature', 'Compost can enrich a plot up to three times instead of once. Rich soil gives extra crops at harvest.', { id: 'soil', line: 'build up to three layers of compost on a plot' }),
     st(20, 'Rain and sun', 'cond', 'Each crop harvests best in one weather or at one hour: +15% double harvest and rare finds ×3 then.'),
     st(30, 'Crop rotation', 'method', 'Crop rotation: +6% double harvest, −10% XP.', 'rotation'),
     st(40, 'Prize crops', 'quality', 'A harvest comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Fine and prize crops are kept apart and make better dishes and brews.'),
@@ -235,7 +235,7 @@ D.DEPTH = {
     st(90, 'Trophy hall', 'record', 'Your fine and prize catches are kept per animal.'),
     st(99, 'Master hunter', 'own', 'Pick one animal: rare finds ×2 and +10% double drops when you hunt it.')],
   cooking: [
-    st(10, 'Seasoning', 'signature', 'Season your cooking: herbs make the food you eat heal a little more but take longer to prepare; pepper teaches you more but burns more often.', { id: 'seasoning', line: 'herbs for healing or pepper for learning' }),
+    st(10, 'Herb seasoning', 'signature', 'Herbs make the food you eat heal a little more but take longer to prepare. Plain and pepper are available from your first dish.', { id: 'seasoning', line: 'herbs for more healing with slower cooking' }),
     st(20, 'Masterwork dishes', 'quality', '1% of dishes are masterworks: one extra.'),
     st(30, 'Travel meals', 'method', 'Slow simmer improves the masterwork chance. Combine cooked dishes into rations for fighting or the trail.', 'simmer', SYS('travel_meals', 'meals for fighting or the trail')),
     st(40, 'Preserves', 'method', 'Preserving batch: −10% speed, +8% double dishes, −10% XP.', 'preserve'),
@@ -575,13 +575,13 @@ DQ.depthCycle = (a, made, extra) => {
   /* Mining's shoring: now and then it gives way, and clearing the rubble costs time (the next swing takes longer) */
   const mth = DQ.depthMethod(sk); if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) { a.depthStall = Math.round(3 * (a.dur || 0)); z.rubble = { key, at: GT() }; say('The shoring gives way! You spend a while clearing rubble.', 'warn'); }
   /* Thieving's alertness: each lift makes the mark warier; it cools while you work elsewhere */
-  if (ok && kind === 'thieve' && !DQ.unattended?.() && reached('thieving', 'signature')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
+  if (ok && kind === 'thieve' && !DQ.unattended?.() && DQ.skillUnlocked('thieving')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
 };
 const ALERT_MAX = 10, ALERT_COOL = 30000;
 const alertOf = id => { const a = (Z().alert || {})[id]; return a ? Math.max(0, a.v - (GT() - a.t) / ALERT_COOL) : 0; };
 DQ.depthAlert = alertOf;
 /* a wary mark catches you more often: 1.5% less success a point */
-if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && reached('thieving', 'signature') ? Math.max(.2, p - .015 * alertOf(n.id)) : p; }; }
+if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && DQ.skillUnlocked('thieving') ? Math.max(.2, p - .015 * alertOf(n.id)) : p; }; }
 /* the rubble's extra time goes on the next action only */
 if (DQ.actDur) { const ad0 = DQ.actDur; DQ.actDur = a => { const d = ad0(a); return a && a.depthStall ? d + a.depthStall : d; }; }
 const startEvent = (sk, key) => { const c = CFG[sk] || {}, names = c.events || ['A lucky spell']; const name = names.length > 1 ? DQ.pick(names) : names[0];
@@ -661,16 +661,29 @@ const studyDone = tid => { const sk = 'research', key = 'study:' + tid, t = D.TE
 
 /* ---------- Farming's soil: each plot keeps its own; compost from burnt food or old bones enriches the poorest ---------- */
 const SOIL_MAX = 3;
-const soilOf = i => { const z = Z(); z.soil = z.soil || {}; return reached('farming', 'signature') ? Math.max(0, Math.min(SOIL_MAX, z.soil[i] || 0)) : 0; };
+const soilLimit = () => reached('farming', 'signature') ? SOIL_MAX : 1;
+const soilOf = i => { const z = Z(); z.soil = z.soil || {}; return Math.max(0, Math.min(soilLimit(), z.soil[i] || 0)); };
 DQ.depthSoil = soilOf;
 DQ.depthCompostCost = () => DQ.have('old_bone') >= 1 ? { old_bone: 1 } : DQ.have('burnt') >= 2 ? { burnt: 2 } : null;
-DQ.depthCompost = () => { if (DQ.forecasting || !reached('farming', 'signature')) return false; const plots = (S().farm || {}).plots || []; if (!plots.length) return false;
-  let at = -1, low = SOIL_MAX; plots.forEach((p, i) => { const v = soilOf(i); if (v < low) { low = v; at = i; } }); if (at < 0) return false;
-  const cost = DQ.depthCompostCost(); if (!cost) return false; for (const [id, n] of Object.entries(cost)) DQ.take(id, n);
-  const z = Z(); z.soil = z.soil || {}; z.soil[at] = low + 1; say(`You dig compost into plot ${at + 1}.`, ''); if (DQ.save) DQ.save(); return at; };
+DQ.depthCompost = () => { if (DQ.forecasting || !DQ.skillUnlocked('farming')) return false; const plots = (S().farm || {}).plots || []; if (!plots.length) return false;
+  let at = -1, low = soilLimit(); plots.forEach((p, i) => { const v = soilOf(i); if (v < low) { low = v; at = i; } }); if (at < 0) return false;
+  const cost = DQ.depthCompostCost(); if (!cost) return false;
+  const z = Z(), before = z.soil[at];
+  const [id, n] = Object.entries(cost)[0];
+  DQ.take(id, n);
+  z.soil[at] = low + 1;
+  if (DQ.save && !DQ.save()) {
+    if (before === undefined) delete z.soil[at]; else z.soil[at] = before;
+    DQ.S.inv[id] = DQ.have(id) + n;
+    return false;
+  }
+  say(`You dig compost into plot ${at + 1}.`, '');
+  return at;
+};
 /* ---------- Cooking's seasoning: herbs (the food you eat heals more, cooking is slower) or pepper (more XP, more burning) ---------- */
 D.DEPTH_SEASONING = [{ id: 'plain', name: 'Plain', note: 'Just salt' }, { id: 'herbs', name: 'Herbs', note: 'Food heals more, slower cooking', heal: .03, speed: -.10 }, { id: 'pepper', name: 'Pepper', note: 'More XP, burns more often', xp: 1.08, burn: .03 }];
-const season = () => { const id = S() ? Z().season : null; return reached('cooking', 'signature') && D.DEPTH_SEASONING.find(x => x.id === id) || D.DEPTH_SEASONING[0]; };
+const seasoningOpen = id => id !== 'herbs' || reached('cooking', 'signature');
+const season = () => { const id = S() ? Z().season : null; return D.DEPTH_SEASONING.find(x => x.id === id && seasoningOpen(id)) || D.DEPTH_SEASONING[0]; };
 DQ.depthSeason = season;
 { const fx0 = DQ.fx; if (fx0) DQ.fx = () => { const f = fx0(); if (!f._depthSeason) { f._depthSeason = true; const se = season(); if (se.heal) f.heal = (f.heal || 0) + se.heal; if (se.burn) f.burn = (f.burn || 0) - se.burn; } return f; }; }
 
@@ -813,8 +826,8 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
     : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about 1 in 2,000.">${itemPic(rid, true)}<b>Rare</b></span>`); }
   const [gw1, gw2] = gradeWords(sk);
   if (b && b.kg) bits.push(`<span class="dp-chip dp-kg" data-dpk="size" data-tip="text:${esc(`Your heaviest ${nm(SPOT[key].item).toLowerCase()}: ${kgTxt(b.kg)}`)}">${condImg('scale')}<b>Best ${esc(kgTxt(b.kg))}</b></span>`);
-  if (key.startsWith('thieve:') && reached('thieving', 'signature')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);
-    bits.push(`<span class="dp-chip dp-alert ${v >= 6 ? 'hot' : ''}" data-dpk="alert" data-tip="text:${esc(`${v < .5 ? 'Not watching you.' : v >= 6 ? 'Watching you closely: you will be caught more often.' : 'Getting wary of you.'} Picking someone else lets this one calm down.`)}">${condImg('eye')}<span class="dp-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`); }
+  if (key.startsWith('thieve:') && DQ.skillUnlocked('thieving')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);
+    bits.push(`<span class="dp-chip dp-alert ${v >= 6 ? 'hot' : ''}" data-dpk="alert" data-tip="text:${esc(`${v < .5 ? 'Not watching you.' : v >= 6 ? 'Watching you closely: you will be caught more often.' : 'Getting wary of you.'} Picking someone else lets this one calm down.`)}">${condImg('eye')}${reached('thieving', 'signature') ? `<b>${Math.ceil(v)}/10</b>` : ''}<span class="dp-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`); }
   if (recordsOn(sk) && b && (b.fine || b.prize || b.master || b.done)) bits.push(`<span class="dp-chip dp-rec" data-dpk="record" data-tip="text:${esc(maker ? `${b.master || 0} masterworks here` : key.startsWith('study:') ? `Finished ${b.done || 0} times` : `${b.fine || 0} ${gw1} and ${b.prize || 0} ${gw2} here`)}${b.first ? esc(` · first ${dateTxt(b.first)}`) : ''}">${ico('trophy')}<span>${maker ? `${fmt(b.master || 0)} masterwork${b.master === 1 ? '' : 's'}` : key.startsWith('study:') ? `${fmt(b.done || 0)} done` : `${fmt(b.fine || 0)} ${esc(gw1)}, ${fmt(b.prize || 0)} ${esc(gw2)}`}</span></span>`);
   const L = (CFG[sk] || {}).legend; if (L && reached(sk, 'legend') && (SPOT[key] || maker)) { const got = !!z.found[L.id], ok = DQ.depthLegendOk(sk, key), m = methodsOf(sk).find(x => x.id === L.method);
     bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, at the right weather or hour.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend</b></span>`); }
@@ -839,30 +852,31 @@ const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const
 const rubbleHtml = key => { const z = Z(); return z.rubble && z.rubble.key === key && DQ.act && DQ.act.depthStall ? `<span class="dp-event dp-rubble" data-dpk="rubble">${condImg('rubble')}<b>The shoring gave way</b><span>Clearing rubble</span></span>` : ''; };
 const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${orderHtml(sk)}`;
 /* Cooking's seasoning: its own choice, separate from the method */
-const seasonHtml = sk => { if (sk !== 'cooking' || !reached('cooking', 'signature') || !UI.dropdown) return ''; const cur = season();
+const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
   return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: cur.id, act: { do: 'depthseason', a: 'cooking' },
-    options: D.DEPTH_SEASONING.map(x => ({ value: x.id, label: x.name, icon: ico(x.id === 'herbs' ? 'heart' : x.id === 'pepper' ? 'star' : 'food'), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: no seasoning' })) })}</div>`; };
+    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: ico(x.id === 'herbs' ? 'heart' : x.id === 'pepper' ? 'star' : 'food'), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: no seasoning' })) })}</div>`; };
 /* Farming's compost: a button with what it uses, and the soil shown on each plot */
-const compostHtml = sk => { if (sk !== 'farming' || !reached('farming', 'signature')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= SOIL_MAX);
+const compostHtml = sk => { if (sk !== 'farming' || !DQ.skillUnlocked('farming')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= soilLimit());
   return `<button class="btn sm dp-compost" data-dpk="soil" data-do="depthcompost" ${cost && !full ? '' : 'disabled'} data-tip="text:${esc(full ? 'Every plot’s soil is as rich as it gets.' : cost ? `Dig compost into your poorest plot (uses ${cost.old_bone ? 'an old bone' : 'two burnt dishes'}). Rich soil gives extra crops at harvest.` : 'Compost needs two burnt dishes or an old bone.')}">${condImg('soil')}<span><b>Compost</b><small>${fmt(DQ.have('burnt'))} burnt · ${fmt(DQ.have('old_bone'))} bones</small></span></button>`; };
 UI.depthBlock = (sk, key, o = {}) => { if (!D.DEPTH[sk] || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return '';
   const meth = methodsHtml(sk) + seasonHtml(sk) + compostHtml(sk), finds = `${key ? recordHtml(key) : ''}${key ? ownHtml(sk, key) : ''}${soonHtml(sk)}`, live = liveHtml(sk, key);
-  if (!meth && !finds && !live) return '';
+  if (o.part === 'choices') return meth;
+  if (o.part === 'notes' ? !finds && !live : !meth && !finds && !live) return '';
   const keyArg = esc((key || '').replace(/:/g, '|'));
-  return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${meth}<div class="dp-row">${finds}<span class="dp-live" data-b="depthlive:${sk}:${keyArg}">${live}</span></div></div>`; };
+  return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${o.part === 'notes' ? '' : meth}<div class="dp-row">${finds}<span class="dp-live" data-b="depthlive:${sk}:${keyArg}">${live}</span></div></div>`; };
 UI.B = UI.B || {};
 UI.B.depthlive = (el, sk, k) => { const key = k ? k.replace(/\|/g, ':') : null, h = liveHtml(sk, key); if (el.dataset.sig !== h) { el.dataset.sig = h; el.innerHTML = h; } };
 /* a level-up that opens a mechanic: it arrives with the game's unlock moment (js/unlock_moment.js) */
 let dpSeen = { page: null, keys: new Set() };
-const unlockMoment = () => { try { if (typeof document === 'undefined') return; const page = UI.view, keys = new Set([...document.querySelectorAll('#view .depth [data-dpk]')].map(e => e.dataset.dpk));
-    if (page === dpSeen.page) { const fresh = [...keys].filter(k => !dpSeen.keys.has(k)); if (fresh.length) { requestAnimationFrame(() => { for (const k of fresh) { const e = document.querySelector(`#view .depth [data-dpk="${k}"]`); if (!e) continue; e.classList.remove('just-unlocked'); void e.offsetWidth; e.classList.add('just-unlocked'); setTimeout(() => e.isConnected && e.classList.remove('just-unlocked'), 2400); } }); DQ.sfx && DQ.sfx('unlock'); } }
+const unlockMoment = () => { try { if (typeof document === 'undefined') return; const page = UI.view, keys = new Set([...document.querySelectorAll('#view :is(.depth,.activity-preparation) [data-dpk]')].map(e => e.dataset.dpk));
+    if (page === dpSeen.page) { const fresh = [...keys].filter(k => !dpSeen.keys.has(k)); if (fresh.length) { requestAnimationFrame(() => { for (const k of fresh) { const e = document.querySelector(`#view :is(.depth,.activity-preparation) [data-dpk="${k}"]`); if (!e) continue; e.classList.remove('just-unlocked'); void e.offsetWidth; e.classList.add('just-unlocked'); setTimeout(() => e.isConnected && e.classList.remove('just-unlocked'), 2400); } }); DQ.sfx && DQ.sfx('unlock'); } }
     dpSeen = { page, keys }; } catch (e) {} };
 DQ.depthUnlockMoment = unlockMoment;
 UI.DO = UI.DO || {};
 const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m) m.outerHTML = UI.depthBountiesHtml(); if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
   if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
-UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id) || !reached('cooking', 'signature')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
+UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id && seasoningOpen(id)) || !DQ.skillUnlocked('cooking')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
 UI.DO.depthcompost = () => { if (DQ.depthCompost() !== false) { DQ.sfx && DQ.sfx('wood'); rerender(); } };
 UI.DO.depthdeliver = sk => { if (DQ.depthDeliver(sk)) rerender(); };
 UI.DO.depthneworder = sk => { if (DQ.depthNewOrder(sk)) rerender(); };
@@ -870,11 +884,17 @@ UI.DO.depthown = (sk, key) => { if (DQ.depthSetOwn(sk, key)) { DQ.sfx && DQ.sfx(
 UI.DO.depthdonate = id => { if (DQ.depthDonate(id)) { DQ.toast && DQ.toast(`${nm(id)} is in the museum now.`); DQ.sfx && DQ.sfx('perk'); if (UI.render) UI.render(false); } };
 
 /* into each activity page: the skill's open mechanics and, for the chosen spot, its line */
-const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1 };
+const PAGE_KIND = { fish: 1, wood: 1, mine: 1, thieve: 1, hunt: 1, sail: 1, recipe: 1, capture: 1, train: 1, drill: 1, alch: 1 };
+UI.activityPreparation = (sk, kind, choice) => {
+  const key = PAGE_KIND[kind] && DQ.depthKey({ kind, id: choice.id });
+  const methods = UI.depthBlock(key && skillOfKey(key) || sk, key, { part: 'choices' });
+  const controls = (choice.preparation || '') + methods + (UI.skillFirstAction?.(sk, kind, choice) || '');
+  return controls ? `<div class="activity-preparation" aria-label="Activity preparation">${controls}</div>` : '';
+};
 if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, choices, verb) => { const h = tp0(key, title, kind, choices, verb); if (!PAGE_KIND[kind]) return h;
   try { const id = UI.taskChoice && UI.taskChoice[key], c = (choices || []).find(x => x.id === id), dk = id != null ? DQ.depthKey({ kind, id }) : null;
     const sk = (dk && skillOfKey(dk)) || (D.SK[key] && D.DEPTH[key] ? key : null); if (!sk || !D.DEPTH[sk]) return h;
-    const block = UI.depthBlock(sk, c && !c.locked ? dk : null, { cls: 'in-list' });
+    const block = UI.depthBlock(sk, c && !c.locked ? dk : null, { cls: 'in-list', part: 'notes' });
     /* above the list of choices, beside the work scene: the scene and the caption's own controls keep their place, and
        only the cards below it scroll */
     const at = h.indexOf('<div class="illustrated-choices">', Math.max(0, h.indexOf('activity-choices'))); if (at < 0) return h;
@@ -883,10 +903,10 @@ if (UI.taskPanel) { const tp0 = UI.taskPanel; UI.taskPanel = (key, title, kind, 
 const HERO_SKILLS = new Set(['research', 'melee', 'ranged', 'magic']);
 /* a "Next · Lv N" chip that names nothing (the next unlock is still locked content) is left out (owner, 29 Nov 2026) */
 if (UI.goalLine) { const g0 = UI.goalLine; UI.goalLine = sk => { const nx = UI.nextUnlock && UI.nextUnlock(sk); return nx && UI.unlockShort && !UI.unlockShort(nx) ? '' : g0(sk); }; }
-if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') => { let h = sh0(sk, extra).replace(/<button class="sh-next-btn"[^>]*><span class="sh-next-k">Next · Lv \d+<\/span><\/button>/, ''); if (!HERO_SKILLS.has(sk) || !D.DEPTH[sk]) return h; const i = h.lastIndexOf('</section>'); return i < 0 ? h : h.slice(0, i) + UI.depthBlock(sk, null, { cls: 'in-hero' }) + h.slice(i); }; }
+if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') => { let h = sh0(sk, extra).replace(/<button class="sh-next-btn"[^>]*><span class="sh-next-k">Next · Lv \d+<\/span><\/button>/, ''); if (!HERO_SKILLS.has(sk) || !D.DEPTH[sk]) return h; const i = h.lastIndexOf('</section>'); return i < 0 ? h : h.slice(0, i) + UI.depthBlock(sk, null, { cls: 'in-hero', part: UI.inStylePractice?.(sk) ? 'notes' : null }) + h.slice(i); }; }
 /* the farm: the seed you have chosen is the spot */
 const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed]) ? UI.seed : D.CROP[F.next] ? F.next : D.CROP[F.last] ? F.last : null; return c ? 'crop:' + c : null; };
-if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}</div>` + h.slice(at); }; }
+if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}${UI.skillFirstAction?.('farming', 'crop', {}) || ''}</div>` + h.slice(at); }; }
 /* the combat page: once a fighting skill gives bounties, a Bounties button by Guide lists them (Defence and Health
    have no page of their own); a dot when one is ready to claim */
 const COMBAT = ['melee', 'ranged', 'magic', 'defence', 'hitpoints'];
@@ -895,7 +915,7 @@ UI.depthBountiesHtml = () => `<div class="dp-pop dp-cpop">${bountySkills().map(s
 const bountyReady = () => bountySkills().some(sk => Z().comm[sk] && DQ.depthOrderReady(sk));
 UI.DO.depthbounties = () => { if (!DQ.modal || !bountySkills().length) return; DQ.modal({ title: 'Bounties', wide: true, body: UI.depthBountiesHtml(), actions: [{ label: 'Close' }] }); };
 /* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
-const soilPips = () => { try { if (UI.view !== 'farming' || !reached('farming', 'signature')) return; for (const el of document.querySelectorAll('#view .plot[data-i]')) { const i = +el.dataset.i, v = soilOf(i); el.querySelector('.dp-soilpips')?.remove();
+const soilPips = () => { try { if (UI.view !== 'farming' || !DQ.skillUnlocked('farming')) return; for (const el of document.querySelectorAll('#view .plot[data-i]')) { const i = +el.dataset.i, v = soilOf(i); el.querySelector('.dp-soilpips')?.remove();
     el.insertAdjacentHTML('beforeend', `<span class="dp-soilpips" data-tip="text:${v ? `Rich soil: ${v} extra crop${v > 1 ? 's' : ''} at the next harvest` : 'Plain soil'}" aria-label="Soil ${v} of ${SOIL_MAX}">${[0, 1, 2].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span>`); } } catch (e) {} };
 const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined' || innerWidth <= 860) return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
 const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined' && bountySkills().length) { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthbounties" aria-label="Bounties">${ico('quest')}Bounties${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };

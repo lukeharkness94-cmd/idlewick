@@ -70,7 +70,7 @@ const RAR_COL = { common: '#c9c3b3', uncommon: '#5cc08a', rare: '#5f9bff', epic:
 UI.openGuide = id => {
   const m = D.MON[id]; if (!m) return; const r = DQ.research(m), seen = r.rank >= 1, B = S().beast, T = r.T, lore = D.LORE[id] || {};
   const lock = i => `<div class="gsec locked"><div class="gh">${ico('lock')}<b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div><p class="dim">Defeat it ${T[i] - r.kills} more time${T[i] - r.kills > 1 ? 's' : ''} to learn this.</p></div>`;
-  const sec = (i, body) => r.rank > i ? `<div class="gsec"><div class="gh"><b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div>${body}</div>` : lock(i);
+  const sec = (i, body) => r.rank > i || i === 1 && DQ.knows(m, 'weak') ? `<div class="gsec"><div class="gh"><b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div>${body}</div>` : lock(i);
   const drops = (() => {
     const all = DQ.knows(m, 'drops'); const rows = m.drops.slice().sort((a, b) => b[2] - a[2]).map(([item, , p]) => {
       const found = !!B.drops[id + ':' + item], rar = D.rarityOf(p), it = D.ITEMS[item];
@@ -86,7 +86,7 @@ UI.openGuide = id => {
      know about fighting it, what it carries, and its story with your slayer goals */
   const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, innerWidth <= 860 ? 128 : 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${seen ? `${m.boss ? 'Boss · ' : ''}${esc(D.TOWN[m.town].name)} · Level ${m.cl}` : 'You have not met this monster yet'}</small>
       <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : Math.round((r.kills - (r.rank ? T[r.rank - 1] : 0)) / (T[r.rank] - (r.rank ? T[r.rank - 1] : 0)) * 100)}%"></i></span><small class="mono">${fmt(r.kills)} defeated · ${nextLine(m, r)}</small></div></div></div>`;
-  const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills; return `<li class="${left <= 0 ? 'on' : ''}">${ico(left <= 0 ? 'check' : 'lock')}<b>${x[1]}</b><small>${left <= 0 ? 'Unlocked' : `${fmt(left)} more defeat${left > 1 ? 's' : ''}`}</small></li>`; }).join('')}</ol>`;
+  const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills, open = left <= 0 || i === 1 && DQ.knows(m, 'weak'); return `<li class="${open ? 'on' : ''}">${ico(open ? 'check' : 'lock')}<b>${x[1]}</b><small>${open ? 'Unlocked' : `${fmt(left)} more defeat${left > 1 ? 's' : ''}`}</small></li>`; }).join('')}</ol>`;
   const know = `${seen ? sec(0, `<p>Found around ${esc(D.TOWN[m.town].name)}. Level ${m.cl}${m.boss ? `, and it guards the road onward` : ''}.</p>`) : lock(0)}
     ${sec(1, `<div class="chips">${UI.weakChips(m)}</div><p class="sm dim" style="margin:6px 0 0">${esc(DQ.typeRuleText(m))}</p>`)}
     ${sec(2, `<p>Health <b class="mono">${m.hp}</b> · Hits up to <b class="mono">${m.max}</b> · Carries <b class="mono">${m.coins[1] ? `${m.coins[0]}-${m.coins[1]}` : 'no'}</b> coins</p>`)}`;

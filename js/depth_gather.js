@@ -85,16 +85,17 @@ addItem('cut_bait', { name: 'Cut bait', type: 'craft', ic: 'fish', col: '#d8806a
 addItem('bread_paste', { name: 'Bread paste', type: 'craft', ic: 'bread', col: '#e8d6a0', val: 1, desc: 'Bread worked into a ball with a little water. Carp adore it, for some reason.' });
 addItem('feather_fly', { name: 'Feathered fly', type: 'craft', ic: 'feather', col: '#c87a4a', val: 2, desc: 'A hook dressed in a twist of feather. Looks like lunch, from underneath.' });
 addRecipe({ id: 'cook_cut_bait', skill: 'cooking', tab: 'Fishing bait', name: 'Cut bait', lvl: 4, xp: 6, t: 1800, in: { raw_minnow: 2 }, out: { cut_bait: 10 }, ev: 'cook' });
-addRecipe({ id: 'cook_bread_paste', skill: 'cooking', tab: 'Fishing bait', name: 'Bread paste', lvl: 9, xp: 9, t: 1800, in: { bread: 1 }, out: { bread_paste: 10 }, ev: 'cook' });
+addRecipe({ id: 'cook_bread_paste', skill: 'cooking', tab: 'Fishing bait', name: 'Bread paste', lvl: 3, xp: 9, t: 1800, in: { bread: 1 }, out: { bread_paste: 10 }, ev: 'cook' });
 addRecipe({ id: 'craft_feather_fly', skill: 'crafting', tab: 'Field supplies', name: 'Feathered fly', lvl: 12, xp: 12, t: 2200, in: { feather: 1, string: 1 }, out: { feather_fly: 10 }, ev: 'craft' });
 D.FISH_BAITS = ['cut_bait', 'bread_paste', 'feather_fly', 'fishoil_bait'].filter(id => D.ITEMS[id]);
 for (const id of D.FISH_BAITS) USES.bait[id] = 1;
 /* every fish secretly prefers one, the same every time */
 for (const n of (D.NODES && D.NODES.fish) || []) n.bait = D.FISH_BAITS[hash('bait:' + n.id) % D.FISH_BAITS.length];
 DQ.fishBait = id => ((D.NODE && D.NODE['fish:' + id]) || {}).bait || null;
-const baitOn = () => sys('fishing', 'bait');
+const baitAllowed = id => id === 'bread_paste' || sys('fishing', 'bait');
+const baitOn = () => sys('fishing', 'bait') || DQ.have('bread_paste') > 0 || DQ.itemDiscovered('bread_paste');
 /* the bait laid on the next catch: chosen, held, and the step reached */
-DQ.depthBaitNow = () => { if (!baitOn()) return null; const b = Z().bait; return b && D.FISH_BAITS.includes(b) && DQ.have(b) > 0 ? b : null; };
+DQ.depthBaitNow = () => { if (!baitOn()) return null; const b = Z().bait; return b && D.FISH_BAITS.includes(b) && baitAllowed(b) && DQ.have(b) > 0 ? b : null; };
 /* ♥ liked, ✗ ignored, ? not tried yet: only what a catch with it has told you */
 DQ.depthBaitVerdict = (fish, bait) => { const k = (Z().baitKnown[fish] || {})[bait]; return k === 1 ? 'like' : k === 0 ? 'no' : 'unknown'; };
 const MARK = { like: '♥', no: '✗', unknown: '?' };
@@ -278,18 +279,25 @@ const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'bl
 const pips = (v, n = 5) => `<span class="dp-pips">${Array.from({ length: n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>`;
 const dur = ms => { const m = Math.ceil(ms / MIN); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
 /* Fishing: the bait (a toggle with one bait known, a labelled dropdown with two or more) */
-const knownBaits = () => D.FISH_BAITS.filter(b => DQ.have(b) > 0 || (DQ.itemDiscovered ? DQ.itemDiscovered(b) : false));
+const knownBaits = () => D.FISH_BAITS.filter(b => baitAllowed(b) && (DQ.have(b) > 0 || DQ.itemDiscovered(b)));
 const baitHtml = key => { if (!baitOn()) return ''; const fish = key && key.startsWith('fish:') ? key.slice(5) : null, known = knownBaits(), cur = Z().bait && known.includes(Z().bait) ? Z().bait : null;
-  const mk = b => fish ? MARK[DQ.depthBaitVerdict(fish, b)] : '';
+  const verdict = b => fish ? DQ.depthBaitVerdict(fish, b) : 'unknown';
+  const mk = b => fish ? MARK[verdict(b)] : '';
+  const baitNote = b => {
+    const n = DQ.have(b);
+    if (!n) return 'None held · fish plain';
+    const effect = { like:'10% extra catch', no:'3% extra catch', unknown:'Try to learn its taste' }[verdict(b)];
+    return `${fmt(n)} held · ${effect}`;
+  };
   const tipOf = b => `${nm(b)}: ${fmt(DQ.have(b))} held.${fish ? ({ like: ' Its favourite: chance of a double catch +10%, chance of finding a rare ×1.5.', no: ' Not its favourite: chance of a double catch +3%.', unknown: ' Try it to learn whether this fish likes it.' }[DQ.depthBaitVerdict(fish, b)]) : ''} One a catch.`;
   if (!known.length) return `<span class="dp-chip dp-bait idle" data-dpk="bait" data-tip="text:${esc('Bait: each fish prefers one. Bait is made in Cooking and Crafting.')}">${pic('bait')}<b>No bait</b></span>`;
   if (known.length === 1) { const b = known[0], on = cur === b;
-    return `<button class="btn sm dp-m dp-bait ${on ? 'on' : ''}" data-dpk="bait" data-do="depthbait" data-a="${on ? 'none' : b}" aria-pressed="${on}" data-tip="text:${esc(tipOf(b))}">${itemPic(b)}<span><b>${esc(nm(b))} ${mk(b)}</b><small>${on ? `${fmt(DQ.have(b))} held · on` : 'Bait off'}</small></span></button>`; }
+    return `<button class="btn sm dp-m dp-bait ${on ? 'on' : ''}" data-dpk="bait" data-do="depthbait" data-a="${on ? 'none' : b}" aria-pressed="${on}" data-tip="text:${esc(tipOf(b))}">${itemPic(b)}<span><b>${esc(nm(b))} ${mk(b)}</b><small>${on ? baitNote(b) : 'Off · save bait'}</small></span></button>`; }
   return `<div class="dp-methods dp-baitdd" data-dpk="bait">${UI.dropdown({ id: 'bait-fishing', label: 'Bait', value: cur || 'none', act: { do: 'depthbait', a: 'fishing' },
     options: [{ value: 'none', label: 'No bait', icon: pic('bait', 16), note: 'Fish bite anyway', tip: 'No bait: fishing works as usual' },
-      ...known.map(b => ({ value: b, label: `${nm(b)} ${mk(b)}`, icon: DQ.itemIco ? DQ.itemIco(D.ITEMS[b]).replace(/data-tip="[^"]*"/, '') : '', note: `${fmt(DQ.have(b))} held`, tip: tipOf(b) }))] })}</div>`; };
+      ...known.map(b => ({ value: b, label: `${nm(b)} ${mk(b)}`, icon: DQ.itemIco ? DQ.itemIco(D.ITEMS[b]).replace(/data-tip="[^"]*"/, '') : '', note: baitNote(b), tip: tipOf(b) }))] })}</div>`; };
 UI.DO = UI.DO || {};
-UI.DO.depthbait = (a, b) => { const id = b === undefined ? a : b; if (id !== 'none' && !D.FISH_BAITS.includes(id)) return; Z().bait = id === 'none' ? null : id; DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); UI.render && UI.render(false); };
+UI.DO.depthbait = (a, b) => { const id = b === undefined ? a : b; if (id !== 'none' && (!D.FISH_BAITS.includes(id) || !baitAllowed(id))) return; Z().bait = id === 'none' ? null : id; DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); UI.render && UI.render(false); };
 /* Fishing: the pots, each with its count; set one at this spot */
 const potsHtml = key => { if (!potsOn()) return ''; const z = Z(), spot = key && key.startsWith('fish:') ? key.slice(5) : null;
   const tiles = z.pots.map((p, i) => { const n = DQ.potReady(p), node = potNode(p); if (!node) return ''; const next = n >= D.POT.cap ? 'full' : `next in ${dur(D.POT.every - ((GT() - p.at) % D.POT.every))}`;
@@ -346,6 +354,8 @@ if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {})
     else if (sk === 'thieving') { row = notoHtml(key) + fenceHtml(); const hh = heistHtml(key); if (hh) row += hh; }
     else if (sk === 'farming') row = crossHtml();
   } catch (e) { if (window.console) console.warn('depth stage 2 page', e); }
+  if (o.part === 'choices') return h + top;
+  if (o.part === 'notes') top = '';
   if (!top && !row) return h;
   if (!h) return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${top ? `<div class="dp-tools">${top}</div>` : ''}<div class="dp-row">${row}</div></div>`;
   if (top) { const s = h.indexOf('>') + 1, r = h.indexOf('<div class="dp-row">'); if (r > 0) h = h.slice(0, s) + `<div class="dp-tools">${h.slice(s, r)}${top}</div>` + h.slice(r); }

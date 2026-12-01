@@ -144,29 +144,16 @@ dated line to the history file.
 - **One theme: dark** (owner, 28 Nov: "I only want the dark theme"). There is no light theme, theme setting, picker or
   shortcut; `DQ.applyTheme` always sets `data-theme="dark"` and drops an old save's choice. Don't add theme variants.
 - **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now honey oak and parchment with storybook shapes; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
-  Lettering (owner, 28 Nov; the title screen too, 29 Nov): one lettering only (owner, 29 Nov: "get rid of all of the lettering choices in settings - there should be only one
-  option!"; js/lettering.js drops an old save's choice, no setting or picker): pixel labels in Jersey 15 and every
-  sentence you read in Vollkorn, desktop and phone alike. Labels take the pixel face Jersey 15
-  (owner, 28 Nov: "use those examples i've given as well to decide if we need to use a different font ... choose
-  something else"; picked over Silkscreen, Jersey 10, Pixelify Sans, Micro 5, Handjet, DotGothic16 and VT323 for its
-  mid-width, slightly narrow letters like the reference GUI, light strokes and a 5 that never reads as S; one regular
-  weight, `size-adjust` 122% in fonts/fonts.css): buttons, menus, tabs, the rail, card and quest names, numbers, tags and
-  badges (`--f-ui`, `--f-mono`), in their own case, never CSS-uppercased (it
-  changes what innerText and some screen readers read). **No bold unless it earns it** (owner, 28 Nov: "the fat bold font used on crops & fields and
-  livestock & pasture for example is horrendous ... I'm not keen on bold fonts if not necessary"): everything draws at
-  400 with faux bold off (Lettering by weight, end of css/hearthside.css); weight stays only on count figures (`.mono`,
-  Vollkorn semibold) and a word stressed inside a sentence (600); Silkscreen bold is gone. Sentences (quest stories,
-  letters, conversations, tooltips, descriptions, guides, captions) are Vollkorn (owner, 28 Nov: "the pixel font is a
-  little hard to read", then "volkorn"). Counts and figures
-  (`.mono`: 0 / 5, stack counts, coins) are Vollkorn semibold with even-width numbers (`--f-count`, at least label size), and
-  names in narrow tiles (abilities, food) are Vollkorn so they show whole, never cut to "…". The rail is 212px on
-  desktop. A quest ready to hand in carries a wax seal. Use the `--f-display/--f-body/--f-ui/--f-mono` variables, never
-  a hard-coded family.
+  Lettering (owner, 1 Dec: "My favourite font is the one used on the green buttons"): one lettering scheme, without
+  a settings picker. Jersey 15 is the primary-action face. Use it for display headings, interactive labels, skill names
+  and controls. Use Alegreya Sans for sentences, tooltips and readable numeric figures. Keep labels in their own case
+  and regular weight. Reserve semibold for count figures and emphasis within a sentence. Use the theme font variables
+  and the shared type scale. Skill names in the 212px desktop rail and skill picker use the read size, as do live
+  preparation choice labels. Keep a quest-ready seal and preserve the existing icon, lock and progress indicators.
   **One type scale** (owner, 30 Nov: "feel free to amend font sizes as long as it creates a rule for all text categories
   to use that font size"; `css/type.css`): every font size is a `--fs-*` token, chosen by what the text is: tag 13
-  (badges, counts on tiles, level chips, small labels), meta 14 (captions, secondary lines, pixel buttons and tabs, rail
-  names), label 15 (card, item and quest names, figures), body 16 (sentences in dense places, tooltips, notes), read 18
-  (stories, letters, guides, descriptions), h3 20 (panel headings), h2 24 (page and pop-up titles), h1 28, display 32,
+  (badges, counts on tiles, level chips, small labels), meta 14 (captions, secondary lines, compact buttons and tabs), label 15 (card, item and quest names, figures), body 16 (sentences in dense places, tooltips, notes), read 18
+  (stories, letters, guides, descriptions, skill names, primary preparation labels), h3 20 (panel headings), h2 24 (page and pop-up titles), h1 28, display 32,
   hero 40, big 48 (a skill page's level), title 76/52 (the game's name). Nothing visible under 13px; no literal px font
   size in css/; drawn lettering (canvas) and window-scaled sizes (clamp, calc) sit outside it (`tests/type-scale.cjs`).
 - **Oak and parchment, storybook shapes** (owner, 29 Nov: "I like the style ethos of storybook but the oak and
@@ -388,7 +375,8 @@ dated line to the history file.
   "Method: Live bait", a pixel-framed list, role=listbox, keyboard, locked options show only their level). Never merge
   unrelated choices into one; a category with a single option is a plain label or button; two or three options may
   stay buttons. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output
-  and the actual enemy visible.
+  and the actual enemy visible. Put live preparation options such as seasoning, bait or lures beside the selected action.
+  Keep conditions and records visually quieter in the activity catalogue.
 - **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
   make now. Every category opens, and the cards inside carry each recipe's requirement (owner, 29 Nov: "A bit of
   exploration is fine"). Smithing's are in labelled rows: Smelting, Alloys, Other.
