@@ -87,6 +87,59 @@ const { chromium } = require('playwright');
     }
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     await p.evaluate(() => { DQ.S.settings.reduceFx = false; DQ.stopAct(true); });
+    // Drive the real Chop and Resume controls and check the rendered axe, including the short laptop frame.
+    for (const [width, height] of [[1280, 720], [1920, 1080]]) {
+      await p.setViewportSize({ width, height });
+      await p.evaluate(() => {
+        DQ.go('woodcutting');
+        DQ.ui.taskChoice.woodcutting = 'normal';
+        DQ.ui.render(false);
+      });
+      await p.locator('.task-primary').click();
+      await p.waitForFunction(() => DQ.workRig.live?.act.id === 'normal');
+      const axe = await p.evaluate(async () => {
+        const rig = DQ.workRig;
+        const poses = [];
+        for (const t of [.28, .4]) {
+          rig.freeze = t;
+          await new Promise(requestAnimationFrame);
+          const current = rig.live, sc = current.sc.getBoundingClientRect(), cv = current.front.getBoundingClientRect();
+          const box = DQ.pixelArt.boxOfCanvas(current.front);
+          poses.push({
+            frame: current.frame,
+            axeTop: cv.top + box.y0 * cv.height / current.front.height,
+            axeBottom: cv.top + (box.y1 + 1) * cv.height / current.front.height,
+            sceneTop: sc.top, sceneBottom: sc.bottom
+          });
+        }
+        rig.freeze = null;
+        return poses;
+      });
+      assert.notEqual(axe[0].frame, axe[1].frame, 'raised axe and impact use distinct poses');
+      for (const pose of axe) {
+        assert.ok(pose.axeTop >= pose.sceneTop && pose.axeBottom <= pose.sceneBottom, width + ': the axe stays inside the visible scene ' + JSON.stringify(pose));
+      }
+      await p.evaluate(() => {
+        DQ.stopAct(true);
+        DQ.ui.taskChoice.woodcutting = 'oak';
+        DQ.ui.render(false);
+      });
+      assert.equal(await p.locator('.activity-scene.wood').getAttribute('data-task'), 'oak');
+      await p.locator('#nowcard [data-do="resume"]').click();
+      await p.waitForFunction(() => DQ.workRig.live?.sc.dataset.task === 'normal');
+      await p.evaluate(() => DQ.stopAct(true));
+    }
+    await p.evaluate(() => {
+      const recipe = DQ.data.RECIPES.blend_reed_bait;
+      DQ.S.xp.herbalism = DQ.data.XPF[99];
+      for (const id of Object.keys(recipe.in)) DQ.rememberItem(id);
+      DQ.ui.tab['cross:brewery'] = 'potions';
+      DQ.go('overview');
+      if (!DQ.startAct('recipe', recipe.id, { quiet: true })) throw Error('Could not start the Herbalism fixture');
+    });
+    await p.locator('#nowcard [data-do="nowactivity"]').click();
+    await p.waitForFunction(() => DQ.ui.view === 'brewery' && DQ.workRig.live?.spec.id === 'grind');
+    assert.equal(await p.locator('.activity-scene.recipe').getAttribute('data-task'), 'blend_reed_bait');
     assert.deepEqual(errors, []);
     console.log('PASS skill realism: real tool sizes and working heights, one ground line, the tool meets the trunk, every work sound on its frame, still under calm and reduced motion');
   } finally { await b.close(); }

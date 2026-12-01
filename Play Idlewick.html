@@ -5091,9 +5091,10 @@ html.calm .events .ev-result{animation:none}
 .event-fullscreen{padding:20px;background:#07101aea}.event-fullscreen>.m-card.wide{width:min(1200px,100%);max-width:none;height:calc(100dvh - 40px);display:flex;flex-direction:column}.event-fullscreen .m-body{flex:1;min-height:0;display:flex}.encounter-moment{display:flex;flex-direction:column;flex:1;min-width:0}.event-panorama{background-image:linear-gradient(transparent,#101a2470),var(--event-scene);background-size:cover;background-position:center 65%;image-rendering:pixelated;min-height:120px;flex:1;max-height:45vh;border-radius:8px}.encounter-moment .events{flex:none;padding-top:12px}.encounter-moment .event,.encounter-moment .ev-result{margin:0}.encounter-moment .ev-t{font-size:var(--fs-h2)}.encounter-moment .ev-b>p{font-size:var(--fs-h3);max-width:75ch}.encounter-moment .ev-opts{display:flex;flex-wrap:wrap;gap:12px}.encounter-moment .ev-opt{flex:1;min-width:180px;min-height:64px}.event-fullscreen .m-act{margin-top:12px}
 @media(min-width:861px){
  .workspace-focus>.activity-stage{display:flex;flex-direction:column;min-height:0;max-height:100%;position:static}
- .workspace-focus>.activity-stage>.activity-scene{height:clamp(110px,22vh,220px);min-height:100px;flex:1 8 160px}
- /* on short windows the scene gives up its height first; whatever still doesn't fit scrolls inside the details instead
-    of being cut off mid-line (27 Nov 2026 audit: a locked survey's reason and Smithing's stats were hidden at 1280x720) */
+ .workspace-focus>.activity-stage>.activity-scene{height:168px;min-height:168px;flex:0 0 168px}
+ .workspace-focus>.activity-stage>.activity-scene.fish{height:208px;min-height:208px;flex-basis:208px}
+ .workspace-focus>.activity-stage>.activity-scene.sail{height:236px;min-height:236px;flex-basis:236px}
+ /* Keep the full working pose in view on a laptop. The caption holds any detail that needs scrolling. */
  .workspace-focus>.activity-stage>.activity-caption{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-width:0;padding:12px}
  .activity-caption .task-summary{margin-top:8px}.activity-caption .recipe-ingredients{display:flex;flex-wrap:wrap;gap:6px 12px}
  .activity-caption .activity-actions{margin:8px 0}
@@ -5119,9 +5120,7 @@ html.calm .events .ev-result{animation:none}
  .magic-runes .activity-caption{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px}
 }
 @media(min-width:861px) and (max-height:800px){
- /* The catalogue retains the rune art; this duplicate scene gives way to the actual requirements. */
- .magic-runes .activity-stage:not(.working) .activity-scene{display:none}
- .magic-runes .activity-stage.working .activity-scene{height:112px!important;min-height:112px!important}
+ .magic-runes .activity-scene{height:168px!important;min-height:168px!important}
 }
 .recipe-reveal-art :is(img,svg,.ic),.event-subject :is(img,svg,.ic){width:128px!important;height:128px!important;max-width:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 12px #b6934a60)}
 .magic-runes .activity-choices .skill-shop-link{display:none}
@@ -6938,13 +6937,10 @@ html.calm .lw-dd-list{animation:none}
 @media(min-width:861px){
   #view .magic-task .magic-body>.activity-workspace{display:grid;grid-template-columns:minmax(285px,.9fr) minmax(0,1.4fr);gap:12px}
   #view .magic-task .activity-stage{display:flex;flex-direction:column;position:static;align-self:start;height:auto;max-height:100%;min-height:0;overflow:hidden}
-  #view .magic-task .activity-scene{flex:none;height:clamp(100px,calc(var(--vh100) * .18),200px)!important;min-height:0!important}
+  #view .magic-task .activity-scene{flex:none;height:168px!important;min-height:168px!important}
   #view .magic-task .activity-caption{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px}
   #view .magic-task .activity-choices{display:flex;flex-direction:column;align-self:start;max-height:100%;min-height:0;overflow:hidden}
   #view .magic-task .activity-choices .illustrated-choices{min-height:0;overflow-y:auto;overscroll-behavior:contain}
-}
-@media(min-width:861px) and (max-height:800px){
-  #view .magic-task .activity-scene{display:flex;height:112px!important}
 }
 @media(max-width:860px){
   #view .magic-heading{gap:6px}
@@ -21867,7 +21863,7 @@ const B = UI.B = {
   town: e => set(e, D.TOWN[S().town].name),
   playtime: e => set(e, DQ.fmtTime(S().playtime)),
 };
-DQ.actPage = () => { const a = DQ.act; if (!a) return null; if (DQ.KIND_EXT && DQ.KIND_EXT[a.kind]) return DQ.KIND_EXT[a.kind].pageFor?.(a.id) || DQ.KIND_EXT[a.kind].page; if (a.kind === 'fight') return 'combat'; if (a.kind === 'alch') return 'magic'; if (a.kind === 'recipe') return D.RECIPES[a.id].skill; return { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }[a.kind]; };
+DQ.actPage = () => { const a = DQ.act; if (!a) return null; if (DQ.KIND_EXT && DQ.KIND_EXT[a.kind]) return DQ.KIND_EXT[a.kind].pageFor?.(a.id) || DQ.KIND_EXT[a.kind].page; if (a.kind === 'fight') return 'combat'; if (a.kind === 'alch') return 'magic'; if (a.kind === 'recipe') return D.SK[D.RECIPES[a.id].skill].page; return { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }[a.kind]; };
 UI.upd = () => { $$('[data-b]').forEach(e => { const [k, a, b] = e.dataset.b.split(':'); if (B[k]) B[k](e, a, b); }); };
 let progEls = [];
 UI.collectProg = () => { progEls = $$('[data-prog]'); for (const el of progEls) if (!el.dataset.ring) { el.style.width='100%'; el.style.transformOrigin='left'; el.style.transform=`scaleX(${progOf(el.dataset.prog)})`; } };
@@ -22759,7 +22755,37 @@ const THEME = () => { document.body.dataset.town = S().town; };
 const sig = () => DQ.foods().map(id => id + DQ.have(id)).join();
 let foodSig = '', slow = 0;
 UI.init = () => {
-  DQ.on('act', () => { if (DQ.act) S().lastAct = { kind: DQ.act.kind, id: DQ.act.id }; UI.renderHud(); UI.renderRail(); if(UI.view==='combat'&&UI.updateEncounter)UI.updateEncounter();else UI.render(false); });
+  let shownActivity = null;
+  DQ.on('act', () => {
+    const act = DQ.act;
+    if (act) {
+      S().lastAct = { kind: act.kind, id: act.id };
+      const key = act.kind + ':' + act.id;
+      if (key !== shownActivity) {
+        const node = D.NODE[key];
+        const recipe = act.kind === 'recipe' && D.RECIPES[act.id];
+        if (node) UI.taskChoice[node.skill] = act.id;
+        if (recipe) {
+          const group = DQ.recipeGroup(recipe);
+          UI.taskChoice[recipe.skill] = act.id;
+          UI.selectRecipeWorkspace?.(recipe.skill);
+          UI.tab[recipe.skill] = group.g;
+          UI.tab[recipe.skill + 'sub'] = group.s || null;
+          UI.tab[recipe.skill + 'ready'] = false;
+          if (recipe.skill === 'magic') UI.tab.magic = 'Runes';
+        }
+        if (act.kind === 'alch') {
+          UI.taskChoice.magic = act.id;
+          UI.tab.magic = 'Alchemy';
+        }
+      }
+      shownActivity = key;
+    } else shownActivity = null;
+    UI.renderHud();
+    UI.renderRail();
+    if (UI.view === 'combat' && UI.updateEncounter) UI.updateEncounter();
+    else UI.render(false);
+  });
   DQ.on('ui', () => {
     UI.upd();
     if (DQ.invDirty) { DQ.invDirty = false; const ae = document.activeElement; /* keep typing in a search box undisturbed while loot arrives */ if (ae && (ae.id === 'packq' || ae.id === 'bankq')) { const g = $(ae.id === 'packq' ? '#packgrid' : '#bankgrid'); if (g) g.innerHTML = ae.id === 'packq' ? UI.packGrid() : UI.bankGrid(); } else if (['character', 'bank', 'shop', 'magic', 'cooking', 'smithing', 'crafting'].includes(UI.view)) refresh(); }
@@ -37001,7 +37027,9 @@ U.DO.crossrecipe=id=>{const r=D.RECIPES[id];if(r)U.focusTask(D.SK[r.skill].page,
 if(U.V.recipes){const explorer=U.V.exploration,herbs=U.V.brewery;U.DO.crossview=(page,mode)=>{U.tab['cross:'+page]=mode;U.render(false);};
  U.V.exploration=()=>{if(!Q.skillUnlocked('exploration'))return U.lockedPage('exploration');const atlas=U.tab['cross:exploration']==='atlas';return `<nav class="btnrow cross-tabs"><button class="btn ${!atlas?'on':''}" data-do="crossview" data-a="exploration" data-b="surveys">${ico('map')}Surveys</button><button class="btn ${atlas?'on':''}" data-do="crossview" data-a="exploration" data-b="atlas">${ico('book')}Atlas</button></nav>`+(atlas?explorer():U.V.recipes('exploration'));};
  U.V.brewery=()=>{if(!Q.skillUnlocked('herbalism'))return U.lockedPage('herbalism');const old=U.tab['cross:brewery']==='potions';return `<nav class="btnrow cross-tabs"><button class="btn ${!old?'on':''}" data-do="crossview" data-a="brewery" data-b="supplies">${ico('crop')}Preparations</button><button class="btn ${old?'on':''}" data-do="crossview" data-a="brewery" data-b="potions">${ico('bottle')}Researched potions</button></nav>`+(old?herbs():U.V.recipes('herbalism'));};
- const focus=U.focusTask;U.focusTask=(page,id,...rest)=>{const r=D.RECIPES[id];if(r?.town)U.routeSource={kind:'recipe',id,page,skill:r.skill,town:r.town,name:r.name};if(r?.skill==='herbalism'){U.tab['cross:brewery']='supplies';U.taskChoice.herbalism=id;}if(r?.skill==='exploration')U.tab['cross:exploration']='surveys';if(r?.skill==='enchanting')U.tab['cross:enchanting']='inscribe';return focus(page,id,...rest);};
+ const recipeWorkspaces = {herbalism:['brewery','supplies'],exploration:['exploration','surveys'],enchanting:['enchanting','inscribe']};
+ U.selectRecipeWorkspace = skill => { const workspace = recipeWorkspaces[skill]; if(workspace) U.tab['cross:'+workspace[0]]=workspace[1]; };
+ const focus=U.focusTask;U.focusTask=(page,id,...rest)=>{const r=D.RECIPES[id];if(r?.town)U.routeSource={kind:'recipe',id,page,skill:r.skill,town:r.town,name:r.name};if(r){U.selectRecipeWorkspace(r.skill);if(r.skill==='herbalism')U.taskChoice.herbalism=id;}return focus(page,id,...rest);};
  const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']==='inscribe',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('rune')}Inscribe &amp; infuse</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h+`<section class="panel reference-panel refit-panel" data-reference="true"><h3>Refit an enchantment</h3><p>Moves the source item’s entire rank to an equipped item. The source loses its enchantment, including all spare copies of that same item.</p>${Q.refitOptions().map(o=>`<div class="cross-refit"><span>${Q.itemIco(D.ITEMS[o.from])}${esc(D.ITEMS[o.from].name)} +${o.rank} → ${Q.itemIco(D.ITEMS[o.to])}${esc(D.ITEMS[o.to].name)}</span>${U.needTiles(o.cost)}<button class="btn" data-do="refitenchant" data-a="${o.from}" data-b="${o.to}" ${Q.canAfford(o.cost)?'':'disabled'}>Refit</button></div>`).join('')||'<p>Keep an enchanted spare item and equip its replacement to see a refit option.</p>'}</section>`;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
 }
 })();

@@ -585,3 +585,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 1 Dec 2026: the green action-button face, Jersey 15, is the owner’s preferred interface font. Use larger skill names and put live skill choices beside the action. Alegreya Sans replaces Vollkorn for reading.
 
 - 1 Dec 2026: use 64 × 64 original-source art for gameplay subjects and share the same art between Fishing and the Field Guide.
+
+- 1 Dec 2026: current layout work and visual checks target laptop and desktop. Plan a separate phone version.

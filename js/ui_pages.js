@@ -517,7 +517,37 @@ const THEME = () => { document.body.dataset.town = S().town; };
 const sig = () => DQ.foods().map(id => id + DQ.have(id)).join();
 let foodSig = '', slow = 0;
 UI.init = () => {
-  DQ.on('act', () => { if (DQ.act) S().lastAct = { kind: DQ.act.kind, id: DQ.act.id }; UI.renderHud(); UI.renderRail(); if(UI.view==='combat'&&UI.updateEncounter)UI.updateEncounter();else UI.render(false); });
+  let shownActivity = null;
+  DQ.on('act', () => {
+    const act = DQ.act;
+    if (act) {
+      S().lastAct = { kind: act.kind, id: act.id };
+      const key = act.kind + ':' + act.id;
+      if (key !== shownActivity) {
+        const node = D.NODE[key];
+        const recipe = act.kind === 'recipe' && D.RECIPES[act.id];
+        if (node) UI.taskChoice[node.skill] = act.id;
+        if (recipe) {
+          const group = DQ.recipeGroup(recipe);
+          UI.taskChoice[recipe.skill] = act.id;
+          UI.selectRecipeWorkspace?.(recipe.skill);
+          UI.tab[recipe.skill] = group.g;
+          UI.tab[recipe.skill + 'sub'] = group.s || null;
+          UI.tab[recipe.skill + 'ready'] = false;
+          if (recipe.skill === 'magic') UI.tab.magic = 'Runes';
+        }
+        if (act.kind === 'alch') {
+          UI.taskChoice.magic = act.id;
+          UI.tab.magic = 'Alchemy';
+        }
+      }
+      shownActivity = key;
+    } else shownActivity = null;
+    UI.renderHud();
+    UI.renderRail();
+    if (UI.view === 'combat' && UI.updateEncounter) UI.updateEncounter();
+    else UI.render(false);
+  });
   DQ.on('ui', () => {
     UI.upd();
     if (DQ.invDirty) { DQ.invDirty = false; const ae = document.activeElement; /* keep typing in a search box undisturbed while loot arrives */ if (ae && (ae.id === 'packq' || ae.id === 'bankq')) { const g = $(ae.id === 'packq' ? '#packgrid' : '#bankgrid'); if (g) g.innerHTML = ae.id === 'packq' ? UI.packGrid() : UI.bankGrid(); } else if (['character', 'bank', 'shop', 'magic', 'cooking', 'smithing', 'crafting'].includes(UI.view)) refresh(); }

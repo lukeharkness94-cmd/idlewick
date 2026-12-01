@@ -31,7 +31,8 @@ dated line to the history file.
   `RESTORE=1 MIN=300 KITS=<kit> node scripts/review-opening.cjs`. Simulations and browser checks are evidence, not human
   playtests (docs/playtest-plan.md); say which you ran and what they can't tell you.
 - **Visual changes are delivered with screenshots** of the rebuilt game that you have looked at yourself, naming any
-  test fixture (granted levels, coins, items). Check desktop and phone widths.
+  test fixture (granted levels, coins, items). Check laptop and desktop widths. Phone layout is planned for a separate
+  version and is outside the current layout scope.
 - **Integration gate** (owner, 16 Nov): before replacing or rebuilding a system, audit its connections (saves and earned
   progress, unlock reachability, ingredient and source routes, quests, inventory/bank conservation, shop transactions,
   companions, offline work, UI journeys), validate in isolated test saves, keep working behaviour while candidates are
