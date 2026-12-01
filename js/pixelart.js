@@ -529,7 +529,7 @@ function iconMining() { const s = Spr(16, 16); s.line(4, 14, 11, 5, R.wood); s.l
 const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, platebody, ore, log, gem, potato, cottage, iconFishing, iconWoodcutting, iconMining };
 DQ.pixelArt = {
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
-  EYES, sphere, INK, COOL, WARM, lum, atScale,
+  EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
   heroSideUrl: (o) => url('heroside:' + JSON.stringify(o), () => heroSide(o)),

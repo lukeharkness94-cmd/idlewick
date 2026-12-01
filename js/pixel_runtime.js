@@ -30,7 +30,7 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
     const big = size >= 128 ? (A.creatureBigViewUrl(k, view) || (A.creatureBigUrl ? A.creatureBigUrl(k) : null)) : null; if (big) return img(big, 64, 64, size, cls + ' px-big', alt || k);
     const u = A.creatureViewUrl(k, view) || (A.hasCreature(k) ? A.creatureUrl(k) : null); return u ? img(u, 32, 32, size, cls, alt || k) : ''; }
   if (kind === 'island') { const u = A.islandUrl && A.islandUrl(id); return u ? img(u, 32, 32, size, cls, alt || id) : ''; }
-  if (kind === 'fish') { const s = A.url('fishnode:' + id, () => A.fishLarge(id)); return s ? img(s, 32, 16, size, cls, alt || id) : ''; }
+  if (kind === 'fish') { const s = A.url('fishnode:' + id, () => A.fishPortrait(id)); return s ? img(s, 64, 64, size, cls, alt || id) : ''; }
   if (kind === 'wood' || kind === 'tree') return img(A.treeUrl(id), 32, 48, size * 1.1, cls, alt || id);
   if (kind === 'mine' || kind === 'rock') return img(A.rockUrl(id), 32, 32, size, cls, alt || id);
   if (kind === 'skill' && size >= 32 && A.emblemUrl && A.emblemUrl(id)) return img(A.emblemUrl(id), 32, 32, size, cls, alt || id);
@@ -95,6 +95,14 @@ Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null) => { if (!A.heroF
   if (view === 'front') return A.heroFineUrl(o);
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
   return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k); };
+/* Keep the side-on combat hero on a 64 × 64 source, with the 48 px body centred for the arm rig. */
+Q.heroBattleUrl = (look, walk = -1, blink = false) => {
+  const o = heroOpts(look);
+  const body = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, noArm: true };
+  if (walk >= 0) body.walk = walk;
+  if (blink) body.expr = 'blink';
+  return A.url('battle-hero:' + JSON.stringify(body), () => A.Spr(64, 64).stamp(A.heroSideFine(body), 8, 0));
+};
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);
   return A.heroSideUrl({ face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }); };

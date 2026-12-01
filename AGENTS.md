@@ -77,6 +77,10 @@ dated line to the history file.
   The work scenes keep the 24 × 32 hero: at 3x it already shares the workplace's pixel size (the finer hero would need
   1.5x there). No image files, AI-generated, traced or
   recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is the living reference.
+- **Draw gameplay subjects on a 64 × 64 source** (owner, 1 Dec). Keep their proportions and display sizes, with
+  transparent canvas space as needed. Reuse the same subject art wherever the view is the same, including Fishing
+  and the Field Guide. Interface icons and full scene backgrounds have their own formats. Convert the remaining
+  legacy subjects as their drawings are revised. See `docs/pixel-art-style.md`.
 - **Chunky pixels at whole-number scales.** `SMOOTH = false` (pixelart.js) and `HIRES_ON = false` (hires.js) stay off.
   Show every sprite and scene at a whole-number multiple of the size it was drawn; crop rather than shrink or stretch.
   The one exception is the Village page's town scene, which fits its panel (about 1.5–1.9×) so every building stays

@@ -133,15 +133,16 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
-const bodyUrl = P => { const look = S().look; if (P.step >= 0 && Q.heroStrideUrl) return Q.heroStrideUrl(look, P.step);
-  const posture = P.crouch >= 2 ? 'kneel' : P.crouch >= 1 ? 'crouch' : 'stand'; return Q.heroFrameUrl(look, P.blink ? 'blink' : null, posture); };
+const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink);
+const HERO_DETAIL = 2;
+
 const comps = new Map(); let scratch = null;
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
   const q = (v, s) => Math.round(v / s);
   const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
-  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.Spr, ramp = A.ramp, look = lookFor(S().look);
+  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.detailSpr, ramp = A.ramp, look = lookFor(S().look);
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
   if (W.move === 'bow') {
@@ -167,9 +168,14 @@ const composite = (P, W) => {
   }
   if (W.move === 'staff' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
   if (W.move === 'bow' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.hx - 1, P.hy - 2], 3, 2, ramp(it.col || '#c08a4a')); }
-  if (!scratch) { scratch = document.createElement('canvas'); scratch.width = RW; scratch.height = RH; }
-  const x = scratch.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, RW, RH); x.drawImage(A.toCanvas(g.back.spr), 0, 0); x.drawImage(body, OX, OY); x.drawImage(A.toCanvas(g.front.spr), 0, 0);
-  c = fromCanvas(scratch); c.bb = { x0: OX + BODY_BACK, y0: OY, x1: OX + BODY_FRONT, y1: OY + 31 }; c.key = key;
+  if (!scratch) { scratch = document.createElement('canvas'); scratch.width = RW * HERO_DETAIL; scratch.height = RH * HERO_DETAIL; }
+  const x = scratch.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = false;
+  x.clearRect(0, 0, scratch.width, scratch.height);
+  x.drawImage(A.toCanvas(g.back.spr.big), 0, 0);
+  x.drawImage(body, OX * HERO_DETAIL - 8, (OY + dy) * HERO_DETAIL, 64, 64 - dy * HERO_DETAIL);
+  x.drawImage(A.toCanvas(g.front.spr.big), 0, 0);
+  c = fromCanvas(scratch); c.bb = { x0: (OX + BODY_BACK) * HERO_DETAIL, y0: OY * HERO_DETAIL, x1: (OX + BODY_FRONT) * HERO_DETAIL, y1: (OY + 32) * HERO_DETAIL - 1 }; c.key = key;
   if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
 };
 /* where the weapon is in the hero's body coordinates (the arrow's nock, the staff's head) */
@@ -226,10 +232,10 @@ const step = (f, now) => {
 /* the stage inside #view, from a live list the browser keeps current: a frame never searches the page */
 let viewEl = null, arenas = null;
 const arenaEl = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; arenas = v ? v.getElementsByClassName('encounter-arena') : null; } return (arenas && arenas[0]) || null; };
-const kOf = arena => Math.max(1, Math.round(parseFloat(getComputedStyle(arena).getPropertyValue('--k')) || 0) || (innerWidth <= 860 ? 3 : 5));
+const kOf = arena => Math.max(2, 2 * Math.round((parseFloat(getComputedStyle(arena).getPropertyValue('--k')) || 4) / 2));
 const setVars = (el, o) => { for (const k in o) el.style.setProperty('--cm-' + k, o[k]); };
-const heroHtml = () => { const look = S().look, base = Q.heroFrameUrl ? Q.heroFrameUrl(look, null, 'stand') : '';
-  return `<span class="px-hero cm-fighter cm-hero" role="img" aria-label="Your equipped hero" data-move="${CM.heroMove((S().equip || {}).weapon)}"><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" width="${RW}" height="${RH}" aria-hidden="true"></canvas><img class="pxa cm-fallback" src="${base}" width="24" height="32" alt="" draggable="false"></span></span>`; };
+const heroHtml = () => { const base = bodyUrl({});
+  return `<span class="px-hero cm-fighter cm-hero" role="img" aria-label="Your equipped hero" data-move="${CM.heroMove((S().equip || {}).weapon)}"><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" width="${RW}" height="${RH}" aria-hidden="true"></canvas><img class="pxa cm-fallback" src="${base}" width="64" height="64" alt="" draggable="false"></span></span>`; };
 const foeHtml = (m, known = true) => { const a = CM.archetypeOf(m, D), url = foeUrl(m.id), nm = known ? m.name : 'Unknown creature';
   return `<span class="px-foe cm-fighter cm-foe" role="img" aria-label="${Q.esc(nm)} ready for battle" data-creature="${m.id}" data-arch="${a.arch}" data-tier="${a.tier}"${known ? '' : ' data-sil="1"'}><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" aria-hidden="true"></canvas><img class="pxa cm-fallback ${known ? '' : 'sil'}" src="${url}" alt="${Q.esc(nm)}" draggable="false"></span></span>`; };
 Q.battleHero = heroHtml; Q.battleFoe = foeHtml;
@@ -241,7 +247,7 @@ const setupOut = (f, cw, ch, ox, oy, mirror) => { const cv = f.el.querySelector(
 const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena); f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
   el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
   setVars(el, { k: f.k, w: 24, h: 32, l: -OX, b: -(RH - OY - 32), cw: RW, ch: RH, sw: 15, sl: BODY_BACK - 1 });
-  setupOut(f, RW, RH, 0, 0, false); f.ready = true; M.relayout = true; };
+  setupOut(f, RW * HERO_DETAIL, RH * HERO_DETAIL, 0, 0, false); f.ready = true; M.relayout = true; };
 const bindFoe = (el, arena) => {
   const f = F.foe, id = el.dataset.creature, m = D.MON[id]; f.el = el; f.arena = arena;
   if (f.id !== id) { /* a new creature: its own body, size and timings */
@@ -302,7 +308,7 @@ const kq = (P, n, s) => Math.round((P[n] || 0) / s);
 const drawHero = (f, P) => { const comp = composite(P, f.W); if (!comp || !f.out) return;
   const key = comp.key + '#' + kq(P, 'lean', .5) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'rot', 3) + ',' + kq(P, 'flash', .15) + ',' + kq(P, 'tint', .15);
   if (key === f.key) return; f.key = key; M.stats.draws++;
-  render(comp, { lean: P.lean, sx: 1, sy: P.sy || 1, rot: P.rot, piv: -1, flash: P.flash, tint: P.tint }, f.out, { rigid: true, tintCol: [200, 40, 44], pivBack: OX + 7 });
+  render(comp, { lean: P.lean * HERO_DETAIL, sx: 1, sy: P.sy || 1, rot: P.rot, piv: -1, flash: P.flash, tint: P.tint }, f.out, { rigid: true, tintCol: [200, 40, 44], pivBack: (OX + 7) * HERO_DETAIL });
   f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
 const drawFoe = (f, P) => { if (!f.src || !f.out) return;
   const key = ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing', 'kneel'].map(n => kq(P, n, .5)).join(',') + '|' + kq(P, 'sx', .02) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'arm', 2) + ',' + kq(P, 'rot', 2) + ',' + (P.piv || 0) + ',' + (P.flip > .5 ? 1 : 0) + ',' + kq(P, 'alpha', .05) + ',' + kq(P, 'flash', .12) + ',' + kq(P, 'tint', .05) + ',' + kq(P, 'dissolve', .015) + ',' + kq(P, 'scatter', .015) + (f.sil ? 's' : '');
@@ -372,8 +378,8 @@ const heroAttack = (p, t0, w) => {
   UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
   if (mv === 'bow' || mv === 'staff') {
     expect(mv === 'bow' ? 'bow' : 'cast', t0 + H.release * 1000);
-    later(t0 + H.release * 1000, () => { const P = h.last || CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
-      shoot(mv === 'bow' ? 'arrow' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), pnow(), imp, spellCol()); });
+    later(t0 + H.release * 1000, () => { const P = CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
+      shoot(mv === 'bow' ? 'arrow' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), t0 + H.release * 1000, imp, spellCol()); });
   } else { expect(p.hit ? 'hit' : 'miss', imp); quietSfx('swish', t0 + H.strike[0] * 1000); }
   /* the creature answers when the blow arrives: hit, it flinches by the blow's weight; missed, it dodges or blocks */
   if (p.hit) { later(imp, () => { const c = foeChest(); if (c) burst(...toFx(c[0], c[1]), mv === 'staff' ? [spellCol(), '#ffffff'] : ['#fff2c0', '#f4c060', '#ffffff'], w >= 2 ? 9 : 6, { speed: w >= 2 ? 60 : 44, dir: Math.PI * .15, spread: 2.4 }); });
@@ -403,7 +409,7 @@ Q.on('splat', (side, text, kind = '', delay = 0) => {
 /* the killing blow: the creature dies when it visibly lands; the stage holds the next creature back while it does */
 Q.on('slain', () => {
   if (!live() || !ensure() || !F.foe.el) return;
-  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact > n - 1500 ? M.lastHeroImpact : n), tm = f.times || CM.timesOf(f.arch, f.tier);
+  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact, UI.impactUntil || 0), tm = f.times || CM.timesOf(f.arch, f.tier);
   f.queue = f.queue.filter(q => q.at < when - 1); schedule(f, 'death', when, { revive: true, blend: 0 });
   f.deadUntil = when + CM.holdFor(f.tier, tm) * 1000; f.diedAt = when;
   UI.deathHold = Math.max(UI.deathHold || 0, f.deadUntil);
@@ -496,6 +502,7 @@ M.show = (role, state, t, o) => { M.freeze = M.freeze || {}; M.freeze[role] = { 
 M.release = () => { M.freeze = null; M.dirty = true; wake(); };
 M.poseNow = role => { const f = F[role]; return f && f.last ? Object.assign({ state: f.cur.state, key: f.key }, f.last) : null; };
 M.state = role => F[role] && F[role].cur.state;
+M.controlsStage = () => live() && !!F.foe.el?.isConnected;
 M.fxLive = () => ({ parts: fx.parts.length, shots: fx.shots.map(x => x.kind) });
 /* the creature on the stage, as a test or a screenshot can wait on it: which one, what it is doing, and whether it can be
    seen (drawn, not dying, not faded out, not hidden by the stage) */

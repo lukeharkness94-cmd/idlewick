@@ -107,7 +107,7 @@ const T = {
     slash: { windup: [0, .22], strike: [.22, .39], follow: [.39, .52], recover: [.52, .84], impact: .39, step: [.04, .30], back: [.52, .84], swish: .22 },
     stab:  { windup: [0, .24], strike: [.24, .39], follow: [.39, .48], recover: [.48, .80], impact: .39, step: [.06, .34], back: [.48, .80], swish: .26 },
     crush: { windup: [0, .30], strike: [.30, .48], follow: [.48, .62], recover: [.62, .98], impact: .48, step: [.06, .40], back: [.62, .98], swish: .32 },
-    bow:   { windup: [0, .26], strike: [.26, .32], follow: [.32, .50], recover: [.50, .82], release: .32, flight: 260, impactMin: .42 },
+    bow:   { windup: [0, .30], strike: [.30, .42], follow: [.42, .56], recover: [.56, .88], release: .42, flight: 260, impactMin: .53 },
     staff: { windup: [0, .20], strike: [.20, .36], follow: [.36, .56], recover: [.56, .88], release: .36, flight: 200, impactMin: .46 },
     /* reactions: from the creature's blow landing (flinch, stagger) or before it (dodge, block start this early) */
     flinch: .34, stagger: .66, dodgeLead: .18, dodge: .52, blockLead: .16, block: .50,
@@ -301,7 +301,14 @@ const READY = {
 };
 /* seconds -> fraction keys: the timings table above decides where each key falls */
 const heroAttackKeys = (move, R, L) => { const H = T.hero[move], f = s => s;
-  if (move === 'bow') return [[0, {}], [f(.1), { hx: 13, hy: 15, nx: 20, ny: 16, a: -90, arrow: 1 }, 'out'], [H.windup[1], { hx: 9, hy: 15, draw: 1, lean: -.6 }, 'io'], [H.strike[1] - .001, { hx: 9, hy: 15, draw: 1 }, 'hold'], [H.strike[1], { hx: 8, hy: 15, draw: 0, arrow: 0, lean: -1.2, x: -1 }, 'step'], [H.follow[1], { hx: 7, hy: 14, nx: 20, ny: 16, lean: -.4, x: -.5 }, 'out'], [H.recover[1], {}, 'io']];
+  if (move === 'bow') return [
+    [0, {}], [.11, { hx: 14, hy: 18, nx: 19, ny: 18, a: -83, arrow: 1 }, 'out'],
+    [H.windup[1], { hx: 8, hy: 15, nx: 21, ny: 15, a: -90, draw: 1, lean: -.5 }, 'io'],
+    [H.release - .001, {}, 'hold'],
+    [H.release, { hx: 6, draw: 0, arrow: 0, lean: -.9 }, 'step'],
+    [H.follow[1], { hx: 5, hy: 16, nx: 21, ny: 15, a: -88, lean: -.5 }, 'out'],
+    [H.recover[1], { ...R, draw: 0, arrow: 0, lean: 0 }, 'io']
+  ];
   if (move === 'staff') return [[0, {}], [H.windup[1], { hx: 15, hy: 13, a: -100, nx: 16, ny: 16, glow: .35, lean: -1 }, 'out'], [H.strike[1], { hx: 17, hy: 12, a: -105, glow: 1, lean: -1.4, y: .5 }, 'io'], [H.strike[1] + .06, { hx: 21, hy: 17, a: -62, nx: 20, ny: 17, glow: 0, lean: 1.6, x: 1.5, y: 0 }, 'out'], [H.follow[1], { hx: 20, hy: 18, a: -66, lean: 1 }, 'io'], [H.recover[1], {}, 'io']];
   if (move === 'stab') return [[0, {}], [H.windup[1], { hx: 11, hy: 19, a: -6, nx: 15, ny: 18, lean: -1.4, x: L * .45, step: 1 }, 'out'], [H.strike[1], { hx: 22, hy: 18, a: 0, nx: 13, ny: 20, lean: 2.4, x: L, step: 2, smear: 1 }, 'in'], [H.follow[1], { hx: 21, hy: 18.5, a: 2, smear: 0 }, 'hold'], [H.recover[1] - .14, { hx: 18, hy: 19, a: -8, lean: .4, x: L * .3, step: 3 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
   if (move === 'crush') return [[0, {}], [H.windup[1], { hx: 11, hy: 7, a: -118, nx: 12, ny: 9, lean: -2.2, x: L * .5, step: 1 }, 'out'], [H.strike[1], { hx: 19, hy: 21, a: 28, nx: 18, ny: 20, lean: 3.4, x: L, step: 2, smear: 1, crouch: 1 }, 'in3'], [H.follow[1], { hx: 19, hy: 21, a: 30, lean: 3, smear: 0 }, 'hold'], [H.recover[1] - .16, { hx: 16, hy: 20, a: -40, lean: .6, x: L * .3, step: 3, crouch: 0 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];

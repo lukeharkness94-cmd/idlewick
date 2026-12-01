@@ -55,7 +55,8 @@ function draw(){
  line.setAttribute('aria-label',all+(waiting?' Choose a response below.':' Press Enter to return to the game.'));
  root.querySelector('.story-response').innerHTML=c?`<small class="story-remembered">Your decision: ${esc(c.label)}${c.effect?' · '+esc(text(c.effect)):''}</small>`:'';
  root.querySelector('.story-options').innerHTML=(active.error?`<p class="story-error" role="alert">${esc(active.error)}</p>`:'')+(choices?`<div class="story-choices" role="group" aria-label="Your decision">${choices}</div>`:'');
- root.querySelector('.story-controls').innerHTML=waiting?`<button class="btn sm" data-do="storyskip">Decide later</button><small>Choose a response · your task keeps running</small>`:`<small>Your task keeps running</small><button class="btn primary" data-do="storynext">${esc(s.doneLabel||'Return to game')}</button>`;
+ const arrival=active.modal.classList.contains('op-arrival');
+ root.querySelector('.story-controls').innerHTML=waiting?`<button class="btn sm" data-do="storyskip">Decide later</button>${arrival?'':'<small>Choose a response · your task keeps running</small>'}`:`${arrival?'':'<small>Your task keeps running</small>'}<button class="btn primary" data-do="storynext">${esc(arrival?'Enter Willowbrook':s.doneLabel||'Return to game')}</button>`;
  const reduced=S().settings.reduceFx||matchMedia('(prefers-reduced-motion: reduce)').matches;
  person.getAnimations().forEach(a=>a.cancel());
  /* the lines arrive one after another, quickly; a decision's answer arrives alone */
@@ -73,7 +74,7 @@ Q.openStory=(id,opts={})=>{
  if(!Q.storyCinematic(s)){if(s.project){UI.restoredSite=s.project;UI.DO.openproject(s.project);}else if(s.type==='discovery')discovery0(s.source);else if(s.type==='quest')UI.openQuestChoice(s.source);else{UI.storyEntry=id;Q.go('journal');}return true;}
  if(s.type==='quest'&&Q.questState(D.QM[s.source])==='ready'&&UI.view!=='quests'){UI.questTab='active';UI.tab.questSelected=s.source;Q.go('quests');}
  Q.closeModal();if(pending===id)pending=null;const m=Q.modal({title:s.title,wide:true,body:'',actions:[]});m.classList.add('story-modal');m.dataset.story=id;
- if(opts.cls)m.classList.add(opts.cls);
+ if(opts.cls)m.classList.add(...opts.cls.split(' '));
  active={id,index:0,modal:m,onDone:opts.onDone||null,auto:opts.auto||null};draw();return true;
 };
 Object.assign(UI.DO,{

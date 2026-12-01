@@ -559,6 +559,13 @@ A.treeUrl = id => A.url('tree2:' + id, () => A.treeSprite(id));
 A.rockUrl = id => A.url('rock2:' + id, () => A.rockSprite(id));
 /* fishing spots: pixel_runtime.js asks A.fishLarge under the key 'fishnode:<id>' */
 const baseFish = A.fishLarge; A.fishLarge = id => fishNode(id) || baseFish(id);
+A.fishPortrait = id => A.atScale(2, () => {
+  const fish = A.fishLarge(id);
+  if (!fish) return null;
+  const portrait = Spr(32, 32);
+  portrait.stamp(fish, 0, 8);
+  return portrait;
+});
 const basePlant = A.plantStage; A.plantStage = (stage, crop) => plantSprite(stage, crop) || basePlant(stage, crop);
 A.plantUrl = (stage, crop) => A.url('plant2:' + stage + ':' + crop, () => A.plantStage(stage, crop));
 const baseFurn = A.furnSprite; A.furnSprite = (id, ic) => furnitureSprite(id) || baseFurn(id, ic);

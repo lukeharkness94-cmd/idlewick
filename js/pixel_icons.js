@@ -30,6 +30,23 @@ const INK = '#1c1418', SHINE = '#fff6dc';
 
 /* ================= 16 x 16 icons ================= */
 const I = {
+  season_salt: s => {
+    s.poly([[5, 5], [10, 5], [12, 13], [10, 14], [5, 14], [3, 13]], M.white);
+    s.rect(5, 3, 6, 3, M.steel);
+    fixes(s, [[6, 3], [8, 3], [10, 3], [13, 6], [14, 8]], '#eee8d5');
+    s.line(5, 7, 5, 12, null, '#ffffff');
+  },
+  season_pepper: s => {
+    s.poly([[4, 4], [10, 4], [12, 7], [11, 10], [8, 13], [2, 14], [1, 13], [5, 11], [6, 8]], M.red);
+    s.line(6, 6, 10, 7, null, '#fa9270');
+    ln(s, 10, 5, 12, 2, M.leaf);
+  },
+  season_herbs: s => {
+    ln(s, 4, 14, 11, 3, M.leaf, 1);
+    s.ell(6, 8, 3, 2, M.green); s.ell(10, 6, 2, 3, M.leaf);
+    s.ell(9, 10, 3, 2, M.green);
+    s.fix(5, 7, '#c3e88c'); s.fix(10, 4, '#c3e88c');
+  },
   /* skills */
   fishing: s => { ln(s, 1, 7, 9, 1, M.dark); ln(s, 1, 7, 3, 6, M.cork); fixes(s, [[10, 1], [11, 2], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7]], '#e8e4d8');
     const f = rp('#3f80b8'); s.ell(10, 11, 3.4, 2.4, f); s.poly([[7, 11], [4, 8.5], [4, 13.5]], f); s.line(8, 9, 11, 9, null, '#3f7aa8'); s.fix(12, 10, INK); s.fix(13, 11, '#3f7aa8'); s.line(8, 12, 12, 12, null, '#d8ecf4'); s.fix(11, 8, '#c8483c'); },

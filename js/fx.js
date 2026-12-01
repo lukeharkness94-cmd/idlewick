@@ -368,6 +368,7 @@ let tipEl, tipTimer, tipTarget, tipLeaveTimer;
 function initTips() {
   tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl);
   const show = (t, x, y) => {
+    if (t.matches('.lw-dd-btn[aria-expanded="true"]')) return;
     if(t.closest('.blackout,.sil'))return hide();
     const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); if (!html) return hide();

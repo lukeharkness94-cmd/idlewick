@@ -777,7 +777,19 @@ const methodStat = (sk, m) => { if (m.id === 'standard') return 'The usual way';
   const cost = [[m.risk ? 1 : 0, 'may give way'], [m.speed < 0 ? -m.speed * 2 : 0, 'slower'], [m.xp < 1 ? (1 - m.xp) * 2 : 0, 'less XP'], [m.rare < 1 ? (1 - m.rare) : 0, MAKERS_SET.has(sk) ? 'fewer masterworks' : 'fewer rare finds']].sort((x, y) => y[0] - x[0])[0];
   return [gain[0] > 0 ? gain[1] : '', cost[0] > 0 ? cost[1] : ''].filter(Boolean).join(', '); };
 const methodTip = (sk, m) => m.id === 'standard' ? 'The usual way' : `${m.name}: ${DQ.depthMethodWords(sk, m).join(', ')}${m.scope ? (m.scope === 'drill' ? ' (practice yard)' : ' (Alchemy)') : ''}. ${m.note}`;
-const methodIcon = m => { if (m.id === 'standard') return 'check'; const best = [[m.rare - 1, 'gem'], [(m.xp - 1) * 2, 'star'], [m.dbl * 3, 'bag'], [m.speed * 2, 'clock']].sort((x, y) => y[0] - x[0])[0]; return best[1]; };
+const METHOD_ART = {
+  nets: 'fish', harpoon: 'ranged', coppice: 'woodcutting', oldgrowth: 'woodcutting',
+  prospect: 'lens', shoring: 'shield', blasting: 'flame', gloves: 'glove',
+  distraction: 'coin', disguise: 'cloak', rotation: 'farming', cloches: 'plant',
+  fresh: 'paw', old: 'clock', blind: 'hunting', simmer: 'cooking', preserve: 'jar',
+  temper: 'hammer', batch: 'smithing', quench: 'water', careful: 'crafting', quick: 'clock',
+  sets: 'crafting', seasoned: 'woodcutting', rough: 'carpentry', jigs: 'tool',
+  cold: 'snow', decoct: 'bottle', distil: 'herbalism', slow_ink: 'book', runeburn: 'rune',
+  close: 'lens', skim: 'clock', crossref: 'book', cargo: 'chest', trawl: 'fish', stars: 'star',
+  digs: 'mining', paths: 'pin', carto: 'map', gentle: 'heart', coax: 'paw', footwork: 'boot',
+  heavy: 'hammer', quick_nock: 'ranged', long_draw: 'bow', careful_alch: 'bottle', quick_alch: 'clock'
+};
+const methodIcon = m => m.id === 'standard' ? ico('check') : DQ.artImage('icon', METHOD_ART[m.id], 16) || ico('crafting');
 /* the next step a skill will open, for its dim slot */
 const nextStep = sk => { const L = lvl(sk); return (D.DEPTH[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
 const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
@@ -788,8 +800,8 @@ const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return '
   /* the farm's method is a secondary choice beside its fields, so it always takes the dropdown */
   /* one labelled dropdown per choice category with several options (owner, 29 Nov 2026), in every skill alike */
   if (list.length > 1 && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'Method', value: cur.id, act: { do: 'depthmethod', a: sk },
-    options: [...list.map(m => ({ value: m.id, label: m.name, icon: ico(methodIcon(m)), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
-  const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${ico(methodIcon(m))}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
+    options: [...list.map(m => ({ value: m.id, label: m.name, icon: methodIcon(m), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
+  const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${methodIcon(m)}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
   const lock = soon ? `<button class="btn sm dp-m dp-soon" disabled data-tip="${esc(lockTip(sk, soon))}" aria-label="A new way to work at level ${soon.lvl}">${ico('lock')}<span><b>Lv ${soon.lvl}</b></span></button>` : '';
   return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}${lock}</div>`; };
 /* weather and hour pictures, drawn in code (16 x 16) */
@@ -854,7 +866,7 @@ const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHt
 /* Cooking's seasoning: its own choice, separate from the method */
 const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
   return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: cur.id, act: { do: 'depthseason', a: 'cooking' },
-    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: ico(x.id === 'herbs' ? 'heart' : x.id === 'pepper' ? 'star' : 'food'), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: no seasoning' })) })}</div>`; };
+    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: DQ.artImage('icon', 'season_' + (x.id === 'plain' ? 'salt' : x.id), 16), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: salt only, with standard Cooking XP and burn chance' })) })}</div>`; };
 /* Farming's compost: a button with what it uses, and the soil shown on each plot */
 const compostHtml = sk => { if (sk !== 'farming' || !DQ.skillUnlocked('farming')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= soilLimit());
   return `<button class="btn sm dp-compost" data-dpk="soil" data-do="depthcompost" ${cost && !full ? '' : 'disabled'} data-tip="text:${esc(full ? 'Every plot’s soil is as rich as it gets.' : cost ? `Dig compost into your poorest plot (uses ${cost.old_bone ? 'an old bone' : 'two burnt dishes'}). Rich soil gives extra crops at harvest.` : 'Compost needs two burnt dishes or an old bone.')}">${condImg('soil')}<span><b>Compost</b><small>${fmt(DQ.have('burnt'))} burnt · ${fmt(DQ.have('old_bone'))} bones</small></span></button>`; };

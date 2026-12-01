@@ -45,71 +45,139 @@ function showTitle() {
   const go = () => { DQ.audioInit(); DQ.musicMode('title'); DQ.musicStart(); };
   $('#t-mute').onclick = () => { go(); DQ.setMuted(!DQ.S.settings.muted); $('#t-mute').innerHTML = ico(DQ.S.settings.muted ? 'mute' : 'sound'); };
   if (has) { $('#t-cont').onclick = () => { go(); start(false); }; $('#t-cont').focus(); }
-  $('#t-new').onclick = () => { go(); DQ.sfx('click'); create(); };
+  $('#t-new').onclick = () => { go(); DQ.sfx('click'); if (DQ.introWanted({ letter: true })) readWrenLetter(create); else create(); };
   if (!has) $('#t-new').focus({ preventScroll: true, focusVisible: false });
 }
 
-/* Hero creation (20 Nov 2026, the owner's chosen "road home" + "letter" concept): three short steps with the town
-   drifting closer behind the card. 1 Who's coming home: name and look (Surprise me; Quick start begins at once).
-   2 Write back to Wren: what you've been doing since you left picks the starting weapon, and the real starter pack
-   is shown underneath. 3 Wren at the gate greets you by name and weapon, then the opening story plays.
-   #cr-go always means "begin now" (Quick start on step 1, Begin on step 3); no class lock, the kits are unchanged. */
-const BACKSTORY = {
-  sword: { title: 'Guarding turnips', text: 'at a warehouse in Ironpeak. Not one went missing.', bring: 'sword', greet: n => `${n}! Look at you. Is that a sword? Good. The goblins have been very rude about the well.`, pack: 'a bronze sword' },
-  bow: { title: 'Shooting pigeons', text: 'off the mill roof, a penny each. The miller still owes me.', bring: 'bow', greet: n => `${n}! You brought a bow. Lovely. Please don’t shoot the ducks, they’re Orrin’s.`, pack: 'a bow and 300 arrows' },
-  staff: { title: 'Helping a wizard', text: 'who mostly did people’s taxes. I can do a spark. And sums.', bring: 'staff', greet: n => `${n}! A staff. Can it fix a well? No? Well. It’s a nice stick.`, pack: 'a staff and 300 runes' }
+/* The letter opens before there is a new hero or a new save. */
+function readWrenLetter(reply, back = showTitle) {
+  const title = $('#title'), menu = $('#tmenu'), still = DQ.S.settings.storyScenes === false || DQ.S.settings.reduceFx || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const art = DQ.pixelArt;
+  menu.className = 'tmenu wren-incoming' + (still ? ' still' : '');
+  menu.innerHTML = `<div class="wren-silhouette" aria-hidden="true">
+      <img class="pxa profile" src="${art.heroSideUrl({})}" alt=""><img class="pxa front" src="${art.heroUrl({})}" alt="">
+    </div>
+    <article class="letter-paper" aria-label="Wren’s letter">${DQ.wrenLetterHtml()}</article>
+    <div class="cr-act"><button type="button" class="tbtn" id="letter-back"><span>Back</span></button>
+      <button type="button" class="tbtn" id="letter-skip" ${still ? 'hidden' : ''}><span>Skip scene</span></button>
+      <button type="button" class="tbtn primary" id="letter-reply"><span>Write back</span></button></div>`;
+  const leave = next => { menu.className = 'tmenu'; menu.onclick = null; menu.onkeydown = null; title.scrollTop = 0; next(); };
+  menu.onclick = e => {
+    const id = e.target.closest('button')?.id;
+    if (id === 'letter-back') leave(back);
+    if (id === 'letter-reply') leave(reply);
+    if (id === 'letter-skip') { menu.classList.add('still'); $('#letter-skip').hidden = true; $('#letter-reply').focus(); }
+  };
+  menu.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); leave(back); } };
+  $('#letter-reply').focus({ preventScroll: true, focusVisible: false });
+}
+
+const LOOK_NAMES = {
+  hair: ['Dark brown', 'Chestnut', 'Blond', 'Copper', 'Silver'],
+  tunic: ['Blue', 'Red', 'Green', 'Purple', 'Ochre', 'Slate']
 };
+const PACK_STORY = { sword: 'a bronze sword', bow: 'a bow and 300 arrows', staff: 'a staff and 300 runes' };
 const NAMES = ['Tamsin', 'Hob', 'Bryn', 'Odo', 'Petra', 'Wil', 'Mags', 'Cuthbert', 'Nell', 'Alder', 'Rook', 'Fen', 'Ottilie', 'Barnaby'];
 function create() {
-  const look = { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' }, keep = DQ.S.settings;
   const previous = DQ.S, pick = list => list[Math.floor(Math.random() * list.length)];
-  let starter = 'sword', step = 0, seen = 0, name = '';
-  DQ.S = DQ.newState('', look); DQ.S.settings = keep; DQ.applyTheme();
-  const heroName = () => name.trim().slice(0, 20) || 'Adventurer';
+  const look = { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' };
+  let starter = 'sword', name = '';
+  DQ.S = DQ.newState('', look);
+  DQ.S.settings = { ...previous.settings };
+  const menu = $('#tmenu');
   const kit = () => D.STARTER_KITS[starter];
-  const preview = () => { DQ.S.equip.weapon = kit().weapon; DQ.S.look = look; return `<img class="pxa" src="${DQ.heroFigureUrl(look)}" width="96" height="128" alt="Your hero with a ${kit().label.toLowerCase()}">`; };
-  const sw = k => D.LOOKS[k].map((c, i) => `<button type="button" class="swatch ${look[k] === c ? 'on' : ''}" data-k="${k}" data-c="${c}" style="background:${c}" aria-label="${k} ${i + 1}" aria-pressed="${look[k] === c}"></button>`).join('');
-  const faceRow = () => DQ.HERO_FACES && DQ.pixelArt ? `<div><span class="k">Face</span><div class="sws faces">${DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-pressed="${look.face === f}"><img class="pxa" src="${DQ.heroBustUrl(Object.assign({}, look, { face: f }))}" width="32" height="32" alt=""></button>`).join('')}</div></div>` : '';
-  const item = (id, n, label, mark) => `<div class="cr-slot ${mark ? 'new' : ''}">${DQ.itemIco(D.ITEMS[id])}<span>${esc(label)}${n > 1 ? ` ×${n}` : ''}</span></div>`;
-  const pack = () => { const k = kit(); return `<div class="cr-pack" aria-label="Your starting pack">${item(k.weapon, 1, D.ITEMS[k.weapon].name, 1)}${k.ammo ? item(k.ammo, k.quantity, 'Arrows', 1) : ''}${k.runes ? item('rune', k.runes, 'Runes', 1) : ''}${item('bread', 5, 'Bread')}<div class="cr-slot">${ico('coin')}<span>25 coins</span></div></div>`; };
-  const steps = ['Who’s coming home', 'Write to Wren', 'Wren at the gate'];
-  const bar = () => `<ol class="cr-steps">${steps.map((t, i) => `<li><button type="button" class="${i === step ? 'on' : ''} ${i < step ? 'done' : ''}" data-step="${i}" ${i > seen ? 'disabled' : ''} aria-current="${i === step ? 'step' : 'false'}"><b>${i + 1}</b><span>${t}</span></button></li>`).join('')}</ol>`;
-  const wren = DQ.folkOf && (DQ.folkOf('Elder Wren') || DQ.folkOf('Wren'));
-  const bodies = [
-    () => `<label><span class="k">Hero name</span><input id="crname" maxlength="20" placeholder="Adventurer" autocomplete="off" value="${esc(name)}"></label>
-      <div><span class="k">Skin</span><div class="sws">${sw('skin')}</div></div><div><span class="k">Hair</span><div class="sws">${sw('hair')}</div></div><div><span class="k">Tunic</span><div class="sws">${sw('tunic')}</div></div>${faceRow()}
-      <div class="cr-row"><button type="button" class="tbtn" id="cr-dice"><span>Surprise me</span></button><button type="button" class="tbtn" id="cr-go"><span>Quick start</span></button></div>
-      <div class="cr-act"><button type="button" class="tbtn" id="cr-back"><span>Back</span></button><button type="button" class="tbtn primary" id="cr-next"><span>Write to Wren</span></button></div>`,
-    () => `<div class="cr-letter"><p class="date">On the road home, early spring</p><p>Dear Wren,</p><p>It’s <b class="blank">${esc(heroName())}</b>. Yes, I remember the well. I’ll be home by Thursday.</p><p>Since I left, I’ve been</p>
-      <div class="cr-kit-options" role="group" aria-label="What you have been doing, which sets your starting weapon">${Object.entries(BACKSTORY).map(([id, b]) => `<button type="button" class="btn ${id === starter ? 'on' : ''}" data-kit="${id}" aria-pressed="${id === starter}">${DQ.itemIco(D.ITEMS[D.STARTER_KITS[id].weapon])}<b>${b.title}</b><small>${b.text}</small></button>`).join('')}</div>
-      <p>so I’m bringing my <b class="blank">${BACKSTORY[starter].bring}</b>. Put the kettle on.</p></div>
-      <div><span class="k">Your pack</span>${pack()}<p class="cr-note">${starter === 'staff' ? 'Spark is ready to cast; each cast uses a rune.' : starter === 'bow' ? 'Arrows are equipped. Any shop sells more.' : 'No ammunition needed.'} You can change weapon any time.</p></div>
-      <div class="cr-act"><button type="button" class="tbtn" id="cr-prev"><span>Back</span></button><button type="button" class="tbtn primary" id="cr-next"><span>Walk to the gate</span></button></div>`,
-    () => `<div class="cr-greet">${wren ? `<img class="pxa" src="${DQ.folkUrl(wren)}" width="96" height="96" alt="Wren">` : ''}<div><span class="k">Wren</span><p>“${esc(BACKSTORY[starter].greet(heroName()))}”</p><p class="cr-note">“Your old room’s made up. Mind the third stair.”</p></div></div>
-      <div class="cr-act"><button type="button" class="tbtn" id="cr-prev"><span>Back</span></button><button type="button" class="tbtn primary" id="cr-go"><span>Begin</span></button></div>`
-  ];
+  const portrait = () => {
+    DQ.S.equip.weapon = kit().weapon;
+    return `<img class="pxa" src="${DQ.heroFineUrl(look)}" width="96" height="128" alt="Your hero with a ${kit().label.toLowerCase()}">`;
+  };
+  const palette = key => `<select id="cr-${key}" aria-label="${key === 'hair' ? 'Hair colour' : 'Tunic colour'}">${D.LOOKS[key].map((c, i) => `<option value="${c}" ${look[key] === c ? 'selected' : ''}>${LOOK_NAMES[key][i]}</option>`).join('')}</select>`;
+  const faces = () => DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-pressed="${look.face === f}"><img class="pxa" src="${DQ.heroBustUrl({ ...look, face: f })}" width="32" height="32" alt=""></button>`).join('');
+  const item = (id, label, quantity = 1) => `<span class="cr-slot">${DQ.itemIco(D.ITEMS[id])}<span>${esc(label)}${quantity > 1 ? ` ×${quantity}` : ''}</span></span>`;
+  const renderKit = () => {
+    const k = kit();
+    $('#crp').innerHTML = portrait();
+    $('#cr-pack').innerHTML = item(k.weapon, D.ITEMS[k.weapon].name) + (k.ammo ? item(k.ammo, 'Arrows', k.quantity) : '') + (k.runes ? item('rune', 'Runes', k.runes) : '') + item('bread', 'Bread', 5) + `<span class="cr-slot">${ico('coin')}<span>25 coins</span></span>`;
+    $('#cr-note').textContent = (k.ammo ? 'Arrows are already equipped. ' : k.runes ? 'Spark is ready. Each cast uses a rune. ' : '') + 'You can change weapons later.';
+  };
   const draw = () => {
-    seen = Math.max(seen, step);
-    $('#tmenu').innerHTML = `<div class="create cr-step-${step}">${bar()}<div class="cr-port" id="crp">${preview()}</div><div class="cr-form">${bodies[step]()}</div></div>`;
-    const scene = $('#title .title-scene'); if (scene) scene.style.setProperty('--step', step);
-    const focus = $('#crname') || $('#tmenu [data-kit].on') || $('#cr-go'); if (focus) focus.focus({ preventScroll: true });
+    menu.innerHTML = `<div class="create cr-reply"><div class="cr-appearance">
+      <div class="cr-port" id="crp"></div>
+      <div class="cr-swatches"><span class="k" id="cr-skin-label">Skin</span><div class="sws" role="group" aria-labelledby="cr-skin-label">${D.LOOKS.skin.map((c, i) => `<button type="button" class="swatch ${look.skin === c ? 'on' : ''}" data-k="skin" data-c="${c}" style="background:${c}" aria-label="Skin tone ${i + 1}" aria-pressed="${look.skin === c}"></button>`).join('')}</div>
+      <span class="k" id="cr-face-label">Face</span><div class="sws faces" id="cr-faces" role="group" aria-labelledby="cr-face-label">${faces()}</div></div>
+      <button type="button" class="tbtn" id="cr-dice"><span>Surprise me</span></button></div>
+      <div class="cr-form"><h1 id="cr-heading" tabindex="-1">Reply to Wren</h1>
+      <article class="letter-paper cr-reply-paper" aria-labelledby="cr-heading">
+        <p class="letter-dear">Dear Wren,</p>
+        <p>It’s <input id="crname" aria-label="Your name" maxlength="20" placeholder="Adventurer" autocomplete="off" value="${esc(name)}">. I’m coming home to help. Tell Mabel I still know how to carry a bucket.</p>
+        <p>My hair’s ${palette('hair')} these days, and my ${palette('tunic')} tunic’s seen a fair bit of road.</p>
+        <p>I’ve packed my <select id="cr-weapon" aria-label="Starting weapon">${Object.entries(D.STARTER_KITS).map(([id, k]) => `<option value="${id}" ${id === starter ? 'selected' : ''}>${esc(k.label.toLowerCase())}</option>`).join('')}</select> and your letter. I’ll be there as soon as I can.</p>
+        <p class="letter-sign">See you at the well, <span id="cr-signature"></span></p>
+      </article>
+      <div><span class="k">Your pack</span><div class="cr-pack" id="cr-pack"></div><p class="cr-note" id="cr-note"></p></div>
+      <p id="cr-save-status" role="alert" hidden></p></div>
+      <div class="cr-act"><button type="button" class="tbtn" id="cr-back"><span>Back to title</span></button>
+        <button type="button" class="tbtn" id="cr-reread"><span>Reread letter</span></button>
+        <button type="button" class="tbtn primary" id="cr-go"><span>Send reply</span></button></div></div>`;
+    $('#cr-signature').textContent = heroName();
+    renderKit();
+    $('#cr-heading').focus({ preventScroll: true });
   };
-  const go = n => { const input = $('#crname'); if (input) name = input.value; step = Math.max(0, Math.min(2, n)); DQ.sfx('click'); draw(); };
-  const commit = () => { const input = $('#crname'); if (input) name = input.value; const draft = DQ.S, chosen = DQ.newState('', look, starter); draft.equip = chosen.equip; draft.ammo = chosen.ammo; draft.inv = chosen.inv; DQ.S = previous; if (DQ.hasSave() && DQ.backup && !DQ.backup('before new hero')) { DQ.S = draft; DQ.toast('Could not back up your existing hero. Download a backup first.', true); return; } DQ.S = draft; DQ.S.tut.prepareCombat = true; DQ.S.name = heroName(); DQ.S.look = look; DQ.S.journal = [{ t: Date.now(), kind: 'begin', icon: 'candle', town: 'willowbrook', text: `You come home to Willowbrook with ${BACKSTORY[starter].pack}, five loaves and Wren’s letter in your pocket.` }]; if (DQ.noteOrigin) for (const id of [...Object.keys(DQ.S.inv), ...Object.values(DQ.S.equip), DQ.S.ammo && DQ.S.ammo.id]) if (id) DQ.noteOrigin(id, 'In your pack when you came home'); if (DQ.save()) start(true); else DQ.toast(DQ.saveHealth, true); };
+  const heroName = () => name.trim().slice(0, 20) || 'Adventurer';
+  const showError = message => {
+    const status = $('#cr-save-status');
+    status.hidden = false;
+    status.textContent = message;
+  };
+  const commit = () => {
+    const draft = DQ.S;
+    DQ.S = previous;
+    if (DQ.hasSave() && DQ.backup && !DQ.backup('before new hero')) {
+      DQ.S = draft;
+      return showError('Could not back up your existing hero. Download a backup first.');
+    }
+    DQ.S = DQ.newState(heroName(), look, starter);
+    DQ.S.settings = draft.settings;
+    DQ.S.tut.prepareCombat = true;
+    DQ.S.journal = [{ t: Date.now(), kind: 'begin', icon: 'candle', town: 'willowbrook', text: `You come home to Willowbrook with ${PACK_STORY[starter]}, five loaves and Wren’s letter in your pocket.` }];
+    if (DQ.noteOrigin) for (const id of [...Object.keys(DQ.S.inv), ...Object.values(DQ.S.equip), DQ.S.ammo?.id]) if (id) DQ.noteOrigin(id, 'In your pack when you came home');
+    if (DQ.save()) start(true);
+    else { DQ.S = draft; showError(DQ.saveHealth); }
+  };
   const begin = () => DQ.hasSave() ? DQ.modal({ title: 'Begin a new hero?', body: '<p>Your existing hero will be kept in automatic backups. Your new adventure replaces the active save.</p>', actions: [{ label: 'Begin new hero', primary: true, fn: commit }, { label: 'Keep existing hero' }] }) : commit();
-  $('#tmenu').onclick = e => {
-    const t = e.target.closest('button'); if (!t) return;
-    if (t.id === 'cr-go') return begin();
-    if (t.id === 'cr-back') { DQ.sfx('click'); DQ.S = previous; return showTitle(); }
-    if (t.id === 'cr-next') return go(step + 1);
-    if (t.id === 'cr-prev') return go(step - 1);
-    if (t.dataset.step) return go(+t.dataset.step);
-    if (t.id === 'cr-dice') { for (const k of ['skin', 'hair', 'tunic']) look[k] = pick(D.LOOKS[k]); if (DQ.HERO_FACES) look.face = pick(DQ.HERO_FACES); name = pick(NAMES); starter = pick(Object.keys(D.STARTER_KITS)); DQ.sfx('click'); return draw(); }
-    if (t.dataset.kit) { starter = t.dataset.kit; DQ.sfx('click'); return draw(); }
-    if (t.dataset.k) { const input = $('#crname'); if (input) name = input.value; look[t.dataset.k] = t.dataset.c; DQ.sfx('click'); $$(`.swatch[data-k="${t.dataset.k}"]`).forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); $('#crp').innerHTML = preview(); if (t.dataset.k !== 'face') $$('.face-swatch img').forEach((im, i) => { im.src = DQ.heroBustUrl(Object.assign({}, look, { face: DQ.HERO_FACES[i] })); }); }
+  const write = () => {
+    draw();
+    menu.oninput = e => { if (e.target.id === 'crname') { name = e.target.value; $('#cr-signature').textContent = heroName(); } };
+    menu.onchange = e => {
+      if (e.target.id === 'cr-weapon') { starter = e.target.value; return renderKit(); }
+      if (e.target.id !== 'cr-hair' && e.target.id !== 'cr-tunic') return;
+      look[e.target.id.slice(3)] = e.target.value;
+      $('#crp').innerHTML = portrait();
+      $('#cr-faces').innerHTML = faces();
+    };
+    menu.onclick = e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.id === 'cr-go') return begin();
+      if (t.id === 'cr-back') { DQ.S = previous; return showTitle(); }
+      if (t.id === 'cr-reread') return readWrenLetter(write, write);
+      DQ.sfx('click');
+      if (t.id === 'cr-dice') {
+        for (const k of ['skin', 'hair', 'tunic']) look[k] = pick(D.LOOKS[k]);
+        look.face = pick(DQ.HERO_FACES); name = pick(NAMES); starter = pick(Object.keys(D.STARTER_KITS));
+        draw();
+        $('#cr-dice').focus({ preventScroll: true });
+      }
+      if (t.dataset.k) {
+        look[t.dataset.k] = t.dataset.c;
+        $$(`.swatch[data-k="${t.dataset.k}"]`).forEach(button => {
+          button.classList.toggle('on', button === t);
+          button.setAttribute('aria-pressed', String(button === t));
+        });
+        $('#crp').innerHTML = portrait();
+        if (t.dataset.k === 'skin') $('#cr-faces').innerHTML = faces();
+      }
+    };
   };
-  $('#tmenu').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'crname') { e.preventDefault(); go(1); } };
-  draw();
+  write();
 }
 
 function start(isNew) {
@@ -130,7 +198,7 @@ function start(isNew) {
   } else DQ.firstRun = false;
   DQ.save();
   /* a new hero hears why they are here (js/intro.js) */
-  if (isNew && DQ.playIntro && DQ.introWanted && DQ.introWanted()) DQ.playIntro();
+  if (isNew && DQ.playIntro && DQ.introWanted && DQ.introWanted()) DQ.playIntro({ arrival: true });
 }
 
 function ready() { DQ.injectSprite(); DQ.pixelInit(); DQ.fxInit(); showTitle(); }

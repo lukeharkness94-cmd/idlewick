@@ -1527,7 +1527,7 @@ See [skill-depth.md](docs/skill-depth.md) for gates and effects. Keep the existi
 Weather and hour may affect gameplay, seasons remain visual, and unattended spot events resolve automatically.
 The owner approved folding small +1% perks into steps while retaining meaningful rewards every five levels.
 This batch retains current perk rates until those replacements are ready and measured. The eleven Muse gameplay
-decisions are implemented below. Wren’s letter-before-creation proposal remains separate planning work.
+decisions are implemented below. The separate Wren opening is documented in the next section.
 
 ## Approved Muse implementation, 30 November 2026
 
@@ -1536,7 +1536,18 @@ quest journal, Hunting, Field Guide, world inbox and town scenes. See docs/muse-
 exact thresholds and balance choices. The former regional offline ceiling is retired by the owner's explicit
 decision. The 24-hour allowance, normal supplies, queues and combat retreats still apply. Existing accepted
 First Steps and side stories preserve their objectives. New opening routes teach basic Cooking at acceptance.
-The separate Wren letter and character-creation proposal is still planning work.
+## New Game opens with Wren’s letter (1 December 2026)
+
+New Game uses a short silhouette turn and Wren’s actual letter before opening the hero draft. Skip scene shows the
+letter immediately. The reply puts name, hair, tunic and starting weapon in the sentences. Skin and face sit beside
+the live portrait. Rereading retains the draft. Send reply uses the existing confirmation and backup for an existing
+hero. An unsuccessful backup or save keeps the player in the reply and shows the error there.
+
+After sending, the live opening starts on the road home. Wren’s scene at the well waits for a reply or Decide later.
+It then opens Willowbrook directly. The full opening remains in the Journal. The new flow does not change starter
+supplies, First Steps, or the save format. Story Scenes off shows a still letter and skips the journey.
+See `tests/starter-choice-ui.cjs` and `tests/intro.cjs`.
+
 
 ## Sites hosting (owner request, 30 November 2026)
 
@@ -1559,3 +1570,13 @@ source commit recorded. See docs/sites-hosting.md for publishing. Hosting does n
 - The full-page Field Guide keeps its footer buttons visible while the notes scroll. Magic uses one compact header for Spellbook, Runes and Alchemy. The spell, rune batch or transmutation you choose stays beside its action, and spell readiness states how many casts the current rune supply supports. On short desktops the work illustration yields space to the action.
 - Scholarship's first studies lead the existing catalogue on phones. The Saltmere side story uses the shared spoken treatment and is counted by the quest journal test.
 - Five-hour replay (Sword start, kitchen route, seed 19, no grants): prior build `d120c14` went 78 simulated minutes from the smokehouse to the next quest reward. The skill-choice build `a171a32` restored it at 158.5 minutes, completed Supper for the Watch at 185 and claimed Mooring Fees at 234. That stretch's longest gap fell to 49 minutes. Barnacle remained undefeated at the cut-off. The time excludes reading and menu decisions.
+
+## Play feedback, 1 December 2026
+
+Town opens Town projects even after visiting the Shop. Backpack is labelled in the HUD and available on phones.
+Use the same 64 × 64 fish source in the Fishing scene, catalogue and Field Guide. The combat hero now uses the
+detailed body and equipment rig. The bow nocks, draws, holds and releases before the flight; the motion renderer
+owns the death hold, and the older flash is a fallback. The changes affect presentation. Damage, experience,
+task duration and rewards use the existing engine. Short laptop layouts reserve visible Runes animation while
+work is running. Seasoning uses drawn salt, chilli and herb icons; skill methods have activity-specific symbols.
+See `tests/play-feedback-ui.cjs`.

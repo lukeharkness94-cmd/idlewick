@@ -1,2 +1,104 @@
-const{chromium}=require('playwright'),assert=require('node:assert/strict');
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});try{for(const [width,height]of[[1280,720],[1440,900],[390,844]])for(const kit of ['sword','bow','staff']){const c=await b.newContext({viewport:{width,height}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await p.locator('#t-new').click();/* step 2 of the road home: what you've been doing sets the weapon */await p.locator('#cr-next').click();await p.locator('[data-kit="'+kit+'"]').click();assert.equal(await p.locator('[data-kit="'+kit+'"]').getAttribute('aria-pressed'),'true');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));if(width===1440&&kit==='bow'){await p.waitForTimeout(1000);}if(width===1440&&kit==='bow')await p.screenshot({path:'/tmp/base-gear-starter.png'});await p.locator('#cr-next').click();assert.match(await p.locator('.cr-greet').innerText(),/Adventurer!/,'Wren greets the hero by name');await p.locator('#cr-go').click();await p.waitForTimeout(700);assert.match(await p.evaluate(()=>DQ.S.journal[0].text),{sword:/bronze sword/,bow:/bow and 300 arrows/,staff:/staff and 300 runes/}[kit]);const state=await p.evaluate(()=>{DQ.paused=true;return{weapon:DQ.S.equip.weapon,ammo:DQ.S.ammo,runes:DQ.have('rune'),spell:DQ.S.spell,coins:DQ.S.coins};});assert.equal(state.weapon,{sword:'bronze_sword',bow:'bow_normal',staff:'staff_normal'}[kit]);if(kit==='bow')assert.deepEqual(state.ammo,{id:'arrow_bronze',n:300});if(kit==='staff'){assert.equal(state.runes,300);assert.equal(state.spell,'spark');}assert.equal(state.coins,25);await p.reload();await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>DQ.S.equip.weapon),state.weapon);assert.deepEqual(errors,[]);await c.close();}console.log('PASS 9 starter choices across desktop/phone: selected art, explicit supplies, equipped weapon/ammo, no horizontal overflow and persistent save');}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const url = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html';
+const shotDir = process.env.SHOT_DIR || '/tmp';
+const kits = { sword: 'bronze_sword', bow: 'bow_normal', staff: 'staff_normal' };
+const saveKey = 'dashboard-quest-save-v2';
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+  try {
+    for (const [width, height] of [[1280, 720], [390, 844], [320, 568]]) {
+      for (const [kit, weapon] of Object.entries(kits)) {
+        const context = await browser.newContext({ viewport: { width, height }, reducedMotion: width <= 390 ? 'reduce' : 'no-preference' });
+        await context.addInitScript(() => localStorage.setItem('idlewick.intro', '1'));
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.stack));
+        await page.goto(url);
+        await page.locator('#t-new').click();
+        assert.match(await page.getByRole('article', { name: 'Wren’s letter' }).innerText(), /The well is broken/);
+        assert.equal(await page.locator('#crname').count(), 0);
+        assert.equal(await page.evaluate(key => localStorage.getItem(key), saveKey), null);
+        if (width === 1280 && kit === 'bow') {
+          await page.locator('#letter-skip').click();
+          await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-letter.png') });
+        }
+        await page.getByRole('button', { name: 'Write back' }).click();
+        await page.getByRole('textbox', { name: 'Your name' }).fill('Tamsin');
+        await page.getByRole('combobox', { name: 'Hair colour' }).selectOption({ label: 'Copper' });
+        await page.getByRole('combobox', { name: 'Tunic colour' }).selectOption({ label: 'Green' });
+        await page.getByRole('combobox', { name: 'Starting weapon' }).selectOption(kit);
+        assert.equal(await page.locator('#cr-signature').textContent(), 'Tamsin');
+        if (kit === 'bow') assert.match(await page.locator('#cr-pack').innerText(), /Arrows ×300/);
+        if (kit === 'staff') assert.match(await page.locator('#cr-pack').innerText(), /Runes ×300/);
+        assert.ok(await page.locator('.cr-reply').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'reply has no horizontal overflow');
+        if (kit === 'bow' && width !== 320) {
+          await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-reply-' + width + '.png') });
+          await page.getByRole('button', { name: 'Reread letter' }).click();
+          await page.keyboard.press('Escape');
+          assert.equal(await page.locator('#crname').inputValue(), 'Tamsin');
+          assert.equal(await page.locator('#cr-weapon').inputValue(), 'bow');
+        }
+        await page.getByRole('button', { name: 'Send reply' }).click();
+        await page.waitForFunction(() => DQ.introState()?.beat === 'road');
+        assert.deepEqual(await page.evaluate(() => DQ.introState().reached), ['road']);
+        if (kit === 'bow') {
+          await page.evaluate(() => DQ.introJump('home'));
+          await page.locator('.op-arrival .story-choices').waitFor();
+          if (width === 1280) {
+            await page.waitForTimeout(9500);
+            assert.equal(await page.locator('.op-arrival .story-choices').isVisible(), true, 'the old timeout has passed and the choices remain');
+            await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-arrival.png') });
+          }
+          if (width === 390) await page.getByRole('button', { name: 'Decide later' }).click();
+          else {
+            await page.locator('.op-arrival [data-b="boots"]').click();
+            assert.equal(await page.evaluate(() => DQ.S.choices.story_opening), 'boots');
+            await page.getByRole('button', { name: 'Enter Willowbrook' }).click();
+          }
+        } else await page.keyboard.press('Escape');
+        await page.locator('#intro').waitFor({ state: 'detached' });
+        assert.equal(await page.locator('.op-title').count(), 0);
+        assert.equal(await page.locator('#app').isVisible(), true);
+        const state = await page.evaluate(() => ({
+          name: DQ.S.name, look: DQ.S.look, weapon: DQ.S.equip.weapon, ammo: DQ.S.ammo,
+          runes: DQ.have('rune'), spell: DQ.S.spell, coins: DQ.S.coins, bread: DQ.have('bread'), firstSteps: DQ.questState(DQ.data.QUESTS.find(q => q.id === 'first_steps'))
+        }));
+        assert.equal(state.name, 'Tamsin');
+        assert.equal(state.look.hair, '#c24a2a');
+        assert.equal(state.look.tunic, '#4a9a6a');
+        assert.equal(state.weapon, weapon);
+        assert.equal(state.firstSteps, 'new');
+        if (kit === 'bow') assert.deepEqual(state.ammo, { id: 'arrow_bronze', n: 300 });
+        if (kit === 'staff') assert.deepEqual([state.runes, state.spell], [300, 'spark']);
+        assert.deepEqual([state.coins, state.bread], [25, 5]);
+        await page.reload();
+        assert.match(await page.locator('#t-cont').innerText(), /Tamsin/);
+        if (kit === 'bow' && width === 1280) {
+          const stored = await page.evaluate(key => localStorage.getItem(key), saveKey);
+          await page.locator('#t-new').click();
+          await page.locator('#letter-back').click();
+          assert.match(await page.locator('#t-cont').innerText(), /Tamsin/);
+          await page.locator('#t-new').click();
+          await page.locator('#letter-reply').click();
+          await page.locator('#crname').fill('Different hero');
+          await page.locator('#cr-go').click();
+          await page.getByRole('button', { name: 'Keep existing hero' }).click();
+          await page.evaluate(() => { DQ.backup = () => false; });
+          await page.locator('#cr-go').click();
+          await page.getByRole('button', { name: 'Begin new hero' }).click();
+          assert.match(await page.locator('#cr-save-status').innerText(), /Could not back up/);
+          await page.locator('#cr-back').click();
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), saveKey), stored);
+          assert.match(await page.locator('#t-cont').innerText(), /Tamsin/);
+        }
+        assert.deepEqual(errors, []);
+        await context.close();
+      }
+    }
+    console.log('PASS Wren’s letter before creation, inline reply, nine viewport and kit combinations, persistent arrival choices, and save protection');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,6 +1,7 @@
 /* Idlewick: the opening (owner, 28 Nov 2026: "this needs a complete redo ... it's not particularly immersive - use the
    new interactive characters, motions etc to make the opening scene far more immersive").
-   A short living scene, played once after the character is made, built from the game's own living systems:
+   The full Journal replay, built from the game's own living systems. New heroes read the letter before
+   creation, then play only the walk home and welcome:
    1 noon    Willowbrook from above as it was (js/town_scene.js), its townsfolk walking the streets
              (js/town_walkers.js), smoke, animals and the noon light (js/town_life.js); the bell swings in its belfry,
              drawn close up (js/opening_art.js) and rung with the town's own cast-bell voice (js/audio.js); everyone
@@ -56,9 +57,9 @@ const WORDS = {
 };
 const LETTER = name => [
   ['date', 'Willowbrook, early spring'],
-  ['dear', `Dear ${name},`],
+  ['dear', name ? `Dear ${name},` : 'Hello, pet.'],
   ['', 'The well is broken and someone has taken the bucket. Who steals a bucket? Goblins, apparently.'],
-  ['', 'Half the houses on the green are empty, and Mabel is feeding the rest of us out of sheer stubbornness.'],
+  ['', 'The noon bell is gone, too. Half the houses on the green are empty, and Mabel is feeding the rest of us out of sheer stubbornness.'],
   ['', 'I can’t pay much. There is a bed, a rod, an axe, and more work than one person ought to take on. I am told that is what friends are for.'],
   ['', 'You grew up here. Come home. Bring boots.'],
   ['sign', 'Wren'],
@@ -315,12 +316,17 @@ const openPrompt = () => { if (R.prompt || !R.room) return; const b = el('button
   if (R.box.phone) { b.style.left = Math.round(clamp(x, bw / 2 + 10, R.box.w - bw / 2 - 10)) + 'px'; b.style.top = Math.round(clamp(y - bh - 10, 10, R.box.h - bh - 10)) + 'px'; }
   else { b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px'; }
   R.prompt = b; if (R.still) b.classList.add('on'); else requestAnimationFrame(() => b.classList.add('on')); };
-const openLetter = () => { const name = (S().name || 'friend').trim() || 'friend', w = folk('Elder Wren'), box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
+const letterHtml = (name = '') => {
+  const w = folk('Elder Wren');
+  return `<div class="letter-head">${DQ.folkPortrait('Elder Wren', 64, 'letter-face')}<span><b>${esc(w ? w.n : 'Elder Wren')}</b><small>${esc(w ? w.role : 'Village elder')} · Willowbrook</small></span></div>`
+    + LETTER(name).map(([cls, t], i) => `<p class="op-l ${cls ? 'letter-' + cls : ''}" data-i="${i}">${esc(t)}</p>`).join('');
+};
+DQ.wrenLetterHtml = letterHtml;
+const openLetter = () => { const name = (S().name || 'friend').trim() || 'friend', box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
   const env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = env.getContext('2d'); x.clearRect(0, 0, 48, 46); const a = A().openingEnvelope && A().openingEnvelope('big', open); if (a) x.drawImage(a, 0, open ? 0 : 14); };
   draw(false); size(env, 48 * kB, 46 * kB); R.drawEnv = draw;
   const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s); if (a) c.getContext('2d').drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
-  const paper = el('div', 'letter-paper op-letter', `<div class="letter-head">${DQ.folkPortrait ? DQ.folkPortrait('Elder Wren', 64, 'letter-face') : ''}<span><b>${esc(w ? w.n : 'Elder Wren')}</b><small>${esc(w ? w.role : 'Village elder')} · ${esc(D.TOWN[TOWN] ? D.TOWN[TOWN].name : 'Willowbrook')}</small></span></div>`
-    + LETTER(name).map(([cls, t], i) => `<p class="op-l ${cls ? 'letter-' + cls : ''}" data-i="${i}">${esc(t)}</p>`).join(''));
+  const paper = el('div', 'letter-paper op-letter', letterHtml(name));
   paper.setAttribute('role', 'document'); paper.setAttribute('aria-label', 'Wren’s letter');
   box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env;
   if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); }
@@ -331,7 +337,7 @@ const showLine = i => { const p = R.paper && R.paper.querySelector(`.op-l[data-i
 /* home: they meet at the well, and talk */
 const meet = () => { if (!R || R.met != null) return; R.met = R.clock; if (R.hero) { R.hero.face = 1; R.hero.rest = 1e9; } if (R.wren) { R.wren.pose = null; R.wren.face = -1; } };
 const talk = () => { if (R.talked) return; R.talked = true; R.wait = true; say(null);
-  const ok = DQ.openStory && DQ.openStory('opening_home', { cls: 'op-talk', onDone: () => { if (R && !R.ended && R.beat && R.beat.id === 'home') R.next(); }, auto: { word: 220, decide: 9000 } });
+  const ok = DQ.openStory && DQ.openStory('opening_home', { cls: R.opts.arrival ? 'op-talk op-arrival' : 'op-talk', onDone: () => { if (R && !R.ended && R.beat && R.beat.id === 'home') R.next(); } });
   if (!ok) { R.wait = false; R.next(); } };
 
 /* the title moment */
@@ -344,6 +350,7 @@ const showTitle = () => { const t = el('div', 'op-title', `<div class="op-titlec
 /* ---------- playing it ---------- */
 const measure = () => { if (!R) return; R.box = { w: R.el.clientWidth || 1280, h: R.el.clientHeight || 720, phone: innerWidth <= 860 }; };
 DQ.playIntro = (opts = {}) => {
+  const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : BEATS;
   if (document.getElementById('intro')) return;
   const box = el('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The story so far');
   box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>Skip ›</button>`;
@@ -354,7 +361,7 @@ DQ.playIntro = (opts = {}) => {
   if (R.still) box.classList.add('op-still');
   measure();
   /* the beats in order; a beat with no length waits for its own end (the road's last step, the conversation, Begin) */
-  R.next = () => { if (R.ended) return; const prev = R.beat; if (prev && prev.leave) prev.leave(); R.bi++; R.bt = 0; R.wait = false; R.fired = new Set(); const b = BEATS[R.bi]; R.beat = b || null; if (!b) return finish(); R.reached.push(b.id); b.enter(); };
+  R.next = () => { if (R.ended) return; const prev = R.beat; if (prev && prev.leave) prev.leave(); R.bi++; R.bt = 0; R.wait = false; R.fired = new Set(); const b = beats[R.bi]; R.beat = b || null; if (!b) return finish(); R.reached.push(b.id); b.enter(); };
   const step = dt => { if (!R || R.ended) return false; R.clock += dt; const b = R.beat; if (!b) return;
     if (!R.wait) R.bt += dt;
     for (let i = 0; i < b.cues.length; i++) { if (R.fired.has(i) || R.bt < b.cues[i][0]) continue; R.fired.add(i); try { b.cues[i][1](); } catch (e) { console.error('opening', e); } if (R.beat !== b || R.ended) return; }
@@ -406,8 +413,9 @@ DQ.introJump = (id, at = 0) => { if (!R) return false; let n = 0; while (R && !R
 DQ.INTRO_BEATS = BEATS.map(b => b.id);
 
 /* a new hero sees it once; automated browsers skip it unless a test asks (localStorage idlewick.intro = 1) */
-DQ.introWanted = () => {
-  if (DQ.introSeen() || (S().settings && S().settings.storyScenes === false)) return false;
+DQ.introWanted = ({ letter = false } = {}) => {
+  if (!letter && DQ.introSeen()) return false;
+  if (S().settings?.storyScenes === false) return letter;
   let forced = false; try { forced = localStorage.getItem('idlewick.intro') === '1'; } catch (e) {}
   return forced || !navigator.webdriver;
 };

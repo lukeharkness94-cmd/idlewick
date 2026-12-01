@@ -58,8 +58,8 @@ U.updateEncounter=()=>{
    on a busy frame the swing started after the redraw, so the blow and the "slain" flash landed on the new creature).
    The hold starts when the kill is announced (at most 1.1 s), then shortens to the death fade once the impact shows;
    fight timing is unchanged (the next creature is tracked first). */
-Q.on('slain',()=>{if(Q.sim.on||Q.forecasting||calm())return;const end=performance.now()+1100;U.deathHold=end;U.afterImpact(()=>{U.deathHold=Math.min(end,performance.now()+480);},Q.battleTiming?.impact||390);});
-Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text))&&!kind.includes('miss')&&!Q.sim.on&&!Q.forecasting&&!calm())U.impactUntil=performance.now()+Math.max(0,delay-180)+(Q.battleTiming?.impact||390);});
+Q.on('slain',()=>{if(Q.sim.on||Q.forecasting||calm()||Q.combatMotion?.controlsStage())return;const end=performance.now()+1100;U.deathHold=end;U.afterImpact(()=>{if(U.deathHold===end)U.deathHold=Math.min(end,performance.now()+480);},Q.battleTiming?.impact||390);});
+Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text))&&!kind.includes('miss')&&!Q.sim.on&&!Q.forecasting&&!calm())U.impactUntil=Math.max(U.impactUntil||0,performance.now()+Math.max(0,delay-180)+(Q.battleTiming?.impact||390));});
 for(const key of ['fhp','fhptxt']){const bind=U.B[key];U.B[key]=(e,...a)=>{if(performance.now()<(U.impactUntil||0)||U.impactFlights?.size)return;bind(e,...a);};}
 const render=U.render;
 U.render=(...args)=>{const result=render(...args);

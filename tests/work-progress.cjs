@@ -25,10 +25,9 @@ const { chromium } = require('playwright');
   try { const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', e => errors.push(e.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
-    await p.evaluate(() => { const Q = DQ; Q.S.settings.notify = false; for (let i = 0; i < 12; i++) Q.closeModal(); Q.go('woodcutting'); Q.startAct('wood', 'normal', { quiet: true }); Q.ui.render(true); });
+    await p.evaluate(() => { const Q = DQ; Q.paused = true; Q.S.settings.notify = false; for (let i = 0; i < 12; i++) Q.closeModal(); Q.go('woodcutting'); Q.startAct('wood', 'normal', { quiet: true }); Q.ui.render(true); });
     await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.sc && document.querySelector('.activity-scene .scene-target img'), null, { timeout: 8000 });
     /* the fall: exactly at the run, not before (the game itself paused, so only the scene's own yields count) */
-    await p.evaluate(() => { DQ.paused = true; });
     const at = await p.evaluate(() => { DQ.workScenes.fake(1); return DQ.workProgress.state().at; });
     const before = await p.evaluate(at => { DQ.workScenes.fake(at - 2); return DQ.workProgress.state(); }, at);
     assert.equal(before.falling, false, 'not yet: ' + JSON.stringify(before));

@@ -133,7 +133,7 @@
    tests/shape-rule.cjs (S2, S3) checks borders, rings, outlines and ::before/::after on every page and the pop-ups. */
 @layer shape {
   :is(#combatnav .cg-tile,#combatnav .combat-entry,#fx .fl,#hud .h-stop,#title .cr-greet,#title .cr-letter,#title .cr-slot,
-    #title .cr-steps button b,#title .title-card,#view .combat-x .boss-foot,#view .combat-x .combat-equipped,
+    #title .title-card,#view .combat-x .boss-foot,#view .combat-x .combat-equipped,
     #view .combat-x .cw-window,#view .combat-x .cx-head,#view .combat-x .cx-stats > *,#view .skrow,.ab-add,.ab-tile,
     .ab-tile.empty,.ab-tile.on.idle,.abil,.abil-slot,.abil-slot.full,.abil.idle,.ach,.activity-scene.hunt .hunt-steptag,
     .area-card,.arena-ctl,.aslot,.aslot.empty,.avatar,.bd-opt,.beast,.beast-choice,.bell-row,.bj-ic,.bkrow,.bonuses div,

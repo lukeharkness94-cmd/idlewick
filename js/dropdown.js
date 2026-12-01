@@ -33,7 +33,7 @@ const place = dd => { const btn = dd.querySelector('.lw-dd-btn'), list = dd.quer
 const close = (focusBtn) => { const dd = UI.ddOpen && document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); UI.ddOpen = null; if (!dd) return;
   const list = dd.querySelector('.lw-dd-list'); list.hidden = true; dd.classList.remove('open'); const btn = dd.querySelector('.lw-dd-btn'); btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus({ preventScroll: true }); };
 const open = (dd, focusSel) => { if (UI.ddOpen && UI.ddOpen !== dd.dataset.dd) close(); UI.ddOpen = dd.dataset.dd; const list = dd.querySelector('.lw-dd-list'); list.hidden = false; dd.classList.add('open');
-  dd.querySelector('.lw-dd-btn').setAttribute('aria-expanded', 'true'); place(dd); if (focusSel) (list.querySelector('.lw-dd-opt.on') || list.querySelector('.lw-dd-opt:not(.locked)'))?.focus({ preventScroll: true }); };
+  dd.querySelector('.lw-dd-btn').setAttribute('aria-expanded', 'true'); DQ.hideTip?.(); place(dd); if (focusSel) (list.querySelector('.lw-dd-opt.on') || list.querySelector('.lw-dd-opt:not(.locked)'))?.focus({ preventScroll: true }); };
 const choose = (dd, li) => { if (!li || li.classList.contains('locked')) return; const v = li.dataset.value, fn = UI.DO && UI.DO[dd.dataset.doAct]; close(true); if (fn) fn(dd.dataset.actA, v); };
 document.addEventListener('click', e => { const t = e.target; if (!t.closest) return;
   const btn = t.closest('.lw-dd-btn'), li = t.closest('.lw-dd-opt'), dd = t.closest('.lw-dropdown');

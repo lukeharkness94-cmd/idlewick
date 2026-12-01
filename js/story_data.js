@@ -61,7 +61,7 @@ for(const [id,p]of Object.entries(D.PROJECTS)){
  add('restore_'+id,{title:p.name,town:p.town,project:id,eligible:()=>!!S().projects[id],frames:()=>[{speaker:'Narrator',shot:'wide',text:p.story},...(voice?[{speaker,shot:'wide',text:voice[1]}]:[]),{speaker:'Narrator',shot:'wide',text:p.reward}]});
 }
 /* The opening's last scene (js/intro.js, owner 28 Nov 2026): Wren meets the hero at the broken well. One reply, flavour
-   only, kept in S.choices.story_opening; the plain goal comes just before it. It moves on by itself inside the opening;
+   only, kept in S.choices.story_opening; the plain goal comes just before it. The decision waits for the player;
    after the opening it can be replayed from Story so far, and an unanswered reply can be given there. */
 add('opening_home',{title:'Home again',town:'willowbrook',cinematic:true,choiceKey:'story_opening',ask:'What do you say?',doneLabel:'Continue',eligible:()=>!!((Q.introLive&&Q.introLive())||(Q.introSeen&&Q.introSeen())),frames:()=>[
  {speaker:'Elder Wren',shot:'well',text:'There you are, pet. And in boots. I knew you’d read the whole letter.'},

@@ -16,7 +16,7 @@ const R = () => DQ.workRig;
    current, so a frame never searches the whole page (27 Nov 2026: that search was the biggest per-frame cost in a fight) */
 let viewEl = null, stages = null;
 const findStage = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; stages = v ? v.getElementsByClassName('activity-stage') : null; }
-  if (stages) for (const s of stages) if (s.classList.contains('working')) return s; return null; };
+  if (stages) for (const s of stages) if (s.classList.contains('working') && s.querySelector('.activity-scene')?.clientHeight) return s; return null; };
 /* the cycle: beat work divides the action into whole swings of about spec.beatMs; action work is one cycle */
 DQ.workCycle = (act, spec, now = Date.now()) => {
   const dur = act.dur, beats = spec.mode === 'action' ? 1 : Math.max(1, Math.round(dur / (spec.beatMs || 1200))), beat = dur / beats;
@@ -50,12 +50,23 @@ const loop = () => {
   r.t = c.t; r.cycleKey = r.swing; rig.live = r;
   /* the strikes this frame crosses; on a slow frame that skipped past one, the strike frame itself is shown with its
      sound (never a sound over the follow-through) */
-  const hits = []; (spec.beats || []).forEach((b, j) => { const n = Math.floor(c.elapsed / c.beat - b.at); if (n !== r.last[j]) { if (n >= 0) hits.push(b); r.last[j] = n; } });
-  const frame = rig.show(r, hits.length && rig.freeze == null ? hits[hits.length - 1].at : c.t);
+  let strike = null, latest = -1;
+  for (const [j, b] of (spec.beats || []).entries()) {
+    const n = Math.floor(c.elapsed / c.beat - b.at);
+    if (n === r.last[j]) continue;
+    r.last[j] = n;
+    if (n >= 0 && n + b.at >= latest) { latest = n + b.at; strike = b; }
+  }
+  const frame = rig.show(r, strike && rig.freeze == null ? strike.at : c.t);
   if (spec.heat) rig.heat(r, c.elapsed / act.dur);
-  /* each sound plays as its own frame appears (the frame is already on screen: show() ran first) */
+  /* A late frame can show only one contact. Skip earlier crossed sounds rather than play them over the wrong pose. */
   DQ.strikeLive = (spec.beats || []).some(b => b.sfx) ? (TASK_SOUND[act.kind] || (spec.beats.find(b => b.replaces) || {}).replaces || spec.beats[0].sfx) : null;
-  for (const b of hits) { r.lastStrike = { sfx: b.sfx, frame, want: rig.frameOf(b.at), at: performance.now() }; if (b.sfx && DQ.sfxStrike) DQ.sfxStrike(b.sfx); if (b.fx) rig.burst(r, b.fx); if (DQ.workScenes) DQ.workScenes.strike(r, b); /* the mark it leaves (js/work_scenes.js) */ }
+  if (strike) {
+    r.lastStrike = { sfx: strike.sfx, frame, want: rig.frameOf(strike.at), at: performance.now() };
+    if (strike.sfx && DQ.sfxStrike) DQ.sfxStrike(strike.sfx);
+    if (strike.fx) rig.burst(r, strike.fx);
+    if (DQ.workScenes) DQ.workScenes.strike(r, strike);
+  }
 };
 DQ.frame.add(loop); /* the shared animation clock (util.js) */
 })();

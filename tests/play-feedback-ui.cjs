@@ -1,0 +1,109 @@
+/* A fresh Bow hero. Cooking level and supplies are granted to exercise the seasoning controls. */
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
+    await page.locator('#t-new').click();
+    await page.locator('#cr-weapon').selectOption('bow');
+    await page.locator('#cr-go').click();
+    await page.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
+    const shot = name => page.screenshot({ path: path.join(process.env.SHOT_DIR || '/tmp', name + '.png') });
+    await page.evaluate(() => {
+      DQ.paused = true;
+      Object.assign(DQ.S.settings, { muted: true, notify: false, storyScenes: false });
+      DQ.S.tut.hidden = true;
+      DQ.S.tut.prepareCombat = false;
+      for (let i = 0; i < 8; i++) DQ.closeModal();
+      DQ.go('shop');
+    });
+    await page.locator('#topnav [data-a="town"]').click();
+    assert.equal(await page.evaluate(() => DQ.ui.view), 'projects');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Backpack', exact: true }).click();
+    assert.equal(await page.evaluate(() => DQ.ui.view), 'character');
+    await shot('idlewick-backpack-phone');
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.evaluate(() => {
+      DQ.go('fishing');
+      DQ.ui.taskChoice.fishing = 'shrimp';
+      DQ.startAct('fish', 'shrimp', { quiet: true });
+      DQ.ui.render(false);
+    });
+    await page.waitForFunction(() => DQ.workRig.live?.sc.dataset.kind === 'fish');
+    const frames = await page.evaluate(async () => {
+      const seen = new Set();
+      const end = performance.now() + 900;
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame);
+        seen.add(DQ.workRig.live?.frame);
+      }
+      return seen.size;
+    });
+    assert.ok(frames > 3, 'Fishing displays moving work frames');
+    const fishing = await page.locator('.activity-scene.fish .scene-target img').getAttribute('src');
+    await shot('idlewick-fishing-work');
+    await page.evaluate(() => { DQ.stopAct(true); DQ.ui.guideTopic = 'fish'; DQ.go('bestiary'); });
+    await page.locator('[data-do="guidepick"][data-a="shrimp"]').click();
+    const guide = await page.locator('.gp-art[data-key="shrimp"] img').evaluate(async img => {
+      await img.decode();
+      return [img.getAttribute('src'), img.naturalWidth, img.naturalHeight];
+    });
+    assert.deepEqual(guide, [fishing, 64, 64], 'the guide and Fishing use the exact same 64 × 64 shrimp');
+    await shot('idlewick-shrimp-guide');
+
+    await page.evaluate(() => {
+      DQ.S.unlocked.cooking = true;
+      DQ.S.xp.cooking = DQ.data.XPF[10];
+      DQ.grant('raw_shrimp', 8);
+      DQ.ui.focusTask('cooking', 'cook_shrimp');
+    });
+    await page.locator('.dp-season .lw-dd-btn').click();
+    const icons = await page.locator('.dp-season .lw-dd-opt img').evaluateAll(imgs => imgs.map(img => img.src));
+    assert.equal(new Set(icons).size, 3, 'every seasoning uses its own icon');
+    await shot('idlewick-seasoning');
+    await page.keyboard.press('Escape');
+
+    await page.evaluate(() => {
+      DQ.go('combat');
+      DQ.startAct('fight', 'chicken', { quiet: true });
+      DQ.fight.tracking = 0;
+      DQ.ui.render(false);
+    });
+    await page.waitForFunction(() => document.querySelectorAll('.cm-fighter.cm-ready').length === 2);
+    await page.waitForTimeout(900);
+    const hit = await page.evaluate(async () => {
+      const M = DQ.combatMotion;
+      const hero = document.querySelector('.cm-hero .cm-px');
+      const foe = document.querySelector('.cm-foe');
+      DQ.fight.hp = 0;
+      DQ.splat('foe', 2, 'hit', 0);
+      DQ.emit('slain');
+      DQ.ui.updateEncounter();
+      const impact = M.lastHeroImpact;
+      let before = 0, hidden = false, sawDeath = false;
+      const end = impact + 700;
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame);
+        if (performance.now() < impact - 20) {
+          before++;
+          hidden ||= !foe.isConnected || foe.classList.contains('cm-gone') || ['death','dead'].includes(M.state('foe'));
+        } else sawDeath ||= ['death','dead'].includes(M.state('foe'));
+      }
+      return { before, hidden, sawDeath, width: hero.width };
+    });
+    assert.ok(hit.before > 0 && !hit.hidden && hit.sawDeath, JSON.stringify(hit));
+    assert.equal(hit.width, 224, 'combat renders the detailed hero and equipment at twice the original resolution');
+    await page.evaluate(() => DQ.combatMotion.show('hero', 'attack', .35));
+    await shot('idlewick-bow-draw');
+    assert.deepEqual(errors, []);
+    console.log('PASS Town and Backpack routes, Fishing motion, shared shrimp art, distinct seasoning icons, and defeat after bow impact');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

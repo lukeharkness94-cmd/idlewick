@@ -11,16 +11,21 @@ light, a small-headed hero); `docs/rules-history.md` has the history.
 
 ## Canvas sizes and display
 
+Gameplay subjects use a 64 × 64 source canvas for new and revised art. Fish and the combat hero are the first
+conversions. The sizes below also document the legacy subjects still in use. Menu icons and backgrounds have their
+own formats.
+
 | Kind | Sprite size | Shown at |
 | --- | --- | --- |
 | Inventory items, resources, equipment icons | 16 × 16 | 3× (48 px); 2× in dense lists; readable at 1× |
 | Skill and menu icons | 16 × 16 | 2× in menus, 3× on cards |
-| Hero (front, chibi) and the side-on working figure | 24 × 32 | 4× on character panels, 6× in a fight, 3× in work scenes |
+| Hero in combat | 64 × 64 source body and two-times-detail rig | 2× or 3× |
+| Legacy hero (front and side-on work figure) | 24 × 32 | 4× on character panels, 3× in work scenes |
 | Hero portrait (bust) | 16 × 16, cropped from the hero | the portrait box |
 | Creatures, companions, townsfolk | 32 × 32 | 3× on cards, up to 6× on the combat stage |
 | Bosses, mini-bosses, tower bosses (large) | 64 × 64 | 3× on the combat stage (2× on laptops); the 32 × 32 sprite elsewhere |
 | Quest-giver portraits | 32 × 32 | 2× and 4× |
-| Fish | 32 × 16 | 3× |
+| Fish in Fishing and the Field Guide | 64 × 64, same source for both | 1× or 2× in cards, scene by length |
 | Trees | 32 × 48 | 2× on cards (shrubs and flax 1×), 3× in the woodcutting scene |
 | Ore boulders, object thieving marks | 32 × 32 | 2× on cards, 3× in the work scene |
 | Crops on plots, house furniture | 16 × 16 | the plot and the furniture card |

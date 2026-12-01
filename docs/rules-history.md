@@ -583,3 +583,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 30 Nov 2026, owner approved all eleven Muse directions. Prepared offline tasks may continue past regional level ceilings within the 24-hour allowance. First Steps may teach basic Cooking as part of its food/timber choice. The implementation and balance decisions are recorded in docs/muse-implementation.md.
 
 - 1 Dec 2026: the green action-button face, Jersey 15, is the owner’s preferred interface font. Use larger skill names and put live skill choices beside the action. Alegreya Sans replaces Vollkorn for reading.
+
+- 1 Dec 2026: use 64 × 64 original-source art for gameplay subjects and share the same art between Fishing and the Field Guide.

@@ -357,7 +357,8 @@ html.calm .events .ev-result{animation:none}
 }
 @media(min-width:861px) and (max-height:800px){
  /* The catalogue retains the rune art; this duplicate scene gives way to the actual requirements. */
- .magic-runes .activity-scene{display:none}
+ .magic-runes .activity-stage:not(.working) .activity-scene{display:none}
+ .magic-runes .activity-stage.working .activity-scene{height:112px!important;min-height:112px!important}
 }
 .recipe-reveal-art :is(img,svg,.ic),.event-subject :is(img,svg,.ic){width:128px!important;height:128px!important;max-width:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 12px #b6934a60)}
 .magic-runes .activity-choices .skill-shop-link{display:none}
@@ -392,62 +393,67 @@ html.calm .events .ev-result{animation:none}
 :root[data-theme="dark"] #title .logo h1{color:var(--brass-hi);text-shadow:0 3px 20px #0008}
 #title .ver{left:50%;right:auto;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);text-align:center}
 #title:has(.create) .ver{display:none}
-#title .title-card{width:min(600px,100%)}
+#title .title-card{width:min(660px,100%)}
 #title .logo p{max-width:500px;text-wrap:balance}
 @media (max-width:600px){#title .title-in{padding:64px 12px 72px}#title .title-card:has(.create){padding:18px 14px}}
 
-/* ---------- Hero creation (20 Nov 2026): three steps on the road home ---------- */
-#title .title-card:has(.create){width:min(820px,100%)}
-#title .title-card:has(.create) .logo h1{font-size:var(--fs-hero)}
-#title .title-card:has(.create) .logo p{display:none}
-#title .create{grid-template-columns:180px minmax(0,1fr);gap:16px 24px;align-items:start}
-#title .cr-steps{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:none}
-#title .cr-steps button{width:100%;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--mute);font:600 var(--fs-label) var(--f-body);cursor:pointer;text-align:left}
-#title .cr-steps button b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);font-size:var(--fs-meta)}
-#title .cr-steps button.on{color:var(--ink);border-color:var(--brass)}
-#title .cr-steps button.on b{background:var(--brass);border-color:var(--brass);color:var(--hs-action-ink,#fff)}
-#title .cr-steps button.done{color:var(--ink)}
-#title .cr-steps button.done b{border-color:var(--good,#2f7a4c);color:var(--good,#2f7a4c)}
-#title .cr-steps button:disabled{opacity:.55;cursor:default}
-#title .cr-port{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:220px;padding-top:12px}
-#title .cr-port img{width:144px;height:192px;image-rendering:pixelated}
-#title .cr-port::after{content:"";width:120px;height:14px;margin-top:-8px;border-radius:50%;background:radial-gradient(ellipse,#0003,transparent 70%)}
-#title .cr-form{gap:14px}
-#title .cr-row{display:flex;gap:10px;flex-wrap:wrap}
-#title .cr-row .tbtn{flex:1;padding:8px 12px;font-size:var(--fs-body)}
-#title .cr-letter{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid var(--line2);border-radius:10px;background:color-mix(in srgb,var(--panel2) 70%,var(--panel));font-size:var(--fs-read);line-height:1.5}
-#title .cr-letter p{margin:0}
-#title .cr-letter .date{color:var(--mute);font-size:var(--fs-label)}
-#title .cr-letter .blank{color:var(--brass);border-bottom:2px solid var(--brass);padding:0 3px}
-#title .cr-letter .cr-kit-options .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:10px;white-space:normal}
-#title .cr-letter .cr-kit-options .btn b{font-size:var(--fs-body)}
-#title .cr-letter .cr-kit-options .btn small{font-size:var(--fs-meta);line-height:1.35;color:var(--mute)}
-#title .cr-letter .cr-kit-options .btn.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 12%,var(--panel));box-shadow:inset 3px 0 0 var(--brass)}
-#title .cr-pack{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-#title .cr-slot{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);font:600 var(--fs-label) var(--f-body)}
-#title .cr-slot img,#title .cr-slot .ic{width:32px!important;height:32px!important}
-#title .cr-slot.new{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 12%,var(--panel2))}
-#title .cr-note{color:var(--mute);font-size:var(--fs-label);margin:6px 0 0}
-#title .cr-greet{display:flex;gap:16px;align-items:flex-start;padding:16px;border:1px solid var(--line2);border-radius:10px;background:color-mix(in srgb,var(--panel2) 70%,var(--panel))}
-#title .cr-greet img{width:96px;height:96px;flex:none;border-radius:8px;image-rendering:pixelated;background:var(--panel2)}
-#title .cr-greet p{margin:4px 0 0;font-size:var(--fs-h3);line-height:1.45}
-#title .cr-greet .cr-note{font-size:var(--fs-body)}
-#title .cr-act{margin-top:4px}
-/* the town drifts a little closer with each step (whole pixels; still under reduced motion) */
-#title .title-scene img{translate:calc(var(--step,0) * -48px) calc(var(--step,0) * -12px);transition:translate 1.4s cubic-bezier(.3,.7,.2,1)}
-html.calm #title .title-scene img{transition:none}
-@media (prefers-reduced-motion:reduce){#title .title-scene img{transition:none}}
-@media (max-width:600px){
- #title .create{grid-template-columns:1fr}
- #title .cr-steps{gap:4px}#title .cr-steps button{padding:5px 6px;font-size:var(--fs-tag);gap:4px}#title .cr-steps button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #title .cr-port{min-height:0;padding-top:0}#title .cr-port img{width:96px;height:128px}
- #title .cr-letter .cr-kit-options{grid-template-columns:1fr}
- #title .cr-greet{flex-direction:column;align-items:center;text-align:center}
+/* Wren’s letter and the hero’s reply share the same stationery. */
+#title .title-card:has(.wren-incoming),#title .title-card:has(.cr-reply){width:min(800px,100%);padding:22px;gap:0}
+#title .title-card:has(.wren-incoming,.cr-reply) .logo,#title:has(.wren-incoming,.cr-reply) .ver{display:none}
+#title .tmenu:has(.cr-reply),#title .wren-incoming{width:100%;animation:none}
+#title .wren-incoming{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px 20px;align-items:center}
+.wren-silhouette{display:grid;place-items:center;min-height:160px;background:radial-gradient(ellipse,#d8a26788,transparent 67%)}
+.wren-silhouette img{grid-area:1/1;width:96px;height:128px;image-rendering:pixelated;filter:brightness(.12);transform-origin:center}
+.wren-silhouette .profile{animation:wren-turn-away .6s ease both}
+.wren-silhouette .front{animation:wren-turn-front .65s .25s ease both}
+.wren-incoming .letter-paper{animation:wren-paper-in .65s .35s ease both}
+.wren-incoming .letter-paper .letter-face{width:64px;height:64px}
+@keyframes wren-turn-away{to{transform:scaleX(.55);opacity:0}}
+@keyframes wren-turn-front{from{transform:scaleX(.55);opacity:0}}
+@keyframes wren-paper-in{from{opacity:0;translate:0 8px}}
+.wren-incoming.still :is(.wren-silhouette img,.letter-paper),html.calm .wren-incoming :is(.wren-silhouette img,.letter-paper){animation:none}
+.wren-incoming.still .profile,html.calm .wren-incoming .profile{visibility:hidden}
+@media (prefers-reduced-motion:reduce){
+ .wren-incoming :is(.wren-silhouette img,.letter-paper){animation:none}
+ .wren-silhouette .profile{visibility:hidden}
 }
-#title .tmenu:has(.create){width:100%}
-#title .title-card .create{width:100%;max-width:none}
-@media (min-width:601px){#title .create .cr-form{min-height:430px}#title .create .cr-act{margin-top:auto}}
-@media (max-width:600px){#title .cr-steps{grid-template-columns:auto auto auto;justify-content:center}#title .cr-steps button:not(.on) span{display:none}#title .cr-steps button span{overflow:visible;white-space:nowrap}}
+#title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:190px minmax(0,1fr);gap:14px 20px;align-items:start}
+#title .cr-appearance{display:grid;justify-items:center;gap:10px;min-width:0}
+#title .cr-port{display:grid;place-items:center;padding:0;min-height:0}
+#title .cr-port img{width:96px;height:128px;image-rendering:pixelated}
+#title .cr-swatches{display:grid;gap:5px;justify-items:center;max-width:100%}
+#title .cr-swatches .sws{justify-content:center}
+#title .cr-form{gap:10px;min-width:0}
+#title .cr-reply h1{font:600 var(--fs-h2) var(--f-head,var(--f-body));margin:0}
+#title .cr-reply-paper :is(input,select){display:inline-block;max-width:100%;min-height:38px;width:auto;padding:2px 7px;margin:2px 0;border:1px solid #8a673e;border-radius:5px;color:#352614;background:#fff6df;font:600 var(--fs-body) var(--f-body)}
+#title .cr-reply-paper input{width:11ch}
+#title .cr-reply-paper :is(input,select):focus-visible{outline:2px solid #705025;outline-offset:2px}
+#title .cr-reply-paper .letter-sign{margin-top:2px;overflow-wrap:anywhere}
+#title .cr-pack{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#title .cr-slot{display:flex;align-items:center;gap:5px;padding:2px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);font:600 var(--fs-label) var(--f-body)}
+#title .cr-slot :is(img,.ic){width:32px!important;height:32px!important}
+#title .cr-note{color:var(--mute);font-size:var(--fs-label);margin:4px 0 0}
+#title :is(.wren-incoming,.cr-reply) .cr-act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin:0}
+#title :is(.wren-incoming,.cr-reply) .tbtn{width:auto;min-height:44px;padding:6px 10px}
+#title :is(.wren-incoming,.cr-reply) .cr-act .primary{margin-inline-start:auto}
+@media (max-width:600px){
+ #title:has(.wren-incoming,.cr-reply){align-items:safe center}
+ #title:has(.wren-incoming,.cr-reply) .title-in{padding:50px 8px 12px}
+ #title .title-card:has(.wren-incoming,.cr-reply){padding:10px}
+ #title .wren-incoming,#title .create.cr-reply{grid-template-columns:1fr;gap:8px}
+ #title .wren-incoming{position:relative}
+ #title .wren-silhouette{position:absolute;top:8px;right:8px;width:62px;min-height:64px;pointer-events:none}
+ #title .wren-silhouette img{width:48px;height:64px}
+ #title .wren-incoming .letter-head{padding-right:56px}
+ #title .cr-form{grid-row:1}
+ #title .cr-appearance{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+ #title .cr-port img{width:72px;height:96px}
+ #title .cr-swatches{justify-items:start;flex:1}
+ #title .cr-swatches .sws{justify-content:start}
+ #title :is(.wren-incoming,.cr-reply) .letter-paper{padding:8px 10px;gap:5px}
+ #title .cr-reply-paper :is(input,select){min-height:44px}
+}
+
 /* Shop footer (20 Nov): "Quantity" sits beside its buttons so the row fits its 44px and never runs into Buy */
 .visual-shop .shop-quantity-slot .shop-controls{display:flex;align-items:center;height:100%;margin:0}
 .visual-shop .shop-quantity-slot .shop-controls>label{display:flex;flex-direction:row;align-items:center;width:auto;gap:10px;margin:0;font:600 var(--fs-meta) var(--f-body);color:var(--mute)}
@@ -1140,7 +1146,7 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 /* five places (27 Nov 2026): the map pin's job is Town → Map now; on phones the header card is the portrait, coins
    and the bell, and the backpack, settings and mute are in the Hero page the portrait opens (Settings is its tab) */
 #hud .iconb[data-a="map"]{display:none!important}
-@media (max-width:860px){#hud :is(.packchip,.iconb[data-a="settings"],.iconb[data-do="mute"]){display:none!important}}
+@media (max-width:860px){#hud :is(.iconb[data-a="settings"],.iconb[data-do="mute"]){display:none!important}}
 /* the phone bar's dot: something to do now, never a number */
 #rail .hub{position:relative}
 #rail .hub .hubdot.todo{display:block;position:absolute;top:5px;right:9px;width:10px;height:10px;min-width:0;padding:0;border-radius:50%;background:#e2572c;font-size:0;line-height:0}
@@ -2190,3 +2196,23 @@ html.calm .lw-dd-list{animation:none}
   cursor:default;
 }
 #view .magic-spell-choices .spell:disabled small{color:var(--ink)}
+
+/* Keep Wren's decision in the scene, with room to read even on a short phone. */
+.modal.op-arrival .m-card{width:min(1140px,100%);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.modal.op-arrival :is(.story-choice,.story-controls .btn){min-height:44px}
+.modal.op-arrival .story-conversation .story-line{font-size:var(--fs-read);line-height:1.45}
+
+#hud .packchip .pack-label{font:400 var(--fs-meta)/1 var(--f-ui)}
+@media(max-width:860px){
+ #hud .packchip{min-height:44px;padding-inline:6px;white-space:nowrap}
+ #hud .packchip [data-b="packchip"]{display:none}
+}
+
+#view .illustrated-card[data-a="fish"] .choice-art{overflow:hidden;align-items:center}
+#view .illustrated-card[data-a="fish"] .choice-art > span{display:grid;place-items:center;height:100%;min-height:0}
+#view .illustrated-card[data-a="fish"] .choice-art img{position:relative;inset:auto}
+#view .encounter-arena .cm-hero .cm-fallback{
+  left:calc(-4px * var(--cm-k,4));width:calc(32px * var(--cm-k,4))!important
+}
+#view .illustrated-card[data-a="fish"] .choice-art{position:relative}
+#view .illustrated-card[data-a="fish"] .choice-art img{position:absolute;inset:50% auto auto 50%;translate:-50% -50%}

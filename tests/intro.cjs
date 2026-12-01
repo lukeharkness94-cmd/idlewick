@@ -1,6 +1,6 @@
 /* node tests/intro.cjs (preview server running): the opening for new heroes (owner, 28 Nov 2026: redone as a living,
    playable scene; js/intro.js).
-   - plays once after character creation; automated browsers skip it unless localStorage idlewick.intro = 1
+   - the full Journal replay retains all beats; the letter and new-hero arrival are tested in starter-choice-ui
    - it moves on by itself; Skip is hidden until the first input; a click, Space or Enter hurries the beat
    - every beat is reached in order: noon, night, empty, lodging, letter, road, home, title
    - the living systems are really there: townsfolk and town life over the town, the bell rung on the effects bus, the
@@ -21,7 +21,15 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
     const ctx = await b.newContext({ viewport: o.viewport || { width: 1440, height: 810 }, reducedMotion: o.reduce ? 'reduce' : 'no-preference' });
     if (force) await ctx.addInitScript(() => { try { localStorage.setItem('idlewick.intro', '1'); } catch (e) {} });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(URL); await p.locator('#t-new').click(); await p.locator('#crname').fill('Tamsin'); await p.locator('#cr-go').click();
+    await p.goto(URL); await p.locator('#t-new').click();
+    if (force) await p.locator('#letter-reply').click();
+    await p.locator('#crname').fill('Tamsin'); await p.locator('#cr-go').click();
+    if (force) {
+      await p.waitForFunction(() => DQ.introState()?.beat === 'road');
+      await p.keyboard.press('Escape');
+      await p.locator('#intro').waitFor({ state: 'detached' });
+      await p.evaluate(() => { DQ.go('journal'); DQ.ui.DO.introreplay(); });
+    }
     return { ctx, p, errs };
   };
   const state = p => p.evaluate(() => DQ.introState());
@@ -132,5 +140,5 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
     assert.deepEqual(errs, []);
     await ctx.close(); }
   await b.close();
-  console.log('PASS intro: plays once for a new hero; noon, night, empty, lodging, letter, road, home and title in order; living town, bell, breathing hero, walk cycle, conversation with a kept reply; names the hero; whole-number art; nothing granted; Skip after the first input, Escape at once; still under reduced motion; automation unaffected');
+  console.log('PASS complete Journal replay and opening arrival; noon, night, empty, lodging, letter, road, home and title in order; living town, bell, breathing hero, walk cycle, conversation with a kept reply; names the hero; whole-number art; nothing granted; Skip after the first input, Escape at once; still under reduced motion; automation unaffected');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -2364,8 +2364,8 @@ p{font-size:inherit}
 /* the title screen in the game's lettering (owner, 29 Nov 2026: "Use the new font on the home load screen too"): the
    name and every button in the label face, the tagline and the version line in the reading face */
 .logo h1,#title .logo h1{font-family:var(--f-ui)!important;font-weight:400!important}
-#title :is(.tbtn,.cr-steps button,.cr-row .tbtn) :is(span,b),#title :is(.tbtn,.cr-steps button){font-family:var(--f-ui)!important;font-weight:400!important}
-#title .tbtn{font-size:var(--fs-read)}#title .cr-steps button{font-size:var(--fs-body)}
+#title .tbtn,#title .tbtn :is(span,b){font-family:var(--f-ui)!important;font-weight:400!important}
+#title .tbtn{font-size:var(--fs-read)}
 /* combat: one selected encounter, labelled danger, start/retreat beside the arena, slots-first abilities, food stepper */
 .arena-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .arena-ctl:empty{display:none}
@@ -4450,8 +4450,6 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
 @media(max-width:860px){.shop-upgrade-header :is(.shop-categories,.tool-families) .btn{width:auto;min-width:0;grid-template-columns:24px minmax(0,1fr) 24px;white-space:normal}.shop-upgrade-header .tool-families{display:grid;grid-template-columns:1fr 1fr}.shop-upgrade-header .shop-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.shop-detail-actions{background:var(--panel);padding-bottom:8px}.shop-detail-body{overflow:visible}.shop-task:has(.shop-detail-body){overflow:visible}}
 /* Starting preference, never a class lock. */
 #title .create:has(.cr-weapons){width:min(720px,100%)}
-.cr-weapons{grid-column:1/-1;border:0;padding:0;margin:0;min-width:0}.cr-weapons legend{font:600 var(--fs-read) var(--f-body);margin-bottom:8px}.cr-kit-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cr-kit-options .btn{display:flex;flex-direction:column;gap:5px;padding:10px;white-space:normal;min-width:0}.cr-kit-options img{width:32px!important;height:32px!important}.cr-kit-options small{font:500 var(--fs-meta)/1.3 var(--f-body)}.cr-weapons p{font:500 var(--fs-meta)/1.4 var(--f-body);margin:8px 0;color:var(--mute)}.cr-kit-options .on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 18%,var(--panel))}
-@media(max-width:600px){#title .create:has(.cr-weapons){grid-template-columns:1fr}.cr-kit-options .btn{padding:6px}.cr-kit-options small{font-size:var(--fs-tag)}}
 /* Shared skill workspaces keep their actions visible beside their reference lists. */
 .cross-tabs{flex:none;margin:0 0 10px}.cross-refit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.cross-refit>span:first-child{display:flex;align-items:center;gap:8px;flex:1}.cross-refit img{width:32px!important;height:32px!important}.refit-panel p{font-size:var(--fs-label)}
 .cx-chips [data-do="combatgear"]{display:inline-flex;align-items:center;gap:4px}.cx-chips [data-do="combatgear"] img{width:16px!important;height:16px!important}
@@ -5122,7 +5120,8 @@ html.calm .events .ev-result{animation:none}
 }
 @media(min-width:861px) and (max-height:800px){
  /* The catalogue retains the rune art; this duplicate scene gives way to the actual requirements. */
- .magic-runes .activity-scene{display:none}
+ .magic-runes .activity-stage:not(.working) .activity-scene{display:none}
+ .magic-runes .activity-stage.working .activity-scene{height:112px!important;min-height:112px!important}
 }
 .recipe-reveal-art :is(img,svg,.ic),.event-subject :is(img,svg,.ic){width:128px!important;height:128px!important;max-width:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 12px #b6934a60)}
 .magic-runes .activity-choices .skill-shop-link{display:none}
@@ -5157,62 +5156,67 @@ html.calm .events .ev-result{animation:none}
 :root[data-theme="dark"] #title .logo h1{color:var(--brass-hi);text-shadow:0 3px 20px #0008}
 #title .ver{left:50%;right:auto;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);text-align:center}
 #title:has(.create) .ver{display:none}
-#title .title-card{width:min(600px,100%)}
+#title .title-card{width:min(660px,100%)}
 #title .logo p{max-width:500px;text-wrap:balance}
 @media (max-width:600px){#title .title-in{padding:64px 12px 72px}#title .title-card:has(.create){padding:18px 14px}}
 
-/* ---------- Hero creation (20 Nov 2026): three steps on the road home ---------- */
-#title .title-card:has(.create){width:min(820px,100%)}
-#title .title-card:has(.create) .logo h1{font-size:var(--fs-hero)}
-#title .title-card:has(.create) .logo p{display:none}
-#title .create{grid-template-columns:180px minmax(0,1fr);gap:16px 24px;align-items:start}
-#title .cr-steps{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:none}
-#title .cr-steps button{width:100%;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--mute);font:600 var(--fs-label) var(--f-body);cursor:pointer;text-align:left}
-#title .cr-steps button b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);font-size:var(--fs-meta)}
-#title .cr-steps button.on{color:var(--ink);border-color:var(--brass)}
-#title .cr-steps button.on b{background:var(--brass);border-color:var(--brass);color:var(--hs-action-ink,#fff)}
-#title .cr-steps button.done{color:var(--ink)}
-#title .cr-steps button.done b{border-color:var(--good,#2f7a4c);color:var(--good,#2f7a4c)}
-#title .cr-steps button:disabled{opacity:.55;cursor:default}
-#title .cr-port{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:220px;padding-top:12px}
-#title .cr-port img{width:144px;height:192px;image-rendering:pixelated}
-#title .cr-port::after{content:"";width:120px;height:14px;margin-top:-8px;border-radius:50%;background:radial-gradient(ellipse,#0003,transparent 70%)}
-#title .cr-form{gap:14px}
-#title .cr-row{display:flex;gap:10px;flex-wrap:wrap}
-#title .cr-row .tbtn{flex:1;padding:8px 12px;font-size:var(--fs-body)}
-#title .cr-letter{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid var(--line2);border-radius:10px;background:color-mix(in srgb,var(--panel2) 70%,var(--panel));font-size:var(--fs-read);line-height:1.5}
-#title .cr-letter p{margin:0}
-#title .cr-letter .date{color:var(--mute);font-size:var(--fs-label)}
-#title .cr-letter .blank{color:var(--brass);border-bottom:2px solid var(--brass);padding:0 3px}
-#title .cr-letter .cr-kit-options .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:10px;white-space:normal}
-#title .cr-letter .cr-kit-options .btn b{font-size:var(--fs-body)}
-#title .cr-letter .cr-kit-options .btn small{font-size:var(--fs-meta);line-height:1.35;color:var(--mute)}
-#title .cr-letter .cr-kit-options .btn.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 12%,var(--panel));box-shadow:inset 3px 0 0 var(--brass)}
-#title .cr-pack{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-#title .cr-slot{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);font:600 var(--fs-label) var(--f-body)}
-#title .cr-slot img,#title .cr-slot .ic{width:32px!important;height:32px!important}
-#title .cr-slot.new{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 12%,var(--panel2))}
-#title .cr-note{color:var(--mute);font-size:var(--fs-label);margin:6px 0 0}
-#title .cr-greet{display:flex;gap:16px;align-items:flex-start;padding:16px;border:1px solid var(--line2);border-radius:10px;background:color-mix(in srgb,var(--panel2) 70%,var(--panel))}
-#title .cr-greet img{width:96px;height:96px;flex:none;border-radius:8px;image-rendering:pixelated;background:var(--panel2)}
-#title .cr-greet p{margin:4px 0 0;font-size:var(--fs-h3);line-height:1.45}
-#title .cr-greet .cr-note{font-size:var(--fs-body)}
-#title .cr-act{margin-top:4px}
-/* the town drifts a little closer with each step (whole pixels; still under reduced motion) */
-#title .title-scene img{translate:calc(var(--step,0) * -48px) calc(var(--step,0) * -12px);transition:translate 1.4s cubic-bezier(.3,.7,.2,1)}
-html.calm #title .title-scene img{transition:none}
-@media (prefers-reduced-motion:reduce){#title .title-scene img{transition:none}}
-@media (max-width:600px){
- #title .create{grid-template-columns:1fr}
- #title .cr-steps{gap:4px}#title .cr-steps button{padding:5px 6px;font-size:var(--fs-tag);gap:4px}#title .cr-steps button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #title .cr-port{min-height:0;padding-top:0}#title .cr-port img{width:96px;height:128px}
- #title .cr-letter .cr-kit-options{grid-template-columns:1fr}
- #title .cr-greet{flex-direction:column;align-items:center;text-align:center}
+/* Wren’s letter and the hero’s reply share the same stationery. */
+#title .title-card:has(.wren-incoming),#title .title-card:has(.cr-reply){width:min(800px,100%);padding:22px;gap:0}
+#title .title-card:has(.wren-incoming,.cr-reply) .logo,#title:has(.wren-incoming,.cr-reply) .ver{display:none}
+#title .tmenu:has(.cr-reply),#title .wren-incoming{width:100%;animation:none}
+#title .wren-incoming{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px 20px;align-items:center}
+.wren-silhouette{display:grid;place-items:center;min-height:160px;background:radial-gradient(ellipse,#d8a26788,transparent 67%)}
+.wren-silhouette img{grid-area:1/1;width:96px;height:128px;image-rendering:pixelated;filter:brightness(.12);transform-origin:center}
+.wren-silhouette .profile{animation:wren-turn-away .6s ease both}
+.wren-silhouette .front{animation:wren-turn-front .65s .25s ease both}
+.wren-incoming .letter-paper{animation:wren-paper-in .65s .35s ease both}
+.wren-incoming .letter-paper .letter-face{width:64px;height:64px}
+@keyframes wren-turn-away{to{transform:scaleX(.55);opacity:0}}
+@keyframes wren-turn-front{from{transform:scaleX(.55);opacity:0}}
+@keyframes wren-paper-in{from{opacity:0;translate:0 8px}}
+.wren-incoming.still :is(.wren-silhouette img,.letter-paper),html.calm .wren-incoming :is(.wren-silhouette img,.letter-paper){animation:none}
+.wren-incoming.still .profile,html.calm .wren-incoming .profile{visibility:hidden}
+@media (prefers-reduced-motion:reduce){
+ .wren-incoming :is(.wren-silhouette img,.letter-paper){animation:none}
+ .wren-silhouette .profile{visibility:hidden}
 }
-#title .tmenu:has(.create){width:100%}
-#title .title-card .create{width:100%;max-width:none}
-@media (min-width:601px){#title .create .cr-form{min-height:430px}#title .create .cr-act{margin-top:auto}}
-@media (max-width:600px){#title .cr-steps{grid-template-columns:auto auto auto;justify-content:center}#title .cr-steps button:not(.on) span{display:none}#title .cr-steps button span{overflow:visible;white-space:nowrap}}
+#title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:190px minmax(0,1fr);gap:14px 20px;align-items:start}
+#title .cr-appearance{display:grid;justify-items:center;gap:10px;min-width:0}
+#title .cr-port{display:grid;place-items:center;padding:0;min-height:0}
+#title .cr-port img{width:96px;height:128px;image-rendering:pixelated}
+#title .cr-swatches{display:grid;gap:5px;justify-items:center;max-width:100%}
+#title .cr-swatches .sws{justify-content:center}
+#title .cr-form{gap:10px;min-width:0}
+#title .cr-reply h1{font:600 var(--fs-h2) var(--f-head,var(--f-body));margin:0}
+#title .cr-reply-paper :is(input,select){display:inline-block;max-width:100%;min-height:38px;width:auto;padding:2px 7px;margin:2px 0;border:1px solid #8a673e;border-radius:5px;color:#352614;background:#fff6df;font:600 var(--fs-body) var(--f-body)}
+#title .cr-reply-paper input{width:11ch}
+#title .cr-reply-paper :is(input,select):focus-visible{outline:2px solid #705025;outline-offset:2px}
+#title .cr-reply-paper .letter-sign{margin-top:2px;overflow-wrap:anywhere}
+#title .cr-pack{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#title .cr-slot{display:flex;align-items:center;gap:5px;padding:2px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);font:600 var(--fs-label) var(--f-body)}
+#title .cr-slot :is(img,.ic){width:32px!important;height:32px!important}
+#title .cr-note{color:var(--mute);font-size:var(--fs-label);margin:4px 0 0}
+#title :is(.wren-incoming,.cr-reply) .cr-act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin:0}
+#title :is(.wren-incoming,.cr-reply) .tbtn{width:auto;min-height:44px;padding:6px 10px}
+#title :is(.wren-incoming,.cr-reply) .cr-act .primary{margin-inline-start:auto}
+@media (max-width:600px){
+ #title:has(.wren-incoming,.cr-reply){align-items:safe center}
+ #title:has(.wren-incoming,.cr-reply) .title-in{padding:50px 8px 12px}
+ #title .title-card:has(.wren-incoming,.cr-reply){padding:10px}
+ #title .wren-incoming,#title .create.cr-reply{grid-template-columns:1fr;gap:8px}
+ #title .wren-incoming{position:relative}
+ #title .wren-silhouette{position:absolute;top:8px;right:8px;width:62px;min-height:64px;pointer-events:none}
+ #title .wren-silhouette img{width:48px;height:64px}
+ #title .wren-incoming .letter-head{padding-right:56px}
+ #title .cr-form{grid-row:1}
+ #title .cr-appearance{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+ #title .cr-port img{width:72px;height:96px}
+ #title .cr-swatches{justify-items:start;flex:1}
+ #title .cr-swatches .sws{justify-content:start}
+ #title :is(.wren-incoming,.cr-reply) .letter-paper{padding:8px 10px;gap:5px}
+ #title .cr-reply-paper :is(input,select){min-height:44px}
+}
+
 /* Shop footer (20 Nov): "Quantity" sits beside its buttons so the row fits its 44px and never runs into Buy */
 .visual-shop .shop-quantity-slot .shop-controls{display:flex;align-items:center;height:100%;margin:0}
 .visual-shop .shop-quantity-slot .shop-controls>label{display:flex;flex-direction:row;align-items:center;width:auto;gap:10px;margin:0;font:600 var(--fs-meta) var(--f-body);color:var(--mute)}
@@ -5905,7 +5909,7 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 /* five places (27 Nov 2026): the map pin's job is Town → Map now; on phones the header card is the portrait, coins
    and the bell, and the backpack, settings and mute are in the Hero page the portrait opens (Settings is its tab) */
 #hud .iconb[data-a="map"]{display:none!important}
-@media (max-width:860px){#hud :is(.packchip,.iconb[data-a="settings"],.iconb[data-do="mute"]){display:none!important}}
+@media (max-width:860px){#hud :is(.iconb[data-a="settings"],.iconb[data-do="mute"]){display:none!important}}
 /* the phone bar's dot: something to do now, never a number */
 #rail .hub{position:relative}
 #rail .hub .hubdot.todo{display:block;position:absolute;top:5px;right:9px;width:10px;height:10px;min-width:0;padding:0;border-radius:50%;background:#e2572c;font-size:0;line-height:0}
@@ -6955,6 +6959,26 @@ html.calm .lw-dd-list{animation:none}
   cursor:default;
 }
 #view .magic-spell-choices .spell:disabled small{color:var(--ink)}
+
+/* Keep Wren's decision in the scene, with room to read even on a short phone. */
+.modal.op-arrival .m-card{width:min(1140px,100%);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.modal.op-arrival :is(.story-choice,.story-controls .btn){min-height:44px}
+.modal.op-arrival .story-conversation .story-line{font-size:var(--fs-read);line-height:1.45}
+
+#hud .packchip .pack-label{font:400 var(--fs-meta)/1 var(--f-ui)}
+@media(max-width:860px){
+ #hud .packchip{min-height:44px;padding-inline:6px;white-space:nowrap}
+ #hud .packchip [data-b="packchip"]{display:none}
+}
+
+#view .illustrated-card[data-a="fish"] .choice-art{overflow:hidden;align-items:center}
+#view .illustrated-card[data-a="fish"] .choice-art > span{display:grid;place-items:center;height:100%;min-height:0}
+#view .illustrated-card[data-a="fish"] .choice-art img{position:relative;inset:auto}
+#view .encounter-arena .cm-hero .cm-fallback{
+  left:calc(-4px * var(--cm-k,4));width:calc(32px * var(--cm-k,4))!important
+}
+#view .illustrated-card[data-a="fish"] .choice-art{position:relative}
+#view .illustrated-card[data-a="fish"] .choice-art img{position:absolute;inset:50% auto auto 50%;translate:-50% -50%}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -7208,7 +7232,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
    tests/shape-rule.cjs (S2, S3) checks borders, rings, outlines and ::before/::after on every page and the pop-ups. */
 @layer shape {
   :is(#combatnav .cg-tile,#combatnav .combat-entry,#fx .fl,#hud .h-stop,#title .cr-greet,#title .cr-letter,#title .cr-slot,
-    #title .cr-steps button b,#title .title-card,#view .combat-x .boss-foot,#view .combat-x .combat-equipped,
+    #title .title-card,#view .combat-x .boss-foot,#view .combat-x .combat-equipped,
     #view .combat-x .cw-window,#view .combat-x .cx-head,#view .combat-x .cx-stats > *,#view .skrow,.ab-add,.ab-tile,
     .ab-tile.empty,.ab-tile.on.idle,.abil,.abil-slot,.abil-slot.full,.abil.idle,.ach,.activity-scene.hunt .hunt-steptag,
     .area-card,.arena-ctl,.aslot,.aslot.empty,.avatar,.bd-opt,.beast,.beast-choice,.bell-row,.bj-ic,.bkrow,.bonuses div,
@@ -11841,7 +11865,7 @@ function iconMining() { const s = Spr(16, 16); s.line(4, 14, 11, 5, R.wood); s.l
 const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, platebody, ore, log, gem, potato, cottage, iconFishing, iconWoodcutting, iconMining };
 DQ.pixelArt = {
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
-  EYES, sphere, INK, COOL, WARM, lum, atScale,
+  EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
   heroSideUrl: (o) => url('heroside:' + JSON.stringify(o), () => heroSide(o)),
@@ -15753,6 +15777,23 @@ const INK = '#1c1418', SHINE = '#fff6dc';
 
 /* ================= 16 x 16 icons ================= */
 const I = {
+  season_salt: s => {
+    s.poly([[5, 5], [10, 5], [12, 13], [10, 14], [5, 14], [3, 13]], M.white);
+    s.rect(5, 3, 6, 3, M.steel);
+    fixes(s, [[6, 3], [8, 3], [10, 3], [13, 6], [14, 8]], '#eee8d5');
+    s.line(5, 7, 5, 12, null, '#ffffff');
+  },
+  season_pepper: s => {
+    s.poly([[4, 4], [10, 4], [12, 7], [11, 10], [8, 13], [2, 14], [1, 13], [5, 11], [6, 8]], M.red);
+    s.line(6, 6, 10, 7, null, '#fa9270');
+    ln(s, 10, 5, 12, 2, M.leaf);
+  },
+  season_herbs: s => {
+    ln(s, 4, 14, 11, 3, M.leaf, 1);
+    s.ell(6, 8, 3, 2, M.green); s.ell(10, 6, 2, 3, M.leaf);
+    s.ell(9, 10, 3, 2, M.green);
+    s.fix(5, 7, '#c3e88c'); s.fix(10, 4, '#c3e88c');
+  },
   /* skills */
   fishing: s => { ln(s, 1, 7, 9, 1, M.dark); ln(s, 1, 7, 3, 6, M.cork); fixes(s, [[10, 1], [11, 2], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7]], '#e8e4d8');
     const f = rp('#3f80b8'); s.ell(10, 11, 3.4, 2.4, f); s.poly([[7, 11], [4, 8.5], [4, 13.5]], f); s.line(8, 9, 11, 9, null, '#3f7aa8'); s.fix(12, 10, INK); s.fix(13, 11, '#3f7aa8'); s.line(8, 12, 12, 12, null, '#d8ecf4'); s.fix(11, 8, '#c8483c'); },
@@ -16603,7 +16644,7 @@ const T = {
     slash: { windup: [0, .22], strike: [.22, .39], follow: [.39, .52], recover: [.52, .84], impact: .39, step: [.04, .30], back: [.52, .84], swish: .22 },
     stab:  { windup: [0, .24], strike: [.24, .39], follow: [.39, .48], recover: [.48, .80], impact: .39, step: [.06, .34], back: [.48, .80], swish: .26 },
     crush: { windup: [0, .30], strike: [.30, .48], follow: [.48, .62], recover: [.62, .98], impact: .48, step: [.06, .40], back: [.62, .98], swish: .32 },
-    bow:   { windup: [0, .26], strike: [.26, .32], follow: [.32, .50], recover: [.50, .82], release: .32, flight: 260, impactMin: .42 },
+    bow:   { windup: [0, .30], strike: [.30, .42], follow: [.42, .56], recover: [.56, .88], release: .42, flight: 260, impactMin: .53 },
     staff: { windup: [0, .20], strike: [.20, .36], follow: [.36, .56], recover: [.56, .88], release: .36, flight: 200, impactMin: .46 },
     /* reactions: from the creature's blow landing (flinch, stagger) or before it (dodge, block start this early) */
     flinch: .34, stagger: .66, dodgeLead: .18, dodge: .52, blockLead: .16, block: .50,
@@ -16797,7 +16838,14 @@ const READY = {
 };
 /* seconds -> fraction keys: the timings table above decides where each key falls */
 const heroAttackKeys = (move, R, L) => { const H = T.hero[move], f = s => s;
-  if (move === 'bow') return [[0, {}], [f(.1), { hx: 13, hy: 15, nx: 20, ny: 16, a: -90, arrow: 1 }, 'out'], [H.windup[1], { hx: 9, hy: 15, draw: 1, lean: -.6 }, 'io'], [H.strike[1] - .001, { hx: 9, hy: 15, draw: 1 }, 'hold'], [H.strike[1], { hx: 8, hy: 15, draw: 0, arrow: 0, lean: -1.2, x: -1 }, 'step'], [H.follow[1], { hx: 7, hy: 14, nx: 20, ny: 16, lean: -.4, x: -.5 }, 'out'], [H.recover[1], {}, 'io']];
+  if (move === 'bow') return [
+    [0, {}], [.11, { hx: 14, hy: 18, nx: 19, ny: 18, a: -83, arrow: 1 }, 'out'],
+    [H.windup[1], { hx: 8, hy: 15, nx: 21, ny: 15, a: -90, draw: 1, lean: -.5 }, 'io'],
+    [H.release - .001, {}, 'hold'],
+    [H.release, { hx: 6, draw: 0, arrow: 0, lean: -.9 }, 'step'],
+    [H.follow[1], { hx: 5, hy: 16, nx: 21, ny: 15, a: -88, lean: -.5 }, 'out'],
+    [H.recover[1], { ...R, draw: 0, arrow: 0, lean: 0 }, 'io']
+  ];
   if (move === 'staff') return [[0, {}], [H.windup[1], { hx: 15, hy: 13, a: -100, nx: 16, ny: 16, glow: .35, lean: -1 }, 'out'], [H.strike[1], { hx: 17, hy: 12, a: -105, glow: 1, lean: -1.4, y: .5 }, 'io'], [H.strike[1] + .06, { hx: 21, hy: 17, a: -62, nx: 20, ny: 17, glow: 0, lean: 1.6, x: 1.5, y: 0 }, 'out'], [H.follow[1], { hx: 20, hy: 18, a: -66, lean: 1 }, 'io'], [H.recover[1], {}, 'io']];
   if (move === 'stab') return [[0, {}], [H.windup[1], { hx: 11, hy: 19, a: -6, nx: 15, ny: 18, lean: -1.4, x: L * .45, step: 1 }, 'out'], [H.strike[1], { hx: 22, hy: 18, a: 0, nx: 13, ny: 20, lean: 2.4, x: L, step: 2, smear: 1 }, 'in'], [H.follow[1], { hx: 21, hy: 18.5, a: 2, smear: 0 }, 'hold'], [H.recover[1] - .14, { hx: 18, hy: 19, a: -8, lean: .4, x: L * .3, step: 3 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
   if (move === 'crush') return [[0, {}], [H.windup[1], { hx: 11, hy: 7, a: -118, nx: 12, ny: 9, lean: -2.2, x: L * .5, step: 1 }, 'out'], [H.strike[1], { hx: 19, hy: 21, a: 28, nx: 18, ny: 20, lean: 3.4, x: L, step: 2, smear: 1, crouch: 1 }, 'in3'], [H.follow[1], { hx: 19, hy: 21, a: 30, lean: 3, smear: 0 }, 'hold'], [H.recover[1] - .16, { hx: 16, hy: 20, a: -40, lean: .6, x: L * .3, step: 3, crouch: 0 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
@@ -19561,6 +19609,7 @@ let tipEl, tipTimer, tipTarget, tipLeaveTimer;
 function initTips() {
   tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl);
   const show = (t, x, y) => {
+    if (t.matches('.lw-dd-btn[aria-expanded="true"]')) return;
     if(t.closest('.blackout,.sil'))return hide();
     const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); if (!html) return hide();
@@ -22721,7 +22770,7 @@ UI.init = () => {
     const box = $(side === 'you' ? '#sp-you' : '#sp-foe'); if (!box || document.hidden) return;
     const impact=Math.max(0,(delay||0)-180)+(DQ.battleTiming?.impact||390),show=()=>{if(!box.isConnected||document.hidden)return;const el=document.createElement('div');el.className='splat '+kind;el.textContent=text;box.appendChild(el);setTimeout(()=>el.remove(),1400);};if(side==='foe')UI.afterImpact(show,impact);else setTimeout(show,impact);
   });
-  DQ.on('slain', () => { const foe=$('#av-foe');UI.afterImpact(()=>{if(foe?.isConnected)DQ.flash(foe,'slain');},DQ.battleTiming?.impact||390); });
+  DQ.on('slain', () => { const foe=$('#av-foe');UI.afterImpact(()=>{if(foe?.isConnected&&!foe.classList.contains('cm-on'))DQ.flash(foe,'slain');},DQ.battleTiming?.impact||390); });
   THEME(); UI.renderHud(); UI.renderRail(); UI.render(true); DQ.frame.add(UI.frame);
 };
 DQ.on('itemfound',()=>{if(['cooking','smithing','crafting','carpentry','brewery','enchanting','research','projects','magic','bestiary'].includes(UI.view))UI.refresh();});
@@ -24974,6 +25023,7 @@ UI.hubOf = p => HUBS.find(h => h.pages.includes(p)) || (UTILITIES.pages.includes
 const lastIn = {};
 const hubDefault = h => {
   if (h.id === 'home') return 'overview';
+  if (h.id === 'town') return 'projects';
   if (lastIn[h.id]) return lastIn[h.id];
   if (h.id === 'skills') { const ap = DQ.actPage && DQ.actPage(); return ap && h.pages.includes(ap) ? ap : 'fishing'; }
   return h.pages[0];
@@ -25048,7 +25098,7 @@ UI.openMenuAction = target => {
   DQ.go(target.page);return true;
 };
 const menuTarget=pages=>pages.flatMap(page=>DQ.actionTargets?.(page)||[])[0];
-UI.DO.hub = a => { if (ALIAS[a]) return DQ.go(ALIAS[a][1]); const h=HUBS.find(x=>x.id===a);if(!h)return;const target=menuTarget(h.pages);if(!UI.openMenuAction(target))DQ.go(hubDefault(h)); };
+UI.DO.hub = a => { if (ALIAS[a]) return DQ.go(ALIAS[a][1]); const h=HUBS.find(x=>x.id===a);if(!h)return;const target=menuTarget(h.id==='town'?['projects']:h.pages);if(!UI.openMenuAction(target))DQ.go(hubDefault(h)); };
 const go0=UI.DO.go;UI.DO.go=(page,b,el)=>{if(el?.matches('.dk,.stab')&&UI.openMenuAction(menuTarget([page])))return;return go0(page,b,el);};
 const prevRender = UI.render;
 UI.render = fresh => {
@@ -25151,7 +25201,7 @@ UI.renderHud = () => {
     <div class="h-name"><b>${esc(S().name)}</b><span class="bar" role="img" aria-label="Hero level progress"><i data-b="advbar"></i></span><small>${DQ.heroTitle() ? `<i class="h-title">${esc(DQ.heroTitle())}</i>` : `Hero level <span data-b="adv"></span> · <span data-b="advline"></span>`}</small><div class="hp h-hp" data-tip="text:Health"><span class="bar" role="img" aria-label="Health"><i data-b="hpbar"></i></span><small class="mono" data-b="hptxt"></small></div></div>
     ${UI.petBadge ? UI.petBadge() : ''}${topNav()}${task}
     <div class="h-stats"><div class="h-coin" data-tip="text:Coins">${ico('coin')}<b class="mono" data-b="coins"></b></div></div>
-    <div class="h-btns"><button class="packchip" data-do="go" data-a="character" data-tip="text:Backpack">${ico('bag')}<span class="mono" data-b="packchip"></span></button><button class="iconb" data-do="go" data-a="map" aria-label="Travel: you are in ${esc(D.TOWN[S().town].name)}" data-tip="text:${esc(D.TOWN[S().town].name)} · open the map">${ico('pin')}</button><button class="iconb bellb" data-do="bell" aria-label="Recent activity" data-tip="text:Recent activity">${ico('bell')}<i class="belldot" data-b="belldot" hidden></i></button><button class="iconb" data-do="go" data-a="settings" aria-label="Settings" data-tip="text:Settings">${ico('gear')}</button><button class="iconb" data-do="mute" aria-label="Mute" data-tip="text:${S().settings.muted ? 'Unmute (M)' : 'Mute (M)'}">${ico(S().settings.muted ? 'mute' : 'sound')}</button></div>`;
+    <div class="h-btns"><button class="packchip" data-do="go" data-a="character" aria-label="Backpack" data-tip="text:Open backpack and equipment">${ico('bag')}<b class="pack-label">Backpack</b><span class="mono" data-b="packchip"></span></button><button class="iconb" data-do="go" data-a="map" aria-label="Travel: you are in ${esc(D.TOWN[S().town].name)}" data-tip="text:${esc(D.TOWN[S().town].name)} · open the map">${ico('pin')}</button><button class="iconb bellb" data-do="bell" aria-label="Recent activity" data-tip="text:Recent activity">${ico('bell')}<i class="belldot" data-b="belldot" hidden></i></button><button class="iconb" data-do="go" data-a="settings" aria-label="Settings" data-tip="text:Settings">${ico('gear')}</button><button class="iconb" data-do="mute" aria-label="Mute" data-tip="text:${S().settings.muted ? 'Unmute (M)' : 'Mute (M)'}">${ico(S().settings.muted ? 'mute' : 'sound')}</button></div>`;
   UI.markNow(); UI.upd(); UI.collectProg();
 };
 
@@ -27967,7 +28017,7 @@ const creature = m => { const r = Q.research(m), R = D.RESEARCH.ranks, seen = r.
     art: size => Q.monSprite(m, size, seen || sq ? '' : 'sil'), sub: m.hl ? (seen ? `Hunting ${m.hl} · ${fmt(r.kills)} caught${Q.huntLureLine && Q.huntLureLine(m.id) ? ' · ' + Q.huntLureLine(m.id) : ''}` : `Hunting ${m.hl}`) : seen ? `Level ${m.cl}${m.boss ? ' boss' : m.mini ? ' challenge' : ''} · ${fmt(r.kills)} defeated` : `${D.TOWN[m.town].name}`,
     ladder: R.map((x, i) => ({ name: x[1], text: x[2], at: r.T[i], done: r.rank > i })), unit: 'defeated', m, lvl: m.hl || m.cl || 0 }; };
 const material = (kind, x, sk, o = {}) => { const m = Q.mastInfo(kind, x.id), lvl = o.lvl != null ? o.lvl : x.lvl, open = ((o.open != null ? o.open : Q.lvl(sk) >= lvl) || m.n > 0) && (kind!=='recipe'||Q.recipeDiscovered(x)), itemId = o.itemId || (kind === 'recipe' ? Object.keys(x.out)[0] : x.item), it = D.ITEMS[itemId], need = kind==='recipe'&&Q.recipeDiscovery(x)?Q.recipeDiscovery(x).reason:o.need || `${D.SK[sk].name} ${lvl}`;
-  const art = size => { try { if (o.art) return `<span class="${open ? '' : 'blackout'}">${o.art(size)}</span>`; if (kind === 'wood' || kind === 'mine' || kind === 'thieve') return `<span class="${open ? '' : 'blackout'}">${Q.artImage(kind, x.id, size, open ? '' : 'sil', x.name)}</span>`; } catch (e) {} return `<span aria-hidden="${!open}" class="activity-item-art guide-item ${open ? '' : 'blackout'}" style="--art-size:${size >= 96 ? 64 : size >= 64 ? 48 : 32}px">${it ? Q.itemIco(it) : ico('book')}</span>`; };
+  const art = size => { try { if (o.art) return `<span class="${open ? '' : 'blackout'}">${o.art(size)}</span>`; if (NODE_SK[kind]) return `<span class="${open ? '' : 'blackout'}">${Q.artImage(kind, x.id, size, open ? '' : 'sil', x.name)}</span>`; } catch (e) {} return `<span aria-hidden="${!open}" class="activity-item-art guide-item ${open ? '' : 'blackout'}" style="--art-size:${size >= 96 ? 64 : size >= 64 ? 48 : 32}px">${it ? Q.itemIco(it) : ico('book')}</span>`; };
   return { key: x.id, kind, sk, name: open ? (o.name || x.name) : '???', known: m.n > 0, locked: !open, need, filled: m.stars, total: 5, n: m.n, pct: m.pct, left: m.next ? m.next - m.n : 0, art,
     sub: `${need}${m.n ? ` · ${fmt(m.n)} ${VERB[kind]}` : ''}`, itemId,
     ladder: Q.ENTRY_NAMES.map((nm, i) => ({ name: nm, text: Q.entryPerk(kind, i + 1), at: D.MASTERY_STEPS[i], done: m.stars > i })), unit: VERB[kind], lvl: +lvl || 0 }; };
@@ -31357,6 +31407,13 @@ A.treeUrl = id => A.url('tree2:' + id, () => A.treeSprite(id));
 A.rockUrl = id => A.url('rock2:' + id, () => A.rockSprite(id));
 /* fishing spots: pixel_runtime.js asks A.fishLarge under the key 'fishnode:<id>' */
 const baseFish = A.fishLarge; A.fishLarge = id => fishNode(id) || baseFish(id);
+A.fishPortrait = id => A.atScale(2, () => {
+  const fish = A.fishLarge(id);
+  if (!fish) return null;
+  const portrait = Spr(32, 32);
+  portrait.stamp(fish, 0, 8);
+  return portrait;
+});
 const basePlant = A.plantStage; A.plantStage = (stage, crop) => plantSprite(stage, crop) || basePlant(stage, crop);
 A.plantUrl = (stage, crop) => A.url('plant2:' + stage + ':' + crop, () => A.plantStage(stage, crop));
 const baseFurn = A.furnSprite; A.furnSprite = (id, ic) => furnitureSprite(id) || baseFurn(id, ic);
@@ -33615,7 +33672,7 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
     const big = size >= 128 ? (A.creatureBigViewUrl(k, view) || (A.creatureBigUrl ? A.creatureBigUrl(k) : null)) : null; if (big) return img(big, 64, 64, size, cls + ' px-big', alt || k);
     const u = A.creatureViewUrl(k, view) || (A.hasCreature(k) ? A.creatureUrl(k) : null); return u ? img(u, 32, 32, size, cls, alt || k) : ''; }
   if (kind === 'island') { const u = A.islandUrl && A.islandUrl(id); return u ? img(u, 32, 32, size, cls, alt || id) : ''; }
-  if (kind === 'fish') { const s = A.url('fishnode:' + id, () => A.fishLarge(id)); return s ? img(s, 32, 16, size, cls, alt || id) : ''; }
+  if (kind === 'fish') { const s = A.url('fishnode:' + id, () => A.fishPortrait(id)); return s ? img(s, 64, 64, size, cls, alt || id) : ''; }
   if (kind === 'wood' || kind === 'tree') return img(A.treeUrl(id), 32, 48, size * 1.1, cls, alt || id);
   if (kind === 'mine' || kind === 'rock') return img(A.rockUrl(id), 32, 32, size, cls, alt || id);
   if (kind === 'skill' && size >= 32 && A.emblemUrl && A.emblemUrl(id)) return img(A.emblemUrl(id), 32, 32, size, cls, alt || id);
@@ -33680,6 +33737,14 @@ Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null) => { if (!A.heroF
   if (view === 'front') return A.heroFineUrl(o);
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
   return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k); };
+/* Keep the side-on combat hero on a 64 × 64 source, with the 48 px body centred for the arm rig. */
+Q.heroBattleUrl = (look, walk = -1, blink = false) => {
+  const o = heroOpts(look);
+  const body = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, noArm: true };
+  if (walk >= 0) body.walk = walk;
+  if (blink) body.expr = 'blink';
+  return A.url('battle-hero:' + JSON.stringify(body), () => A.Spr(64, 64).stamp(A.heroSideFine(body), 8, 0));
+};
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);
   return A.heroSideUrl({ face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }); };
@@ -34905,7 +34970,7 @@ for(const [id,p]of Object.entries(D.PROJECTS)){
  add('restore_'+id,{title:p.name,town:p.town,project:id,eligible:()=>!!S().projects[id],frames:()=>[{speaker:'Narrator',shot:'wide',text:p.story},...(voice?[{speaker,shot:'wide',text:voice[1]}]:[]),{speaker:'Narrator',shot:'wide',text:p.reward}]});
 }
 /* The opening's last scene (js/intro.js, owner 28 Nov 2026): Wren meets the hero at the broken well. One reply, flavour
-   only, kept in S.choices.story_opening; the plain goal comes just before it. It moves on by itself inside the opening;
+   only, kept in S.choices.story_opening; the plain goal comes just before it. The decision waits for the player;
    after the opening it can be replayed from Story so far, and an unanswered reply can be given there. */
 add('opening_home',{title:'Home again',town:'willowbrook',cinematic:true,choiceKey:'story_opening',ask:'What do you say?',doneLabel:'Continue',eligible:()=>!!((Q.introLive&&Q.introLive())||(Q.introSeen&&Q.introSeen())),frames:()=>[
  {speaker:'Elder Wren',shot:'well',text:'There you are, pet. And in boots. I knew you’d read the whole letter.'},
@@ -34980,7 +35045,8 @@ function draw(){
  line.setAttribute('aria-label',all+(waiting?' Choose a response below.':' Press Enter to return to the game.'));
  root.querySelector('.story-response').innerHTML=c?`<small class="story-remembered">Your decision: ${esc(c.label)}${c.effect?' · '+esc(text(c.effect)):''}</small>`:'';
  root.querySelector('.story-options').innerHTML=(active.error?`<p class="story-error" role="alert">${esc(active.error)}</p>`:'')+(choices?`<div class="story-choices" role="group" aria-label="Your decision">${choices}</div>`:'');
- root.querySelector('.story-controls').innerHTML=waiting?`<button class="btn sm" data-do="storyskip">Decide later</button><small>Choose a response · your task keeps running</small>`:`<small>Your task keeps running</small><button class="btn primary" data-do="storynext">${esc(s.doneLabel||'Return to game')}</button>`;
+ const arrival=active.modal.classList.contains('op-arrival');
+ root.querySelector('.story-controls').innerHTML=waiting?`<button class="btn sm" data-do="storyskip">Decide later</button>${arrival?'':'<small>Choose a response · your task keeps running</small>'}`:`${arrival?'':'<small>Your task keeps running</small>'}<button class="btn primary" data-do="storynext">${esc(arrival?'Enter Willowbrook':s.doneLabel||'Return to game')}</button>`;
  const reduced=S().settings.reduceFx||matchMedia('(prefers-reduced-motion: reduce)').matches;
  person.getAnimations().forEach(a=>a.cancel());
  /* the lines arrive one after another, quickly; a decision's answer arrives alone */
@@ -34998,7 +35064,7 @@ Q.openStory=(id,opts={})=>{
  if(!Q.storyCinematic(s)){if(s.project){UI.restoredSite=s.project;UI.DO.openproject(s.project);}else if(s.type==='discovery')discovery0(s.source);else if(s.type==='quest')UI.openQuestChoice(s.source);else{UI.storyEntry=id;Q.go('journal');}return true;}
  if(s.type==='quest'&&Q.questState(D.QM[s.source])==='ready'&&UI.view!=='quests'){UI.questTab='active';UI.tab.questSelected=s.source;Q.go('quests');}
  Q.closeModal();if(pending===id)pending=null;const m=Q.modal({title:s.title,wide:true,body:'',actions:[]});m.classList.add('story-modal');m.dataset.story=id;
- if(opts.cls)m.classList.add(opts.cls);
+ if(opts.cls)m.classList.add(...opts.cls.split(' '));
  active={id,index:0,modal:m,onDone:opts.onDone||null,auto:opts.auto||null};draw();return true;
 };
 Object.assign(UI.DO,{
@@ -37463,8 +37529,8 @@ U.updateEncounter=()=>{
    on a busy frame the swing started after the redraw, so the blow and the "slain" flash landed on the new creature).
    The hold starts when the kill is announced (at most 1.1 s), then shortens to the death fade once the impact shows;
    fight timing is unchanged (the next creature is tracked first). */
-Q.on('slain',()=>{if(Q.sim.on||Q.forecasting||calm())return;const end=performance.now()+1100;U.deathHold=end;U.afterImpact(()=>{U.deathHold=Math.min(end,performance.now()+480);},Q.battleTiming?.impact||390);});
-Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text))&&!kind.includes('miss')&&!Q.sim.on&&!Q.forecasting&&!calm())U.impactUntil=performance.now()+Math.max(0,delay-180)+(Q.battleTiming?.impact||390);});
+Q.on('slain',()=>{if(Q.sim.on||Q.forecasting||calm()||Q.combatMotion?.controlsStage())return;const end=performance.now()+1100;U.deathHold=end;U.afterImpact(()=>{if(U.deathHold===end)U.deathHold=Math.min(end,performance.now()+480);},Q.battleTiming?.impact||390);});
+Q.on('splat',(side,text,kind,delay=0)=>{if(side==='foe'&&/^\d/.test(String(text))&&!kind.includes('miss')&&!Q.sim.on&&!Q.forecasting&&!calm())U.impactUntil=Math.max(U.impactUntil||0,performance.now()+Math.max(0,delay-180)+(Q.battleTiming?.impact||390));});
 for(const key of ['fhp','fhptxt']){const bind=U.B[key];U.B[key]=(e,...a)=>{if(performance.now()<(U.impactUntil||0)||U.impactFlights?.size)return;bind(e,...a);};}
 const render=U.render;
 U.render=(...args)=>{const result=render(...args);
@@ -37884,7 +37950,8 @@ A.openingSealHalf = side => memo('seal:' + side, () => { const { Spr } = TP(), s
 <script>
 /* Idlewick: the opening (owner, 28 Nov 2026: "this needs a complete redo ... it's not particularly immersive - use the
    new interactive characters, motions etc to make the opening scene far more immersive").
-   A short living scene, played once after the character is made, built from the game's own living systems:
+   The full Journal replay, built from the game's own living systems. New heroes read the letter before
+   creation, then play only the walk home and welcome:
    1 noon    Willowbrook from above as it was (js/town_scene.js), its townsfolk walking the streets
              (js/town_walkers.js), smoke, animals and the noon light (js/town_life.js); the bell swings in its belfry,
              drawn close up (js/opening_art.js) and rung with the town's own cast-bell voice (js/audio.js); everyone
@@ -37940,9 +38007,9 @@ const WORDS = {
 };
 const LETTER = name => [
   ['date', 'Willowbrook, early spring'],
-  ['dear', `Dear ${name},`],
+  ['dear', name ? `Dear ${name},` : 'Hello, pet.'],
   ['', 'The well is broken and someone has taken the bucket. Who steals a bucket? Goblins, apparently.'],
-  ['', 'Half the houses on the green are empty, and Mabel is feeding the rest of us out of sheer stubbornness.'],
+  ['', 'The noon bell is gone, too. Half the houses on the green are empty, and Mabel is feeding the rest of us out of sheer stubbornness.'],
   ['', 'I can’t pay much. There is a bed, a rod, an axe, and more work than one person ought to take on. I am told that is what friends are for.'],
   ['', 'You grew up here. Come home. Bring boots.'],
   ['sign', 'Wren'],
@@ -38199,12 +38266,17 @@ const openPrompt = () => { if (R.prompt || !R.room) return; const b = el('button
   if (R.box.phone) { b.style.left = Math.round(clamp(x, bw / 2 + 10, R.box.w - bw / 2 - 10)) + 'px'; b.style.top = Math.round(clamp(y - bh - 10, 10, R.box.h - bh - 10)) + 'px'; }
   else { b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px'; }
   R.prompt = b; if (R.still) b.classList.add('on'); else requestAnimationFrame(() => b.classList.add('on')); };
-const openLetter = () => { const name = (S().name || 'friend').trim() || 'friend', w = folk('Elder Wren'), box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
+const letterHtml = (name = '') => {
+  const w = folk('Elder Wren');
+  return `<div class="letter-head">${DQ.folkPortrait('Elder Wren', 64, 'letter-face')}<span><b>${esc(w ? w.n : 'Elder Wren')}</b><small>${esc(w ? w.role : 'Village elder')} · Willowbrook</small></span></div>`
+    + LETTER(name).map(([cls, t], i) => `<p class="op-l ${cls ? 'letter-' + cls : ''}" data-i="${i}">${esc(t)}</p>`).join('');
+};
+DQ.wrenLetterHtml = letterHtml;
+const openLetter = () => { const name = (S().name || 'friend').trim() || 'friend', box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
   const env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = env.getContext('2d'); x.clearRect(0, 0, 48, 46); const a = A().openingEnvelope && A().openingEnvelope('big', open); if (a) x.drawImage(a, 0, open ? 0 : 14); };
   draw(false); size(env, 48 * kB, 46 * kB); R.drawEnv = draw;
   const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s); if (a) c.getContext('2d').drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
-  const paper = el('div', 'letter-paper op-letter', `<div class="letter-head">${DQ.folkPortrait ? DQ.folkPortrait('Elder Wren', 64, 'letter-face') : ''}<span><b>${esc(w ? w.n : 'Elder Wren')}</b><small>${esc(w ? w.role : 'Village elder')} · ${esc(D.TOWN[TOWN] ? D.TOWN[TOWN].name : 'Willowbrook')}</small></span></div>`
-    + LETTER(name).map(([cls, t], i) => `<p class="op-l ${cls ? 'letter-' + cls : ''}" data-i="${i}">${esc(t)}</p>`).join(''));
+  const paper = el('div', 'letter-paper op-letter', letterHtml(name));
   paper.setAttribute('role', 'document'); paper.setAttribute('aria-label', 'Wren’s letter');
   box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env;
   if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); }
@@ -38215,7 +38287,7 @@ const showLine = i => { const p = R.paper && R.paper.querySelector(`.op-l[data-i
 /* home: they meet at the well, and talk */
 const meet = () => { if (!R || R.met != null) return; R.met = R.clock; if (R.hero) { R.hero.face = 1; R.hero.rest = 1e9; } if (R.wren) { R.wren.pose = null; R.wren.face = -1; } };
 const talk = () => { if (R.talked) return; R.talked = true; R.wait = true; say(null);
-  const ok = DQ.openStory && DQ.openStory('opening_home', { cls: 'op-talk', onDone: () => { if (R && !R.ended && R.beat && R.beat.id === 'home') R.next(); }, auto: { word: 220, decide: 9000 } });
+  const ok = DQ.openStory && DQ.openStory('opening_home', { cls: R.opts.arrival ? 'op-talk op-arrival' : 'op-talk', onDone: () => { if (R && !R.ended && R.beat && R.beat.id === 'home') R.next(); } });
   if (!ok) { R.wait = false; R.next(); } };
 
 /* the title moment */
@@ -38228,6 +38300,7 @@ const showTitle = () => { const t = el('div', 'op-title', `<div class="op-titlec
 /* ---------- playing it ---------- */
 const measure = () => { if (!R) return; R.box = { w: R.el.clientWidth || 1280, h: R.el.clientHeight || 720, phone: innerWidth <= 860 }; };
 DQ.playIntro = (opts = {}) => {
+  const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : BEATS;
   if (document.getElementById('intro')) return;
   const box = el('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The story so far');
   box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>Skip ›</button>`;
@@ -38238,7 +38311,7 @@ DQ.playIntro = (opts = {}) => {
   if (R.still) box.classList.add('op-still');
   measure();
   /* the beats in order; a beat with no length waits for its own end (the road's last step, the conversation, Begin) */
-  R.next = () => { if (R.ended) return; const prev = R.beat; if (prev && prev.leave) prev.leave(); R.bi++; R.bt = 0; R.wait = false; R.fired = new Set(); const b = BEATS[R.bi]; R.beat = b || null; if (!b) return finish(); R.reached.push(b.id); b.enter(); };
+  R.next = () => { if (R.ended) return; const prev = R.beat; if (prev && prev.leave) prev.leave(); R.bi++; R.bt = 0; R.wait = false; R.fired = new Set(); const b = beats[R.bi]; R.beat = b || null; if (!b) return finish(); R.reached.push(b.id); b.enter(); };
   const step = dt => { if (!R || R.ended) return false; R.clock += dt; const b = R.beat; if (!b) return;
     if (!R.wait) R.bt += dt;
     for (let i = 0; i < b.cues.length; i++) { if (R.fired.has(i) || R.bt < b.cues[i][0]) continue; R.fired.add(i); try { b.cues[i][1](); } catch (e) { console.error('opening', e); } if (R.beat !== b || R.ended) return; }
@@ -38290,8 +38363,9 @@ DQ.introJump = (id, at = 0) => { if (!R) return false; let n = 0; while (R && !R
 DQ.INTRO_BEATS = BEATS.map(b => b.id);
 
 /* a new hero sees it once; automated browsers skip it unless a test asks (localStorage idlewick.intro = 1) */
-DQ.introWanted = () => {
-  if (DQ.introSeen() || (S().settings && S().settings.storyScenes === false)) return false;
+DQ.introWanted = ({ letter = false } = {}) => {
+  if (!letter && DQ.introSeen()) return false;
+  if (S().settings?.storyScenes === false) return letter;
   let forced = false; try { forced = localStorage.getItem('idlewick.intro') === '1'; } catch (e) {}
   return forced || !navigator.webdriver;
 };
@@ -38889,7 +38963,7 @@ const R = () => DQ.workRig;
    current, so a frame never searches the whole page (27 Nov 2026: that search was the biggest per-frame cost in a fight) */
 let viewEl = null, stages = null;
 const findStage = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; stages = v ? v.getElementsByClassName('activity-stage') : null; }
-  if (stages) for (const s of stages) if (s.classList.contains('working')) return s; return null; };
+  if (stages) for (const s of stages) if (s.classList.contains('working') && s.querySelector('.activity-scene')?.clientHeight) return s; return null; };
 /* the cycle: beat work divides the action into whole swings of about spec.beatMs; action work is one cycle */
 DQ.workCycle = (act, spec, now = Date.now()) => {
   const dur = act.dur, beats = spec.mode === 'action' ? 1 : Math.max(1, Math.round(dur / (spec.beatMs || 1200))), beat = dur / beats;
@@ -38923,12 +38997,23 @@ const loop = () => {
   r.t = c.t; r.cycleKey = r.swing; rig.live = r;
   /* the strikes this frame crosses; on a slow frame that skipped past one, the strike frame itself is shown with its
      sound (never a sound over the follow-through) */
-  const hits = []; (spec.beats || []).forEach((b, j) => { const n = Math.floor(c.elapsed / c.beat - b.at); if (n !== r.last[j]) { if (n >= 0) hits.push(b); r.last[j] = n; } });
-  const frame = rig.show(r, hits.length && rig.freeze == null ? hits[hits.length - 1].at : c.t);
+  let strike = null, latest = -1;
+  for (const [j, b] of (spec.beats || []).entries()) {
+    const n = Math.floor(c.elapsed / c.beat - b.at);
+    if (n === r.last[j]) continue;
+    r.last[j] = n;
+    if (n >= 0 && n + b.at >= latest) { latest = n + b.at; strike = b; }
+  }
+  const frame = rig.show(r, strike && rig.freeze == null ? strike.at : c.t);
   if (spec.heat) rig.heat(r, c.elapsed / act.dur);
-  /* each sound plays as its own frame appears (the frame is already on screen: show() ran first) */
+  /* A late frame can show only one contact. Skip earlier crossed sounds rather than play them over the wrong pose. */
   DQ.strikeLive = (spec.beats || []).some(b => b.sfx) ? (TASK_SOUND[act.kind] || (spec.beats.find(b => b.replaces) || {}).replaces || spec.beats[0].sfx) : null;
-  for (const b of hits) { r.lastStrike = { sfx: b.sfx, frame, want: rig.frameOf(b.at), at: performance.now() }; if (b.sfx && DQ.sfxStrike) DQ.sfxStrike(b.sfx); if (b.fx) rig.burst(r, b.fx); if (DQ.workScenes) DQ.workScenes.strike(r, b); /* the mark it leaves (js/work_scenes.js) */ }
+  if (strike) {
+    r.lastStrike = { sfx: strike.sfx, frame, want: rig.frameOf(strike.at), at: performance.now() };
+    if (strike.sfx && DQ.sfxStrike) DQ.sfxStrike(strike.sfx);
+    if (strike.fx) rig.burst(r, strike.fx);
+    if (DQ.workScenes) DQ.workScenes.strike(r, strike);
+  }
 };
 DQ.frame.add(loop); /* the shared animation clock (util.js) */
 })();
@@ -42140,7 +42225,7 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
 const Q = window.DQ, UI = Q.ui;
 const SIZE = {
   wood: { flax: 1, hazel: 1, elder: 1, _: 2, w: 32, h: 48 },
-  fish: { shrimp: 2, minnow: 2, pike: 4, catfish: 4, monkfish: 4, anglerfish: 4, tuna: 4, swordfish: 4, shark: 4, basaltjaw: 4, stormray: 4, bogray: 4, voideel: 4, skyfin: 4, _: 3, w: 32, h: 16 },
+  fish: { pike: 2, catfish: 2, monkfish: 2, anglerfish: 2, tuna: 2, swordfish: 2, shark: 2, basaltjaw: 2, stormray: 2, bogray: 2, voideel: 2, skyfin: 2, _: 1, w: 64, h: 64 },
   mine: { _: 2, w: 32, h: 32 }, thieve: { _: 2, w: 32, h: 32 } };
 Q.cardScale = (kind, id) => { const t = SIZE[kind]; return t ? (t[id] || t._) : 0; };
 const apply = () => { document.querySelectorAll('#view .activity-choices .illustrated-card[data-a]').forEach(card => { const kind = card.dataset.a, t = SIZE[kind]; if (!t || card.dataset.scaled) return;
@@ -42338,7 +42423,7 @@ const place = dd => { const btn = dd.querySelector('.lw-dd-btn'), list = dd.quer
 const close = (focusBtn) => { const dd = UI.ddOpen && document.querySelector(`.lw-dropdown[data-dd="${CSS.escape(UI.ddOpen)}"]`); UI.ddOpen = null; if (!dd) return;
   const list = dd.querySelector('.lw-dd-list'); list.hidden = true; dd.classList.remove('open'); const btn = dd.querySelector('.lw-dd-btn'); btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus({ preventScroll: true }); };
 const open = (dd, focusSel) => { if (UI.ddOpen && UI.ddOpen !== dd.dataset.dd) close(); UI.ddOpen = dd.dataset.dd; const list = dd.querySelector('.lw-dd-list'); list.hidden = false; dd.classList.add('open');
-  dd.querySelector('.lw-dd-btn').setAttribute('aria-expanded', 'true'); place(dd); if (focusSel) (list.querySelector('.lw-dd-opt.on') || list.querySelector('.lw-dd-opt:not(.locked)'))?.focus({ preventScroll: true }); };
+  dd.querySelector('.lw-dd-btn').setAttribute('aria-expanded', 'true'); DQ.hideTip?.(); place(dd); if (focusSel) (list.querySelector('.lw-dd-opt.on') || list.querySelector('.lw-dd-opt:not(.locked)'))?.focus({ preventScroll: true }); };
 const choose = (dd, li) => { if (!li || li.classList.contains('locked')) return; const v = li.dataset.value, fn = UI.DO && UI.DO[dd.dataset.doAct]; close(true); if (fn) fn(dd.dataset.actA, v); };
 document.addEventListener('click', e => { const t = e.target; if (!t.closest) return;
   const btn = t.closest('.lw-dd-btn'), li = t.closest('.lw-dd-opt'), dd = t.closest('.lw-dropdown');
@@ -43143,7 +43228,19 @@ const methodStat = (sk, m) => { if (m.id === 'standard') return 'The usual way';
   const cost = [[m.risk ? 1 : 0, 'may give way'], [m.speed < 0 ? -m.speed * 2 : 0, 'slower'], [m.xp < 1 ? (1 - m.xp) * 2 : 0, 'less XP'], [m.rare < 1 ? (1 - m.rare) : 0, MAKERS_SET.has(sk) ? 'fewer masterworks' : 'fewer rare finds']].sort((x, y) => y[0] - x[0])[0];
   return [gain[0] > 0 ? gain[1] : '', cost[0] > 0 ? cost[1] : ''].filter(Boolean).join(', '); };
 const methodTip = (sk, m) => m.id === 'standard' ? 'The usual way' : `${m.name}: ${DQ.depthMethodWords(sk, m).join(', ')}${m.scope ? (m.scope === 'drill' ? ' (practice yard)' : ' (Alchemy)') : ''}. ${m.note}`;
-const methodIcon = m => { if (m.id === 'standard') return 'check'; const best = [[m.rare - 1, 'gem'], [(m.xp - 1) * 2, 'star'], [m.dbl * 3, 'bag'], [m.speed * 2, 'clock']].sort((x, y) => y[0] - x[0])[0]; return best[1]; };
+const METHOD_ART = {
+  nets: 'fish', harpoon: 'ranged', coppice: 'woodcutting', oldgrowth: 'woodcutting',
+  prospect: 'lens', shoring: 'shield', blasting: 'flame', gloves: 'glove',
+  distraction: 'coin', disguise: 'cloak', rotation: 'farming', cloches: 'plant',
+  fresh: 'paw', old: 'clock', blind: 'hunting', simmer: 'cooking', preserve: 'jar',
+  temper: 'hammer', batch: 'smithing', quench: 'water', careful: 'crafting', quick: 'clock',
+  sets: 'crafting', seasoned: 'woodcutting', rough: 'carpentry', jigs: 'tool',
+  cold: 'snow', decoct: 'bottle', distil: 'herbalism', slow_ink: 'book', runeburn: 'rune',
+  close: 'lens', skim: 'clock', crossref: 'book', cargo: 'chest', trawl: 'fish', stars: 'star',
+  digs: 'mining', paths: 'pin', carto: 'map', gentle: 'heart', coax: 'paw', footwork: 'boot',
+  heavy: 'hammer', quick_nock: 'ranged', long_draw: 'bow', careful_alch: 'bottle', quick_alch: 'clock'
+};
+const methodIcon = m => m.id === 'standard' ? ico('check') : DQ.artImage('icon', METHOD_ART[m.id], 16) || ico('crafting');
 /* the next step a skill will open, for its dim slot */
 const nextStep = sk => { const L = lvl(sk); return (D.DEPTH[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
 const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
@@ -43154,8 +43251,8 @@ const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return '
   /* the farm's method is a secondary choice beside its fields, so it always takes the dropdown */
   /* one labelled dropdown per choice category with several options (owner, 29 Nov 2026), in every skill alike */
   if (list.length > 1 && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'Method', value: cur.id, act: { do: 'depthmethod', a: sk },
-    options: [...list.map(m => ({ value: m.id, label: m.name, icon: ico(methodIcon(m)), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
-  const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${ico(methodIcon(m))}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
+    options: [...list.map(m => ({ value: m.id, label: m.name, icon: methodIcon(m), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
+  const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${methodIcon(m)}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
   const lock = soon ? `<button class="btn sm dp-m dp-soon" disabled data-tip="${esc(lockTip(sk, soon))}" aria-label="A new way to work at level ${soon.lvl}">${ico('lock')}<span><b>Lv ${soon.lvl}</b></span></button>` : '';
   return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}${lock}</div>`; };
 /* weather and hour pictures, drawn in code (16 x 16) */
@@ -43220,7 +43317,7 @@ const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHt
 /* Cooking's seasoning: its own choice, separate from the method */
 const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
   return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: cur.id, act: { do: 'depthseason', a: 'cooking' },
-    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: ico(x.id === 'herbs' ? 'heart' : x.id === 'pepper' ? 'star' : 'food'), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: no seasoning' })) })}</div>`; };
+    options: D.DEPTH_SEASONING.filter(x => seasoningOpen(x.id)).map(x => ({ value: x.id, label: x.name, icon: DQ.artImage('icon', 'season_' + (x.id === 'plain' ? 'salt' : x.id), 16), note: x.note, tip: x.id === 'herbs' ? 'Herbs: the food you eat heals 3% more; cooking is 10% slower' : x.id === 'pepper' ? 'Pepper: Cooking XP +8%; burns 3% more often' : 'Plain: salt only, with standard Cooking XP and burn chance' })) })}</div>`; };
 /* Farming's compost: a button with what it uses, and the soil shown on each plot */
 const compostHtml = sk => { if (sk !== 'farming' || !DQ.skillUnlocked('farming')) return ''; const cost = DQ.depthCompostCost(), full = ((S().farm || {}).plots || []).every((p, i) => soilOf(i) >= soilLimit());
   return `<button class="btn sm dp-compost" data-dpk="soil" data-do="depthcompost" ${cost && !full ? '' : 'disabled'} data-tip="text:${esc(full ? 'Every plot’s soil is as rich as it gets.' : cost ? `Dig compost into your poorest plot (uses ${cost.old_bone ? 'an old bone' : 'two burnt dishes'}). Rich soil gives extra crops at harvest.` : 'Compost needs two burnt dishes or an old bone.')}">${condImg('soil')}<span><b>Compost</b><small>${fmt(DQ.have('burnt'))} burnt · ${fmt(DQ.have('old_bone'))} bones</small></span></button>`; };
@@ -45525,15 +45622,16 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
-const bodyUrl = P => { const look = S().look; if (P.step >= 0 && Q.heroStrideUrl) return Q.heroStrideUrl(look, P.step);
-  const posture = P.crouch >= 2 ? 'kneel' : P.crouch >= 1 ? 'crouch' : 'stand'; return Q.heroFrameUrl(look, P.blink ? 'blink' : null, posture); };
+const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink);
+const HERO_DETAIL = 2;
+
 const comps = new Map(); let scratch = null;
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
   const q = (v, s) => Math.round(v / s);
   const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
-  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.Spr, ramp = A.ramp, look = lookFor(S().look);
+  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.detailSpr, ramp = A.ramp, look = lookFor(S().look);
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
   if (W.move === 'bow') {
@@ -45559,9 +45657,14 @@ const composite = (P, W) => {
   }
   if (W.move === 'staff' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
   if (W.move === 'bow' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.hx - 1, P.hy - 2], 3, 2, ramp(it.col || '#c08a4a')); }
-  if (!scratch) { scratch = document.createElement('canvas'); scratch.width = RW; scratch.height = RH; }
-  const x = scratch.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, RW, RH); x.drawImage(A.toCanvas(g.back.spr), 0, 0); x.drawImage(body, OX, OY); x.drawImage(A.toCanvas(g.front.spr), 0, 0);
-  c = fromCanvas(scratch); c.bb = { x0: OX + BODY_BACK, y0: OY, x1: OX + BODY_FRONT, y1: OY + 31 }; c.key = key;
+  if (!scratch) { scratch = document.createElement('canvas'); scratch.width = RW * HERO_DETAIL; scratch.height = RH * HERO_DETAIL; }
+  const x = scratch.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = false;
+  x.clearRect(0, 0, scratch.width, scratch.height);
+  x.drawImage(A.toCanvas(g.back.spr.big), 0, 0);
+  x.drawImage(body, OX * HERO_DETAIL - 8, (OY + dy) * HERO_DETAIL, 64, 64 - dy * HERO_DETAIL);
+  x.drawImage(A.toCanvas(g.front.spr.big), 0, 0);
+  c = fromCanvas(scratch); c.bb = { x0: (OX + BODY_BACK) * HERO_DETAIL, y0: OY * HERO_DETAIL, x1: (OX + BODY_FRONT) * HERO_DETAIL, y1: (OY + 32) * HERO_DETAIL - 1 }; c.key = key;
   if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
 };
 /* where the weapon is in the hero's body coordinates (the arrow's nock, the staff's head) */
@@ -45618,10 +45721,10 @@ const step = (f, now) => {
 /* the stage inside #view, from a live list the browser keeps current: a frame never searches the page */
 let viewEl = null, arenas = null;
 const arenaEl = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; arenas = v ? v.getElementsByClassName('encounter-arena') : null; } return (arenas && arenas[0]) || null; };
-const kOf = arena => Math.max(1, Math.round(parseFloat(getComputedStyle(arena).getPropertyValue('--k')) || 0) || (innerWidth <= 860 ? 3 : 5));
+const kOf = arena => Math.max(2, 2 * Math.round((parseFloat(getComputedStyle(arena).getPropertyValue('--k')) || 4) / 2));
 const setVars = (el, o) => { for (const k in o) el.style.setProperty('--cm-' + k, o[k]); };
-const heroHtml = () => { const look = S().look, base = Q.heroFrameUrl ? Q.heroFrameUrl(look, null, 'stand') : '';
-  return `<span class="px-hero cm-fighter cm-hero" role="img" aria-label="Your equipped hero" data-move="${CM.heroMove((S().equip || {}).weapon)}"><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" width="${RW}" height="${RH}" aria-hidden="true"></canvas><img class="pxa cm-fallback" src="${base}" width="24" height="32" alt="" draggable="false"></span></span>`; };
+const heroHtml = () => { const base = bodyUrl({});
+  return `<span class="px-hero cm-fighter cm-hero" role="img" aria-label="Your equipped hero" data-move="${CM.heroMove((S().equip || {}).weapon)}"><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" width="${RW}" height="${RH}" aria-hidden="true"></canvas><img class="pxa cm-fallback" src="${base}" width="64" height="64" alt="" draggable="false"></span></span>`; };
 const foeHtml = (m, known = true) => { const a = CM.archetypeOf(m, D), url = foeUrl(m.id), nm = known ? m.name : 'Unknown creature';
   return `<span class="px-foe cm-fighter cm-foe" role="img" aria-label="${Q.esc(nm)} ready for battle" data-creature="${m.id}" data-arch="${a.arch}" data-tier="${a.tier}"${known ? '' : ' data-sil="1"'}><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" aria-hidden="true"></canvas><img class="pxa cm-fallback ${known ? '' : 'sil'}" src="${url}" alt="${Q.esc(nm)}" draggable="false"></span></span>`; };
 Q.battleHero = heroHtml; Q.battleFoe = foeHtml;
@@ -45633,7 +45736,7 @@ const setupOut = (f, cw, ch, ox, oy, mirror) => { const cv = f.el.querySelector(
 const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena); f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
   el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
   setVars(el, { k: f.k, w: 24, h: 32, l: -OX, b: -(RH - OY - 32), cw: RW, ch: RH, sw: 15, sl: BODY_BACK - 1 });
-  setupOut(f, RW, RH, 0, 0, false); f.ready = true; M.relayout = true; };
+  setupOut(f, RW * HERO_DETAIL, RH * HERO_DETAIL, 0, 0, false); f.ready = true; M.relayout = true; };
 const bindFoe = (el, arena) => {
   const f = F.foe, id = el.dataset.creature, m = D.MON[id]; f.el = el; f.arena = arena;
   if (f.id !== id) { /* a new creature: its own body, size and timings */
@@ -45694,7 +45797,7 @@ const kq = (P, n, s) => Math.round((P[n] || 0) / s);
 const drawHero = (f, P) => { const comp = composite(P, f.W); if (!comp || !f.out) return;
   const key = comp.key + '#' + kq(P, 'lean', .5) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'rot', 3) + ',' + kq(P, 'flash', .15) + ',' + kq(P, 'tint', .15);
   if (key === f.key) return; f.key = key; M.stats.draws++;
-  render(comp, { lean: P.lean, sx: 1, sy: P.sy || 1, rot: P.rot, piv: -1, flash: P.flash, tint: P.tint }, f.out, { rigid: true, tintCol: [200, 40, 44], pivBack: OX + 7 });
+  render(comp, { lean: P.lean * HERO_DETAIL, sx: 1, sy: P.sy || 1, rot: P.rot, piv: -1, flash: P.flash, tint: P.tint }, f.out, { rigid: true, tintCol: [200, 40, 44], pivBack: (OX + 7) * HERO_DETAIL });
   f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
 const drawFoe = (f, P) => { if (!f.src || !f.out) return;
   const key = ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing', 'kneel'].map(n => kq(P, n, .5)).join(',') + '|' + kq(P, 'sx', .02) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'arm', 2) + ',' + kq(P, 'rot', 2) + ',' + (P.piv || 0) + ',' + (P.flip > .5 ? 1 : 0) + ',' + kq(P, 'alpha', .05) + ',' + kq(P, 'flash', .12) + ',' + kq(P, 'tint', .05) + ',' + kq(P, 'dissolve', .015) + ',' + kq(P, 'scatter', .015) + (f.sil ? 's' : '');
@@ -45764,8 +45867,8 @@ const heroAttack = (p, t0, w) => {
   UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
   if (mv === 'bow' || mv === 'staff') {
     expect(mv === 'bow' ? 'bow' : 'cast', t0 + H.release * 1000);
-    later(t0 + H.release * 1000, () => { const P = h.last || CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
-      shoot(mv === 'bow' ? 'arrow' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), pnow(), imp, spellCol()); });
+    later(t0 + H.release * 1000, () => { const P = CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
+      shoot(mv === 'bow' ? 'arrow' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), t0 + H.release * 1000, imp, spellCol()); });
   } else { expect(p.hit ? 'hit' : 'miss', imp); quietSfx('swish', t0 + H.strike[0] * 1000); }
   /* the creature answers when the blow arrives: hit, it flinches by the blow's weight; missed, it dodges or blocks */
   if (p.hit) { later(imp, () => { const c = foeChest(); if (c) burst(...toFx(c[0], c[1]), mv === 'staff' ? [spellCol(), '#ffffff'] : ['#fff2c0', '#f4c060', '#ffffff'], w >= 2 ? 9 : 6, { speed: w >= 2 ? 60 : 44, dir: Math.PI * .15, spread: 2.4 }); });
@@ -45795,7 +45898,7 @@ Q.on('splat', (side, text, kind = '', delay = 0) => {
 /* the killing blow: the creature dies when it visibly lands; the stage holds the next creature back while it does */
 Q.on('slain', () => {
   if (!live() || !ensure() || !F.foe.el) return;
-  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact > n - 1500 ? M.lastHeroImpact : n), tm = f.times || CM.timesOf(f.arch, f.tier);
+  const f = F.foe, n = pnow(), when = Math.max(n, M.lastHeroImpact, UI.impactUntil || 0), tm = f.times || CM.timesOf(f.arch, f.tier);
   f.queue = f.queue.filter(q => q.at < when - 1); schedule(f, 'death', when, { revive: true, blend: 0 });
   f.deadUntil = when + CM.holdFor(f.tier, tm) * 1000; f.diedAt = when;
   UI.deathHold = Math.max(UI.deathHold || 0, f.deadUntil);
@@ -45888,6 +45991,7 @@ M.show = (role, state, t, o) => { M.freeze = M.freeze || {}; M.freeze[role] = { 
 M.release = () => { M.freeze = null; M.dirty = true; wake(); };
 M.poseNow = role => { const f = F[role]; return f && f.last ? Object.assign({ state: f.cur.state, key: f.key }, f.last) : null; };
 M.state = role => F[role] && F[role].cur.state;
+M.controlsStage = () => live() && !!F.foe.el?.isConnected;
 M.fxLive = () => ({ parts: fx.parts.length, shots: fx.shots.map(x => x.kind) });
 /* the creature on the stage, as a test or a screenshot can wait on it: which one, what it is doing, and whether it can be
    seen (drawn, not dying, not faded out, not hidden by the stage) */
@@ -47401,71 +47505,139 @@ function showTitle() {
   const go = () => { DQ.audioInit(); DQ.musicMode('title'); DQ.musicStart(); };
   $('#t-mute').onclick = () => { go(); DQ.setMuted(!DQ.S.settings.muted); $('#t-mute').innerHTML = ico(DQ.S.settings.muted ? 'mute' : 'sound'); };
   if (has) { $('#t-cont').onclick = () => { go(); start(false); }; $('#t-cont').focus(); }
-  $('#t-new').onclick = () => { go(); DQ.sfx('click'); create(); };
+  $('#t-new').onclick = () => { go(); DQ.sfx('click'); if (DQ.introWanted({ letter: true })) readWrenLetter(create); else create(); };
   if (!has) $('#t-new').focus({ preventScroll: true, focusVisible: false });
 }
 
-/* Hero creation (20 Nov 2026, the owner's chosen "road home" + "letter" concept): three short steps with the town
-   drifting closer behind the card. 1 Who's coming home: name and look (Surprise me; Quick start begins at once).
-   2 Write back to Wren: what you've been doing since you left picks the starting weapon, and the real starter pack
-   is shown underneath. 3 Wren at the gate greets you by name and weapon, then the opening story plays.
-   #cr-go always means "begin now" (Quick start on step 1, Begin on step 3); no class lock, the kits are unchanged. */
-const BACKSTORY = {
-  sword: { title: 'Guarding turnips', text: 'at a warehouse in Ironpeak. Not one went missing.', bring: 'sword', greet: n => `${n}! Look at you. Is that a sword? Good. The goblins have been very rude about the well.`, pack: 'a bronze sword' },
-  bow: { title: 'Shooting pigeons', text: 'off the mill roof, a penny each. The miller still owes me.', bring: 'bow', greet: n => `${n}! You brought a bow. Lovely. Please don’t shoot the ducks, they’re Orrin’s.`, pack: 'a bow and 300 arrows' },
-  staff: { title: 'Helping a wizard', text: 'who mostly did people’s taxes. I can do a spark. And sums.', bring: 'staff', greet: n => `${n}! A staff. Can it fix a well? No? Well. It’s a nice stick.`, pack: 'a staff and 300 runes' }
+/* The letter opens before there is a new hero or a new save. */
+function readWrenLetter(reply, back = showTitle) {
+  const title = $('#title'), menu = $('#tmenu'), still = DQ.S.settings.storyScenes === false || DQ.S.settings.reduceFx || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const art = DQ.pixelArt;
+  menu.className = 'tmenu wren-incoming' + (still ? ' still' : '');
+  menu.innerHTML = `<div class="wren-silhouette" aria-hidden="true">
+      <img class="pxa profile" src="${art.heroSideUrl({})}" alt=""><img class="pxa front" src="${art.heroUrl({})}" alt="">
+    </div>
+    <article class="letter-paper" aria-label="Wren’s letter">${DQ.wrenLetterHtml()}</article>
+    <div class="cr-act"><button type="button" class="tbtn" id="letter-back"><span>Back</span></button>
+      <button type="button" class="tbtn" id="letter-skip" ${still ? 'hidden' : ''}><span>Skip scene</span></button>
+      <button type="button" class="tbtn primary" id="letter-reply"><span>Write back</span></button></div>`;
+  const leave = next => { menu.className = 'tmenu'; menu.onclick = null; menu.onkeydown = null; title.scrollTop = 0; next(); };
+  menu.onclick = e => {
+    const id = e.target.closest('button')?.id;
+    if (id === 'letter-back') leave(back);
+    if (id === 'letter-reply') leave(reply);
+    if (id === 'letter-skip') { menu.classList.add('still'); $('#letter-skip').hidden = true; $('#letter-reply').focus(); }
+  };
+  menu.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); leave(back); } };
+  $('#letter-reply').focus({ preventScroll: true, focusVisible: false });
+}
+
+const LOOK_NAMES = {
+  hair: ['Dark brown', 'Chestnut', 'Blond', 'Copper', 'Silver'],
+  tunic: ['Blue', 'Red', 'Green', 'Purple', 'Ochre', 'Slate']
 };
+const PACK_STORY = { sword: 'a bronze sword', bow: 'a bow and 300 arrows', staff: 'a staff and 300 runes' };
 const NAMES = ['Tamsin', 'Hob', 'Bryn', 'Odo', 'Petra', 'Wil', 'Mags', 'Cuthbert', 'Nell', 'Alder', 'Rook', 'Fen', 'Ottilie', 'Barnaby'];
 function create() {
-  const look = { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' }, keep = DQ.S.settings;
   const previous = DQ.S, pick = list => list[Math.floor(Math.random() * list.length)];
-  let starter = 'sword', step = 0, seen = 0, name = '';
-  DQ.S = DQ.newState('', look); DQ.S.settings = keep; DQ.applyTheme();
-  const heroName = () => name.trim().slice(0, 20) || 'Adventurer';
+  const look = { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' };
+  let starter = 'sword', name = '';
+  DQ.S = DQ.newState('', look);
+  DQ.S.settings = { ...previous.settings };
+  const menu = $('#tmenu');
   const kit = () => D.STARTER_KITS[starter];
-  const preview = () => { DQ.S.equip.weapon = kit().weapon; DQ.S.look = look; return `<img class="pxa" src="${DQ.heroFigureUrl(look)}" width="96" height="128" alt="Your hero with a ${kit().label.toLowerCase()}">`; };
-  const sw = k => D.LOOKS[k].map((c, i) => `<button type="button" class="swatch ${look[k] === c ? 'on' : ''}" data-k="${k}" data-c="${c}" style="background:${c}" aria-label="${k} ${i + 1}" aria-pressed="${look[k] === c}"></button>`).join('');
-  const faceRow = () => DQ.HERO_FACES && DQ.pixelArt ? `<div><span class="k">Face</span><div class="sws faces">${DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-pressed="${look.face === f}"><img class="pxa" src="${DQ.heroBustUrl(Object.assign({}, look, { face: f }))}" width="32" height="32" alt=""></button>`).join('')}</div></div>` : '';
-  const item = (id, n, label, mark) => `<div class="cr-slot ${mark ? 'new' : ''}">${DQ.itemIco(D.ITEMS[id])}<span>${esc(label)}${n > 1 ? ` ×${n}` : ''}</span></div>`;
-  const pack = () => { const k = kit(); return `<div class="cr-pack" aria-label="Your starting pack">${item(k.weapon, 1, D.ITEMS[k.weapon].name, 1)}${k.ammo ? item(k.ammo, k.quantity, 'Arrows', 1) : ''}${k.runes ? item('rune', k.runes, 'Runes', 1) : ''}${item('bread', 5, 'Bread')}<div class="cr-slot">${ico('coin')}<span>25 coins</span></div></div>`; };
-  const steps = ['Who’s coming home', 'Write to Wren', 'Wren at the gate'];
-  const bar = () => `<ol class="cr-steps">${steps.map((t, i) => `<li><button type="button" class="${i === step ? 'on' : ''} ${i < step ? 'done' : ''}" data-step="${i}" ${i > seen ? 'disabled' : ''} aria-current="${i === step ? 'step' : 'false'}"><b>${i + 1}</b><span>${t}</span></button></li>`).join('')}</ol>`;
-  const wren = DQ.folkOf && (DQ.folkOf('Elder Wren') || DQ.folkOf('Wren'));
-  const bodies = [
-    () => `<label><span class="k">Hero name</span><input id="crname" maxlength="20" placeholder="Adventurer" autocomplete="off" value="${esc(name)}"></label>
-      <div><span class="k">Skin</span><div class="sws">${sw('skin')}</div></div><div><span class="k">Hair</span><div class="sws">${sw('hair')}</div></div><div><span class="k">Tunic</span><div class="sws">${sw('tunic')}</div></div>${faceRow()}
-      <div class="cr-row"><button type="button" class="tbtn" id="cr-dice"><span>Surprise me</span></button><button type="button" class="tbtn" id="cr-go"><span>Quick start</span></button></div>
-      <div class="cr-act"><button type="button" class="tbtn" id="cr-back"><span>Back</span></button><button type="button" class="tbtn primary" id="cr-next"><span>Write to Wren</span></button></div>`,
-    () => `<div class="cr-letter"><p class="date">On the road home, early spring</p><p>Dear Wren,</p><p>It’s <b class="blank">${esc(heroName())}</b>. Yes, I remember the well. I’ll be home by Thursday.</p><p>Since I left, I’ve been</p>
-      <div class="cr-kit-options" role="group" aria-label="What you have been doing, which sets your starting weapon">${Object.entries(BACKSTORY).map(([id, b]) => `<button type="button" class="btn ${id === starter ? 'on' : ''}" data-kit="${id}" aria-pressed="${id === starter}">${DQ.itemIco(D.ITEMS[D.STARTER_KITS[id].weapon])}<b>${b.title}</b><small>${b.text}</small></button>`).join('')}</div>
-      <p>so I’m bringing my <b class="blank">${BACKSTORY[starter].bring}</b>. Put the kettle on.</p></div>
-      <div><span class="k">Your pack</span>${pack()}<p class="cr-note">${starter === 'staff' ? 'Spark is ready to cast; each cast uses a rune.' : starter === 'bow' ? 'Arrows are equipped. Any shop sells more.' : 'No ammunition needed.'} You can change weapon any time.</p></div>
-      <div class="cr-act"><button type="button" class="tbtn" id="cr-prev"><span>Back</span></button><button type="button" class="tbtn primary" id="cr-next"><span>Walk to the gate</span></button></div>`,
-    () => `<div class="cr-greet">${wren ? `<img class="pxa" src="${DQ.folkUrl(wren)}" width="96" height="96" alt="Wren">` : ''}<div><span class="k">Wren</span><p>“${esc(BACKSTORY[starter].greet(heroName()))}”</p><p class="cr-note">“Your old room’s made up. Mind the third stair.”</p></div></div>
-      <div class="cr-act"><button type="button" class="tbtn" id="cr-prev"><span>Back</span></button><button type="button" class="tbtn primary" id="cr-go"><span>Begin</span></button></div>`
-  ];
+  const portrait = () => {
+    DQ.S.equip.weapon = kit().weapon;
+    return `<img class="pxa" src="${DQ.heroFineUrl(look)}" width="96" height="128" alt="Your hero with a ${kit().label.toLowerCase()}">`;
+  };
+  const palette = key => `<select id="cr-${key}" aria-label="${key === 'hair' ? 'Hair colour' : 'Tunic colour'}">${D.LOOKS[key].map((c, i) => `<option value="${c}" ${look[key] === c ? 'selected' : ''}>${LOOK_NAMES[key][i]}</option>`).join('')}</select>`;
+  const faces = () => DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-pressed="${look.face === f}"><img class="pxa" src="${DQ.heroBustUrl({ ...look, face: f })}" width="32" height="32" alt=""></button>`).join('');
+  const item = (id, label, quantity = 1) => `<span class="cr-slot">${DQ.itemIco(D.ITEMS[id])}<span>${esc(label)}${quantity > 1 ? ` ×${quantity}` : ''}</span></span>`;
+  const renderKit = () => {
+    const k = kit();
+    $('#crp').innerHTML = portrait();
+    $('#cr-pack').innerHTML = item(k.weapon, D.ITEMS[k.weapon].name) + (k.ammo ? item(k.ammo, 'Arrows', k.quantity) : '') + (k.runes ? item('rune', 'Runes', k.runes) : '') + item('bread', 'Bread', 5) + `<span class="cr-slot">${ico('coin')}<span>25 coins</span></span>`;
+    $('#cr-note').textContent = (k.ammo ? 'Arrows are already equipped. ' : k.runes ? 'Spark is ready. Each cast uses a rune. ' : '') + 'You can change weapons later.';
+  };
   const draw = () => {
-    seen = Math.max(seen, step);
-    $('#tmenu').innerHTML = `<div class="create cr-step-${step}">${bar()}<div class="cr-port" id="crp">${preview()}</div><div class="cr-form">${bodies[step]()}</div></div>`;
-    const scene = $('#title .title-scene'); if (scene) scene.style.setProperty('--step', step);
-    const focus = $('#crname') || $('#tmenu [data-kit].on') || $('#cr-go'); if (focus) focus.focus({ preventScroll: true });
+    menu.innerHTML = `<div class="create cr-reply"><div class="cr-appearance">
+      <div class="cr-port" id="crp"></div>
+      <div class="cr-swatches"><span class="k" id="cr-skin-label">Skin</span><div class="sws" role="group" aria-labelledby="cr-skin-label">${D.LOOKS.skin.map((c, i) => `<button type="button" class="swatch ${look.skin === c ? 'on' : ''}" data-k="skin" data-c="${c}" style="background:${c}" aria-label="Skin tone ${i + 1}" aria-pressed="${look.skin === c}"></button>`).join('')}</div>
+      <span class="k" id="cr-face-label">Face</span><div class="sws faces" id="cr-faces" role="group" aria-labelledby="cr-face-label">${faces()}</div></div>
+      <button type="button" class="tbtn" id="cr-dice"><span>Surprise me</span></button></div>
+      <div class="cr-form"><h1 id="cr-heading" tabindex="-1">Reply to Wren</h1>
+      <article class="letter-paper cr-reply-paper" aria-labelledby="cr-heading">
+        <p class="letter-dear">Dear Wren,</p>
+        <p>It’s <input id="crname" aria-label="Your name" maxlength="20" placeholder="Adventurer" autocomplete="off" value="${esc(name)}">. I’m coming home to help. Tell Mabel I still know how to carry a bucket.</p>
+        <p>My hair’s ${palette('hair')} these days, and my ${palette('tunic')} tunic’s seen a fair bit of road.</p>
+        <p>I’ve packed my <select id="cr-weapon" aria-label="Starting weapon">${Object.entries(D.STARTER_KITS).map(([id, k]) => `<option value="${id}" ${id === starter ? 'selected' : ''}>${esc(k.label.toLowerCase())}</option>`).join('')}</select> and your letter. I’ll be there as soon as I can.</p>
+        <p class="letter-sign">See you at the well, <span id="cr-signature"></span></p>
+      </article>
+      <div><span class="k">Your pack</span><div class="cr-pack" id="cr-pack"></div><p class="cr-note" id="cr-note"></p></div>
+      <p id="cr-save-status" role="alert" hidden></p></div>
+      <div class="cr-act"><button type="button" class="tbtn" id="cr-back"><span>Back to title</span></button>
+        <button type="button" class="tbtn" id="cr-reread"><span>Reread letter</span></button>
+        <button type="button" class="tbtn primary" id="cr-go"><span>Send reply</span></button></div></div>`;
+    $('#cr-signature').textContent = heroName();
+    renderKit();
+    $('#cr-heading').focus({ preventScroll: true });
   };
-  const go = n => { const input = $('#crname'); if (input) name = input.value; step = Math.max(0, Math.min(2, n)); DQ.sfx('click'); draw(); };
-  const commit = () => { const input = $('#crname'); if (input) name = input.value; const draft = DQ.S, chosen = DQ.newState('', look, starter); draft.equip = chosen.equip; draft.ammo = chosen.ammo; draft.inv = chosen.inv; DQ.S = previous; if (DQ.hasSave() && DQ.backup && !DQ.backup('before new hero')) { DQ.S = draft; DQ.toast('Could not back up your existing hero. Download a backup first.', true); return; } DQ.S = draft; DQ.S.tut.prepareCombat = true; DQ.S.name = heroName(); DQ.S.look = look; DQ.S.journal = [{ t: Date.now(), kind: 'begin', icon: 'candle', town: 'willowbrook', text: `You come home to Willowbrook with ${BACKSTORY[starter].pack}, five loaves and Wren’s letter in your pocket.` }]; if (DQ.noteOrigin) for (const id of [...Object.keys(DQ.S.inv), ...Object.values(DQ.S.equip), DQ.S.ammo && DQ.S.ammo.id]) if (id) DQ.noteOrigin(id, 'In your pack when you came home'); if (DQ.save()) start(true); else DQ.toast(DQ.saveHealth, true); };
+  const heroName = () => name.trim().slice(0, 20) || 'Adventurer';
+  const showError = message => {
+    const status = $('#cr-save-status');
+    status.hidden = false;
+    status.textContent = message;
+  };
+  const commit = () => {
+    const draft = DQ.S;
+    DQ.S = previous;
+    if (DQ.hasSave() && DQ.backup && !DQ.backup('before new hero')) {
+      DQ.S = draft;
+      return showError('Could not back up your existing hero. Download a backup first.');
+    }
+    DQ.S = DQ.newState(heroName(), look, starter);
+    DQ.S.settings = draft.settings;
+    DQ.S.tut.prepareCombat = true;
+    DQ.S.journal = [{ t: Date.now(), kind: 'begin', icon: 'candle', town: 'willowbrook', text: `You come home to Willowbrook with ${PACK_STORY[starter]}, five loaves and Wren’s letter in your pocket.` }];
+    if (DQ.noteOrigin) for (const id of [...Object.keys(DQ.S.inv), ...Object.values(DQ.S.equip), DQ.S.ammo?.id]) if (id) DQ.noteOrigin(id, 'In your pack when you came home');
+    if (DQ.save()) start(true);
+    else { DQ.S = draft; showError(DQ.saveHealth); }
+  };
   const begin = () => DQ.hasSave() ? DQ.modal({ title: 'Begin a new hero?', body: '<p>Your existing hero will be kept in automatic backups. Your new adventure replaces the active save.</p>', actions: [{ label: 'Begin new hero', primary: true, fn: commit }, { label: 'Keep existing hero' }] }) : commit();
-  $('#tmenu').onclick = e => {
-    const t = e.target.closest('button'); if (!t) return;
-    if (t.id === 'cr-go') return begin();
-    if (t.id === 'cr-back') { DQ.sfx('click'); DQ.S = previous; return showTitle(); }
-    if (t.id === 'cr-next') return go(step + 1);
-    if (t.id === 'cr-prev') return go(step - 1);
-    if (t.dataset.step) return go(+t.dataset.step);
-    if (t.id === 'cr-dice') { for (const k of ['skin', 'hair', 'tunic']) look[k] = pick(D.LOOKS[k]); if (DQ.HERO_FACES) look.face = pick(DQ.HERO_FACES); name = pick(NAMES); starter = pick(Object.keys(D.STARTER_KITS)); DQ.sfx('click'); return draw(); }
-    if (t.dataset.kit) { starter = t.dataset.kit; DQ.sfx('click'); return draw(); }
-    if (t.dataset.k) { const input = $('#crname'); if (input) name = input.value; look[t.dataset.k] = t.dataset.c; DQ.sfx('click'); $$(`.swatch[data-k="${t.dataset.k}"]`).forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); $('#crp').innerHTML = preview(); if (t.dataset.k !== 'face') $$('.face-swatch img').forEach((im, i) => { im.src = DQ.heroBustUrl(Object.assign({}, look, { face: DQ.HERO_FACES[i] })); }); }
+  const write = () => {
+    draw();
+    menu.oninput = e => { if (e.target.id === 'crname') { name = e.target.value; $('#cr-signature').textContent = heroName(); } };
+    menu.onchange = e => {
+      if (e.target.id === 'cr-weapon') { starter = e.target.value; return renderKit(); }
+      if (e.target.id !== 'cr-hair' && e.target.id !== 'cr-tunic') return;
+      look[e.target.id.slice(3)] = e.target.value;
+      $('#crp').innerHTML = portrait();
+      $('#cr-faces').innerHTML = faces();
+    };
+    menu.onclick = e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.id === 'cr-go') return begin();
+      if (t.id === 'cr-back') { DQ.S = previous; return showTitle(); }
+      if (t.id === 'cr-reread') return readWrenLetter(write, write);
+      DQ.sfx('click');
+      if (t.id === 'cr-dice') {
+        for (const k of ['skin', 'hair', 'tunic']) look[k] = pick(D.LOOKS[k]);
+        look.face = pick(DQ.HERO_FACES); name = pick(NAMES); starter = pick(Object.keys(D.STARTER_KITS));
+        draw();
+        $('#cr-dice').focus({ preventScroll: true });
+      }
+      if (t.dataset.k) {
+        look[t.dataset.k] = t.dataset.c;
+        $$(`.swatch[data-k="${t.dataset.k}"]`).forEach(button => {
+          button.classList.toggle('on', button === t);
+          button.setAttribute('aria-pressed', String(button === t));
+        });
+        $('#crp').innerHTML = portrait();
+        if (t.dataset.k === 'skin') $('#cr-faces').innerHTML = faces();
+      }
+    };
   };
-  $('#tmenu').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'crname') { e.preventDefault(); go(1); } };
-  draw();
+  write();
 }
 
 function start(isNew) {
@@ -47486,7 +47658,7 @@ function start(isNew) {
   } else DQ.firstRun = false;
   DQ.save();
   /* a new hero hears why they are here (js/intro.js) */
-  if (isNew && DQ.playIntro && DQ.introWanted && DQ.introWanted()) DQ.playIntro();
+  if (isNew && DQ.playIntro && DQ.introWanted && DQ.introWanted()) DQ.playIntro({ arrival: true });
 }
 
 function ready() { DQ.injectSprite(); DQ.pixelInit(); DQ.fxInit(); showTitle(); }
