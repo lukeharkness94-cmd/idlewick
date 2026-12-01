@@ -16,7 +16,10 @@ dated line to the history file.
 - **The source is `index.html`, `js/` and `css/`.** `Play Idlewick.html` is generated: rebuild it with
   `python3 scripts/package-game.py` after changes (Windows: `py`). Preview with `python3 scripts/preview.py` (`--host
   0.0.0.0` only when a cloud preview needs it).
-- **Tests before merging: the whole suite, not only your area.** `node scripts/run-tests.cjs` rebuilds the game, starts
+- **Regression checks after every major change.** Before handing off a build with major changes, run `node
+  tests/regression.cjs` and the browser or integration tests for affected systems and the player journeys that use them.
+  Rerun the affected checks after fixes and report the results and any outstanding failures with the build.
+- **Run the whole suite before merging.** `node scripts/run-tests.cjs` rebuilds the game, starts
   its own preview server on a free port, runs every file in `tests/` several at a time (half the CPU cores, 2 to 4;
   `--jobs N` to change) and prints a summary;
   `node scripts/run-tests.cjs ui- shop` runs only matching files. Two runs on one machine no longer collide.
