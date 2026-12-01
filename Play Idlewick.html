@@ -36765,7 +36765,7 @@ U.DO.crossrecipe=id=>{const r=D.RECIPES[id];if(r)U.focusTask(D.SK[r.skill].page,
 if(U.V.recipes){const explorer=U.V.exploration,herbs=U.V.brewery;U.DO.crossview=(page,mode)=>{U.tab['cross:'+page]=mode;U.render(false);};
  U.V.exploration=()=>{if(!Q.skillUnlocked('exploration'))return U.lockedPage('exploration');const atlas=U.tab['cross:exploration']==='atlas';return `<nav class="btnrow cross-tabs"><button class="btn ${!atlas?'on':''}" data-do="crossview" data-a="exploration" data-b="surveys">${ico('map')}Surveys</button><button class="btn ${atlas?'on':''}" data-do="crossview" data-a="exploration" data-b="atlas">${ico('book')}Atlas</button></nav>`+(atlas?explorer():U.V.recipes('exploration'));};
  U.V.brewery=()=>{if(!Q.skillUnlocked('herbalism'))return U.lockedPage('herbalism');const old=U.tab['cross:brewery']==='potions';return `<nav class="btnrow cross-tabs"><button class="btn ${!old?'on':''}" data-do="crossview" data-a="brewery" data-b="supplies">${ico('crop')}Preparations</button><button class="btn ${old?'on':''}" data-do="crossview" data-a="brewery" data-b="potions">${ico('bottle')}Researched potions</button></nav>`+(old?herbs():U.V.recipes('herbalism'));};
- const focus=U.focusTask;U.focusTask=(page,id,...rest)=>{const r=D.RECIPES[id];if(r?.town)U.routeSource={kind:'recipe',id,page,skill:r.skill,town:r.town,name:r.name};if(r?.skill==='herbalism'){U.tab['cross:brewery']='supplies';U.taskChoice.herbalism=id;}if(r?.skill==='exploration')U.tab['cross:exploration']='surveys';if(r?.skill==='enchanting')U.tab['cross:enchanting']='runes';return focus(page,id,...rest);};
+ const focus=U.focusTask;U.focusTask=(page,id,...rest)=>{const r=D.RECIPES[id];if(r?.town)U.routeSource={kind:'recipe',id,page,skill:r.skill,town:r.town,name:r.name};if(r?.skill==='herbalism'){U.tab['cross:brewery']='supplies';U.taskChoice.herbalism=id;}if(r?.skill==='exploration')U.tab['cross:exploration']='surveys';if(r?.skill==='enchanting')U.tab['cross:enchanting']='inscribe';return focus(page,id,...rest);};
  const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']==='inscribe',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('rune')}Inscribe &amp; infuse</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h+`<section class="panel reference-panel refit-panel" data-reference="true"><h3>Refit an enchantment</h3><p>Moves the source item’s entire rank to an equipped item. The source loses its enchantment, including all spare copies of that same item.</p>${Q.refitOptions().map(o=>`<div class="cross-refit"><span>${Q.itemIco(D.ITEMS[o.from])}${esc(D.ITEMS[o.from].name)} +${o.rank} → ${Q.itemIco(D.ITEMS[o.to])}${esc(D.ITEMS[o.to].name)}</span>${U.needTiles(o.cost)}<button class="btn" data-do="refitenchant" data-a="${o.from}" data-b="${o.to}" ${Q.canAfford(o.cost)?'':'disabled'}>Refit</button></div>`).join('')||'<p>Keep an enchanted spare item and equip its replacement to see a refit option.</p>'}</section>`;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
 }
 })();
@@ -43906,16 +43906,18 @@ D.STORY_SCENES.willowbrook_welcome.frames = () => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
 Q.scoutKnown = id => !!S().seen.bossScouts?.[id] || !!S().seen.bossAttempts?.[id] || (S().beast.kills[id] || 0) > 0;
 const remember = (field, id) => { (S().seen[field] ||= {})[id] = true; };
+const scoutable = id => !!(D.MON[id]?.boss || D.MON[id]?.mini);
 const start = Q.startAct;
 Q.startAct = (kind, id, ...args) => {
   const ok = start(kind, id, ...args);
-  if (ok && kind === 'fight' && !Q.forecasting && (D.MON[id]?.boss || D.MON[id]?.mini)) remember('bossAttempts', id);
+  if (ok && kind === 'fight' && !Q.forecasting && scoutable(id)) remember('bossAttempts', id);
   return ok;
 };
 Q.KIND_EXT.scout = {
+  valid: scoutable,
   skillFor: () => Q.weaponStyle(), page:'combat', label: a => `Scouting ${D.MON[a.id]?.name || 'a challenge'}`,
   dur: () => 45000,
-  check: id => !D.MON[id] || !(D.MON[id].boss || D.MON[id].mini) ? 'Choose a boss or challenge.' : D.MON[id].town !== S().town ? `Travel to ${D.TOWN[D.MON[id].town].name} to scout it.` : Q.scoutKnown(id) ? 'You already know this opponent.' : '',
+  check: id => !scoutable(id) ? 'Choose a boss or challenge.' : D.MON[id].town !== S().town ? `Travel to ${D.TOWN[D.MON[id].town].name} to scout it.` : Q.scoutKnown(id) ? 'You already know this opponent.' : '',
   done: a => {
     if (Q.forecasting) return;
     remember('bossScouts', a.id);

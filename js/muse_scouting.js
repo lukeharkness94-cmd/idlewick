@@ -3,16 +3,18 @@
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
 Q.scoutKnown = id => !!S().seen.bossScouts?.[id] || !!S().seen.bossAttempts?.[id] || (S().beast.kills[id] || 0) > 0;
 const remember = (field, id) => { (S().seen[field] ||= {})[id] = true; };
+const scoutable = id => !!(D.MON[id]?.boss || D.MON[id]?.mini);
 const start = Q.startAct;
 Q.startAct = (kind, id, ...args) => {
   const ok = start(kind, id, ...args);
-  if (ok && kind === 'fight' && !Q.forecasting && (D.MON[id]?.boss || D.MON[id]?.mini)) remember('bossAttempts', id);
+  if (ok && kind === 'fight' && !Q.forecasting && scoutable(id)) remember('bossAttempts', id);
   return ok;
 };
 Q.KIND_EXT.scout = {
+  valid: scoutable,
   skillFor: () => Q.weaponStyle(), page:'combat', label: a => `Scouting ${D.MON[a.id]?.name || 'a challenge'}`,
   dur: () => 45000,
-  check: id => !D.MON[id] || !(D.MON[id].boss || D.MON[id].mini) ? 'Choose a boss or challenge.' : D.MON[id].town !== S().town ? `Travel to ${D.TOWN[D.MON[id].town].name} to scout it.` : Q.scoutKnown(id) ? 'You already know this opponent.' : '',
+  check: id => !scoutable(id) ? 'Choose a boss or challenge.' : D.MON[id].town !== S().town ? `Travel to ${D.TOWN[D.MON[id].town].name} to scout it.` : Q.scoutKnown(id) ? 'You already know this opponent.' : '',
   done: a => {
     if (Q.forecasting) return;
     remember('bossScouts', a.id);

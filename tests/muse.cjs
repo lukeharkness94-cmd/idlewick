@@ -61,7 +61,13 @@ const { chromium } = require('playwright');
 
    reset();check('boss initially unscouted',!Q.scoutKnown('grubnash'));
    check('scout starts through normal activity',Q.startAct('scout','grubnash',{quiet:true}));
-   Q.simulate(Q.act.dur);check('scouting completes while away',Q.scoutKnown('grubnash')&&!Q.act);
+   Q.simulate(10000);
+   const scoutProgress = Q.act.progress;
+   check('an in-progress scout can be saved',Q.save());
+   check('an in-progress scout can be loaded without recovery',Q.load()&&!Q.saveHealth);
+   Q.resumeAfterLoad();
+   check('scouting resumes with the same boss and progress',Q.act?.kind==='scout'&&Q.act.id==='grubnash'&&Q.act.progress===scoutProgress);
+   Q.simulate(Q.act.dur-scoutProgress);check('scouting completes while away',Q.scoutKnown('grubnash')&&!Q.act);
 
    reset();grantLevel('thieving',40);Q.S.hp=Q.maxHp();const hp=Q.S.hp;
    const dice=Q.chance;Q.chance=()=>false;
