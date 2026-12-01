@@ -75,6 +75,19 @@ const { chromium } = require('playwright');
    check('unattended failed theft causes no injury',Q.S.hp>=hp&&!Q.sim.died);
    Q.stopAct(true);
 
+   reset();
+   for (const [material, kind, skill, level] of [
+    ['resin','wood','woodcutting',50], ['sap','wood','woodcutting',50],
+    ['fish_oil','fish','fishing',60], ['ore_dust','mine','mining',80], ['sinew','hunt','hunting',60]
+   ]) {
+    const source = Q.sourceOf(material);
+    check(material+' links to an eligible spot and names the unlock level',
+      source?.kind===kind&&source.skill===skill&&source.lvl>=level&&Q.depthSpot(kind+':'+source.id)?.lvl>=50);
+   }
+   const resin = Q.sourceOf('resin');
+   UI.DO.route('resin');
+   check('resin link selects its tree without starting work',UI.view==='woodcutting'&&UI.taskChoice.woodcutting===resin.id&&!Q.act);
+
    reset();const rare=Object.values(D.DEPTH_RARE).find(r=>r.spot==='fish:shrimp');
    Q.depthState().rareProgress={[rare.item]:3999};Q.startAct('fish','shrimp',{quiet:true});Q.simulate(Q.act.dur);Q.stopAct(true);
    check('rare guaranteed on eligible action',!!Q.depthState().found[rare.item]&&Q.have(rare.item)>=1);

@@ -27091,7 +27091,7 @@ DQ.sourceOf = id => {
   // Incidental outputs must not outrank a direct source or send a survey's feather requirement back to itself.
   const secondary=recipes.find(r=>DQ.skillUnlocked(r.skill)&&DQ.lvl(r.skill)>=r.lvl&&!DQ.recipeGate?.(r)&&!DQ.recipeDiscovery?.(r));
   if(secondary)return recipeSource(secondary);
-  return null;
+  return DQ.depthByproductSource?.(id) || null;
 };
 const ingredient0=DQ.ingredientDiscovery;
 /* the action word that gets an item, from where it really comes from (owner, 29 Nov 2026: action words cue how to
@@ -42635,6 +42635,26 @@ for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.
 const stepAt = (sk, kind) => (D.DEPTH[sk] || []).find(s => s.kind === kind) || null;
 const reached = (sk, kind) => { const s = stepAt(sk, kind); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthReached = reached;
+
+// Ingredients use the same eligibility rule as the by-product roll.
+const byproductSpot = spot => spot && spot.lvl >= 50;
+DQ.depthByproductSource = id => {
+  const skill = Object.keys(CFG).find(key => CFG[key].by?.includes(id));
+  const step = skill && stepAt(skill, 'byproduct');
+  if (!step) return null;
+  const spots = Object.values(SPOT).filter(spot => spot.skill === skill && byproductSpot(spot))
+    .sort((a, b) => a.lvl - b.lvl);
+  const here = spot => spot.kind === 'hunt' || DQ.nodeHere(D.NODE[spot.key]);
+  const pick = spots.find(spot => here(spot) && lvl(skill) >= spot.lvl) ||
+    spots.find(here) || spots.find(spot => DQ.townUnlocked(spot.town)) || spots[0];
+  if (!pick) return null;
+  const level = Math.max(step.lvl, pick.lvl);
+  const known = pick.kind === 'hunt'
+    ? DQ.monName(D.MON[pick.id])
+    : DQ.skillUnlocked(skill) && lvl(skill) >= pick.lvl ? pick.name : '???';
+  return { kind: pick.kind, id: pick.id, page: D.SK[skill].page, skill, lvl: level, town: pick.town, name: known };
+};
+
 /* a skill's own system (stage 2): open once the step that carries it is reached */
 DQ.depthSys = (sk, id) => { const s = (D.DEPTH[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthSysStep = (sk, id) => (D.DEPTH[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
@@ -42757,7 +42777,7 @@ DQ.depthCycle = (a, made, extra) => {
   if (ok && y && !xpFamily) quality(sk, key, y, r);
   if (ok && SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
   if (ok) { DQ.legendLeadTick?.(sk, key); legendRoll(sk, key); }
-  if (ok && reached(sk, 'byproduct') && SPOT[key] && SPOT[key].lvl >= 50 && chance(D.DEPTH_BY)) { const by = CFG[sk].by || []; if (by.length) { const id = by.length > 1 ? DQ.pick(by) : by[0]; give(id, 1); say(`You also get ${nm(id).toLowerCase()}.`); } }
+  if (ok && reached(sk, 'byproduct') && byproductSpot(SPOT[key]) && chance(D.DEPTH_BY)) { const by = CFG[sk].by || []; if (by.length) { const id = by.length > 1 ? DQ.pick(by) : by[0]; give(id, 1); say(`You also get ${nm(id).toLowerCase()}.`); } }
   if (ok) orderTick(sk, key, a);
   /* Mining's shoring: now and then it gives way, and clearing the rubble costs time (the next swing takes longer) */
   const mth = DQ.depthMethod(sk); if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) { a.depthStall = Math.round(3 * (a.dur || 0)); z.rubble = { key, at: GT() }; say('The shoring gives way! You spend a while clearing rubble.', 'warn'); }
@@ -43005,7 +43025,7 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
   if (recordsOn(sk) && b && (b.fine || b.prize || b.master || b.done)) bits.push(`<span class="dp-chip dp-rec" data-dpk="record" data-tip="text:${esc(maker ? `${b.master || 0} masterworks here` : key.startsWith('study:') ? `Finished ${b.done || 0} times` : `${b.fine || 0} ${gw1} and ${b.prize || 0} ${gw2} here`)}${b.first ? esc(` · first ${dateTxt(b.first)}`) : ''}">${ico('trophy')}<span>${maker ? `${fmt(b.master || 0)} masterwork${b.master === 1 ? '' : 's'}` : key.startsWith('study:') ? `${fmt(b.done || 0)} done` : `${fmt(b.fine || 0)} ${esc(gw1)}, ${fmt(b.prize || 0)} ${esc(gw2)}`}</span></span>`);
   const L = (CFG[sk] || {}).legend; if (L && reached(sk, 'legend') && (SPOT[key] || maker)) { const got = !!z.found[L.id], ok = DQ.depthLegendOk(sk, key), m = methodsOf(sk).find(x => x.id === L.method);
     bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, at the right weather or hour.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend</b></span>`); }
-  const by = (CFG[sk] || {}).by; if (by && reached(sk, 'byproduct') && SPOT[key] && SPOT[key].lvl >= 50) bits.push(`<span class="dp-chip dp-by" data-dpk="by" data-tip="text:Sometimes you also get ${esc(by.map(id => nm(id).toLowerCase()).join(' or '))} here">${by.map(id => itemPic(id)).join('')}</span>`);
+  const by = (CFG[sk] || {}).by; if (by && reached(sk, 'byproduct') && byproductSpot(SPOT[key])) bits.push(`<span class="dp-chip dp-by" data-dpk="by" data-tip="text:Sometimes you also get ${esc(by.map(id => nm(id).toLowerCase()).join(' or '))} here">${by.map(id => itemPic(id)).join('')}</span>`);
   return bits.join(''); };
 /* the next mechanic within reach, as a dim slot (methods have theirs in the method row) */
 const SOON_ICON = { cond: 'sun', event: 'star', quality: 'trophy', record: 'trophy', commission: 'quest', legend: 'star', byproduct: 'bag', own: 'pin' };

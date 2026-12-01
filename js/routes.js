@@ -48,7 +48,7 @@ DQ.sourceOf = id => {
   // Incidental outputs must not outrank a direct source or send a survey's feather requirement back to itself.
   const secondary=recipes.find(r=>DQ.skillUnlocked(r.skill)&&DQ.lvl(r.skill)>=r.lvl&&!DQ.recipeGate?.(r)&&!DQ.recipeDiscovery?.(r));
   if(secondary)return recipeSource(secondary);
-  return null;
+  return DQ.depthByproductSource?.(id) || null;
 };
 const ingredient0=DQ.ingredientDiscovery;
 /* the action word that gets an item, from where it really comes from (owner, 29 Nov 2026: action words cue how to

@@ -155,7 +155,23 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const early = await p.evaluate(() => { DQ.S.xp.fishing = DQ.data.XPF[5]; DQ.ui.render(false); const d = document.querySelector('#view .activity-choices .depth'); const r = { methods: d ? d.querySelectorAll('[data-do="depthmethod"]').length : 0, cond: d ? d.querySelectorAll('.dp-cond').length : 0, own: d ? d.querySelectorAll('.dp-own').length : 0, rare: d ? d.querySelectorAll('.dp-rare').length : 0, soon: d ? d.querySelectorAll('.dp-soon').length : 0 }; DQ.S.xp.fishing = DQ.data.XPF[85]; return r; });
     assert.deepEqual(early, { methods: 0, cond: 0, own: 0, rare: 1, soon: 1 }, 'at Fishing 5: the rare find (there from level 1) and one dim locked slot for what opens next');
     /* a level-up that opens a mechanic: it arrives with the unlock moment */
-    const arrived = await p.evaluate(async () => { const D = DQ.data; DQ.S.xp.fishing = D.XPF[19]; DQ.ui.render(false); await new Promise(r => requestAnimationFrame(r)); DQ.S.xp.fishing = D.XPF[20]; DQ.ui.render(false); await new Promise(r => setTimeout(r, 80)); const e = document.querySelector('#view .depth .just-unlocked'); DQ.S.xp.fishing = D.XPF[85]; return e ? e.dataset.dpk : null; });
+    const arrived = await p.evaluate(async () => {
+      const D = DQ.data, wasPaused = DQ.paused;
+      // Preserve the freshly rendered node while the unlock frame is sampled.
+      DQ.paused = true;
+      try {
+        DQ.S.xp.fishing = D.XPF[19];
+        DQ.ui.render(false);
+        await new Promise(requestAnimationFrame);
+        DQ.S.xp.fishing = D.XPF[20];
+        DQ.ui.render(false);
+        await new Promise(requestAnimationFrame);
+        return document.querySelector('#view .depth .just-unlocked')?.dataset.dpk || null;
+      } finally {
+        DQ.S.xp.fishing = D.XPF[85];
+        DQ.paused = wasPaused;
+      }
+    });
     assert.equal(arrived, 'cond', 'Fishing 20 brings the weather-and-hour picture in with the unlock moment');
     await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth .lw-dropdown[data-dd="method-melee"] .lw-dd-opt:not(.locked)').count(), 3, 'Melee shows its practice-yard methods in the skill header, as one Method dropdown (owner: one dropdown per choice category with several options)');
     await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .cx-tools [data-do="depthbounties"]').count(), 1, 'the combat page opens the bounties');
