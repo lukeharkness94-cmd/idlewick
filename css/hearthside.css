@@ -802,7 +802,7 @@ html.calm .activity-scene.hunt .scene-target,html.calm .activity-scene.hunt .hun
 .home-activity-details{display:grid;gap:12px;margin-block:12px}
 html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:has(.home-glance) #view>#nowcard{display:none}
 @media(max-width:520px){.home-glance-row{grid-template-columns:minmax(0,1fr)}.home-next .btnrow{flex-wrap:wrap}}
-.activity-caption:has(.activity-progress){border-inline-start:4px solid var(--brass);padding-inline-start:12px}
+.activity-caption:has(.activity-progress:not(.idle)){border-inline-start:4px solid var(--brass);padding-inline-start:12px}
 #view .shop-stock .illustrated-choices:has(.stock-item){grid-auto-rows:auto!important;align-items:stretch}
 .stock-item{min-width:0;display:grid;align-content:start;gap:5px}
 .inline-buy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
@@ -2220,3 +2220,93 @@ html.calm .lw-dd-list{animation:none}
 .magic-shortcuts .page-help{display:inline-flex;margin:0;align-self:center}
 /* A preparation menu temporarily owns the workbench. Keep the action row's space without showing partial buttons. */
 .activity-caption:has(.lw-dropdown.open) .activity-actions{visibility:hidden}
+
+/* Desktop workbenches keep the task and controls above the independently scrolling notes. */
+.cw-selection,.cw-area-choice,.cw-creature-choice,.shop-skill-heading,.quest-next{display:none}
+.cw-legacy-pick{display:flex;flex-direction:column;align-items:center}
+.cw-area-h>.cw-legacy-pick{display:block}
+.cw-area-h>.btn.cw-legacy-pick{display:inline-flex}
+.activity-progress.idle{display:none}
+.project-next-material.site-now{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.project-next-material>div{flex:1;min-width:0}
+.project-next-material .route-chip{flex:none}
+@media(min-width:861px){
+  #view .activity-stage>.activity-caption{display:flex;flex-direction:column;overflow:hidden;padding:8px 12px}
+  .activity-controls{flex:none;display:flex;flex-direction:column}
+  .activity-controls>.hunt-track,.activity-controls>.hunt-steps{order:1}
+  .activity-controls>.phead{min-height:48px;margin:0}
+  .activity-controls .activity-progress{display:block;height:5px;margin:2px 0}
+  .activity-controls .activity-progress.idle{visibility:hidden}
+  .activity-controls>.activity-actions{margin:4px 0 6px}
+  .activity-detail{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column}
+  .activity-detail>div{flex:none}
+  .activity-detail>.task-summary{order:-1;margin-top:0}
+  .activity-detail>.task-summary>p{margin:4px 0}
+  .activity-caption:has(.lw-dropdown.open) .activity-actions{visibility:visible}
+  #view .activity-stage>.activity-caption{border-inline-start:4px solid transparent}
+  #view .activity-stage>.activity-caption:has(.activity-progress:not(.idle)){border-inline-start-color:var(--brass)}
+  #view>.activity-workspace.task-panel:not(:has(.skill-hunting)){grid-template-columns:minmax(290px,380px) minmax(0,1fr)}
+  html.lw-wide #view .magic-task .magic-body>.activity-workspace{grid-template-columns:minmax(320px,460px) minmax(0,1fr)}
+  html.ui-enlarged.short.dock-fit #skilldock .dk{min-height:0!important;padding-block:0!important}
+  html.ui-enlarged.short #skilldock .dk .bar{height:3px}
+  html.ui-enlarged.short #skilldock .dk>:is(.skill-emblem,.ic,.route-art){width:25px!important;height:25px!important}
+  html.ui-enlarged.short #view .combat-x.cw-reorg .combat-targets{overflow-y:auto}
+  html.ui-enlarged.short #view .combat-x.cw-reorg .combat-targets>.combat-equipped{flex:0 0 auto}
+
+  .shop-skill-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .shop-skill-heading>b{font:400 var(--fs-body)/1.2 var(--f-ui)}
+  #view .shop-skill-browser .tool-families:not(.show-all)>.btn:not(.shop-shortlist){display:none!important}
+  html.short #view .shop-skill-browser .tool-families.show-all{max-height:210px;overflow-y:auto;scrollbar-width:thin}
+  #view .shop-task .shop-upgrade-cost{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+  #view .shop-upgrade-cost .need-tiles{display:flex;gap:4px;flex-wrap:wrap;max-width:100%}
+  #view .shop-upgrade-cost .need-tile{min-width:0;width:auto;margin-right:3px}
+
+  #view .combat-x .cw-window:not(.cw-window-hunt) .cw-legacy-pick{display:none}
+  .cw-selection{display:flex;flex:none;gap:8px;align-items:center;flex-wrap:wrap}
+  html.short #view .combat-x .cw-window{gap:5px;padding:8px 10px}
+  html.short .cw-window .cw-area{padding:4px 6px;gap:3px}
+  html.short .cw-window .cw-area-choice{min-height:32px}
+  html.short .cw-window .cw-creature-choice{min-height:34px}
+  html.short .cw-window .cw-head .btn.sm{min-height:28px}
+  .cw-selection>.btn{min-height:40px;white-space:nowrap}
+  .cw-area-choice,.cw-creature-choice{display:flex;align-items:center;gap:6px;min-width:0}
+  .cw-area-choice{width:100%;justify-content:space-between;min-height:36px;padding:3px 6px;text-align:left}
+  .cw-creature-choice{flex-direction:column;justify-content:center;width:100%;gap:0;min-height:38px;padding:2px}
+  .cw-creature-choice[aria-pressed=true],.cw-area-choice[aria-pressed=true]{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 24%,var(--panel2))}
+  .cw-window:not(.cw-window-hunt) .cw-areas{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-content:start}
+  .cw-window:not(.cw-window-hunt) .cw-mons{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:4px}
+  .cw-window:not(.cw-window-hunt) .cw-mon{gap:3px;padding:3px 0}
+  html[data-theme=dark] #view .cw-mon-art .sil{filter:brightness(0) opacity(.6)!important}
+  #view .combat-x.cw-idle .cx-go[data-do=huntarea]{display:none}
+  #view .combat-x.cw-fighting .cx-go[data-do=stop]{min-width:104px}
+  #view .combat-x.cw-fighting .combat-hud{height:clamp(140px,calc(var(--vh) * 17),175px)}
+  #view .combat-x.cw-fighting :is(.cw-next-body,.combat-food .food-tiles){min-height:0;overflow-y:auto;scrollbar-width:thin}
+  #view .combat-x .combat-food .kit-head>.tog{margin-inline-start:auto;flex:none}
+  #view .combat-x .combat-food .kit-head>.k{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+  #view .quest-journal .quest-active-actions{margin:0;padding:8px 10px;gap:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:var(--r-act,8px);align-items:center;flex-wrap:nowrap}
+  .quest-next{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+  .quest-next>b{font:400 var(--fs-read)/1.15 var(--f-ui);overflow-wrap:anywhere}
+  .quest-active-actions>.hs-continue{padding-inline:10px;flex:none;min-height:44px}
+  .quest-active-actions>.hs-continue span:not(.ic,.route-art){display:none}
+  .quest-active-actions>.pinbtn{flex:none}
+  #view>.village-projects{min-height:0;max-height:100%;flex:1}
+  #view .village-projects>.project-card{display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden}
+  .project-card>:is(.phead,.project-next-material,.project-actions){flex:none}
+  .project-card>.project-actions{margin-bottom:8px}
+  .project-detail{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .project-next-material>div{font:400 var(--fs-body)/1.2 var(--f-body)}
+  .village-scene .site-spot.ps-needs:not(.on) .site-mark{opacity:.8;padding:2px 3px;box-shadow:none}
+  .village-scene .site-spot.ps-needs:not(.on) .sm-t{display:none}
+  .village-scene .site-spot.ps-needs:is(:hover,:focus-visible) .site-mark{opacity:1}
+  .village-scene .site-spot:is(.ps-can,.ps-ready) .site-mark{box-shadow:0 1px 6px #0009}
+}
+@media(max-width:860px){
+  .activity-caption,.activity-controls,.activity-detail{display:flex;flex-direction:column}
+  .activity-controls,.activity-detail{display:contents}
+  .activity-caption>.activity-controls>.activity-actions{order:1}
+  .activity-caption>.activity-detail>:is(.task-summary,.mast-line){order:2}
+  .quest-active-actions{order:1}
+  .project-card:has(>.project-actions){display:flex;flex-direction:column}
+  .project-card>.project-actions{order:1}
+}

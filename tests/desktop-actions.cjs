@@ -1,0 +1,120 @@
+/* Desktop layout and its normal actions, on a short laptop at Larger interface size. */
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
+    await page.locator('#t-new').click();
+    await page.locator('#cr-go').click();
+    await page.locator('#title').waitFor({state: 'hidden'});
+    await page.evaluate(() => {
+      DQ.S.settings.notify = false;
+      DQ.S.settings.storyScenes = false;
+      DQ.S.tut.hidden = true;
+      for (let i = 0; i < 12; i++) DQ.closeModal();
+      DQ.go('settings');
+    });
+    const standardZoom = await page.evaluate(() => DQ.zoom);
+    await page.getByRole('button', {name: 'Larger', exact: true}).click();
+    assert.ok(Math.abs(await page.evaluate(() => DQ.zoom) / standardZoom - 1.15) < 0.001);
+    assert.equal(await page.evaluate(() => DQ.S.settings.uiScale), 1.15);
+    assert.ok(await page.locator('.sidebar').evaluate(e => e.scrollHeight <= e.clientHeight + 2), 'all skill rows fit at Larger');
+
+    const position = async locator => {
+      const box = await locator.boundingBox();
+      assert.ok(box && box.y >= 0 && box.y + box.height <= 721 && box.x + box.width <= 1281, await locator.getAttribute('class'));
+      return box;
+    };
+    const sameRow = (before, after, action) => assert.ok(Math.abs(before.y - after.y) <= 2, action + ' moved');
+    await page.evaluate(() => DQ.go('woodcutting'));
+    const work = page.locator('.task-primary');
+    const idle = await position(work);
+    await work.click();
+    await page.waitForFunction(() => DQ.act?.kind === 'wood');
+    assert.equal(await page.locator('.activity-scene').getAttribute('data-task'), 'normal');
+    sameRow(idle, await position(work), 'Chop and Stop');
+    await work.click();
+    assert.equal(await page.evaluate(() => DQ.act), null);
+
+    await page.evaluate(() => {
+      const S = DQ.S;
+      S.coins = 500;
+      S.inv.ore_copper = 18;
+      S.inv.log_normal = 10;
+      S.inv.bread = 5;
+      DQ.rememberItem('ore_copper');
+      DQ.rememberItem('log_normal');
+      DQ.go('shop');
+    });
+    await page.locator('[data-do="shopcategory"][data-a="tools"]').click();
+    assert.equal(await page.locator('.tool-families [data-do]:visible').first().getAttribute('data-a'), 'axe');
+    assert.ok(await page.locator('.tool-families [data-do]:visible').count() <= 5);
+    const browse = page.locator('[data-do="shopallskills"]');
+    await browse.click();
+    assert.equal(await page.locator('.tool-families [data-do]:visible').count(), 21);
+    await page.locator('.tool-families [data-a="enchanting"]').click();
+    assert.match(await page.locator('.shop-stock h2').innerText(), /Enchanting/);
+    await page.locator('.tool-families [data-a="axe"]').click();
+    await browse.click();
+    await page.locator('[data-do="buyupgrade"][data-a="tool_axe_0.5"]').click();
+    assert.ok(await page.evaluate(() => DQ.toolUpgradeOwned('tool_axe_0.5')));
+
+    await page.evaluate(() => {
+      DQ.S.tut.prepareCombat = false;
+      DQ.S.beast.kills.goblin = 1;
+      DQ.paused = true;
+      DQ.go('combat');
+    });
+    const creature = page.locator('.cw-creature-choice[data-b="goblin"]').first();
+    const area = await creature.getAttribute('data-a');
+    await creature.click();
+    const track = page.locator('.cw-window [data-do="hunttrack"]:visible');
+    assert.equal(await track.count(), 1);
+    assert.equal(await track.getAttribute('data-a'), 'goblin');
+    assert.equal(await track.getAttribute('data-b'), area);
+    const guide = page.locator('.cw-mon-art[data-a="goblin"]').first();
+    assert.equal(await guide.getAttribute('data-do'), 'guide');
+    await track.click();
+    assert.deepEqual(await page.evaluate(() => [DQ.act.area, DQ.act.target, DQ.act.track]), [area, 'goblin', true]);
+    const retreat = page.locator('.cx-head [data-do="stop"]');
+    const autoEat = page.locator('.combat-food [data-do="autoeat"]');
+    const retreatBefore = await position(retreat);
+    const eatBefore = await position(autoEat);
+    const pressed = await autoEat.getAttribute('aria-pressed');
+    await autoEat.click();
+    assert.notEqual(await autoEat.getAttribute('aria-pressed'), pressed);
+    sameRow(retreatBefore, await position(retreat), 'Retreat');
+    sameRow(eatBefore, await position(autoEat), 'Auto-eat');
+    await retreat.click();
+    assert.equal(await page.evaluate(() => DQ.act), null);
+
+    await page.evaluate(() => {
+      DQ.S.q.first_steps = {s: 'active', p: DQ.data.QM.first_steps.obj.map(() => 0)};
+      DQ.ui.DO.openquest('first_steps');
+    });
+    const next = page.locator('.quest-active-actions [data-do="questcontinue"]');
+    assert.ok(await next.evaluate(e => e.getBoundingClientRect().bottom < document.querySelector('.quest-story').getBoundingClientRect().top));
+    await next.click();
+    assert.deepEqual(await page.evaluate(() => [DQ.ui.view, DQ.ui.taskChoice.fishing, DQ.act]), ['fishing', 'shrimp', null]);
+    await page.locator('[data-do="routeback"]').click();
+    assert.equal(await page.locator('.qdetail .quest').getAttribute('id'), 'q-first_steps');
+
+    await page.evaluate(() => DQ.ui.DO.openproject('well'));
+    const project = page.locator('.project-card');
+    assert.match(await project.locator('.project-next-material').innerText(), /Still need \d+ logs/);
+    await position(project.locator('.project-actions .primary'));
+    await project.locator('.project-next-material [data-do="route"]').click();
+    assert.deepEqual(await page.evaluate(() => [DQ.ui.view, DQ.ui.taskChoice.woodcutting, DQ.act]), ['woodcutting', 'normal', null]);
+    await page.locator('[data-do="routeback"]').click();
+    assert.match(await page.locator('.project-card h2').innerText(), /well/i);
+    assert.deepEqual(errors, []);
+    console.log('PASS desktop Larger, Chop and Stop, ready upgrades and purchase, selected Track and combat controls, and exact quest and project routes.');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });

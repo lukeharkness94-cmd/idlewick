@@ -1,7 +1,7 @@
 /* Idlewick: where to fight, and who you are fighting (20 Nov 2026, owner feedback).
    Out of combat, the stage becomes a "Where to fight" window: each hunting area with the combat level it suits, the
-   creatures you can meet there (portrait opens the field entry, odds beneath) and a Track button for each, plus
-   Explore for the area as a whole. Tracking always finds that creature but takes a few seconds before each fight
+   creatures you can meet there (portrait opens the field entry, odds beneath). On desktop, select a creature to
+   use the shared Track action, or Explore the selected area. Tracking takes a few seconds before each fight
    (DQ.trackRounds in engine.js). In combat the stage is the fight, and the left column swaps the area list for the
    creature you are fighting (level, health, speed, max hit, weaknesses, drops you have found) above the next boss.
    Challenges stay in the left column out of combat, so the window fits a 1280 x 720 laptop without scrolling. */
@@ -13,8 +13,9 @@ const fightAct = () => DQ.act && DQ.act.kind === 'fight' ? DQ.act : null;
 const met = id => (S().beast.kills[id] || 0) > 0;
 const questMon = () => { const id = DQ.questHuntTarget ? DQ.questHuntTarget() : null, m = id && D.MON[id]; return m && m.town === S().town && !m.boss ? id : null; };
 const tone = (lo, hi) => { const c = DQ.combatLvl(); return c >= hi ? 'ok' : c >= lo ? 'warn' : 'bad'; };
-const monTile = (x, qt) => { const m = x.monster, k = met(x.id), nm = k ? m.name : '???';
-  return `<div class="cw-mon ${qt === x.id ? 'quest' : ''}"><button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(k ? m.name : 'Unknown creature')}, level ${m.cl}, ${x.pct >= 45 ? 'Common' : x.pct >= 20 ? 'Uncommon' : 'Rare'}, ${x.pct}% of encounters. Open its field entry." data-tip="text:${esc(k ? m.name : 'Unknown creature')} · Lv ${m.cl} · ${x.pct}% of encounters">${DQ.monSprite(m, 40, k ? '' : 'sil')}</button><b>${esc(nm)}</b><small>Lv ${m.cl}·${x.pct}%</small><button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button></div>`; };
+const monTile = (x, qt, area, selected) => { const m = x.monster, k = met(x.id), nm = k ? m.name : '???';
+  const entry = `<b>${esc(nm)}</b><small>Lv ${m.cl} · ${x.pct}%</small>`;
+  return `<div class="cw-mon ${qt === x.id ? 'quest' : ''} ${selected ? 'selected' : ''}"><button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(k ? m.name : 'Unknown creature')}, level ${m.cl}, ${x.pct >= 45 ? 'Common' : x.pct >= 20 ? 'Uncommon' : 'Rare'}, ${x.pct}% of encounters. Open its field entry." data-tip="text:${esc(k ? m.name : 'Unknown creature')} · Lv ${m.cl} · ${x.pct}% of encounters">${DQ.monSprite(m, 40, k ? '' : 'sil')}</button><div class="cw-legacy-pick">${entry}<button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" data-b="${esc(area)}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button></div><button type="button" class="cw-creature-choice" data-do="cwchoose" data-a="${esc(area)}" data-b="${x.id}" aria-pressed="${selected}" aria-label="Select ${esc(k ? m.name : 'unknown creature')}, level ${m.cl}, ${x.pct}% of encounters">${entry}</button></div>`; };
 /* the hunting ground: animals, locked by Hunting level, for Hunting XP and materials (moved here from Hunting → Quarry) */
 const huntTile = x => { const m = x.monster, k = met(x.id), ok = DQ.canHunt ? DQ.canHunt(m) : true, nm = k ? m.name : '???';
   return `<div class="cw-mon ${ok ? '' : 'cw-locked'}"><button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(k ? m.name : 'Unknown creature')}, ${ok ? `level ${m.cl}, ${x.pct}% of encounters` : `needs Hunting ${m.hl}`}. Open its field entry." data-tip="text:${esc(k ? m.name : 'Unknown creature')} · ${ok ? `Lv ${m.cl} · ${x.pct}%` : `Hunting ${m.hl}`}">${DQ.monSprite(m, 40, k && ok ? '' : 'sil')}</button><b>${esc(ok ? nm : '???')}</b><small>${ok ? `Lv ${m.cl} · ${x.pct}%` : `Hunting ${m.hl}`}</small>${ok ? `<button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button>` : `<button type="button" class="btn sm" disabled>${ico('lock')}Lv ${m.hl}</button>`}</div>`; };
@@ -54,11 +55,15 @@ const windowHtml = () => {
   /* animals are hunted on the Hunting page (hunt_stalk.js); the window keeps a way there */
   const wtabs = ground && DQ.skillUnlocked('hunting') ? `<div class="cw-tabs"><button type="button" class="btn sm" data-do="huntground" data-tip="text:Hunt animals on the Hunting page">${ico('paw')}Hunting ground</button></div>` : '';
   if (UI.cwTab === 'hunt' && ground) return `<div class="cw-window cw-window-hunt" role="region" aria-label="Hunting ground"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your Hunting level ${DQ.huntLevel ? DQ.huntLevel() : DQ.lvl('hunting')}</small>${wtabs}</div><div class="cw-areas">${huntCard(ground)}</div></div>`;
-  const cards = areas.map(a => { const odds = DQ.encounterOdds(a), lv = odds.map(x => x.monster.cl), lo = Math.min(...lv), hi = Math.max(...lv);
-    return `<article class="cw-area"><div class="cw-area-h"><div><b>${esc(a.name)}</b><small class="${tone(lo, hi)}" data-tip="text:Recommended combat level ${lo}–${hi}" aria-label="Recommended combat level ${lo} to ${hi}">${ico('sword')} ${lo}–${hi}</small></div><button type="button" class="btn primary" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button></div><div class="cw-mons">${odds.map(x => monTile(x, qt)).join('')}</div></article>`; }).join('');
+  const area = areas.find(a => a.id === UI.cwArea) || areas.find(a => a.id === S().hunt.area) || areas[0];
+  const selected = area && (area.monsters.find(x => x.id === UI.cwCreature) || area.monsters.find(x => x.id === qt) || area.monsters[0]);
+  const cards = areas.map(a => { const odds = DQ.encounterOdds(a), lv = odds.map(x => x.monster.cl), lo = Math.min(...lv), hi = Math.max(...lv), on = a === area;
+    const heading = `<b>${esc(a.name)}</b><small class="${tone(lo, hi)}" data-tip="text:Recommended combat level ${lo}–${hi}" aria-label="Recommended combat level ${lo} to ${hi}">${ico('sword')} ${lo}–${hi}</small>`;
+    return `<article class="cw-area ${on ? 'selected' : ''}"><div class="cw-area-h"><div class="cw-legacy-pick">${heading}</div><button type="button" class="btn primary cw-legacy-pick" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button><button type="button" class="cw-area-choice" data-do="cwchoose" data-a="${a.id}" aria-pressed="${on}">${heading}</button></div><div class="cw-mons">${odds.map(x => monTile(x, qt, a.id, on && selected?.id === x.id)).join('')}</div></article>`; }).join('');
   const route = routedFight(), needsSupply = !!(DQ.openingCombatNeed?.() || DQ.fightSupplyNeed());
   const quest = route ? routedFightHtml(route) : qm ? `<button type="button" class="cw-quest" data-do="huntquest" data-a="${qt}" ${needsSupply && !(DQ.isAnimal?.(qt) && DQ.skillUnlocked('hunting')) ? 'disabled' : ''}>${DQ.monSprite(qm, 32)}<span><small>Quest${qm.mini ? ' · challenge' : ''}</small><b>${esc(qm.name)}</b></span></button>` : '';
-  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your combat level ${DQ.combatLvl()}</small>${quest}${wtabs}</div>${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div></div>`;
+  const controls = selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '';
+  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your combat level ${DQ.combatLvl()}</small>${quest}${wtabs}</div>${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${controls}</div>`;
 };
 const foeHtml = () => {
   const f = DQ.fight, act = fightAct(); if (!f || !act) return '';
@@ -84,8 +89,20 @@ UI.B.cwfoehp = e => { const f = DQ.fight, m = f && D.MON[f.id]; e.style.width = 
 UI.B.cwfoehptxt = e => { const f = DQ.fight, m = f && D.MON[f.id]; UI.set(e, m ? `${Math.max(0, Math.ceil(f.hp))} / ${m.hp}` : ''); };
 UI.DO.cwtab = t => { UI.cwTab = t === 'hunt' ? 'hunt' : 'areas'; document.querySelector('#view .cw-window')?.remove(); UI.render(false); };
 UI.DO.huntground = () => { UI.cwTab = 'hunt'; document.querySelector('#view .cw-window')?.remove(); if (UI.view === 'combat') UI.render(false); else DQ.go('combat'); };
-UI.DO.hunttrack = id => {
-  const a = DQ.areaForMonster && DQ.areaForMonster(id); if (!a || a.town !== S().town) return;
+UI.DO.cwchoose = (area, id) => {
+  UI.cwArea = area;
+  UI.cwCreature = id || null;
+  const win = document.querySelector('#view .cw-window');
+  if (!win) return;
+  const scroll = win.querySelector('.cw-areas').scrollTop;
+  win.outerHTML = windowHtml();
+  const next = document.querySelector('#view .cw-window');
+  next.querySelector('.cw-areas').scrollTop = scroll;
+  next.querySelector(`${id ? '.cw-creature-choice' : '.cw-area-choice'}[aria-pressed="true"]`)?.focus({preventScroll: true});
+};
+UI.DO.hunttrack = (id, area) => {
+  const a = area ? DQ.combatAreas(S().town).find(a => a.id === area && a.monsters.some(m => m.id === id)) : DQ.areaForMonster?.(id);
+  if (!a || a.town !== S().town) return;
   if (!DQ.startHunt(a.id, id, false)) return;
   DQ.act.track = true; S().act.track = true; if (DQ.fight) DQ.fight.tracking = DQ.trackRounds(); DQ.save(); UI.render(false);
 };

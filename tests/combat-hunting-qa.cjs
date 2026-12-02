@@ -255,12 +255,16 @@ const path = require('node:path');
         if (DQ.ui.view === 'combat') DQ.ui.render(false); else DQ.go('combat');
       }, theme);
       assert.equal(await page.locator('.fight-supply [data-do="route"]').innerText(), 'Find arrows');
-      assert.equal(await page.locator('.cw-mon small').first().isVisible(), true);
+      assert.ok(await page.locator('.cw-mon small:visible').count() > 0, 'creature levels are visible');
       assert.ok(await page.locator('[data-do="autoeat"]').first().evaluate(e => e.getBoundingClientRect().right <= innerWidth));
       if (width < 861) {
         assert.ok(await page.locator('.cw-mon [data-do="hunttrack"]').first().evaluate(e => e.getBoundingClientRect().height >= 44));
         await page.locator('#subnav [data-a="magic"]').click();
         assert.equal(await page.evaluate(() => DQ.ui.hubOf(DQ.ui.view).id), 'combat');
+      } else {
+        const track = page.locator('.cw-window [data-do="hunttrack"]:visible');
+        assert.equal(await track.count(), 1, 'desktop Combat has one Track action');
+        assert.ok(await track.isDisabled(), 'the shared Track action respects missing ammo');
       }
       await page.evaluate(() => {
         DQ.S.xp.hunting = DQ.data.XPF[99];

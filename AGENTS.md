@@ -355,8 +355,9 @@ dated line to the history file.
 
 ## 3. Screen layout
 
-- **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` zooms by innerWidth / 1920 (capped at innerHeight /
-  1080 when above 1; `html.lw-wide` over 2300 page px), times Settings → Interface size, never below 85%; laptops adapt
+- **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` fits innerWidth / 1920 (capped at innerHeight /
+  1080 when above 1; `html.lw-wide` over 2300 page px), floors that fit at 85%, then applies Settings → Interface size
+  with the same readability floor. Larger works at the laptop fit floor. The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Phones (≤ 860px) stay responsive at 100%.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
@@ -385,7 +386,8 @@ dated line to the history file.
   "Method: Live bait", a pixel-framed list, role=listbox, keyboard, locked options show only their level). Never merge
   unrelated choices into one; a category with a single option is a plain label or button; two or three options may
   stay buttons. Keep the illustrated task cards and big action target; keep the tree and logs, ore rocks, crafting output
-  and the actual enemy visible. Put live preparation options such as seasoning, bait or lures beside the selected action.
+  and the actual enemy visible. On desktop, keep the task identity and Start or Stop within the workbench when details
+  scroll. Put required inputs first in the details area and keep live preparation accessible beside the selected task.
   Keep conditions and records visually quieter in the activity catalogue.
 - **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
   make now. Every category opens, and the cards inside carry each recipe's requirement (owner, 29 Nov: "A bit of
@@ -401,7 +403,9 @@ dated line to the history file.
   170px, tool upgrades 210px, workshop ranks 180px; the field guide uses one compact 86px index grid. Sparse panels stop
   after their contents. docs/menu-spacing-audit.md.
 - **Shop**: Skill upgrades, Equipment and Supplies are the main category row above quieter shelf actions; navigation and
-  the detail/purchase footer keep their positions as contents change. Every tool tier and workshop rank stays on the
+  the detail/purchase footer keep their positions as contents change. The desktop skill shelf starts with a short list of
+  ready skills and the selected skill, with one button to show the whole list. Keep the selected benefit and cost together.
+  Every tool tier and workshop rank stays on the
   shelf; the "Available only" switch is per shelf family (`UI.availOnly`, saved in `settings.availOnly`), on by default
   until the hero owns something from that family, and when on shows only what the hero can afford and make now, with a
   line counting what is hidden. Purchases fly to the backpack; double clicks are guarded (`js/usability.js`). Big spends
@@ -424,7 +428,8 @@ dated line to the history file.
   paper doll from Hero, `UI.equipmentDoll`; slot clicks open that slot's owned alternatives), Fighting style (weapon,
   style buttons, Health, Combat level with Breakdown), Abilities (headed by the technique, shot or spell in use, or on
   the heading line on short windows). The stage is the **Where to fight** window out of combat (areas with their combat
-  range, creature portraits that open the field entry, odds, Track and Explore) or the fight itself; tracking a creature
+  range, creature portraits that open the field entry and odds) or the fight itself. On desktop, select an area or creature
+  and use the shared Explore and Track buttons. Keep Retreat and Auto-eat anchored during fights. Tracking a creature
   takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Below: **This fight** (the foe card:
   level, health, speed, max hit, "You deal <type>", weaknesses ticked, drops found; or challenges and the next boss out
   of a fight) beside **Food** ("+N HP each", auto-eat). Level tags are flat labels. Phones stack Where to fight, Your

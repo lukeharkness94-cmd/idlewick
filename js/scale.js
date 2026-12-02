@@ -18,11 +18,14 @@
     /* fit the 1920 × 1080 design by whichever side is tighter, so ultrawide screens do not blow the interface up
        (3440 × 1440 is 133%, not 179%) and the extra width goes to the layout; then the player's Interface size choice */
     const pref = DQ.S && DQ.S.settings && +DQ.S.settings.uiScale || 1;
-    const desk = innerWidth > 860, z = desk ? Math.max(MIN_ZOOM, Math.min(innerWidth / BASE, Math.max(1, innerHeight / BASE_H)) * pref) : 1;
+    const desk = innerWidth > 860;
+    const fit = Math.max(MIN_ZOOM, Math.min(innerWidth / BASE, Math.max(1, innerHeight / BASE_H)));
+    const z = desk ? Math.max(MIN_ZOOM, fit * pref) : 1;
     DQ.zoom = z; root.style.zoom = z === 1 ? '' : String(z);
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');
     root.classList.toggle('scaled', desk); root.classList.toggle('short', desk && h < 1000);
+    root.classList.toggle('ui-enlarged', desk && pref > 1);
     /* between short and the full 1080 (a 1536 x 864 laptop at the 85% floor, a maximised browser at 1920): the combat
        column's paper doll gives up its slot labels so Abilities stays inside the window */
     root.classList.toggle('mid-h', desk && h >= 1000 && h < 1060);
