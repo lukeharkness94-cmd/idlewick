@@ -18,9 +18,16 @@ const routes = {
     text: 'Cut five logs and bring them to Wren. Brannoc will use your timber for a stool and a replacement winch for the well.',
     objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:5, label:'Bring 5 logs to Wren' }] }
 };
+const timberLogs = routes.timber;
+routes.timber = { ...timberLogs,
+  text: 'Cut five logs and use them to make a stool with Brannoc. Wren can sit while he fits the new winch.',
+  objectives: [{ ev: 'chop', key: 'normal', n: 5, label: 'Cut 5 logs' },
+    { ev: 'openingwork', key: 'well_stool', n: 1, label: 'Make Wren’s stool with Brannoc' }]
+};
 const selected = () => {
   const record = S()?.q.first_steps, id = S()?.choices?.openingPriority;
-  if (record?.openingRouteVersion === 2 || !record) return routes[id];
+  if (!record || record.openingRouteVersion === 3) return routes[id];
+  if (record.openingRouteVersion === 2) return id === 'timber' ? timberLogs : routes[id];
   if (record.openingRoute || record.p?.length === 4) return legacy[record.openingRoute || id];
   return null;
 };
@@ -28,7 +35,7 @@ Q.applyOpeningRoute = () => {
   const route = selected();
   quest.obj = route ? route.objectives : original.obj;
   quest.blurb = route ? route.text : original.blurb;
-  quest.giver = S()?.q.first_steps?.openingRouteVersion === 2 ? route?.giver || original.giver : original.giver;
+  quest.giver = S()?.q.first_steps?.openingRouteVersion >= 2 ? route?.giver || original.giver : original.giver;
 };
 Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
 UI.DO.openingchoice = () => Q.modal({ title:'Where can you help first?', body:`<p>Wren has timber to replace. Mabel has hungry people to feed. Both jobs help Willowbrook, and both prepare you for the road.</p><div class="muse-choices">${Object.entries(routes).map(([id,r]) => `<button class="btn muse-choice" data-do="openingpick" data-a="${id}">${Q.folkPortrait(r.giver,48)}<b>${r.name}</b><span>${r.text}</span><small>Learn basic Cooking · Accept quest</small></button>`).join('')}</div>` });
@@ -49,9 +56,43 @@ UI.DO.openingpick = id => {
   Q.startQuest('first_steps');
   if (!S().q.first_steps) { Q.S = before; Q.applyOpeningRoute(); UI.DO.openingchoice(); return; }
   S().q.first_steps.openingRoute = id;
-  S().q.first_steps.openingRouteVersion = 2;
+  S().q.first_steps.openingRouteVersion = 3;
   if (!Q.save()) { Q.S = before; Q.applyOpeningRoute(); UI.DO.openingchoice(); return; }
   UI.DO.questcontinue('first_steps');
+};
+const stoolReady = () => S().q.first_steps?.s === 'active' &&
+  Q.unfinishedObjective(quest)?.key === 'well_stool' && S().town === 'willowbrook';
+const stoolStep = () => Q.have('log_normal') < 5
+  ? { title: 'Cut timber for Wren’s stool', detail: `You have ${Q.have('log_normal')} of 5 logs in your pack and bank.`,
+    action: 'journeytask', a: 'wood', b: 'normal' }
+  : { title: 'Make Wren’s stool', detail: 'Work with Brannoc at the well. Uses 5 logs.',
+    action: 'makeopeningstool' };
+UI.DO.makeopeningstool = () => {
+  if (Q.forecasting || Q.sim?.on || !stoolReady() || Q.have('log_normal') < 5) return false;
+  const before = JSON.parse(JSON.stringify(S()));
+  if (!Q.take('log_normal', 5)) return false;
+  Q.qev('openingwork', 'well_stool');
+  if (!Q.save()) {
+    Q.S = before;
+    Q.invDirty = true;
+    Q.toast(Q.saveHealth || 'Could not save the stool. Your logs are still in your pack or bank.', true);
+    UI.render(false);
+    return false;
+  }
+  Q.sfx('wood');
+  Q.log('Brannoc hands the stool to Wren and sets aside the remaining timber for the well.');
+  UI.render(false);
+  return true;
+};
+const journeyNext = Q.journeyNext;
+Q.journeyNext = (goal = S().journey || 'boss') => goal === 'boss' && stoolReady() ? stoolStep() : journeyNext(goal);
+const continueQuest = UI.DO.questcontinue;
+UI.DO.questcontinue = id => {
+  if (id !== 'first_steps' || !stoolReady()) return continueQuest(id);
+  const next = stoolStep();
+  if (next.action === 'journeytask') return UI.DO.journeytask(next.a, next.b);
+  return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Wren could use a seat while he works on the well.</p>',
+    actions: [{ label: 'Make stool with 5 logs', primary: true, fn: UI.DO.makeopeningstool }] });
 };
 const claim = Q.claimQuest;
 Q.claimQuest = (id, ...args) => {

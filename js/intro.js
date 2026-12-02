@@ -215,7 +215,7 @@ function roadShot() {
   shot.append(sign, tint, shadow, hero, fx, hint); /* the light of the hour falls on the scenery and the signpost, not on the hero */
   const frames = [0, 1, 2, 3].map(i => DQ.heroWalkUrl ? DQ.heroWalkUrl(S().look, i) : (DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''));
   frames.forEach(u => { const im = new Image(); im.src = u; });
-  const Rd = { shot, layers, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, k: 1, baseX: 0, ty: 0, dist: 0, frame: -1, end: 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
+  const Rd = { shot, layers, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, k: 1, baseX: 0, ty: 0, dist: 0, frame: -1, end: R.opts.arrival ? 144 : 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
   for (let i = 0; i < 26; i++) Rd.leaves.push({ x: Math.random() * RD.w, y: Math.random() * RD.h, s: 8 + Math.random() * 10, p: Math.random() * 6.28 });
   Rd.layout = () => { const { w, h, phone } = R.box, k = Rd.k = phone ? Math.max(clamp(Math.floor(h * .66 / RD.h), 1, 4), Math.ceil(w / RD.w)) :Math.max(1, Math.ceil(Math.max(w / RD.w, h / RD.h) - .02)), W = RD.w * k, H = RD.h * k;
     Rd.baseX = Math.round((w - W) / 2); Rd.ty = Math.round(phone ? Math.max(0, (h - H) * .3) : h - H);
@@ -224,7 +224,7 @@ function roadShot() {
     size(hero, 24 * k, 32 * k); const hxs = Math.round(w * (phone ? .42 : .4) - 12 * k); hero.style.left = hxs + 'px'; hero.style.top = (Rd.ty + (RD.ground - 32) * k) + 'px';
     size(shadow, 16 * k, 3 * k); shadow.style.left = (hxs + 4 * k) + 'px'; shadow.style.top = (Rd.ty + (RD.ground - 2) * k) + 'px';
     size(sc, 36 * k, 46 * k); sign.style.top = (Rd.ty + (151 - 46) * k) + 'px';
-    Rd.hx = (hxs + 12 * k - Rd.baseX) / k; if (!Rd.signX) Rd.signX = Rd.hx + 300; Rd.place(); };
+    Rd.hx = (hxs + 12 * k - Rd.baseX) / k; if (!Rd.signX) Rd.signX = Rd.hx + (R.opts.arrival ? 114 : 300); Rd.place(); };
   Rd.place = () => { const k = Rd.k, W = RD.w * k;
     for (const { c, f } of Object.values(layers)) { const off = ((Rd.dist * f * k) % W + W) % W; c.style.transform = `translate3d(${-Math.round(off)}px,0,0)`; }
     move(sign, Rd.baseX + (Rd.signX - Rd.dist - 18) * k, 0);
@@ -285,14 +285,14 @@ const BEATS = [
     hurry() { const hidden = R.paper && R.paper.querySelector('.op-l:not(.on)'); if (hidden) { R.bt = Math.max(R.bt, 1.9 + (LETTER('').length - 1) * 1.15 + .01); return true; } R.next(); return true; },
     update(dt) { if (R.room) R.room.update(dt); },
     leave() { if (R.letterBox) { const b = R.letterBox; b.classList.add('off'); setTimeout(() => b.remove(), R.still ? 0 : 500); R.letterBox = R.paper = null; } if (R.room) { R.room.remove(); R.room = null; } } },
-  { id: 'road', len: null, enter() { DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(.9); R.hurried = false; R.road = roadShot(); if (R.still) { R.road.dist = R.road.signX - R.road.hx - 34; R.road.place(); } },
-    cues: [[.8, () => say(WORDS.knight, 'top'), 1], [1.6, () => R.road && R.road.hint.classList.add('on')], [7.4, () => say(WORDS.enough, 'top'), 1], [12.5, () => R.road && R.road.hint.classList.remove('on')], [13, () => { if (R.still) R.next(); }]],
+  { id: 'road', len: null, enter() { DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(.9); R.hurried = false; R.road = roadShot(); if (R.still) { R.road.dist = R.road.signX - R.road.hx - 34; R.road.dist = Math.max(0,R.road.dist); R.road.place(); } },
+    cues: [[.8, () => say(WORDS.knight, 'top'), 1], [1.6, () => R.road && R.road.hint.classList.add('on')], [7.4, () => say(WORDS.enough, 'top'), 1], [12.5, () => R.road && R.road.hint.classList.remove('on')], [5, () => { if (R.still && R.opts.arrival) R.next(); }], [13, () => { if (R.still) R.next(); }]],
     hurry() { R.hurried = true; return true; },
     update(dt) { const Rd = R.road; if (!Rd) return; Rd.update(dt); if (Rd.dist >= Rd.end) R.next(); },
     leave() { if (R.road) { R.road.remove(); R.road = null; } R.holding = R.hurried = false; } },
   { id: 'home', len: null, enter() { DQ.musicDim && DQ.musicDim(1); R.hour = 18.3; R.weather = 'clear'; R.met = null; R.talked = false;
       const sc = nowScene(), wren = folk('Elder Wren'), cast = castOf(3, TOWN + ':now');
-      R.hero = { x: 150, y: 244, dir: 1, pace: 40, walked: 0, rest: 0, script: true, goal: 322, hold: 1e9, face: 1, look: heroChibi(), arrive: () => meet() };
+      R.hero = { x: R.opts.arrival ? 232 : 150, y: 244, dir: 1, pace: 40, walked: 0, rest: 0, script: true, goal: 322, hold: 1e9, face: 1, look: heroChibi(), arrive: () => meet() };
       R.wren = { x: 346, y: 244, dir: -1, pace: 0, walked: 0, rest: 1e9, face: -1, script: true, look: (DQ.townGiverLook && DQ.townGiverLook(wren)) || { skin: '#e8b98e', hair: '#c8c4bc', hs: 'long', cloth: '#5a7a4a' } };
       if (R.still) R.hero.x = 322;
       /* the well and the two of them sit in the upper part of the screen, above the conversation panel */

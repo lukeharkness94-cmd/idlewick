@@ -8,8 +8,15 @@ Baseline for this pass is `dc1da4e` on the desktop line, with `d120c14` as its u
 - Stops record which task ended, why and when. A live defeat schedules five minutes at the hearth, persists through reload and advances the queue once the hero recovers. Unattended fighters withdraw before lethal damage. The three pace floors are 40%, 25% and 15%.
 - One restock per activity uses exact, affordable local stock for recipes, arrows or runes. The Gameplay setting can turn it off. The return summary shows each purchase and stop. Recovery never buys a material-gated shop upgrade, accepts a quest, or pays for a story option.
 - After First Steps, unanswered modal story, encounter and optional side-job decisions close after 60 seconds. Their existing journal, quest or inbox record remains available. The tutorial stays player-paced. The current reviewed choices are deferrable. A future required decision should only supply an automatic choice when its default is explicitly authored, reversible, and costs nothing.
-- New First Steps saves get distinct food and timber objectives. Mabel's cooked shrimp count toward the inn. Wren's logs count toward the well. Accepted earlier quest records retain their original route and counters. The stool is part of Wren's dialogue. A hands-on stool recipe and the additional route rewards remain to be designed against the Crafting gate.
+- New First Steps saves get distinct food and timber objectives. Mabel's cooked shrimp count toward the inn. Wren's logs count toward the well. Accepted earlier quest records retain their original route and counters. The timber route uses five gathered logs to make a stool with Brannoc at the well. The quest action needs no unlocked making skill. Earlier accepted timber quests still ask the player to deliver logs.
 - Home retains one next step until First Steps and Grubnash are complete. The Goal Board then combines a dismissible current suggestion, the existing project or quest pin, and Trophy Hall progress.
+
+## Opening and Mossbarrow follow-up
+
+- The fresh-hero road now reaches Willowbrook in about five seconds of walking. The original road and scenes are still available from the Journal replay. The first arrival reply remains player-paced.
+- Hunter Wynn rewards the existing `Tusks and Trouble` patrol with an Iron sword, Oak shortbow or Oak staff according to the style equipped when the hero claims the quest. The reward preview uses that choice and the quest records the awarded style. A quest already claimed on an older build keeps its original reward history.
+- Mossbarrow stew turns a cooked sardine and a loaf into 14 health at Cooking 5. Home offers it when low on food and the ingredients are already in the pack. Old Tusk's training suggestions use creatures at or below the player's Combat level, capped at level 16 in Mossbarrow.
+- Home tracks the quest that matches its current suggestion. Travel can now stand on its own even if the player has a different active quest or pin.
 
 ## Evidence and remaining work
 
@@ -19,6 +26,6 @@ Two Herbalism recipes already make Trail scent blend, at levels 15 and 20. Goodt
 
 Continue in this order:
 
-1. Finish the accelerated opening pass and the branch-specific rewards with alternate later sources. Keep Wren's letter ahead of the reply and preserve the equipped starter and supplies. Then add a practical post-Grubnash weapon upgrade and meal route. Rerun the four fresh-hero paths through 90 minutes before deciding whether to adjust Old Tusk's health or damage. The forecast threshold for regional challenges belongs to the mini-bosses.
+1. Complete the opening's branch-specific rewards with alternate later sources. Keep Wren's letter ahead of the reply and preserve the equipped starter and supplies. Use the four 90-minute fresh-hero paths to decide whether Old Tusk's readiness gate, preparation route or stats need a further pass. The forecast threshold for regional challenges belongs to the mini-bosses.
 2. Add depth in the existing systems. Extend Combat tactics with optional triggers while retaining the viable automatic preset. Add Sailing rigs with Storm as the safe default. Separate hunting for materials from capture and trust. Add queued Beastmastery drills without reopening retired expeditions. Maintain all 210 depth milestones and preserve legend leads and their guarantees.
 3. Reconcile the quest rewrite against the exact December list of 63 intended quests. The runtime has 148 quests, including 22 marked main and 14 legend leads. The list is needed to identify the intended scope without discarding live content. Finish the lore, decorating, scaled restoration routes, first-use guidance, heists, spot events and notification work around that pass.

@@ -177,13 +177,23 @@ DQ.startQuest = id => {
   const P = S().pins = S().pins || []; if (!P.includes(id)) { P.unshift(id); if (P.length > 3) P.pop(); } DQ.log(`Quest started: ${q.name}.`, 'quest');
   checkQuests(); DQ.emit('quests');
 };
+DQ.questReward = q => {
+  if (q.id !== 'boar_hunt') return q.reward;
+  const record = S().q[q.id];
+  if (record?.s === 'done' && !record.weaponStyle) return q.reward;
+  const style = record?.weaponStyle || DQ.weaponStyle();
+  const weapons = { melee: 'iron_sword', ranged: 'bow_oak', magic: 'staff_oak' };
+  const weapon = weapons[style];
+  return weapon ? { ...q.reward, items: { ...q.reward.items, [weapon]: 1 } } : q.reward;
+};
 DQ.rewardText = (r, q) => [q && q.unlocks ? `Unlocks ${D.SK[q.unlocks].name}` : '', ...Object.entries(r.xp || {}).map(([k, v]) => `${fmt(v)} ${D.SK[k].name} XP`), r.coins ? `${fmt(r.coins)} coins` : '', ...Object.entries(r.items || {}).map(([k, v]) => `${v > 1 ? v + ' ' : ''}${itemName(k)}`)].filter(Boolean);
 DQ.claimQuest = id => {
   const q = D.QM[id], st = S().q[id]; if (!st || st.s !== 'ready') return;
   const short = q.obj.find(o => o.ev === 'deliver' && DQ.have(o.key) < o.n);
   if (short) { st.s = 'active'; DQ.emit('quests'); return DQ.toast(`You need ${short.n} ${itemName(short.key).toLowerCase()} to hand in`, true); }
   q.obj.forEach(o => { if (o.ev === 'deliver') DQ.take(o.key, o.n); });
-  st.s = 'done'; const r = q.reward;
+  if (id === 'boar_hunt') st.weaponStyle ||= DQ.weaponStyle();
+  st.s = 'done'; const r = DQ.questReward(q);
   if (q.unlocks && !S().unlocked[q.unlocks]) { const s = D.SK[q.unlocks]; S().unlocked[q.unlocks] = true; DQ.sfx('unlock'); DQ.notify({ kind: 'unlock', key: 'unlock:' + s.id, icon: s.id, col: s.col, title: `${s.name} unlocked!`, text: `${q.giver} has taught you ${s.name.toLowerCase()}. ${s.blurb}`, action: { label: `Open ${s.name}`, fn: () => DQ.go(s.page) }, sound: false, ttl: 14000, burst: true }); DQ.emit('lvl'); }
   const xpSource=DQ.xpSource;DQ.xpSource='Quest reward: '+q.name;
   try{Object.entries(r.xp || {}).forEach(([k, v]) => DQ.addXp(k, v, { raw: true }));}finally{DQ.xpSource=xpSource;}

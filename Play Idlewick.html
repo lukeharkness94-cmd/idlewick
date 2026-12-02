@@ -8042,6 +8042,8 @@ FISH.forEach(([id, name, col, town, lvl, xp, t, cl, cxp, heal]) =>
 
 const farmCook = (id, name, col, lvl, xp, heal, inp, val) => { mk(id, { name, ic: 'food', col, val, type: 'food', heal }); addR({ id: 'cook_' + id, skill: 'cooking', tab: 'Farmhouse', name, lvl, xp, t: 2400, in: inp, out: { [id]: 1 }, ev: 'cook', burn: true }); };
 farmCook('baked_potato', 'Baked potato', '#d9a860', 3, 20, 4, { crop_potato: 1 }, 6);
+farmCook('market_stew', 'Mossbarrow stew', '#bd8758', 5, 32, 14, { sardine: 1, bread: 1 }, 8);
+ITEMS.market_stew.dish = { vessel: 'bowl', fish: '#96abc7', crop: '#e2aa52' };
 farmCook('veg_stew', 'Vegetable stew', '#c88a4a', 18, 60, 10, { crop_potato: 1, crop_onion: 1, crop_cabbage: 1 }, 30);
 farmCook('omelette', 'Omelette', '#f0d060', 25, 80, 12, { egg: 2, crop_onion: 1 }, 45);
 farmCook('cheese_pie', 'Cheese and onion pie', '#e8c070', 35, 110, 15, { crop_wheat: 2, cheese: 1, crop_onion: 1 }, 90);
@@ -8346,11 +8348,11 @@ D.QUESTS = [
     [{ ev: 'harvest', key: 'potato', n: 10, label: 'Harvest 10 potatoes' }], { xp: { farming: 300 }, coins: 200, items: { seed_onion: 6, feed: 20 } }),
   Q('egg_hunt', 'mossbarrow', 'Egg Hunt', 'Granny Bramble', 11, 'seeds_of_hope', 'The hens are laying well, but somebody needs to collect the eggs and give the animals a little attention. Would you see to it, dear? Ten eggs will do for the market. And do spend a moment with the animals while you’re there. Duchess behaves better when she thinks she’s important.',
     [{ ev: 'collect', key: 'egg', n: 10, label: 'Collect 10 eggs' }, { ev: 'pet', key: '*', n: 5, label: 'Pet your animals 5 times' }], { xp: { farming: 600 }, coins: 400 }),
-  Q('boar_hunt', 'mossbarrow', 'Tusks and Trouble', 'Hunter Wynn', 7, null, 'The boars have flattened the field fence, and wolves are following them out of the woods. Cut six logs for the repair and cook a few shrimp for your patrol. A boar takes a while to turn. A wolf won’t give you the chance.',
+  Q('boar_hunt', 'mossbarrow', 'Tusks and Trouble', 'Hunter Wynn', 7, null, 'The boars have flattened the field fence, and wolves are following them out of the woods. Cut six logs for the repair and cook a few shrimp for your patrol. A boar takes a while to turn. A wolf won’t give you the chance. Finish the patrol and I’ll see you get a better weapon for the way you fight.',
     [{ ev: 'kill', key: 'boar', n: 10, label: 'Defeat 10 wild boars' }, { ev: 'kill', key: 'wolf', n: 6, label: 'Defeat 6 grey wolves' },
       { ev: 'chop', key: 'normal', n: 6, label: 'Cut 6 logs for the field fence' }, { ev: 'cook', key: 'shrimp', n: 4, label: 'Cook 4 shrimp for the patrol' }],
     { xp: { attack: 500, defence: 500 }, coins: 300, items: { bread: 6 } }),
-  Q('king_of_the_wood', 'mossbarrow', 'King of the Wood', 'Hunter Wynn', 10, 'boar_hunt', 'Old Tusk has been knocking down fences here for forty winters. I carved my first bow from a branch he snapped. Been waiting a long time to settle that. Read up on him and prepare a bow before you try. You need combat level 18 to face him.',
+  Q('king_of_the_wood', 'mossbarrow', 'King of the Wood', 'Hunter Wynn', 10, 'boar_hunt', 'Old Tusk has been knocking down fences here for forty winters. I carved my first bow from a branch he snapped. Been waiting a long time to settle that. Read up on him before you try. Arrows soften his charge. With a blade or staff, bring a good meal and be ready to Brace. You need Combat 18 to face him.',
     [{ ev: 'boss', key: 'oldtusk', n: 1, label: 'Defeat Old Tusk the Boar King' }], { xp: { attack: 1500, strength: 1500, defence: 1000 }, coins: 700 }),
   Q('crab_cull', 'saltmere', 'Geese on the Jetty', 'Harbourmaster Ilsa', 8, null, 'A gang of greylag geese has taken the jetty and pulled the tarred rope off the posts to line their nests. Cut eight logs while I round up a repair crew. Once you’ve thinned the geese out, I can send the crew under the jetty without anyone being chased into the harbour.',
     [{ ev: 'kill', key: 'greylag_goose', n: 10, label: 'Hunt 10 greylag geese' }, { ev: 'chop', key: 'normal', n: 8, label: 'Cut 8 logs for the jetty' }],
@@ -19957,13 +19959,23 @@ DQ.startQuest = id => {
   const P = S().pins = S().pins || []; if (!P.includes(id)) { P.unshift(id); if (P.length > 3) P.pop(); } DQ.log(`Quest started: ${q.name}.`, 'quest');
   checkQuests(); DQ.emit('quests');
 };
+DQ.questReward = q => {
+  if (q.id !== 'boar_hunt') return q.reward;
+  const record = S().q[q.id];
+  if (record?.s === 'done' && !record.weaponStyle) return q.reward;
+  const style = record?.weaponStyle || DQ.weaponStyle();
+  const weapons = { melee: 'iron_sword', ranged: 'bow_oak', magic: 'staff_oak' };
+  const weapon = weapons[style];
+  return weapon ? { ...q.reward, items: { ...q.reward.items, [weapon]: 1 } } : q.reward;
+};
 DQ.rewardText = (r, q) => [q && q.unlocks ? `Unlocks ${D.SK[q.unlocks].name}` : '', ...Object.entries(r.xp || {}).map(([k, v]) => `${fmt(v)} ${D.SK[k].name} XP`), r.coins ? `${fmt(r.coins)} coins` : '', ...Object.entries(r.items || {}).map(([k, v]) => `${v > 1 ? v + ' ' : ''}${itemName(k)}`)].filter(Boolean);
 DQ.claimQuest = id => {
   const q = D.QM[id], st = S().q[id]; if (!st || st.s !== 'ready') return;
   const short = q.obj.find(o => o.ev === 'deliver' && DQ.have(o.key) < o.n);
   if (short) { st.s = 'active'; DQ.emit('quests'); return DQ.toast(`You need ${short.n} ${itemName(short.key).toLowerCase()} to hand in`, true); }
   q.obj.forEach(o => { if (o.ev === 'deliver') DQ.take(o.key, o.n); });
-  st.s = 'done'; const r = q.reward;
+  if (id === 'boar_hunt') st.weaponStyle ||= DQ.weaponStyle();
+  st.s = 'done'; const r = DQ.questReward(q);
   if (q.unlocks && !S().unlocked[q.unlocks]) { const s = D.SK[q.unlocks]; S().unlocked[q.unlocks] = true; DQ.sfx('unlock'); DQ.notify({ kind: 'unlock', key: 'unlock:' + s.id, icon: s.id, col: s.col, title: `${s.name} unlocked!`, text: `${q.giver} has taught you ${s.name.toLowerCase()}. ${s.blurb}`, action: { label: `Open ${s.name}`, fn: () => DQ.go(s.page) }, sound: false, ttl: 14000, burst: true }); DQ.emit('lvl'); }
   const xpSource=DQ.xpSource;DQ.xpSource='Quest reward: '+q.name;
   try{Object.entries(r.xp || {}).forEach(([k, v]) => DQ.addXp(k, v, { raw: true }));}finally{DQ.xpSource=xpSource;}
@@ -22660,7 +22672,7 @@ UI.V.quests = () => {
     const active = s==='active';
     const next = active ? `<div class="quest-next"><span class="k">Next objective</span><b data-b="qsummary:${q.id}">${esc(UI.questSummary(q))}</b></div>` : '';
     const actions = `<div class="quest-actions${active?' quest-active-actions':''}">${next}${action}</div>`;
-    return `<section class="panel quest quest-journal ${s} ${q.main?'main':''}" id="q-${q.id}"><div class="journal-kicker"><span class="k">${q.main?'Main story':'Side story'}${q.adventure&&D.ADVENTURES?.[q.adventure]?` · ${esc(D.ADVENTURES[q.adventure].name)}`:''}${q.stage?` · Chapter ${q.stage}`:''}</span><span class="state ${s}">${{new:'Available',locked:'Not yet available',active:'In progress',ready:'✓ Ready to return',done:'✓ Completed'}[s]}</span></div><h2>${esc(q.name)}</h2>${active?actions:''}<div class="journal-giver"><button class="quest-face" data-do="folkfrom" data-a="${esc(q.giver)}" aria-label="About ${esc(q.giver)}">${DQ.folkPortrait?.(q.giver,64)||ico('quest')}</button><div><b>${esc(q.giver)}</b><small>${esc(t.name)}</small></div></div><div class="journal-reading"><div class="quest-story" id="quest-story-${q.id}">${spoken&&s!=='done'?`<blockquote class="quest-voice">“${esc(spoken.replace(/^[“”"]|[“”"]$/g,''))}”</blockquote>`:''}${s==='done'||!spoken||story!==spoken?`<p class="blurb">${esc(story)}</p>`:''}</div>${DQ.questImpact?.(q.id)?`<p class="quest-impact">${esc(DQ.questImpact(q.id))}</p>`:''}${blockers}${s!=='done'&&DQ.questRecParts?.(q).some(r=>!r.ok)?`<div class="quest-rec"><span class="k">Recommended</span>${recChips(q)}</div>`:''}${s==='locked'?'':`<div class="quest-objs"><div class="journal-objective-head"><span class="k">${s==='done'?'Your part in the story':'Your next steps'}</span><span class="sm" data-b="qsteps:${q.id}">${progress.complete}/${q.obj.length} objectives complete</span></div>${objs}</div>`}<div class="rewards"><span class="k">${s==='done'?'Rewards earned':'Rewards'}</span><div class="rws">${sk?`<span class="rw unlockrw">${ico(q.unlocks)}Learn ${esc(sk.name)}</span>`:''}${UI.rewards(q.reward)}</div></div></div>${active?'':actions}</section>`;
+    return `<section class="panel quest quest-journal ${s} ${q.main?'main':''}" id="q-${q.id}"><div class="journal-kicker"><span class="k">${q.main?'Main story':'Side story'}${q.adventure&&D.ADVENTURES?.[q.adventure]?` · ${esc(D.ADVENTURES[q.adventure].name)}`:''}${q.stage?` · Chapter ${q.stage}`:''}</span><span class="state ${s}">${{new:'Available',locked:'Not yet available',active:'In progress',ready:'✓ Ready to return',done:'✓ Completed'}[s]}</span></div><h2>${esc(q.name)}</h2>${active?actions:''}<div class="journal-giver"><button class="quest-face" data-do="folkfrom" data-a="${esc(q.giver)}" aria-label="About ${esc(q.giver)}">${DQ.folkPortrait?.(q.giver,64)||ico('quest')}</button><div><b>${esc(q.giver)}</b><small>${esc(t.name)}</small></div></div><div class="journal-reading"><div class="quest-story" id="quest-story-${q.id}">${spoken&&s!=='done'?`<blockquote class="quest-voice">“${esc(spoken.replace(/^[“”"]|[“”"]$/g,''))}”</blockquote>`:''}${s==='done'||!spoken||story!==spoken?`<p class="blurb">${esc(story)}</p>`:''}</div>${DQ.questImpact?.(q.id)?`<p class="quest-impact">${esc(DQ.questImpact(q.id))}</p>`:''}${blockers}${s!=='done'&&DQ.questRecParts?.(q).some(r=>!r.ok)?`<div class="quest-rec"><span class="k">Recommended</span>${recChips(q)}</div>`:''}${s==='locked'?'':`<div class="quest-objs"><div class="journal-objective-head"><span class="k">${s==='done'?'Your part in the story':'Your next steps'}</span><span class="sm" data-b="qsteps:${q.id}">${progress.complete}/${q.obj.length} objectives complete</span></div>${objs}</div>`}<div class="rewards"><span class="k">${s==='done'?'Rewards earned':'Rewards'}</span><div class="rws">${sk?`<span class="rw unlockrw">${ico(q.unlocks)}Learn ${esc(sk.name)}</span>`:''}${UI.rewards(DQ.questReward(q))}</div></div></div>${active?'':actions}</section>`;
   }).join(''):'';
   const done=D.QUESTS.filter(groups.done).length;
   const sections=[['Main story',list.filter(q=>q.main)],['Side stories',list.filter(q=>!q.main)]].filter(([,qs])=>qs.length).map(([label,qs])=>`<h3 class="journal-section">${label} <small>${qs.length}</small></h3>${qs.map(rowOf).join('')}`).join('');
@@ -27240,18 +27252,19 @@ DQ.regionNext = () => {
   const req = b.boss.req;
   if (DQ.combatLvl() < req) { const fs = DQ.foodStep && DQ.foodStep(`Training here hits back harder than mudlings.`); if (fs) return fs; }
   const targets = D.MONLIST.filter(m => m.town === b.town && !m.boss && !m.mini && !m.hl && !m.tower);
-  const foe = targets.filter(m => m.cl <= DQ.combatLvl() + 2).sort((a, c) => c.cl - a.cl)[0] || targets[0];
-  const train = detail => task(`Train for ${short}`, `${detail}${foe ? ` Fight ${DQ.plural(foe.name).toLowerCase()} to improve your current style.` : ''}`, 'fight', foe?.id || b.id);
+  const trainingLevel = b.id === 'oldtusk' ? Math.min(16, DQ.combatLvl()) : DQ.combatLvl() + 2;
+  const candidate = targets.filter(m => m.cl <= trainingLevel).sort((a, c) => c.cl - a.cl)[0] || targets[0];
+  const train = detail => task(`Train for ${short}`, `${detail}${candidate ? ` Fight ${DQ.plural(candidate.name).toLowerCase()} to improve your current style.` : ''}`, 'fight', candidate?.id || b.id);
   if (DQ.combatLvl() < req) {
     const detail = `Combat ${DQ.combatLvl()} / ${req}.`;
-    if (foe && DQ.weaponStyle() === 'melee') {
+    if (candidate && DQ.weaponStyle() === 'melee') {
       const routes = DQ.combatProgress().routes;
       const defence = routes.find(route => route.skill === 'defence');
       const melee = routes.find(route => route.skill === 'melee');
       if (defence && melee) {
         const defend = defence.xp / 4 < melee.xp / 2, focus = defend ? 'defensive' : 'aggressive';
         if (S().style.melee !== focus) return step(`Train ${defend ? 'Defence' : 'Melee'} for ${short}`,
-          `${detail} Switch to train the skill closest to raising your Combat level.`, 'journeytrain', focus, foe.id);
+          `${detail} Switch to train the skill closest to raising your Combat level.`, 'journeytrain', focus, candidate.id);
       }
     }
     return train(detail);
@@ -27504,6 +27517,9 @@ DQ.startAct = (kind, id, o = {}) => {
    fish you can make here. Returns null when the pack is fine or nothing can be cooked yet. */
 DQ.foodStep = why => {
   const food = DQ.foods().reduce((n, f) => n + DQ.have(f) * D.ITEMS[f].heal, 0); if (food >= DQ.maxHp() || !DQ.skillUnlocked('cooking')) return null;
+  if (S().town === 'mossbarrow' && DQ.lvl('cooking') >= 5 && DQ.have('sardine') >= 1 && DQ.have('bread') >= 1) {
+    return task('Cook Mossbarrow stew', 'A cooked sardine and a loaf make a bowl that restores 14 health.', 'recipe', 'cook_market_stew');
+  }
   const options = Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && r.lvl <= DQ.lvl('cooking') && Object.keys(r.in || {}).length === 1).map(r => {
     const raw = Object.keys(r.in)[0], out = Object.keys(r.out)[0], node = (D.NODES.fish || []).find(n => n.item === raw && n.lvl <= DQ.lvl('fishing') && DQ.nodeHere(n));
     return node && D.ITEMS[out] && D.ITEMS[out].heal ? { r, raw, out, node, heal: D.ITEMS[out].heal } : null; }).filter(Boolean).sort((a, b) => b.heal - a.heal);
@@ -35295,7 +35311,7 @@ const defs=D.STORY_SCENES,seen=id=>!!S().seen['story:'+id],quiet=()=>Q.forecasti
 let active=null,pending=null;
 /* An optional decision closes without answering. Its quest, journal entry or inbox record stays available. */
 UI.deferDecision = (modal, waiting, onDeferred = () => Q.closeModal()) => {
- const place=modal.querySelector('.m-act')||modal.querySelector('.m-body');
+ const place=modal.querySelector('.story-controls')||modal.querySelector('.m-act')||modal.querySelector('.m-body');
  const note=document.createElement('small');note.className='decision-deadline dim';place.prepend(note);
  const due=Date.now()+60000;
  const timer=setInterval(()=>{
@@ -36799,7 +36815,7 @@ const acknowledgements={
  miners_pick:'The props are sound and the rats are out. Good work. Here’s the pickaxe I promised. You can start with copper and tin; there’s no sense going after the deepest seam on your first day.',
  seeds_of_hope:'Those are good potatoes, dear. You’ve earned your patch. Keep a few seeds back for the next planting, and there’ll always be something useful waiting here for you to grow.',
  egg_hunt:'Ten eggs for the market, and the animals look well cared for. Thank you, dear. Duchess has stopped shouting at the gate, which is about as close as she gets to a compliment.',
- boar_hunt:'The farmers can get back to their fields now. You’ve done well. Keep watching the tree line, though. Old Tusk won’t have gone far.',
+ boar_hunt:'The farmers can get back to their fields. I’ve set aside a weapon to suit the way you fight. Take it. Old Tusk won’t have gone far.',
  king_of_the_wood:'I didn’t think I’d ever see those tusks this close. The woods will be quieter now. Thank you. Give me a minute, then we’ll find somewhere to sit.',
  crab_cull:'The crew can get to the pier supports now. I’ll have the repairs started before the tide turns. Thank you; losing a few posts is quite enough trouble without losing the whole pier.',
  quick_fingers:'You’re getting the hang of it. Keep some of those coins for yourself. Learning a trade ought to pay, particularly this one.',
@@ -37461,7 +37477,7 @@ const homeGlance = () => {
  const show = !board || S().homeDismissedSuggestion !== key;
  const goal = project ? { name: D.PROJECTS[project].name, label: 'Bundles complete',
    have: Object.keys(D.PROJECTS[project].cost).length - Object.keys(Q.projectNeed(project)).length,
-   need: Object.keys(D.PROJECTS[project].cost).length } : main;
+   need: Object.keys(D.PROJECTS[project].cost).length } : board && main && next.a !== main.id ? null : main;
  Q.homeGoalNow = goal; /* the hearth's notice board pins the same goal (js/hearth.js) */
  /* a checklist step (boss_checklist.js): its first open item is the main action, then Skip; the list sits in the card */
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);
@@ -38523,7 +38539,7 @@ function roadShot() {
   shot.append(sign, tint, shadow, hero, fx, hint); /* the light of the hour falls on the scenery and the signpost, not on the hero */
   const frames = [0, 1, 2, 3].map(i => DQ.heroWalkUrl ? DQ.heroWalkUrl(S().look, i) : (DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''));
   frames.forEach(u => { const im = new Image(); im.src = u; });
-  const Rd = { shot, layers, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, k: 1, baseX: 0, ty: 0, dist: 0, frame: -1, end: 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
+  const Rd = { shot, layers, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, k: 1, baseX: 0, ty: 0, dist: 0, frame: -1, end: R.opts.arrival ? 144 : 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
   for (let i = 0; i < 26; i++) Rd.leaves.push({ x: Math.random() * RD.w, y: Math.random() * RD.h, s: 8 + Math.random() * 10, p: Math.random() * 6.28 });
   Rd.layout = () => { const { w, h, phone } = R.box, k = Rd.k = phone ? Math.max(clamp(Math.floor(h * .66 / RD.h), 1, 4), Math.ceil(w / RD.w)) :Math.max(1, Math.ceil(Math.max(w / RD.w, h / RD.h) - .02)), W = RD.w * k, H = RD.h * k;
     Rd.baseX = Math.round((w - W) / 2); Rd.ty = Math.round(phone ? Math.max(0, (h - H) * .3) : h - H);
@@ -38532,7 +38548,7 @@ function roadShot() {
     size(hero, 24 * k, 32 * k); const hxs = Math.round(w * (phone ? .42 : .4) - 12 * k); hero.style.left = hxs + 'px'; hero.style.top = (Rd.ty + (RD.ground - 32) * k) + 'px';
     size(shadow, 16 * k, 3 * k); shadow.style.left = (hxs + 4 * k) + 'px'; shadow.style.top = (Rd.ty + (RD.ground - 2) * k) + 'px';
     size(sc, 36 * k, 46 * k); sign.style.top = (Rd.ty + (151 - 46) * k) + 'px';
-    Rd.hx = (hxs + 12 * k - Rd.baseX) / k; if (!Rd.signX) Rd.signX = Rd.hx + 300; Rd.place(); };
+    Rd.hx = (hxs + 12 * k - Rd.baseX) / k; if (!Rd.signX) Rd.signX = Rd.hx + (R.opts.arrival ? 114 : 300); Rd.place(); };
   Rd.place = () => { const k = Rd.k, W = RD.w * k;
     for (const { c, f } of Object.values(layers)) { const off = ((Rd.dist * f * k) % W + W) % W; c.style.transform = `translate3d(${-Math.round(off)}px,0,0)`; }
     move(sign, Rd.baseX + (Rd.signX - Rd.dist - 18) * k, 0);
@@ -38593,14 +38609,14 @@ const BEATS = [
     hurry() { const hidden = R.paper && R.paper.querySelector('.op-l:not(.on)'); if (hidden) { R.bt = Math.max(R.bt, 1.9 + (LETTER('').length - 1) * 1.15 + .01); return true; } R.next(); return true; },
     update(dt) { if (R.room) R.room.update(dt); },
     leave() { if (R.letterBox) { const b = R.letterBox; b.classList.add('off'); setTimeout(() => b.remove(), R.still ? 0 : 500); R.letterBox = R.paper = null; } if (R.room) { R.room.remove(); R.room = null; } } },
-  { id: 'road', len: null, enter() { DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(.9); R.hurried = false; R.road = roadShot(); if (R.still) { R.road.dist = R.road.signX - R.road.hx - 34; R.road.place(); } },
-    cues: [[.8, () => say(WORDS.knight, 'top'), 1], [1.6, () => R.road && R.road.hint.classList.add('on')], [7.4, () => say(WORDS.enough, 'top'), 1], [12.5, () => R.road && R.road.hint.classList.remove('on')], [13, () => { if (R.still) R.next(); }]],
+  { id: 'road', len: null, enter() { DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(.9); R.hurried = false; R.road = roadShot(); if (R.still) { R.road.dist = R.road.signX - R.road.hx - 34; R.road.dist = Math.max(0,R.road.dist); R.road.place(); } },
+    cues: [[.8, () => say(WORDS.knight, 'top'), 1], [1.6, () => R.road && R.road.hint.classList.add('on')], [7.4, () => say(WORDS.enough, 'top'), 1], [12.5, () => R.road && R.road.hint.classList.remove('on')], [5, () => { if (R.still && R.opts.arrival) R.next(); }], [13, () => { if (R.still) R.next(); }]],
     hurry() { R.hurried = true; return true; },
     update(dt) { const Rd = R.road; if (!Rd) return; Rd.update(dt); if (Rd.dist >= Rd.end) R.next(); },
     leave() { if (R.road) { R.road.remove(); R.road = null; } R.holding = R.hurried = false; } },
   { id: 'home', len: null, enter() { DQ.musicDim && DQ.musicDim(1); R.hour = 18.3; R.weather = 'clear'; R.met = null; R.talked = false;
       const sc = nowScene(), wren = folk('Elder Wren'), cast = castOf(3, TOWN + ':now');
-      R.hero = { x: 150, y: 244, dir: 1, pace: 40, walked: 0, rest: 0, script: true, goal: 322, hold: 1e9, face: 1, look: heroChibi(), arrive: () => meet() };
+      R.hero = { x: R.opts.arrival ? 232 : 150, y: 244, dir: 1, pace: 40, walked: 0, rest: 0, script: true, goal: 322, hold: 1e9, face: 1, look: heroChibi(), arrive: () => meet() };
       R.wren = { x: 346, y: 244, dir: -1, pace: 0, walked: 0, rest: 1e9, face: -1, script: true, look: (DQ.townGiverLook && DQ.townGiverLook(wren)) || { skin: '#e8b98e', hair: '#c8c4bc', hs: 'long', cloth: '#5a7a4a' } };
       if (R.still) R.hero.x = 322;
       /* the well and the two of them sit in the upper part of the screen, above the conversation panel */
@@ -44519,9 +44535,16 @@ const routes = {
     text: 'Cut five logs and bring them to Wren. Brannoc will use your timber for a stool and a replacement winch for the well.',
     objectives: [{ ev:'chop', key:'normal', n:5, label:'Cut 5 logs' }, { ev:'deliver', key:'log_normal', n:5, label:'Bring 5 logs to Wren' }] }
 };
+const timberLogs = routes.timber;
+routes.timber = { ...timberLogs,
+  text: 'Cut five logs and use them to make a stool with Brannoc. Wren can sit while he fits the new winch.',
+  objectives: [{ ev: 'chop', key: 'normal', n: 5, label: 'Cut 5 logs' },
+    { ev: 'openingwork', key: 'well_stool', n: 1, label: 'Make Wren’s stool with Brannoc' }]
+};
 const selected = () => {
   const record = S()?.q.first_steps, id = S()?.choices?.openingPriority;
-  if (record?.openingRouteVersion === 2 || !record) return routes[id];
+  if (!record || record.openingRouteVersion === 3) return routes[id];
+  if (record.openingRouteVersion === 2) return id === 'timber' ? timberLogs : routes[id];
   if (record.openingRoute || record.p?.length === 4) return legacy[record.openingRoute || id];
   return null;
 };
@@ -44529,7 +44552,7 @@ Q.applyOpeningRoute = () => {
   const route = selected();
   quest.obj = route ? route.objectives : original.obj;
   quest.blurb = route ? route.text : original.blurb;
-  quest.giver = S()?.q.first_steps?.openingRouteVersion === 2 ? route?.giver || original.giver : original.giver;
+  quest.giver = S()?.q.first_steps?.openingRouteVersion >= 2 ? route?.giver || original.giver : original.giver;
 };
 Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
 UI.DO.openingchoice = () => Q.modal({ title:'Where can you help first?', body:`<p>Wren has timber to replace. Mabel has hungry people to feed. Both jobs help Willowbrook, and both prepare you for the road.</p><div class="muse-choices">${Object.entries(routes).map(([id,r]) => `<button class="btn muse-choice" data-do="openingpick" data-a="${id}">${Q.folkPortrait(r.giver,48)}<b>${r.name}</b><span>${r.text}</span><small>Learn basic Cooking · Accept quest</small></button>`).join('')}</div>` });
@@ -44550,9 +44573,43 @@ UI.DO.openingpick = id => {
   Q.startQuest('first_steps');
   if (!S().q.first_steps) { Q.S = before; Q.applyOpeningRoute(); UI.DO.openingchoice(); return; }
   S().q.first_steps.openingRoute = id;
-  S().q.first_steps.openingRouteVersion = 2;
+  S().q.first_steps.openingRouteVersion = 3;
   if (!Q.save()) { Q.S = before; Q.applyOpeningRoute(); UI.DO.openingchoice(); return; }
   UI.DO.questcontinue('first_steps');
+};
+const stoolReady = () => S().q.first_steps?.s === 'active' &&
+  Q.unfinishedObjective(quest)?.key === 'well_stool' && S().town === 'willowbrook';
+const stoolStep = () => Q.have('log_normal') < 5
+  ? { title: 'Cut timber for Wren’s stool', detail: `You have ${Q.have('log_normal')} of 5 logs in your pack and bank.`,
+    action: 'journeytask', a: 'wood', b: 'normal' }
+  : { title: 'Make Wren’s stool', detail: 'Work with Brannoc at the well. Uses 5 logs.',
+    action: 'makeopeningstool' };
+UI.DO.makeopeningstool = () => {
+  if (Q.forecasting || Q.sim?.on || !stoolReady() || Q.have('log_normal') < 5) return false;
+  const before = JSON.parse(JSON.stringify(S()));
+  if (!Q.take('log_normal', 5)) return false;
+  Q.qev('openingwork', 'well_stool');
+  if (!Q.save()) {
+    Q.S = before;
+    Q.invDirty = true;
+    Q.toast(Q.saveHealth || 'Could not save the stool. Your logs are still in your pack or bank.', true);
+    UI.render(false);
+    return false;
+  }
+  Q.sfx('wood');
+  Q.log('Brannoc hands the stool to Wren and sets aside the remaining timber for the well.');
+  UI.render(false);
+  return true;
+};
+const journeyNext = Q.journeyNext;
+Q.journeyNext = (goal = S().journey || 'boss') => goal === 'boss' && stoolReady() ? stoolStep() : journeyNext(goal);
+const continueQuest = UI.DO.questcontinue;
+UI.DO.questcontinue = id => {
+  if (id !== 'first_steps' || !stoolReady()) return continueQuest(id);
+  const next = stoolStep();
+  if (next.action === 'journeytask') return UI.DO.journeytask(next.a, next.b);
+  return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Wren could use a seat while he works on the well.</p>',
+    actions: [{ label: 'Make stool with 5 logs', primary: true, fn: UI.DO.makeopeningstool }] });
 };
 const claim = Q.claimQuest;
 Q.claimQuest = (id, ...args) => {

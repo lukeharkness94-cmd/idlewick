@@ -5,7 +5,7 @@ const defs=D.STORY_SCENES,seen=id=>!!S().seen['story:'+id],quiet=()=>Q.forecasti
 let active=null,pending=null;
 /* An optional decision closes without answering. Its quest, journal entry or inbox record stays available. */
 UI.deferDecision = (modal, waiting, onDeferred = () => Q.closeModal()) => {
- const place=modal.querySelector('.m-act')||modal.querySelector('.m-body');
+ const place=modal.querySelector('.story-controls')||modal.querySelector('.m-act')||modal.querySelector('.m-body');
  const note=document.createElement('small');note.className='decision-deadline dim';place.prepend(note);
  const due=Date.now()+60000;
  const timer=setInterval(()=>{

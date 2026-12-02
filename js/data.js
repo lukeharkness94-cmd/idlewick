@@ -256,6 +256,8 @@ FISH.forEach(([id, name, col, town, lvl, xp, t, cl, cxp, heal]) =>
 
 const farmCook = (id, name, col, lvl, xp, heal, inp, val) => { mk(id, { name, ic: 'food', col, val, type: 'food', heal }); addR({ id: 'cook_' + id, skill: 'cooking', tab: 'Farmhouse', name, lvl, xp, t: 2400, in: inp, out: { [id]: 1 }, ev: 'cook', burn: true }); };
 farmCook('baked_potato', 'Baked potato', '#d9a860', 3, 20, 4, { crop_potato: 1 }, 6);
+farmCook('market_stew', 'Mossbarrow stew', '#bd8758', 5, 32, 14, { sardine: 1, bread: 1 }, 8);
+ITEMS.market_stew.dish = { vessel: 'bowl', fish: '#96abc7', crop: '#e2aa52' };
 farmCook('veg_stew', 'Vegetable stew', '#c88a4a', 18, 60, 10, { crop_potato: 1, crop_onion: 1, crop_cabbage: 1 }, 30);
 farmCook('omelette', 'Omelette', '#f0d060', 25, 80, 12, { egg: 2, crop_onion: 1 }, 45);
 farmCook('cheese_pie', 'Cheese and onion pie', '#e8c070', 35, 110, 15, { crop_wheat: 2, cheese: 1, crop_onion: 1 }, 90);
@@ -560,11 +562,11 @@ D.QUESTS = [
     [{ ev: 'harvest', key: 'potato', n: 10, label: 'Harvest 10 potatoes' }], { xp: { farming: 300 }, coins: 200, items: { seed_onion: 6, feed: 20 } }),
   Q('egg_hunt', 'mossbarrow', 'Egg Hunt', 'Granny Bramble', 11, 'seeds_of_hope', 'The hens are laying well, but somebody needs to collect the eggs and give the animals a little attention. Would you see to it, dear? Ten eggs will do for the market. And do spend a moment with the animals while you’re there. Duchess behaves better when she thinks she’s important.',
     [{ ev: 'collect', key: 'egg', n: 10, label: 'Collect 10 eggs' }, { ev: 'pet', key: '*', n: 5, label: 'Pet your animals 5 times' }], { xp: { farming: 600 }, coins: 400 }),
-  Q('boar_hunt', 'mossbarrow', 'Tusks and Trouble', 'Hunter Wynn', 7, null, 'The boars have flattened the field fence, and wolves are following them out of the woods. Cut six logs for the repair and cook a few shrimp for your patrol. A boar takes a while to turn. A wolf won’t give you the chance.',
+  Q('boar_hunt', 'mossbarrow', 'Tusks and Trouble', 'Hunter Wynn', 7, null, 'The boars have flattened the field fence, and wolves are following them out of the woods. Cut six logs for the repair and cook a few shrimp for your patrol. A boar takes a while to turn. A wolf won’t give you the chance. Finish the patrol and I’ll see you get a better weapon for the way you fight.',
     [{ ev: 'kill', key: 'boar', n: 10, label: 'Defeat 10 wild boars' }, { ev: 'kill', key: 'wolf', n: 6, label: 'Defeat 6 grey wolves' },
       { ev: 'chop', key: 'normal', n: 6, label: 'Cut 6 logs for the field fence' }, { ev: 'cook', key: 'shrimp', n: 4, label: 'Cook 4 shrimp for the patrol' }],
     { xp: { attack: 500, defence: 500 }, coins: 300, items: { bread: 6 } }),
-  Q('king_of_the_wood', 'mossbarrow', 'King of the Wood', 'Hunter Wynn', 10, 'boar_hunt', 'Old Tusk has been knocking down fences here for forty winters. I carved my first bow from a branch he snapped. Been waiting a long time to settle that. Read up on him and prepare a bow before you try. You need combat level 18 to face him.',
+  Q('king_of_the_wood', 'mossbarrow', 'King of the Wood', 'Hunter Wynn', 10, 'boar_hunt', 'Old Tusk has been knocking down fences here for forty winters. I carved my first bow from a branch he snapped. Been waiting a long time to settle that. Read up on him before you try. Arrows soften his charge. With a blade or staff, bring a good meal and be ready to Brace. You need Combat 18 to face him.',
     [{ ev: 'boss', key: 'oldtusk', n: 1, label: 'Defeat Old Tusk the Boar King' }], { xp: { attack: 1500, strength: 1500, defence: 1000 }, coins: 700 }),
   Q('crab_cull', 'saltmere', 'Geese on the Jetty', 'Harbourmaster Ilsa', 8, null, 'A gang of greylag geese has taken the jetty and pulled the tarred rope off the posts to line their nests. Cut eight logs while I round up a repair crew. Once you’ve thinned the geese out, I can send the crew under the jetty without anyone being chased into the harbour.',
     [{ ev: 'kill', key: 'greylag_goose', n: 10, label: 'Hunt 10 greylag geese' }, { ev: 'chop', key: 'normal', n: 8, label: 'Cut 8 logs for the jetty' }],

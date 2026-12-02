@@ -32,6 +32,7 @@ const { chromium } = require('playwright');
     let ms=0;
     for(const objective of D.QM.first_steps.obj){
      if(objective.ev==='catch')ms+=work('fish','shrimp',()=>Q.S.q.first_steps.p[D.QM.first_steps.obj.indexOf(objective)]>=objective.n);
+     if(objective.ev==='openingwork')check('Wren’s stool crafted out of gathered logs',UI.DO.makeopeningstool());
      if(objective.ev==='chop')ms+=work('wood','normal',()=>Q.S.q.first_steps.p[D.QM.first_steps.obj.indexOf(objective)]>=objective.n);
      if(objective.ev==='cook'){
       ms+=work('fish','shrimp',()=>Q.have('raw_shrimp')>=12);

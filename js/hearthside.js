@@ -73,7 +73,7 @@ const homeGlance = () => {
  const show = !board || S().homeDismissedSuggestion !== key;
  const goal = project ? { name: D.PROJECTS[project].name, label: 'Bundles complete',
    have: Object.keys(D.PROJECTS[project].cost).length - Object.keys(Q.projectNeed(project)).length,
-   need: Object.keys(D.PROJECTS[project].cost).length } : main;
+   need: Object.keys(D.PROJECTS[project].cost).length } : board && main && next.a !== main.id ? null : main;
  Q.homeGoalNow = goal; /* the hearth's notice board pins the same goal (js/hearth.js) */
  /* a checklist step (boss_checklist.js): its first open item is the main action, then Skip; the list sits in the card */
  const todo = next.checklist && next.checklist.items.find(i => !i.done && i.action);

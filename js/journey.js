@@ -300,18 +300,19 @@ DQ.regionNext = () => {
   const req = b.boss.req;
   if (DQ.combatLvl() < req) { const fs = DQ.foodStep && DQ.foodStep(`Training here hits back harder than mudlings.`); if (fs) return fs; }
   const targets = D.MONLIST.filter(m => m.town === b.town && !m.boss && !m.mini && !m.hl && !m.tower);
-  const foe = targets.filter(m => m.cl <= DQ.combatLvl() + 2).sort((a, c) => c.cl - a.cl)[0] || targets[0];
-  const train = detail => task(`Train for ${short}`, `${detail}${foe ? ` Fight ${DQ.plural(foe.name).toLowerCase()} to improve your current style.` : ''}`, 'fight', foe?.id || b.id);
+  const trainingLevel = b.id === 'oldtusk' ? Math.min(16, DQ.combatLvl()) : DQ.combatLvl() + 2;
+  const candidate = targets.filter(m => m.cl <= trainingLevel).sort((a, c) => c.cl - a.cl)[0] || targets[0];
+  const train = detail => task(`Train for ${short}`, `${detail}${candidate ? ` Fight ${DQ.plural(candidate.name).toLowerCase()} to improve your current style.` : ''}`, 'fight', candidate?.id || b.id);
   if (DQ.combatLvl() < req) {
     const detail = `Combat ${DQ.combatLvl()} / ${req}.`;
-    if (foe && DQ.weaponStyle() === 'melee') {
+    if (candidate && DQ.weaponStyle() === 'melee') {
       const routes = DQ.combatProgress().routes;
       const defence = routes.find(route => route.skill === 'defence');
       const melee = routes.find(route => route.skill === 'melee');
       if (defence && melee) {
         const defend = defence.xp / 4 < melee.xp / 2, focus = defend ? 'defensive' : 'aggressive';
         if (S().style.melee !== focus) return step(`Train ${defend ? 'Defence' : 'Melee'} for ${short}`,
-          `${detail} Switch to train the skill closest to raising your Combat level.`, 'journeytrain', focus, foe.id);
+          `${detail} Switch to train the skill closest to raising your Combat level.`, 'journeytrain', focus, candidate.id);
       }
     }
     return train(detail);
@@ -564,6 +565,9 @@ DQ.startAct = (kind, id, o = {}) => {
    fish you can make here. Returns null when the pack is fine or nothing can be cooked yet. */
 DQ.foodStep = why => {
   const food = DQ.foods().reduce((n, f) => n + DQ.have(f) * D.ITEMS[f].heal, 0); if (food >= DQ.maxHp() || !DQ.skillUnlocked('cooking')) return null;
+  if (S().town === 'mossbarrow' && DQ.lvl('cooking') >= 5 && DQ.have('sardine') >= 1 && DQ.have('bread') >= 1) {
+    return task('Cook Mossbarrow stew', 'A cooked sardine and a loaf make a bowl that restores 14 health.', 'recipe', 'cook_market_stew');
+  }
   const options = Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && r.lvl <= DQ.lvl('cooking') && Object.keys(r.in || {}).length === 1).map(r => {
     const raw = Object.keys(r.in)[0], out = Object.keys(r.out)[0], node = (D.NODES.fish || []).find(n => n.item === raw && n.lvl <= DQ.lvl('fishing') && DQ.nodeHere(n));
     return node && D.ITEMS[out] && D.ITEMS[out].heal ? { r, raw, out, node, heal: D.ITEMS[out].heal } : null; }).filter(Boolean).sort((a, b) => b.heal - a.heal);

@@ -76,7 +76,7 @@ const acknowledgements={
  miners_pick:'The props are sound and the rats are out. Good work. Here’s the pickaxe I promised. You can start with copper and tin; there’s no sense going after the deepest seam on your first day.',
  seeds_of_hope:'Those are good potatoes, dear. You’ve earned your patch. Keep a few seeds back for the next planting, and there’ll always be something useful waiting here for you to grow.',
  egg_hunt:'Ten eggs for the market, and the animals look well cared for. Thank you, dear. Duchess has stopped shouting at the gate, which is about as close as she gets to a compliment.',
- boar_hunt:'The farmers can get back to their fields now. You’ve done well. Keep watching the tree line, though. Old Tusk won’t have gone far.',
+ boar_hunt:'The farmers can get back to their fields. I’ve set aside a weapon to suit the way you fight. Take it. Old Tusk won’t have gone far.',
  king_of_the_wood:'I didn’t think I’d ever see those tusks this close. The woods will be quieter now. Thank you. Give me a minute, then we’ll find somewhere to sit.',
  crab_cull:'The crew can get to the pier supports now. I’ll have the repairs started before the tide turns. Thank you; losing a few posts is quite enough trouble without losing the whole pier.',
  quick_fingers:'You’re getting the hang of it. Keep some of those coins for yourself. Learning a trade ought to pay, particularly this one.',
