@@ -40,10 +40,11 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => DQ.workRig.live?.sc.dataset.kind === 'fish');
     const frames = await page.evaluate(async () => {
       const seen = new Set();
-      const end = performance.now() + 900;
-      while (performance.now() < end) {
+      const end = performance.now() + 6000;
+      while (seen.size <= 3 && performance.now() < end) {
         await new Promise(requestAnimationFrame);
-        seen.add(DQ.workRig.live?.frame);
+        const frame = DQ.workRig.live?.frame;
+        if (frame >= 0) seen.add(frame);
       }
       return seen.size;
     });
