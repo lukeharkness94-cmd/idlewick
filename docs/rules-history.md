@@ -591,3 +591,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 1 Dec 2026: the owner requires regression checks after every major change. Run core regression and affected journeys before handing off the build. The full suite remains required before merging.
 
 - 1 Dec 2026: the owner reduced the pointing hand to about 90% of its previous size.
+
+- 2 Dec 2026: the owner confirmed desktop and laptop are the layout targets. Include Retina Mac laptop viewports, QHD, ultrawide and 4K in major layout checks. Mobile adaptation is planned separately.
