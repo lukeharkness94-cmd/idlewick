@@ -23,7 +23,10 @@ const { chromium } = require('playwright');
     await page.getByRole('button', {name: 'Larger', exact: true}).click();
     assert.ok(Math.abs(await page.evaluate(() => DQ.zoom) / standardZoom - 1.15) < 0.001);
     assert.equal(await page.evaluate(() => DQ.S.settings.uiScale), 1.15);
-    assert.ok(await page.locator('.sidebar').evaluate(e => e.scrollHeight <= e.clientHeight + 2), 'all skill rows fit at Larger');
+    await page.waitForFunction(() => {
+      const rail = document.querySelector('.sidebar');
+      return rail.scrollHeight <= rail.clientHeight + 2;
+    });
 
     const position = async locator => {
       const box = await locator.boundingBox();
@@ -91,6 +94,7 @@ const { chromium } = require('playwright');
     await autoEat.click();
     assert.notEqual(await autoEat.getAttribute('aria-pressed'), pressed);
     await page.evaluate(() => DQ.ui.render(false));
+    assert.equal(await page.evaluate(() => scrollY), 0, 'the combat redraw keeps the top bar on screen');
     sameRow(retreatBefore, await position(retreat), 'Retreat');
     sameRow(eatBefore, await position(autoEat), 'Auto-eat');
     await retreat.click();

@@ -517,7 +517,7 @@ UI.render = fresh => {
     const replacement = [...v.querySelectorAll('[data-do]')].find(el => el.dataset.do === focusKey.do && el.dataset.a === focusKey.a && el.dataset.b === focusKey.b);
     if (replacement) replacement.focus({ preventScroll: true });
   }
-  scrollTo(0, fresh ? 0 : y);
+  scrollTo(0, fresh || innerWidth > 860 ? 0 : y);
 };
 DQ.go = id => {
   if (!UI.V[id] && !D.SK[id]) return; if (id === UI.view) return;
