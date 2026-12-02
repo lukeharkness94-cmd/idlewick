@@ -2286,8 +2286,10 @@ html.calm .lw-dd-list{animation:none}
   html.lw-1600 #view .combat-x.cw-fighting .cx-tools{grid-column:2;grid-row:1;margin:0}
   html.lw-1600 #view .combat-x.cw-fighting .cx-go{grid-column:3;grid-row:1}
   html.short #view .combat-x.cw-fighting .encounter-arena{min-height:160px!important}
-  #view .combat-x.cw-fighting .combat-hud{height:clamp(140px,calc(var(--vh) * 17),175px)}
+  #view .combat-x.cw-fighting .combat-hud{height:clamp(156px,calc(var(--vh) * 17),175px)}
   #view .combat-x.cw-fighting :is(.cw-next-body,.combat-food .food-tiles){min-height:0;overflow-y:auto;scrollbar-width:thin}
+  #view .combat-x.cw-fighting .combat-food .food-tiles{scroll-snap-type:y proximity}
+  #view .combat-x.cw-fighting .combat-food .food-tile{scroll-snap-align:start}
   #view .combat-x .combat-food .kit-head>.tog{margin-inline-start:auto;flex:none}
   #view .combat-x .combat-food .kit-head>.k{min-width:0;overflow:hidden;text-overflow:ellipsis}
 

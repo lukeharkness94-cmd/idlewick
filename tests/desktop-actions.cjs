@@ -85,6 +85,8 @@ const { chromium } = require('playwright');
     const autoEat = page.locator('.combat-food [data-do="autoeat"]');
     const retreatBefore = await position(retreat);
     const eatBefore = await position(autoEat);
+    assert.ok(await page.locator('.combat-food .food-tile').first().evaluate(tile =>
+      tile.getBoundingClientRect().bottom <= tile.parentElement.getBoundingClientRect().bottom + 1), 'the first food row fits in full');
     const pressed = await autoEat.getAttribute('aria-pressed');
     await autoEat.click();
     assert.notEqual(await autoEat.getAttribute('aria-pressed'), pressed);
