@@ -2295,6 +2295,7 @@ html.calm .lw-dd-list{animation:none}
   #view .combat-x.cw-fighting .combat-food .food-tile{scroll-snap-align:start}
   #view .combat-x .combat-food .kit-head>.tog{margin-inline-start:auto;flex:none}
   #view .combat-x .combat-food .kit-head>.k{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #view .combat-x.cw-fighting .combat-food>.kit-head{flex-wrap:nowrap!important}
 
   #view .quest-journal .quest-active-actions{margin:0;padding:8px 10px;gap:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:var(--r-act,8px);align-items:center;flex-wrap:nowrap}
   .quest-next{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
