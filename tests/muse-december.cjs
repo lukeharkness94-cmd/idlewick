@@ -127,7 +127,9 @@ const { chromium } = require('playwright');
       Q.S.q.boar_hunt = { s: 'ready', p: Q.data.QM.boar_hunt.obj.map(objective => objective.n) };
       Q.ui.DO.openquest('boar_hunt');
     });
-    await page.locator('#q-boar_hunt .rewards').getByText('Iron sword', { exact: true }).waitFor();
+    const weapon = page.locator('#q-boar_hunt .rewards').getByText('Iron sword', { exact: true });
+    await weapon.scrollIntoViewIfNeeded();
+    await weapon.waitFor();
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-old-tusk-preparation-1280x720.png'), animations: 'disabled' });
 
 

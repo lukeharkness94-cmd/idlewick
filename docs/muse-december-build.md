@@ -22,6 +22,17 @@ Baseline for this pass is `dc1da4e` on the desktop line, with `d120c14` as its u
 
 The earlier seeded six-hour shrimp fixture yielded 14,021 raw shrimp at Hero 30 and Fishing 33. Applying four credited hours to that baseline yielded 9,161 at Hero 26 and Fishing 29. These figures show the effect of time alone. The old 500-shrimp fixture depended on a regional level ceiling. Use a dedicated economy simulation before changing resource yields.
 
+Four fresh-hero replays used the existing Home-guided policy, seed 19 and 30-second work steps without granted progression. They include the new weapon reward, stew and training guidance. The timber replay started before the hands-on stool action was added. None entered Old Tusk's fight by 90 minutes.
+
+| Route | Grubnash before | Grubnash after | Combat at 90 min before → after |
+| --- | ---: | ---: | ---: |
+| Sword, kitchen | 23 min | 22.5 min | 15 → 17 |
+| Bow, kitchen | 24 min | 25 min | 14 → 15 |
+| Staff, kitchen | 32.5 min | 32 min | 12 → 12 |
+| Sword, timber | 20 min | 19 min | 15 → 17 |
+
+All four runs are still below Combat 18. The staff run spent repeated intervals gathering and making runes, cooking and returning to combat. The recorded runs obtained none of the new stew under the scripted policy. The boss's own damage and health cannot explain this particular delay because the replays had yet to start its fight. The new recipe and reward are verified separately with browser fixtures.
+
 Two Herbalism recipes already make Trail scent blend, at levels 15 and 20. Goodtrail uses that ingredient. Honey cake was missing from the Hunting guide's recipe table and is now listed. The recipe check resolves every declared input/output against the item registry. The six overlapping combat entries occur across neighbouring areas with different weights. Keep each activity's route valid while auditing encounter distribution and migrating old fixed targets. The existing gathering commission selector filters material sources by eligibility, reach, and discovery before choosing an order.
 
 Continue in this order:
