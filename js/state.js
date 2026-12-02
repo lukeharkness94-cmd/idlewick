@@ -21,7 +21,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
   const xp = {}; D.SKILLS.forEach(s => xp[s.id] = 0); xp.hitpoints = D.XPF[10];
   return {
     restorationVersion: 1, legacyRestoration: {},
-    journey: 'boss', projects: {}, projectGiven: {}, minis: {}, pinnedProject: null, noticeBadges: {},
+    journey: 'boss', projects: {}, projectGiven: {}, minis: {}, pinnedProject: null, homeDismissedSuggestion: '', noticeBadges: {},
     v: 2, name, look: look || { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' },
     created: Date.now(), lastSeen: Date.now(), playtime: 0, awayMs: 0, awayEff: 0, tele: { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }, seenTabs: {}, disc: {}, lastAway: null, exportedAt: 0, snoozeBk: 0, title: null, research: { done: {}, active: [] },
     xp, coins: 25, hp: 10, inv: { bread: 5, ...(kit.runes?{rune:kit.runes}:{}) }, bank: {}, equip: { weapon: kit.weapon, ...(kit.ammo?{ammo:kit.ammo}:{}) }, ammo: { id: kit.ammo||null, n: kit.quantity||0 },
@@ -29,9 +29,9 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     q: {}, ach: {}, seen: {}, unlocked: {}, toolUpgrades: {}, skillUpgrades: {},
     unlockRules: 2,
     stats: { carve: 0, voyage: 0, train: 0, harvest: 0, collect: 0, pets: 0, furnish: 0, hired: 0, catch: 0, chop: 0, mine: 0, thieve: 0, cook: 0, burn: 0, smelt: 0, smith: 0, craft: 0, alch: 0, brew: 0, enchant: 0, kill: 0, earned: 0, deaths: 0, bought: 0, sold: 0, equipped: 0, tools: 0, rare: 0 },
-    settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, eatAt: 50, tips: true },
+    settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
     style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark',
-    act: null, log: [], tut: { done: {}, hidden: false },
+    act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
   };
@@ -254,7 +254,7 @@ DQ.save = () => {
       DQ.saveHealth = 'Another tab changed this hero. This tab is paused. Export a backup, then reload to continue the latest save.';
       return false;
     }
-    const next = JSON.stringify({ ...DQ.S, lastSeen: Date.now() });
+    const next = JSON.stringify({ ...DQ.S, lastSeen: DQ.backgroundSince ?? Date.now() });
     writeSave(current, next);
     observedSave = next; DQ.S.lastSeen = JSON.parse(next).lastSeen; DQ.saveHealth = '';
     return true;

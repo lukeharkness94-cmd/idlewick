@@ -93,11 +93,8 @@ DQ.checkRule = () => {
   else if (R.type === 'level') { const sk = DQ.actSkill(a); done = sk && DQ.lvl(sk) >= a.lvlTarget; }
   if (done) {
     const label = DQ.actLabel();
-    if (R.type === 'level' && !DQ.forecasting) S().lastPlannedStop = `${label} stopped at level ${a.lvlTarget}.`;
-    DQ.stopAct(true, DQ.sim.on ? S().lastPlannedStop : undefined, true);
-    DQ.notify({ kind: 'info', key: 'taskdone', icon: 'check', col: '#5cc08a', title: 'Task finished', text: S().lastPlannedStop || `Finished ${label.toLowerCase()}.`, sound: 'perk', ttl: 6000 });
-    DQ.log(`Finished: ${label.toLowerCase()}.`, 'good');
-    DQ.advanceQueue();
+    const reason = R.type === 'level' ? `${label} stopped at level ${a.lvlTarget}.` : `Finished ${label.toLowerCase()}.`;
+    DQ.stopAct(true, reason, true);
   }
 };
 DQ.queueAdd = (kind, id, rule = 'time:30', pace) => {
@@ -108,11 +105,18 @@ DQ.queueAdd = (kind, id, rule = 'time:30', pace) => {
   if (!DQ.act) DQ.advanceQueue();
 };
 DQ.advanceQueue = () => {
+  if (DQ.forecasting || S().recoveryLeft > 0) return;
   const Q = S().queue || [];
   while (Q.length && !DQ.act) {
     const t = Q.shift();
-    if (DQ.startAct(t.kind, t.id, { pace: t.pace, rule: t.rule, quiet: true })) { if (!DQ.sim.on) DQ.notify({ kind: 'info', key: 'qnext', icon: 'arrow', col: '#8fc7ff', title: 'Next task in your queue', text: `${DQ.actLabel()} ${DQ.ruleText(t.rule, DQ.act)}.`, sound: false, ttl: 5000 }); }
-    else if (!DQ.sim.on) DQ.notify({ kind: 'warn', key: 'qskip', icon: 'info', col: '#e5b04a', title: 'Skipped a queued task', text: `Could not start ${DQ.actLabel(t).toLowerCase()}. Check levels, location and supplies.`, sound: false });
+    let reason;
+    if (DQ.startAct(t.kind, t.id, { pace: t.pace, rule: t.rule, quiet: true, queued: true, onBlocked: why => { reason = why; } })) {
+      if (!DQ.sim.on) DQ.notify({ kind: 'info', key: 'qnext', icon: 'arrow', col: '#8fc7ff', title: 'Next task in your queue', text: `${DQ.actLabel()} ${DQ.ruleText(t.rule, DQ.act)}.`, sound: false, ttl: 5000 });
+    } else {
+      reason ||= 'Could not start this task. Check levels, location and supplies.';
+      DQ.recordTaskStop(t, reason);
+      if (!DQ.sim.on) DQ.notify({ kind: 'warn', key: 'qskip', icon: 'info', col: '#e5b04a', title: `Skipped ${DQ.actLabel(t).toLowerCase()}`, text: reason, sound: false });
+    }
   }
   DQ.emit('queue');
 };

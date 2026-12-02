@@ -1,8 +1,8 @@
 # Prepared offline work
 
-The owner selected this policy on 30 November 2026. Within the existing 24-hour allowance, a prepared task continues while its normal requirements and supplies allow. Reaching a regional content level does not stop an already legal activity. Levels, equipment and region unlocks still gate selecting new content. Queue rules, missing ingredients or ammunition and normal combat retreats can end a task. Welcome Back explains those stops.
+Each absence credits the first 2 hours at full speed, the next 6 at half speed, and the next 16 at quarter speed. Work after 24 hours earns no credit. An absence of 6 hours credits 4 hours of work and the maximum is 9 hours. The same credited time drives village production, research and activity progress. Conditions during replay use the original hour and weather. Welcome Back shows time away and work credited separately.
 
-The earlier regional-ceiling design below is historical evidence. It has been replaced in js/offline_ceiling.js.
+Normal task requirements and supplies still apply. Reaching a regional content level does not stop a legal activity. The figures below describe the former ceiling experiment and do not predict the current game's rewards.
 
 # Offline progression ceiling (Part C Task 20)
 

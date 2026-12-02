@@ -2,6 +2,10 @@
 
 This repository contains the current game source and the generated `Play Idlewick.html`. It supersedes the older imported dashboard layout. The user wants to continue in Codex Cloud from Windows.
 
+## December review build
+
+The staged branch adds the offline taper, queue recovery, optional decision deferral, separate First Steps objectives and the post-Grubnash Goal Board. Follow [the December review build notes](docs/muse-december-build.md) for scope, evidence and the remaining build order.
+
 ## Product direction — preserve these decisions
 
 **Desktop action pass, 2 Dec 2026.** Apply Larger after the automatic fit and compact the rail vertically at short laptop heights. Skill workbenches keep the task name, progress slot and primary action above scrolling requirements and preparation. The Shop starts with affordable skill upgrades and keeps the full index one click away. Combat presents a shared Explore and Track row for its area and creature selection. Active quests show the tracked objective above the story. Town Projects surface the first shortage and delivery actions next to the selected building. Existing activity, routing, purchase and restoration handlers still perform the actions.

@@ -45,10 +45,8 @@ Q.startQuest = id => {
     const requirements = Q.questPreparation({...D.QM[id],obj:r.obj});
     return `<button class="btn muse-choice" data-do="sidestorypick" data-a="${id}" data-b="${key}" ${requirements.length ? 'disabled' : ''}><b>${r.name}</b><span>${r.text}</span><small>${requirements.length ? requirements.map(n=>`${D.SK[n.sk].name} ${n.lvl}`).join(' · ') : 'Accept quest'}</small></button>`;
   }).join('')}</div></div>`;
-  Q.modal({title:D.QM[id].name,body});
-  if (S().q.first_steps?.s === 'done') setTimeout(() => {
-    if (document.querySelector(`.modal .muse-side-choice[data-quest="${id}"]`) && !S().q[id]) Q.closeModal();
-  },60000);
+  const modal=Q.modal({title:D.QM[id].name,body});
+  if (S().q.first_steps?.s === 'done') UI.deferDecision(modal, () => !S().q[id]);
 };
 UI.DO.sidestorypick = (id,key) => {
   const route = configs[id]?.routes?.[key]; if (!route || S().q[id] || Q.forecasting || Q.questPreparation({...D.QM[id],obj:route.obj}).length) return;

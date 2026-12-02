@@ -40,9 +40,11 @@ const { chromium } = require('playwright');
     }
     check('opening ready '+route,Q.S.q.first_steps.s==='ready');
     Q.claimQuest('first_steps');
-    check('opening credits real project '+route,Q.S.q.first_steps.s==='done'&&Q.S.projectGiven[route==='kitchen'?'inn':'well'][route==='kitchen'?'shrimp':'log_normal']===3);
+    check('opening credits real project '+route,Q.S.q.first_steps.s==='done'&&Q.S.projectGiven[route==='kitchen'?'inn':'well'][route==='kitchen'?'shrimp':'log_normal']===5);
     results.push('opening '+route+' completed in '+Math.round(ms/1000)+'s of simulated work');
    }
+   reset();Q.S.choices={openingPriority:'timber'};Q.S.q.first_steps={s:'active',p:[4,0,2,0],openingRoute:'timber'};
+   Q.applyOpeningRoute();check('accepted legacy timber keeps its four objectives',D.QM.first_steps.obj.length===4&&Q.S.q.first_steps.p[2]===2);
    reset();grantLevel('melee',60);Q.S.abilities=['power'];Q.fight={id:'grubnash',hp:D.MON.grubnash.hp};
    Q.S.settings.combatTactic='finish';check('finish preset holds burst',!Q.tacticalAbility('power'));
    Q.fight.hp=1;check('finish preset releases burst',Q.tacticalAbility('power'));
@@ -114,7 +116,7 @@ const { chromium } = require('playwright');
 
    reset();grantLevel('fishing',30);Q.startAct('fish','shrimp',{quiet:true});const sum=Q.simulate(60000,60000,{report:true});
    check('offline work passes former regional ceiling',sum.xp.fishing>0&&!sum.ceiling&&Q.act?.kind==='fish');
-   check('24 hour time allowance retained',Q.offlineEff(48*3600000)===24*3600000);
+   check('24 hours credit nine hours of work',Q.offlineEff(48*3600000)===9*3600000);
 
    reset();Q.S.coins=500;const offer=Q.projectLabourOffer('well'),before=Q.S.coins;
    check('crew can be hired',Q.hireProjectCrew('well'));

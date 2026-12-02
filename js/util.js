@@ -22,6 +22,7 @@ DQ.rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 DQ.pick = a => a[Math.floor(Math.random() * a.length)];
 DQ.clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 DQ.chance = p => Math.random() < p;
+DQ.buffMult = () => 1; // Planning installs the timed-buff calculation.
 DQ.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 DQ.cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 DQ.fmtTime = ms => {

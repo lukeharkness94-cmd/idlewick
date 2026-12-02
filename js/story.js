@@ -3,6 +3,19 @@
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S,{esc,ico}=Q;
 const defs=D.STORY_SCENES,seen=id=>!!S().seen['story:'+id],quiet=()=>Q.forecasting||Q.sim?.on;
 let active=null,pending=null;
+/* An optional decision closes without answering. Its quest, journal entry or inbox record stays available. */
+UI.deferDecision = (modal, waiting, onDeferred = () => Q.closeModal()) => {
+ const place=modal.querySelector('.m-act')||modal.querySelector('.m-body');
+ const note=document.createElement('small');note.className='decision-deadline dim';place.prepend(note);
+ const due=Date.now()+60000;
+ const timer=setInterval(()=>{
+  if(!modal.isConnected||!waiting()){clearInterval(timer);note.remove();return;}
+  const seconds=Math.max(0,Math.ceil((due-Date.now())/1000));
+  note.textContent=`Decide later · ${seconds}s`;
+  if(!seconds){clearInterval(timer);onDeferred();}
+ },250);
+ note.textContent='Decide later · 60s';
+};
 /* Main-story quests are explicit; discoveries, projects and regional arrivals are quiet entries. */
 for(const q of D.QUESTS)if(q.id==='first_steps'||q.id==='goblin_menace'||q.obj.some(o=>o.ev==='boss'))q.main=true;
 Q.storyCinematic=s=>!!(s&&(s.cinematic||s.quest&&D.QM[s.quest]?.main||s.type==='quest'&&D.QM[s.source]?.main||s.boss&&D.QUESTS.some(q=>q.main&&q.obj.some(o=>o.ev==='boss'&&o.key===s.boss))));
@@ -63,10 +76,9 @@ function draw(){
  if(!reduced){[...line.querySelectorAll('.story-para')].slice(before).forEach((el,k)=>el.animate([{opacity:0,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:240,delay:k*140,easing:'ease-out',fill:'backwards'}));
   if(!waiting)person.animate([{transform:'translateY(0)'},{transform:'translateY(-2px)',offset:.25},{transform:'translateY(0)',offset:.5},{transform:'translateY(-1px)',offset:.75},{transform:'translateY(0)'}],{duration:850,easing:'ease-in-out'});}
  line.focus({preventScroll:true});
- /* a scene that moves on by itself (the opening): the screen waits its reading time; a decision waits longer, then
-    the scene closes undecided (Decide later), so nothing is ever chosen for the player */
+ /* The tutorial's opening reply is player-paced. Later optional decisions can be resumed in the journal. */
  clearTimeout(active.timer);
- if(active.auto){const a=active,ms=waiting?a.auto.decide:Math.max(2600,Math.min(12000,800+all.split(/\s+/).length*a.auto.word));a.timer=setTimeout(()=>{if(active!==a)return;finish();},ms);}
+ if(active.auto&&!waiting){const a=active,ms=Math.max(2600,Math.min(12000,800+all.split(/\s+/).length*a.auto.word));a.timer=setTimeout(()=>{if(active!==a)return;finish();},ms);}
 }
 Q.storyActive=()=>active?{id:active.id,index:active.index}:null;
 Q.openStory=(id,opts={})=>{
@@ -75,7 +87,11 @@ Q.openStory=(id,opts={})=>{
  if(s.type==='quest'&&Q.questState(D.QM[s.source])==='ready'&&UI.view!=='quests'){UI.questTab='active';UI.tab.questSelected=s.source;Q.go('quests');}
  Q.closeModal();if(pending===id)pending=null;const m=Q.modal({title:s.title,wide:true,body:'',actions:[]});m.classList.add('story-modal');m.dataset.story=id;
  if(opts.cls)m.classList.add(...opts.cls.split(' '));
- active={id,index:0,modal:m,onDone:opts.onDone||null,auto:opts.auto||null};draw();return true;
+ active={id,index:0,modal:m,onDone:opts.onDone||null,auto:opts.auto||null};draw();
+ if(s.choices?.length&&id!=='opening_home'&&S().q.first_steps?.s==='done'&&!choiceOf(s)) {
+  UI.deferDecision(m,()=>active?.modal===m&&!choiceOf(s)&&!(s.type==='quest'&&Q.questState(D.QM[s.source])==='done'),finish);
+ }
+ return true;
 };
 Object.assign(UI.DO,{
  storyopen:id=>Q.openStory(id),storynext:()=>{if(active)finish();},

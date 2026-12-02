@@ -103,6 +103,7 @@ building costs are at the end of this file.
 | Berry mash | 24 | 10 | 3 strawberry | Red grouse, Capercaillie, Fallow deer, Elk, Giant eland |
 | Carrion bait | 28 | 10 | 2 raw rabbit, 1 raw chicken | Red fox, Lynx, Wolverine |
 | Fish-oil bait | 34 | 10 | 2 raw herring, 1 tallow | Grey seal, Walrus, Elephant seal, Polar bear |
+| Honey cake | 46 | 10 | 1 honey, 2 wheat | Black bear, Brown bear |
 
 Sea salt for salt licks is sold at Saltmere's general store. Clover cake needs cabbage, berry mash strawberries and
 honey cake a beehive's honey from Farming; carrion and fish-oil bait come from the ground and the sea.

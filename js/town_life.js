@@ -30,8 +30,8 @@ const restoredShare = town => { const ids = Object.keys(D.PROJECTS || {}).filter
 
 /* ---------- the hour and its light ---------- */
 /* settings.townTime: 'clock' (default) or 'day'; automated browsers show daytime unless a test sets DQ.townTimeOverride */
-Q.townHour = () => { if (Q.townTimeOverride != null) return Q.townTimeOverride; const set = S() && S().settings && S().settings.townTime;
-  if (set === 'day' || (set == null && navigator.webdriver)) return 13; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+Q.townHour = (now = Date.now()) => { if (Q.townTimeOverride != null) return Q.townTimeOverride; const set = S() && S().settings && S().settings.townTime;
+  if (set === 'day' || (set == null && navigator.webdriver)) return 13; const d = new Date(now); return d.getHours() + d.getMinutes() / 60; };
 /* dark: 0 by day, 1 at night; warm: the low sun at dawn and dusk */
 Q.townLight = h => { const dark = h < 12 ? 1 - smooth(4.8, 7.4, h) : smooth(17.6, 21.2, h);
   const warm = Math.max(1 - Math.abs(h - 18.9) / 1.9, 1 - Math.abs(h - 6.1) / 1.5, 0);

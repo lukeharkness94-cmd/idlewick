@@ -2323,3 +2323,10 @@ html.calm .lw-dd-list{animation:none}
   .project-card:has(>.project-actions){display:flex;flex-direction:column}
   .project-card>.project-actions{order:1}
 }
+
+
+/* Home's post-Grubnash goals use the current quest and collection records. */
+.home-board-tracks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:8px; }
+.home-board-tracks > div { display:grid; gap:4px; align-content:start; min-width:0; }
+.home-board-tracks .btn { justify-content:flex-start; min-width:0; white-space:normal; }
+.decision-deadline { align-self:center; margin-inline-end:auto; font-variant-numeric:tabular-nums; }

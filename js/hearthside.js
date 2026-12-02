@@ -44,10 +44,31 @@ const homeRate = () => {
  const rate = xp && skill && act.kind !== 'thieve' && !recipe?.burn ? `${Q.fmt(xp * Q.xpMult(skill) * 3600000 / Q.actDur(act))} XP/hour estimated` : 'Earnings vary';
  return `${Q.actLabel()} · Running · ${rate}`;
 };
+const goalBoardUnlocked = () => S().q.first_steps?.s === 'done' && !!S().towns.willowbrook.boss;
+const suggestionKey = next => [next.action, next.a, next.b].join('|');
+U.DO.homesuggestion = key => {
+ if (!goalBoardUnlocked()) return;
+ const state = S(), old = state.homeDismissedSuggestion;
+ state.homeDismissedSuggestion = old === key ? '' : key;
+ if (!Q.save()) state.homeDismissedSuggestion = old;
+ U.render(false);
+};
+const boardTracks = () => {
+ const project = D.PROJECTS[S().pinnedProject];
+ const quest = (S().pins || []).map(id => D.QM[id]).find(q => q && ['active', 'ready'].includes(Q.questState(q)));
+ const pin = project && !S().projects[S().pinnedProject]
+  ? `<button class="btn sm" data-do="openproject" data-a="${esc(S().pinnedProject)}">${esc(project.name)}</button>`
+  : quest ? `<button class="btn sm" data-do="openquest" data-a="${esc(quest.id)}">${esc(quest.name)}</button>`
+  : '<button class="btn sm" data-do="go" data-a="quests">Choose a quest to pin</button>';
+ const trophies = Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length;
+ const total = D.MONLIST.filter(monster => monster.boss || monster.mini).length;
+ return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div><b>Long-term</b><button class="btn sm" data-do="go" data-a="museum">Trophy Hall · ${trophies} / ${total}</button></div></div>`;
+};
 const homeGlance = () => {
  const town = D.TOWN[S().town], main = Q.mainQuestProgress?.();
  const project = [S().journey, S().pinnedProject, !main && Q.closestRestoration()].find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id]);
- const next = Q.journeyNext(project || S().journey);
+ const next = Q.journeyNext(project || S().journey), board = goalBoardUnlocked(), key = suggestionKey(next);
+ const show = !board || S().homeDismissedSuggestion !== key;
  const goal = project ? { name: D.PROJECTS[project].name, label: 'Bundles complete',
    have: Object.keys(D.PROJECTS[project].cost).length - Object.keys(Q.projectNeed(project)).length,
    need: Object.keys(D.PROJECTS[project].cost).length } : main;
@@ -67,11 +88,14 @@ const homeGlance = () => {
   <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button></section>
   <div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="${Q.act ? 'nowactivity' : 'go'}" data-a="${Q.act ? '' : 'activity'}">${ico('clock')}<b data-b="homerate"></b></button>
   <div class="panel home-coins" data-home-unit="coins">${ico('coin')}<b data-b="coins"></b><span>coins</span></div></div>
-  <section class="panel journey home-next" data-home-unit="goal"><h2>${esc(goal?.name || 'Your next step')}</h2>
- ${goal ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
- ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
- ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}
-  <div class="btnrow">${button}<button class="btn" data-do="go" data-a="activity">Activity &amp; goals</button></div></section>
+  <section class="panel journey home-next" data-home-unit="goal">
+  ${board ? '<h2>Goal Board</h2>' : ''}
+  ${show ? `${board ? '<b>Suggested</b>' : ''}<${board ? 'h3' : 'h2'}>${esc(goal?.name || (board ? next.title : 'Your next step'))}</${board ? 'h3' : 'h2'}>
+  ${goal ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
+  ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
+  ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
+  <div class="btnrow">${show ? button : ''}${board ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}">${show ? 'Dismiss suggestion' : 'Show suggestion'}</button>` : '<button class="btn" data-do="go" data-a="activity">Activity &amp; goals</button>'}</div>
+  ${board ? boardTracks() : ''}</section>
   ${flag ? `<div data-home-unit="flag">${flag}</div>` : ''}</div>`;
 };
 U.V.overview = homeGlance;
@@ -97,7 +121,7 @@ Q.on('ui', () => {
  /* under the pointer or keyboard focus the card is not swapped (it would steal the click), but its count and bar still
     move, so a patrol reads 3 / 6 while you watch it (Part C Task 22) */
  if (goal.contains(document.activeElement) || goal.matches(':hover')) {
-  const same = replacement && replacement.querySelector('h2')?.textContent === goal.querySelector('h2')?.textContent;
+  const same = replacement && replacement.querySelector('h3,h2')?.textContent === goal.querySelector('h3,h2')?.textContent && replacement.querySelector('h3')?.textContent === goal.querySelector('h3')?.textContent;
   if (same) { const b0 = goal.querySelector(':scope > span > b'), b1 = replacement.querySelector(':scope > span > b'), p0 = goal.querySelector('progress'), p1 = replacement.querySelector('progress');
    if (b0 && b1) b0.textContent = b1.textContent; if (p0 && p1) { p0.value = p1.value; p0.max = p1.max; } }
   return;

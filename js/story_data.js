@@ -9,7 +9,7 @@ add('willowbrook_welcome',{title:'The broken bucket',town:'willowbrook',quest:'f
  {speaker:'Elder Wren',shot:'well',text:'Bring five shrimp and five logs. We will start with a meal and sound timber. The full well repair is a village project; this first job gets you ready to help.'}
 ]});
 add('willowbrook_promise',{title:'A place to start',town:'willowbrook',quest:'first_steps',eligible:()=>done('first_steps'),choiceKey:'story_willowbrook',frames:()=>[
- {speaker:'Mabel the Cook',shot:'kitchen',text:'You’ve brought us fish and timber, love. That’s more use than another worried meeting. Bring your catch over to the fire and we’ll start with a meal. Even Orrin is easier to reason with once he’s eaten.'},
+ {speaker:'Mabel the Cook',shot:'kitchen',text:'You’ve given us a start, love. That’s more use than another worried meeting. Bring your catch over to the fire and we’ll start with a meal. Even Orrin is easier to reason with once he’s eaten.'},
  {speaker:'Elder Wren',shot:'well',text:S().projects.well?'The well turns again. You have given us somewhere to begin. What will you put your hands to next?':'We have a start, not a working well yet. The builders still need the rest of the timber and funds. Will you help here first, or take the road to Orrin?'}
 ],choices:[
  {id:'village',label:'Help Willowbrook first',effect:'Sets your next goal to the well, or the remaining village projects. The road stays open.',goal:()=>S().projects.well?'village':'well',response:'Then we will put that promise to work. When you hear the bucket rise again, you will know what your timber became.'},

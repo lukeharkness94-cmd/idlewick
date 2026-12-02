@@ -87,11 +87,18 @@ test('potion expiry is consistent across long and short runs', () => {
   a.simulate(60000); for(let i=0;i<60;i++)b.simulate(1000);
   assert.equal(a.S.xp.fishing,b.S.xp.fishing); assert.ok(Math.abs(a.act.progress-b.act.progress)<.01);
 });
-test('offline time uses full speed up to the published cap', () => {
-  const {q}=harness(); const hour=3600000;
-  for(const elapsed of [1,6,12,24]) assert.equal(q.offlineEff(elapsed*hour),elapsed*hour);
-  assert.equal(q.offlineEff(32*hour),24*hour);
-  assert.match(q.offlinePolicy(),/24 hours at full speed/);
+test('offline time tapers across all three bands and credits the same time to village work', () => {
+ const {q}=harness(), hour=3600000;
+ for (const [elapsed, credited] of [[0,0],[1,1],[2,2],[6,4],[8,5],[12,6],[24,9],[32,9]]) {
+  assert.equal(q.offlineEff(elapsed*hour),credited*hour);
+ }
+ const start = q.S.gameTime;
+ const report = q.simulateAway(6*hour, {report:true});
+ assert.equal(report.elapsed,6*hour);
+ assert.equal(report.ms,4*hour);
+ assert.equal(q.S.gameTime-start,4*hour);
+ assert.deepEqual([q.S.awayMs,q.S.awayEff],[6*hour,4*hour]);
+ assert.match(q.offlinePolicy(),/First 2 hours at full speed/);
 });
 test('town projects consume supplies once and grant lasting benefits', () => {
   const {q}=harness(); q.S.inv.log_normal=30; q.S.inv.shrimp=12; q.S.coins=100;
@@ -317,8 +324,53 @@ test('Scholarship gates tiers by skill level and retains legacy second slots',()
  assert.match(q.techReason(t),/Scholarship 10/);q.S.xp.research=q.data.XPF[10];for(const id of t.req)q.S.research.done[id]=1;assert.equal(q.techReason(t),'');
  assert.equal(q.researchSlots(),2);q.S.xp.fishing=0;q.S.xp.research=q.data.XPF[20];assert.equal(q.researchSlots(),2);
 });
+test('away queue restocks eligible arrows once, reports the cost, and continues after a later shortage',()=>{
+ const {q}=harness();q.unattended=()=>q.sim.on;
+ q.S=q.newState('Bow fixture',undefined,'bow');q.S.coins=1000;q.S.xp.fishing=q.data.XPF[7];
+ q.S.ammo.n=1;
+ assert.ok(q.startAct('fight','chicken',{quiet:true}));
+ q.queueAdd('fish','shrimp','none');
+ const report=q.simulateAway(3*60000,{report:true});
+ assert.equal(report.restocked.length,1);
+ assert.equal(report.restocked[0].cost,q.buyPrice('arrow_bronze')*20);
+ assert.match(report.stops[0].reason,/Out of arrows/);
+ assert.ok(q.S.lastTaskStop.at>0);
+ assert.equal(q.act.id,'shrimp');
+ assert.ok(report.xp.fishing>0);
+ q.stopAct(true);
+ q.S.settings.autoRestock=false;q.S.ammo={id:'arrow_bronze',n:1};q.S.equip.ammo='arrow_bronze';
+ assert.ok(q.startAct('fight','chicken',{quiet:true}));
+ assert.equal(q.simulateAway(60000,{report:true}).restocked.length,0);
+ assert.equal(q.act,null);
+});
+test('defeat recovery survives reload and resumes the queue after exactly five minutes',()=>{
+ const {q}=harness();q.S.hp=1;q.S.settings.autoEat=false;q.S.xp.fishing=q.data.XPF[7];
+ q.data.MON.rat.max=100;q.data.MON.rat.hp=1000;q.data.MON.rat.att=1000;
+ assert.ok(q.startAct('fight','rat',{quiet:true,pace:'push'}));
+ q.queueAdd('fish','shrimp','none');
+ q.advanceTime(15000);
+ assert.ok(q.S.recoveryLeft>0&&q.S.recoveryLeft<=300000);
+ assert.match(q.S.lastTaskStop.reason,/Defeated in combat/);
+ const left=q.S.recoveryLeft;
+ const saved=q.validateSave(JSON.parse(JSON.stringify(q.S)));
+ assert.ok(saved);q.S=saved;q.resumeAfterLoad();
+ q.simulateAway(left-1000,{report:true});
+ assert.equal(q.act,null);assert.equal(q.S.recoveryLeft,1000);
+ q.simulateAway(1000,{report:true});
+ assert.equal(q.S.hp,q.maxHp());assert.equal(q.act.id,'shrimp');
+});
+test('unattended Push withdraws before a lethal hit above its published health floor',()=>{
+ const {q}=harness();q.unattended=()=>q.sim.on;q.S.settings.autoEat=false;q.S.xp.fishing=q.data.XPF[7];
+ q.data.MON.rat.max=100;q.data.MON.rat.hp=1000;q.data.MON.rat.att=1000;
+ assert.ok(q.startAct('fight','rat',{quiet:true,pace:'push'}));
+ q.queueAdd('fish','shrimp','none');
+ const report=q.simulateAway(60000,{report:true});
+ assert.equal(q.S.stats.deaths,0);assert.equal(q.S.recoveryLeft,0);
+ assert.equal(q.act.id,'shrimp');
+ assert.match(report.stops[0].reason,/before a lethal hit/);
+});
 test('reward tuning covers every town and 32-hour absences respect the published cap',()=>{
- const {q}=harness();assert.equal(q.offlineEff(32*3600000),24*3600000);
+ const {q}=harness();assert.equal(q.offlineEff(32*3600000),9*3600000);
  assert.equal(q.data.ECONOMY.gatherTownScale.length,q.data.TOWNS.length);
  assert.ok(q.data.ECONOMY.gatherTownScale.every(Number.isFinite));assert.equal(q.data.ECONOMY.mineGemChance,.004);
  for(const m of q.data.MONLIST)assert.ok(m.coins.every(n=>Number.isFinite(n)&&n>=0));
@@ -519,6 +571,7 @@ test('unique gear: effects are real, first copies have a bad-luck guarantee, sta
  S.equip.weapon='bronze_sword';const base=q.combatInterval();S.equip.ring='storm_feather';assert.ok(q.combatInterval()<base,'Gale: faster attacks');
  S.equip.ring='smugglers_knot';q.fxDirty();assert.ok(q.coinMult()>1.04,"Smuggler's luck: +5% coins");delete S.equip.ring;
  /* bad-luck guarantee: the first Leechfang drops by 2.5x the expected defeats */
+ S.recoveryLeft=0;for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[40];
  S.equip.weapon='iron_sword';S.hp=q.maxHp();S.inv.trout=500;S.settings.autoEat=true;q.fxDirty();q.startAct('fight','wolf',{quiet:true});
  let n=0;while(!q.have('leechfang')&&n<400){q.simulate(60000);n++;}assert.ok(q.have('leechfang')>=1,'pity guarantees the first copy');assert.ok(S.uniqFound.leechfang&&(S.beast.kills.wolf||0)<=Math.ceil(2.5*150),'within the guarantee');
 });

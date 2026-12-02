@@ -496,8 +496,8 @@ DQ.depthCondOf = condOf;
 const weatherOff = () => !!(S() && S().settings && S().settings.townWeather === false);
 const alwaysDay = () => !!(S() && S().settings && S().settings.townTime === 'day');
 DQ.depthNow = () => { const town = S() && S().town; let weather = 'clear', phase = 'day';
-  try { if (DQ.townWeather && town) weather = DQ.townWeather(town) || 'clear'; } catch (e) {}
-  try { if (DQ.townLight && DQ.townHour) phase = DQ.townLight(DQ.townHour()).phase || 'day'; } catch (e) {}
+  try { if (DQ.townWeather && town) weather = DQ.townWeather(town, DQ.sim.on ? DQ.sim.awayNow : undefined) || 'clear'; } catch (e) {}
+  try { if (DQ.townLight && DQ.townHour) phase = DQ.townLight(DQ.townHour(DQ.sim.on ? DQ.sim.awayNow : undefined)).phase || 'day'; } catch (e) {}
   return { weather, phase }; };
 const condOn = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !reached(sk, 'cond')) return false; const n = DQ.depthNow(); return n.weather === c || n.phase === c; };
 DQ.depthCondOn = condOn;

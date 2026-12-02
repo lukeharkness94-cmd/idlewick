@@ -590,7 +590,8 @@ dated line to the history file.
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
   elsewhere; an item nothing drops any more keeps its use for old saves. `tests/item-uses.cjs` lists the tables that count.
-- **Offline** (owner, 30 Nov 2026): up to 24 h counted at full speed. Prepared activities continue while their normal
+- **Offline** (December review): first 2 hours at full speed, next 6 at half speed, next 16 at quarter speed (9 hours
+  credited maximum per absence). Prepared activities continue while their normal
   requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and
   combat retreats still apply. Keep return summaries explicit about supplies or rules that stop a task.
 
