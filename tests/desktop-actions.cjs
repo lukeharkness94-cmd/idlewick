@@ -88,6 +88,7 @@ const { chromium } = require('playwright');
     const pressed = await autoEat.getAttribute('aria-pressed');
     await autoEat.click();
     assert.notEqual(await autoEat.getAttribute('aria-pressed'), pressed);
+    await page.evaluate(() => DQ.ui.render(false));
     sameRow(retreatBefore, await position(retreat), 'Retreat');
     sameRow(eatBefore, await position(autoEat), 'Auto-eat');
     await retreat.click();

@@ -7005,7 +7005,6 @@ html.calm .lw-dd-list{animation:none}
   .activity-detail>div{flex:none}
   .activity-detail>.task-summary{order:-1;margin-top:0}
   .activity-detail>.task-summary>p{margin:4px 0}
-  .activity-caption:has(.lw-dropdown.open) .activity-actions{visibility:visible}
   #view .activity-stage>.activity-caption{border-inline-start:4px solid transparent}
   #view .activity-stage>.activity-caption:has(.activity-progress:not(.idle)){border-inline-start-color:var(--brass)}
   #view>.activity-workspace.task-panel:not(:has(.skill-hunting)){grid-template-columns:minmax(290px,380px) minmax(0,1fr)}
@@ -7042,6 +7041,14 @@ html.calm .lw-dd-list{animation:none}
   html[data-theme=dark] #view .cw-mon-art .sil{filter:brightness(0) opacity(.6)!important}
   #view .combat-x.cw-idle .cx-go[data-do=huntarea]{display:none}
   #view .combat-x.cw-fighting .cx-go[data-do=stop]{min-width:104px}
+  html.lw-1600 #view .combat-x.cw-fighting .cx-head{
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:44px 34px;row-gap:4px!important
+  }
+  html.lw-1600 #view .combat-x.cw-fighting .cx-title small{overflow:hidden;text-overflow:ellipsis}
+  html.lw-1600 #view .combat-x.cw-fighting .cx-chips{grid-column:1/-1;grid-row:2;flex-wrap:nowrap!important}
+  html.lw-1600 #view .combat-x.cw-fighting .cx-tools{grid-column:2;grid-row:1;margin:0}
+  html.lw-1600 #view .combat-x.cw-fighting .cx-go{grid-column:3;grid-row:1}
+  html.short #view .combat-x.cw-fighting .encounter-arena{min-height:160px!important}
   #view .combat-x.cw-fighting .combat-hud{height:clamp(140px,calc(var(--vh) * 17),175px)}
   #view .combat-x.cw-fighting :is(.cw-next-body,.combat-food .food-tiles){min-height:0;overflow-y:auto;scrollbar-width:thin}
   #view .combat-x .combat-food .kit-head>.tog{margin-inline-start:auto;flex:none}

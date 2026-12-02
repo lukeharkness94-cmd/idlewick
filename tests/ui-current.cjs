@@ -122,7 +122,7 @@ const fs=require('node:fs');
   /* 20 Nov: the areas live in the stage's Where to fight window */
   assert.ok(await page.locator('.cw-area').count()>=2,'combat offers town areas');
   assert.match(await page.locator('.cw-window').innerText(),/\d+%/,'areas expose encounter odds');assert.match(await page.locator('.cw-mon-art').first().getAttribute('aria-label'),/Common|Uncommon|Rare/,'and name the rarity');
-  await page.locator('.cw-area [data-do="huntarea"]').first().click();
+  await page.locator('.cw-window [data-do="huntarea"]:visible').first().click();
   assert.equal(await page.evaluate(()=>DQ.act?.kind),'fight');
   assert.ok(await page.evaluate(()=>!!DQ.act?.area),'expedition persists its selected area');
   await page.evaluate(()=>DQ.stopAct(true));
