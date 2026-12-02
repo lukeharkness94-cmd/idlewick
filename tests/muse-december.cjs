@@ -34,6 +34,7 @@ const { chromium } = require('playwright');
     });
     await board.getByText('Goal Board').waitFor();
     await board.getByRole('button', { name: 'Restore the village well' }).waitFor();
+    assert.equal(await board.getByText('Restore the village well', { exact: true }).count(), 1);
     assert.match(await board.innerText(), /Suggested.*Pinned.*Long-term.*Trophy Hall/is);
     const fit = await board.boundingBox();
     assert.ok(fit.x >= 0 && fit.x + fit.width <= 1280 && fit.y + fit.height <= 720, JSON.stringify(fit));

@@ -2330,3 +2330,12 @@ html.calm .lw-dd-list{animation:none}
 .home-board-tracks > div { display:grid; gap:4px; align-content:start; min-width:0; }
 .home-board-tracks .btn { justify-content:flex-start; min-width:0; white-space:normal; }
 .decision-deadline { align-self:center; margin-inline-end:auto; font-variant-numeric:tabular-nums; }
+
+@media (min-width: 861px) and (max-height: 780px) {
+  .wb-digest { gap: 8px; }
+  .wb-digest .wb-banner { grid-template-columns: minmax(0,1fr) minmax(0,12rem); gap: 8px 14px; }
+  .wb-digest .wb-banner > .wb-status { justify-self: end; }
+  .wb-digest .wb-diary { margin-block: 0; padding-block: 7px; }
+  .wb-digest > .wb-status,
+  .wb-digest .wb-restoration { margin-block: 0; }
+}

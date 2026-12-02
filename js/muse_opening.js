@@ -1,7 +1,7 @@
 /* The first village job chooses an order of preparation, then rejoins the same campaign. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
-const quest = D.QM.first_steps, original = { obj: quest.obj, blurb: quest.blurb };
+const quest = D.QM.first_steps, original = { obj: quest.obj, blurb: quest.blurb, giver: quest.giver };
 const legacy = {
   kitchen: { name: 'Help Mabel feed the repair crew', giver: 'Mabel the Cook', project: 'inn', item: 'shrimp', n: 3,
     text: 'Catch five shrimp and cook three for Mabel’s repair crew. Then cut five logs for your own equipment and the village. Your supper contribution goes towards the inn.',
@@ -28,6 +28,7 @@ Q.applyOpeningRoute = () => {
   const route = selected();
   quest.obj = route ? route.objectives : original.obj;
   quest.blurb = route ? route.text : original.blurb;
+  quest.giver = S()?.q.first_steps?.openingRouteVersion === 2 ? route?.giver || original.giver : original.giver;
 };
 Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
 UI.DO.openingchoice = () => Q.modal({ title:'Where can you help first?', body:`<p>Wren has timber to replace. Mabel has hungry people to feed. Both jobs help Willowbrook, and both prepare you for the road.</p><div class="muse-choices">${Object.entries(routes).map(([id,r]) => `<button class="btn muse-choice" data-do="openingpick" data-a="${id}">${Q.folkPortrait(r.giver,48)}<b>${r.name}</b><span>${r.text}</span><small>Learn basic Cooking · Accept quest</small></button>`).join('')}</div>` });

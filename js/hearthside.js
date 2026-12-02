@@ -65,9 +65,11 @@ const boardTracks = () => {
  return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div><b>Long-term</b><button class="btn sm" data-do="go" data-a="museum">Trophy Hall · ${trophies} / ${total}</button></div></div>`;
 };
 const homeGlance = () => {
- const town = D.TOWN[S().town], main = Q.mainQuestProgress?.();
- const project = [S().journey, S().pinnedProject, !main && Q.closestRestoration()].find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id]);
- const next = Q.journeyNext(project || S().journey), board = goalBoardUnlocked(), key = suggestionKey(next);
+ const town = D.TOWN[S().town], main = Q.mainQuestProgress?.(), board = goalBoardUnlocked();
+ const journey = board && S().journey === S().pinnedProject ? 'boss' : S().journey;
+ const project = [journey, !board && S().pinnedProject, !main && Q.closestRestoration()]
+   .find(id => D.PROJECTS[id]?.town === town.id && !S().projects[id] && (!board || id !== S().pinnedProject));
+ const next = Q.journeyNext(project || journey), key = suggestionKey(next);
  const show = !board || S().homeDismissedSuggestion !== key;
  const goal = project ? { name: D.PROJECTS[project].name, label: 'Bundles complete',
    have: Object.keys(D.PROJECTS[project].cost).length - Object.keys(Q.projectNeed(project)).length,
