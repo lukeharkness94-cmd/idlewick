@@ -67,6 +67,7 @@ const { chromium } = require('playwright');
 
       const voyage = D.VOYAGES.find(v => v.boat === 1).id;
       const deep = D.VOYAGES.find(v => v.boat > 1).id;
+      Q.give('boat_skiff', 1);
       const beforeShallow = Q.KIND_EXT.sail.dur(voyage), beforeDeep = Q.KIND_EXT.sail.dur(deep);
       const refit = D.RECIPES.build_shallow_refit;
       const beforeRefit = Q.itemDiscovered('shallow_refit');
@@ -75,7 +76,11 @@ const { chromium } = require('playwright');
       Q.advanceTime(Q.act.dur);
       Q.stopAct(true);
       const permanent = !beforeRefit && Q.itemDiscovered('shallow_refit') && !!Q.recipeGate(refit)
-        && Q.KIND_EXT.sail.dur(voyage) === Math.round(beforeShallow * .85) && Q.KIND_EXT.sail.dur(deep) === beforeDeep;
+        && Q.KIND_EXT.sail.dur(voyage) === Math.round(beforeShallow * .85) && Q.KIND_EXT.sail.dur(deep) === Math.round(beforeDeep * .85);
+      Q.give('boat_cog', 1);
+      if (Q.KIND_EXT.sail.dur(deep) !== beforeDeep) throw Error('New refit applies only to the skiff');
+      delete S.shipRefitVersion;
+      if (Q.KIND_EXT.sail.dur(voyage) !== Math.round(beforeShallow * .85)) throw Error('Legacy fleet lost its sheltered-route refit');
       for (const id of ['herring', 'bread', 'sardine']) Q.give(id, 4);
       Q.ui.focusTask('cooking', 'cook_watchman_supper');
       return { levels, listed, cast: cast >= 3, covered, switched, both, carried, expired, set, permanent };

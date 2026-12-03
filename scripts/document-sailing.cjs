@@ -1,0 +1,10 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.resolve(__dirname,'..');
+const data = {};
+vm.runInNewContext(fs.readFileSync(path.join(root,'js/sailing_ladder.js'),'utf8'),{window:{DQ:{data}}});
+const rows = data.SAILING_LADDER.map(s=>`| ${s.lvl} | ${s.name} | ${s.bespoke?'Ship decision':'Shared'} | ${s.text} |`);
+const file = path.join(root,'docs/skill-depth.md');
+const section = ['### Sailing','','| Lv | Step | Mechanic | What it does |','|---|---|---|---|',...rows,'',''].join('\n');
+fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace(/### Sailing\n[\s\S]*?(?=### Exploration)/,section));

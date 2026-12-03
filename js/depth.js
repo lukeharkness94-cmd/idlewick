@@ -425,7 +425,10 @@ const unlLine = (sk, s) => { const k = s.kind, maker = ['cooking', 'smithing', '
 const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep shafts', notoriety: 'Notoriety', fence: 'The fence', heist: 'Heists', cross: 'Cross-breeding', lines: 'Livestock lines', travel_meals: 'Travel meals', shared_heat: 'Shared-heat alloying', jewellery_sets: 'Jewellery sets', shallow_refit: 'Shallow-water refits', dual_decoction: 'Decoctions' };
 for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of [...unlLine(sk, s), ...(s.sys ? [`${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`] : [])]) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
 
-const stepAt = (sk, kind) => (D.DEPTH[sk] || []).find(s => s.kind === kind) || null;
+// Sailing groups its original rewards into eight decisions. Each reward keeps its level.
+D.SAILING_REWARDS = D.DEPTH.sailing;
+if (D.SAILING_LADDER) D.DEPTH.sailing = D.SAILING_LADDER;
+const stepAt = (sk, kind) => (sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk] || []).find(s => s.kind === kind) || null;
 const reached = (sk, kind) => { const s = stepAt(sk, kind); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthReached = reached;
 
@@ -797,7 +800,7 @@ const METHOD_ART = {
 };
 const methodIcon = m => m.id === 'standard' ? ico('check') : DQ.artImage('icon', METHOD_ART[m.id], 16) || ico('crafting');
 /* the next step a skill will open, for its dim slot */
-const nextStep = sk => { const L = lvl(sk); return (D.DEPTH[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
+const nextStep = sk => { const L = lvl(sk); return (sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
 const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
 /* the ways of working: a labelled dropdown once there are two or more (js/dropdown.js); before that, the dim slot of the first */
 const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)), nx = nextStep(sk);

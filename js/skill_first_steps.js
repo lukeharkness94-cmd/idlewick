@@ -57,7 +57,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
         recipe('Make wooden traps', 'craft_trap'), recipe('Build a skiff', 'boat_skiff')) : '';
     }
     case 'carpentry':
-      if (id === 'build_shallow_refit') return lead('Build this fitting once. It shortens every voyage requiring only a rowboat by 15%.');
+      if (id === 'build_shallow_refit') return lead('Build this fitting once for your skiff. Its voyages take 15% less base time.');
 
       return D.RECIPES[id]?.out.plank_normal ? lead('Turn your first planks into a boat to reach Gull Rock.', recipe('Build a skiff', 'boat_skiff')) : '';
     case 'herbalism':

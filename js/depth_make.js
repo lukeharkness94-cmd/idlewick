@@ -41,7 +41,7 @@ preparation({
   s.fix(9, 10, '#eac760');
 });
 addItem({ id: 'shallow_refit', name: 'Shallow-water refit', type: 'tool', ic: 'hammer', col: '#a88564',
-  desc: 'A shallow keel shortens voyages that only require a rowboat by 15%. One refit covers your fleet.' }, (s, r) => {
+  desc: 'Fit a shallow keel to your skiff once. Its voyages take 15% less base time.' }, (s, r) => {
   s.poly([[1, 6], [14, 4], [13, 9], [7, 12], [3, 11]], r('#9d714c'));
   s.line(2, 6, 14, 4, r('#e5bd86'));
   s.line(5, 12, 12, 10, r('#667f8f'));
@@ -73,8 +73,8 @@ Q.dblChance = skill => doubleChance(skill) + (skill === 'fishing' ? Q.buffMult('
 const voyage = Q.KIND_EXT.sail;
 const voyageDuration = voyage.dur;
 voyage.dur = id => {
-  const fitted = Q.itemDiscovered('shallow_refit');
-  return Math.round(voyageDuration(id) * (fitted && D.VOYAGE[id].boat === 1 ? .85 : 1));
+  const fitted = Q.shallowRefitApplies ? Q.shallowRefitApplies(id) : Q.itemDiscovered('shallow_refit') && D.VOYAGE[id].boat === 1;
+  return Math.round(voyageDuration(id) * (fitted ? .85 : 1));
 };
 
 const sets = {

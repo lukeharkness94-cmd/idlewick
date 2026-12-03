@@ -20,7 +20,7 @@ const lead = sk => {
   const records = Q.depthState().legendLeads ||= {};
   return records[sk] ||= { notes:0, proof:0, search:0 };
 };
-const step = sk => D.DEPTH[sk]?.find(s => s.kind === 'legend');
+const step = sk => (sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk])?.find(s => s.kind === 'legend');
 Q.legendLeadTick = (sk, key) => {
   const gate = step(sk); if (!gate || Q.lvl(sk) < gate.lvl - 10 || !D.DEPTH_CFG[sk]?.legend) return;
   const r = lead(sk), L = D.DEPTH_CFG[sk].legend;

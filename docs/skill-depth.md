@@ -334,16 +334,14 @@ treasure, a fossil.
 
 | Lv | Step | Mechanic | What it does |
 |---|---|---|---|
-| 10 | Weather routes | weather/hour | Each island sails best in one weather or at one hour: +15% double loot and rare finds ×3 then. |
-| 20 | Cargo runs | method | Cargo runs: −15% speed, +10% double loot, −10% XP. |
-| 30 | Cargo grades | quality | A voyage’s haul comes fine (8%, one extra) or prize (1.5%, two extra and some XP). |
-| 40 | Island charts | records | Your fine and prize hauls are kept per island. |
-| 50 | Sea events | spot event | Whales alongside or a following wind: double loot for a few voyages and a small gift. |
-| 60 | Trade contracts | commission | Orders for cargo from people you know. |
-| 70 | Deep-sea trawl | method | Deep-sea trawl: +8% double loot, −15% XP, rare finds ×0.8. |
-| 80 | Sail by the stars | method | Sail by the stars: −15% speed, +10% XP, rare finds ×2.5. |
-| 90 | Ghost ship | legend | Sailing by the stars in an island’s own weather or hour: 1 in 5,000 for a legendary find. |
-| 99 | Your flagship | own spot | Pick your island: rare finds ×2 and +10% double loot there. |
+| 1 | Build the skiff | Ship decision | Fit the hull, oars and rigging as materials arrive. |
+| 1 | Choose a voyage | Ship decision | Choose a harbour and a looting, exploration or trading order before departure. |
+| 10 | Read the coast | Shared | Weather and hour affect local finds. |
+| 20 | Outfit a second ship | Ship decision | An iron-fitted Cog reaches the next waters. Start its hull as soon as you have materials. The cargo method also opens at 20. |
+| 30 | Record the haul | Shared | Cargo grades open at 30 and island records at 40. |
+| 50 | Work the sea lanes | Shared | Sea events open at 50 and trade commissions at 60. |
+| 70 | Deep-water methods | Shared | Deep-sea trawling opens at 70 and navigation by the stars at 80. |
+| 90 | Chart your home waters | Shared | Seek the ghost ship at 90 and name your home island at 99. |
 
 ### Exploration
 
