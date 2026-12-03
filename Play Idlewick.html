@@ -35914,10 +35914,13 @@ UI.DO.returnpet = id => {
 };
 const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, food = chosenFood();
   const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.min(100, 100 * (o.bondXp - base) / (next - base));
+  const passive = Q.beastPassiveText(id);
+  const trick = p.trick;
+  const remaining = trick ? passive.replace(trick.name + ': ' + trick.text + ' · ', '') : passive;
   const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
   return `<section class="panel ranch-sheet"><div class="rs-head"><button class="rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? ' · ' + p.lore : ''))}">${Q.petSprite(p, 96)}</button><div><span class="k">${active ? 'Companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</h2></div></div>
     ${UI.beastJourney ? UI.beastJourney(id) : ''}
-    <p class="rs-passive">${esc(Q.beastPassiveText(id))}</p>
+    <p class="rs-passive">${trick ? '<strong>' + esc(trick.name) + '</strong> · ' + esc(trick.text) + '<br>' : ''}${esc(remaining)}</p>
     <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <small class="rs-xp">${lv >= MAX ? 'Bond complete' : `${fmt(o.bondXp)} / ${fmt(next)} bond XP`}</small>
     <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · final upgrade' : 'passive upgrade'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div>
@@ -43964,7 +43967,7 @@ DQ.depthGradeBonus = () => Math.min(D.DEPTH_GRADE_PTS.cap, gradePts) / 100;
       const left = z.grade[id]; left.prize -= p; left.fine -= f; } }
   const ok = t0(id, n); return ok; }; }
 /* the item's tooltip and a recipe's ingredient tile show the graded count */
-if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))} · ${esc(t)}<small>Used first when making things: a better chance of a masterwork</small></div>` : h; }; }
+if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))} · ${esc(t)}<small>Used first in eligible recipes. Fine adds ${D.DEPTH_GRADE_PTS.fine} points and prize adds ${D.DEPTH_GRADE_PTS.prize} to the masterwork chance, up to ${D.DEPTH_GRADE_PTS.cap} points.</small></div>` : h; }; }
 if (UI.needTile) { const nt0 = UI.needTile; UI.needTile = (id, n, o = {}) => { const h = nt0(id, n, o); if (!h || id === 'coins' || !S()) return h; const g = DQ.depthGrade(id), k = g.fine + g.prize; if (!k) return h;
   return h.replace('<span class="nt-art">', `<span class="nt-art"><i class="dp-gpip" aria-hidden="true">${fmt(k)}</i>`).replace(/aria-label="([^"]*)"/, (m, a) => `aria-label="${a} · ${esc(DQ.depthGradeText(id))}"`); }; }
 
@@ -44393,6 +44396,14 @@ const sets = {
   emerald: ['rng', 3, 'Ranged accuracy +3'],
   ruby: ['str', 3, 'Melee power +3'],
   diamond: ['def', 3, 'Defence +3']
+};
+Q.jewellerySetPreview = id => {
+  const gem = /^(?:amulet|ring)_(.+)$/.exec(id)?.[1];
+  if (!Object.hasOwn(sets, gem)) return '';
+  const { ring, amulet } = Q.S.equip;
+  const worn = Object.keys(sets).find(key => ring === 'ring_' + key && amulet === 'amulet_' + key);
+  const current = worn ? 'Wearing the ' + worn + ' set.' : 'No matching set equipped.';
+  return current + ' At Crafting 30, wear the ' + gem + ' ring and amulet together for ' + sets[gem][2] + '. Mixed pieces give no set bonus.';
 };
 const bonus = Q.bonus;
 Q.bonus = () => {
@@ -44982,11 +44993,15 @@ UI.skillFirstAction = (skill, kind, choice) => {
       return !Q.itemDiscovered('bread_paste') && Q.lvl(skill) < 15
         ? lead('Fish plain to keep your bread for food, or turn it into bait and learn what bites.', recipe('Make bread paste', 'cook_bread_paste')) : '';
     case 'woodcutting':
+      if (Q.lvl(skill) >= 30) return lead('Coppicing yields poles for Fishing pots and Hunting traps. Select Coppicing before you cut.');
       if (choice.yieldId === 'flax') return lead('Flax makes string for field kit, or canvas for the Mossbarrow market.',
         recipe('Spin flax string', 'craft_flax_string'), Q.townUnlocked('mossbarrow') && !S().projects.market ? action('View market project', 'openproject', 'market') : '');
       if (choice.yieldId === 'log_normal' && Q.lvl(skill) < 15) return lead('Save logs for the well, or use them to make traps and other field supplies.',
         !S().projects.well ? action('View well project', 'openproject', 'well') : '', recipe('Make wooden traps', 'craft_trap'));
-      return '';
+      return lead('Coppice poles for Fishing pots and Hunting traps from Woodcutting 30. At 80, each swing at your best tree counts toward felling its ancient tree.');
+    case 'cooking':
+      return lead('Herbs improve healing and slow cooking. Pepper earns more XP and burns more dishes. Pack travel meals in advance. Eating one starts its 20-minute effect and replaces your previous meal.',
+        recipe('View travel meal', 'cook_trail_lunch'));
     case 'thieving':
       return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';
     case 'melee':
@@ -45002,12 +45017,20 @@ UI.skillFirstAction = (skill, kind, choice) => {
       return lead('Smelt copper into bronze for gear, or turn it into casting supplies in Magic.',
         recipe('Smelt a bronze bar', Object.values(D.RECIPES).find(r => r.ev === 'smelt' && r.out.bar_bronze)?.id), recipe('Make copper runes', 'craft_runes'));
     case 'smithing':
+      if (D.RECIPES[id]?.out.bar_steel) return lead('Shared heat casts 3 steel bars from 3 iron ore and 4 coal, saving 2 coal per batch. Each fine input adds 3 percentage points to the masterwork roll and each prize input adds 8, up to 20 points.',
+        id === 'smelt_shared_heat' ? '' : recipe('View shared-heat steel', 'smelt_shared_heat'));
       return D.RECIPES[id]?.out.bar_bronze ? lead('Put your first bronze into a handsaw for Carpentry or choose a piece of armour.',
         recipe('Make a bronze handsaw', 'smith_handsaw'), recipe('Make a bronze helm', 'smith_bronze_helm')) : '';
-    case 'crafting':
+    case 'crafting': {
+      const item = Object.keys(D.RECIPES[id]?.out || {})[0];
+      const preview = Q.jewellerySetPreview(item);
+      if (preview) return lead(preview);
       return id === 'craft_flax_string' ? lead('Use this string for fieldwork traps, or save it for your first boat.',
         recipe('Make wooden traps', 'craft_trap'), recipe('Build a skiff', 'boat_skiff')) : '';
+    }
     case 'carpentry':
+      if (id === 'build_shallow_refit') return lead('Build this fitting once. It shortens every voyage requiring only a rowboat by 15%.');
+
       return D.RECIPES[id]?.out.plank_normal ? lead('Turn your first planks into a boat to reach Gull Rock.', recipe('Build a skiff', 'boat_skiff')) : '';
     case 'herbalism':
       return id === 'blend_reed_bait' ? lead('Drink Reed bait from your pack before fishing. It gives 8 percentage points more chance of an extra catch for 20 minutes.', action('Open Fishing', 'go', 'fishing')) : '';

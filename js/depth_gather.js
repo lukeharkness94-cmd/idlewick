@@ -76,7 +76,7 @@ DQ.depthGradeBonus = () => Math.min(D.DEPTH_GRADE_PTS.cap, gradePts) / 100;
       const left = z.grade[id]; left.prize -= p; left.fine -= f; } }
   const ok = t0(id, n); return ok; }; }
 /* the item's tooltip and a recipe's ingredient tile show the graded count */
-if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))} · ${esc(t)}<small>Used first when making things: a better chance of a masterwork</small></div>` : h; }; }
+if (DQ.tips && DQ.tips.item) { const tip0 = DQ.tips.item; DQ.tips.item = id => { const h = tip0(id), t = h && S() ? DQ.depthGradeText(id) : ''; return t ? h + `<div class="dp-gline">${ico('star')}${fmt(DQ.have(id))} · ${esc(t)}<small>Used first in eligible recipes. Fine adds ${D.DEPTH_GRADE_PTS.fine} points and prize adds ${D.DEPTH_GRADE_PTS.prize} to the masterwork chance, up to ${D.DEPTH_GRADE_PTS.cap} points.</small></div>` : h; }; }
 if (UI.needTile) { const nt0 = UI.needTile; UI.needTile = (id, n, o = {}) => { const h = nt0(id, n, o); if (!h || id === 'coins' || !S()) return h; const g = DQ.depthGrade(id), k = g.fine + g.prize; if (!k) return h;
   return h.replace('<span class="nt-art">', `<span class="nt-art"><i class="dp-gpip" aria-hidden="true">${fmt(k)}</i>`).replace(/aria-label="([^"]*)"/, (m, a) => `aria-label="${a} · ${esc(DQ.depthGradeText(id))}"`); }; }
 

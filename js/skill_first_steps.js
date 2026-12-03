@@ -21,11 +21,15 @@ UI.skillFirstAction = (skill, kind, choice) => {
       return !Q.itemDiscovered('bread_paste') && Q.lvl(skill) < 15
         ? lead('Fish plain to keep your bread for food, or turn it into bait and learn what bites.', recipe('Make bread paste', 'cook_bread_paste')) : '';
     case 'woodcutting':
+      if (Q.lvl(skill) >= 30) return lead('Coppicing yields poles for Fishing pots and Hunting traps. Select Coppicing before you cut.');
       if (choice.yieldId === 'flax') return lead('Flax makes string for field kit, or canvas for the Mossbarrow market.',
         recipe('Spin flax string', 'craft_flax_string'), Q.townUnlocked('mossbarrow') && !S().projects.market ? action('View market project', 'openproject', 'market') : '');
       if (choice.yieldId === 'log_normal' && Q.lvl(skill) < 15) return lead('Save logs for the well, or use them to make traps and other field supplies.',
         !S().projects.well ? action('View well project', 'openproject', 'well') : '', recipe('Make wooden traps', 'craft_trap'));
-      return '';
+      return lead('Coppice poles for Fishing pots and Hunting traps from Woodcutting 30. At 80, each swing at your best tree counts toward felling its ancient tree.');
+    case 'cooking':
+      return lead('Herbs improve healing and slow cooking. Pepper earns more XP and burns more dishes. Pack travel meals in advance. Eating one starts its 20-minute effect and replaces your previous meal.',
+        recipe('View travel meal', 'cook_trail_lunch'));
     case 'thieving':
       return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';
     case 'melee':
@@ -41,12 +45,20 @@ UI.skillFirstAction = (skill, kind, choice) => {
       return lead('Smelt copper into bronze for gear, or turn it into casting supplies in Magic.',
         recipe('Smelt a bronze bar', Object.values(D.RECIPES).find(r => r.ev === 'smelt' && r.out.bar_bronze)?.id), recipe('Make copper runes', 'craft_runes'));
     case 'smithing':
+      if (D.RECIPES[id]?.out.bar_steel) return lead('Shared heat casts 3 steel bars from 3 iron ore and 4 coal, saving 2 coal per batch. Each fine input adds 3 percentage points to the masterwork roll and each prize input adds 8, up to 20 points.',
+        id === 'smelt_shared_heat' ? '' : recipe('View shared-heat steel', 'smelt_shared_heat'));
       return D.RECIPES[id]?.out.bar_bronze ? lead('Put your first bronze into a handsaw for Carpentry or choose a piece of armour.',
         recipe('Make a bronze handsaw', 'smith_handsaw'), recipe('Make a bronze helm', 'smith_bronze_helm')) : '';
-    case 'crafting':
+    case 'crafting': {
+      const item = Object.keys(D.RECIPES[id]?.out || {})[0];
+      const preview = Q.jewellerySetPreview(item);
+      if (preview) return lead(preview);
       return id === 'craft_flax_string' ? lead('Use this string for fieldwork traps, or save it for your first boat.',
         recipe('Make wooden traps', 'craft_trap'), recipe('Build a skiff', 'boat_skiff')) : '';
+    }
     case 'carpentry':
+      if (id === 'build_shallow_refit') return lead('Build this fitting once. It shortens every voyage requiring only a rowboat by 15%.');
+
       return D.RECIPES[id]?.out.plank_normal ? lead('Turn your first planks into a boat to reach Gull Rock.', recipe('Build a skiff', 'boat_skiff')) : '';
     case 'herbalism':
       return id === 'blend_reed_bait' ? lead('Drink Reed bait from your pack before fishing. It gives 8 percentage points more chance of an extra catch for 20 minutes.', action('Open Fishing', 'go', 'fishing')) : '';

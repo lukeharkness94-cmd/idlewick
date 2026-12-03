@@ -83,6 +83,14 @@ const sets = {
   ruby: ['str', 3, 'Melee power +3'],
   diamond: ['def', 3, 'Defence +3']
 };
+Q.jewellerySetPreview = id => {
+  const gem = /^(?:amulet|ring)_(.+)$/.exec(id)?.[1];
+  if (!Object.hasOwn(sets, gem)) return '';
+  const { ring, amulet } = Q.S.equip;
+  const worn = Object.keys(sets).find(key => ring === 'ring_' + key && amulet === 'amulet_' + key);
+  const current = worn ? 'Wearing the ' + worn + ' set.' : 'No matching set equipped.';
+  return current + ' At Crafting 30, wear the ' + gem + ' ring and amulet together for ' + sets[gem][2] + '. Mixed pieces give no set bonus.';
+};
 const bonus = Q.bonus;
 Q.bonus = () => {
   const b = bonus();
