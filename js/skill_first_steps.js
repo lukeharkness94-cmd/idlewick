@@ -60,8 +60,15 @@ UI.skillFirstAction = (skill, kind, choice) => {
       if (id === 'build_shallow_refit') return lead('Build this fitting once for your skiff. Its voyages take 15% less base time.');
 
       return D.RECIPES[id]?.out.plank_normal ? lead('Turn your first planks into a boat to reach Gull Rock.', recipe('Build a skiff', 'boat_skiff')) : '';
-    case 'herbalism':
+    case 'herbalism': {
+      const r = D.RECIPES[id], item = r && Object.keys(r.out)[0];
+      if (item && Q.brewPreview) {
+        const preview = Q.brewPreview(item,r.lvl);
+        if (preview) return lead('Herbalism '+r.lvl+' · This batch: '+preview,
+          item==='reed_bait' ? action('Open Fishing','go','fishing') : '');
+      }
       return id === 'blend_reed_bait' ? lead('Drink Reed bait from your pack before fishing. It gives 8 percentage points more chance of an extra catch for 20 minutes.', action('Open Fishing', 'go', 'fishing')) : '';
+    }
     case 'enchanting':
       return D.RECIPES[id]?.out.rune ? lead('Keep these runes for your spells or use them on gear at the equipment bench.',
         action('Open equipment bench', 'crossview', 'enchanting', 'equipment'), action('Open Spellbook', 'go', 'magic')) : '';

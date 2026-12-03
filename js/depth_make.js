@@ -65,7 +65,7 @@ recipe('smelt_shared_heat', 'smithing', 'Bars', 40, { ore_iron: 3, ore_coal: 4 }
 recipe('build_shallow_refit', 'carpentry', 'Boat fittings', 20, { log_birch: 8, bar_bronze: 3, string: 4 },
   { shallow_refit: 1 }, 12000, 110, 'carve', { cross: true, once: true, note: D.ITEMS.shallow_refit.desc });
 recipe('brew_goodtrail', 'herbalism', 'Decoctions', 30, { trap_blend: 1, calming_draught: 1 },
-  { trail_decoction: 2 }, 6500, 85, 'brew', { note: D.ITEMS.trail_decoction.desc });
+  { trail_decoction: 2 }, 6500, 85, 'brew');
 
 const doubleChance = Q.dblChance;
 Q.dblChance = skill => doubleChance(skill) + (skill === 'fishing' ? Q.buffMult('mealCatch') - 1 : 0);

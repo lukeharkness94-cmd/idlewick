@@ -747,7 +747,7 @@ function monsterAttack(f, m, ps, sty) {
   autoEat();
   /* Healing draught: an emergency drink once the food is gone and health is low, at most once per fight */
   if (S().settings.autoEat && !f.drank && !DQ.foods().length && S().hp < DQ.maxHp() * .25 && DQ.have('potion_heal')) {
-    f.drank = 1; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * .4), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
+    f.drank = 1; const heal = DQ.brewedEffect?.('potion_heal')?.heal || .4; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * heal), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
   }
   if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !DQ.foods().length) return withdraw('at low health with no food left');
 }
@@ -829,6 +829,9 @@ function kill(m) {
 function complete() {
   const a = DQ.act; if (!a) return;
   const beforeCount = a.count;
+  const brew = a.kind === 'recipe' && D.RECIPES[a.id]?.skill === 'herbalism' ? D.RECIPES[a.id] : null;
+  const batch = brew ? Object.keys(brew.out).map(id => [id, DQ.have(id)]) : null;
+  const brewerLevel = brew ? DQ.lvl('herbalism') : 0;
   if (DQ.depthBegin) DQ.depthBegin(a); /* skill depth (js/depth.js) watches what this cycle yields */
   if (a.kind === 'recipe') recipeDone(D.RECIPES[a.id]);
   else if (a.kind === 'alch') alchDone(a.id);
@@ -837,6 +840,7 @@ function complete() {
   else if (EXT[a.kind]) EXT[a.kind].done(a);
   else gatherDone(a.kind, D.NODE[a.kind + ':' + a.id]);
   if (DQ.depthCycle) DQ.depthCycle(a, a.count - beforeCount);
+  if (brew && a.count > beforeCount) for (const [id,before] of batch) DQ.recordBrew?.(id,DQ.have(id)-before,brewerLevel,brew.lvl);
   DQ.companionActivity?.(a, a.count - beforeCount);
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);
   DQ.checkActionUnlocks?.();

@@ -109,7 +109,7 @@ DQ.addBuff = (type, mult, ms, name, text, maxMs = 3 * 60 * MIN) => {
   S().buffs = DQ.buffs().filter(b => b.name !== name).concat({ type, mult, until: GT() + Math.min(maxMs, left + ms), name, text });
 };
 DQ.drink = id => {
-  const it = D.ITEMS[id], d = it && it.drink; if (!d || !DQ.have(id)) return;
+  const it = D.ITEMS[id], d = DQ.brewedEffect?.(id) || it?.drink; if (!d || !DQ.have(id)) return;
   if (d.heal) { if (S().hp >= DQ.maxHp()) return DQ.toast('You are already at full health', true); S().hp = Math.min(DQ.maxHp(), S().hp + Math.round(DQ.maxHp() * d.heal)); }
   else if (d.effects) {
     // Preparations replace others in their own group and use the same game-time clock as a potion.
@@ -123,7 +123,7 @@ DQ.canBrew = r => DQ.techDone(r.tech);
 DQ.brew = id => {
   const r = D.POTION_RECIPES.find(x => x.id === id); if (!r || !DQ.canBrew(r)) return;
   if (S().coins < r.coins || !Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n)) return DQ.toast('You are missing coins or ingredients', true);
-  S().coins -= r.coins; Object.entries(r.in).forEach(([k, n]) => DQ.take(k, n)); DQ.give(id, r.yield || 1); DQ.sfx('sizzle'); DQ.emit('shop'); return true;
+  S().coins -= r.coins; Object.entries(r.in).forEach(([k, n]) => DQ.take(k, n)); DQ.give(id, r.yield || 1); DQ.recordBrew?.(id,r.yield || 1,DQ.lvl('herbalism'),1); DQ.sfx('sizzle'); DQ.emit('shop'); return true;
 };
 
 /* ---------- the Research page ---------- */
@@ -144,7 +144,7 @@ const researchPage = (potions = false) => {
 
   const unlocked = D.POTION_RECIPES.filter(DQ.canBrew);
   const selectedPotion = unlocked.find(r => r.id === UI.tab.potionChoice) || unlocked[0];
-  const brewery = `<section class="panel brewery"><div class="phead"><h2>${ico('bottle')} Brewery</h2><small>${unlocked.length ? 'Brew potions, then drink them from your backpack' : 'Research Herbalism to open it'}</small></div>${unlocked.length ? `<label class="page-picker" for="potion-choice">Potion${UI.choiceButtons(`<select id="potion-choice" data-in="potion-choice">${unlocked.map(r=>`<option value="${r.id}" ${r === selectedPotion ? 'selected' : ''}>${esc(D.ITEMS[r.id].name)}</option>`).join('')}</select>`)}</label><div class="srows">${[selectedPotion].map(r => { const it = D.ITEMS[r.id], ok = S().coins >= r.coins && Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n); return `<div class="srow ${ok ? '' : 'cant'}">${UI.itm(r.id, DQ.have(r.id))}<div class="sr-t"><b>${esc(it.name)}</b><small>${esc(it.drink.text)}${r.yield ? ` · Makes ${r.yield} bottles per batch` : ''}</small><span class="rws">${costChips(Object.assign({ coins: r.coins }, r.in))}</span></div><span class="btnrow"><button class="btn sm ${ok ? 'primary' : ''}" data-do="brew" data-a="${r.id}" ${ok ? '' : 'disabled'}>Brew</button>${DQ.have(r.id) ? `<button class="btn sm" data-do="drink" data-a="${r.id}">Drink (${DQ.have(r.id)})</button>` : ''}</span></div>`; }).join('')}</div>` : '<p class="dim" style="margin:0">Nothing to brew yet.</p>'}</section>`;
+  const brewery = `<section class="panel brewery"><div class="phead"><h2>${ico('bottle')} Brewery</h2><small>${unlocked.length ? 'Brew potions, then drink them from your backpack' : 'Research Herbalism to open it'}</small></div>${unlocked.length ? `<label class="page-picker" for="potion-choice">Potion${UI.choiceButtons(`<select id="potion-choice" data-in="potion-choice">${unlocked.map(r=>`<option value="${r.id}" ${r === selectedPotion ? 'selected' : ''}>${esc(D.ITEMS[r.id].name)}</option>`).join('')}</select>`)}</label><div class="srows">${[selectedPotion].map(r => { const it = D.ITEMS[r.id], ok = S().coins >= r.coins && Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n); return `<div class="srow ${ok ? '' : 'cant'}">${UI.itm(r.id, DQ.have(r.id))}<div class="sr-t"><b>${esc(it.name)}</b><small>${esc(DQ.brewPreview?.(r.id,1) || it.drink.text)}${r.yield ? ` · Makes ${r.yield} bottles per batch` : ''}</small><span class="rws">${costChips(Object.assign({ coins: r.coins }, r.in))}</span></div><span class="btnrow"><button class="btn sm ${ok ? 'primary' : ''}" data-do="brew" data-a="${r.id}" ${ok ? '' : 'disabled'}>Brew</button>${DQ.have(r.id) ? `<button class="btn sm" data-do="drink" data-a="${r.id}">Drink (${DQ.have(r.id)})</button>` : ''}</span></div>`; }).join('')}</div>` : '<p class="dim" style="margin:0">Nothing to brew yet.</p>'}</section>`;
   const selected = D.TECH[UI.tab.researchChoice] || D.TECHS.find(t => !DQ.techReason(t) && DQ.techCanAfford(t)) || D.TECHS[0];
   if (potions) return brewery;
   return `${UI.skillHero('research')}<section class="panel scholarship-overview"><div class="phead"><h2>Discoveries</h2><small>${done} / ${D.TECHS.filter(t=>!t.repeatable).length} complete</small></div><p>Complete a project to earn Scholarship XP and its permanent benefit. Tier II opens at level 10, Tier III at 20 and Tier IV at 30. A second slot opens at Scholarship 20 (or Hero 40). Field notes are repeatable.</p><section data-reference="true" id="active-research"><h3>Study slots · ${A.length} / ${slots}</h3><div class="aslots">${activeRows}</div></section></section><div class="scholarship-grid">${D.TECHS.map(techCard).join('')}</div>`;
@@ -171,9 +171,9 @@ DQ.goals = (...a) => {
 
 /* potions in the item panel, the quick bar and tooltips */
 const tipB = DQ.tips.item;
-DQ.tips.item = id => { const h = tipB(id), it = D.ITEMS[id]; return h && it && it.drink ? h.replace('<div class="dim">Worth', `<div class="ok">${esc(it.drink.text)}</div><div class="dim">Worth`) : h; };
+DQ.tips.item = id => { const h = tipB(id), it = D.ITEMS[id]; return h && it && it.drink ? h.replace('<div class="dim">Worth', `<div class="ok">${esc(DQ.brewedEffect?.(id)?.text || it.drink.text)}</div><div class="dim">Worth`) : h; };
 const detail0 = UI.detail;
 UI.detail = (id, from) => { const h = detail0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<div class="btnrow wrap">', `<div class="btnrow wrap"><button class="btn primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`) : h; };
 const sel0 = UI.selbarHtml;
-UI.selbarHtml = (id, from) => { const h = sel0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<span class="sb-b">', `<span class="sb-b"><button class="btn sm primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`).replace(/<span class="sb-l">[\s\S]*?<\/span><\/span>/, `<span class="sb-l"><span class="ok">${esc(it.drink.text)}</span></span></span>`) : h; };
+UI.selbarHtml = (id, from) => { const h = sel0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<span class="sb-b">', `<span class="sb-b"><button class="btn sm primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`).replace(/<span class="sb-l">[\s\S]*?<\/span><\/span>/, `<span class="sb-l"><span class="ok">${esc(DQ.brewedEffect?.(id)?.text || it.drink.text)}</span></span></span>`) : h; };
 })();

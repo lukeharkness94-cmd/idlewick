@@ -20538,7 +20538,7 @@ function monsterAttack(f, m, ps, sty) {
   autoEat();
   /* Healing draught: an emergency drink once the food is gone and health is low, at most once per fight */
   if (S().settings.autoEat && !f.drank && !DQ.foods().length && S().hp < DQ.maxHp() * .25 && DQ.have('potion_heal')) {
-    f.drank = 1; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * .4), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
+    f.drank = 1; const heal = DQ.brewedEffect?.('potion_heal')?.heal || .4; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * heal), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
   }
   if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !DQ.foods().length) return withdraw('at low health with no food left');
 }
@@ -20620,6 +20620,9 @@ function kill(m) {
 function complete() {
   const a = DQ.act; if (!a) return;
   const beforeCount = a.count;
+  const brew = a.kind === 'recipe' && D.RECIPES[a.id]?.skill === 'herbalism' ? D.RECIPES[a.id] : null;
+  const batch = brew ? Object.keys(brew.out).map(id => [id, DQ.have(id)]) : null;
+  const brewerLevel = brew ? DQ.lvl('herbalism') : 0;
   if (DQ.depthBegin) DQ.depthBegin(a); /* skill depth (js/depth.js) watches what this cycle yields */
   if (a.kind === 'recipe') recipeDone(D.RECIPES[a.id]);
   else if (a.kind === 'alch') alchDone(a.id);
@@ -20628,6 +20631,7 @@ function complete() {
   else if (EXT[a.kind]) EXT[a.kind].done(a);
   else gatherDone(a.kind, D.NODE[a.kind + ':' + a.id]);
   if (DQ.depthCycle) DQ.depthCycle(a, a.count - beforeCount);
+  if (brew && a.count > beforeCount) for (const [id,before] of batch) DQ.recordBrew?.(id,DQ.have(id)-before,brewerLevel,brew.lvl);
   DQ.companionActivity?.(a, a.count - beforeCount);
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);
   DQ.checkActionUnlocks?.();
@@ -26377,7 +26381,7 @@ DQ.addBuff = (type, mult, ms, name, text, maxMs = 3 * 60 * MIN) => {
   S().buffs = DQ.buffs().filter(b => b.name !== name).concat({ type, mult, until: GT() + Math.min(maxMs, left + ms), name, text });
 };
 DQ.drink = id => {
-  const it = D.ITEMS[id], d = it && it.drink; if (!d || !DQ.have(id)) return;
+  const it = D.ITEMS[id], d = DQ.brewedEffect?.(id) || it?.drink; if (!d || !DQ.have(id)) return;
   if (d.heal) { if (S().hp >= DQ.maxHp()) return DQ.toast('You are already at full health', true); S().hp = Math.min(DQ.maxHp(), S().hp + Math.round(DQ.maxHp() * d.heal)); }
   else if (d.effects) {
     // Preparations replace others in their own group and use the same game-time clock as a potion.
@@ -26391,7 +26395,7 @@ DQ.canBrew = r => DQ.techDone(r.tech);
 DQ.brew = id => {
   const r = D.POTION_RECIPES.find(x => x.id === id); if (!r || !DQ.canBrew(r)) return;
   if (S().coins < r.coins || !Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n)) return DQ.toast('You are missing coins or ingredients', true);
-  S().coins -= r.coins; Object.entries(r.in).forEach(([k, n]) => DQ.take(k, n)); DQ.give(id, r.yield || 1); DQ.sfx('sizzle'); DQ.emit('shop'); return true;
+  S().coins -= r.coins; Object.entries(r.in).forEach(([k, n]) => DQ.take(k, n)); DQ.give(id, r.yield || 1); DQ.recordBrew?.(id,r.yield || 1,DQ.lvl('herbalism'),1); DQ.sfx('sizzle'); DQ.emit('shop'); return true;
 };
 
 /* ---------- the Research page ---------- */
@@ -26412,7 +26416,7 @@ const researchPage = (potions = false) => {
 
   const unlocked = D.POTION_RECIPES.filter(DQ.canBrew);
   const selectedPotion = unlocked.find(r => r.id === UI.tab.potionChoice) || unlocked[0];
-  const brewery = `<section class="panel brewery"><div class="phead"><h2>${ico('bottle')} Brewery</h2><small>${unlocked.length ? 'Brew potions, then drink them from your backpack' : 'Research Herbalism to open it'}</small></div>${unlocked.length ? `<label class="page-picker" for="potion-choice">Potion${UI.choiceButtons(`<select id="potion-choice" data-in="potion-choice">${unlocked.map(r=>`<option value="${r.id}" ${r === selectedPotion ? 'selected' : ''}>${esc(D.ITEMS[r.id].name)}</option>`).join('')}</select>`)}</label><div class="srows">${[selectedPotion].map(r => { const it = D.ITEMS[r.id], ok = S().coins >= r.coins && Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n); return `<div class="srow ${ok ? '' : 'cant'}">${UI.itm(r.id, DQ.have(r.id))}<div class="sr-t"><b>${esc(it.name)}</b><small>${esc(it.drink.text)}${r.yield ? ` · Makes ${r.yield} bottles per batch` : ''}</small><span class="rws">${costChips(Object.assign({ coins: r.coins }, r.in))}</span></div><span class="btnrow"><button class="btn sm ${ok ? 'primary' : ''}" data-do="brew" data-a="${r.id}" ${ok ? '' : 'disabled'}>Brew</button>${DQ.have(r.id) ? `<button class="btn sm" data-do="drink" data-a="${r.id}">Drink (${DQ.have(r.id)})</button>` : ''}</span></div>`; }).join('')}</div>` : '<p class="dim" style="margin:0">Nothing to brew yet.</p>'}</section>`;
+  const brewery = `<section class="panel brewery"><div class="phead"><h2>${ico('bottle')} Brewery</h2><small>${unlocked.length ? 'Brew potions, then drink them from your backpack' : 'Research Herbalism to open it'}</small></div>${unlocked.length ? `<label class="page-picker" for="potion-choice">Potion${UI.choiceButtons(`<select id="potion-choice" data-in="potion-choice">${unlocked.map(r=>`<option value="${r.id}" ${r === selectedPotion ? 'selected' : ''}>${esc(D.ITEMS[r.id].name)}</option>`).join('')}</select>`)}</label><div class="srows">${[selectedPotion].map(r => { const it = D.ITEMS[r.id], ok = S().coins >= r.coins && Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n); return `<div class="srow ${ok ? '' : 'cant'}">${UI.itm(r.id, DQ.have(r.id))}<div class="sr-t"><b>${esc(it.name)}</b><small>${esc(DQ.brewPreview?.(r.id,1) || it.drink.text)}${r.yield ? ` · Makes ${r.yield} bottles per batch` : ''}</small><span class="rws">${costChips(Object.assign({ coins: r.coins }, r.in))}</span></div><span class="btnrow"><button class="btn sm ${ok ? 'primary' : ''}" data-do="brew" data-a="${r.id}" ${ok ? '' : 'disabled'}>Brew</button>${DQ.have(r.id) ? `<button class="btn sm" data-do="drink" data-a="${r.id}">Drink (${DQ.have(r.id)})</button>` : ''}</span></div>`; }).join('')}</div>` : '<p class="dim" style="margin:0">Nothing to brew yet.</p>'}</section>`;
   const selected = D.TECH[UI.tab.researchChoice] || D.TECHS.find(t => !DQ.techReason(t) && DQ.techCanAfford(t)) || D.TECHS[0];
   if (potions) return brewery;
   return `${UI.skillHero('research')}<section class="panel scholarship-overview"><div class="phead"><h2>Discoveries</h2><small>${done} / ${D.TECHS.filter(t=>!t.repeatable).length} complete</small></div><p>Complete a project to earn Scholarship XP and its permanent benefit. Tier II opens at level 10, Tier III at 20 and Tier IV at 30. A second slot opens at Scholarship 20 (or Hero 40). Field notes are repeatable.</p><section data-reference="true" id="active-research"><h3>Study slots · ${A.length} / ${slots}</h3><div class="aslots">${activeRows}</div></section></section><div class="scholarship-grid">${D.TECHS.map(techCard).join('')}</div>`;
@@ -26439,11 +26443,11 @@ DQ.goals = (...a) => {
 
 /* potions in the item panel, the quick bar and tooltips */
 const tipB = DQ.tips.item;
-DQ.tips.item = id => { const h = tipB(id), it = D.ITEMS[id]; return h && it && it.drink ? h.replace('<div class="dim">Worth', `<div class="ok">${esc(it.drink.text)}</div><div class="dim">Worth`) : h; };
+DQ.tips.item = id => { const h = tipB(id), it = D.ITEMS[id]; return h && it && it.drink ? h.replace('<div class="dim">Worth', `<div class="ok">${esc(DQ.brewedEffect?.(id)?.text || it.drink.text)}</div><div class="dim">Worth`) : h; };
 const detail0 = UI.detail;
 UI.detail = (id, from) => { const h = detail0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<div class="btnrow wrap">', `<div class="btnrow wrap"><button class="btn primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`) : h; };
 const sel0 = UI.selbarHtml;
-UI.selbarHtml = (id, from) => { const h = sel0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<span class="sb-b">', `<span class="sb-b"><button class="btn sm primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`).replace(/<span class="sb-l">[\s\S]*?<\/span><\/span>/, `<span class="sb-l"><span class="ok">${esc(it.drink.text)}</span></span></span>`) : h; };
+UI.selbarHtml = (id, from) => { const h = sel0(id, from), it = id && D.ITEMS[id]; return it && it.drink && DQ.have(id) ? h.replace('<span class="sb-b">', `<span class="sb-b"><button class="btn sm primary" data-do="drink" data-a="${id}">${it.drink.verb || 'Drink'} ${esc(it.name.toLowerCase())}</button>`).replace(/<span class="sb-l">[\s\S]*?<\/span><\/span>/, `<span class="sb-l"><span class="ok">${esc(DQ.brewedEffect?.(id)?.text || it.drink.text)}</span></span></span>`) : h; };
 })();
 
 </script>
@@ -44405,7 +44409,7 @@ recipe('smelt_shared_heat', 'smithing', 'Bars', 40, { ore_iron: 3, ore_coal: 4 }
 recipe('build_shallow_refit', 'carpentry', 'Boat fittings', 20, { log_birch: 8, bar_bronze: 3, string: 4 },
   { shallow_refit: 1 }, 12000, 110, 'carve', { cross: true, once: true, note: D.ITEMS.shallow_refit.desc });
 recipe('brew_goodtrail', 'herbalism', 'Decoctions', 30, { trap_blend: 1, calming_draught: 1 },
-  { trail_decoction: 2 }, 6500, 85, 'brew', { note: D.ITEMS.trail_decoction.desc });
+  { trail_decoction: 2 }, 6500, 85, 'brew');
 
 const doubleChance = Q.dblChance;
 Q.dblChance = skill => doubleChance(skill) + (skill === 'fishing' ? Q.buffMult('mealCatch') - 1 : 0);
@@ -45058,8 +45062,15 @@ UI.skillFirstAction = (skill, kind, choice) => {
       if (id === 'build_shallow_refit') return lead('Build this fitting once for your skiff. Its voyages take 15% less base time.');
 
       return D.RECIPES[id]?.out.plank_normal ? lead('Turn your first planks into a boat to reach Gull Rock.', recipe('Build a skiff', 'boat_skiff')) : '';
-    case 'herbalism':
+    case 'herbalism': {
+      const r = D.RECIPES[id], item = r && Object.keys(r.out)[0];
+      if (item && Q.brewPreview) {
+        const preview = Q.brewPreview(item,r.lvl);
+        if (preview) return lead('Herbalism '+r.lvl+' · This batch: '+preview,
+          item==='reed_bait' ? action('Open Fishing','go','fishing') : '');
+      }
       return id === 'blend_reed_bait' ? lead('Drink Reed bait from your pack before fishing. It gives 8 percentage points more chance of an extra catch for 20 minutes.', action('Open Fishing', 'go', 'fishing')) : '';
+    }
     case 'enchanting':
       return D.RECIPES[id]?.out.rune ? lead('Keep these runes for your spells or use them on gear at the equipment bench.',
         action('Open equipment bench', 'crossview', 'enchanting', 'equipment'), action('Open Spellbook', 'go', 'magic')) : '';
@@ -45436,6 +45447,68 @@ UI.DO.voyagefit = fit => {
   UI.DO.sailingdock = key => { UI.tab.sailingDock = key; UI.render(false); };
   UI.DO.yardhull = id => { UI.tab.shipyardHull = id; UI.render(false); };
   UI.DO.yardfit = (id, index) => { if (Q.fitShipPart(id, Number(index))) { UI.tab.sailingDock = 'yard'; UI.tab.shipyardHull = id; UI.render(false); } };
+})();
+
+</script>
+<script>
+/* Strong batches share ordinary item IDs. Store only the extra strength and number
+   of enhanced doses, so older inventories and ordinary loot use their base effect. */
+(() => {
+  const Q = window.DQ, D = Q.data;
+  const scale = (level, unlock) => unlock >= 99 ? 1 : 1 + .1 * Math.min(1, Math.max(0, (level-unlock)/(99-unlock)));
+  function effect(id, factor) {
+    const d = D.ITEMS[id]?.drink;
+    if (!d || factor === 1) return d;
+    const out = { ...d };
+    const labels = new Map();
+    function boost(value, base) {
+      const delta = value-base;
+      labels.set(Math.round(Math.abs(delta)*100), +(Math.abs(delta)*100*factor).toFixed(1));
+      return base + delta*factor;
+    }
+    if (d.heal) out.heal = boost(d.heal,0);
+    if (d.mult) out.mult = boost(d.mult,1);
+    if (d.effects) out.effects = Object.fromEntries(Object.entries(d.effects).map(([key,n])=>[key,boost(n,1)]));
+    out.text = d.text.replace(/(\d+(?:\.\d+)?)%/g,(match,n)=>labels.has(+n) ? labels.get(+n)+'%' : match);
+    return out;
+  }
+  function batches(id) {
+    const rows = Q.S.brewStrength?.[id];
+    if (!rows) return [];
+    let held = Q.have(id);
+    for (const row of rows) {
+      row.n = Math.min(row.n,held);
+      held -= row.n;
+    }
+    return rows;
+  }
+  Q.brewedEffect = id => effect(id,batches(id).find(r=>r.n>0)?.factor || 1);
+  Q.brewPreview = (id,unlock) => effect(id,scale(Q.lvl('herbalism'),unlock))?.text || '';
+  const take = Q.take;
+  Q.take = (id,n=1) => {
+    const rows = batches(id);
+    if (!take(id,n)) return false;
+    let used = n;
+    for (const row of rows) {
+      const spent = Math.min(used,row.n);
+      row.n -= spent;
+      used -= spent;
+    }
+    if (rows.length) Q.S.brewStrength[id] = rows.filter(r=>r.n>0);
+    return true;
+  };
+  // Reconcile any direct sale before another ordinary dose enters the stack.
+  const give = Q.give;
+  Q.give = (id,n=1) => { if (Q.S.brewStrength?.[id]) batches(id); return give(id,n); };
+  Q.recordBrew = (id,n,level,unlock) => {
+    const factor = scale(level,unlock);
+    if (factor===1 || !D.ITEMS[id]?.drink || n<=0) return;
+    const book = Q.S.brewStrength ||= {};
+    const rows = book[id] ||= [];
+    const row = rows.find(r=>r.factor===factor);
+    if (row) row.n+=n;
+    else { rows.push({factor,n}); rows.sort((a,b)=>b.factor-a.factor); }
+  };
 })();
 
 </script>
