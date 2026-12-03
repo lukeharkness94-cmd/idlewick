@@ -840,6 +840,7 @@ function complete() {
   else if (EXT[a.kind]) EXT[a.kind].done(a);
   else gatherDone(a.kind, D.NODE[a.kind + ':' + a.id]);
   if (DQ.depthCycle) DQ.depthCycle(a, a.count - beforeCount);
+  if (a.kind === "recipe" && a.count > beforeCount) DQ.surveyRuin?.(a.id);
   if (brew && a.count > beforeCount) for (const [id,before] of batch) DQ.recordBrew?.(id,DQ.have(id)-before,brewerLevel,brew.lvl);
   DQ.companionActivity?.(a, a.count - beforeCount);
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);
