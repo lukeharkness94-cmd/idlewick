@@ -43406,7 +43406,13 @@ DQ.depthCycle = (a, made, extra) => {
   if (ok && reached(sk, 'byproduct') && byproductSpot(SPOT[key]) && chance(D.DEPTH_BY)) { const by = CFG[sk].by || []; if (by.length) { const id = by.length > 1 ? DQ.pick(by) : by[0]; give(id, 1); say(`You also get ${nm(id).toLowerCase()}.`); } }
   if (ok) orderTick(sk, key, a);
   /* Mining's shoring: now and then it gives way, and clearing the rubble costs time (the next swing takes longer) */
-  const mth = DQ.depthMethod(sk); if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) { a.depthStall = Math.round(3 * (a.dur || 0)); z.rubble = { key, at: GT() }; say('The shoring gives way! You spend a while clearing rubble.', 'warn'); }
+  const mth = DQ.depthMethod(sk);
+  if (mth.risk && methodLive(sk, mth) && a.kind !== 'crop' && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && chance(mth.risk)) {
+    // depthBegin cleared the previous delay, so actDur gives one ordinary swing.
+    a.depthStall = Math.round(3 * DQ.actDur(a));
+    z.rubble = { key, at: GT() };
+    say('The shoring gives way! You spend a while clearing rubble.', 'warn');
+  }
   /* Thieving's alertness: each lift makes the mark warier; it cools while you work elsewhere */
   if (ok && kind === 'thieve' && !DQ.unattended?.() && DQ.skillUnlocked('thieving')) { const al = z.alert || (z.alert = {}), id = key.slice(7); al[id] = { v: Math.min(ALERT_MAX, alertOf(id) + 1), t: GT() }; }
 };

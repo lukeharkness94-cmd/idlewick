@@ -93,11 +93,13 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
        compost, Cooking's seasoning */
     const r10 = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}, one = () => { const a = DQ.act, r0 = Math.random; Math.random = () => 0; try { a.progress = 0; a.dur = DQ.actDur(a); DQ.advanceTime(a.dur + 5, a.dur + 5, 0); } finally { Math.random = r0; } };
       S.town = 'willowbrook'; S.xp.fishing = D.XPF[60]; DQ.startAct('fish', 'shrimp'); one(); one(); out.kg = (DQ.depthState().best['fish:shrimp'] || {}).kg; DQ.stopAct(true);
-      S.xp.mining = D.XPF[60]; DQ.depthState().method.mining = 'shoring'; DQ.startAct('mine', 'copper'); const d0 = DQ.actDur(DQ.act); one(); out.stall = DQ.act.depthStall > 0 && DQ.actDur(DQ.act) > d0 * 2; one(); out.cleared = !DQ.act.depthStall || DQ.act.depthStall === Math.round(3 * DQ.act.dur); DQ.stopAct(true); DQ.depthState().method.mining = 'standard';
+      S.xp.mining = D.XPF[60]; DQ.depthState().method.mining = 'shoring'; DQ.startAct('mine', 'copper'); const d0 = DQ.actDur(DQ.act); out.shoringSpeed = DQ.depthMethod('mining').speed; one(); out.stallCost = DQ.act.depthStall / d0; out.stall = DQ.act.depthStall > 0 && DQ.actDur(DQ.act) > d0 * 2; one(); out.secondStallCost = DQ.act.depthStall / d0; DQ.stopAct(true); DQ.depthState().method.mining = 'standard';
       S.xp.thieving = D.XPF[20]; S.hp = 999; const n = D.NODE['thieve:villager'], p0 = DQ.successChance('thieve', n); DQ.startAct('thieve', 'villager'); for (let i = 0; i < 4; i++) one(); out.alert = Math.round(DQ.depthAlert('villager')); out.wary = Math.round((p0 - DQ.successChance('thieve', n)) * 1000) / 1000; DQ.stopAct(true); S.gameTime += 10 * 60000; out.cooled = DQ.depthAlert('villager');
       S.xp.farming = D.XPF[20]; S.farm.plotsBought = Math.max(1, S.farm.plotsBought); DQ.syncPlots(); S.inv.burnt = 2; out.compost = DQ.depthCompost(); out.soil = DQ.depthSoil(out.compost); out.burntLeft = DQ.have('burnt');
       S.xp.cooking = D.XPF[20]; const h0 = DQ.fx().heal; DQ.ui.DO.depthseason('cooking', 'herbs'); out.heal = Math.round((DQ.fx().heal - h0) * 100) / 100; DQ.ui.DO.depthseason('cooking', 'plain');
       return out; });
+    assert.equal(r10.shoringSpeed, .20); assert.equal(r10.stallCost, 3);
+    assert.equal(r10.secondStallCost, 3, 'consecutive collapses each cost three ordinary swings');
     assert.ok(r10.kg > 0, 'catches are weighed and the heaviest kept'); assert.ok(r10.stall, 'shoring can give way and the next swing takes longer');
     assert.equal(r10.alert, 4, 'four lifts make the mark wary'); assert.ok(r10.wary > .05 && r10.wary <= .06, '1.5% less success a point (cooling as time passes): ' + r10.wary); assert.equal(r10.cooled, 0, 'it calms down while you are elsewhere');
     assert.equal(r10.soil, 1, 'compost enriches a plot'); assert.equal(r10.burntLeft, 0, 'from two burnt dishes'); assert.equal(r10.heal, .03, 'herbs: the food you eat heals 3% more');

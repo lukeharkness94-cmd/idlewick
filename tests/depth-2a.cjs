@@ -67,6 +67,12 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(bt.before, 'unknown', 'no verdict before the roll'); assert.equal(bt.markBefore, '?', 'the card says ? before the first catch'); assert.equal(bt.after, 'no', 'learned after the catch');
     assert.equal(bt.held, 2, 'one bait a catch'); assert.equal(bt.shown, 'dropdown', 'two baits known: a labelled Bait dropdown');
 
+    const filling = await p.evaluate(() => {
+      const gameTime = DQ.S.gameTime;
+      return [599999, 600000, 3599999, 3600000, 7200000].map(age =>
+        DQ.potReady({ spot: 'shrimp', at: gameTime - age }));
+    });
+    assert.deepEqual(filling, [0, 1, 5, 6, 6], 'one fish per ten minutes, capped at six');
     /* 3. pots: game time, away; never in a forecast */
     const pt = await p.evaluate(() => { const D = DQ.data, Z = DQ.depthGather(); Z.pots = []; DQ.give('fish_pot', 4);
       const set = ['shrimp', 'sardine', 'herring', 'lobster'].map(s => !!DQ.potSet(s)); const inPack = DQ.have('fish_pot'), notSpot = DQ.potCanSet('shark');
@@ -115,8 +121,8 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       const s0 = DQ.save; DQ.save = () => false; const before = JSON.stringify({ inv: DQ.S.inv, coins: DQ.S.coins }); const failed = DQ.depthFenceSell(); DQ.save = s0;
       const same = JSON.stringify({ inv: DQ.S.inv, coins: DQ.S.coins }) === before; const c0 = DQ.S.coins; const paid = DQ.depthFenceSell();
       return { name: f.n, failed, same, paid, gain: DQ.S.coins - c0, left: DQ.have('stolen_snuffbox') + DQ.have('stolen_candlestick') }; });
-    if (fence.none) console.log('NOTE fence: could not meet Silt in this test save; met', fence.met0);
-    else { assert.equal(fence.failed, false); assert.ok(fence.same, 'a failed save puts the goods and coins back'); assert.equal(fence.paid, 2 * 190 + 70); assert.equal(fence.gain, fence.paid); assert.equal(fence.left, 0); }
+    assert.ok(!fence.none, 'meeting Whisper must open the fence');
+    { assert.equal(fence.failed, false); assert.ok(fence.same, 'a failed save puts the goods and coins back'); assert.equal(fence.paid, 2 * 190 + 70); assert.equal(fence.gain, fence.paid); assert.equal(fence.left, 0); }
     const hs = await p.evaluate(new Function(withRolls + `const D = DQ.data, Z = DQ.depthGather(); Z.heist = null; Z.heistAt = null; Z.noto = {};
       const planned = DQ.depthHeistPlan('saltmere'); const st0 = DQ.depthHeistStage().stage; Z.heist.cased = 30; const h = DQ.depthHeistFor('saltmere');
       const had = Object.fromEntries(Object.keys(h.kit).map(id => [id, DQ.have(id)])); for (const [id, n] of Object.entries(h.kit)) DQ.give(id, n); DQ.ui.taskChoice.thieving = 'merchant'; DQ.go('thieving'); DQ.ui.render(false);
@@ -129,7 +135,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
 
     /* 7. farming: hybrids are reachable and grow; lines inherit */
     const fm = await p.evaluate(new Function(withRolls + `const D = DQ.data, F = DQ.S.farm; while (F.plots.length < 3) F.plots.push({ crop: null });
-      const reach = D.HYBRIDS.every(h => D.CROP[h.a].lvl < h.lvl && D.CROP[h.b].lvl < h.lvl && Math.max(D.CROP[h.a].lvl, D.CROP[h.b].lvl) <= 50 && Object.values(D.RECIPES).some(r => r.skill === 'cooking' && r.in['crop_' + h.id]));
+      const reach = D.HYBRIDS.length > 0 && D.HYBRIDS.every(h => D.CROP[h.a].lvl < h.lvl && D.CROP[h.b].lvl < h.lvl && Math.max(D.CROP[h.a].lvl, D.CROP[h.b].lvl) <= 50 && Object.values(D.RECIPES).some(r => r.skill === 'cooking' && r.in['crop_' + h.id]));
       const GT = DQ.S.gameTime; Object.assign(F.plots[0], { crop: 'potato', at: GT - 1e9, dur: 1000 }); Object.assign(F.plots[1], { crop: 'pumpkin', at: GT - 1e9, dur: 1e12 * 0 + 2e9 });
       F.autoReplant = false; const s0 = DQ.have('seed_butterspud');
       force(() => DQ.harvest(0), p => p === D.CROSS_CHANCE); const seed = DQ.have('seed_butterspud') - s0;

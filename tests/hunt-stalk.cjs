@@ -27,6 +27,11 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       const G = DQ.data.HUNT_GROUND, liked = G.map(id => DQ.huntCatch(id, DQ.data.MON[id].lure)), other = G.map(id => DQ.huntCatch(id, DQ.data.MON[id].lure === 'grain_mash' ? 'root_mash' : 'grain_mash'));
       return { s: [at(.1), at(.5), at(.9)], lo: Math.min(...other), hi: Math.max(...other), llo: Math.min(...liked), lhi: Math.max(...liked) }; });
     assert.deepEqual(r4.s, ['Tracking', 'Laying the lure', 'Strike']); assert.ok(r4.lo >= .25 && r4.hi <= .45, JSON.stringify(r4)); assert.ok(r4.llo >= .8 && r4.lhi <= .95, JSON.stringify(r4));
+    const lures = await p.evaluate(() => ({
+      count: DQ.data.HUNT_LURES.length,
+      honeyCakeLevel: Object.values(DQ.data.RECIPES).find(r => r.skill === 'cooking' && r.out.honey_cake)?.lvl
+    }));
+    assert.deepEqual(lures, { count: 8, honeyCakeLevel: 46 });
     /* 5. routes: an Explore of the hunting ground hunts; animals are gone from the combat window */
     const r5 = await p.evaluate(() => { DQ.stopAct(); const g = DQ.huntGround(DQ.S.town); const ok = DQ.startHunt(g.id, null); const k = DQ.act && DQ.act.kind; DQ.stopAct(); DQ.go('combat');
       return { ok, k, tiles: document.querySelectorAll('#view .cw-window-hunt, #view .cw-hunt').length, link: !!document.querySelector('#view .cw-tabs [data-do="huntground"]') }; });
