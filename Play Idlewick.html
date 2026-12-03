@@ -16244,6 +16244,7 @@ function candidateState(o) {
   for (const key of ['queue', 'buffs', 'abilities', 'inbox']) {
     if (result[key] !== undefined && !Array.isArray(result[key])) throw new Error('Invalid save list');
   }
+  DQ.validateGearInscriptions?.(result);
   migrateQuarryIds(result);
   /* 28 Nov 2026: the hunting ground became 40 real animals and Beastmastery captures mythical beasts. A hunt or fight of an
      animal that left the game, or a capture of an ordinary animal, stops with a note rather than making the save fail */
@@ -16488,15 +16489,18 @@ DQ.take = (id, n = 1) => {
   const S = DQ.S; if (DQ.have(id) < n) return false;
   if(n>0&&DQ.rememberItem)DQ.rememberItem(id);
   const fromPack = Math.min(n, S.inv[id] || 0);
+  DQ.moveInscriptions?.(id, "pack", null, fromPack);
   if (fromPack) { S.inv[id] -= fromPack; if (!S.inv[id]) delete S.inv[id]; }
   const rest = n - fromPack;
+  DQ.moveInscriptions?.(id, "bank", null, rest);
   if (rest) { S.bank[id] -= rest; if (!S.bank[id]) delete S.bank[id]; }
   DQ.invDirty = true; return true;
 };
-DQ.deposit = (id, n) => { const S = DQ.S; n = Math.min(n, S.inv[id] || 0); if (!n) return; S.inv[id] -= n; if (!S.inv[id]) delete S.inv[id]; S.bank[id] = (S.bank[id] || 0) + n; DQ.invDirty = true; };
+DQ.deposit = (id, n) => { const S = DQ.S; n = Math.min(n, S.inv[id] || 0); if (!n) return; DQ.moveInscriptions?.(id,"pack","bank",n); S.inv[id] -= n; if (!S.inv[id]) delete S.inv[id]; S.bank[id] = (S.bank[id] || 0) + n; DQ.invDirty = true; };
 DQ.withdraw = (id, n) => {
   const S = DQ.S; n = Math.min(n, S.bank[id] || 0); if (!n) return 0;
   if (!S.inv[id] && DQ.packSlots() >= DQ.packMax()) return -1;
+  DQ.moveInscriptions?.(id,"bank","pack",n);
   S.bank[id] -= n; if (!S.bank[id]) delete S.bank[id]; S.inv[id] = (S.inv[id] || 0) + n; DQ.invDirty = true; return n;
 };
 
@@ -16519,15 +16523,19 @@ DQ.equipItem = id => {
     if (take) { DQ.take(id, take); S.ammo = { id, n: take }; } else { const more = DQ.have(id); DQ.take(id, more); S.ammo.n += more; }
     S.equip.ammo = id; DQ.invDirty = true; S.stats.equipped++; return { ok: true };
   }
+  if (DQ.hasStoredInscription?.(id)) {
+    const copy = DQ.defaultInscribedCopy(id);
+    return DQ.equipStoredPiece(id,copy.place,copy.serial);
+  }
   if (!DQ.take(id, 1)) return { ok: false, why: 'You do not have that' };
-  const old = S.equip[it.slot]; if (old) DQ.give(old, 1);
+  const old = S.equip[it.slot]; if (old) (DQ.putAwayPiece || DQ.give)(old, 1);
   S.equip[it.slot] = id; S.stats.equipped++; DQ.invDirty = true; return { ok: true };
 };
 DQ.unequip = slot => {
   const S = DQ.S;
   if (slot === 'ammo') { if (S.ammo.id && S.ammo.n) DQ.give(S.ammo.id, S.ammo.n); S.ammo = { id: null, n: 0 }; delete S.equip.ammo; DQ.invDirty = true; return true; }
   const id = S.equip[slot]; if (!id) return false;
-  delete S.equip[slot]; DQ.give(id, 1); DQ.invDirty = true; return true;
+  delete S.equip[slot]; (DQ.putAwayPiece || DQ.give)(id, 1); DQ.invDirty = true; return true;
 };
 /* keys of the unique effects on equipped gear (data.js `unique`) */
 DQ.uniqueFx = () => { const o = {}; for (const [slot, id] of Object.entries(DQ.S.equip || {})) { const u = slot !== 'ammo' && D.ITEMS[id] && D.ITEMS[id].unique; if (u) o[u.key] = u; } return o; };
@@ -20673,13 +20681,14 @@ DQ.buy = (id, qty = 1) => {
 /* Keepsakes (adventure relics and anything marked keepsake) belong to a story and can never be sold, from any screen. */
 DQ.sellable = id => { const it = D.ITEMS[id]; return !!it && it.type !== 'relic' && !it.keepsake; };
 DQ.KEEPSAKE_NOTE = 'Keepsake · part of an adventure.';
-DQ.sell = (id, qty, from) => {
+DQ.sell = (id, qty, from, bulk = false) => {
   const it = D.ITEMS[id], store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
   if (!it || !Number.isFinite(qty) || qty <= 0) return;
   if (!DQ.sellable(id)) { if (DQ.toast) DQ.toast(`${it.name} is a keepsake and cannot be sold`, true); return; }
   qty = Math.min(Math.floor(qty), store ? store[id] || 0 : DQ.have(id));
   if (!qty) return;
-  if (store) { store[id] -= qty; if (!store[id]) delete store[id]; DQ.invDirty = true; }
+  if (DQ.wardedSale?.(id,qty,from,bulk)) { DQ.toast('Merchant’s ward protects this piece. Sell copies individually.',true); return; }
+  if (store) { DQ.moveInscriptions?.(id,from,null,qty); store[id] -= qty; if (!store[id]) delete store[id]; DQ.invDirty = true; }
   else DQ.take(id, qty);
   const coins = DQ.sellPrice(id) * qty;
   DQ.addCoins(coins); S().stats.sold += qty; DQ.sfx('sell'); DQ.achDirty = true; DQ.emit('shop'); return coins;
@@ -22700,7 +22709,7 @@ const equipCell = slot => {
   const id = slot === 'ammo' ? S().ammo.id : S().equip[slot];
   if (!id) return `<div class="eq empty" role="img" aria-label="${DQ.SLOT_NAMES[slot]} slot, empty" data-tip="text:${DQ.SLOT_NAMES[slot]} slot (empty)">${ico({ head: 'helm', amulet: 'amulet', weapon: 'sword', body: 'body', shield: 'shield', legs: 'legs', ring: 'ring', ammo: 'arrow_ammo' }[slot])}<small>${DQ.SLOT_NAMES[slot]}</small></div>`;
   const it = D.ITEMS[id];
-  return `<button class="eq" style="--c:${it.col}" data-do="unequip" data-a="${slot}" aria-label="${DQ.SLOT_NAMES[slot]}: ${esc(it.name)}. Unequip" data-tip="item:${id}">${DQ.itemIco(it)}${slot === 'ammo' ? `<b class="mono">${fmtK(S().ammo.n)}</b>` : ''}<small>${DQ.SLOT_NAMES[slot]}</small></button>`;
+  return `<button class="eq" style="--c:${it.col}" data-do="unequip" data-a="${slot}" aria-label="${DQ.SLOT_NAMES[slot]}: ${esc(it.name)}. Unequip" data-tip="item:${id}">${DQ.itemIco(it)}${slot === 'ammo' ? `<b class="mono">${fmtK(S().ammo.n)}</b>` : ''}<small>${DQ.wornInscription?.(id)||DQ.SLOT_NAMES[slot]}</small></button>`;
 };
 /* Shared paper-doll layout: Hero and combat use the same figure, slot order and visual states. */
 UI.equipmentDoll = (cell = equipCell) => `<div class="doll paper-doll" role="group" aria-label="Equipment around your hero"><div class="dollc">${UI.heroFigure()}</div>${SLOT_LAYOUT.map(sl => `<div class="ds ds-${sl}">${cell(sl)}</div>`).join('')}</div>`;
@@ -22868,7 +22877,7 @@ const DO = {
   sell: (a, b, el) => {
     const from = el && el.dataset.from, store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
     const available = store ? store[a] || 0 : DQ.have(a), n = Math.min(b === 'all' ? available : b === 'keep1' ? Math.max(0, available - 1) : +b, available); /* keep1: Sell all but 1 (owner, 26 Nov) */
-    const coins = DQ.sell(a, n, from);
+    const coins = DQ.sell(a, n, from, b === 'all' || b === 'keep1');
     if (coins !== undefined) DQ.log(`You sell ${n}× ${D.ITEMS[a].name.toLowerCase()} for ${fmt(coins)} coins.`, 'good');
     if (!(store ? store[a] : DQ.have(a)) && UI.sel === a) UI.sel = null;
     UI.render(false);
@@ -37368,15 +37377,15 @@ const emptyIcon=k=>({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:
 U.DO.magicrunes=()=>{U.tab.magic='Runes';Q.go('magic');};
 const runeAmmo=()=>!(S().ammo.n>0)&&Q.weaponStyle()==='magic'&&Q.have('rune')>0;
 const equippedId=k=>k==='ammo'&&S().ammo.n>0?S().ammo.id:k==='ammo'?(runeAmmo()?'rune':null):S().equip[k];
-const loadout=()=>U.equipmentDoll(k=>{const id=equippedId(k),name=Q.SLOT_NAMES[k],item=id&&D.ITEMS[id];return `<button type="button" class="eq combat-equipped-slot ${item?'filled':'empty'}" style="--c:${item?item.col:'var(--mute)'}" data-do="combatgearpick" data-a="${k}" data-tip="${item?'item:'+id:'text:'+esc(name+' · Empty. Choose equipment for this slot.')}" aria-label="${esc(name+': '+(item?item.name:'empty')+'. Choose equipment')}">${item?Q.itemIco(item):ico(emptyIcon(k))}<small>${esc(name)}</small>${k==='ammo'&&item?`<b class="equipped-ammo">${id==='rune'?Q.have('rune'):S().ammo.n}</b>`:''}</button>`;});
+const loadout=()=>U.equipmentDoll(k=>{const id=equippedId(k),name=Q.SLOT_NAMES[k],item=id&&D.ITEMS[id];return `<button type="button" class="eq combat-equipped-slot ${item?'filled':'empty'}" style="--c:${item?item.col:'var(--mute)'}" data-do="combatgearpick" data-a="${k}" data-tip="${item?'item:'+id:'text:'+esc(name+' · Empty. Choose equipment for this slot.')}" aria-label="${esc(name+': '+(item?item.name:'empty')+'. Choose equipment')}">${item?Q.itemIco(item):ico(emptyIcon(k))}<small>${esc(Q.wornInscription?.(id)||name)}</small>${k==='ammo'&&item?`<b class="equipped-ammo">${id==='rune'?Q.have('rune'):S().ammo.n}</b>`:''}</button>`;});
 /* the worn gear's totals for the style you are fighting with, under the doll (same numbers as Hero > Combat stats) */
 const totals=()=>{const b=Q.bonus(),st=Q.weaponStyle(),rows=st==='ranged'?[['Ranged',b.rng,'ranged'],['Arrows',b.rngStr,'ranged']]:st==='magic'?[['Magic',b.mag,'magic']]:[['Accuracy',b.atk,'attack'],['Power',b.str,'strength']];
  return [...rows,['Defence',b.def,'defence']].map(([n,v,sk])=>`<span style="--c:${D.SK[sk].col}" data-tip="text:${esc(n)} from worn gear" aria-label="${esc(n)} +${v||0}">${ico(sk)}<i>${esc(n)} </i><b class="mono">+${v||0}</b></span>`).join('');};
-U.B.combatequipped=e=>{const sig=JSON.stringify([S().equip,S().ammo,S().look,Q.weaponStyle()==='magic'?Q.have('rune'):0]);if(e._gearSig!==sig){e._gearSig=sig;e.innerHTML=loadout();const t=e.parentElement&&e.parentElement.querySelector('.combat-equipped-totals');if(t)t.innerHTML=totals();}};
+U.B.combatequipped=e=>{const sig=JSON.stringify([S().equip,S().gearInscriptions,S().ammo,S().look,Q.weaponStyle()==='magic'?Q.have('rune'):0]);if(e._gearSig!==sig){e._gearSig=sig;e.innerHTML=loadout();const t=e.parentElement&&e.parentElement.querySelector('.combat-equipped-totals');if(t)t.innerHTML=totals();}};
 const showLoadout=()=>{if(U.view!=='combat')return;const col=document.querySelector('#view .combat-x>.combat-targets');if(!col||col.querySelector('.combat-equipped'))return;col.insertAdjacentHTML('beforeend','<section class="panel combat-equipped" aria-label="Equipped combat gear"><h3>Equipped</h3><div class="combat-equipped-grid" data-b="combatequipped"></div><p class="combat-equipped-totals"></p></section>');U.B.combatequipped(col.querySelector('[data-b="combatequipped"]'));};
 const body=()=>{const slot=U.combatGearSlot||'weapon',current=equippedId(slot),owned=Object.keys({...S().inv,...S().bank}).filter(id=>D.ITEMS[id]?.slot===slot&&Q.have(id)>0);
  const weapon=D.ITEMS[S().equip.weapon],spell=D.SPELLS.find(s=>s.id===S().spell),shots=weapon?.style==='ranged'?S().ammo.n:weapon?.style==='magic'?Math.floor(Q.have('rune')/(spell?.runes||1)):null;
- return `<div class="combat-gear">${shots!==null?'<p class="sm" data-b="combatreserve"></p>':''}${U.combatGearFocused?'':`<nav class="combat-gear-slots" aria-label="Equipment slots">${Q.SLOTS.map(k=>{const id=equippedId(k);return `<button class="btn ${slot===k?'on':''}" data-do="combatgearslot" data-a="${k}" aria-pressed="${slot===k}">${id?Q.itemIco(D.ITEMS[id]):ico(({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:'sword',ring:'ring',amulet:'amulet',ammo:'arrow_ammo'})[k])}<span>${esc(Q.SLOT_NAMES[k])}</span><small>${id?esc(D.ITEMS[id].name):'Empty'}${k==='ammo'&&id?' · '+S().ammo.n:''}</small></button>`;}).join('')}</nav>`}<section><h3>${esc(Q.SLOT_NAMES[slot])}</h3><p>${current?'Equipped: '+esc(D.ITEMS[current].name):'Nothing equipped'} · Backpack and bank supplies</p><div class="combat-gear-options">${owned.map(id=>{const it=D.ITEMS[id],c=Q.canEquip(id);return `<article class="combat-gear-item">${Q.itemIco(it)}<div><b>${esc(it.name)}</b><small>${U.statLine(it.b)||''} · ${Q.have(id)} held</small>${U.gearPurpose?U.gearPurpose(it,false):''}${U.compareLine?U.compareLine(id):''}<small>${c.ok?'Ready':esc(c.why)}</small></div><button class="btn ${c.ok?'primary':''}" data-do="combatequip" data-a="${id}" ${c.ok?'':'disabled'}>Equip ${esc(it.name)}</button></article>`;}).join('')||'<p>No spare equipment for this slot. Your current gear stays equipped.</p>'}</div></section><p class="sm">Changing gear keeps the current encounter and running activity. A bow needs equipped arrows; a staff needs runes.</p></div>`;
+ return `<div class="combat-gear">${shots!==null?'<p class="sm" data-b="combatreserve"></p>':''}${U.combatGearFocused?'':`<nav class="combat-gear-slots" aria-label="Equipment slots">${Q.SLOTS.map(k=>{const id=equippedId(k);return `<button class="btn ${slot===k?'on':''}" data-do="combatgearslot" data-a="${k}" aria-pressed="${slot===k}">${id?Q.itemIco(D.ITEMS[id]):ico(({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:'sword',ring:'ring',amulet:'amulet',ammo:'arrow_ammo'})[k])}<span>${esc(Q.SLOT_NAMES[k])}</span><small>${id?esc(D.ITEMS[id].name):'Empty'}${k==='ammo'&&id?' · '+S().ammo.n:''}</small></button>`;}).join('')}</nav>`}<section><h3>${esc(Q.SLOT_NAMES[slot])}</h3><p>${current?'Equipped: '+esc([D.ITEMS[current].name,Q.wornInscription?.(current)].filter(Boolean).join(' · ')):'Nothing equipped'} · Backpack and bank supplies</p><div class="combat-gear-options">${owned.map(id=>{const it=D.ITEMS[id],c=Q.canEquip(id),copies=U.copyOptions?.(id,['pack','bank']);return `<article class="combat-gear-item">${Q.itemIco(it)}<div><b>${esc(it.name)}</b><small>${U.statLine(it.b)||''} · ${Q.have(id)} held</small>${U.gearPurpose?U.gearPurpose(it,false):''}${!copies&&U.compareLine?U.compareLine(id):''}${copies?'':'<small>'+esc(c.ok?'Ready':c.why)+'</small>'}</div>${copies||`<button class="btn ${c.ok?'primary':''}" data-do="combatequip" data-a="${id}" ${c.ok?'':'disabled'}>Equip ${esc(it.name)}</button>`}</article>`;}).join('')||'<p>No spare equipment for this slot. Your current gear stays equipped.</p>'}</div></section><p class="sm">Changing gear keeps the current encounter and running activity. A bow needs equipped arrows; a staff needs runes.</p></div>`;
 };
 const refresh=()=>{const e=document.querySelector('.combat-gear')?.parentElement;if(e){e.innerHTML=body();U.upd();}};
 U.DO.combatgear=()=>{U.combatGearFocused=false;U.combatGearSlot=U.combatGearSlot||'weapon';Q.modal({title:'Combat equipment',body:body(),wide:true});U.upd();};
@@ -45508,6 +45517,160 @@ UI.DO.voyagefit = fit => {
     const row = rows.find(r=>r.factor===factor);
     if (row) row.n+=n;
     else { rows.push({factor,n}); rows.sort((a,b)=>b.factor-a.factor); }
+  };
+})();
+
+</script>
+<script>
+/* Ordinary inventory counts remain authoritative. Only inscribed pieces carry
+   an identity, so existing recipes, combat stats and quest ownership use the
+   original item IDs, including after a save round-trip. */
+(() => {
+  const Q = window.DQ, D = Q.data, U = Q.ui;
+  const effects = {
+    homeward: { name: 'Homeward', text: 'Returns this piece to your bank when you take it off.' },
+    ward: { name: 'Merchant’s ward', text: 'Protects this piece from bulk sales. You can still sell it individually.' }
+  };
+  Q.validateGearInscriptions = state => {
+    if (state.gearInscriptions === undefined) return;
+    if (!Array.isArray(state.gearInscriptions)) throw Error('Invalid gear inscriptions');
+    const seen = new Set(), counts = new Map();
+    for (const p of state.gearInscriptions) {
+      if (!p || !Number.isSafeInteger(p.serial) || p.serial<1 || seen.has(p.serial) ||
+          !Object.hasOwn(effects,p.effect) || D.ITEMS[p.item]?.type!=='gear' ||
+          !['pack','bank','worn'].includes(p.place)) throw Error('Invalid inscribed piece');
+      seen.add(p.serial);
+      const key = p.place+'/'+p.item;
+      const count = (counts.get(key)||0)+1;
+      const available = p.place==='worn' ? Number(state.equip[D.ITEMS[p.item].slot]===p.item) :
+        (p.place==='pack' ? state.inv : state.bank)[p.item] || 0;
+      if (count>available) throw Error('Missing inscribed piece');
+      counts.set(key,count);
+      if (!Number.isSafeInteger(state.nextInscription) || state.nextInscription<p.serial) throw Error('Invalid inscription serial');
+    }
+  };
+  const store = place => place === 'pack' ? Q.S.inv : Q.S.bank;
+  const pieces = (id, place) => (Q.S.gearInscriptions || []).filter(p => p.item === id && p.place === place);
+  const worn = id => pieces(id, 'worn')[0];
+  Q.wornInscription = id => effects[worn(id)?.effect]?.name || '';
+
+  // A quantity action always takes ordinary copies first within its source.
+  function moving(id, place, count) {
+    const marked = pieces(id,place);
+    const ordinary = (store(place)[id] || 0) - marked.length;
+    return marked.slice(0,Math.max(0,count-ordinary));
+  }
+  Q.moveInscriptions = (id, from, to, count) => {
+    if (!Q.S.gearInscriptions || !count) return;
+    const moved = moving(id,from,count);
+    if (to) moved.forEach(p => { p.place = to; });
+    else if (moved.length) Q.S.gearInscriptions = Q.S.gearInscriptions.filter(p => !moved.includes(p));
+  };
+  Q.wardedSale = (id, count, from, bulk) => {
+    if ((!bulk && count <= 1) || !Q.S.gearInscriptions) return false;
+    const pack = Math.min(count,Q.pack(id));
+    const moved = from ? moving(id,from,count) : [...moving(id,'pack',pack), ...moving(id,'bank',count-pack)];
+    return moved.some(p => p.effect === 'ward');
+  };
+  Q.putAwayPiece = id => {
+    const piece = worn(id);
+    if (!piece) return Q.give(id,1);
+    if (piece.effect === 'homeward') {
+      Q.S.bank[id] = (Q.S.bank[id] || 0)+1;
+      piece.place = 'bank';
+    } else {
+      const before = Q.pack(id);
+      Q.give(id,1);
+      piece.place = Q.pack(id)>before ? 'pack' : 'bank';
+    }
+    Q.invDirty = true;
+  };
+  // Called only when this item has an inscription in storage. Keep the usual
+  // equip path for all other items, including ammo and unique boss equipment.
+  Q.equipStoredPiece = (id, from, serial) => {
+    const it = D.ITEMS[id], slot = it?.slot;
+    if (Q.forecasting || !slot || slot==='ammo' || !['bank','pack'].includes(from)) return {ok:false,why:'Choose a gear piece.'};
+    const marked = pieces(id,from);
+    const piece = marked.find(p => p.serial === serial);
+    const held = store(from)[id] || 0;
+    if (serial ? !piece : held <= marked.length) return {ok:false,why:'That copy has moved.'};
+    const allowed = Q.canEquip(id);
+    if (!allowed.ok && !allowed.equipped) return allowed;
+    const old = Q.S.equip[slot];
+    if (--store(from)[id] === 0) delete store(from)[id];
+    if (old) Q.putAwayPiece(old);
+    if (piece) piece.place = 'worn';
+    Q.S.equip[slot] = id;
+    Q.S.stats.equipped++;
+    Q.invDirty = true;
+    return {ok:true};
+  };
+  Q.defaultInscribedCopy = id => {
+    for (const place of ['pack','bank']) {
+      if (store(place)[id]) {
+        const marked = pieces(id,place);
+        return {place, serial:store(place)[id] > marked.length ? 0 : marked[0].serial};
+      }
+    }
+  };
+  Q.hasStoredInscription = id => Q.S.gearInscriptions?.some(p => p.item===id && p.place!=='worn');
+  Q.inscribePiece = (id,key) => {
+    const effect = Object.hasOwn(effects,key) && effects[key], it = D.ITEMS[id];
+    if (!effect || Q.forecasting || it?.type!=='gear' || Q.S.equip[it.slot]!==id ||
+        !Q.skillUnlocked('enchanting') || worn(id) || Q.have('rune')<5 || !Q.have('gem_sapphire')) return false;
+    const before = JSON.parse(JSON.stringify(Q.S));
+    Q.take('rune',5);
+    Q.take('gem_sapphire',1);
+    Q.S.nextInscription = (Q.S.nextInscription || 0)+1;
+    (Q.S.gearInscriptions ||= []).push({item:id,effect:key,serial:Q.S.nextInscription,place:'worn'});
+    if (!Q.save()) { Q.S=before; Q.xpAliases?.(before); Q.fxDirty(); return false; }
+    Q.invDirty = true;
+    return true;
+  };
+
+  const render = U.V.enchanting;
+  U.V.enchanting = () => {
+    let html = render();
+    if (!Q.skillUnlocked('enchanting') || U.tab['cross:enchanting']==='inscribe') return html;
+    const ids = Object.values(Q.S.equip).filter(id => D.ITEMS[id]?.type==='gear');
+    if (!ids.length) return html;
+    const id = ids.includes(U.tab.inscriptionItem) ? U.tab.inscriptionItem : ids[0];
+    const name = Q.esc(D.ITEMS[id].name), current = Q.wornInscription(id);
+    const ready = Q.have('rune')>=5 && Q.have('gem_sapphire')>=1;
+    const tabs = ids.map(i => '<button class="btn sm '+(i===id?'on':'')+'" data-do="inscriptionitem" data-a="'+i+'">'+Q.itemIco(D.ITEMS[i])+Q.esc(D.ITEMS[i].name)+'</button>').join('');
+    const choices = Object.entries(effects).map(([key,e]) => '<div><b>'+e.name+'</b><p>'+e.text+'</p><button class="btn sm" data-do="inscribepiece" data-a="'+id+'" data-b="'+key+'" '+(ready?'':'disabled')+'>Inscribe '+e.name+'</button></div>').join('');
+    const panel = '<section class="panel inscription-panel"><h3>Inscribe a worn piece</h3><nav class="btnrow wrap">'+tabs+'</nav>'+(current?'<p>'+name+' · '+current+'. This piece already bears an inscription.</p>':'<p>Choose one permanent effect for this '+name+'.</p>'+U.needTiles({rune:5,gem_sapphire:1})+'<div class="btnrow wrap">'+choices+'</div>')+'</section>';
+    const start = html.indexOf('<section',html.indexOf('Enchant equipped gear')+1);
+    return start<0 ? html+panel : html.slice(0,start)+panel+html.slice(start);
+  };
+  U.DO.inscriptionitem = id => { U.tab.inscriptionItem=id; U.render(false); };
+  U.DO.inscribepiece = (id,key) => { if (Q.inscribePiece(id,key)) U.render(false); };
+  U.copyOptions = (id, sources) => {
+    if (!Q.hasStoredInscription(id) && !worn(id)) return '';
+    return sources.flatMap(place => {
+      const list = pieces(id,place), ordinary = (store(place)[id]||0)-list.length;
+      const opts = list.map(p => [p.serial,effects[p.effect].name]);
+      if (ordinary) opts.unshift([0,'Ordinary']);
+      return opts.map(([serial,label]) => '<button class="btn sm" data-do="equipcopy" data-a="'+id+'" data-b="'+place+','+serial+'">Equip '+label+' · '+place+'</button>');
+    }).join('');
+  };
+  U.DO.equipcopy = (id,arg) => {
+    const [place,serial] = arg.split(',');
+    const before = JSON.parse(JSON.stringify(Q.S));
+    const result = Q.equipStoredPiece(id,place,Number(serial));
+    if (!result.ok) return Q.toast(result.why,true);
+    Q.fxDirty();
+    if (!Q.save()) { Q.S=before; Q.xpAliases?.(before); Q.fxDirty(); }
+    U.render(false); U.renderHud();
+    if (document.querySelector('.combat-gear')) { Q.closeModal(); U.DO.combatgearpick(D.ITEMS[id].slot); }
+  };
+  const bar = U.selbarHtml;
+  U.selbarHtml = (id,from) => bar(id,from)+(id?U.copyOptions(id,[from==='bank'?'bank':'pack']):'');
+  const tip = Q.tips.item;
+  Q.tips.item = id => {
+    const h = tip(id);
+    if (!h || !Q.S?.gearInscriptions) return h;
+    return h + ['worn','pack','bank'].flatMap(place => pieces(id,place).map(p=>'<div>'+effects[p.effect].name+' · '+place+'</div>')).join('');
   };
 })();
 

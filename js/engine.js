@@ -882,13 +882,14 @@ DQ.buy = (id, qty = 1) => {
 /* Keepsakes (adventure relics and anything marked keepsake) belong to a story and can never be sold, from any screen. */
 DQ.sellable = id => { const it = D.ITEMS[id]; return !!it && it.type !== 'relic' && !it.keepsake; };
 DQ.KEEPSAKE_NOTE = 'Keepsake · part of an adventure.';
-DQ.sell = (id, qty, from) => {
+DQ.sell = (id, qty, from, bulk = false) => {
   const it = D.ITEMS[id], store = from === 'pack' ? S().inv : from === 'bank' ? S().bank : null;
   if (!it || !Number.isFinite(qty) || qty <= 0) return;
   if (!DQ.sellable(id)) { if (DQ.toast) DQ.toast(`${it.name} is a keepsake and cannot be sold`, true); return; }
   qty = Math.min(Math.floor(qty), store ? store[id] || 0 : DQ.have(id));
   if (!qty) return;
-  if (store) { store[id] -= qty; if (!store[id]) delete store[id]; DQ.invDirty = true; }
+  if (DQ.wardedSale?.(id,qty,from,bulk)) { DQ.toast('Merchant’s ward protects this piece. Sell copies individually.',true); return; }
+  if (store) { DQ.moveInscriptions?.(id,from,null,qty); store[id] -= qty; if (!store[id]) delete store[id]; DQ.invDirty = true; }
   else DQ.take(id, qty);
   const coins = DQ.sellPrice(id) * qty;
   DQ.addCoins(coins); S().stats.sold += qty; DQ.sfx('sell'); DQ.achDirty = true; DQ.emit('shop'); return coins;

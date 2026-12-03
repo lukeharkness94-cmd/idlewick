@@ -135,6 +135,7 @@ function candidateState(o) {
   for (const key of ['queue', 'buffs', 'abilities', 'inbox']) {
     if (result[key] !== undefined && !Array.isArray(result[key])) throw new Error('Invalid save list');
   }
+  DQ.validateGearInscriptions?.(result);
   migrateQuarryIds(result);
   /* 28 Nov 2026: the hunting ground became 40 real animals and Beastmastery captures mythical beasts. A hunt or fight of an
      animal that left the game, or a capture of an ordinary animal, stops with a note rather than making the save fail */
@@ -379,15 +380,18 @@ DQ.take = (id, n = 1) => {
   const S = DQ.S; if (DQ.have(id) < n) return false;
   if(n>0&&DQ.rememberItem)DQ.rememberItem(id);
   const fromPack = Math.min(n, S.inv[id] || 0);
+  DQ.moveInscriptions?.(id, "pack", null, fromPack);
   if (fromPack) { S.inv[id] -= fromPack; if (!S.inv[id]) delete S.inv[id]; }
   const rest = n - fromPack;
+  DQ.moveInscriptions?.(id, "bank", null, rest);
   if (rest) { S.bank[id] -= rest; if (!S.bank[id]) delete S.bank[id]; }
   DQ.invDirty = true; return true;
 };
-DQ.deposit = (id, n) => { const S = DQ.S; n = Math.min(n, S.inv[id] || 0); if (!n) return; S.inv[id] -= n; if (!S.inv[id]) delete S.inv[id]; S.bank[id] = (S.bank[id] || 0) + n; DQ.invDirty = true; };
+DQ.deposit = (id, n) => { const S = DQ.S; n = Math.min(n, S.inv[id] || 0); if (!n) return; DQ.moveInscriptions?.(id,"pack","bank",n); S.inv[id] -= n; if (!S.inv[id]) delete S.inv[id]; S.bank[id] = (S.bank[id] || 0) + n; DQ.invDirty = true; };
 DQ.withdraw = (id, n) => {
   const S = DQ.S; n = Math.min(n, S.bank[id] || 0); if (!n) return 0;
   if (!S.inv[id] && DQ.packSlots() >= DQ.packMax()) return -1;
+  DQ.moveInscriptions?.(id,"bank","pack",n);
   S.bank[id] -= n; if (!S.bank[id]) delete S.bank[id]; S.inv[id] = (S.inv[id] || 0) + n; DQ.invDirty = true; return n;
 };
 
@@ -410,15 +414,19 @@ DQ.equipItem = id => {
     if (take) { DQ.take(id, take); S.ammo = { id, n: take }; } else { const more = DQ.have(id); DQ.take(id, more); S.ammo.n += more; }
     S.equip.ammo = id; DQ.invDirty = true; S.stats.equipped++; return { ok: true };
   }
+  if (DQ.hasStoredInscription?.(id)) {
+    const copy = DQ.defaultInscribedCopy(id);
+    return DQ.equipStoredPiece(id,copy.place,copy.serial);
+  }
   if (!DQ.take(id, 1)) return { ok: false, why: 'You do not have that' };
-  const old = S.equip[it.slot]; if (old) DQ.give(old, 1);
+  const old = S.equip[it.slot]; if (old) (DQ.putAwayPiece || DQ.give)(old, 1);
   S.equip[it.slot] = id; S.stats.equipped++; DQ.invDirty = true; return { ok: true };
 };
 DQ.unequip = slot => {
   const S = DQ.S;
   if (slot === 'ammo') { if (S.ammo.id && S.ammo.n) DQ.give(S.ammo.id, S.ammo.n); S.ammo = { id: null, n: 0 }; delete S.equip.ammo; DQ.invDirty = true; return true; }
   const id = S.equip[slot]; if (!id) return false;
-  delete S.equip[slot]; DQ.give(id, 1); DQ.invDirty = true; return true;
+  delete S.equip[slot]; (DQ.putAwayPiece || DQ.give)(id, 1); DQ.invDirty = true; return true;
 };
 /* keys of the unique effects on equipped gear (data.js `unique`) */
 DQ.uniqueFx = () => { const o = {}; for (const [slot, id] of Object.entries(DQ.S.equip || {})) { const u = slot !== 'ammo' && D.ITEMS[id] && D.ITEMS[id].unique; if (u) o[u.key] = u; } return o; };
