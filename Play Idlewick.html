@@ -7111,6 +7111,11 @@ html.calm .lw-dd-list{animation:none}
 .yard-ladder { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem; }
 .yard-ladder span { padding:.25rem .5rem; }
 .yard-decision { border-inline-start:3px solid var(--brass, goldenrod); }
+
+.skill-depth-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.5rem;padding:0;list-style:none}
+.skill-depth-path li{padding:.45rem .65rem;border-inline-start:3px solid var(--line)}
+.skill-depth-path .skill-decision{border-inline-start-color:#cd9b32}
+.skill-depth-path b,.skill-depth-path span{display:block}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -25445,7 +25450,7 @@ UI.unlockStat = nx => UI.unlockShort(nx).split(' · ').map(x => (x.match(/\(([^(
    long (a method's trade-off), then "+N more"; the whole list stays in the tooltip (UI.unlockShort) */
 UI.unlockBrief = nx => { const all = UI.unlockShort(nx).split(' · ').filter(Boolean); if (!all.length) return '';
   /* a new way of working (a skill-depth step or method) leads over a small perk */
-  const fresh = new Set([...((D.DEPTH || {})[nx.sk] || []).map(x => x.name), ...((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name)]);
+  const fresh = new Set([...((D.DEPTH_REWARDS || D.DEPTH || {})[nx.sk] || []).map(x => x.name), ...((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name)]);
   all.sort((a, b) => fresh.has(b.replace(/ \(.*$/, '')) - fresh.has(a.replace(/ \(.*$/, '')));
   const methods = new Set(((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name));
   const m = all[0].match(/^(.*) \(([^()]+)\)$/) || [, all[0], all[0]], first = methods.has(m[1]) ? `New method: ${m[1]}` : m[2].length > 34 ? m[1] : m[2];
@@ -36521,7 +36526,11 @@ UI.DO.perktrack = sk => {
   const s = D.SK[sk], L = DQ.lvl(sk), list = D.SKILL_PERKS[sk] || [], now = DQ.skillPerkFx(sk), next = list.find(p => p.lvl > L);
   const rows = list.map(p => `<li class="pk ${L >= p.lvl ? 'got' : p === next ? 'next' : ''}"><b class="mono">Lv ${p.lvl}</b><span>${DQ.esc(p.name)}</span><small>${DQ.esc(DQ.perkText(p.fx, sk))}</small></li>`).join('');
   const fl = D.FLOURISH[sk] ? `<p class="pk-flo">✦ <b>${DQ.esc(D.FLOURISH[sk])}</b> ${floPct(sk)} chance each action to get its XP and output again${(S().flourish || {})[sk] ? ` · ${DQ.fmt(S().flourish[sk])} so far` : ''}</p>` : '';
-  DQ.modal({ title: `${s.name} perks`, wide: true, body: `<p class="pk-now">${Object.keys(now).length ? `Now: ${DQ.esc(DQ.perkText(now, sk))}` : 'None yet'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
+  const milestones = D.NONCOMBAT_LADDERS?.[sk];
+  const ladder = milestones ? '<h3>Skill milestones</h3><ol class="skill-depth-path">'+milestones.map(step =>
+    '<li class="'+(step.bespoke?'skill-decision':'')+'"><small>Lv '+step.lvl+'</small><b>'+DQ.esc(step.name)+'</b><span>'+DQ.esc(step.text)+'</span></li>'
+  ).join('')+'</ol><h3>Level perks</h3>' : '';
+  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Now: ${DQ.esc(DQ.perkText(now, sk))}` : 'None yet'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
 };
 if (UI && UI.skillHero) {
   const hero0 = UI.skillHero;
@@ -42871,6 +42880,94 @@ window.DQ.data.SAILING_LADDER = [
 
 </script>
 <script>
+/* The eight visible milestones describe decisions. Recipe, method and item
+   eligibility still comes from the individual reward definitions. */
+(() => {
+  const D = window.DQ.data;
+  // Numbers reference shared milestones in the original reward table.
+  // Named entries describe the three skill-specific decisions at the level
+  // where they can first be used, subject to the listed supplies and studies.
+  const plans = {
+    fishing: [
+      [10,'Test a favourite bait','Try bait on individual fish and remember their preferences.'],
+      20,[30,'Set pots for later','Leave pots at eligible spots while doing other work.'],
+      [40,'Beat the spot record','Choose a spot and try to land a heavier fish there.'],50,70,90,99],
+    woodcutting: [
+      10,20,[30,'Cut straight poles','Coppice trees for poles alongside logs.'],
+      [30,'Supply fish pots','Set aside four poles and string for a Crafting 30 fish pot.'],
+      [30,'Supply trap frames','Reserve three poles and string for a Crafting 33 trap batch.'],60,70,99],
+    mining: [
+      10,20,40,[50,'Brace the working face','Choose Shoring for faster swings with a collapse risk.'],
+      [50,'Work the seam unattended','While away you can keep shoring without triggering a collapse.'],
+      [50,'Switch back to safe swings','Change method when clearing rubble would cost more time than you want to risk.'],70,99],
+    thieving: [
+      [10,'Read a wary mark','Move to another mark while suspicion cools.'],20,30,
+      [50,'Take stolen goods to a fence','Find a fence who will buy what a regular shop refuses.'],
+      [70,'Case a heist','Choose a town, case the job and assemble its kit.'],80,90,99],
+    farming: [
+      [10,'Feed a tired plot','Choose when to compost with bones or burnt food.'],20,30,40,
+      [50,'Pair neighbouring crops','Plant different crops side by side for a chance at hybrid seed.'],
+      [60,'Raise a livestock line','Choose stock whose traits you want the young to inherit.'],70,99],
+    hunting: [
+      [1,'Test a lure','Set a lure on an eligible quarry. Its card remembers what you learn.'],
+      [1,'Act on the verdict','Reuse a liked lure or try another after an ignored one.'],20,40,50,
+      [50,'Bait a black bear','Bring honey cake from Cooking 46 and compare the bear’s response with your earlier quarry.'],70,99],
+    cooking: [
+      [1,'Season for practice','Choose plain food or pepper for faster learning at greater burn risk.'],
+      [10,'Season for healing','Use herbs when stronger healing matters more than cooking speed.'],20,
+      [30,'Pack a travel meal','Plan a batch and choose which single meal buff to take on the road.'],50,60,70,99],
+    smithing: [
+      10,20,30,[41,'Share a furnace heat','Cast three steel bars together using three iron ore and four coal.'],
+      [41,'Budget coal for the batch','Save two coal against three separate smelts, or smelt singly for a smaller order.'],
+      [41,'Choose ore for the heat','Check the grade you have before committing your iron to the batch.'],60,99],
+    crafting: [
+      10,20,[30,'Start a gem set','Pick the gemstone for the style bonus you want.'],
+      [30,'Match the second piece','Craft and wear a ring and amulet of the same gem to activate the bonus.'],
+      [30,'Compare a mixed set','Check whether keeping a different piece is worth giving up the matching bonus.'],60,70,99],
+    carpentry: [
+      10,[20,'Cost the skiff refit','Set aside eight birch logs, three bronze bars and four string.'],
+      [20,'Fit the skiff once','Build the permanent fitting to cut skiff voyage time by 15%.'],
+      [20,'Choose the fitted hull','Compare using the fitted skiff with taking another hull. The fitting has one tier.'],30,50,60,99],
+    herbalism: [
+      [1,'Brew at your current strength','Read the batch preview before using the ingredients.'],10,20,
+      [30,'Blend Goodtrail','Combine trail scent blend and calming draught for trap protection and bond training.'],40,60,
+      [99,'Brew a maximum-strength batch','A newly brewed dose has a 10% larger bonus than the same recipe at its unlock level.'],99],
+    enchanting: [
+      [1,'Mark one worn piece','Choose the individual copy that should carry the inscription.'],
+      [1,'Send it home','Choose Homeward to bank that copy when you take it off.'],
+      [1,'Protect a keeper','Choose Merchant’s ward to protect that copy from bulk sales. Each inscription costs five runes and one sapphire.'],10,30,60,90,99],
+    research: [
+      [1,'Read the name in the margin','Finish Pond provisions to uncover Mabel’s optional lead.'],
+      [1,'Follow the torn sketch','Finish Goblin counter sketches to uncover Orrin’s lead.'],
+      [1,'Decide when to follow up','Open the lead in your journal or keep studying. An unanswered lead waits.'],10,20,60,80,99],
+    exploration: [
+      [1,'Trace the millrace','Chart Willowbrook, then survey the old millrace on a provisioned observation walk.'],
+      [1,'Uncover the towpath','A second tracked walk opens a permanent shortcut for Willowbrook observations.'],
+      [8,'Survey the drovers’ arch','After charting Mossbarrow, uncover its own shortcut. Each region keeps its progress.'],20,40,60,70,99],
+    beastmastery: [
+      [1,'Inspect a companion’s trick','Read its card before choosing a companion for your current work.'],
+      [1,'Match a trick to the job','Choose a companion whose trick helps the activity you are about to run.'],20,30,50,60,
+      [75,'Choose a second companion','With the second slot unlocked, choose which tricks to bring together.'],99]
+  };
+  D.buildNoncombatLadders = rewards => {
+    const ladders = {};
+    for (const [skill, entries] of Object.entries(plans)) {
+      ladders[skill] = entries.map(entry => {
+        if (Array.isArray(entry)) {
+          const [lvl,name,text] = entry;
+          return {lvl,name,text,bespoke:true};
+        }
+        const {lvl,name,text} = rewards[skill].find(step => step.lvl===entry);
+        return {lvl,name,text,bespoke:false};
+      });
+    }
+    ladders.sailing = D.SAILING_LADDER;
+    return ladders;
+  };
+})();
+
+</script>
+<script>
 /* Idlewick: skill depth, stage 1 (owner, 29 Nov 2026; docs/skill-depth.md). Every skill gets its own depth: a new way
    to play at 10, 20 ... 90 and 99 (D.DEPTH[skill], ten steps, internal data; the player only sees each mechanic once
    it opens, announced like any unlock through D.UNL), each backed by
@@ -43299,9 +43396,14 @@ const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep sha
 for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of [...unlLine(sk, s), ...(s.sys ? [`${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`] : [])]) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
 
 // Sailing groups its original rewards into eight decisions. Each reward keeps its level.
+D.DEPTH_REWARDS = { ...D.DEPTH };
 D.SAILING_REWARDS = D.DEPTH.sailing;
 if (D.SAILING_LADDER) D.DEPTH.sailing = D.SAILING_LADDER;
-const stepAt = (sk, kind) => (sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk] || []).find(s => s.kind === kind) || null;
+if (D.buildNoncombatLadders) {
+  D.NONCOMBAT_LADDERS = D.buildNoncombatLadders(D.DEPTH_REWARDS);
+  Object.assign(D.DEPTH,D.NONCOMBAT_LADDERS);
+}
+const stepAt = (sk, kind) => (D.DEPTH_REWARDS[sk] || []).find(s => s.kind === kind) || null;
 const reached = (sk, kind) => { const s = stepAt(sk, kind); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthReached = reached;
 
@@ -43325,8 +43427,8 @@ DQ.depthByproductSource = id => {
 };
 
 /* a skill's own system (stage 2): open once the step that carries it is reached */
-DQ.depthSys = (sk, id) => { const s = (D.DEPTH[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
-DQ.depthSysStep = (sk, id) => (D.DEPTH[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
+DQ.depthSys = (sk, id) => { const s = (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
+DQ.depthSysStep = (sk, id) => (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
 /* records show from the record step, or from the quality step for skills without one */
 const recordsOn = sk => stepAt(sk, 'record') ? reached(sk, 'record') : reached(sk, 'quality');
 
@@ -43673,7 +43775,7 @@ const METHOD_ART = {
 };
 const methodIcon = m => m.id === 'standard' ? ico('check') : DQ.artImage('icon', METHOD_ART[m.id], 16) || ico('crafting');
 /* the next step a skill will open, for its dim slot */
-const nextStep = sk => { const L = lvl(sk); return (sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
+const nextStep = sk => { const L = lvl(sk); return (D.DEPTH_REWARDS[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
 const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
 /* the ways of working: a labelled dropdown once there are two or more (js/dropdown.js); before that, the dim slot of the first */
 const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)), nx = nextStep(sk);
@@ -44784,7 +44886,7 @@ const lead = sk => {
   const records = Q.depthState().legendLeads ||= {};
   return records[sk] ||= { notes:0, proof:0, search:0 };
 };
-const step = sk => (sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk])?.find(s => s.kind === 'legend');
+const step = sk => D.DEPTH_REWARDS[sk]?.find(s => s.kind === 'legend');
 Q.legendLeadTick = (sk, key) => {
   const gate = step(sk); if (!gate || Q.lvl(sk) < gate.lvl - 10 || !D.DEPTH_CFG[sk]?.legend) return;
   const r = lead(sk), L = D.DEPTH_CFG[sk].legend;

@@ -25,7 +25,9 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const r1 = await p.evaluate(() => { const D = DQ.data, bad = [], SK = ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting', 'research', 'sailing', 'exploration', 'beastmastery', 'melee', 'ranged', 'magic', 'defence', 'hitpoints'];
       const kinds = new Set();
       for (const sk of SK) { if (sk === 'sailing' && (D.DEPTH.sailing.length !== 8 || D.DEPTH.sailing.filter(s=>s.bespoke).length !== 3)) bad.push('Sailing ladder');
-        const L = sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk]; if (!L) { bad.push(sk + ' has no depth'); continue; }
+        const visible = D.NONCOMBAT_LADDERS[sk];
+        if (visible && (visible.length!==8 || visible.filter(s=>s.bespoke).length!==3)) bad.push(sk+' visible milestones');
+        const L = D.DEPTH_REWARDS[sk]; if (!L) { bad.push(sk + ' has no depth'); continue; }
         if (L.map(s => s.lvl).join() !== '10,20,30,40,50,60,70,80,90,99') bad.push(sk + ' levels ' + L.map(s => s.lvl).join());
         for (const s of L) { kinds.add(s.kind); if (!D.DEPTH_KINDS.includes(s.kind)) bad.push(`${sk} ${s.lvl} kind ${s.kind}`); if (!s.name || !s.text) bad.push(`${sk} ${s.lvl} unnamed`);
           if (s.kind === 'have' && !((D.UNL[sk] || {})[s.lvl] || []).some(x => String(x).includes(s.arg.unl))) bad.push(`${sk} ${s.lvl}: ${s.arg.unl} is not unlocked at that level`);

@@ -131,7 +131,11 @@ UI.DO.perktrack = sk => {
   const s = D.SK[sk], L = DQ.lvl(sk), list = D.SKILL_PERKS[sk] || [], now = DQ.skillPerkFx(sk), next = list.find(p => p.lvl > L);
   const rows = list.map(p => `<li class="pk ${L >= p.lvl ? 'got' : p === next ? 'next' : ''}"><b class="mono">Lv ${p.lvl}</b><span>${DQ.esc(p.name)}</span><small>${DQ.esc(DQ.perkText(p.fx, sk))}</small></li>`).join('');
   const fl = D.FLOURISH[sk] ? `<p class="pk-flo">✦ <b>${DQ.esc(D.FLOURISH[sk])}</b> ${floPct(sk)} chance each action to get its XP and output again${(S().flourish || {})[sk] ? ` · ${DQ.fmt(S().flourish[sk])} so far` : ''}</p>` : '';
-  DQ.modal({ title: `${s.name} perks`, wide: true, body: `<p class="pk-now">${Object.keys(now).length ? `Now: ${DQ.esc(DQ.perkText(now, sk))}` : 'None yet'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
+  const milestones = D.NONCOMBAT_LADDERS?.[sk];
+  const ladder = milestones ? '<h3>Skill milestones</h3><ol class="skill-depth-path">'+milestones.map(step =>
+    '<li class="'+(step.bespoke?'skill-decision':'')+'"><small>Lv '+step.lvl+'</small><b>'+DQ.esc(step.name)+'</b><span>'+DQ.esc(step.text)+'</span></li>'
+  ).join('')+'</ol><h3>Level perks</h3>' : '';
+  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Now: ${DQ.esc(DQ.perkText(now, sk))}` : 'None yet'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
 };
 if (UI && UI.skillHero) {
   const hero0 = UI.skillHero;

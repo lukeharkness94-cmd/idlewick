@@ -134,7 +134,7 @@ UI.unlockStat = nx => UI.unlockShort(nx).split(' · ').map(x => (x.match(/\(([^(
    long (a method's trade-off), then "+N more"; the whole list stays in the tooltip (UI.unlockShort) */
 UI.unlockBrief = nx => { const all = UI.unlockShort(nx).split(' · ').filter(Boolean); if (!all.length) return '';
   /* a new way of working (a skill-depth step or method) leads over a small perk */
-  const fresh = new Set([...((D.DEPTH || {})[nx.sk] || []).map(x => x.name), ...((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name)]);
+  const fresh = new Set([...((D.DEPTH_REWARDS || D.DEPTH || {})[nx.sk] || []).map(x => x.name), ...((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name)]);
   all.sort((a, b) => fresh.has(b.replace(/ \(.*$/, '')) - fresh.has(a.replace(/ \(.*$/, '')));
   const methods = new Set(((D.DEPTH_METHODS || {})[nx.sk] || []).map(x => x.name));
   const m = all[0].match(/^(.*) \(([^()]+)\)$/) || [, all[0], all[0]], first = methods.has(m[1]) ? `New method: ${m[1]}` : m[2].length > 34 ? m[1] : m[2];

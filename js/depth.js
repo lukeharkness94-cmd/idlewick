@@ -426,9 +426,14 @@ const SYS_NAME = { pots: 'Fish pots', ancient: 'Ancient trees', shaft: 'Deep sha
 for (const [sk, steps] of Object.entries(D.DEPTH)) for (const s of steps) if (s.kind !== 'have') { const u = D.UNL[sk] = D.UNL[sk] || {}; for (const label of [...unlLine(sk, s), ...(s.sys ? [`${SYS_NAME[s.sys.id] || s.name} (${s.sys.line})`] : [])]) (u[s.lvl] = u[s.lvl] || []).includes(label) || u[s.lvl].push(label); }
 
 // Sailing groups its original rewards into eight decisions. Each reward keeps its level.
+D.DEPTH_REWARDS = { ...D.DEPTH };
 D.SAILING_REWARDS = D.DEPTH.sailing;
 if (D.SAILING_LADDER) D.DEPTH.sailing = D.SAILING_LADDER;
-const stepAt = (sk, kind) => (sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk] || []).find(s => s.kind === kind) || null;
+if (D.buildNoncombatLadders) {
+  D.NONCOMBAT_LADDERS = D.buildNoncombatLadders(D.DEPTH_REWARDS);
+  Object.assign(D.DEPTH,D.NONCOMBAT_LADDERS);
+}
+const stepAt = (sk, kind) => (D.DEPTH_REWARDS[sk] || []).find(s => s.kind === kind) || null;
 const reached = (sk, kind) => { const s = stepAt(sk, kind); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
 DQ.depthReached = reached;
 
@@ -452,8 +457,8 @@ DQ.depthByproductSource = id => {
 };
 
 /* a skill's own system (stage 2): open once the step that carries it is reached */
-DQ.depthSys = (sk, id) => { const s = (D.DEPTH[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
-DQ.depthSysStep = (sk, id) => (D.DEPTH[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
+DQ.depthSys = (sk, id) => { const s = (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)); return !!s && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl; };
+DQ.depthSysStep = (sk, id) => (D.DEPTH_REWARDS[sk] || []).find(x => (x.sys && x.sys.id === id) || (x.kind === 'signature' && x.arg && x.arg.id === id)) || null;
 /* records show from the record step, or from the quality step for skills without one */
 const recordsOn = sk => stepAt(sk, 'record') ? reached(sk, 'record') : reached(sk, 'quality');
 
@@ -800,7 +805,7 @@ const METHOD_ART = {
 };
 const methodIcon = m => m.id === 'standard' ? ico('check') : DQ.artImage('icon', METHOD_ART[m.id], 16) || ico('crafting');
 /* the next step a skill will open, for its dim slot */
-const nextStep = sk => { const L = lvl(sk); return (sk === 'sailing' ? D.SAILING_REWARDS : D.DEPTH[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
+const nextStep = sk => { const L = lvl(sk); return (D.DEPTH_REWARDS[sk] || []).find(x => x.kind !== 'have' && x.lvl > L) || null; };
 const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
 /* the ways of working: a labelled dropdown once there are two or more (js/dropdown.js); before that, the dim slot of the first */
 const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)), nx = nextStep(sk);

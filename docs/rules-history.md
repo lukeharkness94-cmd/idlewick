@@ -595,3 +595,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 2 Dec 2026: the owner confirmed desktop and laptop are the layout targets. Include Retina Mac laptop viewports, QHD, ultrawide and 4K in major layout checks. Mobile adaptation is planned separately.
 
 - 2 Dec 2026: the owner approved the four desktop review changes. Apply Larger after fitting the window, anchor skill and combat actions, start the upgrade shelf with ready skills, and lead active quests and restoration cards with the next actionable step.
+
+- 3 Dec 2026. The owner approved eight visible milestones for each of the sixteen non-combat skills and reserved the five combat skills for a separate pass.
