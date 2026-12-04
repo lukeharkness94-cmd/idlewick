@@ -813,7 +813,10 @@ dated line to the history file.
   page once it opens, with no placeholders for later ones, and is announced like any unlock through a stat line in
   `D.UNL` (level-up note, "Next · Lv N"). The mechanics: methods (trade-offs only, through `DQ.extraSpeed`/`dblChance`/
   `extraXp`, saved in `S.depth.method`), the spot's weather or hour (`DQ.townWeather`, `DQ.townLight`; +15% double,
-  rare x3; seasons stay visual), spot events that resolve on their own (being there adds one rare roll), quality and
+  rare x3; seasons stay visual), spot events (owner, 4 Dec 2026; `tests/spot-events.cjs`: 1 in 400 an action, climbing after
+  400 without one and certain by 800, `DQ.depthEventChance`; a player who is there picks Take it, the event as rolled,
+  Risk it, an even chance of twice the event or nothing with one more rare roll, or Leave it, skill XP instead of
+  goods; left for a minute or away it is Take it, and Welcome Back names it; being there adds one rare roll), quality and
   records, commissions and bounties from met townsfolk (atomic, 20-minute swap; fighting styles' in the combat
   header's Bounties), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
@@ -843,5 +846,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `ladder-stories`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
+`combat-trials`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
 full list.

@@ -2479,3 +2479,10 @@ html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .
 .tr-story blockquote{margin:0;padding:8px 12px;background:var(--parch,var(--px-well));color:#21160b;border-radius:var(--r-info);font-size:var(--fs-body)}
 .tr-story blockquote p{margin:0 0 4px}
 .tr-story blockquote small{font-size:var(--fs-meta);color:#4a3a26}
+
+/* spot events you choose (4 Dec 2026): three answers on the event's own strip */
+.dp-event.dp-ask{flex-wrap:wrap;row-gap:4px}
+.dp-event.dp-ask .btnrow{display:inline-flex;gap:6px;margin:0}
+.dp-event.dp-ask .btn.sm{min-height:32px;padding:2px 10px;font-size:var(--fs-meta)}
+.dp-event.dp-ask small{font-size:var(--fs-tag);color:var(--brass-hi,#f4d69e)}
+.wb-spot{display:flex;align-items:center;gap:6px}
