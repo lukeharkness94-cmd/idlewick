@@ -2444,3 +2444,6 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .now-plan .hq.hb{color:#1f5c3a;border-color:#2f7a50;background:rgba(47,122,80,.14)}
 .hq.hb.rest{color:#ffb4a8;border-color:#e2574c;background:rgba(226,87,76,.14)}
 .now-plan .hq.hb.rest{color:#8a2318;border-color:#a8382c;background:rgba(168,56,44,.12)}
+
+/* A long skill name has no room for the New label on the rail: it gets a brass pip instead */
+.dk-new.pip{width:9px;height:9px;padding:0;border-radius:50%;box-shadow:0 0 0 1.5px var(--line-ink,#2a1c10)}

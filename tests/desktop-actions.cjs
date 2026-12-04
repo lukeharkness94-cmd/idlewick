@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
     assert.ok(await page.locator('.tool-families [data-do]:visible').count() <= 5);
     const browse = page.locator('[data-do="shopallskills"]');
     await browse.click();
-    assert.equal(await page.locator('.tool-families [data-do]:visible').count(), 21);
+    assert.equal(await page.locator('.tool-families [data-do]:visible').count(), 22);
     await page.locator('.tool-families [data-a="enchanting"]').click();
     assert.match(await page.locator('.shop-stock h2').innerText(), /Enchanting/);
     await page.locator('.tool-families [data-a="axe"]').click();
