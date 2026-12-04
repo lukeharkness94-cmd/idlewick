@@ -5406,7 +5406,7 @@ html.rail-tight #combatnav .cg-tile{padding:3px 5px 3px}
 .cw-hunt .cw-area-h small{color:var(--mute)}
 #view .chargrid:has(> .panel.empty:last-child){grid-template-columns:minmax(0,1fr)!important}
 /* short windows: the five combat skills as one row of icons with their levels (names in the tooltip and label) */
-html.rail-tight #combatnav .cg-tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:4px}
+html.rail-tight #combatnav .cg-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:4px}
 html.rail-tight #combatnav .cg-tile{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;padding:3px 0 2px;row-gap:1px}
 html.rail-tight #combatnav .cg-tile>img,html.rail-tight #combatnav .cg-tile>.skill-emblem{grid-row:auto;width:20px!important;height:20px!important}
 html.rail-tight #combatnav .cg-tile .cg-t b{display:none}
@@ -9311,7 +9311,7 @@ D.ABIL = [
   AB('power', 'Power Strike', 'strength', 'strength', 8, 'melee', 'Every 4th attack: 2× damage'),
   AB('bash', 'Shield Bash', 'shield', 'defence', 12, 'melee', 'Blocks a boss special · 8-attack cooldown · needs a shield', { needShield: true }),
   AB('brace', 'Brace', 'defence', 'defence', 20, null, 'Boss specials: −50% damage'),
-  AB('second', 'Second Wind', 'heart', 'hitpoints', 20, null, 'Below 30% health: heal 30%, once per fight'),
+  /* Second Wind left the ability list on 4 Dec 2026: from Health 20 it is automatic (engine.js, D.SECOND_WIND) */
   AB('execute', 'Executioner', 'attack', 'attack', 35, 'melee', '+50% damage to targets below 30% health'),
   AB('aimed', 'Aimed Shot', 'ranged', 'ranged', 4, 'ranged', 'Every 3rd shot: sure hit, 1.5× damage'),
   AB('pin', 'Pin Down', 'arrow_ammo', 'ranged', 18, 'ranged', 'On hit: target −25% accuracy for 2 attacks · grounds flyers'),
@@ -9340,6 +9340,7 @@ D.TECHNIQUES = [
 D.ABIL.forEach(a => { const sk = (D.SKILL_ALIAS && D.SKILL_ALIAS[a.skill]) || a.skill; ((D.UNL[sk] = D.UNL[sk] || {})[a.lvl] = D.UNL[sk][a.lvl] || []).push('Ability: ' + a.name); });
 D.TECHNIQUES.forEach(t => { ((D.UNL[t.skill] = D.UNL[t.skill] || {})[t.lvl] = D.UNL[t.skill][t.lvl] || []).push(`Technique: ${t.name} (${t.text})`); });
 D.AB = Object.fromEntries(D.ABIL.map(a => [a.id, a]));
+((D.UNL.hitpoints = D.UNL.hitpoints || {})[20] = D.UNL.hitpoints[20] || []).push('Second wind: once a fight you rally to half health instead of retreating');
 
 /* ---------- Boss mechanics: what each boss does and what beats it ---------- */
 D.BOSSMECH = {
@@ -9469,7 +9470,7 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    prepared one (its weakness, its counter ability, good food) about 95%, so the Before-boss checklist matters. Each
    main boss after Grubnash scales its health (hp) and its hits (hit); evidence: node scripts/sim-bosses.cjs and
    COUNTER=1 node scripts/sim-bosses.cjs (docs/combat-balance.md). Mini-bosses and towers are unchanged. */
-D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1,hit:1}};
+D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1.05,hit:1.06}};
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();
 
@@ -16378,6 +16379,9 @@ function migrate(S) {
   /* Attack (4 Dec 2026): an older hero starts at their best fighting style, so Combat level and boss access do not move */
   /* the equipped spell (4 Dec 2026): an older hero keeps casting only if they fought with a staff, so nobody's runes are spent by surprise */
   if (typeof S.spellOn !== 'boolean') S.spellOn = !!(D.ITEMS[S.equip && S.equip.weapon] && D.ITEMS[S.equip.weapon].style === 'magic');
+  /* 4 Dec 2026: no stance trains Defence any more, and Second Wind is automatic, so it frees its ability slot */
+  if (S.style) for (const k of Object.keys(S.style)) if (S.style[k] === 'defensive') S.style[k] = k === 'melee' ? 'aggressive' : 'offense';
+  if (Array.isArray(S.abilities)) S.abilities = S.abilities.filter(id => id !== 'second');
   if (typeof S.atkXp !== 'number') S.atkXp = Math.max(+S.xp.melee || 0, +S.xp.ranged || 0, +S.xp.magic || 0);
   if (DQ.migrateBeasts) DQ.migrateBeasts(S);
   // A rule change must preserve skills the player has already trained.
@@ -20403,7 +20407,7 @@ D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.
   it.b = n; } };
 DQ.pstats = () => {
   const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
-  const stance = sty[st], defStance = stance === 'defensive';
+  const stance = sty[st], defStance = false;
   const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
   const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
   let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
@@ -20436,12 +20440,22 @@ D.rescaleFoes = () => { D.unifyGear(); for (const m of Object.values(D.MON)) { i
 DQ.hpScale = m => (m && m.hs) || 1;
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => D.rescaleFoes());
 const hitChance = (acc, def) => clamp(acc > def ? 1 - (def + 2) / (2 * (acc + 1)) : acc / (2 * (def + 1)), .05, .95);
-DQ.xpSplit = st => {
-  const sty = S().style;
-  if (st === 'melee') return S().style.melee === 'defensive' ? [['defence', 4]] : [['melee', 2]]; /* one Melee skill now does the work Attack and Strength shared, so it takes half the XP per hit: the same pace as before */
-  const main = st === 'ranged' ? 'ranged' : 'magic';
-  return sty[st] === 'defensive' ? [['defence', 4]] : [[main, 2]]; /* the same pace as Melee */
-};
+/* Defence and Health are attributes (owner, 4 Dec 2026): no stance trains them and neither has a page. Each blow banks
+   a share for both; Health is paid when the creature falls, Defence half on every blow turned aside and the rest for
+   coming through the fight. Weapon, Defence and Health each take 4/3 a point of damage: the pace a hero who used to
+   alternate Train Melee and Train Defence kept all three at. */
+D.ATTR_XP = { style: 4 / 3, defence: 4 / 3, hitpoints: 4 / 3 };
+DQ.xpSplit = st => [[st === 'ranged' ? 'ranged' : st === 'magic' ? 'magic' : 'melee', D.ATTR_XP.style]];
+const bank = (f, x) => { f.dxp = (f.dxp || 0) + x * D.ATTR_XP.defence; f.hxp = (f.hxp || 0) + x * D.ATTR_XP.hitpoints; };
+const payBlock = f => { if (f.dxp > 0) { const x = f.dxp / 2; f.dxp -= x; f.heroXp = (f.heroXp || 0) + DQ.addXp('defence', x); } };
+const payWin = f => { if (f.dxp > 0) { f.heroXp = (f.heroXp || 0) + DQ.addXp('defence', f.dxp); f.dxp = 0; } if (f.hxp > 0) { f.heroXp = (f.heroXp || 0) + DQ.addXp('hitpoints', f.hxp); f.hxp = 0; } };
+/* Second wind (owner, 4 Dec 2026): from Health 20 it is automatic. Once a fight, when health is at the retreat floor
+   and food has not lifted it, the hero rallies to half health instead of leaving; it works away and in forecasts. */
+D.SECOND_WIND = { lvl: 20, to: .5 };
+const secondWind = f => { if (!f || f.sw || DQ.lvl('hitpoints') < D.SECOND_WIND.lvl || S().hp <= 0 || S().hp > DQ.maxHp() * retreatFloor()) return false;
+  f.sw = 1; const to = Math.round(DQ.maxHp() * D.SECOND_WIND.to), h = to - S().hp; if (h <= 0) return false; S().hp = to; if (!DQ.forecasting) S().stats.rallies = (S().stats.rallies || 0) + 1;
+  if (!DQ.sim.on && !DQ.forecasting) { DQ.splat('you', 'Second wind +' + h, 'heal', 950); DQ.log(`Second wind: you rally to half health.`, 'good'); } return true; };
+
 /* every cooked dish that heals is fight food (owner, 29 Nov 2026, systems pass): fish and bread, and the pies, stews and
    Hunting's roasts too; raw crops are not. The list is built once, after every data file has loaded. */
 let FOOD_IDS = null, FOOD_N = 0;
@@ -20479,7 +20493,7 @@ DQ.trackRounds = () => Math.max(1, Math.round(DQ.TRACK_MS / Math.max(600, DQ.com
 function combatRound() {
   if (DQ.tacticalRetreat?.()) return;
   if (DQ.unattended?.() && !DQ.forecasting && S().hp <= DQ.maxHp() * retreatFloor()) {
-    autoEat();
+    autoEat(); secondWind(DQ.fight);
     if (S().hp <= DQ.maxHp() * retreatFloor()) return withdraw('at low health');
   }
   if (DQ.fight && DQ.fight.tracking > 0) { DQ.fight.tracking--; return; }
@@ -20567,7 +20581,7 @@ function combatRound() {
   if (xpDealt) {
     let first = null;
     DQ.xpSplit(sty).forEach(([sk, per], i) => { const x = DQ.addXp(sk, xpDealt * per); f.heroXp = (f.heroXp || 0) + x; if (!i) first = [sk, x]; });
-    f.heroXp = (f.heroXp || 0) + DQ.addXp('hitpoints', xpDealt * 1.33);
+    bank(f, xpDealt);
     /* the XP shows when the blow visibly lands, not while the arrow or spell is still in flight (27 Nov 2026 audit) */
     if (first) { const fl = () => { const foe = document.getElementById('av-foe'); if (!(DQ.flowXp && DQ.flowXp(first[0], first[1], foe))) DQ.floatAt(foe, `${ico(first[0])}+${fmt(first[1])} XP`, D.SK[first[0]].col); }; if (DQ.ui && DQ.ui.afterImpact && !DQ.sim.on && !DQ.forecasting) DQ.ui.afterImpact(fl, DQ.battleTiming?.impact || 390); else fl(); }
   }
@@ -20582,7 +20596,7 @@ function combatRound() {
       let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
       const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
       DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast');
-      if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * 2) + DQ.addXp('hitpoints', sxp * 1.33); } } }
+      if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * D.ATTR_XP.style); bank(f, sxp); } } }
   if (f.hp <= 0) return kill(m);
   if (DQ.beastAttack) { f.hp -= DQ.beastAttack(f, m); if (f.hp <= 0) return kill(m); }
   /* the monster attacks on its own clock: faster weapons get more swings in between */
@@ -20640,7 +20654,7 @@ function monsterAttack(f, m, ps, sty) {
   if (!DQ.forecasting && DQ.unattended?.() && taken >= S().hp) return withdraw(special ? `before ${sp.name} could defeat you` : 'before a lethal hit');
   if (taken && U.thorns) { const t = Math.max(1, Math.round(taken * .35)); f.hp -= t; fxHit('thorns'); DQ.splat('foe', t, 'hit', 650); }
   if (taken && U.riposte && chance(.2)) { const r = rnd(1, Math.max(1, ps.max)); f.hp -= r; fxHit('riposte'); DQ.splat('foe', r, 'hit', 700); }
-  S().hp -= taken; DQ.splat('you', special ? taken + '!' : taken, taken ? 'hit' : 'miss', 900);
+  S().hp -= taken; if (!taken) payBlock(f); DQ.splat('you', special ? taken + '!' : taken, taken ? 'hit' : 'miss', 900);
   if (S().hp <= 0 && A('unbreakable') && !f.unbroken) { f.unbroken = 1; S().hp = 1; DQ.splat('you', 'Unbreakable!', 'miss', 1000); }
   if (S().hp <= 0 && U.laststand && !f.last) { f.last = 1; S().hp = 1; fxHit('laststand'); DQ.splat('you', 'Last stand!', 'miss', 1000); }
   /* never from a forecast or simulation: the delayed call used to fire after the forecast flag was cleared, so the
@@ -20651,18 +20665,18 @@ function monsterAttack(f, m, ps, sty) {
   if (S().hp <= 0) { die(); return 'dead'; }
   if (special && !DQ.forecasting) beastNote('answered', m.id);
   if (f.hp <= 0) { kill(m); return 'dead'; }
-  if (A('second') && !f.sw && S().hp < DQ.maxHp() * .3) { f.sw = 1; const h = Math.round(DQ.maxHp() * .3); S().hp += h; DQ.floatAt(document.querySelector('.hud .hp'), `Second wind +${h}`, '#5cc08a'); }
   autoEat();
   /* Healing draught: an emergency drink once the food is gone and health is low, at most once per fight */
   if (S().settings.autoEat && !f.drank && !DQ.foods().length && S().hp < DQ.maxHp() * .25 && DQ.have('potion_heal')) {
     f.drank = 1; const heal = DQ.brewedEffect?.('potion_heal')?.heal || .4; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * heal), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
   }
+  secondWind(f);
   if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !DQ.foods().length) return withdraw('at low health with no food left');
 }
 /* field-guide understanding (bestiary.js): wins whose finishing blow used a weak point, and boss specials you answered */
 const beastNote = (key, id) => { const B = S().beast; const T = B[key] = B[key] || {}; T[id] = (T[id] || 0) + 1; };
 function kill(m) {
-  const f = DQ.fight;
+  const f = DQ.fight; if (f) payWin(f);
   if (DQ.beastVictory) DQ.beastVictory(f, m);
   if (!DQ.sim.on && !DQ.forecasting) DQ.emit('foedefeated', m);
   if (f && !DQ.forecasting) { const wr = DQ.weakOf(m, f); if (f.lastEl && wr.weak.includes(f.lastEl)) beastNote('weakWins', m.id); } S().stats.kill++; if (DQ.act) DQ.act.count++;
@@ -21331,7 +21345,7 @@ DQ.toggleAbility = id => {
    special attacks are built around it). Never replaces a choice; removing an ability yourself turns this off. */
 DQ.fillAbilities = () => {
   const st = S(), on = st.abilities = st.abilities || [], free = DQ.abilSlots() - on.length; if (free <= 0 || st.settings.autoAbil === false) return [];
-  const sty = DQ.weaponStyle(), order = ['brace', sty === 'melee' ? 'power' : sty === 'ranged' ? 'aimed' : 'focus', sty === 'melee' && st.equip.shield ? 'bash' : null, 'second', sty === 'ranged' ? 'pin' : sty === 'magic' ? 'ward' : 'execute', sty === 'ranged' ? 'kite' : null, sty === 'melee' ? 'cleave' : sty === 'ranged' ? 'volley' : 'overcharge', 'fortress', sty === 'melee' ? 'bloodlust' : sty === 'ranged' ? 'deadeye' : 'echo', 'unbreakable'];
+  const sty = DQ.weaponStyle(), order = ['brace', sty === 'melee' ? 'power' : sty === 'ranged' ? 'aimed' : 'focus', sty === 'melee' && st.equip.shield ? 'bash' : null, sty === 'ranged' ? 'pin' : sty === 'magic' ? 'ward' : 'execute', sty === 'ranged' ? 'kite' : null, sty === 'melee' ? 'cleave' : sty === 'ranged' ? 'volley' : 'overcharge', 'fortress', sty === 'melee' ? 'bloodlust' : sty === 'ranged' ? 'deadeye' : 'echo', 'unbreakable'];
   const added = [];
   for (const id of order) { if (added.length >= free) break; const a = id && D.AB[id]; if (!a || on.includes(id) || !DQ.abilUnlocked(a) || (a.style && a.style !== sty)) continue; on.push(id); added.push(a.name); }
   return added;
@@ -21484,7 +21498,7 @@ DQ.prepAdvice = (monId, fc) => {
   /* abilities: an empty slot, or a boss special nothing in your slots answers, or a slotted ability your weapon cannot use */
   { const L = S().abilities || [], slots = DQ.abilSlots(), style = DQ.weaponStyle();
     const usable = a => DQ.abilUnlocked(a) && (!a.style || a.style === style) && (!a.needShield || S().equip.shield);
-    const pref = m.boss && m.boss.special ? ['brace', 'bash', 'ward', 'second', 'power', 'aimed', 'focus', 'pin', 'execute', 'kite'] : ['power', 'aimed', 'focus', 'second', 'execute', 'pin', 'kite', 'brace', 'bash', 'ward'];
+    const pref = m.boss && m.boss.special ? ['brace', 'bash', 'ward', 'power', 'aimed', 'focus', 'pin', 'execute', 'kite'] : ['power', 'aimed', 'focus', 'execute', 'pin', 'kite', 'brace', 'bash', 'ward'];
     const best = pref.map(id => D.AB[id]).filter(a => a && usable(a) && !L.includes(a.id));
     const idle = L.map(id => D.AB[id]).filter(a => a && !DQ.ability(a.id));
     const answers = L.some(id => ['brace', 'bash', 'ward'].includes(id) && DQ.ability(id));
@@ -22526,7 +22540,7 @@ UI.V.combat = () => {
   /* Your fighter: combat level, weapon and every combat skill exactly once, each beside what it does for you now
      and the button that makes your fights train it. */
   const trainBtn = (value, label) => `<button type="button" class="choice-button ftr-train ${cur === value ? 'on' : ''}" data-do="style" data-a="${st}" data-b="${value}" aria-pressed="${cur === value}">${cur === value ? 'Training' : 'Train'}<small>${label}</small></button>`;
-  const trainFor = { melee: st === 'melee' ? trainBtn('aggressive', 'Offensive') : '', defence: trainBtn('defensive', 'Defensive'), ranged: st === 'ranged' ? trainBtn('offense', 'Offensive') : '', magic: st === 'magic' ? trainBtn('offense', 'Offensive') : '' };
+  const trainFor = { melee: st === 'melee' ? trainBtn('aggressive', 'Offensive') : '', defence: '', ranged: st === 'ranged' ? trainBtn('offense', 'Offensive') : '', magic: st === 'magic' ? trainBtn('offense', 'Offensive') : '' };
   const offStyle = k => st !== k ? `<em>${k === 'ranged' ? 'With a bow and arrows' : k === 'magic' ? 'With a staff and runes' : 'With a melee weapon'}</em>` : '';
   const does = {
     melee: `Hit chance and damage${st === 'melee' ? ` · max hit <b class="mono">${ps.max}</b>` : ''}${offStyle('melee')}`,
@@ -22552,9 +22566,9 @@ UI.V.combat = () => {
   /* Fighting style, always beside the fight: the weapon decides melee, ranged or magic; these buttons choose what your
      fights train. The same buttons also sit in the full fighter panel below. */
   const styleSk = { accurate: 'melee', aggressive: 'melee', defensive: 'defence', offense: st };
-  const styleBtns = (st === 'melee' ? ['aggressive', 'defensive'] : ['offense', 'defensive']).map(v => {
+  const styleBtns = (st === 'melee' ? ['aggressive'] : ['offense']).map(v => {
     const skill = styleSk[v], paired = v === 'defensive' && st !== 'melee';
-    const label = `Train ${D.SK[skill].name}`;
+    const label = D.SK[skill].name; /* one skill per weapon now: nothing to choose, so it reads as the skill, not an order */
     return `<button type="button" class="choice-button ss-btn ${cur === v ? 'on' : ''}" data-do="style" data-a="${st}" data-b="${v}" aria-pressed="${cur === v}" data-tip="text:${esc(paired ? label + ' and ' + D.SK[st].name : label)}">
       ${ico(skill)}<span class="ss-copy"><span class="ss-title">${esc(label)}</span><small>Lv <b class="mono" data-b="lvl:${skill}"></b>${paired ? ' · +' + D.SK[st].name : ''}</small>${v !== 'defensive' && DQ.catchUp && DQ.catchUp(skill) > 1 ? '<em class="ss-fast" data-tip="text:3× XP until it nears your best style">Catch-up XP</em>' : ''}<span class="bar ss-xp"><i data-b="xpbar:${skill}"></i></span></span></button>`;
   }).join('');
@@ -24857,9 +24871,9 @@ D.SKILL_GUIDE = {
   crafting: ['Leather, bows, staves, jewellery.', ['Ranged and Magic gear', 'Rings and amulets'], ['ranged', 'magic']],
   magic: ['Spells with a staff. Alchemy for coins.', ['Elements hit weaknesses', 'Uses Arcane runes'], []],
   melee: ['Swords, daggers, hammers.', ['Levels as you fight with them', 'Unlocks melee weapons'], []],
-  defence: ['Enemies miss more. Unlocks armour.', ['Levels in the Defensive stance'], []],
+  defence: ['Enemies miss more. Unlocks armour.', ['Grows with every blow you block', 'and every fight you come through'], []],
   ranged: ['Bows and arrows.', ['Levels as you fight with a bow', 'Uses arrows'], []],
-  hitpoints: ['Max health.', ['Levels as you deal damage', 'Food and resting restore it'], []],
+  hitpoints: ['Max health.', ['Grows each time a creature falls', 'Second wind at Health 20', 'Food and resting restore it'], []],
 };
 const guideHtml = sk => {
   const g = D.SKILL_GUIDE[sk]; if (!g) return '';
@@ -27352,7 +27366,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     ? task('Cook food for training', `Cook your ${fmt(DQ.have('raw_shrimp'))} raw shrimp before training.`, 'recipe', 'cook_shrimp')
     : task('Catch shrimp to cook', 'Catch and cook about 12 shrimp before training.', 'fish', 'shrimp');
   /* an idle beginner keeps the starting focus (Strength) forever; point at the skill that is falling behind */
-  if (DQ.combatLvl() < req && DQ.weaponStyle() === 'melee') {
+  if (false /* 4 Dec 2026: every fight trains Defence, so there is no focus to switch */ && DQ.combatLvl() < req && DQ.weaponStyle() === 'melee') {
     const sk = ['melee', 'defence'].map(k => [k, DQ.lvl(k)]).sort((a, b) => a[1] - b[1]), [low, lv] = sk[0], top = sk[sk.length - 1][1];
     const want = { melee: 'aggressive', defence: 'defensive' }[low];
     if (top - lv >= 3 && S().style.melee !== want) return step(`Train ${D.SK[low].name} for Grubnash`, `Combat ${DQ.combatLvl()} / ${req}. ${D.SK[low].name} ${lv} trails ${D.SK[sk[sk.length - 1][0]].name} ${top}: ${low === 'defence' ? 'more damage taken' : 'more misses, smaller hits'}. Switches focus and fights mudlings.`, 'journeytrain', want, 'mudling');
@@ -27391,7 +27405,7 @@ DQ.regionNext = () => {
   const train = detail => task(`Train for ${short}`, `${detail}${candidate ? ` Fight ${DQ.plural(candidate.name).toLowerCase()} to improve your current style.` : ''}`, 'fight', candidate?.id || b.id);
   if (DQ.combatLvl() < req) {
     const detail = `Combat ${DQ.combatLvl()} / ${req}.`;
-    if (candidate && DQ.weaponStyle() === 'melee') {
+    if (false /* 4 Dec 2026: no Train Defence focus */ && candidate && DQ.weaponStyle() === 'melee') {
       const routes = DQ.combatProgress().routes;
       const defence = routes.find(route => route.skill === 'defence');
       const melee = routes.find(route => route.skill === 'melee');
@@ -28972,10 +28986,11 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
     return `<button class="boss-foot ${bg && bg.tone ? 'tone-' + bg.tone : ''}" data-do="combatmore" data-a="boss">${DQ.monSprite(b, 32)}<span><small>Boss</small><b>${esc(b.boss.short || b.name)}</b></span><span class="bf-go">${esc(bg ? bg.t : '')}</span></button>`; };
   const trainPanel = strip => {
     const w = strip.querySelector('.ss-weapon'), btns = [...strip.querySelectorAll('.ss-btn')];
-    const hp = `<span class="ss-hp" data-tip="text:Health · levels with every fight">${ico('hitpoints')}<span>Health <b class="mono" data-b="lvl:hitpoints"></b><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span>`;
+    const hp = `<span class="ss-hp" data-tip="text:Health is how much you can take. It grows each time a creature falls${DQ.lvl('hitpoints') >= D.SECOND_WIND.lvl ? '; once a fight, Second wind rallies you to half health instead of retreating' : '; at Health ' + D.SECOND_WIND.lvl + ' you learn Second wind'}.">${ico('hitpoints')}<span>Health <b class="mono" data-b="lvl:hitpoints"></b><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span>`;
+    const df = `<span class="ss-hp ss-def" data-tip="text:Defence turns blows aside and lets you wear heavier armour. It grows with every blow you block and every fight you come through.">${ico('defence')}<span>Defence <b class="mono" data-b="lvl:defence"></b><span class="bar ss-xp"><i data-b="xpbar:defence"></i></span></span></span>`;
     const at = `<span class="ss-hp ss-atk" data-tip="text:Attack is your base hit: level ${DQ.attackLvl()} hits for up to ${DQ.attackLvl()} before your weapon. It rises with every fight, whatever you hold.">${ico('attack')}<span>Attack <b class="mono" data-b="attacklvl"></b><span class="bar ss-xp"><i data-b="attackbar"></i></span></span></span>`;
     const cl = `<button class="ss-cl" data-do="combatmore" data-a="skills" data-tip="text:Combat level breakdown">${ico('attack')}<span>Combat <b class="mono" data-b="combat"></b><small>Breakdown</small></span></button>`;
-    return `<section class="panel hud-train"><div class="kit-head"><span class="k">Fighting style</span>${w ? w.outerHTML : ''}</div><div class="style-strip" role="group" aria-label="Fighting style"><div class="cx-styles">${btns.map(b => b.outerHTML).join('')}</div><div class="cx-stats">${at}${hp}${cl}</div></div></section>`; };
+    return `<section class="panel hud-train"><div class="kit-head"><span class="k">Fighting style</span>${w ? w.outerHTML : ''}</div><div class="style-strip" role="group" aria-label="Fighting style"><div class="cx-styles">${btns.map(b => b.outerHTML).join('')}${cl}</div><div class="cx-stats cx-attrs">${at}${df}${hp}</div></div></section>`; };
   const addBar = () => {
     const dash = document.querySelector('#view .combat-dashboard'); if (!dash || dash.dataset.d) return;
     const live = dash.querySelector('.combat-live'), strip = live && live.querySelector('.style-strip'), arena = live && live.querySelector('.encounter-arena'), ctl = live && live.querySelector('.arena-ctl'), tg = dash.querySelector('.combat-targets');
@@ -37092,7 +37107,7 @@ Q.claimQuest=(qid,...args)=>{
 };
 /* Extra evidence events use actual successful work, and are repeatable when older content is already complete. */
 const qev0=Q.qev;
-Q.qev=(ev,key,n=1)=>{qev0(ev,key,n);if(ev!=='kill')return;const style=Q.weaponStyle();qev0('guildfight',style+':'+key,n);if(S().style[style]==='defensive')qev0('guildfight','defence:'+key,n);};
+Q.qev=(ev,key,n=1)=>{qev0(ev,key,n);if(ev!=='kill')return;const style=Q.weaponStyle();qev0('guildfight',style+':'+key,n);/* every fight trains Defence now (4 Dec 2026), so every win counts for its guild */qev0('guildfight','defence:'+key,n);};
 const eat0=Q.eat;
 Q.eat=(...args)=>{const hp=S().hp,result=eat0(...args),healed=Math.max(0,S().hp-hp);if(result&&healed)Q.qev('guildheal','food',healed);return result;};
 const brew0=Q.brew;
@@ -40745,7 +40760,7 @@ UI.focusPractice = (style, id) => {
 UI.V.melee = page('melee'); UI.V.ranged = page('ranged');
 UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : 'book'; UI.render(false); };
 /* ---------- the left menu: a Combat group above the skills ---------- */
-const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic'], ['defence', 'combat'], ['hitpoints', 'combat']];
+const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic']]; /* Defence and Health are attributes on the Combat page (4 Dec 2026) */
 const SHORT = { hitpoints: 'Health' };
 const tiles = () => { const cur = UI.view, ap = Q.act && Q.actSkill ? Q.actSkill() : null;
   return `<div class="cg-tiles" role="group" aria-label="Combat skills">${GROUP.map(([sk, pg]) => { const s = D.SK[sk], lv = Q.lvl(sk), lock = !Q.skillUnlocked(sk);
@@ -43470,7 +43485,7 @@ D.DEPTH = {
     st(99, 'Defence mastery', 'have', '+3% Defence XP.', { unl: 'Defence mastery' })],
   hitpoints: [
     st(10, 'Kill tallies', 'record', 'How many of each creature you have defeated, with the most-fought first.'),
-    st(20, 'Second Wind', 'have', 'A new ability.', { unl: 'Ability: Second Wind' }),
+    st(20, 'Second wind', 'have', 'Once a fight you rally to half health instead of retreating.', { unl: 'Second wind' }),
     st(30, 'Recovery between fights', 'have', 'Vigour III: +5% health regen.', { unl: 'Vigour III' }),
     st(40, 'Recovery IV', 'have', 'Vigour IV: +5% health regen.', { unl: 'Vigour IV' }),
     st(50, 'Recovery V', 'have', 'Vigour V: +5% health regen.', { unl: 'Vigour V' }),

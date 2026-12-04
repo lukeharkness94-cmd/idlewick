@@ -15,9 +15,9 @@ D.SKILL_GUIDE = {
   crafting: ['Leather, bows, staves, jewellery.', ['Ranged and Magic gear', 'Rings and amulets'], ['ranged', 'magic']],
   magic: ['Spells with a staff. Alchemy for coins.', ['Elements hit weaknesses', 'Uses Arcane runes'], []],
   melee: ['Swords, daggers, hammers.', ['Levels as you fight with them', 'Unlocks melee weapons'], []],
-  defence: ['Enemies miss more. Unlocks armour.', ['Levels in the Defensive stance'], []],
+  defence: ['Enemies miss more. Unlocks armour.', ['Grows with every blow you block', 'and every fight you come through'], []],
   ranged: ['Bows and arrows.', ['Levels as you fight with a bow', 'Uses arrows'], []],
-  hitpoints: ['Max health.', ['Levels as you deal damage', 'Food and resting restore it'], []],
+  hitpoints: ['Max health.', ['Grows each time a creature falls', 'Second wind at Health 20', 'Food and resting restore it'], []],
 };
 const guideHtml = sk => {
   const g = D.SKILL_GUIDE[sk]; if (!g) return '';

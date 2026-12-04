@@ -368,7 +368,7 @@ UI.V.combat = () => {
   /* Your fighter: combat level, weapon and every combat skill exactly once, each beside what it does for you now
      and the button that makes your fights train it. */
   const trainBtn = (value, label) => `<button type="button" class="choice-button ftr-train ${cur === value ? 'on' : ''}" data-do="style" data-a="${st}" data-b="${value}" aria-pressed="${cur === value}">${cur === value ? 'Training' : 'Train'}<small>${label}</small></button>`;
-  const trainFor = { melee: st === 'melee' ? trainBtn('aggressive', 'Offensive') : '', defence: trainBtn('defensive', 'Defensive'), ranged: st === 'ranged' ? trainBtn('offense', 'Offensive') : '', magic: st === 'magic' ? trainBtn('offense', 'Offensive') : '' };
+  const trainFor = { melee: st === 'melee' ? trainBtn('aggressive', 'Offensive') : '', defence: '', ranged: st === 'ranged' ? trainBtn('offense', 'Offensive') : '', magic: st === 'magic' ? trainBtn('offense', 'Offensive') : '' };
   const offStyle = k => st !== k ? `<em>${k === 'ranged' ? 'With a bow and arrows' : k === 'magic' ? 'With a staff and runes' : 'With a melee weapon'}</em>` : '';
   const does = {
     melee: `Hit chance and damage${st === 'melee' ? ` · max hit <b class="mono">${ps.max}</b>` : ''}${offStyle('melee')}`,
@@ -394,9 +394,9 @@ UI.V.combat = () => {
   /* Fighting style, always beside the fight: the weapon decides melee, ranged or magic; these buttons choose what your
      fights train. The same buttons also sit in the full fighter panel below. */
   const styleSk = { accurate: 'melee', aggressive: 'melee', defensive: 'defence', offense: st };
-  const styleBtns = (st === 'melee' ? ['aggressive', 'defensive'] : ['offense', 'defensive']).map(v => {
+  const styleBtns = (st === 'melee' ? ['aggressive'] : ['offense']).map(v => {
     const skill = styleSk[v], paired = v === 'defensive' && st !== 'melee';
-    const label = `Train ${D.SK[skill].name}`;
+    const label = D.SK[skill].name; /* one skill per weapon now: nothing to choose, so it reads as the skill, not an order */
     return `<button type="button" class="choice-button ss-btn ${cur === v ? 'on' : ''}" data-do="style" data-a="${st}" data-b="${v}" aria-pressed="${cur === v}" data-tip="text:${esc(paired ? label + ' and ' + D.SK[st].name : label)}">
       ${ico(skill)}<span class="ss-copy"><span class="ss-title">${esc(label)}</span><small>Lv <b class="mono" data-b="lvl:${skill}"></b>${paired ? ' · +' + D.SK[st].name : ''}</small>${v !== 'defensive' && DQ.catchUp && DQ.catchUp(skill) > 1 ? '<em class="ss-fast" data-tip="text:3× XP until it nears your best style">Catch-up XP</em>' : ''}<span class="bar ss-xp"><i data-b="xpbar:${skill}"></i></span></span></button>`;
   }).join('');

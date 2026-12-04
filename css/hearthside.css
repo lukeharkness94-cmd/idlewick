@@ -643,7 +643,7 @@ html.rail-tight #combatnav .cg-tile{padding:3px 5px 3px}
 .cw-hunt .cw-area-h small{color:var(--mute)}
 #view .chargrid:has(> .panel.empty:last-child){grid-template-columns:minmax(0,1fr)!important}
 /* short windows: the five combat skills as one row of icons with their levels (names in the tooltip and label) */
-html.rail-tight #combatnav .cg-tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:4px}
+html.rail-tight #combatnav .cg-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:4px}
 html.rail-tight #combatnav .cg-tile{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;padding:3px 0 2px;row-gap:1px}
 html.rail-tight #combatnav .cg-tile>img,html.rail-tight #combatnav .cg-tile>.skill-emblem{grid-row:auto;width:20px!important;height:20px!important}
 html.rail-tight #combatnav .cg-tile .cg-t b{display:none}

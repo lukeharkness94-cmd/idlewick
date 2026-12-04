@@ -608,3 +608,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   equal ("they're just visual differences") and moved magic to a spell slot any weapon can use, paid in runes per cast.
   Replaced: `D.STYLE_TUNE` per-style scales, "Gear bonuses read Accuracy and Power", bows needing arrows, staves
   needing runes, "no spell beats Aether Blast's 36". Creature health was rescaled to keep fight lengths and boss odds.
+- 4 Dec 2026: combat rework, step 2. Defence and Health became attributes that every fight trains; the Train Defence
+  stance, their rail tiles and the Second Wind ability (below 30% health: heal 30%) were removed. Second wind is now
+  automatic from Health 20 (rally to half health at the retreat floor, once a fight), as the owner accepted.

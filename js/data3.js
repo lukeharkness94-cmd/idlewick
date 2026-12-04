@@ -71,7 +71,7 @@ D.ABIL = [
   AB('power', 'Power Strike', 'strength', 'strength', 8, 'melee', 'Every 4th attack: 2× damage'),
   AB('bash', 'Shield Bash', 'shield', 'defence', 12, 'melee', 'Blocks a boss special · 8-attack cooldown · needs a shield', { needShield: true }),
   AB('brace', 'Brace', 'defence', 'defence', 20, null, 'Boss specials: −50% damage'),
-  AB('second', 'Second Wind', 'heart', 'hitpoints', 20, null, 'Below 30% health: heal 30%, once per fight'),
+  /* Second Wind left the ability list on 4 Dec 2026: from Health 20 it is automatic (engine.js, D.SECOND_WIND) */
   AB('execute', 'Executioner', 'attack', 'attack', 35, 'melee', '+50% damage to targets below 30% health'),
   AB('aimed', 'Aimed Shot', 'ranged', 'ranged', 4, 'ranged', 'Every 3rd shot: sure hit, 1.5× damage'),
   AB('pin', 'Pin Down', 'arrow_ammo', 'ranged', 18, 'ranged', 'On hit: target −25% accuracy for 2 attacks · grounds flyers'),
@@ -100,6 +100,7 @@ D.TECHNIQUES = [
 D.ABIL.forEach(a => { const sk = (D.SKILL_ALIAS && D.SKILL_ALIAS[a.skill]) || a.skill; ((D.UNL[sk] = D.UNL[sk] || {})[a.lvl] = D.UNL[sk][a.lvl] || []).push('Ability: ' + a.name); });
 D.TECHNIQUES.forEach(t => { ((D.UNL[t.skill] = D.UNL[t.skill] || {})[t.lvl] = D.UNL[t.skill][t.lvl] || []).push(`Technique: ${t.name} (${t.text})`); });
 D.AB = Object.fromEntries(D.ABIL.map(a => [a.id, a]));
+((D.UNL.hitpoints = D.UNL.hitpoints || {})[20] = D.UNL.hitpoints[20] || []).push('Second wind: once a fight you rally to half health instead of retreating');
 
 /* ---------- Boss mechanics: what each boss does and what beats it ---------- */
 D.BOSSMECH = {
@@ -229,6 +230,6 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    prepared one (its weakness, its counter ability, good food) about 95%, so the Before-boss checklist matters. Each
    main boss after Grubnash scales its health (hp) and its hits (hit); evidence: node scripts/sim-bosses.cjs and
    COUNTER=1 node scripts/sim-bosses.cjs (docs/combat-balance.md). Mini-bosses and towers are unchanged. */
-D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1,hit:1}};
+D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1.05,hit:1.06}};
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();

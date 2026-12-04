@@ -628,8 +628,8 @@ test('preparation advice covers ability slots and boss specials',()=>{
  S.town='ironpeak';S.towns.ironpeak={visited:true,boss:false};for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[44];S.hp=q.maxHp();S.inv.rune_sword=1;q.equipItem('rune_sword');S.abilities=[];
  let a=q.prepAdvice('frostmaw').find(x=>x.key==='abil');assert.ok(a&&/^Slot (Brace|Shield Bash)/.test(a.title),'empty slots: suggests answering the special first');
  S.abilities=['aimed'];a=q.prepAdvice('frostmaw').find(x=>x.key==='abil');assert.match(a.text,/Aimed Shot does nothing/);assert.equal(a.action,'abilswap');assert.equal(a.a,'aimed');
- S.abilities=['power','second','execute'];a=q.prepAdvice('frostmaw').find(x=>x.key==='abil');assert.ok(a&&/Swap in (Brace|Shield Bash)/.test(a.title),'full slots that ignore the special: suggests a swap');
- S.abilities=['brace','power','second'];assert.ok(!q.prepAdvice('frostmaw').some(x=>x.key==='abil'),'nothing to say when the special is answered');
+ S.xp.melee=D.XPF[70];/* Cleave stands in for Second Wind, which is automatic now (4 Dec 2026) */S.abilities=['power','cleave','execute'];a=q.prepAdvice('frostmaw').find(x=>x.key==='abil');assert.ok(a&&/Swap in (Brace|Shield Bash)/.test(a.title),'full slots that ignore the special: suggests a swap');
+ S.abilities=['brace','power','cleave'];assert.ok(!q.prepAdvice('frostmaw').some(x=>x.key==='abil'),'nothing to say when the special is answered');
 });
 test('Herbalism and Enchanting: a named first goal, honest materials, and advice only when it helps',()=>{
  const {q,load}=harness();load('skill_expansion_data');load('lore');load('hunting');load('bestiary');load('skill_expansion');const S=q.S,D=q.data;
@@ -910,8 +910,8 @@ test('combat balance review: empty ability slots fill for a fight, the final bos
   /* empty slots fill with abilities you have (Brace first), never replacing a choice; removing one turns it off */
   for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[30];q.fxDirty();
   S.abilities=[];const added=q.fillAbilities();assert.deepEqual(S.abilities,['brace','power']);assert.equal(added.length,2);
-  S.abilities=['second'];q.fillAbilities();assert.deepEqual(S.abilities,['second','brace'],'a chosen ability stays');
-  q.toggleAbility('second');assert.equal(S.settings.autoAbil,false);S.abilities=[];q.fillAbilities();assert.deepEqual(S.abilities,[],'removing an ability yourself turns auto-fill off');
+  S.abilities=['execute'];q.fillAbilities();assert.deepEqual(S.abilities,['execute','brace'],'a chosen ability stays');
+  q.toggleAbility('execute');assert.equal(S.settings.autoAbil,false);S.abilities=[];q.fillAbilities();assert.deepEqual(S.abilities,[],'removing an ability yourself turns auto-fill off');
   S.settings.autoAbil=true;S.abilities=[];
   /* the Hollow King: each of melee (crush), magic (aether) and ranged (pierce) has a weak phase and a phase it is not resisted in */
   const P=D.HOLLOW_PHASES;for(const t of ['crush','aether','pierce']){assert.ok(P.some(p=>p.weak.includes(t)),t+' has a weak phase');assert.ok(P.some(p=>!p.resist.includes(t)),t+' is not resisted in every phase');}
@@ -921,12 +921,29 @@ test('combat balance review: empty ability slots fill for a fight, the final bos
   S.inv.bronze_body=1;q.equipItem('bronze_body');S.inv.steel_body=1;S.hp=q.maxHp();const steelOk=q.canEquip('steel_body').ok;
   const adv=q.prepAdvice('goblin');if(steelOk)assert.ok(adv.some(a=>a.key==='upgrade'&&/steel/.test(a.title)),'advice: '+JSON.stringify(adv.map(a=>a.title)));
 });
+test('combat attributes: every fight trains Defence and Health, and Second wind is automatic from Health 20',()=>{
+  const {q}=harness();const D=q.data,S=q.S;
+  for(const k of ['melee','defence','hitpoints'])S.xp[k]=D.XPF[30];q.fxDirty();S.hp=q.maxHp();S.inv.shrimp=80;
+  const b={m:S.xp.melee,d:S.xp.defence,h:S.xp.hitpoints};
+  q.startAct('fight','chicken',{quiet:true});q.advanceTime(120000,120000,0);q.stopAct(true);
+  assert.ok(S.xp.melee>b.m&&S.xp.defence>b.d&&S.xp.hitpoints>b.h,'one fight raises the weapon skill, Defence and Health');
+  assert.ok(!D.AB.second,'Second Wind is no longer an ability to slot');
+  assert.equal(q.xpSplit('melee').map(x=>x[0]).join(),'melee');
+  /* no food, a hard foe: at the retreat floor the hero rallies to half health once, then retreats the second time */
+  S.inv={};S.hp=q.maxHp();S.town='ironpeak';S.towns.ironpeak={visited:true,boss:false};const r0=S.stats.rallies||0;
+  assert.ok(q.startAct('fight','troll',{quiet:true}),'the troll fight starts');for(let i=0;i<400&&q.act;i++)q.advanceTime(1000,1000,q.act?q.act.progress||0:0);
+  assert.equal((S.stats.rallies||0)-r0,1,'Second wind fires once in the fight');
+  /* below Health 20 there is no rally */
+  S.xp.hitpoints=D.XPF[19];q.fxDirty();S.hp=q.maxHp();S.recoveryLeft=0;const r1=S.stats.rallies||0;
+  if(q.startAct('fight','troll',{quiet:true}))for(let i=0;i<400&&q.act;i++)q.advanceTime(1000,1000,q.act?q.act.progress||0:0);
+  assert.equal((S.stats.rallies||0)-r1,0,'no Second wind before Health 20');
+});
 test('first-hour polish: combat XP stops at the creature\'s health, and a first boss victory ends the fight',()=>{
   const {q}=harness();const D=q.data,S=q.S;
   for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[60];q.fxDirty();S.hp=q.maxHp();S.inv.shrimp=50;
-  const m=D.MON.chicken,split=q.xpSplit('melee').reduce((n,[,per])=>n+per,0),before=S.xp.melee+S.xp.defence;
+  const m=D.MON.chicken,split=q.xpSplit('melee').reduce((n,[,per])=>n+per,0),before=S.xp.melee;/* 4 Dec 2026: Defence is paid by the fight itself now, so the cap is checked on the weapon's skill */
   q.startAct('fight','chicken',{quiet:true});const k0=S.stats.kill||0;q.advanceTime(120000,120000,0);const kills=(S.stats.kill||0)-k0;
-  const gained=S.xp.melee+S.xp.defence-before,cap=kills*m.hp*split*q.xpMult('melee')*1.05+1;
+  const gained=S.xp.melee-before,cap=kills*(m.hp0||m.hp)*split*q.xpMult('melee')*1.05+1;
   assert.ok(kills>0,'the hero fights');assert.ok(gained<=cap,`XP per kill is capped by the chicken's health: ${gained} <= ${cap}`);
   q.stopAct(true);
   /* Grubnash, first time: the fight stops after the victory instead of an instant rematch */

@@ -266,7 +266,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     ? task('Cook food for training', `Cook your ${fmt(DQ.have('raw_shrimp'))} raw shrimp before training.`, 'recipe', 'cook_shrimp')
     : task('Catch shrimp to cook', 'Catch and cook about 12 shrimp before training.', 'fish', 'shrimp');
   /* an idle beginner keeps the starting focus (Strength) forever; point at the skill that is falling behind */
-  if (DQ.combatLvl() < req && DQ.weaponStyle() === 'melee') {
+  if (false /* 4 Dec 2026: every fight trains Defence, so there is no focus to switch */ && DQ.combatLvl() < req && DQ.weaponStyle() === 'melee') {
     const sk = ['melee', 'defence'].map(k => [k, DQ.lvl(k)]).sort((a, b) => a[1] - b[1]), [low, lv] = sk[0], top = sk[sk.length - 1][1];
     const want = { melee: 'aggressive', defence: 'defensive' }[low];
     if (top - lv >= 3 && S().style.melee !== want) return step(`Train ${D.SK[low].name} for Grubnash`, `Combat ${DQ.combatLvl()} / ${req}. ${D.SK[low].name} ${lv} trails ${D.SK[sk[sk.length - 1][0]].name} ${top}: ${low === 'defence' ? 'more damage taken' : 'more misses, smaller hits'}. Switches focus and fights mudlings.`, 'journeytrain', want, 'mudling');
@@ -305,7 +305,7 @@ DQ.regionNext = () => {
   const train = detail => task(`Train for ${short}`, `${detail}${candidate ? ` Fight ${DQ.plural(candidate.name).toLowerCase()} to improve your current style.` : ''}`, 'fight', candidate?.id || b.id);
   if (DQ.combatLvl() < req) {
     const detail = `Combat ${DQ.combatLvl()} / ${req}.`;
-    if (candidate && DQ.weaponStyle() === 'melee') {
+    if (false /* 4 Dec 2026: no Train Defence focus */ && candidate && DQ.weaponStyle() === 'melee') {
       const routes = DQ.combatProgress().routes;
       const defence = routes.find(route => route.skill === 'defence');
       const melee = routes.find(route => route.skill === 'melee');

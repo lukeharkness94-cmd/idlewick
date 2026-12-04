@@ -48,7 +48,7 @@ const setup = (town, style, uniq, reqOf = uniq) => {
   if (style === 'melee') { const sh = pick(/_shield$/).sort((a, b) => D.ITEMS[b].b.def - D.ITEMS[a].b.def)[0]; if (sh) { S.inv[sh] = 1; q.equipItem(sh); } }
   const base = Object.assign({}, S.equip);
   if (uniq) { S.inv[uniq] = 1; const r = q.equipItem(uniq); if (r && r.ok === false) return { err: r.why }; }
-  S.abilities = (style === 'melee' ? ['power', 'brace', 'bash', 'second'] : style === 'ranged' ? ['brace', 'aimed', 'pin', 'kite'] : ['brace', 'ward', 'focus', 'second']).filter(a => q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
+  S.abilities = (style === 'melee' ? ['power', 'brace', 'bash', 'second'] : style === 'ranged' ? ['brace', 'aimed', 'pin', 'kite'] : ['brace', 'ward', 'focus', 'second']).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
   const f = D.FISH_IDS.filter(id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return !r || r.lvl <= L; }).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0]; S.inv[f] = 15; S.hp = q.maxHp(); q.fxDirty();
   return { boss, base, L };
 };
