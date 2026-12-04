@@ -76,7 +76,9 @@ const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && m.town === 
 const beaten = m => !!(S().minis && S().minis[m.id]) || (S().beast.kills[m.id] || 0) > 0;
 /* the battle forecast a challenge needs before Home offers it: 60%, except Saltmere's at 50% (owner, 26 Nov 2026: the
    Sword replay's forecast never reached 60% there and the route went 176 minutes without a reward) */
-D.CHALLENGE_FORECAST = { default: .6, saltmere: .5 };
+/* 4 Dec 2026 (owner, Muse's numbers): 35% everywhere, so a challenge can be tried, lost, learned from and prepared for
+   instead of waiting on a number */
+D.CHALLENGE_FORECAST = { default: .35 };
 const forecastOk = id => { try { const f = Q.bossForecast && Q.bossForecast(id), need = D.CHALLENGE_FORECAST[D.MON[id].town] ?? D.CHALLENGE_FORECAST.default; return f && f.winRate >= need; } catch (e) { return false; } };
 const challengeQuest = m => D.QUESTS.find(x => x.obj.some(o => o.ev === 'kill' && o.key === m.id));
 Q.regionalChallengeStep = () => {

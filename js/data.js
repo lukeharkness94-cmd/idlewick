@@ -59,37 +59,38 @@ const TIERS = D.TIERS = [
 ];
 
 /* Fish: id, name, colour, town, lvl, xp, ms, cookLvl, cookXp, heal, sell */
+/* heal climbs one a fish in Cooking order, never level with the fish below (owner, 4 Dec 2026: a strict ladder) */
 const FISH = [
   ['shrimp', 'Shrimp', '#f0a47c', 'willowbrook', 1, 10, 2000, 1, 30, 3, 4],
-  ['sardine', 'Sardine', '#b9c7d6', 'willowbrook', 5, 20, 2100, 5, 40, 4, 7],
-  ['herring', 'Herring', '#9fb4c8', 'willowbrook', 10, 30, 2200, 10, 50, 5, 10],
-  ['trout', 'Trout', '#c9ae7a', 'saltmere', 20, 50, 2400, 15, 70, 7, 16],
-  ['salmon', 'Salmon', '#ef8a6e', 'saltmere', 30, 70, 2600, 25, 90, 9, 30],
-  ['tuna', 'Tuna', '#7a98c8', 'saltmere', 35, 80, 2700, 30, 100, 10, 42],
-  ['lobster', 'Lobster', '#e0573f', 'ironpeak', 40, 90, 2800, 40, 120, 12, 65],
-  ['swordfish', 'Swordfish', '#8aa6bd', 'ironpeak', 50, 100, 3000, 45, 140, 14, 100],
-  ['monkfish', 'Monkfish', '#a99478', 'gloomfen', 62, 110, 3000, 62, 150, 16, 150],
-  ['shark', 'Shark', '#7f9fb8', 'emberfall', 76, 110, 3200, 80, 210, 20, 300],
-  ['anglerfish', 'Anglerfish', '#c8a85a', 'emberfall', 82, 125, 3400, 84, 230, 22, 420],
-  ['carp', 'Carp', '#d9a050', 'mossbarrow', 12, 25, 2200, 12, 55, 6, 12],
-  ['pike', 'Pike', '#8fae6a', 'mossbarrow', 16, 40, 2300, 16, 65, 6, 14],
-  ['skyfin', 'Skyfin', '#9fd8ff', 'skyreach', 88, 140, 3600, 90, 260, 24, 520],
+  ['sardine', 'Sardine', '#b9c7d6', 'willowbrook', 5, 20, 2100, 5, 40, 5, 7],
+  ['herring', 'Herring', '#9fb4c8', 'willowbrook', 10, 30, 2200, 10, 50, 7, 10],
+  ['trout', 'Trout', '#c9ae7a', 'saltmere', 20, 50, 2400, 15, 70, 9, 16],
+  ['salmon', 'Salmon', '#ef8a6e', 'saltmere', 30, 70, 2600, 25, 90, 13, 30],
+  ['tuna', 'Tuna', '#7a98c8', 'saltmere', 35, 80, 2700, 30, 100, 15, 42],
+  ['lobster', 'Lobster', '#e0573f', 'ironpeak', 40, 90, 2800, 40, 120, 17, 65],
+  ['swordfish', 'Swordfish', '#8aa6bd', 'ironpeak', 50, 100, 3000, 45, 140, 19, 100],
+  ['monkfish', 'Monkfish', '#a99478', 'gloomfen', 62, 110, 3000, 62, 150, 21, 150],
+  ['shark', 'Shark', '#7f9fb8', 'emberfall', 76, 110, 3200, 80, 210, 25, 300],
+  ['anglerfish', 'Anglerfish', '#c8a85a', 'emberfall', 82, 125, 3400, 84, 230, 26, 420],
+  ['carp', 'Carp', '#d9a050', 'mossbarrow', 12, 25, 2200, 12, 55, 8, 12],
+  ['pike', 'Pike', '#8fae6a', 'mossbarrow', 16, 40, 2300, 16, 65, 10, 14],
+  ['skyfin', 'Skyfin', '#9fd8ff', 'skyreach', 88, 140, 3600, 90, 260, 28, 520],
   /* Nov 2026 additions: fill the long stretches between catches; ordinary ones work from any town once discovered */
   ['minnow', 'Minnow', '#b8c4a8', 'willowbrook', 3, 14, 2000, 3, 34, 4, 4],
-  ['perch', 'Perch', '#a8b45a', 'willowbrook', 7, 24, 2150, 7, 44, 4, 6],
-  ['bream', 'Bream', '#c8b888', 'mossbarrow', 22, 55, 2450, 20, 75, 8, 16],
-  ['mackerel', 'Mackerel', '#4a8a9a', 'saltmere', 26, 62, 2500, 23, 82, 8, 19],
-  ['flounder', 'Flounder', '#9a8a64', 'saltmere', 33, 76, 2650, 28, 96, 10, 29],
-  ['catfish', 'Catfish', '#6a6a58', 'mossbarrow', 38, 86, 2750, 35, 110, 11, 42],
-  ['char', 'Arctic char', '#e8704a', 'ironpeak', 44, 94, 2900, 42, 128, 13, 64],
-  ['grayling', 'Grayling', '#9a9aac', 'ironpeak', 56, 105, 3000, 52, 145, 15, 96],
-  ['bogpuffer', 'Bog puffer', '#8a9a52', 'gloomfen', 66, 112, 3050, 66, 165, 17, 152],
-  ['bogray', 'Bog ray', '#6a7a64', 'gloomfen', 70, 115, 3100, 70, 180, 18, 184],
-  ['cinderfish', 'Cinderfish', '#d8603a', 'emberfall', 79, 118, 3300, 78, 215, 21, 272],
-  ['basaltjaw', 'Basaltjaw', '#5a5a64', 'emberfall', 86, 132, 3500, 86, 240, 23, 368],
-  ['stormray', 'Storm ray', '#7a9ac8', 'skyreach', 92, 150, 3700, 92, 270, 25, 480],
-  ['ghostfin', 'Ghostfin', '#d8e0f4', 'hollow', 98, 170, 3900, 97, 300, 27, 608],
-  ['voideel', 'Void eel', '#8a5ad8', 'hollow', 95, 160, 3800, 96, 290, 26, 560],
+  ['perch', 'Perch', '#a8b45a', 'willowbrook', 7, 24, 2150, 7, 44, 6, 6],
+  ['bream', 'Bream', '#c8b888', 'mossbarrow', 22, 55, 2450, 20, 75, 11, 16],
+  ['mackerel', 'Mackerel', '#4a8a9a', 'saltmere', 26, 62, 2500, 23, 82, 12, 19],
+  ['flounder', 'Flounder', '#9a8a64', 'saltmere', 33, 76, 2650, 28, 96, 14, 29],
+  ['catfish', 'Catfish', '#6a6a58', 'mossbarrow', 38, 86, 2750, 35, 110, 16, 42],
+  ['char', 'Arctic char', '#e8704a', 'ironpeak', 44, 94, 2900, 42, 128, 18, 64],
+  ['grayling', 'Grayling', '#9a9aac', 'ironpeak', 56, 105, 3000, 52, 145, 20, 96],
+  ['bogpuffer', 'Bog puffer', '#8a9a52', 'gloomfen', 66, 112, 3050, 66, 165, 22, 152],
+  ['bogray', 'Bog ray', '#6a7a64', 'gloomfen', 70, 115, 3100, 70, 180, 23, 184],
+  ['cinderfish', 'Cinderfish', '#d8603a', 'emberfall', 79, 118, 3300, 78, 215, 24, 272],
+  ['basaltjaw', 'Basaltjaw', '#5a5a64', 'emberfall', 86, 132, 3500, 86, 240, 27, 368],
+  ['stormray', 'Storm ray', '#7a9ac8', 'skyreach', 92, 150, 3700, 92, 270, 29, 480],
+  ['ghostfin', 'Ghostfin', '#d8e0f4', 'hollow', 98, 170, 3900, 97, 300, 31, 608],
+  ['voideel', 'Void eel', '#8a5ad8', 'hollow', 95, 160, 3800, 96, 290, 30, 560],
 ];
 const WOOD = [
   ['normal', 'Logs', 'Tree', '#a07a4f', 'willowbrook', 1, 18, 2200, 3],
@@ -210,7 +211,7 @@ mk('boar_tusk', { name: 'Boar tusk', ic: 'bone', col: '#efe2c4', val: 12, type: 
 mk('wolf_pelt', { name: 'Wolf pelt', ic: 'hide', col: '#9aa0a8', val: 15, type: 'resource' });
 mk('tusk_charm', { name: 'Tusk charm', ic: 'amulet', col: '#efe2c4', val: 900, type: 'gear', slot: 'amulet', b: { str: 4, def: 4 }, rare: 1 });
 mk('storm_feather', { name: 'Storm feather', ic: 'bit', col: '#bfe8ff', val: 60000, type: 'gear', slot: 'ring', b: { atk: 8, str: 8, def: 8, rng: 8, mag: 8 }, rare: 1 });
-mk('hollow_crown', { name: 'The Hollow Crown', ic: 'helm', col: '#b08aff', val: 120000, type: 'gear', slot: 'head', req: { defence: 70 }, b: { def: 40, atk: 10, str: 10, mag: 10, rng: 10 }, rare: 1 });
+mk('hollow_crown', { name: 'The Hollow Crown', ic: 'helm', col: '#b08aff', val: 120000, type: 'gear', slot: 'head', req: { defence: 70 }, b: { def: 26, atk: 10, str: 10, mag: 10, rng: 10 }, rare: 1 });
 
 /* Farming: crops (id, name, colour, lvl, grow seconds, yield, plant xp, harvest xp, sell, seed price) */
 D.CROPS = [
@@ -382,7 +383,7 @@ D.CHARMS.forEach(([ore, name, skill, kind, amt]) => {
 D.RECIPES.craft_pine_shield.in.wolf_pelt = 1; D.RECIPES.craft_wraithbark_shield.in.log_gloomwood = 2;
 
 /* Boss trophies */
-mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 14, str: 3 }, rare: 1 });
+mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 2, str: 3 }, rare: 1 });
 mk('barnacle_cutlass', { name: "Barnacle's cutlass", ic: 'sword', col: '#6fc7d8', val: 2400, type: 'gear', slot: 'weapon', style: 'melee', req: { attack: 22 }, b: { atk: 26, str: 24 }, rare: 1 });
 /* Captain Hrod's watch-lamp: kept from Ironpeak's closing quest (js/quest_story.js), a little under Frostmaw's pendant */
 mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1 });
@@ -511,10 +512,10 @@ Object.entries({
 const uq = (id, o) => mk(id, Object.assign({ type: 'gear', rare: 1 }, o));
 uq('leechfang', { name: 'Leechfang', ic: 'dagger', col: '#9a3a4a', val: 400, slot: 'weapon', wtype: 'dagger', style: 'melee', req: { attack: 12 }, b: { atk: 10, str: 5 }, unique: U('lifesteal', 'Leech', '20% lifesteal'), flavour: 'The wolves of Mossbarrow carry it off from careless travellers. It never quite stops being warm.' });
 uq('wyrdwood_bow', { name: 'Wyrdwood longbow', ic: 'bow', col: '#6a8a4a', val: 450, slot: 'weapon', style: 'ranged', req: { ranged: 14 }, b: { rng: 11 }, unique: U('marked', "Hunter's mark", 'First 3 shots each fight: sure hit, +50% damage'), flavour: 'Cut from a tree the scarecrows guard. It hums when it finds its mark.' });
-uq('thornback_buckler', { name: 'Thornback buckler', ic: 'shield', col: '#c87a5a', val: 500, slot: 'shield', req: { defence: 15 }, b: { def: 7 }, unique: U('thorns', 'Thorns', 'Reflects 35% of damage taken'), flavour: 'A rock crab shell, spines and all, strapped to a board.' });
+uq('thornback_buckler', { name: 'Thornback buckler', ic: 'shield', col: '#c87a5a', val: 500, slot: 'shield', req: { defence: 15 }, b: { def: 5 }, unique: U('thorns', 'Thorns', 'Reflects 35% of damage taken'), flavour: 'A rock crab shell, spines and all, strapped to a board.' });
 uq('vipers_kiss', { name: "Viper's kiss", ic: 'sword', col: '#5aa86a', val: 900, slot: 'weapon', wtype: 'sword', style: 'melee', req: { attack: 20 }, b: { atk: 13, str: 10 }, unique: U('poison', 'Venom', 'On hit: poison stack (max 3) · each deals 12% of max hit per enemy attack'), flavour: 'A coast-road bandit’s favourite. The groove along the blade is not decoration.' });
 uq('gale_sabre', { name: 'Gale sabre', ic: 'sword', col: '#8fd0e0', val: 1400, slot: 'weapon', wtype: 'sword', style: 'melee', req: { attack: 28 }, b: { atk: 20, str: 16 }, unique: U('twin', 'Twin cut', '20% chance: hit twice'), flavour: 'Pirates swear it was forged in a storm. It is certainly light enough.' });
-uq('wardens_greathelm', { name: "Warden's greathelm", ic: 'helm', col: '#7a8aa0', val: 1500, slot: 'head', req: { defence: 25 }, b: { def: 9 }, unique: U('bulwark', 'Bulwark', 'Boss specials: −35% damage'), flavour: 'Saltmere’s harbour wardens wore these on the sea wall. This one was given, not found.' });
+uq('wardens_greathelm', { name: "Warden's greathelm", ic: 'helm', col: '#7a8aa0', val: 1500, slot: 'head', req: { defence: 25 }, b: { def: 6 }, unique: U('bulwark', 'Bulwark', 'Boss specials: −35% damage'), flavour: 'Saltmere’s harbour wardens wore these on the sea wall. This one was given, not found.' });
 uq('smugglers_knot', { name: "Smuggler's knot", ic: 'ring', col: '#b89a5a', val: 1500, slot: 'ring', b: {}, unique: U('fortune', "Smuggler's luck", '+25% drop chance · +5% coins'), flavour: 'A ring of tarred rope. Mother Silt’s people will know you by it.' });
 uq('thunderclap_maul', { name: 'Thunderclap maul', ic: 'hammer', col: '#c8b860', val: 4000, slot: 'weapon', wtype: 'hammer', style: 'melee', req: { attack: 40 }, b: { atk: 24, str: 38 }, unique: U('stun', 'Thunderclap', '12% chance on hit: stun (enemy skips an attack)'), flavour: 'Trolls use it to crack ice. It cracks most things.' });
 uq('stormcaller_staff', { name: 'Stormcaller staff', ic: 'staff', col: '#9ab8ff', val: 3500, slot: 'weapon', style: 'magic', req: { magic: 30 }, b: { mag: 25 }, unique: U('arc', 'Arc', '20% chance: extra hit for half damage'), flavour: 'Raiders stole it from a weather-witch. The weather has not forgiven them.' });

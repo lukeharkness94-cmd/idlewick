@@ -1667,16 +1667,23 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 
 /* ---------- slot cells: lighter tan squares so the item art pops (reference a), framed by category (reference c) ---------- */
 :root[data-theme="dark"] :is(.slot,.eq,.need-tile,.ingredient,.qrv-tile){--c-frame:var(--slot-lo)}
-:root[data-theme="dark"] [data-cat="weapon"]{--c-frame:var(--cat-weapon)}
-:root[data-theme="dark"] [data-cat="armour"]{--c-frame:var(--cat-armour)}
-:root[data-theme="dark"] [data-cat="jewel"]{--c-frame:var(--cat-jewel)}
-:root[data-theme="dark"] [data-cat="tool"]{--c-frame:var(--cat-tool)}
-:root[data-theme="dark"] [data-cat="food"]{--c-frame:var(--cat-food)}
-:root[data-theme="dark"] [data-cat="potion"]{--c-frame:var(--cat-potion)}
-:root[data-theme="dark"] [data-cat="material"]{--c-frame:var(--cat-material)}
+:root[data-theme="dark"] [data-cat="weapon"]{--c-cat:var(--cat-weapon)}
+:root[data-theme="dark"] [data-cat="armour"]{--c-cat:var(--cat-armour)}
+:root[data-theme="dark"] [data-cat="jewel"]{--c-cat:var(--cat-jewel)}
+:root[data-theme="dark"] [data-cat="tool"]{--c-cat:var(--cat-tool)}
+:root[data-theme="dark"] [data-cat="food"]{--c-cat:var(--cat-food)}
+:root[data-theme="dark"] [data-cat="potion"]{--c-cat:var(--cat-potion)}
+:root[data-theme="dark"] [data-cat="material"]{--c-cat:var(--cat-material)}
+/* the frame is the item's rarity (owner, 4 Dec): none for common, then green, blue, purple, yellow, and a glow for mythical */
+:root{--rar-uncommon:#4fae6a;--rar-rare:#4f8fe8;--rar-elite:#a866e0;--rar-legendary:#f2c838;--rar-mythical:#ffe9a0}
+:root[data-theme="dark"] [data-rar="uncommon"]{--c-frame:var(--rar-uncommon);--c-frame-w:3px}
+:root[data-theme="dark"] [data-rar="rare"]{--c-frame:var(--rar-rare);--c-frame-w:3px}
+:root[data-theme="dark"] [data-rar="elite"]{--c-frame:var(--rar-elite);--c-frame-w:3px}
+:root[data-theme="dark"] [data-rar="legendary"]{--c-frame:var(--rar-legendary);--c-frame-w:3px}
+:root[data-theme="dark"] [data-rar="mythical"]{--c-frame:var(--rar-mythical);--c-frame-w:3px;filter:drop-shadow(0 0 5px #ffd95e) drop-shadow(0 0 2px #fff3c4)}
 :root[data-theme="dark"] :is(button.slot,button.eq){background-color:var(--slot)!important;color:var(--slot-ink);
-  --act-lift:0 0 0 2px var(--px-rim),inset 0 0 0 2px var(--c-frame),inset 0 4px 0 var(--slot-hi),inset 0 -5px 0 var(--slot-lo),0 3px 0 2px rgba(0,0,0,.3);
-  --act-lift-hi:0 0 0 2px var(--px-rim),inset 0 0 0 2px var(--c-frame),inset 0 4px 0 #e2bf8e,inset 0 -5px 0 var(--slot-lo),0 4px 0 2px rgba(0,0,0,.3)}
+  --act-lift:0 0 0 2px var(--px-rim),inset 0 0 0 var(--c-frame-w,2px) var(--c-frame),inset 0 4px 0 var(--slot-hi),inset 0 -5px 0 var(--slot-lo),0 3px 0 2px rgba(0,0,0,.3);
+  --act-lift-hi:0 0 0 2px var(--px-rim),inset 0 0 0 var(--c-frame-w,2px) var(--c-frame),inset 0 4px 0 #e2bf8e,inset 0 -5px 0 var(--slot-lo),0 4px 0 2px rgba(0,0,0,.3)}
 /* labels on a tan cell are dark ink; the count in the corner sits on a small dark plate */
 :root[data-theme="dark"] :is(button.slot,button.eq) small{color:var(--slot-ink)!important}
 :root[data-theme="dark"] :is(button.slot,button.eq)>:is(b.mono,.n){color:#fbf1d6!important;background:rgba(24,14,6,.74);padding:0 3px;border-radius:2px;line-height:1.15;text-shadow:none!important;top:4px;left:4px}

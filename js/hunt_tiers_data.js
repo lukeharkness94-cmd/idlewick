@@ -38,8 +38,8 @@ const recipe = r => { r.t = r.t || 2400; D.RECIPES[r.id] = r; (D.RLIST[r.skill] 
 D.HUNT_MEATS = [
   ['raw_chicken', 'Raw chicken', '#f0c8b0', 2, 'roast_chicken', 'Roast chicken', 2, 32, 3],
   ['raw_rabbit', 'Raw rabbit', '#d89a8a', 2, 'roast_rabbit', 'Roast rabbit', 4, 38, 4],
-  ['raw_gamebird', 'Raw game bird', '#c88070', 4, 'roast_gamebird', 'Roast game bird', 9, 48, 5],
-  ['raw_duck', 'Raw duck', '#c8786a', 5, 'roast_duck', 'Roast duck', 13, 58, 6],
+  ['raw_gamebird', 'Raw game bird', '#c88070', 4, 'roast_gamebird', 'Roast game bird', 9, 48, 6],
+  ['raw_duck', 'Raw duck', '#c8786a', 5, 'roast_duck', 'Roast duck', 13, 58, 7],
   ['raw_goose', 'Raw goose', '#d48a78', 8, 'roast_goose', 'Roast goose', 19, 72, 8],
   ['raw_boar', 'Raw boar', '#c86a6a', 10, 'roast_boar', 'Roast boar', 24, 88, 9],
   ['raw_mutton', 'Raw mutton', '#c85a5a', 12, 'mutton_chop', 'Mutton chop', 29, 98, 10],

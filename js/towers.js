@@ -18,14 +18,14 @@ const TOWER_LEGEND = {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const U = (key, name, text) => ({ key, name, text });
 const prize = (id, o) => { D.ITEMS[id] = Object.assign({ id, type: 'gear', rare: 1, tower: 1, val: 0, keepsake: true }, o); };
-prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 6 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance · +5% coins'), flavour: 'Bent tin and a great deal of confidence.' });
+prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 2 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance · +5% coins'), flavour: 'Bent tin and a great deal of confidence.' });
 prize('greenwood_blade', { name: 'Greenwood greatsword', ic: 'sword', col: '#5aa86a', slot: 'weapon', wtype: 'sword', style: 'melee', req: { melee: 20 }, b: { atk: 24, str: 22 }, unique: U('lifesteal', 'Sap', '20% lifesteal'), flavour: 'It is still growing.' });
 prize('lamplight_staff', { name: 'Lamplight staff', ic: 'staff', col: '#f0d880', slot: 'weapon', wtype: 'staff', style: 'magic', req: { magic: 22 }, b: { mag: 30 }, unique: U('arc', 'Beam', '20% chance: extra hit for half damage'), flavour: 'The lamp at its head has never needed oil.' });
-prize('rimebeards_bulwark', { name: 'Rimebeard’s bulwark', ic: 'shield', col: '#a8d0e8', slot: 'shield', req: { defence: 40 }, b: { def: 28 }, unique: U('thorns', 'Frostbite', 'Reflects 35% of damage taken'), flavour: 'Cold enough to stick to.' });
+prize('rimebeards_bulwark', { name: 'Rimebeard’s bulwark', ic: 'shield', col: '#a8d0e8', slot: 'shield', req: { defence: 40 }, b: { def: 20 }, unique: U('thorns', 'Frostbite', 'Reflects 35% of damage taken'), flavour: 'Cold enough to stick to.' });
 prize('abbots_censer', { name: 'Abbot’s censer', ic: 'amulet', col: '#8ab8a0', slot: 'amulet', b: { def: 8, mag: 8 }, unique: U('slow', 'Incense', 'Enemies attack 15% slower'), flavour: 'The smoke goes down, not up.' });
 prize('ashkas_hammer', { name: 'Ashka’s hammer', ic: 'hammer', col: '#f08a3a', slot: 'weapon', wtype: 'hammer', style: 'melee', req: { melee: 50 }, b: { atk: 44, str: 64 }, unique: U('stun', 'Ringing blow', '12% chance on hit: stun (enemy skips an attack)'), flavour: 'She made everything else with it first.' });
 prize('windcaller_bow', { name: 'Windcaller bow', ic: 'bow', col: '#bfe8ff', slot: 'weapon', style: 'ranged', req: { ranged: 55 }, b: { rng: 92 }, unique: U('marked', 'First wind', 'First 3 shots each fight: sure hit, +50% damage'), flavour: 'Strung with a note from the great bell.' });
-prize('shadow_mantle', { name: 'Shadow mantle', ic: 'body', col: '#6a5a9a', slot: 'body', req: { defence: 60 }, b: { def: 62 }, unique: U('laststand', 'Borrowed time', 'Survive one fatal blow per fight on 1 health'), flavour: 'It fits better than it should.' });
+prize('shadow_mantle', { name: 'Shadow mantle', ic: 'body', col: '#6a5a9a', slot: 'body', req: { defence: 60 }, b: { def: 59 }, unique: U('laststand', 'Borrowed time', 'Survive one fatal blow per fight on 1 health'), flavour: 'It fits better than it should.' });
 /* town, the tower, its boss, the prize, a colour for the boss and its special */
 D.TOWERS = {
   willowbrook: { name: 'The Old Granary', boss: ['tw_squeak', 'Old Squeak, King of Rats', '#9a8a70', 'Swarm'], prize: 'squeaks_crown', up: 3 },

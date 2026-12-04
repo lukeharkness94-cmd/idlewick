@@ -11,7 +11,7 @@
      record     personal bests per spot (S.depth.best)
      commission one order at a time from a townsperson you have met: deliver what the skill makes, or, for fighting
                 styles, a bounty counted from your kills; paid atomically
-     legend     one legendary find per skill: the right method plus the spot's own weather or hour, 1 in 5,000
+     legend     one legendary find per skill: the right method plus the spot's own weather or hour, 1 in 2,000 and certain by 2,500 tries (4 Dec 2026; it was 1 in 5,000 with no count)
      byproduct  spots from about level 50 sometimes give resin, sap, fish oil, ore dust or sinew, each with a recipe
      own        the 99 capstone: your own spot, rare finds x2 and +10% double there
    Every gathering spot, hunting animal, crop, voyage and survey also hides its own rare thing (about 1 in 2,000), a
@@ -177,7 +177,7 @@ D.DEPTH = {
     st(60, 'Fish oil', 'byproduct', 'Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait.'),
     st(70, 'Commissions', 'commission', 'A townsperson you know orders fish. Deliver for coins and Fishing XP.'),
     st(80, 'Harpoon', 'method', 'Harpoon: −20% speed, +25% XP, rare finds ×2.', 'harpoon'),
-    st(90, 'Legendary fish', 'legend', 'With the harpoon, at a spot in its own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Legendary fish', 'legend', 'With the harpoon, at a spot in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your named spot', 'own', 'Make one spot yours: rare finds ×2 and +10% double catch there.')],
   woodcutting: [
     st(10, 'Log grades', 'quality', 'Logs come fine (8%, one extra) or prize (1.5%, two extra and some XP). Sound and flawless logs are kept apart and make better pieces.'),
@@ -188,7 +188,7 @@ D.DEPTH = {
     st(60, 'Weather and windfall', 'cond', 'Each tree cuts cleanest in one weather or at one hour: +15% double logs and rare finds ×3 then.'),
     st(70, 'Commissions', 'commission', 'Orders for logs from people you know.'),
     st(80, 'Old-growth felling', 'method', 'Old-growth felling: −20% speed, +20% XP, rare finds ×2. Your best tree has an ancient one: every swing there notches it, and felling it after a few hours’ work gives a big haul, an heirloom the first time, and a bigger one grows back.', 'oldgrowth', SYS('ancient', 'an ancient tree to fell over many swings', true)),
-    st(90, 'Heartwood', 'legend', 'Felling old growth in a tree’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Heartwood', 'legend', 'Felling old growth in a tree’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own grove', 'own', 'Make one tree yours: rare finds ×2 and +10% double logs there.')],
   mining: [
     st(10, 'Ore purity', 'quality', 'Ore comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Pure and flawless ore is kept apart and makes better bars and pieces.'),
@@ -199,7 +199,7 @@ D.DEPTH = {
     st(60, 'Blasting', 'method', 'Blasting: −5% speed, +12% double ore, −20% XP, rare finds ×0.5.', 'blasting'),
     st(70, 'Commissions', 'commission', 'Orders for ore from people you know.'),
     st(80, 'Ore dust', 'byproduct', 'Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. Your best rock has a deep shaft under it: every swing there digs it deeper, and breaking through after a few hours’ work gives a big haul, an heirloom the first time, and a deeper one opens.', null, SYS('shaft', 'a deep shaft to dig over many swings', true)),
-    st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own mine', 'own', 'Make one rock yours: rare finds ×2 and +10% double ore there.')],
   thieving: [
     st(10, 'Read the mark', 'signature', 'Marks grow wary as you lift. At level 10 you can read their exact alertness on the target’s indicator.', { id: 'alertness', line: 'see exact alertness when choosing a mark' }),
@@ -210,7 +210,7 @@ D.DEPTH = {
     st(60, 'Distractions', 'method', 'Distraction: +15% speed, −15% XP, rare finds ×0.7.', 'distraction'),
     st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP. Heists: plan a job on a town, case it with lifts there, gather the kit, then run it on one roll you can see; a big haul if it works, a wanted poster if not.', null, SYS('heist', 'plan and run a heist')),
     st(80, 'Disguises', 'method', 'Disguises: −15% speed, +20% XP, rare finds ×1.8.', 'disguise'),
-    st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: rare finds ×2 and +10% chance of the coins twice there.')],
   farming: [
     st(10, 'Build richer soil', 'signature', 'Compost can enrich a plot up to three times instead of once. Rich soil gives extra crops at harvest.', { id: 'soil', line: 'build up to three layers of compost on a plot' }),
@@ -221,7 +221,7 @@ D.DEPTH = {
     st(60, 'Show records', 'record', 'Your fine and prize harvests are kept per crop. Your animals raise young that carry the line on, with a trait passed down the generations.', null, SYS('lines', 'animals raise young with traits')),
     st(70, 'Market orders', 'commission', 'Orders for crops from people you know.'),
     st(80, 'Glass cloches', 'method', 'Glass cloches: crops grow 15% faster, −15% XP, rare finds ×0.6.', 'cloches'),
-    st(90, 'Heirloom seeds', 'legend', 'With crop rotation, harvesting a crop in its own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Heirloom seeds', 'legend', 'With crop rotation, harvesting a crop in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Prize show', 'own', 'Pick your show crop: rare finds ×2 and +10% double harvest from it.')],
   hunting: [
     st(10, 'Trail freshness', 'method', 'Fresh trail: +12% speed, −10% XP. Old trail: −12% speed, +8% double drops, rare finds ×1.3.', ['fresh', 'old']),
@@ -231,7 +231,7 @@ D.DEPTH = {
     st(50, 'Herds', 'event', 'A herd passes: double drops for a few catches and a small gift.'),
     st(60, 'Sinew', 'byproduct', 'Animals from level 50: 5% a catch for sinew, which Crafting twists into string.'),
     st(70, 'Commissions', 'commission', 'Orders for meat, hides and the like from people you know.'),
-    st(80, 'Legendary animals', 'legend', 'From a blind, at an animal’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(80, 'Legendary animals', 'legend', 'From a blind, at an animal’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Trophy hall', 'record', 'Your fine and prize catches are kept per animal.'),
     st(99, 'Master hunter', 'own', 'Pick one animal: rare finds ×2 and +10% double drops when you hunt it.')],
   cooking: [
@@ -243,7 +243,7 @@ D.DEPTH = {
     st(60, 'Feast days', 'event', 'A rush of orders: double dishes for a few batches and a small gift.'),
     st(70, 'Inn orders', 'commission', 'Orders for dishes from people you know.'),
     st(80, 'Perfect dishes', 'record', 'Your masterworks are kept per dish.'),
-    st(90, 'Letter recipes', 'legend', 'Slow simmering a dish in its own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Letter recipes', 'legend', 'Slow simmering a dish in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own dish', 'own', 'Pick your dish: masterworks ×2 and +10% double dishes when you cook it.')],
   smithing: [
     st(10, 'Quality grades', 'quality', '1% of pieces are masterworks: one extra.'),
@@ -254,7 +254,7 @@ D.DEPTH = {
     st(60, 'Commissions', 'commission', 'Orders for bars and pieces from people you know.'),
     st(70, 'A roaring forge', 'event', 'The fire runs hot: double pieces for a few heats and a small gift.'),
     st(80, 'Oil quench', 'method', 'Oil quench: +6% double, −15% XP, masterworks ×1.2.', 'quench'),
-    st(90, 'A legendary piece', 'legend', 'Careful tempering at a piece’s own hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'A legendary piece', 'legend', 'Careful tempering at a piece’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your legendary forge', 'own', 'Pick your piece: masterworks ×2 and +10% double when you make it.')],
   crafting: [
     st(10, 'Careful stitching', 'method', 'Careful stitching: −12% speed, +10% XP, masterworks ×2.', 'careful'),
@@ -265,7 +265,7 @@ D.DEPTH = {
     st(60, 'Commissions', 'commission', 'Orders for what you make, from people you know.'),
     st(70, 'A run of ideas', 'event', 'Everything goes right for a while: double pieces for a few and a small gift.'),
     st(80, 'Masterwork records', 'record', 'Your masterworks are kept per piece.'),
-    st(90, 'Relic restoring', 'legend', 'Careful stitching in a piece’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Relic restoring', 'legend', 'Careful stitching in a piece’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your mark', 'own', 'Pick your piece: masterworks ×2 and +10% double when you make it.')],
   carpentry: [
     st(10, 'Seasoned wood', 'method', 'Seasoned wood: −15% speed, +10% XP, masterworks ×2.', 'seasoned'),
@@ -276,7 +276,7 @@ D.DEPTH = {
     st(60, 'Shipwright orders', 'commission', 'Orders for planks from people you know.'),
     st(70, 'Jigs and templates', 'method', 'Jigs and templates: −6% speed, +6% double, −10% XP.', 'jigs'),
     st(80, 'A seasoned stack', 'event', 'A stack of perfect timber: double for a few jobs and a small gift.'),
-    st(90, 'A figurehead', 'legend', 'Working seasoned wood in a job’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'A figurehead', 'legend', 'Working seasoned wood in a job’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Flagship', 'own', 'Pick your job: masterworks ×2 and +10% double when you make it.')],
   herbalism: [
     st(10, 'Cold steep', 'method', 'Cold steep: −15% speed, +10% XP, masterworks ×2.', 'cold'),
@@ -287,7 +287,7 @@ D.DEPTH = {
     st(60, 'Apothecary orders', 'commission', 'Orders for brews from people you know.'),
     st(70, 'Moon and storm herbs', 'event', 'A dew-heavy morning: double brews for a few batches and a small gift.'),
     st(80, 'Elixir records', 'record', 'Your masterworks are kept per brew.'),
-    st(90, 'Panacea', 'legend', 'Cold steeping a blend in its own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Panacea', 'legend', 'Cold steeping a blend in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your remedy', 'own', 'Pick your brew: masterworks ×2 and +10% double when you make it.')],
   enchanting: [
     st(10, 'Rune grades', 'quality', '1% of batches are masterworks: one extra.'),
@@ -297,7 +297,7 @@ D.DEPTH = {
     st(50, 'Rune burning', 'method', 'Rune burning: +15% speed, −15% XP, masterworks ×0.5.', 'runeburn'),
     st(60, 'Commissions', 'commission', 'Orders for runes and infusions from people you know.'),
     st(70, 'A humming rune', 'event', 'The stone hums: double for a few workings and a small gift.'),
-    st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Starmetal infusions', 'have', 'Starmetal gear, one piece a level from 90.', { unl: 'Starmetal dagger' }),
     st(99, 'Your sigil', 'own', 'Pick your working: masterworks ×2 and +10% double when you make it.')],
   research: [
@@ -320,7 +320,7 @@ D.DEPTH = {
     st(60, 'Trade contracts', 'commission', 'Orders for cargo from people you know.'),
     st(70, 'Deep-sea trawl', 'method', 'Deep-sea trawl: +8% double loot, −15% XP, rare finds ×0.8.', 'trawl'),
     st(80, 'Sail by the stars', 'method', 'Sail by the stars: −15% speed, +10% XP, rare finds ×2.5.', 'stars'),
-    st(90, 'Ghost ship', 'legend', 'Sailing by the stars in an island’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Ghost ship', 'legend', 'Sailing by the stars in an island’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your flagship', 'own', 'Pick your island: rare finds ×2 and +10% double loot there.')],
   exploration: [
     st(10, 'Surveys by weather', 'cond', 'Each region reads best in one weather or at one hour: +15% double finds and rare finds ×3 then.'),
@@ -331,7 +331,7 @@ D.DEPTH = {
     st(60, 'Scholars’ expeditions', 'commission', 'Orders for what your surveys turn up, from people you know.'),
     st(70, 'Lost places', 'event', 'You stumble on a lost place: double finds for a few walks and a small gift.'),
     st(80, 'Cartographer’s walk', 'method', 'Cartographer’s walk: −10% speed, +15% XP, rare finds ×1.5.', 'carto'),
-    st(90, 'Legend sites', 'legend', 'Digging in a region’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Legend sites', 'legend', 'Digging in a region’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your name on the map', 'own', 'Pick your region: rare finds ×2 and +10% double finds there.')],
   beastmastery: [
     st(10, 'Training choices', 'method', 'Gentle training: −15% speed, +15% XP on training and captures.', 'gentle'),
@@ -500,7 +500,7 @@ for (const [sk, c] of Object.entries(CFG)) if (c.legend) { const L = c.legend;
   D.DEPTH_RARE[L.id] = { item: L.id, spot: null, skill: sk, legend: true }; }
 if (D.ITEM_CAT) D.ITEM_CAT.curio = 'jewel';
 DQ.depthRareOf = key => rareOfKey[key] || null;
-D.DEPTH_RARE_CHANCE = 1 / 2000; D.DEPTH_LEGEND_CHANCE = 1 / 5000;
+D.DEPTH_RARE_CHANCE = 1 / 2000; D.DEPTH_LEGEND_CHANCE = 1 / 2000; D.DEPTH_LEGEND_GUARANTEE = 2500;   /* owner, 4 Dec 2026: the older legends as easy as the seven new ones */
 D.DEPTH_FINE = .08; D.DEPTH_PRIZE = .015; D.DEPTH_MASTER = .01; D.DEPTH_BY = .05; D.DEPTH_EVENT = 1 / 400; D.DEPTH_EVENT_LEN = 6;
 
 /* ---------- the chosen method and the bonuses at a spot ---------- */
@@ -659,9 +659,14 @@ const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(i
 DQ.depthFoundRare = foundRare;
 const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !reached(sk, 'legend')) return; const z = Z(); if (z.found[L.id]) return;
   if (DQ.depthMethod(sk).id !== L.method || !condOn(key)) return;
-  if (!DQ.legendEarned?.(sk) && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
+  /* every try that could find it is counted, and the count's end hands it over */
+  const lc = z.legendCount && typeof z.legendCount === 'object' && !Array.isArray(z.legendCount) ? z.legendCount : (z.legendCount = {});
+  const tries = lc[L.id] = Math.min(D.DEPTH_LEGEND_GUARANTEE, (Number(lc[L.id]) || 0) + 1);
+  if (!DQ.legendEarned?.(sk) && tries < D.DEPTH_LEGEND_GUARANTEE && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
+  delete lc[L.id];
   give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
   note({ key: 'depthlegend:' + sk, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
+DQ.depthLegendTries = sk => { const L = (CFG[sk] || {}).legend, c = Z().legendCount; return (L && c && Number(c[L.id])) || 0; };
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
 /* ---------- engine hooks that live outside the activity loop ---------- */
@@ -868,7 +873,7 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
     bits.push(`<span class="dp-chip dp-alert ${v >= 6 ? 'hot' : ''}" data-dpk="alert" data-tip="text:${esc(`${v < .5 ? 'Not watching you.' : v >= 6 ? 'Watching you closely: you will be caught more often.' : 'Getting wary of you.'} Picking someone else lets this one calm down.`)}">${condImg('eye')}${reached('thieving', 'signature') ? `<b>${Math.ceil(v)}/10</b>` : ''}<span class="dp-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`); }
   if (recordsOn(sk) && b && (b.fine || b.prize || b.master || b.done)) bits.push(`<span class="dp-chip dp-rec" data-dpk="record" data-tip="text:${esc(maker ? `${b.master || 0} masterworks here` : key.startsWith('study:') ? `Finished ${b.done || 0} times` : `${b.fine || 0} ${gw1} and ${b.prize || 0} ${gw2} here`)}${b.first ? esc(` · first ${dateTxt(b.first)}`) : ''}">${ico('trophy')}<span>${maker ? `${fmt(b.master || 0)} masterwork${b.master === 1 ? '' : 's'}` : key.startsWith('study:') ? `${fmt(b.done || 0)} done` : `${fmt(b.fine || 0)} ${esc(gw1)}, ${fmt(b.prize || 0)} ${esc(gw2)}`}</span></span>`);
   const L = (CFG[sk] || {}).legend; if (L && reached(sk, 'legend') && (SPOT[key] || maker)) { const got = !!z.found[L.id], ok = DQ.depthLegendOk(sk, key), m = methodsOf(sk).find(x => x.id === L.method);
-    bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, at the right weather or hour.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend</b></span>`); }
+    bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, at the right weather or hour. ${DQ.depthLegendTries(sk).toLocaleString('en-GB')} of ${D.DEPTH_LEGEND_GUARANTEE.toLocaleString('en-GB')} tries; the last one is certain.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend${got ? '' : ` ${DQ.depthLegendTries(sk).toLocaleString('en-GB')}/${D.DEPTH_LEGEND_GUARANTEE.toLocaleString('en-GB')}`}</b></span>`); }
   const by = (CFG[sk] || {}).by; if (by && reached(sk, 'byproduct') && byproductSpot(SPOT[key])) bits.push(`<span class="dp-chip dp-by" data-dpk="by" data-tip="text:Sometimes you also get ${esc(by.map(id => nm(id).toLowerCase()).join(' or '))} here">${by.map(id => itemPic(id)).join('')}</span>`);
   return bits.join(''); };
 /* the next mechanic within reach, as a dim slot (methods have theirs in the method row) */

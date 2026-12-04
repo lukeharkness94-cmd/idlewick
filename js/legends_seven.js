@@ -27,7 +27,7 @@ for (const x of D.LEGENDS7) {
 const Z = () => { const z = DQ.depthState(); if (!z.legendCount || typeof z.legendCount !== 'object' || Array.isArray(z.legendCount)) z.legendCount = {}; return z; };
 (DQ.saveChecks = DQ.saveChecks || []).push(st => { const z = st.depth; if (!z || typeof z !== 'object') return; const c = z.legendCount;
   if (!c || typeof c !== 'object' || Array.isArray(c)) { z.legendCount = {}; return; }
-  for (const k of Object.keys(c)) { const x = D.LEGENDS7.find(y => y.id === k); if (!x) delete c[k]; else c[k] = Math.max(0, Math.min(D.LEGEND7.pity, Math.floor(Number(c[k]) || 0))); } });
+  for (const k of Object.keys(c)) { const x = D.LEGENDS7.find(y => y.id === k), old = !x && D.DEPTH_RARE && D.DEPTH_RARE[k] && D.DEPTH_RARE[k].legend; /* the older legends count their tries here too */ if (!x && !old) delete c[k]; else c[k] = Math.max(0, Math.min(x ? D.LEGEND7.pity : D.DEPTH_LEGEND_GUARANTEE || 2500, Math.floor(Number(c[k]) || 0))); } });
 const open = x => x.skills.every(sk => D.SK[sk] && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && DQ.lvl(sk) >= D.LEGEND7.lvl);
 DQ.legend7Open = key => !!BY[key] && open(BY[key]);
 DQ.legend7Found = key => !!BY[key] && !!Z().found[BY[key].id];
