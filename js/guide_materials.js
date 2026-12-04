@@ -36,7 +36,7 @@ const topics = () => { const t = [];
   /* Beastmastery captures (beast_capture.js): the mythical beasts, by Beastmastery level; one is named once you have
      tried to catch it */
   if (Q.KIND_EXT.capture && D.MYTHS && Q.skillUnlocked('beastmastery')) t.push({ id: 'capture', group: 'Gathering', name: 'Captures', ic: 'beastmastery', items: () => [...D.MYTHS].sort((a, b) => a.bl - b.bl).map(m => { const seen = Q.mythSeen ? Q.mythSeen(m.id) : false, open = Q.lvl('beastmastery') >= m.bl;
-    return material('capture', { id: m.id, name: m.name, lvl: m.bl }, 'beastmastery', { open: open && seen, need: !open ? `Beastmastery ${m.bl}` : seen ? `Beastmastery ${m.bl} · ${D.CAPTURE_KINDS[m.kind].toLowerCase()}` : 'Try to catch one', art: size => Q.artImage('creature', m.id, Math.min(64, size), seen ? '' : 'sil', seen ? m.name : 'Unknown beast') }); }) });
+    return material('capture', { id: m.id, name: m.name, lvl: m.bl }, 'beastmastery', { open: open && seen, need: !open ? `Beastmastery ${m.bl}` : seen ? `Beastmastery ${m.bl} · ${D.CAPTURE_KINDS[m.kind].toLowerCase()}${Q.captureReadLine && Q.captureReadLine(m.id) ? ' · ' + Q.captureReadLine(m.id) : ''}` : 'Try to catch one', art: size => Q.artImage('creature', m.id, Math.min(64, size), seen ? '' : 'sil', seen ? m.name : 'Unknown beast') }); }) });
   /* practice yards (combat_skills.js): one topic per style you have practised or can practise */
   if (D.DRILLS) for (const [st, rows] of Object.entries(D.DRILLS)) t.push({ id: 'drill:' + st, group: 'Practice', name: D.SK[st].name, ic: st, items: () => rows.map(r => material('drill', { id: st + ':' + r.id, name: r.name, lvl: r.lvl }, st, { itemId: r.art })) });
   /* Athleticism's gauntlet (athletics.js): one page per course, its stations by level */
