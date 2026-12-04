@@ -63,6 +63,12 @@
       notes: [['meet', 'A careful foreman who checks every lamp himself before a shift.'], ['al_lantern', 'The lamplighter was his father.'], ['al_rest', 'Keeps the finished lens on his desk and lights it every evening, at the hour his father went down.']] },
     { n: 'The Last Warden', id: 'warden', town: 'hollow', role: 'Warden of the crater', look: { skin: 'pale', hair: ['#c8ccd8', 'long'], beard: ['#c8ccd8', 'long'], hat: ['hood', '#4a4e64'], clothes: '#3a3e54', glow: '#e8e0a0', old: 1 },
       notes: [['meet', 'Has guarded the crater alone for longer than anyone can remember.'], ['af_home', 'Smiled when the star went home, for the first time anyone at the Crown can recall.']] },
+    { n: 'Fencing-master Corwen', id: 'corwen', town: 'willowbrook', role: 'Fencing master', look: { skin: 'tan', hair: ['#4a4a52', 'short'], beard: ['#4a4a52', 'moustache'], hat: ['beret', '#2e4a6a'], clothes: '#d8d0c0', scar: 1 },
+      notes: [['meet', 'Runs the duelling circuit from a chalk ring behind the granary. Chalks it fresh every morning, and it is always a little off round.'], ['ladder_melee', 'Lost the old master’s rank by one touch, thirty years ago. He still describes the touch with his hands.']] },
+    { n: 'Fletcher Sibbie', id: 'sibbie', town: 'mossbarrow', role: 'Fletcher', look: { skin: 'brown', hair: ['#2a1e18', 'braids'], hat: ['kerchief', '#7a8a3a'], clothes: '#5a6a3a', freckles: 1, grin: 1 },
+      notes: [['meet', 'Fletches every arrow for the shooting match and marks the gold herself. Keeps a feather behind one ear and forgets which.'], ['ladder_ranged', 'Has never entered the match. Says somebody has to be trusted with the scores, and it might as well be the one who could win.']] },
+    { n: 'Examiner Pell', id: 'pell', town: 'saltmere', role: 'Examiner', look: { skin: 'pale', hair: ['#b8b0a4', 'bun'], clothes: '#3a3a5a', glasses: '#c8c8d0', ink: 1, old: 1 },
+      notes: [['meet', 'Sets the papers for the Examination and has failed three archmages, two of them twice.'], ['ladder_magic', 'Keeps every candidate’s first paper in a drawer. Yours has a scorch mark she has decided not to mention.']] },
   ];
   const BY = {}; for (const f of F) BY[f.n] = f;
   D.FOLK = F; DQ.folkOf = giver => BY[giver] || null;

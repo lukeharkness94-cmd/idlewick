@@ -48,7 +48,7 @@ Q.trialRank = sk => (S() && D.TRIALS[sk] ? Z(sk).rank : 0);
 Q.trialPrep = sk => (S() && D.TRIALS[sk] ? Z(sk).prep : 0);
 const unlocked0 = Q.abilUnlocked; Q.abilUnlocked = a => a && a.trial ? Q.skillUnlocked(a.skill) && Q.trialRank(a.trial[0]) >= a.trial[1] : unlocked0(a);
 /* ---------- warm-ups ---------- */
-const warm = (sk, n) => { if (Q.forecasting || !S() || !D.TRIALS[sk] || !Q.skillUnlocked(sk)) return; const z = Z(sk); z.prep = Math.min(D.TRIAL.prep, z.prep + n); };
+const warm = (sk, n) => { if (Q.forecasting || !S() || !D.TRIALS[sk] || !Q.skillUnlocked(sk)) return; const z = Z(sk); z.prep = Math.min(D.TRIAL.prep, z.prep + n); try { Q.qev && Q.qev('warmup', sk, n); } catch (e) {} };
 Q.trialWarm = warm;
 { const ext = Q.KIND_EXT && Q.KIND_EXT.drill; if (ext && !ext._trial) { const d0 = ext.done; ext._trial = 1; ext.done = a => { const before = a.count, r = d0(a); if (a.count > before) warm(String(a.id).split(':')[0], 1); return r; }; } }
 if (Q.depthCycle) { const c0 = Q.depthCycle; Q.depthCycle = (a, made, extra) => { const r = c0(a, made, extra); try { if (a && a.kind === 'alch' && made > 0) warm('magic', 1); } catch (e) {} return r; }; }
@@ -84,6 +84,7 @@ Q.trialGo = (sk, rank, roll) => { if (Q.trialWhy(sk, rank)) return null; const z
   let xp = 0; const learned = [];
   if (first) { z.rank = rank; xp = Q.trialXp(rank); Q.addXp(sk, xp, { raw: true }); for (const ab of D.TRIAL_ABIL) if (ab.trial[0] === sk && ab.trial[1] === rank) learned.push(ab); }
   if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so that go did not count.', true); return null; }
+  if (won) { try { Q.qev && Q.qev('trialwin', sk, 1); } catch (e) {} }
   if (Q.log) Q.log(`${D.TRIALS[sk].name}, ${D.TRIALS[sk].ranks[rank - 1].name}: ${won ? 'won' : 'lost'} ${sk === 'melee' ? `${a} touches to ${b}` : `${a} of ${n}`}.${learned.length ? ' You learn ' + learned.map(x => x.name).join(' and ') + '.' : ''}`, won ? 'good' : '');
   return { sk, rank, mine, theirs, a, b, won, first, xp, learned: learned.map(x => x.id) }; };
 /* ---------- the page ---------- */

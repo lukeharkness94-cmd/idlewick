@@ -34949,6 +34949,12 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
       notes: [['meet', 'A careful foreman who checks every lamp himself before a shift.'], ['al_lantern', 'The lamplighter was his father.'], ['al_rest', 'Keeps the finished lens on his desk and lights it every evening, at the hour his father went down.']] },
     { n: 'The Last Warden', id: 'warden', town: 'hollow', role: 'Warden of the crater', look: { skin: 'pale', hair: ['#c8ccd8', 'long'], beard: ['#c8ccd8', 'long'], hat: ['hood', '#4a4e64'], clothes: '#3a3e54', glow: '#e8e0a0', old: 1 },
       notes: [['meet', 'Has guarded the crater alone for longer than anyone can remember.'], ['af_home', 'Smiled when the star went home, for the first time anyone at the Crown can recall.']] },
+    { n: 'Fencing-master Corwen', id: 'corwen', town: 'willowbrook', role: 'Fencing master', look: { skin: 'tan', hair: ['#4a4a52', 'short'], beard: ['#4a4a52', 'moustache'], hat: ['beret', '#2e4a6a'], clothes: '#d8d0c0', scar: 1 },
+      notes: [['meet', 'Runs the duelling circuit from a chalk ring behind the granary. Chalks it fresh every morning, and it is always a little off round.'], ['ladder_melee', 'Lost the old master’s rank by one touch, thirty years ago. He still describes the touch with his hands.']] },
+    { n: 'Fletcher Sibbie', id: 'sibbie', town: 'mossbarrow', role: 'Fletcher', look: { skin: 'brown', hair: ['#2a1e18', 'braids'], hat: ['kerchief', '#7a8a3a'], clothes: '#5a6a3a', freckles: 1, grin: 1 },
+      notes: [['meet', 'Fletches every arrow for the shooting match and marks the gold herself. Keeps a feather behind one ear and forgets which.'], ['ladder_ranged', 'Has never entered the match. Says somebody has to be trusted with the scores, and it might as well be the one who could win.']] },
+    { n: 'Examiner Pell', id: 'pell', town: 'saltmere', role: 'Examiner', look: { skin: 'pale', hair: ['#b8b0a4', 'bun'], clothes: '#3a3a5a', glasses: '#c8c8d0', ink: 1, old: 1 },
+      notes: [['meet', 'Sets the papers for the Examination and has failed three archmages, two of them twice.'], ['ladder_magic', 'Keeps every candidate’s first paper in a drawer. Yours has a scorch mark she has decided not to mention.']] },
   ];
   const BY = {}; for (const f of F) BY[f.n] = f;
   D.FOLK = F; DQ.folkOf = giver => BY[giver] || null;
@@ -37121,6 +37127,9 @@ D.FOLK_VOICES={
  hettie:add('hettie','Precise and gently theatrical; speaks in sewing metaphors.','A village is held together by small repairs nobody applauds.','Clothes that last','Collecting odd buttons',['Hold still, dear. I cannot mend the world while it keeps fidgeting.','People notice a fine coat. I notice who darned the lining.'],'A tidy finish. Come closer; I want to see how you did it.'),
  wynn:add('wynn','Few words, pauses in company; fluent and exact about the woods.','The forest is a neighbour, not a store cupboard.','Reading animal tracks','Carving tiny birds',['I had a speech. Practised it. Gone now. Look at these tracks instead.','Quiet. Not because of the beasts. I am trying to think what to say.'],'Good. Clean work. The woods will know the difference.'),
  merrow:add('merrow','Elegant, expansive, happily lost in a parenthesis.','The sea connects lost histories rather than separating towns.','Recovering drowned books','Unfashionable sea ballads',['A missing word can change a spell. A wet missing word can change the furniture.','Imagine what is still out there: whole libraries under the tide, waiting for someone with a towel.'],'You have returned a little of the world to itself. Let me dry the evidence.'),
+ corwen:add('corwen','Clipped and exact; counts everything, compliments included.','A fight is a conversation, and most people shout.','Keeping the circuit honest','Chalking the ring',['Feet first. The sword is only where your feet have agreed to put it.','You will lose a few. I recommend losing them politely; it unsettles people.'],'A touch is a touch. That was several. Good.'),
+ sibbie:add('sibbie','Quick and teasing; goes quiet when an arrow is in the air.','Anyone can hit a thing. Hitting it on purpose is the trick.','Running the shooting match','Losing feathers behind her ear',['Don’t aim at the gold. Aim at the middle of the gold. It’s smaller, so you miss by less.','The pie stall judges half the match. Shoot well or buy a pie; both work.'],'That’s in the book now, in ink. I don’t use ink for just anyone.'),
+ pell:add('pell','Dry, precise and unhurried; marks in red and speaks the same way.','Magic is only careful work done where people can see it.','Setting fair papers','Sharpening pencils she never uses',['Read the question. Then read it again, because the first time you read the one you wanted.','Nobody has ever failed for going slowly. Several have failed on fire.'],'A pass. I have written “adequate”, which from me is a bouquet.'),
  wren:add('wren','Warm village idioms; reassuring until she mentions the road.','Willowbrook is her whole world, and every person in it matters.','Keeping the village safe','Sewing tiny hats',['One thing at a time, pet. Even a roof begins with somebody carrying one plank.','I know every gate in this village. Beyond them… well. You will write, won’t you?'],'There now. That is one less thing for someone to lie awake worrying about.'),
  orrin:add('orrin','Brisk orders and dry humour; confidence falters around old defeats.','Duty means bringing people home, not winning glorious stories.','Protecting the east farms','Polishing his helmet',['Stand easy. That is an order. I have quite enough people looking frightened.','I can give you a plan. I cannot promise the enemy has read it.'],'Back in one piece. Excellent. We shall count the rest as a bonus.'),
  mabel:add('mabel','Affectionate kitchen dialect; bossy, practical, funny.','The world is the people who might arrive hungry at her door.','Feeding the village','Her favourite pie dish, Gerald',['Sit yourself down, love. Bad news keeps; supper doesn’t.','If any more people turn up for supper, I’ll have to make a second pie. I suppose that’s a better sort of emergency than most of the ones we’ve had lately.'],'There you are, love. I saved you a place at the table. Mind the pie dish; it’s called Gerald, and I’d like it back in one piece.'),
@@ -37154,6 +37163,9 @@ D.FOLK_LETTERS={
  hettie:letter('Dear,','Mend as you go, dear.',['Orrin brought me his helmet strap to stitch. Third time this month. I think he mostly comes for the tea.','I found one of your buttons in my tin. I am keeping it. That is how the tin works.']),
  wynn:letter('Wrote this three times.','Quiet feet.',['Saw a fox take a whole loaf off Mabel’s sill. Didn’t stop it. Looked like it had a family.','Carved you a little bird. Then a better one. Kept both. Next time.']),
  merrow:letter('My dear friend (and I do mean that, not merely as a way of starting),','Yours, slightly damp,',['A page dried overnight and now reads as a recipe for soup. I am told it is quite good soup.','Someone returned a book to the archive that we never owned. I have catalogued it anyway. It is about cheese.']),
+ corwen:letter('To the candidate.','Feet first.',['The yard hand challenged the gate sergeant and lasted nine exchanges. He is telling people twelve. I have let it stand.','Somebody rubbed out a quarter of my ring to play marbles. The marbles were well placed, so I have said nothing.']),
+ sibbie:letter('Oi, you.','Mind the wind.',['A goose walked across the range mid-round and nobody loosed. Best discipline I’ve seen all year.','The pie stall has a new pie. The scores were dreadful all afternoon.']),
+ pell:letter('Candidate,','Read the question.',['A second-year warded a sheet of paper so thoroughly that we cannot now mark it. Full marks, reluctantly.','It rained indoors again. That is on the syllabus; the frogs were not.']),
  wren:letter('Hello, pet.','Eat something hot.',['The well bucket came up with a frog in it this morning. He looked so pleased with himself we let him stay a while.','Mabel and Orrin are not speaking over a pie. Neither will tell me which pie. I expect it was a good one.']),
  orrin:letter('Report follows.','Stand easy.',['Goblin activity: none. Hen activity: considerable. One hen has been placed under watch.','Polished the helmet. Then it rained. Polished it again. Morale: steady.']),
  mabel:letter('Hello, love!','There’s a plate for you whenever you’re passing.',['Gerald (the pie dish) got through the harvest supper. Two chips, both on the side nobody sees.','Something keeps leaving fish heads on my step. I think it’s the cat. I think they’re presents. I have asked it to stop.']),
@@ -37282,7 +37294,7 @@ D.MASTERY_GUILDS={
  magic:g('The Open Page','Archivist Merrow','saltmere','Reader of the Living Spell','A spell is not understood merely because it has exploded. Admittedly, that is often a useful first indication.',[combat('magic','goblin',4,'Defeat 4 goblins using Magic'),combat('magic','troll',2,'Defeat 2 trolls using Magic')],'Words That Answer Back',[combat('magic','wyvern',4,'Defeat 4 wyverns using Magic')]),
  research:g('The Listening Room','Abbot Seren','skyreach','The Question Kept Open','Bring a question you can test, and an observation that might prove you wrong.',[task('study','field_notes',1,'Complete one Field notes study','research'),work('guide','goblin',1,'Read and report on the goblin field guide')],'A Question for the Road',[task('study','field_notes',2,'Complete two further Field notes studies','research'),work('guide','wyvern',1,'Read and report on the wyvern field guide')]),
  melee:g('The Kept Promise','Captain Hrod','ironpeak','The Blade That Brings Us Home','We do not award membership for a grand last stand. We prefer you to return and explain what worked.',[combat('melee','goblin',5,'Defeat 5 goblins using Melee'),combat('melee','troll',2,'Defeat 2 trolls using Melee')],'No Glorious Last Stand',[combat('melee','wyvern',4,'Defeat 4 wyverns using Melee')]),
- defence:g('The Standing Watch','Warden Ignis','emberfall','The Last Light on the Wall','Use a defensive fighting style against the goblins and show me you can keep yourself safe. Being afraid is sensible. Letting it make every decision for you is what we practise against.',[combat('defence','goblin',5,'Defeat 5 goblins in a defensive training style')],'The Watch That Holds',[combat('defence','troll',4,'Defeat 4 trolls in a defensive training style')]),
+ defence:g('The Standing Watch','Warden Ignis','emberfall','The Last Light on the Wall','Fight the goblins and come home from every one. Show me you can keep yourself safe. Being afraid is sensible. Letting it make every decision for you is what we practise against.',[combat('defence','goblin',5,'Defeat 5 goblins and walk away from each')],'The Watch That Holds',[combat('defence','troll',4,'Defeat 4 trolls and walk away from each')]),
  ranged:g('The Quiet Mark','Hunter Wynn','mossbarrow','The Arrow After the Wind','Take your bow against goblins and wolves. Different creatures, different habits. I want to see you use the bow properly against both. We can talk about the harder hunts when you come back.',[combat('ranged','goblin',4,'Defeat 4 goblins using Ranged'),combat('ranged','wolf',3,'Defeat 3 wolves using Ranged')],'A Mark Beyond the Trees',[combat('ranged','wyvern',4,'Defeat 4 wyverns using Ranged')]),
  hitpoints:g('The Warm Hearth','Hearthkeeper Brunn','ironpeak','The Hearth Carried Far','Knowing when to eat is not less heroic than knowing when to hit. I have been explaining this for years.',[task('guildheal','food',40,'Restore 40 missing health with food','combat')],'Warmth Beyond the Door',[task('guildheal','food',120,'Restore 120 further missing health with food','combat'),work('cook','bread',6,'Bake 6 loaves for the next traveller')]),
  hunting:g('The Trailwardens','Sergeant Orrin','willowbrook','The Patient Tracker','Read the ground before you charge at it. The ground has not attacked anybody yet.',[work('kill','rat',6,'Track and defeat 6 giant rats'),work('kill','wolf',4,'Track and defeat 4 wolves')],'The Shape of a Trail',[work('kill','troll',3,'Track and defeat 3 trolls'),work('kill','wyvern',3,'Track and defeat 3 wyverns')]),
@@ -37360,7 +37372,7 @@ Q.objPage=(q,o)=>o.guildPage||page0(q,o);
 UI.DO.questcontinue=qid=>{
  const q=D.QM[qid],o=q?.guild&&q.obj.find((o,i)=>Q.objProg(q,S().q[qid],i)<o.n);if(!o)return continue0(qid);
  UI.returnTo={page:'quests',label:q.name};
- if(o.ev==='guildfight'){const[style,mon]=o.key.split(':');UI.taskChoice.combat=mon;Q.go('combat');Q.toast('Use '+(style==='defence'?'a defensive training style':D.SK[style].name)+' for this challenge.');return;}
+ if(o.ev==='guildfight'){const[style,mon]=o.key.split(':');UI.taskChoice.combat=mon;Q.go('combat');Q.toast(style==='defence'?'Any win counts for this challenge.':'Use '+D.SK[style].name+' for this challenge.');return;}
  if(o.ev==='guildheal'){Q.go('combat');Q.toast('Food only counts when it restores missing health.');return;}
  if(o.ev==='study'){UI.tab.researchChoice=o.key;Q.go('research');return;}
  if(o.ev==='brew'){const r=D.POTION_RECIPES.find(r=>r.id===o.key);if(r&&!Q.canBrew(r)){UI.tab.researchChoice=r.tech;Q.go('research');Q.toast('Research '+D.TECH[r.tech].name+' to brew this potion.');return;}UI.tab.potionChoice=o.key;Q.go('brewery');return;}
@@ -45811,7 +45823,7 @@ Q.trialRank = sk => (S() && D.TRIALS[sk] ? Z(sk).rank : 0);
 Q.trialPrep = sk => (S() && D.TRIALS[sk] ? Z(sk).prep : 0);
 const unlocked0 = Q.abilUnlocked; Q.abilUnlocked = a => a && a.trial ? Q.skillUnlocked(a.skill) && Q.trialRank(a.trial[0]) >= a.trial[1] : unlocked0(a);
 /* ---------- warm-ups ---------- */
-const warm = (sk, n) => { if (Q.forecasting || !S() || !D.TRIALS[sk] || !Q.skillUnlocked(sk)) return; const z = Z(sk); z.prep = Math.min(D.TRIAL.prep, z.prep + n); };
+const warm = (sk, n) => { if (Q.forecasting || !S() || !D.TRIALS[sk] || !Q.skillUnlocked(sk)) return; const z = Z(sk); z.prep = Math.min(D.TRIAL.prep, z.prep + n); try { Q.qev && Q.qev('warmup', sk, n); } catch (e) {} };
 Q.trialWarm = warm;
 { const ext = Q.KIND_EXT && Q.KIND_EXT.drill; if (ext && !ext._trial) { const d0 = ext.done; ext._trial = 1; ext.done = a => { const before = a.count, r = d0(a); if (a.count > before) warm(String(a.id).split(':')[0], 1); return r; }; } }
 if (Q.depthCycle) { const c0 = Q.depthCycle; Q.depthCycle = (a, made, extra) => { const r = c0(a, made, extra); try { if (a && a.kind === 'alch' && made > 0) warm('magic', 1); } catch (e) {} return r; }; }
@@ -45847,6 +45859,7 @@ Q.trialGo = (sk, rank, roll) => { if (Q.trialWhy(sk, rank)) return null; const z
   let xp = 0; const learned = [];
   if (first) { z.rank = rank; xp = Q.trialXp(rank); Q.addXp(sk, xp, { raw: true }); for (const ab of D.TRIAL_ABIL) if (ab.trial[0] === sk && ab.trial[1] === rank) learned.push(ab); }
   if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so that go did not count.', true); return null; }
+  if (won) { try { Q.qev && Q.qev('trialwin', sk, 1); } catch (e) {} }
   if (Q.log) Q.log(`${D.TRIALS[sk].name}, ${D.TRIALS[sk].ranks[rank - 1].name}: ${won ? 'won' : 'lost'} ${sk === 'melee' ? `${a} touches to ${b}` : `${a} of ${n}`}.${learned.length ? ' You learn ' + learned.map(x => x.name).join(' and ') + '.' : ''}`, won ? 'good' : '');
   return { sk, rank, mine, theirs, a, b, won, first, xp, learned: learned.map(x => x.id) }; };
 /* ---------- the page ---------- */
@@ -47303,6 +47316,42 @@ if (UI.V && UI.V.quests) { const v0 = UI.V.quests; UI.V.quests = () => { settle(
   return h.slice(0, at) + box + h.slice(at); }; }
 /* the Questmaster's title is offered on the Quests page header once earned */
 UI.questmasterChip = () => DQ.questmaster() ? `<button class="btn sm ${S().title === 'quest:questmaster' ? 'on' : ''}" data-do="qtitle" data-a="questmaster" aria-pressed="${S().title === 'quest:questmaster'}">${S().title === 'quest:questmaster' ? 'Wearing: Questmaster of Idlewick' : 'Wear title: Questmaster of Idlewick'}</button>` : '';
+})();
+
+</script>
+<script>
+/* Idlewick: the three ladder stories (owner, 4 Dec 2026: "Any style + 3 guild stories"). No ordinary quest asks for one
+   way of fighting: a kill counts whatever the hero holds. The only quests about a single style are optional and belong
+   to that style's own page: the level-99 mastery guilds, and these three, one for each ladder (Duelling circuit,
+   Shooting match, Examination), each from the person who runs it. They have no tier, so Questmaster does not count
+   them, and nothing waits on them. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S;
+if (!D.TRIALS) return;
+const O = (ev, key, n, label) => ({ ev, key, n, label, guildPage: D.SK[key].page });
+const L = (sk, id, giver, town, name, blurb, thanks, xp) => { if (D.QM[id]) return;
+  const t = D.TRIALS[sk], q = { id, town, name, giver, adv: 1, req: null, blurb, thanks, spoken: true, ladder: sk, rtype: 'plain',
+    obj: [O('warmup', sk, D.TRIAL.prep, `Warm up ${D.TRIAL.prep} times for the ${t.name.toLowerCase()}`), O('trialwin', sk, 1, `Win a round of the ${t.name.toLowerCase()}`)],
+    reward: { xp: { [sk]: xp }, coins: 400 } };
+  D.QUESTS.push(q); D.QM[id] = q; };
+L('melee', 'ladder_melee', 'Fencing-master Corwen', 'willowbrook', 'One Touch Short',
+  'I have a chalk ring, a yard hand who thinks he is a duellist, and nobody to prove him wrong. Warm up properly, twenty times, I shall be counting. Then step in and win me one round. Any rank. I only want to see your feet.',
+  'There. He is sweeping the yard again and thinking about it, which is all I wanted. Your feet were nearly where I would have put them.', 1800);
+L('ranged', 'ladder_ranged', 'Fletcher Sibbie', 'mossbarrow', 'In the Book, in Ink',
+  'I keep the scores for the match, and there’s a line in the book with nobody’s name on it. It’s been bothering me. Get your arm warm, twenty shots or a few good fights, then come and win a round so I can write somebody down.',
+  'Seven in the gold or better, and none in the pie stall. That’s your name in the book. I blotted it a bit. Leave it, it looks like a flourish.', 1800);
+L('magic', 'ladder_magic', 'Examiner Pell', 'saltmere', 'Show Your Working',
+  'The examiners have had no candidate in a month and have begun marking each other, which helps nobody. Practise first: twenty workings, however you like. Then sit a paper and pass it. Do try not to set fire to anything I have signed for.',
+  'A pass, and only the one scorch mark, on your own paper. The examiners have gone back to ignoring each other. Thank you. It was getting tense.', 1800);
+const ready = q => Q.skillUnlocked(q.ladder) && Q.lvl(q.ladder) >= D.TRIAL.levels[0];
+{ const u0 = Q.questUnlocked; Q.questUnlocked = q => (q && q.ladder ? ready(q) : true) && u0(q); }
+{ const b0 = Q.questBlockers; if (b0) Q.questBlockers = q => { const out = b0(q); if (q && q.ladder && !ready(q)) out.unshift(Q.skillUnlocked(q.ladder) ? `${D.SK[q.ladder].name} level ${D.TRIAL.levels[0]} (you: ${Q.lvl(q.ladder)})` : `Learn ${D.SK[q.ladder].name}`); return out; }; }
+/* Continue opens the ladder's own tab; it starts nothing */
+const openLadder = sk => { if (sk === 'magic') { UI.tab = UI.tab || {}; UI.tab.magic = 'Examination'; Q.go(D.SK.magic.page); } else { Q.go(D.SK[sk].page); UI.DO.styletab && UI.DO.styletab(sk, 'trial'); } };
+Q.openLadder = openLadder;
+{ const c0 = UI.DO && UI.DO.questcontinue; if (c0) UI.DO.questcontinue = qid => { const q = D.QM[qid]; if (!q || !q.ladder) return c0(qid); UI.returnTo = { page: 'quests', label: q.name }; openLadder(q.ladder); }; }
+/* the rule itself, for the test and for anyone adding a quest: which quests insist on one way of fighting */
+Q.styleBoundQuests = () => D.QUESTS.filter(q => (q.obj || []).some(o => o.ev === 'guildfight' && !/^defence:/.test(o.key)) || q.ladder).map(q => q.id);
 })();
 
 </script>

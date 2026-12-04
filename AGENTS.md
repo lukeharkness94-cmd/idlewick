@@ -594,6 +594,12 @@ dated line to the history file.
   A first win pays a quarter of that level's XP; ranks 2 and 4 teach an ability found nowhere else (Feint,
   Counterstroke, Steady Aim, Long Shot, Attunement, Rune Thrift: `D.TRIAL_ABIL`, alternatives never stronger than the
   best level ability, left out of Auto's first picks). Never in a forecast, simulation or time away. Saved in `S.trials`.
+- **Quests take any style** (owner, 4 Dec 2026: "Any style + 3 guild stories"; `js/ladder_stories.js`,
+  `tests/ladder-stories.cjs`): no ordinary quest asks for one way of fighting or waits on a Melee, Ranged or Magic
+  level; a kill counts whatever the hero holds. The only style-bound quests are optional and live with their style: the
+  level-99 mastery guilds and one story per ladder from its keeper (Fencing-master Corwen in Willowbrook, Fletcher
+  Sibbie in Mossbarrow, Examiner Pell in Saltmere), offered at that skill 20: warm up 20 times and win a round, for
+  that skill's XP and coins. They have no tier, so Questmaster does not count them. The Defence guild counts any win.
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
@@ -836,5 +842,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
+`combat-trials`, `ladder-stories`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
 full list.
