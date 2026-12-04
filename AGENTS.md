@@ -393,7 +393,7 @@ dated line to the history file.
 - **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
   make now. Every category opens, and the cards inside carry each recipe's requirement (owner, 29 Nov: "A bit of
   exploration is fine"). Smithing's are in labelled rows: Smelting, Alloys, Other.
-- **Choice cards** stack picture, name, one short caption and state, centred. On every activity page, choices you can use
+- **Choice cards** stack picture, name, one short caption and state, centred. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "Cooked: +N HP" (`UI.effectShort`). On every activity page, choices you can use
   come before locked ones (`UI.taskPanel`). Locked cards show the blacked-out picture, ??? and what to do in a few words
   ("Lv 26 · Reach Saltmere", "Mine Copper ore", "Make the Willowbrook field chart"; never "Requirements not met"; an item
   requirement starts with the action that gets it, `DQ.findVerb`: Mine, Catch, Chop, Steal, Harvest, Farm, Smelt, Smith, Cook,
@@ -404,9 +404,12 @@ dated line to the history file.
   170px, tool upgrades 210px, workshop ranks 180px; the field guide uses one compact 86px index grid. Sparse panels stop
   after their contents. docs/menu-spacing-audit.md.
 - **Shop**: Skill upgrades, Equipment and Supplies are the main category row above quieter shelf actions; navigation and
-  the detail/purchase footer keep their positions as contents change. The desktop skill shelf starts with a short list of
-  ready skills and the selected skill, with one button to show the whole list. Keep the selected benefit and cost together.
-  Every tool tier and workshop rank stays on the
+  the detail/purchase footer keep their positions as contents change. The skill shelf lists every skill in the
+  left rail's order, whatever its switches say (owner, 4 Dec: "skill upgrades should show all skills in order they are
+  on the left bar"); a skill not learned yet shows a lock and sells nothing, its tools included. Upgrades already owned
+  leave the shelf unless "Show owned" is on (`settings.showOwned`). On desktop Shop is its own place in the top bar, so
+  it shows no Town tabs and Town's tabs leave it out. Keep the selected benefit and cost together.
+  Every tool tier and workshop rank not yet owned stays on the
   shelf; the "Available only" switch is per shelf family (`UI.availOnly`, saved in `settings.availOnly`), on by default
   until the hero owns something from that family, and when on shows only what the hero can afford and make now, with a
   line counting what is hidden. Purchases fly to the backpack; double clicks are guarded (`js/usability.js`). Big spends
@@ -431,7 +434,7 @@ dated line to the history file.
   the heading line on short windows). The stage is the **Where to fight** window out of combat (areas with their combat
   range, creature portraits that open the field entry and odds) or the fight itself. On desktop, select an area or creature
   and use the shared Explore and Track buttons. Keep Retreat and Auto-eat anchored during fights. Tracking a creature
-  takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Below: **This fight** (the foe card:
+  takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Both are seen on the screen (owner, 4 Dec): tracking shows a trail ahead of the crouched hero and the seconds left; a boss scout shows the hero watching the boss in the Where to fight window with the seconds left (`UI.scoutScene`). Below: **This fight** (the foe card:
   level, health, speed, max hit, "You deal <type>", weaknesses ticked, drops found; or challenges and the next boss out
   of a fight) beside **Food** ("+N HP each", auto-eat). Level tags are flat labels. Phones stack Where to fight, Your
   fighter, then This fight and Food. **The fight is a real exchange of blows** (owner, 28 Nov:

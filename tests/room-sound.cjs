@@ -20,6 +20,8 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     const go = v => p.evaluate(v => { DQ.ui.view = null; DQ.go(v); }, v);
     if ((await p.evaluate(() => DQ.audioStats().state)) !== 'running') { console.log('SKIP room sound: no running AudioContext in this browser'); return; }
 
+    /* 4 Dec 2026: if it really is raining as the game starts, let that layer fade out now the weather is pinned */
+    await p.evaluate(() => DQ.roomRefresh()); await p.waitForFunction(() => !Object.values(DQ.roomState().layers || {}).some(l => l.dying), null, { timeout: 20000 });
     /* the hearth: on Home, gone elsewhere, and never twice */
     await go('overview'); let s = await state();
     assert.ok(s.on, 'room sound on'); assert.ok(s.layers.hearth && s.layers.hearth.target > 0 && !s.layers.hearth.dying, 'the hearth starts on Home: ' + JSON.stringify(s.layers));
@@ -27,7 +29,8 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.waitForTimeout(1500); s = await state(); assert.ok(s.layers.hearth.gain > .005, 'the hearth fades in: ' + s.layers.hearth.gain);
     const homeChatter = s.layers.chatter.target;
     await p.evaluate(() => { for (let i = 0; i < 12; i++) { DQ.ui.render(false); DQ.ambienceRefresh(); DQ.roomRefresh(); } });
-    s = await state(); assert.deepEqual(Object.keys(s.layers).sort(), ['chatter', 'day', 'hearth'], 're-renders and refreshes never stack layers');
+    s = await state(); /* 4 Dec 2026: if it really is raining when the game starts, that layer is still fading out after the weather is pinned */
+    assert.deepEqual(Object.keys(s.layers).filter(k => !s.layers[k].dying).sort(), ['chatter', 'day', 'hearth'], 're-renders and refreshes never stack layers');
     assert.equal(await p.evaluate(() => DQ.audioStats().roomLayers), 3);
     await go('fishing'); s = await state();
     assert.ok(s.layers.hearth.dying && s.layers.hearth.target === 0, 'leaving Home fades the hearth out');
