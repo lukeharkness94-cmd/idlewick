@@ -136,3 +136,14 @@ their level and are still announced by the level-up note.
 | Magic | 10 Quartz runes · 20 Careful transmuting · 30 Maple staves · 40 High Alchemy · 50 Quick transmuting · 60 Bounties · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo · 99 Magic mastery | **1 Ready a spell beside any weapon** · 10 Quartz runes · 20 Careful transmuting · **20 Sit the examination** · 40 High Alchemy · 60 Bounties · **80 Look for the spark that would not go out** · 99 Magic mastery | 30 Maple staves · 50 Quick transmuting · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo |
 
 Athleticism's eight are listed in docs/skill-depth.md with the skill.
+
+## Athleticism and recovery (4 Dec 2026, step 7 and the owner's follow-up)
+
+- Speed and Dodge are each +0.15% a level on the accuracy and defence rolls (+14.7% at 99), confirmed by the owner. A
+  hero arriving at a boss's gate has trained little or no Athleticism, so the gate figures above (plain about 70%,
+  prepared about 95%) are measured at Athleticism 1 and are unchanged.
+- Recovering from a defeat lasts five minutes, 0.8% shorter per Recovery level (about one minute at 99). While it lasts
+  the hero cannot fight, drill, scout or take a ladder go; every other task takes twice as long, and queued skills carry
+  on. A queued fight waits.
+- What this does not tell you: whether a late-game hero with Speed and Dodge near 99 makes the last bosses too safe.
+  `node scripts/sim-bosses.cjs` has no Athleticism option yet; that needs one before the late game is tuned.
