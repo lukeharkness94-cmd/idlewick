@@ -686,7 +686,15 @@ dated line to the history file.
   (`D.QUEST_TOWN_MAT`). Every quest record declares its reward type (`rtype`, one of `D.QUEST_RTYPES`) and
   `python3 scripts/package-game.py` refuses to build when one is missing or does not match what the quest pays
   (`scripts/check-quest-rewards.cjs`); a new quest declares one. Reward XP names today's skills (Melee, never Attack
-  or Strength). Continue names and selects the next objective without starting it.
+  or Strength). **Working quests** (`js/quest_choices.js`, `tests/quest-choices.cjs`): each of the 24 has a twist
+  (`D.QUEST_TWISTS`): a second way to meet one objective (asked on acceptance; the first way counts meanwhile) or a
+  choice of who gets the goods (asked when the work is done; it changes the giver's closing words and
+  `S.choices.twist_<id>`, nothing else). A twist left alone for 60 seconds of game time picks itself: the way the hero
+  can do, the first when there is nothing in it. The 20 mid-tier ones pay one of two rewards, coins with an item
+  (`D.QUEST_PAY_ITEM`) or XP with the town's material: handing in finishes the quest at once, and the choice is made on
+  the hand-in card or waits under Decisions waiting (`S.inbox`, type `questpay`, paid through `DQ.resolveEvent`). No
+  choice locks anything away: every reward item is made, found or sold elsewhere, and a quest finished before this rule
+  is never paid again. Continue names and selects the next objective without starting it.
   Each objective fills a row of pictures of the thing it asks for; quests that teach or give equipment assemble it as a
   blueprint (`js/quest_pictures.js`). Recipe objectives match the actual completion event and output; new offers need
   their direct skills and levels, except the skill the quest teaches (docs/quest-accessibility.md). Quest givers have a

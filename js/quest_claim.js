@@ -27,6 +27,8 @@ UI.DO.qclaim = (a, choice) => {
     if (UI.renderPageNotice) UI.renderPageNotice(); animate();
   }
 };
+UI.DO.qpay = (id, opt) => { if (!DQ.questPay || !DQ.questPay(id, opt)) return; UI.renderHud && UI.renderHud();
+  const card = document.querySelector('.quest-reveal'); if (reveal && reveal.id === id && card) { const t = document.createElement('template'); t.innerHTML = html(); card.replaceWith(t.content.firstElementChild); animate(); } else UI.render && UI.render(false); };
 UI.DO.qrevealdone = () => { reveal = null; UI.questRevealId = null; UI.render(false); };
 const tiles = q => {
   const r = q.reward || {}, out = [];
@@ -40,9 +42,12 @@ const tiles = q => {
 const html = () => {
   const q = D.QM[reveal.id]; if (!q) return '';
   const list = tiles(q), calm = S().settings.reduceFx;
+  /* a quest with a choice of two rewards (js/quest_choices.js): the two are offered here, and may wait in the inbox */
+  const pend = DQ.questPayPending && DQ.questPayPending(q.id), ch = pend && DQ.questChoice(q);
+  const offer = ch ? `<div class="qrv-choice" role="group" aria-label="Choose your reward"><span class="k">Choose your reward</span><div class="qrv-opts">${ch.map(c => `<button class="btn qrv-opt" data-do="qpay" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(' · '))}</small></button>`).join('')}</div><small class="dim">Either can wait: it is kept under Decisions waiting.</small></div>` : '';
   return `<section style="${reveal.height ? `height:${reveal.height}px;min-height:${reveal.height}px` : ''}" class="panel quest-reveal ${calm ? 'calm' : ''}" aria-live="polite"><div class="qrv-head">${DQ.folkPortrait ? DQ.folkPortrait(q.giver, 96, 'qrv-face') : ''}<div><span class="k">Quest complete</span><h2>${esc(q.name)}</h2><p class="qrv-thanks">${esc(q.giver)}: “${esc(DQ.questThanks?DQ.questThanks(q):q.thanks||'Thank you.')}”</p></div></div>
-    <div class="qrv-tiles">${list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '✦'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
-    <div class="quest-actions"><button class="btn primary" data-do="qrevealdone">Continue</button></div></section>`;
+    ${offer}<div class="qrv-tiles">${ch ? '' : list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '✦'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
+    <div class="quest-actions"><button class="btn ${ch ? '' : 'primary'}" data-do="qrevealdone">${ch ? 'Decide later' : 'Continue'}</button></div></section>`;
 };
 /* amounts count up after each tile has popped in; driven by elapsed time */
 const animate = () => {

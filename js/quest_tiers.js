@@ -4,7 +4,7 @@
    The 63 base quests of js/data.js sit in three tiers: 15 Story, 24 Working, 24 Errands; the nine relic-chain quests
    are Story. Errands are quick jobs: their targets are half what they were (written into js/data.js) and each pays a
    little of its town's own material on top of its XP and coins.
-   Stage 2 gives the Working quests their twist and a choice of two rewards; stage 3 the Story quests, the town closers'
+   Stage 2 (js/quest_choices.js) gives the Working quests their twist and a choice of two rewards; stage 3 the Story quests, the town closers'
    lasting rewards and the Questmaster. Until then those declare what they really pay today. */
 (() => {
 const DQ = window.DQ, D = DQ.data;
@@ -54,7 +54,7 @@ DQ.questRewardProblems = () => { const bad = [];
     for (const sk of Object.keys(r.xp || {})) if (!D.SK[sk] || (D.SKILL_ALIAS && D.SKILL_ALIAS[sk])) bad.push(`${q.id}: pays XP to ${sk}, which is not a skill now`);
     if (q.rtype === 'gear' && !items.some(gearLike) && !q.teaches && !q.unlocks) bad.push(`${q.id}: declares gear but pays none`);
     if (q.rtype === 'material') { const m = D.QUEST_TOWN_MAT[q.town]; if (!m || !(r.items || {})[m[0]]) bad.push(`${q.id}: declares a town material but pays none`); }
-    if (q.rtype === 'choice' && !(Array.isArray(r.choice) && r.choice.length === 2)) bad.push(`${q.id}: declares a choice but offers no two rewards`);
+    if (q.rtype === 'choice' && !((c => Array.isArray(c) && c.length === 2 && c.every(o => o.label && Object.keys(o.items || {}).every(k => D.ITEMS[k])))(DQ.questChoice ? DQ.questChoice(q) : r.choice))) bad.push(`${q.id}: declares a choice but offers no two rewards`);
     if (q.rtype === 'lasting' && !r.lasting) bad.push(`${q.id}: declares something lasting but grants none`);
     if (q.rtype === 'guild' && !r.guild) bad.push(`${q.id}: declares a guild rank but grants none`);
     if (q.rtype === 'relic' && !/^(am_|al_|af_)/.test(q.id)) bad.push(`${q.id}: declares a relic chain it is not part of`);

@@ -1700,3 +1700,12 @@ candidate, runs `scripts/check-quest-rewards.cjs` on it and only then replaces `
 `tests/quest-tiers.cjs`. Next: stage 2 (Working quests: twist, two-reward choice that can wait in the inbox, 60 s
 auto-pick mid-quest), stage 3 (Story, town closers' lasting rewards, Questmaster, The Wick at Rest), quest pictures with
 each stage (docs/quest-pictures.md).
+
+## Quest rewrite, stage 2 of 3 (4 December)
+
+`js/quest_choices.js`: `D.QUEST_TWISTS` (24; 'alt' swaps one objective through a getter on `q.obj`, 'who' changes
+`DQ.questThanks`), state on the quest record (`S.q[id].tw = { at, pick }`), settled by `DQ.questTwistSettle` (called
+from `DQ.qev`, `startQuest`, the 'quests' event and the Quests page) after `D.QUEST_TWIST_MS` of `S.gameTime`.
+Reward choice: `DQ.questChoice(q)` builds the two from the quest's old reward; `DQ.claimQuest` marks `owed`, the engine
+pays nothing, an inbox row of type `questpay` pays through `DQ.inboxKinds.questpay`; `js/quest_claim.js` offers the
+two on the hand-in card (`UI.DO.qpay`). Next: stage 3.

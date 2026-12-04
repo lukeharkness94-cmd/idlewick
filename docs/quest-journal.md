@@ -39,3 +39,17 @@ Also run regression, story engine, UI fit, targeted UI rules (Quests/People) and
 - Still to come: stage 2 gives the Working quests a twist and a choice of two rewards (`choice`); stage 3 the Story
   quests, the eight town closers' lasting rewards (`lasting`), the Questmaster and "The Wick at Rest".
 - No quest gates a skill (owner, 4 December).
+
+## Choices (4 December 2026, quest rewrite stage 2)
+
+The journal now carries choices, not only voices (`js/quest_choices.js`).
+
+- **Your call** (the twist): a Working quest's card shows one question with two buttons. Either the quest can be done
+  a second way (another timber, road or catch: the objective line and its pictures change, and that line starts from
+  nothing) or the goods can go to one of two people (the giver's closing words differ, and the journal remembers it).
+  The button the game would pick is marked; after a minute of game time it is picked for you, so a quest never stalls
+  while you are away. Once made, the card shows the choice as one quiet line.
+- **Choose your reward**: on hand-in, 20 Working quests show two rewards side by side (coins and an item, or XP and
+  the town's material) in place of the reward tiles. The quest is already complete. "Decide later" leaves the choice
+  under Decisions waiting on Home and Activity, where it never expires.
+- Stage 3 (Story quests, the town closers' lasting rewards, the Questmaster and The Wick at Rest) is still to come.
