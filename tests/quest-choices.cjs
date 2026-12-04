@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
     for (let i = 0; i < 8 && !(await p.evaluate(() => window.DQ && DQ.started)); i++) { const g = p.locator('#cr-go'); if (await g.count() && await g.isVisible()) await g.click(); await p.waitForTimeout(300); }
     const r = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}; DQ.paused = true; S.tut.hidden = true; S.settings.notify = false; for (let i = 0; i < 12; i++) DQ.closeModal();
       const TW = D.QUEST_TWISTS, PAY = D.QUEST_PAY_ITEM, working = D.QUESTS.filter(q => q.tier === 'working');
-      out.twists = working.every(q => TW[q.id]) && Object.keys(TW).length === 24;
+      out.twists = working.every(q => TW[q.id]) && working.length === 24; /* Story quests carry a who-twist too (stage 3) */
       out.pays = Object.keys(PAY).length; out.payWorking = Object.keys(PAY).every(id => D.QM[id].tier === 'working' && D.QM[id].rtype === 'choice');
       const real = o => o.ev === 'chop' ? !!D.NODE['wood:' + o.key] : o.ev === 'mine' ? !!D.NODE['mine:' + o.key] : o.ev === 'catch' ? !!D.NODE['fish:' + o.key] : o.ev === 'kill' ? !!D.MON[o.key] : false;
       out.altsReal = Object.values(TW).filter(t => t.kind === 'alt').every(t => real(t.b.obj) && t.b.obj.n > 0 && /\d/.test(t.b.obj.label) && t.b.obj.label.includes(String(t.b.obj.n)));

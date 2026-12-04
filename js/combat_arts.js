@@ -42,7 +42,7 @@ D.ART = Object.fromEntries(Object.values(D.ARTS).flat().map(a => [a.id, a]));
 /* the spellbook: the five spells stay, seven join them between and after */
 /* the new spells fill elements and levels between the old ones; none hits harder than Aether Blast (36), so Magic
    stays level with Melee and Ranged (D.STYLE_TUNE parity); the late ones are worth it for their element and cost */
-const MORE = [['ember_dart', 'Ember Dart', 6, 5, 1, 'fire'], ['gale', 'Gale Cutter', 18, 12, 2, 'storm'], ['hail', 'Hailstorm', 34, 20, 3, 'frost'], ['inferno', 'Inferno', 49, 30, 4, 'fire'],
+const MORE = [['ember_dart', 'Ember Dart', 6, 7, 1, 'fire'], ['gale', 'Gale Cutter', 18, 12, 2, 'storm'], ['hail', 'Hailstorm', 34, 20, 3, 'frost'], ['inferno', 'Inferno', 49, 30, 4, 'fire'],
   ['blizzard', 'Blizzard', 66, 36, 5, 'frost'], ['tempest', 'Tempest', 76, 36, 4, 'storm'], ['starfall', 'Starfall', 86, 36, 3, 'aether']];
 for (const [id, name, lvl, max, runes, el] of MORE) if (!D.SPELLS.some(s => s.id === id)) { D.SPELLS.push({ id, name, lvl, max, runes }); D.SPELL_EL[id] = el; ((D.UNL.magic = D.UNL.magic || {})[lvl] = D.UNL.magic[lvl] || []).push(name + ' spell'); }
 D.SPELLS.sort((a, b) => a.lvl - b.lvl);

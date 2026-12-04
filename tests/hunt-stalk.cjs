@@ -105,7 +105,8 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 13. the progress strip: the running hunt shows its step, and a result marks the failed step and the lure verdict */
     const r13 = await p.evaluate(() => new Promise(res => { DQ.paused = true; DQ.S.inv.grain_mash = 5; delete DQ.S.hunt.lureSel.rabbit; DQ.ui.huntTier = 0; DQ.startAct('hunt', 'chicken'); DQ.ui.taskChoice.hunting = 'chicken'; DQ.ui.render(false); DQ.emit('ui');
       const live = !!document.querySelector('#view .hunt-track'); DQ.emit('huntresult', { id: 'chicken', c: 0, f: 1, lure: 'grain_mash', liked: 1, reveal: 1 }, DQ.data.MON.chicken);
-      setTimeout(() => res({ live, fail: document.querySelector('#view .hunt-track-steps li[data-st="fail"]')?.dataset.i, out: document.querySelector('#view .hunt-track-out')?.textContent, row: document.querySelectorAll('#view .hunt-lure').length }), 50); }));
+      const t0 = Date.now(), look = () => { DQ.emit('ui'); /* the game is paused here, so nothing else repaints after a late redraw */ const f = document.querySelector('#view .hunt-track-steps li[data-st="fail"]'); if (!f && Date.now() - t0 < 1200) return setTimeout(look, 40);
+        res({ live, fail: f?.dataset.i, out: document.querySelector('#view .hunt-track-out')?.textContent, row: document.querySelectorAll('#view .hunt-lure').length }); }; setTimeout(look, 40); }));
     assert.equal(r13.live, true); assert.equal(r13.fail, '1'); assert.match(r13.out, /Ignored the lure[\s\S]*It likes grain mash/); assert.ok(r13.row >= 1, 'the lure row is shown');
     await p.evaluate(() => DQ.stopAct());
     assert.deepEqual(errors, []);

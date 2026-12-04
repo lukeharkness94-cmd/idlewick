@@ -174,6 +174,10 @@ const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return ''
     return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b><div class="qt-opts">${['a', 'b'].map(p => `<button class="btn ${p === best ? 'on' : ''}" data-do="qtwist" data-a="${id}" data-b="${p}">${esc(t[p].label)}</button>`).join('')}</div><small>Leave it a minute and the marked one is chosen for you.</small></div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };
 UI.questTwistHtml = twistHtml;
+/* the quest card: gear the quest hands over whichever reward is chosen is shown as itself, then the two rewards */
+{ const rw0 = UI.rewards; UI.rewards = r => { if (!r || !r.choice) return rw0(r);
+    const keep = {}; for (const [k, n] of Object.entries(r.choice[1].items || {})) if (gearLike(k) && (r.choice[0].items || {})[k]) keep[k] = n;
+    return (Object.keys(keep).length ? rw0({ items: keep }) : '') + r.choice.map(c => `<span class="rw">${esc(c.label)}</span>`).join('<span class="rw-or">or</span>'); }; }
 if (UI.V && UI.V.quests) { const v0 = UI.V.quests; UI.V.quests = () => { DQ.questTwistSettle(); const h = v0(); if (typeof h !== 'string' || UI.questRevealId) return h;
   const id = UI.tab && UI.tab.questSelected, box = id && TW[id] ? twistHtml(id) : ''; if (!box) return h;
   const card = h.indexOf('id="q-' + id + '"'); if (card < 0) return h; const at = h.indexOf('<div class="journal-giver">', card); if (at < 0) return h;

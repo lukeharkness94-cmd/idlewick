@@ -475,6 +475,8 @@ const tick = (dt, now) => {
   /* tracking: the hero crouches and searches; the creature is found and comes in */
   const tracking = !!(Q.fight && Q.fight.tracking > 0);
   if (h.el && tracking && h.cur.state === 'idle') begin(h, 'track', t0); else if (h.el && !tracking && h.cur.state === 'track') begin(h, 'idle', t0);
+  /* a beaten hero gets up once the fall has played out: they are never left lying on the stage (owner, 4 Dec 2026) */
+  if (h.el && h.cur.state === 'defeat' && t0 > (UI.stageOutroUntil || 0) + 400) begin(h, 'idle', t0, { revive: true, blend: 0 });
   if (f.el && f.waitTrack && !tracking) { f.waitTrack = false; begin(f, 'approach', t0, { revive: true, blend: 0 }); }
   /* the same creature again after a kill (a rematch, or the next of its kind): it comes back in once its body has gone */
   if (f.el && (f.cur.state === 'dead' || f.cur.state === 'death') && Q.fight && Q.fight.id === f.id && Q.fight.hp > 0 && t0 > (f.deadUntil || 0) + 80) { if (tracking) { f.waitTrack = true; begin(f, 'idle', t0, { revive: true, blend: 0 }); f.el.classList.remove('cm-gone'); } else begin(f, 'approach', t0, { revive: true, blend: 0 }); }

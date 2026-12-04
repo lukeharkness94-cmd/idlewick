@@ -211,7 +211,7 @@ const ART = {
    or null where the creature art already exists under this id] */
 D.MYTHS = [
   /* Beginner 1-19 */
-  ['thimblefox', 'Thimblefox', 2, 'small', 'mossbarrow', 'A fox no bigger than a teapot that steals thimbles, buttons and anything small and shiny. Its den looks like a sewing basket.', null],
+  ['thimblefox', 'Thimblefox', 1, 'small', 'mossbarrow', 'A fox no bigger than a teapot that steals thimbles, buttons and anything small and shiny. Its den looks like a sewing basket.', null],
   ['bellhare', 'Bellhare', 5, 'small', 'mossbarrow', 'Lives in the belladonna patch and rings like a little bell when it runs. Nobody knows why the berries never hurt it, and it is not telling.', null],
   ['candletoad', 'Candletoad', 8, 'small', 'gloomfen', 'A fat fen toad with a glow in its throat like a candle. Fen folk used them as lanterns until the toads started wandering off with the light.', null],
   ['tideglass', 'Tideglass skitter', 11, 'small', 'saltmere', 'A skittering shore thing with a shell of sea glass. Children collect the shells. The skitters would like them back.', null],

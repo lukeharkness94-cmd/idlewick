@@ -108,7 +108,7 @@ DQ.questmasterCount = () => tiered().filter(q => done(q.id)).length;
 DQ.questmasterGoal = () => tiered().length;
 DQ.questmaster = () => !!S() && DQ.questmasterCount() >= DQ.questmasterGoal();
 { const a = (D.ACH || []).find(x => x.name === 'Questmaster'); if (a) { a.goal = DQ.questmasterGoal(); a.val = () => DQ.questmasterCount(); a.desc = `Complete all ${a.goal} story, working and errand quests.`; } }
-const W = (id, giver, town, name, req, blurb, obj, reward, thanks, host) => { if (D.QM[id]) return; const q = { id, town, name, giver, adv: 1, req, blurb, obj, reward, thanks, tier: 'story', wick: true, cosy: true }; if (host) q.host = host; D.QUESTS.push(q); D.QM[id] = q; };
+const W = (id, giver, town, name, req, blurb, obj, reward, thanks, host) => { if (D.QM[id]) return; const q = { id, town, name, giver, adv: 1, req, blurb, obj, reward, thanks, spoken: true, tier: 'story', wick: true, cosy: true }; if (host) q.host = host; D.QUESTS.push(q); D.QM[id] = q; };
 W('wick_supper', 'Elder Wren', 'willowbrook', 'The Wick at Rest: Supper for Wren', null,
   'You have done every job this valley had, and I have run out of things to ask for. So this is not a job. Come and let me sit by your fire for once. Bring bread. I will bring the letter I wrote you, the first one. I kept a copy. I wanted to see how it turned out.',
   [H('Elder Wren')], { xp: { cooking: 20000 }, coins: 5000 }, 'It turned out well. Better than the letter deserved. Mabel wants a word with you next, and by a word she means a table.',

@@ -7210,6 +7210,12 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 
 /* A long skill name has no room for the New label on the rail: it gets a brass pip instead */
 .dk-new.pip{width:9px;height:9px;padding:0;border-radius:50%;box-shadow:0 0 0 1.5px var(--line-ink,#2a1c10)}
+
+/* Play notes, 4 Dec 2026: text that could not be read on its ground */
+.qrec.ok{background:#cfe3b4;color:#1f4a22;border-color:#2f6a34}
+.qrec.short{background:#f1d9a0;color:#5a3a06;border-color:#8a5a12}
+.slot .n,.slot .n.mono{background:rgba(250,240,214,.94);color:#21160b;border-radius:4px;padding:0 4px;box-shadow:0 0 0 1px rgba(33,22,11,.55)}
+.rw-or{font-size:var(--fs-meta);opacity:.8;align-self:center}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -7974,7 +7980,7 @@ const FISH = [
   ['pike', 'Pike', '#8fae6a', 'mossbarrow', 16, 40, 2300, 16, 65, 6, 14],
   ['skyfin', 'Skyfin', '#9fd8ff', 'skyreach', 88, 140, 3600, 90, 260, 24, 520],
   /* Nov 2026 additions: fill the long stretches between catches; ordinary ones work from any town once discovered */
-  ['minnow', 'Minnow', '#b8c4a8', 'willowbrook', 3, 14, 2000, 3, 34, 3, 4],
+  ['minnow', 'Minnow', '#b8c4a8', 'willowbrook', 3, 14, 2000, 3, 34, 4, 4],
   ['perch', 'Perch', '#a8b45a', 'willowbrook', 7, 24, 2150, 7, 44, 4, 6],
   ['bream', 'Bream', '#c8b888', 'mossbarrow', 22, 55, 2450, 20, 75, 8, 16],
   ['mackerel', 'Mackerel', '#4a8a9a', 'saltmere', 26, 62, 2500, 23, 82, 8, 19],
@@ -9102,7 +9108,7 @@ const ART = {
    or null where the creature art already exists under this id] */
 D.MYTHS = [
   /* Beginner 1-19 */
-  ['thimblefox', 'Thimblefox', 2, 'small', 'mossbarrow', 'A fox no bigger than a teapot that steals thimbles, buttons and anything small and shiny. Its den looks like a sewing basket.', null],
+  ['thimblefox', 'Thimblefox', 1, 'small', 'mossbarrow', 'A fox no bigger than a teapot that steals thimbles, buttons and anything small and shiny. Its den looks like a sewing basket.', null],
   ['bellhare', 'Bellhare', 5, 'small', 'mossbarrow', 'Lives in the belladonna patch and rings like a little bell when it runs. Nobody knows why the berries never hurt it, and it is not telling.', null],
   ['candletoad', 'Candletoad', 8, 'small', 'gloomfen', 'A fat fen toad with a glow in its throat like a candle. Fen folk used them as lanterns until the toads started wandering off with the light.', null],
   ['tideglass', 'Tideglass skitter', 11, 'small', 'saltmere', 'A skittering shore thing with a shell of sea glass. Children collect the shells. The skitters would like them back.', null],
@@ -40917,7 +40923,7 @@ D.ART = Object.fromEntries(Object.values(D.ARTS).flat().map(a => [a.id, a]));
 /* the spellbook: the five spells stay, seven join them between and after */
 /* the new spells fill elements and levels between the old ones; none hits harder than Aether Blast (36), so Magic
    stays level with Melee and Ranged (D.STYLE_TUNE parity); the late ones are worth it for their element and cost */
-const MORE = [['ember_dart', 'Ember Dart', 6, 5, 1, 'fire'], ['gale', 'Gale Cutter', 18, 12, 2, 'storm'], ['hail', 'Hailstorm', 34, 20, 3, 'frost'], ['inferno', 'Inferno', 49, 30, 4, 'fire'],
+const MORE = [['ember_dart', 'Ember Dart', 6, 7, 1, 'fire'], ['gale', 'Gale Cutter', 18, 12, 2, 'storm'], ['hail', 'Hailstorm', 34, 20, 3, 'frost'], ['inferno', 'Inferno', 49, 30, 4, 'fire'],
   ['blizzard', 'Blizzard', 66, 36, 5, 'frost'], ['tempest', 'Tempest', 76, 36, 4, 'storm'], ['starfall', 'Starfall', 86, 36, 3, 'aether']];
 for (const [id, name, lvl, max, runes, el] of MORE) if (!D.SPELLS.some(s => s.id === id)) { D.SPELLS.push({ id, name, lvl, max, runes }); D.SPELL_EL[id] = el; ((D.UNL.magic = D.UNL.magic || {})[lvl] = D.UNL.magic[lvl] || []).push(name + ' spell'); }
 D.SPELLS.sort((a, b) => a.lvl - b.lvl);
@@ -46991,6 +46997,10 @@ const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return ''
     return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b><div class="qt-opts">${['a', 'b'].map(p => `<button class="btn ${p === best ? 'on' : ''}" data-do="qtwist" data-a="${id}" data-b="${p}">${esc(t[p].label)}</button>`).join('')}</div><small>Leave it a minute and the marked one is chosen for you.</small></div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };
 UI.questTwistHtml = twistHtml;
+/* the quest card: gear the quest hands over whichever reward is chosen is shown as itself, then the two rewards */
+{ const rw0 = UI.rewards; UI.rewards = r => { if (!r || !r.choice) return rw0(r);
+    const keep = {}; for (const [k, n] of Object.entries(r.choice[1].items || {})) if (gearLike(k) && (r.choice[0].items || {})[k]) keep[k] = n;
+    return (Object.keys(keep).length ? rw0({ items: keep }) : '') + r.choice.map(c => `<span class="rw">${esc(c.label)}</span>`).join('<span class="rw-or">or</span>'); }; }
 if (UI.V && UI.V.quests) { const v0 = UI.V.quests; UI.V.quests = () => { DQ.questTwistSettle(); const h = v0(); if (typeof h !== 'string' || UI.questRevealId) return h;
   const id = UI.tab && UI.tab.questSelected, box = id && TW[id] ? twistHtml(id) : ''; if (!box) return h;
   const card = h.indexOf('id="q-' + id + '"'); if (card < 0) return h; const at = h.indexOf('<div class="journal-giver">', card); if (at < 0) return h;
@@ -47109,7 +47119,7 @@ DQ.questmasterCount = () => tiered().filter(q => done(q.id)).length;
 DQ.questmasterGoal = () => tiered().length;
 DQ.questmaster = () => !!S() && DQ.questmasterCount() >= DQ.questmasterGoal();
 { const a = (D.ACH || []).find(x => x.name === 'Questmaster'); if (a) { a.goal = DQ.questmasterGoal(); a.val = () => DQ.questmasterCount(); a.desc = `Complete all ${a.goal} story, working and errand quests.`; } }
-const W = (id, giver, town, name, req, blurb, obj, reward, thanks, host) => { if (D.QM[id]) return; const q = { id, town, name, giver, adv: 1, req, blurb, obj, reward, thanks, tier: 'story', wick: true, cosy: true }; if (host) q.host = host; D.QUESTS.push(q); D.QM[id] = q; };
+const W = (id, giver, town, name, req, blurb, obj, reward, thanks, host) => { if (D.QM[id]) return; const q = { id, town, name, giver, adv: 1, req, blurb, obj, reward, thanks, spoken: true, tier: 'story', wick: true, cosy: true }; if (host) q.host = host; D.QUESTS.push(q); D.QM[id] = q; };
 W('wick_supper', 'Elder Wren', 'willowbrook', 'The Wick at Rest: Supper for Wren', null,
   'You have done every job this valley had, and I have run out of things to ask for. So this is not a job. Come and let me sit by your fire for once. Bring bread. I will bring the letter I wrote you, the first one. I kept a copy. I wanted to see how it turned out.',
   [H('Elder Wren')], { xp: { cooking: 20000 }, coins: 5000 }, 'It turned out well. Better than the letter deserved. Mabel wants a word with you next, and by a word she means a table.',
@@ -48546,6 +48556,8 @@ const tick = (dt, now) => {
   /* tracking: the hero crouches and searches; the creature is found and comes in */
   const tracking = !!(Q.fight && Q.fight.tracking > 0);
   if (h.el && tracking && h.cur.state === 'idle') begin(h, 'track', t0); else if (h.el && !tracking && h.cur.state === 'track') begin(h, 'idle', t0);
+  /* a beaten hero gets up once the fall has played out: they are never left lying on the stage (owner, 4 Dec 2026) */
+  if (h.el && h.cur.state === 'defeat' && t0 > (UI.stageOutroUntil || 0) + 400) begin(h, 'idle', t0, { revive: true, blend: 0 });
   if (f.el && f.waitTrack && !tracking) { f.waitTrack = false; begin(f, 'approach', t0, { revive: true, blend: 0 }); }
   /* the same creature again after a kill (a rematch, or the next of its kind): it comes back in once its body has gone */
   if (f.el && (f.cur.state === 'dead' || f.cur.state === 'death') && Q.fight && Q.fight.id === f.id && Q.fight.hp > 0 && t0 > (f.deadUntil || 0) + 80) { if (tracking) { f.waitTrack = true; begin(f, 'idle', t0, { revive: true, blend: 0 }); f.el.classList.remove('cm-gone'); } else begin(f, 'approach', t0, { revive: true, blend: 0 }); }

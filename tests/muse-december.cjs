@@ -96,9 +96,11 @@ const { chromium } = require('playwright');
         Q.S.q.boar_hunt = { s: 'ready', p: D.QM.boar_hunt.obj.map(objective => objective.n) };
         Q.S.xp[style] = D.XPF[10];
         Q.fxDirty();
-        const preview = Q.questReward(D.QM.boar_hunt).items[weapon];
+        /* 4 Dec 2026: the patrol now pays one of two rewards; the weapon comes with either, once, when the choice is made */
+        const offered = Q.questReward(D.QM.boar_hunt); const preview = (offered.items || offered.choice[1].items)[weapon];
         Q.claimQuest('boar_hunt');
         Q.claimQuest('boar_hunt');
+        if (Q.questPay) { Q.questPay('boar_hunt', 'b'); Q.questPay('boar_hunt', 'a'); }
         awards.push({ style, preview, copies: Q.have(weapon), usable: Q.canEquip(weapon).ok });
       }
       Q.S.settings.storyScenes = false;
