@@ -7116,6 +7116,14 @@ html.calm .lw-dd-list{animation:none}
 .skill-depth-path li{padding:.45rem .65rem;border-inline-start:3px solid var(--line)}
 .skill-depth-path .skill-decision{border-inline-start-color:#cd9b32}
 .skill-depth-path b,.skill-depth-path span{display:block}
+.modal .m-card.wide:has(.skill-depth-path) {
+  width: min(68rem, 94vw);
+  max-width: 94vw;
+  max-height: 94vh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.m-card:has(.skill-depth-path) > .m-body { min-height: 0; overflow-y: auto; }
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
