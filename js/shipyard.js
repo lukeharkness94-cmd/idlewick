@@ -226,13 +226,12 @@
       const available = Math.min(count - fitted, Q.have(item));
       return `<div class="phead yard-part"><span>${Q.itemIco(D.ITEMS[item])} ${Q.esc(part)} · ${Q.esc(D.ITEMS[item].name)} · ${fitted}/${count}</span>${available ? `<button class="btn" data-do="yardfit" data-a="${id}" data-b="${i}">Fit ${available}</button>` : fitted === count ? 'Fitted' : 'Awaiting materials'}</div>`;
     }).join('');
-    const ladder = D.SAILING_LADDER.map(step => `<span class="${step.bespoke ? 'yard-decision' : ''}" data-tip="text:${Q.esc(step.text)}">${step.lvl} · ${Q.esc(step.name)}</span>`).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
     return `<section class="panel shipyard"><nav class="btnrow wrap" aria-label="Ships">${fleet}</nav>
       <div class="yard-details"><figure><img src="${drawing.toDataURL()}" width="${drawing.width * 3}" height="${drawing.height * 3}" alt="${Q.esc(name)}"></figure>
       <div><h2>${Q.esc(name)}</h2><p>${Q.have(id) ? 'Moored' : 'Under construction'}</p>${rows}
-      <p class="sm">Voyages for this hull · ${destinations}</p>${harbourServices(id)}</div></div><details><summary>Sailing progression</summary><div class="yard-ladder">${ladder}</div></details></section>`;
+      <p class="sm">Voyages for this hull · ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
   }
   const sailing = UI.V.sailing;
   UI.V.sailing = () => {

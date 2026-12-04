@@ -2345,9 +2345,6 @@ html.calm .lw-dd-list{animation:none}
 .yard-details figure { margin: 0; text-align: center; }
 .yard-details figure img { image-rendering: pixelated; max-width: 100%; object-fit: contain; }
 .yard-part { gap: 1rem; min-height: 2.5rem; }
-.yard-ladder { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem; }
-.yard-ladder span { padding:.25rem .5rem; }
-.yard-decision { border-inline-start:3px solid var(--brass, goldenrod); }
 
 .skill-depth-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.5rem;padding:0;list-style:none}
 .skill-depth-path li{padding:.45rem .65rem;border-inline-start:3px solid var(--line)}
