@@ -50,7 +50,7 @@ UI.choiceButtons = html => {
     return `<button type="button" class="choice-button ${option.selected ? 'on' : ''}" data-do="choose" ${attrs} data-b="${esc(id)}" value="${esc(id)}" aria-pressed="${option.selected}" ${source.disabled || option.disabled ? 'disabled' : ''}>${art}<span>${esc(option.textContent)}</span></button>`;
   }).join('')}</span>`;
 };
-UI.statNames = { atk: 'Accuracy', str: 'Power', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Magic' }; /* the names gear uses everywhere (AGENTS: Accuracy and Power) */
+UI.statNames = { atk: 'Accuracy', str: 'Attack', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Spell power' }; /* the names gear uses everywhere (AGENTS: Accuracy and Power) */
 UI.statLine = b => Object.entries(b || {}).filter(([, v]) => v).map(([k, v]) => `${UI.statNames[k] || k} ${v}`).join(' · ');
 UI.rewards = r => [...Object.entries(r.xp || {}).map(([k, v]) => `<span class="rw" style="--c:${D.SK[k].col}">${ico(k)}${fmt(v)} XP</span>`), r.coins ? `<span class="rw" style="--c:#f3d58a">${ico('coin')}${fmt(r.coins)} coins</span>` : '', ...Object.entries(r.items || {}).map(([k, v]) => `<span class="rw" style="--c:${D.ITEMS[k].col}">${ico(D.ITEMS[k].ic)}${v > 1 ? v + '× ' : ''}${D.ITEMS[k].name}</span>`)].join('');
 UI.townOf = id => D.TOWN[id];
@@ -64,6 +64,8 @@ const B = UI.B = {
   bonus: (e, a) => { const c = ['melee', 'attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic'].includes(a) ? DQ.combatCatchUp() : 0; const ep = DQ.earlyPace ? DQ.earlyPace(a) : 1, bon = Math.round((DQ.xpBonusBase(a) / ep - 1) * 100); set(e, `${bon > 0 ? `XP bonus +${bon}%` : 'Normal XP'}${ep < 1 ? ` · early levels ${Math.round(ep * 100)}% pace` : ''}${c > 0 ? ` · catch-up +${Math.round(c * 100)}%` : ''}`); },
   coins: e => set(e, DQ.formatCoins(S().coins)),
   combat: e => set(e, DQ.combatLvl()),
+  attacklvl: e => set(e, DQ.attackLvl()),
+  attackbar: e => { const w = DQ.attackPct().toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; },
   combatbar: e => { const w = DQ.combatProgress().pct.toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; },
   combatnext: e => { const c = DQ.combatProgress(); set(e, c.best ? `${Math.floor(c.pct)}% to ${c.next}` : 'Max'); },
   combatroute: e => { const c = DQ.combatProgress(); set(e, c.route ? `${fmt(c.route.xp)} more ${D.SK[c.route.skill].name} XP reaches combat ${c.next}${c.best && c.best.skill !== c.route.skill ? ` (or ${fmt(c.best.xp)} ${D.SK[c.best.skill].name})` : ''}` : 'Combat level maxed'); },

@@ -42,7 +42,7 @@ DQ.weakOf = (m, f) => {
   if (m.id === 'hollowking') { const ph = f ? f.phase || 0 : 0; return D.HOLLOW_PHASES[ph]; }
   return D.WEAK[m.id] || { weak: [], resist: [] };
 };
-DQ.myDtype = () => { const wt = D.weaponType(); if (wt === 'staff') { const sp = D.SPELLS.find(s => s.id === S().spell) || D.SPELLS[0]; return D.SPELL_EL[sp.id]; } return D.WTYPES[wt].dtype; };
+DQ.myDtype = () => D.WTYPES[D.weaponType()].dtype; /* a staff's bolt is plain magic; the equipped spell carries the element (4 Dec 2026) */
 /* the shared damage-type rule (data3.js D.TYPE_RULES): what the engine applies and what every hint says */
 DQ.typeMult = (m, kind) => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return kind === 'resist' ? R.resist : DQ.ability && DQ.ability('focus') ? R.focus : R.weak; };
 const pctUp = x => `+${Math.round((x - 1) * 100)}%`;

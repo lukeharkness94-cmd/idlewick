@@ -91,7 +91,7 @@ DQ.questLinks = (kind, id) => {
 };
 
 /* ---------- Item comparison: what changes if you equip this? ---------- */
-const BONUS_NAMES = { atk: 'Accuracy', str: 'Power', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Magic' };
+const BONUS_NAMES = { atk: 'Accuracy', str: 'Attack', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Spell power' };
 DQ.itemBonuses = id => {
   const item = D.ITEMS[id], slot = item?.slot;
   if (!slot) return [];

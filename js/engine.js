@@ -521,26 +521,31 @@ DQ.fightSupplyNeed = () => null;
 const LADDER = { melee: [[4, 1], [9, 10], [16, 20], [25, 30], [36, 40], [50, 50], [66, 60]], ranged: [[6, 1], [12, 10], [20, 20], [30, 30], [42, 40], [56, 50], [72, 60]], magic: [[5, 1], [11, 10], [19, 20], [29, 30], [41, 40], [55, 50], [70, 60]] };
 const along = (pts, v, xi, yi) => { let a = pts[0], b = pts[1]; for (let i = 1; i < pts.length; i++) { a = pts[i - 1]; b = pts[i]; if (v <= b[xi]) break; } return a[yi] + (v - a[xi]) * (b[yi] - a[yi]) / (b[xi] - a[xi]); };
 /* the tier a weapon stands at, as an equip level, read from its own style's ladder so named weapons keep their standing */
-D.weaponTier = it => { if (!it || it.slot !== 'weapon') return 0; const b = it.b || {}, st = it.style || 'melee';
+D.weaponTier = it => { if (!it || it.slot !== 'weapon') return 0; const b = it.b0 || it.b || {}, st = it.style || 'melee';
   const v = st === 'ranged' ? b.rng || 0 : st === 'magic' ? b.mag || 0 : (b.atk || 0) / (it.wtype === 'dagger' ? 1.15 : it.wtype === 'hammer' ? .8 : 1);
   return Math.max(1, Math.min(120, along(LADDER[st], v, 0, 1))); };
 D.weaponHit = it => it && it.slot === 'weapon' ? 2 + Math.round(D.weaponTier(it) * .2) : 0;
 D.weaponAcc = it => it && it.slot === 'weapon' ? Math.round(along(LADDER.melee, D.weaponTier(it), 1, 0)) : 0;
 /* arrows are no longer needed to shoot; a loaded quiver adds a little to each shot */
 D.arrowHit = it => it && it.slot === 'ammo' ? 1 + Math.floor((it.tier || 0) / 2) : 0;
-DQ.gearEdge = () => { const E = S().equip, acc = { atk: 0, rng: 0, mag: 0 }, pow = { str: 0, mag: 0 };
-  for (const k of Object.keys(E)) { if (k === 'weapon' || k === 'ammo') continue; const it = D.ITEMS[E[k]], b = it && (DQ.itemBonus ? DQ.itemBonus(E[k], k) : it.b); if (!b) continue; acc.atk += b.atk || 0; acc.rng += b.rng || 0; acc.mag += b.mag || 0; pow.str += (b.str || 0) + (b.rngStr || 0); pow.mag += b.mag || 0; }
-  return { acc: Math.max(acc.atk, acc.rng, acc.mag), pow: Math.max(pow.str, Math.round(pow.mag * .6)), mag: pow.mag }; };
+/* Gear speaks one language now: Accuracy (atk), Attack (str, added to your hit), Defence (def) and Spell power (mag).
+   Each item's old line (kept as b0) is rewritten once: a weapon to its tier's Accuracy and Attack whatever its kind,
+   arrows to their Attack, other pieces to their best accuracy line, a quarter of their old power, and their magic as
+   spell power. Run wherever creatures are rescaled, after every file has added its items. */
+D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.b || it.b0) continue; const o = it.b, n = {};
+  if (it.slot === 'weapon') { it.b0 = o; n.atk = D.weaponAcc(it); n.str = D.weaponHit(it); if (o.def) n.def = o.def; if (it.style === 'magic') n.mag = o.mag || 0; }
+  else if (it.slot === 'ammo') { it.b0 = o; n.str = D.arrowHit(it); }
+  else { it.b0 = o; const acc = Math.max(o.atk || 0, o.rng || 0, o.mag || 0), pow = Math.max(o.str || 0, o.rngStr || 0); if (acc) n.atk = acc; if (pow) n.str = Math.max(1, Math.round(pow / 4)); if (o.def) n.def = o.def; if (o.mag) n.mag = o.mag; }
+  it.b = n; } };
 DQ.pstats = () => {
-  const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, w = D.ITEMS[S().equip.weapon], A = DQ.attackLvl(), G = DQ.gearEdge();
+  const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
   const stance = sty[st], defStance = stance === 'defensive';
   const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
   const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
-  const quiver = st === 'ranged' && S().ammo.id && S().ammo.n > 0 ? D.arrowHit(D.ITEMS[S().ammo.id]) : 0;
-  let acc = e * (64 + D.weaponAcc(w) + G.acc), max = A + D.weaponHit(w) + quiver + Math.floor(G.pow / 8) + (stance === 'aggressive' ? 1 : 0);
+  let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
   const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc;
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
-  return { style: st, acc, max, maxRaw: raw, base: A, weapon: D.weaponHit(w), quiver, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
+  return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
 /* ---- The equipped spell ----
    One spell rides along with any weapon and casts itself on its own timer (D.SPELL_CAST), a few runes a cast. Its hit
@@ -549,7 +554,7 @@ D.SPELL_CAST = 7200;
 DQ.spellOn = () => S().spellOn !== false;
 DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
 DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= sp.runes ? sp : null; };
-DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.gearEdge().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
+DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.bonus().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
 DQ.spellEvery = sp => Math.round((sp && sp.cast) || D.SPELL_CAST);
 /* ---- Creature health under the new hit ----
    Hits grew (a level-18 hero hit for 8, now about 22) while the hero's health and what creatures hit for stayed, so each
@@ -560,7 +565,7 @@ const newMax = Lv => { const tierP = [...LADDER.melee].reverse().find(t => t[1] 
 D.hitGrowth = Lv => { Lv = Math.max(1, Math.min(99, Lv)); return (newMax(Lv) + 1) / (oldMax(Lv) + 1); };
 D.foeLevel = m => { const req = m.boss && m.boss.req || m.mini && m.mini.req; return Math.max(1, Math.round((req || m.cl * .8) / 1.15)); };
 /* run once every creature is defined (page load, a new or loaded hero, the start of a fight); a creature is scaled once */
-D.rescaleFoes = () => { for (const m of Object.values(D.MON)) { if (m.hs != null) continue; m.hs = D.hitGrowth(D.foeLevel(m)); m.hp0 = m.hp; m.hp = Math.max(1, Math.round(m.hp * m.hs)); if (m.unedged) m.unedged = { ...m.unedged, hp0: m.unedged.hp }; } };
+D.rescaleFoes = () => { D.unifyGear(); for (const m of Object.values(D.MON)) { if (m.hs != null) continue; m.hs = D.hitGrowth(D.foeLevel(m)); m.hp0 = m.hp; m.hp = Math.max(1, Math.round(m.hp * m.hs)); if (m.unedged) m.unedged = { ...m.unedged, hp0: m.unedged.hp }; } };
 DQ.hpScale = m => (m && m.hs) || 1;
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => D.rescaleFoes());
 const hitChance = (acc, def) => clamp(acc > def ? 1 - (def + 2) / (2 * (acc + 1)) : acc / (2 * (def + 1)), .05, .95);
@@ -706,7 +711,7 @@ function combatRound() {
       if (!(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
       const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
       const smax = DQ.spellMax(sp) * (weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1) * (rx('runesave') ? 1 + RX.dmg : 1);
-      const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + D.weaponAcc(D.ITEMS[S().equip.weapon]) + DQ.gearEdge().acc) * (weak ? 1.1 : 1);
+      const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? 1.1 : 1);
       let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
       const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
       DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast');

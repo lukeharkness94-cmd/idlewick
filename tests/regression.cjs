@@ -219,7 +219,7 @@ test('gear comparison uses the equipped item in the same slot and shows losses',
   assert.equal(comparison.itemRows.find(r=>r.key==='def').a,8);
   assert.equal(comparison.itemRows.find(r=>r.key==='def').b,4);
   assert.equal(comparison.itemRows.find(r=>r.key==='def').d,-4);
-  assert.equal(comparison.itemRows.find(r=>r.key==='rng').d,2);
+  assert.equal(comparison.itemRows.find(r=>r.key==='atk').d,2); /* 4 Dec 2026: leather's old Ranged line reads as Accuracy for every weapon */
   assert.equal(q.exportSave(),before);
 });
 test('empty and already equipped slots have accurate comparison values', () => {
@@ -326,10 +326,10 @@ test('Scholarship gates tiers by skill level and retains legacy second slots',()
 /* 4 Dec 2026 (owner): arrows add to a shot and are no longer needed to shoot, so an empty quiver never stops or restocks a fight */
 test('an empty quiver never stops a bow fight; a loaded one adds to each shot',()=>{
  const {q}=harness();q.unattended=()=>q.sim.on;
- q.S=q.newState('Bow fixture',undefined,'bow');q.S.coins=1000;const withArrows=q.pstats();assert.ok(withArrows.quiver>0,'a loaded quiver adds to the shot');
+ q.S=q.newState('Bow fixture',undefined,'bow');q.S.coins=1000;const withArrows=q.pstats();assert.equal(q.bonus().str,q.data.ITEMS.bow_normal.b.str+q.data.ITEMS.arrow_bronze.b.str,'a loaded quiver adds to the shot');
  q.S.ammo.n=1;assert.equal(q.fightSupplyNeed(),null);assert.ok(q.startAct('fight','chicken',{quiet:true}));
  const report=q.simulateAway(3*60000,{report:true});assert.equal(report.restocked.length,0);assert.ok(!report.stops.some(s=>/arrows/i.test(s.reason)),'no stop for arrows');
- assert.ok(q.act&&q.act.kind==='fight','still fighting');assert.equal(q.pstats().quiver,0,'the quiver ran dry');q.stopAct(true);
+ assert.ok(q.act&&q.act.kind==='fight','still fighting');assert.equal(q.bonus().str,q.data.ITEMS.bow_normal.b.str,'the quiver ran dry');q.stopAct(true);
 });
 test('defeat recovery survives reload and resumes the queue after exactly five minutes',()=>{
  const {q}=harness();q.S.hp=1;q.S.settings.autoEat=false;q.S.xp.fishing=q.data.XPF[7];

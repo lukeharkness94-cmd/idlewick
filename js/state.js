@@ -31,7 +31,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     unlockRules: 2,
     stats: { carve: 0, voyage: 0, train: 0, harvest: 0, collect: 0, pets: 0, furnish: 0, hired: 0, catch: 0, chop: 0, mine: 0, thieve: 0, cook: 0, burn: 0, smelt: 0, smith: 0, craft: 0, alch: 0, brew: 0, enchant: 0, kill: 0, earned: 0, deaths: 0, bought: 0, sold: 0, equipped: 0, tools: 0, rare: 0 },
     settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
-    style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark',
+    style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
@@ -214,6 +214,8 @@ function migrate(S) {
   }
   DQ.xpAliases(S);
   /* Attack (4 Dec 2026): an older hero starts at their best fighting style, so Combat level and boss access do not move */
+  /* the equipped spell (4 Dec 2026): an older hero keeps casting only if they fought with a staff, so nobody's runes are spent by surprise */
+  if (typeof S.spellOn !== 'boolean') S.spellOn = !!(D.ITEMS[S.equip && S.equip.weapon] && D.ITEMS[S.equip.weapon].style === 'magic');
   if (typeof S.atkXp !== 'number') S.atkXp = Math.max(+S.xp.melee || 0, +S.xp.ranged || 0, +S.xp.magic || 0);
   if (DQ.migrateBeasts) DQ.migrateBeasts(S);
   // A rule change must preserve skills the player has already trained.

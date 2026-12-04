@@ -114,8 +114,8 @@ UI.weakChips = m => {
 };
 UI.weaponLine = () => {
   const wt = D.weaponType(), W = D.WTYPES[wt], dt = DQ.myDtype();
-  const spells = wt === 'staff' ? `<div class="chips spellpick">${D.SPELLS.filter(sp => DQ.lvl('magic') >= sp.lvl).map(sp => { const el = D.DTYPES[D.SPELL_EL[sp.id]]; return `<button class="chip ${S().spell === sp.id ? 'on' : ''}" style="--c:${el.col}" data-do="spell" data-a="${sp.id}">${ico(el.ic)}${sp.name}<small>${el.name}</small></button>`; }).join('')}</div>` : '';
-  return `<div class="wline"><span class="tag">${W.name}</span> ${dt ? dchip(dt, '') : ''} <small class="mono">${(DQ.combatInterval() / 1000).toFixed(2)}s per attack</small></div><small class="dim">${W.note}.${wt === 'staff' ? ' Pick the element for your spells:' : ' Change weapons on the Inventory page.'}</small>${spells}`;
+  const spells = DQ.skillUnlocked('magic') ? `<div class="chips spellpick">${D.SPELLS.filter(sp => DQ.lvl('magic') >= sp.lvl).map(sp => { const el = D.DTYPES[D.SPELL_EL[sp.id]]; return `<button class="chip ${DQ.spellOn() && S().spell === sp.id ? 'on' : ''}" style="--c:${el.col}" data-do="spell" data-a="${sp.id}">${ico(el.ic)}${sp.name}<small>${el.name} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}</small></button>`; }).join('')}<button class="chip ${DQ.spellOn() ? '' : 'on'}" data-do="spelltoggle" aria-pressed="${!DQ.spellOn()}" data-tip="text:Stop casting and keep your runes. Your weapon fights on as usual.">No spell</button></div>` : '';
+  return `<div class="wline"><span class="tag">${W.name}</span> ${dt ? dchip(dt, '') : ''} <small class="mono">${(DQ.combatInterval() / 1000).toFixed(2)}s per attack</small></div><small class="dim">${W.note}. Change weapons on the Inventory page.${DQ.skillUnlocked('magic') ? ' Your spell casts by itself with any weapon:' : ''}</small>${spells}`;
 };
 UI.abilityPanel = () => {
   /* Slots first, each empty slot pointing at abilities you can use now; future abilities sit in their own tab so they
