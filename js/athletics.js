@@ -1,0 +1,104 @@
+/* Idlewick: Athleticism (combat rework step 4 of 8; owner, 4 Dec 2026; data in js/athletics_data.js, stations drawn in
+   js/work_rig.js, tests/athletics.cjs).
+
+   The gauntlet has three courses and each trains a stat of its own: the Bags build Speed (chance to hit), the Pendulum
+   builds Dodge (enemies miss more) and the Haul builds Recovery (a shorter rest after a defeat). A lap is an ordinary
+   repeating task: it pays Athleticism XP and the same XP into its course's stat, which levels on the skills' own curve
+   (D.XPF, 1 to 99). The three stats and the best lap at each station are all that is saved (S.ath).
+
+   The stats reach the game in three places only: DQ.pstats' accuracy and defence roll (js/engine.js, DQ.athMult) and the
+   rest after a defeat (die(), DQ.defeatRest). Athleticism never counts towards Combat level. A lap's time is rolled
+   with the game's dice and never in a forecast. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, esc = Q.esc || (s => String(s));
+const STATS = D.ATH_ORDER, CAP = 2e8, REST = 5 * 60000;
+const num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
+/* the saved state, mended in place: three tallies and the best lap (tenths of a second) at stations that exist */
+const mend = st => { let z = st.ath; if (!z || typeof z !== 'object' || Array.isArray(z)) z = st.ath = {};
+  const x = z.xp && typeof z.xp === 'object' && !Array.isArray(z.xp) ? z.xp : {}; z.xp = {}; for (const k of STATS) z.xp[k] = Math.min(CAP, num(x[k]));
+  const b = z.best && typeof z.best === 'object' && !Array.isArray(z.best) ? z.best : {}; z.best = {}; for (const k of Object.keys(b)) if (D.ATH_STATIONS[k] && num(b[k])) z.best[k] = Math.round(b[k] * 10) / 10;
+  return z; };
+const Z = () => { const s = S(), z = s.ath; return z && z.xp && z.best && STATS.every(k => typeof z.xp[k] === 'number') ? z : mend(s); };
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (st) mend(st); });
+
+/* ---------- the three stats ---------- */
+Q.athXp = stat => (S() && D.ATH[stat] ? Z().xp[stat] : 0) || 0;
+Q.athLvl = stat => D.ATH[stat] ? D.lvlOf(Q.athXp(stat)) : 1;
+Q.athPct = stat => { const l = Q.athLvl(stat); if (l >= 99) return 100; const a = D.XPF[l], b = D.XPF[l + 1]; return Math.max(0, Math.min(100, (Q.athXp(stat) - a) / (b - a) * 100)); };
+/* Speed and Dodge multiply the hero's accuracy and defence roll (js/engine.js DQ.pstats) */
+Q.athMult = stat => stat === 'speed' || stat === 'dodge' ? 1 + D.ATH_FX[stat] * (Q.athLvl(stat) - 1) : 1;
+/* Recovery shortens the rest after a defeat (js/engine.js die()) */
+Q.defeatRest = () => Math.round(REST * (1 - D.ATH_FX.recovery * (Q.athLvl('recovery') - 1)) / 1000) * 1000;
+Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
+const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
+/* what a stat gives right now, in plain words */
+Q.athGives = stat => stat === 'speed' ? `Chance to hit +${pct(Q.athMult('speed') - 1)}` : stat === 'dodge' ? `Enemies miss more: +${pct(Q.athMult('dodge') - 1)}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
+const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
+const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
+  if (now > before) { Q.fxDirty && Q.fxDirty(); if (!Q.sim.on && !Q.forecasting) Q.log(`${D.ATH[stat].stat} ${now}: ${Q.athGives(stat).replace(/^[A-Z]/, c => c.toLowerCase())}.`, 'good'); } };
+
+/* ---------- laps ---------- */
+const row = id => D.ATH_STATIONS[id] || null;
+Q.athBest = id => (S() && Z().best[id]) || 0;
+/* a lap's time: the station's par, 0.25% quicker a level of its stat, give or take 8% */
+Q.athLapTime = id => { const r = row(id); if (!r) return 0; return Math.round(r.par * (1 - .0025 * (Q.athLvl(r.course) - 1)) * Q.rnd(920, 1080) / 100) / 10; };
+const secs = t => t.toFixed(1) + ' s';
+Q.KIND_EXT.course = {
+  valid: id => !!row(id),
+  skill: 'athletics', page: 'athletics', skillFor: () => 'athletics', pageFor: () => 'athletics',
+  label: a => { const r = row(a.id); return r ? `${D.ATH[r.course].verb} the ${r.name.toLowerCase()}` : 'Running the gauntlet'; },
+  dur: id => (row(id) || { t: 4400 }).t,
+  check: id => { const r = row(id); if (!r) return 'Choose a station'; if (!Q.skillUnlocked('athletics')) return `${Q.unlockHow('athletics')} to learn Athleticism`; if (Q.lvl('athletics') < r.lvl) return `Requires Athleticism ${r.lvl}`; return ''; },
+  done: a => { const r = row(a.id); if (!r) return; a.count = (a.count || 0) + 1;
+    const got = Q.addXp('athletics', r.xp) || 0; train(r.course, got);
+    if (Q.lvl('athletics') >= D.ATH_CROSS.lvl) { const low = lowest(); if (low !== r.course) train(low, got * D.ATH_CROSS.share); }
+    const st = S().stats; st.laps = (st.laps || 0) + 1;
+    if (Q.forecasting) return;
+    const t = Q.athLapTime(a.id), z = Z(), old = z.best[a.id];
+    if (!old || t < old) { z.best[a.id] = t; if (old && !Q.sim.on) Q.log(`${r.name}: a new best, ${secs(t)} (was ${secs(old)}).`, 'good'); }
+    if (Q.eggDrop) Q.eggDrop('action'); }
+};
+/* the field guide counts laps like any other repeating task */
+if (Q.entryPerk) { const ep0 = Q.entryPerk; Q.entryPerk = (kind, star) => kind === 'course' ? `${star * 2}% faster` : ep0(kind, star); }
+if (Q.mastVerb) { const mv0 = Q.mastVerb; Q.mastVerb = (kind, id) => kind === 'course' ? 'Run' : mv0(kind, id); }
+
+/* ---------- pictures: each station whole and at rest, a 64 x 64 drawing from the work rig's own painters ---------- */
+const A = Q.pixelArt;
+Q.courseArtUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('course:' + id, () => { const spr = A.Spr(64, 64); rig.coursePaint(spr, D.ATH[r.course].spec, r.v, 64, 64); return spr; }); };
+/* the cards and the field guide: a 32 x 32 crop of the same drawing around the thing you hit, duck or haul */
+Q.courseCardUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('coursecard:' + id, () => { const spec = D.ATH[r.course].spec, [cx, top] = rig.courseCrop(spec), spr = A.Spr(32, 32); rig.coursePaint(spr, spec, r.v, 32 - 2 * cx, -top); return spr; }); };
+Q.installCourseArt = () => { if (!A || !Q.artImage || Q.artImage._course) return; const art0 = Q.artImage;
+  /* cards show the drawing as drawn; the work scene's own picture (the side view) is at the hero's 3x */
+  Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => { if (kind !== 'course') return art0(kind, id, size, cls, alt, view); if (view === 'side') { const u = Q.courseArtUrl(id); return u ? A.img(u, 64, 64, 192, cls, alt || id) : ''; } const u = Q.courseCardUrl(id); return u ? A.img(u, 32, 32, size, cls, alt || id) : ''; };
+  Q.artImage._course = true; };
+Q.installCourseArt();
+
+/* ---------- the page ---------- */
+if (!UI || !UI.V) return;
+const ico = Q.ico;
+let tab = null;
+const set = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = v; };
+UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
+UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
+UI.B.athgives = (e, a) => set(e, Q.athGives(a));
+UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
+const strip = cur => `<section class="panel ath-stats" aria-label="What the gauntlet has built">${STATS.map(k => { const C = D.ATH[k];
+  return `<div class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></div>`; }).join('')}</section>`;
+UI.V.athletics = () => {
+  if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
+  const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
+  if (!tab) tab = act ? act.course : (row(UI.taskChoice.athletics) || {}).course || 'speed';
+  const C = D.ATH[tab], L = Q.lvl('athletics');
+  const nav = `<nav class="btnrow style-page-tabs ath-tabs" role="tablist" aria-label="Courses">${STATS.map(k => `<button class="btn ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}">${esc(D.ATH[k].name)}</button>`).join('')}</nav>`;
+  const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
+    return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
+      caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl}`, stateText: `${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
+      /* a locked station says nothing about itself (AGENTS.md section 4): only its level */
+      info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${esc(C.stat)} <b class="mono" data-b="athlvl:${tab}"></b> · <span data-b="athgives:${tab}"></span></p><p class="activity-metrics"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p><p class="dim">Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}</p>` }; });
+  if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;
+  return `${nav}${strip(tab)}${UI.taskPanel('athletics', C.name, 'course', choices, 'Run')}`;
+};
+UI.DO.athtab = k => { if (!D.ATH[k]) return; tab = k; UI.taskChoice.athletics = null; UI.render(false); };
+/* open the page on a station (the Now card, the field guide, the queue) */
+UI.focusCourse = id => { const r = row(id); if (!r) return Q.go('athletics'); tab = r.course; UI.focusTask('athletics', id); };
+})();

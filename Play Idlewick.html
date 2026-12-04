@@ -5416,6 +5416,16 @@ html.rail-tight #combatnav .cg-tile .bar{width:80%}
 /* Melee/Ranged page tabs wrap on phones rather than pushing the page sideways */
 #view .style-page-tabs { flex-wrap: wrap; min-width: 0; }
 #view .style-page-tabs .btn { min-width: 0; }
+/* Athleticism (js/athletics.js): the three stats the gauntlet builds, one row above the workbench */
+#view .ath-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; padding-block: 10px; }
+#view .ath-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 10px; min-width: 0; }
+#view .ath-stat .ath-k { font-family: var(--f-display); font-size: var(--fs-read); white-space: nowrap; }
+#view .ath-stat .ath-k b { font-weight: 400; }
+#view .ath-stat.on .ath-k { color: var(--brass); }
+#view .ath-stat .bar { min-width: 0; }
+#view .ath-stat .bar i { background: var(--c); }
+#view .ath-stat .ath-gives { grid-column: 1 / -1; font-size: var(--fs-meta); overflow-wrap: anywhere; }
+@media (max-width: 860px) { #view .ath-stats { grid-template-columns: minmax(0, 1fr); } }
 
 /* Night on the fight stage (owner, 23 Nov): the time-of-day tint colours the landscape only. The fighters, their
    names, health and hit numbers sit above it at full strength, and night is a gentle wash, not a blackout. */
@@ -7010,6 +7020,8 @@ html.calm .lw-dd-list{animation:none}
   #view>.activity-workspace.task-panel:not(:has(.skill-hunting)){grid-template-columns:minmax(290px,380px) minmax(0,1fr)}
   html.lw-wide #view .magic-task .magic-body>.activity-workspace{grid-template-columns:minmax(320px,460px) minmax(0,1fr)}
   html.ui-enlarged.short.dock-fit #skilldock .dk{min-height:0!important;padding-block:0!important}
+  /* seventeen rows (Athleticism, 4 Dec 2026): on a short window a row may go down to the fit's own floor (js/shell.js, 32 px, the emblem's height) */
+  html.short.dock-fit #skilldock .dk{min-height:0!important;padding-block:0!important}
   html.ui-enlarged.short #skilldock .dk .bar{height:3px}
   html.ui-enlarged.short #skilldock .dk>:is(.skill-emblem,.ic,.route-art){width:25px!important;height:25px!important}
   html.ui-enlarged.short #view .combat-x.cw-reorg .combat-targets{overflow-y:auto}
@@ -7191,6 +7203,10 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .quest-keep b{font-weight:400}
 .host-scene{display:flex;gap:16px;align-items:flex-start}.host-scene .journal-reading{flex:1;min-width:0}
 .host-scene p{font-size:var(--fs-read);margin:0 0 10px}
+/* Buff and recovery chips: dark ink where they sit on a parchment control (the Now card), light on oak */
+.now-plan .hq.hb{color:#1f5c3a;border-color:#2f7a50;background:rgba(47,122,80,.14)}
+.hq.hb.rest{color:#ffb4a8;border-color:#e2574c;background:rgba(226,87,76,.14)}
+.now-plan .hq.hb.rest{color:#8a2318;border-color:#a8382c;background:rgba(168,56,44,.12)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -7267,6 +7283,8 @@ html.calm .activity-scene.capture .scene-target{animation:none!important}
 .activity-scene.rigged .scene-worker.lean-cast{animation-name:lean-cast}
 .activity-scene.rigged .scene-worker.lean-sidle{animation-name:lean-sidle}
 .activity-scene.rigged .scene-worker.lean-pull{animation-name:lean-pull}
+.activity-scene.rigged .scene-worker.lean-jab{animation-name:lean-jab}
+.activity-scene.rigged .scene-worker.lean-duck{animation-name:lean-duck}
 /* axe, pick, sword: rise into the backswing, drop the weight through the strike, settle */
 @keyframes lean-chop{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}28%{transform:translate(-3px,0);animation-timing-function:ease-in}40%{transform:translate(3px,0);animation-timing-function:ease-out}55%{transform:translate(1px,0)}}
 @keyframes lean-hammer{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}26%{transform:translate(-1px,0);animation-timing-function:ease-in}40%{transform:translate(1px,0);animation-timing-function:ease-out}55%{transform:translate(0,0)}}
@@ -7278,6 +7296,9 @@ html.calm .activity-scene.capture .scene-target{animation:none!important}
 @keyframes lean-cast{0%,100%{transform:translate(0,0);animation-timing-function:ease-out}12%{transform:translate(-3px,0);animation-timing-function:ease-in}22%{transform:translate(3px,0);animation-timing-function:ease-out}34%,76%{transform:translate(0,0);animation-timing-function:ease-in}80%{transform:translate(-2px,0);animation-timing-function:ease-out}}
 @keyframes lean-sidle{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}30%,62%{transform:translate(3px,0);animation-timing-function:ease-in-out}}
 @keyframes lean-pull{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}50%{transform:translate(-2px,0);animation-timing-function:ease-in-out}}
+/* Athleticism's gauntlet: the weight goes into each punch and comes back to the guard; under the pendulum the body sways back as it drops */
+@keyframes lean-jab{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}10%{transform:translate(-1px,0);animation-timing-function:ease-in}20%{transform:translate(3px,0);animation-timing-function:ease-out}40%{transform:translate(0,0);animation-timing-function:ease-in-out}60%{transform:translate(-1px,0);animation-timing-function:ease-in}70%{transform:translate(3px,0);animation-timing-function:ease-out}90%{transform:translate(0,0)}}
+@keyframes lean-duck{0%,10%,50%,60%,100%{transform:translate(0,0);animation-timing-function:ease-in}15%,35%,65%,85%{transform:translate(-3px,0);animation-timing-function:ease-in-out}}
 
 html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged .rig-body,html.calm .work-fx i{animation:none!important}
 @media (prefers-reduced-motion:reduce){.activity-scene.rigged .scene-worker,.activity-scene.rigged .rig-body,.work-fx i{animation:none!important}}
@@ -9651,6 +9672,71 @@ const unl = (sk, l, name) => { if (l <= 1) return; ((D.UNL[sk] = D.UNL[sk] || {}
 for (const v of D.VOYAGES) unl('sailing', v.lvl, `Voyage to ${v.name}`);
 [[5, 'Sea legs: Fishing 0.3% faster per Sailing level']].forEach(([l, n]) => unl('sailing', l, n));
 [[10, 'Lay traps in Mossbarrow'], [20, 'Lay traps in Saltmere'], [30, 'Lay traps in Ironpeak Hold'], [40, 'Lay traps in Gloomfen'], [50, 'Lay traps in Emberfall'], [60, 'Lay traps in Skyreach'], [70, 'Lay traps in the Hollow'], [10, 'Beast bonuses +5%'], [25, 'Farm animals produce faster'], [30, 'Beast bonuses +15%'], [50, 'Beast bonuses +25%'], [75, 'Beast bonuses +37%'], [99, 'Beast bonuses +50%']].forEach(([l, n]) => unl('beastmastery', l, n));
+})();
+
+</script>
+<script>
+/* Idlewick: Athleticism, data (combat rework step 4 of 8; owner, 4 Dec 2026: "athleticism should be its own skill with
+   the gauntlet suggested. Increasing different areas in the gauntlet builds speed, dodge, recovery. Speed increases
+   your chance of hitting, dodge increases your chance of attacks missing you and recovery increases your speed after
+   defeat"). Behaviour, the page and the saved state are in js/athletics.js; the stations are drawn in js/work_rig.js.
+
+   One skill in the rail's skill list, outside Combat level (DQ.combatLvl never reads it). It opens at Combat 5, by
+   level, never by a quest. The gauntlet is three courses, each training one stat of its own, each with six stations
+   opened by Athleticism 1, 15, 30, 45, 60 and 80. A lap is an ordinary repeating task (kind 'course', id
+   '<course>:<level>'), Woodcutting's XP curve at double length. */
+(() => {
+const DQ = window.DQ, D = DQ.data;
+const s = { id: 'athletics', name: 'Athleticism', col: '#e0703a', group: 'training', page: 'athletics', actionReq: { combat: 5 }, blurb: 'Run the gauntlet: the Bags for Speed, the Pendulum for Dodge, the Haul for Recovery.' };
+D.SKILLS.push(s); D.SK[s.id] = s;
+if (DQ.ICONS && !('athletics' in DQ.ICONS)) DQ.ICONS.athletics = 'M4 12h16';
+
+/* each station: [level, XP a lap, lap ms] shared by the three courses (Woodcutting's levels and XP, twice the time) */
+D.ATH_TIERS = [[1, 36, 4400], [15, 76, 4800], [30, 136, 5200], [45, 200, 5600], [60, 350, 6400], [80, 550, 7400]];
+/* a course: the stat it trains, what the stat does, its work spec (js/work_rig.js) and its six stations
+   [variant, name, par time in seconds, description] */
+D.ATH = {
+  speed: { id: 'speed', name: 'The Bags', stat: 'Speed', spec: 'jab', verb: 'Punching', gives: 'Chance to hit', col: '#e0703a',
+    text: 'Quick fists on a hanging bag. Builds Speed: your chance to hit.',
+    rows: [
+      ['flour', 'Flour sack', 42, 'An old flour sack on a rope. It leaks a little every time you hit it.'],
+      ['sand', 'Sand bag', 46, 'Canvas packed with river sand. It hits your wrists back.'],
+      ['leather', 'Leather bag', 50, 'Stitched cowhide, stuffed tight. Swings home faster than you would like.'],
+      ['twin', 'Twin bags', 55, 'Two bags on one beam. One of them is always behind your hands.'],
+      ['chain', 'Chain bag', 61, 'Iron links under the leather. Your knuckles will have opinions.'],
+      ['runed', 'Runed bag', 68, 'Somebody cut a rune into it. Now it leans out of the way.']] },
+  dodge: { id: 'dodge', name: 'The Pendulum', stat: 'Dodge', spec: 'duck', verb: 'Ducking', gives: 'Enemies miss more', col: '#5aa0c8',
+    text: 'Guard up, then down and back under a swinging weight. Builds Dodge: enemies miss you more.',
+    rows: [
+      ['sack', 'Straw sack', 45, 'A sack of straw on a long rope. Mostly it tickles.'],
+      ['pine', 'Pine log', 49, 'A peeled pine log on two ropes. Slow, polite and still a log.'],
+      ['oak', 'Oak log', 54, 'Heavier, lower and in no hurry to stop.'],
+      ['twin', 'Twin logs', 59, 'Two logs out of step. Duck one and you meet the other.'],
+      ['ram', 'Iron-shod ram', 65, 'An oak beam with an iron cap. Borrowed from a siege and never returned.'],
+      ['runed', 'Runed ram', 72, 'The rune on its nose changes its mind halfway through the swing.']] },
+  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Recovery after a defeat', col: '#8fb04a',
+    text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: a shorter rest after a defeat.',
+    rows: [
+      ['sack', 'Grain sack', 48, 'A sack of barley on a rope and pulley. The miller wants it back.'],
+      ['stone', 'River stone', 53, 'A boulder in a rope net. Up it goes, and down it comes if you let it.'],
+      ['mill', 'Millstone', 58, 'Cracked, so the mill gave it away. It still weighs what it weighed.'],
+      ['anvil', 'Old anvil', 64, 'Nobody remembers carrying it here. Nobody offers to carry it back.'],
+      ['bell', 'Cracked bell', 71, 'A bell with no clapper. Haul it quietly, at least.'],
+      ['runed', 'Runed block', 79, 'A block of rune-stone that gets heavier the higher it goes.']] }
+};
+D.ATH_ORDER = ['speed', 'dodge', 'recovery'];
+D.ATH_STATIONS = {};
+for (const c of D.ATH_ORDER) { const C = D.ATH[c];
+  C.rows = C.rows.map(([v, name, par, text], i) => { const [lvl, xp, t] = D.ATH_TIERS[i], row = { id: c + ':' + lvl, course: c, v, name, par, text, lvl, xp, t, tier: i }; D.ATH_STATIONS[row.id] = row; return row; }); }
+/* what each stat level gives (js/athletics.js applies them, one place each in js/engine.js) */
+D.ATH_FX = { speed: .0015, dodge: .0015, recovery: .008 };
+/* cross-training (Athleticism 5): a tenth of a lap's XP also goes to your lowest stat */
+D.ATH_CROSS = { lvl: 5, share: .1 };
+
+/* ---------- unlocks announced on level-up ---------- */
+const unl = (l, name) => { if (l <= 1) return; const u = D.UNL.athletics = D.UNL.athletics || {}; (u[l] = u[l] || []).push(name); };
+unl(D.ATH_CROSS.lvl, 'Cross-training (A tenth of each lap’s XP also goes to your lowest stat)');
+for (const c of D.ATH_ORDER) for (const r of D.ATH[c].rows) unl(r.lvl, `${D.ATH[c].name}: ${r.name}`);
 })();
 
 </script>
@@ -15190,6 +15276,16 @@ function districtFor(town, kind, key, o = {}) {
     put(A.treeSprite(TREE_OF[town] || 'normal'), 196, 82 - 48);
     trapBig(P, 26, 92); trapBig(P, 172, 90); trapBig(P, 206, 97);
     const fc = mix(st.walls[0], '#5a3a26', .6); for (let q = 0; q < 56; q += 10) f(fc, q, 72, 2, 10); f(fc, 0, 75, 56, 1); f(fc, 0, 79, 56, 1);
+  } else if (kind === 'course') {
+    /* Athleticism's gauntlet: a fenced yard on the edge of town, raked sand where the frames stand (the work rig draws
+       the bag, the pendulum and the gantry at the hero's scale), a bench with a bucket and towel, spare weights */
+    skyBand(P, T, st, rnd, 60); P.ridge(T.hills[0], 48, 4, town.length); backTown(P, T, st, rnd, 60); P.ridge(T.hills[1], 62, 2, town.length + 3);
+    grassy(P, T, st, rnd, 72);
+    const fc = mix(st.walls[0], '#5a3a26', .6); for (let q = 4; q < DW; q += 20) { f(fc, q, 62, 2, 14); f(mix(fc, '#ffffff', .2), q, 62, 1, 14); } f(fc, 0, 65, DW, 2); f(fc, 0, 71, DW, 2);
+    const sand = mix(T.ground, '#d8c090', .55); ell(sand, 120, 95, 98, 7); ell(mix(sand, '#ffffff', .14), 120, 94, 82, 4); for (let i = 0; i < 34; i++) f(mix(sand, '#000000', .18), 34 + Math.floor(rnd() * 172), 90 + Math.floor(rnd() * 9), 2, 1);
+    /* both stand inside the middle of the picture, which is all a narrow work scene shows, clear of the three frames */
+    f(DPAL.wood, 62, 86, 22, 2); f(DPAL.woodLt, 62, 86, 22, 1); f(DPAL.woodDk, 64, 88, 2, 6); f(DPAL.woodDk, 80, 88, 2, 6); f('#7a8a96', 65, 80, 7, 6); f('#9aaab6', 65, 80, 7, 1); f('#8fc0e0', 66, 81, 5, 1); f('#e8dcc0', 75, 84, 7, 2); f('#c8bca0', 75, 85, 7, 1);
+    ell('#b89858', 158, 90, 5, 4); ell('#a88848', 168, 91, 5, 4); ell('#c8a868', 163, 85, 5, 4); f('#8a6a42', 162, 81, 2, 1); ell(DPAL.stone, 176, 92, 4, 3); ell(DPAL.stoneLt, 175, 91, 2, 1);
   } else if (kind === 'farm') {
     /* the farm (owner, 28 Nov 2026): the barn behind the hero, the field fence, a scarecrow, and the tilled plot the hero
        hoes; the crops themselves stand on it from the live save (js/farm_scene.js), so they grow while you watch */
@@ -16062,6 +16158,8 @@ const I = {
   herbalism: s => { s.ell(8, 10, 4.6, 4, M.glow); s.ell(8, 11, 3.4, 2.6, M.green); s.rect(6, 3, 4, 4, M.glow); s.rect(6, 1, 4, 2, M.cork); s.fix(6, 8, '#ffffff'); s.poly([[10, 5], [14, 2], [13, 6]], M.leaf); },
   enchanting: s => { s.poly([[3, 14], [4, 4], [8, 1], [12, 4], [13, 14]], M.rune); const g = '#8fd0ff'; s.line(8, 4, 8, 11, null, g); s.line(5, 7, 11, 7, null, g); s.line(6, 10, 8, 11, null, g); s.line(10, 10, 8, 11, null, g); s.fix(8, 4, '#e8f6ff'); fixes(s, [[1, 3], [14, 6]], '#cfe4ff'); },
   carpentry: s => { G(s, ['.........hhhh.', '........hh..hh', '........hh..hh', '..sssssshh..hh', 'sssssssshhhhh.', 'sssssssshhh...', 'sssssssshh....', 't.t.t.t.t.....'], { s: M.steel, h: M.dark, t: M.iron }, 1, 2); s.rect(1, 12, 14, 2, M.pale); s.line(2, 13, 13, 13, null, '#a87848'); },
+  /* Athleticism: a stuffed bag hung from a beam, mid-swing from the last punch */
+  athletics: s => { const bag = rp('#c8623a'); s.rect(2, 1, 12, 2, M.wood); s.rect(7, 3, 2, 2, M.dark); s.ell(8, 9.5, 3.4, 4.6, bag); s.rect(5, 7, 7, 1, M.dark); s.rect(5, 12, 7, 1, M.dark); s.fix(6, 9, '#f0a070'); s.fix(6, 10, '#f0a070'); fixes(s, [[13, 8], [14, 6], [14, 10]], '#ffd070'); },
   sailing: s => { s.rect(1, 13, 14, 2, M.sea); s.poly([[2, 10], [14, 10], [12, 13], [4, 13]], M.wood); s.line(8, 1, 8, 9, M.dark); s.poly([[9, 2], [14, 8], [9, 8]], M.sail); s.poly([[7, 3], [3, 8], [7, 8]], M.white); s.fix(9, 1, '#c8483c'); },
   beastmastery: s => { s.ell(8, 9, 4.6, 4, M.fur); s.poly([[3, 7], [3, 2], [6, 5]], M.fur); s.poly([[13, 7], [13, 2], [10, 5]], M.fur); s.ell(8, 11, 2.4, 1.8, rp('#e8c8a0'), { flat: true }); s.fix(8, 10, INK); s.fix(6, 8, INK); s.fix(10, 8, INK); s.fix(7, 12, '#a04a3a'); },
   paw: s => { s.ell(8, 10, 3.6, 3, M.fur); for (const [x, y] of [[3, 6], [6, 3], [10, 3], [13, 6]]) s.ell(x, y, 1.6, 1.6, M.fur); },
@@ -16171,6 +16269,10 @@ const E = {
   carpentry: s => { s.poly([[2, 12], [21, 5], [21, 16.5], [2, 16.5]], M.iron); for (let x = 2; x < 21; x += 2) s.dot(x, 17, M.iron); s.line(3, 12, 20, 6, null, '#e8eef4');
     G(s, ['..hhhhhh', '.hhhhhhhh', 'hhh....hhh', 'hhh....hhh', 'hhh....hhh', 'hhh...hhh.', 'hhhhhhhh..', 'hhhhhh....', 'hhh.......', 'hhh.......', 'hh........'], { h: M.dark }, 20, 3);
     s.rect(2, 21, 26, 3, M.pale); s.rect(4, 24, 25, 4, M.wood); s.line(3, 22, 26, 22, null, '#a87848'); s.line(5, 26, 27, 26, null, '#6a4428'); },
+  athletics: s => { const bag = rp('#c8623a'); s.rect(4, 2, 24, 3, M.wood); s.line(5, 3, 26, 3, null, '#a87848'); s.rect(15, 5, 3, 5, M.dark); s.ell(16.5, 19, 6.4, 9.4, bag); s.rect(10, 14, 13, 2, M.dark); s.rect(10, 23, 13, 2, M.dark);
+    s.line(12, 17, 12, 21, null, '#f0a070'); s.fix(13, 12, '#f0a070');
+    /* a wrapped fist landing from the left */ s.rect(2, 17, 3, 4, M.skin); s.rect(5, 16, 5, 6, M.white); s.line(6, 16, 6, 21, null, '#c8bca0'); s.line(8, 16, 8, 21, null, '#c8bca0');
+    fixes(s, [[25, 15], [27, 13], [28, 17], [26, 20], [28, 22]], '#ffd070'); },
   sailing: s => { s.rect(1, 24, 30, 6, M.sea); fixes(s, [[3, 25], [4, 25], [5, 26], [18, 26], [19, 26], [20, 27], [26, 25], [27, 25]], '#9cd0f0'); s.poly([[3, 19], [29, 19], [25, 25], [7, 25]], M.wood); s.line(5, 21, 27, 21, null, '#6a4428');
     s.rect(15, 3, 2, 16, M.dark); s.poly([[17, 4], [27, 17], [17, 17]], M.sail); s.poly([[14, 6], [6, 17], [14, 17]], M.white); s.poly([[17, 1], [22, 2], [17, 3]], M.red); },
   beastmastery: s => { const f = M.fur; s.ell(16, 17, 9, 8.4, f); s.poly([[7, 8], [12, 7], [11, 20], [6, 21], [4, 14]], rp('#7a4a2a')); s.poly([[25, 8], [20, 7], [21, 20], [26, 21], [28, 14]], rp('#7a4a2a'));
@@ -16243,6 +16345,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
+    ath: { xp: { speed: 0, dodge: 0, recovery: 0 }, best: {} }, /* Athleticism's three stats and best lap times (js/athletics.js) */
   };
 };
 { let cur = DQ.newState(); Object.defineProperty(DQ, 'S', { get: () => cur, set: v => { cur = v; if (DQ.xpAliases) DQ.xpAliases(v); }, configurable: true, enumerable: true }); }
@@ -18336,7 +18439,7 @@ const glintAt = (s, calm = false) => { if (calm || !(s >= T.swap.delay)) return 
 const finished = e => !!e && e.total > 0 && e.filled >= e.total && !e.locked && e.known !== false && !!e.name && e.name !== '???';
 const guidePins = entries => (entries || []).filter(finished).slice().sort((a, b) => (b.lvl || 0) - (a.lvl || 0) || (b.order || 0) - (a.order || 0));
 /* a pinned page's little sketch, by what kind of entry it is */
-const SKETCH = { creature: 'paw', capture: 'paw', fish: 'fish', wood: 'tree', mine: 'rock', thieve: 'purse', recipe: 'pot', crop: 'sprout', animal: 'egg', brew: 'bottle', sail: 'boat', train: 'trap', drill: 'sticks' };
+const SKETCH = { creature: 'paw', capture: 'paw', fish: 'fish', wood: 'tree', mine: 'rock', thieve: 'purse', recipe: 'pot', crop: 'sprout', animal: 'egg', brew: 'bottle', sail: 'boat', train: 'trap', drill: 'sticks', course: 'sticks' };
 const sketchOf = kind => SKETCH[kind] || 'lines';
 /* the sketches themselves, 7 x 6 room px of ink on the page (x: a stroke) */
 const SKETCHES = {
@@ -18489,6 +18592,9 @@ const SFX = {
   hoe: () => { noise(.07, { type: 'lowpass', f: 420, v: .1 }); tone(jit(90), .06, { type: 'triangle', v: .05, to: 70 }); },
   stake: () => { noise(.05, { type: 'lowpass', f: 600, v: .16 }); tone(jit(110), .08, { type: 'triangle', v: .1, to: 80 }); },
   swish: () => noise(.14, { f: 1600, to: 500, q: 1.2, v: .06 }),
+  /* Athleticism: a wrapped fist on a stuffed bag (a soft thud, no ring), and a rope taking a weight (a short creak) */
+  jab: () => { noise(.05, { type: 'lowpass', f: pick([420, 480, 540]), v: .15 }); tone(jit(95), .07, { type: 'triangle', v: .09, to: 60 }); },
+  heave: () => { noise(.11, { f: 380, to: 240, q: 3, v: .07 }); tone(jit(150), .09, { type: 'triangle', v: .04, to: 120 }); },
   cast: () => { const r = pick([57, 60, 62, 64]); [0, 2, 4, 5].forEach((d, i) => tone(note(r, d), .35, { v: .06, at: i * .06 })); },
   bow: () => { noise(.12, { f: 1500, to: 400, v: .1 }); tone(220, .12, { type: 'triangle', v: .08, to: 110 }); },
   hit: () => { noise(.08, { type: 'lowpass', f: 900, v: .22 }); tone(jit(95), .12, { type: 'triangle', v: .22, to: 60 }); },
@@ -20204,6 +20310,11 @@ DQ.canMake = r => !(DQ.recipeGate&&DQ.recipeGate(r)) && Object.entries(r.in).eve
 const meleeSkill = () => ({ accurate: 'melee', aggressive: 'melee', defensive: 'defence' }[S().style.melee]);
 
 const recoveryActive = () => S().recoveryLeft > 0;
+/* Recovering from a defeat (owner, 4 Dec 2026: "Maybe you can't combat for five minutes but you can still do skills but
+   they take twice as long as usual"): no fights, drills or scouting until it is over; every other task runs at half speed. */
+DQ.restBars = kind => kind === 'fight' || kind === 'drill' || kind === 'scout';
+DQ.recovering = () => !DQ.forecasting && recoveryActive();
+DQ.REST_SLOW = 2;
 const recoveryPurchaseAllowed = () => !DQ.forecasting && S().settings.autoRestock !== false;
 const stopTime = () => DQ.sim.on && DQ.sim.awayNow !== undefined ? DQ.sim.awayNow : Date.now();
 function restock(needs) {
@@ -20245,7 +20356,7 @@ const retryTask = (task, retry) => {
 DQ.startAct = (kind, id, o = {}) => {
   if (DQ.act && DQ.act.kind === kind && DQ.act.id === id && !o.quiet) return DQ.stopAct();
   const bad = m => { if (!o.quiet) DQ.toast(m, true); o.onBlocked?.(m); return false; };
-  if (recoveryActive()) return bad('Resting after defeat.');
+  if (recoveryActive() && DQ.restBars(kind)) return bad(`Too battered to fight for another ${DQ.fmtTime(S().recoveryLeft)}. Other work still goes, at half speed.`);
   let restocked = false;
   if (kind === 'recipe') {
     const r = D.RECIPES[id]; if(!r)return bad('Unknown recipe');const gate=DQ.recipeGate&&DQ.recipeGate(r);if(gate)return bad(gate);if (!DQ.skillUnlocked(r.skill)) return bad(`${D.SK[r.skill].name} is not unlocked yet`);
@@ -20296,6 +20407,7 @@ DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms
 DQ.actDur = a => {
   let d = DQ.durFor(a.kind, a.id);
   if (a.kind === 'fight') d = DQ.combatInterval();
+  else if (DQ.recovering()) d *= DQ.REST_SLOW;
   return Math.round(d / D.PACE[a.pace || 'steady'].speed * DQ.buffMult('slow'));
 };
 DQ.recordTaskStop = (task, reason, done = false) => {
@@ -20317,7 +20429,7 @@ DQ.stopAct = (silent, why, done) => { /* done: a batch finished as planned, show
   if (why || done) DQ.recordTaskStop(stopped, why || 'Activity finished.', !!done);
   DQ.act = null; DQ.fight = null; S().act = null;
   /* while catching up on time away the next queued task starts at once; live, it waits for the current call to finish */
-  if ((why || done) && !recoveryActive() && !DQ.forecasting) { if (DQ.sim.on) { if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); } else setTimeout(() => { if (!DQ.act) DQ.advanceQueue(); }, 0); }
+  if ((why || done) && !DQ.forecasting) { if (DQ.sim.on) { if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); } else setTimeout(() => { if (!DQ.act) DQ.advanceQueue(); }, 0); }
   if (!DQ.sim.on) { if (!silent) { DQ.log('You stop what you were doing.'); DQ.sfx('stop'); } if (why && (S().queue || []).length) why += ' Moving on to your next queued task.'; if (why) DQ.notify(done ? { kind: 'info', key: 'stopped', page: stoppedPage, icon: 'check', col: '#5cc08a', title: 'Batch complete', text: why, sound: 'perk', ttl: 7000 } : { kind: 'warn', key: 'stopped', page: stoppedPage, icon: 'info', col: '#e5b04a', title: 'Task stopped', text: why, sound: 'stop', ttl: 9000 }); }
   if (!DQ.forecasting) DQ.emit('act');
 };
@@ -20453,10 +20565,11 @@ D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.
 DQ.pstats = () => {
   const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
   const stance = sty[st], defStance = false;
-  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
+  /* Athleticism (js/athletics.js): Dodge raises the roll enemies must beat, Speed the hero's own accuracy roll */
+  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def) * (DQ.athMult ? DQ.athMult('dodge') : 1);
   const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
   let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
-  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc;
+  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc; if (DQ.athMult) acc *= DQ.athMult('speed');
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
   return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
@@ -20522,12 +20635,14 @@ function autoEat() {
   DQ.eat(fit, true);
 }
 function die() {
-  if (!DQ.forecasting) S().recoveryLeft = 5 * 60000;
-  DQ.stopAct(true, 'Defeated in combat. Resting at the hearth for five minutes.');
+  /* recovering after a defeat: five minutes, shortened by Athleticism's Recovery (js/athletics.js); no fighting, other work at half speed */
+  const rest = DQ.defeatRest ? DQ.defeatRest() : 5 * 60000, restWords = rest === 5 * 60000 ? 'five minutes' : DQ.restWords ? DQ.restWords(rest) : 'a while';
+  if (!DQ.forecasting) S().recoveryLeft = rest;
+  DQ.stopAct(true, `Defeated in combat. No fighting for ${restWords}.`);
   S().hp = DQ.forecasting ? DQ.maxHp() : 0; S().stats.deaths++; DQ.achDirty = true;
-  if (!DQ.sim.on) { DQ.log('You were defeated. Rest at the hearth for five minutes.', 'bad'); DQ.sfx('death'); }
+  if (!DQ.sim.on) { DQ.log(`You were defeated. No fighting for ${restWords}; other work goes at half speed.`, 'bad'); DQ.sfx('death'); }
   else DQ.sim.died = true;
-  DQ.notify({ kind: 'death', key: 'death', icon: 'skull', col: '#e2574c', title: 'You were defeated', text: `Rest for five minutes at the hearth.${(S().queue || []).length ? ' Your queue resumes when you recover.' : ''}`, sound: false, ttl: 10000 });
+  DQ.notify({ kind: 'death', key: 'death', icon: 'skull', col: '#e2574c', title: 'You were defeated', text: `No fighting for ${restWords}. Skills still work, at half speed.`, sound: false, ttl: 10000 });
 }
 DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side, text, kind, delay); };
 
@@ -20939,6 +21054,7 @@ DQ.advanceTime = (effectiveMs, realMs = effectiveMs, partial = 0) => {
   let realLeft = Math.max(0, realMs), effectiveLeft = Math.max(0, effectiveMs), actions = 0;
   let progress = DQ.act ? partial : 0;
   while (realLeft > .001) {
+    if (!DQ.act && !DQ.forecasting && recoveryActive() && (S().queue || []).length) DQ.advanceQueue?.(); /* queued skills carry on while the hero recovers */
     const a = DQ.act, duration = a ? Math.max(1, DQ.actDur(a)) : Infinity;
     const ratio = effectiveLeft / realLeft;
     let step = Math.min(1000, realLeft);
@@ -21468,8 +21584,9 @@ DQ.queueAdd = (kind, id, rule = 'time:30', pace) => {
   if (!DQ.act) DQ.advanceQueue();
 };
 DQ.advanceQueue = () => {
-  if (DQ.forecasting || S().recoveryLeft > 0) return;
+  if (DQ.forecasting) return;
   const Q = S().queue || [];
+  if (S().recoveryLeft > 0 && Q.length && DQ.restBars(Q[0].kind)) return; /* a queued fight waits until the hero has recovered */
   while (Q.length && !DQ.act) {
     const t = Q.shift();
     let reason;
@@ -22421,7 +22538,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   const running = DQ.act && DQ.act.kind === kind && DQ.act.id === choice.id;
   const art = (c, size=96, view='front') => `<span class="${c.locked && !c.revealed || c.blackout ? 'blackout' : ''}" ${c.locked||c.blackout?'aria-hidden="true"':''}>${c.artKind === 'item' ? `<span class="activity-item-art" style="--art-size:${size}px">${DQ.itemIco(D.ITEMS[c.artId || c.id])}</span>` : DQ.artImage(c.artKind || (kind==='fight'?'creature':kind),c.artId || c.id,size,c.locked&&['fight','thieve'].includes(kind)?'sil':'',c.locked||c.blackout?'Locked':c.name,view)}</span>`;
   const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : esc((verb?verb+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&verb?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
-  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Choose a survey':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry'}[kind]||'Choose your spot')}</h2><small>${choices.some(c=>c.town)?`${choices.length} resources · all regions`:D.TOWN[S().town].name}</small></div>${kind==='recipe' ? UI.taskToolbar[key] || '' : ''}<div class="illustrated-choices">${choices.filter(c=>c.visible!==false).map(c=>{
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Choose a survey':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry',course:'Stations'}[kind]||'Choose your spot')}</h2><small>${choices.some(c=>c.town)?`${choices.length} resources · all regions`:D.TOWN[S().town].name}</small></div>${kind==='recipe' ? UI.taskToolbar[key] || '' : ''}<div class="illustrated-choices">${choices.filter(c=>c.visible!==false).map(c=>{
     const working=DQ.act&&DQ.act.kind===kind&&DQ.act.id===c.id;
     const requirementText=c.short?String(c.short).replace(/^Needs /,''):String(c.reason||'Not unlocked yet').replace(/^Requires [A-Za-z ]+? (\d+)/,'Lv $1').replace(/^Requires /,'');
     /* a long reason is shortened to what to do, never to a vague "Requirements not met" (owner, 26 Nov 2026: "not
@@ -25498,7 +25615,7 @@ const S = () => DQ.S;
    Old menu ids (world, village, guide, shop) still work: UI.DO.hub maps them to their new place. */
 const HUBS = [
   { id: 'home', name: 'Home', ic: 'home', pages: ['overview', 'activity'] },
-  { id: 'skills', name: 'Skills', ic: 'skills', pages: ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration'] },
+  { id: 'skills', name: 'Skills', ic: 'skills', pages: ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration', 'athletics'] },
   { id: 'combat', name: 'Combat', ic: 'attack', pages: ['combat', 'tower', 'melee', 'ranged', 'magic'] },
   { id: 'quests', name: 'Quests', ic: 'quest', pages: ['quests', 'people'] },
   { id: 'town', name: 'Town', ic: 'house', pages: ['projects', 'shop', 'house', 'hirelings', 'map'] },
@@ -25515,7 +25632,7 @@ const ALIAS = { world: ['town', 'map'], village: ['town', 'projects'], shop: ['t
 /* a menu entry is "on" for its own pages and, for Skills, Combat's */
 const topOf = id => id === 'combat' ? 'skills' : id;
 const UTILITIES = { id: 'settings', name: 'Settings', pages: ['balance'] };
-const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], collection:['Collection','chest'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'house'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['House', 'house'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
+const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], collection:['Collection','chest'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], athletics:['Athleticism','athletics'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'house'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['House', 'house'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
 UI.hubOf = p => HUBS.find(h => h.pages.includes(p)) || (UTILITIES.pages.includes(p) ? UTILITIES : HUBS[0]);
 const lastIn = {};
 const hubDefault = h => {
@@ -25628,7 +25745,7 @@ UI.unlockBrief = nx => { const all = UI.unlockShort(nx).split(' · ').filter(Boo
   return first + (all.length > 1 ? ` · +${all.length - 1} more` : ''); };
 UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk]; if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', '), sk } : null; };
 // Stable progression order: starter activities, early making, then linked and regional unlocks.
-const dockOrder=['fishing','woodcutting','cooking','mining','farming','crafting','smithing','hunting','carpentry','beastmastery','exploration','thieving','research','herbalism','magic','enchanting','sailing'];
+const dockOrder=['fishing','woodcutting','cooking','mining','farming','crafting','smithing','hunting','athletics','carpentry','beastmastery','exploration','thieving','research','herbalism','magic','enchanting','sailing'];
 UI.skillDockOrder=()=>D.SKILLS.filter(s=>s.group!=='combat').sort((a,b)=>{
  const starter=s=>!s.quest&&!s.actionReq&&s.unlock<=1;
  return Number(starter(b))-Number(starter(a))||(dockOrder.indexOf(a.id)<0?999:dockOrder.indexOf(a.id))-(dockOrder.indexOf(b.id)<0?999:dockOrder.indexOf(b.id));
@@ -25671,6 +25788,7 @@ UI.DO.nowactivity = () => {
   const page = DQ.actPage();
   if (a.kind === 'hunt' || (a.kind === 'train' && a.id.startsWith('lure:'))) return UI.focusHuntingActivity(a);
   if (a.kind === 'drill') return UI.focusPractice(page, a.id);
+  if (a.kind === 'course' && UI.focusCourse) return UI.focusCourse(a.id);
   if (a.kind === 'alch') UI.tab.magic = 'Alchemy';
   if (page === 'combat') {
     UI.routeSource = null;
@@ -25813,7 +25931,7 @@ DQ.on('overflow', () => UI.packWarn(true));
 DQ.on('act', () => UI.packWarn(true));
 })();
 /* The skill column fills the window (Dec 2026, from the player: "the skills menu down the left doesn't adapt to the
-   height of the screen"). Rows share the height from the top of the list to the bottom of the window, between 34 and
+   height of the screen"). Rows share the height from the top of the list to the bottom of the window, between 32 and
    64 page pixels each; text and emblems keep their size, only the row gets taller. Measured in page pixels (the page
    is zoomed), and again on resize and whenever the dock is redrawn. */
 (() => {
@@ -25825,7 +25943,8 @@ DQ.on('act', () => UI.packWarn(true));
     const requirements = el.querySelector('.dk-requirements');
     const fixed = [head, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
     const avail = bottom - top - fixed - gap * Math.max(0, rows.length - 1);
-    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : 34;
+    /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
+    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : 32;
     const h = Math.max(minimum, Math.min(64, Math.floor(avail / rows.length)));
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
   };
@@ -26275,7 +26394,7 @@ UI.showCache = r => {
 };
 
 /* the tonic's effect on loot, and a small chip in the top bar for any active effect */
-UI.B.hudbuff = e => { const L = DQ.buffs(), b = L[0]; e.hidden = !b; if (b) { UI.set(e, `${b.name} ${DQ.fmtTime(b.until - GT())}${L.length > 1 ? ` +${L.length - 1}` : ''}`); e.dataset.tip = 'text:' + L.map(x => `${x.name}: ${x.text || (x.type === 'luck' ? 'rare drops 50% more likely' : x.type === 'slow' ? 'tasks are slower' : 'damage is lower')} (${DQ.fmtTime(x.until - GT())} left)`).join('. '); } };
+UI.B.hudbuff = e => { e.classList.toggle('rest', DQ.S.recoveryLeft > 0); if (DQ.S.recoveryLeft > 0) { e.hidden = false; UI.set(e, `Recovering ${DQ.fmtTime(DQ.S.recoveryLeft)}`); e.dataset.tip = 'text:Beaten in a fight. No fighting until you have recovered; other work takes twice as long.'; return; } const L = DQ.buffs(), b = L[0]; e.hidden = !b; if (b) { UI.set(e, `${b.name} ${DQ.fmtTime(b.until - GT())}${L.length > 1 ? ` +${L.length - 1}` : ''}`); e.dataset.tip = 'text:' + L.map(x => `${x.name}: ${x.text || (x.type === 'luck' ? 'rare drops 50% more likely' : x.type === 'slow' ? 'tasks are slower' : 'damage is lower')} (${DQ.fmtTime(x.until - GT())} left)`).join('. '); } };
 })();
 
 </script>
@@ -28321,6 +28440,7 @@ Object.assign(lessons,{
  enchanting:{title:'Enchanting',text:'Choose an item you own, then use runes and a suitable gem to enchant it. Each rank adds to the item’s equipment bonuses.',towards:'Enchanting improves equipment you want to keep using, rather than replacing it with a different item.',goal:'Start with an item you use regularly and check the cost of its next enchantment.',art:['skill','enchanting']},
  carpentry:{title:'Carpentry',text:'Saw logs into planks, then use those planks to make useful things. Recipes become available as your Carpentry level grows.',towards:'Planks are needed for furniture, village projects, traps and boats.',goal:'To begin Sailing, build a skiff. Its recipe needs twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
  sailing:{title:'Sailing',text:'Choose an island and send your boat on a voyage. It will return with supplies, then repeat the route while you leave the activity running. Larger boats can reach more distant islands.',towards:'Voyages can supply cloth, gems, seeds and ore. Developing Sailing also improves your Fishing speed.',goal:'A skiff can reach Gull Rock. Try that route first and see what comes back.',art:['skill','sailing']},
+ athletics:{title:'Athleticism',text:'The gauntlet has three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps; harder stations open as your Athleticism level grows.',towards:'Speed raises your chance to hit, Dodge makes enemies miss you more, and Recovery shortens the rest after a defeat. Each lap also gets a time, and your best at each station is kept.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
  beastmastery:{title:'Beastmastery',text:'Capture mythical beasts and keep them at your ranch, or hatch the eggs you find while you work and fight. Each beast needs Beastmastery at its level, the trap, net or halter that suits it and a bait from Cooking. One beast goes with you as your companion.',towards:'Captures pay Beastmastery XP; the higher your level, the easier the lower beasts. Your companion gains bond XP when you win fights, and feeding and training grow the bond.',goal:'Cook seed cake, carry a wooden trap and catch a thimblefox from Beastmastery → Capture.',art:['skill','beastmastery']}
 });
 Object.assign(lessons,{
@@ -28524,7 +28644,7 @@ UI.render=fresh=>{
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 if (!Q.mastInfo) return;
-const NODE_SK = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }, VERB = { fish: 'caught', wood: 'cut', mine: 'mined', thieve: 'picked', recipe: 'made', crop: 'harvested', animal: 'collected', brew: 'brewed', sail: 'voyages', train: 'traps laid', drill: 'drills', capture: 'coaxed' };
+const NODE_SK = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }, VERB = { fish: 'caught', wood: 'cut', mine: 'mined', thieve: 'picked', recipe: 'made', crop: 'harvested', animal: 'collected', brew: 'brewed', sail: 'voyages', train: 'traps laid', drill: 'drills', course: 'laps', capture: 'coaxed' };
 const PAGE = { crop: 'farming', animal: 'farming', brew: 'brewery', sail: 'sailing', train: 'beastmastery' };
 const studyQ = m => D.QUESTS.find(q => S().q[q.id] && ['active', 'new'].includes(S().q[q.id].s) && q.obj.some((o, j) => o.ev === 'guide' && o.key === m.id && Q.objProg(q, S().q[q.id], j) < o.n));
 /* ---------- one shape for everything in the book ---------- */
@@ -28557,6 +28677,8 @@ const topics = () => { const t = [];
     return material('capture', { id: m.id, name: m.name, lvl: m.bl }, 'beastmastery', { open: open && seen, need: !open ? `Beastmastery ${m.bl}` : seen ? `Beastmastery ${m.bl} · ${D.CAPTURE_KINDS[m.kind].toLowerCase()}` : 'Try to catch one', art: size => Q.artImage('creature', m.id, Math.min(64, size), seen ? '' : 'sil', seen ? m.name : 'Unknown beast') }); }) });
   /* practice yards (combat_skills.js): one topic per style you have practised or can practise */
   if (D.DRILLS) for (const [st, rows] of Object.entries(D.DRILLS)) t.push({ id: 'drill:' + st, group: 'Practice', name: D.SK[st].name, ic: st, items: () => rows.map(r => material('drill', { id: st + ':' + r.id, name: r.name, lvl: r.lvl }, st, { itemId: r.art })) });
+  /* Athleticism's gauntlet (athletics.js): one page per course, its stations by level */
+  if (D.ATH && Q.skillUnlocked('athletics')) for (const c of D.ATH_ORDER) t.push({ id: 'course:' + c, group: 'Practice', name: D.ATH[c].name, ic: 'athletics', items: () => D.ATH[c].rows.map(r => material('course', { id: r.id, name: r.name, lvl: r.lvl }, 'athletics', { art: size => Q.artImage('course', r.id, Math.min(64, size), '', r.name) })) });
   const order = ['Creatures', 'Gathering', 'Growing', 'Making', 'Practice']; t.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group));
   return t; };
 /* the hearth pins the pages you have finished (js/remember.js): the same topics and entries as the book */
@@ -28588,7 +28710,7 @@ UI.DO.guidepick = a => { UI.guideSel[UI.guideTopic] = a; UI.render(false); };
 /* older links that named a region still land on it */
 UI.DO.guidetown = id => { UI.guideTopic = 'c:' + id; UI.render(false); };
 /* a material's page takes you to it, selected, like any other route */
-UI.DO.guidemat = (kind, id) => { if (kind === 'capture' && UI.DO.capturepick) return UI.DO.capturepick(id); if (kind === 'drill') { const st = String(id).split(':')[0]; if (UI.DO.styletab) UI.DO.styletab(st, 'drill'); UI.taskChoice[st] = id; return Q.go(st); } if (PAGE[kind]) { if (kind === 'animal' && UI.tab) UI.tab.farmSection = 'livestock'; return Q.go(PAGE[kind]); } const sk = kind === 'recipe' ? D.RECIPES[id].skill : NODE_SK[kind]; if (!sk) return; UI.taskChoice[sk] = id; Q.go(D.SK[sk].page || sk); };
+UI.DO.guidemat = (kind, id) => { if (kind === 'capture' && UI.DO.capturepick) return UI.DO.capturepick(id); if (kind === 'course' && UI.focusCourse) return UI.focusCourse(id); if (kind === 'drill') { const st = String(id).split(':')[0]; if (UI.DO.styletab) UI.DO.styletab(st, 'drill'); UI.taskChoice[st] = id; return Q.go(st); } if (PAGE[kind]) { if (kind === 'animal' && UI.tab) UI.tab.farmSection = 'livestock'; return Q.go(PAGE[kind]); } const sk = kind === 'recipe' ? D.RECIPES[id].skill : NODE_SK[kind]; if (!sk) return; UI.taskChoice[sk] = id; Q.go(D.SK[sk].page || sk); };
 /* brewing fills a potion's page; its entries are a chance of a second bottle */
 const brew0 = Q.brew; if (brew0) Q.brew = id => { const ok = brew0(id); if (ok) { Q.mastTick({ kind: 'brew', id }); if (Q.chance(Q.mastExtra('brew', id))) { Q.give(id, 1); Q.toast && Q.toast('A second bottle!'); } } return ok; };
 })();
@@ -35051,7 +35173,7 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
     const running = Q.act ? `${esc(Q.actLabel())} · still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
     const updates = (sum.stops || []).map(stop => `<p class="wb-status ${stop.done ? '' : 'warn'}">${stop.done ? 'Finished' : 'Stopped'} after ${Q.fmtTime(stop.after)} · ${esc(stop.label)} · ${esc(stop.reason)}</p>`);
     const purchases = (sum.restocked || []).map(entry => `<p class="wb-status">Restocked ${esc(entry.items)} for ${fmt(entry.cost)} coins.</p>`);
-    const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Resting at the hearth · ${Q.fmtTime(Q.S.recoveryLeft)} left.</p>` : '';
+    const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Recovering from a defeat · no fighting for ${Q.fmtTime(Q.S.recoveryLeft)}, other work at half speed.</p>` : '';
     const pending = (Q.S.inbox || []).length;
     const project = Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
     const next = quest ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)} · <b>${quest.have} / ${quest.need}</b></p></section>` : '';
@@ -36604,6 +36726,7 @@ const LINES = {
   herbalism:    [['Steady pour', { brew: .03 }], ['Herb lore', { grow: .01 }], ['Apothecary', { xp: .02 }]],
   enchanting:   [['Runic edge', { dmg: .002 }], ['Warding', { dr: .002 }]],
   carpentry:    [['True grain', { dbl: .01 }], ['Sharp plane', { speed: .01 }], ['Joiner’s luck', { fl: .005 }]],
+  athletics:    [['Light feet', { speed: .01 }], ['Deep lungs', { xp: .01 }]],
   sailing:      [['Fair winds', { speed: .01 }], ['Salvager', { coin: .005 }], ['Sea legs', { fl: .005 }]],
   beastmastery: [['Gentle hands', { xp: .02 }], ['Herd sense', { animal: .01 }], ['Kindred', D.FIELD_TRAPS?{ xp: .01 }:{ fl: .005 }]]
 };
@@ -37432,7 +37555,8 @@ const scenes={
  enchanting:['#241b40','#51436b','#9a7e9f','spires','rocks','sigil'],
  carpentry:['#2e373a','#6b796d','#b2a487','pines','flats','timber'],
  sailing:['#1a3b54','#527f96','#acb8b1','waves','waves','harbour'],
- beastmastery:['#2d3449','#6b7f78','#b6ae89','hills','fields','ranch']
+ beastmastery:['#2d3449','#6b7f78','#b6ae89','hills','fields','ranch'],
+ athletics:['#2a3340','#6a7a78','#b8a888','hills','flats','gauntlet']
 };
 const wood='#664c3c',light='#b59a6e',shade='#302c34',stone='#6d747c',leaf='#71905d';
 for(const[page,[a,b,c,back,front,motif]]of Object.entries(scenes)){
@@ -37455,6 +37579,9 @@ for(const[page,[a,b,c,back,front,motif]]of Object.entries(scenes)){
   if(motif==='sigil'){px(157,221,166,17,stone);px(177,213,126,8,light);for(let i=0;i<12;i++){const t=i*Math.PI/6;px(239+Math.cos(t)*55,159+Math.sin(t)*41,4,4,'#b299bb');}px(231,150,20,20,'#7d93a5');px(237,144,8,32,'#b2c1bd');}
   if(motif==='timber'){table(90,222,300);for(let i=0;i<5;i++){px(105+i*8,191-i*5,246-i*12,5,i%2?wood:light);}px(55,194,9,57,wood);px(43,192,35,6,stone);}
   if(motif==='harbour'){px(70,225,330,6,wood);for(let x=75;x<400;x+=38)px(x,231,5,25,shade);px(255,172,4,53,wood);for(let i=0;i<37;i++)px(259,174+i,40-i,1,light);px(222,218,81,10,shade);}
+  if(motif==='gauntlet'){fence(40,222,120);/* a gallows post with a hanging bag, a two-post frame with its log, a rack of weights */px(120,150,7,100,wood);px(96,150,31,6,light);px(104,156,2,24,light);px(96,180,18,34,'#8a5a36');px(96,180,18,3,'#b88a5a');px(96,206,18,3,shade);
+   px(215,140,7,110,wood);px(325,140,7,110,wood);px(209,136,129,7,light);px(262,143,2,46,light);px(288,143,2,46,light);px(254,189,44,13,wood);px(254,189,44,3,light);px(292,191,6,9,light);
+   px(372,238,40,4,light);px(376,224,14,14,stone);px(394,228,12,10,stone);px(380,214,10,10,shade);}
   if(motif==='ranch'){roof(88,187,100);fence(211,216,190);px(270,232,48,13,wood);px(270,232,48,2,light);px(347,192,33,15,light);px(359,181,8,12,leaf);}
  }});
 }
@@ -37788,6 +37915,7 @@ const workshopPurpose={
  herbalism:['Herbal study bench','Labelled preparation guides help you recognise plants and learn from each preparation.'],
  enchanting:['Enchanting bench','Etched guides and steady clamps help you study each inscription as you work.'],
  carpentry:['Joinery templates','Measured templates help you spot mistakes and learn from each piece of woodwork.'],
+ athletics:['Lap slate','A chalk slate and a sand glass by the gate time each lap, so you learn from the slow ones.'],
  sailing:['Navigation table','Chart guides and plotting instruments help you learn from each voyage.'],
  melee:['Melee dummy','Marked striking zones help you learn positioning and control while training melee.'],
  ranged:['Archery targets','Clear aiming marks help you learn from each shot while training ranged combat.'],
@@ -39332,6 +39460,64 @@ SPEC.butts = { lean: 'none', beatMs: 1400, beats: [{ at: .62, sfx: 'bow' }, { at
     else if (c.t >= .74 && c.edgeX != null) g.front.line([c.edgeX - 7, 16], [c.edgeX + 1, 16], ramp('#c8a070'));
     return [p.bx + 14 + (c.t >= .74 ? 0 : 0), 16]; } };
 
+/* ---------- Athleticism's gauntlet (js/athletics_data.js): three courses a standing hero can truthfully work at ---------- */
+const ROPE = '#c8b080', WRAP = ramp('#e8dcc0');
+/* painting in stage coordinates (x from the scene's centre, y up from the ground line) onto a rig layer whose body
+   stands at stage x = bx: the swinging log and the rising weight are drawn per frame with the station's own painter */
+const onStage = (g, bx) => { const P = (x, y) => [x - bx, y + 32]; return {
+  rect(x, y, w, h, r) { g.rect(P(x, y), w, h, r); }, fix(x, y, c) { g.fix(P(x, y), c); }, line(x0, y0, x1, y1, r) { g.line(P(x0, y0), P(x1, y1), r); },
+  fline(x0, y0, x1, y1, c) { g.fline(P(x0, y0), P(x1, y1), c); }, ell(x, y, rx, ry, r) { g.ell(P(x, y), rx, ry, r); }, poly(pts, r) { g.poly(pts.map(([x, y]) => P(x, y)), r); } }; };
+/* what swings on the Pendulum, seen end-on at (x, y) its centre: a straw sack, a pine or oak log, an iron-shod or runed ram */
+const SWING = {
+  sack(s, x, y) { const c = ramp('#d8b860'); s.ell(x, y, 3, 3.2, c); s.rect(x - 1, y - 5, 2, 2, ramp('#a88a40')); s.fix(x - 1, y + 1, '#a88a40'); s.fix(x + 1, y - 1, '#f0dc98'); },
+  pine(s, x, y) { s.ell(x, y, 3, 3, ramp('#b8905a')); s.ell(x, y, 1.9, 1.9, ramp('#e8cc98')); s.fix(x, y, '#a8845a'); },
+  oak(s, x, y) { s.ell(x, y, 3.4, 3.4, ramp('#6a4a2e')); s.ell(x, y, 2.2, 2.2, ramp('#b08a58')); s.fix(x, y, '#6a4a2e'); s.fix(x - 1, y + 1, '#8a6a42'); },
+  twin(s, x, y) { SWING.pine(s, x, y); },
+  ram(s, x, y) { s.ell(x, y, 3.4, 3.4, IRON); s.ell(x, y, 2.2, 2.2, ramp('#6a4a2e')); for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) s.fix(x + a, y + b, '#d8dee4'); },
+  runed(s, x, y) { s.ell(x, y, 3.4, 3.4, ramp('#4a4458')); s.fix(x, y - 2, '#8fc0ff'); s.fix(x, y - 1, '#c8b0ff'); s.fix(x - 1, y, '#8fc0ff'); s.fix(x + 1, y, '#8fc0ff'); s.fix(x, y + 1, '#c8b0ff'); s.fix(x, y + 2, '#8fc0ff'); }
+};
+/* what the Haul lifts, standing on y (its foot) under the pulley at x; each returns the height of its lifting eye */
+const WEIGHT = {
+  sack(s, x, y) { const c = ramp('#c8a868'); s.ell(x, y - 5, 4, 4.6, c); s.rect(x - 1, y - 11, 2, 2, c); s.fix(x - 2, y - 9, '#8a6a42'); s.fix(x + 1, y - 9, '#8a6a42'); s.fix(x - 1, y - 4, '#a88a50'); return 11; },
+  stone(s, x, y) { s.ell(x, y - 4, 4.6, 3.8, STONE); for (const a of [-3, 0, 3]) s.fline(x + a, y - 8, x + a + (a ? Math.sign(a) : 0), y - 1, ROPE); s.fline(x - 4, y - 4, x + 4, y - 4, ROPE); return 9; },
+  mill(s, x, y) { const c = ramp('#9a948c'); s.ell(x, y - 5, 5, 5, c); s.rect(x - 1, y - 6, 2, 2, ramp('#3a3438')); s.fline(x + 1, y - 9, x + 3, y - 6, '#5a5458'); s.fline(x + 3, y - 6, x + 2, y - 3, '#5a5458'); return 11; },
+  anvil(s, x, y) { const m = ramp('#5a5e66', { gl: .7 }); s.rect(x - 4, y - 2, 8, 2, m); s.rect(x - 2, y - 5, 4, 3, m); s.rect(x - 5, y - 8, 9, 3, m); s.poly([[x + 4, y - 8], [x + 8, y - 8], [x + 4, y - 6]], m); s.fix(x - 4, y - 8, m.gl); return 9; },
+  bell(s, x, y) { const b = ramp('#b8863a', { gl: .7 }); s.poly([[x - 2, y - 10], [x + 2, y - 10], [x + 4, y - 3], [x + 5, y - 1], [x - 5, y - 1], [x - 4, y - 3]], b); s.rect(x - 1, y - 12, 2, 2, b); s.fline(x + 1, y - 7, x + 2, y - 2, '#3a2a18'); s.fix(x - 2, y - 8, b.gl); return 12; },
+  runed(s, x, y) { const c = ramp('#4a4458'); s.rect(x - 4, y - 9, 9, 9, c); s.rect(x - 1, y - 11, 3, 2, IRON); for (const [a, b] of [[0, -7], [0, -6], [-1, -5], [1, -5], [0, -4], [0, -3]]) s.fix(x + a, y + b, b % 2 ? '#c8b0ff' : '#8fc0ff'); return 11; }
+};
+/* The Bags (Speed): feet set, guard up; the left jabs straight from the shoulder and snaps back, then the right
+   crosses; the fist lands on the bag's near face at shoulder height. Hands wrapped in cloth. */
+const GUARD = { nx: 15, ny: 16, fx: 14, fy: 17 };
+SPEC.jab = { lean: 'jab', beatMs: 1100, beats: [{ at: .2, sfx: 'jab', fx: 'dust' }, { at: .7, sfx: 'jab', fx: 'dust' }], wipe: [.86, .98], contact: 'edge', station: 'bag', rest: .9,
+  keys: [K(0, GUARD), K(.1, { nx: 14, ny: 16, fx: 14, fy: 17 }, 'io'), K(.2, { nx: 19.4, ny: 16, fx: 14, fy: 17 }, 'in'), K(.25, { nx: 19.4, ny: 16, fx: 14, fy: 17 }, 'hold'), K(.4, GUARD, 'out'),
+    K(.6, { nx: 15, ny: 16, fx: 13, fy: 17 }, 'io'), K(.7, { nx: 15, ny: 16, fx: 20.4, fy: 16 }, 'in'), K(.75, { nx: 15, ny: 16, fx: 20.4, fy: 16 }, 'hold'), K(.9, GUARD, 'out'), K(1, GUARD, 'hold')],
+  draw(p, g, c) { const F = arm(g.back, 'far', [p.fx, p.fy], c.look, 0); g.back.thick(F, F, WRAP);
+    if (!c.wipe) { const N = arm(g.front, 'near', [p.nx, p.ny], c.look, 0); g.front.thick(N, N, WRAP); }
+    return [p.nx + 1, p.ny]; } };
+/* The Pendulum (Dodge): stand under the frame with the guard up; the weight swings through where the head was, so the
+   hero drops under it (and sways back, the body's lean) twice a swing, once each way. One cycle is one full swing. */
+const SWING_MAX = 62, SWING_LEN = 11, SWING_TOP = -44; /* the weight passes just over a standing head (32 px) and clears a ducked one */
+const swingAt = (t, lag = 0) => { const a = rad(SWING_MAX * Math.cos(2 * Math.PI * (t - lag))); return [Math.sin(a) * SWING_LEN, SWING_TOP + Math.cos(a) * SWING_LEN]; };
+SPEC.duck = { lean: 'duck', beatMs: 2400, beats: [{ at: .25, sfx: 'swish' }, { at: .75, sfx: 'swish' }], wipe: null, contact: 'station', station: 'swing', stand: 12, rest: 0,
+  posture: t => (t > .14 && t < .39) || (t > .64 && t < .89) ? 'crouch' : 'stand',
+  keys: [K(0, { nx: 16, ny: 15, fx: 15, fy: 16 }), K(.1, { nx: 16, ny: 15, fx: 15, fy: 16 }, 'hold'), K(.15, { nx: 16, ny: 12, fx: 15, fy: 13 }, 'in'), K(.35, { nx: 16, ny: 12, fx: 15, fy: 13 }, 'hold'), K(.5, { nx: 16, ny: 15, fx: 15, fy: 16 }, 'io'),
+    K(.6, { nx: 16, ny: 15, fx: 15, fy: 16 }, 'hold'), K(.65, { nx: 16, ny: 12, fx: 15, fy: 13 }, 'in'), K(.85, { nx: 16, ny: 12, fx: 15, fy: 13 }, 'hold'), K(1, { nx: 16, ny: 15, fx: 15, fy: 16 }, 'io')],
+  draw(p, g, c) { const dy = A.WORK_POSTURE[c.posture].dy, bx = c.bx == null ? -12 : c.bx, v = SWING[c.course] ? c.course : 'sack', s = onStage(g.front, bx);
+    arm(g.back, 'far', [p.fx, p.fy + dy], c.look, dy); if (!c.wipe) arm(g.front, 'near', [p.nx, p.ny + dy], c.look, dy);
+    for (const lag of v === 'twin' ? [.07, 0] : [0]) { const [x, y] = swingAt(c.t, lag), ox = lag ? 2 : 0; s.fline(ox, SWING_TOP, x + ox, y - 3, ROPE); SWING[v](s, Math.round(x) + ox, Math.round(y)); }
+    return [12, 2 + dy]; } };
+/* The Haul (Recovery): a weight on a rope over a pulley; three pulls hand over hand take it up the gantry, a breath
+   at the top, then it is let down through the hands and lands. */
+const LIFT_X = 3, LIFT_TOP = -42, LIFT_RISE = 22;
+SPEC.lift = { lean: 'pull', beatMs: 2200, beats: [{ at: .1, sfx: 'heave' }, { at: .3, sfx: 'heave' }, { at: .5, sfx: 'heave' }, { at: .9, sfx: 'stake', fx: 'dust' }], wipe: null, contact: 'station', station: 'gantry', stand: 30, rest: 0,
+  keys: [K(0, { ny: 12, fy: 19, h: 0 }), K(.1, { ny: 12, fy: 19, h: 0 }, 'hold'), K(.2, { ny: 19, fy: 12, h: .34 }, 'io'), K(.3, { ny: 19, fy: 12, h: .34 }, 'hold'), K(.4, { ny: 12, fy: 19, h: .67 }, 'io'), K(.5, { ny: 12, fy: 19, h: .67 }, 'hold'),
+    K(.6, { ny: 19, fy: 12, h: 1 }, 'io'), K(.75, { ny: 19, fy: 12, h: 1 }, 'hold'), K(.9, { ny: 15, fy: 17, h: 0 }, 'in'), K(1, { ny: 12, fy: 19, h: 0 }, 'io')],
+  draw(p, g, c) { const bx = c.bx == null ? -30 : c.bx, v = WEIGHT[c.course] ? c.course : 'sack', s = onStage(g.front, bx), N = [17, p.ny], F = [18, p.fy], hi = N[1] < F[1] ? N : F, lo = hi === N ? F : N;
+    const top = [LIFT_X - 3 - bx, LIFT_TOP + 32], foot = -Math.round(p.h * LIFT_RISE), eye = WEIGHT[v](s, LIFT_X, foot);
+    s.fline(LIFT_X, LIFT_TOP, LIFT_X, foot - eye, ROPE);
+    g.front.fline(top, hi, ROPE); g.front.fline(hi, lo, ROPE); g.front.fline(lo, [14, 31], ROPE);
+    arm(g.back, 'far', F, c.look, 0); if (!c.wipe) arm(g.front, 'near', N, c.look, 0); return [LIFT_X - bx, 31]; } };
+
 /* which spec runs an activity */
 const specKey = act => {
   if (!act) return null; const k = act.kind;
@@ -39340,6 +39526,7 @@ const specKey = act => {
   if (k === 'farm') return 'hoe';
   if (k === 'sail') return 'haul';
   if (k === 'drill') return String(act.id).startsWith('ranged') ? 'butts' : 'pell';
+  if (k === 'course') { const c = D.ATH && D.ATH[String(act.id).split(':')[0]]; return c ? c.spec : null; }
   if (k === 'recipe') { const r = D.RECIPES[act.id]; if (!r) return null;
     if (r.skill === 'smithing') return /^smelt/.test(r.id) ? 'smelt' : 'forge';
     return { cooking: 'cook', crafting: 'stitch', carpentry: 'saw', magic: 'runes', enchanting: 'engrave', herbalism: 'grind', exploration: 'survey' }[r.skill] || null; }
@@ -39374,9 +39561,10 @@ const contactOf = (spec, ctx) => { const b = (spec.beats || [])[0], t = b ? b.at
 /* ---------- stations: the anvil, trestles, tripod and the rest, drawn at the hero's scale ---------- */
 /* stage coordinates: x from the scene's centre, y up from the ground line (negative is up). The station canvas covers
    x -48..47 and y -56..-1. Each returns where the piece rests (x, y of its bottom centre) and the item's scale. */
-const ST = (spr) => { const T = (x, y) => [x + SW / 2, y + SH]; return {
+const ST = (spr, w = SW, h = SH) => { const T = (x, y) => [x + w / 2, y + h]; return {
   rect(x, y, w, h, r) { const [a, b] = T(x, y); spr.rect(a, b, w, h, r); }, fix(x, y, c) { const [a, b] = T(x, y); spr.fix(a, b, c); },
   line(x0, y0, x1, y1, r) { const [a, b] = T(x0, y0), [c, d] = T(x1, y1); spr.line(a, b, c, d, r); }, ell(x, y, rx, ry, r) { const [a, b] = T(x, y); spr.ell(a, b, rx, ry, r); },
+  fline(x0, y0, x1, y1, col) { const [a, b] = T(x0, y0), [c, d] = T(x1, y1); spr.line(a, b, c, d, null, col); },
   poly(pts, r) { spr.poly(pts.map(([x, y]) => T(x, y)), r); } }; };
 const STATION = {
   /* anvil on a stump: the face at the hero's hanging knuckles (8 px up), 12 px (64 cm) long, horn away from the smith */
@@ -39408,6 +39596,29 @@ const STATION = {
     if (v === 'iron') for (const y of [-26, -18, -10]) s.rect(-3, y, 6, 1, IRON);
     if (v === 'runed') for (const y of [-24, -16]) { s.fix(-1, y, '#8fc0ff'); s.fix(0, y + 1, '#c8b0ff'); }
     return null; },
+  /* The Bags: a gallows post and beam with the bag hung at shoulder height; flour sack, sand bag, leather, two bags,
+     chain-bound or runed by the station (c.course) */
+  bag(s, c) { const v = c.course || 'flour', w = ramp('#7a5236'), wl = ramp('#9b7a4e');
+    s.rect(12, -40, 3, 40, w); s.rect(-4, -42, 20, 2, wl); s.line(12, -34, 7, -40, w); s.rect(10, -1, 7, 1, ramp('#6a4a30'));
+    const hang = (x, top, r, rx, ry, chain) => { for (let y = -40; y < top; y++) chain ? s.fix(x, y, y % 2 ? '#9aa3ad' : '#5a6068') : s.fix(x, y, '#c8b080'); s.ell(x, top + ry, rx, ry, r); };
+    if (v === 'flour') { const r = ramp('#e8dcc0'); hang(0, -24, r, 3.6, 7); s.rect(-1, -25, 2, 2, ramp('#a89878')); s.rect(-2, -15, 3, 3, ramp('#c8b898')); for (const [x, y] of [[-3, -6], [2, -5], [0, -4]]) s.fix(x, y, '#f4ecd8'); }
+    else if (v === 'sand') { const r = ramp('#c8a868'); hang(0, -24, r, 3.8, 7.4); for (let y = -22; y < -10; y += 2) s.fix(0, y, '#8a6a42'); s.rect(-2, -25, 4, 1, ramp('#8a6a42')); }
+    else if (v === 'leather') { const r = ramp('#8a5a36'); hang(0, -25, r, 3.8, 8); for (const y of [-22, -12]) s.rect(-3, y, 7, 1, ramp('#4a3020')); s.fix(-2, -18, '#b88a5a'); }
+    else if (v === 'twin') { hang(8, -26, ramp('#a8845a'), 3, 6); s.rect(6, -21, 5, 1, ramp('#5a4028')); hang(0, -24, ramp('#8a5a36'), 3.6, 7.4); s.rect(-3, -18, 7, 1, ramp('#4a3020')); }
+    else if (v === 'chain') { const r = ramp('#5a4034'); hang(0, -25, r, 3.8, 8, true); for (const y of [-23, -18, -13]) for (let x = -3; x <= 3; x++) s.fix(x, y, x % 2 ? '#b8c2cc' : '#6a7078'); }
+    else { const r = ramp('#4a4458'); hang(0, -25, r, 3.8, 8); for (const [x, y] of [[0, -21], [0, -20], [-1, -19], [1, -19], [0, -18], [0, -17], [-1, -15], [1, -15], [0, -14]]) s.fix(x, y, (x + y) % 2 ? '#c8b0ff' : '#8fc0ff'); }
+    return null; },
+  /* The Pendulum's frame: two posts and a beam to hang the weight from; the weight itself swings (SPEC.duck draws it) */
+  swing(s, c) { const w = ramp('#7a5236'), wl = ramp('#9b7a4e'), v = c.course || 'sack';
+    for (const x of [-25, 23]) { s.rect(x, -44, 3, 44, w); s.rect(x - 2, -1, 7, 1, ramp('#6a4a30')); } s.rect(-27, -46, 55, 2, wl); s.line(-22, -38, -17, -44, w); s.line(22, -38, 17, -44, w);
+    if (v === 'ram' || v === 'runed') for (const x of [-25, 23]) { s.rect(x, -34, 3, 1, IRON); s.rect(x, -16, 3, 1, IRON); }
+    s.rect(-1, -44, v === 'twin' ? 5 : 3, 1, IRON); return null; },
+  /* The Haul's gantry: a post, a beam and a pulley; the weight hangs under the pulley (SPEC.lift draws it rising) */
+  gantry(s, c) { const w = ramp('#7a5236'), wl = ramp('#9b7a4e');
+    s.rect(14, -44, 3, 44, w); s.rect(-4, -46, 22, 2, wl); s.line(14, -36, 8, -44, w); s.rect(11, -1, 9, 1, ramp('#6a4a30'));
+    s.ell(1, -42, 2.2, 2.2, IRON); s.fix(1, -42, '#3a3a42'); s.rect(1, -44, 1, 1, IRON);
+    if (c.course === 'bell' || c.course === 'runed' || c.course === 'anvil') { s.rect(14, -28, 3, 1, IRON); s.rect(14, -12, 3, 1, IRON); }
+    return null; },
   /* a hay-bale butt with its painted face */
   butt(s) { const h = ramp('#d8b860'); s.rect(-5, -12, 10, 12, h); s.rect(-5, -24, 10, 12, h); s.line(-5, -12, 4, -12, ramp('#a88a40'));
     s.ell(-1, -16, 3.5, 3.5, ramp('#f0e6cc')); s.ell(-1, -16, 2, 2, ramp('#c8483c')); s.fix(-1, -16, '#f0d060'); return null; }
@@ -39437,6 +39648,7 @@ const ctxFor = (spec, act) => {
   if (spec.id === 'pell') { const t = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : 'sword';
     c.weaponType = t; c.metal = ramp(w && w.col || '#cdd5dc', { gl: .75 }); c.shield = eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null; c.drill = String(act.id).split(':')[1]; c.key += '|' + t + (w ? w.col : '') + (c.shield || ''); }
   if (spec.id === 'butts') { c.bowLen = w && /long|yew|magic/.test(w.id) ? 30 : 24; c.bowCol = w && w.col; c.drill = String(act.id).split(':')[1]; c.key += '|' + c.bowLen + (c.bowCol || ''); }
+  if (spec.id === 'jab' || spec.id === 'duck' || spec.id === 'lift') { const row = D.ATH_STATIONS && D.ATH_STATIONS[act.id]; c.course = row ? row.v : null; c.key += '|' + c.course; }
   if (spec.id === 'alch') { c.orb = ramp(w && w.style === 'magic' && w.id === 'witch_staff' ? '#b79cff' : '#8fc0ff'); }
   if (spec.id === 'wood' || spec.id === 'mine') c.key += '|' + c.metal.base;
   return c;
@@ -39456,7 +39668,7 @@ const mount = (stage, act, spec) => {
   /* the station, centred where the target was, and the piece on it */
   const tgt = sc.querySelector('.scene-target');
   sc.querySelectorAll('.work-station,.work-fx').forEach(e => e.remove());
-  if (spec.station) { const st = stationCanvas(spec.station, { anvil: ctx.anvil, drill: ctx.drill });
+  if (spec.station) { const st = stationCanvas(spec.station, { anvil: ctx.anvil, drill: ctx.drill, course: ctx.course });
     const cv = canvasEl('work-station', SW, SH, { left: `calc(50% - ${SW / 2 * PX}px)`, bottom: ground + 'px', width: SW * PX + 'px', height: SH * PX + 'px' }); cv.getContext('2d').drawImage(st.canvas, 0, 0); sc.appendChild(cv); rig.station = st;
     if (tgt) { if (!st.info) tgt.classList.add('rig-hidden'); else { tgt.classList.add('on-station'); const img = tgt.querySelector('img'), r = D.RECIPES[sc.dataset.task], k = st.info.k || pieceScale(r ? Object.keys(r.out)[0] : null);
       tgt.style.left = `calc(50% + ${st.info.x * PX}px)`; tgt.style.bottom = (ground - st.info.y * PX) + 'px';
@@ -39470,7 +39682,8 @@ const place = rig => {
   const { spec, ctx, sc, worker } = rig, tgt = sc.querySelector('.scene-target'), img = tgt && tgt.querySelector('img');
   let bx = -(spec.stand || 30), edgeX = null;
   if (spec.id === 'fish') ctx.float = [-bx - 2, 19]; /* the float sits over the fish, out in the water */
-  if (spec.id === 'haul') ctx.mast = [-bx + 16, -40]; /* the halyard runs up to the boat's masthead (towns.js ship at the quay) */
+  if (spec.id === 'haul') ctx.mast = [-bx + 16, -40];
+  if (spec.id === 'duck' || spec.id === 'lift') ctx.bx = bx; /* the swinging weight and the rising one are drawn in stage coordinates */ /* the halyard runs up to the boat's masthead (towns.js ship at the quay) */
   const contact = contactOf(spec, ctx);
   if (spec.contact === 'edge') {
     let al = null, k = PX, left = 0;
@@ -39523,6 +39736,11 @@ const toolLength = name => { const g = layer(Spr(RW, RH)); TOOL[name](g, [0, 0],
 Q.workRig = {
   TOOLS: Object.keys(TOOL), toolLength, STATIONS: Object.keys(STATION),
   SPEC, FRAMES, RW, RH, OX, OY, PX, specFor, specKey, poseAt, drawFrame, contactOf, pieceScale, stationCanvas,
+  /* a course station whole and at rest, in stage coordinates on any painter (the cards' pictures, js/athletics.js) */
+  /* where a 32 x 32 close-up of the thing itself sits (the cards): [centre x, top y] in stage coordinates */
+  courseCrop: spec => spec === 'jab' ? [1, -40] : spec === 'duck' ? [0, -47] : [4, -31],
+  coursePaint(spr, spec, v, w, h) { const s = ST(spr, w, h); STATION[SPEC[spec].station](s, { course: v }); if (spec === 'duck') { for (const ox of v === 'twin' ? [2, 0] : [0]) { s.fline(ox, SWING_TOP, ox, SWING_TOP + SWING_LEN - 3, ROPE); SWING[v](s, ox, SWING_TOP + SWING_LEN); } }
+    if (spec === 'lift') { const eye = WEIGHT[v](s, LIFT_X, 0); s.fline(LIFT_X, LIFT_TOP, LIFT_X, -eye, ROPE); s.fline(LIFT_X - 3, LIFT_TOP, -12, -1, ROPE); } },
   mount, show, burst, heat, ctxFor, calm, frameOf,
   /* the drawing kit, for the fight stage (js/combat_motion.js): the same arms, tools and bow at the same scale */
   kit: { layer, arm, TOOL, bowDraw, at, lookFor, darker, ARM, PAL, IRON, STEEL, WOOD, LEATHER },
@@ -39767,6 +39985,20 @@ const MARK = {
     strike(A) { if ((ses.cuts || []).length < 8) (ses.cuts = ses.cuts || []).push(A.C[1] + rand(-5, 3) | 0); const d = ses.drill || 'straw';
       addBit({ x: A.X0 + rand(-8, 8), y: A.B - rand(0, 1), c: d === 'straw' ? pick(['#d8b860', '#a88a40']) : d === 'iron' ? pick(['#5a5a62', '#3a3a42']) : d === 'runed' ? pick(['#8fc0ff', '#c8b0ff']) : pick(['#c8a068', '#7a5236']) }, 24); },
     draw(g, A) { for (const b of ses.bits) g.p(b.c, b.x, b.y); for (const y of ses.cuts || []) { g.p('#3a2414', A.X0 - 2, y, 2, 1); g.p('#e8d4a8', A.X0 - 2, y + 1, 1, 1); } } },
+  /* The Bags: what the bag is stuffed with drifts down under it, and the sand scuffs where the feet turn */
+  jab: { cap: 0,
+    strike(A) { const v = ses.course || 'flour', c = v === 'flour' ? ['#f4ecd8', '#e8dcc0'] : v === 'sand' || v === 'twin' ? ['#d8c090', '#b89860'] : v === 'runed' ? ['#8fc0ff', '#c8b0ff'] : v === 'chain' ? ['#9aa3ad', '#6a5a4a'] : ['#b88a5a', '#8a5a36'];
+      addBit({ x: A.C[0] + rand(0, 6), y: A.B - rand(0, 1), c: pick(c) }, 26); if (ses.bits.length % 4 === 0) addBit({ x: A.C[0] - rand(6, 14), y: A.B + 1, c: '#a08a60', w: 2 }, 26); },
+    draw(g) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1); } },
+  /* The Pendulum: the sand is scuffed where the feet plant for each duck */
+  duck: { cap: 0,
+    strike(A) { addBit({ x: A.X0 + rand(-9, 7), y: A.B + rand(0, 1), c: pick(['#a08a60', '#8a7650']), w: 2 }, 22); },
+    draw(g) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1); } },
+  /* The Haul: the weight dents the sand where it lands, and each lap is a chalk mark on the post, five to a gate */
+  lift: { cap: 10,
+    strike(A, b) { if (!b || b.sfx !== 'stake') return; addBit({ x: A.X0 + rand(-3, 8), y: A.B + rand(0, 1), c: pick(['#a08a60', '#8a7650']), w: 2 }, 18); },
+    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1);
+      items.forEach((it, i) => g.p('#f4ecd8', A.X0 + 14, A.B - 8 - i * 3, i % 5 === 4 ? 3 : 2, 1)); } },
   butts: { cap: 0,
     strike(A, b) { if (b && b.sfx !== 'stake') return; const a = ses.arrows = ses.arrows || []; if (a.length < 8) a.push([rand(-4, 3) | 0, rand(-4, 4) | 0]); },
     draw(g, A) { for (const [dx, dy] of ses.arrows || []) { const x = A.X0 - 1 + dx, y = A.B + 1 - 16 + dy; g.p('#c8a070', x - 5, y, 5, 1); g.p('#e8e0d0', x - 6, y - 1, 2, 1); g.p('#c8483c', x - 6, y + 1, 2, 1); } } }
@@ -39778,13 +40010,13 @@ const cool = (it, now) => { if (still() || !it.t) return it.col; const k = clamp
 /* ---------- the place: indoor or out, and where its lantern hangs ---------- */
 const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(/skill-([\w-]+)/) || [])[1] || '';
   const dk = kind === 'hunt' || kind === 'capture' ? 'train' : kind;
-  const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm'].includes(dk);
+  const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm', 'course'].includes(dk);
   const magic = kind === 'alch' || key === 'magic' || key === 'enchanting';
   /* the workshop facade's windows (towns.js facade at x -4, top 20): glass 9 x 9 */
   const windows = out ? [] : [[18, 32], magic ? [92, 28] : [206, 32]];
   /* a lantern on a fence post, the mine's own lamp, the mooring post, the quay bollard, a wall bracket, a stake by the trap line: [x, y, the top of what holds it, already painted] */
-  const LAMP = { wood: [163, 63, 66], mine: [151, 66, 0, true], fish: [151, 77, 80], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0] };
-  const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50 };
+  const LAMP = { wood: [163, 63, 66], mine: [151, 66, 0, true], fish: [151, 77, 80], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0], course: [64, 59, 62] };
+  const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50, course: 48 };
   return { kind, dk, key, out, magic, windows, lamp: LAMP[dk], sky: SKY[dk] || 0 }; };
 
 /* ---------- small life: one or two creatures or effects per workplace ---------- */
@@ -39935,6 +40167,7 @@ const lifeFor = (spec, P) => { const id = spec.id;
   if (id === 'runes' || id === 'engrave' || id === 'alch') return [LIFE.motes()];
   if (id === 'grind') return [LIFE.candle(131, 87), LIFE.moth(131, 87), LIFE.bee([136, 66, 176, 84])];
   if (id === 'survey') return [LIFE.butterfly([136, 64, 186, 86], true), LIFE.birds(46)];
+  if (id === 'jab' || id === 'duck' || id === 'lift') return [LIFE.pigeon(150, 180, 97), LIFE.birds(44)];
   if (id === 'pell' || id === 'butts') return [LIFE.hopper(146, 190, 96, '#2a2a34', '#3a3a48')];
   return []; };
 
@@ -40061,6 +40294,7 @@ const loop = (dt, now) => {
   const r = R().live; if (!r || !r.sc || !r.sc.isConnected) { L = null; idle(now); return; }
   const s = session(); if (!s) return;
   if (r.spec.id === 'pell' && !s.drill) s.drill = r.ctx && r.ctx.drill;
+  if (r.spec.id === 'jab' && !s.course) s.course = r.ctx && r.ctx.course;
   if (!L || L.r !== r || r.sc._ws !== L) { mount(r); measure(L, now); }
   if (now - L.measured > 2000) measure(L, now);
   const calm = still(); L.still = calm;
@@ -40834,6 +41068,113 @@ const order0 = UI.skillDockOrder; UI.skillDockOrder = () => order0().filter(s =>
 const r0 = UI.render; UI.render = (...a) => { const r = r0(...a); try { const box = document.getElementById('combatnav'), t = box && box.querySelector('.cg-tiles'); if (t) t.outerHTML = tiles(); else if (box) box.insertAdjacentHTML('beforeend', tiles()); if (UI.upd) UI.upd(); } catch (e) {} return r; };
 Q.on('lvl', () => UI.renderRail && UI.renderRail());
 Q.on('act', () => UI.renderRail && UI.renderRail());
+})();
+
+</script>
+<script>
+/* Idlewick: Athleticism (combat rework step 4 of 8; owner, 4 Dec 2026; data in js/athletics_data.js, stations drawn in
+   js/work_rig.js, tests/athletics.cjs).
+
+   The gauntlet has three courses and each trains a stat of its own: the Bags build Speed (chance to hit), the Pendulum
+   builds Dodge (enemies miss more) and the Haul builds Recovery (a shorter rest after a defeat). A lap is an ordinary
+   repeating task: it pays Athleticism XP and the same XP into its course's stat, which levels on the skills' own curve
+   (D.XPF, 1 to 99). The three stats and the best lap at each station are all that is saved (S.ath).
+
+   The stats reach the game in three places only: DQ.pstats' accuracy and defence roll (js/engine.js, DQ.athMult) and the
+   rest after a defeat (die(), DQ.defeatRest). Athleticism never counts towards Combat level. A lap's time is rolled
+   with the game's dice and never in a forecast. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, esc = Q.esc || (s => String(s));
+const STATS = D.ATH_ORDER, CAP = 2e8, REST = 5 * 60000;
+const num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
+/* the saved state, mended in place: three tallies and the best lap (tenths of a second) at stations that exist */
+const mend = st => { let z = st.ath; if (!z || typeof z !== 'object' || Array.isArray(z)) z = st.ath = {};
+  const x = z.xp && typeof z.xp === 'object' && !Array.isArray(z.xp) ? z.xp : {}; z.xp = {}; for (const k of STATS) z.xp[k] = Math.min(CAP, num(x[k]));
+  const b = z.best && typeof z.best === 'object' && !Array.isArray(z.best) ? z.best : {}; z.best = {}; for (const k of Object.keys(b)) if (D.ATH_STATIONS[k] && num(b[k])) z.best[k] = Math.round(b[k] * 10) / 10;
+  return z; };
+const Z = () => { const s = S(), z = s.ath; return z && z.xp && z.best && STATS.every(k => typeof z.xp[k] === 'number') ? z : mend(s); };
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (st) mend(st); });
+
+/* ---------- the three stats ---------- */
+Q.athXp = stat => (S() && D.ATH[stat] ? Z().xp[stat] : 0) || 0;
+Q.athLvl = stat => D.ATH[stat] ? D.lvlOf(Q.athXp(stat)) : 1;
+Q.athPct = stat => { const l = Q.athLvl(stat); if (l >= 99) return 100; const a = D.XPF[l], b = D.XPF[l + 1]; return Math.max(0, Math.min(100, (Q.athXp(stat) - a) / (b - a) * 100)); };
+/* Speed and Dodge multiply the hero's accuracy and defence roll (js/engine.js DQ.pstats) */
+Q.athMult = stat => stat === 'speed' || stat === 'dodge' ? 1 + D.ATH_FX[stat] * (Q.athLvl(stat) - 1) : 1;
+/* Recovery shortens the rest after a defeat (js/engine.js die()) */
+Q.defeatRest = () => Math.round(REST * (1 - D.ATH_FX.recovery * (Q.athLvl('recovery') - 1)) / 1000) * 1000;
+Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
+const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
+/* what a stat gives right now, in plain words */
+Q.athGives = stat => stat === 'speed' ? `Chance to hit +${pct(Q.athMult('speed') - 1)}` : stat === 'dodge' ? `Enemies miss more: +${pct(Q.athMult('dodge') - 1)}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
+const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
+const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
+  if (now > before) { Q.fxDirty && Q.fxDirty(); if (!Q.sim.on && !Q.forecasting) Q.log(`${D.ATH[stat].stat} ${now}: ${Q.athGives(stat).replace(/^[A-Z]/, c => c.toLowerCase())}.`, 'good'); } };
+
+/* ---------- laps ---------- */
+const row = id => D.ATH_STATIONS[id] || null;
+Q.athBest = id => (S() && Z().best[id]) || 0;
+/* a lap's time: the station's par, 0.25% quicker a level of its stat, give or take 8% */
+Q.athLapTime = id => { const r = row(id); if (!r) return 0; return Math.round(r.par * (1 - .0025 * (Q.athLvl(r.course) - 1)) * Q.rnd(920, 1080) / 100) / 10; };
+const secs = t => t.toFixed(1) + ' s';
+Q.KIND_EXT.course = {
+  valid: id => !!row(id),
+  skill: 'athletics', page: 'athletics', skillFor: () => 'athletics', pageFor: () => 'athletics',
+  label: a => { const r = row(a.id); return r ? `${D.ATH[r.course].verb} the ${r.name.toLowerCase()}` : 'Running the gauntlet'; },
+  dur: id => (row(id) || { t: 4400 }).t,
+  check: id => { const r = row(id); if (!r) return 'Choose a station'; if (!Q.skillUnlocked('athletics')) return `${Q.unlockHow('athletics')} to learn Athleticism`; if (Q.lvl('athletics') < r.lvl) return `Requires Athleticism ${r.lvl}`; return ''; },
+  done: a => { const r = row(a.id); if (!r) return; a.count = (a.count || 0) + 1;
+    const got = Q.addXp('athletics', r.xp) || 0; train(r.course, got);
+    if (Q.lvl('athletics') >= D.ATH_CROSS.lvl) { const low = lowest(); if (low !== r.course) train(low, got * D.ATH_CROSS.share); }
+    const st = S().stats; st.laps = (st.laps || 0) + 1;
+    if (Q.forecasting) return;
+    const t = Q.athLapTime(a.id), z = Z(), old = z.best[a.id];
+    if (!old || t < old) { z.best[a.id] = t; if (old && !Q.sim.on) Q.log(`${r.name}: a new best, ${secs(t)} (was ${secs(old)}).`, 'good'); }
+    if (Q.eggDrop) Q.eggDrop('action'); }
+};
+/* the field guide counts laps like any other repeating task */
+if (Q.entryPerk) { const ep0 = Q.entryPerk; Q.entryPerk = (kind, star) => kind === 'course' ? `${star * 2}% faster` : ep0(kind, star); }
+if (Q.mastVerb) { const mv0 = Q.mastVerb; Q.mastVerb = (kind, id) => kind === 'course' ? 'Run' : mv0(kind, id); }
+
+/* ---------- pictures: each station whole and at rest, a 64 x 64 drawing from the work rig's own painters ---------- */
+const A = Q.pixelArt;
+Q.courseArtUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('course:' + id, () => { const spr = A.Spr(64, 64); rig.coursePaint(spr, D.ATH[r.course].spec, r.v, 64, 64); return spr; }); };
+/* the cards and the field guide: a 32 x 32 crop of the same drawing around the thing you hit, duck or haul */
+Q.courseCardUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('coursecard:' + id, () => { const spec = D.ATH[r.course].spec, [cx, top] = rig.courseCrop(spec), spr = A.Spr(32, 32); rig.coursePaint(spr, spec, r.v, 32 - 2 * cx, -top); return spr; }); };
+Q.installCourseArt = () => { if (!A || !Q.artImage || Q.artImage._course) return; const art0 = Q.artImage;
+  /* cards show the drawing as drawn; the work scene's own picture (the side view) is at the hero's 3x */
+  Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => { if (kind !== 'course') return art0(kind, id, size, cls, alt, view); if (view === 'side') { const u = Q.courseArtUrl(id); return u ? A.img(u, 64, 64, 192, cls, alt || id) : ''; } const u = Q.courseCardUrl(id); return u ? A.img(u, 32, 32, size, cls, alt || id) : ''; };
+  Q.artImage._course = true; };
+Q.installCourseArt();
+
+/* ---------- the page ---------- */
+if (!UI || !UI.V) return;
+const ico = Q.ico;
+let tab = null;
+const set = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = v; };
+UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
+UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
+UI.B.athgives = (e, a) => set(e, Q.athGives(a));
+UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
+const strip = cur => `<section class="panel ath-stats" aria-label="What the gauntlet has built">${STATS.map(k => { const C = D.ATH[k];
+  return `<div class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></div>`; }).join('')}</section>`;
+UI.V.athletics = () => {
+  if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
+  const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
+  if (!tab) tab = act ? act.course : (row(UI.taskChoice.athletics) || {}).course || 'speed';
+  const C = D.ATH[tab], L = Q.lvl('athletics');
+  const nav = `<nav class="btnrow style-page-tabs ath-tabs" role="tablist" aria-label="Courses">${STATS.map(k => `<button class="btn ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}">${esc(D.ATH[k].name)}</button>`).join('')}</nav>`;
+  const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
+    return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
+      caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl}`, stateText: `${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
+      /* a locked station says nothing about itself (AGENTS.md section 4): only its level */
+      info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${esc(C.stat)} <b class="mono" data-b="athlvl:${tab}"></b> · <span data-b="athgives:${tab}"></span></p><p class="activity-metrics"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p><p class="dim">Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}</p>` }; });
+  if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;
+  return `${nav}${strip(tab)}${UI.taskPanel('athletics', C.name, 'course', choices, 'Run')}`;
+};
+UI.DO.athtab = k => { if (!D.ATH[k]) return; tab = k; UI.taskChoice.athletics = null; UI.render(false); };
+/* open the page on a station (the Now card, the field guide, the queue) */
+UI.focusCourse = id => { const r = row(id); if (!r) return Q.go('athletics'); tab = r.course; UI.focusTask('athletics', id); };
 })();
 
 </script>
@@ -42837,7 +43178,9 @@ const Q = window.DQ, UI = Q.ui;
 const SIZE = {
   wood: { flax: 1, hazel: 1, elder: 1, _: 2, w: 32, h: 48 },
   fish: { pike: 2, catfish: 2, monkfish: 2, anglerfish: 2, tuna: 2, swordfish: 2, shark: 2, basaltjaw: 2, stormray: 2, bogray: 2, voideel: 2, skyfin: 2, _: 1, w: 64, h: 64 },
-  mine: { _: 2, w: 32, h: 32 }, thieve: { _: 2, w: 32, h: 32 } };
+  mine: { _: 2, w: 32, h: 32 }, thieve: { _: 2, w: 32, h: 32 },
+  /* Athleticism's stations: a 32 px close-up of the bag, log or weight at the hero's own 3x */
+  course: { _: 3, w: 32, h: 32 } };
 Q.cardScale = (kind, id) => { const t = SIZE[kind]; return t ? (t[id] || t._) : 0; };
 const apply = () => { document.querySelectorAll('#view .activity-choices .illustrated-card[data-a]').forEach(card => { const kind = card.dataset.a, t = SIZE[kind]; if (!t || card.dataset.scaled) return;
   const img = card.querySelector('.choice-art img'); if (!img) return; const k = Q.cardScale(kind, card.dataset.b);
@@ -43145,6 +43488,10 @@ window.DQ.data.SAILING_LADDER = [
       [1,'Trace the millrace','Chart Willowbrook, then survey the old millrace on a provisioned observation walk.'],
       [1,'Uncover the towpath','A second tracked walk opens a permanent shortcut for Willowbrook observations.'],
       [8,'Survey the drovers’ arch','After charting Mossbarrow, uncover its own shortcut. Each region keeps its progress.'],20,40,60,70,99],
+    athletics: [
+      [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of.'],
+      [5,'Bring up the laggard','A tenth of every lap also goes to your lowest stat. Train your best and the worst follows.'],10,
+      [15,'Train for the next boss','Dodge helps most against a hard hitter, Speed against one you keep missing. Check before a boss.'],30,60,80,99],
     beastmastery: [
       [1,'Inspect a companion’s trick','Read its card before choosing a companion for your current work.'],
       [1,'Match a trick to the job','Choose a companion whose trick helps the activity you are about to run.'],20,30,50,60,
@@ -43529,6 +43876,18 @@ D.DEPTH = {
     st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' }),
     st(90, 'Sanctuary records', 'record', 'How many sessions and tries you have put into each beast.'),
     st(99, 'Your bloodline', 'own', 'Pick one beast: +10% chance of double XP with it.')],
+  /* Athleticism (js/athletics_data.js): every step is something the gauntlet already opens at that level */
+  athletics: [
+    st(10, 'Light feet', 'have', 'Laps run 1% faster.', { unl: 'Light feet I' }),
+    st(20, 'Deep lungs', 'have', 'Athleticism XP +1%.', { unl: 'Deep lungs I' }),
+    st(30, 'Third stations', 'have', 'The leather bag, the oak log and the millstone.', { unl: 'Leather bag' }),
+    st(40, 'Lighter feet', 'have', 'Laps run 3% faster in all.', { unl: 'Light feet III' }),
+    st(50, 'Deeper lungs', 'have', 'Athleticism XP +3% in all.', { unl: 'Deep lungs III' }),
+    st(60, 'Fifth stations', 'have', 'The chain bag, the iron-shod ram and the cracked bell.', { unl: 'Chain bag' }),
+    st(70, 'Lightest feet', 'have', 'Laps run 5% faster in all.', { unl: 'Light feet V' }),
+    st(80, 'Runed stations', 'have', 'The runed bag, the runed ram and the runed block.', { unl: 'Runed bag' }),
+    st(90, 'Deepest lungs', 'have', 'Athleticism XP +6% in all.', { unl: 'Deep lungs VI' }),
+    st(99, 'Athleticism mastery', 'have', 'Laps run 3% faster again.', { unl: 'Athleticism mastery' })],
   melee: [
     st(10, 'Footwork drills', 'method', 'Footwork drills (training yard): +15% speed, −15% XP.', 'footwork'),
     st(20, 'Heavy drills', 'method', 'Heavy drills (training yard): −15% speed, +15% XP.', 'heavy'),
@@ -43592,7 +43951,7 @@ D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
    "Doubles your catch for 6 more casts") */
 D.DEPTH_WORDS = { fishing: ['catch', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['harvest', 'harvests'], hunting: ['drops', 'catches'],
   cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['runes', 'workings'],
-  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
+  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
 const words = sk => D.DEPTH_WORDS[sk] || ['yield', 'actions'];
 const rarePhrase = sk => MAKERS_SET.has(sk) ? 'Chance of a masterwork' : 'Chance of finding a rare';
 const A_DOUBLE = new Set(['catch', 'harvest']);
@@ -45368,7 +45727,7 @@ Q.trialOdds = (sk, rank) => { const [p, q] = Q.trialChances(sk, rank), n = D.TRI
   const b = binom(n, q); let w = 0; for (let i = 1; i <= n; i++) for (let j = 0; j < i; j++) w += a[i] * b[j]; return w; };
 const oddsWord = o => { const pc = Math.round(o * 20) * 5; return pc <= 5 ? 'Under 10% to win' : pc >= 95 ? 'Over 90% to win' : `About ${pc}% to win`; };
 /* why you cannot enter this rank now ('' if you can) */
-Q.trialWhy = (sk, rank) => { const t = D.TRIALS[sk]; if (!t || rank < 1 || rank > 5) return 'No such rank.'; if (Q.forecasting) return 'Not in a forecast.'; if (!Q.skillUnlocked(sk)) return `Learn ${D.SK[sk].name} first.`;
+Q.trialWhy = (sk, rank) => { const t = D.TRIALS[sk]; if (!t || rank < 1 || rank > 5) return 'No such rank.'; if (Q.forecasting) return 'Not in a forecast.'; if (Q.S.recoveryLeft > 0) return `Too battered for another ${Q.fmtTime(Q.S.recoveryLeft)}.`; if (!Q.skillUnlocked(sk)) return `Learn ${D.SK[sk].name} first.`;
   const z = Z(sk), T = D.TRIAL.levels[rank - 1]; if (rank > z.rank + 1) return `Win rank ${rank - 1} first.`; if (Q.lvl(sk) < T) return `Requires ${D.SK[sk].name} ${T}.`;
   if (!holds(sk)) return `Equip ${t.weapon} to enter.`; if (sk === 'magic' && !Q.spellKnown()) return 'Learn a spell first.';
   if (Q.fight) return 'Finish the fight first.'; if (z.prep < D.TRIAL.prep) return `Warm up first: ${z.prep} / ${D.TRIAL.prep}. ${t.warm}`; return ''; };

@@ -154,6 +154,16 @@ function districtFor(town, kind, key, o = {}) {
     put(A.treeSprite(TREE_OF[town] || 'normal'), 196, 82 - 48);
     trapBig(P, 26, 92); trapBig(P, 172, 90); trapBig(P, 206, 97);
     const fc = mix(st.walls[0], '#5a3a26', .6); for (let q = 0; q < 56; q += 10) f(fc, q, 72, 2, 10); f(fc, 0, 75, 56, 1); f(fc, 0, 79, 56, 1);
+  } else if (kind === 'course') {
+    /* Athleticism's gauntlet: a fenced yard on the edge of town, raked sand where the frames stand (the work rig draws
+       the bag, the pendulum and the gantry at the hero's scale), a bench with a bucket and towel, spare weights */
+    skyBand(P, T, st, rnd, 60); P.ridge(T.hills[0], 48, 4, town.length); backTown(P, T, st, rnd, 60); P.ridge(T.hills[1], 62, 2, town.length + 3);
+    grassy(P, T, st, rnd, 72);
+    const fc = mix(st.walls[0], '#5a3a26', .6); for (let q = 4; q < DW; q += 20) { f(fc, q, 62, 2, 14); f(mix(fc, '#ffffff', .2), q, 62, 1, 14); } f(fc, 0, 65, DW, 2); f(fc, 0, 71, DW, 2);
+    const sand = mix(T.ground, '#d8c090', .55); ell(sand, 120, 95, 98, 7); ell(mix(sand, '#ffffff', .14), 120, 94, 82, 4); for (let i = 0; i < 34; i++) f(mix(sand, '#000000', .18), 34 + Math.floor(rnd() * 172), 90 + Math.floor(rnd() * 9), 2, 1);
+    /* both stand inside the middle of the picture, which is all a narrow work scene shows, clear of the three frames */
+    f(DPAL.wood, 62, 86, 22, 2); f(DPAL.woodLt, 62, 86, 22, 1); f(DPAL.woodDk, 64, 88, 2, 6); f(DPAL.woodDk, 80, 88, 2, 6); f('#7a8a96', 65, 80, 7, 6); f('#9aaab6', 65, 80, 7, 1); f('#8fc0e0', 66, 81, 5, 1); f('#e8dcc0', 75, 84, 7, 2); f('#c8bca0', 75, 85, 7, 1);
+    ell('#b89858', 158, 90, 5, 4); ell('#a88848', 168, 91, 5, 4); ell('#c8a868', 163, 85, 5, 4); f('#8a6a42', 162, 81, 2, 1); ell(DPAL.stone, 176, 92, 4, 3); ell(DPAL.stoneLt, 175, 91, 2, 1);
   } else if (kind === 'farm') {
     /* the farm (owner, 28 Nov 2026): the barn behind the hero, the field fence, a scarecrow, and the tilled plot the hero
        hoes; the crops themselves stand on it from the live save (js/farm_scene.js), so they grow while you watch */

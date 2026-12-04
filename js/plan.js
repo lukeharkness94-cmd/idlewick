@@ -105,8 +105,9 @@ DQ.queueAdd = (kind, id, rule = 'time:30', pace) => {
   if (!DQ.act) DQ.advanceQueue();
 };
 DQ.advanceQueue = () => {
-  if (DQ.forecasting || S().recoveryLeft > 0) return;
+  if (DQ.forecasting) return;
   const Q = S().queue || [];
+  if (S().recoveryLeft > 0 && Q.length && DQ.restBars(Q[0].kind)) return; /* a queued fight waits until the hero has recovered */
   while (Q.length && !DQ.act) {
     const t = Q.shift();
     let reason;

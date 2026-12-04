@@ -25,7 +25,7 @@ const URL = new globalThis.URL('index.html', process.env.IDLEWICK_URL || 'http:/
 const POLISH_FILES = ['weight', 'title_moment', 'pokes', 'travel', 'life', 'time', 'mood', 'remember'];
 const POLISH_KEYFRAMES = ['lw-glint', 'lw-take', 'lw-shimmer', 'lwm-sweep'];
 const POLISH_EL = '.lw-moment,.lw-coin,.lw-find-light,.lw-travel,.lw-keeper,.lw-maplife,.lw-poke-layer,.lw-poke-say,.lw-poke-heart,.lw-spark,.lw-glint-host,.lw-keeper-host,.lw-maplife-host';
-const HUB_PAGES = ['overview', 'activity', 'fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration',
+const HUB_PAGES = ['overview', 'activity', 'fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration', 'athletics',
   'combat', 'tower', 'melee', 'ranged', 'magic', 'quests', 'people', 'projects', 'shop', 'house', 'hirelings', 'map', 'bestiary', 'collection', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal', 'character', 'tools', 'bank', 'settings'];
 
 function instrument(cfg) {

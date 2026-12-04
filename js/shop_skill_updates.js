@@ -26,6 +26,7 @@ const workshopPurpose={
  herbalism:['Herbal study bench','Labelled preparation guides help you recognise plants and learn from each preparation.'],
  enchanting:['Enchanting bench','Etched guides and steady clamps help you study each inscription as you work.'],
  carpentry:['Joinery templates','Measured templates help you spot mistakes and learn from each piece of woodwork.'],
+ athletics:['Lap slate','A chalk slate and a sand glass by the gate time each lap, so you learn from the slow ones.'],
  sailing:['Navigation table','Chart guides and plotting instruments help you learn from each voyage.'],
  melee:['Melee dummy','Marked striking zones help you learn positioning and control while training melee.'],
  ranged:['Archery targets','Clear aiming marks help you learn from each shot while training ranged combat.'],

@@ -653,6 +653,16 @@ html.rail-tight #combatnav .cg-tile .bar{width:80%}
 /* Melee/Ranged page tabs wrap on phones rather than pushing the page sideways */
 #view .style-page-tabs { flex-wrap: wrap; min-width: 0; }
 #view .style-page-tabs .btn { min-width: 0; }
+/* Athleticism (js/athletics.js): the three stats the gauntlet builds, one row above the workbench */
+#view .ath-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; padding-block: 10px; }
+#view .ath-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 10px; min-width: 0; }
+#view .ath-stat .ath-k { font-family: var(--f-display); font-size: var(--fs-read); white-space: nowrap; }
+#view .ath-stat .ath-k b { font-weight: 400; }
+#view .ath-stat.on .ath-k { color: var(--brass); }
+#view .ath-stat .bar { min-width: 0; }
+#view .ath-stat .bar i { background: var(--c); }
+#view .ath-stat .ath-gives { grid-column: 1 / -1; font-size: var(--fs-meta); overflow-wrap: anywhere; }
+@media (max-width: 860px) { #view .ath-stats { grid-template-columns: minmax(0, 1fr); } }
 
 /* Night on the fight stage (owner, 23 Nov): the time-of-day tint colours the landscape only. The fighters, their
    names, health and hit numbers sit above it at full strength, and night is a gentle wash, not a blackout. */
@@ -2247,6 +2257,8 @@ html.calm .lw-dd-list{animation:none}
   #view>.activity-workspace.task-panel:not(:has(.skill-hunting)){grid-template-columns:minmax(290px,380px) minmax(0,1fr)}
   html.lw-wide #view .magic-task .magic-body>.activity-workspace{grid-template-columns:minmax(320px,460px) minmax(0,1fr)}
   html.ui-enlarged.short.dock-fit #skilldock .dk{min-height:0!important;padding-block:0!important}
+  /* seventeen rows (Athleticism, 4 Dec 2026): on a short window a row may go down to the fit's own floor (js/shell.js, 32 px, the emblem's height) */
+  html.short.dock-fit #skilldock .dk{min-height:0!important;padding-block:0!important}
   html.ui-enlarged.short #skilldock .dk .bar{height:3px}
   html.ui-enlarged.short #skilldock .dk>:is(.skill-emblem,.ic,.route-art){width:25px!important;height:25px!important}
   html.ui-enlarged.short #view .combat-x.cw-reorg .combat-targets{overflow-y:auto}
@@ -2428,3 +2440,7 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .quest-keep b{font-weight:400}
 .host-scene{display:flex;gap:16px;align-items:flex-start}.host-scene .journal-reading{flex:1;min-width:0}
 .host-scene p{font-size:var(--fs-read);margin:0 0 10px}
+/* Buff and recovery chips: dark ink where they sit on a parchment control (the Now card), light on oak */
+.now-plan .hq.hb{color:#1f5c3a;border-color:#2f7a50;background:rgba(47,122,80,.14)}
+.hq.hb.rest{color:#ffb4a8;border-color:#e2574c;background:rgba(226,87,76,.14)}
+.now-plan .hq.hb.rest{color:#8a2318;border-color:#a8382c;background:rgba(168,56,44,.12)}

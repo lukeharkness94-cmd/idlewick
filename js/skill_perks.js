@@ -30,6 +30,7 @@ const LINES = {
   herbalism:    [['Steady pour', { brew: .03 }], ['Herb lore', { grow: .01 }], ['Apothecary', { xp: .02 }]],
   enchanting:   [['Runic edge', { dmg: .002 }], ['Warding', { dr: .002 }]],
   carpentry:    [['True grain', { dbl: .01 }], ['Sharp plane', { speed: .01 }], ['Joiner’s luck', { fl: .005 }]],
+  athletics:    [['Light feet', { speed: .01 }], ['Deep lungs', { xp: .01 }]],
   sailing:      [['Fair winds', { speed: .01 }], ['Salvager', { coin: .005 }], ['Sea legs', { fl: .005 }]],
   beastmastery: [['Gentle hands', { xp: .02 }], ['Herd sense', { animal: .01 }], ['Kindred', D.FIELD_TRAPS?{ xp: .01 }:{ fl: .005 }]]
 };

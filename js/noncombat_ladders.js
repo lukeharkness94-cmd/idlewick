@@ -62,6 +62,10 @@
       [1,'Trace the millrace','Chart Willowbrook, then survey the old millrace on a provisioned observation walk.'],
       [1,'Uncover the towpath','A second tracked walk opens a permanent shortcut for Willowbrook observations.'],
       [8,'Survey the drovers’ arch','After charting Mossbarrow, uncover its own shortcut. Each region keeps its progress.'],20,40,60,70,99],
+    athletics: [
+      [1,'Pick a course','The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of.'],
+      [5,'Bring up the laggard','A tenth of every lap also goes to your lowest stat. Train your best and the worst follows.'],10,
+      [15,'Train for the next boss','Dodge helps most against a hard hitter, Speed against one you keep missing. Check before a boss.'],30,60,80,99],
     beastmastery: [
       [1,'Inspect a companion’s trick','Read its card before choosing a companion for your current work.'],
       [1,'Match a trick to the job','Choose a companion whose trick helps the activity you are about to run.'],20,30,50,60,

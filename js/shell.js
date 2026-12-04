@@ -11,7 +11,7 @@ const S = () => DQ.S;
    Old menu ids (world, village, guide, shop) still work: UI.DO.hub maps them to their new place. */
 const HUBS = [
   { id: 'home', name: 'Home', ic: 'home', pages: ['overview', 'activity'] },
-  { id: 'skills', name: 'Skills', ic: 'skills', pages: ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration'] },
+  { id: 'skills', name: 'Skills', ic: 'skills', pages: ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration', 'athletics'] },
   { id: 'combat', name: 'Combat', ic: 'attack', pages: ['combat', 'tower', 'melee', 'ranged', 'magic'] },
   { id: 'quests', name: 'Quests', ic: 'quest', pages: ['quests', 'people'] },
   { id: 'town', name: 'Town', ic: 'house', pages: ['projects', 'shop', 'house', 'hirelings', 'map'] },
@@ -28,7 +28,7 @@ const ALIAS = { world: ['town', 'map'], village: ['town', 'projects'], shop: ['t
 /* a menu entry is "on" for its own pages and, for Skills, Combat's */
 const topOf = id => id === 'combat' ? 'skills' : id;
 const UTILITIES = { id: 'settings', name: 'Settings', pages: ['balance'] };
-const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], collection:['Collection','chest'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'house'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['House', 'house'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
+const TAB = { journal:['Story','quest'], arts:['Combat arts','book'], melee:['Melee','attack'], ranged:['Ranged','ranged'], museum:['Museum','museum'], tower:['Trial tower','shield'], collection:['Collection','chest'], carpentry:['Carpentry','carpentry'], sailing:['Sailing','sailing'], athletics:['Athleticism','athletics'], beastmastery:['Beastmastery','beastmastery'], hunting:['Hunting','paw'], exploration:['Exploration','map'], enchanting:['Enchanting','rune'], brewery: ['Herbalism', 'bottle'], overview: ['Home', 'home'], skillsummary: ['Records', 'levels'], tools: ['Tools', 'mining'], activity: ['Activity', 'clock'], journal: ['Story', 'story'], projects: ['Town projects', 'house'], combat: ['Fight', 'attack'], bestiary: ['Field guide', 'guide'], map: ['Map', 'map'], quests: ['Quests', 'quest'], people: ['People', 'users'], shop: ['Shop', 'shop'], character: ['Inventory & equipment', 'bag'], bank: ['Bank', 'bank'], house: ['House', 'house'], hirelings: ['Workers', 'users'], achievements: ['Achievements', 'trophy'], mastery: ['Guilds', 'medal'], research: ['Scholarship', 'book'], settings: ['Settings', 'gear'] };
 UI.hubOf = p => HUBS.find(h => h.pages.includes(p)) || (UTILITIES.pages.includes(p) ? UTILITIES : HUBS[0]);
 const lastIn = {};
 const hubDefault = h => {
@@ -141,7 +141,7 @@ UI.unlockBrief = nx => { const all = UI.unlockShort(nx).split(' · ').filter(Boo
   return first + (all.length > 1 ? ` · +${all.length - 1} more` : ''); };
 UI.nextUnlock = sk => { const L = DQ.lvl(sk), u = D.UNL && D.UNL[sk]; if (!u) return null; const lvl = Object.keys(u).map(Number).filter(l => l > L).sort((a, b) => a - b)[0]; return lvl ? { lvl, what: [].concat(u[lvl]).join(', '), sk } : null; };
 // Stable progression order: starter activities, early making, then linked and regional unlocks.
-const dockOrder=['fishing','woodcutting','cooking','mining','farming','crafting','smithing','hunting','carpentry','beastmastery','exploration','thieving','research','herbalism','magic','enchanting','sailing'];
+const dockOrder=['fishing','woodcutting','cooking','mining','farming','crafting','smithing','hunting','athletics','carpentry','beastmastery','exploration','thieving','research','herbalism','magic','enchanting','sailing'];
 UI.skillDockOrder=()=>D.SKILLS.filter(s=>s.group!=='combat').sort((a,b)=>{
  const starter=s=>!s.quest&&!s.actionReq&&s.unlock<=1;
  return Number(starter(b))-Number(starter(a))||(dockOrder.indexOf(a.id)<0?999:dockOrder.indexOf(a.id))-(dockOrder.indexOf(b.id)<0?999:dockOrder.indexOf(b.id));
@@ -184,6 +184,7 @@ UI.DO.nowactivity = () => {
   const page = DQ.actPage();
   if (a.kind === 'hunt' || (a.kind === 'train' && a.id.startsWith('lure:'))) return UI.focusHuntingActivity(a);
   if (a.kind === 'drill') return UI.focusPractice(page, a.id);
+  if (a.kind === 'course' && UI.focusCourse) return UI.focusCourse(a.id);
   if (a.kind === 'alch') UI.tab.magic = 'Alchemy';
   if (page === 'combat') {
     UI.routeSource = null;
@@ -326,7 +327,7 @@ DQ.on('overflow', () => UI.packWarn(true));
 DQ.on('act', () => UI.packWarn(true));
 })();
 /* The skill column fills the window (Dec 2026, from the player: "the skills menu down the left doesn't adapt to the
-   height of the screen"). Rows share the height from the top of the list to the bottom of the window, between 34 and
+   height of the screen"). Rows share the height from the top of the list to the bottom of the window, between 32 and
    64 page pixels each; text and emblems keep their size, only the row gets taller. Measured in page pixels (the page
    is zoomed), and again on resize and whenever the dock is redrawn. */
 (() => {
@@ -338,7 +339,8 @@ DQ.on('act', () => UI.packWarn(true));
     const requirements = el.querySelector('.dk-requirements');
     const fixed = [head, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
     const avail = bottom - top - fixed - gap * Math.max(0, rows.length - 1);
-    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : 34;
+    /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
+    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : 32;
     const h = Math.max(minimum, Math.min(64, Math.floor(avail / rows.length)));
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
   };

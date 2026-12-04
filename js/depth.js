@@ -344,6 +344,18 @@ D.DEPTH = {
     st(80, 'Master beasts', 'have', 'Master beasts can be caught.', { unl: 'Master beasts' }),
     st(90, 'Sanctuary records', 'record', 'How many sessions and tries you have put into each beast.'),
     st(99, 'Your bloodline', 'own', 'Pick one beast: +10% chance of double XP with it.')],
+  /* Athleticism (js/athletics_data.js): every step is something the gauntlet already opens at that level */
+  athletics: [
+    st(10, 'Light feet', 'have', 'Laps run 1% faster.', { unl: 'Light feet I' }),
+    st(20, 'Deep lungs', 'have', 'Athleticism XP +1%.', { unl: 'Deep lungs I' }),
+    st(30, 'Third stations', 'have', 'The leather bag, the oak log and the millstone.', { unl: 'Leather bag' }),
+    st(40, 'Lighter feet', 'have', 'Laps run 3% faster in all.', { unl: 'Light feet III' }),
+    st(50, 'Deeper lungs', 'have', 'Athleticism XP +3% in all.', { unl: 'Deep lungs III' }),
+    st(60, 'Fifth stations', 'have', 'The chain bag, the iron-shod ram and the cracked bell.', { unl: 'Chain bag' }),
+    st(70, 'Lightest feet', 'have', 'Laps run 5% faster in all.', { unl: 'Light feet V' }),
+    st(80, 'Runed stations', 'have', 'The runed bag, the runed ram and the runed block.', { unl: 'Runed bag' }),
+    st(90, 'Deepest lungs', 'have', 'Athleticism XP +6% in all.', { unl: 'Deep lungs VI' }),
+    st(99, 'Athleticism mastery', 'have', 'Laps run 3% faster again.', { unl: 'Athleticism mastery' })],
   melee: [
     st(10, 'Footwork drills', 'method', 'Footwork drills (training yard): +15% speed, −15% XP.', 'footwork'),
     st(20, 'Heavy drills', 'method', 'Heavy drills (training yard): −15% speed, +15% XP.', 'heavy'),
@@ -407,7 +419,7 @@ D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
    "Doubles your catch for 6 more casts") */
 D.DEPTH_WORDS = { fishing: ['catch', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['harvest', 'harvests'], hunting: ['drops', 'catches'],
   cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['runes', 'workings'],
-  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
+  research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
 const words = sk => D.DEPTH_WORDS[sk] || ['yield', 'actions'];
 const rarePhrase = sk => MAKERS_SET.has(sk) ? 'Chance of a masterwork' : 'Chance of finding a rare';
 const A_DOUBLE = new Set(['catch', 'harvest']);

@@ -22,7 +22,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       for (const sk of Object.keys(S.xp)) { S.xp[sk] = D.XPF[60]; S.unlocked[sk] = true; } for (const t of D.TOWNS) S.towns[t.id] = S.towns[t.id] || { visited: true }; S.coins = 50000; DQ.fxDirty(); });
 
     /* 1. the ten steps of each skill */
-    const r1 = await p.evaluate(() => { const D = DQ.data, bad = [], SK = ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting', 'research', 'sailing', 'exploration', 'beastmastery', 'melee', 'ranged', 'magic', 'defence', 'hitpoints'];
+    const r1 = await p.evaluate(() => { const D = DQ.data, bad = [], SK = ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting', 'research', 'sailing', 'exploration', 'beastmastery', 'athletics', 'melee', 'ranged', 'magic', 'defence', 'hitpoints'];
       const kinds = new Set();
       for (const sk of SK) { if (sk === 'sailing' && (D.DEPTH.sailing.length !== 8 || D.DEPTH.sailing.filter(s=>s.bespoke).length !== 3)) bad.push('Sailing ladder');
         const visible = D.NONCOMBAT_LADDERS[sk];

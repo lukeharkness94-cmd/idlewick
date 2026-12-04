@@ -6,7 +6,7 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 if (!Q.mastInfo) return;
-const NODE_SK = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }, VERB = { fish: 'caught', wood: 'cut', mine: 'mined', thieve: 'picked', recipe: 'made', crop: 'harvested', animal: 'collected', brew: 'brewed', sail: 'voyages', train: 'traps laid', drill: 'drills', capture: 'coaxed' };
+const NODE_SK = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }, VERB = { fish: 'caught', wood: 'cut', mine: 'mined', thieve: 'picked', recipe: 'made', crop: 'harvested', animal: 'collected', brew: 'brewed', sail: 'voyages', train: 'traps laid', drill: 'drills', course: 'laps', capture: 'coaxed' };
 const PAGE = { crop: 'farming', animal: 'farming', brew: 'brewery', sail: 'sailing', train: 'beastmastery' };
 const studyQ = m => D.QUESTS.find(q => S().q[q.id] && ['active', 'new'].includes(S().q[q.id].s) && q.obj.some((o, j) => o.ev === 'guide' && o.key === m.id && Q.objProg(q, S().q[q.id], j) < o.n));
 /* ---------- one shape for everything in the book ---------- */
@@ -39,6 +39,8 @@ const topics = () => { const t = [];
     return material('capture', { id: m.id, name: m.name, lvl: m.bl }, 'beastmastery', { open: open && seen, need: !open ? `Beastmastery ${m.bl}` : seen ? `Beastmastery ${m.bl} · ${D.CAPTURE_KINDS[m.kind].toLowerCase()}` : 'Try to catch one', art: size => Q.artImage('creature', m.id, Math.min(64, size), seen ? '' : 'sil', seen ? m.name : 'Unknown beast') }); }) });
   /* practice yards (combat_skills.js): one topic per style you have practised or can practise */
   if (D.DRILLS) for (const [st, rows] of Object.entries(D.DRILLS)) t.push({ id: 'drill:' + st, group: 'Practice', name: D.SK[st].name, ic: st, items: () => rows.map(r => material('drill', { id: st + ':' + r.id, name: r.name, lvl: r.lvl }, st, { itemId: r.art })) });
+  /* Athleticism's gauntlet (athletics.js): one page per course, its stations by level */
+  if (D.ATH && Q.skillUnlocked('athletics')) for (const c of D.ATH_ORDER) t.push({ id: 'course:' + c, group: 'Practice', name: D.ATH[c].name, ic: 'athletics', items: () => D.ATH[c].rows.map(r => material('course', { id: r.id, name: r.name, lvl: r.lvl }, 'athletics', { art: size => Q.artImage('course', r.id, Math.min(64, size), '', r.name) })) });
   const order = ['Creatures', 'Gathering', 'Growing', 'Making', 'Practice']; t.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group));
   return t; };
 /* the hearth pins the pages you have finished (js/remember.js): the same topics and entries as the book */
@@ -70,7 +72,7 @@ UI.DO.guidepick = a => { UI.guideSel[UI.guideTopic] = a; UI.render(false); };
 /* older links that named a region still land on it */
 UI.DO.guidetown = id => { UI.guideTopic = 'c:' + id; UI.render(false); };
 /* a material's page takes you to it, selected, like any other route */
-UI.DO.guidemat = (kind, id) => { if (kind === 'capture' && UI.DO.capturepick) return UI.DO.capturepick(id); if (kind === 'drill') { const st = String(id).split(':')[0]; if (UI.DO.styletab) UI.DO.styletab(st, 'drill'); UI.taskChoice[st] = id; return Q.go(st); } if (PAGE[kind]) { if (kind === 'animal' && UI.tab) UI.tab.farmSection = 'livestock'; return Q.go(PAGE[kind]); } const sk = kind === 'recipe' ? D.RECIPES[id].skill : NODE_SK[kind]; if (!sk) return; UI.taskChoice[sk] = id; Q.go(D.SK[sk].page || sk); };
+UI.DO.guidemat = (kind, id) => { if (kind === 'capture' && UI.DO.capturepick) return UI.DO.capturepick(id); if (kind === 'course' && UI.focusCourse) return UI.focusCourse(id); if (kind === 'drill') { const st = String(id).split(':')[0]; if (UI.DO.styletab) UI.DO.styletab(st, 'drill'); UI.taskChoice[st] = id; return Q.go(st); } if (PAGE[kind]) { if (kind === 'animal' && UI.tab) UI.tab.farmSection = 'livestock'; return Q.go(PAGE[kind]); } const sk = kind === 'recipe' ? D.RECIPES[id].skill : NODE_SK[kind]; if (!sk) return; UI.taskChoice[sk] = id; Q.go(D.SK[sk].page || sk); };
 /* brewing fills a potion's page; its entries are a chance of a second bottle */
 const brew0 = Q.brew; if (brew0) Q.brew = id => { const ok = brew0(id); if (ok) { Q.mastTick({ kind: 'brew', id }); if (Q.chance(Q.mastExtra('brew', id))) { Q.give(id, 1); Q.toast && Q.toast('A second bottle!'); } } return ok; };
 })();

@@ -416,6 +416,21 @@ Reward checkpoints in unlock order: 10 Quick nocks · 20 Long draws · 30 Keep D
 
 Reward checkpoints in unlock order: 10 Quartz runes · 20 Careful transmuting · 30 Maple staves · 40 High Alchemy · 50 Quick transmuting · 60 Bounties · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo · 99 Magic mastery.
 
+### Athleticism
+
+| Lv | Milestone | Type | What you can do |
+|---|---|---|---|
+| 1 | Pick a course | Skill decision | The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of. |
+| 5 | Bring up the laggard | Skill decision | A tenth of every lap also goes to your lowest stat. Train your best and the worst follows. |
+| 10 | Light feet | Shared | Laps run 1% faster. |
+| 15 | Train for the next boss | Skill decision | Dodge helps most against a hard hitter, Speed against one you keep missing. Check before a boss. |
+| 30 | Third stations | Shared | The leather bag, the oak log and the millstone. |
+| 60 | Fifth stations | Shared | The chain bag, the iron-shod ram and the cracked bell. |
+| 80 | Runed stations | Shared | The runed bag, the runed ram and the runed block. |
+| 99 | Athleticism mastery | Shared | Laps run 3% faster again. |
+
+Reward checkpoints in unlock order: 10 Light feet · 20 Deep lungs · 30 Third stations · 40 Lighter feet · 50 Deeper lungs · 60 Fifth stations · 70 Lightest feet · 80 Runed stations · 90 Deepest lungs · 99 Athleticism mastery.
+
 ### Defence
 
 | Lv | Step | Mechanic | What it does |

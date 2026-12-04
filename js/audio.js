@@ -100,6 +100,9 @@ const SFX = {
   hoe: () => { noise(.07, { type: 'lowpass', f: 420, v: .1 }); tone(jit(90), .06, { type: 'triangle', v: .05, to: 70 }); },
   stake: () => { noise(.05, { type: 'lowpass', f: 600, v: .16 }); tone(jit(110), .08, { type: 'triangle', v: .1, to: 80 }); },
   swish: () => noise(.14, { f: 1600, to: 500, q: 1.2, v: .06 }),
+  /* Athleticism: a wrapped fist on a stuffed bag (a soft thud, no ring), and a rope taking a weight (a short creak) */
+  jab: () => { noise(.05, { type: 'lowpass', f: pick([420, 480, 540]), v: .15 }); tone(jit(95), .07, { type: 'triangle', v: .09, to: 60 }); },
+  heave: () => { noise(.11, { f: 380, to: 240, q: 3, v: .07 }); tone(jit(150), .09, { type: 'triangle', v: .04, to: 120 }); },
   cast: () => { const r = pick([57, 60, 62, 64]); [0, 2, 4, 5].forEach((d, i) => tone(note(r, d), .35, { v: .06, at: i * .06 })); },
   bow: () => { noise(.12, { f: 1500, to: 400, v: .1 }); tone(220, .12, { type: 'triangle', v: .08, to: 110 }); },
   hit: () => { noise(.08, { type: 'lowpass', f: 900, v: .22 }); tone(jit(95), .12, { type: 'triangle', v: .22, to: 60 }); },

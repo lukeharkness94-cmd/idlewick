@@ -78,6 +78,8 @@ const I = {
   herbalism: s => { s.ell(8, 10, 4.6, 4, M.glow); s.ell(8, 11, 3.4, 2.6, M.green); s.rect(6, 3, 4, 4, M.glow); s.rect(6, 1, 4, 2, M.cork); s.fix(6, 8, '#ffffff'); s.poly([[10, 5], [14, 2], [13, 6]], M.leaf); },
   enchanting: s => { s.poly([[3, 14], [4, 4], [8, 1], [12, 4], [13, 14]], M.rune); const g = '#8fd0ff'; s.line(8, 4, 8, 11, null, g); s.line(5, 7, 11, 7, null, g); s.line(6, 10, 8, 11, null, g); s.line(10, 10, 8, 11, null, g); s.fix(8, 4, '#e8f6ff'); fixes(s, [[1, 3], [14, 6]], '#cfe4ff'); },
   carpentry: s => { G(s, ['.........hhhh.', '........hh..hh', '........hh..hh', '..sssssshh..hh', 'sssssssshhhhh.', 'sssssssshhh...', 'sssssssshh....', 't.t.t.t.t.....'], { s: M.steel, h: M.dark, t: M.iron }, 1, 2); s.rect(1, 12, 14, 2, M.pale); s.line(2, 13, 13, 13, null, '#a87848'); },
+  /* Athleticism: a stuffed bag hung from a beam, mid-swing from the last punch */
+  athletics: s => { const bag = rp('#c8623a'); s.rect(2, 1, 12, 2, M.wood); s.rect(7, 3, 2, 2, M.dark); s.ell(8, 9.5, 3.4, 4.6, bag); s.rect(5, 7, 7, 1, M.dark); s.rect(5, 12, 7, 1, M.dark); s.fix(6, 9, '#f0a070'); s.fix(6, 10, '#f0a070'); fixes(s, [[13, 8], [14, 6], [14, 10]], '#ffd070'); },
   sailing: s => { s.rect(1, 13, 14, 2, M.sea); s.poly([[2, 10], [14, 10], [12, 13], [4, 13]], M.wood); s.line(8, 1, 8, 9, M.dark); s.poly([[9, 2], [14, 8], [9, 8]], M.sail); s.poly([[7, 3], [3, 8], [7, 8]], M.white); s.fix(9, 1, '#c8483c'); },
   beastmastery: s => { s.ell(8, 9, 4.6, 4, M.fur); s.poly([[3, 7], [3, 2], [6, 5]], M.fur); s.poly([[13, 7], [13, 2], [10, 5]], M.fur); s.ell(8, 11, 2.4, 1.8, rp('#e8c8a0'), { flat: true }); s.fix(8, 10, INK); s.fix(6, 8, INK); s.fix(10, 8, INK); s.fix(7, 12, '#a04a3a'); },
   paw: s => { s.ell(8, 10, 3.6, 3, M.fur); for (const [x, y] of [[3, 6], [6, 3], [10, 3], [13, 6]]) s.ell(x, y, 1.6, 1.6, M.fur); },
@@ -187,6 +189,10 @@ const E = {
   carpentry: s => { s.poly([[2, 12], [21, 5], [21, 16.5], [2, 16.5]], M.iron); for (let x = 2; x < 21; x += 2) s.dot(x, 17, M.iron); s.line(3, 12, 20, 6, null, '#e8eef4');
     G(s, ['..hhhhhh', '.hhhhhhhh', 'hhh....hhh', 'hhh....hhh', 'hhh....hhh', 'hhh...hhh.', 'hhhhhhhh..', 'hhhhhh....', 'hhh.......', 'hhh.......', 'hh........'], { h: M.dark }, 20, 3);
     s.rect(2, 21, 26, 3, M.pale); s.rect(4, 24, 25, 4, M.wood); s.line(3, 22, 26, 22, null, '#a87848'); s.line(5, 26, 27, 26, null, '#6a4428'); },
+  athletics: s => { const bag = rp('#c8623a'); s.rect(4, 2, 24, 3, M.wood); s.line(5, 3, 26, 3, null, '#a87848'); s.rect(15, 5, 3, 5, M.dark); s.ell(16.5, 19, 6.4, 9.4, bag); s.rect(10, 14, 13, 2, M.dark); s.rect(10, 23, 13, 2, M.dark);
+    s.line(12, 17, 12, 21, null, '#f0a070'); s.fix(13, 12, '#f0a070');
+    /* a wrapped fist landing from the left */ s.rect(2, 17, 3, 4, M.skin); s.rect(5, 16, 5, 6, M.white); s.line(6, 16, 6, 21, null, '#c8bca0'); s.line(8, 16, 8, 21, null, '#c8bca0');
+    fixes(s, [[25, 15], [27, 13], [28, 17], [26, 20], [28, 22]], '#ffd070'); },
   sailing: s => { s.rect(1, 24, 30, 6, M.sea); fixes(s, [[3, 25], [4, 25], [5, 26], [18, 26], [19, 26], [20, 27], [26, 25], [27, 25]], '#9cd0f0'); s.poly([[3, 19], [29, 19], [25, 25], [7, 25]], M.wood); s.line(5, 21, 27, 21, null, '#6a4428');
     s.rect(15, 3, 2, 16, M.dark); s.poly([[17, 4], [27, 17], [17, 17]], M.sail); s.poly([[14, 6], [6, 17], [14, 17]], M.white); s.poly([[17, 1], [22, 2], [17, 3]], M.red); },
   beastmastery: s => { const f = M.fur; s.ell(16, 17, 9, 8.4, f); s.poly([[7, 8], [12, 7], [11, 20], [6, 21], [4, 14]], rp('#7a4a2a')); s.poly([[25, 8], [20, 7], [21, 20], [26, 21], [28, 14]], rp('#7a4a2a'));

@@ -70,7 +70,7 @@ Q.trialOdds = (sk, rank) => { const [p, q] = Q.trialChances(sk, rank), n = D.TRI
   const b = binom(n, q); let w = 0; for (let i = 1; i <= n; i++) for (let j = 0; j < i; j++) w += a[i] * b[j]; return w; };
 const oddsWord = o => { const pc = Math.round(o * 20) * 5; return pc <= 5 ? 'Under 10% to win' : pc >= 95 ? 'Over 90% to win' : `About ${pc}% to win`; };
 /* why you cannot enter this rank now ('' if you can) */
-Q.trialWhy = (sk, rank) => { const t = D.TRIALS[sk]; if (!t || rank < 1 || rank > 5) return 'No such rank.'; if (Q.forecasting) return 'Not in a forecast.'; if (!Q.skillUnlocked(sk)) return `Learn ${D.SK[sk].name} first.`;
+Q.trialWhy = (sk, rank) => { const t = D.TRIALS[sk]; if (!t || rank < 1 || rank > 5) return 'No such rank.'; if (Q.forecasting) return 'Not in a forecast.'; if (Q.S.recoveryLeft > 0) return `Too battered for another ${Q.fmtTime(Q.S.recoveryLeft)}.`; if (!Q.skillUnlocked(sk)) return `Learn ${D.SK[sk].name} first.`;
   const z = Z(sk), T = D.TRIAL.levels[rank - 1]; if (rank > z.rank + 1) return `Win rank ${rank - 1} first.`; if (Q.lvl(sk) < T) return `Requires ${D.SK[sk].name} ${T}.`;
   if (!holds(sk)) return `Equip ${t.weapon} to enter.`; if (sk === 'magic' && !Q.spellKnown()) return 'Learn a spell first.';
   if (Q.fight) return 'Finish the fight first.'; if (z.prep < D.TRIAL.prep) return `Warm up first: ${z.prep} / ${D.TRIAL.prep}. ${t.warm}`; return ''; };

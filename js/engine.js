@@ -291,6 +291,11 @@ DQ.canMake = r => !(DQ.recipeGate&&DQ.recipeGate(r)) && Object.entries(r.in).eve
 const meleeSkill = () => ({ accurate: 'melee', aggressive: 'melee', defensive: 'defence' }[S().style.melee]);
 
 const recoveryActive = () => S().recoveryLeft > 0;
+/* Recovering from a defeat (owner, 4 Dec 2026: "Maybe you can't combat for five minutes but you can still do skills but
+   they take twice as long as usual"): no fights, drills or scouting until it is over; every other task runs at half speed. */
+DQ.restBars = kind => kind === 'fight' || kind === 'drill' || kind === 'scout';
+DQ.recovering = () => !DQ.forecasting && recoveryActive();
+DQ.REST_SLOW = 2;
 const recoveryPurchaseAllowed = () => !DQ.forecasting && S().settings.autoRestock !== false;
 const stopTime = () => DQ.sim.on && DQ.sim.awayNow !== undefined ? DQ.sim.awayNow : Date.now();
 function restock(needs) {
@@ -332,7 +337,7 @@ const retryTask = (task, retry) => {
 DQ.startAct = (kind, id, o = {}) => {
   if (DQ.act && DQ.act.kind === kind && DQ.act.id === id && !o.quiet) return DQ.stopAct();
   const bad = m => { if (!o.quiet) DQ.toast(m, true); o.onBlocked?.(m); return false; };
-  if (recoveryActive()) return bad('Resting after defeat.');
+  if (recoveryActive() && DQ.restBars(kind)) return bad(`Too battered to fight for another ${DQ.fmtTime(S().recoveryLeft)}. Other work still goes, at half speed.`);
   let restocked = false;
   if (kind === 'recipe') {
     const r = D.RECIPES[id]; if(!r)return bad('Unknown recipe');const gate=DQ.recipeGate&&DQ.recipeGate(r);if(gate)return bad(gate);if (!DQ.skillUnlocked(r.skill)) return bad(`${D.SK[r.skill].name} is not unlocked yet`);
@@ -383,6 +388,7 @@ DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms
 DQ.actDur = a => {
   let d = DQ.durFor(a.kind, a.id);
   if (a.kind === 'fight') d = DQ.combatInterval();
+  else if (DQ.recovering()) d *= DQ.REST_SLOW;
   return Math.round(d / D.PACE[a.pace || 'steady'].speed * DQ.buffMult('slow'));
 };
 DQ.recordTaskStop = (task, reason, done = false) => {
@@ -404,7 +410,7 @@ DQ.stopAct = (silent, why, done) => { /* done: a batch finished as planned, show
   if (why || done) DQ.recordTaskStop(stopped, why || 'Activity finished.', !!done);
   DQ.act = null; DQ.fight = null; S().act = null;
   /* while catching up on time away the next queued task starts at once; live, it waits for the current call to finish */
-  if ((why || done) && !recoveryActive() && !DQ.forecasting) { if (DQ.sim.on) { if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); } else setTimeout(() => { if (!DQ.act) DQ.advanceQueue(); }, 0); }
+  if ((why || done) && !DQ.forecasting) { if (DQ.sim.on) { if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); } else setTimeout(() => { if (!DQ.act) DQ.advanceQueue(); }, 0); }
   if (!DQ.sim.on) { if (!silent) { DQ.log('You stop what you were doing.'); DQ.sfx('stop'); } if (why && (S().queue || []).length) why += ' Moving on to your next queued task.'; if (why) DQ.notify(done ? { kind: 'info', key: 'stopped', page: stoppedPage, icon: 'check', col: '#5cc08a', title: 'Batch complete', text: why, sound: 'perk', ttl: 7000 } : { kind: 'warn', key: 'stopped', page: stoppedPage, icon: 'info', col: '#e5b04a', title: 'Task stopped', text: why, sound: 'stop', ttl: 9000 }); }
   if (!DQ.forecasting) DQ.emit('act');
 };
@@ -540,10 +546,11 @@ D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.
 DQ.pstats = () => {
   const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
   const stance = sty[st], defStance = false;
-  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
+  /* Athleticism (js/athletics.js): Dodge raises the roll enemies must beat, Speed the hero's own accuracy roll */
+  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def) * (DQ.athMult ? DQ.athMult('dodge') : 1);
   const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
   let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
-  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc;
+  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc; if (DQ.athMult) acc *= DQ.athMult('speed');
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
   return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
@@ -609,12 +616,14 @@ function autoEat() {
   DQ.eat(fit, true);
 }
 function die() {
-  if (!DQ.forecasting) S().recoveryLeft = 5 * 60000;
-  DQ.stopAct(true, 'Defeated in combat. Resting at the hearth for five minutes.');
+  /* recovering after a defeat: five minutes, shortened by Athleticism's Recovery (js/athletics.js); no fighting, other work at half speed */
+  const rest = DQ.defeatRest ? DQ.defeatRest() : 5 * 60000, restWords = rest === 5 * 60000 ? 'five minutes' : DQ.restWords ? DQ.restWords(rest) : 'a while';
+  if (!DQ.forecasting) S().recoveryLeft = rest;
+  DQ.stopAct(true, `Defeated in combat. No fighting for ${restWords}.`);
   S().hp = DQ.forecasting ? DQ.maxHp() : 0; S().stats.deaths++; DQ.achDirty = true;
-  if (!DQ.sim.on) { DQ.log('You were defeated. Rest at the hearth for five minutes.', 'bad'); DQ.sfx('death'); }
+  if (!DQ.sim.on) { DQ.log(`You were defeated. No fighting for ${restWords}; other work goes at half speed.`, 'bad'); DQ.sfx('death'); }
   else DQ.sim.died = true;
-  DQ.notify({ kind: 'death', key: 'death', icon: 'skull', col: '#e2574c', title: 'You were defeated', text: `Rest for five minutes at the hearth.${(S().queue || []).length ? ' Your queue resumes when you recover.' : ''}`, sound: false, ttl: 10000 });
+  DQ.notify({ kind: 'death', key: 'death', icon: 'skull', col: '#e2574c', title: 'You were defeated', text: `No fighting for ${restWords}. Skills still work, at half speed.`, sound: false, ttl: 10000 });
 }
 DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side, text, kind, delay); };
 
@@ -1026,6 +1035,7 @@ DQ.advanceTime = (effectiveMs, realMs = effectiveMs, partial = 0) => {
   let realLeft = Math.max(0, realMs), effectiveLeft = Math.max(0, effectiveMs), actions = 0;
   let progress = DQ.act ? partial : 0;
   while (realLeft > .001) {
+    if (!DQ.act && !DQ.forecasting && recoveryActive() && (S().queue || []).length) DQ.advanceQueue?.(); /* queued skills carry on while the hero recovers */
     const a = DQ.act, duration = a ? Math.max(1, DQ.actDur(a)) : Infinity;
     const ratio = effectiveLeft / realLeft;
     let step = Math.min(1000, realLeft);
