@@ -112,7 +112,9 @@ const live = () => $$('.note', notesEl).filter(n => !n.classList.contains('out')
 const nowLive = () => live().length;
 DQ.noteLog = [];
 DQ.unreadNotes = 0;
-DQ.digestCategories = { loot: 'Loot', levels: 'Level-ups', discoveries: 'Discoveries', achievements: 'Achievements', folk: 'Folk notes' };
+/* There is no activity digest (owner, 4 Dec 2026): nothing is batched into a summary. Everyday news (a level, a
+   discovery, an achievement, a folk note) rises from the bottom as an ordinary note under the same limits; items you
+   gain fly to the backpack and are not listed anywhere. The bell is the history of notes, not a digest. */
 const category = o => {
   const key = o.key || '';
   if (o.kind === 'loot') return 'loot';
@@ -123,8 +125,8 @@ const category = o => {
   return null;
 };
 const majorUnlock = o => o.kind === 'unlock' && /^(unlock:|feature:(?!discovery-)|plan$)/.test(o.key || '');
-DQ.notificationTier = o => !category(o) && !majorUnlock(o) &&
-  (['death', 'warn', 'boss'].includes(o.kind) || o.thanks || /^(qr:|qo:|qnew$|project:)/.test(o.key || '')) ? 'now' : 'quiet';
+DQ.notificationTier = o => { const g = category(o); if (g) return g === 'loot' ? 'quiet' : 'small';
+  return !majorUnlock(o) && (['death', 'warn', 'boss'].includes(o.kind) || o.thanks || /^(qr:|qo:|qnew$|project:)/.test(o.key || '')) ? 'now' : 'quiet'; };
 DQ.notificationPage = o => {
   if (o.page) return o.page;
   const k = o.key || '', D = DQ.data;
@@ -170,26 +172,10 @@ const logNote = o => {
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
   if (silent) DQ.unreadNotes++;
 };
-const markSilent = o => { const e = DQ.noteLog.find(x => x.o === o); if (e) e.silent = true; };
-let loot = new Map(), lootMinute = -1, batchTimer;
-DQ.flushItemDigest = () => {
-  const minute = Math.floor((DQ.S.playtime || 0) / 60000);
-  if (lootMinute === minute || !loot.size) return;
-  clearTimeout(batchTimer);
-  lootMinute = minute;
-  const text = [...loot].map(([id, count]) => `×${DQ.fmt(count)} ${DQ.data.ITEMS[id].name}`).join(', ');
-  loot = new Map();
-  DQ.notify({ kind: 'loot', key: 'loot:digest', icon: 'pouch', title: 'Items gained', text, sound: false });
-};
-DQ.noteItemGain = (id, count) => {
-  if (DQ.S.settings.digest?.loot === false) return;
-  const minute = Math.floor((DQ.S.playtime || 0) / 60000);
-  if (lootMinute !== -1 && minute !== lootMinute && loot.size) DQ.flushItemDigest();
-  loot.set(id, (loot.get(id) || 0) + count);
-  clearTimeout(batchTimer);
-  batchTimer = setTimeout(DQ.flushItemDigest, 60000 - (DQ.S.playtime || 0) % 60000);
-};
-DQ.on('ui', DQ.flushItemDigest);
+const markSilent = o => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (DQ.notificationTier(o) === 'small') DQ.unreadNotes++; } };
+/* kept as no-ops for older callers: gained items are not listed (they fly to the backpack) */
+DQ.flushItemDigest = () => {};
+DQ.noteItemGain = () => {};
 let openingReveals = 0, revealHero;
 /* New skills and first-time features (the museum, the field guide, ...) open their celebration pop-up again by default
    (owner, 26 Nov 2026: "the pop up for unlocking new skills is gone, also the first time I experience something is gone");
@@ -218,9 +204,8 @@ const showUnlock = o => {
 DQ.notify = o => {
   if (DQ.sim.on) { DQ.sim.notes.push(o); return; }
   const s = DQ.S.settings, group = category(o);
-  if (group && s.digest?.[group] === false) return;
   logNote(o);
-  if (group || !majorUnlock(o) && o.kind === 'unlock') return;
+  if (group === 'loot' || !group && !majorUnlock(o) && o.kind === 'unlock') return;
   if (majorUnlock(o)) {
     const id = o.key.startsWith('unlock:') ? o.key.slice(7) : o.key.startsWith('feature:') ? o.key.slice(8) : null;
     if (id) {
@@ -257,7 +242,7 @@ const trunc = (t, n) => { t = String(t || '').replace(/<[^>]+>/g, ''); return t.
 /* The bell keeps routine information; actionable alerts appear in context. */
 const ago = t => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
 DQ.openBell = () => {
-  DQ.flushItemDigest(); DQ.unreadNotes = 0; const L = DQ.noteLog.filter(e => DQ.notificationTier(e.o) === 'quiet');
+  DQ.unreadNotes = 0; const L = DQ.noteLog.filter(e => DQ.notificationTier(e.o) !== 'now');
   const body = L.length ? `<div class="bell-list">${L.map((e, i) => { const o = e.o, a = inferActions(o)[0]; return `<div class="bell-row ${e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Quiet so far. Suspiciously quiet.', 'Routine progress and finds will be listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Routine progress and finds will be listed here.</p>');
   DQ.modal({ title: 'Recent activity', wide: true, body, actions: [{ label: 'Close', primary: true }] });
   $$('.bell-row .btn').forEach(b => b.onclick = () => { const e = L[+b.dataset.i], a = e && inferActions(e.o)[0]; DQ.closeModal(); a && a.fn && a.fn(); });

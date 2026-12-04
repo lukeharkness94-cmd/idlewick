@@ -156,7 +156,7 @@ test('routine progress stays in history without creating menu badges', () => {
   const {q,load}=harness();load('fx');q.ui.view='quests';
   for(const o of [{kind:'info',key:'beast:chicken',title:'Bestiary progress'}, {kind:'ach',key:'ach:first',title:'First achievement'}, {kind:'loot',key:'rare:gem_sapphire',title:'Rare find'}])q.notify(o);
   assert.equal(q.noteLog.length,3);assert.equal(q.noticeCount('mining'),0);assert.equal(q.noticeCount('character'),0);
-  assert.equal(q.notificationTier({kind:'level'}),'quiet');assert.equal(q.notificationTier({kind:'loot'}),'quiet');
+  /* 4 Dec 2026: no digest; a level is an ordinary small note, gained items are not listed */assert.equal(q.notificationTier({kind:'level'}),'small');assert.equal(q.notificationTier({kind:'loot'}),'quiet');
   assert.equal(q.notificationTier({kind:'unlock',key:'unlock:mining'}),'quiet');
 });
 test('same-page routine progress stays quiet with one digest entry', () => {

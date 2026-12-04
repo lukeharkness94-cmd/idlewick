@@ -432,7 +432,10 @@ dated line to the history file.
   dismisses and touch-hold works. Requirements are plain named counts (`held / required`) with a real button for the
   source route (needs.js, item_navigation.js).
 - **Pop-ups** open at their top (`DQ.modal` focuses with `preventScroll`). Notes rise from the bottom: one on screen, at
-  most three per burst, each gone after `DQ.NOTE_TTL`, none over the Combat page in a fight (`tests/live-notes.cjs`).
+  most three per burst, each gone after `DQ.NOTE_TTL`, none over the Combat page in a fight (`tests/live-notes.cjs`). **No activity
+  digest** (owner, 4 Dec 2026): nothing is batched into a summary. A level, a discovery, an achievement or a folk note
+  rises as an ordinary note under those limits; items you gain fly to the backpack and are not listed; the bell is the
+  history of notes, with no category switches in Settings.
 - **Combat page** (`js/combat_simple.js`, `js/combat_window.js` `shape()`): left column **Your fighter**: Equipped (the
   paper doll from Hero, `UI.equipmentDoll`; slot clicks open that slot's owned alternatives), Fighting style (weapon,
   style buttons, Health, Combat level with Breakdown), Abilities (headed by the technique, shot or spell in use, or on

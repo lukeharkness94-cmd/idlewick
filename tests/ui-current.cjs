@@ -149,8 +149,8 @@ const fs=require('node:fs');
   });
   await page.waitForTimeout(400);
   await page.evaluate(()=>DQ.addXp('fishing',1,{raw:true}));
-  /* Part B (Task 12): level-ups are routine, so they go to the bell's quiet digest instead of a live note, still naming what the level opens */
-  assert.equal(await page.locator('#notes .note.level').count(),0);
+  /* 4 Dec 2026: no digest. A level-up rises as one ordinary note, never a pop-up, and stays in the bell's history, still naming what the level opens */
+  assert.ok(await page.locator('#notes .note.level').count()<=1);
   assert.equal(await page.locator('.modal').count(),0);
   const levelNote=await page.evaluate(()=>{const e=DQ.noteLog.find(e=>e.o.key==='lvl:fishing');return e?{title:e.o.title,text:e.o.text||''}:null;});
   assert.ok(levelNote,'the level-up is recorded in the bell');assert.ok((levelNote.title+' '+levelNote.text).includes('Sardine'),JSON.stringify(levelNote));

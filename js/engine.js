@@ -112,7 +112,7 @@ DQ.grant = (id, n = 1) => {
   const it = D.ITEMS[id], seen = S().seen.items || (S().seen.items = {});
   if (!Object.keys(seen).length) Object.keys({ ...S().inv, ...S().bank, ...S().equip }).forEach(k => { if (D.ITEMS[k]) seen[k] = 1; });
   const fresh = !seen[id] && DQ.have(id) === 0; DQ.give(id, n);
-  if (fresh) { seen[id] = 1; if (!DQ.sim.on && !DQ.forecasting) { if (S().settings.digest?.discoveries !== false) DQ.sfx('discover'); DQ.notify({ kind: 'discovery', key: 'discovery:' + id, icon: it.ic, col: it.col, title: 'New item discovered', text: it.name, sound: false }); } }
+  if (fresh) { seen[id] = 1; if (!DQ.sim.on && !DQ.forecasting) { DQ.sfx('discover'); DQ.notify({ kind: 'discovery', key: 'discovery:' + id, icon: it.ic, col: it.col, title: 'New item discovered', text: it.name, sound: false }); } }
   if (DQ.sim.on) {
     DQ.sim.items[id] = (DQ.sim.items[id] || 0) + n;
     const card = DQ.sim.activeSummary;
