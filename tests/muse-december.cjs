@@ -80,7 +80,7 @@ const { chromium } = require('playwright');
     await page.locator('.story-controls .decision-deadline').waitFor();
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-decision-1280x720.png'), animations: 'disabled' });
     await page.evaluate(() => { DQ.closeModal(); DQ.ui.DO.tactics(); });
-    assert.match(await page.locator('.modal .m-body').innerText(), /Careful 40%.*Steady 25%.*Push 15%/);
+    assert.match(await page.locator('.modal .m-body').innerText(), /Careful[\s\S]*40%[\s\S]*Steady[\s\S]*25%[\s\S]*Push[\s\S]*15%/ /* 4 Dec 2026: the tactics pop-up is the board sheet; each pace states its retreat floor */);
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-tactics-1280x720.png'), animations: 'disabled' });
 
     const readiness = await page.evaluate(() => {
