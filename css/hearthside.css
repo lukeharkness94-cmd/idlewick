@@ -2486,3 +2486,7 @@ html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .
 .dp-event.dp-ask .btn.sm{min-height:32px;padding:2px 10px;font-size:var(--fs-meta)}
 .dp-event.dp-ask small{font-size:var(--fs-tag);color:var(--brass-hi,#f4d69e)}
 .wb-spot{display:flex;align-items:center;gap:6px}
+
+/* First Steps: what each route leaves you with, on the choice (4 Dec 2026) */
+.muse-choice .fork-gift{font-family:var(--f-body);font-size:var(--fs-meta);background:color-mix(in srgb,var(--go) 30%,transparent);border-radius:var(--r-info);padding:2px 8px}
+.muse-choice .fork-gift b{font-weight:600}

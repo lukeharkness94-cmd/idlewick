@@ -703,7 +703,10 @@ dated line to the history file.
 ### Quests, story and the world
 - **Approved Muse additions** (owner, 30 Nov 2026; docs/muse-implementation.md): Combat has simple saved tactics,
   quarry methods and lures are remembered per animal, companion reports record real work and effects, First Steps
-  offers Mabel's food route or Wren's timber route and teaches basic Cooking at acceptance. Boss estimates begin
+  offers Mabel's food route or Wren's timber route and teaches basic Cooking at acceptance. Each route
+  leaves something kept (owner, 4 Dec 2026; `js/first_steps_gifts.js`, `S.fork`, `tests/first-steps-gifts.cjs`): Mabel's
+  apron (Cooking XP +5%) with her fish stew recipe, or Wren's hand axe (Woodcutting 5% faster), both shown on the
+  choice; kept things, not pack items; from Mossbarrow the other is offered once in Decisions waiting for 2,500 coins. Boss estimates begin
   qualitative, with details earned through a 45-second scout or a real attempt. Unattended methods cause no new
   shoring collapse, pickpocket injury/alertness/notoriety or field-trap breakage. Source work guarantees a first rare
   find by 4,000 successful actions; existing legends also have staged quest leads. Selected side stories offer two
@@ -846,5 +849,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
+`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
 full list.
