@@ -15,7 +15,7 @@
    No coins are spent by any checklist button, no stats or drops change.
    Regional challenges (reward gap between Scholarship and Old Tusk, 82.5 simulated minutes in Codex's replay): while
    training for a region boss, if one of the region's two existing challenge mini-bosses is within reach (its Combat
-   requirement met, not yet beaten, and the battle forecast wins at least 60%, 50% in Saltmere), Home offers it as the Next step, with
+   requirement met, not yet beaten, and the battle forecast wins at least 35%), Home offers it as the Next step, with
    its existing quest (Roots in the Orchard: 400 coins; The Rookmother: 650 coins; each with a first-victory iron piece).
    No new reward is added. */
 (() => {
@@ -74,8 +74,7 @@ UI.DO.bossprepskip = id => { prep()[id || (boss() || {}).id] = 'skip'; Q.save &&
 /* ---------- Next step: challenges on the way, then the checklist, then the boss ---------- */
 const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));
 const beaten = m => !!(S().minis && S().minis[m.id]) || (S().beast.kills[m.id] || 0) > 0;
-/* the battle forecast a challenge needs before Home offers it: 60%, except Saltmere's at 50% (owner, 26 Nov 2026: the
-   Sword replay's forecast never reached 60% there and the route went 176 minutes without a reward) */
+/* the battle forecast a challenge needs before Home offers it: 35% everywhere (owner, 4 Dec 2026) */
 /* 4 Dec 2026 (owner, Muse's numbers): 35% everywhere, so a challenge can be tried, lost, learned from and prepared for
    instead of waiting on a number */
 D.CHALLENGE_FORECAST = { default: .35 };

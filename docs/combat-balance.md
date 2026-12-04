@@ -147,3 +147,10 @@ Athleticism's eight are listed in docs/skill-depth.md with the skill.
   on. A queued fight waits.
 - What this does not tell you: whether a late-game hero with Speed and Dodge near 99 makes the last bosses too safe.
   `node scripts/sim-bosses.cjs` has no Athleticism option yet; that needs one before the late game is tuned.
+
+## 4 Dec 2026: food ladder and named armour
+
+`node scripts/sim-bosses.cjs` before and after the strict food ladder (each fish +1 healing in Cooking order) and the
+named-armour cut. Plain hero at the gate: Old Tusk 77% to 92%, Frostmaw 89% to 98%, Morwenna 84% to 97%, Pyrrhax 81% to
+98%. Old Tusk's own health and damage were left as they were: cutting them too would make a plain hero's win certain.
+This is a simulation, not a playtest; it cannot say whether the fights feel shorter.

@@ -190,9 +190,14 @@ dated line to the history file.
   drawn with offset shadows and a drop, lifted onto the frame's top edge when it heads the panel. **Sunken fills**
   (toggle tracks, inputs, small item chips, quest boxes) are deep oak (`--ground`, no longer the page colour).
   **Slot cells**: item and material grids (backpack, bank, shop needs, recipe inputs) and the paper doll's slots are tan
-  cells (`--slot`) framed in the item's **category colour** (`D.ITEM_CAT` in js/item_category.js stamps `data-cat`:
-  weapons orange, armour gold, jewellery and gems purple, tools blue, food and seeds green, potions teal, materials
-  neutral; `tests/item-category.cjs`), stack counts in dark ink; selection is brass on top; rarity is unchanged; the
+  cells (`--slot`) framed by the item's **rarity** (owner, 4 Dec: "decide these based on ease of being able to obtain an
+  item, chances of getting the item and how early on in the play through"; `js/item_rarity.js` stamps `data-rar`,
+  `DQ.itemRarity`, `tests/item-rarity.cjs`): common has the plain ink frame, uncommon green, rare blue, elite purple,
+  legendary yellow, mythical a pale gold frame that glows. The tier comes from how the item is got (its best drop
+  chance or the level that makes it), capped by how early it can be worn, so an early boss helm is rare at best; the
+  skills' legends are mythical. The category (`D.ITEM_CAT`, js/item_category.js, `data-cat`,
+  `tests/item-category.cjs`) is still stamped and names the item's kind in its tooltip; stack counts sit on a pale
+  plate in dark ink; selection is brass on top; the
   doll's figure stands in a sunk dark well. **Stat rows** (gear bonuses, item comparisons) alternate faint bands with
   green gain and red loss chips. Labels, chips, badges and counts stay flat tinted fills (`--r-info`, 8px); HUD and tab
   badges are brass with dark ink. Bars are troughs with brass end caps. Circles only for round things you don't click
@@ -639,7 +644,10 @@ dated line to the history file.
   bank (Sell 1 / Sell all / Sell all but 1). Gear arrows (`DQ.gearVerdict`/`gearMark`) sum stat changes against what is
   worn, in the backpack, bank, shop, recipe cards (with the full comparison on the selected recipe) and tooltips.
   `DQ.give` refuses ids that are not items. Rarity labels (`D.RARITY`) are bands of a drop's own chance; never change a
-  chance to fix a label.
+  chance to fix a label. **Named armour** (owner, 4 Dec): a boss's or mini-boss's helm, shield or body is about the
+  smithed piece of its wear level, never a tier ahead; its worth is the look and the find. **Food is a strict
+  ladder** (owner, 4 Dec): each fish heals one more than the one before it in Cooking order (shrimp 3 to ghostfin 31),
+  so a later catch is never worse food than an earlier one; a new food takes its place on the ladder.
 - **Every item has a use** (owner, 29 Nov: "I want no item in this game to not be useable in at least one way"): beyond
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
@@ -747,7 +755,7 @@ dated line to the history file.
   building. Restoration migration version 1 rules in docs/connected-systems.md.
 - **Guidance**: Next step never sends a hero to train with less food than their health (`DQ.foodStep`); the Before
   <boss> checklist (armour, ability, food) is skippable; follow-up restorations appear after 30 minutes without a reward;
-  regional challenges are offered at ≥ 60% forecast (Saltmere 50%). docs/first-hour.md.
+  regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md.
 - **First-visit guides and unlock pop-ups** are on by default: a skill or feature page opens its short guide once (same
   text as Help); new skills open their celebration pop-up unless the player turned it off. Automated browsers skip both
   unless `localStorage['idlewick.reveals'] = '1'`.
@@ -802,7 +810,8 @@ dated line to the history file.
   records, commissions and bounties from met townsfolk (atomic, 20-minute swap; fighting styles' in the combat
   header's Bounties), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
-  the museum's Rare finds wing. Each skill's additions are its own (owner: "every skill's new additions to feel unique
+  the museum's Rare finds wing. A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
+  `D.DEPTH_LEGEND_GUARANTEE`; the count shows on its chip). Each skill's additions are its own (owner: "every skill's new additions to feel unique
   to the skill"): the craft's names, pictures and words, and mechanics of its own where the design calls for them
   (catches weighed, shoring that can give way, wary marks, soil and compost per plot, seasoning). Stage 2 builds each
   skill's own systems in batches (owner, 30 Nov: about five skills a batch, each tested, merged and published on its
@@ -827,5 +836,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `legends-seven`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
+`combat-trials`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
 full list.

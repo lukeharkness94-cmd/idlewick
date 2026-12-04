@@ -6430,16 +6430,23 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 
 /* ---------- slot cells: lighter tan squares so the item art pops (reference a), framed by category (reference c) ---------- */
 :root[data-theme="dark"] :is(.slot,.eq,.need-tile,.ingredient,.qrv-tile){--c-frame:var(--slot-lo)}
-:root[data-theme="dark"] [data-cat="weapon"]{--c-frame:var(--cat-weapon)}
-:root[data-theme="dark"] [data-cat="armour"]{--c-frame:var(--cat-armour)}
-:root[data-theme="dark"] [data-cat="jewel"]{--c-frame:var(--cat-jewel)}
-:root[data-theme="dark"] [data-cat="tool"]{--c-frame:var(--cat-tool)}
-:root[data-theme="dark"] [data-cat="food"]{--c-frame:var(--cat-food)}
-:root[data-theme="dark"] [data-cat="potion"]{--c-frame:var(--cat-potion)}
-:root[data-theme="dark"] [data-cat="material"]{--c-frame:var(--cat-material)}
+:root[data-theme="dark"] [data-cat="weapon"]{--c-cat:var(--cat-weapon)}
+:root[data-theme="dark"] [data-cat="armour"]{--c-cat:var(--cat-armour)}
+:root[data-theme="dark"] [data-cat="jewel"]{--c-cat:var(--cat-jewel)}
+:root[data-theme="dark"] [data-cat="tool"]{--c-cat:var(--cat-tool)}
+:root[data-theme="dark"] [data-cat="food"]{--c-cat:var(--cat-food)}
+:root[data-theme="dark"] [data-cat="potion"]{--c-cat:var(--cat-potion)}
+:root[data-theme="dark"] [data-cat="material"]{--c-cat:var(--cat-material)}
+/* the frame is the item's rarity (owner, 4 Dec): none for common, then green, blue, purple, yellow, and a glow for mythical */
+:root{--rar-uncommon:#4fae6a;--rar-rare:#4f8fe8;--rar-elite:#a866e0;--rar-legendary:#f2c838;--rar-mythical:#ffe9a0}
+:root[data-theme="dark"] [data-rar="uncommon"]{--c-frame:var(--rar-uncommon);--c-frame-w:3px}
+:root[data-theme="dark"] [data-rar="rare"]{--c-frame:var(--rar-rare);--c-frame-w:3px}
+:root[data-theme="dark"] [data-rar="elite"]{--c-frame:var(--rar-elite);--c-frame-w:3px}
+:root[data-theme="dark"] [data-rar="legendary"]{--c-frame:var(--rar-legendary);--c-frame-w:3px}
+:root[data-theme="dark"] [data-rar="mythical"]{--c-frame:var(--rar-mythical);--c-frame-w:3px;filter:drop-shadow(0 0 5px #ffd95e) drop-shadow(0 0 2px #fff3c4)}
 :root[data-theme="dark"] :is(button.slot,button.eq){background-color:var(--slot)!important;color:var(--slot-ink);
-  --act-lift:0 0 0 2px var(--px-rim),inset 0 0 0 2px var(--c-frame),inset 0 4px 0 var(--slot-hi),inset 0 -5px 0 var(--slot-lo),0 3px 0 2px rgba(0,0,0,.3);
-  --act-lift-hi:0 0 0 2px var(--px-rim),inset 0 0 0 2px var(--c-frame),inset 0 4px 0 #e2bf8e,inset 0 -5px 0 var(--slot-lo),0 4px 0 2px rgba(0,0,0,.3)}
+  --act-lift:0 0 0 2px var(--px-rim),inset 0 0 0 var(--c-frame-w,2px) var(--c-frame),inset 0 4px 0 var(--slot-hi),inset 0 -5px 0 var(--slot-lo),0 3px 0 2px rgba(0,0,0,.3);
+  --act-lift-hi:0 0 0 2px var(--px-rim),inset 0 0 0 var(--c-frame-w,2px) var(--c-frame),inset 0 4px 0 #e2bf8e,inset 0 -5px 0 var(--slot-lo),0 4px 0 2px rgba(0,0,0,.3)}
 /* labels on a tan cell are dark ink; the count in the corner sits on a small dark plate */
 :root[data-theme="dark"] :is(button.slot,button.eq) small{color:var(--slot-ink)!important}
 :root[data-theme="dark"] :is(button.slot,button.eq)>:is(b.mono,.n){color:#fbf1d6!important;background:rgba(24,14,6,.74);padding:0 3px;border-radius:2px;line-height:1.15;text-shadow:none!important;top:4px;left:4px}
@@ -7976,37 +7983,38 @@ const TIERS = D.TIERS = [
 ];
 
 /* Fish: id, name, colour, town, lvl, xp, ms, cookLvl, cookXp, heal, sell */
+/* heal climbs one a fish in Cooking order, never level with the fish below (owner, 4 Dec 2026: a strict ladder) */
 const FISH = [
   ['shrimp', 'Shrimp', '#f0a47c', 'willowbrook', 1, 10, 2000, 1, 30, 3, 4],
-  ['sardine', 'Sardine', '#b9c7d6', 'willowbrook', 5, 20, 2100, 5, 40, 4, 7],
-  ['herring', 'Herring', '#9fb4c8', 'willowbrook', 10, 30, 2200, 10, 50, 5, 10],
-  ['trout', 'Trout', '#c9ae7a', 'saltmere', 20, 50, 2400, 15, 70, 7, 16],
-  ['salmon', 'Salmon', '#ef8a6e', 'saltmere', 30, 70, 2600, 25, 90, 9, 30],
-  ['tuna', 'Tuna', '#7a98c8', 'saltmere', 35, 80, 2700, 30, 100, 10, 42],
-  ['lobster', 'Lobster', '#e0573f', 'ironpeak', 40, 90, 2800, 40, 120, 12, 65],
-  ['swordfish', 'Swordfish', '#8aa6bd', 'ironpeak', 50, 100, 3000, 45, 140, 14, 100],
-  ['monkfish', 'Monkfish', '#a99478', 'gloomfen', 62, 110, 3000, 62, 150, 16, 150],
-  ['shark', 'Shark', '#7f9fb8', 'emberfall', 76, 110, 3200, 80, 210, 20, 300],
-  ['anglerfish', 'Anglerfish', '#c8a85a', 'emberfall', 82, 125, 3400, 84, 230, 22, 420],
-  ['carp', 'Carp', '#d9a050', 'mossbarrow', 12, 25, 2200, 12, 55, 6, 12],
-  ['pike', 'Pike', '#8fae6a', 'mossbarrow', 16, 40, 2300, 16, 65, 6, 14],
-  ['skyfin', 'Skyfin', '#9fd8ff', 'skyreach', 88, 140, 3600, 90, 260, 24, 520],
+  ['sardine', 'Sardine', '#b9c7d6', 'willowbrook', 5, 20, 2100, 5, 40, 5, 7],
+  ['herring', 'Herring', '#9fb4c8', 'willowbrook', 10, 30, 2200, 10, 50, 7, 10],
+  ['trout', 'Trout', '#c9ae7a', 'saltmere', 20, 50, 2400, 15, 70, 9, 16],
+  ['salmon', 'Salmon', '#ef8a6e', 'saltmere', 30, 70, 2600, 25, 90, 13, 30],
+  ['tuna', 'Tuna', '#7a98c8', 'saltmere', 35, 80, 2700, 30, 100, 15, 42],
+  ['lobster', 'Lobster', '#e0573f', 'ironpeak', 40, 90, 2800, 40, 120, 17, 65],
+  ['swordfish', 'Swordfish', '#8aa6bd', 'ironpeak', 50, 100, 3000, 45, 140, 19, 100],
+  ['monkfish', 'Monkfish', '#a99478', 'gloomfen', 62, 110, 3000, 62, 150, 21, 150],
+  ['shark', 'Shark', '#7f9fb8', 'emberfall', 76, 110, 3200, 80, 210, 25, 300],
+  ['anglerfish', 'Anglerfish', '#c8a85a', 'emberfall', 82, 125, 3400, 84, 230, 26, 420],
+  ['carp', 'Carp', '#d9a050', 'mossbarrow', 12, 25, 2200, 12, 55, 8, 12],
+  ['pike', 'Pike', '#8fae6a', 'mossbarrow', 16, 40, 2300, 16, 65, 10, 14],
+  ['skyfin', 'Skyfin', '#9fd8ff', 'skyreach', 88, 140, 3600, 90, 260, 28, 520],
   /* Nov 2026 additions: fill the long stretches between catches; ordinary ones work from any town once discovered */
   ['minnow', 'Minnow', '#b8c4a8', 'willowbrook', 3, 14, 2000, 3, 34, 4, 4],
-  ['perch', 'Perch', '#a8b45a', 'willowbrook', 7, 24, 2150, 7, 44, 4, 6],
-  ['bream', 'Bream', '#c8b888', 'mossbarrow', 22, 55, 2450, 20, 75, 8, 16],
-  ['mackerel', 'Mackerel', '#4a8a9a', 'saltmere', 26, 62, 2500, 23, 82, 8, 19],
-  ['flounder', 'Flounder', '#9a8a64', 'saltmere', 33, 76, 2650, 28, 96, 10, 29],
-  ['catfish', 'Catfish', '#6a6a58', 'mossbarrow', 38, 86, 2750, 35, 110, 11, 42],
-  ['char', 'Arctic char', '#e8704a', 'ironpeak', 44, 94, 2900, 42, 128, 13, 64],
-  ['grayling', 'Grayling', '#9a9aac', 'ironpeak', 56, 105, 3000, 52, 145, 15, 96],
-  ['bogpuffer', 'Bog puffer', '#8a9a52', 'gloomfen', 66, 112, 3050, 66, 165, 17, 152],
-  ['bogray', 'Bog ray', '#6a7a64', 'gloomfen', 70, 115, 3100, 70, 180, 18, 184],
-  ['cinderfish', 'Cinderfish', '#d8603a', 'emberfall', 79, 118, 3300, 78, 215, 21, 272],
-  ['basaltjaw', 'Basaltjaw', '#5a5a64', 'emberfall', 86, 132, 3500, 86, 240, 23, 368],
-  ['stormray', 'Storm ray', '#7a9ac8', 'skyreach', 92, 150, 3700, 92, 270, 25, 480],
-  ['ghostfin', 'Ghostfin', '#d8e0f4', 'hollow', 98, 170, 3900, 97, 300, 27, 608],
-  ['voideel', 'Void eel', '#8a5ad8', 'hollow', 95, 160, 3800, 96, 290, 26, 560],
+  ['perch', 'Perch', '#a8b45a', 'willowbrook', 7, 24, 2150, 7, 44, 6, 6],
+  ['bream', 'Bream', '#c8b888', 'mossbarrow', 22, 55, 2450, 20, 75, 11, 16],
+  ['mackerel', 'Mackerel', '#4a8a9a', 'saltmere', 26, 62, 2500, 23, 82, 12, 19],
+  ['flounder', 'Flounder', '#9a8a64', 'saltmere', 33, 76, 2650, 28, 96, 14, 29],
+  ['catfish', 'Catfish', '#6a6a58', 'mossbarrow', 38, 86, 2750, 35, 110, 16, 42],
+  ['char', 'Arctic char', '#e8704a', 'ironpeak', 44, 94, 2900, 42, 128, 18, 64],
+  ['grayling', 'Grayling', '#9a9aac', 'ironpeak', 56, 105, 3000, 52, 145, 20, 96],
+  ['bogpuffer', 'Bog puffer', '#8a9a52', 'gloomfen', 66, 112, 3050, 66, 165, 22, 152],
+  ['bogray', 'Bog ray', '#6a7a64', 'gloomfen', 70, 115, 3100, 70, 180, 23, 184],
+  ['cinderfish', 'Cinderfish', '#d8603a', 'emberfall', 79, 118, 3300, 78, 215, 24, 272],
+  ['basaltjaw', 'Basaltjaw', '#5a5a64', 'emberfall', 86, 132, 3500, 86, 240, 27, 368],
+  ['stormray', 'Storm ray', '#7a9ac8', 'skyreach', 92, 150, 3700, 92, 270, 29, 480],
+  ['ghostfin', 'Ghostfin', '#d8e0f4', 'hollow', 98, 170, 3900, 97, 300, 31, 608],
+  ['voideel', 'Void eel', '#8a5ad8', 'hollow', 95, 160, 3800, 96, 290, 30, 560],
 ];
 const WOOD = [
   ['normal', 'Logs', 'Tree', '#a07a4f', 'willowbrook', 1, 18, 2200, 3],
@@ -8127,7 +8135,7 @@ mk('boar_tusk', { name: 'Boar tusk', ic: 'bone', col: '#efe2c4', val: 12, type: 
 mk('wolf_pelt', { name: 'Wolf pelt', ic: 'hide', col: '#9aa0a8', val: 15, type: 'resource' });
 mk('tusk_charm', { name: 'Tusk charm', ic: 'amulet', col: '#efe2c4', val: 900, type: 'gear', slot: 'amulet', b: { str: 4, def: 4 }, rare: 1 });
 mk('storm_feather', { name: 'Storm feather', ic: 'bit', col: '#bfe8ff', val: 60000, type: 'gear', slot: 'ring', b: { atk: 8, str: 8, def: 8, rng: 8, mag: 8 }, rare: 1 });
-mk('hollow_crown', { name: 'The Hollow Crown', ic: 'helm', col: '#b08aff', val: 120000, type: 'gear', slot: 'head', req: { defence: 70 }, b: { def: 40, atk: 10, str: 10, mag: 10, rng: 10 }, rare: 1 });
+mk('hollow_crown', { name: 'The Hollow Crown', ic: 'helm', col: '#b08aff', val: 120000, type: 'gear', slot: 'head', req: { defence: 70 }, b: { def: 26, atk: 10, str: 10, mag: 10, rng: 10 }, rare: 1 });
 
 /* Farming: crops (id, name, colour, lvl, grow seconds, yield, plant xp, harvest xp, sell, seed price) */
 D.CROPS = [
@@ -8299,7 +8307,7 @@ D.CHARMS.forEach(([ore, name, skill, kind, amt]) => {
 D.RECIPES.craft_pine_shield.in.wolf_pelt = 1; D.RECIPES.craft_wraithbark_shield.in.log_gloomwood = 2;
 
 /* Boss trophies */
-mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 14, str: 3 }, rare: 1 });
+mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 2, str: 3 }, rare: 1 });
 mk('barnacle_cutlass', { name: "Barnacle's cutlass", ic: 'sword', col: '#6fc7d8', val: 2400, type: 'gear', slot: 'weapon', style: 'melee', req: { attack: 22 }, b: { atk: 26, str: 24 }, rare: 1 });
 /* Captain Hrod's watch-lamp: kept from Ironpeak's closing quest (js/quest_story.js), a little under Frostmaw's pendant */
 mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1 });
@@ -8428,10 +8436,10 @@ Object.entries({
 const uq = (id, o) => mk(id, Object.assign({ type: 'gear', rare: 1 }, o));
 uq('leechfang', { name: 'Leechfang', ic: 'dagger', col: '#9a3a4a', val: 400, slot: 'weapon', wtype: 'dagger', style: 'melee', req: { attack: 12 }, b: { atk: 10, str: 5 }, unique: U('lifesteal', 'Leech', '20% lifesteal'), flavour: 'The wolves of Mossbarrow carry it off from careless travellers. It never quite stops being warm.' });
 uq('wyrdwood_bow', { name: 'Wyrdwood longbow', ic: 'bow', col: '#6a8a4a', val: 450, slot: 'weapon', style: 'ranged', req: { ranged: 14 }, b: { rng: 11 }, unique: U('marked', "Hunter's mark", 'First 3 shots each fight: sure hit, +50% damage'), flavour: 'Cut from a tree the scarecrows guard. It hums when it finds its mark.' });
-uq('thornback_buckler', { name: 'Thornback buckler', ic: 'shield', col: '#c87a5a', val: 500, slot: 'shield', req: { defence: 15 }, b: { def: 7 }, unique: U('thorns', 'Thorns', 'Reflects 35% of damage taken'), flavour: 'A rock crab shell, spines and all, strapped to a board.' });
+uq('thornback_buckler', { name: 'Thornback buckler', ic: 'shield', col: '#c87a5a', val: 500, slot: 'shield', req: { defence: 15 }, b: { def: 5 }, unique: U('thorns', 'Thorns', 'Reflects 35% of damage taken'), flavour: 'A rock crab shell, spines and all, strapped to a board.' });
 uq('vipers_kiss', { name: "Viper's kiss", ic: 'sword', col: '#5aa86a', val: 900, slot: 'weapon', wtype: 'sword', style: 'melee', req: { attack: 20 }, b: { atk: 13, str: 10 }, unique: U('poison', 'Venom', 'On hit: poison stack (max 3) · each deals 12% of max hit per enemy attack'), flavour: 'A coast-road bandit’s favourite. The groove along the blade is not decoration.' });
 uq('gale_sabre', { name: 'Gale sabre', ic: 'sword', col: '#8fd0e0', val: 1400, slot: 'weapon', wtype: 'sword', style: 'melee', req: { attack: 28 }, b: { atk: 20, str: 16 }, unique: U('twin', 'Twin cut', '20% chance: hit twice'), flavour: 'Pirates swear it was forged in a storm. It is certainly light enough.' });
-uq('wardens_greathelm', { name: "Warden's greathelm", ic: 'helm', col: '#7a8aa0', val: 1500, slot: 'head', req: { defence: 25 }, b: { def: 9 }, unique: U('bulwark', 'Bulwark', 'Boss specials: −35% damage'), flavour: 'Saltmere’s harbour wardens wore these on the sea wall. This one was given, not found.' });
+uq('wardens_greathelm', { name: "Warden's greathelm", ic: 'helm', col: '#7a8aa0', val: 1500, slot: 'head', req: { defence: 25 }, b: { def: 6 }, unique: U('bulwark', 'Bulwark', 'Boss specials: −35% damage'), flavour: 'Saltmere’s harbour wardens wore these on the sea wall. This one was given, not found.' });
 uq('smugglers_knot', { name: "Smuggler's knot", ic: 'ring', col: '#b89a5a', val: 1500, slot: 'ring', b: {}, unique: U('fortune', "Smuggler's luck", '+25% drop chance · +5% coins'), flavour: 'A ring of tarred rope. Mother Silt’s people will know you by it.' });
 uq('thunderclap_maul', { name: 'Thunderclap maul', ic: 'hammer', col: '#c8b860', val: 4000, slot: 'weapon', wtype: 'hammer', style: 'melee', req: { attack: 40 }, b: { atk: 24, str: 38 }, unique: U('stun', 'Thunderclap', '12% chance on hit: stun (enemy skips an attack)'), flavour: 'Trolls use it to crack ice. It cracks most things.' });
 uq('stormcaller_staff', { name: 'Stormcaller staff', ic: 'staff', col: '#9ab8ff', val: 3500, slot: 'weapon', style: 'magic', req: { magic: 30 }, b: { mag: 25 }, unique: U('arc', 'Arc', '20% chance: extra hit for half damage'), flavour: 'Raiders stole it from a weather-witch. The weather has not forgiven them.' });
@@ -8947,8 +8955,8 @@ const recipe = r => { r.t = r.t || 2400; D.RECIPES[r.id] = r; (D.RLIST[r.skill] 
 D.HUNT_MEATS = [
   ['raw_chicken', 'Raw chicken', '#f0c8b0', 2, 'roast_chicken', 'Roast chicken', 2, 32, 3],
   ['raw_rabbit', 'Raw rabbit', '#d89a8a', 2, 'roast_rabbit', 'Roast rabbit', 4, 38, 4],
-  ['raw_gamebird', 'Raw game bird', '#c88070', 4, 'roast_gamebird', 'Roast game bird', 9, 48, 5],
-  ['raw_duck', 'Raw duck', '#c8786a', 5, 'roast_duck', 'Roast duck', 13, 58, 6],
+  ['raw_gamebird', 'Raw game bird', '#c88070', 4, 'roast_gamebird', 'Roast game bird', 9, 48, 6],
+  ['raw_duck', 'Raw duck', '#c8786a', 5, 'roast_duck', 'Roast duck', 13, 58, 7],
   ['raw_goose', 'Raw goose', '#d48a78', 8, 'roast_goose', 'Roast goose', 19, 72, 8],
   ['raw_boar', 'Raw boar', '#c86a6a', 10, 'roast_boar', 'Roast boar', 24, 88, 9],
   ['raw_mutton', 'Raw mutton', '#c85a5a', 12, 'mutton_chop', 'Mutton chop', 29, 98, 10],
@@ -23929,14 +23937,14 @@ const TOWER_LEGEND = {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const U = (key, name, text) => ({ key, name, text });
 const prize = (id, o) => { D.ITEMS[id] = Object.assign({ id, type: 'gear', rare: 1, tower: 1, val: 0, keepsake: true }, o); };
-prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 6 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance · +5% coins'), flavour: 'Bent tin and a great deal of confidence.' });
+prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 2 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance · +5% coins'), flavour: 'Bent tin and a great deal of confidence.' });
 prize('greenwood_blade', { name: 'Greenwood greatsword', ic: 'sword', col: '#5aa86a', slot: 'weapon', wtype: 'sword', style: 'melee', req: { melee: 20 }, b: { atk: 24, str: 22 }, unique: U('lifesteal', 'Sap', '20% lifesteal'), flavour: 'It is still growing.' });
 prize('lamplight_staff', { name: 'Lamplight staff', ic: 'staff', col: '#f0d880', slot: 'weapon', wtype: 'staff', style: 'magic', req: { magic: 22 }, b: { mag: 30 }, unique: U('arc', 'Beam', '20% chance: extra hit for half damage'), flavour: 'The lamp at its head has never needed oil.' });
-prize('rimebeards_bulwark', { name: 'Rimebeard’s bulwark', ic: 'shield', col: '#a8d0e8', slot: 'shield', req: { defence: 40 }, b: { def: 28 }, unique: U('thorns', 'Frostbite', 'Reflects 35% of damage taken'), flavour: 'Cold enough to stick to.' });
+prize('rimebeards_bulwark', { name: 'Rimebeard’s bulwark', ic: 'shield', col: '#a8d0e8', slot: 'shield', req: { defence: 40 }, b: { def: 20 }, unique: U('thorns', 'Frostbite', 'Reflects 35% of damage taken'), flavour: 'Cold enough to stick to.' });
 prize('abbots_censer', { name: 'Abbot’s censer', ic: 'amulet', col: '#8ab8a0', slot: 'amulet', b: { def: 8, mag: 8 }, unique: U('slow', 'Incense', 'Enemies attack 15% slower'), flavour: 'The smoke goes down, not up.' });
 prize('ashkas_hammer', { name: 'Ashka’s hammer', ic: 'hammer', col: '#f08a3a', slot: 'weapon', wtype: 'hammer', style: 'melee', req: { melee: 50 }, b: { atk: 44, str: 64 }, unique: U('stun', 'Ringing blow', '12% chance on hit: stun (enemy skips an attack)'), flavour: 'She made everything else with it first.' });
 prize('windcaller_bow', { name: 'Windcaller bow', ic: 'bow', col: '#bfe8ff', slot: 'weapon', style: 'ranged', req: { ranged: 55 }, b: { rng: 92 }, unique: U('marked', 'First wind', 'First 3 shots each fight: sure hit, +50% damage'), flavour: 'Strung with a note from the great bell.' });
-prize('shadow_mantle', { name: 'Shadow mantle', ic: 'body', col: '#6a5a9a', slot: 'body', req: { defence: 60 }, b: { def: 62 }, unique: U('laststand', 'Borrowed time', 'Survive one fatal blow per fight on 1 health'), flavour: 'It fits better than it should.' });
+prize('shadow_mantle', { name: 'Shadow mantle', ic: 'body', col: '#6a5a9a', slot: 'body', req: { defence: 60 }, b: { def: 59 }, unique: U('laststand', 'Borrowed time', 'Survive one fatal blow per fight on 1 health'), flavour: 'It fits better than it should.' });
 /* town, the tower, its boss, the prize, a colour for the boss and its special */
 D.TOWERS = {
   willowbrook: { name: 'The Old Granary', boss: ['tw_squeak', 'Old Squeak, King of Rats', '#9a8a70', 'Swarm'], prize: 'squeaks_crown', up: 3 },
@@ -40713,6 +40721,58 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 </script>
 <script>
+/* Item rarity (owner, 4 Dec 2026: "the border changes colour based on rarity ... none for common, green for uncommon,
+   blue for rare, purple for elite, yellow for legendary and then some kind of glow for mythical ... decide these based on
+   ease of being able to obtain an item, chances of getting the item and how early on in the play through").
+   One figure per item, worked out once from the game's own tables: how far into the game its EASIEST source is (the
+   level of the spot, recipe, crop, animal or hunt; the town of the shop that sells it; the creature that drops it), plus
+   how unlikely that drop is (the D.RARITY bands of its chance). Gear is never rarer than its wear level allows, so an
+   early boss's helmet is rare at best. The legends each skill hides are mythical.
+   Pure data and a lookup, plus the same light decorator as item_category.js: it stamps data-rar on item tiles as they
+   are drawn. css/hearthside.css (slot cells) frames a tile in its rarity's colour. tests/item-rarity.cjs. */
+(() => {
+const DQ = window.DQ, D = DQ.data;
+D.ITEM_RARITIES = [['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ['elite', 'Elite'], ['legendary', 'Legendary'], ['mythical', 'Mythical']];
+const TOWN_AT = [0, 12, 25, 40, 55, 70, 85, 92];           /* about the level a hero reaches each town */
+const pen = p => p >= .1 ? 0 : p >= .02 ? 20 : p >= .005 ? 40 : 60;   /* a drop's own chance, by the D.RARITY bands */
+const tierOf = e => e < 20 ? 0 : e < 40 ? 1 : e < 60 ? 2 : e < 80 ? 3 : 4;
+const wear = it => Math.max(0, ...Object.values(it.req || {}));
+let memo = null;
+const build = () => { const best = {}, put = (id, e) => { if (D.ITEMS[id] && (best[id] === undefined || e < best[id])) best[id] = e; };
+  const towns = (D.TOWNS || []).map(t => t.id), townAt = t => { const i = towns.indexOf(t); return i < 0 ? 0 : TOWN_AT[i] ?? 92; };
+  for (const k of Object.keys(D.NODES || {})) for (const n of D.NODES[k]) if (n.item) put(n.item, n.lvl);
+  for (const [id, c] of Object.entries(D.CROP || {})) put('crop_' + id, c.lvl || 1);
+  for (const a of D.ANIMALS || []) put(a.prod, a.lvl || 1);
+  for (const [t, list] of Object.entries(D.SHOPS || {})) for (const id of list) put(id, townAt(t));
+  for (const m of D.MONLIST || []) { const L = m.hl || (m.boss && m.boss.req) || (m.mini && m.mini.req) || m.cl || 1;
+    for (const d of m.drops || []) put(d[0], L + pen(d[2])); if (m.first) put(m.first, L); }
+  for (const r of Object.values(D.RECIPES || {})) { const o = Object.keys(r.out || {})[0]; if (o) put(o, r.lvl + (r.secret ? 20 : 0)); }
+  (D.TOOL_ORDER || []).forEach((t, i) => { for (const [key] of D.TOOLS || []) put('tool_' + key + '_' + t, i * 10); });
+  const out = {};
+  for (const [id, it] of Object.entries(D.ITEMS)) { const R = (D.DEPTH_RARE || {})[id]; let e = best[id];
+    if (R) { out[id] = R.legend ? 5 : 4; continue; }
+    if (it.type === 'relic') { out[id] = 4; continue; }
+    if (it.type === 'gear' || it.type === 'ammo') { const w = wear(it); e = e === undefined ? w + 20 : Math.min(e, w + 45); if (it.unique || it.rare) e = Math.max(e, Math.min(w + 45, 40)); }
+    else if (e === undefined) { const v = it.val || 0; e = v < 50 ? 0 : v < 300 ? 20 : v < 1500 ? 40 : v < 8000 ? 60 : 80; }
+    out[id] = tierOf(e); }
+  return out; };
+/* 0 common … 5 mythical */
+DQ.itemRarityTier = id => { if (!D.ITEMS[id]) return 0; memo = memo || build(); return memo[id] || 0; };
+DQ.itemRarity = id => D.ITEM_RARITIES[DQ.itemRarityTier(id)][0];
+DQ.itemRarityName = id => D.ITEM_RARITIES[DQ.itemRarityTier(id)][1];
+if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+const TILE = '.slot,.eq,.itm,.need-tile,.ingredient,.qrv-tile,.food-tile';
+const stamp = el => { const tip = el.getAttribute('data-tip') || '', id = tip.startsWith('item:') ? tip.slice(5) : (el.matches('.slot') ? el.dataset.a : el.dataset.item); const r = id && D.ITEMS[id] ? DQ.itemRarity(id) : '';
+  if (r) { if (el.dataset.rar !== r) el.dataset.rar = r; } else if (el.dataset.rar) delete el.dataset.rar; };
+const scan = root => { if (root.nodeType !== 1) return; if (root.matches(TILE)) stamp(root); root.querySelectorAll(TILE).forEach(stamp); };
+const start = () => { const v = document.body; if (!v) return; scan(v);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') { if (m.target.matches && m.target.matches(TILE)) stamp(m.target); continue; } m.addedNodes.forEach(scan); } })
+    .observe(v, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-tip', 'data-a'] }); };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+</script>
+<script>
 /* Idlewick: where to fight, and who you are fighting (20 Nov 2026, owner feedback).
    Out of combat, the stage becomes a "Where to fight" window: each hunting area with the combat level it suits, the
    creatures you can meet there (portrait opens the field entry, odds beneath). On desktop, select a creature to
@@ -42003,7 +42063,7 @@ UI.render = (...a) => {
    No coins are spent by any checklist button, no stats or drops change.
    Regional challenges (reward gap between Scholarship and Old Tusk, 82.5 simulated minutes in Codex's replay): while
    training for a region boss, if one of the region's two existing challenge mini-bosses is within reach (its Combat
-   requirement met, not yet beaten, and the battle forecast wins at least 60%, 50% in Saltmere), Home offers it as the Next step, with
+   requirement met, not yet beaten, and the battle forecast wins at least 35%), Home offers it as the Next step, with
    its existing quest (Roots in the Orchard: 400 coins; The Rookmother: 650 coins; each with a first-victory iron piece).
    No new reward is added. */
 (() => {
@@ -42062,9 +42122,10 @@ UI.DO.bossprepskip = id => { prep()[id || (boss() || {}).id] = 'skip'; Q.save &&
 /* ---------- Next step: challenges on the way, then the checklist, then the boss ---------- */
 const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));
 const beaten = m => !!(S().minis && S().minis[m.id]) || (S().beast.kills[m.id] || 0) > 0;
-/* the battle forecast a challenge needs before Home offers it: 60%, except Saltmere's at 50% (owner, 26 Nov 2026: the
-   Sword replay's forecast never reached 60% there and the route went 176 minutes without a reward) */
-D.CHALLENGE_FORECAST = { default: .6, saltmere: .5 };
+/* the battle forecast a challenge needs before Home offers it: 35% everywhere (owner, 4 Dec 2026) */
+/* 4 Dec 2026 (owner, Muse's numbers): 35% everywhere, so a challenge can be tried, lost, learned from and prepared for
+   instead of waiting on a number */
+D.CHALLENGE_FORECAST = { default: .35 };
 const forecastOk = id => { try { const f = Q.bossForecast && Q.bossForecast(id), need = D.CHALLENGE_FORECAST[D.MON[id].town] ?? D.CHALLENGE_FORECAST.default; return f && f.winRate >= need; } catch (e) { return false; } };
 const challengeQuest = m => D.QUESTS.find(x => x.obj.some(o => o.ev === 'kill' && o.key === m.id));
 Q.regionalChallengeStep = () => {
@@ -43583,7 +43644,7 @@ window.DQ.data.SAILING_LADDER = [
      record     personal bests per spot (S.depth.best)
      commission one order at a time from a townsperson you have met: deliver what the skill makes, or, for fighting
                 styles, a bounty counted from your kills; paid atomically
-     legend     one legendary find per skill: the right method plus the spot's own weather or hour, 1 in 5,000
+     legend     one legendary find per skill: the right method plus the spot's own weather or hour, 1 in 2,000 and certain by 2,500 tries (4 Dec 2026; it was 1 in 5,000 with no count)
      byproduct  spots from about level 50 sometimes give resin, sap, fish oil, ore dust or sinew, each with a recipe
      own        the 99 capstone: your own spot, rare finds x2 and +10% double there
    Every gathering spot, hunting animal, crop, voyage and survey also hides its own rare thing (about 1 in 2,000), a
@@ -43749,7 +43810,7 @@ D.DEPTH = {
     st(60, 'Fish oil', 'byproduct', 'Spots from level 50: 5% a catch for fish oil, which Cooking presses into bait.'),
     st(70, 'Commissions', 'commission', 'A townsperson you know orders fish. Deliver for coins and Fishing XP.'),
     st(80, 'Harpoon', 'method', 'Harpoon: −20% speed, +25% XP, rare finds ×2.', 'harpoon'),
-    st(90, 'Legendary fish', 'legend', 'With the harpoon, at a spot in its own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Legendary fish', 'legend', 'With the harpoon, at a spot in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your named spot', 'own', 'Make one spot yours: rare finds ×2 and +10% double catch there.')],
   woodcutting: [
     st(10, 'Log grades', 'quality', 'Logs come fine (8%, one extra) or prize (1.5%, two extra and some XP). Sound and flawless logs are kept apart and make better pieces.'),
@@ -43760,7 +43821,7 @@ D.DEPTH = {
     st(60, 'Weather and windfall', 'cond', 'Each tree cuts cleanest in one weather or at one hour: +15% double logs and rare finds ×3 then.'),
     st(70, 'Commissions', 'commission', 'Orders for logs from people you know.'),
     st(80, 'Old-growth felling', 'method', 'Old-growth felling: −20% speed, +20% XP, rare finds ×2. Your best tree has an ancient one: every swing there notches it, and felling it after a few hours’ work gives a big haul, an heirloom the first time, and a bigger one grows back.', 'oldgrowth', SYS('ancient', 'an ancient tree to fell over many swings', true)),
-    st(90, 'Heartwood', 'legend', 'Felling old growth in a tree’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Heartwood', 'legend', 'Felling old growth in a tree’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own grove', 'own', 'Make one tree yours: rare finds ×2 and +10% double logs there.')],
   mining: [
     st(10, 'Ore purity', 'quality', 'Ore comes fine (8%, one extra) or prize (1.5%, two extra and some XP). Pure and flawless ore is kept apart and makes better bars and pieces.'),
@@ -43771,7 +43832,7 @@ D.DEPTH = {
     st(60, 'Blasting', 'method', 'Blasting: −5% speed, +12% double ore, −20% XP, rare finds ×0.5.', 'blasting'),
     st(70, 'Commissions', 'commission', 'Orders for ore from people you know.'),
     st(80, 'Ore dust', 'byproduct', 'Rocks from level 50: 5% a swing for ore dust, which Smithing sinters into iron. Your best rock has a deep shaft under it: every swing there digs it deeper, and breaking through after a few hours’ work gives a big haul, an heirloom the first time, and a deeper one opens.', null, SYS('shaft', 'a deep shaft to dig over many swings', true)),
-    st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Meteorites', 'legend', 'Prospecting at a rock’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own mine', 'own', 'Make one rock yours: rare finds ×2 and +10% double ore there.')],
   thieving: [
     st(10, 'Read the mark', 'signature', 'Marks grow wary as you lift. At level 10 you can read their exact alertness on the target’s indicator.', { id: 'alertness', line: 'see exact alertness when choosing a mark' }),
@@ -43782,7 +43843,7 @@ D.DEPTH = {
     st(60, 'Distractions', 'method', 'Distraction: +15% speed, −15% XP, rare finds ×0.7.', 'distraction'),
     st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP. Heists: plan a job on a town, case it with lifts there, gather the kit, then run it on one roll you can see; a big haul if it works, a wanted poster if not.', null, SYS('heist', 'plan and run a heist')),
     st(80, 'Disguises', 'method', 'Disguises: −15% speed, +20% XP, rare finds ×1.8.', 'disguise'),
-    st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: rare finds ×2 and +10% chance of the coins twice there.')],
   farming: [
     st(10, 'Build richer soil', 'signature', 'Compost can enrich a plot up to three times instead of once. Rich soil gives extra crops at harvest.', { id: 'soil', line: 'build up to three layers of compost on a plot' }),
@@ -43793,7 +43854,7 @@ D.DEPTH = {
     st(60, 'Show records', 'record', 'Your fine and prize harvests are kept per crop. Your animals raise young that carry the line on, with a trait passed down the generations.', null, SYS('lines', 'animals raise young with traits')),
     st(70, 'Market orders', 'commission', 'Orders for crops from people you know.'),
     st(80, 'Glass cloches', 'method', 'Glass cloches: crops grow 15% faster, −15% XP, rare finds ×0.6.', 'cloches'),
-    st(90, 'Heirloom seeds', 'legend', 'With crop rotation, harvesting a crop in its own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Heirloom seeds', 'legend', 'With crop rotation, harvesting a crop in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Prize show', 'own', 'Pick your show crop: rare finds ×2 and +10% double harvest from it.')],
   hunting: [
     st(10, 'Trail freshness', 'method', 'Fresh trail: +12% speed, −10% XP. Old trail: −12% speed, +8% double drops, rare finds ×1.3.', ['fresh', 'old']),
@@ -43803,7 +43864,7 @@ D.DEPTH = {
     st(50, 'Herds', 'event', 'A herd passes: double drops for a few catches and a small gift.'),
     st(60, 'Sinew', 'byproduct', 'Animals from level 50: 5% a catch for sinew, which Crafting twists into string.'),
     st(70, 'Commissions', 'commission', 'Orders for meat, hides and the like from people you know.'),
-    st(80, 'Legendary animals', 'legend', 'From a blind, at an animal’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(80, 'Legendary animals', 'legend', 'From a blind, at an animal’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Trophy hall', 'record', 'Your fine and prize catches are kept per animal.'),
     st(99, 'Master hunter', 'own', 'Pick one animal: rare finds ×2 and +10% double drops when you hunt it.')],
   cooking: [
@@ -43815,7 +43876,7 @@ D.DEPTH = {
     st(60, 'Feast days', 'event', 'A rush of orders: double dishes for a few batches and a small gift.'),
     st(70, 'Inn orders', 'commission', 'Orders for dishes from people you know.'),
     st(80, 'Perfect dishes', 'record', 'Your masterworks are kept per dish.'),
-    st(90, 'Letter recipes', 'legend', 'Slow simmering a dish in its own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Letter recipes', 'legend', 'Slow simmering a dish in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your own dish', 'own', 'Pick your dish: masterworks ×2 and +10% double dishes when you cook it.')],
   smithing: [
     st(10, 'Quality grades', 'quality', '1% of pieces are masterworks: one extra.'),
@@ -43826,7 +43887,7 @@ D.DEPTH = {
     st(60, 'Commissions', 'commission', 'Orders for bars and pieces from people you know.'),
     st(70, 'A roaring forge', 'event', 'The fire runs hot: double pieces for a few heats and a small gift.'),
     st(80, 'Oil quench', 'method', 'Oil quench: +6% double, −15% XP, masterworks ×1.2.', 'quench'),
-    st(90, 'A legendary piece', 'legend', 'Careful tempering at a piece’s own hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'A legendary piece', 'legend', 'Careful tempering at a piece’s own hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your legendary forge', 'own', 'Pick your piece: masterworks ×2 and +10% double when you make it.')],
   crafting: [
     st(10, 'Careful stitching', 'method', 'Careful stitching: −12% speed, +10% XP, masterworks ×2.', 'careful'),
@@ -43837,7 +43898,7 @@ D.DEPTH = {
     st(60, 'Commissions', 'commission', 'Orders for what you make, from people you know.'),
     st(70, 'A run of ideas', 'event', 'Everything goes right for a while: double pieces for a few and a small gift.'),
     st(80, 'Masterwork records', 'record', 'Your masterworks are kept per piece.'),
-    st(90, 'Relic restoring', 'legend', 'Careful stitching in a piece’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Relic restoring', 'legend', 'Careful stitching in a piece’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your mark', 'own', 'Pick your piece: masterworks ×2 and +10% double when you make it.')],
   carpentry: [
     st(10, 'Seasoned wood', 'method', 'Seasoned wood: −15% speed, +10% XP, masterworks ×2.', 'seasoned'),
@@ -43848,7 +43909,7 @@ D.DEPTH = {
     st(60, 'Shipwright orders', 'commission', 'Orders for planks from people you know.'),
     st(70, 'Jigs and templates', 'method', 'Jigs and templates: −6% speed, +6% double, −10% XP.', 'jigs'),
     st(80, 'A seasoned stack', 'event', 'A stack of perfect timber: double for a few jobs and a small gift.'),
-    st(90, 'A figurehead', 'legend', 'Working seasoned wood in a job’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'A figurehead', 'legend', 'Working seasoned wood in a job’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Flagship', 'own', 'Pick your job: masterworks ×2 and +10% double when you make it.')],
   herbalism: [
     st(10, 'Cold steep', 'method', 'Cold steep: −15% speed, +10% XP, masterworks ×2.', 'cold'),
@@ -43859,7 +43920,7 @@ D.DEPTH = {
     st(60, 'Apothecary orders', 'commission', 'Orders for brews from people you know.'),
     st(70, 'Moon and storm herbs', 'event', 'A dew-heavy morning: double brews for a few batches and a small gift.'),
     st(80, 'Elixir records', 'record', 'Your masterworks are kept per brew.'),
-    st(90, 'Panacea', 'legend', 'Cold steeping a blend in its own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Panacea', 'legend', 'Cold steeping a blend in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your remedy', 'own', 'Pick your brew: masterworks ×2 and +10% double when you make it.')],
   enchanting: [
     st(10, 'Rune grades', 'quality', '1% of batches are masterworks: one extra.'),
@@ -43869,7 +43930,7 @@ D.DEPTH = {
     st(50, 'Rune burning', 'method', 'Rune burning: +15% speed, −15% XP, masterworks ×0.5.', 'runeburn'),
     st(60, 'Commissions', 'commission', 'Orders for runes and infusions from people you know.'),
     st(70, 'A humming rune', 'event', 'The stone hums: double for a few workings and a small gift.'),
-    st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Starmetal infusions', 'have', 'Starmetal gear, one piece a level from 90.', { unl: 'Starmetal dagger' }),
     st(99, 'Your sigil', 'own', 'Pick your working: masterworks ×2 and +10% double when you make it.')],
   research: [
@@ -43892,7 +43953,7 @@ D.DEPTH = {
     st(60, 'Trade contracts', 'commission', 'Orders for cargo from people you know.'),
     st(70, 'Deep-sea trawl', 'method', 'Deep-sea trawl: +8% double loot, −15% XP, rare finds ×0.8.', 'trawl'),
     st(80, 'Sail by the stars', 'method', 'Sail by the stars: −15% speed, +10% XP, rare finds ×2.5.', 'stars'),
-    st(90, 'Ghost ship', 'legend', 'Sailing by the stars in an island’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Ghost ship', 'legend', 'Sailing by the stars in an island’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your flagship', 'own', 'Pick your island: rare finds ×2 and +10% double loot there.')],
   exploration: [
     st(10, 'Surveys by weather', 'cond', 'Each region reads best in one weather or at one hour: +15% double finds and rare finds ×3 then.'),
@@ -43903,7 +43964,7 @@ D.DEPTH = {
     st(60, 'Scholars’ expeditions', 'commission', 'Orders for what your surveys turn up, from people you know.'),
     st(70, 'Lost places', 'event', 'You stumble on a lost place: double finds for a few walks and a small gift.'),
     st(80, 'Cartographer’s walk', 'method', 'Cartographer’s walk: −10% speed, +15% XP, rare finds ×1.5.', 'carto'),
-    st(90, 'Legend sites', 'legend', 'Digging in a region’s own weather or hour: 1 in 5,000 for a legendary find.'),
+    st(90, 'Legend sites', 'legend', 'Digging in a region’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your name on the map', 'own', 'Pick your region: rare finds ×2 and +10% double finds there.')],
   beastmastery: [
     st(10, 'Training choices', 'method', 'Gentle training: −15% speed, +15% XP on training and captures.', 'gentle'),
@@ -44072,7 +44133,7 @@ for (const [sk, c] of Object.entries(CFG)) if (c.legend) { const L = c.legend;
   D.DEPTH_RARE[L.id] = { item: L.id, spot: null, skill: sk, legend: true }; }
 if (D.ITEM_CAT) D.ITEM_CAT.curio = 'jewel';
 DQ.depthRareOf = key => rareOfKey[key] || null;
-D.DEPTH_RARE_CHANCE = 1 / 2000; D.DEPTH_LEGEND_CHANCE = 1 / 5000;
+D.DEPTH_RARE_CHANCE = 1 / 2000; D.DEPTH_LEGEND_CHANCE = 1 / 2000; D.DEPTH_LEGEND_GUARANTEE = 2500;   /* owner, 4 Dec 2026: the older legends as easy as the seven new ones */
 D.DEPTH_FINE = .08; D.DEPTH_PRIZE = .015; D.DEPTH_MASTER = .01; D.DEPTH_BY = .05; D.DEPTH_EVENT = 1 / 400; D.DEPTH_EVENT_LEN = 6;
 
 /* ---------- the chosen method and the bonuses at a spot ---------- */
@@ -44231,9 +44292,14 @@ const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(i
 DQ.depthFoundRare = foundRare;
 const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !reached(sk, 'legend')) return; const z = Z(); if (z.found[L.id]) return;
   if (DQ.depthMethod(sk).id !== L.method || !condOn(key)) return;
-  if (!DQ.legendEarned?.(sk) && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
+  /* every try that could find it is counted, and the count's end hands it over */
+  const lc = z.legendCount && typeof z.legendCount === 'object' && !Array.isArray(z.legendCount) ? z.legendCount : (z.legendCount = {});
+  const tries = lc[L.id] = Math.min(D.DEPTH_LEGEND_GUARANTEE, (Number(lc[L.id]) || 0) + 1);
+  if (!DQ.legendEarned?.(sk) && tries < D.DEPTH_LEGEND_GUARANTEE && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
+  delete lc[L.id];
   give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
   note({ key: 'depthlegend:' + sk, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
+DQ.depthLegendTries = sk => { const L = (CFG[sk] || {}).legend, c = Z().legendCount; return (L && c && Number(c[L.id])) || 0; };
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
 /* ---------- engine hooks that live outside the activity loop ---------- */
@@ -44440,7 +44506,7 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
     bits.push(`<span class="dp-chip dp-alert ${v >= 6 ? 'hot' : ''}" data-dpk="alert" data-tip="text:${esc(`${v < .5 ? 'Not watching you.' : v >= 6 ? 'Watching you closely: you will be caught more often.' : 'Getting wary of you.'} Picking someone else lets this one calm down.`)}">${condImg('eye')}${reached('thieving', 'signature') ? `<b>${Math.ceil(v)}/10</b>` : ''}<span class="dp-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`); }
   if (recordsOn(sk) && b && (b.fine || b.prize || b.master || b.done)) bits.push(`<span class="dp-chip dp-rec" data-dpk="record" data-tip="text:${esc(maker ? `${b.master || 0} masterworks here` : key.startsWith('study:') ? `Finished ${b.done || 0} times` : `${b.fine || 0} ${gw1} and ${b.prize || 0} ${gw2} here`)}${b.first ? esc(` · first ${dateTxt(b.first)}`) : ''}">${ico('trophy')}<span>${maker ? `${fmt(b.master || 0)} masterwork${b.master === 1 ? '' : 's'}` : key.startsWith('study:') ? `${fmt(b.done || 0)} done` : `${fmt(b.fine || 0)} ${esc(gw1)}, ${fmt(b.prize || 0)} ${esc(gw2)}`}</span></span>`);
   const L = (CFG[sk] || {}).legend; if (L && reached(sk, 'legend') && (SPOT[key] || maker)) { const got = !!z.found[L.id], ok = DQ.depthLegendOk(sk, key), m = methodsOf(sk).find(x => x.id === L.method);
-    bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, at the right weather or hour.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend</b></span>`); }
+    bits.push(`<span class="dp-chip dp-leg ${got ? 'got' : ok ? 'on' : ''}" data-dpk="legend" data-tip="text:${got ? esc(L.name) + ', found' : `A legendary find hides here. It needs ${esc(m ? m.name : 'the right way of working')}, at the right weather or hour. ${DQ.depthLegendTries(sk).toLocaleString('en-GB')} of ${D.DEPTH_LEGEND_GUARANTEE.toLocaleString('en-GB')} tries; the last one is certain.`}">${got ? itemPic(L.id) : ico('star')}<b>Legend${got ? '' : ` ${DQ.depthLegendTries(sk).toLocaleString('en-GB')}/${D.DEPTH_LEGEND_GUARANTEE.toLocaleString('en-GB')}`}</b></span>`); }
   const by = (CFG[sk] || {}).by; if (by && reached(sk, 'byproduct') && byproductSpot(SPOT[key])) bits.push(`<span class="dp-chip dp-by" data-dpk="by" data-tip="text:Sometimes you also get ${esc(by.map(id => nm(id).toLowerCase()).join(' or '))} here">${by.map(id => itemPic(id)).join('')}</span>`);
   return bits.join(''); };
 /* the next mechanic within reach, as a dim slot (methods have theirs in the method row) */
@@ -45659,7 +45725,7 @@ for (const x of D.LEGENDS7) {
 const Z = () => { const z = DQ.depthState(); if (!z.legendCount || typeof z.legendCount !== 'object' || Array.isArray(z.legendCount)) z.legendCount = {}; return z; };
 (DQ.saveChecks = DQ.saveChecks || []).push(st => { const z = st.depth; if (!z || typeof z !== 'object') return; const c = z.legendCount;
   if (!c || typeof c !== 'object' || Array.isArray(c)) { z.legendCount = {}; return; }
-  for (const k of Object.keys(c)) { const x = D.LEGENDS7.find(y => y.id === k); if (!x) delete c[k]; else c[k] = Math.max(0, Math.min(D.LEGEND7.pity, Math.floor(Number(c[k]) || 0))); } });
+  for (const k of Object.keys(c)) { const x = D.LEGENDS7.find(y => y.id === k), old = !x && D.DEPTH_RARE && D.DEPTH_RARE[k] && D.DEPTH_RARE[k].legend; /* the older legends count their tries here too */ if (!x && !old) delete c[k]; else c[k] = Math.max(0, Math.min(x ? D.LEGEND7.pity : D.DEPTH_LEGEND_GUARANTEE || 2500, Math.floor(Number(c[k]) || 0))); } });
 const open = x => x.skills.every(sk => D.SK[sk] && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && DQ.lvl(sk) >= D.LEGEND7.lvl);
 DQ.legend7Open = key => !!BY[key] && open(BY[key]);
 DQ.legend7Found = key => !!BY[key] && !!Z().found[BY[key].id];
