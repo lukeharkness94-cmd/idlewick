@@ -54,6 +54,7 @@ const fs=require('node:fs');
     const S=DQ.S,run=mode=>{window.__setup(town,gear,null,key==='laststand'||key==='holdline'?(S)=>{S.settings.autoEat=false;/* the automatic Second wind (4 Dec 2026) would rally before the lethal blow Last stand answers */if(key==='laststand')DQ.data.SECOND_WIND.lvl=999;}:null);
      if(mode==='forecast'){let f=null;/* chance effects (riposte) can miss in one short forecast now melee wins quickly: up to four forecasts */for(let i=0;i<4;i++){S.hp=Math.ceil(DQ.maxHp()/2);f=DQ.forecast(id);const h=window.__hits();if(!f||f.blocked||(h[key]||0)>0)break;}return {hits:window.__hits(),blocked:!f||f.blocked};}
      if(!DQ.startAct(kind,id,{quiet:true}))return {hits:{},blocked:true};
+     /* lifesteal only shows when there is health to give back; a level-99 hero is rarely hurt by a wolf, so the fight starts wounded (4 Dec 2026: it passed or failed by chance) */if(key==='lifesteal')S.hp=Math.ceil(DQ.maxHp()/2);
      if(mode==='live'){for(let i=0;i<600;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);}else DQ.simulate(DQ.offlineEff(3*3600e3),3*3600e3);
      const h=window.__hits();DQ.stopAct(true);return {hits:h};};
     const live=run('live'),off=run('offline'),fc=run('forecast');
