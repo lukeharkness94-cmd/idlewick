@@ -43,8 +43,9 @@ building costs are at the end of this file.
   hauls are fixed in `D.FIELD_MATS` (what that region's old animals gave, from the Hunting level they were found at;
   the generic raw game became the region's own meat). Frost pelt, bog scale, drakehide and wyrm scale keep their
   sources for the leather tiers.
-- **Offline**: the ceiling stops Hunting at the top animal's level (98, the polar bear). Lures run out offline like
-  any other input and stop the hunt with the reason.
+- **Offline**: there is no level ceiling any more; time away counts on the same taper as every skill (the first 2
+  hours in full, the next 6 at half, the next 16 at a quarter). Lures run out offline like any other input and stop
+  the hunt with the reason.
 
 ## The 40 animals
 

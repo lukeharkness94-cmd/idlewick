@@ -7298,6 +7298,9 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* on the Decor tab the catalogue has the column: the trophy wall waits on the Fittings tab */
 @media (min-width:861px){#view:has(.decor-grid)>:not(.house-layout){display:none!important}}
 .col-sub{margin:14px 0 8px;font-size:var(--fs-h3);font-family:var(--f-head,inherit);font-weight:400}
+/* market day on Home: a tag on the town picture beside its name (js/market_day.js) */
+.home-scene>.market-tag{position:absolute;right:12px;bottom:12px;min-height:32px}
+.home-scene>.market-tag.else{background:var(--act-fill,#eadcb8);color:var(--ctl-ink,#2a1c0e);box-shadow:0 0 0 2px var(--ink-line,#2a1c0e)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -25701,8 +25704,9 @@ UI.scene = (id, cls = '') => { const u = DQ.sceneUrl(id); return u ? `<img class
 
 </script>
 <script>
-/* Idlewick: the app shell. Five hubs (Home, Skills, Combat, World, Hero) with tabs inside each,
-   a calmer top bar, and a Home page built around "Up next". */
+/* Idlewick: the app shell. Five places in the top bar on desktop (Home, Quests, Town, Shop, Journal; Skills lives in
+   the left rail), the same five with Skills for Shop in the phone bar, tabs inside each, and Hero as the portrait.
+   HUBS below also keeps the older hub ids so old links land in their new place. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc, clamp } = DQ;
 const S = () => DQ.S;
@@ -37961,7 +37965,7 @@ const homeGlance = () => {
    S().lastAway && !S().lastAway.gone ? '<button class="btn" data-do="go" data-a="activity">Welcome Back summary</button>' :
    local && local !== project ? `<button class="btn" data-do="openproject" data-a="${local}">${ico('house')}${esc(D.PROJECTS[local].name)}${Q.projectReady(local) ? ' · Ready' : ''}</button>` : '';
  return `<div class="home-glance">
-  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button></section>
+  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button>${U.marketTag ? U.marketTag() : ''}</section>
   <div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="${Q.act ? 'nowactivity' : 'go'}" data-a="${Q.act ? '' : 'activity'}">${ico('clock')}<b data-b="homerate"></b></button>
   <div class="panel home-coins" data-home-unit="coins">${ico('coin')}<b data-b="coins"></b><span>coins</span></div></div>
   <section class="panel journey home-next" data-home-unit="goal">

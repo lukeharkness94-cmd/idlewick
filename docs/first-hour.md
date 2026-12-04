@@ -1,5 +1,10 @@
 # First hour and returning players (Nov 2026)
 
+> **Historical.** The runs below are from 26 November, before the opening was rebuilt on 28 November. The current
+> fresh-save runs (1 December: kitchen and sword 24.5 minutes to the first boss, timber and sword 21 minutes, none
+> beating Old Tusk within 90 minutes) are in docs/whole-game-qa.md; rerun `SEED=7 node scripts/play-first-hour.cjs`
+> whenever the opening or the first two bosses change and update both.
+
 ## How this was checked
 
 - `node scripts/sim-opening.cjs`: fresh-save engine simulation of a purposeful beginner (minutes to each combat level,
