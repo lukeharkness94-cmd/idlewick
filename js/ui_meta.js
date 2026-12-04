@@ -25,7 +25,7 @@ UI.teaser = o => `<section class="panel locked-page teaser fancy" style="--c:${o
   <div class="tz-prog"><div class="tz-row"><span>You are Hero level <b class="mono" data-b="adv"></b></span><span class="mono">${o.adv} needed</span></div><span class="bar"><i style="width:${Math.min(100, DQ.totalXp() / Math.max(1, D.advReq(o.adv)) * 100).toFixed(1)}%"></i></span><small class="dim">${heroEta(o.adv) || 'Every task you do earns Hero experience.'}</small></div>
   <div class="quick"><button class="btn primary" data-do="go" data-a="overview">${ico('arrow')}See what to do next</button></div></section>`;
 const TEASERS = {
-  house: () => ({ ic: 'house', title: 'Your own house', adv: D.HOUSE.adv, col: '#d8a64a', blurb: `Buy ${D.HOUSE.where} and make it yours.`, bullets: ['Buy rooms and furnish them with logs, bars and coins', 'Furniture gives permanent bonuses: more XP, faster crops, health regeneration', 'A storage chest adds backpack slots, and trophies show off your boss kills'] }),
+  house: () => ({ ic: 'house', title: 'Your own house', adv: D.HOUSE.adv, col: '#d8a64a', blurb: `Buy ${D.HOUSE.where} and make it yours.`, bullets: ['Build rooms and fit them out with logs, bars and coins', 'Fittings give permanent bonuses: more XP, faster crops, health regeneration', 'A storage chest adds backpack slots, and trophies show off your boss kills'] }),
   hirelings: () => ({ ic: 'users', title: 'Workers', adv: D.HIRE.adv, col: '#8fc7ff', blurb: 'Hire people who work for you, even while you are away.', bullets: ['Fishers, woodcutters, miners and farmhands', 'They level up as they work and send you their haul', 'Look after them and they work harder. Ignore them and they sulk'] })
 };
 ['house', 'hirelings'].forEach(k => {
