@@ -35,10 +35,10 @@ Q.expedition = () => {
 };
 /* the best food you could make from a fish you can catch here, or already hold */
 const source = () => {
-  const options = Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && Q.skillUnlocked('cooking') && Q.recipeLvlOk(r) && Object.keys(r.in || {}).length === 1).map(r => {
+  const options = Object.values(D.RECIPES).filter(r => r.skill === 'cooking' && Q.skillUnlocked('cooking') && Q.recipeLvlOk(r) && (!Q.recipeUsable || Q.recipeUsable(r)) && Object.keys(r.in || {}).length === 1).map(r => {
     const raw = Object.keys(r.in)[0], per = r.in[raw], out = Object.keys(r.out)[0], node = (D.NODES.fish || []).find(n => n.item === raw && n.lvl <= Q.lvl('fishing') && Q.nodeHere(n));
     return D.ITEMS[out] && D.ITEMS[out].heal ? { r, raw, per, out, node, heal: D.ITEMS[out].heal, held: Q.have(raw) } : null; }).filter(Boolean);
-  return options.filter(o => o.held > 0 || o.node).sort((a, b) => (b.held > 0) - (a.held > 0) || b.heal - a.heal)[0] || null;
+  return options.filter(o => o.held > 0 || o.node).sort((a, b) => (b.held >= b.per) - (a.held >= a.per) || (b.held > 0) - (a.held > 0) || b.heal - a.heal)   /* one you can make a whole meal of comes first */[0] || null;
 };
 UI.DO.planfood = len => {
   const e = Q.expedition(); if (!e) return; const min = +len || 60;

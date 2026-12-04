@@ -216,8 +216,8 @@ DQ.checkAch = () => {
       try { window.dqNative && window.dqNative.achievement(a.id); } catch (e) {}
     }
   }
-  if (fresh.length === 1) { const a = fresh[0]; DQ.notify({ kind: 'ach', key: 'ach:' + a.id, icon: a.ic, col: '#f3d58a', title: `Achievement: ${a.name}`, text: `${a.desc} +${fmt(a.coins)} coins.`, sound: 'ach', ttl: 8000 }); }
-  else if (fresh.length > 1) DQ.notify({ kind: 'ach', key: 'ach:multi', icon: 'trophy', col: '#f3d58a', title: `${fresh.length} achievements earned`, text: fresh.slice(0, 3).map(a => a.name).join(', ') + (fresh.length > 3 ? ` +${fresh.length - 3} more` : '') + `. +${fmt(fresh.reduce((t, a) => t + a.coins, 0))} coins.`, action: { label: 'View achievements', fn: () => DQ.go('achievements') }, sound: 'ach', ttl: 9000 });
+  if (fresh.length === 1) { const a = fresh[0]; DQ.notify({ kind: 'ach', key: 'ach:' + a.id, icon: a.ic, col: '#f3d58a', title: `Achievement: ${a.name}`, text: `${a.desc} +${fmt(a.coins)} coins.`, sound: DQ.sim.settling ? false : 'ach', ttl: 8000 }); }
+  else if (fresh.length > 1) DQ.notify({ kind: 'ach', key: 'ach:multi', icon: 'trophy', col: '#f3d58a', title: `${fresh.length} achievements earned`, text: fresh.slice(0, 3).map(a => a.name).join(', ') + (fresh.length > 3 ? ` +${fresh.length - 3} more` : '') + `. +${fmt(fresh.reduce((t, a) => t + a.coins, 0))} coins.`, action: { label: 'View achievements', fn: () => DQ.go('achievements') }, sound: DQ.sim.settling ? false : 'ach', ttl: 9000 });
   if (fresh.length) DQ.emit('ach');
   DQ.achDirty = false;
 };
@@ -1102,7 +1102,8 @@ DQ.simulate = (ms, real = ms, { report = false, bands = [{ real, worked: ms }], 
     for (const band of bands) sim.actions += DQ.advanceTime(band.worked, band.real, DQ.act?.progress || 0);
     sim.stopped = !DQ.act;
   } finally { sim.on = false; }
-  if (!DQ.forecasting) DQ.checkAch();
+  /* achievements earned by time away are noted without a chime: a simulation plays nothing */
+  if (!DQ.forecasting) { sim.settling = true; try { DQ.checkAch(); } finally { sim.settling = false; } }
   const summaries = new Map();
   for (const note of sim.notes.filter(n => ['level', 'adv', 'unlock', 'boss'].includes(n.kind))) {
     let n = { ...note };

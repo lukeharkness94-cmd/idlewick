@@ -23,6 +23,8 @@ const path = require('node:path');
       const r0 = await read(); assert.deepEqual([r0.card, r0.log], [0, 0], `${w}: 0/6 before the patrol`);
       /* start it from the card, then come back to Home and let the fight run */
       /* the card routes to the goblins (routes never start a task by themselves); the fight is started there */
+      /* no activity digest (owner, 4 Dec 2026): the fixture's level notes now rise as cards; clear them so none sits over the button */
+      await p.evaluate(() => document.querySelectorAll('#notes .note').forEach(n => n.remove()));
       await p.locator('.home-next .btn.primary').click();
       await p.evaluate(() => { if (!DQ.act) DQ.startAct('fight', 'goblin', { quiet: true }); DQ.go('overview'); DQ.ui.render(true); });
       const seen = [0]; let guard = 0, last = r0;
