@@ -2342,6 +2342,11 @@ html.calm .lw-dd-list{animation:none}
 
 .shipyard { inline-size: fit-content; max-inline-size: 100%; }
 .yard-details { display: grid; grid-template-columns: minmax(8rem, auto) minmax(20rem, 34rem); align-items: center; gap: 1rem; margin-block-start: .8rem; }
+.shipyard { container-type: inline-size; }
+@container (max-width: 31rem) {
+  .yard-details { grid-template-columns: minmax(0, 1fr); }
+  .yard-part { flex-wrap: wrap; }
+}
 .yard-details figure { margin: 0; text-align: center; }
 .yard-details figure img { image-rendering: pixelated; max-width: 100%; object-fit: contain; }
 .yard-part { gap: 1rem; min-height: 2.5rem; }
