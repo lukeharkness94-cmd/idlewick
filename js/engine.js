@@ -729,7 +729,8 @@ function combatRound() {
 DQ.RETREAT_FLOORS = { careful: .4, steady: .25, push: .15 };
 const retreatFloor = () => DQ.RETREAT_FLOORS[DQ.act?.pace || 'steady'];
 function withdraw(reason) {
-  DQ.stopAct(false, `You retreated ${reason}. Prepare more food or protection before returning.`);
+  const tip = !DQ.forecasting && DQ.mostUsefulChange && DQ.act && DQ.act.kind === 'fight' ? DQ.mostUsefulChange(D.MON[DQ.act.id] ? DQ.act.id : DQ.lastFoe) : '';
+  DQ.stopAct(false, `You retreated ${reason}. ${tip || 'Prepare more food or protection before returning.'}`);
   return 'dead';
 }
 function monsterAttack(f, m, ps, sty) {

@@ -31,7 +31,7 @@ Q.damageEstimate=(m=Q.combatFocus?.())=>{
  return {dps:(1+max)/2*chance/seconds+sdps,max,chance,seconds,spell:sp,spellMax:smax,spellDps:sdps};
 };
 Q.combatGrowth=(sk,from)=>{if(!['melee','ranged','magic'].includes(sk)||Q.weaponStyle()!==sk)return '';const now=Q.pstats(),xp=S().xp[sk];let before;try{S().xp[sk]=D.XPF[from];Q.fxDirty();before=Q.pstats();}finally{S().xp[sk]=xp;Q.fxDirty();}return `Equipped max hit ${before.max} → ${now.max}; accuracy ${Math.round(before.acc)} → ${Math.round(now.acc)}. A level can improve accuracy before the next whole point of damage.`;};
-U.B.dps=e=>{const d=Q.damageEstimate(),dt=Q.myDtype&&D.DTYPES[Q.myDtype()],line=`${dt?dt.name+' · ':''}hits up to ${d.max} · ${Math.round(d.chance*100)}% to hit${d.spell?` · ${d.spell.name} up to ${d.spellMax}`:''}`;U.set(e,line);
+U.B.dps=e=>{const d=Q.damageEstimate(),dt=Q.myDtype&&D.DTYPES[Q.myDtype()],line=`Hits up to ${d.max} · ${Math.round(d.chance*100)}% to hit${d.spell?` · ${d.spell.name} ${d.spellMax}`:''}`;U.set(e,line);
  /* short windows hide this line to keep the doll whole; the weapon button's tooltip carries it there (27 Nov 2026) */
  const w=e.closest('.hud-train')?.querySelector('.ss-weapon');if(w){const P=Q.pstats(),tip=`text:Your hit is Attack ${P.base} + ${P.gear} from gear. ${line} · ${d.dps.toFixed(2)} damage a second · Every weapon of a tier hits the same; its kind trains Melee, Ranged or Magic`;if(w.dataset.tip!==tip)w.dataset.tip=tip;}};
 // Preserve the arena, training bars and equipment controls across consecutive opponents and level ticks.

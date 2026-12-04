@@ -7148,6 +7148,9 @@ html.calm .lw-dd-list{animation:none}
 #view .combat-x .cx-stats,#view .combat-x.cw-reorg .combat-targets .cx-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 #view .combat-x .cx-stats>*{padding-inline:6px!important;gap:4px}
 #view .combat-x .cx-stats>*>.ic{display:none}
+
+/* 4 Dec 2026: the style buttons' icon is a 32px pixel icon on wide windows; its column was 20px, so the label ran over it */
+html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-columns:32px minmax(0,1fr)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -20590,7 +20593,8 @@ function combatRound() {
 DQ.RETREAT_FLOORS = { careful: .4, steady: .25, push: .15 };
 const retreatFloor = () => DQ.RETREAT_FLOORS[DQ.act?.pace || 'steady'];
 function withdraw(reason) {
-  DQ.stopAct(false, `You retreated ${reason}. Prepare more food or protection before returning.`);
+  const tip = !DQ.forecasting && DQ.mostUsefulChange && DQ.act && DQ.act.kind === 'fight' ? DQ.mostUsefulChange(D.MON[DQ.act.id] ? DQ.act.id : DQ.lastFoe) : '';
+  DQ.stopAct(false, `You retreated ${reason}. ${tip || 'Prepare more food or protection before returning.'}`);
   return 'dead';
 }
 function monsterAttack(f, m, ps, sty) {
@@ -38015,7 +38019,7 @@ Q.damageEstimate=(m=Q.combatFocus?.())=>{
  return {dps:(1+max)/2*chance/seconds+sdps,max,chance,seconds,spell:sp,spellMax:smax,spellDps:sdps};
 };
 Q.combatGrowth=(sk,from)=>{if(!['melee','ranged','magic'].includes(sk)||Q.weaponStyle()!==sk)return '';const now=Q.pstats(),xp=S().xp[sk];let before;try{S().xp[sk]=D.XPF[from];Q.fxDirty();before=Q.pstats();}finally{S().xp[sk]=xp;Q.fxDirty();}return `Equipped max hit ${before.max} → ${now.max}; accuracy ${Math.round(before.acc)} → ${Math.round(now.acc)}. A level can improve accuracy before the next whole point of damage.`;};
-U.B.dps=e=>{const d=Q.damageEstimate(),dt=Q.myDtype&&D.DTYPES[Q.myDtype()],line=`${dt?dt.name+' · ':''}hits up to ${d.max} · ${Math.round(d.chance*100)}% to hit${d.spell?` · ${d.spell.name} up to ${d.spellMax}`:''}`;U.set(e,line);
+U.B.dps=e=>{const d=Q.damageEstimate(),dt=Q.myDtype&&D.DTYPES[Q.myDtype()],line=`Hits up to ${d.max} · ${Math.round(d.chance*100)}% to hit${d.spell?` · ${d.spell.name} ${d.spellMax}`:''}`;U.set(e,line);
  /* short windows hide this line to keep the doll whole; the weapon button's tooltip carries it there (27 Nov 2026) */
  const w=e.closest('.hud-train')?.querySelector('.ss-weapon');if(w){const P=Q.pstats(),tip=`text:Your hit is Attack ${P.base} + ${P.gear} from gear. ${line} · ${d.dps.toFixed(2)} damage a second · Every weapon of a tier hits the same; its kind trains Melee, Ranged or Magic`;if(w.dataset.tip!==tip)w.dataset.tip=tip;}};
 // Preserve the arena, training bars and equipment controls across consecutive opponents and level ticks.

@@ -19,10 +19,8 @@ check(Q.sourceOf('rune').kind==='shop','A beginner can obtain runes without firs
 check(Q.ingredientDiscovery('rune').label.startsWith('Shop'),'Ingredient hint agrees with the available source');
 const before=JSON.stringify([Q.S.coins,Q.S.inv,Q.S.bank]);U.DO.route('rune');check(U.view==='shop'&&U.shopSelected.buy==='rune','Rune route selects actual shop stock');check(JSON.stringify([Q.S.coins,Q.S.inv,Q.S.bank])===before&&!Q.act,'Supply navigation does not start or spend');
 Q.S.q.first_steps={s:'done',p:[5,5]};Q.S.q.goblin_menace={s:'done',p:[6]};Q.S.q.hungry_cook={s:'done',p:[8]};Q.S.equip.weapon='staff_normal';Q.S.inv.rune=0;Q.S.bank.rune=0;Q.S.coins=1000;
-let step=Q.combatSupplyStep();check(step.action==='journeysupply'&&step.a==='rune'&&+step.b===100,'Empty staff supplies produce an affordable restock');
-U.DO.journeysupply(step.a,step.b);check(U.shopTab==='buy'&&U.shopSelected.buy==='rune'&&U.shopQty===100,'Restock opens the exact item and quantity');
-Q.S.inv.rune=7;Q.S.coins=6;check(Q.combatSupplyStep()===null,'Low money does not prevent using remaining runes');Q.S.inv.rune=0;Q.S.coins=0;check(['journeysell','qstart','huntquest','journeytask'].includes(Q.combatSupplyStep().action),'An empty purse gives a supply or funding route');
-Q.S.equip.weapon='bow_normal';Q.S.ammo={id:'arrow_bronze',n:0};Q.S.coins=1000;step=Q.combatSupplyStep();check(step.a==='arrow_bronze','Bow guidance names the actual ammunition');
+/* 4 Dec 2026: arrows and runes are a bonus, so no weapon ever sends the hero shopping before a fight */
+check(Q.combatSupplyStep()===null,'An empty staff needs no restock');Q.S.equip.weapon='bow_normal';Q.S.ammo={id:'arrow_bronze',n:0};Q.S.coins=1000;check(Q.combatSupplyStep()===null,'An empty quiver needs no restock');
 const plan=Q.purchasePlan(['bronze_hammer']);check(!plan.ready&&plan.missing.some(x=>x.id==='bar_bronze'),'A full purse alone cannot afford a material-gated weapon');
 Q.S.equip.weapon='bronze_dagger';Q.give('bronze_hammer',1);const tips=Q.prepAdvice('grubnash');check(tips.some(t=>t.key==='weak'&&t.action==='equip'&&t.a==='bronze_hammer'),'An owned counter remains a preparation option');check(!tips.some(t=>t.preparing&&t.afford),'Missing materials never claim affordability');
 Q.S.towns.willowbrook.boss=true;Q.S.towns.mossbarrow={visited:true,boss:false};Q.S.town='mossbarrow';Q.S.xp.melee=D.XPF[20];Q.S.xp.hitpoints=D.XPF[20];Q.S.xp.defence=D.XPF[20];Q.S.q.chiefs_end={s:'done',p:[1]};

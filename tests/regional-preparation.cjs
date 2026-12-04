@@ -59,8 +59,8 @@ const { chromium } = require('playwright');
     assert.equal(result.first.b, 'normal');
     assert.equal(result.second.b, 'shrimp');
     assert.equal(result.harbour.b, 'normal');
-    assert.equal(result.supplies.action, 'journeysupply');
-    assert.equal(result.supplies.a, 'arrow_bronze');
+    /* 4 Dec 2026: a nearly empty quiver no longer interrupts the journey; arrows are a bonus */
+    assert.notEqual(result.supplies.action, 'journeysupply');
     assert.deepEqual(result.quests.boar_hunt.p, [7, 3, 0, 0]);
     assert.deepEqual(result.quests.crab_cull.p, [10, 8]);
     assert.deepEqual(result.given, { market: { flax: 4 }, jetty: { log_normal: 8 } });
