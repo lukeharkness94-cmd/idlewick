@@ -2534,3 +2534,4 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 @media (max-width:860px){.room-scene{--rk:2}}
 /* on the Decor tab the catalogue has the column: the trophy wall waits on the Fittings tab */
 @media (min-width:861px){#view:has(.decor-grid)>:not(.house-layout){display:none!important}}
+.col-sub{margin:14px 0 8px;font-size:var(--fs-h3);font-family:var(--f-head,inherit);font-weight:400}

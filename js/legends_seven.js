@@ -36,7 +36,9 @@ const silent = () => DQ.sim && DQ.sim.on;
 /* one finished action: count it, roll, and at the count's end hand it over */
 DQ.legend7Tick = key => { const x = BY[key]; if (!x || DQ.forecasting || !S() || !open(x)) return false; const z = Z(); if (z.found[x.id]) return false;
   const n = z.legendCount[x.id] = Math.min(D.LEGEND7.pity, (z.legendCount[x.id] || 0) + 1);
+  DQ.depthAwayLegend && DQ.depthAwayLegend(x.id, x.art);
   if (n < D.LEGEND7.pity && !(DQ.chance && DQ.chance(D.LEGEND7.chance))) return false;
+  DQ.depthAwayLegend && DQ.depthAwayLegend(x.id, x.art, x.name);
   DQ.give(x.id, 1); z.found[x.id] = { t: Date.now(), town: S().town }; delete z.legendCount[x.id];
   if (DQ.log) DQ.log(`A legendary find: ${x.name}!`, 'quest');
   if (!silent() && DQ.notify) DQ.notify({ key: 'depthlegend:' + x.key, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: x.name + '. The museum would love it.', ttl: 14000, burst: true, sound: false, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } });

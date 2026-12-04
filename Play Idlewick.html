@@ -7297,6 +7297,7 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 @media (max-width:860px){.room-scene{--rk:2}}
 /* on the Decor tab the catalogue has the column: the trophy wall waits on the Fittings tab */
 @media (min-width:861px){#view:has(.decor-grid)>:not(.house-layout){display:none!important}}
+.col-sub{margin:14px 0 8px;font-size:var(--fs-h3);font-family:var(--f-head,inherit);font-weight:400}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -36529,12 +36530,18 @@ const dropRows = () => { const out = [];
   return out.join(''); };
 const workRows = () => { const E = D.ECONOMY || {}, rows = [['fishing', 'Sunken chest', 'Coins and a gem', E.fishChestChance, 'catch', 'catches'], ['fishing', 'Sodden coin pouch', 'A handful of coins', E.fishPouchChance, 'catch', 'catches'], ['woodcutting', "Bird's nest", 'Coins or a gem', E.woodNestChance, 'chop', 'logs cut'], ['mining', 'Uncut gem', 'A gem in the rock', E.mineGemChance, 'mine', 'ores mined']];
   return rows.filter(r => r[3]).map(([sk, name, what, p, st, unit]) => `<article class="col-row" style="--c:${D.SK[sk].col}"><span class="col-art">${ico(sk)}</span><div class="col-t"><b>${name}</b><small>${D.SK[sk].name} · ${what}</small></div><div class="col-o"><b>${oneIn(p)} per action</b><small class="col-tries"><b class="mono">${fmt(S().stats[st] || 0)}</b> ${unit} so far</small></div></article>`).join(''); };
+/* the skills' legends: named once found, a count toward the certain one while it is open, a level before that */
+const legendRows = () => { const rows = (DQ.depthLegendList ? DQ.depthLegendList() : []).map(r => ({ ...r, who: D.SK[r.sk].name, icon: r.sk, per: 'try', need: r.method ? `Use ${r.method}` : '' }));
+  for (const x of D.LEGENDS7 || []) rows.push({ sk: x.art, id: x.id, name: x.name, lvl: D.LEGEND7.lvl, open: DQ.legend7Open(x.key), found: DQ.legend7Found(x.key), tries: DQ.legend7Count(x.key), pity: D.LEGEND7.pity, chance: D.LEGEND7.chance, who: x.skills.map(sk => D.SK[sk].name).join(' and '), icon: x.art, per: x.per, need: '' });
+  const rank = r => (r.found ? 2 : r.open ? 0 : 1);
+  return rows.sort((a, b) => rank(a) - rank(b)).map(r => { const it = D.ITEMS[r.id];
+    return `<article class="col-row ${r.found ? 'got' : ''}" data-legend="${r.id}" style="--c:${D.SK[r.sk].col}"><span class="col-art ${r.found ? '' : 'col-unk'}">${r.found && it ? Q.itemIco(it) : ico(r.icon)}</span><div class="col-t"><b>${r.found ? esc(r.name) : '???'}</b><small>${esc(r.who)} · A legendary find${!r.found && r.open && r.need ? ' · ' + esc(r.need) : ''}</small></div><div class="col-o">${r.found ? `<span class="tag ok">✓ Found</span>` : r.open ? `<b>${oneIn(r.chance)} per ${r.per} · certain by ${fmt(r.pity)}</b><small class="col-tries"><b class="mono">${fmt(r.tries)}</b> of ${fmt(r.pity)} so far${meter(r.tries, 1 / r.pity)}</small>` : `<span class="tag">Lv ${r.lvl}</span>`}</div></article>`; }).join(''); };
 UI.colTab = 'eggs';
 UI.V.collection = () => { const pets = Q.collectiblePets ? Q.collectiblePets() : D.PETS, own = pets.filter(p => S().pets.owned[p.id]).length, tab = UI.colTab;
   const order = p => (S().pets.owned[p.id] ? 0 : Q.eggOf && Q.eggOf(p.id) ? -1 : 1);
   const body = tab === 'eggs' ? `<p class="col-note">Bar: your tries against the average needed.</p><div class="col-list">${pets.slice().sort((a, b) => order(a) - order(b)).map(petRow).join('')}</div>`
     : tab === 'drops' ? `<div class="col-list">${dropRows()}</div>`
-    : `<div class="col-list">${workRows()}</div>`;
+    : `<div class="col-list">${workRows()}</div><h3 class="col-sub">Legendary finds</h3><div class="col-list">${legendRows()}</div>`;
   return `<section class="panel shophead col-head"><div><span class="k">Collection log</span><h2>${own} of ${pets.length} beasts at your ranch</h2></div><div class="tabs">${[['eggs', 'Beast eggs'], ['drops', 'Rare drops'], ['work', 'Lucky finds']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="coltab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel col-panel">${body}</section>`; };
 UI.DO.coltab = a => { UI.colTab = a; UI.render(false); };
 })();
@@ -44433,6 +44440,9 @@ UI.DO = UI.DO || {}; UI.DO.dpevent = c => { DQ.depthEventChoose(c); UI.render &&
 /* Welcome Back names the events taken while away */
 if (UI.welcomeBody && !UI.welcomeBody._spot) { const w0 = UI.welcomeBody; UI.welcomeBody = (sum, gap) => { let html = w0(sum, gap); const evs = sum && sum.spotEvents;
   if (evs && evs.length) { const first = evs[0], more = evs.length - 1; html += `<p class="wb-spot">${ico('star')}${esc(first.name)} at ${esc(keyName(first.key).toLowerCase())}${more ? ` and ${more} more lucky ${more === 1 ? 'spell' : 'spells'}` : ''} while you were away. You took ${more ? 'them' : 'it'}: double for ${D.DEPTH_EVENT_LEN} each time.</p>`; }
+  const legs = sum && sum.legends ? Object.values(sum.legends) : [];
+  for (const r of legs) { const skn = D.SK[r.sk] ? D.SK[r.sk].name : ''; if (r.found) html += `<p class="wb-spot wb-legend">${ico('star')}A legendary find while you were away: ${esc(r.found)}.</p>`;
+    else if (r.n > 0) { const it = D.ITEMS[r.id], pity = it && it.legend7 ? D.LEGEND7.pity : D.DEPTH_LEGEND_GUARANTEE, now = (Z().legendCount || {})[r.id] || 0; html += `<p class="wb-spot wb-legend">${ico('star')}${esc(skn)}’s legendary find: ${fmtN(r.n)} more ${r.n === 1 ? 'try' : 'tries'} while you were away, ${fmtN(now)} of ${fmtN(pity)}. Try ${fmtN(pity)} finds it for certain.</p>`; } }
   return html; }; UI.welcomeBody._spot = 1; }
 DQ.depthStartEvent = startEvent;
 const best = key => { const b = Z().best; return b[key] || (b[key] = { fine: 0, prize: 0, first: 0 }); };
@@ -44471,16 +44481,25 @@ const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(i
   say(`${first ? 'A rare find' : 'Another rare find'} at ${keyName(key).toLowerCase()}: ${nm(id)}!`, 'quest');
   note({ key: 'depthrare:' + id, kind: 'discovery', icon: 'gem', col: '#f3d58a', title: first ? 'Rare find!' : 'Rare find again', text: `${nm(id)}. The museum would love it.`, ttl: 9000, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } }); };
 DQ.depthFoundRare = foundRare;
+const fmtN = n => Number(n).toLocaleString('en-GB');
+/* time away keeps what happened to a legend's count, for Welcome Back */
+const awayLegend = (id, sk, found) => { if (!(DQ.sim && DQ.sim.on) || DQ.forecasting) return; const m = DQ.sim.legends || (DQ.sim.legends = {}), r = m[id] || (m[id] = { id, sk, n: 0 }); if (found) r.found = found; else r.n++; };
+DQ.depthAwayLegend = awayLegend;
 const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !reached(sk, 'legend')) return; const z = Z(); if (z.found[L.id]) return;
   if (DQ.depthMethod(sk).id !== L.method || !condOn(key)) return;
   /* every try that could find it is counted, and the count's end hands it over */
   const lc = z.legendCount && typeof z.legendCount === 'object' && !Array.isArray(z.legendCount) ? z.legendCount : (z.legendCount = {});
   const tries = lc[L.id] = Math.min(D.DEPTH_LEGEND_GUARANTEE, (Number(lc[L.id]) || 0) + 1);
+  awayLegend(L.id, sk);
   if (!DQ.legendEarned?.(sk) && tries < D.DEPTH_LEGEND_GUARANTEE && !chance(D.DEPTH_LEGEND_CHANCE * (ownHere(key) ? 2 : 1))) return;
   delete lc[L.id];
+  awayLegend(L.id, sk, L.name);
   give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
   note({ key: 'depthlegend:' + sk, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
 DQ.depthLegendTries = sk => { const L = (CFG[sk] || {}).legend, c = Z().legendCount; return (L && c && Number(c[L.id])) || 0; };
+/* every older legend, for the Collection's Lucky finds: its skill, its level, what the hero has done about it */
+DQ.depthLegendList = () => Object.keys(CFG).filter(sk => CFG[sk].legend && D.SK[sk]).map(sk => { const L = CFG[sk].legend, st = stepAt(sk, 'legend'), m = methodsOf(sk).find(x => x.id === L.method);
+  return { sk, id: L.id, name: L.name, lvl: st ? st.lvl : 0, open: reached(sk, 'legend'), found: !!(S() && Z().found[L.id]), tries: DQ.depthLegendTries(sk), pity: D.DEPTH_LEGEND_GUARANTEE, chance: D.DEPTH_LEGEND_CHANCE, method: m ? m.name : '' }; });
 DQ.depthLegendOk = (sk, key) => { const L = (CFG[sk] || {}).legend; return !!L && reached(sk, 'legend') && DQ.depthMethod(sk).id === L.method && condOn(key); };
 
 /* ---------- engine hooks that live outside the activity loop ---------- */
@@ -45918,7 +45937,9 @@ const silent = () => DQ.sim && DQ.sim.on;
 /* one finished action: count it, roll, and at the count's end hand it over */
 DQ.legend7Tick = key => { const x = BY[key]; if (!x || DQ.forecasting || !S() || !open(x)) return false; const z = Z(); if (z.found[x.id]) return false;
   const n = z.legendCount[x.id] = Math.min(D.LEGEND7.pity, (z.legendCount[x.id] || 0) + 1);
+  DQ.depthAwayLegend && DQ.depthAwayLegend(x.id, x.art);
   if (n < D.LEGEND7.pity && !(DQ.chance && DQ.chance(D.LEGEND7.chance))) return false;
+  DQ.depthAwayLegend && DQ.depthAwayLegend(x.id, x.art, x.name);
   DQ.give(x.id, 1); z.found[x.id] = { t: Date.now(), town: S().town }; delete z.legendCount[x.id];
   if (DQ.log) DQ.log(`A legendary find: ${x.name}!`, 'quest');
   if (!silent() && DQ.notify) DQ.notify({ key: 'depthlegend:' + x.key, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: x.name + '. The museum would love it.', ttl: 14000, burst: true, sound: false, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } });

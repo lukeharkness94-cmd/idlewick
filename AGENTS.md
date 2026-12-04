@@ -879,7 +879,9 @@ dated line to the history file.
   header's Bounties), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
   the museum's Rare finds wing. A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
-  `D.DEPTH_LEGEND_GUARANTEE`; the count shows on its chip). Each skill's additions are its own (owner: "every skill's new additions to feel unique
+  `D.DEPTH_LEGEND_GUARANTEE`; the count shows on its chip). Every legend, old and new, has a row under Collection → Lucky finds
+  (??? until found, its count while open, its level before that) and Welcome Back says what time away did to a count
+  (`DQ.depthLegendList`, `tests/legend-list.cjs`). Each skill's additions are its own (owner: "every skill's new additions to feel unique
   to the skill"): the craft's names, pictures and words, and mechanics of its own where the design calls for them
   (catches weighed, shoring that can give way, wary marks, soil and compost per plot, seasoning). Stage 2 builds each
   skill's own systems in batches (owner, 30 Nov: about five skills a batch, each tested, merged and published on its
@@ -904,5 +906,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `decor`. HANDOFF.md has the
+`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `decor`, `legend-list`. HANDOFF.md has the
 full list.

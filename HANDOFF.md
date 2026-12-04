@@ -1733,3 +1733,22 @@ good for older heroes and restarts a closer in progress, quest titles (`quest:` 
 twists through `DQ.questTwistAdd`. The secret-recipe rows for the two taught recipes are in js/secret_recipes.js
 (`quest:` source). What it can't tell you: whether the closers' restoration counts and meals feel right at their
 levels; that needs play.
+
+## Play notes 3 and Muse's never-built items (4 December)
+
+- **Quests take any style** and the three ladders have a story each (`js/ladder_stories.js`, `tests/ladder-stories.cjs`):
+  givers Corwen, Sibbie and Pell, one quest per ladder (20 warm-ups, one won go), a line of story per rank won.
+- **Spot events are chosen** (`js/depth.js`, `tests/spot-events.cjs`): Take it, Risk it (half the time triple, half
+  nothing) or Leave it (skill XP); 60 s then it takes itself; a pity count makes one certain by 800 actions.
+- **First Steps gifts** (`js/first_steps_gifts.js`, `tests/first-steps-gifts.cjs`): Mabel's apron (+5% Cooking XP) and
+  her stew recipe, or Wren's axe (+5% Woodcutting speed); the other is offered at Mossbarrow for 2,500 coins.
+- **The activity digest is gone** (`js/fx.js`): notes show as they happen; the bell keeps them.
+- **Town second key** (`js/town_second_key.js`, `tests/town-second-key.cjs`): a Grand opening (15,000 coins and the
+  town's materials) opens a town without its boss; boss-gated main quests still need the boss.
+- **Capture trust loop** (`js/beast_capture.js`, `scripts/model-capture-trust.cjs`) and **market day**
+  (`js/market_day.js`, `tests/market-day.cjs`; automated browsers need `localStorage['idlewick.market'] = '1'`).
+- **Decor and fittings** (`js/decor.js`, `tests/decor.cjs`): 42 cosmetic pieces, six spots a room; furniture is now
+  called Fittings and repriced by tier.
+- **Legends listed** (`js/collection.js`, `tests/legend-list.cjs`): every legend under Collection → Lucky finds; Welcome
+  Back reports counts and finds made while away.
+- Not built: a condition set for the companion's trick (waiting on the owner's answer).

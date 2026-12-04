@@ -31,12 +31,18 @@ const dropRows = () => { const out = [];
   return out.join(''); };
 const workRows = () => { const E = D.ECONOMY || {}, rows = [['fishing', 'Sunken chest', 'Coins and a gem', E.fishChestChance, 'catch', 'catches'], ['fishing', 'Sodden coin pouch', 'A handful of coins', E.fishPouchChance, 'catch', 'catches'], ['woodcutting', "Bird's nest", 'Coins or a gem', E.woodNestChance, 'chop', 'logs cut'], ['mining', 'Uncut gem', 'A gem in the rock', E.mineGemChance, 'mine', 'ores mined']];
   return rows.filter(r => r[3]).map(([sk, name, what, p, st, unit]) => `<article class="col-row" style="--c:${D.SK[sk].col}"><span class="col-art">${ico(sk)}</span><div class="col-t"><b>${name}</b><small>${D.SK[sk].name} · ${what}</small></div><div class="col-o"><b>${oneIn(p)} per action</b><small class="col-tries"><b class="mono">${fmt(S().stats[st] || 0)}</b> ${unit} so far</small></div></article>`).join(''); };
+/* the skills' legends: named once found, a count toward the certain one while it is open, a level before that */
+const legendRows = () => { const rows = (DQ.depthLegendList ? DQ.depthLegendList() : []).map(r => ({ ...r, who: D.SK[r.sk].name, icon: r.sk, per: 'try', need: r.method ? `Use ${r.method}` : '' }));
+  for (const x of D.LEGENDS7 || []) rows.push({ sk: x.art, id: x.id, name: x.name, lvl: D.LEGEND7.lvl, open: DQ.legend7Open(x.key), found: DQ.legend7Found(x.key), tries: DQ.legend7Count(x.key), pity: D.LEGEND7.pity, chance: D.LEGEND7.chance, who: x.skills.map(sk => D.SK[sk].name).join(' and '), icon: x.art, per: x.per, need: '' });
+  const rank = r => (r.found ? 2 : r.open ? 0 : 1);
+  return rows.sort((a, b) => rank(a) - rank(b)).map(r => { const it = D.ITEMS[r.id];
+    return `<article class="col-row ${r.found ? 'got' : ''}" data-legend="${r.id}" style="--c:${D.SK[r.sk].col}"><span class="col-art ${r.found ? '' : 'col-unk'}">${r.found && it ? Q.itemIco(it) : ico(r.icon)}</span><div class="col-t"><b>${r.found ? esc(r.name) : '???'}</b><small>${esc(r.who)} · A legendary find${!r.found && r.open && r.need ? ' · ' + esc(r.need) : ''}</small></div><div class="col-o">${r.found ? `<span class="tag ok">✓ Found</span>` : r.open ? `<b>${oneIn(r.chance)} per ${r.per} · certain by ${fmt(r.pity)}</b><small class="col-tries"><b class="mono">${fmt(r.tries)}</b> of ${fmt(r.pity)} so far${meter(r.tries, 1 / r.pity)}</small>` : `<span class="tag">Lv ${r.lvl}</span>`}</div></article>`; }).join(''); };
 UI.colTab = 'eggs';
 UI.V.collection = () => { const pets = Q.collectiblePets ? Q.collectiblePets() : D.PETS, own = pets.filter(p => S().pets.owned[p.id]).length, tab = UI.colTab;
   const order = p => (S().pets.owned[p.id] ? 0 : Q.eggOf && Q.eggOf(p.id) ? -1 : 1);
   const body = tab === 'eggs' ? `<p class="col-note">Bar: your tries against the average needed.</p><div class="col-list">${pets.slice().sort((a, b) => order(a) - order(b)).map(petRow).join('')}</div>`
     : tab === 'drops' ? `<div class="col-list">${dropRows()}</div>`
-    : `<div class="col-list">${workRows()}</div>`;
+    : `<div class="col-list">${workRows()}</div><h3 class="col-sub">Legendary finds</h3><div class="col-list">${legendRows()}</div>`;
   return `<section class="panel shophead col-head"><div><span class="k">Collection log</span><h2>${own} of ${pets.length} beasts at your ranch</h2></div><div class="tabs">${[['eggs', 'Beast eggs'], ['drops', 'Rare drops'], ['work', 'Lucky finds']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="coltab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel col-panel">${body}</section>`; };
 UI.DO.coltab = a => { UI.colTab = a; UI.render(false); };
 })();
