@@ -6,6 +6,18 @@ This repository contains the current game source and the generated `Play Idlewic
 
 Luke approved moving the reviewed build to main after seeing the outstanding test results. This is a one-time release decision. The normal regression and merge rules in AGENTS.md still apply to subsequent changes. The last implementation/evidence commit before this handoff is `cf50de7`. Main previously pointed to `d120c14`. Use the Git history between those commits to distinguish earlier December work from the skills pass.
 
+### Task 9 — Non-combat depth ladders (complete)
+
+All sixteen non-combat skills now show eight milestones apiece. Five cover shared progression and three gold-edged entries explain decisions specific to the skill. The underlying reward checkpoints still unlock at their original levels. The five combat ladders and second wind await the separate combat brief. The implementation landed in `87d97a8`. See [the generated skill ladders](docs/skill-depth.md).
+
+### Task 10 — Acceptance checks (defaults-only completion still open)
+
+The pre-pass comparison verified 409 non-combat recipes, 156 registered spots, all 763 original item IDs and the reward checkpoints. An imported hero retained the active quest and queue and resumed Fishing. Both optional Scholarship leads passed Luke’s criterion when they appeared in the journal with **Accept quest**. The pass recorded 129 engine checks and 430 layout cases passing. See [the acceptance report](docs/noncombat-pass-acceptance.md).
+
+The original in-scope suite had 107 first-run passes, 15 retry passes and seven persistent baseline failures. Claude’s subsequent triage recorded 131 passes, four flaky tests and three outstanding combat failures across the broader suite. Use the [latest triage](#baseline-triage-4-december-claude) for those failures.
+
+**What Claude should pick up:** full defaults-only completion still needs evidence. Both fresh heroes cleared Willowbrook, finished six quests and reached Mossbarrow, where Home kept recommending “Remove Power Strike”. The online run stopped at 122 simulated minutes and the away run reached 600 minutes. Carry that finding into the separate combat brief, then repeat both runs with untouched defaults and record the next actionable step. Task 8 remains on hold.
+
 ### What you are picking up
 
 | Area | Shipped behaviour and evidence |
@@ -23,7 +35,7 @@ Luke approved moving the reviewed build to main after seeing the outstanding tes
 1. Pull current main, read AGENTS.md and this handoff, then make a short-lived branch. Check what has landed since `cf50de7`. Keep this dated handoff ahead of older “continue in this order” lists wherever Luke changed the scope.
 2. **Keep Task 8 on hold until Luke sends the separate combat redesign prompt.** All four parts are deferred, including the family statement, trigger labels, a new second wind and the four style proposals. The proposal document was reverted. Preserve all five existing combat ladders and the existing slottable Second Wind. Earlier desktop combat fixes already in this history predate the hold.
 3. **Carry the Mossbarrow evidence into the new combat brief.** Two fresh sword heroes completed six quests and cleared Willowbrook. Home then repeatedly recommended “Remove Power Strike”. The online policy reached Hero 19 at 122 simulated minutes. The away policy reached Hero 36 at 600 minutes. This shows where the tested guidance stalled. Full defaults-only completion remains unverified. Inspect the recommendation in `js/plan.js`, the Home journey and the policy in `scripts/review-opening.cjs` before deciding whether the player guidance, simulation policy or both need changing. Preserve the untouched Auto setup. Once the redesign is authorised, exercise an alternative ordinary route and retest online and away. Record quests, towns, skills and the exact action at any stall.
-4. **Triage the seven persistent baseline failures individually.** They are `creature-roster.cjs`, `item-navigation-ui.cjs`, `play-feedback-ui.cjs`, `skill-first-steps.cjs`, `ui-effects.cjs`, `ui-journeys.cjs` and `writing-navigation-stability-ui.cjs`. All seven failed at Task 0. Preserve valid assertions. Check player-visible behaviour before updating stale expectations. Route combat findings to the separate brief. The opening replay’s Old Tusk readiness and the December quest rewrite’s intended list of 63 quests are also unresolved. Obtain the intended quest list before changing the live catalogue.
+4. Review the [completed baseline triage](#baseline-triage-4-december-claude) before investigating failures. Its three remaining combat cases belong to the separate brief. The opening replay’s Old Tusk readiness and the December quest rewrite’s intended list of 63 quests are also unresolved. Obtain the intended quest list before changing the live catalogue.
 5. Before extending other Muse ideas, check the live implementation, [December review notes](docs/muse-december-build.md) and [earlier Part C brief](docs/claude-part-c-brief.md). The latest shipbuilding decisions, sixteen-skill ladder scope, Scholarship criterion and combat hold override conflicting older proposals. Seek approval before building a Carpentry replacement.
 
 ### Baseline triage, 4 December (Claude)
