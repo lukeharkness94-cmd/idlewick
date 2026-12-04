@@ -9370,9 +9370,18 @@ set('research', { hero: 12, beasts: 8 });
 set('hunting', { chop: 20, 'own:grain_mash': 3, combat: 8 });
 set('herbalism', { harvest: 20, 'skill:farming': 10 });
 set('exploration', { catch: 25, chop: 25, 'visit:mossbarrow': 1 });
+/* No skill waits on a quest (owner, 4 Dec 2026: "no quests should be required to be completed to unlock skills").
+   Smithing, Crafting and Thieving open by doing, like every other skill. Their main quests stay: handing one in still
+   teaches the skill if you have not learned it yet, so `unlocks` reads as the skill only while it is still locked and
+   `teaches` always names it. */
+set('smithing', { 'own:ore_copper': 5, 'own:ore_tin': 5 });
+set('crafting', { 'own:flax': 10 });
+set('thieving', { hero: 13, 'visit:mossbarrow': 1 });
+for (const id of ['smithing', 'crafting', 'thieving']) { const sk = D.SK[id], q = D.QM[sk.quest]; delete sk.quest; if (!q) continue; q.teaches = id;
+  Object.defineProperty(q, 'unlocks', { enumerable: true, configurable: true, get: () => { const st = window.DQ.S; return st && st.unlocked && st.unlocked[id] ? undefined : id; } }); }
 /* starter routes that no longer ask for the skill they unlock */
 const mp = D.QM.miners_pick; if (mp) { mp.adv = 3; mp.blurb = 'The rats have come up out of the old mine and moved onto the Meadow Path, where they eat anything you put down for more than a minute. The timber holding the mine roof has seen better days, too. Cut some fresh logs and chase the rats off the path, and you can have my spare pickaxe. Mind the handle. It’s older than you, and considerably less forgiving.'; mp.obj = [{ ev: 'chop', key: 'normal', n: 10, label: 'Chop 10 logs for new pit props' }, { ev: 'kill', key: 'rat', n: 4, label: 'Clear 4 rats from the Meadow Path' }]; }
-const mc = D.QM.mq_crafting; if (mc) { mc.adv = 8; D.SK.crafting.unlock = 8; mc.obj = mc.obj.map(o => o.ev === 'chop' && o.key === 'birch' ? { ev: 'chop', key: 'normal', n: 15, label: 'Chop 15 logs for her frames' } : o); }
+const mc = D.QM.mq_crafting; if (mc) { mc.adv = 8; mc.obj = mc.obj.map(o => o.ev === 'chop' && o.key === 'birch' ? { ev: 'chop', key: 'normal', n: 15, label: 'Chop 15 logs for her frames' } : o); }
 })();
 
 (() => {
@@ -9442,7 +9451,7 @@ for(const [family,ids]of Object.entries(families))for(let i=0;i<extra.length;i++
 D.ITEMS.flax={id:'flax',name:'Flax fibres',type:'resource',ic:'woodcutting',col:'#78a58b',val:2,sub:'Gather at the Willowbrook woodland edge. Hettie teaches you to spin it into string.'};
 const n={id:'flax',kind:'wood',name:'Wild flax',town:'willowbrook',skill:'woodcutting',lvl:2,xp:7,t:3000,item:'flax',col:'#78a58b',ic:'woodcutting'};D.NODES.wood.push(n);D.NODE['wood:flax']=n;
 const r={id:'craft_flax_string',name:'Flax string',skill:'crafting',tab:'Leather',lvl:1,xp:6,t:1800,in:{flax:2},out:{string:3},ev:'craft'};D.RECIPES[r.id]=r;D.RLIST.crafting.push(r);
-const q=D.QM.mq_crafting;q.town='willowbrook';q.adv=3;D.SK.crafting.unlock=3;
+const q=D.QM.mq_crafting;q.town='willowbrook';q.adv=3;
 q.blurb='I came to Willowbrook to mend a coat, dear, and found half the village waiting with theirs. There is flax along the woodland edge. Bring me ten handfuls and five logs for a frame, and I’ll teach you to spin strong string. After that, we can tackle the coats.';q.spoken=q.blurb;
 q.obj=[{ev:'deliver',key:'flax',n:10,label:'Bring Hettie 10 flax fibres'},{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs for her frame'}];
 D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[1]=[...(D.UNL.crafting[1]||[]),'Flax string'];
@@ -16468,7 +16477,7 @@ DQ.actionProgress = sk => Object.entries(D.SK[sk]?.actionReq || {}).map(([stat, 
 DQ.skillUnlocked = sk => { const s=D.SK[sk]; if(!s)return false; if(DQ.S.unlocked[sk])return true; if(s.actionReq){const r=DQ.actionProgress(sk);return !r.some(x=>x.kind==='consumed')&&r.every(x=>x.have>=x.need);} return s.quest?false:s.unlock<=DQ.advLvl(); };
 const actionNames={kill:'combat victories',catch:'fish caught',chop:'logs chopped',harvest:'crops harvested',craft:'items crafted',smith:'smithing actions'};
 DQ.reqLabel = r => { const [k, a] = r.stat.includes(':') ? r.stat.split(':') : [r.stat, null], I = a && D.ITEMS[a];
-  return k === 'hero' ? `Hero level ${r.need}` : k === 'combat' ? `Combat level ${r.need}` : k === 'skill' ? `${D.SK[a].name} level ${r.need}` : k === 'tool' ? `Own a ${({ mining: 'pickaxe', fishing: 'fishing rod', woodcutting: 'axe', thieving: 'pair of thief gloves', farming: 'hoe' })[a] || 'tool'} (kept)` : k === 'own' ? `Hold ${r.need} ${I ? I.name.toLowerCase() + (r.need > 1 && !/s$/.test(I.name) ? 's' : '') : a} (kept)` : k === 'use' ? `${r.need} ${I ? I.name.toLowerCase() : a} (used when you learn it)` : k === 'visit' ? `Visit ${D.TOWN[a] ? D.TOWN[a].name : a}` : k === 'beasts' ? `Different creatures studied` : `${DQ.cap ? DQ.cap(actionNames[r.stat] || r.stat) : (actionNames[r.stat] || r.stat)}`; };
+  return k === 'hero' ? `Hero level ${r.need}` : k === 'combat' ? `Combat level ${r.need}` : k === 'skill' ? `${D.SK[a].name} level ${r.need}` : k === 'tool' ? `Own a ${({ mining: 'pickaxe', fishing: 'fishing rod', woodcutting: 'axe', thieving: 'pair of thief gloves', farming: 'hoe' })[a] || 'tool'} (kept)` : k === 'own' ? `Hold ${r.need} ${I ? I.name.toLowerCase() + (r.need > 1 && !/(s|ore)$/.test(I.name) ? 's' : '') : a} (kept)` : k === 'use' ? `${r.need} ${I ? I.name.toLowerCase() : a} (used when you learn it)` : k === 'visit' ? `Visit ${D.TOWN[a] ? D.TOWN[a].name : a}` : k === 'beasts' ? `Different creatures studied` : `${DQ.cap ? DQ.cap(actionNames[r.stat] || r.stat) : (actionNames[r.stat] || r.stat)}`; };
 DQ.unlockHow = sk => { const s=D.SK[sk]; if(s.actionReq)return DQ.actionProgress(sk).map(r=>`${DQ.reqLabel(r)} (${r.kind === 'level' ? `now ${r.have}` : `${Math.min(r.have,r.need)}/${r.need}`})`).join(', '); if (s.quest) {
   const quest = D.QM[s.quest];
   const goals = quest?.obj?.map(o => o.label).filter(Boolean).join(' · ');
@@ -28491,7 +28500,7 @@ const disc0 = DQ.makeDiscovery;
 DQ.makeDiscovery = (id, o) => { const r = disc0(id, o); if (r) DQ.journal('find', `Discovered ${D.DISCOVERIES[id].name.replace(/^A |^The /, m => m.toLowerCase())}${DQ.sim && DQ.sim.on ? ' while you were away' : ''}.`, 'star'); return r; };
 const choose0 = DQ.chooseDiscovery;
 DQ.chooseDiscovery = (id, c) => { const r = choose0(id, c); if (r) { const ch = (D.DISCOVERIES[id].choices || []).find(x => x.id === c); if (ch) DQ.journal('choice', `${D.DISCOVERIES[id].name}: you chose to ${ch.label.replace(/\s*\(.*\)$/, '').replace(/^./, m => m.toLowerCase())}.`, 'flag'); } return r; };
-const story = q => !!(q.adventure || q.unlocks || q.thanks || q.choices || q.obj.some(o => o.ev === 'boss'));
+const story = q => !!(q.adventure || q.unlocks || q.teaches || q.thanks || q.choices || q.obj.some(o => o.ev === 'boss'));
 const claim0 = DQ.claimQuest;
 DQ.claimQuest = (id, ...rest) => {
   const q = D.QM[id], before = q && DQ.questState(q); const r = claim0(id, ...rest);

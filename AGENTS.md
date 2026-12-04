@@ -544,6 +544,10 @@ dated line to the history file.
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
   with art, lore, weaknesses and a quest); combat XP counts damage up to the creature's remaining health; a first boss
   victory ends the fight; damage types show what deals them (`DQ.dtypeSources`).
+- **No skill waits on a quest** (owner, 4 Dec: "no quests should be required to be completed to unlock skills"): every
+  skill opens by level or by doing (`actionReq`; Smithing: hold 5 copper and 5 tin ore, Crafting: hold 10 flax fibres,
+  Thieving: Hero 13 and a visit to Mossbarrow). A main quest may still teach its skill on hand-in if the hero has not
+  learned it (`q.teaches`; `q.unlocks` reads as the skill only while it is locked), and never names itself as the way in.
 - **Starter kits**: character creation (three steps in the title card, `create()` in js/boot.js) picks Sword, Bow or
   Staff through the letter to Wren; never a class lock, never re-granted to loaded saves (`D.STARTER_KITS`).
 - **Unique levels** (`js/level_spread.js`, runs last): no two gathering spots of one kind and no two recipes in one

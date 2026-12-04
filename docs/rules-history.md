@@ -599,3 +599,7 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 3 Dec 2026. The owner approved eight visible milestones for each of the sixteen non-combat skills and reserved the five combat skills for a separate pass.
 - 4 Dec 2026: carved village signs approved as written (docs/carpentry-core-proposal.md): cosmetic signs on restored
   buildings from the Carpentry page. Added to AGENTS.md section 5.
+- 4 Dec 2026: the owner ruled that no skill may wait on a quest ("no quests should be required to be completed to
+  unlock skills"). Smithing, Crafting and Thieving, which their main quests used to teach, now open by doing; the quests
+  remain and still teach on hand-in if the skill is not yet learned. Muse's quest rewrite (three tiers, reward types,
+  Questmaster) was accepted the same day with this one exception and is scheduled after the combat rework.

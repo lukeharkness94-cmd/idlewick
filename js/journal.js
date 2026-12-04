@@ -36,7 +36,7 @@ const disc0 = DQ.makeDiscovery;
 DQ.makeDiscovery = (id, o) => { const r = disc0(id, o); if (r) DQ.journal('find', `Discovered ${D.DISCOVERIES[id].name.replace(/^A |^The /, m => m.toLowerCase())}${DQ.sim && DQ.sim.on ? ' while you were away' : ''}.`, 'star'); return r; };
 const choose0 = DQ.chooseDiscovery;
 DQ.chooseDiscovery = (id, c) => { const r = choose0(id, c); if (r) { const ch = (D.DISCOVERIES[id].choices || []).find(x => x.id === c); if (ch) DQ.journal('choice', `${D.DISCOVERIES[id].name}: you chose to ${ch.label.replace(/\s*\(.*\)$/, '').replace(/^./, m => m.toLowerCase())}.`, 'flag'); } return r; };
-const story = q => !!(q.adventure || q.unlocks || q.thanks || q.choices || q.obj.some(o => o.ev === 'boss'));
+const story = q => !!(q.adventure || q.unlocks || q.teaches || q.thanks || q.choices || q.obj.some(o => o.ev === 'boss'));
 const claim0 = DQ.claimQuest;
 DQ.claimQuest = (id, ...rest) => {
   const q = D.QM[id], before = q && DQ.questState(q); const r = claim0(id, ...rest);
