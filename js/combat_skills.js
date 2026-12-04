@@ -44,8 +44,9 @@ const tabs = {};
 UI.inStylePractice = st => tabs[st] === 'drill';
 const page = st => () => {
   const t = tabs[st] || (tabs[st] = 'book'), hero = UI.skillHero ? UI.skillHero(st) : '';
-  const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button><button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button></nav>`;
+  const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button>${Q.trialPanel ? `<button class="btn ${t === 'trial' ? 'on' : ''}" role="tab" aria-selected="${t === 'trial'}" data-do="styletab" data-a="${st}" data-b="trial">${ico('trophy')}${esc(UI.trialTabName(st))}</button>` : ''}<button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button></nav>`;
   if (t === 'book') return `${hero}${nav}${Q.artsBook(st)}`;
+  if (t === 'trial' && Q.trialPanel) return `${hero}${nav}${Q.trialPanel(st)}`;
   const L = Q.lvl(st), holding = holdsPracticeWeapon(st);
   const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'item', artId: r.art, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `${D.SK[st].name} ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · 3s`, info: `<p>${esc(r.text)}</p><p class="dim">${D.SK[st].name} XP only: no Health XP, loot or coins. ${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.</p>` }; });
   const h = UI.taskPanel(st, st === 'melee' ? 'Training yard' : 'Archery range', 'drill', choices, 'Practise');
@@ -60,7 +61,7 @@ UI.focusPractice = (style, id) => {
   UI.focusTask(style, id);
 };
 UI.V.melee = page('melee'); UI.V.ranged = page('ranged');
-UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : 'book'; UI.render(false); };
+UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : t === 'trial' ? 'trial' : 'book'; UI.render(false); };
 /* ---------- the left menu: a Combat group above the skills ---------- */
 const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic']]; /* Defence and Health are attributes on the Combat page (4 Dec 2026) */
 const SHORT = { hitpoints: 'Health' };

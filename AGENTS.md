@@ -564,6 +564,14 @@ dated line to the history file.
   affordable spell that does most against what the hero knows of the creature (`DQ.autoBoard`); a choice made by hand
   turns it off, the sheet turns it back on. Auto alone must clear every boss at its gate at least as well as the plain
   hero (`AUTO=1 node scripts/sim-bosses.cjs`). A slotted ability's tile says when it acts ("Every 4th attack").
+- **The three ladders** (owner, 4 Dec 2026; `js/combat_trials.js`, `tests/combat-trials.cjs`): Melee has the Duelling
+  circuit, Ranged the Shooting match, Magic the Examination (a tab on each page): five ranks (skill 20, 40, 60, 75, 90)
+  climbed in order. A go is twelve tries settled at once from the hero's real accuracy and defence against the rank's
+  level (the circuit on touches, the others on 7 of 12), with the true chance shown first. Practice earns the go: 20
+  warm-ups (a drill or alchemy cast is one, a fight won with that weapon or a readied spell is four); a go spends them.
+  A first win pays a quarter of that level's XP; ranks 2 and 4 teach an ability found nowhere else (Feint,
+  Counterstroke, Steady Aim, Long Shot, Attunement, Rune Thrift: `D.TRIAL_ABIL`, alternatives never stronger than the
+  best level ability, left out of Auto's first picks). Never in a forecast, simulation or time away. Saved in `S.trials`.
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two

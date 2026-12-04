@@ -615,3 +615,4 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   Combat tactics button and pop-up (its three presets live on the board as how abilities are used; "Automatic" is now
   "Balanced" so it is not confused with Auto).
 - 4 Dec 2026: seven more legendary finds (Scholarship, Beastmastery, Melee, Ranged, Magic, Athleticism, and one shared by Defence and Health) at Muse's numbers: 1 in 2,000 an action from level 80, guaranteed by 2,500, a visible count, no lead quests. Owner: "Add seven, Muse's numbers".
+- 4 Dec 2026: combat rework step 5: the Duelling circuit, Shooting match and Examination (five ranks each, entry earned by 20 warm-ups, the chance shown, XP and six new abilities as first-win rewards). Owner approved "practice + ranked challenge + new abilities as rewards" in the eight-step plan.

@@ -558,7 +558,7 @@ DQ.spellOn = () => S().spellOn !== false;
 DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
 DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= sp.runes ? sp : null; };
 DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.bonus().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
-DQ.spellEvery = sp => Math.round((sp && sp.cast) || D.SPELL_CAST);
+DQ.spellEvery = sp => Math.round(((sp && sp.cast) || D.SPELL_CAST) * (DQ.ability && DQ.ability('attune') ? .75 : 1));
 /* ---- Creature health under the new hit ----
    Hits grew (a level-18 hero hit for 8, now about 22) while the hero's health and what creatures hit for stayed, so each
    creature's health is multiplied by how much a plain hero of its level gained: every fight takes as long as it did.
@@ -653,6 +653,11 @@ function combatRound() {
     if (A('aimed') && (DQ.burstReady ? DQ.burstReady('aimed', 3) : f.pa % 3 === 0)) { sure = true; max *= 1.5; }
     if (A('power') && (DQ.burstReady ? DQ.burstReady('power', 4) : f.pa % 4 === 0)) { max *= 2; tag = 'power'; }
     if (A('execute') && f.hp < mhp * .3) max *= 1.5;
+    /* the ladders' abilities (js/combat_trials.js, 4 Dec 2026): alternatives to the level abilities, never stronger than the best of them */
+    if (A('feint') && f.pa % 4 === 0) sure = true;
+    if (A('steady') && f.pa === 1) { sure = true; max *= 2; }
+    if (A('longshot') && f.hp > mhp * .7) max *= 1.25;
+    if (A('counter') && f.turned) { max *= 1.5; f.turned = 0; }
     if (A('overcharge') && (DQ.burstReady ? DQ.burstReady('overcharge', 5) : f.pa % 5 === 0)) { max *= 2; tag = 'power'; }
     if (A('bloodlust')) max *= 1 + .05 * Math.min(5, f.streak || 0);
     /* unique gear (data.js unique.key) */
@@ -721,7 +726,7 @@ function combatRound() {
   if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); const sp = DQ.castSpell();
     if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
     else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
-      if (!(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
+      if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
       const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
       const smax = DQ.spellMax(sp) * (weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1) * (rx('runesave') ? 1 + RX.dmg : 1);
       const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? 1.1 : 1);
@@ -786,7 +791,7 @@ function monsterAttack(f, m, ps, sty) {
   if (!DQ.forecasting && DQ.unattended?.() && taken >= S().hp) return withdraw(special ? `before ${sp.name} could defeat you` : 'before a lethal hit');
   if (taken && U.thorns) { const t = Math.max(1, Math.round(taken * .35)); f.hp -= t; fxHit('thorns'); DQ.splat('foe', t, 'hit', 650); }
   if (taken && U.riposte && chance(.2)) { const r = rnd(1, Math.max(1, ps.max)); f.hp -= r; fxHit('riposte'); DQ.splat('foe', r, 'hit', 700); }
-  S().hp -= taken; if (!taken) payBlock(f); DQ.splat('you', special ? taken + '!' : taken, taken ? 'hit' : 'miss', 900);
+  S().hp -= taken; if (!taken) { payBlock(f); f.turned = 1; } DQ.splat('you', special ? taken + '!' : taken, taken ? 'hit' : 'miss', 900);
   if (S().hp <= 0 && A('unbreakable') && !f.unbroken) { f.unbroken = 1; S().hp = 1; DQ.splat('you', 'Unbreakable!', 'miss', 1000); }
   if (S().hp <= 0 && U.laststand && !f.last) { f.last = 1; S().hp = 1; fxHit('laststand'); DQ.splat('you', 'Last stand!', 'miss', 1000); }
   /* never from a forecast or simulation: the delayed call used to fire after the forecast flag was cleared, so the
