@@ -7126,6 +7126,8 @@ html.calm .lw-dd-list{animation:none}
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .m-card:has(.skill-depth-path) > .m-body { min-height: 0; overflow-y: auto; }
+/* compact requirement tiles: the art box matches the 32px picture inside it (the 30px box let it spill by a pixel each side; 4 Dec 2026) */
+.need-tile.compact .nt-art{width:32px;height:32px}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,

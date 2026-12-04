@@ -2363,3 +2363,5 @@ html.calm .lw-dd-list{animation:none}
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .m-card:has(.skill-depth-path) > .m-body { min-height: 0; overflow-y: auto; }
+/* compact requirement tiles: the art box matches the 32px picture inside it (the 30px box let it spill by a pixel each side; 4 Dec 2026) */
+.need-tile.compact .nt-art{width:32px;height:32px}

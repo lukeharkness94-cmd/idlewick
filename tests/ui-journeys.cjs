@@ -19,7 +19,7 @@ const URL=process.env.IDLEWICK_URL||'http://127.0.0.1:8765/';
    await page.evaluate(()=>{DQ.go('overview');});assert.match(await page.locator('.home-glance').innerText(),/0\s*\/\s*5/);
    await page.evaluate(()=>{DQ.startAct('fish','shrimp',{quiet:true});DQ.simulate(5*60000);DQ.startAct('recipe','cook_shrimp',{quiet:true});DQ.simulate(60000);DQ.startAct('wood','normal',{quiet:true});DQ.simulate(4*60000);DQ.ui.render(true);});
    /* a ready main chapter: the action returns to its giver to claim (js/campaign.js) */
-   assert.match(await page.locator('.home-next .btn.primary').innerText(),/Return to Elder Wren/);assert.equal(await page.locator('.home-next .btn.primary').getAttribute('data-do'),'qclaim');
+   /* 4 Dec 2026: this journey picks Mabel's food route (openingpick kitchen), so the chapter is handed in to her */assert.match(await page.locator('.home-next .btn.primary').innerText(),/Return to Mabel the Cook/);assert.equal(await page.locator('.home-next .btn.primary').getAttribute('data-do'),'qclaim');
    await page.evaluate(()=>{DQ.stopAct&&DQ.stopAct(true);DQ.ui.render(true);for(let i=0;i<4;i++)DQ.closeModal&&DQ.closeModal();document.querySelectorAll('.note').forEach(n=>n.remove());});assert.equal(await page.evaluate(()=>DQ.skillUnlocked('cooking')),true,'First Steps teaches the cooking fire');
    await page.waitForTimeout(1500);await page.evaluate(()=>{for(let i=0;i<4;i++)DQ.closeModal&&DQ.closeModal();document.querySelectorAll('.note').forEach(n=>n.remove());});await page.waitForTimeout(600);
    await page.locator('.home-next .btn.primary').click();await page.waitForTimeout(300);

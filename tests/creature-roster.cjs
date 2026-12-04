@@ -27,7 +27,7 @@ const r=await p.evaluate(()=>{const S=DQ.S,D=DQ.data;S.settings.notify=false;for
  out.picks=new Set(Array.from({length:60},()=>DQ.pickEncounter(DQ.huntGround('willowbrook'),null)?.id)).size;
  S.xp.hunting=D.XPF[30];out.picksLater=new Set(Array.from({length:200},()=>DQ.pickEncounter(DQ.huntGround('willowbrook'),null)?.id)).size;
  /* the combat window lists combat areas only, never the hunting ground */
- DQ.go('combat');const names=[...document.querySelectorAll('#view .cw-area-h b')].map(b=>b.textContent);out.window=names;
+ DQ.go('combat');/* 4 Dec 2026: the desktop pick row keeps a hidden legacy copy of each heading; count what the player sees */const names=[...document.querySelectorAll('#view .cw-area-h b')].filter(b=>b.offsetWidth>0).map(b=>b.textContent);out.window=names;
  /* hunting page lists the ground and locks what is above your level */
  S.xp.hunting=0;DQ.ui.DO.huntground();out.locks=document.querySelectorAll('#view .activity-choices .locked, #view .activity-choices [aria-disabled="true"], #view .activity-choices .blackout').length;
  /* a hunt is its own activity (hunt_stalk.js): a catch pays Hunting; an ordinary fight pays no Hunting at all */

@@ -49,7 +49,8 @@ const { chromium } = require('playwright');
     const bait = page.locator('.activity-preparation [data-do="depthbait"]');
     await bait.click();
     assert.equal(await page.evaluate(() => DQ.depthBaitNow()),'bread_paste');
-    assert.ok(await page.evaluate(() => document.querySelector('.activity-preparation').nextElementSibling.matches('.activity-actions')));
+    /* 4 Dec 2026 (desktop action pass, 2 Dec): Start sits in the workbench's fixed controls above the scrolling details, and live preparation stays in view inside those details */
+    assert.ok(await page.evaluate(() => { const prep = document.querySelector('.activity-detail .activity-preparation').getBoundingClientRect(), act = document.querySelector('.activity-controls .activity-actions').getBoundingClientRect(); return act.bottom <= prep.top + 1 && prep.height > 0 && prep.bottom <= innerHeight; }));
     await capture('fishing','idlewick-fishing-bait');
     await page.evaluate(() => { DQ.ui.focusTask('cooking','cook_shrimp'); });
     await capture('cooking','idlewick-cooking-phone',390,844);
