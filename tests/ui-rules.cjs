@@ -7,7 +7,7 @@
    R4  every font comes from the Lettering faces (no hard-coded family)
    R5  no visible text under 13px in the 1920 design (desktop)
    R6  sprites at whole-number scales (the Village town scene is the one exception)
-   R7  wording: no "Bring along", no reputation, no Attack/Strength skills
+   R7  wording: no "Bring along", no reputation, no Strength skill
    Static: R8 no raw vh/vw lengths in css/style.css outside phone rules. */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -116,7 +116,7 @@ const SETUP = {
           if (nw && w) { const k = w / nw; if (Math.abs(k - Math.round(k)) > .02 && k > .98) r.push(['R6', `${im.className} (${(im.closest('[class]:not(img)')||{}).className}) drawn ${nw}px shown at ${k.toFixed(2)}×`]); }
         });
         /* R7 */
-        const words = [[/Bring along/i, 'Bring along'], [/reputation/i, 'reputation'], [/\b(Attack|Strength) (level|\d)/, 'Attack/Strength skill']];
+        const words = [[/Bring along/i, 'Bring along'], [/reputation/i, 'reputation'], [/\bStrength (level|\d)/, 'Strength skill'] /* 4 Dec 2026: Attack is back as the base hit, an attribute; Strength stays gone */];
         for (const [re, w] of words) if (re.test(text) || re.test(tips)) r.push(['R7', w]);
         return r;
       }, { desktop: vw > 860 });
