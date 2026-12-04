@@ -2490,3 +2490,14 @@ html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .
 /* First Steps: what each route leaves you with, on the choice (4 Dec 2026) */
 .muse-choice .fork-gift{font-family:var(--f-body);font-size:var(--fs-meta);background:color-mix(in srgb,var(--go) 30%,transparent);border-radius:var(--r-info);padding:2px 8px}
 .muse-choice .fork-gift b{font-weight:600}
+/* A town gate's two routes (js/town_second_key.js): two labelled bars on the map's locked-town panel, the grand
+   opening's needs and button under them, and one chip in the Village header. */
+.gate-routes{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r-info);background:var(--panel2);display:grid;gap:10px}
+.gate-route{display:grid;gap:4px}
+.gate-route b{font:400 var(--fs-label)/1.2 var(--f-ui);white-space:normal}
+.gate-route .bar{height:10px}
+.gate-route small,.gate-grand small{font-size:var(--fs-meta);color:var(--mute)}
+.gate-grand{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.gate-grand p{margin:0}
+.gate-cost{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.village-map>.phead .gate-chip{flex:none;white-space:nowrap}

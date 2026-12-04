@@ -61,7 +61,7 @@ Q.exploreLead = () => {
   /* 4 another town with more to find */
   const far = D.TOWNS.filter(t => t.id !== S().town && Q.townUnlocked(t.id)).sort((a, b) => discoveriesLeft(b.id) - discoveriesLeft(a.id))[0];
   if (far && discoveriesLeft(far.id) > 0) return { k: 'far', title: `Return to ${far.name}`, text: `${discoveriesLeft(far.id)} creatures there are still undiscovered.`, art: ico('map'), btn: ['travelto', far.id, `Travel to ${far.name}`] };
-  return { k: 'done', title: 'Everything within reach is explored', text: 'Defeat the next boss to open the road onward.', art: ico('trophy'), btn: ['go', 'map', 'World map'] };
+  return { k: 'done', title: 'Everything within reach is explored', text: 'Beat the next boss, or finish restoring the town, to open the road onward.', art: ico('trophy'), btn: ['go', 'map', 'World map'] };
 };
 UI.DO.travelto = id => { if (Q.travel) Q.travel(id); };
 /* the atlas splits creatures into those you fight in each town and those you hunt (owner, 26 Nov 2026). Animals are on
