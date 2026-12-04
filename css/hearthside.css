@@ -2535,3 +2535,6 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* on the Decor tab the catalogue has the column: the trophy wall waits on the Fittings tab */
 @media (min-width:861px){#view:has(.decor-grid)>:not(.house-layout){display:none!important}}
 .col-sub{margin:14px 0 8px;font-size:var(--fs-h3);font-family:var(--f-head,inherit);font-weight:400}
+/* market day on Home: a tag on the town picture beside its name (js/market_day.js) */
+.home-scene>.market-tag{position:absolute;right:12px;bottom:12px;min-height:32px}
+.home-scene>.market-tag.else{background:var(--act-fill,#eadcb8);color:var(--ctl-ink,#2a1c0e);box-shadow:0 0 0 2px var(--ink-line,#2a1c0e)}

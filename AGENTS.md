@@ -583,7 +583,7 @@ dated line to the history file.
   starts it slots both answers to a boss's special and then the hardest hitters the weapon can use, and the known,
   affordable spell that does most against what the hero knows of the creature (`DQ.autoBoard`); a choice made by hand
   turns it off, the sheet turns it back on. Auto alone must clear every boss at its gate at least as well as the plain
-  hero (`AUTO=1 node scripts/sim-bosses.cjs`). A slotted ability's tile says when it acts ("Every 4th attack").
+  hero (`AUTO=1 node scripts/sim-bosses.cjs`, checked by `tests/boss-auto.cjs`). A slotted ability's tile says when it acts ("Every 4th attack").
 - **Athleticism** (owner, 4 Dec 2026: "athleticism should be its own skill with the gauntlet ... builds speed, dodge,
   recovery"; `js/athletics_data.js`, `js/athletics.js`, `tests/athletics.cjs`): a rail skill of its own, opened at
   Combat 5, never part of Combat level. The gauntlet is three courses, each training one stat: the Bags build Speed

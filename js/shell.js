@@ -1,5 +1,6 @@
-/* Idlewick: the app shell. Five hubs (Home, Skills, Combat, World, Hero) with tabs inside each,
-   a calmer top bar, and a Home page built around "Up next". */
+/* Idlewick: the app shell. Five places in the top bar on desktop (Home, Quests, Town, Shop, Journal; Skills lives in
+   the left rail), the same five with Skills for Shop in the phone bar, tabs inside each, and Hero as the portrait.
+   HUBS below also keeps the older hub ids so old links land in their new place. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc, clamp } = DQ;
 const S = () => DQ.S;
