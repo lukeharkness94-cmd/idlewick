@@ -35,7 +35,7 @@ for(const[sk,G]of Object.entries(D.MASTERY_GUILDS)){
  const q={id:id(sk,tier),town:G.town,name:tier==='welcome'?'An invitation to '+G.name:G.pursuit,giver:G.master,adv:1,req:tier==='specialist'?G.init:null,guild:sk,guildTier:tier,main:false,
  blurb:tier==='welcome'?`The ${D.SK[sk].name} guild has a place for you at level 99. ${G.master} asks for a practical demonstration before adding your name to its book. Successful work counts after acceptance; recorded visits and completed bonds can already qualify.`:`Your place in ${G.name} is earned. This optional pursuit puts its approach into practice.`,say:G.offer,
  thanks:tier==='welcome'?`Welcome to ${G.name}. You have a place at our table. Come back when you are ready for the specialist pursuit.`:`You have earned the name “${G.title}”. ${Q.folkPersonality?.(G.master)?.thanks||'Your work will be remembered here.'}`,
- obj:objs,reward:{guild:sk,guildTier:tier}};D.QUESTS.push(q);D.QM[q.id]=q;
+ obj:objs,reward:{guild:sk,guildTier:tier},rtype:'guild'};D.QUESTS.push(q);D.QM[q.id]=q;
  }
 }
 const unlocked0=Q.questUnlocked,blockers0=Q.questBlockers,hidden0=Q.questHidden;

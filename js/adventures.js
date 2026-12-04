@@ -41,7 +41,7 @@ D.DISCOVERIES = {
 D.DISCOVERIES.goblin_satchel = { name: 'A goblin’s satchel', place: 'willowbrook', text: 'One of the goblins drops a scruffy satchel. Inside: a brass buckle, a half-eaten turnip and a note in big angry letters: “ALL GOBLINS TO THE HILL FORT. PRACTISE WAR CRY. — GRUBNASH”.',
   when: (ev, key) => ev === 'kill' && key === 'goblin' && T() === 'willowbrook', rate: 1 / 3, pity: 4,
   choices: [
-    { id: 'orrin', label: 'Take the note to Sergeant Orrin (+60 Melee and Defence XP)', text: 'Orrin reads it twice, then shows you how goblins telegraph a war cry: a deep breath, a stamp, then the shout. You will see it coming now.', reward: { xp: { attack: 60, defence: 60 } } },
+    { id: 'orrin', label: 'Take the note to Sergeant Orrin (+60 Melee and Defence XP)', text: 'Orrin reads it twice, then shows you how goblins telegraph a war cry: a deep breath, a stamp, then the shout. You will see it coming now.', reward: { xp: { melee: 60, defence: 60 } } },
     { id: 'buckle', label: 'Sell the brass buckle (+40 coins)', text: 'The smith gives you a fair price for the buckle, enough to put towards a piece of armour.', reward: { coins: 40 } }
   ] };
 const total = () => Object.keys(D.DISCOVERIES).length;
@@ -58,21 +58,21 @@ D.ADVENTURES = ADVENTURES;
   Q('am_map', 'willowbrook', 'A Map in the Bark', 'Elder Wren', null, 'weathered_map', 'That’s the old Bramble Mill on your map, pet, just beyond Mossbarrow. Nobody has been up there since the miller vanished. Cut oak for the damaged door and pack cooked shrimp for the journey. Then ask Bramble about the mill. She knew him better than anyone.',
     [{ ev: 'chop', key: 'oak', n: 15, label: 'Chop 15 oak logs for the mill door' }, { ev: 'deliver', key: 'shrimp', n: 8, label: 'Pack 8 cooked shrimp for the road' }], { xp: { woodcutting: 400, cooking: 200 }, coins: 120 }, 'mill', 1),
   Q('am_mill', 'mossbarrow', 'The Bramble Mill', 'Granny Bramble', 'am_map', 'weathered_map', 'There are scarecrows walking round the mill at night, dear. They were meant to keep the birds away, not the neighbours. Study how they move before you go near them, then clear them from the grounds. I’d like to see the old place again, if it’s safe.',
-    [{ ev: 'guide', key: 'scarecrow', n: 1, label: 'Study the scarecrow in your field guide' }, { ev: 'kill', key: 'scarecrow', n: 8, label: 'Drive off 8 scarecrows at the mill' }], { xp: { attack: 500, strength: 500 }, coins: 250 }, 'mill', 2),
+    [{ ev: 'guide', key: 'scarecrow', n: 1, label: 'Study the scarecrow in your field guide' }, { ev: 'kill', key: 'scarecrow', n: 8, label: 'Drive off 8 scarecrows at the mill' }], { xp: { melee: 1000 }, coins: 250 }, 'mill', 2),
   Q('am_box', 'mossbarrow', 'The Miller’s Strongbox', 'Granny Bramble', 'am_mill', 'weathered_map', 'We found a strongbox inside the mill. The lock is seized, but we ought to be able to make a replacement key from bronze. There’s a note on the lid: “For whoever keeps the village fed.” Smelt the metal and help bring in the harvest. I think my brother would have approved of that.',
     [{ ev: 'smelt', key: 'bar_bronze', n: 5, label: 'Smelt 5 bronze bars for a new key' }, { ev: 'harvest', key: '*', n: 5, label: 'Bring in 5 harvests, as the miller would have' }], { xp: { smithing: 600, farming: 400 }, coins: 400, items: { millers_bell: 1 } }, 'mill', 3),
 
   Q('al_lantern', 'ironpeak', 'A Lantern in the Ore', 'Foreman Dunmore', null, 'rusted_lantern', 'I know that mark on the lantern. My father used to stamp it into the brass. He went down to the drowned gallery forty winters ago and never came back. If you mean to look for his workshop, clear the old shaft and smelt iron for the supports. Please don’t go down until it’s safe.',
     [{ ev: 'mine', key: '*', n: 40, label: 'Mine 40 ore to clear the old shaft' }, { ev: 'smelt', key: 'bar_iron', n: 10, label: 'Smelt 10 iron bars for supports' }], { xp: { mining: 2000, smithing: 1200 }, coins: 600 }, 'lantern', 1),
   Q('al_gallery', 'ironpeak', 'The Drowned Gallery', 'Foreman Dunmore', 'al_lantern', 'rusted_lantern', 'The gallery’s flooded to the knee, and raiders have made a camp in it. There are trolls farther in, where the water gets deeper. Study the trolls before you start clearing the place. I want to know what happened to my father. I don’t want another family waiting for someone to come back.',
-    [{ ev: 'guide', key: 'troll', n: 1, label: 'Study the mountain troll in your field guide' }, { ev: 'kill', key: 'raider', n: 12, label: 'Clear 12 raiders from the gallery' }, { ev: 'kill', key: 'troll', n: 4, label: 'Wake and defeat 4 trolls' }], { xp: { attack: 2500, defence: 2500 }, coins: 1200 }, 'lantern', 2),
+    [{ ev: 'guide', key: 'troll', n: 1, label: 'Study the mountain troll in your field guide' }, { ev: 'kill', key: 'raider', n: 12, label: 'Clear 12 raiders from the gallery' }, { ev: 'kill', key: 'troll', n: 4, label: 'Wake and defeat 4 trolls' }], { xp: { melee: 2500, defence: 2500 }, coins: 1200 }, 'lantern', 2),
   Q('al_rest', 'ironpeak', 'The Lamplighter’s Rest', 'Foreman Dunmore', 'al_gallery', 'rusted_lantern', 'We found his workbench. The lens is still in its frame, half finished. Would you help finish the fittings? And cook something for the miners who cleared the way with you. I need a moment before I go back in there. I’ll join you when I can.',
     [{ ev: 'craft', key: '*', n: 5, label: 'Craft 5 items at the lamplighter’s bench' }, { ev: 'cook', key: '*', n: 15, label: 'Cook 15 meals for the miners' }], { xp: { crafting: 1500, cooking: 1200 }, coins: 1500, items: { lamplighter_lens: 1 } }, 'lantern', 3),
 
   Q('af_star', 'skyreach', 'A Shard of Starlight', 'Brother Aldous', null, 'star_shard', 'I saw a star fall beyond the Hollow Crown last winter. The great bustards have been restless ever since, and the golems aren’t helping anyone get close enough to investigate. Deal with the bustards and golems first. Then we can have a proper look at that shard of yours.',
     [{ ev: 'kill', key: 'great_bustard', n: 15, label: 'Hunt 15 great bustards' }, { ev: 'kill', key: 'golem', n: 8, label: 'Quiet 8 cloud golems' }], { xp: { ranged: 6000, magic: 4000 }, coins: 3000 }, 'star', 1),
   Q('af_fall', 'hollow', 'Where the Star Fell', 'The Last Warden', 'af_star', 'star_shard', 'The star fell into that crater. Shades gather around it, and horrors wait along the rim. They are feeding on its light. Read what the field guide says about the shades before you go down, then clear a path. I have watched this place alone for a long time. I would be glad of your help.',
-    [{ ev: 'guide', key: 'shade', n: 1, label: 'Study the shade in your field guide' }, { ev: 'kill', key: 'shade', n: 15, label: 'Drive 15 shades from the crater' }, { ev: 'kill', key: 'horror', n: 6, label: 'Defeat 6 horrors at the rim' }], { xp: { attack: 8000, strength: 8000 }, coins: 6000 }, 'star', 2),
+    [{ ev: 'guide', key: 'shade', n: 1, label: 'Study the shade in your field guide' }, { ev: 'kill', key: 'shade', n: 15, label: 'Drive 15 shades from the crater' }, { ev: 'kill', key: 'horror', n: 6, label: 'Defeat 6 horrors at the rim' }], { xp: { melee: 16000 }, coins: 6000 }, 'star', 2),
   Q('af_home', 'hollow', 'Starlight Returned', 'The Last Warden', 'af_fall', 'star_shard', 'The star’s heart is still glowing at the bottom of the crater. It will need a strong setting if you are to carry it safely. Forge the fittings and return your shard to the heart. Then take it somewhere people can share its light. It has spent long enough down here.',
     [{ ev: 'smith', key: '*', n: 10, label: 'Smith 10 pieces for a worthy setting' }, { ev: 'deliver', key: 'star_shard', n: 1, label: 'Return the star shard to its heart' }], { xp: { smithing: 6000, crafting: 4000 }, coins: 8000, items: { star_heart: 1 } }, 'star', 3)
 ].forEach(q => { D.QUESTS.push(q); D.QM[q.id] = q; });
@@ -87,23 +87,23 @@ const B = (id, town, name, giver, adv, req, blurb, obj, reward, stage, extra) =>
 [
   B('bl_silence', 'mossbarrow', 'The Silent Bells', 'Granny Bramble', 18, null, '',
     [{ ev: 'kill', key: 'wolf', n: 10, label: 'Drive off 10 wolves stirred up on the night of the theft' }, { ev: 'chop', key: 'oak', n: 20, label: 'Chop 20 oak logs for a temporary bell frame' }],
-    { xp: { attack: 1500, woodcutting: 800 }, coins: 600 }, 1),
+    { xp: { melee: 1500, woodcutting: 800 }, coins: 600 }, 1),
   B('bl_road', 'saltmere', 'Salt on the Boots', 'Harbourmaster Ilsa', 20, 'bl_silence', '',
     [{ ev: 'guide', key: 'bandit', n: 1, label: 'Study the coast-road bandits in your field guide' }, { ev: 'kill', key: 'bandit', n: 12, label: 'Clear 12 bandits from the coast road' }],
-    { xp: { strength: 2000, defence: 1000 }, coins: 900 }, 2),
+    { xp: { melee: 2000, defence: 1000 }, coins: 900 }, 2),
   B('bl_ledger', 'saltmere', "Mother Silt's Ledger", 'Harbourmaster Ilsa', 22, 'bl_road', 'Mother Silt keeps accounts of every load that passes through the coves, including the stolen bells. One of her smugglers carries the ledger. Fish among the people on the shore and watch their movements, then take it back from the smugglers. With names and dates, I can do more than merely accuse them.',
     [{ ev: 'catch', key: '*', n: 25, label: 'Fish 25 catches at the coves while you watch' }, { ev: 'kill', key: 'smuggler', n: 10, label: 'Take the ledger from the smugglers (10 defeated)' }],
-    { xp: { attack: 2000, fishing: 1200 }, coins: 1200 }, 3, {
+    { xp: { melee: 2000, fishing: 1200 }, coins: 1200 }, 3, {
       choices: [
         { id: 'ilsa', label: 'Hand the ledger to Harbourmaster Ilsa', text: 'Ilsa reads it by lamplight, jaw tight. “Names, dates, ships. Enough to hang half the coast.” The harbour wardens will move at dawn.' },
         { id: 'silt', label: 'Return it to Mother Silt, for a favour', text: 'Mother Silt weighs the ledger in one hand and you in the other. “Honest thieves are rare. I owe you, and I pay my debts.” She ties a knot of tarred rope around your finger.' }
       ] }),
   B('bl_orrin', 'saltmere', 'An Old Friend in Port', 'Sergeant Orrin', 24, 'bl_ledger', '',
     [{ ev: 'kill', key: 'pirate', n: 8, label: 'Defeat 8 pirates crewing the bell ship' }, { ev: 'cook', key: '*', n: 20, label: 'Cook 20 meals for the night watch' }, { ev: 'smith', key: '*', n: 10, label: 'Mend the harbour chain (smith 10 pieces)' }],
-    { xp: { attack: 3000, strength: 3000 }, coins: 1500 }, 4),
+    { xp: { melee: 6000 }, coins: 1500 }, 4),
   B('bl_tide', 'saltmere', 'The Bells Below the Tide', 'Harbourmaster Ilsa', 26, 'bl_orrin', '',
     [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle and open his hold' }],
-    { xp: { attack: 4000, strength: 4000, defence: 4000 }, coins: 2500 }, 5),
+    { xp: { melee: 8000, defence: 4000 }, coins: 2500 }, 5),
   B('bl_ring', 'mossbarrow', 'Ring It Home', 'Granny Bramble', 28, 'bl_tide', 'The chapel bell is back, dear. We’ve got it on a cart, the right way round this time. Help bring in the harvest for the celebration and make a new rope and fittings. I want everyone here when we raise it. Some of them have forgotten what it sounds like.',
     [{ ev: 'harvest', key: '*', n: 10, label: 'Bring in 10 harvests for the garlands' }, { ev: 'craft', key: '*', n: 5, label: 'Craft 5 items for a new bell rope and fittings' }],
     { xp: { crafting: 2500, farming: 2000 }, coins: 2500 }, 6)
@@ -123,7 +123,7 @@ vary('bl_silence', {
 vary('bl_road', {
   blurb: () => `${DQ.choiceOf('lost_traveller') === 'share' ? 'You fed my niece when she was lost on the jetty. Thank you; she has not stopped talking about it. ' : DQ.choiceOf('lost_traveller') === 'directions' ? 'You helped my niece find her way home along the coast road. I appreciate that. ' : ''}I’ve seen your bell, wrapped in sailcloth on a cart bound for the smugglers’ coves. Paid bandits are keeping people off that stretch of coast. Study how they fight, then clear the road so we can follow the cart.`,
   thanks: () => 'The cart reached the coves. Someone is paying well for old bells, and Mother Silt is keeping the accounts. We need to see her ledger.',
-  reward: () => DQ.choiceOf('lost_traveller') === 'share' ? { xp: { strength: 2000, defence: 1000 }, coins: 1200 } : { xp: { strength: 2000, defence: 1000 }, coins: 900 }
+  reward: () => DQ.choiceOf('lost_traveller') === 'share' ? { xp: { melee: 2000, defence: 1000 }, coins: 1200 } : { xp: { melee: 2000, defence: 1000 }, coins: 900 }
 });
 vary('bl_ledger', { thanks: () => '' });
 vary('bl_orrin', {
@@ -135,7 +135,7 @@ vary('bl_tide', {
   blurb: () => DQ.choiceOf('bl_ledger') === 'silt'
     ? 'Barnacle stole from me as well. His hold is full of bells, including the one you came looking for. Defeat him and you can take Mossbarrow’s bell home. Keep that knot I gave you; my people will recognise it and know whose side you’re on.'
     : 'Barnacle’s hold is full of stolen bells. The ledger gives us the names of the ships that carried them, so we can prove where they belong. Defeat him and my wardens will see the bells returned. You won’t have to carry them all home yourself.',
-  reward: () => ({ xp: { attack: 4000, strength: 4000, defence: 4000 }, coins: 2500, items: { [DQ.choiceOf('bl_ledger') === 'silt' ? 'smugglers_knot' : 'wardens_greathelm']: 1 } }),
+  reward: () => ({ xp: { melee: 8000, defence: 4000 }, coins: 2500, items: { [DQ.choiceOf('bl_ledger') === 'silt' ? 'smugglers_knot' : 'wardens_greathelm']: 1 } }),
   thanks: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'There’s Mossbarrow’s bell. Take it home, with my compliments. I’ll arrange the return of the others. There may be a small handling fee. I did say I was on your side, not that I’d retired.' : 'The bells are safe, and the wardens are arranging their return. Take this greathelm. You stood with us when the harbour needed you, and I want you properly equipped for whatever comes next.'
 });
 vary('bl_ring', {

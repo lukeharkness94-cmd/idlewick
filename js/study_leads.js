@@ -19,7 +19,7 @@
     }
   ];
   for (const q of leads) {
-    Object.assign(q,{town:'willowbrook', adv:1, main:false, spoken:true});
+    Object.assign(q,{town:'willowbrook', adv:1, main:false, spoken:true, rtype:'keepsake'});
     D.QUESTS.push(q);
     D.QM[q.id]=q;
   }

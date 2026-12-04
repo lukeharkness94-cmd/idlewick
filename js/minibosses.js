@@ -28,11 +28,11 @@ const quest = q => { if (D.QM[q.id]) return; D.QUESTS.push(q); D.QM[q.id] = q; }
 quest({ id: 'mb_gnarlroot', town: 'mossbarrow', name: 'Roots in the Orchard', giver: 'Granny Bramble', adv: 12, req: null,
   blurb: 'There’s a stump walking round my orchard, dear, and it swats anyone who goes near the apples. We’ve called it Gnarlroot. Read its field-guide entry before you try to shift it, then help us get the orchard back. I can spare a few apples. I cannot spare another apple-picker.',
   obj: [{ ev: 'guide', key: 'gnarlroot', n: 1, label: 'Study Gnarlroot in your field guide' }, { ev: 'kill', key: 'gnarlroot', n: 1, label: 'Defeat Gnarlroot in the orchard' }],
-  reward: { xp: { strength: 1400, defence: 900 }, coins: 400 }, thanks: 'There. It only wanted pruning, poor old thing. Take some coins, and come by for pie.' });
+  reward: { xp: { melee: 1400, defence: 900 }, coins: 400 }, thanks: 'There. It only wanted pruning, poor old thing. Take some coins, and come by for pie.' });
 quest({ id: 'mb_rookmother', town: 'mossbarrow', name: 'The Rookmother', giver: 'Hunter Wynn', adv: 15, req: null,
   blurb: 'The rooks are stripping the wheat fields, and their mother is bigger than a dog. I’ve been trying to bring her down for years. Read what we know about her, then have a go. Don’t feel obliged to tell me how easy you found it.',
   obj: [{ ev: 'guide', key: 'rookmother', n: 1, label: 'Study the Rookmother in your field guide' }, { ev: 'kill', key: 'rookmother', n: 1, label: 'Bring down the Rookmother' }],
-  reward: { xp: { attack: 1800, hitpoints: 1000 }, coins: 650 }, thanks: 'Twenty years! And you just walked up and did it. I am going to need a drink, and so are you.' });
+  reward: { xp: { melee: 1800, hitpoints: 1000 }, coins: 650 }, thanks: 'Twenty years! And you just walked up and did it. I am going to need a drink, and so are you.' });
 
 /* ---------- Saltmere to Skyreach (Nov 2026): two challenges in every later region ----------
    After Barnacle the next named fight used to be Frostmaw twenty combat levels on, then Morwenna and Pyrrhax another
@@ -95,7 +95,7 @@ if (D.LORE) Object.assign(D.LORE, {
  ['stormram', 'ms_stormram', 'The Crown of Lightning', 'Brother Aldous', 87, 'A ram with lightning in its horns has taken over the abbey stair. An impressive creature. Rather less impressive when you’re halfway up with the bread. Read about the Stormcrown Ram, then help us move it off the steps. We can admire it from a sensible distance afterwards.', 'Humble the Stormcrown Ram', 300000, 42000, 'A blessing, as I said. Much more of a blessing from down here.'],
  ['cloudbreaker', 'ms_cloudbreaker', 'What Swims Below', 'Abbot Seren', 91, 'For forty years I’ve watched something rise out of the cloud sea and strike the lower terraces. We call it Cloudbreaker. Study what we have recorded before you try to turn it back. I am tired of asking the monks to mend a home they cannot keep safe.', 'Turn back Cloudbreaker', 380000, 55000, 'Forty years, and you are the first to see all of it at once. Tell me everything.']
 ].forEach(([mid, id, name, giver, adv, blurb, label, xp, coins, thanks]) => { const m = D.MON[mid];
-  quest({ id, town: m.town, name, giver, adv, req: null, blurb, obj: [{ ev: 'guide', key: mid, n: 1, label: `Study ${m.mini.short} in your field guide` }, { ev: 'kill', key: mid, n: 1, label }], reward: { xp: { melee: xp, defence: Math.round(xp * .6) }, coins }, thanks }); });
+  quest({ id, town: m.town, name, giver, adv, req: null, rtype: 'bounty', blurb, obj: [{ ev: 'guide', key: mid, n: 1, label: `Study ${m.mini.short} in your field guide` }, { ev: 'kill', key: mid, n: 1, label }], reward: { xp: { melee: xp, defence: Math.round(xp * .6) }, coins }, thanks }); });
 
 /* ---------- art: two original creatures, drawn in the house style ---------- */
 const A = DQ.pixelArt;

@@ -75,12 +75,12 @@ const acknowledgements={
  mq_magic:'The book is together again. Thank you. Take the staff and runes, and practise with the simpler spells first. If anything begins humming that wasn’t humming before, put it down and come and find me.',
  miners_pick:'The props are sound and the rats are out. Good work. Here’s the pickaxe I promised. You can start with copper and tin; there’s no sense going after the deepest seam on your first day.',
  seeds_of_hope:'Those are good potatoes, dear. You’ve earned your patch. Keep a few seeds back for the next planting, and there’ll always be something useful waiting here for you to grow.',
- egg_hunt:'Ten eggs for the market, and the animals look well cared for. Thank you, dear. Duchess has stopped shouting at the gate, which is about as close as she gets to a compliment.',
+ egg_hunt:'Five eggs for the market, and the animals look well cared for. Thank you, dear. Duchess has stopped shouting at the gate, which is about as close as she gets to a compliment.',
  boar_hunt:'The farmers can get back to their fields. I’ve set aside a weapon to suit the way you fight. Take it. Old Tusk won’t have gone far.',
  king_of_the_wood:'I didn’t think I’d ever see those tusks this close. The woods will be quieter now. Thank you. Give me a minute, then we’ll find somewhere to sit.',
  crab_cull:'The crew can get to the pier supports now. I’ll have the repairs started before the tide turns. Thank you; losing a few posts is quite enough trouble without losing the whole pier.',
  quick_fingers:'You’re getting the hang of it. Keep some of those coins for yourself. Learning a trade ought to pay, particularly this one.',
- salt_cod:'Twenty plates, and not one complaint I’m prepared to recognise. Splendid. The harbour has had its supper, and I shall describe the menu change as an inspired decision.',
+ salt_cod:'Ten plates, and not one complaint I’m prepared to recognise. Splendid. The harbour has had its supper, and I shall describe the menu change as an inspired decision.',
  forged_in_salt:'The bars are sound and the fittings are finished. That clears a proper space on my order book. Thank you. I’ll show you the next batch when you’re ready.',
  captains_bane:'The boats can enter the harbour without paying a pirate first. We’ll start bringing the crews home. Saltmere owes you more than a fee on a harbour ledger.',
  deep_vein:'Coal for the furnaces and gold out of the old workings. That’s what I needed. You checked your way back, too. I’d be a poor foreman if I forgot to thank you for that part.',
@@ -91,7 +91,7 @@ const acknowledgements={
  bone_collector:'The graves are quiet again. I’ll replace the markers where they were disturbed. Thank you for giving me the chance to remember these people as they were.',
  swamp_supper:'There, that smells like supper. The travellers will be glad of something warm after crossing the fen. So will I, if you’ve left me a plate.',
  forge_of_embers:'Good runite, cleanly brought out. I can work with this. Take your pay, and come back when you’re ready to see what the forge can make of it.',
- shark_feast:'Thirty sharks cooked and accounted for. The stores are full enough for the march. Thank you. I might even manage to put the list down for supper.',
+ shark_feast:'Fifteen sharks cooked and accounted for. The stores are full enough for the march. Thank you. I might even manage to put the list down for supper.',
  drakehide_deal:'The patrol has equipment to spare and fewer drakes on its route. That’s two problems off the list. I can’t promise I won’t find a third, but it can wait until you’ve rested.',
  cloud_harvest:'The kitchens have starfruit and skyfin, and everyone who went out has come back. A successful harvest by all my measures. Shall we see what the cook has made for us?'
 };

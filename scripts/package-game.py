@@ -3,6 +3,8 @@ from pathlib import Path
 import argparse
 import base64
 import re
+import subprocess
+import sys
 
 parser = argparse.ArgumentParser()
 parser.add_argument("output", nargs="?", type=Path,
@@ -30,5 +32,18 @@ def script(match):
 html = re.sub(r'<script src="([^"]+)"></script>',
               script, html)
 args.output.parent.mkdir(parents=True, exist_ok=True)
-args.output.write_text(html)
+# Build check (owner, 4 Dec 2026): every quest declares a reward type and pays what it declares. The candidate is
+# written beside the output and only replaces it when the check passes; a failing check fails the build.
+candidate = args.output.with_name(args.output.name + '.candidate')
+candidate.write_text(html)
+try:
+    check = subprocess.run(['node', str(root / 'scripts' / 'check-quest-rewards.cjs'), str(candidate)], capture_output=True, text=True)
+except FileNotFoundError:
+    candidate.unlink(missing_ok=True)
+    sys.exit('Build failed: Node is needed to check the quest rewards (scripts/check-quest-rewards.cjs).')
+if check.returncode != 0:
+    candidate.unlink(missing_ok=True)
+    sys.exit('Build failed.\n' + (check.stderr or check.stdout).strip())
+candidate.replace(args.output)
+print(check.stdout.strip())
 print(args.output.resolve())
