@@ -18,19 +18,20 @@ DQ.invDirty = false;
 
 DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
   const kit=D.STARTER_KITS?.[starter]||{weapon:'bronze_sword'};
+  D.rescaleFoes && D.rescaleFoes();
   const xp = {}; D.SKILLS.forEach(s => xp[s.id] = 0); xp.hitpoints = D.XPF[10];
   return {
     restorationVersion: 1, legacyRestoration: {},
     journey: 'boss', projects: {}, projectGiven: {}, minis: {}, pinnedProject: null, homeDismissedSuggestion: '', noticeBadges: {},
     v: 2, name, look: look || { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' },
     created: Date.now(), lastSeen: Date.now(), playtime: 0, awayMs: 0, awayEff: 0, tele: { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }, seenTabs: {}, disc: {}, lastAway: null, exportedAt: 0, snoozeBk: 0, title: null, research: { done: {}, active: [] },
-    xp, coins: 25, hp: 10, inv: { bread: 5, ...(kit.runes?{rune:kit.runes}:{}) }, bank: {}, equip: { weapon: kit.weapon, ...(kit.ammo?{ammo:kit.ammo}:{}) }, ammo: { id: kit.ammo||null, n: kit.quantity||0 },
+    xp, atkXp: 0, coins: 25, hp: 10, inv: { bread: 5, ...(kit.runes?{rune:kit.runes}:{}) }, bank: {}, equip: { weapon: kit.weapon, ...(kit.ammo?{ammo:kit.ammo}:{}) }, ammo: { id: kit.ammo||null, n: kit.quantity||0 },
     town: 'willowbrook', towns: { willowbrook: { visited: true, boss: false } },
     q: {}, ach: {}, seen: {}, unlocked: {}, toolUpgrades: {}, skillUpgrades: {},
     unlockRules: 2,
     stats: { carve: 0, voyage: 0, train: 0, harvest: 0, collect: 0, pets: 0, furnish: 0, hired: 0, catch: 0, chop: 0, mine: 0, thieve: 0, cook: 0, burn: 0, smelt: 0, smith: 0, craft: 0, alch: 0, brew: 0, enchant: 0, kill: 0, earned: 0, deaths: 0, bought: 0, sold: 0, equipped: 0, tools: 0, rare: 0 },
     settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
-    style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark',
+    style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
@@ -205,12 +206,17 @@ DQ.load = () => {
   }
 };
 function migrate(S) {
+  D.rescaleFoes && D.rescaleFoes();
   /* Attack + Strength became Melee (Nov 2026): Melee takes the higher of the two; the lower still counts towards Hero level */
   if (S.xp && (Object.prototype.hasOwnProperty.call(S.xp, 'attack') || Object.prototype.hasOwnProperty.call(S.xp, 'strength')) && !S.meleeMerged) {
     const a = +S.xp.attack || 0, b = +S.xp.strength || 0; S.xp.melee = Math.max(+S.xp.melee || 0, a, b); S.xpLegacy = (S.xpLegacy || 0) + Math.min(a, b);
     S.xpOld = { attack: a, strength: b }; delete S.xp.attack; delete S.xp.strength; S.meleeMerged = 1;
   }
   DQ.xpAliases(S);
+  /* Attack (4 Dec 2026): an older hero starts at their best fighting style, so Combat level and boss access do not move */
+  /* the equipped spell (4 Dec 2026): an older hero keeps casting only if they fought with a staff, so nobody's runes are spent by surprise */
+  if (typeof S.spellOn !== 'boolean') S.spellOn = !!(D.ITEMS[S.equip && S.equip.weapon] && D.ITEMS[S.equip.weapon].style === 'magic');
+  if (typeof S.atkXp !== 'number') S.atkXp = Math.max(+S.xp.melee || 0, +S.xp.ranged || 0, +S.xp.magic || 0);
   if (DQ.migrateBeasts) DQ.migrateBeasts(S);
   // A rule change must preserve skills the player has already trained.
   for (const skill of D.SKILLS) {
@@ -332,28 +338,34 @@ DQ.unlockHow = sk => { const s=D.SK[sk]; if(s.actionReq)return DQ.actionProgress
   return `Complete “${quest?.name || s.questName}”${goals ? ': ' + goals : ''}`;
 } return `Reach Hero level ${s.unlock}`; };
 DQ.maxHp = () => DQ.lvl('hitpoints');
+/* Attack (owner, 4 Dec 2026): the hero's base hit. Level 1 hits for 1, each level adds 1, and the weapon's bonus goes on
+   top. It grows with every point of fighting-style XP (catch-up excluded), so a one-style hero's Attack equals that
+   style and older heroes start at their best style: nobody's Combat level moves. An attribute, not a skill: no page,
+   rail row or ladder, and it never counts towards Hero level. */
+/* never below your best fighting style (which also keeps test fixtures and older saves honest) */
+DQ.attackXp = () => { const x = DQ.S.xp || {}; return Math.max(+DQ.S.atkXp || 0, +x.melee || 0, +x.ranged || 0, +x.magic || 0); };
+DQ.attackLvl = () => D.lvlOf(DQ.attackXp());
+DQ.attackPct = () => { const l = DQ.attackLvl(); return l >= 99 ? 100 : (DQ.attackXp() - D.XPF[l]) / Math.max(1, D.XPF[l + 1] - D.XPF[l]) * 100; };
 DQ.combatLvl = () => {
   const L = DQ.lvl, base = .25 * (L('defence') + L('hitpoints'));
-  return Math.floor(base + .65 * Math.max(L('melee'), L('ranged'), L('magic'))); /* every fighting style counts the same */
+  return Math.floor(base + .65 * DQ.attackLvl());
 };
-/* Progress towards the next combat level: the formula evaluated with fractional skill levels, plus the cheapest single-skill route. */
-const combatFrom = L => { const base = .25 * (L.defence + L.hitpoints); return base + .65 * Math.max(L.melee, L.ranged, L.magic); };
+/* Progress towards the next combat level: the formula evaluated with fractional levels, plus the cheapest single route. */
+const combatFrom = L => .25 * (L.defence + L.hitpoints) + .65 * L.attack;
 DQ.combatProgress = () => {
-  const ids = ['melee', 'defence', 'hitpoints', 'ranged', 'magic'], L = {}, F = {};
-  ids.forEach(k => { L[k] = DQ.lvl(k); F[k] = L[k] + (L[k] >= 99 ? 0 : DQ.pctNext(k) / 100); });
-  /* The bar follows the skill you are training (or else the cheapest route): how far that skill has come towards the XP
-     that tips the combat level over, so the percentage and "N XP reaches combat X" always describe the same thing. Combat
-     level only changes on whole skill levels, so the earlier fractional-formula bar could read 99% with a level to go. */
+  const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee', L = { attack: DQ.attackLvl(), defence: DQ.lvl('defence'), hitpoints: DQ.lvl('hitpoints') };
+  const have = k => k === 'attack' ? DQ.attackXp() : DQ.S.xp[k];
   const lvl = DQ.combatLvl(), next = lvl + 1;
-  const routes = ids.filter(k => DQ.skillUnlocked(k)).map(k => { const T = { ...L }; while (T[k] < 99 && Math.floor(combatFrom(T)) < next) T[k]++; return Math.floor(combatFrom(T)) >= next ? { skill: k, xp: Math.max(0, D.XPF[T[k]] - DQ.S.xp[k]), from: D.XPF[L[k]], to: D.XPF[T[k]] } : null; }).filter(Boolean).sort((a, b) => a.xp - b.xp);
-  const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee', focus = { accurate: 'attack', aggressive: 'strength', defensive: 'defence', offense: st }[(DQ.S.style || {})[st]];
-  const route = routes.find(r => r.skill === focus) || routes[0] || null;
-  const pct = lvl >= 126 || !route ? 100 : Math.min(99, Math.max(0, (DQ.S.xp[route.skill] - route.from) / Math.max(1, route.to - route.from) * 100));
+  /* fighting raises Attack with the style in hand, so the Attack route is shown as that style */
+  const routes = ['attack', 'defence', 'hitpoints'].map(k => { const T = { ...L }; while (T[k] < 99 && Math.floor(combatFrom(T)) < next) T[k]++; return Math.floor(combatFrom(T)) >= next ? { skill: k === 'attack' ? st : k, attr: k, xp: Math.max(0, D.XPF[T[k]] - have(k)), from: D.XPF[L[k]], to: D.XPF[T[k]], have: have(k) } : null; }).filter(Boolean).sort((a, b) => a.xp - b.xp);
+  const focus = (DQ.S.style || {})[st] === 'defensive' ? 'defence' : 'attack';
+  const route = routes.find(r => r.attr === focus) || routes[0] || null;
+  const pct = lvl >= 126 || !route ? 100 : Math.min(99, Math.max(0, (route.have - route.from) / Math.max(1, route.to - route.from) * 100));
   return { lvl, next, pct, best: routes[0] || null, route, routes };
 };
 /* Catch-up: while your combat level trails your Hero level, combat skills learn faster (+15% per level behind, up to +200%). */
 /* fractional combat level (skills' progress counted), so the catch-up bonus eases off smoothly instead of in steps */
-DQ.combatExact = () => { const L = {}; ['melee', 'defence', 'hitpoints', 'ranged', 'magic'].forEach(k => { L[k] = DQ.lvl(k) + (DQ.lvl(k) >= 99 ? 0 : DQ.pctNext(k) / 100); }); return combatFrom(L); };
+DQ.combatExact = () => { const L = {}; ['defence', 'hitpoints'].forEach(k => { L[k] = DQ.lvl(k) + (DQ.lvl(k) >= 99 ? 0 : DQ.pctNext(k) / 100); }); L.attack = DQ.attackLvl() + DQ.attackPct() / 100; return combatFrom(L); };
 DQ.combatCatchUp = () => Math.min(2, .15 * Math.max(0, DQ.advLvl() - DQ.combatExact()));
 /* the permanent XP bonus (skill and Hero levels, buffs), shown on skill chips; catch-up is shown on its own */
 DQ.xpBonusBase = sk => DQ.xpMult(sk) / (COMBAT_SKILLS.has(sk) ? 1 + DQ.combatCatchUp() : 1);

@@ -8,6 +8,30 @@ Evidence from the game's own fight forecast (96 seeded fights per row). Reproduc
 - `PARITY=1 node scripts/sim-bosses.cjs`: melee, ranged and magic at the same combat level
 - `node scripts/sim-uniques.cjs` (new): each unique against the regular gear it replaces
 
+## One Attack, equal weapons (4 Dec 2026, owner)
+
+Attack is the hero's base hit: 1 at the start, +1 a level, raised by all weapon and spell damage. A weapon adds its
+tier's bonus and every kind (melee, ranged, staff) of one tier has the same speed (2.0 s), hit and accuracy. Any weapon
+may keep one spell ready, cast on its own timer for runes, worth about a fifth of damage. Creature health was rescaled
+once by the growth in the hero's hit at the creature's level (`D.rescaleFoes`), and XP is paid on the old scale, so
+fight lengths, boss odds and levelling pace stay where they were.
+
+Plain sword hero at each gate, before and after (96 fights; win % / time):
+
+| Boss | Before | After |
+| --- | --- | --- |
+| Grubnash | 100% / 16s | 100% / 13s |
+| Old Tusk | 70% / 113s | 69% / 113s |
+| Barnacle | 96% / 36s | 99% / 35s |
+| Frostmaw | 76% / 81s | 80% / 82s |
+| Morwenna | 80% / 52s | 85% / 53s |
+| Pyrrhax | 76% / 87s | 80% / 85s |
+| Zephyrion | 78% / 80s | 75% / 80s |
+| Hollow King | 63% / 102s | 75% / 104s |
+
+Prepared (COUNTER=1): 88% to 100%. Morwenna and Pyrrhax's edges were raised (1.15/1.28 and 1.25/1.3) to hold them.
+What this cannot tell you: how the fights feel to a person, or whether a hand-set loadout beats these scripted ones.
+
 ## Boss edge (29 Nov 2026, owner: "go with your picks")
 
 Goal: a plain hero at a boss's requirement wins about 70%, a prepared one (the field guide's counter, its ability, good

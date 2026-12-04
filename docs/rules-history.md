@@ -603,3 +603,8 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   unlock skills"). Smithing, Crafting and Thieving, which their main quests used to teach, now open by doing; the quests
   remain and still teach on hand-in if the skill is not yet learned. Muse's quest rewrite (three tiers, reward types,
   Questmaster) was accepted the same day with this one exception and is scheduled after the combat rework.
+- 4 Dec 2026: combat rework, step 1. The owner replaced the three separate weapon scales with one Attack number ("Attack
+  should be your base hit number ... starts at 1 by default and goes up by 1 every level"), made every weapon kind
+  equal ("they're just visual differences") and moved magic to a spell slot any weapon can use, paid in runes per cast.
+  Replaced: `D.STYLE_TUNE` per-style scales, "Gear bonuses read Accuracy and Power", bows needing arrows, staves
+  needing runes, "no spell beats Aether Blast's 36". Creature health was rescaled to keep fight lengths and boss odds.

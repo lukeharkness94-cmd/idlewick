@@ -18,6 +18,7 @@ Q.prepAdvice=(...args)=>{
  return [...rows.filter(x=>!x.preparing),...rows.filter(x=>x.preparing)];
 };
 Q.combatSupplyStep=()=>{
+ return null; /* 4 Dec 2026: arrows and runes are a bonus; no weapon needs a supply to fight */
  const style=Q.weaponStyle();if(!['ranged','magic'].includes(style))return null;
  let id='rune',held=Q.have(id);
  if(style==='ranged'){

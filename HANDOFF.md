@@ -1650,3 +1650,14 @@ owns the death hold, and the older flash is a fallback. The changes affect prese
 task duration and rewards use the existing engine. Short laptop layouts reserve visible Runes animation while
 work is running. Seasoning uses drawn salt, chilli and herb icons; skill methods have activity-specific symbols.
 See `tests/play-feedback-ui.cjs`.
+
+## Combat rework, step 1 of 8 (4 December, merged)
+
+One Attack number (base hit, +1 a level, raised by all damage), every weapon kind equal per tier, arrows and runes a
+bonus, one spell cast on its own timer with any weapon, creature health rescaled (`D.rescaleFoes`), old saves start
+Attack at their best style. Mossbarrow's ordinary creatures teach twice as fast (`D.TRAIN_PACE`): the scripted opening
+(`KITS=sword MIN=120 node scripts/review-opening.cjs`) trains 24 minutes for Old Tusk instead of 45 and beats it at
+minute 75 instead of 104. Boss odds before and after are in docs/combat-balance.md. A retreat now names the most
+useful change, as a defeat does. Next: step 2 (Defence and Health as attributes, automatic Second wind), then 3 to 8
+as listed under "Decisions and order, 4 December afternoon".
+

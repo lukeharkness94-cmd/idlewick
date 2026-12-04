@@ -229,7 +229,7 @@ UI.V.character = () => {
   return `<div class="tabs character-mobile-tabs"><button class="tab ${UI.tab.characterPanel === 'equipment' ? '' : 'on'}" data-do="tab" data-a="characterPanel" data-b="pack">Backpack</button><button class="tab ${UI.tab.characterPanel === 'equipment' ? 'on' : ''}" data-do="tab" data-a="characterPanel" data-b="equipment">Equipment</button></div><div class="chargrid character-layout ${UI.tab.characterPanel === 'equipment' ? 'show-equipment' : ''}"><section class="panel paper"><div class="phead"><h2>Equipment</h2><small class="mono">Hero ${DQ.advLvl()} · Combat ${DQ.combatLvl()}</small></div>
       ${UI.equipmentDoll()}
       <section data-reference="true" class="equipment-stats" id="equipment-stats"><h3 id="equipment-stats-toggle">Gear bonuses</h3>
-        <div class="bonuses">${[['Accuracy', b.atk, 'attack'], ['Power', b.str, 'strength'], ['Defence', b.def, 'defence'], ['Ranged', b.rng, 'ranged'], ['Arrows', b.rngStr, 'ranged'], ['Magic', b.mag, 'magic']].map(([n, v, sk]) => `<div style="--c:${D.SK[sk].col}">${ico(sk)}<span>${n}</span><b class="mono ${v > 0 ? 'up' : v < 0 ? 'down' : 'zero'}">+${v}</b></div>`).join('')}</div>
+        <div class="bonuses">${[['Accuracy', b.atk, 'attack'], ['Attack', b.str, 'strength'], ['Defence', b.def, 'defence'], ['Spell power', b.mag, 'magic']].map(([n, v, sk]) => `<div style="--c:${D.SK[sk].col}">${ico(sk)}<span>${n}</span><b class="mono ${v > 0 ? 'up' : v < 0 ? 'down' : 'zero'}">+${v}</b></div>`).join('')}</div>
         <p class="equip-fightline">${DQ.cap(ps.style)} · max hit <b class="mono">${ps.max}</b> · <b class="mono">${Math.round(ps.red * 100)}%</b> less damage taken <button class="linkish" data-do="go" data-a="combat">${ico('attack')}Fight</button></p>
       </section>
       <section data-reference="true" class="equipment-appearance" id="equipment-appearance"><h3 id="equipment-appearance-toggle">Appearance &amp; sharing</h3>${marks.length ? `<div class="fig-marks">${marks.map(mark => `<span class="fig-mark" data-tip="text:${esc(mark.sub)}">${ico(mark.ic)}${esc(mark.t)}</span>`).join('')}</div>` : ''}<p class="hint">Capes at skill 30 / 60 / 99 · medals at Hero 10 / 25 / 50 / 75.</p><button class="btn sm" data-do="share">${ico('star')}Share hero</button></section></section>
@@ -309,7 +309,8 @@ const DO = {
   },
   eatat: a => { S().settings.eatAt = +a; UI.render(false); },
   eat: a => { DQ.eat(a); UI.upd(); },
-  spell: a => { S().spell = a; UI.render(false); },
+  spell: a => { S().spell = a; S().spellOn = true; DQ.save(); UI.render(false); },
+  spelltoggle: () => { S().spellOn = !DQ.spellOn(); DQ.save(); UI.render(false); },
   qstart: a => {
     const q = D.QM[a]; if (!q || DQ.questState(q) !== 'new') return;
     DQ.startQuest(a);

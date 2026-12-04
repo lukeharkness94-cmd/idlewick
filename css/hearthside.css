@@ -2380,3 +2380,11 @@ html.calm .lw-dd-list{animation:none}
 .sg-side{display:grid;gap:8px}.sg-side>b{font:400 var(--fs-h3) var(--f-display)}.sg-side>small{font-size:var(--fs-meta)}
 .sg-motif{display:grid!important;justify-items:center;gap:2px;font-size:var(--fs-meta)}
 .sg-open{margin-left:6px}
+
+/* Combat page, Fighting style: Attack, Health and Combat share one row (4 Dec 2026, Attack is the base hit) */
+#view .combat-x .cx-stats,#view .combat-x.cw-reorg .combat-targets .cx-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view .combat-x .cx-stats>*{padding-inline:6px!important;gap:4px}
+#view .combat-x .cx-stats>*>.ic{display:none}
+
+/* 4 Dec 2026: the style buttons' icon is a 32px pixel icon on wide windows; its column was 20px, so the label ran over it */
+html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-columns:32px minmax(0,1fr)}

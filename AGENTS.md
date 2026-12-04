@@ -533,12 +533,22 @@ dated line to the history file.
 ## 5. Game rules
 
 ### Progression and skills
-- **Fighting styles**: Melee, Ranged, Magic, Defence and Health; all three weapon styles open from the start, on one
-  shared scale (`D.STYLE_TUNE`), a lagging style learns 3× faster (`DQ.catchUp`). Attack and Strength are gone (old ids
-  alias to `melee`); don't re-lock styles or split Melee. Gear bonuses read Accuracy and Power. Melee and Ranged pages
-  have their book (techniques/shots, one chosen per style, power-neutral trade-offs) and a practice yard (drills: no
-  Health XP, loot or kills); Magic has Spellbook (opens first), Runes and Alchemy; no spell beats Aether Blast's 36. A
-  new art or spell must not add net power without re-running the boss and PARITY sims.
+- **Attack and the three weapon kinds** (owner, 4 Dec 2026: "Attack should be your base hit number ... all weapons
+  should have the same level of attack really - they're just visual differences"): **Attack** is the hero's base hit,
+  1 at the start and +1 a level (`DQ.attackLvl`, `S.atkXp`), raised by all weapon and spell damage; gear adds to it
+  (a +2 weapon hits for Attack + 2). Melee weapons clobber, ranged weapons shoot, staves fire a bolt: one speed, one
+  hit and one accuracy for a tier whatever the kind (`D.unifyGear`, `D.weaponHit`, `D.weaponAcc`; PARITY sim). Melee,
+  Ranged and Magic still level from their own use and open their weapon tiers, abilities, techniques and books; a
+  lagging one learns 3× faster (`DQ.catchUp`). Arrows are a bonus to each shot, never needed; a staff needs no runes.
+  **Magic is learned apart from the weapon**: with any weapon the hero may keep one known spell ready, cast by itself
+  on its own timer (`D.SPELL_CAST`, `DQ.castSpell`, `DQ.spellMax`) for its runes per cast, about a fifth of damage;
+  out of runes it simply stops. Creature health is rescaled once to the new hit (`D.rescaleFoes`, `m.hs`) so fights
+  last as long as before and XP is paid on the old scale (`DQ.hpScale`). Combat level is .25 × (Defence + Health) +
+  .65 × Attack. Old ids (attack, strength) alias to `melee`; old saves start Attack at their best style. Gear reads
+  Accuracy, Attack, Defence and Spell power. Melee and Ranged pages have their book (techniques/shots, one chosen per
+  style, power-neutral trade-offs) and a practice yard (drills: no Health XP, loot or kills); Magic has Spellbook
+  (opens first), Runes and Alchemy. A new art, spell or weapon must not add net power without re-running the boss and
+  PARITY sims (plain hero about 70% at a boss's gate, prepared about 95%).
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two

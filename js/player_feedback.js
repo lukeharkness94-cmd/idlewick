@@ -23,15 +23,17 @@ Q.on('ui',()=>{for(const el of document.querySelectorAll('[data-study-kind]')){c
 /* what deals each damage type: weapon kinds, spells and combat arts (read from the data, so new ones appear by themselves) */
 Q.dtypeSources=dt=>{const D0=D.DTYPES[dt];if(!D0)return'';const w=Object.values(D.WTYPES).filter(x=>x.dtype===dt).map(x=>x.name+'s'),sp=(D.SPELLS||[]).filter(s=>D.SPELL_EL[s.id]===dt).map(s=>s.name+' (spell)'),ar=Object.entries(D.ARTS||{}).flatMap(([st,l])=>l.filter(a=>a.dtype===dt).map(a=>`${a.name} (${st==='melee'?'Melee technique':'Ranged shot'})`));return `${D0.name}: ${[...w,...sp,...ar].join(', ')||'nothing you have yet'}`;};
 Q.damageEstimate=(m=Q.combatFocus?.())=>{
- const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=p.style==='magic'?D.SPELL_EL[p.spell.id]:w.dtype,wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
+ const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=p.dtype||w.dtype,wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
  const acc=p.acc*w.acc*(weak?1.1:1),def=m?(m.def+8)*(64+m.def):0,chance=m?Q.clamp(acc>def?1-(def+2)/(2*(acc+1)):acc/(2*(def+1)),.05,.95):1;
  const max=Math.max(1,Math.round(p.max*w.dmg*mult*(m?1+Q.beastBonus(m.id):1)*(m?.boss||m?.mini?Q.buffMult('boss'):1))),seconds=Q.combatInterval()/1000;
- return {dps:(1+max)/2*chance/seconds,max,chance,seconds};
+ /* the equipped spell, on its own timer */
+ const sp=Q.castSpell&&Q.castSpell(),el=sp&&D.SPELL_EL[sp.id],sw=sp&&m?(wr.weak.includes(el)?Q.typeMult(m,'weak'):wr.resist.includes(el)?Q.typeMult(m,'resist'):1):1,smax=sp?Math.max(1,Math.round(Q.spellMax(sp)*sw)):0,sAcc=(Q.lvl('magic')*((D.STYLE_TUNE&&D.STYLE_TUNE.level)||1)+8)*(64+Q.bonus().atk),sch=sp?(m?Q.clamp(sAcc>def?1-(def+2)/(2*(sAcc+1)):sAcc/(2*(def+1)),.05,.95):1):0,sdps=sp?(1+smax)/2*sch/(Q.spellEvery(sp)/1000):0;
+ return {dps:(1+max)/2*chance/seconds+sdps,max,chance,seconds,spell:sp,spellMax:smax,spellDps:sdps};
 };
 Q.combatGrowth=(sk,from)=>{if(!['melee','ranged','magic'].includes(sk)||Q.weaponStyle()!==sk)return '';const now=Q.pstats(),xp=S().xp[sk];let before;try{S().xp[sk]=D.XPF[from];Q.fxDirty();before=Q.pstats();}finally{S().xp[sk]=xp;Q.fxDirty();}return `Equipped max hit ${before.max} → ${now.max}; accuracy ${Math.round(before.acc)} → ${Math.round(now.acc)}. A level can improve accuracy before the next whole point of damage.`;};
-U.B.dps=e=>{const d=Q.damageEstimate(),dt=Q.myDtype&&D.DTYPES[Q.myDtype()],line=`${dt?dt.name+' · ':''}${d.dps.toFixed(2)} DPS · ${Math.round(d.chance*100)}% hit · max ${d.max}`;U.set(e,line);
+U.B.dps=e=>{const d=Q.damageEstimate(),dt=Q.myDtype&&D.DTYPES[Q.myDtype()],line=`Hits up to ${d.max} · ${Math.round(d.chance*100)}% to hit${d.spell?` · ${d.spell.name} ${d.spellMax}`:''}`;U.set(e,line);
  /* short windows hide this line to keep the doll whole; the weapon button's tooltip carries it there (27 Nov 2026) */
- const w=e.closest('.hud-train')?.querySelector('.ss-weapon');if(w){const tip=`text:${line} · Weapon sets the style: blade = Melee, bow = Ranged, staff = Magic`;if(w.dataset.tip!==tip)w.dataset.tip=tip;}};
+ const w=e.closest('.hud-train')?.querySelector('.ss-weapon');if(w){const P=Q.pstats(),tip=`text:Your hit is Attack ${P.base} + ${P.gear} from gear. ${line} · ${d.dps.toFixed(2)} damage a second · Every weapon of a tier hits the same; its kind trains Melee, Ranged or Magic`;if(w.dataset.tip!==tip)w.dataset.tip=tip;}};
 // Preserve the arena, training bars and equipment controls across consecutive opponents and level ticks.
 let encounterTimer;
 U.afterImpact=(fn,delay=0)=>{

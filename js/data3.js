@@ -6,15 +6,17 @@ const DQ = window.DQ, D = DQ.data;
 D.DTYPES = {
   stab: { name: 'Stab', col: '#d8d0b8', ic: 'dagger' }, slash: { name: 'Slash', col: '#e0564f', ic: 'sword' }, crush: { name: 'Crush', col: '#c88a4a', ic: 'hammer' },
   pierce: { name: 'Pierce', col: '#b5d84b', ic: 'arrow_ammo' }, fire: { name: 'Fire', col: '#ff7a2a', ic: 'fire' }, frost: { name: 'Frost', col: '#8fd8ff', ic: 'star' },
-  storm: { name: 'Storm', col: '#e8e070', ic: 'magic' }, aether: { name: 'Aether', col: '#c07aff', ic: 'ring_logo' },
+  bolt: { name: 'Bolt', col: '#9ad0ff', ic: 'staff' }, storm: { name: 'Storm', col: '#e8e070', ic: 'magic' }, aether: { name: 'Aether', col: '#c07aff', ic: 'ring_logo' },
 };
 D.PHYSICAL = ['stab', 'slash', 'crush', 'pierce'];
+/* Every weapon of a tier hits the same, at the same pace (owner, 4 Dec 2026: "all weapons should have the same level of
+   attack really - they're just visual differences"). The kind decides how the blow looks and its damage type. */
 D.WTYPES = {
-  dagger: { name: 'Dagger', speed: 1600, acc: 1.15, dmg: .75, dtype: 'stab', note: 'Fast and accurate, light hits' },
-  sword: { name: 'Sword', speed: 2000, acc: 1, dmg: 1, dtype: 'slash', note: 'Balanced' },
-  hammer: { name: 'Warhammer', speed: 2600, acc: .9, dmg: 1.45, dtype: 'crush', note: 'Slow, heavy, cracks armour' },
-  bow: { name: 'Bow', speed: 2000, acc: 1, dmg: 1, dtype: 'pierce', note: 'Strikes from range, uses arrows' },
-  staff: { name: 'Staff', speed: 2200, acc: 1, dmg: 1, dtype: null, note: 'Casts your chosen spell, uses runes' },
+  dagger: { name: 'Dagger', speed: 2000, acc: 1, dmg: 1, dtype: 'stab', note: 'A quick stab' },
+  sword: { name: 'Sword', speed: 2000, acc: 1, dmg: 1, dtype: 'slash', note: 'A clean cut' },
+  hammer: { name: 'Warhammer', speed: 2000, acc: 1, dmg: 1, dtype: 'crush', note: 'A crushing blow' },
+  bow: { name: 'Bow', speed: 2000, acc: 1, dmg: 1, dtype: 'pierce', note: 'Shoots from a distance; arrows add to each shot' },
+  staff: { name: 'Staff', speed: 2000, acc: 1, dmg: 1, dtype: 'bolt', note: 'Fires a bolt of magic' },
 };
 D.SPELL_EL = { spark: 'storm', frost: 'frost', fire: 'fire', storm: 'storm', aether: 'aether' };
 D.weaponType = () => {
@@ -227,6 +229,6 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    prepared one (its weakness, its counter ability, good food) about 95%, so the Before-boss checklist matters. Each
    main boss after Grubnash scales its health (hp) and its hits (hit); evidence: node scripts/sim-bosses.cjs and
    COUNTER=1 node scripts/sim-bosses.cjs (docs/combat-balance.md). Mini-bosses and towers are unchanged. */
-D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.1,hit:1.25},pyrrhax:{hp:1.1,hit:1.25},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1,hit:1}};
+D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1,hit:1}};
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();

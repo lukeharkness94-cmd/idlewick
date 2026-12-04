@@ -206,7 +206,8 @@ const path = require('node:path');
       Q.S.bank.rune = 0;
       Q.go('combat');
     });
-    assert.equal(await page.locator('.fight-supply [data-do="route"]').innerText(), 'Find runes');
+    /* 4 Dec 2026 (owner): a staff's bolt needs no runes and a bow shoots without arrows, so nothing blocks the fight */
+    assert.equal(await page.locator('.fight-supply').count(), 0, 'a staff with no runes still fights');
     await page.evaluate(() => {
       const Q = DQ;
       Q.S.equip.weapon = 'bow_normal';
@@ -214,8 +215,8 @@ const path = require('node:path');
       Q.ui.render(false);
       for (let i = 0; i < 4; i++) Q.closeModal();
     });
-    await page.locator('.fight-supply [data-do="combatequip"]').click();
-    assert.equal(await page.evaluate(() => DQ.S.ammo.id), 'arrow_bronze');
+    assert.equal(await page.locator('.fight-supply').count(), 0, 'a bow with an empty quiver still fights');
+    assert.equal(await page.evaluate(() => (DQ.equipItem('arrow_bronze'), DQ.S.ammo.id)), 'arrow_bronze');
     await page.evaluate(() => {
       const Q = DQ;
       Q.travel('willowbrook');
@@ -254,7 +255,7 @@ const path = require('node:path');
         DQ.S.bank.arrow_bronze = 0;
         if (DQ.ui.view === 'combat') DQ.ui.render(false); else DQ.go('combat');
       }, theme);
-      assert.equal(await page.locator('.fight-supply [data-do="route"]').innerText(), 'Find arrows');
+      assert.equal(await page.locator('.fight-supply').count(), 0, 'no arrows needed (4 Dec 2026)');
       assert.ok(await page.locator('.cw-mon small:visible').count() > 0, 'creature levels are visible');
       assert.ok(await page.locator('[data-do="autoeat"]').first().evaluate(e => e.getBoundingClientRect().right <= innerWidth));
       if (width < 861) {
@@ -264,7 +265,7 @@ const path = require('node:path');
       } else {
         const track = page.locator('.cw-window [data-do="hunttrack"]:visible');
         assert.equal(await track.count(), 1, 'desktop Combat has one Track action');
-        assert.ok(await track.isDisabled(), 'the shared Track action respects missing ammo');
+        assert.ok(!(await track.isDisabled()), 'an empty quiver no longer blocks Track (4 Dec 2026)');
       }
       await page.evaluate(() => {
         DQ.S.xp.hunting = DQ.data.XPF[99];

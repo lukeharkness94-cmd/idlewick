@@ -96,7 +96,7 @@ UI.V.arts = () => {
 Object.assign(UI.DO, {
   artstab: k => { if (['melee', 'ranged', 'magic'].includes(k)) { tab = k; UI.render(false); } },
   artpick: (style, id) => { if (Q.setArt(style, id)) { Q.sfx && Q.sfx('tab'); UI.render(false); } },
-  artspell: id => { const sp = D.SPELLS.find(s => s.id === id); if (!sp || Q.lvl('magic') < sp.lvl) return; S().spell = id; Q.save(); Q.sfx && Q.sfx('tab'); UI.render(false); }
+  artspell: id => { const sp = D.SPELLS.find(s => s.id === id); if (!sp || Q.lvl('magic') < sp.lvl) return; S().spell = id; S().spellOn = true; Q.save(); Q.sfx && Q.sfx('tab'); UI.render(false); }
 });
 /* the combat page's Abilities panel shows the technique, shot or spell in use as its first tile, beside the abilities
    (owner, 26 Nov 2026: "techniques unlocked in melee, ranged and magic should be included in the abilities section");

@@ -7143,6 +7143,14 @@ html.calm .lw-dd-list{animation:none}
 .sg-side{display:grid;gap:8px}.sg-side>b{font:400 var(--fs-h3) var(--f-display)}.sg-side>small{font-size:var(--fs-meta)}
 .sg-motif{display:grid!important;justify-items:center;gap:2px;font-size:var(--fs-meta)}
 .sg-open{margin-left:6px}
+
+/* Combat page, Fighting style: Attack, Health and Combat share one row (4 Dec 2026, Attack is the base hit) */
+#view .combat-x .cx-stats,#view .combat-x.cw-reorg .combat-targets .cx-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view .combat-x .cx-stats>*{padding-inline:6px!important;gap:4px}
+#view .combat-x .cx-stats>*>.ic{display:none}
+
+/* 4 Dec 2026: the style buttons' icon is a 32px pixel icon on wide windows; its column was 20px, so the label ran over it */
+html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-columns:32px minmax(0,1fr)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -9238,15 +9246,17 @@ const DQ = window.DQ, D = DQ.data;
 D.DTYPES = {
   stab: { name: 'Stab', col: '#d8d0b8', ic: 'dagger' }, slash: { name: 'Slash', col: '#e0564f', ic: 'sword' }, crush: { name: 'Crush', col: '#c88a4a', ic: 'hammer' },
   pierce: { name: 'Pierce', col: '#b5d84b', ic: 'arrow_ammo' }, fire: { name: 'Fire', col: '#ff7a2a', ic: 'fire' }, frost: { name: 'Frost', col: '#8fd8ff', ic: 'star' },
-  storm: { name: 'Storm', col: '#e8e070', ic: 'magic' }, aether: { name: 'Aether', col: '#c07aff', ic: 'ring_logo' },
+  bolt: { name: 'Bolt', col: '#9ad0ff', ic: 'staff' }, storm: { name: 'Storm', col: '#e8e070', ic: 'magic' }, aether: { name: 'Aether', col: '#c07aff', ic: 'ring_logo' },
 };
 D.PHYSICAL = ['stab', 'slash', 'crush', 'pierce'];
+/* Every weapon of a tier hits the same, at the same pace (owner, 4 Dec 2026: "all weapons should have the same level of
+   attack really - they're just visual differences"). The kind decides how the blow looks and its damage type. */
 D.WTYPES = {
-  dagger: { name: 'Dagger', speed: 1600, acc: 1.15, dmg: .75, dtype: 'stab', note: 'Fast and accurate, light hits' },
-  sword: { name: 'Sword', speed: 2000, acc: 1, dmg: 1, dtype: 'slash', note: 'Balanced' },
-  hammer: { name: 'Warhammer', speed: 2600, acc: .9, dmg: 1.45, dtype: 'crush', note: 'Slow, heavy, cracks armour' },
-  bow: { name: 'Bow', speed: 2000, acc: 1, dmg: 1, dtype: 'pierce', note: 'Strikes from range, uses arrows' },
-  staff: { name: 'Staff', speed: 2200, acc: 1, dmg: 1, dtype: null, note: 'Casts your chosen spell, uses runes' },
+  dagger: { name: 'Dagger', speed: 2000, acc: 1, dmg: 1, dtype: 'stab', note: 'A quick stab' },
+  sword: { name: 'Sword', speed: 2000, acc: 1, dmg: 1, dtype: 'slash', note: 'A clean cut' },
+  hammer: { name: 'Warhammer', speed: 2000, acc: 1, dmg: 1, dtype: 'crush', note: 'A crushing blow' },
+  bow: { name: 'Bow', speed: 2000, acc: 1, dmg: 1, dtype: 'pierce', note: 'Shoots from a distance; arrows add to each shot' },
+  staff: { name: 'Staff', speed: 2000, acc: 1, dmg: 1, dtype: 'bolt', note: 'Fires a bolt of magic' },
 };
 D.SPELL_EL = { spark: 'storm', frost: 'frost', fire: 'fire', storm: 'storm', aether: 'aether' };
 D.weaponType = () => {
@@ -9459,7 +9469,7 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    prepared one (its weakness, its counter ability, good food) about 95%, so the Before-boss checklist matters. Each
    main boss after Grubnash scales its health (hp) and its hits (hit); evidence: node scripts/sim-bosses.cjs and
    COUNTER=1 node scripts/sim-bosses.cjs (docs/combat-balance.md). Mini-bosses and towers are unchanged. */
-D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.1,hit:1.25},pyrrhax:{hp:1.1,hit:1.25},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1,hit:1}};
+D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1,hit:1}};
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();
 
@@ -16170,19 +16180,20 @@ DQ.invDirty = false;
 
 DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
   const kit=D.STARTER_KITS?.[starter]||{weapon:'bronze_sword'};
+  D.rescaleFoes && D.rescaleFoes();
   const xp = {}; D.SKILLS.forEach(s => xp[s.id] = 0); xp.hitpoints = D.XPF[10];
   return {
     restorationVersion: 1, legacyRestoration: {},
     journey: 'boss', projects: {}, projectGiven: {}, minis: {}, pinnedProject: null, homeDismissedSuggestion: '', noticeBadges: {},
     v: 2, name, look: look || { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' },
     created: Date.now(), lastSeen: Date.now(), playtime: 0, awayMs: 0, awayEff: 0, tele: { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }, seenTabs: {}, disc: {}, lastAway: null, exportedAt: 0, snoozeBk: 0, title: null, research: { done: {}, active: [] },
-    xp, coins: 25, hp: 10, inv: { bread: 5, ...(kit.runes?{rune:kit.runes}:{}) }, bank: {}, equip: { weapon: kit.weapon, ...(kit.ammo?{ammo:kit.ammo}:{}) }, ammo: { id: kit.ammo||null, n: kit.quantity||0 },
+    xp, atkXp: 0, coins: 25, hp: 10, inv: { bread: 5, ...(kit.runes?{rune:kit.runes}:{}) }, bank: {}, equip: { weapon: kit.weapon, ...(kit.ammo?{ammo:kit.ammo}:{}) }, ammo: { id: kit.ammo||null, n: kit.quantity||0 },
     town: 'willowbrook', towns: { willowbrook: { visited: true, boss: false } },
     q: {}, ach: {}, seen: {}, unlocked: {}, toolUpgrades: {}, skillUpgrades: {},
     unlockRules: 2,
     stats: { carve: 0, voyage: 0, train: 0, harvest: 0, collect: 0, pets: 0, furnish: 0, hired: 0, catch: 0, chop: 0, mine: 0, thieve: 0, cook: 0, burn: 0, smelt: 0, smith: 0, craft: 0, alch: 0, brew: 0, enchant: 0, kill: 0, earned: 0, deaths: 0, bought: 0, sold: 0, equipped: 0, tools: 0, rare: 0 },
     settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
-    style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark',
+    style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
@@ -16357,12 +16368,17 @@ DQ.load = () => {
   }
 };
 function migrate(S) {
+  D.rescaleFoes && D.rescaleFoes();
   /* Attack + Strength became Melee (Nov 2026): Melee takes the higher of the two; the lower still counts towards Hero level */
   if (S.xp && (Object.prototype.hasOwnProperty.call(S.xp, 'attack') || Object.prototype.hasOwnProperty.call(S.xp, 'strength')) && !S.meleeMerged) {
     const a = +S.xp.attack || 0, b = +S.xp.strength || 0; S.xp.melee = Math.max(+S.xp.melee || 0, a, b); S.xpLegacy = (S.xpLegacy || 0) + Math.min(a, b);
     S.xpOld = { attack: a, strength: b }; delete S.xp.attack; delete S.xp.strength; S.meleeMerged = 1;
   }
   DQ.xpAliases(S);
+  /* Attack (4 Dec 2026): an older hero starts at their best fighting style, so Combat level and boss access do not move */
+  /* the equipped spell (4 Dec 2026): an older hero keeps casting only if they fought with a staff, so nobody's runes are spent by surprise */
+  if (typeof S.spellOn !== 'boolean') S.spellOn = !!(D.ITEMS[S.equip && S.equip.weapon] && D.ITEMS[S.equip.weapon].style === 'magic');
+  if (typeof S.atkXp !== 'number') S.atkXp = Math.max(+S.xp.melee || 0, +S.xp.ranged || 0, +S.xp.magic || 0);
   if (DQ.migrateBeasts) DQ.migrateBeasts(S);
   // A rule change must preserve skills the player has already trained.
   for (const skill of D.SKILLS) {
@@ -16484,28 +16500,34 @@ DQ.unlockHow = sk => { const s=D.SK[sk]; if(s.actionReq)return DQ.actionProgress
   return `Complete “${quest?.name || s.questName}”${goals ? ': ' + goals : ''}`;
 } return `Reach Hero level ${s.unlock}`; };
 DQ.maxHp = () => DQ.lvl('hitpoints');
+/* Attack (owner, 4 Dec 2026): the hero's base hit. Level 1 hits for 1, each level adds 1, and the weapon's bonus goes on
+   top. It grows with every point of fighting-style XP (catch-up excluded), so a one-style hero's Attack equals that
+   style and older heroes start at their best style: nobody's Combat level moves. An attribute, not a skill: no page,
+   rail row or ladder, and it never counts towards Hero level. */
+/* never below your best fighting style (which also keeps test fixtures and older saves honest) */
+DQ.attackXp = () => { const x = DQ.S.xp || {}; return Math.max(+DQ.S.atkXp || 0, +x.melee || 0, +x.ranged || 0, +x.magic || 0); };
+DQ.attackLvl = () => D.lvlOf(DQ.attackXp());
+DQ.attackPct = () => { const l = DQ.attackLvl(); return l >= 99 ? 100 : (DQ.attackXp() - D.XPF[l]) / Math.max(1, D.XPF[l + 1] - D.XPF[l]) * 100; };
 DQ.combatLvl = () => {
   const L = DQ.lvl, base = .25 * (L('defence') + L('hitpoints'));
-  return Math.floor(base + .65 * Math.max(L('melee'), L('ranged'), L('magic'))); /* every fighting style counts the same */
+  return Math.floor(base + .65 * DQ.attackLvl());
 };
-/* Progress towards the next combat level: the formula evaluated with fractional skill levels, plus the cheapest single-skill route. */
-const combatFrom = L => { const base = .25 * (L.defence + L.hitpoints); return base + .65 * Math.max(L.melee, L.ranged, L.magic); };
+/* Progress towards the next combat level: the formula evaluated with fractional levels, plus the cheapest single route. */
+const combatFrom = L => .25 * (L.defence + L.hitpoints) + .65 * L.attack;
 DQ.combatProgress = () => {
-  const ids = ['melee', 'defence', 'hitpoints', 'ranged', 'magic'], L = {}, F = {};
-  ids.forEach(k => { L[k] = DQ.lvl(k); F[k] = L[k] + (L[k] >= 99 ? 0 : DQ.pctNext(k) / 100); });
-  /* The bar follows the skill you are training (or else the cheapest route): how far that skill has come towards the XP
-     that tips the combat level over, so the percentage and "N XP reaches combat X" always describe the same thing. Combat
-     level only changes on whole skill levels, so the earlier fractional-formula bar could read 99% with a level to go. */
+  const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee', L = { attack: DQ.attackLvl(), defence: DQ.lvl('defence'), hitpoints: DQ.lvl('hitpoints') };
+  const have = k => k === 'attack' ? DQ.attackXp() : DQ.S.xp[k];
   const lvl = DQ.combatLvl(), next = lvl + 1;
-  const routes = ids.filter(k => DQ.skillUnlocked(k)).map(k => { const T = { ...L }; while (T[k] < 99 && Math.floor(combatFrom(T)) < next) T[k]++; return Math.floor(combatFrom(T)) >= next ? { skill: k, xp: Math.max(0, D.XPF[T[k]] - DQ.S.xp[k]), from: D.XPF[L[k]], to: D.XPF[T[k]] } : null; }).filter(Boolean).sort((a, b) => a.xp - b.xp);
-  const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee', focus = { accurate: 'attack', aggressive: 'strength', defensive: 'defence', offense: st }[(DQ.S.style || {})[st]];
-  const route = routes.find(r => r.skill === focus) || routes[0] || null;
-  const pct = lvl >= 126 || !route ? 100 : Math.min(99, Math.max(0, (DQ.S.xp[route.skill] - route.from) / Math.max(1, route.to - route.from) * 100));
+  /* fighting raises Attack with the style in hand, so the Attack route is shown as that style */
+  const routes = ['attack', 'defence', 'hitpoints'].map(k => { const T = { ...L }; while (T[k] < 99 && Math.floor(combatFrom(T)) < next) T[k]++; return Math.floor(combatFrom(T)) >= next ? { skill: k === 'attack' ? st : k, attr: k, xp: Math.max(0, D.XPF[T[k]] - have(k)), from: D.XPF[L[k]], to: D.XPF[T[k]], have: have(k) } : null; }).filter(Boolean).sort((a, b) => a.xp - b.xp);
+  const focus = (DQ.S.style || {})[st] === 'defensive' ? 'defence' : 'attack';
+  const route = routes.find(r => r.attr === focus) || routes[0] || null;
+  const pct = lvl >= 126 || !route ? 100 : Math.min(99, Math.max(0, (route.have - route.from) / Math.max(1, route.to - route.from) * 100));
   return { lvl, next, pct, best: routes[0] || null, route, routes };
 };
 /* Catch-up: while your combat level trails your Hero level, combat skills learn faster (+15% per level behind, up to +200%). */
 /* fractional combat level (skills' progress counted), so the catch-up bonus eases off smoothly instead of in steps */
-DQ.combatExact = () => { const L = {}; ['melee', 'defence', 'hitpoints', 'ranged', 'magic'].forEach(k => { L[k] = DQ.lvl(k) + (DQ.lvl(k) >= 99 ? 0 : DQ.pctNext(k) / 100); }); return combatFrom(L); };
+DQ.combatExact = () => { const L = {}; ['defence', 'hitpoints'].forEach(k => { L[k] = DQ.lvl(k) + (DQ.lvl(k) >= 99 ? 0 : DQ.pctNext(k) / 100); }); L.attack = DQ.attackLvl() + DQ.attackPct() / 100; return combatFrom(L); };
 DQ.combatCatchUp = () => Math.min(2, .15 * Math.max(0, DQ.advLvl() - DQ.combatExact()));
 /* the permanent XP bonus (skill and Hero levels, buffs), shown on skill chips; catch-up is shown on its own */
 DQ.xpBonusBase = sk => DQ.xpMult(sk) / (COMBAT_SKILLS.has(sk) ? 1 + DQ.combatCatchUp() : 1);
@@ -19875,7 +19897,10 @@ DQ.catchUp = sk => { if (!['melee', 'ranged', 'magic'].includes(sk)) return 1; c
 DQ.addXp = (sk, base, o = {}) => {
   sk = DQ.skId(sk); if (!DQ.skillUnlocked(sk)) return 0;
   const amt = (o.raw ? base : base * DQ.xpMult(sk)) * DQ.catchUp(sk), before = DQ.lvl(sk), advB = DQ.advLvl();
+  /* Attack grows with every point of fighting-style XP; a lagging style's catch-up does not count twice (state.js) */
+  const style = sk === 'melee' || sk === 'ranged' || sk === 'magic', aB = style ? DQ.attackLvl() : 0, aX = style ? DQ.attackXp() + amt / DQ.catchUp(sk) : 0;
   S().xp[sk] = Math.min(2e8, S().xp[sk] + amt);
+  if (style) { S().atkXp = Math.min(2e8, aX); const aN = DQ.attackLvl(); if (aN > aB && !DQ.sim.on && !DQ.forecasting) DQ.log(`Attack level ${aN}: your base hit is now ${aN}.`, 'good'); }
   if (!DQ.sim.on) DQ.hist[DQ.hist.length - 1][sk] = (DQ.hist[DQ.hist.length - 1][sk] || 0) + amt;
   if (DQ.sim.on) {
     DQ.sim.xp[sk] = (DQ.sim.xp[sk] || 0) + amt;
@@ -20192,7 +20217,7 @@ DQ.startAct = (kind, id, o = {}) => {
     if (m.mini && DQ.combatLvl() < m.mini.req) return bad(`You need combat level ${m.mini.req} to challenge ${m.mini.short}`);
     const supply = DQ.fightSupplyNeed();
     if (supply && !(o.queued && (restocked = fightRestock(supply)))) return bad(supply.reason);
-    DQ.fight = { id, hp: m.hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0 };
+    D.rescaleFoes(); DQ.fight = { id, hp: m.hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, st: 0 };
   } else if (EXT[kind]) {
     const skill = EXT[kind].skillFor?.(id) || EXT[kind].skill;
     if (!DQ.skillUnlocked(skill)) return bad(`${D.SK[skill].name} is not unlocked yet`);
@@ -20351,30 +20376,65 @@ const pickSpell = () => {
   if (ok(sp)) return sp;
   return [...D.SPELLS].reverse().find(ok) || null;
 };
-DQ.fightSupplyNeed = () => {
-  const style = DQ.weaponStyle(), { id, n } = S().ammo;
-  if (style === 'ranged' && !(id && (n > 0 || DQ.have(id)))) {
-    const arrows = Object.keys({ ...S().inv, ...S().bank }).find(item =>
-      D.ITEMS[item]?.slot === 'ammo' && DQ.have(item) && DQ.canEquip(item).ok);
-    const stocked = (D.SHOPS[S().town] || []).find(item =>
-      D.ITEMS[item]?.slot === 'ammo' && DQ.canEquip(item).ok);
-    return { reason: 'Equip some arrows first', item: arrows || stocked || 'arrow_bronze', equip: !!arrows };
-  }
-  if (style === 'magic' && !pickSpell()) return { reason: 'You need more Arcane runes for a spell', item: 'rune' };
-  return null;
-};
+/* nothing is needed to start a fight any more: arrows and runes add to it (4 Dec 2026) */
+DQ.fightSupplyNeed = () => null;
+/* ---- The hit (owner, 4 Dec 2026) ----
+   Your hit is your Attack level plus the weapon's bonus: Attack 1 with a +2 sword hits for up to 3. Sword, bow and staff
+   of one tier carry the same bonus (D.weaponHit) and the same accuracy; other gear's best Accuracy and Power line adds a
+   little on top. Fighting-style levels no longer set damage: they open weapons, abilities and techniques. */
+const LADDER = { melee: [[4, 1], [9, 10], [16, 20], [25, 30], [36, 40], [50, 50], [66, 60]], ranged: [[6, 1], [12, 10], [20, 20], [30, 30], [42, 40], [56, 50], [72, 60]], magic: [[5, 1], [11, 10], [19, 20], [29, 30], [41, 40], [55, 50], [70, 60]] };
+const along = (pts, v, xi, yi) => { let a = pts[0], b = pts[1]; for (let i = 1; i < pts.length; i++) { a = pts[i - 1]; b = pts[i]; if (v <= b[xi]) break; } return a[yi] + (v - a[xi]) * (b[yi] - a[yi]) / (b[xi] - a[xi]); };
+/* the tier a weapon stands at, as an equip level, read from its own style's ladder so named weapons keep their standing */
+D.weaponTier = it => { if (!it || it.slot !== 'weapon') return 0; const b = it.b0 || it.b || {}, st = it.style || 'melee';
+  const v = st === 'ranged' ? b.rng || 0 : st === 'magic' ? b.mag || 0 : (b.atk || 0) / (it.wtype === 'dagger' ? 1.15 : it.wtype === 'hammer' ? .8 : 1);
+  return Math.max(1, Math.min(120, along(LADDER[st], v, 0, 1))); };
+D.weaponHit = it => it && it.slot === 'weapon' ? 2 + Math.round(D.weaponTier(it) * .2) : 0;
+D.weaponAcc = it => it && it.slot === 'weapon' ? Math.round(along(LADDER.melee, D.weaponTier(it), 1, 0)) : 0;
+/* arrows are no longer needed to shoot; a loaded quiver adds a little to each shot */
+D.arrowHit = it => it && it.slot === 'ammo' ? 1 + Math.floor((it.tier || 0) / 2) : 0;
+/* Gear speaks one language now: Accuracy (atk), Attack (str, added to your hit), Defence (def) and Spell power (mag).
+   Each item's old line (kept as b0) is rewritten once: a weapon to its tier's Accuracy and Attack whatever its kind,
+   arrows to their Attack, other pieces to their best accuracy line, a quarter of their old power, and their magic as
+   spell power. Run wherever creatures are rescaled, after every file has added its items. */
+D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.b || it.b0) continue; const o = it.b, n = {};
+  if (it.slot === 'weapon') { it.b0 = o; n.atk = D.weaponAcc(it); n.str = D.weaponHit(it); if (o.def) n.def = o.def; if (it.style === 'magic') n.mag = o.mag || 0; }
+  else if (it.slot === 'ammo') { it.b0 = o; n.str = D.arrowHit(it); }
+  else { it.b0 = o; const acc = Math.max(o.atk || 0, o.rng || 0, o.mag || 0), pow = Math.max(o.str || 0, o.rngStr || 0); if (acc) n.atk = acc; if (pow) n.str = Math.max(1, Math.round(pow / 4)); if (o.def) n.def = o.def; if (o.mag) n.mag = o.mag; }
+  it.b = n; } };
 DQ.pstats = () => {
-  const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style;
-  const defStance = (st === 'melee' && sty.melee === 'defensive') || (st !== 'melee' && sty[st] === 'defensive');
+  const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
+  const stance = sty[st], defStance = stance === 'defensive';
   const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
-  let acc, max, sp = null; const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1;
-  if (st === 'ranged') { const e = L('ranged') * KS + 8; acc = e * (64 + b.rng); max = Math.floor(2 + e * (64 + b.rngStr) / DMG_DIV); }
-  else if (st === 'magic') { sp = pickSpell() || D.SPELLS[0]; const e = L('magic') * KS + 8; acc = e * (64 + b.mag); max = sp.max + Math.floor(L('magic') * KS / 10) + Math.floor(b.mag / 12); }
-  else { const k = (D.STYLE_TUNE && D.STYLE_TUNE.meleeLevel) || 1, e = L('attack') * k + 8 + (sty.melee === 'accurate' ? 3 : 0), es = L('strength') * k + 8 + (sty.melee === 'aggressive' ? 3 : 0); acc = e * (64 + b.atk); max = Math.floor(2 + es * (64 + b.str) / DMG_DIV); }
+  const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
+  let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
   const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc;
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
-  return { style: st, acc, max, maxRaw: raw, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: sp, tech: T };
+  return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
+/* ---- The equipped spell ----
+   One spell rides along with any weapon and casts itself on its own timer (D.SPELL_CAST), a few runes a cast. Its hit
+   comes from Magic level and the spell, with robes' magic bonus on top; out of runes it rests and the fight goes on. */
+/* the road to Old Tusk was the game's longest plain grind (about 45 minutes of training for one boss); the owner asked
+   for the same fight in half the wait (4 Dec 2026), so Mossbarrow's ordinary creatures teach twice as fast */
+D.TRAIN_PACE = { mossbarrow: 2 };
+D.SPELL_CAST = 7200;
+DQ.spellOn = () => S().spellOn !== false;
+DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
+DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= sp.runes ? sp : null; };
+DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.bonus().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
+DQ.spellEvery = sp => Math.round((sp && sp.cast) || D.SPELL_CAST);
+/* ---- Creature health under the new hit ----
+   Hits grew (a level-18 hero hit for 8, now about 22) while the hero's health and what creatures hit for stayed, so each
+   creature's health is multiplied by how much a plain hero of its level gained: every fight takes as long as it did.
+   XP and healing that count damage dealt are divided by the same figure, so levelling and lifesteal keep their pace. */
+const oldMax = Lv => { const P = along(LADDER.melee, Math.min(60, Lv), 1, 0), tierP = [...LADDER.melee].reverse().find(t => t[1] <= Lv) || LADDER.melee[0]; return Math.floor(2 + (Lv * 4 / 3 + 8) * (64 + Math.round(tierP[0] * .85)) / DMG_DIV); };
+const newMax = Lv => { const tierP = [...LADDER.melee].reverse().find(t => t[1] <= Lv) || LADDER.melee[0]; return Lv + 2 + Math.round(tierP[1] * .2); };
+D.hitGrowth = Lv => { Lv = Math.max(1, Math.min(99, Lv)); return (newMax(Lv) + 1) / (oldMax(Lv) + 1); };
+D.foeLevel = m => { const req = m.boss && m.boss.req || m.mini && m.mini.req; return Math.max(1, Math.round((req || m.cl * .8) / 1.15)); };
+/* run once every creature is defined (page load, a new or loaded hero, the start of a fight); a creature is scaled once */
+D.rescaleFoes = () => { D.unifyGear(); for (const m of Object.values(D.MON)) { if (m.hs != null) continue; m.hs = D.hitGrowth(D.foeLevel(m)); m.hp0 = m.hp; m.hp = Math.max(1, Math.round(m.hp * m.hs)); if (m.unedged) m.unedged = { ...m.unedged, hp0: m.unedged.hp }; } };
+DQ.hpScale = m => (m && m.hs) || 1;
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => D.rescaleFoes());
 const hitChance = (acc, def) => clamp(acc > def ? 1 - (def + 2) / (2 * (acc + 1)) : acc / (2 * (def + 1)), .05, .95);
 DQ.xpSplit = st => {
   const sty = S().style;
@@ -20425,21 +20485,13 @@ function combatRound() {
   if (DQ.fight && DQ.fight.tracking > 0) { DQ.fight.tracking--; return; }
   const f = DQ.fight, m = D.MON[f.id], ps = DQ.pstats(), A = DQ.tacticalAbility || DQ.ability, U = DQ.uniqueFx(), RX = DQ.rareFx(), rx = k => RX && RX.fx === k; DQ.lastFoe = f.id; f.round++; f.pa = (f.pa || 0) + 1;
   const sty = ps.style, W = D.WTYPES[D.weaponType()], mhp = m.hp;
-  if (sty === 'ranged') {
-    if (S().ammo.id && DQ.act.preferredAmmo !== S().ammo.id) {
-      DQ.act.preferredAmmo = S().act.preferredAmmo = S().ammo.id;
-    }
-    if (S().ammo.n <= 0 && S().ammo.id && DQ.have(S().ammo.id)) { const n = Math.min(DQ.have(S().ammo.id), 500); DQ.take(S().ammo.id, n); S().ammo.n += n; }
-    if (S().ammo.n <= 0 && !retryTask(DQ.act, () => fightRestock(DQ.fightSupplyNeed(), DQ.act.preferredAmmo))) {
-      return DQ.stopAct(false, 'Out of arrows. Craft or buy more.');
-    }
-    if (!(ps.tech && ps.tech.free && chance(ps.tech.free))) S().ammo.n--; if (S().ammo.n <= 0 && !DQ.have(S().ammo.id)) { S().ammo = { id: null, n: 0 }; delete S().equip.ammo; }
-  } else if (sty === 'magic') {
-    if (!pickSpell()) retryTask(DQ.act, () => fightRestock({ item: 'rune' }));
-    const sp = pickSpell(); if (!sp) return DQ.stopAct(false, 'Out of Arcane runes. Buy more from the shop.');
-    ps.spell = sp; ps.max = Math.round((sp.max + Math.floor(DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) / 10) + Math.floor(DQ.bonus().mag / 12)) * (1 + DQ.fx().dmg + (ps.tech ? ps.tech.dmg : 0)) * DQ.buffMult('weak') * (rx('runesave') ? 1 + RX.dmg : 1)); if (!(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
+  if (sty === 'ranged' && S().ammo.id) {
+    /* arrows are a bonus now: a loaded quiver adds to each shot and empties as you shoot; an empty one never stops the fight */
+    if (S().ammo.n <= 0 && DQ.have(S().ammo.id)) { const n = Math.min(DQ.have(S().ammo.id), 500); DQ.take(S().ammo.id, n); S().ammo.n += n; }
+    if (S().ammo.n > 0 && !(ps.tech && ps.tech.free && chance(ps.tech.free))) S().ammo.n--;
+    if (S().ammo.n <= 0 && !DQ.have(S().ammo.id)) { if (!DQ.sim.on && !DQ.forecasting) DQ.log('Your quiver is empty. You shoot plain shafts until you load more arrows.'); S().ammo = { id: null, n: 0 }; delete S().equip.ammo; }
   }
-  const dtype = sty === 'magic' ? D.SPELL_EL[ps.spell.id] : (ps.dtype || W.dtype); f.lastEl = dtype; /* a combat art can change the damage type (combat_arts.js) */
+  const dtype = ps.dtype || W.dtype; f.lastEl = dtype; /* a combat art can change the damage type (combat_arts.js) */
   /* Hollow King changes form */
   if (m.id === 'hollowking') { const ph = f.hp > mhp * 2 / 3 ? 0 : f.hp > mhp / 3 ? 1 : 2; if (ph !== f.phase) { f.phase = ph; if (!DQ.sim.on) DQ.log(`The Hollow King changes form! Now weak to ${D.HOLLOW_PHASES[ph].weak.join(' and ')}.`, 'bad'); } }
   let dealt = 0, tag = '';
@@ -20501,11 +20553,12 @@ function combatRound() {
     if (DQ.beastHeroHit) dealt = DQ.beastHeroHit(dealt, m, f);
   }
   /* XP counts the damage the creature could actually take: overkill on weak creatures teaches nothing extra */
-  const xpDealt = Math.min(dealt, Math.max(0, f.hp)) * (rx('scholar') ? RX.m : 1); if (xpDealt && rx('scholar')) fxHit(RX.key);
+  const HS = DQ.hpScale(m);
+  const xpDealt = Math.min(dealt, Math.max(0, f.hp)) / HS * (rx('scholar') ? RX.m : 1) * (!m.boss && !m.mini && D.TRAIN_PACE[m.town] || 1); if (xpDealt && rx('scholar')) fxHit(RX.key);
   f.hp -= dealt; DQ.splat('foe', dealt, dealt ? 'hit ' + tag : 'miss', 0);
-  if (dealt && (U.lifesteal || U.sovereign)) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt * (U.lifesteal ? .2 : .08)))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(U.lifesteal ? 'lifesteal' : 'sovereign'); DQ.splat('you', '+' + h, 'heal', 300); } }
-  if (dealt && rx('drain') && f.hp + dealt < mhp * RX.below) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt * RX.p))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
-  if (dealt && rx('dawn') && f.pa % RX.n === 0) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + dealt); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
+  if (dealt && (U.lifesteal || U.sovereign)) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt / HS * (U.lifesteal ? .2 : .08)))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(U.lifesteal ? 'lifesteal' : 'sovereign'); DQ.splat('you', '+' + h, 'heal', 300); } }
+  if (dealt && rx('drain') && f.hp + dealt < mhp * RX.below) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt / HS * RX.p))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
+  if (dealt && rx('dawn') && f.pa % RX.n === 0) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt / HS))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
   if (rx('blaze') && sty === 'magic' && dealt) { const wr = DQ.weakOf(m, f); let e = rnd(1, Math.max(2, Math.round(ps.max * RX.f))); if (wr.weak.includes('fire')) e = Math.round(e * 1.5); else if (wr.resist.includes('fire')) e = Math.max(1, Math.round(e * .5)); f.hp -= e; DQ.splat('foe', e, 'hit weak', 300); fxHit(RX.key); }
   if (U.ember && sty === 'ranged') { const wr = DQ.weakOf(m, f); let e = rnd(1, Math.max(2, Math.round(ps.max * .25))); if (wr.weak.includes('fire')) e = Math.round(e * 1.5); else if (wr.resist.includes('fire')) e = Math.max(1, Math.round(e * .5)); f.hp -= e; DQ.splat('foe', e, 'hit weak', 300); fxHit('ember'); }
   if (DQ.trick && DQ.trick('charge') && f.round === 1) { fxHit('charge'); const c = Math.max(1, Math.round(ps.max * W.dmg * .5)); f.hp -= c; DQ.splat('foe', c, 'hit power', 250); }
@@ -20518,6 +20571,18 @@ function combatRound() {
     /* the XP shows when the blow visibly lands, not while the arrow or spell is still in flight (27 Nov 2026 audit) */
     if (first) { const fl = () => { const foe = document.getElementById('av-foe'); if (!(DQ.flowXp && DQ.flowXp(first[0], first[1], foe))) DQ.floatAt(foe, `${ico(first[0])}+${fmt(first[1])} XP`, D.SK[first[0]].col); }; if (DQ.ui && DQ.ui.afterImpact && !DQ.sim.on && !DQ.forecasting) DQ.ui.afterImpact(fl, DQ.battleTiming?.impact || 390); else fl(); }
   }
+  /* the equipped spell casts on its own timer, whatever the weapon */
+  if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); const sp = DQ.castSpell();
+    if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
+    else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
+      if (!(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
+      const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
+      const smax = DQ.spellMax(sp) * (weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1) * (rx('runesave') ? 1 + RX.dmg : 1);
+      const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? 1.1 : 1);
+      let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
+      const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
+      DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast');
+      if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * 2) + DQ.addXp('hitpoints', sxp * 1.33); } } }
   if (f.hp <= 0) return kill(m);
   if (DQ.beastAttack) { f.hp -= DQ.beastAttack(f, m); if (f.hp <= 0) return kill(m); }
   /* the monster attacks on its own clock: faster weapons get more swings in between */
@@ -20528,7 +20593,8 @@ function combatRound() {
 DQ.RETREAT_FLOORS = { careful: .4, steady: .25, push: .15 };
 const retreatFloor = () => DQ.RETREAT_FLOORS[DQ.act?.pace || 'steady'];
 function withdraw(reason) {
-  DQ.stopAct(false, `You retreated ${reason}. Prepare more food or protection before returning.`);
+  const tip = !DQ.forecasting && DQ.mostUsefulChange && DQ.act && DQ.act.kind === 'fight' ? DQ.mostUsefulChange(D.MON[DQ.act.id] ? DQ.act.id : DQ.lastFoe) : '';
+  DQ.stopAct(false, `You retreated ${reason}. ${tip || 'Prepare more food or protection before returning.'}`);
   return 'dead';
 }
 function monsterAttack(f, m, ps, sty) {
@@ -21275,7 +21341,7 @@ DQ.weakOf = (m, f) => {
   if (m.id === 'hollowking') { const ph = f ? f.phase || 0 : 0; return D.HOLLOW_PHASES[ph]; }
   return D.WEAK[m.id] || { weak: [], resist: [] };
 };
-DQ.myDtype = () => { const wt = D.weaponType(); if (wt === 'staff') { const sp = D.SPELLS.find(s => s.id === S().spell) || D.SPELLS[0]; return D.SPELL_EL[sp.id]; } return D.WTYPES[wt].dtype; };
+DQ.myDtype = () => D.WTYPES[D.weaponType()].dtype; /* a staff's bolt is plain magic; the equipped spell carries the element (4 Dec 2026) */
 /* the shared damage-type rule (data3.js D.TYPE_RULES): what the engine applies and what every hint says */
 DQ.typeMult = (m, kind) => { const R = D.TYPE_RULES[m && (m.boss || m.tower) ? 'boss' : 'normal']; return kind === 'resist' ? R.resist : DQ.ability && DQ.ability('focus') ? R.focus : R.weak; };
 const pctUp = x => `+${Math.round((x - 1) * 100)}%`;
@@ -21463,7 +21529,7 @@ DQ.prepAdvice = (monId, fc) => {
       const dtypeOf = it => it.style === 'ranged' ? 'pierce' : it.wtype && D.WTYPES[it.wtype] && it.style !== 'magic' ? D.WTYPES[it.wtype].dtype : null;
       const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && weak.includes(dtypeOf(it)) && DQ.canEquip(id).ok; };
       /* a bow is only useful with arrows: say so, and where they come from */
-      const arrowsFor = id => { if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
+      const arrowsFor = id => { return ''; /* arrows are a bonus, never a need (4 Dec 2026) */ if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
       const have = Object.keys({ ...S().inv, ...(S().bank || {}) }).find(id => owned(id) && fits(id)), shop = stock.find(fits);
       const name = D.DTYPES[weak[0]] ? D.DTYPES[weak[0]].name.toLowerCase() : weak[0];
       /* elemental weaknesses are met with a spell: say which one, and what is missing (staff, runes or Magic level) */
@@ -21819,7 +21885,7 @@ DQ.questLinks = (kind, id) => {
 };
 
 /* ---------- Item comparison: what changes if you equip this? ---------- */
-const BONUS_NAMES = { atk: 'Accuracy', str: 'Power', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Magic' };
+const BONUS_NAMES = { atk: 'Accuracy', str: 'Attack', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Spell power' };
 DQ.itemBonuses = id => {
   const item = D.ITEMS[id], slot = item?.slot;
   if (!slot) return [];
@@ -21865,7 +21931,6 @@ DQ.compareItem = id => {
   /* damage per second: how hard it hits, how often it lands, how fast you swing (a rough guide that ignores the enemy) */
   const dps = x => x.p.maxRaw * x.p.acc / x.speed, dpsD = Math.round((dps(B) / dps(A) - 1) * 100); rows.push({ n: 'Damage per second', a: 0, b: dpsD, d: dpsD, delta: true, unit: '%', key: true, main: true });
   const need = [];
-  if (slot === 'weapon' && B.style === 'ranged' && !(st.ammo.id && (st.ammo.n > 0 || DQ.have(st.ammo.id)))) need.push('Needs arrows equipped');
   if (slot === 'weapon' && B.style === 'magic' && DQ.have('rune') < 1) need.push('Needs Arcane runes');
   const can = DQ.canEquip(id);
   return { slot, cur: current, rows, itemRows, styleChange: A.style !== B.style ? [A.style, B.style] : null, need, unmet: can.ok ? '' : can.why };
@@ -22143,7 +22208,7 @@ UI.choiceButtons = html => {
     return `<button type="button" class="choice-button ${option.selected ? 'on' : ''}" data-do="choose" ${attrs} data-b="${esc(id)}" value="${esc(id)}" aria-pressed="${option.selected}" ${source.disabled || option.disabled ? 'disabled' : ''}>${art}<span>${esc(option.textContent)}</span></button>`;
   }).join('')}</span>`;
 };
-UI.statNames = { atk: 'Accuracy', str: 'Power', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Magic' }; /* the names gear uses everywhere (AGENTS: Accuracy and Power) */
+UI.statNames = { atk: 'Accuracy', str: 'Attack', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Spell power' }; /* the names gear uses everywhere (AGENTS: Accuracy and Power) */
 UI.statLine = b => Object.entries(b || {}).filter(([, v]) => v).map(([k, v]) => `${UI.statNames[k] || k} ${v}`).join(' · ');
 UI.rewards = r => [...Object.entries(r.xp || {}).map(([k, v]) => `<span class="rw" style="--c:${D.SK[k].col}">${ico(k)}${fmt(v)} XP</span>`), r.coins ? `<span class="rw" style="--c:#f3d58a">${ico('coin')}${fmt(r.coins)} coins</span>` : '', ...Object.entries(r.items || {}).map(([k, v]) => `<span class="rw" style="--c:${D.ITEMS[k].col}">${ico(D.ITEMS[k].ic)}${v > 1 ? v + '× ' : ''}${D.ITEMS[k].name}</span>`)].join('');
 UI.townOf = id => D.TOWN[id];
@@ -22157,6 +22222,8 @@ const B = UI.B = {
   bonus: (e, a) => { const c = ['melee', 'attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic'].includes(a) ? DQ.combatCatchUp() : 0; const ep = DQ.earlyPace ? DQ.earlyPace(a) : 1, bon = Math.round((DQ.xpBonusBase(a) / ep - 1) * 100); set(e, `${bon > 0 ? `XP bonus +${bon}%` : 'Normal XP'}${ep < 1 ? ` · early levels ${Math.round(ep * 100)}% pace` : ''}${c > 0 ? ` · catch-up +${Math.round(c * 100)}%` : ''}`); },
   coins: e => set(e, DQ.formatCoins(S().coins)),
   combat: e => set(e, DQ.combatLvl()),
+  attacklvl: e => set(e, DQ.attackLvl()),
+  attackbar: e => { const w = DQ.attackPct().toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; },
   combatbar: e => { const w = DQ.combatProgress().pct.toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; },
   combatnext: e => { const c = DQ.combatProgress(); set(e, c.best ? `${Math.floor(c.pct)}% to ${c.next}` : 'Max'); },
   combatroute: e => { const c = DQ.combatProgress(); set(e, c.route ? `${fmt(c.route.xp)} more ${D.SK[c.route.skill].name} XP reaches combat ${c.next}${c.best && c.best.skill !== c.route.skill ? ` (or ${fmt(c.best.xp)} ${D.SK[c.best.skill].name})` : ''}` : 'Combat level maxed'); },
@@ -22412,7 +22479,7 @@ UI.V.magic = () => {
   if(tab==='Alchemy'){
     const ids=Object.keys({...S().inv,...S().bank}).filter(id=>D.ITEMS[id].val>=8&&!DQ.isEquipped(id)&&D.ITEMS[id].type!=='food'&&id!=='rune').sort((a,b)=>D.ITEMS[b].val-D.ITEMS[a].val);
     const choices=ids.map(id=>({id,name:D.ITEMS[id].name,artKind:'item',artId:id,blocked:!alchemy||DQ.have('rune')<alchemy.runes,caption:`${DQ.have(id)} held`,reason:'Find the missing casting supplies.',info:alchemy?`<div class="alchemy-outcome"><span>1 item →</span><b>${UI.money(Math.round(D.ITEMS[id].val*alchemy.mult))}</b></div><p class="sm">${esc(alchemy.name)} · consumes the selected item. Equipped gear stays safe.</p>${UI.needTiles({[id]:1,rune:alchemy.runes})}`:''}));
-    body=!alchemy?`<section class="panel magic-empty"><h2>Alchemy opens at Magic ${D.ALCH[0].lvl}</h2><p>Train Magic in combat with a staff. Alchemy turns spare items into coins.</p><button class="btn primary" data-do="tab" data-a="magic" data-b="Spellbook">Prepare a combat spell</button></section>`:choices.length?UI.taskPanel('magic','Alchemy','alch',choices,'Transmute'):`<section class="panel magic-empty"><h2>No spare items to transmute</h2><p>Gather or make an item worth at least 8 coins.</p><button class="btn" data-do="go" data-a="character">Open inventory</button></section>`;
+    body=!alchemy?`<section class="panel magic-empty"><h2>Alchemy opens at Magic ${D.ALCH[0].lvl}</h2><p>Train Magic by fighting with a staff or casting your spell. Alchemy turns spare items into coins.</p><button class="btn primary" data-do="tab" data-a="magic" data-b="Spellbook">Prepare a combat spell</button></section>`:choices.length?UI.taskPanel('magic','Alchemy','alch',choices,'Transmute'):`<section class="panel magic-empty"><h2>No spare items to transmute</h2><p>Gather or make an item worth at least 8 coins.</p><button class="btn" data-do="go" data-a="character">Open inventory</button></section>`;
   }else{
     const spell=D.SPELLS.find(sp=>sp.id===S().spell&&sp.lvl<=level)||D.SPELLS[0],el=D.DTYPES[D.SPELL_EL[spell.id]],staff=DQ.weaponStyle()==='magic',owned=Object.keys({...S().inv,...S().bank}).find(id=>D.ITEMS[id].style==='magic'&&DQ.canEquip(id).ok);
     body=`<div class="magic-spellbook"><section class="panel magic-spell-focus"><div class="magic-emblem">${DQ.artImage('skill','magic',64)}</div><span class="k">Selected combat spell</span><h2>${esc(spell.name)}</h2><p>${esc(el.name)} · base max hit ${spell.max}</p><p class="dim">Cast automatically in combat with a staff.</p>${UI.needTiles({rune:spell.runes})}<div class="magic-readiness"><span class="${staff?'ok':'warn'}">${staff?'✓ Staff equipped':'Staff required'}</span><span class="${DQ.have('rune')>=spell.runes?'ok':'warn'}">${DQ.have('rune')>=spell.runes?fmt(Math.floor(DQ.have('rune')/spell.runes))+' casts ready':'Casting supplies needed'}</span></div><div class="btnrow">${!staff?`<button class="btn" data-do="${owned?'equip':'route'}" data-a="${owned||'staff_normal'}">${owned?'Equip your staff':'Find a staff'}</button>`:''}<button class="btn primary" data-do="go" data-a="combat">Open Combat</button></div></section><section class="panel magic-spell-choices"><div class="phead"><h2>Choose a spell</h2></div><div class="spells">${D.SPELLS.map(sp=>{const locked=level<sp.lvl,element=D.DTYPES[D.SPELL_EL[sp.id]];return `<button class="spell ${sp.id===spell.id?'on':''} ${locked?'locked':''}" data-do="spell" data-a="${sp.id}" aria-pressed="${sp.id===spell.id}" ${locked?'disabled':''}>${ico(locked?'lock':element.ic)}<b>${locked?'???':esc(sp.name)}</b><small>${locked?'Magic '+sp.lvl:`${esc(element.name)} · ${sp.runes} ${DQ.itemDiscovered('rune')?(sp.runes===1?'rune':'runes'):'casting supplies'} per cast`}</small></button>`;}).join('')}</div></section></div>`;
@@ -22471,7 +22538,7 @@ UI.V.combat = () => {
   const lockNote = lockedStyles.length ? `<p class="style-note">${ico('lock')}<span>${lockedStyles.map(k => `<b>${D.SK[k].name}</b> is another fighting style (${k === 'ranged' ? 'bow and arrows' : 'staff and runes'}). ${esc(DQ.skillTeacher ? DQ.skillTeacher(k) : DQ.unlockHow(k))}.`).join(' ')}</span></p>` : '';
   const fighter = `<section class="panel fighter"><div class="ftr-head"><div class="cl-num" data-tip="text:Combat level = Defence + Health + your best style"><span class="k">Combat level</span><b class="mono" data-b="combat"></b></div>
     <div class="cl-prog"><div class="cl-prog-top"><b>Next level</b><small class="mono" data-b="combatnext"></small></div><span class="bar"><i data-b="combatbar"></i></span><small data-b="combatroute"></small><small class="cl-boost" data-b="combatboost"></small></div></div>
-    <div class="ftr-weapon">${weaponArt()}<div><div class="ftr-wname"><b>${esc(wname)}</b> <span class="tag">${st}</span></div>${UI.weaponLine()}${(t => t ? `<small class="dim">Speed: ${esc(t)}</small>` : '')(DQ.combatSpeedText().split(' · ').slice(1).join(' · '))}${st === 'ranged' ? `<div class="sm dim">Ammo: <span data-b="ammo"></span></div>` : ''}${st === 'magic' ? `<div class="sm dim">Spell: <b>${ps.spell.name}</b> · Runes: <span class="mono" data-b="runes"></span></div>` : ''}</div></div>
+    <div class="ftr-weapon">${weaponArt()}<div><div class="ftr-wname"><b>${esc(wname)}</b> <span class="tag">${st}</span></div>${UI.weaponLine()}${(t => t ? `<small class="dim">Speed: ${esc(t)}</small>` : '')(DQ.combatSpeedText().split(' · ').slice(1).join(' · '))}${st === 'ranged' ? `<div class="sm dim">Ammo: <span data-b="ammo"></span></div>` : ''}${DQ.spellOn() && DQ.spellKnown() ? `<div class="sm dim">Spell: <b>${DQ.spellKnown().name}</b> · Runes: <span class="mono" data-b="runes"></span></div>` : ''}</div></div>
     <div class="ftr-rows" role="group" aria-label="Combat skills and training focus">${rows}</div>${lockNote}</section>`;
   const choices = mons.map(m => ({ id: m.id, name: m.name, artKind: 'creature', caption: `Lv ${m.cl}${m.boss ? ' · Boss' : ''}`, blocked: !!m.boss && DQ.combatLvl() < m.boss.req, locked: !!m.boss && DQ.combatLvl() < m.boss.req, reason: m.boss ? `Combat level ${m.boss.req} required` : '', info: `<p>Level ${m.cl} · ${m.hp} health${m.boss ? ' · Boss' : ''}. Food available restores ${fmt(DQ.foods().reduce((n, id) => n + DQ.have(id) * D.ITEMS[id].heal, 0))} health.</p>` }));
   const controls = UI.areaPanel ? UI.areaPanel(town) : UI.taskPanel('combat', 'Combat', 'fight', choices, 'Fight');
@@ -22786,7 +22853,7 @@ UI.V.character = () => {
   return `<div class="tabs character-mobile-tabs"><button class="tab ${UI.tab.characterPanel === 'equipment' ? '' : 'on'}" data-do="tab" data-a="characterPanel" data-b="pack">Backpack</button><button class="tab ${UI.tab.characterPanel === 'equipment' ? 'on' : ''}" data-do="tab" data-a="characterPanel" data-b="equipment">Equipment</button></div><div class="chargrid character-layout ${UI.tab.characterPanel === 'equipment' ? 'show-equipment' : ''}"><section class="panel paper"><div class="phead"><h2>Equipment</h2><small class="mono">Hero ${DQ.advLvl()} · Combat ${DQ.combatLvl()}</small></div>
       ${UI.equipmentDoll()}
       <section data-reference="true" class="equipment-stats" id="equipment-stats"><h3 id="equipment-stats-toggle">Gear bonuses</h3>
-        <div class="bonuses">${[['Accuracy', b.atk, 'attack'], ['Power', b.str, 'strength'], ['Defence', b.def, 'defence'], ['Ranged', b.rng, 'ranged'], ['Arrows', b.rngStr, 'ranged'], ['Magic', b.mag, 'magic']].map(([n, v, sk]) => `<div style="--c:${D.SK[sk].col}">${ico(sk)}<span>${n}</span><b class="mono ${v > 0 ? 'up' : v < 0 ? 'down' : 'zero'}">+${v}</b></div>`).join('')}</div>
+        <div class="bonuses">${[['Accuracy', b.atk, 'attack'], ['Attack', b.str, 'strength'], ['Defence', b.def, 'defence'], ['Spell power', b.mag, 'magic']].map(([n, v, sk]) => `<div style="--c:${D.SK[sk].col}">${ico(sk)}<span>${n}</span><b class="mono ${v > 0 ? 'up' : v < 0 ? 'down' : 'zero'}">+${v}</b></div>`).join('')}</div>
         <p class="equip-fightline">${DQ.cap(ps.style)} · max hit <b class="mono">${ps.max}</b> · <b class="mono">${Math.round(ps.red * 100)}%</b> less damage taken <button class="linkish" data-do="go" data-a="combat">${ico('attack')}Fight</button></p>
       </section>
       <section data-reference="true" class="equipment-appearance" id="equipment-appearance"><h3 id="equipment-appearance-toggle">Appearance &amp; sharing</h3>${marks.length ? `<div class="fig-marks">${marks.map(mark => `<span class="fig-mark" data-tip="text:${esc(mark.sub)}">${ico(mark.ic)}${esc(mark.t)}</span>`).join('')}</div>` : ''}<p class="hint">Capes at skill 30 / 60 / 99 · medals at Hero 10 / 25 / 50 / 75.</p><button class="btn sm" data-do="share">${ico('star')}Share hero</button></section></section>
@@ -22866,7 +22933,8 @@ const DO = {
   },
   eatat: a => { S().settings.eatAt = +a; UI.render(false); },
   eat: a => { DQ.eat(a); UI.upd(); },
-  spell: a => { S().spell = a; UI.render(false); },
+  spell: a => { S().spell = a; S().spellOn = true; DQ.save(); UI.render(false); },
+  spelltoggle: () => { S().spellOn = !DQ.spellOn(); DQ.save(); UI.render(false); },
   qstart: a => {
     const q = D.QM[a]; if (!q || DQ.questState(q) !== 'new') return;
     DQ.startQuest(a);
@@ -24648,8 +24716,8 @@ UI.weakChips = m => {
 };
 UI.weaponLine = () => {
   const wt = D.weaponType(), W = D.WTYPES[wt], dt = DQ.myDtype();
-  const spells = wt === 'staff' ? `<div class="chips spellpick">${D.SPELLS.filter(sp => DQ.lvl('magic') >= sp.lvl).map(sp => { const el = D.DTYPES[D.SPELL_EL[sp.id]]; return `<button class="chip ${S().spell === sp.id ? 'on' : ''}" style="--c:${el.col}" data-do="spell" data-a="${sp.id}">${ico(el.ic)}${sp.name}<small>${el.name}</small></button>`; }).join('')}</div>` : '';
-  return `<div class="wline"><span class="tag">${W.name}</span> ${dt ? dchip(dt, '') : ''} <small class="mono">${(DQ.combatInterval() / 1000).toFixed(2)}s per attack</small></div><small class="dim">${W.note}.${wt === 'staff' ? ' Pick the element for your spells:' : ' Change weapons on the Inventory page.'}</small>${spells}`;
+  const spells = DQ.skillUnlocked('magic') ? `<div class="chips spellpick">${D.SPELLS.filter(sp => DQ.lvl('magic') >= sp.lvl).map(sp => { const el = D.DTYPES[D.SPELL_EL[sp.id]]; return `<button class="chip ${DQ.spellOn() && S().spell === sp.id ? 'on' : ''}" style="--c:${el.col}" data-do="spell" data-a="${sp.id}">${ico(el.ic)}${sp.name}<small>${el.name} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}</small></button>`; }).join('')}<button class="chip ${DQ.spellOn() ? '' : 'on'}" data-do="spelltoggle" aria-pressed="${!DQ.spellOn()}" data-tip="text:Stop casting and keep your runes. Your weapon fights on as usual.">No spell</button></div>` : '';
+  return `<div class="wline"><span class="tag">${W.name}</span> ${dt ? dchip(dt, '') : ''} <small class="mono">${(DQ.combatInterval() / 1000).toFixed(2)}s per attack</small></div><small class="dim">${W.note}. Change weapons on the Inventory page.${DQ.skillUnlocked('magic') ? ' Your spell casts by itself with any weapon:' : ''}</small>${spells}`;
 };
 UI.abilityPanel = () => {
   /* Slots first, each empty slot pointing at abilities you can use now; future abilities sit in their own tab so they
@@ -28905,8 +28973,9 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   const trainPanel = strip => {
     const w = strip.querySelector('.ss-weapon'), btns = [...strip.querySelectorAll('.ss-btn')];
     const hp = `<span class="ss-hp" data-tip="text:Health · levels with every fight">${ico('hitpoints')}<span>Health <b class="mono" data-b="lvl:hitpoints"></b><span class="bar ss-xp"><i data-b="xpbar:hitpoints"></i></span></span></span>`;
+    const at = `<span class="ss-hp ss-atk" data-tip="text:Attack is your base hit: level ${DQ.attackLvl()} hits for up to ${DQ.attackLvl()} before your weapon. It rises with every fight, whatever you hold.">${ico('attack')}<span>Attack <b class="mono" data-b="attacklvl"></b><span class="bar ss-xp"><i data-b="attackbar"></i></span></span></span>`;
     const cl = `<button class="ss-cl" data-do="combatmore" data-a="skills" data-tip="text:Combat level breakdown">${ico('attack')}<span>Combat <b class="mono" data-b="combat"></b><small>Breakdown</small></span></button>`;
-    return `<section class="panel hud-train"><div class="kit-head"><span class="k">Fighting style</span>${w ? w.outerHTML : ''}</div><div class="style-strip" role="group" aria-label="Fighting style"><div class="cx-styles">${btns.map(b => b.outerHTML).join('')}</div><div class="cx-stats">${hp}${cl}</div></div></section>`; };
+    return `<section class="panel hud-train"><div class="kit-head"><span class="k">Fighting style</span>${w ? w.outerHTML : ''}</div><div class="style-strip" role="group" aria-label="Fighting style"><div class="cx-styles">${btns.map(b => b.outerHTML).join('')}</div><div class="cx-stats">${at}${hp}${cl}</div></div></section>`; };
   const addBar = () => {
     const dash = document.querySelector('#view .combat-dashboard'); if (!dash || dash.dataset.d) return;
     const live = dash.querySelector('.combat-live'), strip = live && live.querySelector('.style-strip'), arena = live && live.querySelector('.encounter-arena'), ctl = live && live.querySelector('.arena-ctl'), tg = dash.querySelector('.combat-targets');
@@ -36214,7 +36283,7 @@ const short = id => D.PROJECTS[id].name.replace(/^\w+ the /, 'the ');
    saved with the waiting event (ev.foe) and put back by ensureFoe, so a fight chosen after a reload is the same fight. */
 const register = m => { const b = D.MON[m.base]; D.WEAK[m.id] = (b && D.WEAK[b.id]) || D.WEAK[m.id] || { weak: [], resist: [] };
   const A = DQ.pixelArt; if (b && A && A.CREATURE_SPECS && !A.CREATURE_SPECS[m.id + ':own'] && A.CREATURE_SPECS[b.id] && m.id !== 'ev_hart') A.CREATURE_SPECS[m.id] = A.CREATURE_SPECS[b.id]; return m; };
-const foe = (id, name, hp, max, col) => { const b = topCreature(); return register(D.MON[id] = { id, name, town: S().town, cl: b.cl + 4, hp: Math.round(b.hp * hp), max: Math.max(1, Math.round(b.max * max)), att: b.att, def: b.def, coins: [b.coins[0] * 3, b.coins[1] * 4], col: col || b.col, drops: [['treasure_chest', [1, 1], .25]], event: true, base: b.id }); };
+const foe = (id, name, hp, max, col) => { const b = topCreature(); return register(D.MON[id] = { id, name, town: S().town, cl: b.cl + 4, hp: Math.round(b.hp * hp), max: Math.max(1, Math.round(b.max * max)), att: b.att, def: b.def, coins: [b.coins[0] * 3, b.coins[1] * 4], col: col || b.col, drops: [['treasure_chest', [1, 1], .25]], event: true, base: b.id, hs: b.hs || 1 }); };
 const ensureFoe = ev => { if (ev && ev.foe && ev.foe.id && /^ev_/.test(ev.foe.id)) register(D.MON[ev.foe.id] = Object.assign({}, ev.foe, { event: true })); return ev; };
 for (const id of ['ev_raider', 'ev_bandits', 'ev_hart']) D.MON[id] = { id, name: 'Something', town: 'willowbrook', cl: 1, hp: 5, max: 1, att: 1, def: 1, coins: [0, 0], col: '#888', drops: [], event: true };
 DQ.damageBuildings = (n, town) => { const list = restored(town); const hit = []; S().damaged = S().damaged || {}; for (let i = 0; i < n && list.length; i++) { const [id] = list.splice(rnd(0, list.length - 1), 1)[0]; S().damaged[id] = Date.now(); hit.push(id); } if (hit.length && DQ.fxDirty) DQ.fxDirty(); return hit; };
@@ -37420,19 +37489,19 @@ Q.combatEquip=id=>{
  const before=JSON.parse(JSON.stringify(S())),r=Q.equipItem(id);if(!r.ok)return Q.toast(r.why,true),false;
  Q.fxDirty();if(!Q.save()){Q.S=before;Q.xpAliases?.(Q.S);Q.fxDirty();return false;}Q.emit('shop');return true;
 };
-U.B.combatreserve=e=>{const w=D.ITEMS[S().equip.weapon],sp=D.SPELLS.find(s=>s.id===S().spell),shots=w?.style==='ranged'?S().ammo.n:w?.style==='magic'?Math.floor(Q.have('rune')/(sp?.runes||1)):null;e.textContent=shots===null?'':`${shots} ${w.style==='ranged'?'equipped arrows':'casts with held runes'} · approximately ${(shots*Q.combatInterval()/60000).toFixed(1)} minutes of attacking. Free-shot effects may extend this estimate.`;};
+U.B.combatreserve=e=>{const w=D.ITEMS[S().equip.weapon],sp=D.SPELLS.find(s=>s.id===S().spell),arrows=w?.style==='ranged'&&S().ammo.n>0?S().ammo.n:0,cast=Q.castSpell&&Q.castSpell(),casts=cast?Math.floor(Q.have('rune')/(cast.runes||1)):0;e.textContent=[arrows?`${arrows} arrows in the quiver, about ${(arrows*Q.combatInterval()/60000).toFixed(1)} minutes of better shots`:'',cast?`${casts} casts of ${cast.name} with your runes, about ${(casts*Q.spellEvery(cast)/60000).toFixed(1)} minutes`:''].filter(Boolean).join(' · ');};
 const emptyIcon=k=>({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:'sword',ring:'ring',amulet:'amulet',ammo:'arrow_ammo'})[k];
 U.DO.magicrunes=()=>{U.tab.magic='Runes';Q.go('magic');};
 const runeAmmo=()=>!(S().ammo.n>0)&&Q.weaponStyle()==='magic'&&Q.have('rune')>0;
 const equippedId=k=>k==='ammo'&&S().ammo.n>0?S().ammo.id:k==='ammo'?(runeAmmo()?'rune':null):S().equip[k];
 const loadout=()=>U.equipmentDoll(k=>{const id=equippedId(k),name=Q.SLOT_NAMES[k],item=id&&D.ITEMS[id];return `<button type="button" class="eq combat-equipped-slot ${item?'filled':'empty'}" style="--c:${item?item.col:'var(--mute)'}" data-do="combatgearpick" data-a="${k}" data-tip="${item?'item:'+id:'text:'+esc(name+' · Empty. Choose equipment for this slot.')}" aria-label="${esc(name+': '+(item?item.name:'empty')+'. Choose equipment')}">${item?Q.itemIco(item):ico(emptyIcon(k))}<small>${esc(Q.wornInscription?.(id)||name)}</small>${k==='ammo'&&item?`<b class="equipped-ammo">${id==='rune'?Q.have('rune'):S().ammo.n}</b>`:''}</button>`;});
 /* the worn gear's totals for the style you are fighting with, under the doll (same numbers as Hero > Combat stats) */
-const totals=()=>{const b=Q.bonus(),st=Q.weaponStyle(),rows=st==='ranged'?[['Ranged',b.rng,'ranged'],['Arrows',b.rngStr,'ranged']]:st==='magic'?[['Magic',b.mag,'magic']]:[['Accuracy',b.atk,'attack'],['Power',b.str,'strength']];
+const totals=()=>{const b=Q.bonus(),st=Q.weaponStyle(),rows=[['Accuracy',b.atk,'attack'],['Attack',b.str,'strength'],...(b.mag?[['Spell power',b.mag,'magic']]:[])];
  return [...rows,['Defence',b.def,'defence']].map(([n,v,sk])=>`<span style="--c:${D.SK[sk].col}" data-tip="text:${esc(n)} from worn gear" aria-label="${esc(n)} +${v||0}">${ico(sk)}<i>${esc(n)} </i><b class="mono">+${v||0}</b></span>`).join('');};
 U.B.combatequipped=e=>{const sig=JSON.stringify([S().equip,S().gearInscriptions,S().ammo,S().look,Q.weaponStyle()==='magic'?Q.have('rune'):0]);if(e._gearSig!==sig){e._gearSig=sig;e.innerHTML=loadout();const t=e.parentElement&&e.parentElement.querySelector('.combat-equipped-totals');if(t)t.innerHTML=totals();}};
 const showLoadout=()=>{if(U.view!=='combat')return;const col=document.querySelector('#view .combat-x>.combat-targets');if(!col||col.querySelector('.combat-equipped'))return;col.insertAdjacentHTML('beforeend','<section class="panel combat-equipped" aria-label="Equipped combat gear"><h3>Equipped</h3><div class="combat-equipped-grid" data-b="combatequipped"></div><p class="combat-equipped-totals"></p></section>');U.B.combatequipped(col.querySelector('[data-b="combatequipped"]'));};
 const body=()=>{const slot=U.combatGearSlot||'weapon',current=equippedId(slot),owned=Object.keys({...S().inv,...S().bank}).filter(id=>D.ITEMS[id]?.slot===slot&&Q.have(id)>0);
- const weapon=D.ITEMS[S().equip.weapon],spell=D.SPELLS.find(s=>s.id===S().spell),shots=weapon?.style==='ranged'?S().ammo.n:weapon?.style==='magic'?Math.floor(Q.have('rune')/(spell?.runes||1)):null;
+ const weapon=D.ITEMS[S().equip.weapon],spell=D.SPELLS.find(s=>s.id===S().spell),shots=(weapon?.style==='ranged'&&S().ammo.n>0)||(Q.castSpell&&Q.castSpell())?1:null;
  return `<div class="combat-gear">${shots!==null?'<p class="sm" data-b="combatreserve"></p>':''}${U.combatGearFocused?'':`<nav class="combat-gear-slots" aria-label="Equipment slots">${Q.SLOTS.map(k=>{const id=equippedId(k);return `<button class="btn ${slot===k?'on':''}" data-do="combatgearslot" data-a="${k}" aria-pressed="${slot===k}">${id?Q.itemIco(D.ITEMS[id]):ico(({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:'sword',ring:'ring',amulet:'amulet',ammo:'arrow_ammo'})[k])}<span>${esc(Q.SLOT_NAMES[k])}</span><small>${id?esc(D.ITEMS[id].name):'Empty'}${k==='ammo'&&id?' · '+S().ammo.n:''}</small></button>`;}).join('')}</nav>`}<section><h3>${esc(Q.SLOT_NAMES[slot])}</h3><p>${current?'Equipped: '+esc([D.ITEMS[current].name,Q.wornInscription?.(current)].filter(Boolean).join(' · ')):'Nothing equipped'} · Backpack and bank supplies</p><div class="combat-gear-options">${owned.map(id=>{const it=D.ITEMS[id],c=Q.canEquip(id),copies=U.copyOptions?.(id,['pack','bank']);return `<article class="combat-gear-item">${Q.itemIco(it)}<div><b>${esc(it.name)}</b><small>${U.statLine(it.b)||''} · ${Q.have(id)} held</small>${U.gearPurpose?U.gearPurpose(it,false):''}${!copies&&U.compareLine?U.compareLine(id):''}${copies?'':'<small>'+esc(c.ok?'Ready':c.why)+'</small>'}</div>${copies||`<button class="btn ${c.ok?'primary':''}" data-do="combatequip" data-a="${id}" ${c.ok?'':'disabled'}>Equip ${esc(it.name)}</button>`}</article>`;}).join('')||'<p>No spare equipment for this slot. Your current gear stays equipped.</p>'}</div></section><p class="sm">Changing gear keeps the current encounter and running activity. A bow needs equipped arrows; a staff needs runes.</p></div>`;
 };
 const refresh=()=>{const e=document.querySelector('.combat-gear')?.parentElement;if(e){e.innerHTML=body();U.upd();}};
@@ -37837,6 +37906,7 @@ Q.prepAdvice=(...args)=>{
  return [...rows.filter(x=>!x.preparing),...rows.filter(x=>x.preparing)];
 };
 Q.combatSupplyStep=()=>{
+ return null; /* 4 Dec 2026: arrows and runes are a bonus; no weapon needs a supply to fight */
  const style=Q.weaponStyle();if(!['ranged','magic'].includes(style))return null;
  let id='rune',held=Q.have(id);
  if(style==='ranged'){
@@ -37941,15 +38011,17 @@ Q.on('ui',()=>{for(const el of document.querySelectorAll('[data-study-kind]')){c
 /* what deals each damage type: weapon kinds, spells and combat arts (read from the data, so new ones appear by themselves) */
 Q.dtypeSources=dt=>{const D0=D.DTYPES[dt];if(!D0)return'';const w=Object.values(D.WTYPES).filter(x=>x.dtype===dt).map(x=>x.name+'s'),sp=(D.SPELLS||[]).filter(s=>D.SPELL_EL[s.id]===dt).map(s=>s.name+' (spell)'),ar=Object.entries(D.ARTS||{}).flatMap(([st,l])=>l.filter(a=>a.dtype===dt).map(a=>`${a.name} (${st==='melee'?'Melee technique':'Ranged shot'})`));return `${D0.name}: ${[...w,...sp,...ar].join(', ')||'nothing you have yet'}`;};
 Q.damageEstimate=(m=Q.combatFocus?.())=>{
- const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=p.style==='magic'?D.SPELL_EL[p.spell.id]:w.dtype,wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
+ const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=p.dtype||w.dtype,wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
  const acc=p.acc*w.acc*(weak?1.1:1),def=m?(m.def+8)*(64+m.def):0,chance=m?Q.clamp(acc>def?1-(def+2)/(2*(acc+1)):acc/(2*(def+1)),.05,.95):1;
  const max=Math.max(1,Math.round(p.max*w.dmg*mult*(m?1+Q.beastBonus(m.id):1)*(m?.boss||m?.mini?Q.buffMult('boss'):1))),seconds=Q.combatInterval()/1000;
- return {dps:(1+max)/2*chance/seconds,max,chance,seconds};
+ /* the equipped spell, on its own timer */
+ const sp=Q.castSpell&&Q.castSpell(),el=sp&&D.SPELL_EL[sp.id],sw=sp&&m?(wr.weak.includes(el)?Q.typeMult(m,'weak'):wr.resist.includes(el)?Q.typeMult(m,'resist'):1):1,smax=sp?Math.max(1,Math.round(Q.spellMax(sp)*sw)):0,sAcc=(Q.lvl('magic')*((D.STYLE_TUNE&&D.STYLE_TUNE.level)||1)+8)*(64+Q.bonus().atk),sch=sp?(m?Q.clamp(sAcc>def?1-(def+2)/(2*(sAcc+1)):sAcc/(2*(def+1)),.05,.95):1):0,sdps=sp?(1+smax)/2*sch/(Q.spellEvery(sp)/1000):0;
+ return {dps:(1+max)/2*chance/seconds+sdps,max,chance,seconds,spell:sp,spellMax:smax,spellDps:sdps};
 };
 Q.combatGrowth=(sk,from)=>{if(!['melee','ranged','magic'].includes(sk)||Q.weaponStyle()!==sk)return '';const now=Q.pstats(),xp=S().xp[sk];let before;try{S().xp[sk]=D.XPF[from];Q.fxDirty();before=Q.pstats();}finally{S().xp[sk]=xp;Q.fxDirty();}return `Equipped max hit ${before.max} → ${now.max}; accuracy ${Math.round(before.acc)} → ${Math.round(now.acc)}. A level can improve accuracy before the next whole point of damage.`;};
-U.B.dps=e=>{const d=Q.damageEstimate(),dt=Q.myDtype&&D.DTYPES[Q.myDtype()],line=`${dt?dt.name+' · ':''}${d.dps.toFixed(2)} DPS · ${Math.round(d.chance*100)}% hit · max ${d.max}`;U.set(e,line);
+U.B.dps=e=>{const d=Q.damageEstimate(),dt=Q.myDtype&&D.DTYPES[Q.myDtype()],line=`Hits up to ${d.max} · ${Math.round(d.chance*100)}% to hit${d.spell?` · ${d.spell.name} ${d.spellMax}`:''}`;U.set(e,line);
  /* short windows hide this line to keep the doll whole; the weapon button's tooltip carries it there (27 Nov 2026) */
- const w=e.closest('.hud-train')?.querySelector('.ss-weapon');if(w){const tip=`text:${line} · Weapon sets the style: blade = Melee, bow = Ranged, staff = Magic`;if(w.dataset.tip!==tip)w.dataset.tip=tip;}};
+ const w=e.closest('.hud-train')?.querySelector('.ss-weapon');if(w){const P=Q.pstats(),tip=`text:Your hit is Attack ${P.base} + ${P.gear} from gear. ${line} · ${d.dps.toFixed(2)} damage a second · Every weapon of a tier hits the same; its kind trains Melee, Ranged or Magic`;if(w.dataset.tip!==tip)w.dataset.tip=tip;}};
 // Preserve the arena, training bars and equipment controls across consecutive opponents and level ticks.
 let encounterTimer;
 U.afterImpact=(fn,delay=0)=>{
@@ -40590,7 +40662,7 @@ UI.V.arts = () => {
 Object.assign(UI.DO, {
   artstab: k => { if (['melee', 'ranged', 'magic'].includes(k)) { tab = k; UI.render(false); } },
   artpick: (style, id) => { if (Q.setArt(style, id)) { Q.sfx && Q.sfx('tab'); UI.render(false); } },
-  artspell: id => { const sp = D.SPELLS.find(s => s.id === id); if (!sp || Q.lvl('magic') < sp.lvl) return; S().spell = id; Q.save(); Q.sfx && Q.sfx('tab'); UI.render(false); }
+  artspell: id => { const sp = D.SPELLS.find(s => s.id === id); if (!sp || Q.lvl('magic') < sp.lvl) return; S().spell = id; S().spellOn = true; Q.save(); Q.sfx && Q.sfx('tab'); UI.render(false); }
 });
 /* the combat page's Abilities panel shows the technique, shot or spell in use as its first tile, beside the abilities
    (owner, 26 Nov 2026: "techniques unlocked in melee, ranged and magic should be included in the abilities section");
@@ -40637,7 +40709,7 @@ D.DRILLS = {
 };
 const drill = id => { const [st, d] = String(id).split(':'); const row = (D.DRILLS[st] || []).find(x => x.id === d); return row ? { st, row } : null; };
 const STYLE_WORD = { melee: 'a melee weapon', ranged: 'a bow' };
-Q.drillXp = id => { const x = drill(id); if (!x) return 0; const ps = Q.pstats(); const max = ps.style === x.st ? ps.max : 1; return Math.max(1, Math.round(.22 * max * x.row.mult * 10) / 10); };
+Q.drillXp = id => { const x = drill(id); if (!x) return 0; const ps = Q.pstats(); const max = ps.style === x.st ? ps.max : 1; return Math.max(1, Math.round(.22 * max / (D.hitGrowth ? D.hitGrowth(Q.attackLvl()) : 1) * x.row.mult * 10) / 10); };
 const holdsPracticeWeapon = style => !!S().equip.weapon && Q.weaponStyle() === style;
 Q.KIND_EXT.drill = {
   valid: id => !!drill(id),

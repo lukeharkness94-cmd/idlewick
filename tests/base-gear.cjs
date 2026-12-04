@@ -3,7 +3,7 @@ const{q}=setup(),D=q.data;
 for(const [kit,style]of [['sword','melee'],['bow','ranged'],['staff','magic']]){
  q.S=q.newState('Starter',undefined,kit);q.fxDirty();assert.equal(q.weaponStyle(),style);assert.equal(q.skillUnlocked(style),true);
  if(kit==='bow'){assert.equal(q.S.ammo.id,'arrow_bronze');assert.equal(q.S.ammo.n,300);}if(kit==='staff')assert.equal(q.have('rune'),300);
- q.startAct('fight','chicken',{quiet:true});assert.ok(q.act,'starter '+kit+' can fight');q.simulate(5000);q.stopAct(true);
+ q.startAct('fight','chicken',{quiet:true});assert.ok(q.act,'starter '+kit+' can fight');q.simulate(30000);q.stopAct(true); /* the equipped spell casts every 7.2 s (4 Dec 2026) */
  if(kit==='bow')assert.ok(q.S.ammo.n<300);if(kit==='staff')assert.ok(q.have('rune')<300);
  const round=q.validateSave(JSON.parse(JSON.stringify(q.S)));assert.equal(round.equip.weapon,D.STARTER_KITS[kit].weapon);
 }

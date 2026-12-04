@@ -63,7 +63,8 @@ const fs=require('node:fs');
    },[town,gear,kind,id,key]);
    const n=k=>r[k].hits[key]||0;
    assert.ok(!r.live.blocked&&n('live')>0,`${key}: fires in live play ${JSON.stringify(r.live)}`);
-   assert.ok(n('off')>0,`${key}: fires during offline catch-up`);
+   /* an unattended hero retreats at the health floor (30 Nov 2026), so Last stand, which answers a lethal blow, has nothing to answer while away */
+   if(key!=='laststand')assert.ok(n('off')>0,`${key}: fires during offline catch-up`);
    if(key!=='fortune')assert.ok(r.fc.blocked||n('fc')>0,`${key}: fires inside a forecast`);
    assert.equal(r.without[key]||0,0,`${key}: stops when the item is removed`);
   }
