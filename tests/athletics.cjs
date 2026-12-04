@@ -74,9 +74,9 @@ const { chromium } = require('playwright');
     assert.ok(Math.abs(r.acc - 1.06) < 1e-9 && r.defSame, 'Speed 41: chance to hit +6% ' + r.acc); assert.ok(Math.abs(r.def - 1.06) < 1e-9 && r.accSame, 'Dodge 41: defence roll +6% ' + r.def);
     assert.ok(r.plain, 'at level 1 in all three the hero is exactly as before');
     assert.equal(r.rest0, 300000); assert.equal(r.rest26, 240000, 'Recovery 26: 20% off'); assert.equal(r.restWords, '4 min'); assert.ok(r.rest99 >= 60000 && r.rest99 < 70000, 'Recovery 99 still rests about a minute: ' + r.rest99);
-    assert.match(r.gives, /^Chance to hit \+0% \| Enemies miss more: \+0% \| Rest after a defeat 4 min$/, r.gives);
+    assert.match(r.gives, /^Chance to hit \+0% \| Enemies miss more: \+0% \| Recover from a defeat in 4 min$/, r.gives);
     assert.ok(r.forecastKept, 'a forecast changes nothing');
-    assert.ok(r.fight, 'the fight starts'); assert.equal(r.recoveryLeft <= 240000 && r.recoveryLeft > 239000, true, 'a real defeat rests for the shortened time: ' + r.recoveryLeft + ' ' + r.stop); assert.match(r.stop, /Resting at the hearth for 4 min\./);
+    assert.ok(r.fight, 'the fight starts'); assert.equal(r.recoveryLeft <= 240000 && r.recoveryLeft > 239000, true, 'a real defeat rests for the shortened time: ' + r.recoveryLeft + ' ' + r.stop); assert.match(r.stop, /No fighting for 4 min\./);
     assert.ok(r.saved && r.oldSave && r.badSave, 'saves keep the stats, older saves load, broken state is mended ' + JSON.stringify([r.saved, r.oldSave, r.badSave]));
     assert.ok(r.gap <= 5, 'something new at least every five levels: ' + r.gap); assert.match(r.cap, /Athleticism mastery/);
     /* the page: three tabs, three stats, six cards, locked ones unnamed */
@@ -86,7 +86,7 @@ const { chromium } = require('playwright');
       pics: q('#view .illustrated-card .choice-art img').every(i => i.getAttribute('src')), row: !!document.querySelector('#skilldock [data-skill="athletics"], #skilldock [data-a="athletics"]'),
       clipped: q('#view .ath-tabs .btn, #view .ath-stat .ath-k, #view .illustrated-card b, #view .task-primary').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)), doc: document.documentElement.scrollHeight <= innerHeight + 1 }; });
     assert.deepEqual(page.tabs, ['The Bags', 'The Pendulum', 'The Haul']); assert.equal(page.on, 'The Bags');
-    assert.deepEqual(page.stats, ['Speed 21Chance to hit +3%', 'Dodge 12Enemies miss more: +1.6%', 'Recovery 26Rest after a defeat 4 min'], JSON.stringify(page.stats));
+    assert.deepEqual(page.stats, ['Speed 21Chance to hit +3%', 'Dodge 12Enemies miss more: +1.6%', 'Recovery 26Recover from a defeat in 4 min'], JSON.stringify(page.stats));
     assert.deepEqual(page.cards, ['Flour sack', 'Sand bag', 'Leather bag', '???', '???', '???'], 'open stations first, locked ones unnamed'); assert.ok(page.locked.every(t => /^\?\?\? ?Lv (45|60|80)$/.test(t)), 'a locked card shows only its level: ' + JSON.stringify(page.locked));
     assert.ok(page.pics && page.row, 'every card has its picture; the rail has its row'); assert.deepEqual(page.clipped, [], 'no clipped label'); assert.ok(page.doc, 'the page fits the window at 1280 x 720');
     /* a locked station tells nothing about itself when selected */
@@ -101,7 +101,7 @@ const { chromium } = require('playwright');
       assert.ok(live.station, id + ': its station is drawn'); assert.equal(live.tab, { dodge: 'The Pendulum', recovery: 'The Haul', speed: 'The Bags' }[tab], 'the page follows the running course'); }
     await p.evaluate(() => { DQ.advanceTime(DQ.act.dur); DQ.ui.render(true); });
     const card = await p.evaluate(() => document.querySelector('#view .illustrated-card.active').textContent.replace(/\s+/g, ' '));
-    assert.match(card, /Best \d+\.\d s/, 'the best time is on the card: ' + card);
+    assert.match(card, /Course record \d+\.\d s/, 'the best time is on the card: ' + card);
     if (process.env.SHOT_DIR) await p.screenshot({ path: require('path').join(process.env.SHOT_DIR, 'athletics-1280x720.png') });
     assert.deepEqual(errors, []); console.log('PASS athletics');
   } finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });

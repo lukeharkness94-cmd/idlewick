@@ -32,7 +32,7 @@ Q.defeatRest = () => Math.round(REST * (1 - D.ATH_FX.recovery * (Q.athLvl('recov
 Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
 const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
 /* what a stat gives right now, in plain words */
-Q.athGives = stat => stat === 'speed' ? `Chance to hit +${pct(Q.athMult('speed') - 1)}` : stat === 'dodge' ? `Enemies miss more: +${pct(Q.athMult('dodge') - 1)}` : `Rest after a defeat ${Q.restWords(Q.defeatRest())}`;
+Q.athGives = stat => stat === 'speed' ? `Chance to hit +${pct(Q.athMult('speed') - 1)}` : stat === 'dodge' ? `Enemies miss more: +${pct(Q.athMult('dodge') - 1)}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
 const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
 const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
   if (now > before) { Q.fxDirty && Q.fxDirty(); if (!Q.sim.on && !Q.forecasting) Q.log(`${D.ATH[stat].stat} ${now}: ${Q.athGives(stat).replace(/^[A-Z]/, c => c.toLowerCase())}.`, 'good'); } };
@@ -81,9 +81,9 @@ const set = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = 
 UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
 UI.B.athgives = (e, a) => set(e, Q.athGives(a));
-UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Best ' + secs(Q.athBest(a)) : 'No lap yet');
+UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
 const strip = cur => `<section class="panel ath-stats" aria-label="What the gauntlet has built">${STATS.map(k => { const C = D.ATH[k];
-  return `<div class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'Each level takes 0.8% off the five-minute rest after a defeat.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></div>`; }).join('')}</section>`;
+  return `<div class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></div>`; }).join('')}</section>`;
 UI.V.athletics = () => {
   if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
   const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
@@ -92,7 +92,7 @@ UI.V.athletics = () => {
   const nav = `<nav class="btnrow style-page-tabs ath-tabs" role="tablist" aria-label="Courses">${STATS.map(k => `<button class="btn ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}">${esc(D.ATH[k].name)}</button>`).join('')}</nav>`;
   const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
     return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
-      caption: best ? `Best ${secs(best)}` : `Lv ${r.lvl}`, stateText: `${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
+      caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl}`, stateText: `${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
       /* a locked station says nothing about itself (AGENTS.md section 4): only its level */
       info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${esc(C.stat)} <b class="mono" data-b="athlvl:${tab}"></b> · <span data-b="athgives:${tab}"></span></p><p class="activity-metrics"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p><p class="dim">Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}</p>` }; });
   if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;

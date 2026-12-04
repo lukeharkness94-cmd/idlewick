@@ -331,7 +331,7 @@ test('an empty quiver never stops a bow fight; a loaded one adds to each shot',(
  const report=q.simulateAway(3*60000,{report:true});assert.equal(report.restocked.length,0);assert.ok(!report.stops.some(s=>/arrows/i.test(s.reason)),'no stop for arrows');
  assert.ok(q.act&&q.act.kind==='fight','still fighting');assert.equal(q.bonus().str,q.data.ITEMS.bow_normal.b.str,'the quiver ran dry');q.stopAct(true);
 });
-test('defeat recovery survives reload and resumes the queue after exactly five minutes',()=>{
+test('defeat recovery bars fighting for five minutes, survives reload and lets queued skills run at half speed',()=>{
  const {q}=harness();q.S.hp=1;q.S.settings.autoEat=false;q.S.xp.fishing=q.data.XPF[7];
  q.data.MON.rat.max=100;q.data.MON.rat.hp=1000;q.data.MON.rat.att=1000;
  assert.ok(q.startAct('fight','rat',{quiet:true,pace:'push'}));
@@ -342,10 +342,13 @@ test('defeat recovery survives reload and resumes the queue after exactly five m
  const left=q.S.recoveryLeft;
  const saved=q.validateSave(JSON.parse(JSON.stringify(q.S)));
  assert.ok(saved);q.S=saved;q.resumeAfterLoad();
+ /* owner, 4 Dec 2026: recovering bars combat only; the queued fishing starts at once and takes twice as long */
+ assert.equal(q.act&&q.act.id,'shrimp');const slow=q.actDur(q.act);
+ assert.equal(q.startAct('fight','rat',{quiet:true}),false);assert.equal(q.act.id,'shrimp');
  q.simulateAway(left-1000,{report:true});
- assert.equal(q.act,null);assert.equal(q.S.recoveryLeft,1000);
+ assert.equal(q.act.id,'shrimp');assert.equal(q.S.recoveryLeft,1000);
  q.simulateAway(1000,{report:true});
- assert.equal(q.S.hp,q.maxHp());assert.equal(q.act.id,'shrimp');
+ assert.equal(q.S.recoveryLeft,0);assert.equal(q.S.hp,q.maxHp());assert.equal(q.act.id,'shrimp');assert.ok(slow>=q.actDur(q.act)*2,'half speed while recovering');
 });
 test('unattended Push withdraws before a lethal hit above its published health floor',()=>{
  const {q}=harness();q.unattended=()=>q.sim.on;q.S.settings.autoEat=false;q.S.xp.fishing=q.data.XPF[7];

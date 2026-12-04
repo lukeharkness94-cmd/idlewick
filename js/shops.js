@@ -110,5 +110,5 @@ UI.showCache = r => {
 };
 
 /* the tonic's effect on loot, and a small chip in the top bar for any active effect */
-UI.B.hudbuff = e => { const L = DQ.buffs(), b = L[0]; e.hidden = !b; if (b) { UI.set(e, `${b.name} ${DQ.fmtTime(b.until - GT())}${L.length > 1 ? ` +${L.length - 1}` : ''}`); e.dataset.tip = 'text:' + L.map(x => `${x.name}: ${x.text || (x.type === 'luck' ? 'rare drops 50% more likely' : x.type === 'slow' ? 'tasks are slower' : 'damage is lower')} (${DQ.fmtTime(x.until - GT())} left)`).join('. '); } };
+UI.B.hudbuff = e => { e.classList.toggle('rest', DQ.S.recoveryLeft > 0); if (DQ.S.recoveryLeft > 0) { e.hidden = false; UI.set(e, `Recovering ${DQ.fmtTime(DQ.S.recoveryLeft)}`); e.dataset.tip = 'text:Beaten in a fight. No fighting until you have recovered; other work takes twice as long.'; return; } const L = DQ.buffs(), b = L[0]; e.hidden = !b; if (b) { UI.set(e, `${b.name} ${DQ.fmtTime(b.until - GT())}${L.length > 1 ? ` +${L.length - 1}` : ''}`); e.dataset.tip = 'text:' + L.map(x => `${x.name}: ${x.text || (x.type === 'luck' ? 'rare drops 50% more likely' : x.type === 'slow' ? 'tasks are slower' : 'damage is lower')} (${DQ.fmtTime(x.until - GT())} left)`).join('. '); } };
 })();

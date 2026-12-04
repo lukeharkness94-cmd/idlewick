@@ -7187,6 +7187,11 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .tr-pips{display:flex;gap:4px;flex-wrap:wrap}.tr-pips i{width:14px;height:14px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 45%,transparent)}
 .tr-pips.me i.hit{background:var(--good)}.tr-pips.them i.hit{background:var(--bad)}
 .tr-got{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+
+/* Buff and recovery chips: dark ink where they sit on a parchment control (the Now card), light on oak */
+.now-plan .hq.hb{color:#1f5c3a;border-color:#2f7a50;background:rgba(47,122,80,.14)}
+.hq.hb.rest{color:#ffb4a8;border-color:#e2574c;background:rgba(226,87,76,.14)}
+.now-plan .hq.hb.rest{color:#8a2318;border-color:#a8382c;background:rgba(168,56,44,.12)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -9692,7 +9697,7 @@ D.ATH = {
       ['twin', 'Twin logs', 59, 'Two logs out of step. Duck one and you meet the other.'],
       ['ram', 'Iron-shod ram', 65, 'An oak beam with an iron cap. Borrowed from a siege and never returned.'],
       ['runed', 'Runed ram', 72, 'The rune on its nose changes its mind halfway through the swing.']] },
-  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Rest after a defeat', col: '#8fb04a',
+  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Recovery after a defeat', col: '#8fb04a',
     text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: a shorter rest after a defeat.',
     rows: [
       ['sack', 'Grain sack', 48, 'A sack of barley on a rope and pulley. The miller wants it back.'],
@@ -20285,6 +20290,11 @@ DQ.canMake = r => !(DQ.recipeGate&&DQ.recipeGate(r)) && Object.entries(r.in).eve
 const meleeSkill = () => ({ accurate: 'melee', aggressive: 'melee', defensive: 'defence' }[S().style.melee]);
 
 const recoveryActive = () => S().recoveryLeft > 0;
+/* Recovering from a defeat (owner, 4 Dec 2026: "Maybe you can't combat for five minutes but you can still do skills but
+   they take twice as long as usual"): no fights, drills or scouting until it is over; every other task runs at half speed. */
+DQ.restBars = kind => kind === 'fight' || kind === 'drill' || kind === 'scout';
+DQ.recovering = () => !DQ.forecasting && recoveryActive();
+DQ.REST_SLOW = 2;
 const recoveryPurchaseAllowed = () => !DQ.forecasting && S().settings.autoRestock !== false;
 const stopTime = () => DQ.sim.on && DQ.sim.awayNow !== undefined ? DQ.sim.awayNow : Date.now();
 function restock(needs) {
@@ -20326,7 +20336,7 @@ const retryTask = (task, retry) => {
 DQ.startAct = (kind, id, o = {}) => {
   if (DQ.act && DQ.act.kind === kind && DQ.act.id === id && !o.quiet) return DQ.stopAct();
   const bad = m => { if (!o.quiet) DQ.toast(m, true); o.onBlocked?.(m); return false; };
-  if (recoveryActive()) return bad('Resting after defeat.');
+  if (recoveryActive() && DQ.restBars(kind)) return bad(`Too battered to fight for another ${DQ.fmtTime(S().recoveryLeft)}. Other work still goes, at half speed.`);
   let restocked = false;
   if (kind === 'recipe') {
     const r = D.RECIPES[id]; if(!r)return bad('Unknown recipe');const gate=DQ.recipeGate&&DQ.recipeGate(r);if(gate)return bad(gate);if (!DQ.skillUnlocked(r.skill)) return bad(`${D.SK[r.skill].name} is not unlocked yet`);
@@ -20377,6 +20387,7 @@ DQ.combatSpeedText = () => { const W=D.WTYPES[D.weaponType()]||D.WTYPES.sword,ms
 DQ.actDur = a => {
   let d = DQ.durFor(a.kind, a.id);
   if (a.kind === 'fight') d = DQ.combatInterval();
+  else if (DQ.recovering()) d *= DQ.REST_SLOW;
   return Math.round(d / D.PACE[a.pace || 'steady'].speed * DQ.buffMult('slow'));
 };
 DQ.recordTaskStop = (task, reason, done = false) => {
@@ -20398,7 +20409,7 @@ DQ.stopAct = (silent, why, done) => { /* done: a batch finished as planned, show
   if (why || done) DQ.recordTaskStop(stopped, why || 'Activity finished.', !!done);
   DQ.act = null; DQ.fight = null; S().act = null;
   /* while catching up on time away the next queued task starts at once; live, it waits for the current call to finish */
-  if ((why || done) && !recoveryActive() && !DQ.forecasting) { if (DQ.sim.on) { if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); } else setTimeout(() => { if (!DQ.act) DQ.advanceQueue(); }, 0); }
+  if ((why || done) && !DQ.forecasting) { if (DQ.sim.on) { if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); } else setTimeout(() => { if (!DQ.act) DQ.advanceQueue(); }, 0); }
   if (!DQ.sim.on) { if (!silent) { DQ.log('You stop what you were doing.'); DQ.sfx('stop'); } if (why && (S().queue || []).length) why += ' Moving on to your next queued task.'; if (why) DQ.notify(done ? { kind: 'info', key: 'stopped', page: stoppedPage, icon: 'check', col: '#5cc08a', title: 'Batch complete', text: why, sound: 'perk', ttl: 7000 } : { kind: 'warn', key: 'stopped', page: stoppedPage, icon: 'info', col: '#e5b04a', title: 'Task stopped', text: why, sound: 'stop', ttl: 9000 }); }
   if (!DQ.forecasting) DQ.emit('act');
 };
@@ -20604,14 +20615,14 @@ function autoEat() {
   DQ.eat(fit, true);
 }
 function die() {
-  /* the rest after a defeat: five minutes, shortened by Athleticism's Recovery (js/athletics.js) */
+  /* recovering after a defeat: five minutes, shortened by Athleticism's Recovery (js/athletics.js); no fighting, other work at half speed */
   const rest = DQ.defeatRest ? DQ.defeatRest() : 5 * 60000, restWords = rest === 5 * 60000 ? 'five minutes' : DQ.restWords ? DQ.restWords(rest) : 'a while';
   if (!DQ.forecasting) S().recoveryLeft = rest;
-  DQ.stopAct(true, `Defeated in combat. Resting at the hearth for ${restWords}.`);
+  DQ.stopAct(true, `Defeated in combat. No fighting for ${restWords}.`);
   S().hp = DQ.forecasting ? DQ.maxHp() : 0; S().stats.deaths++; DQ.achDirty = true;
-  if (!DQ.sim.on) { DQ.log(`You were defeated. Rest at the hearth for ${restWords}.`, 'bad'); DQ.sfx('death'); }
+  if (!DQ.sim.on) { DQ.log(`You were defeated. No fighting for ${restWords}; other work goes at half speed.`, 'bad'); DQ.sfx('death'); }
   else DQ.sim.died = true;
-  DQ.notify({ kind: 'death', key: 'death', icon: 'skull', col: '#e2574c', title: 'You were defeated', text: `Rest for ${restWords} at the hearth.${(S().queue || []).length ? ' Your queue resumes when you recover.' : ''}`, sound: false, ttl: 10000 });
+  DQ.notify({ kind: 'death', key: 'death', icon: 'skull', col: '#e2574c', title: 'You were defeated', text: `No fighting for ${restWords}. Skills still work, at half speed.`, sound: false, ttl: 10000 });
 }
 DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side, text, kind, delay); };
 
@@ -21023,6 +21034,7 @@ DQ.advanceTime = (effectiveMs, realMs = effectiveMs, partial = 0) => {
   let realLeft = Math.max(0, realMs), effectiveLeft = Math.max(0, effectiveMs), actions = 0;
   let progress = DQ.act ? partial : 0;
   while (realLeft > .001) {
+    if (!DQ.act && !DQ.forecasting && recoveryActive() && (S().queue || []).length) DQ.advanceQueue?.(); /* queued skills carry on while the hero recovers */
     const a = DQ.act, duration = a ? Math.max(1, DQ.actDur(a)) : Infinity;
     const ratio = effectiveLeft / realLeft;
     let step = Math.min(1000, realLeft);
@@ -21552,8 +21564,9 @@ DQ.queueAdd = (kind, id, rule = 'time:30', pace) => {
   if (!DQ.act) DQ.advanceQueue();
 };
 DQ.advanceQueue = () => {
-  if (DQ.forecasting || S().recoveryLeft > 0) return;
+  if (DQ.forecasting) return;
   const Q = S().queue || [];
+  if (S().recoveryLeft > 0 && Q.length && DQ.restBars(Q[0].kind)) return; /* a queued fight waits until the hero has recovered */
   while (Q.length && !DQ.act) {
     const t = Q.shift();
     let reason;
@@ -26361,7 +26374,7 @@ UI.showCache = r => {
 };
 
 /* the tonic's effect on loot, and a small chip in the top bar for any active effect */
-UI.B.hudbuff = e => { const L = DQ.buffs(), b = L[0]; e.hidden = !b; if (b) { UI.set(e, `${b.name} ${DQ.fmtTime(b.until - GT())}${L.length > 1 ? ` +${L.length - 1}` : ''}`); e.dataset.tip = 'text:' + L.map(x => `${x.name}: ${x.text || (x.type === 'luck' ? 'rare drops 50% more likely' : x.type === 'slow' ? 'tasks are slower' : 'damage is lower')} (${DQ.fmtTime(x.until - GT())} left)`).join('. '); } };
+UI.B.hudbuff = e => { e.classList.toggle('rest', DQ.S.recoveryLeft > 0); if (DQ.S.recoveryLeft > 0) { e.hidden = false; UI.set(e, `Recovering ${DQ.fmtTime(DQ.S.recoveryLeft)}`); e.dataset.tip = 'text:Beaten in a fight. No fighting until you have recovered; other work takes twice as long.'; return; } const L = DQ.buffs(), b = L[0]; e.hidden = !b; if (b) { UI.set(e, `${b.name} ${DQ.fmtTime(b.until - GT())}${L.length > 1 ? ` +${L.length - 1}` : ''}`); e.dataset.tip = 'text:' + L.map(x => `${x.name}: ${x.text || (x.type === 'luck' ? 'rare drops 50% more likely' : x.type === 'slow' ? 'tasks are slower' : 'damage is lower')} (${DQ.fmtTime(x.until - GT())} left)`).join('. '); } };
 })();
 
 </script>
@@ -35135,7 +35148,7 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
     const running = Q.act ? `${esc(Q.actLabel())} · still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
     const updates = (sum.stops || []).map(stop => `<p class="wb-status ${stop.done ? '' : 'warn'}">${stop.done ? 'Finished' : 'Stopped'} after ${Q.fmtTime(stop.after)} · ${esc(stop.label)} · ${esc(stop.reason)}</p>`);
     const purchases = (sum.restocked || []).map(entry => `<p class="wb-status">Restocked ${esc(entry.items)} for ${fmt(entry.cost)} coins.</p>`);
-    const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Resting at the hearth · ${Q.fmtTime(Q.S.recoveryLeft)} left.</p>` : '';
+    const recovery = Q.S.recoveryLeft > 0 ? `<p class="wb-status warn">Recovering from a defeat · no fighting for ${Q.fmtTime(Q.S.recoveryLeft)}, other work at half speed.</p>` : '';
     const pending = (Q.S.inbox || []).length;
     const project = Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
     const next = quest ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)} · <b>${quest.have} / ${quest.need}</b></p></section>` : '';
@@ -41068,7 +41081,7 @@ Q.defeatRest = () => Math.round(REST * (1 - D.ATH_FX.recovery * (Q.athLvl('recov
 Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
 const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
 /* what a stat gives right now, in plain words */
-Q.athGives = stat => stat === 'speed' ? `Chance to hit +${pct(Q.athMult('speed') - 1)}` : stat === 'dodge' ? `Enemies miss more: +${pct(Q.athMult('dodge') - 1)}` : `Rest after a defeat ${Q.restWords(Q.defeatRest())}`;
+Q.athGives = stat => stat === 'speed' ? `Chance to hit +${pct(Q.athMult('speed') - 1)}` : stat === 'dodge' ? `Enemies miss more: +${pct(Q.athMult('dodge') - 1)}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
 const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
 const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
   if (now > before) { Q.fxDirty && Q.fxDirty(); if (!Q.sim.on && !Q.forecasting) Q.log(`${D.ATH[stat].stat} ${now}: ${Q.athGives(stat).replace(/^[A-Z]/, c => c.toLowerCase())}.`, 'good'); } };
@@ -41117,9 +41130,9 @@ const set = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = 
 UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
 UI.B.athgives = (e, a) => set(e, Q.athGives(a));
-UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Best ' + secs(Q.athBest(a)) : 'No lap yet');
+UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
 const strip = cur => `<section class="panel ath-stats" aria-label="What the gauntlet has built">${STATS.map(k => { const C = D.ATH[k];
-  return `<div class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'Each level takes 0.8% off the five-minute rest after a defeat.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></div>`; }).join('')}</section>`;
+  return `<div class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></div>`; }).join('')}</section>`;
 UI.V.athletics = () => {
   if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
   const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
@@ -41128,7 +41141,7 @@ UI.V.athletics = () => {
   const nav = `<nav class="btnrow style-page-tabs ath-tabs" role="tablist" aria-label="Courses">${STATS.map(k => `<button class="btn ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}">${esc(D.ATH[k].name)}</button>`).join('')}</nav>`;
   const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
     return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
-      caption: best ? `Best ${secs(best)}` : `Lv ${r.lvl}`, stateText: `${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
+      caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl}`, stateText: `${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
       /* a locked station says nothing about itself (AGENTS.md section 4): only its level */
       info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${esc(C.stat)} <b class="mono" data-b="athlvl:${tab}"></b> · <span data-b="athgives:${tab}"></span></p><p class="activity-metrics"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p><p class="dim">Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}</p>` }; });
   if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;
@@ -45675,7 +45688,7 @@ Q.trialOdds = (sk, rank) => { const [p, q] = Q.trialChances(sk, rank), n = D.TRI
   const b = binom(n, q); let w = 0; for (let i = 1; i <= n; i++) for (let j = 0; j < i; j++) w += a[i] * b[j]; return w; };
 const oddsWord = o => { const pc = Math.round(o * 20) * 5; return pc <= 5 ? 'Under 10% to win' : pc >= 95 ? 'Over 90% to win' : `About ${pc}% to win`; };
 /* why you cannot enter this rank now ('' if you can) */
-Q.trialWhy = (sk, rank) => { const t = D.TRIALS[sk]; if (!t || rank < 1 || rank > 5) return 'No such rank.'; if (Q.forecasting) return 'Not in a forecast.'; if (!Q.skillUnlocked(sk)) return `Learn ${D.SK[sk].name} first.`;
+Q.trialWhy = (sk, rank) => { const t = D.TRIALS[sk]; if (!t || rank < 1 || rank > 5) return 'No such rank.'; if (Q.forecasting) return 'Not in a forecast.'; if (Q.S.recoveryLeft > 0) return `Too battered for another ${Q.fmtTime(Q.S.recoveryLeft)}.`; if (!Q.skillUnlocked(sk)) return `Learn ${D.SK[sk].name} first.`;
   const z = Z(sk), T = D.TRIAL.levels[rank - 1]; if (rank > z.rank + 1) return `Win rank ${rank - 1} first.`; if (Q.lvl(sk) < T) return `Requires ${D.SK[sk].name} ${T}.`;
   if (!holds(sk)) return `Equip ${t.weapon} to enter.`; if (sk === 'magic' && !Q.spellKnown()) return 'Learn a spell first.';
   if (Q.fight) return 'Finish the fight first.'; if (z.prep < D.TRIAL.prep) return `Warm up first: ${z.prep} / ${D.TRIAL.prep}. ${t.warm}`; return ''; };

@@ -36,7 +36,7 @@ D.ATH = {
       ['twin', 'Twin logs', 59, 'Two logs out of step. Duck one and you meet the other.'],
       ['ram', 'Iron-shod ram', 65, 'An oak beam with an iron cap. Borrowed from a siege and never returned.'],
       ['runed', 'Runed ram', 72, 'The rune on its nose changes its mind halfway through the swing.']] },
-  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Rest after a defeat', col: '#8fb04a',
+  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Recovery after a defeat', col: '#8fb04a',
     text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: a shorter rest after a defeat.',
     rows: [
       ['sack', 'Grain sack', 48, 'A sack of barley on a rope and pulley. The miller wants it back.'],

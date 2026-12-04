@@ -568,7 +568,9 @@ dated line to the history file.
   recovery"; `js/athletics_data.js`, `js/athletics.js`, `tests/athletics.cjs`): a rail skill of its own, opened at
   Combat 5, never part of Combat level. The gauntlet is three courses, each training one stat: the Bags build Speed
   (chance to hit +0.15% a level, `DQ.pstats` accuracy), the Pendulum builds Dodge (enemies miss more, +0.15% a level on
-  the defence roll) and the Haul builds Recovery (the five-minute rest after a defeat 0.8% shorter a level,
+  the defence roll) and the Haul builds Recovery (recovering from a defeat, five minutes, 0.8% shorter a level; while recovering the hero
+  can't fight, drill or scout but every other task runs at half speed and queued skills carry on: `DQ.restBars`,
+  `DQ.REST_SLOW`, owner 4 Dec 2026;
   `DQ.defeatRest`). Each course has six stations at Athleticism 1, 15, 30, 45, 60 and 80 (`D.ATH`, kind `course`),
   each with its own name, line and drawing; a lap pays Athleticism XP and the same into its stat (`S.ath.xp`, levelled
   on `D.XPF`), and from Athleticism 5 a tenth more into the lowest stat. Each lap rolls a time around the station's par
