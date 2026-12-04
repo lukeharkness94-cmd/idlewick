@@ -53,7 +53,7 @@ const familyNav=()=>{
 /* acquired upgrades leave the shelf unless asked for (owner, 4 Dec: "have a tick 'show items already unlocked'") */
 UI.showOwned=()=>!!Q.S.settings.showOwned;
 UI.ownedToggle=n=>n?`<button class="filter-toggle ${UI.showOwned()?'on':''}" role="switch" aria-checked="${UI.showOwned()}" data-do="shopshowowned"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Show owned</span><b>${UI.showOwned()?'On':'Off'}</b></button>`:'';
-const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small></div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
+const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small>${UI.marketTag?UI.marketTag():''}</div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
 UI.shopHeader=shopHeader;
 // One scaffold for every shelf: navigation never sits inside a changing item panel.
 const stableShop=raw=>{

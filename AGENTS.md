@@ -408,6 +408,14 @@ dated line to the history file.
   per row as fit, never stretched or with shrunk/wrapped/clipped labels: production cards 180px high, simple shop stock
   170px, tool upgrades 210px, workshop ranks 180px; the field guide uses one compact 86px index grid. Sparse panels stop
   after their contents. docs/menu-spacing-audit.md.
+- **Market day** (owner, 4 Dec 2026; `js/market_day.js`, `tests/market-day.cjs`): one town a day has its market day,
+  in the map's order by the player's calendar date (day number mod 8; nothing saved, nothing to miss); a town not
+  reached yet has none that day. Standing in it, shelf prices are 10% lower and sales pay 10% more, changed once on top
+  of `DQ.buyPrice` and `DQ.sellPrice`; a price is never under 1 coin and nothing sells for more than it costs there.
+  Rare wares, caches, the tonic, local supplies and building costs keep their prices. A "Market day" tag in that
+  shop's header, a pointer in the other shops and the map's marker, row and tooltip say so ("Market day in Saltmere:
+  shop prices 10% off, sales pay 10% more"). Plain prices in forecasts, simulations and time away, and in automated
+  browsers unless `localStorage['idlewick.market'] = '1'` (`DQ.marketDate` picks the day in tests).
 - **Shop**: Skill upgrades, Equipment and Supplies are the main category row above quieter shelf actions; navigation and
   the detail/purchase footer keep their positions as contents change. The skill shelf lists every skill in the
   left rail's order, whatever its switches say (owner, 4 Dec: "skill upgrades should show all skills in order they are
@@ -686,11 +694,23 @@ dated line to the history file.
 - **Beastmastery Capture** (`js/beast_capture.js`, docs/beastmastery.md) catches the 30 mythical beasts of `D.MYTHS`
   (not creatures, not hunting animals), named once you have tried to catch one. It needs Beastmastery at the beast's
   level, the crafted capture tool that suits its kind (`D.CAPTURE_TOOLS`: wooden or padded live trap, fowling or
-  starwoven net, rope or mithril halter, iron-jaw cage, warded snare or rune trap) and its tier's Cooking bait. Track
-  40%, set the trap 30%, coax 30%; odds 55% + 2.5% per Beastmastery level above the beast (35–90%), so lower beasts get
-  easier; one bait per try, the tool used only on a keep; a success is a `wild_<id>` beast straight to a pen
+  starwoven net, rope or mithril halter, iron-jaw cage, warded snare or rune trap) and its tier's Cooking bait. **Capture is
+  a trust loop** (owner, 4 Dec 2026; Hunting loses the animal, Capture never does): each species is Wary, Curious or
+  Trusting (three named stages, no meter; saved per species in `S.pets.capture.trust`, nothing stored = Wary). A try is
+  Approach (55%) then Read (45%): the beast shows a tell (`D.CAPTURE_TELLS`, by kind; the same tell means the same
+  thing across a kind) and wants one of Calm, Call or Feed at that stage (`m.reads`). The answer given is the species'
+  standing instruction (`S.pets.capture.plan`, Calm until chosen; three buttons a stage on its card) or one clicked
+  under the stage strip for that try only; away, the standing instruction is used. What an answer was worth is learned
+  after the roll, never before (`S.pets.capture.reads`; ♥ ✗ ? on the buttons, a line on the card, its tooltip and its
+  field-guide page, "Use what worked" sets the instruction in one click; two wrong answers name the third). A read
+  works with the square root of 55% + 2.5% per Beastmastery level above the beast (35–90%) when the answer is right and
+  half that when it is wrong (`DQ.readChance`); a good read moves the beast up a stage, a bad one back a stage (never
+  below Wary) and it stays; at Trusting the trap springs and its kind stays Curious, so with the answers learned a
+  capture takes the tries, baits and time it did before (`DQ.captureChance`, `node scripts/model-capture-trust.cjs`;
+  a species' first capture starts from Wary and takes about one try more). One bait per try, the tool used only on a
+  keep; a try that does not spring the trap pays 30% XP; a keep is a `wild_<id>` beast straight to a pen
   (`DQ.awardPet(id, { hatched: true })`); one you own is let go for the XP. The beast stands at its real size in the
-  scene and in its pen. Never in forecasts. Companions caught from
+  scene and in its pen. Never in forecasts (which also move no trust and learn nothing). Companions caught from
   ordinary animals are let go on load (owner, 28 Nov: "Get rid"). Every companion is mythical: the bond, skill and boss
   pets that were ordinary animals are creatures of fable with the same ids and bonuses (docs/beastmastery.md). Each mythical companion has its own trick from its lore (owner, 29 Nov: a skill's speed or XP, crop growth,
   gathering, healing, damage...; `TRICK` in js/beastmastery_data.js), sized by tier. From Beastmastery 75 a second
@@ -806,7 +826,8 @@ dated line to the history file.
   existing items and `DQ.migrateDiscoveries` grants ones earned by mastery; plots keep a saved next crop. Purchases,
   brewing, claims and choices save atomically and roll back on a failed save; forecasts never change anything.
 - **Hunting stage strips** (js/hunting_stages.js) show only real progress (fight health, the trap cycle, the running
-  hunt or capture); outcomes and lure verdicts appear after the roll, never before.
+  hunt, a capture's trust stage and running try); outcomes, lure verdicts and what a capture answer was worth appear
+  after the roll, never before.
 - **Building costs materials** (owner, 28 Nov; `js/build_costs.js`, `D.BUILD`): farm plots, pens, the cottage and its
   rooms take logs, planks and bars matched to tier plus about half their old coins; furniture, workshop ranks, smithy
   gear, boats and restorations already did. Needs show as named held / required tiles with a source route, a short
@@ -865,5 +886,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `town-second-key`. HANDOFF.md has the
+`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`. HANDOFF.md has the
 full list.

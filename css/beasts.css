@@ -13,6 +13,25 @@
 .capture-old-trap .ic{width:16px;height:16px}
 .capture-gives{display:flex;align-items:center;gap:6px;margin:6px 0 0}
 .capture-gives .ic{width:18px;height:18px;flex:none}
+/* trust loop (4 Dec 2026): the standing instruction, the trust stages and the live answer under the stage strip */
+#view .capture-plan{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:6px 0}
+#view .capture-plan{align-self:stretch}
+#view .capture-plan-row{display:grid;grid-template-columns:92px repeat(3,minmax(0,1fr));align-items:center;gap:4px;width:100%}
+#view .capture-plan-row .cp-stage{font-size:var(--fs-meta)}
+#view .capture-plan .capture-ans{min-width:0;justify-content:space-between}
+#view .capture-plan .capture-ans>i{font-weight:700;opacity:1}
+#view .capture-plan .capture-ans.lk-yes>i{color:#2f6b2f}
+#view .capture-plan .capture-ans.lk-no>i{color:#9a3324}
+#view .capture-plan .capture-ans.lk-unk>i{color:inherit;opacity:.6}
+#view .capture-plan .capture-worked .ic{width:18px;height:18px}
+#view .capture-plan>small{font-size:var(--fs-meta)}
+.capture-trust>span.now{border-color:var(--accent,#b8843a);background:color-mix(in srgb,var(--accent,#b8843a) 22%,transparent)}
+.capture-trust>span.done{border-color:color-mix(in srgb,var(--good,#4a8a4a) 55%,var(--line2))}
+.capture-learned{display:flex;align-items:center;gap:6px;margin:6px 0 0}
+.capture-learned .ic{width:18px;height:18px;flex:none}
+.capture-answer{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.capture-answer[hidden]{display:none}
+.capture-answer .k{margin:0}
 .activity-scene.capture[data-result="kept"] .scene-target{animation:capture-kept 1.2s ease-out both}
 @keyframes capture-kept{0%{translate:0 0}30%{translate:20px -8px}60%{translate:40px 0}100%{translate:40px 2px}}
 html.calm .activity-scene.capture .scene-target{animation:none!important}

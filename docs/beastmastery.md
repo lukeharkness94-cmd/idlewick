@@ -2,7 +2,8 @@
 
 > **28 November 2026: Beastmastery captures mythical beasts.** Hunting is real game with lures (docs/hunting.md);
 > Beastmastery catches the 30 mythical beasts below with a crafted capture tool and Cooking bait. Read "Mythical
-> beasts" at the end first. "Captures and lucky eggs" (26 Nov) and the expedition rules above it are history where
+> beasts" at the end first, then "Capture is a trust loop" (4 December 2026), which replaces the capture odds and
+> steps given before it. "Captures and lucky eggs" (26 Nov) and the expedition rules above it are history where
 > they disagree. Bonds, training, evolution, companions and hatching are unchanged.
 
 Baseline: main at bc6d491b7a37fb8c471011795799e0e448d18a5a (8 November 2026). Changes are local; no publication or push.
@@ -210,3 +211,59 @@ kit and stopping, ordinary-animal companions let go on load, forecasts, offline 
 expedition, eggs, Collection odds, the Capture tab), `tests/hunting-loop-ui.cjs` (the fowling net route) and
 `tests/art-pixel.cjs` (front and side views for all 30, each its own drawing). Scripted checks with granted levels and
 items, not playtests: whether the higher beasts feel like hard work worth doing needs players.
+
+## Capture is a trust loop (4 December 2026)
+
+Owner approved the reviewer's design: Hunting fails by losing the animal, so Capture should fail differently and ask a
+different question. The steps and the single roll above (Tracking, Setting the trap, Coaxing; 55% + 2.5% a level) are
+history. Tools, baits, the scene, real sizes, the gate and what a keep gives are unchanged.
+
+- **Trust.** Each species is **Wary**, **Curious** or **Trusting**. Three named stages and no meter. Saved per species
+  (`S.pets.capture.trust`); an old save has nothing stored, which is Wary. Nothing else migrates.
+- **A try** is Approach (55% of the cycle) then Read (45%); the cycle is as long as before. On the Read the beast shows
+  a tell, one line from `D.CAPTURE_TELLS` chosen by its kind and by what it wants ("Ears flat, one paw off the
+  ground."), and the hero answers **Calm**, **Call** or **Feed**. Each species wants one answer when wary and one when
+  curious (`m.reads`, fixed by its id). The same tell means the same answer across a kind, so a player who has learned
+  one small beast can read the next; nothing on the page marks an answer right or wrong until it has been tried.
+- **The answer** is the species' standing instruction (`S.pets.capture.plan`, Calm at both stages until chosen; three
+  buttons a stage on the beast's card, marked ♥ ✗ ? like Hunting's lures) or, if you are there, one clicked under the
+  stage strip, used for that try only. Time away and the queue use the standing instruction, so a capture set up in
+  advance always completes without you.
+- **What is learned.** After the roll the game says whether that answer is what the beast wants at that stage and
+  remembers it (`S.pets.capture.reads`): on the buttons, in a line on the card ("Calm when wary · not call when
+  curious"), in its tooltip and on its field-guide page. Two wrong answers name the third. "Use what worked" sets the
+  instruction to what has been learned in one click.
+- **The read.** With c = 55% + 2.5% per Beastmastery level above the beast, between 35% and 90% (the old chance):
+  the right answer works with **p_right = √c**, a wrong one with **p_wrong = √c / 2** (`DQ.readChance`). A good read
+  moves the beast up one stage; a bad one moves it back one, never below Wary, and the beast stays for another try.
+  When it reaches Trusting the trap springs: a keep (the tool is used up then, as before) or, for a beast you own, a
+  check and a release for the XP. Its kind stays Curious afterwards.
+- **One bait per try**, as before. **XP**: a try that does not spring the trap pays 30% of a capture's XP, whether the
+  read went well or badly, and the capture pays it in full. With the answers learned the number of such tries per
+  capture is what the number of escapes used to be, so XP per capture is unchanged.
+- **The stage strip** shows the three stages with the current one marked and the running step; on the Read it shows
+  the tell. How the read went and what the answer was worth appear after the roll.
+- **Never in forecasts**: a forecast keeps no beast, moves no trust and learns nothing.
+
+Expected tries per capture (`node scripts/model-capture-trust.cjs`; a try is one bait and one cycle, before and after,
+so baits and time move together). From Curious, with both reads working with probability p, the chain gives 1 / p²
+tries, which with p = √c is the old 1 / c exactly. From Wary it is 1 / p + 1 / p².
+
+| Levels above the beast | Before: chance, tries | Read right / wrong | Now, answers learned: tries | Change | First capture of a species (from Wary) | Wrong answer every time |
+|---|---|---|---|---|---|---|
+| +0 | 55%, 1.82 | 74.2% / 37.1% | 1.82 | +0.0% | 3.17 | 7.27 |
+| +5 | 68%, 1.48 | 82.2% / 41.1% | 1.48 | +0.0% | 2.70 | 5.93 |
+| +10 | 80%, 1.25 | 89.4% / 44.7% | 1.25 | +0.0% | 2.37 | 5.00 |
+| +14 | 90%, 1.11 | 94.9% / 47.4% | 1.11 | +0.0% | 2.17 | 4.44 |
+
+Tries = baits = cycles (a try is as long as before). Brute-force check of the learned column: 1.82, 1.48, 1.25, 1.11.
+
+Decided here and worth the owner's eye: a two-stage climb cannot take fewer than two tries, and the old capture took
+1.1 to 1.8, so matching the old cost from Wary every time is not possible with one bait a try. A species therefore
+stays Curious once you have sprung the trap on it, which makes every capture after the first cost what it did before;
+the first capture of each of the 30 species costs about one try more (the "from Wary" column). The last column is a
+hero who never changes a wrong instruction at either stage: four times the tries, and it still finishes.
+
+Verification: `tests/beast-capture.cjs` sections 3 to 5, 7 and 13 to 16 (stages, bait and tool use, XP share, what is
+learned and when, the instruction, a live answer, the read odds, time away on the instruction, forecasts) and the model
+script's `--check`. Scripted checks, not playtests: whether reading tells is fun or a chore needs players.

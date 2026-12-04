@@ -8,15 +8,21 @@
 
    Capture (KIND_EXT.capture, id = a beast in D.MYTHS, hunt_tiers_data.js). The same machinery as a hunt, so offline
    work, the queue and the Now card behave the same way:
-     - three steps: Tracking 40%, Setting the tool 30%, Coaxing 30% of the cycle (8 s + 0.09 s per Beastmastery level
-       of the beast, before speed bonuses and field-guide entries);
+     - a try is two steps: Approaching 55%, Reading 45% of the cycle (8 s + 0.09 s per Beastmastery level of the
+       beast, before speed bonuses and field-guide entries);
      - you need Beastmastery at the beast's level, the crafted capture tool that suits it (D.CAPTURE_TOOLS: wooden or
        padded live trap for small beasts, fowling or starwoven net for winged ones, rope or mithril halter for hoofed
        ones, the iron-jaw cage for fierce ones, a warded snare or rune trap for spirits) and its tier's bait (Cooking);
-     - odds: 55% + 2.5% per Beastmastery level above the beast, between 35% and 90%: the higher you are, the easier
-       the lower beasts become;
+     - trust (owner, 4 Dec 2026): each species is Wary, Curious or Trusting, saved per species (S.pets.capture.trust,
+       nothing stored = Wary). On the Read the beast shows a tell (D.CAPTURE_TELLS, by kind) and wants one of Calm,
+       Call or Feed at that stage (m.reads, hidden until tried: S.pets.capture.reads). The answer is the standing
+       instruction for the species (S.pets.capture.plan, Calm until chosen) or one given live for that try. The read
+       works with the square root of the old capture chance (55% + 2.5% per Beastmastery level above the beast,
+       35-90%) when the answer is right and half that when it is wrong. A good read moves the beast up a stage, a
+       bad one back a stage (never below Wary) and it stays; at Trusting the trap springs. Its kind stays Curious
+       afterwards, so with the answers learned a capture takes as many tries as before (DQ.captureChance);
      - one bait per try, used whether it works or not; the tool goes home with the beast you keep;
-     - Beastmastery XP per try on the same scale as Hunting XP (an escape pays 30%);
+     - Beastmastery XP per try on the same scale as Hunting XP (a try that does not spring the trap pays 30%);
      - a success keeps the beast (DQ.awardPet('wild_<id>', { hatched: true })): straight to your pens, no egg. A beast
        you already own is tagged and let go instead: full XP, no duplicate, the tool is kept.
    A beast's name stays ??? until you have tried to catch one. Never in a forecast.
@@ -27,25 +33,58 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 if (!D.HUNT_TIERS || !D.MYTHS || !Q.KIND_EXT || !Q.KIND_EXT.hunt) return;
-D.CAPTURE_STEPS = [['Tracking', .40, 'paw'], ['Setting the trap', .30, 'pin'], ['Coaxing', .30, 'heart']];
+D.CAPTURE_STEPS = [['Approaching', .55, 'paw'], ['Reading', .45, 'heart']];
+D.TRUST = ['Wary', 'Curious', 'Trusting'];
+D.READS = [{ id: 'calm', name: 'Calm', does: 'Stand still and talk low' }, { id: 'call', name: 'Call', does: 'Call it over' }, { id: 'feed', name: 'Feed', does: 'Toss it a little of the bait' }];
+D.READ = Object.fromEntries(D.READS.map(r => [r.id, r]));
+/* what the beast does on the Read, by kind and by what it wants: the same tell means the same thing across a kind */
+D.CAPTURE_TELLS = {
+  small: { calm: 'Ears flat, one paw off the ground.', call: 'It sits up and looks straight at you.', feed: 'Its nose is going. It has found the bait.' },
+  winged: { calm: 'Feathers up, wings half open.', call: 'It tilts its head at you, one eye and then the other.', feed: 'It sidles along the branch towards the bait.' },
+  hoofed: { calm: 'It paws the ground and blows.', call: 'Ears forward. It takes one step, then waits.', feed: 'It stretches its neck towards the bait and no further.' },
+  fierce: { calm: 'Hackles up, and a low noise you feel in your boots.', call: 'It circles, watching you and not the cage.', feed: 'It licks its chops and eyes the bait.' },
+  spirit: { calm: 'It flickers, and the air goes cold.', call: 'It drifts closer when you move and away when you stop.', feed: 'It hangs over the bait like a moth over a lamp.' } };
+/* each species wants one answer when wary and one when curious, fixed by its name */
+{ const h = t => { let x = 2166136261; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
+  for (const m of D.MYTHS) m.reads = [0, 1].map(st => D.READS[h(m.id + ':' + st) % 3].id); }
 D.EGG_DROP = { action: 1 / 2000, kill: 1 / 500 };
-const FAIL = ['Lost the trail', 'It sniffed out the trap', 'It would not come'];
 const myth = id => D.MYTH[id] || null;
 Q.isMyth = id => !!myth(id);
 const pid = id => 'wild_' + id;
 const owned = id => !!(S().pets.owned[pid(id)] || (Q.eggOf && Q.eggOf(pid(id))));
-const rec = () => { const p = S().pets; const C = p.capture = p.capture && typeof p.capture === 'object' ? p.capture : {}; C.recent = Array.isArray(C.recent) ? C.recent : []; C.tries = C.tries && typeof C.tries === 'object' ? C.tries : {}; return C; };
+const rec = () => { const p = S().pets; const C = p.capture = p.capture && typeof p.capture === 'object' ? p.capture : {}; C.recent = Array.isArray(C.recent) ? C.recent : []; C.tries = C.tries && typeof C.tries === 'object' ? C.tries : {}; for (const k of ['trust', 'reads', 'plan']) C[k] = C[k] && typeof C[k] === 'object' ? C[k] : {}; return C; };
 /* a beast is named once you have tried to catch one, or own one */
 Q.mythSeen = id => !!myth(id) && ((rec().tries[id] || 0) > 0 || owned(id));
 Q.mythName = id => { const m = myth(id); return m ? (Q.mythSeen(id) ? m.name : '???') : ''; };
 Q.captureKit = id => { const m = myth(id); if (!m) return null; const tool = D.captureToolFor(m.kind, m.bl); return { tool, trap: tool, bait: D.CAPTURE_BAIT[m.tier] }; };
 Q.captureChance = id => { const m = myth(id); if (!m) return 0; return Math.max(.35, Math.min(.9, .55 + .025 * (Q.lvl('beastmastery') - m.bl))); };
+/* ---------- trust: the stage, what is known of the answers, the standing instruction, the odds of a read ---------- */
+const okAns = a => !!D.READ[a];
+/* 0 Wary, 1 Curious; Trusting springs the trap, so it is never a resting stage. Nothing stored = Wary. */
+Q.captureTrust = id => rec().trust[id] === 1 ? 1 : 0;
+/* true = it wants this answer at this stage, false = it does not, undefined = not known yet. Two wrong ones name the third. */
+Q.readKnown = (id, st, ans) => { const r = (rec().reads[id] || {})[st] || {}; if (ans in r) return !!r[ans];
+  if (D.READS.some(x => r[x.id])) return false; return D.READS.every(x => x.id === ans || r[x.id] === 0) ? true : undefined; };
+Q.readLearned = (id, st) => { const hit = D.READS.find(x => Q.readKnown(id, st, x.id) === true); return hit ? hit.id : null; };
+Q.capturePlan = id => { const p = rec().plan[id]; return [0, 1].map(st => p && okAns(p[st]) ? p[st] : 'calm'); };
+Q.setCapturePlan = (id, st, ans) => { if (!myth(id) || !okAns(ans) || (st !== 0 && st !== 1)) return false; const p = Q.capturePlan(id); p[st] = ans; rec().plan[id] = p; return true; };
+/* the answer the running try will give: one given live for this try at this stage, else the standing instruction */
+Q.captureAnswer = (a = Q.act) => { if (!a || a.kind !== 'capture') return null; const st = Q.captureTrust(a.id);
+  return a.live && a.live.st === st && okAns(a.live.ans) ? a.live.ans : Q.capturePlan(a.id)[st]; };
+/* a read works with the square root of the old capture chance when the answer is right (two in a row = the old
+   chance), and half that when it is wrong: low, never zero */
+Q.readChance = (id, right = true) => { const c = Q.captureChance(id); return c ? Math.sqrt(c) * (right ? 1 : .5) : 0; };
+Q.captureTell = id => { const m = myth(id); return m ? D.CAPTURE_TELLS[m.kind][m.reads[Q.captureTrust(id)]] : ''; };
+/* what you have learned about a species, in one short line for its card, tooltip and field-guide page */
+Q.captureReadLine = id => { const m = myth(id); if (!m) return ''; const part = st => { const a = Q.readLearned(id, st); if (a) return `${D.READ[a].name} when ${D.TRUST[st].toLowerCase()}`;
+    const no = D.READS.filter(x => Q.readKnown(id, st, x.id) === false).map(x => x.name.toLowerCase()); return no.length ? `not ${no.join(' or ')} when ${D.TRUST[st].toLowerCase()}` : ''; };
+  const out = [part(0), part(1)].filter(Boolean).join(' · '); return out ? out[0].toUpperCase() + out.slice(1) : ''; };
 const rawDur = id => { const m = myth(id); return m ? 8000 + m.bl * 90 : 8000; };
 Q.captureXp = (id, ok) => { const m = myth(id); if (!m) return 0; const L = Q.lvl('beastmastery');
   return Math.max(1, Math.round(8 * (5 + .35 * L) * (rawDur(id) / 8000) * (1 + m.bl / 100) / .75 * (ok ? 1 : .3))); };
 Q.captureXpShown = (id, ok) => Math.max(1, Math.round(Q.captureXp(id, ok) * (Q.xpMult ? Q.xpMult('beastmastery') : 1) * (Q.catchUp ? Q.catchUp('beastmastery') : 1)));
 Q.captureStep = (a = Q.act) => { if (!a || a.kind !== 'capture') return null; const p = Math.min(1, Math.max(0, (Date.now() - a.t0) / (a.dur || 1)));
-  let acc = 0; for (const s of D.CAPTURE_STEPS) { acc += s[1]; if (p < acc) return s; } return D.CAPTURE_STEPS[2]; };
+  let acc = 0; for (const s of D.CAPTURE_STEPS) { acc += s[1]; if (p < acc) return s; } return D.CAPTURE_STEPS[D.CAPTURE_STEPS.length - 1]; };
 /* what stands between you and a capture, as one short reason, or '' */
 Q.captureNeed = id => { const m = myth(id); if (!m) return 'Choose a beast';
   if (Q.lvl('beastmastery') < m.bl) return `Requires Beastmastery ${m.bl}`;
@@ -60,17 +99,26 @@ Q.KIND_EXT.capture = {
   check: id => { if (!myth(id)) return 'Choose a beast'; if (!Q.skillUnlocked('beastmastery')) return 'Learn Beastmastery first'; return Q.captureNeed(id); },
   done: a => {
     const m = myth(a.id); if (!m) return Q.stopAct(false, 'That beast is not here.');
-    const K = Q.captureKit(a.id), C = rec(), ok = Q.chance(Q.captureChance(a.id)), had = owned(m.id), keep = ok && !had && !Q.forecasting;
+    const K = Q.captureKit(a.id), C = rec(), st = Q.captureTrust(m.id), ans = Q.captureAnswer(a), right = ans === m.reads[st];
+    const good = Q.chance(Q.readChance(a.id, right)), ok = good && st === 1, had = owned(m.id), keep = ok && !had && !Q.forecasting;
+    delete a.live;
     if (Q.have(K.bait)) Q.take(K.bait, 1);
     Q.addXp('beastmastery', Q.captureXp(a.id, ok));
     const first = !(C.tries[m.id] > 0); C.tries[m.id] = (C.tries[m.id] || 0) + 1;
-    const failAt = ok ? -1 : (r => r < .3 ? 0 : r < .6 ? 1 : 2)(Math.random());
-    const res = { id: m.id, c: ok ? 1 : 0, f: failAt, k: keep ? 1 : 0, t: Date.now() }; C.recent = [...C.recent, { c: res.c, f: failAt, k: res.k }].slice(-12); a.lastCapture = res;
+    /* what the answer was worth is learned after the roll, never before; the stage moves; its kind stays Curious after a capture */
+    const reveal = !Q.forecasting && Q.readKnown(m.id, st, ans) === undefined, st1 = good ? st + 1 : Math.max(0, st - 1);
+    if (!Q.forecasting) { if (reveal) { const R = C.reads[m.id] = C.reads[m.id] || {}; (R[st] = R[st] || {})[ans] = right ? 1 : 0; }
+      if (Math.min(1, st1) === 1) C.trust[m.id] = 1; else delete C.trust[m.id]; }
+    const res = { id: m.id, c: ok ? 1 : 0, r: good ? 1 : 0, k: keep ? 1 : 0, s0: st, s1: st1, ans, right: right ? 1 : 0, reveal: reveal ? 1 : 0, t: Date.now() }; C.recent = [...C.recent, { c: res.c, r: res.r, k: res.k }].slice(-12); a.lastCapture = res;
     const stopIfOut = () => { const need = Q.captureNeed(a.id); if (need && Q.act === a) Q.stopAct(false, `${need} to keep capturing.`); };
     if (!Q.sim.on && !Q.forecasting) Q.emit('captureresult', res, m);
     if (first && !Q.sim.on && !Q.forecasting) Q.log(`You have found the tracks of a ${m.name.toLowerCase()}.`, 'good');
+    if (reveal && !Q.sim.on) { const an = D.READ[ans].name, when = D.TRUST[st].toLowerCase(), text = right ? `${an} is what the ${m.name.toLowerCase()} wants when it is ${when}.` : `${an} is not what the ${m.name.toLowerCase()} wants when it is ${when}. Try another answer.`;
+      Q.log(text, right ? 'good' : 'warn'); Q.notify({ kind: 'info', key: 'read:' + m.id + ':' + st + ':' + ans, icon: 'paw', col: right ? '#9be07a' : '#d9a066', title: right ? `${an} works when ${when}` : `Not ${an.toLowerCase()} when ${when}`, text, sound: false, ttl: 7000 }); }
     Q.eggDrop('action');
-    if (!ok) { C.escaped = (C.escaped || 0) + 1; if (!Q.sim.on && !Q.forecasting) Q.log(`The ${named(m.id)} would not be caught. One ${D.ITEMS[K.bait].name.toLowerCase()} gone; back to tracking.`); stopIfOut(); return; }
+    if (!ok) { if (!good) C.escaped = (C.escaped || 0) + 1;
+      if (!Q.sim.on && !Q.forecasting) Q.log(good ? `The ${named(m.id)} comes closer. Curious now.` : `The ${named(m.id)} ${st ? 'backs off. Wary again' : 'shies and stays wary'}. It has not gone anywhere.`);
+      stopIfOut(); return; }
     a.count++;
     if (keep) {
       Q.take(K.tool, 1);
@@ -84,7 +132,7 @@ Q.KIND_EXT.capture = {
         Q.emit('pets'); Q.emit('capturekept', m); }
     } else if (!Q.forecasting) {
       C.released = (C.released || 0) + 1;
-      if (!Q.sim.on) Q.log(`You coax the ${m.name.toLowerCase()} into the trap, check it over and let it go. You already have one.`);
+      if (!Q.sim.on) Q.log(`The ${m.name.toLowerCase()} walks into the trap. You check it over and let it go: you already have one.`);
     }
     stopIfOut();
   }
@@ -171,7 +219,18 @@ UI.DO.capturetier = i => { UI.captureTier = Math.max(0, Math.min(4, +i || 0)); U
 UI.DO.capturepick = id => { const m = myth(id); if (!m) return; UI.beastMode = 'capture'; UI.captureTier = m.tier; UI.taskChoice.beastmastery = id; UI.view === 'beastmastery' ? UI.render(false) : Q.go('beastmastery'); };
 const nowAct0 = UI.DO.nowactivity; UI.DO.nowactivity = (...a) => Q.act && Q.act.kind === 'capture' ? UI.DO.capturepick(Q.act.id) : nowAct0(...a);
 const part = id => UI.huntKitPart ? UI.huntKitPart(id) : '';
-const kitLine = K => `<div class="hunt-kit"><span class="k">Kit</span>${part(K.tool)}${part(K.bait)}<small class="dim">One bait per try; the ${esc(D.ITEMS[K.tool].name.toLowerCase())} goes home with the beast you keep.</small></div>`;
+const kitLine = K => `<div class="hunt-kit"><span class="k">Kit</span>${part(K.tool)}${part(K.bait)}<small class="dim">One bait a try; the ${esc(D.ITEMS[K.tool].name.toLowerCase())} goes home with the beast you keep.</small></div>`;
+/* the standing instruction: what to answer at each stage, three buttons a stage with what you have learned (♥ ✗ ?) */
+UI.DO.captureplan = v => { const [id, st, ans] = String(v).split('|'); if (Q.setCapturePlan(id, +st, ans)) { Q.save && Q.save(); UI.render(false); } };
+UI.DO.captureworked = id => { let n = 0; for (const st of [0, 1]) { const a = Q.readLearned(id, st); if (a && Q.capturePlan(id)[st] !== a) n += Q.setCapturePlan(id, st, a) ? 1 : 0; } if (n) { Q.save && Q.save(); UI.render(false); } };
+/* an answer given by hand for the running try only; the standing instruction is untouched */
+UI.DO.captureanswer = ans => { const a = Q.act; if (!a || a.kind !== 'capture' || !D.READ[ans]) return; a.live = { st: Q.captureTrust(a.id), ans }; Q.emit('ui'); };
+const planBlock = id => { const plan = Q.capturePlan(id), pr = Math.round(Q.readChance(id, true) * 100), pw = Math.round(Q.readChance(id, false) * 100);
+  const row = st => `<div class="capture-plan-row"><span class="cp-stage">When ${D.TRUST[st].toLowerCase()}</span>${D.READS.map(r => { const k = Q.readKnown(id, st, r.id), on = plan[st] === r.id, say = k === true ? `what it wants · ${pr}%` : k === false ? `not what it wants · ${pw}%` : 'not tried yet';
+    return `<button type="button" class="btn sm hunt-lure capture-ans ${on ? 'on' : ''} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="captureplan" data-a="${id}|${st}|${r.id}" aria-pressed="${on}" data-tip="text:${esc(r.name)}: ${esc(r.does.toLowerCase())} · ${say}" aria-label="When ${D.TRUST[st].toLowerCase()}, ${esc(r.name)}: ${say}"><span class="hl-name">${esc(r.name)}</span><i aria-hidden="true">${k === true ? '♥' : k === false ? '✗' : '?'}</i></button>`; }).join('')}</div>`;
+  const better = [0, 1].some(st => { const a = Q.readLearned(id, st); return a && a !== plan[st]; });
+  return `<div class="capture-plan"><span class="k">Standing instruction</span>${row(0)}${row(1)}${better ? `<button type="button" class="btn sm capture-worked" data-do="captureworked" data-a="${id}">${ico('check')}Use what worked</button>` : ''}<small class="dim">What you answer on every try, here or away. The right answer works ${pr}% of the time, a wrong one ${pw}%.</small></div>`; };
+const trustChips = id => { const st = Q.captureTrust(id); return `<div class="hunt-steps capture-trust" aria-label="Trust: ${D.TRUST[st]}">${D.TRUST.map((t, i) => `<span class="${i === st ? 'now' : i < st ? 'done' : ''}">${t}</span>`).join('<i aria-hidden="true">→</i>')}</div>`; };
 const expeditionLine = () => { const j = S().pets.expedition; if (!j || !D.PET[j.species]) return '';
   return `<span class="capture-old-trap">${ico('clock')}Old trap out for ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span></span>`; };
 UI.captureView = () => {
@@ -180,22 +239,28 @@ UI.captureView = () => {
   const mine = D.MYTHS.filter(m => S().pets.owned[pid(m.id)]).length;
   /* one row above the workspace, like Hunting's: the tier tabs, then how many you have caught (and the last tries) */
   const tabs = UI.huntTierTabs ? UI.huntTierTabs(UI.captureTier, 'capturetier', L) : '';
-  const sum = `<span class="capture-sum" data-tip="text:Mythical beasts caught alive and kept. Higher Beastmastery, better odds."><span class="k">Caught alive</span><b class="mono">${mine}/${D.MYTHS.length}</b></span>${C.recent.length ? `<span class="hunt-recent" aria-label="Last captures"><span class="k">Last ${C.recent.length}</span>${C.recent.map(r => `<i class="${r.c ? 'ok' : 'fail'}" title="${r.c ? (r.k ? 'Kept' : 'Let go') : FAIL[r.f]}"></i>`).join('')}<b class="mono">${C.recent.filter(r => r.c).length}/${C.recent.length}</b></span>` : ''}${expeditionLine()}`;
+  const sum = `<span class="capture-sum" data-tip="text:Mythical beasts caught alive and kept. Higher Beastmastery, better reads."><span class="k">Caught alive</span><b class="mono">${mine}/${D.MYTHS.length}</b></span>${C.recent.length ? `<span class="hunt-recent" aria-label="Last reads"><span class="k">Last ${C.recent.length} reads</span>${C.recent.map(r => { const good = r.c || r.r; return `<i class="${good ? 'ok' : 'fail'}" title="${r.c ? (r.k ? 'Kept' : 'Let go') : r.r ? 'Came closer' : 'Backed off'}"></i>`; }).join('')}<b class="mono">${C.recent.filter(r => r.c || r.r).length}/${C.recent.length}</b></span>` : ''}${expeditionLine()}`;
   const head = `<div class="capture-bar">${tabs}<div class="capture-head">${sum}</div></div>`;
-  const choices = tierList(UI.captureTier).map(m => { const id = m.id, open = L >= m.bl, seen = Q.mythSeen(id), mineNow = owned(id), need = open ? Q.captureNeed(id) : '', pct = Math.round(Q.captureChance(id) * 100), p = D.PET[pid(id)], K = Q.captureKit(id);
+  const choices = tierList(UI.captureTier).map(m => { const id = m.id, open = L >= m.bl, seen = Q.mythSeen(id), mineNow = owned(id), need = open ? Q.captureNeed(id) : '', trust = D.TRUST[Q.captureTrust(id)], p = D.PET[pid(id)], K = Q.captureKit(id), learned = seen ? Q.captureReadLine(id) : '';
     return { id, name: seen ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: open ? need : `Requires Beastmastery ${m.bl}`, short: open ? '' : `Lv ${m.bl}`,
-      caption: mineNow ? 'In your pens' : `${D.CAPTURE_KINDS[m.kind]} · Lv ${m.bl}`, stateText: need ? need.replace(/^Needs /, 'No ') : mineNow ? `${pct}% · tag & release` : `${pct}% capture`,
-      info: `<div class="hunt-steps">${D.CAPTURE_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div>${kitLine(K)}<p class="dim">${pct}% chance it walks into the ${esc(D.ITEMS[K.tool].name.toLowerCase())}; otherwise it wanders off and you track it again. ${Q.captureXpShown(id, true)} Beastmastery XP a capture, ${Q.captureXpShown(id, false)} if it gets away.</p>${seen ? `<p class="capture-note">${esc(m.note)}</p>` : ''}<p class="capture-gives">${mineNow ? `${ico('paw')} Already yours: a capture is let go again, for the XP.` : `${ico('paw')} Keep it as a beast. As your companion: ${esc(p ? p.text : 'a small bonus')}.`}</p>` }; });
+      caption: mineNow ? 'In your pens' : `${D.CAPTURE_KINDS[m.kind]} · Lv ${m.bl}`, stateText: need ? need.replace(/^Needs /, 'No ') : mineNow ? `${trust} · tag & release` : trust,
+      tip: learned ? `${m.name} · ${learned}` : '',
+      info: `${kitLine(K)}${trustChips(id)}${open ? planBlock(id) : ''}<p class="dim">Each try you approach, read it and answer. A good read brings it a stage closer; a bad one sets it back a stage, and it stays. At Trusting the ${esc(D.ITEMS[K.tool].name.toLowerCase())} springs. ${Q.captureXpShown(id, true)} Beastmastery XP a capture, ${Q.captureXpShown(id, false)} for a try that does not end in one.</p>${learned ? `<p class="capture-learned">${ico('book')}${esc(learned)}</p>` : ''}${seen ? `<p class="capture-note">${esc(m.note)}</p>` : ''}<p class="capture-gives">${mineNow ? `${ico('paw')} Already yours: a capture is let go again, for the XP.` : `${ico('paw')} Keep it as a beast. As your companion: ${esc(p ? p.text : 'a small bonus')}.`}</p>` }; });
   if (!choices.length) return head + UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} beasts.`);
   const h = UI.taskPanel('beastmastery', `Capture · ${T.name}`, 'capture', choices, 'Capture')
     .replace(`>${D.TOWN[S().town].name}</small>`, `>Beastmastery ${T.lo}–${T.hi}</small>`).replace('activity-scene capture ', 'activity-scene capture hunt ')
     .replace('<h2>Choose your spot</h2>', '<h2>Choose a beast</h2>');
-  return head + h;
+  /* a beast's card tooltip names what you have learned about it */
+  return head + choices.reduce((out, c) => c.tip && !c.locked ? out.replace(`data-task-id="${c.id}" class="illustrated-card`, `data-tip="text:${esc(c.tip)}" data-task-id="${c.id}" class="illustrated-card`) : out, h);
 };
 
-/* ---------- the stage: three steps, how the last try went, the tool in the scene ---------- */
+/* ---------- the stage: the three trust stages, the running try and its tell, how the last read went ---------- */
 let showing = null, showTimer = 0;
-const stripHtml = () => `<div class="hunt-track capture-track" role="status" aria-live="polite"><ol class="hunt-track-steps">${D.CAPTURE_STEPS.map((s, i) => `<li data-i="${i}"><span class="ht-ico">${ico(s[2])}</span><span class="ht-name">${['Track', 'Set trap', 'Coax'][i]}</span><span class="ht-mark" aria-hidden="true"></span></li>`).join('')}</ol><div class="hunt-track-out"></div></div>`;
+const stripHtml = () => `<div class="hunt-track capture-track" role="status" aria-live="polite"><ol class="hunt-track-steps">${D.TRUST.map((t, i) => `<li data-i="${i}"><span class="ht-name">${t}</span><span class="ht-mark" aria-hidden="true"></span></li>`).join('')}</ol><div class="hunt-track-out"></div><div class="capture-answer" hidden><span class="k">Answer</span>${D.READS.map(r => `<button type="button" class="btn sm" data-do="captureanswer" data-a="${r.id}" data-tip="text:${esc(r.does)}. This try only; the standing instruction stays as it is.">${esc(r.name)}</button>`).join('')}</div></div>`;
+const resultText = r => { const an = D.READ[r.ans] ? D.READ[r.ans].name : 'That';
+  if (r.c) return r.k ? 'Trusting. The trap springs: it’s yours.' : 'Trusting. Caught, checked over and let go.';
+  if (r.r) return r.right ? `${an} was right. Curious now.` : `${an} was not what it wanted, but it came closer. Curious now.`;
+  const where = r.s0 ? 'Wary again' : 'Still wary'; return r.right ? `${an} was right, but it shied. ${where}.` : `${an} was not what it wanted. ${where}.`; };
 const paint = () => {
   if (UI.view !== 'beastmastery' || UI.beastMode !== 'capture') return;
   const stage = document.querySelector('#view .activity-stage'), sc = stage && stage.querySelector('.activity-scene.capture'); if (!sc) return;
@@ -203,25 +268,31 @@ const paint = () => {
   if (!a && !(showing && sc.dataset.task === showing.id)) { stage.querySelector('.hunt-track')?.remove(); sc.querySelector('.hunt-steptag')?.remove(); delete sc.dataset.step; return; }
   let el = stage.querySelector('.hunt-track');
   if (!el) { const after = stage.querySelector('.activity-progress'); if (!after) return; after.insertAdjacentHTML('afterend', stripHtml()); el = stage.querySelector('.hunt-track'); }
-  const lis = el.querySelectorAll('.hunt-track-steps li'), out = el.querySelector('.hunt-track-out');
+  const lis = el.querySelectorAll('.hunt-track-steps li'), out = el.querySelector('.hunt-track-out'), answer = el.querySelector('.capture-answer');
+  const mark = (li, st, ch) => { if (li.dataset.st !== st) { li.dataset.st = st; li.querySelector('.ht-mark').textContent = ch; } };
   if (showing) {
-    lis.forEach((li, i) => { const st = showing.c ? 'ok' : i < showing.f ? 'ok' : i === showing.f ? 'fail' : 'skip'; if (li.dataset.st !== st) { li.dataset.st = st; li.querySelector('.ht-mark').textContent = st === 'ok' ? '✓' : st === 'fail' ? '✗' : ''; } });
-    const txt = showing.c ? (showing.k ? 'Caught! It’s yours.' : 'Caught, checked over and let go.') : `${FAIL[showing.f]}. It got away.`; if (out.textContent !== txt) { out.textContent = txt; out.dataset.r = showing.c ? 'ok' : 'fail'; }
+    /* after the roll: where it was, where it is now, and what the answer turned out to be worth */
+    const at = showing.r ? Math.min(2, showing.s1 ?? 2) : showing.s0 ?? 0;
+    lis.forEach((li, i) => { const st = showing.r ? (i <= at ? 'ok' : 'next') : i === at ? 'fail' : i < at ? 'done' : 'next'; mark(li, st, st === 'ok' || st === 'done' ? '✓' : st === 'fail' ? '✗' : ''); });
+    const txt = resultText(showing); if (out.textContent !== txt) { out.textContent = txt; out.dataset.r = showing.r ? 'ok' : 'fail'; }
+    if (answer && !answer.hidden) answer.hidden = true;
   } else {
-    const step = D.CAPTURE_STEPS.indexOf(Q.captureStep(a));
-    lis.forEach((li, i) => { const st = i < step ? 'done' : i === step ? 'now' : 'next'; if (li.dataset.st !== st) { li.dataset.st = st; li.querySelector('.ht-mark').textContent = st === 'done' ? '✓' : ''; } });
-    const txt = `${Q.captureStep(a)[0]}…`; if (out.textContent !== txt) { out.textContent = txt; out.dataset.r = ''; }
+    const S0 = Q.huntingStageState ? Q.huntingStageState('capture') : null, trust = S0 ? S0.current : Q.captureTrust(a.id), s = Q.captureStep(a), step = D.CAPTURE_STEPS.indexOf(s);
+    lis.forEach((li, i) => { const st = i < trust ? 'done' : i === trust ? 'now' : 'next'; mark(li, st, st === 'done' ? '✓' : ''); });
+    const txt = step === 1 ? Q.captureTell(a.id) : `${s[0]}…`; if (out.textContent !== txt) { out.textContent = txt; out.dataset.r = ''; }
+    if (answer) { if (answer.hidden) answer.hidden = false; const cur = Q.captureAnswer(a); answer.querySelectorAll('button').forEach(b => { const on = b.dataset.a === cur; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }); }
     const k = String(step); if (sc.dataset.step !== k) sc.dataset.step = k;
     let t = sc.querySelector('.hunt-steptag'); if (!t) { sc.insertAdjacentHTML('beforeend', '<span class="hunt-steptag"></span>'); t = sc.querySelector('.hunt-steptag'); }
-    const s = Q.captureStep(a); if (t.dataset.s !== s[0]) { t.dataset.s = s[0]; t.innerHTML = `${ico(s[2])}${s[0]}`; }
+    if (t.dataset.s !== s[0]) { t.dataset.s = s[0]; t.innerHTML = `${ico(s[2])}${s[0]}`; }
   }
   if (!sc.querySelector('.hunt-trap')) { const K = Q.captureKit(sc.dataset.task), id = K && K.tool; if (id && D.ITEMS[id]) sc.insertAdjacentHTML('beforeend', `<span class="hunt-trap" aria-hidden="true">${Q.itemIco(D.ITEMS[id])}</span>`); }
 };
 Q.on('ui', paint);
 Q.on('captureresult', res => {
   showing = res; clearTimeout(showTimer);
-  const sc = document.querySelector('#view .activity-scene.capture'); if (sc) { sc.dataset.result = res.c ? (res.k ? 'kept' : 'caught') : 'escaped'; sc.dataset.step = '2'; if (Q.floatAt) Q.floatAt(sc, res.c ? (res.k ? 'Caught alive!' : 'Let it go') : 'It got away!', res.c ? '#f3d58a' : '#d9a066'); }
-  paint(); showTimer = setTimeout(() => { showing = null; const s2 = document.querySelector('#view .activity-scene.capture'); if (s2) delete s2.dataset.result; paint(); }, 1600);
+  const sc = document.querySelector('#view .activity-scene.capture'); if (sc) { sc.dataset.result = res.c ? (res.k ? 'kept' : 'caught') : res.r ? 'closer' : 'shied'; sc.dataset.step = '1'; if (Q.floatAt) Q.floatAt(sc, res.c ? (res.k ? 'Caught alive!' : 'Let it go') : res.r ? 'Closer' : 'It backs off', res.c || res.r ? '#f3d58a' : '#d9a066'); }
+  /* the card's stage and the learned marks are on the page: redraw them once the result has been read */
+  paint(); showTimer = setTimeout(() => { showing = null; const s2 = document.querySelector('#view .activity-scene.capture'); if (s2) delete s2.dataset.result; if (UI.view === 'beastmastery' && UI.beastMode === 'capture' && !res.k && (res.reveal || res.s0 !== Math.min(1, res.s1))) UI.render(false); paint(); }, 1600);
 });
 /* a capture that keeps the beast redraws the tab, so the card says "In your pens" */
 Q.on('capturekept', () => { if (UI.view === 'beastmastery' && UI.beastMode === 'capture') setTimeout(() => UI.render(false), 1700); });

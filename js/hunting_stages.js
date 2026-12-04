@@ -1,8 +1,13 @@
-/* Visual hunting stages reflect current actions and real expedition deadlines; no extra timers or rewards. */
+/* Visual hunting stages reflect current actions, a capture's saved trust stage and real expedition deadlines; no extra
+   timers or rewards. */
 (() => {
 const Q=window.DQ,UI=Q.ui,D=Q.data,{ico,esc}=Q;
 Q.huntingStageState=(mode,now=Date.now())=>{
  const a=Q.act,j=Q.S.pets.expedition;
+ /* a capture (beast_capture.js): the species' saved trust stage and how far the running try is; the read's outcome and
+    what the answer was worth are known only after the roll, so nothing here shows them */
+ if(mode==='capture'){const active=a?.kind==='capture'&&!!Q.captureTrust,id=active?a.id:null,p=active?Math.max(0,Math.min(.999999,(now-a.t0)/Math.max(1,a.dur||1))):0;
+  return {labels:[...(D.TRUST||['Wary','Curious','Trusting'])],icons:['paw','heart','check'],current:active?Q.captureTrust(id):-1,progress:p,active,done:false};}
  if(mode==='expedition'){
   if(j){const span=Math.max(1,j.due-j.sent),p=Math.max(0,Math.min(1,(now-j.sent)/span));return {labels:['Set','Wait','Return'],icons:['wooden_trap','clock','bag'],current:p>=1?2:1,progress:p>=1?0:p,done:false,active:true};}
   const result=[...(Q.S.pets.events||[])].reverse().find(e=>e.kind==='capture'||e.kind==='return');
