@@ -17,6 +17,7 @@ const fs=require('node:fs');
    D.TOWNS.forEach(t=>S.towns[t.id]={visited:true,boss:false});S.coins=1e7;DQ.fxDirty();
    /* deterministic randomness for the whole check */
    let seed=99;Math.random=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
+   /* live play here is attended play: on a loaded machine the test runs past the five idle minutes after which the game treats the player as away (4 Dec 2026: Soft Paws and Last stand then had nothing to answer) */DQ.worldIdle=()=>false;
    window.__setup=(town,gear,pet,extra)=>{const S=DQ.S;DQ.data.SECOND_WIND.lvl=20;S.town=town;S.equip={};S.ammo={id:null,n:0};S.inv={shrimp:0};S.pets.active=null;DQ.act=null;DQ.fight=null;S.act=null;
     for(const id of gear){S.inv[id]=(S.inv[id]||0)+(id.startsWith('arrow')?5000:1);const r=DQ.equipItem(id);if(r&&r.ok===false)throw new Error('cannot equip '+id+': '+r.why);}
     if(pet){S.pets.owned[pet]=S.pets.owned[pet]||{aff:0,found:1};DQ.setPet(pet);}
