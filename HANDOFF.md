@@ -1661,3 +1661,10 @@ minute 75 instead of 104. Boss odds before and after are in docs/combat-balance.
 useful change, as a defeat does. Next: step 2 (Defence and Health as attributes, automatic Second wind), then 3 to 8
 as listed under "Decisions and order, 4 December afternoon".
 
+## Combat rework, step 2 of 8 (4 December)
+
+Defence and Health are attributes: no stance, rail tile or page; every fight trains them (`D.ATTR_XP`). Second wind is
+automatic from Health 20 (`D.SECOND_WIND`, `S.stats.rallies`). Old saves: a Defensive stance becomes the weapon's own,
+and Second Wind leaves its ability slot. The Combat page's fighter panel shows the weapon skill and Combat level, then
+Attack, Defence and Health. Next: step 3, the spell slot and the board (weapon, spell, three abilities, pace; Auto).
+

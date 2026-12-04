@@ -390,7 +390,7 @@ D.DEPTH = {
     st(99, 'Defence mastery', 'have', '+3% Defence XP.', { unl: 'Defence mastery' })],
   hitpoints: [
     st(10, 'Kill tallies', 'record', 'How many of each creature you have defeated, with the most-fought first.'),
-    st(20, 'Second Wind', 'have', 'A new ability.', { unl: 'Ability: Second Wind' }),
+    st(20, 'Second wind', 'have', 'Once a fight you rally to half health instead of retreating.', { unl: 'Second wind' }),
     st(30, 'Recovery between fights', 'have', 'Vigour III: +5% health regen.', { unl: 'Vigour III' }),
     st(40, 'Recovery IV', 'have', 'Vigour IV: +5% health regen.', { unl: 'Vigour IV' }),
     st(50, 'Recovery V', 'have', 'Vigour V: +5% health regen.', { unl: 'Vigour V' }),

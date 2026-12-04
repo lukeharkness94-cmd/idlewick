@@ -17,7 +17,7 @@ const fs=require('node:fs');
    D.TOWNS.forEach(t=>S.towns[t.id]={visited:true,boss:false});S.coins=1e7;DQ.fxDirty();
    /* deterministic randomness for the whole check */
    let seed=99;Math.random=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
-   window.__setup=(town,gear,pet,extra)=>{const S=DQ.S;S.town=town;S.equip={};S.ammo={id:null,n:0};S.inv={shrimp:0};S.pets.active=null;DQ.act=null;DQ.fight=null;S.act=null;
+   window.__setup=(town,gear,pet,extra)=>{const S=DQ.S;DQ.data.SECOND_WIND.lvl=20;S.town=town;S.equip={};S.ammo={id:null,n:0};S.inv={shrimp:0};S.pets.active=null;DQ.act=null;DQ.fight=null;S.act=null;
     for(const id of gear){S.inv[id]=(S.inv[id]||0)+(id.startsWith('arrow')?5000:1);const r=DQ.equipItem(id);if(r&&r.ok===false)throw new Error('cannot equip '+id+': '+r.why);}
     if(pet){S.pets.owned[pet]=S.pets.owned[pet]||{aff:0,found:1};DQ.setPet(pet);}
     S.inv.rune=99999;S.inv.shark=500;S.settings.autoEat=true;S.hp=DQ.maxHp();DQ.fxDirty();DQ.effectHits={};if(extra)extra(S,D);};
@@ -51,7 +51,7 @@ const fs=require('node:fs');
   for(const [key,id,style] of rare)U[key]=['ironpeak',[...melee,id,...(style==='ranged'?['arrow_rune']:[])],'fight','troll'];
   for(const [key,[town,gear,kind,id]] of Object.entries(U)){
    const r=await page.evaluate(([town,gear,kind,id,key])=>{
-    const S=DQ.S,run=mode=>{window.__setup(town,gear,null,key==='laststand'||key==='holdline'?(S)=>{S.settings.autoEat=false;}:null);
+    const S=DQ.S,run=mode=>{window.__setup(town,gear,null,key==='laststand'||key==='holdline'?(S)=>{S.settings.autoEat=false;/* the automatic Second wind (4 Dec 2026) would rally before the lethal blow Last stand answers */if(key==='laststand')DQ.data.SECOND_WIND.lvl=999;}:null);
      if(mode==='forecast'){let f=null;/* chance effects (riposte) can miss in one short forecast now melee wins quickly: up to four forecasts */for(let i=0;i<4;i++){S.hp=Math.ceil(DQ.maxHp()/2);f=DQ.forecast(id);const h=window.__hits();if(!f||f.blocked||(h[key]||0)>0)break;}return {hits:window.__hits(),blocked:!f||f.blocked};}
      if(!DQ.startAct(kind,id,{quiet:true}))return {hits:{},blocked:true};
      if(mode==='live'){for(let i=0;i<600;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);}else DQ.simulate(DQ.offlineEff(3*3600e3),3*3600e3);

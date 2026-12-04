@@ -29,7 +29,12 @@ Plain sword hero at each gate, before and after (96 fights; win % / time):
 | Zephyrion | 78% / 80s | 75% / 80s |
 | Hollow King | 63% / 102s | 75% / 104s |
 
-Prepared (COUNTER=1): 88% to 100%. Morwenna and Pyrrhax's edges were raised (1.15/1.28 and 1.25/1.3) to hold them.
+After step 2 (Defence and Health paid by the fight, automatic Second wind from Health 20), plain sword hero: Grubnash
+100%, Old Tusk 73%, Barnacle 100%, Frostmaw 83%, Morwenna 83%, Pyrrhax 80%, Zephyrion 83%, Hollow King 78% (its edge
+raised to 1.05/1.06; it was 90% with a free rally). Prepared: 89% to 100%. The scripted opening keeps its pace
+(Grubnash minute 20, Old Tusk minute 73, 25 minutes of training for it).
+
+Prepared after step 1 (COUNTER=1): 88% to 100%. Morwenna and Pyrrhax's edges were raised (1.15/1.28 and 1.25/1.3) to hold them.
 What this cannot tell you: how the fights feel to a person, or whether a hand-set loadout beats these scripted ones.
 
 ## Boss edge (29 Nov 2026, owner: "go with your picks")

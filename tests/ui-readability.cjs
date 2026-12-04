@@ -91,8 +91,8 @@ const fs = require('node:fs');
 
     await p.setViewportSize({width:1280,height:720});
     await draw('combat');
-    const train=p.locator('.ss-btn[data-a="magic"][data-b="defensive"]').filter({visible:true});
-    assert.match(await train.innerText(),/Train Defence\s*Lv \d+ · \+Magic/);
+    const train=p.locator('.ss-btn[data-a="magic"][data-b="offense"]').filter({visible:true});
+    assert.match(await train.innerText(),/Magic\s*Lv \d+/);
     assert.ok(await train.locator('.ss-copy').evaluate(el=>
       el.scrollWidth<=el.clientWidth+1 && !getComputedStyle(el).gridTemplateColumns.includes(' ')));
     await shot('idlewick-magic-combat-training');

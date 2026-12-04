@@ -38,7 +38,7 @@ const run = (boss, extra, useCounter) => {
   for (const id of gear) { const it = D.ITEMS[id]; if (!it || new RegExp(process.env.SKIP || "bow_|staff_|_dagger").test(id)) continue; S.inv[id] = (S.inv[id] || 0) + 1; if (!q.canEquip(id).ok) { delete S.inv[id]; continue; } const sc = (it.atk || 0) + (it.str || 0) + (it.def || 0); if (!slots[it.slot] || sc > slots[it.slot][1]) slots[it.slot] = [id, sc]; }
   Object.values(slots).forEach(([id]) => q.equipItem(id));
   const food = D.FISH_IDS.filter(id => cookLvl(id) <= L).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp';
-  S.inv[food] = 15; const how = useCounter ? counter(boss) : 'melee'; if (process.env.NOABIL) S.abilities = []; S.abilities = (S.abilities || []).filter(a => q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots()); if (!process.env.NOABIL) { q.fxDirty(); q.fillAbilities(); } S.hp = q.maxHp(); q.fxDirty();
+  S.inv[food] = 15; const how = useCounter ? counter(boss) : 'melee'; if (process.env.NOABIL) S.abilities = []; S.abilities = (S.abilities || []).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots()); if (!process.env.NOABIL) { q.fxDirty(); q.fillAbilities(); } S.hp = q.maxHp(); q.fxDirty();
   const fs4 = [0, 1, 2, 3].map(() => q.forecast(boss.id)), f = fs4[0] && { trials: 96, wins: fs4.reduce((n, x) => n + x.wins, 0), ms: fs4.reduce((n, x) => n + x.ms, 0), eaten: fs4.reduce((n, x) => n + x.eaten, 0) };
   if (f) { f.winRate = f.wins / f.trials; f.avgMs = f.wins ? f.ms / f.wins : null; f.foodPerKill = f.wins ? f.eaten / f.wins : null; }
   if (process.env.DEBUG === boss.id && !extra) console.log('run():', JSON.stringify(q.S.equip), q.S.abilities, Object.keys(q.S.inv).filter(k=>q.S.inv[k]), q.maxHp(), q.lvl('attack'), q.lvl('defence'));
@@ -95,7 +95,7 @@ const compare = boss => {
     const gear = (D.TOWN_GEAR[boss.town] || []).concat(D.TOWN_GEAR[D.TOWNS[Math.max(0, D.TOWN[boss.town].idx - 1)].id] || []), slots = {};
     for (const id of gear) { const it = D.ITEMS[id]; if (!it || /bow_|staff_|_dagger/.test(id)) continue; S.inv[id] = 1; if (!q.canEquip(id).ok) { delete S.inv[id]; continue; } const sc = (it.b.atk || 0) + (it.b.str || 0) + (it.b.def || 0); if (!slots[it.slot] || sc > slots[it.slot][1]) slots[it.slot] = [id, sc]; }
     Object.values(slots).forEach(([id]) => q.equipItem(id)); for (const id of extraIds) { S.inv[id] = 1; q.equipItem(id); }
-    S.abilities = ['power', 'brace', 'bash', 'second'].filter(a => q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
+    S.abilities = ['power', 'brace', 'bash', 'second'].filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
   };
   const foodFor = (S, n) => { const ck = id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return r ? r.lvl : 1; }; const f = D.FISH_IDS.filter(id => ck(id) <= lv0).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp'; S.inv[f] = n; return f; };
   res('general', S => { general(S); town(S); gearUp(S); foodFor(S, 15); }, 'region gear and 15 food: no extra preparation');
@@ -141,7 +141,7 @@ const parity = boss => {
     S.inv[wpn] = 1; q.equipItem(wpn);
     /* nothing in the game is two-handed: an archer or mage can carry a shield too */
     if (!S.equip.shield && !process.env.NOSHIELD) { const sh = pick(/_shield$/).sort((a, b) => D.ITEMS[b].b.def - D.ITEMS[a].b.def)[0]; if (sh) { S.inv[sh] = 1; q.equipItem(sh); } }
-    S.abilities = (style === 'melee' ? ['power', 'brace', 'bash', 'second'] : style === 'ranged' ? ['aimed', 'brace', 'pin', 'kite'] : ['brace', 'ward', 'focus', 'second']).filter(a => q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
+    S.abilities = (style === 'melee' ? ['power', 'brace', 'bash', 'second'] : style === 'ranged' ? ['aimed', 'brace', 'pin', 'kite'] : ['brace', 'ward', 'focus', 'second']).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
     const f = D.FISH_IDS.filter(id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return !r || r.lvl <= L; }).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0]; S.inv[f] = 15; S.hp = q.maxHp(); q.fxDirty();
     const ps = q.pstats(), interval = q.combatInterval(), dps = ps.max / 2 * (q.weaponStyle() === 'magic' ? 1 : 1) / (interval / 1000);
     const fs4 = [0, 1, 2, 3].map(() => q.forecast(boss.id)), w = fs4.reduce((n, x) => n + x.wins, 0), ms = fs4.reduce((n, x) => n + x.ms, 0);

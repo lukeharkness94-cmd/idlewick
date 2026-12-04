@@ -216,6 +216,9 @@ function migrate(S) {
   /* Attack (4 Dec 2026): an older hero starts at their best fighting style, so Combat level and boss access do not move */
   /* the equipped spell (4 Dec 2026): an older hero keeps casting only if they fought with a staff, so nobody's runes are spent by surprise */
   if (typeof S.spellOn !== 'boolean') S.spellOn = !!(D.ITEMS[S.equip && S.equip.weapon] && D.ITEMS[S.equip.weapon].style === 'magic');
+  /* 4 Dec 2026: no stance trains Defence any more, and Second Wind is automatic, so it frees its ability slot */
+  if (S.style) for (const k of Object.keys(S.style)) if (S.style[k] === 'defensive') S.style[k] = k === 'melee' ? 'aggressive' : 'offense';
+  if (Array.isArray(S.abilities)) S.abilities = S.abilities.filter(id => id !== 'second');
   if (typeof S.atkXp !== 'number') S.atkXp = Math.max(+S.xp.melee || 0, +S.xp.ranged || 0, +S.xp.magic || 0);
   if (DQ.migrateBeasts) DQ.migrateBeasts(S);
   // A rule change must preserve skills the player has already trained.

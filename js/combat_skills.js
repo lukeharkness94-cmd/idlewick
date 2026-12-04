@@ -62,7 +62,7 @@ UI.focusPractice = (style, id) => {
 UI.V.melee = page('melee'); UI.V.ranged = page('ranged');
 UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : 'book'; UI.render(false); };
 /* ---------- the left menu: a Combat group above the skills ---------- */
-const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic'], ['defence', 'combat'], ['hitpoints', 'combat']];
+const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic']]; /* Defence and Health are attributes on the Combat page (4 Dec 2026) */
 const SHORT = { hitpoints: 'Health' };
 const tiles = () => { const cur = UI.view, ap = Q.act && Q.actSkill ? Q.actSkill() : null;
   return `<div class="cg-tiles" role="group" aria-label="Combat skills">${GROUP.map(([sk, pg]) => { const s = D.SK[sk], lv = Q.lvl(sk), lock = !Q.skillUnlocked(sk);

@@ -36,7 +36,7 @@ q.startAct('fish', 'shrimp', { quiet: true }); step(4);
 q.startAct('wood', 'normal', { quiet: true }); step(2);
 if (q.skillUnlocked('cooking')) { q.startAct('recipe', 'cook_shrimp', { quiet: true }); step(2); }
 accept('hungry_cook');
-const styles = ['aggressive', 'accurate', 'defensive'];
+const styles = ['aggressive', 'accurate', 'aggressive'];
 const marks = {}; const fightMin = { start: minute };
 for (let m = 0; m < 120 && q.combatLvl() < req; m++) {
   const best = D.MONLIST.filter(x => x.town === 'willowbrook' && !x.boss && x.cl <= q.combatLvl() + 2).sort((a, b) => b.cl - a.cl)[0] || D.MON.chicken;

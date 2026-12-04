@@ -539,7 +539,7 @@ D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.
   it.b = n; } };
 DQ.pstats = () => {
   const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
-  const stance = sty[st], defStance = stance === 'defensive';
+  const stance = sty[st], defStance = false;
   const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
   const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
   let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
@@ -572,12 +572,22 @@ D.rescaleFoes = () => { D.unifyGear(); for (const m of Object.values(D.MON)) { i
 DQ.hpScale = m => (m && m.hs) || 1;
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => D.rescaleFoes());
 const hitChance = (acc, def) => clamp(acc > def ? 1 - (def + 2) / (2 * (acc + 1)) : acc / (2 * (def + 1)), .05, .95);
-DQ.xpSplit = st => {
-  const sty = S().style;
-  if (st === 'melee') return S().style.melee === 'defensive' ? [['defence', 4]] : [['melee', 2]]; /* one Melee skill now does the work Attack and Strength shared, so it takes half the XP per hit: the same pace as before */
-  const main = st === 'ranged' ? 'ranged' : 'magic';
-  return sty[st] === 'defensive' ? [['defence', 4]] : [[main, 2]]; /* the same pace as Melee */
-};
+/* Defence and Health are attributes (owner, 4 Dec 2026): no stance trains them and neither has a page. Each blow banks
+   a share for both; Health is paid when the creature falls, Defence half on every blow turned aside and the rest for
+   coming through the fight. Weapon, Defence and Health each take 4/3 a point of damage: the pace a hero who used to
+   alternate Train Melee and Train Defence kept all three at. */
+D.ATTR_XP = { style: 4 / 3, defence: 4 / 3, hitpoints: 4 / 3 };
+DQ.xpSplit = st => [[st === 'ranged' ? 'ranged' : st === 'magic' ? 'magic' : 'melee', D.ATTR_XP.style]];
+const bank = (f, x) => { f.dxp = (f.dxp || 0) + x * D.ATTR_XP.defence; f.hxp = (f.hxp || 0) + x * D.ATTR_XP.hitpoints; };
+const payBlock = f => { if (f.dxp > 0) { const x = f.dxp / 2; f.dxp -= x; f.heroXp = (f.heroXp || 0) + DQ.addXp('defence', x); } };
+const payWin = f => { if (f.dxp > 0) { f.heroXp = (f.heroXp || 0) + DQ.addXp('defence', f.dxp); f.dxp = 0; } if (f.hxp > 0) { f.heroXp = (f.heroXp || 0) + DQ.addXp('hitpoints', f.hxp); f.hxp = 0; } };
+/* Second wind (owner, 4 Dec 2026): from Health 20 it is automatic. Once a fight, when health is at the retreat floor
+   and food has not lifted it, the hero rallies to half health instead of leaving; it works away and in forecasts. */
+D.SECOND_WIND = { lvl: 20, to: .5 };
+const secondWind = f => { if (!f || f.sw || DQ.lvl('hitpoints') < D.SECOND_WIND.lvl || S().hp <= 0 || S().hp > DQ.maxHp() * retreatFloor()) return false;
+  f.sw = 1; const to = Math.round(DQ.maxHp() * D.SECOND_WIND.to), h = to - S().hp; if (h <= 0) return false; S().hp = to; if (!DQ.forecasting) S().stats.rallies = (S().stats.rallies || 0) + 1;
+  if (!DQ.sim.on && !DQ.forecasting) { DQ.splat('you', 'Second wind +' + h, 'heal', 950); DQ.log(`Second wind: you rally to half health.`, 'good'); } return true; };
+
 /* every cooked dish that heals is fight food (owner, 29 Nov 2026, systems pass): fish and bread, and the pies, stews and
    Hunting's roasts too; raw crops are not. The list is built once, after every data file has loaded. */
 let FOOD_IDS = null, FOOD_N = 0;
@@ -615,7 +625,7 @@ DQ.trackRounds = () => Math.max(1, Math.round(DQ.TRACK_MS / Math.max(600, DQ.com
 function combatRound() {
   if (DQ.tacticalRetreat?.()) return;
   if (DQ.unattended?.() && !DQ.forecasting && S().hp <= DQ.maxHp() * retreatFloor()) {
-    autoEat();
+    autoEat(); secondWind(DQ.fight);
     if (S().hp <= DQ.maxHp() * retreatFloor()) return withdraw('at low health');
   }
   if (DQ.fight && DQ.fight.tracking > 0) { DQ.fight.tracking--; return; }
@@ -703,7 +713,7 @@ function combatRound() {
   if (xpDealt) {
     let first = null;
     DQ.xpSplit(sty).forEach(([sk, per], i) => { const x = DQ.addXp(sk, xpDealt * per); f.heroXp = (f.heroXp || 0) + x; if (!i) first = [sk, x]; });
-    f.heroXp = (f.heroXp || 0) + DQ.addXp('hitpoints', xpDealt * 1.33);
+    bank(f, xpDealt);
     /* the XP shows when the blow visibly lands, not while the arrow or spell is still in flight (27 Nov 2026 audit) */
     if (first) { const fl = () => { const foe = document.getElementById('av-foe'); if (!(DQ.flowXp && DQ.flowXp(first[0], first[1], foe))) DQ.floatAt(foe, `${ico(first[0])}+${fmt(first[1])} XP`, D.SK[first[0]].col); }; if (DQ.ui && DQ.ui.afterImpact && !DQ.sim.on && !DQ.forecasting) DQ.ui.afterImpact(fl, DQ.battleTiming?.impact || 390); else fl(); }
   }
@@ -718,7 +728,7 @@ function combatRound() {
       let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
       const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
       DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast');
-      if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * 2) + DQ.addXp('hitpoints', sxp * 1.33); } } }
+      if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * D.ATTR_XP.style); bank(f, sxp); } } }
   if (f.hp <= 0) return kill(m);
   if (DQ.beastAttack) { f.hp -= DQ.beastAttack(f, m); if (f.hp <= 0) return kill(m); }
   /* the monster attacks on its own clock: faster weapons get more swings in between */
@@ -776,7 +786,7 @@ function monsterAttack(f, m, ps, sty) {
   if (!DQ.forecasting && DQ.unattended?.() && taken >= S().hp) return withdraw(special ? `before ${sp.name} could defeat you` : 'before a lethal hit');
   if (taken && U.thorns) { const t = Math.max(1, Math.round(taken * .35)); f.hp -= t; fxHit('thorns'); DQ.splat('foe', t, 'hit', 650); }
   if (taken && U.riposte && chance(.2)) { const r = rnd(1, Math.max(1, ps.max)); f.hp -= r; fxHit('riposte'); DQ.splat('foe', r, 'hit', 700); }
-  S().hp -= taken; DQ.splat('you', special ? taken + '!' : taken, taken ? 'hit' : 'miss', 900);
+  S().hp -= taken; if (!taken) payBlock(f); DQ.splat('you', special ? taken + '!' : taken, taken ? 'hit' : 'miss', 900);
   if (S().hp <= 0 && A('unbreakable') && !f.unbroken) { f.unbroken = 1; S().hp = 1; DQ.splat('you', 'Unbreakable!', 'miss', 1000); }
   if (S().hp <= 0 && U.laststand && !f.last) { f.last = 1; S().hp = 1; fxHit('laststand'); DQ.splat('you', 'Last stand!', 'miss', 1000); }
   /* never from a forecast or simulation: the delayed call used to fire after the forecast flag was cleared, so the
@@ -787,18 +797,18 @@ function monsterAttack(f, m, ps, sty) {
   if (S().hp <= 0) { die(); return 'dead'; }
   if (special && !DQ.forecasting) beastNote('answered', m.id);
   if (f.hp <= 0) { kill(m); return 'dead'; }
-  if (A('second') && !f.sw && S().hp < DQ.maxHp() * .3) { f.sw = 1; const h = Math.round(DQ.maxHp() * .3); S().hp += h; DQ.floatAt(document.querySelector('.hud .hp'), `Second wind +${h}`, '#5cc08a'); }
   autoEat();
   /* Healing draught: an emergency drink once the food is gone and health is low, at most once per fight */
   if (S().settings.autoEat && !f.drank && !DQ.foods().length && S().hp < DQ.maxHp() * .25 && DQ.have('potion_heal')) {
     f.drank = 1; const heal = DQ.brewedEffect?.('potion_heal')?.heal || .4; DQ.take('potion_heal', 1); const h = Math.min(Math.round(DQ.maxHp() * heal), DQ.maxHp() - S().hp); S().hp += h; fxHit('draught'); DQ.splat('you', 'Draught +' + h, 'heal', 950);
   }
+  secondWind(f);
   if (DQ.act && S().hp <= DQ.maxHp() * retreatFloor() && !DQ.foods().length) return withdraw('at low health with no food left');
 }
 /* field-guide understanding (bestiary.js): wins whose finishing blow used a weak point, and boss specials you answered */
 const beastNote = (key, id) => { const B = S().beast; const T = B[key] = B[key] || {}; T[id] = (T[id] || 0) + 1; };
 function kill(m) {
-  const f = DQ.fight;
+  const f = DQ.fight; if (f) payWin(f);
   if (DQ.beastVictory) DQ.beastVictory(f, m);
   if (!DQ.sim.on && !DQ.forecasting) DQ.emit('foedefeated', m);
   if (f && !DQ.forecasting) { const wr = DQ.weakOf(m, f); if (f.lastEl && wr.weak.includes(f.lastEl)) beastNote('weakWins', m.id); } S().stats.kill++; if (DQ.act) DQ.act.count++;

@@ -57,7 +57,7 @@ Q.claimQuest=(qid,...args)=>{
 };
 /* Extra evidence events use actual successful work, and are repeatable when older content is already complete. */
 const qev0=Q.qev;
-Q.qev=(ev,key,n=1)=>{qev0(ev,key,n);if(ev!=='kill')return;const style=Q.weaponStyle();qev0('guildfight',style+':'+key,n);if(S().style[style]==='defensive')qev0('guildfight','defence:'+key,n);};
+Q.qev=(ev,key,n=1)=>{qev0(ev,key,n);if(ev!=='kill')return;const style=Q.weaponStyle();qev0('guildfight',style+':'+key,n);/* every fight trains Defence now (4 Dec 2026), so every win counts for its guild */qev0('guildfight','defence:'+key,n);};
 const eat0=Q.eat;
 Q.eat=(...args)=>{const hp=S().hp,result=eat0(...args),healed=Math.max(0,S().hp-hp);if(result&&healed)Q.qev('guildheal','food',healed);return result;};
 const brew0=Q.brew;

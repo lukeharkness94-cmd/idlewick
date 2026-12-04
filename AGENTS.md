@@ -372,7 +372,7 @@ dated line to the history file.
   portrait: backpack and equipment, tools, bank, settings. Exploration sits with the skills. A menu shows a dot only for
   something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. Phones
   use the same five in the bottom bar and a header of portrait, coins and bell. The 212px left rail holds the Now card (current task, Stop/Retreat, "then …" for the
-  queue), a Combat group (overall level, then Melee, Ranged, Magic, Defence, Health) and every other skill. Rail rows
+  queue), a Combat group (overall level, then Melee, Ranged, Magic) and every other skill. Rail rows
   share the window height (`UI.fitDock`, 34–64 page px) and show icon, name, level or lock and one bar; rail order is
   stable (fresh-hero activities first). Never shrink text or icons to fit. Phones keep the bottom bar.
 - **Nothing you act on scrolls away.** Desktop pages lock to the window: activity pages scroll only their list of
@@ -549,6 +549,12 @@ dated line to the history file.
   style, power-neutral trade-offs) and a practice yard (drills: no Health XP, loot or kills); Magic has Spellbook
   (opens first), Runes and Alchemy. A new art, spell or weapon must not add net power without re-running the boss and
   PARITY sims (plain hero about 70% at a boss's gate, prepared about 95%).
+- **Defence and Health are attributes** (owner, 4 Dec 2026): neither has a rail row, a page or a stance. Every fight
+  trains them (`D.ATTR_XP`, 4/3 a point of damage each, as the weapon's skill): Health is paid when the creature
+  falls, Defence half on each blow turned aside and the rest for coming through the fight; a retreat or defeat pays
+  neither. They show on the Combat page beside Attack. **Second wind** is automatic from Health 20 (`D.SECOND_WIND`):
+  once a fight, at the retreat floor (Careful 40%, Steady 25%, Push 15%) with food unable to lift it, the hero rallies
+  to half health instead of retreating; it works away and in forecasts and takes no ability slot.
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
