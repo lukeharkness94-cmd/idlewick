@@ -752,7 +752,7 @@ dated line to the history file.
 - **Mastery guilds** (`js/mastery_guilds.js`) extend all skills at 99 through side quests; never reset earned ranks.
 - **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth, a new mechanic
   at 10, 20 ... 90 and 99 (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks
-  then, `have`, checked against `D.UNL`). The sixteen non-combat skills also show eight milestones in the perk reference, five shared and three gold-edged decisions. Individual reward gates stay in D.DEPTH_REWARDS. Each mechanic appears on its
+  then, `have`, checked against `D.UNL`). The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism; 4 Dec) also show eight milestones in the perk reference, five shared and three gold-edged decisions. Individual reward gates stay in D.DEPTH_REWARDS. Each mechanic appears on its
   page once it opens, with no placeholders for later ones, and is announced like any unlock through a stat line in
   `D.UNL` (level-up note, "Next · Lv N"). The mechanics: methods (trade-offs only, through `DQ.extraSpeed`/`dblChance`/
   `extraXp`, saved in `S.depth.method`), the spot's weather or hour (`DQ.townWeather`, `DQ.townLight`; +15% double,

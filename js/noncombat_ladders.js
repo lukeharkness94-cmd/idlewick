@@ -65,7 +65,21 @@
     beastmastery: [
       [1,'Inspect a companion’s trick','Read its card before choosing a companion for your current work.'],
       [1,'Match a trick to the job','Choose a companion whose trick helps the activity you are about to run.'],20,30,50,60,
-      [75,'Choose a second companion','With the second slot unlocked, choose which tricks to bring together.'],99]
+      [75,'Choose a second companion','With the second slot unlocked, choose which tricks to bring together.'],99],
+    /* the fighting skills (owner, 4 Dec 2026, combat rework step 6): the same eight, five from the reward table and
+       three decisions of their own. Every reward in D.DEPTH_REWARDS still unlocks at its level. */
+    melee: [
+      10,20,[20,'Climb the duelling circuit','Warm up at the yard, then duel for rank. The page shows your chance before you enter.'],
+      [40,'Choose Feint or Power Strike','Rank 2 of the circuit teaches Feint. Both act on every 4th attack, so decide which earns the slot.'],
+      60,70,[80,'Look for the champion’s wrap','Every win with a melee weapon is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99],
+    ranged: [
+      10,20,[20,'Shoot for rank','Warm up at the range, then loose twelve arrows at the mark. Seven in the gold takes the rank.'],
+      30,[40,'Open with Steady Aim','Rank 2 of the match teaches it: your first shot of a fight cannot miss and hits twice as hard.'],
+      60,[80,'Look for the arrow that came back','Every win with a bow is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99],
+    magic: [
+      [1,'Ready a spell beside any weapon','Pick one spell you know on the Combat page. It casts by itself for runes, whatever you hold.'],
+      10,20,[20,'Sit the examination','Warm up with alchemy or in fights, then work twelve castings in front of the examiners.'],
+      40,60,[80,'Look for the spark that would not go out','Every win with a staff is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99]
   };
   D.buildNoncombatLadders = rewards => {
     const ladders = {};

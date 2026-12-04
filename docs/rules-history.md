@@ -616,3 +616,4 @@ Read HANDOFF.md for current product decisions and architecture before changing t
   "Balanced" so it is not confused with Auto).
 - 4 Dec 2026: seven more legendary finds (Scholarship, Beastmastery, Melee, Ranged, Magic, Athleticism, and one shared by Defence and Health) at Muse's numbers: 1 in 2,000 an action from level 80, guaranteed by 2,500, a visible count, no lead quests. Owner: "Add seven, Muse's numbers".
 - 4 Dec 2026: combat rework step 5: the Duelling circuit, Shooting match and Examination (five ranks each, entry earned by 20 warm-ups, the chance shown, XP and six new abilities as first-win rewards). Owner approved "practice + ranked challenge + new abilities as rewards" in the eight-step plan.
+- 4 Dec 2026: combat rework step 6: Melee, Ranged and Magic show eight milestones (five shared, three decisions of their own) like the non-combat skills; every reward still unlocks at its level (before/after in docs/combat-balance.md).
