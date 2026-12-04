@@ -239,7 +239,7 @@ DQ.journeyNext = (id = S().journey || 'boss') => {
     return step('Complete the project', project.reward + ' Materials are consumed once.', 'projectfinish', id);
   }
   if (id === 'house') {
-    if (S().house.owned) return step('Your cottage is ready', 'Build rooms and furnish your home for lasting bonuses.', 'go', 'house');
+    if (S().house.owned) return step('Your cottage is ready', 'Build rooms and add fittings for lasting bonuses.', 'go', 'house');
     if (DQ.advLvl() < D.HOUSE.adv) return task('Reach Hero ' + D.HOUSE.adv, 'Your cottage opens at Hero ' + D.HOUSE.adv + '. Train skills or complete quests for Hero XP.', 'fish', 'shrimp');
     /* the cottage costs materials as well as coins (build_costs.js, 28 Nov 2026) */
     const hc = DQ.buildCost ? DQ.buildCost('house') : { coins: D.HOUSE.price }, why = DQ.buildReason ? DQ.buildReason(hc) : (S().coins < D.HOUSE.price ? 'x' : '');
@@ -404,7 +404,7 @@ UI.journeyPanel = () => {
   if (DQ.goalDone(goal)) {
     /* the chosen goal is finished: say so, offer the natural next goal and a way to choose another */
     const t = goal === 'boss' ? DQ.goalTarget() : null, nextTown = t && D.TOWNS[D.TOWN[t.town].idx + 1], bq = t && D.QUESTS.find(q => q.obj.some(o => o.ev === 'boss' && o.key === t.id)), claim = bq && DQ.questState(bq) === 'ready';
-    const nb = DQ.regionBoss(), detail = goal === 'boss' ? `${t.name} is defeated.${nextTown ? ` ${nextTown.name} is now open.` : ''}` : goal === 'house' ? 'Your cottage is yours. Rooms and furniture add lasting bonuses.' : goal === 'village' ? 'Every Willowbrook project is complete. Their benefits are permanent.' : `${D.PROJECTS[goal].name} is complete. ${D.PROJECTS[goal].reward}`;
+    const nb = DQ.regionBoss(), detail = goal === 'boss' ? `${t.name} is defeated.${nextTown ? ` ${nextTown.name} is now open.` : ''}` : goal === 'house' ? 'Your cottage is yours. Rooms and fittings add lasting bonuses.' : goal === 'village' ? 'Every Willowbrook project is complete. Their benefits are permanent.' : `${D.PROJECTS[goal].name} is complete. ${D.PROJECTS[goal].reward}`;
     const primary = claim ? `<button class="btn primary" data-do="qclaim" data-a="${bq.id}">Claim ${esc(bq.giver)}’s reward</button>` : goal === 'boss' && nb ? `<button class="btn primary" data-do="destination" data-a="boss">Next goal: defeat ${esc(nb.boss.short || nb.name)}</button>` : '';
     return `<section class="panel journey goal-done"><div class="phead"><div><span class="k">Goal complete</span><h2>${ico('check')} ${esc(label)}</h2></div></div>
       <p class="journey-why">${esc(detail)}</p>

@@ -829,10 +829,28 @@ dated line to the history file.
   hunt, a capture's trust stage and running try); outcomes, lure verdicts and what a capture answer was worth appear
   after the roll, never before.
 - **Building costs materials** (owner, 28 Nov; `js/build_costs.js`, `D.BUILD`): farm plots, pens, the cottage and its
-  rooms take logs, planks and bars matched to tier plus about half their old coins; furniture, workshop ranks, smithy
+  rooms take logs, planks and bars matched to tier plus about half their old coins; fittings, workshop ranks, smithy
   gear, boats and restorations already did. Needs show as named held / required tiles with a source route, a short
   build refuses with one plain sentence, the spend is atomic with rollback on a failed save, and big builds hold to
   confirm like big purchases.
+- **The cottage: Fittings and Decor** (owner, 4 Dec 2026; `js/data2.js` `D.ROOMS`, `js/decor.js`, `tests/decor.cjs`):
+  decorating is two things and the page says which. **Fittings** are the seven rooms' three tiered pieces each, every
+  one a permanent stat bonus, called fittings wherever the player reads about them (never furniture); their coins
+  total 41,100 at tier 1, 140,000 at tier 2 and 650,000 at tier 3 (831,100 in all), and no tier-3 fitting asks for
+  mithril or ember cores. A change to one price keeps the totals. **Decor** is only for looks: no stat, XP or unlock,
+  never an inventory item. Each room has six spots, three on the shelf and three on the floor (`D.DECOR_SLOTS`, one
+  table in room-picture pixels beside the fittings' places `D.DECOR_FIT`; no box touches another), and the catalogue
+  (`D.DECOR_LIST`, 42 pieces, six themed to each room, 250 to 5,000 coins, a name and one dry line each) goes in any
+  spot of any built room. A piece is bought once, spent and saved together or not at all, then placed, moved, swapped
+  and taken down for nothing; a piece stands in at most one spot. Each piece is its own 16 × 16 drawing in the
+  fittings' painter and palette (`A.decorUrl`), no two alike; the room is a 144 × 48 side-on picture
+  (`A.decorRoomUrl`) shown at a whole-number scale (6×, 4× on short or narrow windows; on the Fittings tab 4×, and left
+  out on short windows so the fittings' buttons stay on screen). A spot is a real button with a name ("Shelf, left:
+  Mantel clock") and the scene glow; picking one opens the Decor tab, where visible cards (Empty first, then owned
+  pieces, then the rest with their prices) fill it; the catalogue is the only part that scrolls and the trophy wall
+  waits on the Fittings tab. Saved in `S.decor` ({ owned, rooms: { roomId: [id or null × 6] } }); the save check drops
+  unknown ids and second copies. Nothing in a forecast or simulation. The Home hearth room is a separate picture and
+  takes no decor. A new piece needs its drawing and a line; a new room needs six spots and a room picture.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
 - **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): from the Carpentry page, Carve a
@@ -886,5 +904,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`. HANDOFF.md has the
+`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `decor`. HANDOFF.md has the
 full list.

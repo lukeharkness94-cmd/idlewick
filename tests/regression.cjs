@@ -1009,7 +1009,7 @@ test('the new skills unlock from things you make, and each has a purpose: planks
   assert.equal(q.skillUnlocked('carpentry'),false);S.inv.tool_handsaw=1;S.stats.craft=5;assert.equal(q.skillUnlocked('carpentry'),true,'five crafts and a smithed handsaw open Carpentry');
   assert.equal(q.skillUnlocked('beastmastery'),false);S.inv.wooden_trap=3;for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[12];S.xp.hunting=D.XPF[3];q.fxDirty();assert.equal(q.skillUnlocked('beastmastery'),true,'Hunting 3, three traps and Combat 10 open Beastmastery');
   assert.ok(D.RECIPES.smith_handsaw&&D.RECIPES.smith_handsaw.lvl<=5,'the handsaw is an early smithing recipe');
-  const tiers=D.ROOMS.flatMap(r=>r.furn).flatMap(f=>f.costs.slice(1));assert.ok(tiers.some(c=>Object.keys(c).some(k=>k.startsWith('plank_'))),'furniture upgrades ask for planks');
+  const tiers=D.ROOMS.flatMap(r=>r.furn).flatMap(f=>f.costs.slice(1));assert.ok(tiers.some(c=>Object.keys(c).some(k=>k.startsWith('plank_'))),'fitting upgrades ask for planks');
   S.xp.sailing=D.XPF[40];S.unlocked.sailing=true;const fs=q.extraSpeed('fishing');S.unlocked.sailing=false;assert.ok(fs-q.extraSpeed('fishing')>.1,'sea legs: Sailing 40 makes Fishing 12% faster');
   S.unlocked.beastmastery=true;const town='willowbrook',sig=q.signatureOf(town);
   /* updated 29 Nov 2026: every companion is mythical (owner, 28 Nov); fieldwork never befriends a combat creature */

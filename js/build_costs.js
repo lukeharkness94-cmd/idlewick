@@ -70,7 +70,7 @@ Q.buyHouse = () => { const H = S().house; if (H.owned) return false;
   if (Q.advLvl() < D.HOUSE.adv) return Q.toast(`You can buy a house at Hero level ${D.HOUSE.adv}`, true);
   if (!build(Q.buildCost('house'), () => { H.owned = true; H.rooms = { parlour: true }; })) return false;
   Q.sfx('quest');
-  Q.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a house!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Furnish it for permanent bonuses.`, sound: false, burst: true });
+  Q.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a house!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Its fittings give permanent bonuses; decor is just for looks.`, sound: false, burst: true });
   Q.achDirty = true; Q.emit('house'); return true; };
 Q.buildRoom = id => { const H = S().house, r = D.ROOMS.find(x => x.id === id); if (!r || !H.owned || H.rooms[id]) return false;
   if (!build(Q.buildCost('room', id), () => { H.rooms[id] = true; })) return false;

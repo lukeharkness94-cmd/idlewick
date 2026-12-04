@@ -169,7 +169,7 @@ DQ.buyHouse = () => {
   if (DQ.advLvl() < D.HOUSE.adv) return DQ.toast(`You can buy a house at Hero level ${D.HOUSE.adv}`, true);
   if (S().coins < D.HOUSE.price) return DQ.toast('Not enough coins', true);
   S().coins -= D.HOUSE.price; H.owned = true; H.rooms = { parlour: true }; DQ.sfx('quest');
-  DQ.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a house!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Furnish it for permanent bonuses.`, sound: false, burst: true });
+  DQ.notify({ kind: 'quest', key: 'house', icon: 'house', col: '#d8a64a', title: 'You own a house!', text: `${D.HOUSE.where[0].toUpperCase() + D.HOUSE.where.slice(1)}. Its fittings give permanent bonuses; decor is just for looks.`, sound: false, burst: true });
   DQ.achDirty = true; DQ.emit('house');
 };
 DQ.buildRoom = id => {

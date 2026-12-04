@@ -28,6 +28,10 @@ project by about 8 hours.
 Total coin sinks in the game are about 3.4 million: furniture 1.84M, Scholarship 0.80M, tools 0.43M, farm plots 0.13M,
 rooms 0.09M, pens 0.09M, projects 0.04M, animals 0.03M (plus gear purchases up to 300,000 and worker wages).
 
+Since 4 Dec 2026 the furniture line is the house's fittings at 0.83M (41,100 + 140,000 + 650,000; it was 1.84M), and
+the cottage's decor adds an optional 0.05M of looks-only pieces (42 at 250 to 5,000 coins). The totals above were not
+re-simulated for that change.
+
 ## Reading
 
 - No rebalance is recommended now. Early purchases come quickly (good for a first session) and the long tail of

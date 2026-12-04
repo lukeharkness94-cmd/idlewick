@@ -6,7 +6,7 @@ const S = () => DQ.S;
 /* ---------- What each skill is for ---------- */
 D.SKILL_GUIDE = {
   fishing: ['Catch fish.', ['Cook into healing food', 'Sell for coins'], ['cooking']],
-  woodcutting: ['Chop logs.', ['Bows, staves, shields', 'Furniture and planks'], ['crafting']],
+  woodcutting: ['Chop logs.', ['Bows, staves, shields', 'House fittings and planks'], ['crafting']],
   mining: ['Mine ore and gems.', ['Smelt into bars', 'Gems for jewellery and enchanting'], ['smithing', 'crafting']],
   thieving: ['Pickpocket for coins.', ['Failing costs health', 'Cheaper shops, richer chests'], []],
   farming: ['Grow crops, raise animals.', ['Best food ingredients', 'Grows while you do other things'], ['cooking']],
