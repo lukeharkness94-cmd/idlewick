@@ -250,6 +250,64 @@ SPEC.butts = { lean: 'none', beatMs: 1400, beats: [{ at: .62, sfx: 'bow' }, { at
     else if (c.t >= .74 && c.edgeX != null) g.front.line([c.edgeX - 7, 16], [c.edgeX + 1, 16], ramp('#c8a070'));
     return [p.bx + 14 + (c.t >= .74 ? 0 : 0), 16]; } };
 
+/* ---------- Athleticism's gauntlet (js/athletics_data.js): three courses a standing hero can truthfully work at ---------- */
+const ROPE = '#c8b080', WRAP = ramp('#e8dcc0');
+/* painting in stage coordinates (x from the scene's centre, y up from the ground line) onto a rig layer whose body
+   stands at stage x = bx: the swinging log and the rising weight are drawn per frame with the station's own painter */
+const onStage = (g, bx) => { const P = (x, y) => [x - bx, y + 32]; return {
+  rect(x, y, w, h, r) { g.rect(P(x, y), w, h, r); }, fix(x, y, c) { g.fix(P(x, y), c); }, line(x0, y0, x1, y1, r) { g.line(P(x0, y0), P(x1, y1), r); },
+  fline(x0, y0, x1, y1, c) { g.fline(P(x0, y0), P(x1, y1), c); }, ell(x, y, rx, ry, r) { g.ell(P(x, y), rx, ry, r); }, poly(pts, r) { g.poly(pts.map(([x, y]) => P(x, y)), r); } }; };
+/* what swings on the Pendulum, seen end-on at (x, y) its centre: a straw sack, a pine or oak log, an iron-shod or runed ram */
+const SWING = {
+  sack(s, x, y) { const c = ramp('#d8b860'); s.ell(x, y, 3, 3.2, c); s.rect(x - 1, y - 5, 2, 2, ramp('#a88a40')); s.fix(x - 1, y + 1, '#a88a40'); s.fix(x + 1, y - 1, '#f0dc98'); },
+  pine(s, x, y) { s.ell(x, y, 3, 3, ramp('#b8905a')); s.ell(x, y, 1.9, 1.9, ramp('#e8cc98')); s.fix(x, y, '#a8845a'); },
+  oak(s, x, y) { s.ell(x, y, 3.4, 3.4, ramp('#6a4a2e')); s.ell(x, y, 2.2, 2.2, ramp('#b08a58')); s.fix(x, y, '#6a4a2e'); s.fix(x - 1, y + 1, '#8a6a42'); },
+  twin(s, x, y) { SWING.pine(s, x, y); },
+  ram(s, x, y) { s.ell(x, y, 3.4, 3.4, IRON); s.ell(x, y, 2.2, 2.2, ramp('#6a4a2e')); for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) s.fix(x + a, y + b, '#d8dee4'); },
+  runed(s, x, y) { s.ell(x, y, 3.4, 3.4, ramp('#4a4458')); s.fix(x, y - 2, '#8fc0ff'); s.fix(x, y - 1, '#c8b0ff'); s.fix(x - 1, y, '#8fc0ff'); s.fix(x + 1, y, '#8fc0ff'); s.fix(x, y + 1, '#c8b0ff'); s.fix(x, y + 2, '#8fc0ff'); }
+};
+/* what the Haul lifts, standing on y (its foot) under the pulley at x; each returns the height of its lifting eye */
+const WEIGHT = {
+  sack(s, x, y) { const c = ramp('#c8a868'); s.ell(x, y - 5, 4, 4.6, c); s.rect(x - 1, y - 11, 2, 2, c); s.fix(x - 2, y - 9, '#8a6a42'); s.fix(x + 1, y - 9, '#8a6a42'); s.fix(x - 1, y - 4, '#a88a50'); return 11; },
+  stone(s, x, y) { s.ell(x, y - 4, 4.6, 3.8, STONE); for (const a of [-3, 0, 3]) s.fline(x + a, y - 8, x + a + (a ? Math.sign(a) : 0), y - 1, ROPE); s.fline(x - 4, y - 4, x + 4, y - 4, ROPE); return 9; },
+  mill(s, x, y) { const c = ramp('#9a948c'); s.ell(x, y - 5, 5, 5, c); s.rect(x - 1, y - 6, 2, 2, ramp('#3a3438')); s.fline(x + 1, y - 9, x + 3, y - 6, '#5a5458'); s.fline(x + 3, y - 6, x + 2, y - 3, '#5a5458'); return 11; },
+  anvil(s, x, y) { const m = ramp('#5a5e66', { gl: .7 }); s.rect(x - 4, y - 2, 8, 2, m); s.rect(x - 2, y - 5, 4, 3, m); s.rect(x - 5, y - 8, 9, 3, m); s.poly([[x + 4, y - 8], [x + 8, y - 8], [x + 4, y - 6]], m); s.fix(x - 4, y - 8, m.gl); return 9; },
+  bell(s, x, y) { const b = ramp('#b8863a', { gl: .7 }); s.poly([[x - 2, y - 10], [x + 2, y - 10], [x + 4, y - 3], [x + 5, y - 1], [x - 5, y - 1], [x - 4, y - 3]], b); s.rect(x - 1, y - 12, 2, 2, b); s.fline(x + 1, y - 7, x + 2, y - 2, '#3a2a18'); s.fix(x - 2, y - 8, b.gl); return 12; },
+  runed(s, x, y) { const c = ramp('#4a4458'); s.rect(x - 4, y - 9, 9, 9, c); s.rect(x - 1, y - 11, 3, 2, IRON); for (const [a, b] of [[0, -7], [0, -6], [-1, -5], [1, -5], [0, -4], [0, -3]]) s.fix(x + a, y + b, b % 2 ? '#c8b0ff' : '#8fc0ff'); return 11; }
+};
+/* The Bags (Speed): feet set, guard up; the left jabs straight from the shoulder and snaps back, then the right
+   crosses; the fist lands on the bag's near face at shoulder height. Hands wrapped in cloth. */
+const GUARD = { nx: 15, ny: 16, fx: 14, fy: 17 };
+SPEC.jab = { lean: 'jab', beatMs: 1100, beats: [{ at: .2, sfx: 'jab', fx: 'dust' }, { at: .7, sfx: 'jab', fx: 'dust' }], wipe: [.86, .98], contact: 'edge', station: 'bag', rest: .9,
+  keys: [K(0, GUARD), K(.1, { nx: 14, ny: 16, fx: 14, fy: 17 }, 'io'), K(.2, { nx: 19.4, ny: 16, fx: 14, fy: 17 }, 'in'), K(.25, { nx: 19.4, ny: 16, fx: 14, fy: 17 }, 'hold'), K(.4, GUARD, 'out'),
+    K(.6, { nx: 15, ny: 16, fx: 13, fy: 17 }, 'io'), K(.7, { nx: 15, ny: 16, fx: 20.4, fy: 16 }, 'in'), K(.75, { nx: 15, ny: 16, fx: 20.4, fy: 16 }, 'hold'), K(.9, GUARD, 'out'), K(1, GUARD, 'hold')],
+  draw(p, g, c) { const F = arm(g.back, 'far', [p.fx, p.fy], c.look, 0); g.back.thick(F, F, WRAP);
+    if (!c.wipe) { const N = arm(g.front, 'near', [p.nx, p.ny], c.look, 0); g.front.thick(N, N, WRAP); }
+    return [p.nx + 1, p.ny]; } };
+/* The Pendulum (Dodge): stand under the frame with the guard up; the weight swings through where the head was, so the
+   hero drops under it (and sways back, the body's lean) twice a swing, once each way. One cycle is one full swing. */
+const SWING_MAX = 62, SWING_LEN = 11, SWING_TOP = -44; /* the weight passes just over a standing head (32 px) and clears a ducked one */
+const swingAt = (t, lag = 0) => { const a = rad(SWING_MAX * Math.cos(2 * Math.PI * (t - lag))); return [Math.sin(a) * SWING_LEN, SWING_TOP + Math.cos(a) * SWING_LEN]; };
+SPEC.duck = { lean: 'duck', beatMs: 2400, beats: [{ at: .25, sfx: 'swish' }, { at: .75, sfx: 'swish' }], wipe: null, contact: 'station', station: 'swing', stand: 12, rest: 0,
+  posture: t => (t > .14 && t < .39) || (t > .64 && t < .89) ? 'crouch' : 'stand',
+  keys: [K(0, { nx: 16, ny: 15, fx: 15, fy: 16 }), K(.1, { nx: 16, ny: 15, fx: 15, fy: 16 }, 'hold'), K(.15, { nx: 16, ny: 12, fx: 15, fy: 13 }, 'in'), K(.35, { nx: 16, ny: 12, fx: 15, fy: 13 }, 'hold'), K(.5, { nx: 16, ny: 15, fx: 15, fy: 16 }, 'io'),
+    K(.6, { nx: 16, ny: 15, fx: 15, fy: 16 }, 'hold'), K(.65, { nx: 16, ny: 12, fx: 15, fy: 13 }, 'in'), K(.85, { nx: 16, ny: 12, fx: 15, fy: 13 }, 'hold'), K(1, { nx: 16, ny: 15, fx: 15, fy: 16 }, 'io')],
+  draw(p, g, c) { const dy = A.WORK_POSTURE[c.posture].dy, bx = c.bx == null ? -12 : c.bx, v = SWING[c.course] ? c.course : 'sack', s = onStage(g.front, bx);
+    arm(g.back, 'far', [p.fx, p.fy + dy], c.look, dy); if (!c.wipe) arm(g.front, 'near', [p.nx, p.ny + dy], c.look, dy);
+    for (const lag of v === 'twin' ? [.07, 0] : [0]) { const [x, y] = swingAt(c.t, lag), ox = lag ? 2 : 0; s.fline(ox, SWING_TOP, x + ox, y - 3, ROPE); SWING[v](s, Math.round(x) + ox, Math.round(y)); }
+    return [12, 2 + dy]; } };
+/* The Haul (Recovery): a weight on a rope over a pulley; three pulls hand over hand take it up the gantry, a breath
+   at the top, then it is let down through the hands and lands. */
+const LIFT_X = 3, LIFT_TOP = -42, LIFT_RISE = 22;
+SPEC.lift = { lean: 'pull', beatMs: 2200, beats: [{ at: .1, sfx: 'heave' }, { at: .3, sfx: 'heave' }, { at: .5, sfx: 'heave' }, { at: .9, sfx: 'stake', fx: 'dust' }], wipe: null, contact: 'station', station: 'gantry', stand: 30, rest: 0,
+  keys: [K(0, { ny: 12, fy: 19, h: 0 }), K(.1, { ny: 12, fy: 19, h: 0 }, 'hold'), K(.2, { ny: 19, fy: 12, h: .34 }, 'io'), K(.3, { ny: 19, fy: 12, h: .34 }, 'hold'), K(.4, { ny: 12, fy: 19, h: .67 }, 'io'), K(.5, { ny: 12, fy: 19, h: .67 }, 'hold'),
+    K(.6, { ny: 19, fy: 12, h: 1 }, 'io'), K(.75, { ny: 19, fy: 12, h: 1 }, 'hold'), K(.9, { ny: 15, fy: 17, h: 0 }, 'in'), K(1, { ny: 12, fy: 19, h: 0 }, 'io')],
+  draw(p, g, c) { const bx = c.bx == null ? -30 : c.bx, v = WEIGHT[c.course] ? c.course : 'sack', s = onStage(g.front, bx), N = [17, p.ny], F = [18, p.fy], hi = N[1] < F[1] ? N : F, lo = hi === N ? F : N;
+    const top = [LIFT_X - 3 - bx, LIFT_TOP + 32], foot = -Math.round(p.h * LIFT_RISE), eye = WEIGHT[v](s, LIFT_X, foot);
+    s.fline(LIFT_X, LIFT_TOP, LIFT_X, foot - eye, ROPE);
+    g.front.fline(top, hi, ROPE); g.front.fline(hi, lo, ROPE); g.front.fline(lo, [14, 31], ROPE);
+    arm(g.back, 'far', F, c.look, 0); if (!c.wipe) arm(g.front, 'near', N, c.look, 0); return [LIFT_X - bx, 31]; } };
+
 /* which spec runs an activity */
 const specKey = act => {
   if (!act) return null; const k = act.kind;
@@ -258,6 +316,7 @@ const specKey = act => {
   if (k === 'farm') return 'hoe';
   if (k === 'sail') return 'haul';
   if (k === 'drill') return String(act.id).startsWith('ranged') ? 'butts' : 'pell';
+  if (k === 'course') { const c = D.ATH && D.ATH[String(act.id).split(':')[0]]; return c ? c.spec : null; }
   if (k === 'recipe') { const r = D.RECIPES[act.id]; if (!r) return null;
     if (r.skill === 'smithing') return /^smelt/.test(r.id) ? 'smelt' : 'forge';
     return { cooking: 'cook', crafting: 'stitch', carpentry: 'saw', magic: 'runes', enchanting: 'engrave', herbalism: 'grind', exploration: 'survey' }[r.skill] || null; }
@@ -292,9 +351,10 @@ const contactOf = (spec, ctx) => { const b = (spec.beats || [])[0], t = b ? b.at
 /* ---------- stations: the anvil, trestles, tripod and the rest, drawn at the hero's scale ---------- */
 /* stage coordinates: x from the scene's centre, y up from the ground line (negative is up). The station canvas covers
    x -48..47 and y -56..-1. Each returns where the piece rests (x, y of its bottom centre) and the item's scale. */
-const ST = (spr) => { const T = (x, y) => [x + SW / 2, y + SH]; return {
+const ST = (spr, w = SW, h = SH) => { const T = (x, y) => [x + w / 2, y + h]; return {
   rect(x, y, w, h, r) { const [a, b] = T(x, y); spr.rect(a, b, w, h, r); }, fix(x, y, c) { const [a, b] = T(x, y); spr.fix(a, b, c); },
   line(x0, y0, x1, y1, r) { const [a, b] = T(x0, y0), [c, d] = T(x1, y1); spr.line(a, b, c, d, r); }, ell(x, y, rx, ry, r) { const [a, b] = T(x, y); spr.ell(a, b, rx, ry, r); },
+  fline(x0, y0, x1, y1, col) { const [a, b] = T(x0, y0), [c, d] = T(x1, y1); spr.line(a, b, c, d, null, col); },
   poly(pts, r) { spr.poly(pts.map(([x, y]) => T(x, y)), r); } }; };
 const STATION = {
   /* anvil on a stump: the face at the hero's hanging knuckles (8 px up), 12 px (64 cm) long, horn away from the smith */
@@ -326,6 +386,29 @@ const STATION = {
     if (v === 'iron') for (const y of [-26, -18, -10]) s.rect(-3, y, 6, 1, IRON);
     if (v === 'runed') for (const y of [-24, -16]) { s.fix(-1, y, '#8fc0ff'); s.fix(0, y + 1, '#c8b0ff'); }
     return null; },
+  /* The Bags: a gallows post and beam with the bag hung at shoulder height; flour sack, sand bag, leather, two bags,
+     chain-bound or runed by the station (c.course) */
+  bag(s, c) { const v = c.course || 'flour', w = ramp('#7a5236'), wl = ramp('#9b7a4e');
+    s.rect(12, -40, 3, 40, w); s.rect(-4, -42, 20, 2, wl); s.line(12, -34, 7, -40, w); s.rect(10, -1, 7, 1, ramp('#6a4a30'));
+    const hang = (x, top, r, rx, ry, chain) => { for (let y = -40; y < top; y++) chain ? s.fix(x, y, y % 2 ? '#9aa3ad' : '#5a6068') : s.fix(x, y, '#c8b080'); s.ell(x, top + ry, rx, ry, r); };
+    if (v === 'flour') { const r = ramp('#e8dcc0'); hang(0, -24, r, 3.6, 7); s.rect(-1, -25, 2, 2, ramp('#a89878')); s.rect(-2, -15, 3, 3, ramp('#c8b898')); for (const [x, y] of [[-3, -6], [2, -5], [0, -4]]) s.fix(x, y, '#f4ecd8'); }
+    else if (v === 'sand') { const r = ramp('#c8a868'); hang(0, -24, r, 3.8, 7.4); for (let y = -22; y < -10; y += 2) s.fix(0, y, '#8a6a42'); s.rect(-2, -25, 4, 1, ramp('#8a6a42')); }
+    else if (v === 'leather') { const r = ramp('#8a5a36'); hang(0, -25, r, 3.8, 8); for (const y of [-22, -12]) s.rect(-3, y, 7, 1, ramp('#4a3020')); s.fix(-2, -18, '#b88a5a'); }
+    else if (v === 'twin') { hang(8, -26, ramp('#a8845a'), 3, 6); s.rect(6, -21, 5, 1, ramp('#5a4028')); hang(0, -24, ramp('#8a5a36'), 3.6, 7.4); s.rect(-3, -18, 7, 1, ramp('#4a3020')); }
+    else if (v === 'chain') { const r = ramp('#5a4034'); hang(0, -25, r, 3.8, 8, true); for (const y of [-23, -18, -13]) for (let x = -3; x <= 3; x++) s.fix(x, y, x % 2 ? '#b8c2cc' : '#6a7078'); }
+    else { const r = ramp('#4a4458'); hang(0, -25, r, 3.8, 8); for (const [x, y] of [[0, -21], [0, -20], [-1, -19], [1, -19], [0, -18], [0, -17], [-1, -15], [1, -15], [0, -14]]) s.fix(x, y, (x + y) % 2 ? '#c8b0ff' : '#8fc0ff'); }
+    return null; },
+  /* The Pendulum's frame: two posts and a beam to hang the weight from; the weight itself swings (SPEC.duck draws it) */
+  swing(s, c) { const w = ramp('#7a5236'), wl = ramp('#9b7a4e'), v = c.course || 'sack';
+    for (const x of [-25, 23]) { s.rect(x, -44, 3, 44, w); s.rect(x - 2, -1, 7, 1, ramp('#6a4a30')); } s.rect(-27, -46, 55, 2, wl); s.line(-22, -38, -17, -44, w); s.line(22, -38, 17, -44, w);
+    if (v === 'ram' || v === 'runed') for (const x of [-25, 23]) { s.rect(x, -34, 3, 1, IRON); s.rect(x, -16, 3, 1, IRON); }
+    s.rect(-1, -44, v === 'twin' ? 5 : 3, 1, IRON); return null; },
+  /* The Haul's gantry: a post, a beam and a pulley; the weight hangs under the pulley (SPEC.lift draws it rising) */
+  gantry(s, c) { const w = ramp('#7a5236'), wl = ramp('#9b7a4e');
+    s.rect(14, -44, 3, 44, w); s.rect(-4, -46, 22, 2, wl); s.line(14, -36, 8, -44, w); s.rect(11, -1, 9, 1, ramp('#6a4a30'));
+    s.ell(1, -42, 2.2, 2.2, IRON); s.fix(1, -42, '#3a3a42'); s.rect(1, -44, 1, 1, IRON);
+    if (c.course === 'bell' || c.course === 'runed' || c.course === 'anvil') { s.rect(14, -28, 3, 1, IRON); s.rect(14, -12, 3, 1, IRON); }
+    return null; },
   /* a hay-bale butt with its painted face */
   butt(s) { const h = ramp('#d8b860'); s.rect(-5, -12, 10, 12, h); s.rect(-5, -24, 10, 12, h); s.line(-5, -12, 4, -12, ramp('#a88a40'));
     s.ell(-1, -16, 3.5, 3.5, ramp('#f0e6cc')); s.ell(-1, -16, 2, 2, ramp('#c8483c')); s.fix(-1, -16, '#f0d060'); return null; }
@@ -355,6 +438,7 @@ const ctxFor = (spec, act) => {
   if (spec.id === 'pell') { const t = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : 'sword';
     c.weaponType = t; c.metal = ramp(w && w.col || '#cdd5dc', { gl: .75 }); c.shield = eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null; c.drill = String(act.id).split(':')[1]; c.key += '|' + t + (w ? w.col : '') + (c.shield || ''); }
   if (spec.id === 'butts') { c.bowLen = w && /long|yew|magic/.test(w.id) ? 30 : 24; c.bowCol = w && w.col; c.drill = String(act.id).split(':')[1]; c.key += '|' + c.bowLen + (c.bowCol || ''); }
+  if (spec.id === 'jab' || spec.id === 'duck' || spec.id === 'lift') { const row = D.ATH_STATIONS && D.ATH_STATIONS[act.id]; c.course = row ? row.v : null; c.key += '|' + c.course; }
   if (spec.id === 'alch') { c.orb = ramp(w && w.style === 'magic' && w.id === 'witch_staff' ? '#b79cff' : '#8fc0ff'); }
   if (spec.id === 'wood' || spec.id === 'mine') c.key += '|' + c.metal.base;
   return c;
@@ -374,7 +458,7 @@ const mount = (stage, act, spec) => {
   /* the station, centred where the target was, and the piece on it */
   const tgt = sc.querySelector('.scene-target');
   sc.querySelectorAll('.work-station,.work-fx').forEach(e => e.remove());
-  if (spec.station) { const st = stationCanvas(spec.station, { anvil: ctx.anvil, drill: ctx.drill });
+  if (spec.station) { const st = stationCanvas(spec.station, { anvil: ctx.anvil, drill: ctx.drill, course: ctx.course });
     const cv = canvasEl('work-station', SW, SH, { left: `calc(50% - ${SW / 2 * PX}px)`, bottom: ground + 'px', width: SW * PX + 'px', height: SH * PX + 'px' }); cv.getContext('2d').drawImage(st.canvas, 0, 0); sc.appendChild(cv); rig.station = st;
     if (tgt) { if (!st.info) tgt.classList.add('rig-hidden'); else { tgt.classList.add('on-station'); const img = tgt.querySelector('img'), r = D.RECIPES[sc.dataset.task], k = st.info.k || pieceScale(r ? Object.keys(r.out)[0] : null);
       tgt.style.left = `calc(50% + ${st.info.x * PX}px)`; tgt.style.bottom = (ground - st.info.y * PX) + 'px';
@@ -388,7 +472,8 @@ const place = rig => {
   const { spec, ctx, sc, worker } = rig, tgt = sc.querySelector('.scene-target'), img = tgt && tgt.querySelector('img');
   let bx = -(spec.stand || 30), edgeX = null;
   if (spec.id === 'fish') ctx.float = [-bx - 2, 19]; /* the float sits over the fish, out in the water */
-  if (spec.id === 'haul') ctx.mast = [-bx + 16, -40]; /* the halyard runs up to the boat's masthead (towns.js ship at the quay) */
+  if (spec.id === 'haul') ctx.mast = [-bx + 16, -40];
+  if (spec.id === 'duck' || spec.id === 'lift') ctx.bx = bx; /* the swinging weight and the rising one are drawn in stage coordinates */ /* the halyard runs up to the boat's masthead (towns.js ship at the quay) */
   const contact = contactOf(spec, ctx);
   if (spec.contact === 'edge') {
     let al = null, k = PX, left = 0;
@@ -441,6 +526,11 @@ const toolLength = name => { const g = layer(Spr(RW, RH)); TOOL[name](g, [0, 0],
 Q.workRig = {
   TOOLS: Object.keys(TOOL), toolLength, STATIONS: Object.keys(STATION),
   SPEC, FRAMES, RW, RH, OX, OY, PX, specFor, specKey, poseAt, drawFrame, contactOf, pieceScale, stationCanvas,
+  /* a course station whole and at rest, in stage coordinates on any painter (the cards' pictures, js/athletics.js) */
+  /* where a 32 x 32 close-up of the thing itself sits (the cards): [centre x, top y] in stage coordinates */
+  courseCrop: spec => spec === 'jab' ? [1, -40] : spec === 'duck' ? [0, -47] : [4, -31],
+  coursePaint(spr, spec, v, w, h) { const s = ST(spr, w, h); STATION[SPEC[spec].station](s, { course: v }); if (spec === 'duck') { for (const ox of v === 'twin' ? [2, 0] : [0]) { s.fline(ox, SWING_TOP, ox, SWING_TOP + SWING_LEN - 3, ROPE); SWING[v](s, ox, SWING_TOP + SWING_LEN); } }
+    if (spec === 'lift') { const eye = WEIGHT[v](s, LIFT_X, 0); s.fline(LIFT_X, LIFT_TOP, LIFT_X, -eye, ROPE); s.fline(LIFT_X - 3, LIFT_TOP, -12, -1, ROPE); } },
   mount, show, burst, heat, ctxFor, calm, frameOf,
   /* the drawing kit, for the fight stage (js/combat_motion.js): the same arms, tools and bow at the same scale */
   kit: { layer, arm, TOOL, bowDraw, at, lookFor, darker, ARM, PAL, IRON, STEEL, WOOD, LEATHER },

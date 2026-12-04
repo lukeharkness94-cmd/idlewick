@@ -540,10 +540,11 @@ D.unifyGear = () => { for (const it of Object.values(D.ITEMS)) { if (!it || !it.
 DQ.pstats = () => {
   const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, A = DQ.attackLvl();
   const stance = sty[st], defStance = false;
-  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
+  /* Athleticism (js/athletics.js): Dodge raises the roll enemies must beat, Speed the hero's own accuracy roll */
+  const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def) * (DQ.athMult ? DQ.athMult('dodge') : 1);
   const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
   let acc = e * (64 + b.atk), max = A + b.str + (stance === 'aggressive' ? 1 : 0);
-  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc;
+  const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc; if (DQ.athMult) acc *= DQ.athMult('speed');
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
   return { style: st, acc, max, maxRaw: raw, base: A, gear: b.str, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
@@ -609,12 +610,14 @@ function autoEat() {
   DQ.eat(fit, true);
 }
 function die() {
-  if (!DQ.forecasting) S().recoveryLeft = 5 * 60000;
-  DQ.stopAct(true, 'Defeated in combat. Resting at the hearth for five minutes.');
+  /* the rest after a defeat: five minutes, shortened by Athleticism's Recovery (js/athletics.js) */
+  const rest = DQ.defeatRest ? DQ.defeatRest() : 5 * 60000, restWords = rest === 5 * 60000 ? 'five minutes' : DQ.restWords ? DQ.restWords(rest) : 'a while';
+  if (!DQ.forecasting) S().recoveryLeft = rest;
+  DQ.stopAct(true, `Defeated in combat. Resting at the hearth for ${restWords}.`);
   S().hp = DQ.forecasting ? DQ.maxHp() : 0; S().stats.deaths++; DQ.achDirty = true;
-  if (!DQ.sim.on) { DQ.log('You were defeated. Rest at the hearth for five minutes.', 'bad'); DQ.sfx('death'); }
+  if (!DQ.sim.on) { DQ.log(`You were defeated. Rest at the hearth for ${restWords}.`, 'bad'); DQ.sfx('death'); }
   else DQ.sim.died = true;
-  DQ.notify({ kind: 'death', key: 'death', icon: 'skull', col: '#e2574c', title: 'You were defeated', text: `Rest for five minutes at the hearth.${(S().queue || []).length ? ' Your queue resumes when you recover.' : ''}`, sound: false, ttl: 10000 });
+  DQ.notify({ kind: 'death', key: 'death', icon: 'skull', col: '#e2574c', title: 'You were defeated', text: `Rest for ${restWords} at the hearth.${(S().queue || []).length ? ' Your queue resumes when you recover.' : ''}`, sound: false, ttl: 10000 });
 }
 DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side, text, kind, delay); };
 

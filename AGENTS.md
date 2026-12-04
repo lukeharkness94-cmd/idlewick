@@ -373,7 +373,7 @@ dated line to the history file.
   something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. Phones
   use the same five in the bottom bar and a header of portrait, coins and bell. The 212px left rail holds the Now card (current task, Stop/Retreat, "then …" for the
   queue), a Combat group (overall level, then Melee, Ranged, Magic) and every other skill. Rail rows
-  share the window height (`UI.fitDock`, 34–64 page px) and show icon, name, level or lock and one bar; rail order is
+  share the window height (`UI.fitDock`, 32–64 page px) and show icon, name, level or lock and one bar; rail order is
   stable (fresh-hero activities first). Never shrink text or icons to fit. Phones keep the bottom bar.
 - **Nothing you act on scrolls away.** Desktop pages lock to the window: activity pages scroll only their list of
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels
@@ -564,6 +564,17 @@ dated line to the history file.
   affordable spell that does most against what the hero knows of the creature (`DQ.autoBoard`); a choice made by hand
   turns it off, the sheet turns it back on. Auto alone must clear every boss at its gate at least as well as the plain
   hero (`AUTO=1 node scripts/sim-bosses.cjs`). A slotted ability's tile says when it acts ("Every 4th attack").
+- **Athleticism** (owner, 4 Dec 2026: "athleticism should be its own skill with the gauntlet ... builds speed, dodge,
+  recovery"; `js/athletics_data.js`, `js/athletics.js`, `tests/athletics.cjs`): a rail skill of its own, opened at
+  Combat 5, never part of Combat level. The gauntlet is three courses, each training one stat: the Bags build Speed
+  (chance to hit +0.15% a level, `DQ.pstats` accuracy), the Pendulum builds Dodge (enemies miss more, +0.15% a level on
+  the defence roll) and the Haul builds Recovery (the five-minute rest after a defeat 0.8% shorter a level,
+  `DQ.defeatRest`). Each course has six stations at Athleticism 1, 15, 30, 45, 60 and 80 (`D.ATH`, kind `course`),
+  each with its own name, line and drawing; a lap pays Athleticism XP and the same into its stat (`S.ath.xp`, levelled
+  on `D.XPF`), and from Athleticism 5 a tenth more into the lowest stat. Each lap rolls a time around the station's par
+  (quicker with the stat) and the best per station is kept (`S.ath.best`) and shown on its card. The stats reach the
+  game only through `DQ.athMult` and `DQ.defeatRest`; a new stat effect needs the boss sims re-run. A new station needs
+  a variant in the work rig's painters (`STATION`, `SWING`, `WEIGHT`) and a row in `D.ATH`.
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two

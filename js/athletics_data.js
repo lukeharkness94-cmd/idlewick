@@ -1,0 +1,62 @@
+/* Idlewick: Athleticism, data (combat rework step 4 of 8; owner, 4 Dec 2026: "athleticism should be its own skill with
+   the gauntlet suggested. Increasing different areas in the gauntlet builds speed, dodge, recovery. Speed increases
+   your chance of hitting, dodge increases your chance of attacks missing you and recovery increases your speed after
+   defeat"). Behaviour, the page and the saved state are in js/athletics.js; the stations are drawn in js/work_rig.js.
+
+   One skill in the rail's skill list, outside Combat level (DQ.combatLvl never reads it). It opens at Combat 5, by
+   level, never by a quest. The gauntlet is three courses, each training one stat of its own, each with six stations
+   opened by Athleticism 1, 15, 30, 45, 60 and 80. A lap is an ordinary repeating task (kind 'course', id
+   '<course>:<level>'), Woodcutting's XP curve at double length. */
+(() => {
+const DQ = window.DQ, D = DQ.data;
+const s = { id: 'athletics', name: 'Athleticism', col: '#e0703a', group: 'training', page: 'athletics', actionReq: { combat: 5 }, blurb: 'Run the gauntlet: the Bags for Speed, the Pendulum for Dodge, the Haul for Recovery.' };
+D.SKILLS.push(s); D.SK[s.id] = s;
+if (DQ.ICONS && !('athletics' in DQ.ICONS)) DQ.ICONS.athletics = 'M4 12h16';
+
+/* each station: [level, XP a lap, lap ms] shared by the three courses (Woodcutting's levels and XP, twice the time) */
+D.ATH_TIERS = [[1, 36, 4400], [15, 76, 4800], [30, 136, 5200], [45, 200, 5600], [60, 350, 6400], [80, 550, 7400]];
+/* a course: the stat it trains, what the stat does, its work spec (js/work_rig.js) and its six stations
+   [variant, name, par time in seconds, description] */
+D.ATH = {
+  speed: { id: 'speed', name: 'The Bags', stat: 'Speed', spec: 'jab', verb: 'Punching', gives: 'Chance to hit', col: '#e0703a',
+    text: 'Quick fists on a hanging bag. Builds Speed: your chance to hit.',
+    rows: [
+      ['flour', 'Flour sack', 42, 'An old flour sack on a rope. It leaks a little every time you hit it.'],
+      ['sand', 'Sand bag', 46, 'Canvas packed with river sand. It hits your wrists back.'],
+      ['leather', 'Leather bag', 50, 'Stitched cowhide, stuffed tight. Swings home faster than you would like.'],
+      ['twin', 'Twin bags', 55, 'Two bags on one beam. One of them is always behind your hands.'],
+      ['chain', 'Chain bag', 61, 'Iron links under the leather. Your knuckles will have opinions.'],
+      ['runed', 'Runed bag', 68, 'Somebody cut a rune into it. Now it leans out of the way.']] },
+  dodge: { id: 'dodge', name: 'The Pendulum', stat: 'Dodge', spec: 'duck', verb: 'Ducking', gives: 'Enemies miss more', col: '#5aa0c8',
+    text: 'Guard up, then down and back under a swinging weight. Builds Dodge: enemies miss you more.',
+    rows: [
+      ['sack', 'Straw sack', 45, 'A sack of straw on a long rope. Mostly it tickles.'],
+      ['pine', 'Pine log', 49, 'A peeled pine log on two ropes. Slow, polite and still a log.'],
+      ['oak', 'Oak log', 54, 'Heavier, lower and in no hurry to stop.'],
+      ['twin', 'Twin logs', 59, 'Two logs out of step. Duck one and you meet the other.'],
+      ['ram', 'Iron-shod ram', 65, 'An oak beam with an iron cap. Borrowed from a siege and never returned.'],
+      ['runed', 'Runed ram', 72, 'The rune on its nose changes its mind halfway through the swing.']] },
+  recovery: { id: 'recovery', name: 'The Haul', stat: 'Recovery', spec: 'lift', verb: 'Hauling', gives: 'Rest after a defeat', col: '#8fb04a',
+    text: 'A weight on a rope, up the gantry hand over hand. Builds Recovery: a shorter rest after a defeat.',
+    rows: [
+      ['sack', 'Grain sack', 48, 'A sack of barley on a rope and pulley. The miller wants it back.'],
+      ['stone', 'River stone', 53, 'A boulder in a rope net. Up it goes, and down it comes if you let it.'],
+      ['mill', 'Millstone', 58, 'Cracked, so the mill gave it away. It still weighs what it weighed.'],
+      ['anvil', 'Old anvil', 64, 'Nobody remembers carrying it here. Nobody offers to carry it back.'],
+      ['bell', 'Cracked bell', 71, 'A bell with no clapper. Haul it quietly, at least.'],
+      ['runed', 'Runed block', 79, 'A block of rune-stone that gets heavier the higher it goes.']] }
+};
+D.ATH_ORDER = ['speed', 'dodge', 'recovery'];
+D.ATH_STATIONS = {};
+for (const c of D.ATH_ORDER) { const C = D.ATH[c];
+  C.rows = C.rows.map(([v, name, par, text], i) => { const [lvl, xp, t] = D.ATH_TIERS[i], row = { id: c + ':' + lvl, course: c, v, name, par, text, lvl, xp, t, tier: i }; D.ATH_STATIONS[row.id] = row; return row; }); }
+/* what each stat level gives (js/athletics.js applies them, one place each in js/engine.js) */
+D.ATH_FX = { speed: .0015, dodge: .0015, recovery: .008 };
+/* cross-training (Athleticism 5): a tenth of a lap's XP also goes to your lowest stat */
+D.ATH_CROSS = { lvl: 5, share: .1 };
+
+/* ---------- unlocks announced on level-up ---------- */
+const unl = (l, name) => { if (l <= 1) return; const u = D.UNL.athletics = D.UNL.athletics || {}; (u[l] = u[l] || []).push(name); };
+unl(D.ATH_CROSS.lvl, 'Cross-training (A tenth of each lap’s XP also goes to your lowest stat)');
+for (const c of D.ATH_ORDER) for (const r of D.ATH[c].rows) unl(r.lvl, `${D.ATH[c].name}: ${r.name}`);
+})();

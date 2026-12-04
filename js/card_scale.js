@@ -15,7 +15,9 @@ const Q = window.DQ, UI = Q.ui;
 const SIZE = {
   wood: { flax: 1, hazel: 1, elder: 1, _: 2, w: 32, h: 48 },
   fish: { pike: 2, catfish: 2, monkfish: 2, anglerfish: 2, tuna: 2, swordfish: 2, shark: 2, basaltjaw: 2, stormray: 2, bogray: 2, voideel: 2, skyfin: 2, _: 1, w: 64, h: 64 },
-  mine: { _: 2, w: 32, h: 32 }, thieve: { _: 2, w: 32, h: 32 } };
+  mine: { _: 2, w: 32, h: 32 }, thieve: { _: 2, w: 32, h: 32 },
+  /* Athleticism's stations: a 32 px close-up of the bag, log or weight at the hero's own 3x */
+  course: { _: 3, w: 32, h: 32 } };
 Q.cardScale = (kind, id) => { const t = SIZE[kind]; return t ? (t[id] || t._) : 0; };
 const apply = () => { document.querySelectorAll('#view .activity-choices .illustrated-card[data-a]').forEach(card => { const kind = card.dataset.a, t = SIZE[kind]; if (!t || card.dataset.scaled) return;
   const img = card.querySelector('.choice-art img'); if (!img) return; const k = Q.cardScale(kind, card.dataset.b);

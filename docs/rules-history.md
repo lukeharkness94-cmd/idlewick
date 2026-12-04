@@ -614,3 +614,9 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 4 Dec 2026: combat rework, step 3. The board: a spell slot beside any weapon, the fight pace and Auto, replacing the
   Combat tactics button and pop-up (its three presets live on the board as how abilities are used; "Automatic" is now
   "Balanced" so it is not confused with Auto).
+- 4 Dec 2026: combat rework, step 4. Athleticism is a skill of its own with a three-course gauntlet (owner: "athleticism
+  should be its own skill with the gauntlet suggested. Increasing different areas in the gauntlet builds speed, dodge,
+  recovery. Speed increases your chance of hitting, dodge increases your chance of attacks missing you and recovery
+  increases your speed after defeat. Feel free to build this out"). The rest after a defeat was always five minutes.
+- 4 Dec 2026: the rail's rows share the window height between 32 and 64 page px (was 34 to 64). Athleticism is the
+  seventeenth row, and seventeen rows of 34 ran 20 px past a 1280 x 720 window; text and icons keep their size.

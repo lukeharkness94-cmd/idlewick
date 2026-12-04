@@ -154,6 +154,20 @@ const MARK = {
     strike(A) { if ((ses.cuts || []).length < 8) (ses.cuts = ses.cuts || []).push(A.C[1] + rand(-5, 3) | 0); const d = ses.drill || 'straw';
       addBit({ x: A.X0 + rand(-8, 8), y: A.B - rand(0, 1), c: d === 'straw' ? pick(['#d8b860', '#a88a40']) : d === 'iron' ? pick(['#5a5a62', '#3a3a42']) : d === 'runed' ? pick(['#8fc0ff', '#c8b0ff']) : pick(['#c8a068', '#7a5236']) }, 24); },
     draw(g, A) { for (const b of ses.bits) g.p(b.c, b.x, b.y); for (const y of ses.cuts || []) { g.p('#3a2414', A.X0 - 2, y, 2, 1); g.p('#e8d4a8', A.X0 - 2, y + 1, 1, 1); } } },
+  /* The Bags: what the bag is stuffed with drifts down under it, and the sand scuffs where the feet turn */
+  jab: { cap: 0,
+    strike(A) { const v = ses.course || 'flour', c = v === 'flour' ? ['#f4ecd8', '#e8dcc0'] : v === 'sand' || v === 'twin' ? ['#d8c090', '#b89860'] : v === 'runed' ? ['#8fc0ff', '#c8b0ff'] : v === 'chain' ? ['#9aa3ad', '#6a5a4a'] : ['#b88a5a', '#8a5a36'];
+      addBit({ x: A.C[0] + rand(0, 6), y: A.B - rand(0, 1), c: pick(c) }, 26); if (ses.bits.length % 4 === 0) addBit({ x: A.C[0] - rand(6, 14), y: A.B + 1, c: '#a08a60', w: 2 }, 26); },
+    draw(g) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1); } },
+  /* The Pendulum: the sand is scuffed where the feet plant for each duck */
+  duck: { cap: 0,
+    strike(A) { addBit({ x: A.X0 + rand(-9, 7), y: A.B + rand(0, 1), c: pick(['#a08a60', '#8a7650']), w: 2 }, 22); },
+    draw(g) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1); } },
+  /* The Haul: the weight dents the sand where it lands, and each lap is a chalk mark on the post, five to a gate */
+  lift: { cap: 10,
+    strike(A, b) { if (!b || b.sfx !== 'stake') return; addBit({ x: A.X0 + rand(-3, 8), y: A.B + rand(0, 1), c: pick(['#a08a60', '#8a7650']), w: 2 }, 18); },
+    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1);
+      items.forEach((it, i) => g.p('#f4ecd8', A.X0 + 14, A.B - 8 - i * 3, i % 5 === 4 ? 3 : 2, 1)); } },
   butts: { cap: 0,
     strike(A, b) { if (b && b.sfx !== 'stake') return; const a = ses.arrows = ses.arrows || []; if (a.length < 8) a.push([rand(-4, 3) | 0, rand(-4, 4) | 0]); },
     draw(g, A) { for (const [dx, dy] of ses.arrows || []) { const x = A.X0 - 1 + dx, y = A.B + 1 - 16 + dy; g.p('#c8a070', x - 5, y, 5, 1); g.p('#e8e0d0', x - 6, y - 1, 2, 1); g.p('#c8483c', x - 6, y + 1, 2, 1); } } }
@@ -165,13 +179,13 @@ const cool = (it, now) => { if (still() || !it.t) return it.col; const k = clamp
 /* ---------- the place: indoor or out, and where its lantern hangs ---------- */
 const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(/skill-([\w-]+)/) || [])[1] || '';
   const dk = kind === 'hunt' || kind === 'capture' ? 'train' : kind;
-  const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm'].includes(dk);
+  const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm', 'course'].includes(dk);
   const magic = kind === 'alch' || key === 'magic' || key === 'enchanting';
   /* the workshop facade's windows (towns.js facade at x -4, top 20): glass 9 x 9 */
   const windows = out ? [] : [[18, 32], magic ? [92, 28] : [206, 32]];
   /* a lantern on a fence post, the mine's own lamp, the mooring post, the quay bollard, a wall bracket, a stake by the trap line: [x, y, the top of what holds it, already painted] */
-  const LAMP = { wood: [163, 63, 66], mine: [151, 66, 0, true], fish: [151, 77, 80], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0] };
-  const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50 };
+  const LAMP = { wood: [163, 63, 66], mine: [151, 66, 0, true], fish: [151, 77, 80], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0], course: [64, 59, 62] };
+  const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50, course: 48 };
   return { kind, dk, key, out, magic, windows, lamp: LAMP[dk], sky: SKY[dk] || 0 }; };
 
 /* ---------- small life: one or two creatures or effects per workplace ---------- */
@@ -322,6 +336,7 @@ const lifeFor = (spec, P) => { const id = spec.id;
   if (id === 'runes' || id === 'engrave' || id === 'alch') return [LIFE.motes()];
   if (id === 'grind') return [LIFE.candle(131, 87), LIFE.moth(131, 87), LIFE.bee([136, 66, 176, 84])];
   if (id === 'survey') return [LIFE.butterfly([136, 64, 186, 86], true), LIFE.birds(46)];
+  if (id === 'jab' || id === 'duck' || id === 'lift') return [LIFE.pigeon(150, 180, 97), LIFE.birds(44)];
   if (id === 'pell' || id === 'butts') return [LIFE.hopper(146, 190, 96, '#2a2a34', '#3a3a48')];
   return []; };
 
@@ -448,6 +463,7 @@ const loop = (dt, now) => {
   const r = R().live; if (!r || !r.sc || !r.sc.isConnected) { L = null; idle(now); return; }
   const s = session(); if (!s) return;
   if (r.spec.id === 'pell' && !s.drill) s.drill = r.ctx && r.ctx.drill;
+  if (r.spec.id === 'jab' && !s.course) s.course = r.ctx && r.ctx.course;
   if (!L || L.r !== r || r.sc._ws !== L) { mount(r); measure(L, now); }
   if (now - L.measured > 2000) measure(L, now);
   const calm = still(); L.still = calm;

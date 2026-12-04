@@ -1675,3 +1675,17 @@ Auto (`settings.boardAuto`, default on; `DQ.autoBoard` runs inside `startAct`, s
 tactics pop-up is the board sheet. Next: step 4, Athleticism (rail skill, three-course gauntlet: speed, dodge,
 recovery; best times; outside Combat level).
 
+## Combat rework, step 4 of 8 (4 December)
+
+Athleticism (`js/athletics_data.js`, `js/athletics.js`): a rail skill opened at Combat 5, outside Combat level. Three
+courses of six stations (Athleticism 1, 15, 30, 45, 60, 80; activity kind `course`, ids like `speed:1`): the Bags
+(`SPEC.jab`) build Speed, the Pendulum (`SPEC.duck`) builds Dodge, the Haul (`SPEC.lift`) builds Recovery. Saved state
+is `S.ath = { xp: { speed, dodge, recovery }, best: {} }`; each stat is a level of its tally on the skills' curve. Speed
+multiplies accuracy and Dodge the defence roll by 1 + 0.0015 a level above 1 (`DQ.athMult`, two lines in `DQ.pstats`);
+Recovery takes 0.8% a level off the rest after a defeat (`DQ.defeatRest`, read in `die()`), so Recovery 99 rests 65
+seconds. Laps roll a time around the station's par with the game's dice, never in a forecast; the best is kept per
+station. Cross-training at Athleticism 5 sends a tenth of each lap to the lowest stat. Perks every five levels (Light
+feet, Deep lungs), ten depth steps (all things the gauntlet already opens), an eight-milestone ladder, a field-guide
+page per course, a workshop rank (Lap slate), a yard district and its work-scene marks and life. No mastery guild yet.
+The boss sims do not load Athleticism, so a plain hero is unchanged; a hero who has trained Speed and Dodge is stronger
+than the sims assume (about +15% accuracy and defence roll at 99 each). `tests/athletics.cjs`. Next: step 5.

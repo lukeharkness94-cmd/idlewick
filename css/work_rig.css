@@ -32,6 +32,8 @@
 .activity-scene.rigged .scene-worker.lean-cast{animation-name:lean-cast}
 .activity-scene.rigged .scene-worker.lean-sidle{animation-name:lean-sidle}
 .activity-scene.rigged .scene-worker.lean-pull{animation-name:lean-pull}
+.activity-scene.rigged .scene-worker.lean-jab{animation-name:lean-jab}
+.activity-scene.rigged .scene-worker.lean-duck{animation-name:lean-duck}
 /* axe, pick, sword: rise into the backswing, drop the weight through the strike, settle */
 @keyframes lean-chop{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}28%{transform:translate(-3px,0);animation-timing-function:ease-in}40%{transform:translate(3px,0);animation-timing-function:ease-out}55%{transform:translate(1px,0)}}
 @keyframes lean-hammer{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}26%{transform:translate(-1px,0);animation-timing-function:ease-in}40%{transform:translate(1px,0);animation-timing-function:ease-out}55%{transform:translate(0,0)}}
@@ -43,6 +45,9 @@
 @keyframes lean-cast{0%,100%{transform:translate(0,0);animation-timing-function:ease-out}12%{transform:translate(-3px,0);animation-timing-function:ease-in}22%{transform:translate(3px,0);animation-timing-function:ease-out}34%,76%{transform:translate(0,0);animation-timing-function:ease-in}80%{transform:translate(-2px,0);animation-timing-function:ease-out}}
 @keyframes lean-sidle{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}30%,62%{transform:translate(3px,0);animation-timing-function:ease-in-out}}
 @keyframes lean-pull{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}50%{transform:translate(-2px,0);animation-timing-function:ease-in-out}}
+/* Athleticism's gauntlet: the weight goes into each punch and comes back to the guard; under the pendulum the body sways back as it drops */
+@keyframes lean-jab{0%,100%{transform:translate(0,0);animation-timing-function:ease-in-out}10%{transform:translate(-1px,0);animation-timing-function:ease-in}20%{transform:translate(3px,0);animation-timing-function:ease-out}40%{transform:translate(0,0);animation-timing-function:ease-in-out}60%{transform:translate(-1px,0);animation-timing-function:ease-in}70%{transform:translate(3px,0);animation-timing-function:ease-out}90%{transform:translate(0,0)}}
+@keyframes lean-duck{0%,10%,50%,60%,100%{transform:translate(0,0);animation-timing-function:ease-in}15%,35%,65%,85%{transform:translate(-3px,0);animation-timing-function:ease-in-out}}
 
 html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged .rig-body,html.calm .work-fx i{animation:none!important}
 @media (prefers-reduced-motion:reduce){.activity-scene.rigged .scene-worker,.activity-scene.rigged .rig-body,.work-fx i{animation:none!important}}

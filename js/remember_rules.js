@@ -99,7 +99,7 @@ const glintAt = (s, calm = false) => { if (calm || !(s >= T.swap.delay)) return 
 const finished = e => !!e && e.total > 0 && e.filled >= e.total && !e.locked && e.known !== false && !!e.name && e.name !== '???';
 const guidePins = entries => (entries || []).filter(finished).slice().sort((a, b) => (b.lvl || 0) - (a.lvl || 0) || (b.order || 0) - (a.order || 0));
 /* a pinned page's little sketch, by what kind of entry it is */
-const SKETCH = { creature: 'paw', capture: 'paw', fish: 'fish', wood: 'tree', mine: 'rock', thieve: 'purse', recipe: 'pot', crop: 'sprout', animal: 'egg', brew: 'bottle', sail: 'boat', train: 'trap', drill: 'sticks' };
+const SKETCH = { creature: 'paw', capture: 'paw', fish: 'fish', wood: 'tree', mine: 'rock', thieve: 'purse', recipe: 'pot', crop: 'sprout', animal: 'egg', brew: 'bottle', sail: 'boat', train: 'trap', drill: 'sticks', course: 'sticks' };
 const sketchOf = kind => SKETCH[kind] || 'lines';
 /* the sketches themselves, 7 x 6 room px of ink on the page (x: a stroke) */
 const SKETCHES = {

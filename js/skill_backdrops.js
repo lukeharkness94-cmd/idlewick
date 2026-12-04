@@ -18,7 +18,8 @@ const scenes={
  enchanting:['#241b40','#51436b','#9a7e9f','spires','rocks','sigil'],
  carpentry:['#2e373a','#6b796d','#b2a487','pines','flats','timber'],
  sailing:['#1a3b54','#527f96','#acb8b1','waves','waves','harbour'],
- beastmastery:['#2d3449','#6b7f78','#b6ae89','hills','fields','ranch']
+ beastmastery:['#2d3449','#6b7f78','#b6ae89','hills','fields','ranch'],
+ athletics:['#2a3340','#6a7a78','#b8a888','hills','flats','gauntlet']
 };
 const wood='#664c3c',light='#b59a6e',shade='#302c34',stone='#6d747c',leaf='#71905d';
 for(const[page,[a,b,c,back,front,motif]]of Object.entries(scenes)){
@@ -41,6 +42,9 @@ for(const[page,[a,b,c,back,front,motif]]of Object.entries(scenes)){
   if(motif==='sigil'){px(157,221,166,17,stone);px(177,213,126,8,light);for(let i=0;i<12;i++){const t=i*Math.PI/6;px(239+Math.cos(t)*55,159+Math.sin(t)*41,4,4,'#b299bb');}px(231,150,20,20,'#7d93a5');px(237,144,8,32,'#b2c1bd');}
   if(motif==='timber'){table(90,222,300);for(let i=0;i<5;i++){px(105+i*8,191-i*5,246-i*12,5,i%2?wood:light);}px(55,194,9,57,wood);px(43,192,35,6,stone);}
   if(motif==='harbour'){px(70,225,330,6,wood);for(let x=75;x<400;x+=38)px(x,231,5,25,shade);px(255,172,4,53,wood);for(let i=0;i<37;i++)px(259,174+i,40-i,1,light);px(222,218,81,10,shade);}
+  if(motif==='gauntlet'){fence(40,222,120);/* a gallows post with a hanging bag, a two-post frame with its log, a rack of weights */px(120,150,7,100,wood);px(96,150,31,6,light);px(104,156,2,24,light);px(96,180,18,34,'#8a5a36');px(96,180,18,3,'#b88a5a');px(96,206,18,3,shade);
+   px(215,140,7,110,wood);px(325,140,7,110,wood);px(209,136,129,7,light);px(262,143,2,46,light);px(288,143,2,46,light);px(254,189,44,13,wood);px(254,189,44,3,light);px(292,191,6,9,light);
+   px(372,238,40,4,light);px(376,224,14,14,stone);px(394,228,12,10,stone);px(380,214,10,10,shade);}
   if(motif==='ranch'){roof(88,187,100);fence(211,216,190);px(270,232,48,13,wood);px(270,232,48,2,light);px(347,192,33,15,light);px(359,181,8,12,leaf);}
  }});
 }
