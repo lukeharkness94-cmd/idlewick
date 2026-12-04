@@ -6,7 +6,7 @@ const path = require('node:path');
 const { harness } = require('./engine-harness.cjs');
 const encode = state => Buffer.from(JSON.stringify(state)).toString('base64');
 let tests = 0;
-function test(name, run) { run(); tests++; console.log('PASS', name); }
+function test(name, run) { if (process.env.KEEP_GOING) { try { run(); } catch (e) { console.log("FAIL", name, "::", String(e.message).split("\n").slice(0, 3).join(" | ").slice(0, 260), (String(e.stack).match(/regression.cjs:(\d+)/) || [])[1]); process.exitCode = 1; return; } } else run(); tests++; console.log("PASS", name); }
 test('gather catalogue exposes future regions while keeping their actions gated', () => {
   const {q,load}=harness();
   q.ico=()=>'';q.itemIco=()=>'';q.artImage=()=>'';
@@ -300,12 +300,11 @@ test('action skills unlock from lifetime actions and enchanting consumes real ge
  assert.equal(q.enchant('bronze_sword'),true);assert.equal(q.S.enchants.bronze_sword,1);assert.equal(q.have('gem_sapphire'),0);assert.equal(q.have('rune'),0);
  const bonus=q.bonus();assert.equal(bonus.atk,q.data.ITEMS.bronze_sword.b.atk+1);
 });
-test('combat interval improves with combat level and preserves weapon differences',()=>{
- const {q}=harness();const sword=q.combatInterval();
- q.S.equip.weapon='bronze_dagger';assert.ok(q.combatInterval()<sword);
- q.S.equip.weapon='bronze_hammer';assert.ok(q.combatInterval()>sword);
- q.S.equip.weapon='bronze_sword';for(const sk of ['attack','strength','defence','hitpoints'])q.S.xp[sk]=q.data.XPF[99];
- assert.ok(q.combatInterval()<sword);assert.ok(q.combatInterval()>=q.data.WTYPES.sword.speed*.76);
+/* 4 Dec 2026 (owner): every weapon of a tier hits the same at the same pace; the kind only changes how the blow looks */
+test('combat interval improves with combat level and is the same for every kind of weapon',()=>{
+ const {q}=harness();const sword=q.combatInterval(),hit=q.pstats().max;assert.equal(hit,q.attackLvl()+q.data.weaponHit(q.data.ITEMS.bronze_sword)+1,'Attack plus the weapon (+1 aggressive stance)');
+ for(const w of ['bronze_dagger','bronze_hammer','bow_normal','staff_normal']){q.S.equip.weapon=w;assert.equal(q.combatInterval(),sword,w);assert.equal(q.data.weaponHit(q.data.ITEMS[w]),q.data.weaponHit(q.data.ITEMS.bronze_sword),w);}
+ q.S.equip.weapon='bronze_sword';q.S.xp.melee=q.data.XPF[40];assert.ok(q.combatInterval()<sword);assert.equal(q.attackLvl(),40,'Attack is never below your best style');
 });
 
 test('Scholarship credits legacy discoveries once and preserves existing coins',()=>{
@@ -324,24 +323,13 @@ test('Scholarship gates tiers by skill level and retains legacy second slots',()
  assert.match(q.techReason(t),/Scholarship 10/);q.S.xp.research=q.data.XPF[10];for(const id of t.req)q.S.research.done[id]=1;assert.equal(q.techReason(t),'');
  assert.equal(q.researchSlots(),2);q.S.xp.fishing=0;q.S.xp.research=q.data.XPF[20];assert.equal(q.researchSlots(),2);
 });
-test('away queue restocks eligible arrows once, reports the cost, and continues after a later shortage',()=>{
+/* 4 Dec 2026 (owner): arrows add to a shot and are no longer needed to shoot, so an empty quiver never stops or restocks a fight */
+test('an empty quiver never stops a bow fight; a loaded one adds to each shot',()=>{
  const {q}=harness();q.unattended=()=>q.sim.on;
- q.S=q.newState('Bow fixture',undefined,'bow');q.S.coins=1000;q.S.xp.fishing=q.data.XPF[7];
- q.S.ammo.n=1;
- assert.ok(q.startAct('fight','chicken',{quiet:true}));
- q.queueAdd('fish','shrimp','none');
- const report=q.simulateAway(3*60000,{report:true});
- assert.equal(report.restocked.length,1);
- assert.equal(report.restocked[0].cost,q.buyPrice('arrow_bronze')*20);
- assert.match(report.stops[0].reason,/Out of arrows/);
- assert.ok(q.S.lastTaskStop.at>0);
- assert.equal(q.act.id,'shrimp');
- assert.ok(report.xp.fishing>0);
- q.stopAct(true);
- q.S.settings.autoRestock=false;q.S.ammo={id:'arrow_bronze',n:1};q.S.equip.ammo='arrow_bronze';
- assert.ok(q.startAct('fight','chicken',{quiet:true}));
- assert.equal(q.simulateAway(60000,{report:true}).restocked.length,0);
- assert.equal(q.act,null);
+ q.S=q.newState('Bow fixture',undefined,'bow');q.S.coins=1000;const withArrows=q.pstats();assert.ok(withArrows.quiver>0,'a loaded quiver adds to the shot');
+ q.S.ammo.n=1;assert.equal(q.fightSupplyNeed(),null);assert.ok(q.startAct('fight','chicken',{quiet:true}));
+ const report=q.simulateAway(3*60000,{report:true});assert.equal(report.restocked.length,0);assert.ok(!report.stops.some(s=>/arrows/i.test(s.reason)),'no stop for arrows');
+ assert.ok(q.act&&q.act.kind==='fight','still fighting');assert.equal(q.pstats().quiver,0,'the quiver ran dry');q.stopAct(true);
 });
 test('defeat recovery survives reload and resumes the queue after exactly five minutes',()=>{
  const {q}=harness();q.S.hp=1;q.S.settings.autoEat=false;q.S.xp.fishing=q.data.XPF[7];
@@ -438,7 +426,7 @@ test('boss preparation follows the battle forecast and caches it',()=>{
 });
 test('first boss: reachable gate and honest preparation advice from the real save',()=>{
  const {q}=harness();const S=q.S,D=q.data,m=D.MON.grubnash;
- assert.equal(m.boss.req,8,'Grubnash opens at combat 8 (scripts/sim-opening.cjs)');assert.ok(m.hp<=24&&m.max<=3,'first boss stays a beginner fight');
+ assert.equal(m.boss.req,8,'Grubnash opens at combat 8 (scripts/sim-opening.cjs)');assert.ok(m.hp0<=24&&m.max<=3&&m.hp===Math.round(m.hp0*m.hs),'first boss stays a beginner fight');
  assert.match(D.QM.chiefs_end.blurb||D.QUESTS.find(x=>x.id==='chiefs_end').blurb||'',/combat level 8/);
  for(const k of ['attack','strength','defence'])S.xp[k]=D.XPF[8];S.xp.hitpoints=D.XPF[11];S.hp=4;S.coins=100;q.fxDirty();
  let adv=q.prepAdvice('grubnash');assert.equal(adv[0].key,'rest','low health comes first');

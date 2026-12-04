@@ -33,7 +33,10 @@ DQ.catchUp = sk => { if (!['melee', 'ranged', 'magic'].includes(sk)) return 1; c
 DQ.addXp = (sk, base, o = {}) => {
   sk = DQ.skId(sk); if (!DQ.skillUnlocked(sk)) return 0;
   const amt = (o.raw ? base : base * DQ.xpMult(sk)) * DQ.catchUp(sk), before = DQ.lvl(sk), advB = DQ.advLvl();
+  /* Attack grows with every point of fighting-style XP; a lagging style's catch-up does not count twice (state.js) */
+  const style = sk === 'melee' || sk === 'ranged' || sk === 'magic', aB = style ? DQ.attackLvl() : 0, aX = style ? DQ.attackXp() + amt / DQ.catchUp(sk) : 0;
   S().xp[sk] = Math.min(2e8, S().xp[sk] + amt);
+  if (style) { S().atkXp = Math.min(2e8, aX); const aN = DQ.attackLvl(); if (aN > aB && !DQ.sim.on && !DQ.forecasting) DQ.log(`Attack level ${aN}: your base hit is now ${aN}.`, 'good'); }
   if (!DQ.sim.on) DQ.hist[DQ.hist.length - 1][sk] = (DQ.hist[DQ.hist.length - 1][sk] || 0) + amt;
   if (DQ.sim.on) {
     DQ.sim.xp[sk] = (DQ.sim.xp[sk] || 0) + amt;
@@ -350,7 +353,7 @@ DQ.startAct = (kind, id, o = {}) => {
     if (m.mini && DQ.combatLvl() < m.mini.req) return bad(`You need combat level ${m.mini.req} to challenge ${m.mini.short}`);
     const supply = DQ.fightSupplyNeed();
     if (supply && !(o.queued && (restocked = fightRestock(supply)))) return bad(supply.reason);
-    DQ.fight = { id, hp: m.hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0 };
+    D.rescaleFoes(); DQ.fight = { id, hp: m.hp, round: 0, mt: 0, ma: 0, pa: 0, phase: 0, st: 0 };
   } else if (EXT[kind]) {
     const skill = EXT[kind].skillFor?.(id) || EXT[kind].skill;
     if (!DQ.skillUnlocked(skill)) return bad(`${D.SK[skill].name} is not unlocked yet`);
@@ -509,30 +512,57 @@ const pickSpell = () => {
   if (ok(sp)) return sp;
   return [...D.SPELLS].reverse().find(ok) || null;
 };
-DQ.fightSupplyNeed = () => {
-  const style = DQ.weaponStyle(), { id, n } = S().ammo;
-  if (style === 'ranged' && !(id && (n > 0 || DQ.have(id)))) {
-    const arrows = Object.keys({ ...S().inv, ...S().bank }).find(item =>
-      D.ITEMS[item]?.slot === 'ammo' && DQ.have(item) && DQ.canEquip(item).ok);
-    const stocked = (D.SHOPS[S().town] || []).find(item =>
-      D.ITEMS[item]?.slot === 'ammo' && DQ.canEquip(item).ok);
-    return { reason: 'Equip some arrows first', item: arrows || stocked || 'arrow_bronze', equip: !!arrows };
-  }
-  if (style === 'magic' && !pickSpell()) return { reason: 'You need more Arcane runes for a spell', item: 'rune' };
-  return null;
-};
+/* nothing is needed to start a fight any more: arrows and runes add to it (4 Dec 2026) */
+DQ.fightSupplyNeed = () => null;
+/* ---- The hit (owner, 4 Dec 2026) ----
+   Your hit is your Attack level plus the weapon's bonus: Attack 1 with a +2 sword hits for up to 3. Sword, bow and staff
+   of one tier carry the same bonus (D.weaponHit) and the same accuracy; other gear's best Accuracy and Power line adds a
+   little on top. Fighting-style levels no longer set damage: they open weapons, abilities and techniques. */
+const LADDER = { melee: [[4, 1], [9, 10], [16, 20], [25, 30], [36, 40], [50, 50], [66, 60]], ranged: [[6, 1], [12, 10], [20, 20], [30, 30], [42, 40], [56, 50], [72, 60]], magic: [[5, 1], [11, 10], [19, 20], [29, 30], [41, 40], [55, 50], [70, 60]] };
+const along = (pts, v, xi, yi) => { let a = pts[0], b = pts[1]; for (let i = 1; i < pts.length; i++) { a = pts[i - 1]; b = pts[i]; if (v <= b[xi]) break; } return a[yi] + (v - a[xi]) * (b[yi] - a[yi]) / (b[xi] - a[xi]); };
+/* the tier a weapon stands at, as an equip level, read from its own style's ladder so named weapons keep their standing */
+D.weaponTier = it => { if (!it || it.slot !== 'weapon') return 0; const b = it.b || {}, st = it.style || 'melee';
+  const v = st === 'ranged' ? b.rng || 0 : st === 'magic' ? b.mag || 0 : (b.atk || 0) / (it.wtype === 'dagger' ? 1.15 : it.wtype === 'hammer' ? .8 : 1);
+  return Math.max(1, Math.min(120, along(LADDER[st], v, 0, 1))); };
+D.weaponHit = it => it && it.slot === 'weapon' ? 2 + Math.round(D.weaponTier(it) * .2) : 0;
+D.weaponAcc = it => it && it.slot === 'weapon' ? Math.round(along(LADDER.melee, D.weaponTier(it), 1, 0)) : 0;
+/* arrows are no longer needed to shoot; a loaded quiver adds a little to each shot */
+D.arrowHit = it => it && it.slot === 'ammo' ? 1 + Math.floor((it.tier || 0) / 2) : 0;
+DQ.gearEdge = () => { const E = S().equip, acc = { atk: 0, rng: 0, mag: 0 }, pow = { str: 0, mag: 0 };
+  for (const k of Object.keys(E)) { if (k === 'weapon' || k === 'ammo') continue; const it = D.ITEMS[E[k]], b = it && (DQ.itemBonus ? DQ.itemBonus(E[k], k) : it.b); if (!b) continue; acc.atk += b.atk || 0; acc.rng += b.rng || 0; acc.mag += b.mag || 0; pow.str += (b.str || 0) + (b.rngStr || 0); pow.mag += b.mag || 0; }
+  return { acc: Math.max(acc.atk, acc.rng, acc.mag), pow: Math.max(pow.str, Math.round(pow.mag * .6)), mag: pow.mag }; };
 DQ.pstats = () => {
-  const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style;
-  const defStance = (st === 'melee' && sty.melee === 'defensive') || (st !== 'melee' && sty[st] === 'defensive');
+  const st = DQ.weaponStyle(), b = DQ.bonus(), L = DQ.lvl, sty = S().style, w = D.ITEMS[S().equip.weapon], A = DQ.attackLvl(), G = DQ.gearEdge();
+  const stance = sty[st], defStance = stance === 'defensive';
   const defRoll = (L('defence') + 8 + (defStance ? 3 : 0)) * (64 + b.def);
-  let acc, max, sp = null; const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1;
-  if (st === 'ranged') { const e = L('ranged') * KS + 8; acc = e * (64 + b.rng); max = Math.floor(2 + e * (64 + b.rngStr) / DMG_DIV); }
-  else if (st === 'magic') { sp = pickSpell() || D.SPELLS[0]; const e = L('magic') * KS + 8; acc = e * (64 + b.mag); max = sp.max + Math.floor(L('magic') * KS / 10) + Math.floor(b.mag / 12); }
-  else { const k = (D.STYLE_TUNE && D.STYLE_TUNE.meleeLevel) || 1, e = L('attack') * k + 8 + (sty.melee === 'accurate' ? 3 : 0), es = L('strength') * k + 8 + (sty.melee === 'aggressive' ? 3 : 0); acc = e * (64 + b.atk); max = Math.floor(2 + es * (64 + b.str) / DMG_DIV); }
+  const KS = (D.STYLE_TUNE && D.STYLE_TUNE.level) || 1, e = A * KS + 8 + (stance === 'accurate' ? 3 : 0);
+  const quiver = st === 'ranged' && S().ammo.id && S().ammo.n > 0 ? D.arrowHit(D.ITEMS[S().ammo.id]) : 0;
+  let acc = e * (64 + D.weaponAcc(w) + G.acc), max = A + D.weaponHit(w) + quiver + Math.floor(G.pow / 8) + (stance === 'aggressive' ? 1 : 0);
   const T = DQ.tech ? DQ.tech(st) : { dmg: 0, acc: 0, dr: 0, special: 0, free: 0 }; acc *= 1 + T.acc;
   const f = DQ.fx(), raw = max * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'); max = Math.max(1, Math.round(raw));
-  return { style: st, acc, max, maxRaw: raw, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: sp, tech: T };
+  return { style: st, acc, max, maxRaw: raw, base: A, weapon: D.weaponHit(w), quiver, defRoll, red: Math.min(.75, b.def / (b.def + 320) + f.dr + T.dr), spell: DQ.castSpell ? DQ.castSpell() : null, tech: T };
 };
+/* ---- The equipped spell ----
+   One spell rides along with any weapon and casts itself on its own timer (D.SPELL_CAST), a few runes a cast. Its hit
+   comes from Magic level and the spell, with robes' magic bonus on top; out of runes it rests and the fight goes on. */
+D.SPELL_CAST = 7200;
+DQ.spellOn = () => S().spellOn !== false;
+DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
+DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= sp.runes ? sp : null; };
+DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.gearEdge().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
+DQ.spellEvery = sp => Math.round((sp && sp.cast) || D.SPELL_CAST);
+/* ---- Creature health under the new hit ----
+   Hits grew (a level-18 hero hit for 8, now about 22) while the hero's health and what creatures hit for stayed, so each
+   creature's health is multiplied by how much a plain hero of its level gained: every fight takes as long as it did.
+   XP and healing that count damage dealt are divided by the same figure, so levelling and lifesteal keep their pace. */
+const oldMax = Lv => { const P = along(LADDER.melee, Math.min(60, Lv), 1, 0), tierP = [...LADDER.melee].reverse().find(t => t[1] <= Lv) || LADDER.melee[0]; return Math.floor(2 + (Lv * 4 / 3 + 8) * (64 + Math.round(tierP[0] * .85)) / DMG_DIV); };
+const newMax = Lv => { const tierP = [...LADDER.melee].reverse().find(t => t[1] <= Lv) || LADDER.melee[0]; return Lv + 2 + Math.round(tierP[1] * .2); };
+D.hitGrowth = Lv => { Lv = Math.max(1, Math.min(99, Lv)); return (newMax(Lv) + 1) / (oldMax(Lv) + 1); };
+D.foeLevel = m => { const req = m.boss && m.boss.req || m.mini && m.mini.req; return Math.max(1, Math.round((req || m.cl * .8) / 1.15)); };
+/* run once every creature is defined (page load, a new or loaded hero, the start of a fight); a creature is scaled once */
+D.rescaleFoes = () => { for (const m of Object.values(D.MON)) { if (m.hs != null) continue; m.hs = D.hitGrowth(D.foeLevel(m)); m.hp0 = m.hp; m.hp = Math.max(1, Math.round(m.hp * m.hs)); if (m.unedged) m.unedged = { ...m.unedged, hp0: m.unedged.hp }; } };
+DQ.hpScale = m => (m && m.hs) || 1;
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => D.rescaleFoes());
 const hitChance = (acc, def) => clamp(acc > def ? 1 - (def + 2) / (2 * (acc + 1)) : acc / (2 * (def + 1)), .05, .95);
 DQ.xpSplit = st => {
   const sty = S().style;
@@ -583,21 +613,13 @@ function combatRound() {
   if (DQ.fight && DQ.fight.tracking > 0) { DQ.fight.tracking--; return; }
   const f = DQ.fight, m = D.MON[f.id], ps = DQ.pstats(), A = DQ.tacticalAbility || DQ.ability, U = DQ.uniqueFx(), RX = DQ.rareFx(), rx = k => RX && RX.fx === k; DQ.lastFoe = f.id; f.round++; f.pa = (f.pa || 0) + 1;
   const sty = ps.style, W = D.WTYPES[D.weaponType()], mhp = m.hp;
-  if (sty === 'ranged') {
-    if (S().ammo.id && DQ.act.preferredAmmo !== S().ammo.id) {
-      DQ.act.preferredAmmo = S().act.preferredAmmo = S().ammo.id;
-    }
-    if (S().ammo.n <= 0 && S().ammo.id && DQ.have(S().ammo.id)) { const n = Math.min(DQ.have(S().ammo.id), 500); DQ.take(S().ammo.id, n); S().ammo.n += n; }
-    if (S().ammo.n <= 0 && !retryTask(DQ.act, () => fightRestock(DQ.fightSupplyNeed(), DQ.act.preferredAmmo))) {
-      return DQ.stopAct(false, 'Out of arrows. Craft or buy more.');
-    }
-    if (!(ps.tech && ps.tech.free && chance(ps.tech.free))) S().ammo.n--; if (S().ammo.n <= 0 && !DQ.have(S().ammo.id)) { S().ammo = { id: null, n: 0 }; delete S().equip.ammo; }
-  } else if (sty === 'magic') {
-    if (!pickSpell()) retryTask(DQ.act, () => fightRestock({ item: 'rune' }));
-    const sp = pickSpell(); if (!sp) return DQ.stopAct(false, 'Out of Arcane runes. Buy more from the shop.');
-    ps.spell = sp; ps.max = Math.round((sp.max + Math.floor(DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) / 10) + Math.floor(DQ.bonus().mag / 12)) * (1 + DQ.fx().dmg + (ps.tech ? ps.tech.dmg : 0)) * DQ.buffMult('weak') * (rx('runesave') ? 1 + RX.dmg : 1)); if (!(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
+  if (sty === 'ranged' && S().ammo.id) {
+    /* arrows are a bonus now: a loaded quiver adds to each shot and empties as you shoot; an empty one never stops the fight */
+    if (S().ammo.n <= 0 && DQ.have(S().ammo.id)) { const n = Math.min(DQ.have(S().ammo.id), 500); DQ.take(S().ammo.id, n); S().ammo.n += n; }
+    if (S().ammo.n > 0 && !(ps.tech && ps.tech.free && chance(ps.tech.free))) S().ammo.n--;
+    if (S().ammo.n <= 0 && !DQ.have(S().ammo.id)) { if (!DQ.sim.on && !DQ.forecasting) DQ.log('Your quiver is empty. You shoot plain shafts until you load more arrows.'); S().ammo = { id: null, n: 0 }; delete S().equip.ammo; }
   }
-  const dtype = sty === 'magic' ? D.SPELL_EL[ps.spell.id] : (ps.dtype || W.dtype); f.lastEl = dtype; /* a combat art can change the damage type (combat_arts.js) */
+  const dtype = ps.dtype || W.dtype; f.lastEl = dtype; /* a combat art can change the damage type (combat_arts.js) */
   /* Hollow King changes form */
   if (m.id === 'hollowking') { const ph = f.hp > mhp * 2 / 3 ? 0 : f.hp > mhp / 3 ? 1 : 2; if (ph !== f.phase) { f.phase = ph; if (!DQ.sim.on) DQ.log(`The Hollow King changes form! Now weak to ${D.HOLLOW_PHASES[ph].weak.join(' and ')}.`, 'bad'); } }
   let dealt = 0, tag = '';
@@ -659,11 +681,12 @@ function combatRound() {
     if (DQ.beastHeroHit) dealt = DQ.beastHeroHit(dealt, m, f);
   }
   /* XP counts the damage the creature could actually take: overkill on weak creatures teaches nothing extra */
-  const xpDealt = Math.min(dealt, Math.max(0, f.hp)) * (rx('scholar') ? RX.m : 1); if (xpDealt && rx('scholar')) fxHit(RX.key);
+  const HS = DQ.hpScale(m);
+  const xpDealt = Math.min(dealt, Math.max(0, f.hp)) / HS * (rx('scholar') ? RX.m : 1); if (xpDealt && rx('scholar')) fxHit(RX.key);
   f.hp -= dealt; DQ.splat('foe', dealt, dealt ? 'hit ' + tag : 'miss', 0);
-  if (dealt && (U.lifesteal || U.sovereign)) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt * (U.lifesteal ? .2 : .08)))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(U.lifesteal ? 'lifesteal' : 'sovereign'); DQ.splat('you', '+' + h, 'heal', 300); } }
-  if (dealt && rx('drain') && f.hp + dealt < mhp * RX.below) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt * RX.p))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
-  if (dealt && rx('dawn') && f.pa % RX.n === 0) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + dealt); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
+  if (dealt && (U.lifesteal || U.sovereign)) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt / HS * (U.lifesteal ? .2 : .08)))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(U.lifesteal ? 'lifesteal' : 'sovereign'); DQ.splat('you', '+' + h, 'heal', 300); } }
+  if (dealt && rx('drain') && f.hp + dealt < mhp * RX.below) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt / HS * RX.p))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
+  if (dealt && rx('dawn') && f.pa % RX.n === 0) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt / HS))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
   if (rx('blaze') && sty === 'magic' && dealt) { const wr = DQ.weakOf(m, f); let e = rnd(1, Math.max(2, Math.round(ps.max * RX.f))); if (wr.weak.includes('fire')) e = Math.round(e * 1.5); else if (wr.resist.includes('fire')) e = Math.max(1, Math.round(e * .5)); f.hp -= e; DQ.splat('foe', e, 'hit weak', 300); fxHit(RX.key); }
   if (U.ember && sty === 'ranged') { const wr = DQ.weakOf(m, f); let e = rnd(1, Math.max(2, Math.round(ps.max * .25))); if (wr.weak.includes('fire')) e = Math.round(e * 1.5); else if (wr.resist.includes('fire')) e = Math.max(1, Math.round(e * .5)); f.hp -= e; DQ.splat('foe', e, 'hit weak', 300); fxHit('ember'); }
   if (DQ.trick && DQ.trick('charge') && f.round === 1) { fxHit('charge'); const c = Math.max(1, Math.round(ps.max * W.dmg * .5)); f.hp -= c; DQ.splat('foe', c, 'hit power', 250); }
@@ -676,6 +699,18 @@ function combatRound() {
     /* the XP shows when the blow visibly lands, not while the arrow or spell is still in flight (27 Nov 2026 audit) */
     if (first) { const fl = () => { const foe = document.getElementById('av-foe'); if (!(DQ.flowXp && DQ.flowXp(first[0], first[1], foe))) DQ.floatAt(foe, `${ico(first[0])}+${fmt(first[1])} XP`, D.SK[first[0]].col); }; if (DQ.ui && DQ.ui.afterImpact && !DQ.sim.on && !DQ.forecasting) DQ.ui.afterImpact(fl, DQ.battleTiming?.impact || 390); else fl(); }
   }
+  /* the equipped spell casts on its own timer, whatever the weapon */
+  if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); const sp = DQ.castSpell();
+    if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
+    else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
+      if (!(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
+      const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
+      const smax = DQ.spellMax(sp) * (weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1) * (rx('runesave') ? 1 + RX.dmg : 1);
+      const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + D.weaponAcc(D.ITEMS[S().equip.weapon]) + DQ.gearEdge().acc) * (weak ? 1.1 : 1);
+      let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
+      const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
+      DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast');
+      if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * 2) + DQ.addXp('hitpoints', sxp * 1.33); } } }
   if (f.hp <= 0) return kill(m);
   if (DQ.beastAttack) { f.hp -= DQ.beastAttack(f, m); if (f.hp <= 0) return kill(m); }
   /* the monster attacks on its own clock: faster weapons get more swings in between */
