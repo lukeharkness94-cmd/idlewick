@@ -51,6 +51,9 @@ D.QUEST_TWISTS = {
   hc_threads: alt(2, 'Which catch for the long watch?', 'Void eels', 'catch', 'ghostfin', 22, 'Catch 22 ghostfin for the long watch', 'Ghostfin: fewer, and deeper')
 };
 const TW = D.QUEST_TWISTS;
+/* a Story quest's choice of who (js/quest_story.js) joins the same table */
+DQ.questTwistAdd = (id, t) => { if (D.QM[id] && t && t.kind === 'who') { TW[id] = t; D.QM[id].twist = 'who'; } };
+DQ.questWho = who;
 for (const id of Object.keys(TW)) if (!D.QM[id]) delete TW[id];
 const rec = id => (S() && S().q && S().q[id]) || null;
 DQ.questTwist = id => TW[id] || null;

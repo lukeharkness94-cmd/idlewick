@@ -1156,7 +1156,7 @@ test('T6 hidden recipes: invisible until heard, learned for good, costs taken at
   assert.equal(q.buffMult('guard'),1);q.drink('stonebread');assert.ok(Math.abs(q.buffMult('guard')-.85)<1e-9,'its bonus applies');
   /* a studied seam teaches it; a rare drop teaches another */
   const {q:q2}=world();q2.S.mast={'mine:iron':300};q2.recipeOnStudy('mine','iron',3);assert.ok(q2.recipeKnown('stonebread'));
-  for(const x of D.SECRET_RECIPES)assert.ok(x.rumour&&x.found&&(x.drop||x.tower||x.event||x.study),x.id+' has a source and a rumour');
+  for(const x of D.SECRET_RECIPES)assert.ok(x.rumour&&x.found&&(x.drop||x.tower||x.event||x.study||x.quest),x.id+' has a source and a rumour');
 });
 test('T7 towers: floors in order, progress saved, losing costs nothing, the prize exactly once, never required',()=>{
   const {q}=world();const S=q.S,D=q.data,T=D.TOWERS.willowbrook;for(const k of ['melee','attack','defence','hitpoints'])S.xp[k]=D.XPF[70];S.hp=q.maxHp();S.inv.shrimp=50;

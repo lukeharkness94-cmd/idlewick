@@ -23,10 +23,13 @@ D.SECRET_RECIPES = [
   { id: 'lantern_tea', skill: 'cooking', tab: 'Farmhouse', lvl: 12, xp: 60, in: { crop_cabbage: 2, feather: 1 }, found: 'Traded for a story with a travelling merchant', rumour: 'The merchants drink something that keeps them walking all night.', event: 'merchant' },
   { id:'shore_broth', output:'potion_heal', qty:1, skill:'cooking',tab:'Farmhouse',lvl:12,xp:55,in:{shrimp:4,crop_onion:1},found:'A fisher’s lunch notes, copied beside the shrimp entry',rumour:'The fishers turn yesterday’s shrimp into a useful emergency broth.',study:['fish','shrimp',2] },
   { id:'charcoal_burn', output:'ore_coal',qty:3,skill:'crafting',tab:'Materials',lvl:10,xp:35,in:{log_normal:4},found:'A charcoal burner’s sketch in your tree notes',rumour:'Stack the wood tightly and let it smoulder. The notes explain the rest.',study:['wood','normal',3] },
+  /* taught by a town's closing quest (js/quest_story.js): learned when the quest is done, never rumoured before */
+  { id:'hare_moon_cake', name:'Hare Moon cake', output:'berry_cake', qty:2, skill:'cooking', tab:'Farmhouse', lvl:20, xp:140, in:{crop_strawberry:4,egg:1,crop_wheat:2}, found:'Granny Bramble’s mother’s recipe, told once by your fire', rumour:'Granny Bramble knows a cake she will not write down.', quest:'mb_bellhares' },
+  { id:'furnace_heart', name:'Furnace-heart ember', output:'ember_core', qty:1, skill:'smithing', tab:'Other', lvl:70, xp:520, in:{ore_coal:10,bar_steel:1}, found:'Warden Ignis showed you once, at the cooling anvils', rumour:'The wardens of Emberfall can coax an ember out of plain coal.', quest:'ef_furnace' },
   { id:'field_loaf',output:'bread',qty:4,skill:'cooking',tab:'Farmhouse',lvl:15,xp:65,in:{crop_wheat:2,milk:1},found:'A farmhand’s batch recipe in the wheat notes',rumour:'One mixing bowl, four loaves. A field lunch that travels well.',study:['crop','wheat',2] },
 ].filter(r => D.ITEMS[r.output||r.id] && Object.keys(r.in).every(k => D.ITEMS[k]));
 for (const r of D.SECRET_RECIPES) {
-  const rec = { id: 'secret_' + r.id, skill: r.skill, tab: r.tab, name: ({shore_broth:'Fisher’s healing broth',charcoal_burn:'Charcoal burning',field_loaf:'Farmhand’s four loaves'})[r.id] || D.ITEMS[r.id].name, lvl: r.lvl, xp: r.xp, t: 3200, in: r.in, out: { [r.output||r.id]: r.qty||1 }, ev: r.skill === 'cooking' ? 'cook' : r.skill === 'smithing' ? 'smith' : 'craft', secret: r.id };
+  const rec = { id: 'secret_' + r.id, skill: r.skill, tab: r.tab, name: ({shore_broth:'Fisher’s healing broth',charcoal_burn:'Charcoal burning',field_loaf:'Farmhand’s four loaves'})[r.id] || r.name || D.ITEMS[r.id].name, lvl: r.lvl, xp: r.xp, t: 3200, in: r.in, out: { [r.output||r.id]: r.qty||1 }, ev: r.skill === 'cooking' ? 'cook' : r.skill === 'smithing' ? 'smith' : 'craft', secret: r.id };
   D.RECIPES[rec.id] = rec; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(rec); r.rec = rec.id;
 }
 D.SECRET = Object.fromEntries(D.SECRET_RECIPES.map(r => [r.id, r]));

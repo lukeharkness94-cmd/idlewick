@@ -31,11 +31,23 @@ Q.objectivePicture = o => { const k = o.key, ev = o.ev; let p = null;
   else if (['kill', 'boss', 'guide'].includes(ev)) p = mon(k); else if (ev === 'guildfight') p = mon(String(k).split(':')[1]);
   else if (ev === 'visit') p = icon('flag'); else if (ev === 'sail') p = emblem('sailing') || icon('sailing'); else if (ev === 'survey') p = icon('map');
   else if (ev === 'train') p = mon(String(k).replace(/^bond_/, '')) || emblem('beastmastery'); else if (ev === 'study') p = icon('research');
+  else if (ev === 'restored') p = icon('house'); else if (ev === 'host') p = (Q.questMeal && item(Q.questMeal(o))) || icon('house');
   else if (ev === 'guildheal') p = item('bread'); else if (ev === 'guildproof') p = icon('star'); else if (ev === 'pet') p = icon('egg');
   else p = anyItem(k);
   return p || (SKILL_OF[ev] && (emblem(SKILL_OF[ev]) || icon(SKILL_OF[ev]))) || null; };
 /* what the quest makes or teaches: the main quest's new skill, else the first equipment or tool among its rewards */
-Q.questBuild = q => { if (q.build) return Object.assign({ name: q.buildName || '' }, item(q.build) || emblem(q.build));
+/* the per-quest map (4 Dec 2026, docs/quest-pictures.md): what each quest's picture is of. The main quests keep their
+   skill's emblem and the generic rules below remain the fallback for a quest the map does not cover. */
+D.QUEST_PICTURES = {
+  wb_granary: ['shrimp', 'The crew’s supper'], mb_bellhares: ['berry_cake', 'Hare Moon cake'], sm_fleet: ['boat_skiff', 'The mended fleet'], ip_longnight: ['watch_lamp', 'The watch-lamp'],
+  gf_wraithlight: ['monkfish', 'Supper for the road'], ef_furnace: ['ember_core', 'The furnace’s ember'], sr_hermit: ['honey_roast', 'The riddle’s answer'], hc_bloom: ['crop_rosehead', 'The last bloom'],
+  wick_supper: ['bread', 'Supper for Wren'], wick_table: ['pumpkin_pie', 'The long table'], wick_rest: ['market_stew', 'The last lamp']
+};
+Q.questPicture = q => { const m = q && D.QUEST_PICTURES[q.id], pay = q && D.QUEST_PAY_ITEM && D.QUEST_PAY_ITEM[q.id];
+  if (m && item(m[0])) return Object.assign({ name: m[1] }, item(m[0]));
+  if (pay && item(pay[0])) return Object.assign({ name: D.ITEMS[pay[0]].name }, item(pay[0]));
+  return null; };
+Q.questBuild = q => { if (q.build) return Object.assign({ name: q.buildName || '' }, item(q.build) || emblem(q.build)); const own = Q.questPicture(q); if (own && !(q.main && q.unlocks)) return own; if (q.build) return Object.assign({ name: q.buildName || '' }, item(q.build) || emblem(q.build));
   if (q.main && q.unlocks && D.SK[q.unlocks]) { const e = emblem(q.unlocks); if (e) return Object.assign({ name: D.SK[q.unlocks].name }, e); }
   for (const id of Object.keys((q.reward && q.reward.items) || {})) { const it = D.ITEMS[id]; if (it && (it.slot || it.tool || /^tool_/.test(id))) { const p = item(id); if (p) return Object.assign({ name: it.name }, p); } }
   return null; };

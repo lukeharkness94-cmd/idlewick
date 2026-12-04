@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/index.html'); await p.locator('#t-new').click();
     for (let i = 0; i < 8 && !(await p.evaluate(() => window.DQ && DQ.started)); i++) { const g = p.locator('#cr-go'); if (await g.count() && await g.isVisible()) await g.click(); await p.waitForTimeout(300); }
     const r = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}; DQ.paused = true; S.tut.hidden = true; S.settings.notify = false; for (let i = 0; i < 12; i++) DQ.closeModal();
-      const base = D.QUESTS.filter(q => q.tier && !q.adventure), n = t => base.filter(q => q.tier === t).length;
+      const base = D.QUESTS.filter(q => q.tier && !q.adventure && !q.wick), n = t => base.filter(q => q.tier === t).length;
       out.counts = [n('story'), n('working'), n('errand')];
       out.relicsStory = D.QUESTS.filter(q => /^(am_|al_|af_)/.test(q.id)).length === 9 && D.QUESTS.filter(q => /^(am_|al_|af_)/.test(q.id)).every(q => q.tier === 'story' && q.rtype === 'relic');
       out.problems = DQ.questRewardProblems();

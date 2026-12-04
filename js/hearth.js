@@ -65,7 +65,7 @@ const ROWS = {
   shelf: { slots: [[14, -21], [34, -21], [54, -21], [74, -21]], w: 16, h: 16 },
   bed: { slots: [[206, 208], [244, 208], [282, 208]], w: 30, h: 28 }
 };
-const CURIO_ART = { hart: ['#f4f4f8', '#c8c8d8'], star: ['#f8e070', '#d8a830'], shrine: ['#a8a49a', '#7a766e'], festival: ['#e0405a', '#4a8ad8'], bard: ['#c8904a', '#8a5a2a'], recipes: ['#b8483a', '#f4ecd8'] };
+const CURIO_ART = { bloom: ['#e8a0c8', '#5a8a4a'], questmaster: ['#f0c850', '#a8782a'], hart: ['#f4f4f8', '#c8c8d8'], star: ['#f8e070', '#d8a830'], shrine: ['#a8a49a', '#7a766e'], festival: ['#e0405a', '#4a8ad8'], bard: ['#c8904a', '#8a5a2a'], recipes: ['#b8483a', '#f4ecd8'] };
 Q.hearthKeep = () => { const st = S(), out = [];
   const put = (row, list) => { const R = ROWS[row], n = R.slots.length, over = list.length > n;
     list.slice(0, over ? n - 1 : n).forEach((e, i) => out.push(Object.assign({ row, x: R.slots[i][0], y: R.slots[i][1], w: R.w, h: R.h }, e)));
@@ -79,7 +79,9 @@ Q.hearthKeep = () => { const st = S(), out = [];
   const mu = st.museum || {}, got = mu.got || {};
   put('shelf', [].concat((D.WINGS || []).filter(w => (mu.wings || {})[w.id]).map(w => ({ key: 'wing:' + w.id, id: w.id, medal: true, name: w.name, label: `${w.name} complete · ${w.gives}`, act: ['hearthgo', 'museum:'] })),
     Object.values(D.ITEMS).filter(it => it.type === 'relic' && got['r:' + it.id]).map(it => ({ key: 'relic:' + it.id, id: it.id, name: it.name, label: `${it.name} · in the museum since ${dayOf(got['r:' + it.id])}`, act: ['hearthgo', 'museum:r:' + it.id] })),
-    (D.CURIOS || []).filter(c => got['x:' + c.id]).map(c => ({ key: 'curio:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'museum:x:' + c.id] }))));
+    (D.CURIOS || []).filter(c => got['x:' + c.id]).map(c => ({ key: 'curio:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'museum:x:' + c.id] })),
+    /* what quests leave in the house (js/quest_story.js): the last bloom, the Questmaster's cup */
+    (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'quests:'] }))));
   /* a basket for each beast you keep; the companion with you is on the rug */
   const pets = st.pets || {}; put('bed', Object.keys(pets.owned || {}).filter(id => D.PET[id] && id !== pets.active).map(id => ({ key: 'bed:' + id, id, name: D.PET[id].name, label: `${D.PET[id].name} the ${String(D.PET[id].kind || 'beast').toLowerCase()} · asleep in its basket`, act: ['hearthgo', 'beast:' + id] })));
   return out; };

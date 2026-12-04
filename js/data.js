@@ -384,6 +384,8 @@ D.RECIPES.craft_pine_shield.in.wolf_pelt = 1; D.RECIPES.craft_wraithbark_shield.
 /* Boss trophies */
 mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 14, str: 3 }, rare: 1 });
 mk('barnacle_cutlass', { name: "Barnacle's cutlass", ic: 'sword', col: '#6fc7d8', val: 2400, type: 'gear', slot: 'weapon', style: 'melee', req: { attack: 22 }, b: { atk: 26, str: 24 }, rare: 1 });
+/* Captain Hrod's watch-lamp: kept from Ironpeak's closing quest (js/quest_story.js), a little under Frostmaw's pendant */
+mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1 });
 mk('frostmaw_pendant', { name: 'Frostmaw pendant', ic: 'amulet', col: '#bfe6ff', val: 6000, type: 'gear', slot: 'amulet', b: { atk: 7, str: 7, def: 8, rng: 5, mag: 5 }, rare: 1 });
 mk('witch_staff', { name: "Morwenna's bog staff", ic: 'staff', col: '#b79cff', val: 14000, type: 'gear', slot: 'weapon', style: 'magic', req: { magic: 38 }, b: { mag: 58 }, rare: 1 });
 mk('emberfang_bow', { name: 'Emberfang bow', ic: 'bow', col: '#ff8a4a', val: 45000, type: 'gear', slot: 'weapon', style: 'ranged', req: { ranged: 52 }, b: { rng: 84 }, rare: 1 });
@@ -647,7 +649,7 @@ const TQ = (id, town, name, giver, adv, req, blurb, obj, reward, thanks) => ({ .
 const k = (key, n, label) => ({ ev: 'kill', key, n, label }), act = (ev, key, n, label) => ({ ev, key, n, label });
 D.QUESTS.push(
   /* Willowbrook: between the first quests and Grubnash */
-  TQ('wb_granary', 'willowbrook', 'Rats in the Granary', 'Mabel the Cook', 5, 'hungry_cook', 'Rats have got into the winter grain, and one of them has chewed my best pie dish. Clear them out of the granary, love, then cook a few shrimp for the people helping us clean up. We’ve got to check every sack. I’m checking the dish myself. It’s personal now.',
+  TQ('wb_granary', 'willowbrook', 'Supper in the Granary', 'Mabel the Cook', 5, 'hungry_cook', 'The granary’s swept and the rats have taken the hint. What it wants now is people in it. Mend something in the village, or patch my grain bins, and cook five shrimp for the crew. I’ll do the rest. I always do the rest.',
     [k('rat', 12, 'Clear 12 rats from the granary'), act('cook', 'shrimp', 5, 'Cook 5 shrimp for the clean-up crew')], { xp: { melee: 400, cooking: 300 }, coins: 140 },
     'Not one sack lost. You can have the first slice of everything this week.'),
   TQ('wb_tattercaps', 'willowbrook', 'Tattercaps in the Lane', 'Elder Wren', 8, 'first_steps', 'The tattercaps have been pulling washing off the lines, and now the rilljaws are coming right into the reed ponds. Would you help clear them away from the village? I suspect the goblins taught the tattercaps their manners. I wish they’d copied something useful, like carrying a bucket.',

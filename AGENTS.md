@@ -694,7 +694,18 @@ dated line to the history file.
   (`D.QUEST_PAY_ITEM`) or XP with the town's material: handing in finishes the quest at once, and the choice is made on
   the hand-in card or waits under Decisions waiting (`S.inbox`, type `questpay`, paid through `DQ.resolveEvent`). No
   choice locks anything away: every reward item is made, found or sold elsewhere, and a quest finished before this rule
-  is never paid again. Continue names and selects the next objective without starting it.
+  is never paid again. **Story quests** (`js/quest_story.js`, `tests/quest-story.cjs`): the eight town-closing quests are
+  cosy work, never a fight: finish a restoration (objective `restored`, read from the town), cook or bring a meal, have
+  someone round to your hearth (objective `host`: a button on the quest's card takes the meal from the pack, saves, and
+  plays a short scene). Each leaves something kept (`D.QUEST_LASTING`, read from the quest being done): two titles
+  (worn as `quest:<id>`), two recipes, a Saltmere restoration done by Tolla's crew, the watch-lamp amulet, the
+  companion's +1% XP trick and the last bloom on the hearth's shelf. Willowbrook's closer keeps its two approaches and
+  its recipe (js/muse_side_stories.js). The main quests, Crownfall and the closers ask who the work was for (a `who`
+  twist). **Questmaster**: all 72 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
+  Idlewick" and a cup on the hearth's shelf, and opens The Wick at Rest (three quests from Wren and Mabel, the last
+  earning "Keeper of the Wick"). **Quest pictures**: `D.QUEST_PICTURES` and the reward-choice item give a quest its
+  own picture, the objective rows remain the fallback, and docs/quest-pictures.md is the audit
+  (`node scripts/document-quest-pictures.cjs`). Continue names and selects the next objective without starting it.
   Each objective fills a row of pictures of the thing it asks for; quests that teach or give equipment assemble it as a
   blueprint (`js/quest_pictures.js`). Recipe objectives match the actual completion event and output; new offers need
   their direct skills and levels, except the skill the quest teaches (docs/quest-accessibility.md). Quest givers have a

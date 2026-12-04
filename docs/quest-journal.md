@@ -53,3 +53,13 @@ The journal now carries choices, not only voices (`js/quest_choices.js`).
   the town's material) in place of the reward tiles. The quest is already complete. "Decide later" leaves the choice
   under Decisions waiting on Home and Activity, where it never expires.
 - Stage 3 (Story quests, the town closers' lasting rewards, the Questmaster and The Wick at Rest) is still to come.
+
+## Story quests (4 December 2026, quest rewrite stage 3)
+
+- A town's closing quest shows two extra lines on its card: **At your hearth** (the host button with the meal it takes
+  and how many you hold) and **You will keep** / **Yours to keep** (the lasting reward; a title has a Wear title
+  button once earned).
+- Hosting opens one screen, "By your hearth": the visitor's portrait and three lines, one button back.
+- Once every tiered quest is done the journal's heading offers "Wear title: Questmaster of Idlewick", and The Wick at
+  Rest appears under Current.
+- docs/quest-pictures.md lists every quest's picture.

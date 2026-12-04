@@ -55,12 +55,13 @@ DQ.questRewardProblems = () => { const bad = [];
     if (q.rtype === 'gear' && !items.some(gearLike) && !q.teaches && !q.unlocks) bad.push(`${q.id}: declares gear but pays none`);
     if (q.rtype === 'material') { const m = D.QUEST_TOWN_MAT[q.town]; if (!m || !(r.items || {})[m[0]]) bad.push(`${q.id}: declares a town material but pays none`); }
     if (q.rtype === 'choice' && !((c => Array.isArray(c) && c.length === 2 && c.every(o => o.label && Object.keys(o.items || {}).every(k => D.ITEMS[k])))(DQ.questChoice ? DQ.questChoice(q) : r.choice))) bad.push(`${q.id}: declares a choice but offers no two rewards`);
-    if (q.rtype === 'lasting' && !r.lasting) bad.push(`${q.id}: declares something lasting but grants none`);
+    if (q.rtype === 'lasting' && !(q.lasting && q.lasting.name && q.lasting.kind)) bad.push(`${q.id}: declares something lasting but grants none`);
     if (q.rtype === 'guild' && !r.guild) bad.push(`${q.id}: declares a guild rank but grants none`);
     if (q.rtype === 'relic' && !/^(am_|al_|af_)/.test(q.id)) bad.push(`${q.id}: declares a relic chain it is not part of`);
     if ((q.rtype === 'plain' || q.rtype === 'bounty') && items.some(gearLike)) bad.push(`${q.id}: declares XP and coins but also pays gear`);
   }
-  const base = D.QUESTS.filter(q => q.tier && !/^(am_|al_|af_)/.test(q.id)), n = t => base.filter(q => q.tier === t).length;
+  const base = D.QUESTS.filter(q => q.tier && !q.wick && !/^(am_|al_|af_)/.test(q.id)), n = t => base.filter(q => q.tier === t).length;
   if (n('story') !== 15 || n('working') !== 24 || n('errand') !== 24) bad.push(`tiers are ${n('story')} Story, ${n('working')} Working, ${n('errand')} Errands, not 15, 24 and 24`);
+  if (D.QUEST_LASTING) { const kinds = Object.keys(D.QUEST_LASTING).filter(id => id !== 'wick_rest').map(id => D.QUEST_LASTING[id].kind).sort().join(' '); if (kinds !== 'fitting item project recipe recipe title title trick') bad.push(`the town closers keep “${kinds}”, not two titles, two recipes, a project, an item, a trick and a fitting`); }
   return bad; };
 })();

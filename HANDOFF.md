@@ -1709,3 +1709,13 @@ from `DQ.qev`, `startQuest`, the 'quests' event and the Quests page) after `D.QU
 Reward choice: `DQ.questChoice(q)` builds the two from the quest's old reward; `DQ.claimQuest` marks `owed`, the engine
 pays nothing, an inbox row of type `questpay` pays through `DQ.inboxKinds.questpay`; `js/quest_claim.js` offers the
 two on the hand-in card (`UI.DO.qpay`). Next: stage 3.
+
+## Quest rewrite, stage 3 of 3 (4 December)
+
+`js/quest_story.js`: closers' objectives, blurbs and thanks (`CLOSERS`), `DQ.objProg` learns `restored` and `host`,
+`DQ.hostVisitor` (atomic), `D.QUEST_LASTING` with `grant()` on hand-in and a save check that makes recipes and the lamp
+good for older heroes and restarts a closer in progress, quest titles (`quest:` prefix on `DQ.setTitle`/`heroTitle`),
+`DQ.questFittings` (read by js/hearth.js for the shelf), `DQ.questmaster()`, the three `wick_*` quests, Story `who`
+twists through `DQ.questTwistAdd`. The secret-recipe rows for the two taught recipes are in js/secret_recipes.js
+(`quest:` source). What it can't tell you: whether the closers' restoration counts and meals feel right at their
+levels; that needs play.

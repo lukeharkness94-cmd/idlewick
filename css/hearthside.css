@@ -2422,3 +2422,9 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .qrv-choice{display:flex;flex-direction:column;gap:10px;margin:8px 0}
 .qrv-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:260px;flex:1 1 260px;text-align:left;padding:12px 14px}
 .qrv-opt b{font-size:var(--fs-label);font-weight:400}.qrv-opt small{font-size:var(--fs-meta)}
+
+/* Story quests (js/quest_story.js): the host button and what a quest leaves you, on the quest's card; the hearth scene */
+.quest-host,.quest-keep{flex-direction:row}
+.quest-keep b{font-weight:400}
+.host-scene{display:flex;gap:16px;align-items:flex-start}.host-scene .journal-reading{flex:1;min-width:0}
+.host-scene p{font-size:var(--fs-read);margin:0 0 10px}
