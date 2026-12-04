@@ -7235,6 +7235,17 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 @keyframes cw-crouch{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .ic{animation:none;opacity:.7}
 @media (prefers-reduced-motion:reduce){.cw-scout-hero img,.cw-scout-trail .ic,.cw-trail .ic{animation:none;opacity:.7}}
+/* A town gate's two routes (js/town_second_key.js): two labelled bars on the map's locked-town panel, the grand
+   opening's needs and button under them, and one chip in the Village header. */
+.gate-routes{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r-info);background:var(--panel2);display:grid;gap:10px}
+.gate-route{display:grid;gap:4px}
+.gate-route b{font:400 var(--fs-label)/1.2 var(--f-ui);white-space:normal}
+.gate-route .bar{height:10px}
+.gate-route small,.gate-grand small{font-size:var(--fs-meta);color:var(--mute)}
+.gate-grand{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.gate-grand p{margin:0}
+.gate-cost{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.village-map>.phead .gate-chip{flex:none;white-space:nowrap}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -20177,7 +20188,7 @@ DQ.townUnlocked = id => !!S().towns[id];
 DQ.questUnlocked = q => DQ.townUnlocked(q.town) && DQ.advLvl() >= q.adv && (!q.req || (S().q[q.req] && S().q[q.req].s === 'done'));
 DQ.questState = q => { const s = S().q[q.id]; return s ? s.s : DQ.questUnlocked(q) ? 'new' : 'locked'; };
 DQ.objProg = (q, st, i) => { const o = q.obj[i]; if (o.ev === 'level') return Math.min(DQ.lvl(o.key), o.n); if (!st) return 0; if (o.ev === 'deliver') return Math.min(DQ.have(o.key), o.n); if (o.ev === 'visit') return S().towns[o.key] && S().towns[o.key].visited ? 1 : 0; return st.p[i]; };
-DQ.questBlockers = q => { const out = []; if (!DQ.townUnlocked(q.town)) { const t = D.TOWN[q.town], prev = D.TOWNS[t.idx - 1]; out.push(`Reach ${t.name}${prev ? ` (defeat ${D.MON[prev.boss].boss.short} in ${prev.name})` : ''}`); } if (DQ.advLvl() < q.adv) out.push(`Hero level ${q.adv} (you: ${DQ.advLvl()})`); if (q.req && !(S().q[q.req] && S().q[q.req].s === 'done')) out.push(`Finish “${D.QM[q.req].name}”`); return out; };
+DQ.questBlockers = q => { const out = []; if (!DQ.townUnlocked(q.town)) { const t = D.TOWN[q.town], prev = D.TOWNS[t.idx - 1]; out.push(`Reach ${t.name}${prev ? ` (beat ${D.MON[prev.boss].boss.short} or finish restoring ${prev.name})` : ''}`); } if (DQ.advLvl() < q.adv) out.push(`Hero level ${q.adv} (you: ${DQ.advLvl()})`); if (q.req && !(S().q[q.req] && S().q[q.req].s === 'done')) out.push(`Finish “${D.QM[q.req].name}”`); return out; };
 
 /* One part of a multi-part quest is finished: say so and offer the next part (otherwise players keep repeating the finished one) */
 const OBJ_KIND = { catch: 'fish', chop: 'wood', mine: 'mine' };
@@ -20664,6 +20675,8 @@ function autoEat() {
   DQ.eat(fit, true);
 }
 function die() {
+  /* first-armour protection (js/town_second_key.js): a hero who has never worn armour gets away on 1 health; never in a forecast */
+  if (DQ.firstArmourGuard && DQ.firstArmourGuard()) return;
   /* recovering after a defeat: five minutes, shortened by Athleticism's Recovery (js/athletics.js); no fighting, other work at half speed */
   const rest = DQ.defeatRest ? DQ.defeatRest() : 5 * 60000, restWords = rest === 5 * 60000 ? 'five minutes' : DQ.restWords ? DQ.restWords(rest) : 'a while';
   if (!DQ.forecasting) S().recoveryLeft = rest;
@@ -21952,7 +21965,7 @@ DQ.goals = () => {
   if (na) { const p = lvlProg('defence', na.equip); add({ id: 'gear:def', cat: 'Combat', icon: 'shield', col: na.col, title: `${na.name} armour`, sub: `Defence ${def} → ${na.equip}`, pct: p.pct, eta: etaXp('defence', p.need), go: 'combat' }); }
   const front = D.TOWNS.find(t => DQ.townUnlocked(t.id) && !(S().towns[t.id] && S().towns[t.id].boss));
   if (front) {
-    const m = D.MON[front.boss], cb = DQ.combatLvl(), next = D.TOWNS[front.idx + 1], ok = cb >= m.boss.req;
+    const m = D.MON[front.boss], cb = DQ.combatLvl(), nextTown = D.TOWNS[front.idx + 1], next = nextTown && !DQ.townUnlocked(nextTown.id) ? nextTown : null, ok = cb >= m.boss.req;
     add({ id: 'boss:' + m.id, cat: 'Combat', sprite: m, col: m.col, title: ok ? `Defeat ${m.boss.short}` : `Face ${m.boss.short}`, sub: ok ? `Ready to challenge${next ? ` · opens ${next.name}` : ''}${front.id !== S().town ? ` · travel to ${front.name}` : ''}` : `Combat level ${cb} → ${m.boss.req}${next ? ` · opens ${next.name}` : ''}`, pct: ok ? 1 : clamp(cb / m.boss.req, 0, 1), go: front.id === S().town ? 'combat' : 'map', big: true, ready: ok });
   }
   /* 3. Hero level: skills, house, workers, queue slots */
@@ -22598,7 +22611,7 @@ UI.V.gather = sk => {
   const choices=nodes.map(n=>{
     const away=!DQ.nodeHere(n)&&DQ.townUnlocked(n.town),levelLocked=DQ.lvl(sk)<n.lvl,townLocked=!DQ.townUnlocked(n.town),regional=DQ.nodeRegional(n);
     const town=D.TOWN[n.town],prev=D.TOWNS[town.idx-1];
-    const requirements=[levelLocked?`Requires ${D.SK[sk].name} ${n.lvl}`:'',townLocked?(prev?`Defeat ${D.MON[prev.boss].name} in ${prev.name} to open ${town.name}`:`Unlock ${town.name}`):away?(regional?`Only in ${town.name}: travel there`:`Reach ${town.name} once to discover it`):''].filter(Boolean);
+    const requirements=[levelLocked?`Requires ${D.SK[sk].name} ${n.lvl}`:'',townLocked?(prev?`Beat ${D.MON[prev.boss].name} or finish restoring ${prev.name} to open ${town.name}`:`Unlock ${town.name}`):away?(regional?`Only in ${town.name}: travel there`:`Reach ${town.name} once to discover it`):''].filter(Boolean);
     return {id:n.id,name:n.name,artKind:kind,yieldId:n.item,town:n.town,away,inspectable:true,
       locked:levelLocked||townLocked,blocked:levelLocked||away,reason:requirements.join(' · '),
       short:[levelLocked?`Lv ${n.lvl}`:'',townLocked?`Reach ${town.name}`:''].filter(Boolean).join(' · '),
@@ -22732,7 +22745,7 @@ UI.V.combat = () => {
   } else if (boss) {
     const t = D.TOWN[town], done = S().towns[town] && S().towns[town].boss, req = boss.boss.req, ok = DQ.combatLvl() >= req, next = D.TOWNS[t.idx + 1], on = f && f.id === boss.id;
     bossCard = `<section class="panel bosscard fancy" style="--c:${boss.col}"><div class="avatar boss foe-guide" style="--c:${boss.col}" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, 64, 'bob')}</div><div class="bc-main"><span class="k">${done ? 'Defeated' : 'Boss'}</span><h2>${esc(boss.name)}</h2>
-      <p class="sm dim">${done ? 'Fight again for loot, with a small chance at its trophy.' : next ? `Defeat it to open the road to <b>${next.name}</b>.` : 'The final challenge in the realm.'}</p>
+      <p class="sm dim">${done ? 'Fight again for loot, with a small chance at its trophy.' : next && !DQ.townUnlocked(next.id) ? `Defeat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is already open. This one is for the town.` : 'The final challenge in the realm.'}</p>
       <div class="bc-req ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat level ${req} required <span class="mono">(you: ${DQ.combatLvl()})</span></div></div>
       ${UI.bossIntel(boss)}
       <button class="btn ${ok ? 'primary' : ''} bc-btn" ${ok ? '' : 'data-do="noop" '} ${ok ? `data-do="act" data-a="fight" data-b="${boss.id}"` : ''}>${on ? 'Retreat' : done ? 'Fight again' : 'Challenge'}</button><span class="progw"><i data-prog="fight:${boss.id}"></i></span></section>`;
@@ -36073,7 +36086,7 @@ Q.exploreLead = () => {
   /* 4 another town with more to find */
   const far = D.TOWNS.filter(t => t.id !== S().town && Q.townUnlocked(t.id)).sort((a, b) => discoveriesLeft(b.id) - discoveriesLeft(a.id))[0];
   if (far && discoveriesLeft(far.id) > 0) return { k: 'far', title: `Return to ${far.name}`, text: `${discoveriesLeft(far.id)} creatures there are still undiscovered.`, art: ico('map'), btn: ['travelto', far.id, `Travel to ${far.name}`] };
-  return { k: 'done', title: 'Everything within reach is explored', text: 'Defeat the next boss to open the road onward.', art: ico('trophy'), btn: ['go', 'map', 'World map'] };
+  return { k: 'done', title: 'Everything within reach is explored', text: 'Beat the next boss, or finish restoring the town, to open the road onward.', art: ico('trophy'), btn: ['go', 'map', 'World map'] };
 };
 UI.DO.travelto = id => { if (Q.travel) Q.travel(id); };
 /* the atlas splits creatures into those you fight in each town and those you hunt (owner, 26 Nov 2026). Animals are on
@@ -46601,6 +46614,110 @@ if (UI.V && UI.V.carpentry) { const v0 = UI.V.carpentry; UI.V.carpentry = (...a)
 
 </script>
 <script>
+/* Idlewick: every town gate has a second key (owner, 4 Dec 2026; the reviewer's numbers).
+   1. A town's next road opens by beating its boss, as before, or by a slow, peaceful route: once every (non-relic)
+      restoration in the town is finished and undamaged, a last stage, the grand opening, costs 15,000 coins and
+      ordinary materials the town's own projects use (D.GRAND_OPENING). Paying it opens the next town exactly as the
+      boss win does for travel (S.towns[next] exists), and nothing else: no trophy, no kill, the boss's quests stay
+      undone and the boss is still there to fight. The last town has no next road and no grand opening.
+   2. The gate shows both routes as two labelled bars: on the map's panel for the locked town, and as a chip in the
+      Village header that opens it.
+   3. First-armour protection: until the hero has ever worn a piece of armour (head, body, legs or shield;
+      S.armourWorn), being knocked out in a fight leaves them on 1 health and out of the fight, with no recovery
+      time. Forecasts and the boss simulation keep the ordinary defeat, so a protected knock-out is still a lost fight.
+   The spend is atomic and rolls back on a failed save; nothing here runs in a forecast or simulation. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || {}, S = () => Q.S, { esc, fmt, ico } = Q;
+D.GRAND_OPENING = {
+  willowbrook: { coins: 15000, log_oak: 40, bar_bronze: 10 },
+  mossbarrow: { coins: 15000, log_oak: 30, log_birch: 30, bar_bronze: 20 },
+  saltmere: { coins: 15000, plank_oak: 30, plank_willow: 30, bar_iron: 20 },
+  ironpeak: { coins: 15000, plank_willow: 40, bar_iron: 20, bar_steel: 20 },
+  gloomfen: { coins: 15000, plank_maple: 60, bar_steel: 25 },
+  emberfall: { coins: 15000, plank_yew: 40, bar_steel: 15, bar_mithril: 25 },
+  skyreach: { coins: 15000, plank_magic: 50, bar_mithril: 30, bar_adamant: 10 }
+};
+const nextOf = town => { const t = D.TOWN[town]; return t ? D.TOWNS[t.idx + 1] || null : null; };
+const bossName = town => { const m = D.MON[D.TOWN[town].boss]; return (m.boss && m.boss.short) || m.name; };
+/* where a town's gate stands: both routes, read from the save */
+Q.gateState = town => { const t = D.TOWN[town], next = nextOf(town); if (!t || !next) return null;
+  const sites = Q.townSites(town), done = sites.filter(id => S().projects[id]).length, damaged = sites.filter(id => (S().damaged || {})[id]).length;
+  const boss = !!(S().towns[town] && S().towns[town].boss), open = Q.townUnlocked(next.id), cost = D.GRAND_OPENING[town] || null;
+  const restored = sites.length > 0 && done === sites.length;
+  return { town, next: next.id, boss, open, sites: sites.length, done, damaged, restored, cost, held: !!(S().grandOpened || {})[town],
+    ready: !open && restored && !damaged && !!cost && !!Q.townUnlocked(town) }; };
+Q.grandOpeningWhy = town => { const g = Q.gateState(town); if (!g || !g.cost) return 'There is no road beyond this town.';
+  if (!Q.townUnlocked(town)) return 'You have not reached that town yet.';
+  if (g.open) return `The road to ${D.TOWN[g.next].name} is already open.`;
+  if (!g.restored) return `Finish restoring ${D.TOWN[town].name} first (${g.done} of ${g.sites}).`;
+  if (g.damaged) return 'Repair the damaged building first.';
+  return Q.buildReason(g.cost); };
+Q.grandOpening = town => {
+  if (Q.forecasting || (Q.sim && Q.sim.on)) return false;
+  const why = Q.grandOpeningWhy(town); if (why) { Q.toast(why, true); return false; }
+  const g = Q.gateState(town), next = D.TOWN[g.next], before = JSON.parse(JSON.stringify(S()));
+  for (const [k, n] of Object.entries(g.cost)) { if (!n) continue; if (k === 'coins') S().coins -= n; else Q.take(k, n); }
+  /* the same unlock a first boss win makes (engine.js), and only that: the boss stays unbeaten */
+  if (!S().towns[next.id]) S().towns[next.id] = { visited: false, boss: false };
+  (S().grandOpened = S().grandOpened || {})[town] = true;
+  if (Q.save && Q.save() === false) { Q.S = before; if (Q.xpAliases) Q.xpAliases(Q.S); if (Q.fxDirty) Q.fxDirty(); Q.invDirty = true; Q.toast('The grand opening could not be saved, so nothing was spent.', true); return false; }
+  Q.invDirty = true; Q.achDirty = true; if (Q.fxDirty) Q.fxDirty();
+  Q.sfx('restore');
+  Q.notify({ kind: 'quest', key: 'grand:' + town, icon: 'map', col: '#d8a64a', title: `${D.TOWN[town].name} is open for business`, text: `Bunting, speeches, one long ribbon. The road to ${next.name} is open, and ${bossName(town)} was not invited.`, action: { label: 'Open the map', fn: () => Q.go('map') }, sound: false, burst: true, ttl: 15000 });
+  Q.log(`${D.TOWN[town].name} holds its grand opening. The road to ${next.name} opens.`, 'quest');
+  if (Q.journal) Q.journal('travel', `${D.TOWN[town].name} held its grand opening, and the road to ${next.name} opened without a fight.`, 'map');
+  Q.emit('travelunlock'); return true; };
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (!st.grandOpened || typeof st.grandOpened !== 'object' || Array.isArray(st.grandOpened)) st.grandOpened = {}; });
+
+/* ---------- the gate on the page ---------- */
+UI.gateRoutes = town => { const g = Q.gateState(town); if (!g || g.open || !Q.townUnlocked(town)) return '';
+  const t = D.TOWN[town], next = D.TOWN[g.next], m = D.MON[t.boss], lvl = Q.combatLvl(), steps = g.sites + 1;
+  const restore = `<div class="gate-route ${g.restored ? 'ok' : ''}"><b>Finish restoring ${esc(t.name)}</b><span class="bar"><i style="width:${(g.done / steps * 100).toFixed(1)}%"></i></span><small>${g.done} of ${g.sites} restored, then the grand opening</small></div>`;
+  const fight = `<div class="gate-route"><b>Beat ${esc(bossName(town))}</b><span class="bar"><i style="width:0%"></i></span><small>0 / 1 · ${lvl >= m.boss.req ? 'You can challenge them now' : `Combat level ${m.boss.req} to challenge (you: ${lvl})`}</small></div>`;
+  const why = g.restored ? Q.grandOpeningWhy(town) : '', mats = Object.fromEntries(Object.entries(g.cost || {}).filter(([k]) => k !== 'coins'));
+  const grand = !g.restored || !g.cost ? '' : `<div class="gate-grand"><span class="k">Grand opening · the last stage</span><p class="sm">${g.damaged ? 'A building here is damaged. Repair it and the town can open properly.' : `One last job: a proper opening day for ${esc(t.name)}. It opens the road without a fight; ${esc(bossName(town))} stays where they are.`}</p>
+    <div class="gate-cost">${UI.needTiles ? UI.needTiles(mats, { live: true }) : ''}<button class="btn primary" data-do="grandopen" data-a="${town}" ${why ? 'disabled' : ''}>Hold the grand opening · ${UI.money(g.cost.coins)}</button></div>${why ? `<small class="warn">${esc(why)}</small>` : ''}</div>`;
+  return `<div class="gate-routes" role="group" aria-label="Two ways to open the road to ${esc(next.name)}"><span class="k">Two ways to open this road</span>${grand}${fight}${restore}</div>`; };
+UI.DO = UI.DO || {};
+UI.DO.grandopen = town => { if (Q.grandOpening(town)) { UI.mapSel = Q.gateState(town).next; if (UI.renderHud) UI.renderHud(); } UI.render(false); };
+UI.DO.gateview = town => { const n = nextOf(town); if (!n) return; UI.mapSel = n.id; Q.go('map'); };
+/* the map: the locked town's panel shows both routes; its words no longer say the boss is the only way */
+if (UI.V && UI.V.map) { const v0 = UI.V.map; UI.V.map = (...a) => { let h = v0(...a); if (typeof h !== 'string') return h;
+  h = h.replace('Each new road opens when you defeat the boss of the town before it.', 'Each new road opens when you beat the boss of the town before it, or finish restoring that town.');
+  h = h.replace(/Locked · defeat ([^<]*)<\/small>/g, 'Beat $1 or restore</small>');
+  const sel = UI.mapSel || S().town, t = D.TOWN[sel], prev = t && D.TOWNS[t.idx - 1];
+  if (t && prev && !Q.townUnlocked(sel) && Q.townUnlocked(prev.id)) { const at = h.indexOf('<p>Defeat <b>'), end = at < 0 ? -1 : h.indexOf('</div></section></div>', at);
+    if (end > 0) h = h.slice(0, at) + UI.gateRoutes(prev.id) + h.slice(end); }
+  else h = h.replace(/<p>Defeat <b>([^<]*)<\/b> in ([^<]*?) to open this road\.<\/p>/, '<p>Beat <b>$1</b> in $2, or finish restoring $2, to open this road.</p>');
+  return h; }; }
+/* the Village header: one chip for the road onward, which opens the gate on the map */
+if (UI.render) { const render0 = UI.render; UI.render = (...a) => { const r = render0(...a);
+  if (UI.view === 'projects') { const wrap = document.querySelector('#view .village-map>.phead'), g = Q.gateState(S().town);
+    if (wrap && g && !g.open && !wrap.querySelector('.gate-chip')) wrap.insertAdjacentHTML('beforeend', `<button class="btn sm gate-chip ${g.ready ? 'primary' : ''}" data-do="gateview" data-a="${g.town}" data-tip="text:The road to ${esc(D.TOWN[g.next].name)} opens when you beat ${esc(bossName(g.town))}, or when ${esc(D.TOWN[g.town].name)} is fully restored and holds its grand opening.">${ico('map')}${g.restored ? (g.damaged ? 'Grand opening · repair first' : 'Grand opening') : `Road onward · ${g.done} of ${g.sites} restored`}</button>`); }
+  return r; }; }
+
+/* ---------- first-armour protection ---------- */
+const ARMOUR = new Set(['head', 'body', 'legs', 'shield']);
+const wearing = st => Object.entries((st && st.equip) || {}).some(([slot, id]) => id && ARMOUR.has(slot));
+Q.armourEver = () => { const st = S(); if (!st) return true; if (!st.armourWorn && wearing(st)) st.armourWorn = true; return !!st.armourWorn; };
+for (const fn of ['equipItem', 'equipStoredPiece']) if (Q[fn]) { const f0 = Q[fn]; Q[fn] = (...a) => { const r = f0(...a); if (S() && !S().armourWorn && wearing(S())) S().armourWorn = true; return r; }; }
+/* an older hero who wears armour or has beaten a boss has already learned this */
+(Q.saveChecks = Q.saveChecks || []).push(st => { if (st.armourWorn === true) return;
+  st.armourWorn = wearing(st) || Object.values(st.towns || {}).some(t => t && t.boss) || undefined; if (!st.armourWorn) delete st.armourWorn; });
+/* engine.js die() asks before the defeat: true when the knock-out was softened. Never in a forecast, and never in the
+   boss simulation (its heroes are built in memory), so win rates are as before. */
+Q.firstArmourGuard = () => { if (Q.forecasting || !S() || Q.armourEver()) return false;
+  const live = !(Q.sim && Q.sim.on);
+  Q.stopAct(true, 'You got away with one health. Some armour would help.');
+  S().hp = 1;
+  if (!S().armourTold) { S().armourTold = true;
+    Q.notify({ kind: 'warn', key: 'firstarmour', icon: 'shield', col: '#d8a64a', title: 'That was close', text: 'You got away with one health. Some armour would help.', sound: false, ttl: 12000 }); }
+  if (live) { Q.log('You got away with one health. Some armour would help.', 'bad'); Q.sfx('death'); }
+  return true; };
+})();
+
+</script>
+<script>
 /* Strong batches share ordinary item IDs. Store only the extra strength and number
    of enhanced doses, so older inventories and ordinary loot use their base effect. */
 (() => {
@@ -49262,7 +49379,7 @@ UI.V.settings = (...a) => {
 matchMedia('(hover: hover) and (pointer: fine)').addEventListener?.('change', () => UI.applyCursor());
 
 /* ================= 15. Hold to confirm big spends ================= */
-const HOLD_MS = 600, SPENDS = new Set(['buy', 'sell', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom']);
+const HOLD_MS = 600, SPENDS = new Set(['buy', 'sell', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen']);
 const SPEND_SEL = [...SPENDS].map(k => `button[data-do="${k}"]`).join(',');
 DQ.HOLD_MS = HOLD_MS;
 /* a spend is big at 10,000 coins, or at 1,000 when that is a quarter of what you hold */

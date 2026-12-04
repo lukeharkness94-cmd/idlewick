@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
       /* (6) a forecast leaves the stats, the bests and the rest alone */
       const before = JSON.stringify([S.ath, S.recoveryLeft, S.xp.athletics]); Q.forecast('rat'); S = Q.S; /* a forecast hands back a restored copy of the save */ out.forecastKept = before === JSON.stringify([S.ath, S.recoveryLeft, S.xp.athletics]);
       /* a real defeat rests for the shortened time */
-      const rat = D.MON.rat, keep = [rat.max, rat.hp, rat.att]; rat.max = 100; rat.hp = 1000; rat.att = 1000; S.hp = 1; S.settings.autoEat = false; Q.openingCombatNeed = () => null;
+      const rat = D.MON.rat, keep = [rat.max, rat.hp, rat.att]; rat.max = 100; rat.hp = 1000; rat.att = 1000; S.hp = 1; S.settings.autoEat = false; Q.openingCombatNeed = () => null; S.armourWorn = true; /* a hero who has never worn armour gets away on 1 health instead (js/town_second_key.js) */
       out.fight = !!Q.startAct('fight', 'rat', { quiet: true, pace: 'push' }); for (let i = 0; i < 240 && Q.act && !(S.recoveryLeft > 0); i++) Q.advanceTime(Q.act.dur); out.recoveryLeft = S.recoveryLeft; out.stop = (S.lastTaskStop || {}).reason || '';
       [rat.max, rat.hp, rat.att] = keep; S.recoveryLeft = 0; S.hp = Q.maxHp(); S.settings.autoEat = true;
       /* a save keeps the stats and bests; a broken one is mended */

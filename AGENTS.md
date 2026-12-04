@@ -759,6 +759,19 @@ dated line to the history file.
   pauses both until repaired. Standing is derived
   (10 per finished non-relic project), never a currency; local supplies need standing and the restored, undamaged
   building. Restoration migration version 1 rules in docs/connected-systems.md.
+- **Every town gate has two keys** (owner, 4 Dec 2026; `js/town_second_key.js`, `tests/town-second-key.cjs`): the next
+  town opens by beating the town's boss or, slowly and peacefully, by restoring it. Once every non-relic restoration
+  in a town is finished and undamaged, a last stage, the grand opening, costs 15,000 coins and ordinary materials the
+  town's projects use (`D.GRAND_OPENING`; needs as held / required tiles, atomic with rollback on a failed save, hold to
+  confirm). It opens the next road exactly as the boss win does for travel and nothing else: no trophy, kill or boss
+  quest, and the boss stays to fight, so never read "town unlocked" as "boss beaten". The last town has none. The map's
+  locked-town panel shows both routes as two labelled bars (`UI.gateRoutes`: "Beat <boss>" 0 / 1, "Finish restoring
+  <town>" n of N then the grand opening, with the opening's needs and button first once it is due); the Village header
+  has one chip that opens it. Words about a closed road name both routes ("beat Grubnash or finish restoring
+  Willowbrook"). **First-armour protection**: until the hero has ever worn armour (head, body, legs or shield;
+  `S.armourWorn`, set for older saves that wear some or have beaten a boss), a knock-out leaves them on 1 health and out
+  of the fight with no recovery time, and says so once ("You got away with one health. Some armour would help.").
+  Forecasts and simulations keep the ordinary defeat: a protected knock-out is still a lost fight.
 - **Guidance**: Next step never sends a hero to train with less food than their health (`DQ.foodStep`); the Before
   <boss> checklist (armour, ability, food) is skippable; follow-up restorations appear after 30 minutes without a reward;
   regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md.
@@ -842,5 +855,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `ladder-stories`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`. HANDOFF.md has the
+`combat-trials`, `ladder-stories`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `town-second-key`. HANDOFF.md has the
 full list.

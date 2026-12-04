@@ -40,7 +40,7 @@ DQ.goals = () => {
   if (na) { const p = lvlProg('defence', na.equip); add({ id: 'gear:def', cat: 'Combat', icon: 'shield', col: na.col, title: `${na.name} armour`, sub: `Defence ${def} → ${na.equip}`, pct: p.pct, eta: etaXp('defence', p.need), go: 'combat' }); }
   const front = D.TOWNS.find(t => DQ.townUnlocked(t.id) && !(S().towns[t.id] && S().towns[t.id].boss));
   if (front) {
-    const m = D.MON[front.boss], cb = DQ.combatLvl(), next = D.TOWNS[front.idx + 1], ok = cb >= m.boss.req;
+    const m = D.MON[front.boss], cb = DQ.combatLvl(), nextTown = D.TOWNS[front.idx + 1], next = nextTown && !DQ.townUnlocked(nextTown.id) ? nextTown : null, ok = cb >= m.boss.req;
     add({ id: 'boss:' + m.id, cat: 'Combat', sprite: m, col: m.col, title: ok ? `Defeat ${m.boss.short}` : `Face ${m.boss.short}`, sub: ok ? `Ready to challenge${next ? ` · opens ${next.name}` : ''}${front.id !== S().town ? ` · travel to ${front.name}` : ''}` : `Combat level ${cb} → ${m.boss.req}${next ? ` · opens ${next.name}` : ''}`, pct: ok ? 1 : clamp(cb / m.boss.req, 0, 1), go: front.id === S().town ? 'combat' : 'map', big: true, ready: ok });
   }
   /* 3. Hero level: skills, house, workers, queue slots */

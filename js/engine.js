@@ -129,7 +129,7 @@ DQ.townUnlocked = id => !!S().towns[id];
 DQ.questUnlocked = q => DQ.townUnlocked(q.town) && DQ.advLvl() >= q.adv && (!q.req || (S().q[q.req] && S().q[q.req].s === 'done'));
 DQ.questState = q => { const s = S().q[q.id]; return s ? s.s : DQ.questUnlocked(q) ? 'new' : 'locked'; };
 DQ.objProg = (q, st, i) => { const o = q.obj[i]; if (o.ev === 'level') return Math.min(DQ.lvl(o.key), o.n); if (!st) return 0; if (o.ev === 'deliver') return Math.min(DQ.have(o.key), o.n); if (o.ev === 'visit') return S().towns[o.key] && S().towns[o.key].visited ? 1 : 0; return st.p[i]; };
-DQ.questBlockers = q => { const out = []; if (!DQ.townUnlocked(q.town)) { const t = D.TOWN[q.town], prev = D.TOWNS[t.idx - 1]; out.push(`Reach ${t.name}${prev ? ` (defeat ${D.MON[prev.boss].boss.short} in ${prev.name})` : ''}`); } if (DQ.advLvl() < q.adv) out.push(`Hero level ${q.adv} (you: ${DQ.advLvl()})`); if (q.req && !(S().q[q.req] && S().q[q.req].s === 'done')) out.push(`Finish “${D.QM[q.req].name}”`); return out; };
+DQ.questBlockers = q => { const out = []; if (!DQ.townUnlocked(q.town)) { const t = D.TOWN[q.town], prev = D.TOWNS[t.idx - 1]; out.push(`Reach ${t.name}${prev ? ` (beat ${D.MON[prev.boss].boss.short} or finish restoring ${prev.name})` : ''}`); } if (DQ.advLvl() < q.adv) out.push(`Hero level ${q.adv} (you: ${DQ.advLvl()})`); if (q.req && !(S().q[q.req] && S().q[q.req].s === 'done')) out.push(`Finish “${D.QM[q.req].name}”`); return out; };
 
 /* One part of a multi-part quest is finished: say so and offer the next part (otherwise players keep repeating the finished one) */
 const OBJ_KIND = { catch: 'fish', chop: 'wood', mine: 'mine' };
@@ -616,6 +616,8 @@ function autoEat() {
   DQ.eat(fit, true);
 }
 function die() {
+  /* first-armour protection (js/town_second_key.js): a hero who has never worn armour gets away on 1 health; never in a forecast */
+  if (DQ.firstArmourGuard && DQ.firstArmourGuard()) return;
   /* recovering after a defeat: five minutes, shortened by Athleticism's Recovery (js/athletics.js); no fighting, other work at half speed */
   const rest = DQ.defeatRest ? DQ.defeatRest() : 5 * 60000, restWords = rest === 5 * 60000 ? 'five minutes' : DQ.restWords ? DQ.restWords(rest) : 'a while';
   if (!DQ.forecasting) S().recoveryLeft = rest;

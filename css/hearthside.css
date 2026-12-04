@@ -2472,3 +2472,14 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 @keyframes cw-crouch{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .ic{animation:none;opacity:.7}
 @media (prefers-reduced-motion:reduce){.cw-scout-hero img,.cw-scout-trail .ic,.cw-trail .ic{animation:none;opacity:.7}}
+/* A town gate's two routes (js/town_second_key.js): two labelled bars on the map's locked-town panel, the grand
+   opening's needs and button under them, and one chip in the Village header. */
+.gate-routes{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r-info);background:var(--panel2);display:grid;gap:10px}
+.gate-route{display:grid;gap:4px}
+.gate-route b{font:400 var(--fs-label)/1.2 var(--f-ui);white-space:normal}
+.gate-route .bar{height:10px}
+.gate-route small,.gate-grand small{font-size:var(--fs-meta);color:var(--mute)}
+.gate-grand{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.gate-grand p{margin:0}
+.gate-cost{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.village-map>.phead .gate-chip{flex:none;white-space:nowrap}
