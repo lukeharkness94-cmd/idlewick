@@ -611,12 +611,12 @@ test('combat guidance is derived from the shared damage-type rule and the real s
  assert.match(q.typeRuleText(D.MON.oldtusk),new RegExp(`\\+${Math.round((R.boss.weak-1)*100)}%.*${Math.round(R.boss.resist*100)}%`));
  assert.match(q.typeRuleText(D.MON.boar),new RegExp(`\\+${Math.round((R.normal.weak-1)*100)}%.*${Math.round(R.normal.resist*100)}%`));
  assert.match(D.AB.focus.text,new RegExp(`${R.boss.focus}×`));
- /* Old Tusk is weak to pierce: with no bow yet, the advice offers the shop's shortbow and arrows */
+ /* Old Tusk is weak to pierce: with no bow yet, the advice offers the shop's shortbow (4 Dec 2026: arrows are a bonus, never needed) */
  S.town='mossbarrow';S.towns.mossbarrow={visited:true,boss:false};S.coins=1e5;for(const k of ['attack','strength','defence','hitpoints'])S.xp[k]=D.XPF[20];S.hp=q.maxHp();
- let adv=q.prepAdvice('oldtusk');let w=adv.find(x=>x.key==='weak');assert.ok(w&&/shortbow/i.test(w.title)&&/arrows/.test(w.text),'bows are open from the start: the advice offers one '+JSON.stringify(w));
+ let adv=q.prepAdvice('oldtusk');let w=adv.find(x=>x.key==='weak');assert.ok(w&&/shortbow/i.test(w.title),'bows are open from the start: the advice offers one '+JSON.stringify(w));
  /* Ranged learned and a bow owned but no arrows: switch, and the advice names the missing arrows */
  S.unlocked.ranged=true;S.xp.ranged=D.XPF[20];S.inv.bow_oak=1;adv=q.prepAdvice('oldtusk');w=adv.find(x=>x.key==='weak');
- assert.match(w.title,/Switch to your oak shortbow/i);assert.match(w.text,/arrows/);
+ assert.match(w.title,/Switch to your oak shortbow/i);assert.doesNotMatch(w.text,/also need arrows/);
  S.inv.arrow_iron=100;adv=q.prepAdvice('oldtusk');assert.doesNotMatch(adv.find(x=>x.key==='weak').text,/also need arrows/);
  /* never suggests buying armour the player already owns */
  S.inv.iron_body=1;adv=q.prepAdvice('oldtusk');assert.ok(adv.some(x=>x.key==='equip:body'));assert.ok(!(adv.find(x=>x.key==='buy')||{items:[]}).items.includes('iron_body'));

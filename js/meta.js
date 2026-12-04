@@ -137,7 +137,6 @@ DQ.compareItem = id => {
   /* damage per second: how hard it hits, how often it lands, how fast you swing (a rough guide that ignores the enemy) */
   const dps = x => x.p.maxRaw * x.p.acc / x.speed, dpsD = Math.round((dps(B) / dps(A) - 1) * 100); rows.push({ n: 'Damage per second', a: 0, b: dpsD, d: dpsD, delta: true, unit: '%', key: true, main: true });
   const need = [];
-  if (slot === 'weapon' && B.style === 'ranged' && !(st.ammo.id && (st.ammo.n > 0 || DQ.have(st.ammo.id)))) need.push('Needs arrows equipped');
   if (slot === 'weapon' && B.style === 'magic' && DQ.have('rune') < 1) need.push('Needs Arcane runes');
   const can = DQ.canEquip(id);
   return { slot, cur: current, rows, itemRows, styleChange: A.style !== B.style ? [A.style, B.style] : null, need, unmet: can.ok ? '' : can.why };

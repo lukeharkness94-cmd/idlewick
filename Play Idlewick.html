@@ -9466,7 +9466,7 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
    prepared one (its weakness, its counter ability, good food) about 95%, so the Before-boss checklist matters. Each
    main boss after Grubnash scales its health (hp) and its hits (hit); evidence: node scripts/sim-bosses.cjs and
    COUNTER=1 node scripts/sim-bosses.cjs (docs/combat-balance.md). Mini-bosses and towers are unchanged. */
-D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.1,hit:1.25},pyrrhax:{hp:1.1,hit:1.25},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1,hit:1}};
+D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1,hit:1}};
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();
 
@@ -21522,7 +21522,7 @@ DQ.prepAdvice = (monId, fc) => {
       const dtypeOf = it => it.style === 'ranged' ? 'pierce' : it.wtype && D.WTYPES[it.wtype] && it.style !== 'magic' ? D.WTYPES[it.wtype].dtype : null;
       const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && weak.includes(dtypeOf(it)) && DQ.canEquip(id).ok; };
       /* a bow is only useful with arrows: say so, and where they come from */
-      const arrowsFor = id => { if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
+      const arrowsFor = id => { return ''; /* arrows are a bonus, never a need (4 Dec 2026) */ if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
       const have = Object.keys({ ...S().inv, ...(S().bank || {}) }).find(id => owned(id) && fits(id)), shop = stock.find(fits);
       const name = D.DTYPES[weak[0]] ? D.DTYPES[weak[0]].name.toLowerCase() : weak[0];
       /* elemental weaknesses are met with a spell: say which one, and what is missing (staff, runes or Magic level) */
@@ -21924,7 +21924,6 @@ DQ.compareItem = id => {
   /* damage per second: how hard it hits, how often it lands, how fast you swing (a rough guide that ignores the enemy) */
   const dps = x => x.p.maxRaw * x.p.acc / x.speed, dpsD = Math.round((dps(B) / dps(A) - 1) * 100); rows.push({ n: 'Damage per second', a: 0, b: dpsD, d: dpsD, delta: true, unit: '%', key: true, main: true });
   const need = [];
-  if (slot === 'weapon' && B.style === 'ranged' && !(st.ammo.id && (st.ammo.n > 0 || DQ.have(st.ammo.id)))) need.push('Needs arrows equipped');
   if (slot === 'weapon' && B.style === 'magic' && DQ.have('rune') < 1) need.push('Needs Arcane runes');
   const can = DQ.canEquip(id);
   return { slot, cur: current, rows, itemRows, styleChange: A.style !== B.style ? [A.style, B.style] : null, need, unmet: can.ok ? '' : can.why };
@@ -22473,7 +22472,7 @@ UI.V.magic = () => {
   if(tab==='Alchemy'){
     const ids=Object.keys({...S().inv,...S().bank}).filter(id=>D.ITEMS[id].val>=8&&!DQ.isEquipped(id)&&D.ITEMS[id].type!=='food'&&id!=='rune').sort((a,b)=>D.ITEMS[b].val-D.ITEMS[a].val);
     const choices=ids.map(id=>({id,name:D.ITEMS[id].name,artKind:'item',artId:id,blocked:!alchemy||DQ.have('rune')<alchemy.runes,caption:`${DQ.have(id)} held`,reason:'Find the missing casting supplies.',info:alchemy?`<div class="alchemy-outcome"><span>1 item →</span><b>${UI.money(Math.round(D.ITEMS[id].val*alchemy.mult))}</b></div><p class="sm">${esc(alchemy.name)} · consumes the selected item. Equipped gear stays safe.</p>${UI.needTiles({[id]:1,rune:alchemy.runes})}`:''}));
-    body=!alchemy?`<section class="panel magic-empty"><h2>Alchemy opens at Magic ${D.ALCH[0].lvl}</h2><p>Train Magic in combat with a staff. Alchemy turns spare items into coins.</p><button class="btn primary" data-do="tab" data-a="magic" data-b="Spellbook">Prepare a combat spell</button></section>`:choices.length?UI.taskPanel('magic','Alchemy','alch',choices,'Transmute'):`<section class="panel magic-empty"><h2>No spare items to transmute</h2><p>Gather or make an item worth at least 8 coins.</p><button class="btn" data-do="go" data-a="character">Open inventory</button></section>`;
+    body=!alchemy?`<section class="panel magic-empty"><h2>Alchemy opens at Magic ${D.ALCH[0].lvl}</h2><p>Train Magic by fighting with a staff or casting your spell. Alchemy turns spare items into coins.</p><button class="btn primary" data-do="tab" data-a="magic" data-b="Spellbook">Prepare a combat spell</button></section>`:choices.length?UI.taskPanel('magic','Alchemy','alch',choices,'Transmute'):`<section class="panel magic-empty"><h2>No spare items to transmute</h2><p>Gather or make an item worth at least 8 coins.</p><button class="btn" data-do="go" data-a="character">Open inventory</button></section>`;
   }else{
     const spell=D.SPELLS.find(sp=>sp.id===S().spell&&sp.lvl<=level)||D.SPELLS[0],el=D.DTYPES[D.SPELL_EL[spell.id]],staff=DQ.weaponStyle()==='magic',owned=Object.keys({...S().inv,...S().bank}).find(id=>D.ITEMS[id].style==='magic'&&DQ.canEquip(id).ok);
     body=`<div class="magic-spellbook"><section class="panel magic-spell-focus"><div class="magic-emblem">${DQ.artImage('skill','magic',64)}</div><span class="k">Selected combat spell</span><h2>${esc(spell.name)}</h2><p>${esc(el.name)} · base max hit ${spell.max}</p><p class="dim">Cast automatically in combat with a staff.</p>${UI.needTiles({rune:spell.runes})}<div class="magic-readiness"><span class="${staff?'ok':'warn'}">${staff?'✓ Staff equipped':'Staff required'}</span><span class="${DQ.have('rune')>=spell.runes?'ok':'warn'}">${DQ.have('rune')>=spell.runes?fmt(Math.floor(DQ.have('rune')/spell.runes))+' casts ready':'Casting supplies needed'}</span></div><div class="btnrow">${!staff?`<button class="btn" data-do="${owned?'equip':'route'}" data-a="${owned||'staff_normal'}">${owned?'Equip your staff':'Find a staff'}</button>`:''}<button class="btn primary" data-do="go" data-a="combat">Open Combat</button></div></section><section class="panel magic-spell-choices"><div class="phead"><h2>Choose a spell</h2></div><div class="spells">${D.SPELLS.map(sp=>{const locked=level<sp.lvl,element=D.DTYPES[D.SPELL_EL[sp.id]];return `<button class="spell ${sp.id===spell.id?'on':''} ${locked?'locked':''}" data-do="spell" data-a="${sp.id}" aria-pressed="${sp.id===spell.id}" ${locked?'disabled':''}>${ico(locked?'lock':element.ic)}<b>${locked?'???':esc(sp.name)}</b><small>${locked?'Magic '+sp.lvl:`${esc(element.name)} · ${sp.runes} ${DQ.itemDiscovered('rune')?(sp.runes===1?'rune':'runes'):'casting supplies'} per cast`}</small></button>`;}).join('')}</div></section></div>`;
@@ -37483,7 +37482,7 @@ Q.combatEquip=id=>{
  const before=JSON.parse(JSON.stringify(S())),r=Q.equipItem(id);if(!r.ok)return Q.toast(r.why,true),false;
  Q.fxDirty();if(!Q.save()){Q.S=before;Q.xpAliases?.(Q.S);Q.fxDirty();return false;}Q.emit('shop');return true;
 };
-U.B.combatreserve=e=>{const w=D.ITEMS[S().equip.weapon],sp=D.SPELLS.find(s=>s.id===S().spell),shots=w?.style==='ranged'?S().ammo.n:w?.style==='magic'?Math.floor(Q.have('rune')/(sp?.runes||1)):null;e.textContent=shots===null?'':`${shots} ${w.style==='ranged'?'equipped arrows':'casts with held runes'} · approximately ${(shots*Q.combatInterval()/60000).toFixed(1)} minutes of attacking. Free-shot effects may extend this estimate.`;};
+U.B.combatreserve=e=>{const w=D.ITEMS[S().equip.weapon],sp=D.SPELLS.find(s=>s.id===S().spell),arrows=w?.style==='ranged'&&S().ammo.n>0?S().ammo.n:0,cast=Q.castSpell&&Q.castSpell(),casts=cast?Math.floor(Q.have('rune')/(cast.runes||1)):0;e.textContent=[arrows?`${arrows} arrows in the quiver, about ${(arrows*Q.combatInterval()/60000).toFixed(1)} minutes of better shots`:'',cast?`${casts} casts of ${cast.name} with your runes, about ${(casts*Q.spellEvery(cast)/60000).toFixed(1)} minutes`:''].filter(Boolean).join(' · ');};
 const emptyIcon=k=>({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:'sword',ring:'ring',amulet:'amulet',ammo:'arrow_ammo'})[k];
 U.DO.magicrunes=()=>{U.tab.magic='Runes';Q.go('magic');};
 const runeAmmo=()=>!(S().ammo.n>0)&&Q.weaponStyle()==='magic'&&Q.have('rune')>0;
@@ -37495,7 +37494,7 @@ const totals=()=>{const b=Q.bonus(),st=Q.weaponStyle(),rows=[['Accuracy',b.atk,'
 U.B.combatequipped=e=>{const sig=JSON.stringify([S().equip,S().gearInscriptions,S().ammo,S().look,Q.weaponStyle()==='magic'?Q.have('rune'):0]);if(e._gearSig!==sig){e._gearSig=sig;e.innerHTML=loadout();const t=e.parentElement&&e.parentElement.querySelector('.combat-equipped-totals');if(t)t.innerHTML=totals();}};
 const showLoadout=()=>{if(U.view!=='combat')return;const col=document.querySelector('#view .combat-x>.combat-targets');if(!col||col.querySelector('.combat-equipped'))return;col.insertAdjacentHTML('beforeend','<section class="panel combat-equipped" aria-label="Equipped combat gear"><h3>Equipped</h3><div class="combat-equipped-grid" data-b="combatequipped"></div><p class="combat-equipped-totals"></p></section>');U.B.combatequipped(col.querySelector('[data-b="combatequipped"]'));};
 const body=()=>{const slot=U.combatGearSlot||'weapon',current=equippedId(slot),owned=Object.keys({...S().inv,...S().bank}).filter(id=>D.ITEMS[id]?.slot===slot&&Q.have(id)>0);
- const weapon=D.ITEMS[S().equip.weapon],spell=D.SPELLS.find(s=>s.id===S().spell),shots=weapon?.style==='ranged'?S().ammo.n:weapon?.style==='magic'?Math.floor(Q.have('rune')/(spell?.runes||1)):null;
+ const weapon=D.ITEMS[S().equip.weapon],spell=D.SPELLS.find(s=>s.id===S().spell),shots=(weapon?.style==='ranged'&&S().ammo.n>0)||(Q.castSpell&&Q.castSpell())?1:null;
  return `<div class="combat-gear">${shots!==null?'<p class="sm" data-b="combatreserve"></p>':''}${U.combatGearFocused?'':`<nav class="combat-gear-slots" aria-label="Equipment slots">${Q.SLOTS.map(k=>{const id=equippedId(k);return `<button class="btn ${slot===k?'on':''}" data-do="combatgearslot" data-a="${k}" aria-pressed="${slot===k}">${id?Q.itemIco(D.ITEMS[id]):ico(({head:'helm',body:'body',legs:'legs',shield:'shield',weapon:'sword',ring:'ring',amulet:'amulet',ammo:'arrow_ammo'})[k])}<span>${esc(Q.SLOT_NAMES[k])}</span><small>${id?esc(D.ITEMS[id].name):'Empty'}${k==='ammo'&&id?' · '+S().ammo.n:''}</small></button>`;}).join('')}</nav>`}<section><h3>${esc(Q.SLOT_NAMES[slot])}</h3><p>${current?'Equipped: '+esc([D.ITEMS[current].name,Q.wornInscription?.(current)].filter(Boolean).join(' · ')):'Nothing equipped'} · Backpack and bank supplies</p><div class="combat-gear-options">${owned.map(id=>{const it=D.ITEMS[id],c=Q.canEquip(id),copies=U.copyOptions?.(id,['pack','bank']);return `<article class="combat-gear-item">${Q.itemIco(it)}<div><b>${esc(it.name)}</b><small>${U.statLine(it.b)||''} · ${Q.have(id)} held</small>${U.gearPurpose?U.gearPurpose(it,false):''}${!copies&&U.compareLine?U.compareLine(id):''}${copies?'':'<small>'+esc(c.ok?'Ready':c.why)+'</small>'}</div>${copies||`<button class="btn ${c.ok?'primary':''}" data-do="combatequip" data-a="${id}" ${c.ok?'':'disabled'}>Equip ${esc(it.name)}</button>`}</article>`;}).join('')||'<p>No spare equipment for this slot. Your current gear stays equipped.</p>'}</div></section><p class="sm">Changing gear keeps the current encounter and running activity. A bow needs equipped arrows; a staff needs runes.</p></div>`;
 };
 const refresh=()=>{const e=document.querySelector('.combat-gear')?.parentElement;if(e){e.innerHTML=body();U.upd();}};
@@ -37900,6 +37899,7 @@ Q.prepAdvice=(...args)=>{
  return [...rows.filter(x=>!x.preparing),...rows.filter(x=>x.preparing)];
 };
 Q.combatSupplyStep=()=>{
+ return null; /* 4 Dec 2026: arrows and runes are a bonus; no weapon needs a supply to fight */
  const style=Q.weaponStyle();if(!['ranged','magic'].includes(style))return null;
  let id='rune',held=Q.have(id);
  if(style==='ranged'){
@@ -40702,7 +40702,7 @@ D.DRILLS = {
 };
 const drill = id => { const [st, d] = String(id).split(':'); const row = (D.DRILLS[st] || []).find(x => x.id === d); return row ? { st, row } : null; };
 const STYLE_WORD = { melee: 'a melee weapon', ranged: 'a bow' };
-Q.drillXp = id => { const x = drill(id); if (!x) return 0; const ps = Q.pstats(); const max = ps.style === x.st ? ps.max : 1; return Math.max(1, Math.round(.22 * max * x.row.mult * 10) / 10); };
+Q.drillXp = id => { const x = drill(id); if (!x) return 0; const ps = Q.pstats(); const max = ps.style === x.st ? ps.max : 1; return Math.max(1, Math.round(.22 * max / (D.hitGrowth ? D.hitGrowth(Q.attackLvl()) : 1) * x.row.mult * 10) / 10); };
 const holdsPracticeWeapon = style => !!S().equip.weapon && Q.weaponStyle() === style;
 Q.KIND_EXT.drill = {
   valid: id => !!drill(id),
