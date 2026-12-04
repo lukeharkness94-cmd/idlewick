@@ -40,3 +40,10 @@ Both cleared Willowbrook, reached Mossbarrow and finished six quests. The online
 ## Build and presentation
 
 The packaged game contains all 228 source scripts in index order. The engine regression reported 129 passes. At 1440 × 900 the browser checked eight milestones, three highlighted decisions and a fully visible Close button on all sixteen non-combat panels. The larger panel draws additional columns where the display allows. This change applies only when a non-combat milestone list is present.
+
+
+## Final regression result
+
+The runner exercised 129 test files. It reported 107 first-run passes, 15 passes on retry and seven persistent failures. The two layout retries (UI rules and the all-screen audit) followed shipyard fixes; each also passed independently. The other thirteen retries passed without an associated fix. The original Task 0 suite had 124 first-run passes, one retry pass and eight failures across 133 files. The scopes differ because the current run omits dedicated combat checks and includes newly added coverage.
+
+All seven persistent failures also failed at Task 0: creature-roster, item-navigation-ui, play-feedback-ui, skill-first-steps, ui-effects, ui-journeys and writing-navigation-stability-ui. The eighth baseline failure was the deferred combat close-up check. The review branch is available for testing. Universal defaults-only completion remains unverified.
