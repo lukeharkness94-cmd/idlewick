@@ -735,6 +735,12 @@ dated line to the history file.
   among them) and carve for two planks. The sign hangs on the building in the town scene (`extras.signs`); carving again
   replaces it; a damaged building shows none until repaired. Appearance only: no XP, bonus or unlock. Saved in
   `S.signs`, spent and saved together.
+- **Seven more legends** (owner, 4 Dec 2026: "Add seven, Muse's numbers"; `js/legends_seven.js`,
+  `tests/legends-seven.cjs`): Scholarship, Beastmastery, Melee, Ranged, Magic and Athleticism each hide a legendary
+  find, and Defence and Health share the old fighter's. From level 80 every finished action (a study, a session or
+  capture try, a lap, a win with that kind of weapon; any win for the old fighter's) is a 1 in 2,000 chance, and the
+  count shown on the skill's page guarantees it by 2,500. No method, weather or lead quest. Each is a `D.DEPTH_RARE`
+  legend: its own art, found once, taken by the museum's Rare finds wing. Never in a forecast.
 - **Mastery guilds** (`js/mastery_guilds.js`) extend all skills at 99 through side quests; never reset earned ranks.
 - **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth, a new mechanic
   at 10, 20 ... 90 and 99 (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks
