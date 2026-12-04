@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     const dots = await p.evaluate(() => DQ.data.SKILLS.filter(s => /pxi-bit/.test(DQ.ico(s.id))).map(s => s.id));
     assert.deepEqual(dots, [], 'every skill has its own icon');
     /* 4 */
-    const shelf = await p.evaluate(() => { const D = DQ.data; DQ.S.settings.availOnly = { ...DQ.S.settings.availOnly, 'tool:axe': false }; DQ.ui.shopTab = 'buy'; DQ.ui.shopCategory = 'tools'; DQ.ui.shopToolFamily = 'axe'; DQ.go('shop'); DQ.ui.render(true);
+    const shelf = await p.evaluate(() => { const D = DQ.data; DQ.S.settings.availOnly = { ...DQ.S.settings.availOnly, 'tool:axe': false }; DQ.S.settings.showOwned = true; /* 4 Dec 2026: owned tiers show only with Show owned on */ DQ.ui.shopTab = 'buy'; DQ.ui.shopCategory = 'tools'; DQ.ui.shopToolFamily = 'axe'; DQ.go('shop'); DQ.ui.render(true);
       const id = Object.keys(D.ITEMS).find(k => /^tool_axe_/.test(k) && DQ.shopUpgradeState(k) && DQ.shopUpgradeState(k).ready && !DQ.toolUpgradeOwned(k)); const before = document.querySelectorAll('[data-tool]').length;
       DQ.ui.DO.shopselect(id); DQ.ui.DO.buyupgrade(id); DQ.ui.render(true); const card = document.querySelector(`[data-tool="${id}"]`);
       return { id, before, after: document.querySelectorAll('[data-tool]').length, owned: card && /Owned/.test(card.innerText), selected: DQ.ui.shopSelected.buy === id }; });
