@@ -1668,3 +1668,10 @@ automatic from Health 20 (`D.SECOND_WIND`, `S.stats.rallies`). Old saves: a Defe
 and Second Wind leaves its ability slot. The Combat page's fighter panel shows the weapon skill and Combat level, then
 Attack, Defence and Health. Next: step 3, the spell slot and the board (weapon, spell, three abilities, pace; Auto).
 
+## Combat rework, step 3 of 8 (4 December)
+
+The board (`js/combat_board.js`): spell slot with any weapon (`UI.DO.spellpick`), fight pace (`settings.fightPace`),
+Auto (`settings.boardAuto`, default on; `DQ.autoBoard` runs inside `startAct`, so forecasts use it too). The old
+tactics pop-up is the board sheet. Next: step 4, Athleticism (rail skill, three-course gauntlet: speed, dodge,
+recovery; best times; outside Combat level).
+

@@ -611,3 +611,6 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 4 Dec 2026: combat rework, step 2. Defence and Health became attributes that every fight trains; the Train Defence
   stance, their rail tiles and the Second Wind ability (below 30% health: heal 30%) were removed. Second wind is now
   automatic from Health 20 (rally to half health at the retreat floor, once a fight), as the owner accepted.
+- 4 Dec 2026: combat rework, step 3. The board: a spell slot beside any weapon, the fight pace and Auto, replacing the
+  Combat tactics button and pop-up (its three presets live on the board as how abilities are used; "Automatic" is now
+  "Balanced" so it is not confused with Auto).

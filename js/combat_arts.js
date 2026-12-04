@@ -103,12 +103,16 @@ Object.assign(UI.DO, {
    it opens that style's book. Before 26 Nov this was a link in the Fighting style panel. */
 const render0 = UI.render;
 const place = () => { if (UI.view !== 'combat') return; const box = document.querySelector('#view .combat-abils'); if (!box || box.querySelector('.cx-art')) return;
-  const st = Q.weaponStyle(), art = st === 'magic' ? (D.SPELLS.find(s => s.id === S().spell && Q.lvl('magic') >= s.lvl) || D.SPELLS[0]) : Q.artFor(st); if (!art) return;
-  const kind = st === 'magic' ? 'Spell' : st === 'ranged' ? 'Shot' : 'Technique', page = st === 'magic' ? 'magic' : st;
-  const html = `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${page}" data-tip="text:${esc(kind)}: ${esc(art.name)}${art.text ? ' · ' + esc(art.text) : ''} · choose another in ${esc(D.SK[page] ? D.SK[page].name : page)}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>`;
+  /* 4 Dec 2026: the spell is a slot of its own beside any weapon, so the panel shows the weapon's technique or shot and
+     then the spell (UI.spellLabel, js/combat_board.js); a staff has no technique, only its spell */
+  const st = Q.weaponStyle(), art = st === 'magic' ? null : Q.artFor(st), sl = UI.spellLabel ? UI.spellLabel() : null; if (!art && !sl) return;
+  const kind = st === 'ranged' ? 'Shot' : 'Technique', tight = document.documentElement.classList.contains('short') || document.documentElement.classList.contains('rail-tight');
+  const artTip = art ? `text:${esc(kind)}: ${esc(art.name)}${art.text ? ' · ' + esc(art.text) : ''} · choose another in ${esc(D.SK[st] ? D.SK[st].name : st)}` : '';
   /* windows under 1180 page px tall (html.rail-tight, a 1080 screen included): on the panel's heading line, so the
      column's three empty slots stay inside the window (polish audit, 30 Nov 2026) */
-  if (document.documentElement.classList.contains('short') || document.documentElement.classList.contains('rail-tight')) { box.querySelector('.kit-head .k')?.insertAdjacentHTML('afterend', `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${page}" data-tip="text:${esc(kind)}: ${esc(art.name)}${art.text ? ' · ' + esc(art.text) : ''}">${ico('book')}<span>${esc(art.name)}</span></button>`); return; }
+  if (tight) { const k = box.querySelector('.kit-head .k'); if (!k) return;
+    k.insertAdjacentHTML('afterend', (art ? `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<span>${esc(art.name)}</span></button>` : '') + (sl ? `<button type="button" class="linkish cx-art cx-art-line cx-spell ${sl.on ? '' : 'off'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<span>${esc(sl.name)}</span></button>` : '')); return; }
+  const html = (art ? `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>` : '') + (sl ? `<button type="button" class="ab-tile on cx-art cx-spell ${sl.on ? '' : 'idle'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<b>${esc(sl.name)}</b><small>${esc(sl.small)}</small></button>` : '');
   const grid = box.querySelector('.ab-tile')?.parentElement; if (grid) grid.insertAdjacentHTML('afterbegin', html); else box.querySelector('.kit-head')?.insertAdjacentHTML('afterend', html); };
 UI.render = (...a) => { const r = render0(...a); try { place(); setTimeout(place, 0); } catch (e) {} return r; };
 })();

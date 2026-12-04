@@ -555,6 +555,15 @@ dated line to the history file.
   neither. They show on the Combat page beside Attack. **Second wind** is automatic from Health 20 (`D.SECOND_WIND`):
   once a fight, at the retreat floor (Careful 40%, Steady 25%, Push 15%) with food unable to lift it, the hero rallies
   to half health instead of retreating; it works away and in forecasts and takes no ability slot.
+- **The board** (owner, 4 Dec 2026; `js/combat_board.js`, `tests/combat-board.cjs`): how the hero fights is one set of
+  choices: the weapon, one spell (a slot in the Abilities panel with any weapon; its picker shows known spells with
+  their hit and rune cost, unknown ones as ??? and a level, and No spell), the ability slots and the pace. The board
+  button beside Equipped ("Auto · Steady") opens the sheet: Auto, Pace (Careful, Steady, Push with their retreat
+  floors) and how abilities are used (Balanced, Finish strong, Guarded). **Auto** is on for a new hero: as a fight
+  starts it slots both answers to a boss's special and then the hardest hitters the weapon can use, and the known,
+  affordable spell that does most against what the hero knows of the creature (`DQ.autoBoard`); a choice made by hand
+  turns it off, the sheet turns it back on. Auto alone must clear every boss at its gate at least as well as the plain
+  hero (`AUTO=1 node scripts/sim-bosses.cjs`). A slotted ability's tile says when it acts ("Every 4th attack").
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
