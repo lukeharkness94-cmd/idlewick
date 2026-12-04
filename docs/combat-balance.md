@@ -122,3 +122,17 @@ Ranged and Magic used to count 1.5x in the combat level, earn 4 XP per damage (M
 Now all three use the same combat-level weight (0.65 per level), the same 4/3 effective level, and the same XP per hit (2 offensive, or 4 Defence when defensive). Bows and staves equip at the sword tiers (1, 10, 20, 30, 40, 50, 60); spells at Magic 1, 12, 26, 42, 56; Alchemy at 16 and 40; Aimed Shot 4, Pin Down 18, Keep Distance 30, Elemental Focus 8, Arcane Ward 22; robes 1, 15, 30, 45. Existing Ranged and Magic levels are kept, so those heroes only get stronger.
 
 `PARITY=1 node scripts/sim-bosses.cjs` (same level in every skill, shield for everyone since nothing is two-handed, weaknesses removed): ranged and magic win 100% at every boss, melee 86-100% (Frostmaw 86%, Pyrrhax 91%). Melee is slightly behind but has no running cost; arrows and runes do. The melee ladder is unchanged. Gear bonuses are now labelled Accuracy and Power.
+
+## The fighting skills' eight milestones (4 Dec 2026, step 6)
+
+Melee, Ranged and Magic now show eight milestones in the perk reference like the other skills: five from the reward
+table and three decisions of their own. No reward was removed; the ones no longer shown as milestones still unlock at
+their level and are still announced by the level-up note.
+
+| Skill | Before (ten steps shown) | After (eight shown; **bold** = the skill's own decision) | Still unlock, not shown as milestones |
+|---|---|---|---|
+| Melee | 10 Footwork drills · 20 Heavy drills · 30 Heavy Swing · 40 Bleeding Edge · 50 Guard Breaker · 60 Bounties · 70 Cleave · 80 Battle Rhythm · 90 Bloodlust · 99 Melee mastery | 10 Footwork drills · 20 Heavy drills · **20 Climb the duelling circuit** · **40 Choose Feint or Power Strike** · 60 Bounties · 70 Cleave · **80 Look for the champion's wrap** · 99 Melee mastery | 30 Heavy Swing · 40 Bleeding Edge · 50 Guard Breaker · 80 Battle Rhythm · 90 Bloodlust |
+| Ranged | 10 Quick nocks · 20 Long draws · 30 Keep Distance · 40 Yew bows · 50 Magic bows · 60 Bounties · 70 Volley · 80 Heavy Draw · 90 Deadeye · 99 Ranged mastery | 10 Quick nocks · 20 Long draws · **20 Shoot for rank** · 30 Keep Distance · **40 Open with Steady Aim** · 60 Bounties · **80 Look for the arrow that came back** · 99 Ranged mastery | 40 Yew bows · 50 Magic bows · 70 Volley · 80 Heavy Draw · 90 Deadeye |
+| Magic | 10 Quartz runes · 20 Careful transmuting · 30 Maple staves · 40 High Alchemy · 50 Quick transmuting · 60 Bounties · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo · 99 Magic mastery | **1 Ready a spell beside any weapon** · 10 Quartz runes · 20 Careful transmuting · **20 Sit the examination** · 40 High Alchemy · 60 Bounties · **80 Look for the spark that would not go out** · 99 Magic mastery | 30 Maple staves · 50 Quick transmuting · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo |
+
+Athleticism's eight are listed in docs/skill-depth.md with the skill.

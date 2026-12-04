@@ -17,6 +17,7 @@ const fs=require('node:fs');
    D.TOWNS.forEach(t=>S.towns[t.id]={visited:true,boss:false});S.coins=1e7;DQ.fxDirty();
    /* deterministic randomness for the whole check */
    let seed=99;Math.random=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
+   /* live play here is attended play: on a loaded machine the test runs past the five idle minutes after which the game treats the player as away (4 Dec 2026: Soft Paws and Last stand then had nothing to answer) */DQ.worldIdle=()=>false;
    window.__setup=(town,gear,pet,extra)=>{const S=DQ.S;DQ.data.SECOND_WIND.lvl=20;S.town=town;S.equip={};S.ammo={id:null,n:0};S.inv={shrimp:0};S.pets.active=null;DQ.act=null;DQ.fight=null;S.act=null;
     for(const id of gear){S.inv[id]=(S.inv[id]||0)+(id.startsWith('arrow')?5000:1);const r=DQ.equipItem(id);if(r&&r.ok===false)throw new Error('cannot equip '+id+': '+r.why);}
     if(pet){S.pets.owned[pet]=S.pets.owned[pet]||{aff:0,found:1};DQ.setPet(pet);}
@@ -52,8 +53,9 @@ const fs=require('node:fs');
   for(const [key,[town,gear,kind,id]] of Object.entries(U)){
    const r=await page.evaluate(([town,gear,kind,id,key])=>{
     const S=DQ.S,run=mode=>{window.__setup(town,gear,null,key==='laststand'||key==='holdline'?(S)=>{S.settings.autoEat=false;/* the automatic Second wind (4 Dec 2026) would rally before the lethal blow Last stand answers */if(key==='laststand')DQ.data.SECOND_WIND.lvl=999;}:null);
-     if(mode==='forecast'){let f=null;/* chance effects (riposte) can miss in one short forecast now melee wins quickly: up to four forecasts */for(let i=0;i<4;i++){S.hp=Math.ceil(DQ.maxHp()/2);f=DQ.forecast(id);const h=window.__hits();if(!f||f.blocked||(h[key]||0)>0)break;}return {hits:window.__hits(),blocked:!f||f.blocked};}
+     if(mode==='forecast'){let f=null;/* chance effects (riposte) can miss in one short forecast now melee wins quickly: up to four forecasts; twelve since 4 Dec 2026, when the spell moved to its own slower timer and a per-cast chance (Aetherwell) got fewer rolls in one forecast */for(let i=0;i<12;i++){S.hp=Math.ceil(DQ.maxHp()/2);f=DQ.forecast(id);const h=window.__hits();if(!f||f.blocked||(h[key]||0)>0)break;}return {hits:window.__hits(),blocked:!f||f.blocked};}
      if(!DQ.startAct(kind,id,{quiet:true}))return {hits:{},blocked:true};
+     /* lifesteal only shows when there is health to give back; a level-99 hero is rarely hurt by a wolf, so the fight starts wounded (4 Dec 2026: it passed or failed by chance) */if(key==='lifesteal')S.hp=Math.ceil(DQ.maxHp()/2);
      if(mode==='live'){for(let i=0;i<600;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);}else DQ.simulate(DQ.offlineEff(3*3600e3),3*3600e3);
      const h=window.__hits();DQ.stopAct(true);return {hits:h};};
     const live=run('live'),off=run('offline'),fc=run('forecast');

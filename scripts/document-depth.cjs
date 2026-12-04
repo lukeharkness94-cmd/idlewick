@@ -14,7 +14,7 @@ const root = path.resolve(__dirname,'..');
     })));
     const file = path.join(root,'docs/skill-depth.md');
     let doc = fs.readFileSync(file,'utf8');
-    doc = '# Skill depth\n\nThe sixteen non-combat skills each have eight visible milestones in the perk reference. Gold edges mark the three decisions that give each skill its character. Recipes, materials and rewards can unlock between milestones. Regenerate the reference tables from the packaged game with `node scripts/document-depth.cjs`.\n\n'+doc.slice(doc.indexOf('## The layers'));
+    doc = '# Skill depth\n\nThe sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism) each have eight visible milestones in the perk reference. Gold edges mark the three decisions that give each skill its character. Recipes, materials and rewards can unlock between milestones. Regenerate the reference tables from the packaged game with `node scripts/document-depth.cjs`.\n\n'+doc.slice(doc.indexOf('## The layers'));
     for (const {name,rows,rewards} of skills) {
       const heading = '### '+name+'\n';
       const at = doc.indexOf(heading), end = doc.indexOf('\n### ',at+heading.length);

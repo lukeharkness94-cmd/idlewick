@@ -24,7 +24,7 @@ DQ.ability = id => {
 DQ.toggleAbility = id => {
   const L = S().abilities = S().abilities || [], a = D.AB[id];
   if (L.includes(id)) { L.splice(L.indexOf(id), 1); S().settings.autoAbil = false; return true; }
-  if (!DQ.abilUnlocked(a)) return DQ.toast(`Requires ${D.SK[a.skill].name} ${a.lvl}`, true);
+  if (!DQ.abilUnlocked(a)) return DQ.toast(a.need ? a.need : `Requires ${D.SK[a.skill].name} ${a.lvl}`, true);
   if (L.length >= DQ.abilSlots()) return DQ.toast(`All ${DQ.abilSlots()} ability slots are full. Remove one first.`, true);
   L.push(id); return true;
 };

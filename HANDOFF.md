@@ -1689,3 +1689,18 @@ feet, Deep lungs), ten depth steps (all things the gauntlet already opens), an e
 page per course, a workshop rank (Lap slate), a yard district and its work-scene marks and life. No mastery guild yet.
 The boss sims do not load Athleticism, so a plain hero is unchanged; a hero who has trained Speed and Dodge is stronger
 than the sims assume (about +15% accuracy and defence roll at 99 each). `tests/athletics.cjs`. Next: step 5.
+
+## Combat rework, steps 5 and 7 of 8 (4 December)
+
+- **Step 7, seven more legends** (`js/legends_seven.js`, `tests/legends-seven.cjs`): Scholarship, Beastmastery, Melee,
+  Ranged, Magic, Athleticism (registered only when that skill exists) and one shared by Defence and Health. From level 80
+  each finished action is 1 in 2,000, guaranteed by 2,500; the count is a chip on the skill's page (the old fighter's
+  shows on Melee, Ranged and Magic). No lead quests. They are `D.DEPTH_RARE` legends, so art, museum entry and donate
+  button come from js/depth.js. Count saved in `S.depth.legendCount`.
+- **Step 5, the three ladders** (`js/combat_trials.js`, `tests/combat-trials.cjs`): Duelling circuit (Melee tab),
+  Shooting match (Ranged tab), Examination (Magic tab). Five ranks at skill 20/40/60/75/90; a go is twelve tries from
+  `Q.pstats` against a fighter of the rank's level (`oppAcc`, `oppDef`), odds shown exactly (`Q.trialOdds`). Entry costs
+  20 warm-ups (`Q.trialWarm`: drill or alchemy cast 1, fight won 4). First win: a quarter of that level's XP; ranks 2
+  and 4 teach `D.TRIAL_ABIL` abilities (engine hooks beside Executioner in js/engine.js; `Q.abilUnlocked` reads the
+  rank). Boss sims are unchanged (no sim hero holds a rank). What it can't tell you: whether the warm-up count feels
+  right in play; that needs a human.

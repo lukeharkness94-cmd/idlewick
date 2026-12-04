@@ -7177,6 +7177,16 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .cb-spell b{display:inline-flex;align-items:center;gap:6px}
 #view .combat-abils .cx-art-line.cx-spell.off{opacity:.75}
 @media(max-width:860px){.cb-row{grid-template-columns:1fr}}
+/* the three ladders (js/combat_trials.js): rank cards beside the chosen rank, a warm-up bar, the result's pips */
+.tr-card{min-height:118px}.tr-card .tr-rank{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);color:var(--mute)}.tr-card .tr-teach{color:var(--brass)}
+.tr-card.won .tr-rank{color:var(--good)}.tr-card.locked{filter:grayscale(1);opacity:.7}
+.tr-prep{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:10px 0}.tr-prep .bar{min-width:80px}
+.tr-go{width:100%}.tr-why{display:block;margin-top:6px}
+.tr-result .tr-verdict{font-size:var(--fs-h3)}.tr-result.won .tr-verdict b{color:var(--good)}.tr-result.lost .tr-verdict b{color:var(--bad)}
+.tr-rows{display:grid;gap:8px;margin:10px 0}.tr-rows>div{display:grid;grid-template-columns:minmax(90px,auto) 1fr;align-items:center;gap:10px}
+.tr-pips{display:flex;gap:4px;flex-wrap:wrap}.tr-pips i{width:14px;height:14px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 45%,transparent)}
+.tr-pips.me i.hit{background:var(--good)}.tr-pips.them i.hit{background:var(--bad)}
+.tr-got{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -20543,7 +20553,7 @@ DQ.spellOn = () => S().spellOn !== false;
 DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
 DQ.castSpell = () => { if (!DQ.spellOn()) return null; const sp = DQ.spellKnown(); return sp && DQ.have('rune') >= sp.runes ? sp : null; };
 DQ.spellMax = sp => { if (!sp) return 0; const T = DQ.tech ? DQ.tech('magic') : { dmg: 0 }, f = DQ.fx(); return Math.max(1, Math.round((DQ.lvl('magic') * .6 + sp.max * .45 + DQ.bonus().mag / 12) * (1 + f.dmg + T.dmg) * DQ.buffMult('weak'))); };
-DQ.spellEvery = sp => Math.round((sp && sp.cast) || D.SPELL_CAST);
+DQ.spellEvery = sp => Math.round(((sp && sp.cast) || D.SPELL_CAST) * (DQ.ability && DQ.ability('attune') ? .75 : 1));
 /* ---- Creature health under the new hit ----
    Hits grew (a level-18 hero hit for 8, now about 22) while the hero's health and what creatures hit for stayed, so each
    creature's health is multiplied by how much a plain hero of its level gained: every fight takes as long as it did.
@@ -20640,6 +20650,11 @@ function combatRound() {
     if (A('aimed') && (DQ.burstReady ? DQ.burstReady('aimed', 3) : f.pa % 3 === 0)) { sure = true; max *= 1.5; }
     if (A('power') && (DQ.burstReady ? DQ.burstReady('power', 4) : f.pa % 4 === 0)) { max *= 2; tag = 'power'; }
     if (A('execute') && f.hp < mhp * .3) max *= 1.5;
+    /* the ladders' abilities (js/combat_trials.js, 4 Dec 2026): alternatives to the level abilities, never stronger than the best of them */
+    if (A('feint') && f.pa % 4 === 0) sure = true;
+    if (A('steady') && f.pa === 1) { sure = true; max *= 2; }
+    if (A('longshot') && f.hp > mhp * .7) max *= 1.25;
+    if (A('counter') && f.turned) { max *= 1.5; f.turned = 0; }
     if (A('overcharge') && (DQ.burstReady ? DQ.burstReady('overcharge', 5) : f.pa % 5 === 0)) { max *= 2; tag = 'power'; }
     if (A('bloodlust')) max *= 1 + .05 * Math.min(5, f.streak || 0);
     /* unique gear (data.js unique.key) */
@@ -20708,7 +20723,7 @@ function combatRound() {
   if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); const sp = DQ.castSpell();
     if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
     else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
-      if (!(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
+      if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
       const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
       const smax = DQ.spellMax(sp) * (weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1) * (rx('runesave') ? 1 + RX.dmg : 1);
       const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? 1.1 : 1);
@@ -20773,7 +20788,7 @@ function monsterAttack(f, m, ps, sty) {
   if (!DQ.forecasting && DQ.unattended?.() && taken >= S().hp) return withdraw(special ? `before ${sp.name} could defeat you` : 'before a lethal hit');
   if (taken && U.thorns) { const t = Math.max(1, Math.round(taken * .35)); f.hp -= t; fxHit('thorns'); DQ.splat('foe', t, 'hit', 650); }
   if (taken && U.riposte && chance(.2)) { const r = rnd(1, Math.max(1, ps.max)); f.hp -= r; fxHit('riposte'); DQ.splat('foe', r, 'hit', 700); }
-  S().hp -= taken; if (!taken) payBlock(f); DQ.splat('you', special ? taken + '!' : taken, taken ? 'hit' : 'miss', 900);
+  S().hp -= taken; if (!taken) { payBlock(f); f.turned = 1; } DQ.splat('you', special ? taken + '!' : taken, taken ? 'hit' : 'miss', 900);
   if (S().hp <= 0 && A('unbreakable') && !f.unbroken) { f.unbroken = 1; S().hp = 1; DQ.splat('you', 'Unbreakable!', 'miss', 1000); }
   if (S().hp <= 0 && U.laststand && !f.last) { f.last = 1; S().hp = 1; fxHit('laststand'); DQ.splat('you', 'Last stand!', 'miss', 1000); }
   /* never from a forecast or simulation: the delayed call used to fire after the forecast flag was cleared, so the
@@ -21456,7 +21471,7 @@ DQ.ability = id => {
 DQ.toggleAbility = id => {
   const L = S().abilities = S().abilities || [], a = D.AB[id];
   if (L.includes(id)) { L.splice(L.indexOf(id), 1); S().settings.autoAbil = false; return true; }
-  if (!DQ.abilUnlocked(a)) return DQ.toast(`Requires ${D.SK[a.skill].name} ${a.lvl}`, true);
+  if (!DQ.abilUnlocked(a)) return DQ.toast(a.need ? a.need : `Requires ${D.SK[a.skill].name} ${a.lvl}`, true);
   if (L.length >= DQ.abilSlots()) return DQ.toast(`All ${DQ.abilSlots()} ability slots are full. Remove one first.`, true);
   L.push(id); return true;
 };
@@ -22601,13 +22616,14 @@ UI.V.recipes = sk => {
 /* ---------- Magic page ---------- */
 UI.V.magic = () => {
   /* opens on the Spellbook (20 Nov): Alchemy only works from Magic 16 */
-  const tab=['Alchemy','Runes'].includes(UI.tab.magic)?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
-  const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):DQ.itemIco(D.ITEMS.rune);
+  const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
+  const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):DQ.itemIco(D.ITEMS.rune);
   const header = `<header class="panel magic-heading">
     <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
-    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy'].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
+    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
     <div class="magic-shortcuts"><button type="button" class="btn sm" data-do="perktrack" data-a="magic">${ico('star')}Perks</button><button type="button" class="btn sm route-icon" data-do="skillupgrades" data-a="magic" aria-label="Magic upgrades" data-tip="text:Magic upgrades">${ico('shop')}</button></div></header>`;
   if(tab==='Runes')return `<div class="magic-workshop magic-task magic-runes">${header}<div class="magic-body">${UI.V.recipes('magic').replace(/<section data-reference="true"[\s\S]*$/,'')}</div></div>`;
+  if(tab==='Examination')return `<div class="magic-workshop magic-task magic-exam">${header}<div class="magic-body">${DQ.trialPanel('magic')}</div></div>`;
   let body;
   if(tab==='Alchemy'){
     const ids=Object.keys({...S().inv,...S().bank}).filter(id=>D.ITEMS[id].val>=8&&!DQ.isEquipped(id)&&D.ITEMS[id].type!=='food'&&id!=='rune').sort((a,b)=>D.ITEMS[b].val-D.ITEMS[a].val);
@@ -24857,9 +24873,9 @@ UI.abilityPanel = () => {
      stay discoverable without crowding a beginner's screen. */
   const on = S().abilities || [], slots = DQ.abilSlots(), tab = UI.tab.abil || 'ready';
   const ready = D.ABIL.filter(a => DQ.abilUnlocked(a)), future = D.ABIL.filter(a => !DQ.abilUnlocked(a)).sort((x, y) => (DQ.skillUnlocked(x.skill) ? 0 : 1) - (DQ.skillUnlocked(y.skill) ? 0 : 1) || (x.lvl - DQ.lvl(x.skill)) - (y.lvl - DQ.lvl(y.skill)));
-  const card = a => { const unl = DQ.abilUnlocked(a), sel = on.includes(a.id), active = DQ.ability(a.id), why = !unl ? `${D.SK[a.skill].name} ${a.lvl}` : sel && !active ? (a.needShield && !S().equip.shield ? 'needs a shield' : `${a.style} only`) : '';
+  const card = a => { const unl = DQ.abilUnlocked(a), sel = on.includes(a.id), active = DQ.ability(a.id), why = !unl ? (a.needShort || `${D.SK[a.skill].name} ${a.lvl}`) : sel && !active ? (a.needShield && !S().equip.shield ? 'needs a shield' : `${a.style} only`) : '';
     return `<button class="abil ${sel ? 'on' : ''} ${unl ? '' : 'locked'} ${sel && !active ? 'idle' : ''}" data-do="abil" data-a="${a.id}" ${unl ? '' : 'disabled'} aria-pressed="${sel}" data-tip="text:${esc(a.name)}: ${esc(a.text)}">${ico(unl ? a.ic : 'lock')}<span><b>${unl ? (sel ? 'Unslot ' : 'Slot ') : ''}${a.name}</b><small>${unl ? (sel ? (why ? `Equipped · ${why}` : 'Equipped') : (a.style ? DQ.cap(a.style) : 'Any style')) : `Unlocks at ${why}`}</small></span></button>`; };
-  const slotRow = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]); return a ? `<span class="abil-slot full">${ico(a.ic)}<b>${a.name}</b></span>` : `<span class="abil-slot empty">${ico('plus' in (DQ.ICONS || {}) ? 'plus' : 'star')}<span>${ready.length ? 'Empty slot · choose below' : 'Empty slot · first ability at ' + (future[0] ? `${D.SK[future[0].skill].name} ${future[0].lvl}` : '')}</span></span>`; }).join('');
+  const slotRow = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]); return a ? `<span class="abil-slot full">${ico(a.ic)}<b>${a.name}</b></span>` : `<span class="abil-slot empty">${ico('plus' in (DQ.ICONS || {}) ? 'plus' : 'star')}<span>${ready.length ? 'Empty slot · choose below' : 'Empty slot · first ability at ' + (future.find(x => !x.trial) ? `${D.SK[future.find(x => !x.trial).skill].name} ${future.find(x => !x.trial).lvl}` : '')}</span></span>`; }).join('');
   const list = tab === 'future' ? future : ready;
   return `<section class="panel abilp"><div class="phead"><h2>Abilities</h2><small class="mono">${on.length} / ${slots} slots</small></div>
     <div class="abil-slots">${slotRow}</div>
@@ -29128,7 +29144,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
   };
   const abilPanel = () => {
     const on = S().abilities || [], slots = DQ.abilSlots ? DQ.abilSlots() : 0, ready = D.ABIL.filter(a => DQ.abilUnlocked(a)), spare = ready.filter(a => !on.includes(a.id));
-    const next = D.ABIL.filter(a => !DQ.abilUnlocked(a)).sort((x, y) => (x.lvl - DQ.lvl(x.skill)) - (y.lvl - DQ.lvl(y.skill)))[0];
+    const next = D.ABIL.filter(a => !a.trial && !DQ.abilUnlocked(a)).sort((x, y) => (x.lvl - DQ.lvl(x.skill)) - (y.lvl - DQ.lvl(y.skill)))[0];
     /* a slotted ability says when it acts (4 Dec 2026): "Every 4th attack", "Boss specials" */
     const why = a => DQ.ability(a.id) ? (a.text.includes(': ') ? a.text.split(': ')[0] : 'In use') : a.needShield && !S().equip.shield ? 'Needs a shield' : a.style ? `${DQ.cap(a.style)} only` : 'Idle';
     const slotHtml = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]);
@@ -40983,8 +40999,9 @@ const tabs = {};
 UI.inStylePractice = st => tabs[st] === 'drill';
 const page = st => () => {
   const t = tabs[st] || (tabs[st] = 'book'), hero = UI.skillHero ? UI.skillHero(st) : '';
-  const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button><button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button></nav>`;
+  const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button>${Q.trialPanel ? `<button class="btn ${t === 'trial' ? 'on' : ''}" role="tab" aria-selected="${t === 'trial'}" data-do="styletab" data-a="${st}" data-b="trial">${ico('trophy')}${esc(UI.trialTabName(st))}</button>` : ''}<button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button></nav>`;
   if (t === 'book') return `${hero}${nav}${Q.artsBook(st)}`;
+  if (t === 'trial' && Q.trialPanel) return `${hero}${nav}${Q.trialPanel(st)}`;
   const L = Q.lvl(st), holding = holdsPracticeWeapon(st);
   const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'item', artId: r.art, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `${D.SK[st].name} ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · 3s`, info: `<p>${esc(r.text)}</p><p class="dim">${D.SK[st].name} XP only: no Health XP, loot or coins. ${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.</p>` }; });
   const h = UI.taskPanel(st, st === 'melee' ? 'Training yard' : 'Archery range', 'drill', choices, 'Practise');
@@ -40999,7 +41016,7 @@ UI.focusPractice = (style, id) => {
   UI.focusTask(style, id);
 };
 UI.V.melee = page('melee'); UI.V.ranged = page('ranged');
-UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : 'book'; UI.render(false); };
+UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : t === 'trial' ? 'trial' : 'book'; UI.render(false); };
 /* ---------- the left menu: a Combat group above the skills ---------- */
 const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic']]; /* Defence and Health are attributes on the Combat page (4 Dec 2026) */
 const SHORT = { hitpoints: 'Health' };
@@ -43426,7 +43443,21 @@ window.DQ.data.SAILING_LADDER = [
     beastmastery: [
       [1,'Inspect a companion’s trick','Read its card before choosing a companion for your current work.'],
       [1,'Match a trick to the job','Choose a companion whose trick helps the activity you are about to run.'],20,30,50,60,
-      [75,'Choose a second companion','With the second slot unlocked, choose which tricks to bring together.'],99]
+      [75,'Choose a second companion','With the second slot unlocked, choose which tricks to bring together.'],99],
+    /* the fighting skills (owner, 4 Dec 2026, combat rework step 6): the same eight, five from the reward table and
+       three decisions of their own. Every reward in D.DEPTH_REWARDS still unlocks at its level. */
+    melee: [
+      10,20,[20,'Climb the duelling circuit','Warm up at the yard, then duel for rank. The page shows your chance before you enter.'],
+      [40,'Choose Feint or Power Strike','Rank 2 of the circuit teaches Feint. Both act on every 4th attack, so decide which earns the slot.'],
+      60,70,[80,'Look for the champion’s wrap','Every win with a melee weapon is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99],
+    ranged: [
+      10,20,[20,'Shoot for rank','Warm up at the range, then loose twelve arrows at the mark. Seven in the gold takes the rank.'],
+      30,[40,'Open with Steady Aim','Rank 2 of the match teaches it: your first shot of a fight cannot miss and hits twice as hard.'],
+      60,[80,'Look for the arrow that came back','Every win with a bow is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99],
+    magic: [
+      [1,'Ready a spell beside any weapon','Pick one spell you know on the Combat page. It casts by itself for runes, whatever you hold.'],
+      10,20,[20,'Sit the examination','Warm up with alchemy or in fights, then work twelve castings in front of the examiners.'],
+      40,60,[80,'Look for the spark that would not go out','Every win with a staff is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99]
   };
   D.buildNoncombatLadders = rewards => {
     const ladders = {};
@@ -45503,6 +45534,193 @@ UI.depthBlock = (sk,key,opts) => {
   const r = lead(sk), found = Q.depthState().found[D.DEPTH_CFG[sk].legend.id];
   return html + `<button class="btn sm" data-do="openquest" data-a="legend_lead_${sk}">${Q.ico('book')}${found ? 'Legend found' : r.notes < 50 ? `Field notes ${r.notes}/50` : r.proof < 50 ? `Test the lead ${r.proof}/50` : `Follow the trail ${r.search}/250`}</button>`;
 };
+})();
+
+</script>
+<script>
+/* Idlewick: seven more legendary finds (owner, 4 Dec 2026: "Add seven, Muse's numbers"). Scholarship, Beastmastery,
+   Melee, Ranged, Magic and Athleticism each hide one, and Defence and Health share the old fighter's. No method, no
+   weather and no lead quest: from level 80 every finished action in the skill (a study, a session or capture try, a
+   lap, a creature beaten with that kind of weapon; any win for the old fighter's) is a 1 in 2,000 chance, and a count
+   you can see guarantees it by 2,500. Found once; the museum's Rare finds wing takes it like every legend (it is a
+   D.DEPTH_RARE entry, so its art, its museum entry and its donate button come from js/depth.js). Saved in
+   S.depth.legendCount = { id: actions so far }. Never in a forecast. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui || (DQ.ui = {}), S = () => DQ.S;
+const esc = DQ.esc || (s => String(s)), fmt = n => Number(n).toLocaleString('en-GB');
+D.LEGEND7 = { chance: 1 / 2000, pity: 2500, lvl: 80 };
+const L = (key, skills, art, id, name, per, text) => ({ key, skills, art, id, name, per, text });
+D.LEGENDS7 = [
+  L('research', ['research'], 'research', 'legend_research', 'The index nobody finished', 'study', 'Volume one of an index to everything. It stops at “Aardvark, see also”.'),
+  L('beastmastery', ['beastmastery'], 'beastmastery', 'legend_beastmastery', 'The first collar', 'session', 'Far too small for anything you have caught. Whatever wore it was loved.'),
+  L('melee', ['melee'], 'melee', 'legend_melee', 'Champion’s knuckle wrap', 'win', 'Stiff with a hundred years of somebody else’s effort. Still smells of the yard.'),
+  L('ranged', ['ranged'], 'ranged', 'legend_ranged', 'The arrow that came back', 'win', 'You loosed it years ago. It was in the target this morning, with moss on.'),
+  L('magic', ['magic'], 'magic', 'legend_magic', 'A spark that would not go out', 'win', 'It has burned in its jar since before the jar. Do not shake it.'),
+  L('athletics', ['athletics'], 'athletics', 'legend_athletics', 'Founder’s lap stone', 'lap', 'The first runner carried it every lap. Nobody knows why, including, apparently, them.'),
+  L('veteran', ['defence', 'hitpoints'], 'defence', 'legend_veteran', 'The dented tankard', 'win', 'It turned a blade once, by accident. Every old fighter claims to own one. This is the one.')
+].filter(x => x.skills.every(sk => D.SK[sk]));   /* a skill that is not in this build hides nothing */
+const BY = {}; for (const x of D.LEGENDS7) BY[x.key] = x;
+for (const x of D.LEGENDS7) {
+  if (!D.ITEMS[x.id]) D.ITEMS[x.id] = { id: x.id, name: x.name, type: 'curio', ic: 'star', col: '#c8a0ff', val: 2500, buy: 0, rare: true, desc: x.text, depthLegend: x.art, legend7: x.key };
+  if (D.DEPTH_RARE) D.DEPTH_RARE[x.id] = { item: x.id, spot: null, skill: x.art, legend: true };
+}
+const Z = () => { const z = DQ.depthState(); if (!z.legendCount || typeof z.legendCount !== 'object' || Array.isArray(z.legendCount)) z.legendCount = {}; return z; };
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const z = st.depth; if (!z || typeof z !== 'object') return; const c = z.legendCount;
+  if (!c || typeof c !== 'object' || Array.isArray(c)) { z.legendCount = {}; return; }
+  for (const k of Object.keys(c)) { const x = D.LEGENDS7.find(y => y.id === k); if (!x) delete c[k]; else c[k] = Math.max(0, Math.min(D.LEGEND7.pity, Math.floor(Number(c[k]) || 0))); } });
+const open = x => x.skills.every(sk => D.SK[sk] && (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && DQ.lvl(sk) >= D.LEGEND7.lvl);
+DQ.legend7Open = key => !!BY[key] && open(BY[key]);
+DQ.legend7Found = key => !!BY[key] && !!Z().found[BY[key].id];
+DQ.legend7Count = key => (BY[key] && Z().legendCount[BY[key].id]) || 0;
+const silent = () => DQ.sim && DQ.sim.on;
+/* one finished action: count it, roll, and at the count's end hand it over */
+DQ.legend7Tick = key => { const x = BY[key]; if (!x || DQ.forecasting || !S() || !open(x)) return false; const z = Z(); if (z.found[x.id]) return false;
+  const n = z.legendCount[x.id] = Math.min(D.LEGEND7.pity, (z.legendCount[x.id] || 0) + 1);
+  if (n < D.LEGEND7.pity && !(DQ.chance && DQ.chance(D.LEGEND7.chance))) return false;
+  DQ.give(x.id, 1); z.found[x.id] = { t: Date.now(), town: S().town }; delete z.legendCount[x.id];
+  if (DQ.log) DQ.log(`A legendary find: ${x.name}!`, 'quest');
+  if (!silent() && DQ.notify) DQ.notify({ key: 'depthlegend:' + x.key, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: x.name + '. The museum would love it.', ttl: 14000, burst: true, sound: false, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } });
+  return true; };
+/* studies, sessions, capture tries and laps finish through the depth cycle; fights through the kill hooks */
+if (DQ.depthCycle) { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) => { const r = c0(a, made, extra);
+  try { if (a && made > 0 && !DQ.forecasting) { const sk = (extra && extra.sk) || (DQ.actSkill && DQ.actSkill(a)); if (sk === 'research' || sk === 'beastmastery' || sk === 'athletics') DQ.legend7Tick(sk); } } catch (e) {}
+  return r; }; }
+(DQ.killHooks = DQ.killHooks || []).push(() => { const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee'; if (BY[st]) DQ.legend7Tick(st); DQ.legend7Tick('veteran'); });
+/* the level that opens each is announced like any unlock */
+const unl = (sk, text) => { if (!D.UNL || !D.SK[sk]) return; ((D.UNL[sk] = D.UNL[sk] || {})[D.LEGEND7.lvl] = D.UNL[sk][D.LEGEND7.lvl] || []).push(text); };
+const PER = { study: 'study', session: 'session or capture try', win: 'win', lap: 'lap' };
+for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find for old fighters: every win is a 1 in 2,000 chance once Defence and Health are both 80' : `A legendary find: every ${PER[x.per]} is a 1 in 2,000 chance`);
+/* the count you can see: a chip on the skill's page, and the old fighter's on the board sheet */
+const pic = id => `<span class="activity-item-art dp-ipic" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
+UI.legend7Chip = key => { const x = BY[key]; if (!x || !S() || !open(x)) return ''; const got = DQ.legend7Found(key), n = DQ.legend7Count(key), P = D.LEGEND7.pity, word = x.per === 'win' ? (key === 'veteran' ? 'wins' : `${D.SK[key].name} wins`) : x.per === 'study' ? 'studies' : x.per === 'lap' ? 'laps' : 'sessions';
+  return got ? `<span class="dp-chip dp-leg got l7" data-dpk="legend7" data-tip="text:${esc(x.name)}, found">${pic(x.id)}<b>${key === 'veteran' ? 'Old fighter’s legend' : 'Legend'} found</b></span>`
+    : `<span class="dp-chip dp-leg on l7" data-dpk="legend7" data-tip="text:${esc(`A legendary find hides in ${key === 'veteran' ? 'every fight you win' : 'this skill'}. Each ${PER[x.per]} is a 1 in 2,000 chance, and it is yours by ${fmt(P)} ${word} at the latest.`)}">${DQ.ico ? DQ.ico('star') : ''}<b>${key === 'veteran' ? 'Old fighter’s legend' : 'Legend'} ${fmt(n)} / ${fmt(P)} ${esc(word)}</b></span>`; };
+if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { const h = b0(sk, key, o); if (o.part === 'choices' || !BY[sk]) return h;
+  const chips = UI.legend7Chip(sk) + (sk === 'melee' || sk === 'ranged' || sk === 'magic' ? UI.legend7Chip('veteran') : ''); if (!chips) return h;
+  const at = h.indexOf('<div class="dp-row">'); if (at >= 0) return h.slice(0, at + 20) + chips + h.slice(at + 20);
+  return `<div class="depth ${o.cls || ''}" data-skill="${sk}"><div class="dp-row">${chips}</div></div>`; }; }
+})();
+
+</script>
+<script>
+/* Idlewick: the three ladders (owner, 4 Dec 2026, combat rework step 5: "practice + ranked challenge + new abilities as
+   rewards"). Melee has the Duelling circuit, Ranged the Shooting match, Magic the Examination: five ranks each (skill
+   20, 40, 60, 75, 90), climbed in order. A go is twelve tries settled at once from the hero's own figures (accuracy and
+   defence from Q.pstats, Magic level and robes for the examination) against a fighter, target or paper of the rank's
+   level: the circuit is won on touches (more than the other duellist), the match and the examination on 7 of 12. The
+   page shows the real chance before you enter. Practice earns the go: 20 warm-ups (a drill at the yard or range or an
+   alchemy cast is one, a fight won with that kind of weapon, or with a spell ready, is four); a go spends them, won or
+   lost. A rank won for the first time pays XP (a quarter of that level's own XP) and ranks 2 and 4 teach an ability
+   found nowhere else. Nothing here runs in a forecast, a simulation or time away. Saved in S.trials. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, { esc, ico } = Q;
+const fmt = n => Number(n).toLocaleString('en-GB');
+D.TRIAL = { tries: 12, need: 7, prep: 20, win: 4, levels: [20, 40, 60, 75, 90], xpShare: .25, target: .7 };
+const R = (name, text) => ({ name, text });
+D.TRIALS = {
+  melee: { name: 'Duelling circuit', verb: 'Duel', done: 'Circuit', weapon: 'a melee weapon', how: 'Twelve exchanges with blunted steel. Land more touches than the other duellist.',
+    warm: 'Practise at the training yard or win fights with a melee weapon.',
+    ranks: [R('The yard hand', 'Sweeps the yard, then fights in it. Keen. Telegraphs everything.'), R('The gate sergeant', 'Twenty years on a gate teaches a person where to stand.'), R('The harbour champion', 'Learned on a moving deck, so the ground holding still feels like cheating.'),
+      R('The mountain duellist', 'Says nothing, bows once, and is already somewhere else.'), R('The old master', 'Has not lost since before your sword was ore.')] },
+  ranged: { name: 'Shooting match', verb: 'Shoot', done: 'Match', weapon: 'a bow', how: 'Twelve arrows at the mark. Seven in the gold wins the round.',
+    warm: 'Practise at the archery range or win fights with a bow.',
+    ranks: [R('Fifty paces', 'A straw boss at fifty paces. The judges are mostly watching the pie stall.'), R('The swinging ring', 'A hoop on a rope. Loose when it is where it will be.'), R('A hundred paces', 'Far enough that the arrow has time to think about it.'),
+      R('The crosswind', 'On the cliff top, in the kind of wind that takes hats.'), R('The falling leaf', 'Somebody shakes the tree. You get one leaf an arrow.')] },
+  magic: { name: 'Examination', verb: 'Sit the paper', done: 'Paper', weapon: null, how: 'Twelve workings in front of the examiners. Seven clean ones pass the paper.',
+    warm: 'Cast alchemy, or win fights with a staff or with a spell ready.',
+    ranks: [R('First paper: a steady flame', 'Light a candle without lighting the examiner.'), R('Second paper: wards', 'Keep the rain off a sheet of paper. It is raining indoors.'), R('Third paper: bindings', 'Tie a knot in something that is not there.'),
+      R('Fourth paper: the old tongue', 'Recite the long form. Every vowel matters. Two of them bite.'), R('The viva', 'Three archmages, one chair, and no questions you could have revised for.')] }
+};
+/* the abilities the ladders teach: ranks 2 and 4 */
+const TA = (id, name, ic, skill, rank, style, text) => ({ id, name, ic, skill, lvl: D.TRIAL.levels[rank - 1], style, text, trial: [skill, rank],
+  need: `Win rank ${rank} of the ${D.TRIALS[skill].name.toLowerCase()} to learn ${name}.`, needShort: `${D.TRIALS[skill].name} rank ${rank}` });
+D.TRIAL_ABIL = [
+  TA('feint', 'Feint', 'attack', 'melee', 2, 'melee', 'Every 4th attack: cannot miss'),
+  TA('counter', 'Counterstroke', 'shield', 'melee', 4, 'melee', 'After you turn a blow aside: next attack +50% damage'),
+  TA('steady', 'Steady Aim', 'bow', 'ranged', 2, 'ranged', 'First shot of a fight: sure hit, 2× damage'),
+  TA('longshot', 'Long Shot', 'arrow_ammo', 'ranged', 4, 'ranged', 'Foes above 70% health: +25% damage'),
+  TA('attune', 'Attunement', 'magic', 'magic', 2, null, 'Your readied spell: casts 25% sooner'),
+  TA('thrift', 'Rune Thrift', 'ring_logo', 'magic', 4, null, 'Every 3rd cast: uses no runes')
+];
+for (const a of D.TRIAL_ABIL) if (!D.AB[a.id]) { D.ABIL.push(a); D.AB[a.id] = a; }
+/* ---------- state ---------- */
+const blank = () => ({ rank: 0, prep: 0, best: {} });
+const Z = sk => { const s = S(); if (!s.trials || typeof s.trials !== 'object' || Array.isArray(s.trials)) s.trials = {}; const z = s.trials[sk]; if (!z || typeof z !== 'object') return (s.trials[sk] = blank()); if (!z.best || typeof z.best !== 'object') z.best = {}; return z; };
+(Q.saveChecks = Q.saveChecks || []).push(st => { const t = st.trials; if (t === undefined) return; if (!t || typeof t !== 'object' || Array.isArray(t)) { st.trials = {}; return; }
+  for (const k of Object.keys(t)) { const z = t[k]; if (!D.TRIALS[k] || !z || typeof z !== 'object') { delete t[k]; continue; }
+    z.rank = Math.max(0, Math.min(5, Math.floor(Number(z.rank) || 0))); z.prep = Math.max(0, Math.min(D.TRIAL.prep, Math.floor(Number(z.prep) || 0))); if (!z.best || typeof z.best !== 'object' || Array.isArray(z.best)) z.best = {}; } });
+Q.trialRank = sk => (S() && D.TRIALS[sk] ? Z(sk).rank : 0);
+Q.trialPrep = sk => (S() && D.TRIALS[sk] ? Z(sk).prep : 0);
+const unlocked0 = Q.abilUnlocked; Q.abilUnlocked = a => a && a.trial ? Q.skillUnlocked(a.skill) && Q.trialRank(a.trial[0]) >= a.trial[1] : unlocked0(a);
+/* ---------- warm-ups ---------- */
+const warm = (sk, n) => { if (Q.forecasting || !S() || !D.TRIALS[sk] || !Q.skillUnlocked(sk)) return; const z = Z(sk); z.prep = Math.min(D.TRIAL.prep, z.prep + n); };
+Q.trialWarm = warm;
+{ const ext = Q.KIND_EXT && Q.KIND_EXT.drill; if (ext && !ext._trial) { const d0 = ext.done; ext._trial = 1; ext.done = a => { const before = a.count, r = d0(a); if (a.count > before) warm(String(a.id).split(':')[0], 1); return r; }; } }
+if (Q.depthCycle) { const c0 = Q.depthCycle; Q.depthCycle = (a, made, extra) => { const r = c0(a, made, extra); try { if (a && a.kind === 'alch' && made > 0) warm('magic', 1); } catch (e) {} return r; }; }
+(Q.killHooks = Q.killHooks || []).push(() => { const st = Q.weaponStyle ? Q.weaponStyle() : 'melee'; warm(st, D.TRIAL.win); if (st !== 'magic' && Q.castSpell && Q.castSpell()) warm('magic', D.TRIAL.win); });
+/* ---------- the odds ---------- */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const hitChance = (acc, def) => clamp(acc > def ? 1 - (def + 2) / (2 * (acc + 1)) : acc / (2 * (def + 1)), .05, .95);
+/* a fighter of level T in the gear of that level: the figures a hero of that level has in bought armour */
+const oppAcc = T => (T + 8) * (64 + .9 * T), oppDef = T => (T + 8) * (64 + Math.min(158, 2.4 * T));
+const holds = sk => { const t = D.TRIALS[sk]; return !t.weapon || (!!S().equip.weapon && Q.weaponStyle() === sk); };
+/* [your chance each try, theirs (the circuit only)] */
+Q.trialChances = (sk, rank) => { const T = D.TRIAL.levels[rank - 1], ps = Q.pstats();
+  if (sk === 'melee') return [hitChance(ps.acc, oppDef(T)), hitChance(oppAcc(T), ps.defRoll)];
+  if (sk === 'ranged') return [hitChance(ps.acc, oppDef(T) * D.TRIAL.target), 0];
+  const L = Q.lvl('magic'); return [hitChance((L + 8) * (64 + .9 * L + (Q.bonus().mag || 0) / 2), oppDef(T) * D.TRIAL.target), 0]; };
+const binom = (n, p) => { const out = [1]; for (let i = 0; i < n; i++) { out.push(0); for (let k = out.length - 1; k >= 0; k--) out[k] = out[k] * (1 - p) + (k ? out[k - 1] * p : 0); } return out; };
+Q.trialOdds = (sk, rank) => { const [p, q] = Q.trialChances(sk, rank), n = D.TRIAL.tries, a = binom(n, p);
+  if (sk !== 'melee') return a.slice(D.TRIAL.need).reduce((x, y) => x + y, 0);
+  const b = binom(n, q); let w = 0; for (let i = 1; i <= n; i++) for (let j = 0; j < i; j++) w += a[i] * b[j]; return w; };
+const oddsWord = o => { const pc = Math.round(o * 20) * 5; return pc <= 5 ? 'Under 10% to win' : pc >= 95 ? 'Over 90% to win' : `About ${pc}% to win`; };
+/* why you cannot enter this rank now ('' if you can) */
+Q.trialWhy = (sk, rank) => { const t = D.TRIALS[sk]; if (!t || rank < 1 || rank > 5) return 'No such rank.'; if (Q.forecasting) return 'Not in a forecast.'; if (!Q.skillUnlocked(sk)) return `Learn ${D.SK[sk].name} first.`;
+  const z = Z(sk), T = D.TRIAL.levels[rank - 1]; if (rank > z.rank + 1) return `Win rank ${rank - 1} first.`; if (Q.lvl(sk) < T) return `Requires ${D.SK[sk].name} ${T}.`;
+  if (!holds(sk)) return `Equip ${t.weapon} to enter.`; if (sk === 'magic' && !Q.spellKnown()) return 'Learn a spell first.';
+  if (Q.fight) return 'Finish the fight first.'; if (z.prep < D.TRIAL.prep) return `Warm up first: ${z.prep} / ${D.TRIAL.prep}. ${t.warm}`; return ''; };
+Q.trialXp = rank => { const T = D.TRIAL.levels[rank - 1]; return Math.round(((D.XPF[T + 1] || 0) - (D.XPF[T] || 0)) * D.TRIAL.xpShare); };
+/* one go: twelve tries, settled now. `roll` is the test's own dice */
+Q.trialGo = (sk, rank, roll) => { if (Q.trialWhy(sk, rank)) return null; const z = Z(sk), [p, q] = Q.trialChances(sk, rank), n = D.TRIAL.tries, rnd = roll || Math.random;
+  const mine = Array.from({ length: n }, () => rnd() < p), theirs = sk === 'melee' ? Array.from({ length: n }, () => rnd() < q) : null;
+  const a = mine.filter(Boolean).length, b = theirs ? theirs.filter(Boolean).length : 0, won = sk === 'melee' ? a > b : a >= D.TRIAL.need, score = sk === 'melee' ? a - b : a, first = won && rank > z.rank;
+  const before = JSON.parse(JSON.stringify(S()));
+  z.prep = 0; if (!(rank in z.best) || score > z.best[rank]) z.best[rank] = score;
+  let xp = 0; const learned = [];
+  if (first) { z.rank = rank; xp = Q.trialXp(rank); Q.addXp(sk, xp, { raw: true }); for (const ab of D.TRIAL_ABIL) if (ab.trial[0] === sk && ab.trial[1] === rank) learned.push(ab); }
+  if (Q.save && Q.save() === false) { Q.S = before; Q.fxDirty && Q.fxDirty(); Q.toast && Q.toast('Could not save, so that go did not count.', true); return null; }
+  if (Q.log) Q.log(`${D.TRIALS[sk].name}, ${D.TRIALS[sk].ranks[rank - 1].name}: ${won ? 'won' : 'lost'} ${sk === 'melee' ? `${a} touches to ${b}` : `${a} of ${n}`}.${learned.length ? ' You learn ' + learned.map(x => x.name).join(' and ') + '.' : ''}`, won ? 'good' : '');
+  return { sk, rank, mine, theirs, a, b, won, first, xp, learned: learned.map(x => x.id) }; };
+/* ---------- the page ---------- */
+let sel = {};
+const pips = (row, cls) => `<span class="tr-pips ${cls}" aria-hidden="true">${row.map(h => `<i class="${h ? 'hit' : ''}"></i>`).join('')}</span>`;
+const LINES = { melee: { win: 'You bow. They bow, slightly later than you would like.', lose: 'They are very gracious about it, which makes it worse.', draw: 'Level on touches. The circuit does not do draws; the rank stays theirs.' },
+  ranged: { win: 'Somebody at the pie stall claps.', lose: 'The straw boss has seen worse. Not today, but it has.' }, magic: { win: 'The examiners write something down and do not sigh.', lose: 'One examiner puts out a small fire on their sleeve and says nothing.' } };
+const resultSheet = r => { const t = D.TRIALS[r.sk], rk = t.ranks[r.rank - 1], n = D.TRIAL.tries, draw = r.sk === 'melee' && r.a === r.b;
+  const tally = r.sk === 'melee' ? `${r.a} touches to ${r.b}` : `${r.a} of ${n}${r.sk === 'ranged' ? ' in the gold' : ' clean'}`;
+  const got = r.first ? `<div class="tr-got"><span class="chip good">${ico(r.sk)}+${fmt(r.xp)} ${esc(D.SK[r.sk].name)} XP</span>${r.learned.map(id => `<span class="chip good">${ico(D.AB[id].ic)}New ability: ${esc(D.AB[id].name)}</span>`).join('')}</div>${r.learned.map(id => `<p class="sm">${esc(D.AB[id].name)}: ${esc(D.AB[id].text)}. Slot it under Abilities on the Combat page.</p>`).join('')}` : r.won ? '<p class="sm dim">You hold this rank already, so this one was for the record.</p>' : `<p class="sm dim">${esc(t.warm)} Twenty warm-ups earn another go.</p>`;
+  return `<div class="tr-result ${r.won ? 'won' : 'lost'}"><p class="tr-verdict"><b>${r.won ? 'Won' : draw ? 'Drawn' : 'Lost'}</b> · ${tally}</p>
+    <div class="tr-rows"><div><small class="k">You</small>${pips(r.mine, 'me')}</div>${r.theirs ? `<div><small class="k">${esc(rk.name)}</small>${pips(r.theirs, 'them')}</div>` : ''}</div>
+    <p>${esc(r.won ? LINES[r.sk].win : draw ? LINES[r.sk].draw : LINES[r.sk].lose)}</p>${got}</div>`; };
+Q.trialPanel = sk => { const t = D.TRIALS[sk], z = Z(sk), L = Q.lvl(sk); let cur = sel[sk]; if (!(cur >= 1 && cur <= 5)) cur = sel[sk] = Math.min(5, z.rank + 1);
+  const state = i => i <= z.rank ? 'won' : i === z.rank + 1 && L >= D.TRIAL.levels[i - 1] ? 'open' : 'locked';
+  const cards = t.ranks.map((rk, n) => { const i = n + 1, s = state(i), T = D.TRIAL.levels[n], ab = D.TRIAL_ABIL.find(a => a.trial[0] === sk && a.trial[1] === i);
+    const cap = s === 'won' ? `Won${i in z.best ? ` · best ${sk === 'melee' ? (z.best[i] > 0 ? '+' : '') + z.best[i] : z.best[i] + ' of ' + D.TRIAL.tries}` : ''}` : s === 'open' ? oddsWord(Q.trialOdds(sk, i)) : L < T ? `${ico('lock')}Lv ${T}` : `${ico('lock')}Win rank ${i - 1}`;
+    return `<button type="button" class="illustrated-card art-card tr-card ${s} ${i === cur ? 'selected' : ''}" data-do="trialpick" data-a="${sk}" data-b="${i}" aria-pressed="${i === cur}"><span class="tr-rank">${s === 'won' ? ico('trophy') : ''}Rank ${i}</span><b>${esc(rk.name)}</b><small>${cap}</small>${ab ? `<small class="tr-teach">${s === 'won' ? 'Learned' : 'Teaches'}: ${esc(ab.name)}</small>` : ''}</button>`; }).join('');
+  const rk = t.ranks[cur - 1], T = D.TRIAL.levels[cur - 1], s = state(cur), why = Q.trialWhy(sk, cur), ab = D.TRIAL_ABIL.find(a => a.trial[0] === sk && a.trial[1] === cur), [p, q] = Q.trialChances(sk, cur), pc = x => Math.round(x * 100) + '%';
+  const figures = s === 'locked' && L < T ? '' : sk === 'melee' ? `<p class="sm">You land ${pc(p)} of your attacks. They land ${pc(q)} of theirs.</p>` : `<p class="sm">You ${sk === 'ranged' ? 'hit the gold' : 'get a working clean'} ${pc(p)} of the time. You need ${D.TRIAL.need} of ${D.TRIAL.tries}.</p>`;
+  const reward = s === 'won' ? '' : `<p class="sm">First win: ${fmt(Q.trialXp(cur))} ${esc(D.SK[sk].name)} XP${ab ? ` and the ability ${esc(ab.name)} (${esc(ab.text)})` : ''}.</p>`;
+  const prep = `<div class="tr-prep" data-tip="text:${esc(t.warm)} A drill or a cast is one warm-up, a fight won is ${D.TRIAL.win}. A go uses them all."><small class="k">Warm-ups</small><span class="bar"><i style="width:${Math.round(z.prep / D.TRIAL.prep * 100)}%"></i></span><b class="mono">${z.prep} / ${D.TRIAL.prep}</b></div>`;
+  return `<div class="arts-page tr-page"><section class="panel arts-focus tr-focus"><span class="k">${esc(t.name)} · Rank ${cur}</span><h2>${esc(rk.name)}</h2><p>${esc(rk.text)}</p><p class="dim">${esc(t.how)}</p>${figures}${reward}${prep}
+    <button class="btn primary tr-go" data-do="trialgo" data-a="${sk}" data-b="${cur}" ${why ? 'disabled' : ''}>${esc(t.verb)}${why ? '' : ` · ${oddsWord(Q.trialOdds(sk, cur)).toLowerCase()}`}</button>${why ? `<small class="warn tr-why">${esc(why)}</small>` : ''}</section>
+  <section class="panel arts-book"><div class="illustrated-choices arts-grid tr-grid">${cards}</div></section></div>`; };
+UI.DO = UI.DO || {};
+UI.DO.trialpick = (sk, i) => { sel[sk] = Number(i); UI.render && UI.render(false); };
+UI.DO.trialgo = (sk, i) => { const r = Q.trialGo(sk, Number(i)); if (!r) { const why = Q.trialWhy(sk, Number(i)); if (why && Q.toast) Q.toast(why, true); return; }
+  Q.sfx && Q.sfx(r.won ? (r.first ? 'perk' : 'craft') : 'miss'); if (r.first) sel[sk] = Math.min(5, r.rank + 1);
+  UI.render && UI.render(false); UI.renderHud && UI.renderHud();
+  Q.modal({ title: `${D.TRIALS[sk].name} · ${D.TRIALS[sk].ranks[r.rank - 1].name}`, body: resultSheet(r) }); };
+UI.trialTabName = sk => D.TRIALS[sk] ? D.TRIALS[sk].name : '';
 })();
 
 </script>

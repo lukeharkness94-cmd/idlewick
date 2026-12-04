@@ -1,6 +1,6 @@
 # Skill depth
 
-The sixteen non-combat skills each have eight visible milestones in the perk reference. Gold edges mark the three decisions that give each skill its character. Recipes, materials and rewards can unlock between milestones. Regenerate the reference tables from the packaged game with `node scripts/document-depth.cjs`.
+The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism) each have eight visible milestones in the perk reference. Gold edges mark the three decisions that give each skill its character. Recipes, materials and rewards can unlock between milestones. Regenerate the reference tables from the packaged game with `node scripts/document-depth.cjs`.
 
 ## The layers
 
@@ -373,48 +373,63 @@ Reward checkpoints in unlock order: 10 Training choices · 20 Capture by weather
 
 ### Melee
 
-| Lv | Step | Mechanic | What it does |
+| Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Footwork drills | method | Footwork drills (training yard): +15% speed, −15% XP. |
-| 20 | Heavy drills | method | Heavy drills (training yard): −15% speed, +15% XP. |
-| 30 | Heavy Swing | already in game | A combat art: +14% damage, −12% accuracy. |
-| 40 | Bleeding Edge | already in game | A combat art: hits make the foe bleed. |
-| 50 | Guard Breaker | already in game | A combat art: +15% accuracy, −10% damage. |
-| 60 | Bounties | commission | A bounty from someone you know: defeat a number of one creature. |
-| 70 | Cleave | already in game | A new ability. |
-| 80 | Battle Rhythm | already in game | Technique: +3% melee damage. |
-| 90 | Bloodlust | already in game | A new ability and the Master’s Form art. |
-| 99 | Melee mastery | already in game | +3% Melee XP. |
+| 10 | Footwork drills | Shared | Footwork drills (training yard): +15% speed, −15% XP. |
+| 20 | Heavy drills | Shared | Heavy drills (training yard): −15% speed, +15% XP. |
+| 20 | Climb the duelling circuit | Skill decision | Warm up at the yard, then duel for rank. The page shows your chance before you enter. |
+| 40 | Choose Feint or Power Strike | Skill decision | Rank 2 of the circuit teaches Feint. Both act on every 4th attack, so decide which earns the slot. |
+| 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
+| 70 | Cleave | Shared | A new ability. |
+| 80 | Look for the champion’s wrap | Skill decision | Every win with a melee weapon is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins. |
+| 99 | Melee mastery | Shared | +3% Melee XP. |
+
+Reward checkpoints in unlock order: 10 Footwork drills · 20 Heavy drills · 30 Heavy Swing · 40 Bleeding Edge · 50 Guard Breaker · 60 Bounties · 70 Cleave · 80 Battle Rhythm · 90 Bloodlust · 99 Melee mastery.
 
 ### Ranged
 
-| Lv | Step | Mechanic | What it does |
+| Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Quick nocks | method | Quick nocks (archery range): +15% speed, −15% XP. |
-| 20 | Long draws | method | Long draws (archery range): −15% speed, +15% XP. |
-| 30 | Keep Distance | already in game | A new ability. |
-| 40 | Yew bows | already in game | Yew shortbows and adamant arrows. |
-| 50 | Magic bows | already in game | Magic shortbows and runite arrows. |
-| 60 | Bounties | commission | A bounty from someone you know: defeat a number of one creature. |
-| 70 | Volley | already in game | A new ability. |
-| 80 | Heavy Draw | already in game | Technique: +3% ranged damage. |
-| 90 | Deadeye | already in game | A new ability and the Starshot art. |
-| 99 | Ranged mastery | already in game | +3% Ranged XP. |
+| 10 | Quick nocks | Shared | Quick nocks (archery range): +15% speed, −15% XP. |
+| 20 | Long draws | Shared | Long draws (archery range): −15% speed, +15% XP. |
+| 20 | Shoot for rank | Skill decision | Warm up at the range, then loose twelve arrows at the mark. Seven in the gold takes the rank. |
+| 30 | Keep Distance | Shared | A new ability. |
+| 40 | Open with Steady Aim | Skill decision | Rank 2 of the match teaches it: your first shot of a fight cannot miss and hits twice as hard. |
+| 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
+| 80 | Look for the arrow that came back | Skill decision | Every win with a bow is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins. |
+| 99 | Ranged mastery | Shared | +3% Ranged XP. |
+
+Reward checkpoints in unlock order: 10 Quick nocks · 20 Long draws · 30 Keep Distance · 40 Yew bows · 50 Magic bows · 60 Bounties · 70 Volley · 80 Heavy Draw · 90 Deadeye · 99 Ranged mastery.
 
 ### Magic
 
-| Lv | Step | Mechanic | What it does |
+| Lv | Milestone | Type | What you can do |
 |---|---|---|---|
-| 10 | Quartz runes | already in game | Oak staves and the quartz rune batch. |
-| 20 | Careful transmuting | method | Careful transmuting (Alchemy): −15% speed, +15% XP. |
-| 30 | Maple staves | already in game | Maple staves and mystic robes. |
-| 40 | High Alchemy | already in game | Better coins from Alchemy. |
-| 50 | Quick transmuting | method | Quick transmuting (Alchemy): +15% speed, −15% XP. |
-| 60 | Bounties | commission | A bounty from someone you know: defeat a number of one creature. |
-| 70 | Overcharge | already in game | A new ability. |
-| 80 | Kindled Runes | already in game | Technique: +3% spell damage. |
-| 90 | Spell Echo | already in game | A new ability. |
-| 99 | Magic mastery | already in game | +3% Magic XP. |
+| 1 | Ready a spell beside any weapon | Skill decision | Pick one spell you know on the Combat page. It casts by itself for runes, whatever you hold. |
+| 10 | Quartz runes | Shared | Oak staves and the quartz rune batch. |
+| 20 | Careful transmuting | Shared | Careful transmuting (Alchemy): −15% speed, +15% XP. |
+| 20 | Sit the examination | Skill decision | Warm up with alchemy or in fights, then work twelve castings in front of the examiners. |
+| 40 | High Alchemy | Shared | Better coins from Alchemy. |
+| 60 | Bounties | Shared | A bounty from someone you know: defeat a number of one creature. |
+| 80 | Look for the spark that would not go out | Skill decision | Every win with a staff is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins. |
+| 99 | Magic mastery | Shared | +3% Magic XP. |
+
+Reward checkpoints in unlock order: 10 Quartz runes · 20 Careful transmuting · 30 Maple staves · 40 High Alchemy · 50 Quick transmuting · 60 Bounties · 70 Overcharge · 80 Kindled Runes · 90 Spell Echo · 99 Magic mastery.
+
+### Athleticism
+
+| Lv | Milestone | Type | What you can do |
+|---|---|---|---|
+| 1 | Pick a course | Skill decision | The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Run the one you are short of. |
+| 5 | Bring up the laggard | Skill decision | A tenth of every lap also goes to your lowest stat. Train your best and the worst follows. |
+| 10 | Light feet | Shared | Laps run 1% faster. |
+| 15 | Train for the next boss | Skill decision | Dodge helps most against a hard hitter, Speed against one you keep missing. Check before a boss. |
+| 30 | Third stations | Shared | The leather bag, the oak log and the millstone. |
+| 60 | Fifth stations | Shared | The chain bag, the iron-shod ram and the cracked bell. |
+| 80 | Runed stations | Shared | The runed bag, the runed ram and the runed block. |
+| 99 | Athleticism mastery | Shared | Laps run 3% faster again. |
+
+Reward checkpoints in unlock order: 10 Light feet · 20 Deep lungs · 30 Third stations · 40 Lighter feet · 50 Deeper lungs · 60 Fifth stations · 70 Lightest feet · 80 Runed stations · 90 Deepest lungs · 99 Athleticism mastery.
 
 ### Defence
 

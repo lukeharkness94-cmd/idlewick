@@ -575,6 +575,14 @@ dated line to the history file.
   (quicker with the stat) and the best per station is kept (`S.ath.best`) and shown on its card. The stats reach the
   game only through `DQ.athMult` and `DQ.defeatRest`; a new stat effect needs the boss sims re-run. A new station needs
   a variant in the work rig's painters (`STATION`, `SWING`, `WEIGHT`) and a row in `D.ATH`.
+- **The three ladders** (owner, 4 Dec 2026; `js/combat_trials.js`, `tests/combat-trials.cjs`): Melee has the Duelling
+  circuit, Ranged the Shooting match, Magic the Examination (a tab on each page): five ranks (skill 20, 40, 60, 75, 90)
+  climbed in order. A go is twelve tries settled at once from the hero's real accuracy and defence against the rank's
+  level (the circuit on touches, the others on 7 of 12), with the true chance shown first. Practice earns the go: 20
+  warm-ups (a drill or alchemy cast is one, a fight won with that weapon or a readied spell is four); a go spends them.
+  A first win pays a quarter of that level's XP; ranks 2 and 4 teach an ability found nowhere else (Feint,
+  Counterstroke, Steady Aim, Long Shot, Attunement, Rune Thrift: `D.TRIAL_ABIL`, alternatives never stronger than the
+  best level ability, left out of Auto's first picks). Never in a forecast, simulation or time away. Saved in `S.trials`.
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
@@ -746,10 +754,16 @@ dated line to the history file.
   among them) and carve for two planks. The sign hangs on the building in the town scene (`extras.signs`); carving again
   replaces it; a damaged building shows none until repaired. Appearance only: no XP, bonus or unlock. Saved in
   `S.signs`, spent and saved together.
+- **Seven more legends** (owner, 4 Dec 2026: "Add seven, Muse's numbers"; `js/legends_seven.js`,
+  `tests/legends-seven.cjs`): Scholarship, Beastmastery, Melee, Ranged, Magic and Athleticism each hide a legendary
+  find, and Defence and Health share the old fighter's. From level 80 every finished action (a study, a session or
+  capture try, a lap, a win with that kind of weapon; any win for the old fighter's) is a 1 in 2,000 chance, and the
+  count shown on the skill's page guarantees it by 2,500. No method, weather or lead quest. Each is a `D.DEPTH_RARE`
+  legend: its own art, found once, taken by the museum's Rare finds wing. Never in a forecast.
 - **Mastery guilds** (`js/mastery_guilds.js`) extend all skills at 99 through side quests; never reset earned ranks.
 - **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth, a new mechanic
   at 10, 20 ... 90 and 99 (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks
-  then, `have`, checked against `D.UNL`). The sixteen non-combat skills also show eight milestones in the perk reference, five shared and three gold-edged decisions. Individual reward gates stay in D.DEPTH_REWARDS. Each mechanic appears on its
+  then, `have`, checked against `D.UNL`). The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Athleticism; 4 Dec) also show eight milestones in the perk reference, five shared and three gold-edged decisions. Individual reward gates stay in D.DEPTH_REWARDS. Each mechanic appears on its
   page once it opens, with no placeholders for later ones, and is announced like any unlock through a stat line in
   `D.UNL` (level-up note, "Next · Lv N"). The mechanics: methods (trade-offs only, through `DQ.extraSpeed`/`dblChance`/
   `extraXp`, saved in `S.depth.method`), the spot's weather or hour (`DQ.townWeather`, `DQ.townLight`; +15% double,
@@ -781,5 +795,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups). Art: `art-pixel`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`. HANDOFF.md has the
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`. HANDOFF.md has the
 full list.
