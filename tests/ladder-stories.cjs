@@ -4,6 +4,7 @@
    2  each ladder has one story from its own keeper, who has a portrait, a voice, a letter and notes
    3  a ladder story is offered at the ladder's first rank (skill 20), counts warm-ups and a won round, and pays
       that skill's XP and coins; it has no tier, so Questmaster does not count it
+   3b each ladder's keeper tells one story across the five ranks, a line on each rank won
    4  Continue opens the ladder's tab and starts nothing
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/ladder-stories.cjs */
 const { chromium } = require('playwright');
@@ -32,6 +33,7 @@ const assert = require('node:assert/strict');
       let k = 0; const lost = DQ.trialGo('melee', 1, () => 0.99); out.lost = lost && lost.won; out.afterLoss = S.q.ladder_melee.p.join();
       S.trials.melee.prep = D.TRIAL.prep; k = 0; const won = DQ.trialGo('melee', 1, () => (k++ < 12 ? 0.01 : 0.99)); out.won = won && won.won; out.state = S.q.ladder_melee.s;
       const xp0 = S.xp.melee, c0 = S.coins; DQ.claimQuest('ladder_melee'); out.paid = [S.xp.melee - xp0 > 0, S.coins - c0]; out.done = S.q.ladder_melee.s;
+      out.story = [DQ.trialStory('melee', 1).length > 20, DQ.trialStory('melee', 2), /tr-story/.test(DQ.trialPanel('melee')) || /tr-story/.test(DQ.trialStoryHtml('melee', 1)), Object.values(D.TRIAL_STORY).every(a => a.length === 5)];
       DQ.startQuest('ladder_magic'); const act = JSON.stringify(S.act || null); DQ.ui.DO.questcontinue('ladder_magic'); out.page = S.page || DQ.page; out.tab = DQ.ui.tab.magic; out.started = JSON.stringify(S.act || null) !== act;
       return out; });
     assert.deepEqual(r.bound, [], 'ordinary quests asking for one style'); assert.deepEqual(r.levelBound, [], 'ordinary quests waiting on a fighting level'); assert.deepEqual(r.listed, []);
@@ -39,7 +41,7 @@ const assert = require('node:assert/strict');
     assert.deepEqual(r.locked, [false, false, false]); assert.match(r.why, /Learn Ranged|Ranged level 20/); assert.deepEqual(r.townless, [true, false, false], 'each keeper is met in their own town'); assert.deepEqual(r.open, [true, true, true]);
     assert.equal(r.forecast, 0, 'a forecast counts nothing'); assert.equal(r.warm, '20,0'); assert.equal(r.lost, false); assert.equal(r.afterLoss, '20,0');
     assert.equal(r.won, true); assert.equal(r.state, 'ready'); assert.deepEqual(r.paid, [true, 400]); assert.equal(r.done, 'done');
-    assert.equal(r.tab, 'Examination'); assert.equal(r.started, false);
+    assert.deepEqual(r.story, [true, '', true, true], 'a rank won tells its line; one not won tells nothing'); assert.equal(r.tab, 'Examination'); assert.equal(r.started, false);
     assert.deepEqual(errors, []);
     console.log('ladder-stories: any style for ordinary quests; three ladder stories offered at 20, counted and paid; ok');
   } finally { await browser.close(); }

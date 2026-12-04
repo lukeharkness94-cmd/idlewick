@@ -2472,3 +2472,10 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 @keyframes cw-crouch{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .ic{animation:none;opacity:.7}
 @media (prefers-reduced-motion:reduce){.cw-scout-hero img,.cw-scout-trail .ic,.cw-trail .ic{animation:none;opacity:.7}}
+
+/* the ladders' keepers: a line of their story on each rank won (4 Dec 2026) */
+.tr-story{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.tr-story-face{flex:none}
+.tr-story blockquote{margin:0;padding:8px 12px;background:var(--parch,var(--px-well));color:#21160b;border-radius:var(--r-info);font-size:var(--fs-body)}
+.tr-story blockquote p{margin:0 0 4px}
+.tr-story blockquote small{font-size:var(--fs-meta);color:#4a3a26}

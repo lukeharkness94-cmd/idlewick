@@ -599,7 +599,8 @@ dated line to the history file.
   level; a kill counts whatever the hero holds. The only style-bound quests are optional and live with their style: the
   level-99 mastery guilds and one story per ladder from its keeper (Fencing-master Corwen in Willowbrook, Fletcher
   Sibbie in Mossbarrow, Examiner Pell in Saltmere), offered at that skill 20: warm up 20 times and win a round, for
-  that skill's XP and coins. They have no tier, so Questmaster does not count them. The Defence guild counts any win.
+  that skill's XP and coins; the keeper tells one story across the five ranks, a line on each rank won
+  (`D.TRIAL_STORY`, kept on the rank's page). They have no tier, so Questmaster does not count them. The Defence guild counts any win.
 - **Combat extras**: empty ability slots fill at fight start (Brace first) unless the player removed one
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two

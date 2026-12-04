@@ -21,6 +21,28 @@ L('ranged', 'ladder_ranged', 'Fletcher Sibbie', 'mossbarrow', 'In the Book, in I
 L('magic', 'ladder_magic', 'Examiner Pell', 'saltmere', 'Show Your Working',
   'The examiners have had no candidate in a month and have begun marking each other, which helps nobody. Practise first: twenty workings, however you like. Then sit a paper and pass it. Do try not to set fire to anything I have signed for.',
   'A pass, and only the one scorch mark, on your own paper. The examiners have gone back to ignoring each other. Thank you. It was getting tense.', 1800);
+/* one story for each ladder, told a rank at a time by its keeper: a line on each first win, kept on the rank's page */
+D.TRIAL_KEEPER = { melee: 'Fencing-master Corwen', ranged: 'Fletcher Sibbie', magic: 'Examiner Pell' };
+D.TRIAL_STORY = {
+  melee: ['I fought on this circuit once. I will tell you how far I got when you have got further than the yard.',
+    'The gate sergeant beat me my first three tries. On the fourth I stopped trying to be clever. Write that down.',
+    'The harbour champion and I were level on touches at the last exchange. I remember the gulls. I do not remember my feet, which was the trouble.',
+    'I reached the old master’s rank. One touch short. Thirty years I have known exactly which touch.',
+    'So that is what it looks like from the other side. Thank you. I shall stop describing it with my hands now. Mostly.'],
+  ranged: ['First one in the book. I’ll tell you why I don’t shoot when you’ve earned a second line.',
+    'I shot the ring once, when I was small. Clean through. Everyone clapped and I hated it.',
+    'A hundred paces is where my mother stopped. She said past that it isn’t shooting, it’s praying.',
+    'I could do the crosswind. I’ve done it at night with nobody about. Don’t you dare tell the pie stall.',
+    'The leaf. Well. I’ve put my own name under yours, in pencil. Next match I might ink it.'],
+  magic: ['A pass. I shall tell you something about this examination when you have passed more of it.',
+    'I wrote the wards paper myself. It rains indoors because the roof leaked the year I sat it, and it seemed unfair to mend it.',
+    'Nobody ties that knot the same way twice. I keep a drawing of each. Yours looks like a rabbit; that is not a criticism.',
+    'I failed the old tongue. Twice. One of the vowels still does not speak to me.',
+    'The archmages asked what I would have asked. I have retired the red pencil. There is a blue one; it is for you.']
+};
+Q.trialStory = (sk, rank) => { const st = D.TRIAL_STORY[sk]; return st && Q.trialRank && Q.trialRank(sk) >= rank ? st[rank - 1] : ''; };
+Q.trialStoryHtml = (sk, rank) => { const line = Q.trialStory(sk, rank); if (!line) return ''; const who = D.TRIAL_KEEPER[sk];
+  return `<div class="tr-story"><span class="tr-story-face">${Q.folkPortrait ? Q.folkPortrait(who, 48) : ''}</span><blockquote><p>“${Q.esc(line)}”</p><small>${Q.esc(who)}</small></blockquote></div>`; };
 const ready = q => Q.skillUnlocked(q.ladder) && Q.lvl(q.ladder) >= D.TRIAL.levels[0];
 { const u0 = Q.questUnlocked; Q.questUnlocked = q => (q && q.ladder ? ready(q) : true) && u0(q); }
 { const b0 = Q.questBlockers; if (b0) Q.questBlockers = q => { const out = b0(q); if (q && q.ladder && !ready(q)) out.unshift(Q.skillUnlocked(q.ladder) ? `${D.SK[q.ladder].name} level ${D.TRIAL.levels[0]} (you: ${Q.lvl(q.ladder)})` : `Learn ${D.SK[q.ladder].name}`); return out; }; }
