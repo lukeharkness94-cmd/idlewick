@@ -2266,7 +2266,6 @@ html.calm .lw-dd-list{animation:none}
 
   .shop-skill-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
   .shop-skill-heading>b{font:400 var(--fs-body)/1.2 var(--f-ui)}
-  #view .shop-skill-browser .tool-families:not(.show-all)>.btn:not(.shop-shortlist){display:none!important}
   html.short #view .shop-skill-browser .tool-families.show-all{max-height:210px;overflow-y:auto;scrollbar-width:thin}
   #view .shop-task .shop-upgrade-cost{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
   #view .shop-upgrade-cost .need-tiles{display:flex;gap:4px;flex-wrap:wrap;max-width:100%}
@@ -2453,3 +2452,16 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 .qrec.short{background:#f1d9a0;color:#5a3a06;border-color:#8a5a12}
 .slot .n,.slot .n.mono{background:rgba(250,240,214,.94);color:#21160b;border-radius:4px;padding:0 4px;box-shadow:0 0 0 1px rgba(33,22,11,.55)}
 .rw-or{font-size:var(--fs-meta);opacity:.8;align-self:center}
+
+/* scouting and tracking, seen on the combat screen (4 Dec) */
+.cw-scout{display:flex;align-items:flex-end;gap:16px;margin:8px 0;padding:10px 16px;border-radius:var(--r-info);background:var(--ground);border:2px solid var(--line2);min-height:116px}
+.cw-scout-hero{flex:none;height:96px;translate:0 6px}.cw-scout-hero img{display:block;transform-origin:50% 100%;animation:cw-crouch 2.4s ease-in-out infinite}
+.cw-scout-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-self:center}.cw-scout-text b{font:400 var(--fs-h3)/1.1 var(--f-ui)}.cw-scout-text small{font-size:var(--fs-meta)}
+.cw-scout-foe{flex:none;opacity:.85}.cw-scout-trail,.cw-trail{display:flex;gap:14px;align-items:center}.cw-scout-trail{align-self:flex-end;padding-bottom:4px}
+.cw-scout-trail .ic,.cw-trail .ic{opacity:.15;animation:cw-paw 2s linear infinite}.cw-scout-trail .ic:nth-child(2),.cw-trail .ic:nth-child(2){animation-delay:.4s}.cw-scout-trail .ic:nth-child(3),.cw-trail .ic:nth-child(3){animation-delay:.8s}.cw-trail .ic:nth-child(4){animation-delay:1.2s}
+.cw-trail{position:absolute;left:54%;bottom:9%;z-index:3;gap:26px;pointer-events:none}
+.cw-track-left{font-weight:600}
+@keyframes cw-paw{0%,100%{opacity:.15}20%,60%{opacity:.9}}
+@keyframes cw-crouch{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .ic{animation:none;opacity:.7}
+@media (prefers-reduced-motion:reduce){.cw-scout-hero img,.cw-scout-trail .ic,.cw-trail .ic{animation:none;opacity:.7}}

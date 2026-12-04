@@ -216,6 +216,10 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
 };
 
 /* ---------- Gather pages (fishing, woodcutting, mining, thieving) ---------- */
+/* what a thing does, in a few words, shown on its card before you have ever made or caught it (owner, 4 Dec) */
+UI.effectShort = id => { const it = D.ITEMS[id]; if (!it) return ''; if (it.heal) return `+${it.heal} HP`;
+  if (it.type === 'raw' || it.type === 'crop' || it.type === 'drop') { const r = Object.values(D.RECIPES).find(x => x.skill === 'cooking' && !x.secret && Object.keys(x.in).length === 1 && x.in[id] && D.ITEMS[Object.keys(x.out)[0]]?.heal); if (r) return `Cooked: +${D.ITEMS[Object.keys(r.out)[0]].heal} HP`; }
+  return ''; };
 const KIND_OF = { fishing: 'fish', woodcutting: 'wood', mining: 'mine', thieving: 'thieve' };
 /* what your Thieving level does for you, in chips under the target (engine.js has the rules) */
 UI.thiefPerks = () => { const L = DQ.thiefLvl(), chip = (ic, t, on) => `<span class="thief-perk ${on ? '' : 'off'}">${ico(ic)}${t}</span>`;
@@ -230,7 +234,7 @@ UI.V.gather = sk => {
     return {id:n.id,name:n.name,artKind:kind,yieldId:n.item,town:n.town,away,inspectable:true,
       locked:levelLocked||townLocked,blocked:levelLocked||away,reason:requirements.join(' · '),
       short:[levelLocked?`Lv ${n.lvl}`:'',townLocked?`Reach ${town.name}`:''].filter(Boolean).join(' · '),
-      caption:`Lv ${n.lvl}${regional||!DQ.nodeDiscovered(n)?` · ${esc(town.name)}`:''}`,
+      caption:`Lv ${n.lvl}${regional||!DQ.nodeDiscovered(n)?` · ${esc(town.name)}`:''}${n.item&&UI.effectShort(n.item)?` · ${UI.effectShort(n.item)}`:''}`,
       info:`${kind==='thieve'&&UI.thiefPerks?UI.thiefPerks():''}<p class="activity-metrics">${(n.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor(kind,n.id)/1000).toFixed(1)}s${kind==='thieve'?' · '+Math.round(DQ.successChance(kind,n)*100)+'% success':''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<p class="activity-metrics">${n.item?`<b class="mono" data-b="count:${n.item}"></b> held`:`${n.cmin}–${n.cmax} coins · ${n.dmg} damage if caught`}</p>`};
   });
   if(!UI.taskChoice[sk]&&!DQ.act)UI.taskChoice[sk]=choices.find(c=>!c.blocked)?.id;
@@ -302,8 +306,8 @@ UI.V.recipes = sk => {
     return {id:r.id,name:r.name,secret:!!r.secret,revealed:!!r.secret&&DQ.recipeKnown(r.secret),artKind:'item',artId:outId,visible:inG(r,g,subs.length>1?sub:null)&&(!only||DQ.canMake(r)||r.secret&&DQ.recipeKnown(r.secret)),locked:lvlLock,missing:!lvlLock&&miss.length>0,blocked:complete||lvlLock||miss.length>0,
     discoverItem:undiscovered?discovery.item:null,short:undiscovered?DQ.findVerb(discovery.item)+' '+D.ITEMS[discovery.item].name:undefined,reason:complete?'Completed · kept permanently':undiscovered?discovery.reason:gate?gate:lvlLock?`Requires ${D.SK[sk].name} ${r.lvl}`:miss.length?`Missing ${miss.join(', ')}`:'',
     stateText:complete?'✓ Completed · kept':gate?gate:lvlLock?`🔒 ${D.SK[sk].name} ${r.lvl} (you are ${DQ.lvl(sk)})`:miss.length?`Missing ${miss.length===1?miss[0]:miss.length+' materials'}`:'Ready to make',
-    caption:`Lv ${r.lvl} · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s`,
-    info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p class="activity-metrics">${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s per attempt${r.burn?` · ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
+    caption:`Lv ${r.lvl} · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${it&&it.heal?` · +${it.heal} HP`:''}`,
+    info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p class="activity-metrics">${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s per attempt${r.burn?` · ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${it&&it.heal?` · heals ${it.heal} health`:''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
   return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,sk==='exploration'?'Start':sk==='cooking'?'Cook':sk==='smithing'||sk==='carpentry'?'Make':'Craft')+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
 };
 

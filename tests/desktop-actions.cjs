@@ -55,15 +55,14 @@ const { chromium } = require('playwright');
       DQ.go('shop');
     });
     await page.locator('[data-do="shopcategory"][data-a="tools"]').click();
-    assert.equal(await page.locator('.tool-families [data-do]:visible').first().getAttribute('data-a'), 'axe');
-    assert.ok(await page.locator('.tool-families [data-do]:visible').count() <= 5);
-    const browse = page.locator('[data-do="shopallskills"]');
-    await browse.click();
-    assert.equal(await page.locator('.tool-families [data-do]:visible').count(), 22);
+    /* every skill is listed in the rail's order, whatever is ready (owner, 4 Dec); unlearned ones are locked */
+    assert.equal(await page.locator('.tool-families .btn:visible').count(), 22);
+    assert.deepEqual(await page.locator('.tool-families .btn').evaluateAll(els => els.slice(0, 5).map(e => e.dataset.a)), ['melee', 'ranged', 'magic', 'rod', 'axe']);
+    assert.equal(await page.locator('[data-do="shopallskills"]').count(), 0);
+    await page.evaluate(() => { DQ.S.unlocked.enchanting = true; DQ.ui.render(false); });
     await page.locator('.tool-families [data-a="enchanting"]').click();
     assert.match(await page.locator('.shop-stock h2').innerText(), /Enchanting/);
     await page.locator('.tool-families [data-a="axe"]').click();
-    await browse.click();
     await page.locator('[data-do="buyupgrade"][data-a="tool_axe_0.5"]').click();
     assert.ok(await page.evaluate(() => DQ.toolUpgradeOwned('tool_axe_0.5')));
 

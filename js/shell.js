@@ -92,6 +92,8 @@ const subnav = () => {
   }
   const pages = h.pages.filter(p => p !== 'arts' && ((innerWidth<=860 || !(D.SK[p] || p === 'brewery') || p === 'exploration') && p !== 'balance' || S().settings.dev || UI.view === 'balance'));
   if(h.id==='skills'&&innerWidth>860){el.innerHTML='';return;}
+  /* desktop: Shop has its own place in the top bar, so it is not also a Town tab and shows no Town tabs (owner, 4 Dec) */
+  if(h.id==='town'&&innerWidth>860){if(UI.view==='shop'){el.innerHTML='';return;}pages.splice(pages.indexOf('shop'),1);}
   const tabs = pages.map(p => `<button class="stab ${p === UI.view ? 'on' : ''}" data-do="go" data-a="${p}" ${p === UI.view ? 'aria-current="page"' : ''}>${ico(TAB[p]?.[1] || D.SK[p]?.id || 'gear')}<span>${TAB[p]?.[0] || D.SK[p]?.name || DQ.cap(p)}</span><span class="notice-badge" data-b="notice:${p}" hidden></span></button>`).join('');
   el.innerHTML = `<nav class="subnav ${h.id}" aria-label="${h.name} pages">${tabs}</nav>`;
   /* centre the active tab by scrolling the tab strip sideways only, never the page */

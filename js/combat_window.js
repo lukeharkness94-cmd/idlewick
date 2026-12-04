@@ -63,7 +63,7 @@ const windowHtml = () => {
   const route = routedFight(), needsSupply = !!(DQ.openingCombatNeed?.() || DQ.fightSupplyNeed());
   const quest = route ? routedFightHtml(route) : qm ? `<button type="button" class="cw-quest" data-do="huntquest" data-a="${qt}" ${needsSupply && !(DQ.isAnimal?.(qt) && DQ.skillUnlocked('hunting')) ? 'disabled' : ''}>${DQ.monSprite(qm, 32)}<span><small>Quest${qm.mini ? ' · challenge' : ''}</small><b>${esc(qm.name)}</b></span></button>` : '';
   const controls = selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '';
-  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your combat level ${DQ.combatLvl()}</small>${quest}${wtabs}</div>${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${controls}</div>`;
+  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your combat level ${DQ.combatLvl()}</small>${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${controls}</div>`;
 };
 const foeHtml = () => {
   const f = DQ.fight, act = fightAct(); if (!f || !act) return '';
@@ -166,9 +166,19 @@ const shape = () => {
   if (!tactics && UI.tacticsButton && gearHeading) gearHeading.insertAdjacentHTML('beforeend', '<span class="muse-tactic">' + UI.tacticsButton() + '</span>');
   if (UI.upd) UI.upd();
 };
+/* scouting is shown where you fight (owner, 4 Dec: "needs a visual of you doing it on the combat screen"): the hero crouched,
+   watching the boss from a distance, with the time left */
+const scoutLeft = () => { const a = DQ.act; return a && a.kind === 'scout' ? Math.max(0, Math.ceil((a.t0 + a.dur - Date.now()) / 1000)) : 0; };
+UI.scoutScene = () => { const a = DQ.act, m = a && a.kind === 'scout' && D.MON[a.id]; if (!m) return '';
+  return `<div class="cw-scout" role="status" aria-label="Scouting ${esc(m.name)}"><span class="cw-scout-hero" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl ? DQ.heroWorkFigureUrl(S().look) : DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="cw-scout-trail" aria-hidden="true">${ico('paw')}${ico('paw')}${ico('paw')}</span><div class="cw-scout-text"><b>Scouting ${esc(m.boss?.short || m.name)}</b><small><span class="cw-scout-left">${scoutLeft()}s</span> left · watching how it fights</small><span class="bar prog" role="img" aria-label="Scouting progress"><i data-prog="@"></i></span></div><span class="cw-scout-foe" aria-hidden="true">${DQ.monSprite(m, 96, true)}</span></div>`; };
 /* the stage tells you when it is still tracking */
 DQ.on('ui', () => { const arena = document.querySelector('#view .combat-x .encounter-arena'); if (!arena) return; const on = !!(DQ.fight && DQ.fight.tracking > 0 && fightAct()); arena.classList.toggle('cw-tracking', on);
-  let msg = arena.querySelector('.cw-trackmsg'); if (on && !msg) { arena.insertAdjacentHTML('beforeend', `<div class="cw-trackmsg" role="status">${ico('paw')}Tracking…</div>`); } else if (!on && msg) msg.remove(); });
+  let msg = arena.querySelector('.cw-trackmsg'); if (on && !msg) { arena.insertAdjacentHTML('beforeend', `<div class="cw-trackmsg" role="status">${ico('paw')}Tracking… <b class="cw-track-left"></b></div><span class="cw-trail" aria-hidden="true">${ico('paw')}${ico('paw')}${ico('paw')}${ico('paw')}</span>`); msg = arena.querySelector('.cw-trackmsg'); } else if (!on && msg) { msg.remove(); arena.querySelector('.cw-trail')?.remove(); }
+  if (on && msg) { const left = Math.max(1, Math.ceil(DQ.fight.tracking * Math.max(600, DQ.combatInterval()) / 1000)) + 's', el = msg.querySelector('.cw-track-left'); if (el && el.textContent !== left) el.textContent = left; } });
+/* the scouting strip: its seconds count down, and it comes and goes with the scout */
+DQ.on('ui', () => { if (UI.view !== 'combat') return; const el = document.querySelector('#view .cw-scout'), on = !!(DQ.act && DQ.act.kind === 'scout');
+  if (on && el) { const t = scoutLeft() + 's', n = el.querySelector('.cw-scout-left'); if (n.textContent !== t) n.textContent = t; }
+  else if (on !== !!el && document.querySelector('#view .cw-window')) { document.querySelector('#view .cw-window').remove(); UI.render(false); } });
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'combat') shape(); } catch (e) { console.error(e); } return r; };
 /* in-place combat refreshes (UI.updateEncounter, player_feedback.js) redraw the column and header from the plain combat
