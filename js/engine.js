@@ -550,6 +550,9 @@ DQ.pstats = () => {
 /* ---- The equipped spell ----
    One spell rides along with any weapon and casts itself on its own timer (D.SPELL_CAST), a few runes a cast. Its hit
    comes from Magic level and the spell, with robes' magic bonus on top; out of runes it rests and the fight goes on. */
+/* the road to Old Tusk was the game's longest plain grind (about 45 minutes of training for one boss); the owner asked
+   for the same fight in half the wait (4 Dec 2026), so Mossbarrow's ordinary creatures teach twice as fast */
+D.TRAIN_PACE = { mossbarrow: 2 };
 D.SPELL_CAST = 7200;
 DQ.spellOn = () => S().spellOn !== false;
 DQ.spellKnown = () => { const sp = D.SPELLS.find(s => s.id === S().spell); return sp && DQ.lvl('magic') >= sp.lvl ? sp : [...D.SPELLS].reverse().find(s => DQ.lvl('magic') >= s.lvl) || null; };
@@ -687,7 +690,7 @@ function combatRound() {
   }
   /* XP counts the damage the creature could actually take: overkill on weak creatures teaches nothing extra */
   const HS = DQ.hpScale(m);
-  const xpDealt = Math.min(dealt, Math.max(0, f.hp)) / HS * (rx('scholar') ? RX.m : 1); if (xpDealt && rx('scholar')) fxHit(RX.key);
+  const xpDealt = Math.min(dealt, Math.max(0, f.hp)) / HS * (rx('scholar') ? RX.m : 1) * (!m.boss && !m.mini && D.TRAIN_PACE[m.town] || 1); if (xpDealt && rx('scholar')) fxHit(RX.key);
   f.hp -= dealt; DQ.splat('foe', dealt, dealt ? 'hit ' + tag : 'miss', 0);
   if (dealt && (U.lifesteal || U.sovereign)) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt / HS * (U.lifesteal ? .2 : .08)))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(U.lifesteal ? 'lifesteal' : 'sovereign'); DQ.splat('you', '+' + h, 'heal', 300); } }
   if (dealt && rx('drain') && f.hp + dealt < mhp * RX.below) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.max(1, Math.round(dealt / HS * RX.p))); const h = Math.round(S().hp - before); if (h > 0) { fxHit(RX.key); DQ.splat('you', '+' + h, 'heal', 300); } }
