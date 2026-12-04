@@ -597,3 +597,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 2 Dec 2026: the owner approved the four desktop review changes. Apply Larger after fitting the window, anchor skill and combat actions, start the upgrade shelf with ready skills, and lead active quests and restoration cards with the next actionable step.
 
 - 3 Dec 2026. The owner approved eight visible milestones for each of the sixteen non-combat skills and reserved the five combat skills for a separate pass.
+- 4 Dec 2026: carved village signs approved as written (docs/carpentry-core-proposal.md): cosmetic signs on restored
+  buildings from the Carpentry page. Added to AGENTS.md section 5.

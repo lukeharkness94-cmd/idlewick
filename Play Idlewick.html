@@ -7133,6 +7133,16 @@ html.calm .lw-dd-list{animation:none}
   #view .shop-task .shop-upgrade-cost .need-tile{margin-right:0}}
 /* a price on a parchment card reads in the card's ink (gold figures were 1.4:1 on parchment; 4 Dec 2026) */
 :root[data-theme="dark"] #view .illustrated-card .money{color:var(--ctl-ink,#2e1f08)!important}
+/* carved signs (js/carved_signs.js): the workshop's sheet */
+.sg-sheet{display:grid;gap:12px}
+.sg-sites{display:grid;gap:8px;max-height:calc(var(--vh100,100vh) * .3);overflow-y:auto}
+.sg-town{display:grid;gap:4px}
+.sg-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sg-work{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.sg-preview{display:grid;place-items:center;width:120px;height:128px;background:var(--ground);border-radius:var(--r-info,8px)}
+.sg-side{display:grid;gap:8px}.sg-side>b{font:400 var(--fs-h3) var(--f-display)}.sg-side>small{font-size:var(--fs-meta)}
+.sg-motif{display:grid!important;justify-items:center;gap:2px;font-size:var(--fs-meta)}
+.sg-open{margin-left:6px}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -15692,6 +15702,8 @@ function sceneFor(town, stages = {}, extras = {}) {
         f('#785432', X - 3, Y + 33, 12, 2); f('#b88b55', X - 3, Y + 32, 12, 1);
       }
       if (sg > 0 && sg < 4) drawFolk(x, X - 6, Y + 32, folkLook(seeded(id + ':builder')), 0, 1);
+      /* a sign the player carved hangs from the restored building's corner (js/carved_signs.js) */
+      if (sg >= 4 && extras.signs && extras.signs[id] && A.signBoard) { const sb = A.signBoard(extras.signs[id]); if (sb) blit(sb, X + 23, Y + 9); }
       if (sg >= 4) { const lr = seeded(town + ':' + id + ':folk'); drawFolk(x, X - 7, Y + 33, folkLook(lr), 0, 1); drawFolk(x, X + 32, Y + 34, folkLook(lr), 0, -1); } }); }
   /* ---- 9 trees, bushes and the small things in the gaps ---- */
   const tryPlace = (w, h, base, fn, n = 1) => { for (let t = 0; t < n; t++) { const tx = rnd() * (W - w), tb = base(); const r = [tx, tb - h * .45, w, h * .45]; if (free(r)) { blocks.push(r); put(tb, () => fn(tx, tb)); return true; } } return false; };
@@ -34059,8 +34071,8 @@ Q.sceneUrl = id => { const ids = Object.keys(D.PROJECTS || {}).filter(k => D.PRO
   for (const k of ids) stages[k] = Q.projectStage ? Q.projectStage(k) : ((Q.S && Q.S.projects && Q.S.projects[k]) ? 4 : 0);
   /* what else belongs in the town at its own scale: your boats at Saltmere, traps where you lay them, your crops */
   const S = Q.S || {}, un = S.unlocked || {}, extras = { crews: ids.filter(k => S.projectLabour?.[k] && !S.projects[k]), boats: id === 'saltmere' ? (D.BOATS || []).filter(([b]) => Q.have && Q.have(b) > 0).map(r => r[2]) : [],
-    traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming };
-  const key = id + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',');
+    traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming, signs: Q.signsShown ? Q.signsShown(id) : {} };
+  const key = id + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',');
   if (!scenes[key]) { const c = A.sceneFor(id, stages, extras); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); } return scenes[key]; };
 /* the part of town where a skill happens, at the hero's scale (towns.js districtFor) */
 const districts = {};
@@ -45575,6 +45587,91 @@ UI.DO.voyagefit = fit => {
   UI.DO.sailingdock = key => { UI.tab.sailingDock = key; UI.render(false); };
   UI.DO.yardhull = id => { UI.tab.shipyardHull = id; UI.render(false); };
   UI.DO.yardfit = (id, index) => { if (Q.fitShipPart(id, Number(index))) { UI.tab.sailingDock = 'yard'; UI.tab.shipyardHull = id; UI.render(false); } };
+})();
+
+</script>
+<script>
+/* Idlewick: carved village signs (owner, 4 Dec 2026: docs/carpentry-core-proposal.md approved as written). In the
+   Carpentry workshop you choose a restored building and a motif that suits what happens there; the carved sign then
+   hangs outside it in the town scene (js/town_scene.js draws `extras.signs`, js/pixel_runtime.js keys the scene on
+   them). Appearance only: no bonus, no XP. A carving takes two planks; carving again replaces the sign. Saved in
+   S.signs = { projectId: motifId }; the spend and the save happen together or not at all. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui || (DQ.ui = {}), S = () => DQ.S, A = DQ.pixelArt;
+const esc = DQ.esc || (s => String(s));
+/* 7 x 7 motifs, cut into the board: '#' the carved line, 'o' its painted accent */
+const M = (name, col, rows, fits) => ({ name, col, rows, fits });
+D.SIGN_MOTIFS = {
+  fish:    M('Fish', '#7ab0d0', ['.......', '.##...#', '#o###.#', '#######', '#####.#', '.##...#', '.......'], /jetty|nets|weir|smoke|pond|salt|boat|cistern|baths/),
+  hammer:  M('Hammer', '#b8bcc8', ['.#####.', '.#ooo#.', '.#####.', '...#...', '...#...', '...#...', '...#...'], /forge|smelter|armoury|assay|lift|gate|kiln|tannery/),
+  loaf:    M('Loaf', '#e0b060', ['.......', '..###..', '.#o#o#.', '#######', '#######', '.#####.', '.......'], /inn|hearth|granary|market|hall|camp|refuge|windmill/),
+  tankard: M('Tankard', '#d8c890', ['.......', '.####..', '.#oo###', '.#oo#.#', '.#oo###', '.####..', '.......'], /inn|hall|refuge|camp|baths|market/),
+  book:    M('Book', '#c86a5a', ['.......', '###.###', '#o###o#', '#o###o#', '#o###o#', '###.###', '.......'], /library|archive|scriptorium|assay|shrine|herbary/),
+  leaf:    M('Leaf', '#7ab860', ['....##.', '..####.', '.##o##.', '.#o###.', '.####..', '.##....', '#......'], /garden|herbary|terraces|pond|windmill|granary|boardwalk/),
+  anchor:  M('Anchor', '#9aa8b8', ['..#o#..', '..###..', '...#...', '.#####.', '#..#..#', '#..#..#', '.#####.'], /jetty|boat|beacon|nets|salt|weir/),
+  lantern: M('Lantern', '#f0c050', ['..###..', '.#####.', '.#ooo#.', '.#ooo#.', '.#ooo#.', '.#####.', '..###..'], /lantern|lamps|beacon|watch|ward|shrine|tower|well/),
+  bell:    M('Bell', '#e0b040', ['...#...', '..###..', '.#ooo#.', '.#ooo#.', '#######', '...#...', '.......'], /bell|chimes|tower|gate|throne|bridge|eyrie/),
+  star:    M('Star', '#f0e0a0', ['...#...', '...#...', '.#####.', '###o###', '.#####.', '..#.#..', '.#...#.'], /./)
+};
+const ORDER = Object.keys(D.SIGN_MOTIFS);
+D.SIGN_COST = { plank_normal: 2 };
+/* the motifs offered for a building: the ones that suit its work, then the star, three at least */
+DQ.signMotifsFor = id => { const p = (D.PROJECTS || {})[id]; if (!p) return []; const key = id + ' ' + (p.art || '');
+  const fit = ORDER.filter(m => m !== 'star' && D.SIGN_MOTIFS[m].fits.test(key));
+  for (const m of ['lantern', 'leaf', 'loaf']) if (fit.length < 2 && !fit.includes(m)) fit.push(m);
+  return [...fit.slice(0, 4), 'star']; };
+/* the sign: a small oak board on an iron bracket (11 x 12), the motif cut in and painted */
+const boards = {};
+A.signBoard = m => { const mo = D.SIGN_MOTIFS[m]; if (!mo) return null; if (boards[m]) return boards[m];
+  const c = document.createElement('canvas'); c.width = 11; c.height = 12; const x = c.getContext('2d'), f = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
+  f('#1a1410', 0, 0, 11, 1); f('#3a3640', 1, 0, 9, 1); f('#1a1410', 2, 1, 1, 2); f('#1a1410', 8, 1, 1, 2);   /* bracket and two hooks */
+  f('#1a1008', 0, 2, 11, 10); f('#8a6038', 1, 3, 9, 8); f('#a67a48', 1, 3, 9, 1); f('#6e4a2a', 1, 10, 9, 1);     /* the board, lit from the top left */
+  mo.rows.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') f('#2e1c0e', 2 + q, 3 + r); else if (ch === 'o') f(mo.col, 2 + q, 3 + r); }));
+  return (boards[m] = c); };
+A.signUrl = (m, k = 4) => { const c = A.signBoard(m); if (!c) return ''; const o = document.createElement('canvas'); o.width = 11 * k; o.height = 12 * k; const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); };
+/* state */
+const Z = () => { const s = S(); if (!s.signs || typeof s.signs !== 'object' || Array.isArray(s.signs)) s.signs = {}; return s.signs; };
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const z = st.signs; if (!z || typeof z !== 'object' || Array.isArray(z)) { st.signs = {}; return; }
+  for (const k of Object.keys(z)) if (!(D.PROJECTS || {})[k] || !D.SIGN_MOTIFS[z[k]]) delete z[k]; });
+DQ.signOf = id => (S() && Z()[id]) || null;
+/* buildings that can carry a sign: restored, not a hidden relic's plot */
+DQ.signSites = () => Object.keys(D.PROJECTS || {}).filter(id => S().projects[id]);
+DQ.signsShown = town => { const out = {}; if (!S()) return out; const z = Z(); for (const id of Object.keys(z)) if (D.PROJECTS[id] && D.PROJECTS[id].town === town && S().projects[id] && !(S().damaged || {})[id]) out[id] = z[id]; return out; };
+const placeName = id => { const p = D.PROJECTS[id]; return (p.place || p.name || id).replace(/^(Restore|Reopen|Rekindle|Plant|Raise|Repair|Rebuild|Relight|Mend|Clear|Light|Rake|Fire|Stock|Rehang|Lay|Restock|Hang|Replant|Pitch|Dig out|Tend) /, '').replace(/^the /, '').replace(/^./, c => c.toUpperCase()); };
+DQ.signPlace = placeName;
+DQ.signWhy = (id, m) => { if (DQ.forecasting) return 'Not in a forecast.'; if (!DQ.skillUnlocked || !DQ.skillUnlocked('carpentry')) return 'Learn Carpentry first.';
+  if (!D.PROJECTS[id] || !S().projects[id]) return 'Restore the building first.'; if (!DQ.signMotifsFor(id).includes(m)) return 'That motif does not suit this building.';
+  if (Z()[id] === m) return 'That sign already hangs there.'; if ((DQ.have ? DQ.have('plank_normal') : 0) < D.SIGN_COST.plank_normal) return `You need ${D.SIGN_COST.plank_normal} planks.`; return ''; };
+DQ.carveSign = (id, m) => { if (DQ.signWhy(id, m)) return false; const before = JSON.parse(JSON.stringify(S()));
+  DQ.take('plank_normal', D.SIGN_COST.plank_normal); Z()[id] = m;
+  if (DQ.save && DQ.save() === false) { DQ.S = before; DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('Could not save, so the board stays uncarved.', true); return false; }
+  if (!(DQ.sim && DQ.sim.on)) { DQ.log && DQ.log(`You carve a ${D.SIGN_MOTIFS[m].name.toLowerCase()} sign for the ${placeName(id).toLowerCase()}. It hangs outside now.`, 'good'); DQ.sfx && DQ.sfx('craft'); }
+  return true; };
+/* the workshop's sheet: buildings as buttons, the motifs that suit the chosen one, a large preview */
+let pick = null, motif = null;
+const sheet = () => { const sites = DQ.signSites(); if (!sites.includes(pick)) pick = sites.find(id => D.PROJECTS[id].town === S().town) || sites[0] || null;
+  if (!sites.length) return UI.emptyState ? UI.emptyState('bench', 'Nothing to hang a sign on yet.', 'Restore a building in Town, then carve its sign here.') : '<p>Restore a building in Town, then carve its sign here.</p>';
+  const ms = DQ.signMotifsFor(pick), cur = DQ.signOf(pick); if (!ms.includes(motif)) motif = cur && ms.includes(cur) ? cur : ms[0];
+  const towns = [...new Set(sites.map(id => D.PROJECTS[id].town))];
+  const siteBtns = towns.map(t => `<div class="sg-town"><small class="k">${esc(D.TOWN[t].name)}</small><div class="sg-row">${sites.filter(id => D.PROJECTS[id].town === t).map(id => `<button class="btn sm ${id === pick ? 'on' : ''}" data-do="signpick" data-a="${id}" aria-pressed="${id === pick}">${esc(placeName(id))}${DQ.signOf(id) ? ' ✓' : ''}</button>`).join('')}</div></div>`).join('');
+  const motifBtns = ms.map(m => `<button class="btn sg-motif ${m === motif ? 'on' : ''}" data-do="signmotif" data-a="${m}" aria-pressed="${m === motif}"><img class="px" src="${A.signUrl(m, 3)}" width="33" height="36" alt=""><span>${esc(D.SIGN_MOTIFS[m].name)}</span></button>`).join('');
+  const why = DQ.signWhy(pick, motif), held = DQ.have ? DQ.have('plank_normal') : 0;
+  return `<div class="sg-sheet"><div class="sg-sites">${siteBtns}</div>
+    <div class="sg-work"><div class="sg-preview"><img class="px" src="${A.signUrl(motif, 8)}" width="88" height="96" alt="${esc(D.SIGN_MOTIFS[motif].name)} sign"></div>
+      <div class="sg-side"><b>${esc(placeName(pick))}</b><small>${cur ? `Hangs there now: ${esc(D.SIGN_MOTIFS[cur].name.toLowerCase())}. A new carving replaces it.` : 'No sign yet. It will hang outside in the town.'}</small>
+        <div class="sg-row sg-motifs" role="group" aria-label="Motif">${motifBtns}</div>
+        <div class="sg-row">${UI.needTiles ? UI.needTiles(D.SIGN_COST) : `Planks ${held} / ${D.SIGN_COST.plank_normal}`}<button class="btn primary" data-do="signcarve" ${why ? 'disabled' : ''}>Carve sign</button></div>
+        ${why ? `<small class="warn">${esc(why)}</small>` : ''}</div></div></div>`; };
+const open = () => DQ.modal({ title: 'Carve a sign', wide: true, body: sheet() });
+UI.DO = UI.DO || {};
+UI.DO.signs = () => { open(); };
+UI.DO.signpick = id => { pick = id; motif = null; open(); };
+UI.DO.signmotif = m => { motif = m; open(); };
+UI.DO.signcarve = () => { if (DQ.carveSign(pick, motif)) { DQ.sceneDirty && DQ.sceneDirty(); open(); UI.renderHud && UI.renderHud(); } };
+/* the way in: one button on the Carpentry page, beside its categories */
+if (UI.V && UI.V.carpentry) { const v0 = UI.V.carpentry; UI.V.carpentry = (...a) => { const h = v0(...a); if (typeof h !== 'string' || !DQ.skillUnlocked || !DQ.skillUnlocked('carpentry')) return h;
+  const at = h.indexOf('<span class="filter-sep"'); if (at < 0) return h;
+  return h.slice(0, at) + `<button class="btn sm sg-open" data-do="signs" data-tip="text:Carve a sign for a building you have restored. It hangs outside in the town.">${DQ.ico ? DQ.ico('carpentry') : ''}Carve a sign</button>` + h.slice(at); }; }
 })();
 
 </script>

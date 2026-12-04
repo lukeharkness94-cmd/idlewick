@@ -2370,3 +2370,13 @@ html.calm .lw-dd-list{animation:none}
   #view .shop-task .shop-upgrade-cost .need-tile{margin-right:0}}
 /* a price on a parchment card reads in the card's ink (gold figures were 1.4:1 on parchment; 4 Dec 2026) */
 :root[data-theme="dark"] #view .illustrated-card .money{color:var(--ctl-ink,#2e1f08)!important}
+/* carved signs (js/carved_signs.js): the workshop's sheet */
+.sg-sheet{display:grid;gap:12px}
+.sg-sites{display:grid;gap:8px;max-height:calc(var(--vh100,100vh) * .3);overflow-y:auto}
+.sg-town{display:grid;gap:4px}
+.sg-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sg-work{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.sg-preview{display:grid;place-items:center;width:120px;height:128px;background:var(--ground);border-radius:var(--r-info,8px)}
+.sg-side{display:grid;gap:8px}.sg-side>b{font:400 var(--fs-h3) var(--f-display)}.sg-side>small{font-size:var(--fs-meta)}
+.sg-motif{display:grid!important;justify-items:center;gap:2px;font-size:var(--fs-meta)}
+.sg-open{margin-left:6px}

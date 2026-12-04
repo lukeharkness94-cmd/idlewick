@@ -507,6 +507,8 @@ function sceneFor(town, stages = {}, extras = {}) {
         f('#785432', X - 3, Y + 33, 12, 2); f('#b88b55', X - 3, Y + 32, 12, 1);
       }
       if (sg > 0 && sg < 4) drawFolk(x, X - 6, Y + 32, folkLook(seeded(id + ':builder')), 0, 1);
+      /* a sign the player carved hangs from the restored building's corner (js/carved_signs.js) */
+      if (sg >= 4 && extras.signs && extras.signs[id] && A.signBoard) { const sb = A.signBoard(extras.signs[id]); if (sb) blit(sb, X + 23, Y + 9); }
       if (sg >= 4) { const lr = seeded(town + ':' + id + ':folk'); drawFolk(x, X - 7, Y + 33, folkLook(lr), 0, 1); drawFolk(x, X + 32, Y + 34, folkLook(lr), 0, -1); } }); }
   /* ---- 9 trees, bushes and the small things in the gaps ---- */
   const tryPlace = (w, h, base, fn, n = 1) => { for (let t = 0; t < n; t++) { const tx = rnd() * (W - w), tb = base(); const r = [tx, tb - h * .45, w, h * .45]; if (free(r)) { blocks.push(r); put(tb, () => fn(tx, tb)); return true; } } return false; };

@@ -701,6 +701,11 @@ dated line to the history file.
   confirm like big purchases.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
+- **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): from the Carpentry page, Carve a
+  sign opens a sheet: pick a restored building, one of the motifs that suit it (`DQ.signMotifsFor`, the star always
+  among them) and carve for two planks. The sign hangs on the building in the town scene (`extras.signs`); carving again
+  replaces it; a damaged building shows none until repaired. Appearance only: no XP, bonus or unlock. Saved in
+  `S.signs`, spent and saved together.
 - **Mastery guilds** (`js/mastery_guilds.js`) extend all skills at 99 through side quests; never reset earned ranks.
 - **Skill depth** (owner, 29 Nov; `js/depth.js`, docs/skill-depth.md): each skill has its own depth, a new mechanic
   at 10, 20 ... 90 and 99 (`D.DEPTH`, internal data; each step is a real layer or something the game already unlocks

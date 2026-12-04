@@ -1,4 +1,6 @@
-# Carpentry proposal for playtest approval
+# Carpentry proposal: carved village signs (approved and built, 4 December 2026)
+
+Luke approved this as written. It is built in `js/carved_signs.js` (two planks a carving, motifs by building, appearance only).
 
 Carve a sign for a restored building by choosing a motif based on what happens there, then see your sign hanging outside when you return.
 
