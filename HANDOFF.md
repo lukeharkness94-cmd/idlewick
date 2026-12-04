@@ -1690,3 +1690,13 @@ recovery; best times; outside Combat level).
   and 4 teach `D.TRIAL_ABIL` abilities (engine hooks beside Executioner in js/engine.js; `Q.abilUnlocked` reads the
   rank). Boss sims are unchanged (no sim hero holds a rank). What it can't tell you: whether the warm-up count feels
   right in play; that needs a human.
+
+## Quest rewrite, stage 1 of 3 (4 December)
+
+`js/quest_tiers.js` sorts the base quests (15 Story / 24 Working / 24 Errands), halves nothing itself (errand targets
+are halved in `js/data.js`), adds the town material to 30 rewards and declares `rtype` on every quest; generators
+(guilds, legends, study leads, mini-bosses) declare their own. `scripts/package-game.py` now needs Node: it builds a
+candidate, runs `scripts/check-quest-rewards.cjs` on it and only then replaces `Play Idlewick.html`.
+`tests/quest-tiers.cjs`. Next: stage 2 (Working quests: twist, two-reward choice that can wait in the inbox, 60 s
+auto-pick mid-quest), stage 3 (Story, town closers' lasting rewards, Questmaster, The Wick at Rest), quest pictures with
+each stage (docs/quest-pictures.md).

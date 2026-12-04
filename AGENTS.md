@@ -14,7 +14,8 @@ dated line to the history file.
   Do not recreate the old `work` branch. Work that exists only in a sandbox or chat does not count; if you cannot push,
   say so plainly and hand over a patch or branch name.
 - **The source is `index.html`, `js/` and `css/`.** `Play Idlewick.html` is generated: rebuild it with
-  `python3 scripts/package-game.py` after changes (Windows: `py`). Preview with `python3 scripts/preview.py` (`--host
+  `python3 scripts/package-game.py` after changes (Windows: `py`; it needs Node, and keeps the old file if the quest
+  reward check fails). Preview with `python3 scripts/preview.py` (`--host
   0.0.0.0` only when a cloud preview needs it).
 - **Regression checks after every major change.** Before handing off a build with major changes, run `node
   tests/regression.cjs` and the browser or integration tests for affected systems and the player journeys that use them.
@@ -679,7 +680,13 @@ dated line to the history file.
   up to a quarter of a restoration's timber and appear at the site. Keep ordinary unlocks, consumable use, atomic
   purchases and existing accepted quest progress consistent. Wren's letter-before-creation proposal is separate.
 - **Quests**: one Current list (ready first, then active, then new), story index with Main/Side grouping, live counts
-  and same-card rewards (`docs/quest-journal.md`). Continue names and selects the next objective without starting it.
+  and same-card rewards (`docs/quest-journal.md`). **Tiers and reward types** (owner, 4 Dec 2026; `js/quest_tiers.js`,
+  `tests/quest-tiers.cjs`): the 63 base quests are 15 Story, 24 Working and 24 Errands, and the nine relic quests are
+  Story. Errands are quick: half the old targets, paying XP, coins and a little of their town's material
+  (`D.QUEST_TOWN_MAT`). Every quest record declares its reward type (`rtype`, one of `D.QUEST_RTYPES`) and
+  `python3 scripts/package-game.py` refuses to build when one is missing or does not match what the quest pays
+  (`scripts/check-quest-rewards.cjs`); a new quest declares one. Reward XP names today's skills (Melee, never Attack
+  or Strength). Continue names and selects the next objective without starting it.
   Each objective fills a row of pictures of the thing it asks for; quests that teach or give equipment assemble it as a
   blueprint (`js/quest_pictures.js`). Recipe objectives match the actual completion event and output; new offers need
   their direct skills and levels, except the skill the quest teaches (docs/quest-accessibility.md). Quest givers have a

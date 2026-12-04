@@ -25,3 +25,17 @@ This pass gives distinct voices and interests, not a new relationship/affinity s
 `tests/quest-journal-ui.cjs`: batch acceptance, live 5/8-style counts, exact cooking selection without starting, route back, pins across navigation, ready/completed states, reward reveal surviving refresh at the same size, character coverage, People interests, stable starter-first ordering, and five viewports × both themes.
 
 Also run regression, story engine, UI fit, targeted UI rules (Quests/People) and artwork coverage checks. Fixtures are isolated synthetic saves, not evidence of normal progression pacing or human engagement.
+
+## Tiers and reward types (4 December 2026, quest rewrite stage 1)
+
+- The 63 base quests are sorted in `js/quest_tiers.js`: 15 Story, 24 Working, 24 Errands. The nine relic-chain quests
+  are Story.
+- Errands are quick jobs: their targets are half the old figures (written into `js/data.js`, labels and the giver's
+  words included) and each pays XP, coins and a little of its town's material (`D.QUEST_TOWN_MAT`).
+- Every quest record declares a reward type (`rtype`): gear, material, choice, lasting, plain, bounty, relic, guild,
+  legend or keepsake. `scripts/check-quest-rewards.cjs` loads the packaged game and lists any quest with no type, an
+  unknown one, or a reward that does not match; `scripts/package-game.py` runs it and keeps the previous build when it
+  fails. Today: 6 gear, 30 material, 35 plain, 12 bounty, 9 relic, 42 guild, 14 legend, 2 keepsake.
+- Still to come: stage 2 gives the Working quests a twist and a choice of two rewards (`choice`); stage 3 the Story
+  quests, the eight town closers' lasting rewards (`lasting`), the Questmaster and "The Wick at Rest".
+- No quest gates a skill (owner, 4 December).
