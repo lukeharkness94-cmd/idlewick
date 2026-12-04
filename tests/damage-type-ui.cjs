@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
         ticked: weak.filter(e => e.classList.contains('mine')).map(e => e.innerText), tips: weak.map(e => e.dataset.tip), dps: document.querySelector('[data-b="dps"]').innerText,
         weakOf: Q.weakOf(Q.data.MON.mudling).weak }; });
     console.log(JSON.stringify(r));
-    assert.equal(r.mine, 'slash'); assert.match(r.you, /You deal Slash/); assert.match(r.dps, /^Slash · /);
+    assert.equal(r.mine, 'slash'); assert.match(r.you, /You deal Slash/); assert.match(r.dps, /^Hits up to \d+ · \d+% to hit/); /* 4 Dec 2026: the line drops the type (the foe card says "You deal Slash") to make room for the spell */
     assert.equal(r.good, r.weakOf.includes('slash'), 'green exactly when the foe is weak to it');
     if (r.weakOf.includes('slash')) assert.deepEqual(r.ticked, ['✓ Slash']);
     assert.ok(r.tips.every(t => /^text:\w+: .+/.test(t)), 'every type says what deals it'); assert.match(r.tip, /Slash: Swords/);

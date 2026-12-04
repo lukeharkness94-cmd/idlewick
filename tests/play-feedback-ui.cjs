@@ -67,6 +67,7 @@ const { chromium } = require('playwright');
       DQ.ui.focusTask('cooking', 'cook_shrimp');
     });
     const cookingAction = page.locator('.activity-caption .task-primary');
+    await cookingAction.waitFor({ state: 'visible' }); /* on a busy machine the page had not drawn the button yet */
     const actionBefore = await cookingAction.boundingBox();
     await page.locator('.dp-season .lw-dd-btn').click();
     const icons = await page.locator('.dp-season .lw-dd-opt img').evaluateAll(imgs => imgs.map(img => img.src));
