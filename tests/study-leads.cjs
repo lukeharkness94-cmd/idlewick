@@ -34,7 +34,14 @@ const { chromium } = require('playwright');
       Q.researchTick(100);
       check(Q.techDone('goblin_counter') && !S.q[q.id],'next study completes independently');
       check(Q.importSave(Q.exportSave()),'save import');
-      check(!Q.questHidden(q) && Q.questState(q)==='new','saved study restores lead');
+      for (const id of ['study_pond_margin','study_torn_sketch']) {
+        const lead=D.QM[id];
+        check(!Q.questHidden(lead) && Q.questState(lead)==='new',id+' available after import');
+        Q.ui.DO.openquest(id);
+        check(Q.ui.view==='quests' && Q.ui.questTab==='current' && Q.ui.tab.questSelected===id,id+' journal destination');
+        check(document.querySelector('[data-do="qstart"][data-a="'+id+'"]'),id+' can be accepted');
+        check(!Q.S.q[id],id+' stays unanswered');
+      }
       Q.go('research'); Q.ui.render(true);
     });
     const lead=page.getByRole('button',{name:/The name in the margin/}).first();
