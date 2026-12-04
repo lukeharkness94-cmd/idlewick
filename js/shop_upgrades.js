@@ -35,7 +35,7 @@ const cue=ready=>ready?`<span class="notice-badge upgrade-cue ready" aria-label=
 UI.shopCategory=UI.shopCategory||'tools';UI.shopToolFamily='axe';
 UI.shopCatalogFilter=id=>{const it=D.ITEMS[id];return UI.shopCategory==='equipment'?it.type!=='tool'&&!!(it.slot||it.type==='ammo'):it.type!=='tool'&&!it.slot&&it.type!=='ammo'&&(!UI.shopSupplyFilter||UI.shopSupplyFilter(id));};
 UI.shopCardCost=id=>UI.money(Q.buyPrice(id))+`<span class="shop-mat-price">${Object.entries(Q.shopMaterialCost(id)).map(([k,n])=>`<span>${Q.itemDiscovered(k)?Q.itemIco(D.ITEMS[k]):ico('lock')}<b>${n}</b></span>`).join('')}</span>`;
-UI.shopUpgradeCost=cost=>`<div class="shop-upgrade-cost" role="group" aria-label="Upgrade cost">${UI.needTiles(cost,{compact:true})}</div>`;
+UI.shopUpgradeCost=cost=>`<div class="shop-upgrade-cost" role="group" aria-label="Upgrade cost">${UI.needTiles(cost)}</div>`;
 const tabs0=UI.shopTabs;
 UI.shopTabs=tab=>tabs0(tab)+`<nav class="shop-categories" aria-label="Shop categories">${[['tools','Skill upgrades','mining'],['equipment','Equipment','shield'],['supplies','Supplies','bag']].map(([id,label,ic])=>`<button class="btn ${tab==='buy'&&UI.shopCategory===id?'on':''}" data-do="shopcategory" data-a="${id}">${ico(ic)}<span>${label==='Skill upgrades'?'<span class="sc-long">Skill upgrades</span><span class="sc-short">Upgrades</span>':label}</span>${id==='tools'?cue(readyCount(families.flatMap(f=>f.ids))+(UI.shopUpgradeExtraCount?.()||0)):''}</button>`).join('')}</nav>`;
 UI.shopSkillExtraNav=()=>[];
