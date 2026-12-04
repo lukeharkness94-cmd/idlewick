@@ -26,6 +26,15 @@ Luke approved moving the reviewed build to main after seeing the outstanding tes
 4. **Triage the seven persistent baseline failures individually.** They are `creature-roster.cjs`, `item-navigation-ui.cjs`, `play-feedback-ui.cjs`, `skill-first-steps.cjs`, `ui-effects.cjs`, `ui-journeys.cjs` and `writing-navigation-stability-ui.cjs`. All seven failed at Task 0. Preserve valid assertions. Check player-visible behaviour before updating stale expectations. Route combat findings to the separate brief. The opening replay’s Old Tusk readiness and the December quest rewrite’s intended list of 63 quests are also unresolved. Obtain the intended quest list before changing the live catalogue.
 5. Before extending other Muse ideas, check the live implementation, [December review notes](docs/muse-december-build.md) and [earlier Part C brief](docs/claude-part-c-brief.md). The latest shipbuilding decisions, sixteen-skill ladder scope, Scholarship criterion and combat hold override conflicting older proposals. Seek approval before building a Carpentry replacement.
 
+### Baseline triage, 4 December (Claude)
+
+Six of the seven listed failures reproduced; `play-feedback-ui.cjs` is flaky (passes alone two runs in three). Four were stale expectations and were updated: `creature-roster` (a hidden legacy copy of each area heading), `skill-first-steps` (the 2 Dec workbench order), `writing-navigation-stability-ui` (94 ordinary quests: 92 plus the two study leads) and the first `ui-journeys` step (the kitchen route hands in to Mabel). Two player-facing fixes: the Shop's selected-upgrade cost tiles name each item again, one to a row, with a 32px art box, and coin prices on parchment cards read in ink. The suite then ran 131 passed, 4 flaky (`catch-redraw`, `combat-motion`, `polish-poke`, `polish-remember`), 3 failed.
+
+**Three failures are left red on purpose for the combat brief:**
+- `ui-journeys.cjs`: commit `7a41461` replaced a retreat's specific "Most useful change" tip with a generic sentence. The tip comes from `DQ.mostUsefulChange` (js/plan.js), the function behind the Mossbarrow "Remove Power Strike" loop.
+- `ui-effects.cjs`: away fights retreat before a lethal hit, so Last stand (Salamander coat, Shadow mantle) can never fire while away. Decide whether such items should do anything unattended.
+- `combat-closeup.cjs`: "the hero stands taller in the close-up: 192 vs 192". Fails on main at `3f8de49` too; not diagnosed.
+
 ### Reproduce and verify
 
 - Use `python3 scripts/package-game.py` for the playable build. For non-combat ladder data changes, run `node scripts/document-depth.cjs` after packaging. The reviewed HTML contained all 228 scripts from the index in order.
