@@ -4564,6 +4564,9 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
  .story-modal .story-one .story-copy>.story-speaker-name{display:none}
  .story-modal .story-one .story-speaker::after{content:attr(data-name);font:400 var(--fs-meta)/1.1 var(--f-ui);color:var(--brass)}
 }
+/* an item's 64 x 64 drawing on a production card, at 1x (js/pixel_items_big.js) */
+.activity-choices .illustrated-card .choice-art .activity-item-art.item-big{--art-size:64px!important;width:64px!important;height:64px!important}
+.activity-choices .illustrated-card .choice-art .activity-item-art.item-big img{width:64px!important;height:64px!important;max-height:64px!important}
 </style>
 <style>/* Idlewick motion: springs and bounces, on one set of easing tokens.
    Everything here is cosmetic. It is switched off by the device's "reduce motion" setting and by Settings > Reduce effects (html.calm). */
@@ -22640,7 +22643,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   /* locked content stays blacked out everywhere: name and art hidden, only the requirement shown (Nov 2026) */
   if (choice.locked && !choice.revealed) choice = Object.assign({}, choice, { name: '???', blackout: true, blocked: true, info: `${choice.info||''}<p class="locked-why">${ico('lock')} ${esc(choice.reason || 'Not unlocked yet')}</p>${choice.discoverItem&&!String(choice.info||'').includes(`data-do="route" data-a="${choice.discoverItem}"`)?`<button class="btn" data-do="route" data-a="${choice.discoverItem}">Find this ingredient</button>`:''}` });
   const running = DQ.act && DQ.act.kind === kind && DQ.act.id === choice.id;
-  const art = (c, size=96, view='front') => `<span class="${c.locked && !c.revealed || c.blackout ? 'blackout' : ''}" ${c.locked||c.blackout?'aria-hidden="true"':''}>${c.artKind === 'item' ? `<span class="activity-item-art" style="--art-size:${size}px">${DQ.itemIco(D.ITEMS[c.artId || c.id])}</span>` : DQ.artImage(c.artKind || (kind==='fight'?'creature':kind),c.artId || c.id,size,c.locked&&['fight','thieve'].includes(kind)?'sil':'',c.locked||c.blackout?'Locked':c.name,view)}</span>`;
+  const art = (c, size=96, view='front') => `<span class="${c.locked && !c.revealed || c.blackout ? 'blackout' : ''}" ${c.locked||c.blackout?'aria-hidden="true"':''}>${c.artKind === 'item' ? (size >= 64 && DQ.pixelArt.hasItemBig && DQ.pixelArt.hasItemBig(c.artId || c.id) ? `<span class="activity-item-art item-big">${DQ.artImage('item', c.artId || c.id, 64, '', c.locked && !c.revealed || c.blackout ? 'Locked' : D.ITEMS[c.artId || c.id].name)}</span>` : `<span class="activity-item-art" style="--art-size:${size}px">${DQ.itemIco(D.ITEMS[c.artId || c.id])}</span>`) : DQ.artImage(c.artKind || (kind==='fight'?'creature':kind),c.artId || c.id,size,c.locked&&['fight','thieve'].includes(kind)?'sil':'',c.locked||c.blackout?'Locked':c.name,view)}</span>`;
   const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : esc((verb?verb+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&verb?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
   const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Choose a survey':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry',course:'Stations'}[kind]||'Choose your spot')}</h2><small>${choices.some(c=>c.town)?`${choices.length} resources · all regions`:D.TOWN[S().town].name}</small></div>${kind==='recipe' ? UI.taskToolbar[key] || '' : ''}<div class="illustrated-choices">${choices.filter(c=>c.visible!==false).map(c=>{
     const working=DQ.act&&DQ.act.kind===kind&&DQ.act.id===c.id;
@@ -34382,6 +34385,42 @@ A.heroSideFineUrl = o => A.url('herosidefine:' + JSON.stringify(o), () => heroSi
 
 </script>
 <script>
+/* Idlewick pixel art: items on the 64 x 64 grid (owner, 4 Dec 2026: "I just want all of the sprites to have the same
+   look ... whatever we're using for the bosses ... use the same across the board"; AGENTS.md, Draw gameplay subjects on a
+   64 x 64 source). An item with a big drawing shows it where its box is 64 px or more (production cards, the selected
+   recipe, the field guide), at a whole-number scale; small slots (backpack, bank, chips) keep the 16 x 16 sprite, as
+   bosses keep their 32 x 32 sprite outside the combat stage. Batches add drawings to `A.ITEM_BIG` from their own files
+   (pixel_items_big_*.js, loaded after this one and before pixel_runtime.js): id -> () => a 64 x 64 sprite (a Spr(64, 64)
+   drawn directly, or a 32 x 32 drawing made at twice the detail with A.atScale(2, ...)). Same style as the bosses: light
+   from the top left, five-step ramps, sphere-lit round forms, each part outlined in its material's darkest colour, the
+   subject about the proportion of the canvas its 16 x 16 sprite takes, transparent space around it. */
+(() => {
+const Q = window.DQ, D = Q.data, A = Q.pixelArt; if (!A || !A.url) return;
+A.ITEM_BIG = A.ITEM_BIG || {};
+A.hasItemBig = id => !!A.ITEM_BIG[id];
+A.itemBigUrl = id => { const f = A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
+/* raw fish share their fishing spot's 64 x 64 drawing (the same subject in the same view; AGENTS.md: reuse the same
+   subject art wherever the view is the same) */
+for (const n of (D.NODES && D.NODES.fish) || []) if (n.item && D.ITEMS[n.item] && !A.ITEM_BIG[n.item]) A.ITEM_BIG[n.item] = () => A.fishPortrait ? A.fishPortrait(n.id) : null;
+})();
+
+</script>
+<script>
+/* items on the 64 x 64 grid: fish (filled by the sprite stage, batch 1) */
+(() => { const A = window.DQ && window.DQ.pixelArt; if (!A || !A.ITEM_BIG) return; })();
+
+</script>
+<script>
+/* items on the 64 x 64 grid: dishes (filled by the sprite stage, batch 1) */
+(() => { const A = window.DQ && window.DQ.pixelArt; if (!A || !A.ITEM_BIG) return; })();
+
+</script>
+<script>
+/* items on the 64 x 64 grid: roasts (filled by the sprite stage, batch 1) */
+(() => { const A = window.DQ && window.DQ.pixelArt; if (!A || !A.ITEM_BIG) return; })();
+
+</script>
+<script>
 /* Idlewick: the pixel-art runtime. Installed last, it routes every art request in the game to the code-drawn sprites
    in pixelart.js, pixel_items.js, pixel_creatures.js and pixel_world.js. There are no image files and no fallback to
    painted art: DQ.pixelArt.coverage() lists any id without a finished design (it is empty). */
@@ -34407,7 +34446,8 @@ A.creatureBigViewUrl = (id, view) => { const f = view && A.BIG_VIEWS[view] && A.
 A.hasCreatureView = (id, view) => !!(A.VIEWS[view] && A.VIEWS[view][id]) || !!(A.BIG_VIEWS[view] && A.BIG_VIEWS[view][id]);
 Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   const item = D.ITEMS[id];
-  if (kind === 'item') return item ? img(A.itemUrl(id), 16, 16, size, cls, alt || item.name) : '';
+  /* an item's 64 x 64 drawing where its box shows it at 1x or more (js/pixel_items_big.js); the 16 x 16 sprite elsewhere */
+  if (kind === 'item') { if (!item) return ''; const big = size >= 64 && A.itemBigUrl ? A.itemBigUrl(id) : null; return big ? img(big, 64, 64, size, cls + ' px-big', alt || item.name) : img(A.itemUrl(id), 16, 16, size, cls, alt || item.name); }
   if (kind === 'creature' || kind === 'thieve') { const k = String(id).replace(/^wild_/, '');
     /* bosses, mini-bosses and tower bosses have a 64 x 64 drawing for boxes that show it at 2x or more (the combat
        stage, big field-guide pictures); everywhere else the 32 x 32 one (pixel_bosses.js) */

@@ -23,7 +23,8 @@ A.creatureBigViewUrl = (id, view) => { const f = view && A.BIG_VIEWS[view] && A.
 A.hasCreatureView = (id, view) => !!(A.VIEWS[view] && A.VIEWS[view][id]) || !!(A.BIG_VIEWS[view] && A.BIG_VIEWS[view][id]);
 Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   const item = D.ITEMS[id];
-  if (kind === 'item') return item ? img(A.itemUrl(id), 16, 16, size, cls, alt || item.name) : '';
+  /* an item's 64 x 64 drawing where its box shows it at 1x or more (js/pixel_items_big.js); the 16 x 16 sprite elsewhere */
+  if (kind === 'item') { if (!item) return ''; const big = size >= 64 && A.itemBigUrl ? A.itemBigUrl(id) : null; return big ? img(big, 64, 64, size, cls + ' px-big', alt || item.name) : img(A.itemUrl(id), 16, 16, size, cls, alt || item.name); }
   if (kind === 'creature' || kind === 'thieve') { const k = String(id).replace(/^wild_/, '');
     /* bosses, mini-bosses and tower bosses have a 64 x 64 drawing for boxes that show it at 2x or more (the combat
        stage, big field-guide pictures); everywhere else the 32 x 32 one (pixel_bosses.js) */

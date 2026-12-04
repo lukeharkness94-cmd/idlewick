@@ -4446,3 +4446,6 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
  .story-modal .story-one .story-copy>.story-speaker-name{display:none}
  .story-modal .story-one .story-speaker::after{content:attr(data-name);font:400 var(--fs-meta)/1.1 var(--f-ui);color:var(--brass)}
 }
+/* an item's 64 x 64 drawing on a production card, at 1x (js/pixel_items_big.js) */
+.activity-choices .illustrated-card .choice-art .activity-item-art.item-big{--art-size:64px!important;width:64px!important;height:64px!important}
+.activity-choices .illustrated-card .choice-art .activity-item-art.item-big img{width:64px!important;height:64px!important;max-height:64px!important}
