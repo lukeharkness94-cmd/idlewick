@@ -5853,7 +5853,7 @@ html.calm .petted,html.calm .petted img{animation:none}
 /* a quest ready to hand in carries a red wax seal */
 .qrow .state.ready{color:#8a2a22!important;background:color-mix(in srgb,#b8483a 12%,transparent)!important;display:inline-flex;align-items:center;gap:6px}
 .qrow .state.ready::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#e07a6a 0 18%,#b8483a 40%,#7a221c 100%);box-shadow:0 1px 1px rgba(60,10,8,.45)}
-:root[data-theme="dark"] .qrow .state.ready{color:#f2a598!important}
+/* rows are parchment in the one dark theme, so the seal stays dark red (the pale pink it had read 1.7:1) */
 
 /* the town picture's frame: its sky colour stops at the padding, so no pale rim shows round the scene */
 .home-scene{background-clip:padding-box!important;background-image:none!important}
@@ -35539,8 +35539,10 @@ Q.buildCost = (kind, id) => { const F = S().farm;
 const held = k => k === 'coins' ? S().coins : Q.have(k);
 Q.buildShort = cost => Object.entries(cost || {}).filter(([k, n]) => n > 0 && held(k) < n).map(([k, n]) => ({ id: k, need: n - held(k) }));
 /* one plain sentence: "You need 12 more oak logs and 300 more coins." */
+/* "6 more bronze bars": countable things take their plural, stuff (ore, flax, timber, cloth) does not */
+const many = (n, name) => n > 1 && Q.plural && !/(ore|flax|wool|down|timber|cloth|leather|hide|sand|clay|coal|dust|resin|sap|thatch|straw|glass|stone|silk|tallow|wax|oil|ivory|bone|fur)$/.test(name) ? Q.plural(name) : name;
 Q.buildReason = cost => { const s = Q.buildShort(cost); if (!s.length) return '';
-  const part = x => x.id === 'coins' ? `${fmt(x.need)} more coins` : `${fmt(x.need)} more ${(D.ITEMS[x.id] ? D.ITEMS[x.id].name : x.id).toLowerCase()}`;
+  const part = x => x.id === 'coins' ? `${fmt(x.need)} more coins` : `${fmt(x.need)} more ${many(x.need, (D.ITEMS[x.id] ? D.ITEMS[x.id].name : x.id).toLowerCase())}`;
   const list = s.map(part); return `You need ${list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]}.`; };
 /* spend and apply in one step; nothing changes unless the save succeeds */
 const build = (cost, apply) => {
