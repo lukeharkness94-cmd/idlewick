@@ -293,7 +293,7 @@ UI.playtestPanel = () => `<section class="panel"><div class="phead"><h2>Playtest
 Object.assign(UI.DO, {
   report: () => {
     const text = DQ.playtestReport();
-    DQ.modal({ title: 'Playtest report', wide: true, body: `<p class="sm dim">Copy this and send it over. It only contains game numbers, nothing personal.</p><textarea id="reptext" rows="16" readonly style="width:100%;font:12px/1.4 var(--f-mono);background:var(--ground);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px">${esc(text)}</textarea>`, actions: [{ label: 'Copy to clipboard', primary: true, fn: () => { copyText(text).then(ok => DQ.toast(ok ? 'Copied' : 'Select the text and copy it by hand', !ok)); return false; } }, { label: 'Close' }] });
+    DQ.modal({ title: 'Playtest report', wide: true, body: `<p class="sm dim">Copy this and send it over. It only contains game numbers, nothing personal.</p><textarea id="reptext" rows="16" readonly style="width:100%;font:var(--fs-tag)/1.4 var(--f-mono);background:var(--ground);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px">${esc(text)}</textarea>`, actions: [{ label: 'Copy to clipboard', primary: true, fn: () => { copyText(text).then(ok => DQ.toast(ok ? 'Copied' : 'Select the text and copy it by hand', !ok)); return false; } }, { label: 'Close' }] });
     const t = $('#reptext'); if (t) t.focus();
   }
 });

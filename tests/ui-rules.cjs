@@ -5,7 +5,7 @@
    R2  locked choice cards show a blacked-out picture and ???
    R3  no native dropdowns or collapsed disclosures (<select>, <details>); a dropdown only through UI.dropdown
    R4  every font comes from the Lettering faces (no hard-coded family)
-   R5  no visible text under 13px in the 1920 design (desktop)
+   R5  no visible text under 14px in the 1920 design (desktop; raised from 13 on 5 Dec 2026, legible lettering)
    R6  sprites at whole-number scales (the Village town scene is the one exception)
    R7  wording: no "Bring along", no reputation, no Strength skill
    Static: R8 no raw vh/vw lengths in css/style.css outside phone rules. */
@@ -107,7 +107,7 @@ const SETUP = {
           const cs = getComputedStyle(el), fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
           if (!/cinzel|alegreya|vollkorn|medievalsharp|silkscreen|jersey|pixelify|tiny5|vt323|system-ui|monospace|sans-serif|serif/i.test(fam) && !seen.has('f' + fam)) { seen.add('f' + fam); r.push(['R4', `font "${fam}" on "${t.slice(0, 30)}" (${el.className})`]); }
           const px = parseFloat(cs.fontSize);
-          if (desktop && px < 12.95 && !seen.has('s' + el.className)) { seen.add('s' + el.className); r.push(['R5', `${px}px "${t.slice(0, 30)}" (${el.tagName.toLowerCase()}.${el.className})`]); }
+          if (desktop && px < 13.95 && !seen.has('s' + el.className)) { seen.add('s' + el.className); r.push(['R5', `${px}px "${t.slice(0, 30)}" (${el.tagName.toLowerCase()}.${el.className})`]); }
         }
         /* R6 */
         root.querySelectorAll('img.pxa, img[class*=pixel], canvas.pxa').forEach(im => {
@@ -128,5 +128,5 @@ const SETUP = {
   await b.close();
   const uniq = [...new Set(problems)];
   if (uniq.length) { console.log(uniq.join('\n')); console.log(`FAIL ${uniq.length} UI rule problems`); process.exit(1); }
-  console.log('PASS UI rules: locked content never named, locked cards blacked out, no dropdowns or disclosures, lettering faces only, no text under 13px, whole-number sprite scales, wording, no raw viewport units');
+  console.log('PASS UI rules: locked content never named, locked cards blacked out, no dropdowns or disclosures, lettering faces only, no text under 14px, whole-number sprite scales, wording, no raw viewport units');
 })();

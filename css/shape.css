@@ -335,3 +335,63 @@
     --ink:var(--ctl-ink);--mute:var(--ctl-mute);color:var(--ctl-ink)!important;text-shadow:none!important}
   :root[data-theme="dark"] #view .skrow.locked :is(small,.ic){color:var(--ctl-mute)!important}
 }
+
+/* ===================== Legible lettering (owner, 5 Dec 2026: "Yes to the pixel font too") =====================
+   Jersey 15 is drawn small for its size (cap height 0.56 em), so it is never set under 18px (--fs-ctl). It stays the
+   lettering of every control ("I like the pixel font being on the buttons too though as it adds style"): buttons, tabs,
+   top-bar segments, rail skill names, choice-card and quest names, and headings. Everything else that used the pixel
+   face for small labels (badges, counts, level chips, captions, secondary lines) is Alegreya Sans: --f-ui is the book
+   face by default and a control points it back at the pixel face for itself only. A control's own small size tokens are
+   raised to --fs-ctl; the type tokens do not inherit (css/type.css), so the captions and counts inside a control keep
+   their own sizes in Alegreya Sans. Text links that are buttons (.linkish) read as words in a sentence and keep the book
+   face at their own size, as do the combat head's readiness chips (.rl-i) and switches (.tog), whose labels were never
+   in the pixel face. tests/type-scale.cjs checks both rules on every page. */
+:root.type-hearthside,:root.type-hearthside:not(.type-classic){--f-px:'Jersey 15','Silkscreen',monospace;--f-ui:var(--f-body);--f-mono:var(--f-body)}
+:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog):not(.linkish,.rl-i,.tog){--f-ui:var(--f-px);
+  --fs-tag:var(--fs-ctl);--fs-meta:var(--fs-ctl);--fs-label:var(--fs-ctl);--fs-body:var(--fs-ctl)}
+/* the pixel face sits in a tight line box: 18px lettering does not make a compact button taller than its minimum */
+:root.type-hearthside :is(.btn.sm,#view .cw-window .btn){line-height:1.15}
+/* short windows: Where to fight's rows sit a little closer so every creature's level button stays whole */
+@media(min-width:861px){html.short #view .combat-x .cw-window{gap:3px;padding-block:6px}
+  html.short #view .combat-x .cw-selection .btn{min-height:40px!important;padding-block:4px!important}
+  html.short #view .combat-x .cw-area{padding-block:2px!important}
+  html.short #view .combat-x .cw-window .btn.sm{min-height:30px!important;padding-block:3px!important}
+  /* the readiness chips keep one line beside the title and the 18px tool buttons */
+  #view .cx-head .cx-chips{flex-shrink:0}}
+:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) *{--f-ui:var(--f-body)}
+/* a caption inside a control is a caption: Alegreya Sans at its own size */
+:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) :is(small,sub,sup){font-family:var(--f-body)}
+/* headings in the pixel face that sat under 18px in dense panels */
+:root.type-hearthside #view :is(.combat-equipped h3,.journal-section,.combat-x .step-h,.settings-field h3){font-size:var(--fs-read)!important}
+/* Combat's Equipped heading holds the board button: a little less padding so both fit the fighter column */
+:root.type-hearthside #view .combat-equipped h3{gap:6px}
+:root.type-hearthside #view .combat-equipped h3 .cb-open{padding-inline:8px!important;gap:5px!important;letter-spacing:0!important}
+/* short windows: the fighter column's two lower panels give up a little padding for the 18px weapon and style labels */
+@media(min-width:861px){html.short #view .combat-targets>:is(.hud-train,.combat-abils){padding-block:6px!important}}
+/* a control's own label, set in a child of the control, stays in the pixel face at the control size: the rail's skill
+   names, choice-card, quest and spell names, the fighting-style and Combat tiles, plots, lures and the Now card's task */
+:root.type-hearthside :is(.dk-n,.illustrated-card>b,.combat-entry>span:not(.bar),.ss-weapon>span>b,.region-row>span>b,.qr-t>b,button.spell>b,.ss-title,.ss-cl>span,.hl-name,button.plot>b,.now-go>b){
+  --f-ui:var(--f-px);--f-mono:var(--f-px);--fs-tag:var(--fs-ctl);--fs-meta:var(--fs-ctl);--fs-label:var(--fs-ctl);--fs-body:var(--fs-ctl);
+  font-family:var(--f-px)!important;font-size:var(--fs-ctl)!important;font-weight:400!important;letter-spacing:.03em}
+/* a tooltip's title stays a pixel-face heading at 18px; the other small names that borrowed the heading face (the
+   hearth's note, letters, pens, pinned quests, map labels, loot and level ribbons) are Alegreya Sans at their size */
+#tip :is(b:not(.tt-list b),.tt-head b){font-size:var(--fs-read)!important}
+:root.type-hearthside :is(.hearth-note b,.letter-row b,.pen-name b,.pen-sign,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small){font-family:var(--f-body)!important}
+/* the game's name on the title card and a heading's own words stay in the pixel face */
+:root.type-hearthside :is(.logo h1,#title .logo h1){font-family:var(--f-px)!important}
+:root.type-hearthside :is(h1,h2,h3){--f-ui:var(--f-px)}
+:root.type-hearthside :is(h1,h2,h3) :is(small,small *){--f-ui:var(--f-body);font-family:var(--f-body)!important}
+/* the top signboard at the control size: tighter tracking and a little less padding so the six segments still sit in
+   one row on a 1366 laptop at the 85% floor */
+@media (min-width:861px){
+  :root[data-theme="dark"] #hud .topnav>.tnav{letter-spacing:.03em!important}
+  #hud .topnav>.tnav{--sign-pad:14px}
+  html.lw-1600 #hud .topnav>.tnav{--sign-pad:12px}
+  html.lw-1300 #hud .topnav>.tnav{--sign-pad:6px}
+  /* under 1300 page px (a laptop at a large Interface size) the name block gives the signboard its width; the portrait
+     keeps the hero's level and the name ellipsises */
+  html.lw-1300 #hud .h-name{width:104px!important;flex:0 0 104px!important}
+  html.lw-1300 #hud .h-name>small{display:none}
+  /* stacked under its icon (below 1600 page px) the backpack's count sits in the segment's corner, not on a third line */
+  html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{position:absolute;top:4px;right:6px;margin:0;line-height:1}
+}

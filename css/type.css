@@ -1,10 +1,12 @@
 /* The one type scale (owner, 30 Nov 2026: "feel free to amend font sizes as long as it creates a rule for all text
-   categories to use that font size"). Every font size in css/ is one of these tokens, in design px at 1920 wide
-   (js/scale.js zooms the whole page; phones use them at 100%). Pick by what the text is, never by what fits:
-     tag      13  badges, counts on tiles, level chips, small labels (nothing visible is smaller)
-     meta     14  captions, secondary lines, buttons and tabs in the pixel face, the rail's names
-     label    15  card and item names, figures (.mono counts), quest names
-     body     16  sentences in dense places: card text, tooltips, notes
+   categories to use that font size"; raised 5 Dec 2026 for legibility: "Yes to the pixel font too"). Every font size in
+   css/ is one of these tokens, in design px at 1920 wide (js/scale.js zooms the whole page; phones use them at 100%).
+   Pick by what the text is, never by what fits:
+     tag      14  badges, counts on tiles, level chips, small labels (Alegreya Sans; nothing visible is smaller)
+     meta     15  captions, secondary lines (Alegreya Sans)
+     label    16  card and item names, figures (.mono counts), quest names when they are not a control's label
+     body     17  sentences in dense places: card text, tooltips, notes
+     ctl      18  every control's own lettering: buttons, tabs, top-bar segments, rail skill names, choice-card names
      read     18  sentences you sit and read: stories, letters, guides, descriptions, conversations
      h3       20  panel headings
      h2       24  page and pop-up titles
@@ -13,6 +15,14 @@
      hero     40  the largest moments
      big      48  a skill page's level figure
      title    76  the game's name on the title screen (52 on phones)
+   Jersey 15, the pixel face, is drawn small for its size (cap height 0.56 em), so it is never set under 18px: it is the
+   lettering of every control and of headings, and everything smaller is Alegreya Sans (css/shape.css, Legible
+   lettering). The tokens are registered without inheritance so a control can raise its own small tokens to --fs-ctl
+   (its tag-sized label becomes 18px) while the captions and counts inside it keep the plain scale.
    Drawn art (canvas lettering, pixel numbers) and a few sizes that scale with the window (clamp/calc) sit outside it.
    tests/type-scale.cjs checks the stylesheets and what each page really shows. */
-:root{--fs-tag:13px;--fs-meta:14px;--fs-label:15px;--fs-body:16px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:28px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px;--fs-title-phone:52px}
+@property --fs-tag{syntax:'<length>';inherits:false;initial-value:14px}
+@property --fs-meta{syntax:'<length>';inherits:false;initial-value:15px}
+@property --fs-label{syntax:'<length>';inherits:false;initial-value:16px}
+@property --fs-body{syntax:'<length>';inherits:false;initial-value:17px}
+:root{--fs-tag:14px;--fs-meta:15px;--fs-label:16px;--fs-body:17px;--fs-ctl:18px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:28px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px;--fs-title-phone:52px}

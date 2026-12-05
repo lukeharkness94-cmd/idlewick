@@ -1,17 +1,22 @@
 /* Desktop scaling with a readability floor.
    The game is designed at 1920 × 1080. Larger desktops zoom the whole page up by width / 1920, but never more than
    height / 1080 (so an ultrawide screen gains width rather than giant text; height never shrinks a 1920 screen), times the player's Interface size
-   (Settings: 90%, 100%, 115%) so the layout and pixel
+   (Settings: 90%, 100%, 115%, 130%; js/uiscale_setting.js) so the layout and pixel
    art fill the screen. Narrower desktops zoom down only as far as MIN_ZOOM; below that the page stays at MIN_ZOOM and
    the layout itself adapts (wrapping columns, compact rows) instead of shrinking text and controls further.
-   At 85% the 16.5px body text still renders at 14px and 44px controls at 37px.
+   At 85% the 18px reading text renders at 15.3px, a control's 18px pixel lettering at 15.3px and the 14px tags at 11.9px
+   screen px; Interface size above 100% raises every one of them, up to the smallest page the layout holds (1176 x 736
+   design px): Largest is the full 130% at 1920 x 1080 and stops at 104% zoom (1309 x 736) on a 1366 x 768 laptop.
    Phones and small tablets (≤ 860px) use the responsive layout at 100%.
    CSS zoom does not rescale vh/vw units, so --vh / --vh100 / --vw100 carry the scaled viewport for the stylesheet,
    and DQ.toPage() converts screen coordinates (getBoundingClientRect, mouse events) into page pixels for anything
    placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1600 / lw-1300 (page
    width under 1600 / 1300 page pixels: layouts drop to fewer columns), lw-wide (over 2300 page pixels: ultrawide). */
 (() => {
-  const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85;
+  const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85,
+    /* the smallest page the desktop layout holds (a 1280 x 720 laptop at Larger; the top bar from a 1000px window at 85%):
+       a larger Interface size stops growing there instead of pushing the rail and the combat column off the window */
+    MIN_PAGE_W = 1176, MIN_PAGE_H = 736;
   DQ.zoom = 1;
   DQ.toPage = v => v / DQ.zoom;
   const apply = () => {
@@ -20,7 +25,8 @@
     const pref = DQ.S && DQ.S.settings && +DQ.S.settings.uiScale || 1;
     const desk = innerWidth > 860;
     const fit = Math.max(MIN_ZOOM, Math.min(innerWidth / BASE, Math.max(1, innerHeight / BASE_H)));
-    const z = desk ? Math.max(MIN_ZOOM, fit * pref) : 1;
+    const room = Math.max(fit, Math.min(innerWidth / MIN_PAGE_W, innerHeight / MIN_PAGE_H));
+    const z = desk ? Math.max(MIN_ZOOM, Math.min(fit * pref, pref > 1 ? room : Infinity)) : 1;
     DQ.zoom = z; root.style.zoom = z === 1 ? '' : String(z);
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');

@@ -1562,7 +1562,11 @@ scene far more immersive". The old opening (still town pictures with a slow pan 
   deliberate lines (label, then what it brings).
 - **One type scale** (`css/type.css`, AGENTS.md section 2): thirteen `--fs-*` tokens by text category; every literal px
   size in css/ was snapped to its nearest step (tag 13 … title 76); old `--t-*` tokens alias the new ones;
-  `tests/type-scale.cjs` checks the stylesheets and the sizes each page really draws at 1920 and 390.
+  `tests/type-scale.cjs` checks the stylesheets and the sizes each page really draws at 1920 and 390. Raised 5 Dec
+  2026 for legibility (tag 14, meta 15, label 16, body 17, new ctl 18): Jersey 15 stays on every control and heading
+  but never under 18px, the small labels inside and outside controls are Alegreya Sans (css/shape.css, Legible
+  lettering; the small tokens are registered without inheritance so a control raises only its own), and Interface
+  size gains Largest (130%).
 - **Polish audit** (owner: "a huge audit of every page, interaction, click and piece of text"): every page and tab at
   3840 × 2160, 2560 × 1080, 1920 × 1080, 1600 × 900, 1440 × 900, 1366 × 768, 1280 × 720, 1024 × 768, 768 × 1024 and
   430/390/360 phones, checked for page scroll, spills, clips, cut labels, wrapped labels, things off the edge, icons

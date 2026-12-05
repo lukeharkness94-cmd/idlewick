@@ -2210,14 +2210,13 @@ body[data-tod="night"] .tod-tint{background:linear-gradient(#0a1440a0,#1a2450b0)
    Shapes (owner, 26 Nov 2026) live in css/shape.css, linked last: clickable = 8px rounded rectangle with a 2px outline
    (--r-act, --act-line); not clickable = no outline (panels 12px soft fills, labels/chips/badges 4px flat fills);
    circles only for pips and dots. */
-:root{--t-body:var(--fs-read);--t-meta:var(--fs-meta);--t-btn:var(--fs-body);--t-h2:var(--fs-h3);--t-h3:var(--fs-read)}
-body{font-size:var(--t-body)!important;line-height:1.5}
+body{font-size:var(--fs-read)!important;line-height:1.5}
 h1,h2,h3,.phead h2,.panel h2{font-family:var(--f-display)!important;font-weight:700;letter-spacing:.01em}
-.panel h2,.phead h2,h2{font-size:var(--t-h2)!important}
-h3,.panel h3{font-size:var(--t-h3)}
-small,.sm,.hint,.dim.sm{font-size:var(--t-meta)}
+.panel h2,.phead h2,h2{font-size:var(--fs-h3)!important}
+h3,.panel h3{font-size:var(--fs-read)}
+small,.sm,.hint,.dim.sm{font-size:var(--fs-meta)}
 p{font-size:inherit}
-.btn,.tab,.stab,.choice-button,.chip,.tog{font-size:var(--t-btn)!important}
+.btn,.tab,.stab,.choice-button,.chip,.tog{font-size:var(--fs-body)!important}
 .btn{min-height:38px;padding:6px 14px}
 .btn.sm{font-size:var(--fs-label)!important;min-height:34px;padding:4px 11px}
 .k{font-size:var(--fs-tag);letter-spacing:.08em}
@@ -3206,7 +3205,7 @@ button.rl-i:hover{border-color:var(--brass-hi)}
 .battle-companion{position:absolute;left:26%;bottom:90px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}.battle-companion img{max-width:48px;max-height:48px}.battle-companion small{font-size:var(--fs-tag);color:var(--ink);background:var(--panel2);padding:2px 5px;border-radius:6px}
 .estate-mobile-tabs{display:none}.estate-action-group{display:contents}
 @media(max-width:860px){
- .estate-mobile-tabs{display:flex;gap:3px;margin-bottom:7px}.estate-mobile-tabs .btn{font-size:var(--fs-meta);padding:5px 6px;gap:4px}.estate-mobile-tabs .est-count{margin-left:2px}.estate-controls .phead{margin:0 0 6px}.estate-controls{padding:8px}.estate-controls h2{font-size:var(--fs-h3)}.estate-layout{min-height:0;display:flex;flex-direction:column}.estate-land{min-height:0;flex:1}.estate-zones{min-height:0;display:flex;flex:1;flex-direction:column}.estate-fields,.estate-pasture{flex:1;min-height:0}.estate-fields>.plots{min-height:0;grid-template-columns:repeat(2,minmax(0,1fr))!important}.estate-pasture>.pens{min-height:0}.estate-scenery{height:65px;min-height:65px;flex:none;background-position:center 27%}.estate-zones h3{margin:0 0 5px;font-size:var(--fs-body)}.estate-controls p{font-size:var(--fs-meta)}.estate-actions .btn{font-size:var(--fs-meta);padding:5px 9px}.estate-fields .plot .pspr{height:32px}.estate-fields .plot .pspr img{max-width:32px;max-height:32px}.estate-pasture .pen .pen-t b{font-size:var(--fs-meta)}.estate-supplies{gap:5px;padding:8px}.estate-supplies .btn{font-size:var(--fs-meta);padding:5px}.estate-supplies #farm-settings h3{font-size:var(--fs-body);margin:8px 0}.estate-supplies .srow{padding:4px}
+ .estate-mobile-tabs{display:flex;gap:3px;margin-bottom:7px}.estate-mobile-tabs .btn{font-size:var(--fs-meta);padding:5px 6px;gap:4px}.estate-mobile-tabs .est-count{margin-left:2px}.estate-controls .phead{margin:0 0 6px}.estate-controls{padding:8px}.estate-controls h2{font-size:var(--fs-h3)}.estate-layout{min-height:0;display:flex;flex-direction:column}.estate-land{min-height:0;flex:1}.estate-zones{min-height:0;display:flex;flex:1;flex-direction:column}.estate-fields,.estate-pasture{flex:1;min-height:0}.estate-fields>.plots{min-height:0;grid-template-columns:repeat(2,minmax(0,1fr))!important}.estate-pasture>.pens{min-height:0}.estate-scenery{height:65px;min-height:65px;flex:none;background-position:center 27%}.estate-zones h3{margin:0 0 5px;font-size:var(--fs-read)}.estate-controls p{font-size:var(--fs-meta)}.estate-actions .btn{font-size:var(--fs-meta);padding:5px 9px}.estate-fields .plot .pspr{height:32px}.estate-fields .plot .pspr img{max-width:32px;max-height:32px}.estate-pasture .pen .pen-t b{font-size:var(--fs-meta)}.estate-supplies{gap:5px;padding:8px}.estate-supplies .btn{font-size:var(--fs-meta);padding:5px}.estate-supplies #farm-settings h3{font-size:var(--fs-body);margin:8px 0}.estate-supplies .srow{padding:4px}
  .farm-estate[data-section="fields"] .estate-pasture,.farm-estate[data-section="fields"] .estate-supplies,.farm-estate[data-section="pens"] .estate-fields,.farm-estate[data-section="pens"] .estate-supplies,.farm-estate[data-section="seeds"] .estate-land,.farm-estate[data-section="animals"] .estate-land{display:none}
  .farm-estate:not([data-section="pens"]) .estate-action-group[data-zone="pens"],.farm-estate:not([data-section="fields"]) .estate-action-group[data-zone="fields"]{display:none}.farm-estate:not([data-section="pens"]) .estate-controls>p{display:none}
  #app:has(.farm-estate){height:calc(var(--vh100,100vh) - 90px);min-height:0}#app:has(.farm-estate)>main{min-height:0;display:flex;flex-direction:column;overflow:hidden}#app:has(.farm-estate) #view{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}#app:has(.farm-estate) .farm-estate{flex:1;min-height:0}#app:has(.farm-estate) .page-help{display:none}

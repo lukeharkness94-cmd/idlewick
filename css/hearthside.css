@@ -1518,7 +1518,7 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
    Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Alegreya Sans semibold with even-width numbers,
    never smaller than 15px; names inside the narrow ability and food tiles are Alegreya Sans so they show whole instead of
    ending in "…"; the pinned quest's objective and count use the ribbon's own ink, not a faded tint. */
-:root.type-hearthside:not(.type-classic) :is(.mono,b.mono,small.mono,span.mono){font-family:var(--f-count)!important;font-weight:600!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0!important;font-size:max(15px,1em)}
+:root.type-hearthside:not(.type-classic) :is(.mono,b.mono,small.mono,span.mono){font-family:var(--f-count)!important;font-weight:600!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0!important;font-size:max(var(--fs-meta),1em)}
 :root.type-hearthside:not(.type-classic) #view :is(.ab-tile>b,.food-tile b){font-family:var(--f-body)!important;font-weight:400!important;font-size:var(--fs-body)!important;letter-spacing:0!important;line-height:1.1;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal;word-break:normal}
 :root.type-hearthside:not(.type-classic) #view .ab-tile small{font-size:var(--fs-meta)}
 :root.type-hearthside:not(.type-classic) :is(.pinchip .pc-t small,.pinchip .mono){color:inherit!important;opacity:.92!important;font-family:var(--f-body)!important;font-weight:400!important;font-size:var(--fs-label)!important;letter-spacing:0!important}

@@ -175,18 +175,28 @@ dated line to the history file.
 - **One theme: dark** (owner, 28 Nov: "I only want the dark theme"). There is no light theme, theme setting, picker or
   shortcut; `DQ.applyTheme` always sets `data-theme="dark"` and drops an old save's choice. Don't add theme variants.
 - **Hearthside Journal** (owner, 18 Nov) is the whole game's look, now honey oak and parchment with storybook shapes; `css/hearthside.css` is the shared presentation layer (extend it, don't add per-page skins).
-  Lettering (owner, 1 Dec: "My favourite font is the one used on the green buttons"): one lettering scheme, without
-  a settings picker. Jersey 15 is the primary-action face. Use it for display headings, interactive labels, skill names
-  and controls. Use Alegreya Sans for sentences, tooltips and readable numeric figures. Keep labels in their own case
-  and regular weight. Reserve semibold for count figures and emphasis within a sentence. Use the theme font variables
-  and the shared type scale. Skill names in the 212px desktop rail and skill picker use the read size, as do live
-  preparation choice labels. Keep a quest-ready seal and preserve the existing icon, lock and progress indicators.
+  Lettering (owner, 1 Dec: "My favourite font is the one used on the green buttons"; 5 Dec: "Yes to the pixel font
+  too", "I like the pixel font being on the buttons too though as it adds style"): one lettering scheme, without a
+  settings picker. **Jersey 15 on every control, never under 18px** (`--fs-ctl`): buttons (compact ones too), tabs,
+  top-bar segments, rail skill names, choice-card, quest and spell names, and display headings; it is drawn small for
+  its size (cap height 0.56 em), so nothing smaller is set in it. Everything else is Alegreya Sans: sentences, tooltips,
+  and the small labels that are not a control's own name (badges, counts, level chips, captions, secondary lines,
+  stat labels), including the captions and counts inside a control. `--f-ui` is the book face and a control points it
+  at the pixel face for itself (`--f-px`); a control raises its own small size tokens to 18px (css/shape.css, Legible
+  lettering). Keep labels in their own case and regular weight. Reserve semibold for count figures and emphasis within
+  a sentence. Use the theme font variables and the shared type scale. Keep a quest-ready seal and preserve the existing
+  icon, lock and progress indicators. Jersey lands on whole pixels at multiples of 13.5 CSS px on 2x displays (27 on
+  1x); 18px is chosen for legibility and room, not the grid, so it can blur slightly at 1x.
   **One type scale** (owner, 30 Nov: "feel free to amend font sizes as long as it creates a rule for all text categories
-  to use that font size"; `css/type.css`): every font size is a `--fs-*` token, chosen by what the text is: tag 13
-  (badges, counts on tiles, level chips, small labels), meta 14 (captions, secondary lines, compact buttons and tabs), label 15 (card, item and quest names, figures), body 16 (sentences in dense places, tooltips, notes), read 18
-  (stories, letters, guides, descriptions, skill names, primary preparation labels), h3 20 (panel headings), h2 24 (page and pop-up titles), h1 28, display 32,
-  hero 40, big 48 (a skill page's level), title 76/52 (the game's name). Nothing visible under 13px; no literal px font
-  size in css/; drawn lettering (canvas) and window-scaled sizes (clamp, calc) sit outside it (`tests/type-scale.cjs`).
+  to use that font size"; raised 5 Dec for legibility; `css/type.css`): every font size is a `--fs-*` token, chosen by
+  what the text is: tag 14 (badges, counts on tiles, level chips, small labels; Alegreya Sans), meta 15 (captions,
+  secondary lines), label 16 (card, item and quest names that are not a control's label, figures), body 17 (sentences
+  in dense places, tooltips, notes), ctl 18 (every control's own lettering in Jersey 15), read 18 (stories, letters,
+  guides, descriptions, skill names, primary preparation labels), h3 20 (panel headings), h2 24 (page and pop-up
+  titles), h1 28, display 32, hero 40, big 48 (a skill page's level), title 76/52 (the game's name). The tag, meta,
+  label and body tokens are registered without inheritance so a control's raised tokens stop at the control. Nothing
+  visible under 14px and nothing in Jersey 15 under 18px; no literal px font size in css/; drawn lettering (canvas) and
+  window-scaled sizes (clamp, calc) sit outside it (`tests/type-scale.cjs`).
 - **Oak and parchment, storybook shapes** (owner, 29 Nov: "I like the style ethos of storybook but the oak and
   parchment workshop look. So the button style from storybook but the colour palette from oak and parchment workshop";
   chosen from four directions over the 28 Nov bevelled dark wood): all from tokens in css/hearthside.css (Oak and
@@ -383,7 +393,11 @@ dated line to the history file.
 
 - **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` fits innerWidth / 1920 (capped at innerHeight /
   1080 when above 1; `html.lw-wide` over 2300 page px), floors that fit at 85%, then applies Settings → Interface size
-  with the same readability floor. Larger works at the laptop fit floor. The workspace and rail adapt
+  (Smaller 90%, Standard 100%, Larger 115%, Largest 130%; js/uiscale_setting.js) with the same readability floor and
+  a ceiling: a step never leaves a page smaller than 1176 × 736 design px, the smallest the layout holds (rail, combat
+  column, top signboard). Largest is the full 130% at 1920 × 1080 and stops at 104% zoom on a 1366 × 768 laptop (1280 ×
+  720 tops out at Larger). Every step holds there without two-line labels, clipping or overflow
+  (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Phones (≤ 860px) stay responsive at 100%.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
