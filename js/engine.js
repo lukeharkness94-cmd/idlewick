@@ -643,7 +643,7 @@ function combatRound() {
   if (DQ.fight && DQ.fight.tracking > 0) { DQ.fight.tracking--; return; }
   const f = DQ.fight, m = D.MON[f.id], ps = DQ.pstats(), A = DQ.tacticalAbility || DQ.ability, U = DQ.uniqueFx(), RX = DQ.rareFx(), rx = k => RX && RX.fx === k; DQ.lastFoe = f.id; f.round++; f.pa = (f.pa || 0) + 1;
   const sty = ps.style, W = D.WTYPES[D.weaponType()], mhp = m.hp;
-  if (sty === 'ranged' && S().ammo.id) {
+  if (sty === 'ranged' && S().ammo.id && !DQ.throwsKnives()) { /* throwing knives use no arrows (js/weapon_kinds.js) */
     /* arrows are a bonus now: a loaded quiver adds to each shot and empties as you shoot; an empty one never stops the fight */
     if (S().ammo.n <= 0 && DQ.have(S().ammo.id)) { const n = Math.min(DQ.have(S().ammo.id), 500); DQ.take(S().ammo.id, n); S().ammo.n += n; }
     if (S().ammo.n > 0 && !(ps.tech && ps.tech.free && chance(ps.tech.free))) S().ammo.n--;

@@ -228,7 +228,7 @@ DQ.prepAdvice = (monId, fc) => {
     const weak = DQ.weakOf(m).weak, mine = DQ.myDtype();
     if (weak.length && !weak.includes(mine)) {
       /* a weapon's damage type: bows pierce; melee weapons use their weapon type; staves are handled as spells below */
-      const dtypeOf = it => it.style === 'ranged' ? 'pierce' : it.wtype && D.WTYPES[it.wtype] && it.style !== 'magic' ? D.WTYPES[it.wtype].dtype : null;
+      const dtypeOf = it => { if (it.style === 'magic') return null; const W = D.WTYPES[D.weaponKindOf(it)]; return W ? W.dtype : null; }; /* bows and crossbows pierce, throwing knives stab (5 Dec 2026) */
       const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && weak.includes(dtypeOf(it)) && DQ.canEquip(id).ok; };
       /* a bow is only useful with arrows: say so, and where they come from */
       const arrowsFor = id => { return ''; /* arrows are a bonus, never a need (4 Dec 2026) */ if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };

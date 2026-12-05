@@ -3,7 +3,7 @@
 const Q=window.DQ,U=Q.ui,D=Q.data,{esc}=Q;
 U.gearPurpose=(it,full=true)=>{
  if(!it?.slot)return '';
- const type=it.style==='ranged'?'bow':it.style==='magic'?'staff':it.wtype;
+ const type=it.slot==='weapon'?D.weaponKindOf(it):it.wtype;
  const w=D.WTYPES[type];
  return `${it.unique?U.uniqueLine(it,'gear-special',full):''}${w?`<small class="gear-purpose">${esc(w.note)} · ${(w.speed/1000).toFixed(2)}s base attack${w.dtype?' · '+esc(w.dtype):''}</small>`:''}`;
 };

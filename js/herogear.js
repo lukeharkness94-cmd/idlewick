@@ -142,12 +142,15 @@ function paint(o) {
   /* weapon (right hand) */
   const w = eq.weapon;
   if (w) {
-    const it = D.ITEMS[w] || {}, wt = (() => { if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff'; return it.wtype || (/dagger/.test(w) ? 'dagger' : /hammer/.test(w) ? 'hammer' : 'sword'); })();
+    const it = D.ITEMS[w] || {}, wt = (() => { if (D.NEW_WKINDS && D.NEW_WKINDS.includes(it.wtype)) return it.wtype; if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff'; return it.wtype || (/dagger/.test(w) ? 'dagger' : /hammer/.test(w) ? 'hammer' : 'sword'); })();
     const c = colOf(w), hi = lite(c, .45), lo = dark(c, .3), wood = '#7a5230';
     if (wt === 'sword') { rect(g, 21, 7, 2, 12, c); rect(g, 21, 7, 1, 12, hi); px(g, 21, 6, hi); rect(g, 19, 19, 5, 1, GOLD_D); rect(g, 21, 20, 2, 3, wood); px(g, 21, 23, GOLD); }
     else if (wt === 'dagger') { rect(g, 21, 13, 2, 6, c); rect(g, 21, 13, 1, 6, hi); px(g, 21, 12, hi); rect(g, 20, 19, 4, 1, GOLD_D); rect(g, 21, 20, 2, 2, wood); }
     else if (wt === 'hammer') { rect(g, 21, 10, 2, 14, wood); rect(g, 19, 6, 5, 5, c); rect(g, 19, 6, 5, 1, hi); rect(g, 19, 10, 5, 1, lo); }
     else if (wt === 'bow') { const bw = wood; for (let y = 8; y <= 24; y++) { const d = Math.abs(y - 16); px(g, 21 + (d > 5 ? 0 : d > 2 ? 1 : 2), y, bw); } rect(g, 20, 8, 1, 17, '#e8e0c8'); px(g, 21, 16, hi); }
+    else if (wt === 'knives') { rect(g, 21, 15, 1, 4, c); px(g, 21, 14, hi); rect(g, 21, 19, 1, 2, wood); rect(g, 19, 17, 1, 3, c); px(g, 19, 16, hi); }
+    else if (wt === 'crossbow') { rect(g, 18, 18, 6, 2, wood); rect(g, 22, 15, 1, 7, lo); px(g, 22, 15, hi); px(g, 19, 20, wood); }
+    else if (wt === 'wand') { rect(g, 21, 13, 1, 8, wood); const oc = o.orb || lite(c, .2); px(g, 21, 12, oc); px(g, 21, 11, lite(oc, .6)); }
     else if (wt === 'staff') { rect(g, 21, 8, 2, 17, wood); rect(g, 21, 8, 1, 17, lite(wood, .3)); const oc = o.orb || lite(c, .2); rect(g, 20, 4, 4, 4, oc); rect(g, 20, 4, 2, 2, lite(oc, .6)); px(g, 23, 7, dark(oc, .4)); }
   }
 

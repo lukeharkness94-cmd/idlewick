@@ -902,6 +902,7 @@ DQ.itemMaterial = id => {
   const slot = it.slot;
   if (slot === 'ring' || slot === 'amulet') return /\b(torc|censer|chain|bell)\b/.test(n) ? 'metal' : /\b(knot|feather|cord|woven)\b/.test(n) ? 'cloth' : 'gem';
   if (slot === 'ammo') return 'wood';
+  if (slot === 'weapon' && it.wtype === 'knives') return 'metal';
   if (slot === 'weapon') return it.style === 'ranged' || it.style === 'magic' || ['bow', 'staff'].includes(it.wtype) || ['bow', 'staff'].includes(ic) ? (/\b(crystal|glass)\b/.test(n) ? 'gem' : 'wood') : 'metal';
   if (slot === 'shield') return it.wood || has('wood') ? 'wood' : has('leather') ? 'leather' : 'metal';
   if (slot) return /^robe_/.test(id) || has('cloth') ? 'cloth' : has('leather') ? 'leather' : 'metal';

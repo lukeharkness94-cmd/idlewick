@@ -98,6 +98,11 @@ function heroFine(o = {}) {
     else if (t === 'hammer') { s.line(hx + 5, hy + 5, hx + 5, hy - 18, R.wood); s.line(hx + 6, hy + 5, hx + 6, hy - 18, R.wood); s.rect(hx, hy - 27, 12, 9, m); s.line(hx, hy - 19, hx + 11, hy - 19, null, m.lo); s.tone(hx + 1, hy - 26, m, 4); s.tone(hx + 2, hy - 26, m, 4); s.line(hx, hy - 24, hx + 11, hy - 24, null, m.lo); }
     else if (t === 'axe') { s.line(hx + 2, hy + 3, hx + 9, hy - 17, R.wood); s.line(hx + 3, hy + 3, hx + 10, hy - 17, R.wood); s.poly([[hx + 6, hy - 21], [hx + 15, hy - 21], [hx + 15, hy - 10], [hx + 9, hy - 12]], m); s.line(hx + 15, hy - 21, hx + 15, hy - 10, null, m.gl); }
     else if (t === 'bow') { const w = ramp(wpn.col); for (let y = -15; y <= 15; y++) { const bx = 38 + Math.round(4 - (y * y) / 56); s.dot(bx, 37 + y, w); s.dot(bx + 1, 37 + y, w); } s.line(38, 22, 38, 52, null, '#efe4c8'); s.rect(38, 35, 2, 4, R.leather); }
+    /* the newer kinds (5 Dec 2026): two throwing knives fanned in the fist, a crossbow held level, a wand pointed up */
+    else if (t === 'knives') { for (let i = 3; i <= 10; i++) { s.tone(hx + 5, hy - i, m, i === 10 ? 4 : 3); s.tone(hx + 6, hy - i, m, 1); s.tone(hx + 5 + Math.round(i * .7), hy - i, m, i === 10 ? 4 : 2); } s.rect(hx + 3, hy - 2, 8, 2, R.leather); s.fix(hx + 5, hy - 2, '#c8a050'); }
+    else if (t === 'crossbow') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)), ir = metal('#9aa3ad'); s.rect(hx - 4, hy - 4, 17, 3, w); s.line(hx - 4, hy - 4, hx + 12, hy - 4, null, w.hi); s.rect(hx + 1, hy - 1, 2, 4, w);
+      s.rect(hx + 12, hy - 12, 2, 17, ir); s.tone(hx + 12, hy - 12, ir, 4); s.line(hx + 11, hy - 12, hx + 5, hy - 5, null, '#efe4c8'); s.line(hx + 11, hy + 4, hx + 5, hy - 2, null, '#efe4c8'); s.line(hx + 4, hy - 5, hx + 13, hy - 5, null, '#8a6040'); s.fix(hx + 14, hy - 5, '#c7d2cd'); }
+    else if (t === 'wand') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)), oc = ramp(wpn.orb || '#8fc0ff', { gl: .85 }); s.rect(hx + 5, hy - 14, 2, 17, w); s.line(hx + 5, hy - 14, hx + 5, hy + 2, null, w.hi); s.ell(hx + 6, hy - 16, 2, 2, oc); s.fix(hx + 5, hy - 17, '#ffffff'); }
     else if (t === 'staff') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)); s.rect(hx + 4, hy - 26, 3, 38, w); s.line(hx + 4, hy - 26, hx + 4, hy + 11, null, w.hi); for (let y = hy - 22; y < hy + 10; y += 6) s.fix(hx + 6, y, w.lo); s.ell(hx + 5.5, hy - 30, 4, 4, ramp(wpn.orb || '#8fc0ff', { gl: .85 })); s.fix(hx + 4, hy - 32, '#ffffff'); s.fix(hx + 5, hy - 32, '#ffffff'); }
   }
   /* the free (left) hand: at the brow, with a bead of sweat flicked off, or holding the belt pouch open */
@@ -114,6 +119,9 @@ function heroSideFine(o = {}) {
   /* what the walker carries slung across the back */
   if (wk >= 0 && o.sling) { const t = o.sling.type, col = o.sling.col || '#9a9aa4';
     if (t === 'bow') { const w = ramp(mix(col, '#6a4a2a', .35)); for (let y = -16; y <= 16; y++) { const bx = 12 - Math.round(5 - (y * y) / 52); s.dot(bx, Y(37) + y, w); s.dot(bx + 1, Y(37) + y, w); } s.line(18, Y(21), 13, 53, null, '#e8dcc0'); }
+    else if (t === 'crossbow') { const w = ramp(mix(col, '#6a4a2a', .35)), ir = metal('#9aa3ad'); s.line(20, Y(20), 10, 46, w); s.line(21, Y(20), 11, 46, w); s.line(10, Y(19), 23, Y(25), ir); s.line(10, Y(20), 23, Y(26), ir); }
+    else if (t === 'knives') { const m = metal(col); for (const y of [32, 36, 40]) { s.rect(14, Y(y), 2, 2, m); s.rect(16, Y(y), 2, 2, R.leather); } }
+    else if (t === 'wand') { const w = ramp(mix(col, '#6a4a2a', .3)); s.line(14, 38, 18, 48, w); s.line(15, 38, 19, 48, w); }
     else if (t === 'staff') { const w = ramp(mix(col, '#6a4a2a', .3)); s.line(23, Y(6), 9, 56, w); s.line(24, Y(6), 10, 56, w); s.ell(23.5, Y(5), 3.2, 3.2, ramp(o.sling.orb || '#8fc0ff', { gl: .85 })); }
     else { const m = metal(col); s.line(21, Y(18), 9, 49, m); s.line(22, Y(18), 10, 49, m); s.line(18, Y(19), 25, Y(23), null, '#c8a050'); s.line(22, Y(14), 20, Y(18), null, '#5a3e26'); s.line(23, Y(14), 21, Y(18), null, '#5a3e26'); } }
   if (o.cape) s.poly([[16, Y(28)], [23, Y(28)], [19, 60], [8, 58]], soft(o.cape));

@@ -9471,13 +9471,19 @@ D.WTYPES = {
   hammer: { name: 'Warhammer', speed: 2000, acc: 1, dmg: 1, dtype: 'crush', note: 'A crushing blow' },
   bow: { name: 'Bow', speed: 2000, acc: 1, dmg: 1, dtype: 'pierce', note: 'Shoots from a distance; arrows add to each shot' },
   staff: { name: 'Staff', speed: 2000, acc: 1, dmg: 1, dtype: 'bolt', note: 'Fires a bolt of magic' },
+  /* three more kinds (owner, 5 Dec 2026; js/weapon_kinds.js): the same hit and pace as the rest of their tier */
+  knives: { name: 'Throwing knife', plural: 'Throwing knives', speed: 2000, acc: 1, dmg: 1, dtype: 'stab', note: 'Thrown from a distance; needs no arrows' },
+  crossbow: { name: 'Crossbow', speed: 2000, acc: 1, dmg: 1, dtype: 'pierce', note: 'Shoots a bolt from a distance; arrows add to each shot' },
+  wand: { name: 'Wand', speed: 2000, acc: 1, dmg: 1, dtype: 'bolt', note: 'Flicks a bolt of magic' },
 };
+/* what kind of weapon an item is: its own kind where it has one of the new kinds, else a bow for ranged, a staff for
+   magic and the melee weapon's type (named staves and bows carry no kind of their own) */
+D.NEW_WKINDS = ['knives', 'crossbow', 'wand'];
+D.weaponKindOf = w => !w ? 'sword' : D.NEW_WKINDS.includes(w.wtype) ? w.wtype : w.style === 'ranged' ? 'bow' : w.style === 'magic' ? 'staff' : w.wtype || 'sword';
 D.SPELL_EL = { spark: 'storm', frost: 'frost', fire: 'fire', storm: 'storm', aether: 'aether' };
 D.weaponType = () => {
   const w = D.ITEMS[DQ.S.equip.weapon];
-  if (!w) return 'sword';
-  if (w.style === 'ranged') return 'bow'; if (w.style === 'magic') return 'staff';
-  return w.wtype || 'sword';
+  return D.weaponKindOf(w);
 };
 
 /* ---------- Weaknesses (x1.5 damage) and resistances (x0.5) ---------- */
@@ -9734,6 +9740,80 @@ for (const t of TIERS) {
   lvl = t.lvl + step++; addR({ id: 'infuse_' + t.id + '_bow', skill: 'enchanting', tab: 'Infusions', name: `${t.name}-bound bow`, lvl, xp: t.xp + step * (t.id === 'voidsteel' ? 40 : 80), in: { [t.bow]: 1, [t.ore]: 2, rune: t.runes }, out: { [t.id + '_bow']: 1 }, ev: 'craft' }); unl(lvl, `${t.name}-bound bow`);
   mk(t.id + '_staff', { name: `${t.name}-bound staff`, ic: 'staff', col: t.col, val: t.id === 'voidsteel' ? 16500 : 39600, type: 'gear', slot: 'weapon', style: 'magic', req: { magic: t.equip }, b: { mag: t.mag }, flavour: t.flavour });
   lvl = t.lvl + step++; addR({ id: 'infuse_' + t.id + '_staff', skill: 'enchanting', tab: 'Infusions', name: `${t.name}-bound staff`, lvl, xp: t.xp + step * (t.id === 'voidsteel' ? 40 : 80), in: { [t.staff]: 1, [t.ore]: 2, rune: t.runes }, out: { [t.id + '_staff']: 1 }, ev: 'craft' }); unl(lvl, `${t.name}-bound staff`);
+}
+})();
+
+</script>
+<script>
+/* Three more kinds of weapon (owner, 5 Dec 2026: "Can we add a couple of other options for weapons too? Such as throwing
+   knives and crossbows (or equivalent fantasy name) into ranged and wands into magic?"):
+     throwing knives (Ranged): smithed from bars on each metal's weapon ladder, a set you throw and pick up again
+     crossbows (Ranged): crafted from logs, a bar of the matching metal for the lock and prod fittings, and string
+     wands (Magic): crafted from one log (a staff takes two), runes and a bar for the ferrule
+   Every weapon of a tier hits the same (AGENTS.md, Attack and the three weapon kinds): each new piece copies the old
+   stat line of its sibling, the bow or staff of the same tier and style, so D.unifyGear gives it exactly the same
+   Accuracy, Attack and Spell power, and it is worn at the same level. The kind is a look, a way of fighting on the stage
+   (js/combat_motion_rules.js: a throw, a crossbow shot, a wand flick) and a recipe route, never more power.
+   Throwing knives take no arrows (the set comes back to you); a crossbow takes the same arrows as a bow, as the same
+   optional bonus; a wand needs no runes to fire, like a staff. Named for their metal or wood like every made weapon
+   (tests/weapon-names.cjs). Two infused tiers each at the enchanting table, as the bow and staff have (js/infused_gear.js).
+   Levels: knives sit on their metal's Smithing weapon ladder in the free level beside the sword; crossbows and wands have
+   ladders of their own in Crafting (Wood: Crossbows, Wands); the infused ones take the free Infusions levels just under
+   their metal's band. js/level_spread.js still runs last; tests/weapon-kinds.cjs checks every level is its own. */
+(() => {
+const Q = window.DQ, D = Q.data;
+const WOODS = ['normal', 'oak', 'willow', 'maple', 'yew', 'magic', 'elder'], WOOD_NAME = { normal: 'Wooden', oak: 'Oak', willow: 'Willow', maple: 'Maple', yew: 'Yew', magic: 'Magic', elder: 'Elder' };
+const mk = (id, o) => { D.ITEMS[id] = Object.assign({ id, type: 'gear', slot: 'weapon' }, o); return D.ITEMS[id]; };
+const addR = r => { r.t = r.t || 2400; D.RECIPES[r.id] = r; (D.RLIST[r.skill] = D.RLIST[r.skill] || []).push(r); return r; };
+const statOf = id => { const it = D.ITEMS[id]; return { ...(it.b0 || it.b) }; };
+const stock = (sib, id) => { for (const s of Object.values(D.SHOPS || {})) if (s.includes(sib) && !s.includes(id)) s.push(id); };
+const buyOf = val => Math.max(1, Math.ceil(val * 2.5));
+/* kind -> its ids in tier order; id -> the sibling it mirrors (same tier, same style) */
+const K = D.WEAPON_KINDS = { knives: [], crossbow: [], wand: [] }, SIB = D.WEAPON_SIBLING = {};
+D.WEAPON_KIND_FLAVOUR = {
+  knives: 'A set of balanced knives. Throw one, then the next, and pick them all up afterwards.',
+  crossbow: 'Wind it, sight down it, squeeze. Slower to love than a bow, quicker to learn.',
+  wand: 'A staff’s worth of magic in a stick you can keep up your sleeve.'
+};
+
+/* ---------- throwing knives: Smithing, two bars, on their metal's weapon ladder (bronze 3, iron 17 ... astral 94) ---------- */
+D.TIERS.forEach((t, i) => {
+  const id = `${t.id}_knives`, sib = 'bow_' + WOODS[i], sword = D.ITEMS[`${t.id}_sword`];
+  mk(id, { name: `${t.name} throwing knives`, ic: 'dagger', wtype: 'knives', col: t.col, val: sword.val, buy: buyOf(sword.val), style: 'ranged', req: { ranged: t.equip }, b: statOf(sib), tier: i, flavour: D.WEAPON_KIND_FLAVOUR.knives });
+  addR({ id: 'smith_' + id, skill: 'smithing', tab: 'Weapons', name: `${t.name} throwing knives`, lvl: Math.min(99, t.bar + 2), xp: Math.round(2 * 12.5 * (1 + i * .25)), t: 3000, in: { ['bar_' + t.id]: 2 }, out: { [id]: 1 }, ev: 'smith' });
+  K.knives.push(id); SIB[id] = sib; stock(`${t.id}_dagger`, id);
+});
+
+/* ---------- crossbows and wands: Crafting, each its own ladder in Wood ---------- */
+WOODS.forEach((w, i) => {
+  const bow = D.ITEMS['bow_' + w], staff = D.ITEMS['staff_' + w], bar = 'bar_' + D.TIERS[i].id;
+  const bowR = D.RECIPES['craft_bow_' + w], staffR = D.RECIPES['craft_staff_' + w];
+  const cid = 'crossbow_' + w, cval = Math.round(bow.val * 1.15);
+  mk(cid, { name: WOOD_NAME[w] + ' crossbow', ic: 'bow', wtype: 'crossbow', col: bow.col, val: cval, buy: buyOf(cval), style: 'ranged', req: { ranged: bow.req.ranged }, b: statOf(bow.id), tier: i, flavour: D.WEAPON_KIND_FLAVOUR.crossbow });
+  addR({ id: 'craft_' + cid, skill: 'crafting', tab: 'Crossbows', name: D.ITEMS[cid].name, lvl: Math.min(99, bowR.lvl + 2), xp: Math.round(bowR.xp * 1.1), t: 2800, in: { ['log_' + w]: 2, [bar]: 1, string: 1 }, out: { [cid]: 1 }, ev: 'craft' });
+  K.crossbow.push(cid); SIB[cid] = bow.id; stock(bow.id, cid);
+  const wid = 'wand_' + w, wval = Math.round(staff.val * .9);
+  mk(wid, { name: WOOD_NAME[w] + ' wand', ic: 'staff', wtype: 'wand', col: staff.col, val: wval, buy: buyOf(wval), style: 'magic', req: { magic: staff.req.magic }, b: statOf(staff.id), tier: i, flavour: D.WEAPON_KIND_FLAVOUR.wand });
+  addR({ id: 'craft_' + wid, skill: 'crafting', tab: 'Wands', name: D.ITEMS[wid].name, lvl: Math.min(99, staffR.lvl + 2), xp: Math.round(staffR.xp * .9), t: 2800, in: { ['log_' + w]: 1, rune: 4, [bar]: 1 }, out: { [wid]: 1 }, ev: 'craft' });
+  K.wand.push(wid); SIB[wid] = staff.id; stock(staff.id, wid);
+});
+
+/* ---------- the infused tiers (js/infused_gear.js): the elder or astral piece taken on at the enchanting table ---------- */
+if (D.INFUSED_TIERS) {
+  const INF = [
+    { id: 'voidsteel', name: 'Voidsteel', col: '#5a3f8a', equip: 75, ore: 'ore_voidstone', runes: 25, xp: 600, lvl: [72, 73, 74], from: { knives: 'astral_knives', crossbow: 'crossbow_elder', wand: 'wand_elder' } },
+    { id: 'starmetal', name: 'Starmetal', col: '#f2e6b0', equip: 90, ore: 'ore_nullite', runes: 50, xp: 1400, lvl: [87, 88, 89], from: { knives: 'voidsteel_knives', crossbow: 'voidsteel_crossbow', wand: 'voidsteel_wand' } }
+  ];
+  for (const t of INF) {
+    const unl = (lvl, name) => { const U = D.UNL.enchanting = D.UNL.enchanting || {}; U[lvl] = [...(U[lvl] || []), name]; };
+    const flav = (D.ITEMS[t.id + '_bow'] || {}).flavour;
+    [['knives', `${t.name} throwing knives`, 'dagger', 'ranged', t.id + '_bow', 1], ['crossbow', `${t.name}-bound crossbow`, 'bow', 'ranged', t.id + '_bow', 2], ['wand', `${t.name}-bound wand`, 'staff', 'magic', t.id + '_staff', 2]].forEach(([kind, name, ic, style, sib, ore], k) => {
+      const id = `${t.id}_${kind}`, lvl = t.lvl[k];
+      mk(id, { name, ic, wtype: kind, col: t.col, val: (D.ITEMS[sib] || {}).val || 1000, style, req: { [style]: t.equip }, b: statOf(sib), flavour: flav });
+      addR({ id: 'infuse_' + id, skill: 'enchanting', tab: 'Infusions', name, lvl, xp: t.xp + (k + 1) * (t.id === 'voidsteel' ? 40 : 80), t: 6000, in: { [t.from[kind]]: 1, [t.ore]: ore, rune: t.runes }, out: { [id]: 1 }, ev: 'craft' });
+      unl(lvl, name); K[kind].push(id); SIB[id] = sib;
+    });
+  }
 }
 })();
 
@@ -11070,12 +11150,15 @@ function paint(o) {
   /* weapon (right hand) */
   const w = eq.weapon;
   if (w) {
-    const it = D.ITEMS[w] || {}, wt = (() => { if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff'; return it.wtype || (/dagger/.test(w) ? 'dagger' : /hammer/.test(w) ? 'hammer' : 'sword'); })();
+    const it = D.ITEMS[w] || {}, wt = (() => { if (D.NEW_WKINDS && D.NEW_WKINDS.includes(it.wtype)) return it.wtype; if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff'; return it.wtype || (/dagger/.test(w) ? 'dagger' : /hammer/.test(w) ? 'hammer' : 'sword'); })();
     const c = colOf(w), hi = lite(c, .45), lo = dark(c, .3), wood = '#7a5230';
     if (wt === 'sword') { rect(g, 21, 7, 2, 12, c); rect(g, 21, 7, 1, 12, hi); px(g, 21, 6, hi); rect(g, 19, 19, 5, 1, GOLD_D); rect(g, 21, 20, 2, 3, wood); px(g, 21, 23, GOLD); }
     else if (wt === 'dagger') { rect(g, 21, 13, 2, 6, c); rect(g, 21, 13, 1, 6, hi); px(g, 21, 12, hi); rect(g, 20, 19, 4, 1, GOLD_D); rect(g, 21, 20, 2, 2, wood); }
     else if (wt === 'hammer') { rect(g, 21, 10, 2, 14, wood); rect(g, 19, 6, 5, 5, c); rect(g, 19, 6, 5, 1, hi); rect(g, 19, 10, 5, 1, lo); }
     else if (wt === 'bow') { const bw = wood; for (let y = 8; y <= 24; y++) { const d = Math.abs(y - 16); px(g, 21 + (d > 5 ? 0 : d > 2 ? 1 : 2), y, bw); } rect(g, 20, 8, 1, 17, '#e8e0c8'); px(g, 21, 16, hi); }
+    else if (wt === 'knives') { rect(g, 21, 15, 1, 4, c); px(g, 21, 14, hi); rect(g, 21, 19, 1, 2, wood); rect(g, 19, 17, 1, 3, c); px(g, 19, 16, hi); }
+    else if (wt === 'crossbow') { rect(g, 18, 18, 6, 2, wood); rect(g, 22, 15, 1, 7, lo); px(g, 22, 15, hi); px(g, 19, 20, wood); }
+    else if (wt === 'wand') { rect(g, 21, 13, 1, 8, wood); const oc = o.orb || lite(c, .2); px(g, 21, 12, oc); px(g, 21, 11, lite(oc, .6)); }
     else if (wt === 'staff') { rect(g, 21, 8, 2, 17, wood); rect(g, 21, 8, 1, 17, lite(wood, .3)); const oc = o.orb || lite(c, .2); rect(g, 20, 4, 4, 4, oc); rect(g, 20, 4, 2, 2, lite(oc, .6)); px(g, 23, 7, dark(oc, .4)); }
   }
 
@@ -12071,6 +12154,10 @@ function hero(o = {}) {
     else if (t === 'hammer') { s.line(hx + 2, hy + 2, hx + 2, hy - 9, R.wood); s.rect(hx, hy - 13, 6, 4, m); s.tone(hx, hy - 13, m, 4); }
     else if (t === 'axe') { s.line(hx + 1, hy + 1, hx + 4, hy - 8, R.wood); s.poly([[hx + 3, hy - 10], [hx + 7, hy - 10], [hx + 7, hy - 5], [hx + 4, hy - 6]], m); }
     else if (t === 'bow') { const w = ramp(wpn.col); for (let y = -7; y <= 7; y++) { s.dot(19 + Math.round(2 - (y * y) / 25), 18 + y, w); s.dot(20 + Math.round(2 - (y * y) / 25), 18 + y, w); } s.line(19, 11, 19, 25, null, '#efe4c8'); }
+    /* the newer kinds (5 Dec 2026): two throwing knives fanned in the fist, a crossbow held level, a wand pointed up */
+    else if (t === 'knives') { for (let i = 2; i <= 5; i++) { s.tone(hx + 2, hy - i, m, i === 5 ? 4 : 3); s.tone(hx + 2 + i - 1, hy - i, m, i === 5 ? 4 : 2); } s.rect(hx + 1, hy - 1, 4, 1, R.leather); }
+    else if (t === 'crossbow') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)); s.rect(hx - 2, hy - 2, 8, 2, w); s.tone(hx - 2, hy - 2, w, 4); s.line(hx + 6, hy - 6, hx + 6, hy + 2, R.iron || m); s.line(hx + 5, hy - 6, hx + 2, hy - 3, null, '#efe4c8'); s.line(hx + 5, hy + 2, hx + 2, hy - 1, null, '#efe4c8'); s.rect(hx, hy, 1, 2, w); }
+    else if (t === 'wand') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)); s.line(hx + 2, hy + 1, hx + 2, hy - 7, w); s.fix(hx + 2, hy - 8, mix(wpn.orb || '#8fc0ff', '#ffffff', .4)); s.fix(hx + 2, hy - 9, '#ffffff'); }
     else if (t === 'staff') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)); s.line(hx + 2, hy + 6, hx + 2, hy - 13, w); s.line(hx + 3, hy + 6, hx + 3, hy - 13, w); s.ell(hx + 2.5, hy - 15, 2, 2, ramp(wpn.orb || '#8fc0ff', { gl: .85 })); s.fix(hx + 2, hy - 16, '#ffffff'); }
   }
   /* the free (left) hand: at the brow, with a bead of sweat flicked off, or holding the belt pouch open */
@@ -12102,6 +12189,9 @@ function heroSide(o = {}) {
   /* what the walker carries slung across the back: the weapon they set out with */
   if (wk >= 0 && o.sling) { const t = o.sling.type, col = o.sling.col || '#9a9aa4';
     if (t === 'bow') { const w = ramp(mix(col, '#6a4a2a', .35)); s.line(9, Y(9), 6, Y(13), w); s.line(6, Y(13), 5, 21, w); s.line(5, 21, 6, 25, w); s.line(6, 25, 9, 27, w); s.line(9, Y(9), 9, 27, null, '#e8dcc0'); }
+    else if (t === 'crossbow') { const w = ramp(mix(col, '#6a4a2a', .35)); s.line(10, Y(10), 5, 23, w); s.line(5, Y(10), 11, Y(13), R.iron || w); }
+    else if (t === 'knives') { const m = metal(col); for (const y of [16, 18, 20]) { s.fix(7, Y(y), m.base); s.fix(8, Y(y), R.leather.base); } }
+    else if (t === 'wand') { const w = ramp(mix(col, '#6a4a2a', .3)); s.line(7, 19, 9, 24, w); }
     else if (t === 'staff') { const w = ramp(mix(col, '#6a4a2a', .3)); s.line(11, Y(4), 5, 27, w); s.ell(11.5, Y(3), 1.6, 1.6, ramp(o.sling.orb || '#8fc0ff', { gl: .85 })); }
     else { const m = metal(col); s.line(10, Y(10), 5, 24, m); s.line(9, Y(9), 12, Y(11), null, '#c8a050'); s.line(11, Y(8), 10, Y(9), null, '#5a3e26'); } }
   /* cape first, hanging behind the back */
@@ -16957,9 +17047,11 @@ DQ.bonus = () => {
   const out = { atk: 0, str: 0, def: 0, rng: 0, rngStr: 0, mag: 0 };
   const add = id => { const b = D.ITEMS[id] && D.ITEMS[id].b; if (b) for (const k in b) out[k] += b[k]; };
   Object.entries(DQ.S.equip).forEach(([slot, id]) => { if (slot !== 'ammo') add(id); });
-  if (DQ.S.ammo.id && DQ.S.ammo.n > 0) add(DQ.S.ammo.id);
+  /* throwing knives come back to you and take no arrows (js/weapon_kinds.js): a loaded quiver adds nothing to a throw */
+  if (DQ.S.ammo.id && DQ.S.ammo.n > 0 && !DQ.throwsKnives()) add(DQ.S.ammo.id);
   return out;
 };
+DQ.throwsKnives = () => { const w = D.ITEMS[DQ.S.equip.weapon]; return !!(w && w.wtype === 'knives'); };
 DQ.weaponStyle = () => { const w = D.ITEMS[DQ.S.equip.weapon]; return (w && w.style) || 'melee'; };
 
 /* ---------- Tools and perks ---------- */
@@ -17203,6 +17295,11 @@ const T = {
     crush: { windup: [0, .30], strike: [.30, .48], follow: [.48, .62], recover: [.62, .98], impact: .48, step: [.06, .40], back: [.62, .98], swish: .32 },
     bow:   { windup: [0, .30], strike: [.30, .42], follow: [.42, .56], recover: [.56, .88], release: .42, flight: 260, impactMin: .53 },
     staff: { windup: [0, .20], strike: [.20, .36], follow: [.36, .56], recover: [.56, .88], release: .36, flight: 200, impactMin: .46 },
+    /* the three newer kinds (5 Dec 2026, js/weapon_kinds.js) keep the bow's and the staff's phases exactly: a throw and a
+       crossbow shot loose when an arrow would, a wand flicks when a staff releases, so no blow lands at a new time */
+    throw:    { windup: [0, .30], strike: [.30, .42], follow: [.42, .56], recover: [.56, .88], release: .42, flight: 260, impactMin: .53 },
+    crossbow: { windup: [0, .30], strike: [.30, .42], follow: [.42, .56], recover: [.56, .88], release: .42, flight: 260, impactMin: .53 },
+    wand:     { windup: [0, .20], strike: [.20, .36], follow: [.36, .56], recover: [.56, .88], release: .36, flight: 200, impactMin: .46 },
     /* reactions: from the creature's blow landing (flinch, stagger) or before it (dodge, block start this early) */
     flinch: .34, stagger: .66, dodgeLead: .18, dodge: .52, blockLead: .16, block: .50,
     eat: { total: .80, mouth: .28, bite: .34, lower: .62, sparkle: [.34, .95] },
@@ -17371,9 +17468,12 @@ const stateLen = (arch, state, tier = 'normal') => { const tm = timesOf(arch, ti
     dodge: tm.dodge, block: tm.block, telegraph: tm.telegraph, death: tm.death, dead: 0 }[state] ?? 0; };
 
 /* ---------- the hero ---------- */
-/* the way the hero fights from what they hold: slash (swords, cutlasses), stab (daggers), crush (warhammers), bow, staff */
+/* the way the hero fights from what they hold: slash (swords, cutlasses), stab (daggers), crush (warhammers), bow, staff,
+   and the newer kinds: throw (throwing knives), crossbow, wand */
+const KIND_MOVE = { knives: 'throw', crossbow: 'crossbow', wand: 'wand' };
+const SHOOTS = new Set(['bow', 'staff', 'throw', 'crossbow', 'wand']);
 const heroMove = (weapon, data = D) => { const it = weapon && data.ITEMS && data.ITEMS[weapon];
-  if (!it) return 'slash'; if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff';
+  if (!it) return 'slash'; if (KIND_MOVE[it.wtype]) return KIND_MOVE[it.wtype]; if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff';
   const t = it.wtype || (/dagger/.test(weapon) ? 'dagger' : /hammer/.test(weapon) ? 'hammer' : 'sword'); return t === 'dagger' ? 'stab' : t === 'hammer' ? 'crush' : 'slash'; };
 /* hero poses in the work rig's body coordinates (24 x 32 profile, facing right): hx, hy the weapon hand, a the weapon's
    angle (deg, 0 points ahead, -90 straight up), nx, ny the near hand, x the root (hero px forward), lean (px at the head),
@@ -17391,7 +17491,9 @@ const hkeyed = (keys, k, base) => {
 /* the guard each way of fighting stands in */
 const READY = {
   slash: { hx: 16, hy: 19, a: -58, nx: 14, ny: 20 }, stab: { hx: 17, hy: 20, a: -12, nx: 14, ny: 19 }, crush: { hx: 15, hy: 20, a: -78, nx: 14, ny: 21 },
-  bow: { hx: 14, hy: 21, a: -70, nx: 17, ny: 21 }, staff: { hx: 19, hy: 20, a: -84, nx: 14, ny: 20 }
+  bow: { hx: 14, hy: 21, a: -70, nx: 17, ny: 21 }, staff: { hx: 19, hy: 20, a: -84, nx: 14, ny: 20 },
+  /* a knife low in the throwing hand; the crossbow at the hip, loaded; the wand pointed down and ahead */
+  throw: { hx: 17, hy: 20, a: -35, nx: 14, ny: 20, arrow: 1 }, crossbow: { hx: 14, hy: 20, a: -18, nx: 19, ny: 20, arrow: 1 }, wand: { hx: 18, hy: 20, a: -28, nx: 14, ny: 20 }
 };
 /* seconds -> fraction keys: the timings table above decides where each key falls */
 const heroAttackKeys = (move, R, L) => { const H = T.hero[move], f = s => s;
@@ -17403,6 +17505,29 @@ const heroAttackKeys = (move, R, L) => { const H = T.hero[move], f = s => s;
     [H.follow[1], { hx: 5, hy: 16, nx: 21, ny: 15, a: -88, lean: -.5 }, 'out'],
     [H.recover[1], { ...R, draw: 0, arrow: 0, lean: 0 }, 'io']
   ];
+  /* a throw: the knife comes back over the shoulder as the free hand points the way, then the arm whips through and
+     lets go at the release; the hand follows through low and takes the next knife from the belt */
+  if (move === 'throw') return [
+    [0, {}], [H.windup[1], { hx: 9, hy: 10, a: -150, nx: 19, ny: 16, lean: -1.4, arrow: 1 }, 'out'],
+    [H.release - .001, { hx: 13, hy: 9, a: -105, lean: -.6 }, 'in'],
+    [H.release, { hx: 22, hy: 15, a: -8, nx: 16, ny: 19, lean: 1.8, arrow: 0, smear: 1 }, 'step'],
+    [H.follow[1], { hx: 21, hy: 20, a: 30, lean: 1.2, smear: 0 }, 'out'],
+    [H.recover[1] - .12, { hx: 16, hy: 21, a: -20, lean: .2, arrow: 1 }, 'io'],
+    [H.recover[1], { ...R, lean: 0 }, 'io']
+  ];
+  /* a crossbow: brought up to the shoulder and levelled, a breath to aim along the stock, the trigger squeezed at the
+     release (the stock kicks up a little), lowered and spanned again with a fresh bolt */
+  if (move === 'crossbow') return [
+    [0, {}], [.12, { hx: 14, hy: 16, nx: 19, ny: 16, a: -6 }, 'out'],
+    [H.windup[1], { hx: 13, hy: 13, nx: 19, ny: 13, a: 0, lean: -.4, draw: 1 }, 'io'],
+    [H.release - .001, {}, 'hold'],
+    [H.release, { hx: 12, hy: 12, nx: 18, ny: 12, a: -9, lean: -1.2, arrow: 0, draw: 0 }, 'step'],
+    [H.follow[1], { hx: 13, hy: 13, nx: 19, ny: 13, a: -3, lean: -.5 }, 'out'],
+    [H.recover[1] - .1, { hx: 14, hy: 19, nx: 18, ny: 19, a: -20, lean: 0 }, 'io'],
+    [H.recover[1], { ...R, arrow: 1, lean: 0 }, 'io']
+  ];
+  /* a wand: raised and held while the light gathers at its tip, then flicked down at the creature as the bolt leaves */
+  if (move === 'wand') return [[0, {}], [H.windup[1], { hx: 14, hy: 12, a: -118, nx: 15, ny: 18, glow: .35, lean: -1 }, 'out'], [H.strike[1], { hx: 15, hy: 11, a: -124, glow: 1, lean: -1.2, y: .5 }, 'io'], [H.strike[1] + .06, { hx: 22, hy: 15, a: -12, glow: 0, lean: 1.5, x: 1, y: 0, smear: 1 }, 'out'], [H.follow[1], { hx: 21, hy: 17, a: -18, lean: .8, smear: 0 }, 'io'], [H.recover[1], {}, 'io']];
   if (move === 'staff') return [[0, {}], [H.windup[1], { hx: 15, hy: 13, a: -100, nx: 16, ny: 16, glow: .35, lean: -1 }, 'out'], [H.strike[1], { hx: 17, hy: 12, a: -105, glow: 1, lean: -1.4, y: .5 }, 'io'], [H.strike[1] + .06, { hx: 21, hy: 17, a: -62, nx: 20, ny: 17, glow: 0, lean: 1.6, x: 1.5, y: 0 }, 'out'], [H.follow[1], { hx: 20, hy: 18, a: -66, lean: 1 }, 'io'], [H.recover[1], {}, 'io']];
   if (move === 'stab') return [[0, {}], [H.windup[1], { hx: 11, hy: 19, a: -6, nx: 15, ny: 18, lean: -1.4, x: L * .45, step: 1 }, 'out'], [H.strike[1], { hx: 22, hy: 18, a: 0, nx: 13, ny: 20, lean: 2.4, x: L, step: 2, smear: 1 }, 'in'], [H.follow[1], { hx: 21, hy: 18.5, a: 2, smear: 0 }, 'hold'], [H.recover[1] - .14, { hx: 18, hy: 19, a: -8, lean: .4, x: L * .3, step: 3 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
   if (move === 'crush') return [[0, {}], [H.windup[1], { hx: 11, hy: 7, a: -118, nx: 12, ny: 9, lean: -2.2, x: L * .5, step: 1 }, 'out'], [H.strike[1], { hx: 19, hy: 21, a: 28, nx: 18, ny: 20, lean: 3.4, x: L, step: 2, smear: 1, crouch: 1 }, 'in3'], [H.follow[1], { hx: 19, hy: 21, a: 30, lean: 3, smear: 0 }, 'hold'], [H.recover[1] - .16, { hx: 16, hy: 20, a: -40, lean: .6, x: L * .3, step: 3, crouch: 0 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
@@ -17442,13 +17567,13 @@ const heroPose = (move, state, t, o = {}) => {
 const HERO_STILL = { idle: 0, track: 0, approach: 1, windup: .2, attack: null, recover: null, flinch: .2, stagger: .2, dodge: .3, block: .5, eat: .34, victory: .5, defeat: 1, retreat: 1 };
 /* the moment a still pose shows: for an attack, the blow at the instant it lands (or the arrow loosed) */
 const heroStill = (move, state, o = {}) => { const H = T.hero;
-  if (state === 'windup' || state === 'attack' || state === 'recover') return move === 'bow' ? H.bow.strike[1] - .002 : move === 'staff' ? H.staff.strike[1] : H[move].impact;
+  if (state === 'windup' || state === 'attack' || state === 'recover') return move === 'bow' || move === 'throw' || move === 'crossbow' ? H[move].strike[1] - .002 : move === 'staff' || move === 'wand' ? H[move].strike[1] : H[move].impact;
   if (state === 'flinch') return H.flinch * .2; if (state === 'stagger') return H.stagger * .2; if (state === 'dodge') return H.dodge * .3; if (state === 'block') return H.block * .5;
   if (state === 'eat') return H.eat.bite; if (state === 'victory') return H.victory; if (state === 'defeat') return H.defeat; if (state === 'retreat') return H.retreat; if (state === 'approach') return H.approach;
   return 0; };
 /* when the hero's blow lands, from the engine's strike (s); arrows and spells: release + the flight across `dist` hero px */
 const heroImpact = (move, dist = 30) => { const H = T.hero[move];
-  if (move === 'bow' || move === 'staff') return +Math.max(H.impactMin, H.release + dist / H.flight).toFixed(3);
+  if (SHOOTS.has(move)) return +Math.max(H.impactMin, H.release + dist / H.flight).toFixed(3);
   return H.impact; };
 
 /* ---------- events into actions ---------- */
@@ -19588,6 +19713,7 @@ DQ.itemMaterial = id => {
   const slot = it.slot;
   if (slot === 'ring' || slot === 'amulet') return /\b(torc|censer|chain|bell)\b/.test(n) ? 'metal' : /\b(knot|feather|cord|woven)\b/.test(n) ? 'cloth' : 'gem';
   if (slot === 'ammo') return 'wood';
+  if (slot === 'weapon' && it.wtype === 'knives') return 'metal';
   if (slot === 'weapon') return it.style === 'ranged' || it.style === 'magic' || ['bow', 'staff'].includes(it.wtype) || ['bow', 'staff'].includes(ic) ? (/\b(crystal|glass)\b/.test(n) ? 'gem' : 'wood') : 'metal';
   if (slot === 'shield') return it.wood || has('wood') ? 'wood' : has('leather') ? 'leather' : 'metal';
   if (slot) return /^robe_/.test(id) || has('cloth') ? 'cloth' : has('leather') ? 'leather' : 'metal';
@@ -20854,7 +20980,7 @@ function combatRound() {
   if (DQ.fight && DQ.fight.tracking > 0) { DQ.fight.tracking--; return; }
   const f = DQ.fight, m = D.MON[f.id], ps = DQ.pstats(), A = DQ.tacticalAbility || DQ.ability, U = DQ.uniqueFx(), RX = DQ.rareFx(), rx = k => RX && RX.fx === k; DQ.lastFoe = f.id; f.round++; f.pa = (f.pa || 0) + 1;
   const sty = ps.style, W = D.WTYPES[D.weaponType()], mhp = m.hp;
-  if (sty === 'ranged' && S().ammo.id) {
+  if (sty === 'ranged' && S().ammo.id && !DQ.throwsKnives()) { /* throwing knives use no arrows (js/weapon_kinds.js) */
     /* arrows are a bonus now: a loaded quiver adds to each shot and empties as you shoot; an empty one never stops the fight */
     if (S().ammo.n <= 0 && DQ.have(S().ammo.id)) { const n = Math.min(DQ.have(S().ammo.id), 500); DQ.take(S().ammo.id, n); S().ammo.n += n; }
     if (S().ammo.n > 0 && !(ps.tech && ps.tech.free && chance(ps.tech.free))) S().ammo.n--;
@@ -21911,7 +22037,7 @@ DQ.prepAdvice = (monId, fc) => {
     const weak = DQ.weakOf(m).weak, mine = DQ.myDtype();
     if (weak.length && !weak.includes(mine)) {
       /* a weapon's damage type: bows pierce; melee weapons use their weapon type; staves are handled as spells below */
-      const dtypeOf = it => it.style === 'ranged' ? 'pierce' : it.wtype && D.WTYPES[it.wtype] && it.style !== 'magic' ? D.WTYPES[it.wtype].dtype : null;
+      const dtypeOf = it => { if (it.style === 'magic') return null; const W = D.WTYPES[D.weaponKindOf(it)]; return W ? W.dtype : null; }; /* bows and crossbows pierce, throwing knives stab (5 Dec 2026) */
       const fits = id => { const it = D.ITEMS[id]; return it && it.slot === 'weapon' && weak.includes(dtypeOf(it)) && DQ.canEquip(id).ok; };
       /* a bow is only useful with arrows: say so, and where they come from */
       const arrowsFor = id => { return ''; /* arrows are a bonus, never a need (4 Dec 2026) */ if (D.ITEMS[id].style !== 'ranged') return ''; const hasArrows = (S().ammo.id && S().ammo.n > 0) || Object.keys({ ...S().inv, ...(S().bank || {}) }).some(a => owned(a) && D.ITEMS[a] && D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok); if (hasArrows) return ''; const ar = stock.filter(a => D.ITEMS[a].slot === 'ammo' && DQ.canEquip(a).ok).pop(); return ar ? ` You also need arrows: the shop sells ${D.ITEMS[ar].name.toLowerCase()} (${fmt(D.ITEMS[ar].buy)} coins each).` : ' You also need arrows (Crafting or a shop).'; };
@@ -22821,7 +22947,7 @@ DQ.recipeGroup = r => {
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
   if(r.skill==='smithing'){ if(r.id.startsWith('smelt_')||it.ic==='bar')return {g:'Smelting'}; if(r.tab==='Tools')return {g:'Tools'}; return {g:METAL[m]||D.TIERS[it.tier]?.name||'Other',s:it.slot==='weapon'?'Weapons':'Armour'}; }
   if(r.skill==='crafting'){ if(r.tab==='Tools')return {g:'Tools'}; if(it.charm)return {g:'Charms'}; if(r.tab==='Jewellery')return {g:'Jewellery'}; if(r.tab==='Arrows')return {g:'Arrows'};
-    if(it.slot&&HIDE[m]&&it.slot!=='weapon')return {g:'Armour',s:HIDE[m]}; if(r.tab==='Bows')return {g:'Wood',s:'Bows'}; if(r.tab==='Staves')return {g:'Wood',s:'Staves'}; if(r.tab==='Shields'||it.wood)return {g:'Wood',s:'Shields'}; return {g:'Basics'}; }
+    if(it.slot&&HIDE[m]&&it.slot!=='weapon')return {g:'Armour',s:HIDE[m]}; if(r.tab==='Bows')return {g:'Wood',s:'Bows'}; if(r.tab==='Staves')return {g:'Wood',s:'Staves'}; if(r.tab==='Crossbows')return {g:'Wood',s:'Crossbows'}; if(r.tab==='Wands')return {g:'Wood',s:'Wands'}; if(r.tab==='Shields'||it.wood)return {g:'Wood',s:'Shields'}; return {g:'Basics'}; }
   /* the hunting ground's meat, its lures and Beastmastery's capture bait have their own categories (28 Nov 2026) */
   if(r.skill==='cooking'){ if(it.dish)return {g:'Fish suppers'}; if(r.tab==='Farmhouse'||r.tab==='Travel meals')return {g:r.tab}; if(it.lure)return {g:'Lures'}; if(it.bait||r.tab==='Fishing bait')return {g:'Bait'}; if((D.ITEMS[Object.keys(r.in)[0]]||{}).hunt)return {g:'Game'}; const b=r.lvl<=25?'Level 1–25':r.lvl<=50?'Level 26–50':r.lvl<=75?'Level 51–75':'Level 76–99'; return {g:'Fish',s:b}; }
   return {g:r.tab||'All'};
@@ -30446,6 +30572,113 @@ const base = A.itemSprite;
 A.itemSprite = id => { const f = DRAW[id]; if (!f || !D.ITEMS[id]) return base(id); const s = Spr(16, 16); f(s); return s; };
 A.itemUrl = id => A.url('item:' + id, () => A.itemSprite(id));
 A.weaponArt = DRAW;
+/* the painter's kit for the newer weapon kinds (js/pixel_items_weapons2.js), so they share these materials and helpers */
+A.weaponKit16 = { T, span, LIT, band, fill, cross, grip, glint, shade, gem1, gem, star, ball, orb, M, MCOL, GOLD, BRASS, DARK, BRONZE_D, LEATHER, LEATHER_D, WRAP, CLOTH_V, CORD, WOODS, VOID_G, STAR_G, ORB, STRING, rp, metal, haft, STAFF };
+})();
+
+</script>
+<script>
+/* Idlewick pixel art: the newer weapon kinds at 16 x 16 (owner, 5 Dec 2026; js/weapon_kinds.js), in the same chunky
+   outlined style and materials as js/pixel_items_weapons.js (`A.weaponKit16`): throwing knives, a set of two or three
+   slim blades on the diagonal with a ring to throw from; crossbows, a stock on the diagonal with the prod across its nose
+   in the metal of the recipe's bar, the string spanned and a bolt laid on; wands, a short rod with a wrapped grip, a
+   ferrule and each wood's own tip. Each metal or wood keeps its colour and adds its own small detail, so no two items
+   share a drawing (tests/art-pixel.cjs). Wraps the item dispatcher like the file before it and adds to `A.weaponArt`.
+   Loaded right after pixel_items_weapons.js. */
+(() => {
+const DQ = window.DQ, D = DQ.data, A = DQ.pixelArt; if (!A || !A.itemSprite || !A.weaponKit16 || !D.WEAPON_KINDS) return;
+const { Spr, ramp } = A;
+const { T, glint, shade, gem1, star, ball, orb, M, GOLD, BRASS, DARK, BRONZE_D, LEATHER, LEATHER_D, WRAP, CLOTH_V, CORD, WOODS, VOID_G, STAR_G, ORB, STRING, rp, metal } = A.weaponKit16;
+const ADM_D = metal('#2f7a4a'), VOID_D = metal('#2a1a3a'), VOID_P = rp('#5a3f8a'), WHITE_C = rp('#f4f0ff'), BLUE = rp('#4a6ad0'), RUNE_G = rp('#24384a'), RUNE_W = rp('#3a8a9a');
+
+/* ---------- throwing knives: tips at (9,1), (12,3), (15,5), each blade len rows down-left, then the grip and the ring ---------- */
+function knife(s, tx, ty, o) { const len = o.len || 5, r = o.r;
+  for (let j = 0; j < len; j++) { const x = tx - j, y = ty + j; T(s, x, y, r, j === 0 ? 4 : 4); if (j > 0) T(s, x + 1, y, r, j === len - 1 ? 1 : 2);
+    if (o.shape === 'leaf' && j === 2) T(s, x - 1, y, r, 3);
+    if (o.shape === 'kite' && j === len - 2) T(s, x + 2, y, r, 1); }
+  if (o.mark) s.fix(tx - 2, ty + 2, o.mark);
+  const hx = tx - len, hy = ty + len;
+  if (o.bolster) T(s, hx + 1, hy, o.bolster, 2);
+  for (let k = 0; k < 3; k++) T(s, hx - k, hy + k, o.wr && k % 2 ? o.wr : o.grip, k ? 2 : 3);
+  const px = hx - 3, py = hy + 3, rr = o.ring;
+  T(s, px, py, rr, 4); T(s, px - 1, py, rr, 3); T(s, px - 1, py + 1, rr, 1); if (o.ball) T(s, px, py + 1, rr, 2);
+  if (o.gem) s.fix(px, py + 1, o.gem); }
+const KNIFE = {
+  bronze: { n: 2, len: 4, shape: 'leaf', grip: LEATHER, ring: BRONZE_D },
+  iron: { n: 2, shape: 'kite', grip: LEATHER_D, wr: LEATHER, ring: DARK, ball: true },
+  steel: { n: 3, grip: LEATHER, wr: LEATHER_D, ring: BRASS },
+  mithril: { n: 3, shape: 'leaf', grip: BLUE, ring: GOLD, gem: '#5a9aff', bolster: GOLD },
+  adamant: { n: 3, shape: 'kite', grip: WRAP, wr: ADM_D, ring: ADM_D, ball: true },
+  rune: { n: 3, grip: RUNE_G, wr: RUNE_W, ring: DARK, gem: '#9ff6ff', mark: '#d8ffff' },
+  astral: { n: 3, shape: 'leaf', grip: CLOTH_V, wr: GOLD, ring: GOLD, gem: '#ff8ad0', mark: '#ffffff', bolster: GOLD },
+  voidsteel: { n: 3, shape: 'kite', grip: VOID_P, wr: VOID_D, ring: VOID_D, gem: VOID_G, mark: VOID_G },
+  starmetal: { n: 3, grip: WHITE_C, wr: GOLD, ring: GOLD, gem: STAR_G, mark: STAR_G, bolster: GOLD }
+};
+const knivesOf = (s, t) => { const o = { r: M[t], ...KNIFE[t] }; for (const [x, y] of o.n === 2 ? [[12, 3], [15, 5]] : [[9, 1], [12, 3], [15, 5]]) knife(s, x, y, o); };
+
+/* ---------- crossbows: stock from the butt (2,14) up to (11,5), the prod across x - y = 4, the nut at (7,9) ---------- */
+function crossbowOf(s, w) { const o = CROSS[w], wood = o.wood || rp(WOODS[w]), prod = o.prod, lock = o.lock || DARK;
+  const P = []; for (let i = -4; i <= 4; i++) { const back = Math.abs(i) === 4 ? 1 : 0; P.push([10 + i - back, 6 + i + back, i]); }
+  /* the string from the prod's tips back to the nut */
+  for (const [x, y] of [P[0], P[8]]) s.line(x, y, 7, 9, null, o.string || STRING);
+  /* the bolt in its groove, then the stock over it */
+  for (let j = 5; j <= 9; j++) s.fix(1 + j, 14 - j, j === 9 ? glint('#b89a6a', .2) : '#b89a6a');
+  s.fix(5, 9, o.fletch || '#e8e0d0');
+  for (let j = 0; j <= 9; j++) { const x = 2 + j, y = 14 - j; T(s, x, y, wood, 3); if (j < 9) T(s, x + 1, y, wood, 1); if (j < 2) T(s, x - 1, y, wood, 4); }
+  T(s, 7, 12, lock, 2); T(s, 7, 13, lock, 1); T(s, 6, 10, lock, 3); T(s, 7, 10, lock, 2);
+  for (const [x, y, i] of P) T(s, x, y, prod, i < -1 ? 4 : i < 2 ? 3 : 2);
+  T(s, 11, 7, prod, 1);
+  if (o.horn) { s.fix(P[0][0], P[0][1], '#ece0c4'); s.fix(P[8][0], P[8][1], '#ece0c4'); }
+  if (o.bound) { T(s, 8, 4, CORD, 3); T(s, 12, 8, CORD, 2); }
+  if (o.stirrup) { T(s, 12, 3, lock, 3); T(s, 13, 3, lock, 2); T(s, 13, 4, lock, 1); }
+  if (o.gem) gem1(s, 10, 6, o.gem);
+  if (o.runes) for (const [x, y] of [[3, 12], [5, 10]]) s.fix(x, y, o.runes);
+  if (o.inlay) s.fix(3, 13, o.inlay);
+  if (o.leaf) { const l = rp('#6aa84a'); T(s, 1, 10, l, 4); T(s, 2, 10, l, 2); T(s, 1, 11, l, 2); }
+  if (o.stars) star(s, 4, 6, o.stars);
+  if (o.glow) { s.fix(P[1][0], P[1][1] - 1, o.glow); s.fix(P[7][0] + 1, P[7][1], o.glow); } }
+const CROSS = {
+  normal: { prod: M.bronze, lock: BRONZE_D },
+  oak: { prod: M.iron, lock: DARK, inlay: '#d8c8a0' },
+  willow: { prod: M.steel, lock: BRASS, bound: true },
+  maple: { prod: M.mithril, lock: GOLD, stirrup: true, fletch: '#d84a2a' },
+  yew: { prod: M.adamant, lock: ADM_D, horn: true },
+  magic: { prod: M.rune, lock: DARK, runes: '#f0e0ff', gem: '#f0e0ff', stirrup: true },
+  elder: { prod: M.astral, lock: GOLD, gem: '#9fffe8', leaf: true, fletch: '#9fffe8' },
+  voidsteel: { wood: rp('#3a2a4a'), prod: M.voidsteel, lock: VOID_D, gem: VOID_G, glow: VOID_G, stirrup: true },
+  starmetal: { wood: WHITE_C, prod: M.starmetal, lock: GOLD, gem: STAR_G, stars: STAR_G, stirrup: true, string: '#fff6d8' }
+};
+
+/* ---------- wands: the butt at (3,14), the shaft up to (11,6), each wood's tip above it ---------- */
+function wandOf(s, w) { const o = WAND[w], wood = o.wood || rp(WOODS[w]), fit = o.fit, grip = o.grip || LEATHER;
+  for (let j = 0; j <= 7; j++) { const x = 4 + j, y = 13 - j;
+    if (j < 3) { T(s, x, y, j % 2 && o.wr ? o.wr : grip, 3); T(s, x + 1, y, grip, 1); }
+    else if (j === 3) { T(s, x, y, fit, 4); T(s, x + 1, y, fit, 2); }
+    else { T(s, x, y, o.twist && j % 2 ? o.twist : wood, 3); if (j < 6) T(s, x + 1, y, wood, 1); } }
+  T(s, 3, 14, fit, 3);
+  o.tip(s, wood); }
+const WAND = {
+  normal: { fit: BRONZE_D, tip: (s, w) => { s.ell(12, 5, 1.2, 1.2, w); orb(s, 13, 4, ORB.normal, 1.2); } },
+  oak: { fit: DARK, tip: s => { const c = rp('#7a5a34'), n = rp('#c8a060'); T(s, 11, 4, c, 4); T(s, 12, 4, c, 3); T(s, 13, 4, c, 2); T(s, 12, 3, c, 3); T(s, 11, 5, n, 3); T(s, 12, 5, n, 2); T(s, 12, 6, n, 1); s.fix(12, 2, ORB.oak); } },
+  willow: { fit: BRASS, tip: s => { const l = rp('#7ac85a'); orb(s, 12.5, 4.5, ORB.willow, 1.3); T(s, 14, 7, l, 3); T(s, 14, 8, l, 2); T(s, 15, 8, l, 1); } },
+  maple: { fit: GOLD, tip: s => { const f = rp('#d8482a'); T(s, 12, 4, f, 4); T(s, 12, 3, f, 3); T(s, 13, 3, f, 2); T(s, 13, 2, f, 3); T(s, 13, 1, f, 4); s.fix(12, 5, ORB.maple); s.fix(14, 2, '#ffb04a'); } },
+  yew: { fit: ADM_D, twist: rp('#3f6a3a'), tip: (s, w) => { T(s, 11, 4, w, 3); T(s, 11, 3, w, 4); T(s, 14, 5, w, 1); T(s, 14, 6, w, 2); orb(s, 12.5, 4.5, ORB.yew, 1.5); } },
+  magic: { fit: DARK, grip: CLOTH_V, tip: s => { const c = ramp(ORB.magic, { gl: .9 }); T(s, 13, 2, c, 4); T(s, 12, 3, c, 4); T(s, 13, 3, c, 3); T(s, 14, 3, c, 2); T(s, 12, 4, c, 3); T(s, 13, 4, c, 1); s.fix(15, 1, '#fff6c8'); } },
+  elder: { fit: GOLD, grip: GOLD, tip: (s, w) => { T(s, 12, 4, w, 3); T(s, 12, 3, w, 4); T(s, 13, 2, w, 4); T(s, 14, 2, w, 3); T(s, 15, 3, w, 2); s.fix(14, 4, ORB.elder); s.fix(14, 5, glint(ORB.elder)); } },
+  voidsteel: { wood: rp('#2a1a3a'), fit: VOID_D, grip: VOID_P, wr: VOID_D, tip: s => { const c = ramp(VOID_G, { gl: .85 }); T(s, 12, 4, c, 4); T(s, 13, 3, c, 3); T(s, 13, 2, c, 4); T(s, 14, 3, c, 1); s.fix(9, 8, VOID_G); } },
+  starmetal: { wood: WHITE_C, fit: GOLD, grip: GOLD, wr: WHITE_C, tip: s => { star(s, 13, 3, STAR_G); s.fix(9, 8, STAR_G); } }
+};
+
+/* ---------- the dispatch ---------- */
+const keyOf = id => id.replace(/_(knives|crossbow|wand)$/, '').replace(/^(crossbow|wand)_/, '');
+const DRAW = {};
+for (const id of D.WEAPON_KINDS.knives) DRAW[id] = s => knivesOf(s, keyOf(id));
+for (const id of D.WEAPON_KINDS.crossbow) DRAW[id] = s => crossbowOf(s, keyOf(id));
+for (const id of D.WEAPON_KINDS.wand) DRAW[id] = s => wandOf(s, keyOf(id));
+const base = A.itemSprite;
+A.itemSprite = id => { const f = DRAW[id]; if (!f || !D.ITEMS[id]) return base(id); const s = Spr(16, 16); f(s); return s; };
+A.itemUrl = id => A.url('item:' + id, () => A.itemSprite(id));
+Object.assign(A.weaponArt || (A.weaponArt = {}), DRAW);
 })();
 
 </script>
@@ -34438,6 +34671,11 @@ function heroFine(o = {}) {
     else if (t === 'hammer') { s.line(hx + 5, hy + 5, hx + 5, hy - 18, R.wood); s.line(hx + 6, hy + 5, hx + 6, hy - 18, R.wood); s.rect(hx, hy - 27, 12, 9, m); s.line(hx, hy - 19, hx + 11, hy - 19, null, m.lo); s.tone(hx + 1, hy - 26, m, 4); s.tone(hx + 2, hy - 26, m, 4); s.line(hx, hy - 24, hx + 11, hy - 24, null, m.lo); }
     else if (t === 'axe') { s.line(hx + 2, hy + 3, hx + 9, hy - 17, R.wood); s.line(hx + 3, hy + 3, hx + 10, hy - 17, R.wood); s.poly([[hx + 6, hy - 21], [hx + 15, hy - 21], [hx + 15, hy - 10], [hx + 9, hy - 12]], m); s.line(hx + 15, hy - 21, hx + 15, hy - 10, null, m.gl); }
     else if (t === 'bow') { const w = ramp(wpn.col); for (let y = -15; y <= 15; y++) { const bx = 38 + Math.round(4 - (y * y) / 56); s.dot(bx, 37 + y, w); s.dot(bx + 1, 37 + y, w); } s.line(38, 22, 38, 52, null, '#efe4c8'); s.rect(38, 35, 2, 4, R.leather); }
+    /* the newer kinds (5 Dec 2026): two throwing knives fanned in the fist, a crossbow held level, a wand pointed up */
+    else if (t === 'knives') { for (let i = 3; i <= 10; i++) { s.tone(hx + 5, hy - i, m, i === 10 ? 4 : 3); s.tone(hx + 6, hy - i, m, 1); s.tone(hx + 5 + Math.round(i * .7), hy - i, m, i === 10 ? 4 : 2); } s.rect(hx + 3, hy - 2, 8, 2, R.leather); s.fix(hx + 5, hy - 2, '#c8a050'); }
+    else if (t === 'crossbow') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)), ir = metal('#9aa3ad'); s.rect(hx - 4, hy - 4, 17, 3, w); s.line(hx - 4, hy - 4, hx + 12, hy - 4, null, w.hi); s.rect(hx + 1, hy - 1, 2, 4, w);
+      s.rect(hx + 12, hy - 12, 2, 17, ir); s.tone(hx + 12, hy - 12, ir, 4); s.line(hx + 11, hy - 12, hx + 5, hy - 5, null, '#efe4c8'); s.line(hx + 11, hy + 4, hx + 5, hy - 2, null, '#efe4c8'); s.line(hx + 4, hy - 5, hx + 13, hy - 5, null, '#8a6040'); s.fix(hx + 14, hy - 5, '#c7d2cd'); }
+    else if (t === 'wand') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)), oc = ramp(wpn.orb || '#8fc0ff', { gl: .85 }); s.rect(hx + 5, hy - 14, 2, 17, w); s.line(hx + 5, hy - 14, hx + 5, hy + 2, null, w.hi); s.ell(hx + 6, hy - 16, 2, 2, oc); s.fix(hx + 5, hy - 17, '#ffffff'); }
     else if (t === 'staff') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)); s.rect(hx + 4, hy - 26, 3, 38, w); s.line(hx + 4, hy - 26, hx + 4, hy + 11, null, w.hi); for (let y = hy - 22; y < hy + 10; y += 6) s.fix(hx + 6, y, w.lo); s.ell(hx + 5.5, hy - 30, 4, 4, ramp(wpn.orb || '#8fc0ff', { gl: .85 })); s.fix(hx + 4, hy - 32, '#ffffff'); s.fix(hx + 5, hy - 32, '#ffffff'); }
   }
   /* the free (left) hand: at the brow, with a bead of sweat flicked off, or holding the belt pouch open */
@@ -34454,6 +34692,9 @@ function heroSideFine(o = {}) {
   /* what the walker carries slung across the back */
   if (wk >= 0 && o.sling) { const t = o.sling.type, col = o.sling.col || '#9a9aa4';
     if (t === 'bow') { const w = ramp(mix(col, '#6a4a2a', .35)); for (let y = -16; y <= 16; y++) { const bx = 12 - Math.round(5 - (y * y) / 52); s.dot(bx, Y(37) + y, w); s.dot(bx + 1, Y(37) + y, w); } s.line(18, Y(21), 13, 53, null, '#e8dcc0'); }
+    else if (t === 'crossbow') { const w = ramp(mix(col, '#6a4a2a', .35)), ir = metal('#9aa3ad'); s.line(20, Y(20), 10, 46, w); s.line(21, Y(20), 11, 46, w); s.line(10, Y(19), 23, Y(25), ir); s.line(10, Y(20), 23, Y(26), ir); }
+    else if (t === 'knives') { const m = metal(col); for (const y of [32, 36, 40]) { s.rect(14, Y(y), 2, 2, m); s.rect(16, Y(y), 2, 2, R.leather); } }
+    else if (t === 'wand') { const w = ramp(mix(col, '#6a4a2a', .3)); s.line(14, 38, 18, 48, w); s.line(15, 38, 19, 48, w); }
     else if (t === 'staff') { const w = ramp(mix(col, '#6a4a2a', .3)); s.line(23, Y(6), 9, 56, w); s.line(24, Y(6), 10, 56, w); s.ell(23.5, Y(5), 3.2, 3.2, ramp(o.sling.orb || '#8fc0ff', { gl: .85 })); }
     else { const m = metal(col); s.line(21, Y(18), 9, 49, m); s.line(22, Y(18), 10, 49, m); s.line(18, Y(19), 25, Y(23), null, '#c8a050'); s.line(22, Y(14), 20, Y(18), null, '#5a3e26'); s.line(23, Y(14), 21, Y(18), null, '#5a3e26'); } }
   if (o.cape) s.poly([[16, Y(28)], [23, Y(28)], [19, 60], [8, 58]], soft(o.cape));
@@ -35839,6 +36080,149 @@ Object.assign(ART, {
 
 for (const id of Object.keys(ART)) A.ITEM_BIG[id] = ART[id];
 A.ITEM_BIG_weapons = Object.keys(ART);
+/* the painter's kit for the newer weapon kinds (js/pixel_items_big_weapons2.js): the same sweep, layers and materials */
+A.bigWeaponKit = { W, SQ, rp, metal, layers, loose, hsh, glint, shade, at, R, MCOL, M, GOLD, BRASS, DARK, BRONZE_D, ADM_D, VOID_D, LEATHER, LEATHER_D, WRAP, CLOTH_V, CORD, BLUE, BLUE_D, RUNE_G, RUNE_W, VOID_P, WHITE_C, HORN, HAFT, WOODS, ORB, VOID_G, STAR_G, STRING, cyl, tube, seg, woodTone, gem, star, sparkle, px, glyph, leafAt, gripTone, orb, halo, arc };
+})();
+
+</script>
+<script>
+/* Idlewick pixel art: the newer weapon kinds on the 64 x 64 grid (owner, 5 Dec 2026: throwing knives and crossbows for
+   Ranged, wands for Magic; js/weapon_kinds.js). Drawn with the same kit as every other weapon (js/pixel_items_big_weapons.js,
+   `A.bigWeaponKit`): parts swept along a centre line, each on its own layer outlined in its material's darkest colour,
+   light from the top left, loose details last.
+   Throwing knives are a fanned set of three (two for the first metals) on the diagonal: a leaf, spear or kite blade with no
+   guard, a wrapped grip and a ring to throw from; each metal its own colour, blade shape, wrap and ring.
+   Crossbows lie on the diagonal, butt lower left: a wooden stock in the bow's wood, a prod across the nose in the metal
+   of the bar the recipe takes, its string spanned back to the nut and a bolt laid in the groove; each wood adds its own
+   fitting (a stirrup, horn caps, runes, a stone, leaves).
+   Wands rise from the lower left, about two thirds of a staff: a wrapped grip, a ferrule in the recipe's metal and each
+   wood's own tip (a knob, an acorn, a whip with a bead, a flame, a twist, a crystal, a crook).
+   The infused tiers (voidsteel, starmetal) darken or whiten the material and carry their glow. */
+(() => {
+const Q = window.DQ, D = Q && Q.data, A = Q && Q.pixelArt; if (!A || !A.ITEM_BIG || !A.bigWeaponKit || !D || !D.WEAPON_KINDS) return;
+const { ramp } = A;
+const K = A.bigWeaponKit, { rp, metal, layers, loose, glint, shade, at, R, M, GOLD, BRASS, DARK, BRONZE_D, ADM_D, VOID_D, LEATHER, LEATHER_D, WRAP, CLOTH_V, CORD, BLUE, BLUE_D, RUNE_G, RUNE_W, VOID_P, WHITE_C, HORN, WOODS, ORB, VOID_G, STAR_G, STRING, cyl, tube, seg, woodTone, gem, star, sparkle, px, glyph, leafAt, gripTone, orb, halo, arc } = K;
+const dirOf = deg => { const a = deg * Math.PI / 180; return [Math.cos(a), -Math.sin(a)]; };
+/* a point from O, u along the direction d, v across it (to the lower right of the direction of travel) */
+const along = (O, d, u, v = 0) => [O[0] + d[0] * u - d[1] * v, O[1] + d[1] * u + d[0] * v];
+
+/* ================= throwing knives ================= */
+/* one knife from its balance point O, at `deg` degrees: blade forward bl long, half-wide bw, grip hl long behind, a ring */
+function knifeL(O, deg, o) { const d = dirOf(deg), bl = o.bl || 25, bw = o.bw || 3, hl = o.hl || 10, r = o.r;
+  const prof = t => { const tip = Math.min(1, (1 - t) / (o.shape === 'spear' ? .55 : .38)) ** .8;
+    let w = bw; if (o.shape === 'leaf') w = bw * (.75 + .45 * Math.sin(Math.PI * Math.min(1, t / .85)));
+    if (o.shape === 'kite') w = bw * (t < .55 ? .7 + .6 * t / .55 : 1.03);
+    if (o.shape === 'spear') w = bw * (.8 + .25 * Math.sin(Math.PI * t));
+    if (o.shape === 'wave') w = bw * (.9 + .18 * Math.sin(t * Math.PI * 4));
+    return Math.max(.05, w * tip); };
+  const ringC = along(O, d, -hl - 2.6);
+  return [
+    s => tube(s, o.grip, { n: 60, P: t => along(O, d, -hl + t * (hl + .6)), w: () => 1.7, tone: gripTone({ wrap: o.wrap || 'bands', wr: o.wr, r: o.grip }) }),
+    s => { s.ell(ringC[0], ringC[1], 3, 3, o.ring || r); if (o.ringKind !== 'ball') { const c = R(ringC); s.erase(c[0], c[1]); s.erase(c[0] - 1, c[1]); s.erase(c[0], c[1] - 1); s.erase(c[0] - 1, c[1] - 1); } },
+    s => tube(s, r, { n: 160, P: t => along(O, d, t * bl), w: t => prof(t), tone: (t, a, off) => {
+      if (o.edge && (a < .2 || a > .8) && t > .08) return [o.edge, a < .2 ? 4 : 2];
+      if (o.fuller && t > .1 && t < .6 && Math.abs(off) < .7) return o.groove ? [o.groove, 2] : 1;
+      if (a < .17) return 4; if (a > .83) return 1; return off < 0 ? 3 : 2; } }),
+    o.bolster ? s => tube(s, o.bolster, { n: 20, P: t => along(O, d, -.8 + t * 2), w: () => 2.4 }) : null,
+    loose(s => { const c = R(ringC);
+      if (o.gem) gem(s, c[0], c[1], 1.4, o.gem);
+      (o.marks || []).forEach((u, k) => { const p = along(O, d, bl * u, .1); o.glyphs ? glyph(s, p[0], p[1], k + (o.seed || 0), o.mark) : k % 2 ? sparkle(s, p[0], p[1], o.mark) : star(s, p[0], p[1], o.mark, 1); }); })
+  ];
+}
+const KNIFE = {
+  bronze: { n: 2, shape: 'leaf', grip: LEATHER, ring: BRONZE_D },
+  iron: { n: 2, shape: 'kite', grip: LEATHER_D, wr: LEATHER, ring: DARK, ringKind: 'ball' },
+  steel: { n: 3, shape: 'spear', grip: LEATHER, wr: LEATHER_D, ring: BRASS, fuller: true },
+  mithril: { n: 3, shape: 'leaf', grip: BLUE, wr: BLUE_D, wrap: 'spiral', ring: GOLD, gem: '#5a9aff', bolster: GOLD },
+  adamant: { n: 3, shape: 'kite', bw: 3.4, grip: WRAP, wrap: 'cross', wr: rp('#2f7a4a'), ring: ADM_D, edge: rp('#9affc8') },
+  rune: { n: 3, shape: 'spear', grip: RUNE_G, wr: RUNE_W, wrap: 'spiral', ring: DARK, gem: '#9ff6ff', marks: [.3, .55], mark: '#d8ffff', glyphs: true },
+  astral: { n: 3, shape: 'wave', grip: CLOTH_V, wr: GOLD, wrap: 'wire', ring: GOLD, gem: '#ff8ad0', marks: [.35, .6], mark: '#ffffff', bolster: GOLD },
+  voidsteel: { n: 3, shape: 'kite', bw: 3.4, grip: VOID_P, wr: VOID_D, wrap: 'cross', ring: VOID_D, gem: VOID_G, edge: rp(VOID_G), marks: [.3, .5], mark: VOID_G, glyphs: true, seed: 2 },
+  starmetal: { n: 3, shape: 'spear', grip: WHITE_C, wr: GOLD, wrap: 'wire', ring: GOLD, gem: STAR_G, fuller: true, groove: GOLD, marks: [.3, .5, .7], mark: STAR_G, bolster: GOLD }
+};
+const knivesOf = t => { const o = { r: M[t], ...KNIFE[t] }, set = o.n === 2 ? [[[25, 41], 56], [[33, 43], 34]] : [[[22, 40], 62], [[28, 42], 45], [[35, 44], 28]];
+  return layers(set.map(([O, deg]) => knifeL(O, deg, o))); };
+
+/* ================= crossbows ================= */
+/* on the diagonal from the butt B: the stock (u 0..44), the prod across the nose at u 38 (tips swept back), the string
+   spanned back to the nut at u 24, a bolt in the groove, a trigger below and each wood's fitting */
+const CB = [9, 55];
+function crossbowArt(o) { const wood = o.wood, prod = o.prod, U = 38, half = o.half || 17, sweep = o.sweep ?? 6;
+  const PP = t => { const v = (2 * t - 1) * half; return at(CB, U + 2.2 - sweep * (v / half) ** 2, v); };
+  const nut = at(CB, 24);
+  return layers(
+    loose(s => { const sc = o.string || STRING; for (const t of [0.01, 0.99]) { const p = PP(t), n = Math.ceil(Math.hypot(p[0] - nut[0], p[1] - nut[1]));
+      for (let i = 0; i <= n; i++) { const x = p[0] + (nut[0] - p[0]) * i / n, y = p[1] + (nut[1] - p[1]) * i / n; s.fix(Math.round(x), Math.round(y), sc); } } }),
+    s => tube(s, wood, { n: 200, P: t => at(CB, t * 46), w: t => t < .22 ? 3.6 - t * 2 : 3 - t * .9, tone: woodTone(o.seed || 3) }),
+    s => tube(s, wood, { n: 30, P: t => at(CB, 15 + t * 3, 3 + t * 4), w: t => 1.6 - t * .5, tone: woodTone(2) }),
+    s => tube(s, o.lock || DARK, { n: 30, P: t => at(CB, 20 + t * 7, .6), w: () => 2 }),
+    s => tube(s, o.lock || DARK, { n: 20, P: t => at(CB, 22 + t * 1.5, 2.6 + t * 4), w: () => .9 }),
+    o.stirrup ? s => arc(s, o.lock || DARK, at(CB, 47.5), 3, -.25 * Math.PI - 1.4, -.25 * Math.PI + 1.4, .9) : null,
+    s => tube(s, prod, { n: 160, P: PP, w: t => .9 + 1.6 * Math.sin(Math.PI * t) ** .7 }),
+    o.horn ? [s => tube(s, HORN, { n: 30, P: t => PP(t * .1), w: () => 1.3 }), s => tube(s, HORN, { n: 30, P: t => PP(.9 + t * .1), w: () => 1.3 })] : null,
+    o.bound ? [.38, .62].map(c => s => tube(s, CORD, { n: 20, P: t => PP(c + t * .035), w: () => 2.4 })) : null,
+    s => tube(s, o.bolt || rp('#b89a6a'), { n: 80, P: t => at(CB, 25 + t * 22, -2.2), w: () => .8 }),
+    s => { const p = at(CB, 47.5, -2.2); s.poly([[p[0] + 3.2, p[1] - 3.2], [p[0] - 1.4, p[1] - 2.2], [p[0] + 2.2, p[1] + 1.4]], o.head || DARK); },
+    s => { const p = at(CB, 25.5, -2.2); s.poly([[p[0], p[1]], [p[0] - 3, p[1] - 1], [p[0] - 1, p[1] - 3]], rp(o.fletch || '#e8e0d0')); },
+    loose(s => {
+      if (o.runes) for (const u of [6, 11, 32]) { const p = R(at(CB, u, .4)); s.fix(p[0], p[1], o.runes); s.fix(p[0] + 1, p[1], shade(o.runes, .25)); }
+      if (o.gem) { const p = at(CB, 38.5); gem(s, p[0], p[1], 1.8, o.gem); }
+      if (o.glow) for (const t of [.2, .8]) { const p = PP(t); sparkle(s, p[0], p[1] - 2, o.glow); }
+      if (o.stars) for (const [u, v] of [[8, 4], [30, 6], [44, -7]]) { const p = at(CB, u, v); star(s, p[0], p[1], o.stars, 1); }
+      if (o.inlay) for (const u of [4, 8, 12]) { const p = R(at(CB, u, 0)); s.fix(p[0], p[1], o.inlay); } }),
+    o.leaf ? s => { const p = at(CB, 10, -5); leafAt(s, p[0], p[1], '#6aa84a'); } : null);
+}
+const CROSSBOW = {
+  normal: { prod: M.bronze, lock: BRONZE_D },
+  oak: { prod: M.iron, lock: DARK, half: 18, inlay: '#d8c8a0' },
+  willow: { prod: M.steel, lock: BRASS, bound: true, stirrup: true },
+  maple: { prod: M.mithril, lock: GOLD, sweep: 8, stirrup: true, fletch: '#d84a2a' },
+  yew: { prod: M.adamant, lock: ADM_D, horn: true, half: 18 },
+  magic: { prod: M.rune, lock: DARK, runes: '#f0e0ff', gem: '#f0e0ff', stirrup: true },
+  elder: { prod: M.astral, lock: GOLD, gem: '#9fffe8', leaf: true, sweep: 8, fletch: '#9fffe8' },
+  voidsteel: { wood: rp('#3a2a4a'), prod: M.voidsteel, lock: VOID_D, glow: VOID_G, gem: VOID_G, stirrup: true, head: VOID_D, fletch: '#7affd8' },
+  starmetal: { wood: WHITE_C, prod: M.starmetal, lock: GOLD, stars: STAR_G, gem: STAR_G, stirrup: true, head: GOLD, fletch: '#cfe6ff', string: '#fff6d8' }
+};
+const crossbowOf = k => crossbowArt({ wood: rp(WOODS[k] || '#a07a4f'), ...CROSSBOW[k] });
+
+/* ================= wands ================= */
+/* from the butt WB up the diagonal, L long: a wrapped grip, a ferrule, the shaft and each wood's tip */
+const WB = [12, 53], WL = 37;
+function wandArt(o) { const wood = o.wood, L = o.L || WL, H = at(WB, L), wob = o.wob || 0, P = t => at(WB, t * L, wob * Math.sin(t * Math.PI * 2.4));
+  return layers(
+    s => tube(s, wood, { n: 160, P, w: t => 2.8 - 1.1 * t, tone: o.twist ? (t, a, off, u) => ((u + off * 1.6 + 40) % 4.2) < 1.6 ? [o.twist, cyl(a)] : cyl(a) : woodTone(o.seed || 8) }),
+    s => tube(s, o.grip || LEATHER, { n: 40, P: t => at(WB, -1 + t * 10), w: () => 3.1, tone: gripTone({ wrap: o.wrap || 'bands', wr: o.wr || LEATHER_D, r: o.grip || LEATHER }) }),
+    s => tube(s, o.fit, { n: 20, P: t => at(WB, 9 + t * 2.4), w: () => 3.6 }),
+    s => tube(s, o.fit, { n: 20, P: t => at(WB, -2.5 + t * 2), w: t => 2 + t * .6 }),
+    o.tip(H, P), o.extra || null);
+}
+const WAND = {
+  normal: { fit: BRONZE_D, tip: (H) => [s => s.ell(H[0], H[1], 3.4, 3.4, rp(WOODS.normal)), s => orb(s, H[0] + 2.4, H[1] - 2.4, 2.4, ORB.normal)] },
+  oak: { fit: DARK, tip: (H) => { const c = at(WB, WL + 3.5); return [s => s.ell(c[0], c[1], 3.2, 4, rp('#c8a060')), s => { const k = at(WB, WL + .5); tube(s, rp('#7a5a34'), { n: 30, P: t => [k[0] - 4 + t * 8 * .7, k[1] - 1 + t * 8 * .7 - 3.4], w: () => 1.9 }); }, loose(s => { const p = R(at(WB, WL + 7)); s.fix(p[0], p[1], rp('#7a5a34').lo); s.fix(p[0] + 1, p[1] - 1, ORB.oak); })]; } },
+  willow: { fit: BRASS, L: 39, wob: 1.4, tip: (H) => [s => orb(s, H[0], H[1], 2.8, ORB.willow), s => leafAt(s, H[0] + 5, H[1] + 6, '#7ac85a')], extra: loose(s => halo(s, at(WB, 39)[0], at(WB, 39)[1], 5.5, glint(ORB.willow, .3), 8)) },
+  maple: { fit: GOLD, tip: (H) => [s => { const o = rp('#d8482a'); tube(s, o, { n: 40, P: t => [H[0] + Math.sin(t * 5) * 1.2 + t * 2, H[1] - t * 9], w: t => 3 * (1 - t) + .3 }); }, s => orb(s, H[0], H[1], 2.4, ORB.maple)], extra: loose(s => px(s, [[at(WB, WL)[0] + 5, at(WB, WL)[1] - 8], [at(WB, WL)[0] - 3, at(WB, WL)[1] - 10]], '#ffb04a')) },
+  yew: { fit: ADM_D, twist: rp('#3f6a3a'), tip: (H) => [s => orb(s, H[0], H[1], 3.1, ORB.yew), s => { const C = H; for (const [a0, a1] of [[.85, 1.45], [.15, -.45]]) arc(s, rp(WOODS.yew), C, 4.4, Math.PI * a0, Math.PI * a1, t => 1.4 - t * .8); }] },
+  magic: { fit: DARK, grip: CLOTH_V, wr: rp('#4a3a7a'), tip: (H) => { const C = at(WB, WL + 4.5), c = ramp(ORB.magic, { gl: .9 });
+    return [s => s.poly([[C[0], C[1] - 6], [C[0] + 4, C[1]], [C[0], C[1] + 5], [C[0] - 4, C[1]]], c), loose(s => { for (let y = Math.round(C[1] - 5); y < C[1] + 4; y++) s.fix(Math.round(C[0]), y, glint(ORB.magic, .5)); star(s, C[0] + 6, C[1] - 6, '#fff6c8', 1); sparkle(s, C[0] - 6, C[1] + 1, '#e8dcff'); })]; } },
+  elder: { fit: GOLD, grip: GOLD, wr: rp('#a88a3a'), wrap: 'wire', tip: (H) => { const C = [H[0] + 4.5 * Math.SQRT1_2, H[1] + 4.5 * Math.SQRT1_2];
+    return [s => arc(s, rp(WOODS.elder), C, 4.5, -.75 * Math.PI, .55 * Math.PI, t => 1.5 - t * .6), s => orb(s, C[0], C[1], 2.3, ORB.elder), s => leafAt(s, H[0] - 6, H[1] + 3, '#6aa84a', -1)]; } },
+  voidsteel: { wood: rp('#2a1a3a'), fit: M.voidsteel, grip: VOID_P, wr: VOID_D, wrap: 'cross', tip: (H) => { const C = at(WB, WL + 4);
+    return [s => s.poly([[C[0] + 1, C[1] - 7], [C[0] + 3.5, C[1] + 1], [C[0] - 1, C[1] + 4], [C[0] - 3, C[1] - 1]], ramp(VOID_G, { gl: .85 })), s => tube(s, VOID_D, { n: 20, P: t => at(WB, WL - 1 + t * 1.6), w: () => 3.2 }),
+      loose(s => { for (const u of [14, 19, 24]) { const p = R(at(WB, u, .3)); s.fix(p[0], p[1], VOID_G); } sparkle(s, C[0] + 6, C[1] - 4, VOID_G); })]; } },
+  starmetal: { wood: WHITE_C, fit: GOLD, grip: GOLD, wr: WHITE_C, wrap: 'wire', tip: (H) => { const C = at(WB, WL + 3.6);
+    return [s => tube(s, GOLD, { n: 20, P: t => at(WB, WL - 1 + t * 1.6), w: () => 3.2 }), s => orb(s, C[0], C[1], 3, STAR_G),
+      loose(s => { star(s, C[0], C[1], STAR_G, 3); for (const [x, y] of [[C[0] - 7, C[1] + 2], [C[0] + 5, C[1] - 7], [C[0] + 7, C[1] + 4]]) sparkle(s, x, y, '#fff6d8'); })]; } }
+};
+const wandOf = k => wandArt({ wood: rp(WOODS[k] || '#a07a4f'), ...WAND[k] });
+
+/* ---------- the dispatch: every id js/weapon_kinds.js made ---------- */
+const keyOf = id => id.replace(/_(knives|crossbow|wand)$/, '').replace(/^(crossbow|wand)_/, '');
+const ART = {};
+for (const id of D.WEAPON_KINDS.knives) ART[id] = () => knivesOf(keyOf(id));
+for (const id of D.WEAPON_KINDS.crossbow) ART[id] = () => crossbowOf(keyOf(id));
+for (const id of D.WEAPON_KINDS.wand) ART[id] = () => wandOf(keyOf(id));
+for (const id of Object.keys(ART)) A.ITEM_BIG[id] = ART[id];
+A.ITEM_BIG_weapons2 = Object.keys(ART);
 })();
 
 </script>
@@ -39930,7 +40314,7 @@ const slotSpec = (slot, id) => { const it = id && D.ITEMS[id]; if (!it) return n
   if (slot === 'body') return { type: /robe_/.test(id) ? 'robe' : (it.lth || /vest/.test(id)) ? 'vest' : 'plate', col };
   if (slot === 'legs') return { type: /robe_/.test(id) ? 'robe' : (it.lth || /chaps/.test(id)) ? 'chaps' : 'plate', col };
   if (slot === 'shield') return { col };
-  if (slot === 'weapon') { const type = it.style === 'ranged' ? 'bow' : it.style === 'magic' ? 'staff' : id === 'barnacle_cutlass' ? 'cutlass' : (it.wtype === 'dagger' || /dagger/.test(id)) ? 'dagger' : (it.wtype === 'hammer' || /hammer/.test(id)) ? 'hammer' : 'sword'; /* by weapon type, not the id: named daggers and hammers (Leechfang, Avalanche...) were held as swords */ return { type, col, orb: type === 'staff' ? (id === 'witch_staff' ? '#b79cff' : '#8fc0ff') : null }; }
+  if (slot === 'weapon') { const type = D.NEW_WKINDS && D.NEW_WKINDS.includes(it.wtype) ? it.wtype : it.style === 'ranged' ? 'bow' : it.style === 'magic' ? 'staff' : id === 'barnacle_cutlass' ? 'cutlass' : (it.wtype === 'dagger' || /dagger/.test(id)) ? 'dagger' : (it.wtype === 'hammer' || /hammer/.test(id)) ? 'hammer' : 'sword'; /* by weapon type, not the id: named daggers and hammers (Leechfang, Avalanche...) were held as swords */ return { type, col, orb: type === 'staff' || type === 'wand' ? (id === 'witch_staff' ? '#b79cff' : '#8fc0ff') : null }; }
   return null; };
 const heroOpts = (look, extra = {}) => {
   const o = Q.heroLook ? Q.heroLook(look || (Q.S && Q.S.look) || {}) : { eq: {} }, eq = o.eq || {}, L = look || (Q.S && Q.S.look) || {};
@@ -43327,7 +43711,7 @@ const more=U.DO.combatmore;U.DO.combatmore=(key,...args)=>key==='gear'?U.DO.comb
 const Q=window.DQ,U=Q.ui,D=Q.data,{esc}=Q;
 U.gearPurpose=(it,full=true)=>{
  if(!it?.slot)return '';
- const type=it.style==='ranged'?'bow':it.style==='magic'?'staff':it.wtype;
+ const type=it.slot==='weapon'?D.weaponKindOf(it):it.wtype;
  const w=D.WTYPES[type];
  return `${it.unique?U.uniqueLine(it,'gear-special',full):''}${w?`<small class="gear-purpose">${esc(w.note)} · ${(w.speed/1000).toFixed(2)}s base attack${w.dtype?' · '+esc(w.dtype):''}</small>`:''}`;
 };
@@ -43818,7 +44202,7 @@ for(const key of ['mastBadge','mastLine']){const fn=Q[key];Q[key]=(kind,id)=>fn(
 Q.on('ui',()=>{for(const el of document.querySelectorAll('[data-study-kind]')){const m=Q.mastInfo(el.dataset.studyKind,el.dataset.studyId);el.style.setProperty('--p',m.pct+'%');el.classList.toggle('full',!m.next);el.classList.toggle('max',!m.next);el.classList.toggle('near',!!m.next&&m.pct>=90);const fill=el.querySelector('.bar>i');if(fill)fill.style.width=m.pct+'%';el.querySelectorAll('.mast-pips>i').forEach((p,i)=>p.classList.toggle('on',i<m.stars));el.dataset.tip='text:'+Q.mastTip(el.dataset.studyKind,el.dataset.studyId);if(el.classList.contains('mast-line'))el.setAttribute('aria-label',Q.mastTip(el.dataset.studyKind,el.dataset.studyId));}});
 // Ordinary DPS is an estimate against the selected enemy, not a promise about abilities or boss phases.
 /* what deals each damage type: weapon kinds, spells and combat arts (read from the data, so new ones appear by themselves) */
-Q.dtypeSources=dt=>{const D0=D.DTYPES[dt];if(!D0)return'';const w=Object.values(D.WTYPES).filter(x=>x.dtype===dt).map(x=>x.name+'s'),sp=(D.SPELLS||[]).filter(s=>D.SPELL_EL[s.id]===dt).map(s=>s.name+' (spell)'),ar=Object.entries(D.ARTS||{}).flatMap(([st,l])=>l.filter(a=>a.dtype===dt).map(a=>`${a.name} (${st==='melee'?'Melee technique':'Ranged shot'})`));return `${D0.name}: ${[...w,...sp,...ar].join(', ')||'nothing you have yet'}`;};
+Q.dtypeSources=dt=>{const D0=D.DTYPES[dt];if(!D0)return'';const w=Object.values(D.WTYPES).filter(x=>x.dtype===dt).map(x=>x.plural||x.name+'s'),sp=(D.SPELLS||[]).filter(s=>D.SPELL_EL[s.id]===dt).map(s=>s.name+' (spell)'),ar=Object.entries(D.ARTS||{}).flatMap(([st,l])=>l.filter(a=>a.dtype===dt).map(a=>`${a.name} (${st==='melee'?'Melee technique':'Ranged shot'})`));return `${D0.name}: ${[...w,...sp,...ar].join(', ')||'nothing you have yet'}`;};
 Q.damageEstimate=(m=Q.combatFocus?.())=>{
  const p=Q.pstats(),w=D.WTYPES[D.weaponType()],dtype=p.dtype||w.dtype,wr=m?Q.weakOf(m,Q.fight):{weak:[],resist:[]},weak=wr.weak.includes(dtype),resist=wr.resist.includes(dtype),mult=m?(weak?Q.typeMult(m,'weak'):resist?Q.typeMult(m,'resist'):1):1;
  const acc=p.acc*w.acc*(weak?1.1:1),def=m?(m.def+8)*(64+m.def):0,chance=m?Q.clamp(acc>def?1-(def+2)/(2*(acc+1)):acc/(2*(def+1)),.05,.95):1;
@@ -44915,6 +45299,17 @@ const TOOL = {
   sword(g, B, a, m) { g.line(at(B, a, -1.5), at(B, a, .5), LEATHER); g.shape(B, a, [[.5, -2], [1.5, -2], [1.5, 2], [.5, 2]], PAL.gold); g.shape(B, a, [[1.5, -.8], [15, -.8], [16.5, 0], [15, .8], [1.5, .8]], m); g.fline(at(B, a, 3), at(B, a, 14), m.gl); return at(B, a, 16.5); },
   dagger(g, B, a, m) { g.line(at(B, a, -1), at(B, a, .5), LEATHER); g.shape(B, a, [[.5, -1.5], [1.5, -1.5], [1.5, 1.5], [.5, 1.5]], PAL.gold); g.shape(B, a, [[1.5, -.7], [6.5, -.6], [7.5, 0], [6.5, .6], [1.5, .7]], m); return at(B, a, 7.5); },
   warhammer(g, B, a, m) { g.haft(B, a, 11); g.shape(B, a, [[9.5, -2], [12.5, -2], [12.5, 2.5], [9.5, 2.5]], m); return at(B, a, 11, 2.6); },
+  /* the newer weapon kinds (5 Dec 2026, js/weapon_kinds.js): a throwing knife (about 25 cm), a crossbow held at the
+     grip (a 75 cm stock, the steel prod seen end-on at its nose, the string spanned back to the nut, a bolt on the rail)
+     and a wand (30 cm, its stone at the tip) */
+  knife(g, B, a, m) { g.line(at(B, a, -1.2), at(B, a, .4), LEATHER); g.shape(B, a, [[.4, -.7], [3.8, -.5], [5, 0], [3.8, .5], [.4, .7]], m); g.fix(at(B, a, 2.2, -.3), m.gl); return at(B, a, 5); },
+  crossbow(g, B, a, wood, o = {}) { const m = IRON;
+    g.shape(B, a, [[-5, -1], [11, -.8], [11, .8], [1.5, 1], [.5, 3], [-1, 3], [-1.5, 1], [-5, 2]], wood);
+    for (let v = -5; v <= 5; v++) g.fix(at(B, a, 10 + .12 * (25 - v * v) / 5, v), Math.abs(v) > 3 ? m.lo : m.base);
+    if (o.spanned) { g.fline(at(B, a, 10, -5), at(B, a, 5, -.9), '#efe4c8'); g.fline(at(B, a, 10, 5), at(B, a, 5, .9), '#efe4c8'); } else g.fline(at(B, a, 10.6, -5), at(B, a, 10.6, 5), '#efe4c8');
+    if (o.bolt) { g.fline(at(B, a, 5, -1.4), at(B, a, 12, -1.4), '#8a6040'); g.fix(at(B, a, 12.5, -1.4), '#c7d2cd'); }
+    g.fix(at(B, a, 1, 1.6), m.lo); return at(B, a, 11); },
+  wand(g, B, a, wood, tip = wood) { g.line(at(B, a, -1), at(B, a, 5), wood); g.fix(at(B, a, 0, 0), wood.lo); g.ell(at(B, a, 5.8), .9, .9, tip); g.fix(at(B, a, 5.4, -.5), '#ffffff'); return at(B, a, 6); },
   cutlass(g, B, a, m) { g.line(at(B, a, -1.5), at(B, a, .5), LEATHER); g.shape(B, a, [[.5, -2], [1.5, -2], [1.5, 2], [.5, 2]], PAL.gold); g.shape(B, a, [[1.5, -.8], [9, -1.4], [14, -.4], [15, 1.2], [9, .6], [1.5, .8]], m); return at(B, a, 15, 1); }
 };
 /* a bow held at its grip G, limbs along angle a (up is -90), drawn by the hand at N (string hand) or braced */
@@ -45237,7 +45632,7 @@ const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.strin
 /* how big the thing being made sits on the anvil, bench or table: by what it really is, at a whole-number scale
    (1x = 16 css px, about 28 cm) */
 const pieceScale = id => { const it = D.ITEMS[id]; if (!it) return 1; const s = it.slot;
-  if (s === 'weapon') return /dagger|knife/.test(id) || it.wtype === 'dagger' ? 1 : 2;
+  if (s === 'weapon') return /dagger|knife|wand/.test(id) || it.wtype === 'dagger' || it.wtype === 'wand' ? 1 : 2;
   if (s === 'body' || s === 'legs' || s === 'shield') return 2;
   if (/^plank|^tool_|bow|staff|furn/.test(id)) return 2; return 1; };
 
@@ -54534,9 +54929,12 @@ const RIG = () => Q.workRig && Q.workRig.kit;
 const RW = 112, RH = 72, OX = 40, OY = 40, BODY_FRONT = 18, BODY_BACK = 4;
 const bodyImgs = new Map();
 const imgOf = url => { if (!url) return null; let i = bodyImgs.get(url); if (!i) { i = new Image(); i.src = url; bodyImgs.set(url, i); i.onload = () => { M.dirty = true; wake(); }; } return i.complete && i.naturalWidth ? i : null; };
+/* a bow, a staff and a crossbow take both hands on the stage; a knife thrower or a wand caster keeps the shield up */
+const TWO_HANDS = new Set(['bow', 'staff', 'crossbow']);
+const SHOT = new Set(['bow', 'staff', 'throw', 'crossbow', 'wand']);
 const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[eq.weapon], move = CM.heroMove(eq.weapon);
   const wt = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : 'sword';
-  return { move, wt, col: w ? w.col : null, id: w ? w.id : '', shield: move !== 'bow' && move !== 'staff' && eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null,
+  return { move, wt, col: w ? w.col : null, id: w ? w.id : '', shield: !TWO_HANDS.has(move) && eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null,
     bowLen: w && /long|yew|magic/.test(w.id) ? 30 : 24, orb: w && w.id === 'witch_staff' ? '#b79cff' : '#8fc0ff' }; };
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
@@ -54548,7 +54946,7 @@ const comps = new Map(); let scratch = null;
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
   const q = (v, s) => Math.round(v / s);
-  const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' ? spellCol() : ''].join('|');
+  const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
   const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.detailSpr, ramp = A.ramp, look = lookFor(S().look);
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
@@ -54558,6 +54956,20 @@ const composite = (P, W) => {
     bowDraw(g.front, N, P.a, W.bowLen, wood, drawn ? [P.hx + 1, P.hy] : null);
     if (P.arrow > .5) { const from = drawn ? [P.hx + 1, P.hy] : [N[0] - 6, N[1] - 1], to = drawn ? at(from, 0, 14) : [N[0] + 7, N[1] - 1]; g.front.line(from, to, ramp('#c8a070')); g.front.fix(to, '#c7d2cd'); }
     arm(g.front, 'near', N, look, dy); arm(g.back, 'far', H, look, dy);
+  } else if (W.move === 'crossbow') {
+    /* both hands on it: the trigger hand at the grip behind the body, the near hand under the fore-stock */
+    TOOL.crossbow(g.back, H, P.a, ramp(W.col || '#9b6a3e'), { spanned: P.draw > .5 || P.arrow > .5, bolt: P.arrow > .5 });
+    arm(g.back, 'far', H, look, dy); arm(g.front, 'near', N, look, dy);
+  } else if (W.move === 'throw' || W.move === 'wand') {
+    /* one hand: a knife (until it is thrown) or a wand in the right hand, the shield (if any) on the near arm */
+    if (W.move === 'throw') { if (P.arrow > .5) TOOL.knife(g.back, H, P.a, metal); }
+    else { const tip = TOOL.wand(g.back, H, P.a, ramp(W.col || '#a07a4f'), ramp(spellCol(), { gl: .85 }));
+      if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .6 + P.glow * 1.4; g.front.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.front.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); } }
+    if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0'); for (let d = 8; d <= 56; d += 8) g.back.fix(at(H, P.a - d, 6), d > 32 ? dim.base : col.base); }
+    arm(g.back, 'far', H, look, dy);
+    if (W.shield) { const m = ramp(W.shield, { gl: .7 }), sx = P.nx - 2 + P.shield * 2, sy = P.ny - 6 - P.shield * 2; g.front.poly([[sx, sy], [sx + 4, sy], [sx + 4, sy + 8], [sx + 2, sy + 11], [sx, sy + 8]], m); g.front.fix([sx, sy], m.gl); }
+    if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
+    arm(g.front, 'near', N, look, dy);
   } else if (W.move === 'staff') {
     const B = at(H, P.a, -9), orb = ramp(W.orb, { gl: .85 }); TOOL.staff(g.back, B, P.a, orb);
     const tip = at(B, P.a, 29);
@@ -54574,6 +54986,7 @@ const composite = (P, W) => {
     if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
     arm(g.front, 'near', N, look, dy);
   }
+  if (W.move === 'crossbow' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
   if (W.move === 'staff' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
   if (W.move === 'bow' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.hx - 1, P.hy - 2], 3, 2, ramp(it.col || '#c08a4a')); }
   if (!scratch) { scratch = document.createElement('canvas'); scratch.width = RW * HERO_DETAIL; scratch.height = RH * HERO_DETAIL; }
@@ -54587,7 +55000,8 @@ const composite = (P, W) => {
   if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
 };
 /* where the weapon is in the hero's body coordinates (the arrow's nock, the staff's head) */
-const launchOf = (P, W) => { const K = RIG(); if (!K) return [20, 16]; if (W.move === 'bow') return [P.nx + 2, P.ny - 1]; if (W.move === 'staff') { const B = K.at([P.hx, P.hy], P.a, -9); return K.at(B, P.a, 29); } return [P.hx + 10, P.hy]; };
+const launchOf = (P, W) => { const K = RIG(); if (!K) return [20, 16]; if (W.move === 'bow') return [P.nx + 2, P.ny - 1];
+  if (W.move === 'crossbow') return K.at([P.hx, P.hy], P.a, 11); if (W.move === 'throw') return K.at([P.hx, P.hy], P.a, 3); if (W.move === 'wand') return K.at([P.hx, P.hy], P.a, 6); if (W.move === 'staff') { const B = K.at([P.hx, P.hy], P.a, -9); return K.at(B, P.a, 29); } return [P.hx + 10, P.hy]; };
 
 /* ---------- the fighters ---------- */
 const fighter = role => ({ role, cur: { state: 'idle', t0: pnow(), o: {} }, queue: [], blend: null, frozen: null, key: '', el: null, ready: false, last: null, lastT: 0 });
@@ -54689,7 +55103,7 @@ const layout = () => {
   const Z = Q.zoom || 1, ar = arena.getBoundingClientRect(), k = kOf(arena); if (!ar.width) return;
   if (h.el && h.k !== k) { h.k = k; setVars(h.el, { k }); }
   if (f.el && f.src && f.ready && f.k0 !== k) { f.k0 = k; sizeFoe(f); }
-  const side = el => el && el.closest('.side'), mv = h.move || 'slash', gapH = mv === 'bow' ? T.gap.ranged : mv === 'staff' ? T.gap.magic : T.gap.melee;
+  const side = el => el && el.closest('.side'), mv = h.move || 'slash', gapH = mv === 'bow' || mv === 'throw' || mv === 'crossbow' ? T.gap.ranged : mv === 'staff' || mv === 'wand' ? T.gap.magic : T.gap.melee;
   const L = ar.left / Z, R = ar.right / Z, mid = (L + R) / 2, gap = gapH * k;
   const hs = side(h.el), fs = side(f.el), hb = h.el && h.el.getBoundingClientRect(), fb = f.el && f.ready && f.el.getBoundingClientRect();
   const curX = s => s ? parseFloat(s.style.getPropertyValue('--cm-x')) || 0 : 0;
@@ -54756,6 +55170,12 @@ const drawFx = now => { if (!fx.live || !fx.cv) return; const x = fx.x; x.clearR
     x.globalAlpha = 1;
     if (s.kind === 'arrow') { const ang = Math.atan2(fy1 - fy0 + Math.cos(k * Math.PI) * -6, fx1 - fx0), c = Math.cos(ang), sn = Math.sin(ang);
       for (let i = -6; i <= 1; i++) { x.fillStyle = i >= 0 ? '#d8e0dc' : i <= -5 ? '#e8e0d0' : '#a8784a'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
+    else if (s.kind === 'knife') { /* a thrown knife turning end over end: a two-pixel blade and its handle, the angle stepping each eighth of the flight */
+      const ang = k * Math.PI * 4, c = Math.cos(ang), sn = Math.sin(ang);
+      for (let i = -2; i <= 2; i++) { x.fillStyle = i > 0 ? '#e8eef4' : i === 0 ? '#c8a050' : '#6a4a30'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
+    else if (s.kind === 'quarrel') { /* a crossbow bolt: short, flat and fast, a square head and two vanes */
+      const ang = Math.atan2(fy1 - fy0, fx1 - fx0), c = Math.cos(ang), sn = Math.sin(ang);
+      for (let i = -4; i <= 1; i++) { x.fillStyle = i >= 0 ? '#c7d2cd' : i <= -3 ? '#d8d0c0' : '#8a6040'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
     else if (s.kind === 'stone') { x.fillStyle = '#8a8274'; x.fillRect(Math.round(X) - 1, Math.round(Y) - 1, 2, 2); }
     else { /* a bolt: a bright core in the spell's colour with a short tail */
       const dx = fx1 - fx0, dy = fy1 - fy0, n = Math.hypot(dx, dy) || 1; x.fillStyle = s.col; for (let i = 1; i <= 4; i++) { x.globalAlpha = 1 - i * .2; x.fillRect(Math.round(X - dx / n * i * 1.6) - (i < 3 ? 1 : 0), Math.round(Y - dy / n * i * 1.6) - (i < 3 ? 1 : 0), i < 3 ? 2 : 1, i < 3 ? 2 : 1); }
@@ -54784,13 +55204,14 @@ const heroAttack = (p, t0, w) => {
   const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
   if (!begin(h, 'attack', t0)) return;
   UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
-  if (mv === 'bow' || mv === 'staff') {
-    expect(mv === 'bow' ? 'bow' : 'cast', t0 + H.release * 1000);
+  if (SHOT.has(mv)) {
+    const magic = mv === 'staff' || mv === 'wand';
+    expect(magic ? 'cast' : 'bow', t0 + H.release * 1000);
     later(t0 + H.release * 1000, () => { const P = CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
-      shoot(mv === 'bow' ? 'arrow' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), t0 + H.release * 1000, imp, spellCol()); });
+      shoot(mv === 'bow' ? 'arrow' : mv === 'throw' ? 'knife' : mv === 'crossbow' ? 'quarrel' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), t0 + H.release * 1000, imp, spellCol()); });
   } else { expect(p.hit ? 'hit' : 'miss', imp); quietSfx('swish', t0 + H.strike[0] * 1000); }
   /* the creature answers when the blow arrives: hit, it flinches by the blow's weight; missed, it dodges or blocks */
-  if (p.hit) { later(imp, () => { const c = foeChest(); if (c) burst(...toFx(c[0], c[1]), mv === 'staff' ? [spellCol(), '#ffffff'] : ['#fff2c0', '#f4c060', '#ffffff'], w >= 2 ? 9 : 6, { speed: w >= 2 ? 60 : 44, dir: Math.PI * .15, spread: 2.4 }); });
+  if (p.hit) { later(imp, () => { const c = foeChest(); if (c) burst(...toFx(c[0], c[1]), mv === 'staff' || mv === 'wand' ? [spellCol(), '#ffffff'] : ['#fff2c0', '#f4c060', '#ffffff'], w >= 2 ? 9 : 6, { speed: w >= 2 ? 60 : 44, dir: Math.PI * .15, spread: 2.4 }); });
     schedule(f, 'flinch', imp, { w }); }
   else schedule(f, f.blocker ? 'block' : 'dodge', imp - (f.blocker ? .1 : .14) * 1000);
 };

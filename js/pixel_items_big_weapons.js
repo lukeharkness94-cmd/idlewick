@@ -509,4 +509,6 @@ Object.assign(ART, {
 
 for (const id of Object.keys(ART)) A.ITEM_BIG[id] = ART[id];
 A.ITEM_BIG_weapons = Object.keys(ART);
+/* the painter's kit for the newer weapon kinds (js/pixel_items_big_weapons2.js): the same sweep, layers and materials */
+A.bigWeaponKit = { W, SQ, rp, metal, layers, loose, hsh, glint, shade, at, R, MCOL, M, GOLD, BRASS, DARK, BRONZE_D, ADM_D, VOID_D, LEATHER, LEATHER_D, WRAP, CLOTH_V, CORD, BLUE, BLUE_D, RUNE_G, RUNE_W, VOID_P, WHITE_C, HORN, HAFT, WOODS, ORB, VOID_G, STAR_G, STRING, cyl, tube, seg, woodTone, gem, star, sparkle, px, glyph, leafAt, gripTone, orb, halo, arc };
 })();

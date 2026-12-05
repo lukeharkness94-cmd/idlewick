@@ -126,9 +126,12 @@ const RIG = () => Q.workRig && Q.workRig.kit;
 const RW = 112, RH = 72, OX = 40, OY = 40, BODY_FRONT = 18, BODY_BACK = 4;
 const bodyImgs = new Map();
 const imgOf = url => { if (!url) return null; let i = bodyImgs.get(url); if (!i) { i = new Image(); i.src = url; bodyImgs.set(url, i); i.onload = () => { M.dirty = true; wake(); }; } return i.complete && i.naturalWidth ? i : null; };
+/* a bow, a staff and a crossbow take both hands on the stage; a knife thrower or a wand caster keeps the shield up */
+const TWO_HANDS = new Set(['bow', 'staff', 'crossbow']);
+const SHOT = new Set(['bow', 'staff', 'throw', 'crossbow', 'wand']);
 const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[eq.weapon], move = CM.heroMove(eq.weapon);
   const wt = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : 'sword';
-  return { move, wt, col: w ? w.col : null, id: w ? w.id : '', shield: move !== 'bow' && move !== 'staff' && eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null,
+  return { move, wt, col: w ? w.col : null, id: w ? w.id : '', shield: !TWO_HANDS.has(move) && eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null,
     bowLen: w && /long|yew|magic/.test(w.id) ? 30 : 24, orb: w && w.id === 'witch_staff' ? '#b79cff' : '#8fc0ff' }; };
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
@@ -140,7 +143,7 @@ const comps = new Map(); let scratch = null;
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
   const q = (v, s) => Math.round(v / s);
-  const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' ? spellCol() : ''].join('|');
+  const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
   const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.detailSpr, ramp = A.ramp, look = lookFor(S().look);
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
@@ -150,6 +153,20 @@ const composite = (P, W) => {
     bowDraw(g.front, N, P.a, W.bowLen, wood, drawn ? [P.hx + 1, P.hy] : null);
     if (P.arrow > .5) { const from = drawn ? [P.hx + 1, P.hy] : [N[0] - 6, N[1] - 1], to = drawn ? at(from, 0, 14) : [N[0] + 7, N[1] - 1]; g.front.line(from, to, ramp('#c8a070')); g.front.fix(to, '#c7d2cd'); }
     arm(g.front, 'near', N, look, dy); arm(g.back, 'far', H, look, dy);
+  } else if (W.move === 'crossbow') {
+    /* both hands on it: the trigger hand at the grip behind the body, the near hand under the fore-stock */
+    TOOL.crossbow(g.back, H, P.a, ramp(W.col || '#9b6a3e'), { spanned: P.draw > .5 || P.arrow > .5, bolt: P.arrow > .5 });
+    arm(g.back, 'far', H, look, dy); arm(g.front, 'near', N, look, dy);
+  } else if (W.move === 'throw' || W.move === 'wand') {
+    /* one hand: a knife (until it is thrown) or a wand in the right hand, the shield (if any) on the near arm */
+    if (W.move === 'throw') { if (P.arrow > .5) TOOL.knife(g.back, H, P.a, metal); }
+    else { const tip = TOOL.wand(g.back, H, P.a, ramp(W.col || '#a07a4f'), ramp(spellCol(), { gl: .85 }));
+      if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .6 + P.glow * 1.4; g.front.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.front.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); } }
+    if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0'); for (let d = 8; d <= 56; d += 8) g.back.fix(at(H, P.a - d, 6), d > 32 ? dim.base : col.base); }
+    arm(g.back, 'far', H, look, dy);
+    if (W.shield) { const m = ramp(W.shield, { gl: .7 }), sx = P.nx - 2 + P.shield * 2, sy = P.ny - 6 - P.shield * 2; g.front.poly([[sx, sy], [sx + 4, sy], [sx + 4, sy + 8], [sx + 2, sy + 11], [sx, sy + 8]], m); g.front.fix([sx, sy], m.gl); }
+    if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
+    arm(g.front, 'near', N, look, dy);
   } else if (W.move === 'staff') {
     const B = at(H, P.a, -9), orb = ramp(W.orb, { gl: .85 }); TOOL.staff(g.back, B, P.a, orb);
     const tip = at(B, P.a, 29);
@@ -166,6 +183,7 @@ const composite = (P, W) => {
     if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
     arm(g.front, 'near', N, look, dy);
   }
+  if (W.move === 'crossbow' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
   if (W.move === 'staff' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
   if (W.move === 'bow' && P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.hx - 1, P.hy - 2], 3, 2, ramp(it.col || '#c08a4a')); }
   if (!scratch) { scratch = document.createElement('canvas'); scratch.width = RW * HERO_DETAIL; scratch.height = RH * HERO_DETAIL; }
@@ -179,7 +197,8 @@ const composite = (P, W) => {
   if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
 };
 /* where the weapon is in the hero's body coordinates (the arrow's nock, the staff's head) */
-const launchOf = (P, W) => { const K = RIG(); if (!K) return [20, 16]; if (W.move === 'bow') return [P.nx + 2, P.ny - 1]; if (W.move === 'staff') { const B = K.at([P.hx, P.hy], P.a, -9); return K.at(B, P.a, 29); } return [P.hx + 10, P.hy]; };
+const launchOf = (P, W) => { const K = RIG(); if (!K) return [20, 16]; if (W.move === 'bow') return [P.nx + 2, P.ny - 1];
+  if (W.move === 'crossbow') return K.at([P.hx, P.hy], P.a, 11); if (W.move === 'throw') return K.at([P.hx, P.hy], P.a, 3); if (W.move === 'wand') return K.at([P.hx, P.hy], P.a, 6); if (W.move === 'staff') { const B = K.at([P.hx, P.hy], P.a, -9); return K.at(B, P.a, 29); } return [P.hx + 10, P.hy]; };
 
 /* ---------- the fighters ---------- */
 const fighter = role => ({ role, cur: { state: 'idle', t0: pnow(), o: {} }, queue: [], blend: null, frozen: null, key: '', el: null, ready: false, last: null, lastT: 0 });
@@ -281,7 +300,7 @@ const layout = () => {
   const Z = Q.zoom || 1, ar = arena.getBoundingClientRect(), k = kOf(arena); if (!ar.width) return;
   if (h.el && h.k !== k) { h.k = k; setVars(h.el, { k }); }
   if (f.el && f.src && f.ready && f.k0 !== k) { f.k0 = k; sizeFoe(f); }
-  const side = el => el && el.closest('.side'), mv = h.move || 'slash', gapH = mv === 'bow' ? T.gap.ranged : mv === 'staff' ? T.gap.magic : T.gap.melee;
+  const side = el => el && el.closest('.side'), mv = h.move || 'slash', gapH = mv === 'bow' || mv === 'throw' || mv === 'crossbow' ? T.gap.ranged : mv === 'staff' || mv === 'wand' ? T.gap.magic : T.gap.melee;
   const L = ar.left / Z, R = ar.right / Z, mid = (L + R) / 2, gap = gapH * k;
   const hs = side(h.el), fs = side(f.el), hb = h.el && h.el.getBoundingClientRect(), fb = f.el && f.ready && f.el.getBoundingClientRect();
   const curX = s => s ? parseFloat(s.style.getPropertyValue('--cm-x')) || 0 : 0;
@@ -348,6 +367,12 @@ const drawFx = now => { if (!fx.live || !fx.cv) return; const x = fx.x; x.clearR
     x.globalAlpha = 1;
     if (s.kind === 'arrow') { const ang = Math.atan2(fy1 - fy0 + Math.cos(k * Math.PI) * -6, fx1 - fx0), c = Math.cos(ang), sn = Math.sin(ang);
       for (let i = -6; i <= 1; i++) { x.fillStyle = i >= 0 ? '#d8e0dc' : i <= -5 ? '#e8e0d0' : '#a8784a'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
+    else if (s.kind === 'knife') { /* a thrown knife turning end over end: a two-pixel blade and its handle, the angle stepping each eighth of the flight */
+      const ang = k * Math.PI * 4, c = Math.cos(ang), sn = Math.sin(ang);
+      for (let i = -2; i <= 2; i++) { x.fillStyle = i > 0 ? '#e8eef4' : i === 0 ? '#c8a050' : '#6a4a30'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
+    else if (s.kind === 'quarrel') { /* a crossbow bolt: short, flat and fast, a square head and two vanes */
+      const ang = Math.atan2(fy1 - fy0, fx1 - fx0), c = Math.cos(ang), sn = Math.sin(ang);
+      for (let i = -4; i <= 1; i++) { x.fillStyle = i >= 0 ? '#c7d2cd' : i <= -3 ? '#d8d0c0' : '#8a6040'; x.fillRect(Math.round(X + c * i), Math.round(Y + sn * i), 1, 1); } }
     else if (s.kind === 'stone') { x.fillStyle = '#8a8274'; x.fillRect(Math.round(X) - 1, Math.round(Y) - 1, 2, 2); }
     else { /* a bolt: a bright core in the spell's colour with a short tail */
       const dx = fx1 - fx0, dy = fy1 - fy0, n = Math.hypot(dx, dy) || 1; x.fillStyle = s.col; for (let i = 1; i <= 4; i++) { x.globalAlpha = 1 - i * .2; x.fillRect(Math.round(X - dx / n * i * 1.6) - (i < 3 ? 1 : 0), Math.round(Y - dy / n * i * 1.6) - (i < 3 ? 1 : 0), i < 3 ? 2 : 1, i < 3 ? 2 : 1); }
@@ -376,13 +401,14 @@ const heroAttack = (p, t0, w) => {
   const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
   if (!begin(h, 'attack', t0)) return;
   UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
-  if (mv === 'bow' || mv === 'staff') {
-    expect(mv === 'bow' ? 'bow' : 'cast', t0 + H.release * 1000);
+  if (SHOT.has(mv)) {
+    const magic = mv === 'staff' || mv === 'wand';
+    expect(magic ? 'cast' : 'bow', t0 + H.release * 1000);
     later(t0 + H.release * 1000, () => { const P = CM.heroPose(mv, 'attack', H.release), lp = launchOf(P, h.W), a = heroPoint(lp[0], lp[1]), b = foeChest(); if (!a || !b || !fx.cv) return;
-      shoot(mv === 'bow' ? 'arrow' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), t0 + H.release * 1000, imp, spellCol()); });
+      shoot(mv === 'bow' ? 'arrow' : mv === 'throw' ? 'knife' : mv === 'crossbow' ? 'quarrel' : 'bolt', toFx(a[0], a[1]), toFx(b[0] + (p.hit ? 0 : -14), b[1] + (p.hit ? 0 : -8)), t0 + H.release * 1000, imp, spellCol()); });
   } else { expect(p.hit ? 'hit' : 'miss', imp); quietSfx('swish', t0 + H.strike[0] * 1000); }
   /* the creature answers when the blow arrives: hit, it flinches by the blow's weight; missed, it dodges or blocks */
-  if (p.hit) { later(imp, () => { const c = foeChest(); if (c) burst(...toFx(c[0], c[1]), mv === 'staff' ? [spellCol(), '#ffffff'] : ['#fff2c0', '#f4c060', '#ffffff'], w >= 2 ? 9 : 6, { speed: w >= 2 ? 60 : 44, dir: Math.PI * .15, spread: 2.4 }); });
+  if (p.hit) { later(imp, () => { const c = foeChest(); if (c) burst(...toFx(c[0], c[1]), mv === 'staff' || mv === 'wand' ? [spellCol(), '#ffffff'] : ['#fff2c0', '#f4c060', '#ffffff'], w >= 2 ? 9 : 6, { speed: w >= 2 ? 60 : 44, dir: Math.PI * .15, spread: 2.4 }); });
     schedule(f, 'flinch', imp, { w }); }
   else schedule(f, f.blocker ? 'block' : 'dodge', imp - (f.blocker ? .1 : .14) * 1000);
 };

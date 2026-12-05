@@ -563,7 +563,10 @@ dated line to the history file.
 - **Attack and the three weapon kinds** (owner, 4 Dec 2026: "Attack should be your base hit number ... all weapons
   should have the same level of attack really - they're just visual differences"): **Attack** is the hero's base hit,
   1 at the start and +1 a level (`DQ.attackLvl`, `S.atkXp`), raised by all weapon and spell damage; gear adds to it
-  (a +2 weapon hits for Attack + 2). Melee weapons clobber, ranged weapons shoot, staves fire a bolt: one speed, one
+  (a +2 weapon hits for Attack + 2). Each style has its kinds (owner, 5 Dec 2026): Melee the sword, dagger and
+  warhammer, Ranged the bow, crossbow and throwing knives, Magic the staff and wand (`js/weapon_kinds.js`; knives are
+  smithed on their metal's ladder, crossbows and wands crafted on ladders of their own, each the same stat line and wear
+  level as the bow or staff of its tier; knives take no arrows). Melee weapons clobber, ranged weapons shoot or are thrown, staves and wands fire a bolt: one speed, one
   hit and one accuracy for a tier whatever the kind (`D.unifyGear`, `D.weaponHit`, `D.weaponAcc`; PARITY sim). Melee,
   Ranged and Magic still level from their own use and open their weapon tiers, abilities, techniques and books; a
   lagging one learns 3× faster (`DQ.catchUp`). Arrows are a bonus to each shot, never needed; a staff needs no runes.
@@ -919,5 +922,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `decor`, `legend-list`, `kills-bell`. HANDOFF.md has the
+`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `decor`, `legend-list`, `kills-bell`, `weapon-kinds`. HANDOFF.md has the
 full list.

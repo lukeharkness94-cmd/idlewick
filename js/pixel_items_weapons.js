@@ -492,4 +492,6 @@ const base = A.itemSprite;
 A.itemSprite = id => { const f = DRAW[id]; if (!f || !D.ITEMS[id]) return base(id); const s = Spr(16, 16); f(s); return s; };
 A.itemUrl = id => A.url('item:' + id, () => A.itemSprite(id));
 A.weaponArt = DRAW;
+/* the painter's kit for the newer weapon kinds (js/pixel_items_weapons2.js), so they share these materials and helpers */
+A.weaponKit16 = { T, span, LIT, band, fill, cross, grip, glint, shade, gem1, gem, star, ball, orb, M, MCOL, GOLD, BRASS, DARK, BRONZE_D, LEATHER, LEATHER_D, WRAP, CLOTH_V, CORD, WOODS, VOID_G, STAR_G, ORB, STRING, rp, metal, haft, STAFF };
 })();

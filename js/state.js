@@ -495,9 +495,11 @@ DQ.bonus = () => {
   const out = { atk: 0, str: 0, def: 0, rng: 0, rngStr: 0, mag: 0 };
   const add = id => { const b = D.ITEMS[id] && D.ITEMS[id].b; if (b) for (const k in b) out[k] += b[k]; };
   Object.entries(DQ.S.equip).forEach(([slot, id]) => { if (slot !== 'ammo') add(id); });
-  if (DQ.S.ammo.id && DQ.S.ammo.n > 0) add(DQ.S.ammo.id);
+  /* throwing knives come back to you and take no arrows (js/weapon_kinds.js): a loaded quiver adds nothing to a throw */
+  if (DQ.S.ammo.id && DQ.S.ammo.n > 0 && !DQ.throwsKnives()) add(DQ.S.ammo.id);
   return out;
 };
+DQ.throwsKnives = () => { const w = D.ITEMS[DQ.S.equip.weapon]; return !!(w && w.wtype === 'knives'); };
 DQ.weaponStyle = () => { const w = D.ITEMS[DQ.S.equip.weapon]; return (w && w.style) || 'melee'; };
 
 /* ---------- Tools and perks ---------- */

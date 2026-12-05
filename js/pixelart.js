@@ -261,6 +261,10 @@ function hero(o = {}) {
     else if (t === 'hammer') { s.line(hx + 2, hy + 2, hx + 2, hy - 9, R.wood); s.rect(hx, hy - 13, 6, 4, m); s.tone(hx, hy - 13, m, 4); }
     else if (t === 'axe') { s.line(hx + 1, hy + 1, hx + 4, hy - 8, R.wood); s.poly([[hx + 3, hy - 10], [hx + 7, hy - 10], [hx + 7, hy - 5], [hx + 4, hy - 6]], m); }
     else if (t === 'bow') { const w = ramp(wpn.col); for (let y = -7; y <= 7; y++) { s.dot(19 + Math.round(2 - (y * y) / 25), 18 + y, w); s.dot(20 + Math.round(2 - (y * y) / 25), 18 + y, w); } s.line(19, 11, 19, 25, null, '#efe4c8'); }
+    /* the newer kinds (5 Dec 2026): two throwing knives fanned in the fist, a crossbow held level, a wand pointed up */
+    else if (t === 'knives') { for (let i = 2; i <= 5; i++) { s.tone(hx + 2, hy - i, m, i === 5 ? 4 : 3); s.tone(hx + 2 + i - 1, hy - i, m, i === 5 ? 4 : 2); } s.rect(hx + 1, hy - 1, 4, 1, R.leather); }
+    else if (t === 'crossbow') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)); s.rect(hx - 2, hy - 2, 8, 2, w); s.tone(hx - 2, hy - 2, w, 4); s.line(hx + 6, hy - 6, hx + 6, hy + 2, R.iron || m); s.line(hx + 5, hy - 6, hx + 2, hy - 3, null, '#efe4c8'); s.line(hx + 5, hy + 2, hx + 2, hy - 1, null, '#efe4c8'); s.rect(hx, hy, 1, 2, w); }
+    else if (t === 'wand') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)); s.line(hx + 2, hy + 1, hx + 2, hy - 7, w); s.fix(hx + 2, hy - 8, mix(wpn.orb || '#8fc0ff', '#ffffff', .4)); s.fix(hx + 2, hy - 9, '#ffffff'); }
     else if (t === 'staff') { const w = ramp(mix(wpn.col, '#6a4a2a', .3)); s.line(hx + 2, hy + 6, hx + 2, hy - 13, w); s.line(hx + 3, hy + 6, hx + 3, hy - 13, w); s.ell(hx + 2.5, hy - 15, 2, 2, ramp(wpn.orb || '#8fc0ff', { gl: .85 })); s.fix(hx + 2, hy - 16, '#ffffff'); }
   }
   /* the free (left) hand: at the brow, with a bead of sweat flicked off, or holding the belt pouch open */
@@ -292,6 +296,9 @@ function heroSide(o = {}) {
   /* what the walker carries slung across the back: the weapon they set out with */
   if (wk >= 0 && o.sling) { const t = o.sling.type, col = o.sling.col || '#9a9aa4';
     if (t === 'bow') { const w = ramp(mix(col, '#6a4a2a', .35)); s.line(9, Y(9), 6, Y(13), w); s.line(6, Y(13), 5, 21, w); s.line(5, 21, 6, 25, w); s.line(6, 25, 9, 27, w); s.line(9, Y(9), 9, 27, null, '#e8dcc0'); }
+    else if (t === 'crossbow') { const w = ramp(mix(col, '#6a4a2a', .35)); s.line(10, Y(10), 5, 23, w); s.line(5, Y(10), 11, Y(13), R.iron || w); }
+    else if (t === 'knives') { const m = metal(col); for (const y of [16, 18, 20]) { s.fix(7, Y(y), m.base); s.fix(8, Y(y), R.leather.base); } }
+    else if (t === 'wand') { const w = ramp(mix(col, '#6a4a2a', .3)); s.line(7, 19, 9, 24, w); }
     else if (t === 'staff') { const w = ramp(mix(col, '#6a4a2a', .3)); s.line(11, Y(4), 5, 27, w); s.ell(11.5, Y(3), 1.6, 1.6, ramp(o.sling.orb || '#8fc0ff', { gl: .85 })); }
     else { const m = metal(col); s.line(10, Y(10), 5, 24, m); s.line(9, Y(9), 12, Y(11), null, '#c8a050'); s.line(11, Y(8), 10, Y(9), null, '#5a3e26'); } }
   /* cape first, hanging behind the back */

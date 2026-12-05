@@ -96,6 +96,17 @@ const TOOL = {
   sword(g, B, a, m) { g.line(at(B, a, -1.5), at(B, a, .5), LEATHER); g.shape(B, a, [[.5, -2], [1.5, -2], [1.5, 2], [.5, 2]], PAL.gold); g.shape(B, a, [[1.5, -.8], [15, -.8], [16.5, 0], [15, .8], [1.5, .8]], m); g.fline(at(B, a, 3), at(B, a, 14), m.gl); return at(B, a, 16.5); },
   dagger(g, B, a, m) { g.line(at(B, a, -1), at(B, a, .5), LEATHER); g.shape(B, a, [[.5, -1.5], [1.5, -1.5], [1.5, 1.5], [.5, 1.5]], PAL.gold); g.shape(B, a, [[1.5, -.7], [6.5, -.6], [7.5, 0], [6.5, .6], [1.5, .7]], m); return at(B, a, 7.5); },
   warhammer(g, B, a, m) { g.haft(B, a, 11); g.shape(B, a, [[9.5, -2], [12.5, -2], [12.5, 2.5], [9.5, 2.5]], m); return at(B, a, 11, 2.6); },
+  /* the newer weapon kinds (5 Dec 2026, js/weapon_kinds.js): a throwing knife (about 25 cm), a crossbow held at the
+     grip (a 75 cm stock, the steel prod seen end-on at its nose, the string spanned back to the nut, a bolt on the rail)
+     and a wand (30 cm, its stone at the tip) */
+  knife(g, B, a, m) { g.line(at(B, a, -1.2), at(B, a, .4), LEATHER); g.shape(B, a, [[.4, -.7], [3.8, -.5], [5, 0], [3.8, .5], [.4, .7]], m); g.fix(at(B, a, 2.2, -.3), m.gl); return at(B, a, 5); },
+  crossbow(g, B, a, wood, o = {}) { const m = IRON;
+    g.shape(B, a, [[-5, -1], [11, -.8], [11, .8], [1.5, 1], [.5, 3], [-1, 3], [-1.5, 1], [-5, 2]], wood);
+    for (let v = -5; v <= 5; v++) g.fix(at(B, a, 10 + .12 * (25 - v * v) / 5, v), Math.abs(v) > 3 ? m.lo : m.base);
+    if (o.spanned) { g.fline(at(B, a, 10, -5), at(B, a, 5, -.9), '#efe4c8'); g.fline(at(B, a, 10, 5), at(B, a, 5, .9), '#efe4c8'); } else g.fline(at(B, a, 10.6, -5), at(B, a, 10.6, 5), '#efe4c8');
+    if (o.bolt) { g.fline(at(B, a, 5, -1.4), at(B, a, 12, -1.4), '#8a6040'); g.fix(at(B, a, 12.5, -1.4), '#c7d2cd'); }
+    g.fix(at(B, a, 1, 1.6), m.lo); return at(B, a, 11); },
+  wand(g, B, a, wood, tip = wood) { g.line(at(B, a, -1), at(B, a, 5), wood); g.fix(at(B, a, 0, 0), wood.lo); g.ell(at(B, a, 5.8), .9, .9, tip); g.fix(at(B, a, 5.4, -.5), '#ffffff'); return at(B, a, 6); },
   cutlass(g, B, a, m) { g.line(at(B, a, -1.5), at(B, a, .5), LEATHER); g.shape(B, a, [[.5, -2], [1.5, -2], [1.5, 2], [.5, 2]], PAL.gold); g.shape(B, a, [[1.5, -.8], [9, -1.4], [14, -.4], [15, 1.2], [9, .6], [1.5, .8]], m); return at(B, a, 15, 1); }
 };
 /* a bow held at its grip G, limbs along angle a (up is -90), drawn by the hand at N (string hand) or braced */
@@ -418,7 +429,7 @@ const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.strin
 /* how big the thing being made sits on the anvil, bench or table: by what it really is, at a whole-number scale
    (1x = 16 css px, about 28 cm) */
 const pieceScale = id => { const it = D.ITEMS[id]; if (!it) return 1; const s = it.slot;
-  if (s === 'weapon') return /dagger|knife/.test(id) || it.wtype === 'dagger' ? 1 : 2;
+  if (s === 'weapon') return /dagger|knife|wand/.test(id) || it.wtype === 'dagger' || it.wtype === 'wand' ? 1 : 2;
   if (s === 'body' || s === 'legs' || s === 'shield') return 2;
   if (/^plank|^tool_|bow|staff|furn/.test(id)) return 2; return 1; };
 

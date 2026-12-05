@@ -17,13 +17,19 @@ D.WTYPES = {
   hammer: { name: 'Warhammer', speed: 2000, acc: 1, dmg: 1, dtype: 'crush', note: 'A crushing blow' },
   bow: { name: 'Bow', speed: 2000, acc: 1, dmg: 1, dtype: 'pierce', note: 'Shoots from a distance; arrows add to each shot' },
   staff: { name: 'Staff', speed: 2000, acc: 1, dmg: 1, dtype: 'bolt', note: 'Fires a bolt of magic' },
+  /* three more kinds (owner, 5 Dec 2026; js/weapon_kinds.js): the same hit and pace as the rest of their tier */
+  knives: { name: 'Throwing knife', plural: 'Throwing knives', speed: 2000, acc: 1, dmg: 1, dtype: 'stab', note: 'Thrown from a distance; needs no arrows' },
+  crossbow: { name: 'Crossbow', speed: 2000, acc: 1, dmg: 1, dtype: 'pierce', note: 'Shoots a bolt from a distance; arrows add to each shot' },
+  wand: { name: 'Wand', speed: 2000, acc: 1, dmg: 1, dtype: 'bolt', note: 'Flicks a bolt of magic' },
 };
+/* what kind of weapon an item is: its own kind where it has one of the new kinds, else a bow for ranged, a staff for
+   magic and the melee weapon's type (named staves and bows carry no kind of their own) */
+D.NEW_WKINDS = ['knives', 'crossbow', 'wand'];
+D.weaponKindOf = w => !w ? 'sword' : D.NEW_WKINDS.includes(w.wtype) ? w.wtype : w.style === 'ranged' ? 'bow' : w.style === 'magic' ? 'staff' : w.wtype || 'sword';
 D.SPELL_EL = { spark: 'storm', frost: 'frost', fire: 'fire', storm: 'storm', aether: 'aether' };
 D.weaponType = () => {
   const w = D.ITEMS[DQ.S.equip.weapon];
-  if (!w) return 'sword';
-  if (w.style === 'ranged') return 'bow'; if (w.style === 'magic') return 'staff';
-  return w.wtype || 'sword';
+  return D.weaponKindOf(w);
 };
 
 /* ---------- Weaknesses (x1.5 damage) and resistances (x0.5) ---------- */

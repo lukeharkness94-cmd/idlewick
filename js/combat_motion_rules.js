@@ -109,6 +109,11 @@ const T = {
     crush: { windup: [0, .30], strike: [.30, .48], follow: [.48, .62], recover: [.62, .98], impact: .48, step: [.06, .40], back: [.62, .98], swish: .32 },
     bow:   { windup: [0, .30], strike: [.30, .42], follow: [.42, .56], recover: [.56, .88], release: .42, flight: 260, impactMin: .53 },
     staff: { windup: [0, .20], strike: [.20, .36], follow: [.36, .56], recover: [.56, .88], release: .36, flight: 200, impactMin: .46 },
+    /* the three newer kinds (5 Dec 2026, js/weapon_kinds.js) keep the bow's and the staff's phases exactly: a throw and a
+       crossbow shot loose when an arrow would, a wand flicks when a staff releases, so no blow lands at a new time */
+    throw:    { windup: [0, .30], strike: [.30, .42], follow: [.42, .56], recover: [.56, .88], release: .42, flight: 260, impactMin: .53 },
+    crossbow: { windup: [0, .30], strike: [.30, .42], follow: [.42, .56], recover: [.56, .88], release: .42, flight: 260, impactMin: .53 },
+    wand:     { windup: [0, .20], strike: [.20, .36], follow: [.36, .56], recover: [.56, .88], release: .36, flight: 200, impactMin: .46 },
     /* reactions: from the creature's blow landing (flinch, stagger) or before it (dodge, block start this early) */
     flinch: .34, stagger: .66, dodgeLead: .18, dodge: .52, blockLead: .16, block: .50,
     eat: { total: .80, mouth: .28, bite: .34, lower: .62, sparkle: [.34, .95] },
@@ -277,9 +282,12 @@ const stateLen = (arch, state, tier = 'normal') => { const tm = timesOf(arch, ti
     dodge: tm.dodge, block: tm.block, telegraph: tm.telegraph, death: tm.death, dead: 0 }[state] ?? 0; };
 
 /* ---------- the hero ---------- */
-/* the way the hero fights from what they hold: slash (swords, cutlasses), stab (daggers), crush (warhammers), bow, staff */
+/* the way the hero fights from what they hold: slash (swords, cutlasses), stab (daggers), crush (warhammers), bow, staff,
+   and the newer kinds: throw (throwing knives), crossbow, wand */
+const KIND_MOVE = { knives: 'throw', crossbow: 'crossbow', wand: 'wand' };
+const SHOOTS = new Set(['bow', 'staff', 'throw', 'crossbow', 'wand']);
 const heroMove = (weapon, data = D) => { const it = weapon && data.ITEMS && data.ITEMS[weapon];
-  if (!it) return 'slash'; if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff';
+  if (!it) return 'slash'; if (KIND_MOVE[it.wtype]) return KIND_MOVE[it.wtype]; if (it.style === 'ranged') return 'bow'; if (it.style === 'magic') return 'staff';
   const t = it.wtype || (/dagger/.test(weapon) ? 'dagger' : /hammer/.test(weapon) ? 'hammer' : 'sword'); return t === 'dagger' ? 'stab' : t === 'hammer' ? 'crush' : 'slash'; };
 /* hero poses in the work rig's body coordinates (24 x 32 profile, facing right): hx, hy the weapon hand, a the weapon's
    angle (deg, 0 points ahead, -90 straight up), nx, ny the near hand, x the root (hero px forward), lean (px at the head),
@@ -297,7 +305,9 @@ const hkeyed = (keys, k, base) => {
 /* the guard each way of fighting stands in */
 const READY = {
   slash: { hx: 16, hy: 19, a: -58, nx: 14, ny: 20 }, stab: { hx: 17, hy: 20, a: -12, nx: 14, ny: 19 }, crush: { hx: 15, hy: 20, a: -78, nx: 14, ny: 21 },
-  bow: { hx: 14, hy: 21, a: -70, nx: 17, ny: 21 }, staff: { hx: 19, hy: 20, a: -84, nx: 14, ny: 20 }
+  bow: { hx: 14, hy: 21, a: -70, nx: 17, ny: 21 }, staff: { hx: 19, hy: 20, a: -84, nx: 14, ny: 20 },
+  /* a knife low in the throwing hand; the crossbow at the hip, loaded; the wand pointed down and ahead */
+  throw: { hx: 17, hy: 20, a: -35, nx: 14, ny: 20, arrow: 1 }, crossbow: { hx: 14, hy: 20, a: -18, nx: 19, ny: 20, arrow: 1 }, wand: { hx: 18, hy: 20, a: -28, nx: 14, ny: 20 }
 };
 /* seconds -> fraction keys: the timings table above decides where each key falls */
 const heroAttackKeys = (move, R, L) => { const H = T.hero[move], f = s => s;
@@ -309,6 +319,29 @@ const heroAttackKeys = (move, R, L) => { const H = T.hero[move], f = s => s;
     [H.follow[1], { hx: 5, hy: 16, nx: 21, ny: 15, a: -88, lean: -.5 }, 'out'],
     [H.recover[1], { ...R, draw: 0, arrow: 0, lean: 0 }, 'io']
   ];
+  /* a throw: the knife comes back over the shoulder as the free hand points the way, then the arm whips through and
+     lets go at the release; the hand follows through low and takes the next knife from the belt */
+  if (move === 'throw') return [
+    [0, {}], [H.windup[1], { hx: 9, hy: 10, a: -150, nx: 19, ny: 16, lean: -1.4, arrow: 1 }, 'out'],
+    [H.release - .001, { hx: 13, hy: 9, a: -105, lean: -.6 }, 'in'],
+    [H.release, { hx: 22, hy: 15, a: -8, nx: 16, ny: 19, lean: 1.8, arrow: 0, smear: 1 }, 'step'],
+    [H.follow[1], { hx: 21, hy: 20, a: 30, lean: 1.2, smear: 0 }, 'out'],
+    [H.recover[1] - .12, { hx: 16, hy: 21, a: -20, lean: .2, arrow: 1 }, 'io'],
+    [H.recover[1], { ...R, lean: 0 }, 'io']
+  ];
+  /* a crossbow: brought up to the shoulder and levelled, a breath to aim along the stock, the trigger squeezed at the
+     release (the stock kicks up a little), lowered and spanned again with a fresh bolt */
+  if (move === 'crossbow') return [
+    [0, {}], [.12, { hx: 14, hy: 16, nx: 19, ny: 16, a: -6 }, 'out'],
+    [H.windup[1], { hx: 13, hy: 13, nx: 19, ny: 13, a: 0, lean: -.4, draw: 1 }, 'io'],
+    [H.release - .001, {}, 'hold'],
+    [H.release, { hx: 12, hy: 12, nx: 18, ny: 12, a: -9, lean: -1.2, arrow: 0, draw: 0 }, 'step'],
+    [H.follow[1], { hx: 13, hy: 13, nx: 19, ny: 13, a: -3, lean: -.5 }, 'out'],
+    [H.recover[1] - .1, { hx: 14, hy: 19, nx: 18, ny: 19, a: -20, lean: 0 }, 'io'],
+    [H.recover[1], { ...R, arrow: 1, lean: 0 }, 'io']
+  ];
+  /* a wand: raised and held while the light gathers at its tip, then flicked down at the creature as the bolt leaves */
+  if (move === 'wand') return [[0, {}], [H.windup[1], { hx: 14, hy: 12, a: -118, nx: 15, ny: 18, glow: .35, lean: -1 }, 'out'], [H.strike[1], { hx: 15, hy: 11, a: -124, glow: 1, lean: -1.2, y: .5 }, 'io'], [H.strike[1] + .06, { hx: 22, hy: 15, a: -12, glow: 0, lean: 1.5, x: 1, y: 0, smear: 1 }, 'out'], [H.follow[1], { hx: 21, hy: 17, a: -18, lean: .8, smear: 0 }, 'io'], [H.recover[1], {}, 'io']];
   if (move === 'staff') return [[0, {}], [H.windup[1], { hx: 15, hy: 13, a: -100, nx: 16, ny: 16, glow: .35, lean: -1 }, 'out'], [H.strike[1], { hx: 17, hy: 12, a: -105, glow: 1, lean: -1.4, y: .5 }, 'io'], [H.strike[1] + .06, { hx: 21, hy: 17, a: -62, nx: 20, ny: 17, glow: 0, lean: 1.6, x: 1.5, y: 0 }, 'out'], [H.follow[1], { hx: 20, hy: 18, a: -66, lean: 1 }, 'io'], [H.recover[1], {}, 'io']];
   if (move === 'stab') return [[0, {}], [H.windup[1], { hx: 11, hy: 19, a: -6, nx: 15, ny: 18, lean: -1.4, x: L * .45, step: 1 }, 'out'], [H.strike[1], { hx: 22, hy: 18, a: 0, nx: 13, ny: 20, lean: 2.4, x: L, step: 2, smear: 1 }, 'in'], [H.follow[1], { hx: 21, hy: 18.5, a: 2, smear: 0 }, 'hold'], [H.recover[1] - .14, { hx: 18, hy: 19, a: -8, lean: .4, x: L * .3, step: 3 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
   if (move === 'crush') return [[0, {}], [H.windup[1], { hx: 11, hy: 7, a: -118, nx: 12, ny: 9, lean: -2.2, x: L * .5, step: 1 }, 'out'], [H.strike[1], { hx: 19, hy: 21, a: 28, nx: 18, ny: 20, lean: 3.4, x: L, step: 2, smear: 1, crouch: 1 }, 'in3'], [H.follow[1], { hx: 19, hy: 21, a: 30, lean: 3, smear: 0 }, 'hold'], [H.recover[1] - .16, { hx: 16, hy: 20, a: -40, lean: .6, x: L * .3, step: 3, crouch: 0 }, 'io'], [H.recover[1], { x: 0, step: -1 }, 'out']];
@@ -348,13 +381,13 @@ const heroPose = (move, state, t, o = {}) => {
 const HERO_STILL = { idle: 0, track: 0, approach: 1, windup: .2, attack: null, recover: null, flinch: .2, stagger: .2, dodge: .3, block: .5, eat: .34, victory: .5, defeat: 1, retreat: 1 };
 /* the moment a still pose shows: for an attack, the blow at the instant it lands (or the arrow loosed) */
 const heroStill = (move, state, o = {}) => { const H = T.hero;
-  if (state === 'windup' || state === 'attack' || state === 'recover') return move === 'bow' ? H.bow.strike[1] - .002 : move === 'staff' ? H.staff.strike[1] : H[move].impact;
+  if (state === 'windup' || state === 'attack' || state === 'recover') return move === 'bow' || move === 'throw' || move === 'crossbow' ? H[move].strike[1] - .002 : move === 'staff' || move === 'wand' ? H[move].strike[1] : H[move].impact;
   if (state === 'flinch') return H.flinch * .2; if (state === 'stagger') return H.stagger * .2; if (state === 'dodge') return H.dodge * .3; if (state === 'block') return H.block * .5;
   if (state === 'eat') return H.eat.bite; if (state === 'victory') return H.victory; if (state === 'defeat') return H.defeat; if (state === 'retreat') return H.retreat; if (state === 'approach') return H.approach;
   return 0; };
 /* when the hero's blow lands, from the engine's strike (s); arrows and spells: release + the flight across `dist` hero px */
 const heroImpact = (move, dist = 30) => { const H = T.hero[move];
-  if (move === 'bow' || move === 'staff') return +Math.max(H.impactMin, H.release + dist / H.flight).toFixed(3);
+  if (SHOOTS.has(move)) return +Math.max(H.impactMin, H.release + dist / H.flight).toFixed(3);
   return H.impact; };
 
 /* ---------- events into actions ---------- */
