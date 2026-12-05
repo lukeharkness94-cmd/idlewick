@@ -51,8 +51,9 @@ const loadSrc = url => { let s = srcs.get(url); if (s) return s; s = { url, read
 /* the stage's creature drawing: a boss's 64 x 64 side view where it has one, else the 32 x 32 one */
 /* fine detail: a creature's stage drawing at k times the detail (its side builder through atScale), or null */
 const fineFoeUrl = (id, k) => { const c = String(id).replace(/^wild_/, ''), big = A.BIG_VIEWS && A.BIG_VIEWS.side && A.BIG_VIEWS.side[c], sm = A.VIEWS && A.VIEWS.side && A.VIEWS.side[c];
-  if (!A.fineUrl) return null; const t0 = performance.now(), u = big ? A.fineUrl('creaturebig:side:' + c, k, big) : sm ? A.fineUrl('creature:side:' + c, k, sm) : null;
-  if (u) A.fineNote({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big ? 64 : 32 }); return u; };
+  if (!A.fineUrl) return null; const boss = !big && A.hasBig && A.hasBig(c) && A.bigSprite; /* a boss's own 64 x 64 painter (foeUrl's second choice) */
+  const t0 = performance.now(), u = big ? A.fineUrl('creaturebig:side:' + c, k, big) : boss ? A.fineUrl('creaturebig:' + c, k, () => A.bigSprite(c)) : sm ? A.fineUrl('creature:side:' + c, k, sm) : null;
+  if (u) A.fineNote({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big || boss ? 64 : 32 }); return u; };
 const foeUrl = id => { const k = String(id).replace(/^wild_/, ''); return (A.creatureBigViewUrl && A.creatureBigViewUrl(k, 'side')) || (A.creatureBigUrl && A.creatureBigUrl(k)) || A.creatureViewUrl(k, 'side') || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : ''); };
 
 /* ---------- the puppet: re-sample a drawing through a smooth warp, pixel for pixel ---------- */
@@ -140,18 +141,21 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
-/* Fine detail (A.FINE): the hero's composite is drawn at the stage's own scale (one art px = one page px), so its
-   detail follows the arena's k; off, it stays at twice the 24 x 32 hero (the 48 x 64 fine hero) as before */
-let HERO_DETAIL = 2;
-const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink, HERO_DETAIL / 2);
+/* One pixel size (owner, 5 Dec 2026): the hero is the one hand-drawn 72 x 96 figure (js/pixel_hero_fine.js), so the
+   composite is drawn at its detail, HERO_DETAIL = 3 art px per hero px, and the arms and the weapon in hand are drawn
+   on the same grid (the work rig's kit on a fine sprite). The stage's k is 3 or 6 (CM.heroStageK), so the canvas is
+   shown at 1 or 2 page px per art px. Off (the debug switch) it is the small 24 x 32 hero at 1 px per hero px. */
+const HERO_DETAIL = A.FINE ? 3 : 1;
+const POSTURE_OF = ['stand', 'crouch', 'kneel'];
+const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink, POSTURE_OF[P.crouch | 0] || 'stand');
 
-const comps = A.lru ? A.lru(96 * 1048576) : new Map(); let scratch = null; /* hero composites, least recently used first out: 96 MB holds ~80 frames at 6x detail */
+const comps = A.lru ? A.lru(48 * 1048576) : new Map(); let scratch = null; /* hero composites, least recently used first out: 48 MB holds ~170 frames at 3x detail (336 x 216, about 290 KB each) */
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
   const q = (v, s) => Math.round(v / s);
   const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
-  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = HERO_DETAIL === 2 ? A.detailSpr : (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = A.ramp, look = lookFor(S().look);
+  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = A.ramp, look = lookFor(S().look);
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
   if (W.move === 'bow') {
@@ -196,9 +200,9 @@ const composite = (P, W) => {
   const x = scratch.getContext('2d', { willReadFrequently: true });
   x.imageSmoothingEnabled = false;
   x.clearRect(0, 0, scratch.width, scratch.height);
-  x.drawImage(A.toCanvas(g.back.spr.big), 0, 0);
-  const hs = HERO_DETAIL / 2; x.drawImage(body, OX * HERO_DETAIL - 8 * hs, (OY + dy) * HERO_DETAIL, 64 * hs, (64 - dy * 2) * hs);
-  x.drawImage(A.toCanvas(g.front.spr.big), 0, 0);
+  x.drawImage(A.toCanvas(g.back.spr.big || g.back.spr), 0, 0);
+  x.drawImage(body, OX * HERO_DETAIL, OY * HERO_DETAIL, 24 * HERO_DETAIL, 32 * HERO_DETAIL); /* the body at its own size (a crouch or a kneel is its own drawing) */
+  x.drawImage(A.toCanvas(g.front.spr.big || g.front.spr), 0, 0);
   c = fromCanvas(scratch); c.bb = { x0: (OX + BODY_BACK) * HERO_DETAIL, y0: OY * HERO_DETAIL, x1: (OX + BODY_FRONT) * HERO_DETAIL, y1: (OY + 32) * HERO_DETAIL - 1 }; c.key = key;
   comps.set(key, c); return c;
 };
@@ -257,10 +261,14 @@ const step = (f, now) => {
 /* the stage inside #view, from a live list the browser keeps current: a frame never searches the page */
 let viewEl = null, arenas = null;
 const arenaEl = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; arenas = v ? v.getElementsByClassName('encounter-arena') : null; } return (arenas && arenas[0]) || null; };
-const kOf = arena => Math.max(2, 2 * Math.round((parseFloat(getComputedStyle(arena).getPropertyValue('--k')) || 4) / 2));
+/* the stage's scale: the stylesheet's --k for the window and the camera, snapped to a whole multiple of the 72 x 96
+   hero (3 or 6: the hero's art pixel is 1 or 2 page px; CM.heroStageK) and written back on the arena so the CSS sizes agree */
+const kOf = arena => { if (!A.FINE) return Math.max(2, 2 * Math.round((parseFloat(getComputedStyle(arena).getPropertyValue('--k')) || 4) / 2));
+  arena.style.removeProperty('--k'); const css = parseFloat(getComputedStyle(arena).getPropertyValue('--k')) || 4, k = CM.heroStageK(css);
+  arena.style.setProperty('--k', String(k)); arena.dataset.cssK = String(css); return k; };
 const setVars = (el, o) => { for (const k in o) el.style.setProperty('--cm-' + k, o[k]); };
 const heroHtml = () => { const base = bodyUrl({});
-  return `<span class="px-hero cm-fighter cm-hero" role="img" aria-label="Your equipped hero" data-move="${CM.heroMove((S().equip || {}).weapon)}"><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" width="${RW}" height="${RH}" aria-hidden="true"></canvas><img class="pxa cm-fallback" src="${base}" width="64" height="64" alt="" draggable="false"></span></span>`; };
+  return `<span class="px-hero cm-fighter cm-hero" role="img" aria-label="Your equipped hero" data-move="${CM.heroMove((S().equip || {}).weapon)}"><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" width="${RW}" height="${RH}" aria-hidden="true"></canvas><img class="pxa cm-fallback" src="${base}" width="24" height="32" alt="" draggable="false" style="left:0!important;width:calc(24px * var(--cm-k,3))!important;height:calc(32px * var(--cm-k,3))!important"></span></span>`; };
 const foeHtml = (m, known = true) => { const a = CM.archetypeOf(m, D), url = foeUrl(m.id), nm = known ? m.name : 'Unknown creature';
   return `<span class="px-foe cm-fighter cm-foe" role="img" aria-label="${Q.esc(nm)} ready for battle" data-creature="${m.id}" data-arch="${a.arch}" data-tier="${a.tier}"${known ? '' : ' data-sil="1"'}><span class="cm-shadow" aria-hidden="true"></span><span class="cm-root"><canvas class="cm-px" aria-hidden="true"></canvas><img class="pxa cm-fallback ${known ? '' : 'sil'}" src="${url}" alt="${Q.esc(nm)}" draggable="false"></span></span>`; };
 Q.battleHero = heroHtml; Q.battleFoe = foeHtml;
@@ -270,7 +278,7 @@ Q.poseBattle = () => true;
 const setupOut = (f, cw, ch, ox, oy, mirror) => { const cv = f.el.querySelector('canvas.cm-px'); if (!cv) return; if (cv.width !== cw) cv.width = cw; if (cv.height !== ch) cv.height = ch;
   const x = cv.getContext('2d'); f.out = { cv, x, cw, ch, ox, oy, mirror, img: x.createImageData(cw, ch) }; f.out.u32 = new Uint32Array(f.out.img.data.buffer); f.key = ''; };
 const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena);
-  { const hd = A.FINE ? f.k : 2; if (hd !== HERO_DETAIL) { HERO_DETAIL = hd; comps.clear(); scratch = null; } } f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
+  f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
   el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
   setVars(el, { k: f.k, w: 24, h: 32, l: -OX, b: -(RH - OY - 32), cw: RW, ch: RH, sw: 15, sl: BODY_BACK - 1 });
   setupOut(f, RW * HERO_DETAIL, RH * HERO_DETAIL, 0, 0, false); f.ready = true; M.relayout = true; };
@@ -291,14 +299,17 @@ const bindFoe = (el, arena) => {
 const sizeFoe = f => {
   const src = f.src, { x0, y0, x1, y1 } = src.bb, W = x1 - x0 + 1, HH = y1 - y0 + 1, k = kOf(f.arena), Z = Q.zoom || 1;
   const arH = f.arena.getBoundingClientRect().height / Z || 500;
-  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx: arH * (innerWidth <= 860 ? .95 : 1.06), min: f.close ? k * CM.CLOSE.floor : 0 });
+  const maxPx = arH * (innerWidth <= 860 ? .95 : 1.06);
+  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx, min: f.close ? k * CM.CLOSE.floor : 0 });
+  if (A.FINE) f.s = CM.snapFoeScale(f.s, k, HH, maxPx); /* a whole multiple of the hero's art pixel */
+  const unit = A.FINE ? CM.pixelUnit(k) : 1, Fd = Math.max(1, Math.round(f.s / unit)); /* its drawing's detail: one art px = `unit` page px, as the hero's */
   const rear = HH + 4, front = Math.ceil(W * .45) + 6, top = Math.ceil(HH * .7) + 4, cw = rear + W + front, ch = top + HH + 2, ox = rear - x0, oy = top - y0;
   /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
   setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });
   setupOut(f, cw, ch, ox, oy, true); f.F = 0; f.fsrc = null;
   /* fine detail: the same drawing at the creature's own stage scale, warped at that detail, shown 1:1 */
-  const fu = A.FINE && f.s > 1 ? fineFoeUrl(f.id, f.s) : null;
-  if (fu) { const fs = loadSrc(fu), go = () => { if (F.foe !== f || !f.el || !fs.ready || !f.src || fs.w !== f.src.w * f.s) return; /* only when it is the same drawing */ f.fsrc = fs; f.F = f.s; setupOut(f, cw * f.s, ch * f.s, ox * f.s, oy * f.s, true); M.dirty = true; wake(); }; if (fs.ready) go(); else fs.wait.push(go); }
+  const fu = A.FINE && Fd > 1 ? fineFoeUrl(f.id, Fd) : null;
+  if (fu) { const fs = loadSrc(fu), go = () => { if (F.foe !== f || !f.el || !fs.ready || !f.src || fs.w !== f.src.w * Fd) return; /* only when it is the same drawing */ f.fsrc = fs; f.F = Fd; setupOut(f, cw * Fd, ch * Fd, ox * Fd, oy * Fd, true); M.dirty = true; wake(); }; if (fs.ready) go(); else fs.wait.push(go); }
   f.reach = null; f.from = Math.round(150 / f.s);
   /* fliers keep to the air at about chest height (big ones lower), spirits drift a hand above the ground */
   const ppm = 31 * k / 1.83, hm = f.arch === 'flier' ? clamp(1.25 - .45 * f.size.h, .1, 1) : f.arch === 'spirit' ? .25 : 0; f.hover = hm * ppm / f.s;

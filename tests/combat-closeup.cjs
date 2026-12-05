@@ -24,8 +24,9 @@ const { chromium } = require('playwright');
     const rat = await fight('rat'), boss = await fight('grubnash'), rat2 = await fight('rat');
     assert.equal(rat.fight, 'rat'); assert.equal(boss.fight, 'grubnash');
     assert.deepEqual([rat.close, rat.k], [true, 6], 'a rat at 1920: close-up, 6x');
-    assert.deepEqual([boss.close, boss.k], [false, 5], 'Grubnash: the wide stage, 5x');
-    /* 1 Dec 2026: fighters are drawn from 64 px sources at even stage scales, so at 1920 the hero is 6x on both stages and the close-up shows in the creature and the framing */
+    /* 5 Dec 2026 (one pixel size): the hero is one 72 x 96 drawing shown at 1x or 2x, so the stage's scale is 3 or 6
+       (css --k 5 snaps to 6): at 1920 the hero is 6x on both stages and the close-up shows in the creature and the framing */
+    assert.deepEqual([boss.close, boss.k], [false, 6], 'Grubnash: the wide stage, 6x');
     assert.ok(rat.hero >= boss.hero, 'the hero is never smaller in the close-up: ' + rat.hero + ' vs ' + boss.hero);
     assert.deepEqual([rat2.close, rat2.k], [true, 6], 'and back to the close-up after the boss');
     assert.deepEqual(errors, []); console.log('PASS combat close-up (stage)');

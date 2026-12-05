@@ -95,19 +95,20 @@ Q.heroFigureUrl = look => heroUrl(look);
 const sideUrl = (look, extra = {}) => { const o = heroOpts(look, { shield: null, weapon: null }), p = extra.posture && extra.posture !== 'stand' ? extra.posture : null;
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (p) k.posture = p; if (extra.expr) k.expr = extra.expr; return A.heroSideUrl(k); };
 Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
-/* the hero at twice the detail (js/pixel_hero_fine.js), where the hero is shown large beside creatures (the house):
-   view 'front', 'side' (standing, facing right) or 'walk' with frame 0-3 */
-Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null, detail = 1) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
-  if (view === 'front') return A.heroFineUrl(o, detail);
+/* the hero where it is shown large (the house, the title card): since 5 Dec 2026 the one hand-drawn 72 x 96 hero
+   (js/pixel_hero_fine.js), the same drawing as everywhere else; view 'front', 'side' (standing, facing right, the near
+   arm at the side) or 'walk' with frame 0-3. `detail` is kept for callers: the drawing has one detail. */
+Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
+  if (view === 'front') return A.heroFineUrl(o);
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
-  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k, detail); };
-/* Keep the side-on combat hero on a 64 × 64 source, with the 48 px body centred for the arm rig. */
-Q.heroBattleUrl = (look, walk = -1, blink = false, detail = 1) => { /* detail: fine detail, drawn at that many times the fine hero's detail */
-  const o = heroOpts(look);
+  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : Object.assign(k, { arm: true })); };
+/* the fight stage's body (js/combat_motion.js draws the arms and the weapon in hand): the side view without its near
+   arm, standing or a step of the stride, blinking or not; the 72 x 96 drawing (24 x 32 logical) */
+Q.heroBattleUrl = (look, walk = -1, blink = false, posture = null) => { const o = heroOpts(look);
   const body = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, noArm: true };
-  if (walk >= 0) body.walk = walk;
+  if (posture && posture !== 'stand') body.posture = posture; else if (walk >= 0) body.walk = walk; /* a crouch or a kneel stands still */
   if (blink) body.expr = 'blink';
-  return (detail > 1 && A.fineUrl ? A.fineUrl : (k, d, f) => A.url(k, f))('battle-hero:' + JSON.stringify(body), detail, () => A.Spr(64, 64).stamp(A.heroSideFine(body), 8, 0));
+  return A.FINE ? A.heroSideUrl(body) : A.url('battle-hero24:' + JSON.stringify(body), () => A.heroSide(body)); /* the debug switch: the small hero */
 };
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);
@@ -121,11 +122,16 @@ Q.heroRigLook = look => { const o = heroOpts(look); return { skin: o.skin, sleev
 /* the same figure with an idle-life expression (blink, yawn, stretch, pack, wipe; js/personality.js); no frame is the
    plain figure, so the frame and the figure share one cached drawing. work: true or a posture name for the side view */
 Q.heroFrameUrl = (look, frame, work) => work ? sideUrl(look, { posture: typeof work === 'string' ? work : null, expr: frame || null }) : heroUrl(look, frame ? { expr: frame } : {});
-Q.heroCanvas = (look, scale = 1) => { const c = document.createElement('canvas'); c.width = 48 * scale; c.height = 64 * scale; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; const im = new Image(); im.src = heroUrl(look); x.drawImage(im, 0, 0, c.width, c.height); return c; };
-Q.heroBustUrl = look => { const k = 'bust:' + JSON.stringify(heroOpts(look)); return A.url(k, () => { const full = A.hero(heroOpts(look)), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
+/* the figure on a canvas (the share card): the 72 x 96 drawing at the whole-number scale nearest the old 48 x 64 x scale box */
+Q.heroCanvas = (look, scale = 1) => { const src = A.hero72 && A.FINE ? A.toCanvas(A.hero72(heroOpts(look))) : A.toCanvas(A.hero(heroOpts(look))), k = Math.max(1, Math.round(48 * scale / src.width));
+  const c = document.createElement('canvas'); c.width = src.width * k; c.height = src.height * k; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0, c.width, c.height); return c; };
+/* the head and shoulders (16 x 16 logical): from the 72 x 96 drawing, 48 x 48 art px */
+Q.heroBustUrl = look => { if (A.heroBust72Url) return A.heroBust72Url(heroOpts(look)); const k = 'bust:' + JSON.stringify(heroOpts(look)); return A.url(k, () => { const full = A.hero(heroOpts(look)), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
 Q.heroUrl = Q.heroBustUrl;
+/* the face alone (32 x 32 art px of the 72 x 96 drawing, shown 1:1: the face swatches at character creation) */
+Q.heroFaceUrl = look => A.heroFace72Url ? A.heroFace72Url(heroOpts(look)) : Q.heroBustUrl(look);
 /* the bust in an idle-life frame (blink; polish stage 4, js/life.js: the hero's marker on the map) */
-Q.heroBustFrameUrl = (look, frame) => { if (!frame) return Q.heroBustUrl(look); const o = heroOpts(look, { expr: frame }), k = 'bust:' + JSON.stringify(o); return A.url(k, () => { const full = A.hero(o), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
+Q.heroBustFrameUrl = (look, frame) => { if (!frame) return Q.heroBustUrl(look); const o = heroOpts(look, { expr: frame }); if (A.heroBust72Url) return A.heroBust72Url(o); const k = 'bust:' + JSON.stringify(o); return A.url(k, () => { const full = A.hero(o), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
 UI.portrait = (size = 48, cls = '') => `<span class="portrait px-portrait ${cls}" style="width:${size}px;height:${size}px"><img class="pxa" src="${Q.heroBustUrl(Q.S && Q.S.look)}" width="${size}" height="${size}" alt="Your hero"></span>`;
 /* combat: the hero and foe as whole sprites; attacks move the whole figure, hits flash */
 Q.battleHero = () => `<span class="battle-rig hero-rig px-hero encounter-hero" role="img" aria-label="Your equipped hero"><span class="rig-torso"><img class="pxa" src="${Q.heroFigureUrl(Q.S.look)}" width="144" height="192" alt="" draggable="false"></span></span>`;

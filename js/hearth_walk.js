@@ -3,7 +3,7 @@
    lingers at each, facing it: warming their hands at the fire, at the bookshelf, at the desk, at the chest, and back
    to their spot by the fire. The room is then drawn without them (js/hearth.js, noHero) and the hero has a layer of
    their own at the room's scale (HERO_K, the same six-foot hero), in the real side-on walk cycle (DQ.heroWalkUrl) while
-   moving, drawn at twice the detail (js/pixel_hero_fine.js) so their pixels match the creatures'. Their spot by the fire stays where the room's hotspots are laid out around them; the layer takes no clicks.
+   moving, the hand-drawn 72 x 96 hero (js/pixel_hero_fine.js) so their pixels match the creatures'. Their spot by the fire stays where the room's hotspots are laid out around them; the layer takes no clicks.
    Pure plan below (DQ.HEARTH_WALK: stops, timings in seconds and a seeded order; tests/hearth-walk.cjs). Under Reduce
    effects and reduced motion the hero stands by the fire on the same layer, drawn once; nothing is saved, no
    Math.random, and the clock is let go while Home is not showing. */
@@ -48,22 +48,20 @@ if (!Q.frame || !Q.ui) return;
 const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Q.S && Q.S.settings && Q.S.settings.reduceFx);
 const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
-/* the hero at twice the detail (js/pixel_hero_fine.js; owner, 29 Nov 2026: the hero at the creatures' pixel size), so a
-   hero three times the room's scale is drawn in pixels half that size: front, standing side-on, and the four-step walk */
-let FD = 1; /* fine detail: the detail the hero layer is drawn at (its page px per fine px; 1 while off) */
-const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr, FD)) || null;
-const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {}) + '|' + FD;
+/* the hand-drawn 72 x 96 hero (js/pixel_hero_fine.js; owner, 5 Dec 2026: one pixel size), so a hero three times the
+   room's scale shows one art pixel per room pixel: front, standing side-on, and the four-step walk */
+const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr)) || null;
+const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {});
   if (urls.key !== key) urls = { key, front: fine(look, 'front'), side: fine(look, 'side'), walk: [0, 1, 2, 3].map(i => fine(look, 'walk', i)) }; return urls; };
-Q.HEARTH_HERO_FINE = 2; /* the fine drawing has twice the small hero's pixels each way */
+Q.HEARTH_HERO_FINE = 3; /* the hero is one hand-drawn 72 x 96 figure: three art pixels to the small hero's one, shown at 1x of the room */
 const frame = () => { const H = document.querySelector('.home-scene .hearth'), place = Q.hearthPlaceNow && Q.hearthPlaceNow();
   if (!H || !place || document.hidden) { if (layer && !layer.isConnected) layer = null; on = false; return false; }
   const still = !active(); /* under Reduce effects the hero stands by the fire, drawn once, and the clock lets go */
   if (!layer || !layer.isConnected) { layer = H.querySelector('img.hearth-hero'); if (!layer) { layer = document.createElement('img'); layer.className = 'hearth-hero'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.draggable = false; H.appendChild(layer); t0 = performance.now() / 1000; } }
-  { const fd = (Q.pixelArt && Q.pixelArt.fineK) ? Q.pixelArt.fineK(Math.max(1, Math.round(Q.HEARTH_ROOM.heroK * place.k / Q.HEARTH_HERO_FINE))) : 1; if (fd !== FD) FD = fd; }
   const K = Q.HEARTH_ROOM, k = place.k, p = still ? { ...STOPS.home, walking: false, frame: 0, stop: 'home' } : poseAt(seed, performance.now() / 1000 - t0), A = art();
   const life = still ? { expr: null, rise: 0 } : lifeAt(seed, performance.now() / 1000 - t0, p), look = Q.S && Q.S.look;
   const src = p.walking ? A.walk[p.frame] : life.expr ? fine(look, p.face === 'front' ? 'front' : 'side', 0, life.expr) : p.face === 'front' ? A.front : (A.side || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
-  /* whole page pixels per fine pixel: half the small hero's scale (HERO_K x the room's k), never below one */
+  /* whole page pixels per art pixel: a third of the small hero's scale (HERO_K x the room's k), never below one */
   const f = Math.max(1, Math.round(K.heroK * k / Q.HEARTH_HERO_FINE)), w = 24 * Q.HEARTH_HERO_FINE * f, h = 32 * Q.HEARTH_HERO_FINE * f;
   const left = place.left + Math.round(p.x) * k + Math.round((24 * K.heroK * k - w) / 2), top = place.top + (Math.round(p.y) + K.oy) * k - h - life.rise * f;
   const flip = p.face === 'left' ? -1 : 1;

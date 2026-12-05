@@ -36,15 +36,25 @@ const darker = r => ramp(mix(r.base, '#3a2448', .24));
 const WOOD = PAL.wood, WOODL = PAL.woodLight, IRON = ramp('#9aa3ad', { gl: .7 }), STEEL = ramp('#b8c2cc', { gl: .75 }), STRING = ramp('#e8dcc0'), LEATHER = PAL.leather, STONE = PAL.stone;
 
 /* ---------- drawing helpers, in body coordinates (the body sprite's own pixels) ---------- */
+/* Fine detail (one art pixel per page pixel, owner 5 Dec 2026): on a fine sprite (spr.big, k art px per hero px) the
+   strokes are drawn on the fine grid itself from the unrounded pose, as round-ended capsules: a haft or a one-pixel
+   line is k art px wide and runs smoothly at any angle, an arm is 2k wide, and a fixed-colour line (a bow string,
+   the fishing line, tongs' reins) is one art pixel. Off (k = 1) every stroke is drawn as before. */
+const capsule = (F, k, x0, y0, x1, y1, w, r, col) => { const rr = w / 2, dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1e-9;
+  for (let Y = Math.max(0, Math.floor(Math.min(y0, y1) - rr)); Y <= Math.min(F.h - 1, Math.ceil(Math.max(y0, y1) + rr)); Y++) for (let X = Math.max(0, Math.floor(Math.min(x0, x1) - rr)); X <= Math.min(F.w - 1, Math.ceil(Math.max(x0, x1) + rr)); X++) {
+    const px = X + .5, py = Y + .5, t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / L2)), ex = px - x0 - t * dx, ey = py - y0 - t * dy;
+    if (ex * ex + ey * ey <= rr * rr) col ? F.fix(X, Y, col) : F.dot(X, Y, r); } };
 const layer = spr => {
-  const T = ([x, y]) => [Math.round(x + OX), Math.round(y + OY)];
+  const T = ([x, y]) => [Math.round(x + OX), Math.round(y + OY)], F = spr.big || null, k = spr.fine || 1;
+  const C = ([x, y], oy = .5) => [(x + OX + .5) * k, (y + OY + oy) * k]; /* a pose point on the fine grid: the middle of its hero pixel */
   const g = {
     spr,
     dot(p, r) { const [x, y] = T(p); spr.dot(x, y, r); },
     fix(p, c) { const [x, y] = T(p); spr.fix(x, y, c); },
-    line(p0, p1, r) { const [a, b] = T(p0), [c, d] = T(p1); spr.line(a, b, c, d, r); },
-    fline(p0, p1, c) { const [a, b] = T(p0), [x, y] = T(p1); spr.line(a, b, x, y, null, c); },
-    thick(p0, p1, r) { const [a, b] = T(p0), [c, d] = T(p1); const n = Math.max(Math.abs(c - a), Math.abs(d - b), 1); for (let i = 0; i <= n; i++) spr.rect(Math.round(a + (c - a) * i / n) - 1, Math.round(b + (d - b) * i / n), 2, 2, r); },
+    line(p0, p1, r) { if (F) { const [a, b] = C(p0), [c, d] = C(p1); capsule(F, k, a, b, c, d, k, r); return; } const [a, b] = T(p0), [c, d] = T(p1); spr.line(a, b, c, d, r); },
+    fline(p0, p1, c) { if (F) { const [a, b] = C(p0), [x, y] = C(p1); capsule(F, k, a, b, x, y, 1.2, null, c); return; } const [a, b] = T(p0), [x, y] = T(p1); spr.line(a, b, x, y, null, c); },
+    thick(p0, p1, r) { if (F) { const [a, b] = C(p0, 1), [c, d] = C(p1, 1); capsule(F, k, a - k / 2, b, c - k / 2, d, 2 * k, r); return; }
+      const [a, b] = T(p0), [c, d] = T(p1); const n = Math.max(Math.abs(c - a), Math.abs(d - b), 1); for (let i = 0; i <= n; i++) spr.rect(Math.round(a + (c - a) * i / n) - 1, Math.round(b + (d - b) * i / n), 2, 2, r); },
     rect(p, w, h, r) { const [x, y] = T(p); spr.rect(x, y, w, h, r); },
     poly(pts, r) { spr.poly(pts.map(([x, y]) => [x + OX, y + OY]), r); },
     ell(p, rx, ry, r) { spr.ell(p[0] + OX, p[1] + OY, rx, ry, r); },
@@ -366,8 +376,8 @@ const contactOf = (spec, ctx) => { const b = (spec.beats || [])[0], t = b ? b.at
    x -48..47 and y -56..-1. Each returns where the piece rests (x, y of its bottom centre) and the item's scale. */
 const ST = (spr, w = SW, h = SH) => { const T = (x, y) => [x + w / 2, y + h]; return {
   rect(x, y, w, h, r) { const [a, b] = T(x, y); spr.rect(a, b, w, h, r); }, fix(x, y, c) { const [a, b] = T(x, y); spr.fix(a, b, c); },
-  line(x0, y0, x1, y1, r) { const [a, b] = T(x0, y0), [c, d] = T(x1, y1); spr.line(a, b, c, d, r); }, ell(x, y, rx, ry, r) { const [a, b] = T(x, y); spr.ell(a, b, rx, ry, r); },
-  fline(x0, y0, x1, y1, col) { const [a, b] = T(x0, y0), [c, d] = T(x1, y1); spr.line(a, b, c, d, null, col); },
+  line(x0, y0, x1, y1, r) { const [a, b] = T(x0, y0), [c, d] = T(x1, y1); if (spr.big) { const k = spr.fine; capsule(spr.big, k, (a + .5) * k, (b + .5) * k, (c + .5) * k, (d + .5) * k, k, r); return; } spr.line(a, b, c, d, r); }, ell(x, y, rx, ry, r) { const [a, b] = T(x, y); spr.ell(a, b, rx, ry, r); },
+  fline(x0, y0, x1, y1, col) { const [a, b] = T(x0, y0), [c, d] = T(x1, y1); if (spr.big) { const k = spr.fine; capsule(spr.big, k, (a + .5) * k, (b + .5) * k, (c + .5) * k, (d + .5) * k, 1.2, null, col); return; } spr.line(a, b, c, d, null, col); },
   poly(pts, r) { spr.poly(pts.map(([x, y]) => T(x, y)), r); } }; };
 const STATION = {
   /* anvil on a stump: the face at the hero's hanging knuckles (8 px up), 12 px (64 cm) long, horn away from the smith */

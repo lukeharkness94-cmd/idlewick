@@ -75,7 +75,7 @@ const titleHtml = m => {
     /* the item's own sprite at 4x its drawn size (whole-number scale, as js/pixel_runtime.js keeps it) */
     return `<span class="lwm-art">${u ? `<img class="pxa" src="${u}" alt="" width="${lg[0] * 4}" height="${lg[1] * 4}">` : DQ.itemIco(it)}</span><span class="lwm-txt"><small>${DQ.esc(m.label)} find</small><b>${DQ.esc(it.name)}</b></span>`; }
   const hero = m.who === 'hero', name = hero ? 'Hero level' : (D.SK[m.id] || {}).name || 'Level';
-  const art = hero ? (DQ.heroFigureUrl ? `<img class="pxa" src="${DQ.heroFigureUrl(S().look)}" width="48" height="64" alt="">` : DQ.ico('star')) : DQ.artImage ? DQ.artImage('skill', m.id, 64, 'pxa', '') : DQ.ico(m.id);
+  const art = hero ? (DQ.heroFigureUrl ? `<img class="pxa" src="${DQ.heroFigureUrl(S().look)}" width="72" height="96" alt="">` : DQ.ico('star')) : DQ.artImage ? DQ.artImage('skill', m.id, 64, 'pxa', '') : DQ.ico(m.id);
   return `<span class="lwm-art">${art}</span><span class="lwm-txt"><small>${m.rank === W.MARKS.length ? 'Mastered' : 'Milestone'}</small><b>${DQ.esc(name)} ${m.level}</b></span>`;
 };
 const TM = () => DQ.titleMoment;
