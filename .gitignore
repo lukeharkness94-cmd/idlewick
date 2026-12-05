@@ -27,3 +27,5 @@ art-review/
 
 # Generated static hosting output
 /dist/
+# the game build writes its next copy here before replacing Play Idlewick.html
+Play Idlewick.html.candidate
