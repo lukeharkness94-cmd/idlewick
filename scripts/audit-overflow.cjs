@@ -1,10 +1,10 @@
 /* Overflow sweep (owner, 26 Nov 2026: "run through every UI element, make sure nothing like this happens" — an arrow's
    "3 Arrow power" spilled out of its backpack tile). Opens every page (DQ.ui.V) at 1440 × 900, 1280 × 720 and 390 × 844
    with a granted mid-game fixture and reports text that spills outside its box (button, tile, card, chip, panel) or is
-   clipped inside it. Usage: node scripts/audit-overflow.cjs [EVIDENCE=out.json]; exits 1 when anything is found. */
+   clipped inside it. Usage: node scripts/audit-overflow.cjs [SIZES=1920x1080,1366x768] [UISCALE=1.3] [EVIDENCE=out.json]; exits 1 when anything is found. */
 const { chromium } = require('playwright');
 const fs = require('fs');
-const SIZES = [[1440, 900], [1280, 720], [390, 844]];
+const SIZES = (process.env.SIZES || '1440x900,1280x720,390x844').split(',').map(s => s.split('x').map(Number));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const found = []; const errors = [];
   for (const [w, h] of SIZES) {
@@ -21,6 +21,8 @@ const SIZES = [[1440, 900], [1280, 720], [390, 844]];
       for (const c of D.CROPS.slice(0, 3)) Q.give('seed_' + c.id, 3153);
       S.coins = 25000; Q.fxDirty && Q.fxDirty(); Q.ui.renderDock && Q.ui.renderDock(); for (let i = 0; i < 12; i++) Q.closeModal();
       return Object.keys(Q.ui.V); });
+    /* UISCALE=1.3: the same sweep at a Settings → Interface size step (desktop) */
+    if (+process.env.UISCALE) await p.evaluate(u => { DQ.S.settings.uiScale = u; DQ.applyScale(); DQ.ui.fitDock && DQ.ui.fitDock(); DQ.ui.render(true); }, +process.env.UISCALE);
     for (const page of pages) {
       const r = await p.evaluate(async v => { for (let i = 0; i < 6; i++) DQ.closeModal(); try { DQ.go(v); DQ.ui.render(true); } catch (e) { return { err: String(e) }; }
         await new Promise(res => setTimeout(res, 120));
@@ -30,7 +32,7 @@ const SIZES = [[1440, 900], [1280, 720], [390, 844]];
         const out = [];
         for (const e of document.querySelectorAll('#view *, #nowcard *, #skilldock *')) {
           if (!vis(e) || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
-          { const rr = e.getBoundingClientRect(); if (rr.width <= 1 || rr.height <= 1) continue; } /* visually hidden labels */
+          { const rr = e.getBoundingClientRect(); const zz = +DQ.zoom || 1; if (rr.width / zz <= 1 || rr.height / zz <= 1) continue; } /* visually hidden labels (1 page px, also above 100% zoom) */
           let box = e.parentElement && e.parentElement.closest(BOX); if (!box || !vis(box)) continue;
           /* a scrolling list between the text and its box is where it lives: text below its fold is not a spill */
           let scrolls = false; for (let a = e.parentElement; a && a !== box; a = a.parentElement) { const c = getComputedStyle(a); if (/(auto|scroll)/.test(c.overflowY + c.overflowX)) { scrolls = true; break; } }

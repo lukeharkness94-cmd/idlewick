@@ -1,10 +1,11 @@
 /* Desktop scaling with a readability floor.
    The game is designed at 1920 × 1080. Larger desktops zoom the whole page up by width / 1920, but never more than
    height / 1080 (so an ultrawide screen gains width rather than giant text; height never shrinks a 1920 screen), times the player's Interface size
-   (Settings: 90%, 100%, 115%) so the layout and pixel
+   (Settings: 90%, 100%, 115%, 130%; js/uiscale_setting.js) so the layout and pixel
    art fill the screen. Narrower desktops zoom down only as far as MIN_ZOOM; below that the page stays at MIN_ZOOM and
    the layout itself adapts (wrapping columns, compact rows) instead of shrinking text and controls further.
-   At 85% the 16.5px body text still renders at 14px and 44px controls at 37px.
+   At 85% the 18px reading text renders at 15.3px, a control's 18px pixel lettering at 15.3px and the 14px tags at 11.9px
+   screen px; Interface size above 100% raises every one of them (130% puts a 1366 x 768 laptop at 92.5%).
    Phones and small tablets (≤ 860px) use the responsive layout at 100%.
    CSS zoom does not rescale vh/vw units, so --vh / --vh100 / --vw100 carry the scaled viewport for the stylesheet,
    and DQ.toPage() converts screen coordinates (getBoundingClientRect, mouse events) into page pixels for anything
