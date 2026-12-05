@@ -344,10 +344,20 @@
    face by default and a control points it back at the pixel face for itself only. A control's own small size tokens are
    raised to --fs-ctl; the type tokens do not inherit (css/type.css), so the captions and counts inside a control keep
    their own sizes in Alegreya Sans. Text links that are buttons (.linkish) read as words in a sentence and keep the book
-   face at their own size. tests/type-scale.cjs checks both rules on every page. */
+   face at their own size, as do the combat head's readiness chips (.rl-i) and switches (.tog), whose labels were never
+   in the pixel face. tests/type-scale.cjs checks both rules on every page. */
 :root.type-hearthside,:root.type-hearthside:not(.type-classic){--f-px:'Jersey 15','Silkscreen',monospace;--f-ui:var(--f-body);--f-mono:var(--f-body)}
-:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog):not(.linkish){--f-ui:var(--f-px);
+:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog):not(.linkish,.rl-i,.tog){--f-ui:var(--f-px);
   --fs-tag:var(--fs-ctl);--fs-meta:var(--fs-ctl);--fs-label:var(--fs-ctl);--fs-body:var(--fs-ctl)}
+/* the pixel face sits in a tight line box: 18px lettering does not make a compact button taller than its minimum */
+:root.type-hearthside :is(.btn.sm,#view .cw-window .btn){line-height:1.15}
+/* short windows: Where to fight's rows sit a little closer so every creature's level button stays whole */
+@media(min-width:861px){html.short #view .combat-x .cw-window{gap:3px;padding-block:6px}
+  html.short #view .combat-x .cw-selection .btn{min-height:40px!important;padding-block:4px!important}
+  html.short #view .combat-x .cw-area{padding-block:2px!important}
+  html.short #view .combat-x .cw-window .btn.sm{min-height:30px!important;padding-block:3px!important}
+  /* the readiness chips keep one line beside the title and the 18px tool buttons */
+  #view .cx-head .cx-chips{flex-shrink:0}}
 :root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) *{--f-ui:var(--f-body)}
 /* a caption inside a control is a caption: Alegreya Sans at its own size */
 :root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) :is(small,sub,sup){font-family:var(--f-body)}
@@ -375,7 +385,7 @@
    one row on a 1366 laptop at the 85% floor */
 @media (min-width:861px){
   :root[data-theme="dark"] #hud .topnav>.tnav{letter-spacing:.03em!important}
-  #hud .topnav>.tnav{--sign-pad:17px}
+  #hud .topnav>.tnav{--sign-pad:14px}
   html.lw-1600 #hud .topnav>.tnav{--sign-pad:12px}
   html.lw-1300 #hud .topnav>.tnav{--sign-pad:6px}
   /* under 1300 page px (a laptop at a large Interface size) the name block gives the signboard its width; the portrait

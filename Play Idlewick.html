@@ -3333,7 +3333,7 @@ button.rl-i:hover{border-color:var(--brass-hi)}
 .battle-companion{position:absolute;left:26%;bottom:90px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}.battle-companion img{max-width:48px;max-height:48px}.battle-companion small{font-size:var(--fs-tag);color:var(--ink);background:var(--panel2);padding:2px 5px;border-radius:6px}
 .estate-mobile-tabs{display:none}.estate-action-group{display:contents}
 @media(max-width:860px){
- .estate-mobile-tabs{display:flex;gap:3px;margin-bottom:7px}.estate-mobile-tabs .btn{font-size:var(--fs-meta);padding:5px 6px;gap:4px}.estate-mobile-tabs .est-count{margin-left:2px}.estate-controls .phead{margin:0 0 6px}.estate-controls{padding:8px}.estate-controls h2{font-size:var(--fs-h3)}.estate-layout{min-height:0;display:flex;flex-direction:column}.estate-land{min-height:0;flex:1}.estate-zones{min-height:0;display:flex;flex:1;flex-direction:column}.estate-fields,.estate-pasture{flex:1;min-height:0}.estate-fields>.plots{min-height:0;grid-template-columns:repeat(2,minmax(0,1fr))!important}.estate-pasture>.pens{min-height:0}.estate-scenery{height:65px;min-height:65px;flex:none;background-position:center 27%}.estate-zones h3{margin:0 0 5px;font-size:var(--fs-body)}.estate-controls p{font-size:var(--fs-meta)}.estate-actions .btn{font-size:var(--fs-meta);padding:5px 9px}.estate-fields .plot .pspr{height:32px}.estate-fields .plot .pspr img{max-width:32px;max-height:32px}.estate-pasture .pen .pen-t b{font-size:var(--fs-meta)}.estate-supplies{gap:5px;padding:8px}.estate-supplies .btn{font-size:var(--fs-meta);padding:5px}.estate-supplies #farm-settings h3{font-size:var(--fs-body);margin:8px 0}.estate-supplies .srow{padding:4px}
+ .estate-mobile-tabs{display:flex;gap:3px;margin-bottom:7px}.estate-mobile-tabs .btn{font-size:var(--fs-meta);padding:5px 6px;gap:4px}.estate-mobile-tabs .est-count{margin-left:2px}.estate-controls .phead{margin:0 0 6px}.estate-controls{padding:8px}.estate-controls h2{font-size:var(--fs-h3)}.estate-layout{min-height:0;display:flex;flex-direction:column}.estate-land{min-height:0;flex:1}.estate-zones{min-height:0;display:flex;flex:1;flex-direction:column}.estate-fields,.estate-pasture{flex:1;min-height:0}.estate-fields>.plots{min-height:0;grid-template-columns:repeat(2,minmax(0,1fr))!important}.estate-pasture>.pens{min-height:0}.estate-scenery{height:65px;min-height:65px;flex:none;background-position:center 27%}.estate-zones h3{margin:0 0 5px;font-size:var(--fs-read)}.estate-controls p{font-size:var(--fs-meta)}.estate-actions .btn{font-size:var(--fs-meta);padding:5px 9px}.estate-fields .plot .pspr{height:32px}.estate-fields .plot .pspr img{max-width:32px;max-height:32px}.estate-pasture .pen .pen-t b{font-size:var(--fs-meta)}.estate-supplies{gap:5px;padding:8px}.estate-supplies .btn{font-size:var(--fs-meta);padding:5px}.estate-supplies #farm-settings h3{font-size:var(--fs-body);margin:8px 0}.estate-supplies .srow{padding:4px}
  .farm-estate[data-section="fields"] .estate-pasture,.farm-estate[data-section="fields"] .estate-supplies,.farm-estate[data-section="pens"] .estate-fields,.farm-estate[data-section="pens"] .estate-supplies,.farm-estate[data-section="seeds"] .estate-land,.farm-estate[data-section="animals"] .estate-land{display:none}
  .farm-estate:not([data-section="pens"]) .estate-action-group[data-zone="pens"],.farm-estate:not([data-section="fields"]) .estate-action-group[data-zone="fields"]{display:none}.farm-estate:not([data-section="pens"]) .estate-controls>p{display:none}
  #app:has(.farm-estate){height:calc(var(--vh100,100vh) - 90px);min-height:0}#app:has(.farm-estate)>main{min-height:0;display:flex;flex-direction:column;overflow:hidden}#app:has(.farm-estate) #view{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}#app:has(.farm-estate) .farm-estate{flex:1;min-height:0}#app:has(.farm-estate) .page-help{display:none}
@@ -7837,10 +7837,21 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
    face for small labels (badges, counts, level chips, captions, secondary lines) is Alegreya Sans: --f-ui is the book
    face by default and a control points it back at the pixel face for itself only. A control's own small size tokens are
    raised to --fs-ctl; the type tokens do not inherit (css/type.css), so the captions and counts inside a control keep
-   their own sizes in Alegreya Sans. tests/type-scale.cjs checks both rules on every page. */
+   their own sizes in Alegreya Sans. Text links that are buttons (.linkish) read as words in a sentence and keep the book
+   face at their own size, as do the combat head's readiness chips (.rl-i) and switches (.tog), whose labels were never
+   in the pixel face. tests/type-scale.cjs checks both rules on every page. */
 :root.type-hearthside,:root.type-hearthside:not(.type-classic){--f-px:'Jersey 15','Silkscreen',monospace;--f-ui:var(--f-body);--f-mono:var(--f-body)}
-:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog){--f-ui:var(--f-px);
+:root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog):not(.linkish,.rl-i,.tog){--f-ui:var(--f-px);
   --fs-tag:var(--fs-ctl);--fs-meta:var(--fs-ctl);--fs-label:var(--fs-ctl);--fs-body:var(--fs-ctl)}
+/* the pixel face sits in a tight line box: 18px lettering does not make a compact button taller than its minimum */
+:root.type-hearthside :is(.btn.sm,#view .cw-window .btn){line-height:1.15}
+/* short windows: Where to fight's rows sit a little closer so every creature's level button stays whole */
+@media(min-width:861px){html.short #view .combat-x .cw-window{gap:3px;padding-block:6px}
+  html.short #view .combat-x .cw-selection .btn{min-height:40px!important;padding-block:4px!important}
+  html.short #view .combat-x .cw-area{padding-block:2px!important}
+  html.short #view .combat-x .cw-window .btn.sm{min-height:30px!important;padding-block:3px!important}
+  /* the readiness chips keep one line beside the title and the 18px tool buttons */
+  #view .cx-head .cx-chips{flex-shrink:0}}
 :root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) *{--f-ui:var(--f-body)}
 /* a caption inside a control is a caption: Alegreya Sans at its own size */
 :root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) :is(small,sub,sup){font-family:var(--f-body)}
@@ -7849,6 +7860,8 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 /* Combat's Equipped heading holds the board button: a little less padding so both fit the fighter column */
 :root.type-hearthside #view .combat-equipped h3{gap:6px}
 :root.type-hearthside #view .combat-equipped h3 .cb-open{padding-inline:8px!important;gap:5px!important;letter-spacing:0!important}
+/* short windows: the fighter column's two lower panels give up a little padding for the 18px weapon and style labels */
+@media(min-width:861px){html.short #view .combat-targets>:is(.hud-train,.combat-abils){padding-block:6px!important}}
 /* a control's own label, set in a child of the control, stays in the pixel face at the control size: the rail's skill
    names, choice-card, quest and spell names, the fighting-style and Combat tiles, plots, lures and the Now card's task */
 :root.type-hearthside :is(.dk-n,.illustrated-card>b,.combat-entry>span:not(.bar),.ss-weapon>span>b,.region-row>span>b,.qr-t>b,button.spell>b,.ss-title,.ss-cl>span,.hl-name,button.plot>b,.now-go>b){
@@ -7857,13 +7870,18 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 /* a tooltip's title stays a pixel-face heading at 18px; the other small names that borrowed the heading face (the
    hearth's note, letters, pens, pinned quests, map labels, loot and level ribbons) are Alegreya Sans at their size */
 #tip :is(b:not(.tt-list b),.tt-head b){font-size:var(--fs-read)!important}
-:root.type-hearthside :is(.hearth-note b,.letter-row b,.pen-name b,.pen-sign,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small,.h-name b){font-family:var(--f-body)!important}
+:root.type-hearthside :is(.hearth-note b,.letter-row b,.pen-name b,.pen-sign,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small){font-family:var(--f-body)!important}
+/* the game's name on the title card and a heading's own words stay in the pixel face */
+:root.type-hearthside :is(.logo h1,#title .logo h1){font-family:var(--f-px)!important}
+:root.type-hearthside :is(h1,h2,h3){--f-ui:var(--f-px)}
+:root.type-hearthside :is(h1,h2,h3) :is(small,small *){--f-ui:var(--f-body);font-family:var(--f-body)!important}
 /* the top signboard at the control size: tighter tracking and a little less padding so the six segments still sit in
    one row on a 1366 laptop at the 85% floor */
 @media (min-width:861px){
-  :root[data-theme="dark"] #hud .topnav>.tnav{letter-spacing:.03em!important;--sign-pad:17px}
-  html.lw-1600 #hud .topnav>.tnav{--sign-pad:14px}
-  html.lw-1300 #hud .topnav>.tnav{--sign-pad:9px}
+  :root[data-theme="dark"] #hud .topnav>.tnav{letter-spacing:.03em!important}
+  #hud .topnav>.tnav{--sign-pad:14px}
+  html.lw-1600 #hud .topnav>.tnav{--sign-pad:12px}
+  html.lw-1300 #hud .topnav>.tnav{--sign-pad:6px}
   /* under 1300 page px (a laptop at a large Interface size) the name block gives the signboard its width; the portrait
      keeps the hero's level and the name ellipsises */
   html.lw-1300 #hud .h-name{width:104px!important;flex:0 0 104px!important}
@@ -8077,14 +8095,18 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
    art fill the screen. Narrower desktops zoom down only as far as MIN_ZOOM; below that the page stays at MIN_ZOOM and
    the layout itself adapts (wrapping columns, compact rows) instead of shrinking text and controls further.
    At 85% the 18px reading text renders at 15.3px, a control's 18px pixel lettering at 15.3px and the 14px tags at 11.9px
-   screen px; Interface size above 100% raises every one of them (130% puts a 1366 x 768 laptop at 92.5%).
+   screen px; Interface size above 100% raises every one of them, up to the smallest page the layout holds (1176 x 736
+   design px): Largest is the full 130% at 1920 x 1080 and stops at 104% zoom (1309 x 736) on a 1366 x 768 laptop.
    Phones and small tablets (≤ 860px) use the responsive layout at 100%.
    CSS zoom does not rescale vh/vw units, so --vh / --vh100 / --vw100 carry the scaled viewport for the stylesheet,
    and DQ.toPage() converts screen coordinates (getBoundingClientRect, mouse events) into page pixels for anything
    placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1600 / lw-1300 (page
    width under 1600 / 1300 page pixels: layouts drop to fewer columns), lw-wide (over 2300 page pixels: ultrawide). */
 (() => {
-  const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85;
+  const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85,
+    /* the smallest page the desktop layout holds (a 1280 x 720 laptop at Larger; the top bar from a 1000px window at 85%):
+       a larger Interface size stops growing there instead of pushing the rail and the combat column off the window */
+    MIN_PAGE_W = 1176, MIN_PAGE_H = 736;
   DQ.zoom = 1;
   DQ.toPage = v => v / DQ.zoom;
   const apply = () => {
@@ -8093,7 +8115,8 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
     const pref = DQ.S && DQ.S.settings && +DQ.S.settings.uiScale || 1;
     const desk = innerWidth > 860;
     const fit = Math.max(MIN_ZOOM, Math.min(innerWidth / BASE, Math.max(1, innerHeight / BASE_H)));
-    const z = desk ? Math.max(MIN_ZOOM, fit * pref) : 1;
+    const room = Math.max(fit, Math.min(innerWidth / MIN_PAGE_W, innerHeight / MIN_PAGE_H));
+    const z = desk ? Math.max(MIN_ZOOM, Math.min(fit * pref, pref > 1 ? room : Infinity)) : 1;
     DQ.zoom = z; root.style.zoom = z === 1 ? '' : String(z);
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');
@@ -41682,9 +41705,9 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
 </script>
 <script>
 /* Settings → Interface size: 90% to 130%, on top of the automatic fit (js/scale.js). Desktop only. The larger steps
-   (owner, 5 Dec 2026: legibility) zoom the whole interface, text, controls and pixel art together; 130% is as far as the
-   layout holds at 1920 x 1080 and 1366 x 768 without two-line labels, clipping or overflow (it leaves a page about
-   1480 x 830 design px, the same room a 1280 x 720 laptop has at the 85% floor). */
+   (owner, 5 Dec 2026: legibility) zoom the whole interface, text, controls and pixel art together, as far as the layout
+   holds: js/scale.js never lets a step leave a page smaller than 1176 x 736 design px, so Largest is the full 130% at
+   1920 x 1080 and stops at 104% zoom (122% of the fitted size) on a 1366 x 768 laptop. */
 (() => {
   const DQ = window.DQ, UI = DQ.ui;
   const OPTS = [[0.9, 'Smaller'], [1, 'Standard'], [1.15, 'Larger'], [1.3, 'Largest']];

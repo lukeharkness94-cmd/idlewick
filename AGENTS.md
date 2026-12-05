@@ -386,10 +386,11 @@ dated line to the history file.
 
 - **Design size 1920 × 1080.** On desktop (> 860px) `js/scale.js` fits innerWidth / 1920 (capped at innerHeight /
   1080 when above 1; `html.lw-wide` over 2300 page px), floors that fit at 85%, then applies Settings → Interface size
-  (Smaller 90%, Standard 100%, Larger 115%, Largest 130%; js/uiscale_setting.js) with the same readability floor, so a
-  1366 × 768 laptop at Largest is zoomed 110.5%. Every step holds at 1920 × 1080 and 1366 × 768 without two-line
-  labels, clipping or overflow (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`); 130% is where it
-  stops: a larger step would need a layout below about 1230 × 690 page px. The workspace and rail adapt
+  (Smaller 90%, Standard 100%, Larger 115%, Largest 130%; js/uiscale_setting.js) with the same readability floor and
+  a ceiling: a step never leaves a page smaller than 1176 × 736 design px, the smallest the layout holds (rail, combat
+  column, top signboard). Largest is the full 130% at 1920 × 1080 and stops at 104% zoom on a 1366 × 768 laptop (1280 ×
+  720 tops out at Larger). Every step holds there without two-line labels, clipping or overflow
+  (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Phones (≤ 860px) stay responsive at 100%.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
