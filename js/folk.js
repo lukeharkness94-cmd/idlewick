@@ -83,7 +83,7 @@
     g.putImageData(d, 0, 0); };
   /* fr: an idle-life frame (polish stage 4, js/life.js): blink (eyes shut), breathe (shoulders up a pixel) and eager
      (brows up and a smile while a quest of theirs is ready); none is the plain portrait */
-  const paint = (f, fr = {}) => {
+  const paint = (f, fr = {}, K = 1) => {
     const L = f.look, c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
     const P = (x, y, col, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
     const sk = SKIN[L.skin] || SKIN.light, [hc, hs] = L.hair || ['#5a3a20', 'short'], hd = shade(hc, -.35), hl = shade(hc, .25);
@@ -149,14 +149,41 @@
       if (k === 'plume') { for (let y = 4; y < 12; y++) for (let x = 7; x < 25; x++) if (inFace(x, y + 3)) P(x, y, y < 6 ? h3 : x > 19 ? h2 : hc2); P(7, 11, h2, 18, 1); for (let i = 0; i < 6; i++) P(15 + i, 4 - Math.floor(i / 2), '#d83a2a', 2, 2); }
     }
     if (L.earring) P(23, 18, '#e8c040');
-    outline(g); const A = DQ.pixelArt; return (A && A.hires ? A.hires(c) : c).toDataURL();
+    const A = DQ.pixelArt; if (K > 1) return fine(g, L, fr, K);
+    outline(g); return (A && A.hires ? A.hires(c) : c).toDataURL();
   };
+  /* one pixel size (owner, 5 Dec 2026): a portrait shown at k times its 32 x 32 is drawn at k times the detail. The
+     portrait painted above (before its outline) is carried onto the fine grid, its stairs cut into fine diagonals
+     (A.fineSmooth), then outlined in one fine pixel and touched by hand at the new detail: a catchlight and a lower lid
+     in each eye, a lit edge on the nose, a parted line in the lips, a fine highlight in the hair. */
+  const fine = (g, L, fr, K) => { const A = DQ.pixelArt, W = 32 * K, src = g.getImageData(0, 0, 32, 32).data, hex = i => src[i + 3] ? (src[i] << 16 | src[i + 1] << 8 | src[i + 2]) + 1 : 0;
+    let C = new Array(W * W); for (let Y = 0; Y < W; Y++) for (let X = 0; X < W; X++) C[Y * W + X] = hex((((Y / K) | 0) * 32 + ((X / K) | 0)) * 4);
+    if (A && A.fineSmooth) C = A.fineSmooth(C, W, W, K);
+    const c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d'), im = x.createImageData(W, W), d = im.data;
+    for (let i = 0; i < C.length; i++) { const v = C[i]; if (!v) continue; const n = v - 1; d[i * 4] = n >> 16; d[i * 4 + 1] = n >> 8 & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; }
+    /* the outline, one fine pixel: every empty fine pixel touching the portrait takes a deep, cool shade of what it touches */
+    const s2 = new Uint8ClampedArray(d), at = (X, Y) => X >= 0 && Y >= 0 && X < W && Y < W && s2[(Y * W + X) * 4 + 3] ? (Y * W + X) * 4 : -1;
+    for (let Y = 0; Y < W; Y++) for (let X = 0; X < W; X++) { const i = (Y * W + X) * 4; if (s2[i + 3]) continue; const n = [at(X, Y + 1), at(X + 1, Y), at(X, Y - 1), at(X - 1, Y)].find(v => v >= 0); if (n == null) continue;
+      d[i] = Math.round(s2[n] * .26 + 16 * .74); d[i + 1] = Math.round(s2[n + 1] * .26 + 12 * .74); d[i + 2] = Math.round(s2[n + 2] * .26 + 34 * .74); d[i + 3] = 255; }
+    x.putImageData(im, 0, 0);
+    const q = 1 / K, F = (col, a, b, w = q, h = q) => { x.fillStyle = col; x.fillRect(Math.round(a * K), Math.round(b * K), Math.max(1, Math.round(w * K)), Math.max(1, Math.round(h * K))); };
+    const sk = SKIN[L.skin] || SKIN.light, [hc, hs] = L.hair || ['#5a3a20', 'short'];
+    if (!fr.blink && !L.glow) for (const ex of [12, 18]) { F('#2a2018', ex, 17 - q, 2, q); F('#ffffff', ex + q, 15 + q); F(shade(sk[0], -.12), ex, 17, 2, q); } /* catchlight, the iris's lower edge, a lower lid */
+    else if (L.glow && !fr.blink) for (const ex of [12, 18]) F('#fffbe0', ex + q, 15 + q);
+    F(shade(sk[0], .2), 16, 17, q, 2 - q); F(sk[2], 16 + 1 - q, 18 + 1 - q, q, q); /* the nose: lit down its left side, a shadow under the tip */
+    if (!L.grin) { F(shade('#8a4434', -.3), 14 + q, 21 + q, 4 - 2 * q, q); F(shade('#8a4434', .35), 15, 22 - q, 2, q); } /* the lips: parted, the lower one catching the light */
+    if (['short', 'braids', 'long', 'bun', 'wild'].includes(hs) && !(L.hat && ['hood', 'cowl', 'helmet', 'horned', 'chef', 'plume', 'minecap'].includes(L.hat[0]))) for (let i = 0; i < 5; i++) F(shade(hc, .45), 10 + i * 1.5 + q, 8 + (i % 2) * q); /* a fine sheen along the hair */
+    const u = c.toDataURL(); if (A && A.setLogical) A.setLogical(u, 32, 32); return u; };
   const cache = {};
-  DQ.folkUrl = f => cache[f.id] || (cache[f.id] = paint(f));
+  /* k: drawn at k times the detail, for a portrait shown at k times its size (folkPortrait picks it from the size) */
+  const kOf = k => { const A = DQ.pixelArt; return A && A.fineK ? A.fineK(k) : 1; };
+  DQ.folkUrl = (f, k = 1) => { const K = kOf(k), id = K > 1 ? f.id + '@' + K : f.id; return cache[id] || (cache[id] = paint(f, {}, K)); };
   /* the same portrait in an idle-life frame; key: 'e' eager, 'b' blink, 'r' breathe, in that order (js/life_rules.js
      portraitKey); '' is the plain portrait */
-  DQ.folkFrameUrl = (f, key = '') => { if (!key) return DQ.folkUrl(f); const k = f.id + ':' + key; return cache[k] || (cache[k] = paint(f, { eager: key.includes('e'), blink: key.includes('b'), breathe: key.includes('r') })); };
-  DQ.folkPortrait = (giver, size = 64, cls = '') => { const f = DQ.folkOf(giver); return f ? `<img class="px folk-face ${cls}" data-folk="${f.id}" src="${DQ.folkUrl(f)}" width="${size}" height="${size}" alt="${esc(f.n)}">` : ''; };
+  DQ.folkFrameUrl = (f, key = '', k = 1) => { if (!key) return DQ.folkUrl(f, k); const K = kOf(k), id = f.id + ':' + key + (K > 1 ? '@' + K : ''); return cache[id] || (cache[id] = paint(f, { eager: key.includes('e'), blink: key.includes('b'), breathe: key.includes('r') }, K)); };
+  /* the whole scale a box shows the 32 x 32 portrait at (64 is 2, 192 is 6); a size that is not a whole multiple keeps the plain drawing */
+  DQ.folkK = size => (size % 32 === 0 && size >= 64 ? size / 32 : 1);
+  DQ.folkPortrait = (giver, size = 64, cls = '') => { const f = DQ.folkOf(giver), k = DQ.folkK(size); return f ? `<img class="px folk-face ${cls}" data-folk="${f.id}"${k > 1 ? ` data-fk="${k}"` : ''} src="${DQ.folkUrl(f, k)}" width="${size}" height="${size}" alt="${esc(f.n)}">` : ''; };
 
   /* what you know: a note shows once its quest is finished; "meet" once any of their quests is under way */
   const qs = f => D.QUESTS.filter(q => q.giver === f.n);

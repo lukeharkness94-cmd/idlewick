@@ -7,9 +7,9 @@ const esc = Q.esc || (s => String(s));
 const img = (u, w, h, box, cls = '', alt = '') => A.img(u, w, h, box, cls, alt);
 
 /* ---------- items and equipment ---------- */
-Q.itemIco = it => { const u = it && A.itemUrl(it.id); return u ? img(u, 16, 16, 48, 'item-art', it.name || '') : ''; };
+Q.itemIco = it => { const u = it && A.itemUrl(it.id); return u ? img(u, 16, 16, 48, 'item-art', it.name || '').replace('<img ', `<img data-item="${it.id}" `) : ''; }; /* data-item: the snapper redraws it at the detail it is shown */
 Q.gearIconUrl = id => A.itemUrl(id);
-Q.gearIco = (id, cls = '') => { const u = A.itemUrl(id); return u ? img(u, 16, 16, 48, 'gico ' + cls, (D.ITEMS[id] || {}).name || '') : ''; };
+Q.gearIco = (id, cls = '') => { const u = A.itemUrl(id); return u ? img(u, 16, 16, 48, 'gico ' + cls, (D.ITEMS[id] || {}).name || '').replace('<img ', `<img data-item="${id}" `) : ''; };
 /* the shared entry point for larger art: items, creatures, gathering spots, trees, rocks, skills, plants */
 /* Creature views (owner, 28 Nov 2026: "each boss, creature, monster etc needs a side view and a front view - front
    view for when we're viewing them in menus and guides and such and a side view for when they're fighting, being
@@ -26,7 +26,7 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   /* a gathering subject's 64 x 64 drawing (js/pixel_items_big.js A.NODE_BIG) wherever its box is 64 px or more */
   if (size >= 64 && A.nodeBigUrl && ['wood', 'tree', 'mine', 'rock', 'thieve'].includes(kind)) { const u = A.nodeBigUrl(kind, id); if (u) return img(u, 64, 64, size, cls + ' px-big', alt || id); }
   /* an item's 64 x 64 drawing where its box shows it at 1x or more (js/pixel_items_big.js); the 16 x 16 sprite elsewhere */
-  if (kind === 'item') { if (!item) return ''; const big = size >= 64 && A.itemBigUrl ? A.itemBigUrl(id) : null; return big ? img(big, 64, 64, size, cls + ' px-big', alt || item.name) : img(A.itemUrl(id), 16, 16, size, cls, alt || item.name); }
+  if (kind === 'item') { if (!item) return ''; const big = size >= 64 && A.itemBigUrl ? A.itemBigUrl(id) : null; return big ? img(big, 64, 64, size, cls + ' px-big', alt || item.name) : (() => { const fk = size >= 32 && size % 16 === 0 && A.FINE ? size / 16 : 1; return img(fk > 1 && Q.itemFineUrl ? Q.itemFineUrl(id, fk) : A.itemUrl(id), 16, 16, size, cls, alt || item.name).replace('<img ', `<img data-item="${id}"${fk > 1 ? ` data-fk="${fk}"` : ''} `); })(); }
   if (kind === 'creature' || kind === 'thieve') { const k = String(id).replace(/^wild_/, '');
     /* bosses, mini-bosses and tower bosses have a 64 x 64 drawing for boxes that show it at 2x or more (the combat
        stage, big field-guide pictures); everywhere else the 32 x 32 one (pixel_bosses.js) */
@@ -35,7 +35,7 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
     const hb = size >= 128 && !!((A.BIG_VIEWS[view] && A.BIG_VIEWS[view][k]) || (A.hasBig && A.hasBig(k))), fk = Math.floor(size / (hb ? 64 : 32));
     if (fk > 1 && A.FINE && A.creatureFineUrl) { const fu = A.creatureFineUrl(k, view, fk, hb); if (fu) { const lg = A.logicalOf(fu) || [32, 32]; return img(fu, lg[0], lg[1], size, cls + (lg[0] > 32 ? ' px-big' : ''), alt || k).replace('<img ', `<img data-cre="${k}" data-view="${view}" `); } }
     const big = size >= 128 ? (A.creatureBigViewUrl(k, view) || (A.creatureBigUrl ? A.creatureBigUrl(k) : null)) : null; if (big) return img(big, 64, 64, size, cls + ' px-big', alt || k);
-    const u = A.creatureViewUrl(k, view) || (A.hasCreature(k) ? A.creatureUrl(k) : null); return u ? img(u, 32, 32, size, cls, alt || k) : ''; }
+    const u = A.creatureViewUrl(k, view) || (A.hasCreature(k) ? A.creatureUrl(k) : null); return u ? img(u, 32, 32, size, cls, alt || k).replace('<img ', `<img data-cre="${k}" data-view="${view}" `) : ''; }
   if (kind === 'island') { const u = A.islandUrl && A.islandUrl(id); return u ? img(u, 32, 32, size, cls, alt || id) : ''; }
   if (kind === 'fish') { const s = A.url('fishnode:' + id, () => A.fishPortrait(id)); return s ? img(s, 64, 64, size, cls, alt || id) : ''; }
   if (kind === 'wood' || kind === 'tree') return img(A.treeUrl(id), 32, 48, size * 1.1, cls, alt || id);
@@ -53,19 +53,30 @@ Q.animalSprite = (a, size = 96, cls = '') => Q.artImage('creature', a.id, size, 
 /* crop plots: soil, sprout, young plant, mature (the live binder in ui_extra.js re-renders through this) */
 Q.plantSprite = (stage, col, size = 96, cls = '') => { const c = D.CROPS.find(x => x.col === col); const alt = !c ? 'Empty soil' : c.name + (stage >= 3 ? ' ready to harvest' : stage === 0 ? ' just sown' : ' growing'); return img(A.plantUrl(c ? stage : 0, c ? c.id : null), 16, 16, size, cls, alt); };
 Q.trophyArt = (id, size = 88, cls = '') => { const g = !!(Q.understood && Q.understood(id)), tk = Math.floor(Math.min(size / 40, size / 44)), u = tk > 1 && A.trophyFineUrl ? A.trophyFineUrl(id, g, tk) : A.trophyUrl(id, g); /* at the detail it is shown at */ return u ? img(u, 40, 44, size, 'trophy-art ' + cls, (D.MON[id] ? D.MON[id].name : id) + ' trophy') : ''; };
-Q.furnIco = (id, ic) => img(A.furnUrl(id, ic), 16, 16, 40, 'furn-art', id);
-Q.cottageArt = () => `<img class="pxa cottage-art" src="${A.cottageUrl()}" width="192" height="160" alt="A cottage on the hill" draggable="false">`;
+/* a fitting's card: its 16 x 16 drawing at 3x in a 48 px box, drawn at that detail (the room picture's fitUrl, js/decor.js);
+   data-furn lets the snapper redraw it at the scale the box ends up */
+Q.furnFineUrl = (id, ic, K) => { K = A.fineK ? A.fineK(K) : 1; if (!(K > 1) || !A.fineUrl) return A.furnUrl(id, ic);
+  return A.fineUrl('furn2:' + id, K, () => { const sp = A.furnSprite(id, ic); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }); };
+Q.furnIco = (id, ic) => img(Q.furnFineUrl(id, ic, 3), 16, 16, 48, 'furn-art', id).replace('<img ', `<img data-furn="${id}" data-furn-ic="${ic || ''}" data-fk="3" `);
+// The cottage is a 48 x 40 drawing shown at 4x (2x on short windows): draw it at that detail, one art pixel a design px.
+Q.cottageArt = (k0) => { const k = k0 || (document.documentElement.classList.contains('short') ? 2 : 4); const u = A.fineUrl ? A.fineUrl('cottage', k, () => A.sprites.cottage()) : A.cottageUrl(); return `<img class="pxa cottage-art" data-fk="${k}" src="${u}" width="${48 * k}" height="${40 * k}" alt="A cottage on the hill" draggable="false">`; };
 Q.workerArt = skill => img(A.workerUrl(skill), 32, 32, 44, 'worker-art', skill + ' worker');
 
 /* ---------- town scenes, with every restoration project in its current state ---------- */
 const scenes = {};
-Q.sceneUrl = id => { const ids = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === id), stages = {};
+/* k: the detail to draw at (2 for Home, Village and the cards; the page's backdrop asks for the whole scale it shows the
+   town at, js/backdrop.js). The big ones (3x and up, a few MB each as pictures) are kept for the last two towns only. */
+const bigScenes = [];
+Q.sceneUrl = (id, k = 2, peek = false) => { const ids = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === id), stages = {};
   for (const k of ids) stages[k] = Q.projectStage ? Q.projectStage(k) : ((Q.S && Q.S.projects && Q.S.projects[k]) ? 4 : 0);
   /* what else belongs in the town at its own scale: your boats at Saltmere, traps where you lay them, your crops */
   const S = Q.S || {}, un = S.unlocked || {}, extras = { crews: ids.filter(k => S.projectLabour?.[k] && !S.projects[k]), boats: id === 'saltmere' ? (D.BOATS || []).filter(([b]) => Q.have && Q.have(b) > 0).map(r => r[2]) : [],
     traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming, signs: Q.signsShown ? Q.signsShown(id) : {} };
-  const key = id + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',');
-  if (!scenes[key]) { const c = A.sceneFor(id, stages, extras); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); if (c.lw && A.setLogical) A.setLogical(scenes[key], c.lw, c.lh); } return scenes[key]; }; /* a fine town keeps its 640 x 360 logical size */
+  const key = id + '@' + k + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',');
+  if (!scenes[key] && peek) return null; /* peek: only what is drawn already (the backdrop draws a big one when idle) */
+  if (!scenes[key]) { const c = A.sceneFor(id, stages, extras, k); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); if (c.lw && A.setLogical) A.setLogical(scenes[key], c.lw, c.lh);
+    if (k > 2) { bigScenes.push(key); while (bigScenes.length > 2) delete scenes[bigScenes.shift()]; } } return scenes[key]; };
+/* a fine town keeps its 640 x 360 logical size */
 /* the part of town where a skill happens, at the hero's scale (towns.js districtFor) */
 const districts = {};
 Q.districtUrl = (town, kind, key, choice) => { if (!A.districtFor) return Q.sceneUrl(town);
@@ -77,7 +88,9 @@ Q.districtUrl = (town, kind, key, choice) => { if (!A.districtFor) return Q.scen
     A.fineNote({ what: 'district', key: k, k: fk, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); } return districts[k]; };
 /* town scenes are not snapped to whole multiples (they would drop to 1x on most screens): the 640 x 360 drawing is
    doubled with Scale2x and fills its panel */
-UI.scene = (id, cls = '') => `<img class="scene pxscene ${cls}" data-town="${id}" src="${Q.sceneUrl(id)}" alt="" draggable="false">`;
+/* k: the detail to draw at; Home and the Village pass the whole scale their picture was last fitted at (js/town_walkers.js
+   Q.sceneK), so a redraw keeps one art pixel per design px without swapping pictures */
+UI.scene = (id, cls = '', k = 2) => `<img class="scene pxscene ${cls}" data-town="${id}" src="${Q.sceneUrl(id, k)}" alt="" draggable="false">`;
 
 /* ---------- the hero ---------- */
 const nearest = (list, hex) => { if (!hex) return 0; const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const a = h(hex); let best = 0, bd = 1e9; list.forEach((c, i) => { const b = h(c), d = a.reduce((s, v, k) => s + (v - b[k]) ** 2, 0); if (d < bd) { bd = d; best = i; } }); return best; };
@@ -226,6 +239,10 @@ const snapEls = els => {
   }
   for (const [el, w, h, k] of plan) { /* a creature drawn at k times the detail (artImage's data-cre): its drawing at the scale it is shown at */
     if (el.dataset.cre && A.FINE && A.creatureFineUrl) { const u = A.creatureFineUrl(el.dataset.cre, el.dataset.view || 'front', k, w / k > 32); if (u && el.getAttribute('src') !== u) el.src = u; }
+    else if (k > 1 && w / k === 16 && A.FINE && el.dataset.furn) { const u = Q.furnFineUrl(el.dataset.furn, el.dataset.furnIc, k); if (u && el.getAttribute('src') !== u) { el.src = u; el.dataset.fk = k; } }
+    else if (k > 1 && w / k === 16 && A.FINE && (el.dataset.item || el.dataset.egg || (el.dataset.tip || '').startsWith('item:'))) { /* an item or egg drawn at k times the detail */
+      const id = el.dataset.item || (el.dataset.tip || '').slice(5), u = el.dataset.egg ? (Q.eggUrl && Q.eggUrl(el.dataset.egg, k)) : (D.ITEMS[id] && Q.itemFineUrl ? Q.itemFineUrl(id, k) : null);
+      if (u && el.getAttribute('src') !== u) { el.src = u; el.dataset.fk = k; } }
     el.style.setProperty('width', w + 'px', 'important'); el.style.setProperty('height', h + 'px', 'important'); el.style.setProperty('flex-shrink', '0'); el.style.setProperty('max-width', 'none', 'important'); el.style.setProperty('max-height', 'none', 'important'); el.dataset.snapped = 1; }
   return els.length;
 };
@@ -244,4 +261,21 @@ if (typeof MutationObserver === 'function' && typeof ResizeObserver === 'functio
 /* for tests and docs/motion-performance.md: batches measured, sprites measured, time spent, sprites waiting to be shown */
 Q.snapStats = () => ({ flushes: stats.flushes, measured: stats.measured, ms: Math.round(stats.ms * 10) / 10, unsized: unsized.size });
 Q.snapPixels = snapAll;
+/* a creature whose box the stylesheet makes larger than the size it was asked for (the Where to fight portraits: 40 in
+   markup, 64 where the column is tall enough) is given the drawing at the detail it is shown at once the page is laid
+   out (A.creatureFineUrl); looked at after each render, never per frame */
+const fineCreatures = () => { if (!A.FINE || !A.creatureFineUrl) return; const z = Q.zoom || 1;
+  for (const im of document.querySelectorAll('#view img[data-cre]')) { const lg = (A.natOf && A.natOf(im)[0]) || 32; if (lg !== 32 || !im.naturalWidth) continue; const k = Math.round(im.getBoundingClientRect().width / z / lg);
+    if (k < 2 || Math.round(im.naturalWidth / lg) === k) continue; const u = A.creatureFineUrl(im.dataset.cre, im.dataset.view || 'front', k, false); if (u && (A.logicalOf(u) || [32])[0] === 32) im.src = u; } };
+/* an item's or egg's 16 x 16 drawing shown at k x (a 32 or 48 px box) is drawn at k times the detail (A.fineUrl, finished on
+   the fine grid like the hearth's keepsakes), one art pixel per design px; the 1x drawing stays for 16 px boxes */
+Q.itemFineUrl = (id, K) => { if (!(K > 1) || !A.fineUrl || !A.itemSprite) return A.itemUrl(id);
+  return A.fineUrl('hearthitem:' + id, K, () => { const sp = A.itemSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }) || A.itemUrl(id); };
+const fineSmall = () => { if (!A.FINE || !A.fineUrl) return; const z = Q.zoom || 1;
+  for (const im of document.querySelectorAll('#view img[data-item], #view img[data-egg], #view img.pxa[data-tip^="item:"], #view img.sm-item[data-item]')) {
+    const lg = A.logicalOf && A.logicalOf(im.src); if (lg ? lg[0] !== 16 : im.naturalWidth && im.naturalWidth !== 16) continue;
+    const w = im.getBoundingClientRect().width / z, k = Math.round(w / 16); if (k < 2 || Math.abs(w - 16 * k) > .5 || +(im.dataset.fk || 1) === k) continue;
+    const id = im.dataset.item || (im.dataset.tip && im.dataset.tip.startsWith('item:') ? im.dataset.tip.slice(5) : null);
+    const u = im.dataset.egg ? (Q.eggUrl && Q.eggUrl(im.dataset.egg, k)) : (id && D.ITEMS[id] ? Q.itemFineUrl(id, k) : null); if (u) { im.src = u; im.dataset.fk = k; } } };
+const r0 = UI.render; if (r0) UI.render = (...a) => { const r = r0(...a); try { fineCreatures(); fineSmall(); } catch (e) { /* a picture keeps its plain drawing */ } return r; };
 })();

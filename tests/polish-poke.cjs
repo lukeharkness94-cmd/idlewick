@@ -144,7 +144,13 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     await p.waitForFunction(() => DQ.hearthPet.id() === 'cinder' && DQ.hearthPet.image(), null, { timeout: 5000 });
     const spots = await p.evaluate(() => DQ.hearthLive().spots); for (const k of ['pet', 'poke:fire', 'poke:clock', 'poke:lamp', 'poke:pet']) assert.ok(spots.includes(k), 'hearth target ' + k);
     await both(p, '.lw-poke[data-poke="fire"]', 'fire', 'Enter', /^Stoke the fire$/);
-    await p.waitForTimeout(150); let st = await p.evaluate(() => DQ.pokes.state()); assert.ok(st.fire > .5, 'the fire flares ' + st.fire); await shot(p, 'hearth-fire-1440');
+    await p.waitForTimeout(150); let st = await p.evaluate(() => DQ.pokes.state());
+    /* read against the time since the key stoked it (a loaded machine can take over a second to deliver the key and the
+       read): the key stoked it just now, the fire follows the flare curve from that moment, and it is flaring while
+       inside the flare */
+    { const F = await p.evaluate(() => DQ.POKE.T.fire); assert.ok(st.fireAge >= 0 && st.fireAge < 5, 'the key stoked the fire just now ' + st.fireAge);
+      assert.ok(Math.abs(st.fire - (await p.evaluate(a => DQ.POKE.fireLevel(a), st.fireAge))) < .02, 'the fire follows its flare from the stoke ' + JSON.stringify(st));
+      if (st.fireAge < F.flare - .1) assert.ok(st.fire > .5, 'the fire flares ' + st.fire); else assert.ok(st.fire > 0, 'the fire is still stoked ' + st.fire); } await shot(p, 'hearth-fire-1440');
     await both(p, '.lw-poke[data-poke="clock"]', 'clock', ' ', /^Wind the mantel clock$/);
     await p.waitForTimeout(400); await shot(p, 'hearth-clock-1440');
     await p.waitForTimeout(1600); st = await p.evaluate(() => DQ.pokes.state()); assert.equal(st.clock, 1, 'the hands run on to the hour (13:00 in a test browser)');

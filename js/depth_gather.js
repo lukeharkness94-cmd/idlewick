@@ -274,7 +274,7 @@ if (DQ.advanceWorld) { const w0 = DQ.advanceWorld; DQ.advanceWorld = dt => { con
 
 /* ================= the page ================= */
 const A = DQ.pixelArt;
-const pic = (name, size = 32) => { const u = PIC[name] && A && A.url ? A.url('dg:' + name, PIC[name]) : ''; return u ? `<img class="px ${size >= 32 ? 'dp-cpic ' : ''}dg-pic" src="${u}" width="${size}" height="${size}" alt="">` : ico('star'); };
+const pic = (name, size = 32) => { const fk = size >= 32 && size % 16 === 0 ? size / 16 : 1, u = PIC[name] && A && A.url ? (fk > 1 && A.fineUrl ? A.fineUrl('dg:' + name, fk, PIC[name]) : A.url('dg:' + name, PIC[name])) : ''; /* drawn at the detail it is shown */ return u ? `<img class="px ${size >= 32 ? 'dp-cpic ' : ''}dg-pic" src="${u}" width="${size}" height="${size}" alt="">` : ico('star'); };
 const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco && D.ITEMS[id] ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
 const pips = (v, n = 5) => `<span class="dp-pips">${Array.from({ length: n }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>`;
 const dur = ms => { const m = Math.ceil(ms / MIN); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
@@ -395,7 +395,7 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
     /* a hybrid packet is tied with string and stamped with a cross */
     s.line(3, 5, 12, 5, null, '#6a4a2a'); s.fix(4, 12, h.col); s.fix(6, 14, h.col); s.fix(5, 13, h.col); s.fix(11, 12, '#6a4a2a'); s.fix(12, 13, '#6a4a2a'); };
   const cache = new Map(), item0 = A.itemSprite;
-  A.itemSprite = id => { if (!ART[id]) return item0(id); if (!cache.has(id)) { const sp = Spr(16, 16); ART[id](sp); cache.set(id, sp.render()); } const arr = cache.get(id), sp = Spr(16, 16); arr.forEach((v, i) => { if (v) sp.fix(i % 16, (i / 16) | 0, v); }); sp.render = () => arr.slice(); return sp; };
+  A.itemSprite = id => { if (!ART[id]) return item0(id); if (A.scaleNow && A.scaleNow() > 1) { const sp = Spr(16, 16); ART[id](sp); return sp; } /* at a finer detail (A.fineUrl) drawn there, never cached */ if (!cache.has(id)) { const sp = Spr(16, 16); ART[id](sp); cache.set(id, sp.render()); } const arr = cache.get(id), sp = Spr(16, 16); arr.forEach((v, i) => { if (v) sp.fix(i % 16, (i / 16) | 0, v); }); sp.render = () => arr.slice(); return sp; };
   const mi0 = A.materialItem; if (mi0) A.materialItem = id => !!ART[id] || mi0(id);
   /* the hybrids standing in the plot: young (2) and ready (3); sown and sprouting are any crop's */
   const ps0 = A.plantStage; if (ps0) { A.plantStage = (stage, crop) => { const h = HYB.find(x => x.id === crop); if (!h) return ps0(stage, crop); if (stage <= 1) return ps0(stage, 'potato');

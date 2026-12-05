@@ -138,7 +138,11 @@ const GOODS = {
 const keeperArt = new Map();
 /* a keeper in a frame: 64 x 40, the shelf behind, the keeper (the hero painter with their own looks), the counter in
    front with a mug and the shop bell; the frames move only the eyes, the arms, the mug and (a nod) the whole figure */
-const keeperUrl = (town, frame) => { const key = town + ':' + frame; if (keeperArt.has(key)) return keeperArt.get(key); const P = A(); if (!P || !P.hero) return null;
+/* k: shown at k times (the header's whole scale); one pixel size (owner, 5 Dec 2026): the frame is carried onto a grid
+   k times finer, its stairs cut into fine diagonals (A.fineSmooth), so one art pixel is one design px */
+const keeperUrl = (town, frame, k = 1) => { const P0 = A(), kk = P0 && P0.fineK ? P0.fineK(k) : 1; if (kk > 1) { const key = town + ':' + frame + '@' + kk; if (keeperArt.has(key)) return keeperArt.get(key);
+    const one = keeperUrl(town, frame); if (!one) return null; const u = fineFrom(one, kk); keeperArt.set(key, u); preload(u); return u; }
+  const key = town + ':' + frame; if (keeperArt.has(key)) return keeperArt.get(key); const P = A(); if (!P || !P.hero) return null;
   const K = L.keeperOf(town), s = P.Spr(64, 40), R = P.R, ink = P.INK;
   /* the shelf and what is on it */
   const shelf = P.ramp('#7a5236'); s.rect(3, 13, 58, 2, shelf); s.rect(5, 15, 2, 3, shelf); s.rect(57, 15, 2, 3, shelf);
@@ -165,8 +169,15 @@ const keeperUrl = (town, frame) => { const key = town + ':' + frame; if (keeperA
   s.rect(0, 27, 64, 2, top); s.rect(1, 29, 62, 11, front); for (const X of [16, 32, 48]) s.line(X, 30, X, 39, null, front.lo);
   if (!polishing) { const mug = P.ramp('#d8d0c0'); s.rect(47, 23, 4, 4, mug); s.rect(51, 24, 1, 2, mug); }
   const brass = R.gold || P.ramp('#e6b84a'); s.ell(9, 25, 2.2, 1.8, brass); s.rect(7, 26, 5, 1, brass); s.fix(9, 22, brass.lo);
-  const u = P.toCanvas(s).toDataURL(); keeperArt.set(key, u); preload(u); return u; };
+  const cv = P.toCanvas(s), u = cv.toDataURL(); keeperRaw.set(u, cv); keeperArt.set(key, u); preload(u); return u; };
 
+const fineFrom = (url, k) => { const P = A(), raw = keeperRaw.get(url); if (!raw) return url; const w = raw.width, h = raw.height, d = raw.getContext('2d').getImageData(0, 0, w, h).data, W = w * k, H = h * k;
+  let C = new Array(W * H); for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = (((Y / k) | 0) * w + ((X / k) | 0)) * 4; C[Y * W + X] = d[i + 3] ? (d[i] << 16 | d[i + 1] << 8 | d[i + 2]) + 1 : 0; }
+  if (P.fineSmooth) C = P.fineSmooth(C, W, H, k);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), o = im.data;
+  for (let i = 0; i < C.length; i++) { const v = C[i]; if (!v) continue; const n = v - 1; o[i * 4] = n >> 16; o[i * 4 + 1] = n >> 8 & 255; o[i * 4 + 2] = n & 255; o[i * 4 + 3] = 255; }
+  x.putImageData(im, 0, 0); const u = c.toDataURL(); if (P.setLogical) P.setLogical(u, w, h); return u; };
+const keeperRaw = new Map();
 let react = null; /* the last purchase or sale: { kind, t0 } */
 const KW = 64, KH = 40;
 const keeperPart = head => {
@@ -183,12 +194,12 @@ const keeperPart = head => {
     fit = L.fitBox({ x: bw, y: bt, w: head.clientWidth, h: head.clientHeight }, obstacles, KW, KH, [3, 2, 1], 8);
     if (!fit) { box.hidden = true; return; }
     box.hidden = false; Object.assign(box.style, { left: (fit.x - bw) + 'px', top: (fit.y - bt) + 'px', width: fit.w + 'px', height: fit.h + 'px' }); img.width = fit.w; img.height = fit.h;
-    Object.assign(img.style, { width: fit.w + 'px', height: fit.h + 'px' });
+    Object.assign(img.style, { width: fit.w + 'px', height: fit.h + 'px' }); const k0 = fk; fk = Math.max(1, Math.round(fit.w / KW)); img.dataset.fk = fk; L.KEEPER_FRAMES.forEach(f => keeperUrl(town, f, fk)); /* every frame drawn here, never in a frame of life */ if (fk !== k0) img.src = keeperUrl(town, 'idle', fk); /* only when the detail changed: a re-layout keeps a nod or a wave */
   };
-  img.src = keeperUrl(town, 'idle'); place();
+  let fk = 1; img.src = keeperUrl(town, 'idle'); place();
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => place()) : null; if (ro) ro.observe(head);
   return { kind: 'keeper', el: box, town, get fit() { return fit; },
-    tick(t, still) { if (box.hidden) return; setSrc(img, keeperUrl(town, L.keeperFrame(seed, t, react, still))); },
+    tick(t, still) { if (box.hidden) return; setSrc(img, keeperUrl(town, L.keeperFrame(seed, t, react, still), fk)); },
     dispose() { if (ro) ro.disconnect(); box.remove(); head.classList.remove('lw-keeper-host'); } };
 };
 const onShop = () => document.body.dataset.page === 'shop' || UI.view === 'shop';
@@ -211,10 +222,11 @@ const portraitPart = img => {
   const seed = L.seedOf('folk:' + f.id) + (img.width || 0);
   let mood = 'calm';
   const refresh = () => { mood = L.portraitMood(DQ.folkQuestStates ? DQ.folkQuestStates(f.id) : []); };
-  refresh(); ['', 'b', 'r', 'br', 'e', 'eb', 'er', 'ebr'].forEach(k => { if (mood === 'eager' || !k.includes('e')) preload(DQ.folkFrameUrl(f, k)); });
+  const fk = +img.dataset.fk || 1; /* drawn at the detail its box shows it (js/folk.js folkPortrait) */
+  refresh(); ['', 'b', 'r', 'br', 'e', 'eb', 'er', 'ebr'].forEach(k => { if (mood === 'eager' || !k.includes('e')) preload(DQ.folkFrameUrl(f, k, fk)); });
   return { kind: 'portrait', el: img, folk: f.id, get mood() { return mood; }, refresh,
-    tick(t, still) { setSrc(img, DQ.folkFrameUrl(f, L.portraitKey(L.portraitFrame(seed, t, mood, still)))); },
-    dispose() { if (img.isConnected) img.setAttribute('src', DQ.folkUrl(f)); } };
+    tick(t, still) { setSrc(img, DQ.folkFrameUrl(f, L.portraitKey(L.portraitFrame(seed, t, mood, still)), fk)); },
+    dispose() { if (img.isConnected) img.setAttribute('src', DQ.folkUrl(f, fk)); } };
 };
 
 /* ================= the field guide ================= */

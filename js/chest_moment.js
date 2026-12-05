@@ -65,7 +65,9 @@ const art0 = K => {
   return { closed: A.toCanvas(closed), open: A.toCanvas(open), K };
 };
 /* a find's own drawing at the moment's detail */
-const findUrl = (id, K) => (K > 1 && A.fineUrl && A.itemSprite ? A.fineUrl('chestitem:' + id, K, () => { const sp = A.itemSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }) : A && A.itemUrl ? A.itemUrl(id) : null);
+/* (one pixel size, 5 Dec 2026: a find is its own 64 x 64 drawing, js/pixel_items_big*.js, shown at 64 screen px, one art
+   pixel to one; the 16 x 16 sprite at the moment's detail only for a find without one) */
+const findUrl = (id, K) => (A && A.itemBigUrl && A.itemBigUrl(id)) || (K > 1 && A.fineUrl && A.itemSprite ? A.fineUrl('chestitem:' + id, K, () => { const sp = A.itemSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }) : A && A.itemUrl ? A.itemUrl(id) : null);
 const findImg = new Map();
 const imgOf = (id, onload, K = 1) => { const key = id + '@' + K; let im = findImg.get(key); if (!im) { im = new Image(); const u = findUrl(id, K); if (u) im.src = u; findImg.set(key, im); }
   if (onload && !(im.complete && im.naturalWidth)) im.addEventListener('load', onload, { once: true }); return im; };
@@ -130,14 +132,14 @@ DQ.chestMoment = (got, done) => {
       lx.fillStyle = '#fff6d0'; if (K > 1) { const r = v > .85 ? 1.5 : .67; lx.fillRect(sx, sy, q * 2, q * 2); lx.fillRect(sx - r, sy + q / 2, 2 * r + 2 * q, q); lx.fillRect(sx + q / 2, sy - r, q, 2 * r + 2 * q); continue; } /* a four-point twinkle, thin on the fine grid */
       lx.fillRect(sx, sy, 1, 1); if (v > .85) { lx.fillRect(sx - 1, sy, 3, 1); lx.fillRect(sx, sy - 1, 1, 3); } }
     /* the finds: each rises out of the chest and settles in a row below it, at twice its drawing */
-    const nw = im => (DQ.pixelArt && DQ.pixelArt.natOf ? DQ.pixelArt.natOf(im)[0] : 0) || im.naturalWidth, iw = im => nw(im) * Math.max(1, Math.round(cw / 2 / nw(im))), /* the logical width: a fine drawing keeps its box */ size = Math.round(cw / 2), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
+    const nw = im => (DQ.pixelArt && DQ.pixelArt.natOf ? DQ.pixelArt.natOf(im)[0] : 0) || im.naturalWidth, iw = im => nw(im) >= 64 ? 64 / U : nw(im) * Math.max(1, Math.round(cw / 2 / nw(im))), /* in chest pixels: a 64 x 64 drawing at one art pixel per screen pixel, a 16 x 16 one at half the chest's width */ size = Math.max(4, Math.round(64 / U)), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
     /* as many to a row as fit the screen, rows centred under the chest */
     const per = Math.max(1, Math.min(items.length, Math.floor((lw - 4) / gap))), rowY = r => cy + Math.round(ch * .95) + r * (size + 14);
     const slot = i => { const r = Math.floor(i / per), inRow = Math.min(per, items.length - r * per), c = i - r * per; return [cx - Math.round((inRow - 1) * gap / 2) + c * gap, rowY(r)]; };
     p.finds.forEach((f, i) => { const u = still ? T.rise : t - f.at; const lab = finds[i]; if (u < 0) { if (lab) lab.classList.remove('on'); return; }
       const im = imgOf(f.id, still ? () => cur && cur.el === el && draw(st.t) : null, K * Math.max(1, Math.round(cw / 2 / 16))); const k = Math.min(1, u / T.rise), e = 1 - Math.pow(1 - k, 3), [tx, ty] = slot(i), fx = Math.round(cx + (tx - cx) * e), fy = Math.round(cy - 4 + (ty - (cy - 4)) * e - Math.sin(k * Math.PI) * 14);
       if (im.complete && im.naturalWidth) { const w = iw(im);
-        lx.fillStyle = 'rgba(255,230,160,.18)'; lx.beginPath(); lx.ellipse(fx, fy, w * .7, w * .7, 0, 0, 6.283); lx.fill(); lx.drawImage(im, fx - Math.round(w / 2), fy - Math.round(w / 2), w, w); }
+        lx.fillStyle = 'rgba(255,230,160,.18)'; lx.beginPath(); lx.ellipse(fx, fy, w * .7, w * .7, 0, 0, 6.283); lx.fill(); lx.drawImage(im, fx - Math.round(w * U / 2) / U, fy - Math.round(w * U / 2) / U, w, w); }
       if (k >= 1 && lab) { lab.classList.add('on'); const pg = v => DQ.toPage ? DQ.toPage(v) : v; /* screen to page pixels: the interface zoom (js/scale.js) */ Object.assign(lab.style, { left: pg(fx * U) + 'px', top: pg((fy + Math.round(size / 2) + 3) * U) + 'px' }); }
       if (u >= 0) sound('find' + i, /^gem_/.test(f.id) ? 'gem' : 'mat_metal'); });
     x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(lo, 0, 0, lw * U, lh * U); /* K = U: one to one */

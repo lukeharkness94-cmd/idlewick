@@ -85,13 +85,15 @@ A.openingPigeon = (frame = 'sit', k = 1) => { const K = FK(k); return memo('pige
   if (s.grain) s.grain(body, 13, .12); s.outline(); return s.canvas(); })); };
 
 /* ---------- the belfry from above, at town scale (32 x 32): the town's own bell-frame site, the bell nudged or gone ---------- */
-A.openingBelfryTop = (state = 'bell', nudge = 0) => memo(`belfrytop:${state}:${nudge}`, () => {
-  const c = canvas(32, 32), x = c.getContext('2d'), piece = A.stagePiece ? A.stagePiece('bell', 4) : null; if (!piece) return c;
-  const src = piece.canvas(), bell = canvas(14, 13); bell.getContext('2d').drawImage(src, 9, 9, 14, 13, 0, 0, 14, 13);
-  x.drawImage(src, 0, 0); x.clearRect(9, 9, 14, 13);
-  if (state === 'bell') x.drawImage(bell, 9 + nudge, 9);
-  else { const f = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); }; for (let y = 9; y < 20; y++) { const dx = Math.round(nudge * (y - 9) / 11); f('#2a1c10', 15 + dx, y, 3, 1); f('#c8b48a', 16 + dx, y, 1, 1); } f('#e0d0a8', 16 + nudge, 20, 1, 1); }
-  return c; });
+A.openingBelfryTop = (state = 'bell', nudge = 0, k = 1) => { const K = FK(k); return memo(`belfrytop:${state}:${nudge}@${K}`, () => at(K, () => { /* at the town shot's detail (js/intro.js) */
+  const c = canvas(32 * K, 32 * K), x = c.getContext('2d'), piece = A.stagePiece ? A.stagePiece('bell', 4) : null; x.imageSmoothingEnabled = false; if (!piece) return c;
+  const src = piece.canvas(), q = src.width / 32, bell = canvas(14 * q, 13 * q); bell.getContext('2d').drawImage(src, 9 * q, 9 * q, 14 * q, 13 * q, 0, 0, 14 * q, 13 * q);
+  x.drawImage(src, 0, 0, 32 * K, 32 * K); x.clearRect(9 * K, 9 * K, 14 * K, 13 * K);
+  if (state === 'bell') x.drawImage(bell, (9 + nudge) * K, 9 * K, 14 * K, 13 * K);
+  else { /* the rope alone, its sway and twist on the fine grid */ const f = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(Math.round(a * K), Math.round(b * K), Math.max(1, Math.round(w * K)), Math.max(1, Math.round(h * K))); };
+    for (let y = 9; y < 20; y += 1 / K) { const dx = nudge * (y - 9) / 11; f('#2a1c10', 15 + dx, y, 3, 1 / K); f('#c8b48a', 16 + dx, y, 1, 1 / K); if (K > 1 && Math.round(y * K) % 3 === 0) f('#e0d0a8', 16 + dx + (Math.round(y * K) % 2) / K, y, 1 / K, 1 / K); }
+    f('#2a1c10', 15 + nudge, 20, 3, 1 + 1 / K); f('#e0d0a8', 16 + nudge, 20, 1, 1); }
+  return c; })); };
 
 /* ---------- the road home, side-on (320 x 180), four seamless layers for parallax ---------- */
 const RW = 320, RH = 180, GROUND = 160; /* the hero's feet */

@@ -521,7 +521,7 @@ h1,h2,h3,.brand b,.logo h1,.tbtn,.nm{letter-spacing:.01em}
 .t-lv,.skillhero .lv,.hero .lv{font-family:var(--f-display);font-weight:600}
 .ml{font-family:'Pixelify Sans',serif}
 .logo .ic{width:72px;height:72px;color:var(--brass-hi);filter:drop-shadow(0 0 18px #f3d58a99)}
-.brand .ic{width:28px;height:28px;color:var(--brass-hi)}
+.brand .ic{width:32px;height:32px;color:var(--brass-hi)}
 /* Main quests */
 .quest.main{border-color:color-mix(in srgb,var(--c) 60%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,#18232a),#131b20 55%);position:relative;padding-top:30px}
 .mq-ribbon{display:inline-flex;align-items:center;gap:6px;font:600 var(--fs-tag) var(--f-display);letter-spacing:.04em;color:#1b1405;background:linear-gradient(180deg,#f3d58a,#d8a64a);padding:3px 12px;border-radius:0 0 8px 8px;box-shadow:0 3px 8px #0006}
@@ -640,12 +640,12 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .beast img.px24{width:72px;height:72px}.drops .unkn{align-self:center;margin-left:4px}
 .lootrow[data-do]{cursor:pointer}.lootrow[data-do]:hover{background:color-mix(in srgb,var(--c) 16%,transparent)}.lootrow .rar{display:flex;flex-direction:column;align-items:flex-end}.lootrow .where{font:500 var(--fs-tag) var(--f-body);color:var(--mute);letter-spacing:0}.lootrow .where.bank{color:var(--warn)}
 /* ---------- Everything on a 24px grid ---------- */
-.ic.pxi{width:24px;height:24px;vertical-align:-6px}
+.ic.pxi{width:16px;height:16px;vertical-align:-6px}
 .ic.pxi.lg,.big .pxi,.ring .mid .pxi,.card .ico .pxi,.eq .pxi,.slot .pxi,.lb-ic .pxi,.locked-page .big .pxi,.skillhero .big .pxi,.ev-ic .pxi,.brand .ic.pxi{width:48px;height:48px;vertical-align:middle}
-.brand .ic.pxi{width:24px;height:24px}
+.brand .ic.pxi{width:16px;height:16px}
 .logo .ic.pxi{width:72px;height:72px}
-.t-ic .pxi,.n-ic .pxi,.itm .pxi,.fu-ic .pxi,.w-ic .pxi,.card .ico .pxi{width:24px;height:24px}
-.slot .pxi,.eq .pxi{width:24px;height:24px}
+.t-ic .pxi,.n-ic .pxi,.itm .pxi,.fu-ic .pxi,.w-ic .pxi,.card .ico .pxi{width:16px;height:16px}
+.slot .pxi,.eq .pxi{width:16px;height:16px}
 .plot .pspr{height:72px}
 .pxmap .mt.locked image.pxsvg{filter:grayscale(1) brightness(.55)}
 .portrait.pxport{place-items:end center}
@@ -710,7 +710,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .g-cat{font:600 var(--fs-tag) var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
 .g-b b{font-size:var(--fs-body);line-height:1.2}.g-sub{color:var(--mute);line-height:1.3}
 .g-b .bar{height:6px;margin-top:4px}.g-b .bar i{background:var(--c)}
-.g-eta{display:flex;gap:5px;align-items:center;font-size:var(--fs-tag);color:var(--mute)}.g-eta.ok{color:var(--good)}.g-eta .pxi{width:24px;height:24px}
+.g-eta{display:flex;gap:5px;align-items:center;font-size:var(--fs-tag);color:var(--mute)}.g-eta.ok{color:var(--good)}.g-eta .pxi{width:16px;height:16px}
 .g-go{font:700 var(--fs-tag) var(--f-body);color:var(--c);display:flex;align-items:center;gap:2px;white-space:nowrap}
 .gcat+.gcat{margin-top:14px}.gcat .k{margin-bottom:8px}
 .home2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -734,7 +734,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .packchip:hover{border-color:var(--brass)}.packchip .ic{width:18px;height:18px}
 .packchip.near{border-color:#e5b04a;color:#e5b04a}.packchip.full{border-color:#e2574c;color:#ff9b90;background:rgba(226,87,76,.12)}
 .packbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border:1px solid #e2574c;border-radius:12px;background:rgba(226,87,76,.1)}
-.pk-ic{color:#ff9b90;display:grid;place-items:center}.pk-ic .ic{width:26px;height:26px}
+.pk-ic{color:#ff9b90;display:grid;place-items:center}.pk-ic .ic{width:32px;height:32px}
 .pk-t{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}.pk-t small{color:var(--dim);line-height:1.35}
 .pk-b{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:860px){.h-btns{display:flex!important}.h-btns .iconb{display:none}}
@@ -765,7 +765,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .h-title{font-style:normal;font-weight:700;color:var(--brass-hi)}
 .mlist{display:flex;flex-direction:column;gap:8px}
 .msk{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--ground);border:1px solid var(--line)}
-.msk.got{border-color:var(--c)}.msk .ic{color:var(--c);display:grid;place-items:center}.msk .ic .ic{width:24px;height:24px}
+.msk.got{border-color:var(--c)}.msk .ic{color:var(--c);display:grid;place-items:center}.msk .ic .ic{width:16px;height:16px}
 .msk .mb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.msk .mb small{color:var(--dim)}.msk em{font-style:normal;color:var(--c);font-size:var(--fs-tag);margin-left:6px}
 .msk .bar i{background:var(--c)}.msk.locked{opacity:.7}.msk .mr{font-size:var(--fs-tag);color:var(--mute);white-space:nowrap}
 .mtitle{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--brass);color:var(--brass-hi)}
@@ -787,7 +787,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .filtbar .search{flex:1;min-width:140px;max-width:220px}
 .toolrows{display:flex;flex-direction:column;gap:8px}
 .toolrow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;background:var(--ground);border:1px solid var(--line)}
-.toolrow.locked{opacity:.55}.toolrow .ti{color:var(--c);display:grid;place-items:center}.toolrow .ti .ic{width:26px;height:26px}
+.toolrow.locked{opacity:.55}.toolrow .ti{color:var(--c);display:grid;place-items:center}.toolrow .ti .ic{width:32px;height:32px}
 .toolrow .tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.toolrow small{color:var(--dim)}
 .pips{display:flex;gap:3px;margin-top:3px}.pips i{width:14px;height:5px;border-radius:3px;background:var(--panel2);border:1px solid var(--line2)}.pips i.on{background:var(--c);border-color:var(--c)}
 .toolrow .max{font-size:var(--fs-tag);color:var(--brass-hi);font-weight:700;padding:0 6px}
@@ -877,7 +877,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 /* Selected-item bar: sits right above the grid so Equip is never off-screen on desktop */
 .selbar{display:flex;align-items:center;gap:10px;min-height:78px;padding:8px 10px;margin:0 0 10px;border-radius:10px;background:var(--ground);border:1px solid var(--line)}
 .sb-hint{display:flex;align-items:center;gap:8px;font-size:var(--fs-meta)}
-.sb-ic{width:40px;height:40px;flex:none;border-radius:9px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.sb-ic .ic{width:24px;height:24px}
+.sb-ic{width:40px;height:40px;flex:none;border-radius:9px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.sb-ic .ic{width:16px;height:16px}
 .sb-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.sb-n b{font-size:var(--fs-label)}.sb-l{font-size:var(--fs-tag);display:flex;gap:8px;flex-wrap:wrap}
 .sb-l .up{color:var(--good)}.sb-l .down{color:var(--bad)}.sb-l .cmpline{margin:0}
 .sb-b{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
@@ -905,7 +905,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 /* ---------- Screens put the main job first ---------- */
 .skillhero.compact{grid-template-columns:auto 1fr auto;gap:6px 14px;padding:12px 16px;align-items:center}
 .skillhero.compact .big.sm{width:44px;height:44px;font-size:var(--fs-h2)}
-.skillhero.compact .big.sm .pxi,.skillhero.compact .big.sm .ic{width:26px;height:26px}
+.skillhero.compact .big.sm .pxi,.skillhero.compact .big.sm .ic{width:32px;height:32px}
 .sk-main{min-width:0;display:flex;flex-direction:column;gap:4px}
 .sk-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.sk-top h2{font-size:var(--fs-h3)}
 .sk-lv{font:700 var(--fs-h1)/1 var(--f-display);color:var(--c)}
@@ -1007,7 +1007,7 @@ h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-read)}
 .dg-rows{display:flex;flex-direction:column;gap:4px}
 .dg-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;text-align:left;width:100%;padding:7px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));color:var(--ink)}
 .dg-row:hover{background:color-mix(in srgb,var(--c) 20%,transparent)}
-.dg-row .n-ic{color:var(--c)}.dg-row .ic{width:20px;height:20px}
+.dg-row .n-ic{color:var(--c)}.dg-row .ic{width:16px;height:16px}
 .dg-t{display:flex;flex-direction:column;min-width:0}.dg-t b{font-size:var(--fs-label);line-height:1.2}.dg-t small{font-size:var(--fs-tag);color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dg-row.more{grid-template-columns:1fr auto;background:transparent;border-style:dashed}
 .bellb{position:relative}
@@ -1021,7 +1021,7 @@ h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-read)}
 
 /* ---------- Close buttons: one size, one corner, one centre ---------- */
 .note .n-x,.pin-x{position:absolute;top:7px;right:7px;width:28px;height:28px;display:grid;place-items:center;padding:0;line-height:1;border-radius:8px;z-index:2}
-.n-x .ic,.pin-x .ic{width:14px;height:14px}
+.n-x .ic,.pin-x .ic{width:16px;height:16px}
 .note .n-b{padding-right:24px}
 .note.digest{padding:8px 10px 14px}
 .dg-h{min-height:28px;margin:0 30px 4px 6px}
@@ -1040,7 +1040,7 @@ h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-read)}
   .dock::-webkit-scrollbar{display:none}
   .dk-h{font:600 var(--fs-tag) var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:center;padding:2px 0 3px}
   .dk{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;padding:7px 2px 6px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
-  .dk .ic{width:24px;height:24px;color:var(--c)}
+  .dk .ic{width:16px;height:16px;color:var(--c)}
   .dk .dk-n{font-size:var(--fs-tag);line-height:1.1;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
   .dk b{font-size:var(--fs-tag);line-height:1.1;color:var(--ink)}
   .dk:hover{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
@@ -1666,7 +1666,7 @@ body[data-page="quests"] .quest.ready { animation: none; }
  .sidebar .dock .dk .bar{display:block;flex:none;width:100%;height:4px;margin:0}
  .sidebar .dock .dk.locked{min-height:44px;padding:6px 10px;opacity:.8}
  .sidebar .dock .dk.locked>.skill-emblem{width:28px;height:28px}
- .sidebar .dock .dk .dk-top>.ic{width:15px;height:15px;flex:none;color:var(--mute)}
+ .sidebar .dock .dk .dk-top>.ic{width:16px;height:16px;flex:none;color:var(--mute)}
 }
 /* Repeated cards share a height across every row of their catalogue. */
 .illustrated-choices,.area-grid,.goals,.beasts,.pets,.achgrid,.unlock-grid{grid-auto-rows:1fr;align-items:stretch}
@@ -1777,7 +1777,7 @@ h3 { font-size:var(--fs-read); }
 
 /* ---------- Contextual routes and the way back ---------- */
 .route-chip{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--brass) 55%,var(--line));background:color-mix(in srgb,var(--brass) 12%,var(--panel2));color:var(--ink);font-size:var(--fs-tag);line-height:1.5;vertical-align:middle}
-.route-chip .ic{width:13px;height:13px}
+.route-chip .ic{width:16px;height:16px}
 .route-chip:hover,.route-chip:focus-visible{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 24%,var(--panel2))}
 .returnbar{display:flex;align-items:center;gap:6px;margin:0 0 10px}
 .returnbar .btn .ic{transform:rotate(180deg)}
@@ -1795,8 +1795,8 @@ h3 { font-size:var(--fs-read); }
 
 /* ---------- Painted completion art ---------- */
 .painted-image{object-fit:contain;image-rendering:auto}
-.fu-ic .furn-art{width:40px;height:40px}
-.cottage-art{width:min(320px,100%);height:auto;display:block;margin:0 auto}
+.fu-ic .furn-art{width:48px;height:48px}
+.cottage-art{width:192px;max-width:none;height:auto;display:block;margin:0 auto;image-rendering:pixelated}
 .w-ic .worker-art{width:44px;height:44px;border-radius:50%;object-fit:cover}
 /* a restored town glows warmly for a moment */
 .just-restored{animation:restoredGlow 2.4s ease-out}
@@ -1893,15 +1893,15 @@ img.painted-image,img.painted-portrait,.painted-portrait img,.rig-torso img,.foe
 .clvl .cl-prog small{color:var(--mute)}.clvl .cl-boost{color:var(--good)!important}
 /* keepsakes: a calm explanation in place of a Sell button */
 .keepsake-note{display:inline-flex;align-items:center;gap:6px;color:var(--brass-hi);font-size:var(--fs-tag);margin:4px 0 0}
-.keepsake-note .ic{width:14px;height:14px}
+.keepsake-note .ic{width:16px;height:16px}
 p.keepsake-note{flex-basis:100%;color:var(--mute)}
 /* adventure study notes inside the field guide */
 .study-note{border:1px solid color-mix(in srgb,var(--brass) 45%,var(--line));border-radius:10px;padding:10px 12px;margin:10px 0;background:color-mix(in srgb,var(--brass) 8%,var(--panel2))}
 .study-note .gh b{color:var(--brass-hi)}
 /* painted landscapes (delivered as blob URLs) are never pixelated; only the old pixel scenes are */
 img.pxscene[src^="blob:"],img.pxscene[src*="art-completion"]{image-rendering:auto}
-.shop-later{display:flex;gap:6px;align-items:baseline;margin:6px 0 0;color:var(--mute);font-size:var(--fs-tag)}.shop-later .ic{width:14px;height:14px;align-self:center}
-.style-note{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:var(--fs-tag);color:var(--mute);line-height:1.45}.style-note .ic{width:15px;height:15px;flex:none;margin-top:2px}
+.shop-later{display:flex;gap:6px;align-items:baseline;margin:6px 0 0;color:var(--mute);font-size:var(--fs-tag)}.shop-later .ic{width:16px;height:16px;align-self:center}
+.style-note{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:var(--fs-tag);color:var(--mute);line-height:1.45}.style-note .ic{width:16px;height:16px;flex:none;margin-top:2px}
 /* "Ready to make" is a filter switch, visibly separate from the category tabs */
 .recipe-categories{align-items:center}
 .filter-sep{width:1px;align-self:stretch;min-height:24px;background:var(--line);margin:0 4px}
@@ -2023,7 +2023,7 @@ img.pxscene{width:100%;height:auto!important;aspect-ratio:160/90;object-fit:cont
 @media (prefers-reduced-motion:reduce){.dk.lvl-pop,.dk.lvl-pop::after,.dk.lvl-pop [data-b^="lvl:"],#combatnav .combat-entry.lvl-pop,#combatnav .combat-entry.lvl-pop::after,#combatnav .combat-entry.lvl-pop .combat-menu-level{animation:none!important}}
 /* unique gear effects */
 .unique-fx{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;color:var(--ink);margin:4px 0}
-.unique-fx .ic{width:14px;height:14px;align-self:center}.unique-fx b{color:#e0b048}.unique-fx span{color:var(--dim)}
+.unique-fx .ic{width:16px;height:16px;align-self:center}.unique-fx b{color:#e0b048}.unique-fx span{color:var(--dim)}
 .unique-compare{display:grid;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .unique-compare small{display:block;color:var(--dim)}
 /* Adventure journal */
@@ -2291,7 +2291,7 @@ p{font-size:inherit}
 .item-purpose{margin-top:4px}
 /* recipe categories: material row, then type row; each chip says how many are ready or the level it opens at */
 .recipe-sub{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
-.rc-chip{display:inline-flex;align-items:center;gap:6px}.rc-chip small{font-size:var(--fs-tag);color:var(--good)}.rc-chip.locked{opacity:.7}.rc-chip.locked small{color:var(--mute)}.rc-chip .ic{width:14px;height:14px}
+.rc-chip{display:inline-flex;align-items:center;gap:6px}.rc-chip small{font-size:var(--fs-tag);color:var(--good)}.rc-chip.locked{opacity:.7}.rc-chip.locked small{color:var(--mute)}.rc-chip .ic{width:16px;height:16px}
 /* card states say which kind of "not yet": a level lock (grey) or missing materials (amber); never colour alone */
 .illustrated-card.locked{filter:grayscale(.7);opacity:.75}
 .illustrated-card.missing{border-color:color-mix(in srgb,var(--brass) 45%,var(--line))}
@@ -2309,7 +2309,7 @@ p{font-size:inherit}
 #tip .tt-list li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;font-size:var(--fs-meta);line-height:1.25}
 #tip .tt-pic{display:grid;place-items:center;width:24px;height:24px}#tip .tt-pic :is(img,.ic,.gico){width:16px!important;height:16px!important}
 #tip .tt-l small{display:block;color:#a39a85;font-size:var(--fs-tag)}
-#tip .tt-list li.ok{color:#9fd8a8}#tip .tt-list li b{font-size:var(--fs-tag);white-space:nowrap}#tip .tt-list li b .ic{width:14px!important;height:14px!important}
+#tip .tt-list li.ok{color:#9fd8a8}#tip .tt-list li b{font-size:var(--fs-tag);white-space:nowrap}#tip .tt-list li b .ic{width:16px!important;height:16px!important}
 #tip .tt-xp{display:flex;flex-direction:column;gap:3px}#tip .tt-xp .bar{height:6px}#tip .tt-xp small{color:#c8bea6;font-size:var(--fs-tag)}
 #tip:has(.tt-list){max-width:330px}
 #tip .tt-list li{grid-template-columns:32px 1fr auto}
@@ -2326,7 +2326,7 @@ p{font-size:inherit}
 .skill-coach.pop p{margin:0 0 8px}.skill-coach.pop .lesson-towards{color:var(--mute);font-size:var(--fs-label)}
 @media (max-width:520px){.skill-coach.pop{grid-template-columns:1fr}.skill-coach.pop .coach-art{margin:0 auto}}
 .modal .skill-coach.pop p,.modal .skill-coach.pop .lesson-goal{font-size:var(--fs-body)!important;line-height:1.45}.modal .skill-coach.pop .lesson-towards{font-size:var(--fs-label)!important}
-#tip .tt-how{color:#e8c878!important;display:flex!important;gap:4px;align-items:flex-start}#tip .tt-how .ic{width:12px!important;height:12px!important;margin-top:2px;flex:none}
+#tip .tt-how{color:#e8c878!important;display:flex!important;gap:4px;align-items:flex-start}#tip .tt-how .ic{width:16px!important;height:16px!important;margin-top:2px;flex:none}
 /* slightly heavier text (Alegreya Sans 500, bundled): the 400 weight read thin at the new sizes */
 body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:500}
 .btn,.tab,.stab,.chip,.choice-button,.tog{font-weight:700}
@@ -2334,13 +2334,13 @@ body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:500}
 .blackout img,.blackout .ic,.blackout .gico,.blackout canvas{filter:brightness(0) opacity(.75)!important}
 .illustrated-card.locked{filter:none!important;opacity:1!important;cursor:not-allowed}
 .illustrated-card.locked b{color:var(--mute);letter-spacing:.1em}
-.illustrated-card.locked small{color:var(--ink);display:flex;gap:5px;align-items:center}.illustrated-card.locked small .ic{width:14px;height:14px;flex:none}
+.illustrated-card.locked small{color:var(--ink);display:flex;gap:5px;align-items:center}.illustrated-card.locked small .ic{width:16px;height:16px;flex:none}
 .locked-why{display:flex;gap:6px;align-items:center;color:var(--ink)}.locked-why .ic{width:16px;height:16px}
 .activity-stage .blackout img{filter:brightness(0) opacity(.6)!important}
 /* category chips carry a picture of what is inside */
 .rc-chip .rc-art{display:inline-grid;place-items:center;width:32px;height:32px;margin:-4px 0 -4px -4px}
 .rc-chip .rc-art :is(img,.ic,.gico){width:32px!important;height:32px!important}
-.rc-chip.locked>.ic{width:14px;height:14px;margin-left:-14px;align-self:flex-end}
+.rc-chip.locked>.ic{width:16px;height:16px;margin-left:-14px;align-self:flex-end}
 
 /* ===================== One-screen shell (Nov 2026 overhaul) =====================
    Desktop: the page menu (Home, Quests, World, Village, Hero, Shop) sits in the top bar; the left column holds the
@@ -2659,7 +2659,7 @@ html.has-backdrop,html.has-backdrop body{background:linear-gradient(var(--backdr
 /* the live town behind the page (js/backdrop.js): the picture, its town life, then the wash; lights and weather sit
    half above the wash so a lit window reads as a glow in the dark, not a hole in it */
 #backdrop-live{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--ground,#0f1418)}
-#backdrop-live .bd-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;display:block}
+#backdrop-live .bd-scene{position:absolute;bottom:0;max-width:none;image-rendering:pixelated;display:block} /* sized and centred by js/backdrop.js: a whole number of the town's 640 x 360, cropped */
 #backdrop-live .bd-wash{position:absolute;inset:0;z-index:3;background:var(--backdrop-wash)}
 #backdrop-live canvas.town-life-over{z-index:4;opacity:.55}
 html.has-backdrop.backdrop-live,html.has-backdrop.backdrop-live body{background:transparent!important}
@@ -2677,7 +2677,7 @@ html.has-backdrop .sidebar .dock .dk-h{background:none!important}
 .qr-face{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:color-mix(in srgb,var(--brass) 10%,var(--ground));border:1px solid var(--line2);overflow:hidden}
 .qr-face .folk-face{width:40px;height:40px}
 .qr-main{position:absolute;right:-1px;bottom:-1px;display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:var(--panel)}
-.qr-main .ic{width:14px!important;height:14px!important}
+.qr-main .ic{width:16px!important;height:16px!important}
 .quest-head{display:flex;align-items:center;gap:14px}
 .quest-head>div{flex:1;min-width:0}
 .quest-face{flex:none;padding:0;border:2px solid color-mix(in srgb,var(--brass) 50%,var(--line2));border-radius:14px;background:color-mix(in srgb,var(--brass) 10%,var(--ground));overflow:hidden;cursor:pointer;line-height:0}
@@ -3434,7 +3434,7 @@ html.short .bp-art{width:56px;height:56px}
 /* level requirements in the shop */
 .req-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
 .req-chip{display:inline-flex;align-items:center;gap:3px;font:600 var(--fs-tag) var(--f-ui);padding:1px 7px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
-.req-chip.ok{color:var(--good)}.req-chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.req-chip .ic,.req-chip .pxi{width:13px;height:13px}
+.req-chip.ok{color:var(--good)}.req-chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.req-chip .ic,.req-chip .pxi{width:16px;height:16px}
 .shop-req{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:var(--fs-meta)}.shop-req small{flex-basis:100%;color:var(--mute);font-size:var(--fs-meta)}
 
 /* a finished project, shown in its card (the village never moves) */
@@ -3464,7 +3464,7 @@ html.short .bp-art{width:56px;height:56px}
 .guide-fill{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.guide-fill .bar{height:6px}.guide-fill small{font-size:var(--fs-tag);color:var(--mute);white-space:nowrap}
 .guide-next{font-size:var(--fs-meta);color:var(--mute)}.guide-next b{color:var(--ink)}
 .beast.quest-study{border-color:var(--brass)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--brass) 35%,transparent)}
-.study-tag{display:inline-flex;align-items:center;gap:4px;font:600 var(--fs-tag) var(--f-ui);font-style:normal;color:var(--brass-hi,#f3d58a)}.study-tag .ic,.study-tag .pxi{width:14px;height:14px}
+.study-tag{display:inline-flex;align-items:center;gap:4px;font:600 var(--fs-tag) var(--f-ui);font-style:normal;color:var(--brass-hi,#f3d58a)}.study-tag .ic,.study-tag .pxi{width:16px;height:16px}
 .obj .obj-go{margin-left:8px;vertical-align:middle;min-height:28px;padding:3px 10px;font-size:var(--fs-meta)}.obj .obj-go .ic,.obj .obj-go .pxi{width:16px;height:16px}
 
 /* enchanting rows: pictures first */

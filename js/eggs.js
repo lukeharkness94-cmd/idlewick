@@ -56,15 +56,18 @@ const reason0 = Q.beastTrapReason; if (reason0) Q.beastTrapReason = (id, tier) =
 
 /* ---------- art: one egg shape, coloured and marked by the companion it holds ---------- */
 const A = Q.pixelArt, cache = {};
-Q.eggUrl = id => { const p = D.PET[id] || {}, kind = Q.eggKind(id), key = kind.k + (p.col || '');
-  if (cache[key] || !A || !A.Spr) return cache[key] || '';
-  const s = A.Spr(16, 16), shell = A.ramp(kind.col), mark = A.ramp(p.col || '#a08060');
+const eggSprite = (kind, p) => { const s = A.Spr(16, 16), shell = A.ramp(kind.col), mark = A.ramp(p.col || '#a08060');
   s.ell(8, 9, 4.6, 5.6, shell); s.ell(8, 6, 3.4, 3.6, shell); s.ell(6.5, 6, 1.4, 2, A.ramp(A.mix(kind.col, '#ffffff', .45)));
   if (kind.k === 'royal') { s.rect(4, 9, 9, 1, mark); s.rect(5, 12, 7, 1, mark); s.fix(8, 5, '#fff4b0'); }
   else if (kind.k === 'wild') { for (const [x, y] of [[5, 8], [10, 7], [7, 11], [10, 11], [6, 13]]) s.ell(x, y, 1, 1, mark); }
   else { for (const [x, y] of [[6, 9], [9, 6], [10, 10], [7, 12], [5, 11], [9, 13]]) s.fix(x, y, p.col || '#a08060'); }
-  return cache[key] = A.toCanvas(s).toDataURL(); };
-Q.eggImg = (id, box = 32) => { const u = Q.eggUrl(id), k = Math.max(1, Math.floor(box / 16)); return u ? `<img class="pxa egg-art" src="${u}" width="${16 * k}" height="${16 * k}" alt="" draggable="false">` : ico('paw'); };
+  return s; };
+/* k > 1: the egg drawn at k times the detail (A.fineUrl), for boxes that show it at k x; one art pixel per design px */
+Q.eggUrl = (id, k = 1) => { const p = D.PET[id] || {}, kind = Q.eggKind(id), key = kind.k + (p.col || '');
+  if (!A || !A.Spr) return '';
+  if (k > 1 && A.fineUrl) return A.fineUrl('egg:' + key, k, () => eggSprite(kind, p));
+  return cache[key] || (cache[key] = A.toCanvas(eggSprite(kind, p)).toDataURL()); };
+Q.eggImg = (id, box = 32) => { const k0 = Math.max(1, Math.floor(box / 16)), u = Q.eggUrl(id, k0), k = Math.max(1, Math.floor(box / 16)); return u ? `<img class="pxa egg-art" data-egg="${id}" data-fk="${k0}" src="${u}" width="${16 * k}" height="${16 * k}" alt="" draggable="false">` : ico('paw'); };
 
 /* ---------- the hatchery, on the ranch ---------- */
 UI.hatcheryHtml = () => { const eggs = Q.eggs().slice().sort((a, b) => a.due - b.due); if (!eggs.length) return '';

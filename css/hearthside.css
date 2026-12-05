@@ -83,7 +83,7 @@ body{background-color:var(--page,var(--ground))}
 .hs-chapter-steps{display:grid;gap:0;margin:0}
 .hs-chapter-step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .hs-chapter-step>span{display:flex;align-items:center;gap:8px}
-.hs-chapter-step .ic{width:20px;height:20px;color:var(--good)}
+.hs-chapter-step .ic{width:16px;height:16px;color:var(--good)}
 .hs-home-side{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
 .hs-town-card{margin:0;overflow:hidden;padding:0;flex:none}
 .hs-town-card .pxscene{display:block;max-width:100%;width:100%;height:188px;object-fit:cover;object-position:center 65%}
@@ -157,14 +157,14 @@ body{background-color:var(--page,var(--ground))}
 .need-tile .nt-t>b{font-size:var(--fs-meta);white-space:nowrap}
 .need-tile .nt-c{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:var(--fs-meta)}
 .need-tile .nt-art{width:34px;height:34px}
-.need-tile .nt-art :is(img,.pxi,.ic){width:26px!important;height:26px!important}
+.need-tile .nt-art :is(img,.pxi,.ic){width:32px!important;height:32px!important}
 .need-tile .route-chip{grid-column:auto;min-height:30px;padding:3px}
 .skill-commission-locks{display:flex;flex-wrap:wrap;gap:6px}
 .skill-commission-locks>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 8px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px}
 #tip.on{pointer-events:auto}
 .item-route-icons{display:flex;flex-wrap:wrap;gap:7px;padding:4px 0}
 .item-route-icons .item-route-icon{width:38px;height:38px;flex:none;border-radius:7px}
-.item-route-icon :is(img,.ic){width:28px!important;height:28px!important;pointer-events:none}
+.item-route-icon :is(img,.ic){width:32px!important;height:32px!important;pointer-events:none}
 .item-route-none{display:inline-grid;place-items:center;width:38px;height:38px;color:var(--mute)}
 .unlock-step>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -199,7 +199,7 @@ body{background-color:var(--page,var(--ground))}
 .visual-shop .shop-stock .commission-ranks small{font-size:var(--fs-label);line-height:1.3}
 .commission-prerequisites{display:flex;flex-direction:column;gap:9px;margin:12px 0;align-items:flex-start}
 .commission-prerequisites>span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.commission-prerequisites :is(img,.ic){width:28px!important;height:28px!important}
+.commission-prerequisites :is(img,.ic){width:32px!important;height:32px!important}
 .commission-prerequisites b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .commission-requirements-title{margin-top:18px;font-size:var(--fs-read)}
 @media(max-width:860px){.visual-shop .shop-stock .commission-ranks{grid-template-columns:1fr!important}}
@@ -325,7 +325,7 @@ html.calm .events .ev-result{animation:none}
 .combat-dps{display:block;font-size:var(--fs-meta);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;margin:4px 0 8px;color:var(--text)}
 .village-standing{display:grid;grid-template-columns:auto minmax(120px,240px) 1fr;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line2);flex:none;grid-column:1/-1}
 .village-standing .bar{height:8px}.village-standing small{font-size:var(--fs-meta)}
-.event-fullscreen{padding:20px;background:#07101aea}.event-fullscreen>.m-card.wide{width:min(1200px,100%);max-width:none;height:calc(100dvh - 40px);display:flex;flex-direction:column}.event-fullscreen .m-body{flex:1;min-height:0;display:flex}.encounter-moment{display:flex;flex-direction:column;flex:1;min-width:0}.event-panorama{background-image:linear-gradient(transparent,#101a2470),var(--event-scene);background-size:cover;background-position:center 65%;image-rendering:pixelated;min-height:120px;flex:1;max-height:45vh;border-radius:8px}.encounter-moment .events{flex:none;padding-top:12px}.encounter-moment .event,.encounter-moment .ev-result{margin:0}.encounter-moment .ev-t{font-size:var(--fs-h2)}.encounter-moment .ev-b>p{font-size:var(--fs-h3);max-width:75ch}.encounter-moment .ev-opts{display:flex;flex-wrap:wrap;gap:12px}.encounter-moment .ev-opt{flex:1;min-width:180px;min-height:64px}.event-fullscreen .m-act{margin-top:12px}
+.event-fullscreen{padding:20px;background:#07101aea}.event-fullscreen>.m-card.wide{width:min(1200px,100%);max-width:none;height:calc(100dvh - 40px);display:flex;flex-direction:column}.event-fullscreen .m-body{flex:1;min-height:0;display:flex}.encounter-moment{display:flex;flex-direction:column;flex:1;min-width:0}.event-panorama{background-image:linear-gradient(transparent,#101a2470),var(--event-scene);background-size:100% 100%,1280px 720px;background-repeat:no-repeat;background-position:center 65%;image-rendering:pixelated;min-height:120px;flex:1;max-height:45vh;border-radius:8px}.encounter-moment .events{flex:none;padding-top:12px}.encounter-moment .event,.encounter-moment .ev-result{margin:0}.encounter-moment .ev-t{font-size:var(--fs-h2)}.encounter-moment .ev-b>p{font-size:var(--fs-h3);max-width:75ch}.encounter-moment .ev-opts{display:flex;flex-wrap:wrap;gap:12px}.encounter-moment .ev-opt{flex:1;min-width:180px;min-height:64px}.event-fullscreen .m-act{margin-top:12px}
 @media(min-width:861px){
  .workspace-focus>.activity-stage{display:flex;flex-direction:column;min-height:0;max-height:100%;position:static}
  .workspace-focus>.activity-stage>.activity-scene{height:168px;min-height:168px;flex:0 0 168px}
@@ -518,7 +518,7 @@ html.calm .illustrated-card.just-unlocked{box-shadow:0 0 0 3px var(--brass)}
 .cw-mon b{font-size:var(--fs-tag);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cw-mon small{font-size:var(--fs-tag);color:var(--mute)}
 .cw-mon .btn.sm{margin-top:2px;padding:2px 8px;min-height:26px;font-size:var(--fs-tag);gap:3px}
-.cw-mon .btn.sm .ic{width:14px!important;height:14px!important}
+.cw-mon .btn.sm .ic{width:16px!important;height:16px!important}
 html.short #view .combat-x .cw-window{padding:8px 10px;gap:6px}
 html.short .cw-head h3{font-size:var(--fs-read)}
 /* the foe you are fighting, in the left column */
@@ -574,9 +574,9 @@ html.short .cw-foe{gap:5px;padding:7px!important}html.short .cw-foe-h img{width:
 .arts-next{color:var(--mute);font-size:var(--fs-meta)}
 @media (max-width:860px){.arts-page{grid-template-columns:1fr}}
 .hud-train .kit-head .cx-art{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);margin-left:6px;white-space:nowrap}
-.hud-train .kit-head .cx-art .ic{width:14px!important;height:14px!important}
+.hud-train .kit-head .cx-art .ic{width:16px!important;height:16px!important}
 .hud-train .cx-art{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);margin:0 0 0 8px;white-space:nowrap;vertical-align:middle}
-.hud-train .cx-art .ic{width:14px!important;height:14px!important}
+.hud-train .cx-art .ic{width:16px!important;height:16px!important}
 .hud-train [data-b="dps"]{display:inline-block!important}
 .hud-train .cx-dpsrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .skrow .sk-next{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -716,7 +716,7 @@ html.short .cw-foe-pic{width:56px;height:56px}html.short .cw-foe-pic img{width:4
 .hunt-grounds .btn{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.15;padding:5px 12px}
 .hunt-grounds .btn small{font-size:var(--fs-tag);color:var(--mute)}
 .hunt-grounds .btn.locked{opacity:.75}
-.hunt-grounds .btn .ic,.hunt-tiers .btn .ic{width:14px;height:14px}
+.hunt-grounds .btn .ic,.hunt-tiers .btn .ic{width:16px;height:16px}
 .hunt-grounds .btn.locked{flex-direction:row;align-items:center;gap:6px}
 .hunt-grounds .btn.locked small{margin-left:2px}
 .hunt-tiers .btn{display:inline-flex;align-items:center;gap:6px}
@@ -733,7 +733,7 @@ html.short .cw-foe-pic{width:56px;height:56px}html.short .cw-foe-pic img{width:4
 .hunt-track{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px}
 .hunt-track-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
 .hunt-track-steps li{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:5px 8px;border-radius:8px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel2) 50%,transparent);color:var(--mute);font-size:var(--fs-meta);transition:background .25s,border-color .25s,color .25s}
-.hunt-track-steps li .ht-ico{flex:none;display:grid;place-items:center}.hunt-track-steps li .ic{width:20px;height:20px}
+.hunt-track-steps li .ht-ico{flex:none;display:grid;place-items:center}.hunt-track-steps li .ic{width:16px;height:16px}
 .hunt-track-steps li .ht-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hunt-track-steps li .ht-mark{margin-left:auto;font-weight:700}
 .hunt-track-steps li[data-st="now"]{color:var(--ink);border-color:var(--accent,#b8843a);background:color-mix(in srgb,var(--accent,#b8843a) 16%,var(--panel))}
@@ -1421,7 +1421,7 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 :root.type-hearthside:not(.type-classic) #view .seed-choices{grid-template-columns:repeat(auto-fill,minmax(186px,1fr))!important}
 @media(max-width:860px){:root.type-hearthside:not(.type-classic) #view .estate-supplies .seed-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 :root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .ss-btn{padding-left:3px!important;padding-right:3px!important;gap:3px!important}
-:root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .combat-x .ss-btn :is(svg,img,.ic){width:20px!important;height:20px!important}
+:root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .combat-x .ss-btn :is(svg,img,.ic){width:16px!important;height:16px!important}
 @layer shape { :root.type-hearthside:not(.type-classic):is(.lw-1600,.short) #view .combat-x .ss-btn{padding-left:4px!important;padding-right:4px!important} }
 
 /* ---------- build costs (js/build_costs.js, owner 28 Nov 2026): each build button stays on one line, with its
@@ -1523,7 +1523,7 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 :root.type-hearthside:not(.type-classic) :is(.pinchip .pc-t small,.pinchip .mono){color:inherit!important;opacity:.92!important;font-family:var(--f-body)!important;font-weight:400!important;font-size:var(--fs-label)!important;letter-spacing:0!important}
 /* ability tiles: icon beside the name so a two-word name never pushes the panel past the window */
 :root.type-hearthside:not(.type-classic) #view .ab-slots .ab-tile{display:grid!important;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:1px;align-items:center;justify-items:start;text-align:left;width:auto;min-height:0;padding:6px 8px}
-:root.type-hearthside:not(.type-classic) #view .ab-slots .ab-tile>.ic{grid-row:1/3;grid-column:1;width:28px;height:28px}
+:root.type-hearthside:not(.type-classic) #view .ab-slots .ab-tile>.ic{grid-row:1/3;grid-column:1;width:32px;height:32px}
 :root.type-hearthside:not(.type-classic) #view .ab-slots .ab-tile>:is(b,small){grid-column:2}
 /* a chosen ability shows its picture and whole name; its note (In use, Melee only, Needs a shield) is in its tooltip
    and a dashed edge marks one that can't fire now, so the panel stays inside the window on 864-high laptops */
@@ -1544,7 +1544,7 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 }
 @media(min-width:861px){
  html.short #view .ab-slots .ab-tile{grid-template-columns:20px minmax(0,1fr);column-gap:6px;padding:4px 6px}
- html.short #view .ab-slots .ab-tile>.ic{width:20px;height:20px}
+ html.short #view .ab-slots .ab-tile>.ic{width:16px;height:16px}
  :root.type-hearthside:not(.type-classic).short #view .ab-slots .ab-tile>b{font-size:var(--fs-label)!important;line-height:1.05}
 }
 /* field guide index: a long name ("Emberfall Citadel observations") wraps to two lines inside the 86px card, never cut */
@@ -1815,7 +1815,7 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 #view .item-uses .linkish{font-family:var(--f-ui);font-size:var(--fs-tag);letter-spacing:0}
 /* combat abilities: the picture above the name, so every name keeps one line in the two-wide slots */
 :root.type-hearthside #view .ab-slots .ab-tile.ab-tile{grid-template-columns:minmax(0,1fr)!important;justify-items:center!important;text-align:center!important;row-gap:2px;padding:6px 4px}
-:root.type-hearthside #view .ab-slots .ab-tile.ab-tile>.ic{grid-row:auto!important;grid-column:1!important;width:26px;height:26px}
+:root.type-hearthside #view .ab-slots .ab-tile.ab-tile>.ic{grid-row:auto!important;grid-column:1!important;width:32px;height:32px}
 :root.type-hearthside #view .ab-slots .ab-tile.ab-tile>b{grid-column:1!important;white-space:nowrap!important;font-size:var(--fs-label)!important;max-width:100%}
 /* the food panel's heading and total on one line */
 #view .combat-food .kit-head .k,#view .combat-food .phead :is(h2,h3,.k){white-space:nowrap}
@@ -1824,7 +1824,7 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
   html:is(.short,.lw-1300) #view .combat-x.cw-reorg .combat-targets .ab-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
   :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile{padding:6px 2px;position:relative}
-  :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>.ic{width:28px;height:28px}
+  :root.type-hearthside:is(.short,.lw-1300) #view .ab-slots .ab-tile.ab-tile>.ic{width:32px;height:32px}
 }
 /* the fight's nameplates: the health reads as numbers beside its bar, so the name keeps more of the plate */
 @media (min-width:861px){ #view .combat-d .encounter-arena>.side>.nm{max-width:calc(var(--hud-w) - 120px)} }
@@ -1862,7 +1862,7 @@ html.calm #view .encounter-arena .cm-fighter.cm-gone{transition:none}
 .village-map>.phead .town-reward{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;font:400 var(--fs-meta)/1.2 var(--f-body);color:var(--mute)}
 .village-map>.phead .town-reward b{font:400 var(--fs-meta)/1.1 var(--f-ui);color:var(--brass);white-space:nowrap}
 .village-map>.phead .town-reward.done b{color:var(--good)}
-.village-map>.phead .town-reward :is(.ic,img,svg){width:20px;height:20px;flex:none}
+.village-map>.phead .town-reward :is(.ic,img,svg){width:16px;height:16px;flex:none}
 @media(max-width:860px){.village-map>.phead .town-reward{flex-basis:100%}}
 
 /* ---------- the chest moment (js/chest_moment.js; owner, 29 Nov 2026) ----------

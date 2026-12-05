@@ -87,7 +87,7 @@ const homeGlance = () => {
    S().lastAway && !S().lastAway.gone ? '<button class="btn" data-do="go" data-a="activity">Welcome Back summary</button>' :
    local && local !== project ? `<button class="btn" data-do="openproject" data-a="${local}">${ico('house')}${esc(D.PROJECTS[local].name)}${Q.projectReady(local) ? ' · Ready' : ''}</button>` : '';
  return `<div class="home-glance">
-  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button>${U.marketTag ? U.marketTag() : ''}</section>
+  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id, '', (Q.sceneK && Q.sceneK.home) || 2)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button>${U.marketTag ? U.marketTag() : ''}</section>
   <div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="${Q.act ? 'nowactivity' : 'go'}" data-a="${Q.act ? '' : 'activity'}">${ico('clock')}<b data-b="homerate"></b></button>
   <div class="panel home-coins" data-home-unit="coins">${ico('coin')}<b data-b="coins"></b><span>coins</span></div></div>
   <section class="panel journey home-next" data-home-unit="goal">

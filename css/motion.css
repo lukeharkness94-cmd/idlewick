@@ -81,7 +81,7 @@ html.calm .btn,html.calm .tab,html.calm .stab,html.calm .hub,html.calm .iconb,ht
 .activity-stage.working .scene-worker { animation:worker-effort var(--work-beat,1200ms) ease-in-out infinite; }
 .activity-stage.working .scene-target { animation:none; }
 .activity-stage.working .action-tool { left:calc(12% + 48px); bottom:76px; transform-origin:20% 85%; animation:tool-strike var(--work-beat,1200ms) ease-in-out infinite; z-index:2; }
-.activity-stage.working .action-tool .ic { width:40px; height:40px; }
+.activity-stage.working .action-tool .ic { width:32px; height:32px; }
 .activity-scene.fish .scene-worker { animation:worker-fish 2.8s ease-in-out infinite; }
 .activity-scene.fish .action-tool { animation:rod-cast 2.8s ease-in-out infinite; bottom:74px; }
 .activity-stage.working .fish .scene-target { animation:fish-swim 3.6s ease-in-out infinite; }
@@ -129,10 +129,10 @@ html.calm .btn,html.calm .tab,html.calm .stab,html.calm .hub,html.calm .iconb,ht
 .pixel-spark { width:4px; height:4px; box-shadow:1px 1px 0 #493f3755; }
 .combat-slash { width:64px; height:72px; background:#f3e4bb; clip-path:polygon(6% 76%,30% 36%,78% 5%,49% 38%,37% 64%,10% 95%,24% 66%); filter:drop-shadow(2px 2px 0 #be9a66); }
 .combat-projectile { width:36px; height:36px; }
-.combat-projectile .ic { width:36px; height:36px; }
+.combat-projectile .ic { width:32px; height:32px; }
 .combat-projectile.magic { width:17px; height:17px; background:var(--spell-color,#c3ace7); border:3px solid #eee5d0; box-shadow:-5px 0 0 color-mix(in srgb,var(--spell-color,#c3ace7) 55%,transparent),-10px 0 0 color-mix(in srgb,var(--spell-color,#c3ace7) 25%,transparent); }
 .work-result { width:40px; height:40px; }
-.work-result img,.work-result .ic{ width:40px; height:40px; image-rendering:pixelated; }
+.work-result img,.work-result .ic{ width:32px; height:32px; image-rendering:pixelated; }
 .scene-paused .activity-scene *,.scene-paused .encounter-arena *{ animation-play-state:paused!important; }
 @media(max-width:600px) { .scene-worker{left:5%} .activity-stage.working .action-tool{left:calc(5% + 44px)} }
 @media(prefers-reduced-motion:reduce) {

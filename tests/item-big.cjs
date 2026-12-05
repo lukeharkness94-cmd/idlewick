@@ -22,11 +22,11 @@ const { chromium } = require('playwright');
           h.innerHTML += DQ.artImage('item', id, 48); const small = h.querySelectorAll('img')[1];
           const bigIm = big && await load(big.src), smallIm = small && await load(small.src);
           if (!bigIm || bigIm.naturalWidth !== 64) out.art.push(`${id}: 64 px box gives ${bigIm && bigIm.naturalWidth}`);
-          if (!smallIm || smallIm.naturalWidth !== 16) out.art.push(`${id}: 48 px box gives ${smallIm && smallIm.naturalWidth}`); } }
+          if (!smallIm || smallIm.naturalWidth !== 48 || String(A.logicalOf(small.src)) !== '16,16') out.art.push(`${id}: 48 px box gives ${smallIm && smallIm.naturalWidth} ${A.logicalOf(small.src)}`); } } /* tidy pass (5 Dec 2026): the 16 x 16 sprite drawn at 3x the detail, its logical size kept */
       return out; });
     assert.ok(r.ids > 0, 'A.ITEM_BIG has drawings');
     assert.deepEqual(r.bad, [], 'every big drawing is a 64 x 64 image with a subject');
     assert.deepEqual(r.dupes, [], 'no two big drawings are the same picture');
-    assert.deepEqual(r.art, [], 'a 64 px box shows the big drawing, a 48 px box the 16 x 16 sprite');
+    assert.deepEqual(r.art, [], 'a 64 px box shows the big drawing, a 48 px box the 16 x 16 sprite at three times the detail');
     assert.deepEqual(errors, []); console.log(`PASS item big (${r.ids} drawings)`);
   } finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });

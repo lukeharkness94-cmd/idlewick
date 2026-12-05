@@ -167,7 +167,7 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
     /* 5: a purchase gets a nod, a sale a wave */
     const r0 = await p.evaluate(() => ({ ...DQ.life.stats.reacts }));
     await p.evaluate(() => DQ.ui.DO.buy('bread', 1)); await p.waitForTimeout(120);
-    const kname = () => { const s = document.querySelector('.lw-keeper img').getAttribute('src'); return DQ.LIFE.KEEPER_FRAMES.find(f => DQ.life.keeperUrl(DQ.S.town, f) === s) || '?'; };
+    const kname = () => { const s = document.querySelector('.lw-keeper img').getAttribute('src'); const img = document.querySelector('.lw-keeper img'), k = +(img.dataset.fk || 1); return DQ.LIFE.KEEPER_FRAMES.find(f => DQ.life.keeperUrl(DQ.S.town, f, k) === s || DQ.life.keeperUrl(DQ.S.town, f) === s) || '?'; };
     let k = await p.evaluate(kn => ({ r: DQ.life.stats.reacts, f: eval(kn)(), at: DQ.life.at }), '(' + kname + ')');
     assert.equal(k.r.nod - r0.nod, 1, 'a purchase: a nod'); assert.equal(k.f, 'nod', 'the keeper nods ' + JSON.stringify(k));
     await p.waitForTimeout(800); await p.evaluate(() => DQ.sell('raw_shrimp', 1)); await p.waitForTimeout(60);
@@ -231,8 +231,8 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
     await p.evaluate(() => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); });
     for (const [pg, read] of [['map', canvasSum], ['shop', () => document.querySelector('.lw-keeper img').getAttribute('src').length], ['quests', () => [...document.querySelectorAll('img[data-folk]')].map(i => i.getAttribute('src').length).join()]]) {
       await go(p, pg); await settle(p); const v = await sample(p, read); assert.equal(new Set(v).size, 1, pg + ': calm stands still'); }
-    await go(p, 'shop'); await settle(p); assert.equal(await p.evaluate(() => document.querySelector('.lw-keeper img').getAttribute('src')), await p.evaluate(() => DQ.life.keeperUrl(DQ.S.town, 'idle')), 'the keeper rests');
-    await p.evaluate(() => DQ.sell('raw_shrimp', 1)); await p.waitForTimeout(100); assert.equal(await p.evaluate(() => document.querySelector('.lw-keeper img').getAttribute('src')), await p.evaluate(() => DQ.life.keeperUrl(DQ.S.town, 'idle')), 'and does not wave under calm');
+    await go(p, 'shop'); await settle(p); assert.equal(await p.evaluate(() => document.querySelector('.lw-keeper img').getAttribute('src')), await p.evaluate(() => DQ.life.keeperUrl(DQ.S.town, 'idle', +(document.querySelector('.lw-keeper img').dataset.fk || 1))), 'the keeper rests');
+    await p.evaluate(() => DQ.sell('raw_shrimp', 1)); await p.waitForTimeout(100); assert.equal(await p.evaluate(() => document.querySelector('.lw-keeper img').getAttribute('src')), await p.evaluate(() => DQ.life.keeperUrl(DQ.S.town, 'idle', +(document.querySelector('.lw-keeper img').dataset.fk || 1))), 'and does not wave under calm');
     await go(p, 'museum', 'museum'); await settle(p); assert.ok((await sample(p, () => [...document.querySelectorAll('.lw-spark')].some(s => getComputedStyle(s).display !== 'none' && +s.style.opacity > 0))).every(x => !x), 'no glints under calm');
     await p.evaluate(() => { DQ.S.settings.reduceFx = false; document.documentElement.classList.remove('calm'); });
 

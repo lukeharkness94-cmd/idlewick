@@ -191,7 +191,7 @@ const place = (el, img, cover) => { const cs = getComputedStyle(img), box = img.
   if (cover) Object.assign(el.style, { left: -box.clientLeft + 'px', top: -box.clientTop + 'px', width: box.offsetWidth + 'px', height: box.offsetHeight + 'px', borderRadius: getComputedStyle(box).borderRadius });
   else Object.assign(el.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition, borderRadius: cs.borderRadius }); };
 const fit = L => { if (!L.img.isConnected) return; place(L.under, L.img); place(L.over, L.img); place(L.tint, L.img, L.home); place(L.glow, L.img, L.home); };
-const attach = img => { if (img.dataset.life || img.classList.contains('scene-old') || !img.dataset.town) return;
+const attach = img => { if (img.dataset.life || img.classList.contains('scene-old') || !img.dataset.town || !img.isConnected) return;
   const go = () => { if (!img.isConnected || img.dataset.life) return; const town = img.dataset.town, meta = A.sceneMeta && A.sceneMeta[town]; if (!meta || !img.naturalWidth) return;
     img.dataset.life = '1'; const K = kOf(img), mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') sized(e, meta.W, meta.H, K); return e; };
     const under = mk('canvas', 'town-life town-life-under'), tint = mk('div', 'town-tint'), glow = mk('div', 'town-glow'), over = mk('canvas', 'town-life town-life-over');

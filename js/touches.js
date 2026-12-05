@@ -51,7 +51,7 @@ if (pack0) UI.packGrid = () => { const h = pack0(), id = S().freshUnique; return
 /* ---------- 11. the night-time home ---------- */
 const nightHtml = () => {
   const owned = S().house && S().house.owned, act = DQ.act ? DQ.actLabel().toLowerCase() : '';
-  return `<section class="panel night-home" aria-label="Night">${owned && DQ.cottageArt ? `<span class="nh-art">${DQ.cottageArt()}<i class="nh-glow"></i></span>` : `<span class="nh-art nh-fire">${ico('fire')}</span>`}<div><span class="k">Night in ${esc(D.TOWN[S().town].name)}</span><p>${owned ? `The cottage windows glow. ${esc(S().name)} rests by the fire` : `${esc(S().name)} warms their hands at the inn’s hearth`}${act ? `, while the night shift carries on ${esc(act)}` : ''}.</p></div></section>`;
+  return `<section class="panel night-home" aria-label="Night">${owned && DQ.cottageArt ? `<span class="nh-art">${DQ.cottageArt(2)}<i class="nh-glow"></i></span>` : `<span class="nh-art nh-fire">${ico('fire')}</span>`}<div><span class="k">Night in ${esc(D.TOWN[S().town].name)}</span><p>${owned ? `The cottage windows glow. ${esc(S().name)} rests by the fire` : `${esc(S().name)} warms their hands at the inn’s hearth`}${act ? `, while the night shift carries on ${esc(act)}` : ''}.</p></div></section>`;
 };
 
 /* ---------- 8. boss tells: a warning beat before the special, a nudge when it lands ---------- */

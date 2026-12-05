@@ -16,7 +16,7 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S; if (!
 const CELLS = 10;
 const still = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const icon = id => ({ url: A.url('qicon:' + id, () => A.iconSprite(id)), w: 16, h: 16 });
-const item = id => D.ITEMS[id] && A.itemUrl(id) ? { url: A.itemUrl(id), w: 16, h: 16 } : null;
+const item = id => D.ITEMS[id] && A.itemUrl(id) ? { url: A.itemUrl(id), w: 16, h: 16, id } : null;
 const mon = id => { const k = String(id).replace(/^wild_/, ''); return A.hasCreature && A.hasCreature(k) ? { url: A.creatureUrl(k), w: 32, h: 32, mon: k } : null; };
 const emblem = id => A.emblemUrl && A.emblemUrl(id) ? { url: A.emblemUrl(id), w: 32, h: 32 } : null;
 const node = (kind, key) => { const n = (D.NODES[kind] || []).find(x => x.id === key); return n && item(n.item); };
@@ -59,7 +59,8 @@ const cellsFor = o => Math.min(CELLS, o.n);
 const filledFor = (o, v) => Math.min(cellsFor(o), Math.floor(v / o.n * cellsFor(o) + 1e-9));
 const rowHtml = (q, j, v) => { const o = q.obj[j], p = Q.objectivePicture(o); if (!p) return ''; const k = scale(p), n = cellsFor(o), f = filledFor(o, v);
   const trail = o.ev === 'visit' && o.n === 1;
-  const cells = Array.from({ length: n }, (_, i) => `<i class="qp-cell ${i < f ? 'got' : ''}"><img src="${p.url}" width="${p.w * k}" height="${p.h * k}" alt="" draggable="false"></i>`).join('');
+  const src = k > 1 && p.id && Q.itemFineUrl ? Q.itemFineUrl(p.id, k) : p.url; /* a 16 px item at 2x is drawn at twice the detail */
+  const cells = Array.from({ length: n }, (_, i) => `<i class="qp-cell ${i < f ? 'got' : ''}"><img src="${src}" width="${p.w * k}" height="${p.h * k}" alt="" draggable="false"></i>`).join('');
   return `<span class="obj-pic ${trail ? 'trail' : ''}" aria-hidden="true" data-b="qpic:${q.id}:${j}" data-f="${f}">${trail ? '<i class="qp-step"></i><i class="qp-step"></i><i class="qp-step"></i>' : ''}${cells}</span>`; };
 UI.B.qpic = (e, id, j) => { const q = D.QM[id]; if (!q) return; const v = UI.questProgress(q).values[+j], f = filledFor(q.obj[+j], v), was = +e.dataset.f;
   if (f === was) return; e.dataset.f = f; e.querySelectorAll('.qp-cell').forEach((c, i) => { const got = i < f; if (got && !c.classList.contains('got') && !still()) { c.classList.add('pop'); setTimeout(() => c.classList.remove('pop'), 700); } c.classList.toggle('got', got); });

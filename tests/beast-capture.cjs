@@ -18,7 +18,8 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
   try {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = []; p.on('pageerror', e => errors.push(e.message));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#crname').fill('Capture QA'); await p.locator('#cr-go').click();
-    await p.waitForTimeout(600);
+    /* the game started, not a fixed wait (the opening's fine first draws can take longer on a loaded machine) */
+    await p.waitForFunction(() => window.DQ && DQ.started && document.querySelector('#title').hidden, null, { timeout: 60000 });
     await p.evaluate(() => { const S = DQ.S, D = DQ.data; DQ.paused = true; Object.assign(S.settings, { muted: true, notify: false }); S.tut.hidden = true; for (let i = 0; i < 12; i++) DQ.closeModal && DQ.closeModal();
       S.unlocked.hunting = true; S.unlocked.beastmastery = true; S.xp.hunting = D.XPF[30]; S.xp.beastmastery = D.XPF[10]; });
     /* 1. the gate: Beastmastery at the beast's level, the tool that suits it, its bait; the skill must be learned; only
@@ -73,7 +74,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 9. save and reload: the captured beast, the capture record and a running capture all come back; a companion caught
        from an ordinary animal before 28 Nov 2026 is let go with a note (owner: "Get rid") */
     await p.evaluate(() => { const S = DQ.S; S.inv.wooden_trap = 3; S.inv.seed_cake = 3; S.pets.owned.wild_chicken = { bondXp: 0, trainingUntil: 0 }; S.pets.active = 'wild_chicken'; DQ.startAct('capture', 'thimblefox'); DQ.save(); });
-    await p.reload(); await p.locator('#t-cont').click(); await p.waitForTimeout(800);
+    await p.reload(); await p.locator('#t-cont').click(); await p.waitForFunction(() => window.DQ && DQ.started && document.querySelector('#title').hidden && DQ.act, null, { timeout: 60000 });
     const r9 = await p.evaluate(() => ({ owned: !!DQ.S.pets.owned.wild_thimblefox, kept: DQ.S.pets.capture && DQ.S.pets.capture.kept, act: DQ.act && DQ.act.kind + ':' + DQ.act.id, chicken: !!DQ.S.pets.owned.wild_chicken, active: DQ.S.pets.active, note: (DQ.S.log || []).some(l => /let go/.test(l.m)) }));
     assert.deepEqual(r9, { owned: true, kept: 1, act: 'capture:thimblefox', chicken: false, active: null, note: true });
     /* 10. expeditions: none can be sent; one already out comes back once */

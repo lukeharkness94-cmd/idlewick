@@ -157,11 +157,20 @@ function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, im
    the chibis (js/town_scene.js) come out in the town's fine pixels and every coordinate stays in scene pixels */
 function kOf(img) { const nat = img.naturalWidth || 0, lw = natOf(img)[0] || nat; return lw ? Math.max(1, Math.round(nat / lw)) : 1; }
 function sized(cv, W, H, K) { cv.width = W * K; cv.height = H * K; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(K, 0, 0, K, 0, 0); cv.fineK = K; return cv; }
+/* one pixel size (owner, 5 Dec 2026): Home's and the Village's town shown at k is drawn at k (DQ.sceneUrl's k). The
+   scale is known only once the card is laid out, so the first fit at a new scale swaps the picture for one drawn at it
+   (its walkers and town life come back on the new one); later redraws ask for that scale from the start (Q.sceneK) */
+Q.sceneK = Q.sceneK || {};
+const swapK = (img, k, which, refit) => { Q.sceneK[which] = k; if (!(A && A.FINE) || !Q.sceneUrl || kOf(img) === k || img.dataset.swap === String(k)) return false;
+  const n = img.cloneNode(false); for (const a of ['walkers', 'life', 'scale']) delete n.dataset[a]; n.removeAttribute('style'); n.dataset.swap = k;
+  for (const L of [...layers]) if (L.img === img) { L.ro && L.ro.disconnect(); L.cv.remove(); for (const b of L.tags || []) b.remove(); layers.delete(L); }
+  n.addEventListener('load', () => { refit(); Q.townWalkersScan(); if (Q.townLifeScan) Q.townLifeScan(); if (Q.pokesScan) Q.pokesScan(); }, { once: true }); n.src = Q.sceneUrl(img.dataset.town, k); img.replaceWith(n); return true; };
 const fitHome = () => { const img = document.querySelector('.home-scene img.scene'); if (!img || !img.naturalWidth) return; const box = img.parentElement;
   img.removeAttribute('style'); box.style.height = ''; box.style.removeProperty('background-color');
   const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
   /* a top-down town (28 Nov 2026) has no sky to fill with, so it takes the smallest whole scale that covers the card */
   const meta = A && A.sceneMeta && A.sceneMeta[img.dataset.town], [W, H] = natOf(img), k = Math.max(1, Math.ceil(bw / W), meta && meta.topdown ? Math.ceil(bh / H) : 1), w = W * k, h = H * k;
+  if (swapK(img, Math.min(5, k), 'home', fitHome)) return;
   box.style.height = bh + 'px'; const c = skyOf(img); if (c) box.style.setProperty('background-color', c, 'important');
   /* with priority: the page's stylesheets size this picture with !important (height:100%), which squashed it */
   for (const [k2, v] of Object.entries({ position: 'absolute', 'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto', width: w + 'px', height: h + 'px', left: Math.round((bw - w) / 2) + 'px', top: (h <= bh ? bh - h : Math.round((bh - h) * .6)) + 'px', 'object-fit': 'fill' })) img.style.setProperty(k2, v, 'important');
@@ -175,6 +184,7 @@ const fitVillage = (centre) => { const sc = document.querySelector('.village-sce
   const [W0, H0] = img.naturalWidth ? natOf(img) : [0, 0], W = W0 || (A && A.SCENE_W) || 640, H = H0 || (A && A.SCENE_H) || 360;
   sc.style.width = ''; sc.style.height = ''; const pw = pan.clientWidth; if (!pw) return;
   const k = Math.max(1, Math.ceil(pw / W - .02)), w = W * k, h = H * k, town = img.dataset.town;
+  if (img.naturalWidth && swapK(img, Math.min(5, k), 'village', () => fitVillage(centre))) return;
   sc.style.width = w + 'px'; sc.style.height = h + 'px'; sc.dataset.scale = k; img.dataset.scale = k;
   const c = img.complete && img.naturalWidth ? skyOf(img) : ''; if (c) pan.style.backgroundColor = c;
   const keep = villageAt.get(town), on = sc.querySelector('.site-spot.on');

@@ -216,8 +216,9 @@ const { chromium } = require('playwright');
     const lay = await p.evaluate(() => { const img = document.querySelector('.home-scene img.scene'), k = Math.round(img.naturalWidth / DQ.pixelArt.natOf(img)[0]);
       const cvs = ['town-walkers', 'town-life-under', 'town-life-over', 'lw-poke-layer'].map(c => { const cv = document.querySelector('.home-scene canvas.' + c); return [c, cv.width, cv.height, cv.getContext('2d').getTransform().a]; });
       return { k, cvs, scale: +img.dataset.scale, feet: DQ.townWalkersLive()[0].walkers.map(w => w.y) }; });
-    assert.equal(lay.k, 2, 'Home shows the town drawn at 2x');
-    for (const [c, w, h, a] of lay.cvs) assert.deepEqual([w, h, a], [1280, 720, 2], c + ' is drawn at the town\'s own detail');
+    /* tidy pass (5 Dec 2026): the town is drawn at the scale Home shows it (was 2x shown larger), its layers with it */
+    assert.ok(lay.k >= 2 && lay.k === Math.min(5, lay.scale), 'Home shows the town drawn at the scale it is shown ' + JSON.stringify([lay.k, lay.scale]));
+    for (const [c, w, h, a] of lay.cvs) assert.deepEqual([w, h, a], [640 * lay.k, 360 * lay.k, lay.k], c + ' is drawn at the town\'s own detail');
     assert.ok(lay.feet.every(y => [162, 163, 244, 245].includes(y)), 'the walkers keep to the streets ' + lay.feet);
     const site = await p.evaluate(() => { const A = DQ.pixelArt, out = []; /* a restoration site at every stage, at the town's detail */
       const keep = A.sceneMeta.willowbrook; for (let st = 0; st <= 4; st++) { const c = A.sceneFor('willowbrook', { well: st }); out.push(c.width); } A.sceneMeta.willowbrook = keep; return out; });
@@ -297,6 +298,30 @@ const { chromium } = require('playwright');
     if (hearth.lights) assert.equal(hearth.lights[0], hearth.lights[1], 'the fire\'s light layer at the room\'s detail ' + JSON.stringify(hearth));
     if (hearth.hero) assert.equal(hearth.hero[0], hearth.hero[1], 'and the hero in it ' + JSON.stringify(hearth));
     assert.ok(hearth.spots >= 6, 'the room keeps its hotspots ' + hearth.spots);
+
+    /* (tidy pass, 5 Dec 2026) every item has its own 64 x 64 drawing, which a chest's find shows one to one; the town
+       behind the page, quest givers' portraits, the cottage and small items in 32/48 px boxes are drawn at the detail
+       they are shown */
+    const tidy = await p.evaluate(async () => { const A = DQ.pixelArt, D = DQ.data, load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+      const ids = Object.keys(D.ITEMS), noBig = ids.filter(id => !A.ITEM_BIG[id]); const herring = await load(A.itemBigUrl('raw_herring') || A.itemBigUrl(ids[0]));
+      const f = Object.values(D.FOLK || {})[0], fu = f && DQ.folkUrl ? DQ.folkUrl(f, 2) : null, fi = fu && await load(fu); let ff = null;
+      if (fi) { const c = document.createElement('canvas'); c.width = fi.naturalWidth; c.height = fi.naturalHeight; c.getContext('2d').drawImage(fi, 0, 0); ff = [fi.naturalWidth, A.fineness(c, 2)]; }
+      return { n: ids.length, noBig, herring: [herring.naturalWidth, herring.naturalHeight], folk: ff, cottage: DQ.cottageArt ? (DQ.cottageArt().match(/data-fk="(\d)"/) || [])[1] : null }; });
+    assert.deepEqual(tidy.noBig, [], 'every item has its own 64 x 64 drawing (' + tidy.n + ' items)');
+    assert.deepEqual(tidy.herring, [64, 64], 'a find is its 64 x 64 drawing');
+    if (tidy.folk) assert.ok(tidy.folk[0] === 64 && tidy.folk[1] > .2, 'a quest giver\'s portrait at twice the detail ' + JSON.stringify(tidy.folk));
+    assert.ok(['2', '4'].includes(tidy.cottage), 'the cottage is drawn at the scale it is shown ' + tidy.cottage);
+    await p.evaluate(() => { DQ.go('quests'); DQ.ui.render(true); });
+    await p.waitForFunction(() => /^t\d$/.test(document.documentElement.dataset.backdropK || ''), null, { timeout: 15000 }).catch(() => {});
+    const bd = await p.evaluate(() => ({ k: document.documentElement.dataset.backdropK, size: getComputedStyle(document.documentElement).getPropertyValue('--backdrop-size').trim() }));
+    if (bd.k) { const tk = +bd.k.slice(1); assert.ok(tk >= 3 && bd.size === `${640 * tk}px ${360 * tk}px`, 'the town behind the page is shown at a whole scale of its drawing, cropped ' + JSON.stringify(bd)); }
+    for (const page of ['museum', 'collection']) {
+      await p.evaluate(pg => { DQ.go(pg); DQ.ui.render(true); }, page); await p.waitForTimeout(900);
+      const low = await p.evaluate(() => { const z = DQ.zoom || 1, A = DQ.pixelArt, out = [];
+        for (const im of document.querySelectorAll('#view img[data-item], #view img.egg-art')) { const r = im.getBoundingClientRect(); if (!r.width || !im.naturalWidth) continue;
+          const lg = (A.natOf(im) || [16])[0], shown = r.width / z; if (shown / lg > im.naturalWidth / lg + .01) out.push((im.dataset.item || im.dataset.egg) + ' ' + im.naturalWidth + '>' + Math.round(shown)); }
+        return out.slice(0, 8); });
+      assert.deepEqual(low, [], page + ': small items and eggs drawn at the detail they are shown'); }
     assert.deepEqual(errors, []);
     console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan, the work districts, workplaces and their layers at the fine detail; icons, emblems, trophies, empty pages and the pointer at the scale they are shown');
   } finally { await b.close(); }

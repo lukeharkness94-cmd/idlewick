@@ -320,7 +320,7 @@ const step = (dt, now) => {
     if (v !== r.shown) { r.shown = v;
       for (const [el, fin] of r.els) { if (!el.isConnected) { r.els.delete(el); continue; } if (el.childElementCount) continue;
         put(el, v === r.to ? fin.text : R.withNumber(fin.text, fin.tok, v));
-        if (r.plan.mode === 'turn' && t >= 0 && !inline(el)) { stats.turns++; el.animate(R.turnFrames(), { duration: ms(Math.min(T.ui, T.count.step * 1.6)), easing: R.EASE }); } } }
+        if (r.plan.mode === 'turn' && t >= 0 && !fin.inl) { /* read when the figure was registered: a style read inside the frame would force the page's pending restyle into polish's time */ stats.turns++; el.animate(R.turnFrames(), { duration: ms(Math.min(T.ui, T.count.step * 1.6)), easing: R.EASE }); } } }
     if (t >= r.plan.dur) rolls.delete(key);
   }
   if (!rolls.size) { ticking = false; live.delete(rollEntry); return false; }
@@ -332,9 +332,9 @@ const rollEntry = { finish: () => endRolls() };
 const startRoll = (key, el, from, to, text, tok, spend) => { if (travel.off.rolls) return;
   const plan = R.rollPlan(from, to, { spend }); if (!plan) return;
   let r = rolls.get(key);
-  if (r && r.to === to) { r.els.set(el, { text, tok }); if (r.shown !== to) put(el, R.withNumber(text, tok, r.shown)); return; }
+  if (r && r.to === to) { r.els.set(el, { text, tok, inl: inline(el) }); if (r.shown !== to) put(el, R.withNumber(text, tok, r.shown)); return; }
   const now = performance.now(), at = r ? r.shown : from;
-  r = { from: at, to, plan: R.rollPlan(at, to, { spend }) || plan, t0: now, shown: at, els: new Map([[el, { text, tok }]]) };
+  r = { from: at, to, plan: R.rollPlan(at, to, { spend }) || plan, t0: now, shown: at, els: new Map([[el, { text, tok, inl: inline(el) }]]) };
   rolls.set(key, r); stats.rolls++; note('roll', { key, from: at, to });
   put(el, R.withNumber(text, tok, at)); live.add(rollEntry); tick();
 };
@@ -342,7 +342,7 @@ const delayRoll = (key, sec) => { const r = rolls.get(key); if (r) r.t0 = perfor
 const seen = (key, el, text) => {
   const tok = R.numToken(text); if (!tok) { memory.delete(key); return; }
   const v = tok.value, r = rolls.get(key);
-  if (r && r.to === v) { r.els.set(el, { text, tok }); if (r.shown !== v && !el.childElementCount) put(el, R.withNumber(text, tok, r.shown)); return; }
+  if (r && r.to === v) { r.els.set(el, { text, tok, inl: inline(el) }); if (r.shown !== v && !el.childElementCount) put(el, R.withNumber(text, tok, r.shown)); return; }
   const m = memory.get(key); memory.set(key, v);
   if (m == null || m === v) return;
   if (gate() !== 'show' || el.childElementCount || !shown(el)) { if (r) rolls.delete(key); return; }

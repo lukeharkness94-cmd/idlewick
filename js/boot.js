@@ -30,9 +30,11 @@ function sceneFit() {
   const box = $('#title .title-scene'), img = box && box.querySelector('img'); if (!img) return;
   const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, k = Math.max(1, Math.ceil(Math.max(w / 640, h / 360)));
   Object.assign(img.style, { width: 640 * k + 'px', height: 360 * k + 'px', left: Math.round((w - 640 * k) / 2) + 'px', top: Math.round((h - 360 * k) / 2) + 'px' });
+  /* drawn at the detail it is shown at (one art pixel per design px; DQ.sceneUrl's k), redrawn when the window needs another whole scale */
+  const kd = Math.min(5, Math.max(2, k)); if (DQ.sceneUrl && img.dataset.k !== String(kd)) { img.dataset.k = kd; img.src = DQ.sceneUrl(titleTown(), kd); }
 }
 function titleHtml(has) {
-  const S = DQ.S, url = DQ.sceneUrl ? DQ.sceneUrl(titleTown()) : '';
+  const S = DQ.S, url = DQ.sceneUrl ? 'data:,' : ''; /* the picture is drawn by sceneFit at the scale it is shown at */
   return `<div class="title-scene" aria-hidden="true">${url ? `<img class="pxa" src="${url}" alt="" draggable="false">` : ''}</div><div class="title-wash"></div><canvas id="tcv"></canvas>
     <div class="title-in"><div class="title-card"><div class="logo">${ico('candle')}<h1>Idlewick</h1><p>A cosy idle adventure. Mend the towns, find the missing bells, put the kettle on.</p></div>
     ${DQ.saveHealth ? `<p role="alert">${esc(DQ.saveHealth)}</p>` : ''}<div class="tmenu" id="tmenu">${has ? `<button class="tbtn primary" id="t-cont"><span>Continue</span><small>${esc(S.name)} · Hero ${DQ.advLvl()} · ${DQ.fmtTime(S.playtime)} played</small>${(() => { let a = ''; try { a = S.act ? DQ.actLabel(S.act) : ''; } catch (e) { a = ''; } const t = D.TOWN[S.town] ? D.TOWN[S.town].name : ''; return `<small class="t-last">${a ? `Last time: ${esc(a.charAt(0).toLowerCase() + a.slice(1))} in ${esc(t)}` : `Resting in ${esc(t)}`}</small>`; })()}</button>` : ''}<button class="tbtn ${has ? '' : 'primary'}" id="t-new"><span>New game</span></button></div></div></div>

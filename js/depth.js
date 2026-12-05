@@ -878,7 +878,8 @@ const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return '
   return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}${lock}</div>`; };
 /* weather and hour pictures, drawn in code (16 x 16) */
 const CONDPIC = {};
-const condPic = c => { const A = DQ.pixelArt; if (!A || !A.url || !A.Spr) return ''; return A.url('depthcond:' + c, () => { const s = A.Spr(16, 16), R = A.ramp;
+/* k > 1: drawn at k times the detail for a box that shows it at k x (A.fineUrl) */
+const condPic = (c, k = 1) => { const A = DQ.pixelArt; if (!A || !A.url || !A.Spr) return ''; return (k > 1 && A.fineUrl ? (f => A.fineUrl('depthcond:' + c, k, f)) : (f => A.url('depthcond:' + c, f)))(() => { const s = A.Spr(16, 16), R = A.ramp;
   const sun = R('#f2c040'), cloud = R('#c8d4e0'), dark = R('#7c8ca4'), moon = R('#e8e2c0'), drop = R('#5aa0e0'), snow = R('#f4f8ff'), mist = R('#b8c4cc'), dawn = R('#f0a070'), dusk = R('#e07050'), land = R('#5a6a4a');
   const cl = (x, y, r) => { s.ell(x, y + 1, 3.5, 2.2, r); s.ell(x + 3, y, 3, 2.6, r); s.ell(x + 5.5, y + 1.5, 2.5, 1.8, r); };
   if (c === 'day' || c === 'clear') { s.ell(8, 8, 4, 4, sun); if (c === 'clear') for (const [x, y] of [[8, 1], [8, 15], [1, 8], [15, 8], [3, 3], [13, 3], [3, 13], [13, 13]]) s.dot(x, y, sun); }
@@ -893,7 +894,7 @@ const condPic = c => { const A = DQ.pixelArt; if (!A || !A.url || !A.Spr) return
   else if (c === 'rubble') { const st = R('#8c8478'), dk = R('#6a6258'); s.ell(5, 12, 3.5, 2.5, st); s.ell(11, 12, 3.5, 2.8, dk); s.ell(8, 8, 3, 2.5, st); s.ell(12, 6, 1.6, 1.4, dk); s.dot(3, 5, st); }
   else if (c === 'soil') { s.ell(8, 12, 6.5, 3, R('#6a4428')); s.line(8, 10, 8, 5, R('#5aa040')); s.ell(6, 5, 2, 1.2, R('#6ac050')); s.ell(10, 4, 2, 1.2, R('#6ac050')); }
   return s; }); };
-const condImg = (c, size = 32) => { const u = condPic(c); return u ? `<img class="px dp-cpic" src="${u}" width="${size}" height="${size}" alt="">` : ico(c === 'night' || c === 'dusk' ? 'moon' : 'sun'); };
+const condImg = (c, size = 32) => { const u = condPic(c, size % 16 === 0 ? Math.max(1, size / 16) : 1); return u ? `<img class="px dp-cpic" src="${u}" width="${size}" height="${size}" alt="">` : ico(c === 'night' || c === 'dusk' ? 'moon' : 'sun'); };
 const COND_LABEL = { rain: 'Rain', mist: 'Mist', snow: 'Snow', cloud: 'Cloud', clear: 'Clear', dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' };
 /* the spot's weather or hour: its picture, lit when it matches now; the reasons in the tooltip */
 const condHtml = key => { const sk = skillOfKey(key), c = condOf(key); if (!c || !reached(sk, 'cond')) return '';
@@ -1108,11 +1109,14 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
   const item0 = A.itemSprite;
   A.itemSprite = id => {
     if (cache.has(id)) return cache.get(id) ? sprOf(cache.get(id)) : item0(id);
-    let arr = null;
-    const r = D.DEPTH_RARE[id];
-    if (r && r.legend) arr = legendArr(r.skill);
-    else if (r) { const sp = SPOT[r.spot]; const f = sp && draw[sp.kind]; if (f) try { arr = f(sp, hash(id)); } catch (e) { arr = null; } }
-    else if (BYART[id]) { const sp = Spr(W, W); BYART[id](sp); arr = sp.render(); }
+    const make = () => { let arr = null;
+      const r = D.DEPTH_RARE[id];
+      if (r && r.legend) arr = legendArr(r.skill);
+      else if (r) { const sp = SPOT[r.spot]; const f = sp && draw[sp.kind]; if (f) try { arr = f(sp, hash(id)); } catch (e) { arr = null; } }
+      else if (BYART[id]) { const sp = Spr(W, W); BYART[id](sp); arr = sp.render(); }
+      return arr; };
+    /* the pixel arrays are always made at 1x (inside A.fineUrl the painter is finer and they came out wrong, cached as none) */
+    const sc = A.scaleNow ? A.scaleNow() : 1; let arr = sc > 1 && A.atScale ? A.atScale(1 / sc, make) : make();
     if (arr && arr.filter(Boolean).length < 20) arr = null;
     cache.set(id, arr); return arr ? sprOf(arr) : item0(id);
   };

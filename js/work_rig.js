@@ -488,8 +488,18 @@ const mount = (stage, act, spec) => {
       if (img) { img.style.setProperty('width', 16 * k + 'px', 'important'); img.style.setProperty('height', 16 * k + 'px', 'important'); img.dataset.snapped = 1; }
       if (spec.heat) tgt.insertAdjacentHTML('beforeend', '<span class="work-heat" aria-hidden="true"></span>'); } } }
   const fx = document.createElement('span'); fx.className = 'work-fx'; fx.setAttribute('aria-hidden', 'true'); sc.appendChild(fx); rig.fx = fx;
-  stage._rig = rig; place(rig); return rig;
+  stage._rig = rig; place(rig); ahead(rig); return rig;
 };
+/* the cycle's frames drawn ahead, one per idle moment (tidy pass, 5 Dec 2026): at the fine detail a frame takes tens of
+   ms to draw, and drawn on demand they all landed inside the frame clock during the first cycle. show() still draws
+   any frame not ready yet; the cache is keyed, so a frame drawn here is the same one show() would draw */
+const idle = typeof requestIdleCallback === 'function' ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 30);
+const ahead = rig => { if (calm()) return; const { spec, ctx } = rig, W = spec.wipe, list = [];
+  let at = 0; try { at = Q.workCycle ? frameOf(Q.workCycle(rig.act, spec).t) + 2 : 0; } catch (e) { at = 0; } /* from just ahead of where the cycle is */
+  for (let j = 0; j < FRAMES; j++) { const i = (at + j) % FRAMES; list.push([i, false]); if (W && i / FRAMES >= W[0] - .03 && i / FRAMES <= W[1] + .08) list.push([i, true]); }
+  const go = () => { if (!rig.sc.isConnected || rig.spec !== spec || document.hidden) return; const job = list.shift(); if (!job) return;
+    try { drawFrame(spec, ctx, job[0], job[1]); } catch (e) { return; } if (list.length) idle(go); };
+  idle(go); };
 /* where the hero stands: at their stand distance from the station, or so the tool meets the target's edge */
 const place = rig => {
   const { spec, ctx, sc, worker } = rig, tgt = sc.querySelector('.scene-target'), img = tgt && tgt.querySelector('img');

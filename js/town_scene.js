@@ -410,7 +410,7 @@ const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(
   return sites.map((id, i) => { const p = PREF[D.PROJECTS[id].art || id] || PREF[id]; const [X, Y] = p || SLOTS[k++ % SLOTS.length]; return { id, i, X, Y }; }).sort((a, b) => a.Y - b.Y); };
 
 let META = null;
-function sceneFor(town, stages = {}, extras = {}) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(2) : 1; /* fine detail: about 2x on Home and Village */
+function sceneFor(town, stages = {}, extras = {}, k = 2) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(k) : 1; /* fine detail: k times (2 on Home and Village, 3 or more behind the page, js/backdrop.js) */
   try { const c = sceneAt(town, stages, extras); if (TK > 1) A.fineNote({ what: 'town', key: town, k: TK, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); return c; } finally { TK = was; } }
 function sceneAt(town, stages, extras) {
   const T = TD[town] || TD.willowbrook, rnd = seeded('td:' + town), c = document.createElement('canvas'); c.width = W * TK; c.height = H * TK; c.lw = W; c.lh = H; c.fineK = TK;

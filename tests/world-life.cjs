@@ -3,11 +3,11 @@
    Needs a preview server: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/world-life.cjs */
 const assert=require('node:assert/strict');const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await p.locator('#t-new').click();await p.locator('#crname').fill('World');await p.locator('#cr-go').click();await p.waitForTimeout(800);
+await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await p.locator('#t-new').click();await p.locator('#crname').fill('World');await p.locator('#cr-go').click();await p.waitForFunction(()=>window.DQ&&DQ.started&&document.querySelector('#title').hidden,null,{timeout:60000});/* started, not a fixed wait: first draws are slower under load */
 await p.evaluate(()=>{const S=DQ.S,D=DQ.data;S.tut.prepareCombat=false;for(const k of Object.keys(S.xp))S.xp[k]=D.XPF[50];for(const s of D.SKILLS)S.unlocked[s.id]=true;S.coins=20000;S.hp=DQ.maxHp();S.inv.shrimp=60;S.inv.log_normal=60;S.settings.notify=false;for(const [id,pr] of Object.entries(D.PROJECTS))if(pr.town==='willowbrook')S.projects[id]=true;DQ.fxDirty();DQ.closeModal&&DQ.closeModal();});
 const close=()=>p.evaluate(()=>{for(let i=0;i<4;i++)if(DQ.closeModal&&document.querySelector('.modal'))DQ.closeModal();});
 /* the event (owner, 26 Nov 2026): a full-screen scene; Decide later leaves it waiting in the inbox; a choice shows the outcome in place and writes the journal */
-await close();await p.evaluate(()=>DQ.worldFire('bard'));await p.waitForTimeout(300);
+await close();await p.evaluate(()=>DQ.worldFire('bard'));await p.waitForSelector('.modal.event-fullscreen.world-moment',{timeout:15000}).catch(()=>{});
 assert.equal(await p.locator('.modal.event-fullscreen.world-moment').count(),1,'full-screen event scene shown');assert.equal(await p.locator('#worldcard .wc').count(),0,'no small card any more');
 await p.locator('.world-moment .m-act button',{hasText:'Decide later'}).click();await p.waitForTimeout(150);assert.equal(await p.locator('.modal').count(),0,'Decide later closes it');
 assert.equal(await p.evaluate(()=>DQ.S.inbox.filter(e=>e.type==='world').length),1,'and it waits in the inbox');
@@ -28,7 +28,7 @@ assert.equal(await p.evaluate(()=>!!DQ.worldState.active),false,'the fight settl
 /* museum and tower pages; a rumoured recipe is ??? and a learned one is makeable */
 await p.evaluate(()=>{DQ.stopAct(true);DQ.worldState.result=null;DQ.go('museum');});await p.waitForTimeout(400);await close();
 assert.ok(await p.locator('.mu-wing').count()>=5,'five wings');assert.ok(await p.locator('.mu-wing .tag').first().innerText(),'wing bonus labelled');
-await p.evaluate(()=>DQ.go('tower'));await p.waitForTimeout(400);assert.ok(await p.locator('.tw-floor').count()>=5);assert.match(await p.locator('.tw-main .tag').innerText(),/\d+ · you \d+/i,'recommended strength shown (a sword and the level)');
+await p.evaluate(()=>DQ.go('tower'));await p.waitForFunction(()=>document.querySelectorAll('.tw-floor').length>=5,null,{timeout:15000}).catch(()=>{});assert.ok(await p.locator('.tw-floor').count()>=5);assert.match(await p.locator('.tw-main .tag').innerText(),/\d+ · you \d+/i,'recommended strength shown (a sword and the level)');
 await p.locator('.tw-floor.next [data-do="towerselect"]').click();await p.locator('.tc-action [data-do="towerfight"]').click();await p.waitForFunction(()=>DQ.ui.view==='combat'&&DQ.act&&DQ.act.id,null,{timeout:5000});assert.equal(await p.evaluate(()=>DQ.ui.view),'combat');assert.ok(await p.evaluate(()=>DQ.data.MON[DQ.act.id].tower.floor===1));
 await p.evaluate(()=>{DQ.stopAct(true);DQ.hearRecipe('stonebread');DQ.ui.tab.cooking='Discovered recipes';DQ.go('cooking');});await p.waitForTimeout(500);await close();
 assert.ok(await p.locator('.illustrated-card.locked[data-task-id="secret_stonebread"]').count()===1,'a rumour shows as a locked ??? card');assert.equal(await p.locator('[data-task-id="secret_hunters_feast"]').count(),0,'an unheard recipe is not listed');

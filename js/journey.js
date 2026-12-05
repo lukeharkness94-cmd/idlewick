@@ -180,7 +180,7 @@ DQ.PROJECT_STATE = { needs: ['Needs supplies', 'crafting'], can: ['Can contribut
    the site glows), Give (blue, the item you can hand in now) and Needs (faint dashed parchment, the next missing item
    greyed out; a lock if you have never come across it, so undiscovered materials stay hidden). */
 const SITE_WORD = { ready: 'Finish', can: 'Give', needs: 'Needs' };
-const siteMarkArt = (id, ps, ic) => { const itemArt = k => D.ITEMS[k] && DQ.pixelArt && DQ.pixelArt.itemUrl ? `<img class="sm-item" src="${DQ.pixelArt.itemUrl(k)}" width="32" height="32" alt="" draggable="false">` : '';
+const siteMarkArt = (id, ps, ic) => { const itemArt = k => D.ITEMS[k] && DQ.pixelArt && DQ.pixelArt.itemUrl ? `<img class="sm-item" data-item="${k}" data-fk="2" src="${DQ.itemFineUrl ? DQ.itemFineUrl(k, 2) : DQ.pixelArt.itemUrl(k)}" width="32" height="32" alt="" draggable="false">` : '';
   if (ps === 'can') { const k = (DQ.projectContribution(id).find(([i]) => i !== 'coins') || [])[0]; return itemArt(k) || ico(ic); }
   if (ps === 'needs') { const k = Object.keys(DQ.projectNeed(id)).find(i => i !== 'coins'); return k && (!DQ.itemDiscovered || DQ.itemDiscovered(k)) ? itemArt(k) || ico(ic) : ico('lock'); }
   return ico(ic); };
@@ -461,7 +461,7 @@ UI.projectsPanel = () => {
   const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Complete project</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver all I can">Deliver all</button><button class="btn" data-do="projectnext" data-a="${id}">Next step</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
   const restored = entries.filter(([k]) => S().projects[k]).length;
   return `<div class="village-projects"><section class="panel town-projects village-map"><div class="phead"><h2>A living ${esc(D.TOWN[town].name)}</h2><small>${restored} of ${entries.length} restored · click a building</small></div>
-      <div class="village-pan"><div class="village-scene">${UI.scene(town)}${spots}</div></div>${legend}
+      <div class="village-pan"><div class="village-scene">${UI.scene(town, '', (DQ.sceneK && DQ.sceneK.village) || 2)}${spots}</div></div>${legend}
       ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect village proceeds · ${fmt(DQ.villageProceeds())} coins</button>` : ''}
       ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)} · ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
     <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div><small>${esc(D.TOWN[town].name)} · restoration</small><h2>${esc(project.name)}</h2></div>${pinButton(id)}</div>

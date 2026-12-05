@@ -180,7 +180,7 @@ const rove = list => { let first = true; for (const b of list) { const on = b.st
 document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('.lw-poke[data-group]'); if (!b || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
   const list = [...b.parentElement.querySelectorAll(`.lw-poke[data-group="${b.dataset.group}"]`)].filter(x => x.style.display !== 'none'); const i = list.indexOf(b); if (i < 0) return;
   const n = list[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; e.preventDefault(); for (const x of list) x.tabIndex = x === n ? 0 : -1; n.focus({ preventScroll: true }); });
-const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const A = Q.pixelArt, [W, H2] = A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; if (!W || !H2) return; /* the logical size: a fine town keeps its 640 x 360 coordinates */
+const attachTown = img => { if (towns.has(img) || !img.dataset.town || !img.isConnected || !img.parentElement || img.classList.contains('scene-old')) return; /* a picture swapped for its finer drawing is left alone */ const A = Q.pixelArt, [W, H2] = A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; if (!W || !H2) return; /* the logical size: a fine town keeps its 640 x 360 coordinates */
   /* drawn at the town's own detail: k times the scene's size with the context scaled (fine pixels, js/pixelart.js) */
   const K = Math.max(1, Math.round((img.naturalWidth || W) / W)), cv = document.createElement('canvas'); cv.width = W * K; cv.height = H2 * K; cv.fineK = K; cv.className = 'lw-poke-layer'; cv.setAttribute('aria-hidden', 'true'); img.after(cv);
   { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(K, 0, 0, K, 0, 0); }
@@ -293,12 +293,13 @@ const scan = () => {
   for (const img of document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]')) { if (img.complete && img.naturalWidth) attachTown(img); else img.addEventListener('load', () => attachTown(img), { once: true }); }
   const sc = document.querySelector('#view .farm-work .activity-scene.farm'); if (sc) attachFarm(sc);
 };
+Q.pokesScan = scan; /* town_walkers.js calls it when it swaps a town picture for its finer drawing */
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a); try { scan(); } catch (e) { console.error('pokes', e); } return r; };
 
 /* for tests: what the pokes have done and how things stand (nothing here is saved) */
 Q.pokes = { stats, log, T, cost: () => ({ ms: +cost.ms.toFixed(2), frames: cost.frames }),
-  state: () => ({ fire: +Q.hearthPokeFx.fire().toFixed(3), lamp: +lampNow().toFixed(3), clock: clockNow(), pet: H.pet ? { move: H.pet.move, still: H.pet.still } : null,
+  state: () => ({ fire: +Q.hearthPokeFx.fire().toFixed(3), fireAge: +(sec() - H.stokeAt).toFixed(3), lamp: +lampNow().toFixed(3), clock: clockNow(), pet: H.pet ? { move: H.pet.move, still: H.pet.still } : null,
     towns: [...towns.values()].filter(t => t.img.isConnected).map(t => ({ town: t.town, kind: t.kind, tilt: P.bellTilt(sec() - t.bellAt, t.bellStill), walkers: t.walkers.size, animals: t.animals.size, says: (t.says || []).map(s => s.el.textContent) })),
     farms: [...farms.values()].filter(f => f.sc.isConnected).map(f => P.CROWS.map((c, i) => P.crowAt(i, sec() - f.at, f.still))) }),
   /* tests start each check from a clean rate limit */

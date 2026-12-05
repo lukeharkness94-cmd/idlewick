@@ -140,7 +140,17 @@
     if (area && R[area.id]) return area.id;
     const t = S().town; return R[t + ':0'] ? t + ':0' : null;
   };
-  const townUrl = t => { try { return DQ.sceneUrl ? DQ.sceneUrl(t) : null; } catch (e) { return null; } };
+  /* the town at a whole number of its 640 x 360 (one art pixel per design px, owner 5 Dec 2026): 3 up to 1920 x 1080
+     design px, more only where the window is wider or taller, drawn at that detail (DQ.sceneUrl's k), anchored at the
+     bottom and cropped, never cover. A big town takes a few hundred ms to draw, so a new one is drawn when the page is
+     idle and the old picture stays until it is ready (peek: only what is drawn already). */
+  const TW = 640, TH = 360;
+  const townK = () => { const z = DQ.zoom || 1, need = Math.max(Math.ceil(innerWidth / z / TW - .001), Math.ceil(innerHeight / z / TH - .001)); return Math.max(3, Math.min(5, need)); };
+  const townUrl = (t, k, peek) => { try { return DQ.sceneUrl ? DQ.sceneUrl(t, k, peek) : null; } catch (e) { return null; } };
+  let townWait = '';
+  const townLater = (t, k) => { const ck = t + '@' + k; if (townWait === ck) return; townWait = ck;
+    const run = () => { if (townWait !== ck) return; townWait = ''; townUrl(t, k); apply(); };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 200 }); else setTimeout(run, 16); };
   /* a live town behind the page (owner, 29 Nov 2026, "do 2-5": moving town backdrops): when the backdrop is the town,
      its picture sits in a fixed layer behind everything with the town's own life on it (js/town_life.js: the hour's
      light, lit windows, chimney smoke, animals, weather and season), under the same dark wash as the still backdrop.
@@ -155,6 +165,8 @@
     const was = live; live = null;
     const el = document.createElement('div'); el.id = 'backdrop-live'; el.setAttribute('aria-hidden', 'true');
     const img = new Image(); img.className = 'bd-scene'; img.alt = ''; img.dataset.town = town;
+    const lg = (A.logicalOf && A.logicalOf(url)) || [TW, TH], k = Math.max(1, Math.round(townK())); /* shown at the whole scale it was drawn at */
+    Object.assign(img.style, { width: lg[0] * k + 'px', height: lg[1] * k + 'px', left: `calc(50% - ${lg[0] * k / 2}px)` });
     const wash = document.createElement('div'); wash.className = 'bd-wash';
     el.append(img, wash); document.body.prepend(el); const me = live = { town, url, el, img };
     /* the old layer stays until the new picture is ready, so a restoration finishing never flashes the page */
@@ -173,13 +185,15 @@
   const apply = () => {
     if (!DQ.S || !DQ.S.settings) return; delete S().settings.backdrop;
     const fixed = (UI.view === 'combat' && combatKey()) || DQ.skillBackdropKey?.(UI.view);
-    const town = !fixed && townUrl(S().town), key = fixed || (town ? 'town:' + S().town : 'hills'), k = kNow();
+    const tk = townK(), isTown = !fixed && !!DQ.sceneUrl, town = isTown && townUrl(S().town, tk, true), key = fixed || (isTown ? 'town:' + S().town : 'hills'), k = kNow();
     const root = document.documentElement; root.classList.add('has-backdrop'); root.dataset.backdrop = key;
+    if (isTown && !town) { townLater(S().town, tk); if (!live || live.town !== S().town) dropLive(); return; } /* drawn when idle; the old picture stays meanwhile */
+    townWait = '';
     if (town && lifeOK()) showLive(S().town, town); else dropLive();
-    let url = town, size = 'cover';
+    let url = town, size = `${TW * tk}px ${TH * tk}px`;
     if (!town) { const c = store(), ck = key + '@' + k; url = c.get(ck); if (!url) { later(key, k); return; } waiting = ''; size = `${W * k}px ${H * k}px`; }
     if (url === shown) return; shown = url;
-    root.style.setProperty('--backdrop', `url('${url}')`); root.style.setProperty('--backdrop-size', size); root.dataset.backdropK = town ? '' : k;
+    root.style.setProperty('--backdrop', `url('${url}')`); root.style.setProperty('--backdrop-size', size); root.dataset.backdropK = town ? 't' + tk : k;
   };
   let rs = 0; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(apply, 150); });
   DQ.applyBackdrop = apply;

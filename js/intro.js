@@ -73,13 +73,17 @@ const LETTER = name => [
 /* ---------- Willowbrook as it was, and as it is (the belfry is drawn by the opening itself) ---------- */
 const scenes = {};
 const projectIds = () => Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === TOWN);
-const sceneOf = (stages, extras) => { const a = A(); if (!a.sceneFor) return null; const keep = a.sceneMeta && a.sceneMeta[TOWN];
-  const c = a.sceneFor(TOWN, stages, extras), meta = c.meta; if (keep && a.sceneMeta) a.sceneMeta[TOWN] = keep; /* the Home and Village scenes keep their own record */
+const sceneOf = (stages, extras, K = 2) => { const a = A(); if (!a.sceneFor) return null; const keep = a.sceneMeta && a.sceneMeta[TOWN];
+  const c = a.sceneFor(TOWN, stages, extras, K), meta = c.meta; if (keep && a.sceneMeta) a.sceneMeta[TOWN] = keep; /* the Home and Village scenes keep their own record */
   const url = c.toDataURL(); if (c.lw && a.setLogical) a.setLogical(url, c.lw, c.lh); /* a fine town keeps its 640 x 360 logical size */ return { url, meta }; };
-const nowScene = () => { const st = Object.fromEntries(projectIds().map(k => [k, DQ.projectStage ? DQ.projectStage(k) : 0])), key = JSON.stringify(st);
-  if (!scenes.now || scenes.nowKey !== key) { scenes.now = sceneOf(st, { skip: ['bell'], farm: !!((S().unlocked || {}).farming) }); scenes.nowKey = key; } return scenes.now; };
-const pastScene = () => { nowScene(); return scenes.past || (scenes.past = sceneOf(Object.fromEntries(projectIds().map(k => [k, D.PROJECTS[k].relic ? 0 : 4])), { skip: ['bell'] })); };
-const ruinScene = () => { nowScene(); return scenes.ruin || (scenes.ruin = sceneOf(Object.fromEntries(projectIds().map(k => [k, 0])), { skip: ['bell'] })); };
+/* each at the detail a shot shows it (K, townShot): the wide, close and far shots' pictures are kept while the opening
+   plays (about a megabyte each as a picture) and let go when it ends */
+const sceneAt = (name, K, make) => { const key = name + '@' + K; return scenes[key] || (scenes[key] = make(K)); };
+const nowScene = (K = 2) => { const st = Object.fromEntries(projectIds().map(k => [k, DQ.projectStage ? DQ.projectStage(k) : 0])), key = JSON.stringify(st);
+  if (scenes.nowKey !== key) { for (const k of Object.keys(scenes)) if (k.startsWith('now@')) delete scenes[k]; scenes.nowKey = key; }
+  return sceneAt('now', K, K => sceneOf(st, { skip: ['bell'], farm: !!((S().unlocked || {}).farming) }, K)); };
+const pastScene = (K = 2) => sceneAt('past', K, K => sceneOf(Object.fromEntries(projectIds().map(k => [k, D.PROJECTS[k].relic ? 0 : 4])), { skip: ['bell'] }, K));
+const ruinScene = (K = 2) => sceneAt('ruin', K, K => sceneOf(Object.fromEntries(projectIds().map(k => [k, 0])), { skip: ['bell'] }, K));
 const bellSite = () => { const s = (A().siteLayout ? A().siteLayout(TOWN) : []).find(x => x.id === 'bell'); return s ? { X: s.X, Y: s.Y } : { X: 570, Y: 196 }; };
 const heroChibi = () => { const L = S().look || {}; return { skin: L.skin || '#e8b98e', hair: L.hair || '#3a2414', hs: 'short', cloth: L.tunic || '#3f7fbf' }; };
 const folk = n => DQ.folkOf ? DQ.folkOf(n) : null;
@@ -103,66 +107,82 @@ const placeBubble = B => { const p = B.at(); if (p) move(B.b, clamp(p[0], B.half
 const bubblesTick = () => { for (const B of R.bubbles.slice()) { if (R.clock > B.until || !B.b.isConnected) { B.b.classList.remove('on'); setTimeout(() => B.b.remove(), 300); R.bubbles.splice(R.bubbles.indexOf(B), 1); continue; } placeBubble(B); } };
 
 /* ---------- the town from above: scene, belfry, townsfolk and town life, under a camera ----------
-   One canvas on screen, at the scene's own 640 x 360 pixels, scaled to a whole number. Behind it, out of sight at 1x,
-   the town's picture and the living layers that town_walkers.js and town_life.js keep up to date. The static scene is
-   lit once into a cached layer and relit only when the light changes; each frame copies that cache, then draws only
-   what moves (smoke and animals, the belfry and its rings, the townsfolk) under the same light, then the lit windows.
-   So the screen composites one picture instead of eight full-size blended layers (owner, 28 Nov 2026: frame rate). */
+   One canvas on screen the size of the window, showing the scene's 640 x 360 at a whole number k under a camera. One
+   pixel size (owner, 5 Dec 2026): the town, its life, its walkers and the belfry are drawn at k times the detail (the
+   wide shot at 3 on a 1920 x 1080 window, the close shot at 6), so one art pixel is one design px; a cut to another
+   framing redraws them at the new detail behind the dip. Behind the window, out of sight, the town's picture and the
+   living layers that town_walkers.js and town_life.js keep up to date at that detail. Each frame copies only the part
+   of each layer the camera sees (the window, never the whole picture): the town under the hour's light, then what
+   moves (smoke and animals, the belfry and its rings, the townsfolk) shaded with it, then the lit windows. */
 function townShot(o) {
-  const shot = addShot('op-town'), stack = el('div', 'op-stack'), world = el('div', 'op-world'), img = new Image(), frame = canvasEl(640, 360, 'op-frame');
-  /* the working layers stay in memory (willReadFrequently keeps them off the GPU), so copying between them is a plain copy */
-  const off = () => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; c.getContext('2d', { willReadFrequently: true }); return c; }, props = off(), lit = off(), mid = off();
-  img.className = 'op-scene'; img.alt = ''; img.draggable = false; stack.setAttribute('aria-hidden', 'true'); stack.appendChild(img); world.appendChild(frame); shot.append(stack, world);
-  const T = { shot, world, img, frame, fx: frame.getContext('2d'), props, px: props.getContext('2d'), k: 1, tx: 0, ty: 0, mode: o.view || 'wide', cam: { x: o.focus[0], y: o.focus[1] }, want: { x: o.focus[0], y: o.focus[1] }, ay: o.anchorY || .5,
-    belfry: o.belfry || 'rope', nudge: 0, ripples: [], cast: o.cast || [], meta: o.meta, drawn: '', lightKey: '', tintC: [255, 255, 255] };
+  const shot = addShot('op-town'), stack = el('div', 'op-stack'), img = new Image(), frame = canvasEl(1, 1, 'op-frame');
+  const props = document.createElement('canvas'), mid = document.createElement('canvas');
+  img.className = 'op-scene'; img.alt = ''; img.draggable = false; stack.setAttribute('aria-hidden', 'true'); stack.appendChild(img); shot.append(stack, frame);
+  const T = { shot, img, frame, fx: frame.getContext('2d'), props, px: props.getContext('2d'), k: 1, K: 0, tx: 0, ty: 0, mode: o.view || 'wide', cam: { x: o.focus[0], y: o.focus[1] }, want: { x: o.focus[0], y: o.focus[1] }, ay: o.anchorY || .5,
+    belfry: o.belfry || 'rope', nudge: 0, ripples: [], cast: o.cast || [], meta: o.meta, scene: o.scene, ready: false, drawn: '', lightKey: '', tintC: [255, 255, 255] };
   const site = bellSite();
   T.people = () => (T.walk ? T.walk.L.walkers : T.cast);
   /* the wide shot covers the screen at the smallest whole scale; the close shot is twice that; far is one step out */
   T.kFor = mode => { const { w, h, phone } = R.box, base = phone ? clamp(Math.floor((h * .86) / 360), 2, 3) : Math.max(1, Math.ceil(Math.max(w / 640, h / 360) - .02));
     return mode === 'close' ? Math.min(8, base * 2) : mode === 'far' ? Math.max(1, base - 1) : base; };
-  T.layout = () => { T.k = T.kFor(T.mode); for (const e of [world, frame]) size(e, 640 * T.k, 360 * T.k); T.at = ''; T.place(); };
+  T.layout = () => { T.k = T.kFor(T.mode); const fw = Math.max(1, Math.ceil(R.box.w)), fh = Math.max(1, Math.ceil(R.box.h));
+    for (const c of [frame, props, mid]) if (c.width !== fw || c.height !== fh) { c.width = fw; c.height = fh; } size(frame, fw, fh); T.drawn = ''; T.at = '';
+    T.place(); const K = fk(T.k); if (K !== T.K) T.load(K); else T.compose(); };
+  /* the town at the detail K (o.scene(K): { url, meta }), its life and walkers remade at that detail when it has loaded */
+  T.load = K => { T.K = K; T.ready = false; const sc = T.scene(K); if (!sc) return; T.pending = sc; img.src = sc.url; };
+  img.addEventListener('load', () => { if (!R || !shot.isConnected || !T.pending) return; const sc = T.pending; T.pending = null; T.meta = sc.meta;
+    const walkers = T.walk ? T.walk.L.walkers : T.cast; if (T.walk) T.walk.remove(); if (T.life) T.life.remove(); delete img.dataset.walkers; delete img.dataset.life;
+    T.walk = DQ.townWalkersMount && !R.still ? DQ.townWalkersMount(img, { walkers }) : null; T.life = mountLife(T.share); T.ready = true; T.lightKey = ''; T.drawn = ''; T.repaint();
+    if (T.cutWait) { T.cutWait = false; frame.classList.remove('cut'); }
+    const done = T.onReady; T.onReady = null; if (done) done(); });
   T.place = () => { const { w, h, phone } = R.box, k = T.k, W = 640 * k, H = 360 * k;
     T.tx = Math.round(W <= w ? (w - W) / 2 : clamp(w / 2 - T.cam.x * k, w - W, 0));
     T.ty = Math.round(H <= h ? (phone ? Math.max(0, (h - H) * .22) : (h - H) / 2) : clamp(h * T.ay - T.cam.y * k, h - H, 0));
-    const at = T.tx + ',' + T.ty + ',' + k; if (at !== T.at) { T.at = at; move(world, T.tx, T.ty); } /* written only when the camera has moved a whole pixel */ };
+    T.at = T.tx + ',' + T.ty + ',' + k; };
   /* a cut to another framing: a quick dip, then the new scale and camera */
-  T.view = (mode, focus, anchorY, onCut) => { const go = () => { if (onCut) onCut(); T.mode = mode; if (focus) { T.cam = { x: focus[0], y: focus[1] }; T.want = { x: focus[0], y: focus[1] }; } if (anchorY) T.ay = anchorY; T.layout(); frame.classList.remove('cut'); };
+  T.view = (mode, focus, anchorY, onCut) => { const go = () => { if (onCut) onCut(); T.mode = mode; if (focus) { T.cam = { x: focus[0], y: focus[1] }; T.want = { x: focus[0], y: focus[1] }; } if (anchorY) T.ay = anchorY; T.layout(); if (!T.cutWait) frame.classList.remove('cut'); };
     if (R.still) return go(); frame.classList.add('cut'); setTimeout(() => { if (shot.isConnected) go(); }, 240); };
+  /* a cut that changes the detail stays dark until the town has loaded at the new detail */
+  const go0 = T.view; T.view = (mode, focus, anchorY, onCut) => go0(mode, focus, anchorY, () => { if (onCut) onCut(); if (fk(T.kFor(mode)) !== T.K) T.cutWait = true; });
   T.screen = (x, y) => [T.tx + x * T.k, T.ty + y * T.k];
   /* the light: the hour's tint (DQ.townTint), the opening's deeper night and the low sun's glow, as town_life.js lays them */
-  T.relight = () => { if (!img.naturalWidth) return false; const h = ((R.hour % 24) + 24) % 24, L = DQ.townLight ? DQ.townLight(h) : { dark: 0, warm: 0 }, tint = DQ.townTint ? DQ.townTint(h) : [255, 255, 255];
-    const c = tint.map((v, i) => Math.round(v * (255 + ([70, 82, 128][i] - 255) * L.dark * .5) / 255)), sw = L.warm * (1 - L.dark * .5), key = c.join(',') + '|' + Math.round(sw * 40) + '|' + img.src.length;
-    if (key === T.lightKey) return false; T.lightKey = key; T.tintC = c;
-    const dim = 1 - (c[0] + c[1] + c[2]) / 765, deep = c.map(v => Math.round(v * .18)); T.shadeC = `rgba(${deep.join(',')},${dim.toFixed(3)})`;
-    const x = lit.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.drawImage(img, 0, 0, 640, 360); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${c.join(',')})`; x.fillRect(0, 0, 640, 360);
-    if (sw > .02) { const g = x.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, `rgba(255,128,72,${(sw * .85).toFixed(3)})`); g.addColorStop(.34, `rgba(255,176,96,${(sw * .55).toFixed(3)})`); g.addColorStop(.6, `rgba(255,190,120,${(sw * .25).toFixed(3)})`); g.addColorStop(.85, 'rgba(255,190,120,0)'); x.globalCompositeOperation = 'overlay'; x.fillStyle = g; x.fillRect(0, 0, 640, 360); }
-    x.globalCompositeOperation = 'source-over'; return true; };
-  T.compose = () => { if (!img.naturalWidth) return; T.relight(); const f = T.fx, m = mid.getContext('2d'), life = T.life && T.life.L;
+  T.relight = () => { const h = ((R.hour % 24) + 24) % 24, L = DQ.townLight ? DQ.townLight(h) : { dark: 0, warm: 0 }, tint = DQ.townTint ? DQ.townTint(h) : [255, 255, 255];
+    const c = tint.map((v, i) => Math.round(v * (255 + ([70, 82, 128][i] - 255) * L.dark * .5) / 255)), sw = L.warm * (1 - L.dark * .5), key = c.join(',') + '|' + Math.round(sw * 40);
+    if (key === T.lightKey) return; T.lightKey = key; T.tintC = c; T.sw = sw;
+    const dim = 1 - (c[0] + c[1] + c[2]) / 765, deep = c.map(v => Math.round(v * .18)); T.shadeC = `rgba(${deep.join(',')},${dim.toFixed(3)})`; };
+  /* the window: the town where the camera is, under the light; what moves over it, shaded after dark; the lit windows */
+  T.compose = () => { if (!T.ready || !img.naturalWidth) return; T.relight(); const f = T.fx, life = T.life && T.life.L, fw = frame.width, fh = frame.height, W = 640 * T.k, H = 360 * T.k;
+    if (T.tx > 0 || T.ty > 0 || T.tx + W < fw || T.ty + H < fh) f.clearRect(0, 0, fw, fh);
+    f.globalCompositeOperation = 'source-over'; f.drawImage(img, T.tx, T.ty, W, H); const day = T.tintC.every(v => v >= 254);
+    if (!day) { f.globalCompositeOperation = 'multiply'; f.fillStyle = `rgb(${T.tintC.join(',')})`; f.fillRect(Math.max(0, T.tx), Math.max(0, T.ty), Math.min(fw, T.tx + W) - Math.max(0, T.tx), Math.min(fh, T.ty + H) - Math.max(0, T.ty)); }
+    if (T.sw > .02) { const g = f.createLinearGradient(0, T.ty, 0, T.ty + H), sw = T.sw; g.addColorStop(0, `rgba(255,128,72,${(sw * .85).toFixed(3)})`); g.addColorStop(.34, `rgba(255,176,96,${(sw * .55).toFixed(3)})`); g.addColorStop(.6, `rgba(255,190,120,${(sw * .25).toFixed(3)})`); g.addColorStop(.85, 'rgba(255,190,120,0)'); f.globalCompositeOperation = 'overlay'; f.fillStyle = g; f.fillRect(0, 0, fw, fh); }
+    f.globalCompositeOperation = 'source-over';
     /* by day the light is plain white: what moves goes straight onto the frame */
-    if (T.tintC.every(v => v >= 254)) { f.drawImage(lit, 0, 0); if (life) f.drawImage(life.under, 0, 0); f.drawImage(props, 0, 0); if (T.walk) f.drawImage(T.walk.L.cv, 0, 0); if (life) f.drawImage(life.over, 0, 0); return; }
+    if (day) { if (life) f.drawImage(life.under, T.tx, T.ty); f.drawImage(props, 0, 0); if (T.walk) f.drawImage(T.walk.L.cv, T.tx, T.ty); if (life) f.drawImage(life.over, T.tx, T.ty); return; }
     /* after dark: what moves is gathered on one layer and shaded where it stands (source-atop: only its own pixels), by
        the same amount the light takes off the scene, toward the night's blue */
-    m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, 640, 360); if (life) m.drawImage(life.under, 0, 0); m.drawImage(props, 0, 0); if (T.walk) m.drawImage(T.walk.L.cv, 0, 0);
-    m.globalCompositeOperation = 'source-atop'; m.fillStyle = T.shadeC; m.fillRect(0, 0, 640, 360); m.globalCompositeOperation = 'source-over';
-    f.drawImage(lit, 0, 0); f.drawImage(mid, 0, 0); if (life) f.drawImage(life.over, 0, 0); };
+    const m = mid.getContext('2d'); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, fw, fh); if (life) m.drawImage(life.under, T.tx, T.ty); m.drawImage(props, 0, 0); if (T.walk) m.drawImage(T.walk.L.cv, T.tx, T.ty);
+    m.globalCompositeOperation = 'source-atop'; m.fillStyle = T.shadeC; m.fillRect(0, 0, fw, fh); m.globalCompositeOperation = 'source-over';
+    f.drawImage(mid, 0, 0); if (life) f.drawImage(life.over, T.tx, T.ty); };
   T.repaint = () => { if (T.life) T.life.repaint(); T.drawProps(true); T.compose(); }; /* a still frame brought up to the hour */
-  /* the belfry at its site, the bell nudged a pixel as it swings (or the rope alone), and rings of sound as it strikes */
-  T.drawProps = force => { const key = T.belfry + T.nudge + ':' + T.ripples.map(r => Math.round(r.age * 20)).join(','); if (!force && key === T.drawn) return; T.drawn = key;
-    const x = T.px; x.clearRect(0, 0, 640, 360); if (T.belfry) { x.fillStyle = 'rgba(6,8,14,.3)'; for (let j = -3; j <= 3; j++) { const ww = Math.round(15 * Math.sqrt(1 - (j * j) / 12.5)); x.fillRect(site.X + 16 - ww, site.Y + 30 + j, ww * 2, 1); }
-      const art = A().openingBelfryTop && A().openingBelfryTop(T.belfry, T.nudge); if (art) x.drawImage(art, site.X, site.Y); }
+  /* the belfry at its site, the bell nudged a pixel as it swings (or the rope alone), and rings of sound as it strikes;
+     drawn into the window at the town's detail (scene pixels, the camera's offset) */
+  T.drawProps = force => { const key = T.belfry + T.nudge + ':' + T.ripples.map(r => Math.round(r.age * 20)).join(',') + '@' + T.at + ':' + T.K; if (!force && key === T.drawn) return; T.drawn = key;
+    const x = T.px, K = T.k, q = 1 / Math.max(1, T.K); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, props.width, props.height); x.imageSmoothingEnabled = false; x.setTransform(K, 0, 0, K, T.tx, T.ty);
+    if (T.belfry) { x.fillStyle = 'rgba(6,8,14,.3)'; for (let j = -3; j <= 3; j += q) { const ww = Math.round(15 * Math.sqrt(Math.max(0, 1 - (j * j) / 12.5)) / q) * q; x.fillRect(site.X + 16 - ww, site.Y + 30 + j, ww * 2, q); }
+      const art = A().openingBelfryTop && A().openingBelfryTop(T.belfry, T.nudge, T.K); if (art) x.drawImage(art, site.X, site.Y, 32, 32); }
     /* still (Reduce effects, reduced motion): nobody walks, so the cast stands where they are, drawn once */
     if (R.still && A().townFolk) for (const w of [...T.cast].sort((a, b) => a.y - b.y)) if (!w.hidden && !w.thief && !w.leave) A().townFolk(x, w.goal != null && w.hold ? w.goal : w.x, w.y, w.look, w.pose || 0, w.face || 0);
-    for (const r of T.ripples) { const rad = 8 + r.age * 70, a = Math.max(0, .55 * (1 - r.age / 1.8)); x.fillStyle = `rgba(255,236,170,${a.toFixed(3)})`; for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2; x.fillRect(Math.round(site.X + 16 + Math.cos(t) * rad), Math.round(site.Y + 12 + Math.sin(t) * rad * .6), 1, 1); } } };
+    for (const r of T.ripples) { const rad = 8 + r.age * 70, a = Math.max(0, .55 * (1 - r.age / 1.8)), n = Math.round(96 / q); x.fillStyle = `rgba(255,236,170,${a.toFixed(3)})`; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; x.fillRect(Math.round((site.X + 16 + Math.cos(t) * rad) / q) * q, Math.round((site.Y + 12 + Math.sin(t) * rad * .6) / q) * q, q, q); } }
+    x.setTransform(1, 0, 0, 1, 0, 0); };
   T.ring = () => { if (!R.still) T.ripples.push({ age: 0 }); };
   T.update = dt => { const k = 1 - Math.exp(-dt * 1.6); T.cam.x += (T.want.x - T.cam.x) * k; T.cam.y += (T.want.y - T.cam.y) * k; T.place();
     for (const r of T.ripples) r.age += dt; T.ripples = T.ripples.filter(r => r.age < 1.8); T.drawProps(); T.compose(); };
   const mountLife = share => DQ.townLifeMount ? DQ.townLifeMount(img, { meta: T.meta, town: TOWN, hour: () => R.hour, weather: () => R.weather, share }) : null;
-  T.swap = (scene, done) => { const go = () => { img.removeEventListener('load', go); if (T.life) T.life.remove(); T.meta = scene.meta; T.life = mountLife(o.shareAfter); T.lightKey = ''; T.compose(); done && done(); };
-    img.addEventListener('load', go); img.src = scene.url; };
+  T.share = o.share;
+  T.swap = (scene, done) => { T.scene = scene; T.share = o.shareAfter; T.onReady = done || null; T.load(T.K || fk(T.k)); };
   T.remove = () => { if (T.walk) T.walk.remove(); if (T.life) T.life.remove(); T.walk = T.life = null; R.shots.delete(T); dropShot(shot); };
-  img.addEventListener('load', () => { if (!R || !shot.isConnected || T.mounted) return; T.mounted = true;
-    T.walk = DQ.townWalkersMount && !R.still ? DQ.townWalkersMount(img, { walkers: T.cast }) : null; T.life = mountLife(o.share); T.repaint(); }, { once: true });
-  img.src = o.url; R.shots.add(T); T.layout(); return T;
+  R.shots.add(T); T.layout(); return T;
 }
 const site0 = () => bellSite();
 const turnToBell = T => { const s = site0(), bx = s.X + 16; for (const w of T.people()) { if (w.thief || w.hidden) continue; w.goal = null; w.rest = 4.5 + Math.random() * 1.5; w.face = w.x < bx ? 1 : -1; } };
@@ -225,7 +245,9 @@ function roadShot() {
   hero.alt = ''; hero.draggable = false; const sp = A().openingSignpost && A().openingSignpost(); if (sp) sc.getContext('2d').drawImage(sp, 0, 0); sign.append(name, sc);
   const hint = el('small', 'op-hint', R.box.phone ? 'Hold the screen to walk faster' : 'Hold Space or the mouse button to walk faster');
   shot.append(sign, tint, shadow, hero, fx, hint); /* the light of the hour falls on the scenery and the signpost, not on the hero */
-  const frames = [0, 1, 2, 3].map(i => DQ.heroWalkUrl ? DQ.heroWalkUrl(S().look, i) : (DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''));
+  /* the walk cycle at the detail it is shown at: the 72 x 96 drawing at u times its detail when shown at u x (js/pixel_hero_fine.js) */
+  const walkFrames = u => [0, 1, 2, 3].map(i => u > 1 && DQ.heroFineUrl && A().FINE ? DQ.heroFineUrl(S().look, 'walk', i, null, u) : DQ.heroWalkUrl ? DQ.heroWalkUrl(S().look, i) : (DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''));
+  const frames = walkFrames(1);
   frames.forEach(u => { const im = new Image(); im.src = u; });
   const Rd = { shot, layers, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, k: 1, baseX: 0, ty: 0, dist: 0, frame: -1, end: R.opts.arrival ? 144 : 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
   for (let i = 0; i < 26; i++) Rd.leaves.push({ x: Math.random() * RD.w, y: Math.random() * RD.h, s: 8 + Math.random() * 10, p: Math.random() * 6.28 });
@@ -236,6 +258,7 @@ function roadShot() {
     /* the hero is the hand-drawn 72 x 96 figure at a whole 1x or 2x (one art pixel = u page px), feet on the road's
        ground line and centred where the 24 x 32 walker stood; the road's own scale k need not be a multiple of three */
     const u = A().FINE ? Math.max(1, Math.round(k / 3)) : 0, hw = u ? 72 * u : 24 * k, hh = u ? 96 * u : 32 * k;
+    if (u && Rd.walkU !== u) { Rd.walkU = u; Rd.frames = walkFrames(u); Rd.frames.forEach(v => { const im = new Image(); im.src = v; }); Rd.frame = -1; }
     size(hero, hw, hh); const hxs = Math.round(w * (phone ? .42 : .4) - 12 * k); hero.style.left = Math.round(hxs + (24 * k - hw) / 2) + 'px'; hero.style.top = (Rd.ty + RD.ground * k - hh) + 'px';
     size(shadow, 16 * k, 3 * k); shadow.style.left = (hxs + 4 * k) + 'px'; shadow.style.top = (Rd.ty + (RD.ground - 2) * k) + 'px';
     size(sc, 36 * k, 46 * k); sign.style.top = (Rd.ty + (151 - 46) * k) + 'px';
@@ -243,7 +266,7 @@ function roadShot() {
   Rd.place = () => { const k = Rd.k, W = RD.w * k;
     for (const { c, f } of Object.values(layers)) { const off = ((Rd.dist * f * k) % W + W) % W; c.style.transform = `translate3d(${-Math.round(off)}px,0,0)`; }
     move(sign, Rd.baseX + (Rd.signX - Rd.dist - 18) * k, 0);
-    const f = Math.floor(Rd.dist / 7) % 4; if (f !== Rd.frame) { if (!R.still && (f === 0 || f === 2) && Rd.frame >= 0) DQ.sfx && DQ.sfx('step'); Rd.frame = f; hero.src = frames[f]; }
+    const f = Math.floor(Rd.dist / 7) % 4; if (f !== Rd.frame) { if (!R.still && (f === 0 || f === 2) && Rd.frame >= 0) DQ.sfx && DQ.sfx('step'); Rd.frame = f; hero.src = Rd.frames[f]; }
     const hr = 9 + 8 * clamp(Rd.dist / Rd.end, 0, 1), tc = DQ.townTint ? DQ.townTint(hr) : [255, 255, 255], key = tc.join(','); if (key !== Rd.tintKey) { Rd.tintKey = key; tint.style.backgroundColor = `rgb(${key})`; } };
   Rd.update = dt => { const sp = 28 * (R.holding || R.hurried ? 3 : 1); Rd.dist += sp * dt; Rd.place();
     const x = Rd.fxx, s = Rd.season, q = 1 / (Rd.fineK || 1); x.clearRect(0, 0, RD.w, RD.h); if (s === 'summer') return;
@@ -264,7 +287,7 @@ const BELL_SPOT = () => { const s = site0(); return [s.X + 16, s.Y + 26]; };
 const NEAR_BELL = [[506, 162], [546, 163], [626, 162], [528, 244], [612, 245]];
 const BEATS = [
   { id: 'noon', len: 12.5, enter() { R.hour = 12; R.weather = 'clear'; DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(1); perch();
-      const sc = pastScene(); if (!sc) return; R.town = townShot({ url: sc.url, meta: sc.meta, share: 1, belfry: 'bell', cast: castOf(9), focus: [400, 214], view: 'wide' }); },
+      R.town = townShot({ scene: pastScene, share: 1, belfry: 'bell', cast: castOf(9), focus: [400, 214], view: 'wide' }); },
     cues: [[.6, () => say(WORDS.bells), 1],
       [3, () => { const T = R.town; if (T) T.view('close', BELL_SPOT(), null, () => T.people().slice(0, NEAR_BELL.length).forEach((w, i) => { [w.x, w.y] = NEAR_BELL[i]; w.goal = null; w.rest = 0; w.dir = i % 2 ? -1 : 1; if (R.still) w.face = w.x < BELL_SPOT()[0] ? 1 : -1; })); }],
       [3.4, () => { R.ringAt = R.bt; inset('bell', 4); if (DQ.storyBell) DQ.storyBell('church', 3); if (R.town) { turnToBell(R.town); R.town.ring(); if (R.still) R.town.repaint(); } }, 1],
@@ -286,7 +309,7 @@ const BEATS = [
       if (R.town && R.town.walk) { const cast = castOf(6, TOWN + ':after'); R.town.walk.L.walkers = cast; } },
     cues: [[.4, () => { insetOff(); say(WORDS.traders); }, 1], [1.4, () => leave(R.town && R.town.people()[0], 'bundle')],
       [2.8, () => { const T = R.town; if (!T) return; const w = T.people()[1]; if (!w) return; leave(w, 'pan', 12); T.want = { x: w.x, y: w.y - 20 }; bubble(WORDS.pans, () => T.screen(w.x + 2.5, w.y - 16), 3.4); }],
-      [5, () => leave(R.town && R.town.people()[2], 'bundle')], [5.9, () => { const sc = ruinScene(); if (sc && R.town) R.town.swap(sc, () => { if (R.still) { R.hour = 15; R.town.repaint(); } }); }],
+      [5, () => leave(R.town && R.town.people()[2], 'bundle')], [5.9, () => { if (R.town) R.town.swap(ruinScene, () => { if (R.still) { R.hour = 15; R.town.repaint(); } }); }],
       [6.8, () => say(WORDS.left), 1], [7.6, () => leave(R.town && R.town.people()[3], 'pan')], [8.8, () => leave(R.town && R.town.people()[4], 'bundle')]],
     update() { R.hour = 6.5 + R.bt / 3.4 * 24; R.weather = R.bt > 3.4 && R.bt < 6.6 ? 'rain' : 'clear'; } },
   { id: 'lodging', len: 9.5, enter() { DQ.musicDim && DQ.musicDim(.75); R.weather = 'clear'; if (R.town) { R.town.remove(); R.town = null; } insetOff(); say(null); R.room = roomShot(); },
@@ -307,18 +330,18 @@ const BEATS = [
     update(dt) { const Rd = R.road; if (!Rd) return; Rd.update(dt); if (Rd.dist >= Rd.end) R.next(); },
     leave() { if (R.road) { R.road.remove(); R.road = null; } R.holding = R.hurried = false; } },
   { id: 'home', len: null, enter() { DQ.musicDim && DQ.musicDim(1); R.hour = 18.3; R.weather = 'clear'; R.met = null; R.talked = false;
-      const sc = nowScene(), wren = folk('Elder Wren'), cast = castOf(3, TOWN + ':now');
+      const wren = folk('Elder Wren'), cast = castOf(3, TOWN + ':now');
       R.hero = { x: R.opts.arrival ? 232 : 150, y: 244, dir: 1, pace: 40, walked: 0, rest: 0, script: true, goal: 322, hold: 1e9, face: 1, look: heroChibi(), arrive: () => meet() };
       R.wren = { x: 346, y: 244, dir: -1, pace: 0, walked: 0, rest: 1e9, face: -1, script: true, look: (DQ.townGiverLook && DQ.townGiverLook(wren)) || { skin: '#e8b98e', hair: '#c8c4bc', hs: 'long', cloth: '#5a7a4a' } };
       if (R.still) R.hero.x = 322;
       /* the well and the two of them sit in the upper part of the screen, above the conversation panel */
-      R.town = townShot({ url: sc.url, meta: sc.meta, belfry: 'rope', view: 'wide', anchorY: R.box.phone ? .27 : .36, cast: cast.concat([R.wren, R.hero]), focus: [320, 244] }); say(WORDS.home); if (R.still) setTimeout(() => meet(), 1200); },
+      R.town = townShot({ scene: nowScene, belfry: 'rope', view: 'wide', anchorY: R.box.phone ? .27 : .36, cast: cast.concat([R.wren, R.hero]), focus: [320, 244] }); say(WORDS.home); if (R.still) setTimeout(() => meet(), 1200); },
     cues: [[1.4, () => { const T = R.town; if (T) T.view('close', [R.still ? 334 : clamp(R.hero.x + 60, 0, 640), 240]); }], [9, () => { if (R.met == null && R.hero) { R.hero.x = 322; R.hero.goal = null; R.hero.rest = 1e9; meet(); } }]],
     hurry() { if (R.met == null && R.hero) { R.hero.x = 322; R.hero.goal = null; R.hero.rest = 1e9; R.hero.face = 1; meet(); } return true; },
     update(dt) { const T = R.town; if (!T) return; if (R.hero && T.mode === 'close') T.want = { x: R.met != null ? 334 : clamp(R.hero.x + 60, 0, 640), y: 240 }; T.update(dt); /* the camera walks in with the hero, then settles on the two of them */
       if (R.wren && R.hero && R.met == null) R.wren.pose = R.hero.x > 240 && Math.floor(R.clock * 2.5) % 2 ? 'cheer' : null; },
     leave() { if (R.wren) R.wren.pose = null; } },
-  { id: 'title', len: null, enter() { R.wait = true; say(null); const old = R.town, sc = nowScene(); R.town = townShot({ url: sc.url, meta: sc.meta, belfry: 'rope', view: 'far', cast: old ? old.people() : [], focus: [320, 230] }); R.town.want = { x: 320, y: 150 }; if (old) old.remove(); showTitle(); },
+  { id: 'title', len: null, enter() { R.wait = true; say(null); const old = R.town; R.town = townShot({ scene: nowScene, belfry: 'rope', view: 'far', cast: old ? old.people() : [], focus: [320, 230] }); R.town.want = { x: 320, y: 150 }; if (old) old.remove(); showTitle(); },
     cues: [], hurry() { return true; }, update(dt) { if (R.town) R.town.update(dt * .35); } }
 ];
 BEATS.forEach(b => { b.cues = b.cues || []; });
@@ -397,7 +420,7 @@ DQ.playIntro = (opts = {}) => {
     DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(1);
     document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); removeEventListener('resize', onResize);
     for (const s of [...r.shots]) s.remove && s.remove(); r.bubbles.forEach(B => B.b.remove());
-    root.classList.remove('op-playing'); box.classList.add('out'); setTimeout(() => { box.remove(); if (R === r) R = null; if (opts.onDone) opts.onDone(); }, r.still ? 0 : 700); };
+    root.classList.remove('op-playing'); box.classList.add('out'); setTimeout(() => { box.remove(); if (R === r) { R = null; for (const k of Object.keys(scenes)) delete scenes[k]; } if (opts.onDone) opts.onDone(); }, r.still ? 0 : 700); };
   R.finish = finish;
   box.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; touch(); if (R.beat && R.beat.id === 'road') { R.holding = true; R.pressAt = performance.now(); } });
   const lift = () => { if (!R) return; if (R.holding && R.beat && R.beat.id === 'road' && performance.now() - (R.pressAt || 0) < 260) R.hurried = true; R.holding = false; };
@@ -420,7 +443,9 @@ DQ.playIntro = (opts = {}) => {
   const onResize = () => { measure(); for (const s of R.shots) s.layout && s.layout(); if (R.inset && R.inset.classList.contains('on')) { const key = R.inset.dataset.key; delete R.inset.dataset.key; const m = /^(bell|rope)(\d)(\w+)$/.exec(key || ''); if (m) inset(m[1], +m[2], m[3]); } };
   document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true); addEventListener('resize', onResize);
   /* draw the pictures it needs ahead of time, a few at once, so no beat waits on a painter */
-  setTimeout(() => { try { pastScene(); ruinScene(); if (A().openingRoad) A().openingRoad(TOWN, DQ.season ? DQ.season() : 'autumn'); } catch (e) { console.error('opening', e); } }, 0);
+  { const box = R.box, base = box.phone ? clamp(Math.floor((box.h * .86) / 360), 2, 3) : Math.max(1, Math.ceil(Math.max(box.w / 640, box.h / 360) - .02)), wide = fk(base), close = fk(Math.min(8, base * 2)), far = fk(Math.max(1, base - 1));
+    const jobs = opts.arrival ? [() => nowScene(wide), () => nowScene(close), () => nowScene(far)] : [() => pastScene(close), () => ruinScene(wide), () => A().openingRoad && A().openingRoad(TOWN, DQ.season ? DQ.season() : 'autumn'), () => nowScene(wide), () => nowScene(close), () => nowScene(far)];
+    const run = () => { const job = jobs.shift(); if (!job || !R) return; try { job(); } catch (e) { console.error('opening', e); } setTimeout(run, 30); }; setTimeout(run, 0); } /* one at a time, so the beats keep moving */
   R.next(); DQ.frame.add(R.frameFn);
 };
 /* for tests and the screenshots: where the opening is, what it has said, and a way to jump ahead */
