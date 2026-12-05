@@ -39,6 +39,10 @@ Q.realFit = (img, o) => {
     img.dataset.snapped = 1; img.dataset.realScale = s; }
   img.dataset.realWant = r.want; if (r.wants64) img.dataset.wants64 = 1; else delete img.dataset.wants64;
   if (o.ground) img.style.marginBottom = -((b.ch - 1 - b.y1) * s) + 'px';
+  /* one pixel size (owner, 5 Dec 2026): shown at s x, the creature is its own drawing painted at s times the detail
+     (A.creatureFineUrl), one art pixel per design px; the same logical size, so the same box, scale and ground line */
+  if (o.art && A.FINE && A.creatureFineUrl) { /* (at 1x, its plain drawing: never a finer one shrunk) */ const big = (A.natOf ? A.natOf(img) : [32])[0] > 32, fu = A.creatureFineUrl(o.art, o.view || 'front', s, big);
+    if (fu && img.getAttribute('src') !== fu) img.src = fu; }
   return { ...r, box: b, w: b.w * s, h: b.h * s };
 };
 /* the hero's page scale in the activity scenes (the 72 x 96 figure, ui_core.js) */
@@ -58,15 +62,12 @@ const fitScene = sc => {
     const w = 64 * HERO_K, h = 100 * HERO_K; if (img.getAttribute('width') !== String(w)) { img.setAttribute('width', w); img.setAttribute('height', h);
       for (const [p, v] of [['width', w + 'px'], ['height', h + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }
     img.dataset.snapped = 1; img.dataset.realScale = HERO_K; const tb = boxOf(img); if (tb) img.style.marginBottom = -((tb.ch - 1 - tb.y1) * HERO_K) + 'px'; else img.addEventListener('load', () => { const b2 = boxOf(img); if (b2) img.style.marginBottom = -((b2.ch - 1 - b2.y1) * HERO_K) + 'px'; }, { once: true }); return; } }
-  if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big) { img.src = big; delete img.dataset.realScale; } }
-  const fitIt = () => Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: kind === 'hunt' || kind === 'capture' });
-  let r = fitIt();
+  if ((kind === 'hunt' || kind === 'capture') && A.creatureBigViewUrl) { const big = A.creatureBigViewUrl(String(id).replace(/^wild_/, ''), 'side'); if (big && img.getAttribute('src') !== big && (A.natOf ? A.natOf(img)[0] : 0) < 64) { img.src = big; delete img.dataset.realScale; } } /* (or its fine drawing, realFit) */
+  /* no creature's pixels bigger than the hero's (owner, 29 Nov and 5 Dec 2026: one pixel size): the quarry or beast is
+     drawn at the detail of the scale it stands at (realFit's art), so a moose at 6x has as fine a pixel as a hen */
+  const beast = kind === 'hunt' || kind === 'capture', fitIt = () => Q.realFit(img, { kind: k, id, heroK: HERO_K, maxPx: sceneH(sc), maxW: kind === 'fish' ? W * .6 : W * .62, ground: beast, art: beast ? String(id).replace(/^wild_/, '') : null, view: 'side' });
+  const r = fitIt();
   if (!r) return;
-  /* no creature's pixels bigger than the hero's (owner, 29 Nov 2026: one pixel size, "I like the count for the
-     creatures"): an animal that would be drawn past the hero's 3x uses its drawing at twice the detail (A.atScale) at
-     half the scale, unless it already has a hand-drawn 64 x 64 one */
-  if ((kind === 'hunt' || kind === 'capture') && r.s > HERO_K && A.atScale && A.VIEWS && A.VIEWS.side) { const key = String(id).replace(/^wild_/, ''), f = A.VIEWS.side[key];
-    if (f && !A.BIG_VIEWS.side[key]) { A.BIG_VIEWS.side[key] = () => A.atScale(2, f); const fineUrl = A.creatureBigViewUrl(key, 'side'); if (fineUrl) { img.src = fineUrl; delete img.dataset.realScale; img.removeAttribute('width'); const r2 = fitIt(); if (r2) r = r2; else return; } } }
   /* a big beast stands back from the hero rather than in them: the hero stands `stand` district px left of the middle
      (js/work_rig.js SPEC), their front about 19 of their 24 px across; the beast's own left edge keeps a step clear,
      and its right edge stays in the scene. A flex item's left margin moves it by half. */
@@ -77,14 +78,17 @@ const fitScene = sc => {
     tgt.style.marginLeft = shift ? 2 * shift + 'px' : ''; }
 };
 /* the companion beside the hero in a work scene (js/touches.js) */
+/* the drawing a beast is shown with (Q.petSprite): its own, else the creature it is drawn as */
+const petArtKey = id => { const p = D.PET && D.PET[id]; return p ? (A.hasCreature && A.hasCreature(p.id) ? p.id : p.mon || p.id) : id; };
+Q.petArtKey = petArtKey;
 const fitPet = sc => { const box = sc.querySelector(':scope > .scene-pet'), img = box && box.querySelector('img'), id = S().pets && S().pets.active; if (!img || !id) return;
-  const r = Q.realFit(img, { kind: 'beast', id, heroK: HERO_K, maxPx: Math.min(sceneH(sc), 110), maxW: 120, ground: !box.classList.contains('floats') });
+  const r = Q.realFit(img, { kind: 'beast', id, heroK: HERO_K, maxPx: Math.min(sceneH(sc), 110), maxW: 120, ground: !box.classList.contains('floats'), art: petArtKey(id) });
   if (r) box.style.setProperty('--pet-w', Math.max(12, (r.box.x1 + 1) * r.s - 6) + 'px'); };
 /* the ranch: a pen pixel is a hero pixel (the hut's door and the fence against the beast), the pen's scale --k */
 const fitPens = () => document.querySelectorAll('#view .pen[data-id] .pen-beast img').forEach(img => { const pen = img.closest('.pen'), k = +getComputedStyle(pen).getPropertyValue('--k') || 2;
-  Q.realFit(img, { kind: 'beast', id: pen.dataset.id, heroK: k, maxPx: 54 * k, maxW: 88 * k, ground: true }); });
+  Q.realFit(img, { kind: 'beast', id: pen.dataset.id, heroK: k, maxPx: 54 * k, maxW: 88 * k, ground: true, art: petArtKey(pen.dataset.id) }); });
 /* the farm's livestock in the pasture (js/farm_scene.js), standing a little up the scene, behind the plot */
-const fitStock = sc => sc.querySelectorAll('.farm-animal').forEach(img => Q.realFit(img, { kind: 'livestock', id: img.dataset.id, heroK: HERO_K, maxPx: sceneH(sc) - 36, maxW: 140, ground: true }));
+const fitStock = sc => sc.querySelectorAll('.farm-animal').forEach(img => Q.realFit(img, { kind: 'livestock', id: img.dataset.id, heroK: HERO_K, maxPx: sceneH(sc) - 36, maxW: 140, ground: true, art: img.dataset.id === 'hen' ? 'chicken' : img.dataset.id, view: 'side' }));
 const apply = () => { const v = document.getElementById('view'); if (!v) return;
   v.querySelectorAll('.activity-scene[data-kind]').forEach(sc => { fitScene(sc); fitPet(sc); if (sc.dataset.kind === 'farm') fitStock(sc); });
   if (UI.view === 'beastmastery') fitPens(); };

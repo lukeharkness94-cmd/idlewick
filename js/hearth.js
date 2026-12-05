@@ -91,9 +91,9 @@ UI.DO.hearthgo = a => { const [k, ...r] = String(a || '').split(':'), id = r.joi
   if (k === 'museum') { UI.museumSel = id || null; return Q.go('museum'); }
   if (k === 'beast') { Q.go('beastmastery'); if (UI.DO.beastselect) UI.DO.beastselect(id); } };
 /* drawing the keepsakes into the room (room pixels, whole scale) */
-const head = img => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+const head = (img, k = 1) => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = -1, y0 = c.height; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); }
-  return x1 < 0 ? null : { c, sx: Math.max(0, Math.min(c.width - 16, Math.round((x0 + x1) / 2) - 8)), sy: y0 }; };
+  return x1 < 0 ? null : { c, sx: Math.max(0, Math.min(c.width - 16 * k, Math.round((x0 + x1) / 2) - 8 * k)), sy: y0 }; };
 const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', brass = '#c8a050';
   /* the rack and the shelf under the rafters, drawn whenever they hold something */
   if (list.some(e => e.row === 'rack')) { f(woodDk, 106, -6, 86, 4); f(woodLt, 106, -6, 86, 1); for (const [sx] of ROWS.rack.slots) { f('#3a2a1a', sx + 3, -9, 2, 3); f('#3a2a1a', sx + 11, -9, 2, 3); } }
@@ -104,8 +104,9 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
       for (let j = 0; j < 22; j++) { const inset = j < 15 ? (j === 0 ? 2 : j === 1 ? 1 : 0) : Math.round((j - 14) * 1.3); if (inset * 2 >= 20) continue; f(woodDk, X + inset, Y + j, 20 - inset * 2, 1); if (j > 0 && j < 20) f(j < 3 ? woodLt : wood, X + inset + 1, Y + j, Math.max(0, 18 - inset * 2), 1); }
       f(mix(wood, '#ffffff', .2), X + 2, Y + 2, 1, 10);
       if (e.more) { f(brass, X + 6, Y + 8, 8, 6); f('#f4dc8a', X + 6, Y + 8, 8, 1); continue; }
-      const im = await load(A.creatureUrl ? A.creatureUrl(e.id) : null), h = im && head(im);
-      if (h) x.drawImage(h.c, h.sx, h.sy, 16, 13, X + 2, Y + 3, 16, 13);
+      /* the boss's head at the room's own detail (a fine room canvas carries fineK: one art pixel per design px) */
+      const kf = (x.canvas && x.canvas.fineK) || 1, im = await load(kf > 1 && A.creatureFineUrl ? A.creatureFineUrl(e.id, 'front', kf, false) : A.creatureUrl ? A.creatureUrl(e.id) : null), h = im && head(im, kf);
+      if (h) x.drawImage(h.c, h.sx, h.sy, 16 * kf, 13 * kf, X + 2, Y + 3, 16, 13);
       f(brass, X + 7, Y + 17, 6, 2); f('#f4dc8a', X + 7, Y + 17, 6, 1); }
     else if (e.row === 'rack' || (e.row === 'shelf' && !e.medal && !e.curio)) { if (e.more) { f(brass, e.x + 4, e.y + 8, 8, 6); f('#f4dc8a', e.x + 4, e.y + 8, 8, 1); continue; }
       const im = await load(A.itemUrl ? A.itemUrl(e.id) : null); if (im) x.drawImage(im, 0, 0, 16, 16, e.x, e.y, 16, 16); }
@@ -336,13 +337,17 @@ const fitBeast = (id, im, k, maxH, maxW) => { const b = boxOfIm(im); if (!b || !
 const petRect = () => { if (!pl.id || !pl.im || !st.place) return null; const k = st.place.k, f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (!f) return null;
   const w = f.b.w * f.s / k, h = f.b.h * f.s / k; return { x: Math.round(RUG.cx - w / 2), y: Math.round(RUG.ground - h), w: Math.max(6, Math.round(w)), h: Math.max(6, Math.round(h)) }; };
 /* a drawing at scale s (page px) with the middle of its feet at room point (cx, ground) */
-const drawAt = (x, im, b, s, k, cx, ground) => { x.imageSmoothingEnabled = false; x.drawImage(im, Math.round(cx * k - (b.x0 + b.w / 2) * s), Math.round((ground + OY) * k - (b.y1 + 1) * s), ...((n => [(n[0] || 32) * s, (n[1] || 32) * s])(A.natOf ? A.natOf(im) : [im.naturalWidth, im.naturalHeight]))); }; /* the logical size: a fine drawing lands on the same box */
+const drawAt = (x, im, b, s, k, cx, ground, id) => { x.imageSmoothingEnabled = false; const n = A.natOf ? A.natOf(im) : [im.naturalWidth, im.naturalHeight];
+  /* one pixel size (owner, 5 Dec 2026): the beast at s x is its drawing painted at s times the detail (pixel_views.js
+     A.creatureFineCanvas), one art pixel per page px; the same logical size, so the same box and ground */
+  const fc = id && s > 1 && A.creatureFineCanvas ? A.creatureFineCanvas(Q.petArtKey ? Q.petArtKey(id) : id, s, n) : null;
+  x.drawImage(fc || im, Math.round(cx * k - (b.x0 + b.w / 2) * s), Math.round((ground + OY) * k - (b.y1 + 1) * s), (n[0] || 32) * s, (n[1] || 32) * s); }; /* the logical size: a fine drawing lands on the same box */
 const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const k = Math.max(1, Math.round(cv.width / RW)), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
   /* the beasts in their baskets, then each basket's front rim over its sleeper */
-  for (const { e, im } of pl.beds || []) { const base = e.y + 26, f = im && fitBeast(e.id, im, k, 24, 28); if (f) drawAt(x, im, f.b, f.s, k, e.x + 15, base - 2);
+  for (const { e, im } of pl.beds || []) { const base = e.y + 26, f = im && fitBeast(e.id, im, k, 24, 28); if (f) drawAt(x, im, f.b, f.s, k, e.x + 15, base - 2, e.id);
     x.save(); x.scale(k, k); x.translate(0, OY); bedRim(A.townPainter(x, RW, RH), e.x, base); x.restore(); }
   const im = pl.id && pl.im ? (frame && typeof frame === 'object' ? frame : pl.im) : null;
-  if (im) { const f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (f) drawAt(x, im, f.b, f.s, k, RUG.cx, RUG.ground); }
+  if (im) { const f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (f) drawAt(x, im, f.b, f.s, k, RUG.cx, RUG.ground, im === pl.im ? pl.id : null); }
   else { x.save(); x.scale(k, k); x.translate(0, OY); catArt(x, typeof frame === 'string' ? frame : 'base'); x.restore(); } /* the house cat (or a companion with no drawing yet, as before) */
   return true; };
 /* the companion's scale on the rug, for tests/real-scale.cjs */

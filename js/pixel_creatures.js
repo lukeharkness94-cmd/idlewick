@@ -7,7 +7,18 @@ const { Spr, ramp, mix, R } = A;
 const rp = c => ramp(c || '#999999');
 const EYE = '#2a1c1f';
 /* eyes are two pixels tall: a dark eye under a catch-light, or a glowing eye with a bright core (28 Nov 2026) */
-const eye = (s, x, y, c = EYE, shine = true) => { s.fix(x, y, c); if (c === EYE) s.fix(x, y - 1, shine ? '#ffffff' : EYE); else s.fix(x, y - 1, mix(c, '#ffffff', .6)); };
+/* one pixel size (owner, 5 Dec 2026): on a drawing painted at k times the detail (A.atScale) an eye is not a 1 x 2 block
+   but a round eye inside the same two pixels: an oval of the eye's colour with its catch-light (or a glowing eye's bright
+   core) a round spot in its upper part, the corners left to the face. One shared function for every builder's eye, the
+   shared EYES set and the dots that stand for eyes; at 1x it is the old two pixels, pixel for pixel. */
+const fineEye = (s, x, y, c, top, o = {}) => { const k = s && s.big && s.fine > 1 ? s.fine : 0; x |= 0; y |= 0;
+  if (!k) { s.fix(x, y, c); if (top) s.fix(x, y - 1, top); return; }
+  const b = s.big, w = o.w || 1, h = top ? 2 : 1, y0 = y - h + 1, cx = x + w / 2, cy = y0 + h / 2, rx = w / 2 + .14, ry = h / 2 + .06;
+  const tx = cx - w * .12, ty = y0 + (top ? .62 : .4), tr = top ? .44 : .3;
+  for (let Y = y0 * k; Y < (y + 1) * k; Y++) for (let X = x * k; X < (x + w) * k; X++) { const px = (X + .5) / k, py = (Y + .5) / k, nx = (px - cx) / rx, ny = (py - cy) / ry;
+    if (nx * nx + ny * ny > 1) continue; const d = Math.hypot(px - tx, (py - ty) * .9); b.fix(X, Y, top && d < tr ? top : c); } };
+A.fineEye = fineEye;
+const eye = (s, x, y, c = EYE, shine = true) => fineEye(s, x, y, c, c === EYE ? (shine ? '#ffffff' : EYE) : mix(c, '#ffffff', .6), {});
 
 /* ---------- humanoids: chibi proportions (owner, 28 Nov 2026), a big head with readable eyes, a short body ----------
    Head centre (16, 9.5), eyes on columns 13 and 19 (rows 9-10), torso rows 15-24, hands on rows 22-23, boots on rows
@@ -556,7 +567,19 @@ wisp = viewed('wisp', wisp); serpent = viewed('serpent', serpent); veil = viewed
 deer = viewed('deer', deer); armoured = viewed('armoured', armoured); toad = viewed('toad', toad); hedgehog = viewed('hedgehog', hedgehog); hare = viewed('hare', hare); fox = viewed('fox', fox);
 moth = viewed('moth', moth); kite = viewed('kite', kite);
 const drawView = (view, make) => { const was = VIEW; VIEW = view; try { return make(); } finally { VIEW = was; } };
-const creatureSprite = id => { const f = SPECS[id] || PET_SPECS[id] || FOLK[id] || ANIMAL[id]; return f ? f() : null; };
+/* the fine finish (pixel_bosses.js A.fineFinish, owner 5 Dec 2026): a builder drawing painted at k times the detail has
+   its ellipses and polygons rasterised afresh, but what dot, fix, rect and line paint are k x k blocks; once it is drawn,
+   the finish cuts their stairs into fine diagonals and rounds lone dots (mouths, markings, studs). 1x drawings untouched. */
+const finished = s => { if (s && s.big && s.fine > 1 && !s.K && A.fineFinish) A.fineFinish(s.big, s.fine); return s; };
+A.builderFinish = finished;
+const creatureSprite = id => { const f = SPECS[id] || PET_SPECS[id] || FOLK[id] || ANIMAL[id]; return f ? finished(f()) : null; };
+/* the shared EYES set (pixelart.js) on a fine drawing: the same two pixels drawn as a round eye (fineEye); slits, shut
+   eyes and 1x drawings as before */
+if (A.EYES && !A.EYES.fine) { const base = A.EYES; A.EYES = (s, x, y, o = {}) => { const k = o.kind || 'dot', ink = o.ink || A.INK, col = o.col;
+  if (!(s && s.big && s.fine > 1) || k === 'shut' || k === 'slit') return base(s, x, y, o);
+  if (k === 'glow') return fineEye(s, x, y + 1, mix(col || '#ffd84a', '#3a1a10', .45), o.core !== false ? mix(col || '#ffd84a', '#ffffff', .55) : (col || '#ffd84a'));
+  if (k === 'shine') return fineEye(s, x, y + 1, ink, '#ffffff', { w: 2 });
+  return fineEye(s, x, y + 1, ink, ink); }; A.EYES.fine = true; }
 Object.assign(A, { humanoid, blob, creatureSprite, drawView, view: () => VIEW, ALT_VIEWS: ALT, NATIVE_VIEW: NATIVE,
   /* the shared pieces, for js/pixel_views.js */
   CKIT: { rp, eye, weapon, dome, EYE },

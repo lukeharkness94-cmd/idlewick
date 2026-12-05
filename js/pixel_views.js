@@ -541,6 +541,17 @@ const isFloor = id => /^tw_[a-z]+_\d$/.test(id);
 /* the creatures that take both views here: every ordinary creature and animal, the tower floor creatures and the
    world-event creatures; not the bosses, mini-bosses or tower bosses (their own 64 x 64 drawings) */
 A.viewScope = m => !!m && !handDrawn(m.id) && (!m.mini || isFloor(m.id));
+/* the tower floors' 64 x 64 views are their town's creature at twice the detail: a fur, hide and stone grain at that
+   detail (owner, 5 Dec 2026, one pixel size: real detail, not blocks): short two-tall strokes one light step down,
+   scattered by a fixed hash over the inside of each material (never its edge, a fixed colour or the deepest shadow),
+   so the inside of a form reads as a surface at the fight stage's fine detail and not as flat old-size blocks */
+const grain = s => { const b = s && s.big; if (!b || !b.px || s.K || !(s.fine > 1) || b.grained) return s; const W = b.w, H = b.h, px = b.px, marks = [];
+  const hash = (a, c) => { let h = Math.imul(a + 17, 374761393) + Math.imul(c + 5, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+  const same = (i, r) => { const q = px[i]; return !!q && q.r === r && !q.fix; };
+  for (let Y = 1; Y < H - 1; Y++) { const band = Y >> 1; for (let X = 1; X < W - 1; X++) { const i = Y * W + X, p = px[i]; if (!p || p.fix || hash(band, X) % 6) continue;
+    if ((p.lv != null && p.lv <= 1) || !same(i - 1, p.r) || !same(i + 1, p.r) || !same(i - W, p.r) || !same(i + W, p.r)) continue; marks.push(i); } }
+  for (const i of marks) { const p = px[i]; px[i] = { r: p.r, fix: null, lv: p.lv != null ? p.lv - 1 : 1 }; }
+  b.grained = true; return s; };
 const draw = (id, v) => { const own = OWN[id] && OWN[id][v]; if (own) return own(); return A.drawView(v, () => A.creatureSprite(id)); };
 A.creatureView = draw;
 /* the mythical beasts of Beastmastery (hunt_tiers_data.js D.MYTHS, 28 Nov 2026) are not creatures you fight, but they are
@@ -549,8 +560,20 @@ A.registerViews = () => {
   /* and the named companions (skill, boss and bond pets, all of fable since 28 Nov 2026) */
   for (const m of [...Object.values(D.MON || {}), ...(D.MYTHS || []).map(x => ({ id: x.id, myth: true })), ...(D.PETS || []).filter(p => !String(p.id).startsWith('wild_') && A.PET_SPECS && A.PET_SPECS[p.id]).map(p => ({ id: p.id, myth: true }))]) { if (!m.myth && !A.viewScope(m)) continue; const id = m.id; if (!A.hasCreature(id) && !OWN[id]) continue;
     for (const v of ['front', 'side']) { if (!A.VIEWS[v][id]) A.VIEWS[v][id] = () => draw(id, v);
-      if (isFloor(id) && !A.BIG_VIEWS[v][id]) A.BIG_VIEWS[v][id] = () => A.atScale(2, () => draw(id, v)); } }
+      if (isFloor(id) && !A.BIG_VIEWS[v][id]) A.BIG_VIEWS[v][id] = () => A.atScale(2, () => grain(draw(id, v))); } }
+  /* the farm's livestock (D.ANIMAL: the cow, pig, goat and hive had only their one drawing) stand side-on in the farm
+     scene like the hunting ground's animals */
+  for (const id of Object.keys(A.ANIMAL || {})) for (const v of ['front', 'side']) if (!A.VIEWS[v][id] && A.hasCreature(id)) A.VIEWS[v][id] = () => draw(id, v);
 };
+/* a creature's one drawing (A.creatureSprite, as A.creatureUrl shows it) painted at k times the detail, as a canvas,
+   for painters that draw it into a layer of their own at k x (the hearth's rug and baskets): kept in a byte-budgeted
+   cache (A.lru); null at 1x, or when the drawing is not the logical size n the painter measured */
+const fineCanvases = A.lru ? A.lru(24e6) : new Map();
+A.creatureFineCanvas = (id, k, n) => { k = A.fineK ? A.fineK(k) : 1; const c0 = String(id).replace(/^wild_/, ''); if (k < 2 || !A.hasCreature(c0)) return null;
+  const key = c0 + ':' + k; let c = fineCanvases.get(key);
+  if (!c) { const t0 = performance.now(); let w = 0, h = 0; const s = A.atScale(k, () => { const q = A.creatureSprite(c0); if (q) { w = q.w; h = q.h; } return q; }); if (!s) return null;
+    c = A.toCanvas(s); c.logical = [w, h]; fineCanvases.set(key, c); if (A.fineNote) A.fineNote({ what: 'creature-canvas', key, k, ms: +(performance.now() - t0).toFixed(1) }, c); }
+  return n && n[0] && (c.logical[0] !== n[0] || c.logical[1] !== n[1]) ? null : c; };
 A.registerViews();
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', A.registerViews);
 })();

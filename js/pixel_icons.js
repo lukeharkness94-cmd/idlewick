@@ -207,12 +207,13 @@ function trophy(id, gilded) {
   s.poly([[4, 4], [35, 4], [35, 29], [20, 39], [19, 39], [4, 29]], face);
   for (let y = 7; y < 30; y += 5) s.line(5, y, 34, y, null, '#40291c');
   /* the boss keeps its own outline against the wood: the ring of pixels round it takes its darkest step */
-  const at = (x, y) => (x >= 0 && y >= 0 && x < c.w && y < c.h) ? c.px[y * c.w + x] : null;
-  for (let y = -1; y <= c.h; y++) for (let x = -1; x <= c.w; x++) { if (at(x, y)) continue; const n = at(x, y + 1) || at(x + 1, y) || at(x, y - 1) || at(x - 1, y); if (n && s.at(x + 4, y + 3)) s.fix(x + 4, y + 3, n.r.out); }
+  /* on a trophy drawn at k times the detail (Q.trophyArt) the ring is one fine pixel, walked on the fine drawings */
+  const src = c.big || c, dst = s.big || s, kk = c.big ? c.fine || 1 : 1, at = (x, y) => (x >= 0 && y >= 0 && x < src.w && y < src.h) ? src.px[y * src.w + x] : null;
+  for (let y = -1; y <= src.h; y++) for (let x = -1; x <= src.w; x++) { if (at(x, y)) continue; const n = at(x, y + 1) || at(x + 1, y) || at(x, y - 1) || at(x - 1, y); if (n && dst.at(x + 4 * kk, y + 3 * kk)) dst.fix(x + 4 * kk, y + 3 * kk, n.r.out); }
   s.stamp(c, 4, 3);
   s.rect(12, 34, 16, 4, M.brass); s.fix(12, 34, SHINE); for (let x = 14; x <= 26; x += 2) s.fix(x, 36, '#7a5a2a');
   for (const [x, y] of [[3, 3], [36, 3]]) { s.fix(x, y, '#f6d47a'); s.fix(x + 1, y + 1, '#8a6024'); }
-  return s;
+  return A.builderFinish ? A.builderFinish(s) : s;
 }
 
 /* ---------- route everything through the new drawings ---------- */
@@ -224,4 +225,5 @@ A.emblemSprite = id => { const f = E[id] || (id === 'scholarship' ? E.research :
 A.emblemUrl = id => (E[id] || (A.EMBLEM && A.EMBLEM[id]) || id === 'melee') ? A.url('emblem2:' + id, () => A.emblemSprite(id)) : null;
 A.trophySprite = trophy;
 A.trophyUrl = (id, gilded) => A.url('trophy2:' + id + (gilded ? ':gold' : ''), () => trophy(id, gilded));
+A.trophyFineUrl = (id, gilded, k) => A.fineUrl ? A.fineUrl('trophy2:' + id + (gilded ? ':gold' : ''), k, () => trophy(id, gilded)) : A.trophyUrl(id, gilded); /* shown at k x (the Trophy Hall, the guide) */
 })();

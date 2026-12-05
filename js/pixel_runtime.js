@@ -30,6 +30,10 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   if (kind === 'creature' || kind === 'thieve') { const k = String(id).replace(/^wild_/, '');
     /* bosses, mini-bosses and tower bosses have a 64 x 64 drawing for boxes that show it at 2x or more (the combat
        stage, big field-guide pictures); everywhere else the 32 x 32 one (pixel_bosses.js) */
+    /* one pixel size (owner, 5 Dec 2026): a creature shown at k x (the field guide's plate, cards, pens) is its drawing
+       painted at k times the detail (A.creatureFineUrl, pixel_bosses.js), one art pixel per design px */
+    const hb = size >= 128 && !!((A.BIG_VIEWS[view] && A.BIG_VIEWS[view][k]) || (A.hasBig && A.hasBig(k))), fk = Math.floor(size / (hb ? 64 : 32));
+    if (fk > 1 && A.FINE && A.creatureFineUrl) { const fu = A.creatureFineUrl(k, view, fk, hb); if (fu) { const lg = A.logicalOf(fu) || [32, 32]; return img(fu, lg[0], lg[1], size, cls + (lg[0] > 32 ? ' px-big' : ''), alt || k).replace('<img ', `<img data-cre="${k}" data-view="${view}" `); } }
     const big = size >= 128 ? (A.creatureBigViewUrl(k, view) || (A.creatureBigUrl ? A.creatureBigUrl(k) : null)) : null; if (big) return img(big, 64, 64, size, cls + ' px-big', alt || k);
     const u = A.creatureViewUrl(k, view) || (A.hasCreature(k) ? A.creatureUrl(k) : null); return u ? img(u, 32, 32, size, cls, alt || k) : ''; }
   if (kind === 'island') { const u = A.islandUrl && A.islandUrl(id); return u ? img(u, 32, 32, size, cls, alt || id) : ''; }
@@ -47,7 +51,7 @@ Q.petSprite = (p, size = 48, cls = '') => { const id = A.hasCreature(p.id) ? p.i
 Q.animalSprite = (a, size = 96, cls = '') => Q.artImage('creature', a.id, size, cls, a.name);
 /* crop plots: soil, sprout, young plant, mature (the live binder in ui_extra.js re-renders through this) */
 Q.plantSprite = (stage, col, size = 96, cls = '') => { const c = D.CROPS.find(x => x.col === col); const alt = !c ? 'Empty soil' : c.name + (stage >= 3 ? ' ready to harvest' : stage === 0 ? ' just sown' : ' growing'); return img(A.plantUrl(c ? stage : 0, c ? c.id : null), 16, 16, size, cls, alt); };
-Q.trophyArt = (id, size = 88, cls = '') => { const u = A.trophyUrl(id, !!(Q.understood && Q.understood(id))); return u ? img(u, 40, 44, size, 'trophy-art ' + cls, (D.MON[id] ? D.MON[id].name : id) + ' trophy') : ''; };
+Q.trophyArt = (id, size = 88, cls = '') => { const g = !!(Q.understood && Q.understood(id)), tk = Math.floor(Math.min(size / 40, size / 44)), u = tk > 1 && A.trophyFineUrl ? A.trophyFineUrl(id, g, tk) : A.trophyUrl(id, g); /* at the detail it is shown at */ return u ? img(u, 40, 44, size, 'trophy-art ' + cls, (D.MON[id] ? D.MON[id].name : id) + ' trophy') : ''; };
 Q.furnIco = (id, ic) => img(A.furnUrl(id, ic), 16, 16, 40, 'furn-art', id);
 Q.cottageArt = () => `<img class="pxa cottage-art" src="${A.cottageUrl()}" width="192" height="160" alt="A cottage on the hill" draggable="false">`;
 Q.workerArt = skill => img(A.workerUrl(skill), 32, 32, 44, 'worker-art', skill + ' worker');
@@ -199,9 +203,11 @@ const snapEls = els => {
     done();
     const hh = el.offsetHeight, byH = hh && hh / natH < w / nat, ratio = byH ? hh / natH : w / nat, k = nat >= 64 || byH ? Math.max(1, Math.floor(ratio + .001)) : Math.max(1, Math.round(ratio - .01));
     const want = nat * k; if (Math.abs(w - want) < .5 && el.dataset.snapped) continue;
-    plan.push([el, want, natH * k]);
+    plan.push([el, want, natH * k, k]);
   }
-  for (const [el, w, h] of plan) { el.style.setProperty('width', w + 'px', 'important'); el.style.setProperty('height', h + 'px', 'important'); el.style.setProperty('flex-shrink', '0'); el.style.setProperty('max-width', 'none', 'important'); el.style.setProperty('max-height', 'none', 'important'); el.dataset.snapped = 1; }
+  for (const [el, w, h, k] of plan) { /* a creature drawn at k times the detail (artImage's data-cre): its drawing at the scale it is shown at */
+    if (el.dataset.cre && A.FINE && A.creatureFineUrl) { const u = A.creatureFineUrl(el.dataset.cre, el.dataset.view || 'front', k, w / k > 32); if (u && el.getAttribute('src') !== u) el.src = u; }
+    el.style.setProperty('width', w + 'px', 'important'); el.style.setProperty('height', h + 'px', 'important'); el.style.setProperty('flex-shrink', '0'); el.style.setProperty('max-width', 'none', 'important'); el.style.setProperty('max-height', 'none', 'important'); el.dataset.snapped = 1; }
   return els.length;
 };
 /* every sprite under root (the whole page by default), measured now: for tests */

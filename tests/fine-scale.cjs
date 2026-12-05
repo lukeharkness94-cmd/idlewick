@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
       for (const id of HAND) { rows.push(['hand', id + ':side', A.VIEWS.side[id], [3, 4], .4, 32], ['hand', id + ':front', A.VIEWS.front[id], [3, 4], .4, 32]);
         if (A.BIG_VIEWS.side[id]) rows.push(['big', id + ':bigside', A.BIG_VIEWS.side[id], [2, 3], .3, 64]); if (A.BIG_VIEWS.front[id]) rows.push(['big', id + ':bigfront', A.BIG_VIEWS.front[id], [3], .3, 64]); }
       for (const id of Object.keys(A.BIG)) { rows.push(['boss', id, () => A.bigSprite(id), [2, 4], .3, 64]); if (A.BIG_VIEWS.side[id]) out.stage.push(id); }
-      for (const m of D.MONLIST) if (isFloor(m.id)) rows.push(['floor', m.id, A.BIG_VIEWS.side[m.id], [3], .28, 64]); /* the floors are builder drawings (pixel_creatures.js) at twice the detail */
+      for (const m of D.MONLIST) if (isFloor(m.id)) for (const v of ['side', 'front']) rows.push(['floor', m.id + ':' + v, A.BIG_VIEWS[v][m.id], [3], .5, 64]); /* the floors are builder drawings (pixel_creatures.js) at twice the detail, with a fine grain (pixel_views.js): .5, was .28 before the grain (5 Dec 2026) */
       for (const [cat, id, f, ks, min, size] of rows) { out.n[cat] = (out.n[cat] || 0) + 1; if (!f) { out.low.push(id + ' missing'); continue; }
         const one = A.toCanvas(f()); if (one.width !== size) out.low.push(id + ' 1x width ' + one.width);
         for (const k of ks) { const t0 = performance.now(), c = A.toCanvas(A.atScale(k, f)), ms = performance.now() - t0; out.ms += ms; out.slowest = Math.max(out.slowest, ms);
@@ -64,7 +64,7 @@ const { chromium } = require('playwright');
       const fu = A.creatureFineUrl('rat', 'front', 3), gu = A.creatureFineUrl('grubnash', 'front', 3); out.helper = [A.logicalOf(fu), A.logicalOf(gu)];
       const sm = A.fineSmooth(g, W, H, K); out.stair = [g[(K - 1) * W + K], sm[(K - 1) * W + K], sm[(K - 1) * W + K + 3]]; return out; });
     assert.deepEqual(all.low, [], 'every creature drawing is fine at its scales');
-    assert.deepEqual(all.n, { hand: 68, big: 26, boss: 28, floor: 32 }, 'counts ' + JSON.stringify(all.n));
+    assert.deepEqual(all.n, { hand: 68, big: 26, boss: 28, floor: 64 }, 'counts ' + JSON.stringify(all.n));
     assert.equal(all.stage.length, 28, 'bosses, tower bosses and mini-bosses have a side view, so the fight stage draws them at its detail');
     assert.deepEqual(all.helper, [[32, 32], [64, 64]], 'A.creatureFineUrl paints a creature at a picture\'s scale and keeps its logical size');
     assert.ok(all.same, 'the fine finish leaves 1x drawings untouched');
@@ -101,6 +101,56 @@ const { chromium } = require('playwright');
     if (vil.maxL > 0 && free) { await p.mouse.move(free[0], free[1]); await p.mouse.down(); await p.mouse.move(free[0] - 60, free[1], { steps: 6 }); await p.mouse.up();
       const s1 = await p.evaluate(() => document.querySelector('.village-pan').scrollLeft); assert.ok(s1 !== s0, 'a drag pans the town ' + s0 + ' -> ' + s1); }
     assert.ok(box && box.width > 0);
+
+    /* (5) the builder batch (5 Dec 2026): every builder creature, hunting animal, mythical beast, companion drawing and
+       farm animal at the scales its pictures are shown at (cards 2x, scenes and pens 3x to 6x, the field guide's 192 px
+       plate 6x), with the fine eye and the fine finish; every one has both views */
+    const bld = await p.evaluate(() => { const A = DQ.pixelArt, D = DQ.data, out = { n: {}, low: [], noView: [], ms: 0, slowest: 0 }, seen = new Set();
+      const own = id => (A.VIEWS.side[id] && A.VIEWS.side[id].hand) || (A.BIG && A.BIG[id]) || /^tw_[a-z]+_\d$/.test(id);
+      const groups = { creature: D.MONLIST.filter(m => A.viewScope(m)).map(m => m.id).filter(id => !own(id)), animal: D.HUNT_GROUND || [], myth: (D.MYTHS || []).map(m => m.id),
+        pet: Object.keys(A.PET_SPECS).filter(id => !/^wild_/.test(id)), farm: Object.keys(A.ANIMAL || {}) };
+      for (const [g, ids] of Object.entries(groups)) { out.n[g] = ids.length; for (const id of ids) { if (seen.has(id)) continue; seen.add(id);
+        const views = /^evolved:/.test(id) ? [['one', () => A.creatureSprite(id)]] : ['front', 'side'].map(v => [v, A.VIEWS[v][id]]);
+        for (const [v, f] of views) { if (!f) { out.noView.push(id + ':' + v); continue; }
+          for (const k of [2, 3, 6]) { const t0 = performance.now(), c = A.toCanvas(A.atScale(k, f)), ms = performance.now() - t0; out.ms += ms; out.slowest = Math.max(out.slowest, ms);
+            if (c.width !== 32 * k) out.low.push(id + ':' + v + ' at ' + k + 'x is ' + c.width); const fn = A.fineness(c, k); if (!(fn > .2)) out.low.push(id + ':' + v + ' at ' + k + 'x: ' + fn.toFixed(3)); } } } }
+      /* the eye: two pixels at 1x; a round eye with its catch-light inside them at 4x (corners left to the face) */
+      const eyeAt = k => { const s = A.atScale(k, () => { const q = A.Spr(4, 4); q.rect(0, 0, 4, 4, A.R.cloth); A.CKIT.eye(q, 1, 2); return q; }); const c = A.toCanvas(s), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, at = (x, y) => '#' + [0, 1, 2].map(i => d[(y * c.width + x) * 4 + i].toString(16).padStart(2, '0')).join('');
+        return k === 1 ? [at(1, 1), at(1, 2)] : [at(k, k), at(k + k / 2, k + 1), at(k + k / 2, 3 * k - 2), at(k, 3 * k - 1)]; };
+      out.eye1 = eyeAt(1); out.eye4 = eyeAt(4);
+      /* the hearth's beasts and the boss trophies at their detail */
+      const fc = A.creatureFineCanvas('wild_griffin', 5, [32, 32]); out.hearth = fc && [fc.width, fc.logical, +A.fineness(fc, 5).toFixed(2)];
+      out.farmSide = ['cow', 'pig', 'goat', 'bees'].every(id => !!A.VIEWS.side[id]);
+      return out; });
+    assert.deepEqual(bld.low, [], 'every builder drawing is fine at 2x, 3x and 6x');
+    assert.deepEqual(bld.noView, [], 'every builder creature, animal, beast and farm animal has a front and a side view');
+    assert.ok(bld.n.creature >= 95 && bld.n.animal === 40 && bld.n.myth === 30 && bld.n.pet >= 180 && bld.n.farm === 6, 'counts ' + JSON.stringify(bld.n));
+    assert.ok(bld.farmSide, 'the cow, pig, goat and hive have a side view for the farm scene');
+    assert.deepEqual(bld.eye1, ['#ffffff', '#2a1c1f'], 'at 1x a builder eye is its two pixels, catch-light over the eye');
+    assert.equal(bld.eye4[1], '#ffffff', 'at 4x the catch-light is a spot in the eye ' + JSON.stringify(bld.eye4));
+    assert.equal(bld.eye4[2], '#2a1c1f', 'over the dark of the eye ' + JSON.stringify(bld.eye4));
+    assert.ok(bld.eye4[0] !== '#ffffff' && bld.eye4[0] !== '#2a1c1f' && bld.eye4[3] !== '#2a1c1f', 'and the cell\'s corners are left to the face: a round eye ' + JSON.stringify(bld.eye4));
+    assert.ok(bld.hearth && bld.hearth[0] === 160 && bld.hearth[1][0] === 32 && bld.hearth[2] > .2, 'the hearth paints a beast at its own detail ' + JSON.stringify(bld.hearth));
+    assert.ok(bld.slowest < 400, 'no builder drawing takes 400 ms ' + bld.slowest.toFixed(0));
+    console.log('builder drawings: ' + JSON.stringify(bld.n) + ' in ' + bld.ms.toFixed(0) + ' ms, slowest ' + bld.slowest.toFixed(1) + ' ms');
+
+    /* (6) where they are shown large: the hunting quarry, the capture beast, the companion at work, the pens and the
+       field guide's plate are drawn at the scale they stand at, one art pixel per design px */
+    await p.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S; for (let i = 0; i < 12; i++) Q.closeModal(); Q.paused = true;
+      for (const sk of D.SKILLS) { S.unlocked[sk.id] = true; S.xp[sk.id] = D.XPF[99]; } for (const l of D.HUNT_LURES || []) S.inv[l.id] = 50;
+      for (const id of ['wild_griffin', 'wild_thimblefox']) S.pets.owned[id] = { bondXp: 0, evolved: false, trainingUntil: 0 }; Q.setPet('wild_griffin'); Q.fxDirty && Q.fxDirty(); });
+    const shown = sel => p.evaluate(sel => { const A = DQ.pixelArt; return [...document.querySelectorAll(sel)].filter(i => i.offsetWidth).map(img => { const lg = A.natOf(img), nat = img.naturalWidth, k = Math.round(nat / lg[0]);
+      const c = document.createElement('canvas'); c.width = nat; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); return { id: img.alt, lg: lg[0], k, perPx: +(img.offsetWidth / nat).toFixed(3), fine: k > 1 ? +A.fineness(c, k).toFixed(2) : null }; }); }, sel);
+    const scenes = {};
+    await p.evaluate(() => { const id = 'moose'; DQ.S.beast.kills[id] = 1; DQ.ui.taskChoice.hunting = id; DQ.ui.huntTier = DQ.data.HUNT_TIERS.indexOf(DQ.huntTierOf(id)); DQ.go('hunting'); DQ.startAct('hunt', id); DQ.ui.render(true); });
+    await p.waitForTimeout(600); scenes.hunt = await shown('#view .activity-scene.hunt .scene-target img'); scenes.pet = await shown('#view .scene-pet img');
+    await p.evaluate(() => { DQ.stopAct(); const K = DQ.captureKit('griffin'); DQ.S.inv[K.tool] = 5; DQ.S.inv[K.bait] = 20; DQ.ui.DO.capturepick('griffin'); DQ.startAct('capture', 'griffin'); DQ.ui.render(true); });
+    await p.waitForTimeout(600); scenes.capture = await shown('#view .activity-scene.capture .scene-target img');
+    await p.evaluate(() => { DQ.stopAct(); DQ.ui.beastMode = 'beasts'; DQ.go('beastmastery'); DQ.ui.render(true); }); await p.waitForTimeout(600); scenes.pens = await shown('#view .pen[data-id] .pen-beast img');
+    await p.evaluate(() => { DQ.S.beast.kills.bandit = 40; DQ.ui.openGuide('bandit'); }); await p.waitForTimeout(400); scenes.plate = await shown('.fguide .gsprite img'); await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); });
+    for (const [n, list] of Object.entries(scenes)) { assert.ok(list.length, n + ' is on screen');
+      for (const r of list) { assert.equal(r.perPx, 1, `${n}: one art pixel per design px ${JSON.stringify(r)}`); if (r.k > 1) assert.ok(r.fine > .2, `${n}: drawn at its detail ${JSON.stringify(r)}`); } }
+    assert.ok(scenes.hunt[0].k >= 3 && scenes.capture[0].k >= 3 && scenes.plate[0].k === 6, 'the moose, the griffin and the plate are fine drawings ' + JSON.stringify(scenes));
     assert.deepEqual(errors, []);
     console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, Village at a whole scale with pan');
   } finally { await b.close(); }
