@@ -435,6 +435,8 @@ button.eq:hover{transform:translateY(-2px);border-color:var(--c)}button.eq:activ
 .bonuses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .bonuses div{display:flex;align-items:center;gap:7px;font-size:var(--fs-meta);padding:6px 9px;background:var(--ground);border-radius:8px;border:1px solid var(--line)}
 .bonuses .ic{color:var(--c)}.bonuses b{margin-left:auto}
+.bonuses div>span{white-space:nowrap;min-width:0} /* "Spell power" stays on one line (audit 5 Dec 2026) */
+.bonuses div{gap:5px;padding-inline:7px}
 .statlist{margin-top:12px;display:flex;flex-direction:column;gap:5px;font-size:var(--fs-label)}.statlist div{display:flex;justify-content:space-between}.statlist span{color:var(--mute)}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px}.slots.big{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
 .slot{aspect-ratio:1;border-radius:9px;background:var(--ground);border:1px solid var(--line);display:grid;place-items:center;position:relative;font-size:var(--fs-h2);color:var(--c,var(--mute));transition:transform .15s,border-color .2s}
@@ -5343,6 +5345,7 @@ html.short .cw-foe{gap:5px;padding:7px!important}html.short .cw-foe-h img{width:
 .art-card small{font-size:var(--fs-tag);color:var(--mute)}
 .art-card.locked{filter:grayscale(1);opacity:.7}
 .arts-focus h2{margin:4px 0}
+.arts-focus>.k{display:block;margin-top:2px} /* "In use" on its own line under the lifted title ribbon (audit 5 Dec 2026) */
 .arts-next{color:var(--mute);font-size:var(--fs-meta)}
 @media (max-width:860px){.arts-page{grid-template-columns:1fr}}
 .hud-train .kit-head .cx-art{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);margin-left:6px;white-space:nowrap}
@@ -25883,7 +25886,7 @@ UI.B.eta = (e, sk) => {
   const rate = DQ.hist.slice(-12).reduce((a, b) => a + (b[sk] || 0), 0) / (Math.min(12, DQ.hist.length) * 5000);
   const L = DQ.lvl(sk); if (L >= 99) return UI.set(e, '');
   const need = D.XPF[L + 1] - S().xp[sk];
-  UI.set(e, rate > 0 ? `Level ${L + 1} in about ${DQ.fmtTime(need / rate)}` : 'Train it to see when the next level comes');
+  UI.set(e, rate > 0 ? (need / rate < 1000 ? `Level ${L + 1} any moment now` : `Level ${L + 1} in about ${DQ.fmtTime(need / rate)}`) : 'Train it to see when the next level comes'); /* never "in about 0s" (audit 5 Dec 2026) */
 };
 
 /* ---------- Pinned quests ---------- */
@@ -27342,7 +27345,7 @@ UI.openGuide = id => {
   /* laid out across the width (Nov 2026): the creature and its research ladder on top, then three columns: what you
      know about fighting it, what it carries, and its story with your slayer goals */
   const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, innerWidth <= 860 ? 128 : 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${seen ? `${m.boss ? 'Boss · ' : ''}${esc(D.TOWN[m.town].name)} · Level ${m.cl}` : 'You have not met this monster yet'}</small>
-      <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : Math.round((r.kills - (r.rank ? T[r.rank - 1] : 0)) / (T[r.rank] - (r.rank ? T[r.rank - 1] : 0)) * 100)}%"></i></span><small class="mono">${fmt(r.kills)} defeated · ${nextLine(m, r)}</small></div></div></div>`;
+      <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : Math.round((r.kills - (r.rank ? T[r.rank - 1] : 0)) / (T[r.rank] - (r.rank ? T[r.rank - 1] : 0)) * 100)}%"></i></span><small class="mono">${fmt(r.kills)} defeated</small><small class="mono">${nextLine(m, r)}</small></div></div></div>`;
   const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills, open = left <= 0 || i === 1 && DQ.knows(m, 'weak'); return `<li class="${open ? 'on' : ''}">${ico(open ? 'check' : 'lock')}<b>${x[1]}</b><small>${open ? 'Unlocked' : `${fmt(left)} more defeat${left > 1 ? 's' : ''}`}</small></li>`; }).join('')}</ol>`;
   const know = `${seen ? sec(0, `<p>Found around ${esc(D.TOWN[m.town].name)}. Level ${m.cl}${m.boss ? `, and it guards the road onward` : ''}.</p>`) : lock(0)}
     ${sec(1, `<div class="chips">${UI.weakChips(m)}</div><p class="sm dim" style="margin:6px 0 0">${esc(DQ.typeRuleText(m))}</p>`)}
@@ -43595,7 +43598,7 @@ const GAP = 5, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'I
 const pct = v => { const n = Math.round(v * 1000) / 10; return (Number.isInteger(n) ? n : n.toFixed(1)) + '%'; };
 DQ.perkText = (fx, sk) => Object.entries(fx).map(([k, v]) => {
   const n = D.SK[sk] ? D.SK[sk].name : '';
-  return { xp: `${n} XP +${pct(v)}`, speed: `${n} ${pct(v)} faster`, dbl: `Chance of ${DBL_NOUN[sk] || 'a double yield'} +${pct(v)}`, fl: `Chance to repeat an action +${pct(v)}`, find: `Chance of a lucky find +${pct(v)}`, coin: `Coins +${pct(v)}`, grow: `Crops grow ${pct(v)} faster`, animal: `Animals produce +${pct(v)}`, burn: `Burnt food −${pct(v)}`, heal: `Food heals +${pct(v)}`, regen: `Health regen +${pct(v)}`, dr: `Damage taken −${pct(v)}`, dmg: `Damage +${pct(v)}`, study: `Creature study +${pct(v)}`, xpAll: `XP in every skill +${pct(v)}`, rate: `Study speed +${pct(v)}`, brew: `Chance of a double brew +${pct(v)}` }[k] || `${k} +${pct(v)}`;
+  return { xp: `${n} XP +${pct(v)}`, speed: `${n} ${pct(v)} faster`, dbl: `Chance of ${DBL_NOUN[sk] || 'a double yield'} +${pct(v)}`, fl: `+${pct(v)} chance to repeat`, find: `Chance of a lucky find +${pct(v)}`, coin: `Coins +${pct(v)}`, grow: `Crops grow ${pct(v)} faster`, animal: `Animals produce +${pct(v)}`, burn: `Burnt food −${pct(v)}`, heal: `Food heals +${pct(v)}`, regen: `Health regen +${pct(v)}`, dr: `Damage taken −${pct(v)}`, dmg: `Damage +${pct(v)}`, study: `Creature study +${pct(v)}`, xpAll: `XP in every skill +${pct(v)}`, rate: `Study speed +${pct(v)}`, brew: `Chance of a double brew +${pct(v)}` }[k] || `${k} +${pct(v)}`;
 }).map((w, i) => i && !/^[A-Z]{2}/.test(w) && !Object.values(D.SK).some(x => x.name === w.split(' ')[0]) ? w[0].toLowerCase() + w.slice(1) : w).join(', ');
 
 /* Scholarship's real level gates belong in its unlock list too */
@@ -48052,7 +48055,7 @@ Q.artsBook = style => {
     focus = `<h2>${esc(cur.name)}</h2><p>${esc(cur.text)}</p><p class="dim">Used whenever you fight with ${tab === 'melee' ? 'a melee weapon' : 'a bow'}${st === tab ? '' : `. You are holding ${st === 'magic' ? 'a staff' : st === 'ranged' ? 'a bow' : 'a melee weapon'} now`}.</p>`;
   }
   const next = (tab === 'magic' ? D.SPELLS : D.ARTS[tab]).find(x => Q.lvl(tab) < x.lvl);
-  return `<div class="arts-page"><section class="panel arts-focus"><span class="k">In use</span>${focus}${next ? `<p class="arts-next">Next · Lv ${next.lvl}</p>` : ''}</section>
+  return `<div class="arts-page"><section class="panel arts-focus">${focus.includes('</h2>') ? focus.replace('</h2>', '</h2><span class="k">In use</span>') : '<span class="k">In use</span>' + focus}${next ? `<p class="arts-next">Next · Lv ${next.lvl}</p>` : ''}</section>
   <section class="panel arts-book"><div class="illustrated-choices arts-grid">${cards}</div></section></div>`;
 };
 /* the old Combat arts tab now opens the book of the style you fight with */

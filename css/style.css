@@ -317,6 +317,8 @@ button.eq:hover{transform:translateY(-2px);border-color:var(--c)}button.eq:activ
 .bonuses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .bonuses div{display:flex;align-items:center;gap:7px;font-size:var(--fs-meta);padding:6px 9px;background:var(--ground);border-radius:8px;border:1px solid var(--line)}
 .bonuses .ic{color:var(--c)}.bonuses b{margin-left:auto}
+.bonuses div>span{white-space:nowrap;min-width:0} /* "Spell power" stays on one line (audit 5 Dec 2026) */
+.bonuses div{gap:5px;padding-inline:7px}
 .statlist{margin-top:12px;display:flex;flex-direction:column;gap:5px;font-size:var(--fs-label)}.statlist div{display:flex;justify-content:space-between}.statlist span{color:var(--mute)}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px}.slots.big{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
 .slot{aspect-ratio:1;border-radius:9px;background:var(--ground);border:1px solid var(--line);display:grid;place-items:center;position:relative;font-size:var(--fs-h2);color:var(--c,var(--mute));transition:transform .15s,border-color .2s}
