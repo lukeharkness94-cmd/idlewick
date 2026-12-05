@@ -136,48 +136,40 @@ const GOODS = {
   skull: ['#e6dccc', (s, x, y, r) => { s.ell(x + 2, y + 2, 2, 1.8, r); s.rect(x + 1, y + 4, 3, 1, r); s.fix(x + 1, y + 2, '#2a1c1f'); s.fix(x + 3, y + 2, '#2a1c1f'); }]
 };
 const keeperArt = new Map();
-/* a keeper in a frame: 64 x 40, the shelf behind, the keeper (the hero painter with their own looks), the counter in
-   front with a mug and the shop bell; the frames move only the eyes, the arms, the mug and (a nod) the whole figure */
-/* k: shown at k times (the header's whole scale); one pixel size (owner, 5 Dec 2026): the frame is carried onto a grid
-   k times finer, its stairs cut into fine diagonals (A.fineSmooth), so one art pixel is one design px */
-const keeperUrl = (town, frame, k = 1) => { const P0 = A(), kk = P0 && P0.fineK ? P0.fineK(k) : 1; if (kk > 1) { const key = town + ':' + frame + '@' + kk; if (keeperArt.has(key)) return keeperArt.get(key);
-    const one = keeperUrl(town, frame); if (!one) return null; const u = fineFrom(one, kk); keeperArt.set(key, u); preload(u); return u; }
-  const key = town + ':' + frame; if (keeperArt.has(key)) return keeperArt.get(key); const P = A(); if (!P || !P.hero) return null;
-  const K = L.keeperOf(town), s = P.Spr(64, 40), R = P.R, ink = P.INK;
-  /* the shelf and what is on it */
-  const shelf = P.ramp('#7a5236'); s.rect(3, 13, 58, 2, shelf); s.rect(5, 15, 2, 3, shelf); s.rect(57, 15, 2, 3, shelf);
-  K.goods.forEach((g, i) => { const G = GOODS[g] || GOODS.jar, X = [4, 13, 42, 49, 56][i]; G[1](s, X, 7, P.ramp(G[0])); });
-  /* the keeper */
-  const ex = frame === 'blink' || frame === 'nod' ? 'blink' : null, o = { face: K.face, skin: K.skin, hair: K.hair, tunic: K.tunic, body: K.apron ? { type: 'vest', col: K.apron } : null, helm: K.hood ? { type: K.hood[0], col: K.hood[1] } : null, expr: ex };
-  const h = P.hero(o), ox = 20, oy = frame === 'nod' ? 5 : 4; s.stamp(h, ox, oy);
-  const at = (x, y) => s.at(ox + x, oy + y), sleeve = (at(5, 17) || {}).r || P.ramp(K.tunic), skin = P.SKIN[K.skin] || P.SKIN[0];
-  const eyes = dy => { for (const ex2 of [9, 14]) { s.dot(ox + ex2, oy + 9, skin); s.dot(ox + ex2, oy + 10, skin); s.fix(ox + ex2 + (dy === 'side' ? 1 : 0), oy + 9 + (dy === 'down' ? 1 : 0), ink); s.fix(ox + ex2 + (dy === 'side' ? 1 : 0), oy + 10 + (dy === 'down' ? 1 : 0), ink); } };
-  if (frame === 'down' || frame === 'polish1' || frame === 'polish2') eyes('down');
-  if (frame === 'side') eyes('side');
-  const polishing = frame === 'polish1' || frame === 'polish2';
-  if (polishing) { /* both hands come in to the mug held at the chest, a cloth turning round it */
-    for (const [x, y] of [[5, 21], [6, 21], [5, 22], [6, 22], [17, 21], [18, 21], [17, 22], [18, 22]]) s.erase(ox + x, oy + y);
-    s.rect(ox + 6, oy + 19, 2, 2, sleeve); s.rect(ox + 16, oy + 19, 2, 2, sleeve);
-    const mug = P.ramp('#d8d0c0'), cloth = P.ramp('#e8e0c8'); s.rect(ox + 10, oy + 18, 4, 4, mug); s.rect(ox + 14, oy + 19, 1, 2, mug);
-    s.rect(ox + 8, oy + 20, 2, 2, skin); s.rect(ox + 14, oy + 20, 2, 2, skin);
-    if (frame === 'polish1') s.rect(ox + 9, oy + 17, 3, 2, cloth); else s.rect(ox + 12, oy + 19, 3, 2, cloth); }
-  if (frame === 'wave1' || frame === 'wave2') { /* the right arm up beside the head, the hand going side to side */
-    for (let y = 16; y <= 22; y++) for (const x of [17, 18]) s.erase(ox + x, oy + y);
-    const hx = frame === 'wave1' ? 19 : 20; s.rect(ox + 17, oy + 13, 2, 4, sleeve); s.rect(ox + 18, oy + 11, 2, 2, sleeve); s.rect(ox + hx, oy + 8, 2, 3, skin); }
-  /* the counter: a lit top board, panelled front; a mug on it unless it is being polished, and the shop bell */
-  const top = P.ramp('#b07a48'), front = P.ramp('#6a4630');
-  s.rect(0, 27, 64, 2, top); s.rect(1, 29, 62, 11, front); for (const X of [16, 32, 48]) s.line(X, 30, X, 39, null, front.lo);
-  if (!polishing) { const mug = P.ramp('#d8d0c0'); s.rect(47, 23, 4, 4, mug); s.rect(51, 24, 1, 2, mug); }
-  const brass = R.gold || P.ramp('#e6b84a'); s.ell(9, 25, 2.2, 1.8, brass); s.rect(7, 26, 5, 1, brass); s.fix(9, 22, brass.lo);
-  const cv = P.toCanvas(s), u = cv.toDataURL(); keeperRaw.set(u, cv); keeperArt.set(key, u); preload(u); return u; };
+/* a keeper in a frame: 64 x 40, the shelf behind, the keeper, the counter in front with a mug and the shop bell; the
+   frames move only the eyes, the arms, the mug and (a nod) the whole figure.
+   Polished (owner, 5 Dec 2026: direction A, docs/creature-polish.md batch 4): the keeper is the quest givers' people
+   painter (js/pixel_polish_4.js A.PEOPLE.bust, narrower shoulders, arms) with their own face, hair, clothes and apron or
+   hood, drawn at the detail the header shows it at, so one art pixel is one design px; the shelf and the counter are
+   drawn at 1x and carried onto the finer grid with their stairs cut into fine diagonals (A.fineSmooth).
+   k: shown at k times (the header's whole scale). */
+const KEEPER_POSE = { idle: {}, blink: { blink: true }, down: { gaze: 'down' }, polish1: { gaze: 'down', arms: 'polish' }, polish2: { gaze: 'down', arms: 'polish2' }, side: { gaze: 'side' }, nod: { blink: true, dy: 1 }, wave1: { arms: 'wave1' }, wave2: { arms: 'wave2' } };
+const keeperLayers = new Map();
+/* the shelf (with what the town is known for) and the counter (the mug unless it is being polished, the bell), at 1x */
+const keeperSet = (town, polishing) => { const key = town + (polishing ? ':p' : ''); if (keeperLayers.has(key)) return keeperLayers.get(key); const P = A(), K = L.keeperOf(town), R = P.R;
+  const back = P.Spr(64, 40), shelf = P.ramp('#7a5236'); back.rect(3, 13, 58, 2, shelf); back.rect(5, 15, 2, 3, shelf); back.rect(57, 15, 2, 3, shelf);
+  K.goods.forEach((g, i) => { const G = GOODS[g] || GOODS.jar, X = [4, 13, 42, 49, 56][i]; G[1](back, X, 7, P.ramp(G[0])); });
+  const front = P.Spr(64, 40), top = P.ramp('#b07a48'), fr = P.ramp('#6a4630');
+  front.rect(0, 27, 64, 2, top); front.rect(1, 29, 62, 11, fr); for (const X of [16, 32, 48]) front.line(X, 30, X, 39, null, fr.lo);
+  if (!polishing) { const mug = P.ramp('#d8d0c0'); front.rect(47, 23, 4, 4, mug); front.rect(51, 24, 1, 2, mug); }
+  const brass = R.gold || P.ramp('#e6b84a'); front.ell(9, 25, 2.2, 1.8, brass); front.rect(7, 26, 5, 1, brass); front.fix(9, 22, brass.lo);
+  const out = { back: P.toCanvas(back), front: P.toCanvas(front) }; keeperLayers.set(key, out); return out; };
+const keeperUrl = (town, frame, k = 1) => { const P = A(); if (!P || !P.hero || !P.PEOPLE) return null; const kk = P.fineK ? P.fineK(k) : 1, key = town + ':' + frame + (kk > 1 ? '@' + kk : '');
+  if (keeperArt.has(key)) return keeperArt.get(key);
+  const pose = KEEPER_POSE[frame] || {}, polishing = /^polish/.test(pose.arms || ''), set = keeperSet(town, polishing);
+  const look = P.PEOPLE.keeperLook(L.keeperOf(town), P.SKIN, P.HAIR), fig = P.toCanvas(P.PEOPLE.bust(look, { blink: pose.blink, gaze: pose.gaze, arms: pose.arms || 'rest' }, kk, { slope: .6 }));
+  const c = document.createElement('canvas'); c.width = 64 * kk; c.height = 40 * kk; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  const fine = set['@' + kk] || (set['@' + kk] = { back: fineFrom(set.back, kk), front: fineFrom(set.front, kk) });
+  x.drawImage(fine.back, 0, 0); x.drawImage(fig, 16 * kk, (pose.dy || 0) * kk - 4 * kk); x.drawImage(fine.front, 0, 0);
+  const u = c.toDataURL(); if (kk > 1 && P.setLogical) P.setLogical(u, 64, 40); keeperArt.set(key, u); preload(u); return u; };
 
-const fineFrom = (url, k) => { const P = A(), raw = keeperRaw.get(url); if (!raw) return url; const w = raw.width, h = raw.height, d = raw.getContext('2d').getImageData(0, 0, w, h).data, W = w * k, H = h * k;
+/* a 1x layer carried onto a grid k times finer, its stairs cut into fine diagonals (A.fineSmooth) */
+const fineFrom = (raw, k) => { const P = A(); if (k <= 1) return raw; const w = raw.width, h = raw.height, d = raw.getContext('2d').getImageData(0, 0, w, h).data, W = w * k, H = h * k;
   let C = new Array(W * H); for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = (((Y / k) | 0) * w + ((X / k) | 0)) * 4; C[Y * W + X] = d[i + 3] ? (d[i] << 16 | d[i + 1] << 8 | d[i + 2]) + 1 : 0; }
   if (P.fineSmooth) C = P.fineSmooth(C, W, H, k);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), o = im.data;
   for (let i = 0; i < C.length; i++) { const v = C[i]; if (!v) continue; const n = v - 1; o[i * 4] = n >> 16; o[i * 4 + 1] = n >> 8 & 255; o[i * 4 + 2] = n & 255; o[i * 4 + 3] = 255; }
-  x.putImageData(im, 0, 0); const u = c.toDataURL(); if (P.setLogical) P.setLogical(u, w, h); return u; };
-const keeperRaw = new Map();
+  x.putImageData(im, 0, 0); return c; };
 let react = null; /* the last purchase or sale: { kind, t0 } */
 const KW = 64, KH = 40;
 const keeperPart = head => {

@@ -224,7 +224,11 @@ const fenceH = (f, x0, x1, y, col = '#5a4030') => { const lt = mix(col, '#fff2c8
 const CLOTH = ['#3f6fb0', '#a8443a', '#6a8a4a', '#b88a3a', '#6a4a8a', '#5e5e6a', '#b86a7a', '#3a7a7a'], HAIRS = ['#3a2414', '#6a4024', '#c8a050', '#24222a', '#9a9a9a', '#8a3a24'];
 const folkLook = r => ({ skin: pick(Object.values(SKIN).slice(0, 5), r), hair: pick(HAIRS, r), hs: pick(['short', 'short', 'long', 'bun', 'bald'], r), cloth: pick(CLOTH, r), basket: r() < .2 });
 /* dir: 1 right, -1 left, 0 facing you; frame: 0 or 1 (stride), 'cheer' arms up */
-const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir, () => {
+/* polished (owner, 5 Dec 2026: direction A, docs/creature-polish.md batch 4): the figure is drawn by the people painter
+   (js/pixel_polish_4.js A.PEOPLE.folk) at the town's detail, the same 11 x 15 box and anchor; the painter below is the
+   fallback when that file is not loaded */
+const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir, () => { const PE = A.PEOPLE;
+  if (PE && A.toCanvas) { const c = A.toCanvas(PE.folk(lk, frame, dir, TK)); c.lw = 11; c.lh = 15; c.fineK = TK; return c; }
   const s = new Spr(11, 15), sk = s.mat(lk.skin || SKIN.light), hr = s.mat(lk.hair || '#3a2414'), cl = s.mat(lk.cloth || '#5e5e6a'), lg = s.mat('#3a3038'), k = s.mat(fixed('#141018'));
   const side = dir !== 0, F = frame === 1, cheer = frame === 'cheer', wave = frame === 'wave' || frame === 'wave2';
   /* legs and feet */

@@ -83,7 +83,11 @@
     g.putImageData(d, 0, 0); };
   /* fr: an idle-life frame (polish stage 4, js/life.js): blink (eyes shut), breathe (shoulders up a pixel) and eager
      (brows up and a smile while a quest of theirs is ready); none is the plain portrait */
-  const paint = (f, fr = {}, K = 1) => {
+  /* polished (owner, 5 Dec 2026: direction A, docs/creature-polish.md batch 4): the portrait is drawn by the people
+     painter (js/pixel_polish_4.js A.PEOPLE.bust) from the same look, at the detail it is shown at; the painter below is
+     the fallback when that file is not loaded */
+  const paint = (f, fr = {}, K = 1) => { const PA = DQ.pixelArt, PE = PA && PA.PEOPLE;
+    if (PE && PA.toCanvas) { const c = PA.toCanvas(PE.bust(f.look, fr, K)), u = (K > 1 || !PA.hires ? c : PA.hires(c)).toDataURL(); if (K > 1 && PA.setLogical) PA.setLogical(u, 32, 32); return u; }
     const L = f.look, c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
     const P = (x, y, col, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
     const sk = SKIN[L.skin] || SKIN.light, [hc, hs] = L.hair || ['#5a3a20', 'short'], hd = shade(hc, -.35), hl = shade(hc, .25);
@@ -206,12 +210,12 @@
   UI.V.people = () => {
     const ppl = DQ.folkMet(); if (!ppl.length) return `<section class="panel"><h2>People</h2>${UI.emptyState('bench', 'An empty bench. Everyone is busy, or hiding.', 'Accept a quest and the person who gave it will appear here.')}</section>`;
     const sel = ppl.find(f => f.id === UI.tab.folk) || ppl[0]; UI.tab.folk = sel.id;
-    const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" data-folk="${f.id}" src="${DQ.folkUrl(f)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(D.TOWN[f.town].name)}</small></button>`).join('');
+    const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" data-folk="${f.id}" data-fk="2" src="${DQ.folkUrl(f, 2)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(D.TOWN[f.town].name)}</small></button>`).join('');
     const done = qs(sel).filter(q => DQ.questState(q) === 'done');
     const personality=DQ.folkPersonality?.(sel.n);
     const notes = known(sel).map(([, t]) => `<li>${esc(t)}</li>`).join('');
     return `<div class="folk-layout"><nav class="panel folk-list" aria-label="People you have met"><div class="phead"><h2>People</h2><small>${ppl.length} met</small></div><div class="folk-grid">${list}</div></nav>
-      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" src="${DQ.folkUrl(sel)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(D.TOWN[sel.town].name)}</small></div></div>
+      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" data-fk="4" src="${DQ.folkUrl(sel, 4)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(D.TOWN[sel.town].name)}</small></div></div>
       ${personality?`<div class="folk-personality"><p>${esc(personality.outlook)}</p><p><b>Mostly talks about</b> ${esc(personality.major[0].toLowerCase()+personality.major.slice(1))}.</p><p><b>Also fond of</b> ${esc(personality.minor[0].toLowerCase()+personality.minor.slice(1))}.</p></div>`:''}<div class="k">What you know</div><ul class="folk-notes">${notes}</ul>
       ${done.length ? `<div class="k">You have helped with</div><div class="folk-quests">${done.map(q => `<span class="chip">${ico(q.main ? 'star' : 'quest')}${esc(q.name)}</span>`).join('')}</div>` : ''}</section></div>`;
   };

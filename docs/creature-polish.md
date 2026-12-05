@@ -392,10 +392,10 @@ group's front and side at 96 and 128 px.
 
 | subject | group | drawn today | verdict | batch |
 | --- | --- | --- | --- | --- |
-| Townsfolk walkers (chibis about 12 px) | people | `js/town_scene.js` `drawFolk` (`A.townFolk`, `A.townFolkLook`), walked by `js/town_walkers.js` | needs polish (keep the town's scale) | 4 |
-| Quest givers' portraits (31, 32 × 32, blink and breathe) | people | `js/folk.js` `paint` via `DQ.folkUrl` / `DQ.folkFrameUrl`; frames animated by `js/life.js` | needs polish | 4 |
-| Shopkeepers (8, 64 × 40 shelf scenes) | people | `js/life_rules.js` `KEEPERS`, drawn by `js/life.js` | needs polish | 4 |
-| The opening's cast (Wren at the well, the hero's walk) | people | `js/opening_art.js`, `js/intro.js` | needs polish (the hero stays) | 4 |
+| Townsfolk walkers (chibis about 12 px) | people | `js/pixel_polish_4.js` `A.PEOPLE.folk` (11 × 15 at the town's detail: a soft-lit head, hair or hat, a smock, arms and legs as tubes, two-pixel eyes with a catch-light), handed back by `js/town_scene.js` `drawFolk` (`A.townFolk`) and walked by `js/town_walkers.js`; the quest givers walk in their own hats and colours | polished | 4 |
+| Quest givers' portraits (31, 32 × 32, blink and breathe) | people | `js/pixel_polish_4.js` `A.PEOPLE.bust` from each giver's `look` (same colours, hair, hat, beard and trade marks), called by `js/folk.js` `paint` via `DQ.folkUrl` / `DQ.folkFrameUrl` (blink, breathe and eager frames, the same cache keys); frames animated by `js/life.js` | polished | 4 |
+| Shopkeepers (8, 64 × 40 shelf scenes) | people | `js/life_rules.js` `KEEPERS` as looks (`A.PEOPLE.keeperLook`), the keeper drawn by `A.PEOPLE.bust` (narrow shoulders, arms: resting, polishing a mug, waving; eyes down or aside) between the shelf and the counter in `js/life.js` `keeperUrl` | polished | 4 |
+| The opening's cast (Wren at the well, the townsfolk, the belfry pigeon) | people | Wren and the townsfolk are `A.townFolk` and Wren's portrait (above); the pigeon is `A.PEOPLE.pigeon` via `js/opening_art.js` `A.openingPigeon` | polished (the hero stays) | 4 |
 | Yard animals: hens, cats, sheep, ducks, gulls, birds | farm/yard | `js/town_life.js` `FINE_ART` (hand-placed grids at the scene's fine detail: outlined in the darkest colour, lit from the top left, one eye; `ART` keeps the plain detail with the same light) at the town scene's scale | polished | 2 |
 | Work-scene life: squirrel, robin, birds, gulls, pigeon, rabbit, mouse, sparrow and crow, sleeping cat, leaping fish | small life | `js/work_scenes.js` `SPR` sprites drawn by `LIFE.*` at the fine detail (the district-pixel drawings stay for the plain detail); the insects and effects are unchanged | polished | 2 |
 | The farm's pen animals | farm/yard | `js/farm_scene.js` shows each animal's side view (`A.creatureViewUrl`): the hen is batch 2's polished `chicken`, the sheep, cow, pig and goat batch 1's | polished with their creatures | 1, 2 |
