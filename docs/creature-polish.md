@@ -161,50 +161,50 @@ group's front and side at 96 and 128 px.
 | `bandit` | Bandit | people / humanoids | pixel_polish_0.js `bandit` front (A.POLISH.own) | pixel_polish_0.js `bandit` side (A.POLISH.own) | polished (exemplar) | 0 |
 | `smuggler` | Smuggler | people / humanoids | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `pirate` | Pirate | people / humanoids | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `bat` | Cave bat | monsters | pixel_creatures.js spec (bat); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `bat` | Cave bat | monsters | pixel_polish_5.js `batF` (A.POLISH.own) | pixel_polish_5.js `batS` (A.POLISH.own) | polished | 5 |
 | `icewolf` | Ice wolf | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished | 1 |
 | `raider` | Dwarf raider | people / humanoids | pixel_creatures.js spec (stout); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `zombie` | Bog zombie | people / humanoids | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `skeleton` | Marsh skeleton | people / humanoids | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `bogsnapper` | Bogsnapper | monsters | pixel_creatures.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `wraith` | Fen wraith | monsters | pixel_creatures.js spec (floater); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `bogsnapper` | Bogsnapper | monsters | pixel_polish_5.js `snapF` (A.POLISH.own) | pixel_polish_5.js `snapS` (A.POLISH.own) | polished | 5 |
+| `wraith` | Fen wraith | monsters | pixel_polish_5.js `wraithF` (A.POLISH.own) | pixel_polish_5.js `wraithS` (A.POLISH.own) | polished | 5 |
 | `imp` | Fire imp | people / humanoids | pixel_creatures.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `hound` | Lava hound | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished | 1 |
 | `emberlord` | Cinder knight | people / humanoids | pixel_creatures.js spec (knight); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `voidknight` | Void knight | people / humanoids | pixel_creatures.js spec (knight); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `shade` | Hollow shade | monsters | pixel_creatures.js spec (shadow); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `kelplantern` | Kelp lantern | monsters | pixel_creatures.js spec (wisp); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `shade` | Hollow shade | monsters | pixel_polish_5.js `shadeF` (A.POLISH.own) | pixel_polish_5.js `shadeS` (A.POLISH.own) | polished | 5 |
+| `kelplantern` | Kelp lantern | monsters | pixel_polish_5.js `kelpF` (A.POLISH.own) | pixel_polish_5.js `kelpS` (A.POLISH.own) | polished | 5 |
 | `wreckling` | Wreckling | people / humanoids | pixel_creatures.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `snowcoil` | Snowcoil | monsters | pixel_creatures.js spec (serpent); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `cairnmimic` | Cairn mimic | monsters | pixel_creatures.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `rimewing` | Rimewing | monsters | pixel_creatures.js spec (bird); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `murkbell` | Murkbell | monsters | pixel_creatures.js spec (jelly); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `reedstalker` | Reedstalker | monsters | pixel_creatures.js spec (lanky); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `siltmarionette` | Silt marionette | monsters | pixel_creatures.js spec (lanky); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `ashveil` | Ashveil | monsters | pixel_creatures.js spec (veil); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `cinderloom` | Cinderloom | monsters | pixel_creatures.js spec (spider); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `furnacemite` | Furnace mite | monsters | pixel_creatures.js spec (beetle); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `thunderloom` | Thunderloom | monsters | pixel_creatures.js spec (scorpion); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `snowcoil` | Snowcoil | monsters | pixel_polish_5.js `coilF` (A.POLISH.own) | pixel_polish_5.js `coilS` (A.POLISH.own) | polished | 5 |
+| `cairnmimic` | Cairn mimic | monsters | pixel_polish_5.js `cairnF` (A.POLISH.own) | pixel_polish_5.js `cairnS` (A.POLISH.own) | polished | 5 |
+| `rimewing` | Rimewing | monsters | pixel_polish_5.js `rimeF` (A.POLISH.own) | pixel_polish_5.js `rimeS` (A.POLISH.own) | polished | 5 |
+| `murkbell` | Murkbell | monsters | pixel_polish_5.js `murkF` (A.POLISH.own) | pixel_polish_5.js `murkS` (A.POLISH.own) | polished | 5 |
+| `reedstalker` | Reedstalker | monsters | pixel_polish_5.js `reedF` (A.POLISH.own) | pixel_polish_5.js `reedS` (A.POLISH.own) | polished | 5 |
+| `siltmarionette` | Silt marionette | monsters | pixel_polish_5.js `siltF` (A.POLISH.own) | pixel_polish_5.js `siltS` (A.POLISH.own) | polished | 5 |
+| `ashveil` | Ashveil | monsters | pixel_polish_5.js `ashF` (A.POLISH.own) | pixel_polish_5.js `ashS` (A.POLISH.own) | polished | 5 |
+| `cinderloom` | Cinderloom | monsters | pixel_polish_5.js `cindF` (A.POLISH.own) | pixel_polish_5.js `cindS` (A.POLISH.own) | polished | 5 |
+| `furnacemite` | Furnace mite | monsters | pixel_polish_5.js `miteF` (A.POLISH.own) | pixel_polish_5.js `miteS` (A.POLISH.own) | polished | 5 |
+| `thunderloom` | Thunderloom | monsters | pixel_polish_5.js `thunF` (A.POLISH.own) | pixel_polish_5.js `thunS` (A.POLISH.own) | polished | 5 |
 | `galehermit` | Gale hermit | people / humanoids | pixel_creatures.js spec (floater); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `echohusk` | Echo husk | monsters | pixel_creatures.js spec (hunch); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `paleorbit` | Pale orbit | monsters | pixel_creatures.js spec (orb); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `threadsaint` | Threadbare saint | monsters | pixel_creatures.js spec (floater); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `nullbloom` | Nullbloom | monsters | pixel_creatures.js spec (blob); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `echohusk` | Echo husk | monsters | pixel_polish_5.js `echoF` (A.POLISH.own) | pixel_polish_5.js `echoS` (A.POLISH.own) | polished | 5 |
+| `paleorbit` | Pale orbit | monsters | pixel_polish_5.js `orbF` (A.POLISH.own) | pixel_polish_5.js `orbS` (A.POLISH.own) | polished | 5 |
+| `threadsaint` | Threadbare saint | monsters | pixel_polish_5.js `saintF` (A.POLISH.own) | pixel_polish_5.js `saintS` (A.POLISH.own) | polished | 5 |
+| `nullbloom` | Nullbloom | monsters | pixel_polish_5.js `nullF` (A.POLISH.own) | pixel_polish_5.js `nullS` (A.POLISH.own) | polished | 5 |
 | `tide_thief` | Tide thief | people / humanoids | pixel_roster.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `drowned_sailor` | Drowned sailor | people / humanoids | pixel_roster.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `pirate_bosun` | Pirate bosun | people / humanoids | pixel_roster.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `sea_hag` | Sea hag | monsters | pixel_roster.js spec (hunch); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `reef_serpent` | Reef serpent | monsters | pixel_roster.js spec (serpent); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `sea_hag` | Sea hag | monsters | pixel_polish_5.js `hagF` (A.POLISH.own) | pixel_polish_5.js `hagS` (A.POLISH.own) | polished | 5 |
+| `reef_serpent` | Reef serpent | monsters | pixel_polish_5.js `reefF` (A.POLISH.own) | pixel_polish_5.js `reefS` (A.POLISH.own) | polished | 5 |
 | `kobold` | Kobold miner | people / humanoids | pixel_roster.js spec (stout); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `ice_wight` | Ice wight | monsters | pixel_roster.js spec (veil); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `giant_leech` | Giant leech | monsters | pixel_roster.js spec (serpent); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `ice_wight` | Ice wight | monsters | pixel_polish_5.js `wightF` (A.POLISH.own) | pixel_polish_5.js `wightS` (A.POLISH.own) | polished | 5 |
+| `giant_leech` | Giant leech | monsters | pixel_polish_5.js `leechF` (A.POLISH.own) | pixel_polish_5.js `leechS` (A.POLISH.own) | polished | 5 |
 | `bog_hag` | Bog hag | people / humanoids | pixel_roster.js spec (floater); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `fen_ghoul` | Fen ghoul | monsters | pixel_roster.js spec (hunch); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `fen_ghoul` | Fen ghoul | monsters | pixel_polish_5.js `ghoulF` (A.POLISH.own) | pixel_polish_5.js `ghoulS` (A.POLISH.own) | polished | 5 |
 | `ash_cultist` | Ash cultist | people / humanoids | pixel_roster.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `ember_wraith` | Ember wraith | monsters | pixel_roster.js spec (wisp); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `harpy` | Harpy | monsters | pixel_roster.js spec (bird); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `ember_wraith` | Ember wraith | monsters | pixel_polish_5.js `emberF` (A.POLISH.own) | pixel_polish_5.js `emberS` (A.POLISH.own) | polished | 5 |
+| `harpy` | Harpy | monsters | pixel_polish_5.js `harpyF` (A.POLISH.own) | pixel_polish_5.js `harpyS` (A.POLISH.own) | polished | 5 |
 | `sky_pirate` | Sky pirate | people / humanoids | pixel_roster.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `void_stalker` | Void stalker | monsters | pixel_roster.js spec (spider); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
+| `void_stalker` | Void stalker | monsters | pixel_polish_5.js `voidF` (A.POLISH.own) | pixel_polish_5.js `voidS` (A.POLISH.own) | polished | 5 |
 | `hollow_wight` | Hollow wight | people / humanoids | pixel_roster.js spec (knight); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `ev_hart` | Something | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 
@@ -216,10 +216,10 @@ group's front and side at 96 and 128 px.
 | `drake` | Ember drake | mythical beasts (dragons) | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 6 |
 | `golem` | Sky golem | people / giants | pixel_creatures.js spec (golem); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_creatures.js spec (golem); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 3 |
 | `wyvern` | Cloud wyvern | mythical beasts (dragons) | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 6 |
-| `horror` | Abyssal horror | monsters | pixel_creatures.js spec (blob); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_creatures.js spec (blob); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 5 |
+| `horror` | Abyssal horror | monsters | pixel_polish_5.js `horrorF` (A.POLISH.own); 64 x 64 the same drawing (big) | pixel_polish_5.js `horrorS` (A.POLISH.own); 64 x 64 the same drawing (big) | polished | 5 |
 | `yeti` | Yeti | people / giants | pixel_roster.js spec (brute); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_roster.js spec (brute); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 3 |
 | `magma_golem` | Magma golem | people / giants | pixel_roster.js spec (golem); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_roster.js spec (golem); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 3 |
-| `storm_elemental` | Storm elemental | monsters | pixel_roster.js spec (wisp); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_roster.js spec (wisp); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 5 |
+| `storm_elemental` | Storm elemental | monsters | pixel_polish_5.js `stormF` (A.POLISH.own); 64 x 64 the same drawing (big) | pixel_polish_5.js `stormS` (A.POLISH.own); 64 x 64 the same drawing (big) | polished | 5 |
 | `cloud_giant` | Cloud giant | people / giants | pixel_roster.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_roster.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 3 |
 
 ### Hand-drawn creatures (batch 1, Willowbrook and Mossbarrow)
@@ -254,36 +254,36 @@ group's front and side at 96 and 128 px.
 | --- | --- | --- | --- | --- | --- | --- |
 | `tw_willowbrook_1` | Goblin hexer of the tower | tower floors | towers.js recolour of `goblin_hexer` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
 | `tw_willowbrook_2` | Goblin raider of the tower | tower floors | towers.js recolour of `goblin_raider` via villains.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
-| `tw_willowbrook_3` | Tattercap of the tower | tower floors | towers.js recolour of `tattercap` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_willowbrook_3` | Tattercap of the tower | tower floors | pixel_polish_5.js `DYE`: pixel_hand_1.js `tattercap` re-dyed in Willowbrook's ochre and gold; 64 x 64 at twice the detail + floorGrain | same | polished | 5 |
 | `tw_willowbrook_4` | Goblin brute of the tower | tower floors | towers.js recolour of `goblin_brute` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
 | `tw_mossbarrow_1` | Haunted scarecrow of the tower | tower floors | towers.js recolour of `scarecrow` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
-| `tw_mossbarrow_2` | The Rootbound of the tower | tower floors | towers.js recolour of `rootbound` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_mossbarrow_2` | The Rootbound of the tower | tower floors | pixel_polish_5.js `DYE`: pixel_hand_1.js `rootbound` re-dyed in Mossbarrow's green and wheat gold; 64 x 64 at twice the detail + floorGrain | same | polished | 5 |
 | `tw_mossbarrow_3` | Bramble witch of the tower | tower floors | towers.js recolour of `bramble_witch` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
-| `tw_mossbarrow_4` | Dire wolf of the tower | tower floors | towers.js recolour of `dire_wolf` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
-| `tw_saltmere_1` | Sea hag of the tower | tower floors | towers.js recolour of `sea_hag` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
-| `tw_saltmere_2` | Reef serpent of the tower | tower floors | towers.js recolour of `reef_serpent` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_mossbarrow_4` | Dire wolf of the tower | tower floors | pixel_polish_5.js `DYE`: pixel_hand_1.js `dire_wolf` re-dyed in Mossbarrow's green and wheat gold; 64 x 64 at twice the detail + floorGrain | same | polished | 5 |
+| `tw_saltmere_1` | Sea hag of the tower | tower floors | pixel_polish_5.js `FLOORS`: `hagF` with Saltmere's navy and gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `hagS` with Saltmere's navy and gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
+| `tw_saltmere_2` | Reef serpent of the tower | tower floors | pixel_polish_5.js `FLOORS`: `reefF` with Saltmere's navy and gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `reefS` with Saltmere's navy and gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_saltmere_3` | Pirate of the tower | tower floors | towers.js recolour of `pirate` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
 | `tw_saltmere_4` | Wreckling of the tower | tower floors | towers.js recolour of `wreckling` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
-| `tw_ironpeak_1` | Cairn mimic of the tower | tower floors | towers.js recolour of `cairnmimic` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_ironpeak_1` | Cairn mimic of the tower | tower floors | pixel_polish_5.js `FLOORS`: `cairnF` with Ironpeak's ice and steel (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `cairnS` with Ironpeak's ice and steel (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_ironpeak_2` | Yeti of the tower | tower floors | towers.js recolour of `yeti` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
 | `tw_ironpeak_3` | Mountain troll of the tower | tower floors | towers.js recolour of `troll` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
-| `tw_ironpeak_4` | Rimewing of the tower | tower floors | towers.js recolour of `rimewing` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
-| `tw_gloomfen_1` | Bogsnapper of the tower | tower floors | towers.js recolour of `bogsnapper` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
-| `tw_gloomfen_2` | Fen ghoul of the tower | tower floors | towers.js recolour of `fen_ghoul` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
-| `tw_gloomfen_3` | Fen wraith of the tower | tower floors | towers.js recolour of `wraith` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
-| `tw_gloomfen_4` | Silt marionette of the tower | tower floors | towers.js recolour of `siltmarionette` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_ironpeak_4` | Rimewing of the tower | tower floors | pixel_polish_5.js `FLOORS`: `rimeF` with Ironpeak's ice and steel (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `rimeS` with Ironpeak's ice and steel (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
+| `tw_gloomfen_1` | Bogsnapper of the tower | tower floors | pixel_polish_5.js `FLOORS`: `snapF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `snapS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
+| `tw_gloomfen_2` | Fen ghoul of the tower | tower floors | pixel_polish_5.js `FLOORS`: `ghoulF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `ghoulS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
+| `tw_gloomfen_3` | Fen wraith of the tower | tower floors | pixel_polish_5.js `FLOORS`: `wraithF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `wraithS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
+| `tw_gloomfen_4` | Silt marionette of the tower | tower floors | pixel_polish_5.js `FLOORS`: `siltF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `siltS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_emberfall_1` | Ember drake of the tower | tower floors | towers.js recolour of `drake` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 6 |
-| `tw_emberfall_2` | Ember wraith of the tower | tower floors | towers.js recolour of `ember_wraith` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_emberfall_2` | Ember wraith of the tower | tower floors | pixel_polish_5.js `FLOORS`: `emberF` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `emberS` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_emberfall_3` | Cinder knight of the tower | tower floors | towers.js recolour of `emberlord` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
-| `tw_emberfall_4` | Furnace mite of the tower | tower floors | towers.js recolour of `furnacemite` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_emberfall_4` | Furnace mite of the tower | tower floors | pixel_polish_5.js `FLOORS`: `miteF` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `miteS` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_skyreach_1` | Cloud wyvern of the tower | tower floors | towers.js recolour of `wyvern` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 6 |
-| `tw_skyreach_2` | Thunderloom of the tower | tower floors | towers.js recolour of `thunderloom` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_skyreach_2` | Thunderloom of the tower | tower floors | pixel_polish_5.js `FLOORS`: `thunF` with Skyreach's cream and gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `thunS` with Skyreach's cream and gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_skyreach_3` | Cloud giant of the tower | tower floors | towers.js recolour of `cloud_giant` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
 | `tw_skyreach_4` | Gale hermit of the tower | tower floors | towers.js recolour of `galehermit` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
-| `tw_hollow_1` | Abyssal horror of the tower | tower floors | towers.js recolour of `horror` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
-| `tw_hollow_2` | Threadbare saint of the tower | tower floors | towers.js recolour of `threadsaint` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_hollow_1` | Abyssal horror of the tower | tower floors | pixel_polish_5.js `FLOORS`: `horrorF` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `horrorS` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
+| `tw_hollow_2` | Threadbare saint of the tower | tower floors | pixel_polish_5.js `FLOORS`: `saintF` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `saintS` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_hollow_3` | Hollow wight of the tower | tower floors | towers.js recolour of `hollow_wight` via pixel_roster.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 3 |
-| `tw_hollow_4` | Nullbloom of the tower | tower floors | towers.js recolour of `nullbloom` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 5 |
+| `tw_hollow_4` | Nullbloom of the tower | tower floors | pixel_polish_5.js `FLOORS`: `nullF` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `nullS` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 
 ### Bosses, mini-bosses and tower bosses
 
