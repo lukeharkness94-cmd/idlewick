@@ -380,11 +380,12 @@ dated line to the history file.
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Phones (≤ 860px) stay responsive at 100%.
 - **Shell** (five places, owner 27 Nov; docs/navigation-review.md): the desktop top bar holds the page menu, Home,
-  Quests, Town (projects, shop, house, workers, map), Shop and Journal, four places (owner, 29 Nov: Field guide; Museum with
+  Quests, Town (projects, shop, house, workers, map), Shop, Backpack (owner, 5 Dec: the Hero page's backpack, with the
+  pack's count; gained items fly to it; it replaces the HUD's backpack chip on desktop) and Journal, four places (owner, 29 Nov: Field guide; Museum with
   Collection; Story; Records, the skill levels with the mastery guilds and Achievements; a group's second page is a small
   tab beside its main one; every boss win shows once, in the Museum's Trophy Hall, and the hearth's trophies open it); Skills is not in it on desktop because the left rail lists every skill (owner, 28 Nov: "we
   don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
-  in the bottom bar. On desktop the five sit in one joined signboard centred in the top bar (owner, 28 Nov: "the
+  in the bottom bar. On desktop the six sit in one joined signboard centred in the top bar (owner, 28 Nov: "the
   top menu could be more nicely presented", style A): parchment segments touch with an ink divider between each, 32px
   icons (the 16px icons at 2x), 52px tall, the outer ends rounded like every control (`--r-act`), the page you're on brass; the HUD's other parts keep their
   places (css/shape.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. Hero is the

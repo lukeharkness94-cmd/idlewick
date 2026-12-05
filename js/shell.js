@@ -23,7 +23,10 @@ const HUBS = [
 const TOP = ['home', 'skills', 'quests', 'town', 'journal'];
 /* desktop's top bar (owner, 28 Nov 2026: "we don't need skills at the top on desktop, we do need shop though"): the
    left rail already lists every skill and Combat, so the top bar swaps Skills for the Shop; phones keep the five above */
-const TOP_DESK = ['home', 'quests', 'town', 'shop', 'journal'];
+const TOP_DESK = ['home', 'quests', 'town', 'shop', 'backpack', 'journal'];
+/* the backpack is a sixth place on desktop (owner, 5 Dec 2026: "We should add backpack to the top menu"): it opens the
+   Hero page's backpack and carries the pack's count, and is where gained items fly; phones keep the portrait */
+const PACK_ENTRY = { id: 'backpack', name: 'Backpack', ic: 'bag', pages: ['character'] };
 const SHOP_ENTRY = { id: 'shop', name: 'Shop', ic: 'shop', pages: ['shop'] };
 const ALIAS = { world: ['town', 'map'], village: ['town', 'projects'], shop: ['town', 'shop'], guide: ['journal', 'bestiary'] };
 /* a menu entry is "on" for its own pages and, for Skills, Combat's */
@@ -51,7 +54,9 @@ DQ.on && DQ.on('levelup', sk => {
   if (row) { row.classList.remove('lvl-pop'); void row.offsetWidth; row.style.setProperty('--pop-delay', '0ms'); row.classList.add('lvl-pop'); }
   if (UI.levelPop.combat === now) { const e = document.querySelector('#combatnav .combat-entry'); if (e) { e.classList.remove('lvl-pop'); void e.offsetWidth; e.style.setProperty('--pop-delay', '0ms'); e.classList.add('lvl-pop'); } }
 });
-const topNav = () => { const cur = UI.view === 'shop' ? 'shop' : topOf(UI.hubOf(UI.view).id); return `<nav class="topnav" id="topnav" aria-label="Pages">${TOP_DESK.map(id => { const h = id === 'shop' ? SHOP_ENTRY : HUBS.find(x => x.id === id), on = id === cur; return `<button class="tnav ${on ? 'on' : ''}" data-do="hub" data-a="${id}" aria-label="${h.name}" ${on ? 'aria-current="page"' : ''}>${ico(h.ic)}<span>${h.name}</span><i class="hubdot" data-b="hubdot:${id}"></i></button>`; }).join('')}</nav>`; };
+const topNav = () => { const cur = UI.view === 'shop' ? 'shop' : UI.view === 'character' ? 'backpack' : topOf(UI.hubOf(UI.view).id); return `<nav class="topnav" id="topnav" aria-label="Pages">${TOP_DESK.map(id => { const on = id === cur;
+  if (id === 'backpack') return `<button class="tnav tnav-pack ${on ? 'on' : ''}" data-do="go" data-a="character" aria-label="Backpack" data-tip="text:Open backpack and equipment" ${on ? 'aria-current="page"' : ''}>${ico(PACK_ENTRY.ic)}<span>${PACK_ENTRY.name}</span><small class="mono tnav-n" data-b="packchip"></small></button>`;
+  const h = id === 'shop' ? SHOP_ENTRY : HUBS.find(x => x.id === id); return `<button class="tnav ${on ? 'on' : ''}" data-do="hub" data-a="${id}" aria-label="${h.name}" ${on ? 'aria-current="page"' : ''}>${ico(h.ic)}<span>${h.name}</span><i class="hubdot" data-b="hubdot:${id}"></i></button>`; }).join('')}</nav>`; };
 UI.renderRail = () => {
   if (lastCombat == null && DQ.S) lastCombat = DQ.combatLvl();
   const cur = UI.hubOf(UI.view).id;
@@ -118,7 +123,7 @@ const prevRender = UI.render;
 UI.render = fresh => {
   prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); UI.renderDock(); UI.renderPins(); UI.packWarn(true); UI.upd();
   const cur = topOf(UI.hubOf(UI.view).id); $$('.hub').forEach(b => b.classList.toggle('on', b.dataset.a === cur || (b.dataset.a === 'combat' && UI.hubOf(UI.view).id === 'combat')));
-  const topCur = UI.view === 'shop' ? 'shop' : cur; /* the desktop top bar has its own Shop entry */
+  const topCur = UI.view === 'shop' ? 'shop' : UI.view === 'character' ? 'character' : cur; /* the desktop top bar has its own Shop and Backpack entries */
   $$('#topnav .tnav').forEach(b => { const on = b.dataset.a === topCur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   UI.markNow();
 };

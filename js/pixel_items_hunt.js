@@ -13,10 +13,11 @@ const rp = (c, o) => ramp(c, o);
 const WHITE = '#fffaf0';
 /* each layer drawn and outlined on its own, later ones on top; { f, outline: false } for loose details */
 function layers(...ls) {
-  const out = new Array(256).fill(null);
+  /* at any detail (A.fineUrl, 5 Dec 2026): W x W pixels, W = 16 times the scale, written onto the (fine) canvas */
+  const k = A.scaleNow ? A.scaleNow() : 1, W = 16 * k, out = new Array(W * W).fill(null);
   for (const l of ls) { if (!l) continue; const f = l.f || l, t = Spr(16, 16); f(t); const c = t.render(l.outline === false ? { outline: false } : undefined); c.forEach((v, i) => { if (v) out[i] = v; }); }
-  const s = Spr(16, 16); out.forEach((v, i) => { if (v) s.fix(i % 16, (i / 16) | 0, v); });
-  s.render = () => out.slice();
+  const s = Spr(16, 16), g = s.big || s; out.forEach((v, i) => { if (v) g.fix(i % W, (i / W) | 0, v); });
+  g.render = () => out.slice(); if (s.big) s.render = g.render;
   return s;
 }
 const plate = s => { s.ell(8, 12.4, 7.2, 2.6, rp('#e8e2d4'), { flat: true }); };

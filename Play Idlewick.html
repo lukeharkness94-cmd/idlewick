@@ -5940,7 +5940,7 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 .gain-fly b{font:700 var(--fs-meta) var(--f-body);color:#fff;background:rgba(22,17,12,.82);border-radius:4px;padding:0 5px;margin-left:-6px;align-self:flex-end}
 @keyframes packGulp{0%{scale:1}35%{scale:1.14}70%{scale:.96}100%{scale:1}}
 @keyframes packBounce{0%{translate:0 0}35%{translate:0 -3px}70%{translate:0 1px}100%{translate:0 0}}
-.packchip.pack-gulp{animation:packGulp .42s cubic-bezier(.3,1.4,.5,1)}
+.packchip.pack-gulp,#topnav .tnav-pack.pack-gulp{animation:packGulp .42s cubic-bezier(.3,1.4,.5,1)}
 .h-hero.pack-bounce{animation:packBounce .42s cubic-bezier(.3,1.4,.5,1)}
 /* XP drifts into its skill's row; the row brightens as it arrives (an overlay fading in and out, no ring) */
 #fx .fl.xp-flow{animation:none;transform:none;white-space:nowrap}
@@ -5948,7 +5948,7 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 .xp-arrive{position:relative}
 .xp-arrive::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:color-mix(in srgb,var(--c,var(--brass)) 26%,transparent);animation:xpArrive .6s ease-out both}
 html.calm :is(.gain-fly,.xp-flow),html.calm .xp-arrive::before{display:none}
-html.calm :is(.packchip.pack-gulp,.h-hero.pack-bounce){animation:none}
+html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){animation:none}
 @media (prefers-reduced-motion:reduce){:is(.gain-fly,.xp-flow),.xp-arrive::before{display:none}:is(.packchip.pack-gulp,.h-hero.pack-bounce){animation:none}}
 /* empty pages: a small pixel picture and a dry line, centred; nothing drawn round them */
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px 12px;color:var(--mute);min-width:0}
@@ -7332,6 +7332,12 @@ html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.bos
 #view .cw-foe .cw-chip-k{color:var(--ctl-mute,#5a4630)}
 #view .cw-foe .cw-drop{background:var(--slot,#aa8559)}
 #view .cw-foe .cw-drop.unknown,#view .cw-foe .cw-drop.unknown b{color:var(--slot-ink,#21160b)}
+
+/* the backpack in the top signboard (owner, 5 Dec 2026): its count sits after the name; on desktop the old HUD chip
+   goes, phones keep it */
+#topnav .tnav-pack .tnav-n{font:600 var(--fs-tag)/1 var(--f-body);opacity:.85;margin-left:2px}
+#topnav .tnav-pack.full .tnav-n,#topnav .tnav-pack.near .tnav-n{color:var(--bad);opacity:1}
+@media(min-width:861px){#hud .h-btns .packchip{display:none}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -26444,7 +26450,10 @@ const HUBS = [
 const TOP = ['home', 'skills', 'quests', 'town', 'journal'];
 /* desktop's top bar (owner, 28 Nov 2026: "we don't need skills at the top on desktop, we do need shop though"): the
    left rail already lists every skill and Combat, so the top bar swaps Skills for the Shop; phones keep the five above */
-const TOP_DESK = ['home', 'quests', 'town', 'shop', 'journal'];
+const TOP_DESK = ['home', 'quests', 'town', 'shop', 'backpack', 'journal'];
+/* the backpack is a sixth place on desktop (owner, 5 Dec 2026: "We should add backpack to the top menu"): it opens the
+   Hero page's backpack and carries the pack's count, and is where gained items fly; phones keep the portrait */
+const PACK_ENTRY = { id: 'backpack', name: 'Backpack', ic: 'bag', pages: ['character'] };
 const SHOP_ENTRY = { id: 'shop', name: 'Shop', ic: 'shop', pages: ['shop'] };
 const ALIAS = { world: ['town', 'map'], village: ['town', 'projects'], shop: ['town', 'shop'], guide: ['journal', 'bestiary'] };
 /* a menu entry is "on" for its own pages and, for Skills, Combat's */
@@ -26472,7 +26481,9 @@ DQ.on && DQ.on('levelup', sk => {
   if (row) { row.classList.remove('lvl-pop'); void row.offsetWidth; row.style.setProperty('--pop-delay', '0ms'); row.classList.add('lvl-pop'); }
   if (UI.levelPop.combat === now) { const e = document.querySelector('#combatnav .combat-entry'); if (e) { e.classList.remove('lvl-pop'); void e.offsetWidth; e.style.setProperty('--pop-delay', '0ms'); e.classList.add('lvl-pop'); } }
 });
-const topNav = () => { const cur = UI.view === 'shop' ? 'shop' : topOf(UI.hubOf(UI.view).id); return `<nav class="topnav" id="topnav" aria-label="Pages">${TOP_DESK.map(id => { const h = id === 'shop' ? SHOP_ENTRY : HUBS.find(x => x.id === id), on = id === cur; return `<button class="tnav ${on ? 'on' : ''}" data-do="hub" data-a="${id}" aria-label="${h.name}" ${on ? 'aria-current="page"' : ''}>${ico(h.ic)}<span>${h.name}</span><i class="hubdot" data-b="hubdot:${id}"></i></button>`; }).join('')}</nav>`; };
+const topNav = () => { const cur = UI.view === 'shop' ? 'shop' : UI.view === 'character' ? 'backpack' : topOf(UI.hubOf(UI.view).id); return `<nav class="topnav" id="topnav" aria-label="Pages">${TOP_DESK.map(id => { const on = id === cur;
+  if (id === 'backpack') return `<button class="tnav tnav-pack ${on ? 'on' : ''}" data-do="go" data-a="character" aria-label="Backpack" data-tip="text:Open backpack and equipment" ${on ? 'aria-current="page"' : ''}>${ico(PACK_ENTRY.ic)}<span>${PACK_ENTRY.name}</span><small class="mono tnav-n" data-b="packchip"></small></button>`;
+  const h = id === 'shop' ? SHOP_ENTRY : HUBS.find(x => x.id === id); return `<button class="tnav ${on ? 'on' : ''}" data-do="hub" data-a="${id}" aria-label="${h.name}" ${on ? 'aria-current="page"' : ''}>${ico(h.ic)}<span>${h.name}</span><i class="hubdot" data-b="hubdot:${id}"></i></button>`; }).join('')}</nav>`; };
 UI.renderRail = () => {
   if (lastCombat == null && DQ.S) lastCombat = DQ.combatLvl();
   const cur = UI.hubOf(UI.view).id;
@@ -26539,7 +26550,7 @@ const prevRender = UI.render;
 UI.render = fresh => {
   prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); UI.renderDock(); UI.renderPins(); UI.packWarn(true); UI.upd();
   const cur = topOf(UI.hubOf(UI.view).id); $$('.hub').forEach(b => b.classList.toggle('on', b.dataset.a === cur || (b.dataset.a === 'combat' && UI.hubOf(UI.view).id === 'combat')));
-  const topCur = UI.view === 'shop' ? 'shop' : cur; /* the desktop top bar has its own Shop entry */
+  const topCur = UI.view === 'shop' ? 'shop' : UI.view === 'character' ? 'character' : cur; /* the desktop top bar has its own Shop and Backpack entries */
   $$('#topnav .tnav').forEach(b => { const on = b.dataset.a === topCur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   UI.markNow();
 };
@@ -31826,11 +31837,13 @@ const EYE = '#1e1418', WHITE = '#fffaf0';
 
 /* ---------- layers: each drawn and outlined on its own, later ones on top ---------- */
 /* a layer is fn(s) (outlined) or { f, outline: false } (fixed details: steam, sparkles, glints) */
+/* at any detail (A.atScale / A.fineUrl, 5 Dec 2026): each layer renders W x W pixels where W is 16 times the scale, and the
+   stack is written straight onto the (fine) canvas, never re-outlined; at 1x this is the old 16 x 16 stack */
 function layers(...ls) {
-  const out = new Array(256).fill(null);
+  const k = A.scaleNow ? A.scaleNow() : 1, W = 16 * k, out = new Array(W * W).fill(null);
   for (const l of ls) { if (!l) continue; const f = l.f || l, t = Spr(16, 16); f(t); const c = t.render(l.outline === false ? { outline: false } : undefined); c.forEach((v, i) => { if (v) out[i] = v; }); }
-  const s = Spr(16, 16); out.forEach((v, i) => { if (v) s.fix(i % 16, (i / 16) | 0, v); });
-  s.render = () => out.slice();
+  const s = Spr(16, 16), g = s.big || s; out.forEach((v, i) => { if (v) g.fix(i % W, (i / W) | 0, v); });
+  g.render = () => out.slice(); if (s.big) s.render = g.render;
   return s;
 }
 const one = f => layers(f);
@@ -32335,10 +32348,11 @@ const rp = (c, o) => ramp(c, o);
 const WHITE = '#fffaf0';
 /* each layer drawn and outlined on its own, later ones on top; { f, outline: false } for loose details */
 function layers(...ls) {
-  const out = new Array(256).fill(null);
+  /* at any detail (A.fineUrl, 5 Dec 2026): W x W pixels, W = 16 times the scale, written onto the (fine) canvas */
+  const k = A.scaleNow ? A.scaleNow() : 1, W = 16 * k, out = new Array(W * W).fill(null);
   for (const l of ls) { if (!l) continue; const f = l.f || l, t = Spr(16, 16); f(t); const c = t.render(l.outline === false ? { outline: false } : undefined); c.forEach((v, i) => { if (v) out[i] = v; }); }
-  const s = Spr(16, 16); out.forEach((v, i) => { if (v) s.fix(i % 16, (i / 16) | 0, v); });
-  s.render = () => out.slice();
+  const s = Spr(16, 16), g = s.big || s; out.forEach((v, i) => { if (v) g.fix(i % W, (i / W) | 0, v); });
+  g.render = () => out.slice(); if (s.big) s.render = g.render;
   return s;
 }
 const plate = s => { s.ell(8, 12.4, 7.2, 2.6, rp('#e8e2d4'), { flat: true }); };
@@ -46061,7 +46075,7 @@ const artFor = (btn, id) => {
   return scope.querySelector(`[data-tip="item:${id}"] img, .shop-preview img, .dt-h img, img.item-art`) || (btn && btn.closest('.illustrated-card,.shop-task')?.querySelector('img'));
 };
 function celebrate(id, gained, from) {
-  const chip = document.querySelector('.packchip'), pick = () => document.querySelector('#view .shop-detail-actions .btn.primary, #view [data-do="buy"].primary, #view [data-do="buyupgrade"], #view [data-do="localbuy"]');
+  const chip = [...document.querySelectorAll('#hud .tnav-pack, .packchip')].find(e => e.offsetParent) || document.querySelector('.packchip'), pick = () => document.querySelector('#view .shop-detail-actions .btn.primary, #view [data-do="buy"].primary, #view [data-do="buyupgrade"], #view [data-do="localbuy"]');
   /* the shop redraws itself after a purchase, so the "Bought" label follows whichever Buy button is on screen */
   const until = performance.now() + 1100, text = `✓ Bought${gained > 1 ? ' ×' + gained : ''}`, keep = new WeakMap();
   /* on the shared animation clock (util.js); returning false ends it */
@@ -56972,7 +56986,7 @@ DQ.grant = (id, n = 1) => {
   }
   return r;
 };
-const packTarget = () => [document.querySelector('#hud .packchip'), document.querySelector('#hud .h-hero')].find(shown) || null;
+const packTarget = () => [document.querySelector('#hud .tnav-pack'), document.querySelector('#hud .packchip'), document.querySelector('#hud .h-hero')].find(shown) || null;
 const sceneSource = ev => {
   const scene = document.querySelector('#view .activity-scene');
   if (scene && (!ev || scene.dataset.kind === ev.kind)) { const t = scene.querySelector('.scene-target'); if (shown(t)) return t; }
@@ -56981,7 +56995,7 @@ const sceneSource = ev => {
 const spriteOf = id => { const A = DQ.pixelArt, u = A && A.itemUrl && A.itemUrl(id); if (u) return u;
   const t = document.createElement('template'); t.innerHTML = DQ.itemIco ? DQ.itemIco(D.ITEMS[id]) : ''; const img = t.content.querySelector('img'); return img ? img.getAttribute('src') : null; };
 const gulp = target => {
-  if (!target) return; const cls = target.matches('.packchip') ? 'pack-gulp' : 'pack-bounce';
+  if (!target) return; const cls = target.matches('.packchip, .tnav-pack') ? 'pack-gulp' : 'pack-bounce';
   target.classList.remove(cls); void target.offsetWidth; target.classList.add(cls);
   setTimeout(() => target.classList.remove(cls), 460);
 };
@@ -57249,7 +57263,7 @@ document.addEventListener('keydown', e => { if (!e.repeat) hurry(); }, { capture
 const trackAnim = a => { if (!a) return a; const e = keep({ finish: () => { try { a.finish(); } catch (x) { try { a.cancel(); } catch (y) {} } } }); const off = () => live.delete(e); a.addEventListener('finish', off); a.addEventListener('cancel', off); return a; };
 
 /* ---------- where things are kept ---------- */
-const packTarget = () => [q1('#hud .packchip'), q1('#hud .h-hero')].find(shown) || null;
+const packTarget = () => [q1('#hud .tnav-pack'), q1('#hud .packchip'), q1('#hud .h-hero')].find(shown) || null;
 const heroTarget = () => [q1('#hud .h-hero')].find(shown) || null;
 const purse = () => [q1('#hud .h-coin'), q1('.hud .h-coin')].find(shown) || null;
 const esc = id => CSS.escape(String(id));
@@ -57282,7 +57296,7 @@ const artOf = (id, target = 32) => {
 const bump = (el, cls, t) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms(t) + 60); };
 const arrive = el => {
   if (!el || !el.isConnected || calm()) return; stats.settles++;
-  if (el.matches('.packchip')) return bump(el, 'pack-gulp', .42);
+  if (el.matches('.packchip, .tnav-pack')) return bump(el, 'pack-gulp', .42);
   if (el.matches('.h-hero')) return bump(el, 'pack-bounce', .42);
   if (el.matches('.h-coin')) return bump(el, 'lw-take', T.ui);
   el.animate([{ transform: 'translateY(-3px)' }, { transform: 'none' }], { duration: ms(T.settle), easing: R.EASE, composite: COMP });

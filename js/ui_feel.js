@@ -65,7 +65,7 @@ DQ.grant = (id, n = 1) => {
   }
   return r;
 };
-const packTarget = () => [document.querySelector('#hud .packchip'), document.querySelector('#hud .h-hero')].find(shown) || null;
+const packTarget = () => [document.querySelector('#hud .tnav-pack'), document.querySelector('#hud .packchip'), document.querySelector('#hud .h-hero')].find(shown) || null;
 const sceneSource = ev => {
   const scene = document.querySelector('#view .activity-scene');
   if (scene && (!ev || scene.dataset.kind === ev.kind)) { const t = scene.querySelector('.scene-target'); if (shown(t)) return t; }
@@ -74,7 +74,7 @@ const sceneSource = ev => {
 const spriteOf = id => { const A = DQ.pixelArt, u = A && A.itemUrl && A.itemUrl(id); if (u) return u;
   const t = document.createElement('template'); t.innerHTML = DQ.itemIco ? DQ.itemIco(D.ITEMS[id]) : ''; const img = t.content.querySelector('img'); return img ? img.getAttribute('src') : null; };
 const gulp = target => {
-  if (!target) return; const cls = target.matches('.packchip') ? 'pack-gulp' : 'pack-bounce';
+  if (!target) return; const cls = target.matches('.packchip, .tnav-pack') ? 'pack-gulp' : 'pack-bounce';
   target.classList.remove(cls); void target.offsetWidth; target.classList.add(cls);
   setTimeout(() => target.classList.remove(cls), 460);
 };

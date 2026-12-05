@@ -49,7 +49,7 @@ document.addEventListener('keydown', e => { if (!e.repeat) hurry(); }, { capture
 const trackAnim = a => { if (!a) return a; const e = keep({ finish: () => { try { a.finish(); } catch (x) { try { a.cancel(); } catch (y) {} } } }); const off = () => live.delete(e); a.addEventListener('finish', off); a.addEventListener('cancel', off); return a; };
 
 /* ---------- where things are kept ---------- */
-const packTarget = () => [q1('#hud .packchip'), q1('#hud .h-hero')].find(shown) || null;
+const packTarget = () => [q1('#hud .tnav-pack'), q1('#hud .packchip'), q1('#hud .h-hero')].find(shown) || null;
 const heroTarget = () => [q1('#hud .h-hero')].find(shown) || null;
 const purse = () => [q1('#hud .h-coin'), q1('.hud .h-coin')].find(shown) || null;
 const esc = id => CSS.escape(String(id));
@@ -82,7 +82,7 @@ const artOf = (id, target = 32) => {
 const bump = (el, cls, t) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms(t) + 60); };
 const arrive = el => {
   if (!el || !el.isConnected || calm()) return; stats.settles++;
-  if (el.matches('.packchip')) return bump(el, 'pack-gulp', .42);
+  if (el.matches('.packchip, .tnav-pack')) return bump(el, 'pack-gulp', .42);
   if (el.matches('.h-hero')) return bump(el, 'pack-bounce', .42);
   if (el.matches('.h-coin')) return bump(el, 'lw-take', T.ui);
   el.animate([{ transform: 'translateY(-3px)' }, { transform: 'none' }], { duration: ms(T.settle), easing: R.EASE, composite: COMP });

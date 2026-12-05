@@ -1168,7 +1168,7 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 .gain-fly b{font:700 var(--fs-meta) var(--f-body);color:#fff;background:rgba(22,17,12,.82);border-radius:4px;padding:0 5px;margin-left:-6px;align-self:flex-end}
 @keyframes packGulp{0%{scale:1}35%{scale:1.14}70%{scale:.96}100%{scale:1}}
 @keyframes packBounce{0%{translate:0 0}35%{translate:0 -3px}70%{translate:0 1px}100%{translate:0 0}}
-.packchip.pack-gulp{animation:packGulp .42s cubic-bezier(.3,1.4,.5,1)}
+.packchip.pack-gulp,#topnav .tnav-pack.pack-gulp{animation:packGulp .42s cubic-bezier(.3,1.4,.5,1)}
 .h-hero.pack-bounce{animation:packBounce .42s cubic-bezier(.3,1.4,.5,1)}
 /* XP drifts into its skill's row; the row brightens as it arrives (an overlay fading in and out, no ring) */
 #fx .fl.xp-flow{animation:none;transform:none;white-space:nowrap}
@@ -1176,7 +1176,7 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 .xp-arrive{position:relative}
 .xp-arrive::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:color-mix(in srgb,var(--c,var(--brass)) 26%,transparent);animation:xpArrive .6s ease-out both}
 html.calm :is(.gain-fly,.xp-flow),html.calm .xp-arrive::before{display:none}
-html.calm :is(.packchip.pack-gulp,.h-hero.pack-bounce){animation:none}
+html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){animation:none}
 @media (prefers-reduced-motion:reduce){:is(.gain-fly,.xp-flow),.xp-arrive::before{display:none}:is(.packchip.pack-gulp,.h-hero.pack-bounce){animation:none}}
 /* empty pages: a small pixel picture and a dry line, centred; nothing drawn round them */
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px 12px;color:var(--mute);min-width:0}
@@ -2560,3 +2560,9 @@ html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.bos
 #view .cw-foe .cw-chip-k{color:var(--ctl-mute,#5a4630)}
 #view .cw-foe .cw-drop{background:var(--slot,#aa8559)}
 #view .cw-foe .cw-drop.unknown,#view .cw-foe .cw-drop.unknown b{color:var(--slot-ink,#21160b)}
+
+/* the backpack in the top signboard (owner, 5 Dec 2026): its count sits after the name; on desktop the old HUD chip
+   goes, phones keep it */
+#topnav .tnav-pack .tnav-n{font:600 var(--fs-tag)/1 var(--f-body);opacity:.85;margin-left:2px}
+#topnav .tnav-pack.full .tnav-n,#topnav .tnav-pack.near .tnav-n{color:var(--bad);opacity:1}
+@media(min-width:861px){#hud .h-btns .packchip{display:none}}
