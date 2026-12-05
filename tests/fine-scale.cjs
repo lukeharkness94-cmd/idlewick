@@ -100,6 +100,9 @@ const { chromium } = require('playwright');
     const stage = await p.evaluate(async () => { const Q = DQ, CM = Q.COMBAT_MOTION, m = Q.data.MON.rat; Q.S.towns[m.town] = { visited: true, boss: false }; Q.S.town = m.town; Q.give('shrimp', 20);
       Q.openingCombatNeed = () => null; Q.fightSupplyNeed = () => null; Q.paused = false; Q.stopAct(true); Q.startAct('fight', 'rat', { quiet: true }); if (Q.fight) Q.fight.tracking = 0; Q.paused = true; Q.go('combat'); Q.ui.render(true);
       for (let i = 0; i < 80 && !(Q.combatMotion.foeShown && Q.combatMotion.foeShown()); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 300));
+      /* the fine drawing is swapped in when its picture has loaded: wait for it (up to 6 s) rather than a fixed time */
+      const ratio = () => { const a = document.querySelector('#view .encounter-arena'), f = document.querySelector('#av-foe .cm-foe canvas.cm-px'); return a && f ? Math.abs(f.getBoundingClientRect().width / (Q.zoom || 1) / f.width - +getComputedStyle(a).getPropertyValue('--k') / 3) < .01 : false; };
+      for (let i = 0; i < 60 && !ratio(); i++) await new Promise(r => setTimeout(r, 100));
       const a = document.querySelector('#view .encounter-arena'), c = document.querySelector('#av-you .cm-hero canvas.cm-px'), f = document.querySelector('#av-foe .cm-foe canvas.cm-px'), z = Q.zoom || 1;
       return { k: +getComputedStyle(a).getPropertyValue('--k'), hero: c.getBoundingClientRect().width / z / c.width, foe: f.getBoundingClientRect().width / z / f.width, rule: [3, 4, 5, 6].map(CM.heroStageK), snap: [CM.snapFoeScale(5, 6), CM.snapFoeScale(5, 3), CM.snapFoeScale(1, 6)] }; });
     assert.deepEqual(stage.rule, [3, 6, 6, 6], 'the stage is 3 or 6 page px per logical hero pixel, a laptop\'s 4 going up to 6');
