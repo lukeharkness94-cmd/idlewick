@@ -78,6 +78,27 @@ const { chromium } = require('playwright');
     assert.ok(Math.abs(stage.foe - stage.k / 3) < .01, 'and the creature beside them shows its pixels at the same size: ' + stage.foe);
     await p.evaluate(() => { DQ.paused = false; DQ.stopAct(true); });
 
+    /* (3c) the work districts, workplaces and the farm (batch DISTRICTS, 5 Dec 2026): every district kind in every town
+       style is drawn at the 3x it is shown at (720 x 300, 240 x 100 logical) with real fine detail (fineness > 0.2: grass
+       blades, mortar and plank seams, slopes at the fine pixel), the page workplaces at their 4x, the work scene's marks,
+       life and weather layers at 3x (one art pixel per design px), and the farm's crops at 3x */
+    const dist = await p.evaluate(async () => { const Q = DQ, A = Q.pixelArt, load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+      const fin = async (u, k) => { const i = await load(u), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return { nat: [c.width, c.height], logical: A.natOf(i), f: +A.fineness(c, k).toFixed(2) }; };
+      const towns = ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak', 'gloomfen', 'emberfall', 'skyreach', 'hollow'];
+      const kinds = [['wood', 'woodcutting'], ['mine', 'mining'], ['fish', 'fishing'], ['sail', 'sailing'], ['thieve', 'thieving'], ['train', 'hunting'], ['course', 'athletics'], ['farm', 'farming'], ['recipe', 'cooking'], ['recipe', 'smithing'], ['recipe', 'carpentry'], ['recipe', 'magic'], ['recipe', 'crafting']];
+      const out = { rows: [], bad: [] }; for (const [kd, key] of kinds) for (const t of towns) { const r = await fin(Q.districtUrl(t, kd, key, null), 3); out.rows.push(r);
+        if (r.f <= .2 || r.nat[0] !== 720 || r.nat[1] !== 300 || r.logical[0] !== 240 || r.logical[1] !== 100) out.bad.push([t, kd, key, r]); }
+      out.backdrops = []; for (const k of Q.backdropKeys().filter(k => k.startsWith('skill:'))) { const r = await fin(Q.backdropUrl(k), A.fineK(4)); if (r.f <= .2) out.bad.push([k, r]); out.backdrops.push(k); }
+      return out; });
+    assert.ok(dist.rows.length === 104 && dist.backdrops.length >= 17, 'every district kind in every town and every workplace checked ' + dist.rows.length + '/' + dist.backdrops.length);
+    assert.deepEqual(dist.bad, [], 'every district at 720 x 300 (240 x 100 logical) and every one, and every workplace, drawn at the fine detail');
+    await p.evaluate(() => { DQ.ui.taskChoice.woodcutting = 'normal'; DQ.go('woodcutting'); DQ.startAct('wood', 'normal', { quiet: true }); DQ.ui.render(true); });
+    await p.waitForFunction(() => DQ.workScenes && DQ.workScenes.live().mounted);
+    const lay = await p.evaluate(() => { const c = [...document.querySelectorAll('#view .activity-scene > canvas.work-layer')], z = DQ.zoom || 1;
+      return c.map(e => ({ wh: [e.width, e.height], per: +(e.getBoundingClientRect().width / z / e.width).toFixed(3) })); });
+    assert.ok(lay.length === 4 && lay.every(l => l.wh[0] === 720 && l.wh[1] === 300 && l.per === 1), 'the marks, life, sky and progress layers show one art pixel per design px ' + JSON.stringify(lay));
+    await p.evaluate(() => DQ.stopAct(true));
+
     /* (4) the Village: a whole-number scale, cropped and panned */
     await p.evaluate(() => { DQ.stopAct(true); DQ.go('projects'); DQ.ui.render(true); });
     await p.waitForFunction(() => { const s = document.querySelector('.village-scene'); return s && s.dataset.scale; });
@@ -99,6 +120,6 @@ const { chromium } = require('playwright');
       const s1 = await p.evaluate(() => document.querySelector('.village-pan').scrollLeft); assert.ok(s1 !== s0, 'a drag pans the town ' + s0 + ' -> ' + s1); }
     assert.ok(box && box.width > 0);
     assert.deepEqual(errors, []);
-    console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan');
+    console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan, the work districts, workplaces and their layers at the fine detail');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

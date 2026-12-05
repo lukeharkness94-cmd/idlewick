@@ -22,8 +22,16 @@ const scenes={
  athletics:['#2a3340','#6a7a78','#b8a888','hills','flats','gauntlet']
 };
 const wood='#664c3c',light='#b59a6e',shade='#302c34',stone='#6d747c',leaf='#71905d';
+/* fine detail (owner, 5 Dec 2026: one art pixel = one design px): the backdrop is painted at the 4x it is shown at, so
+   every solid piece of a workplace gets its material at the fine pixel: a lit top edge, a shadowed underside and a
+   side, and grain flecks (wood, stone, cloth alike), in a generator of its own so the layout never moves */
+const A=Q.pixelArt,mix=A&&A.mix,FK=A&&A.fineK?A.fineK(4):1;
+const finePx=(px,seed)=>{if(FK<2||!mix)return px;let h=seed;const r=()=>(h=(h*16807)%2147483647)/2147483647,u=1/FK;
+ return(x,y,w,h2,col)=>{px(x,y,w,h2,col);if(w<3||h2<3||!/^#[0-9a-f]{6}$/i.test(col))return;
+  px(x,y,w,u,mix(col,'#ffffff',.28));px(x,y+h2-u,w,u,mix(col,'#000000',.32));px(x+w-u,y+u,u,h2-2*u,mix(col,'#000000',.2));px(x,y+u,u,h2-2*u,mix(col,'#ffffff',.14));
+  const n=Math.min(400,Math.round(w*h2/5));for(let i=0;i<n;i++)px(x+u+r()*(w-2*u),y+u+r()*(h2-2*u),u,u,i%3?mix(col,'#000000',.16):mix(col,'#ffffff',.12));};};
 for(const[page,[a,b,c,back,front,motif]]of Object.entries(scenes)){
- Q.registerBackdrop('skill:'+page,{sky:[a,b,c],layers:[[back,175,b,65],[front,227,a,15]],detail:({px,pine})=>{
+ Q.registerBackdrop('skill:'+page,{sky:[a,b,c],layers:[[back,175,b,65],[front,227,a,15]],detail:({px:px0,pine})=>{const px=finePx(px0,[...page].reduce((v,ch)=>v*31+ch.charCodeAt(0),7)%2147483647||7);
   const roof=(x,y,w)=>{for(let i=0;i<20;i++)px(x+i,y-i,w-2*i,1,wood);px(x+4,y+1,w-8,29,light);px(x+w/2-5,y+10,10,20,shade);};
   const table=(x,y,w)=>{px(x,y,w,5,light);px(x+3,y+5,4,24,wood);px(x+w-7,y+5,4,24,wood);px(x,y+4,w,2,wood);};
   const fence=(x,y,w)=>{for(let n=0;n<w;n+=15)px(x+n,y,3,28,light);px(x,y+7,w,2,wood);px(x,y+18,w,2,wood);};

@@ -25,12 +25,14 @@ const stockList = () => (S().farm && S().farm.animals || []).filter(a => a && D.
 const stockKey = () => stockList().map(a => a.id).join(',');
 const tall = id => (Q.realSize ? Q.realSize('livestock', id).h : 0);
 const stock = () => stockList().sort((a, b) => tall(b.id) - tall(a.id)).map((a, i) => { const u = stockArt(a.id); return u ? `<img class="px farm-animal" data-id="${a.id}" src="${u}" width="96" height="96" alt="${Q.esc ? Q.esc(a.name + ' the ' + D.ANIMAL[a.id].name.toLowerCase()) : ''}" draggable="false" style="left:calc(50% + ${(STOCK[i] - 120) * PX}px);bottom:${(100 - PASTURE) * PX}px">` : ''; }).join('');
+/* a crop in the furrow is drawn at the 3x it stands at (fine detail, owner 5 Dec 2026: one art pixel = one design px) */
+const cropUrl = (st, crop) => (A.fineUrl && A.plantStage ? A.fineUrl('plant2:' + st + ':' + crop, PX, () => A.plantStage(st, crop)) : A.plantUrl(st, crop));
 const stageOf = p => !p || !p.crop ? -1 : Q.plotRipe(p) ? 3 : Q.plotPct(p) < .08 ? 0 : Q.plotPct(p) < .45 ? 1 : 2;
 const growing = () => (S().farm && S().farm.plots || []).some(p => p.crop && !Q.plotRipe(p));
 const crops = () => (S().farm.plots || []).slice(0, SHOW).map((p, i) => { const st = stageOf(p);
   if (st < 0) return '';
   const c = D.CROP[p.crop], alt = c ? c.name + (st >= 3 ? ' ready to harvest' : ' growing') : '';
-  return `<img class="px farm-crop" data-i="${i}" data-st="${p.crop}:${st}" src="${A.plantUrl(st, p.crop)}" width="${16 * PX}" height="${16 * PX}" alt="${alt}" draggable="false" style="left:calc(50% + ${(X(i) - 120 - 8) * PX}px)">`; }).join('');
+  return `<img class="px farm-crop" data-i="${i}" data-st="${p.crop}:${st}" src="${cropUrl(st, p.crop)}" width="${16 * PX}" height="${16 * PX}" alt="${alt}" draggable="false" style="left:calc(50% + ${(X(i) - 120 - 8) * PX}px)">`; }).join('');
 UI.farmStage = () => { const town = S().town, on = growing();
   return `<section class="panel farm-work" aria-label="Your farm"><div class="activity-scene farm skill-farming" data-kind="farm" data-task="plots" style="--landscape:url('${Q.districtUrl(town, 'farm', 'farming')}')" data-stock="${stockKey()}"><span class="farm-stock">${stock()}</span><span class="farm-crops">${crops()}</span>${on ? `<span class="scene-worker" aria-hidden="true"><img class="px" src="${Q.heroWorkFigureUrl ? Q.heroWorkFigureUrl(S().look) : Q.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span>` : ''}</div></section>`; };
 /* keep the crops' pictures in step with their growth, at most once a second, touching only this scene */
