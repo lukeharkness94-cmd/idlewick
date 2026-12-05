@@ -162,7 +162,8 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   /* the window onto the town: the scene's own pixels, in the hour's light and weather */
   const W = SPOTS.window, scene = await load(Q.sceneUrl(town));
   box(W.x - 4, W.y - 4, W.w + 8, W.h + 8, woodDk);
-  if (scene) x.drawImage(scene, WINDOW_VIEW[0], WINDOW_VIEW[1], W.w, W.h, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
+  const sk = scene && scene.naturalWidth ? scene.naturalWidth / ((A.natOf ? A.natOf(scene)[0] : 0) || A.SCENE_W || 640) : 1; /* a fine town is drawn at sk x the detail of its 640 x 360 grid */
+  if (scene) x.drawImage(scene, WINDOW_VIEW[0] * sk, WINDOW_VIEW[1] * sk, W.w * sk, W.h * sk, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
   if (light) { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${light.tint.join(',')})`; x.fillRect(W.x, W.y, W.w, W.h); x.restore(); }
   if (weather === 'rain') for (let i = 0; i < 26; i++) f('rgba(210,224,244,.6)', W.x + (i * 29) % W.w, W.y + (i * 17) % (W.h - 3), 1, 3);
   if (weather === 'snow' || season === 'winter') { for (let i = 0; i < 22; i++) f('rgba(255,255,255,.85)', W.x + (i * 23) % W.w, W.y + (i * 31) % W.h, 1, 1); f('#c8d4e8', W.x, W.y + W.h - 3, W.w, 3); }
@@ -327,6 +328,7 @@ const pl = { cv: null, id: undefined, im: null, beds: [], bedKey: '' };
 /* a beast's drawing at its real size beside the hero (the hero is HERO_K x the room's scale k): { s, b, r } where b is
    its drawn box; maxH/maxW (room px) keep it inside the rug's corner of the room or its basket */
 const boxOfIm = im => { if (!im) return null; const u = im.getAttribute && im.getAttribute('src'), b = u && A.boxOf && A.boxOf(u); if (b) return b; if (im._box !== undefined) return im._box;
+  if (Q.spriteBox && im.getAttribute && im.complete) { const r = Q.spriteBox(im); if (r) return (im._box = r); } /* js/real_scale.js: in logical pixels for fine drawings */
   const c = document.createElement('canvas'); c.width = im.naturalWidth || 32; c.height = im.naturalHeight || 32; c.getContext('2d').drawImage(im, 0, 0); return (im._box = A.boxOfCanvas ? A.boxOfCanvas(c) : null); };
 const fitBeast = (id, im, k, maxH, maxW) => { const b = boxOfIm(im); if (!b || !Q.realScale) return null;
   const r = Q.realScale({ kind: 'beast', id, drawn: b.h, drawnW: b.w, heroK: HERO_K * k, maxPx: maxH * k, maxW: maxW * k }); return { s: r.s, b, r }; };
@@ -334,7 +336,7 @@ const fitBeast = (id, im, k, maxH, maxW) => { const b = boxOfIm(im); if (!b || !
 const petRect = () => { if (!pl.id || !pl.im || !st.place) return null; const k = st.place.k, f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (!f) return null;
   const w = f.b.w * f.s / k, h = f.b.h * f.s / k; return { x: Math.round(RUG.cx - w / 2), y: Math.round(RUG.ground - h), w: Math.max(6, Math.round(w)), h: Math.max(6, Math.round(h)) }; };
 /* a drawing at scale s (page px) with the middle of its feet at room point (cx, ground) */
-const drawAt = (x, im, b, s, k, cx, ground) => { x.imageSmoothingEnabled = false; x.drawImage(im, Math.round(cx * k - (b.x0 + b.w / 2) * s), Math.round((ground + OY) * k - (b.y1 + 1) * s), (im.naturalWidth || 32) * s, (im.naturalHeight || 32) * s); };
+const drawAt = (x, im, b, s, k, cx, ground) => { x.imageSmoothingEnabled = false; x.drawImage(im, Math.round(cx * k - (b.x0 + b.w / 2) * s), Math.round((ground + OY) * k - (b.y1 + 1) * s), ...((n => [(n[0] || 32) * s, (n[1] || 32) * s])(A.natOf ? A.natOf(im) : [im.naturalWidth, im.naturalHeight]))); }; /* the logical size: a fine drawing lands on the same box */
 const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const k = Math.max(1, Math.round(cv.width / RW)), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
   /* the beasts in their baskets, then each basket's front rim over its sleeper */
   for (const { e, im } of pl.beds || []) { const base = e.y + 26, f = im && fitBeast(e.id, im, k, 24, 28); if (f) drawAt(x, im, f.b, f.s, k, e.x + 15, base - 2);

@@ -170,7 +170,7 @@ const rove = list => { let first = true; for (const b of list) { const on = b.st
 document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('.lw-poke[data-group]'); if (!b || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
   const list = [...b.parentElement.querySelectorAll(`.lw-poke[data-group="${b.dataset.group}"]`)].filter(x => x.style.display !== 'none'); const i = list.indexOf(b); if (i < 0) return;
   const n = list[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; e.preventDefault(); for (const x of list) x.tabIndex = x === n ? 0 : -1; n.focus({ preventScroll: true }); });
-const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const W = img.naturalWidth, H2 = img.naturalHeight; if (!W || !H2) return;
+const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const A = Q.pixelArt, [W, H2] = A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; if (!W || !H2) return; /* the logical size: a fine town keeps its 640 x 360 coordinates */
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H2; cv.className = 'lw-poke-layer'; cv.setAttribute('aria-hidden', 'true'); img.after(cv);
   const town = img.dataset.town, kind = bellKind(town), label = (P.BELLS[kind] || P.BELLS.church).label;
   const TL = { img, cv, x: cv.getContext('2d'), W, H: H2, town, kind, bellAt: -1e9, bellStill: false, feathers: [], walkers: new Map(), animals: new Map(), key: '' };

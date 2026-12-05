@@ -55,7 +55,7 @@ function fineSpr(w, h, k) {
   return s;
 }
 /* run a sprite maker with every canvas drawn at k times the detail; returns the fine canvas */
-const atScale = (k, make) => { const was = SCALE; SCALE = k; try { const s = make(); return s ? (s.big || s) : null; } finally { SCALE = was; } };
+const atScale = (k, make) => { const was = SCALE; SCALE = was * k; /* nested calls multiply (fine detail: a 2x boss drawing inside a fine stage) */ try { const s = make(); return s ? (s.big || s) : null; } finally { SCALE = was; } };
 function rawSpr(w, h) {
   const px = new Array(w * h).fill(null); /* {r: ramp, fix: colour|null, lv: light step from a sphere|undefined} */
   const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h) ? px[y * w + x] : null;
@@ -102,9 +102,9 @@ function rawSpr(w, h) {
       if (o.outline !== false) {
         const res = out.slice();
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-          if (out[y * w + x]) continue;
-          const n = [[0, 1], [1, 0], [0, -1], [-1, 0]].map(([a, b]) => at(x + a, y + b)).filter(Boolean);
-          if (n.length) res[y * w + x] = n[0].r.out;
+          if (out[y * w + x]) continue; /* first of below, right, above, left: no arrays per pixel (fine sprites have k x k as many) */
+          const n = (y + 1 < h && px[(y + 1) * w + x]) || (x + 1 < w && px[y * w + x + 1]) || (y > 0 && px[(y - 1) * w + x]) || (x > 0 && px[y * w + x - 1]);
+          if (n) res[y * w + x] = n.r.out;
         }
         return res;
       }
@@ -116,8 +116,15 @@ function rawSpr(w, h) {
 
 /* ---------- caching to images ---------- */
 const cache = new Map();
-const toCanvas = (s, o) => { const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'), cols = s.render(o);
-  for (let i = 0; i < cols.length; i++) if (cols[i]) { x.fillStyle = cols[i]; x.fillRect(i % s.w, (i / s.w) | 0, 1, 1); } return c; };
+/* colours to bytes once; anything that is not #rgb(a) hex falls back to the canvas painting that one pixel */
+const rgbaOf = new Map(); const bytesOfCol = col => { let v = rgbaOf.get(col); if (v !== undefined) return v; v = null;
+  if (col[0] === '#') { const h = col.slice(1), f = h.length <= 4 ? [...h].map(ch => ch + ch).join('') : h; if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(f)) v = [0, 2, 4, 6].map(i => i < f.length ? parseInt(f.slice(i, i + 2), 16) : 255); }
+  rgbaOf.set(col, v); return v; };
+/* one putImageData for the whole sprite (a fine drawing has k x k times the pixels; filling them one by one stalled the fight's first swing) */
+const toCanvas = (s, o) => { if (s && s.big) s = s.big; const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'), cols = s.render(o);
+  const img = x.createImageData(s.w, s.h), d = img.data, odd = [];
+  for (let i = 0; i < cols.length; i++) { const col = cols[i]; if (!col) continue; const v = bytesOfCol(col); if (!v) { odd.push(i); continue; } const j = i * 4; d[j] = v[0]; d[j + 1] = v[1]; d[j + 2] = v[2]; d[j + 3] = v[3]; }
+  x.putImageData(img, 0, 0); for (const i of odd) { x.fillStyle = cols[i]; x.fillRect(i % s.w, (i / s.w) | 0, 1, 1); } return c; };
 /* Higher pixel count, same design (Nov 2026): small sprites (up to 64 px) are drawn, then doubled twice with Scale2x
    (EPX), a pixel-art upscaler that keeps every colour and shape but smooths stair-step edges and diagonals into 4x
    the pixels. Layout keeps the original (logical) size: logicalOf(url) tells the snapper what it was. */
@@ -152,10 +159,50 @@ const boxOfCanvas = c => { try { const w = c.width, h = c.height, d = c.getConte
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
   return x1 < 0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, cw: w, ch: h }; } catch (e) { return null; } };
 const url = (key, make, o) => { if (cache.has(key)) return cache.get(key); const s = make(); let u = null; if (s) { const c = toCanvas(s, o), up = hires(c); u = up.toDataURL(); if (up !== c) logical.set(u, [c.width, c.height]); if (c.width <= 64 && c.height >= 20 && c.height <= 64 && !boxes.has(u)) boxes.set(u, c); } cache.set(key, u); return u; };
-const boxOf = u => { let b = boxes.get(u); if (b && b.getContext) { b = boxOfCanvas(b); boxes.set(u, b); } return b || null; }; /* read on first ask, never while drawing */
+const boxOf = u => { let b = boxes.get(u);
+  if (b && b.fc) { const r = boxOfCanvas(b.fc), k = b.k; /* a fine drawing's box in logical pixels: the blocks it touches */
+    b = r && { x0: Math.floor(r.x0 / k), y0: Math.floor(r.y0 / k), x1: Math.floor(r.x1 / k), y1: Math.floor(r.y1 / k), cw: r.cw / k, ch: r.ch / k }; if (b) { b.w = b.x1 - b.x0 + 1; b.h = b.y1 - b.y0 + 1; } boxes.set(u, b); }
+  else if (b && b.getContext) { b = boxOfCanvas(b); boxes.set(u, b); } return b || null; }; /* read on first ask, never while drawing */
 /* an <img> at a whole-number scale; size is the target box, the sprite is scaled by the largest integer that fits */
 const img = (u, w, h, box, cls = '', alt = '') => { const k = Math.max(1, Math.floor(Math.min(box / w, box / h))); return `<img class="pxa ${cls}" src="${u}" width="${w * k}" height="${h * k}" alt="${alt.replace(/"/g, '&quot;')}" draggable="false">`; };
 const logicalOf = u => logical.get(u) || null;
+const setLogical = (u, w, h) => { if (u) logical.set(u, [w, h]); return u; };
+/* a picture element's natural size in art pixels: its registered logical size, else what the browser reports */
+const natOf = el => { if (!el) return [0, 0]; const src = el.currentSrc || el.src || (el.getAttribute && el.getAttribute('src')); const lg = src && logical.get(src); return lg ? [lg[0], lg[1]] : [el.naturalWidth || el.width || 0, el.naturalHeight || el.height || 0]; };
+/* ---------- one pixel size (owner, 5 Dec 2026: every sprite and scene in the fine look of the 64 x 64 items) ----------
+   A picture is drawn at the detail of the scale it is shown at: its builder runs through atScale(k), so one art pixel is
+   one design px everywhere. fineK(k) is the detail to draw at; fineUrl registers the drawing's logical size so the
+   whole-number snapper and every layout keep the old box (natOf/logicalOf is the one source of a picture's natural
+   size); fineCanvas gives a scene painter a k-times canvas with its context scaled. On by default;
+   localStorage['idlewick.fine'] = '0' is a debug off-switch for comparing with the old chunky pixels. */
+const FINE = (() => { try { return !(typeof localStorage !== 'undefined' && localStorage.getItem('idlewick.fine') === '0'); } catch (e) { return true; } })();
+const fineK = k => (FINE && k > 1 ? Math.round(k) : 1);
+const fineUrl = (key, k, make, o) => { k = fineK(k); if (k === 1) return url(key, make, o);
+  const fk = 'fine' + k + ':' + key; if (cache.has(fk)) return cache.get(fk);
+  const was = SCALE; SCALE = was * k; let s; try { s = make(); } finally { SCALE = was; }
+  let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL(); const lw = s.big ? s.w : Math.round(c.width / k), lh = s.big ? s.h : Math.round(c.height / k); logical.set(u, [lw, lh]);
+    if (lw <= 64 && lh >= 20 && lh <= 64 && !boxes.has(u)) boxes.set(u, { fc: c, k }); }
+  cache.set(fk, u); return u; };
+/* a least-recently-used cache of drawn canvases, held to a budget in bytes (fine drawings are k x k times bigger):
+   get() refreshes an entry, set() evicts the oldest until the budget holds. bytesOf counts canvases at 4 bytes a pixel. */
+const bytesOf = v => { if (!v) return 0; if (v.getContext && v.width) return v.width * v.height * 4; let n = 0; for (const k in v) { const q = v[k]; if (q && q.getContext && q.width) n += q.width * q.height * 4; } return n || 64; };
+const lru = (budget, cap = Infinity) => { const m = new Map(); let bytes = 0; return {
+  get(k) { const e = m.get(k); if (!e) return undefined; m.delete(k); m.set(k, e); return e.v; },
+  has: k => m.has(k),
+  set(k, v) { const old = m.get(k); if (old) { bytes -= old.b; m.delete(k); } const b = bytesOf(v); m.set(k, { v, b }); bytes += b;
+    while ((bytes > budget || m.size > cap) && m.size > 1) { const [ok, oe] = m.entries().next().value; m.delete(ok); bytes -= oe.b; } return v; },
+  delete(k) { const e = m.get(k); if (e) { bytes -= e.b; m.delete(k); } }, clear() { m.clear(); bytes = 0; },
+  keys: () => m.keys(), get size() { return m.size; }, get bytes() { return bytes; } }; };
+/* what fine drawing cost (what, key, k, ms, fineness): the last 300, for the debug probes and docs/fine-detail figures */
+const PROBE = (() => { try { return localStorage.getItem('idlewick.fineProbe') === '1'; } catch (e) { return false; } })();
+const fineLog = [], fineNote = (o, c) => { if (PROBE && c && o.k > 1) o.fine = +fineness(c, o.k).toFixed(3); fineLog.push(o); if (fineLog.length > 300) fineLog.shift(); }; /* fineness reads every pixel: only under idlewick.fineProbe */
+const fineCanvas = (w, h, k) => { k = Math.max(1, k | 0); const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (k > 1) x.scale(k, k); c.fineK = k; return c; };
+/* how much of a fine canvas is finer than its k x k blocks: 0 = every block one colour (still chunky), 1 = all detail */
+const fineness = (c, k) => { if (!c || k < 2) return 0; const w = c.width, h = c.height, d = new Uint32Array(c.getContext('2d').getImageData(0, 0, w, h).data.buffer); let blocks = 0, mixed = 0;
+  for (let by = 0; by + k <= h; by += k) for (let bx = 0; bx + k <= w; bx += k) { const v = d[by * w + bx]; let any = (v >>> 24) > 0, diff = false;
+    for (let j = 0; j < k && !diff; j++) for (let i = 0; i < k; i++) { const q = d[(by + j) * w + bx + i]; if (q >>> 24) any = true; if (q !== v) { diff = true; break; } }
+    if (any) { blocks++; if (diff) mixed++; } }
+  return blocks ? mixed / blocks : 0; };
 
 /* ---------- shared palette: every sprite draws from these ramps ---------- */
 const R = {
@@ -538,9 +585,10 @@ const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, plat
 DQ.pixelArt = {
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
   EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
+  FINE, fineK, fineUrl, fineCanvas, fineness, setLogical, natOf, lru, fineLog, fineNote, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE,
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
-  heroSideUrl: (o) => url('heroside:' + JSON.stringify(o), () => heroSide(o)),
+  heroSideUrl: (o) => fineUrl('heroside:' + JSON.stringify(o), 3, () => heroSide(o)), /* shown at 3x in work scenes */
   sceneUrl: () => { const k = 'scene:willowbrook'; if (!cache.has(k)) cache.set(k, composeScene().toDataURL()); return cache.get(k); }
 };
 })();

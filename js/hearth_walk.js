@@ -50,14 +50,16 @@ const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hero at twice the detail (js/pixel_hero_fine.js; owner, 29 Nov 2026: the hero at the creatures' pixel size), so a
    hero three times the room's scale is drawn in pixels half that size: front, standing side-on, and the four-step walk */
-const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr)) || null;
-const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {});
+let FD = 1; /* fine detail: the detail the hero layer is drawn at (its page px per fine px; 1 while off) */
+const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr, FD)) || null;
+const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {}) + '|' + FD;
   if (urls.key !== key) urls = { key, front: fine(look, 'front'), side: fine(look, 'side'), walk: [0, 1, 2, 3].map(i => fine(look, 'walk', i)) }; return urls; };
 Q.HEARTH_HERO_FINE = 2; /* the fine drawing has twice the small hero's pixels each way */
 const frame = () => { const H = document.querySelector('.home-scene .hearth'), place = Q.hearthPlaceNow && Q.hearthPlaceNow();
   if (!H || !place || document.hidden) { if (layer && !layer.isConnected) layer = null; on = false; return false; }
   const still = !active(); /* under Reduce effects the hero stands by the fire, drawn once, and the clock lets go */
   if (!layer || !layer.isConnected) { layer = H.querySelector('img.hearth-hero'); if (!layer) { layer = document.createElement('img'); layer.className = 'hearth-hero'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.draggable = false; H.appendChild(layer); t0 = performance.now() / 1000; } }
+  { const fd = (Q.pixelArt && Q.pixelArt.fineK) ? Q.pixelArt.fineK(Math.max(1, Math.round(Q.HEARTH_ROOM.heroK * place.k / Q.HEARTH_HERO_FINE))) : 1; if (fd !== FD) FD = fd; }
   const K = Q.HEARTH_ROOM, k = place.k, p = still ? { ...STOPS.home, walking: false, frame: 0, stop: 'home' } : poseAt(seed, performance.now() / 1000 - t0), A = art();
   const life = still ? { expr: null, rise: 0 } : lifeAt(seed, performance.now() / 1000 - t0, p), look = Q.S && Q.S.look;
   const src = p.walking ? A.walk[p.frame] : life.expr ? fine(look, p.face === 'front' ? 'front' : 'side', 0, life.expr) : p.face === 'front' ? A.front : (A.side || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;

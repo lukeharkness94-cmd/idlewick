@@ -29,10 +29,15 @@
   };
 
   const paint = key => {
-    const r = R[key] || R.hills, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d'); let s = [...key].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 2147483647 || 7;
+    /* fine detail: painted at the 4x it is shown at; rects keep their logical coordinates but are rounded on the fine
+       grid, so only geometry that was already fractional (slopes, curves, arcs) gains detail */
+    const K = DQ.pixelArt && DQ.pixelArt.fineK ? DQ.pixelArt.fineK(4) : 1, t0 = performance.now();
+    const r = R[key] || R.hills, c = document.createElement('canvas'); c.width = W * K; c.height = H * K;
+    const g = c.getContext('2d'); if (K > 1) { g.imageSmoothingEnabled = false; g.scale(K, K); } let s = [...key].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 2147483647 || 7;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+    const rd = K > 1 ? v => Math.round(v * K) / K : Math.round, one = 1 / K;
+    const px = K > 1 ? (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(rd(x), rd(y), Math.max(one, rd(w)), Math.max(one, rd(h))); }
+      : (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
     const sky = g.createLinearGradient(0, 0, 0, H); r.sky.forEach((col, i) => sky.addColorStop(i / (r.sky.length - 1), col)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
     if (r.stars) for (let i = 0; i < r.stars; i++) { const b = rnd(); px(rnd() * W, rnd() * H * .55, 1, 1, b > .9 ? '#f3e6b0' : b > .6 ? '#9fb0d0' : '#5a6a8a'); }
     if (r.moon) { const [mx, my] = r.moon; for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) { if (x * x + y * y <= 81) px(mx + x, my + y, 1, 1, '#e9dfb8'); if ((x - 4) ** 2 + (y + 2) ** 2 <= 64) px(mx + x, my + y, 1, 1, r.sky[0]); } }
@@ -69,7 +74,8 @@
     if (r.dots) { const [n, cols, y0, y1] = r.dots; for (let i = 0; i < n; i++) px(rnd() * W, y0 + rnd() * (y1 - y0), 1, 1, cols[i % cols.length]); }
     if(r.detail)r.detail({px,pine,rnd,W,H,g});
     DQ.pixelArt?.dusk?.(c);
-    return c.toDataURL();
+    const u = c.toDataURL(); if (K > 1) { const A = DQ.pixelArt; A.fineNote({ what: 'fight-bg', key, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
+    return u;
   };
   const cache = {};
   const urlOf = key => cache[key] || (cache[key] = paint(key));

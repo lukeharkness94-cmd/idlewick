@@ -60,13 +60,16 @@ Q.sceneUrl = id => { const ids = Object.keys(D.PROJECTS || {}).filter(k => D.PRO
   const S = Q.S || {}, un = S.unlocked || {}, extras = { crews: ids.filter(k => S.projectLabour?.[k] && !S.projects[k]), boats: id === 'saltmere' ? (D.BOATS || []).filter(([b]) => Q.have && Q.have(b) > 0).map(r => r[2]) : [],
     traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming, signs: Q.signsShown ? Q.signsShown(id) : {} };
   const key = id + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',');
-  if (!scenes[key]) { const c = A.sceneFor(id, stages, extras); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); } return scenes[key]; };
+  if (!scenes[key]) { const c = A.sceneFor(id, stages, extras); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); if (c.lw && A.setLogical) A.setLogical(scenes[key], c.lw, c.lh); } return scenes[key]; }; /* a fine town keeps its 640 x 360 logical size */
 /* the part of town where a skill happens, at the hero's scale (towns.js districtFor) */
 const districts = {};
 Q.districtUrl = (town, kind, key, choice) => { if (!A.districtFor) return Q.sceneUrl(town);
   const o = kind === 'sail' ? { island: choice && !choice.locked && !choice.blackout ? choice.id : null, tier: Q.boatTier ? Q.boatTier() : 0 } : {};
   const k = [town, kind, key, o.island || '', o.tier || ''].join('|');
-  if (!districts[k]) { const c = A.dusk ? A.dusk(A.districtFor(town, kind, key, o)) : A.districtFor(town, kind, key, o); districts[k] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); } return districts[k]; };
+  if (!districts[k]) { const fk = A.fineK ? A.fineK(3) : 1, t0 = performance.now(); /* fine detail: the district at its 3x display scale */
+    const raw = fk > 1 ? A.atScale(fk, () => { const c = A.districtFor(town, kind, key, o); return { big: c }; }) : A.districtFor(town, kind, key, o);
+    const c = A.dusk ? A.dusk(raw) : raw; districts[k] = (fk === 1 && A.scale2x ? A.scale2x(c) : c).toDataURL(); if (fk > 1 && A.setLogical) A.setLogical(districts[k], Math.round(c.width / fk), Math.round(c.height / fk));
+    A.fineNote({ what: 'district', key: k, k: fk, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); } return districts[k]; };
 /* town scenes are not snapped to whole multiples (they would drop to 1x on most screens): the 640 x 360 drawing is
    doubled with Scale2x and fills its panel */
 UI.scene = (id, cls = '') => `<img class="scene pxscene ${cls}" data-town="${id}" src="${Q.sceneUrl(id)}" alt="" draggable="false">`;
@@ -94,17 +97,17 @@ const sideUrl = (look, extra = {}) => { const o = heroOpts(look, { shield: null,
 Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
 /* the hero at twice the detail (js/pixel_hero_fine.js), where the hero is shown large beside creatures (the house):
    view 'front', 'side' (standing, facing right) or 'walk' with frame 0-3 */
-Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
-  if (view === 'front') return A.heroFineUrl(o);
+Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null, detail = 1) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
+  if (view === 'front') return A.heroFineUrl(o, detail);
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
-  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k); };
+  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k, detail); };
 /* Keep the side-on combat hero on a 64 × 64 source, with the 48 px body centred for the arm rig. */
-Q.heroBattleUrl = (look, walk = -1, blink = false) => {
+Q.heroBattleUrl = (look, walk = -1, blink = false, detail = 1) => { /* detail: fine detail, drawn at that many times the fine hero's detail */
   const o = heroOpts(look);
   const body = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, noArm: true };
   if (walk >= 0) body.walk = walk;
   if (blink) body.expr = 'blink';
-  return A.url('battle-hero:' + JSON.stringify(body), () => A.Spr(64, 64).stamp(A.heroSideFine(body), 8, 0));
+  return (detail > 1 && A.fineUrl ? A.fineUrl : (k, d, f) => A.url(k, f))('battle-hero:' + JSON.stringify(body), detail, () => A.Spr(64, 64).stamp(A.heroSideFine(body), 8, 0));
 };
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);

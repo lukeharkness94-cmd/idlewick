@@ -20,41 +20,50 @@ const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).to
 const mix = (a, b, k) => { const p = hex(a), q = hex(b); return toHex(p.map((v, i) => v + (q[i] - v) * k)); };
 const ramp = (base, o = {}) => { const cool = o.cool || '#1a1838', warm = o.warm || '#fff2c8'; return [mix(base, cool, .72), mix(base, cool, .34), base, mix(base, warm, .28), mix(base, warm, .56)]; };
 const fixed = c => [c, c, c, c, c];
+/* Fine detail (A.FINE, js/pixelart.js): while sceneFor draws a town at TK times the detail, every Spr keeps its
+   logical size (lw x lh, the coordinates every caller uses) and rasterises ellipses, polygons, rect bevels, edge light
+   and the outline on the fine grid; set/dot/clear from callers fill TK x TK blocks (those stay chunky). TK = 1 is the
+   original engine, pixel for pixel. */
+let TK = 1;
 class Spr {
-  constructor(w, h) { this.w = w; this.h = h; this.m = new Int16Array(w * h).fill(-1); this.l = new Float32Array(w * h); this.mats = []; }
+  constructor(w, h) { const K = this.K = TK; this.lw = w; this.lh = h; this.w = w * K; this.h = h * K; this.m = new Int16Array(this.w * this.h).fill(-1); this.l = new Float32Array(this.w * this.h); this.mats = []; }
   mat(base, o) { const r = Array.isArray(base) ? base : ramp(base, o); this.mats.push(r); return this.mats.length - 1; }
-  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; this.m[y * this.w + x] = m; this.l[y * this.w + x] = l; }
-  get(x, y) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return -1; return this.m[y * this.w + x]; }
-  lv(x, y) { return this.l[y * this.w + x]; }
-  clear(x, y) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.m[y * this.w + x] = -1; }
+  sf(X, Y, m, l) { if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) return; this.m[Y * this.w + X] = m; this.l[Y * this.w + X] = l; }
+  gf(X, Y) { if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) return -1; return this.m[Y * this.w + X]; }
+  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); const K = this.K; if (K === 1) { this.sf(x, y, m, l); return; } for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) this.sf(x * K + i, y * K + j, m, l); }
+  get(x, y) { const K = this.K; if (x < 0 || y < 0 || x >= this.lw || y >= this.lh) return -1; return this.m[(y * K | 0) * this.w + (x * K | 0)]; }
+  lv(x, y) { const K = this.K; return this.l[(y * K | 0) * this.w + (x * K | 0)]; }
+  clear(x, y) { x = Math.round(x); y = Math.round(y); const K = this.K; if (x >= 0 && y >= 0 && x < this.lw && y < this.lh) for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) this.m[(y * K + j) * this.w + x * K + i] = -1; }
   /* a lit ellipse: light from the top left, a soft terminator, a highlight near the top left */
-  ell(cx, cy, rx, ry, m, o = {}) { const L = o.light || [-.55, -.7]; for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-    const nx = (x + .5 - cx) / rx, ny = (y + .5 - cy) / ry, d = nx * nx + ny * ny; if (d > 1) continue;
+  ell(cx, cy, rx, ry, m, o = {}) { const L = o.light || [-.55, -.7], K = this.K; for (let Y = Math.floor((cy - ry) * K); Y <= Math.ceil((cy + ry) * K); Y++) for (let X = Math.floor((cx - rx) * K); X <= Math.ceil((cx + rx) * K); X++) {
+    const nx = ((X + .5) / K - (K > 1 ? cx + .5 : cx)) / rx, ny = ((Y + .5) / K - (K > 1 ? cy + .5 : cy)) / ry, d = nx * nx + ny * ny; if (d > 1) continue;
     const nz = Math.sqrt(Math.max(0, 1 - d)), dot = -(nx * L[0] + ny * L[1]) * .8 + nz * .45;
-    this.set(x, y, m, o.flat != null ? o.flat : dot > .78 ? 4 : dot > .42 ? 3 : dot > .02 ? 2 : 1); } return this; }
-  rect(x, y, w, h, m, o = {}) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.set(x + i, y + j, m, lv); } return this; }
-  poly(pts, m, o = {}) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
-      if (inside) this.set(x, y, m, o.flat != null ? o.flat : 2); } return this; }
-  line(x0, y0, x1, y1, m, lv = 2) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); return this; }
+    this.sf(X, Y, m, o.flat != null ? o.flat : dot > .78 ? 4 : dot > .42 ? 3 : dot > .02 ? 2 : 1); } return this; }
+  rect(x, y, w, h, m, o = {}) { const K = this.K; x = Math.round(x) * K; y = Math.round(y) * K; w *= K; h *= K; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.sf(x + i, y + j, m, lv); } return this; }
+  poly(pts, m, o = {}) { const K = this.K, P = pts.map(([a, b]) => [a * K, b * K]), xs = P.map(p => p[0]), ys = P.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
+      if (inside) this.sf(x, y, m, o.flat != null ? o.flat : 2); } return this; }
+  line(x0, y0, x1, y1, m, lv = 2) { const K = this.K; if (K === 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); return this; }
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) this.sf(X + q, Y + j, m, lv); } return this; }
   dot(x, y, m, lv = 2) { this.set(x, y, m, lv); return this; }
   /* edge light for flat shapes: lit where open to the top left, shaded where open to the bottom right */
-  edges(m) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.get(x, y) !== m) continue; const i = y * this.w + x;
-    if (this.get(x, y - 1) !== m || this.get(x - 1, y) !== m) this.l[i] = Math.max(this.l[i], 3); if (this.get(x, y + 1) !== m || this.get(x + 1, y) !== m) this.l[i] = Math.min(this.l[i], 1); } return this; }
+  edges(m) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.gf(x, y) !== m) continue; const i = y * this.w + x;
+    if (this.gf(x, y - 1) !== m || this.gf(x - 1, y) !== m) this.l[i] = Math.max(this.l[i], 3); if (this.gf(x, y + 1) !== m || this.gf(x + 1, y) !== m) this.l[i] = Math.min(this.l[i], 1); } return this; }
   /* the selective outline: every empty pixel touching a shape takes the darkest colour of what it touches */
-  outline() { const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.get(x, y) >= 0) continue; for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const v = this.get(x + a, y + b); if (v >= 0) { add.push([x, y, v]); break; } } }
+  outline() { const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.gf(x, y) >= 0) continue; for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const v = this.gf(x + a, y + b); if (v >= 0) { add.push([x, y, v]); break; } } }
     for (const [x, y, m] of add) { this.m[y * this.w + x] = m; this.l[y * this.w + x] = 0; } return this; }
   col(i) { const m = this.m[i]; return m < 0 ? null : this.mats[m][Math.max(0, Math.min(4, Math.round(this.l[i])))]; }
   /* colours for A.url / A.toCanvas (pixelart.js), already outlined */
   render() { const out = new Array(this.w * this.h); for (let i = 0; i < out.length; i++) out[i] = this.col(i); return out; }
-  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; const x = c.getContext('2d'), d = x.createImageData(this.w, this.h), rgb = this.mats.map(r => r.map(hex));
+  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.lw = this.lw; c.lh = this.lh; c.fineK = this.K; const x = c.getContext('2d'), d = x.createImageData(this.w, this.h), rgb = this.mats.map(r => r.map(hex));
     for (let i = 0; i < this.w * this.h; i++) { const m = this.m[i]; if (m < 0) continue; const p = rgb[m][Math.max(0, Math.min(4, Math.round(this.l[i])))]; d.data[i * 4] = p[0]; d.data[i * 4 + 1] = p[1]; d.data[i * 4 + 2] = p[2]; d.data[i * 4 + 3] = 255; }
     x.putImageData(d, 0, 0); return c; }
 }
+const LW = c => c.lw || c.width, LH = c => c.lh || c.height; /* a canvas's logical size (fine detail) */
 const seeded = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
 const hash2 = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h ^= h >>> 13; return (h >>> 0) % 1000 / 1000; };
 const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
-const cache = new Map(), memo = (k, make) => { if (!cache.has(k)) cache.set(k, make()); return cache.get(k); };
+const cache = new Map(), memo = (k, make) => { k = TK > 1 ? k + '@' + TK : k; if (!cache.has(k)) cache.set(k, make()); return cache.get(k); };
 
 /* ---------------- palettes: warm lights, cool shadows, dusk by default ---------------- */
 const GLASS = ['#6a3c16', '#d08a2c', '#f2b650', '#fcd77e', '#fff2c0'], DARK_GLASS = ['#0c0e16', '#161a26', '#20283a', '#3a4a64', '#5a6c88'];
@@ -222,7 +231,7 @@ const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir
   if (lk.glow) s.dot(dir < 0 ? 3 : 7, 5, s.mat(fixed(lk.glow)));
   return s.canvas(); });
 /* draw a figure with its feet on row Y, centred on X + 2.5 (the walkers' own coordinates) */
-const drawFolk = (ctx, X, Y, lk, frame = 0, dir = 0) => ctx.drawImage(folkSpr(lk, frame, dir), Math.round(X) - 3, Math.round(Y) - 14);
+const drawFolk = (ctx, X, Y, lk, frame = 0, dir = 0) => { const f = folkSpr(lk, frame, dir); ctx.drawImage(f, Math.round(X) - 3, Math.round(Y) - 14, LW(f), LH(f)); };
 A.townFolk = drawFolk; A.townFolkLook = folkLook; A.TOWN_SKIN = SKIN;
 
 /* ---------------- boats moored at Saltmere, seen from above at a slant, sized by tier ---------------- */
@@ -360,10 +369,12 @@ const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(
   return sites.map((id, i) => { const p = PREF[D.PROJECTS[id].art || id] || PREF[id]; const [X, Y] = p || SLOTS[k++ % SLOTS.length]; return { id, i, X, Y }; }).sort((a, b) => a.Y - b.Y); };
 
 let META = null;
-function sceneFor(town, stages = {}, extras = {}) {
-  const T = TD[town] || TD.willowbrook, rnd = seeded('td:' + town), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d'), f = (col, a, b, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
-  const blit = (cv, X, Y) => x.drawImage(cv, Math.round(X), Math.round(Y));
+function sceneFor(town, stages = {}, extras = {}) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(2) : 1; /* fine detail: about 2x on Home and Village */
+  try { const c = sceneAt(town, stages, extras); if (TK > 1) A.fineNote({ what: 'town', key: town, k: TK, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); return c; } finally { TK = was; } }
+function sceneAt(town, stages, extras) {
+  const T = TD[town] || TD.willowbrook, rnd = seeded('td:' + town), c = document.createElement('canvas'); c.width = W * TK; c.height = H * TK; c.lw = W; c.lh = H; c.fineK = TK;
+  const x = c.getContext('2d'); if (TK > 1) { x.imageSmoothingEnabled = false; x.scale(TK, TK); } const f = (col, a, b, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
+  const blit = (cv, X, Y) => x.drawImage(cv, Math.round(X), Math.round(Y), LW(cv), LH(cv));
   const shadow = (sx, sy, rx, ry, a = .4) => { x.fillStyle = `rgba(6,8,14,${a})`; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (w > 0) x.fillRect(Math.round(sx - w), Math.round(sy + j), w * 2, 1); } };
   const glowPool = (gx, gy, r, col, a = .05) => { const [R, G, B] = hex(col); for (let k = r; k > 3; k -= 4) { x.fillStyle = `rgba(${R},${G},${B},${a})`; x.beginPath(); x.ellipse(gx, gy, k, k * .62, 0, 0, 7); x.fill(); } };
   META = { town, W, H, windows: [], chimneys: [], lamps: [], homes: [], ponds: [], water: [], yards: [], pens: [], lava: [], sea: null, sky: 0, style: { snow: !!T.snow, sea: T.front === 'harbour', swamp: !!T.fen, lava: !!T.ash, stars: !!T.haunted, fields: T.back === 'fields', clouds: T.front === 'clouds' }, topdown: true };
@@ -514,10 +525,10 @@ function sceneFor(town, stages = {}, extras = {}) {
   const tryPlace = (w, h, base, fn, n = 1) => { for (let t = 0; t < n; t++) { const tx = rnd() * (W - w), tb = base(); const r = [tx, tb - h * .45, w, h * .45]; if (free(r)) { blocks.push(r); put(tb, () => fn(tx, tb)); return true; } } return false; };
   const treeKind = T.tree, nTrees = { oak: 26, pine: 30, windpine: 18, palm: 12, fen: 24, charred: 12, dead: 20 }[treeKind] || 20;
   for (let i = 0; i < nTrees; i++) { const sz = Math.floor(rnd() * 3), tc = treeArt(treeKind, sz, i % 3 ? T.leaf : mix(T.leaf, '#1a1838', .15));
-    tryPlace(tc.width, tc.height, () => 90 + rnd() * 236, (tx, tb) => { shadow(tx + tc.width / 2 + 3, tb - 1, tc.width * .4, 3); blit(tc, tx, tb - tc.height + 2); }, 6); }
+    tryPlace(LW(tc), LH(tc), () => 90 + rnd() * 236, (tx, tb) => { shadow(tx + LW(tc) / 2 + 3, tb - 1, LW(tc) * .4, 3); blit(tc, tx, tb - LH(tc) + 2); }, 6); }
   /* the edges of the picture: big trees framing it (nearer, so larger) */
-  if (fr !== 'harbour' && fr !== 'clouds') for (const [tx, tb] of [[-8, 362], [W - 34, 364], [-6, 120], [W - 30, 124]]) { const tc = treeArt(treeKind, 2, mix(T.leaf, '#1a1838', .2)); put(tb, () => blit(tc, tx, tb - tc.height)); }
-  for (let i = 0; i < 26; i++) { const v = T.flowers ? i % 3 : 0, bc = T.ash ? rockArt('#3e3032', i % 2) : bushArt(T.fen ? '#34502e' : T.haunted ? '#3a3048' : T.snow ? '#3a5a50' : mix(T.leaf, '#1a1838', .1), v); tryPlace(bc.width, bc.height, () => 100 + rnd() * 220, (tx, tb) => blit(bc, tx, tb - bc.height), 4); }
+  if (fr !== 'harbour' && fr !== 'clouds') for (const [tx, tb] of [[-8, 362], [W - 34, 364], [-6, 120], [W - 30, 124]]) { const tc = treeArt(treeKind, 2, mix(T.leaf, '#1a1838', .2)); put(tb, () => blit(tc, tx, tb - LH(tc))); }
+  for (let i = 0; i < 26; i++) { const v = T.flowers ? i % 3 : 0, bc = T.ash ? rockArt('#3e3032', i % 2) : bushArt(T.fen ? '#34502e' : T.haunted ? '#3a3048' : T.snow ? '#3a5a50' : mix(T.leaf, '#1a1838', .1), v); tryPlace(LW(bc), LH(bc), () => 100 + rnd() * 220, (tx, tb) => blit(bc, tx, tb - LH(bc)), 4); }
   if (!T.snow && !T.ash) for (let i = 0; i < 8; i++) tryPlace(9, 9, () => 110 + rnd() * 210, (tx, tb) => blit(shroomArt(), tx, tb - 9), 3);
   for (let i = 0; i < 6; i++) tryPlace(14, 11, () => 110 + rnd() * 210, (tx, tb) => blit(T.snow || T.ash || T.rocky ? rockArt(T.snow ? '#6a6e7a' : T.ash ? '#3e3032' : '#7a8290', i % 2) : stumpArt(), tx, tb - 11), 3);
   /* barrels and crates by the doors, a fence before some gardens */
@@ -525,7 +536,7 @@ function sceneFor(town, stages = {}, extras = {}) {
     else if (k % 3 === 1 && h.base !== 146 && !T.fen) put(h.base + 9, () => fenceH(f, h.hx - 2, h.hx + h.w + 2, h.base + 9, T.haunted ? '#3a3048' : '#5a4030')); });
   /* ---- 11 the things you own: boats, traps ---- */
   if (fr === 'harbour') { let bx = 18; const boats = (extras.boats || []).length ? extras.boats : [1];
-    for (const t of boats) { const b = (D.BOATS || []).find(r => r[2] === t), cv = boatArt(t, b && (extras.boats || []).length ? b[6] : '#7a5a3a'); const bX = bx, bY = 352 - cv.height + 3; put(352, () => { x.fillStyle = 'rgba(4,12,24,.4)'; x.fillRect(bX + 2, 352, cv.width - 6, 2); blit(cv, bX, bY); f('#c8b890', bX + 4, 318, 1, bY + cv.height - 318 - 8); }); bx += cv.width + 12; if (bx > 540) break; }
+    for (const t of boats) { const b = (D.BOATS || []).find(r => r[2] === t), cv = boatArt(t, b && (extras.boats || []).length ? b[6] : '#7a5a3a'); const bX = bx, bY = 352 - LH(cv) + 3; put(352, () => { x.fillStyle = 'rgba(4,12,24,.4)'; x.fillRect(bX + 2, 352, LW(cv) - 6, 2); blit(cv, bX, bY); f('#c8b890', bX + 4, 318, 1, bY + LH(cv) - 318 - 8); }); bx += LW(cv) + 12; if (bx > 540) break; }
     for (let i = 0; i < 5; i++) put(316, () => { const cx = 360 + i * 34; blit(i % 2 ? crateArt() : barrelArt(), cx, 302); }); }
   const trap = (tx, ty) => { f('#2a1c14', tx - 1, ty - 7, 11, 8); f('#8a6a42', tx, ty - 6, 9, 6); f('#a8845a', tx, ty - 6, 9, 1); f('#5a3e26', tx + 3, ty - 5, 1, 5); f('#5a3e26', tx + 6, ty - 5, 1, 5); f('#c8a070', tx + 9, ty - 11, 1, 8); f('#a8845a', tx + 9, ty - 11, 3, 1); f('#e0405a', tx + 10, ty - 1, 1, 1); };
   if (extras.traps) for (const [tx, ty] of fr === 'harbour' ? [[574, 314], [600, 314], [626, 314]].map(([a, b]) => [a - 40, b]) : [[200, 350], [330, 354], [456, 348]]) put(ty, () => trap(tx, ty));

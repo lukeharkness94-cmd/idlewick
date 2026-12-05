@@ -10,7 +10,7 @@ const P = A.BossPainter, { mat, tube, glint, dots, slab, eye, relight, swap, gra
 const pane = () => new P(64, 64);
 const fixed = (s, a) => s.mat(a);
 /* copy the left half onto the right, mirrored (before the outline) */
-const mirror = s => { for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) { const i = y * 64 + x, j = y * 64 + 63 - x; s.m[j] = s.m[i]; s.l[j] = s.l[i]; } };
+const mirror = s => { const W = s.W || s.w, H = s.H || s.h; for (let y = 0; y < H; y++) for (let x = 0; x < W / 2; x++) { const i = y * W + x, j = y * W + W - 1 - x; s.m[j] = s.m[i]; s.l[j] = s.l[i]; } }; /* on the fine grid */
 const fur = (s, m, k = 7) => grain(s, m, (x, y, l) => (l > 0 && ((x * 13 + y * 7 + (x * y) % 5) % k === 0) ? Math.max(1, l - 1) : null));
 const eyes2 = (s, x, y, col) => { s.fix(x, y, A.mix(col, '#ffffff', .55)); s.fix(x + 1, y, col); s.fix(x, y + 1, col); s.fix(x + 1, y + 1, A.mix(col, '#2a1010', .35)); };
 

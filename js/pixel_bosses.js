@@ -12,30 +12,52 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const mix = (a, b, k) => toHex(hex(a).map((v, i) => v + (hex(b)[i] - v) * k));
 const ramp = (base, o = {}) => { const cool = o.cool || '#1a1838', warm = o.warm || '#fff2c8'; return [mix(base, '#100c22', .74), mix(base, cool, .34), base, mix(base, warm, .28), mix(base, warm, .56)]; };
-/* a canvas of materials and light steps (0 outline, 1 shadow, 2 base, 3 light, 4 highlight) */
+/* a canvas of materials and light steps (0 outline, 1 shadow, 2 base, 3 light, 4 highlight).
+   Fine detail (owner, 5 Dec 2026; js/pixelart.js atScale): made inside atScale(k), the painter keeps its logical size
+   (w x h, the coordinates every drawing uses) and works on a grid K times finer (W x H). Ellipses, polygons, lines,
+   bevels, edge light and the outline are rasterised on the fine grid (one fine pixel of outline, as on the 64 x 64
+   items); set, dot and fix fill K x K blocks, so eyes and painted marks keep their designed size. Helpers that walk
+   the grid use s.K, s.W, s.H, s.gf (fine read) and s.at(X, Y) (a fine pixel's logical coordinates). K = 1 is the
+   original painter, pixel for pixel. The result's .big is the fine drawing (A.toCanvas draws it). */
 class P {
-  constructor(w, h) { this.w = w; this.h = h; this.m = new Array(w * h).fill(null); this.l = new Array(w * h).fill(2); this.mats = []; this.fixed = new Map(); }
+  constructor(w, h) { const K = this.K = Math.max(1, Math.round(A.scaleNow ? A.scaleNow() : 1)); this.w = w; this.h = h; this.W = w * K; this.H = h * K;
+    this.m = new Array(this.W * this.H).fill(null); this.l = new Array(this.W * this.H).fill(2); this.mats = []; this.fixed = new Map();
+    if (K > 1) { const self = this; this.big = { w: this.W, h: this.H, render: () => self.renderFine() }; } }
   mat(base, o) { this.mats.push(Array.isArray(base) ? base : ramp(base, o)); return this.mats.length - 1; }
-  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; this.m[i] = m; this.l[i] = l; this.fixed.delete(i); }
-  get(x, y) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null; return this.m[y * this.w + x]; }
-  fix(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); }
-  ell(cx, cy, rx, ry, m, o = {}) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-    const nx = (x + .5 - cx) / rx, ny = (y + .5 - cy) / ry, d = nx * nx + ny * ny; if (d > 1) continue; this.set(x, y, m, o.flat != null ? o.flat : A.sphere(nx, ny)); } }
-  rect(x, y, w, h, m, o = {}) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.set(x + i, y + j, m, lv); } }
-  poly(pts, m, o = {}) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
-      if (inside) this.set(x, y, m, o.flat != null ? o.flat : 2); } }
-  line(x0, y0, x1, y1, m, lv = 2) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); }
-  thick(x0, y0, x1, y1, m, w = 2) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; for (let a = 0; a < w; a++) this.set(x + a, y, m, a === 0 ? 3 : a === w - 1 ? 1 : 2); } }
+  sf(X, Y, m, l) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return; const i = Y * this.W + X; this.m[i] = m; this.l[i] = l; this.fixed.delete(i); }
+  gf(X, Y) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return null; return this.m[Y * this.W + X]; }
+  at(X, Y) { return [Math.floor(X / this.K), Math.floor(Y / this.K)]; }
+  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const K = this.K; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) this.sf(x * K + i, y * K + j, m, l); }
+  get(x, y) { x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null; return this.m[y * this.K * this.W + x * this.K]; }
+  fix(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const K = this.K;
+    for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) { const i = (y * K + j) * this.W + x * K + q; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); } }
+  ff(X, Y, c) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return; const i = Y * this.W + X; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); }
+  ell(cx, cy, rx, ry, m, o = {}) { const K = this.K; for (let Y = Math.floor((cy - ry) * K); Y <= Math.ceil((cy + ry) * K); Y++) for (let X = Math.floor((cx - rx) * K); X <= Math.ceil((cx + rx) * K); X++) {
+    const nx = ((X + .5) / K - cx) / rx, ny = ((Y + .5) / K - cy) / ry, d = nx * nx + ny * ny; if (d > 1) continue; this.sf(X, Y, m, o.flat != null ? o.flat : A.sphere(nx, ny)); } }
+  rect(x, y, w, h, m, o = {}) { const K = this.K; x = Math.round(x) * K; y = Math.round(y) * K; w = Math.round(w * K); h = Math.round(h * K);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.sf(x + i, y + j, m, lv); } }
+  poly(pts, m, o = {}) { const K = this.K, Pt = pts.map(([a, b]) => [a * K, b * K]), xs = Pt.map(p => p[0]), ys = Pt.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = Pt.length - 1; i < Pt.length; j = i++) { const [xi, yi] = Pt[i], [xj, yj] = Pt[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
+      if (inside) this.sf(x, y, m, o.flat != null ? o.flat : 2); } }
+  /* a one-pixel stroke: K fine pixels wide, placed on the fine grid so diagonals step finely */
+  line(x0, y0, x1, y1, m, lv = 2) { const K = this.K; if (K === 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); return; }
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) this.sf(X + q, Y + j, m, lv); } }
+  thick(x0, y0, x1, y1, m, w = 2) { const K = this.K, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K;
+    for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let a = 0; a < w * K; a++) for (let j = 0; j < K; j++) this.sf(X + a, Y + j, m, a === 0 ? 3 : a === w * K - 1 ? 1 : 2); } }
   dot(x, y, m, lv) { this.set(x, y, m, lv); }
-  /* edge light for flat shapes: lit where open to the top left, shaded where open to the bottom right */
-  edges(m) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.get(x, y) !== m) continue; const i = y * this.w + x;
-    if (this.get(x, y - 1) !== m || this.get(x - 1, y) !== m) this.l[i] = Math.max(this.l[i], 3); if (this.get(x, y + 1) !== m || this.get(x + 1, y) !== m) this.l[i] = Math.min(this.l[i], 1); } }
-  /* the outline: every empty pixel touching a shape takes the darkest colour of what it touches */
-  outline() { const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.get(x, y) != null) continue; const n = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([a, b]) => this.get(x + a, y + b)).filter(v => v != null && v >= 0);
-    if (n.length) add.push([x, y, n[0]]); } for (const [x, y, m] of add) { this.m[y * this.w + x] = m; this.l[y * this.w + x] = 0; } }
-  render() { const out = new Array(this.w * this.h).fill(null); for (let i = 0; i < out.length; i++) { if (this.fixed.has(i)) out[i] = this.fixed.get(i); else if (this.m[i] != null && this.m[i] >= 0) out[i] = this.mats[this.m[i]][this.l[i]]; } return out; }
+  /* edge light for flat shapes: lit where open to the top left, shaded where open to the bottom right (one fine pixel) */
+  edges(m) { for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) { if (this.gf(x, y) !== m) continue; const i = y * this.W + x;
+    if (this.gf(x, y - 1) !== m || this.gf(x - 1, y) !== m) this.l[i] = Math.max(this.l[i], 3); if (this.gf(x, y + 1) !== m || this.gf(x + 1, y) !== m) this.l[i] = Math.min(this.l[i], 1); } }
+  /* the outline: every empty fine pixel touching a shape takes the darkest colour of what it touches */
+  outline() { const add = []; for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) { if (this.gf(x, y) != null) continue; const n = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([a, b]) => this.gf(x + a, y + b)).filter(v => v != null && v >= 0);
+    if (n.length) add.push([x, y, n[0]]); } for (const [x, y, m] of add) { this.m[y * this.W + x] = m; this.l[y * this.W + x] = 0; } }
+  renderFine() { const out = new Array(this.W * this.H).fill(null); for (let i = 0; i < out.length; i++) { if (this.fixed.has(i)) out[i] = this.fixed.get(i); else if (this.m[i] != null && this.m[i] >= 0) out[i] = this.mats[this.m[i]][this.l[i]]; } return out; }
+  /* at K = 1 the drawing itself; at K > 1 each logical pixel's top-left fine pixel (the fine drawing is .big) */
+  render() { const f = this.renderFine(); if (this.K === 1) return f; const out = new Array(this.w * this.h); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) out[y * this.w + x] = f[y * this.K * this.W + x * this.K]; return out; }
 }
+/* walk every fine pixel of material m: f(x, y, light) in logical coordinates, returning a new light step or null */
+const grainOf = (s, m, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] !== m) continue; const v = f(Math.floor(X / K), Math.floor(Y / K), s.l[i], (X + .5) / K - .5, (Y + .5) / K - .5); if (v != null) s.l[i] = v; } }; /* the last two: the fine pixel's own position, for lighting */
+A.bossGrain = grainOf;
 const ink = s => s.mat(['#120a0a', '#120a0a', '#120a0a', '#fff', '#fff']);
 
 /* ================= Old Tusk, the Boar King (the approved design) ================= */
@@ -119,12 +141,13 @@ const morwenna = () => { const s = new P(64, 64), robe = s.mat('#4a3a6a'), robeD
    of its offset from the axis), so arms and necks read as round forms like the ellipses do */
 const tube = (s, pts, r0, r1, m, o = {}) => { const seg = []; let L = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; seg.push([ax, ay, bx, by, l, L]); L += l; }
   const R = Math.max(r0, r1), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  for (let y = Math.floor(Math.min(...ys) - R); y <= Math.ceil(Math.max(...ys) + R); y++) for (let x = Math.floor(Math.min(...xs) - R); x <= Math.ceil(Math.max(...xs) + R); x++) { const px = x + .5, py = y + .5; let best = null;
+  const K = s.K || 1; /* on the painter's fine grid */
+  for (let y = Math.floor((Math.min(...ys) - R) * K); y <= Math.ceil((Math.max(...ys) + R) * K); y++) for (let x = Math.floor((Math.min(...xs) - R) * K); x <= Math.ceil((Math.max(...xs) + R) * K); x++) { const px = (x + .5) / K, py = (y + .5) / K; let best = null;
     for (const [ax, ay, bx, by, l, l0] of seg) { const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / (l * l))), cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t, d = Math.hypot(px - cx, py - cy), r = r0 + (r1 - r0) * (l0 + t * l) / L;
       if (d <= r && (!best || d / r < best[0])) best = [d / r, (px - cx) / r, (py - cy) / r]; }
-    if (best) s.set(x, y, m, o.flat != null ? o.flat : A.sphere(best[1], best[2])); } };
+    if (best) s.sf(x, y, m, o.flat != null ? o.flat : A.sphere(best[1], best[2])); } };
 /* change the light steps of one material by a rule (scales, mail, seams): f(x, y, step) returns the new step or null */
-const grain = (s, m, f) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.get(x, y) === m) { const i = y * s.w + x, v = f(x, y, s.l[i]); if (v != null) s.l[i] = v; } };
+const grain = grainOf;
 /* light a material as an upright cylinder about column cx (bells, helms, barrels) */
 const column = (s, m, cx, rx) => grain(s, m, (x, y, l) => l === 0 ? null : A.sphere(Math.max(-.98, Math.min(.98, (x + .5 - cx) / rx)), -.15));
 /* one fixed colour per pixel, for light that should not be outlined (beams, glows, smoke, sound) */

@@ -49,6 +49,10 @@ const loadSrc = url => { let s = srcs.get(url); if (s) return s; s = { url, read
   const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); Object.assign(s, fromCanvas(c)); s.wait.splice(0).forEach(f => f()); } catch (e) { s.failed = true; } };
   im.src = url; return s; };
 /* the stage's creature drawing: a boss's 64 x 64 side view where it has one, else the 32 x 32 one */
+/* fine detail: a creature's stage drawing at k times the detail (its side builder through atScale), or null */
+const fineFoeUrl = (id, k) => { const c = String(id).replace(/^wild_/, ''), big = A.BIG_VIEWS && A.BIG_VIEWS.side && A.BIG_VIEWS.side[c], sm = A.VIEWS && A.VIEWS.side && A.VIEWS.side[c];
+  if (!A.fineUrl) return null; const t0 = performance.now(), u = big ? A.fineUrl('creaturebig:side:' + c, k, big) : sm ? A.fineUrl('creature:side:' + c, k, sm) : null;
+  if (u) A.fineNote({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big ? 64 : 32 }); return u; };
 const foeUrl = id => { const k = String(id).replace(/^wild_/, ''); return (A.creatureBigViewUrl && A.creatureBigViewUrl(k, 'side')) || (A.creatureBigUrl && A.creatureBigUrl(k)) || A.creatureViewUrl(k, 'side') || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : ''); };
 
 /* ---------- the puppet: re-sample a drawing through a smooth warp, pixel for pixel ---------- */
@@ -136,16 +140,18 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
-const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink);
-const HERO_DETAIL = 2;
+/* Fine detail (A.FINE): the hero's composite is drawn at the stage's own scale (one art px = one page px), so its
+   detail follows the arena's k; off, it stays at twice the 24 x 32 hero (the 48 x 64 fine hero) as before */
+let HERO_DETAIL = 2;
+const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink, HERO_DETAIL / 2);
 
-const comps = new Map(); let scratch = null;
+const comps = A.lru ? A.lru(96 * 1048576) : new Map(); let scratch = null; /* hero composites, least recently used first out: 96 MB holds ~80 frames at 6x detail */
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
   const q = (v, s) => Math.round(v / s);
   const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
-  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.detailSpr, ramp = A.ramp, look = lookFor(S().look);
+  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = HERO_DETAIL === 2 ? A.detailSpr : (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = A.ramp, look = lookFor(S().look);
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
   if (W.move === 'bow') {
@@ -191,10 +197,10 @@ const composite = (P, W) => {
   x.imageSmoothingEnabled = false;
   x.clearRect(0, 0, scratch.width, scratch.height);
   x.drawImage(A.toCanvas(g.back.spr.big), 0, 0);
-  x.drawImage(body, OX * HERO_DETAIL - 8, (OY + dy) * HERO_DETAIL, 64, 64 - dy * HERO_DETAIL);
+  const hs = HERO_DETAIL / 2; x.drawImage(body, OX * HERO_DETAIL - 8 * hs, (OY + dy) * HERO_DETAIL, 64 * hs, (64 - dy * 2) * hs);
   x.drawImage(A.toCanvas(g.front.spr.big), 0, 0);
   c = fromCanvas(scratch); c.bb = { x0: (OX + BODY_BACK) * HERO_DETAIL, y0: OY * HERO_DETAIL, x1: (OX + BODY_FRONT) * HERO_DETAIL, y1: (OY + 32) * HERO_DETAIL - 1 }; c.key = key;
-  if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
+  comps.set(key, c); return c;
 };
 /* where the weapon is in the hero's body coordinates (the arrow's nock, the staff's head) */
 const launchOf = (P, W) => { const K = RIG(); if (!K) return [20, 16]; if (W.move === 'bow') return [P.nx + 2, P.ny - 1];
@@ -263,7 +269,8 @@ Q.poseBattle = () => true;
 
 const setupOut = (f, cw, ch, ox, oy, mirror) => { const cv = f.el.querySelector('canvas.cm-px'); if (!cv) return; if (cv.width !== cw) cv.width = cw; if (cv.height !== ch) cv.height = ch;
   const x = cv.getContext('2d'); f.out = { cv, x, cw, ch, ox, oy, mirror, img: x.createImageData(cw, ch) }; f.out.u32 = new Uint32Array(f.out.img.data.buffer); f.key = ''; };
-const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena); f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
+const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena);
+  { const hd = A.FINE ? f.k : 2; if (hd !== HERO_DETAIL) { HERO_DETAIL = hd; comps.clear(); scratch = null; } } f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
   el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
   setVars(el, { k: f.k, w: 24, h: 32, l: -OX, b: -(RH - OY - 32), cw: RW, ch: RH, sw: 15, sl: BODY_BACK - 1 });
   setupOut(f, RW * HERO_DETAIL, RH * HERO_DETAIL, 0, 0, false); f.ready = true; M.relayout = true; };
@@ -288,7 +295,10 @@ const sizeFoe = f => {
   const rear = HH + 4, front = Math.ceil(W * .45) + 6, top = Math.ceil(HH * .7) + 4, cw = rear + W + front, ch = top + HH + 2, ox = rear - x0, oy = top - y0;
   /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
   setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });
-  setupOut(f, cw, ch, ox, oy, true);
+  setupOut(f, cw, ch, ox, oy, true); f.F = 0; f.fsrc = null;
+  /* fine detail: the same drawing at the creature's own stage scale, warped at that detail, shown 1:1 */
+  const fu = A.FINE && f.s > 1 ? fineFoeUrl(f.id, f.s) : null;
+  if (fu) { const fs = loadSrc(fu), go = () => { if (F.foe !== f || !f.el || !fs.ready || !f.src || fs.w !== f.src.w * f.s) return; /* only when it is the same drawing */ f.fsrc = fs; f.F = f.s; setupOut(f, cw * f.s, ch * f.s, ox * f.s, oy * f.s, true); M.dirty = true; wake(); }; if (fs.ready) go(); else fs.wait.push(go); }
   f.reach = null; f.from = Math.round(150 / f.s);
   /* fliers keep to the air at about chest height (big ones lower), spirits drift a hand above the ground */
   const ppm = 31 * k / 1.83, hm = f.arch === 'flier' ? clamp(1.25 - .45 * f.size.h, .1, 1) : f.arch === 'spirit' ? .25 : 0; f.hover = hm * ppm / f.s;
@@ -332,7 +342,13 @@ const drawHero = (f, P) => { const comp = composite(P, f.W); if (!comp || !f.out
 const drawFoe = (f, P) => { if (!f.src || !f.out) return;
   const key = ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing', 'kneel'].map(n => kq(P, n, .5)).join(',') + '|' + kq(P, 'sx', .02) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'arm', 2) + ',' + kq(P, 'rot', 2) + ',' + (P.piv || 0) + ',' + (P.flip > .5 ? 1 : 0) + ',' + kq(P, 'alpha', .05) + ',' + kq(P, 'flash', .12) + ',' + kq(P, 'tint', .05) + ',' + kq(P, 'dissolve', .015) + ',' + kq(P, 'scatter', .015) + (f.sil ? 's' : '');
   if (key === f.key) return; f.key = key; M.stats.draws++;
-  render(f.src, P, f.out, { sil: f.sil }); f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
+  if (f.F > 1 && f.fsrc) { const Fk = f.F, Q2 = Object.assign({}, P); for (const n of ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing']) if (Q2[n]) Q2[n] *= Fk; render(f.fsrc, Q2, f.out, { sil: f.sil }); }
+  else render(f.src, P, f.out, { sil: f.sil }); f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
+/* fine detail: the warp's cost per drawn frame (ms), for the hero and the creature on the stage now (tests, docs) */
+M.bench = (n = 60) => { const out = {}, h = F.hero, f = F.foe;
+  if (h.out && h.last) { const t0 = performance.now(); for (let i = 0; i < n; i++) { h.key = ''; drawHero(h, Object.assign({}, h.last, { lean: (i % 5) * .5 })); } out.hero = +((performance.now() - t0) / n).toFixed(2); out.heroPx = h.out.cw * h.out.ch; }
+  if (f.out && f.src) { const P = Object.assign({}, CM.ZERO); const t0 = performance.now(); for (let i = 0; i < n; i++) { f.key = ''; drawFoe(f, Object.assign({}, P, { lean: (i % 5) * .5, hx: (i % 3) * .5 })); } out.foe = +((performance.now() - t0) / n).toFixed(2); out.foePx = f.out.cw * f.out.ch; out.F = f.F || 1; }
+  return out; };
 /* root movement and the contact shadow: continuous, sub-pixel, transform only */
 const place = (f, P, k) => { const root = f.el.querySelector('.cm-root'), sh = f.el.querySelector('.cm-shadow'); if (!root) return;
   const dir = f.role === 'hero' ? 1 : -1, x = (P.x || 0) * k * dir, y = (P.y || 0) * k;

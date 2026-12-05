@@ -98,7 +98,7 @@ const syncGivers = L => { const key = giversOf(L.img.dataset.town).map(f => f.id
 const fit = L => { const { img, cv } = L; if (!img.isConnected) return; const cs = getComputedStyle(img);
   Object.assign(cv.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition, borderRadius: cs.borderRadius }); };
 const attach = img => { if (img.dataset.walkers || img.classList.contains('scene-old') || !img.dataset.town) return;
-  const go = () => { if (!img.isConnected || img.dataset.walkers) return; const W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return;
+  const go = () => { if (!img.isConnected || img.dataset.walkers) return; const [W, H] = natOf(img); if (!W || !H) return;
     img.dataset.walkers = '1'; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true');
     img.after(cv); const L = { img, cv, x: cv.getContext('2d'), walkers: makeWalkers(img.dataset.town, W), givers: [], W, key: '' };
     if (window.ResizeObserver) { L.ro = new ResizeObserver(() => { fit(L); placeTags(L); }); L.ro.observe(img); } fit(L); syncGivers(L); layers.add(L); tick.start(); };
@@ -109,7 +109,7 @@ Q.townWalkersLive = () => [...layers].filter(L => L.cv.isConnected).map(L => ({ 
 
 /* the opening (js/intro.js) walks its own cast over its own picture of the town: the same figures and the same clock,
    told where to go (goal, face, hold, leave, carry, pose, hidden). Never on the Home or Village scenes. */
-Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected) return null; const W = o.W || img.naturalWidth || (A && A.SCENE_W) || 640, H = o.H || img.naturalHeight || (A && A.SCENE_H) || 360;
+Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected) return null; const W = o.W || natOf(img)[0] || (A && A.SCENE_W) || 640, H = o.H || natOf(img)[1] || (A && A.SCENE_H) || 360;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true'); img.dataset.walkers = '1'; img.after(cv);
   const L = { img, cv, x: cv.getContext('2d'), walkers: o.walkers || makeWalkers(o.town || 'willowbrook', W, o.count), givers: [], W, key: '', own: true, giverKey: 'own' };
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); tick.start();
@@ -150,20 +150,52 @@ const sky = new Map();
 const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) return sky.get(k); let c = '';
   try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(img, Math.floor(img.naturalWidth / 2), 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { /* a tainted image keeps the panel colour */ }
   sky.set(k, c); return c; };
+/* the scene's logical size (js/pixelart.js natOf): a town drawn at k times the detail keeps its 640 x 360 coordinates */
+function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; }
 const fitHome = () => { const img = document.querySelector('.home-scene img.scene'); if (!img || !img.naturalWidth) return; const box = img.parentElement;
   img.removeAttribute('style'); box.style.height = ''; box.style.removeProperty('background-color');
   const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
   /* a top-down town (28 Nov 2026) has no sky to fill with, so it takes the smallest whole scale that covers the card */
-  const meta = A && A.sceneMeta && A.sceneMeta[img.dataset.town], W = img.naturalWidth, H = img.naturalHeight, k = Math.max(1, Math.ceil(bw / W), meta && meta.topdown ? Math.ceil(bh / H) : 1), w = W * k, h = H * k;
+  const meta = A && A.sceneMeta && A.sceneMeta[img.dataset.town], [W, H] = natOf(img), k = Math.max(1, Math.ceil(bw / W), meta && meta.topdown ? Math.ceil(bh / H) : 1), w = W * k, h = H * k;
   box.style.height = bh + 'px'; const c = skyOf(img); if (c) box.style.setProperty('background-color', c, 'important');
   /* with priority: the page's stylesheets size this picture with !important (height:100%), which squashed it */
   for (const [k2, v] of Object.entries({ position: 'absolute', 'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto', width: w + 'px', height: h + 'px', left: Math.round((bw - w) / 2) + 'px', top: (h <= bh ? bh - h : Math.round((bh - h) * .6)) + 'px', 'object-fit': 'fill' })) img.style.setProperty(k2, v, 'important');
   img.dataset.scale = k; for (const L of layers) if (L.img === img) fit(L); };
 Q.fitHomeScene = fitHome;
-let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitHome); });
+/* the Village (owner, 5 Dec 2026): the town at the smallest whole scale that fills the pan's width, cropped by the pan's
+   height and panned (drag, wheel, scrollbars, or brought round to the selected site) so every building stays reachable.
+   The pan keeps its place per town across redraws. */
+const villageAt = new Map();
+const fitVillage = (centre) => { const sc = document.querySelector('.village-scene'), img = sc && sc.querySelector(':scope > img.scene'), pan = sc && sc.parentElement; if (!img || !pan || !pan.classList.contains('village-pan')) return;
+  const [W0, H0] = img.naturalWidth ? natOf(img) : [0, 0], W = W0 || (A && A.SCENE_W) || 640, H = H0 || (A && A.SCENE_H) || 360;
+  sc.style.width = ''; sc.style.height = ''; const pw = pan.clientWidth; if (!pw) return;
+  const k = Math.max(1, Math.ceil(pw / W - .02)), w = W * k, h = H * k, town = img.dataset.town;
+  sc.style.width = w + 'px'; sc.style.height = h + 'px'; sc.dataset.scale = k; img.dataset.scale = k;
+  const c = img.complete && img.naturalWidth ? skyOf(img) : ''; if (c) pan.style.backgroundColor = c;
+  const keep = villageAt.get(town), on = sc.querySelector('.site-spot.on');
+  if (keep && !centre) { pan.scrollLeft = keep[0]; pan.scrollTop = keep[1];
+    if (on) { const x0 = on.offsetLeft, y0 = on.offsetTop, x1 = x0 + on.offsetWidth, y1 = y0 + on.offsetHeight; /* the selected site stays in view */
+      if (x0 < pan.scrollLeft) pan.scrollLeft = x0 - 24; else if (x1 > pan.scrollLeft + pan.clientWidth) pan.scrollLeft = x1 - pan.clientWidth + 24;
+      if (y0 - 60 < pan.scrollTop) pan.scrollTop = y0 - 60; else if (y1 > pan.scrollTop + pan.clientHeight) pan.scrollTop = y1 - pan.clientHeight + 24; } }
+  else if (on) { const x = on.offsetLeft + on.offsetWidth / 2, y = on.offsetTop + on.offsetHeight / 2; pan.scrollLeft = Math.round(x - pan.clientWidth / 2); pan.scrollTop = Math.round(y - pan.clientHeight / 2); }
+  else { pan.scrollLeft = Math.round((w - pan.clientWidth) / 2); pan.scrollTop = Math.round((h - pan.clientHeight) / 2); }
+  for (const L of layers) if (L.img === img) fit(L);
+  if (!pan.dataset.pan) { pan.dataset.pan = 1;
+    pan.addEventListener('scroll', () => { const t = sc.querySelector(':scope > img.scene'); if (t) villageAt.set(t.dataset.town, [pan.scrollLeft, pan.scrollTop]); }, { passive: true });
+    let drag = null;
+    pan.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('button,a,[data-do]')) return; drag = { x: e.clientX, y: e.clientY, l: pan.scrollLeft, t: pan.scrollTop, id: e.pointerId }; });
+    pan.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!pan.classList.contains('dragging') && Math.hypot(dx, dy) < 4) return;
+      if (!pan.classList.contains('dragging')) { pan.classList.add('dragging'); try { pan.setPointerCapture(e.pointerId); } catch (er) { /* the drag still follows */ } }
+      const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1; pan.scrollLeft = drag.l - dx / z; pan.scrollTop = drag.t - dy / z; });
+    const end = () => { drag = null; pan.classList.remove('dragging'); }; pan.addEventListener('pointerup', end); pan.addEventListener('pointercancel', end);
+    /* a site reached by keyboard comes into view */
+    pan.addEventListener('focusin', e => { const b = e.target.closest('.site-spot'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); } };
+Q.fitVillageScene = fitVillage;
+let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => { fitHome(); fitVillage(); }); });
 
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a);
   try { const img = document.querySelector('.home-scene img.scene'); if (img) { if (img.complete) fitHome(); else img.addEventListener('load', fitHome, { once: true }); } } catch (e) { /* the scene keeps its CSS fit */ }
+  try { const img = document.querySelector('.village-scene > img.scene'); if (img) { fitVillage(); if (!img.complete) img.addEventListener('load', () => fitVillage(), { once: true }); } } catch (e) { /* the scene keeps its CSS size */ }
   try { Q.townWalkersScan(); } catch (e) { /* the scene stays as painted */ } return r; };
 })();

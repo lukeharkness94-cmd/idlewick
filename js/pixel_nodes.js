@@ -13,7 +13,7 @@ const rp = (c, o) => ramp(c, o);
 /* a deterministic 0..1 hash for leaf and stone texture */
 const hsh = (x, y, k = 0) => { let h = Math.imul(x + 101 * k, 374761393) ^ Math.imul(y + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /* shift the light step of every sphere-lit pixel of one material: leaf tufts and stone grain */
-const texture = (s, r, k, f) => { s = s.base || s; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.px[y * s.w + x]; if (p && p.r === r && !p.fix) { const lv = p.lv != null ? p.lv : 2, n = f(x, y, lv, hsh(x, y, k)); if (n != null && n !== lv) s.px[y * s.w + x] = { r, fix: null, lv: n }; } } };
+const texture = (s, r, k, f) => { s = s.base || s; if (s.big) s = s.big; /* fine detail: texture the fine grid (patterns are tuned for 1x, so they come out k times denser) */ for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.px[y * s.w + x]; if (p && p.r === r && !p.fix) { const lv = p.lv != null ? p.lv : 2, n = f(x, y, lv, hsh(x, y, k)); if (n != null && n !== lv) s.px[y * s.w + x] = { r, fix: null, lv: n }; } } };
 /* leaves: flecks of light on the lit side, small dark pockets inside, so a crown reads as foliage, not a ball */
 const leafy = (s, r, k = 1, amt = 1) => { s = s.base || s; const tufts = []; texture(s, r, k, (x, y, lv, h) => { if (lv === 3 && h < .07 * amt) tufts.push([x + 1, y]); return lv === 3 && h < .07 * amt ? 4 : lv === 2 && h < .05 * amt ? 1 : null; });
   for (const [x, y] of tufts) { const p = s.at(x, y); if (p && p.r === r && p.lv >= 2) s.tone(x, y, r, 4); } };
@@ -547,7 +547,7 @@ const DROP = { normal: 10, oak: 8, willow: 8, maple: 10, yew: 0, magic: 10, birc
 const shifted = (s, dy) => !dy ? s : { base: s, dy, w: s.w, h: s.h, px: s.px, at: (x, y) => s.at(x, y + dy), dot: (x, y, r) => s.dot(x, y + dy, r), tone: (x, y, r, l) => s.tone(x, y + dy, r, l), fix: (x, y, c) => s.fix(x, y + dy, c),
   ell: (cx, cy, rx, ry, r, o) => s.ell(cx, cy + dy, rx, ry, r, o), poly: (pts, r) => s.poly(pts.map(([x, y]) => [x, y + dy]), r), line: (x0, y0, x1, y1, r, f) => s.line(x0, y0 + dy, x1, y1 + dy, r, f), rect: (x, y, w, h, r) => s.rect(x, y + dy, w, h, r) };
 function treeTall(id) { const f = TT[id]; if (!f) return null; const s = Spr(TW, TH); f(shifted(s, DROP[id] || 0)); return s; }
-A.treeTallUrl = id => TT[id] ? A.url('treetall:' + id, () => treeTall(id)) : null;
+A.treeTallUrl = id => TT[id] ? (A.fineUrl || A.url)('treetall:' + id, ...(A.fineUrl ? [3] : []), () => treeTall(id)) : null; /* fine detail: drawn at the scene's 3x */
 A.TREE_TALL = Object.keys(TT);
 
 /* ================= wire in ================= */

@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
     await p.waitForSelector('.fig-stage .fig-img'); await p.waitForSelector('.fig-pet img');
 
     /* the frames: drawn in code, the same 24 x 32 as the figure, each one different */
-    const frames = await p.evaluate(async () => { const load = u => new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = u; });
+    const frames = await p.evaluate(async () => { const load = u => new Promise(r => { const i = new Image(); i.onload = () => r(DQ.pixelArt.logicalOf(u) || [i.naturalWidth, i.naturalHeight]); i.src = u; }); /* the logical size: fine drawings (5 Dec 2026) have k x k device pixels per art pixel */
       const out = {}; for (const f of [null, 'blink', 'yawn', 'stretch', 'pack', 'wipe']) for (const work of [false, true]) { const u = DQ.heroFrameUrl(DQ.S.look, f, work); out[(f || 'base') + (work ? ':work' : '')] = { u, size: await load(u) }; }
       return { same: DQ.heroFrameUrl(DQ.S.look, null, false) === DQ.heroFigureUrl(DQ.S.look) && DQ.heroFrameUrl(DQ.S.look, null, true) === DQ.heroWorkFigureUrl(DQ.S.look), out }; });
     assert.ok(frames.same, 'no frame is the plain figure');
@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
       const blink = DQ.heroFrameUrl(DQ.S.look, 'blink'), t0 = performance.now();
       const iv = setInterval(() => { seen.add(fig.getAttribute('src')); petSeen.add(pet.getAttribute('src')); if (performance.now() - t0 > 2500) { clearInterval(iv);
         res({ blinked: seen.has(blink), back: fig.getAttribute('src') === base || fig.getAttribute('src') === blink, flicks: petSeen.size, petBase: petSeen.has(petBase),
-          breathe: fig.getAnimations().some(a => a.animationName === 'lw-breathe'), petBreathe: pet.getAnimations().some(a => a.animationName === 'lw-breathe'), size: [fig.naturalWidth, fig.naturalHeight] }); } }, 10); }));
+          breathe: fig.getAnimations().some(a => a.animationName === 'lw-breathe'), petBreathe: pet.getAnimations().some(a => a.animationName === 'lw-breathe'), size: DQ.pixelArt.logicalOf(fig.getAttribute('src')) || [fig.naturalWidth, fig.naturalHeight] }); } }, 10); }));
     assert.ok(idle.breathe && idle.petBreathe, 'hero and companion breathe ' + JSON.stringify(idle));
     assert.ok(idle.blinked && idle.back, 'the hero blinks and opens their eyes again');
     assert.ok(idle.flicks >= 2 && idle.petBase, 'the companion flicks an ear or its tail');

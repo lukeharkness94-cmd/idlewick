@@ -15,7 +15,8 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => DQ.townWalkersLive().length > 0, null, { timeout: 5000 });
     /* (1) overlay matches the picture's box and pixel size, and ignores the pointer */
     const box = await p.evaluate(() => { const img = document.querySelector('.home-scene img.scene'), cv = img.parentElement.querySelector('canvas.town-walkers'), a = img.getBoundingClientRect(), c = cv.getBoundingClientRect(), cs = getComputedStyle(cv);
-      return { cls: cv.className, w: [img.naturalWidth, cv.width], h: [img.naturalHeight, cv.height], dx: Math.abs(a.left - c.left) + Math.abs(a.top - c.top) + Math.abs(a.width - c.width) + Math.abs(a.height - c.height), pe: cs.pointerEvents, fit: [getComputedStyle(img).objectFit, cs.objectFit] }; });
+      const nat = DQ.pixelArt.natOf(img); /* the scene's logical size: a fine town (5 Dec 2026) is drawn at k times the detail on the same 640 x 360 grid */
+      return { cls: cv.className, w: [nat[0], cv.width], h: [nat[1], cv.height], dx: Math.abs(a.left - c.left) + Math.abs(a.top - c.top) + Math.abs(a.width - c.width) + Math.abs(a.height - c.height), pe: cs.pointerEvents, fit: [getComputedStyle(img).objectFit, cs.objectFit] }; });
     assert.equal(box.cls, 'town-walkers'); assert.equal(box.w[0], box.w[1]); assert.equal(box.h[0], box.h[1]);
     assert.ok(box.dx < 1.5, 'canvas sits exactly over the scene: ' + box.dx); assert.equal(box.pe, 'none'); assert.equal(box.fit[0], box.fit[1]);
     /* (2) they walk the roads, and move */
