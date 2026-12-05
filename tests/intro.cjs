@@ -36,7 +36,7 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   /* every picture in the opening at a whole-number multiple of its own pixels */
   const wholeScales = p => p.evaluate(() => [...document.querySelectorAll('#intro canvas, #intro img')].filter(e => e.offsetWidth && (e.tagName === 'CANVAS' ? e.width : e.naturalWidth)).map(e => {
     const nat = e.tagName === 'CANVAS' ? e.width : e.naturalWidth; return { cls: e.className, k: parseFloat(getComputedStyle(e).width) / nat }; }));
-  const checkScales = async (p, where) => { const list = await wholeScales(p); assert.ok(list.length > 0, 'pictures in ' + where); for (const s of list) assert.ok(s.k >= 1 && Math.abs(s.k - Math.round(s.k)) < .01, `${where}: ${s.cls} at ${s.k}x`); };
+  const checkScales = async (p, where) => { const list = await wholeScales(p); assert.ok(list.length > 0, 'pictures in ' + where); for (const s of list) assert.ok(s.k > .99 && Math.abs(s.k - Math.round(s.k)) < .01, /* a canvas drawn at the scale it is shown is 1x, and the page zoom can land a hair under it (5 Dec 2026) */ `${where}: ${s.cls} at ${s.k}x`); };
 
   /* an automated browser without the flag: no opening */
   { const { ctx, p } = await make(false); await p.waitForTimeout(800); assert.equal(await p.locator('#intro').count(), 0, 'automation skips the opening by default'); await ctx.close(); }

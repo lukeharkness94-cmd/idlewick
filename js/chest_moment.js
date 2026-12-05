@@ -36,9 +36,20 @@ const A = DQ.pixelArt, UI = DQ.ui, S = () => DQ.S;
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.chest') !== '1'; } catch (e) { return !!navigator.webdriver; } };
 /* the chest, 32 x 32, closed and open: oak boards in iron bands with a brass lock, light from the top left */
-let ART = null;
-const art = () => {
-  if (ART || !A || !A.Spr || !A.toCanvas) return ART;
+/* drawn at the scale the moment shows it at (K page px per chest pixel; owner 5 Dec 2026: one art pixel per design px):
+   the sprite engine draws on the fine grid inside A.atScale, the boards get a fine grain and the fine finish rounds what
+   is painted in whole pixels; ART[K] caches each detail */
+const ART = {};
+/* the wood's grain on the fine grid: streaks that run along the boards (a run of a few fine pixels a row, its start
+   shifted per row), not single specks, so the planks read as wood at the detail the chest is shown at */
+const grainSpr = (s, r, seed, amt = .1) => { const b = s && s.big; if (!b) return; const W = b.w || (s.w * (s.fine || 1)), L = 3 * (s.fine || 1), hs = n => { let h = Math.imul(n + seed * 7919, 2654435761) >>> 0; h ^= h >>> 15; return (h % 1000) / 1000; };
+  for (let i = 0; i < b.px.length; i++) { const p = b.px[i]; if (!p || p.r !== r || p.fix || p.lv != null) continue;
+    const x = i % W, y = (i / W) | 0, seg = ((x + ((hs(y * 131) * L) | 0)) / L) | 0, v = hs(y * 977 + seg * 31), end = hs(i) < .25;
+    if (end) continue; if (v < amt) b.px[i] = { r, fix: null, lv: 1 }; else if (v > 1 - amt * .6) b.px[i] = { r, fix: null, lv: 3 }; } };
+const art = (K = 1) => { K = A && A.fineK ? A.fineK(K) : 1; if (ART[K]) return ART[K]; const t0 = performance.now(); const out = A && A.atScale && K > 1 ? A.atScale(K, () => ({ big: art0(K) })) : art0(1); if (out) ART[K] = out;
+  if (out && K > 1 && A.fineNote) A.fineNote({ what: 'chest', key: 'chest', k: K, w: out.closed.width, h: out.closed.height, ms: +(performance.now() - t0).toFixed(1) }, out.open); return out; };
+const art0 = K => {
+  if (!A || !A.Spr || !A.toCanvas) return null;
   const { Spr, ramp } = A, wood = ramp('#8a5a32'), lid = ramp('#a87040'), under = ramp('#5a3820'), iron = ramp('#6a6e7a', { gl: .78 }), brass = ramp('#e6b84a', { gl: .85 }), gold = ramp('#ffd060', { gl: .95 });
   const body = s => { s.rect(3, 17, 26, 13, wood); for (const y of [21, 25]) s.line(4, y, 28, y, null, wood.lo);
     s.rect(3, 17, 26, 2, iron); s.rect(3, 28, 26, 2, iron); for (const x of [7, 23]) s.rect(x, 17, 2, 13, iron);
@@ -50,10 +61,13 @@ const art = () => {
   const open = Spr(32, 32); body(open);
   open.poly([[4, 13], [6, 2], [26, 2], [28, 13]], under); for (const x of [8, 22]) open.rect(x, 2, 2, 11, iron); open.line(6, 7, 26, 7, null, under.lo);
   open.rect(4, 13, 24, 4, ramp('#2a1810')); for (let x = 5; x < 27; x += 2) open.dot(x, 14 + (x % 4 ? 0 : 1), gold); open.fix(9, 14, '#ffffff'); open.fix(19, 14, '#fff6c0'); lock(open, 17);
-  ART = { closed: A.toCanvas(closed), open: A.toCanvas(open) }; return ART;
+  if (K > 1) for (const sp of [closed, open]) { grainSpr(sp, wood, 3, .12); grainSpr(sp, lid, 5, .12); grainSpr(sp, under, 7, .1); if (A.fineFinish && sp.big) A.fineFinish(sp.big, K); }
+  return { closed: A.toCanvas(closed), open: A.toCanvas(open), K };
 };
+/* a find's own drawing at the moment's detail */
+const findUrl = (id, K) => (K > 1 && A.fineUrl && A.itemSprite ? A.fineUrl('chestitem:' + id, K, () => { const sp = A.itemSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }) : A && A.itemUrl ? A.itemUrl(id) : null);
 const findImg = new Map();
-const imgOf = (id, onload) => { let im = findImg.get(id); if (!im) { im = new Image(); const u = A && A.itemUrl ? A.itemUrl(id) : null; if (u) im.src = u; findImg.set(id, im); }
+const imgOf = (id, onload, K = 1) => { const key = id + '@' + K; let im = findImg.get(key); if (!im) { im = new Image(); const u = findUrl(id, K); if (u) im.src = u; findImg.set(key, im); }
   if (onload && !(im.complete && im.naturalWidth)) im.addEventListener('load', onload, { once: true }); return im; };
 
 let cur = null;
@@ -62,6 +76,7 @@ const cm0 = DQ.closeModal; if (cm0) DQ.closeModal = (...a) => { close(); return 
 
 /* opens the moment for what came out: { n, coins, items: [ids, one per find] }; returns false when it does not show
    (automated browsers, a simulation, a hidden window), so the caller can say it plainly instead */
+DQ.chestArt = art; /* the chest drawn at k times the detail ({ closed, open } canvases): fine-scale.cjs reads it */
 DQ.chestMoment = (got, done) => {
   if (!got || DQ.forecasting || (DQ.sim && DQ.sim.on) || document.hidden || automated() || !document.body) return false;
   close();
@@ -82,12 +97,14 @@ DQ.chestMoment = (got, done) => {
   const st = { t0: performance.now() / 1000, t: still ? p.end + 1 : 0, sounded: new Set(), labelW: Math.max(0, ...finds.map(f => f.getBoundingClientRect().width)) };
   const sound = (k, name) => { if (still || st.sounded.has(k)) return; st.sounded.add(k); try { DQ.sfx && DQ.sfx(name); } catch (e) {} };
   /* layout in page pixels; U page pixels to one low-resolution pixel (one pixel of the chest's drawing) */
-  const layout = () => { const W = innerWidth, H = innerHeight, a = art(); if (!a) return null; const cw = a.closed.width;
-    const U = Math.max(2, Math.floor(Math.min(W, H) * .3 / cw)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const lw = Math.ceil(W / U), lh = Math.ceil(H / U); if (lo.width !== lw || lo.height !== lh) { lo.width = lw; lo.height = lh; }
-    return { W, H, U, lw, lh, a, cw, cx: Math.round(lw / 2), cy: Math.round(lh * .4) }; };
+  /* the layer is painted at U times the detail of a chest pixel (lx is scaled by U), so the chest, the finds, the coins
+     and the rays all show one art pixel per screen pixel; positions are still in chest pixels */
+  const layout = () => { const W = innerWidth, H = innerHeight, cw = 32;
+    const U = Math.max(2, Math.floor(Math.min(W, H) * .3 / cw)), a = art(U); if (!a) return null; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const lw = Math.ceil(W / U), lh = Math.ceil(H / U), K = a.K || 1; if (lo.width !== lw * K || lo.height !== lh * K) { lo.width = lw * K; lo.height = lh * K; }
+    lx.setTransform(K, 0, 0, K, 0, 0); return { W, H, U, K, lw, lh, a, cw, cx: Math.round(lw / 2), cy: Math.round(lh * .4) }; };
   const finish = () => { st.t = Math.max(st.t, p.end + .01); st.t0 = performance.now() / 1000 - st.t; };
-  const draw = t => { const L = layout(); if (!L) return; const { U, lw, lh, a, cw, cx, cy } = L, ch = a.closed.height;
+  const draw = t => { const L = layout(); if (!L) return; const { U, K, lw, lh, a, cw, cx, cy } = L, ch = 32, q = 1 / K, sn = v => Math.round(v * K) / K;
     lx.clearRect(0, 0, lw, lh); lx.imageSmoothingEnabled = false;
     const opened = t >= p.burst, glow = opened ? 1 : Math.max(0, (t - T.drop) / T.shake);
     /* turning rays behind the chest once it opens (and a soft pool of light as it shakes) */
@@ -96,30 +113,34 @@ DQ.chestMoment = (got, done) => {
         lx.beginPath(); lx.moveTo(cx, cy); lx.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R); lx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R); lx.closePath(); lx.fill(); }
       for (let k = 5; k >= 1; k--) { lx.fillStyle = `rgba(255,200,90,${(.08 * glow).toFixed(3)})`; lx.beginPath(); lx.ellipse(cx, cy, cw * .45 * k / 2.5, cw * .3 * k / 2.5, 0, 0, 6.283); lx.fill(); } }
     /* the chest: drops in and lands with a small bounce, shakes harder as light leaks out, then the lid flies */
-    let dy = 0, dx = 0; if (!still) { if (t < T.drop) { const k = t / T.drop; dy = -Math.round((1 - k * k) * (cy + ch)); }
-      else if (t < T.drop + .14) dy = -Math.round(Math.sin((t - T.drop) / .14 * Math.PI) * 4);
+    let dy = 0, dx = 0; if (!still) { if (t < T.drop) { const k = t / T.drop; dy = -sn((1 - k * k) * (cy + ch)); }
+      else if (t < T.drop + .14) dy = -sn(Math.sin((t - T.drop) / .14 * Math.PI) * 4);
       if (t >= T.drop && !opened) { const amp = Math.ceil(glow * 2); dx = Math.floor(t * 30) % 2 ? amp : -amp; } }
     if (t >= T.drop) sound('land', 'mat_wood'); if (opened) sound('burst', 'unique');
-    lx.drawImage(opened ? a.open : a.closed, cx - Math.round(cw / 2) + dx, cy - Math.round(ch / 2) + dy);
+    lx.drawImage(opened ? a.open : a.closed, cx - Math.round(cw / 2) + dx, cy - Math.round(ch / 2) + dy, cw, ch);
     /* the fountain of coins */
     if (!still) for (const c of coins) { const u = t - c.at; if (u < 0) continue; const px = Math.round(cx + c.vx * u), py = Math.round(cy - 4 + c.vy * u + 230 * u * u); if (py > lh + 4) continue;
+      if (K > 1) { /* a coin on the fine grid: its face narrows as it spins, a rim, a stamped centre and a glint */ const fx = sn(cx + c.vx * u), fy = sn(cy - 4 + c.vy * u + 230 * u * u), cs = Math.abs(Math.cos(c.spin + u * 9)), w = Math.max(q, sn(3 * cs)), x0 = fx - w / 2;
+        lx.fillStyle = '#7a5410'; lx.fillRect(x0 - q, fy - 1.5 - q, w + 2 * q, 3 + 2 * q); lx.fillStyle = '#c8901e'; lx.fillRect(x0, fy - 1.5, w, 3); lx.fillStyle = '#ffd34a'; lx.fillRect(x0, fy - 1.5, w, 2.2);
+        if (w > 1.5) { lx.fillStyle = '#e8b030'; lx.fillRect(fx - q, fy - .5, 2 * q, q); lx.fillStyle = '#fff6c0'; lx.fillRect(x0 + q, fy - 1.5 + q, q, q); } continue; }
       const w = Math.abs(Math.cos(c.spin + u * 9)) > .4 ? 3 : 1; lx.fillStyle = '#a8761a'; lx.fillRect(px - (w >> 1), py - 1, w, 3); lx.fillStyle = '#ffd34a'; lx.fillRect(px - (w >> 1), py - 1, w, 2); if (w === 3) { lx.fillStyle = '#fff6c0'; lx.fillRect(px - 1, py - 1, 1, 1); } }
     if (opened && !still && t < p.count[1]) { const k = Math.floor((t - p.burst) / .16); if (k >= 0 && k < 6) sound('coin' + k, 'coin'); }
     /* glints around the open chest */
     if (opened) for (const s of sparks) { const v = still ? .5 : (Math.sin(t * 4 + s.ph) + 1) / 2; if (v < .55) continue; const sx = Math.round(cx + Math.cos(s.a) * s.r * .8), sy = Math.round(cy - 6 + Math.sin(s.a) * s.r * .45);
-      lx.fillStyle = '#fff6d0'; lx.fillRect(sx, sy, 1, 1); if (v > .85) { lx.fillRect(sx - 1, sy, 3, 1); lx.fillRect(sx, sy - 1, 1, 3); } }
+      lx.fillStyle = '#fff6d0'; if (K > 1) { const r = v > .85 ? 1.5 : .67; lx.fillRect(sx, sy, q * 2, q * 2); lx.fillRect(sx - r, sy + q / 2, 2 * r + 2 * q, q); lx.fillRect(sx + q / 2, sy - r, q, 2 * r + 2 * q); continue; } /* a four-point twinkle, thin on the fine grid */
+      lx.fillRect(sx, sy, 1, 1); if (v > .85) { lx.fillRect(sx - 1, sy, 3, 1); lx.fillRect(sx, sy - 1, 1, 3); } }
     /* the finds: each rises out of the chest and settles in a row below it, at twice its drawing */
     const nw = im => (DQ.pixelArt && DQ.pixelArt.natOf ? DQ.pixelArt.natOf(im)[0] : 0) || im.naturalWidth, iw = im => nw(im) * Math.max(1, Math.round(cw / 2 / nw(im))), /* the logical width: a fine drawing keeps its box */ size = Math.round(cw / 2), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
     /* as many to a row as fit the screen, rows centred under the chest */
     const per = Math.max(1, Math.min(items.length, Math.floor((lw - 4) / gap))), rowY = r => cy + Math.round(ch * .95) + r * (size + 14);
     const slot = i => { const r = Math.floor(i / per), inRow = Math.min(per, items.length - r * per), c = i - r * per; return [cx - Math.round((inRow - 1) * gap / 2) + c * gap, rowY(r)]; };
     p.finds.forEach((f, i) => { const u = still ? T.rise : t - f.at; const lab = finds[i]; if (u < 0) { if (lab) lab.classList.remove('on'); return; }
-      const im = imgOf(f.id, still ? () => cur && cur.el === el && draw(st.t) : null); const k = Math.min(1, u / T.rise), e = 1 - Math.pow(1 - k, 3), [tx, ty] = slot(i), fx = Math.round(cx + (tx - cx) * e), fy = Math.round(cy - 4 + (ty - (cy - 4)) * e - Math.sin(k * Math.PI) * 14);
+      const im = imgOf(f.id, still ? () => cur && cur.el === el && draw(st.t) : null, K * Math.max(1, Math.round(cw / 2 / 16))); const k = Math.min(1, u / T.rise), e = 1 - Math.pow(1 - k, 3), [tx, ty] = slot(i), fx = Math.round(cx + (tx - cx) * e), fy = Math.round(cy - 4 + (ty - (cy - 4)) * e - Math.sin(k * Math.PI) * 14);
       if (im.complete && im.naturalWidth) { const w = iw(im);
         lx.fillStyle = 'rgba(255,230,160,.18)'; lx.beginPath(); lx.ellipse(fx, fy, w * .7, w * .7, 0, 0, 6.283); lx.fill(); lx.drawImage(im, fx - Math.round(w / 2), fy - Math.round(w / 2), w, w); }
       if (k >= 1 && lab) { lab.classList.add('on'); const pg = v => DQ.toPage ? DQ.toPage(v) : v; /* screen to page pixels: the interface zoom (js/scale.js) */ Object.assign(lab.style, { left: pg(fx * U) + 'px', top: pg((fy + Math.round(size / 2) + 3) * U) + 'px' }); }
       if (u >= 0) sound('find' + i, /^gem_/.test(f.id) ? 'gem' : 'mat_metal'); });
-    x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(lo, 0, 0, lw * U, lh * U);
+    x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(lo, 0, 0, lw * U, lh * U); /* K = U: one to one */
     coinsEl.textContent = DQ.fmt(still ? p.coins : countAt(p, t));
     const over = t >= p.end; el.classList.toggle('cm-over', over); if (over) sound('end', 'collection'); };
   /* on the shared clock while it is open (the rays keep turning); nothing runs once it is closed */

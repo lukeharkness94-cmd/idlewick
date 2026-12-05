@@ -200,6 +200,37 @@ const { chromium } = require('playwright');
     const site = await p.evaluate(() => { const A = DQ.pixelArt, out = []; /* a restoration site at every stage, at the town's detail */
       const keep = A.sceneMeta.willowbrook; for (let st = 0; st <= 4; st++) { const c = A.sceneFor('willowbrook', { well: st }); out.push(c.width); } A.sceneMeta.willowbrook = keep; return out; });
     assert.deepEqual(site, [1280, 1280, 1280, 1280, 1280], 'the well draws at each stage');
+
+    /* (7) the home batch: the hearth room, its layers and the hero in it; the cottage's decor rooms, pieces and
+       fittings; the opening's pieces; the treasure chest. Each drawn at the scale it is shown, one art pixel per
+       design px, with real detail; the room's hotspots keep their places */
+    const home = await p.evaluate(async () => { const A = DQ.pixelArt, D = DQ.data, out = { low: [] }, load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
+      const cv = i => { if (i instanceof HTMLCanvasElement) return i; const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return c; };
+      const ru = await DQ.hearthRoomUrl('willowbrook', 12, 'clear', 3), ri = await load(ru); out.room = [ri.naturalWidth, ri.naturalHeight, A.logicalOf(ru), +A.fineness(cv(ri), 3).toFixed(2)];
+      const hu = DQ.heroFineUrl(DQ.S.look || {}, 'front', 0, null, 3), hi = await load(hu); out.hero = [hi.naturalWidth, A.logicalOf(hu), +A.fineness(cv(hi), 3).toFixed(2)];
+      for (const r of D.ROOMS) for (const k of [4, 6]) { const u = A.decorRoomUrl(r.id, k), i = await load(u), f = A.fineness(cv(i), k), lg = A.logicalOf(u);
+        if (i.naturalWidth !== 144 * k || lg[0] !== 144 || !(f > .2)) out.low.push(`room ${r.id}@${k}: ${i.naturalWidth} ${lg} ${f.toFixed(2)}`); }
+      out.pieces = 0; for (const d of D.DECOR_LIST) for (const k of [4, 6]) { const i = await load(A.decorUrl(d.id, k)), f = A.fineness(cv(i), k); out.pieces++; if (i.naturalWidth !== 16 * k || !(f > .2)) out.low.push(`${d.id}@${k}: ${i.naturalWidth} ${f.toFixed(2)}`); }
+      for (const [n, c, k] of [['belfry', A.openingBelfry('bell', 2, 'noon', 3), 3], ['pigeon', A.openingPigeon('sit', 3), 3], ['signpost', A.openingSignpost(3), 3], ['envelope', A.openingEnvelope('big', false, 4), 4], ['road', A.openingRoad('willowbrook', 'autumn', 3), 3]]) {
+        const pics = c && c.width ? [['', c]] : Object.entries(c || {}).filter(([, v]) => v && v.width); if (!pics.length) out.low.push(`opening ${n} missing`); /* the road is four layers: sky, far, mid, near */
+        for (const [l, pic] of pics) { const f = A.fineness(cv(pic), k); if (!(f > .2)) out.low.push(`opening ${n}${l && ':' + l}@${k}: ${f.toFixed(2)}`); } }
+      const ch = DQ.chestArt(4); out.chest = [ch.closed.width, ch.open.width, +A.fineness(ch.closed, 4).toFixed(2)];
+      return out; });
+    assert.deepEqual(home.room.slice(0, 3), [960, 840, [320, 280]], 'the hearth room drawn at 3x the detail keeps its 320 x 280 logical size ' + JSON.stringify(home.room));
+    assert.ok(home.room[3] > .2, 'the hearth room is finer than its blocks ' + home.room[3]);
+    assert.ok(home.hero[0] === 216 && home.hero[1][0] === 24 && home.hero[2] > .2, 'the house hero (72 x 96 art, 24 x 32 logical) at the room\'s 3x detail ' + JSON.stringify(home.hero));
+    assert.equal(home.pieces, 84, 'all 42 decor pieces at 4x and 6x');
+    assert.deepEqual(home.low, [], 'the decor rooms, pieces and the opening\'s pieces at their detail');
+    assert.ok(home.chest[0] === 128 && home.chest[2] > .2, 'the treasure chest at the scale it is shown ' + JSON.stringify(home.chest));
+    await p.evaluate(() => { const S = DQ.S; S.settings.homeView = 'hearth'; DQ.go('overview'); DQ.ui.render(true); });
+    await p.waitForFunction(() => { const i = document.querySelector('.home-scene img.hearth-room'); return i && i.complete && i.naturalWidth > 320; }, null, { timeout: 10000 });
+    await p.waitForTimeout(600);
+    const hearth = await p.evaluate(() => { const room = document.querySelector('.home-scene img.hearth-room'), lights = document.querySelector('.home-scene canvas.hearth-lights'), hero = document.querySelector('.home-scene img.hearth-hero');
+      return { room: [room.naturalWidth, room.offsetWidth], lights: lights && [lights.width, lights.offsetWidth], hero: hero && hero.naturalWidth ? [hero.naturalWidth, hero.offsetWidth] : null, spots: document.querySelectorAll('.home-scene .hearth-spot').length }; });
+    assert.equal(hearth.room[0], hearth.room[1], 'Home shows the hearth room one art pixel per design px ' + JSON.stringify(hearth));
+    if (hearth.lights) assert.equal(hearth.lights[0], hearth.lights[1], 'the fire\'s light layer at the room\'s detail ' + JSON.stringify(hearth));
+    if (hearth.hero) assert.equal(hearth.hero[0], hearth.hero[1], 'and the hero in it ' + JSON.stringify(hearth));
+    assert.ok(hearth.spots >= 6, 'the room keeps its hotspots ' + hearth.spots);
     assert.deepEqual(errors, []);
     console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan');
   } finally { await b.close(); }

@@ -133,7 +133,17 @@ const ART = A && A.Spr && (() => {
   };
 })();
 A.decorSprite = id => { const f = ART && ART[id]; if (!f) return null; const s = A.Spr(16, 16); f(s); return s; };
-A.decorUrl = id => (ART && ART[id]) ? A.url('decor:' + id, () => A.decorSprite(id)) : '';
+/* one pixel size (owner, 5 Dec 2026): a piece shown at k page px per pixel (the room 6x or 4x, the catalogue's 64 px
+   cards 4x) is drawn at k times the detail (A.fineUrl: the sprite engine rasterises its curves, polygons and lines on
+   the fine grid; the fine finish rounds what is painted in whole pixels), keeping its 16 x 16 logical size */
+A.decorUrl = (id, k = 1) => { if (!(ART && ART[id])) return ''; const K = A.fineK ? A.fineK(k) : 1; if (K === 1) return A.url('decor:' + id, () => A.decorSprite(id));
+  const t0 = performance.now(), u = A.fineUrl('decor:' + id, K, () => { const sp = A.decorSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; });
+  if (A.fineNote && !seenPiece.has(id + K)) { seenPiece.add(id + K); A.fineNote({ what: 'decor', key: id, k: K, ms: +(performance.now() - t0).toFixed(1) }); } return u; };
+const seenPiece = new Set();
+/* a fitting as the room picture shows it: its own drawing (A.furnSprite, js/pixel_nodes.js) at the scene's detail, so
+   the fittings stand one art pixel per design px beside the decor; cards elsewhere keep A.furnUrl */
+const fitUrl = (id, ic, k) => { const K = A.fineK ? A.fineK(k) : 1; if (K === 1 || !A.fineUrl) return A.furnUrl(id, ic);
+  return A.fineUrl('furn2:' + id, K, () => { const sp = A.furnSprite(id, ic); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }); };
 
 /* ---------- the room pictures (144 x 48, side-on like the hearth): wall, shelf, floor; painted dark so the pieces read ---------- */
 const ROOM_LOOK = {
@@ -141,27 +151,49 @@ const ROOM_LOOK = {
   workshop: { wall: '#5a4e42', floor: '#4e443a', pat: 'plank', win: 1 }, garden: { wall: '#7a5a38', floor: '#4a7a34', pat: 'fence', win: 0 }, quarters: { wall: '#6e6248', floor: '#6a4630', pat: 'plank', win: 1 }, trophy: { wall: '#3e3050', floor: '#4e4034', pat: 'panel', win: 0 }
 };
 const rooms = {};
-A.decorRoomUrl = id => { const L = ROOM_LOOK[id]; if (!L || !A.mix) return ''; if (rooms[id]) return rooms[id];
-  const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d'), mix = A.mix, f = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
+/* the room picture at k times the detail it is shown at (6x, 4x, 2x on phones): one art pixel per design px. The same
+   layout in room pixels; on the fine grid the outlines are one fine pixel, the wall and floor carry their grain (cloth,
+   tile, plank, grass), the windows show a few stars and the shelf board its edge light */
+A.decorRoomUrl = (id, k = 1) => { const L = ROOM_LOOK[id]; if (!L || !A.mix) return ''; const K = A.fineK ? A.fineK(k) : 1, ck = id + '@' + K; if (rooms[ck]) return rooms[ck]; const t0 = performance.now();
+  const c = K > 1 ? A.fineCanvas(RW, RH, K) : document.createElement('canvas'); if (K === 1) { c.width = RW; c.height = RH; }
+  const x = c.getContext('2d'), mix = A.mix, q = 1 / K, f = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) | 0; const rnd = () => { seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x6d2b79f5) | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296; };
+  const grain = (X, Y, w, h, col, n, o = {}) => { if (K === 1) return; const lt = mix(col, '#fff2c8', o.lt || .12), dk = mix(col, '#1a1838', o.dk || .2); for (let i = 0; i < w * h * n; i++) { const a = X + rnd() * w, b = Y + rnd() * h, len = o.len ? 1 + rnd() * o.len : q * (1 + (rnd() * 2 | 0));
+    f(rnd() < .5 ? lt : dk, Math.round(a * K) / K, Math.round(b * K) / K, o.v ? q : len, o.v ? len : q); } };
   const lo = mix(L.wall, '#1a1838', .3), hi = mix(L.wall, '#fff2c8', .12), ink = '#1a1014';
   if (L.pat === 'fence') { f('#2a3458', 0, 0, RW, 12); f('#3a4468', 0, 12, RW, 6); f('#4a4a6e', 0, 18, RW, 4); for (const [sx, sy] of [[20, 4], [51, 9], [88, 3], [121, 7], [137, 12]]) f('#e8e0c0', sx, sy);
-    f('#f0e6b8', 101, 5, 3, 3); f(L.wall, 0, 24, RW, 14); for (let X = 0; X < RW; X += 6) { f(lo, X, 24, 1, 14); f(hi, X + 1, 24, 1, 14); } }
-  else { f(L.wall, 0, 0, RW, 38);
-    if (L.pat === 'stripe') for (let X = 3; X < RW; X += 8) f(lo, X, 2, 2, 35);
-    if (L.pat === 'tile') for (let Y = 2; Y < 37; Y += 5) { f(lo, 0, Y, RW, 1); for (let X = (Y % 2) * 3; X < RW; X += 7) f(lo, X, Y, 1, 5); }
+    f('#f0e6b8', 101, 5, 3, 3); f(L.wall, 0, 24, RW, 14); for (let X = 0; X < RW; X += 6) { f(lo, X, 24, 1, 14); f(hi, X + 1, 24, 1, 14); }
+    if (K > 1) { /* the evening sky dithered between its bands, a lit moon rim, more stars; the palings grained, pointed and outlined */
+      for (const [Y, a, b] of [[12, '#2a3458', '#3a4468'], [18, '#3a4468', '#4a4a6e']]) for (let X = 0; X < RW; X += 2 * q) { f(a, X + (Math.round(X * K) % 4 ? 0 : q), Y, q, q); f(b, X, Y - q, q, q); }
+      f('#fffbe0', 101, 5, 3, q); f('#fffbe0', 101, 5, q, 3); f('#c8bc90', 103 + q, 6, 2 * q, 2 * q);
+      for (let i = 0; i < 26; i++) f(i % 4 ? '#a8a8c8' : '#f0ecd8', Math.round(rnd() * RW * K) / K, Math.round(rnd() * 16 * K) / K, q, q);
+      grain(0, 24, RW, 14, L.wall, 1.4, { v: 1, len: 4 });
+      for (let X = 0; X < RW; X += 6) { f(ink, X, 24, q, 14); f('#1a1838', X + 1 + q, 23, 5 - 2 * q, 1); f(L.wall, X + 1 + 2 * q, 23 + q, 5 - 4 * q, 1 - q); f(mix(L.wall, '#fff2c8', .3), X + 1 + 2 * q, 23 + q, q, 1 - q); f(mix(L.wall, '#1a1838', .4), X + 2, 30, q, q); }
+      f(mix(L.wall, '#1a1838', .35), 0, 28, RW, q); f(mix(L.wall, '#1a1838', .35), 0, 34, RW, q); } }
+  else { f(L.wall, 0, 0, RW, 38); grain(0, 2, RW, 34, L.wall, .9, L.pat === 'plank' ? { v: 1, len: 5 } : {});
+    if (L.pat === 'stripe') for (let X = 3; X < RW; X += 8) { f(lo, X, 2, 2, 35); if (K > 1) { f(mix(L.wall, '#1a1838', .45), X, 2, q, 35); f(hi, X + 2, 2, q, 35); for (let Y = 4; Y < 36; Y += 4) f(hi, X + .5, Y, q, q); } }
+    if (L.pat === 'tile') for (let Y = 2; Y < 37; Y += 5) { f(lo, 0, Y, RW, K > 1 ? 2 * q : 1); if (K > 1) f(hi, 0, Y + 2 * q, RW, q); for (let X = (Y % 2) * 3; X < RW; X += 7) { f(lo, X, Y, K > 1 ? 2 * q : 1, 5); if (K > 1) f(hi, X + 2 * q, Y + 2 * q, q, 5 - 2 * q); } }
     if (L.pat === 'plank') for (let X = 5; X < RW; X += 9) { f(lo, X, 2, 1, 35); f(hi, X + 1, 2, 1, 35); }
     if (L.pat === 'panel') { f('#8a6a2a', 0, 3, RW, 1); for (let X = 2; X < RW; X += 20) { f(lo, X, 26, 16, 10); f(hi, X, 26, 16, 1); } }
     /* dusk windows between the shelf spots */
     const wins = L.win === 2 ? [40, 88] : L.win === 1 ? [88] : [];
-    for (const wx of wins) { f(ink, wx - 1, 4, 18, 15); f('#6a4428', wx, 5, 16, 13); f('#2e3a62', wx + 1, 6, 14, 11); f('#4a4a72', wx + 1, 12, 14, 5); f('#e8e0c0', wx + 4, 8); f('#e8e0c0', wx + 11, 7); f('#6a4428', wx + 7, 6, 2, 11); f('#6a4428', wx + 1, 11, 14, 1); f('#9b6a3e', wx, 18, 16, 1); }
+    for (const wx of wins) { f(ink, wx - q, 5 - q, 16 + 2 * q, 13 + 2 * q); if (K === 1) f(ink, wx - 1, 4, 18, 15); f('#6a4428', wx, 5, 16, 13); f('#2e3a62', wx + 1, 6, 14, 11); f('#4a4a72', wx + 1, 12, 14, 5); f('#e8e0c0', wx + 4, 8); f('#e8e0c0', wx + 11, 7); f('#6a4428', wx + 7, 6, 2, 11); f('#6a4428', wx + 1, 11, 14, 1); f('#9b6a3e', wx, 18, 16, 1);
+      if (K > 1) { for (let i = 0; i < 10; i++) f(i % 3 ? '#c8c0a8' : '#ffffff', wx + 1.5 + rnd() * 12, 6.5 + rnd() * 4, q, q); f('#8a6038', wx + 7, 6, q, 11); f('#3a2818', wx + 9 - q, 6, q, 11); f('#c89a62', wx, 18, 16, q); f('rgba(200,220,255,.14)', wx + 2, 6, 2 * q, 10); } }
     f(ink, 0, 0, RW, 2); f(mix(L.wall, '#1a1838', .5), 0, 36, RW, 2); }
   /* the shelf: one long board on three brackets */
-  f(ink, 9, 21, 126, 1); f('#c08a52', 10, 22, 124, 1); f('#6a4428', 10, 23, 124, 1); f(ink, 9, 22, 1, 2); f(ink, 134, 22, 1, 2); for (const bx of [12, 71, 130]) { f('#3a2a20', bx, 24, 2, 2); }
+  if (K > 1) { f(ink, 10 - q, 22 - q, 124 + 2 * q, 2 + 2 * q); f('#c08a52', 10, 22, 124, 1); f('#e8b880', 10, 22, 124, q); f('#6a4428', 10, 23, 124, 1); f('#4a2c18', 10, 24 - q, 124, q); grain(10, 22.3, 124, 1.4, '#a8784a', 1.2, { len: 4 });
+    for (const bx of [12, 71, 130]) { f(ink, bx - q, 24, 2 + 2 * q, 2 + q); f('#5a3e2a', bx, 24, 2, 2); f('#7a563a', bx, 24, q, 2); } }
+  else { f(ink, 9, 21, 126, 1); f('#c08a52', 10, 22, 124, 1); f('#6a4428', 10, 23, 124, 1); f(ink, 9, 22, 1, 2); f(ink, 134, 22, 1, 2); for (const bx of [12, 71, 130]) { f('#3a2a20', bx, 24, 2, 2); } }
   /* the floor */
-  f(L.floor, 0, 38, RW, 10); f(mix(L.floor, '#fff2c8', .14), 0, 38, RW, 1);
+  f(L.floor, 0, 38, RW, 10); grain(0, 39, RW, 8, L.floor, 1.1, L.pat === 'fence' ? { v: 1, len: 2 } : { len: 5 }); f(mix(L.floor, '#fff2c8', .14), 0, 38, RW, 1); if (K > 1) f(mix(L.floor, '#fff2c8', .3), 0, 38, RW, q);
   if (L.pat === 'fence') { for (let X = 2; X < RW; X += 5) f(mix(L.floor, '#1a1838', .3), X, 40 + (X * 7) % 7, 1, 2); }
   else for (let X = 7; X < RW; X += 12) { f(mix(L.floor, '#1a1838', .35), X, 39, 1, 9); } f(mix(L.floor, '#1a1838', .4), 0, 47, RW, 1);
-  return (rooms[id] = c.toDataURL()); };
+  const u = c.toDataURL(); if (K > 1) { if (A.setLogical) A.setLogical(u, RW, RH); if (A.fineNote) A.fineNote({ what: 'decor-room', key: id, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
+  return (rooms[ck] = u); };
+/* the scale the room picture is shown at (css/hearthside.css .room-scene --rk): 2 on phones, 4 on the Fittings tab and on
+   short or narrower windows, else 6 */
+const sceneK = decorTab => { const m = window.matchMedia; if (m && m('(max-width:860px)').matches) return 2; const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
+DQ.decorSceneK = sceneK;
 
 /* ---------- the save ---------- */
 const row = () => Array.from({ length: NSLOT }, () => null);
@@ -201,12 +233,12 @@ DQ.decorPlace = (room, slot, id = null) => { if (DQ.decorPlaceWhy(room, slot, id
 
 /* ---------- on the House page: the room's picture with its six spots, then Fittings or Decor ---------- */
 const roomName = id => (D.ROOMS.find(r => r.id === id) || {}).name || id;
-const pieceImg = (id, cls = '') => `<img class="pxa ${cls}" src="${A.decorUrl(id)}" width="64" height="64" alt="" draggable="false">`;
-UI.decorScene = room => { const H = S().house, a = DQ.decorRoom(room.id), sel = UI.tab.houseView === 'decor' ? (UI.tab.decorSlot | 0) : -1, at = p => `--x:${p.x};--y:${p.y}`;
-  const fits = room.furn.map((fu, i) => (H.furn[fu.id] || 0) > 0 ? `<img class="pxa rs-piece rs-fit" style="${at(D.DECOR_FIT[i])}" src="${A.furnUrl(fu.id, fu.ic)}" alt="${esc(fu.name)}" draggable="false">` : '').join('');
+const pieceImg = (id, cls = '') => `<img class="pxa ${cls}" src="${A.decorUrl(id, 4)}" width="64" height="64" alt="" draggable="false">`; /* a 64 px card: 4x */
+UI.decorScene = room => { const H = S().house, a = DQ.decorRoom(room.id), sel = UI.tab.houseView === 'decor' ? (UI.tab.decorSlot | 0) : -1, at = p => `--x:${p.x};--y:${p.y}`, rk = sceneK(sel >= 0);
+  const fits = room.furn.map((fu, i) => (H.furn[fu.id] || 0) > 0 ? `<img class="pxa rs-piece rs-fit" style="${at(D.DECOR_FIT[i])}" src="${fitUrl(fu.id, fu.ic, rk)}" alt="${esc(fu.name)}" draggable="false">` : '').join('');
   const spots = D.DECOR_SLOTS.map((p, i) => { const id = a[i], d = id && D.DECOR[id];
-    return `${d ? `<img class="pxa rs-piece" style="${at(p)}" src="${A.decorUrl(id)}" alt="" draggable="false">` : ''}<button type="button" class="hearth-spot decor-spot ${d ? '' : 'empty'} ${i === sel ? 'sel' : ''}" style="${at(p)}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(p.name)}: ${d ? esc(d.name) : 'empty'}" data-tip="text:${esc(p.name)} · ${d ? esc(d.name) : 'Empty'}"></button>`; }).join('');
-  return `<div class="room-scene ${sel < 0 ? 'rs-fittings' : ''}" role="group" aria-label="${esc(room.name)}: six spots for decor"><img class="pxa rs-bg" src="${A.decorRoomUrl(room.id)}" width="${RW}" height="${RH}" alt="" draggable="false">${fits}${spots}</div>`; };
+    return `${d ? `<img class="pxa rs-piece" style="${at(p)}" src="${A.decorUrl(id, rk)}" alt="" draggable="false">` : ''}<button type="button" class="hearth-spot decor-spot ${d ? '' : 'empty'} ${i === sel ? 'sel' : ''}" style="${at(p)}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(p.name)}: ${d ? esc(d.name) : 'empty'}" data-tip="text:${esc(p.name)} · ${d ? esc(d.name) : 'Empty'}"></button>`; }).join('');
+  return `<div class="room-scene ${sel < 0 ? 'rs-fittings' : ''}" role="group" aria-label="${esc(room.name)}: six spots for decor"><img class="pxa rs-bg" src="${A.decorRoomUrl(room.id, rk)}" data-rk="${rk}" width="${RW}" height="${RH}" alt="" draggable="false">${fits}${spots}</div>`; };
 const card = (p, room, slot, here) => { const owned = DQ.decorOwned(p.id), where = owned && DQ.decorWhere(p.id), isHere = here === p.id, why = owned ? '' : DQ.decorBuyWhy(p.id);
   const state = !owned ? (why && why !== 'You already own it.' ? `<small class="hf-next">${esc(why)}</small>` : '') : isHere ? '<small class="ok">In this spot</small>' : where ? `<small class="hf-next">In the ${esc(roomName(where.room).toLowerCase())} · ${esc(D.DECOR_SLOTS[where.slot].name.toLowerCase())}</small>` : '<small class="hf-next">In the cupboard</small>';
   const btn = !owned ? `<button class="btn sm ${why ? '' : 'primary'}" data-do="decorbuy" data-a="${p.id}" ${why ? 'disabled' : ''}>Buy for ${UI.money(p.price)}</button>`

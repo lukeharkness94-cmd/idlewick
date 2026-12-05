@@ -66,7 +66,7 @@ const assert = require('node:assert/strict');
       out.onDecor = DQ.ui.tab.houseView === 'decor' && DQ.ui.tab.decorSlot === 2; out.cards = document.querySelectorAll('#view .decor-grid .decor-card').length; out.focus = document.activeElement && document.activeElement.getAttribute('data-a');
       out.ownedFirst = [...document.querySelectorAll('#view .decor-card[data-decor]')].slice(0, 4).every(c => DQ.decorOwned(c.dataset.decor));
       document.querySelector('#view .decor-card[data-decor="cat_bed"] [data-do="decorput"]').click(); out.clickPlaced = DQ.decorRoom('parlour')[2];
-      out.shown = !!document.querySelector('#view .room-scene img.rs-piece[src="' + A.decorUrl('cat_bed') + '"]') && !!document.querySelector('#view .room-scene img.rs-fit');
+      out.shown = !!document.querySelector('#view .room-scene img.rs-piece[src="' + A.decorUrl('cat_bed', +(document.querySelector('#view .room-scene .rs-bg') || {}).dataset.rk || 1) + '"]') /* drawn at the scene's own scale (5 Dec 2026, one pixel size) */ && !!document.querySelector('#view .room-scene img.rs-fit');
       document.querySelector('#view .decor-none [data-do="decorput"]').click(); out.clickCleared = DQ.decorRoom('parlour')[2];
       const sr = document.querySelector('#view .room-scene').getBoundingClientRect(), bs = [...document.querySelectorAll('#view .room-scene .decor-spot')].map(b => b.getBoundingClientRect());
       out.domInside = bs.every(b => b.left >= sr.left - 1 && b.right <= sr.right + 1 && b.top >= sr.top - 1 && b.bottom <= sr.bottom + 1 && b.width >= 48 / 1 * DQ.zoom - 1);

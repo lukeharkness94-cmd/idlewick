@@ -34,6 +34,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = t => { t = clam
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const canvasEl = (w, h, cls) => { const c = el('canvas', cls); c.width = w; c.height = h; c.setAttribute('aria-hidden', 'true'); return c; };
 const size = (e, w, h) => { e.style.width = w + 'px'; e.style.height = h + 'px'; };
+/* one pixel size (owner, 5 Dec 2026): a canvas shown at k page px per art pixel is given k times the pixels, and the
+   opening's pieces are drawn at that detail (js/opening_art.js), so one art pixel is one design px */
+const fk = k => (A().fineK ? A().fineK(k) : 1);
+const fit = (c, w, h, K) => { if (c.width !== w * K || c.height !== h * K) { c.width = w * K; c.height = h * K; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; return x; };
 const move = (e, x, y) => { e.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`; };
 
 /* ---------- the words: spoken or shown, a line at a time ---------- */
@@ -170,8 +174,8 @@ const inset = (state, i = 2, sky = 'noon') => { let box = R.inset; if (!box) { b
   const k = R.box.phone ? 3 : clamp(Math.floor(R.box.h / 260), 3, 5), c = box.firstChild; if (+box.dataset.k !== k) { box.dataset.k = k; size(c, 64 * k, 64 * k); } if (!box.classList.contains('on')) box.classList.add('on');
   /* the pigeon on the roof (R.pigeon: where it is, sitting or which wingbeat) is drawn over the belfry */
   const pg = R.pigeon, key = state + i + sky + '|' + (pg ? `${Math.round(pg.x)},${Math.round(pg.y)},${pg.frame}` : '-');
-  if (box.dataset.key !== key) { box.dataset.key = key; const x = c.getContext('2d'); x.clearRect(0, 0, 64, 64); const art = A().openingBelfry && A().openingBelfry(state, i, sky); if (art) x.drawImage(art, 0, 0);
-    const pa = pg && A().openingPigeon && A().openingPigeon(pg.frame); if (pa) x.drawImage(pa, Math.round(pg.x), Math.round(pg.y)); } };
+  if (box.dataset.key !== key + k) { box.dataset.key = key + k; const K = fk(k), x = fit(c, 64, 64, K); x.clearRect(0, 0, c.width, c.height); const art = A().openingBelfry && A().openingBelfry(state, i, sky, K); if (art) x.drawImage(art, 0, 0);
+    const pa = pg && A().openingPigeon && A().openingPigeon(pg.frame, K); if (pa) x.drawImage(pa, Math.round(pg.x * K), Math.round(pg.y * K)); } }; /* the pigeon moves a fine pixel at a time */
 const PERCH = { x: 46, y: 4 }; /* on the roof's right slope, facing the ridge */
 const perch = () => { R.pigeon = { x: PERCH.x, y: PERCH.y, frame: 'sit', flying: false }; };
 const pigeonTick = dt => { const pg = R.pigeon; if (!pg || !pg.flying) return; pg.x -= 26 * dt; pg.y -= 22 * dt; pg.frame = Math.floor(R.clock * 11) % 2 ? 'up' : 'down'; if (pg.y < -10 || pg.x < -12) R.pigeon = null; };
@@ -183,11 +187,16 @@ function roomShot() {
   const H0 = DQ.HEARTH_ROOM || { w: 320, h: 280, oy: 40, hero: { x: 140, y: 172 } }, HK = H0.heroK || 1 /* the hero at twice the room's scale, as at home (js/hearth.js) */, shot = addShot('op-room'), world = el('div', 'op-world'), img = new Image(), lights = canvasEl(H0.w, H0.h, 'op-lights');
   img.className = 'op-scene'; img.alt = ''; img.draggable = false;
   const fig = el('span', 'fig-stage op-hero'), hero = el('img', 'fig-img'); hero.alt = ''; hero.draggable = false; hero.src = DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''; fig.appendChild(hero);
-  const env = canvasEl(18, 12, 'op-env'), ea = A().openingEnvelope && A().openingEnvelope('small'); if (ea) env.getContext('2d').drawImage(ea, 0, 0);
+  const env = canvasEl(18, 12, 'op-env');
   world.append(img, lights, fig, env); shot.appendChild(world);
   const P = { shot, world, img, lights, lx: lights.getContext('2d'), fig, hero, env, k: 1, tx: 0, ty: 0, t: 0, envAt: null, H0 };
   P.layout = () => { const { w, h, phone } = R.box, k = P.k = phone ? clamp(Math.floor(h * .8 / H0.h), 1, 3) : Math.max(1, Math.floor(Math.min(w / H0.w, h / 240))), W = H0.w * k, H = H0.h * k;
     for (const e of [world, img, lights]) size(e, W, H);
+    /* the room, its light, the hero and the envelope at the detail they are shown at */
+    const K = fk(k); if (P.roomK !== K) { P.roomK = K; fit(lights, H0.w, H0.h, K);
+      (DQ.hearthRoomUrl ? DQ.hearthRoomUrl('saltmere', 8.4, 'clear', K) : Promise.resolve('')).then(u => { if (u && P.roomK === K) img.src = u; if (DQ.hearthLightsDraw) DQ.hearthLightsDraw(P.lx, P.t, .1, false); });
+      const hm = fk(HK * k / 3); if (DQ.heroFineUrl && A().FINE) { const u = DQ.heroFineUrl(S().look, 'front', 0, null, hm); if (u) hero.src = u; }
+      const ex = fit(env, 18, 12, K), ea = A().openingEnvelope && A().openingEnvelope('small', false, K); ex.clearRect(0, 0, env.width, env.height); if (ea) ex.drawImage(ea, 0, 0); }
     for (const [p, v] of Object.entries({ left: H0.hero.x * k + 'px', top: (H0.oy + H0.hero.y - 32 * HK) * k + 'px', width: 24 * HK * k + 'px', height: 32 * HK * k + 'px' })) hero.style.setProperty(p, v, 'important');
     size(env, 18 * k, 12 * k);
     /* phones see the door side of the room with the hero in it, so the letter's arrival is in view */
@@ -198,7 +207,6 @@ function roomShot() {
   P.envScreen = () => [P.tx + (ENV.to + 9) * P.k, P.ty + ENV.y * P.k];
   P.update = dt => { P.t += dt; if (DQ.hearthLightsDraw) DQ.hearthLightsDraw(P.lx, P.t, .1, !R.still); };
   P.remove = () => { R.shots.delete(P); dropShot(shot); };
-  (DQ.hearthRoomUrl ? DQ.hearthRoomUrl('saltmere', 8.4) : Promise.resolve('')).then(u => { if (u) img.src = u; if (DQ.hearthLightsDraw) DQ.hearthLightsDraw(P.lx, 0, .1, false); });
   R.shots.add(P); P.layout(); return P;
 }
 
@@ -209,6 +217,10 @@ function roadShot() {
   /* each layer is two copies of its seamless strip side by side; sliding it left by up to one copy always covers the
      screen, since the strip at its whole-number scale is at least as wide as the screen */
   for (const [name, f] of [['sky', .03], ['far', .14], ['mid', .5], ['near', 1]]) { const c = canvasEl(RD.w * 2, RD.h, 'op-layer op-' + name); if (L) for (let i = 0; i < 2; i++) c.getContext('2d').drawImage(L[name], i * RD.w, 0); shot.appendChild(c); layers[name] = { c, f }; }
+  /* the layers, the signpost and the falling leaves at the road's own scale (one art pixel per design px) */
+  const paintRoad = k => { const K = fk(k); if (Rd.fineK === K) return; Rd.fineK = K; const LL = A().openingRoad ? A().openingRoad(TOWN, season, K) : null;
+    for (const [name, { c }] of Object.entries(layers)) { const x = fit(c, RD.w * 2, RD.h, K); x.clearRect(0, 0, c.width, c.height); if (LL) for (let i = 0; i < 2; i++) x.drawImage(LL[name], i * RD.w * K, 0); }
+    const sx = fit(sc, 36, 46, K), spk = A().openingSignpost && A().openingSignpost(K); sx.clearRect(0, 0, sc.width, sc.height); if (spk) sx.drawImage(spk, 0, 0); fit(fx, RD.w, RD.h, K).setTransform(K, 0, 0, K, 0, 0); };
   const tint = el('div', 'op-roadtint'), fx = canvasEl(RD.w, RD.h, 'op-fx'), shadow = el('i', 'op-shadow'), hero = el('img', 'op-walker'), sign = el('div', 'op-sign'), sc = canvasEl(36, 46, 'op-signcv'), name = el('b', 'op-signname', 'Willowbrook');
   hero.alt = ''; hero.draggable = false; const sp = A().openingSignpost && A().openingSignpost(); if (sp) sc.getContext('2d').drawImage(sp, 0, 0); sign.append(name, sc);
   const hint = el('small', 'op-hint', R.box.phone ? 'Hold the screen to walk faster' : 'Hold Space or the mouse button to walk faster');
@@ -218,7 +230,7 @@ function roadShot() {
   const Rd = { shot, layers, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, k: 1, baseX: 0, ty: 0, dist: 0, frame: -1, end: R.opts.arrival ? 144 : 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
   for (let i = 0; i < 26; i++) Rd.leaves.push({ x: Math.random() * RD.w, y: Math.random() * RD.h, s: 8 + Math.random() * 10, p: Math.random() * 6.28 });
   Rd.layout = () => { const { w, h, phone } = R.box, k = Rd.k = phone ? Math.max(clamp(Math.floor(h * .66 / RD.h), 1, 4), Math.ceil(w / RD.w)) :Math.max(1, Math.ceil(Math.max(w / RD.w, h / RD.h) - .02)), W = RD.w * k, H = RD.h * k;
-    Rd.baseX = Math.round((w - W) / 2); Rd.ty = Math.round(phone ? Math.max(0, (h - H) * .3) : h - H);
+    Rd.baseX = Math.round((w - W) / 2); Rd.ty = Math.round(phone ? Math.max(0, (h - H) * .3) : h - H); paintRoad(k);
     for (const { c } of Object.values(layers)) { size(c, W * 2, H); c.style.left = Rd.baseX + 'px'; c.style.top = Rd.ty + 'px'; }
     for (const e of [tint, fx]) { size(e, W, H); e.style.left = Rd.baseX + 'px'; e.style.top = Rd.ty + 'px'; }
     /* the hero is the hand-drawn 72 x 96 figure at a whole 1x or 2x (one art pixel = u page px), feet on the road's
@@ -234,10 +246,11 @@ function roadShot() {
     const f = Math.floor(Rd.dist / 7) % 4; if (f !== Rd.frame) { if (!R.still && (f === 0 || f === 2) && Rd.frame >= 0) DQ.sfx && DQ.sfx('step'); Rd.frame = f; hero.src = frames[f]; }
     const hr = 9 + 8 * clamp(Rd.dist / Rd.end, 0, 1), tc = DQ.townTint ? DQ.townTint(hr) : [255, 255, 255], key = tc.join(','); if (key !== Rd.tintKey) { Rd.tintKey = key; tint.style.backgroundColor = `rgb(${key})`; } };
   Rd.update = dt => { const sp = 28 * (R.holding || R.hurried ? 3 : 1); Rd.dist += sp * dt; Rd.place();
-    const x = Rd.fxx, s = Rd.season; x.clearRect(0, 0, RD.w, RD.h); if (s === 'summer') return;
+    const x = Rd.fxx, s = Rd.season, q = 1 / (Rd.fineK || 1); x.clearRect(0, 0, RD.w, RD.h); if (s === 'summer') return;
     const col = s === 'autumn' ? ['#d8782a', '#c8482a', '#e8b040'] : s === 'winter' ? ['#f4f8fc', '#ffffff', '#e8eef6'] : ['#f4c4d0', '#ffffff', '#f8dce4'];
     Rd.leaves.forEach((l, i) => { l.y += l.s * dt * (s === 'winter' ? .8 : 1); l.x += (Math.sin(R.clock * 1.2 + l.p) * 8 - sp * .6) * dt; if (l.y > RD.h) { l.y = -2; l.x = Math.random() * RD.w; } if (l.x < -4) l.x += RD.w + 8;
-      x.fillStyle = col[i % 3]; x.fillRect(Math.round(l.x), Math.round(l.y), s === 'winter' ? 1 : 2, 1); }); };
+      x.fillStyle = col[i % 3]; const lx = Math.round(l.x / q) * q, ly = Math.round(l.y / q) * q; x.fillRect(lx, ly, s === 'winter' ? 1 : 2, 1);
+      if (q < 1) { x.fillStyle = s === 'winter' ? '#ffffff' : '#5a3418'; x.fillRect(lx, ly + 1 - q, s === 'winter' ? q : 2, q); } }); }; /* a leaf's shaded edge or a flake's sparkle on the fine grid */
   Rd.remove = () => { R.shots.delete(Rd); dropShot(shot); };
   R.shots.add(Rd); Rd.layout(); return Rd;
 }
@@ -326,9 +339,9 @@ const letterHtml = (name = '') => {
 };
 DQ.wrenLetterHtml = letterHtml;
 const openLetter = () => { const name = (S().name || 'friend').trim() || 'friend', box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
-  const env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = env.getContext('2d'); x.clearRect(0, 0, 48, 46); const a = A().openingEnvelope && A().openingEnvelope('big', open); if (a) x.drawImage(a, 0, open ? 0 : 14); };
+  const K = fk(kB), env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = fit(env, 48, 46, K); x.clearRect(0, 0, env.width, env.height); const a = A().openingEnvelope && A().openingEnvelope('big', open, K); if (a) x.drawImage(a, 0, open ? 0 : 14 * K); };
   draw(false); size(env, 48 * kB, 46 * kB); R.drawEnv = draw;
-  const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s); if (a) c.getContext('2d').drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
+  const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s, K); if (a) fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
   const paper = el('div', 'letter-paper op-letter', letterHtml(name));
   paper.setAttribute('role', 'document'); paper.setAttribute('aria-label', 'Wren’s letter');
   box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env;
