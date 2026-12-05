@@ -175,6 +175,31 @@ const { chromium } = require('playwright');
     for (const [n, list] of Object.entries(scenes)) { assert.ok(list.length, n + ' is on screen');
       for (const r of list) { assert.equal(r.perPx, 1, `${n}: one art pixel per design px ${JSON.stringify(r)}`); if (r.k > 1) assert.ok(r.fine > .2, `${n}: drawn at its detail ${JSON.stringify(r)}`); } }
     assert.ok(scenes.hunt[0].k >= 3 && scenes.capture[0].k >= 3 && scenes.plate[0].k === 6, 'the moose, the griffin and the plate are fine drawings ' + JSON.stringify(scenes));
+    /* (5) the towns (batch: town scenes): every town, ruined and restored, at the 2x it is shown at with real fine
+       detail; a site at each stage and the landmarks keep their logical sizes; the layers over the town (life, walkers,
+       pokes) are drawn at the same detail, the walkers' feet still on rows 162 and 244 */
+    const towns = await p.evaluate(() => { const A = DQ.pixelArt, D = DQ.data, out = { towns: {}, sites: {} };
+      for (const t of ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak', 'gloomfen', 'emberfall', 'skyreach', 'hollow']) { const done = {}; for (const k of Object.keys(D.PROJECTS)) if (D.PROJECTS[k].town === t) done[k] = 4;
+        const a = A.sceneFor(t, {}), b = A.sceneFor(t, done), lm = a.meta.landmark;
+        out.towns[t] = { size: [a.width, a.height, a.lw, a.lh], ruined: +A.fineness(a, 2).toFixed(3), restored: +A.fineness(b, 2).toFixed(3), landmark: lm ? [lm.w, lm.h, lm.x + lm.w <= 640] : null }; }
+      for (const kind of ['inn', 'well', 'windmill', 'forge', 'bell']) out.sites[kind] = [0, 1, 2, 3, 4].map(st => { const c = A.stageCanvas(kind, st, 2); return [c.width, +A.fineness(c, 2).toFixed(2)]; });
+      return out; });
+    for (const [t, r] of Object.entries(towns.towns)) {
+      assert.deepEqual(r.size, [1280, 720, 640, 360], t + ': a 640 x 360 town drawn at 2x the detail');
+      assert.ok(r.ruined > .2 && r.restored > .2, t + ': finer than its blocks, ruined and restored ' + JSON.stringify(r));
+      if (r.landmark) assert.ok(r.landmark[0] <= 130 && r.landmark[1] <= 110 && r.landmark[2], t + ': its landmark in scene pixels, inside the picture ' + JSON.stringify(r.landmark)); }
+    for (const [kind, rows] of Object.entries(towns.sites)) rows.forEach(([w, f], st) => assert.ok(w === 64 && f > .2, `${kind} at stage ${st}: 32 x 32 drawn at 2x, finer than its blocks ${JSON.stringify(rows)}`));
+    await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); });
+    await p.waitForFunction(() => document.querySelector('.home-scene canvas.town-walkers') && document.querySelector('.home-scene canvas.town-life-under') && document.querySelector('.home-scene canvas.lw-poke-layer'), null, { timeout: 8000 });
+    const lay = await p.evaluate(() => { const img = document.querySelector('.home-scene img.scene'), k = Math.round(img.naturalWidth / DQ.pixelArt.natOf(img)[0]);
+      const cvs = ['town-walkers', 'town-life-under', 'town-life-over', 'lw-poke-layer'].map(c => { const cv = document.querySelector('.home-scene canvas.' + c); return [c, cv.width, cv.height, cv.getContext('2d').getTransform().a]; });
+      return { k, cvs, scale: +img.dataset.scale, feet: DQ.townWalkersLive()[0].walkers.map(w => w.y) }; });
+    assert.equal(lay.k, 2, 'Home shows the town drawn at 2x');
+    for (const [c, w, h, a] of lay.cvs) assert.deepEqual([w, h, a], [1280, 720, 2], c + ' is drawn at the town\'s own detail');
+    assert.ok(lay.feet.every(y => [162, 163, 244, 245].includes(y)), 'the walkers keep to the streets ' + lay.feet);
+    const site = await p.evaluate(() => { const A = DQ.pixelArt, out = []; /* a restoration site at every stage, at the town's detail */
+      const keep = A.sceneMeta.willowbrook; for (let st = 0; st <= 4; st++) { const c = A.sceneFor('willowbrook', { well: st }); out.push(c.width); } A.sceneMeta.willowbrook = keep; return out; });
+    assert.deepEqual(site, [1280, 1280, 1280, 1280, 1280], 'the well draws at each stage');
     assert.deepEqual(errors, []);
     console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan');
   } finally { await b.close(); }

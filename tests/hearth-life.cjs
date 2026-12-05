@@ -96,7 +96,7 @@ const { chromium } = require('playwright');
     const cheer = await p.evaluate(() => { DQ.S.coins = Math.max(DQ.S.coins, 100); DQ.go('projects'); const ok = DQ.finishProject('well'); DQ.ui.render(true); return ok; });
     assert.ok(cheer, 'the well was finished');
     await p.waitForFunction(() => DQ.townWalkersLive().some(l => l.cheer && l.cheer.id === 'well'), null, { timeout: 5000 });
-    const px = await p.evaluate(() => { const cv = document.querySelector('.village-scene canvas.town-walkers'), s = DQ.pixelArt.siteLayout(DQ.S.town).find(x => x.id === 'well'), d = cv.getContext('2d').getImageData(s.X - 14, s.Y + 22, 64, 24).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
+    const px = await p.evaluate(() => { const cv = document.querySelector('.village-scene canvas.town-walkers'), s = DQ.pixelArt.siteLayout(DQ.S.town).find(x => x.id === 'well'), k = cv.fineK || 1, d = cv.getContext('2d').getImageData((s.X - 14) * k, (s.Y + 22) * k, 64 * k, 24 * k).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n / (k * k); }); /* the layer is drawn at the scene's detail (k times its size): count in scene pixels */
     assert.ok(px > 60, 'townsfolk stand in front of the site: ' + px);
     const gone = await p.evaluate(() => { DQ.townCheer.at -= 61000; return new Promise(r => setTimeout(() => r(DQ.townWalkersLive().some(l => l.cheer)), 300)); });
     assert.equal(gone, false, 'and go home after a minute');

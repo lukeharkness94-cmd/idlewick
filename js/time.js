@@ -177,11 +177,13 @@ const dayMoment = mo => {
 const regionMoment = id => {
   const town = D.TOWN[id], t = R.regionText({ id, name: town.name, tag: town.tag }), A = DQ.pixelArt || {};
   let art = '';
-  try { const url = DQ.sceneUrl && DQ.sceneUrl(id), meta = A.sceneMeta && A.sceneMeta[id], lm = meta && meta.landmark, W = 112, H = 72;
+  /* one art pixel per design pixel (owner, 5 Dec 2026): the town is drawn at k times the detail (A.logicalOf keeps its
+     640 x 360 size), so its landmark is cropped from it at that k, an 84 x 54 window of the scene at 2x */
+  try { const url = DQ.sceneUrl && DQ.sceneUrl(id), meta = A.sceneMeta && A.sceneMeta[id], lm = meta && meta.landmark, lg = (url && A.logicalOf && A.logicalOf(url)) || [640, 360], k = A.fineK ? A.fineK(2) : 1, W = k > 1 ? 84 : 112, H = k > 1 ? 54 : 72;
     /* the landmark whole when it fits, else its top (the windmill's sails, the lighthouse's lamp) */
     const cx = lm ? lm.x + lm.w / 2 : 320, top = lm ? (lm.h <= H - 8 ? lm.y + lm.h / 2 - H / 2 : lm.y - 4) : 180 - H / 2;
-    const X = Math.max(0, Math.min(640 - W, Math.round(cx - W / 2))), Y = Math.max(0, Math.min(360 - H, Math.round(top)));
-    if (url) art = `<span class="lwm-scene" aria-hidden="true" style="width:${W}px;height:${H}px;background-image:url('${url}');background-size:640px 360px;background-position:-${X}px -${Y}px"></span>`; } catch (e) { console.error("arrival picture", e); }
+    const X = Math.max(0, Math.min(lg[0] - W, Math.round(cx - W / 2))), Y = Math.max(0, Math.min(lg[1] - H, Math.round(top)));
+    if (url) art = `<span class="lwm-scene" aria-hidden="true" style="width:${W * k}px;height:${H * k}px;background-image:url('${url}');background-size:${lg[0] * k}px ${lg[1] * k}px;background-position:-${X * k}px -${Y * k}px"></span>`; } catch (e) { console.error("arrival picture", e); }
   stats.regions++;
   return { type: 'region', id, cls: 'time region', col: town.col || '#d8b050', times: R.titleTimes('region'), html: () => html(art, t), sound: () => play('time_region_' + id), valid: () => S().town === id, text: t };
 };

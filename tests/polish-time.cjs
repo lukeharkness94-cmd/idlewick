@@ -210,7 +210,8 @@ const hero = async (b, flag, vp = { width: 1440, height: 900 }) => {
       return { snap: window.__snap(), showing: DQ.titleMoment.showing(), scene: e && { w: e.offsetWidth, bg: getComputedStyle(e).backgroundSize } }; });
     assert.equal(arr.showing && arr.showing.type, 'region', 'the first arrival: its title ' + JSON.stringify(arr.showing));
     assert.match(arr.showing.text, /Market village\s*Mossbarrow\s*Sheep, a windmill/);
-    assert.ok(arr.scene && arr.scene.w === 112 && arr.scene.bg === '640px 360px', 'the town as it stands, at 1x ' + JSON.stringify(arr.scene));
+    /* one art pixel per design pixel (5 Dec 2026): the town is drawn at 2x the detail, so its landmark is shown at 2x of an 84 x 54 window */
+    assert.ok(arr.scene && arr.scene.w === 168 && arr.scene.bg === '1280px 720px', 'the town as it stands, one art pixel to a design pixel ' + JSON.stringify(arr.scene));
     assert.deepEqual(await p.evaluate(() => window.__sfx.filter(n => /region/.test(n))), ['time_region_mossbarrow'], 'its own sting, not the old one');
     assert.ok(await p.evaluate(() => (DQ.S.journal || []).some(e => /Arrived in Mossbarrow for the first time/.test(e.text))), 'the journal still notes it');
     await p.waitForTimeout(400); assert.equal(await p.evaluate(() => window.__snap()), arr.snap, 'an arrival: the save unchanged while it plays');

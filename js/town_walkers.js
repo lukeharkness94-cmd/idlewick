@@ -76,6 +76,7 @@ const drawCheer = (x, ch) => { const f = (c, a, b, ww, hh) => { x.fillStyle = c;
     if (hop > .3) { f('#e0b088', px - 1, Yf - 12, 1, 3); f('#e0b088', px + 5, Yf - 12, 1, 3); } else { f(cloth, px - 1, Yf - 7, 1, 3); f(cloth, px + 5, Yf - 7, 1, 3); } }
   /* confetti and petals drifting down over the site, thinning out at the end */
   const n = Math.round(22 * fade); for (let i = 0; i < n; i++) { const per = 2.6 + rnd() * 1.6, off = rnd() * per, u = ((el + off) % per) / per, sx = X + 16 + (rnd() - .5) * 52, c = CONFETTI[Math.floor(rnd() * CONFETTI.length)];
+    if ((x.getTransform ? x.getTransform().a : 1) > 1) { const cx = sx + Math.sin(el * 2.2 + i) * 3, cy = Y - 16 + u * 50, sp = Math.sin(el * 6 + i) > 0; x.fillStyle = c; x.fillRect(Math.round(cx * 2) / 2, Math.round(cy * 2) / 2, sp ? 1 : .5, sp ? .5 : 1); if (i % 3 === 0) { x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(Math.round(cx * 2) / 2, Math.round(cy * 2) / 2, .5, .5); } continue; }
     f(c, sx + Math.sin(el * 2.2 + i) * 3, Y - 16 + u * 50, i % 3 ? 1 : 2, 1); } };
 
 const draw = (x, w) => { if (chibi(x, w, w.look || (w.look = { skin: w.skin, hair: w.hair, hs: w.hs, cloth: w.cloth, basket: w.basket }), w.rest > 0 ? 0 : Math.floor(w.walked / 3) % 2)) return; const X = Math.round(w.x), Y = w.y, f = (c, a, b, ww, hh) => { x.fillStyle = c; x.fillRect(a, b, ww, hh); };
@@ -99,7 +100,7 @@ const fit = L => { const { img, cv } = L; if (!img.isConnected) return; const cs
   Object.assign(cv.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition, borderRadius: cs.borderRadius }); };
 const attach = img => { if (img.dataset.walkers || img.classList.contains('scene-old') || !img.dataset.town) return;
   const go = () => { if (!img.isConnected || img.dataset.walkers) return; const [W, H] = natOf(img); if (!W || !H) return;
-    img.dataset.walkers = '1'; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true');
+    img.dataset.walkers = '1'; const cv = sized(document.createElement('canvas'), W, H, kOf(img)); cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true');
     img.after(cv); const L = { img, cv, x: cv.getContext('2d'), walkers: makeWalkers(img.dataset.town, W), givers: [], W, key: '' };
     if (window.ResizeObserver) { L.ro = new ResizeObserver(() => { fit(L); placeTags(L); }); L.ro.observe(img); } fit(L); syncGivers(L); layers.add(L); tick.start(); };
   if (img.complete) go(); else img.addEventListener('load', go, { once: true }); };
@@ -110,7 +111,7 @@ Q.townWalkersLive = () => [...layers].filter(L => L.cv.isConnected).map(L => ({ 
 /* the opening (js/intro.js) walks its own cast over its own picture of the town: the same figures and the same clock,
    told where to go (goal, face, hold, leave, carry, pose, hidden). Never on the Home or Village scenes. */
 Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected) return null; const W = o.W || natOf(img)[0] || (A && A.SCENE_W) || 640, H = o.H || natOf(img)[1] || (A && A.SCENE_H) || 360;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true'); img.dataset.walkers = '1'; img.after(cv);
+  const cv = sized(document.createElement('canvas'), W, H, o.W ? 1 : kOf(img)); cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true'); img.dataset.walkers = '1'; img.after(cv);
   const L = { img, cv, x: cv.getContext('2d'), walkers: o.walkers || makeWalkers(o.town || 'willowbrook', W, o.count), givers: [], W, key: '', own: true, giverKey: 'own' };
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); tick.start();
   return { L, remove: () => { L.ro && L.ro.disconnect(); cv.remove(); layers.delete(L); } }; };
@@ -152,6 +153,10 @@ const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) retu
   sky.set(k, c); return c; };
 /* the scene's logical size (js/pixelart.js natOf): a town drawn at k times the detail keeps its 640 x 360 coordinates */
 function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; }
+/* the walkers' layer is drawn at the scene's own detail: a canvas k times the scene's size with its context scaled, so
+   the chibis (js/town_scene.js) come out in the town's fine pixels and every coordinate stays in scene pixels */
+function kOf(img) { const nat = img.naturalWidth || 0, lw = natOf(img)[0] || nat; return lw ? Math.max(1, Math.round(nat / lw)) : 1; }
+function sized(cv, W, H, K) { cv.width = W * K; cv.height = H * K; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(K, 0, 0, K, 0, 0); cv.fineK = K; return cv; }
 const fitHome = () => { const img = document.querySelector('.home-scene img.scene'); if (!img || !img.naturalWidth) return; const box = img.parentElement;
   img.removeAttribute('style'); box.style.height = ''; box.style.removeProperty('background-color');
   const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
