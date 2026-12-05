@@ -1754,4 +1754,4 @@ levels; that needs play.
 - **Near-level kill achievements and a saved bell** (5 Dec 2026; `js/engine.js` `kill()`, `js/state.js`, `js/fx.js`,
   `tests/kills-bell.cjs`): Slayer I-III and Legend Hunter read `S.fairKills` (creatures no more than 5 below Combat level);
   the bell's newest 50 notes are saved as plain words in `S.bell` and restored on load.
-- Not built: a condition set for the companion's trick (waiting on the owner's answer).
+- Dropped (owner, 5 Dec 2026): a condition set for the companion's trick.

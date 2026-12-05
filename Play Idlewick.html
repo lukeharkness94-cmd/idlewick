@@ -17692,11 +17692,11 @@ const tierOf = m => !m ? 'normal' : m.boss ? 'boss' : m.mini ? 'mini' : 'normal'
 const CLOSE = { maxH: 2.4, step: 1, floor: .5 };
 /* one pixel size on the stage (owner, 5 Dec 2026): the hero is one hand-drawn 72 x 96 figure, three art pixels to its
    24 x 32 logical pixel, fought at 1x or 2x of it. The stage's scale (page px per logical hero px) is therefore 3 or 6:
-   the stylesheet's --k for the window and the camera (3 to 6) is snapped to the nearer, a tie going down (4 -> 3,
-   5 -> 6). A creature's scale is then a whole multiple of the hero's art pixel (pixelUnit: 1 or 2 page px), so its
+   the stylesheet's --k for the window and the camera (3 to 6) is snapped to the nearer, a tie going up (4 -> 6, owner
+   5 Dec 2026: laptops fight one size up and crop more of the scene rather than shrink the fighters). A creature's scale is then a whole multiple of the hero's art pixel (pixelUnit: 1 or 2 page px), so its
    drawing, made at scale / unit times the detail, shows its pixels at the hero's size. */
 const HERO_UNIT = 3;
-const heroStageK = cssK => ((+cssK || 4) <= 4.5 ? 3 : 6);
+const heroStageK = cssK => ((+cssK || 4) < 4 ? 3 : 6);
 const pixelUnit = k => Math.max(1, Math.round((+k || HERO_UNIT) / HERO_UNIT));
 const snapFoeScale = (s, k, drawn = 0, maxPx = Infinity) => { const u = pixelUnit(k); let v = Math.max(u, Math.round(s / u) * u);
   if (v > s && drawn && v * drawn > maxPx) v -= u; return Math.max(u, v); };

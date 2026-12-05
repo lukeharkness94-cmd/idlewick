@@ -99,7 +99,7 @@ const { chromium } = require('playwright');
       for (let i = 0; i < 80 && !(Q.combatMotion.foeShown && Q.combatMotion.foeShown()); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 300));
       const a = document.querySelector('#view .encounter-arena'), c = document.querySelector('#av-you .cm-hero canvas.cm-px'), f = document.querySelector('#av-foe .cm-foe canvas.cm-px'), z = Q.zoom || 1;
       return { k: +getComputedStyle(a).getPropertyValue('--k'), hero: c.getBoundingClientRect().width / z / c.width, foe: f.getBoundingClientRect().width / z / f.width, rule: [3, 4, 5, 6].map(CM.heroStageK), snap: [CM.snapFoeScale(5, 6), CM.snapFoeScale(5, 3), CM.snapFoeScale(1, 6)] }; });
-    assert.deepEqual(stage.rule, [3, 3, 6, 6], 'the stage is 3 or 6 page px per logical hero pixel');
+    assert.deepEqual(stage.rule, [3, 6, 6, 6], 'the stage is 3 or 6 page px per logical hero pixel, a laptop\'s 4 going up to 6');
     assert.deepEqual(stage.snap, [6, 5, 2], 'a creature\'s scale is a whole multiple of the hero\'s art pixel');
     assert.ok([3, 6].includes(stage.k), 'the fight stage at 1x or 2x of the 72 x 96 hero: ' + stage.k);
     assert.ok(Math.abs(stage.hero - stage.k / 3) < .01, 'the fighting hero shows one art pixel at ' + stage.k / 3 + ' page px: ' + stage.hero);

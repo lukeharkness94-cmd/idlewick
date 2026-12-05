@@ -76,7 +76,8 @@ dated line to the history file.
   "all creatures, monsters and the main character should use the same pixel count ... I like the count for the
   creatures"; 5 Dec: the fine look everywhere, below): a figure shown much larger than its drawing gets a bigger drawing
   rather than bigger pixels. The hero is one hand-drawn 72 × 96 figure (owner, 5 Dec), shown at 1× or 2× (the fight
-  stage's scales are chosen so the hero's pixel is 1 or 2 design px and creatures match); until the hero batch lands,
+  stage's scales are chosen so the hero's pixel is 1 or 2 design px and creatures match; a stage between the two goes
+  up to 2× and crops more of the scene, so laptops fight no smaller than before, owner 5 Dec); until the hero batch lands,
   the 24 × 32 hero and its 48 × 64 finer drawing (`js/pixel_hero_fine.js`) are drawn at the detail of their display
   scale. Creatures taller or longer than the hero have 64 × 64 side and front drawings (`js/pixel_big_beasts.js` side,
   `js/pixel_big_fronts.js` front: troll, yeti, cloud giant, golems, drake, wyvern, horror, storm elemental, elephant
