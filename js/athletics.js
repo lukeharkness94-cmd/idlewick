@@ -69,7 +69,7 @@ Q.courseArtUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !ri
 Q.courseCardUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('coursecard:' + id, () => { const spec = D.ATH[r.course].spec, [cx, top] = rig.courseCrop(spec), spr = A.Spr(32, 32); rig.coursePaint(spr, spec, r.v, 32 - 2 * cx, -top); return spr; }); };
 Q.installCourseArt = () => { if (!A || !Q.artImage || Q.artImage._course) return; const art0 = Q.artImage;
   /* cards show the drawing as drawn; the work scene's own picture (the side view) is at the hero's 3x */
-  Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => { if (kind !== 'course') return art0(kind, id, size, cls, alt, view); if (view === 'side') { const u = Q.courseArtUrl(id); return u ? A.img(u, 64, 64, 192, cls, alt || id) : ''; } const u = Q.courseCardUrl(id); return u ? A.img(u, 32, 32, size, cls, alt || id) : ''; };
+  Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => { if (kind !== 'course') return art0(kind, id, size, cls, alt, view); if (view === 'side') { const u = Q.courseArtUrl(id); return u ? A.img(u, 64, 64, 192, cls, alt || id) : ''; } const nb = size >= 64 && A.nodeBigUrl && A.nodeBigUrl('course', id); if (nb) return A.img(nb, 64, 64, size, cls + ' px-big', alt || id); const u = Q.courseCardUrl(id); return u ? A.img(u, 32, 32, size, cls, alt || id) : ''; };
   Q.artImage._course = true; };
 Q.installCourseArt();
 

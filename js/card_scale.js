@@ -14,13 +14,16 @@
 const Q = window.DQ, UI = Q.ui;
 const SIZE = {
   wood: { flax: 1, hazel: 1, elder: 1, _: 2, w: 32, h: 48 },
-  fish: { pike: 2, catfish: 2, monkfish: 2, anglerfish: 2, tuna: 2, swordfish: 2, shark: 2, basaltjaw: 2, stormray: 2, bogray: 2, voideel: 2, skyfin: 2, _: 1, w: 64, h: 64 },
+  fish: { _: 1, w: 64, h: 64 },
   mine: { _: 2, w: 32, h: 32 }, thieve: { _: 2, w: 32, h: 32 },
   /* Athleticism's stations: a 32 px close-up of the bag, log or weight at the hero's own 3x */
   course: { _: 3, w: 32, h: 32 } };
 Q.cardScale = (kind, id) => { const t = SIZE[kind]; return t ? (t[id] || t._) : 0; };
 const apply = () => { document.querySelectorAll('#view .activity-choices .illustrated-card[data-a]').forEach(card => { const kind = card.dataset.a, t = SIZE[kind]; if (!t || card.dataset.scaled) return;
-  const img = card.querySelector('.choice-art img'); if (!img) return; const k = Q.cardScale(kind, card.dataset.b);
+  const img = card.querySelector('.choice-art img'); if (!img) return;
+  /* a 64 x 64 drawing is shown at exactly 64 px, as every card picture is (owner, 5 Dec 2026) */
+  if (img.classList.contains('px-big') || kind === 'fish') { card.dataset.scaled = 1; card.classList.add('card-scaled'); for (const [p, v] of [['width', '64px'], ['height', '64px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); return; }
+  const k = Q.cardScale(kind, card.dataset.b);
   card.dataset.scaled = k; card.classList.add('card-scaled'); for (const [p, v] of [['width', t.w * k + 'px'], ['height', t.h * k + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }); };
 const render0 = UI.render; UI.render = (...a) => { const r = render0(...a); try { apply(); } catch (e) { /* cards keep their old size */ } return r; };
 })();

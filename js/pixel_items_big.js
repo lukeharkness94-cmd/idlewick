@@ -12,6 +12,12 @@ const Q = window.DQ, D = Q.data, A = Q.pixelArt; if (!A || !A.url) return;
 A.ITEM_BIG = A.ITEM_BIG || {};
 A.hasItemBig = id => !!A.ITEM_BIG[id];
 A.itemBigUrl = id => { const f = A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
+/* gathering subjects on the same grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"): trees, ore rocks, thieving
+   marks and Athleticism's stations, keyed 'wood:oak', 'mine:copper', 'thieve:farmer', 'course:<id>' -> () => a 64 x 64
+   sprite. A card shows every picture at exactly 64 px (1x), so every card has one pixel size; a subject's real size is
+   drawn inside its canvas (a minnow small, an oak filling it), never by enlarging the picture. */
+A.NODE_BIG = A.NODE_BIG || {};
+A.nodeBigUrl = (kind, id) => { const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = A.NODE_BIG[k]; return f ? A.url('nodebig:' + k, f) : null; };
 /* raw fish share their fishing spot's 64 x 64 drawing (the same subject in the same view; AGENTS.md: reuse the same
    subject art wherever the view is the same) */
 for (const n of (D.NODES && D.NODES.fish) || []) if (n.item && D.ITEMS[n.item] && !A.ITEM_BIG[n.item]) A.ITEM_BIG[n.item] = () => A.fishPortrait ? A.fishPortrait(n.id) : null;

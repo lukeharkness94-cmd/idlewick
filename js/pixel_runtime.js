@@ -23,6 +23,8 @@ A.creatureBigViewUrl = (id, view) => { const f = view && A.BIG_VIEWS[view] && A.
 A.hasCreatureView = (id, view) => !!(A.VIEWS[view] && A.VIEWS[view][id]) || !!(A.BIG_VIEWS[view] && A.BIG_VIEWS[view][id]);
 Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   const item = D.ITEMS[id];
+  /* a gathering subject's 64 x 64 drawing (js/pixel_items_big.js A.NODE_BIG) wherever its box is 64 px or more */
+  if (size >= 64 && A.nodeBigUrl && ['wood', 'tree', 'mine', 'rock', 'thieve'].includes(kind)) { const u = A.nodeBigUrl(kind, id); if (u) return img(u, 64, 64, size, cls + ' px-big', alt || id); }
   /* an item's 64 x 64 drawing where its box shows it at 1x or more (js/pixel_items_big.js); the 16 x 16 sprite elsewhere */
   if (kind === 'item') { if (!item) return ''; const big = size >= 64 && A.itemBigUrl ? A.itemBigUrl(id) : null; return big ? img(big, 64, 64, size, cls + ' px-big', alt || item.name) : img(A.itemUrl(id), 16, 16, size, cls, alt || item.name); }
   if (kind === 'creature' || kind === 'thieve') { const k = String(id).replace(/^wild_/, '');

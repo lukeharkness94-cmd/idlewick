@@ -34469,6 +34469,12 @@ const Q = window.DQ, D = Q.data, A = Q.pixelArt; if (!A || !A.url) return;
 A.ITEM_BIG = A.ITEM_BIG || {};
 A.hasItemBig = id => !!A.ITEM_BIG[id];
 A.itemBigUrl = id => { const f = A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
+/* gathering subjects on the same grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"): trees, ore rocks, thieving
+   marks and Athleticism's stations, keyed 'wood:oak', 'mine:copper', 'thieve:farmer', 'course:<id>' -> () => a 64 x 64
+   sprite. A card shows every picture at exactly 64 px (1x), so every card has one pixel size; a subject's real size is
+   drawn inside its canvas (a minnow small, an oak filling it), never by enlarging the picture. */
+A.NODE_BIG = A.NODE_BIG || {};
+A.nodeBigUrl = (kind, id) => { const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = A.NODE_BIG[k]; return f ? A.url('nodebig:' + k, f) : null; };
 /* raw fish share their fishing spot's 64 x 64 drawing (the same subject in the same view; AGENTS.md: reuse the same
    subject art wherever the view is the same) */
 for (const n of (D.NODES && D.NODES.fish) || []) if (n.item && D.ITEMS[n.item] && !A.ITEM_BIG[n.item]) A.ITEM_BIG[n.item] = () => A.fishPortrait ? A.fishPortrait(n.id) : null;
@@ -35254,6 +35260,46 @@ A.ITEM_BIG_ROASTS = Object.keys(ART);
 
 </script>
 <script>
+/* Idlewick pixel art: weapons on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: armour on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: tools on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: materials on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: jewellery on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: farm on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: potions on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: curios on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: misc on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
+/* Idlewick pixel art: nodes on the 64 x 64 grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"); see js/pixel_items_big.js. Filled by its batch. */
+
+</script>
+<script>
 /* Idlewick: the pixel-art runtime. Installed last, it routes every art request in the game to the code-drawn sprites
    in pixelart.js, pixel_items.js, pixel_creatures.js and pixel_world.js. There are no image files and no fallback to
    painted art: DQ.pixelArt.coverage() lists any id without a finished design (it is empty). */
@@ -35279,6 +35325,8 @@ A.creatureBigViewUrl = (id, view) => { const f = view && A.BIG_VIEWS[view] && A.
 A.hasCreatureView = (id, view) => !!(A.VIEWS[view] && A.VIEWS[view][id]) || !!(A.BIG_VIEWS[view] && A.BIG_VIEWS[view][id]);
 Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   const item = D.ITEMS[id];
+  /* a gathering subject's 64 x 64 drawing (js/pixel_items_big.js A.NODE_BIG) wherever its box is 64 px or more */
+  if (size >= 64 && A.nodeBigUrl && ['wood', 'tree', 'mine', 'rock', 'thieve'].includes(kind)) { const u = A.nodeBigUrl(kind, id); if (u) return img(u, 64, 64, size, cls + ' px-big', alt || id); }
   /* an item's 64 x 64 drawing where its box shows it at 1x or more (js/pixel_items_big.js); the 16 x 16 sprite elsewhere */
   if (kind === 'item') { if (!item) return ''; const big = size >= 64 && A.itemBigUrl ? A.itemBigUrl(id) : null; return big ? img(big, 64, 64, size, cls + ' px-big', alt || item.name) : img(A.itemUrl(id), 16, 16, size, cls, alt || item.name); }
   if (kind === 'creature' || kind === 'thieve') { const k = String(id).replace(/^wild_/, '');
@@ -42230,7 +42278,7 @@ Q.courseArtUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !ri
 Q.courseCardUrl = id => { const r = row(id), rig = Q.workRig; if (!r || !A || !rig || !rig.coursePaint) return ''; return A.url('coursecard:' + id, () => { const spec = D.ATH[r.course].spec, [cx, top] = rig.courseCrop(spec), spr = A.Spr(32, 32); rig.coursePaint(spr, spec, r.v, 32 - 2 * cx, -top); return spr; }); };
 Q.installCourseArt = () => { if (!A || !Q.artImage || Q.artImage._course) return; const art0 = Q.artImage;
   /* cards show the drawing as drawn; the work scene's own picture (the side view) is at the hero's 3x */
-  Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => { if (kind !== 'course') return art0(kind, id, size, cls, alt, view); if (view === 'side') { const u = Q.courseArtUrl(id); return u ? A.img(u, 64, 64, 192, cls, alt || id) : ''; } const u = Q.courseCardUrl(id); return u ? A.img(u, 32, 32, size, cls, alt || id) : ''; };
+  Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => { if (kind !== 'course') return art0(kind, id, size, cls, alt, view); if (view === 'side') { const u = Q.courseArtUrl(id); return u ? A.img(u, 64, 64, 192, cls, alt || id) : ''; } const nb = size >= 64 && A.nodeBigUrl && A.nodeBigUrl('course', id); if (nb) return A.img(nb, 64, 64, size, cls + ' px-big', alt || id); const u = Q.courseCardUrl(id); return u ? A.img(u, 32, 32, size, cls, alt || id) : ''; };
   Q.artImage._course = true; };
 Q.installCourseArt();
 
@@ -44337,13 +44385,16 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
 const Q = window.DQ, UI = Q.ui;
 const SIZE = {
   wood: { flax: 1, hazel: 1, elder: 1, _: 2, w: 32, h: 48 },
-  fish: { pike: 2, catfish: 2, monkfish: 2, anglerfish: 2, tuna: 2, swordfish: 2, shark: 2, basaltjaw: 2, stormray: 2, bogray: 2, voideel: 2, skyfin: 2, _: 1, w: 64, h: 64 },
+  fish: { _: 1, w: 64, h: 64 },
   mine: { _: 2, w: 32, h: 32 }, thieve: { _: 2, w: 32, h: 32 },
   /* Athleticism's stations: a 32 px close-up of the bag, log or weight at the hero's own 3x */
   course: { _: 3, w: 32, h: 32 } };
 Q.cardScale = (kind, id) => { const t = SIZE[kind]; return t ? (t[id] || t._) : 0; };
 const apply = () => { document.querySelectorAll('#view .activity-choices .illustrated-card[data-a]').forEach(card => { const kind = card.dataset.a, t = SIZE[kind]; if (!t || card.dataset.scaled) return;
-  const img = card.querySelector('.choice-art img'); if (!img) return; const k = Q.cardScale(kind, card.dataset.b);
+  const img = card.querySelector('.choice-art img'); if (!img) return;
+  /* a 64 x 64 drawing is shown at exactly 64 px, as every card picture is (owner, 5 Dec 2026) */
+  if (img.classList.contains('px-big') || kind === 'fish') { card.dataset.scaled = 1; card.classList.add('card-scaled'); for (const [p, v] of [['width', '64px'], ['height', '64px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); return; }
+  const k = Q.cardScale(kind, card.dataset.b);
   card.dataset.scaled = k; card.classList.add('card-scaled'); for (const [p, v] of [['width', t.w * k + 'px'], ['height', t.h * k + 'px'], ['max-width', 'none'], ['max-height', 'none']]) img.style.setProperty(p, v, 'important'); }); };
 const render0 = UI.render; UI.render = (...a) => { const r = render0(...a); try { apply(); } catch (e) { /* cards keep their old size */ } return r; };
 })();
