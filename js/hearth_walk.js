@@ -50,15 +50,18 @@ const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hand-drawn 72 x 96 hero (js/pixel_hero_fine.js; owner, 5 Dec 2026: one pixel size), so a hero three times the
    room's scale shows one art pixel per room pixel: front, standing side-on, and the four-step walk */
-const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr)) || null;
-const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {});
+/* m: the page px per art pixel the house shows the hero at; the drawing is painted at that detail (one art pixel per
+   design px, owner 5 Dec 2026), the same 72 x 96 figure on an m times finer grid */
+let M = 1;
+const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr, M)) || null;
+const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {}) + '|' + M;
   if (urls.key !== key) urls = { key, front: fine(look, 'front'), side: fine(look, 'side'), walk: [0, 1, 2, 3].map(i => fine(look, 'walk', i)) }; return urls; };
-Q.HEARTH_HERO_FINE = 3; /* the hero is one hand-drawn 72 x 96 figure: three art pixels to the small hero's one, shown at 1x of the room */
+Q.HEARTH_HERO_FINE = 3; /* the hero is one hand-drawn 72 x 96 figure: three art pixels to the small hero's one, painted at the room's detail */
 const frame = () => { const H = document.querySelector('.home-scene .hearth'), place = Q.hearthPlaceNow && Q.hearthPlaceNow();
   if (!H || !place || document.hidden) { if (layer && !layer.isConnected) layer = null; on = false; return false; }
   const still = !active(); /* under Reduce effects the hero stands by the fire, drawn once, and the clock lets go */
   if (!layer || !layer.isConnected) { layer = H.querySelector('img.hearth-hero'); if (!layer) { layer = document.createElement('img'); layer.className = 'hearth-hero'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.draggable = false; H.appendChild(layer); t0 = performance.now() / 1000; } }
-  const K = Q.HEARTH_ROOM, k = place.k, p = still ? { ...STOPS.home, walking: false, frame: 0, stop: 'home' } : poseAt(seed, performance.now() / 1000 - t0), A = art();
+  const K = Q.HEARTH_ROOM, k = place.k; M = (Q.pixelArt && Q.pixelArt.fineK) ? Q.pixelArt.fineK(Math.max(1, Math.round(K.heroK * k / Q.HEARTH_HERO_FINE))) : 1; const p = still ? { ...STOPS.home, walking: false, frame: 0, stop: 'home' } : poseAt(seed, performance.now() / 1000 - t0), A = art();
   const life = still ? { expr: null, rise: 0 } : lifeAt(seed, performance.now() / 1000 - t0, p), look = Q.S && Q.S.look;
   const src = p.walking ? A.walk[p.frame] : life.expr ? fine(look, p.face === 'front' ? 'front' : 'side', 0, life.expr) : p.face === 'front' ? A.front : (A.side || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
   /* whole page pixels per art pixel: a third of the small hero's scale (HERO_K x the room's k), never below one */

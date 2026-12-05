@@ -23,30 +23,39 @@ const blush = sk => mix(sk.base, '#e0606a', .4), freck = sk => mix(sk.base, '#8a
 const W = 72, H = 96, KF = 3; /* art pixels; KF art px per logical px */
 const STRING = '#efe4c8', SHUT = '#5a2a2a', THROAT = '#3a1a24';
 
-/* ---------- a painter on the 72 x 96 grid, in continuous coordinates (a pixel X covers X .. X + 1) ---------- */
+/* ---------- a painter on the 72 x 96 grid, in continuous coordinates (a pixel X covers X .. X + 1) ----------
+   At M > 1 (the house shows the hero at 2x or 3x of this drawing: js/hearth_walk.js, owner 5 Dec 2026 "one pixel
+   size") the same drawing calls land on a grid M times finer: curves, limbs and slants are rasterised afresh on the
+   fine grid, hand-placed pixels are M x M patches that the fine finish (pixel_bosses.js A.fineFinish) rounds, and the
+   outline and the edge light are one fine pixel. M = 1 is the drawing itself, pixel for pixel. */
+let M = 1;
 const painter = () => {
-  const s = A.fineSpr(W, H, 1); /* always the raw grid, whatever atScale is doing around us */
+  const m = M, s = A.fineSpr(W * m, H * m, 1); /* always a raw grid, whatever atScale is doing around us */
+  const blk = (x, y, f) => { x = Math.floor(x) * m; y = Math.floor(y) * m; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) f(x + i, y + j); };
+  /* a stroke of art pixels on the fine grid: an m x m brush stepped one fine pixel at a time */
+  const walk = (x0, y0, x1, y1, f) => { x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.floor(x1); y1 = Math.floor(y1);
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * m; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * m), Y = Math.round((y0 + (y1 - y0) * i / n) * m); for (let j = 0; j < m; j++) for (let q = 0; q < m; q++) f(X + q, Y + j); } };
   const P = {
     s,
-    dot: (x, y, r) => s.dot(Math.floor(x), Math.floor(y), r), fix: (x, y, c) => s.fix(Math.floor(x), Math.floor(y), c), tone: (x, y, r, l) => s.tone(Math.floor(x), Math.floor(y), r, l),
-    rect(x, y, w, h, r) { for (let j = Math.round(y); j < Math.round(y + h); j++) for (let i = Math.round(x); i < Math.round(x + w); i++) s.dot(i, j, r); return P; },
-    /* sphere-lit (o.flat: edge-lit), o.clip(X, Y) keeps only some pixels */
+    dot: (x, y, r) => blk(x, y, (X, Y) => s.dot(X, Y, r)), fix: (x, y, c) => blk(x, y, (X, Y) => s.fix(X, Y, c)), tone: (x, y, r, l) => blk(x, y, (X, Y) => s.tone(X, Y, r, l)),
+    rect(x, y, w, h, r) { for (let j = Math.round(y); j < Math.round(y + h); j++) for (let i = Math.round(x); i < Math.round(x + w); i++) P.dot(i, j, r); return P; },
+    /* sphere-lit (o.flat: edge-lit), o.clip(X, Y) keeps only some pixels (art coordinates) */
     ell(cx, cy, rx, ry, r, o = {}) { const lit = !o.flat && Math.min(rx, ry) >= 2;
-      for (let Y = Math.floor(cy - ry); Y <= Math.ceil(cy + ry); Y++) for (let X = Math.floor(cx - rx); X <= Math.ceil(cx + rx); X++) {
-        const nx = (X + .5 - cx) / rx, ny = (Y + .5 - cy) / ry; if (nx * nx + ny * ny > 1 || (o.clip && !o.clip(X, Y))) continue;
+      for (let Y = Math.floor((cy - ry) * m); Y <= Math.ceil((cy + ry) * m); Y++) for (let X = Math.floor((cx - rx) * m); X <= Math.ceil((cx + rx) * m); X++) {
+        const nx = ((X + .5) / m - cx) / rx, ny = ((Y + .5) / m - cy) / ry; if (nx * nx + ny * ny > 1 || (o.clip && !o.clip(Math.floor(X / m), Math.floor(Y / m)))) continue;
         if (lit) s.tone(X, Y, r, sphere(nx, ny)); else s.dot(X, Y, r); }
       return P; },
-    poly(pts, r) { s.poly(pts, r); return P; },
+    poly(pts, r) { s.poly(m > 1 ? pts.map(([x, y]) => [x * m, y * m]) : pts, r); return P; },
     /* a round-ended stroke w art px wide: limbs, hafts, locks of hair */
     cap(x0, y0, x1, y1, w, r, lv) { const rr = w / 2, dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1e-9;
-      for (let Y = Math.floor(Math.min(y0, y1) - rr); Y <= Math.ceil(Math.max(y0, y1) + rr); Y++) for (let X = Math.floor(Math.min(x0, x1) - rr); X <= Math.ceil(Math.max(x0, x1) + rr); X++) {
-        const px = X + .5, py = Y + .5, t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / L2)), ex = px - x0 - t * dx, ey = py - y0 - t * dy;
+      for (let Y = Math.floor((Math.min(y0, y1) - rr) * m); Y <= Math.ceil((Math.max(y0, y1) + rr) * m); Y++) for (let X = Math.floor((Math.min(x0, x1) - rr) * m); X <= Math.ceil((Math.max(x0, x1) + rr) * m); X++) {
+        const px = (X + .5) / m, py = (Y + .5) / m, t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / L2)), ex = px - x0 - t * dx, ey = py - y0 - t * dy;
         if (ex * ex + ey * ey <= rr * rr) lv != null ? s.tone(X, Y, r, lv) : s.dot(X, Y, r); }
       return P; },
     /* a one-pixel line in a fixed colour (strings, seams, trims) or in a material at a light step */
-    line(x0, y0, x1, y1, c) { s.line(Math.floor(x0), Math.floor(y0), Math.floor(x1), Math.floor(y1), null, c); return P; },
-    tline(x0, y0, x1, y1, r, lv) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) s.tone(Math.floor(x0 + (x1 - x0) * i / n), Math.floor(y0 + (y1 - y0) * i / n), r, lv); return P; },
-    pts(list, c) { for (const [x, y] of list) s.fix(Math.floor(x), Math.floor(y), c); return P; }
+    line(x0, y0, x1, y1, c) { if (m === 1) s.line(Math.floor(x0), Math.floor(y0), Math.floor(x1), Math.floor(y1), null, c); else walk(x0, y0, x1, y1, (X, Y) => s.fix(X, Y, c)); return P; },
+    tline(x0, y0, x1, y1, r, lv) { if (m > 1) { walk(x0, y0, x1, y1, (X, Y) => s.tone(X, Y, r, lv)); return P; } const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) s.tone(Math.floor(x0 + (x1 - x0) * i / n), Math.floor(y0 + (y1 - y0) * i / n), r, lv); return P; },
+    pts(list, c) { for (const [x, y] of list) P.fix(x, y, c); return P; }
   };
   return P;
 };
@@ -271,6 +280,11 @@ const seen = new Set();
 const draw = (what, key, make) => { const t0 = performance.now(), u = A.fineUrl(key, KF, make); if (A.fineNote && !seen.has(key)) { seen.add(key); A.fineNote({ what, key: key.slice(0, 48), k: KF, ms: +(performance.now() - t0).toFixed(1) }); } return u; };
 const frontUrl = o => draw('hero', 'hero72:' + JSON.stringify(o), () => front72(o));
 const sideUrl = o => draw('heroside', 'heroside72:' + JSON.stringify(o), () => side72(o));
+/* the same drawing at m times its detail (72m x 96m, still 24 x 32 logical), for a picture that shows the hero at m
+   page px per art pixel (the house); finished like the creatures, so hand-placed patches round off on the fine grid */
+const atM = (m, make) => () => { const was = M; M = m; try { const s = make(); if (m > 1 && A.fineFinish) A.fineFinish(s, m); return s; } finally { M = was; } };
+const drawM = (what, key, m, make) => { m = Math.max(1, Math.round(m) || 1); if (m === 1) return draw(what, key, make);
+  const t0 = performance.now(), k = 'm' + m + ':' + key, u = A.fineUrl(k, KF * m, atM(m, make)); if (A.fineNote && !seen.has(k)) { seen.add(k); A.fineNote({ what, key: k.slice(0, 48), k: KF * m, ms: +(performance.now() - t0).toFixed(1) }); } return u; };
 /* the head and shoulders, 16 x 16 logical (48 x 48 art px) out of the front drawing: the portrait, the map's marker */
 const crop = (o, w, h, ox, oy) => { const full = front72(o), s = A.fineSpr(w, h, 1); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = full.px[(y + oy) * W + x + ox]; if (p) s.px[y * w + x] = p; } return s; };
 const bustUrl = o => draw('herobust', 'herobust72:' + JSON.stringify(o), () => crop(o, 48, 48, 12, 0));
@@ -281,6 +295,6 @@ A.hero72 = front72; A.heroSide72 = side72; A.HERO72 = { W, H, K: KF };
 A.heroFine = front72; A.heroSideFine = side72; /* the old names: the fine hero is now the one hero */
 if (FINE) { A.heroUrl24 = keep.heroUrl; A.heroSideUrl24 = keep.heroSideUrl; A.heroUrl = frontUrl; A.heroSideUrl = sideUrl; A.heroBust72Url = bustUrl; A.heroFace72Url = faceUrl; }
 /* the fine hero's urls (the house, the title card): the same drawing */
-A.heroFineUrl = o => (FINE ? frontUrl(o) : A.url('herofine24:' + JSON.stringify(o), () => A.hero(o)));
-A.heroSideFineUrl = o => (FINE ? sideUrl(o) : A.url('herosidefine24:' + JSON.stringify(o), () => A.heroSide(o)));
+A.heroFineUrl = (o, m = 1) => (FINE ? drawM('hero', 'hero72:' + JSON.stringify(o), m, () => front72(o)) : A.url('herofine24:' + JSON.stringify(o), () => A.hero(o)));
+A.heroSideFineUrl = (o, m = 1) => (FINE ? drawM('heroside', 'heroside72:' + JSON.stringify(o), m, () => side72(o)) : A.url('herosidefine24:' + JSON.stringify(o), () => A.heroSide(o)));
 })();

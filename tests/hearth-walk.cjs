@@ -40,7 +40,9 @@ const { chromium } = require('playwright');
        48 x 64 drawing), 24 x 32 logical, each art pixel a third of the small hero's 3x, at whole page pixels */
     const fine = await p.evaluate(() => { const l = document.querySelector('img.hearth-hero'), k = DQ.hearthPlaceNow().k; const nat = DQ.pixelArt.natOf(l); /* the drawing's logical size: drawn at the layer's own scale (5 Dec 2026), one art pixel a page pixel */
       return { nw: nat[0], nh: nat[1], dev: l.naturalWidth / nat[0], f: +l.dataset.fine, want: Math.max(1, Math.round(DQ.HEARTH_ROOM.heroK * k / 3)), w: parseFloat(l.style.width) }; });
-    assert.deepEqual([fine.nw, fine.nh, fine.dev, fine.f, fine.w], [24, 32, 3, fine.want, 72 * fine.want], 'the 72 x 96 hero at whole page pixels: ' + JSON.stringify(fine));
+    /* drawn at the detail it is shown (5 Dec 2026, owner: one art pixel per design px everywhere): the 72 x 96 figure at
+       the layer's scale, so its natural width is its shown width */
+    assert.deepEqual([fine.nw, fine.nh, fine.dev, fine.f, fine.w], [24, 32, 3 * fine.want, fine.want, 72 * fine.want], 'the 72 x 96 hero one art pixel per page px: ' + JSON.stringify(fine));
     /* under Reduce effects: the hero stands still by the fire on the same layer, and the clock lets go */
     const calm = await p.evaluate(async () => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); DQ.ui.render(true); await new Promise(r => setTimeout(r, 800));
       const l = document.querySelector('img.hearth-hero'), a = l && l.style.left; await new Promise(r => setTimeout(r, 1500)); return { stop: l && l.dataset.stop, walking: l && l.dataset.walking, still: l && l.style.left === a, active: DQ.hearthWalk.active() }; });

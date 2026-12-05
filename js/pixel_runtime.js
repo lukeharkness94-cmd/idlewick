@@ -103,10 +103,10 @@ Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
 /* the hero where it is shown large (the house, the title card): since 5 Dec 2026 the one hand-drawn 72 x 96 hero
    (js/pixel_hero_fine.js), the same drawing as everywhere else; view 'front', 'side' (standing, facing right, the near
    arm at the side) or 'walk' with frame 0-3. `detail` is kept for callers: the drawing has one detail. */
-Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
-  if (view === 'front') return A.heroFineUrl(o);
+Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null, m = 1) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {}); /* m: drawn at m times the detail (the house) */
+  if (view === 'front') return A.heroFineUrl(o, m);
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
-  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : Object.assign(k, { arm: true })); };
+  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : Object.assign(k, { arm: true }), m); };
 /* the fight stage's body (js/combat_motion.js draws the arms and the weapon in hand): the side view without its near
    arm, standing or a step of the stride, blinking or not; the 72 x 96 drawing (24 x 32 logical) */
 Q.heroBattleUrl = (look, walk = -1, blink = false, posture = null) => { const o = heroOpts(look);

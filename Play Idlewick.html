@@ -16536,6 +16536,8 @@ function sceneAt(town, stages, extras) {
 }
 
 /* a restoration site at a stage, drawn at k times the detail (the Village and the tests look at one by itself) */
+/* any town-painter drawing (A.townPx Spr) made at k times the detail: the opening's pieces (js/opening_art.js) */
+A.townAt = (k, make) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return make(); } finally { TK = was; } };
 const stageCanvas = (kind, stage, k = 2) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return memo(`sitec:${kind}:${stage}`, () => stagePiece(kind, stage).canvas()); } finally { TK = was; } };
 Object.assign(A, { sceneFor, stagePiece, stageCanvas, siteLayout, siteArt, TOWN_TD: TD, townBuilding: bld, townTree: treeArt, townPx: { Spr, ramp, mix, fixed, seeded, memo }, townBoat: boatArt, SCENE_W: W, SCENE_H: H, TOWN_ROADS: ROADS });
 })();
@@ -25472,9 +25474,20 @@ const A = DQ.pixelArt, UI = DQ.ui, S = () => DQ.S;
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.chest') !== '1'; } catch (e) { return !!navigator.webdriver; } };
 /* the chest, 32 x 32, closed and open: oak boards in iron bands with a brass lock, light from the top left */
-let ART = null;
-const art = () => {
-  if (ART || !A || !A.Spr || !A.toCanvas) return ART;
+/* drawn at the scale the moment shows it at (K page px per chest pixel; owner 5 Dec 2026: one art pixel per design px):
+   the sprite engine draws on the fine grid inside A.atScale, the boards get a fine grain and the fine finish rounds what
+   is painted in whole pixels; ART[K] caches each detail */
+const ART = {};
+/* the wood's grain on the fine grid: streaks that run along the boards (a run of a few fine pixels a row, its start
+   shifted per row), not single specks, so the planks read as wood at the detail the chest is shown at */
+const grainSpr = (s, r, seed, amt = .1) => { const b = s && s.big; if (!b) return; const W = b.w || (s.w * (s.fine || 1)), L = 3 * (s.fine || 1), hs = n => { let h = Math.imul(n + seed * 7919, 2654435761) >>> 0; h ^= h >>> 15; return (h % 1000) / 1000; };
+  for (let i = 0; i < b.px.length; i++) { const p = b.px[i]; if (!p || p.r !== r || p.fix || p.lv != null) continue;
+    const x = i % W, y = (i / W) | 0, seg = ((x + ((hs(y * 131) * L) | 0)) / L) | 0, v = hs(y * 977 + seg * 31), end = hs(i) < .25;
+    if (end) continue; if (v < amt) b.px[i] = { r, fix: null, lv: 1 }; else if (v > 1 - amt * .6) b.px[i] = { r, fix: null, lv: 3 }; } };
+const art = (K = 1) => { K = A && A.fineK ? A.fineK(K) : 1; if (ART[K]) return ART[K]; const t0 = performance.now(); const out = A && A.atScale && K > 1 ? A.atScale(K, () => ({ big: art0(K) })) : art0(1); if (out) ART[K] = out;
+  if (out && K > 1 && A.fineNote) A.fineNote({ what: 'chest', key: 'chest', k: K, w: out.closed.width, h: out.closed.height, ms: +(performance.now() - t0).toFixed(1) }, out.open); return out; };
+const art0 = K => {
+  if (!A || !A.Spr || !A.toCanvas) return null;
   const { Spr, ramp } = A, wood = ramp('#8a5a32'), lid = ramp('#a87040'), under = ramp('#5a3820'), iron = ramp('#6a6e7a', { gl: .78 }), brass = ramp('#e6b84a', { gl: .85 }), gold = ramp('#ffd060', { gl: .95 });
   const body = s => { s.rect(3, 17, 26, 13, wood); for (const y of [21, 25]) s.line(4, y, 28, y, null, wood.lo);
     s.rect(3, 17, 26, 2, iron); s.rect(3, 28, 26, 2, iron); for (const x of [7, 23]) s.rect(x, 17, 2, 13, iron);
@@ -25486,10 +25499,13 @@ const art = () => {
   const open = Spr(32, 32); body(open);
   open.poly([[4, 13], [6, 2], [26, 2], [28, 13]], under); for (const x of [8, 22]) open.rect(x, 2, 2, 11, iron); open.line(6, 7, 26, 7, null, under.lo);
   open.rect(4, 13, 24, 4, ramp('#2a1810')); for (let x = 5; x < 27; x += 2) open.dot(x, 14 + (x % 4 ? 0 : 1), gold); open.fix(9, 14, '#ffffff'); open.fix(19, 14, '#fff6c0'); lock(open, 17);
-  ART = { closed: A.toCanvas(closed), open: A.toCanvas(open) }; return ART;
+  if (K > 1) for (const sp of [closed, open]) { grainSpr(sp, wood, 3, .12); grainSpr(sp, lid, 5, .12); grainSpr(sp, under, 7, .1); if (A.fineFinish && sp.big) A.fineFinish(sp.big, K); }
+  return { closed: A.toCanvas(closed), open: A.toCanvas(open), K };
 };
+/* a find's own drawing at the moment's detail */
+const findUrl = (id, K) => (K > 1 && A.fineUrl && A.itemSprite ? A.fineUrl('chestitem:' + id, K, () => { const sp = A.itemSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }) : A && A.itemUrl ? A.itemUrl(id) : null);
 const findImg = new Map();
-const imgOf = (id, onload) => { let im = findImg.get(id); if (!im) { im = new Image(); const u = A && A.itemUrl ? A.itemUrl(id) : null; if (u) im.src = u; findImg.set(id, im); }
+const imgOf = (id, onload, K = 1) => { const key = id + '@' + K; let im = findImg.get(key); if (!im) { im = new Image(); const u = findUrl(id, K); if (u) im.src = u; findImg.set(key, im); }
   if (onload && !(im.complete && im.naturalWidth)) im.addEventListener('load', onload, { once: true }); return im; };
 
 let cur = null;
@@ -25498,6 +25514,7 @@ const cm0 = DQ.closeModal; if (cm0) DQ.closeModal = (...a) => { close(); return 
 
 /* opens the moment for what came out: { n, coins, items: [ids, one per find] }; returns false when it does not show
    (automated browsers, a simulation, a hidden window), so the caller can say it plainly instead */
+DQ.chestArt = art; /* the chest drawn at k times the detail ({ closed, open } canvases): fine-scale.cjs reads it */
 DQ.chestMoment = (got, done) => {
   if (!got || DQ.forecasting || (DQ.sim && DQ.sim.on) || document.hidden || automated() || !document.body) return false;
   close();
@@ -25518,12 +25535,14 @@ DQ.chestMoment = (got, done) => {
   const st = { t0: performance.now() / 1000, t: still ? p.end + 1 : 0, sounded: new Set(), labelW: Math.max(0, ...finds.map(f => f.getBoundingClientRect().width)) };
   const sound = (k, name) => { if (still || st.sounded.has(k)) return; st.sounded.add(k); try { DQ.sfx && DQ.sfx(name); } catch (e) {} };
   /* layout in page pixels; U page pixels to one low-resolution pixel (one pixel of the chest's drawing) */
-  const layout = () => { const W = innerWidth, H = innerHeight, a = art(); if (!a) return null; const cw = a.closed.width;
-    const U = Math.max(2, Math.floor(Math.min(W, H) * .3 / cw)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const lw = Math.ceil(W / U), lh = Math.ceil(H / U); if (lo.width !== lw || lo.height !== lh) { lo.width = lw; lo.height = lh; }
-    return { W, H, U, lw, lh, a, cw, cx: Math.round(lw / 2), cy: Math.round(lh * .4) }; };
+  /* the layer is painted at U times the detail of a chest pixel (lx is scaled by U), so the chest, the finds, the coins
+     and the rays all show one art pixel per screen pixel; positions are still in chest pixels */
+  const layout = () => { const W = innerWidth, H = innerHeight, cw = 32;
+    const U = Math.max(2, Math.floor(Math.min(W, H) * .3 / cw)), a = art(U); if (!a) return null; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const lw = Math.ceil(W / U), lh = Math.ceil(H / U), K = a.K || 1; if (lo.width !== lw * K || lo.height !== lh * K) { lo.width = lw * K; lo.height = lh * K; }
+    lx.setTransform(K, 0, 0, K, 0, 0); return { W, H, U, K, lw, lh, a, cw, cx: Math.round(lw / 2), cy: Math.round(lh * .4) }; };
   const finish = () => { st.t = Math.max(st.t, p.end + .01); st.t0 = performance.now() / 1000 - st.t; };
-  const draw = t => { const L = layout(); if (!L) return; const { U, lw, lh, a, cw, cx, cy } = L, ch = a.closed.height;
+  const draw = t => { const L = layout(); if (!L) return; const { U, K, lw, lh, a, cw, cx, cy } = L, ch = 32, q = 1 / K, sn = v => Math.round(v * K) / K;
     lx.clearRect(0, 0, lw, lh); lx.imageSmoothingEnabled = false;
     const opened = t >= p.burst, glow = opened ? 1 : Math.max(0, (t - T.drop) / T.shake);
     /* turning rays behind the chest once it opens (and a soft pool of light as it shakes) */
@@ -25532,30 +25551,34 @@ DQ.chestMoment = (got, done) => {
         lx.beginPath(); lx.moveTo(cx, cy); lx.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R); lx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R); lx.closePath(); lx.fill(); }
       for (let k = 5; k >= 1; k--) { lx.fillStyle = `rgba(255,200,90,${(.08 * glow).toFixed(3)})`; lx.beginPath(); lx.ellipse(cx, cy, cw * .45 * k / 2.5, cw * .3 * k / 2.5, 0, 0, 6.283); lx.fill(); } }
     /* the chest: drops in and lands with a small bounce, shakes harder as light leaks out, then the lid flies */
-    let dy = 0, dx = 0; if (!still) { if (t < T.drop) { const k = t / T.drop; dy = -Math.round((1 - k * k) * (cy + ch)); }
-      else if (t < T.drop + .14) dy = -Math.round(Math.sin((t - T.drop) / .14 * Math.PI) * 4);
+    let dy = 0, dx = 0; if (!still) { if (t < T.drop) { const k = t / T.drop; dy = -sn((1 - k * k) * (cy + ch)); }
+      else if (t < T.drop + .14) dy = -sn(Math.sin((t - T.drop) / .14 * Math.PI) * 4);
       if (t >= T.drop && !opened) { const amp = Math.ceil(glow * 2); dx = Math.floor(t * 30) % 2 ? amp : -amp; } }
     if (t >= T.drop) sound('land', 'mat_wood'); if (opened) sound('burst', 'unique');
-    lx.drawImage(opened ? a.open : a.closed, cx - Math.round(cw / 2) + dx, cy - Math.round(ch / 2) + dy);
+    lx.drawImage(opened ? a.open : a.closed, cx - Math.round(cw / 2) + dx, cy - Math.round(ch / 2) + dy, cw, ch);
     /* the fountain of coins */
     if (!still) for (const c of coins) { const u = t - c.at; if (u < 0) continue; const px = Math.round(cx + c.vx * u), py = Math.round(cy - 4 + c.vy * u + 230 * u * u); if (py > lh + 4) continue;
+      if (K > 1) { /* a coin on the fine grid: its face narrows as it spins, a rim, a stamped centre and a glint */ const fx = sn(cx + c.vx * u), fy = sn(cy - 4 + c.vy * u + 230 * u * u), cs = Math.abs(Math.cos(c.spin + u * 9)), w = Math.max(q, sn(3 * cs)), x0 = fx - w / 2;
+        lx.fillStyle = '#7a5410'; lx.fillRect(x0 - q, fy - 1.5 - q, w + 2 * q, 3 + 2 * q); lx.fillStyle = '#c8901e'; lx.fillRect(x0, fy - 1.5, w, 3); lx.fillStyle = '#ffd34a'; lx.fillRect(x0, fy - 1.5, w, 2.2);
+        if (w > 1.5) { lx.fillStyle = '#e8b030'; lx.fillRect(fx - q, fy - .5, 2 * q, q); lx.fillStyle = '#fff6c0'; lx.fillRect(x0 + q, fy - 1.5 + q, q, q); } continue; }
       const w = Math.abs(Math.cos(c.spin + u * 9)) > .4 ? 3 : 1; lx.fillStyle = '#a8761a'; lx.fillRect(px - (w >> 1), py - 1, w, 3); lx.fillStyle = '#ffd34a'; lx.fillRect(px - (w >> 1), py - 1, w, 2); if (w === 3) { lx.fillStyle = '#fff6c0'; lx.fillRect(px - 1, py - 1, 1, 1); } }
     if (opened && !still && t < p.count[1]) { const k = Math.floor((t - p.burst) / .16); if (k >= 0 && k < 6) sound('coin' + k, 'coin'); }
     /* glints around the open chest */
     if (opened) for (const s of sparks) { const v = still ? .5 : (Math.sin(t * 4 + s.ph) + 1) / 2; if (v < .55) continue; const sx = Math.round(cx + Math.cos(s.a) * s.r * .8), sy = Math.round(cy - 6 + Math.sin(s.a) * s.r * .45);
-      lx.fillStyle = '#fff6d0'; lx.fillRect(sx, sy, 1, 1); if (v > .85) { lx.fillRect(sx - 1, sy, 3, 1); lx.fillRect(sx, sy - 1, 1, 3); } }
+      lx.fillStyle = '#fff6d0'; if (K > 1) { const r = v > .85 ? 1.5 : .67; lx.fillRect(sx, sy, q * 2, q * 2); lx.fillRect(sx - r, sy + q / 2, 2 * r + 2 * q, q); lx.fillRect(sx + q / 2, sy - r, q, 2 * r + 2 * q); continue; } /* a four-point twinkle, thin on the fine grid */
+      lx.fillRect(sx, sy, 1, 1); if (v > .85) { lx.fillRect(sx - 1, sy, 3, 1); lx.fillRect(sx, sy - 1, 1, 3); } }
     /* the finds: each rises out of the chest and settles in a row below it, at twice its drawing */
     const nw = im => (DQ.pixelArt && DQ.pixelArt.natOf ? DQ.pixelArt.natOf(im)[0] : 0) || im.naturalWidth, iw = im => nw(im) * Math.max(1, Math.round(cw / 2 / nw(im))), /* the logical width: a fine drawing keeps its box */ size = Math.round(cw / 2), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
     /* as many to a row as fit the screen, rows centred under the chest */
     const per = Math.max(1, Math.min(items.length, Math.floor((lw - 4) / gap))), rowY = r => cy + Math.round(ch * .95) + r * (size + 14);
     const slot = i => { const r = Math.floor(i / per), inRow = Math.min(per, items.length - r * per), c = i - r * per; return [cx - Math.round((inRow - 1) * gap / 2) + c * gap, rowY(r)]; };
     p.finds.forEach((f, i) => { const u = still ? T.rise : t - f.at; const lab = finds[i]; if (u < 0) { if (lab) lab.classList.remove('on'); return; }
-      const im = imgOf(f.id, still ? () => cur && cur.el === el && draw(st.t) : null); const k = Math.min(1, u / T.rise), e = 1 - Math.pow(1 - k, 3), [tx, ty] = slot(i), fx = Math.round(cx + (tx - cx) * e), fy = Math.round(cy - 4 + (ty - (cy - 4)) * e - Math.sin(k * Math.PI) * 14);
+      const im = imgOf(f.id, still ? () => cur && cur.el === el && draw(st.t) : null, K * Math.max(1, Math.round(cw / 2 / 16))); const k = Math.min(1, u / T.rise), e = 1 - Math.pow(1 - k, 3), [tx, ty] = slot(i), fx = Math.round(cx + (tx - cx) * e), fy = Math.round(cy - 4 + (ty - (cy - 4)) * e - Math.sin(k * Math.PI) * 14);
       if (im.complete && im.naturalWidth) { const w = iw(im);
         lx.fillStyle = 'rgba(255,230,160,.18)'; lx.beginPath(); lx.ellipse(fx, fy, w * .7, w * .7, 0, 0, 6.283); lx.fill(); lx.drawImage(im, fx - Math.round(w / 2), fy - Math.round(w / 2), w, w); }
       if (k >= 1 && lab) { lab.classList.add('on'); const pg = v => DQ.toPage ? DQ.toPage(v) : v; /* screen to page pixels: the interface zoom (js/scale.js) */ Object.assign(lab.style, { left: pg(fx * U) + 'px', top: pg((fy + Math.round(size / 2) + 3) * U) + 'px' }); }
       if (u >= 0) sound('find' + i, /^gem_/.test(f.id) ? 'gem' : 'mat_metal'); });
-    x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(lo, 0, 0, lw * U, lh * U);
+    x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(lo, 0, 0, lw * U, lh * U); /* K = U: one to one */
     coinsEl.textContent = DQ.fmt(still ? p.coins : countAt(p, t));
     const over = t >= p.end; el.classList.toggle('cm-over', over); if (over) sound('end', 'collection'); };
   /* on the shared clock while it is open (the rays keep turning); nothing runs once it is closed */
@@ -35097,30 +35120,39 @@ const blush = sk => mix(sk.base, '#e0606a', .4), freck = sk => mix(sk.base, '#8a
 const W = 72, H = 96, KF = 3; /* art pixels; KF art px per logical px */
 const STRING = '#efe4c8', SHUT = '#5a2a2a', THROAT = '#3a1a24';
 
-/* ---------- a painter on the 72 x 96 grid, in continuous coordinates (a pixel X covers X .. X + 1) ---------- */
+/* ---------- a painter on the 72 x 96 grid, in continuous coordinates (a pixel X covers X .. X + 1) ----------
+   At M > 1 (the house shows the hero at 2x or 3x of this drawing: js/hearth_walk.js, owner 5 Dec 2026 "one pixel
+   size") the same drawing calls land on a grid M times finer: curves, limbs and slants are rasterised afresh on the
+   fine grid, hand-placed pixels are M x M patches that the fine finish (pixel_bosses.js A.fineFinish) rounds, and the
+   outline and the edge light are one fine pixel. M = 1 is the drawing itself, pixel for pixel. */
+let M = 1;
 const painter = () => {
-  const s = A.fineSpr(W, H, 1); /* always the raw grid, whatever atScale is doing around us */
+  const m = M, s = A.fineSpr(W * m, H * m, 1); /* always a raw grid, whatever atScale is doing around us */
+  const blk = (x, y, f) => { x = Math.floor(x) * m; y = Math.floor(y) * m; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) f(x + i, y + j); };
+  /* a stroke of art pixels on the fine grid: an m x m brush stepped one fine pixel at a time */
+  const walk = (x0, y0, x1, y1, f) => { x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.floor(x1); y1 = Math.floor(y1);
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * m; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * m), Y = Math.round((y0 + (y1 - y0) * i / n) * m); for (let j = 0; j < m; j++) for (let q = 0; q < m; q++) f(X + q, Y + j); } };
   const P = {
     s,
-    dot: (x, y, r) => s.dot(Math.floor(x), Math.floor(y), r), fix: (x, y, c) => s.fix(Math.floor(x), Math.floor(y), c), tone: (x, y, r, l) => s.tone(Math.floor(x), Math.floor(y), r, l),
-    rect(x, y, w, h, r) { for (let j = Math.round(y); j < Math.round(y + h); j++) for (let i = Math.round(x); i < Math.round(x + w); i++) s.dot(i, j, r); return P; },
-    /* sphere-lit (o.flat: edge-lit), o.clip(X, Y) keeps only some pixels */
+    dot: (x, y, r) => blk(x, y, (X, Y) => s.dot(X, Y, r)), fix: (x, y, c) => blk(x, y, (X, Y) => s.fix(X, Y, c)), tone: (x, y, r, l) => blk(x, y, (X, Y) => s.tone(X, Y, r, l)),
+    rect(x, y, w, h, r) { for (let j = Math.round(y); j < Math.round(y + h); j++) for (let i = Math.round(x); i < Math.round(x + w); i++) P.dot(i, j, r); return P; },
+    /* sphere-lit (o.flat: edge-lit), o.clip(X, Y) keeps only some pixels (art coordinates) */
     ell(cx, cy, rx, ry, r, o = {}) { const lit = !o.flat && Math.min(rx, ry) >= 2;
-      for (let Y = Math.floor(cy - ry); Y <= Math.ceil(cy + ry); Y++) for (let X = Math.floor(cx - rx); X <= Math.ceil(cx + rx); X++) {
-        const nx = (X + .5 - cx) / rx, ny = (Y + .5 - cy) / ry; if (nx * nx + ny * ny > 1 || (o.clip && !o.clip(X, Y))) continue;
+      for (let Y = Math.floor((cy - ry) * m); Y <= Math.ceil((cy + ry) * m); Y++) for (let X = Math.floor((cx - rx) * m); X <= Math.ceil((cx + rx) * m); X++) {
+        const nx = ((X + .5) / m - cx) / rx, ny = ((Y + .5) / m - cy) / ry; if (nx * nx + ny * ny > 1 || (o.clip && !o.clip(Math.floor(X / m), Math.floor(Y / m)))) continue;
         if (lit) s.tone(X, Y, r, sphere(nx, ny)); else s.dot(X, Y, r); }
       return P; },
-    poly(pts, r) { s.poly(pts, r); return P; },
+    poly(pts, r) { s.poly(m > 1 ? pts.map(([x, y]) => [x * m, y * m]) : pts, r); return P; },
     /* a round-ended stroke w art px wide: limbs, hafts, locks of hair */
     cap(x0, y0, x1, y1, w, r, lv) { const rr = w / 2, dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1e-9;
-      for (let Y = Math.floor(Math.min(y0, y1) - rr); Y <= Math.ceil(Math.max(y0, y1) + rr); Y++) for (let X = Math.floor(Math.min(x0, x1) - rr); X <= Math.ceil(Math.max(x0, x1) + rr); X++) {
-        const px = X + .5, py = Y + .5, t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / L2)), ex = px - x0 - t * dx, ey = py - y0 - t * dy;
+      for (let Y = Math.floor((Math.min(y0, y1) - rr) * m); Y <= Math.ceil((Math.max(y0, y1) + rr) * m); Y++) for (let X = Math.floor((Math.min(x0, x1) - rr) * m); X <= Math.ceil((Math.max(x0, x1) + rr) * m); X++) {
+        const px = (X + .5) / m, py = (Y + .5) / m, t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / L2)), ex = px - x0 - t * dx, ey = py - y0 - t * dy;
         if (ex * ex + ey * ey <= rr * rr) lv != null ? s.tone(X, Y, r, lv) : s.dot(X, Y, r); }
       return P; },
     /* a one-pixel line in a fixed colour (strings, seams, trims) or in a material at a light step */
-    line(x0, y0, x1, y1, c) { s.line(Math.floor(x0), Math.floor(y0), Math.floor(x1), Math.floor(y1), null, c); return P; },
-    tline(x0, y0, x1, y1, r, lv) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) s.tone(Math.floor(x0 + (x1 - x0) * i / n), Math.floor(y0 + (y1 - y0) * i / n), r, lv); return P; },
-    pts(list, c) { for (const [x, y] of list) s.fix(Math.floor(x), Math.floor(y), c); return P; }
+    line(x0, y0, x1, y1, c) { if (m === 1) s.line(Math.floor(x0), Math.floor(y0), Math.floor(x1), Math.floor(y1), null, c); else walk(x0, y0, x1, y1, (X, Y) => s.fix(X, Y, c)); return P; },
+    tline(x0, y0, x1, y1, r, lv) { if (m > 1) { walk(x0, y0, x1, y1, (X, Y) => s.tone(X, Y, r, lv)); return P; } const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) s.tone(Math.floor(x0 + (x1 - x0) * i / n), Math.floor(y0 + (y1 - y0) * i / n), r, lv); return P; },
+    pts(list, c) { for (const [x, y] of list) P.fix(x, y, c); return P; }
   };
   return P;
 };
@@ -35345,6 +35377,11 @@ const seen = new Set();
 const draw = (what, key, make) => { const t0 = performance.now(), u = A.fineUrl(key, KF, make); if (A.fineNote && !seen.has(key)) { seen.add(key); A.fineNote({ what, key: key.slice(0, 48), k: KF, ms: +(performance.now() - t0).toFixed(1) }); } return u; };
 const frontUrl = o => draw('hero', 'hero72:' + JSON.stringify(o), () => front72(o));
 const sideUrl = o => draw('heroside', 'heroside72:' + JSON.stringify(o), () => side72(o));
+/* the same drawing at m times its detail (72m x 96m, still 24 x 32 logical), for a picture that shows the hero at m
+   page px per art pixel (the house); finished like the creatures, so hand-placed patches round off on the fine grid */
+const atM = (m, make) => () => { const was = M; M = m; try { const s = make(); if (m > 1 && A.fineFinish) A.fineFinish(s, m); return s; } finally { M = was; } };
+const drawM = (what, key, m, make) => { m = Math.max(1, Math.round(m) || 1); if (m === 1) return draw(what, key, make);
+  const t0 = performance.now(), k = 'm' + m + ':' + key, u = A.fineUrl(k, KF * m, atM(m, make)); if (A.fineNote && !seen.has(k)) { seen.add(k); A.fineNote({ what, key: k.slice(0, 48), k: KF * m, ms: +(performance.now() - t0).toFixed(1) }); } return u; };
 /* the head and shoulders, 16 x 16 logical (48 x 48 art px) out of the front drawing: the portrait, the map's marker */
 const crop = (o, w, h, ox, oy) => { const full = front72(o), s = A.fineSpr(w, h, 1); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = full.px[(y + oy) * W + x + ox]; if (p) s.px[y * w + x] = p; } return s; };
 const bustUrl = o => draw('herobust', 'herobust72:' + JSON.stringify(o), () => crop(o, 48, 48, 12, 0));
@@ -35355,8 +35392,8 @@ A.hero72 = front72; A.heroSide72 = side72; A.HERO72 = { W, H, K: KF };
 A.heroFine = front72; A.heroSideFine = side72; /* the old names: the fine hero is now the one hero */
 if (FINE) { A.heroUrl24 = keep.heroUrl; A.heroSideUrl24 = keep.heroSideUrl; A.heroUrl = frontUrl; A.heroSideUrl = sideUrl; A.heroBust72Url = bustUrl; A.heroFace72Url = faceUrl; }
 /* the fine hero's urls (the house, the title card): the same drawing */
-A.heroFineUrl = o => (FINE ? frontUrl(o) : A.url('herofine24:' + JSON.stringify(o), () => A.hero(o)));
-A.heroSideFineUrl = o => (FINE ? sideUrl(o) : A.url('herosidefine24:' + JSON.stringify(o), () => A.heroSide(o)));
+A.heroFineUrl = (o, m = 1) => (FINE ? drawM('hero', 'hero72:' + JSON.stringify(o), m, () => front72(o)) : A.url('herofine24:' + JSON.stringify(o), () => A.hero(o)));
+A.heroSideFineUrl = (o, m = 1) => (FINE ? drawM('heroside', 'heroside72:' + JSON.stringify(o), m, () => side72(o)) : A.url('herosidefine24:' + JSON.stringify(o), () => A.heroSide(o)));
 })();
 
 </script>
@@ -40936,10 +40973,10 @@ Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
 /* the hero where it is shown large (the house, the title card): since 5 Dec 2026 the one hand-drawn 72 x 96 hero
    (js/pixel_hero_fine.js), the same drawing as everywhere else; view 'front', 'side' (standing, facing right, the near
    arm at the side) or 'walk' with frame 0-3. `detail` is kept for callers: the drawing has one detail. */
-Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
-  if (view === 'front') return A.heroFineUrl(o);
+Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null, m = 1) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {}); /* m: drawn at m times the detail (the house) */
+  if (view === 'front') return A.heroFineUrl(o, m);
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
-  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : Object.assign(k, { arm: true })); };
+  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : Object.assign(k, { arm: true }), m); };
 /* the fight stage's body (js/combat_motion.js draws the arms and the weapon in hand): the side view without its near
    arm, standing or a step of the stride, blinking or not; the 72 x 96 drawing (24 x 32 logical) */
 Q.heroBattleUrl = (look, walk = -1, blink = false, posture = null) => { const o = heroOpts(look);
@@ -45278,6 +45315,13 @@ UI.pageTurning = () => !!turning;
 (() => {
 const Q = window.DQ, A = Q.pixelArt; if (!A) return;
 const cache = new Map(), memo = (k, make) => { if (!cache.has(k)) cache.set(k, make()); return cache.get(k); };
+/* one pixel size (owner, 5 Dec 2026): each piece is drawn at the scale the opening shows it at (k), one art pixel per
+   design px; the town painter's Spr draws on the fine grid inside A.townAt(k) (outline, ellipses, polygons and lines
+   rasterised afresh, grain in stone and wood). The big road layers are held in a byte-budgeted cache (A.lru). */
+const FK = k => (A.fineK ? A.fineK(k || 1) : 1);
+const at = (K, make) => (K > 1 && A.townAt ? A.townAt(K, make) : make());
+const big = A.lru ? A.lru(96 * 1024 * 1024, 2) : null;
+const note = (what, key, K, t0, c) => { if (K > 1 && A.fineNote) A.fineNote({ what, key, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); return c; };
 const TP = () => A.townPx, mixc = (a, b, k) => (A.mix ? A.mix(a, b, k) : a);
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const rot = (pts, a, px, py) => { const c = Math.cos(a), s = Math.sin(a); return pts.map(([x, y]) => [px + (x - px) * c - (y - py) * s, py + (x - px) * s + (y - py) * c]); };
@@ -45285,7 +45329,7 @@ const rot = (pts, a, px, py) => { const c = Math.cos(a), s = Math.sin(a); return
 /* ---------- the belfry, close up (64 x 64), with its own patch of sky ---------- */
 const SKY = { noon: ['#5a8ac8', '#6e9ad0', '#86acd8', '#9cbedc'], dusk: ['#2a2a54', '#4a3a64', '#8a5a6a', '#c8806a'], dawn: ['#3a4a7a', '#7a6a8a', '#c89a8a', '#e8c09a'], night: ['#0a0e1e', '#10162a', '#161e34', '#1c2640'] };
 const ANGLES = [-26, -13, 0, 13, 26];
-A.openingBelfry = (state = 'bell', i = 2, sky = 'noon') => memo(`belfry:${state}:${i}:${sky}`, () => {
+A.openingBelfry = (state = 'bell', i = 2, sky = 'noon', k = 1) => { const K = FK(k); return memo(`belfry:${state}:${i}:${sky}@${K}`, () => at(K, () => { const t0 = performance.now();
   const { Spr, fixed } = TP(), s = new Spr(64, 64);
   const stone = s.mat('#7e7a86'), stoneDk = s.mat('#5a5664'), wood = s.mat('#7a5232'), roof = s.mat('#a8463a'), bronze = s.mat('#c89640', { warm: '#fff0b8' }), iron = s.mat('#4a4a54'), rope = s.mat('#c8b48a');
   /* the roof, the two piers and the sill */
@@ -45299,10 +45343,11 @@ A.openingBelfry = (state = 'bell', i = 2, sky = 'noon') => memo(`belfry:${state}
       if (rnd() < .12) s.dot(x + 1, y + 2, moss, 2); x += bw; } } };
   blocks(4, 20, 10, 44); blocks(50, 20, 10, 44);
   blocks(4, 58, 56, 6); s.line(4, 58, 59, 58, stone, 3);
+  if (s.grain) { s.grain(stone, 3, .14); s.grain(stoneDk, 5, .1); s.grain(moss, 7, .2); } /* tooled stone on the fine grid */
   /* the arch over the opening, its voussoirs picked out */
   for (let x = 14; x < 50; x++) { const d = (x - 31.5) / 18, y = Math.round(21 + 8 * (1 - Math.sqrt(Math.max(0, 1 - d * d)))); for (let yy = 21; yy <= y; yy++) s.set(x, yy, (x - 14) % 6 === 5 ? stoneDk : stone, yy === y ? 1 : (x - 14) % 6 === 0 ? 3 : 2); }
   /* the headstock beam the bell hangs from */
-  s.rect(12, 22, 40, 3, wood); s.dot(31, 25, iron, 2); s.dot(32, 25, iron, 2);
+  s.rect(12, 22, 40, 3, wood); if (s.grain) s.grain(wood, 11, .16); s.dot(31, 25, iron, 2); s.dot(32, 25, iron, 2);
   const a = (ANGLES[i] || 0) * Math.PI / 180, P = [32, 25];
   const twisted = (x0, y0, x1, y1) => { for (let y = Math.round(y0); y <= y1; y++) { const t = (y - y0) / Math.max(1, y1 - y0), x = Math.round(x0 + (x1 - x0) * t); s.set(x, y, rope, y % 3 === 0 ? 1 : 3); s.set(x + 1, y, rope, y % 3 === 1 ? 1 : 2); } };
   if (state === 'bell') {
@@ -45312,8 +45357,8 @@ A.openingBelfry = (state = 'bell', i = 2, sky = 'noon') => memo(`belfry:${state}
     /* cast bronze is round: light it across its own width (lit on the left, a bright streak, shadow on the right),
        measured in the bell's own frame so the light stays put on the metal as it swings */
     const half = ly => ly < 29 ? 4 + (ly - 26) * .7 : ly < 36 ? 6 + (ly - 29) * .15 : ly < 43 ? 7 + (ly - 36) * .3 : 9 + (ly - 43) * .8;
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { if (s.get(x, y) !== bronze) continue; const [lx, ly] = rot([[x + .5, y + .5]], -a, ...P)[0], u = (lx - 32) / Math.max(2, half(ly));
-      s.set(x, y, bronze, u < -.7 ? 3 : u < -.42 ? 4 : u < -.1 ? 3 : u < .5 ? 2 : u < .85 ? 1 : 0); }
+    { const KK = s.K || 1; for (let Y = 0; Y < 64 * KK; Y++) for (let X = 0; X < 64 * KK; X++) { if (s.gf(X, Y) !== bronze) continue; const [lx, ly] = rot([[(X + .5) / KK, (Y + .5) / KK]], -a, ...P)[0], u = (lx - 32) / Math.max(2, half(ly));
+      s.sf(X, Y, bronze, u < -.7 ? 3 : u < -.42 ? 4 : u < -.1 ? 3 : u < .5 ? 2 : u < .85 ? 1 : 0); } } /* lit on the fine grid: the light's bands curve with the metal */
     const [l0, l1] = rot([[19, 49], [45, 49]], a, ...P); s.line(l0[0], l0[1], l1[0], l1[1], bronze, 1); /* the band at the lip */
     /* the clapper lags the swing a little */
     const [cx, cy] = rot([[32, 50]], a * .55, ...P)[0]; s.ell(cx, cy + 1, 2.2, 2.2, iron);
@@ -45324,19 +45369,20 @@ A.openingBelfry = (state = 'bell', i = 2, sky = 'noon') => memo(`belfry:${state}
     const sway = [-4, -2, 0, 2, 4][i] || 0; twisted(32, 25, 32 + sway, 63);
   }
   s.outline();
-  const c = canvas(64, 64), x = c.getContext('2d'), bands = SKY[sky] || SKY.noon;
-  bands.forEach((col, k) => { x.fillStyle = col; x.fillRect(0, k * 16, 64, 16); });
-  if (sky === 'night' || sky === 'dusk') { x.fillStyle = '#f4ecd0'; for (const [sx, sy] of [[18, 30], [44, 34], [26, 44], [40, 28], [21, 52]]) x.fillRect(sx, sy, 1, 1); }
-  x.drawImage(s.canvas(), 0, 0); return c; });
+  const KK = s.K || 1, c = canvas(64 * KK, 64 * KK), x = c.getContext('2d'), bands = SKY[sky] || SKY.noon;
+  bands.forEach((col, b) => { x.fillStyle = col; x.fillRect(0, b * 16 * KK, 64 * KK, 16 * KK); });
+  if (KK > 1) bands.forEach((col, b) => { if (!b) return; x.fillStyle = bands[b - 1]; for (let X = 0; X < 64 * KK; X += 2) x.fillRect(X + (b % 2), b * 16 * KK, 1, 1); x.fillStyle = col; for (let X = 1; X < 64 * KK; X += 2) x.fillRect(X - (b % 2), b * 16 * KK - 1, 1, 1); }); /* the bands meet in a fine dither */
+  if (sky === 'night' || sky === 'dusk') { x.fillStyle = '#f4ecd0'; for (const [sx, sy] of [[18, 30], [44, 34], [26, 44], [40, 28], [21, 52]]) { x.fillRect(sx * KK, sy * KK, 1, 1); if (KK > 2) { x.fillStyle = 'rgba(244,236,208,.45)'; x.fillRect(sx * KK - 1, sy * KK, 3, 1); x.fillRect(sx * KK, sy * KK - 1, 1, 3); x.fillStyle = '#f4ecd0'; } } }
+  x.drawImage(s.canvas(), 0, 0); return note('opening-belfry', state + i, KK, t0, c); })); };
 A.OPENING_BELL_ANGLES = ANGLES;
 /* a pigeon on the belfry roof (11 x 8, facing left): sitting, then wings up and down as it flaps off at the first stroke */
-A.openingPigeon = (frame = 'sit') => memo('pigeon:' + frame, () => { const { Spr } = TP(), s = new Spr(11, 9), body = s.mat('#8a8c9a'), wing = s.mat('#5e6070'), neck = s.mat('#5a8a7a', { warm: '#c8a0e0' }), beak = s.mat('#d8c8b0'), foot = s.mat('#d8707a');
+A.openingPigeon = (frame = 'sit', k = 1) => { const K = FK(k); return memo('pigeon:' + frame + '@' + K, () => at(K, () => { const { Spr } = TP(), s = new Spr(11, 9), body = s.mat('#8a8c9a'), wing = s.mat('#5e6070'), neck = s.mat('#5a8a7a', { warm: '#c8a0e0' }), beak = s.mat('#d8c8b0'), foot = s.mat('#d8707a');
   s.ell(6, 5.5, 3.6, 2.4, body); s.ell(2.6, 3.4, 1.7, 1.6, body); s.dot(2, 4, neck, 3); s.dot(3, 5, neck, 2); s.dot(0, 3, beak, 3); s.dot(2, 2, s.mat('#e86a2a'), 4);
   s.rect(9, 5, 2, 1, wing, { flat: 1 });
   if (frame === 'up') { s.poly([[5, 4], [8, 0], [10, 0], [8, 4]], wing); s.poly([[4, 4], [4, 1], [6, 1], [6, 4]], wing, { flat: 1 }); }
   else if (frame === 'down') { s.poly([[5, 6], [8, 8], [10, 8], [8, 5]], wing); }
   else { s.ell(6.5, 5, 2.4, 1.4, wing); s.dot(5, 8, foot, 2); s.dot(7, 8, foot, 2); }
-  s.outline(); return s.canvas(); });
+  if (s.grain) s.grain(body, 13, .12); s.outline(); return s.canvas(); })); };
 
 /* ---------- the belfry from above, at town scale (32 x 32): the town's own bell-frame site, the bell nudged or gone ---------- */
 A.openingBelfryTop = (state = 'bell', nudge = 0) => memo(`belfrytop:${state}:${nudge}`, () => {
@@ -45350,70 +45396,97 @@ A.openingBelfryTop = (state = 'bell', nudge = 0) => memo(`belfrytop:${state}:${n
 /* ---------- the road home, side-on (320 x 180), four seamless layers for parallax ---------- */
 const RW = 320, RH = 180, GROUND = 160; /* the hero's feet */
 A.OPENING_ROAD = { w: RW, h: RH, ground: GROUND };
-const wrapDraw = (x, img, X, Y) => { for (const o of [-RW, 0, RW]) x.drawImage(img, Math.round(X + o), Math.round(Y)); };
-const ridgeY = (i, base, amp, seed, cycles = [2, 5]) => { const t = i / RW * Math.PI * 2; return Math.round(base + Math.sin(t * cycles[0] + seed) * amp + Math.sin(t * cycles[1] + seed * 2) * amp * .35); };
-const ridge = (x, col, base, amp, seed, cycles = [2, 5]) => { x.fillStyle = col; for (let i = 0; i < RW; i++) { const y = ridgeY(i, base, amp, seed, cycles); x.fillRect(i, y, 1, RH - y); } };
-A.openingRoad = (town = 'willowbrook', season = 'autumn') => memo(`road:${town}:${season}`, () => {
+const wrapDraw = (x, img, X, Y, w, h) => { for (const o of [-RW, 0, RW]) x.drawImage(img, Math.round(X + o), Math.round(Y), w || img.width, h || img.height); };
+/* (K: the fine grid the layer is painted on; a ridge is stepped one fine column at a time) */
+const ridgeY = (i, base, amp, seed, cycles = [2, 5], K = 1) => { const t = i / RW * Math.PI * 2; return Math.round((base + Math.sin(t * cycles[0] + seed) * amp + Math.sin(t * cycles[1] + seed * 2) * amp * .35) * K) / K; };
+/* the fine grid's own touches for the road: an ordered dither (Bayer 4 x 4) to blend the sky's bands and haze the far hills */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const rgb = c => { const h = String(c).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const fineSky = (c, cols, K) => { const W = c.width, H = Math.min(c.height, 120 * K), x = c.getContext('2d'), im = x.getImageData(0, 0, W, H), d = im.data, C = cols.map(rgb), band = 20 * K;
+  for (let Y = 0; Y < H; Y++) { const t = Math.max(0, (Y - band / 2) / band), a = Math.min(C.length - 1, t | 0), b = Math.min(C.length - 1, a + 1), fr = t - (t | 0);
+    for (let X = 0; X < W; X++) { const o = (Y * W + X) * 4, pick = fr > BAYER[(Y & 3) * 4 + (X & 3)] ? C[b] : C[a]; d[o] = pick[0]; d[o + 1] = pick[1]; d[o + 2] = pick[2]; d[o + 3] = 255; } }
+  x.putImageData(im, 0, 0); };
+const haze = (c, air, K) => { const W = c.width, H = c.height, x = c.getContext('2d'), im = x.getImageData(0, 0, W, H), d = im.data, A0 = rgb(air), depth = 22 * K;
+  for (let X = 0; X < W; X++) { let top = -1; for (let Y = 0; Y < H; Y++) { const o = (Y * W + X) * 4; if (d[o + 3] < 200) { top = -1; continue; } if (top < 0) top = Y;
+    const t = 1 - (Y - top) / depth; if (t <= 0) continue; if (t * .7 > BAYER[(Y & 3) * 4 + (X & 3)]) { d[o] = (d[o] + A0[0]) >> 1; d[o + 1] = (d[o + 1] + A0[1]) >> 1; d[o + 2] = (d[o + 2] + A0[2]) >> 1; } } }
+  x.putImageData(im, 0, 0); };
+const ridge = (x, col, base, amp, seed, cycles = [2, 5], K = 1) => { x.fillStyle = col; for (let I = 0; I < RW * K; I++) { const i = I / K, y = ridgeY(i, base, amp, seed, cycles, K); x.fillRect(i, y, 1 / K, RH - y); } };
+A.openingRoad = (town = 'willowbrook', season = 'autumn', k = 1) => { const K = FK(k), key = `road:${town}:${season}@${K}`; if (K > 1 && big) { const hit = big.get(key); if (hit) return hit; return big.set(key, roadAt(town, season, K)); } return memo(key, () => roadAt(town, season, 1)); };
+const roadAt = (town, season, K) => { const t0 = performance.now(), q = 1 / K, sn = v => Math.round(v * K) / K;
   const T = (A.TOWN && A.TOWN[town]) || { sky: ['#a8d8ec', '#b8e0ee', '#cbe8ef'], hills: ['#8cbf74', '#79b04f'], ground: '#6aa244', path: '#cdb07a' };
   const st = (A.TOWN_STYLE && A.TOWN_STYLE[town]) || { leaf: '#5f9a45', walls: ['#e8dcc0'], roofs: ['#c8a050'] }, rnd = A.townSeeded ? A.townSeeded('road:' + town) : Math.random;
-  const L = { sky: canvas(RW, RH), far: canvas(RW, RH), mid: canvas(RW, RH), near: canvas(RW, RH) };
-  const g = k => L[k].getContext('2d'), f = (x, col, a, b, w, h) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
+  const L = { sky: canvas(RW * K, RH * K), far: canvas(RW * K, RH * K), mid: canvas(RW * K, RH * K), near: canvas(RW * K, RH * K) };
+  for (const c of Object.values(L)) { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (K > 1) x.scale(K, K); c.fineK = K; c.lw = RW; c.lh = RH; }
+  const g = k => L[k].getContext('2d'), f = (x, col, a, b, w, h) => { if (!(w > 0) || !(h > 0)) return; x.fillStyle = col; if (K === 1) x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); else x.fillRect(sn(a), sn(b), Math.max(q, sn(w)), Math.max(q, sn(h))); };
+  /* fine specks over a band (grass, road, hills): a lit and a shaded one in turn, one fine pixel each */
+  const specks = (x, X, Y, w, h, lt, dk, n) => { if (K === 1) return; for (let i = 0; i < n; i++) { const a = rnd() * w, b = rnd() * h; for (const o of [-RW, 0, RW]) f(x, i % 2 ? lt : dk, X + a + o, Y + b, q * (1 + (i % 3 === 0)), q); } };
   /* sky: bands from high to the horizon, and a few flat-bottomed clouds */
   { const x = g('sky'), cols = [mixc(T.sky[0], '#1a2a5a', .35), mixc(T.sky[0], '#1a2a5a', .15), T.sky[0], T.sky[1], T.sky[2], mixc(T.sky[2], '#fff2c8', .25)];
     cols.forEach((c, k) => f(x, c, 0, k * 20, RW, 20)); f(x, cols[5], 0, 120, RW, RH - 120);
     /* a dithered seam between bands, so the sky steps rather than stripes */
-    for (let k = 1; k < 6; k++) for (let i = 0; i < RW; i++) { if ((i + k) % 2 === 0) f(x, cols[k - 1], i, k * 20, 1, 1); if ((i + k) % 2 === 1) f(x, cols[k], i, k * 20 - 1, 1, 1); if (i % 4 === k % 4) f(x, cols[k - 1], i, k * 20 + 1, 1, 1); }
+    if (K === 1) for (let k = 1; k < 6; k++) for (let i = 0; i < RW; i++) { if ((i + k) % 2 === 0) f(x, cols[k - 1], i, k * 20, 1, 1); if ((i + k) % 2 === 1) f(x, cols[k], i, k * 20 - 1, 1, 1); if (i % 4 === k % 4) f(x, cols[k - 1], i, k * 20 + 1, 1, 1); }
+    else fineSky(L.sky, cols, K); /* at the fine detail the bands blend through a 4 x 4 ordered dither, one fine pixel at a time */
     for (const [cx, cy, w] of [[30, 24, 40], [140, 14, 56], [236, 30, 34], [290, 50, 26]]) { const cl = mixc(T.sky[0], '#ffffff', .78), sh = mixc(T.sky[0], '#ffffff', .5);
       for (const o of [-RW, 0, RW]) { f(x, cl, cx + o, cy, w, 4); f(x, cl, cx + o + 6, cy - 3, w - 14, 3); f(x, cl, cx + o + 14, cy - 5, w - 26, 2); f(x, sh, cx + o + 2, cy + 4, w - 4, 1); } } }
   /* far: two lines of hills, the nearer a little greener, with a dark hedge line along the nearer crest */
-  { const x = g('far'); ridge(x, mixc(T.hills[0], T.sky[2], .45), 92, 8, 1.3); ridge(x, mixc(T.hills[1], T.sky[2], .2), 108, 6, 4.1, [3, 7]);
-    for (let i = 0; i < RW; i += 1) if ((i * 13) % 17 < 9) f(x, mixc(T.hills[1], '#1a2a18', .35), i, ridgeY(i, 108, 6, 4.1, [3, 7]), 1, 1); }
+  { const x = g('far'); ridge(x, mixc(T.hills[0], T.sky[2], .45), 92, 8, 1.3, [2, 5], K); ridge(x, mixc(T.hills[1], T.sky[2], .2), 108, 6, 4.1, [3, 7], K);
+    for (let i = 0; i < RW; i += 1) if ((i * 13) % 17 < 9) f(x, mixc(T.hills[1], '#1a2a18', .35), i, ridgeY(i, 108, 6, 4.1, [3, 7], K), 1, K > 1 ? 2 * q : 1);
+    if (K > 1) { const h0 = mixc(T.hills[0], T.sky[2], .45), h1 = mixc(T.hills[1], T.sky[2], .2); for (let I = 0; I < RW * K; I += 2) { const i = I / K; f(x, mixc(h0, '#fff2c8', .25), i, ridgeY(i, 92, 8, 1.3, [2, 5], K), q, q); }
+      for (let n = 0; n < RW * 3; n++) { const i = rnd() * RW, y0 = ridgeY(i, 108, 6, 4.1, [3, 7], K) + 2 + rnd() * 40; f(x, n % 2 ? mixc(h1, '#fff2c8', .14) : mixc(h1, '#1a2a18', .18), i, y0, q * 2, q); }
+      for (let n = 0; n < RW * 2; n++) { const i = rnd() * RW, y1 = ridgeY(i, 92, 8, 1.3, [2, 5], K), y2 = ridgeY(i, 108, 6, 4.1, [3, 7], K); if (y2 - y1 > 2) f(x, n % 2 ? mixc(h0, '#fff2c8', .12) : mixc(h0, '#1a2a18', .12), i, y1 + 1 + rnd() * (y2 - y1 - 2), q * 2, q); } } }
+  if (K > 1) haze(L.far, mixc(T.sky[2], '#fff2c8', .2), K); /* the far hills fade into the air from their crests down, dithered on the fine grid */
   /* mid: a hedgerow along the field behind the road, its trees, and a few fence posts */
   { const x = g('mid'), leaf = st.leaf || '#5f9a45', hedge = mixc(leaf, '#1a2a18', .3), hedgeLt = mixc(leaf, '#fff2c8', .12);
     for (let i = 0; i < RW; i += 7) { const r = 5 + Math.round(Math.abs(Math.sin(i * .31)) * 3); for (const o of [-RW, 0, RW]) { x.fillStyle = hedge; x.beginPath(); x.ellipse(i + o, 142, r, r * .8, 0, 0, 7); x.fill(); x.fillStyle = hedgeLt; x.fillRect(i + o - 2, 142 - r * .8 + 1, 3, 1); } }
     f(x, hedge, 0, 142, RW, 8);
-    const tree = id => { try { const sp = A.treeSprite && A.treeSprite(id); return sp ? A.toCanvas(sp) : null; } catch (e) { return null; } };
-    for (const [tx, id] of [[14, 'normal'], [118, 'oak'], [204, 'normal'], [262, 'willow']]) { const c = tree(id) || tree('normal'); if (c) wrapDraw(x, c, tx, 148 - c.height); }
-    for (let q = 6; q < RW; q += 26) { f(x, '#3e2a1a', q, 136, 2, 14); f(x, '#6a4a2c', q, 136, 1, 14); }
+    const tree = id => { try { const sp = A.treeSprite && (K > 1 && A.atScale ? A.atScale(K, () => A.treeSprite(id)) : A.treeSprite(id)); return sp ? A.toCanvas(sp) : null; } catch (e) { return null; } }; /* the trees at the layer's detail */
+    for (const [tx, id] of [[14, 'normal'], [118, 'oak'], [204, 'normal'], [262, 'willow']]) { const c = tree(id) || tree('normal'); if (c) { const w = Math.round(c.width / K), h = Math.round(c.height / K); wrapDraw(x, c, tx, 148 - h, w, h); } }
+    for (let p = 6; p < RW; p += 26) { f(x, '#3e2a1a', p, 136, 2, 14); f(x, '#6a4a2c', p, 136, 1, 14); if (K > 1) { f(x, '#8a6a44', p, 136, q, 14); f(x, '#2a1a10', p + 2 - q, 136, q, 14); } }
+    specks(x, 0, 142, RW, 7, hedgeLt, mixc(hedge, '#1a2a18', .3), RW * 2);
     f(x, '#3e2a1a', 0, 139, RW, 1); f(x, '#3e2a1a', 0, 144, RW, 1);
     if (season === 'spring') for (let i = 0; i < 60; i++) f(x, ['#f4c4d0', '#ffffff', '#f8dce4'][i % 3], rnd() * RW, 134 + rnd() * 12, 1, 1);
     if (season === 'winter') for (let i = 0; i < RW; i += 2) f(x, '#e8eef6', i, 134 + Math.round(Math.abs(Math.sin(i * .31)) * -3), 2, 1); }
   /* near: the verge, the road with its ruts and stones, and grass in front */
   { const x = g('near'), grass = T.ground, grassDk = mixc(grass, '#1a2a18', .35), road = mixc(T.ground, T.path || '#cdb07a', .7), roadDk = mixc(road, '#3a2a1a', .3), roadLt = mixc(road, '#fff2c8', .25);
-    f(x, grass, 0, 148, RW, RH - 148); f(x, mixc(grass, '#fff2c8', .2), 0, 148, RW, 1);
-    f(x, road, 0, 153, RW, 15); f(x, roadDk, 0, 153, RW, 1); f(x, roadDk, 0, 167, RW, 1);
+    f(x, grass, 0, 148, RW, RH - 148); f(x, mixc(grass, '#fff2c8', .2), 0, 148, RW, 1); specks(x, 0, 149, RW, RH - 149, mixc(grass, '#fff2c8', .12), grassDk, RW * 9);
+    f(x, road, 0, 153, RW, 15); specks(x, 0, 154, RW, 13, roadLt, roadDk, RW * 8); f(x, roadDk, 0, 153, RW, 1); f(x, roadDk, 0, 167, RW, 1);
     for (let i = 0; i < RW; i += 1) { if ((i * 7) % 11 < 6) f(x, roadDk, i, 157, 1, 1); if ((i * 5) % 13 < 7) f(x, roadDk, i, 163, 1, 1); }
     for (let i = 0; i < 46; i++) { const sx = Math.floor(rnd() * RW), sy = 154 + Math.floor(rnd() * 12), w = 1 + Math.floor(rnd() * 3); for (const o of [-RW, 0, RW]) { f(x, roadDk, sx + o, sy + 1, w, 1); f(x, roadLt, sx + o, sy, w, 1); } }
-    for (let i = 0; i < 90; i++) { const gx = Math.floor(rnd() * RW), gy = 168 + Math.floor(rnd() * 12), h = 2 + Math.floor(rnd() * 3); for (const o of [-RW, 0, RW]) { f(x, grassDk, gx + o, gy - h, 1, h); f(x, mixc(grass, '#fff2c8', .15), gx + o + 1, gy - h + 1, 1, h - 1); } }
+    for (let i = 0; i < 90; i++) { const gx = Math.floor(rnd() * RW), gy = 168 + Math.floor(rnd() * 12), h = 2 + Math.floor(rnd() * 3); for (const o of [-RW, 0, RW]) { f(x, grassDk, gx + o, gy - h, 1, h); f(x, mixc(grass, '#fff2c8', .15), gx + o + 1, gy - h + 1, 1, h - 1); if (K > 1) f(x, mixc(grass, '#fff2c8', .35), gx + o + 1, gy - h + 1, q, q); } }
     for (let i = 0; i < 40; i++) { const gx = Math.floor(rnd() * RW), gy = 148 + Math.floor(rnd() * 5); for (const o of [-RW, 0, RW]) f(x, grassDk, gx + o, gy, 1, 2); }
     const fl = season === 'autumn' ? ['#d8782a', '#c8482a', '#e8b040'] : season === 'winter' ? ['#f4f8fc', '#e8eef6', '#ffffff'] : season === 'summer' ? ['#f0d060', '#e0607a', '#f4f0f4'] : ['#f4c4d0', '#a07ae0', '#f0d060'];
     for (let i = 0; i < (season === 'autumn' ? 70 : 34); i++) { const gx = Math.floor(rnd() * RW), gy = (season === 'autumn' && i % 2) ? 154 + Math.floor(rnd() * 13) : 169 + Math.floor(rnd() * 10); for (const o of [-RW, 0, RW]) f(x, fl[i % 3], gx + o, gy, season === 'autumn' ? 2 : 1, 1); } }
   for (const k of ['sky', 'far', 'mid', 'near']) if (A.dusk) A.dusk(L[k]);
-  return L; });
+  if (K > 1) note('opening-road', town, K, t0, L.near); return L; };
 
 /* the signpost (32 x 44): a post, one board pointing on to Willowbrook and one pointing back; the place name is lettered
    over the long board by the page, in the game's own pixel face */
-A.openingSignpost = () => memo('signpost', () => { const { Spr } = TP(), s = new Spr(36, 46), wood = s.mat('#8a6040'), dk = s.mat('#5a3e26'), paint = s.mat('#d8c8a0');
+A.openingSignpost = (k = 1) => { const K = FK(k); return memo('signpost@' + K, () => at(K, () => { const { Spr } = TP(), s = new Spr(36, 46), wood = s.mat('#8a6040'), dk = s.mat('#5a3e26'), paint = s.mat('#d8c8a0');
   s.rect(16, 6, 4, 40, wood); s.line(16, 6, 16, 45, dk, 1);
   s.poly([[1, 8], [29, 8], [35, 13], [29, 18], [1, 18]], wood); s.edges(wood); s.line(2, 9, 28, 9, paint, 3);
   s.poly([[6, 24], [26, 24], [26, 30], [6, 30], [2, 27]], wood); s.edges(wood);
-  s.ell(18, 45, 5, 1.2, dk, { flat: 1 }); s.outline(); const c = s.canvas(); if (A.dusk) A.dusk(c); return c; });
+  s.ell(18, 45, 5, 1.2, dk, { flat: 1 }); if (s.grain) { s.grain(wood, 17, .18); s.grain(dk, 19, .12); } s.outline(); const c = s.canvas(); if (A.dusk) A.dusk(c); return c; })); };
 A.OPENING_SIGN_BOARD = [1, 8, 29, 11]; /* the long board's box, for the lettering */
 
 /* ---------- Wren's envelope ---------- */
-A.openingEnvelope = (size = 'small', open = false) => memo(`env:${size}:${open}`, () => { const { Spr } = TP(), big = size === 'big', W = big ? 48 : 18, H = big ? 32 : 12, s = new Spr(W, H + (open && big ? 14 : 0)), oy = open && big ? 14 : 0;
+A.openingEnvelope = (size = 'small', open = false, k = 1) => { const K = FK(k); return memo(`env:${size}:${open}@${K}`, () => at(K, () => { const { Spr } = TP(), big = size === 'big', W = big ? 48 : 18, H = big ? 32 : 12, s = new Spr(W, H + (open && big ? 14 : 0)), oy = open && big ? 14 : 0;
   const paper = s.mat('#e8dcc0', { warm: '#fff8e8' }), fold = s.mat('#c8b890'), wax = s.mat('#b8302a', { warm: '#ff9a7a' });
   s.rect(0, oy, W, H, paper); s.edges(paper);
   const mid = Math.floor(W / 2), dip = big ? 16 : 6;
-  for (let i = 0; i < mid; i++) { const y = oy + Math.round(i * dip / mid); s.dot(i, y, fold, 1); s.dot(W - 1 - i, y, fold, 1); }
-  for (let i = 0; i < mid; i++) { const y = oy + H - 1 - Math.round(i * (H * .45) / mid); s.dot(i, y, fold, 2); s.dot(W - 1 - i, y, fold, 2); }
+  if ((s.K || 1) > 1) { /* the folds as fine creases: each a line from the corner, lit along one side */ s.line(0, oy, mid - 1, oy + dip, fold, 1); s.line(W - 1, oy, mid, oy + dip, fold, 1); s.line(0, oy + H - 1, mid - 1, oy + H - 1 - H * .45, fold, 2); s.line(W - 1, oy + H - 1, mid, oy + H - 1 - H * .45, fold, 2); if (s.grain) s.grain(paper, 23, .06); }
+  else { for (let i = 0; i < mid; i++) { const y = oy + Math.round(i * dip / mid); s.dot(i, y, fold, 1); s.dot(W - 1 - i, y, fold, 1); }
+  for (let i = 0; i < mid; i++) { const y = oy + H - 1 - Math.round(i * (H * .45) / mid); s.dot(i, y, fold, 2); s.dot(W - 1 - i, y, fold, 2); } }
   if (open && big) { s.poly([[0, oy], [mid, 0], [W - 1, oy]], paper); s.line(0, oy, mid, 0, fold, 1); s.line(mid, 0, W - 1, oy, fold, 1); }
   else { const r = big ? 5 : 2; s.ell(mid - .5, oy + dip - (big ? 1 : 0), r, r, wax); if (big) { s.dot(mid - 2, oy + dip - 3, wax, 4); s.line(mid - 2, oy + dip - 1, mid + 1, oy + dip - 1, wax, 1); s.dot(mid, oy + dip + 1, wax, 1); } }
-  s.outline(); return s.canvas(); });
+  s.outline(); return s.canvas(); })); };
 /* the seal's two halves as it cracks (each 6 x 11) */
-A.openingSealHalf = side => memo('seal:' + side, () => { const { Spr } = TP(), s = new Spr(7, 12), wax = s.mat('#b8302a', { warm: '#ff9a7a' });
-  for (let y = 1; y < 11; y++) { const half = Math.round(Math.sqrt(Math.max(0, 25 - (y - 5.5) * (y - 5.5)))), crack = (y % 3 === 0 ? 1 : 0); if (side === 'l') for (let x = 6 - half; x <= 5 - crack; x++) s.set(x, y, wax, x < 3 ? 3 : 2); else for (let x = 1 + crack; x <= half; x++) s.set(x, y, wax, x > 4 ? 1 : 2); }
-  s.outline(); return s.canvas(); });
+A.openingSealHalf = (side, k = 1) => { const K = FK(k); return memo('seal:' + side + '@' + K, () => at(K, () => { const { Spr } = TP(), s = new Spr(7, 12), wax = s.mat('#b8302a', { warm: '#ff9a7a' });
+  const KK = s.K || 1;
+  if (KK > 1) { /* on the fine grid: the round of the seal and a jagged crack that zigzags down it */ const zig = y => { const t = (y / 3) % 1; return t < .5 ? t * 2 : 2 - t * 2; };
+    for (let Y = KK; Y < 11 * KK; Y++) for (let X = 0; X < 7 * KK; X++) { const x = (X + .5) / KK, y = (Y + .5) / KK, cx = side === 'l' ? 6 : 1, d = Math.hypot(x - cx, (y - 6) * 1.04); if (d > 5.2) continue;
+      if (side === 'l' ? x > 6 - zig(y) : x < 1 + zig(y)) continue; s.sf(X, Y, wax, side === 'l' ? (x < 3 ? 3 : d > 4.4 ? 1 : 2) : (x > 4 ? 1 : d < 1.8 ? 3 : 2)); } }
+  else for (let y = 1; y < 11; y++) { const half = Math.round(Math.sqrt(Math.max(0, 25 - (y - 5.5) * (y - 5.5)))), crack = (y % 3 === 0 ? 1 : 0); if (side === 'l') for (let x = 6 - half; x <= 5 - crack; x++) s.set(x, y, wax, x < 3 ? 3 : 2); else for (let x = 1 + crack; x <= half; x++) s.set(x, y, wax, x > 4 ? 1 : 2); }
+  s.outline(); return s.canvas(); })); };
 })();
 
 </script>
@@ -45454,6 +45527,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = t => { t = clam
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const canvasEl = (w, h, cls) => { const c = el('canvas', cls); c.width = w; c.height = h; c.setAttribute('aria-hidden', 'true'); return c; };
 const size = (e, w, h) => { e.style.width = w + 'px'; e.style.height = h + 'px'; };
+/* one pixel size (owner, 5 Dec 2026): a canvas shown at k page px per art pixel is given k times the pixels, and the
+   opening's pieces are drawn at that detail (js/opening_art.js), so one art pixel is one design px */
+const fk = k => (A().fineK ? A().fineK(k) : 1);
+const fit = (c, w, h, K) => { if (c.width !== w * K || c.height !== h * K) { c.width = w * K; c.height = h * K; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; return x; };
 const move = (e, x, y) => { e.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`; };
 
 /* ---------- the words: spoken or shown, a line at a time ---------- */
@@ -45590,8 +45667,8 @@ const inset = (state, i = 2, sky = 'noon') => { let box = R.inset; if (!box) { b
   const k = R.box.phone ? 3 : clamp(Math.floor(R.box.h / 260), 3, 5), c = box.firstChild; if (+box.dataset.k !== k) { box.dataset.k = k; size(c, 64 * k, 64 * k); } if (!box.classList.contains('on')) box.classList.add('on');
   /* the pigeon on the roof (R.pigeon: where it is, sitting or which wingbeat) is drawn over the belfry */
   const pg = R.pigeon, key = state + i + sky + '|' + (pg ? `${Math.round(pg.x)},${Math.round(pg.y)},${pg.frame}` : '-');
-  if (box.dataset.key !== key) { box.dataset.key = key; const x = c.getContext('2d'); x.clearRect(0, 0, 64, 64); const art = A().openingBelfry && A().openingBelfry(state, i, sky); if (art) x.drawImage(art, 0, 0);
-    const pa = pg && A().openingPigeon && A().openingPigeon(pg.frame); if (pa) x.drawImage(pa, Math.round(pg.x), Math.round(pg.y)); } };
+  if (box.dataset.key !== key + k) { box.dataset.key = key + k; const K = fk(k), x = fit(c, 64, 64, K); x.clearRect(0, 0, c.width, c.height); const art = A().openingBelfry && A().openingBelfry(state, i, sky, K); if (art) x.drawImage(art, 0, 0);
+    const pa = pg && A().openingPigeon && A().openingPigeon(pg.frame, K); if (pa) x.drawImage(pa, Math.round(pg.x * K), Math.round(pg.y * K)); } }; /* the pigeon moves a fine pixel at a time */
 const PERCH = { x: 46, y: 4 }; /* on the roof's right slope, facing the ridge */
 const perch = () => { R.pigeon = { x: PERCH.x, y: PERCH.y, frame: 'sit', flying: false }; };
 const pigeonTick = dt => { const pg = R.pigeon; if (!pg || !pg.flying) return; pg.x -= 26 * dt; pg.y -= 22 * dt; pg.frame = Math.floor(R.clock * 11) % 2 ? 'up' : 'down'; if (pg.y < -10 || pg.x < -12) R.pigeon = null; };
@@ -45603,11 +45680,16 @@ function roomShot() {
   const H0 = DQ.HEARTH_ROOM || { w: 320, h: 280, oy: 40, hero: { x: 140, y: 172 } }, HK = H0.heroK || 1 /* the hero at twice the room's scale, as at home (js/hearth.js) */, shot = addShot('op-room'), world = el('div', 'op-world'), img = new Image(), lights = canvasEl(H0.w, H0.h, 'op-lights');
   img.className = 'op-scene'; img.alt = ''; img.draggable = false;
   const fig = el('span', 'fig-stage op-hero'), hero = el('img', 'fig-img'); hero.alt = ''; hero.draggable = false; hero.src = DQ.heroFigureUrl ? DQ.heroFigureUrl(S().look) : ''; fig.appendChild(hero);
-  const env = canvasEl(18, 12, 'op-env'), ea = A().openingEnvelope && A().openingEnvelope('small'); if (ea) env.getContext('2d').drawImage(ea, 0, 0);
+  const env = canvasEl(18, 12, 'op-env');
   world.append(img, lights, fig, env); shot.appendChild(world);
   const P = { shot, world, img, lights, lx: lights.getContext('2d'), fig, hero, env, k: 1, tx: 0, ty: 0, t: 0, envAt: null, H0 };
   P.layout = () => { const { w, h, phone } = R.box, k = P.k = phone ? clamp(Math.floor(h * .8 / H0.h), 1, 3) : Math.max(1, Math.floor(Math.min(w / H0.w, h / 240))), W = H0.w * k, H = H0.h * k;
     for (const e of [world, img, lights]) size(e, W, H);
+    /* the room, its light, the hero and the envelope at the detail they are shown at */
+    const K = fk(k); if (P.roomK !== K) { P.roomK = K; fit(lights, H0.w, H0.h, K);
+      (DQ.hearthRoomUrl ? DQ.hearthRoomUrl('saltmere', 8.4, 'clear', K) : Promise.resolve('')).then(u => { if (u && P.roomK === K) img.src = u; if (DQ.hearthLightsDraw) DQ.hearthLightsDraw(P.lx, P.t, .1, false); });
+      const hm = fk(HK * k / 3); if (DQ.heroFineUrl && A().FINE) { const u = DQ.heroFineUrl(S().look, 'front', 0, null, hm); if (u) hero.src = u; }
+      const ex = fit(env, 18, 12, K), ea = A().openingEnvelope && A().openingEnvelope('small', false, K); ex.clearRect(0, 0, env.width, env.height); if (ea) ex.drawImage(ea, 0, 0); }
     for (const [p, v] of Object.entries({ left: H0.hero.x * k + 'px', top: (H0.oy + H0.hero.y - 32 * HK) * k + 'px', width: 24 * HK * k + 'px', height: 32 * HK * k + 'px' })) hero.style.setProperty(p, v, 'important');
     size(env, 18 * k, 12 * k);
     /* phones see the door side of the room with the hero in it, so the letter's arrival is in view */
@@ -45618,7 +45700,6 @@ function roomShot() {
   P.envScreen = () => [P.tx + (ENV.to + 9) * P.k, P.ty + ENV.y * P.k];
   P.update = dt => { P.t += dt; if (DQ.hearthLightsDraw) DQ.hearthLightsDraw(P.lx, P.t, .1, !R.still); };
   P.remove = () => { R.shots.delete(P); dropShot(shot); };
-  (DQ.hearthRoomUrl ? DQ.hearthRoomUrl('saltmere', 8.4) : Promise.resolve('')).then(u => { if (u) img.src = u; if (DQ.hearthLightsDraw) DQ.hearthLightsDraw(P.lx, 0, .1, false); });
   R.shots.add(P); P.layout(); return P;
 }
 
@@ -45629,6 +45710,10 @@ function roadShot() {
   /* each layer is two copies of its seamless strip side by side; sliding it left by up to one copy always covers the
      screen, since the strip at its whole-number scale is at least as wide as the screen */
   for (const [name, f] of [['sky', .03], ['far', .14], ['mid', .5], ['near', 1]]) { const c = canvasEl(RD.w * 2, RD.h, 'op-layer op-' + name); if (L) for (let i = 0; i < 2; i++) c.getContext('2d').drawImage(L[name], i * RD.w, 0); shot.appendChild(c); layers[name] = { c, f }; }
+  /* the layers, the signpost and the falling leaves at the road's own scale (one art pixel per design px) */
+  const paintRoad = k => { const K = fk(k); if (Rd.fineK === K) return; Rd.fineK = K; const LL = A().openingRoad ? A().openingRoad(TOWN, season, K) : null;
+    for (const [name, { c }] of Object.entries(layers)) { const x = fit(c, RD.w * 2, RD.h, K); x.clearRect(0, 0, c.width, c.height); if (LL) for (let i = 0; i < 2; i++) x.drawImage(LL[name], i * RD.w * K, 0); }
+    const sx = fit(sc, 36, 46, K), spk = A().openingSignpost && A().openingSignpost(K); sx.clearRect(0, 0, sc.width, sc.height); if (spk) sx.drawImage(spk, 0, 0); fit(fx, RD.w, RD.h, K).setTransform(K, 0, 0, K, 0, 0); };
   const tint = el('div', 'op-roadtint'), fx = canvasEl(RD.w, RD.h, 'op-fx'), shadow = el('i', 'op-shadow'), hero = el('img', 'op-walker'), sign = el('div', 'op-sign'), sc = canvasEl(36, 46, 'op-signcv'), name = el('b', 'op-signname', 'Willowbrook');
   hero.alt = ''; hero.draggable = false; const sp = A().openingSignpost && A().openingSignpost(); if (sp) sc.getContext('2d').drawImage(sp, 0, 0); sign.append(name, sc);
   const hint = el('small', 'op-hint', R.box.phone ? 'Hold the screen to walk faster' : 'Hold Space or the mouse button to walk faster');
@@ -45638,7 +45723,7 @@ function roadShot() {
   const Rd = { shot, layers, tint, fx, fxx: fx.getContext('2d'), hero, shadow, sign, name, hint, frames, k: 1, baseX: 0, ty: 0, dist: 0, frame: -1, end: R.opts.arrival ? 144 : 420, signX: 0, hx: 0, season, leaves: [], tintKey: '' };
   for (let i = 0; i < 26; i++) Rd.leaves.push({ x: Math.random() * RD.w, y: Math.random() * RD.h, s: 8 + Math.random() * 10, p: Math.random() * 6.28 });
   Rd.layout = () => { const { w, h, phone } = R.box, k = Rd.k = phone ? Math.max(clamp(Math.floor(h * .66 / RD.h), 1, 4), Math.ceil(w / RD.w)) :Math.max(1, Math.ceil(Math.max(w / RD.w, h / RD.h) - .02)), W = RD.w * k, H = RD.h * k;
-    Rd.baseX = Math.round((w - W) / 2); Rd.ty = Math.round(phone ? Math.max(0, (h - H) * .3) : h - H);
+    Rd.baseX = Math.round((w - W) / 2); Rd.ty = Math.round(phone ? Math.max(0, (h - H) * .3) : h - H); paintRoad(k);
     for (const { c } of Object.values(layers)) { size(c, W * 2, H); c.style.left = Rd.baseX + 'px'; c.style.top = Rd.ty + 'px'; }
     for (const e of [tint, fx]) { size(e, W, H); e.style.left = Rd.baseX + 'px'; e.style.top = Rd.ty + 'px'; }
     /* the hero is the hand-drawn 72 x 96 figure at a whole 1x or 2x (one art pixel = u page px), feet on the road's
@@ -45654,10 +45739,11 @@ function roadShot() {
     const f = Math.floor(Rd.dist / 7) % 4; if (f !== Rd.frame) { if (!R.still && (f === 0 || f === 2) && Rd.frame >= 0) DQ.sfx && DQ.sfx('step'); Rd.frame = f; hero.src = frames[f]; }
     const hr = 9 + 8 * clamp(Rd.dist / Rd.end, 0, 1), tc = DQ.townTint ? DQ.townTint(hr) : [255, 255, 255], key = tc.join(','); if (key !== Rd.tintKey) { Rd.tintKey = key; tint.style.backgroundColor = `rgb(${key})`; } };
   Rd.update = dt => { const sp = 28 * (R.holding || R.hurried ? 3 : 1); Rd.dist += sp * dt; Rd.place();
-    const x = Rd.fxx, s = Rd.season; x.clearRect(0, 0, RD.w, RD.h); if (s === 'summer') return;
+    const x = Rd.fxx, s = Rd.season, q = 1 / (Rd.fineK || 1); x.clearRect(0, 0, RD.w, RD.h); if (s === 'summer') return;
     const col = s === 'autumn' ? ['#d8782a', '#c8482a', '#e8b040'] : s === 'winter' ? ['#f4f8fc', '#ffffff', '#e8eef6'] : ['#f4c4d0', '#ffffff', '#f8dce4'];
     Rd.leaves.forEach((l, i) => { l.y += l.s * dt * (s === 'winter' ? .8 : 1); l.x += (Math.sin(R.clock * 1.2 + l.p) * 8 - sp * .6) * dt; if (l.y > RD.h) { l.y = -2; l.x = Math.random() * RD.w; } if (l.x < -4) l.x += RD.w + 8;
-      x.fillStyle = col[i % 3]; x.fillRect(Math.round(l.x), Math.round(l.y), s === 'winter' ? 1 : 2, 1); }); };
+      x.fillStyle = col[i % 3]; const lx = Math.round(l.x / q) * q, ly = Math.round(l.y / q) * q; x.fillRect(lx, ly, s === 'winter' ? 1 : 2, 1);
+      if (q < 1) { x.fillStyle = s === 'winter' ? '#ffffff' : '#5a3418'; x.fillRect(lx, ly + 1 - q, s === 'winter' ? q : 2, q); } }); }; /* a leaf's shaded edge or a flake's sparkle on the fine grid */
   Rd.remove = () => { R.shots.delete(Rd); dropShot(shot); };
   R.shots.add(Rd); Rd.layout(); return Rd;
 }
@@ -45746,9 +45832,9 @@ const letterHtml = (name = '') => {
 };
 DQ.wrenLetterHtml = letterHtml;
 const openLetter = () => { const name = (S().name || 'friend').trim() || 'friend', box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
-  const env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = env.getContext('2d'); x.clearRect(0, 0, 48, 46); const a = A().openingEnvelope && A().openingEnvelope('big', open); if (a) x.drawImage(a, 0, open ? 0 : 14); };
+  const K = fk(kB), env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = fit(env, 48, 46, K); x.clearRect(0, 0, env.width, env.height); const a = A().openingEnvelope && A().openingEnvelope('big', open, K); if (a) x.drawImage(a, 0, open ? 0 : 14 * K); };
   draw(false); size(env, 48 * kB, 46 * kB); R.drawEnv = draw;
-  const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s); if (a) c.getContext('2d').drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
+  const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s, K); if (a) fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
   const paper = el('div', 'letter-paper op-letter', letterHtml(name));
   paper.setAttribute('role', 'document'); paper.setAttribute('aria-label', 'Wren’s letter');
   box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env;
@@ -47317,15 +47403,18 @@ const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hand-drawn 72 x 96 hero (js/pixel_hero_fine.js; owner, 5 Dec 2026: one pixel size), so a hero three times the
    room's scale shows one art pixel per room pixel: front, standing side-on, and the four-step walk */
-const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr)) || null;
-const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {});
+/* m: the page px per art pixel the house shows the hero at; the drawing is painted at that detail (one art pixel per
+   design px, owner 5 Dec 2026), the same 72 x 96 figure on an m times finer grid */
+let M = 1;
+const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr, M)) || null;
+const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {}) + '|' + M;
   if (urls.key !== key) urls = { key, front: fine(look, 'front'), side: fine(look, 'side'), walk: [0, 1, 2, 3].map(i => fine(look, 'walk', i)) }; return urls; };
-Q.HEARTH_HERO_FINE = 3; /* the hero is one hand-drawn 72 x 96 figure: three art pixels to the small hero's one, shown at 1x of the room */
+Q.HEARTH_HERO_FINE = 3; /* the hero is one hand-drawn 72 x 96 figure: three art pixels to the small hero's one, painted at the room's detail */
 const frame = () => { const H = document.querySelector('.home-scene .hearth'), place = Q.hearthPlaceNow && Q.hearthPlaceNow();
   if (!H || !place || document.hidden) { if (layer && !layer.isConnected) layer = null; on = false; return false; }
   const still = !active(); /* under Reduce effects the hero stands by the fire, drawn once, and the clock lets go */
   if (!layer || !layer.isConnected) { layer = H.querySelector('img.hearth-hero'); if (!layer) { layer = document.createElement('img'); layer.className = 'hearth-hero'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.draggable = false; H.appendChild(layer); t0 = performance.now() / 1000; } }
-  const K = Q.HEARTH_ROOM, k = place.k, p = still ? { ...STOPS.home, walking: false, frame: 0, stop: 'home' } : poseAt(seed, performance.now() / 1000 - t0), A = art();
+  const K = Q.HEARTH_ROOM, k = place.k; M = (Q.pixelArt && Q.pixelArt.fineK) ? Q.pixelArt.fineK(Math.max(1, Math.round(K.heroK * k / Q.HEARTH_HERO_FINE))) : 1; const p = still ? { ...STOPS.home, walking: false, frame: 0, stop: 'home' } : poseAt(seed, performance.now() / 1000 - t0), A = art();
   const life = still ? { expr: null, rise: 0 } : lifeAt(seed, performance.now() / 1000 - t0, p), look = Q.S && Q.S.look;
   const src = p.walking ? A.walk[p.frame] : life.expr ? fine(look, p.face === 'front' ? 'front' : 'side', 0, life.expr) : p.face === 'front' ? A.front : (A.side || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
   /* whole page pixels per art pixel: a third of the small hero's scale (HERO_K x the room's k), never below one */
@@ -49555,6 +49644,28 @@ const WINDOW_VIEW = [132, 178];
 /* a beast's own sprite where it has one, else the creature it came from (the same choice as DQ.petSprite) */
 const petArt = id => { const p = D.PET[id]; if (!p || !A.creatureUrl) return null; const k = String(A.hasCreature && A.hasCreature(p.id) ? p.id : p.mon || p.id).replace(/^wild_/, ''); return A.hasCreature && !A.hasCreature(k) ? null : A.creatureUrl(k); };
 
+/* ---------- one pixel size (owner, 5 Dec 2026): the room is painted at the scale it is shown at ----------
+   The room is 320 x 280 room px, shown at k page px each; it is painted on a canvas k times finer (A.fineCanvas), so
+   one art pixel is one design px: outlines and bevel rims are one fine pixel, curves (the rug, the baskets, the plaques)
+   are stepped on the fine grid, and every surface carries its fine grain (plaster, plank, stone, timber). The painter
+   takes room coordinates and snaps them to the fine grid; at k = 1 it is the town painter, pixel for pixel. */
+const fineP = (x, K = 1) => { if (!(K > 1)) { const P0 = A.townPainter(x, RW, RH); return Object.assign(P0, { K: 1, q: 1 }); }
+  const q = 1 / K, sn = v => Math.round(v * K) / K;
+  const f = (col, a, b, w, h) => { if (!(w > 0) || !(h > 0)) return; x.fillStyle = col; x.fillRect(sn(a), sn(b), Math.max(q, sn(a + w) - sn(a)), Math.max(q, sn(b + h) - sn(b))); };
+  /* an ellipse of the same extent as the town painter's (rows round the centre cy + .5), rasterised row by fine row */
+  const ell = (col, cx, cy, rx, ry) => { x.fillStyle = col; const R2 = ry + .5, c = cy + .5;
+    for (let Y = Math.floor((c - R2) * K); Y < Math.ceil((c + R2) * K); Y++) { const yy = (Y + .5) / K - c, ww = sn(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (R2 * R2)))); if (ww > 0) x.fillRect(sn(cx - ww), Y / K, ww * 2, q); } };
+  const tri = (col, cx, top, half, bot) => { for (let Y = top * K; Y <= bot * K; Y++) { const ww = sn(half * (Y / K - top) / Math.max(1, bot - top)); f(col, cx - ww, Y / K, ww * 2 + 1, q); } };
+  return { f, ell, tri, x, K, q }; };
+/* a seeded generator for the grain (never Math.random: the room is the same picture every time) */
+const seeded = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
+/* fine grain over a box: n specks a room px (lit and shaded), or streaks along its length (wood) */
+const grain = (P, X, Y, w, h, col, o = {}) => { if (!(P.K > 1)) return; const { f, q } = P, rnd = seeded(o.seed || (X + ',' + Y + ',' + w)), lt = mix(col, '#fff2c8', o.lt || .16), dk = mix(col, '#1a1838', o.dk || .22);
+  const n = Math.round(w * h * (o.n || .35));
+  if (o.wood) { const along = o.wood === 'v'; for (let i = 0; i < n / 3; i++) { const a = rnd(), b = rnd(), len = 2 + rnd() * (along ? h : w) * .25, c2 = rnd() < .55 ? dk : lt;
+      if (along) f(c2, X + q + a * (w - 2 * q), Y + b * Math.max(0, h - len), q, Math.min(len, h)); else f(c2, X + a * Math.max(0, w - len), Y + q + b * (h - 2 * q), Math.min(len, w), q); } return; }
+  for (let i = 0; i < n; i++) f(rnd() < .5 ? lt : dk, X + rnd() * (w - q), Y + rnd() * (h - q), q * (1 + (rnd() * 2 | 0)), q); };
+
 /* ---------- the room fills up as you play (owner, 27 Nov 2026) ----------
    Boss trophies over the fireplace, the named weapons you own on a rack under the rafters, museum pieces on a wall
    shelf and a basket for every beast you keep (the companion with you still sleeps on the rug). Each has a fixed slot;
@@ -49598,9 +49709,16 @@ UI.DO.hearthgo = a => { const [k, ...r] = String(a || '').split(':'), id = r.joi
   if (k === 'museum') { UI.museumSel = id || null; return Q.go('museum'); }
   if (k === 'beast') { Q.go('beastmastery'); if (UI.DO.beastselect) UI.DO.beastselect(id); } };
 /* drawing the keepsakes into the room (room pixels, whole scale) */
-const head = (img, k = 1) => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+/* the trophy's head: found in the drawing's logical box (A.natOf: a fine drawing is k art pixels to a logical one) */
+const head = img => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const lw = (A.natOf ? A.natOf(img)[0] : 0) || c.width, kk = Math.max(1, Math.round(c.width / lw)), lh = Math.round(c.height / kk);
   const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = -1, y0 = c.height; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); }
-  return x1 < 0 ? null : { c, sx: Math.max(0, Math.min(c.width - 16 * k, Math.round((x0 + x1) / 2) - 8 * k)), sy: y0 }; };
+  if (x1 < 0) return null; const lx0 = Math.floor(x0 / kk), lx1 = Math.floor(x1 / kk), ly0 = Math.floor(y0 / kk); /* in logical pixels, then back to the drawing's own */
+  return { c, kk, sx: Math.max(0, Math.min(lw - 16, Math.round((lx0 + lx1) / 2) - 8)) * kk, sy: Math.min(ly0, Math.max(0, lh - 13)) * kk }; };
+/* an item's own drawing at the room's detail (one art pixel per design px), finished on the fine grid like the creatures */
+const itemArt = (id, K = 1) => { if (!(K > 1) || !A.fineUrl || !A.itemSprite) return A.itemUrl ? A.itemUrl(id) : null;
+  return A.fineUrl('hearthitem:' + id, K, () => { const sp = A.itemSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }); };
+Q.hearthItemUrl = itemArt;
 const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', brass = '#c8a050';
   /* the rack and the shelf under the rafters, drawn whenever they hold something */
   if (list.some(e => e.row === 'rack')) { f(woodDk, 106, -6, 86, 4); f(woodLt, 106, -6, 86, 1); for (const [sx] of ROWS.rack.slots) { f('#3a2a1a', sx + 3, -9, 2, 3); f('#3a2a1a', sx + 11, -9, 2, 3); } }
@@ -49608,16 +49726,19 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
   for (const e of list) {
     if (e.row === 'trophy') { const X = e.x, Y = e.y;
       /* a shield-shaped plaque: dark rim, lit top-left, a point at the bottom */
-      for (let j = 0; j < 22; j++) { const inset = j < 15 ? (j === 0 ? 2 : j === 1 ? 1 : 0) : Math.round((j - 14) * 1.3); if (inset * 2 >= 20) continue; f(woodDk, X + inset, Y + j, 20 - inset * 2, 1); if (j > 0 && j < 20) f(j < 3 ? woodLt : wood, X + inset + 1, Y + j, Math.max(0, 18 - inset * 2), 1); }
-      f(mix(wood, '#ffffff', .2), X + 2, Y + 2, 1, 10);
+      { const K = P.K || 1, q = 1 / K, rim = K > 1 ? q : 1; /* on a fine room the rim is one fine pixel and the point slopes on the fine grid */
+        for (let J = 0; J < 22 * K; J++) { const j = J / K, inset = K > 1 ? (j < 2 ? 2 - j : j < 14 ? 0 : (j - 14) * 1.3) : j < 15 ? (j === 0 ? 2 : j === 1 ? 1 : 0) : Math.round((j - 14) * 1.3); if (inset * 2 >= 20 - rim) continue;
+          f(woodDk, X + inset, Y + j, 20 - inset * 2, q); if (j >= rim && j < 22 - rim) f(j < 3 ? woodLt : wood, X + inset + rim, Y + j, Math.max(0, 20 - 2 * rim - inset * 2), q); }
+        f(mix(wood, '#ffffff', .2), X + 2, Y + 2, K > 1 ? 2 * q : 1, 10); if (K > 1) { f(mix(wood, '#ffffff', .35), X + 2, Y + 2, q, 6); grain(P, X + 3, Y + 4, 14, 14, wood, { wood: 'v', n: .5, seed: 'plaque' + X + Y }); } }
       if (e.more) { f(brass, X + 6, Y + 8, 8, 6); f('#f4dc8a', X + 6, Y + 8, 8, 1); continue; }
       /* the boss's head at the room's own detail (a fine room canvas carries fineK: one art pixel per design px) */
-      const kf = (x.canvas && x.canvas.fineK) || 1, im = await load(kf > 1 && A.creatureFineUrl ? A.creatureFineUrl(e.id, 'front', kf, false) : A.creatureUrl ? A.creatureUrl(e.id) : null), h = im && head(im, kf);
-      if (h) x.drawImage(h.c, h.sx, h.sy, 16 * kf, 13 * kf, X + 2, Y + 3, 16, 13);
+      const kf = (x.canvas && x.canvas.fineK) || 1, im = await load(kf > 1 && A.creatureFineUrl ? A.creatureFineUrl(e.id, 'front', kf, false) : A.creatureUrl ? A.creatureUrl(e.id) : null), h = im && head(im);
+      if (h) x.drawImage(h.c, h.sx, h.sy, 16 * h.kk, 13 * h.kk, X + 2, Y + 3, 16, 13);
       f(brass, X + 7, Y + 17, 6, 2); f('#f4dc8a', X + 7, Y + 17, 6, 1); }
     else if (e.row === 'rack' || (e.row === 'shelf' && !e.medal && !e.curio)) { if (e.more) { f(brass, e.x + 4, e.y + 8, 8, 6); f('#f4dc8a', e.x + 4, e.y + 8, 8, 1); continue; }
-      const im = await load(A.itemUrl ? A.itemUrl(e.id) : null); if (im) x.drawImage(im, 0, 0, 16, 16, e.x, e.y, 16, 16); }
-    else if (e.medal) { const X = e.x + 4, Y = e.y + 2; f('#b8483a', X + 2, Y, 2, 6); f('#3a6ac8', X + 4, Y, 2, 6); ell('#8a6a2a', X + 4, Y + 10, 5, 5); ell(brass, X + 4, Y + 10, 4, 4); f('#f4dc8a', X + 2, Y + 8, 2, 1); f('#8a6a2a', X + 3, Y + 10, 3, 1); }
+      const im = await load(itemArt(e.id, P.K)); if (im) x.drawImage(im, e.x, e.y, 16, 16); }
+    else if (e.medal) { const X = e.x + 4, Y = e.y + 2, q = P.q || 1; f('#b8483a', X + 2, Y, 2, 6); f('#3a6ac8', X + 4, Y, 2, 6); ell('#8a6a2a', X + 4, Y + 10, 5, 5); ell(brass, X + 4, Y + 10, 4, 4); f('#f4dc8a', X + 2, Y + 8, 2, 1); f('#8a6a2a', X + 3, Y + 10, 3, 1);
+      if (q < 1) { ell('#e8c060', X + 3.5, Y + 9.5, 2.5, 2.5); ell(brass, X + 4, Y + 10, 2, 2); f('#fff4c0', X + 2, Y + 8, q, q); f('#e05a4a', X + 2, Y, q, 6); f('#6a9ae8', X + 4, Y, q, 6); } }
     else if (e.curio) { const [a, b] = CURIO_ART[e.id] || ['#d8c8a0', '#8a7a5a'], X = e.x + 3, Y = e.y + 4;
       if (e.id === 'hart') { f(a, X + 2, Y + 4, 6, 8); f(b, X + 2, Y + 10, 6, 2); f(a, X, Y, 1, 4); f(a, X + 9, Y, 1, 4); f(a, X + 1, Y + 2, 2, 1); f(a, X + 7, Y + 2, 2, 1); f('#3a3030', X + 3, Y + 6, 1, 1); f('#3a3030', X + 6, Y + 6, 1, 1); }
       else if (e.id === 'star') { f('#4a4a5a', X, Y + 9, 10, 3); f(a, X + 4, Y + 2, 2, 7); f(a, X + 1, Y + 5, 8, 2); f('#fff8d0', X + 4, Y + 4, 1, 1); f(b, X + 5, Y + 7, 1, 2); }
@@ -49633,16 +49754,28 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
   /* what the world remembers (polish stage 7, js/remember.js): the tool rack, the finished guide pages, the done goals'
      slips on the board and the boots */
   if (Q.hearthKeepDraw) await Q.hearthKeepDraw(x, P, list, load); };
-const bedRim = ({ f, ell }, X, base) => { ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1); };
+const bedRim = ({ f, ell, K = 1, q: Q0 = 1 }, X, base) => { ell('#7a5230', X + 15, base - 3, 15, 4); ell('#a87a4a', X + 15, base - 4, 14, 3); for (let q = X + 3; q < X + 28; q += 3) f('#7a5230', q, base - 6, 1, 4); f('#c89a62', X + 2, base - 7, 26, 1); f('#5e3e24', X + 4, base, 22, 1);
+  if (K > 1) { /* the wicker woven on the fine grid: a lit strand over each upright, a shadow under, the rim's top edge catching the fire */
+    for (let r = 0; r < 3; r++) for (let qx = X + 4 + (r % 2) * 1.5; qx < X + 27; qx += 3) { f('#c8945a', qx, base - 5.5 + r * 1.2, 1.5, Q0); f('#5e3e24', qx + .3, base - 5.5 + r * 1.2 + Q0, 1.2, Q0); }
+    f('#f0c88a', X + 3, base - 7, 22, Q0); f('#3e2818', X + 4, base + 1 - Q0, 22, Q0); } };
 
 /* ---------- the house cat asleep on the rug (in room pixels, inside the translated room) ----------
    base: curled on its side, head up; 'up': it lifts its head with its eyes open (a pat); 'curl': nose tucked into its
    tail, settling back to sleep */
-const catArt = (x, frame = 'base') => { const { f, ell } = A.townPainter(x, RW, RH), cat = '#6a6470', INK = '#120a08', X = PET.x, Y = PET.y;
+const catArt = (x, frame = 'base') => { const K = (x.canvas && x.canvas.fineK) || Math.round(x.getTransform ? x.getTransform().a : 1) || 1, P = fineP(x, A.fineK ? A.fineK(K) : 1), { f, ell } = P, q = P.q, fine = P.K > 1, cat = '#6a6470', INK = '#120a08', X = PET.x, Y = PET.y;
   const lit = c2 => mix(c2, '#fff2c8', .28), dk = mix(cat, '#000000', .3);
-  ell(INK, X + 14, Y - 4, 10, 5); ell(cat, X + 14, Y - 4, 9, 4); f(lit(cat), X + 9, Y - 7, 6, 1);
-  if (frame === 'curl') { f(INK, X + 4, Y - 9, 8, 6); f(cat, X + 5, Y - 8, 6, 4); f(cat, X + 5, Y - 9, 1, 1); f(cat, X + 9, Y - 9, 1, 1); f(dk, X + 5, Y - 2, 16, 2); f(dk, X + 4, Y - 4, 2, 2); return; }
+  if (fine) { ell(INK, X + 14, Y - 4, 9 + q, 4 + q); ell(cat, X + 14, Y - 4, 9, 4); ell(mix(cat, '#1a1838', .25), X + 15, Y - 3, 8, 2.5); ell(cat, X + 13.5, Y - 4.5, 7.5, 3); f(lit(cat), X + 9, Y - 7, 6, q); f(mix(cat, '#fff2c8', .45), X + 10, Y - 7, 3, q);
+    for (let i = 0; i < 4; i++) f(mix(cat, '#1a1838', .35), X + 12 + i * 2.5, Y - 7 + q, q, 1.5); } /* a tabby's stripes across its back */
+  else { ell(INK, X + 14, Y - 4, 10, 5); ell(cat, X + 14, Y - 4, 9, 4); f(lit(cat), X + 9, Y - 7, 6, 1); }
+  if (frame === 'curl') { if (fine) { ell(INK, X + 8, Y - 6, 3.5 + q, 2.5 + q); ell(cat, X + 8, Y - 6, 3.5, 2.5); f(cat, X + 5, Y - 9 + q, 1, 1); f(cat, X + 9, Y - 9 + q, 1, 1); f(INK, X + 5, Y - 9, 1, q); f(INK, X + 9, Y - 9, 1, q); ell(dk, X + 13, Y - 2.5, 8, 1); f(mix(cat, '#fff2c8', .3), X + 6, Y - 7, 2, q); f(INK, X + 6, Y - 5, 1.5, q); f(INK, X + 8.5, Y - 5, 1.5, q); return; }
+    f(INK, X + 4, Y - 9, 8, 6); f(cat, X + 5, Y - 8, 6, 4); f(cat, X + 5, Y - 9, 1, 1); f(cat, X + 9, Y - 9, 1, 1); f(dk, X + 5, Y - 2, 16, 2); f(dk, X + 4, Y - 4, 2, 2); return; }
   const up = frame === 'up' ? 2 : 0;
+  if (fine) { /* the head round on the fine grid, ears with a pink inside, closed eyes as fine lids or open ones with a slit */
+    ell(INK, X + 7, Y - 7.5 - up, 3 + q, 2.5 + q); ell(cat, X + 7, Y - 7.5 - up, 3, 2.5); P.tri(INK, X + 5, Y - 12 - up, 1 + q, Y - 9 - up); P.tri(INK, X + 9, Y - 12 - up, 1 + q, Y - 9 - up); P.tri(cat, X + 5, Y - 11.5 - up, 1, Y - 9 - up); P.tri(cat, X + 9, Y - 11.5 - up, 1, Y - 9 - up);
+    f('#c8848a', X + 5 + q, Y - 10.5 - up, q, 1); f('#c8848a', X + 9 + q, Y - 10.5 - up, q, 1); f(mix(cat, '#fff2c8', .35), X + 5, Y - 9.5 - up, 2, q); f('#e8b4b0', X + 7, Y - 6 - up, 2 * q, q);
+    if (up) { for (const ex of [5, 8]) { f('#e8d060', X + ex, Y - 8 - up, 1.34, 1); f(INK, X + ex + .34 + q, Y - 8 - up, q, 1); f('#fffbe0', X + ex, Y - 8 - up, q, q); } f(INK, X + 4, Y - 7, 6, q); }
+    else for (const ex of [4.67, 7.67]) f(INK, X + ex, Y - 7.33, 1.67, q);
+    ell(dk, X + 22, Y - 2.5, 4, 1); f(mix(cat, '#fff2c8', .2), X + 20, Y - 3, 3, q); return; }
   f(INK, X + 3, Y - 12 - up, 8, 7); f(cat, X + 4, Y - 9 - up, 6, 5); f(cat, X + 4, Y - 11 - up, 2, 2); f(cat, X + 8, Y - 11 - up, 2, 2);
   if (up) { f('#e8d060', X + 5, Y - 8 - up, 1, 1); f('#e8d060', X + 8, Y - 8 - up, 1, 1); f(INK, X + 4, Y - 7, 6, 1); }
   f(dk, X + 18, Y - 3, 8, 2); };
@@ -49650,44 +49783,59 @@ const catArt = (x, frame = 'base') => { const { f, ell } = A.townPainter(x, RW, 
 /* ---------- the room itself (redrawn when the quarter hour, weather, season or companion changes) ---------- */
 const load = src => new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const room = async (town, light, weather, season, petId, keep = [], letters = 0, o = {}) => {
-  const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d'), P = A.townPainter(x, RW, RH), { f, ell } = P;
+  const t0 = performance.now(), K = A.fineK ? A.fineK(o.k || 1) : 1, c = K > 1 ? A.fineCanvas(RW, RH, K) : document.createElement('canvas'); if (K === 1) { c.width = RW; c.height = RH; }
+  const x = c.getContext('2d'), P = fineP(x, K), { f, ell } = P, q = P.q, fine = K > 1;
   /* the darker house palette (28 Nov 2026): warm lights, cool shadows, and an outline round every piece of furniture */
   const plaster = '#6e5a44', beam = '#3a2618', beamLt = '#5a3e28', stone = '#5a5660', stoneDk = '#3a3640', stoneLt = '#7a7682', wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', INK = '#120a08';
   const lit = c2 => mix(c2, '#fff2c8', .28), shade = c2 => mix(c2, '#1a1838', .34);
   /* a piece with its outline and a bevel: lit along the top and left, shaded along the bottom and right */
-  const box = (X, Y, w, h, col, o = {}) => { if (!o.noRim) f(INK, X - 1, Y - 1, w + 2, h + 2); f(col, X, Y, w, h); f(lit(col), X, Y, w, 1); f(lit(col), X, Y, 1, h); f(shade(col), X, Y + h - 1, w, 1); f(shade(col), X + w - 1, Y, 1, h); };
+  /* (fine: the outline is one fine pixel, the bevel keeps its room-pixel band with a brighter and a darker fine edge,
+     and the face carries its grain) */
+  const box = (X, Y, w, h, col, o = {}) => { if (!o.noRim) f(INK, X - q, Y - q, w + 2 * q, h + 2 * q); f(col, X, Y, w, h); if (fine && o.grain !== false) grain(P, X + 1, Y + 1, w - 2, h - 2, col, { wood: o.grain || (h > w ? 'v' : 'h'), n: .6, seed: 'b' + X + ',' + Y });
+    f(lit(col), X, Y, w, 1); f(lit(col), X, Y, 1, h); f(shade(col), X, Y + h - 1, w, 1); f(shade(col), X + w - 1, Y, 1, h);
+    if (fine) { f(lit(lit(col)), X, Y, w - q, q); f(lit(lit(col)), X, Y, q, h - q); f(shade(shade(col)), X + q, Y + h - q, w - q, q); f(shade(shade(col)), X + w - q, Y + q, q, h - q); } };
   /* the upper wall and the rafters, with a lantern on a chain */
-  f(mix(plaster, '#1a1838', .3), 0, 0, RW, OY); for (const bx of [0, 96, 192, 288]) box(bx, 0, 10, OY, beam); box(-1, 6, RW + 2, 6, beam);
+  f(mix(plaster, '#1a1838', .3), 0, 0, RW, OY); grain(P, 0, 0, RW, OY, mix(plaster, '#1a1838', .3), { n: .4, lt: .08, dk: .14, seed: 'upper' }); for (const bx of [0, 96, 192, 288]) box(bx, 0, 10, OY, beam); box(-1, 6, RW + 2, 6, beam);
   f(INK, 250, 12, 1, 22); box(245, 34, 11, 2, '#2a2228'); f('#f6c860', 247, 36, 7, 8); f('#fff0c0', 248, 37, 2, 2); f(INK, 246, 36, 1, 8); f(INK, 254, 36, 1, 8); box(245, 44, 11, 2, '#2a2228');
   x.save(); x.translate(0, OY);
   /* wall: plaster between timber, a ceiling beam, a skirting board */
   f(plaster, 0, 0, RW, 176); for (let i = 0; i < 320; i++) f(mix(plaster, i % 2 ? '#fff2c8' : '#1a1838', .14), (i * 97) % RW, (i * 53) % 172, 2, 1);
+  grain(P, 0, 0, RW, 176, plaster, { n: .45, lt: .1, dk: .14, seed: 'plaster' });
   box(-1, 0, RW + 2, 12, beam); f(mix(beam, '#000000', .3), 0, 12, RW, 2);
   for (const bx of [0, 48, 148, 200, 304]) { box(bx, 14, 8, 158, beam); f('rgba(10,8,20,.18)', bx + 8, 14, 3, 158); }
   box(-1, 172, RW + 2, 4, woodDk);
   /* floor: planks catching the firelight */
-  for (let y = 176, k = 0; y < RH; y += 8, k++) { f(k % 2 ? '#4e3222' : '#462c1e', 0, y, RW, 8); f(INK, 0, y + 7, RW, 1); f(mix('#4e3222', '#fff2c8', .14), 0, y, RW, 1); for (let q = (k * 37) % 60; q < RW; q += 60 + (k % 3) * 10) { f(INK, q, y, 1, 7); f(mix('#4e3222', '#fff2c8', .2), q + 1, y + 1, 1, 6); } }
+  for (let y = 176, k = 0; y < RH; y += 8, k++) { f(k % 2 ? '#4e3222' : '#462c1e', 0, y, RW, 8); f(INK, 0, y + 7, RW, 1); f(mix('#4e3222', '#fff2c8', .14), 0, y, RW, 1); grain(P, 0, y + 1, RW, 6, k % 2 ? '#4e3222' : '#462c1e', { wood: 'h', n: .7, seed: 'plank' + k }); if (fine) f(mix('#4e3222', '#fff2c8', .3), 0, y, RW, q);
+    for (let qq = (k * 37) % 60; qq < RW; qq += 60 + (k % 3) * 10) { f(INK, qq, y, fine ? 2 * q : 1, 7); f(mix('#4e3222', '#fff2c8', .2), qq + 1, y + 1, 1, 6); if (fine) f(mix('#4e3222', '#fff2c8', .34), qq + 1, y + 1, q, 6); } }
   /* the window onto the town: the scene's own pixels, in the hour's light and weather */
   const W = SPOTS.window, scene = await load(Q.sceneUrl(town));
   box(W.x - 4, W.y - 4, W.w + 8, W.h + 8, woodDk);
   const sk = scene && scene.naturalWidth ? scene.naturalWidth / ((A.natOf ? A.natOf(scene)[0] : 0) || A.SCENE_W || 640) : 1; /* a fine town is drawn at sk x the detail of its 640 x 360 grid */
-  if (scene) x.drawImage(scene, WINDOW_VIEW[0] * sk, WINDOW_VIEW[1] * sk, W.w * sk, W.h * sk, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
+  /* on a fine room the town's own 2x drawing is shown one art pixel to a fine pixel (cropped round the same homes,
+     never stretched or shrunk): a K-times room shows K / sk as much of the street as its pixels */
+  if (scene && fine && K >= sk) { const sw = W.w * K, sh = W.h * K, cx = (WINDOW_VIEW[0] + W.w / 2) * sk, cy = (WINDOW_VIEW[1] + W.h / 2) * sk;
+    const sx = Math.max(0, Math.min(scene.naturalWidth - sw, Math.round(cx - sw / 2))), sy = Math.max(0, Math.min(scene.naturalHeight - sh, Math.round(cy - sh / 2)));
+    x.drawImage(scene, sx, sy, sw, sh, W.x, W.y, W.w, W.h); }
+  else if (scene) x.drawImage(scene, WINDOW_VIEW[0] * sk, WINDOW_VIEW[1] * sk, W.w * sk, W.h * sk, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
   if (light) { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${light.tint.join(',')})`; x.fillRect(W.x, W.y, W.w, W.h); x.restore(); }
-  if (weather === 'rain') for (let i = 0; i < 26; i++) f('rgba(210,224,244,.6)', W.x + (i * 29) % W.w, W.y + (i * 17) % (W.h - 3), 1, 3);
-  if (weather === 'snow' || season === 'winter') { for (let i = 0; i < 22; i++) f('rgba(255,255,255,.85)', W.x + (i * 23) % W.w, W.y + (i * 31) % W.h, 1, 1); f('#c8d4e8', W.x, W.y + W.h - 3, W.w, 3); }
+  if (weather === 'rain') for (let i = 0; i < 26 * (fine ? 2 : 1); i++) f('rgba(210,224,244,.6)', W.x + (i * 29) % W.w + (i >= 26 ? .5 : 0), W.y + (i * 17) % (W.h - 3), fine ? q : 1, 3);
+  if (weather === 'snow' || season === 'winter') { for (let i = 0; i < 22 * (fine ? 2 : 1); i++) f('rgba(255,255,255,.85)', W.x + (i * 23) % W.w + (i >= 22 ? .5 : 0), W.y + (i * 31) % W.h, fine ? 2 * q : 1, fine ? 2 * q : 1); f('#c8d4e8', W.x, W.y + W.h - 3, W.w, 3); }
   f('rgba(200,220,255,.10)', W.x + 4, W.y + 2, 10, W.h - 4); /* a cold glint on the glass */
   box(W.x + W.w / 2 - 1, W.y, 3, W.h, woodDk, { noRim: true }); box(W.x, W.y + W.h / 2 - 1, W.w, 3, woodDk, { noRim: true });
   for (const cx of [W.x - 10, W.x + W.w + 1]) { box(cx, W.y - 6, 9, W.h + 14, '#7a2a26'); for (let q = 2; q < 9; q += 3) f(mix('#7a2a26', '#1a1838', .4), cx + q, W.y - 5, 1, W.h + 12); }
   box(W.x - 6, W.y + W.h + 2, W.w + 12, 4, woodLt);
   /* fireplace: a stone surround, the chimney breast, the mantel, the hearth stone */
-  box(52, 70, 96, 106, stone); for (let y = 72; y < 174; y += 6) for (let q = 52 + ((y / 6) % 2) * 6; q < 146; q += 12) { f(stoneLt, q + 1, y, 10, 1); f(stoneDk, q + 11, y, 1, 6); f(stoneDk, q, y + 5, 12, 1); }
-  box(54, 14, 92, 56, stoneDk); for (let y = 16; y < 70; y += 6) for (let q = 54 + ((y / 6) % 2) * 6; q < 144; q += 12) { f(mix(stoneDk, '#000000', .3), q + 11, y, 1, 6); f(mix(stoneDk, '#fff2c8', .1), q + 1, y, 9, 1); }
+  box(52, 70, 96, 106, stone, { grain: false }); grain(P, 53, 71, 94, 104, stone, { n: .5, seed: 'stone' }); for (let y = 72; y < 174; y += 6) for (let q = 52 + ((y / 6) % 2) * 6; q < 146; q += 12) { f(stoneLt, q + 1, y, 10, 1); f(stoneDk, q + 11, y, 1, 6); f(stoneDk, q, y + 5, 12, 1); }
+  box(54, 14, 92, 56, stoneDk, { grain: false }); grain(P, 55, 15, 90, 54, stoneDk, { n: .5, seed: 'breast' }); for (let y = 16; y < 70; y += 6) for (let q = 54 + ((y / 6) % 2) * 6; q < 144; q += 12) { f(mix(stoneDk, '#000000', .3), q + 11, y, 1, 6); f(mix(stoneDk, '#fff2c8', .1), q + 1, y, 9, 1); }
   f(INK, FIRE.x - 1, FIRE.y - 1, FIRE.w + 2, FIRE.h + 1); f('#1c120e', FIRE.x, FIRE.y, FIRE.w, FIRE.h); f('#120a08', FIRE.x + 4, FIRE.y + 4, FIRE.w - 8, FIRE.h - 8);
   box(46, 98, 108, 8, woodDk); f(mix(woodDk, '#000000', .3), 46, 106, 108, 1);
   box(44, 172, 112, 6, '#4e4e5a');
   box(FIRE.x + 8, FIRE.y + FIRE.h - 8, 40, 5, '#3e2418'); box(FIRE.x + 12, FIRE.y + FIRE.h - 12, 32, 5, '#5a3622');
   /* on the mantel: a candle, a jar, a little clock; the season's own touch */
-  box(60, 88, 4, 10, '#e0d8c4'); f('#e8b048', 61, 85, 2, 3); box(120, 90, 8, 8, '#4a6a88'); f('#8ab0d0', 121, 90, 2, 4); box(96, 88, 10, 10, '#b08a40'); f('#e8e0cc', 98, 90, 6, 6); f(INK, 100, 92, 1, 3); f(INK, 101, 93, 2, 1);
+  box(60, 88, 4, 10, '#e0d8c4'); f('#e8b048', 61, 85, 2, 3); box(120, 90, 8, 8, '#4a6a88'); f('#8ab0d0', 121, 90, 2, 4); box(96, 88, 10, 10, '#b08a40'); f('#e8e0cc', 98, 90, 6, 6);
+  if (fine) { /* the clock's face and its hands at half past three, one fine pixel wide; brass studs at the quarters */ f(mix('#e8e0cc', '#1a1838', .2), 98, 95, 6, q); f(mix('#e8e0cc', '#1a1838', .2), 103, 90, q, 6); for (const [a, b] of [[101, 90.33], [103.33, 93], [101, 95.33], [98.33, 93]]) f('#8a6a2a', a - q / 2, b - q / 2, q, q);
+    f(INK, 101 - q / 2, 93, q, 2.2); for (let i = 0; i <= 5; i++) f('#5a3a20', 101 + i * .3, 93 + i * .12, q, q); f(INK, 101 - q, 93 - q / 2, 2 * q, 2 * q); }
+  else { f(INK, 100, 92, 1, 3); f(INK, 101, 93, 2, 1); }
   if (season === 'winter') { for (let q = 48; q < 152; q += 4) { f('#1e4a2a', q, 96, 4, 3); f('#2f6a3a', q, 96, 3, 2); if (q % 12 === 0) f('#c8382e', q + 1, 97, 2, 2); } }
   if (season === 'autumn') { ell(INK, 36, 170, 8, 6); ell('#c06a26', 36, 170, 7, 5); ell('#e8923a', 34, 168, 3, 2); f('#4a6a34', 36, 164, 1, 2); } /* one pumpkin by the hearth; the gourd that sat at the hero's feet is gone */
   if (season === 'spring' || season === 'summer') { box(280, 136, 6, 8, '#4a6a88'); for (const [dx, col] of [[-2, '#e0607a'], [3, '#f0d060'], [7, '#f4f0f4'], [1, season === 'summer' ? '#f0a030' : '#a07ae0']]) { f('#4a7a3a', 282 + dx / 2, 130, 1, 6); f(INK, 279 + dx, 126, 5, 5); f(col, 280 + dx, 127, 3, 3); } }
@@ -49703,8 +49851,8 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   /* two blank slips, until the goals you have finished take their place (js/remember.js) */
   if (!keep.some(e => e.row === 'slips')) { box(N.x + 6, N.y + 40, 14, 12, '#d8ccb0'); box(N.x + 26, N.y + 44, 12, 10, '#c8b890'); f('#c8382e', N.x + 12, N.y + 40, 1, 1); f('#3a6ac8', N.x + 31, N.y + 44, 1, 1); }
   /* desk under the window: candle, inkpot and quill, an open book */
-  const K = SPOTS.desk; box(K.x, K.y + 4, K.w, 5, wood); box(K.x + 4, K.y + 9, 4, 28, woodDk); box(K.x + K.w - 8, K.y + 9, 4, 28, woodDk);
-  box(K.x + 30, K.y - 2, 22, 6, '#e0d6bc'); f('#b0a488', K.x + 41, K.y - 2, 1, 6); box(K.x + 60, K.y, 5, 4, '#2a2a3a'); f('#e8e8e8', K.x + 63, K.y - 8, 1, 8); box(K.x + 10, K.y - 8, 4, 12, '#e0d8c4');
+  const DK = SPOTS.desk; box(DK.x, DK.y + 4, DK.w, 5, wood); box(DK.x + 4, DK.y + 9, 4, 28, woodDk); box(DK.x + DK.w - 8, DK.y + 9, 4, 28, woodDk);
+  box(DK.x + 30, DK.y - 2, 22, 6, '#e0d6bc'); f('#b0a488', DK.x + 41, DK.y - 2, 1, 6); box(DK.x + 60, DK.y, 5, 4, '#2a2a3a'); f('#e8e8e8', DK.x + 63, DK.y - 8, 1, 8); box(DK.x + 10, DK.y - 8, 4, 12, '#e0d8c4');
   /* chest */
   const C2 = SPOTS.chest; box(C2.x, C2.y + 6, C2.w, C2.h - 6, wood); box(C2.x - 1, C2.y, C2.w + 2, 8, woodLt); f('#c8a050', C2.x + C2.w / 2 - 2, C2.y + 8, 4, 5); f('#f0d080', C2.x + C2.w / 2 - 2, C2.y + 8, 2, 1); for (const bx of [C2.x + 4, C2.x + C2.w - 7]) { f('#5a5e6a', bx, C2.y, 3, C2.h); f('#8a8e9a', bx, C2.y, 1, C2.h); }
   /* rug in front of the fire */
@@ -49718,22 +49866,32 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   /* what you have gathered over time, and any letters waiting on the desk (envelopes with a red seal, a little stacked) */
   await drawKeep(x, P, keep);
   for (let i = 0; i < Math.min(3, letters); i++) { const ex = LETTER.x + 2 + i * 2, ey = LETTER.y + 5 - i * 2; f(INK, ex - 1, ey - 1, 14, 10); f('#c8b890', ex, ey, 13, 8); f('#e8dcc0', ex, ey, 12, 7); f('#b8ac90', ex, ey, 6, 1); f('#b8ac90', ex + 6, ey, 6, 1); f('#b8ac90', ex + 1, ey + 1, 1, 1); f('#b8ac90', ex + 10, ey + 1, 1, 1); f('#b8ac90', ex + 2, ey + 2, 1, 1); f('#b8ac90', ex + 9, ey + 2, 1, 1); f('#b8302a', ex + 5, ey + 2, 3, 3); f('#e86050', ex + 5, ey + 2, 1, 1); }
-  x.restore(); return c.toDataURL();
+  x.restore();
+  /* the fine finish (pixel_bosses.js A.fineSmooth): what is still painted in whole room pixels (the keepsakes' little
+     shapes, the boots, the letters) steps along the fine grid instead of in room-pixel stairs */
+  if (fine && A.fineSmooth) { const id = x.getImageData(0, 0, c.width, c.height), u32 = new Uint32Array(id.data.buffer), sm = A.fineSmooth(u32, c.width, c.height, K); u32.set(sm); x.putImageData(id, 0, 0); }
+  const u = c.toDataURL(); if (fine) { if (A.setLogical) A.setLogical(u, RW, RH); if (A.fineNote) A.fineNote({ what: 'hearth-room', key: (o.noHero ? 'room:' : 'home:') + town, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
+  return u;
 };
 
 /* ---------- the living parts: fire, firelight, embers, candle, sleeping breaths ---------- */
 /* home: the Home card's own room, where the things to poke live (js/pokes.js sets Q.hearthPokeFx: how stoked the fire
    is, the mantel candle's level, and what it draws under and over the light); the opening's lodging passes none */
-const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY); const fl = moving ? .5 + .5 * Math.sin(t * 9) * Math.sin(t * 5.3 + 1) : .6;
+const lights = (x, t, dark, moving, home = false) => { const K = Math.max(1, Math.round(x.canvas.width / RW)), q = 1 / K, sn = v => Math.round(v * K) / K; /* the layer is at the room's detail (one art pixel per design px) */
+  x.setTransform(K, 0, 0, K, 0, 0); x.clearRect(0, 0, RW, RH); x.save(); x.translate(0, OY); const fl = moving ? .5 + .5 * Math.sin(t * 9) * Math.sin(t * 5.3 + 1) : .6;
   const fx = home ? Q.hearthPokeFx : null, boost = fx ? fx.fire() : 0, lamp = fx ? fx.lamp() : 1;
   if (fx) fx.under(x, t, dark, moving);
   const glow = (cx, cy, rx, ry, a) => { for (let k = 6; k >= 1; k--) { x.fillStyle = `rgba(255,170,80,${(a / k * .5).toFixed(3)})`; const w = rx * k / 6, h = ry * k / 6; x.beginPath(); x.ellipse(cx, cy, w, h, 0, 0, 6.283); x.fill(); } };
   /* flames: three tongues and a bed of coals, a frame every ~70 ms so they flicker like pixel flame; a stoked fire
      burns taller */
   const fr = moving ? Math.floor(t * 14) : 0, base = FIRE.y + FIRE.h - 10;
-  for (let i = 0; i < 7; i++) { const cx = FIRE.x + 12 + i * 5.5, h = Math.round((8 + ((fr * 7 + i * 13) % 9) + (i === 3 ? 6 : 0)) * (1 + .75 * boost)); for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round(3 - j * 2.6 / h)); x.fillStyle = j < h * .35 ? '#ffe08a' : j < h * .7 ? '#ff9a3a' : '#d8482a'; x.fillRect(Math.round(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base - j, w, 1); } }
+  for (let i = 0; i < 7; i++) { const cx = FIRE.x + 12 + i * 5.5, h = Math.round((8 + ((fr * 7 + i * 13) % 9) + (i === 3 ? 6 : 0)) * (1 + .75 * boost)); 
+    if (K > 1) { for (let J = 0; J < h * K; J++) { const j = J / K, w = Math.max(q, sn(3.2 - j * 2.9 / h)); x.fillStyle = j < h * .3 ? '#ffe08a' : j < h * .38 ? '#ffc060' : j < h * .66 ? '#ff9a3a' : j < h * .74 ? '#f0702e' : '#d8482a'; x.fillRect(sn(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base + 1 - q - j, w, q);
+        if (j < h * .3 && w > 3 * q) { x.fillStyle = '#fff6d0'; x.fillRect(sn(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8) + q, base + 1 - q - j, q, q); } } continue; } /* a white-hot core on the fine grid */
+    for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round(3 - j * 2.6 / h)); x.fillStyle = j < h * .35 ? '#ffe08a' : j < h * .7 ? '#ff9a3a' : '#d8482a'; x.fillRect(Math.round(cx - w / 2 + Math.sin(j * .6 + fr + i) * .8), base - j, w, 1); } }
   x.fillStyle = '#ffb04a'; for (let i = 0; i < 10; i++) x.fillRect(FIRE.x + 10 + ((i * 7 + fr) % 36), base + 2 + (i % 2), 2, 1);
-  if (moving) for (let i = 0; i < 4; i++) { const k = ((t * .35 + i * .27) % 1); x.fillStyle = `rgba(255,${180 - k * 80 | 0},80,${(1 - k).toFixed(2)})`; x.fillRect(Math.round(FIRE.x + 24 + Math.sin(t * 2 + i) * 6), Math.round(base - 12 - k * 40), 1, 1); }
+  if (K > 1) { x.fillStyle = '#fff0b0'; for (let i = 0; i < 14; i++) x.fillRect(FIRE.x + 10 + ((i * 11 + fr * 3) % 36) + q, base + 2 + (i % 2) + (i % 3) * q, q * (1 + (i % 2)), q); } /* the coals' glowing cracks */
+  if (moving) for (let i = 0; i < 4; i++) { const k = ((t * .35 + i * .27) % 1); x.fillStyle = `rgba(255,${180 - k * 80 | 0},80,${(1 - k).toFixed(2)})`; x.fillRect(sn(FIRE.x + 24 + Math.sin(t * 2 + i) * 6), sn(base - 12 - k * 40), K > 1 ? 2 * q : 1, K > 1 ? 2 * q : 1); }
   /* a big beast lying in front of the hearth hides the flames behind it (the light layer is over the beasts' layer) */
   const R1 = home && st.petRect; if (R1 && pl.cv && R1.y < FIRE.y + FIRE.h && R1.x < FIRE.x + FIRE.w && R1.x + R1.w > FIRE.x) { x.save(); x.globalCompositeOperation = 'destination-out'; x.imageSmoothingEnabled = false; x.drawImage(pl.cv, 0, -OY, RW, RH); x.restore(); }
   /* the hero in front of the fire stays in front of it (owner, 29 Nov 2026: "Player walks behind the fire"): when the
@@ -49747,7 +49905,10 @@ const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH)
   /* candles on the mantel and the desk */
   /* the mantel candle can be turned up or down (js/pokes.js): its pool and its flame follow */
   for (const [cx, cy, k] of [[61, 84, lamp], [SPOTS.desk.x + 11, SPOTS.desk.y - 11, 1]]) { glow(cx + 1, cy + 1, 16 * Math.sqrt(k), 12 * Math.sqrt(k), (.1 + .1 * dark) * k); const fh = k > 1.3 ? 5 : k < .7 ? 2 : 3;
-    x.fillStyle = '#ffe08a'; x.fillRect(cx, cy + 3 - fh - (moving && Math.sin(t * 11 + cx) > .6 ? 1 : 0), 2, fh); if (k > 1.3) { x.fillStyle = '#fff8e0'; x.fillRect(cx, cy + 3 - fh + 1, 1, 2); } }
+    const lift = moving && Math.sin(t * 11 + cx) > .6 ? 1 : 0;
+    if (K > 1) { /* a teardrop flame on the fine grid: a blue foot, a white heart, a gold tip */ const top = cy + 3 - fh - lift, H = fh + lift;
+      for (let J = 0; J < H * K; J++) { const j = J / K, u = j / H, w = Math.max(q, sn(2.2 * Math.sin(Math.PI * Math.min(1, (u * .85 + .1))) * (u < .7 ? 1 : 1.2 - u * .6))); x.fillStyle = u > .86 ? '#6a8ad8' : u > .4 && k > 1.3 ? '#fff8e0' : u > .3 ? '#ffe9a8' : '#ffd060'; x.fillRect(sn(cx + 1 - w / 2), top + j, w, q); } }
+    else { x.fillStyle = '#ffe08a'; x.fillRect(cx, cy + 3 - fh - lift, 2, fh); if (k > 1.3) { x.fillStyle = '#fff8e0'; x.fillRect(cx, cy + 3 - fh + 1, 1, 2); } } }
   /* the companion breathing in its sleep, and a slow z now and then */
   if (moving) { const z = (t * .4) % 1; if (z < .7) { x.fillStyle = `rgba(250,246,236,${(.9 - z).toFixed(2)})`; const R0 = home && st.petRect, zx = (R0 ? R0.x + R0.w - 4 : PET.x + 28) + z * 10, zy = (R0 ? R0.y - 2 : PET.y - 22) - z * 18; x.fillRect(zx, zy, 4, 1); x.fillRect(zx + 2, zy + 1, 1, 1); x.fillRect(zx + 1, zy + 2, 1, 1); x.fillRect(zx, zy + 3, 4, 1); } }
   /* the lantern's warm pool on the rafters */
@@ -49759,8 +49920,8 @@ const lights = (x, t, dark, moving, home = false) => { x.clearRect(0, 0, RW, RH)
    stands in it as a living figure), its window onto another town, and the fire's own living light on the same clock */
 Q.hearthPlaceNow = () => st.place || null;
 Q.HEARTH_ROOM = { w: RW, h: RH, oy: OY, hero: HERO, heroK: HERO_K, fire: FIRE, pet: PET, window: SPOTS.window, spots: SPOTS, rows: ROWS, letter: LETTER, rug: RUG };
-Q.hearthRoomUrl = (town, hour = 9, weather = 'clear') => { const L = Q.townLight ? Q.townLight(hour) : { dark: 0, warm: 0 }, tint = Q.townTint ? Q.townTint(hour) : [255, 255, 255];
-  return room(town, { dark: L.dark, warm: L.warm, tint }, weather, Q.season(), null, [], 0, { noHero: true }); };
+Q.hearthRoomUrl = (town, hour = 9, weather = 'clear', k = 1) => { const L = Q.townLight ? Q.townLight(hour) : { dark: 0, warm: 0 }, tint = Q.townTint ? Q.townTint(hour) : [255, 255, 255];
+  return room(town, { dark: L.dark, warm: L.warm, tint }, weather, Q.season(), null, [], 0, { noHero: true, k }); };
 Q.hearthLightsDraw = lights;
 
 /* ---------- the Home card ---------- */
@@ -49795,6 +49956,9 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   H.dataset.scale = k; st.place = { left, top, k }; if (Q.hearthWalk) Q.hearthWalk.wake(); /* the hero about the room (js/hearth_walk.js) */
   /* the beasts' layer draws at page resolution (a pixel of a small beast is finer than a room pixel) */
   const cv = H.querySelector('.hearth-pet'); if (cv && cv.width !== RW * k) { cv.width = RW * k; cv.height = RH * k; if (cv === pl.cv) petPaint(null); }
+  /* the light layer and the room itself at the room's detail too (one art pixel per design px) */
+  const kf = A.fineK ? A.fineK(k) : 1, li = H.querySelector('.hearth-lights'); if (li && li.width !== RW * kf) { li.width = RW * kf; li.height = RH * kf; }
+  if (st.roomK !== undefined && st.roomK !== kf) refresh();
   /* the companion's hotspots follow its drawing: its body keeps the way to its pen, its head (the right part) the pat */
   const pr = st.petRect = petRect(); if (pr && st.extra) { const bw = Math.max(8, Math.round(pr.w * .55)); st.extra.pet = { x: pr.x, y: pr.y, w: bw, h: pr.h }; st.extra['poke:pet'] = Object.assign({}, st.extra['poke:pet'] || {}, { x: pr.x + bw, y: pr.y, w: Math.max(6, pr.w - bw), h: pr.h }); }
   /* a big beast lying in front of the hearth hides the lower flames (lights()): the fire's target keeps the part above it */
@@ -49817,18 +49981,19 @@ const place = () => { const box = document.querySelector('.home-scene'), H = box
   const n = H.querySelector('.hearth-note'), N = SPOTS.board; Object.assign(n.style, { left: left + (N.x + 2) * k + 'px', top: top + (N.y + OY + 3) * k + 'px', width: Math.max(150, (N.w - 2) * k) + 'px' }); };
 const refresh = async (force) => { const H = st.H && st.H.isConnected ? st.H : document.querySelector('.home-scene .hearth'); if (!H) return; const L = lightNow(), season = Q.season(), pet = S().pets && S().pets.active;
   const keep = Q.hearthKeep(), letters = Q.lettersWaiting ? Q.lettersWaiting().length : 0;
-  const key = [L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '') + (e.row === 'tools' && e.id ? '=' + e.id : '')).join(','), letters].join('|');
+  const kf = A.fineK ? A.fineK(st.place ? st.place.k : 1) : 1;
+  const key = [kf, L.town, L.quarter, L.weather, season, pet, JSON.stringify(S().look || {}), S().equip && S().equip.weapon, keep.map(e => e.key + (e.more || '') + (e.row === 'tools' && e.id ? '=' + e.id : '')).join(','), letters].join('|');
   const dim = H.querySelector('.hearth-dim'); dim.style.backgroundColor = `rgb(${[255, 255, 255].map((v, i) => Math.round(v + ([150, 112, 84][i] - v) * L.dark * .55)).join(',')})`;
   /* the hero has a layer of their own (js/hearth_walk.js), walking about the room or, under Reduce effects, standing by
      the fire: the room is drawn without them */
   const walking = !!(Q.hearthWalk && Q.hearthWalk.active());
-  if (key + walking !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true, noHero: true }); st.key = key + walking; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
+  if (key + walking !== st.key || force) { if (st.busy) { st.again = true; return; } st.busy = true; try { st.url = await room(L.town, L, L.weather, season, pet, keep, letters, { noPet: true, noHero: true, k: kf }); st.key = key + walking; st.roomK = kf; } finally { st.busy = false; } if (st.again) { st.again = false; return refresh(); } }
   const img = H.querySelector('.hearth-room'); if (img.isConnected && img.getAttribute('src') !== st.url) img.src = st.url; st.dark = L.dark;
   /* the sleeper on the rug, on its own layer */
   const cv = H.querySelector('.hearth-pet'), beds = keep.filter(e => e.row === 'bed' && !e.more), bedKey = beds.map(e => e.key).join(',');
   if (cv && (cv !== pl.cv || pet !== pl.id || bedKey !== pl.bedKey)) { const id = pet || null; pl.cv = cv; pl.id = id; pl.bedKey = bedKey;
     const [im, ...ims] = await Promise.all([id ? load(petArt(id)) : null, ...beds.map(e => load(petArt(e.id)))]);
-    if (pl.id === id && pl.bedKey === bedKey) { pl.im = im; pl.beds = beds.map((e, i) => ({ e, im: ims[i] })); petPaint(null); place(); } } };
+    if (pl.id === id && pl.bedKey === bedKey) { pl.im = im; pl.fineIm = null; pl.fineKey = ''; pl.beds = beds.map((e, i) => ({ e, im: ims[i] })); petPaint(null); place(); fineImage(); } } };
 /* the companion (or the house cat) on the rug, on a layer of its own under the room's light, so a pat can lift or curl it
    (js/pokes.js). frame: null (asleep as usual), an image (one of the companion's own frames, js/personality.js) or, for
    the cat, 'up' or 'curl' */
@@ -49852,14 +50017,21 @@ const drawAt = (x, im, b, s, k, cx, ground, id) => { x.imageSmoothingEnabled = f
 const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const k = Math.max(1, Math.round(cv.width / RW)), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
   /* the beasts in their baskets, then each basket's front rim over its sleeper */
   for (const { e, im } of pl.beds || []) { const base = e.y + 26, f = im && fitBeast(e.id, im, k, 24, 28); if (f) drawAt(x, im, f.b, f.s, k, e.x + 15, base - 2, e.id);
-    x.save(); x.scale(k, k); x.translate(0, OY); bedRim(A.townPainter(x, RW, RH), e.x, base); x.restore(); }
+    x.save(); x.scale(k, k); x.translate(0, OY); bedRim(fineP(x, A.fineK ? A.fineK(k) : 1), e.x, base); x.restore(); }
   const im = pl.id && pl.im ? (frame && typeof frame === 'object' ? frame : pl.im) : null;
   if (im) { const f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (f) drawAt(x, im, f.b, f.s, k, RUG.cx, RUG.ground, im === pl.im ? pl.id : null); }
   else { x.save(); x.scale(k, k); x.translate(0, OY); catArt(x, typeof frame === 'string' ? frame : 'base'); x.restore(); } /* the house cat (or a companion with no drawing yet, as before) */
   return true; };
 /* the companion's scale on the rug, for tests/real-scale.cjs */
 Q.hearthBeastScale = () => { const k = st.place ? st.place.k : 1, f = pl.id && pl.im ? fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW) : null; return f ? { s: f.s, heroK: HERO_K * k, want: f.r.want, capped: f.r.capped, h: f.b.h * f.s } : null; };
-Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: () => pl.im, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1), rect: petRect,
+/* the companion's drawing at the detail it lies on the rug at (A.creatureFineCanvas: s page px per logical px, one art
+   pixel per design px), as a picture of its own: the pat's frames (js/personality.js framesOf) are cut from it, so an
+   ear flick or a curl is drawn at the same detail as the sleeper, not the 1x drawing enlarged */
+const fineImage = () => { if (!pl.id || !pl.im || !st.place || !A.creatureFineCanvas) return pl.im; const k = st.place.k, f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (!f || f.s < 2) return pl.im;
+  const key = pl.id + '@' + f.s; if (pl.fineKey === key && pl.fineIm) return pl.fineIm.complete ? pl.fineIm : pl.im;
+  const n = A.natOf ? A.natOf(pl.im) : [pl.im.naturalWidth, pl.im.naturalHeight], fc = A.creatureFineCanvas(Q.petArtKey ? Q.petArtKey(pl.id) : pl.id, f.s, n); if (!fc) return pl.im;
+  const u = fc.toDataURL(); if (A.setLogical) A.setLogical(u, n[0], n[1]); const im = new Image(); im.src = u; pl.fineKey = key; pl.fineIm = im; return im.complete ? im : pl.im; };
+Q.hearthPet = { paint: petPaint, layer: () => (pl.cv && pl.cv.isConnected ? pl.cv : null), id: () => pl.id || null, image: fineImage, url: () => (pl.id ? petArt(pl.id) : null), scale: () => (st.place ? st.place.k : 1), rect: petRect,
   /* what stands on the beasts' layer and where its feet are (room px), so the walking hero can pass behind it */
   depths: () => [...(pl.beds || []).map(({ e }) => ({ x0: e.x, x1: e.x + ROWS.bed.w, ground: e.y + 26 })), ...((r => r ? [{ x0: r.x, x1: r.x + r.w, ground: RUG.ground }] : [])(petRect()))] };
 /* one subscriber on the shared clock (DQ.frame, js/util.js): elapsed time at native refresh, paused while hidden */
@@ -49867,6 +50039,7 @@ const tick = (dt, now) => { const H = st.H && st.H.isConnected ? st.H : (st.H = 
   if (st.cxH !== H) { st.cxH = H; st.cx = H.querySelector('.hearth-lights').getContext('2d'); } lights(st.cx, st.t, st.dark || 0, moving, true);
   const n = now || performance.now(); if (Math.floor(n / 30000) !== st.minute) { st.minute = Math.floor(n / 30000); refresh(); } };
 const start = () => { st.H = document.querySelector('.home-scene .hearth'); place(); refresh(); if (!st.on) { st.on = true; if (Q.frame) Q.frame.add(tick); else { const loop = n => { if (tick(1 / 60, n) !== false) requestAnimationFrame(loop); }; requestAnimationFrame(loop); } } };
+Q.hearthRoomKey = () => st.key || ''; /* what the room on screen was drawn with (cheap: remember.js reads it each frame) */
 Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: H.querySelector('.hearth-note').innerText, src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };
 
 UI.DO.homeview = v => { if (!['hearth', 'town'].includes(v)) return; S().settings.homeView = v; Q.save && Q.save(); UI.render(true); };
@@ -53875,7 +54048,17 @@ const ART = A && A.Spr && (() => {
   };
 })();
 A.decorSprite = id => { const f = ART && ART[id]; if (!f) return null; const s = A.Spr(16, 16); f(s); return s; };
-A.decorUrl = id => (ART && ART[id]) ? A.url('decor:' + id, () => A.decorSprite(id)) : '';
+/* one pixel size (owner, 5 Dec 2026): a piece shown at k page px per pixel (the room 6x or 4x, the catalogue's 64 px
+   cards 4x) is drawn at k times the detail (A.fineUrl: the sprite engine rasterises its curves, polygons and lines on
+   the fine grid; the fine finish rounds what is painted in whole pixels), keeping its 16 x 16 logical size */
+A.decorUrl = (id, k = 1) => { if (!(ART && ART[id])) return ''; const K = A.fineK ? A.fineK(k) : 1; if (K === 1) return A.url('decor:' + id, () => A.decorSprite(id));
+  const t0 = performance.now(), u = A.fineUrl('decor:' + id, K, () => { const sp = A.decorSprite(id); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; });
+  if (A.fineNote && !seenPiece.has(id + K)) { seenPiece.add(id + K); A.fineNote({ what: 'decor', key: id, k: K, ms: +(performance.now() - t0).toFixed(1) }); } return u; };
+const seenPiece = new Set();
+/* a fitting as the room picture shows it: its own drawing (A.furnSprite, js/pixel_nodes.js) at the scene's detail, so
+   the fittings stand one art pixel per design px beside the decor; cards elsewhere keep A.furnUrl */
+const fitUrl = (id, ic, k) => { const K = A.fineK ? A.fineK(k) : 1; if (K === 1 || !A.fineUrl) return A.furnUrl(id, ic);
+  return A.fineUrl('furn2:' + id, K, () => { const sp = A.furnSprite(id, ic); if (sp && sp.big && sp.fine > 1 && A.fineFinish) A.fineFinish(sp.big, sp.fine); return sp; }); };
 
 /* ---------- the room pictures (144 x 48, side-on like the hearth): wall, shelf, floor; painted dark so the pieces read ---------- */
 const ROOM_LOOK = {
@@ -53883,27 +54066,49 @@ const ROOM_LOOK = {
   workshop: { wall: '#5a4e42', floor: '#4e443a', pat: 'plank', win: 1 }, garden: { wall: '#7a5a38', floor: '#4a7a34', pat: 'fence', win: 0 }, quarters: { wall: '#6e6248', floor: '#6a4630', pat: 'plank', win: 1 }, trophy: { wall: '#3e3050', floor: '#4e4034', pat: 'panel', win: 0 }
 };
 const rooms = {};
-A.decorRoomUrl = id => { const L = ROOM_LOOK[id]; if (!L || !A.mix) return ''; if (rooms[id]) return rooms[id];
-  const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d'), mix = A.mix, f = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
+/* the room picture at k times the detail it is shown at (6x, 4x, 2x on phones): one art pixel per design px. The same
+   layout in room pixels; on the fine grid the outlines are one fine pixel, the wall and floor carry their grain (cloth,
+   tile, plank, grass), the windows show a few stars and the shelf board its edge light */
+A.decorRoomUrl = (id, k = 1) => { const L = ROOM_LOOK[id]; if (!L || !A.mix) return ''; const K = A.fineK ? A.fineK(k) : 1, ck = id + '@' + K; if (rooms[ck]) return rooms[ck]; const t0 = performance.now();
+  const c = K > 1 ? A.fineCanvas(RW, RH, K) : document.createElement('canvas'); if (K === 1) { c.width = RW; c.height = RH; }
+  const x = c.getContext('2d'), mix = A.mix, q = 1 / K, f = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) | 0; const rnd = () => { seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x6d2b79f5) | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296; };
+  const grain = (X, Y, w, h, col, n, o = {}) => { if (K === 1) return; const lt = mix(col, '#fff2c8', o.lt || .12), dk = mix(col, '#1a1838', o.dk || .2); for (let i = 0; i < w * h * n; i++) { const a = X + rnd() * w, b = Y + rnd() * h, len = o.len ? 1 + rnd() * o.len : q * (1 + (rnd() * 2 | 0));
+    f(rnd() < .5 ? lt : dk, Math.round(a * K) / K, Math.round(b * K) / K, o.v ? q : len, o.v ? len : q); } };
   const lo = mix(L.wall, '#1a1838', .3), hi = mix(L.wall, '#fff2c8', .12), ink = '#1a1014';
   if (L.pat === 'fence') { f('#2a3458', 0, 0, RW, 12); f('#3a4468', 0, 12, RW, 6); f('#4a4a6e', 0, 18, RW, 4); for (const [sx, sy] of [[20, 4], [51, 9], [88, 3], [121, 7], [137, 12]]) f('#e8e0c0', sx, sy);
-    f('#f0e6b8', 101, 5, 3, 3); f(L.wall, 0, 24, RW, 14); for (let X = 0; X < RW; X += 6) { f(lo, X, 24, 1, 14); f(hi, X + 1, 24, 1, 14); } }
-  else { f(L.wall, 0, 0, RW, 38);
-    if (L.pat === 'stripe') for (let X = 3; X < RW; X += 8) f(lo, X, 2, 2, 35);
-    if (L.pat === 'tile') for (let Y = 2; Y < 37; Y += 5) { f(lo, 0, Y, RW, 1); for (let X = (Y % 2) * 3; X < RW; X += 7) f(lo, X, Y, 1, 5); }
+    f('#f0e6b8', 101, 5, 3, 3); f(L.wall, 0, 24, RW, 14); for (let X = 0; X < RW; X += 6) { f(lo, X, 24, 1, 14); f(hi, X + 1, 24, 1, 14); }
+    if (K > 1) { /* the evening sky dithered between its bands, a lit moon rim, more stars; the palings grained, pointed and outlined */
+      for (const [Y, a, b] of [[12, '#2a3458', '#3a4468'], [18, '#3a4468', '#4a4a6e']]) for (let X = 0; X < RW; X += 2 * q) { f(a, X + (Math.round(X * K) % 4 ? 0 : q), Y, q, q); f(b, X, Y - q, q, q); }
+      f('#fffbe0', 101, 5, 3, q); f('#fffbe0', 101, 5, q, 3); f('#c8bc90', 103 + q, 6, 2 * q, 2 * q);
+      for (let i = 0; i < 26; i++) f(i % 4 ? '#a8a8c8' : '#f0ecd8', Math.round(rnd() * RW * K) / K, Math.round(rnd() * 16 * K) / K, q, q);
+      grain(0, 24, RW, 14, L.wall, 1.4, { v: 1, len: 4 });
+      for (let X = 0; X < RW; X += 6) { f(ink, X, 24, q, 14); f('#1a1838', X + 1 + q, 23, 5 - 2 * q, 1); f(L.wall, X + 1 + 2 * q, 23 + q, 5 - 4 * q, 1 - q); f(mix(L.wall, '#fff2c8', .3), X + 1 + 2 * q, 23 + q, q, 1 - q); f(mix(L.wall, '#1a1838', .4), X + 2, 30, q, q); }
+      f(mix(L.wall, '#1a1838', .35), 0, 28, RW, q); f(mix(L.wall, '#1a1838', .35), 0, 34, RW, q); } }
+  else { f(L.wall, 0, 0, RW, 38); grain(0, 2, RW, 34, L.wall, .9, L.pat === 'plank' ? { v: 1, len: 5 } : {});
+    if (L.pat === 'stripe') for (let X = 3; X < RW; X += 8) { f(lo, X, 2, 2, 35); if (K > 1) { f(mix(L.wall, '#1a1838', .45), X, 2, q, 35); f(hi, X + 2, 2, q, 35); for (let Y = 4; Y < 36; Y += 4) f(hi, X + .5, Y, q, q); } }
+    if (L.pat === 'tile') for (let Y = 2; Y < 37; Y += 5) { f(lo, 0, Y, RW, K > 1 ? 2 * q : 1); if (K > 1) f(hi, 0, Y + 2 * q, RW, q); for (let X = (Y % 2) * 3; X < RW; X += 7) { f(lo, X, Y, K > 1 ? 2 * q : 1, 5); if (K > 1) f(hi, X + 2 * q, Y + 2 * q, q, 5 - 2 * q); } }
     if (L.pat === 'plank') for (let X = 5; X < RW; X += 9) { f(lo, X, 2, 1, 35); f(hi, X + 1, 2, 1, 35); }
     if (L.pat === 'panel') { f('#8a6a2a', 0, 3, RW, 1); for (let X = 2; X < RW; X += 20) { f(lo, X, 26, 16, 10); f(hi, X, 26, 16, 1); } }
     /* dusk windows between the shelf spots */
     const wins = L.win === 2 ? [40, 88] : L.win === 1 ? [88] : [];
-    for (const wx of wins) { f(ink, wx - 1, 4, 18, 15); f('#6a4428', wx, 5, 16, 13); f('#2e3a62', wx + 1, 6, 14, 11); f('#4a4a72', wx + 1, 12, 14, 5); f('#e8e0c0', wx + 4, 8); f('#e8e0c0', wx + 11, 7); f('#6a4428', wx + 7, 6, 2, 11); f('#6a4428', wx + 1, 11, 14, 1); f('#9b6a3e', wx, 18, 16, 1); }
+    for (const wx of wins) { f(ink, wx - q, 5 - q, 16 + 2 * q, 13 + 2 * q); if (K === 1) f(ink, wx - 1, 4, 18, 15); f('#6a4428', wx, 5, 16, 13); f('#2e3a62', wx + 1, 6, 14, 11); f('#4a4a72', wx + 1, 12, 14, 5); f('#e8e0c0', wx + 4, 8); f('#e8e0c0', wx + 11, 7); f('#6a4428', wx + 7, 6, 2, 11); f('#6a4428', wx + 1, 11, 14, 1); f('#9b6a3e', wx, 18, 16, 1);
+      if (K > 1) { for (let i = 0; i < 10; i++) f(i % 3 ? '#c8c0a8' : '#ffffff', wx + 1.5 + rnd() * 12, 6.5 + rnd() * 4, q, q); f('#8a6038', wx + 7, 6, q, 11); f('#3a2818', wx + 9 - q, 6, q, 11); f('#c89a62', wx, 18, 16, q); f('rgba(200,220,255,.14)', wx + 2, 6, 2 * q, 10); } }
     f(ink, 0, 0, RW, 2); f(mix(L.wall, '#1a1838', .5), 0, 36, RW, 2); }
   /* the shelf: one long board on three brackets */
-  f(ink, 9, 21, 126, 1); f('#c08a52', 10, 22, 124, 1); f('#6a4428', 10, 23, 124, 1); f(ink, 9, 22, 1, 2); f(ink, 134, 22, 1, 2); for (const bx of [12, 71, 130]) { f('#3a2a20', bx, 24, 2, 2); }
+  if (K > 1) { f(ink, 10 - q, 22 - q, 124 + 2 * q, 2 + 2 * q); f('#c08a52', 10, 22, 124, 1); f('#e8b880', 10, 22, 124, q); f('#6a4428', 10, 23, 124, 1); f('#4a2c18', 10, 24 - q, 124, q); grain(10, 22.3, 124, 1.4, '#a8784a', 1.2, { len: 4 });
+    for (const bx of [12, 71, 130]) { f(ink, bx - q, 24, 2 + 2 * q, 2 + q); f('#5a3e2a', bx, 24, 2, 2); f('#7a563a', bx, 24, q, 2); } }
+  else { f(ink, 9, 21, 126, 1); f('#c08a52', 10, 22, 124, 1); f('#6a4428', 10, 23, 124, 1); f(ink, 9, 22, 1, 2); f(ink, 134, 22, 1, 2); for (const bx of [12, 71, 130]) { f('#3a2a20', bx, 24, 2, 2); } }
   /* the floor */
-  f(L.floor, 0, 38, RW, 10); f(mix(L.floor, '#fff2c8', .14), 0, 38, RW, 1);
+  f(L.floor, 0, 38, RW, 10); grain(0, 39, RW, 8, L.floor, 1.1, L.pat === 'fence' ? { v: 1, len: 2 } : { len: 5 }); f(mix(L.floor, '#fff2c8', .14), 0, 38, RW, 1); if (K > 1) f(mix(L.floor, '#fff2c8', .3), 0, 38, RW, q);
   if (L.pat === 'fence') { for (let X = 2; X < RW; X += 5) f(mix(L.floor, '#1a1838', .3), X, 40 + (X * 7) % 7, 1, 2); }
   else for (let X = 7; X < RW; X += 12) { f(mix(L.floor, '#1a1838', .35), X, 39, 1, 9); } f(mix(L.floor, '#1a1838', .4), 0, 47, RW, 1);
-  return (rooms[id] = c.toDataURL()); };
+  const u = c.toDataURL(); if (K > 1) { if (A.setLogical) A.setLogical(u, RW, RH); if (A.fineNote) A.fineNote({ what: 'decor-room', key: id, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
+  return (rooms[ck] = u); };
+/* the scale the room picture is shown at (css/hearthside.css .room-scene --rk): 2 on phones, 4 on the Fittings tab and on
+   short or narrower windows, else 6 */
+const sceneK = decorTab => { const m = window.matchMedia; if (m && m('(max-width:860px)').matches) return 2; const h = document.documentElement.classList; return !decorTab || h.contains('short') || h.contains('lw-1600') ? 4 : 6; };
+DQ.decorSceneK = sceneK;
 
 /* ---------- the save ---------- */
 const row = () => Array.from({ length: NSLOT }, () => null);
@@ -53943,12 +54148,12 @@ DQ.decorPlace = (room, slot, id = null) => { if (DQ.decorPlaceWhy(room, slot, id
 
 /* ---------- on the House page: the room's picture with its six spots, then Fittings or Decor ---------- */
 const roomName = id => (D.ROOMS.find(r => r.id === id) || {}).name || id;
-const pieceImg = (id, cls = '') => `<img class="pxa ${cls}" src="${A.decorUrl(id)}" width="64" height="64" alt="" draggable="false">`;
-UI.decorScene = room => { const H = S().house, a = DQ.decorRoom(room.id), sel = UI.tab.houseView === 'decor' ? (UI.tab.decorSlot | 0) : -1, at = p => `--x:${p.x};--y:${p.y}`;
-  const fits = room.furn.map((fu, i) => (H.furn[fu.id] || 0) > 0 ? `<img class="pxa rs-piece rs-fit" style="${at(D.DECOR_FIT[i])}" src="${A.furnUrl(fu.id, fu.ic)}" alt="${esc(fu.name)}" draggable="false">` : '').join('');
+const pieceImg = (id, cls = '') => `<img class="pxa ${cls}" src="${A.decorUrl(id, 4)}" width="64" height="64" alt="" draggable="false">`; /* a 64 px card: 4x */
+UI.decorScene = room => { const H = S().house, a = DQ.decorRoom(room.id), sel = UI.tab.houseView === 'decor' ? (UI.tab.decorSlot | 0) : -1, at = p => `--x:${p.x};--y:${p.y}`, rk = sceneK(sel >= 0);
+  const fits = room.furn.map((fu, i) => (H.furn[fu.id] || 0) > 0 ? `<img class="pxa rs-piece rs-fit" style="${at(D.DECOR_FIT[i])}" src="${fitUrl(fu.id, fu.ic, rk)}" alt="${esc(fu.name)}" draggable="false">` : '').join('');
   const spots = D.DECOR_SLOTS.map((p, i) => { const id = a[i], d = id && D.DECOR[id];
-    return `${d ? `<img class="pxa rs-piece" style="${at(p)}" src="${A.decorUrl(id)}" alt="" draggable="false">` : ''}<button type="button" class="hearth-spot decor-spot ${d ? '' : 'empty'} ${i === sel ? 'sel' : ''}" style="${at(p)}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(p.name)}: ${d ? esc(d.name) : 'empty'}" data-tip="text:${esc(p.name)} · ${d ? esc(d.name) : 'Empty'}"></button>`; }).join('');
-  return `<div class="room-scene ${sel < 0 ? 'rs-fittings' : ''}" role="group" aria-label="${esc(room.name)}: six spots for decor"><img class="pxa rs-bg" src="${A.decorRoomUrl(room.id)}" width="${RW}" height="${RH}" alt="" draggable="false">${fits}${spots}</div>`; };
+    return `${d ? `<img class="pxa rs-piece" style="${at(p)}" src="${A.decorUrl(id, rk)}" alt="" draggable="false">` : ''}<button type="button" class="hearth-spot decor-spot ${d ? '' : 'empty'} ${i === sel ? 'sel' : ''}" style="${at(p)}" data-do="decorslot" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(p.name)}: ${d ? esc(d.name) : 'empty'}" data-tip="text:${esc(p.name)} · ${d ? esc(d.name) : 'Empty'}"></button>`; }).join('');
+  return `<div class="room-scene ${sel < 0 ? 'rs-fittings' : ''}" role="group" aria-label="${esc(room.name)}: six spots for decor"><img class="pxa rs-bg" src="${A.decorRoomUrl(room.id, rk)}" data-rk="${rk}" width="${RW}" height="${RH}" alt="" draggable="false">${fits}${spots}</div>`; };
 const card = (p, room, slot, here) => { const owned = DQ.decorOwned(p.id), where = owned && DQ.decorWhere(p.id), isHere = here === p.id, why = owned ? '' : DQ.decorBuyWhy(p.id);
   const state = !owned ? (why && why !== 'You already own it.' ? `<small class="hf-next">${esc(why)}</small>` : '') : isHere ? '<small class="ok">In this spot</small>' : where ? `<small class="hf-next">In the ${esc(roomName(where.room).toLowerCase())} · ${esc(D.DECOR_SLOTS[where.slot].name.toLowerCase())}</small>` : '<small class="hf-next">In the cupboard</small>';
   const btn = !owned ? `<button class="btn sm ${why ? '' : 'primary'}" data-do="decorbuy" data-a="${p.id}" ${why ? 'disabled' : ''}>Buy for ${UI.money(p.price)}</button>`
@@ -56340,12 +56545,18 @@ Q.hearthPokeFx = {
      as painted) */
   under: (x, t, dark) => { const h = clockNow(); if (h == null) return;
     const face = `rgb(${dimOf(dark, hexRgb('#e8e0cc')).join(',')})`, ink = '#120a08', hands = P.clockHands(h);
-    x.fillStyle = face; x.fillRect(98, 90, 6, 6); x.fillStyle = ink; x.fillRect(100, 92, 1, 1);
+    x.fillStyle = face; x.fillRect(98, 90, 6, 6);
+    /* on the fine light layer (js/hearth.js: the room's own detail, owner 5 Dec 2026) the hands are fine strokes from the
+       pivot, one fine pixel wide; on a plain one the drawn pixels as before */
+    const K = Math.round(x.getTransform ? x.getTransform().a : 1) || 1;
+    if (K > 1) { const q = 1 / K, hand = (a, len, col) => { x.fillStyle = col; for (let i = 0; i <= len * K; i++) x.fillRect(Math.round((101 + Math.sin(a) * i / K) * K) / K - q / 2, Math.round((93 - Math.cos(a) * i / K) * K) / K - q / 2, q, q); };
+      const hr = ((h % 12) + 12) % 12; hand(hr / 12 * 6.2832, 1.8, `rgb(${dimOf(dark, hexRgb('#6a3a20')).join(',')})`); hand((hr % 1) * 6.2832, 2.7, ink); x.fillStyle = ink; x.fillRect(101 - q, 93 - q, 2 * q, 2 * q); return; }
+    x.fillStyle = ink; x.fillRect(100, 92, 1, 1);
     for (const [a, b] of hands.minute) x.fillRect(98 + a, 90 + b, 1, 1);
     x.fillStyle = `rgb(${dimOf(dark, hexRgb('#6a3a20')).join(',')})`; for (const [a, b] of hands.hour) x.fillRect(98 + a, 90 + b, 1, 1); },
   /* over the light: sparks off the stoked logs, and the room's light shifting with the candle */
-  over: (x, t, dark, moving) => { const F = R().fire, s = sec() - H.stokeAt;
-    if (moving && s < T.fire.sparks) for (const sp of P.sparks(s, H.sparkSeed)) { x.fillStyle = `rgba(255,${190 - Math.round((1 - sp.a) * 80)},80,${sp.a})`; x.fillRect(F.x + F.w / 2 + sp.x, F.y + F.h - 14 + sp.y, 1, 1); }
+  over: (x, t, dark, moving) => { const F = R().fire, s = sec() - H.stokeAt, sz = (Math.round(x.getTransform ? x.getTransform().a : 1) || 1) > 1 ? .67 : 1; /* sparks a little finer than a room pixel on the fine layer */
+    if (moving && s < T.fire.sparks) for (const sp of P.sparks(s, H.sparkSeed)) { x.fillStyle = `rgba(255,${190 - Math.round((1 - sp.a) * 80)},80,${sp.a})`; x.fillRect(F.x + F.w / 2 + sp.x, F.y + F.h - 14 + sp.y, sz, sz); }
     /* the room's light shifts a touch with the candle: warmer turned up, a little dimmer turned down */
     const L = lampNow(); if (Math.abs(L - 1) < .01) return;
     if (L > 1) { x.fillStyle = `rgba(255,190,110,${(.06 * Math.min(1, (L - 1) / .7)).toFixed(3)})`; x.fillRect(0, -40, 320, 280); }
@@ -57663,21 +57874,27 @@ const imgs = {};
 /* the highest drawn pixel of a 16 x 16 item drawing near its middle columns (where it hangs from its peg) */
 const tops = new WeakMap();
 const topOf = im => { if (tops.has(im)) return tops.get(im); let out = null;
-  try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 16, 16, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data;
+  try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, im.naturalWidth || 16, im.naturalHeight || 16, 0, 0, 16, 16); /* a fine drawing read at its 16 x 16 logical size */ const d = g.getImageData(0, 0, 16, 16).data;
     for (let y = 0; y < 16 && !out; y++) for (const x of [7, 8, 6, 9, 5, 10]) if (d[(y * 16 + x) * 4 + 3] > 40) { out = { x, y }; break; } } catch (e) { /* cosmetic */ }
   tops.set(im, out); return out; };
-const tag = (f, x, y, w, h) => { f(INK, x - 1, y - 1, w + 2, h + 2); f(brass, x, y, w, h); f(brassLt, x, y, w, 1); };
-const sketch = (f, name, x, y, ink) => { (R.SKETCHES[name] || R.SKETCHES.lines).forEach((line, j) => { for (let i = 0; i < line.length; i++) if (line[i] === 'x') f(ink, x + i, y + j, 1, 1); }); };
+/* q: one fine pixel of the room being drawn (js/hearth.js paints it at the scale it is shown at; 1 on a plain room) */
+let q = 1;
+const tag = (f, x, y, w, h) => { f(INK, x - q, y - q, w + 2 * q, h + 2 * q); f(brass, x, y, w, h); f(brassLt, x, y, w, q < 1 ? 2 * q : 1); if (q < 1) f('#fff4c8', x, y, q, q); };
+/* the sketch: on a fine room a pencil line two fine pixels wide through each drawn pixel, joined to its neighbours */
+const sketch = (f, name, x, y, ink) => { const rows = R.SKETCHES[name] || R.SKETCHES.lines, on = (i, j) => rows[j] && rows[j][i] === 'x';
+  rows.forEach((line, j) => { for (let i = 0; i < line.length; i++) if (line[i] === 'x') { if (q >= 1) { f(ink, x + i, y + j, 1, 1); continue; }
+    const pen = Math.max(q, 2 * q), c = .5 - pen / 2; f(ink, x + i + c, y + j + c, pen, pen);
+    for (const [di, dj] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) if (on(i + di, j + dj)) for (let t = 1; t < 3; t++) f(ink, x + i + c + di * t / 3, y + j + c + dj * t / 3, pen, pen); } }); };
 /* a page pinned to the plaster: parchment with its outline, lit top-left, shaded bottom-right, a red pin */
 const page = (f, e) => { const { x, y, w, h } = e, paper = '#d8ccb0';
-  f(INK, x, y + 1, w, h - 1); f(paper, x + 1, y + 2, w - 2, h - 3); f(mix(paper, '#fff2c8', .4), x + 1, y + 2, w - 2, 1); f(mix(paper, '#fff2c8', .4), x + 1, y + 2, 1, h - 3);
+  f(INK, x, y + 1, w, h - 1); f(paper, x + q, y + 1 + q, w - 2 * q, h - 1 - 2 * q); f(mix(paper, '#fff2c8', .4), x + 1, y + 2, w - 2, 1); f(mix(paper, '#fff2c8', .4), x + 1, y + 2, 1, h - 3);
   f(mix(paper, '#1a1838', .3), x + 1, y + h - 2, w - 2, 1); f(mix(paper, '#1a1838', .3), x + w - 2, y + 2, 1, h - 3);
   if (e.more) tag(f, x + 3, y + 5, 5, 3); else sketch(f, e.sketch, x + 2, y + 3, '#5a4630');
-  f('#7a1a16', x + 5, y, 2, 2); f('#e05a4a', x + 5, y, 1, 1); };
+  f('#7a1a16', x + 5, y, 2, 2); f('#e05a4a', x + 5, y, 1, 1); if (q < 1) f('#ffb0a0', x + 5 + q, y + q, q, q); };
 /* a goal already done: a faded slip with two lines of writing and a tick, held by a dull pin */
 const slip = (f, e, i) => { const { x, y, w, h } = e, paper = mix('#d8ccb0', '#6e5a44', .3 + .1 * i);
-  f(mix(INK, '#6e5236', .3), x, y, w, h); f(paper, x + 1, y + 1, w - 2, h - 2); f(mix(paper, '#fff2c8', .25), x + 1, y + 1, w - 2, 1);
-  f(mix(paper, '#3a2a1a', .35), x + 2, y + 4, w - 4, 1); f(mix(paper, '#3a2a1a', .35), x + 2, y + 6, w - 6, 1);
+  f(mix(INK, '#6e5236', .3), x, y, w, h); f(paper, x + q, y + q, w - 2 * q, h - 2 * q); f(mix(paper, '#fff2c8', .25), x + 1, y + 1, w - 2, 1);
+  f(mix(paper, '#3a2a1a', .35), x + 2, y + 4, w - 4, q); f(mix(paper, '#3a2a1a', .35), x + 2, y + 6, w - 6, q); if (q < 1) { f(mix(paper, '#3a2a1a', .25), x + 2, y + 5, w - 7, q); f(mix(paper, '#3a2a1a', .25), x + 2, y + 7, w - 8, q); } /* the writing in fine lines */
   if (e.more) tag(f, x + 3, y + 8, 5, 3); else { const t = mix(paper, '#3a6a3a', .5); f(t, x + 3, y + 9, 1, 1); f(t, x + 4, y + 10, 1, 1); f(t, x + 5, y + 9, 1, 1); f(t, x + 6, y + 8, 1, 1); }
   f(mix('#8a6a2a', '#6e5236', .3), x + 5, y + 1, 1, 1); };
 /* the boots: an ankle-high pair at their real size beside the six-foot hero (about 30 cm long; 1 room px is about 3 cm),
@@ -57686,25 +57903,31 @@ const slip = (f, e, i) => { const { x, y, w, h } = e, paper = mix('#d8ccb0', '#6
 const BOOT = ['oooooo     ', 'occcco     ', 'oLbbdo     ', 'oLbbdo     ', 'oLbbdo     ', 'oLbbdo     ', 'oLbbbdooo  ', 'oLbbbbbbdo ', 'oLbbbbbbbdo', 'osssssssss ', 'oooooooooo '];
 const LEATHER = ['#8e5634', '#86502f', '#7c4a2c', '#734628', '#6a4226'];
 const boot = (f, X, Y, wear) => { const b = LEATHER[wear], col = { o: '#2a140a', c: mix(b, '#fff2c8', .38), L: mix(b, '#fff2c8', .26), b, d: mix(b, '#1a1838', .38), s: '#22140e' };
-  BOOT.forEach((line, j) => { for (let i = 0; i < line.length; i++) { const k = line[i]; if (col[k]) f(col[k], X + i, Y + j, 1, 1); } });
-  f(col.o, X + 10, Y + 9, 1, 1); /* the toe's outline closes round the sole */
+  const cell = (i, j) => (BOOT[j] && BOOT[j][i]) || ' ', inside = (i, j) => !' o'.includes(cell(i, j));
+  BOOT.forEach((line, j) => { for (let i = 0; i < line.length; i++) { const k = line[i]; if (!col[k]) continue;
+    if (k !== 'o' || q >= 1) { f(col[k], X + i, Y + j, 1, 1); continue; }
+    /* on a fine room the outline is the one fine pixel next to the leather, not a whole room pixel */
+    if (inside(i + 1, j)) f(col.o, X + i + 1 - q, Y + j, q, 1); if (inside(i - 1, j)) f(col.o, X + i, Y + j, q, 1); if (inside(i, j + 1)) f(col.o, X + i, Y + j + 1 - q, 1, q); if (inside(i, j - 1)) f(col.o, X + i, Y + j, 1, q);
+    if (inside(i + 1, j + 1)) f(col.o, X + i + 1 - q, Y + j + 1 - q, q, q); if (inside(i - 1, j + 1)) f(col.o, X + i, Y + j + 1 - q, q, q); if (inside(i + 1, j - 1)) f(col.o, X + i + 1 - q, Y + j, q, q); if (inside(i - 1, j - 1)) f(col.o, X + i, Y + j, q, q); } });
+  if (q >= 1) f(col.o, X + 10, Y + 9, 1, 1); else f(col.o, X + 10, Y + 9, q, 1); /* the toe's outline closes round the sole */
+  if (q < 1) { f(mix(b, '#fff2c8', .5), X + 1, Y + 2, q, 7); f(mix(b, '#1a1838', .5), X + 4 + q, Y + 1.5, q, 5); for (let t = 0; t < 3; t++) f('#e8d8b0', X + 2 + t * .67, Y + 2.5 + t, 2 * q, q); } /* a fine lit edge, the shaft's back seam and the lacing */
   const mud = '#6a5638', pale = mix(b, '#e8d8b8', .5);
   if (wear === 0) { f('#f4dcb0', X + 7, Y + 7, 1, 1); f('#f4dcb0', X + 2, Y + 3, 1, 1); f('#e8d8b0', X + 3, Y + 6, 2, 1); } /* new: a shine on the toe and the shaft, a pale lace */
   else { f(pale, X + 8, Y + 8, 1, 1); f(mix(b, '#e8d8b0', .3), X + 3, Y + 6, 2, 1); } /* a scuff on the toe, the lace gone grey */
   if (wear >= 2) { f(col.d, X + 2, Y + 4, 2, 1); f(mud, X + 1, Y + 9, 5, 1); f(mud, X + 7, Y + 9, 2, 1); } /* a crease across the ankle, mud along the sole */
   if (wear >= 3) { f('#5e5246', X + 2, Y + 2, 2, 2); f('#8a7c6a', X + 2, Y + 2, 2, 1); f('#e8d8b0', X + 4, Y + 2, 1, 1); f('#e8d8b0', X + 4, Y + 3, 1, 1); } /* a patch, stitched */
   if (wear >= 4) { f('#120a08', X + 9, Y + 8, 1, 1); f(mud, X + 2, Y + 8, 3, 1); f(mud, X + 1, Y + 9, 9, 1); f('#120a08', X + 9, Y + 10, 2, 1); } /* worn through at the toe, the sole coming away */ };
-Q.hearthKeepDraw = async (x, P, list, load) => { const { f } = P, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots'].includes(e.row)); if (!mine.length) return;
+Q.hearthKeepDraw = async (x, P, list, load) => { q = P.q || 1; const { f } = P, K = P.K || 1, mine = list.filter(e => ['tools', 'pages', 'slips', 'boots'].includes(e.row)); if (!mine.length) return;
   /* the rail over the window and a peg for each tool */
   const tools = mine.filter(e => e.row === 'tools');
   const r = R.SLOTS.tools.rail;
-  if (tools.length) { f(INK, r.x, r.y, r.w, r.h); f('#3e2818', r.x + 1, r.y + 1, r.w - 2, r.h - 2); f('#8a6040', r.x + 1, r.y + 1, r.w - 2, 1); }
+  if (tools.length) { f(INK, r.x, r.y, r.w, r.h); f('#3e2818', r.x + q, r.y + q, r.w - 2 * q, r.h - 2 * q); f('#8a6040', r.x + q, r.y + q, r.w - 2 * q, 1); if (q < 1) f('#b08860', r.x + q, r.y + q, r.w - 2 * q, q); }
   for (const e of tools) { if (e.more) { f(INK, e.x + 7, r.y + r.h - 1, 2, 2); tag(f, e.x + 4, e.y + 6, 8, 5); continue; }
-    const im = imgs[e.id] || (imgs[e.id] = await load(A.itemUrl ? A.itemUrl(e.id) : null)); if (!im) continue;
+    const ik = e.id + '@' + K, im = imgs[ik] || (imgs[ik] = await load(Q.hearthItemUrl ? Q.hearthItemUrl(e.id, K) : A.itemUrl ? A.itemUrl(e.id) : null)); if (!im) continue; imgs[e.id] = im; /* at the room's detail */
     /* a brass-capped peg over the top of the tool's own drawing, and a short cord down to it */
-    const t = topOf(im), px = e.x + (t ? t.x : 7); f(INK, px - 1, r.y + r.h - 1, 2, 2); f('#c8a050', px - 1, r.y + r.h - 1, 1, 1);
-    if (t && t.y > 0) f('#4a3420', px, r.y + r.h + 1, 1, e.y + t.y - (r.y + r.h + 1));
-    x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 16, 16, e.x, e.y, 16, 16); }
+    const t = topOf(im), px = e.x + (t ? t.x : 7); f(INK, px - 1, r.y + r.h - 1, 2, 2); f('#c8a050', px - 1, r.y + r.h - 1, 1, 1); if (q < 1) f('#fff0b0', px - 1 + q, r.y + r.h - 1 + q, q, q);
+    if (t && t.y > 0) f('#4a3420', px, r.y + r.h + 1, q < 1 ? 2 * q : 1, e.y + t.y - (r.y + r.h + 1));
+    x.imageSmoothingEnabled = false; x.drawImage(im, e.x, e.y, 16, 16); }
   for (const e of mine.filter(e => e.row === 'pages')) page(f, e);
   mine.filter(e => e.row === 'slips').forEach((e, i) => slip(f, e, i));
   /* the pair side by side, the far one a step behind, on a soft shadow */
@@ -57712,13 +57935,18 @@ Q.hearthKeepDraw = async (x, P, list, load) => { const { f } = P, mine = list.fi
 
 /* ---------- the glint on a swapped tool, on the hearth's light layer (js/hearth.js lights(), js/pokes.js) ---------- */
 const glintCv = document.createElement('canvas'); glintCv.width = glintCv.height = 16;
+/* the light layer may be at the room's detail (js/hearth.js lights()): the sweep is drawn on the same fine grid */
 const glint = (x, moving) => { if (!moving) return; const now = performance.now() / 1000;
-  for (const [fam, at] of Object.entries(rack.at)) { const u = R.glintAt(now - at, calm()); if (u < 0) { if (now - at > R.T.swap.delay + R.T.swap.glint) delete rack.at[fam]; continue; }
+  for (const [fam, at] of Object.entries(rack.at)) {
+    /* the light waits for the room drawn with the new tool (a fine room can take a moment to draw): until then its clock holds at the start */
+    const want = rack.seen && rack.seen[fam]; if (want && Q.hearthRoomKey && !Q.hearthRoomKey().includes('=' + want)) { rack.at[fam] = now; continue; }
+    const u = R.glintAt(now - at, calm()); if (u < 0) { if (now - at > R.T.swap.delay + R.T.swap.glint) delete rack.at[fam]; continue; }
     const id = rack.seen && rack.seen[fam], im = id && imgs[id], slotI = (D.TOOLS || []).findIndex(t => t[0] === fam), e = slotI >= 0 && R.SLOTS.tools.slots[Math.min(slotI, R.SLOTS.tools.slots.length - 1)]; if (!im || !e) continue;
     /* the light sweeps across the tool's own pixels, top-left to bottom-right */
-    const g = glintCv.getContext('2d'); g.clearRect(0, 0, 16, 16); g.globalCompositeOperation = 'source-over'; g.drawImage(im, 0, 0, 16, 16, 0, 0, 16, 16); g.globalCompositeOperation = 'source-atop';
-    const p = -6 + u * 38; for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const d = Math.abs(i + j - p); if (d < 2.5) { g.fillStyle = `rgba(255,246,214,${(.85 * (1 - d / 2.5)).toFixed(2)})`; g.fillRect(i, j, 1, 1); } }
-    x.drawImage(glintCv, e[0], e[1]); } };
+    const G = Math.max(1, Math.round(x.getTransform ? x.getTransform().a : 1)), n = 16 * G; if (glintCv.width !== n) glintCv.width = glintCv.height = n;
+    const g = glintCv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, n, n); g.globalCompositeOperation = 'source-over'; g.drawImage(im, 0, 0, n, n); g.globalCompositeOperation = 'source-atop';
+    const p = (-6 + u * 38) * G; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = Math.abs(i + j - p); if (d < 2.5 * G) { g.fillStyle = `rgba(255,246,214,${(.85 * (1 - d / (2.5 * G))).toFixed(2)})`; g.fillRect(i, j, 1, 1); } }
+    x.drawImage(glintCv, e[0], e[1], 16, 16); } };
 const fx = Q.hearthPokeFx; if (fx) { const over0 = fx.over; fx.over = (x, t, dark, moving) => { if (over0) over0(x, t, dark, moving); try { glint(x, moving); } catch (e) { /* cosmetic */ } }; }
 /* for tests: what the room remembers now */
 Q.rememberLive = () => ({ tools: toolsNow().map(t => t.id), pages: pagesNow().map(p => p.topic + '|' + p.key), slips: slipsNow().map(s => s.id), wear: R.bootWear(reachedNow(), (D.TOWNS || []).length), glinting: Object.keys(rack.at) });

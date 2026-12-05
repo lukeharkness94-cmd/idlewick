@@ -79,12 +79,18 @@ Q.hearthPokeFx = {
      as painted) */
   under: (x, t, dark) => { const h = clockNow(); if (h == null) return;
     const face = `rgb(${dimOf(dark, hexRgb('#e8e0cc')).join(',')})`, ink = '#120a08', hands = P.clockHands(h);
-    x.fillStyle = face; x.fillRect(98, 90, 6, 6); x.fillStyle = ink; x.fillRect(100, 92, 1, 1);
+    x.fillStyle = face; x.fillRect(98, 90, 6, 6);
+    /* on the fine light layer (js/hearth.js: the room's own detail, owner 5 Dec 2026) the hands are fine strokes from the
+       pivot, one fine pixel wide; on a plain one the drawn pixels as before */
+    const K = Math.round(x.getTransform ? x.getTransform().a : 1) || 1;
+    if (K > 1) { const q = 1 / K, hand = (a, len, col) => { x.fillStyle = col; for (let i = 0; i <= len * K; i++) x.fillRect(Math.round((101 + Math.sin(a) * i / K) * K) / K - q / 2, Math.round((93 - Math.cos(a) * i / K) * K) / K - q / 2, q, q); };
+      const hr = ((h % 12) + 12) % 12; hand(hr / 12 * 6.2832, 1.8, `rgb(${dimOf(dark, hexRgb('#6a3a20')).join(',')})`); hand((hr % 1) * 6.2832, 2.7, ink); x.fillStyle = ink; x.fillRect(101 - q, 93 - q, 2 * q, 2 * q); return; }
+    x.fillStyle = ink; x.fillRect(100, 92, 1, 1);
     for (const [a, b] of hands.minute) x.fillRect(98 + a, 90 + b, 1, 1);
     x.fillStyle = `rgb(${dimOf(dark, hexRgb('#6a3a20')).join(',')})`; for (const [a, b] of hands.hour) x.fillRect(98 + a, 90 + b, 1, 1); },
   /* over the light: sparks off the stoked logs, and the room's light shifting with the candle */
-  over: (x, t, dark, moving) => { const F = R().fire, s = sec() - H.stokeAt;
-    if (moving && s < T.fire.sparks) for (const sp of P.sparks(s, H.sparkSeed)) { x.fillStyle = `rgba(255,${190 - Math.round((1 - sp.a) * 80)},80,${sp.a})`; x.fillRect(F.x + F.w / 2 + sp.x, F.y + F.h - 14 + sp.y, 1, 1); }
+  over: (x, t, dark, moving) => { const F = R().fire, s = sec() - H.stokeAt, sz = (Math.round(x.getTransform ? x.getTransform().a : 1) || 1) > 1 ? .67 : 1; /* sparks a little finer than a room pixel on the fine layer */
+    if (moving && s < T.fire.sparks) for (const sp of P.sparks(s, H.sparkSeed)) { x.fillStyle = `rgba(255,${190 - Math.round((1 - sp.a) * 80)},80,${sp.a})`; x.fillRect(F.x + F.w / 2 + sp.x, F.y + F.h - 14 + sp.y, sz, sz); }
     /* the room's light shifts a touch with the candle: warmer turned up, a little dimmer turned down */
     const L = lampNow(); if (Math.abs(L - 1) < .01) return;
     if (L > 1) { x.fillStyle = `rgba(255,190,110,${(.06 * Math.min(1, (L - 1) / .7)).toFixed(3)})`; x.fillRect(0, -40, 320, 280); }
