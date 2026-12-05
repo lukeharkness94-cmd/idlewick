@@ -216,8 +216,9 @@ DQ.checkAch = () => {
       try { window.dqNative && window.dqNative.achievement(a.id); } catch (e) {}
     }
   }
-  if (fresh.length === 1) { const a = fresh[0]; DQ.notify({ kind: 'ach', key: 'ach:' + a.id, icon: a.ic, col: '#f3d58a', title: `Achievement: ${a.name}`, text: `${a.desc} +${fmt(a.coins)} coins.`, sound: DQ.sim.settling ? false : 'ach', ttl: 8000 }); }
-  else if (fresh.length > 1) DQ.notify({ kind: 'ach', key: 'ach:multi', icon: 'trophy', col: '#f3d58a', title: `${fresh.length} achievements earned`, text: fresh.slice(0, 3).map(a => a.name).join(', ') + (fresh.length > 3 ? ` +${fresh.length - 3} more` : '') + `. +${fmt(fresh.reduce((t, a) => t + a.coins, 0))} coins.`, action: { label: 'View achievements', fn: () => DQ.go('achievements') }, sound: DQ.sim.settling ? false : 'ach', ttl: 9000 });
+  /* no activity digest (owner, 4 Dec 2026): each achievement rises as its own note under the live-notes limits
+     (one on screen, three a burst, the rest straight to the bell); only the first chimes */
+  fresh.forEach((a, i) => DQ.notify({ kind: 'ach', key: 'ach:' + a.id, icon: a.ic, col: '#f3d58a', title: `Achievement: ${a.name}`, text: `${a.desc} +${fmt(a.coins)} coins.`, action: { label: 'View achievements', fn: () => DQ.go('achievements') }, sound: DQ.sim.settling || i ? false : 'ach', ttl: 8000 }));
   if (fresh.length) DQ.emit('ach');
   DQ.achDirty = false;
 };
@@ -1103,7 +1104,13 @@ DQ.simulate = (ms, real = ms, { report = false, bands = [{ real, worked: ms }], 
     sim.stopped = !DQ.act;
   } finally { sim.on = false; }
   /* achievements earned by time away are noted without a chime: a simulation plays nothing */
-  if (!DQ.forecasting) { sim.settling = true; try { DQ.checkAch(); } finally { sim.settling = false; } }
+  /* their coins are paid now, after the simulation, so they are added to the report here: Welcome back's coin total is
+     what the purse really gained while away */
+  if (!DQ.forecasting) {
+    const before = S().coins;
+    sim.settling = true; try { DQ.checkAch(); } finally { sim.settling = false; }
+    sim.achCoins = Math.max(0, S().coins - before); sim.coins += sim.achCoins;
+  }
   const summaries = new Map();
   for (const note of sim.notes.filter(n => ['level', 'adv', 'unlock', 'boss'].includes(n.kind))) {
     let n = { ...note };

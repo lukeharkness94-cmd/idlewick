@@ -1092,6 +1092,8 @@ test('T3 ignoring an event is harmless; a raid damages buildings, never destroys
 });
 test('T9 time away rolls world events at the play rate: none under 30 minutes, about one per 45, capped at three, never in forecasts',()=>{
   const {q}=world();const S=q.S,MIN=60000;const wait=()=>(S.inbox||[]).filter(e=>e.type==='world');
+  S.playtime=60000;q.worldReset();S.inbox=[];q.makeAwayEvents({},8*60*MIN);assert.equal(S.inbox.length,0,'a hero with under 15 minutes of play comes back to no events');
+  S.playtime=20*MIN;
   q.makeAwayEvents({},14*MIN);assert.equal(wait().length,0,'a short absence brings nothing');
   q.worldReset();S.inbox=[];q.worldAway(29*MIN);assert.equal(wait().length,0,'nor does 29 minutes');
   let n=0;for(let i=0;i<300;i++){q.worldReset();S.inbox=[];n+=q.worldAway(45*MIN);}assert.ok(n/300>.38&&n/300<.62,'about one in two 45-minute absences ('+n+'/300)');

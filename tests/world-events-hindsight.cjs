@@ -89,7 +89,7 @@ const KEY = 'dashboard-quest-save-v2';
     assert.equal(idle.n, 2, 'it joined the waiting list'); assert.equal(idle.how, 'idle'); assert.ok(idle.bell, 'with a bell line');
 
     /* (5) time away: up to three waiting world events, counted on Welcome Back */
-    await p.evaluate(k => { const S = DQ.S; S.inbox = []; S.settings.storyScenes = false; DQ.save(); localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), lastSeen: Date.now() - 9 * 3600000 })); }, KEY);
+    await p.evaluate(k => { const S = DQ.S; S.inbox = []; S.settings.storyScenes = false; S.playtime = Math.max(S.playtime || 0, 20 * 60000); /* events roll for time away only after 15 minutes of real play (5 Dec 2026) */ DQ.save(); localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), lastSeen: Date.now() - 9 * 3600000 })); }, KEY);
     await p.reload(); /* Prepared work now simulates the full absence, including on a new hero. */ await p.locator('#t-cont').click({ timeout:180000 });
     await p.locator('.wb-digest').waitFor({ timeout: 180000 });
     const away = await p.evaluate(() => ({ world: DQ.S.inbox.filter(e => e.type === 'world').map(e => e.how), all: DQ.S.inbox.length }));

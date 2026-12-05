@@ -51,12 +51,12 @@ if (DQ.depthCycle) { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) 
 /* the level that opens each is announced like any unlock */
 const unl = (sk, text) => { if (!D.UNL || !D.SK[sk]) return; ((D.UNL[sk] = D.UNL[sk] || {})[D.LEGEND7.lvl] = D.UNL[sk][D.LEGEND7.lvl] || []).push(text); };
 const PER = { study: 'study', session: 'session or capture try', win: 'win', lap: 'lap' };
-for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find for old fighters: every win is a 1 in 2,000 chance once Defence and Health are both 80' : `A legendary find: every ${PER[x.per]} is a 1 in 2,000 chance`);
+for (const x of D.LEGENDS7) for (const sk of x.skills) unl(sk, x.key === 'veteran' ? 'A legendary find for old fighters: every win is a 0.05% chance once Defence and Health are both 80' : `A legendary find: every ${PER[x.per]} is a 0.05% chance`);
 /* the count you can see: a chip on the skill's page, and the old fighter's on the board sheet */
 const pic = id => `<span class="activity-item-art dp-ipic" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
 UI.legend7Chip = key => { const x = BY[key]; if (!x || !S() || !open(x)) return ''; const got = DQ.legend7Found(key), n = DQ.legend7Count(key), P = D.LEGEND7.pity, word = x.per === 'win' ? (key === 'veteran' ? 'wins' : `${D.SK[key].name} wins`) : x.per === 'study' ? 'studies' : x.per === 'lap' ? 'laps' : 'sessions';
   return got ? `<span class="dp-chip dp-leg got l7" data-dpk="legend7" data-tip="text:${esc(x.name)}, found">${pic(x.id)}<b>${key === 'veteran' ? 'Old fighter’s legend' : 'Legend'} found</b></span>`
-    : `<span class="dp-chip dp-leg on l7" data-dpk="legend7" data-tip="text:${esc(`A legendary find hides in ${key === 'veteran' ? 'every fight you win' : 'this skill'}. Each ${PER[x.per]} is a 1 in 2,000 chance, and it is yours by ${fmt(P)} ${word} at the latest.`)}">${DQ.ico ? DQ.ico('star') : ''}<b>${key === 'veteran' ? 'Old fighter’s legend' : 'Legend'} ${fmt(n)} / ${fmt(P)} ${esc(word)}</b></span>`; };
+    : `<span class="dp-chip dp-leg on l7" data-dpk="legend7" data-tip="text:${esc(`A legendary find hides in ${key === 'veteran' ? 'every fight you win' : 'this skill'}. Each ${PER[x.per]} is a 0.05% chance, and it is yours by ${fmt(P)} ${word} at the latest.`)}">${DQ.ico ? DQ.ico('star') : ''}<b>${key === 'veteran' ? 'Old fighter’s legend' : 'Legend'} ${fmt(n)} / ${fmt(P)} ${esc(word)}</b></span>`; };
 if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { const h = b0(sk, key, o); if (o.part === 'choices' || !BY[sk]) return h;
   const chips = UI.legend7Chip(sk) + (sk === 'melee' || sk === 'ranged' || sk === 'magic' ? UI.legend7Chip('veteran') : ''); if (!chips) return h;
   const at = h.indexOf('<div class="dp-row">'); if (at >= 0) return h.slice(0, at + 20) + chips + h.slice(at + 20);

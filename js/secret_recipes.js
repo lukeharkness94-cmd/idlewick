@@ -39,7 +39,10 @@ const book = () => { const st = S(); if (!st.recipes || typeof st.recipes !== 'o
 DQ.recipeKnown = id => !!book().known[id];
 DQ.recipeHeard = id => !!book().heard[id] || DQ.recipeKnown(id);
 /* is this ordinary recipe row usable or visible? (ordinary recipes: always) */
-DQ.recipeShown = r => !r.secret || DQ.recipeHeard(r.secret);
+/* a recipe whose input nothing gives any more (a retired item, e.g. the old grounds' raw game) is listed only for a hero
+   who has held that input, so no new hero is told to "Find" something that cannot be found */
+const retiredMissing = r => Object.keys(r.in || {}).some(k => D.ITEMS[k] && D.ITEMS[k].retired && !DQ.have(k) && !((DQ.S.seen || {}).items || {})[k]);
+DQ.recipeShown = r => (!r.secret || DQ.recipeHeard(r.secret)) && !retiredMissing(r);
 DQ.recipeUsable = r => !r.secret || DQ.recipeKnown(r.secret);
 DQ.hearRecipe = id => { const r = D.SECRET[id]; if (!r || DQ.recipeHeard(id) || DQ.forecasting) return false; book().heard[id] = Date.now();
   if (!(DQ.sim && DQ.sim.on)) DQ.notify({ kind: 'info', key: 'rumour:' + id, icon: 'book', col: '#b8a8f0', title: 'A rumour', text: r.rumour, sound: false, ttl: 8000 });

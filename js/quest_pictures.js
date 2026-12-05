@@ -32,6 +32,7 @@ Q.objectivePicture = o => { const k = o.key, ev = o.ev; let p = null;
   else if (ev === 'visit') p = icon('flag'); else if (ev === 'sail') p = emblem('sailing') || icon('sailing'); else if (ev === 'survey') p = icon('map');
   else if (ev === 'train') p = mon(String(k).replace(/^bond_/, '')) || emblem('beastmastery'); else if (ev === 'study') p = icon('research');
   else if (ev === 'restored') p = icon('house'); else if (ev === 'host') p = (Q.questMeal && item(Q.questMeal(o))) || icon('house');
+  else if (ev === 'openingwork') p = (A.decorUrl && { url: A.decorUrl('footstool'), w: 16, h: 16 }) || item('log_normal');
   else if (ev === 'guildheal') p = item('bread'); else if (ev === 'guildproof') p = icon('star'); else if (ev === 'pet') p = icon('egg');
   else p = anyItem(k);
   return p || (SKILL_OF[ev] && (emblem(SKILL_OF[ev]) || icon(SKILL_OF[ev]))) || null; };

@@ -49,7 +49,7 @@ const held = k => k === 'coins' ? S().coins : Q.have(k);
 Q.buildShort = cost => Object.entries(cost || {}).filter(([k, n]) => n > 0 && held(k) < n).map(([k, n]) => ({ id: k, need: n - held(k) }));
 /* one plain sentence: "You need 12 more oak logs and 300 more coins." */
 /* "6 more bronze bars": countable things take their plural, stuff (ore, flax, timber, cloth) does not */
-const many = (n, name) => n > 1 && Q.plural && !/(ore|flax|wool|down|timber|cloth|leather|hide|sand|clay|coal|dust|resin|sap|thatch|straw|glass|stone|silk|tallow|wax|oil|ivory|bone|fur)$/.test(name) ? Q.plural(name) : name;
+const many = (n, name) => Q.countName ? Q.countName(n, name) : name;
 Q.buildReason = cost => { const s = Q.buildShort(cost); if (!s.length) return '';
   const part = x => x.id === 'coins' ? `${fmt(x.need)} more coins` : `${fmt(x.need)} more ${many(x.need, (D.ITEMS[x.id] ? D.ITEMS[x.id].name : x.id).toLowerCase())}`;
   const list = s.map(part); return `You need ${list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]}.`; };

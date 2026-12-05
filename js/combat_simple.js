@@ -99,7 +99,7 @@
   };
   const abilPanel = () => {
     const on = S().abilities || [], slots = DQ.abilSlots ? DQ.abilSlots() : 0, ready = D.ABIL.filter(a => DQ.abilUnlocked(a)), spare = ready.filter(a => !on.includes(a.id));
-    const next = D.ABIL.filter(a => !a.trial && !DQ.abilUnlocked(a)).sort((x, y) => (x.lvl - DQ.lvl(x.skill)) - (y.lvl - DQ.lvl(y.skill)))[0];
+    const wst = DQ.weaponStyle(), next = D.ABIL.filter(a => !a.trial && !DQ.abilUnlocked(a) && (!a.style || a.style === wst)).sort((x, y) => (x.lvl - DQ.lvl(x.skill)) - (y.lvl - DQ.lvl(y.skill)))[0];
     /* a slotted ability says when it acts (4 Dec 2026): "Every 4th attack", "Boss specials" */
     const why = a => DQ.ability(a.id) ? (a.text.includes(': ') ? a.text.split(': ')[0] : 'In use') : a.needShield && !S().equip.shield ? 'Needs a shield' : a.style ? `${DQ.cap(a.style)} only` : 'Idle';
     const slotHtml = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]);

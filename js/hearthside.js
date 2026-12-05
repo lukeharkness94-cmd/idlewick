@@ -136,6 +136,6 @@ U.V.activity = () => activity0() + `<section class="home-activity-details" aria-
 const render0=U.render;
 U.render=(...args)=>{const result=render0(...args);if(U.view==='quests'){
  const button=document.querySelector('.quest-actions [data-do="questcontinue"]'),q=button&&D.QM[button.dataset.a];
- if(button&&q){const o=Q.unfinishedObjective(q)||q.obj[0];button.classList.remove('route-icon');button.classList.add('hs-continue');button.innerHTML=U.objectiveIcon(q,o)+'<span>Continue: '+esc(o.label)+'</span>';}
+ if(button&&q&&!button.classList.contains('quest-go-words')){const o=Q.unfinishedObjective(q)||q.obj[0];button.classList.remove('route-icon');button.classList.add('hs-continue');button.innerHTML=U.objectiveIcon(q,o)+'<span>Continue: '+esc(o.label)+'</span>';}
 }return result;};
 })();
