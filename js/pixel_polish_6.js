@@ -2,7 +2,1244 @@
    Reserved and loaded already (index.html; scripts/package-game.py inlines it; tests/art-pixel.cjs and
    tests/creature-polish.cjs load it) so batches running in parallel never edit the same file: draw here with the
    polished kit (A.POLISH, js/pixel_polish.js), following the exemplars in js/pixel_polish_0.js, and register each
-   subject with A.POLISH.own(id, front, side, o). */
+   subject with A.POLISH.own(id, front, side, o).
+
+   The 29 other mythical beasts of Beastmastery (D.MYTHS; the griffin is the exemplar), the ember drake and the cloud
+   wyvern with their two tower floors, and the companions of fable. Each is a creature of fable with its own anatomy and
+   a signature from its lore (js/hunt_tiers_data.js, js/data2.js, js/beastmastery_data.js), so no two read alike: the
+   thimblefox's thimble, the bellhare's bell and belladonna, the candletoad's candle and glowing throat, the tideglass
+   skitter's sea-glass shell, the hearth hare's warm glow, the cockatrice's serpent tail, the prism kite's rainbow
+   streamers, the wisp's lantern, the chimehorn's chimes, the glassback's black glass, the kelpie's weed mane, the moon
+   hare's moonlight pouch, the selkie's comb and pearl, the hippogriff's eagle front on a horse, the mirelight stag's
+   green antlers, the salamander's coal and cracks, the nimbus grazer's cloud fleece, the kirin's scales and coral
+   antlers, the basilisk hatchling's eggshell cap and crown, the firebird's flame tail, the unicorn's mud and scowl, the
+   phoenix chick's flame tuft, the sphinx cub's headdress, the thunderbird's lightning, the star stag's starry coat,
+   the kraken calf's tentacles, the sun phoenix's halo, the celestial unicorn's gold horn and following stars, the
+   eclipse roc's gold ring; the dragons by build (a four-legged drake, a two-legged wyvern on its wing-arms, a chubby
+   wyrmling); and the companions by kind: an acorn-capped dryad, a pebble golem, a shadow cat, an inkling with its nib,
+   a custard slime, a bramble imp with the Boar King's tusks, a sea sprite under a captain's hat, a chimera cub, a briar
+   fae, a dusk sylph with a page and a honeycomb golem with its bee.
+
+   Every view is on the 64 x 64 design source (feet on rows 58-59), the front facing us and the side a true profile
+   facing right with one eye, far limbs in shadow. Hoverers are own(..., { flies: true }); the drake, the wyvern, the
+   kraken calf and the eclipse roc keep their 64 x 64 views (A.BIG_VIEWS) as do the two floors. Tower floors
+   (tw_emberfall_1, tw_skyreach_1) are the drake and the wyvern in their tower's livery, from the same drawing with the
+   floor's palette (views written as pal => s => ...). Original pixel art drawn in code; texture from A.POLISH.hash,
+   never Math.random. */
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, K = A && A.POLISH; if (!K) return;
+const { mats, fe, eye, stroke, soft, fur, bars, scallops, tube, relight, contact, grain, paint, swap, hash, wing } = K;
+const mix = (a, b, t) => A.mix(a, b, t);
+/* settled on the ground line (as js/pixel_polish_1.js): feet that stop a little above design row 61 are set down onto
+   it, so the stage, the hunting and capture scenes and the pens stand every beast on the hero's ground line */
+const settle = f => s => { f(s); const W = s.W, H = s.H; let low = -1; for (let i = 0; i < s.m.length; i++) if (s.m[i] != null && s.m[i] >= 0) low = Math.max(low, Math.floor(i / W));
+  const dn = Math.ceil(62 * s.K) - 1 - low; if (!(dn > 0) || low < 0) return;
+  for (let Y = H - 1; Y >= 0; Y--) for (let X = 0; X < W; X++) { const i = Y * W + X, j = (Y - dn) * W + X; s.m[i] = Y - dn >= 0 ? s.m[j] : null; s.l[i] = Y - dn >= 0 ? s.l[j] : 2; }
+  const fx = new Map(); for (const [i, c] of s.fixed) { if (Math.floor(i / W) + dn < H) fx.set(i + dn * W, c); } s.fixed = fx; };
+const OWNED = [];
+const own = (id, front, side, o = {}) => { K.own(id, o.flies ? front : settle(front), o.flies ? side : settle(side), o); OWNED.push(id);
+  /* the 64 x 64 views are finished here already (pixel_big_beasts.js would fine-finish an old floor again) */
+  if (o.big) for (const v of ['front', 'side']) if (A.BIG_VIEWS[v][id]) A.BIG_VIEWS[v][id].fin = true; };
+
+/* ---------- small parts ---------- */
+const INK = '#1e1418', NOSE = '#1a1214', LINE = '#2a1a14', CLAW = '#e8dcc0', WHITE = '#ffffff';
+/* a glowing mark: a coloured oval with a hot core (lights, glowing eyes, embers) */
+const glow = (s, cx, cy, c, rx = .9, ry = 1.1) => { fe(s, cx, cy, rx, ry, c); fe(s, cx - rx * .25, cy - ry * .3, Math.max(.4, rx * .45), Math.max(.4, ry * .4), mix(c, WHITE, .7)); };
+/* a four-point twinkle (stars, sparks, motes), fixed colour, drawn after the outline */
+const twinkle = (s, x, y, c, r = 1.4) => { fe(s, x, y, .5, .5, c); stroke(s, x - r, y, x + r, y, c, .25); stroke(s, x, y - r, x, y + r, c, .25); };
+const motes = (s, n, seed, c, box = [4, 4, 60, 40], c2 = WHITE) => { for (let i = 0; i < n; i++) { const x = box[0] + hash(i, seed) * (box[2] - box[0]), y = box[1] + hash(i, seed + 7) * (box[3] - box[1]);
+  if (s.get(x, y) == null || s.get(x, y) < 0) fe(s, x, y, .45, .45, i % 2 ? c : c2); } };
+/* a cloven hoof and its cleft */
+const hoof = (s, m, x, y, r) => s.ell(x, y, r * 1.05, Math.max(1.1, r * .55), m);
+const cleft = (s, x, y, r) => stroke(s, x, y - r * .4, x, y + r * .45, '#140c0c', .3);
+/* legs in profile, facing right: a straight foreleg, a hindleg with the hock back; front legs as pillars */
+const fore = (s, m, hm, x, y0, r, o = {}) => { const g = o.g || 58; tube(s, [[x, y0], [x + .6, y0 + (g - y0) * .55], [x + .3, g - 1]], r, r * (o.taper || .5), m);
+  if (hm != null) hoof(s, hm, x + .6, g - .2, r * (o.hoof || .7)); return [x + .6, g - .2, r * (o.hoof || .7)]; };
+const hind = (s, m, hm, x, y0, r, o = {}) => { const g = o.g || 58, L = g - y0, b = o.bend || 1;
+  tube(s, [[x, y0], [x + 2.2 * b, y0 + L * .34], [x - 2.4 * b, y0 + L * .62], [x - 1.6 * b, g - 1]], r * 1.25, r * (o.taper || .5), m);
+  if (hm != null) hoof(s, hm, x - 1 * b, g - .2, r * (o.hoof || .7)); return [x - 1 * b, g - .2, r * (o.hoof || .7)]; };
+const pillar = (s, m, hm, x, y0, r, o = {}) => { const g = o.g || 58; tube(s, [[x, y0], [x + (o.lean || 0) * .5, y0 + (g - y0) * .55], [x + (o.lean || 0), g - 1]], r, r * (o.taper || .55), m);
+  if (hm != null) hoof(s, hm, x + (o.lean || 0), g - .2, r * (o.hoof || .75)); return [x + (o.lean || 0), g - .2, r * (o.hoof || .75)]; };
+/* tubes given relative to a base, mirrored by d (1 right, -1 left): antlers, horns, chimes, coral */
+const branch = (s, m, bx, by, d, segs, r0 = 1.1, r1 = .5) => { for (const pts of segs) tube(s, pts.map(([x, y]) => [bx + d * x, by + y]), r0, r1, m); };
+/* a paw's toes, drawn after the outline */
+const toes = (s, x, y, n = 3, gap = 1.6, c = LINE) => { for (let i = 0; i < n; i++) { const tx = x + (i - (n - 1) / 2) * gap; stroke(s, tx, y - .6, tx, y + .6, c, .25); } };
+/* a membrane wing (dragons, wyverns): a jointed arm, finger spars fanning out and the skin between them, scalloped
+   along its trailing edge; d 1 out to the right, -1 to the left; o.fold folds it half shut */
+const batWing = (s, m, x, y, d, sc = 1, o = {}) => { const P = (u, v) => [x + d * u * sc, y - v * sc], f = o.fold ? .55 : 1;
+  const elbow = P(7, 9 * f + 3), wrist = P(15, 16 * f + 2), tips = [P(28, 20 * f + 2), P(27, 11 * f), P(22, 2 * f - 3), P(14, -5)], root = P(-1, -6);
+  const skin = [P(0, 0), elbow, wrist, tips[0], P(25, 14 * f), tips[1], P(23, 6 * f - 1), tips[2], P(18, -2), tips[3], P(8, -6), root];
+  s.poly(skin, m.skin); s.edges(m.skin); relight(s, m.skin, x + d * 8 * sc, y - 12 * sc, 16 * sc, 14 * sc, { max: 3 });
+  tube(s, [P(0, 0), elbow, wrist], 1.6 * sc, 1.1 * sc, m.arm); for (const t of tips) tube(s, [wrist, t], .8 * sc, .45 * sc, m.arm);
+  tube(s, [wrist, P(17, 18 * f + 4.5)], .9 * sc, .4 * sc, m.arm); };
+
+/* ================================ HARES OF FABLE ================================ */
+/* a sitting hare in front (ears up, a round body on big hind feet) and a crouched one in profile (the haunch, the long
+   hind foot, the ears laid up and back); o: coat, ear length (eL, smaller is longer), iris, and its signature drawn
+   in o.sig(s, m, view, head) before the outline and o.mark(s, m, view, head) after it */
+const hareMats = (s, o) => mats(s, { fur: [o.fur, { lo: .38 }], furD: mix(o.fur, '#2a1838', .3), belly: [o.belly, { lo: .3 }], ear: mix(o.fur, '#ffffff', .06), inner: o.inner || '#e0a8a8', tip: o.tip || mix(o.fur, '#2a1838', .3), tail: o.tail || '#f6f2ec', x1: o.x1 || '#c84040', x2: o.x2 || '#e8c050', x3: o.x3 || '#3a2a48', leaf: '#4a8a3a' });
+const hareF = o => s => { const m = hareMats(s, o), eL = o.eL;
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 4, 24], [32 + d * 5.4, 14], [32 + d * 5, eL]], 2.8, 2.2, m.ear); paint(s, m.ear, m.inner, 2, (x, y) => Math.abs(x - (32 + d * 5.1)) < 1.1 && y > eL + 2 && y < 21);
+    if (o.tip) paint(s, m.ear, m.tip, 1, (x, y) => y < eL + 3.4); }
+  s.ell(21.6, 57, 5.4, 2.6, m.fur); s.ell(42.4, 57, 5.4, 2.6, m.fur);
+  s.ell(32, 46, 11.4, 11.4, m.fur); s.ell(23, 50, 5, 6.6, m.fur); s.ell(41, 50, 5, 6.6, m.fur); soft(s, m.fur, 29, 38, 15, 18);
+  s.ell(32, 47.6, 6.4, 8, m.belly); relight(s, m.belly, 30, 44, 8, 9);
+  tube(s, [[29, 50], [28.6, 57.6]], 2, 1.8, m.fur); tube(s, [[35, 50], [35.4, 57.6]], 2, 1.8, m.fur); contact(s, m.fur, m.belly, 1);
+  s.ell(32, 30, 8.6, 7.6, m.fur); soft(s, m.fur, 30, 28, 10, 9, { min: 2 });
+  s.ell(29.6, 34, 3, 2.4, m.belly); s.ell(34.4, 34, 3, 2.4, m.belly);
+  fur(s, m.fur, 1, [20, 38, 44, 56], .7, 3);
+  if (o.sig) o.sig(s, m, 'front', [32, 30]);
+  s.outline();
+  eye(s, 26.6, 28.6, { rx: 1.3, ry: 1.6, iris: o.iris }); eye(s, 37.4, 28.6, { rx: 1.3, ry: 1.6, iris: o.iris });
+  fe(s, 32, 32.4, 1.4, .9, '#d08a8a'); stroke(s, 32, 33, 32, 34.4, '#5a4038', .3); stroke(s, 32, 34.4, 30.8, 35.2, '#5a4038', .3); stroke(s, 32, 34.4, 33.2, 35.2, '#5a4038', .3);
+  for (const d of [-1, 1]) { stroke(s, 32 + d * 3.4, 33.4, 32 + d * 9, 32.4, '#ece4d8', .25); stroke(s, 32 + d * 3.4, 34.4, 32 + d * 8.6, 35.4, '#ece4d8', .25); }
+  for (const x of [27.4, 29.6, 34.4, 36.6]) fe(s, x, 58.6, .4, .4, '#4a3a30');
+  if (o.mark) o.mark(s, m, 'front', [32, 30]); };
+const hareS = o => s => { const m = hareMats(s, o), lift = o.lift || 0, hx = 43, hy = 33, eT = o.eL < 6 ? 27 : 23;
+  s.ell(15, 44 - lift, 3.6, 3.6, m.tail);
+  tube(s, [[38, 46 - lift], [39, 52], [38.6, 57.6]], 1.8, 1.6, m.furD); s.ell(40, 58, 2.6, 1.4, m.furD);
+  s.ell(28, 46 - lift, 13, 10.4, m.fur); s.ell(20.6, 49, 7.4, 8, m.fur); soft(s, m.fur, 26, 38 - lift, 15, 13);
+  s.poly([[17, 54.6], [32, 56.8], [33, 59.6], [18, 59.6]], m.fur); relight(s, m.fur, 26, 40 - lift, 15, 14); contact(s, m.fur, m.furD, 1);
+  s.poly([[24, 55], [40, 50], [44, 46], [42, 54], [30, 57]], m.belly); relight(s, m.belly, 30, 48, 10, 8);
+  tube(s, [[42, 44 - lift], [43, 52], [43.6, 57.6]], 2, 1.8, m.fur); s.ell(45, 58.2, 2.8, 1.5, m.fur);
+  fur(s, m.fur, 1, [12, 36 - lift, 40, 56], .7, 3);
+  tube(s, [[hx - 4, hy - 4], [hx - 9, hy - 14], [hx - 13, hy - eT + 1]], 2.6, 2, m.furD); paint(s, m.furD, m.inner, 2, (x, y) => y > hy - eT + 4 && y < hy - 6 && x > hx - 12 && x < hx - 5);
+  tube(s, [[hx - 2, hy - 4], [hx - 5, hy - 14], [hx - 6.6, hy - eT]], 2.6, 2, m.ear); if (o.tip) paint(s, m.ear, m.tip, 1, (x, y) => y < hy - eT + 3.4);
+  s.ell(hx, hy, 7, 6.4, m.fur); s.ell(hx + 5, hy + 2.6, 4, 3.6, m.fur); soft(s, m.fur, hx - 1, hy - 2, 9, 8, { min: 2 }); s.ell(hx + 5.6, hy + 4, 2.6, 2, m.belly);
+  if (o.sig) o.sig(s, m, 'side', [hx, hy]);
+  s.outline();
+  eye(s, hx + 1.6, hy - 1.4, { rx: 1.3, ry: 1.6, iris: o.iris, look: .3 });
+  fe(s, hx + 8.6, hy + 1.6, .9, .9, '#d08a8a'); stroke(s, hx + 6, hy + 3, hx + 12, hy + 1.6, '#ece4d8', .25); stroke(s, hx + 6, hy + 3.8, hx + 11.6, hy + 4.6, '#ece4d8', .25);
+  if (o.mark) o.mark(s, m, 'side', [hx, hy]); };
+/* the bellhare: dusky lilac, a red ribbon with a brass bell under its chin, a sprig of belladonna behind one ear */
+const BELLHARE = { fur: '#8a7aa0', belly: '#d8d0e0', eL: 6, iris: '#7a3a8a', inner: '#d8a0b8',
+  sig: (s, m, v, [x, y]) => { const bx = v === 'front' ? x : x + 1, by = v === 'front' ? y + 7.4 : y + 6.6;
+    if (v === 'front') { s.poly([[x - 6.6, y + 5], [x + 6.6, y + 5], [x + 5.6, y + 6.8], [x - 5.6, y + 6.8]], m.x1); } else s.poly([[x - 5, y + 3], [x + 2.4, y + 5.4], [x + 2, y + 7], [x - 5.4, y + 5]], m.x1);
+    s.ell(bx, by + 1.6, 2.4, 2.4, m.x2); relight(s, m.x2, bx - 1, by + .6, 3, 3);
+    const lx = v === 'front' ? x + 7 : x - 7, ly = v === 'front' ? y - 6 : y - 9;
+    for (const [a, b] of [[-2, -2], [2, -3], [0, -4.6]]) s.ell(lx + a, ly + b, 1.8, 1, m.leaf); },
+  mark: (s, m, v, [x, y]) => { const bx = v === 'front' ? x : x + 1, by = (v === 'front' ? y + 7.4 : y + 6.6) + 1.6; stroke(s, bx - 1.6, by + .6, bx + 1.6, by + .6, '#7a5a1a', .3); fe(s, bx, by + 1.4, .55, .55, '#3a2a10');
+    const lx = v === 'front' ? x + 7 : x - 7, ly = v === 'front' ? y - 6 : y - 9; for (const [a, b] of [[-.6, -.6], [1, .8], [-1.6, 1]]) { fe(s, lx + a, ly + b, .95, .95, '#2a1a34'); fe(s, lx + a - .3, ly + b - .35, .35, .35, '#8a6aa8'); } } };
+/* the hearth hare: warm ginger, a cream breast that glows like a banked fire and two curls of warm air off its back */
+const HEARTH_HARE = { fur: '#d88a48', belly: '#f8dca8', eL: 5, iris: '#c86a20', tip: '#8a4a20', x1: '#ff9a3a', x2: '#ffe0a0',
+  sig: (s, m, v, [x, y]) => { if (v === 'front') paint(s, m.belly, m.belly, 4, (px, py) => Math.hypot(px - 32, py - 46) < 3.2 && hash(Math.round(px), Math.round(py)) < .7);
+    else paint(s, m.belly, m.belly, 4, (px, py) => px > 34 && hash(Math.round(px), Math.round(py)) < .5); },
+  mark: (s, m, v, [x, y]) => { const pts = v === 'front' ? [[20, 34], [44, 36]] : [[22, 30], [32, 28]];
+    for (const [a, b] of pts) { stroke(s, a, b, a - 1.2, b - 2.4, '#ffd8a0', .3); stroke(s, a - 1.2, b - 2.4, a + .2, b - 4.8, '#ffd8a0', .3); stroke(s, a + .2, b - 4.8, a - .6, b - 6.6, '#fff0d0', .3); }
+    for (const [a, b] of v === 'front' ? [[18, 50], [46, 48], [24, 42]] : [[12, 50], [38, 40]]) fe(s, a, b, .45, .45, '#ffb050'); } };
+/* the moon hare: moon-pale and long-eared, a faint glow round it, a little pouch at its breast with the crescent of
+   moonlight it carries peeking out */
+const MOON_HARE = { fur: '#e4e2f0', belly: '#ffffff', eL: 3, iris: '#5a6ab8', inner: '#e8c0d0', tip: '#b8b8d8', x1: '#b8a888', x2: '#fff4c0',
+  sig: (s, m, v, [x, y]) => { const px = v === 'front' ? 32 : 39, py = v === 'front' ? 46 : 47; s.ell(px, py, 3.6, 3.2, m.x1); relight(s, m.x1, px - 1.4, py - 1.4, 4, 4); s.ell(px, py - 2.6, 3.6, 1, m.x1, { flat: 1 }); },
+  mark: (s, m, v, [x, y]) => { const px = v === 'front' ? 32 : 39, py = v === 'front' ? 46 : 47; fe(s, px + .4, py - 3.6, 2.2, 1.6, '#fff4c0'); fe(s, px + 1.3, py - 4.1, 1.6, 1.3, '#d8d0ec');
+    glow(s, px - .9, py - 3.4, '#fff8d8', .5, .5);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + .3, r = 25 + hash(i, 3) * 4, gx = 32 + Math.cos(a) * r * .9, gy = 36 + Math.sin(a) * r * .8; if (gy < 58 && gx > 2 && gx < 62 && gy > 2) fe(s, gx, gy, .4, .4, i % 3 ? '#c8d8ff' : WHITE); } } };
+
+/* ================================ THIMBLEFOX ================================ */
+/* a fox no bigger than a teapot: russet and white, wearing a brass thimble for a hat with a button in its mouth, its
+   brush curled round in front (sitting) or streaming behind */
+const tfMats = s => mats(s, { fur: ['#d8743a', { lo: .38 }], furD: '#9a4a1e', white: ['#f6f0e4', { lo: .3 }], sock: '#3a2620', ear: '#3a2620', thim: ['#d8b048', { hi: .4, gl: .75 }], btn: '#5a8ab8' });
+const tfF = s => { const m = tfMats(s);
+  tube(s, [[40, 52], [50, 51], [56, 44], [55, 35]], 4.8, 3.8, m.fur); tube(s, [[55.6, 39], [54.4, 31]], 3.8, 2.4, m.white);
+  s.ell(32, 47, 10, 10, m.fur); soft(s, m.fur, 30, 41, 12, 13);
+  s.ell(25, 54.4, 4.6, 4.2, m.fur); s.ell(39, 54.4, 4.6, 4.2, m.fur);
+  s.poly([[27, 38], [37, 38], [34.6, 52], [29.4, 52]], m.white); relight(s, m.white, 30, 42, 7, 9);
+  tube(s, [[28.6, 47], [28.4, 57.6]], 2, 1.9, m.sock); tube(s, [[35.4, 47], [35.6, 57.6]], 2, 1.9, m.sock); s.ell(28.2, 58.2, 2.5, 1.4, m.sock); s.ell(35.8, 58.2, 2.5, 1.4, m.sock);
+  fur(s, m.fur, 1, [21, 40, 46, 58], .7, 3);
+  s.poly([[21, 30], [21, 16], [28.4, 25]], m.fur); s.poly([[43, 30], [43, 16], [35.6, 25]], m.fur); s.poly([[22.6, 27], [22.6, 19], [26.6, 25]], m.ear); s.poly([[41.4, 27], [41.4, 19], [37.4, 25]], m.ear);
+  s.ell(32, 30, 10.4, 8.2, m.fur); soft(s, m.fur, 30, 27, 11, 10, { min: 2 });
+  s.poly([[22, 31], [27, 35], [32, 40], [37, 35], [42, 31], [39, 38], [32, 42], [25, 38]], m.white); relight(s, m.white, 30, 35, 8, 6);
+  s.poly([[29, 33], [35, 33], [32, 40]], m.fur); relight(s, m.fur, 30, 27, 10, 10, { min: 2 });
+  /* the thimble, tipped back on its head */
+  s.poly([[26.6, 23.4], [37.4, 23.4], [36, 14], [34, 12.4], [30, 12.4], [28, 14]], m.thim); s.edges(m.thim); relight(s, m.thim, 29, 15, 6, 8);
+  s.ell(32, 23.6, 6.2, 1.6, m.thim, { flat: 3 });
+  s.ell(32, 41.6, 2.4, 2.2, m.btn);
+  s.outline();
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) fe(s, 29.4 + c * 1.8 + (r % 2) * .9, 15 + r * 2, .35, .35, '#8a6a20');
+  fe(s, 32, 39.4, 1.2, .85, NOSE); eye(s, 27.6, 29.6, { rx: 1.1, ry: 1.3, iris: '#e0a030' }); eye(s, 36.4, 29.6, { rx: 1.1, ry: 1.3, iris: '#e0a030' });
+  fe(s, 31.2, 41.2, .35, .35, '#e8f0ff'); fe(s, 32.8, 41.2, .35, .35, '#e8f0ff'); fe(s, 31.2, 42.4, .35, .35, '#e8f0ff'); fe(s, 32.8, 42.4, .35, .35, '#e8f0ff'); };
+const tfS = s => { const m = tfMats(s);
+  tube(s, [[18, 42], [9, 40], [4, 33]], 4.4, 5, m.fur); tube(s, [[6.4, 35.4], [2.8, 29.6]], 4, 2.8, m.white); relight(s, m.fur, 12, 34, 10, 8);
+  tube(s, [[23, 46], [22, 52], [22.6, 57.6]], 1.8, 1.4, m.sock); tube(s, [[39, 47], [40, 52], [39.4, 57.6]], 1.7, 1.4, m.sock);
+  s.ell(30, 43, 12, 6.6, m.fur); s.ell(21, 45, 6, 7, m.fur); soft(s, m.fur, 28, 39, 14, 9);
+  s.poly([[30, 48], [43, 46], [45, 40], [39, 50], [30, 50]], m.white);
+  tube(s, [[18, 48], [19, 53], [17.6, 57.6]], 2, 1.6, m.furD); tube(s, [[17.6, 53], [17.6, 57.6]], 1.6, 1.5, m.sock);
+  tube(s, [[43, 44], [44, 51], [44, 57.6]], 2, 1.6, m.sock); s.ell(45, 58.2, 2.4, 1.3, m.sock); s.ell(18.6, 58.2, 2.4, 1.3, m.sock); s.ell(40.4, 58.2, 2.2, 1.2, m.sock);
+  fur(s, m.fur, 1, [16, 36, 44, 50], .6, 3);
+  tube(s, [[41, 42], [45, 35]], 5.2, 4.6, m.fur);
+  s.poly([[42.4, 28], [42, 15], [48.4, 25]], m.fur); s.poly([[43.6, 25.4], [43.4, 18], [46.6, 24.6]], m.ear);
+  s.ell(47.6, 31.4, 7.2, 6, m.fur); s.poly([[51, 28.6], [59.6, 33], [59.2, 35.4], [51.6, 36.4]], m.fur); soft(s, m.fur, 46, 29, 9, 8, { min: 2 });
+  s.poly([[46, 35], [52, 36.4], [59.2, 35.4], [55, 38], [48, 39]], m.white);
+  s.poly([[41.6, 27.6], [51.4, 24.4], [48.8, 16.4], [46.6, 15.2], [43, 16.6], [41.6, 18.8]], m.thim); s.edges(m.thim); relight(s, m.thim, 44, 18, 6, 7);
+  s.ell(57.6, 37.6, 2.2, 2, m.btn);
+  s.outline();
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) fe(s, 43.6 + c * 1.8 + (r % 2) * .9, 18.4 + r * 2, .35, .35, '#8a6a20');
+  fe(s, 59.8, 33.8, 1, .9, NOSE); eye(s, 50.6, 30.4, { rx: 1.1, ry: 1.3, iris: '#e0a030', look: .3 }); fe(s, 57.2, 37.2, .35, .35, '#e8f0ff'); fe(s, 58.2, 38, .35, .35, '#e8f0ff'); };
+
+/* ================================ CANDLETOAD ================================ */
+/* a fat fen toad, warty and olive, squatting on splayed feet; a stub of candle burns on its crown and its throat glows
+   like a lantern */
+const ctMats = s => mats(s, { skin: ['#7a7a3a', { lo: .38 }], skinD: '#545428', belly: ['#d8c890', { lo: .3 }], throat: ['#e8a040', '#f0b850', '#ffd070', '#ffe8a8', '#fff8e0'], wax: ['#ece0c0', { lo: .3 }], wart: '#5a5a2a' });
+const ctWarts = (s, m, box, seed) => paint(s, m.skin, m.skinD, 1, (px, py) => { const gx = Math.round(px / 3.4), gy = Math.round(py / 3); return hash(gx + seed, gy) < .4 && Math.hypot(px - gx * 3.4, py - gy * 3) < .9; }, box);
+const ctF = s => { const m = ctMats(s);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 12, 50], [32 + d * 19, 54], [32 + d * 22, 58]], 3.4, 2.4, m.skinD); s.ell(32 + d * 23, 58.4, 4.4, 1.6, m.skinD); }
+  s.ell(32, 46, 19, 12, m.skin); s.ell(32, 33, 14, 9, m.skin); soft(s, m.skin, 28, 36, 22, 18, { max: 3 });
+  for (const d of [-1, 1]) s.ell(32 + d * 8.6, 27, 4.6, 4.2, m.skin); relight(s, m.skin, 28, 32, 20, 18, { max: 3 });
+  s.ell(32, 47, 11, 9, m.belly); relight(s, m.belly, 30, 44, 10, 8);
+  s.ell(32, 41.4, 7, 4.4, m.throat); relight(s, m.throat, 32, 41, 6, 4, { min: 2 });
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 11, 44], [32 + d * 10, 52], [32 + d * 9, 57.4]], 2.6, 2, m.skin); s.ell(32 + d * 9.4, 58, 3.4, 1.4, m.skin); }
+  ctWarts(s, m, [12, 26, 52, 54], 3);
+  s.rect(29.4, 14, 5.2, 9, m.wax); s.ell(32, 23, 3.6, 1.2, m.wax); s.ell(31, 14.4, 2.8, 1, m.wax, { flat: 3 }); tube(s, [[29.6, 16], [29.2, 19]], .7, .5, m.wax);
+  s.outline();
+  stroke(s, 32, 13.6, 32, 12, '#2a1a10', .3); fe(s, 32, 9.6, 1.5, 2.6, '#ffb040'); fe(s, 32, 10.2, .8, 1.6, '#fff0b0');
+  for (const d of [-1, 1]) eye(s, 32 + d * 8.6, 27, { rx: 1.8, ry: 1.6, iris: '#e8a030', ink: '#2a1a10' });
+  stroke(s, 22, 37, 32, 38.6, '#3a3418', .4); stroke(s, 42, 37, 32, 38.6, '#3a3418', .4);
+  for (const x of [8, 10, 12, 52, 54, 56]) fe(s, x, 59, .4, .4, '#3a3a18');
+  fe(s, 30, 40.4, 1.4, .8, '#fff8e0'); };
+const ctS = s => { const m = ctMats(s);
+  tube(s, [[22, 48], [14, 52], [10, 57]], 3.8, 2.4, m.skinD); s.ell(13, 58.4, 6, 1.6, m.skinD);
+  s.ell(30, 45, 18, 12, m.skin); s.ell(42, 37, 11, 9, m.skin); s.ell(44, 30, 4.6, 4, m.skin); soft(s, m.skin, 30, 36, 22, 18, { max: 3 });
+  s.poly([[24, 54], [44, 50], [52, 42], [51, 48], [40, 56], [26, 57]], m.belly); relight(s, m.belly, 40, 48, 10, 8);
+  s.ell(48, 44, 5.4, 4.4, m.throat); relight(s, m.throat, 48, 44, 5, 4, { min: 2 });
+  tube(s, [[24, 46], [19, 52], [22, 57]], 4.4, 3, m.skin); s.ell(24, 58, 5.4, 1.5, m.skin);
+  tube(s, [[44, 46], [46, 52], [46, 57.4]], 2.4, 1.8, m.skin); s.ell(48, 58, 3.4, 1.4, m.skin); contact(s, m.skin, m.skinD, 1);
+  ctWarts(s, m, [12, 28, 50, 52], 9);
+  s.rect(37, 14, 5.2, 10, m.wax); s.ell(39.6, 24, 3.6, 1.2, m.wax); s.ell(38.6, 14.4, 2.8, 1, m.wax, { flat: 3 });
+  s.outline();
+  stroke(s, 39.6, 13.6, 39.6, 12, '#2a1a10', .3); fe(s, 39.4, 9.6, 1.5, 2.6, '#ffb040'); fe(s, 39.4, 10.2, .8, 1.6, '#fff0b0');
+  eye(s, 45.6, 29.4, { rx: 1.8, ry: 1.6, iris: '#e8a030', ink: '#2a1a10', look: .4 });
+  stroke(s, 41, 38, 53, 37.2, '#3a3418', .4); fe(s, 52.6, 33.4, .45, .35, '#2a2a10');
+  fe(s, 47, 43, 1.4, .8, '#fff8e0'); };
+
+/* ================================ TIDEGLASS SKITTER ================================ */
+/* a skittering shore thing like a sea slater, its shell plates of frosted sea glass (green, blue, amber, each plate its
+   own colour), many thin legs, long feelers and two tail prongs */
+const tgMats = s => mats(s, { g1: ['#6ac8a8', { hi: .45, gl: .8 }], g2: ['#6aa8d8', { hi: .45, gl: .8 }], g3: ['#c8a868', { hi: .45, gl: .8 }], body: '#4a5a6a', leg: '#5a6a78', head: ['#5a6a7a', { hi: .35 }] });
+const tgF = s => { const m = tgMats(s), G = [m.g1, m.g2, m.g3];
+  for (let i = 0; i < 4; i++) for (const d of [-1, 1]) tube(s, [[32 + d * 14, 44 + i * 3], [32 + d * (22 + i), 46 + i * 2.4], [32 + d * (25 + i * .4), 58]], 1, .6, i % 2 ? m.body : m.leg);
+  for (const d of [-1, 1]) tube(s, [[32 + d * 4, 50], [32 + d * 14, 36], [32 + d * 22, 30]], .6, .4, m.leg);
+  s.ell(32, 46, 20, 12.4, m.g2);
+  paint(s, m.g2, null, 2, () => false);
+  for (let i = 0; i < 5; i++) paint(s, m.g2, G[i % 3], 2, (px, py) => py >= 33.6 + i * 4.4 && py < 38 + i * 4.4 && (i % 3 !== 1));
+  for (const g of G) relight(s, g, 26, 38, 20, 14);
+  s.ell(32, 55, 8.4, 3.8, m.head); relight(s, m.head, 30, 54, 7, 4);
+  s.outline();
+  for (let i = 1; i < 5; i++) { const y = 33.6 + i * 4.4, w = 20 * Math.sqrt(Math.max(0, 1 - ((y - 46) / 12.4) ** 2)) - .8; stroke(s, 32 - w, y, 32 + w, y, '#2a4050', .3); }
+  for (const [x, y] of [[24, 37], [21, 41.6], [27, 36]]) fe(s, x, y, .9, .45, WHITE);
+  for (const d of [-1, 1]) eye(s, 32 + d * 4, 54.6, { rx: 1.1, ry: 1 }); };
+const tgS = s => { const m = tgMats(s), G = [m.g1, m.g2, m.g3];
+  for (let i = 0; i < 7; i++) tube(s, [[16 + i * 4.4, 50], [14 + i * 4.6, 55], [16 + i * 4.4, 58]], .9, .55, i % 2 ? m.body : m.leg);
+  tube(s, [[12, 49], [5, 51], [2, 54]], .7, .5, m.leg); tube(s, [[12, 50], [6, 54], [4, 57]], .7, .5, m.leg);
+  s.ell(32, 47, 21, 5, m.body);
+  for (let i = 0; i < 7; i++) { const x = 14 + i * 5.2, g = G[i % 3], h = 8.4 - Math.abs(i - 3.2) * 1.1; s.poly([[x - 3.4, 48], [x - 2.6, 48 - h], [x + .4, 48 - h - 1.4], [x + 3.4, 48 - h + .4], [x + 3.4, 48]], g); }
+  relight(s, m.g1, 28, 38, 22, 12); relight(s, m.g2, 28, 38, 22, 12); relight(s, m.g3, 28, 38, 22, 12);
+  s.ell(51.4, 46, 5, 4.4, m.head); relight(s, m.head, 50, 44, 5, 4);
+  tube(s, [[54, 43], [58, 36], [62, 33]], .6, .4, m.leg); tube(s, [[53, 43], [55, 35], [57, 30]], .6, .4, m.leg);
+  s.outline();
+  for (let i = 0; i < 7; i++) fe(s, 12.6 + i * 5.2, 49 - (8.4 - Math.abs(i - 3.2) * 1.1) + .2, .8, .45, WHITE);
+  eye(s, 53.6, 44.4, { rx: 1, ry: .9 }); };
+
+/* ================================ BIRDS OF FABLE ================================ */
+/* shared: scaled shanks and three-toed feet with talons; a hooked or a straight beak; a flame (a teardrop tongue of fire
+   in a three-colour ramp, its tip curling) */
+const shank = (s, m, x, y0, y1) => { tube(s, [[x, y0], [x, y1]], 1.3, 1.1, m.leg); grain(s, m.leg, (gx, gy) => (gy % 2 ? 1 : null)); };
+const feet = (s, x, y, c, d = 0) => { stroke(s, x, y, x - 3, y + 1.4, c, .5); stroke(s, x, y, x + 3, y + 1.4, c, .5); stroke(s, x, y, x + d * .6, y + 1.8, c, .5); };
+const flame = (s, m, x, y, h, w, lean = 0) => { s.poly([[x - w, y], [x - w * .8, y - h * .4], [x + lean * .5, y - h * .75], [x + lean, y - h], [x + w * .3 + lean * .6, y - h * .55], [x + w, y - h * .2], [x + w * .9, y]], m); s.ell(x, y, w, w * .7, m); };
+/* a spread wing seen from the front: long feathers fanned from the shoulder (x, y) outward (d 1 right, -1 left) at the
+   given angles in degrees (up positive), the back ones first and darker, coverts over their roots */
+const fan = (s, m, x, y, d, angs, len, r0 = 3, o = {}) => { angs.forEach((a, i) => { const r = a * Math.PI / 180, L = len * (o.taper ? 1 - i * o.taper : 1), ex = x + d * Math.cos(r) * L, ey = y - Math.sin(r) * L;
+    tube(s, [[x, y], [x + d * Math.cos(r) * L * .55, y - Math.sin(r) * L * .55 - (o.curl || 0)], [ex, ey]], r0, r0 * .3, i % 2 ? m.primD : m.prim); });
+  s.ell(x + d * len * .22, y - (o.cy || 0), len * .3, len * .22, m.covert); relight(s, m.covert, x + d * len * .1, y - 4, len * .35, len * .3, { max: 3 }); };
+const FIRE = ['#a8281a', '#e0501e', '#ff8a2a', '#ffc850', '#fff4c0'];
+const GOLD = ['#7a4a10', '#c88a20', '#f0c040', '#ffe080', '#fff8d0'];
+
+/* the cockatrice: a cockerel's comb, wattles and bronze-green wings on a bird that ends in a serpent's tail, the snake's
+   head curling up behind it; a sour yellow stare */
+const ckMats = s => mats(s, { body: ['#c8a040', { lo: .38 }], breast: '#e0c070', wing: '#4a7a3a', prim: '#3a6a2e', primD: '#2e5a26', covert: '#6a9a4a', comb: ['#d83a2a', { hi: .3 }], beak: ['#e8b030', { hi: .4 }], leg: '#d8a030', tail: ['#5a8a3a', { lo: .38 }], belly: '#c8d890' });
+const ckF = s => { const m = ckMats(s);
+  tube(s, [[38, 46], [50, 44], [55, 34], [50, 24], [44, 22]], 3.6, 2.2, m.tail); bars(s, m.tail, m.belly, 3, .3, 1, 3, .7, [36, 20, 60, 50]); s.ell(43, 21, 3.4, 2.6, m.tail);
+  shank(s, m, 27, 50, 57.6); shank(s, m, 37, 50, 57.6);
+  s.ell(32, 42, 12, 11, m.body); soft(s, m.body, 30, 38, 13, 13);
+  s.ell(32, 44, 7, 7, m.breast); relight(s, m.breast, 30, 41, 7, 7);
+  for (const d of [-1, 1]) s.ell(32 + d * 10.6, 43, 4.2, 8, m.wing); relight(s, m.wing, 28, 38, 16, 12, { max: 3 });
+  scallops(s, m.wing, m.covert, 3, [17, 36, 47, 52], 3.6, 3.2, 1.2, .4);
+  tube(s, [[32, 32], [32, 24]], 4.6, 3.6, m.body); s.ell(32, 19, 6, 6.2, m.body); soft(s, m.body, 30, 17, 8, 8, { min: 2 });
+  for (let i = 0; i < 4; i++) s.ell(28.6 + i * 2.4, 12.4 - (i % 2) * 1.2, 1.7, 2.4, m.comb);
+  s.ell(30.4, 26, 1.6, 2.4, m.comb); s.ell(33.6, 26, 1.6, 2.4, m.comb);
+  s.poly([[30.2, 21.4], [33.8, 21.4], [32, 25]], m.beak); s.edges(m.beak);
+  s.outline();
+  feet(s, 27, 58.4, '#8a5a10', -1); feet(s, 37, 58.4, '#8a5a10', 1);
+  eye(s, 28.8, 18.6, { rx: .9, ry: 1, iris: '#f0e040' }); eye(s, 35.2, 18.6, { rx: .9, ry: 1, iris: '#f0e040' });
+  stroke(s, 27, 16.8, 30.2, 17.6, '#5a2a10', .4); stroke(s, 37, 16.8, 33.8, 17.6, '#5a2a10', .4);
+  fe(s, 44.4, 20.6, .5, .5, INK); stroke(s, 41.4, 22.4, 39.4, 23, '#d83a2a', .25); };
+const ckS = s => { const m = ckMats(s);
+  tube(s, [[20, 42], [10, 46], [5, 40], [7, 32], [12, 29]], 3.8, 2.2, m.tail); bars(s, m.tail, m.belly, 3, 1, .2, 3, .7, [2, 26, 22, 50]); s.ell(13.4, 28.4, 3.4, 2.4, m.tail);
+  shank(s, m, 30, 48, 57.6); shank(s, m, 37, 48, 57.6);
+  s.ell(31, 41, 12.4, 9, m.body); s.ell(40, 37, 6, 7, m.body); soft(s, m.body, 30, 36, 14, 11);
+  s.ell(41, 42, 5, 5.4, m.breast); relight(s, m.breast, 40, 40, 6, 6);
+  s.poly([[20, 36], [30, 34], [38, 38], [37, 46], [28, 48], [20, 44]], m.wing); s.edges(m.wing); relight(s, m.wing, 26, 36, 12, 10, { max: 3 });
+  scallops(s, m.wing, m.covert, 3, [20, 35, 38, 48], 3.6, 3.2, 1.2, .4);
+  tube(s, [[40, 33], [43, 25], [44, 21]], 4.2, 3.4, m.body); s.ell(45, 17.6, 5.4, 5.4, m.body); soft(s, m.body, 44, 16, 7, 7, { min: 2 });
+  for (let i = 0; i < 4; i++) s.ell(41 + i * 2.4, 11.4 - (i % 2) * 1.2, 1.6, 2.4, m.comb);
+  s.ell(49.6, 23.6, 1.7, 2.6, m.comb);
+  s.poly([[49.4, 15.6], [55, 18], [49.6, 20.4]], m.beak); s.edges(m.beak);
+  s.outline();
+  feet(s, 30, 58.4, '#8a5a10', 1); feet(s, 37, 58.4, '#8a5a10', 1);
+  eye(s, 47, 16.6, { rx: .9, ry: 1, iris: '#f0e040', look: .3 }); stroke(s, 45, 14.6, 48.6, 15.4, '#5a2a10', .4);
+  fe(s, 14.6, 27.6, .5, .5, INK); stroke(s, 16.4, 29, 18.6, 29.6, '#d83a2a', .25); };
+
+/* the prism kite: a thin bright bird on long pointed wings, its forked tail streaming ribbons that split the light into
+   a rainbow; it hangs in the air */
+const RAINBOW = ['#e85a5a', '#f0a040', '#f0e060', '#6ad070', '#5aa8e8', '#9a7ae0'];
+const pkMats = s => mats(s, { body: ['#f0f0fa', { lo: .32, cool: '#6a6aa8' }], wing: ['#d8e8f8', { lo: .3, cool: '#5a6aa8' }], wingD: '#a8b8d8', beak: '#f0c060', r0: RAINBOW[0], r1: RAINBOW[1], r2: RAINBOW[2], r3: RAINBOW[3], r4: RAINBOW[4], r5: RAINBOW[5] });
+const pkRibbons = (s, m, pts) => { const R = [m.r0, m.r1, m.r2, m.r3, m.r4, m.r5]; pts.forEach((p, i) => tube(s, p, .9, .5, R[i % 6])); };
+const pkF = s => { const m = pkMats(s);
+  pkRibbons(s, m, [[[30, 44], [27, 50], [29, 56], [26, 62]], [[31, 44], [30, 51], [32, 57], [31, 62]], [[33, 44], [34, 51], [32, 57], [33, 62]], [[34, 44], [37, 50], [35, 56], [38, 62]]]);
+  for (const d of [-1, 1]) { s.poly([[32 + d * 3, 28], [32 + d * 30, 20], [32 + d * 29, 24], [32 + d * 6, 36]], m.wing); s.poly([[32 + d * 10, 30], [32 + d * 28, 23], [32 + d * 22, 27]], m.wingD); }
+  relight(s, m.wing, 26, 22, 30, 12, { max: 3 });
+  s.ell(32, 34, 4.6, 10, m.body); s.ell(32, 23, 4.6, 4.6, m.body); soft(s, m.body, 31, 26, 6, 12);
+  s.poly([[30.6, 25], [33.4, 25], [32, 29]], m.beak);
+  s.outline();
+  eye(s, 30, 22.6, { rx: .8, ry: .9 }); eye(s, 34, 22.6, { rx: .8, ry: .9 });
+  RAINBOW.forEach((c, i) => { stroke(s, 8 + i * 1.6, 22.4 + i * .5, 10 + i * 1.6, 23.6 + i * .5, c, .3); stroke(s, 56 - i * 1.6, 22.4 + i * .5, 54 - i * 1.6, 23.6 + i * .5, c, .3); });
+  twinkle(s, 12, 14, '#fff8c0'); twinkle(s, 52, 12, '#c8f0ff'); };
+const pkS = s => { const m = pkMats(s);
+  pkRibbons(s, m, [[[20, 32], [12, 36], [6, 33], [1, 37]], [[20, 33], [13, 39], [7, 38], [2, 42]], [[21, 34], [14, 42], [9, 43], [4, 47]], [[21, 35], [16, 44], [12, 47], [8, 52]]]);
+  s.poly([[30, 30], [16, 12], [21, 13], [36, 29]], m.wingD);
+  s.ell(32, 32, 12, 3.6, m.body); s.ell(44, 29.6, 4.4, 4, m.body); soft(s, m.body, 32, 30, 13, 5);
+  s.poly([[29, 31], [44, 34], [22, 50], [20, 47]], m.wing); s.edges(m.wing); relight(s, m.wing, 30, 34, 10, 10, { max: 3 });
+  s.poly([[47.6, 28.4], [53, 30], [47.6, 31.2]], m.beak);
+  s.outline();
+  eye(s, 45.4, 28.6, { rx: .8, ry: .9, look: .2 });
+  RAINBOW.forEach((c, i) => stroke(s, 30 - i * 1.4, 37 + i * 1.6, 26 - i * 1.4, 42 + i * 1.6, c, .3));
+  twinkle(s, 54, 16, '#fff8c0'); twinkle(s, 10, 20, '#c8f0ff'); };
+
+/* the firebird: a long-necked bird of red and gold flame, a crest of three flames, folded gold wings and a tail of long
+   flame plumes, each ending in an eye of gold */
+const fbMats = s => mats(s, { body: ['#c83a2a', { hi: .35 }], breast: '#e86a3a', wing: '#d89a2a', prim: '#c87a1a', primD: '#a85a14', covert: '#f0c050', fire: FIRE, gold: GOLD, beak: '#f0d070', leg: '#8a5a2a' });
+const fbPlumes = (s, m, pts) => { for (const p of pts) { tube(s, p, 1.8, .9, m.fire); const [ex, ey] = p[p.length - 1]; s.ell(ex, ey, 2.4, 2.4, m.gold); } };
+const fbF = s => { const m = fbMats(s);
+  fbPlumes(s, m, [[[30, 46], [22, 50], [14, 48], [8, 42]], [[34, 46], [42, 50], [50, 48], [56, 42]], [[31, 48], [26, 54], [20, 56]], [[33, 48], [38, 54], [44, 56]]]);
+  shank(s, m, 28, 50, 57.6); shank(s, m, 36, 50, 57.6);
+  s.ell(32, 41, 10, 10.4, m.body); soft(s, m.body, 30, 37, 12, 12);
+  s.ell(32, 43, 6, 6.4, m.breast); relight(s, m.breast, 30, 41, 6, 6);
+  for (const d of [-1, 1]) s.ell(32 + d * 9, 42, 3.6, 7.4, m.wing); relight(s, m.wing, 28, 38, 14, 12, { max: 3 }); scallops(s, m.wing, m.covert, 3, [19, 35, 45, 50], 3.4, 3, 1.1, .4);
+  tube(s, [[32, 32], [32, 22]], 3.6, 2.8, m.body); s.ell(32, 18.6, 4.8, 4.8, m.body); soft(s, m.body, 31, 17, 6, 6, { min: 2 });
+  flame(s, m.fire, 29, 14, 7, 1.4, -1.4); flame(s, m.fire, 32, 14, 9, 1.5, 0); flame(s, m.fire, 35, 14, 7, 1.4, 1.4);
+  s.poly([[30.6, 20], [33.4, 20], [32, 23.4]], m.beak);
+  s.outline();
+  feet(s, 28, 58.4, '#5a3a1a', -1); feet(s, 36, 58.4, '#5a3a1a', 1);
+  eye(s, 29.8, 18, { rx: .8, ry: .9, iris: '#f0c040' }); eye(s, 34.2, 18, { rx: .8, ry: .9, iris: '#f0c040' });
+  for (const [x, y] of [[8, 42], [56, 42], [20, 56], [44, 56]]) fe(s, x, y, .9, .9, '#a8281a'); motes(s, 6, 5, '#ffc850', [4, 6, 60, 36], '#fff4c0'); };
+const fbS = s => { const m = fbMats(s);
+  fbPlumes(s, m, [[[22, 40], [12, 36], [6, 28], [6, 20]], [[22, 42], [12, 42], [5, 38]], [[23, 44], [14, 48], [8, 50]], [[24, 45], [18, 52], [14, 57]]]);
+  shank(s, m, 31, 46, 57.6); shank(s, m, 37, 46, 57.6);
+  s.ell(32, 40, 11, 7.6, m.body); soft(s, m.body, 30, 36, 13, 10);
+  s.ell(40, 41, 4.4, 4.6, m.breast);
+  s.poly([[22, 36], [32, 34], [39, 38], [36, 45], [26, 46]], m.wing); s.edges(m.wing); relight(s, m.wing, 28, 36, 10, 8, { max: 3 }); scallops(s, m.wing, m.covert, 3, [22, 35, 39, 46], 3.4, 3, 1.1, .4);
+  tube(s, [[39, 35], [43, 26], [44, 19]], 3.6, 2.8, m.body); s.ell(45.4, 16.6, 4.6, 4.4, m.body); soft(s, m.body, 44, 15, 6, 6, { min: 2 });
+  flame(s, m.fire, 42.6, 13, 7, 1.4, -3); flame(s, m.fire, 44.6, 12.6, 8, 1.4, -2); flame(s, m.fire, 46.6, 13, 6, 1.3, -1);
+  s.poly([[49.2, 15.4], [54, 17.4], [49.2, 18.8]], m.beak);
+  s.outline();
+  feet(s, 31, 58.4, '#5a3a1a', 1); feet(s, 37, 58.4, '#5a3a1a', 1);
+  eye(s, 47, 15.6, { rx: .8, ry: .9, iris: '#f0c040', look: .3 });
+  for (const [x, y] of [[6, 20], [5, 38], [8, 50], [14, 57]]) fe(s, x, y, .9, .9, '#a8281a'); motes(s, 6, 9, '#ffc850', [20, 4, 62, 30], '#fff4c0'); };
+
+/* the phoenix chick: a round fluffy chick of orange and gold with a little flame for a crest, stubby wings, embers
+   rising off it; it keeps catching fire and getting better */
+const phMats = s => mats(s, { down: ['#f09040', { lo: .36 }], breast: ['#ffd070', { lo: .3 }], wing: '#e86a2a', fire: FIRE, beak: '#ffe070', leg: '#c87a2a' });
+const phF = s => { const m = phMats(s);
+  shank(s, m, 28, 52, 57.6); shank(s, m, 36, 52, 57.6);
+  s.ell(32, 41, 14, 14, m.down); soft(s, m.down, 29, 36, 16, 16);
+  s.ell(32, 45, 8.6, 8.4, m.breast); relight(s, m.breast, 30, 43, 8, 8);
+  for (const d of [-1, 1]) s.ell(32 + d * 13, 44, 3.4, 5.4, m.wing); relight(s, m.wing, 26, 40, 18, 10, { max: 3 });
+  fur(s, m.down, 1, [18, 30, 46, 54], .9, 5); fur(s, m.breast, 2, [24, 38, 40, 52], .6, 7);
+  flame(s, m.fire, 32, 28, 13, 3.4, 1.6); flame(s, m.fire, 28.4, 28.6, 7, 2, -2);
+  s.poly([[30, 37], [34, 37], [32, 40.6]], m.beak); s.edges(m.beak);
+  s.outline();
+  feet(s, 28, 58.4, '#8a4a1a', -1); feet(s, 36, 58.4, '#8a4a1a', 1);
+  eye(s, 27.4, 34, { rx: 1.4, ry: 1.7 }); eye(s, 36.6, 34, { rx: 1.4, ry: 1.7 }); fe(s, 25.4, 37.6, 1.2, .6, '#f86a5a'); fe(s, 38.6, 37.6, 1.2, .6, '#f86a5a');
+  for (const [x, y] of [[16, 26], [48, 24], [44, 14], [20, 16]]) glow(s, x, y, '#ffb040', .5, .6); };
+const phS = s => { const m = phMats(s);
+  tube(s, [[20, 42], [14, 38], [12, 33]], 2.4, 1.4, m.wing);
+  shank(s, m, 30, 52, 57.6); shank(s, m, 36, 52, 57.6);
+  s.ell(31, 41, 14, 13, m.down); soft(s, m.down, 28, 36, 16, 15);
+  s.ell(38, 46, 7, 7.4, m.breast); relight(s, m.breast, 36, 44, 7, 7);
+  s.ell(26, 44, 6.4, 5, m.wing); relight(s, m.wing, 24, 42, 6, 5, { max: 3 });
+  fur(s, m.down, 1, [17, 30, 44, 52], .9, 5);
+  flame(s, m.fire, 33, 28.6, 13, 3.4, -3); flame(s, m.fire, 28.4, 29.4, 7, 2, -3);
+  s.poly([[43.6, 36.4], [48.6, 38], [43.6, 39.6]], m.beak); s.edges(m.beak);
+  s.outline();
+  feet(s, 30, 58.4, '#8a4a1a', 1); feet(s, 36, 58.4, '#8a4a1a', 1);
+  eye(s, 39.6, 34.4, { rx: 1.4, ry: 1.7, look: .3 }); fe(s, 41.4, 38.4, 1.1, .6, '#f86a5a');
+  for (const [x, y] of [[12, 24], [46, 20], [40, 12], [20, 14]]) glow(s, x, y, '#ffb040', .5, .6); };
+
+/* the thunderbird: a great storm eagle, slate-blue, its wings raised high and barred with lightning, a pale crest of
+   rain-blue feathers and a heavy hooked beak; sparks in the air round it */
+const tbMats = s => mats(s, { body: ['#3a4a7a', { hi: .35 }], head: ['#4a5a8a', { hi: .36 }], wing: '#2e3a66', prim: '#3a4a7a', primD: '#2a3460', covert: '#5a6a9a', crest: '#7ac8e8', beak: ['#f0e060', { hi: .4 }], leg: '#d8c050', bolt: '#fff070' });
+const tbBolt = (s, pts) => { for (let i = 1; i < pts.length; i++) stroke(s, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], '#fff070', .55); for (let i = 1; i < pts.length; i++) stroke(s, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], '#ffffff', .2); };
+const tbF = s => { const m = tbMats(s);
+  wing(s, m, 24, 34, -1, .95); wing(s, m, 40, 34, 1, .95);
+  s.poly([[26, 46], [38, 46], [42, 56], [32, 52], [22, 56]], m.wing);
+  shank(s, m, 27, 50, 57.6); shank(s, m, 37, 50, 57.6);
+  s.ell(32, 40, 10.6, 12, m.body); soft(s, m.body, 30, 36, 12, 14);
+  scallops(s, m.body, m.covert, 3, [22, 32, 42, 50], 3.6, 3, 1.2, .4);
+  s.ell(32, 23, 7.4, 7.4, m.head); soft(s, m.head, 30, 21, 9, 9, { min: 2 });
+  for (const [x, y, a] of [[26, 18, -4], [29, 15, -2], [35, 15, 2], [38, 18, 4]]) tube(s, [[x, y + 2], [x + a, y - 4]], 1.4, .6, m.crest);
+  s.poly([[28.6, 24], [35.4, 24], [34.4, 28], [32, 32.4], [29.6, 28]], m.beak); s.edges(m.beak);
+  s.outline();
+  feet(s, 27, 58.4, '#2a2024', -1); feet(s, 37, 58.4, '#2a2024', 1);
+  tbBolt(s, [[16, 12], [12, 18], [16, 20], [11, 27]]); tbBolt(s, [[48, 12], [52, 18], [48, 20], [53, 27]]);
+  eye(s, 28.4, 22, { rx: 1, ry: 1.1, iris: '#f0e060', ink: '#1a1a30' }); eye(s, 35.6, 22, { rx: 1, ry: 1.1, iris: '#f0e060', ink: '#1a1a30' });
+  stroke(s, 26, 19.6, 30.4, 20.8, '#1a2040', .5); stroke(s, 38, 19.6, 33.6, 20.8, '#1a2040', .5);
+  for (const [x, y] of [[6, 40], [58, 42], [32, 4]]) twinkle(s, x, y, '#fff070'); };
+const tbS = s => { const m = tbMats(s), far = { wing: '#1e284a', prim: '#2a3458', primD: '#222c4c', covert: '#3a4a7a' };
+  wing(s, mats(s, far), 32, 30, -1, .86);
+  tube(s, [[22, 42], [12, 46], [6, 50]], 4.4, 2, m.wing);
+  shank(s, m, 31, 47, 57.6); shank(s, m, 38, 47, 57.6);
+  s.ell(32, 40, 12, 8.4, m.body); s.ell(41, 36, 6.4, 7.6, m.body); soft(s, m.body, 30, 35, 14, 11);
+  scallops(s, m.body, m.covert, 3, [34, 30, 48, 46], 3.6, 3, 1.2, .4);
+  wing(s, m, 28, 33, -1, .9);
+  s.ell(46, 22, 6.6, 6.4, m.head); soft(s, m.head, 44, 20, 8, 8, { min: 2 });
+  for (const [x, y] of [[40, 17], [42, 14], [45, 13]]) tube(s, [[x + 1, y + 2], [x - 5, y - 3]], 1.3, .6, m.crest);
+  s.poly([[50, 19.6], [55, 19.4], [58.4, 22], [59, 26], [57, 25.4], [55, 24.6], [50, 25]], m.beak); s.edges(m.beak);
+  s.outline();
+  feet(s, 31, 58.4, '#2a2024', 1); feet(s, 38, 58.4, '#2a2024', 1);
+  tbBolt(s, [[8, 8], [5, 14], [9, 16], [4, 24]]); tbBolt(s, [[24, 18], [21, 24], [25, 25], [21, 31]]);
+  eye(s, 48.6, 21, { rx: 1, ry: 1.1, iris: '#f0e060', ink: '#1a1a30' }); stroke(s, 45.6, 18.6, 50.6, 19.6, '#1a2040', .5);
+  twinkle(s, 58, 40, '#fff070'); twinkle(s, 60, 8, '#fff070'); };
+
+/* the sun phoenix: a phoenix grown, hovering on wide wings of flame with a sun's halo behind its head and a long tail of
+   fire; feathers gold at the heart and red at the tips */
+const spMats = s => mats(s, { body: ['#ffb030', { hi: .4, gl: .75 }], wing: '#ff6a2a', prim: '#ff5a2a', primD: '#e0401e', covert: '#ffc850', fire: FIRE, halo: ['#f0b830', '#ffd860', '#ffe890', '#fff4c0', '#ffffff'], beak: '#fff0a0' });
+const spF = s => { const m = spMats(s);
+  s.ell(32, 18, 11, 11, m.halo, { flat: 2 }); s.ell(32, 18, 8.4, 8.4, m.halo, { flat: 3 });
+  flame(s, m.fire, 32, 42, -19, 3.4, 0); flame(s, m.fire, 29, 42, -15, 2.6, -5); flame(s, m.fire, 35, 42, -15, 2.6, 5);
+  for (const d of [-1, 1]) fan(s, m, 32 + d * 5, 31, d, [64, 52, 40, 28, 16, 4, -8, -20], 25, 3.4, { taper: .04 });
+  scallops(s, m.covert, m.wing, 2, [12, 22, 52, 40], 3.4, 3, 1.1, .4);
+  s.ell(32, 37, 6.6, 9.4, m.body); s.ell(32, 22.6, 5, 5, m.body); soft(s, m.body, 30, 28, 9, 14);
+  flame(s, m.fire, 32, 18.6, 7, 1.6, 0);
+  s.poly([[30.6, 24], [33.4, 24], [32, 27.4]], m.beak);
+  s.outline();
+  eye(s, 29.8, 22, { rx: .8, ry: .9, iris: '#c83a1a' }); eye(s, 34.2, 22, { rx: .8, ry: .9, iris: '#c83a1a' });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; stroke(s, 32 + Math.cos(a) * 12, 18 + Math.sin(a) * 12, 32 + Math.cos(a) * 14, 18 + Math.sin(a) * 14, '#ffe890', .3); } };
+const spS = s => { const m = spMats(s), far = mats(s, { wing: '#c8401e', prim: '#c83a1a', primD: '#a82a14', covert: '#e09030' });
+  s.ell(46, 18, 10, 10, m.halo, { flat: 2 }); s.ell(46, 18, 7.6, 7.6, m.halo, { flat: 3 });
+  wing(s, far, 34, 28, -1, .82);
+  flame(s, m.fire, 14, 40, 18, 2.6, -8); tube(s, [[24, 36], [14, 40], [6, 46], [2, 52]], 2.6, 1, m.fire); tube(s, [[24, 38], [16, 46], [10, 54]], 2.2, .9, m.fire);
+  s.ell(32, 34, 11, 6.6, m.body); s.ell(42, 26, 5, 6, m.body); soft(s, m.body, 30, 30, 13, 9);
+  wing(s, m, 30, 30, -1, .9);
+  s.ell(46, 19, 4.8, 4.6, m.body); soft(s, m.body, 45, 17, 6, 6, { min: 2 }); flame(s, m.fire, 43, 15, 7, 1.5, -3);
+  s.poly([[50, 18], [55, 19.6], [50, 21.4]], m.beak);
+  s.outline();
+  eye(s, 47.6, 18.2, { rx: .8, ry: .9, iris: '#c83a1a', look: .3 });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; stroke(s, 46 + Math.cos(a) * 11, 18 + Math.sin(a) * 11, 46 + Math.cos(a) * 13, 18 + Math.sin(a) * 13, '#ffe890', .3); } };
+
+/* the eclipse roc: a black bird big enough to blot out the sun, wings mantled half open, a ring of gold round its head
+   like the sun's edge in an eclipse and a gold ring round each eye; every candle gutters when it passes */
+const ecMats = s => mats(s, { body: ['#2a2838', { hi: .3, cool: '#3a3a6a' }], head: ['#302e40', { hi: .32 }], wing: '#1e1c2a', prim: '#2a283a', primD: '#201e2e', covert: '#3a3850', ring: GOLD, beak: ['#c8a040', { hi: .4 }], leg: '#4a4658' });
+const ecF = s => { const m = ecMats(s);
+  s.ell(32, 18, 13, 13, m.ring, { flat: 3 }); s.ell(32, 18, 11, 11, m.body, { flat: 0 });
+  for (const d of [-1, 1]) fan(s, m, 32 + d * 7, 30, d, [18, 8, -2, -12, -22, -32, -42, -52, -62], 25, 3.6, { taper: .03, curl: -3 });
+  scallops(s, m.covert, m.prim, 2, [4, 22, 60, 40], 3.6, 3, 1.2, .4);
+  shank(s, m, 27, 50, 57.6); shank(s, m, 37, 50, 57.6);
+  s.ell(32, 40, 11, 13, m.body); soft(s, m.body, 29, 34, 13, 15); scallops(s, m.body, m.covert, 2, [22, 32, 42, 52], 3.8, 3.2, 1.2, .4);
+  s.ell(32, 20, 7.6, 7.6, m.head); soft(s, m.head, 30, 18, 9, 9, { min: 2 });
+  s.poly([[29, 22], [35, 22], [34, 27], [32, 30], [30, 27]], m.beak); s.edges(m.beak);
+  s.outline();
+  feet(s, 27, 58.4, '#c8a040', -1); feet(s, 37, 58.4, '#c8a040', 1);
+  for (const d of [-1, 1]) { fe(s, 32 + d * 3.8, 19, 1.9, 1.9, '#f0c040'); eye(s, 32 + d * 3.8, 19, { rx: 1.1, ry: 1.1, ink: '#0e0c14', light: '#ffe890' }); }
+  stroke(s, 32, 26, 32, 29, '#7a5a18', .3); };
+const ecS = s => { const m = ecMats(s), far = mats(s, { wing: '#16141e', prim: '#1e1c28', primD: '#181620', covert: '#2a2838' });
+  s.ell(44, 18, 12, 12, m.ring, { flat: 3 }); s.ell(44, 18, 10, 10, m.body, { flat: 0 });
+  wing(s, far, 34, 28, -1, .8);
+  tube(s, [[20, 40], [10, 46], [4, 52]], 5, 2, m.wing);
+  shank(s, m, 31, 47, 57.6); shank(s, m, 38, 47, 57.6);
+  s.ell(30, 40, 13, 9, m.body); s.ell(40, 34, 7, 8, m.body); soft(s, m.body, 28, 34, 15, 12);
+  s.poly([[14, 34], [28, 30], [38, 36], [36, 46], [22, 50], [12, 46]], m.covert); s.edges(m.covert); relight(s, m.covert, 22, 34, 14, 10, { max: 3 });
+  for (let i = 0; i < 5; i++) tube(s, [[16 + i * 3, 44], [8 + i * 3, 52 - i]], 1.8, 1, i % 2 ? m.prim : m.primD);
+  scallops(s, m.covert, m.prim, 2, [12, 30, 38, 50], 3.6, 3, 1.2, .4);
+  s.ell(46, 20, 6.4, 6.2, m.head); soft(s, m.head, 44, 18, 8, 8, { min: 2 });
+  s.poly([[50, 18], [55, 18.6], [58, 21.4], [58, 25], [56, 24], [50, 23.4]], m.beak); s.edges(m.beak);
+  s.outline();
+  feet(s, 31, 58.4, '#c8a040', 1); feet(s, 38, 58.4, '#c8a040', 1);
+  fe(s, 48.4, 19, 1.9, 1.9, '#f0c040'); eye(s, 48.4, 19, { rx: 1.1, ry: 1.1, ink: '#0e0c14', light: '#ffe890' }); };
+
+/* ================================ HOOFED BEASTS ================================ */
+/* one hoofed body in two views: a horse (a heavy neck, a long head, a mane and a long tail), a stag or a kirin (a lighter
+   neck, a shorter head, big ears, antlers), a goat (a short neck, a beard, horns); o.b the build, o.sig(s, m, v, head)
+   before the outline (antlers, horns, extras), o.mark(s, m, v, head) after it */
+const hqMats = (s, o) => mats(s, { coat: [o.coat, o.coatO || { lo: .38 }], neck: [o.neck || o.coat, o.coatO || { lo: .38 }], belly: o.belly || mix(o.coat, '#ffffff', .35), leg: o.leg || o.coat, legB: mix(o.leg || o.coat, '#1a1430', .35),
+  hoof: o.hoof || '#3a2a26', mane: [o.mane || mix(o.coat, '#1a1430', .3), { lo: .4 }], muz: o.muz || mix(o.coat, '#ffffff', .2), inner: o.inner || '#d8a890', x1: o.x1 || '#f0e8c0', x2: o.x2 || '#7ae8c8', x3: o.x3 || '#4a8a5a' });
+const hqSide = o => s => { const m = hqMats(s, o), b = o.b || 1, horse = o.kind === 'horse', goat = o.kind === 'goat';
+  const by = goat ? 39 : 37, bx = 29, rx = 14 * b, ry = 7.6 * b, nx = goat ? 45 : 47, ny = horse ? 20 : goat ? 25 : 21, hx = nx + (horse ? 2 : 2.6), hy = ny - (horse ? 0 : 1.2);
+  if (o.sig) o.sig(s, m, 'back', [hx, hy]);
+  fore(s, m.legB, m.hoof, bx + rx * .72 + 2.4, by + 3, 2 * b); hind(s, m.legB, m.hoof, bx - rx * .6 + 2.8, by + 2, 2.1 * b);
+  /* the tail behind the haunch */
+  if (horse) tube(s, [[bx - rx + 1, by - 4], [bx - rx - 4, by + 2], [bx - rx - 4.6, by + 12], [bx - rx - 2.4, by + 16]], 2.8, 1.4, m.mane);
+  else tube(s, [[bx - rx, by - 4], [bx - rx - 2.4, by - .6]], 1.6, 1, o.kind === 'kirin' ? m.mane : m.coat);
+  s.ell(bx, by, rx, ry, m.coat); s.ell(bx + rx * .6, by - .8, rx * .48, ry * 1.08, m.coat); s.ell(bx - rx * .6, by - .6, rx * .48, ry * 1.06, m.coat);
+  const tx = bx - rx * .62, fx = bx + rx * .72 - 1;
+  tube(s, [[tx + .6, by - 1], [tx + 2.4 * b, by + ry * 1.05], [tx - 1.2 * b, by + ry + 4 * b]], 4.6 * b, 2.6 * b, m.coat);
+  tube(s, [[fx, by - 1], [fx + .4, by + ry + 2.4]], 3.4 * b, 2.4 * b, m.coat);
+  soft(s, m.coat, bx - 4, by - 7, rx + 9, ry + 9, { max: 3 });
+  swap(s, m.coat, m.belly, (x, y) => y > by + ry * .52 && x > bx - rx * .7 && x < bx + rx * .75);
+  if (o.body) o.body(s, m, 'side');
+  /* the neck */
+  tube(s, [[bx + rx * .55, by - 1], [nx - 1, ny + 5], [nx, ny]], (horse ? 5.4 : goat ? 4.6 : 4.2) * b, (horse ? 3.8 : 3) * b, m.neck);
+  relight(s, m.neck, nx - 3, ny, 8, 13, { max: 3 }); contact(s, m.neck, m.coat, 1);
+  if (horse) tube(s, [[bx + rx * .4, by - 4], [nx - 4, ny + 3], [nx - 1.6, ny - 3]], 2.6, 1.8, m.mane);
+  /* near legs */
+  const f1 = fore(s, m.leg, m.hoof, fx, by + ry - 1, 2.2 * b);
+  tube(s, [[tx - 1.2 * b, by + ry + 3 * b], [tx - .8 * b, 57]], 2.1 * b, 1.3 * b, m.leg); hoof(s, m.hoof, tx - .3 * b, 57.8, 1.6 * b); const h1 = [tx - .3 * b, 57.8, 1.6 * b];
+  relight(s, m.leg, bx - 8, by, 28, 24, { max: 3 }); contact(s, m.leg, m.coat, 1);
+  /* the head: ears behind, skull, muzzle forward and down */
+  const ear = goat ? [[hx - 2, hy - 1], [hx - 7, hy + 1.6], [hx - 2.6, hy + 1.4]] : [[hx - 1.4, hy - 1.4], [hx - 4.6, hy - 6.6], [hx - 3.6, hy - .2]];
+  s.poly(ear, m.neck); s.edges(m.neck);
+  if (horse) { s.ell(hx, hy, 4.4, 4, m.neck); tube(s, [[hx + 1, hy + .6], [hx + 6, hy + 3.6], [hx + 7.6, hy + 6]], 3.4, 2.8, m.neck); s.ell(hx + 7.4, hy + 6.2, 2.6, 2.4, m.muz); }
+  else { s.ell(hx, hy, 4, 3.6, m.neck); tube(s, [[hx + 1, hy + .4], [hx + 5, hy + 2.6], [hx + 7, hy + 4.2]], 2.8, 1.8, m.neck); }
+  relight(s, m.neck, hx - 2, hy - 2, 9, 9, { max: 4 });
+  if (o.sig) o.sig(s, m, 'side', [hx, hy]);
+  s.outline();
+  for (const [x, y, r] of [f1, h1]) cleft(s, x + .2, y, r);
+  if (horse) { fe(s, hx + 8.6, hy + 5.4, .7, .5, NOSE); stroke(s, hx + 6, hy + 7.8, hx + 9, hy + 7.6, LINE, .3); }
+  else { fe(s, hx + 7.6, hy + 3.8, 1, .8, NOSE); stroke(s, hx + 5, hy + 5.6, hx + 7.6, hy + 5.2, LINE, .3); }
+  eye(s, hx + 1.2, hy - .6, Object.assign({ rx: .9, ry: 1.1, look: .2 }, o.eye || {}));
+  if (o.mark) o.mark(s, m, 'side', [hx, hy]); };
+const hqFront = o => s => { const m = hqMats(s, o), b = o.b || 1, horse = o.kind === 'horse', goat = o.kind === 'goat', gx = 32, hy = horse ? 18 : goat ? 24 : 19;
+  if (o.sig) o.sig(s, m, 'fback', [gx, hy]);
+  if (horse) tube(s, [[gx + 9, 36], [gx + 12, 44], [gx + 11.6, 54]], 2.4, 1.4, m.mane);
+  pillar(s, m.legB, m.hoof, 25, 40, 1.9 * b, { lean: -.4 }); pillar(s, m.legB, m.hoof, 39, 40, 1.9 * b, { lean: .4 });
+  s.ell(gx, 39, 10.6 * b, 8.6 * b, m.coat); soft(s, m.coat, gx - 3, 35, 13, 11, { max: 3 });
+  s.ell(gx, 43, 5, 3, m.belly, { flat: 1 });
+  if (o.body) o.body(s, m, 'front');
+  const f1 = pillar(s, m.leg, m.hoof, 27.4, 41, 2.3 * b, { lean: -.3 }), f2 = pillar(s, m.leg, m.hoof, 36.6, 41, 2.3 * b, { lean: .3 });
+  relight(s, m.leg, 28, 42, 14, 18, { max: 3 }); contact(s, m.leg, m.coat, 1);
+  tube(s, [[gx, 38], [gx, hy + 5]], (horse ? 5.4 : 4.6) * b, (horse ? 4.2 : 3.6) * b, m.neck);
+  relight(s, m.neck, gx - 3, hy + 3, 8, 14, { max: 3 }); contact(s, m.neck, m.coat, 1);
+  if (horse) { tube(s, [[gx + 3.4, hy + 2], [gx + 5, hy + 10], [gx + 4.6, hy + 18]], 2, 1.4, m.mane); }
+  for (const d of [-1, 1]) { if (goat) tube(s, [[gx + d * 3.6, hy - .6], [gx + d * 9, hy + 1.6]], 1.8, 1, m.neck);
+    else { tube(s, [[gx + d * 3, hy - 2], [gx + d * (horse ? 4.6 : 7.6), hy - (horse ? 7.4 : 5)]], 1.8, .9, m.neck); if (!horse) tube(s, [[gx + d * 4, hy - 2.4], [gx + d * 6.6, hy - 4.4]], .7, .45, m.inner); } }
+  if (horse) { s.ell(gx, hy, 4.6, 4.2, m.neck); tube(s, [[gx, hy + 1], [gx, hy + 8.6]], 3.6, 3, m.neck); s.ell(gx, hy + 9, 3.2, 2.4, m.muz); }
+  else { s.ell(gx, hy, 4.4, 4.2, m.neck); tube(s, [[gx, hy + 1], [gx, hy + 7.4]], 3.2, 2.2, m.neck); }
+  relight(s, m.neck, gx - 2.5, hy - 2, 7, 10, { max: 4 });
+  if (horse) s.poly([[gx - 3, hy - 3.6], [gx + 2.4, hy - 4.6], [gx + 1.4, hy + 1.6], [gx - 1.6, hy]], m.mane);
+  if (o.sig) o.sig(s, m, 'front', [gx, hy]);
+  s.outline();
+  for (const [x, y, r] of [f1, f2]) cleft(s, x, y, r);
+  if (horse) { fe(s, gx - 1.6, hy + 9.6, .7, .55, NOSE); fe(s, gx + 1.6, hy + 9.6, .7, .55, NOSE); }
+  else { fe(s, gx, hy + 8, 1.5, 1, NOSE); }
+  for (const d of [-1, 1]) eye(s, gx + d * 3.3, hy - .2, Object.assign({ rx: .85, ry: 1.1 }, o.eye || {}));
+  if (o.mark) o.mark(s, m, 'front', [gx, hy]); };
+/* antlers: tines along a beam, mirrored by d; in profile the far beam is drawn first in shadow */
+const antlerSet = (s, M, x, y, d, k) => {
+  if (k === 'stag') branch(s, M, x, y, d, [[[0, 0], [2.4, -5], [4.6, -10], [5.6, -15], [4.6, -19]], [[.4, -1.6], [-.8, -4.4]], [[2.4, -5], [.4, -8]], [[4.6, -10], [2.4, -13]], [[5.6, -15], [8.6, -17.6]], [[5.4, -16], [3.6, -19.6]]]);
+  if (k === 'coral') branch(s, M, x, y, d, [[[0, 0], [1.4, -4], [1, -8], [2.6, -12]], [[1.4, -4], [4.4, -6], [5, -9.4]], [[1, -8], [-1.4, -10.6]], [[4.4, -6], [7, -6.6]], [[2.6, -12], [4.6, -13.4]]], 1.2, .7);
+  if (k === 'sideStag') branch(s, M, x, y, 1, [[[0, 0], [-2, -5], [-5, -10], [-6, -15], [-5, -19]], [[-.5, -1.5], [3.5, -3]], [[-2, -5], [1.6, -7.4]], [[-5, -10], [-2, -13]], [[-6, -15], [-9, -18]], [[-6, -16], [-3.4, -19]]]);
+  if (k === 'sideCoral') branch(s, M, x, y, 1, [[[0, 0], [-1, -4], [-.4, -8], [-2, -12]], [[-1, -4], [-4.4, -6], [-5.4, -9.4]], [[-.4, -8], [2, -10.4]], [[-4.4, -6], [-7, -6]], [[-2, -12], [-4, -13.6]]], 1.2, .7); };
+const antlers = (key, cM, glowC) => (s, m, v, [x, y]) => { const M = m[cM];
+  if (v === 'front') { antlerSet(s, M, x - 2.6, y - 3, -1, key); antlerSet(s, M, x + 2.6, y - 3, 1, key); }
+  if (v === 'side') { const D = mats(s, { d: mix(glowC || '#d8c49a', '#1a1430', .35) }).d; antlerSet(s, D, x + .8, y - 3.8, 1, 'side' + key[0].toUpperCase() + key.slice(1)); antlerSet(s, M, x - .6, y - 3.2, 1, 'side' + key[0].toUpperCase() + key.slice(1)); } };
+/* a horn on the brow: a spiral cone */
+const horn = (M, len = 11) => (s, m, v, [x, y]) => { const hx = v === 'front' ? x : x + 1.6, hy = v === 'front' ? y - 3.4 : y - 3.6, tx = v === 'front' ? x : x + 6, ty = hy - len;
+  if (v !== 'front' && v !== 'side') return; s.poly([[hx - 1.5, hy], [tx, ty], [hx + 1.5, hy]], m[M]); s.edges(m[M]); relight(s, m[M], hx - 1, hy - len / 2, 3, len); };
+const hornMark = (c, len = 11) => (s, m, v, [x, y]) => { const hx = v === 'front' ? x : x + 1.6, hy = v === 'front' ? y - 3.4 : y - 3.6, tx = v === 'front' ? x : x + 6;
+  for (let i = 1; i < 4; i++) { const t = i / 4, px = hx + (tx - hx) * t, py = hy - len * t, w = 1.5 * (1 - t); stroke(s, px - w, py + .5, px + w, py - .5, c, .25); } };
+const seq = (...fs) => (s, m, v, h) => { for (const f of fs) if (f) f(s, m, v, h); };
+/* the mirelight stag: a bog-dark stag, its antlers glowing marsh green with drifting motes */
+const MIRE = { kind: 'stag', b: 1, coat: '#4a5a3e', neck: '#3e4c34', belly: '#7a8a5a', leg: '#3a4630', x1: ['#3a8a4a', '#5ac85a', '#9af07a', '#d0ffb0', '#ffffff'], eye: { iris: '#9af07a', ink: '#1a2a14' },
+  sig: antlers('stag', 'x1', '#5ac85a'), mark: (s, m, v) => { for (let i = 0; i < 6; i++) { const x = (v === 'front' ? 10 : 30) + hash(i, 41) * 34, y = 4 + hash(i, 43) * 16; glow(s, x, y, '#9af07a', .5, .5); } } };
+/* the star stag: a night-blue stag with stars in its coat and pale antlers */
+const STAR = { kind: 'stag', b: 1.02, coat: '#2a3058', neck: '#262a50', belly: '#3a4270', leg: '#22284a', x1: ['#c8c8e0', { lo: .3 }], eye: { iris: '#c8d8ff', ink: '#0e1028' },
+  sig: antlers('stag', 'x1', '#c8c8e0'), mark: (s, m, v) => { for (let i = 0; i < 18; i++) { const x = 8 + hash(i, 51) * 48, y = 26 + hash(i, 53) * 26, g = s.get(x, y);
+    if (g === m.coat || g === m.neck || g === m.leg) fe(s, x, y, .45, .45, i % 4 ? '#e8e8ff' : '#fff0a0'); } twinkle(s, v === 'front' ? 50 : 14, 10, '#e8e8ff'); twinkle(s, v === 'front' ? 12 : 26, 16, '#fff0a0', 1); } };
+/* the kirin: a golden scaled deer-horse with coral antlers, a flame-like mane and a tufted tail; it walks on grass
+   without bending it (a little glow under each hoof) */
+const KIRIN = { kind: 'kirin', b: 1, coat: '#e0a83a', neck: '#e8b444', belly: '#f8e8a0', leg: '#c88a2a', hoof: '#6a4a2a', mane: '#5ab8a8', x2: ['#4ab8a0', '#6ae8c8', '#a8f8e0', '#d8fff0', '#ffffff'], eye: { iris: '#4a8a3a' },
+  sig: seq(antlers('coral', 'x2', '#6ae8c8'), (s, m, v, [x, y]) => { if (v === 'side') { tube(s, [[x - 4, y + 2], [x - 9, y + 8], [x - 14, y + 13]], 2.4, 1.4, m.mane); }
+    if (v === 'front') { for (const d of [-1, 1]) tube(s, [[x + d * 3, y + 5], [x + d * 7, y + 9], [x + d * 6.4, y + 14]], 1.8, 1, m.mane); }
+    if (v === 'side' || v === 'front') scallops(s, m.coat, m.leg, 1, [8, 26, 56, 46], 3.4, 2.8, 1.1, .38); }),
+  mark: (s, m, v) => { const xs = v === 'front' ? [24.6, 27.4, 36.6, 39.4] : [16, 25, 42, 45]; for (const x of xs) fe(s, x, 59.4, 1.6, .4, '#fff0a0'); } };
+/* the kelpie: a sea-dark water horse, weed in its mane and tail, a wet sheen and drips falling from it */
+const KELPIE = { kind: 'horse', b: 1.04, coat: '#2e5a5a', neck: '#2a5254', belly: '#4a7a72', leg: '#24484a', mane: '#3a7a3a', muz: '#4a7a72', eye: { iris: '#7ae8c8', ink: '#0a1a1a' },
+  mark: (s, m, v) => { const D = v === 'front' ? [[22, 46], [42, 48], [30, 52], [45, 30]] : [[12, 52], [36, 50], [52, 34], [24, 48]]; for (const [x, y] of D) { fe(s, x, y, .5, .8, '#9ae8e0'); fe(s, x, y + 2.4, .35, .5, '#6ac8c8'); }
+    const W = v === 'front' ? [[37, 30], [38, 40], [44, 50], [36, 22]] : [[38, 22], [42, 18], [12, 46], [12, 40]]; for (const [x, y] of W) { stroke(s, x - 1, y, x + 1, y + 2, '#5ab84a', .4); fe(s, x + 1.2, y + 2.6, .5, .5, '#7ad85a'); }
+    stroke(s, v === 'front' ? 25 : 30, v === 'front' ? 37 : 34, v === 'front' ? 28 : 36, v === 'front' ? 35 : 33, '#9ae8e0', .3); } };
+/* the unicorn of the Hollow: muddy, bad-tempered and very good at hiding; dun-lilac, mud to the knees, a scowl, a
+   dull pearl horn, burrs in its mane */
+const TWI_U = { kind: 'horse', b: 1, coat: '#8a7aa8', neck: '#8a7aa8', belly: '#a89ac0', leg: '#7a6a96', mane: '#4a3a5a', muz: '#b0a2c8', x1: ['#d8d0c0', { lo: .32 }], eye: { iris: '#c84a4a' },
+  sig: seq(horn('x1', 10), (s, m, v) => { const mud = mats(s, { mud: ['#6a4a2a', { lo: .4 }] }).mud; paint(s, [m.leg, m.legB, m.hoof], mud, 2, (x, y) => y > 49 + hash(Math.round(x), 3) * 3); }),
+  mark: seq(hornMark('#8a7a68', 10), (s, m, v, [x, y]) => { if (v === 'front') { stroke(s, x - 5.4, y - 3, x - 1.6, y - 1.6, '#2a1a2a', .5); stroke(s, x + 5.4, y - 3, x + 1.6, y - 1.6, '#2a1a2a', .5); }
+    else stroke(s, x - 1.4, y - 2.4, x + 2.8, y - 1.8, '#2a1a2a', .5);
+    for (const [a, b] of v === 'front' ? [[35, 26], [36, 33]] : [[38, 25], [42, 20]]) fe(s, a, b, .8, .8, '#5a4a2a'); for (const [a, b] of v === 'front' ? [[26, 52], [40, 50]] : [[20, 52], [44, 54]]) fe(s, a, b, .7, .5, '#4a3018'); }) };
+/* the celestial unicorn: the one in the paintings, moon-white, a gold spiral horn, a silver mane and stars trailing after
+   it like ducklings */
+const CEL_U = { kind: 'horse', b: 1.04, coat: '#ece8ff', neck: '#ece8ff', belly: '#ffffff', leg: '#dcd6f4', mane: '#a8b8e8', muz: '#f6f2ff', hoof: '#c8a040', coatO: { lo: .3, cool: '#6a6ab8' }, x1: ['#f0c75a', { hi: .4, gl: .8 }], eye: { iris: '#6a5ab8' },
+  sig: horn('x1', 12), mark: seq(hornMark('#a87a20', 12), (s, m, v) => { const P = v === 'front' ? [[8, 30], [12, 22], [54, 26], [50, 16], [6, 44]] : [[4, 30], [8, 22], [14, 16], [2, 40], [20, 10]];
+    P.forEach(([x, y], i) => twinkle(s, x, y, i % 2 ? '#fff0a0' : '#e0e8ff', 1.4 - i * .12)); }) };
+/* the chimehorn: a stocky mountain goat whose ridged horns are hung with little brass chimes; a beard and a cross look */
+const CHIME = { kind: 'goat', b: .92, coat: '#c8ccd8', neck: '#b8bccc', belly: '#e0e2ea', leg: '#a8acbc', hoof: '#3a3a44', x1: ['#6a6a78', { lo: .4 }], x2: ['#d8a840', { hi: .4, gl: .75 }], eye: { iris: '#d8a030', ink: '#2a1a10' },
+  sig: (s, m, v, [x, y]) => { const H = (d, sx) => [[x + d * sx, y - 3], [x + d * (sx + 3), y - 8], [x + d * (sx + 8), y - 9], [x + d * (sx + 11), y - 5]];
+    if (v === 'front') for (const d of [-1, 1]) { tube(s, H(d, 2), 1.7, .8, m.x1); for (const t of [6, 9.6]) { tube(s, [[x + d * (2 + t), y - 7], [x + d * (2 + t), y - 1.6]], .8, .8, m.x2); } }
+    if (v === 'side') { tube(s, [[x - 1, y - 3.4], [x - 4, y - 8], [x - 9, y - 9], [x - 12, y - 5]], 1.8, .8, m.x1); for (const t of [5, 9]) tube(s, [[x - t, y - 8.4], [x - t, y - 2.6]], .8, .8, m.x2);
+      tube(s, [[x + 5, y + 4], [x + 4.6, y + 9]], 1.3, .6, m.belly); }
+    if (v === 'front') tube(s, [[x, y + 8], [x, y + 13]], 1.4, .6, m.belly); if (v === 'side' || v === 'front') grain(s, m.x1, (gx, gy) => (gy % 2 ? 1 : null)); },
+  mark: (s, m, v, [x, y]) => { const B = v === 'front' ? [[x - 8, y - 1.2], [x - 11.6, y - 1.2], [x + 8, y - 1.2], [x + 11.6, y - 1.2]] : [[x - 5, y - 2.2], [x - 9, y - 2.2]];
+    for (const [a, b] of B) fe(s, a, b + .3, .4, .4, '#6a4a10'); const R = v === 'front' ? [[x - 15, y - 8], [x + 15, y - 8]] : [[x - 14, y - 11]];
+    for (const [a, b] of R) { stroke(s, a, b, a - 1.4, b - 1.4, '#f0d070', .25); stroke(s, a + 1, b - 1, a, b - 2.6, '#f0d070', .25); }
+    if (v === 'front') { stroke(s, x - 5.6, y - 2.4, x - 1.6, y - 1.4, '#3a2a30', .45); stroke(s, x + 5.6, y - 2.4, x + 1.6, y - 1.4, '#3a2a30', .45); } } };
+/* the nimbus grazer: a big woolly cloud of a beast, its fleece in billows, short dark legs, a grey face and curled horns;
+   a little rain falls from under its belly */
+const NIMBUS = { kind: 'goat', b: 1.06, coat: '#e8eef8', neck: '#5a6478', belly: '#c8d4e8', leg: '#4a5468', hoof: '#2a2a34', coatO: { lo: .28, cool: '#5a6aa0' }, x1: ['#c8c0a8', { lo: .32 }], eye: { iris: '#5a8ac8' },
+  body: (s, m, v) => { const P = v === 'front' ? [[21, 36, 7], [32, 32, 8], [43, 36, 7], [25, 43, 7], [39, 43, 7], [32, 46, 6], [16, 41, 5], [48, 41, 5]] : [[14, 34, 6], [22, 30, 8], [32, 29, 8.4], [40, 32, 6.6], [18, 40, 6], [30, 41, 7.4], [41, 40, 5.6], [10, 38, 4.4]];
+    for (const [a, b, r] of P) s.ell(a, b, r, r * .86, m.coat); soft(s, m.coat, 26, 28, 24, 18);
+    paint(s, m.coat, m.belly, 2, (px, py) => P.some(([a, b, r]) => Math.abs(Math.hypot(px - a, py - b * 1) - r * .78) < .45 && py > b)); },
+  sig: (s, m, v, [x, y]) => {
+    if (v === 'front') { for (const d of [-1, 1]) tube(s, [[x + d * 3, y - 2.6], [x + d * 7, y - 4.6], [x + d * 8.4, y - 1], [x + d * 6.4, y + 1]], 1.4, .9, m.x1); s.ell(x, y - 4, 4, 2.4, m.coat); }
+    else { tube(s, [[x - 1.6, y - 3], [x - 5, y - 5.4], [x - 6.6, y - 2], [x - 4.6, y + .4]], 1.4, .9, m.x1); s.ell(x - 2, y - 4.6, 3.6, 2.4, m.coat); } },
+  mark: (s, m, v) => { const xs = v === 'front' ? [22, 28, 36, 42] : [20, 26, 34]; xs.forEach((x, i) => { const y = 52 + (i % 2) * 2.4; stroke(s, x, y, x - .6, y + 1.8, '#8ab8e8', .3); }); } };
+
+/* ================================ LIZARDS, SERPENTS AND THE SEA ================================ */
+/* a low lizard: a long body on splayed elbows, a wedge head, a tapering tail; o.sig before the outline, o.mark after */
+const lzMats = (s, o) => mats(s, { skin: [o.skin, { lo: .4 }], skinD: mix(o.skin, '#100810', .35), belly: [o.belly, { lo: .3 }], x1: o.x1 || '#2a2a34', x2: o.x2 || '#ff9a3a', x3: o.x3 || '#ffe070' });
+const lzSide = o => s => { const m = lzMats(s, o);
+  tube(s, [[40, 50], [43, 54], [44, 57.6]], 2, 1.6, m.skinD); tube(s, [[22, 50], [19, 54], [20, 57.6]], 2.2, 1.6, m.skinD);
+  tube(s, [[18, 48], [10, 50], [4, 54], [1, 58]], 4.6, .8, m.skin);
+  s.ell(30, 47, 14, 5.6, m.skin); s.ell(47, 44, 6.6, 4.4, m.skin); s.poly([[49, 41], [59, 44], [58, 47], [49, 48]], m.skin); soft(s, m.skin, 28, 42, 18, 8);
+  swap(s, m.skin, m.belly, (x, y) => y > 49.4 && x > 14 && x < 54);
+  tube(s, [[36, 49], [38, 54], [37, 57.6]], 2.4, 1.8, m.skin); tube(s, [[24, 49], [27, 54], [26, 57.6]], 2.6, 1.8, m.skin); contact(s, m.skin, m.skinD, 1);
+  if (o.sig) o.sig(s, m, 'side');
+  s.outline();
+  for (const x of [36, 25.4]) toes(s, x + 1, 58.4, 3, 1.3, '#1a1010');
+  eye(s, 50.6, 42.6, Object.assign({ rx: 1.1, ry: 1, look: .3 }, o.eye || {})); stroke(s, 51, 46.6, 58, 45.6, '#1a1010', .3); fe(s, 57.6, 43.6, .4, .3, '#1a1010');
+  if (o.mark) o.mark(s, m, 'side'); };
+const lzFront = o => s => { const m = lzMats(s, o);
+  tube(s, [[38, 46], [48, 44], [56, 40], [58, 34]], 3.4, 1, m.skin);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 8, 46], [32 + d * 15, 48], [32 + d * 16, 57.6]], 2.6, 2, m.skin); s.ell(32 + d * 16.6, 58, 3.2, 1.3, m.skin); }
+  s.ell(32, 47, 11, 8, m.skin); soft(s, m.skin, 30, 43, 12, 9);
+  s.ell(32, 39, 8, 6.4, m.skin); s.ell(32, 44.6, 6, 2.6, m.belly); soft(s, m.skin, 30, 37, 9, 7, { min: 2 });
+  if (o.sig) o.sig(s, m, 'front');
+  s.outline();
+  for (const d of [-1, 1]) toes(s, 32 + d * 16.6, 58.4, 3, 1.4, '#1a1010');
+  for (const d of [-1, 1]) eye(s, 32 + d * 5.4, 37.4, Object.assign({ rx: 1.2, ry: 1.1 }, o.eye || {}));
+  stroke(s, 27, 42, 37, 42, '#1a1010', .3); fe(s, 30.6, 40, .35, .3, '#1a1010'); fe(s, 33.4, 40, .35, .3, '#1a1010');
+  if (o.mark) o.mark(s, m, 'front'); };
+/* the glassback: a sand-brown lizard with a ridge of black volcanic glass plates down its back, each with a hot glint */
+const GLASS = { skin: '#9a6a3a', belly: '#d8b070', x1: ['#14121a', '#262430', '#3a3848', '#6a6880', '#c8c8e8'], eye: { iris: '#e8a030' },
+  sig: (s, m, v) => { const P = v === 'side' ? [[16, 44, 3], [22, 41, 4.4], [28.4, 39.6, 5], [35, 40, 4.6], [41, 41.4, 3.6], [46, 39.4, 2.4]] : [[24, 40, 3.6], [40, 40, 3.6], [28, 36, 4], [36, 36, 4], [32, 33, 4.4]];
+    for (const [x, y, h] of P) { s.poly([[x - h * .6, y + 2], [x - h * .3, y - h], [x + h * .5, y - h * .7], [x + h * .7, y + 2]], m.x1); } relight(s, m.x1, 24, 32, 20, 10); },
+  mark: (s, m, v) => { const P = v === 'side' ? [[21.2, 38], [27.6, 36], [34.2, 37], [40.4, 38.6]] : [[27, 33.6], [31.4, 30], [35.2, 33.6]]; for (const [x, y] of P) fe(s, x, y, .7, .4, '#ff9a3a'); } };
+/* the ember salamander: a lizard of living coal, black and cracked, its seams glowing orange, a fin of flame on its back */
+const SALA = { skin: '#2a2420', belly: '#4a3a30', eye: { iris: '#ffb04a', ink: '#2a0a04' },
+  sig: (s, m, v) => { const F = mats(s, { f: FIRE }).f; if (v === 'side') { for (const [x, h, l] of [[20, 6, -2], [27, 9, -3], [34, 8, -2], [41, 5, -1]]) flame(s, F, x, 42.4, h, 2.4, l); }
+    else { flame(s, F, 26, 36, 6, 2.2, -2); flame(s, F, 32, 33, 9, 2.6, 0); flame(s, F, 38, 36, 6, 2.2, 2); } },
+  mark: (s, m, v) => { const C = v === 'side' ? [[[14, 46], [18, 48], [22, 46.6], [26, 49]], [[30, 45], [34, 47.6], [38, 45.6]], [[44, 44], [47, 46.6]], [[5, 54], [9, 51.6]]] : [[[24, 44], [28, 47], [27, 50]], [[36, 45], [39, 48], [42, 47]], [[29, 38], [32, 40]], [[16, 50], [17, 55]], [[48, 50], [47, 55]]];
+    for (const L of C) for (let i = 1; i < L.length; i++) { stroke(s, L[i - 1][0], L[i - 1][1], L[i][0], L[i][1], '#ff7a2a', .45); stroke(s, L[i - 1][0], L[i - 1][1], L[i][0], L[i][1], '#ffd070', .2); } } };
+/* the basilisk hatchling: a coiled young serpent, rust and gold, still wearing a cap of its eggshell over a little
+   crown-shaped crest, with the stare nobody should meet */
+const bsMats = s => mats(s, { body: ['#8a5a2a', { lo: .4 }], belly: ['#e8c070', { lo: .3 }], crest: ['#e8b030', { hi: .4, gl: .75 }], shell: ['#f0e8d8', { lo: .3 }], tongue: '#d83a3a' });
+const bsF = s => { const m = bsMats(s);
+  s.ell(32, 54, 18, 5.4, m.body); s.ell(32, 49, 14, 5, m.body); s.ell(32, 44.6, 10, 4.4, m.body); soft(s, m.body, 28, 44, 20, 12);
+  scallops(s, m.body, m.belly, 1, [12, 40, 52, 60], 3.4, 2.8, 1.1, .38);
+  tube(s, [[32, 44], [33, 36], [32, 28]], 4, 3.4, m.body); s.ell(32, 31, 2.8, 6, m.belly);
+  s.ell(32, 22, 7, 6, m.body); soft(s, m.body, 30, 20, 8, 7, { min: 2 });
+  for (const x of [27, 32, 37]) s.poly([[x - 1.6, 17.4], [x, 12.6], [x + 1.6, 17.4]], m.crest);
+  s.poly([[24.6, 18], [26, 13], [29, 15], [31, 11.4], [34, 14.4], [37, 12.4], [39.4, 17], [36, 15.6], [32, 16.6], [28, 15.6]], m.shell); s.edges(m.shell);
+  s.outline();
+  for (const d of [-1, 1]) { fe(s, 32 + d * 3.6, 21.6, 1.8, 1.6, '#f0e040'); fe(s, 32 + d * 3.6, 21.6, .4, 1.3, INK); fe(s, 32 + d * 3.2, 21, .4, .4, WHITE); }
+  stroke(s, 32, 26, 32, 28.4, '#d83a3a', .3); stroke(s, 32, 28.4, 31, 29.6, '#d83a3a', .25); stroke(s, 32, 28.4, 33, 29.6, '#d83a3a', .25); };
+const bsS = s => { const m = bsMats(s);
+  s.ell(30, 54, 20, 5.4, m.body); s.ell(28, 49, 15, 5, m.body); tube(s, [[12, 52], [6, 56], [2, 54]], 2.6, .8, m.body); soft(s, m.body, 26, 46, 20, 12);
+  scallops(s, m.body, m.belly, 1, [6, 42, 50, 60], 3.4, 2.8, 1.1, .38);
+  tube(s, [[34, 47], [40, 40], [42, 32], [44, 26]], 4.2, 3.4, m.body); swap(s, m.body, m.belly, (x, y) => y < 46 && y > 26 && x > 41.6);
+  s.ell(46, 22, 6.4, 5.4, m.body); s.poly([[49, 19], [56, 22], [55, 25], [49, 26]], m.body); soft(s, m.body, 45, 20, 8, 6, { min: 2 });
+  for (const x of [40, 44, 48]) s.poly([[x - 1.6, 17.4], [x, 12.6], [x + 1.6, 17.4]], m.crest);
+  s.poly([[38, 19], [39, 13.6], [42, 15.4], [44.4, 12], [47, 14.6], [50, 13.4], [51, 18], [47, 16.4], [43, 17]], m.shell); s.edges(m.shell);
+  s.outline();
+  fe(s, 48.4, 21.4, 1.8, 1.6, '#f0e040'); fe(s, 48.8, 21.4, .4, 1.3, INK); fe(s, 48, 20.8, .4, .4, WHITE);
+  stroke(s, 55.6, 24.4, 59, 25, '#d83a3a', .3); stroke(s, 59, 25, 60.6, 24, '#d83a3a', .25); stroke(s, 59, 25, 60.6, 26.2, '#d83a3a', .25); };
+/* the kraken calf: a young kraken the size of a fishing boat, a great mantle, one huge eye, eight curling arms with
+   pale suckers, one coiled round a broken oar */
+const krMats = s => mats(s, { skin: ['#7a3a6a', { lo: .4 }], skinD: '#5a2a50', belly: ['#d8a0b8', { lo: .3 }], oar: ['#9a7a4a', { lo: .38 }] });
+/* spots: rounded dabs one step down the coat, scattered by the hash, only on the given materials */
+const spots = (s, on, lv, box, n, seed, r = .9) => { for (let i = 0; i < n; i++) { const x = box[0] + hash(i, seed) * (box[2] - box[0]), y = box[1] + hash(i, seed + 3) * (box[3] - box[1]), rr = r * (.6 + hash(i, seed + 5) * .7);
+  paint(s, on, Array.isArray(on) ? on[0] : on, lv, (px, py) => Math.hypot(px - x, (py - y) * 1.2) < rr, [x - 2, y - 2, x + 2, y + 2]); } };
+const krArm = (s, m, pts, M) => { tube(s, pts, 3.2, .7, M || m.skin); };
+const krSuck = (s, pts, n = 4) => { for (let i = 1; i <= n; i++) { const t = i / (n + 1), j = Math.min(pts.length - 2, Math.floor(t * (pts.length - 1))), f = t * (pts.length - 1) - j, x = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, y = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f; fe(s, x, y + .6, .55, .45, '#f0c8d8'); } };
+const KR_F = [[[22, 44], [12, 50], [6, 46], [5, 40]], [[26, 48], [20, 56], [12, 58]], [[30, 50], [28, 58], [24, 60]], [[34, 50], [36, 58], [40, 60]], [[38, 48], [44, 56], [52, 58]], [[42, 44], [52, 50], [58, 46], [59, 40]]];
+const krF = s => { const m = krMats(s);
+  tube(s, [[48, 26], [58, 44]], .9, .9, m.oar); s.poly([[56, 40], [61, 48], [58, 52], [54, 44]], m.oar);
+  KR_F.forEach((p, i) => krArm(s, m, p, i % 5 === 0 ? m.skinD : m.skin));
+  s.ell(32, 26, 15, 17, m.skin); s.ell(32, 42, 12, 7, m.skin); soft(s, m.skin, 28, 20, 18, 20);
+  spots(s, m.skin, 1, [18, 10, 46, 36], 22, 7, 1.1);
+  s.outline();
+  KR_F.forEach(p => krSuck(s, p));
+  for (const d of [-1, 1]) { fe(s, 32 + d * 6, 34, 3.2, 2.8, '#f0e8c0'); fe(s, 32 + d * 6, 34.4, 2.4, .8, INK); fe(s, 32 + d * 5, 33, .8, .6, WHITE); }
+  stroke(s, 27, 39.6, 37, 39.6, '#3a1430', .35); };
+const KR_S = [[[34, 44], [44, 50], [52, 48], [56, 42], [52, 38]], [[30, 48], [36, 56], [46, 58], [52, 56]], [[26, 48], [26, 56], [32, 60]], [[22, 46], [16, 54], [8, 58]], [[20, 42], [10, 44], [4, 50], [6, 56]]];
+const krS = s => { const m = krMats(s);
+  tube(s, [[46, 30], [58, 46]], .9, .9, m.oar); s.poly([[56, 42], [62, 50], [59, 54], [54, 46]], m.oar);
+  KR_S.forEach((p, i) => krArm(s, m, p, i % 2 ? m.skinD : m.skin));
+  s.ell(22, 24, 15, 12, m.skin); s.ell(32, 38, 10, 9, m.skin); soft(s, m.skin, 20, 18, 20, 16);
+  spots(s, m.skin, 1, [8, 12, 36, 32], 20, 9, 1.1);
+  s.outline();
+  KR_S.forEach(p => krSuck(s, p));
+  fe(s, 36, 34, 3.6, 3.2, '#f0e8c0'); fe(s, 36.6, 34.4, 2.8, .9, INK); fe(s, 35, 33, .9, .7, WHITE); };
+/* the selkie: a silver sea-moon seal with big dark eyes, a pearl at its chest and a shell comb in one flipper (sometimes
+   it is a girl combing her hair on the rocks) */
+const skMats = s => mats(s, { coat: ['#c8cce0', { lo: .34, cool: '#5a5aa0' }], coatD: '#9aa0c0', belly: ['#eef0fa', { lo: .3 }], pearl: ['#e8e4f0', { hi: .4, gl: .85 }], comb: ['#e8a0a0', { lo: .32 }] });
+const skF = s => { const m = skMats(s);
+  for (const d of [-1, 1]) s.poly([[32 + d * 8, 50], [32 + d * 17, 56], [32 + d * 16, 59], [32 + d * 6, 57]], m.coatD);
+  s.ell(32, 46, 13, 13, m.coat); s.ell(32, 28, 10, 9.4, m.coat); soft(s, m.coat, 29, 30, 15, 22);
+  s.ell(32, 49, 8, 9, m.belly); relight(s, m.belly, 30, 46, 8, 9);
+  tube(s, [[42, 44], [47, 38], [47, 33]], 2.6, 2.2, m.coat); s.poly([[45, 30], [50, 30], [50, 35], [45, 35]], m.comb); s.ell(32, 41, 2.6, 2.6, m.pearl);
+  spots(s, m.coat, 1, [20, 20, 44, 56], 16, 11, .9);
+  s.ell(32, 31.6, 4.4, 3, m.belly);
+  s.outline();
+  for (let i = 0; i < 5; i++) stroke(s, 45.6 + i, 30, 45.6 + i, 28, '#b86a6a', .25);
+  for (const d of [-1, 1]) eye(s, 32 + d * 4.4, 27, { rx: 1.8, ry: 2, light: '#e8f0ff' });
+  fe(s, 32, 30.6, 1.3, .8, NOSE); for (const d of [-1, 1]) { stroke(s, 32 + d * 2, 32, 32 + d * 7, 31, '#7a7a90', .2); stroke(s, 32 + d * 2, 32.8, 32 + d * 6.6, 33.6, '#7a7a90', .2); }
+  fe(s, 31.2, 40.2, .6, .6, WHITE); };
+const skS = s => { const m = skMats(s);
+  s.poly([[6, 50], [14, 52], [10, 58], [2, 56]], m.coatD);
+  s.ell(26, 50, 18, 8.6, m.coat); s.ell(42, 42, 8, 9, m.coat); s.ell(47, 33, 7, 6.4, m.coat); s.poly([[51, 31], [58, 34], [57, 37], [51, 38]], m.coat); soft(s, m.coat, 30, 38, 22, 16);
+  swap(s, m.coat, m.belly, (x, y) => y > 53 && x > 14);
+  spots(s, m.coat, 1, [10, 28, 54, 54], 18, 13, .9);
+  s.poly([[38, 50], [46, 54], [48, 58], [38, 58]], m.coatD); s.ell(47, 46, 2.4, 2.4, m.pearl);
+  tube(s, [[38, 47], [45, 48], [50, 46]], 2.4, 2, m.coat); s.poly([[50, 42.4], [55, 42], [55.4, 46.4], [50.6, 46.6]], m.comb);
+  s.outline();
+  for (let i = 0; i < 5; i++) stroke(s, 50.6 + i, 42.2, 50.6 + i, 40.4, '#b86a6a', .25);
+  eye(s, 50.6, 32.4, { rx: 1.7, ry: 1.9, light: '#e8f0ff', look: .3 }); fe(s, 57.4, 35, .8, .6, NOSE); stroke(s, 55, 36.6, 60, 36, '#7a7a90', .2); stroke(s, 55, 37.4, 59.6, 38.4, '#7a7a90', .2);
+  fe(s, 46.4, 45.4, .5, .5, WHITE); };
+
+/* ================================ HIPPOGRIFF, SPHINX CUB, WISP ================================ */
+/* the hippogriff (storm_pegasus): an eagle in front and a horse behind, after the griffin: a storm-grey eagle's head and
+   raised wings, a scalloped chest and taloned forelegs on a dappled grey horse's hindquarters with hooves and a long
+   tail; a wisp of storm cloud round its hocks */
+const hgMats = s => mats(s, { horse: ['#a8acb8', { lo: .38 }], horseB: '#6a6e7c', feath: ['#4a4e5e', '#b8bccc', '#dde0ea', '#f2f4fa', '#ffffff'], head: ['#4a4e5e', '#c4c8d6', '#e6e8f0', '#f6f8fc', '#ffffff'],
+  wing: '#5a6478', prim: '#3a4458', primD: '#2e3648', covert: '#8a96b0', beak: ['#d8c060', { hi: .4, gl: .7 }], tal: '#d8b840', tail: ['#5a5e6c', { lo: .4 }], hoof: '#2a2a34', cloud: ['#c8d4e8', { lo: .28, cool: '#5a6aa0' }],
+  featF: '#9a9eae', talF: '#a88a28', wingF: '#3a4254', primF: '#262c3a', primFD: '#20252f', covertF: '#5a6478' });
+const HG_T = '#2a2024', HG_I = '#4ab8f0';
+const hgF = s => { const m = hgMats(s);
+  wing(s, m, 23, 33, -1, .86); wing(s, m, 41, 33, 1, .86);
+  tube(s, [[44, 46], [52, 48], [56, 54], [55, 58]], 2.6, 1.6, m.tail);
+  pillar(s, m.horseB, m.hoof, 18, 46, 3.4); pillar(s, m.horseB, m.hoof, 46, 46, 3.4);
+  s.ell(32, 44, 16, 10, m.horse); relight(s, m.horse, 28, 38, 18, 14); spots(s, m.horse, 3, [16, 36, 48, 52], 14, 21, 1.2);
+  s.ell(32, 38, 10.5, 12, m.feath); relight(s, m.feath, 29, 33, 12, 13);
+  scallops(s, m.feath, m.covert, 2, [20, 33, 44, 52], 4.4, 3.2, 1.3, .4);
+  s.ell(25.5, 47.5, 3, 3.2, m.feath); s.ell(38.5, 47.5, 3, 3.2, m.feath);
+  tube(s, [[25.5, 50], [25, 58]], 1.8, 1.6, m.tal); tube(s, [[38.5, 50], [39, 58]], 1.8, 1.6, m.tal); grain(s, m.tal, (x, y) => (y % 2 ? 1 : null));
+  s.ell(32, 21, 9, 9, m.head); s.ell(32, 28, 6, 3.5, m.head); soft(s, m.head, 30, 20, 11, 12); contact(s, m.head, m.feath, 1);
+  s.poly([[28.5, 22], [35.5, 22], [35, 26], [33.5, 30.5], [32, 32], [31, 29], [29, 26]], m.beak); s.edges(m.beak);
+  for (const x of [14, 50]) { s.ell(x, 56, 5, 2.6, m.cloud); s.ell(x + 3, 54.6, 3, 2, m.cloud); }
+  s.outline();
+  for (const [x, d] of [[25, -1], [39, 1]]) { stroke(s, x, 58.5, x - 3, 60.5, HG_T, .55); stroke(s, x, 58.5, x + 3, 60.5, HG_T, .55); stroke(s, x, 58.5, x + d * .6, 61, HG_T, .55); }
+  cleft(s, 18, 57.8, 2.4); cleft(s, 46, 57.8, 2.4);
+  stroke(s, 32, 27, 32, 31, '#8a7020', .3);
+  eye(s, 27.6, 20.6, { rx: 1.2, ry: 1.3, ink: '#0e1a2a', iris: HG_I }); eye(s, 36.4, 20.6, { rx: 1.2, ry: 1.3, ink: '#0e1a2a', iris: HG_I });
+  stroke(s, 25, 18.4, 30, 19.6, '#4a4e5e', .55); stroke(s, 39, 18.4, 34, 19.6, '#4a4e5e', .55); };
+const hgS = s => { const m = hgMats(s), far = { wing: m.wingF, prim: m.primF, primD: m.primFD, covert: m.covertF };
+  wing(s, far, 34, 31, -1, .72);
+  tube(s, [[14, 38], [8, 42], [5, 50], [7, 56]], 2.8, 1.4, m.tail);
+  hind(s, m.horseB, m.hoof, 22, 44, 2.2);
+  s.ell(43.4, 46.6, 2.6, 3, m.featF); tube(s, [[43.4, 49], [44.4, 58]], 1.6, 1.4, m.talF);
+  s.ell(28, 42, 14, 8.6, m.horse); s.ell(17, 42, 7, 8, m.horse); relight(s, m.horse, 24, 36, 20, 14); spots(s, m.horse, 3, [8, 34, 36, 50], 14, 23, 1.2);
+  tube(s, [[16, 40], [19, 48], [14, 52], [15, 57]], 4.4, 2.2, m.horse); hoof(s, m.hoof, 15.6, 57.8, 2.2); contact(s, m.horse, m.horseB, 1);
+  s.ell(40, 38, 8.4, 10.4, m.feath); relight(s, m.feath, 37, 33, 11, 12);
+  scallops(s, m.feath, m.covert, 2, [32, 32, 49, 49], 4.4, 3.2, 1.3, .4);
+  s.ell(38, 47.6, 3, 3.4, m.feath); tube(s, [[38, 50], [38.6, 58]], 1.8, 1.6, m.tal); grain(s, m.tal, (x, y) => (y % 2 ? 1 : null));
+  wing(s, m, 30, 33, -1, .82);
+  s.ell(45, 21, 8, 8.4, m.head); s.ell(44, 28.4, 5.6, 3.4, m.head); soft(s, m.head, 43, 19, 10, 11); contact(s, m.head, m.feath, 1);
+  s.poly([[49, 18.6], [54, 18.4], [57.6, 20.6], [59.2, 24.4], [58.6, 28.4], [57, 27], [56.6, 25], [53, 25.6], [49.4, 25]], m.beak); s.edges(m.beak);
+  for (const x of [12, 22]) { s.ell(x, 56.4, 5, 2.4, m.cloud); s.ell(x + 2.6, 55, 3, 1.8, m.cloud); }
+  s.outline();
+  stroke(s, 38.6, 58.6, 42, 60.4, HG_T, .55); stroke(s, 38.6, 58.6, 41.4, 61, HG_T, .55); stroke(s, 38.6, 58.6, 36.4, 60.4, HG_T, .5); stroke(s, 44, 58.6, 46.6, 60, HG_T, .5);
+  cleft(s, 15.8, 57.8, 2.2);
+  stroke(s, 49.6, 24.4, 56.6, 25.2, '#8a7020', .32);
+  eye(s, 47.4, 19.8, { rx: 1.2, ry: 1.3, ink: '#0e1a2a', iris: HG_I }); stroke(s, 44.4, 17.4, 50, 18.4, '#4a4e5e', .55); };
+
+/* the sphinx cub: a sandy lion cub in a striped gold-and-lapis headdress, big paws, a tufted tail, one brow up as if
+   it has just asked you something */
+const sxMats = s => mats(s, { fur: ['#d8b070', { lo: .38 }], furD: '#a8804a', belly: ['#f0dca0', { lo: .3 }], cloth: ['#e8c050', { hi: .4 }], lapis: '#3a5aa8', tuft: '#8a5a2a', muz: '#f4e4c0' });
+const sxHood = (s, m, x, y, side) => { const P = side ? [[x - 7, y - 6], [x + 4, y - 7.4], [x + 6, y - 2], [x + 2, y + 2], [x - 1, y + 12], [x - 8, y + 12], [x - 9, y + 2]]
+    : [[x - 8, y - 5], [x + 8, y - 5], [x + 10, y + 4], [x + 9, y + 12], [x + 5, y + 12], [x + 4, y + 2], [x - 4, y + 2], [x - 5, y + 12], [x - 9, y + 12], [x - 10, y + 4]];
+  s.poly(P, m.cloth); s.edges(m.cloth); bars(s, m.cloth, m.lapis, 2, 0, 1, 2.6, 1, [x - 11, y - 3, x + 11, y + 13]); relight(s, m.cloth, x - 4, y - 4, 10, 10, { max: 3 }); };
+const sxF = s => { const m = sxMats(s);
+  tube(s, [[42, 54], [52, 52], [56, 46], [54, 41]], 1.4, 1.1, m.furD); s.ell(54, 39.4, 2.6, 3, m.tuft);
+  s.ell(32, 46, 13, 12, m.fur); soft(s, m.fur, 30, 40, 15, 15);
+  s.ell(32, 47, 7, 9, m.belly); relight(s, m.belly, 30, 44, 7, 8);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 5, 46], [32 + d * 5.6, 56]], 3.4, 3, m.fur); s.ell(32 + d * 6.4, 57, 4.6, 2.6, m.fur); s.ell(32 + d * 13, 56, 5, 3, m.furD); }
+  fur(s, m.fur, 1, [18, 38, 46, 58], .7, 3);
+  sxHood(s, m, 32, 24, false);
+  s.ell(32, 27, 8.6, 7.6, m.fur); soft(s, m.fur, 30, 25, 10, 9, { min: 2 }); s.ell(32, 31.4, 4.2, 3, m.muz);
+  s.outline();
+  for (const d of [-1, 1]) toes(s, 32 + d * 6.4, 58.6, 3, 1.6);
+  eye(s, 28.4, 26.4, { rx: 1.3, ry: 1.5, iris: '#e8b030' }); eye(s, 35.6, 26.4, { rx: 1.3, ry: 1.5, iris: '#e8b030' });
+  stroke(s, 26.4, 23.4, 30.4, 22.4, '#6a4a22', .45); stroke(s, 33.6, 24.2, 37.4, 24.2, '#6a4a22', .45);
+  fe(s, 32, 30.4, 1.2, .8, '#6a3a2a'); stroke(s, 32, 31.2, 32, 32.4, '#5a3a22', .3); stroke(s, 32, 32.4, 30.4, 33.2, '#5a3a22', .3); stroke(s, 32, 32.4, 33.6, 33, '#5a3a22', .3); };
+const sxS = s => { const m = sxMats(s);
+  tube(s, [[16, 40], [8, 36], [6, 28]], 1.4, 1.1, m.furD); s.ell(6, 26.6, 2.6, 3, m.tuft);
+  tube(s, [[42, 46], [43, 52], [43, 57.6]], 2.6, 2.2, m.furD); tube(s, [[20, 46], [22, 52], [20, 57.6]], 2.8, 2.2, m.furD);
+  s.ell(30, 43, 14, 8, m.fur); s.ell(19, 45, 7, 8, m.fur); soft(s, m.fur, 28, 38, 16, 12);
+  swap(s, m.fur, m.belly, (x, y) => y > 47 && x > 18 && x < 44);
+  tube(s, [[18, 46], [15, 53], [17, 57.6]], 3.6, 2.6, m.fur); s.ell(18.4, 58, 4, 1.8, m.fur);
+  tube(s, [[40, 44], [40, 52], [41, 57.4]], 3.2, 2.6, m.fur); s.ell(43, 58, 4.4, 2, m.fur); contact(s, m.fur, m.furD, 1);
+  fur(s, m.fur, 1, [14, 36, 44, 52], .7, 3);
+  sxHood(s, m, 45, 28, true);
+  s.ell(47, 31, 7.6, 7, m.fur); s.ell(52.6, 34, 3.6, 3, m.muz); soft(s, m.fur, 45, 29, 9, 8, { min: 2 });
+  s.outline();
+  toes(s, 43.6, 58.6, 3, 1.5); toes(s, 18.6, 58.6, 3, 1.5);
+  eye(s, 49.4, 30.4, { rx: 1.3, ry: 1.5, iris: '#e8b030', look: .3 }); stroke(s, 47.4, 27, 51.4, 26.2, '#6a4a22', .45);
+  fe(s, 56, 32.6, 1, .8, '#6a3a2a'); stroke(s, 55.6, 35.6, 52, 36, '#5a3a22', .3); };
+
+/* the will-o'-wisp: a small cold light, a pale green flame with a sly face, trailing wisps below and a tiny lantern on
+   a tendril, leading walkers into the deep water */
+const wwMats = s => mats(s, { flame: ['#2a8a4a', '#5ac85a', '#9be07a', '#d8ffb8', '#ffffff'], tail: ['#1e6a3a', '#3a9a4a', '#6ac860', '#a8f090', '#e8ffe0'], lamp: ['#3a3020', '#6a5a3a', '#8a7a50', '#b8a878', '#e8d8b0'], light: ['#d8a030', '#f0c850', '#ffe890', '#fff4c8', '#ffffff'] });
+const wwF = s => { const m = wwMats(s);
+  tube(s, [[32, 38], [29, 46], [34, 52], [30, 58]], 6, .6, m.tail); relight(s, m.tail, 30, 44, 6, 10);
+  s.ell(32, 32, 11, 11, m.flame); flame(s, m.flame, 32, 26, 18, 7, 3); soft(s, m.flame, 29, 28, 13, 14, { min: 2 });
+  tube(s, [[42, 34], [48, 38], [50, 42]], .7, .5, m.tail); s.rect(48, 42, 5, 6, m.lamp); s.ell(50.5, 45, 1.6, 2, m.light, { flat: 3 }); s.rect(48.6, 41, 4, 1, m.lamp);
+  s.outline();
+  for (const d of [-1, 1]) { fe(s, 32 + d * 4, 31, 1.4, 1.8, '#1a3a24'); fe(s, 32 + d * 4 - .4, 30.4, .5, .5, WHITE); }
+  stroke(s, 29, 36.4, 32, 37.6, '#1a3a24', .35); stroke(s, 32, 37.6, 35.4, 35.8, '#1a3a24', .35);
+  motes(s, 8, 31, '#9be07a', [6, 6, 58, 60], '#d8ffb8'); };
+const wwS = s => { const m = wwMats(s);
+  tube(s, [[30, 34], [20, 40], [12, 36], [4, 40]], 6, .6, m.tail); relight(s, m.tail, 22, 34, 10, 6);
+  s.ell(34, 32, 10, 10, m.flame); flame(s, m.flame, 34, 26, 18, 7, -6); soft(s, m.flame, 32, 28, 12, 13, { min: 2 });
+  tube(s, [[42, 34], [47, 38], [49, 42]], .7, .5, m.tail); s.rect(47, 42, 5, 6, m.lamp); s.ell(49.5, 45, 1.6, 2, m.light, { flat: 3 }); s.rect(47.6, 41, 4, 1, m.lamp);
+  s.outline();
+  fe(s, 39, 31, 1.4, 1.8, '#1a3a24'); fe(s, 38.6, 30.4, .5, .5, WHITE); stroke(s, 37, 36.6, 41, 35.4, '#1a3a24', .35);
+  motes(s, 8, 33, '#9be07a', [4, 6, 60, 60], '#d8ffb8'); };
+
+/* ================================ DRAGONS ================================ */
+/* pal: scales (hide), the belly plates, the wing skin and its arm, the horns, the glow in the throat and the eye */
+const DRAKE = { hide: '#58a26e', belly: '#e8d890', skin: '#a8603a', arm: '#3e7a50', horn: '#e8dcc0', glow: '#ff9a3a', iris: '#ffd040', spine: '#3e7a50' };
+const WYVERN = { hide: '#b8a8e0', belly: '#f0ecff', skin: '#8a9ad8', arm: '#8a7ab8', horn: '#f4f0e0', glow: '#bfe8ff', iris: '#5ac8ff', spine: '#7a6aa8' };
+const WYRM = { hide: '#f07a4a', belly: '#ffe0a0', skin: '#e0b040', arm: '#c85a30', horn: '#fff0c0', glow: '#ffd050', iris: '#3a2a10', spine: '#c84a2a' };
+const drMats = (s, p) => mats(s, { hide: [p.hide, { lo: .4 }], hideD: mix(p.hide, '#140c20', .38), belly: [p.belly, { lo: .3 }], skin: [p.skin, { lo: .38 }], arm: p.arm, horn: [p.horn, { lo: .32 }], spine: p.spine });
+const plates = (s, m, box, ux = 0, uy = 1) => bars(s, m.belly, m.hideD, 1, ux, uy, 3, .45, box);
+const spines = (s, m, pts) => { for (const [x, y, h, l] of pts) s.poly([[x - 1.4, y + .6], [x + (l || 0), y - h], [x + 1.4, y + .6]], m.spine); };
+const drClaws = (s, pts) => { for (const [x, y, d] of pts) for (let i = -1; i <= 1; i++) stroke(s, x + i * 1.2, y, x + i * 1.2 + (d || 0) * .8, y + 1.4, '#f0e8d8', .3); };
+/* the drake: four legs, a long neck and tail, membrane wings half raised, a ridge of spines, horns swept back and a
+   throat that glows with the ember in it */
+const drakeSide = p => s => { const m = drMats(s, p);
+  batWing(s, { skin: mats(s, { k: mix(p.skin, '#140c20', .3) }).k, arm: m.hideD }, 34, 32, -1, .9);
+  tube(s, [[40, 44], [43, 51], [42, 57.4]], 2.6, 2, m.hideD); tube(s, [[20, 44], [17, 51], [19, 57.4]], 3, 2, m.hideD);
+  tube(s, [[18, 40], [10, 44], [5, 50], [3, 56]], 4.6, 1, m.hide); s.poly([[0, 54], [3, 52], [6, 56], [3, 60]], m.spine);
+  s.ell(29, 41, 14, 8, m.hide); s.ell(38, 38, 7, 8.4, m.hide); s.ell(19, 41, 7, 7.6, m.hide); soft(s, m.hide, 26, 35, 18, 12, { max: 3 });
+  swap(s, m.hide, m.belly, (x, y) => y > 44.6 && x > 18 && x < 44); plates(s, m, [16, 44, 46, 50], 1, 0);
+  tube(s, [[40, 36], [46, 28], [47, 21]], 4.6, 3.2, m.hide); swap(s, m.hide, m.belly, (x, y) => x > 44 && y > 22 && y < 38 && x - 44 > (38 - y) * .1);
+  tube(s, [[22, 44], [26, 50], [23, 57.4]], 4.4, 2.4, m.hide); tube(s, [[36, 44], [37, 51], [37, 57.4]], 3, 2.2, m.hide); contact(s, m.hide, m.hideD, 1);
+  s.ell(49, 19, 5.6, 4.6, m.hide); s.poly([[51, 16], [61, 19], [60.6, 22.4], [52, 23.4]], m.hide); soft(s, m.hide, 48, 17, 8, 6, { min: 2 });
+  tube(s, [[46, 15.6], [41, 11], [37, 10.6]], 1.4, .5, m.horn); tube(s, [[48, 15], [45, 9], [42, 7.4]], 1.3, .5, m.horn);
+  spines(s, m, [[44, 26, 3, -1], [41, 31, 3.4, -1], [34, 33, 3.6, -1], [27, 33.4, 3.6, -1], [20, 34.6, 3.2, -1], [13, 38.6, 2.6, -1]]);
+  batWing(s, m, 32, 33, -1, .82, { fold: true });
+  s.outline();
+  drClaws(s, [[23.4, 58.4, 1], [37.4, 58.4, 1]]);
+  glow(s, 47, 30, p.glow, 1.6, 2.4); fe(s, 60, 19.4, .5, .4, NOSE); stroke(s, 53, 22.6, 60, 21.8, '#1a1010', .3);
+  eye(s, 50.6, 17.8, { rx: 1.1, ry: 1.1, iris: p.iris, ink: '#1a0a04', look: .3 }); stroke(s, 48.4, 15.8, 52.6, 16.4, '#1a1010', .45); };
+const drakeFront = p => s => { const m = drMats(s, p);
+  batWing(s, m, 24, 34, -1, .9); batWing(s, m, 40, 34, 1, .9);
+  tube(s, [[42, 50], [52, 54], [58, 50], [60, 44]], 3.4, 1, m.hide); s.poly([[58, 46], [61, 41], [63, 46], [60.6, 48]], m.spine);
+  for (const d of [-1, 1]) tube(s, [[32 + d * 10, 44], [32 + d * 13, 52], [32 + d * 13, 57.4]], 3.6, 2.6, m.hideD);
+  s.ell(32, 44, 13, 10, m.hide); soft(s, m.hide, 29, 40, 15, 12, { max: 3 });
+  s.ell(32, 44, 6.4, 9, m.belly); plates(s, m, [24, 34, 40, 54]);
+  for (const d of [-1, 1]) tube(s, [[32 + d * 7, 46], [32 + d * 7.6, 52], [32 + d * 7.4, 57.4]], 3.4, 2.6, m.hide);
+  tube(s, [[32, 38], [32, 26]], 5, 4, m.hide); s.ell(32, 32, 3, 6, m.belly);
+  s.ell(32, 20, 7, 6.4, m.hide); s.ell(32, 25, 5, 3.6, m.hide); soft(s, m.hide, 30, 18, 9, 8, { min: 2 });
+  for (const d of [-1, 1]) tube(s, [[32 + d * 4.6, 16], [32 + d * 9, 10], [32 + d * 10, 6]], 1.5, .5, m.horn);
+  spines(s, m, [[32, 14.4, 3]]);
+  s.outline();
+  drClaws(s, [[24.6, 58.4], [39.4, 58.4], [19, 58.4], [45, 58.4]]);
+  glow(s, 32, 34, p.glow, 1.8, 2.6);
+  for (const d of [-1, 1]) { eye(s, 32 + d * 3.6, 19, { rx: 1.1, ry: 1.2, iris: p.iris, ink: '#1a0a04' }); stroke(s, 32 + d * 6, 16.6, 32 + d * 1.6, 17.6, '#1a1010', .45); fe(s, 32 + d * 1.6, 26, .5, .4, NOSE); } };
+/* the wyvern: two strong legs and a long tail, its wings are its arms, held out from the shoulders with a thumb claw at
+   each wrist; a crest down the back of its head */
+const wyvSide = p => s => { const m = drMats(s, p);
+  batWing(s, { skin: mats(s, { k: mix(p.skin, '#140c20', .3) }).k, arm: m.hideD }, 36, 28, -1, 1);
+  tube(s, [[32, 44], [35, 50], [32, 54], [34, 57.4]], 3, 2, m.hideD);
+  tube(s, [[24, 42], [14, 48], [6, 52], [2, 58]], 5, 1, m.hide); s.poly([[0, 56], [2, 53], [5, 57], [2, 61]], m.spine);
+  s.ell(32, 38, 9, 11, m.hide); soft(s, m.hide, 30, 32, 12, 14, { max: 3 });
+  swap(s, m.hide, m.belly, (x, y) => x > 34 && y > 30); plates(s, m, [34, 28, 44, 50]);
+  tube(s, [[26, 42], [30, 50], [26, 54], [28, 57.4]], 5, 2.4, m.hide); contact(s, m.hide, m.hideD, 1);
+  tube(s, [[36, 30], [42, 22], [44, 16]], 4.2, 3, m.hide); swap(s, m.hide, m.belly, (x, y) => x > 43 && y > 17 && y < 30);
+  s.ell(47, 14, 5.4, 4.4, m.hide); s.poly([[49, 11], [60, 14], [59.6, 17.4], [50, 18.4]], m.hide); soft(s, m.hide, 46, 12, 8, 6, { min: 2 });
+  for (let i = 0; i < 4; i++) s.poly([[44 - i * 2, 12 + i * 2], [38 - i * 2.4, 8 + i * 3], [43 - i * 2, 14 + i * 2]], m.spine);
+  tube(s, [[46, 11], [43, 5]], 1.2, .5, m.horn);
+  batWing(s, m, 33, 30, -1, .92);
+  s.outline();
+  drClaws(s, [[28.4, 58.4, 1], [34.4, 58.4, 1]]);
+  fe(s, 59, 14.4, .5, .4, NOSE); stroke(s, 51, 17.4, 59, 16.8, '#1a1010', .3); glow(s, 44, 22, p.glow, 1, 1.6);
+  eye(s, 49, 12.8, { rx: 1.1, ry: 1.1, iris: p.iris, ink: '#0a1424', look: .3 }); stroke(s, 46.6, 10.8, 51, 11.4, '#1a1010', .45); };
+const wyvFront = p => s => { const m = drMats(s, p);
+  batWing(s, m, 26, 30, -1, 1.02); batWing(s, m, 38, 30, 1, 1.02);
+  tube(s, [[38, 50], [48, 54], [54, 58]], 3.6, 1, m.hide); s.poly([[53, 55], [58, 54], [58, 60], [54, 60]], m.spine);
+  s.ell(32, 40, 9, 12, m.hide); soft(s, m.hide, 30, 35, 11, 14, { max: 3 });
+  s.ell(32, 41, 5, 10, m.belly); plates(s, m, [26, 30, 38, 52]);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 6, 46], [32 + d * 8, 52], [32 + d * 7, 57.4]], 4.6, 2.6, m.hide); }
+  tube(s, [[32, 32], [32, 22]], 4.2, 3.4, m.hide); s.ell(32, 27, 2.4, 4.6, m.belly);
+  s.ell(32, 16, 6.4, 5.8, m.hide); s.ell(32, 21, 4.4, 3.4, m.hide); soft(s, m.hide, 30, 14, 8, 8, { min: 2 });
+  for (const d of [-1, 1]) for (let i = 0; i < 3; i++) s.poly([[32 + d * (3 + i * 1.6), 12 + i], [32 + d * (8 + i * 2.4), 6 + i * 2.6], [32 + d * (5 + i * 1.6), 13 + i * 1.4]], m.spine);
+  s.outline();
+  drClaws(s, [[24.6, 58.4], [39.4, 58.4]]);
+  glow(s, 32, 28, p.glow, 1.2, 1.8);
+  for (const d of [-1, 1]) { eye(s, 32 + d * 3.4, 15, { rx: 1.1, ry: 1.2, iris: p.iris, ink: '#0a1424' }); fe(s, 32 + d * 1.4, 22, .5, .4, NOSE); } };
+/* the wyrmling: a baby wyrm that thinks it is a lap dog: a big head on a round body, stubby wings, a curled tail, a
+   puff of flame from one nostril */
+const wyrmF = s => { const p = WYRM, m = drMats(s, p), F = mats(s, { f: FIRE }).f;
+  for (const d of [-1, 1]) batWing(s, m, 32 + d * 8, 40, d, .5);
+  tube(s, [[40, 54], [50, 56], [54, 50], [50, 46]], 3.4, 1, m.hide); s.poly([[48, 44], [52, 42], [53, 47]], m.spine);
+  s.ell(32, 48, 12, 10, m.hide); soft(s, m.hide, 29, 44, 14, 12, { max: 3 });
+  s.ell(32, 50, 7, 7, m.belly); plates(s, m, [24, 42, 40, 58]);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 8, 52], [32 + d * 9, 57.4]], 3.6, 3, m.hide); s.ell(32 + d * 9.6, 58, 4, 1.8, m.hide); }
+  s.ell(32, 30, 11, 9.4, m.hide); s.ell(32, 36, 6.4, 4, m.hide); soft(s, m.hide, 29, 27, 12, 11, { min: 2 });
+  for (const d of [-1, 1]) tube(s, [[32 + d * 6, 24], [32 + d * 9, 19], [32 + d * 9.6, 16]], 1.6, .6, m.horn);
+  flame(s, F, 40, 37, 7, 1.8, 4);
+  s.outline();
+  drClaws(s, [[22.4, 58.6], [41.6, 58.6]]);
+  for (const d of [-1, 1]) { eye(s, 32 + d * 5, 29.4, { rx: 1.8, ry: 2.2, light: '#fff0d0' }); fe(s, 32 + d * 1.8, 36, .5, .45, NOSE); }
+  stroke(s, 28, 38.6, 32, 39.6, '#5a1a10', .35); stroke(s, 32, 39.6, 36, 38.6, '#5a1a10', .35); };
+const wyrmS = s => { const p = WYRM, m = drMats(s, p), F = mats(s, { f: FIRE }).f;
+  batWing(s, { skin: mats(s, { k: mix(p.skin, '#140c20', .3) }).k, arm: m.hideD }, 30, 40, -1, .55);
+  tube(s, [[20, 50], [10, 54], [6, 48], [10, 44]], 3.6, 1, m.hide); s.poly([[10, 40], [13, 43], [8, 45]], m.spine);
+  tube(s, [[36, 52], [37, 57.4]], 3, 2.4, m.hideD);
+  s.ell(28, 48, 12, 9, m.hide); soft(s, m.hide, 26, 43, 14, 11, { max: 3 });
+  swap(s, m.hide, m.belly, (x, y) => y > 50 && x > 20); plates(s, m, [20, 48, 40, 58], 1, 0);
+  tube(s, [[24, 52], [26, 57.4]], 3.4, 2.8, m.hide); s.ell(28, 58, 4, 1.8, m.hide); tube(s, [[38, 52], [40, 57.4]], 3, 2.4, m.hide); s.ell(41.4, 58, 3.4, 1.6, m.hide);
+  s.ell(42, 32, 10, 9, m.hide); s.ell(50, 36, 5.4, 4.4, m.hide); soft(s, m.hide, 40, 29, 11, 10, { min: 2 });
+  tube(s, [[38, 25], [33, 20], [30, 19]], 1.6, .6, m.horn);
+  spines(s, m, [[34, 39, 3, -1], [26, 39.6, 3, -1], [18, 42, 2.6, -1]]);
+  batWing(s, m, 28, 41, -1, .52);
+  flame(s, F, 56.6, 35, 7, 1.8, 3);
+  s.outline();
+  drClaws(s, [[28, 58.6, 1], [41.6, 58.6, 1]]);
+  eye(s, 45, 30.4, { rx: 1.8, ry: 2.2, light: '#fff0d0', look: .4 }); fe(s, 54.4, 34.4, .5, .45, NOSE); stroke(s, 46, 39, 52, 38.6, '#5a1a10', .35); };
+/* tower floors (towers.js tw_<town>_<n>): the floor's creature in its tower's livery; the Cinder Stack's drake in
+   Forge-Mother Ashka's iron and ember, the Bell Tower of the Winds' wyvern in the Last Bellringer's linen and brass */
+const DRAKE_CINDER = { hide: '#5a5a62', belly: '#e0703a', skin: '#8a3a2a', arm: '#3e3e46', horn: '#ffb040', glow: '#ffd060', iris: '#ffb040', spine: '#e0703a' };
+const WYVERN_BELL = { hide: '#d8d0b0', belly: '#f4f0e0', skin: '#c8a04a', arm: '#a89a70', horn: '#c8a04a', glow: '#bfe8ff', iris: '#3a5a8a', spine: '#c8a04a' };
+/* the floors' 64 x 64 views carry a fine surface grain at the stage's detail (batch 3's floorGrain): short strokes one
+   step down their own ramp by a fixed hash, inside a colour only */
+const floorGrain = (s, ramps) => { const t = s && (s.big && s.K > 1 ? s.big : s); if (!t || !t.render || t.grained || !ramps) return s; const down = new Map();
+  for (const r of ramps) for (let i = 1; i < 5; i++) if (r[i] && !down.has(String(r[i]).toLowerCase())) down.set(String(r[i]).toLowerCase(), i === 1 ? r[2] : r[i - 1]);
+  const r0 = t.render; t.grained = true;
+  t.render = o => { const src = r0.call(t, o); if (!src || !src.length) return src; const W = t.w * t.h === src.length ? t.w : Math.round(Math.sqrt(src.length)), H = Math.floor(src.length / W), out = src.slice();
+    const at = (X, Y) => src[Y * W + X];
+    for (let Y = 1; Y < H - 1; Y++) { const band = Y >> 1; for (let X = 1; X < W - 1; X++) { const c = at(X, Y); if (!c || hash(band, X * 7 + 3) * 9 >= 1) continue;
+      const d = down.get(String(c).toLowerCase()); if (!d || at(X - 1, Y) !== c || at(X + 1, Y) !== c || at(X, Y - 1) !== c || at(X, Y + 1) !== c) continue; out[Y * W + X] = d; } }
+    return out; };
+  return s; };
+const grainBig = id => { for (const v of ['front', 'side']) { const g = A.BIG_VIEWS[v][id]; if (!g) continue;
+  const h = () => { const s = g(); return floorGrain(s, s && (s.mats || (s.big && s.big.mats))); }; Object.assign(h, g); h.fin = true; A.BIG_VIEWS[v][id] = h; } };
+
+/* ================================ COMPANIONS OF FABLE ================================ */
+/* Acorn, the oak dryad: a little bark-bodied figure with an acorn's cap for a hat, oak-leaf hair, twig arms (one holding
+   a bird's nest) and root feet */
+const acMats = s => mats(s, { bark: ['#8a5a32', { lo: .4 }], barkD: '#5a3a22', cap: ['#7a5a32', { lo: .4 }], nut: ['#c8803a', { lo: .36 }], leaf: ['#5a9a3a', { lo: .38 }], nest: '#a88a5a', egg: '#c8e0f0' });
+const acF = s => { const m = acMats(s);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 4, 46], [32 + d * 5, 54], [32 + d * 8, 57.6]], 2.4, 1.4, m.barkD); tube(s, [[32 + d * 5, 55], [32 + d * 2, 58]], 1.2, .8, m.barkD); }
+  s.poly([[24, 34], [40, 34], [38, 50], [26, 50]], m.bark); relight(s, m.bark, 28, 38, 10, 12); bars(s, m.bark, m.barkD, 1, 1, 0, 3, .6, [24, 34, 40, 50]);
+  tube(s, [[24, 36], [17, 40], [13, 36]], 1.4, .8, m.barkD); tube(s, [[40, 36], [46, 42], [48, 44]], 1.4, .8, m.barkD);
+  s.ell(49, 45, 4.6, 2.8, m.nest); s.ell(48, 43.6, 1.4, 1.2, m.egg); s.ell(50.4, 43.6, 1.4, 1.2, m.egg);
+  for (const [x, y] of [[20, 22], [44, 22], [17, 28], [47, 28], [12, 36]]) s.ell(x, y, 3.4, 2.4, m.leaf);
+  s.ell(32, 25, 10, 10, m.nut); soft(s, m.nut, 29, 22, 12, 12);
+  s.ell(32, 17, 12, 6.4, m.cap); tube(s, [[32, 11], [33, 6]], 1, .7, m.barkD);
+  paint(s, m.cap, m.cap, 1, (x, y) => ((Math.round(x * .7) + Math.round(y * .7)) % 2 === 0) && y > 13);
+  s.outline();
+  eye(s, 28.4, 26, { rx: 1.2, ry: 1.5 }); eye(s, 35.6, 26, { rx: 1.2, ry: 1.5 });
+  stroke(s, 30, 30.6, 34, 30.6, '#5a2a10', .35); fe(s, 26, 29, .9, .5, '#e88a6a'); fe(s, 38, 29, .9, .5, '#e88a6a');
+  stroke(s, 27, 22.6, 30, 23.4, '#4a2a14', .4); stroke(s, 37, 22.6, 34, 23.4, '#4a2a14', .4); };
+const acS = s => { const m = acMats(s);
+  tube(s, [[30, 46], [28, 54], [24, 57.6]], 2.4, 1.4, m.barkD); tube(s, [[34, 46], [37, 54], [40, 57.6]], 2.4, 1.4, m.bark);
+  s.poly([[26, 34], [38, 34], [37, 50], [27, 50]], m.bark); relight(s, m.bark, 30, 38, 8, 12); bars(s, m.bark, m.barkD, 1, 1, 0, 3, .6, [26, 34, 38, 50]);
+  tube(s, [[30, 36], [24, 42], [20, 40]], 1.4, .8, m.barkD); tube(s, [[36, 36], [42, 41], [46, 42]], 1.4, .8, m.bark);
+  s.ell(47, 43, 4.4, 2.6, m.nest); s.ell(46, 41.6, 1.4, 1.2, m.egg);
+  for (const [x, y] of [[20, 24], [18, 30], [23, 18], [26, 32]]) s.ell(x, y, 3.4, 2.4, m.leaf);
+  s.ell(33, 25, 9.4, 10, m.nut); soft(s, m.nut, 31, 22, 11, 12);
+  s.ell(31, 17, 11.6, 6.4, m.cap); tube(s, [[31, 11], [30, 6]], 1, .7, m.barkD);
+  paint(s, m.cap, m.cap, 1, (x, y) => ((Math.round(x * .7) + Math.round(y * .7)) % 2 === 0) && y > 13);
+  s.outline();
+  eye(s, 38, 26, { rx: 1.2, ry: 1.5, look: .3 }); stroke(s, 38, 30.6, 41, 30, '#5a2a10', .35); fe(s, 39.4, 29, .9, .5, '#e88a6a'); stroke(s, 36.4, 22.8, 39.6, 23.4, '#4a2a14', .4); };
+/* Nugget, the pebble golem: river stones piled into a body, moss on the shoulders, a gem seam glinting in its chest */
+const ngMats = s => mats(s, { st1: ['#8a8078', { lo: .4 }], st2: ['#6a625c', { lo: .4 }], st3: ['#a8988a', { lo: .38 }], moss: '#6a9a3a', gem: ['#4ab8d8', { hi: .45, gl: .85 }] });
+const ngF = s => { const m = ngMats(s);
+  for (const d of [-1, 1]) { s.ell(32 + d * 7, 55, 5, 3.6, m.st2); s.ell(32 + d * 15, 42, 4.4, 5, m.st3); s.ell(32 + d * 16, 50, 3.6, 3.2, m.st1); }
+  s.ell(32, 42, 12, 11, m.st1); s.ell(32, 23, 9, 8, m.st3); s.ell(26, 33, 5, 4, m.st2);
+  for (const M of [m.st1, m.st2, m.st3]) soft(s, M, 28, 30, 22, 26);
+  for (const d of [-1, 1]) s.ell(32 + d * 11, 33.6, 4, 1.6, m.moss);
+  s.poly([[30, 38], [34, 36], [36, 41], [32, 44], [29, 42]], m.gem); relight(s, m.gem, 31, 38, 4, 4);
+  s.outline();
+  for (const d of [-1, 1]) { fe(s, 32 + d * 3.4, 23, 1.2, 1.4, '#ffd870'); fe(s, 32 + d * 3.4, 23, .5, .6, '#fff8d8'); }
+  stroke(s, 29.6, 27.6, 34.4, 27.6, '#3a3430', .4);
+  for (const [x, y] of [[16, 20], [48, 18], [52, 26]]) { stroke(s, x, y, x + 1.2, y - .6, '#c8d8ff', .25); stroke(s, x + 1.6, y + .8, x + 2.4, y, '#c8d8ff', .25); } };
+const ngS = s => { const m = ngMats(s);
+  s.ell(27, 55, 5, 3.6, m.st2); s.ell(38, 55, 5, 3.6, m.st1); s.ell(22, 42, 4.4, 5, m.st2);
+  s.ell(31, 42, 11, 11, m.st1); s.ell(34, 23, 8.6, 8, m.st3); s.ell(26, 32, 5, 4, m.st2);
+  s.ell(40, 42, 4.4, 5, m.st3); s.ell(41, 50, 3.6, 3.2, m.st1);
+  for (const M of [m.st1, m.st2, m.st3]) soft(s, M, 28, 30, 22, 26);
+  s.ell(26, 33.6, 5, 1.6, m.moss);
+  s.poly([[34, 38], [37.6, 36], [39, 41], [36, 44]], m.gem); relight(s, m.gem, 36, 38, 3, 4);
+  s.outline();
+  fe(s, 38.4, 23, 1.2, 1.4, '#ffd870'); fe(s, 38.4, 23, .5, .6, '#fff8d8'); stroke(s, 37, 27.6, 41.6, 27.4, '#3a3430', .4); };
+/* Smudge (whiskers), the pocket shade: a cat of smoke, ears and long white whiskers, its body thinning into wisps,
+   two lamp-yellow eyes, a stolen coin glinting */
+const smMats = s => mats(s, { smoke: ['#4a4a5e', { lo: .42, cool: '#2a2a50' }], smokeL: ['#6a6a80', { lo: .4 }], coin: ['#e0b040', { hi: .4, gl: .8 }] });
+const smF = s => { const m = smMats(s);
+  tube(s, [[32, 40], [28, 48], [34, 54], [30, 60]], 9, .8, m.smoke); tube(s, [[24, 46], [18, 54], [20, 58]], 3, .6, m.smokeL); tube(s, [[40, 46], [46, 54], [44, 58]], 3, .6, m.smokeL);
+  s.ell(32, 36, 11, 9, m.smoke); s.poly([[22, 30], [22, 16], [29, 26]], m.smoke); s.poly([[42, 30], [42, 16], [35, 26]], m.smoke); soft(s, m.smoke, 29, 30, 14, 14, { min: 1 });
+  s.ell(43, 44, 2.6, 2.6, m.coin);
+  s.outline();
+  for (const d of [-1, 1]) { fe(s, 32 + d * 4.4, 34, 2, 1.6, '#f0d040'); fe(s, 32 + d * 4.4, 34, .5, 1.4, INK); fe(s, 32 + d * 3.8, 33.4, .4, .4, WHITE); }
+  fe(s, 32, 38.4, .9, .6, '#e8a0a8');
+  for (const d of [-1, 1]) { stroke(s, 32 + d * 3, 39, 32 + d * 13, 37.4, '#e8e8f0', .22); stroke(s, 32 + d * 3, 40, 32 + d * 12.6, 41.4, '#e8e8f0', .22); }
+  motes(s, 6, 61, '#6a6a80', [6, 10, 58, 60], '#8a8aa0'); };
+const smS = s => { const m = smMats(s);
+  tube(s, [[28, 38], [18, 42], [10, 40], [4, 44]], 9, .8, m.smoke); tube(s, [[30, 44], [22, 52], [14, 54]], 3, .6, m.smokeL);
+  s.ell(36, 36, 11, 9, m.smoke); s.poly([[32, 30], [33, 16], [39, 26]], m.smoke); s.poly([[38, 30], [42, 17], [44, 28]], m.smoke); s.ell(45, 39, 4.6, 3.6, m.smoke); soft(s, m.smoke, 33, 30, 14, 14, { min: 1 });
+  s.ell(40, 48, 2.6, 2.6, m.coin);
+  s.outline();
+  fe(s, 43, 34, 2, 1.6, '#f0d040'); fe(s, 43.4, 34, .5, 1.4, INK); fe(s, 42.6, 33.4, .4, .4, WHITE); fe(s, 49.4, 38.4, .8, .6, '#e8a0a8');
+  stroke(s, 47, 39.6, 58, 38, '#e8e8f0', .22); stroke(s, 47, 40.6, 57.6, 42, '#e8e8f0', .22);
+  motes(s, 6, 63, '#6a6a80', [2, 10, 60, 60], '#8a8aa0'); };
+/* Quill, the inkling: a blot of ink that got up off the page, glossy blue-black, a goose quill stuck in its head, ink
+   feet leaving dots, a drip on its chin */
+const qlMats = s => mats(s, { ink: ['#1e2a4a', { hi: .4, gl: .8 }], feather: ['#e8e0d0', { lo: .32 }], nib: '#c8a040', page: ['#e8dcb8', { lo: .3 }] });
+const qlF = s => { const m = qlMats(s);
+  s.poly([[14, 58], [50, 58], [52, 61], [12, 61]], m.page);
+  tube(s, [[38, 28], [44, 14], [48, 6]], 2.6, .8, m.feather); bars(s, m.feather, m.feather, 1, 1, .6, 1.6, .4, [38, 4, 50, 28]); tube(s, [[37, 30], [38.6, 26]], .8, .6, m.nib);
+  s.ell(32, 44, 13, 13, m.ink); s.ell(32, 32, 9, 8, m.ink); for (const d of [-1, 1]) { s.ell(32 + d * 12, 52, 4, 5, m.ink); s.ell(32 + d * 6, 57, 4.6, 2.4, m.ink); }
+  soft(s, m.ink, 28, 34, 15, 18);
+  s.outline();
+  for (const d of [-1, 1]) { fe(s, 32 + d * 4, 36, 1.8, 2.2, WHITE); fe(s, 32 + d * 4 + .4, 36.6, 1, 1.4, INK); }
+  stroke(s, 29.6, 42, 34.4, 42, '#e8e8f0', .3); fe(s, 33.6, 45.6, .6, 1, '#1e2a4a');
+  for (const [x, y] of [[16, 59.4], [46, 59.6], [22, 59.6]]) fe(s, x, y, .7, .4, '#1e2a4a'); };
+const qlS = s => { const m = qlMats(s);
+  s.poly([[10, 58], [52, 58], [54, 61], [8, 61]], m.page);
+  tube(s, [[28, 30], [20, 16], [14, 8]], 2.6, .8, m.feather); bars(s, m.feather, m.feather, 1, 1, -.6, 1.6, .4, [12, 6, 30, 30]); tube(s, [[29, 32], [27.6, 28]], .8, .6, m.nib);
+  s.ell(32, 44, 12, 13, m.ink); s.ell(34, 32, 8, 8, m.ink); s.ell(22, 52, 5, 6, m.ink); s.ell(42, 56, 5, 2.4, m.ink); s.ell(28, 57, 4.4, 2.4, m.ink); s.ell(43, 46, 3, 4, m.ink);
+  soft(s, m.ink, 30, 34, 14, 18);
+  s.outline();
+  fe(s, 38, 36, 1.8, 2.2, WHITE); fe(s, 38.8, 36.6, 1, 1.4, INK); stroke(s, 38, 42, 42, 41.4, '#e8e8f0', .3);
+  for (const [x, y] of [[12, 59.6], [18, 59.4]]) fe(s, x, y, .7, .4, '#1e2a4a'); };
+/* Pudding, the custard slime: a wobbling dome of custard with caramel running down from the top, a cherry, a glossy
+   highlight and a pleased face; a spoon stuck in it */
+const pdMats = s => mats(s, { cust: ['#f4d070', { lo: .3, hi: .4 }], caramel: ['#a85a1e', { hi: .36, gl: .7 }], cherry: ['#d02a3a', { hi: .4, gl: .8 }], spoon: ['#c8ccd8', { hi: .45, gl: .85 }], plate: '#e8e4f0' });
+const pdF = s => { const m = pdMats(s);
+  s.ell(32, 57.4, 22, 2.8, m.plate);
+  tube(s, [[44, 34], [52, 20]], 1, 1, m.spoon); s.ell(53, 18, 2.6, 3.4, m.spoon);
+  s.poly([[12, 57], [14, 42], [20, 32], [32, 28], [44, 32], [50, 42], [52, 57]], m.cust); s.ell(32, 33, 14, 6, m.cust); soft(s, m.cust, 28, 36, 20, 20);
+  s.poly([[20, 32], [32, 27], [44, 32], [44, 37], [41, 35], [40, 40], [37, 36], [33, 38], [30, 35], [26, 41], [24, 35], [20, 37]], m.caramel); relight(s, m.caramel, 28, 30, 12, 6);
+  s.ell(32, 24.6, 3.4, 3.4, m.cherry); tube(s, [[32, 22], [34, 17]], .4, .4, m.caramel);
+  s.outline();
+  fe(s, 20, 44, 1.6, 3, '#fff8d8');
+  for (const d of [-1, 1]) { stroke(s, 32 + d * 6.4, 46, 32 + d * 4, 45, '#5a3a10', .45); stroke(s, 32 + d * 4, 45, 32 + d * 1.6, 46, '#5a3a10', .45); }
+  stroke(s, 29, 50, 32, 51.6, '#5a3a10', .4); stroke(s, 32, 51.6, 35, 50, '#5a3a10', .4); fe(s, 24, 49, 1.2, .6, '#f0a070'); fe(s, 40, 49, 1.2, .6, '#f0a070');
+  fe(s, 31, 23.6, .6, .6, WHITE); };
+const pdS = s => { const m = pdMats(s);
+  s.ell(32, 57.4, 22, 2.8, m.plate);
+  tube(s, [[22, 34], [14, 20]], 1, 1, m.spoon); s.ell(13, 18, 2.6, 3.4, m.spoon);
+  s.poly([[12, 57], [13, 44], [20, 33], [34, 28], [46, 33], [52, 44], [54, 57]], m.cust); s.ell(33, 33, 14, 6, m.cust); soft(s, m.cust, 28, 36, 20, 20);
+  s.poly([[21, 32], [33, 27], [46, 32], [47, 38], [43, 35], [41, 41], [38, 36], [34, 39], [31, 35], [27, 40], [24, 35], [21, 37]], m.caramel); relight(s, m.caramel, 29, 30, 12, 6);
+  s.ell(35, 24.6, 3.4, 3.4, m.cherry); tube(s, [[35, 22], [33, 17]], .4, .4, m.caramel);
+  s.outline();
+  fe(s, 20, 44, 1.6, 3, '#fff8d8');
+  stroke(s, 45, 46, 47.4, 45, '#5a3a10', .45); stroke(s, 47.4, 45, 49.6, 46, '#5a3a10', .45); stroke(s, 46, 50.6, 50, 50.6, '#5a3a10', .4); fe(s, 43, 49, 1.2, .6, '#f0a070');
+  fe(s, 34, 23.6, .6, .6, WHITE); };
+/* Bristle (tusky), the bramble imp: a wiry imp of bark and thorn with a crown of bramble and blackberries, and the Boar
+   King's two curved tusks still on it */
+const tkMats = s => mats(s, { bark: ['#8a5a3a', { lo: .4 }], barkD: '#5a3a28', thorn: '#c8b088', leaf: '#4a8a3a', berry: '#3a1a3a', tusk: ['#f0e8d0', { lo: .3 }] });
+const tkThorns = (s, m, pts) => { for (const [x, y, a] of pts) { const r = a * Math.PI / 180; s.poly([[x - Math.sin(r) * 1, y - Math.cos(r) * 1], [x + Math.cos(r) * 3.4, y - Math.sin(r) * 3.4], [x + Math.sin(r) * 1, y + Math.cos(r) * 1]], m.thorn); } };
+const tkF = s => { const m = tkMats(s);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 4, 46], [32 + d * 6, 52], [32 + d * 5, 57.6]], 2.4, 2, m.barkD); s.ell(32 + d * 6, 58, 3, 1.4, m.barkD); }
+  s.ell(32, 42, 8.4, 8, m.bark); relight(s, m.bark, 30, 38, 10, 10);
+  for (const d of [-1, 1]) tube(s, [[32 + d * 7, 38], [32 + d * 13, 42], [32 + d * 15, 48]], 1.8, 1.2, m.bark);
+  s.ell(32, 26, 11, 9.4, m.bark); soft(s, m.bark, 30, 24, 12, 11, { min: 2 });
+  for (const d of [-1, 1]) s.poly([[32 + d * 10, 24], [32 + d * 18, 20], [32 + d * 11, 28]], m.bark);
+  for (let i = 0; i < 6; i++) tube(s, [[22 + i * 4, 18], [20 + i * 4.4 + (i % 2) * 2, 10 + (i % 2) * 2]], 1.4, .7, m.barkD);
+  for (const [x, y] of [[22, 14], [30, 12], [40, 14]]) s.ell(x, y, 2.6, 1.6, m.leaf);
+  tkThorns(s, m, [[22, 40, 160], [42, 40, 20], [24, 46, 200], [40, 46, -20], [20, 30, 150], [44, 30, 30]]);
+  for (const d of [-1, 1]) tube(s, [[32 + d * 4, 31], [32 + d * 7, 33], [32 + d * 7.6, 29]], 1.2, .6, m.tusk);
+  s.outline();
+  for (const [x, y] of [[26, 11], [34, 10.4], [38, 12], [28, 13]]) { fe(s, x, y, 1, 1, '#3a1a3a'); fe(s, x - .3, y - .3, .35, .35, '#8a6aa8'); }
+  for (const d of [-1, 1]) { fe(s, 32 + d * 4, 24.6, 1.4, 1.2, '#f0d040'); fe(s, 32 + d * 4, 24.6, .5, .9, INK); stroke(s, 32 + d * 7, 21.6, 32 + d * 2, 22.6, '#3a2018', .45); }
+  stroke(s, 29, 30.6, 35, 30.6, '#2a1410', .4); };
+const tkS = s => { const m = tkMats(s);
+  tube(s, [[30, 46], [27, 52], [28, 57.6]], 2.4, 2, m.barkD); s.ell(30, 58, 3, 1.4, m.barkD); tube(s, [[34, 46], [37, 52], [37, 57.6]], 2.4, 2, m.bark); s.ell(39, 58, 3, 1.4, m.bark);
+  tube(s, [[26, 44], [18, 48], [14, 44]], 1, .5, m.barkD);
+  s.ell(31, 42, 8, 8, m.bark); relight(s, m.bark, 29, 38, 9, 10);
+  tube(s, [[33, 38], [40, 42], [44, 46]], 1.8, 1.2, m.bark);
+  s.ell(34, 26, 10, 9.4, m.bark); s.ell(42, 29, 4.4, 3.6, m.bark); soft(s, m.bark, 32, 24, 12, 11, { min: 2 });
+  s.poly([[26, 24], [17, 20], [26, 28]], m.bark);
+  for (let i = 0; i < 6; i++) tube(s, [[24 + i * 3.6, 18], [21 + i * 4 - (i % 2) * 2, 10 + (i % 2) * 2]], 1.4, .7, m.barkD);
+  for (const [x, y] of [[24, 14], [32, 11]]) s.ell(x, y, 2.6, 1.6, m.leaf);
+  tkThorns(s, m, [[24, 40, 160], [26, 47, 200], [22, 30, 150], [36, 46, -20]]);
+  tube(s, [[43, 31], [46, 32.4], [47, 28.6]], 1.2, .6, m.tusk);
+  s.outline();
+  for (const [x, y] of [[28, 10.6], [36, 12], [30, 13.4]]) { fe(s, x, y, 1, 1, '#3a1a3a'); fe(s, x - .3, y - .3, .35, .35, '#8a6aa8'); }
+  fe(s, 39.6, 24.6, 1.4, 1.2, '#f0d040'); fe(s, 40, 24.6, .5, .9, INK); stroke(s, 36.6, 21.6, 42, 22.6, '#3a2018', .45); stroke(s, 40, 31, 44.6, 31.4, '#2a1410', .4); };
+/* Barnacle Bill, the sea sprite: a little sea-green sprite all but lost under a captain's hat three sizes too big
+   (gold braid, a barnacle on the brim), a seashell coin in hand, hovering over a ring of foam */
+const blMats = s => mats(s, { body: ['#6fc7d8', { lo: .36 }], hat: ['#2a3450', { hi: .32 }], braid: ['#e0b040', { hi: .4 }], barn: '#d8d0c0', foam: ['#e8f4f8', { lo: .3 }], coin: ['#e0b040', { hi: .4, gl: .8 }] });
+const blF = s => { const m = blMats(s);
+  s.ell(32, 56, 12, 2.6, m.foam);
+  tube(s, [[32, 40], [30, 46], [33, 50]], 7, 1, m.body);
+  s.ell(32, 36, 10, 9, m.body); soft(s, m.body, 30, 33, 12, 11, { min: 2 });
+  for (const d of [-1, 1]) tube(s, [[32 + d * 8, 38], [32 + d * 12, 42], [32 + d * 13, 45]], 1.4, 1, m.body);
+  s.ell(45, 46, 2.6, 2.6, m.coin);
+  s.ell(32, 25, 19, 4, m.hat); s.poly([[18, 25], [22, 14], [32, 10], [42, 14], [46, 25]], m.hat); relight(s, m.hat, 28, 16, 14, 10);
+  s.rect(17, 24, 30, 1.6, m.braid, { flat: 3 }); s.ell(32, 17, 3, 3, m.braid); s.ell(43, 24, 2.2, 1.6, m.barn);
+  s.outline();
+  for (const d of [-1, 1]) { fe(s, 32 + d * 4, 34, 1.6, 1.8, WHITE); fe(s, 32 + d * 4, 34.6, .9, 1.1, INK); }
+  stroke(s, 29.6, 39.6, 34.4, 39.6, '#1a4a5a', .35); fe(s, 43, 23.6, .5, .5, '#8a8070'); fe(s, 32, 17, .9, .9, '#a87a20'); };
+const blS = s => { const m = blMats(s);
+  s.ell(32, 56, 12, 2.6, m.foam);
+  tube(s, [[32, 40], [26, 46], [20, 48]], 7, 1, m.body);
+  s.ell(34, 36, 9.4, 9, m.body); soft(s, m.body, 32, 33, 12, 11, { min: 2 });
+  tube(s, [[38, 38], [44, 42], [46, 45]], 1.4, 1, m.body); s.ell(47, 46, 2.6, 2.6, m.coin);
+  s.ell(32, 25, 17, 4, m.hat); s.poly([[18, 25], [20, 14], [32, 9], [38, 14], [44, 25]], m.hat); relight(s, m.hat, 28, 16, 14, 10);
+  s.rect(15, 24, 34, 1.6, m.braid, { flat: 3 }); s.ell(44, 24, 2.2, 1.6, m.barn);
+  s.outline();
+  fe(s, 39.6, 34, 1.6, 1.8, WHITE); fe(s, 40.2, 34.6, .9, 1.1, INK); stroke(s, 38, 39.6, 42, 39, '#1a4a5a', .35); fe(s, 44, 23.6, .5, .5, '#8a8070'); };
+
+/* the bond beasts (beastmastery_data.js): the hearthfire chimera cub, the bramblekin, the duskwatch sylph and the
+   honeycomb golem */
+/* the hearthfire chimera: a cub with a lion's mane of embers, a goat's curled horns and a tail that is a small snake */
+const cwMats = s => mats(s, { fur: ['#b8a890', { lo: .38 }], furD: '#8a7a64', mane: FIRE, horn: ['#d8ccb0', { lo: .32 }], snake: ['#5a8a4a', { lo: .38 }], belly: '#e8dcc4' });
+const cwF = s => { const m = cwMats(s);
+  tube(s, [[42, 52], [50, 50], [54, 42], [50, 36]], 2, 1.6, m.snake); s.ell(49, 34, 3, 2.4, m.snake);
+  s.ell(32, 46, 11, 10, m.fur); soft(s, m.fur, 30, 42, 13, 12);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 5, 48], [32 + d * 5.4, 57.4]], 2.8, 2.4, m.fur); s.ell(32 + d * 6, 58, 3.4, 1.6, m.fur); }
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, x = 32 + Math.cos(a) * 11, y = 29 + Math.sin(a) * 10; flame(s, m.mane, x, y + 2, 6, 2.4, Math.cos(a) * 3); }
+  s.ell(32, 29, 9, 8, m.fur); soft(s, m.fur, 30, 27, 10, 9, { min: 2 }); s.ell(32, 33, 4, 2.6, m.belly);
+  for (const d of [-1, 1]) tube(s, [[32 + d * 4, 22], [32 + d * 9, 18], [32 + d * 10, 23], [32 + d * 7.4, 24.4]], 1.4, .8, m.horn);
+  s.outline();
+  for (const d of [-1, 1]) { eye(s, 32 + d * 3.6, 28, { rx: 1.2, ry: 1.4, iris: '#f0a030' }); toes(s, 32 + d * 6, 58.6, 3, 1.4); }
+  fe(s, 32, 31.6, 1.2, .8, '#5a3a2a'); fe(s, 48.4, 33.4, .5, .5, INK); stroke(s, 51, 34.6, 53, 35, '#d83a2a', .25); };
+const cwS = s => { const m = cwMats(s);
+  tube(s, [[16, 42], [8, 40], [6, 32], [10, 28]], 2, 1.6, m.snake); s.ell(11, 26.4, 3, 2.4, m.snake);
+  tube(s, [[22, 46], [20, 52], [21, 57.4]], 2.6, 2, m.furD); tube(s, [[38, 46], [40, 52], [40, 57.4]], 2.6, 2, m.furD);
+  s.ell(28, 43, 12, 7, m.fur); soft(s, m.fur, 26, 39, 14, 9);
+  tube(s, [[18, 44], [16, 52], [18, 57.4]], 3.2, 2.4, m.fur); s.ell(19.6, 58, 3.6, 1.6, m.fur); tube(s, [[36, 44], [37, 52], [36, 57.4]], 3, 2.4, m.fur); s.ell(38, 58, 3.6, 1.6, m.fur); contact(s, m.fur, m.furD, 1);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 1.6 + 1.6, x = 40 + Math.cos(a) * 9, y = 32 + Math.sin(a) * 9; flame(s, m.mane, x, y + 2, 6, 2.4, -3); }
+  s.ell(44, 32, 7.6, 7, m.fur); s.ell(50, 35, 4, 3, m.belly); soft(s, m.fur, 42, 30, 9, 8, { min: 2 });
+  tube(s, [[42, 25], [38, 21], [35, 24], [37, 27]], 1.4, .8, m.horn);
+  s.outline();
+  eye(s, 46.6, 30.6, { rx: 1.2, ry: 1.4, iris: '#f0a030', look: .3 }); fe(s, 53.6, 33.6, 1, .8, '#5a3a2a'); fe(s, 12, 25.6, .5, .5, INK); toes(s, 20.4, 58.6, 3, 1.4); toes(s, 38.6, 58.6, 3, 1.4); };
+/* the bramblekin: a briar fae like a round knot of hedge, bark and thorns, leafy shoots on top, a rose on its side,
+   twiggy legs and two bright knot-hole eyes */
+const bkMats = s => mats(s, { bark: ['#6a4a30', { lo: .4 }], briar: ['#4a6a2a', { lo: .38 }], leaf: ['#6aa83a', { lo: .36 }], thorn: '#d8c8a0', rose: ['#d84a6a', { hi: .4 }] });
+const bkBody = (s, m, cx) => { s.ell(cx, 40, 15, 14, m.briar); s.ell(cx, 44, 11, 9, m.bark); soft(s, m.briar, cx - 3, 34, 17, 16); relight(s, m.bark, cx - 2, 41, 11, 9);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + .2, x = cx + Math.cos(a) * 14, y = 40 + Math.sin(a) * 13; s.poly([[x - 1, y], [x + Math.cos(a) * 3.6, y + Math.sin(a) * 3.6], [x + 1, y + .8]], m.thorn); }
+  fur(s, m.briar, 1, [cx - 15, 26, cx + 15, 54], 1, 11); };
+const bkF = s => { const m = bkMats(s);
+  for (const d of [-1, 1]) tube(s, [[32 + d * 5, 52], [32 + d * 7, 57.6]], 1.4, 1, m.bark);
+  bkBody(s, m, 32);
+  for (const [x, y, l] of [[26, 26, -3], [32, 24, 0], [38, 26, 3]]) { tube(s, [[x, y + 2], [x + l, y - 6]], 1, .6, m.bark); s.ell(x + l, y - 7, 2.6, 1.6, m.leaf); }
+  s.ell(43, 34, 3, 3, m.rose);
+  s.outline();
+  for (const d of [-1, 1]) { fe(s, 32 + d * 4, 42, 1.8, 2, '#1a1008'); fe(s, 32 + d * 4, 42, .8, .9, '#d8f070'); }
+  stroke(s, 29, 47.6, 35, 47.6, '#1a1008', .4); fe(s, 43, 34, 1, 1, '#9a2a4a'); for (const d of [-1, 1]) stroke(s, 32 + d * 7, 58.4, 32 + d * 8.4, 59.4, '#3a2418', .3); };
+const bkS = s => { const m = bkMats(s);
+  tube(s, [[28, 52], [26, 57.6]], 1.4, 1, m.bark); tube(s, [[38, 52], [40, 57.6]], 1.4, 1, m.bark);
+  bkBody(s, m, 32);
+  for (const [x, y, l] of [[28, 26, -4], [34, 24, -1]]) { tube(s, [[x, y + 2], [x + l, y - 6]], 1, .6, m.bark); s.ell(x + l, y - 7, 2.6, 1.6, m.leaf); }
+  s.ell(24, 36, 3, 3, m.rose);
+  s.outline();
+  fe(s, 40, 42, 1.8, 2, '#1a1008'); fe(s, 40.4, 42, .8, .9, '#d8f070'); stroke(s, 38, 47.6, 43, 47, '#1a1008', .4); fe(s, 24, 36, 1, 1, '#9a2a4a'); };
+/* the duskwatch sylph: a slight figure of dusk wind, lilac and translucent, moth-soft owl wings, a long trailing hem of
+   breeze, holding an open book whose page is turning */
+const syMats = s => mats(s, { body: ['#b0a0c8', { lo: .34, cool: '#4a3a8a' }], wing: ['#7a6aa8', { lo: .36 }], wingL: '#c8b8e8', hair: ['#5a4a8a', { lo: .38 }], book: ['#e8dcb8', { lo: .3 }], cover: '#6a3a3a' });
+const syF = s => { const m = syMats(s);
+  for (const d of [-1, 1]) { s.poly([[32 + d * 4, 30], [32 + d * 20, 18], [32 + d * 24, 26], [32 + d * 18, 38], [32 + d * 6, 40]], m.wing); s.poly([[32 + d * 8, 30], [32 + d * 18, 24], [32 + d * 16, 32]], m.wingL); }
+  relight(s, m.wing, 28, 22, 26, 14, { max: 3 });
+  tube(s, [[32, 40], [30, 50], [34, 56], [31, 60]], 7, .8, m.body);
+  s.ell(32, 36, 6, 8, m.body); s.ell(32, 20, 7, 7, m.body); soft(s, m.body, 30, 26, 8, 14, { min: 2 });
+  s.poly([[24, 20], [26, 12], [32, 10], [38, 12], [40, 20], [37, 16], [32, 15], [27, 16]], m.hair); tube(s, [[39, 18], [44, 26], [42, 32]], 1.6, .7, m.hair);
+  s.poly([[24, 40], [32, 42], [40, 40], [40, 46], [32, 48], [24, 46]], m.book); s.poly([[23, 46], [32, 48.4], [41, 46], [41, 47], [32, 49.4], [23, 47]], m.cover); s.poly([[32, 42], [37, 36], [39, 41]], m.book);
+  s.outline();
+  for (const d of [-1, 1]) eye(s, 32 + d * 3, 20.6, { rx: .9, ry: 1.3, iris: '#e8d870' });
+  stroke(s, 31, 24.4, 33, 24.4, '#5a3a6a', .3); for (let i = 0; i < 3; i++) { stroke(s, 26, 42.6 + i * 1.2, 30.6, 43.6 + i * 1.2, '#7a6a5a', .2); stroke(s, 33.4, 43.6 + i * 1.2, 38, 42.6 + i * 1.2, '#7a6a5a', .2); }
+  motes(s, 6, 71, '#c8b8e8', [6, 6, 58, 58], '#fff0c0'); };
+const syS = s => { const m = syMats(s);
+  s.poly([[30, 30], [16, 16], [10, 24], [14, 36], [28, 40]], m.wing); s.poly([[26, 30], [16, 22], [18, 32]], m.wingL); relight(s, m.wing, 18, 22, 14, 14, { max: 3 });
+  tube(s, [[32, 40], [26, 48], [18, 52], [10, 50]], 7, .8, m.body);
+  s.ell(33, 36, 5.4, 8, m.body); s.ell(35, 20, 6.6, 7, m.body); soft(s, m.body, 32, 26, 8, 14, { min: 2 });
+  s.poly([[28, 20], [29, 12], [35, 10], [41, 14], [37, 15], [31, 18]], m.hair); tube(s, [[29, 18], [24, 26], [22, 32]], 1.6, .7, m.hair);
+  tube(s, [[35, 32], [40, 38]], 1.4, 1, m.body);
+  s.poly([[38, 38], [46, 40], [48, 46], [40, 44]], m.book); s.poly([[40, 44], [48, 46], [48, 47.4], [40, 45.4]], m.cover);
+  s.outline();
+  eye(s, 38.4, 20.6, { rx: .9, ry: 1.3, iris: '#e8d870', look: .3 }); stroke(s, 39, 24.4, 41, 24, '#5a3a6a', .3);
+  motes(s, 6, 73, '#c8b8e8', [4, 6, 60, 58], '#fff0c0'); };
+/* the honeycomb golem: a squat golem of amber and wax, its body laid in hexagon comb, glowing honey eyes, honey dripping
+   from its hands, a bee circling its head */
+const hgcMats = s => mats(s, { wax: ['#d89a3a', { lo: .38, hi: .36 }], waxD: '#a8702a', honey: ['#f0b030', { hi: .45, gl: .85 }], bee: '#2a2018', beeY: '#f0d040' });
+const comb = (s, m, box) => paint(s, [m.wax], m.waxD, 1, (px, py) => { const r = 2.2, h = r * 1.732, row = Math.round(py / (r * 1.5)), cx = Math.round((px - (row % 2) * h / 2) / h) * h + (row % 2) * h / 2, cy = row * r * 1.5;
+  const dx = Math.abs(px - cx), dy = Math.abs(py - cy); return Math.max(dx * .866 + dy * .5, dy) > r * .82 && Math.max(dx * .866 + dy * .5, dy) < r * 1.05; }, box);
+const hcF = s => { const m = hgcMats(s);
+  for (const d of [-1, 1]) { s.rect(32 + d * 6 - 4, 48, 8, 10, m.waxD); }
+  s.ell(32, 40, 15, 12, m.wax); soft(s, m.wax, 28, 34, 18, 16, { max: 3 });
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 14, 34], [32 + d * 18, 42], [32 + d * 18, 49]], 4.4, 3.6, m.wax); s.ell(32 + d * 18, 51, 2, 2.6, m.honey); }
+  s.ell(32, 22, 9.4, 8, m.wax); soft(s, m.wax, 30, 20, 11, 10, { min: 2 });
+  comb(s, m, [14, 14, 50, 58]); s.ell(32, 41, 5, 4, m.honey);
+  s.outline();
+  for (const d of [-1, 1]) glow(s, 32 + d * 3.6, 22, '#ffd040', 1.6, 1.2);
+  stroke(s, 29, 26.6, 35, 26.6, '#6a3a10', .4); fe(s, 30.6, 40, 1, 1, '#fff4c0');
+  fe(s, 46, 12, 1.6, 1.1, '#f0d040'); stroke(s, 45.6, 11, 45.6, 13, '#2a2018', .3); stroke(s, 46.8, 11, 46.8, 13, '#2a2018', .3); fe(s, 45.4, 10.2, .9, .6, '#e8f4ff'); };
+const hcS = s => { const m = hgcMats(s);
+  s.rect(24, 48, 8, 10, m.waxD); s.rect(34, 48, 8, 10, m.wax);
+  s.ell(32, 40, 13, 12, m.wax); soft(s, m.wax, 28, 34, 16, 16, { max: 3 });
+  tube(s, [[36, 34], [42, 42], [44, 49]], 4.4, 3.6, m.wax); s.ell(44.6, 51, 2, 2.6, m.honey);
+  s.ell(35, 22, 9, 8, m.wax); soft(s, m.wax, 33, 20, 10, 10, { min: 2 });
+  comb(s, m, [18, 14, 48, 58]);
+  s.outline();
+  glow(s, 40, 22, '#ffd040', 1.6, 1.2); stroke(s, 38, 26.6, 43, 26.4, '#6a3a10', .4);
+  fe(s, 52, 14, 1.6, 1.1, '#f0d040'); stroke(s, 51.6, 13, 51.6, 15, '#2a2018', .3); stroke(s, 52.8, 13, 52.8, 15, '#2a2018', .3); fe(s, 51.4, 12.2, .9, .6, '#e8f4ff'); };
+
+/* ================================ REGISTRATION ================================ */
+own('bellhare', hareF(BELLHARE), hareS(BELLHARE));
+own('hearth_hare', hareF(HEARTH_HARE), hareS(HEARTH_HARE));
+own('moon_hare', hareF(MOON_HARE), hareS(MOON_HARE));
+own('thimblefox', tfF, tfS);
+own('candletoad', ctF, ctS);
+own('tideglass', tgF, tgS);
+own('cockatrice', ckF, ckS);
+own('prismkite', pkF, pkS, { flies: true });
+own('firebird', fbF, fbS);
+own('phoenix_hen', phF, phS);
+own('thunderbird', tbF, tbS);
+own('sun_phoenix', spF, spS, { flies: true });
+own('eclipse_roc', ecF, ecS, { big: true });
+own('mirelight_stag', hqFront(MIRE), hqSide(MIRE));
+own('star_stag', hqFront(STAR), hqSide(STAR));
+own('kirin', hqFront(KIRIN), hqSide(KIRIN));
+own('kelpie', hqFront(KELPIE), hqSide(KELPIE));
+own('twilight_unicorn', hqFront(TWI_U), hqSide(TWI_U));
+own('celestial_unicorn', hqFront(CEL_U), hqSide(CEL_U));
+own('chimehorn', hqFront(CHIME), hqSide(CHIME));
+own('nimbusgrazer', hqFront(NIMBUS), hqSide(NIMBUS));
+own('glassback', lzFront(GLASS), lzSide(GLASS));
+own('fire_salamander', lzFront(SALA), lzSide(SALA));
+own('cinder_basilisk', bsF, bsS);
+own('kraken_calf', krF, krS, { big: true });
+own('moonpearl_seal', skF, skS);
+own('storm_pegasus', hgF, hgS);
+own('sphinx_cub', sxF, sxS);
+own('will_o_wisp', wwF, wwS, { flies: true });
+own('drake', drakeFront(DRAKE), drakeSide(DRAKE), { big: true });
+own('wyvern', wyvFront(WYVERN), wyvSide(WYVERN), { big: true });
+own('wyrmling', wyrmF, wyrmS);
+own('tw_emberfall_1', drakeFront(DRAKE_CINDER), drakeSide(DRAKE_CINDER), { big: true }); grainBig('tw_emberfall_1');
+own('tw_skyreach_1', wyvFront(WYVERN_BELL), wyvSide(WYVERN_BELL), { big: true }); grainBig('tw_skyreach_1');
+own('acorn', acF, acS);
+own('nugget', ngF, ngS);
+own('whiskers', smF, smS, { flies: true });
+own('quill', qlF, qlS);
+own('pudding', pdF, pdS);
+own('tusky', tkF, tkS);
+own('bill', blF, blS, { flies: true });
+own('bond_wolf', cwF, cwS);
+own('bond_boar', bkF, bkS);
+own('bond_owl', syF, syS, { flies: true });
+own('bond_bear', hcF, hcS);
+A.POLISH6 = { owned: () => OWNED.slice() };
 })();

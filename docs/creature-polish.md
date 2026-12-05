@@ -213,9 +213,9 @@ group's front and side at 96 and 128 px.
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
 | `troll` | Mountain troll | people / giants | pixel_polish_3.js `trollFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `trollSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
-| `drake` | Ember drake | mythical beasts (dragons) | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 6 |
+| `drake` | Ember drake | mythical beasts (dragons) | pixel_polish_6.js `drakeFront(DRAKE)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | pixel_polish_6.js `drakeSide(DRAKE)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | polished | 6 |
 | `golem` | Sky golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
-| `wyvern` | Cloud wyvern | mythical beasts (dragons) | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 6 |
+| `wyvern` | Cloud wyvern | mythical beasts (dragons) | pixel_polish_6.js `wyvFront(WYVERN)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | pixel_polish_6.js `wyvSide(WYVERN)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | polished | 6 |
 | `horror` | Abyssal horror | monsters | pixel_polish_5.js `horrorF` (A.POLISH.own); 64 x 64 the same drawing (big) | pixel_polish_5.js `horrorS` (A.POLISH.own); 64 x 64 the same drawing (big) | polished | 5 |
 | `yeti` | Yeti | people / giants | pixel_polish_3.js `yetiFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `yetiSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 | `magma_golem` | Magma golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
@@ -272,11 +272,11 @@ group's front and side at 96 and 128 px.
 | `tw_gloomfen_2` | Fen ghoul of the tower | tower floors | pixel_polish_5.js `FLOORS`: `ghoulF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `ghoulS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_gloomfen_3` | Fen wraith of the tower | tower floors | pixel_polish_5.js `FLOORS`: `wraithF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `wraithS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_gloomfen_4` | Silt marionette of the tower | tower floors | pixel_polish_5.js `FLOORS`: `siltF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `siltS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
-| `tw_emberfall_1` | Ember drake of the tower | tower floors | towers.js recolour of `drake` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 6 |
+| `tw_emberfall_1` | Ember drake of the tower | tower floors | pixel_polish_6.js `drakeFront(DRAKE_CINDER)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS), in the tower livery with the floor grain | pixel_polish_6.js `drakeSide(DRAKE_CINDER)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS), in the tower livery with the floor grain | polished | 6 |
 | `tw_emberfall_2` | Ember wraith of the tower | tower floors | pixel_polish_5.js `FLOORS`: `emberF` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `emberS` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_emberfall_3` | Cinder knight of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `emberlord` views in the Cinder Stack's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
 | `tw_emberfall_4` | Furnace mite of the tower | tower floors | pixel_polish_5.js `FLOORS`: `miteF` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `miteS` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
-| `tw_skyreach_1` | Cloud wyvern of the tower | tower floors | towers.js recolour of `wyvern` via pixel_creatures.js + pixel_views.js; 64 x 64: pixel_views.js atScale(2) + grain | same | needs polish | 6 |
+| `tw_skyreach_1` | Cloud wyvern of the tower | tower floors | pixel_polish_6.js `wyvFront(WYVERN_BELL)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS), in the tower livery with the floor grain | pixel_polish_6.js `wyvSide(WYVERN_BELL)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS), in the tower livery with the floor grain | polished | 6 |
 | `tw_skyreach_2` | Thunderloom of the tower | tower floors | pixel_polish_5.js `FLOORS`: `thunF` with Skyreach's cream and gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `thunS` with Skyreach's cream and gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_skyreach_3` | Cloud giant of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `cloud_giant` views in the Bell Tower of the Winds's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
 | `tw_skyreach_4` | Gale hermit of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `galehermit` views in the Bell Tower of the Winds's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
@@ -322,36 +322,36 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `thimblefox` | Thimblefox | mythical beasts | pixel_creatures.js spec (fox); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `bellhare` | Bellhare | mythical beasts | pixel_creatures.js spec (hare); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `candletoad` | Candletoad | mythical beasts | pixel_creatures.js spec (toad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `tideglass` | Tideglass skitter | mythical beasts | pixel_creatures.js spec (isopod); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `hearth_hare` | Hearth hare | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `cockatrice` | Cockatrice | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `prismkite` | Prism kite | mythical beasts | pixel_creatures.js spec (kite); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `will_o_wisp` | Will-o’-wisp | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `chimehorn` | Chimehorn | mythical beasts | pixel_creatures.js spec (deer); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `glassback` | Glassback | mythical beasts | pixel_creatures.js spec (armoured); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `kelpie` | Kelpie | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `moon_hare` | Moon hare | mythical beasts | pixel_roster.js spec (hare); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `moonpearl_seal` | Selkie | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `storm_pegasus` | Hippogriff | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `mirelight_stag` | Mirelight stag | mythical beasts | pixel_roster.js spec (deer); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `fire_salamander` | Ember salamander | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `nimbusgrazer` | Nimbus grazer | mythical beasts | pixel_creatures.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `kirin` | Kirin | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `cinder_basilisk` | Basilisk hatchling | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `firebird` | Firebird | mythical beasts | pixel_roster.js spec (bird); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `twilight_unicorn` | Unicorn | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
+| `thimblefox` | Thimblefox | mythical beasts | pixel_polish_6.js `tfF` (A.POLISH.own) | pixel_polish_6.js `tfS` (A.POLISH.own) | polished | 6 |
+| `bellhare` | Bellhare | mythical beasts | pixel_polish_6.js `hareF(BELLHARE)` (A.POLISH.own) | pixel_polish_6.js `hareS(BELLHARE)` (A.POLISH.own) | polished | 6 |
+| `candletoad` | Candletoad | mythical beasts | pixel_polish_6.js `ctF` (A.POLISH.own) | pixel_polish_6.js `ctS` (A.POLISH.own) | polished | 6 |
+| `tideglass` | Tideglass skitter | mythical beasts | pixel_polish_6.js `tgF` (A.POLISH.own) | pixel_polish_6.js `tgS` (A.POLISH.own) | polished | 6 |
+| `hearth_hare` | Hearth hare | mythical beasts | pixel_polish_6.js `hareF(HEARTH_HARE)` (A.POLISH.own) | pixel_polish_6.js `hareS(HEARTH_HARE)` (A.POLISH.own) | polished | 6 |
+| `cockatrice` | Cockatrice | mythical beasts | pixel_polish_6.js `ckF` (A.POLISH.own) | pixel_polish_6.js `ckS` (A.POLISH.own) | polished | 6 |
+| `prismkite` | Prism kite | mythical beasts | pixel_polish_6.js `pkF` (A.POLISH.own) | pixel_polish_6.js `pkS` (A.POLISH.own) | polished | 6 |
+| `will_o_wisp` | Will-o’-wisp | mythical beasts | pixel_polish_6.js `wwF` (A.POLISH.own) | pixel_polish_6.js `wwS` (A.POLISH.own) | polished | 6 |
+| `chimehorn` | Chimehorn | mythical beasts | pixel_polish_6.js `hqFront(CHIME)` (A.POLISH.own) | pixel_polish_6.js `hqSide(CHIME)` (A.POLISH.own) | polished | 6 |
+| `glassback` | Glassback | mythical beasts | pixel_polish_6.js `lzFront(GLASS)` (A.POLISH.own) | pixel_polish_6.js `lzSide(GLASS)` (A.POLISH.own) | polished | 6 |
+| `kelpie` | Kelpie | mythical beasts | pixel_polish_6.js `hqFront(KELPIE)` (A.POLISH.own) | pixel_polish_6.js `hqSide(KELPIE)` (A.POLISH.own) | polished | 6 |
+| `moon_hare` | Moon hare | mythical beasts | pixel_polish_6.js `hareF(MOON_HARE)` (A.POLISH.own) | pixel_polish_6.js `hareS(MOON_HARE)` (A.POLISH.own) | polished | 6 |
+| `moonpearl_seal` | Selkie | mythical beasts | pixel_polish_6.js `skF` (A.POLISH.own) | pixel_polish_6.js `skS` (A.POLISH.own) | polished | 6 |
+| `storm_pegasus` | Hippogriff | mythical beasts | pixel_polish_6.js `hgF` (A.POLISH.own) | pixel_polish_6.js `hgS` (A.POLISH.own) | polished | 6 |
+| `mirelight_stag` | Mirelight stag | mythical beasts | pixel_polish_6.js `hqFront(MIRE)` (A.POLISH.own) | pixel_polish_6.js `hqSide(MIRE)` (A.POLISH.own) | polished | 6 |
+| `fire_salamander` | Ember salamander | mythical beasts | pixel_polish_6.js `lzFront(SALA)` (A.POLISH.own) | pixel_polish_6.js `lzSide(SALA)` (A.POLISH.own) | polished | 6 |
+| `nimbusgrazer` | Nimbus grazer | mythical beasts | pixel_polish_6.js `hqFront(NIMBUS)` (A.POLISH.own) | pixel_polish_6.js `hqSide(NIMBUS)` (A.POLISH.own) | polished | 6 |
+| `kirin` | Kirin | mythical beasts | pixel_polish_6.js `hqFront(KIRIN)` (A.POLISH.own) | pixel_polish_6.js `hqSide(KIRIN)` (A.POLISH.own) | polished | 6 |
+| `cinder_basilisk` | Basilisk hatchling | mythical beasts | pixel_polish_6.js `bsF` (A.POLISH.own) | pixel_polish_6.js `bsS` (A.POLISH.own) | polished | 6 |
+| `firebird` | Firebird | mythical beasts | pixel_polish_6.js `fbF` (A.POLISH.own) | pixel_polish_6.js `fbS` (A.POLISH.own) | polished | 6 |
+| `twilight_unicorn` | Unicorn | mythical beasts | pixel_polish_6.js `hqFront(TWI_U)` (A.POLISH.own) | pixel_polish_6.js `hqSide(TWI_U)` (A.POLISH.own) | polished | 6 |
 | `griffin` | Griffin | mythical beasts | pixel_polish_0.js `griffin` front (A.POLISH.own) | pixel_polish_0.js `griffin` side (A.POLISH.own) | polished (exemplar) | 0 |
-| `phoenix_hen` | Phoenix chick | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `sphinx_cub` | Sphinx cub | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `thunderbird` | Thunderbird | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `star_stag` | Star stag | mythical beasts | pixel_roster.js spec (deer); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `kraken_calf` | Kraken calf | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 6 |
-| `sun_phoenix` | Sun phoenix | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `celestial_unicorn` | Celestial unicorn | mythical beasts | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `eclipse_roc` | Eclipse roc | mythical beasts | pixel_roster.js spec (bird); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_roster.js spec (bird); other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 6 |
+| `phoenix_hen` | Phoenix chick | mythical beasts | pixel_polish_6.js `phF` (A.POLISH.own) | pixel_polish_6.js `phS` (A.POLISH.own) | polished | 6 |
+| `sphinx_cub` | Sphinx cub | mythical beasts | pixel_polish_6.js `sxF` (A.POLISH.own) | pixel_polish_6.js `sxS` (A.POLISH.own) | polished | 6 |
+| `thunderbird` | Thunderbird | mythical beasts | pixel_polish_6.js `tbF` (A.POLISH.own) | pixel_polish_6.js `tbS` (A.POLISH.own) | polished | 6 |
+| `star_stag` | Star stag | mythical beasts | pixel_polish_6.js `hqFront(STAR)` (A.POLISH.own) | pixel_polish_6.js `hqSide(STAR)` (A.POLISH.own) | polished | 6 |
+| `kraken_calf` | Kraken calf | mythical beasts | pixel_polish_6.js `krF` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | pixel_polish_6.js `krS` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | polished | 6 |
+| `sun_phoenix` | Sun phoenix | mythical beasts | pixel_polish_6.js `spF` (A.POLISH.own) | pixel_polish_6.js `spS` (A.POLISH.own) | polished | 6 |
+| `celestial_unicorn` | Celestial unicorn | mythical beasts | pixel_polish_6.js `hqFront(CEL_U)` (A.POLISH.own) | pixel_polish_6.js `hqSide(CEL_U)` (A.POLISH.own) | polished | 6 |
+| `eclipse_roc` | Eclipse roc | mythical beasts | pixel_polish_6.js `ecF` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | pixel_polish_6.js `ecS` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | polished | 6 |
 
 ### Companions (D.PETS of their own; `wild_<id>` companions use the creature or beast drawing above)
 
@@ -360,24 +360,24 @@ group's front and side at 96 and 128 px.
 | `biscuit` | Biscuit | companions | pixel_polish_3.js `PEOPLE.biscuit` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.biscuit` side (people model) (A.POLISH.own) | polished | 3 |
 | `toast` | Toast | companions | pixel_polish_2.js `toastF` (A.POLISH.own) | pixel_polish_2.js `toastS` (A.POLISH.own) | polished | 2 |
 | `bubbles` | Bubbles | companions | pixel_polish_2.js `bubblesF` (A.POLISH.own) | pixel_polish_2.js `bubblesS` (A.POLISH.own) | polished | 2 |
-| `acorn` | Acorn | companions | pixel_hunt.js spec (treant); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `nugget` | Nugget | companions | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `whiskers` | Smudge | companions | pixel_hunt.js spec (shadow); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
+| `acorn` | Acorn | companions | pixel_polish_6.js `acF` (A.POLISH.own) | pixel_polish_6.js `acS` (A.POLISH.own) | polished | 6 |
+| `nugget` | Nugget | companions | pixel_polish_6.js `ngF` (A.POLISH.own) | pixel_polish_6.js `ngS` (A.POLISH.own) | polished | 6 |
+| `whiskers` | Smudge | companions | pixel_polish_6.js `smF` (A.POLISH.own) | pixel_polish_6.js `smS` (A.POLISH.own) | polished | 6 |
 | `cinder` | Cinder | companions | pixel_polish_2.js `cinderF` (A.POLISH.own) | pixel_polish_2.js `cinderS` (A.POLISH.own) | polished | 2 |
-| `quill` | Quill | companions | pixel_hunt.js spec (veil); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `pudding` | Pudding | companions | pixel_hunt.js spec (blob); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
+| `quill` | Quill | companions | pixel_polish_6.js `qlF` (A.POLISH.own) | pixel_polish_6.js `qlS` (A.POLISH.own) | polished | 6 |
+| `pudding` | Pudding | companions | pixel_polish_6.js `pdF` (A.POLISH.own) | pixel_polish_6.js `pdS` (A.POLISH.own) | polished | 6 |
 | `gobbo` | Gobbo | companions | pixel_polish_3.js `PEOPLE.gobbo` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.gobbo` side (people model) (A.POLISH.own) | polished | 3 |
-| `tusky` | Bristle | companions | pixel_hunt.js spec (mushroom); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `bill` | Barnacle Bill | companions | pixel_hunt.js spec (floater); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
+| `tusky` | Bristle | companions | pixel_polish_6.js `tkF` (A.POLISH.own) | pixel_polish_6.js `tkS` (A.POLISH.own) | polished | 6 |
+| `bill` | Barnacle Bill | companions | pixel_polish_6.js `blF` (A.POLISH.own) | pixel_polish_6.js `blS` (A.POLISH.own) | polished | 6 |
 | `frostling` | Frostling | companions | pixel_polish_3.js `PEOPLE.frostling` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.frostling` side (people model) (A.POLISH.own) | polished | 3 |
 | `bogwisp` | Bogwisp | companions | pixel_polish_2.js `bogF` (A.POLISH.own) | pixel_polish_2.js `bogS` (A.POLISH.own) | polished | 2 |
-| `wyrmling` | Wyrmling | companions | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
+| `wyrmling` | Wyrmling | companions | pixel_polish_6.js `wyrmF` (A.POLISH.own) | pixel_polish_6.js `wyrmS` (A.POLISH.own) | polished | 6 |
 | `stormchick` | Stormchick | companions | pixel_polish_2.js `stormF` (A.POLISH.own) | pixel_polish_2.js `stormS` (A.POLISH.own) | polished | 2 |
 | `hollowling` | Hollowling | companions | pixel_polish_2.js `holF` (A.POLISH.own) | pixel_polish_2.js `holS` (A.POLISH.own) | polished | 2 |
-| `bond_wolf` | Hearthfire chimera | companions | beastmastery_art.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `bond_boar` | Bramblekin | companions | beastmastery_art.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `bond_owl` | Duskwatch sylph | companions | beastmastery_art.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `bond_bear` | Honeycomb golem | companions | beastmastery_art.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
+| `bond_wolf` | Hearthfire chimera | companions | pixel_polish_6.js `cwF` (A.POLISH.own) | pixel_polish_6.js `cwS` (A.POLISH.own) | polished | 6 |
+| `bond_boar` | Bramblekin | companions | pixel_polish_6.js `bkF` (A.POLISH.own) | pixel_polish_6.js `bkS` (A.POLISH.own) | polished | 6 |
+| `bond_owl` | Duskwatch sylph | companions | pixel_polish_6.js `syF` (A.POLISH.own) | pixel_polish_6.js `syS` (A.POLISH.own) | polished | 6 |
+| `bond_bear` | Honeycomb golem | companions | pixel_polish_6.js `hcF` (A.POLISH.own) | pixel_polish_6.js `hcS` (A.POLISH.own) | polished | 6 |
 
 ### Farm animals (D.ANIMALS; the hen is the chicken's drawing, the sheep the hunting sheep)
 
