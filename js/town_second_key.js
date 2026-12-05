@@ -91,11 +91,13 @@ for (const fn of ['equipItem', 'equipStoredPiece']) if (Q[fn]) { const f0 = Q[fn
 /* engine.js die() asks before the defeat: true when the knock-out was softened. Never in a forecast, and never in the
    boss simulation (its heroes are built in memory), so win rates are as before. */
 Q.firstArmourGuard = () => { if (Q.forecasting || !S() || Q.armourEver()) return false;
-  const live = !(Q.sim && Q.sim.on);
+  const live = !(Q.sim && Q.sim.on), foe = Q.act && Q.act.id || Q.lastFoe;
+  /* the note still names the most useful change for next time, as an ordinary defeat's does (5 Dec 2026) */
+  const tip = live && foe && Q.mostUsefulChange ? Q.mostUsefulChange(foe) : '';
   Q.stopAct(true, 'You got away with one health. Some armour would help.');
   S().hp = 1;
   if (!S().armourTold) { S().armourTold = true;
-    Q.notify({ kind: 'warn', key: 'firstarmour', icon: 'shield', col: '#d8a64a', title: 'That was close', text: 'You got away with one health. Some armour would help.', sound: false, ttl: 12000 }); }
+    Q.notify({ kind: 'warn', key: 'firstarmour', icon: 'shield', col: '#d8a64a', title: 'That was close', text: 'You got away with one health. Some armour would help.' + (tip ? ' ' + tip : ''), sound: false, ttl: 12000 }); }
   if (live) { Q.log('You got away with one health. Some armour would help.', 'bad'); Q.sfx('death'); }
   return true; };
 })();
