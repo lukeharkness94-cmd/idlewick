@@ -8815,6 +8815,9 @@ cnt('smelt', 'Furnace Hand', 'Smelt', [50, 500, 5000], 'smithing');
 cnt('smith', 'Hammerhand', 'Smith', [25, 250, 2500], 'smithing');
 cnt('craft', 'Artisan', 'Craft', [25, 250, 2500], 'crafting');
 cnt('kill', 'Slayer', 'Defeat creatures:', [50, 500, 5000], 'attack');
+/* near level only (owner, 5 Dec 2026: they could be earned in forty minutes on starter rats): a defeat counts when the
+   creature is no more than 5 levels below your Combat level (DQ.fairKill, S.fairKills) */
+[50, 500, 5000].forEach(g => { const a = A.find(x => x.id === 'kill_' + g); a.desc = `Defeat ${DQ.fmt(g)} creatures near your level.`; a.val = () => (S().fairKills && S().fairKills.n) || 0; });
 cnt('harvest', 'Green Thumb', 'Harvest crops:', [50, 500, 5000], 'farming');
 cnt('collect', 'Rancher', 'Collect animal produce:', [25, 250, 2500], 'farming');
 cnt('alch', 'Alchemist', 'Cast alchemy', [25, 250, 2500], 'magic');
@@ -16495,6 +16498,11 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
     ath: { xp: { speed: 0, dodge: 0, recovery: 0 }, best: {} }, /* Athleticism's three stats and best lap times (js/athletics.js) */
+    /* kill achievements count only defeats of creatures within 5 levels of your Combat level (owner, 5 Dec 2026):
+       n is the total (Slayer I-III), by the per-creature count (Legend Hunter); the ordinary kill counts are untouched */
+    fairKills: { n: 0, by: {} },
+    /* the bell's history (owner, 5 Dec 2026): the newest 50 notes as plain data, newest first (js/fx.js) */
+    bell: [],
   };
 };
 { let cur = DQ.newState(); Object.defineProperty(DQ, 'S', { get: () => cur, set: v => { cur = v; if (DQ.xpAliases) DQ.xpAliases(v); }, configurable: true, enumerable: true }); }
@@ -16632,6 +16640,11 @@ function candidateState(o) {
   if(result.hunt.loopVersion!==undefined&&result.hunt.loopVersion!==1)throw new Error('Unsupported hunting loop');
   if(result.hunt.fieldFocus!=null&&(typeof result.hunt.fieldFocus!=='string'||!D.ITEMS[result.hunt.fieldFocus]))throw new Error('Invalid hunting focus');
   migrate(result);
+  /* 5 Dec 2026: a save from before the near-level kill rule is seeded only with defeats that were certainly near level:
+     a creature within 5 levels of today's Combat level was within 5 of it at every earlier kill too (Combat level never
+     falls). Kills of creatures you have since outgrown are left out; achievements already earned stay earned. */
+  if (!record(o.fairKills)) DQ.seedFairKills(result);
+  cleanFairKills(result); cleanBell(result);
   if (!Number.isSafeInteger(result.villageProceedsAt) || result.villageProceedsAt <= 0) {
     delete result.villageProceedsAt;
     if (Object.keys(result.projects).some(id => result.projects[id] && D.PROJECTS[id] && !D.PROJECTS[id].relic)) {
@@ -16642,6 +16655,35 @@ function candidateState(o) {
   /* modules that keep records in shared lists (e.g. waiting world events in inbox) check their own rows */
   for (const check of DQ.saveChecks || []) check(result);
   return result;
+}
+/* Combat level of any state (the same formula as DQ.combatLvl, which reads the live hero) */
+DQ.combatLvlOf = st => {
+  const x = st.xp || {}, L = k => D.lvlOf(+x[k] || 0);
+  const atk = D.lvlOf(Math.max(+st.atkXp || 0, +x.melee || 0, +x.ranged || 0, +x.magic || 0));
+  return Math.floor(.25 * (L('defence') + L('hitpoints')) + .65 * atk);
+};
+/* near your level: a creature no more than 5 levels below your Combat level (a stronger one always counts) */
+DQ.FAIR_KILL_GAP = 5;
+DQ.fairKill = (m, st = DQ.S) => !!m && (+m.cl || 0) >= DQ.combatLvlOf(st) - DQ.FAIR_KILL_GAP;
+DQ.seedFairKills = st => {
+  const by = {}, kills = (st.beast && st.beast.kills) || {}; let n = 0;
+  for (const [id, k] of Object.entries(kills)) { const m = D.MON[id], c = Math.floor(+k || 0); if (m && c > 0 && DQ.fairKill(m, st)) { by[id] = c; n += c; } }
+  st.fairKills = { n: Math.min(n, Math.floor(+(st.stats && st.stats.kill) || n)), by };
+};
+function cleanFairKills(st) {
+  const f = record(st.fairKills) ? st.fairKills : {}, by = {};
+  for (const [id, k] of Object.entries(record(f.by) ? f.by : {})) if (D.MON[id] && Number.isFinite(k) && k > 0) by[id] = Math.floor(k);
+  st.fairKills = { n: Number.isFinite(f.n) && f.n > 0 ? Math.floor(f.n) : 0, by };
+}
+/* the bell keeps plain words only: no functions or markup, newest 50 */
+DQ.BELL_CAP = 50;
+DQ.bellRecord = (o, t, silent) => {
+  const str = (v, n) => typeof v === 'string' ? v.replace(/<[^>]*>/g, '').slice(0, n) : '';
+  const r = { t: Number.isFinite(t) && t > 0 ? t : Date.now(), kind: str(o.kind, 24), key: str(o.key, 80), icon: str(o.icon, 40), col: /^#[0-9a-f]{3,8}$/i.test(o.col || '') ? o.col : '', title: str(o.title, 160), text: str(o.text, 400), silent: !!silent };
+  return r.title || r.text ? r : null;
+};
+function cleanBell(st) {
+  st.bell = (Array.isArray(st.bell) ? st.bell : []).filter(record).map(r => DQ.bellRecord(r, r.t, r.silent)).filter(Boolean).slice(0, DQ.BELL_CAP);
 }
 DQ.validateSave = candidateState;
 DQ.hasSave = () => { try { return !!store.getItem(SAVE_KEY); } catch (e) { return false; } };
@@ -19925,13 +19967,26 @@ DQ.markNoticesRead = page => {
   if (DQ.S.noticeBadges) delete DQ.S.noticeBadges[page];
   $$('.note', notesEl).filter(el => el.dataset.page === page && !['unlock','level','adv'].includes(el.dataset.kind)).forEach(dismiss);
 };
+/* The bell keeps its newest 50 notes in the save (owner, 5 Dec 2026) as plain data (DQ.bellRecord: text, kind, key,
+   time), so the history survives a reload; a restored note's button is worked out again from its key. Simulations
+   never reach here and forecasts never write it. */
 const logNote = o => {
-  const silent = DQ.notificationTier(o) === 'quiet';
-  DQ.noteLog.unshift({ t: Date.now(), o, silent });
+  const silent = DQ.notificationTier(o) === 'quiet', t = Date.now();
+  let rec = null;
+  if (!DQ.forecasting && DQ.S) { rec = DQ.bellRecord(o, t, silent); if (rec) { const B = Array.isArray(DQ.S.bell) ? DQ.S.bell : (DQ.S.bell = []); B.unshift(rec); if (B.length > DQ.BELL_CAP) B.length = DQ.BELL_CAP; } }
+  DQ.noteLog.unshift({ t, o, silent, rec });
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
   if (silent) DQ.unreadNotes++;
 };
-const markSilent = o => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (DQ.notificationTier(o) === 'small') DQ.unreadNotes++; } };
+const markSilent = o => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (e.rec) e.rec.silent = true; if (DQ.notificationTier(o) === 'small') DQ.unreadNotes++; } };
+/* after a load or an import: the bell shows the hero's saved history */
+DQ.restoreBell = () => {
+  DQ.noteLog.length = 0; DQ.unreadNotes = 0;
+  for (const rec of (DQ.S && Array.isArray(DQ.S.bell) ? DQ.S.bell : [])) DQ.noteLog.push({ t: rec.t, o: { kind: rec.kind, key: rec.key, icon: rec.icon, col: rec.col || undefined, title: rec.title, text: rec.text }, silent: rec.silent, rec });
+};
+{ const load0 = DQ.load, import0 = DQ.importSave;
+  if (load0) DQ.load = (...a) => { const ok = load0(...a); if (ok) DQ.restoreBell(); return ok; };
+  if (import0) DQ.importSave = (...a) => { const ok = import0(...a); if (ok) DQ.restoreBell(); return ok; }; }
 /* kept as no-ops for older callers: gained items are not listed (they fly to the backpack) */
 DQ.flushItemDigest = () => {};
 DQ.noteItemGain = () => {};
@@ -20985,6 +21040,8 @@ function kill(m) {
   if (DQ.beastVictory) DQ.beastVictory(f, m);
   if (!DQ.sim.on && !DQ.forecasting) DQ.emit('foedefeated', m);
   if (f && !DQ.forecasting) { const wr = DQ.weakOf(m, f); if (f.lastEl && wr.weak.includes(f.lastEl)) beastNote('weakWins', m.id); } S().stats.kill++; if (DQ.act) DQ.act.count++;
+  /* kill achievements count only creatures near your level (owner, 5 Dec 2026); the ordinary counts above are untouched */
+  if (DQ.fairKill(m)) { const F = S().fairKills || (S().fairKills = { n: 0, by: {} }); F.by = F.by || {}; F.n = (F.n || 0) + 1; F.by[m.id] = (F.by[m.id] || 0) + 1; }
   const RX = DQ.rareFx(), rx = k => RX && RX.fx === k;
   const c = Math.round(rnd(m.coins[0], m.coins[1]) * DQ.coinMult() * (rx('steal') ? 1 + RX.coin : 1)); DQ.addCoins(c); if (rx('steal') && c) fxHit(RX.key);
   if (rx('steal') && D.ITEMS.coin_pouch && chance(RX.pouch)) DQ.give('coin_pouch', 1);
@@ -26616,8 +26673,18 @@ DQ.recordKill = (m, drops) => {
 
 /* ---------- achievements ---------- */
 const cnt = rank => () => DQ.researchTotals().byRank[rank];
+/* Legend Hunter counts only legends uncovered from defeats near your level (owner, 5 Dec 2026): the same research
+   ladder, read from the near-level count (S.fairKills.by) instead of every defeat; the field guide itself is unchanged */
+DQ.fairResearchRank = m => {
+  const B = S().beast, T = DQ.researchAt(m), raw = ((S().fairKills || {}).by || {})[m.id] || 0, k = Math.floor(raw * (1 + (DQ.fx ? DQ.fx().study : 0)));
+  let rank = 0; T.forEach(t => { if (k >= t) rank++; });
+  const understood = m.boss ? ((B.answered || {})[m.id] || 0) >= 5 || raw >= 3 : ((B.weakWins || {})[m.id] || 0) >= 10 || raw >= (T[1] || 1) + 25;
+  if (rank >= 1 && rank < T.length && understood) rank++;
+  return Math.min(rank, DQ.research(m).rank);
+};
+DQ.fairLegends = () => D.MONLIST.filter(m => DQ.fairResearchRank(m) >= 6).length;
 [['field_notes', 'Field Notes', 'Learn the vitals of 5 creatures.', 5, cnt(3), 400], ['naturalist', 'Naturalist', 'Learn the full drop table of 10 creatures.', 10, cnt(4), 1500],
- ['lorekeeper', 'Lorekeeper', 'Write up the field notes of 10 creatures.', 10, cnt(5), 6000], ['legend_hunter', 'Legend Hunter', 'Uncover the legend of 5 creatures.', 5, cnt(6), 20000],
+ ['lorekeeper', 'Lorekeeper', 'Write up the field notes of 10 creatures.', 10, cnt(5), 6000], ['legend_hunter', 'Legend Hunter', 'Uncover the legend of 5 creatures by defeating them near your level.', 5, () => DQ.fairLegends(), 20000],
  /* every creature you can still meet: animals that left the one hunting ground (26 Nov 2026) are not counted */
  ['beast_master', 'Beast Master', 'Uncover the legend of every creature.', D.MONLIST.filter(m => !m.hl || m.ground).length, cnt(6), 150000]]
   .forEach(([id, name, desc, goal, val, coins]) => D.ACH.push({ id, name, desc, goal, val, coins, ic: 'book' }));

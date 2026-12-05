@@ -166,13 +166,26 @@ DQ.markNoticesRead = page => {
   if (DQ.S.noticeBadges) delete DQ.S.noticeBadges[page];
   $$('.note', notesEl).filter(el => el.dataset.page === page && !['unlock','level','adv'].includes(el.dataset.kind)).forEach(dismiss);
 };
+/* The bell keeps its newest 50 notes in the save (owner, 5 Dec 2026) as plain data (DQ.bellRecord: text, kind, key,
+   time), so the history survives a reload; a restored note's button is worked out again from its key. Simulations
+   never reach here and forecasts never write it. */
 const logNote = o => {
-  const silent = DQ.notificationTier(o) === 'quiet';
-  DQ.noteLog.unshift({ t: Date.now(), o, silent });
+  const silent = DQ.notificationTier(o) === 'quiet', t = Date.now();
+  let rec = null;
+  if (!DQ.forecasting && DQ.S) { rec = DQ.bellRecord(o, t, silent); if (rec) { const B = Array.isArray(DQ.S.bell) ? DQ.S.bell : (DQ.S.bell = []); B.unshift(rec); if (B.length > DQ.BELL_CAP) B.length = DQ.BELL_CAP; } }
+  DQ.noteLog.unshift({ t, o, silent, rec });
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
   if (silent) DQ.unreadNotes++;
 };
-const markSilent = o => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (DQ.notificationTier(o) === 'small') DQ.unreadNotes++; } };
+const markSilent = o => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (e.rec) e.rec.silent = true; if (DQ.notificationTier(o) === 'small') DQ.unreadNotes++; } };
+/* after a load or an import: the bell shows the hero's saved history */
+DQ.restoreBell = () => {
+  DQ.noteLog.length = 0; DQ.unreadNotes = 0;
+  for (const rec of (DQ.S && Array.isArray(DQ.S.bell) ? DQ.S.bell : [])) DQ.noteLog.push({ t: rec.t, o: { kind: rec.kind, key: rec.key, icon: rec.icon, col: rec.col || undefined, title: rec.title, text: rec.text }, silent: rec.silent, rec });
+};
+{ const load0 = DQ.load, import0 = DQ.importSave;
+  if (load0) DQ.load = (...a) => { const ok = load0(...a); if (ok) DQ.restoreBell(); return ok; };
+  if (import0) DQ.importSave = (...a) => { const ok = import0(...a); if (ok) DQ.restoreBell(); return ok; }; }
 /* kept as no-ops for older callers: gained items are not listed (they fly to the backpack) */
 DQ.flushItemDigest = () => {};
 DQ.noteItemGain = () => {};

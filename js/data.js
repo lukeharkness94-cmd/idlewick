@@ -768,6 +768,9 @@ cnt('smelt', 'Furnace Hand', 'Smelt', [50, 500, 5000], 'smithing');
 cnt('smith', 'Hammerhand', 'Smith', [25, 250, 2500], 'smithing');
 cnt('craft', 'Artisan', 'Craft', [25, 250, 2500], 'crafting');
 cnt('kill', 'Slayer', 'Defeat creatures:', [50, 500, 5000], 'attack');
+/* near level only (owner, 5 Dec 2026: they could be earned in forty minutes on starter rats): a defeat counts when the
+   creature is no more than 5 levels below your Combat level (DQ.fairKill, S.fairKills) */
+[50, 500, 5000].forEach(g => { const a = A.find(x => x.id === 'kill_' + g); a.desc = `Defeat ${DQ.fmt(g)} creatures near your level.`; a.val = () => (S().fairKills && S().fairKills.n) || 0; });
 cnt('harvest', 'Green Thumb', 'Harvest crops:', [50, 500, 5000], 'farming');
 cnt('collect', 'Rancher', 'Collect animal produce:', [25, 250, 2500], 'farming');
 cnt('alch', 'Alchemist', 'Cast alchemy', [25, 250, 2500], 'magic');

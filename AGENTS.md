@@ -448,7 +448,9 @@ dated line to the history file.
   most three per burst, each gone after `DQ.NOTE_TTL`, none over the Combat page in a fight (`tests/live-notes.cjs`). **No activity
   digest** (owner, 4 Dec 2026): nothing is batched into a summary. A level, a discovery, an achievement or a folk note
   rises as an ordinary note under those limits; items you gain fly to the backpack and are not listed; the bell is the
-  history of notes, with no category switches in Settings.
+  history of notes, with no category switches in Settings; its newest 50 are kept in the save (owner, 5 Dec 2026;
+  `S.bell`, `DQ.bellRecord`: title, text, kind, key, icon, colour and time as plain words, restored on load, a restored
+  note's button worked out again from its key), never written by a simulation or forecast (`tests/kills-bell.cjs`).
 - **Combat page** (`js/combat_simple.js`, `js/combat_window.js` `shape()`): left column **Your fighter**: Equipped (the
   paper doll from Hero, `UI.equipmentDoll`; slot clicks open that slot's owned alternatives), Fighting style (weapon,
   style buttons, Health, Combat level with Breakdown), Abilities (headed by the technique, shot or spell in use, or on
@@ -622,6 +624,12 @@ dated line to the history file.
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
   with art, lore, weaknesses and a quest); combat XP counts damage up to the creature's remaining health; a first boss
   victory ends the fight; damage types show what deals them (`DQ.dtypeSources`).
+- **Kill achievements count near-level defeats** (owner, 5 Dec 2026: "Count near-level only"): Slayer I-III and Legend
+  Hunter count a defeat only when the creature is no more than 5 levels below the hero's Combat level (`DQ.fairKill`;
+  a stronger one always counts), in `S.fairKills` (total and per creature) beside the ordinary counts, which stay as
+  they are for quests, the field guide, titles and stars. Live play and time away count alike; forecasts change
+  nothing. A save from before the rule is seeded only with kills of creatures still within 5 of its Combat level (they
+  were near level at every earlier kill); an achievement already earned is never taken away (`tests/kills-bell.cjs`).
 - **No skill waits on a quest** (owner, 4 Dec: "no quests should be required to be completed to unlock skills"): every
   skill opens by level or by doing (`actionReq`; Smithing: hold 5 copper and 5 tin ore, Crafting: hold 10 flax fibres,
   Thieving: Hero 13 and a visit to Mossbarrow). A main quest may still teach its skill on hand-in if the hero has not
@@ -911,5 +919,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `decor`, `legend-list`. HANDOFF.md has the
+`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `decor`, `legend-list`, `kills-bell`. HANDOFF.md has the
 full list.

@@ -36,6 +36,11 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
     ath: { xp: { speed: 0, dodge: 0, recovery: 0 }, best: {} }, /* Athleticism's three stats and best lap times (js/athletics.js) */
+    /* kill achievements count only defeats of creatures within 5 levels of your Combat level (owner, 5 Dec 2026):
+       n is the total (Slayer I-III), by the per-creature count (Legend Hunter); the ordinary kill counts are untouched */
+    fairKills: { n: 0, by: {} },
+    /* the bell's history (owner, 5 Dec 2026): the newest 50 notes as plain data, newest first (js/fx.js) */
+    bell: [],
   };
 };
 { let cur = DQ.newState(); Object.defineProperty(DQ, 'S', { get: () => cur, set: v => { cur = v; if (DQ.xpAliases) DQ.xpAliases(v); }, configurable: true, enumerable: true }); }
@@ -173,6 +178,11 @@ function candidateState(o) {
   if(result.hunt.loopVersion!==undefined&&result.hunt.loopVersion!==1)throw new Error('Unsupported hunting loop');
   if(result.hunt.fieldFocus!=null&&(typeof result.hunt.fieldFocus!=='string'||!D.ITEMS[result.hunt.fieldFocus]))throw new Error('Invalid hunting focus');
   migrate(result);
+  /* 5 Dec 2026: a save from before the near-level kill rule is seeded only with defeats that were certainly near level:
+     a creature within 5 levels of today's Combat level was within 5 of it at every earlier kill too (Combat level never
+     falls). Kills of creatures you have since outgrown are left out; achievements already earned stay earned. */
+  if (!record(o.fairKills)) DQ.seedFairKills(result);
+  cleanFairKills(result); cleanBell(result);
   if (!Number.isSafeInteger(result.villageProceedsAt) || result.villageProceedsAt <= 0) {
     delete result.villageProceedsAt;
     if (Object.keys(result.projects).some(id => result.projects[id] && D.PROJECTS[id] && !D.PROJECTS[id].relic)) {
@@ -183,6 +193,35 @@ function candidateState(o) {
   /* modules that keep records in shared lists (e.g. waiting world events in inbox) check their own rows */
   for (const check of DQ.saveChecks || []) check(result);
   return result;
+}
+/* Combat level of any state (the same formula as DQ.combatLvl, which reads the live hero) */
+DQ.combatLvlOf = st => {
+  const x = st.xp || {}, L = k => D.lvlOf(+x[k] || 0);
+  const atk = D.lvlOf(Math.max(+st.atkXp || 0, +x.melee || 0, +x.ranged || 0, +x.magic || 0));
+  return Math.floor(.25 * (L('defence') + L('hitpoints')) + .65 * atk);
+};
+/* near your level: a creature no more than 5 levels below your Combat level (a stronger one always counts) */
+DQ.FAIR_KILL_GAP = 5;
+DQ.fairKill = (m, st = DQ.S) => !!m && (+m.cl || 0) >= DQ.combatLvlOf(st) - DQ.FAIR_KILL_GAP;
+DQ.seedFairKills = st => {
+  const by = {}, kills = (st.beast && st.beast.kills) || {}; let n = 0;
+  for (const [id, k] of Object.entries(kills)) { const m = D.MON[id], c = Math.floor(+k || 0); if (m && c > 0 && DQ.fairKill(m, st)) { by[id] = c; n += c; } }
+  st.fairKills = { n: Math.min(n, Math.floor(+(st.stats && st.stats.kill) || n)), by };
+};
+function cleanFairKills(st) {
+  const f = record(st.fairKills) ? st.fairKills : {}, by = {};
+  for (const [id, k] of Object.entries(record(f.by) ? f.by : {})) if (D.MON[id] && Number.isFinite(k) && k > 0) by[id] = Math.floor(k);
+  st.fairKills = { n: Number.isFinite(f.n) && f.n > 0 ? Math.floor(f.n) : 0, by };
+}
+/* the bell keeps plain words only: no functions or markup, newest 50 */
+DQ.BELL_CAP = 50;
+DQ.bellRecord = (o, t, silent) => {
+  const str = (v, n) => typeof v === 'string' ? v.replace(/<[^>]*>/g, '').slice(0, n) : '';
+  const r = { t: Number.isFinite(t) && t > 0 ? t : Date.now(), kind: str(o.kind, 24), key: str(o.key, 80), icon: str(o.icon, 40), col: /^#[0-9a-f]{3,8}$/i.test(o.col || '') ? o.col : '', title: str(o.title, 160), text: str(o.text, 400), silent: !!silent };
+  return r.title || r.text ? r : null;
+};
+function cleanBell(st) {
+  st.bell = (Array.isArray(st.bell) ? st.bell : []).filter(record).map(r => DQ.bellRecord(r, r.t, r.silent)).filter(Boolean).slice(0, DQ.BELL_CAP);
 }
 DQ.validateSave = candidateState;
 DQ.hasSave = () => { try { return !!store.getItem(SAVE_KEY); } catch (e) { return false; } };
