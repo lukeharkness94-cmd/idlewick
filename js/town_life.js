@@ -52,7 +52,14 @@ Q.townWeather = (town, now = Date.now()) => { if (Q.townWeatherOverride !== unde
    Against the ~12 px townsfolk (a six-foot man; owner, 28 Nov 2026: "some of the small creatures should be barely up
    to his knee"): a hen or a cat 4 px to the top of its head (the knee of a chibi with its big head), a duck 4, a sheep
    5 to its back. */
-const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
+/* the layers are drawn at the scene's own detail (fine pixels, js/pixelart.js): a canvas FK times the scene's size with its
+   context scaled, every fill snapped to the fine grid, so an animal, a raindrop or a puff of smoke has the same pixel
+   size as the town under it. FK is the layer being painted (paint sets it). */
+let FK = 1;
+const sn = v => Math.round(v * FK) / FK;
+const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(sn(X), sn(Y), Math.max(1 / FK, sn(w)), Math.max(1 / FK, sn(h))); };
+const kOf = img => { const nat = img.naturalWidth || img.width || 0, lw = (A.natOf ? A.natOf(img)[0] : nat) || nat; return lw ? Math.max(1, Math.round(nat / lw)) : 1; };
+const sized = (e, W, H, K) => { e.width = W * K; e.height = H * K; const x = e.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(K, 0, 0, K, 0, 0); e.fineK = K; return e; };
 const ART = {
   chicken: (x, X, Y, f, dir) => { const o = dir < 0 ? -1 : 1, hx = dir < 0 ? X : X + 2; px(x, '#f4f0e8', X, Y - 2, 3, 2); px(x, '#d8d0c0', X, Y - 1, 3, 1);
     if (f) { px(x, '#f4f0e8', hx + o, Y - 1); px(x, '#e04030', hx + o, Y - 2); px(x, '#e0a030', hx + 2 * o, Y); } else { px(x, '#f4f0e8', hx + o, Y - 2); px(x, '#e04030', hx + o, Y - 3); px(x, '#e0a030', hx + 2 * o, Y - 2); }
@@ -65,6 +72,31 @@ const ART = {
   bird: (x, X, Y, f, dir, col) => { px(x, col, X, Y); px(x, col, X - 1, Y - (f ? 1 : 0)); px(x, col, X + 1, Y - (f ? 1 : 0)); if (f) { px(x, col, X - 2, Y - 1); px(x, col, X + 2, Y - 1); } else { px(x, col, X - 2, Y + 1); px(x, col, X + 2, Y + 1); } }
 };
 
+/* the same animals at the fine detail (FK >= 2): drawn in half scene pixels, facing right and mirrored, with an eye, a
+   comb, a beak, wool and whiskers of one fine pixel; the same sizes beside the townsfolk */
+const FINE_ART = (() => { const H = .5, put = (x, X, Y, dir, w0) => (c, a, b, w = 1, h = 1) => px(x, c, dir < 0 ? X + w0 * H - (a + w) * H : X + a * H, Y + b * H, w * H, h * H);
+  return {
+    chicken: (x, X, Y, f, dir) => { const p = put(x, X, Y, dir, 6), W1 = '#f4f0e8', W2 = '#d8d0c0', W3 = '#b8ae9c';
+      p(W2, 0, -5, 1, 1); p(W1, 1, -4, 3, 1); p(W1, 0, -3, 5, 1); p(W2, 0, -3, 1, 1); p(W1, 0, -2, 6, 1); p(W2, 2, -2, 2, 1); p(W3, 3, -2, 1, 1); p(W2, 1, -1, 4, 1); p(W3, 4, -1, 1, 1); p('#ffffff', 2, -4, 1, 1);
+      if (f) { p(W1, 5, -3, 2, 2); p('#e04030', 6, -4, 1, 1); p('#141018', 6, -3, 1, 1); p('#e0a030', 7, -2, 1, 1); p('#c83020', 5, -1, 1, 1); }
+      else { p(W1, 5, -6, 2, 3); p('#e04030', 5, -7, 2, 1); p('#141018', 6, -5, 1, 1); p('#e0a030', 7, -5, 1, 1); p('#c83020', 6, -3, 1, 1); }
+      p('#e0a030', 2, 0, 1, 1); p('#e0a030', f ? 4 : 3, 0, 1, 1); },
+    sheep: (x, X, Y, f, dir) => { const p = put(x, X, Y, dir, 12), W1 = '#f2eee4', W2 = '#d8d2c4', W3 = '#ffffff', F = '#3a3030';
+      p(W1, 1, -8, 10, 1); p(W1, 0, -7, 12, 4); p(W2, 0, -4, 12, 1); p(W2, 1, -3, 10, 1);
+      for (const [a, b] of [[2, -8], [5, -8], [8, -8], [1, -6], [4, -6], [7, -7], [10, -6]]) p(W3, a, b, 1, 1); for (const [a, b] of [[3, -5], [6, -5], [9, -5], [1, -4], [11, -6]]) p(W2, a, b, 1, 1);
+      const hy = f ? -6 : -8; p(F, 12, hy, 3, 4); p(F, 11, hy, 1, 1); p('#5a4a48', 13, hy, 1, 1); p('#c8c0b0', 14, hy + 1, 1, 1); p(W3, 12, hy - 1, 2, 1);
+      for (const a of [2, 4, 8, 10]) p(F, a, -2, 1, 2); },
+    cat: (x, X, Y, f, dir, col) => { const p = put(x, X, Y, dir, 8), dk = '#00000050', lt = '#ffffff40';
+      p(col, 0, -4, 8, 3); p(col, 1, -5, 6, 1); p(lt, 1, -5, 4, 1); p(dk, 1, -1, 6, 1); p(col, 1, -1, 1, 1); p(col, 6, -1, 1, 1);
+      p(col, 7, -7, 4, 3); p(col, 7, -8, 1, 1); p(col, 10, -8, 1, 1); p('#141018', 9, -6, 1, 1); p('#e88a9a', 10, -5, 1, 1);
+      if (f) { p(col, -1, -6, 1, 3); p(col, -2, -7, 1, 1); } else { p(col, -1, -4, 1, 2); p(col, -2, -3, 1, 1); } },
+    duck: (x, X, Y, f, dir) => { const p = put(x, X, Y, dir, 8);
+      p('#8a6a42', 0, -4, 8, 3); p('#a8845a', 1, -4, 5, 1); p('#6a4a2c', 2, -3, 3, 1); p('#e8e0d0', 0, -1, 1, 1); p('#3a7a4a', 6, -8, 3, 4); p('#5aa06a', 6, -8, 1, 1); p('#ffffff', 6, -4, 3, 1); p('#141018', 8, -7, 1, 1); p('#e0a030', 9, -6, 2, 1);
+      p('#ffffff50', -2, 0, 12, 1); p('#ffffff30', -1, 1, 10, 1); },
+    bird: (x, X, Y, f, dir, col) => { const p = put(x, X - 2.5, Y, 1, 10); p(col, 4, 0, 2, 1);
+      if (f) { p(col, 2, -1, 2, 1); p(col, 6, -1, 2, 1); p(col, 0, -2, 2, 1); p(col, 8, -2, 2, 1); } else { p(col, 2, 0, 2, 1); p(col, 6, 0, 2, 1); p(col, 0, 1, 2, 1); p(col, 8, 1, 2, 1); } }
+  }; })();
+const art = kind => (FK > 1 ? FINE_ART[kind] : ART[kind]);
 /* ---------- one town's life ---------- */
 const build = (town, meta, share0) => { const rnd = seeded(hash(town + ':life')), share = share0 != null ? share0 : restoredShare(town), st = meta.style || {}, W = meta.W, H = meta.H;
   const L = { town, meta, animals: [], puffs: [], drops: [], stars: [], flies: [], glints: [], birds: null, birdWait: 6 + rnd() * 20, t: 0 };
@@ -117,23 +149,25 @@ const step = (L, dt) => { L.t += dt; const W = L.meta.W, H = L.meta.H, wx = L.we
   else if ((L.birdWait -= dt) <= 0) { const dir = Math.random() < .5 ? -1 : 1; L.birds = { x: dir > 0 ? -20 : W + 20, y: 18 + Math.random() * 34, dir, n: 3 + Math.floor(Math.random() * 3) }; L.birdWait = 25 + Math.random() * 35; } };
 
 /* ---------- drawing ---------- */
-const ell = (x, c, cx, cy, rx, ry) => { x.fillStyle = c; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (w > 0) x.fillRect(Math.round(cx - w), Math.round(cy + j), w * 2, 1); } };
+const ell = (x, c, cx, cy, rx, ry) => { x.fillStyle = c; const q = 1 / FK; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j += q) { const w = sn(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (w > 0) x.fillRect(sn(cx - w), sn(cy + j), w * 2, q); } };
 const drawUnder = (L, x, moving) => { const { W, H, style: st = {} } = L.meta; x.clearRect(0, 0, W, H); if (!moving) return;
   /* glints on the water */
-  for (const g of L.glints) { const a = (Math.sin(L.t * 1.7 + g.p) + 1) / 2; if (a < .45) continue; px(x, `rgba(240,250,255,${(a - .45) * 1.4})`, g.x + Math.sin(L.t * .4 + g.p) * 3, g.y, g.w, 1); }
+  for (const g of L.glints) { const a = (Math.sin(L.t * 1.7 + g.p) + 1) / 2; if (a < .45) continue; px(x, `rgba(240,250,255,${(a - .45) * 1.4})`, g.x + Math.sin(L.t * .4 + g.p) * 3, g.y, g.w, FK > 1 ? .5 : 1); if (FK > 1 && a > .8) px(x, 'rgba(255,255,255,.8)', g.x + Math.sin(L.t * .4 + g.p) * 3 + g.w / 2, g.y - .5, .5, .5); }
   /* chimney smoke above the painted wisps: a puff swells, drifts with the wind and thins out */
   for (const p of L.puffs) { const k = p.age / p.life, a = .42 * (1 - k) * Math.min(1, p.age * 2); if (a <= .02) continue; ell(x, `rgba(234,234,238,${a.toFixed(3)})`, p.cx + k * 14 * p.drift + Math.sin(p.age * 1.4) * 1.2, p.cy - k * 26, 1.6 + k * 2.6, 1.2 + k * 1.6); }
-  for (const a of L.animals) { if (a.kind === 'gull') { ART.bird(x, a.cx + Math.cos(a.a) * a.r * 1.6, a.cy + Math.sin(a.a) * a.r * .5, Math.floor(L.t * 4 + a.r) % 2, 1, '#f8f8f8'); continue; } ART[a.kind](x, a.x, a.y, a.f, a.dir, a.col); }
-  if (L.birds) for (let i = 0; i < L.birds.n; i++) ART.bird(x, L.birds.x - L.birds.dir * i * 6, L.birds.y + (i % 2) * 3 + Math.sin(L.t * 2 + i) * 1.5, Math.floor(L.t * 5 + i) % 2, L.birds.dir, st.stars ? '#2a2238' : '#3a3a44');
+  for (const a of L.animals) { if (a.kind === 'gull') { art('bird')(x, a.cx + Math.cos(a.a) * a.r * 1.6, a.cy + Math.sin(a.a) * a.r * .5, Math.floor(L.t * 4 + a.r) % 2, 1, '#f8f8f8'); continue; } art(a.kind)(x, a.x, a.y, a.f, a.dir, a.col); }
+  if (L.birds) for (let i = 0; i < L.birds.n; i++) art('bird')(x, L.birds.x - L.birds.dir * i * 6, L.birds.y + (i % 2) * 3 + Math.sin(L.t * 2 + i) * 1.5, Math.floor(L.t * 5 + i) % 2, L.birds.dir, st.stars ? '#2a2238' : '#3a3a44');
   /* the season */
   const LEAF = L.season === 'spring' ? ['#f4c4d0', '#f8dce4', '#ffffff'] : ['#d8782a', '#c8482a', '#e8b040'];
-  if (L.season === 'autumn' || L.season === 'spring') for (const f of L.fall) { px(x, LEAF[f.c], f.x, f.y, 2, 1); if (Math.sin(L.t * 3 + f.p) > 0) px(x, LEAF[f.c], f.x + 1, f.y + 1); }
-  if (L.season === 'summer' && L.lightDark < .4) for (const b of L.flutter) { const up = Math.floor(L.t * 8 + b.p) % 2, c = ['#f0d060', '#f4f0f4', '#e09040'][b.c]; px(x, c, b.x - 1, b.y - up); px(x, c, b.x + 1, b.y - up); px(x, '#3a3030', b.x, b.y); }
+  if (L.season === 'autumn' || L.season === 'spring') for (const f of L.fall) { if (FK > 1) { const turn = Math.sin(L.t * 3 + f.p) > 0; px(x, LEAF[f.c], f.x, f.y, turn ? 1 : 1.5, turn ? 1 : .5); px(x, 'rgba(60,30,10,.5)', f.x + (turn ? .5 : 1), f.y + (turn ? .5 : 0), .5, .5); continue; } px(x, LEAF[f.c], f.x, f.y, 2, 1); if (Math.sin(L.t * 3 + f.p) > 0) px(x, LEAF[f.c], f.x + 1, f.y + 1); }
+  if (L.season === 'summer' && L.lightDark < .4) for (const b of L.flutter) { const up = Math.floor(L.t * 8 + b.p) % 2, c = ['#f0d060', '#f4f0f4', '#e09040'][b.c]; if (FK > 1) { px(x, c, b.x - 1, b.y - up * .5 - .5, 1, up ? .5 : 1); px(x, c, b.x + .5, b.y - up * .5 - .5, 1, up ? .5 : 1); px(x, '#3a3030', b.x, b.y - .5, .5, 1); continue; } px(x, c, b.x - 1, b.y - up); px(x, c, b.x + 1, b.y - up); px(x, '#3a3030', b.x, b.y); }
   /* weather */
   if (L.weather === 'mist' || L.weather === 'cloud') { const top = L.weather === 'cloud' ? 96 : 120; for (let i = 0; i < 6; i++) { const y = top + i * 34 + Math.sin(L.t * .2 + i) * 4, off = (L.t * (6 + i) + i * 97) % (W + 260) - 130;
     x.fillStyle = L.weather === 'cloud' ? 'rgba(246,251,252,.55)' : 'rgba(230,236,240,.16)'; x.fillRect(Math.round(off), Math.round(y), 180, 8); x.fillRect(Math.round(off + 16), Math.round(y - 4), 140, 4); x.fillRect(Math.round(off - 120 + W / 2), Math.round(y + 12), 220, 6); } }
-  for (const d of L.drops) if (d.kind === 'rain') { px(x, 'rgba(206,220,240,.55)', d.x, d.y, 1, 3); px(x, 'rgba(206,220,240,.35)', d.x + 1, d.y - 2, 1, 2); } else px(x, 'rgba(250,252,255,.9)', d.x, d.y, d.big ? 2 : 1, d.big ? 2 : 1); };
+  const q = 1 / FK; for (const d of L.drops) if (d.kind === 'rain') { px(x, 'rgba(206,220,240,.55)', d.x, d.y, q, 3); px(x, 'rgba(206,220,240,.35)', d.x + q, d.y - 2, q, 2); }
+    else if (FK > 1 && d.big) { px(x, 'rgba(250,252,255,.9)', d.x, d.y, 1, 1); px(x, 'rgba(250,252,255,.45)', d.x - q, d.y + q, q, q); } else px(x, 'rgba(250,252,255,.9)', d.x, d.y, d.big ? 2 : q, d.big ? 2 : q); };
 
+const spark = (x, c, X, Y) => { if (FK === 1) { px(x, c, X, Y); return; } const q = 1 / FK; px(x, c, X, Y, q, q); x.globalAlpha = .45; px(x, c, X - q, Y, q, q); px(x, c, X + q, Y, q, q); px(x, c, X, Y - q, q, q); px(x, c, X, Y + q, q, q); x.globalAlpha = 1; };
 const drawOver = (L, x, light, moving) => { const { W, H, style: st = {} } = L.meta, dk = light.dark, t = moving ? L.t : 0; x.clearRect(0, 0, W, H);
   /* stars come out as the sky darkens (the Hollow's are painted in) */
   if (dk > .45 && !st.stars && !L.meta.topdown) for (const s of L.stars) { const a = (dk - .45) / .55 * (.55 + .45 * Math.sin(t * 1.5 + s.p)); px(x, `rgba(255,250,232,${a.toFixed(3)})`, s.x, s.y, s.big ? 2 : 1, 1); }
@@ -146,10 +180,10 @@ const drawOver = (L, x, light, moving) => { const { W, H, style: st = {} } = L.m
       if (moving) { const sw = Math.sin(t * .8); x.fillStyle = `rgba(255,242,176,${(.10 * glow).toFixed(3)})`; for (let i = 1; i < 26; i++) x.fillRect(Math.round(bx + sw * i * 6), by - 1 - Math.floor(i / 9), 6, 2 + Math.floor(i / 9)); } } }
   if (!moving) return;
   /* fireflies over Gloomfen and the meadows on a summer night; embers over Emberfall; motes in the Hollow */
-  if ((/gloomfen|willowbrook|mossbarrow/.test(L.town) && dk > .6) || L.town === 'gloomfen') for (const f of L.flies) { const a = (Math.sin(t * 2.2 * f.s + f.p) + 1) / 2; if (a < .5) continue; px(x, `rgba(214,255,140,${((a - .5) * 1.6 * Math.max(dk, L.town === 'gloomfen' ? .5 : 0)).toFixed(3)})`, f.x + Math.sin(t * .5 * f.s + f.p) * 10, f.y + Math.cos(t * .4 * f.s + f.p) * 6, 1, 1); }
-  if (st.lava && (L.meta.lava || []).length) for (const [i, f] of L.flies.entries()) { const [lx, ly] = L.meta.lava[i % L.meta.lava.length], k = ((t * f.s * .18 + f.p) % 1); px(x, `rgba(255,${150 + Math.round(60 * (1 - k))},70,${(.9 * (1 - k)).toFixed(3)})`, lx + (f.x % 60) - 30 + Math.sin(t + f.p) * 4, ly - k * 90, 1, 1); }
-  else if (st.lava) for (const f of L.flies) { const k = ((t * f.s * .18 + f.p) % 1), y = 132 - k * 110 + (f.y - 150) * .1; px(x, `rgba(255,${150 + Math.round(60 * (1 - k))},70,${(.9 * (1 - k)).toFixed(3)})`, f.x + Math.sin(t + f.p) * 4, y, 1, 1); }
-  if (st.stars) for (const f of L.flies) { const a = (Math.sin(t * 1.4 * f.s + f.p) + 1) / 2; if (a < .6) continue; px(x, `rgba(200,168,255,${((a - .6) * 2).toFixed(3)})`, f.x + Math.sin(t * .3 + f.p) * 14, f.y - ((t * 4 * f.s) % 60), 1, 1); } };
+  if ((/gloomfen|willowbrook|mossbarrow/.test(L.town) && dk > .6) || L.town === 'gloomfen') for (const f of L.flies) { const a = (Math.sin(t * 2.2 * f.s + f.p) + 1) / 2; if (a < .5) continue; spark(x, `rgba(214,255,140,${((a - .5) * 1.6 * Math.max(dk, L.town === 'gloomfen' ? .5 : 0)).toFixed(3)})`, f.x + Math.sin(t * .5 * f.s + f.p) * 10, f.y + Math.cos(t * .4 * f.s + f.p) * 6);  }
+  if (st.lava && (L.meta.lava || []).length) for (const [i, f] of L.flies.entries()) { const [lx, ly] = L.meta.lava[i % L.meta.lava.length], k = ((t * f.s * .18 + f.p) % 1); spark(x, `rgba(255,${150 + Math.round(60 * (1 - k))},70,${(.9 * (1 - k)).toFixed(3)})`, lx + (f.x % 60) - 30 + Math.sin(t + f.p) * 4, ly - k * 90);  }
+  else if (st.lava) for (const f of L.flies) { const k = ((t * f.s * .18 + f.p) % 1), y = 132 - k * 110 + (f.y - 150) * .1; spark(x, `rgba(255,${150 + Math.round(60 * (1 - k))},70,${(.9 * (1 - k)).toFixed(3)})`, f.x + Math.sin(t + f.p) * 4, y);  }
+  if (st.stars) for (const f of L.flies) { const a = (Math.sin(t * 1.4 * f.s + f.p) + 1) / 2; if (a < .6) continue; spark(x, `rgba(200,168,255,${((a - .6) * 2).toFixed(3)})`, f.x + Math.sin(t * .3 + f.p) * 14, f.y - ((t * 4 * f.s) % 60));  } };
 
 /* ---------- layers over each scene image ---------- */
 const layers = new Set();
@@ -159,13 +193,13 @@ const place = (el, img, cover) => { const cs = getComputedStyle(img), box = img.
 const fit = L => { if (!L.img.isConnected) return; place(L.under, L.img); place(L.over, L.img); place(L.tint, L.img, L.home); place(L.glow, L.img, L.home); };
 const attach = img => { if (img.dataset.life || img.classList.contains('scene-old') || !img.dataset.town) return;
   const go = () => { if (!img.isConnected || img.dataset.life) return; const town = img.dataset.town, meta = A.sceneMeta && A.sceneMeta[town]; if (!meta || !img.naturalWidth) return;
-    img.dataset.life = '1'; const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') { e.width = meta.W; e.height = meta.H; } return e; };
+    img.dataset.life = '1'; const K = kOf(img), mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') sized(e, meta.W, meta.H, K); return e; };
     const under = mk('canvas', 'town-life town-life-under'), tint = mk('div', 'town-tint'), glow = mk('div', 'town-glow'), over = mk('canvas', 'town-life town-life-over');
     img.after(under, tint, glow, over);
     const L = Object.assign(build(town, meta), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d'), home: !!img.closest('.home-scene') });
     if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); if (L.home) L.ro.observe(img.parentElement); } fit(L); layers.add(L); paint(L, 0); requestAnimationFrame(() => tint.classList.add('eased')); tick.start(); };
   if (img.complete) go(); else img.addEventListener('load', go, { once: true }); };
-const paint = (L, dt) => { const moving = !still(); if (moving && dt) step(L, dt); const light = Q.townLight(L.hourFn ? ((L.hourFn() % 24) + 24) % 24 : Q.townHour()), [r, g, b] = tintOf(light); L.lightDark = light.dark;
+const paint = (L, dt) => { FK = L.under.fineK || 1; const moving = !still(); if (moving && dt) step(L, dt); const light = Q.townLight(L.hourFn ? ((L.hourFn() % 24) + 24) % 24 : Q.townHour()), [r, g, b] = tintOf(light); L.lightDark = light.dark;
   L.tint.style.backgroundColor = `rgb(${r},${g},${b})`; L.tint.dataset.phase = light.phase;
   /* the low sun warms the sky (an overlay, so a blue sky turns gold and rose rather than brown) */
   const sw = light.warm * (1 - light.dark * .5); L.glow.style.background = sw > .02 ? `linear-gradient(to bottom, rgba(255,128,72,${(sw * .85).toFixed(3)}) 0%, rgba(255,176,96,${(sw * .55).toFixed(3)}) 34%, rgba(255,190,120,${(sw * .25).toFixed(3)}) 60%, rgba(255,190,120,0) 85%)` : 'none'; drawUnder(L, L.ux, moving); drawOver(L, L.ox, light, moving); };
@@ -174,7 +208,7 @@ const paint = (L, dt) => { const moving = !still(); if (moving && dt) step(L, dt
    Willowbrook as it was before the bells went. remove() takes it away; repaint() brings a still frame up to the hour
    (under calm nothing moves, so the opening repaints each still itself). */
 Q.townLifeMount = (img, o = {}) => { const meta = o.meta || (A.sceneMeta && A.sceneMeta[o.town]); if (!meta) return null;
-  const town = o.town || meta.town, mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') { e.width = meta.W; e.height = meta.H; } return e; };
+  const K = kOf(img), town = o.town || meta.town, mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') sized(e, meta.W, meta.H, K); return e; };
   const under = mk('canvas', 'town-life town-life-under'), tint = mk('div', 'town-tint'), glow = mk('div', 'town-glow'), over = mk('canvas', 'town-life town-life-over');
   img.dataset.life = '1'; img.after(under, tint, glow, over);
   const L = Object.assign(build(town, meta, o.share), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d'), home: false, own: true, hourFn: o.hour || null, weatherFn: o.weather || null });

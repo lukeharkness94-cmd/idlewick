@@ -71,7 +71,7 @@ const scenes = {};
 const projectIds = () => Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === TOWN);
 const sceneOf = (stages, extras) => { const a = A(); if (!a.sceneFor) return null; const keep = a.sceneMeta && a.sceneMeta[TOWN];
   const c = a.sceneFor(TOWN, stages, extras), meta = c.meta; if (keep && a.sceneMeta) a.sceneMeta[TOWN] = keep; /* the Home and Village scenes keep their own record */
-  return { url: c.toDataURL(), meta }; };
+  const url = c.toDataURL(); if (c.lw && a.setLogical) a.setLogical(url, c.lw, c.lh); /* a fine town keeps its 640 x 360 logical size */ return { url, meta }; };
 const nowScene = () => { const st = Object.fromEntries(projectIds().map(k => [k, DQ.projectStage ? DQ.projectStage(k) : 0])), key = JSON.stringify(st);
   if (!scenes.now || scenes.nowKey !== key) { scenes.now = sceneOf(st, { skip: ['bell'], farm: !!((S().unlocked || {}).farming) }); scenes.nowKey = key; } return scenes.now; };
 const pastScene = () => { nowScene(); return scenes.past || (scenes.past = sceneOf(Object.fromEntries(projectIds().map(k => [k, D.PROJECTS[k].relic ? 0 : 4])), { skip: ['bell'] })); };

@@ -121,7 +121,7 @@ handlers.pet = () => answer('pet', async o => { const HP = Q.hearthPet; if (!HP 
 /* ================= town scenes ================= */
 const towns = new Map(); /* img -> layer */
 const INK = '#120a08';
-const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
+const px = (x, c, X, Y, w = 1, h = 1) => { const k = x.getTransform ? x.getTransform().a || 1 : 1; x.fillStyle = c; x.fillRect(Math.round(X * k) / k, Math.round(Y * k) / k, w, h); };
 const bellKind = town => { const B = D.TOWN_BELLS && D.TOWN_BELLS.towns; return (B && B[town] && B[town].kind) || 'church'; };
 /* the bell post at the corner of the square, in the outlined house style: two posts, a beam with a little roof, and the
    town's own bell (or gong, wooden block, chimes) hanging from it; tilt swings what hangs */
@@ -131,6 +131,9 @@ const drawPost = (x, kind, tilt) => { const { x: X0, y: Y0 } = P.BELL_SPOT, wood
   for (const pxx of [X0 + 2, X0 + 12]) { px(x, INK, pxx - 1, Y0 + 5, 4, 19); px(x, wood, pxx, Y0 + 6, 2, 17); px(x, woodLt, pxx, Y0 + 6, 1, 17); }
   px(x, INK, X0, Y0 + 3, 16, 4); px(x, woodDk, X0 + 1, Y0 + 4, 14, 2); px(x, woodLt, X0 + 1, Y0 + 4, 14, 1);
   px(x, INK, X0 + 3, Y0, 10, 3); px(x, '#7a2a26', X0 + 4, Y0 + 1, 8, 1); px(x, '#a84a3a', X0 + 5, Y0, 6, 1);
+  /* at the town's fine detail: a lit edge and grain on the posts, a lit lip on the beam and the little roof */
+  if ((x.getTransform ? x.getTransform().a : 1) > 1) { const h = .5; for (const pxx of [X0 + 2, X0 + 12]) { px(x, '#a87a50', pxx, Y0 + 6, h, 17); px(x, woodDk, pxx + 2 - h, Y0 + 6, h, 17); for (let j = 0; j < 16; j += 3) px(x, woodDk, pxx + h + (j % 2) * h, Y0 + 7 + j, h, 1); }
+    px(x, '#a87a50', X0 + 1, Y0 + 4, 14, h); px(x, '#2a1a10', X0 + 1, Y0 + 6 - h, 14, h); px(x, '#c86a5a', X0 + 5, Y0, 6, h); px(x, '#5a1a16', X0 + 4, Y0 + 2 - h, 8, h); }
   const cx = X0 + 8, top = Y0 + 7, sh = j => (j >= 3 ? tilt : 0);
   if (art === 'gong') { px(x, '#2a1c10', cx - 3, top, 1, 3); px(x, '#2a1c10', cx + 2, top, 1, 3);
     const R0 = [[-2, 4], [-3, 6], [-3, 6], [-3, 6], [-2, 4]]; R0.forEach(([a, w], j) => { px(x, INK, cx + a - 1 + tilt, top + 3 + j, w + 2, 1); px(x, j < 2 ? '#e8b048' : '#b07a28', cx + a + tilt, top + 3 + j, w, 1); });
@@ -144,13 +147,14 @@ const drawPost = (x, kind, tilt) => { const { x: X0, y: Y0 } = P.BELL_SPOT, wood
   px(x, '#2a1c10', cx, top, 1, 2);
   const rows = small ? [[-1, 3], [-2, 5], [-2, 5], [-3, 7]] : [[-1, 3], [-2, 5], [-2, 5], [-3, 7], [-3, 7], [-4, 9]];
   rows.forEach(([a, w], j) => { const s = sh(j); px(x, INK, cx + a - 1 + s, top + 2 + j, w + 2, 1); px(x, j ? body[1] : body[2], cx + a + s, top + 2 + j, w, 1); px(x, body[2], cx + a + s, top + 2 + j, 1, 1); px(x, body[0], cx + a + w - 1 + s, top + 2 + j, 1, 1); });
+  if ((x.getTransform ? x.getTransform().a : 1) > 1) { px(x, '#fff4c0', cx - 1.5 + sh(2), top + 3, .5, 2); px(x, '#fff4c0', cx - 2 + sh(4), top + 5, .5, 1); px(x, body[0], cx + .5 + sh(rows.length - 1), top + 1.5 + rows.length, 2, .5); }
   const lip = top + 2 + rows.length; px(x, INK, cx - 4 - (small ? -1 : 0) + tilt, lip, small ? 9 : 11, 1);
   px(x, '#3a2a14', cx + tilt * 2, lip + 1, 1, 1);
   if (art === 'cracked') { px(x, '#1a201a', cx + 1 + tilt, top + 4, 1, 1); px(x, '#1a201a', cx + tilt, top + 5, 1, 1); px(x, '#1a201a', cx + 1 + tilt, top + 6, 1, 1); } };
 const feathersOf = (f, s) => [0, 1, 2].map(i => ({ x: f.x + (i - 1) * (2 + s * 8) + Math.sin(s * 9 + i + f.seed) * 1.2, y: f.y - 2 + s * 7 + i, a: Math.max(0, 1 - s / T.animal.feathers) }));
 const drawTown = TL => { const x = TL.x, W = TL.cv.width, H2 = TL.cv.height, t = sec(); x.clearRect(0, 0, W, H2);
   drawPost(x, TL.kind, P.bellTilt(t - TL.bellAt, TL.bellStill));
-  for (const f of TL.feathers) { const s = t - f.at; if (s < T.animal.feathers) for (const p of feathersOf(f, s)) { x.fillStyle = `rgba(244,240,232,${p.a.toFixed(2)})`; x.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); } } };
+  for (const f of TL.feathers) { const s = t - f.at; if (s < T.animal.feathers) for (const p of feathersOf(f, s)) { x.fillStyle = `rgba(244,240,232,${p.a.toFixed(2)})`; const k = TL.cv.fineK || 1; x.fillRect(Math.round(p.x * k) / k, Math.round(p.y * k) / k, k > 1 ? 1.5 : 2, k > 1 ? .5 : 1); if (k > 1) { x.fillStyle = `rgba(160,150,140,${p.a.toFixed(2)})`; x.fillRect(Math.round(p.x * k) / k + .5, Math.round(p.y * k) / k + .5, .5, .5); } } } };
 /* the picture's geometry, read once a frame before anything is written (no read-after-write thrash) */
 const geom = TL => { const img = TL.img, box = img.parentElement; return { s: img.offsetWidth / TL.W, ox: img.offsetLeft, oy: img.offsetTop, w: img.offsetWidth, h: img.offsetHeight, bw: box.clientWidth, bh: box.clientHeight }; };
 const fitCanvas = (TL, G) => { const k = [G.ox, G.oy, G.w, G.h].join(','); if (TL.fit === k) return; TL.fit = k; const cs = getComputedStyle(TL.img);
@@ -171,7 +175,9 @@ document.addEventListener('keydown', e => { const b = e.target && e.target.close
   const list = [...b.parentElement.querySelectorAll(`.lw-poke[data-group="${b.dataset.group}"]`)].filter(x => x.style.display !== 'none'); const i = list.indexOf(b); if (i < 0) return;
   const n = list[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; e.preventDefault(); for (const x of list) x.tabIndex = x === n ? 0 : -1; n.focus({ preventScroll: true }); });
 const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const A = Q.pixelArt, [W, H2] = A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; if (!W || !H2) return; /* the logical size: a fine town keeps its 640 x 360 coordinates */
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H2; cv.className = 'lw-poke-layer'; cv.setAttribute('aria-hidden', 'true'); img.after(cv);
+  /* drawn at the town's own detail: k times the scene's size with the context scaled (fine pixels, js/pixelart.js) */
+  const K = Math.max(1, Math.round((img.naturalWidth || W) / W)), cv = document.createElement('canvas'); cv.width = W * K; cv.height = H2 * K; cv.fineK = K; cv.className = 'lw-poke-layer'; cv.setAttribute('aria-hidden', 'true'); img.after(cv);
+  { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(K, 0, 0, K, 0, 0); }
   const town = img.dataset.town, kind = bellKind(town), label = (P.BELLS[kind] || P.BELLS.church).label;
   const TL = { img, cv, x: cv.getContext('2d'), W, H: H2, town, kind, bellAt: -1e9, bellStill: false, feathers: [], walkers: new Map(), animals: new Map(), key: '' };
   TL.bell = mkBtn('lw-poke-bell', 'bell', label); TL.bell.dataset.b = town; cv.after(TL.bell);
