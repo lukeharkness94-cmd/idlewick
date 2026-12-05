@@ -88,10 +88,10 @@ function create() {
   const kit = () => D.STARTER_KITS[starter];
   const portrait = () => {
     DQ.S.equip.weapon = kit().weapon;
-    return `<img class="pxa" src="${DQ.heroFineUrl(look)}" width="96" height="128" alt="Your hero with a ${kit().label.toLowerCase()}">`;
+    return `<img class="pxa" src="${DQ.heroFineUrl(look)}" width="144" height="192" alt="Your hero with a ${kit().label.toLowerCase()}">`;
   };
   const palette = key => `<select id="cr-${key}" aria-label="${key === 'hair' ? 'Hair colour' : 'Tunic colour'}">${D.LOOKS[key].map((c, i) => `<option value="${c}" ${look[key] === c ? 'selected' : ''}>${LOOK_NAMES[key][i]}</option>`).join('')}</select>`;
-  const faces = () => DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-pressed="${look.face === f}"><img class="pxa" src="${DQ.heroBustUrl({ ...look, face: f })}" width="32" height="32" alt=""></button>`).join('');
+  const faces = () => DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-pressed="${look.face === f}"><img class="pxa" src="${(DQ.heroFaceUrl || DQ.heroBustUrl)({ ...look, face: f })}" width="32" height="32" alt=""></button>`).join('');
   const item = (id, label, quantity = 1) => `<span class="cr-slot">${DQ.itemIco(D.ITEMS[id])}<span>${esc(label)}${quantity > 1 ? ` ×${quantity}` : ''}</span></span>`;
   const renderKit = () => {
     const k = kit();

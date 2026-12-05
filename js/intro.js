@@ -221,7 +221,10 @@ function roadShot() {
     Rd.baseX = Math.round((w - W) / 2); Rd.ty = Math.round(phone ? Math.max(0, (h - H) * .3) : h - H);
     for (const { c } of Object.values(layers)) { size(c, W * 2, H); c.style.left = Rd.baseX + 'px'; c.style.top = Rd.ty + 'px'; }
     for (const e of [tint, fx]) { size(e, W, H); e.style.left = Rd.baseX + 'px'; e.style.top = Rd.ty + 'px'; }
-    size(hero, 24 * k, 32 * k); const hxs = Math.round(w * (phone ? .42 : .4) - 12 * k); hero.style.left = hxs + 'px'; hero.style.top = (Rd.ty + (RD.ground - 32) * k) + 'px';
+    /* the hero is the hand-drawn 72 x 96 figure at a whole 1x or 2x (one art pixel = u page px), feet on the road's
+       ground line and centred where the 24 x 32 walker stood; the road's own scale k need not be a multiple of three */
+    const u = A().FINE ? Math.max(1, Math.round(k / 3)) : 0, hw = u ? 72 * u : 24 * k, hh = u ? 96 * u : 32 * k;
+    size(hero, hw, hh); const hxs = Math.round(w * (phone ? .42 : .4) - 12 * k); hero.style.left = Math.round(hxs + (24 * k - hw) / 2) + 'px'; hero.style.top = (Rd.ty + RD.ground * k - hh) + 'px';
     size(shadow, 16 * k, 3 * k); shadow.style.left = (hxs + 4 * k) + 'px'; shadow.style.top = (Rd.ty + (RD.ground - 2) * k) + 'px';
     size(sc, 36 * k, 46 * k); sign.style.top = (Rd.ty + (151 - 46) * k) + 'px';
     Rd.hx = (hxs + 12 * k - Rd.baseX) / k; if (!Rd.signX) Rd.signX = Rd.hx + (R.opts.arrival ? 114 : 300); Rd.place(); };

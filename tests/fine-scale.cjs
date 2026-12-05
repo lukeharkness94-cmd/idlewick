@@ -81,6 +81,30 @@ const { chromium } = require('playwright');
     assert.deepEqual(work.nat, [72, 96], 'drawn at the 3x it is shown at');
     assert.deepEqual(work.shown, [72, 96], 'one art pixel per design pixel');
 
+    /* (3b) the hero (batch HERO, 5 Dec 2026): one hand-drawn 72 x 96 figure (24 x 32 logical) for every view, at real
+       detail, shown at 1x or 2x: the work scene, the paper doll and the fight stage at both of its scales */
+    const hero = await p.evaluate(async () => { const A = DQ.pixelArt, look = DQ.S.look, load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+      const out = {}; for (const [n, u] of [['front', DQ.heroFigureUrl(look)], ['side', DQ.heroWorkFigureUrl(look)], ['walk', DQ.heroWalkUrl(look, 1)], ['battle', DQ.heroBattleUrl(look, -1, false, 'crouch')], ['fineFront', DQ.heroFineUrl(look, 'front')]]) {
+        const i = await load(u), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0);
+        out[n] = { nat: [i.naturalWidth, i.naturalHeight], logical: A.logicalOf(u), fineness: +A.fineness(c, 3).toFixed(2) }; }
+      return out; });
+    for (const [n, h] of Object.entries(hero)) { assert.deepEqual(h.nat, [72, 96], n + ': the hero is the 72 x 96 drawing'); assert.deepEqual(h.logical, [24, 32], n + ': at 24 x 32 logical');
+      assert.ok(h.fineness > .2, n + ': drawn at the detail, not in blocks ' + h.fineness); }
+    await p.evaluate(() => { DQ.stopAct(true); DQ.go('character'); DQ.ui.render(true); });
+    const doll = await p.evaluate(() => { const i = document.querySelector('#view .paper-doll .fig-img'), A = DQ.pixelArt, z = DQ.zoom || 1, r = i.getBoundingClientRect(); return { natOf: A.natOf(i), w: Math.round(r.width / z), h: Math.round(r.height / z) }; });
+    assert.deepEqual(doll.natOf, [24, 32]); assert.ok([72, 144].includes(doll.w) && doll.h === doll.w * 4 / 3, 'the paper doll shows the hero at 1x or 2x ' + JSON.stringify(doll));
+    const stage = await p.evaluate(async () => { const Q = DQ, CM = Q.COMBAT_MOTION, m = Q.data.MON.rat; Q.S.towns[m.town] = { visited: true, boss: false }; Q.S.town = m.town; Q.give('shrimp', 20);
+      Q.openingCombatNeed = () => null; Q.fightSupplyNeed = () => null; Q.paused = false; Q.stopAct(true); Q.startAct('fight', 'rat', { quiet: true }); if (Q.fight) Q.fight.tracking = 0; Q.paused = true; Q.go('combat'); Q.ui.render(true);
+      for (let i = 0; i < 80 && !(Q.combatMotion.foeShown && Q.combatMotion.foeShown()); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 300));
+      const a = document.querySelector('#view .encounter-arena'), c = document.querySelector('#av-you .cm-hero canvas.cm-px'), f = document.querySelector('#av-foe .cm-foe canvas.cm-px'), z = Q.zoom || 1;
+      return { k: +getComputedStyle(a).getPropertyValue('--k'), hero: c.getBoundingClientRect().width / z / c.width, foe: f.getBoundingClientRect().width / z / f.width, rule: [3, 4, 5, 6].map(CM.heroStageK), snap: [CM.snapFoeScale(5, 6), CM.snapFoeScale(5, 3), CM.snapFoeScale(1, 6)] }; });
+    assert.deepEqual(stage.rule, [3, 3, 6, 6], 'the stage is 3 or 6 page px per logical hero pixel');
+    assert.deepEqual(stage.snap, [6, 5, 2], 'a creature\'s scale is a whole multiple of the hero\'s art pixel');
+    assert.ok([3, 6].includes(stage.k), 'the fight stage at 1x or 2x of the 72 x 96 hero: ' + stage.k);
+    assert.ok(Math.abs(stage.hero - stage.k / 3) < .01, 'the fighting hero shows one art pixel at ' + stage.k / 3 + ' page px: ' + stage.hero);
+    assert.ok(Math.abs(stage.foe - stage.k / 3) < .01, 'and the creature beside them shows its pixels at the same size: ' + stage.foe);
+    await p.evaluate(() => { DQ.paused = false; DQ.stopAct(true); });
+
     /* (4) the Village: a whole-number scale, cropped and panned */
     await p.evaluate(() => { DQ.stopAct(true); DQ.go('projects'); DQ.ui.render(true); });
     await p.waitForFunction(() => { const s = document.querySelector('.village-scene'); return s && s.dataset.scale; });
@@ -152,6 +176,6 @@ const { chromium } = require('playwright');
       for (const r of list) { assert.equal(r.perPx, 1, `${n}: one art pixel per design px ${JSON.stringify(r)}`); if (r.k > 1) assert.ok(r.fine > .2, `${n}: drawn at its detail ${JSON.stringify(r)}`); } }
     assert.ok(scenes.hunt[0].k >= 3 && scenes.capture[0].k >= 3 && scenes.plate[0].k === 6, 'the moose, the griffin and the plate are fine drawings ' + JSON.stringify(scenes));
     assert.deepEqual(errors, []);
-    console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, Village at a whole scale with pan');
+    console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
