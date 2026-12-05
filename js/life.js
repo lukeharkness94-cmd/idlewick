@@ -47,9 +47,10 @@ const onScreen = el => el.isConnected && vis.get(el) !== false;
 /* the pixels of an image (art drawn in code: same origin), cached by its source */
 const pixCache = new Map();
 const pixelsOf = img => { const src = img && img.getAttribute('src'); if (!src || !img.complete || !img.naturalWidth) return null; if (pixCache.has(src)) return pixCache.get(src);
-  const w = img.naturalWidth, h = img.naturalHeight; if (w > 128 || h > 128) { pixCache.set(src, null); return null; }
+  const w = img.naturalWidth, h = img.naturalHeight, lg = A() && A().logicalOf && A().logicalOf(src), K = lg ? Math.max(1, Math.round(w / lg[0])) : 1; /* a fine drawing: K x K device pixels per art pixel */
+  if (w / K > 128 || h / K > 128) { pixCache.set(src, null); return null; }
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0); let d; try { d = x.getImageData(0, 0, w, h).data; } catch (e) { pixCache.set(src, null); return null; }
-  const o = { w, h, d, at: (i, j) => i < 0 || j < 0 || i >= w || j >= h ? null : [d[(j * w + i) * 4], d[(j * w + i) * 4 + 1], d[(j * w + i) * 4 + 2], d[(j * w + i) * 4 + 3]] };
+  const o = { w, h, d, K, at: (i, j) => i < 0 || j < 0 || i >= w || j >= h ? null : [d[(j * w + i) * 4], d[(j * w + i) * 4 + 1], d[(j * w + i) * 4 + 2], d[(j * w + i) * 4 + 3]] };
   if (pixCache.size > 200) pixCache.clear(); pixCache.set(src, o); return o; };
 /* a frame made from an image's own pixels: rows above `cut` (a share of the drawing's height) moved by (dx, dy) */
 const frameCache = new Map();
@@ -59,9 +60,9 @@ const shifted = (img, cut, dx, dy) => { const p = pixelsOf(img); if (!p) return 
   const lim = y0 + Math.round((y1 - y0 + 1) * cut), c = document.createElement('canvas'); c.width = p.w; c.height = p.h; const x = c.getContext('2d'), out = x.createImageData(p.w, p.h);
   out.data.set(p.d);
   /* the moved part is drawn over the rest, so nothing tears where they meet */
-  for (let j = y0; j < lim; j++) for (let i = 0; i < p.w; i++) { const k = (j * p.w + i) * 4; if (!p.d[k + 3]) continue; const X = i + dx, Y = j + dy; if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) continue; const q = (Y * p.w + X) * 4; for (let n = 0; n < 4; n++) out.data[q + n] = p.d[k + n]; }
-  if (dy < 0) for (let i = 0; i < p.w; i++) { const k = ((lim - 1) * p.w + i) * 4, below = (lim * p.w + i) * 4; if (lim < p.h && p.d[below + 3] && !out.data[k + 3]) for (let n = 0; n < 4; n++) out.data[k + n] = p.d[below + n]; }
-  x.putImageData(out, 0, 0); const u = c.toDataURL(); preload(u); if (frameCache.size > 200) frameCache.clear(); frameCache.set(key, u); return u; };
+  for (let j = y0; j < lim; j++) for (let i = 0; i < p.w; i++) { const k = (j * p.w + i) * 4; if (!p.d[k + 3]) continue; const X = i + dx * p.K, Y = j + dy * p.K; if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) continue; const q = (Y * p.w + X) * 4; for (let n = 0; n < 4; n++) out.data[q + n] = p.d[k + n]; }
+  if (dy < 0) for (let r = lim - p.K; r < lim; r++) for (let i = 0; i < p.w; i++) { const k = (r * p.w + i) * 4, below = ((r + p.K) * p.w + i) * 4; if (r >= 0 && r + p.K < p.h && p.d[below + 3] && !out.data[k + 3]) for (let n = 0; n < 4; n++) out.data[k + n] = p.d[below + n]; }
+  x.putImageData(out, 0, 0); const u = c.toDataURL(); if (p.K > 1 && A().setLogical) A().setLogical(u, p.w / p.K, p.h / p.K); preload(u); if (frameCache.size > 200) frameCache.clear(); frameCache.set(key, u); return u; };
 /* the glint: a five-pixel sparkle, drawn once */
 let sparkUrl = '';
 const spark = () => { if (sparkUrl) return sparkUrl; const c = document.createElement('canvas'); c.width = 5; c.height = 5; const x = c.getContext('2d');
@@ -69,7 +70,8 @@ const spark = () => { if (sparkUrl) return sparkUrl; const c = document.createEl
   return (sparkUrl = c.toDataURL()); };
 const sparkEl = () => { const s = document.createElement('img'); s.className = 'lw-spark pxa'; s.alt = ''; s.setAttribute('aria-hidden', 'true'); s.draggable = false; s.src = spark(); s.style.opacity = '0'; return s; };
 /* place a sparkle over pixel (x, y) of an image, at the image's own scale, inside the image's box */
-const sparkOver = (sp, img, x, y) => { const k = Math.max(1, Math.round(img.offsetWidth / (img.naturalWidth || 1))); setStyle(sp, 'width', 5 * k + 'px'); setStyle(sp, 'height', 5 * k + 'px');
+const natW = img => (A() && A().natOf ? A().natOf(img)[0] : img.naturalWidth) || 1; /* the drawing's logical width (fine drawings, 5 Dec 2026) */
+const sparkOver = (sp, img, x, y) => { const nw = natW(img), K = Math.max(1, Math.round((img.naturalWidth || nw) / nw)), k = Math.max(1, Math.round(img.offsetWidth / nw)); x = Math.floor(x / K); y = Math.floor(y / K); setStyle(sp, 'width', 5 * k + 'px'); setStyle(sp, 'height', 5 * k + 'px');
   setStyle(sp, 'left', (img.offsetLeft + (x - 2) * k) + 'px'); setStyle(sp, 'top', (img.offsetTop + (y - 2) * k) + 'px'); };
 
 /* ================= the map ================= */
@@ -223,7 +225,7 @@ const guidePart = box => {
   const mode = L.guideLife({ kind: box.dataset.kind, locked: box.dataset.locked === '1', known: box.dataset.locked !== '1' });
   if (!mode) return { kind: 'guide', el: box, mode: null, tick() {}, dispose() {} };
   const seed = L.seedOf('guide:' + box.dataset.kind + ':' + box.dataset.key), base = img.getAttribute('src');
-  const k = () => Math.max(1, Math.round(img.offsetWidth / (img.naturalWidth || 1)));
+  const k = () => Math.max(1, Math.round(img.offsetWidth / natW(img)));
   let sp = null, spot = null, alt = null;
   if (mode === 'glint') { box.classList.add('lw-glint-host'); sp = sparkEl(); box.appendChild(sp); }
   const ready = () => img.complete && img.naturalWidth > 0;

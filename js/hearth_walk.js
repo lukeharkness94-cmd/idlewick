@@ -50,7 +50,7 @@ const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hero at twice the detail (js/pixel_hero_fine.js; owner, 29 Nov 2026: the hero at the creatures' pixel size), so a
    hero three times the room's scale is drawn in pixels half that size: front, standing side-on, and the four-step walk */
-let FD = 1; /* FINE prototype: the detail the hero layer is drawn at (its page px per fine px; 1 while off) */
+let FD = 1; /* fine detail: the detail the hero layer is drawn at (its page px per fine px; 1 while off) */
 const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr, FD)) || null;
 const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {}) + '|' + FD;
   if (urls.key !== key) urls = { key, front: fine(look, 'front'), side: fine(look, 'side'), walk: [0, 1, 2, 3].map(i => fine(look, 'walk', i)) }; return urls; };

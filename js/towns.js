@@ -9,7 +9,7 @@ const { mix } = A, W = 640, H = 360;
 const seeded = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
 
 /* ---------- small drawing helpers on a scene canvas ---------- */
-const make = (w = W, h = H) => { const k = A.scaleNow ? A.scaleNow() : 1; if (k > 1) return A.fineCanvas(w, h, k); /* FINE prototype: drawn inside atScale(k) */ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const make = (w = W, h = H) => { const k = A.scaleNow ? A.scaleNow() : 1; if (k > 1) return A.fineCanvas(w, h, k); /* fine detail: drawn inside atScale(k) */ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const painter = (x, w = W, h = H) => {
   const f = (col, a, b, ww, hh) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(ww), Math.round(hh)); };
   const ell = (col, cx, cy, rx, ry) => { x.fillStyle = col; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) { const ww = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (ww > 0) x.fillRect(Math.round(cx - ww), Math.round(cy + j), ww * 2, 1); } };

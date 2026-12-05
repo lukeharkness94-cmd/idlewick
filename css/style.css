@@ -2778,9 +2778,15 @@ html.has-backdrop .sidebar .dock .dk-h{background:none!important}
 .village-map{min-width:0;text-align:center}
 .village-map .phead{text-align:left}
 /* the 640 x 360 town fills the panel's width (kept short enough to fit the window); phones pan it sideways */
-.village-scene{position:relative;display:block;line-height:0;margin:0 auto;width:100%;max-width:calc((var(--vh100, 100vh) - 380px) * 16 / 9)}
-.village-scene>img.scene{display:block;width:100%;height:auto!important;aspect-ratio:16/9;border-radius:10px}
-@media (max-width:860px){.village-pan{overflow-x:auto;overscroll-behavior-x:contain;border-radius:10px}.village-scene{max-width:none;width:760px}}
+/* the Village at a whole-number scale (owner, 5 Dec 2026: crop and pan like Home, no fitted scale): the pan is the
+   window onto the town, the scene inside it is W x k by H x k (js/town_walkers.js fitVillage), dragged, scrolled or
+   brought round to the selected site so every building stays reachable */
+.village-pan{position:relative;overflow:auto;max-height:calc(var(--vh100, 100vh) - 380px);border-radius:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--brass,#c8a04a) transparent;cursor:grab;line-height:0}
+.village-pan.dragging{cursor:grabbing;user-select:none}
+.village-scene{position:relative;display:block;line-height:0;margin:0;width:100%}
+.village-scene>img.scene{display:block;width:100%;height:auto!important;aspect-ratio:16/9;border-radius:0}
+.village-scene[data-scale]>img.scene{height:100%!important;aspect-ratio:auto}
+@media (max-width:860px){.village-pan{max-height:none}}
 .site-spot{position:absolute;padding:0;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer;transition:border-color .2s,background-color .2s,box-shadow .2s}
 .site-spot:hover,.site-spot:focus-visible{border-color:color-mix(in srgb,var(--brass) 80%,transparent);background:color-mix(in srgb,var(--brass) 14%,transparent);outline:none}
 .site-spot.on{border-color:var(--brass);box-shadow:0 0 0 2px color-mix(in srgb,var(--brass) 35%,transparent),0 0 18px color-mix(in srgb,var(--brass) 40%,transparent)}

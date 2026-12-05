@@ -110,8 +110,9 @@ const petFrames = new Map();
    ink eyes close to a darker line). Pixel for pixel, at the sprite's own size. */
 const makeFrames = img => {
   const src = img.getAttribute('src'); if (petFrames.has(src)) return petFrames.get(src);
-  if (!img.complete || !img.naturalWidth || img.naturalWidth > 64) return null;
-  const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const A = Q.pixelArt, lg = A && A.logicalOf && A.logicalOf(src); /* the logical size is the drawing's size; a fine drawing has k x k device pixels to each */
+  if (!img.complete || !img.naturalWidth || (lg ? lg[0] : img.naturalWidth) > 64) return null;
+  const w = img.naturalWidth, h = img.naturalHeight, K = lg ? Math.max(1, Math.round(w / lg[0])) : 1, c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0); let px; try { px = x.getImageData(0, 0, w, h).data; } catch (e) { petFrames.set(src, false); return false; }
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (px[(y * w + i) * 4 + 3]) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -119,16 +120,16 @@ const makeFrames = img => {
   const bw = x1 - x0 + 1, bh = y1 - y0 + 1, out = () => new Uint8ClampedArray(w * h * 4);
   const put = (o, X, Y, i) => { if (X < 0 || Y < 0 || X >= w || Y >= h) return; const j = (Y * w + X) * 4; o[j] = px[i]; o[j + 1] = px[i + 1]; o[j + 2] = px[i + 2]; o[j + 3] = px[i + 3]; };
   const frame = move => { const o = out(); for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const k = (y * w + i) * 4; if (!px[k + 3]) continue; const [X, Y] = move(i, y); put(o, X, Y, k); } return o; };
-  const url = o => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(o, w, h), 0, 0); return cv.toDataURL(); };
-  const midX = x0 + Math.floor(bw / 2), tailX = x0 + Math.floor(bw * .25), tailY = y0 + Math.floor(bh * .7), legs = Math.max(1, Math.round(bh * .16));
-  const ears = frame((i, y) => y <= y0 + 2 && i >= midX ? [i - 1, y] : [i, y]);
-  const tail = frame((i, y) => i <= tailX && y <= tailY ? [i, y - 1] : [i, y]);
+  const url = o => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(o, w, h), 0, 0); const u = cv.toDataURL(); if (K > 1 && A.setLogical) A.setLogical(u, lg[0], lg[1]); return u; };
+  const midX = x0 + Math.floor(bw / 2), tailX = x0 + Math.floor(bw * .25), tailY = y0 + Math.floor(bh * .7), legs = Math.max(1, Math.round(bh / K * .16)) * K;
+  const ears = frame((i, y) => y < y0 + 3 * K && i >= midX ? [i - K, y] : [i, y]);
+  const tail = frame((i, y) => i <= tailX && y <= tailY ? [i, y - K] : [i, y]);
   const sleep = out(); for (let y = y0; y <= y1 - legs; y++) for (let i = 0; i < w; i++) { const k = (y * w + i) * 4; if (px[k + 3]) put(sleep, i, y + legs, k); }
   const at = (o, i, y) => (y * w + i) * 4, ink = (o, j) => o[j + 3] && o[j] === 42 && o[j + 1] === 28 && o[j + 2] === 31;
   const eyes = []; for (let y = y0 + legs; y < y0 + legs + bh * .65; y++) for (let i = x0; i <= x1; i++) if (ink(sleep, at(sleep, i, y))) eyes.push([i, y]);
-  if (eyes.length && eyes.length <= 8) for (const [i, y] of eyes) { const j = at(sleep, i, y), n = [[i - 1, y], [i + 1, y], [i, y + 1]].map(([a, b]) => a >= 0 && a < w && b < h ? at(sleep, a, b) : -1).find(k => k >= 0 && sleep[k + 3] && !ink(sleep, k));
+  if (eyes.length && eyes.length <= 8 * K * K) for (const [i, y] of eyes) { const j = at(sleep, i, y), n = [[i - K, y], [i + K, y], [i, y + K]].map(([a, b]) => a >= 0 && a < w && b < h ? at(sleep, a, b) : -1).find(k => k >= 0 && sleep[k + 3] && !ink(sleep, k));
     if (n === undefined) continue; for (let q = 0; q < 3; q++) sleep[j + q] = Math.round(sleep[n + q] * .62); /* a closed lid: the fur beside it, in shadow */
-    for (const [a, b] of [[i, y - 1], [i - 1, y - 1], [i + 1, y - 1]]) { if (a < 0 || b < 0 || a >= w) continue; const k = at(sleep, a, b); if (sleep[k + 3] && sleep[k] > 235 && sleep[k + 1] > 235 && sleep[k + 2] > 235) for (let q = 0; q < 3; q++) sleep[k + q] = sleep[n + q]; } }
+    for (const [a, b] of [[i, y - K], [i - K, y - K], [i + K, y - K]]) { if (a < 0 || b < 0 || a >= w) continue; const k = at(sleep, a, b); if (sleep[k + 3] && sleep[k] > 235 && sleep[k + 1] > 235 && sleep[k + 2] > 235) for (let q = 0; q < 3; q++) sleep[k + q] = sleep[n + q]; } }
   const f = { ears: url(ears), tail: url(tail), sleep: url(sleep), base: src }; Object.values(f).forEach(preload); petFrames.set(src, f); return f;
 };
 let zUrl = '';

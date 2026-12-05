@@ -49,10 +49,10 @@ const loadSrc = url => { let s = srcs.get(url); if (s) return s; s = { url, read
   const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); Object.assign(s, fromCanvas(c)); s.wait.splice(0).forEach(f => f()); } catch (e) { s.failed = true; } };
   im.src = url; return s; };
 /* the stage's creature drawing: a boss's 64 x 64 side view where it has one, else the 32 x 32 one */
-/* FINE prototype: a creature's stage drawing at k times the detail (its side builder through atScale), or null */
+/* fine detail: a creature's stage drawing at k times the detail (its side builder through atScale), or null */
 const fineFoeUrl = (id, k) => { const c = String(id).replace(/^wild_/, ''), big = A.BIG_VIEWS && A.BIG_VIEWS.side && A.BIG_VIEWS.side[c], sm = A.VIEWS && A.VIEWS.side && A.VIEWS.side[c];
   if (!A.fineUrl) return null; const t0 = performance.now(), u = big ? A.fineUrl('creaturebig:side:' + c, k, big) : sm ? A.fineUrl('creature:side:' + c, k, sm) : null;
-  if (u) (A.fineLog || (A.fineLog = [])).push({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big ? 64 : 32 }); return u; };
+  if (u) A.fineNote({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big ? 64 : 32 }); return u; };
 const foeUrl = id => { const k = String(id).replace(/^wild_/, ''); return (A.creatureBigViewUrl && A.creatureBigViewUrl(k, 'side')) || (A.creatureBigUrl && A.creatureBigUrl(k)) || A.creatureViewUrl(k, 'side') || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : ''); };
 
 /* ---------- the puppet: re-sample a drawing through a smooth warp, pixel for pixel ---------- */
@@ -137,12 +137,12 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
-/* FINE prototype (A.FINE): the hero's composite is drawn at the stage's own scale (one art px = one page px), so its
+/* Fine detail (A.FINE): the hero's composite is drawn at the stage's own scale (one art px = one page px), so its
    detail follows the arena's k; off, it stays at twice the 24 x 32 hero (the 48 x 64 fine hero) as before */
 let HERO_DETAIL = 2;
 const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink, HERO_DETAIL / 2);
 
-const comps = new Map(); let scratch = null;
+const comps = A.lru ? A.lru(96 * 1048576) : new Map(); let scratch = null; /* hero composites, least recently used first out: 96 MB holds ~80 frames at 6x detail */
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
   const q = (v, s) => Math.round(v / s);
@@ -182,7 +182,7 @@ const composite = (P, W) => {
   const hs = HERO_DETAIL / 2; x.drawImage(body, OX * HERO_DETAIL - 8 * hs, (OY + dy) * HERO_DETAIL, 64 * hs, (64 - dy * 2) * hs);
   x.drawImage(A.toCanvas(g.front.spr.big), 0, 0);
   c = fromCanvas(scratch); c.bb = { x0: (OX + BODY_BACK) * HERO_DETAIL, y0: OY * HERO_DETAIL, x1: (OX + BODY_FRONT) * HERO_DETAIL, y1: (OY + 32) * HERO_DETAIL - 1 }; c.key = key;
-  if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
+  comps.set(key, c); return c;
 };
 /* where the weapon is in the hero's body coordinates (the arrow's nock, the staff's head) */
 const launchOf = (P, W) => { const K = RIG(); if (!K) return [20, 16]; if (W.move === 'bow') return [P.nx + 2, P.ny - 1]; if (W.move === 'staff') { const B = K.at([P.hx, P.hy], P.a, -9); return K.at(B, P.a, 29); } return [P.hx + 10, P.hy]; };
@@ -277,7 +277,7 @@ const sizeFoe = f => {
   /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
   setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });
   setupOut(f, cw, ch, ox, oy, true); f.F = 0; f.fsrc = null;
-  /* FINE prototype: the same drawing at the creature's own stage scale, warped at that detail, shown 1:1 */
+  /* fine detail: the same drawing at the creature's own stage scale, warped at that detail, shown 1:1 */
   const fu = A.FINE && f.s > 1 ? fineFoeUrl(f.id, f.s) : null;
   if (fu) { const fs = loadSrc(fu), go = () => { if (F.foe !== f || !f.el || !fs.ready || !f.src || fs.w !== f.src.w * f.s) return; /* only when it is the same drawing */ f.fsrc = fs; f.F = f.s; setupOut(f, cw * f.s, ch * f.s, ox * f.s, oy * f.s, true); M.dirty = true; wake(); }; if (fs.ready) go(); else fs.wait.push(go); }
   f.reach = null; f.from = Math.round(150 / f.s);
@@ -325,7 +325,7 @@ const drawFoe = (f, P) => { if (!f.src || !f.out) return;
   if (key === f.key) return; f.key = key; M.stats.draws++;
   if (f.F > 1 && f.fsrc) { const Fk = f.F, Q2 = Object.assign({}, P); for (const n of ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing']) if (Q2[n]) Q2[n] *= Fk; render(f.fsrc, Q2, f.out, { sil: f.sil }); }
   else render(f.src, P, f.out, { sil: f.sil }); f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
-/* FINE prototype: the warp's cost per drawn frame (ms), for the hero and the creature on the stage now (tests, docs) */
+/* fine detail: the warp's cost per drawn frame (ms), for the hero and the creature on the stage now (tests, docs) */
 M.bench = (n = 60) => { const out = {}, h = F.hero, f = F.foe;
   if (h.out && h.last) { const t0 = performance.now(); for (let i = 0; i < n; i++) { h.key = ''; drawHero(h, Object.assign({}, h.last, { lean: (i % 5) * .5 })); } out.hero = +((performance.now() - t0) / n).toFixed(2); out.heroPx = h.out.cw * h.out.ch; }
   if (f.out && f.src) { const P = Object.assign({}, CM.ZERO); const t0 = performance.now(); for (let i = 0; i < n; i++) { f.key = ''; drawFoe(f, Object.assign({}, P, { lean: (i % 5) * .5, hx: (i % 3) * .5 })); } out.foe = +((performance.now() - t0) / n).toFixed(2); out.foePx = f.out.cw * f.out.ch; out.F = f.F || 1; }

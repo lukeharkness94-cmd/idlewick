@@ -23,7 +23,10 @@ if (!A || !Q.realScale) return;
 const read = new Map();
 const boxOf = img => { const u = img && (img.getAttribute('src') || ''); if (!u) return null; const b = A.boxOf && A.boxOf(u); if (b) return b; if (read.has(u)) return read.get(u);
   if (!img.complete || !img.naturalWidth || !A.boxOfCanvas) return null;
-  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); const r = A.boxOfCanvas(c); read.set(u, r); return r; };
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); let r = A.boxOfCanvas(c);
+  const lg = A.logicalOf && A.logicalOf(u), k = lg ? Math.max(1, Math.round(img.naturalWidth / lg[0])) : 1; /* a fine drawing: its box in logical pixels, the blocks it touches */
+  if (r && k > 1) { r = { x0: Math.floor(r.x0 / k), y0: Math.floor(r.y0 / k), x1: Math.floor(r.x1 / k), y1: Math.floor(r.y1 / k), cw: lg[0], ch: lg[1] }; r.w = r.x1 - r.x0 + 1; r.h = r.y1 - r.y0 + 1; }
+  read.set(u, r); return r; };
 Q.spriteBox = boxOf;
 /* size one picture: o = { kind, id, heroK, maxPx, maxW, ground (stand the lowest drawn pixel on the box's bottom) } */
 Q.realFit = (img, o) => {

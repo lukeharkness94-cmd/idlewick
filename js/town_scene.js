@@ -20,7 +20,7 @@ const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).to
 const mix = (a, b, k) => { const p = hex(a), q = hex(b); return toHex(p.map((v, i) => v + (q[i] - v) * k)); };
 const ramp = (base, o = {}) => { const cool = o.cool || '#1a1838', warm = o.warm || '#fff2c8'; return [mix(base, cool, .72), mix(base, cool, .34), base, mix(base, warm, .28), mix(base, warm, .56)]; };
 const fixed = c => [c, c, c, c, c];
-/* FINE prototype (A.FINE, js/pixelart.js): while sceneFor draws a town at TK times the detail, every Spr keeps its
+/* Fine detail (A.FINE, js/pixelart.js): while sceneFor draws a town at TK times the detail, every Spr keeps its
    logical size (lw x lh, the coordinates every caller uses) and rasterises ellipses, polygons, rect bevels, edge light
    and the outline on the fine grid; set/dot/clear from callers fill TK x TK blocks (those stay chunky). TK = 1 is the
    original engine, pixel for pixel. */
@@ -59,7 +59,7 @@ class Spr {
     for (let i = 0; i < this.w * this.h; i++) { const m = this.m[i]; if (m < 0) continue; const p = rgb[m][Math.max(0, Math.min(4, Math.round(this.l[i])))]; d.data[i * 4] = p[0]; d.data[i * 4 + 1] = p[1]; d.data[i * 4 + 2] = p[2]; d.data[i * 4 + 3] = 255; }
     x.putImageData(d, 0, 0); return c; }
 }
-const LW = c => c.lw || c.width, LH = c => c.lh || c.height; /* a canvas's logical size (FINE prototype) */
+const LW = c => c.lw || c.width, LH = c => c.lh || c.height; /* a canvas's logical size (fine detail) */
 const seeded = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
 const hash2 = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h ^= h >>> 13; return (h >>> 0) % 1000 / 1000; };
 const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
@@ -369,8 +369,8 @@ const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(
   return sites.map((id, i) => { const p = PREF[D.PROJECTS[id].art || id] || PREF[id]; const [X, Y] = p || SLOTS[k++ % SLOTS.length]; return { id, i, X, Y }; }).sort((a, b) => a.Y - b.Y); };
 
 let META = null;
-function sceneFor(town, stages = {}, extras = {}) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(2) : 1; /* FINE prototype: about 2x on Home and Village */
-  try { const c = sceneAt(town, stages, extras); if (TK > 1) (A.fineLog || (A.fineLog = [])).push({ what: 'town', key: town, k: TK, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1), fine: +A.fineness(c, TK).toFixed(3) }); return c; } finally { TK = was; } }
+function sceneFor(town, stages = {}, extras = {}) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(2) : 1; /* fine detail: about 2x on Home and Village */
+  try { const c = sceneAt(town, stages, extras); if (TK > 1) A.fineNote({ what: 'town', key: town, k: TK, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); return c; } finally { TK = was; } }
 function sceneAt(town, stages, extras) {
   const T = TD[town] || TD.willowbrook, rnd = seeded('td:' + town), c = document.createElement('canvas'); c.width = W * TK; c.height = H * TK; c.lw = W; c.lh = H; c.fineK = TK;
   const x = c.getContext('2d'); if (TK > 1) { x.imageSmoothingEnabled = false; x.scale(TK, TK); } const f = (col, a, b, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };

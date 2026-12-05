@@ -2896,9 +2896,15 @@ html.has-backdrop .sidebar .dock .dk-h{background:none!important}
 .village-map{min-width:0;text-align:center}
 .village-map .phead{text-align:left}
 /* the 640 x 360 town fills the panel's width (kept short enough to fit the window); phones pan it sideways */
-.village-scene{position:relative;display:block;line-height:0;margin:0 auto;width:100%;max-width:calc((var(--vh100, 100vh) - 380px) * 16 / 9)}
-.village-scene>img.scene{display:block;width:100%;height:auto!important;aspect-ratio:16/9;border-radius:10px}
-@media (max-width:860px){.village-pan{overflow-x:auto;overscroll-behavior-x:contain;border-radius:10px}.village-scene{max-width:none;width:760px}}
+/* the Village at a whole-number scale (owner, 5 Dec 2026: crop and pan like Home, no fitted scale): the pan is the
+   window onto the town, the scene inside it is W x k by H x k (js/town_walkers.js fitVillage), dragged, scrolled or
+   brought round to the selected site so every building stays reachable */
+.village-pan{position:relative;overflow:auto;max-height:calc(var(--vh100, 100vh) - 380px);border-radius:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--brass,#c8a04a) transparent;cursor:grab;line-height:0}
+.village-pan.dragging{cursor:grabbing;user-select:none}
+.village-scene{position:relative;display:block;line-height:0;margin:0;width:100%}
+.village-scene>img.scene{display:block;width:100%;height:auto!important;aspect-ratio:16/9;border-radius:0}
+.village-scene[data-scale]>img.scene{height:100%!important;aspect-ratio:auto}
+@media (max-width:860px){.village-pan{max-height:none}}
 .site-spot{position:absolute;padding:0;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer;transition:border-color .2s,background-color .2s,box-shadow .2s}
 .site-spot:hover,.site-spot:focus-visible{border-color:color-mix(in srgb,var(--brass) 80%,transparent);background:color-mix(in srgb,var(--brass) 14%,transparent);outline:none}
 .site-spot.on{border-color:var(--brass);box-shadow:0 0 0 2px color-mix(in srgb,var(--brass) 35%,transparent),0 0 18px color-mix(in srgb,var(--brass) 40%,transparent)}
@@ -11865,7 +11871,7 @@ function fineSpr(w, h, k) {
   return s;
 }
 /* run a sprite maker with every canvas drawn at k times the detail; returns the fine canvas */
-const atScale = (k, make) => { const was = SCALE; SCALE = was * k; /* nested calls multiply (FINE prototype: a 2x boss drawing inside a fine stage) */ try { const s = make(); return s ? (s.big || s) : null; } finally { SCALE = was; } };
+const atScale = (k, make) => { const was = SCALE; SCALE = was * k; /* nested calls multiply (fine detail: a 2x boss drawing inside a fine stage) */ try { const s = make(); return s ? (s.big || s) : null; } finally { SCALE = was; } };
 function rawSpr(w, h) {
   const px = new Array(w * h).fill(null); /* {r: ramp, fix: colour|null, lv: light step from a sphere|undefined} */
   const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h) ? px[y * w + x] : null;
@@ -11912,9 +11918,9 @@ function rawSpr(w, h) {
       if (o.outline !== false) {
         const res = out.slice();
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-          if (out[y * w + x]) continue;
-          const n = [[0, 1], [1, 0], [0, -1], [-1, 0]].map(([a, b]) => at(x + a, y + b)).filter(Boolean);
-          if (n.length) res[y * w + x] = n[0].r.out;
+          if (out[y * w + x]) continue; /* first of below, right, above, left: no arrays per pixel (fine sprites have k x k as many) */
+          const n = (y + 1 < h && px[(y + 1) * w + x]) || (x + 1 < w && px[y * w + x + 1]) || (y > 0 && px[(y - 1) * w + x]) || (x > 0 && px[y * w + x - 1]);
+          if (n) res[y * w + x] = n.r.out;
         }
         return res;
       }
@@ -11926,8 +11932,15 @@ function rawSpr(w, h) {
 
 /* ---------- caching to images ---------- */
 const cache = new Map();
+/* colours to bytes once; anything that is not #rgb(a) hex falls back to the canvas painting that one pixel */
+const rgbaOf = new Map(); const bytesOfCol = col => { let v = rgbaOf.get(col); if (v !== undefined) return v; v = null;
+  if (col[0] === '#') { const h = col.slice(1), f = h.length <= 4 ? [...h].map(ch => ch + ch).join('') : h; if (/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(f)) v = [0, 2, 4, 6].map(i => i < f.length ? parseInt(f.slice(i, i + 2), 16) : 255); }
+  rgbaOf.set(col, v); return v; };
+/* one putImageData for the whole sprite (a fine drawing has k x k times the pixels; filling them one by one stalled the fight's first swing) */
 const toCanvas = (s, o) => { if (s && s.big) s = s.big; const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'), cols = s.render(o);
-  for (let i = 0; i < cols.length; i++) if (cols[i]) { x.fillStyle = cols[i]; x.fillRect(i % s.w, (i / s.w) | 0, 1, 1); } return c; };
+  const img = x.createImageData(s.w, s.h), d = img.data, odd = [];
+  for (let i = 0; i < cols.length; i++) { const col = cols[i]; if (!col) continue; const v = bytesOfCol(col); if (!v) { odd.push(i); continue; } const j = i * 4; d[j] = v[0]; d[j + 1] = v[1]; d[j + 2] = v[2]; d[j + 3] = v[3]; }
+  x.putImageData(img, 0, 0); for (const i of odd) { x.fillStyle = cols[i]; x.fillRect(i % s.w, (i / s.w) | 0, 1, 1); } return c; };
 /* Higher pixel count, same design (Nov 2026): small sprites (up to 64 px) are drawn, then doubled twice with Scale2x
    (EPX), a pixel-art upscaler that keeps every colour and shape but smooths stair-step edges and diagonals into 4x
    the pixels. Layout keeps the original (logical) size: logicalOf(url) tells the snapper what it was. */
@@ -11962,23 +11975,43 @@ const boxOfCanvas = c => { try { const w = c.width, h = c.height, d = c.getConte
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
   return x1 < 0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, cw: w, ch: h }; } catch (e) { return null; } };
 const url = (key, make, o) => { if (cache.has(key)) return cache.get(key); const s = make(); let u = null; if (s) { const c = toCanvas(s, o), up = hires(c); u = up.toDataURL(); if (up !== c) logical.set(u, [c.width, c.height]); if (c.width <= 64 && c.height >= 20 && c.height <= 64 && !boxes.has(u)) boxes.set(u, c); } cache.set(key, u); return u; };
-const boxOf = u => { let b = boxes.get(u); if (b && b.getContext) { b = boxOfCanvas(b); boxes.set(u, b); } return b || null; }; /* read on first ask, never while drawing */
+const boxOf = u => { let b = boxes.get(u);
+  if (b && b.fc) { const r = boxOfCanvas(b.fc), k = b.k; /* a fine drawing's box in logical pixels: the blocks it touches */
+    b = r && { x0: Math.floor(r.x0 / k), y0: Math.floor(r.y0 / k), x1: Math.floor(r.x1 / k), y1: Math.floor(r.y1 / k), cw: r.cw / k, ch: r.ch / k }; if (b) { b.w = b.x1 - b.x0 + 1; b.h = b.y1 - b.y0 + 1; } boxes.set(u, b); }
+  else if (b && b.getContext) { b = boxOfCanvas(b); boxes.set(u, b); } return b || null; }; /* read on first ask, never while drawing */
 /* an <img> at a whole-number scale; size is the target box, the sprite is scaled by the largest integer that fits */
 const img = (u, w, h, box, cls = '', alt = '') => { const k = Math.max(1, Math.floor(Math.min(box / w, box / h))); return `<img class="pxa ${cls}" src="${u}" width="${w * k}" height="${h * k}" alt="${alt.replace(/"/g, '&quot;')}" draggable="false">`; };
 const logicalOf = u => logical.get(u) || null;
-/* ---------- FINE (prototype, owner 5 Dec 2026: "Everything, scenes too"; docs: scratchpad fine-plan.md) ----------
-   One pixel size for every picture: a builder is drawn through atScale(k) at the scale it is shown at, so one art pixel
-   is one design px everywhere. Off by default (nothing changes for players); localStorage['idlewick.fine'] = '1' turns
-   it on for comparison. fineK(k) is the detail to draw at (1 while off). fineUrl registers the drawing's logical size so
-   the whole-number snapper (pixel_runtime.js) and layout keep the old box. fineCanvas gives a scene painter a canvas
-   k times larger with its context scaled, so its rect/line calls keep their coordinates (and stay k x k blocks). */
-const FINE = (() => { try { return typeof localStorage !== 'undefined' && localStorage.getItem('idlewick.fine') === '1'; } catch (e) { return false; } })();
+const setLogical = (u, w, h) => { if (u) logical.set(u, [w, h]); return u; };
+/* a picture element's natural size in art pixels: its registered logical size, else what the browser reports */
+const natOf = el => { if (!el) return [0, 0]; const src = el.currentSrc || el.src || (el.getAttribute && el.getAttribute('src')); const lg = src && logical.get(src); return lg ? [lg[0], lg[1]] : [el.naturalWidth || el.width || 0, el.naturalHeight || el.height || 0]; };
+/* ---------- one pixel size (owner, 5 Dec 2026: every sprite and scene in the fine look of the 64 x 64 items) ----------
+   A picture is drawn at the detail of the scale it is shown at: its builder runs through atScale(k), so one art pixel is
+   one design px everywhere. fineK(k) is the detail to draw at; fineUrl registers the drawing's logical size so the
+   whole-number snapper and every layout keep the old box (natOf/logicalOf is the one source of a picture's natural
+   size); fineCanvas gives a scene painter a k-times canvas with its context scaled. On by default;
+   localStorage['idlewick.fine'] = '0' is a debug off-switch for comparing with the old chunky pixels. */
+const FINE = (() => { try { return !(typeof localStorage !== 'undefined' && localStorage.getItem('idlewick.fine') === '0'); } catch (e) { return true; } })();
 const fineK = k => (FINE && k > 1 ? Math.round(k) : 1);
 const fineUrl = (key, k, make, o) => { k = fineK(k); if (k === 1) return url(key, make, o);
   const fk = 'fine' + k + ':' + key; if (cache.has(fk)) return cache.get(fk);
   const was = SCALE; SCALE = was * k; let s; try { s = make(); } finally { SCALE = was; }
-  let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL(); logical.set(u, [s.big ? s.w : Math.round(c.width / k), s.big ? s.h : Math.round(c.height / k)]); }
+  let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL(); const lw = s.big ? s.w : Math.round(c.width / k), lh = s.big ? s.h : Math.round(c.height / k); logical.set(u, [lw, lh]);
+    if (lw <= 64 && lh >= 20 && lh <= 64 && !boxes.has(u)) boxes.set(u, { fc: c, k }); }
   cache.set(fk, u); return u; };
+/* a least-recently-used cache of drawn canvases, held to a budget in bytes (fine drawings are k x k times bigger):
+   get() refreshes an entry, set() evicts the oldest until the budget holds. bytesOf counts canvases at 4 bytes a pixel. */
+const bytesOf = v => { if (!v) return 0; if (v.getContext && v.width) return v.width * v.height * 4; let n = 0; for (const k in v) { const q = v[k]; if (q && q.getContext && q.width) n += q.width * q.height * 4; } return n || 64; };
+const lru = (budget, cap = Infinity) => { const m = new Map(); let bytes = 0; return {
+  get(k) { const e = m.get(k); if (!e) return undefined; m.delete(k); m.set(k, e); return e.v; },
+  has: k => m.has(k),
+  set(k, v) { const old = m.get(k); if (old) { bytes -= old.b; m.delete(k); } const b = bytesOf(v); m.set(k, { v, b }); bytes += b;
+    while ((bytes > budget || m.size > cap) && m.size > 1) { const [ok, oe] = m.entries().next().value; m.delete(ok); bytes -= oe.b; } return v; },
+  delete(k) { const e = m.get(k); if (e) { bytes -= e.b; m.delete(k); } }, clear() { m.clear(); bytes = 0; },
+  keys: () => m.keys(), get size() { return m.size; }, get bytes() { return bytes; } }; };
+/* what fine drawing cost (what, key, k, ms, fineness): the last 300, for the debug probes and docs/fine-detail figures */
+const PROBE = (() => { try { return localStorage.getItem('idlewick.fineProbe') === '1'; } catch (e) { return false; } })();
+const fineLog = [], fineNote = (o, c) => { if (PROBE && c && o.k > 1) o.fine = +fineness(c, o.k).toFixed(3); fineLog.push(o); if (fineLog.length > 300) fineLog.shift(); }; /* fineness reads every pixel: only under idlewick.fineProbe */
 const fineCanvas = (w, h, k) => { k = Math.max(1, k | 0); const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (k > 1) x.scale(k, k); c.fineK = k; return c; };
 /* how much of a fine canvas is finer than its k x k blocks: 0 = every block one colour (still chunky), 1 = all detail */
 const fineness = (c, k) => { if (!c || k < 2) return 0; const w = c.width, h = c.height, d = new Uint32Array(c.getContext('2d').getImageData(0, 0, w, h).data.buffer); let blocks = 0, mixed = 0;
@@ -12361,7 +12394,7 @@ const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, plat
 DQ.pixelArt = {
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
   EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
-  FINE, fineK, fineUrl, fineCanvas, fineness, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE,
+  FINE, fineK, fineUrl, fineCanvas, fineness, setLogical, natOf, lru, fineLog, fineNote, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE,
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
   heroSideUrl: (o) => fineUrl('heroside:' + JSON.stringify(o), 3, () => heroSide(o)), /* shown at 3x in work scenes */
@@ -13997,30 +14030,52 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const mix = (a, b, k) => toHex(hex(a).map((v, i) => v + (hex(b)[i] - v) * k));
 const ramp = (base, o = {}) => { const cool = o.cool || '#1a1838', warm = o.warm || '#fff2c8'; return [mix(base, '#100c22', .74), mix(base, cool, .34), base, mix(base, warm, .28), mix(base, warm, .56)]; };
-/* a canvas of materials and light steps (0 outline, 1 shadow, 2 base, 3 light, 4 highlight) */
+/* a canvas of materials and light steps (0 outline, 1 shadow, 2 base, 3 light, 4 highlight).
+   Fine detail (owner, 5 Dec 2026; js/pixelart.js atScale): made inside atScale(k), the painter keeps its logical size
+   (w x h, the coordinates every drawing uses) and works on a grid K times finer (W x H). Ellipses, polygons, lines,
+   bevels, edge light and the outline are rasterised on the fine grid (one fine pixel of outline, as on the 64 x 64
+   items); set, dot and fix fill K x K blocks, so eyes and painted marks keep their designed size. Helpers that walk
+   the grid use s.K, s.W, s.H, s.gf (fine read) and s.at(X, Y) (a fine pixel's logical coordinates). K = 1 is the
+   original painter, pixel for pixel. The result's .big is the fine drawing (A.toCanvas draws it). */
 class P {
-  constructor(w, h) { this.w = w; this.h = h; this.m = new Array(w * h).fill(null); this.l = new Array(w * h).fill(2); this.mats = []; this.fixed = new Map(); }
+  constructor(w, h) { const K = this.K = Math.max(1, Math.round(A.scaleNow ? A.scaleNow() : 1)); this.w = w; this.h = h; this.W = w * K; this.H = h * K;
+    this.m = new Array(this.W * this.H).fill(null); this.l = new Array(this.W * this.H).fill(2); this.mats = []; this.fixed = new Map();
+    if (K > 1) { const self = this; this.big = { w: this.W, h: this.H, render: () => self.renderFine() }; } }
   mat(base, o) { this.mats.push(Array.isArray(base) ? base : ramp(base, o)); return this.mats.length - 1; }
-  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; this.m[i] = m; this.l[i] = l; this.fixed.delete(i); }
-  get(x, y) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null; return this.m[y * this.w + x]; }
-  fix(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); }
-  ell(cx, cy, rx, ry, m, o = {}) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-    const nx = (x + .5 - cx) / rx, ny = (y + .5 - cy) / ry, d = nx * nx + ny * ny; if (d > 1) continue; this.set(x, y, m, o.flat != null ? o.flat : A.sphere(nx, ny)); } }
-  rect(x, y, w, h, m, o = {}) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.set(x + i, y + j, m, lv); } }
-  poly(pts, m, o = {}) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
-      if (inside) this.set(x, y, m, o.flat != null ? o.flat : 2); } }
-  line(x0, y0, x1, y1, m, lv = 2) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); }
-  thick(x0, y0, x1, y1, m, w = 2) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; for (let a = 0; a < w; a++) this.set(x + a, y, m, a === 0 ? 3 : a === w - 1 ? 1 : 2); } }
+  sf(X, Y, m, l) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return; const i = Y * this.W + X; this.m[i] = m; this.l[i] = l; this.fixed.delete(i); }
+  gf(X, Y) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return null; return this.m[Y * this.W + X]; }
+  at(X, Y) { return [Math.floor(X / this.K), Math.floor(Y / this.K)]; }
+  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const K = this.K; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) this.sf(x * K + i, y * K + j, m, l); }
+  get(x, y) { x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null; return this.m[y * this.K * this.W + x * this.K]; }
+  fix(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const K = this.K;
+    for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) { const i = (y * K + j) * this.W + x * K + q; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); } }
+  ff(X, Y, c) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return; const i = Y * this.W + X; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); }
+  ell(cx, cy, rx, ry, m, o = {}) { const K = this.K; for (let Y = Math.floor((cy - ry) * K); Y <= Math.ceil((cy + ry) * K); Y++) for (let X = Math.floor((cx - rx) * K); X <= Math.ceil((cx + rx) * K); X++) {
+    const nx = ((X + .5) / K - cx) / rx, ny = ((Y + .5) / K - cy) / ry, d = nx * nx + ny * ny; if (d > 1) continue; this.sf(X, Y, m, o.flat != null ? o.flat : A.sphere(nx, ny)); } }
+  rect(x, y, w, h, m, o = {}) { const K = this.K; x = Math.round(x) * K; y = Math.round(y) * K; w = Math.round(w * K); h = Math.round(h * K);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.sf(x + i, y + j, m, lv); } }
+  poly(pts, m, o = {}) { const K = this.K, Pt = pts.map(([a, b]) => [a * K, b * K]), xs = Pt.map(p => p[0]), ys = Pt.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = Pt.length - 1; i < Pt.length; j = i++) { const [xi, yi] = Pt[i], [xj, yj] = Pt[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
+      if (inside) this.sf(x, y, m, o.flat != null ? o.flat : 2); } }
+  /* a one-pixel stroke: K fine pixels wide, placed on the fine grid so diagonals step finely */
+  line(x0, y0, x1, y1, m, lv = 2) { const K = this.K; if (K === 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); return; }
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) this.sf(X + q, Y + j, m, lv); } }
+  thick(x0, y0, x1, y1, m, w = 2) { const K = this.K, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K;
+    for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let a = 0; a < w * K; a++) for (let j = 0; j < K; j++) this.sf(X + a, Y + j, m, a === 0 ? 3 : a === w * K - 1 ? 1 : 2); } }
   dot(x, y, m, lv) { this.set(x, y, m, lv); }
-  /* edge light for flat shapes: lit where open to the top left, shaded where open to the bottom right */
-  edges(m) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.get(x, y) !== m) continue; const i = y * this.w + x;
-    if (this.get(x, y - 1) !== m || this.get(x - 1, y) !== m) this.l[i] = Math.max(this.l[i], 3); if (this.get(x, y + 1) !== m || this.get(x + 1, y) !== m) this.l[i] = Math.min(this.l[i], 1); } }
-  /* the outline: every empty pixel touching a shape takes the darkest colour of what it touches */
-  outline() { const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.get(x, y) != null) continue; const n = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([a, b]) => this.get(x + a, y + b)).filter(v => v != null && v >= 0);
-    if (n.length) add.push([x, y, n[0]]); } for (const [x, y, m] of add) { this.m[y * this.w + x] = m; this.l[y * this.w + x] = 0; } }
-  render() { const out = new Array(this.w * this.h).fill(null); for (let i = 0; i < out.length; i++) { if (this.fixed.has(i)) out[i] = this.fixed.get(i); else if (this.m[i] != null && this.m[i] >= 0) out[i] = this.mats[this.m[i]][this.l[i]]; } return out; }
+  /* edge light for flat shapes: lit where open to the top left, shaded where open to the bottom right (one fine pixel) */
+  edges(m) { for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) { if (this.gf(x, y) !== m) continue; const i = y * this.W + x;
+    if (this.gf(x, y - 1) !== m || this.gf(x - 1, y) !== m) this.l[i] = Math.max(this.l[i], 3); if (this.gf(x, y + 1) !== m || this.gf(x + 1, y) !== m) this.l[i] = Math.min(this.l[i], 1); } }
+  /* the outline: every empty fine pixel touching a shape takes the darkest colour of what it touches */
+  outline() { const add = []; for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) { if (this.gf(x, y) != null) continue; const n = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([a, b]) => this.gf(x + a, y + b)).filter(v => v != null && v >= 0);
+    if (n.length) add.push([x, y, n[0]]); } for (const [x, y, m] of add) { this.m[y * this.W + x] = m; this.l[y * this.W + x] = 0; } }
+  renderFine() { const out = new Array(this.W * this.H).fill(null); for (let i = 0; i < out.length; i++) { if (this.fixed.has(i)) out[i] = this.fixed.get(i); else if (this.m[i] != null && this.m[i] >= 0) out[i] = this.mats[this.m[i]][this.l[i]]; } return out; }
+  /* at K = 1 the drawing itself; at K > 1 each logical pixel's top-left fine pixel (the fine drawing is .big) */
+  render() { const f = this.renderFine(); if (this.K === 1) return f; const out = new Array(this.w * this.h); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) out[y * this.w + x] = f[y * this.K * this.W + x * this.K]; return out; }
 }
+/* walk every fine pixel of material m: f(x, y, light) in logical coordinates, returning a new light step or null */
+const grainOf = (s, m, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] !== m) continue; const v = f(Math.floor(X / K), Math.floor(Y / K), s.l[i], (X + .5) / K - .5, (Y + .5) / K - .5); if (v != null) s.l[i] = v; } }; /* the last two: the fine pixel's own position, for lighting */
+A.bossGrain = grainOf;
 const ink = s => s.mat(['#120a0a', '#120a0a', '#120a0a', '#fff', '#fff']);
 
 /* ================= Old Tusk, the Boar King (the approved design) ================= */
@@ -14104,12 +14159,13 @@ const morwenna = () => { const s = new P(64, 64), robe = s.mat('#4a3a6a'), robeD
    of its offset from the axis), so arms and necks read as round forms like the ellipses do */
 const tube = (s, pts, r0, r1, m, o = {}) => { const seg = []; let L = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; seg.push([ax, ay, bx, by, l, L]); L += l; }
   const R = Math.max(r0, r1), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  for (let y = Math.floor(Math.min(...ys) - R); y <= Math.ceil(Math.max(...ys) + R); y++) for (let x = Math.floor(Math.min(...xs) - R); x <= Math.ceil(Math.max(...xs) + R); x++) { const px = x + .5, py = y + .5; let best = null;
+  const K = s.K || 1; /* on the painter's fine grid */
+  for (let y = Math.floor((Math.min(...ys) - R) * K); y <= Math.ceil((Math.max(...ys) + R) * K); y++) for (let x = Math.floor((Math.min(...xs) - R) * K); x <= Math.ceil((Math.max(...xs) + R) * K); x++) { const px = (x + .5) / K, py = (y + .5) / K; let best = null;
     for (const [ax, ay, bx, by, l, l0] of seg) { const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / (l * l))), cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t, d = Math.hypot(px - cx, py - cy), r = r0 + (r1 - r0) * (l0 + t * l) / L;
       if (d <= r && (!best || d / r < best[0])) best = [d / r, (px - cx) / r, (py - cy) / r]; }
-    if (best) s.set(x, y, m, o.flat != null ? o.flat : A.sphere(best[1], best[2])); } };
+    if (best) s.sf(x, y, m, o.flat != null ? o.flat : A.sphere(best[1], best[2])); } };
 /* change the light steps of one material by a rule (scales, mail, seams): f(x, y, step) returns the new step or null */
-const grain = (s, m, f) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.get(x, y) === m) { const i = y * s.w + x, v = f(x, y, s.l[i]); if (v != null) s.l[i] = v; } };
+const grain = grainOf;
 /* light a material as an upright cylinder about column cx (bells, helms, barrels) */
 const column = (s, m, cx, rx) => grain(s, m, (x, y, l) => l === 0 ? null : A.sphere(Math.max(-.98, Math.min(.98, (x + .5 - cx) / rx)), -.15));
 /* one fixed colour per pixel, for light that should not be outlined (beams, glows, smoke, sound) */
@@ -14475,14 +14531,16 @@ const pane = () => new P(64, 64);
 const steps = (s, a) => s.mat(a);
 const glow = (s, c, hi = '#ffffff', core = '#fff6c0') => s.mat(['#0c0808', '#0c0808', c, core, hi]);
 /* cylinder light for a material already laid down: each horizontal run is lit from its left */
-const cyl = (s, m, bands = [[.12, 3], [.3, 4], [.48, 3], [.76, 2], [2, 1]]) => { for (let y = 0; y < s.h; y++) { let x = 0; while (x < s.w) { if (s.get(x, y) !== m) { x++; continue; } let e = x; while (e + 1 < s.w && s.get(e + 1, y) === m) e++;
-  const n = e - x + 1; for (let i = x; i <= e; i++) { const f = n < 3 ? .5 : (i - x) / (n - 1); s.l[y * s.w + i] = bands.find(b => f < b[0])[1]; } x = e + 1; } } };
+const cyl = (s, m, bands = [[.12, 3], [.3, 4], [.48, 3], [.76, 2], [2, 1]]) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; /* across each fine row */
+  for (let y = 0; y < H; y++) { let x = 0; while (x < W) { if (s.m[y * W + x] !== m) { x++; continue; } let e = x; while (e + 1 < W && s.m[y * W + e + 1] === m) e++;
+  const n = e - x + 1; for (let i = x; i <= e; i++) { const f = n < 3 * K ? .5 : (i - x) / (n - 1); s.l[y * W + i] = bands.find(b => f < b[0])[1]; } x = e + 1; } } };
 /* a two- or three-pixel limb from a to b, lit on its upper-left side */
 const limb = (s, x0, y0, x1, y1, m, w = 3) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
   for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) s.set(x + a - (w >> 1), y + b - (w >> 1), m, a === 0 || b === 0 ? 3 : a === w - 1 && b === w - 1 ? 1 : 2); } };
 const tri = (s, x0, y0, x1, y1, x2, y2, m, lv) => s.poly([[x0, y0], [x1, y1], [x2, y2]], m, lv != null ? { flat: lv } : {});
 /* a coloured rim light down the right-hand edge of some materials (a lantern's glow, lava below) between columns x0 and x1 */
-const rim = (s, mats, y0, y1, x0, x1, c) => { for (let y = y0; y <= y1; y++) for (let x = x1; x >= x0; x--) { const m = s.get(x, y); if (m != null && mats.includes(m) && s.l[y * s.w + x] > 0) { s.fix(x, y, c); break; } } };
+const rim = (s, mats, y0, y1, x0, x1, c) => { const K = s.K || 1, W = s.W || s.w; /* one fine pixel down the edge */
+  for (let y = y0 * K; y < (y1 + 1) * K; y++) for (let x = (x1 + 1) * K - 1; x >= x0 * K; x--) { const i = y * W + x, m = s.m[i]; if (m != null && mats.includes(m) && s.l[i] > 0) { if (s.ff) s.ff(x, y, c); else s.fix(x, y, c); break; } } };
 /* a tapered horn or spine along a path, base width w at the first point, lit on its edges */
 const horn2 = (s, pts, w, m) => { const L = [], R = [], n = pts.length - 1; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, h = w * (1 - i / n) / 2 + .3;
   L.push([p[0] - dy / d * h, p[1] + dx / d * h]); R.push([p[0] + dy / d * h, p[1] - dx / d * h]); }); s.poly(L.concat(R.reverse()), m); s.edges(m); };
@@ -15304,7 +15362,7 @@ const { mix } = A, W = 640, H = 360;
 const seeded = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
 
 /* ---------- small drawing helpers on a scene canvas ---------- */
-const make = (w = W, h = H) => { const k = A.scaleNow ? A.scaleNow() : 1; if (k > 1) return A.fineCanvas(w, h, k); /* FINE prototype: drawn inside atScale(k) */ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const make = (w = W, h = H) => { const k = A.scaleNow ? A.scaleNow() : 1; if (k > 1) return A.fineCanvas(w, h, k); /* fine detail: drawn inside atScale(k) */ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const painter = (x, w = W, h = H) => {
   const f = (col, a, b, ww, hh) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(ww), Math.round(hh)); };
   const ell = (col, cx, cy, rx, ry) => { x.fillStyle = col; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) { const ww = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (ww > 0) x.fillRect(Math.round(cx - ww), Math.round(cy + j), ww * 2, 1); } };
@@ -15549,7 +15607,7 @@ const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).to
 const mix = (a, b, k) => { const p = hex(a), q = hex(b); return toHex(p.map((v, i) => v + (q[i] - v) * k)); };
 const ramp = (base, o = {}) => { const cool = o.cool || '#1a1838', warm = o.warm || '#fff2c8'; return [mix(base, cool, .72), mix(base, cool, .34), base, mix(base, warm, .28), mix(base, warm, .56)]; };
 const fixed = c => [c, c, c, c, c];
-/* FINE prototype (A.FINE, js/pixelart.js): while sceneFor draws a town at TK times the detail, every Spr keeps its
+/* Fine detail (A.FINE, js/pixelart.js): while sceneFor draws a town at TK times the detail, every Spr keeps its
    logical size (lw x lh, the coordinates every caller uses) and rasterises ellipses, polygons, rect bevels, edge light
    and the outline on the fine grid; set/dot/clear from callers fill TK x TK blocks (those stay chunky). TK = 1 is the
    original engine, pixel for pixel. */
@@ -15588,7 +15646,7 @@ class Spr {
     for (let i = 0; i < this.w * this.h; i++) { const m = this.m[i]; if (m < 0) continue; const p = rgb[m][Math.max(0, Math.min(4, Math.round(this.l[i])))]; d.data[i * 4] = p[0]; d.data[i * 4 + 1] = p[1]; d.data[i * 4 + 2] = p[2]; d.data[i * 4 + 3] = 255; }
     x.putImageData(d, 0, 0); return c; }
 }
-const LW = c => c.lw || c.width, LH = c => c.lh || c.height; /* a canvas's logical size (FINE prototype) */
+const LW = c => c.lw || c.width, LH = c => c.lh || c.height; /* a canvas's logical size (fine detail) */
 const seeded = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
 const hash2 = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h ^= h >>> 13; return (h >>> 0) % 1000 / 1000; };
 const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
@@ -15898,8 +15956,8 @@ const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(
   return sites.map((id, i) => { const p = PREF[D.PROJECTS[id].art || id] || PREF[id]; const [X, Y] = p || SLOTS[k++ % SLOTS.length]; return { id, i, X, Y }; }).sort((a, b) => a.Y - b.Y); };
 
 let META = null;
-function sceneFor(town, stages = {}, extras = {}) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(2) : 1; /* FINE prototype: about 2x on Home and Village */
-  try { const c = sceneAt(town, stages, extras); if (TK > 1) (A.fineLog || (A.fineLog = [])).push({ what: 'town', key: town, k: TK, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1), fine: +A.fineness(c, TK).toFixed(3) }); return c; } finally { TK = was; } }
+function sceneFor(town, stages = {}, extras = {}) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(2) : 1; /* fine detail: about 2x on Home and Village */
+  try { const c = sceneAt(town, stages, extras); if (TK > 1) A.fineNote({ what: 'town', key: town, k: TK, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); return c; } finally { TK = was; } }
 function sceneAt(town, stages, extras) {
   const T = TD[town] || TD.willowbrook, rnd = seeded('td:' + town), c = document.createElement('canvas'); c.width = W * TK; c.height = H * TK; c.lw = W; c.lh = H; c.fineK = TK;
   const x = c.getContext('2d'); if (TK > 1) { x.imageSmoothingEnabled = false; x.scale(TK, TK); } const f = (col, a, b, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
@@ -24997,7 +25055,7 @@ DQ.chestMoment = (got, done) => {
     if (opened) for (const s of sparks) { const v = still ? .5 : (Math.sin(t * 4 + s.ph) + 1) / 2; if (v < .55) continue; const sx = Math.round(cx + Math.cos(s.a) * s.r * .8), sy = Math.round(cy - 6 + Math.sin(s.a) * s.r * .45);
       lx.fillStyle = '#fff6d0'; lx.fillRect(sx, sy, 1, 1); if (v > .85) { lx.fillRect(sx - 1, sy, 3, 1); lx.fillRect(sx, sy - 1, 1, 3); } }
     /* the finds: each rises out of the chest and settles in a row below it, at twice its drawing */
-    const iw = im => im.naturalWidth * Math.max(1, Math.round(cw / 2 / im.naturalWidth)), size = Math.round(cw / 2), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
+    const nw = im => (DQ.pixelArt && DQ.pixelArt.natOf ? DQ.pixelArt.natOf(im)[0] : 0) || im.naturalWidth, iw = im => nw(im) * Math.max(1, Math.round(cw / 2 / nw(im))), /* the logical width: a fine drawing keeps its box */ size = Math.round(cw / 2), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
     /* as many to a row as fit the screen, rows centred under the chest */
     const per = Math.max(1, Math.min(items.length, Math.floor((lw - 4) / gap))), rowY = r => cy + Math.round(ch * .95) + r * (size + 14);
     const slot = i => { const r = Math.floor(i / per), inRow = Math.min(per, items.length - r * per), c = i - r * per; return [cx - Math.round((inRow - 1) * gap / 2) + c * gap, rowY(r)]; };
@@ -31776,7 +31834,7 @@ const rp = (c, o) => ramp(c, o);
 /* a deterministic 0..1 hash for leaf and stone texture */
 const hsh = (x, y, k = 0) => { let h = Math.imul(x + 101 * k, 374761393) ^ Math.imul(y + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /* shift the light step of every sphere-lit pixel of one material: leaf tufts and stone grain */
-const texture = (s, r, k, f) => { s = s.base || s; if (s.big) s = s.big; /* FINE prototype: texture the fine grid (patterns are tuned for 1x, so they come out k times denser) */ for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.px[y * s.w + x]; if (p && p.r === r && !p.fix) { const lv = p.lv != null ? p.lv : 2, n = f(x, y, lv, hsh(x, y, k)); if (n != null && n !== lv) s.px[y * s.w + x] = { r, fix: null, lv: n }; } } };
+const texture = (s, r, k, f) => { s = s.base || s; if (s.big) s = s.big; /* fine detail: texture the fine grid (patterns are tuned for 1x, so they come out k times denser) */ for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.px[y * s.w + x]; if (p && p.r === r && !p.fix) { const lv = p.lv != null ? p.lv : 2, n = f(x, y, lv, hsh(x, y, k)); if (n != null && n !== lv) s.px[y * s.w + x] = { r, fix: null, lv: n }; } } };
 /* leaves: flecks of light on the lit side, small dark pockets inside, so a crown reads as foliage, not a ball */
 const leafy = (s, r, k = 1, amt = 1) => { s = s.base || s; const tufts = []; texture(s, r, k, (x, y, lv, h) => { if (lv === 3 && h < .07 * amt) tufts.push([x + 1, y]); return lv === 3 && h < .07 * amt ? 4 : lv === 2 && h < .05 * amt ? 1 : null; });
   for (const [x, y] of tufts) { const p = s.at(x, y); if (p && p.r === r && p.lv >= 2) s.tone(x, y, r, 4); } };
@@ -32310,7 +32368,7 @@ const DROP = { normal: 10, oak: 8, willow: 8, maple: 10, yew: 0, magic: 10, birc
 const shifted = (s, dy) => !dy ? s : { base: s, dy, w: s.w, h: s.h, px: s.px, at: (x, y) => s.at(x, y + dy), dot: (x, y, r) => s.dot(x, y + dy, r), tone: (x, y, r, l) => s.tone(x, y + dy, r, l), fix: (x, y, c) => s.fix(x, y + dy, c),
   ell: (cx, cy, rx, ry, r, o) => s.ell(cx, cy + dy, rx, ry, r, o), poly: (pts, r) => s.poly(pts.map(([x, y]) => [x, y + dy]), r), line: (x0, y0, x1, y1, r, f) => s.line(x0, y0 + dy, x1, y1 + dy, r, f), rect: (x, y, w, h, r) => s.rect(x, y + dy, w, h, r) };
 function treeTall(id) { const f = TT[id]; if (!f) return null; const s = Spr(TW, TH); f(shifted(s, DROP[id] || 0)); return s; }
-A.treeTallUrl = id => TT[id] ? (A.fineUrl || A.url)('treetall:' + id, ...(A.fineUrl ? [3] : []), () => treeTall(id)) : null; /* FINE prototype: drawn at the scene's 3x */
+A.treeTallUrl = id => TT[id] ? (A.fineUrl || A.url)('treetall:' + id, ...(A.fineUrl ? [3] : []), () => treeTall(id)) : null; /* fine detail: drawn at the scene's 3x */
 A.TREE_TALL = Object.keys(TT);
 
 /* ================= wire in ================= */
@@ -32923,12 +32981,13 @@ const mat = (s, base, o = {}) => { const r = A.ramp(base, o); return s.mat([o.ou
 /* a limb, neck or tail along a polyline, tapering from r0 to r1 and lit as a cylinder (pixel_bosses.js tube) */
 const tube = (s, pts, r0, r1, m, o = {}) => { const seg = []; let L = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; seg.push([ax, ay, bx, by, l, L]); L += l; }
   const R = Math.max(r0, r1), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  for (let y = Math.floor(Math.min(...ys) - R); y <= Math.ceil(Math.max(...ys) + R); y++) for (let x = Math.floor(Math.min(...xs) - R); x <= Math.ceil(Math.max(...xs) + R); x++) { const px = x + .5, py = y + .5; let best = null;
+  const K = s.K || 1; /* rasterised on the painter's fine grid (pixel_bosses.js P) */
+  for (let y = Math.floor((Math.min(...ys) - R) * K); y <= Math.ceil((Math.max(...ys) + R) * K); y++) for (let x = Math.floor((Math.min(...xs) - R) * K); x <= Math.ceil((Math.max(...xs) + R) * K); x++) { const px = (x + .5) / K, py = (y + .5) / K; let best = null;
     for (const [ax, ay, bx, by, l, l0] of seg) { const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / (l * l))), cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t, d = Math.hypot(px - cx, py - cy), r = r0 + (r1 - r0) * (l0 + t * l) / L;
       if (d <= r && (!best || d / r < best[0])) best = [d / r, (px - cx) / r, (py - cy) / r]; }
-    if (best) s.set(x, y, m, o.flat != null ? o.flat : A.sphere(best[1], best[2])); } };
+    if (best) { const lv = o.flat != null ? o.flat : A.sphere(best[1], best[2]); if (s.sf) s.sf(x, y, m, lv); else s.set(x, y, m, lv); } } };
 /* change the light steps of one material by a rule: f(x, y, step) returns the new step or null */
-const grain = (s, m, f) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.get(x, y) === m) { const i = y * s.w + x, v = f(x, y, s.l[i]); if (v != null) s.l[i] = v; } };
+const grain = A.bossGrain; /* over the fine grid: f(x, y, step, fineX, fineY) with x, y the logical pixel */
 /* fixed colours, not outlined (glows, sparks, whiskers, silk) */
 const glint = (s, pts, c) => { for (const [x, y] of pts) s.fix(x, y, c); };
 /* pixels of one material at one step */
@@ -32943,19 +33002,21 @@ const eye = (s, x, y, o = {}) => { const k = o.kind || 'dot';
   s.fix(x, y, o.light || '#ffffff'); s.fix(x, y + 1, o.ink || '#2a1c1f'); };
 /* light every pixel of a material as one sphere about (cx, cy) with radii (rx, ry): a body built from several ellipses
    and tubes then reads as one volume instead of a pile of pillows. Pixels outside the ellipse take its edge light. */
-const relight = (s, m, cx, cy, rx, ry, o = {}) => grain(s, m, (x, y, l) => { if (l === 0) return null; let nx = (x + .5 - cx) / rx, ny = (y + .5 - cy) / ry; const d = Math.hypot(nx, ny); if (d > .97) { nx *= .97 / d; ny *= .97 / d; }
+const relight = (s, m, cx, cy, rx, ry, o = {}) => grain(s, m, (x, y, l, fx, fy) => { if (l === 0) return null; let nx = (fx + .5 - cx) / rx, ny = (fy + .5 - cy) / ry; const d = Math.hypot(nx, ny); if (d > .97) { nx *= .97 / d; ny *= .97 / d; }
   let v = A.sphere(nx, ny); if (o.max) v = Math.min(v, o.max); if (o.min) v = Math.max(v, o.min); return v; });
 /* crisp edge light: pixels of a material open to the top or left (to empty space) step up to light */
-const rim = (s, m, lv = 3) => grain(s, m, (x, y, l) => (l > 0 && (s.get(x, y - 1) == null || s.get(x - 1, y) == null) ? Math.max(l, lv) : null));
+const rim = (s, m, lv = 3) => { const W = s.W || s.w, H = s.H || s.h, g = s.gf ? (X, Y) => s.gf(X, Y) : (X, Y) => s.get(X, Y); /* one fine pixel of edge light */
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X, l = s.l[i]; if (s.m[i] !== m || !(l > 0)) continue; if (g(X, Y - 1) == null || g(X - 1, Y) == null) s.l[i] = Math.max(l, lv); } };
 /* hand-placed rows: each character maps to [material, step], a fixed '#colour', or '_' to erase; '.' and ' ' skip */
 const grid = (s, ox, oy, rows, map) => rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.' || ch === ' ') return; const x = ox + i, y = oy + j; if (ch === '_') { s.set(x, y, null); return; }
   const v = map[ch]; if (v == null) return; if (typeof v === 'string') s.fix(x, y, v); else s.set(x, y, v[0], v[1] == null ? 2 : v[1]); }));
 /* a contact shadow: pixels of the back material touching the front one sink to step lv (1 shadow, 0 a drawn line), so
    a near leg, a head or an arm separates from the body behind it even in the same colour */
-const contact = (s, front, back, lv = 1) => { const f = Array.isArray(front) ? front : [front], hit = []; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { if (s.get(x, y) !== back || s.l[y * s.w + x] === 0) continue;
-  if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => f.includes(s.get(x + a, y + b)))) hit.push(y * s.w + x); } for (const i of hit) s.l[i] = Math.min(s.l[i], lv); };
+const contact = (s, front, back, lv = 1) => { const f = Array.isArray(front) ? front : [front], hit = [], W = s.W || s.w, H = s.H || s.h, g = s.gf ? (X, Y) => s.gf(X, Y) : (X, Y) => s.get(X, Y);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (s.m[y * W + x] !== back || s.l[y * W + x] === 0) continue;
+  if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => f.includes(g(x + a, y + b)))) hit.push(y * W + x); } for (const i of hit) s.l[i] = Math.min(s.l[i], lv); }; /* a fine pixel's line */
 /* repaint some pixels of one material in another, keeping their light (stripes, patches, spots): f(x, y) */
-const swap = (s, m, m2, f) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.get(x, y) === m && s.l[y * s.w + x] > 0 && f(x, y)) s.m[y * s.w + x] = m2; };
+const swap = (s, m, m2, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] === m && s.l[i] > 0 && f(Math.floor(X / K), Math.floor(Y / K))) s.m[i] = m2; } }; /* the pattern at its designed size */
 /* register a creature's two views (o.flies: it hovers, so its feet need not reach the ground line) */
 const own = (id, front, side, o = {}) => { for (const f of [front, side]) { f.hand = true; if (o.flies) f.flies = true; } A.VIEWS.front[id] = front; A.VIEWS.side[id] = side; };
 A.HAND = { pane, mat, tube, grain, glint, dots, slab, eye, relight, rim, grid, contact, swap, own };
@@ -34246,7 +34307,7 @@ const P = A.BossPainter, { mat, tube, glint, dots, slab, eye, relight, swap, gra
 const pane = () => new P(64, 64);
 const fixed = (s, a) => s.mat(a);
 /* copy the left half onto the right, mirrored (before the outline) */
-const mirror = s => { for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) { const i = y * 64 + x, j = y * 64 + 63 - x; s.m[j] = s.m[i]; s.l[j] = s.l[i]; } };
+const mirror = s => { const W = s.W || s.w, H = s.H || s.h; for (let y = 0; y < H; y++) for (let x = 0; x < W / 2; x++) { const i = y * W + x, j = y * W + W - 1 - x; s.m[j] = s.m[i]; s.l[j] = s.l[i]; } }; /* on the fine grid */
 const fur = (s, m, k = 7) => grain(s, m, (x, y, l) => (l > 0 && ((x * 13 + y * 7 + (x * y) % 5) % k === 0) ? Math.max(1, l - 1) : null));
 const eyes2 = (s, x, y, col) => { s.fix(x, y, A.mix(col, '#ffffff', .55)); s.fix(x + 1, y, col); s.fix(x, y + 1, col); s.fix(x + 1, y + 1, A.mix(col, '#2a1010', .35)); };
 
@@ -34549,7 +34610,7 @@ function heroSideFine(o = {}) {
 }
 
 A.heroFine = heroFine; A.heroSideFine = heroSideFine;
-/* d: FINE prototype, drawn at d times this drawing's detail where it is shown at d page px per pixel (1 while off) */
+/* d: fine detail, drawn at d times this drawing's detail where it is shown at d page px per pixel (1 while off) */
 A.heroFineUrl = (o, d = 1) => (d > 1 && A.fineUrl ? A.fineUrl('herofine:' + JSON.stringify(o), d, () => heroFine(o)) : A.url('herofine:' + JSON.stringify(o), () => heroFine(o)));
 A.heroSideFineUrl = (o, d = 1) => (d > 1 && A.fineUrl ? A.fineUrl('herosidefine:' + JSON.stringify(o), d, () => heroSideFine(o)) : A.url('herosidefine:' + JSON.stringify(o), () => heroSideFine(o)));
 })();
@@ -39945,16 +40006,16 @@ Q.sceneUrl = id => { const ids = Object.keys(D.PROJECTS || {}).filter(k => D.PRO
   const S = Q.S || {}, un = S.unlocked || {}, extras = { crews: ids.filter(k => S.projectLabour?.[k] && !S.projects[k]), boats: id === 'saltmere' ? (D.BOATS || []).filter(([b]) => Q.have && Q.have(b) > 0).map(r => r[2]) : [],
     traps: !!((Q.fieldAccessLevel?un.hunting:un.beastmastery) && Q.lvl && Q.lureLvl && (Q.fieldAccessLevel?Q.fieldAccessLevel():Q.lvl('beastmastery')) >= Q.lureLvl(id)), farm: id === 'willowbrook' && !!un.farming, signs: Q.signsShown ? Q.signsShown(id) : {} };
   const key = id + ':' + ids.map(k => stages[k]).join('') + ':' + extras.boats.join('') + (extras.traps ? 't' : '') + (extras.farm ? 'f' : '') + ':' + extras.crews.join(',') + ':' + Object.entries(extras.signs).map(e => e.join('=')).join(',');
-  if (!scenes[key]) { const c = A.sceneFor(id, stages, extras); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); } return scenes[key]; };
+  if (!scenes[key]) { const c = A.sceneFor(id, stages, extras); scenes[key] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); if (c.lw && A.setLogical) A.setLogical(scenes[key], c.lw, c.lh); } return scenes[key]; }; /* a fine town keeps its 640 x 360 logical size */
 /* the part of town where a skill happens, at the hero's scale (towns.js districtFor) */
 const districts = {};
 Q.districtUrl = (town, kind, key, choice) => { if (!A.districtFor) return Q.sceneUrl(town);
   const o = kind === 'sail' ? { island: choice && !choice.locked && !choice.blackout ? choice.id : null, tier: Q.boatTier ? Q.boatTier() : 0 } : {};
   const k = [town, kind, key, o.island || '', o.tier || ''].join('|');
-  if (!districts[k]) { const fk = A.fineK ? A.fineK(3) : 1, t0 = performance.now(); /* FINE prototype: the district at its 3x display scale */
+  if (!districts[k]) { const fk = A.fineK ? A.fineK(3) : 1, t0 = performance.now(); /* fine detail: the district at its 3x display scale */
     const raw = fk > 1 ? A.atScale(fk, () => { const c = A.districtFor(town, kind, key, o); return { big: c }; }) : A.districtFor(town, kind, key, o);
-    const c = A.dusk ? A.dusk(raw) : raw; districts[k] = (fk === 1 && A.scale2x ? A.scale2x(c) : c).toDataURL();
-    (A.fineLog || (A.fineLog = [])).push({ what: 'district', key: k, k: fk, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1), fine: fk > 1 && A.fineness ? +A.fineness(c, fk).toFixed(3) : 0 }); } return districts[k]; };
+    const c = A.dusk ? A.dusk(raw) : raw; districts[k] = (fk === 1 && A.scale2x ? A.scale2x(c) : c).toDataURL(); if (fk > 1 && A.setLogical) A.setLogical(districts[k], Math.round(c.width / fk), Math.round(c.height / fk));
+    A.fineNote({ what: 'district', key: k, k: fk, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); } return districts[k]; };
 /* town scenes are not snapped to whole multiples (they would drop to 1x on most screens): the 640 x 360 drawing is
    doubled with Scale2x and fills its panel */
 UI.scene = (id, cls = '') => `<img class="scene pxscene ${cls}" data-town="${id}" src="${Q.sceneUrl(id)}" alt="" draggable="false">`;
@@ -39987,7 +40048,7 @@ Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null, detail = 1) => { 
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
   return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k, detail); };
 /* Keep the side-on combat hero on a 64 × 64 source, with the 48 px body centred for the arm rig. */
-Q.heroBattleUrl = (look, walk = -1, blink = false, detail = 1) => { /* detail: FINE prototype, drawn at that many times the fine hero's detail */
+Q.heroBattleUrl = (look, walk = -1, blink = false, detail = 1) => { /* detail: fine detail, drawn at that many times the fine hero's detail */
   const o = heroOpts(look);
   const body = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, noArm: true };
   if (walk >= 0) body.walk = walk;
@@ -40184,7 +40245,7 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
   };
 
   const paint = key => {
-    /* FINE prototype: painted at the 4x it is shown at; rects keep their logical coordinates but are rounded on the fine
+    /* fine detail: painted at the 4x it is shown at; rects keep their logical coordinates but are rounded on the fine
        grid, so only geometry that was already fractional (slopes, curves, arcs) gains detail */
     const K = DQ.pixelArt && DQ.pixelArt.fineK ? DQ.pixelArt.fineK(4) : 1, t0 = performance.now();
     const r = R[key] || R.hills, c = document.createElement('canvas'); c.width = W * K; c.height = H * K;
@@ -40229,7 +40290,7 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
     if (r.dots) { const [n, cols, y0, y1] = r.dots; for (let i = 0; i < n; i++) px(rnd() * W, y0 + rnd() * (y1 - y0), 1, 1, cols[i % cols.length]); }
     if(r.detail)r.detail({px,pine,rnd,W,H,g});
     DQ.pixelArt?.dusk?.(c);
-    const u = c.toDataURL(); if (K > 1) { const A = DQ.pixelArt; (A.fineLog || (A.fineLog = [])).push({ what: 'fight-bg', key, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1), fine: +A.fineness(c, K).toFixed(3) }); }
+    const u = c.toDataURL(); if (K > 1) { const A = DQ.pixelArt; A.fineNote({ what: 'fight-bg', key, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
     return u;
   };
   const cache = {};
@@ -44885,7 +44946,7 @@ const { Spr, ramp, mix, R: PAL } = A, S = () => Q.S;
 const RW = 112, RH = 72, OX = 40, OY = 40; /* rig canvas, hero px; the body's top-left sits at (OX, OY), feet on its bottom row */
 const SW = 96, SH = 56;                    /* station canvas: stage x -48..47, y -56..-1 (0 is the ground line) */
 const PX = 3;                              /* css px per hero px in a work scene */
-const FK = A.fineK ? A.fineK(PX) : 1;      /* FINE prototype: rig frames and stations drawn at PX x the detail (1 while off) */
+const FK = A.fineK ? A.fineK(PX) : 1;      /* fine detail: rig frames and stations drawn at PX x the detail (1 while off) */
 const FSpr = (w, h) => (FK > 1 ? A.fineSpr(w, h, FK) : Spr(w, h));
 const L1 = 4, L2 = 4.5;                    /* upper arm and forearm */
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -45195,18 +45256,18 @@ const poseAt = (spec, t) => { const ks = spec.keys; let i = 0; while (i < ks.len
 const postureAt = (spec, t) => typeof spec.posture === 'function' ? spec.posture(t) : spec.posture || 'stand';
 /* the frame on screen for cycle time t; impacts land exactly on a frame boundary (each beat's `at` is a multiple of 1/FRAMES) */
 const frameOf = t => Math.min(FRAMES - 1, Math.floor(t * FRAMES + 1e-6));
-const cache = new Map();
+const cache = A.lru ? A.lru(64 * 1048576) : new Map(); /* drawn frames, least recently used first out: 64 MB holds every frame of a few specs at the fine detail */
 const lookFor = look => { const L = Q.heroRigLook ? Q.heroRigLook(look) : { skin: 0, sleeve: '#3f7fbf', sleeveType: 'cloth' };
   const sl = ramp(L.sleeve, L.sleeveType === 'plate' ? { gl: .72 } : {}), sk = A.SKIN[L.skin] || A.SKIN[0];
   return { key: [L.skin, L.sleeve, L.sleeveType].join(','), sleeve: sl, skin: sk, sleeveFar: darker(sl), skinFar: darker(sk) }; };
 /* draws frame i of a spec into two canvases: back (the far arm, behind the body) and front (tools and the near arm) */
 const drawFrame = (spec, ctx, i, wipe) => {
-  const key = [spec.id, ctx.key, i, wipe ? 'w' : ''].join('|'); if (cache.has(key)) return cache.get(key);
+  const key = [spec.id, ctx.key, i, wipe ? 'w' : ''].join('|'); const hit = cache.get(key); if (hit) return hit;
   const t = (i + .5) / FRAMES, tq = i / FRAMES, p = poseAt(spec, tq), pos = postureAt(spec, tq);
   const g = { front: layer(FSpr(RW, RH)), back: layer(FSpr(RW, RH)) };
   const contact = spec.draw(p, g, Object.assign({}, ctx, { wipe, posture: pos, t: tq }));
   const out = { back: A.toCanvas(g.back.spr), front: A.toCanvas(g.front.spr), posture: pos, contact, t };
-  if (cache.size > 900) cache.delete(cache.keys().next().value); cache.set(key, out); return out;
+  cache.set(key, out); return out;
 };
 /* the contact point of a spec at its first strike, in body coordinates (for placing the hero and for tests) */
 const contactOf = (spec, ctx) => { const b = (spec.beats || [])[0], t = b ? b.at : spec.rest || 0; return spec.draw(poseAt(spec, t), { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, Object.assign({}, ctx, { posture: postureAt(spec, t), t })); };
@@ -45276,7 +45337,7 @@ const STATION = {
   butt(s) { const h = ramp('#d8b860'); s.rect(-5, -12, 10, 12, h); s.rect(-5, -24, 10, 12, h); s.line(-5, -12, 4, -12, ramp('#a88a40'));
     s.ell(-1, -16, 3.5, 3.5, ramp('#f0e6cc')); s.ell(-1, -16, 2, 2, ramp('#c8483c')); s.fix(-1, -16, '#f0d060'); return null; }
 };
-const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); if (cache.has(key)) return cache.get(key); const spr = FSpr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
+const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); const hit = cache.get(key); if (hit) return hit; const spr = FSpr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
 
 /* how big the thing being made sits on the anvil, bench or table: by what it really is, at a whole-number scale
    (1x = 16 css px, about 28 cm) */
@@ -45388,7 +45449,7 @@ const toolLength = name => { const g = layer(Spr(RW, RH)); TOOL[name](g, [0, 0],
   for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) if (g.spr.px[y * RW + x]) { a = Math.min(a, x); b = Math.max(b, x); } return b - a + 1; };
 Q.workRig = {
   TOOLS: Object.keys(TOOL), toolLength, STATIONS: Object.keys(STATION),
-  SPEC, FRAMES, RW, RH, OX, OY, PX, specFor, specKey, poseAt, drawFrame, contactOf, pieceScale, stationCanvas,
+  SPEC, FRAMES, RW, RH, OX, OY, PX, FK, cache, specFor, specKey, poseAt, drawFrame, contactOf, pieceScale, stationCanvas,
   /* a course station whole and at rest, in stage coordinates on any painter (the cards' pictures, js/athletics.js) */
   /* where a 32 x 32 close-up of the thing itself sits (the cards): [centre x, top y] in stage coordinates */
   courseCrop: spec => spec === 'jab' ? [1, -40] : spec === 'duck' ? [0, -47] : [4, -31],
@@ -46170,7 +46231,7 @@ const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hero at twice the detail (js/pixel_hero_fine.js; owner, 29 Nov 2026: the hero at the creatures' pixel size), so a
    hero three times the room's scale is drawn in pixels half that size: front, standing side-on, and the four-step walk */
-let FD = 1; /* FINE prototype: the detail the hero layer is drawn at (its page px per fine px; 1 while off) */
+let FD = 1; /* fine detail: the detail the hero layer is drawn at (its page px per fine px; 1 while off) */
 const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr, FD)) || null;
 const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {}) + '|' + FD;
   if (urls.key !== key) urls = { key, front: fine(look, 'front'), side: fine(look, 'side'), walk: [0, 1, 2, 3].map(i => fine(look, 'walk', i)) }; return urls; };
@@ -48055,8 +48116,8 @@ const sky = new Map();
 const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) return sky.get(k); let c = '';
   try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(img, Math.floor(img.naturalWidth / 2), 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { /* a tainted image keeps the panel colour */ }
   sky.set(k, c); return c; };
-/* FINE prototype: a town scene drawn at k times the detail keeps its 640 x 360 coordinates */
-function natOf(img) { const w = img.naturalWidth, h = img.naturalHeight, S = (A && A.SCENE_W) || 640, f = w > S && img.dataset && img.dataset.town ? Math.round(w / S) : 1; return [w / f, h / f]; }
+/* the scene's logical size (js/pixelart.js natOf): a town drawn at k times the detail keeps its 640 x 360 coordinates */
+function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; }
 const fitHome = () => { const img = document.querySelector('.home-scene img.scene'); if (!img || !img.naturalWidth) return; const box = img.parentElement;
   img.removeAttribute('style'); box.style.height = ''; box.style.removeProperty('background-color');
   const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
@@ -48067,11 +48128,41 @@ const fitHome = () => { const img = document.querySelector('.home-scene img.scen
   for (const [k2, v] of Object.entries({ position: 'absolute', 'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto', width: w + 'px', height: h + 'px', left: Math.round((bw - w) / 2) + 'px', top: (h <= bh ? bh - h : Math.round((bh - h) * .6)) + 'px', 'object-fit': 'fill' })) img.style.setProperty(k2, v, 'important');
   img.dataset.scale = k; for (const L of layers) if (L.img === img) fit(L); };
 Q.fitHomeScene = fitHome;
-let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitHome); });
+/* the Village (owner, 5 Dec 2026): the town at the smallest whole scale that fills the pan's width, cropped by the pan's
+   height and panned (drag, wheel, scrollbars, or brought round to the selected site) so every building stays reachable.
+   The pan keeps its place per town across redraws. */
+const villageAt = new Map();
+const fitVillage = (centre) => { const sc = document.querySelector('.village-scene'), img = sc && sc.querySelector(':scope > img.scene'), pan = sc && sc.parentElement; if (!img || !pan || !pan.classList.contains('village-pan')) return;
+  const [W0, H0] = img.naturalWidth ? natOf(img) : [0, 0], W = W0 || (A && A.SCENE_W) || 640, H = H0 || (A && A.SCENE_H) || 360;
+  sc.style.width = ''; sc.style.height = ''; const pw = pan.clientWidth; if (!pw) return;
+  const k = Math.max(1, Math.ceil(pw / W - .02)), w = W * k, h = H * k, town = img.dataset.town;
+  sc.style.width = w + 'px'; sc.style.height = h + 'px'; sc.dataset.scale = k; img.dataset.scale = k;
+  const c = img.complete && img.naturalWidth ? skyOf(img) : ''; if (c) pan.style.backgroundColor = c;
+  const keep = villageAt.get(town), on = sc.querySelector('.site-spot.on');
+  if (keep && !centre) { pan.scrollLeft = keep[0]; pan.scrollTop = keep[1];
+    if (on) { const x0 = on.offsetLeft, y0 = on.offsetTop, x1 = x0 + on.offsetWidth, y1 = y0 + on.offsetHeight; /* the selected site stays in view */
+      if (x0 < pan.scrollLeft) pan.scrollLeft = x0 - 24; else if (x1 > pan.scrollLeft + pan.clientWidth) pan.scrollLeft = x1 - pan.clientWidth + 24;
+      if (y0 - 60 < pan.scrollTop) pan.scrollTop = y0 - 60; else if (y1 > pan.scrollTop + pan.clientHeight) pan.scrollTop = y1 - pan.clientHeight + 24; } }
+  else if (on) { const x = on.offsetLeft + on.offsetWidth / 2, y = on.offsetTop + on.offsetHeight / 2; pan.scrollLeft = Math.round(x - pan.clientWidth / 2); pan.scrollTop = Math.round(y - pan.clientHeight / 2); }
+  else { pan.scrollLeft = Math.round((w - pan.clientWidth) / 2); pan.scrollTop = Math.round((h - pan.clientHeight) / 2); }
+  for (const L of layers) if (L.img === img) fit(L);
+  if (!pan.dataset.pan) { pan.dataset.pan = 1;
+    pan.addEventListener('scroll', () => { const t = sc.querySelector(':scope > img.scene'); if (t) villageAt.set(t.dataset.town, [pan.scrollLeft, pan.scrollTop]); }, { passive: true });
+    let drag = null;
+    pan.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('button,a,[data-do]')) return; drag = { x: e.clientX, y: e.clientY, l: pan.scrollLeft, t: pan.scrollTop, id: e.pointerId }; });
+    pan.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!pan.classList.contains('dragging') && Math.hypot(dx, dy) < 4) return;
+      if (!pan.classList.contains('dragging')) { pan.classList.add('dragging'); try { pan.setPointerCapture(e.pointerId); } catch (er) { /* the drag still follows */ } }
+      const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1; pan.scrollLeft = drag.l - dx / z; pan.scrollTop = drag.t - dy / z; });
+    const end = () => { drag = null; pan.classList.remove('dragging'); }; pan.addEventListener('pointerup', end); pan.addEventListener('pointercancel', end);
+    /* a site reached by keyboard comes into view */
+    pan.addEventListener('focusin', e => { const b = e.target.closest('.site-spot'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); } };
+Q.fitVillageScene = fitVillage;
+let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => { fitHome(); fitVillage(); }); });
 
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a);
   try { const img = document.querySelector('.home-scene img.scene'); if (img) { if (img.complete) fitHome(); else img.addEventListener('load', fitHome, { once: true }); } } catch (e) { /* the scene keeps its CSS fit */ }
+  try { const img = document.querySelector('.village-scene > img.scene'); if (img) { fitVillage(); if (!img.complete) img.addEventListener('load', () => fitVillage(), { once: true }); } } catch (e) { /* the scene keeps its CSS size */ }
   try { Q.townWalkersScan(); } catch (e) { /* the scene stays as painted */ } return r; };
 })();
 
@@ -48453,7 +48544,7 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   /* the window onto the town: the scene's own pixels, in the hour's light and weather */
   const W = SPOTS.window, scene = await load(Q.sceneUrl(town));
   box(W.x - 4, W.y - 4, W.w + 8, W.h + 8, woodDk);
-  const sk = scene && scene.naturalWidth ? scene.naturalWidth / (A.SCENE_W || 640) : 1; /* FINE prototype: the town may be drawn at 2x */
+  const sk = scene && scene.naturalWidth ? scene.naturalWidth / ((A.natOf ? A.natOf(scene)[0] : 0) || A.SCENE_W || 640) : 1; /* a fine town is drawn at sk x the detail of its 640 x 360 grid */
   if (scene) x.drawImage(scene, WINDOW_VIEW[0] * sk, WINDOW_VIEW[1] * sk, W.w * sk, W.h * sk, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
   if (light) { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${light.tint.join(',')})`; x.fillRect(W.x, W.y, W.w, W.h); x.restore(); }
   if (weather === 'rain') for (let i = 0; i < 26; i++) f('rgba(210,224,244,.6)', W.x + (i * 29) % W.w, W.y + (i * 17) % (W.h - 3), 1, 3);
@@ -48619,6 +48710,7 @@ const pl = { cv: null, id: undefined, im: null, beds: [], bedKey: '' };
 /* a beast's drawing at its real size beside the hero (the hero is HERO_K x the room's scale k): { s, b, r } where b is
    its drawn box; maxH/maxW (room px) keep it inside the rug's corner of the room or its basket */
 const boxOfIm = im => { if (!im) return null; const u = im.getAttribute && im.getAttribute('src'), b = u && A.boxOf && A.boxOf(u); if (b) return b; if (im._box !== undefined) return im._box;
+  if (Q.spriteBox && im.getAttribute && im.complete) { const r = Q.spriteBox(im); if (r) return (im._box = r); } /* js/real_scale.js: in logical pixels for fine drawings */
   const c = document.createElement('canvas'); c.width = im.naturalWidth || 32; c.height = im.naturalHeight || 32; c.getContext('2d').drawImage(im, 0, 0); return (im._box = A.boxOfCanvas ? A.boxOfCanvas(c) : null); };
 const fitBeast = (id, im, k, maxH, maxW) => { const b = boxOfIm(im); if (!b || !Q.realScale) return null;
   const r = Q.realScale({ kind: 'beast', id, drawn: b.h, drawnW: b.w, heroK: HERO_K * k, maxPx: maxH * k, maxW: maxW * k }); return { s: r.s, b, r }; };
@@ -48626,7 +48718,7 @@ const fitBeast = (id, im, k, maxH, maxW) => { const b = boxOfIm(im); if (!b || !
 const petRect = () => { if (!pl.id || !pl.im || !st.place) return null; const k = st.place.k, f = fitBeast(pl.id, pl.im, k, RUG.maxH, RUG.maxW); if (!f) return null;
   const w = f.b.w * f.s / k, h = f.b.h * f.s / k; return { x: Math.round(RUG.cx - w / 2), y: Math.round(RUG.ground - h), w: Math.max(6, Math.round(w)), h: Math.max(6, Math.round(h)) }; };
 /* a drawing at scale s (page px) with the middle of its feet at room point (cx, ground) */
-const drawAt = (x, im, b, s, k, cx, ground) => { x.imageSmoothingEnabled = false; x.drawImage(im, Math.round(cx * k - (b.x0 + b.w / 2) * s), Math.round((ground + OY) * k - (b.y1 + 1) * s), (im.naturalWidth || 32) * s, (im.naturalHeight || 32) * s); };
+const drawAt = (x, im, b, s, k, cx, ground) => { x.imageSmoothingEnabled = false; x.drawImage(im, Math.round(cx * k - (b.x0 + b.w / 2) * s), Math.round((ground + OY) * k - (b.y1 + 1) * s), ...((n => [(n[0] || 32) * s, (n[1] || 32) * s])(A.natOf ? A.natOf(im) : [im.naturalWidth, im.naturalHeight]))); }; /* the logical size: a fine drawing lands on the same box */
 const petPaint = frame => { const cv = pl.cv; if (!cv || !cv.isConnected) return false; const k = Math.max(1, Math.round(cv.width / RW)), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
   /* the beasts in their baskets, then each basket's front rim over its sleeper */
   for (const { e, im } of pl.beds || []) { const base = e.y + 26, f = im && fitBeast(e.id, im, k, 24, 28); if (f) drawAt(x, im, f.b, f.s, k, e.x + 15, base - 2);
@@ -49025,7 +49117,10 @@ if (!A || !Q.realScale) return;
 const read = new Map();
 const boxOf = img => { const u = img && (img.getAttribute('src') || ''); if (!u) return null; const b = A.boxOf && A.boxOf(u); if (b) return b; if (read.has(u)) return read.get(u);
   if (!img.complete || !img.naturalWidth || !A.boxOfCanvas) return null;
-  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); const r = A.boxOfCanvas(c); read.set(u, r); return r; };
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); let r = A.boxOfCanvas(c);
+  const lg = A.logicalOf && A.logicalOf(u), k = lg ? Math.max(1, Math.round(img.naturalWidth / lg[0])) : 1; /* a fine drawing: its box in logical pixels, the blocks it touches */
+  if (r && k > 1) { r = { x0: Math.floor(r.x0 / k), y0: Math.floor(r.y0 / k), x1: Math.floor(r.x1 / k), y1: Math.floor(r.y1 / k), cw: lg[0], ch: lg[1] }; r.w = r.x1 - r.x0 + 1; r.h = r.y1 - r.y0 + 1; }
+  read.set(u, r); return r; };
 Q.spriteBox = boxOf;
 /* size one picture: o = { kind, id, heroK, maxPx, maxW, ground (stand the lowest drawn pixel on the box's bottom) } */
 Q.realFit = (img, o) => {
@@ -53777,8 +53872,9 @@ const petFrames = new Map();
    ink eyes close to a darker line). Pixel for pixel, at the sprite's own size. */
 const makeFrames = img => {
   const src = img.getAttribute('src'); if (petFrames.has(src)) return petFrames.get(src);
-  if (!img.complete || !img.naturalWidth || img.naturalWidth > 64) return null;
-  const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const A = Q.pixelArt, lg = A && A.logicalOf && A.logicalOf(src); /* the logical size is the drawing's size; a fine drawing has k x k device pixels to each */
+  if (!img.complete || !img.naturalWidth || (lg ? lg[0] : img.naturalWidth) > 64) return null;
+  const w = img.naturalWidth, h = img.naturalHeight, K = lg ? Math.max(1, Math.round(w / lg[0])) : 1, c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0); let px; try { px = x.getImageData(0, 0, w, h).data; } catch (e) { petFrames.set(src, false); return false; }
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (px[(y * w + i) * 4 + 3]) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -53786,16 +53882,16 @@ const makeFrames = img => {
   const bw = x1 - x0 + 1, bh = y1 - y0 + 1, out = () => new Uint8ClampedArray(w * h * 4);
   const put = (o, X, Y, i) => { if (X < 0 || Y < 0 || X >= w || Y >= h) return; const j = (Y * w + X) * 4; o[j] = px[i]; o[j + 1] = px[i + 1]; o[j + 2] = px[i + 2]; o[j + 3] = px[i + 3]; };
   const frame = move => { const o = out(); for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const k = (y * w + i) * 4; if (!px[k + 3]) continue; const [X, Y] = move(i, y); put(o, X, Y, k); } return o; };
-  const url = o => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(o, w, h), 0, 0); return cv.toDataURL(); };
-  const midX = x0 + Math.floor(bw / 2), tailX = x0 + Math.floor(bw * .25), tailY = y0 + Math.floor(bh * .7), legs = Math.max(1, Math.round(bh * .16));
-  const ears = frame((i, y) => y <= y0 + 2 && i >= midX ? [i - 1, y] : [i, y]);
-  const tail = frame((i, y) => i <= tailX && y <= tailY ? [i, y - 1] : [i, y]);
+  const url = o => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(o, w, h), 0, 0); const u = cv.toDataURL(); if (K > 1 && A.setLogical) A.setLogical(u, lg[0], lg[1]); return u; };
+  const midX = x0 + Math.floor(bw / 2), tailX = x0 + Math.floor(bw * .25), tailY = y0 + Math.floor(bh * .7), legs = Math.max(1, Math.round(bh / K * .16)) * K;
+  const ears = frame((i, y) => y < y0 + 3 * K && i >= midX ? [i - K, y] : [i, y]);
+  const tail = frame((i, y) => i <= tailX && y <= tailY ? [i, y - K] : [i, y]);
   const sleep = out(); for (let y = y0; y <= y1 - legs; y++) for (let i = 0; i < w; i++) { const k = (y * w + i) * 4; if (px[k + 3]) put(sleep, i, y + legs, k); }
   const at = (o, i, y) => (y * w + i) * 4, ink = (o, j) => o[j + 3] && o[j] === 42 && o[j + 1] === 28 && o[j + 2] === 31;
   const eyes = []; for (let y = y0 + legs; y < y0 + legs + bh * .65; y++) for (let i = x0; i <= x1; i++) if (ink(sleep, at(sleep, i, y))) eyes.push([i, y]);
-  if (eyes.length && eyes.length <= 8) for (const [i, y] of eyes) { const j = at(sleep, i, y), n = [[i - 1, y], [i + 1, y], [i, y + 1]].map(([a, b]) => a >= 0 && a < w && b < h ? at(sleep, a, b) : -1).find(k => k >= 0 && sleep[k + 3] && !ink(sleep, k));
+  if (eyes.length && eyes.length <= 8 * K * K) for (const [i, y] of eyes) { const j = at(sleep, i, y), n = [[i - K, y], [i + K, y], [i, y + K]].map(([a, b]) => a >= 0 && a < w && b < h ? at(sleep, a, b) : -1).find(k => k >= 0 && sleep[k + 3] && !ink(sleep, k));
     if (n === undefined) continue; for (let q = 0; q < 3; q++) sleep[j + q] = Math.round(sleep[n + q] * .62); /* a closed lid: the fur beside it, in shadow */
-    for (const [a, b] of [[i, y - 1], [i - 1, y - 1], [i + 1, y - 1]]) { if (a < 0 || b < 0 || a >= w) continue; const k = at(sleep, a, b); if (sleep[k + 3] && sleep[k] > 235 && sleep[k + 1] > 235 && sleep[k + 2] > 235) for (let q = 0; q < 3; q++) sleep[k + q] = sleep[n + q]; } }
+    for (const [a, b] of [[i, y - K], [i - K, y - K], [i + K, y - K]]) { if (a < 0 || b < 0 || a >= w) continue; const k = at(sleep, a, b); if (sleep[k + 3] && sleep[k] > 235 && sleep[k + 1] > 235 && sleep[k + 2] > 235) for (let q = 0; q < 3; q++) sleep[k + q] = sleep[n + q]; } }
   const f = { ears: url(ears), tail: url(tail), sleep: url(sleep), base: src }; Object.values(f).forEach(preload); petFrames.set(src, f); return f;
 };
 let zUrl = '';
@@ -54506,10 +54602,10 @@ const loadSrc = url => { let s = srcs.get(url); if (s) return s; s = { url, read
   const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); Object.assign(s, fromCanvas(c)); s.wait.splice(0).forEach(f => f()); } catch (e) { s.failed = true; } };
   im.src = url; return s; };
 /* the stage's creature drawing: a boss's 64 x 64 side view where it has one, else the 32 x 32 one */
-/* FINE prototype: a creature's stage drawing at k times the detail (its side builder through atScale), or null */
+/* fine detail: a creature's stage drawing at k times the detail (its side builder through atScale), or null */
 const fineFoeUrl = (id, k) => { const c = String(id).replace(/^wild_/, ''), big = A.BIG_VIEWS && A.BIG_VIEWS.side && A.BIG_VIEWS.side[c], sm = A.VIEWS && A.VIEWS.side && A.VIEWS.side[c];
   if (!A.fineUrl) return null; const t0 = performance.now(), u = big ? A.fineUrl('creaturebig:side:' + c, k, big) : sm ? A.fineUrl('creature:side:' + c, k, sm) : null;
-  if (u) (A.fineLog || (A.fineLog = [])).push({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big ? 64 : 32 }); return u; };
+  if (u) A.fineNote({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big ? 64 : 32 }); return u; };
 const foeUrl = id => { const k = String(id).replace(/^wild_/, ''); return (A.creatureBigViewUrl && A.creatureBigViewUrl(k, 'side')) || (A.creatureBigUrl && A.creatureBigUrl(k)) || A.creatureViewUrl(k, 'side') || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : ''); };
 
 /* ---------- the puppet: re-sample a drawing through a smooth warp, pixel for pixel ---------- */
@@ -54594,12 +54690,12 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
-/* FINE prototype (A.FINE): the hero's composite is drawn at the stage's own scale (one art px = one page px), so its
+/* Fine detail (A.FINE): the hero's composite is drawn at the stage's own scale (one art px = one page px), so its
    detail follows the arena's k; off, it stays at twice the 24 x 32 hero (the 48 x 64 fine hero) as before */
 let HERO_DETAIL = 2;
 const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink, HERO_DETAIL / 2);
 
-const comps = new Map(); let scratch = null;
+const comps = A.lru ? A.lru(96 * 1048576) : new Map(); let scratch = null; /* hero composites, least recently used first out: 96 MB holds ~80 frames at 6x detail */
 const composite = (P, W) => {
   const K = RIG(); if (!K) return null; const body = imgOf(bodyUrl(P)); if (!body) return null;
   const q = (v, s) => Math.round(v / s);
@@ -54639,7 +54735,7 @@ const composite = (P, W) => {
   const hs = HERO_DETAIL / 2; x.drawImage(body, OX * HERO_DETAIL - 8 * hs, (OY + dy) * HERO_DETAIL, 64 * hs, (64 - dy * 2) * hs);
   x.drawImage(A.toCanvas(g.front.spr.big), 0, 0);
   c = fromCanvas(scratch); c.bb = { x0: (OX + BODY_BACK) * HERO_DETAIL, y0: OY * HERO_DETAIL, x1: (OX + BODY_FRONT) * HERO_DETAIL, y1: (OY + 32) * HERO_DETAIL - 1 }; c.key = key;
-  if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
+  comps.set(key, c); return c;
 };
 /* where the weapon is in the hero's body coordinates (the arrow's nock, the staff's head) */
 const launchOf = (P, W) => { const K = RIG(); if (!K) return [20, 16]; if (W.move === 'bow') return [P.nx + 2, P.ny - 1]; if (W.move === 'staff') { const B = K.at([P.hx, P.hy], P.a, -9); return K.at(B, P.a, 29); } return [P.hx + 10, P.hy]; };
@@ -54734,7 +54830,7 @@ const sizeFoe = f => {
   /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
   setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });
   setupOut(f, cw, ch, ox, oy, true); f.F = 0; f.fsrc = null;
-  /* FINE prototype: the same drawing at the creature's own stage scale, warped at that detail, shown 1:1 */
+  /* fine detail: the same drawing at the creature's own stage scale, warped at that detail, shown 1:1 */
   const fu = A.FINE && f.s > 1 ? fineFoeUrl(f.id, f.s) : null;
   if (fu) { const fs = loadSrc(fu), go = () => { if (F.foe !== f || !f.el || !fs.ready || !f.src || fs.w !== f.src.w * f.s) return; /* only when it is the same drawing */ f.fsrc = fs; f.F = f.s; setupOut(f, cw * f.s, ch * f.s, ox * f.s, oy * f.s, true); M.dirty = true; wake(); }; if (fs.ready) go(); else fs.wait.push(go); }
   f.reach = null; f.from = Math.round(150 / f.s);
@@ -54782,7 +54878,7 @@ const drawFoe = (f, P) => { if (!f.src || !f.out) return;
   if (key === f.key) return; f.key = key; M.stats.draws++;
   if (f.F > 1 && f.fsrc) { const Fk = f.F, Q2 = Object.assign({}, P); for (const n of ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing']) if (Q2[n]) Q2[n] *= Fk; render(f.fsrc, Q2, f.out, { sil: f.sil }); }
   else render(f.src, P, f.out, { sil: f.sil }); f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
-/* FINE prototype: the warp's cost per drawn frame (ms), for the hero and the creature on the stage now (tests, docs) */
+/* fine detail: the warp's cost per drawn frame (ms), for the hero and the creature on the stage now (tests, docs) */
 M.bench = (n = 60) => { const out = {}, h = F.hero, f = F.foe;
   if (h.out && h.last) { const t0 = performance.now(); for (let i = 0; i < n; i++) { h.key = ''; drawHero(h, Object.assign({}, h.last, { lean: (i % 5) * .5 })); } out.hero = +((performance.now() - t0) / n).toFixed(2); out.heroPx = h.out.cw * h.out.ch; }
   if (f.out && f.src) { const P = Object.assign({}, CM.ZERO); const t0 = performance.now(); for (let i = 0; i < n; i++) { f.key = ''; drawFoe(f, Object.assign({}, P, { lean: (i % 5) * .5, hx: (i % 3) * .5 })); } out.foe = +((performance.now() - t0) / n).toFixed(2); out.foePx = f.out.cw * f.out.ch; out.F = f.F || 1; }
@@ -55160,7 +55256,7 @@ const rove = list => { let first = true; for (const b of list) { const on = b.st
 document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('.lw-poke[data-group]'); if (!b || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
   const list = [...b.parentElement.querySelectorAll(`.lw-poke[data-group="${b.dataset.group}"]`)].filter(x => x.style.display !== 'none'); const i = list.indexOf(b); if (i < 0) return;
   const n = list[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; e.preventDefault(); for (const x of list) x.tabIndex = x === n ? 0 : -1; n.focus({ preventScroll: true }); });
-const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const f0 = img.naturalWidth > 640 ? Math.round(img.naturalWidth / 640) : 1, W = img.naturalWidth / f0, H2 = img.naturalHeight / f0; if (!W || !H2) return; /* FINE prototype: scene coordinates stay 640 x 360 */
+const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const A = Q.pixelArt, [W, H2] = A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; if (!W || !H2) return; /* the logical size: a fine town keeps its 640 x 360 coordinates */
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H2; cv.className = 'lw-poke-layer'; cv.setAttribute('aria-hidden', 'true'); img.after(cv);
   const town = img.dataset.town, kind = bellKind(town), label = (P.BELLS[kind] || P.BELLS.church).label;
   const TL = { img, cv, x: cv.getContext('2d'), W, H: H2, town, kind, bellAt: -1e9, bellStill: false, feathers: [], walkers: new Map(), animals: new Map(), key: '' };
@@ -56027,9 +56123,10 @@ const onScreen = el => el.isConnected && vis.get(el) !== false;
 /* the pixels of an image (art drawn in code: same origin), cached by its source */
 const pixCache = new Map();
 const pixelsOf = img => { const src = img && img.getAttribute('src'); if (!src || !img.complete || !img.naturalWidth) return null; if (pixCache.has(src)) return pixCache.get(src);
-  const w = img.naturalWidth, h = img.naturalHeight; if (w > 128 || h > 128) { pixCache.set(src, null); return null; }
+  const w = img.naturalWidth, h = img.naturalHeight, lg = A() && A().logicalOf && A().logicalOf(src), K = lg ? Math.max(1, Math.round(w / lg[0])) : 1; /* a fine drawing: K x K device pixels per art pixel */
+  if (w / K > 128 || h / K > 128) { pixCache.set(src, null); return null; }
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0); let d; try { d = x.getImageData(0, 0, w, h).data; } catch (e) { pixCache.set(src, null); return null; }
-  const o = { w, h, d, at: (i, j) => i < 0 || j < 0 || i >= w || j >= h ? null : [d[(j * w + i) * 4], d[(j * w + i) * 4 + 1], d[(j * w + i) * 4 + 2], d[(j * w + i) * 4 + 3]] };
+  const o = { w, h, d, K, at: (i, j) => i < 0 || j < 0 || i >= w || j >= h ? null : [d[(j * w + i) * 4], d[(j * w + i) * 4 + 1], d[(j * w + i) * 4 + 2], d[(j * w + i) * 4 + 3]] };
   if (pixCache.size > 200) pixCache.clear(); pixCache.set(src, o); return o; };
 /* a frame made from an image's own pixels: rows above `cut` (a share of the drawing's height) moved by (dx, dy) */
 const frameCache = new Map();
@@ -56039,9 +56136,9 @@ const shifted = (img, cut, dx, dy) => { const p = pixelsOf(img); if (!p) return 
   const lim = y0 + Math.round((y1 - y0 + 1) * cut), c = document.createElement('canvas'); c.width = p.w; c.height = p.h; const x = c.getContext('2d'), out = x.createImageData(p.w, p.h);
   out.data.set(p.d);
   /* the moved part is drawn over the rest, so nothing tears where they meet */
-  for (let j = y0; j < lim; j++) for (let i = 0; i < p.w; i++) { const k = (j * p.w + i) * 4; if (!p.d[k + 3]) continue; const X = i + dx, Y = j + dy; if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) continue; const q = (Y * p.w + X) * 4; for (let n = 0; n < 4; n++) out.data[q + n] = p.d[k + n]; }
-  if (dy < 0) for (let i = 0; i < p.w; i++) { const k = ((lim - 1) * p.w + i) * 4, below = (lim * p.w + i) * 4; if (lim < p.h && p.d[below + 3] && !out.data[k + 3]) for (let n = 0; n < 4; n++) out.data[k + n] = p.d[below + n]; }
-  x.putImageData(out, 0, 0); const u = c.toDataURL(); preload(u); if (frameCache.size > 200) frameCache.clear(); frameCache.set(key, u); return u; };
+  for (let j = y0; j < lim; j++) for (let i = 0; i < p.w; i++) { const k = (j * p.w + i) * 4; if (!p.d[k + 3]) continue; const X = i + dx * p.K, Y = j + dy * p.K; if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) continue; const q = (Y * p.w + X) * 4; for (let n = 0; n < 4; n++) out.data[q + n] = p.d[k + n]; }
+  if (dy < 0) for (let r = lim - p.K; r < lim; r++) for (let i = 0; i < p.w; i++) { const k = (r * p.w + i) * 4, below = ((r + p.K) * p.w + i) * 4; if (r >= 0 && r + p.K < p.h && p.d[below + 3] && !out.data[k + 3]) for (let n = 0; n < 4; n++) out.data[k + n] = p.d[below + n]; }
+  x.putImageData(out, 0, 0); const u = c.toDataURL(); if (p.K > 1 && A().setLogical) A().setLogical(u, p.w / p.K, p.h / p.K); preload(u); if (frameCache.size > 200) frameCache.clear(); frameCache.set(key, u); return u; };
 /* the glint: a five-pixel sparkle, drawn once */
 let sparkUrl = '';
 const spark = () => { if (sparkUrl) return sparkUrl; const c = document.createElement('canvas'); c.width = 5; c.height = 5; const x = c.getContext('2d');
@@ -56049,7 +56146,8 @@ const spark = () => { if (sparkUrl) return sparkUrl; const c = document.createEl
   return (sparkUrl = c.toDataURL()); };
 const sparkEl = () => { const s = document.createElement('img'); s.className = 'lw-spark pxa'; s.alt = ''; s.setAttribute('aria-hidden', 'true'); s.draggable = false; s.src = spark(); s.style.opacity = '0'; return s; };
 /* place a sparkle over pixel (x, y) of an image, at the image's own scale, inside the image's box */
-const sparkOver = (sp, img, x, y) => { const k = Math.max(1, Math.round(img.offsetWidth / (img.naturalWidth || 1))); setStyle(sp, 'width', 5 * k + 'px'); setStyle(sp, 'height', 5 * k + 'px');
+const natW = img => (A() && A().natOf ? A().natOf(img)[0] : img.naturalWidth) || 1; /* the drawing's logical width (fine drawings, 5 Dec 2026) */
+const sparkOver = (sp, img, x, y) => { const nw = natW(img), K = Math.max(1, Math.round((img.naturalWidth || nw) / nw)), k = Math.max(1, Math.round(img.offsetWidth / nw)); x = Math.floor(x / K); y = Math.floor(y / K); setStyle(sp, 'width', 5 * k + 'px'); setStyle(sp, 'height', 5 * k + 'px');
   setStyle(sp, 'left', (img.offsetLeft + (x - 2) * k) + 'px'); setStyle(sp, 'top', (img.offsetTop + (y - 2) * k) + 'px'); };
 
 /* ================= the map ================= */
@@ -56203,7 +56301,7 @@ const guidePart = box => {
   const mode = L.guideLife({ kind: box.dataset.kind, locked: box.dataset.locked === '1', known: box.dataset.locked !== '1' });
   if (!mode) return { kind: 'guide', el: box, mode: null, tick() {}, dispose() {} };
   const seed = L.seedOf('guide:' + box.dataset.kind + ':' + box.dataset.key), base = img.getAttribute('src');
-  const k = () => Math.max(1, Math.round(img.offsetWidth / (img.naturalWidth || 1)));
+  const k = () => Math.max(1, Math.round(img.offsetWidth / natW(img)));
   let sp = null, spot = null, alt = null;
   if (mode === 'glint') { box.classList.add('lw-glint-host'); sp = sparkEl(); box.appendChild(sp); }
   const ready = () => img.complete && img.naturalWidth > 0;

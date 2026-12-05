@@ -73,7 +73,7 @@ const assert=require('node:assert/strict');
      the clickable village all sit inside the window */
   for(const [w,h] of [[1920,1080],[2560,1080],[3440,1440]]){
    await p.setViewportSize({width:w,height:h});
-   for(const [page,sel] of [['map','.mappanel .region-list'],['character','.loadouts'],['projects','.village-scene']]){
+   for(const [page,sel] of [['map','.mappanel .region-list'],['character','.loadouts'],['projects','.village-pan']]){ /* the Village pans (5 Dec 2026): its window, not the whole-scale scene inside it, sits on screen */
     await p.evaluate(g=>{DQ.closeModal&&DQ.closeModal();DQ.go(g);},page);await p.waitForTimeout(800); // Let staggered page-entry transforms finish before measuring scroll bounds.
     const r=await p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect(),v=document.getElementById('view');return {bottom:b.bottom,vh:innerHeight,doc:document.documentElement.scrollHeight<=innerHeight+1,viewOver:v.scrollHeight-v.clientHeight};},sel);
     assert.ok(r,`${page}: ${sel} present at ${w}x${h}`);assert.ok(r.doc,`${page}: window does not scroll at ${w}x${h}`);

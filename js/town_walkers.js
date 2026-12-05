@@ -150,8 +150,8 @@ const sky = new Map();
 const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) return sky.get(k); let c = '';
   try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(img, Math.floor(img.naturalWidth / 2), 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { /* a tainted image keeps the panel colour */ }
   sky.set(k, c); return c; };
-/* FINE prototype: a town scene drawn at k times the detail keeps its 640 x 360 coordinates */
-function natOf(img) { const w = img.naturalWidth, h = img.naturalHeight, S = (A && A.SCENE_W) || 640, f = w > S && img.dataset && img.dataset.town ? Math.round(w / S) : 1; return [w / f, h / f]; }
+/* the scene's logical size (js/pixelart.js natOf): a town drawn at k times the detail keeps its 640 x 360 coordinates */
+function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, img.naturalHeight]; }
 const fitHome = () => { const img = document.querySelector('.home-scene img.scene'); if (!img || !img.naturalWidth) return; const box = img.parentElement;
   img.removeAttribute('style'); box.style.height = ''; box.style.removeProperty('background-color');
   const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
@@ -162,10 +162,40 @@ const fitHome = () => { const img = document.querySelector('.home-scene img.scen
   for (const [k2, v] of Object.entries({ position: 'absolute', 'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto', width: w + 'px', height: h + 'px', left: Math.round((bw - w) / 2) + 'px', top: (h <= bh ? bh - h : Math.round((bh - h) * .6)) + 'px', 'object-fit': 'fill' })) img.style.setProperty(k2, v, 'important');
   img.dataset.scale = k; for (const L of layers) if (L.img === img) fit(L); };
 Q.fitHomeScene = fitHome;
-let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitHome); });
+/* the Village (owner, 5 Dec 2026): the town at the smallest whole scale that fills the pan's width, cropped by the pan's
+   height and panned (drag, wheel, scrollbars, or brought round to the selected site) so every building stays reachable.
+   The pan keeps its place per town across redraws. */
+const villageAt = new Map();
+const fitVillage = (centre) => { const sc = document.querySelector('.village-scene'), img = sc && sc.querySelector(':scope > img.scene'), pan = sc && sc.parentElement; if (!img || !pan || !pan.classList.contains('village-pan')) return;
+  const [W0, H0] = img.naturalWidth ? natOf(img) : [0, 0], W = W0 || (A && A.SCENE_W) || 640, H = H0 || (A && A.SCENE_H) || 360;
+  sc.style.width = ''; sc.style.height = ''; const pw = pan.clientWidth; if (!pw) return;
+  const k = Math.max(1, Math.ceil(pw / W - .02)), w = W * k, h = H * k, town = img.dataset.town;
+  sc.style.width = w + 'px'; sc.style.height = h + 'px'; sc.dataset.scale = k; img.dataset.scale = k;
+  const c = img.complete && img.naturalWidth ? skyOf(img) : ''; if (c) pan.style.backgroundColor = c;
+  const keep = villageAt.get(town), on = sc.querySelector('.site-spot.on');
+  if (keep && !centre) { pan.scrollLeft = keep[0]; pan.scrollTop = keep[1];
+    if (on) { const x0 = on.offsetLeft, y0 = on.offsetTop, x1 = x0 + on.offsetWidth, y1 = y0 + on.offsetHeight; /* the selected site stays in view */
+      if (x0 < pan.scrollLeft) pan.scrollLeft = x0 - 24; else if (x1 > pan.scrollLeft + pan.clientWidth) pan.scrollLeft = x1 - pan.clientWidth + 24;
+      if (y0 - 60 < pan.scrollTop) pan.scrollTop = y0 - 60; else if (y1 > pan.scrollTop + pan.clientHeight) pan.scrollTop = y1 - pan.clientHeight + 24; } }
+  else if (on) { const x = on.offsetLeft + on.offsetWidth / 2, y = on.offsetTop + on.offsetHeight / 2; pan.scrollLeft = Math.round(x - pan.clientWidth / 2); pan.scrollTop = Math.round(y - pan.clientHeight / 2); }
+  else { pan.scrollLeft = Math.round((w - pan.clientWidth) / 2); pan.scrollTop = Math.round((h - pan.clientHeight) / 2); }
+  for (const L of layers) if (L.img === img) fit(L);
+  if (!pan.dataset.pan) { pan.dataset.pan = 1;
+    pan.addEventListener('scroll', () => { const t = sc.querySelector(':scope > img.scene'); if (t) villageAt.set(t.dataset.town, [pan.scrollLeft, pan.scrollTop]); }, { passive: true });
+    let drag = null;
+    pan.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('button,a,[data-do]')) return; drag = { x: e.clientX, y: e.clientY, l: pan.scrollLeft, t: pan.scrollTop, id: e.pointerId }; });
+    pan.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!pan.classList.contains('dragging') && Math.hypot(dx, dy) < 4) return;
+      if (!pan.classList.contains('dragging')) { pan.classList.add('dragging'); try { pan.setPointerCapture(e.pointerId); } catch (er) { /* the drag still follows */ } }
+      const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1; pan.scrollLeft = drag.l - dx / z; pan.scrollTop = drag.t - dy / z; });
+    const end = () => { drag = null; pan.classList.remove('dragging'); }; pan.addEventListener('pointerup', end); pan.addEventListener('pointercancel', end);
+    /* a site reached by keyboard comes into view */
+    pan.addEventListener('focusin', e => { const b = e.target.closest('.site-spot'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); } };
+Q.fitVillageScene = fitVillage;
+let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => { fitHome(); fitVillage(); }); });
 
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a);
   try { const img = document.querySelector('.home-scene img.scene'); if (img) { if (img.complete) fitHome(); else img.addEventListener('load', fitHome, { once: true }); } } catch (e) { /* the scene keeps its CSS fit */ }
+  try { const img = document.querySelector('.village-scene > img.scene'); if (img) { fitVillage(); if (!img.complete) img.addEventListener('load', () => fitVillage(), { once: true }); } } catch (e) { /* the scene keeps its CSS size */ }
   try { Q.townWalkersScan(); } catch (e) { /* the scene stays as painted */ } return r; };
 })();

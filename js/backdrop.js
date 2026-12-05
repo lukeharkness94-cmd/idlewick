@@ -29,7 +29,7 @@
   };
 
   const paint = key => {
-    /* FINE prototype: painted at the 4x it is shown at; rects keep their logical coordinates but are rounded on the fine
+    /* fine detail: painted at the 4x it is shown at; rects keep their logical coordinates but are rounded on the fine
        grid, so only geometry that was already fractional (slopes, curves, arcs) gains detail */
     const K = DQ.pixelArt && DQ.pixelArt.fineK ? DQ.pixelArt.fineK(4) : 1, t0 = performance.now();
     const r = R[key] || R.hills, c = document.createElement('canvas'); c.width = W * K; c.height = H * K;
@@ -74,7 +74,7 @@
     if (r.dots) { const [n, cols, y0, y1] = r.dots; for (let i = 0; i < n; i++) px(rnd() * W, y0 + rnd() * (y1 - y0), 1, 1, cols[i % cols.length]); }
     if(r.detail)r.detail({px,pine,rnd,W,H,g});
     DQ.pixelArt?.dusk?.(c);
-    const u = c.toDataURL(); if (K > 1) { const A = DQ.pixelArt; (A.fineLog || (A.fineLog = [])).push({ what: 'fight-bg', key, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1), fine: +A.fineness(c, K).toFixed(3) }); }
+    const u = c.toDataURL(); if (K > 1) { const A = DQ.pixelArt; A.fineNote({ what: 'fight-bg', key, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); }
     return u;
   };
   const cache = {};

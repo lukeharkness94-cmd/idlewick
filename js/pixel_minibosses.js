@@ -12,14 +12,16 @@ const pane = () => new P(64, 64);
 const steps = (s, a) => s.mat(a);
 const glow = (s, c, hi = '#ffffff', core = '#fff6c0') => s.mat(['#0c0808', '#0c0808', c, core, hi]);
 /* cylinder light for a material already laid down: each horizontal run is lit from its left */
-const cyl = (s, m, bands = [[.12, 3], [.3, 4], [.48, 3], [.76, 2], [2, 1]]) => { for (let y = 0; y < s.h; y++) { let x = 0; while (x < s.w) { if (s.get(x, y) !== m) { x++; continue; } let e = x; while (e + 1 < s.w && s.get(e + 1, y) === m) e++;
-  const n = e - x + 1; for (let i = x; i <= e; i++) { const f = n < 3 ? .5 : (i - x) / (n - 1); s.l[y * s.w + i] = bands.find(b => f < b[0])[1]; } x = e + 1; } } };
+const cyl = (s, m, bands = [[.12, 3], [.3, 4], [.48, 3], [.76, 2], [2, 1]]) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; /* across each fine row */
+  for (let y = 0; y < H; y++) { let x = 0; while (x < W) { if (s.m[y * W + x] !== m) { x++; continue; } let e = x; while (e + 1 < W && s.m[y * W + e + 1] === m) e++;
+  const n = e - x + 1; for (let i = x; i <= e; i++) { const f = n < 3 * K ? .5 : (i - x) / (n - 1); s.l[y * W + i] = bands.find(b => f < b[0])[1]; } x = e + 1; } } };
 /* a two- or three-pixel limb from a to b, lit on its upper-left side */
 const limb = (s, x0, y0, x1, y1, m, w = 3) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
   for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) s.set(x + a - (w >> 1), y + b - (w >> 1), m, a === 0 || b === 0 ? 3 : a === w - 1 && b === w - 1 ? 1 : 2); } };
 const tri = (s, x0, y0, x1, y1, x2, y2, m, lv) => s.poly([[x0, y0], [x1, y1], [x2, y2]], m, lv != null ? { flat: lv } : {});
 /* a coloured rim light down the right-hand edge of some materials (a lantern's glow, lava below) between columns x0 and x1 */
-const rim = (s, mats, y0, y1, x0, x1, c) => { for (let y = y0; y <= y1; y++) for (let x = x1; x >= x0; x--) { const m = s.get(x, y); if (m != null && mats.includes(m) && s.l[y * s.w + x] > 0) { s.fix(x, y, c); break; } } };
+const rim = (s, mats, y0, y1, x0, x1, c) => { const K = s.K || 1, W = s.W || s.w; /* one fine pixel down the edge */
+  for (let y = y0 * K; y < (y1 + 1) * K; y++) for (let x = (x1 + 1) * K - 1; x >= x0 * K; x--) { const i = y * W + x, m = s.m[i]; if (m != null && mats.includes(m) && s.l[i] > 0) { if (s.ff) s.ff(x, y, c); else s.fix(x, y, c); break; } } };
 /* a tapered horn or spine along a path, base width w at the first point, lit on its edges */
 const horn2 = (s, pts, w, m) => { const L = [], R = [], n = pts.length - 1; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, h = w * (1 - i / n) / 2 + .3;
   L.push([p[0] - dy / d * h, p[1] + dx / d * h]); R.push([p[0] + dy / d * h, p[1] - dx / d * h]); }); s.poly(L.concat(R.reverse()), m); s.edges(m); };

@@ -74,17 +74,15 @@ dated line to the history file.
   each silhouette outlined in its material's darkest colour; the hero and humanoid creatures are chibis with big heads
   and two-pixel eyes; bosses have 64 × 64 drawings for the combat stage. **One pixel size for characters** (owner, 29 Nov:
   "all creatures, monsters and the main character should use the same pixel count ... I like the count for the
-  creatures"): a figure shown much larger than its drawing gets a bigger drawing rather than bigger pixels. The hero has
-  a 48 × 64 drawing at twice the detail (`js/pixel_hero_fine.js`, front, side and walk, every armour and weapon kind),
-  used where the hero is shown large beside creatures (the house); creatures taller or longer than the hero have 64 × 64
-  side and front drawings (`js/pixel_big_beasts.js` side, `js/pixel_big_fronts.js` front: troll, yeti, cloud giant,
-  golems, drake, wyvern, horror, storm elemental, elephant seal, polar bear, kraken calf, eclipse roc) used by the fight
-  stage and the hunting and capture scenes, so their pixels match the hero's. No creature's pixels are bigger than the
-  hero's in a scene: one that would be scaled past the hero's 3x without a big drawing is drawn by its own builder at
-  twice the detail instead (`A.atScale(2, …)`, js/real_scale.js), and small animals keep finer pixels. Woodcutting's trees are drawn as tall as they stand (64 × 100, `A.treeTallUrl`,
-  js/pixel_nodes.js) and shown at the scene's own 3x with the crown cropped by the frame; cards keep the 32 × 48 trees.
-  The work scenes keep the 24 × 32 hero: at 3x it already shares the workplace's pixel size (the finer hero would need
-  1.5x there). No image files, AI-generated, traced or
+  creatures"; 5 Dec: the fine look everywhere, below): a figure shown much larger than its drawing gets a bigger drawing
+  rather than bigger pixels. The hero is one hand-drawn 72 × 96 figure (owner, 5 Dec), shown at 1× or 2× (the fight
+  stage's scales are chosen so the hero's pixel is 1 or 2 design px and creatures match); until the hero batch lands,
+  the 24 × 32 hero and its 48 × 64 finer drawing (`js/pixel_hero_fine.js`) are drawn at the detail of their display
+  scale. Creatures taller or longer than the hero have 64 × 64 side and front drawings (`js/pixel_big_beasts.js` side,
+  `js/pixel_big_fronts.js` front: troll, yeti, cloud giant, golems, drake, wyvern, horror, storm elemental, elephant
+  seal, polar bear, kraken calf, eclipse roc) used by the fight stage and the hunting and capture scenes. Woodcutting's
+  trees are drawn as tall as they stand (64 × 100, `A.treeTallUrl`, js/pixel_nodes.js) and shown at the scene's own 3x
+  with the crown cropped by the frame. No image files, AI-generated, traced or
   recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is the living reference.
 - **Every sprite is drawn on a 64 × 64 source** (owner, 1 Dec; 5 Dec: "Do a redraw so EVERYTHING is 64x64"): items
   (`A.ITEM_BIG`, js/pixel_items_big*.js) and gathering subjects (`A.NODE_BIG`: trees, ore rocks, thieving marks,
@@ -94,10 +92,19 @@ dated line to the history file.
   enlarging the picture. Small slots (backpack, bank, chips) keep the 16 × 16 sprite. Reuse the same subject art
   wherever the view is the same, including Fishing and the Field Guide. Interface icons and full scene backgrounds have
   their own formats. See `docs/pixel-art-style.md`.
-- **Chunky pixels at whole-number scales.** `SMOOTH = false` (pixelart.js) and `HIRES_ON = false` (hires.js) stay off.
-  Show every sprite and scene at a whole-number multiple of the size it was drawn; crop rather than shrink or stretch.
-  The one exception is the Village page's town scene, which fits its panel (about 1.5–1.9×) so every building stays
-  clickable. Layout uses logical sizes (`logicalOf`). Sprite frames may step; motion stays continuous.
+- **One pixel size, the 64 × 64 items' fine look, at whole-number scales** (owner, 5 Dec 2026: "Everything, scenes
+  too"). Cards, icons and item pictures show one art pixel as one design px (the 64 × 64 items at 1×). Scenes, the
+  hero and creatures shown larger are drawn at the detail of their display scale: their builders run through
+  `A.atScale(k)` / `A.fineUrl(key, k, make)` (js/pixelart.js; the town painter, the BossPainter and the hand-drawn
+  creatures' kit honour it), so a 3× work scene, a 2× town or a 6× fighter still has one art pixel per design px.
+  Outlines are one fine pixel, as on the items. Never fractional scaling: show every picture at a whole-number multiple
+  of its logical size and crop rather than shrink or stretch. The Village's town scene is no exception (owner, 5 Dec):
+  it is shown at the smallest whole scale that fills its panel and pans (drag, wheel, scrollbars, or brought round to
+  the selected site) so every building stays reachable (js/town_walkers.js `fitVillage`). The logical size is the one
+  source of a picture's natural size: read it with `A.natOf(img)` / `A.logicalOf(url)`, never `naturalWidth`, which
+  counts the fine pixels. Drawn caches are least-recently-used within a byte budget (`A.lru`). `SMOOTH = false`
+  (pixelart.js) and `HIRES_ON = false` (hires.js) stay off; `localStorage['idlewick.fine'] = '0'` is only a debug
+  switch back to the old chunky drawing. Sprite frames may step; motion stays continuous.
 - **Every item and resource looks different**: no shared tool sprites, fish recolours, identical tree silhouettes or
   metal art on leather gear. `node tests/art-pixel.cjs` enforces it.
 - **Sizes follow real things.** Cards show every picture at 64 px (above). Beside the hero everything is its real size
@@ -919,5 +926,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `decor`, `legend-list`, `kills-bell`. HANDOFF.md has the
+`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`. HANDOFF.md has the
 full list.

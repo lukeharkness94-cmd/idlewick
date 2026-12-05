@@ -114,10 +114,12 @@ const { chromium } = require('playwright');
           hidden ||= !foe.isConnected || foe.classList.contains('cm-gone') || ['death','dead'].includes(M.state('foe'));
         } else sawDeath ||= ['death','dead'].includes(M.state('foe'));
       }
-      return { before, hidden, sawDeath, width: hero.width };
+      return { before, hidden, sawDeath, width: hero.width, shown: hero.offsetWidth };
     });
     assert.ok(hit.before > 0 && !hit.hidden && hit.sawDeath, JSON.stringify(hit));
-    assert.equal(hit.width, 224, 'combat renders the detailed hero and equipment at twice the original resolution');
+    /* one art pixel per design pixel (5 Dec 2026): the hero and their gear are drawn at the stage's own scale, a whole
+       multiple of the 112-pixel rig and at least the old twice-detail (224), shown 1:1 */
+    assert.ok(hit.width % 112 === 0 && hit.width >= 224 && hit.width === hit.shown, 'combat renders the hero and equipment at the stage\'s own detail ' + JSON.stringify(hit));
     await page.evaluate(() => DQ.combatMotion.show('hero', 'attack', .35));
     await shot('idlewick-bow-draw');
     assert.deepEqual(errors, []);

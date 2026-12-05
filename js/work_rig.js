@@ -24,7 +24,7 @@ const { Spr, ramp, mix, R: PAL } = A, S = () => Q.S;
 const RW = 112, RH = 72, OX = 40, OY = 40; /* rig canvas, hero px; the body's top-left sits at (OX, OY), feet on its bottom row */
 const SW = 96, SH = 56;                    /* station canvas: stage x -48..47, y -56..-1 (0 is the ground line) */
 const PX = 3;                              /* css px per hero px in a work scene */
-const FK = A.fineK ? A.fineK(PX) : 1;      /* FINE prototype: rig frames and stations drawn at PX x the detail (1 while off) */
+const FK = A.fineK ? A.fineK(PX) : 1;      /* fine detail: rig frames and stations drawn at PX x the detail (1 while off) */
 const FSpr = (w, h) => (FK > 1 ? A.fineSpr(w, h, FK) : Spr(w, h));
 const L1 = 4, L2 = 4.5;                    /* upper arm and forearm */
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -334,18 +334,18 @@ const poseAt = (spec, t) => { const ks = spec.keys; let i = 0; while (i < ks.len
 const postureAt = (spec, t) => typeof spec.posture === 'function' ? spec.posture(t) : spec.posture || 'stand';
 /* the frame on screen for cycle time t; impacts land exactly on a frame boundary (each beat's `at` is a multiple of 1/FRAMES) */
 const frameOf = t => Math.min(FRAMES - 1, Math.floor(t * FRAMES + 1e-6));
-const cache = new Map();
+const cache = A.lru ? A.lru(64 * 1048576) : new Map(); /* drawn frames, least recently used first out: 64 MB holds every frame of a few specs at the fine detail */
 const lookFor = look => { const L = Q.heroRigLook ? Q.heroRigLook(look) : { skin: 0, sleeve: '#3f7fbf', sleeveType: 'cloth' };
   const sl = ramp(L.sleeve, L.sleeveType === 'plate' ? { gl: .72 } : {}), sk = A.SKIN[L.skin] || A.SKIN[0];
   return { key: [L.skin, L.sleeve, L.sleeveType].join(','), sleeve: sl, skin: sk, sleeveFar: darker(sl), skinFar: darker(sk) }; };
 /* draws frame i of a spec into two canvases: back (the far arm, behind the body) and front (tools and the near arm) */
 const drawFrame = (spec, ctx, i, wipe) => {
-  const key = [spec.id, ctx.key, i, wipe ? 'w' : ''].join('|'); if (cache.has(key)) return cache.get(key);
+  const key = [spec.id, ctx.key, i, wipe ? 'w' : ''].join('|'); const hit = cache.get(key); if (hit) return hit;
   const t = (i + .5) / FRAMES, tq = i / FRAMES, p = poseAt(spec, tq), pos = postureAt(spec, tq);
   const g = { front: layer(FSpr(RW, RH)), back: layer(FSpr(RW, RH)) };
   const contact = spec.draw(p, g, Object.assign({}, ctx, { wipe, posture: pos, t: tq }));
   const out = { back: A.toCanvas(g.back.spr), front: A.toCanvas(g.front.spr), posture: pos, contact, t };
-  if (cache.size > 900) cache.delete(cache.keys().next().value); cache.set(key, out); return out;
+  cache.set(key, out); return out;
 };
 /* the contact point of a spec at its first strike, in body coordinates (for placing the hero and for tests) */
 const contactOf = (spec, ctx) => { const b = (spec.beats || [])[0], t = b ? b.at : spec.rest || 0; return spec.draw(poseAt(spec, t), { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, Object.assign({}, ctx, { posture: postureAt(spec, t), t })); };
@@ -415,7 +415,7 @@ const STATION = {
   butt(s) { const h = ramp('#d8b860'); s.rect(-5, -12, 10, 12, h); s.rect(-5, -24, 10, 12, h); s.line(-5, -12, 4, -12, ramp('#a88a40'));
     s.ell(-1, -16, 3.5, 3.5, ramp('#f0e6cc')); s.ell(-1, -16, 2, 2, ramp('#c8483c')); s.fix(-1, -16, '#f0d060'); return null; }
 };
-const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); if (cache.has(key)) return cache.get(key); const spr = FSpr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
+const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); const hit = cache.get(key); if (hit) return hit; const spr = FSpr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
 
 /* how big the thing being made sits on the anvil, bench or table: by what it really is, at a whole-number scale
    (1x = 16 css px, about 28 cm) */
@@ -527,7 +527,7 @@ const toolLength = name => { const g = layer(Spr(RW, RH)); TOOL[name](g, [0, 0],
   for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) if (g.spr.px[y * RW + x]) { a = Math.min(a, x); b = Math.max(b, x); } return b - a + 1; };
 Q.workRig = {
   TOOLS: Object.keys(TOOL), toolLength, STATIONS: Object.keys(STATION),
-  SPEC, FRAMES, RW, RH, OX, OY, PX, specFor, specKey, poseAt, drawFrame, contactOf, pieceScale, stationCanvas,
+  SPEC, FRAMES, RW, RH, OX, OY, PX, FK, cache, specFor, specKey, poseAt, drawFrame, contactOf, pieceScale, stationCanvas,
   /* a course station whole and at rest, in stage coordinates on any painter (the cards' pictures, js/athletics.js) */
   /* where a 32 x 32 close-up of the thing itself sits (the cards): [centre x, top y] in stage coordinates */
   courseCrop: spec => spec === 'jab' ? [1, -40] : spec === 'duck' ? [0, -47] : [4, -31],

@@ -20,12 +20,13 @@ const mat = (s, base, o = {}) => { const r = A.ramp(base, o); return s.mat([o.ou
 /* a limb, neck or tail along a polyline, tapering from r0 to r1 and lit as a cylinder (pixel_bosses.js tube) */
 const tube = (s, pts, r0, r1, m, o = {}) => { const seg = []; let L = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; seg.push([ax, ay, bx, by, l, L]); L += l; }
   const R = Math.max(r0, r1), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  for (let y = Math.floor(Math.min(...ys) - R); y <= Math.ceil(Math.max(...ys) + R); y++) for (let x = Math.floor(Math.min(...xs) - R); x <= Math.ceil(Math.max(...xs) + R); x++) { const px = x + .5, py = y + .5; let best = null;
+  const K = s.K || 1; /* rasterised on the painter's fine grid (pixel_bosses.js P) */
+  for (let y = Math.floor((Math.min(...ys) - R) * K); y <= Math.ceil((Math.max(...ys) + R) * K); y++) for (let x = Math.floor((Math.min(...xs) - R) * K); x <= Math.ceil((Math.max(...xs) + R) * K); x++) { const px = (x + .5) / K, py = (y + .5) / K; let best = null;
     for (const [ax, ay, bx, by, l, l0] of seg) { const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / (l * l))), cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t, d = Math.hypot(px - cx, py - cy), r = r0 + (r1 - r0) * (l0 + t * l) / L;
       if (d <= r && (!best || d / r < best[0])) best = [d / r, (px - cx) / r, (py - cy) / r]; }
-    if (best) s.set(x, y, m, o.flat != null ? o.flat : A.sphere(best[1], best[2])); } };
+    if (best) { const lv = o.flat != null ? o.flat : A.sphere(best[1], best[2]); if (s.sf) s.sf(x, y, m, lv); else s.set(x, y, m, lv); } } };
 /* change the light steps of one material by a rule: f(x, y, step) returns the new step or null */
-const grain = (s, m, f) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.get(x, y) === m) { const i = y * s.w + x, v = f(x, y, s.l[i]); if (v != null) s.l[i] = v; } };
+const grain = A.bossGrain; /* over the fine grid: f(x, y, step, fineX, fineY) with x, y the logical pixel */
 /* fixed colours, not outlined (glows, sparks, whiskers, silk) */
 const glint = (s, pts, c) => { for (const [x, y] of pts) s.fix(x, y, c); };
 /* pixels of one material at one step */
@@ -40,19 +41,21 @@ const eye = (s, x, y, o = {}) => { const k = o.kind || 'dot';
   s.fix(x, y, o.light || '#ffffff'); s.fix(x, y + 1, o.ink || '#2a1c1f'); };
 /* light every pixel of a material as one sphere about (cx, cy) with radii (rx, ry): a body built from several ellipses
    and tubes then reads as one volume instead of a pile of pillows. Pixels outside the ellipse take its edge light. */
-const relight = (s, m, cx, cy, rx, ry, o = {}) => grain(s, m, (x, y, l) => { if (l === 0) return null; let nx = (x + .5 - cx) / rx, ny = (y + .5 - cy) / ry; const d = Math.hypot(nx, ny); if (d > .97) { nx *= .97 / d; ny *= .97 / d; }
+const relight = (s, m, cx, cy, rx, ry, o = {}) => grain(s, m, (x, y, l, fx, fy) => { if (l === 0) return null; let nx = (fx + .5 - cx) / rx, ny = (fy + .5 - cy) / ry; const d = Math.hypot(nx, ny); if (d > .97) { nx *= .97 / d; ny *= .97 / d; }
   let v = A.sphere(nx, ny); if (o.max) v = Math.min(v, o.max); if (o.min) v = Math.max(v, o.min); return v; });
 /* crisp edge light: pixels of a material open to the top or left (to empty space) step up to light */
-const rim = (s, m, lv = 3) => grain(s, m, (x, y, l) => (l > 0 && (s.get(x, y - 1) == null || s.get(x - 1, y) == null) ? Math.max(l, lv) : null));
+const rim = (s, m, lv = 3) => { const W = s.W || s.w, H = s.H || s.h, g = s.gf ? (X, Y) => s.gf(X, Y) : (X, Y) => s.get(X, Y); /* one fine pixel of edge light */
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X, l = s.l[i]; if (s.m[i] !== m || !(l > 0)) continue; if (g(X, Y - 1) == null || g(X - 1, Y) == null) s.l[i] = Math.max(l, lv); } };
 /* hand-placed rows: each character maps to [material, step], a fixed '#colour', or '_' to erase; '.' and ' ' skip */
 const grid = (s, ox, oy, rows, map) => rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.' || ch === ' ') return; const x = ox + i, y = oy + j; if (ch === '_') { s.set(x, y, null); return; }
   const v = map[ch]; if (v == null) return; if (typeof v === 'string') s.fix(x, y, v); else s.set(x, y, v[0], v[1] == null ? 2 : v[1]); }));
 /* a contact shadow: pixels of the back material touching the front one sink to step lv (1 shadow, 0 a drawn line), so
    a near leg, a head or an arm separates from the body behind it even in the same colour */
-const contact = (s, front, back, lv = 1) => { const f = Array.isArray(front) ? front : [front], hit = []; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { if (s.get(x, y) !== back || s.l[y * s.w + x] === 0) continue;
-  if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => f.includes(s.get(x + a, y + b)))) hit.push(y * s.w + x); } for (const i of hit) s.l[i] = Math.min(s.l[i], lv); };
+const contact = (s, front, back, lv = 1) => { const f = Array.isArray(front) ? front : [front], hit = [], W = s.W || s.w, H = s.H || s.h, g = s.gf ? (X, Y) => s.gf(X, Y) : (X, Y) => s.get(X, Y);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (s.m[y * W + x] !== back || s.l[y * W + x] === 0) continue;
+  if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => f.includes(g(x + a, y + b)))) hit.push(y * W + x); } for (const i of hit) s.l[i] = Math.min(s.l[i], lv); }; /* a fine pixel's line */
 /* repaint some pixels of one material in another, keeping their light (stripes, patches, spots): f(x, y) */
-const swap = (s, m, m2, f) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.get(x, y) === m && s.l[y * s.w + x] > 0 && f(x, y)) s.m[y * s.w + x] = m2; };
+const swap = (s, m, m2, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] === m && s.l[i] > 0 && f(Math.floor(X / K), Math.floor(Y / K))) s.m[i] = m2; } }; /* the pattern at its designed size */
 /* register a creature's two views (o.flies: it hovers, so its feet need not reach the ground line) */
 const own = (id, front, side, o = {}) => { for (const f of [front, side]) { f.hand = true; if (o.flies) f.flies = true; } A.VIEWS.front[id] = front; A.VIEWS.side[id] = side; };
 A.HAND = { pane, mat, tube, grain, glint, dots, slab, eye, relight, rim, grid, contact, swap, own };

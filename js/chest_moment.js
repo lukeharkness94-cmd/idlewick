@@ -109,7 +109,7 @@ DQ.chestMoment = (got, done) => {
     if (opened) for (const s of sparks) { const v = still ? .5 : (Math.sin(t * 4 + s.ph) + 1) / 2; if (v < .55) continue; const sx = Math.round(cx + Math.cos(s.a) * s.r * .8), sy = Math.round(cy - 6 + Math.sin(s.a) * s.r * .45);
       lx.fillStyle = '#fff6d0'; lx.fillRect(sx, sy, 1, 1); if (v > .85) { lx.fillRect(sx - 1, sy, 3, 1); lx.fillRect(sx, sy - 1, 1, 3); } }
     /* the finds: each rises out of the chest and settles in a row below it, at twice its drawing */
-    const iw = im => im.naturalWidth * Math.max(1, Math.round(cw / 2 / im.naturalWidth)), size = Math.round(cw / 2), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
+    const nw = im => (DQ.pixelArt && DQ.pixelArt.natOf ? DQ.pixelArt.natOf(im)[0] : 0) || im.naturalWidth, iw = im => nw(im) * Math.max(1, Math.round(cw / 2 / nw(im))), /* the logical width: a fine drawing keeps its box */ size = Math.round(cw / 2), gap = Math.max(size + Math.round(size / 3), Math.ceil((st.labelW + 10) / U));
     /* as many to a row as fit the screen, rows centred under the chest */
     const per = Math.max(1, Math.min(items.length, Math.floor((lw - 4) / gap))), rowY = r => cy + Math.round(ch * .95) + r * (size + 14);
     const slot = i => { const r = Math.floor(i / per), inRow = Math.min(per, items.length - r * per), c = i - r * per; return [cx - Math.round((inRow - 1) * gap / 2) + c * gap, rowY(r)]; };
