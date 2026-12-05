@@ -121,9 +121,9 @@ const { chromium } = require('playwright');
     assert.deepEqual(dist.bad, [], 'every district at 720 x 300 (240 x 100 logical) and every one, and every workplace, drawn at the fine detail');
     await p.evaluate(() => { DQ.ui.taskChoice.woodcutting = 'normal'; DQ.go('woodcutting'); DQ.startAct('wood', 'normal', { quiet: true }); DQ.ui.render(true); });
     await p.waitForFunction(() => DQ.workScenes && DQ.workScenes.live().mounted);
-    const lay = await p.evaluate(() => { const c = [...document.querySelectorAll('#view .activity-scene > canvas.work-layer')], z = DQ.zoom || 1;
+    const wl = await p.evaluate(() => { const c = [...document.querySelectorAll('#view .activity-scene > canvas.work-layer')], z = DQ.zoom || 1;
       return c.map(e => ({ wh: [e.width, e.height], per: +(e.getBoundingClientRect().width / z / e.width).toFixed(3) })); });
-    assert.ok(lay.length === 4 && lay.every(l => l.wh[0] === 720 && l.wh[1] === 300 && l.per === 1), 'the marks, life, sky and progress layers show one art pixel per design px ' + JSON.stringify(lay));
+    assert.ok(wl.length === 4 && wl.every(l => l.wh[0] === 720 && l.wh[1] === 300 && l.per === 1), 'the marks, life, sky and progress layers show one art pixel per design px ' + JSON.stringify(wl));
     await p.evaluate(() => DQ.stopAct(true));
 
     /* (4) the Village: a whole-number scale, cropped and panned */
