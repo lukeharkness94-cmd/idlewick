@@ -177,6 +177,7 @@ function heroSideFine(o = {}) {
 }
 
 A.heroFine = heroFine; A.heroSideFine = heroSideFine;
-A.heroFineUrl = o => A.url('herofine:' + JSON.stringify(o), () => heroFine(o));
-A.heroSideFineUrl = o => A.url('herosidefine:' + JSON.stringify(o), () => heroSideFine(o));
+/* d: FINE prototype, drawn at d times this drawing's detail where it is shown at d page px per pixel (1 while off) */
+A.heroFineUrl = (o, d = 1) => (d > 1 && A.fineUrl ? A.fineUrl('herofine:' + JSON.stringify(o), d, () => heroFine(o)) : A.url('herofine:' + JSON.stringify(o), () => heroFine(o)));
+A.heroSideFineUrl = (o, d = 1) => (d > 1 && A.fineUrl ? A.fineUrl('herosidefine:' + JSON.stringify(o), d, () => heroSideFine(o)) : A.url('herosidefine:' + JSON.stringify(o), () => heroSideFine(o)));
 })();

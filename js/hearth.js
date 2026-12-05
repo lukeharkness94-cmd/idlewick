@@ -162,7 +162,8 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   /* the window onto the town: the scene's own pixels, in the hour's light and weather */
   const W = SPOTS.window, scene = await load(Q.sceneUrl(town));
   box(W.x - 4, W.y - 4, W.w + 8, W.h + 8, woodDk);
-  if (scene) x.drawImage(scene, WINDOW_VIEW[0], WINDOW_VIEW[1], W.w, W.h, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
+  const sk = scene && scene.naturalWidth ? scene.naturalWidth / (A.SCENE_W || 640) : 1; /* FINE prototype: the town may be drawn at 2x */
+  if (scene) x.drawImage(scene, WINDOW_VIEW[0] * sk, WINDOW_VIEW[1] * sk, W.w * sk, W.h * sk, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
   if (light) { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${light.tint.join(',')})`; x.fillRect(W.x, W.y, W.w, W.h); x.restore(); }
   if (weather === 'rain') for (let i = 0; i < 26; i++) f('rgba(210,224,244,.6)', W.x + (i * 29) % W.w, W.y + (i * 17) % (W.h - 3), 1, 3);
   if (weather === 'snow' || season === 'winter') { for (let i = 0; i < 22; i++) f('rgba(255,255,255,.85)', W.x + (i * 23) % W.w, W.y + (i * 31) % W.h, 1, 1); f('#c8d4e8', W.x, W.y + W.h - 3, W.w, 3); }

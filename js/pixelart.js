@@ -55,7 +55,7 @@ function fineSpr(w, h, k) {
   return s;
 }
 /* run a sprite maker with every canvas drawn at k times the detail; returns the fine canvas */
-const atScale = (k, make) => { const was = SCALE; SCALE = k; try { const s = make(); return s ? (s.big || s) : null; } finally { SCALE = was; } };
+const atScale = (k, make) => { const was = SCALE; SCALE = was * k; /* nested calls multiply (FINE prototype: a 2x boss drawing inside a fine stage) */ try { const s = make(); return s ? (s.big || s) : null; } finally { SCALE = was; } };
 function rawSpr(w, h) {
   const px = new Array(w * h).fill(null); /* {r: ramp, fix: colour|null, lv: light step from a sphere|undefined} */
   const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h) ? px[y * w + x] : null;
@@ -116,7 +116,7 @@ function rawSpr(w, h) {
 
 /* ---------- caching to images ---------- */
 const cache = new Map();
-const toCanvas = (s, o) => { const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'), cols = s.render(o);
+const toCanvas = (s, o) => { if (s && s.big) s = s.big; const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'), cols = s.render(o);
   for (let i = 0; i < cols.length; i++) if (cols[i]) { x.fillStyle = cols[i]; x.fillRect(i % s.w, (i / s.w) | 0, 1, 1); } return c; };
 /* Higher pixel count, same design (Nov 2026): small sprites (up to 64 px) are drawn, then doubled twice with Scale2x
    (EPX), a pixel-art upscaler that keeps every colour and shape but smooths stair-step edges and diagonals into 4x
@@ -156,6 +156,26 @@ const boxOf = u => { let b = boxes.get(u); if (b && b.getContext) { b = boxOfCan
 /* an <img> at a whole-number scale; size is the target box, the sprite is scaled by the largest integer that fits */
 const img = (u, w, h, box, cls = '', alt = '') => { const k = Math.max(1, Math.floor(Math.min(box / w, box / h))); return `<img class="pxa ${cls}" src="${u}" width="${w * k}" height="${h * k}" alt="${alt.replace(/"/g, '&quot;')}" draggable="false">`; };
 const logicalOf = u => logical.get(u) || null;
+/* ---------- FINE (prototype, owner 5 Dec 2026: "Everything, scenes too"; docs: scratchpad fine-plan.md) ----------
+   One pixel size for every picture: a builder is drawn through atScale(k) at the scale it is shown at, so one art pixel
+   is one design px everywhere. Off by default (nothing changes for players); localStorage['idlewick.fine'] = '1' turns
+   it on for comparison. fineK(k) is the detail to draw at (1 while off). fineUrl registers the drawing's logical size so
+   the whole-number snapper (pixel_runtime.js) and layout keep the old box. fineCanvas gives a scene painter a canvas
+   k times larger with its context scaled, so its rect/line calls keep their coordinates (and stay k x k blocks). */
+const FINE = (() => { try { return typeof localStorage !== 'undefined' && localStorage.getItem('idlewick.fine') === '1'; } catch (e) { return false; } })();
+const fineK = k => (FINE && k > 1 ? Math.round(k) : 1);
+const fineUrl = (key, k, make, o) => { k = fineK(k); if (k === 1) return url(key, make, o);
+  const fk = 'fine' + k + ':' + key; if (cache.has(fk)) return cache.get(fk);
+  const was = SCALE; SCALE = was * k; let s; try { s = make(); } finally { SCALE = was; }
+  let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL(); logical.set(u, [s.big ? s.w : Math.round(c.width / k), s.big ? s.h : Math.round(c.height / k)]); }
+  cache.set(fk, u); return u; };
+const fineCanvas = (w, h, k) => { k = Math.max(1, k | 0); const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (k > 1) x.scale(k, k); c.fineK = k; return c; };
+/* how much of a fine canvas is finer than its k x k blocks: 0 = every block one colour (still chunky), 1 = all detail */
+const fineness = (c, k) => { if (!c || k < 2) return 0; const w = c.width, h = c.height, d = new Uint32Array(c.getContext('2d').getImageData(0, 0, w, h).data.buffer); let blocks = 0, mixed = 0;
+  for (let by = 0; by + k <= h; by += k) for (let bx = 0; bx + k <= w; bx += k) { const v = d[by * w + bx]; let any = (v >>> 24) > 0, diff = false;
+    for (let j = 0; j < k && !diff; j++) for (let i = 0; i < k; i++) { const q = d[(by + j) * w + bx + i]; if (q >>> 24) any = true; if (q !== v) { diff = true; break; } }
+    if (any) { blocks++; if (diff) mixed++; } }
+  return blocks ? mixed / blocks : 0; };
 
 /* ---------- shared palette: every sprite draws from these ramps ---------- */
 const R = {
@@ -531,9 +551,10 @@ const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, plat
 DQ.pixelArt = {
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
   EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
+  FINE, fineK, fineUrl, fineCanvas, fineness, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE,
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
-  heroSideUrl: (o) => url('heroside:' + JSON.stringify(o), () => heroSide(o)),
+  heroSideUrl: (o) => fineUrl('heroside:' + JSON.stringify(o), 3, () => heroSide(o)), /* shown at 3x in work scenes */
   sceneUrl: () => { const k = 'scene:willowbrook'; if (!cache.has(k)) cache.set(k, composeScene().toDataURL()); return cache.get(k); }
 };
 })();

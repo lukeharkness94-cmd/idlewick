@@ -24,6 +24,8 @@ const { Spr, ramp, mix, R: PAL } = A, S = () => Q.S;
 const RW = 112, RH = 72, OX = 40, OY = 40; /* rig canvas, hero px; the body's top-left sits at (OX, OY), feet on its bottom row */
 const SW = 96, SH = 56;                    /* station canvas: stage x -48..47, y -56..-1 (0 is the ground line) */
 const PX = 3;                              /* css px per hero px in a work scene */
+const FK = A.fineK ? A.fineK(PX) : 1;      /* FINE prototype: rig frames and stations drawn at PX x the detail (1 while off) */
+const FSpr = (w, h) => (FK > 1 ? A.fineSpr(w, h, FK) : Spr(w, h));
 const L1 = 4, L2 = 4.5;                    /* upper arm and forearm */
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const rad = d => d * Math.PI / 180, dir = a => [Math.cos(rad(a)), Math.sin(rad(a))];
@@ -340,7 +342,7 @@ const lookFor = look => { const L = Q.heroRigLook ? Q.heroRigLook(look) : { skin
 const drawFrame = (spec, ctx, i, wipe) => {
   const key = [spec.id, ctx.key, i, wipe ? 'w' : ''].join('|'); if (cache.has(key)) return cache.get(key);
   const t = (i + .5) / FRAMES, tq = i / FRAMES, p = poseAt(spec, tq), pos = postureAt(spec, tq);
-  const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) };
+  const g = { front: layer(FSpr(RW, RH)), back: layer(FSpr(RW, RH)) };
   const contact = spec.draw(p, g, Object.assign({}, ctx, { wipe, posture: pos, t: tq }));
   const out = { back: A.toCanvas(g.back.spr), front: A.toCanvas(g.front.spr), posture: pos, contact, t };
   if (cache.size > 900) cache.delete(cache.keys().next().value); cache.set(key, out); return out;
@@ -413,7 +415,7 @@ const STATION = {
   butt(s) { const h = ramp('#d8b860'); s.rect(-5, -12, 10, 12, h); s.rect(-5, -24, 10, 12, h); s.line(-5, -12, 4, -12, ramp('#a88a40'));
     s.ell(-1, -16, 3.5, 3.5, ramp('#f0e6cc')); s.ell(-1, -16, 2, 2, ramp('#c8483c')); s.fix(-1, -16, '#f0d060'); return null; }
 };
-const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); if (cache.has(key)) return cache.get(key); const spr = Spr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
+const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); if (cache.has(key)) return cache.get(key); const spr = FSpr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
 
 /* how big the thing being made sits on the anvil, bench or table: by what it really is, at a whole-number scale
    (1x = 16 css px, about 28 cm) */
@@ -451,7 +453,7 @@ const mount = (stage, act, spec) => {
   sc.classList.add('rigged', 'rig-' + spec.id); sc.querySelectorAll('.action-tool,.work-atmosphere').forEach(e => e.remove());
   worker.querySelectorAll('.rig-body').forEach(e => e.remove());
   const wrap = document.createElement('span'); wrap.className = 'rig-body'; worker.insertBefore(wrap, body);
-  rig.back = canvasEl('rig-back', RW, RH, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' }); rig.front = canvasEl('rig-front', RW, RH, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' });
+  rig.back = canvasEl('rig-back', RW * FK, RH * FK, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' }); rig.front = canvasEl('rig-front', RW * FK, RH * FK, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' });
   wrap.append(rig.back, body, rig.front);
   worker.className = 'scene-worker lean-' + (spec.lean || 'none');
   const ground = (spec.ground || GROUND) * PX; worker.style.bottom = ground + 'px';
@@ -459,7 +461,7 @@ const mount = (stage, act, spec) => {
   const tgt = sc.querySelector('.scene-target');
   sc.querySelectorAll('.work-station,.work-fx').forEach(e => e.remove());
   if (spec.station) { const st = stationCanvas(spec.station, { anvil: ctx.anvil, drill: ctx.drill, course: ctx.course });
-    const cv = canvasEl('work-station', SW, SH, { left: `calc(50% - ${SW / 2 * PX}px)`, bottom: ground + 'px', width: SW * PX + 'px', height: SH * PX + 'px' }); cv.getContext('2d').drawImage(st.canvas, 0, 0); sc.appendChild(cv); rig.station = st;
+    const cv = canvasEl('work-station', SW * FK, SH * FK, { left: `calc(50% - ${SW / 2 * PX}px)`, bottom: ground + 'px', width: SW * PX + 'px', height: SH * PX + 'px' }); cv.getContext('2d').drawImage(st.canvas, 0, 0); sc.appendChild(cv); rig.station = st;
     if (tgt) { if (!st.info) tgt.classList.add('rig-hidden'); else { tgt.classList.add('on-station'); const img = tgt.querySelector('img'), r = D.RECIPES[sc.dataset.task], k = st.info.k || pieceScale(r ? Object.keys(r.out)[0] : null);
       tgt.style.left = `calc(50% + ${st.info.x * PX}px)`; tgt.style.bottom = (ground - st.info.y * PX) + 'px';
       if (img) { img.style.setProperty('width', 16 * k + 'px', 'important'); img.style.setProperty('height', 16 * k + 'px', 'important'); img.dataset.snapped = 1; }
@@ -477,11 +479,11 @@ const place = rig => {
   const contact = contactOf(spec, ctx);
   if (spec.contact === 'edge') {
     let al = null, k = PX, left = 0;
-    if (spec.station && rig.station) { /* a drawn station (pell, butt): read its own pixels */ const c = rig.station.canvas, x = c.getContext('2d'); al = { w: SW, h: SH, d: x.getImageData(0, 0, SW, SH).data }; k = PX; left = -SW / 2; }
+    if (spec.station && rig.station) { /* a drawn station (pell, butt): read its own pixels */ const c = rig.station.canvas, x = c.getContext('2d'); al = { w: SW * FK, h: SH * FK, d: x.getImageData(0, 0, SW * FK, SH * FK).data }; k = PX / FK; left = -SW / 2; }
     else if (img && img.complete && img.naturalWidth) { al = alphaOf(img); k = (img.offsetWidth || img.naturalWidth * PX) / img.naturalWidth; left = -(img.offsetWidth || 0) / 2 / PX;
       const gap = bottomGap(al); if (gap && tgt) tgt.style.marginBottom = (GROUND * PX - gap * k) + 'px'; /* stand the target's lowest pixel on the ground line */ }
     else if (img) { img.addEventListener('load', () => { if (rig.sc.isConnected) place(rig); }, { once: true }); }
-    if (al) { const rows = al.h, hy = contact[1] - 32, row = spec.station ? SH + Math.round(hy) : rows - 1 - Math.round(-hy * PX / k);
+    if (al) { const rows = al.h, hy = contact[1] - 32, row = spec.station ? (SH + Math.round(hy)) * FK : rows - 1 - Math.round(-hy * PX / k);
       const ex = edgeAt(al, row); if (ex != null) { edgeX = left + ex * k / PX; bx = Math.round(edgeX - contact[0] + 1); } }
   }
   rig.bx = bx; rig.ctx.edgeX = edgeX != null ? edgeX - bx : null; /* butts: the arrow flies to the face (body coordinates) */
@@ -503,7 +505,7 @@ const show = (rig, t) => {
   const W = spec.wipe; if (wipe && (!W || still || t < W[0] - .03 || t > W[1] + .08)) { rig.body.setAttribute('src', Q.heroFrameUrl(S().look, null, pos)); wipe = false; }
   if (i === rig.frame && wipe === rig.wipe) return i;
   const f = drawFrame(spec, ctx, i, wipe); rig.frame = i; rig.wipe = wipe; rig.worker.dataset.frame = i;
-  for (const [el, src] of [[rig.back, f.back], [rig.front, f.front]]) { const x = el.getContext('2d'); x.clearRect(0, 0, RW, RH); x.drawImage(src, 0, 0); }
+  for (const [el, src] of [[rig.back, f.back], [rig.front, f.front]]) { const x = el.getContext('2d'); x.clearRect(0, 0, RW * FK, RH * FK); x.drawImage(src, 0, 0); }
   return i;
 };
 /* effects at the contact point: chips, sparks, sawdust, ripples; the target gives a little */

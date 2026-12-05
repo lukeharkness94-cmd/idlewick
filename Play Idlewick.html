@@ -11865,7 +11865,7 @@ function fineSpr(w, h, k) {
   return s;
 }
 /* run a sprite maker with every canvas drawn at k times the detail; returns the fine canvas */
-const atScale = (k, make) => { const was = SCALE; SCALE = k; try { const s = make(); return s ? (s.big || s) : null; } finally { SCALE = was; } };
+const atScale = (k, make) => { const was = SCALE; SCALE = was * k; /* nested calls multiply (FINE prototype: a 2x boss drawing inside a fine stage) */ try { const s = make(); return s ? (s.big || s) : null; } finally { SCALE = was; } };
 function rawSpr(w, h) {
   const px = new Array(w * h).fill(null); /* {r: ramp, fix: colour|null, lv: light step from a sphere|undefined} */
   const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h) ? px[y * w + x] : null;
@@ -11926,7 +11926,7 @@ function rawSpr(w, h) {
 
 /* ---------- caching to images ---------- */
 const cache = new Map();
-const toCanvas = (s, o) => { const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'), cols = s.render(o);
+const toCanvas = (s, o) => { if (s && s.big) s = s.big; const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'), cols = s.render(o);
   for (let i = 0; i < cols.length; i++) if (cols[i]) { x.fillStyle = cols[i]; x.fillRect(i % s.w, (i / s.w) | 0, 1, 1); } return c; };
 /* Higher pixel count, same design (Nov 2026): small sprites (up to 64 px) are drawn, then doubled twice with Scale2x
    (EPX), a pixel-art upscaler that keeps every colour and shape but smooths stair-step edges and diagonals into 4x
@@ -11966,6 +11966,26 @@ const boxOf = u => { let b = boxes.get(u); if (b && b.getContext) { b = boxOfCan
 /* an <img> at a whole-number scale; size is the target box, the sprite is scaled by the largest integer that fits */
 const img = (u, w, h, box, cls = '', alt = '') => { const k = Math.max(1, Math.floor(Math.min(box / w, box / h))); return `<img class="pxa ${cls}" src="${u}" width="${w * k}" height="${h * k}" alt="${alt.replace(/"/g, '&quot;')}" draggable="false">`; };
 const logicalOf = u => logical.get(u) || null;
+/* ---------- FINE (prototype, owner 5 Dec 2026: "Everything, scenes too"; docs: scratchpad fine-plan.md) ----------
+   One pixel size for every picture: a builder is drawn through atScale(k) at the scale it is shown at, so one art pixel
+   is one design px everywhere. Off by default (nothing changes for players); localStorage['idlewick.fine'] = '1' turns
+   it on for comparison. fineK(k) is the detail to draw at (1 while off). fineUrl registers the drawing's logical size so
+   the whole-number snapper (pixel_runtime.js) and layout keep the old box. fineCanvas gives a scene painter a canvas
+   k times larger with its context scaled, so its rect/line calls keep their coordinates (and stay k x k blocks). */
+const FINE = (() => { try { return typeof localStorage !== 'undefined' && localStorage.getItem('idlewick.fine') === '1'; } catch (e) { return false; } })();
+const fineK = k => (FINE && k > 1 ? Math.round(k) : 1);
+const fineUrl = (key, k, make, o) => { k = fineK(k); if (k === 1) return url(key, make, o);
+  const fk = 'fine' + k + ':' + key; if (cache.has(fk)) return cache.get(fk);
+  const was = SCALE; SCALE = was * k; let s; try { s = make(); } finally { SCALE = was; }
+  let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL(); logical.set(u, [s.big ? s.w : Math.round(c.width / k), s.big ? s.h : Math.round(c.height / k)]); }
+  cache.set(fk, u); return u; };
+const fineCanvas = (w, h, k) => { k = Math.max(1, k | 0); const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (k > 1) x.scale(k, k); c.fineK = k; return c; };
+/* how much of a fine canvas is finer than its k x k blocks: 0 = every block one colour (still chunky), 1 = all detail */
+const fineness = (c, k) => { if (!c || k < 2) return 0; const w = c.width, h = c.height, d = new Uint32Array(c.getContext('2d').getImageData(0, 0, w, h).data.buffer); let blocks = 0, mixed = 0;
+  for (let by = 0; by + k <= h; by += k) for (let bx = 0; bx + k <= w; bx += k) { const v = d[by * w + bx]; let any = (v >>> 24) > 0, diff = false;
+    for (let j = 0; j < k && !diff; j++) for (let i = 0; i < k; i++) { const q = d[(by + j) * w + bx + i]; if (q >>> 24) any = true; if (q !== v) { diff = true; break; } }
+    if (any) { blocks++; if (diff) mixed++; } }
+  return blocks ? mixed / blocks : 0; };
 
 /* ---------- shared palette: every sprite draws from these ramps ---------- */
 const R = {
@@ -12341,9 +12361,10 @@ const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, plat
 DQ.pixelArt = {
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
   EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
+  FINE, fineK, fineUrl, fineCanvas, fineness, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE,
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
-  heroSideUrl: (o) => url('heroside:' + JSON.stringify(o), () => heroSide(o)),
+  heroSideUrl: (o) => fineUrl('heroside:' + JSON.stringify(o), 3, () => heroSide(o)), /* shown at 3x in work scenes */
   sceneUrl: () => { const k = 'scene:willowbrook'; if (!cache.has(k)) cache.set(k, composeScene().toDataURL()); return cache.get(k); }
 };
 })();
@@ -15283,7 +15304,7 @@ const { mix } = A, W = 640, H = 360;
 const seeded = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
 
 /* ---------- small drawing helpers on a scene canvas ---------- */
-const make = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const make = (w = W, h = H) => { const k = A.scaleNow ? A.scaleNow() : 1; if (k > 1) return A.fineCanvas(w, h, k); /* FINE prototype: drawn inside atScale(k) */ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const painter = (x, w = W, h = H) => {
   const f = (col, a, b, ww, hh) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(ww), Math.round(hh)); };
   const ell = (col, cx, cy, rx, ry) => { x.fillStyle = col; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) { const ww = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (ww > 0) x.fillRect(Math.round(cx - ww), Math.round(cy + j), ww * 2, 1); } };
@@ -15528,41 +15549,50 @@ const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).to
 const mix = (a, b, k) => { const p = hex(a), q = hex(b); return toHex(p.map((v, i) => v + (q[i] - v) * k)); };
 const ramp = (base, o = {}) => { const cool = o.cool || '#1a1838', warm = o.warm || '#fff2c8'; return [mix(base, cool, .72), mix(base, cool, .34), base, mix(base, warm, .28), mix(base, warm, .56)]; };
 const fixed = c => [c, c, c, c, c];
+/* FINE prototype (A.FINE, js/pixelart.js): while sceneFor draws a town at TK times the detail, every Spr keeps its
+   logical size (lw x lh, the coordinates every caller uses) and rasterises ellipses, polygons, rect bevels, edge light
+   and the outline on the fine grid; set/dot/clear from callers fill TK x TK blocks (those stay chunky). TK = 1 is the
+   original engine, pixel for pixel. */
+let TK = 1;
 class Spr {
-  constructor(w, h) { this.w = w; this.h = h; this.m = new Int16Array(w * h).fill(-1); this.l = new Float32Array(w * h); this.mats = []; }
+  constructor(w, h) { const K = this.K = TK; this.lw = w; this.lh = h; this.w = w * K; this.h = h * K; this.m = new Int16Array(this.w * this.h).fill(-1); this.l = new Float32Array(this.w * this.h); this.mats = []; }
   mat(base, o) { const r = Array.isArray(base) ? base : ramp(base, o); this.mats.push(r); return this.mats.length - 1; }
-  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; this.m[y * this.w + x] = m; this.l[y * this.w + x] = l; }
-  get(x, y) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return -1; return this.m[y * this.w + x]; }
-  lv(x, y) { return this.l[y * this.w + x]; }
-  clear(x, y) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.m[y * this.w + x] = -1; }
+  sf(X, Y, m, l) { if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) return; this.m[Y * this.w + X] = m; this.l[Y * this.w + X] = l; }
+  gf(X, Y) { if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) return -1; return this.m[Y * this.w + X]; }
+  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); const K = this.K; if (K === 1) { this.sf(x, y, m, l); return; } for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) this.sf(x * K + i, y * K + j, m, l); }
+  get(x, y) { const K = this.K; if (x < 0 || y < 0 || x >= this.lw || y >= this.lh) return -1; return this.m[(y * K | 0) * this.w + (x * K | 0)]; }
+  lv(x, y) { const K = this.K; return this.l[(y * K | 0) * this.w + (x * K | 0)]; }
+  clear(x, y) { x = Math.round(x); y = Math.round(y); const K = this.K; if (x >= 0 && y >= 0 && x < this.lw && y < this.lh) for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) this.m[(y * K + j) * this.w + x * K + i] = -1; }
   /* a lit ellipse: light from the top left, a soft terminator, a highlight near the top left */
-  ell(cx, cy, rx, ry, m, o = {}) { const L = o.light || [-.55, -.7]; for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-    const nx = (x + .5 - cx) / rx, ny = (y + .5 - cy) / ry, d = nx * nx + ny * ny; if (d > 1) continue;
+  ell(cx, cy, rx, ry, m, o = {}) { const L = o.light || [-.55, -.7], K = this.K; for (let Y = Math.floor((cy - ry) * K); Y <= Math.ceil((cy + ry) * K); Y++) for (let X = Math.floor((cx - rx) * K); X <= Math.ceil((cx + rx) * K); X++) {
+    const nx = ((X + .5) / K - (K > 1 ? cx + .5 : cx)) / rx, ny = ((Y + .5) / K - (K > 1 ? cy + .5 : cy)) / ry, d = nx * nx + ny * ny; if (d > 1) continue;
     const nz = Math.sqrt(Math.max(0, 1 - d)), dot = -(nx * L[0] + ny * L[1]) * .8 + nz * .45;
-    this.set(x, y, m, o.flat != null ? o.flat : dot > .78 ? 4 : dot > .42 ? 3 : dot > .02 ? 2 : 1); } return this; }
-  rect(x, y, w, h, m, o = {}) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.set(x + i, y + j, m, lv); } return this; }
-  poly(pts, m, o = {}) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
-      if (inside) this.set(x, y, m, o.flat != null ? o.flat : 2); } return this; }
-  line(x0, y0, x1, y1, m, lv = 2) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); return this; }
+    this.sf(X, Y, m, o.flat != null ? o.flat : dot > .78 ? 4 : dot > .42 ? 3 : dot > .02 ? 2 : 1); } return this; }
+  rect(x, y, w, h, m, o = {}) { const K = this.K; x = Math.round(x) * K; y = Math.round(y) * K; w *= K; h *= K; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.sf(x + i, y + j, m, lv); } return this; }
+  poly(pts, m, o = {}) { const K = this.K, P = pts.map(([a, b]) => [a * K, b * K]), xs = P.map(p => p[0]), ys = P.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
+      if (inside) this.sf(x, y, m, o.flat != null ? o.flat : 2); } return this; }
+  line(x0, y0, x1, y1, m, lv = 2) { const K = this.K; if (K === 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); return this; }
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) this.sf(X + q, Y + j, m, lv); } return this; }
   dot(x, y, m, lv = 2) { this.set(x, y, m, lv); return this; }
   /* edge light for flat shapes: lit where open to the top left, shaded where open to the bottom right */
-  edges(m) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.get(x, y) !== m) continue; const i = y * this.w + x;
-    if (this.get(x, y - 1) !== m || this.get(x - 1, y) !== m) this.l[i] = Math.max(this.l[i], 3); if (this.get(x, y + 1) !== m || this.get(x + 1, y) !== m) this.l[i] = Math.min(this.l[i], 1); } return this; }
+  edges(m) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.gf(x, y) !== m) continue; const i = y * this.w + x;
+    if (this.gf(x, y - 1) !== m || this.gf(x - 1, y) !== m) this.l[i] = Math.max(this.l[i], 3); if (this.gf(x, y + 1) !== m || this.gf(x + 1, y) !== m) this.l[i] = Math.min(this.l[i], 1); } return this; }
   /* the selective outline: every empty pixel touching a shape takes the darkest colour of what it touches */
-  outline() { const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.get(x, y) >= 0) continue; for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const v = this.get(x + a, y + b); if (v >= 0) { add.push([x, y, v]); break; } } }
+  outline() { const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { if (this.gf(x, y) >= 0) continue; for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const v = this.gf(x + a, y + b); if (v >= 0) { add.push([x, y, v]); break; } } }
     for (const [x, y, m] of add) { this.m[y * this.w + x] = m; this.l[y * this.w + x] = 0; } return this; }
   col(i) { const m = this.m[i]; return m < 0 ? null : this.mats[m][Math.max(0, Math.min(4, Math.round(this.l[i])))]; }
   /* colours for A.url / A.toCanvas (pixelart.js), already outlined */
   render() { const out = new Array(this.w * this.h); for (let i = 0; i < out.length; i++) out[i] = this.col(i); return out; }
-  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; const x = c.getContext('2d'), d = x.createImageData(this.w, this.h), rgb = this.mats.map(r => r.map(hex));
+  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.lw = this.lw; c.lh = this.lh; c.fineK = this.K; const x = c.getContext('2d'), d = x.createImageData(this.w, this.h), rgb = this.mats.map(r => r.map(hex));
     for (let i = 0; i < this.w * this.h; i++) { const m = this.m[i]; if (m < 0) continue; const p = rgb[m][Math.max(0, Math.min(4, Math.round(this.l[i])))]; d.data[i * 4] = p[0]; d.data[i * 4 + 1] = p[1]; d.data[i * 4 + 2] = p[2]; d.data[i * 4 + 3] = 255; }
     x.putImageData(d, 0, 0); return c; }
 }
+const LW = c => c.lw || c.width, LH = c => c.lh || c.height; /* a canvas's logical size (FINE prototype) */
 const seeded = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
 const hash2 = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h ^= h >>> 13; return (h >>> 0) % 1000 / 1000; };
 const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
-const cache = new Map(), memo = (k, make) => { if (!cache.has(k)) cache.set(k, make()); return cache.get(k); };
+const cache = new Map(), memo = (k, make) => { k = TK > 1 ? k + '@' + TK : k; if (!cache.has(k)) cache.set(k, make()); return cache.get(k); };
 
 /* ---------------- palettes: warm lights, cool shadows, dusk by default ---------------- */
 const GLASS = ['#6a3c16', '#d08a2c', '#f2b650', '#fcd77e', '#fff2c0'], DARK_GLASS = ['#0c0e16', '#161a26', '#20283a', '#3a4a64', '#5a6c88'];
@@ -15730,7 +15760,7 @@ const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir
   if (lk.glow) s.dot(dir < 0 ? 3 : 7, 5, s.mat(fixed(lk.glow)));
   return s.canvas(); });
 /* draw a figure with its feet on row Y, centred on X + 2.5 (the walkers' own coordinates) */
-const drawFolk = (ctx, X, Y, lk, frame = 0, dir = 0) => ctx.drawImage(folkSpr(lk, frame, dir), Math.round(X) - 3, Math.round(Y) - 14);
+const drawFolk = (ctx, X, Y, lk, frame = 0, dir = 0) => { const f = folkSpr(lk, frame, dir); ctx.drawImage(f, Math.round(X) - 3, Math.round(Y) - 14, LW(f), LH(f)); };
 A.townFolk = drawFolk; A.townFolkLook = folkLook; A.TOWN_SKIN = SKIN;
 
 /* ---------------- boats moored at Saltmere, seen from above at a slant, sized by tier ---------------- */
@@ -15868,10 +15898,12 @@ const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(
   return sites.map((id, i) => { const p = PREF[D.PROJECTS[id].art || id] || PREF[id]; const [X, Y] = p || SLOTS[k++ % SLOTS.length]; return { id, i, X, Y }; }).sort((a, b) => a.Y - b.Y); };
 
 let META = null;
-function sceneFor(town, stages = {}, extras = {}) {
-  const T = TD[town] || TD.willowbrook, rnd = seeded('td:' + town), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d'), f = (col, a, b, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
-  const blit = (cv, X, Y) => x.drawImage(cv, Math.round(X), Math.round(Y));
+function sceneFor(town, stages = {}, extras = {}) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(2) : 1; /* FINE prototype: about 2x on Home and Village */
+  try { const c = sceneAt(town, stages, extras); if (TK > 1) (A.fineLog || (A.fineLog = [])).push({ what: 'town', key: town, k: TK, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1), fine: +A.fineness(c, TK).toFixed(3) }); return c; } finally { TK = was; } }
+function sceneAt(town, stages, extras) {
+  const T = TD[town] || TD.willowbrook, rnd = seeded('td:' + town), c = document.createElement('canvas'); c.width = W * TK; c.height = H * TK; c.lw = W; c.lh = H; c.fineK = TK;
+  const x = c.getContext('2d'); if (TK > 1) { x.imageSmoothingEnabled = false; x.scale(TK, TK); } const f = (col, a, b, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
+  const blit = (cv, X, Y) => x.drawImage(cv, Math.round(X), Math.round(Y), LW(cv), LH(cv));
   const shadow = (sx, sy, rx, ry, a = .4) => { x.fillStyle = `rgba(6,8,14,${a})`; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (w > 0) x.fillRect(Math.round(sx - w), Math.round(sy + j), w * 2, 1); } };
   const glowPool = (gx, gy, r, col, a = .05) => { const [R, G, B] = hex(col); for (let k = r; k > 3; k -= 4) { x.fillStyle = `rgba(${R},${G},${B},${a})`; x.beginPath(); x.ellipse(gx, gy, k, k * .62, 0, 0, 7); x.fill(); } };
   META = { town, W, H, windows: [], chimneys: [], lamps: [], homes: [], ponds: [], water: [], yards: [], pens: [], lava: [], sea: null, sky: 0, style: { snow: !!T.snow, sea: T.front === 'harbour', swamp: !!T.fen, lava: !!T.ash, stars: !!T.haunted, fields: T.back === 'fields', clouds: T.front === 'clouds' }, topdown: true };
@@ -16022,10 +16054,10 @@ function sceneFor(town, stages = {}, extras = {}) {
   const tryPlace = (w, h, base, fn, n = 1) => { for (let t = 0; t < n; t++) { const tx = rnd() * (W - w), tb = base(); const r = [tx, tb - h * .45, w, h * .45]; if (free(r)) { blocks.push(r); put(tb, () => fn(tx, tb)); return true; } } return false; };
   const treeKind = T.tree, nTrees = { oak: 26, pine: 30, windpine: 18, palm: 12, fen: 24, charred: 12, dead: 20 }[treeKind] || 20;
   for (let i = 0; i < nTrees; i++) { const sz = Math.floor(rnd() * 3), tc = treeArt(treeKind, sz, i % 3 ? T.leaf : mix(T.leaf, '#1a1838', .15));
-    tryPlace(tc.width, tc.height, () => 90 + rnd() * 236, (tx, tb) => { shadow(tx + tc.width / 2 + 3, tb - 1, tc.width * .4, 3); blit(tc, tx, tb - tc.height + 2); }, 6); }
+    tryPlace(LW(tc), LH(tc), () => 90 + rnd() * 236, (tx, tb) => { shadow(tx + LW(tc) / 2 + 3, tb - 1, LW(tc) * .4, 3); blit(tc, tx, tb - LH(tc) + 2); }, 6); }
   /* the edges of the picture: big trees framing it (nearer, so larger) */
-  if (fr !== 'harbour' && fr !== 'clouds') for (const [tx, tb] of [[-8, 362], [W - 34, 364], [-6, 120], [W - 30, 124]]) { const tc = treeArt(treeKind, 2, mix(T.leaf, '#1a1838', .2)); put(tb, () => blit(tc, tx, tb - tc.height)); }
-  for (let i = 0; i < 26; i++) { const v = T.flowers ? i % 3 : 0, bc = T.ash ? rockArt('#3e3032', i % 2) : bushArt(T.fen ? '#34502e' : T.haunted ? '#3a3048' : T.snow ? '#3a5a50' : mix(T.leaf, '#1a1838', .1), v); tryPlace(bc.width, bc.height, () => 100 + rnd() * 220, (tx, tb) => blit(bc, tx, tb - bc.height), 4); }
+  if (fr !== 'harbour' && fr !== 'clouds') for (const [tx, tb] of [[-8, 362], [W - 34, 364], [-6, 120], [W - 30, 124]]) { const tc = treeArt(treeKind, 2, mix(T.leaf, '#1a1838', .2)); put(tb, () => blit(tc, tx, tb - LH(tc))); }
+  for (let i = 0; i < 26; i++) { const v = T.flowers ? i % 3 : 0, bc = T.ash ? rockArt('#3e3032', i % 2) : bushArt(T.fen ? '#34502e' : T.haunted ? '#3a3048' : T.snow ? '#3a5a50' : mix(T.leaf, '#1a1838', .1), v); tryPlace(LW(bc), LH(bc), () => 100 + rnd() * 220, (tx, tb) => blit(bc, tx, tb - LH(bc)), 4); }
   if (!T.snow && !T.ash) for (let i = 0; i < 8; i++) tryPlace(9, 9, () => 110 + rnd() * 210, (tx, tb) => blit(shroomArt(), tx, tb - 9), 3);
   for (let i = 0; i < 6; i++) tryPlace(14, 11, () => 110 + rnd() * 210, (tx, tb) => blit(T.snow || T.ash || T.rocky ? rockArt(T.snow ? '#6a6e7a' : T.ash ? '#3e3032' : '#7a8290', i % 2) : stumpArt(), tx, tb - 11), 3);
   /* barrels and crates by the doors, a fence before some gardens */
@@ -16033,7 +16065,7 @@ function sceneFor(town, stages = {}, extras = {}) {
     else if (k % 3 === 1 && h.base !== 146 && !T.fen) put(h.base + 9, () => fenceH(f, h.hx - 2, h.hx + h.w + 2, h.base + 9, T.haunted ? '#3a3048' : '#5a4030')); });
   /* ---- 11 the things you own: boats, traps ---- */
   if (fr === 'harbour') { let bx = 18; const boats = (extras.boats || []).length ? extras.boats : [1];
-    for (const t of boats) { const b = (D.BOATS || []).find(r => r[2] === t), cv = boatArt(t, b && (extras.boats || []).length ? b[6] : '#7a5a3a'); const bX = bx, bY = 352 - cv.height + 3; put(352, () => { x.fillStyle = 'rgba(4,12,24,.4)'; x.fillRect(bX + 2, 352, cv.width - 6, 2); blit(cv, bX, bY); f('#c8b890', bX + 4, 318, 1, bY + cv.height - 318 - 8); }); bx += cv.width + 12; if (bx > 540) break; }
+    for (const t of boats) { const b = (D.BOATS || []).find(r => r[2] === t), cv = boatArt(t, b && (extras.boats || []).length ? b[6] : '#7a5a3a'); const bX = bx, bY = 352 - LH(cv) + 3; put(352, () => { x.fillStyle = 'rgba(4,12,24,.4)'; x.fillRect(bX + 2, 352, LW(cv) - 6, 2); blit(cv, bX, bY); f('#c8b890', bX + 4, 318, 1, bY + LH(cv) - 318 - 8); }); bx += LW(cv) + 12; if (bx > 540) break; }
     for (let i = 0; i < 5; i++) put(316, () => { const cx = 360 + i * 34; blit(i % 2 ? crateArt() : barrelArt(), cx, 302); }); }
   const trap = (tx, ty) => { f('#2a1c14', tx - 1, ty - 7, 11, 8); f('#8a6a42', tx, ty - 6, 9, 6); f('#a8845a', tx, ty - 6, 9, 1); f('#5a3e26', tx + 3, ty - 5, 1, 5); f('#5a3e26', tx + 6, ty - 5, 1, 5); f('#c8a070', tx + 9, ty - 11, 1, 8); f('#a8845a', tx + 9, ty - 11, 3, 1); f('#e0405a', tx + 10, ty - 1, 1, 1); };
   if (extras.traps) for (const [tx, ty] of fr === 'harbour' ? [[574, 314], [600, 314], [626, 314]].map(([a, b]) => [a - 40, b]) : [[200, 350], [330, 354], [456, 348]]) put(ty, () => trap(tx, ty));
@@ -31744,7 +31776,7 @@ const rp = (c, o) => ramp(c, o);
 /* a deterministic 0..1 hash for leaf and stone texture */
 const hsh = (x, y, k = 0) => { let h = Math.imul(x + 101 * k, 374761393) ^ Math.imul(y + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /* shift the light step of every sphere-lit pixel of one material: leaf tufts and stone grain */
-const texture = (s, r, k, f) => { s = s.base || s; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.px[y * s.w + x]; if (p && p.r === r && !p.fix) { const lv = p.lv != null ? p.lv : 2, n = f(x, y, lv, hsh(x, y, k)); if (n != null && n !== lv) s.px[y * s.w + x] = { r, fix: null, lv: n }; } } };
+const texture = (s, r, k, f) => { s = s.base || s; if (s.big) s = s.big; /* FINE prototype: texture the fine grid (patterns are tuned for 1x, so they come out k times denser) */ for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.px[y * s.w + x]; if (p && p.r === r && !p.fix) { const lv = p.lv != null ? p.lv : 2, n = f(x, y, lv, hsh(x, y, k)); if (n != null && n !== lv) s.px[y * s.w + x] = { r, fix: null, lv: n }; } } };
 /* leaves: flecks of light on the lit side, small dark pockets inside, so a crown reads as foliage, not a ball */
 const leafy = (s, r, k = 1, amt = 1) => { s = s.base || s; const tufts = []; texture(s, r, k, (x, y, lv, h) => { if (lv === 3 && h < .07 * amt) tufts.push([x + 1, y]); return lv === 3 && h < .07 * amt ? 4 : lv === 2 && h < .05 * amt ? 1 : null; });
   for (const [x, y] of tufts) { const p = s.at(x, y); if (p && p.r === r && p.lv >= 2) s.tone(x, y, r, 4); } };
@@ -32278,7 +32310,7 @@ const DROP = { normal: 10, oak: 8, willow: 8, maple: 10, yew: 0, magic: 10, birc
 const shifted = (s, dy) => !dy ? s : { base: s, dy, w: s.w, h: s.h, px: s.px, at: (x, y) => s.at(x, y + dy), dot: (x, y, r) => s.dot(x, y + dy, r), tone: (x, y, r, l) => s.tone(x, y + dy, r, l), fix: (x, y, c) => s.fix(x, y + dy, c),
   ell: (cx, cy, rx, ry, r, o) => s.ell(cx, cy + dy, rx, ry, r, o), poly: (pts, r) => s.poly(pts.map(([x, y]) => [x, y + dy]), r), line: (x0, y0, x1, y1, r, f) => s.line(x0, y0 + dy, x1, y1 + dy, r, f), rect: (x, y, w, h, r) => s.rect(x, y + dy, w, h, r) };
 function treeTall(id) { const f = TT[id]; if (!f) return null; const s = Spr(TW, TH); f(shifted(s, DROP[id] || 0)); return s; }
-A.treeTallUrl = id => TT[id] ? A.url('treetall:' + id, () => treeTall(id)) : null;
+A.treeTallUrl = id => TT[id] ? (A.fineUrl || A.url)('treetall:' + id, ...(A.fineUrl ? [3] : []), () => treeTall(id)) : null; /* FINE prototype: drawn at the scene's 3x */
 A.TREE_TALL = Object.keys(TT);
 
 /* ================= wire in ================= */
@@ -34517,8 +34549,9 @@ function heroSideFine(o = {}) {
 }
 
 A.heroFine = heroFine; A.heroSideFine = heroSideFine;
-A.heroFineUrl = o => A.url('herofine:' + JSON.stringify(o), () => heroFine(o));
-A.heroSideFineUrl = o => A.url('herosidefine:' + JSON.stringify(o), () => heroSideFine(o));
+/* d: FINE prototype, drawn at d times this drawing's detail where it is shown at d page px per pixel (1 while off) */
+A.heroFineUrl = (o, d = 1) => (d > 1 && A.fineUrl ? A.fineUrl('herofine:' + JSON.stringify(o), d, () => heroFine(o)) : A.url('herofine:' + JSON.stringify(o), () => heroFine(o)));
+A.heroSideFineUrl = (o, d = 1) => (d > 1 && A.fineUrl ? A.fineUrl('herosidefine:' + JSON.stringify(o), d, () => heroSideFine(o)) : A.url('herosidefine:' + JSON.stringify(o), () => heroSideFine(o)));
 })();
 
 </script>
@@ -39918,7 +39951,10 @@ const districts = {};
 Q.districtUrl = (town, kind, key, choice) => { if (!A.districtFor) return Q.sceneUrl(town);
   const o = kind === 'sail' ? { island: choice && !choice.locked && !choice.blackout ? choice.id : null, tier: Q.boatTier ? Q.boatTier() : 0 } : {};
   const k = [town, kind, key, o.island || '', o.tier || ''].join('|');
-  if (!districts[k]) { const c = A.dusk ? A.dusk(A.districtFor(town, kind, key, o)) : A.districtFor(town, kind, key, o); districts[k] = (A.scale2x ? A.scale2x(c) : c).toDataURL(); } return districts[k]; };
+  if (!districts[k]) { const fk = A.fineK ? A.fineK(3) : 1, t0 = performance.now(); /* FINE prototype: the district at its 3x display scale */
+    const raw = fk > 1 ? A.atScale(fk, () => { const c = A.districtFor(town, kind, key, o); return { big: c }; }) : A.districtFor(town, kind, key, o);
+    const c = A.dusk ? A.dusk(raw) : raw; districts[k] = (fk === 1 && A.scale2x ? A.scale2x(c) : c).toDataURL();
+    (A.fineLog || (A.fineLog = [])).push({ what: 'district', key: k, k: fk, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1), fine: fk > 1 && A.fineness ? +A.fineness(c, fk).toFixed(3) : 0 }); } return districts[k]; };
 /* town scenes are not snapped to whole multiples (they would drop to 1x on most screens): the 640 x 360 drawing is
    doubled with Scale2x and fills its panel */
 UI.scene = (id, cls = '') => `<img class="scene pxscene ${cls}" data-town="${id}" src="${Q.sceneUrl(id)}" alt="" draggable="false">`;
@@ -39946,17 +39982,17 @@ const sideUrl = (look, extra = {}) => { const o = heroOpts(look, { shield: null,
 Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
 /* the hero at twice the detail (js/pixel_hero_fine.js), where the hero is shown large beside creatures (the house):
    view 'front', 'side' (standing, facing right) or 'walk' with frame 0-3 */
-Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
-  if (view === 'front') return A.heroFineUrl(o);
+Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null, detail = 1) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {});
+  if (view === 'front') return A.heroFineUrl(o, detail);
   const k = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
-  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k); };
+  return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : k, detail); };
 /* Keep the side-on combat hero on a 64 × 64 source, with the 48 px body centred for the arm rig. */
-Q.heroBattleUrl = (look, walk = -1, blink = false) => {
+Q.heroBattleUrl = (look, walk = -1, blink = false, detail = 1) => { /* detail: FINE prototype, drawn at that many times the fine hero's detail */
   const o = heroOpts(look);
   const body = { face: o.face, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, noArm: true };
   if (walk >= 0) body.walk = walk;
   if (blink) body.expr = 'blink';
-  return A.url('battle-hero:' + JSON.stringify(body), () => A.Spr(64, 64).stamp(A.heroSideFine(body), 8, 0));
+  return (detail > 1 && A.fineUrl ? A.fineUrl : (k, d, f) => A.url(k, f))('battle-hero:' + JSON.stringify(body), detail, () => A.Spr(64, 64).stamp(A.heroSideFine(body), 8, 0));
 };
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);
@@ -40148,10 +40184,15 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
   };
 
   const paint = key => {
-    const r = R[key] || R.hills, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d'); let s = [...key].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 2147483647 || 7;
+    /* FINE prototype: painted at the 4x it is shown at; rects keep their logical coordinates but are rounded on the fine
+       grid, so only geometry that was already fractional (slopes, curves, arcs) gains detail */
+    const K = DQ.pixelArt && DQ.pixelArt.fineK ? DQ.pixelArt.fineK(4) : 1, t0 = performance.now();
+    const r = R[key] || R.hills, c = document.createElement('canvas'); c.width = W * K; c.height = H * K;
+    const g = c.getContext('2d'); if (K > 1) { g.imageSmoothingEnabled = false; g.scale(K, K); } let s = [...key].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 2147483647 || 7;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+    const rd = K > 1 ? v => Math.round(v * K) / K : Math.round, one = 1 / K;
+    const px = K > 1 ? (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(rd(x), rd(y), Math.max(one, rd(w)), Math.max(one, rd(h))); }
+      : (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
     const sky = g.createLinearGradient(0, 0, 0, H); r.sky.forEach((col, i) => sky.addColorStop(i / (r.sky.length - 1), col)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
     if (r.stars) for (let i = 0; i < r.stars; i++) { const b = rnd(); px(rnd() * W, rnd() * H * .55, 1, 1, b > .9 ? '#f3e6b0' : b > .6 ? '#9fb0d0' : '#5a6a8a'); }
     if (r.moon) { const [mx, my] = r.moon; for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) { if (x * x + y * y <= 81) px(mx + x, my + y, 1, 1, '#e9dfb8'); if ((x - 4) ** 2 + (y + 2) ** 2 <= 64) px(mx + x, my + y, 1, 1, r.sky[0]); } }
@@ -40188,7 +40229,8 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
     if (r.dots) { const [n, cols, y0, y1] = r.dots; for (let i = 0; i < n; i++) px(rnd() * W, y0 + rnd() * (y1 - y0), 1, 1, cols[i % cols.length]); }
     if(r.detail)r.detail({px,pine,rnd,W,H,g});
     DQ.pixelArt?.dusk?.(c);
-    return c.toDataURL();
+    const u = c.toDataURL(); if (K > 1) { const A = DQ.pixelArt; (A.fineLog || (A.fineLog = [])).push({ what: 'fight-bg', key, k: K, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1), fine: +A.fineness(c, K).toFixed(3) }); }
+    return u;
   };
   const cache = {};
   const urlOf = key => cache[key] || (cache[key] = paint(key));
@@ -44843,6 +44885,8 @@ const { Spr, ramp, mix, R: PAL } = A, S = () => Q.S;
 const RW = 112, RH = 72, OX = 40, OY = 40; /* rig canvas, hero px; the body's top-left sits at (OX, OY), feet on its bottom row */
 const SW = 96, SH = 56;                    /* station canvas: stage x -48..47, y -56..-1 (0 is the ground line) */
 const PX = 3;                              /* css px per hero px in a work scene */
+const FK = A.fineK ? A.fineK(PX) : 1;      /* FINE prototype: rig frames and stations drawn at PX x the detail (1 while off) */
+const FSpr = (w, h) => (FK > 1 ? A.fineSpr(w, h, FK) : Spr(w, h));
 const L1 = 4, L2 = 4.5;                    /* upper arm and forearm */
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const rad = d => d * Math.PI / 180, dir = a => [Math.cos(rad(a)), Math.sin(rad(a))];
@@ -45159,7 +45203,7 @@ const lookFor = look => { const L = Q.heroRigLook ? Q.heroRigLook(look) : { skin
 const drawFrame = (spec, ctx, i, wipe) => {
   const key = [spec.id, ctx.key, i, wipe ? 'w' : ''].join('|'); if (cache.has(key)) return cache.get(key);
   const t = (i + .5) / FRAMES, tq = i / FRAMES, p = poseAt(spec, tq), pos = postureAt(spec, tq);
-  const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) };
+  const g = { front: layer(FSpr(RW, RH)), back: layer(FSpr(RW, RH)) };
   const contact = spec.draw(p, g, Object.assign({}, ctx, { wipe, posture: pos, t: tq }));
   const out = { back: A.toCanvas(g.back.spr), front: A.toCanvas(g.front.spr), posture: pos, contact, t };
   if (cache.size > 900) cache.delete(cache.keys().next().value); cache.set(key, out); return out;
@@ -45232,7 +45276,7 @@ const STATION = {
   butt(s) { const h = ramp('#d8b860'); s.rect(-5, -12, 10, 12, h); s.rect(-5, -24, 10, 12, h); s.line(-5, -12, 4, -12, ramp('#a88a40'));
     s.ell(-1, -16, 3.5, 3.5, ramp('#f0e6cc')); s.ell(-1, -16, 2, 2, ramp('#c8483c')); s.fix(-1, -16, '#f0d060'); return null; }
 };
-const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); if (cache.has(key)) return cache.get(key); const spr = Spr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
+const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); if (cache.has(key)) return cache.get(key); const spr = FSpr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
 
 /* how big the thing being made sits on the anvil, bench or table: by what it really is, at a whole-number scale
    (1x = 16 css px, about 28 cm) */
@@ -45270,7 +45314,7 @@ const mount = (stage, act, spec) => {
   sc.classList.add('rigged', 'rig-' + spec.id); sc.querySelectorAll('.action-tool,.work-atmosphere').forEach(e => e.remove());
   worker.querySelectorAll('.rig-body').forEach(e => e.remove());
   const wrap = document.createElement('span'); wrap.className = 'rig-body'; worker.insertBefore(wrap, body);
-  rig.back = canvasEl('rig-back', RW, RH, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' }); rig.front = canvasEl('rig-front', RW, RH, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' });
+  rig.back = canvasEl('rig-back', RW * FK, RH * FK, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' }); rig.front = canvasEl('rig-front', RW * FK, RH * FK, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' });
   wrap.append(rig.back, body, rig.front);
   worker.className = 'scene-worker lean-' + (spec.lean || 'none');
   const ground = (spec.ground || GROUND) * PX; worker.style.bottom = ground + 'px';
@@ -45278,7 +45322,7 @@ const mount = (stage, act, spec) => {
   const tgt = sc.querySelector('.scene-target');
   sc.querySelectorAll('.work-station,.work-fx').forEach(e => e.remove());
   if (spec.station) { const st = stationCanvas(spec.station, { anvil: ctx.anvil, drill: ctx.drill, course: ctx.course });
-    const cv = canvasEl('work-station', SW, SH, { left: `calc(50% - ${SW / 2 * PX}px)`, bottom: ground + 'px', width: SW * PX + 'px', height: SH * PX + 'px' }); cv.getContext('2d').drawImage(st.canvas, 0, 0); sc.appendChild(cv); rig.station = st;
+    const cv = canvasEl('work-station', SW * FK, SH * FK, { left: `calc(50% - ${SW / 2 * PX}px)`, bottom: ground + 'px', width: SW * PX + 'px', height: SH * PX + 'px' }); cv.getContext('2d').drawImage(st.canvas, 0, 0); sc.appendChild(cv); rig.station = st;
     if (tgt) { if (!st.info) tgt.classList.add('rig-hidden'); else { tgt.classList.add('on-station'); const img = tgt.querySelector('img'), r = D.RECIPES[sc.dataset.task], k = st.info.k || pieceScale(r ? Object.keys(r.out)[0] : null);
       tgt.style.left = `calc(50% + ${st.info.x * PX}px)`; tgt.style.bottom = (ground - st.info.y * PX) + 'px';
       if (img) { img.style.setProperty('width', 16 * k + 'px', 'important'); img.style.setProperty('height', 16 * k + 'px', 'important'); img.dataset.snapped = 1; }
@@ -45296,11 +45340,11 @@ const place = rig => {
   const contact = contactOf(spec, ctx);
   if (spec.contact === 'edge') {
     let al = null, k = PX, left = 0;
-    if (spec.station && rig.station) { /* a drawn station (pell, butt): read its own pixels */ const c = rig.station.canvas, x = c.getContext('2d'); al = { w: SW, h: SH, d: x.getImageData(0, 0, SW, SH).data }; k = PX; left = -SW / 2; }
+    if (spec.station && rig.station) { /* a drawn station (pell, butt): read its own pixels */ const c = rig.station.canvas, x = c.getContext('2d'); al = { w: SW * FK, h: SH * FK, d: x.getImageData(0, 0, SW * FK, SH * FK).data }; k = PX / FK; left = -SW / 2; }
     else if (img && img.complete && img.naturalWidth) { al = alphaOf(img); k = (img.offsetWidth || img.naturalWidth * PX) / img.naturalWidth; left = -(img.offsetWidth || 0) / 2 / PX;
       const gap = bottomGap(al); if (gap && tgt) tgt.style.marginBottom = (GROUND * PX - gap * k) + 'px'; /* stand the target's lowest pixel on the ground line */ }
     else if (img) { img.addEventListener('load', () => { if (rig.sc.isConnected) place(rig); }, { once: true }); }
-    if (al) { const rows = al.h, hy = contact[1] - 32, row = spec.station ? SH + Math.round(hy) : rows - 1 - Math.round(-hy * PX / k);
+    if (al) { const rows = al.h, hy = contact[1] - 32, row = spec.station ? (SH + Math.round(hy)) * FK : rows - 1 - Math.round(-hy * PX / k);
       const ex = edgeAt(al, row); if (ex != null) { edgeX = left + ex * k / PX; bx = Math.round(edgeX - contact[0] + 1); } }
   }
   rig.bx = bx; rig.ctx.edgeX = edgeX != null ? edgeX - bx : null; /* butts: the arrow flies to the face (body coordinates) */
@@ -45322,7 +45366,7 @@ const show = (rig, t) => {
   const W = spec.wipe; if (wipe && (!W || still || t < W[0] - .03 || t > W[1] + .08)) { rig.body.setAttribute('src', Q.heroFrameUrl(S().look, null, pos)); wipe = false; }
   if (i === rig.frame && wipe === rig.wipe) return i;
   const f = drawFrame(spec, ctx, i, wipe); rig.frame = i; rig.wipe = wipe; rig.worker.dataset.frame = i;
-  for (const [el, src] of [[rig.back, f.back], [rig.front, f.front]]) { const x = el.getContext('2d'); x.clearRect(0, 0, RW, RH); x.drawImage(src, 0, 0); }
+  for (const [el, src] of [[rig.back, f.back], [rig.front, f.front]]) { const x = el.getContext('2d'); x.clearRect(0, 0, RW * FK, RH * FK); x.drawImage(src, 0, 0); }
   return i;
 };
 /* effects at the contact point: chips, sparks, sawdust, ripples; the target gives a little */
@@ -46126,14 +46170,16 @@ const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hero at twice the detail (js/pixel_hero_fine.js; owner, 29 Nov 2026: the hero at the creatures' pixel size), so a
    hero three times the room's scale is drawn in pixels half that size: front, standing side-on, and the four-step walk */
-const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr)) || null;
-const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {});
+let FD = 1; /* FINE prototype: the detail the hero layer is drawn at (its page px per fine px; 1 while off) */
+const fine = (look, view, f, expr) => (Q.heroFineUrl && Q.heroFineUrl(look, view, f, expr, FD)) || null;
+const art = () => { const look = Q.S && Q.S.look, key = JSON.stringify(look || {}) + '|' + JSON.stringify((Q.S && Q.S.equip) || {}) + '|' + FD;
   if (urls.key !== key) urls = { key, front: fine(look, 'front'), side: fine(look, 'side'), walk: [0, 1, 2, 3].map(i => fine(look, 'walk', i)) }; return urls; };
 Q.HEARTH_HERO_FINE = 2; /* the fine drawing has twice the small hero's pixels each way */
 const frame = () => { const H = document.querySelector('.home-scene .hearth'), place = Q.hearthPlaceNow && Q.hearthPlaceNow();
   if (!H || !place || document.hidden) { if (layer && !layer.isConnected) layer = null; on = false; return false; }
   const still = !active(); /* under Reduce effects the hero stands by the fire, drawn once, and the clock lets go */
   if (!layer || !layer.isConnected) { layer = H.querySelector('img.hearth-hero'); if (!layer) { layer = document.createElement('img'); layer.className = 'hearth-hero'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.draggable = false; H.appendChild(layer); t0 = performance.now() / 1000; } }
+  { const fd = (Q.pixelArt && Q.pixelArt.fineK) ? Q.pixelArt.fineK(Math.max(1, Math.round(Q.HEARTH_ROOM.heroK * place.k / Q.HEARTH_HERO_FINE))) : 1; if (fd !== FD) FD = fd; }
   const K = Q.HEARTH_ROOM, k = place.k, p = still ? { ...STOPS.home, walking: false, frame: 0, stop: 'home' } : poseAt(seed, performance.now() / 1000 - t0), A = art();
   const life = still ? { expr: null, rise: 0 } : lifeAt(seed, performance.now() / 1000 - t0, p), look = Q.S && Q.S.look;
   const src = p.walking ? A.walk[p.frame] : life.expr ? fine(look, p.face === 'front' ? 'front' : 'side', 0, life.expr) : p.face === 'front' ? A.front : (A.side || A.front); if (src && layer.getAttribute('src') !== src) layer.src = src;
@@ -47957,7 +48003,7 @@ const syncGivers = L => { const key = giversOf(L.img.dataset.town).map(f => f.id
 const fit = L => { const { img, cv } = L; if (!img.isConnected) return; const cs = getComputedStyle(img);
   Object.assign(cv.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition, borderRadius: cs.borderRadius }); };
 const attach = img => { if (img.dataset.walkers || img.classList.contains('scene-old') || !img.dataset.town) return;
-  const go = () => { if (!img.isConnected || img.dataset.walkers) return; const W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return;
+  const go = () => { if (!img.isConnected || img.dataset.walkers) return; const [W, H] = natOf(img); if (!W || !H) return;
     img.dataset.walkers = '1'; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true');
     img.after(cv); const L = { img, cv, x: cv.getContext('2d'), walkers: makeWalkers(img.dataset.town, W), givers: [], W, key: '' };
     if (window.ResizeObserver) { L.ro = new ResizeObserver(() => { fit(L); placeTags(L); }); L.ro.observe(img); } fit(L); syncGivers(L); layers.add(L); tick.start(); };
@@ -47968,7 +48014,7 @@ Q.townWalkersLive = () => [...layers].filter(L => L.cv.isConnected).map(L => ({ 
 
 /* the opening (js/intro.js) walks its own cast over its own picture of the town: the same figures and the same clock,
    told where to go (goal, face, hold, leave, carry, pose, hidden). Never on the Home or Village scenes. */
-Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected) return null; const W = o.W || img.naturalWidth || (A && A.SCENE_W) || 640, H = o.H || img.naturalHeight || (A && A.SCENE_H) || 360;
+Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected) return null; const W = o.W || natOf(img)[0] || (A && A.SCENE_W) || 640, H = o.H || natOf(img)[1] || (A && A.SCENE_H) || 360;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true'); img.dataset.walkers = '1'; img.after(cv);
   const L = { img, cv, x: cv.getContext('2d'), walkers: o.walkers || makeWalkers(o.town || 'willowbrook', W, o.count), givers: [], W, key: '', own: true, giverKey: 'own' };
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); tick.start();
@@ -48009,11 +48055,13 @@ const sky = new Map();
 const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) return sky.get(k); let c = '';
   try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(img, Math.floor(img.naturalWidth / 2), 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { /* a tainted image keeps the panel colour */ }
   sky.set(k, c); return c; };
+/* FINE prototype: a town scene drawn at k times the detail keeps its 640 x 360 coordinates */
+function natOf(img) { const w = img.naturalWidth, h = img.naturalHeight, S = (A && A.SCENE_W) || 640, f = w > S && img.dataset && img.dataset.town ? Math.round(w / S) : 1; return [w / f, h / f]; }
 const fitHome = () => { const img = document.querySelector('.home-scene img.scene'); if (!img || !img.naturalWidth) return; const box = img.parentElement;
   img.removeAttribute('style'); box.style.height = ''; box.style.removeProperty('background-color');
   const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
   /* a top-down town (28 Nov 2026) has no sky to fill with, so it takes the smallest whole scale that covers the card */
-  const meta = A && A.sceneMeta && A.sceneMeta[img.dataset.town], W = img.naturalWidth, H = img.naturalHeight, k = Math.max(1, Math.ceil(bw / W), meta && meta.topdown ? Math.ceil(bh / H) : 1), w = W * k, h = H * k;
+  const meta = A && A.sceneMeta && A.sceneMeta[img.dataset.town], [W, H] = natOf(img), k = Math.max(1, Math.ceil(bw / W), meta && meta.topdown ? Math.ceil(bh / H) : 1), w = W * k, h = H * k;
   box.style.height = bh + 'px'; const c = skyOf(img); if (c) box.style.setProperty('background-color', c, 'important');
   /* with priority: the page's stylesheets size this picture with !important (height:100%), which squashed it */
   for (const [k2, v] of Object.entries({ position: 'absolute', 'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto', width: w + 'px', height: h + 'px', left: Math.round((bw - w) / 2) + 'px', top: (h <= bh ? bh - h : Math.round((bh - h) * .6)) + 'px', 'object-fit': 'fill' })) img.style.setProperty(k2, v, 'important');
@@ -48405,7 +48453,8 @@ const room = async (town, light, weather, season, petId, keep = [], letters = 0,
   /* the window onto the town: the scene's own pixels, in the hour's light and weather */
   const W = SPOTS.window, scene = await load(Q.sceneUrl(town));
   box(W.x - 4, W.y - 4, W.w + 8, W.h + 8, woodDk);
-  if (scene) x.drawImage(scene, WINDOW_VIEW[0], WINDOW_VIEW[1], W.w, W.h, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
+  const sk = scene && scene.naturalWidth ? scene.naturalWidth / (A.SCENE_W || 640) : 1; /* FINE prototype: the town may be drawn at 2x */
+  if (scene) x.drawImage(scene, WINDOW_VIEW[0] * sk, WINDOW_VIEW[1] * sk, W.w * sk, W.h * sk, W.x, W.y, W.w, W.h); else f('#2a3a4a', W.x, W.y, W.w, W.h);
   if (light) { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${light.tint.join(',')})`; x.fillRect(W.x, W.y, W.w, W.h); x.restore(); }
   if (weather === 'rain') for (let i = 0; i < 26; i++) f('rgba(210,224,244,.6)', W.x + (i * 29) % W.w, W.y + (i * 17) % (W.h - 3), 1, 3);
   if (weather === 'snow' || season === 'winter') { for (let i = 0; i < 22; i++) f('rgba(255,255,255,.85)', W.x + (i * 23) % W.w, W.y + (i * 31) % W.h, 1, 1); f('#c8d4e8', W.x, W.y + W.h - 3, W.w, 3); }
@@ -54457,6 +54506,10 @@ const loadSrc = url => { let s = srcs.get(url); if (s) return s; s = { url, read
   const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); Object.assign(s, fromCanvas(c)); s.wait.splice(0).forEach(f => f()); } catch (e) { s.failed = true; } };
   im.src = url; return s; };
 /* the stage's creature drawing: a boss's 64 x 64 side view where it has one, else the 32 x 32 one */
+/* FINE prototype: a creature's stage drawing at k times the detail (its side builder through atScale), or null */
+const fineFoeUrl = (id, k) => { const c = String(id).replace(/^wild_/, ''), big = A.BIG_VIEWS && A.BIG_VIEWS.side && A.BIG_VIEWS.side[c], sm = A.VIEWS && A.VIEWS.side && A.VIEWS.side[c];
+  if (!A.fineUrl) return null; const t0 = performance.now(), u = big ? A.fineUrl('creaturebig:side:' + c, k, big) : sm ? A.fineUrl('creature:side:' + c, k, sm) : null;
+  if (u) (A.fineLog || (A.fineLog = [])).push({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big ? 64 : 32 }); return u; };
 const foeUrl = id => { const k = String(id).replace(/^wild_/, ''); return (A.creatureBigViewUrl && A.creatureBigViewUrl(k, 'side')) || (A.creatureBigUrl && A.creatureBigUrl(k)) || A.creatureViewUrl(k, 'side') || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : ''); };
 
 /* ---------- the puppet: re-sample a drawing through a smooth warp, pixel for pixel ---------- */
@@ -54541,8 +54594,10 @@ const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
 const spellCol = () => { const el = (Q.fight && Q.fight.lastEl) || D.SPELL_EL[S().spell] || 'storm'; return SPELL_COL[el] || '#c3ace7'; };
 const lookKey = () => JSON.stringify(S().look || {}) + '|' + JSON.stringify(S().equip || {});
-const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink);
-const HERO_DETAIL = 2;
+/* FINE prototype (A.FINE): the hero's composite is drawn at the stage's own scale (one art px = one page px), so its
+   detail follows the arena's k; off, it stays at twice the 24 x 32 hero (the 48 x 64 fine hero) as before */
+let HERO_DETAIL = 2;
+const bodyUrl = P => Q.heroBattleUrl(S().look, P.step, P.blink, HERO_DETAIL / 2);
 
 const comps = new Map(); let scratch = null;
 const composite = (P, W) => {
@@ -54550,7 +54605,7 @@ const composite = (P, W) => {
   const q = (v, s) => Math.round(v / s);
   const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
-  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = A.detailSpr, ramp = A.ramp, look = lookFor(S().look);
+  const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = HERO_DETAIL === 2 ? A.detailSpr : (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = A.ramp, look = lookFor(S().look);
   const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
   if (W.move === 'bow') {
@@ -54581,7 +54636,7 @@ const composite = (P, W) => {
   x.imageSmoothingEnabled = false;
   x.clearRect(0, 0, scratch.width, scratch.height);
   x.drawImage(A.toCanvas(g.back.spr.big), 0, 0);
-  x.drawImage(body, OX * HERO_DETAIL - 8, (OY + dy) * HERO_DETAIL, 64, 64 - dy * HERO_DETAIL);
+  const hs = HERO_DETAIL / 2; x.drawImage(body, OX * HERO_DETAIL - 8 * hs, (OY + dy) * HERO_DETAIL, 64 * hs, (64 - dy * 2) * hs);
   x.drawImage(A.toCanvas(g.front.spr.big), 0, 0);
   c = fromCanvas(scratch); c.bb = { x0: (OX + BODY_BACK) * HERO_DETAIL, y0: OY * HERO_DETAIL, x1: (OX + BODY_FRONT) * HERO_DETAIL, y1: (OY + 32) * HERO_DETAIL - 1 }; c.key = key;
   if (comps.size > 240) comps.delete(comps.keys().next().value); comps.set(key, c); return c;
@@ -54652,7 +54707,8 @@ Q.poseBattle = () => true;
 
 const setupOut = (f, cw, ch, ox, oy, mirror) => { const cv = f.el.querySelector('canvas.cm-px'); if (!cv) return; if (cv.width !== cw) cv.width = cw; if (cv.height !== ch) cv.height = ch;
   const x = cv.getContext('2d'); f.out = { cv, x, cw, ch, ox, oy, mirror, img: x.createImageData(cw, ch) }; f.out.u32 = new Uint32Array(f.out.img.data.buffer); f.key = ''; };
-const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena); f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
+const bindHero = (el, arena) => { const f = F.hero; f.el = el; f.arena = arena; f.k = kOf(arena);
+  { const hd = A.FINE ? f.k : 2; if (hd !== HERO_DETAIL) { HERO_DETAIL = hd; comps.clear(); scratch = null; } } f.W = weaponInfo(); f.move = f.W.move; f.lunge = Math.max(2, T.gap.melee - 4);
   el.closest('.avatar') && el.closest('.avatar').classList.add('cm-on');
   setVars(el, { k: f.k, w: 24, h: 32, l: -OX, b: -(RH - OY - 32), cw: RW, ch: RH, sw: 15, sl: BODY_BACK - 1 });
   setupOut(f, RW * HERO_DETAIL, RH * HERO_DETAIL, 0, 0, false); f.ready = true; M.relayout = true; };
@@ -54677,7 +54733,10 @@ const sizeFoe = f => {
   const rear = HH + 4, front = Math.ceil(W * .45) + 6, top = Math.ceil(HH * .7) + 4, cw = rear + W + front, ch = top + HH + 2, ox = rear - x0, oy = top - y0;
   /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
   setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });
-  setupOut(f, cw, ch, ox, oy, true);
+  setupOut(f, cw, ch, ox, oy, true); f.F = 0; f.fsrc = null;
+  /* FINE prototype: the same drawing at the creature's own stage scale, warped at that detail, shown 1:1 */
+  const fu = A.FINE && f.s > 1 ? fineFoeUrl(f.id, f.s) : null;
+  if (fu) { const fs = loadSrc(fu), go = () => { if (F.foe !== f || !f.el || !fs.ready || !f.src || fs.w !== f.src.w * f.s) return; /* only when it is the same drawing */ f.fsrc = fs; f.F = f.s; setupOut(f, cw * f.s, ch * f.s, ox * f.s, oy * f.s, true); M.dirty = true; wake(); }; if (fs.ready) go(); else fs.wait.push(go); }
   f.reach = null; f.from = Math.round(150 / f.s);
   /* fliers keep to the air at about chest height (big ones lower), spirits drift a hand above the ground */
   const ppm = 31 * k / 1.83, hm = f.arch === 'flier' ? clamp(1.25 - .45 * f.size.h, .1, 1) : f.arch === 'spirit' ? .25 : 0; f.hover = hm * ppm / f.s;
@@ -54721,7 +54780,13 @@ const drawHero = (f, P) => { const comp = composite(P, f.W); if (!comp || !f.out
 const drawFoe = (f, P) => { if (!f.src || !f.out) return;
   const key = ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing', 'kneel'].map(n => kq(P, n, .5)).join(',') + '|' + kq(P, 'sx', .02) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'arm', 2) + ',' + kq(P, 'rot', 2) + ',' + (P.piv || 0) + ',' + (P.flip > .5 ? 1 : 0) + ',' + kq(P, 'alpha', .05) + ',' + kq(P, 'flash', .12) + ',' + kq(P, 'tint', .05) + ',' + kq(P, 'dissolve', .015) + ',' + kq(P, 'scatter', .015) + (f.sil ? 's' : '');
   if (key === f.key) return; f.key = key; M.stats.draws++;
-  render(f.src, P, f.out, { sil: f.sil }); f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
+  if (f.F > 1 && f.fsrc) { const Fk = f.F, Q2 = Object.assign({}, P); for (const n of ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing']) if (Q2[n]) Q2[n] *= Fk; render(f.fsrc, Q2, f.out, { sil: f.sil }); }
+  else render(f.src, P, f.out, { sil: f.sil }); f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
+/* FINE prototype: the warp's cost per drawn frame (ms), for the hero and the creature on the stage now (tests, docs) */
+M.bench = (n = 60) => { const out = {}, h = F.hero, f = F.foe;
+  if (h.out && h.last) { const t0 = performance.now(); for (let i = 0; i < n; i++) { h.key = ''; drawHero(h, Object.assign({}, h.last, { lean: (i % 5) * .5 })); } out.hero = +((performance.now() - t0) / n).toFixed(2); out.heroPx = h.out.cw * h.out.ch; }
+  if (f.out && f.src) { const P = Object.assign({}, CM.ZERO); const t0 = performance.now(); for (let i = 0; i < n; i++) { f.key = ''; drawFoe(f, Object.assign({}, P, { lean: (i % 5) * .5, hx: (i % 3) * .5 })); } out.foe = +((performance.now() - t0) / n).toFixed(2); out.foePx = f.out.cw * f.out.ch; out.F = f.F || 1; }
+  return out; };
 /* root movement and the contact shadow: continuous, sub-pixel, transform only */
 const place = (f, P, k) => { const root = f.el.querySelector('.cm-root'), sh = f.el.querySelector('.cm-shadow'); if (!root) return;
   const dir = f.role === 'hero' ? 1 : -1, x = (P.x || 0) * k * dir, y = (P.y || 0) * k;
@@ -55095,7 +55160,7 @@ const rove = list => { let first = true; for (const b of list) { const on = b.st
 document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('.lw-poke[data-group]'); if (!b || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
   const list = [...b.parentElement.querySelectorAll(`.lw-poke[data-group="${b.dataset.group}"]`)].filter(x => x.style.display !== 'none'); const i = list.indexOf(b); if (i < 0) return;
   const n = list[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; e.preventDefault(); for (const x of list) x.tabIndex = x === n ? 0 : -1; n.focus({ preventScroll: true }); });
-const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const W = img.naturalWidth, H2 = img.naturalHeight; if (!W || !H2) return;
+const attachTown = img => { if (towns.has(img) || !img.dataset.town || img.classList.contains('scene-old')) return; const f0 = img.naturalWidth > 640 ? Math.round(img.naturalWidth / 640) : 1, W = img.naturalWidth / f0, H2 = img.naturalHeight / f0; if (!W || !H2) return; /* FINE prototype: scene coordinates stay 640 x 360 */
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H2; cv.className = 'lw-poke-layer'; cv.setAttribute('aria-hidden', 'true'); img.after(cv);
   const town = img.dataset.town, kind = bellKind(town), label = (P.BELLS[kind] || P.BELLS.church).label;
   const TL = { img, cv, x: cv.getContext('2d'), W, H: H2, town, kind, bellAt: -1e9, bellStill: false, feathers: [], walkers: new Map(), animals: new Map(), key: '' };
