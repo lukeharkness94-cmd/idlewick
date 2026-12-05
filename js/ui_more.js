@@ -13,7 +13,7 @@ D.SKILL_GUIDE = {
   cooking: ['Cook food.', ['Food heals in combat', 'Higher level: fewer burns'], ['hitpoints']],
   smithing: ['Smelt bars, forge gear.', ['Melee weapons and armour', 'Arrows and tools'], ['attack', 'defence']],
   crafting: ['Leather, bows, staves, jewellery.', ['Ranged and Magic gear', 'Rings and amulets'], ['ranged', 'magic']],
-  magic: ['Spells with a staff. Alchemy for coins.', ['Elements hit weaknesses', 'Uses Arcane runes'], []],
+  magic: ['A spell beside any weapon. Alchemy for coins.', ['Elements hit weaknesses', 'Uses Arcane runes'], []],
   melee: ['Swords, daggers, hammers.', ['Levels as you fight with them', 'Unlocks melee weapons'], []],
   defence: ['Enemies miss more. Unlocks armour.', ['Grows with every blow you block', 'and every fight you come through'], []],
   ranged: ['Bows and arrows.', ['Levels as you fight with a bow', 'Uses arrows'], []],

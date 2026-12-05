@@ -167,7 +167,7 @@ D.DEPTH_CFG = CFG;
 const st = (l, name, kind, text, arg, sys) => ({ lvl: l, name, kind, text, arg: arg === undefined ? null : arg, sys: sys || null });
 /* stage 2 (js/depth_gather.js): a step may also open a skill's own system (sys: { id, line, card }) beside its layer */
 const SYS = (id, line, card) => ({ id, line, card: !!card });
-const RARE_TEXT = '1 in 2,000 at every spot';
+const RARE_TEXT = '0.05% chance at every spot';
 D.DEPTH = {
   fishing: [
     st(10, 'More bait choices', 'signature', 'Cut bait, flies and fish-oil bait become usable. Each fish prefers one bait. With its favourite: chance of a double catch +10% and chance of finding a rare ×1.5; any other bait +3%. One bait a catch; you learn a fish’s taste after your first catch with a bait.', { id: 'bait', line: 'each fish prefers one bait' }),
@@ -910,7 +910,7 @@ const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !
 const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
 const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid = rareOfKey[key], z = Z(), bits = [], maker = key.startsWith('recipe:');
   if (rid) { const f = z.found[rid]; bits.push(f ? `<span class="dp-chip dp-rare got" data-dpk="rare" data-tip="text:${esc(nm(rid))}, found ${esc(dateTxt(f.t))}${z.donated[rid] ? ' · in the museum' : ''}">${itemPic(rid)}${z.donated[rid] ? ico('museum') : ''}</span>`
-    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about 1 in 2,000.">${itemPic(rid, true)}<b>Rare</b></span>`); }
+    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about 0.05% a try.">${itemPic(rid, true)}<b>Rare</b></span>`); }
   const [gw1, gw2] = gradeWords(sk);
   if (b && b.kg) bits.push(`<span class="dp-chip dp-kg" data-dpk="size" data-tip="text:${esc(`Your heaviest ${nm(SPOT[key].item).toLowerCase()}: ${kgTxt(b.kg)}`)}">${condImg('scale')}<b>Best ${esc(kgTxt(b.kg))}</b></span>`);
   if (key.startsWith('thieve:') && DQ.skillUnlocked('thieving')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);

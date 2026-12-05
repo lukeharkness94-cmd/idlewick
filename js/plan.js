@@ -337,8 +337,12 @@ Object.assign(EVENTS,{
 });
 DQ.awayEventDefinitions=EVENTS;
 
+/* none in the first 15 minutes of real play (world events' rule, applied to time away too): a hero who has barely
+   started comes back to their work, not to a queue of decisions. S.playtime counts only time with the game open. */
+DQ.AWAY_FIRST = 15 * 60000;
 DQ.makeAwayEvents = (sum, away) => {
-  if (away < 20 * 60000) return;
+  S().inbox = S().inbox || [];
+  if (away < 20 * 60000 || (S().playtime || 0) < DQ.AWAY_FIRST) return;
   const top = Object.entries(sum.items || {}).filter(([id]) => D.ITEMS[id].val > 0).sort((a, b) => D.ITEMS[b[0]].val * b[1] - D.ITEMS[a[0]].val * a[1])[0];
   const ctx = { topItem: top && DQ.sellable(top[0]) && D.ITEMS[top[0]].val * top[1] >= 40 ? top[0] : null, pushed: (S().lastPace === 'push'), died: sum.died };
   S().inbox=S().inbox||[]; S().seen=S().seen||{};

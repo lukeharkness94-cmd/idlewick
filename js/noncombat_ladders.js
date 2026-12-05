@@ -75,15 +75,15 @@
     melee: [
       10,20,[20,'Climb the duelling circuit','Warm up at the yard, then duel for rank. The page shows your chance before you enter.'],
       [40,'Choose Feint or Power Strike','Rank 2 of the circuit teaches Feint. Both act on every 4th attack, so decide which earns the slot.'],
-      60,70,[80,'Look for the champion’s wrap','Every win with a melee weapon is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99],
+      60,70,[80,'Look for the champion’s wrap','Every win with a melee weapon is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99],
     ranged: [
       10,20,[20,'Shoot for rank','Warm up at the range, then loose twelve arrows at the mark. Seven in the gold takes the rank.'],
       30,[40,'Open with Steady Aim','Rank 2 of the match teaches it: your first shot of a fight cannot miss and hits twice as hard.'],
-      60,[80,'Look for the arrow that came back','Every win with a bow is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99],
+      60,[80,'Look for the arrow that came back','Every win with a bow is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99],
     magic: [
       [1,'Ready a spell beside any weapon','Pick one spell you know on the Combat page. It casts by itself for runes, whatever you hold.'],
       10,20,[20,'Sit the examination','Warm up with alchemy or in fights, then work twelve castings in front of the examiners.'],
-      40,60,[80,'Look for the spark that would not go out','Every win with a staff is a 1 in 2,000 chance of a legendary find, yours by 2,500 wins.'],99]
+      40,60,[80,'Look for the spark that would not go out','Every win with a staff is a 0.05% chance of a legendary find, yours by 2,500 wins.'],99]
   };
   D.buildNoncombatLadders = rewards => {
     const ladders = {};

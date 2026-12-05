@@ -55,7 +55,9 @@ const ingredient0=DQ.ingredientDiscovery;
    unlock it): Mine, Catch, Chop, Steal, Harvest, Farm, Smelt / Smith / Cook / Craft / Brew / Enchant, Hunt, Loot, Buy */
 const FIND_VERB={fish:'Catch',wood:'Chop',mine:'Mine',thieve:'Steal',farm:'Harvest',animal:'Farm',hunt:'Hunt',fight:'Loot',shop:'Buy'};
 const MAKE_VERB={smithing:'Smith',cooking:'Cook',crafting:'Craft',herbalism:'Brew',enchanting:'Enchant'};
-DQ.findVerb=id=>{try{const src=DQ.sourceOf(id);if(src){if(src.kind==='recipe'){const r=D.RECIPES[src.id];return r&&r.skill==='smithing'&&(r.id.startsWith('smelt_')||(D.ITEMS[id]||{}).ic==='bar')?'Smelt':(r&&MAKE_VERB[r.skill])||'Make';}return FIND_VERB[src.kind]||'Find';}const s=ingredient0(id);return (s&&s.verb)||'Find';}catch(e){return 'Find';}};
+/* by-products with no recipe or spot of their own: burnt food comes off the cooking fire, coppice poles off the stools */
+const VERB_EXTRA={burnt:'Cook',coppice_pole:'Chop'};
+DQ.findVerb=id=>{try{const src=DQ.sourceOf(id);if(src){if(src.kind==='recipe'){const r=D.RECIPES[src.id];return r&&r.skill==='smithing'&&(r.id.startsWith('smelt_')||(D.ITEMS[id]||{}).ic==='bar')?'Smelt':(r&&MAKE_VERB[r.skill])||'Make';}return FIND_VERB[src.kind]||'Find';}const s=ingredient0(id);return (s&&s.verb)||VERB_EXTRA[id]||'Find';}catch(e){return 'Find';}};
 DQ.ingredientDiscovery=id=>{const src=DQ.sourceOf(id);if(!src)return ingredient0(id);
  if(src.skill&&D.SK[src.skill])return {...src,level:src.lvl||1,label:D.SK[src.skill].name+' '+(src.lvl||1)};
  if(src.kind==='shop')return {...src,label:'Shop · '+(DQ.townUnlocked(src.town)?D.TOWN[src.town].name:'reach a later town')};

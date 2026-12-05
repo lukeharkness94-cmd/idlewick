@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
       return out; });
     assert.ok(r.count && r.n >= 20, 'every legend has a row: ' + r.n);
     assert.equal(r.freshNamed, 0, 'none is named before it is found'); assert.ok(r.freshLv, 'a closed one shows its level');
-    assert.match(r.fish, /\?\?\?/); assert.match(r.fish, /1 in 2,000 per try · certain by 2,500/); assert.match(r.fish, /1,240/);
+    assert.match(r.fish, /\?\?\?/); assert.match(r.fish, /0\.05% chance per try · certain by 2,500/); assert.match(r.fish, /1,240/);
     assert.ok(r.mine.includes(r.mineName) && /Found/.test(r.mine), 'a found legend is named: ' + r.mine);
     assert.equal(r.n2, 2, 'a forecast counts nothing');
     assert.match(r.wb, /Fishing’s legendary find: 2 more tries while you were away, 1,240 of 2,500/); assert.match(r.wb, /A legendary find while you were away: A wrap/);

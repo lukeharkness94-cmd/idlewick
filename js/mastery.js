@@ -44,8 +44,11 @@ DQ.mastVerb = (kind, id) => { if (kind === 'recipe') { const r = D.RECIPES[id]; 
 /* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Uses shown" is left to the
    tooltip (DQ.mastTip, full) */
 DQ.mastNext = (kind, id, full) => { const m = DQ.mastInfo(kind, id), discovery = DQ.studyDiscovery?.(kind, id), v = DQ.mastVerb(kind, id);
-  if (discovery) return `${v} ${DQ.fmt(discovery.left)} more · a recipe`;
-  return m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Uses shown · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% chance of a double` : ''}`; };
+  const entry = m.next ? `${v} ${DQ.fmt(m.next - m.n)} more · ${full ? DQ.entryPerk(kind, m.stars + 1) : DQ.entryPerk(kind, m.stars + 1).replace(/^Uses shown · /, '')}` : `Complete · ${m.speed}% faster${m.extra ? ` · ${m.extra}% chance of a double` : ''}`;
+  /* the line says whatever comes first, matching the bar (which fills to the next entry); a recipe further off waits in
+     the tooltip */
+  if (discovery && (!m.next || discovery.left <= m.next - m.n)) return `${v} ${DQ.fmt(discovery.left)} more · a recipe`;
+  return discovery && full ? `${entry} · a recipe after ${DQ.fmt(discovery.left)}` : entry; };
 DQ.mastTip = (kind, id) => { const m = DQ.mastInfo(kind, id); return `Field guide ${m.next ? `${m.stars}/${STEPS.length}` : 'complete'} · ${DQ.mastNext(kind, id, true).replace(/^Complete · /, '')}`; };
 DQ.mastBadge = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id); return DQ.studyBar(m.pct, !m.next); };
 DQ.mastLine = (kind, id) => { if (kind === 'fight' || kind === 'alch') return ''; const m = DQ.mastInfo(kind, id);

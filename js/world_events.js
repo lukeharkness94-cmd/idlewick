@@ -126,7 +126,7 @@ DQ.worldFire = (id, o = {}) => { if (!DQ.S || DQ.forecasting || (DQ.sim && DQ.si
   if (!(DQ.sim && DQ.sim.on) && show) { DQ.sfx && DQ.sfx('perk'); W.open = e.id; DQ.worldShow(e.id); }
   DQ.save && !o.away && DQ.save(); DQ.emit('world'); return true; };
 /* time away: called after each report catch-up (and for hidden-tab time); the same 30-60 minute spacing as play */
-DQ.worldAway = ms => { if (!DQ.S || DQ.forecasting || !(ms > 0)) return 0; W.away += Math.min(ms, DQ.OFFLINE_CAP || 24 * 3600e3); if (!W.awayNext) W.awayNext = span(); let made = 0;
+DQ.worldAway = ms => { if (!DQ.S || DQ.forecasting || !(ms > 0) || (S().playtime || 0) < FIRST) return 0; /* none in the first 15 minutes of real play, away or not */ W.away += Math.min(ms, DQ.OFFLINE_CAP || 24 * 3600e3); if (!W.awayNext) W.awayNext = span(); let made = 0;
   for (let guard = 0; W.away >= W.awayNext && guard < 200; guard++) { W.awayNext += span(); if (waiting().length < CAP && DQ.worldFire(null, { away: true })) made++; }
   return made; };
 { const mk0 = DQ.makeAwayEvents; if (mk0) DQ.makeAwayEvents = (sum, away) => { const r = mk0(sum, away); if (!DQ.forecasting) { DQ.worldAway(away); last = Date.now(); } return r; }; }

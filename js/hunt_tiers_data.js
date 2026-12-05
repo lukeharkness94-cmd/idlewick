@@ -127,7 +127,7 @@ recipe({ id: 'craft_starwoven_net', name: 'Starwoven net', skill: 'crafting', ta
 recipe({ id: 'smith_mithril_halter', name: 'Mithril halter', skill: 'smithing', tab: 'Tools', lvl: 60, xp: 320, t: 3600, in: { bar_mithril: 3, deer_hide: 3, antler: 2 }, out: { mithril_halter: 1 }, ev: 'smith' });
 /* the generic hunting drop of the old grounds stays an item (old saves hold it) but nothing drops it now; it keeps its
    roast (owner, 29 Nov 2026: every item has a use) */
-if (D.ITEMS.raw_game) D.ITEMS.raw_game.sub = 'Old hunting meat. Nothing drops it any more; roast it over a fire for a meal.';
+if (D.ITEMS.raw_game) { D.ITEMS.raw_game.sub = 'Old hunting meat. Nothing drops it any more; roast it over a fire for a meal.'; D.ITEMS.raw_game.retired = true; }
 if (D.UNL) { const u = (sk, l, n) => { (D.UNL[sk] = D.UNL[sk] || {})[l] = [...(D.UNL[sk][l] || []), n]; };
   for (const l of D.HUNT_LURES) u('cooking', l.lvl, l.name);
   u('cooking', 4, 'Seed cake'); u('cooking', 18, 'Scent bait'); u('cooking', 38, 'Honey bait'); u('cooking', 58, 'Smoked bait'); u('cooking', 78, 'Moonlit bait');

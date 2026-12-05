@@ -5,6 +5,8 @@ const DQ = window.DQ;
 DQ.$ = (s, r = document) => r.querySelector(s);
 DQ.$$ = (s, r = document) => [...r.querySelectorAll(s)];
 DQ.fmt = n => Math.floor(n).toLocaleString('en-US');
+/* a chance as players read it (Words rule: never odds like "1 in 2,000"): 0.05%, 0.11%, 2.5%, 25% */
+DQ.chancePct = p => p >= 1 ? '100%' : `${+(Math.max(0, p) * 100).toPrecision(p >= .1 ? 3 : 2)}%`;
 DQ.fmtK = n => {
   n = Math.floor(n);
   const notation = DQ.S?.settings?.numberNotation;

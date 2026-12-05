@@ -5,13 +5,13 @@
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S;
 D.TRICKS = {
-  biscuit: { key: 'fetch', name: 'Fetch', text: '1 in 40 gathers: +1 resource' },
+  biscuit: { key: 'fetch', name: 'Fetch', text: '2.5% chance of +1 resource a gather' },
   toast: { key: 'riser', name: 'Early riser', text: 'crops grow 10% faster' },
-  bubbles: { key: 'school', name: 'School spotter', text: '1 in 12 catches: double' },
+  bubbles: { key: 'school', name: 'School spotter', text: '8.3% chance of a double catch' },
   acorn: { key: 'nuts', name: 'Nut stash', text: "2× bird's nests" },
   nugget: { key: 'seam', name: 'Seam sense', text: '2× mining gems' },
   whiskers: { key: 'paws', name: 'Light fingers', text: 'first failed pickpocket each minute: no damage' },
-  cinder: { key: 'bellows', name: 'Bellows', text: '1 in 10 smelts: +1 bar' },
+  cinder: { key: 'bellows', name: 'Bellows', text: '10% chance of +1 bar a smelt' },
   quill: { key: 'night', name: 'Night study', text: '+10% research speed' },
   pudding: { key: 'taster', name: 'Taster', text: 'first dish never burns · −25% burn chance' },
   gobbo: { key: 'heckle', name: 'Heckle', text: 'enemy skips its 2nd attack each fight' },
@@ -21,7 +21,7 @@ D.TRICKS = {
   bogwisp: { key: 'wisp', name: "Will-o'-wisp", text: 'field guide entries unlock one stage early' },
   wyrmling: { key: 'ember', name: 'Ember breath', text: 'every 6th attack: + fire hit' },
   stormchick: { key: 'tailwind', name: 'Tailwind', text: 'first 10 actions of a task: +25% speed' },
-  hollowling: { key: 'echo', name: 'Echo', text: '1 in 20 actions: free repeat' }
+  hollowling: { key: 'echo', name: 'Echo', text: '5% chance to repeat an action' }
 };
 /* half of the old passive, described in words */
 const pct = v => `${Math.round(v * 1000) / 10}%`;

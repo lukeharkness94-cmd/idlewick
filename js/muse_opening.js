@@ -1,7 +1,14 @@
 /* The first village job chooses an order of preparation, then rejoins the same campaign. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
-const quest = D.QM.first_steps, original = { obj: quest.obj, blurb: quest.blurb, giver: quest.giver };
+const quest = D.QM.first_steps, original = { obj: quest.obj, blurb: quest.blurb, giver: quest.giver, xp: { ...(quest.reward && quest.reward.xp) } };
+/* each route pays XP to the skills it really used and closes in its own giver's words (the older four-step routes
+   used both, so they keep the original reward and line) */
+const ROUTE_PAY = {
+  kitchen: { xp: { fishing: 80, cooking: 80 }, thanks: 'Five hot suppers, and not one of the crew fainted on the job. Next the inn wants its kitchen back. Or keep your coins for armour; Grubnash will not wait politely either way.' },
+  timber: { xp: { woodcutting: 160 }, thanks: 'Good timber, and a stool to sit on while Brannoc fits the winch. The well wants twenty logs all told. Or keep your coins for armour; Grubnash will not wait politely either way.' }
+};
+let originalThanks;
 const legacy = {
   kitchen: { name: 'Help Mabel feed the repair crew', giver: 'Mabel the Cook', project: 'inn', item: 'shrimp', n: 3,
     text: 'Catch five shrimp and cook three for Mabel’s repair crew. Then cut five logs for your own equipment and the village. Your supper contribution goes towards the inn.',
@@ -36,9 +43,15 @@ Q.applyOpeningRoute = () => {
   quest.obj = route ? route.objectives : original.obj;
   quest.blurb = route ? route.text : original.blurb;
   quest.giver = S()?.q.first_steps?.openingRouteVersion >= 2 ? route?.giver || original.giver : original.giver;
+  if (originalThanks === undefined) originalThanks = quest.thanks || '';
+  const pay = route && route.objectives.length < 4 ? ROUTE_PAY[Q.openingRouteId()] : null;
+  if (quest.reward) quest.reward.xp = { ...(pay ? pay.xp : original.xp) };
+  quest.thanks = pay ? pay.thanks : originalThanks;
 };
+/* the route the hero chose (kitchen or timber), or null before the choice */
+Q.openingRouteId = () => { const id = S()?.choices?.openingPriority; return routes[id] ? id : null; };
 Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
-UI.DO.openingchoice = () => Q.modal({ title:'Where can you help first?', body:`<p>Wren has timber to replace. Mabel has hungry people to feed. Both jobs help Willowbrook, and both prepare you for the road.</p><div class="muse-choices">${Object.entries(routes).map(([id,r]) => `<button class="btn muse-choice" data-do="openingpick" data-a="${id}">${Q.folkPortrait(r.giver,48)}<b>${r.name}</b><span>${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<small>Learn basic Cooking · Accept quest</small></button>`).join('')}</div>` });
+UI.DO.openingchoice = () => Q.modal({ title:'Where can you help first?', body:`<p>Wren has timber to replace. Mabel has hungry people to feed. Both jobs help Willowbrook, and both prepare you for the road.</p><div class="muse-choices">${Object.entries(routes).map(([id,r]) => `<button class="btn muse-choice" data-do="openingpick" data-a="${id}">${Q.folkPortrait(r.giver,48)}<b>${r.name}</b><span>${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<small>${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : 'Learn basic Cooking · '}Accept quest</small></button>`).join('')}</div>` });
 const start = Q.startQuest;
 Q.startQuest = id => {
   if (id === 'first_steps' && !S().q[id] && !routes[S().choices?.openingPriority]) {
@@ -84,6 +97,8 @@ UI.DO.makeopeningstool = () => {
   UI.render(false);
   return true;
 };
+/* the quest page's Continue button names this step in words: there is no activity icon for making Wren's stool */
+Q.openingStoolStep = () => stoolReady() ? stoolStep() : null;
 const journeyNext = Q.journeyNext;
 Q.journeyNext = (goal = S().journey || 'boss') => goal === 'boss' && stoolReady() ? stoolStep() : journeyNext(goal);
 const continueQuest = UI.DO.questcontinue;
@@ -92,7 +107,7 @@ UI.DO.questcontinue = id => {
   const next = stoolStep();
   if (next.action === 'journeytask') return UI.DO.journeytask(next.a, next.b);
   return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Wren could use a seat while he works on the well.</p>',
-    actions: [{ label: 'Make stool with 5 logs', primary: true, fn: UI.DO.makeopeningstool }] });
+    actions: [{ label: 'Make stool with 5 logs', primary: true, fn: UI.DO.makeopeningstool }, { label: 'Close' }] });
 };
 const claim = Q.claimQuest;
 Q.claimQuest = (id, ...args) => {
