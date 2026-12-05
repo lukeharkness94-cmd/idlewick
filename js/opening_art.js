@@ -76,7 +76,9 @@ A.openingBelfry = (state = 'bell', i = 2, sky = 'noon', k = 1) => { const K = FK
   x.drawImage(s.canvas(), 0, 0); return note('opening-belfry', state + i, KK, t0, c); })); };
 A.OPENING_BELL_ANGLES = ANGLES;
 /* a pigeon on the belfry roof (11 x 8, facing left): sitting, then wings up and down as it flaps off at the first stroke */
-A.openingPigeon = (frame = 'sit', k = 1) => { const K = FK(k); return memo('pigeon:' + frame + '@' + K, () => at(K, () => { const { Spr } = TP(), s = new Spr(11, 9), body = s.mat('#8a8c9a'), wing = s.mat('#5e6070'), neck = s.mat('#5a8a7a', { warm: '#c8a0e0' }), beak = s.mat('#d8c8b0'), foot = s.mat('#d8707a');
+/* polished (owner, 5 Dec 2026: direction A, docs/creature-polish.md batch 4): drawn by js/pixel_polish_4.js
+   A.PEOPLE.pigeon on the same 11 x 9 town painter when that file is loaded */
+A.openingPigeon = (frame = 'sit', k = 1) => { const K = FK(k); return memo('pigeon:' + frame + '@' + K, () => at(K, () => { const { Spr, fixed } = TP(); if (A.PEOPLE && A.PEOPLE.pigeon) return A.PEOPLE.pigeon(new Spr(11, 9), frame, fixed).canvas(); const s = new Spr(11, 9), body = s.mat('#8a8c9a'), wing = s.mat('#5e6070'), neck = s.mat('#5a8a7a', { warm: '#c8a0e0' }), beak = s.mat('#d8c8b0'), foot = s.mat('#d8707a');
   s.ell(6, 5.5, 3.6, 2.4, body); s.ell(2.6, 3.4, 1.7, 1.6, body); s.dot(2, 4, neck, 3); s.dot(3, 5, neck, 2); s.dot(0, 3, beak, 3); s.dot(2, 2, s.mat('#e86a2a'), 4);
   s.rect(9, 5, 2, 1, wing, { flat: 1 });
   if (frame === 'up') { s.poly([[5, 4], [8, 0], [10, 0], [8, 4]], wing); s.poly([[4, 4], [4, 1], [6, 1], [6, 4]], wing, { flat: 1 }); }
