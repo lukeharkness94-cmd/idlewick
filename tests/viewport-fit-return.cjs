@@ -22,7 +22,7 @@ const path = require('node:path');
         assert.deepEqual(cut, [], 'Home: no panel cut by the bottom of the window');
         if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'home-1440x900.png') });
       }
-      const n = await p.evaluate(() => { const Q = DQ; for (let i = 0; i < 12; i++) Q.closeModal(); Q.paused = true;
+      const n = await p.evaluate(() => { const Q = DQ; for (let i = 0; i < 12; i++) Q.closeModal(); Q.paused = true; Q.S.playtime = 20 * 60000; /* 5 Dec 2026: time away rolls nothing before 15 minutes of real play */
         Q.startAct('fish', 'shrimp', { quiet: true }); const sum = Q.simulate(6 * 3600e3, 6 * 3600e3, { report: true });
         Q.S.inbox = Q.S.inbox || []; for (let i = 0; i < 12 && Q.S.inbox.length < 3; i++) Q.makeAwayEvents(sum, 6 * 3600e3);
         Q.emit('welcome', sum, 6 * 3600e3); return Q.S.inbox.length; });
