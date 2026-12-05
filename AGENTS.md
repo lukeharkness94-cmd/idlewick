@@ -808,7 +808,7 @@ dated line to the history file.
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
   towers (`D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
-- **World events** (`js/world_events.js`): none in the first 15 minutes, 30–60 minutes apart. While someone is playing an
+- **World events** (`js/world_events.js`): none in the first 15 minutes of real play (`S.playtime`), live or for time away, 30–60 minutes apart; away encounters (plan.js) wait for the same 15 minutes. While someone is playing an
   event opens full-screen with work running behind it; Decide later or Escape keeps it. Events due while idle (5 min) or
   hidden, and events rolled for time away, wait in `S.inbox` (Home lists them as cards, five then "N more on Activity";
   Activity and Welcome Back count them; owner, 29 Nov), never expire, a chosen one leads on ("Next decision · N left",
