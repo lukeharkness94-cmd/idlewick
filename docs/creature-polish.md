@@ -113,32 +113,32 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `chicken` | Chicken | birds | pixel_creatures.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `chicken` | Chicken | birds | pixel_polish_2.js `chickenF` (A.POLISH.own) | pixel_polish_2.js `chickenS` (A.POLISH.own) | polished | 2 |
 | `boar` | Wild boar | big game | pixel_polish_1.js `pigFront` (A.POLISH.own) | pixel_polish_1.js `pigSide` (A.POLISH.own) | polished | 1 |
-| `rabbit` | Rabbit | small game | pixel_roster.js spec (hare); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `rabbit` | Rabbit | small game | pixel_polish_2.js `lagF` (A.POLISH.own) | pixel_polish_2.js `lagS` (A.POLISH.own) | polished | 2 |
 | `pheasant` | Pheasant | birds | pixel_polish_0.js `pheasant` front (A.POLISH.own) | pixel_polish_0.js `pheasant` side (A.POLISH.own) | polished (exemplar) | 0 |
 | `sheep` | Wild sheep | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
 | `red_deer` | Red deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 | `seal` | Grey seal | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) | pixel_polish_1.js `sealSide` (A.POLISH.own) | polished | 1 |
 | `mountain_goat` | Mountain goat | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
 | `woolly_yak` | Wild yak | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `rock_dove` | Wood pigeon | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `mallard` | Mallard | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `brown_hare` | Brown hare | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `greylag_goose` | Greylag goose | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `red_grouse` | Red grouse | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `rock_dove` | Wood pigeon | birds | pixel_polish_2.js `pigeonF` (A.POLISH.own) | pixel_polish_2.js `pigeonS` (A.POLISH.own) | polished | 2 |
+| `mallard` | Mallard | birds | pixel_polish_2.js `mallardF` (A.POLISH.own) | pixel_polish_2.js `mallardS` (A.POLISH.own) | polished | 2 |
+| `brown_hare` | Brown hare | small game | pixel_polish_2.js `lagF` (A.POLISH.own) | pixel_polish_2.js `lagS` (A.POLISH.own) | polished | 2 |
+| `greylag_goose` | Greylag goose | birds | pixel_polish_2.js `gooseF` (A.POLISH.own) | pixel_polish_2.js `gooseS` (A.POLISH.own) | polished | 2 |
+| `red_grouse` | Red grouse | birds | pixel_polish_2.js `grouseF` (A.POLISH.own) | pixel_polish_2.js `grouseS` (A.POLISH.own) | polished | 2 |
 | `roe_deer` | Roe deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
-| `red_fox` | Red fox | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `capercaillie` | Capercaillie | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `red_fox` | Red fox | small game | pixel_polish_2.js `foxF` (A.POLISH.own) | pixel_polish_2.js `foxS` (A.POLISH.own) | polished | 2 |
+| `capercaillie` | Capercaillie | birds | pixel_polish_2.js `caperF` (A.POLISH.own) | pixel_polish_2.js `caperS` (A.POLISH.own) | polished | 2 |
 | `fallow_deer` | Fallow deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
-| `beaver` | Beaver | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `turkey` | Wild turkey | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `beaver` | Beaver | small game | pixel_polish_2.js `beaverF` (A.POLISH.own) | pixel_polish_2.js `beaverS` (A.POLISH.own) | polished | 2 |
+| `turkey` | Wild turkey | birds | pixel_polish_2.js `turkeyF` (A.POLISH.own) | pixel_polish_2.js `turkeyS` (A.POLISH.own) | polished | 2 |
 | `ibex` | Ibex | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
-| `lynx` | Lynx | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `lynx` | Lynx | small game | pixel_polish_2.js `lynxF` (A.POLISH.own) | pixel_polish_2.js `lynxS` (A.POLISH.own) | polished | 2 |
 | `black_bear` | Black bear | big game | pixel_polish_1.js `bearFront` (A.POLISH.own) | pixel_polish_1.js `bearSide` (A.POLISH.own) | polished | 1 |
 | `reindeer` | Reindeer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
-| `great_bustard` | Great bustard | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `wolverine` | Wolverine | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `great_bustard` | Great bustard | birds | pixel_polish_2.js `bustardF` (A.POLISH.own) | pixel_polish_2.js `bustardS` (A.POLISH.own) | polished | 2 |
+| `wolverine` | Wolverine | small game | pixel_polish_2.js `wolverineF` (A.POLISH.own) | pixel_polish_2.js `wolverineS` (A.POLISH.own) | polished | 2 |
 | `elk` | Elk | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 | `musk_ox` | Musk ox | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
 | `aurochs` | Wild ox | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
@@ -358,22 +358,22 @@ group's front and side at 96 and 128 px.
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
 | `biscuit` | Biscuit | companions | pixel_hunt.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `toast` | Toast | companions | pixel_hunt.js spec (wisp); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `bubbles` | Bubbles | companions | pixel_hunt.js spec (orb); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `toast` | Toast | companions | pixel_polish_2.js `toastF` (A.POLISH.own) | pixel_polish_2.js `toastS` (A.POLISH.own) | polished | 2 |
+| `bubbles` | Bubbles | companions | pixel_polish_2.js `bubblesF` (A.POLISH.own) | pixel_polish_2.js `bubblesS` (A.POLISH.own) | polished | 2 |
 | `acorn` | Acorn | companions | pixel_hunt.js spec (treant); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
 | `nugget` | Nugget | companions | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
 | `whiskers` | Smudge | companions | pixel_hunt.js spec (shadow); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `cinder` | Cinder | companions | pixel_creatures.js spec (wisp); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `cinder` | Cinder | companions | pixel_polish_2.js `cinderF` (A.POLISH.own) | pixel_polish_2.js `cinderS` (A.POLISH.own) | polished | 2 |
 | `quill` | Quill | companions | pixel_hunt.js spec (veil); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
 | `pudding` | Pudding | companions | pixel_hunt.js spec (blob); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
 | `gobbo` | Gobbo | companions | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `tusky` | Bristle | companions | pixel_hunt.js spec (mushroom); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
 | `bill` | Barnacle Bill | companions | pixel_hunt.js spec (floater); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
 | `frostling` | Frostling | companions | pixel_creatures.js spec (stout); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `bogwisp` | Bogwisp | companions | pixel_creatures.js spec (wisp); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `bogwisp` | Bogwisp | companions | pixel_polish_2.js `bogF` (A.POLISH.own) | pixel_polish_2.js `bogS` (A.POLISH.own) | polished | 2 |
 | `wyrmling` | Wyrmling | companions | pixel_creatures.js spec (dragon); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
-| `stormchick` | Stormchick | companions | pixel_creatures.js spec (bird); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `hollowling` | Hollowling | companions | pixel_creatures.js spec (orb); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `stormchick` | Stormchick | companions | pixel_polish_2.js `stormF` (A.POLISH.own) | pixel_polish_2.js `stormS` (A.POLISH.own) | polished | 2 |
+| `hollowling` | Hollowling | companions | pixel_polish_2.js `holF` (A.POLISH.own) | pixel_polish_2.js `holS` (A.POLISH.own) | polished | 2 |
 | `bond_wolf` | Hearthfire chimera | companions | beastmastery_art.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
 | `bond_boar` | Bramblekin | companions | beastmastery_art.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
 | `bond_owl` | Duskwatch sylph | companions | beastmastery_art.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 6 |
@@ -386,7 +386,7 @@ group's front and side at 96 and 128 px.
 | `cow` | Cow | farm/yard | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
 | `pig` | Pig | farm/yard | pixel_polish_1.js `pigFront` (A.POLISH.own) | pixel_polish_1.js `pigSide` (A.POLISH.own) | polished | 1 |
 | `goat` | Goat | farm/yard | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
-| `bees` | Beehive | farm/yard | pixel_creatures.js `ANIMAL` spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
+| `bees` | Beehive | farm/yard | pixel_polish_2.js `hiveF` (A.POLISH.own) | pixel_polish_2.js `hiveS` (A.POLISH.own) | polished | 2 |
 
 ### Drawn by their own canvas painters
 
@@ -396,7 +396,8 @@ group's front and side at 96 and 128 px.
 | Quest givers' portraits (31, 32 × 32, blink and breathe) | people | `js/folk.js` `paint` via `DQ.folkUrl` / `DQ.folkFrameUrl`; frames animated by `js/life.js` | needs polish | 4 |
 | Shopkeepers (8, 64 × 40 shelf scenes) | people | `js/life_rules.js` `KEEPERS`, drawn by `js/life.js` | needs polish | 4 |
 | The opening's cast (Wren at the well, the hero's walk) | people | `js/opening_art.js`, `js/intro.js` | needs polish (the hero stays) | 4 |
-| Yard animals: hens, cats, sheep, ducks, gulls, birds | farm/yard | `js/town_life.js` yard painters (`sheep`, `cat`, `duck`, ...) at the town scene's scale | needs polish (4-5 px heads: light, outline, one eye) | 2 |
-| Work-scene life: robin, birds, squirrel, sleeping cat, leaping fish | small life | `js/work_scenes.js` `LIFE.robin`, `LIFE.birds`, `LIFE.cat`, ... | needs polish | 2 |
-| The farm's crows on the fence | birds | `js/farm_scene.js`, poked by `js/pokes.js` | needs polish | 2 |
+| Yard animals: hens, cats, sheep, ducks, gulls, birds | farm/yard | `js/town_life.js` `FINE_ART` (hand-placed grids at the scene's fine detail: outlined in the darkest colour, lit from the top left, one eye; `ART` keeps the plain detail with the same light) at the town scene's scale | polished | 2 |
+| Work-scene life: squirrel, robin, birds, gulls, pigeon, rabbit, mouse, sparrow and crow, sleeping cat, leaping fish | small life | `js/work_scenes.js` `SPR` sprites drawn by `LIFE.*` at the fine detail (the district-pixel drawings stay for the plain detail); the insects and effects are unchanged | polished | 2 |
+| The farm's pen animals | farm/yard | `js/farm_scene.js` shows each animal's side view (`A.creatureViewUrl`): the hen is batch 2's polished `chicken`, the sheep, cow, pig and goat batch 1's | polished with their creatures | 1, 2 |
+| The farm's crows on the fence | birds | `js/pokes.js` `drawCrow` on the farm's poke layer (not `js/farm_scene.js`, so outside batch 2's files) | needs polish (in `js/pokes.js`) | 2 |
 | World-event groups (`ev_raider`, `ev_bandits`) | people | no drawing of their own (the event shows its members) | nothing to draw | - |
