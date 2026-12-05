@@ -40,8 +40,9 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   if (kind === 'fish') { const s = A.url('fishnode:' + id, () => A.fishPortrait(id)); return s ? img(s, 64, 64, size, cls, alt || id) : ''; }
   if (kind === 'wood' || kind === 'tree') return img(A.treeUrl(id), 32, 48, size * 1.1, cls, alt || id);
   if (kind === 'mine' || kind === 'rock') return img(A.rockUrl(id), 32, 32, size, cls, alt || id);
-  if (kind === 'skill' && size >= 32 && A.emblemUrl && A.emblemUrl(id)) return img(A.emblemUrl(id), 32, 32, size, cls, alt || id);
-  if (kind === 'skill' || kind === 'icon') { const u = A.iconUrl(id); return u ? img(u, 16, 16, size, cls, alt || id) : ''; }
+  /* icons and emblems at the detail they are shown at (pixel_icons.js A.iconUrlAt / A.emblemUrlAt) */
+  if (kind === 'skill' && size >= 32 && A.emblemUrl && A.emblemUrl(id)) return img(A.emblemUrlAt ? A.emblemUrlAt(id, Math.floor(size / 32)) : A.emblemUrl(id), 32, 32, size, cls, alt || id);
+  if (kind === 'skill' || kind === 'icon') { const u = A.iconUrlAt ? A.iconUrlAt(id, Math.floor(size / 16)) : A.iconUrl(id); return u ? img(u, 16, 16, size, cls, alt || id) : ''; }
   if (kind === 'plant') { const [stage, col] = String(id).split('|'), c = D.CROPS.find(x => x.col === col); return img(A.plantUrl(+stage, c ? c.id : null), 16, 16, size, cls, alt); }
   return '';
 };
@@ -153,14 +154,26 @@ Q.poseBattle = (avatar, style, phase, animate) => { const root = avatar && avata
   const attack = phase === 'attack', dir = attack ? 1 : -1; animate(root, [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * 4}px)`, offset: .25 }, { transform: `translateX(${dir * 14}px)`, offset: .5 }, { transform: 'translateX(0)' }], { duration: attack ? (Q.battleTiming ? Q.battleTiming.duration : 420) : 340, easing: 'ease-in-out' }); return true; };
 
 /* ---------- icons: every .pxi class gets its pixel icon; ids without one keep the code-drawn line glyph ---------- */
-const installIcons = () => {
+const installIcons = (full) => {
   /* every skill has pixel icon art; register the ones the old line-glyph list lacked (research, melee, hunting,
      exploration, herbalism, enchanting) so ico(skill) draws them instead of the placeholder dot (27 Nov 2026 audit) */
   for (const sk of (Q.data && Q.data.SKILLS) || []) if (Q.ICONS && !(sk.id in Q.ICONS) && A.iconUrl(sk.id)) Q.ICONS[sk.id] = Q.ICONS.bit;
-  const rules = Object.keys(Q.ICONS || {}).map(id => { const u = A.iconUrl(id); return u ? `.pxi-${id}{background:transparent url(${u}) center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important;image-rendering:pixelated!important}` : ''; }).join('');
-  let st = document.getElementById('pixel-icons'); if (!st) { st = document.createElement('style'); st.id = 'pixel-icons'; document.head.appendChild(st); } st.textContent = rules;
+  /* one pixel size (owner, 5 Dec 2026): a .pxi box shows the drawing made for its size at one art pixel per design px:
+     under 16 px the 16 x 16 drawing fits the box (as before); 16-31 px the 16 x 16 at 1x; 32-47 the drawing at twice
+     the detail; 48-63 three times; 64 and up four times, each centred. Each layer's width is zero outside its band
+     (a CSS calculation on the box's own width, so no script measures anything) and an empty layer is not painted. */
+  /* the 48 and 64 px drawings are few boxes' worth: drawn when the page is idle (until then such a box shows the 32) */
+  const KS = A.iconUrlAt && A.fineK && A.fineK(2) > 1 ? (full === true ? [1, 2, 3, 4] : [1, 2]) : [1];
+  const band = k => { const lo = 16 * k, hi = 16 * (k + 1), on = `clamp(0px,(100% - ${lo - .5}px)*999,${lo}px)`, off = `clamp(0px,(${hi - .5}px - 100%)*999,${lo}px)`;
+    return k === 1 ? `min(100%,16px,${off}) auto` : k === KS[KS.length - 1] ? `${on} auto` : `min(${on},${off}) auto`; };
+  const sizes = KS.length > 1 ? KS.map(band).join(',') : 'contain';
+  const rules = `.pxi[class*="pxi-"]{background-color:transparent!important;background-position:center!important;background-repeat:no-repeat!important;background-size:${sizes}!important}` +
+    Object.keys(Q.ICONS || {}).map(id => { const us = KS.map(k => (k === 1 ? A.iconUrl(id) : A.iconUrlAt(id, k))); return us[0] ? `.pxi-${id}{background-image:${us.map(u => `url(${u})`).join(',')}!important;-webkit-mask:none!important;mask:none!important;image-rendering:pixelated!important}` : ''; }).join('');
+  let st = document.getElementById('pixel-icons'); if (!st) { st = document.createElement('style'); st.id = 'pixel-icons'; document.head.appendChild(st); } st.textContent = rules; st.dataset.layers = KS.length;
 };
-installIcons(); document.addEventListener('DOMContentLoaded', installIcons);
+const installFull = () => { if (KS_FULL) return; KS_FULL = true; const go = () => installIcons(true); typeof requestIdleCallback === 'function' ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 500); };
+let KS_FULL = false;
+installIcons(); document.addEventListener('DOMContentLoaded', () => { if (!KS_FULL) installIcons(); installFull(); });
 
 /* ---------- coverage: every id the game can ask for has a finished design ---------- */
 A.coverage = () => {

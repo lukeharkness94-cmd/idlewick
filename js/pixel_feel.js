@@ -14,7 +14,10 @@ const ART = {
   /* the bank: a beam corner with an abandoned web and one loose thread (the spider has moved out) */
   cobweb() { const s = Spr(24, 24); s.rect(0, 0, 24, 3, R.beam).rect(0, 0, 3, 24, R.beam);
     for (const [x, y] of [[20, 3], [16, 9], [9, 16], [3, 20], [12, 13]]) s.line(3, 3, x, y, null, THREAD);
-    for (const r of [5, 9, 13]) for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI / 2; s.fix(Math.round(3 + Math.cos(t) * r), Math.round(3 + Math.sin(t) * r), THREAD); }
+    const k = s.big && s.fine > 1 ? s.fine : 1, tw = Math.max(1, Math.round(k * .6)); /* on a fine drawing the rings are threads a little under an old pixel thick */
+    for (const r of [5, 9, 13]) for (let i = 0; i <= 12 * k * 2; i++) { const t = i / (12 * k * 2) * Math.PI / 2;
+      if (k === 1) { if (i % 2 === 0) s.fix(Math.round(3 + Math.cos(t) * r), Math.round(3 + Math.sin(t) * r), THREAD); continue; }
+      const X = Math.round((3.5 + Math.cos(t) * r) * k - tw / 2), Y = Math.round((3.5 + Math.sin(t) * r) * k - tw / 2); for (let j = 0; j < tw; j++) for (let q = 0; q < tw; q++) s.big.fix(X + q, Y + j, THREAD); }
     s.line(16, 9, 16, 19, null, THREAD); s.fix(16, 20, '#8f8676'); return s; },
   /* an open crate with nothing in it but shadow */
   crate() { const s = Spr(24, 24); s.poly([[3, 9], [21, 9], [19, 5], [5, 5]], R.woodLight); s.poly([[5, 9], [19, 9], [17.5, 6.5], [6.5, 6.5]], R.barkDark);
@@ -56,7 +59,11 @@ const ART = {
     for (const [x, y] of [[4, 17], [6, 15], [8, 14], [10, 13]]) s.fix(x, y, '#9a4a3a'); s.fix(11, 11, '#c8483c'); s.fix(12, 11, '#c8483c'); s.fix(11, 12, '#c8483c'); s.fix(12, 12, '#c8483c'); return s; }
 };
 DQ.EMPTY_ART = Object.keys(ART);
-DQ.emptyArt = (kind, box = 72, alt = '') => { if (!ART[kind]) return ''; return A.img(A.url('empty:' + kind, ART[kind]), 24, 24, box, 'empty-art', alt); };
+/* one pixel size (owner, 5 Dec 2026): shown at k x (3x on desktop, 2x where space is short), the picture is drawn at k
+   times the detail (A.fineUrl) and finished like the builder drawings (stairs of blocks cut into fine diagonals) */
+const finish = s => (A.builderFinish ? A.builderFinish(s) : s);
+DQ.emptyArt = (kind, box = 72, alt = '') => { if (!ART[kind]) return ''; const k = Math.max(1, Math.floor(box / 24)), make = () => finish(ART[kind]());
+  return A.img(k > 1 && A.fineUrl ? A.fineUrl('empty:' + kind, k, make) : A.url('empty:' + kind, ART[kind]), 24, 24, box, 'empty-art', alt); };
 
 /* ---------- the pointer ---------- */
 const CUR = {
@@ -75,10 +82,25 @@ const CUR = {
 };
 /* hotspots in sprite pixels: the quill's nib and the hand's fingertip */
 DQ.CURSOR_HOT = { quill: [1, 1], hand: [6, 1] };
+/* one pixel size (owner, 5 Dec 2026): the pointing hand is drawn at the size it is shown (29 px, and 58 px for 2x
+   screens), its shapes laid out on the 16-unit plan above and rasterised afresh at that size, so it is never a 16 px
+   drawing stretched by 1.8. Same skin and cuff, the fingertip still the hotspot; a one-pixel outline at its own size */
+const VEC = {
+  hand(N) { const u = N / 16, s = Spr(N, N), sk = SKIN[0], P = pts => pts.map(([x, y]) => [x * u, y * u]);
+    s.poly(P([[5, 12.6], [13, 12.6], [13, 15], [5, 15]]), R.leather);
+    s.poly(P([[6, 5], [9, 5.4], [10.4, 6.1], [12.6, 6.3], [14.6, 7.3], [15, 10.6], [13.8, 12.4], [12.8, 13], [5.2, 13], [4, 11.2], [2.3, 8.8], [2, 7.3], [3.2, 6.9], [5.2, 8.4], [6, 8.4]]), sk);
+    s.poly(P([[6, 1.8], [6.5, 1], [7.5, 1], [8, 1.8], [8, 7], [6, 7]]), sk);
+    for (const [x, y] of [[9.6, 6.2], [11.7, 6.6], [13.7, 7.4]]) s.ell(x * u, y * u, 1.15 * u, .9 * u, sk, { flat: true });
+    for (const x of [8.7, 10.7, 12.7]) s.line(Math.round(x * u), Math.round(6.4 * u), Math.round(x * u), Math.round(7.6 * u), null, sk.lo);
+    s.line(Math.round(6.4 * u), Math.round(1.6 * u), Math.round(6.4 * u), Math.round(4 * u), null, sk.hi);
+    return s; }
+};
 const curCache = new Map();
 DQ.cursorArt = (kind, scale = 2) => {
   const key = kind + ':' + scale; if (curCache.has(key)) return curCache.get(key);
   if (!CUR[kind] || typeof document === 'undefined' || !document.createElement) return null;
+  const N = Math.round(16 * scale);
+  if (VEC[kind]) { const c = A.toCanvas(VEC[kind](N)), u = c.toDataURL(); curCache.set(key, u); return u; }
   const src = A.toCanvas(CUR[kind]()), c = document.createElement('canvas'); c.width = src.width * scale; c.height = src.height * scale;
   const x = c.getContext('2d'); if (!x) return null; x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0, c.width, c.height);
   const u = c.toDataURL(); curCache.set(key, u); return u;

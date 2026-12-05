@@ -15433,7 +15433,10 @@ const ART = {
   /* the bank: a beam corner with an abandoned web and one loose thread (the spider has moved out) */
   cobweb() { const s = Spr(24, 24); s.rect(0, 0, 24, 3, R.beam).rect(0, 0, 3, 24, R.beam);
     for (const [x, y] of [[20, 3], [16, 9], [9, 16], [3, 20], [12, 13]]) s.line(3, 3, x, y, null, THREAD);
-    for (const r of [5, 9, 13]) for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI / 2; s.fix(Math.round(3 + Math.cos(t) * r), Math.round(3 + Math.sin(t) * r), THREAD); }
+    const k = s.big && s.fine > 1 ? s.fine : 1, tw = Math.max(1, Math.round(k * .6)); /* on a fine drawing the rings are threads a little under an old pixel thick */
+    for (const r of [5, 9, 13]) for (let i = 0; i <= 12 * k * 2; i++) { const t = i / (12 * k * 2) * Math.PI / 2;
+      if (k === 1) { if (i % 2 === 0) s.fix(Math.round(3 + Math.cos(t) * r), Math.round(3 + Math.sin(t) * r), THREAD); continue; }
+      const X = Math.round((3.5 + Math.cos(t) * r) * k - tw / 2), Y = Math.round((3.5 + Math.sin(t) * r) * k - tw / 2); for (let j = 0; j < tw; j++) for (let q = 0; q < tw; q++) s.big.fix(X + q, Y + j, THREAD); }
     s.line(16, 9, 16, 19, null, THREAD); s.fix(16, 20, '#8f8676'); return s; },
   /* an open crate with nothing in it but shadow */
   crate() { const s = Spr(24, 24); s.poly([[3, 9], [21, 9], [19, 5], [5, 5]], R.woodLight); s.poly([[5, 9], [19, 9], [17.5, 6.5], [6.5, 6.5]], R.barkDark);
@@ -15475,7 +15478,11 @@ const ART = {
     for (const [x, y] of [[4, 17], [6, 15], [8, 14], [10, 13]]) s.fix(x, y, '#9a4a3a'); s.fix(11, 11, '#c8483c'); s.fix(12, 11, '#c8483c'); s.fix(11, 12, '#c8483c'); s.fix(12, 12, '#c8483c'); return s; }
 };
 DQ.EMPTY_ART = Object.keys(ART);
-DQ.emptyArt = (kind, box = 72, alt = '') => { if (!ART[kind]) return ''; return A.img(A.url('empty:' + kind, ART[kind]), 24, 24, box, 'empty-art', alt); };
+/* one pixel size (owner, 5 Dec 2026): shown at k x (3x on desktop, 2x where space is short), the picture is drawn at k
+   times the detail (A.fineUrl) and finished like the builder drawings (stairs of blocks cut into fine diagonals) */
+const finish = s => (A.builderFinish ? A.builderFinish(s) : s);
+DQ.emptyArt = (kind, box = 72, alt = '') => { if (!ART[kind]) return ''; const k = Math.max(1, Math.floor(box / 24)), make = () => finish(ART[kind]());
+  return A.img(k > 1 && A.fineUrl ? A.fineUrl('empty:' + kind, k, make) : A.url('empty:' + kind, ART[kind]), 24, 24, box, 'empty-art', alt); };
 
 /* ---------- the pointer ---------- */
 const CUR = {
@@ -15494,10 +15501,25 @@ const CUR = {
 };
 /* hotspots in sprite pixels: the quill's nib and the hand's fingertip */
 DQ.CURSOR_HOT = { quill: [1, 1], hand: [6, 1] };
+/* one pixel size (owner, 5 Dec 2026): the pointing hand is drawn at the size it is shown (29 px, and 58 px for 2x
+   screens), its shapes laid out on the 16-unit plan above and rasterised afresh at that size, so it is never a 16 px
+   drawing stretched by 1.8. Same skin and cuff, the fingertip still the hotspot; a one-pixel outline at its own size */
+const VEC = {
+  hand(N) { const u = N / 16, s = Spr(N, N), sk = SKIN[0], P = pts => pts.map(([x, y]) => [x * u, y * u]);
+    s.poly(P([[5, 12.6], [13, 12.6], [13, 15], [5, 15]]), R.leather);
+    s.poly(P([[6, 5], [9, 5.4], [10.4, 6.1], [12.6, 6.3], [14.6, 7.3], [15, 10.6], [13.8, 12.4], [12.8, 13], [5.2, 13], [4, 11.2], [2.3, 8.8], [2, 7.3], [3.2, 6.9], [5.2, 8.4], [6, 8.4]]), sk);
+    s.poly(P([[6, 1.8], [6.5, 1], [7.5, 1], [8, 1.8], [8, 7], [6, 7]]), sk);
+    for (const [x, y] of [[9.6, 6.2], [11.7, 6.6], [13.7, 7.4]]) s.ell(x * u, y * u, 1.15 * u, .9 * u, sk, { flat: true });
+    for (const x of [8.7, 10.7, 12.7]) s.line(Math.round(x * u), Math.round(6.4 * u), Math.round(x * u), Math.round(7.6 * u), null, sk.lo);
+    s.line(Math.round(6.4 * u), Math.round(1.6 * u), Math.round(6.4 * u), Math.round(4 * u), null, sk.hi);
+    return s; }
+};
 const curCache = new Map();
 DQ.cursorArt = (kind, scale = 2) => {
   const key = kind + ':' + scale; if (curCache.has(key)) return curCache.get(key);
   if (!CUR[kind] || typeof document === 'undefined' || !document.createElement) return null;
+  const N = Math.round(16 * scale);
+  if (VEC[kind]) { const c = A.toCanvas(VEC[kind](N)), u = c.toDataURL(); curCache.set(key, u); return u; }
   const src = A.toCanvas(CUR[kind]()), c = document.createElement('canvas'); c.width = src.width * scale; c.height = src.height * scale;
   const x = c.getContext('2d'); if (!x) return null; x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0, c.width, c.height);
   const u = c.toDataURL(); curCache.set(key, u); return u;
@@ -16716,13 +16738,28 @@ const M = {
 };
 /* a stroke w pixels wide, lit on its top-left side and shaded on the other (steep lines thicken sideways, shallow ones
    downwards); w = 1 keeps the automatic edge light */
+/* one pixel size (owner, 5 Dec 2026): an icon shown at k x is drawn at k times the detail (A.atScale): ellipses and
+   polygons rasterise afresh on the fine grid, and these strokes walk it too (k fine pixels wide per old pixel, lit on
+   one fine pixel), so a diagonal steps finely instead of in old-size stairs */
+const fineOf = s => (s && s.big && s.fine > 1 ? s.fine : 1);
 const tline = (s, x0, y0, x1, y1, r, lv) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); lv == null ? s.dot(x, y, r) : s.tone(x, y, r, lv); } };
-const ln = (s, x0, y0, x1, y1, r, w = 2) => { const steep = Math.abs(y1 - y0) >= Math.abs(x1 - x0); for (let k = 0; k < w; k++) { const lv = w === 1 ? null : k === 0 ? 3 : k === w - 1 ? 1 : 2; steep ? tline(s, x0 + k, y0, x1 + k, y1, r, lv) : tline(s, x0, y0 + k, x1, y1 + k, r, lv); } };
+const fineStroke = (s, x0, y0, x1, y1, r, w, steep, lvOf) => { const k = s.fine, b = s.big, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * k;
+  for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * k), Y = Math.round((y0 + (y1 - y0) * i / n) * k);
+    for (let a = 0; a < w * k; a++) for (let j = 0; j < k; j++) { const lv = lvOf(a, w * k), px = steep ? X + a : X + j, py = steep ? Y + j : Y + a; lv == null ? b.dot(px, py, r) : b.tone(px, py, r, lv); } } };
+const ln = (s, x0, y0, x1, y1, r, w = 2) => { const steep = Math.abs(y1 - y0) >= Math.abs(x1 - x0);
+  if (fineOf(s) > 1) return fineStroke(s, x0, y0, x1, y1, r, w, steep, (a, n) => w === 1 ? null : a === 0 ? 3 : a === n - 1 ? 1 : 2);
+  for (let k = 0; k < w; k++) { const lv = w === 1 ? null : k === 0 ? 3 : k === w - 1 ? 1 : 2; steep ? tline(s, x0 + k, y0, x1 + k, y1, r, lv) : tline(s, x0, y0 + k, x1, y1 + k, r, lv); } };
+/* a glint: on a fine drawing only the top-left part of the old pixel shines (over whatever is drawn there) */
+const glint = (s, x, y, c) => { const k = fineOf(s); if (k === 1 || !s.at(x, y)) return (s._fix || s.fix)(x, y, c); const g = Math.ceil(k / 2), X = (x | 0) * k, Y = (y | 0) * k; for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) if (i + j < g + (k > 2 ? 0 : 1)) s.big.fix(X + i, Y + j, c); };
+const INK = '#1c1418', SHINE = '#fff6dc';
 const dots = (s, list, r) => { for (const [x, y] of list) s.dot(x, y, r); };
 const fixes = (s, list, c) => { for (const [x, y] of list) s.fix(x, y, c); };
+/* a sprite about to be drawn: on a fine one, white and shine pixels become glints (see glint) */
+const prep = s => { if (fineOf(s) > 1 && !s._fix) { const f = s.fix; s._fix = f; s.fix = (x, y, c) => (c === SHINE || c === '#ffffff' ? glint(s, x, y, c) : f(x, y, c)); } return s; };
+/* the fine finish (pixel_bosses.js, via pixel_creatures.js A.builderFinish): stairs of old-size blocks become fine diagonals */
+const done = s => (A.builderFinish ? A.builderFinish(s) : s);
 /* hand-placed rows: each character names a material (or a fixed colour); '.' is empty */
 const G = (s, rows, map, ox = 0, oy = 0) => s.grid(rows, map, ox, oy);
-const INK = '#1c1418', SHINE = '#fff6dc';
 
 /* ================= 16 x 16 icons ================= */
 const I = {
@@ -16836,10 +16873,12 @@ if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
 /* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
 if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
-const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = Spr(16, 16); f(s); return s; };
+const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
 
 /* ================= 32 x 32 skill emblems ================= */
-const arc = (s, n, f, r, w = 3) => { for (let i = 0; i <= n; i++) { const [x, y] = f(i / n); for (let k = 0; k < w; k++) s.tone(Math.round(x), Math.round(y) + k, r, w === 1 ? 2 : k === 0 ? 3 : k === w - 1 ? 1 : 2); } };
+const arc = (s, n, f, r, w = 3) => { const k = fineOf(s); if (k > 1) { /* on the fine grid: sampled k times as often, k fine pixels thick per old pixel */
+    for (let i = 0; i <= n * k; i++) { const [x, y] = f(i / (n * k)), X = Math.round(x * k), Y = Math.round(y * k); for (let a = 0; a < w * k; a++) for (let j = 0; j < k; j++) s.big.tone(X + j, Y + a, r, w === 1 ? 2 : a === 0 ? 3 : a === w * k - 1 ? 1 : 2); } return; }
+  for (let i = 0; i <= n; i++) { const [x, y] = f(i / n); for (let k = 0; k < w; k++) s.tone(Math.round(x), Math.round(y) + k, r, w === 1 ? 2 : k === 0 ? 3 : k === w - 1 ? 1 : 2); } };
 const sparkle = (s, x, y, c = SHINE) => { s.fix(x, y, c); s.fix(x - 1, y, c); s.fix(x + 1, y, c); s.fix(x, y - 1, c); s.fix(x, y + 1, c); };
 const E = {
   fishing: s => { ln(s, 3, 27, 19, 4, M.dark, 3); s.tone(20, 3, M.dark, 3); ln(s, 3, 27, 6, 22, M.cork, 3); s.ell(11, 19, 2.4, 2.4, M.iron); s.fix(10, 18, SHINE);
@@ -16915,10 +16954,39 @@ function trophy(id, gilded) {
 /* ---------- route everything through the new drawings ---------- */
 const baseIcon = A.iconSprite, baseEmblem = A.emblemSprite;
 A.ICONS2 = I; A.EMBLEM2 = E;
-A.iconSprite = id => iconMine(id) || baseIcon(id);
+/* an icon borrowed from pixel_world.js (item-type icons: fish, ore, helm...) on a fine drawing: some item painters
+   draw at k times the detail (A.atScale), others only at 1x. Where the fine drawing keeps the 1x silhouette it is used;
+   otherwise the 1x drawing's colours are carried onto the fine grid, its stairs cut into fine diagonals (A.fineSmooth)
+   and outlined again in one fine pixel of each material's darkest step */
+const opaque = (cols) => cols.reduce((n, c) => n + (c ? 1 : 0), 0);
+const lumOf = c => { const h = String(c).replace('#', ''); if (h.length < 6) return 0; const v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return .3 * v[0] + .59 * v[1] + .11 * v[2]; };
+const fromOne = (one, k) => { const w = one.w, h = one.h, W = w * k, H = h * k, full = one.render(), at1 = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? null : full[y * w + x];
+  const edge = full.map((c, i) => { if (!c) return false; const x = i % w, y = (i / w) | 0; return !at1(x + 1, y) || !at1(x - 1, y) || !at1(x, y + 1) || !at1(x, y - 1); });
+  let C = new Array(W * H).fill(null); for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) C[Y * W + X] = full[((Y / k) | 0) * w + ((X / k) | 0)];
+  if (A.fineSmooth) C = A.fineSmooth(C, W, H, k); const res = C.slice(), atF = (X, Y) => (X < 0 || Y < 0 || X >= W || Y >= H) ? null : C[Y * W + X];
+  /* the 1x outline was a whole old pixel thick: keep its outer fine pixel, give the rest to the colour inside it */
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const c = C[Y * W + X]; if (!c) continue; const x = (X / k) | 0, y = (Y / k) | 0; if (!edge[y * w + x] || full[y * w + x] !== c) continue;
+    if (!atF(X + 1, Y) || !atF(X - 1, Y) || !atF(X, Y + 1) || !atF(X, Y - 1)) continue;
+    const fx = (X % k) - (k - 1) / 2, fy = (Y % k) - (k - 1) / 2, dirs = [[Math.sign(fx), 0], [0, Math.sign(fy)], [1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => a || b);
+    for (const [dx, dy] of dirs) { const n = at1(x + dx, y + dy); if (n && !edge[(y + dy) * w + x + dx] && lumOf(n) > lumOf(c)) { res[Y * W + X] = n; break; } } }
+  return { w, h, fine: k, big: { w: W, h: H, render: () => res } }; };
+const borrowed = id => { const k = A.scaleNow ? A.scaleNow() : 1; if (k === 1) return baseIcon(id);
+  const s = done(baseIcon(id)); let one = null; A.atScale(1 / k, () => { one = baseIcon(id); return null; }); /* the 1x drawing, outside the fine scale */
+  if (!one || !one.render) return s; if (!s || !s.big) return fromOne(one, k);
+  const c1 = one.render(), cf = s.big.render(), W = s.big.w; let same = 0, n1 = opaque(c1);
+  let dl = 0; for (let y = 0; y < one.h; y++) for (let x = 0; x < one.w; x++) { const a = c1[y * one.w + x], b = cf[(y * k + (k >> 1)) * W + x * k + (k >> 1)]; if (a && b) { same++; dl += Math.abs(lumOf(a) - lumOf(b)); } }
+  borrowed.last = { id, same: n1 ? same / n1 : 0, dl: same ? dl / same : 0 };
+  return n1 && same / n1 > .85 && opaque(cf) / (k * k) > n1 * .7 && dl / same < 24 ? s : fromOne(one, k); };
+A.iconSprite = id => iconMine(id) || borrowed(id);
+A.iconBorrowed = borrowed;
 A.iconUrl = id => A.url('icon2:' + id, () => A.iconSprite(id));
-A.emblemSprite = id => { const f = E[id] || (id === 'scholarship' ? E.research : id === 'melee' ? E.attack : null); if (f) { const s = Spr(32, 32); f(s); return s; } return baseEmblem ? baseEmblem(id) : null; };
+A.emblemSprite = id => { const f = E[id] || (id === 'scholarship' ? E.research : id === 'melee' ? E.attack : null); if (f) { const s = prep(Spr(32, 32)); f(s); return done(s); } return baseEmblem ? baseEmblem(id) : null; };
 A.emblemUrl = id => (E[id] || (A.EMBLEM && A.EMBLEM[id]) || id === 'melee') ? A.url('emblem2:' + id, () => A.emblemSprite(id)) : null;
+/* at the detail a box shows them (one art pixel per design px): k = 2 for a 16 px icon in a 32 px box, an emblem at
+   64 px, and so on; k = 1 is the drawing itself. The drawing's logical size stays 16 or 32 (A.logicalOf) */
+const timed = (what, key, k, make) => () => { const t0 = performance.now(), s = make(); if (A.fineNote) A.fineNote({ what, key, k, ms: +(performance.now() - t0).toFixed(2) }, null); return s; };
+A.iconUrlAt = (id, k) => (k > 1 && A.fineUrl && A.fineK(k) > 1 ? A.fineUrl('icon2:' + id, k, timed('icon', id, k, () => A.iconSprite(id))) : A.iconUrl(id));
+A.emblemUrlAt = (id, k) => (!A.emblemUrl(id) ? null : k > 1 && A.fineUrl && A.fineK(k) > 1 ? A.fineUrl('emblem2:' + id, k, timed('emblem', id, k, () => A.emblemSprite(id))) : A.emblemUrl(id));
 A.trophySprite = trophy;
 A.trophyUrl = (id, gilded) => A.url('trophy2:' + id + (gilded ? ':gold' : ''), () => trophy(id, gilded));
 A.trophyFineUrl = (id, gilded, k) => A.fineUrl ? A.fineUrl('trophy2:' + id + (gilded ? ':gold' : ''), k, () => trophy(id, gilded)) : A.trophyUrl(id, gilded); /* shown at k x (the Trophy Hall, the guide) */
@@ -40805,8 +40873,9 @@ Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => {
   if (kind === 'fish') { const s = A.url('fishnode:' + id, () => A.fishPortrait(id)); return s ? img(s, 64, 64, size, cls, alt || id) : ''; }
   if (kind === 'wood' || kind === 'tree') return img(A.treeUrl(id), 32, 48, size * 1.1, cls, alt || id);
   if (kind === 'mine' || kind === 'rock') return img(A.rockUrl(id), 32, 32, size, cls, alt || id);
-  if (kind === 'skill' && size >= 32 && A.emblemUrl && A.emblemUrl(id)) return img(A.emblemUrl(id), 32, 32, size, cls, alt || id);
-  if (kind === 'skill' || kind === 'icon') { const u = A.iconUrl(id); return u ? img(u, 16, 16, size, cls, alt || id) : ''; }
+  /* icons and emblems at the detail they are shown at (pixel_icons.js A.iconUrlAt / A.emblemUrlAt) */
+  if (kind === 'skill' && size >= 32 && A.emblemUrl && A.emblemUrl(id)) return img(A.emblemUrlAt ? A.emblemUrlAt(id, Math.floor(size / 32)) : A.emblemUrl(id), 32, 32, size, cls, alt || id);
+  if (kind === 'skill' || kind === 'icon') { const u = A.iconUrlAt ? A.iconUrlAt(id, Math.floor(size / 16)) : A.iconUrl(id); return u ? img(u, 16, 16, size, cls, alt || id) : ''; }
   if (kind === 'plant') { const [stage, col] = String(id).split('|'), c = D.CROPS.find(x => x.col === col); return img(A.plantUrl(+stage, c ? c.id : null), 16, 16, size, cls, alt); }
   return '';
 };
@@ -40918,14 +40987,26 @@ Q.poseBattle = (avatar, style, phase, animate) => { const root = avatar && avata
   const attack = phase === 'attack', dir = attack ? 1 : -1; animate(root, [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * 4}px)`, offset: .25 }, { transform: `translateX(${dir * 14}px)`, offset: .5 }, { transform: 'translateX(0)' }], { duration: attack ? (Q.battleTiming ? Q.battleTiming.duration : 420) : 340, easing: 'ease-in-out' }); return true; };
 
 /* ---------- icons: every .pxi class gets its pixel icon; ids without one keep the code-drawn line glyph ---------- */
-const installIcons = () => {
+const installIcons = (full) => {
   /* every skill has pixel icon art; register the ones the old line-glyph list lacked (research, melee, hunting,
      exploration, herbalism, enchanting) so ico(skill) draws them instead of the placeholder dot (27 Nov 2026 audit) */
   for (const sk of (Q.data && Q.data.SKILLS) || []) if (Q.ICONS && !(sk.id in Q.ICONS) && A.iconUrl(sk.id)) Q.ICONS[sk.id] = Q.ICONS.bit;
-  const rules = Object.keys(Q.ICONS || {}).map(id => { const u = A.iconUrl(id); return u ? `.pxi-${id}{background:transparent url(${u}) center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important;image-rendering:pixelated!important}` : ''; }).join('');
-  let st = document.getElementById('pixel-icons'); if (!st) { st = document.createElement('style'); st.id = 'pixel-icons'; document.head.appendChild(st); } st.textContent = rules;
+  /* one pixel size (owner, 5 Dec 2026): a .pxi box shows the drawing made for its size at one art pixel per design px:
+     under 16 px the 16 x 16 drawing fits the box (as before); 16-31 px the 16 x 16 at 1x; 32-47 the drawing at twice
+     the detail; 48-63 three times; 64 and up four times, each centred. Each layer's width is zero outside its band
+     (a CSS calculation on the box's own width, so no script measures anything) and an empty layer is not painted. */
+  /* the 48 and 64 px drawings are few boxes' worth: drawn when the page is idle (until then such a box shows the 32) */
+  const KS = A.iconUrlAt && A.fineK && A.fineK(2) > 1 ? (full === true ? [1, 2, 3, 4] : [1, 2]) : [1];
+  const band = k => { const lo = 16 * k, hi = 16 * (k + 1), on = `clamp(0px,(100% - ${lo - .5}px)*999,${lo}px)`, off = `clamp(0px,(${hi - .5}px - 100%)*999,${lo}px)`;
+    return k === 1 ? `min(100%,16px,${off}) auto` : k === KS[KS.length - 1] ? `${on} auto` : `min(${on},${off}) auto`; };
+  const sizes = KS.length > 1 ? KS.map(band).join(',') : 'contain';
+  const rules = `.pxi[class*="pxi-"]{background-color:transparent!important;background-position:center!important;background-repeat:no-repeat!important;background-size:${sizes}!important}` +
+    Object.keys(Q.ICONS || {}).map(id => { const us = KS.map(k => (k === 1 ? A.iconUrl(id) : A.iconUrlAt(id, k))); return us[0] ? `.pxi-${id}{background-image:${us.map(u => `url(${u})`).join(',')}!important;-webkit-mask:none!important;mask:none!important;image-rendering:pixelated!important}` : ''; }).join('');
+  let st = document.getElementById('pixel-icons'); if (!st) { st = document.createElement('style'); st.id = 'pixel-icons'; document.head.appendChild(st); } st.textContent = rules; st.dataset.layers = KS.length;
 };
-installIcons(); document.addEventListener('DOMContentLoaded', installIcons);
+const installFull = () => { if (KS_FULL) return; KS_FULL = true; const go = () => installIcons(true); typeof requestIdleCallback === 'function' ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 500); };
+let KS_FULL = false;
+installIcons(); document.addEventListener('DOMContentLoaded', () => { if (!KS_FULL) installIcons(); installFull(); });
 
 /* ---------- coverage: every id the game can ask for has a finished design ---------- */
 A.coverage = () => {
