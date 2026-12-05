@@ -244,13 +244,19 @@ handlers.animal = el => { const TL = townOf(el), a = el && el._a; if (!TL || !a)
 
 /* ================= the farm's crows ================= */
 const farms = new Map(); /* scene element -> layer */
-const drawCrow = (x, c) => { if (!c) return; const X = c.x, Y = c.y, body = '#1e1c24', lt = '#4a4858';
-  px(x, INK, X - 3, Y - 5, 7, 4); px(x, body, X - 2, Y - 4, 5, 3); px(x, lt, X - 2, Y - 4, 3, 1);
-  px(x, INK, X - 4, Y - 6, 3, 3); px(x, body, X - 3, Y - 6, 2, 2); px(x, '#c8a040', X - 5, Y - 5, 1, 1); px(x, '#e8e0cc', X - 3, Y - 6, 1, 1);
-  px(x, body, X + 3, Y - 3, 2, 1);
-  if (c.flap === 1) { px(x, INK, X - 2, Y - 9, 5, 4); px(x, body, X - 1, Y - 8, 3, 3); }
-  else if (c.flap === 2) { px(x, INK, X - 2, Y - 2, 5, 3); px(x, body, X - 1, Y - 2, 3, 2); }
-  else { px(x, '#3a3030', X - 1, Y - 1, 1, 1); px(x, '#3a3030', X + 1, Y - 1, 1, 1); } };
+/* a carrion crow facing left, polished (owner, 5 Dec 2026): outlined in its darkest blue-black, lit from the top left
+   with a cool blue sheen on the crown and back, a dark beak with a pale ridge, a catch-light in the eye; three frames */
+const CROW_INK = { o: '#0c0b12', d: '#1a1926', m: '#2a2a3c', l: '#46506c', h: '#7884a6', b: '#22202a', r: '#5c5a68', w: '#e8e0cc', k: '#3a3030' };
+const CROW = {
+  body: ['..ooo......', '.ohlmo.....', 'brmwmdoooo.', '.oodlhlmddo', '..odmmmddo.', '...oddddoo.'],
+  up: ['....ooo..', '...olhmo.', '...omddo.', '....odo..'],
+  down: ['...odddo..', '....odo...'] };
+const crowRows = (x, rows, X, Y) => rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = CROW_INK[r[i]]; if (c) px(x, c, X + i, Y + j, 1, 1); } });
+const drawCrow = (x, c) => { if (!c) return; const X = c.x - 5, Y = c.y;
+  if (c.flap === 1) crowRows(x, CROW.up, X, Y - 10);
+  crowRows(x, CROW.body, X, Y - 7);
+  if (c.flap === 2) crowRows(x, CROW.down, X, Y - 2);
+  else if (c.flap !== 1) { px(x, CROW_INK.k, X + 4, Y - 1, 1, 1); px(x, CROW_INK.k, X + 6, Y - 1, 1, 1); } };
 const drawFarm = FL => { const x = FL.x; x.clearRect(0, 0, 240, 100); const s = sec() - FL.at; P.CROWS.forEach((c, i) => drawCrow(x, P.crowAt(i, s, FL.still))); };
 const attachFarm = sc => { if (farms.has(sc)) return; const cv = document.createElement('canvas'); cv.width = 240; cv.height = 100; cv.className = 'lw-poke-layer lw-poke-farm'; cv.setAttribute('aria-hidden', 'true');
   sc.prepend(cv); const btn = mkBtn('lw-poke-crows', 'crows', 'Shoo the crows'); sc.append(btn);
