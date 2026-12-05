@@ -54,6 +54,8 @@ const { chromium } = require('playwright');
       for (const id of HAND) { rows.push(['hand', id + ':side', A.VIEWS.side[id], [3, 4], .4, 32], ['hand', id + ':front', A.VIEWS.front[id], [3, 4], .4, 32]);
         if (A.BIG_VIEWS.side[id]) rows.push(['big', id + ':bigside', A.BIG_VIEWS.side[id], [2, 3], .3, 64]); if (A.BIG_VIEWS.front[id]) rows.push(['big', id + ':bigfront', A.BIG_VIEWS.front[id], [3], .3, 64]); }
       for (const id of Object.keys(A.BIG)) { rows.push(['boss', id, () => A.bigSprite(id), [2, 4], .3, 64]); if (A.BIG_VIEWS.side[id]) out.stage.push(id); }
+      /* the polished drawings (owner, 5 Dec 2026; js/pixel_polish.js): every subject a batch registers, at the stage's and the plate's scales */
+      for (const id of (A.POLISH ? A.POLISH.polished() : [])) for (const v of ['side', 'front']) rows.push(['polish', id + ':' + v, A.VIEWS[v][id], [3, 4, 6], .4, 32]);
       for (const m of D.MONLIST) if (isFloor(m.id)) for (const v of ['side', 'front']) rows.push(['floor', m.id + ':' + v, A.BIG_VIEWS[v][m.id], [3], .5, 64]); /* the floors are builder drawings (pixel_creatures.js) at twice the detail, with a fine grain (pixel_views.js): .5, was .28 before the grain (5 Dec 2026) */
       for (const [cat, id, f, ks, min, size] of rows) { out.n[cat] = (out.n[cat] || 0) + 1; if (!f) { out.low.push(id + ' missing'); continue; }
         const one = A.toCanvas(f()); if (one.width !== size) out.low.push(id + ' 1x width ' + one.width);
@@ -65,6 +67,7 @@ const { chromium } = require('playwright');
       const fu = A.creatureFineUrl('rat', 'front', 3), gu = A.creatureFineUrl('grubnash', 'front', 3); out.helper = [A.logicalOf(fu), A.logicalOf(gu)];
       const sm = A.fineSmooth(g, W, H, K); out.stair = [g[(K - 1) * W + K], sm[(K - 1) * W + K], sm[(K - 1) * W + K + 3]]; return out; });
     assert.deepEqual(all.low, [], 'every creature drawing is fine at its scales');
+    assert.ok(all.n.polish >= 8, 'the polished subjects are checked: ' + all.n.polish); delete all.n.polish;
     assert.deepEqual(all.n, { hand: 68, big: 26, boss: 28, floor: 64 }, 'counts ' + JSON.stringify(all.n));
     assert.equal(all.stage.length, 28, 'bosses, tower bosses and mini-bosses have a side view, so the fight stage draws them at its detail');
     assert.deepEqual(all.helper, [[32, 32], [64, 64]], 'A.creatureFineUrl paints a creature at a picture\'s scale and keeps its logical size');
@@ -167,10 +170,11 @@ const { chromium } = require('playwright');
       /* the hearth's beasts and the boss trophies at their detail */
       const fc = A.creatureFineCanvas('wild_griffin', 5, [32, 32]); out.hearth = fc && [fc.width, fc.logical, +A.fineness(fc, 5).toFixed(2)];
       out.farmSide = ['cow', 'pig', 'goat', 'bees'].every(id => !!A.VIEWS.side[id]);
+      out.n.polished = D.MONLIST.filter(m => A.viewScope(m) && A.VIEWS.side[m.id] && A.VIEWS.side[m.id].polish).length; /* left the builder group for the polished one (2b) */
       return out; });
     assert.deepEqual(bld.low, [], 'every builder drawing is fine at 2x, 3x and 6x');
     assert.deepEqual(bld.noView, [], 'every builder creature, animal, beast and farm animal has a front and a side view');
-    assert.ok(bld.n.creature >= 95 && bld.n.animal === 40 && bld.n.myth === 30 && bld.n.pet >= 180 && bld.n.farm === 6, 'counts ' + JSON.stringify(bld.n));
+    assert.ok(bld.n.creature + bld.n.polished >= 95 && bld.n.animal === 40 && bld.n.myth === 30 && bld.n.pet >= 180 && bld.n.farm === 6, 'counts ' + JSON.stringify(bld.n));
     assert.ok(bld.farmSide, 'the cow, pig, goat and hive have a side view for the farm scene');
     assert.deepEqual(bld.eye1, ['#ffffff', '#2a1c1f'], 'at 1x a builder eye is its two pixels, catch-light over the eye');
     assert.equal(bld.eye4[1], '#ffffff', 'at 4x the catch-light is a spot in the eye ' + JSON.stringify(bld.eye4));

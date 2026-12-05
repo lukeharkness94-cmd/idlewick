@@ -72,7 +72,14 @@ dated line to the history file.
   (routes every art hook; loaded last). Chunky and outlined (owner, 28 Nov;
   docs/pixel-art-style.md): top-left light, five-step ramps with cool shadows and warm lights, sphere-lit round forms,
   each silhouette outlined in its material's darkest colour; the hero and humanoid creatures are chibis with big heads
-  and two-pixel eyes; bosses have 64 × 64 drawings for the combat stage. **One pixel size for characters** (owner, 29 Nov:
+  and two-pixel eyes; bosses have 64 × 64 drawings for the combat stage. **Creatures, animals and people are drawn in
+  the polished front-on style** (owner, 5 Dec 2026, direction A: "go for this style on every single animal, creature
+  and animated thing"): today's front-on pose and proportions with real anatomy, a soft sphere light from the top left
+  (a one-pixel checker where two light steps meet, no hard bands), fur clumps, feather scallops and bars as texture,
+  and a true profile facing right as the side view; each is designed on a 64 × 64 source with the kit `A.POLISH`
+  (`js/pixel_polish.js`) and registered by id with `A.POLISH.own` in its batch's `js/pixel_polish_<n>.js`, keeping
+  ids, real sizes and archetypes. `docs/creature-polish.md` is the roster, the verdicts and the batches;
+  `tests/creature-polish.cjs` checks every polished subject. **One pixel size for characters** (owner, 29 Nov:
   "all creatures, monsters and the main character should use the same pixel count ... I like the count for the
   creatures"; 5 Dec: the fine look everywhere, below): a figure shown much larger than its drawing gets a bigger drawing
   rather than bigger pixels. The hero is one hand-drawn 72 × 96 figure (owner, 5 Dec), shown at 1× or 2× (the fight
@@ -927,7 +934,7 @@ dated line to the history file.
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
 `tests/regression.cjs` (Node only). Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
-`card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups). Art: `art-pixel`. Systems:
+`card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups). Art: `art-pixel`, `creature-polish`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
