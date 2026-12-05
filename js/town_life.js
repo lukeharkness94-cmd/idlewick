@@ -60,41 +60,46 @@ const sn = v => Math.round(v * FK) / FK;
 const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(sn(X), sn(Y), Math.max(1 / FK, sn(w)), Math.max(1 / FK, sn(h))); };
 const kOf = img => { const nat = img.naturalWidth || img.width || 0, lw = (A.natOf ? A.natOf(img)[0] : nat) || nat; return lw ? Math.max(1, Math.round(nat / lw)) : 1; };
 const sized = (e, W, H, K) => { e.width = W * K; e.height = H * K; const x = e.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(K, 0, 0, K, 0, 0); e.fineK = K; return e; };
+/* polished (owner, 5 Dec 2026: direction A, docs/creature-polish.md): each animal is outlined in its material's darkest
+   colour, lit from the top left (a light step on the back, a cool shadow underneath) and has one eye; at the scene's own
+   detail (FK 1) a pixel is a scene pixel, so only the light and the eye fit, and the sizes stay those above */
+const shade = (x, X, Y, w, c) => px(x, c, X, Y, w, 1);
 const ART = {
-  chicken: (x, X, Y, f, dir) => { const o = dir < 0 ? -1 : 1, hx = dir < 0 ? X : X + 2; px(x, '#f4f0e8', X, Y - 2, 3, 2); px(x, '#d8d0c0', X, Y - 1, 3, 1);
+  chicken: (x, X, Y, f, dir) => { const o = dir < 0 ? -1 : 1, hx = dir < 0 ? X : X + 2; px(x, '#f4f0e8', X, Y - 2, 3, 2); shade(x, X, Y - 1, 3, '#c8beac'); px(x, '#ffffff', X, Y - 2);
     if (f) { px(x, '#f4f0e8', hx + o, Y - 1); px(x, '#e04030', hx + o, Y - 2); px(x, '#e0a030', hx + 2 * o, Y); } else { px(x, '#f4f0e8', hx + o, Y - 2); px(x, '#e04030', hx + o, Y - 3); px(x, '#e0a030', hx + 2 * o, Y - 2); }
-    px(x, '#e0a030', X + 1, Y); },
-  sheep: (x, X, Y, f, dir) => { px(x, '#f2eee4', X, Y - 4, 6, 3); px(x, '#ffffff', X + 1, Y - 4, 3, 1); px(x, '#d8d2c4', X, Y - 2, 6, 1);
-    const hx = dir < 0 ? X - 2 : X + 6; px(x, '#3a3030', hx, f ? Y - 3 : Y - 4, 2, 2); px(x, '#3a3030', X + 1, Y - 1, 1, 1); px(x, '#3a3030', X + 4, Y - 1, 1, 1); },
-  cat: (x, X, Y, f, dir, col) => { const dk = '#00000040', hx = dir < 0 ? X - 1 : X + 3; px(x, col, X, Y - 2, 4, 2); px(x, col, hx, Y - 3, 2, 1); px(x, col, hx, Y - 4); px(x, col, hx + 1, Y - 4);
-    const tx = dir < 0 ? X + 4 : X - 1; px(x, col, tx, Y - (f ? 3 : 2), 1, f ? 2 : 1); px(x, dk, X, Y - 1, 4, 1); },
-  duck: (x, X, Y, f, dir) => { px(x, '#8a6a42', X, Y - 2, 4, 2); const hx = dir < 0 ? X - 1 : X + 3; px(x, '#3a7a4a', hx, Y - 4, 2, 2); px(x, '#e0a030', dir < 0 ? hx - 1 : hx + 2, Y - 3); px(x, '#ffffff60', X - 1, Y, 6, 1); },
+    px(x, '#d8901c', X + 1, Y); },
+  sheep: (x, X, Y, f, dir) => { px(x, '#f2eee4', X, Y - 4, 6, 3); px(x, '#ffffff', X + 1, Y - 4, 3, 1); px(x, '#c8c0b0', X, Y - 2, 6, 1); px(x, '#a8a094', X + 5, Y - 3);
+    const hx = dir < 0 ? X - 2 : X + 6; px(x, '#3a3030', hx, f ? Y - 3 : Y - 4, 2, 2); px(x, '#5a4a48', dir < 0 ? hx + 1 : hx, f ? Y - 3 : Y - 4); px(x, '#2a2222', X + 1, Y - 1, 1, 1); px(x, '#2a2222', X + 4, Y - 1, 1, 1); },
+  cat: (x, X, Y, f, dir, col) => { const r = A.ramp(col), hx = dir < 0 ? X - 1 : X + 3; px(x, col, X, Y - 2, 4, 2); px(x, r.hi, X, Y - 2, 3, 1); px(x, col, hx, Y - 3, 2, 1); px(x, col, hx, Y - 4); px(x, col, hx + 1, Y - 4);
+    const tx = dir < 0 ? X + 4 : X - 1; px(x, r.lo, tx, Y - (f ? 3 : 2), 1, f ? 2 : 1); px(x, r.out, X, Y - 1, 4, 1); },
+  duck: (x, X, Y, f, dir) => { px(x, '#9a8a70', X, Y - 2, 4, 2); px(x, '#7a3a2a', dir < 0 ? X : X + 3, Y - 2); shade(x, X, Y - 1, 4, '#6a5a44'); const hx = dir < 0 ? X - 1 : X + 3; px(x, '#2e6a44', hx, Y - 4, 2, 2); px(x, '#5aa06a', hx, Y - 4); px(x, '#e0b030', dir < 0 ? hx - 1 : hx + 2, Y - 3); px(x, '#ffffff60', X - 1, Y, 6, 1); },
   bird: (x, X, Y, f, dir, col) => { px(x, col, X, Y); px(x, col, X - 1, Y - (f ? 1 : 0)); px(x, col, X + 1, Y - (f ? 1 : 0)); if (f) { px(x, col, X - 2, Y - 1); px(x, col, X + 2, Y - 1); } else { px(x, col, X - 2, Y + 1); px(x, col, X + 2, Y + 1); } }
 };
 
-/* the same animals at the fine detail (FK >= 2): drawn in half scene pixels, facing right and mirrored, with an eye, a
-   comb, a beak, wool and whiskers of one fine pixel; the same sizes beside the townsfolk */
+/* the same animals at the fine detail (FK >= 2): hand-placed in half scene pixels, facing right and mirrored, the same
+   sizes beside the townsfolk. Each is a grid of letters over its palette: o the outline (the material's darkest colour),
+   d its cool shadow, b/w its base, l its warm light, h the highlight, e the eye, plus its own parts. */
 const FINE_ART = (() => { const H = .5, put = (x, X, Y, dir, w0) => (c, a, b, w = 1, h = 1) => px(x, c, dir < 0 ? X + w0 * H - (a + w) * H : X + a * H, Y + b * H, w * H, h * H);
+  const grid = (p, rows, pal, ox = 0, bottom = 0) => rows.forEach((row, j) => { const b = bottom - (rows.length - 1 - j); for (let i = 0; i < row.length; i++) { const c = pal[row[i]]; if (c) p(c, ox + i, b); } });
+  const HEN = { o: '#6e6254', w: '#f2ede2', l: '#ffffff', h: '#ffffff', d: '#c4baa8', r: '#d83a2a', y: '#e0a030', e: '#141018' };
+  const HEN0 = ['.....rr..', '....olho.', 'o...owey.', 'ol..owr..', 'olowwwwo.', 'owlwwwdo.', '.oddddo..', '..y..y...'];
+  const HEN1 = ['o........', 'ol.......', 'olowwwrr.', 'owlwwolho', '.oddddoey', '..y..y.r.'];
+  const SHEEP = { o: '#7a7068', w: '#ece6d8', l: '#fbf8f0', h: '#ffffff', d: '#bcb6aa', f: '#3a3030', F: '#5e4c4a', e: '#d8d0b8', k: '#2a2222' };
+  const SHEEP0 = ['..oooooooo.....', '.ohlhlwlwwo.oo.', 'ohlwwlwwlwwofFo', 'owwlwwwlwwwofeo', 'owwwwwwwwwdoffo', 'odwwdwwdwwdo.o.', '.oddddddddo....', '..k.k...k.k....', '..k.k...k.k....'];
+  const SHEEP1 = ['..oooooooo.....', '.ohlhlwlwwo....', 'ohlwwlwwlwwo...', 'owwlwwwlwwwooo.', 'owwwwwwwwwdofFo', 'odwwdwwdwwdofeo', '.oddddddddooffo', '..k.k...k.k.oo.', '..k.k...k.k....'];
+  const CAT0 = ['........o.o.', '.......olhlo', 'o......obebo', 'ol.ooooobbbn', '.oolhllbbbbo', '..olbbbbbbo.', '...oddddddo.', '...b.d..b.d.'];
+  const CAT1 = ['........o.o.', '.......olhlo', '.......obebo', '...ooooobbbn', '..olhllbbbbo', 'ooolbbbbbbo.', '...oddddddo.', '...b.d..b.d.'];
+  const DUCK = { o: '#2e261c', b: '#a89878', l: '#cabca0', d: '#6a5a44', c: '#7a3a2a', w: '#f0ece4', g: '#2e6a44', G: '#5aa06a', e: '#101418', y: '#e0b030', k: '#1a1a20' };
+  const DUCK0 = ['......ooo..', '.....oGgo..', '.....ogeyy.', 'k....owwo..', 'kooooccbbo.', 'oblbbbbcco.', 'odbbbbbbbo.', '.odddddddo.'];
   return {
-    chicken: (x, X, Y, f, dir) => { const p = put(x, X, Y, dir, 6), W1 = '#f4f0e8', W2 = '#d8d0c0', W3 = '#b8ae9c';
-      p(W2, 0, -5, 1, 1); p(W1, 1, -4, 3, 1); p(W1, 0, -3, 5, 1); p(W2, 0, -3, 1, 1); p(W1, 0, -2, 6, 1); p(W2, 2, -2, 2, 1); p(W3, 3, -2, 1, 1); p(W2, 1, -1, 4, 1); p(W3, 4, -1, 1, 1); p('#ffffff', 2, -4, 1, 1);
-      if (f) { p(W1, 5, -3, 2, 2); p('#e04030', 6, -4, 1, 1); p('#141018', 6, -3, 1, 1); p('#e0a030', 7, -2, 1, 1); p('#c83020', 5, -1, 1, 1); }
-      else { p(W1, 5, -6, 2, 3); p('#e04030', 5, -7, 2, 1); p('#141018', 6, -5, 1, 1); p('#e0a030', 7, -5, 1, 1); p('#c83020', 6, -3, 1, 1); }
-      p('#e0a030', 2, 0, 1, 1); p('#e0a030', f ? 4 : 3, 0, 1, 1); },
-    sheep: (x, X, Y, f, dir) => { const p = put(x, X, Y, dir, 12), W1 = '#f2eee4', W2 = '#d8d2c4', W3 = '#ffffff', F = '#3a3030';
-      p(W1, 1, -8, 10, 1); p(W1, 0, -7, 12, 4); p(W2, 0, -4, 12, 1); p(W2, 1, -3, 10, 1);
-      for (const [a, b] of [[2, -8], [5, -8], [8, -8], [1, -6], [4, -6], [7, -7], [10, -6]]) p(W3, a, b, 1, 1); for (const [a, b] of [[3, -5], [6, -5], [9, -5], [1, -4], [11, -6]]) p(W2, a, b, 1, 1);
-      const hy = f ? -6 : -8; p(F, 12, hy, 3, 4); p(F, 11, hy, 1, 1); p('#5a4a48', 13, hy, 1, 1); p('#c8c0b0', 14, hy + 1, 1, 1); p(W3, 12, hy - 1, 2, 1);
-      for (const a of [2, 4, 8, 10]) p(F, a, -2, 1, 2); },
-    cat: (x, X, Y, f, dir, col) => { const p = put(x, X, Y, dir, 8), dk = '#00000050', lt = '#ffffff40';
-      p(col, 0, -4, 8, 3); p(col, 1, -5, 6, 1); p(lt, 1, -5, 4, 1); p(dk, 1, -1, 6, 1); p(col, 1, -1, 1, 1); p(col, 6, -1, 1, 1);
-      p(col, 7, -7, 4, 3); p(col, 7, -8, 1, 1); p(col, 10, -8, 1, 1); p('#141018', 9, -6, 1, 1); p('#e88a9a', 10, -5, 1, 1);
-      if (f) { p(col, -1, -6, 1, 3); p(col, -2, -7, 1, 1); } else { p(col, -1, -4, 1, 2); p(col, -2, -3, 1, 1); } },
-    duck: (x, X, Y, f, dir) => { const p = put(x, X, Y, dir, 8);
-      p('#8a6a42', 0, -4, 8, 3); p('#a8845a', 1, -4, 5, 1); p('#6a4a2c', 2, -3, 3, 1); p('#e8e0d0', 0, -1, 1, 1); p('#3a7a4a', 6, -8, 3, 4); p('#5aa06a', 6, -8, 1, 1); p('#ffffff', 6, -4, 3, 1); p('#141018', 8, -7, 1, 1); p('#e0a030', 9, -6, 2, 1);
-      p('#ffffff50', -2, 0, 12, 1); p('#ffffff30', -1, 1, 10, 1); },
-    bird: (x, X, Y, f, dir, col) => { const p = put(x, X - 2.5, Y, 1, 10); p(col, 4, 0, 2, 1);
-      if (f) { p(col, 2, -1, 2, 1); p(col, 6, -1, 2, 1); p(col, 0, -2, 2, 1); p(col, 8, -2, 2, 1); } else { p(col, 2, 0, 2, 1); p(col, 6, 0, 2, 1); p(col, 0, 1, 2, 1); p(col, 8, 1, 2, 1); } }
+    chicken: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 7), f ? HEN1 : HEN0, HEN, -1),
+    sheep: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 12), f ? SHEEP1 : SHEEP0, SHEEP, 0, -1),
+    cat: (x, X, Y, f, dir, col) => { const r = A.ramp(col), pal = { o: r.out, d: r.lo, b: col, l: r.hi, h: r.gl, e: '#141018', n: '#e88a9a' };
+      grid(put(x, X, Y, dir, 8), f ? CAT1 : CAT0, pal, -2, -1); },
+    duck: (x, X, Y, f, dir) => { const p = put(x, X, Y, dir, 8); grid(p, DUCK0, DUCK, -1, -1); p('#ffffff50', -2, 0, 12, 1); p('#ffffff30', -1, 1, 10, 1); },
+    bird: (x, X, Y, f, dir, col) => { const p = put(x, X - 2.5, Y, 1, 10), r = A.ramp(col), tip = r.out, under = r.lo;
+      if (f) grid(p, ['kw......wk', '..ww..ww..', '....wd....'], { k: tip, w: col, d: under }, 0, 0);
+      else grid(p, ['..wwddww..', 'kw......wk'], { k: tip, w: col, d: under }, 0, 1); }
   }; })();
 const art = kind => (FK > 1 ? FINE_ART[kind] : ART[kind]);
 /* ---------- one town's life ---------- */

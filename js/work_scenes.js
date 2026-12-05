@@ -205,6 +205,56 @@ const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(
   return { kind, dk, key, out, magic, windows, lamp: LAMP[dk], sky: SKY[dk] || 0 }; };
 
 /* ---------- small life: one or two creatures or effects per workplace ---------- */
+/* ---------- polished small life (owner, 5 Dec 2026: direction A, docs/creature-polish.md) ----------
+   At the fine detail (FK 3: a fine pixel a third of a district pixel, the hero's own pixel) each little animal is a
+   hand-placed sprite: outlined in its material's darkest colour, lit from the top left with a cool shadow under it,
+   one eye. The sprites keep the footprint, place and motion of the district-pixel drawings they replace, which stay
+   for the plain detail (FK 1). Rows are letters over a palette: o outline, d shadow, b base, l light, h highlight,
+   e the eye, and a few parts of their own. */
+const SPR = {
+  squirrelRun0: ['..ooo', '.ollbo', 'olhllbo..........o.o', 'ollllbo.........obob', 'obllbdo........obbbbo', '.obbbdo.......obbbebo', '..obbbdoooooo.obbbbbn', '...odbbbllllbobbwwwo', '....oobbbbbbbbbwwwo', '......odbbbbbbbdddo', '.....oddo.......oddo', '....ooo..........ooo'],
+  squirrelRun1: ['..ooo', '.ollbo', 'olhllbo..........o.o', 'ollllbo.........obob', 'obllbdo........obbbbo', '.obbbdo.......obbbebo', '..obbbdoooooo.obbbbbn', '...odbbbllllbobbwwwo', '....oobbbbbbbbbwwwo', '......odbbbbbbbdddo', '.......odo...odo', '.......oo....oo'],
+  squirrelSit0: ['..ooo', '.ollbo', 'olhllbo....o.o', 'ollllbo...obobo', 'obllbdo..obbbbo', 'obbbbdo.obbbebo', '.obbbbdoobbbbbn', '..obbbbdobwwbo', '...odbbbbwwwbo', '....oddbbwwwbo', '.....oddddddo', '......ooo.ooo'],
+  squirrelSit1: ['.', '..ooo', '.ollbo.....o.o', 'olhllbo...obobo', 'ollllbo..obbbbo', 'obllbdo.obbbebo', '.obbbbdoobbbbbn', '..obbbbdobwwbo', '...odbbbbwwwbo', '....oddbbwwwbo', '.....oddddddo', '......ooo.ooo'],
+  robin0: ['..........ooo', '.........obllo', '........obbbebo', '...ooooooobbbbyy', '.oolllllrrrrbo', 'odbbbbbrrrrrro', '.oddbbbbrrrro', '..ooddddddoo', '......k..k', '.....kk.kk'],
+  robinPeck: ['', '', '...ooooooo', '.oolllllloo', 'odbbbbbbrrrooo', '.oddbbbbrrrobllo', '..ooddddddrobbbeo', '......k..k.obbbyy', '.....kk.kk..oo'],
+  pigeon0: ['...........ooo', '..........obllo', '.........obbebo', '..oooooooggbbyy', '.olllllllgggo', 'odllbbbbbbbbo', '.oddbbbbbbbdo', '..oodddddddo', '......r..r', '.....rr.rr'],
+  pigeonPeck: ['', '', '..oooooooo', '.olllllllgoo', 'odllbbbbbggboo', '.oddbbbbbggbllo', '..ooddddddobbeo', '......r..r.obyy', '.....rr.rr..oo'],
+  pigeonFly0: ['..o', '.olo', '..olo', '...olo..ooo', '.oooobbbbbeyy', 'odddddddddoo', '.oo'],
+  pigeonFly1: ['', '', '....ooooooo', '.oolbbbbbbeyy', 'oddddddddoo', '...olo', '..olo', '.olo', '..o'],
+  rabbit0: ['.........oo.oo', '.........olool', '.........olool', '.........olobl', '........obbbbo', '..ooo..obbbebo', '.olllooobbbbbn', 'whllllllbbbbo', 'wwbbbbbbbbbo', '.odbbbbbdbbo', '..oddddddddo', '...oooo.ooo'],
+  rabbit1: ['..........oo.o', '.........oloo', '.........olool', '.........olobl', '........obbbbo', '..ooo..obbbebo', '.olllooobbbbbn', 'whllllllbbbbo', 'wwbbbbbbbbbo', '.odbbbbbdbbo', '..oddddddddo', '...oooo.ooo'],
+  mouse0: ['...........o', '..........olo', '....oooooobbo', '...olllllbbebo', '..obbbbbbbbbbn', '..oddbbbbbddo', 'ttooddddddoo', '.....o..o'],
+  hopper0: ['..........ooo', '.........obllo', '........obbbeo', '...oooooobbbyy', '.oolllllbwwo', 'odbbbbbwwwwo', '.oddbbbbwwo', '..ooddddoo', '.....k.k', '....kk.kk'],
+  hopperPeck: ['', '', '...ooooooo', '.oolllllloo', 'odbbbbbbwwooo', '.oddbbbbwwobllo', '..ooddddddobbeo', '.....k.k..obyy', '....kk.kk..oo'],
+  catSleep0: ['......................o...o', '.....................obo.obo', '..........ooooooo...obbbobbbo', '.......oooblhhllboo.obbbbbbbbo', '.....oolllllhlllbbbooblbbbbbbbo', '....oblllslllslbbbbbobbbbbbbbbo', '...oblllsllllsllbbbbobbccbbbbno', '..obllbsbbbbbsbbbbbbobbbbbbbbo', '.obbbbsbbbbbsbbbbbbbbobbbbbbo', '.obbbsbbbbbsbbbbbbbbbdobbbbbo', 'obbbbbbbbbbbbbbbbbbbbddoooooo', 'odddddddddddddddddddddddddo', 'ooolllllllllllllllllllllllo', '...ooooooooooooooooooooooo'],
+  catSleep1: ['......................o...o', '.....................obo.obo', '....................obbbobbbo', '..........ooooooo...obbbbbbbbo', '.......ooollhlllboo.oblbbbbbbbo', '.....oollslllslbbbboobbbbbbbbbo', '....olllsllllsllbbbbobbccbbbbno', '...ollbsbbbbbsbbbbbbobbbbbbbbo', '..obbbsbbbbbsbbbbbbbbobbbbbbo', '.obbbsbbbbbsbbbbbbbbbdobbbbbo', '.bbbbbbbbbbbbbbbbbbbbddoooooo', 'odddddddddddddddddddddddddo', 'ooolllllllllllllllllllllllo', '...ooooooooooooooooooooooo'],
+  catLook0: ['......................o...o', '.....................obo.obo', '.....................obbbobbbo', '.....................obbbbbbbbo', '.....................oblbbebbbbo', '..........ooooooo....obbbbbbbbno', '.......oooblhhllboo..obbbbbbbo', '.....oolllllhlllbbbooobbbbbbo', '....oblllslllslbbbbbbobbbbbo', '...oblllsllllsllbbbbbbobbbbo', '..obllbsbbbbbsbbbbbbbbbobbbbo', '.obbbbsbbbbbsbbbbbbbbbbbbbbbo', 'odddddddddddddddddddddddddddo', 'ooolllllllllllllllllllllllllo', '...oooooooooooooooooooooooooo'],
+  catLook1: ['......................o...o', '.....................obo.obo', '.....................obbbobbbo', '.....................obbbbbbbbo', '.....................oblbbebbbbo', '..........ooooooo....obbbbbbbbno', '.......oooblhhllboo..obbbbbbbo', '.....oolllllhlllbbbooobbbbbbo', '....oblllslllslbbbbbbobbbbbo', '...oblllsllllsllbbbbbbobbbbo', '..obllbsbbbbbsbbbbbbbbbobbbbo', '.obbbbsbbbbbsbbbbbbbbbbbbbbbo', 'odddddddddddddddddddddddddddo', 'ooolllllllllllllllllllllllllo', '...oooooooooooooooooooooooooo'],
+  fishUp: ['......o', '..ooooho', '.ohhllbo', 'obllbbdo', '.oddddo', 'f.oooo', 'ff'],
+  fishDown: ['ff', 'f.oooo', '.ohhllbo', 'obllbbdo', '.oddddo', '..oooo'],
+  bird0: ['o.......o', '.oo...oo', '...odo'],
+  bird1: ['...odo', '.oo...oo', 'o.......o'],
+  gull0: ['k.......k', '.ww...ww', '...wdw'],
+  gull1: ['...wdw', '.ww...ww', 'k.......k']
+};
+/* draw a sprite: facing right with its box's left edge at X and its bottom row on district row Y; dir < 0 mirrors it in
+   the box (box width W in district pixels) */
+const sprite = (g, key, pal, X, Y, dir = 1, W = wid(key)) => { const rows = SPR[key], n = rows.length;
+  rows.forEach((row, j) => { const yy = Y + 1 - (n - j) * U; for (let i = 0; i < row.length; i++) { const c = pal[row[i]]; if (c) g.d(c, dir < 0 ? X + W - (i + 1) * U : X + i * U, yy); } }); };
+const fine = () => FK >= 3;
+const PAL = {
+  squirrel: { o: '#3a1c10', d: '#7a4428', b: '#a0603a', l: '#c8885a', h: '#e8b080', w: '#ecdcbc', e: '#140c0c', n: '#3a2018' },
+  robin: { o: '#2e2018', d: '#5a4430', b: '#7a5a3a', l: '#9a7a54', r: '#d8603a', e: '#140c0c', y: '#3a2a1e', k: '#4a3a2e' },
+  pigeon: { o: '#3a3a4a', d: '#6a6a7a', b: '#8a8a9a', l: '#aeaebe', g: '#4a8a6a', e: '#e0a040', y: '#d8a098', r: '#d8704a' },
+  rabbit: { o: '#3a2a1e', d: '#6a5440', b: '#9a7a5a', l: '#b89a76', h: '#d0b896', w: '#f4f0e8', e: '#140c0c', n: '#c88a8a' },
+  rabbitNight: { o: '#1e1812', d: '#3a3024', b: '#5a4a3a', l: '#6a5a48', h: '#7a6a56', w: '#a8a49c', e: '#0a0808', n: '#6a4a4a' },
+  mouse: { o: '#3e3632', d: '#6a605a', b: '#8a8078', l: '#a89e94', e: '#1a1010', n: '#c89a9a', t: '#6a605a' },
+  fish: { o: '#3a4a58', d: '#7a8a98', b: '#a8b8c4', l: '#c8d8e0', h: '#eef6fa', f: '#7a8a98' },
+  gull: { k: '#6a6a74', w: '#f8f8f8', d: '#c8c8d0' } };
+const catPal = col => ({ o: mixc(col, '#2a1408', .62), c: mixc(col, '#2a1408', .62), d: mixc(col, '#3a2418', .35), b: col, l: mixc(col, '#ffffff', .3), h: mixc(col, '#ffffff', .5), s: mixc(col, '#3a2418', .22), e: '#6ab04a', n: '#e88a9a' });
+const hopPal = (col, belly) => ({ o: mixc(col, '#140c10', .6), d: mixc(col, '#1a1838', .34), b: col, l: mixc(col, '#fff2c8', .28), w: belly, e: '#140c0c', y: '#e0a030', k: '#3a2a1a' });
+const wid = key => Math.max(...SPR[key].map(r => r.length)) * U;
 const LIFE = {};
 /* a squirrel scampers along the fence rail, stops, flicks its tail and goes on */
 LIFE.squirrel = () => ({ x: -10, y: 68, dir: 1, mode: 'away', wait: rand(4, 10), f: 0,
@@ -214,6 +264,7 @@ LIFE.squirrel = () => ({ x: -10, y: 68, dir: 1, mode: 'away', wait: rand(4, 10),
     if (this.mode === 'run' && (this.dir > 0 ? this.x >= this.goal : this.x <= this.goal)) { this.mode = 'sit'; this.wait = rand(1.5, 3.5); }
     if (this.mode === 'off' && (this.x < 30 || this.x > 210)) { this.mode = 'away'; this.wait = rand(12, 26); } },
   draw(g) { if (this.mode === 'away') return; const x = Math.round(this.x), y = this.y, d = this.dir, c = '#a0603a', lt = '#c8885a';
+    if (fine()) { sprite(g, (this.mode === 'sit' ? 'squirrelSit' : 'squirrelRun') + (this.f ? 1 : 0), PAL.squirrel, x - 2, y, d); return; }
     g.p(c, x, y - 2, 3, 2); g.p(lt, x, y - 2, 3, 1); g.p(c, d > 0 ? x + 3 : x - 2, y - 3, 2, 2); g.p('#1a1010', d > 0 ? x + 4 : x - 2, y - 3, 1, 1); g.p(c, d > 0 ? x + 3 : x - 1, y - 4, 1, 1);
     const tx = d > 0 ? x - 2 : x + 3; if (this.mode === 'sit') { g.p(c, tx, y - 5 + this.f, 2, 4 - this.f); g.p(lt, tx, y - 5 + this.f, 1, 1); } else { g.p(c, tx, y - 3, 2, 2); g.p(c, d > 0 ? tx - 1 : tx + 2, y - 4, 1, 1); }
     if (this.mode !== 'sit') { g.p(c, x + this.f, y, 1, 1); g.p(c, x + 2 - this.f, y, 1, 1); } } });
@@ -225,6 +276,7 @@ LIFE.robin = () => ({ x: -10, dir: 1, mode: 'away', wait: rand(5, 12), f: 0, t: 
       if (this.mode === 'off' && (this.x < 56 || this.x > 238)) { this.mode = 'away'; this.wait = rand(14, 30); } return; }
     this.f = Math.sin(this.t * 7) > .55 ? 2 : 0; if ((this.wait -= dt) <= 0) { this.mode = 'off'; this.dir = Math.random() < .5 ? 1 : -1; } },
   draw(g, L) { if (this.mode === 'away') return; const x = Math.round(this.x), y = (L.A ? L.A.B : 95) - (this.f === 1 ? 1 : 0), d = this.dir, br = '#7a5a3a', rd = '#d8603a';
+    if (fine()) { sprite(g, this.f === 2 ? 'robinPeck' : 'robin0', PAL.robin, x - 2, y, d); return; }
     g.p(br, x - 1, y - 3, 4, 2); g.p(rd, d > 0 ? x + 1 : x - 1, y - 2, 2, 1); g.p(br, d > 0 ? x + 2 : x - 2, y - 4 + (this.f === 2 ? 2 : 0), 2, 2); g.p('#1a1010', d > 0 ? x + 3 : x - 2, y - 4 + (this.f === 2 ? 2 : 0), 1, 1);
     g.p(br, d > 0 ? x - 2 : x + 3, y - 3, 1, 1); g.p('#3a2a1e', x, y - 1); g.p('#3a2a1e', x + 1, y - 1); } });
 /* birds cross the sky now and then */
@@ -232,6 +284,7 @@ LIFE.birds = (y0 = 52) => ({ x: -20, dir: 1, wait: rand(8, 20), on: false,
   step(dt) { if (!this.on) { if ((this.wait -= dt) <= 0) { this.on = true; this.dir = Math.random() < .5 ? 1 : -1; this.x = this.dir > 0 ? 40 : 200; this.y = y0 + rand(-4, 4); this.n = 2 + Math.floor(rand(0, 2)); } return; }
     this.x += this.dir * 22 * dt; this.t = (this.t || 0) + dt; if (this.x < 30 || this.x > 210) { this.on = false; this.wait = rand(18, 40); } },
   draw(g, L) { if (!this.on) return; const c = L.dark > .5 ? '#1a1a2a' : '#3a3a44'; for (let i = 0; i < this.n; i++) { const x = this.x - this.dir * i * 6, y = this.y + (i % 2) * 2, f = Math.floor(this.t * 6 + i) % 2;
+    if (fine()) { sprite(g, 'bird' + f, { o: c, d: mixc(c, '#8890a0', .35) }, Math.round(x) - 1.5 + U, Math.round(y) + (f ? 0 : 1), 1); continue; }
     g.p(c, x, y); g.p(c, x - 1, y - f); g.p(c, x + 1, y - f); g.p(c, x - 2, y - 1 + f * 0); g.p(c, x + 2, y - 1); } } });
 /* a drip gathers on the mine's lintel and falls; dust hangs in the lamp light */
 LIFE.drip = () => ({ y: 59, grow: 0, wait: rand(2, 5), mode: 'grow',
@@ -248,7 +301,8 @@ LIFE.fishjump = (box = [130, 66, 200, 82]) => ({ wait: rand(4, 9), on: false,
   step(dt) { if (!this.on) { if ((this.wait -= dt) <= 0) { this.on = true; this.t = 0; this.x0 = rand(box[0], box[2]); this.y0 = rand(box[1], box[3]); this.dir = Math.random() < .5 ? 1 : -1; } return; }
     if ((this.t += dt) > 1.3) { this.on = false; this.wait = rand(7, 16); } },
   draw(g) { if (!this.on) return; const k = this.t / .7, c = 'rgba(230,244,250,.8)';
-    if (k <= 1) { const x = this.x0 + this.dir * k * 10, y = this.y0 - Math.sin(k * Math.PI) * 7; g.p('#b8c8d0', x - (k < .5 ? 0 : 1), y, 3, 1); g.p('#e8f0f4', x + (this.dir > 0 ? 2 : 0), y - (k < .5 ? 1 : 0), 1, 1); g.p('#7a8a98', x - this.dir, y + (k < .5 ? 1 : -1), 1, 1); }
+    if (k <= 1 && fine()) { const x = this.x0 + this.dir * k * 10, y = this.y0 - Math.sin(k * Math.PI) * 7; sprite(g, k < .5 ? 'fishUp' : 'fishDown', PAL.fish, Math.round(x) - 1, Math.round(y) + 1, this.dir); }
+    else if (k <= 1) { const x = this.x0 + this.dir * k * 10, y = this.y0 - Math.sin(k * Math.PI) * 7; g.p('#b8c8d0', x - (k < .5 ? 0 : 1), y, 3, 1); g.p('#e8f0f4', x + (this.dir > 0 ? 2 : 0), y - (k < .5 ? 1 : 0), 1, 1); g.p('#7a8a98', x - this.dir, y + (k < .5 ? 1 : -1), 1, 1); }
     if (this.t < .45) g.ring(c, this.x0, this.y0 + 1, 1 + this.t * 6); const t2 = this.t - .7; if (t2 > 0 && t2 < .5) g.ring(c, this.x0 + this.dir * 10, this.y0 + 1, 1 + t2 * 6); } });
 /* a dragonfly hovers and darts over the water by day */
 LIFE.dragonfly = (box = [96, 64, 160, 84]) => ({ x: rand(box[0], box[2]), y: rand(box[1], box[3]), gx: 0, gy: 0, wait: 0,
@@ -262,6 +316,7 @@ LIFE.pigeon = (x0 = 140, x1 = 186, y = 95) => ({ x: rand(x0, x1), dir: 1, mode: 
     else if (this.mode === 'fly') { this.x += this.dir * 40 * dt; this.yy -= 22 * dt; this.f = Math.floor(this.t * 10) % 2; if (this.yy < 40) { this.mode = 'gone'; this.wait = rand(10, 20); } }
     else if ((this.wait -= dt) <= 0) { this.mode = 'peck'; this.yy = y; this.x = rand(x0, x1); this.wait = rand(2, 4); } },
   draw(g) { if (this.mode === 'gone') return; const x = Math.round(this.x), y = Math.round(this.yy), d = this.dir, c = '#8a8a9a', dk = '#5a5a6a';
+    if (fine()) { sprite(g, this.mode === 'fly' ? 'pigeonFly' + this.f : this.f ? 'pigeonPeck' : 'pigeon0', PAL.pigeon, x - 1, y, d); return; }
     if (this.mode === 'fly') { g.p(c, x, y - 2, 3, 1); g.p(c, x - 1, y - 3 - this.f, 2, 1); g.p(c, x + 2, y - 3 - this.f, 2, 1); return; }
     g.p(c, x, y - 2, 3, 2); g.p(dk, d > 0 ? x : x + 2, y - 2, 1, 1); const hx = d > 0 ? x + 3 : x - 1; g.p(dk, hx, y - 3 + this.f * 2, 1, 1); g.p('#4a8a6a', d > 0 ? x + 2 : x, y - 2, 1, 1); g.p('#d8704a', x + 1, y, 1, 1); } });
 /* a rabbit in the far meadow: sits, twitches an ear, hops a little way */
@@ -269,6 +324,7 @@ LIFE.rabbit = (x0 = 70, x1 = 180, y = 80) => ({ x: rand(x0, x1), dir: 1, mode: '
   step(dt) { this.t = (this.t || 0) + dt; if (this.mode === 'sit') { this.f = Math.sin(this.t * 3) > .85 ? 1 : 0; if ((this.wait -= dt) <= 0) { this.mode = 'hop'; this.h = 0; this.dir = Math.random() < .5 ? -1 : 1; } }
     else { this.h += dt; this.x = clamp(this.x + this.dir * 14 * dt, x0, x1); if (this.h > .45) { this.mode = 'sit'; this.wait = rand(2.5, 7); } } },
   draw(g, L) { const x = Math.round(this.x), hop = this.mode === 'hop' ? Math.round(Math.sin(this.h / .45 * Math.PI) * 2) : 0, yy = y - hop, c = L.dark > .6 ? '#5a4a3a' : '#9a7a5a', d = this.dir;
+    if (fine()) { sprite(g, 'rabbit' + (this.f ? 1 : 0), L.dark > .6 ? PAL.rabbitNight : PAL.rabbit, x - 1, yy, d); return; }
     g.p(c, x, yy - 2, 3, 2); g.p(c, d > 0 ? x + 2 : x - 1, yy - 3, 2, 2); g.p(c, d > 0 ? x + 2 : x, yy - 5, 1, 2); if (!this.f) g.p(c, d > 0 ? x + 3 : x - 1, yy - 5, 1, 2); g.p('#f4f0e8', d > 0 ? x - 1 : x + 3, yy - 2, 1, 1); } });
 /* butterflies by day (summer, or wherever flowers are), fireflies at night */
 LIFE.butterfly = (box = [70, 60, 190, 86], always = false) => ({ b: Array.from({ length: 2 }, () => ({ x: rand(box[0], box[2]), y: rand(box[1], box[3]), p: rand(0, 6.28), c: pick(['#f0d060', '#f4f0f4', '#e09040']) })),
@@ -280,7 +336,7 @@ LIFE.fireflies = (box = [60, 60, 190, 92]) => ({ f: Array.from({ length: 6 }, ()
 /* gulls wheel over the harbour */
 LIFE.gulls = () => ({ g: Array.from({ length: 2 }, () => ({ cx: rand(90, 170), cy: rand(48, 58), r: rand(10, 22), a: rand(0, 6.28), sp: rand(.4, .7) * (Math.random() < .5 ? -1 : 1) })),
   step(dt) { this.t = (this.t || 0) + dt; for (const q of this.g) q.a += q.sp * dt; },
-  draw(g) { for (const q of this.g) { const x = q.cx + Math.cos(q.a) * q.r * 1.6, y = q.cy + Math.sin(q.a) * q.r * .4, f = Math.floor(this.t * 4 + q.r) % 2; g.p('#f8f8f8', x, y); g.p('#f8f8f8', x - 1, y - f); g.p('#f8f8f8', x + 1, y - f); g.p('#c8c8d0', x - 2, y - 1); g.p('#c8c8d0', x + 2, y - 1); } } });
+  draw(g) { for (const q of this.g) { const x = q.cx + Math.cos(q.a) * q.r * 1.6, y = q.cy + Math.sin(q.a) * q.r * .4, f = Math.floor(this.t * 4 + q.r) % 2; if (fine()) { sprite(g, 'gull' + f, PAL.gull, Math.round(x) - 1.5 + U, Math.round(y) + (f ? 0 : 1)); continue; } g.p('#f8f8f8', x, y); g.p('#f8f8f8', x - 1, y - f); g.p('#f8f8f8', x + 1, y - f); g.p('#c8c8d0', x - 2, y - 1); g.p('#c8c8d0', x + 2, y - 1); } } });
 /* embers lift off a fire and fade */
 LIFE.embers = (x0, x1, y0, rise = 26) => ({ e: [], wait: 0,
   step(dt) { if ((this.wait -= dt) <= 0 && this.e.length < 9) { this.e.push({ x: rand(x0, x1), y: y0, t: 0, life: rand(1, 2), dx: rand(-4, 4) }); this.wait = rand(.25, .8); }
@@ -298,6 +354,7 @@ LIFE.bubbles = (x, y, w) => ({ b: [], step(dt) { if (Math.random() < dt * 4 && t
 LIFE.cat = (x, y, col = '#e0a060') => ({ wait: rand(6, 12), mode: 'sleep',
   step(dt) { this.t = (this.t || 0) + dt; if ((this.wait -= dt) <= 0) { this.mode = this.mode === 'sleep' ? 'look' : 'sleep'; this.wait = this.mode === 'look' ? rand(2, 4) : rand(10, 22); } },
   draw(g) { const br = Math.sin(this.t * 1.6) > .2 ? 1 : 0, ol = mixc(col, '#2a1408', .62), dk = mixc(col, '#3a2418', .35), lt = mixc(col, '#ffffff', .3), st = mixc(col, '#3a2418', .22);
+    if (fine()) { sprite(g, (this.mode === 'look' ? 'catLook' : 'catSleep') + (br ? 0 : 1), this.pal = this.pal || catPal(col), x - 1, y); return; }
     /* curled up, nose to tail: a long low back that rises a pixel on each breath, tabby stripes, a coloured outline */
     g.p(ol, x + 1, y - 3 - br, 5, 1); g.p(ol, x - 1, y - 1, 1, 2); g.p(ol, x, y - 2, 1, 1);
     if (br) g.p(col, x + 1, y - 3, 5, 1); g.p(col, x + 1, y - 2, 6, 1); g.p(col, x, y - 1, 7, 1); g.p(dk, x, y, 9, 1);
@@ -312,13 +369,14 @@ LIFE.mouse = (y = 96) => ({ x: -5, mode: 'away', wait: rand(5, 12), dir: 1,
     if (this.mode === 'sniff') { if ((this.wait -= dt) <= 0) this.mode = 'off'; return; }
     this.x += this.dir * 40 * dt; if (this.mode === 'run' && Math.abs(this.x - this.stop) < 2) { this.mode = 'sniff'; this.wait = rand(.8, 1.8); }
     if (this.x < 40 || this.x > 200) { this.mode = 'away'; this.wait = rand(14, 30); } },
-  draw(g) { if (this.mode === 'away') return; const x = Math.round(this.x), d = this.dir, c = '#8a8078'; g.p(c, x, y - 2, 3, 2); g.p(c, d > 0 ? x + 3 : x - 1, y - 1, 1, 1); g.p('#c89a9a', d > 0 ? x + 1 : x + 1, y - 3, 1, 1); g.p('#6a605a', d > 0 ? x - 2 : x + 3, y - 1, 2, 1);
+  draw(g) { if (this.mode === 'away') return; const x = Math.round(this.x), d = this.dir, c = '#8a8078'; if (fine()) { sprite(g, 'mouse0', PAL.mouse, x - 2, y, d); return; } g.p(c, x, y - 2, 3, 2); g.p(c, d > 0 ? x + 3 : x - 1, y - 1, 1, 1); g.p('#c89a9a', d > 0 ? x + 1 : x + 1, y - 3, 1, 1); g.p('#6a605a', d > 0 ? x - 2 : x + 3, y - 1, 2, 1);
     if (this.mode === 'sniff' && Math.sin(this.t * 14) > 0) g.p('#1a1010', d > 0 ? x + 4 : x - 2, y - 1, 1, 1); } });
 /* a sparrow or a crow hops about the yard floor and pecks */
 LIFE.hopper = (x0, x1, y, col = '#8a6a4a', belly = '#d8c8a8') => ({ x: rand(x0, x1), dir: 1, wait: rand(1, 3), mode: 'peck',
   step(dt) { this.t = (this.t || 0) + dt; if (this.mode === 'peck') { if ((this.wait -= dt) <= 0) { this.mode = 'hop'; this.h = 0; this.dir = Math.random() < .5 ? -1 : 1; } }
     else { this.h += dt; this.x = clamp(this.x + this.dir * 16 * dt, x0, x1); if (this.h > .25) { this.mode = Math.random() < .3 ? 'hop' : 'peck'; this.h = 0; this.wait = rand(.8, 3); } } },
   draw(g) { const x = Math.round(this.x), hop = this.mode === 'hop' ? 1 : 0, peck = this.mode === 'peck' && Math.sin(this.t * 7) > .4 ? 1 : 0, d = this.dir, yy = y - hop;
+    if (fine()) { sprite(g, peck ? 'hopperPeck' : 'hopper0', this.pal = this.pal || hopPal(col, belly), x - 1, yy, d); return; }
     g.p(col, x, yy - 2, 3, 2); g.p(belly, x + (d > 0 ? 1 : 0), yy - 1, 2, 1); g.p(col, d > 0 ? x + 2 + peck : x - peck, yy - 3 + peck, 1, 1); g.p('#e0a030', d > 0 ? x + 3 + peck : x - 1 - peck, yy - 3 + peck * 2, 1, 1); g.p(col, d > 0 ? x - 1 : x + 3, yy - 2, 1, 1); g.p('#3a2a1a', x + 1, yy, 1, 1); } });
 /* magic motes rise from the circle and twinkle */
 LIFE.motes = (box = [70, 60, 170, 96], col = '200,176,255') => LIFE.dust(box, col);
