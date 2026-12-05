@@ -8921,12 +8921,6 @@ for(const [id,name,town,cl,hp,max,att,def,coins,col,body,mark,drops] of rows){
    Data only; sprites are in pixel_roster.js, lore and area wiring in villains.js. */
 (() => {
 const D = window.DQ.data;
-/* ---------- one new pair of items: raw game, and roast game for Cooking ---------- */
-D.ITEMS.raw_game = { id: 'raw_game', name: 'Raw game', ic: 'food', col: '#b5574a', val: 3, type: 'raw', buy: 6 };
-D.ITEMS.roast_game = { id: 'roast_game', name: 'Roast game', ic: 'food', col: '#a8683a', val: 9, type: 'food', heal: 5, buy: 16 };
-const roast = { id: 'cook_roast_game', skill: 'cooking', tab: 'Cook', name: 'Roast game', lvl: 5, xp: 35, t: 2000, in: { raw_game: 1 }, out: { roast_game: 1 }, ev: 'cook', burn: true };
-D.RECIPES[roast.id] = roast; if (D.RLIST && D.RLIST.cooking) D.RLIST.cooking.push(roast);
-if (D.UNL) (D.UNL.cooking = D.UNL.cooking || {})[5] = [...(D.UNL.cooking[5] || []), 'Roast game'];
 
 /* ---------- stats by level, from the regional creatures already in the game ---------- */
 const AN = [[1, 3, 1, 1, 1, 0, 3], [2, 4, 1, 2, 2, 0, 3], [9, 12, 2, 7, 6, 4, 12], [19, 26, 5, 18, 14, 8, 28], [30, 46, 8, 28, 27, 35, 100], [49, 72, 12, 48, 41, 75, 210], [69, 128, 19, 72, 63, 155, 340], [88, 230, 31, 90, 86, 320, 690], [106, 390, 39, 108, 104, 720, 1520], [119, 470, 45, 119, 116, 1300, 2450]];
@@ -8941,9 +8935,9 @@ const R = [
   ['thicket_spider', 'Thicket spider', 'willowbrook', 6, '#56604a', 'clawed', 'c', [['string', [1, 2], .3]]],
   ['goblin_hexer', 'Goblin hexer', 'willowbrook', 7, '#7aa65a', 'humanoid', 'c', [['rune', [2, 5], .3]]],
   ['goblin_brute', 'Goblin brute', 'willowbrook', 10, '#6f9e4c', 'humanoid', 'c', [['cowhide', [1, 1], .3], ['bread', [1, 2], .1]]],
-  ['rabbit', 'Rabbit', 'willowbrook', 2, '#a68a6a', 'beast', 'h', [['raw_game', [1, 1], .7], ['seed_potato', [1, 2], .15]]],
-  ['pheasant', 'Pheasant', 'willowbrook', 4, '#b8653a', 'winged', 'h', [['feather', [2, 5], .9], ['raw_game', [1, 1], .5], ['egg', [1, 1], .1]]],
-  ['sheep', 'Wild sheep', 'willowbrook', 5, '#efeae0', 'beast', 'h', [['wool', [1, 2], .9], ['raw_game', [1, 1], .4]]],
+  ['rabbit', 'Rabbit', 'willowbrook', 2, '#a68a6a', 'beast', 'h', [['seed_potato', [1, 2], .15]]],
+  ['pheasant', 'Pheasant', 'willowbrook', 4, '#b8653a', 'winged', 'h', [['feather', [2, 5], .9], ['egg', [1, 1], .1]]],
+  ['sheep', 'Wild sheep', 'willowbrook', 5, '#efeae0', 'beast', 'h', [['wool', [1, 2], .9]]],
   /* Mossbarrow: poachers and things from the barrows; deer and boar in the glades */
   ['poacher', 'Poacher', 'mossbarrow', 11, '#55603a', 'humanoid', 'c', [['wolf_pelt', [1, 1], .25], ['feather', [2, 4], .3]]],
   ['mossback_spider', 'Mossback spider', 'mossbarrow', 12, '#5f7a44', 'clawed', 'c', [['string', [1, 3], .35]]],
@@ -8951,7 +8945,7 @@ const R = [
   ['grave_robber', 'Grave robber', 'mossbarrow', 15, '#3a3a44', 'humanoid', 'c', [['gem_sapphire', [1, 1], .03]]],
   ['bramble_witch', 'Bramble witch', 'mossbarrow', 18, '#4a5a2a', 'humanoid', 'c', [['rune', [2, 6], .2], ['seed_strawberry', [1, 2], .1]]],
   ['dire_wolf', 'Dire wolf', 'mossbarrow', 19, '#4a4a52', 'beast', 'c', [['wolf_pelt', [1, 1], .8]]],
-  ['red_deer', 'Red deer', 'mossbarrow', 14, '#9a5a34', 'beast', 'h', [['raw_game', [1, 2], .8], ['cowhide', [1, 1], .6]]],
+  ['red_deer', 'Red deer', 'mossbarrow', 14, '#9a5a34', 'beast', 'h', [['cowhide', [1, 1], .6]]],
   /* Saltmere: wreckers and the drowned; seals and gulls on the rocks */
   ['tide_thief', 'Tide thief', 'saltmere', 13, '#4a6a7a', 'humanoid', 'c', [['raw_trout', [1, 2], .2]]],
   ['drowned_sailor', 'Drowned sailor', 'saltmere', 16, '#6a8a9a', 'humanoid', 'c', [['old_bone', [1, 1], .4]]],
@@ -8959,30 +8953,30 @@ const R = [
   ['sea_hag', 'Sea hag', 'saltmere', 25, '#5a8a6a', 'spectral', 'c', [['rune', [3, 8], .25]]],
   ['reef_serpent', 'Reef serpent', 'saltmere', 26, '#3a8a8a', 'beast', 'c', [['gem_sapphire', [1, 1], .05]]],
   ['gull', 'Herring gull', 'saltmere', 13, '#e8e8e0', 'winged', 'h', [['feather', [2, 6], .9], ['egg', [1, 1], .2]]],
-  ['seal', 'Grey seal', 'saltmere', 17, '#8a9098', 'beast', 'h', [['raw_game', [1, 2], .7], ['cowhide', [1, 1], .5]]],
+  ['seal', 'Grey seal', 'saltmere', 17, '#8a9098', 'beast', 'h', [['cowhide', [1, 1], .5]]],
   /* Ironpeak: kobolds, wights and a yeti; goats, yaks and ice elk on the high pastures */
   ['kobold', 'Kobold miner', 'ironpeak', 33, '#b0643a', 'humanoid', 'c', [['ore_coal', [1, 3], .3]]],
   ['ice_wight', 'Ice wight', 'ironpeak', 40, '#a8c8e0', 'spectral', 'c', [['rune', [4, 10], .3]]],
   ['yeti', 'Yeti', 'ironpeak', 46, '#eef2f4', 'humanoid', 'c', [['frost_pelt', [1, 1], .6]]],
-  ['mountain_goat', 'Mountain goat', 'ironpeak', 30, '#d8d0c0', 'beast', 'h', [['raw_game', [1, 2], .7], ['wool', [1, 2], .5], ['frost_pelt', [1, 1], .15]]],
-  ['snow_hare', 'Snow hare', 'ironpeak', 34, '#f2f4f6', 'beast', 'h', [['frost_pelt', [1, 1], .4], ['raw_game', [1, 1], .5]]],
-  ['woolly_yak', 'Woolly yak', 'ironpeak', 39, '#6a5a4a', 'beast', 'h', [['wool', [2, 4], .9], ['frost_pelt', [1, 1], .5], ['raw_game', [1, 2], .6]]],
-  ['ice_elk', 'Ice elk', 'ironpeak', 44, '#b8d0dc', 'beast', 'h', [['frost_pelt', [1, 2], .8], ['raw_game', [1, 2], .7]]],
+  ['mountain_goat', 'Mountain goat', 'ironpeak', 30, '#d8d0c0', 'beast', 'h', [['wool', [1, 2], .5], ['frost_pelt', [1, 1], .15]]],
+  ['snow_hare', 'Snow hare', 'ironpeak', 34, '#f2f4f6', 'beast', 'h', [['frost_pelt', [1, 1], .4]]],
+  ['woolly_yak', 'Woolly yak', 'ironpeak', 39, '#6a5a4a', 'beast', 'h', [['wool', [2, 4], .9], ['frost_pelt', [1, 1], .5]]],
+  ['ice_elk', 'Ice elk', 'ironpeak', 44, '#b8d0dc', 'beast', 'h', [['frost_pelt', [1, 2], .8]]],
   /* Gloomfen: leeches, hags and ghouls; herons, fen boar and a stag that glows */
   ['giant_leech', 'Giant leech', 'gloomfen', 55, '#4a3a3a', 'beast', 'c', [['bogscale', [1, 1], .2]]],
   ['bog_hag', 'Bog hag', 'gloomfen', 60, '#6a7a4a', 'spectral', 'c', [['rune', [5, 12], .3], ['seed_goldleaf', [1, 2], .06]]],
   ['fen_ghoul', 'Fen ghoul', 'gloomfen', 65, '#7a8a6a', 'spectral', 'c', [['old_bone', [1, 3], .6]]],
   ['marsh_heron', 'Marsh heron', 'gloomfen', 52, '#9aa4a8', 'winged', 'h', [['feather', [3, 8], .9], ['egg', [1, 1], .2]]],
-  ['fen_boar', 'Fen boar', 'gloomfen', 55, '#4a4a3a', 'beast', 'h', [['bogscale', [1, 1], .5], ['raw_game', [1, 2], .7]]],
-  ['mirelight_stag', 'Mirelight stag', 'gloomfen', 60, '#6a8a6a', 'beast', 'h', [['bogscale', [1, 1], .6], ['raw_game', [1, 2], .6], ['seed_goldleaf', [1, 1], .05]]],
+  ['fen_boar', 'Fen boar', 'gloomfen', 55, '#4a4a3a', 'beast', 'h', [['bogscale', [1, 1], .5]]],
+  ['mirelight_stag', 'Mirelight stag', 'gloomfen', 60, '#6a8a6a', 'beast', 'h', [['bogscale', [1, 1], .6], ['seed_goldleaf', [1, 1], .05]]],
   ['moss_tortoise', 'Moss tortoise', 'gloomfen', 67, '#5a6a3a', 'beast', 'h', [['bogscale', [1, 2], .8], ['old_bone', [1, 1], .3]]],
   /* Emberfall: cultists, a magma golem, a wraith; lizards, stags and a firebird */
   ['ash_cultist', 'Ash cultist', 'emberfall', 70, '#8a3a2a', 'humanoid', 'c', [['rune', [6, 14], .4]]],
   ['magma_golem', 'Magma golem', 'emberfall', 78, '#c8602a', 'clawed', 'c', [['ember_core', [1, 1], .05], ['ore_coal', [2, 5], .4]]],
   ['ember_wraith', 'Ember wraith', 'emberfall', 83, '#e07a3a', 'spectral', 'c', [['ember_core', [1, 1], .04]]],
-  ['cinder_lizard', 'Cinder lizard', 'emberfall', 64, '#c8503a', 'beast', 'h', [['drakehide', [1, 1], .25], ['raw_game', [1, 1], .5], ['ember_core', [1, 1], .02]]],
-  ['ember_stag', 'Ember stag', 'emberfall', 70, '#b8603a', 'beast', 'h', [['drakehide', [1, 1], .5], ['raw_game', [1, 2], .6]]],
-  ['ashen_boar', 'Ashen boar', 'emberfall', 74, '#5a524e', 'beast', 'h', [['drakehide', [1, 1], .6], ['raw_game', [1, 2], .7]]],
+  ['cinder_lizard', 'Cinder lizard', 'emberfall', 64, '#c8503a', 'beast', 'h', [['drakehide', [1, 1], .25], ['ember_core', [1, 1], .02]]],
+  ['ember_stag', 'Ember stag', 'emberfall', 70, '#b8603a', 'beast', 'h', [['drakehide', [1, 1], .5]]],
+  ['ashen_boar', 'Ashen boar', 'emberfall', 74, '#5a524e', 'beast', 'h', [['drakehide', [1, 1], .6]]],
   ['firebird', 'Firebird', 'emberfall', 86, '#e8502a', 'winged', 'h', [['feather', [4, 10], .9], ['storm_feather', [1, 1], .02], ['ember_core', [1, 1], .05]]],
   /* Skyreach: harpies, sky pirates, a storm elemental, a cloud giant; griffins and sky stags */
   ['harpy', 'Harpy', 'skyreach', 90, '#8a6a9a', 'winged', 'c', [['feather', [3, 8], .6]]],
@@ -8990,12 +8984,12 @@ const R = [
   ['storm_elemental', 'Storm elemental', 'skyreach', 97, '#7ac8e8', 'spectral', 'c', [['storm_feather', [1, 1], .02], ['rune', [10, 24], .3]]],
   ['cloud_giant', 'Cloud giant', 'skyreach', 104, '#dce4ec', 'humanoid', 'c', [['ore_astralite', [1, 2], .2]]],
   ['griffin', 'Griffin', 'skyreach', 99, '#c8a050', 'winged', 'h', [['feather', [5, 12], .9], ['drakehide', [1, 1], .4], ['storm_feather', [1, 1], .03]]],
-  ['sky_stag', 'Sky stag', 'skyreach', 103, '#e8e0c8', 'beast', 'h', [['drakehide', [1, 1], .5], ['raw_game', [1, 2], .7], ['storm_feather', [1, 1], .03]]],
+  ['sky_stag', 'Sky stag', 'skyreach', 103, '#e8e0c8', 'beast', 'h', [['drakehide', [1, 1], .5], ['storm_feather', [1, 1], .03]]],
   /* the Hollow: stalkers and wights; moon hares, star stags and the eclipse roc */
   ['void_stalker', 'Void stalker', 'hollow', 110, '#5a3a7a', 'clawed', 'c', [['ore_voidstone', [1, 1], .2]]],
   ['hollow_wight', 'Hollow wight', 'hollow', 116, '#3a3050', 'spectral', 'c', [['rune', [14, 30], .45], ['wyrm_scale', [1, 1], .02]]],
-  ['moon_hare', 'Moon hare', 'hollow', 104, '#d8d4f0', 'beast', 'h', [['raw_game', [1, 2], .6], ['gem_diamond', [1, 1], .02]]],
-  ['star_stag', 'Star stag', 'hollow', 108, '#3a3a6a', 'beast', 'h', [['wyrm_scale', [1, 1], .08], ['raw_game', [1, 2], .6]]],
+  ['moon_hare', 'Moon hare', 'hollow', 104, '#d8d4f0', 'beast', 'h', [['gem_diamond', [1, 1], .02]]],
+  ['star_stag', 'Star stag', 'hollow', 108, '#3a3a6a', 'beast', 'h', [['wyrm_scale', [1, 1], .08]]],
   ['shadow_lynx', 'Shadow lynx', 'hollow', 112, '#2a2438', 'beast', 'h', [['wyrm_scale', [1, 1], .1]]],
   ['eclipse_roc', 'Eclipse roc', 'hollow', 117, '#1a1a2a', 'winged', 'h', [['feather', [6, 14], .9], ['storm_feather', [1, 1], .05], ['wyrm_scale', [1, 1], .12]]]
 ];
@@ -9014,7 +9008,7 @@ for (const [id, name, town, cl, col, body, role, own] of R) {
 }
 /* ---------- the animals already in the game move to the hunting grounds ---------- */
 const ANIMALS = { willowbrook: ['chicken', 'cow'], mossbarrow: ['boar', 'mossglass', 'thimblefox', 'bellhare'], saltmere: ['crab', 'tideglass', 'brineback'], ironpeak: ['chimehorn'], gloomfen: ['candletoad'], emberfall: ['glassback'], skyreach: ['hawk', 'nimbusgrazer', 'prismkite'], hollow: [] };
-const extra = { chicken: [['egg', [1, 1], .25], ['raw_game', [1, 1], .4]], cow: [['raw_game', [1, 2], .6]], boar: [['raw_game', [1, 2], .7], ['cowhide', [1, 1], .3]], mossglass: [['raw_game', [1, 2], .6], ['cowhide', [1, 1], .4]], thimblefox: [['wolf_pelt', [1, 1], .25]], bellhare: [['wolf_pelt', [1, 1], .3], ['raw_game', [1, 1], .5]], crab: [['raw_game', [1, 1], .3]], brineback: [['raw_game', [1, 2], .5]], chimehorn: [['frost_pelt', [1, 1], .2], ['raw_game', [1, 2], .5]], candletoad: [['raw_game', [1, 1], .3]], glassback: [['raw_game', [1, 2], .5]], nimbusgrazer: [['wool', [2, 4], .5]], hawk: [['storm_feather', [1, 1], .01]] };
+const extra = { chicken: [['egg', [1, 1], .25]], cow: [], boar: [['cowhide', [1, 1], .3]], mossglass: [['cowhide', [1, 1], .4]], thimblefox: [['wolf_pelt', [1, 1], .25]], bellhare: [['wolf_pelt', [1, 1], .3]], crab: [], brineback: [], chimehorn: [['frost_pelt', [1, 1], .2]], candletoad: [], glassback: [], nimbusgrazer: [['wool', [2, 4], .5]], hawk: [['storm_feather', [1, 1], .01]] };
 for (const [town, ids] of Object.entries(ANIMALS)) for (const id of ids) {
   const m = D.MON[id]; if (!m) continue; const gear = new Set(D.TOWN_GEAR[town] || []);
   /* animals carry no weapons, coin pouches or picnic bread; unique trophies and materials stay */
@@ -9167,7 +9161,6 @@ recipe({ id: 'craft_starwoven_net', name: 'Starwoven net', skill: 'crafting', ta
 recipe({ id: 'smith_mithril_halter', name: 'Mithril halter', skill: 'smithing', tab: 'Tools', lvl: 60, xp: 320, t: 3600, in: { bar_mithril: 3, deer_hide: 3, antler: 2 }, out: { mithril_halter: 1 }, ev: 'smith' });
 /* the generic hunting drop of the old grounds stays an item (old saves hold it) but nothing drops it now; it keeps its
    roast (owner, 29 Nov 2026: every item has a use) */
-if (D.ITEMS.raw_game) { D.ITEMS.raw_game.sub = 'Old hunting meat. Nothing drops it any more; roast it over a fire for a meal.'; D.ITEMS.raw_game.retired = true; }
 if (D.UNL) { const u = (sk, l, n) => { (D.UNL[sk] = D.UNL[sk] || {})[l] = [...(D.UNL[sk][l] || []), n]; };
   for (const l of D.HUNT_LURES) u('cooking', l.lvl, l.name);
   u('cooking', 4, 'Seed cake'); u('cooking', 18, 'Scent bait'); u('cooking', 38, 'Honey bait'); u('cooking', 58, 'Smoked bait'); u('cooking', 78, 'Moonlit bait');
@@ -9937,10 +9930,7 @@ const book = () => { const st = S(); if (!st.recipes || typeof st.recipes !== 'o
 DQ.recipeKnown = id => !!book().known[id];
 DQ.recipeHeard = id => !!book().heard[id] || DQ.recipeKnown(id);
 /* is this ordinary recipe row usable or visible? (ordinary recipes: always) */
-/* a recipe whose input nothing gives any more (a retired item, e.g. the old grounds' raw game) is listed only for a hero
-   who has held that input, so no new hero is told to "Find" something that cannot be found */
-const retiredMissing = r => Object.keys(r.in || {}).some(k => D.ITEMS[k] && D.ITEMS[k].retired && !DQ.have(k) && !((DQ.S.seen || {}).items || {})[k]);
-DQ.recipeShown = r => (!r.secret || DQ.recipeHeard(r.secret)) && !retiredMissing(r);
+DQ.recipeShown = r => !r.secret || DQ.recipeHeard(r.secret);
 DQ.recipeUsable = r => !r.secret || DQ.recipeKnown(r.secret);
 DQ.hearRecipe = id => { const r = D.SECRET[id]; if (!r || DQ.recipeHeard(id) || DQ.forecasting) return false; book().heard[id] = Date.now();
   if (!(DQ.sim && DQ.sim.on)) DQ.notify({ kind: 'info', key: 'rumour:' + id, icon: 'book', col: '#b8a8f0', title: 'A rumour', text: r.rumour, sound: false, ttl: 8000 });
@@ -13898,8 +13888,6 @@ Object.assign(A.CREATURE_SPECS, S);
 /* the two new items */
 const item0 = A.itemSprite;
 A.itemSprite = id => {
-  if (id === 'raw_game') { const s = A.Spr(16, 16), m = rp('#b5574a'), f = rp('#efe2c4'); s.ell(7, 9, 5.4, 4, m); s.ell(6, 8, 2, 1.4, rp('#d88a7a')); s.line(11, 7, 14, 3, f); s.ell(14, 3, 1.4, 1.4, f); s.fix(15, 2, '#ffffff'); return s; }
-  if (id === 'roast_game') { const s = A.Spr(16, 16), p = rp('#efe2c4'), m = rp('#a8683a'); s.ell(8, 12, 7, 2.2, p); s.ell(7, 9, 5, 3.4, m); s.ell(6, 8, 2, 1, rp('#d8a060')); s.line(11, 8, 14, 4, rp('#efe2c4')); s.fix(4, 11, '#6a9a4a'); s.fix(11, 11, '#6a9a4a'); return s; }
   return item0(id);
 };
 })();
@@ -16566,6 +16554,9 @@ function candidateState(o) {
     else if (typeof expected === 'boolean' && typeof value !== 'boolean') throw new Error('Invalid save option');
   }
   checkShape(o, base);
+  /* an item the game no longer has (AGENTS.md, fresh-start design: content kept only for old saves is removed) is dropped
+     quietly so the save still loads */
+  for (const bag of [o.inv, o.bank]) if (record(bag)) for (const id of Object.keys(bag)) if (!(id in D.ITEMS)) delete bag[id];
   for (const [values, definitions] of [[o.xp, D.SK], [o.inv || {}, D.ITEMS], [o.bank || {}, D.ITEMS]]) {
     for (const [id, n] of Object.entries(values)) {
       if (!(id in definitions)) throw new Error('Unknown item or skill');
@@ -23677,8 +23668,8 @@ const like = (base, o) => {
 };
 /* the chicken and cow lost their weapon drops in creature_roster.js; the villains get them back from the town table */
 const townLoot = town => { const g = D.TOWN_GEAR[town] || []; return [['coin_pouch', [1, 1], .05], ['treasure_chest', [1, 1], .004], ...g.map(id => [id, [1, 1], .006]), ['seed_potato', [1, 3], .04], ['bread', [1, 2], .03], ['gem_sapphire', [1, 1], .008]]; };
-like('chicken', { id: 'mudling', name: 'Mudling', cl: 1, hp: 3, max: 1, att: 1, def: 1, coins: [0, 3], col: '#7a5a3a', body: 'spectral', mark: 'mud', drop: ['feather', 'egg', 'raw_game'], own: [['seed_potato', [1, 2], .12], ...townLoot('willowbrook')] });
-like('cow', { id: 'goblin_raider', name: 'Goblin raider', cl: 8, hp: 10, max: 2, att: 3, def: 4, coins: [1, 6], col: '#7fae5c', body: 'humanoid', mark: 'raider', drop: ['raw_game'], own: [['cowhide', [1, 1], .9], ['feather', [2, 5], .5], ...townLoot('willowbrook')] });
+like('chicken', { id: 'mudling', name: 'Mudling', cl: 1, hp: 3, max: 1, att: 1, def: 1, coins: [0, 3], col: '#7a5a3a', body: 'spectral', mark: 'mud', drop: ['feather', 'egg'], own: [['seed_potato', [1, 2], .12], ...townLoot('willowbrook')] });
+like('cow', { id: 'goblin_raider', name: 'Goblin raider', cl: 8, hp: 10, max: 2, att: 3, def: 4, coins: [1, 6], col: '#7fae5c', body: 'humanoid', mark: 'raider', drop: [], own: [['cowhide', [1, 1], .9], ['feather', [2, 5], .5], ...townLoot('willowbrook')] });
 if (D.WEAK) { D.WEAK.mudling = { weak: ['slash', 'fire'], resist: ['crush'] }; D.WEAK.goblin_raider = { weak: ['slash'], resist: [] }; }
 
 /* ---------- field-guide notes, in the house voice ---------- */
@@ -31360,12 +31351,6 @@ const DISH = {
   /* a glazed roast, honey running down it, shavings of truffle */
   honey_roast: () => layers(s => plate(s, 11.4, 7.2, 3.4), s => { const m = rp('#a85a24'); s.ell(8, 8.6, 5.4, 3.8, m); s.line(5, 7, 11, 6, null, '#f0b030'); s.line(6, 9, 11, 8, null, '#f0b030'); s.fix(10, 10, '#f0b030'); s.fix(10, 11, '#d89020');
     for (const [x, y] of [[7, 6], [9, 7], [6, 8]]) s.fix(x, y, '#3a2418'); }, glint([5, 6, '#ffe0a0']), s => sprig(s)),
-  /* roast game: a browned haunch with its bone, on a plate */
-  roast_game: () => layers(s => plate(s, 11.4, 7.2, 3.4), s => { const m = rp('#9a5426'); s.ell(6.6, 9, 4.6, 3.4, m); s.line(10, 7, 13, 4, rp('#efe4cc')); s.line(10, 8, 13, 5, rp('#efe4cc')); s.ell(13.4, 3.6, 1.4, 1.4, rp('#efe4cc'));
-    s.line(4, 8, 8, 7, null, '#c8803a'); }, glint([4, 7, '#ffd8a0']), s => { const g = rp('#4e9a40'); s.dot(3, 12, g); s.dot(4, 13, g); }),
-  /* raw game: a red haunch, marbled with fat, the bone end showing */
-  raw_game: () => layers(s => { const m = rp('#b8404a'), f = rp('#f0d8c8'); s.ell(7, 9.6, 5.4, 4.4, m); s.ell(7, 9.6, 3.4, 2.6, rp('#d05a60'));
-    s.line(4, 9, 8, 7, null, '#f4d0c8'); s.line(6, 12, 10, 10, null, '#f4d0c8'); s.line(11, 7, 14, 3, f); s.line(12, 7, 15, 3, f); s.ell(14.4, 2.4, 1.4, 1.4, f); }, glint([4, 7, '#ffd8d8'])),
   /* a feast on a board: a grilled salmon fillet, potatoes and an onion */
   hunters_feast: () => layers(s => { const b = rp('#8a5a32'); s.poly([[0.6, 8.6], [15.4, 8.6], [14.4, 14.6], [1.6, 14.6]], b); s.line(1, 11, 15, 11, null, b.lo); s.fix(15, 10, b.lo); },
     s => { const f = rp('#e88a5c'); s.ell(6, 8.6, 4.6, 2.6, f); for (const x of [4, 6, 8]) s.line(x, 7, x - 1, 10, null, '#fbe0cc'); s.line(3, 7, 9, 7, null, f.hi); },
@@ -35036,16 +35021,6 @@ const wisp = (s, x, y, n, ph, c1, c2) => { for (let k = 0; k < n; k++) s.fix(x +
 
 const ART = {
   /* ================= roasts and steaks (Cooking → Cook, Game) ================= */
-  /* roast game: a browned haunch with its bone, two slices carved off in front, gravy and a sprig */
-  roast_game: () => layers(plate(32, 50, 29, 10),
-    s => { s.ell(26, 52, 12, 3.6, rp('#6a3418'), { flat: true }); },
-    bone(41, 37, 52, 27, 4),
-    s => { const m = rp('#9a5426'); s.ell(27, 42, 14, 9.5, m); s.ell(38, 39, 6, 5, m); speck(s, m, 14, 33, 44, 51, 11, 1, 2); speck(s, m, 14, 33, 44, 51, 13, 4, 5); },
-    s => { const sl = rp('#c86a5a'), cr = rp('#7a3a1a'); for (const [x, y] of [[17, 52], [27, 54]]) { s.ell(x, y, 5.6, 3.2, cr, { flat: true }); s.ell(x, y - .4, 4.4, 2.4, sl, { flat: true }); } },
-    sprig(44, 54, 54, 50),
-    glaze([[19, 37], [20, 36], [21, 36], [22, 35], [23, 35], [24, 35], [18, 39], [36, 36], [37, 35]], '#ffd8a0'),
-    loose(s => px(s, [[16, 51], [26, 53], [28, 53]], '#f0a898'))),
-
   /* roast chicken: golden and plump on a blue-trimmed plate, both drumsticks up with their bone ends, lemon and parsley */
   roast_chicken: () => layers(plate(32, 50, 29, 10, '#ece6d8', '#5a7ab8'),
     bone(44, 33, 50, 24, 3), s => { s.ell(42, 37, 5.5, 4, rp('#b0702e')); },

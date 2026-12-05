@@ -17,8 +17,8 @@ const like = (base, o) => {
 };
 /* the chicken and cow lost their weapon drops in creature_roster.js; the villains get them back from the town table */
 const townLoot = town => { const g = D.TOWN_GEAR[town] || []; return [['coin_pouch', [1, 1], .05], ['treasure_chest', [1, 1], .004], ...g.map(id => [id, [1, 1], .006]), ['seed_potato', [1, 3], .04], ['bread', [1, 2], .03], ['gem_sapphire', [1, 1], .008]]; };
-like('chicken', { id: 'mudling', name: 'Mudling', cl: 1, hp: 3, max: 1, att: 1, def: 1, coins: [0, 3], col: '#7a5a3a', body: 'spectral', mark: 'mud', drop: ['feather', 'egg', 'raw_game'], own: [['seed_potato', [1, 2], .12], ...townLoot('willowbrook')] });
-like('cow', { id: 'goblin_raider', name: 'Goblin raider', cl: 8, hp: 10, max: 2, att: 3, def: 4, coins: [1, 6], col: '#7fae5c', body: 'humanoid', mark: 'raider', drop: ['raw_game'], own: [['cowhide', [1, 1], .9], ['feather', [2, 5], .5], ...townLoot('willowbrook')] });
+like('chicken', { id: 'mudling', name: 'Mudling', cl: 1, hp: 3, max: 1, att: 1, def: 1, coins: [0, 3], col: '#7a5a3a', body: 'spectral', mark: 'mud', drop: ['feather', 'egg'], own: [['seed_potato', [1, 2], .12], ...townLoot('willowbrook')] });
+like('cow', { id: 'goblin_raider', name: 'Goblin raider', cl: 8, hp: 10, max: 2, att: 3, def: 4, coins: [1, 6], col: '#7fae5c', body: 'humanoid', mark: 'raider', drop: [], own: [['cowhide', [1, 1], .9], ['feather', [2, 5], .5], ...townLoot('willowbrook')] });
 if (D.WEAK) { D.WEAK.mudling = { weak: ['slash', 'fire'], resist: ['crush'] }; D.WEAK.goblin_raider = { weak: ['slash'], resist: [] }; }
 
 /* ---------- field-guide notes, in the house voice ---------- */

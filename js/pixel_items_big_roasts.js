@@ -72,16 +72,6 @@ const wisp = (s, x, y, n, ph, c1, c2) => { for (let k = 0; k < n; k++) s.fix(x +
 
 const ART = {
   /* ================= roasts and steaks (Cooking → Cook, Game) ================= */
-  /* roast game: a browned haunch with its bone, two slices carved off in front, gravy and a sprig */
-  roast_game: () => layers(plate(32, 50, 29, 10),
-    s => { s.ell(26, 52, 12, 3.6, rp('#6a3418'), { flat: true }); },
-    bone(41, 37, 52, 27, 4),
-    s => { const m = rp('#9a5426'); s.ell(27, 42, 14, 9.5, m); s.ell(38, 39, 6, 5, m); speck(s, m, 14, 33, 44, 51, 11, 1, 2); speck(s, m, 14, 33, 44, 51, 13, 4, 5); },
-    s => { const sl = rp('#c86a5a'), cr = rp('#7a3a1a'); for (const [x, y] of [[17, 52], [27, 54]]) { s.ell(x, y, 5.6, 3.2, cr, { flat: true }); s.ell(x, y - .4, 4.4, 2.4, sl, { flat: true }); } },
-    sprig(44, 54, 54, 50),
-    glaze([[19, 37], [20, 36], [21, 36], [22, 35], [23, 35], [24, 35], [18, 39], [36, 36], [37, 35]], '#ffd8a0'),
-    loose(s => px(s, [[16, 51], [26, 53], [28, 53]], '#f0a898'))),
-
   /* roast chicken: golden and plump on a blue-trimmed plate, both drumsticks up with their bone ends, lemon and parsley */
   roast_chicken: () => layers(plate(32, 50, 29, 10, '#ece6d8', '#5a7ab8'),
     bone(44, 33, 50, 24, 3), s => { s.ell(42, 37, 5.5, 4, rp('#b0702e')); },

@@ -43,8 +43,10 @@ dated line to the history file.
   progress, unlock reachability, ingredient and source routes, quests, inventory/bank conservation, shop transactions,
   companions, offline work, UI journeys), validate in isolated test saves, keep working behaviour while candidates are
   under test, and report unresolved failures and limits.
-- **Fresh-start design** (owner, 16 Nov): judge progression from a new character first; testers will restart. Keep
-  compatible saves where practical, never silently erase a hero, make any reset explicit.
+- **Fresh-start design** (owner, 5 Dec 2026: "treat every update like no one is playing and can play again from the start"):
+  judge every change from a new character, as if nobody is mid-game. Don't keep content, items, recipes or migrations
+  alive only for old saves: remove what nothing gives or uses any more. Old saves should still load without errors
+  (drop unknown ids quietly), never silently erase a hero, make any reset explicit.
 - **Never commit** personal saves, credentials, test sessions, screenshots or machine-specific configuration (agent
   worktrees under `.claude/worktrees/` are ignored).
 - **Release target:** Steam on Windows x64 and macOS (Intel and Apple Silicon) with shared Cloud saves. Keep the desktop
@@ -669,7 +671,7 @@ dated line to the history file.
 - **Every item has a use** (owner, 29 Nov: "I want no item in this game to not be useable in at least one way"): beyond
   selling, each item is worn, eaten, planted, opened or hatched, or is an input to a recipe, building, furniture,
   restoration, quest, lure, capture tool or bait, boat or trap. New depth (rare finds, new materials) must feed something
-  elsewhere; an item nothing drops any more keeps its use for old saves. `tests/item-uses.cjs` lists the tables that count.
+  elsewhere; an item nothing gives any more is removed, with its recipes and art. `tests/item-uses.cjs` lists the tables that count.
 - **Offline** (December review): first 2 hours at full speed, next 6 at half speed, next 16 at quarter speed (9 hours
   credited maximum per absence). Prepared activities continue while their normal
   requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and

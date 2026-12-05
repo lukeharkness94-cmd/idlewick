@@ -96,6 +96,9 @@ function candidateState(o) {
     else if (typeof expected === 'boolean' && typeof value !== 'boolean') throw new Error('Invalid save option');
   }
   checkShape(o, base);
+  /* an item the game no longer has (AGENTS.md, fresh-start design: content kept only for old saves is removed) is dropped
+     quietly so the save still loads */
+  for (const bag of [o.inv, o.bank]) if (record(bag)) for (const id of Object.keys(bag)) if (!(id in D.ITEMS)) delete bag[id];
   for (const [values, definitions] of [[o.xp, D.SK], [o.inv || {}, D.ITEMS], [o.bank || {}, D.ITEMS]]) {
     for (const [id, n] of Object.entries(values)) {
       if (!(id in definitions)) throw new Error('Unknown item or skill');

@@ -77,8 +77,6 @@ Object.assign(A.CREATURE_SPECS, S);
 /* the two new items */
 const item0 = A.itemSprite;
 A.itemSprite = id => {
-  if (id === 'raw_game') { const s = A.Spr(16, 16), m = rp('#b5574a'), f = rp('#efe2c4'); s.ell(7, 9, 5.4, 4, m); s.ell(6, 8, 2, 1.4, rp('#d88a7a')); s.line(11, 7, 14, 3, f); s.ell(14, 3, 1.4, 1.4, f); s.fix(15, 2, '#ffffff'); return s; }
-  if (id === 'roast_game') { const s = A.Spr(16, 16), p = rp('#efe2c4'), m = rp('#a8683a'); s.ell(8, 12, 7, 2.2, p); s.ell(7, 9, 5, 3.4, m); s.ell(6, 8, 2, 1, rp('#d8a060')); s.line(11, 8, 14, 4, rp('#efe2c4')); s.fix(4, 11, '#6a9a4a'); s.fix(11, 11, '#6a9a4a'); return s; }
   return item0(id);
 };
 })();

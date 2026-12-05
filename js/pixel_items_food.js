@@ -318,12 +318,6 @@ const DISH = {
   /* a glazed roast, honey running down it, shavings of truffle */
   honey_roast: () => layers(s => plate(s, 11.4, 7.2, 3.4), s => { const m = rp('#a85a24'); s.ell(8, 8.6, 5.4, 3.8, m); s.line(5, 7, 11, 6, null, '#f0b030'); s.line(6, 9, 11, 8, null, '#f0b030'); s.fix(10, 10, '#f0b030'); s.fix(10, 11, '#d89020');
     for (const [x, y] of [[7, 6], [9, 7], [6, 8]]) s.fix(x, y, '#3a2418'); }, glint([5, 6, '#ffe0a0']), s => sprig(s)),
-  /* roast game: a browned haunch with its bone, on a plate */
-  roast_game: () => layers(s => plate(s, 11.4, 7.2, 3.4), s => { const m = rp('#9a5426'); s.ell(6.6, 9, 4.6, 3.4, m); s.line(10, 7, 13, 4, rp('#efe4cc')); s.line(10, 8, 13, 5, rp('#efe4cc')); s.ell(13.4, 3.6, 1.4, 1.4, rp('#efe4cc'));
-    s.line(4, 8, 8, 7, null, '#c8803a'); }, glint([4, 7, '#ffd8a0']), s => { const g = rp('#4e9a40'); s.dot(3, 12, g); s.dot(4, 13, g); }),
-  /* raw game: a red haunch, marbled with fat, the bone end showing */
-  raw_game: () => layers(s => { const m = rp('#b8404a'), f = rp('#f0d8c8'); s.ell(7, 9.6, 5.4, 4.4, m); s.ell(7, 9.6, 3.4, 2.6, rp('#d05a60'));
-    s.line(4, 9, 8, 7, null, '#f4d0c8'); s.line(6, 12, 10, 10, null, '#f4d0c8'); s.line(11, 7, 14, 3, f); s.line(12, 7, 15, 3, f); s.ell(14.4, 2.4, 1.4, 1.4, f); }, glint([4, 7, '#ffd8d8'])),
   /* a feast on a board: a grilled salmon fillet, potatoes and an onion */
   hunters_feast: () => layers(s => { const b = rp('#8a5a32'); s.poly([[0.6, 8.6], [15.4, 8.6], [14.4, 14.6], [1.6, 14.6]], b); s.line(1, 11, 15, 11, null, b.lo); s.fix(15, 10, b.lo); },
     s => { const f = rp('#e88a5c'); s.ell(6, 8.6, 4.6, 2.6, f); for (const x of [4, 6, 8]) s.line(x, 7, x - 1, 10, null, '#fbe0cc'); s.line(3, 7, 9, 7, null, f.hi); },

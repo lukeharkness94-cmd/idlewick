@@ -16,8 +16,8 @@ const data=await p.evaluate(()=>{const D=DQ.data,bad=[];
  /* animals carry no weapons; villains keep their town loot */
  for(const as of Object.values(D.AREAS))for(const a of as)for(const e of a.monsters){const m=D.MON[e.id];if(a.hunt&&m.drops.some(d=>D.ITEMS[d[0]]?.slot&&!D.ITEMS[d[0]]?.unique))bad.push('armed animal '+m.id);}
  const sprites=D.MONLIST.filter(m=>!DQ.pixelArt.hasCreature(m.id)).map(m=>m.id);if(sprites.length)bad.push('no sprite '+sprites);
- /* 28 Nov 2026: the generic raw game left with the old grounds; each animal's own meat has its roast. 29 Nov 2026: every
-   item has a use, so the old raw game an existing save may hold still roasts */return {bad,count:D.MONLIST.length,cook:D.HUNT_MEATS.every(m=>D.RECIPES['cook_'+m[4]])&&!!D.RECIPES.cook_roast_game};});
+ /* 28 Nov 2026: the generic raw game left with the old grounds; each animal's own meat has its roast. 5 Dec 2026: every
+   update is judged from a fresh start, so raw game and its roast are gone */return {bad,count:D.MONLIST.length,cook:D.HUNT_MEATS.every(m=>D.RECIPES['cook_'+m[4]])&&!D.ITEMS.raw_game&&!D.RECIPES.cook_roast_game};});
 assert.deepEqual(data.bad,[]);assert.ok(data.count>=130,'roster size '+data.count);assert.ok(data.cook,'every hunting meat cooks');
 await p.locator('#t-new').click();await p.locator('#cr-go').click();await p.waitForTimeout(800);
 const r=await p.evaluate(()=>{const S=DQ.S,D=DQ.data;S.settings.notify=false;for(let i=0;i<12;i++)DQ.closeModal();
