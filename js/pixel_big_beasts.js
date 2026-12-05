@@ -16,8 +16,12 @@ const P = A.BossPainter, { mat, tube, glint, dots, slab, eye, relight, rim, cont
 const pane = () => new P(64, 64);
 const fixed = (s, a) => s.mat(a);
 /* hair or fur texture: every so often a pixel of a material steps down a shade (or up), on a seeded pattern */
-const fur = (s, m, k = 7, up = false) => grain(s, m, (x, y, l) => (l > 0 && ((x * 13 + y * 7 + (x * y) % 5) % k === 0) ? (up ? Math.min(4, l + 1) : Math.max(1, l - 1)) : null));
-const eyes2 = (s, x, y, col, o = {}) => { s.fix(x, y, A.mix(col, '#ffffff', .55)); s.fix(x + 1, y, col); s.fix(x, y + 1, col); s.fix(x + 1, y + 1, A.mix(col, '#2a1010', o.deep || .35)); };
+/* at the fine detail the pattern runs over fine pixels, two tall, so the coat shows hair-fine strands (same density) */
+const strand = (s, x, y, fx, fy) => { const K = s.K || 1; return K > 1 ? [Math.floor((fx + .5) * K), Math.floor((fy + .5) * K / 2)] : [x, y]; };
+const fur = (s, m, k = 7, up = false) => grain(s, m, (x, y, l, fx, fy) => { if (!(l > 0)) return null; const [X, Y] = strand(s, x, y, fx, fy); return ((X * 13 + Y * 7 + (X * Y) % 5) % k === 0) ? (up ? Math.min(4, l + 1) : Math.max(1, l - 1)) : null; });
+const eyes2 = (s, x, y, col, o = {}) => { if (s.K > 1) { const K = s.K, cr = Math.max(.3, .9 / K); /* a round iris with its catch-light on the fine grid */
+    A.fineEach(s, x, y, x + 2, y + 2, (px, py, X, Y) => { const nx = px - x - 1, ny = py - y - 1, d = nx * nx + ny * ny; if (d > 1) return; const hl = (px - x - .62) ** 2 + (py - y - .62) ** 2 <= cr * cr; s.ff(X, Y, hl ? A.mix(col, '#ffffff', .55) : nx + ny > .55 ? A.mix(col, '#2a1010', o.deep || .35) : col); }); return; }
+  s.fix(x, y, A.mix(col, '#ffffff', .55)); s.fix(x + 1, y, col); s.fix(x, y + 1, col); s.fix(x + 1, y + 1, A.mix(col, '#2a1010', o.deep || .35)); };
 
 /* ================= Mountain troll: hunched, mossy, dragging a club ================= */
 const troll = () => { const s = pane(), hide = mat(s, '#8a9a78', { cool: '#1a1838' }), dark = mat(s, '#5f6e52'), belly = mat(s, '#a8b48e'), moss = mat(s, '#5f8a3c', { warm: '#e8ffb0' }), club = mat(s, '#7a5232'), clubD = mat(s, '#5a3a22'),
@@ -177,7 +181,7 @@ const storm_elemental = () => { const s = pane(), cloud = mat(s, '#a8c8e8', { co
   for (const [x, y, rx, ry] of [[24, 14, 11, 9], [38, 12, 12, 10], [48, 18, 8, 7], [16, 22, 8, 7], [32, 24, 14, 10], [30, 36, 10, 8], [32, 46, 6, 6], [30, 54, 3.4, 4]]) s.ell(x, y, rx, ry, cloud);
   for (const [x, y, rx, ry] of [[22, 28, 8, 4], [40, 28, 8, 4], [30, 42, 6, 3]]) s.ell(x, y, rx, ry, cloudD);
   relight(s, cloud, 28, 14, 24, 26);
-  s.outline();
+  if (s.K > 1) { fur(s, cloud, 9, true); fur(s, cloudD, 8, true); } /* fine wisps in the cloud */ s.outline();
   /* eyes of lightning, a crackling core, bolts down to the ground */
   s.ell(34, 22, 5, 4, core); for (const [x, y] of [[29, 17], [39, 17]]) { s.dot(x, y, core, 4); s.dot(x + 1, y, core, 4); s.dot(x, y + 1, core, 3); s.dot(x + 1, y + 1, core, 2); }
   for (const pts of [[[30, 58], [26, 60], [29, 62], [25, 63]], [[46, 26], [52, 34], [49, 36], [55, 44]], [[16, 28], [10, 36], [13, 37], [8, 46]]]) for (let i = 1; i < pts.length; i++) s.line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], bolt, 3);
@@ -196,7 +200,7 @@ const elephant_seal = () => { const s = pane(), hide = mat(s, '#8a7462', { cool:
   slab(s, [[40, 50], [48, 52], [52, 60], [42, 60]], flip);
   /* the nose: a heavy drooping proboscis */
   s.ell(57, 30, 5, 4, hide); tube(s, [[58, 30], [62, 34], [61, 40]], 3.4, 2.4, hide);
-  s.outline();
+  if (s.K > 1) { fur(s, hide, 8); fur(s, hideD, 8); } /* fine creases in the hide */ s.outline();
   s.ell(55, 37, 2, 1.2, mouth); eye(s, 52, 26, { ink: '#1a0c0c' }); s.set(51, 25, hideD, 1); dots(s, [[60, 39], [62, 37]], hideD, 1);
   return s; };
 
@@ -213,7 +217,7 @@ const polar_bear = () => { const s = pane(), furM = mat(s, '#f2ead8', { cool: '#
   tube(s, [[46, 34], [52, 38], [56, 40]], 6, 4.6, furM); s.ell(55, 40, 5.6, 4.6, furM); s.ell(61, 43, 2.6, 2.4, furM); s.ell(50, 34, 2, 2, furM);
   relight(s, furM, 30, 30, 32, 18); fur(s, furM, 9); contact(s, furM, furD);
   for (let x = 12; x < 44; x += 4) s.set(x, 46 - Math.round(Math.sin(x / 5)), furD, 1);
-  s.outline();
+  if (s.K > 1) { fur(s, furD, 8); fur(s, furM, 11); } /* the fine coat on the shaded side too */ s.outline();
   s.ell(63, 43, 1.2, 1.4, nose); s.set(62, 42, nose, 2); eye(s, 56, 38, { ink: '#1a1a22' }); s.set(59, 46, pad, 0); s.set(60, 46, pad, 0);
   return s; };
 
@@ -237,7 +241,7 @@ const kraken_calf = () => { const s = pane(), skin = mat(s, '#9a4a7a', { cool: '
 /* ================= Eclipse roc: a vast dark bird, a burning ring behind its head ================= */
 const eclipse_roc = () => { const s = pane(), feather = mat(s, '#2a2a40', { cool: '#0a0a1a', warm: '#c8c0ff' }), featherD = mat(s, '#1a1a2a'), breast = mat(s, '#4a4a64'), beak = mat(s, '#e8c060'), talon = mat(s, '#d8a840'), dk = fixed(s, ['#0a0a12', '#0a0a12', '#141420', '#141420', '#141420']);
   /* the eclipse: a black disc ringed in fire */
-  for (let y = 0; y < 26; y++) for (let x = 34; x < 64; x++) { const d = Math.hypot(x + .5 - 50, y + .5 - 12); if (d <= 9) s.dot(x, y, dk, 2); else if (d <= 10.6) s.fix(x, y, d < 9.8 ? '#ffe8a0' : '#e8803a'); }
+  A.fineEach(s, 34, 0, 64, 26, (px, py, X, Y) => { const d = Math.hypot(px - 50, py - 12); if (d <= 9) s.sf(X, Y, dk, 2); else if (d <= 10.6) s.ff(X, Y, d < 9.8 ? '#ffe8a0' : '#e8803a'); }); /* on the fine grid */
   /* the far wing raised high behind */
   slab(s, [[24, 26], [6, 2], [2, 10], [4, 20], [10, 30]], featherD); for (const [x, y] of [[6, 4], [3, 12], [5, 21]]) s.line(x, y, x + 10, y + 12, feather, 1);
   /* legs, feathered thighs, golden talons */
@@ -258,6 +262,11 @@ const eclipse_roc = () => { const s = pane(), feather = mat(s, '#2a2a40', { cool
   return s; };
 
 const SIDE = { troll, yeti, cloud_giant, golem, magma_golem, drake, wyvern, horror, storm_elemental, elephant_seal, polar_bear, kraken_calf, eclipse_roc };
-for (const [id, f] of Object.entries(SIDE)) A.BIG_VIEWS.side[id] = f;
+for (const [id, f] of Object.entries(SIDE)) A.BIG_VIEWS.side[id] = () => A.fineFinish(f());
 A.BIG_BEASTS = Object.keys(SIDE);
+/* the tower floors' 64 x 64 views are their 32 x 32 drawings at twice the detail (pixel_views.js): the fine finish
+   rounds their old-size blocks (2k fine pixels each) the same way */
+const floorFinish = () => { for (const v of ['front', 'side']) for (const [id, f] of Object.entries(A.BIG_VIEWS[v])) if (/^tw_[a-z]+_\d$/.test(id) && !f.fin) {
+  const g = () => A.fineFinish(f(), 2 * (A.scaleNow ? A.scaleNow() : 1)); g.fin = true; A.BIG_VIEWS[v][id] = g; } };
+floorFinish(); if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', floorFinish);
 })();

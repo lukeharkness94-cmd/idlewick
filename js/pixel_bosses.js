@@ -58,6 +58,35 @@ class P {
 /* walk every fine pixel of material m: f(x, y, light) in logical coordinates, returning a new light step or null */
 const grainOf = (s, m, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] !== m) continue; const v = f(Math.floor(X / K), Math.floor(Y / K), s.l[i], (X + .5) / K - .5, (Y + .5) / K - .5); if (v != null) s.l[i] = v; } }; /* the last two: the fine pixel's own position, for lighting */
 A.bossGrain = grainOf;
+/* the fine finish (owner, 5 Dec 2026, one pixel size): what set, dot, fix and hand-placed rows paint fills whole
+   K x K blocks, so eyes, teeth, studs and painted marks would still step in old-size stairs on a fine drawing. After
+   the drawing is done, every one-colour block is looked at against the edges of its four neighbours and its corners are
+   cut along the fine grid (EPX's rule, carried to any K: where the blocks above and to the left share a colour the
+   block's top-left corner takes it on a 45-degree line, and so on), so stairs of blocks become fine diagonals; other
+   convex corners (a lone eye, a glint, a stud, a tooth) are rounded off a little at K 3 and up. It only moves colours between neighbours: no new colour,
+   palette or silhouette, and K = 1 (cards, menus, the 1x drawings) is untouched, pixel for pixel. */
+const smoothFine = (src, W, H, K) => { if (!(K > 1)) return src; const out = src.slice(), bw = Math.floor(W / K), bh = Math.floor(H / K), half = K / 2, dotR = K / 4, U = {};
+  const at = (X, Y) => (X < 0 || Y < 0 || X >= W || Y >= H) ? null : src[Y * W + X];
+  /* one colour along a run of K fine pixels, or U when it is mixed */
+  const run = (X, Y, dx, dy) => { const v = at(X, Y); for (let i = 1; i < K; i++) if (at(X + dx * i, Y + dy * i) !== v) return U; return v; };
+  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) { const X0 = bx * K, Y0 = by * K, c = src[Y0 * W + X0]; let one = true;
+    for (let j = 0; j < K && one; j++) for (let i = 0; i < K; i++) if (src[(Y0 + j) * W + X0 + i] !== c) { one = false; break; }
+    if (!one) continue;
+    const n = run(X0, Y0 - 1, 1, 0), s = run(X0, Y0 + K, 1, 0), w = run(X0 - 1, Y0, 0, 1), e = run(X0 + K, Y0, 0, 1);
+    const cut = (v, f) => { for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) if (f(i, j)) out[(Y0 + j) * W + X0 + i] = v; };
+    /* each corner: a full 45-degree cut where EPX takes it, else (K 3 and up) a small round-off of a convex corner */
+    const corner = (a, b, o1, o2, f) => { if (a === U || a !== b || a === c) return; cut(a, (i, j) => f(i, j) < (a !== o1 && b !== o2 ? half : K >= 3 ? dotR : 0)); };
+    corner(n, w, e, s, (i, j) => i + j); corner(n, e, w, s, (i, j) => (K - 1 - i) + j);
+    corner(s, w, e, n, (i, j) => i + (K - 1 - j)); corner(s, e, w, n, (i, j) => (K - 1 - i) + (K - 1 - j)); }
+  return out; };
+/* finish a drawing: a painter's fine drawing (s.big, its own K) or a fine sprite of blocks K (floors drawn at 2x) */
+const finishFine = (s, K) => { if (!s) return s; const own = s.big && s.K > 1, t = own ? s.big : (K > 1 && s.render && s.w ? s : null), k = own ? s.K : K;
+  if (!t || t.finished) return s; const r = t.render; t.render = o => smoothFine(r.call(t, o), t.w, t.h, k); t.finished = true; return s; };
+A.fineSmooth = smoothFine; A.fineFinish = finishFine;
+/* walk the fine pixels of the logical box [x0, x1) x [y0, y1): f(px, py, X, Y) with (px, py) the fine pixel's centre in
+   logical coordinates, for shapes painted pixel by pixel (helmets, halos, plates) so they rasterise on the fine grid */
+const fineEach = (s, x0, y0, x1, y1, f) => { const K = s.K || 1; for (let Y = Math.floor(y0 * K); Y < Math.ceil(y1 * K); Y++) for (let X = Math.floor(x0 * K); X < Math.ceil(x1 * K); X++) f((X + .5) / K, (Y + .5) / K, X, Y); };
+A.fineEach = fineEach;
 const ink = s => s.mat(['#120a0a', '#120a0a', '#120a0a', '#fff', '#fff']);
 
 /* ================= Old Tusk, the Boar King (the approved design) ================= */
@@ -92,7 +121,7 @@ const grubnash = () => brute({ hide: '#6f9e4c', dark: '#4a6e34', belly: '#9ab86a
   head: (s, m) => { const skin = m.hide, ear = s.mat('#7cae54'), helm = s.mat('#8a94a2'), horn = s.mat('#efe2c4'), tooth = s.mat('#f4ecd8');
     s.poly([[22, 15], [5, 9], [9, 13], [22, 20]], ear); s.poly([[40, 15], [57, 9], [53, 13], [40, 20]], ear);
     s.ell(31, 16, 10, 8.5, skin); s.ell(31, 19, 4, 3, s.mat('#5f8e3e'));
-    for (let y = 5; y <= 11; y++) for (let x = 20; x <= 42; x++) { const nx = (x + .5 - 31) / 11, ny = (y + .5 - 12) / 7.5; if (nx * nx + ny * ny <= 1) s.dot(x, y, helm, A.sphere(nx, ny)); }
+    fineEach(s, 20, 5, 43, 12, (px, py, X, Y) => { const nx = (px - 31) / 11, ny = (py - 12) / 7.5; if (nx * nx + ny * ny <= 1) s.sf(X, Y, helm, A.sphere(nx, ny)); }); /* on the fine grid */
     s.rect(20, 11, 23, 2, helm); s.poly([[21, 8], [14, -1], [17, -1], [24, 6]], horn); s.poly([[41, 8], [48, -1], [45, -1], [38, 6]], horn);
     s.line(24, 24, 38, 24, s.mat('#2a1a10'), 2); s.poly([[25, 25], [26, 19], [28, 24]], tooth); s.poly([[37, 25], [36, 19], [34, 24]], tooth); },
   face: (s, k) => { const y = s.mat(['#140c08', '#140c08', '#f6d24a', '#fff4a0', '#fff4a0']); s.dot(26, 15, y, 2); s.dot(27, 15, y, 2); s.dot(35, 15, y, 2); s.dot(36, 15, y, 2); s.dot(27, 16, k, 0); s.dot(35, 16, k, 0); s.line(24, 13, 28, 14, k, 0); s.line(38, 13, 34, 14, k, 0); } });
@@ -359,7 +388,7 @@ const tw_rimebeard = () => { const s = new P(64, 64), fur = s.mat('#8a7a6a'), fu
   s.ell(32, 24.5, 18, 7, fur); for (let i = 0; i < 9; i++) s.ell(15.5 + i * 4.1, 29.5 + (i % 2), 2.6, 3, i % 2 ? fur : furL);
   /* the head under a horned helm with a nasal guard */
   s.ell(32, 15, 7.5, 7.5, skin);
-  for (let y = 3; y <= 12; y++) for (let x = 22; x <= 42; x++) { const nx = (x + .5 - 32) / 9.6, ny = (y + .5 - 12.6) / 9.2; if (nx * nx + ny * ny <= 1) s.dot(x, y, steel, A.sphere(nx, ny)); }
+  fineEach(s, 22, 3, 43, 13, (px, py, X, Y) => { const nx = (px - 32) / 9.6, ny = (py - 12.6) / 9.2; if (nx * nx + ny * ny <= 1) s.sf(X, Y, steel, A.sphere(nx, ny)); });
   s.rect(22, 11, 21, 2, steel); s.rect(31, 11, 3, 7, steel); s.dot(32, 6, gold, 4);
   tube(s, [[24, 9], [18, 7], [14, 1]], 2.6, 1, horn); tube(s, [[40, 9], [46, 7], [50, 1]], 2.6, 1, horn);
   /* the frozen beard: braids and icicles */
@@ -467,7 +496,7 @@ const tw_bellringer = () => { const s = new P(64, 64), robe = s.mat('#b8a888'), 
 const tw_shadow = () => { const s = new P(64, 64), sh = s.mat(['#9a7aff', '#211a38', '#3a2e5a', '#54447e', '#6e5aa0']), dk = s.mat(['#7a5ad8', '#120e20', '#1e1830', '#2c2446', '#3c3260']),
     crown = s.mat(['#3a2a6a', '#5a4a8a', '#7a6ab0', '#b8a0f0', '#e8d8ff']), glow = s.mat(['#2a1050', '#8a4aff', '#b08aff', '#e0d0ff', '#ffffff']);
   /* the eclipse: a dark disc with a burning corona */
-  for (let y = 0; y < 30; y++) for (let x = 18; x < 48; x++) { const d = Math.hypot(x + .5 - 32, y + .5 - 13); if (d <= 10) s.dot(x, y, dk, 2); else if (d <= 11.6) s.fix(x, y, d < 10.8 ? '#e0d0ff' : '#8a4aff'); }
+  fineEach(s, 18, 0, 48, 30, (px, py, X, Y) => { const d = Math.hypot(px - 32, py - 13); if (d <= 10) s.sf(X, Y, dk, 2); else if (d <= 11.6) s.ff(X, Y, d < 10.8 ? '#e0d0ff' : '#8a4aff'); });
   /* a pool of shadow on the ground, the robe pouring down into it in tendrils */
   s.ell(32, 61, 21, 2.2, dk, { flat: 1 });
   s.poly([[25, 22], [39, 22], [46, 52], [49, 61], [43, 56], [39, 61], [35, 55], [31, 61], [27, 55], [22, 61], [19, 56], [14, 61], [18, 52]], sh); s.edges(sh);
@@ -492,7 +521,15 @@ const fine = id => { const D = Q.data, m = D && D.MON[id]; if (!m || !(m.mini ||
 A.BIG = BIG;
 /* the painter and its ramp, for the mini-bosses' own 64 x 64 drawings (js/pixel_minibosses.js) */
 A.BossPainter = P; A.bossRamp = ramp; A.bossMix = mix;
-A.bigSprite = id => BIG[id] ? BIG[id]() : fine(id);
+A.bigSprite = id => BIG[id] ? finishFine(BIG[id]()) : fine(id); /* the fine finish */
 A.hasBig = id => !!BIG[id] || !!(Q.data && Q.data.MON[id] && (Q.data.MON[id].mini || (Q.data.MON[id].tower && A.CREATURE_SPECS[id] && A.CREATURE_SPECS[id] !== A.CREATURE_SPECS[Q.data.MON[id].base])));
 A.creatureBigUrl = id => A.hasBig(id) ? A.url('creaturebig:' + id, () => A.bigSprite(id)) : null;
+/* a creature's drawing for a picture shown at k times its size (the field guide's plate, the Trophy Hall, scenes): the
+   same drawing the picture would use (big view, the 64 x 64 drawing, else the 32 x 32 view) painted at k times the
+   detail, one art pixel per design px; its logical size is registered (A.natOf). big: prefer the 64 x 64 drawings. */
+A.creatureFineUrl = (id, view = 'front', k = 1, big = true) => { const c = String(id).replace(/^wild_/, ''), V = A.BIG_VIEWS || {}, S = A.VIEWS || {};
+  const bv = big && V[view] && V[view][c], hb = big && !bv && A.hasBig(c), sv = S[view] && S[view][c];
+  const f = bv || (hb ? () => A.bigSprite(c) : sv || (A.hasCreature && A.hasCreature(c) ? () => A.creatureSprite(c) : null)); if (!f) return null;
+  const key = (bv ? 'creaturebig:' + view + ':' : hb ? 'creaturebig:' : 'creature:' + view + ':') + c;
+  return A.fineUrl ? A.fineUrl(key, k, f) : A.url(key, f); };
 })();

@@ -44,6 +44,33 @@ const { chromium } = require('playwright');
     for (const id of ['rat', 'goblin', 'troll', 'tw_willowbrook_1']) assert.ok(hand[id] > .2, id + ' is drawn at the finer detail ' + JSON.stringify(hand));
     assert.ok(hand.grubnash[0] === 128 && hand.grubnash[1] > .2, 'Grubnash at twice the detail ' + JSON.stringify(hand.grubnash));
 
+    /* (2b) the creature painter batch: every hand-drawn creature, boss, tower boss, mini-boss and tower floor at the
+       scales it is shown at (the fight stage 2x to 6x, the field guide's 192 px plate at 3x of the 64 x 64 drawings),
+       with the fine finish (pixel_bosses.js A.fineSmooth) rounding what set, dot and fix paint in old-size blocks */
+    const all = await p.evaluate(() => { const A = DQ.pixelArt, D = DQ.data, out = { low: [], n: {}, ms: 0, slowest: 0, stage: [], same: null, stair: null };
+      const HAND = 'rat goblin wolf scarecrow troll drake golem wyvern horror brambleback lanternmoth rilljaw tattercap rootbound goblin_slinger thicket_spider goblin_hexer goblin_brute poacher mossback_spider barrow_ghoul grave_robber bramble_witch dire_wolf yeti magma_golem storm_elemental cloud_giant elephant_seal polar_bear mudling goblin_raider kraken_calf eclipse_roc'.split(' ');
+      const isFloor = id => /^tw_[a-z]+_\d$/.test(id), rows = [];
+      for (const id of HAND) { rows.push(['hand', id + ':side', A.VIEWS.side[id], [3, 4], .4, 32], ['hand', id + ':front', A.VIEWS.front[id], [3, 4], .4, 32]);
+        if (A.BIG_VIEWS.side[id]) rows.push(['big', id + ':bigside', A.BIG_VIEWS.side[id], [2, 3], .3, 64]); if (A.BIG_VIEWS.front[id]) rows.push(['big', id + ':bigfront', A.BIG_VIEWS.front[id], [3], .3, 64]); }
+      for (const id of Object.keys(A.BIG)) { rows.push(['boss', id, () => A.bigSprite(id), [2, 4], .3, 64]); if (A.BIG_VIEWS.side[id]) out.stage.push(id); }
+      for (const m of D.MONLIST) if (isFloor(m.id)) rows.push(['floor', m.id, A.BIG_VIEWS.side[m.id], [3], .28, 64]); /* the floors are builder drawings (pixel_creatures.js) at twice the detail */
+      for (const [cat, id, f, ks, min, size] of rows) { out.n[cat] = (out.n[cat] || 0) + 1; if (!f) { out.low.push(id + ' missing'); continue; }
+        const one = A.toCanvas(f()); if (one.width !== size) out.low.push(id + ' 1x width ' + one.width);
+        for (const k of ks) { const t0 = performance.now(), c = A.toCanvas(A.atScale(k, f)), ms = performance.now() - t0; out.ms += ms; out.slowest = Math.max(out.slowest, ms);
+          if (c.width !== size * k) out.low.push(id + ' at ' + k + 'x is ' + c.width + ' wide'); const fn = A.fineness(c, k); if (!(fn > min)) out.low.push(id + ' at ' + k + 'x: ' + fn.toFixed(3)); } }
+      /* the finish leaves K = 1 alone and turns a stair of blocks into a fine diagonal */
+      const src = ['a', null, null, 'a']; out.same = A.fineSmooth(src, 2, 2, 1) === src;
+      const K = 4, W = 8, H = 8, g = []; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) g.push((X < K && Y < K) || (X >= K && Y >= K) ? 'a' : 'b'); /* two blocks touching at a corner */
+      const fu = A.creatureFineUrl('rat', 'front', 3), gu = A.creatureFineUrl('grubnash', 'front', 3); out.helper = [A.logicalOf(fu), A.logicalOf(gu)];
+      const sm = A.fineSmooth(g, W, H, K); out.stair = [g[(K - 1) * W + K], sm[(K - 1) * W + K], sm[(K - 1) * W + K + 3]]; return out; });
+    assert.deepEqual(all.low, [], 'every creature drawing is fine at its scales');
+    assert.deepEqual(all.n, { hand: 68, big: 26, boss: 28, floor: 32 }, 'counts ' + JSON.stringify(all.n));
+    assert.equal(all.stage.length, 28, 'bosses, tower bosses and mini-bosses have a side view, so the fight stage draws them at its detail');
+    assert.deepEqual(all.helper, [[32, 32], [64, 64]], 'A.creatureFineUrl paints a creature at a picture\'s scale and keeps its logical size');
+    assert.ok(all.same, 'the fine finish leaves 1x drawings untouched');
+    assert.deepEqual(all.stair, ['b', 'a', 'b'], 'two blocks meeting at a corner are joined by a fine diagonal, the rest of the block kept');
+    assert.ok(all.slowest < 400, 'no creature drawing takes 400 ms to draw ' + all.slowest.toFixed(0));
+
     /* (3) a work scene: the hero and the district keep their logical sizes at 3x */
     await p.evaluate(() => { DQ.ui.taskChoice.woodcutting = 'normal'; DQ.go('woodcutting'); DQ.startAct('wood', 'normal', { quiet: true }); DQ.ui.render(true); });
     await p.waitForSelector('#view .scene-worker img');

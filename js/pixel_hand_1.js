@@ -34,7 +34,15 @@ const dots = (s, pts, m, l = 2) => { for (const [x, y] of pts) s.set(x, y, m, l)
 /* a polygon with edge light (lit to the top left, shaded to the bottom right) */
 const slab = (s, pts, m) => { s.poly(pts, m); s.edges(m); };
 /* eyes, drawn last: 'dot' a dark eye under a catch-light, 'glow' a coloured eye with a bright core, 'shut' a lid line */
-const eye = (s, x, y, o = {}) => { const k = o.kind || 'dot';
+/* at the fine detail (K 2 and up) each eye is a fine shape inside its old pixels: a rounded pupil or iris with a
+   round catch-light, a curved lid; at K = 1 the original pixels */
+const fineEye = (s, x, y, o, k) => { const K = s.K, ink = o.ink || '#2a1c1f', put = (cx, cy, rx, ry, c) => A.fineEach(s, x - 1, y - 1, x + 3, y + 3, (px, py, X, Y) => { const nx = (px - cx) / rx, ny = (py - cy) / ry; if (nx * nx + ny * ny <= 1) s.ff(X, Y, c); });
+  const w = o.wide ? 1 : 0, cr = Math.max(.28, .9 / K);
+  if (k === 'glow') { const col = o.col || '#ffd84a'; put(x + .5 + w * .5, y + 1, .55 + w * .5, .95, col); if (w) put(x + 1.2, y + 1.3, .55, .5, A.mix(col, '#3a1a10', .4)); put(x + .4, y + .5, cr + .08, cr + .05, A.mix(col, '#ffffff', .55)); return; }
+  if (k === 'shut') { const c = o.lid || '#2a1c1f'; A.fineEach(s, x, y + 1, x + 1 + w, y + 2, (px, py, X, Y) => { const u = (px - x) / (1 + w); if (Math.abs(py - (y + 1.35 + .35 * Math.sin(u * Math.PI))) <= .5 / K + .12) s.ff(X, Y, c); }); return; }
+  if (k === 'big') { put(x + 1, y + 1, 1, 1, o.white || '#f4efe4'); put(x + 1.25, y + 1.3, .62, .66, ink); put(x + .55, y + .5, cr, cr, '#ffffff'); return; }
+  put(x + .5, y + 1.12, .5, .88, ink); put(x + .42, y + .5, cr, cr, o.light || '#ffffff'); };
+const eye = (s, x, y, o = {}) => { const k = o.kind || 'dot'; if (s.K > 1 && s.ff && A.fineEach) return fineEye(s, x, y, o, k);
   if (k === 'glow') { s.fix(x, y, A.mix(o.col || '#ffd84a', '#ffffff', .55)); s.fix(x, y + 1, o.col || '#ffd84a'); if (o.wide) { s.fix(x + 1, y, o.col || '#ffd84a'); s.fix(x + 1, y + 1, A.mix(o.col || '#ffd84a', '#3a1a10', .4)); } return; }
   if (k === 'shut') { s.fix(x, y + 1, o.lid || '#2a1c1f'); if (o.wide) s.fix(x + 1, y + 1, o.lid || '#2a1c1f'); return; }
   if (k === 'big') { s.fix(x, y, '#ffffff'); s.fix(x + 1, y, o.white || '#f4efe4'); s.fix(x, y + 1, o.white || '#f4efe4'); s.fix(x + 1, y + 1, o.ink || '#2a1c1f'); return; }
@@ -57,7 +65,8 @@ const contact = (s, front, back, lv = 1) => { const f = Array.isArray(front) ? f
 /* repaint some pixels of one material in another, keeping their light (stripes, patches, spots): f(x, y) */
 const swap = (s, m, m2, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] === m && s.l[i] > 0 && f(Math.floor(X / K), Math.floor(Y / K))) s.m[i] = m2; } }; /* the pattern at its designed size */
 /* register a creature's two views (o.flies: it hovers, so its feet need not reach the ground line) */
-const own = (id, front, side, o = {}) => { for (const f of [front, side]) { f.hand = true; if (o.flies) f.flies = true; } A.VIEWS.front[id] = front; A.VIEWS.side[id] = side; };
+const own = (id, front, side, o = {}) => { const fin = f => { const g = () => A.fineFinish(f()); g.hand = true; if (o.flies) g.flies = true; return g; }; /* the fine finish (pixel_bosses.js) */
+  A.VIEWS.front[id] = fin(front); A.VIEWS.side[id] = fin(side); };
 A.HAND = { pane, mat, tube, grain, glint, dots, slab, eye, relight, rim, grid, contact, swap, own };
 
 /* ================= Giant rat (Willowbrook, Lv 3): grew large on mill grain; never stops chewing ================= */

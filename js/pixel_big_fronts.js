@@ -11,8 +11,11 @@ const pane = () => new P(64, 64);
 const fixed = (s, a) => s.mat(a);
 /* copy the left half onto the right, mirrored (before the outline) */
 const mirror = s => { const W = s.W || s.w, H = s.H || s.h; for (let y = 0; y < H; y++) for (let x = 0; x < W / 2; x++) { const i = y * W + x, j = y * W + W - 1 - x; s.m[j] = s.m[i]; s.l[j] = s.l[i]; } }; /* on the fine grid */
-const fur = (s, m, k = 7) => grain(s, m, (x, y, l) => (l > 0 && ((x * 13 + y * 7 + (x * y) % 5) % k === 0) ? Math.max(1, l - 1) : null));
-const eyes2 = (s, x, y, col) => { s.fix(x, y, A.mix(col, '#ffffff', .55)); s.fix(x + 1, y, col); s.fix(x, y + 1, col); s.fix(x + 1, y + 1, A.mix(col, '#2a1010', .35)); };
+/* at the fine detail the pattern runs over fine pixels, two tall: hair-fine strands at the same density */
+const fur = (s, m, k = 7) => grain(s, m, (x, y, l, fx, fy) => { if (!(l > 0)) return null; const K = s.K || 1, X = K > 1 ? Math.floor((fx + .5) * K) : x, Y = K > 1 ? Math.floor((fy + .5) * K / 2) : y; return ((X * 13 + Y * 7 + (X * Y) % 5) % k === 0) ? Math.max(1, l - 1) : null; });
+const eyes2 = (s, x, y, col) => { if (s.K > 1) { const cr = Math.max(.3, .9 / s.K); /* a round iris with its catch-light on the fine grid */
+    A.fineEach(s, x, y, x + 2, y + 2, (px, py, X, Y) => { const nx = px - x - 1, ny = py - y - 1; if (nx * nx + ny * ny > 1) return; const hl = (px - x - .62) ** 2 + (py - y - .62) ** 2 <= cr * cr; s.ff(X, Y, hl ? A.mix(col, '#ffffff', .55) : nx + ny > .55 ? A.mix(col, '#2a1010', .35) : col); }); return; }
+  s.fix(x, y, A.mix(col, '#ffffff', .55)); s.fix(x + 1, y, col); s.fix(x, y + 1, col); s.fix(x + 1, y + 1, A.mix(col, '#2a1010', .35)); };
 
 /* ================= Mountain troll ================= */
 const troll = () => { const s = pane(), hide = mat(s, '#8a9a78', { cool: '#1a1838' }), belly = mat(s, '#a8b48e'), moss = mat(s, '#5f8a3c', { warm: '#e8ffb0' }), strap = mat(s, '#6a4a30'), nail = mat(s, '#3a3428'), stone = mat(s, '#8a8a8e'), club = mat(s, '#7a5232'), clubD = mat(s, '#5a3a22'), tusk = mat(s, '#efe2c4');
@@ -26,7 +29,7 @@ const troll = () => { const s = pane(), hide = mat(s, '#8a9a78', { cool: '#1a183
   s.ell(32, 22, 9, 8, hide); s.ell(32, 26, 4, 3.6, hide); s.poly([[22, 18], [42, 18], [40, 21], [24, 21]], mat(s, '#5f6e52'));
   /* the club in its right hand (our left), head on the ground */
   tube(s, [[8, 52], [4, 58]], 2, 2.4, club); s.ell(5, 58, 5, 4.4, club); dots(s, [[3, 57], [7, 59]], clubD, 1);
-  s.outline();
+  if (s.K > 1) { fur(s, hide, 10); fur(s, belly, 10); } /* fine warts and creases in the hide */ s.outline();
   s.poly([[27, 31], [28, 26], [29, 31]], tusk); s.poly([[35, 31], [36, 26], [37, 31]], tusk); s.line(26, 31, 38, 31, nail, 0);
   eyes2(s, 27, 20, '#f6d24a'); eyes2(s, 35, 20, '#f6d24a'); s.set(31, 28, nail, 1); s.set(33, 28, nail, 1); return s; };
 
@@ -93,7 +96,7 @@ const horror = () => { const s = pane(), flesh = mat(s, '#9a4a7a', { cool: '#1a0
 const storm_elemental = () => { const s = pane(), cloud = mat(s, '#a8c8e8', { cool: '#1a2a5a', warm: '#ffffff' }), cloudD = mat(s, '#6a8ab0'), core = fixed(s, ['#0a1830', '#4a8ae8', '#8ad0ff', '#dff4ff', '#ffffff']), bolt = fixed(s, ['#3a3010', '#e8c040', '#ffe880', '#fffad0', '#ffffff']);
   for (const [x, y, rx, ry] of [[24, 14, 11, 9], [12, 22, 8, 7], [22, 26, 12, 10], [28, 38, 8, 8], [30, 48, 5, 6], [31, 56, 3, 4]]) s.ell(x, y, rx, ry, cloud);
   s.ell(20, 30, 7, 3.4, cloudD); mirror(s); relight(s, cloud, 26, 14, 26, 28);
-  s.outline(); s.ell(32, 24, 5, 4, core); for (const x of [26, 37]) { s.dot(x, 18, core, 4); s.dot(x + 1, 18, core, 4); s.dot(x, 19, core, 3); s.dot(x + 1, 19, core, 2); }
+  if (s.K > 1) { fur(s, cloud, 8); fur(s, cloudD, 7); } /* fine wisps in the cloud */ s.outline(); s.ell(32, 24, 5, 4, core); for (const x of [26, 37]) { s.dot(x, 18, core, 4); s.dot(x + 1, 18, core, 4); s.dot(x, 19, core, 3); s.dot(x + 1, 19, core, 2); }
   for (const pts of [[[32, 59], [29, 61], [32, 62], [30, 63]], [[10, 30], [6, 38], [9, 39], [4, 48]], [[54, 30], [58, 38], [55, 39], [60, 48]]]) for (let i = 1; i < pts.length; i++) s.line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], bolt, 3);
   glint(s, [[4, 10], [60, 8], [8, 56], [56, 54]], '#cfe8ff'); s.flies = true; return s; };
 
@@ -102,14 +105,14 @@ const elephant_seal = () => { const s = pane(), hide = mat(s, '#8a7462', { cool:
   s.ell(32, 50, 26, 12, hide); s.ell(32, 36, 16, 14, hide); s.poly([[6, 52], [14, 50], [12, 62], [2, 60]], flip); mirror(s); relight(s, hide, 26, 34, 28, 26);
   s.ell(32, 22, 10, 9, hide); s.ell(32, 30, 4, 3, hide); tube(s, [[32, 26], [32, 34], [31, 38]], 4, 3, hide);
   for (let x = 8; x < 56; x++) s.set(x, 61, hideD, 1); s.line(24, 34, 28, 40, scar, 3); s.line(40, 36, 37, 42, scar, 3);
-  s.outline(); s.ell(32, 40, 3, 1.4, mouth); eye(s, 27, 19, { ink: '#1a0c0c' }); eye(s, 36, 19, { ink: '#1a0c0c' }); dots(s, [[31, 36], [33, 36]], hideD, 1); return s; };
+  if (s.K > 1) { fur(s, hide, 7); fur(s, hideD, 7); } /* fine creases in the hide */ s.outline(); s.ell(32, 40, 3, 1.4, mouth); eye(s, 27, 19, { ink: '#1a0c0c' }); eye(s, 36, 19, { ink: '#1a0c0c' }); dots(s, [[31, 36], [33, 36]], hideD, 1); return s; };
 
 /* ================= Polar bear ================= */
 const polar_bear = () => { const s = pane(), furM = mat(s, '#f2ead8', { cool: '#3a4a6a', warm: '#ffffff' }), nose = mat(s, '#1a1a22'), pad = mat(s, '#2a2a34');
   s.ell(32, 34, 20, 14, furM); tube(s, [[22, 40], [21, 52], [21, 58]], 6, 5, furM); s.ell(21, 60, 6.6, 2.4, furM, { flat: 2 }); for (const x of [17, 20, 23]) s.set(x, 61, pad, 1);
   s.ell(32, 28, 10, 9, furM); s.ell(24, 21, 2.6, 2.4, furM); mirror(s); relight(s, furM, 26, 22, 24, 22); fur(s, furM, 9);
   s.ell(32, 33, 5, 4, furM);
-  s.outline(); s.ell(32, 32, 2.2, 1.6, nose); s.set(31, 31, nose, 3); s.line(30, 36, 34, 36, pad, 0); eye(s, 28, 27, { ink: '#1a1a22' }); eye(s, 35, 27, { ink: '#1a1a22' }); return s; };
+  if (s.K > 1) { fur(s, furM, 11); fur(s, furM, 13); } /* a second, finer coat */ s.outline(); s.ell(32, 32, 2.2, 1.6, nose); s.set(31, 31, nose, 3); s.line(30, 36, 34, 36, pad, 0); eye(s, 28, 27, { ink: '#1a1a22' }); eye(s, 35, 27, { ink: '#1a1a22' }); return s; };
 
 /* ================= Kraken calf ================= */
 const kraken_calf = () => { const s = pane(), skin = mat(s, '#9a4a7a', { cool: '#1a0c30', warm: '#ffd0d8' }), skinD = mat(s, '#6a2a58'), under = mat(s, '#e8a8b8'), water = fixed(s, ['#0a1a30', '#2a5a8a', '#4a8ac0', '#a8d8f0', '#ffffff']), white = mat(s, '#f6e8c0');
@@ -121,7 +124,7 @@ const kraken_calf = () => { const s = pane(), skin = mat(s, '#9a4a7a', { cool: '
 
 /* ================= Eclipse roc ================= */
 const eclipse_roc = () => { const s = pane(), feather = mat(s, '#2a2a40', { cool: '#0a0a1a', warm: '#c8c0ff' }), featherD = mat(s, '#1a1a2a'), breast = mat(s, '#4a4a64'), beak = mat(s, '#e8c060'), talon = mat(s, '#d8a840'), dk = fixed(s, ['#0a0a12', '#0a0a12', '#141420', '#141420', '#141420']);
-  for (let y = 0; y < 30; y++) for (let x = 16; x < 48; x++) { const d = Math.hypot(x + .5 - 32, y + .5 - 14); if (d <= 11) s.dot(x, y, dk, 2); else if (d <= 12.6) s.fix(x, y, d < 11.8 ? '#ffe8a0' : '#e8803a'); }
+  A.fineEach(s, 16, 0, 48, 30, (px, py, X, Y) => { const d = Math.hypot(px - 32, py - 14); if (d <= 11) s.sf(X, Y, dk, 2); else if (d <= 12.6) s.ff(X, Y, d < 11.8 ? '#ffe8a0' : '#e8803a'); }); /* on the fine grid */
   slab(s, [[24, 28], [2, 8], [0, 22], [4, 34], [10, 42], [22, 44]], feather); for (const [x, y] of [[3, 14], [2, 26], [6, 36]]) s.line(22, 32, x + 3, y, featherD, 1);
   s.ell(32, 38, 11, 13, feather); tube(s, [[28, 50], [27, 58]], 2.2, 1.8, talon); s.line(27, 59, 23, 61, talon, 2); s.line(27, 59, 28, 61, talon, 2);
   mirror(s); relight(s, feather, 26, 30, 24, 26); s.ell(32, 40, 6, 9, breast);
@@ -129,5 +132,5 @@ const eclipse_roc = () => { const s = pane(), feather = mat(s, '#2a2a40', { cool
   s.outline(); eyes2(s, 28, 18, '#ffc040'); eyes2(s, 35, 18, '#ffc040'); s.set(32, 29, beak, 0); return s; };
 
 const FRONT = { troll, yeti, cloud_giant, golem, magma_golem, drake, wyvern, horror, storm_elemental, elephant_seal, polar_bear, kraken_calf, eclipse_roc };
-for (const [id, f] of Object.entries(FRONT)) A.BIG_VIEWS.front[id] = f;
+for (const [id, f] of Object.entries(FRONT)) A.BIG_VIEWS.front[id] = () => A.fineFinish(f());
 })();

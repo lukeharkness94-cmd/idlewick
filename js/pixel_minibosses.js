@@ -265,7 +265,7 @@ const gallowmoth = () => { const s = pane(), wing = s.mat('#d8d0e8', { warm: '#f
 const slagmaw = () => { const s = pane(), rock = s.mat('#4a3a3a', { warm: '#ffd0a0' }), rockD = s.mat('#2c2224'), rockL = s.mat('#5e4a48', { warm: '#ffd0a0' }), lava = s.mat('#f08a2a', { warm: '#fff2a0' }), hot = s.mat('#ffd060', { warm: '#ffffff' }),
     seam = steps(s, ['#3a1408', '#c8501a', '#f07a24', '#ffb040', '#ffe080']);
   /* crust plates over a molten body: each plate lit as a sphere, only where the body is, the seams left glowing */
-  const plates = (under, pts) => { for (const [cx, cy, r, m] of pts) for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const nx = (x + .5 - cx) / r, ny = (y + .5 - cy) / (r * .86); if (nx * nx + ny * ny <= 1 && s.get(x, y) === under) s.set(x, y, m, A.sphere(nx, ny)); } };
+  const plates = (under, pts) => { for (const [cx, cy, r, m] of pts) A.fineEach(s, Math.floor(cx - r), Math.floor(cy - r), Math.floor(cx + r) + 1, Math.floor(cy + r) + 1, (px, py, X, Y) => { const nx = (px - cx) / r, ny = (py - cy) / (r * .86); if (nx * nx + ny * ny <= 1 && s.gf(X, Y) === under) s.sf(X, Y, m, A.sphere(nx, ny)); }); }; /* on the fine grid */
   /* splayed hind feet and haunches */
   s.ell(9, 60, 8, 2.6, rockD); s.ell(55, 60, 8, 2.6, rockD); s.ell(11, 50, 9.5, 9, seam); s.ell(53, 50, 9.5, 9, seam);
   /* the body and the two eye domes, molten under the crust */
@@ -369,5 +369,10 @@ const cloudbreaker = () => { const s = pane(), back = s.mat('#4a6ea8', { warm: '
   return s; };
 
 Object.assign(A.BIG, { gnarlroot, rookmother, brinemaw, lanternjack, hoarfang, cairnwarden, bellringer, gallowmoth, slagmaw, ashmatriarch, stormram, cloudbreaker });
+/* the fight stage draws a creature at its own scale through its side view (combat_motion.js fineFoeUrl): the bosses,
+   tower bosses and mini-bosses register their 64 x 64 drawing as that view, so on the stage it is painted at the
+   stage's detail (one art pixel per design px) instead of blown up */
+A.BIG_VIEWS = A.BIG_VIEWS || { front: {}, side: {} };
+for (const id of Object.keys(A.BIG)) if (!A.BIG_VIEWS.side[id]) A.BIG_VIEWS.side[id] = () => A.bigSprite(id);
 A.MINI_BIG = ['gnarlroot', 'rookmother', 'brinemaw', 'lanternjack', 'hoarfang', 'cairnwarden', 'bellringer', 'gallowmoth', 'slagmaw', 'ashmatriarch', 'stormram', 'cloudbreaker'];
 })();
