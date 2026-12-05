@@ -15,6 +15,7 @@ const { chromium } = require('playwright');
     await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); const S = DQ.S; S.settings.notify = false; S.settings.storyScenes = false; S.settings.muted = true; S.tut.hidden = true; });
+    await p.waitForTimeout(300); const bgAtLoad = await p.evaluate(() => DQ.pixelArt.fineLog.filter(o => o.what === 'fight-bg').length); /* (6) reads it */
 
     /* (1) the engine: on by default, logical sizes and boxes, the painter, the cache */
     const eng = await p.evaluate(async () => { const A = DQ.pixelArt, load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
@@ -221,6 +222,21 @@ const { chromium } = require('playwright');
     const site = await p.evaluate(() => { const A = DQ.pixelArt, out = []; /* a restoration site at every stage, at the town's detail */
       const keep = A.sceneMeta.willowbrook; for (let st = 0; st <= 4; st++) { const c = A.sceneFor('willowbrook', { well: st }); out.push(c.width); } A.sceneMeta.willowbrook = keep; return out; });
     assert.deepEqual(site, [1280, 1280, 1280, 1280, 1280], 'the well draws at each stage');
+    /* (6) the fight and skill page backgrounds (batch: backgrounds): none painted at load; every recipe painted at the 4x
+       it is shown at (1920 x 1080 for its 480 x 270) with real fine detail; the page shows it at a whole number of
+       its size, anchored at the bottom (never cover), and the fight stage at exactly 4x */
+    const bg = await p.evaluate(async () => { const A = DQ.pixelArt, load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }), out = { keys: {} };
+      for (const k of DQ.backdropKeys()) { if (k === 'hills') continue; const i = await load(DQ.backdropUrl(k)), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); out.keys[k] = [c.width, c.height, +A.fineness(c, 4).toFixed(3)]; }
+      return out; });
+    assert.equal(bgAtLoad, 0, 'no background is painted at load');
+    assert.equal(Object.keys(bg.keys).filter(k => /^[a-z]+:[01]$/.test(k)).length, 16, 'sixteen fight backgrounds');
+    assert.ok(Object.keys(bg.keys).filter(k => k.startsWith('skill:')).length >= 17, 'and the skill pages\' ' + Object.keys(bg.keys).length);
+    for (const [k, [w, h, f]] of Object.entries(bg.keys)) assert.ok(w === 1920 && h === 1080 && f > .2, k + ': 480 x 270 painted at 4x, finer than its blocks ' + JSON.stringify([w, h, f]));
+    await p.evaluate(() => { DQ.go('fishing'); DQ.ui.render(true); });
+    await p.waitForFunction(() => document.documentElement.dataset.backdropK, null, { timeout: 8000 });
+    const shown = await p.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { k: +document.documentElement.dataset.backdropK, size: cs.backgroundSize, pos: cs.backgroundPosition }; });
+    assert.equal(shown.k, 4, 'the page backdrop at 4x on a 1920 x 1080 window');
+    assert.ok(shown.size.includes('1920px 1080px') && !shown.size.includes('cover') && shown.pos.includes('50% 100%'), 'a whole number of its size, anchored at the bottom: ' + JSON.stringify(shown));
     assert.deepEqual(errors, []);
     console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan, the work districts, workplaces and their layers at the fine detail');
   } finally { await b.close(); }

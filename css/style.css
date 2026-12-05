@@ -1576,7 +1576,7 @@ body[data-page="quests"] .quest.ready { animation: none; }
 .skillhero.compact .sk-top { gap:5px 10px; }
 .skillhero.compact .sk-top h2 { font-size:var(--fs-read); }
 .workspace-focus .activity-stage { position:static; }
-.encounter-arena { background-repeat:no-repeat; }
+.encounter-arena { background-repeat:no-repeat; background-size:cover,1280px 720px; background-position:center,center bottom; } /* the town drawn at 2x behind a fight with no area: one art pixel per design px, cropped */
 .combat-live > .encounter-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; }
 .combat-live > .encounter-controls > .phead { margin:0; }
 .combat-live > .encounter-controls .activity-actions { grid-column:2; grid-row:1; margin:0; }
@@ -2653,7 +2653,7 @@ body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:500}
 /* Backdrops (js/backdrop.js): a code-drawn pixel scene behind the game under a theme wash; panels are slightly
    see-through so the scene shows around and beneath them. */
 :root{--backdrop-wash:rgba(8,12,16,.32)}
-html.has-backdrop,html.has-backdrop body{background:linear-gradient(var(--backdrop-wash),var(--backdrop-wash)),var(--backdrop) center bottom/cover fixed no-repeat,var(--ground,#0f1418)!important;image-rendering:pixelated}
+html.has-backdrop,html.has-backdrop body{background:linear-gradient(var(--backdrop-wash),var(--backdrop-wash)),var(--backdrop) center bottom/var(--backdrop-size,cover) fixed no-repeat,var(--ground,#0f1418)!important;image-rendering:pixelated}
 /* over the page backdrop the oak boards are a touch see-through; what sits inside them (parchment wells, rail rows,
    controls) keeps its own paint (owner, 29 Nov 2026: oak and parchment) */
 /* the live town behind the page (js/backdrop.js): the picture, its town life, then the wash; lights and weather sit
