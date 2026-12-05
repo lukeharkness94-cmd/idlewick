@@ -221,7 +221,36 @@ const { chromium } = require('playwright');
     const site = await p.evaluate(() => { const A = DQ.pixelArt, out = []; /* a restoration site at every stage, at the town's detail */
       const keep = A.sceneMeta.willowbrook; for (let st = 0; st <= 4; st++) { const c = A.sceneFor('willowbrook', { well: st }); out.push(c.width); } A.sceneMeta.willowbrook = keep; return out; });
     assert.deepEqual(site, [1280, 1280, 1280, 1280, 1280], 'the well draws at each stage');
+    /* (7) the interface icons, skill emblems, boss trophies, empty-page pictures and the pointer (batch: icons): each
+       drawn at the scale its box shows it, one art pixel per design px; a .pxi box picks the drawing for its size */
+    await p.waitForFunction(() => document.getElementById('pixel-icons').dataset.layers === '4', null, { timeout: 10000 }); /* the 48 and 64 px layers are drawn when the page is idle */
+    const ico = await p.evaluate(async () => { const A = DQ.pixelArt, out = { low: [], n: { icon: 0, emblem: 0, trophy: 0, empty: 0 }, ms: 0, slowest: 0 };
+      const load = u => new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); r({ c, lg: A.logicalOf(u) }); }; i.src = u; });
+      const row = async (what, id, u, k, size, min) => { const { c, lg } = await load(u); if (c.width !== size * k || (k > 1 && (!lg || lg[0] !== size))) out.low.push(`${what} ${id} at ${k}x: ${c.width} ${JSON.stringify(lg)}`);
+        const f = A.fineness(c, k); if (k > 1 && !(f > min)) out.low.push(`${what} ${id} at ${k}x: ${f.toFixed(3)}`); };
+      for (const id of Object.keys(DQ.ICONS)) { out.n.icon++; for (const k of [2, 3, 4]) { const t0 = performance.now(), u = A.iconUrlAt(id, k), ms = performance.now() - t0; out.ms += ms; out.slowest = Math.max(out.slowest, ms); await row('icon', id, u, k, 16, .2); } }
+      for (const sk of DQ.data.SKILLS) if (A.emblemUrl(sk.id)) { out.n.emblem++; for (const k of [2, 3]) await row('emblem', sk.id, A.emblemUrlAt(sk.id, k), k, 32, .2); }
+      for (const m of DQ.data.MONLIST) if (m.boss && A.creatureSprite(m.id)) { out.n.trophy++; for (const g of [false, true]) { const u = A.trophyFineUrl(m.id, g, 2), { c } = await load(u); if (c.width !== 80 || !(A.fineness(c, 2) > .2)) out.low.push('trophy ' + m.id + ' ' + c.width); } }
+      for (const k of DQ.EMPTY_ART) { out.n.empty++; for (const box of [48, 72]) { const d = document.createElement('div'); d.innerHTML = DQ.emptyArt(k, box); const i = d.querySelector('img'), kk = box / 24; await row('empty', k, i.src, kk, 24, .2); if (+i.width !== box) out.low.push('empty ' + k + ' shown at ' + i.width); } }
+      const hand = await Promise.all([29 / 16, 29 / 8].map(sc => load(DQ.cursorArt('hand', sc)).then(r => r.c.width))); out.hand = hand;
+      /* a .pxi box shows the drawing made for its size: 16 px at 1x, 32 px the 2x drawing, 48 the 3x, 20 px the 16 at 1x */
+      const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;top:0;z-index:99999'; document.body.appendChild(box);
+      out.css = [13, 16, 20, 32, 40, 48, 64].map(w => { box.innerHTML = `<i class="pxi pxi-coin" style="display:block;width:${w}px;height:${w}px"></i>`; const cs = getComputedStyle(box.firstChild), img = cs.backgroundImage.split('url(').length - 1; return [w, img, (cs.backgroundSize.match(/ auto/g) || []).length]; });
+      box.remove(); return out; });
+    assert.deepEqual(ico.low, [], 'every icon, emblem, trophy and empty-page picture is fine at the scale it is shown');
+    assert.deepEqual(ico.n, { icon: 103, emblem: 22, trophy: ico.n.trophy, empty: 12 }, 'counts ' + JSON.stringify(ico.n)); assert.ok(ico.n.trophy >= 8, 'eight or more boss trophies');
+    assert.deepEqual(ico.hand, [29, 58], 'the pointing hand is drawn at 29 and 58 px, not a 16 px drawing stretched');
+    assert.ok(ico.css.every(([, n, l]) => n === 4 && l === 4), 'a .pxi box carries the 16, 32, 48 and 64 px drawings, one layer each ' + JSON.stringify(ico.css));
+    /* the layer drawn at each size, read from the pixels: render the box and compare with each drawing at 1x */
+    for (const w of [16, 32, 48]) { await p.evaluate(w => { const el = document.createElement('i'); el.className = 'pxi pxi-coin'; el.style.cssText = `display:block;position:fixed;left:0;top:0;z-index:99999;width:${w}px;height:${w}px;background-color:#000!important`; document.body.appendChild(el); return true; }, w);
+      const png = await p.screenshot({ clip: { x: 0, y: 0, width: w, height: w } });
+      const same = await p.evaluate(async ([w, b64]) => { const A = DQ.pixelArt, k = w / 16, ld = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+        const a = await ld('data:image/png;base64,' + b64), want = await ld(A.iconUrlAt('coin', k)), ca = document.createElement('canvas'); ca.width = w; ca.height = w; const x = ca.getContext('2d'); x.drawImage(a, 0, 0);
+        const cb = document.createElement('canvas'); cb.width = w; cb.height = w; const y = cb.getContext('2d'); y.fillStyle = '#000'; y.fillRect(0, 0, w, w); y.drawImage(want, 0, 0); const da = x.getImageData(0, 0, w, w).data, db = y.getImageData(0, 0, w, w).data; let diff = 0; for (let i = 0; i < da.length; i += 4) if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 30) diff++;
+        document.querySelectorAll('body > i.pxi-coin').forEach(e => e.remove()); return diff / (w * w); }, [w, png.toString('base64')]);
+      assert.ok(same < .02, `a ${w} px .pxi box shows the coin drawn for ${w} px at 1x (${(same * 100).toFixed(1)}% differ)`); }
+    console.log(`icons: ${JSON.stringify(ico.n)}, icon drawings ${ico.ms.toFixed(0)} ms (slowest ${ico.slowest.toFixed(1)} ms)`);
     assert.deepEqual(errors, []);
-    console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan, the work districts, workplaces and their layers at the fine detail');
+    console.log('PASS fine scale: on by default, logical sizes and boxes, painter, cache, work hero, the 72 x 96 hero on the doll and the stage, Village at a whole scale with pan, the work districts, workplaces and their layers at the fine detail; icons, emblems, trophies, empty pages and the pointer at the scale they are shown');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

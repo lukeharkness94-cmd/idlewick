@@ -20,13 +20,28 @@ const M = {
 };
 /* a stroke w pixels wide, lit on its top-left side and shaded on the other (steep lines thicken sideways, shallow ones
    downwards); w = 1 keeps the automatic edge light */
+/* one pixel size (owner, 5 Dec 2026): an icon shown at k x is drawn at k times the detail (A.atScale): ellipses and
+   polygons rasterise afresh on the fine grid, and these strokes walk it too (k fine pixels wide per old pixel, lit on
+   one fine pixel), so a diagonal steps finely instead of in old-size stairs */
+const fineOf = s => (s && s.big && s.fine > 1 ? s.fine : 1);
 const tline = (s, x0, y0, x1, y1, r, lv) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); lv == null ? s.dot(x, y, r) : s.tone(x, y, r, lv); } };
-const ln = (s, x0, y0, x1, y1, r, w = 2) => { const steep = Math.abs(y1 - y0) >= Math.abs(x1 - x0); for (let k = 0; k < w; k++) { const lv = w === 1 ? null : k === 0 ? 3 : k === w - 1 ? 1 : 2; steep ? tline(s, x0 + k, y0, x1 + k, y1, r, lv) : tline(s, x0, y0 + k, x1, y1 + k, r, lv); } };
+const fineStroke = (s, x0, y0, x1, y1, r, w, steep, lvOf) => { const k = s.fine, b = s.big, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * k;
+  for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * k), Y = Math.round((y0 + (y1 - y0) * i / n) * k);
+    for (let a = 0; a < w * k; a++) for (let j = 0; j < k; j++) { const lv = lvOf(a, w * k), px = steep ? X + a : X + j, py = steep ? Y + j : Y + a; lv == null ? b.dot(px, py, r) : b.tone(px, py, r, lv); } } };
+const ln = (s, x0, y0, x1, y1, r, w = 2) => { const steep = Math.abs(y1 - y0) >= Math.abs(x1 - x0);
+  if (fineOf(s) > 1) return fineStroke(s, x0, y0, x1, y1, r, w, steep, (a, n) => w === 1 ? null : a === 0 ? 3 : a === n - 1 ? 1 : 2);
+  for (let k = 0; k < w; k++) { const lv = w === 1 ? null : k === 0 ? 3 : k === w - 1 ? 1 : 2; steep ? tline(s, x0 + k, y0, x1 + k, y1, r, lv) : tline(s, x0, y0 + k, x1, y1 + k, r, lv); } };
+/* a glint: on a fine drawing only the top-left part of the old pixel shines (over whatever is drawn there) */
+const glint = (s, x, y, c) => { const k = fineOf(s); if (k === 1 || !s.at(x, y)) return (s._fix || s.fix)(x, y, c); const g = Math.ceil(k / 2), X = (x | 0) * k, Y = (y | 0) * k; for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) if (i + j < g + (k > 2 ? 0 : 1)) s.big.fix(X + i, Y + j, c); };
+const INK = '#1c1418', SHINE = '#fff6dc';
 const dots = (s, list, r) => { for (const [x, y] of list) s.dot(x, y, r); };
 const fixes = (s, list, c) => { for (const [x, y] of list) s.fix(x, y, c); };
+/* a sprite about to be drawn: on a fine one, white and shine pixels become glints (see glint) */
+const prep = s => { if (fineOf(s) > 1 && !s._fix) { const f = s.fix; s._fix = f; s.fix = (x, y, c) => (c === SHINE || c === '#ffffff' ? glint(s, x, y, c) : f(x, y, c)); } return s; };
+/* the fine finish (pixel_bosses.js, via pixel_creatures.js A.builderFinish): stairs of old-size blocks become fine diagonals */
+const done = s => (A.builderFinish ? A.builderFinish(s) : s);
 /* hand-placed rows: each character names a material (or a fixed colour); '.' is empty */
 const G = (s, rows, map, ox = 0, oy = 0) => s.grid(rows, map, ox, oy);
-const INK = '#1c1418', SHINE = '#fff6dc';
 
 /* ================= 16 x 16 icons ================= */
 const I = {
@@ -140,10 +155,12 @@ if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
 /* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
 if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
-const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = Spr(16, 16); f(s); return s; };
+const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
 
 /* ================= 32 x 32 skill emblems ================= */
-const arc = (s, n, f, r, w = 3) => { for (let i = 0; i <= n; i++) { const [x, y] = f(i / n); for (let k = 0; k < w; k++) s.tone(Math.round(x), Math.round(y) + k, r, w === 1 ? 2 : k === 0 ? 3 : k === w - 1 ? 1 : 2); } };
+const arc = (s, n, f, r, w = 3) => { const k = fineOf(s); if (k > 1) { /* on the fine grid: sampled k times as often, k fine pixels thick per old pixel */
+    for (let i = 0; i <= n * k; i++) { const [x, y] = f(i / (n * k)), X = Math.round(x * k), Y = Math.round(y * k); for (let a = 0; a < w * k; a++) for (let j = 0; j < k; j++) s.big.tone(X + j, Y + a, r, w === 1 ? 2 : a === 0 ? 3 : a === w * k - 1 ? 1 : 2); } return; }
+  for (let i = 0; i <= n; i++) { const [x, y] = f(i / n); for (let k = 0; k < w; k++) s.tone(Math.round(x), Math.round(y) + k, r, w === 1 ? 2 : k === 0 ? 3 : k === w - 1 ? 1 : 2); } };
 const sparkle = (s, x, y, c = SHINE) => { s.fix(x, y, c); s.fix(x - 1, y, c); s.fix(x + 1, y, c); s.fix(x, y - 1, c); s.fix(x, y + 1, c); };
 const E = {
   fishing: s => { ln(s, 3, 27, 19, 4, M.dark, 3); s.tone(20, 3, M.dark, 3); ln(s, 3, 27, 6, 22, M.cork, 3); s.ell(11, 19, 2.4, 2.4, M.iron); s.fix(10, 18, SHINE);
@@ -219,10 +236,39 @@ function trophy(id, gilded) {
 /* ---------- route everything through the new drawings ---------- */
 const baseIcon = A.iconSprite, baseEmblem = A.emblemSprite;
 A.ICONS2 = I; A.EMBLEM2 = E;
-A.iconSprite = id => iconMine(id) || baseIcon(id);
+/* an icon borrowed from pixel_world.js (item-type icons: fish, ore, helm...) on a fine drawing: some item painters
+   draw at k times the detail (A.atScale), others only at 1x. Where the fine drawing keeps the 1x silhouette it is used;
+   otherwise the 1x drawing's colours are carried onto the fine grid, its stairs cut into fine diagonals (A.fineSmooth)
+   and outlined again in one fine pixel of each material's darkest step */
+const opaque = (cols) => cols.reduce((n, c) => n + (c ? 1 : 0), 0);
+const lumOf = c => { const h = String(c).replace('#', ''); if (h.length < 6) return 0; const v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return .3 * v[0] + .59 * v[1] + .11 * v[2]; };
+const fromOne = (one, k) => { const w = one.w, h = one.h, W = w * k, H = h * k, full = one.render(), at1 = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? null : full[y * w + x];
+  const edge = full.map((c, i) => { if (!c) return false; const x = i % w, y = (i / w) | 0; return !at1(x + 1, y) || !at1(x - 1, y) || !at1(x, y + 1) || !at1(x, y - 1); });
+  let C = new Array(W * H).fill(null); for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) C[Y * W + X] = full[((Y / k) | 0) * w + ((X / k) | 0)];
+  if (A.fineSmooth) C = A.fineSmooth(C, W, H, k); const res = C.slice(), atF = (X, Y) => (X < 0 || Y < 0 || X >= W || Y >= H) ? null : C[Y * W + X];
+  /* the 1x outline was a whole old pixel thick: keep its outer fine pixel, give the rest to the colour inside it */
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const c = C[Y * W + X]; if (!c) continue; const x = (X / k) | 0, y = (Y / k) | 0; if (!edge[y * w + x] || full[y * w + x] !== c) continue;
+    if (!atF(X + 1, Y) || !atF(X - 1, Y) || !atF(X, Y + 1) || !atF(X, Y - 1)) continue;
+    const fx = (X % k) - (k - 1) / 2, fy = (Y % k) - (k - 1) / 2, dirs = [[Math.sign(fx), 0], [0, Math.sign(fy)], [1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => a || b);
+    for (const [dx, dy] of dirs) { const n = at1(x + dx, y + dy); if (n && !edge[(y + dy) * w + x + dx] && lumOf(n) > lumOf(c)) { res[Y * W + X] = n; break; } } }
+  return { w, h, fine: k, big: { w: W, h: H, render: () => res } }; };
+const borrowed = id => { const k = A.scaleNow ? A.scaleNow() : 1; if (k === 1) return baseIcon(id);
+  const s = done(baseIcon(id)); let one = null; A.atScale(1 / k, () => { one = baseIcon(id); return null; }); /* the 1x drawing, outside the fine scale */
+  if (!one || !one.render) return s; if (!s || !s.big) return fromOne(one, k);
+  const c1 = one.render(), cf = s.big.render(), W = s.big.w; let same = 0, n1 = opaque(c1);
+  let dl = 0; for (let y = 0; y < one.h; y++) for (let x = 0; x < one.w; x++) { const a = c1[y * one.w + x], b = cf[(y * k + (k >> 1)) * W + x * k + (k >> 1)]; if (a && b) { same++; dl += Math.abs(lumOf(a) - lumOf(b)); } }
+  borrowed.last = { id, same: n1 ? same / n1 : 0, dl: same ? dl / same : 0 };
+  return n1 && same / n1 > .85 && opaque(cf) / (k * k) > n1 * .7 && dl / same < 24 ? s : fromOne(one, k); };
+A.iconSprite = id => iconMine(id) || borrowed(id);
+A.iconBorrowed = borrowed;
 A.iconUrl = id => A.url('icon2:' + id, () => A.iconSprite(id));
-A.emblemSprite = id => { const f = E[id] || (id === 'scholarship' ? E.research : id === 'melee' ? E.attack : null); if (f) { const s = Spr(32, 32); f(s); return s; } return baseEmblem ? baseEmblem(id) : null; };
+A.emblemSprite = id => { const f = E[id] || (id === 'scholarship' ? E.research : id === 'melee' ? E.attack : null); if (f) { const s = prep(Spr(32, 32)); f(s); return done(s); } return baseEmblem ? baseEmblem(id) : null; };
 A.emblemUrl = id => (E[id] || (A.EMBLEM && A.EMBLEM[id]) || id === 'melee') ? A.url('emblem2:' + id, () => A.emblemSprite(id)) : null;
+/* at the detail a box shows them (one art pixel per design px): k = 2 for a 16 px icon in a 32 px box, an emblem at
+   64 px, and so on; k = 1 is the drawing itself. The drawing's logical size stays 16 or 32 (A.logicalOf) */
+const timed = (what, key, k, make) => () => { const t0 = performance.now(), s = make(); if (A.fineNote) A.fineNote({ what, key, k, ms: +(performance.now() - t0).toFixed(2) }, null); return s; };
+A.iconUrlAt = (id, k) => (k > 1 && A.fineUrl && A.fineK(k) > 1 ? A.fineUrl('icon2:' + id, k, timed('icon', id, k, () => A.iconSprite(id))) : A.iconUrl(id));
+A.emblemUrlAt = (id, k) => (!A.emblemUrl(id) ? null : k > 1 && A.fineUrl && A.fineK(k) > 1 ? A.fineUrl('emblem2:' + id, k, timed('emblem', id, k, () => A.emblemSprite(id))) : A.emblemUrl(id));
 A.trophySprite = trophy;
 A.trophyUrl = (id, gilded) => A.url('trophy2:' + id + (gilded ? ':gold' : ''), () => trophy(id, gilded));
 A.trophyFineUrl = (id, gilded, k) => A.fineUrl ? A.fineUrl('trophy2:' + id + (gilded ? ':gold' : ''), k, () => trophy(id, gilded)) : A.trophyUrl(id, gilded); /* shown at k x (the Trophy Hall, the guide) */
