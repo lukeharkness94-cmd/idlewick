@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
     });
     await page.locator('[data-do="shopcategory"][data-a="tools"]').click();
     /* every skill is listed in the rail's order, whatever is ready (owner, 4 Dec); unlearned ones are locked */
-    assert.equal(await page.locator('.tool-families .btn:visible').count(), 22);
+    assert.equal(await page.locator('.tool-families .btn:visible').count(), 20); /* 5 Dec 2026: the shelf follows the rail's 20 skills; Defence and Health are attributes */
     assert.deepEqual(await page.locator('.tool-families .btn').evaluateAll(els => els.slice(0, 5).map(e => e.dataset.a)), ['melee', 'ranged', 'magic', 'rod', 'axe']);
     assert.equal(await page.locator('[data-do="shopallskills"]').count(), 0);
     await page.evaluate(() => { DQ.S.unlocked.enchanting = true; DQ.ui.render(false); });
