@@ -88,8 +88,9 @@ Measured from the drawings at the activity scenes' frame (148 px tall, 279 wide 
   the hero's. The house hero has a 48 x 64 drawing (js/pixel_hero_fine.js) for the same reason.
 - **Done (29 Nov 2026)**: every tree but flax has a 64 x 100 drawing as tall as it stands in the scene (trunk and lower
   crown), shown at the hero's 3x with the top cropped by the frame (js/pixel_nodes.js `A.treeTallUrl`, js/real_scale.js).
-- **Polar bear**: drawn 23 x 29, upright for a bear; its 2.5 m length cannot show without making it too tall. A long,
-  low side drawing.
+- **Done (5 Dec 2026, the polished redraw, docs/creature-polish.md)**: the polar bear is now a long, low side drawing
+  (20 x 30 in its 32 x 32 box). Remeasured after all six batches: only the kraken calf and the eclipse roc still ask for
+  a 64 x 64 drawing at the scenes' frame, and both already have one (above).
 - In the hearth, a griffin, kirin or unicorn on the rug is drawn at 7x or 8x beside the 6x hero, a little chunkier than
   the hero; a 64 px drawing would match.
 
