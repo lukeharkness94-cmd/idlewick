@@ -118,8 +118,8 @@ const { chromium } = require('playwright');
     });
     assert.ok(hit.before > 0 && !hit.hidden && hit.sawDeath, JSON.stringify(hit));
     /* one art pixel per design pixel (5 Dec 2026): the hero and their gear are drawn at the stage's own scale, a whole
-       multiple of the 112-pixel rig and at least the old twice-detail (224), shown 1:1 */
-    assert.ok(hit.width % 112 === 0 && hit.width >= 224 && hit.width === hit.shown, 'combat renders the hero and equipment at the stage\'s own detail ' + JSON.stringify(hit));
+       multiple of the 112-pixel rig and at least the old twice-detail (224), shown at 1x or 2x of it */
+    assert.ok(hit.width % 112 === 0 && hit.width >= 224 && [hit.width, 2 * hit.width].includes(hit.shown), 'combat renders the hero and equipment at the stage\'s own detail, shown at 1x or 2x (laptops fight at 2x, owner 5 Dec) ' + JSON.stringify(hit));
     await page.evaluate(() => DQ.combatMotion.show('hero', 'attack', .35));
     await shot('idlewick-bow-draw');
     assert.deepEqual(errors, []);
