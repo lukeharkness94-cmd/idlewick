@@ -114,45 +114,45 @@ group's front and side at 96 and 128 px.
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
 | `chicken` | Chicken | birds | pixel_creatures.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `boar` | Wild boar | big game | pixel_creatures.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `boar` | Wild boar | big game | pixel_polish_1.js `pigFront` (A.POLISH.own) | pixel_polish_1.js `pigSide` (A.POLISH.own) | polished | 1 |
 | `rabbit` | Rabbit | small game | pixel_roster.js spec (hare); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 | `pheasant` | Pheasant | birds | pixel_polish_0.js `pheasant` front (A.POLISH.own) | pixel_polish_0.js `pheasant` side (A.POLISH.own) | polished (exemplar) | 0 |
-| `sheep` | Wild sheep | big game | pixel_roster.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `red_deer` | Red deer | big game | pixel_roster.js spec (deer); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `seal` | Grey seal | big game | pixel_roster.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `mountain_goat` | Mountain goat | big game | pixel_roster.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `woolly_yak` | Wild yak | big game | pixel_roster.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `sheep` | Wild sheep | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
+| `red_deer` | Red deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
+| `seal` | Grey seal | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) | pixel_polish_1.js `sealSide` (A.POLISH.own) | polished | 1 |
+| `mountain_goat` | Mountain goat | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
+| `woolly_yak` | Wild yak | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
 | `rock_dove` | Wood pigeon | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 | `mallard` | Mallard | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 | `brown_hare` | Brown hare | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 | `greylag_goose` | Greylag goose | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 | `red_grouse` | Red grouse | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `roe_deer` | Roe deer | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `roe_deer` | Roe deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 | `red_fox` | Red fox | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 | `capercaillie` | Capercaillie | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `fallow_deer` | Fallow deer | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `fallow_deer` | Fallow deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 | `beaver` | Beaver | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 | `turkey` | Wild turkey | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `ibex` | Ibex | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `ibex` | Ibex | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
 | `lynx` | Lynx | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `black_bear` | Black bear | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `reindeer` | Reindeer | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `black_bear` | Black bear | big game | pixel_polish_1.js `bearFront` (A.POLISH.own) | pixel_polish_1.js `bearSide` (A.POLISH.own) | polished | 1 |
+| `reindeer` | Reindeer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 | `great_bustard` | Great bustard | birds | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 | `wolverine` | Wolverine | small game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
-| `elk` | Elk | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `musk_ox` | Musk ox | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `aurochs` | Wild ox | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `moose` | Moose | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `elk` | Elk | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
+| `musk_ox` | Musk ox | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `aurochs` | Wild ox | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `moose` | Moose | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 | `brown_bear` | Brown bear | big game | pixel_polish_0.js `brown_bear` front (A.POLISH.own) | pixel_polish_0.js `brown_bear` side (A.POLISH.own) | polished (exemplar) | 0 |
-| `bison` | Bison | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `water_buffalo` | Water buffalo | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `argali` | Argali | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `walrus` | Walrus | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `giant_eland` | Giant eland | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `cape_buffalo` | Cape buffalo | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `elephant_seal` | Elephant seal | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 1 |
-| `gaur` | Gaur | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `polar_bear` | Polar bear | big game | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_fronts.js `FRONT` | pixel_hunt.js spec; other view pixel_views.js `A.ALT_VIEWS`; 64 x 64 pixel_big_beasts.js `SIDE` | needs polish | 1 |
+| `bison` | Bison | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `water_buffalo` | Water buffalo | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `argali` | Argali | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
+| `walrus` | Walrus | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) | pixel_polish_1.js `sealSide` (A.POLISH.own) | polished | 1 |
+| `giant_eland` | Giant eland | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `cape_buffalo` | Cape buffalo | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `elephant_seal` | Elephant seal | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_1.js `sealSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 1 |
+| `gaur` | Gaur | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `polar_bear` | Polar bear | big game | pixel_polish_1.js `bearFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_1.js `bearSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 1 |
 
 ### Ordinary creatures drawn by the builders
 
@@ -162,14 +162,14 @@ group's front and side at 96 and 128 px.
 | `smuggler` | Smuggler | people / humanoids | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `pirate` | Pirate | people / humanoids | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `bat` | Cave bat | monsters | pixel_creatures.js spec (bat); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
-| `icewolf` | Ice wolf | big game | pixel_creatures.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `icewolf` | Ice wolf | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished | 1 |
 | `raider` | Dwarf raider | people / humanoids | pixel_creatures.js spec (stout); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `zombie` | Bog zombie | people / humanoids | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `skeleton` | Marsh skeleton | people / humanoids | pixel_creatures.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `bogsnapper` | Bogsnapper | monsters | pixel_creatures.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
 | `wraith` | Fen wraith | monsters | pixel_creatures.js spec (floater); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
 | `imp` | Fire imp | people / humanoids | pixel_creatures.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `hound` | Lava hound | big game | pixel_creatures.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `hound` | Lava hound | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished | 1 |
 | `emberlord` | Cinder knight | people / humanoids | pixel_creatures.js spec (knight); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `voidknight` | Void knight | people / humanoids | pixel_creatures.js spec (knight); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `shade` | Hollow shade | monsters | pixel_creatures.js spec (shadow); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
@@ -206,7 +206,7 @@ group's front and side at 96 and 128 px.
 | `sky_pirate` | Sky pirate | people / humanoids | pixel_roster.js spec (humanoid); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
 | `void_stalker` | Void stalker | monsters | pixel_roster.js spec (spider); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 5 |
 | `hollow_wight` | Hollow wight | people / humanoids | pixel_roster.js spec (knight); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 3 |
-| `ev_hart` | Something | big game | world_ui.js spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `ev_hart` | Something | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 
 ### Creatures with 64 × 64 views (taller than the hero)
 
@@ -383,9 +383,9 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cow` | Cow | farm/yard | pixel_creatures.js spec (quad); other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `pig` | Pig | farm/yard | pixel_creatures.js `ANIMAL` spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
-| `goat` | Goat | farm/yard | pixel_creatures.js `ANIMAL` spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 1 |
+| `cow` | Cow | farm/yard | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `pig` | Pig | farm/yard | pixel_polish_1.js `pigFront` (A.POLISH.own) | pixel_polish_1.js `pigSide` (A.POLISH.own) | polished | 1 |
+| `goat` | Goat | farm/yard | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
 | `bees` | Beehive | farm/yard | pixel_creatures.js `ANIMAL` spec; other view pixel_views.js `A.ALT_VIEWS` | same | needs polish | 2 |
 
 ### Drawn by their own canvas painters
