@@ -34,12 +34,24 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mixc = (a, b, k) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 const itemCol = id => (id && D.ITEMS[id] && /^#[0-9a-f]{6}$/i.test(D.ITEMS[id].col || '') ? D.ITEMS[id].col : '#a8845a');
 
-/* ---------- a pixel pen for one 240 x 100 canvas ---------- */
-const pen = x => ({ x,
-  p(c, X, Y, w = 1, h = 1) { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); },
-  ell(c, cx, cy, rx, ry) { x.fillStyle = c; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (w > 0) x.fillRect(Math.round(cx - w), Math.round(cy + j), w * 2, 1); } },
-  ring(c, cx, cy, r) { x.fillStyle = c; const n = Math.max(6, Math.round(r * 5)); for (let i = 0; i < n; i++) { const t = i / n * 6.283; x.fillRect(Math.round(cx + Math.cos(t) * r), Math.round(cy + Math.sin(t) * r * .35), 1, 1); } },
-  halo(c, X, Y, r, a) { const [R_, G, B] = hex(c); for (let k = r; k >= 1; k--) { x.fillStyle = `rgba(${R_},${G},${B},${(a * .2 / k).toFixed(3)})`; x.fillRect(Math.round(X - k), Math.round(Y - k), 2 * k + 1, 2 * k + 1); } } });
+/* ---------- a pixel pen for one 240 x 100 canvas ----------
+   Fine detail (owner, 5 Dec 2026: one art pixel = one design px): each layer is drawn at the 3x it is shown at (a
+   720 x 300 canvas, its context scaled by K), in the district's own coordinates. Things move on the fine grid, and
+   d() / hl() / chip() draw in fine pixels: chips, sparks, drops, rims and the lit edges of what is piled up. */
+const K = A0 => (A0 && A0.fineK ? A0.fineK(PX) : 1);
+const FK = K(Q.pixelArt), U = 1 / FK, rd = v => Math.round(v * FK) / FK;
+const pen = x => ({ x, K: FK, u: U,
+  p(c, X, Y, w = 1, h = 1) { x.fillStyle = c; x.fillRect(rd(X), rd(Y), w, h); },
+  /* one fine pixel, or a run of them (sizes in fine pixels) */
+  d(c, X, Y, wf = 1, hf = 1) { x.fillStyle = c; x.fillRect(rd(X), rd(Y), wf * U, hf * U); },
+  hl(c, X, Y, w, hf = 1) { if (FK < 2) return; x.fillStyle = c; x.fillRect(rd(X), rd(Y), w, hf * U); },
+  /* a chip or fleck: two fine pixels and a lit one above (at k = 1 the old single pixel) */
+  chip(c, X, Y) { if (FK < 2) { this.p(c, X, Y); return; } x.fillStyle = c; x.fillRect(rd(X), rd(Y) + U, 2 * U, U); x.fillRect(rd(X) + U, rd(Y), U, U); x.fillStyle = mixc(c.length === 7 ? c : '#888888', '#ffffff', .3); x.fillRect(rd(X), rd(Y), U, U); },
+  /* a scuff in sand or earth: a dark dent with the kicked-up lip lit above it */
+  scuff(c, X, Y, w = 1) { if (FK < 2) { this.p(c, X, Y, w, 1); return; } x.fillStyle = c; x.fillRect(rd(X), rd(Y) + U, w, 2 * U); x.fillStyle = 'rgba(255,240,210,.35)'; x.fillRect(rd(X) + U, rd(Y), w - 2 * U, U); },
+  ell(c, cx, cy, rx, ry) { x.fillStyle = c; const n = Math.ceil(ry), r2 = ry * ry + .01; for (let i = -n * FK; i < (n + 1) * FK; i++) { const t = i / FK, tc = FK > 1 ? t + U / 2 - .5 : t, w = rd(rx * Math.sqrt(Math.max(0, 1 - (tc * tc) / r2))); if (w > 0) x.fillRect(rd(cx - w), rd(cy + t), w * 2, U); } },
+  ring(c, cx, cy, r) { x.fillStyle = c; const n = Math.max(6, Math.round(r * 5 * FK)); for (let i = 0; i < n; i++) { const t = i / n * 6.283; x.fillRect(rd(cx + Math.cos(t) * r), rd(cy + Math.sin(t) * r * .35), U, U); } },
+  halo(c, X, Y, r, a) { const [R_, G, B] = hex(c); for (let k = r * FK; k >= 1; k--) { const q = k / FK; x.fillStyle = `rgba(${R_},${G},${B},${(a * .2 / q / FK).toFixed(3)})`; x.fillRect(rd(X - q), rd(Y - q), 2 * q + U, 2 * q + U); } } });
 
 /* ---------- the session: what this activity has left in the scene ---------- */
 const keyOf = a => (a ? a.kind + ':' + a.id : null);
@@ -65,67 +77,71 @@ const MARK = {
     strike(A) { ses.notch = Math.min(4, (ses.notch || 0) + .34); for (let i = 0; i < 2; i++) addBit({ x: A.C[0] + rand(-12, 6), y: A.B - rand(0, 2), c: pick(['#e0c690', '#c8a068', '#a8845a']) }); },
     draw(g, A, items) { const d = Math.floor(ses.notch || 0), [xl] = A.span;
       /* the notch: an upper cut sloping down into a flat lower cut, pale fresh wood inside, shadow under its lip */
-      if (d > 0) { const y = Math.round(A.C[1]) + 1; for (let k = 0; k < d; k++) { const h = d - k; g.p('#ecd8aa', xl + k, y - h, 1, h); g.p('#3a2418', xl + k, y - h - 1, 1, 1); } g.p('#b8946a', xl, y, d, 1); g.p('#5a3a22', xl, y + 1, d, 1); }
-      for (const b of ses.bits) g.p(b.c, b.x, b.y);
+      if (d > 0) { const y = Math.round(A.C[1]) + 1; for (let k = 0; k < d; k++) { const h = d - k; g.p('#ecd8aa', xl + k, y - h, 1, h); g.p('#3a2418', xl + k, y - h - 1, 1, 1); } g.p('#b8946a', xl, y, d, 1); g.p('#5a3a22', xl, y + 1, d, 1);
+        if (FK > 1) { /* the cut face's grain and splinters at the lip, at the fine pixel */ for (let k = 0; k < d * FK; k++) { const q = k / FK, h = d - q; g.d('#3a2418', xl + q, y - h - U); g.d('#fff4d8', xl + q, y - h); if (k % 2) g.d('#c8a878', xl + q, y - h * .5); } g.hl('#d8b888', xl, y, d); g.hl('#2a1a10', xl, y + 2 - U, d); } }
+      for (const b of ses.bits) g.chip(b.c, b.x, b.y);
       const x0 = A.span[1] + 4, col = itemCol(outOf(ses)), end = mixc(col, '#f0dca8', .55);
-      for (const [i, row] of pyramid(items.length, 4)) { const cx = x0 + i * 5, cy = A.B - 2 - row * 4; g.ell(mixc(col, '#3a2418', .25), cx + 2, cy, 2.6, 2.2); g.ell(end, cx + 2, cy, 1.6, 1.3); g.p(mixc(col, '#3a2418', .5), cx + 2, cy, 1, 1); } } },
+      for (const [i, row] of pyramid(items.length, 4)) { const cx = x0 + i * 5, cy = A.B - 2 - row * 4; g.ell(mixc(col, '#3a2418', .25), cx + 2, cy, 2.6, 2.2); g.ell(end, cx + 2, cy, 1.6, 1.3); g.p(mixc(col, '#3a2418', .5), cx + 2, cy, 1, 1);
+        if (FK > 1) { g.ell(mixc(col, '#3a2418', .45), cx + 2, cy + .5, 2.6, 1.8); g.ell(mixc(col, '#3a2418', .2), cx + 2, cy, 2.5, 2); g.ell(end, cx + 2, cy, 1.6, 1.3); g.ell(mixc(end, '#3a2418', .2), cx + 2, cy, 1, .8); g.ell(end, cx + 2, cy, .6, .45); g.d(mixc(col, '#3a2418', .5), cx + 2, cy); g.d(mixc(end, '#ffffff', .4), cx + 1, cy - 1); } } } },
   mine: { cap: 12,
     strike(A) { if ((ses.pits || []).length < 8) (ses.pits = ses.pits || []).push([A.C[0] + 1 + rand(-1, 3), A.C[1] + rand(-4, 4)]); for (let i = 0; i < 2; i++) addBit({ x: A.C[0] + rand(-6, 10), y: A.B - rand(0, 1.5), c: pick(['#8a8478', '#6a645c', '#a8a094']) }); },
-    draw(g, A, items) { for (const [x, y] of ses.pits || []) { g.p('#3a3430', x, y, 2, 1); g.p('#c8c0b0', x, y - 1, 1, 1); }
-      for (const b of ses.bits) g.p(b.c, b.x, b.y);
+    draw(g, A, items) { for (const [x, y] of ses.pits || []) { g.p('#3a3430', x, y, 2, 1); g.p('#c8c0b0', x, y - 1, 1, 1); if (FK > 1) { g.d('#1a1614', x + U, y + U, 4, 1); g.d('#e8e0d0', x, y - 1, 1, 1); g.d('#8a847c', x + 2, y + 1, 2, 1); } }
+      for (const b of ses.bits) g.chip(b.c, b.x, b.y);
       const col = itemCol(outOf(ses)), x0 = Math.max(A.span[1], A.T ? A.T[2] - 6 : A.C[0] + 10) + 2;
-      for (const [i, row] of pyramid(items.length, 5)) { const cx = x0 + i * 3, cy = A.B - 1 - row * 2; g.ell(mixc(col, '#2a2420', .3), cx + 1, cy, 1.8, 1.4); g.p(mixc(col, '#ffffff', .35), cx, cy - 1, 1, 1); } } },
+      for (const [i, row] of pyramid(items.length, 5)) { const cx = x0 + i * 3, cy = A.B - 1 - row * 2; g.ell(mixc(col, '#2a2420', .3), cx + 1, cy, 1.8, 1.4); g.p(mixc(col, '#ffffff', .35), cx, cy - 1, 1, 1); if (FK > 1) { g.ell(col, cx + .8, cy - .2, 1.2, .9); g.d('#ffffff', cx + U, cy - 1 + U); g.d(mixc(col, '#000000', .4), cx + 2, cy + 1 - U, 2, 1); } } } },
   fish: { cap: 8,
     strike(A, b) { if (b && b.sfx === 'splash') addBit({ x: sp(70, 30), y: 92 + Math.round(rand(0, 4)), c: '#7a5a3a' }, 10); },
-    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y); /* wet planks where the splash landed */
+    draw(g, A, items) { for (const b of ses.bits) g.chip(b.c, b.x, b.y); /* wet planks where the splash landed */
       /* a wicker basket on the jetty behind the angler, filling with the catch */
       const x = 65, y = 91, col = itemCol(outOf(ses));
       items.forEach((it, i) => { const fx = x + 1 + (i % 4) * 2, fy = y - 6 - Math.floor(i / 4) * 2; g.p(mixc(col, '#ffffff', .2), fx, fy, 1, 3); g.p(mixc(col, '#000000', .3), fx, fy + 3, 1, 1); g.p('#f4f8fc', fx, fy, 1, 1); });
-      g.p('#a87a40', x, y - 5, 10, 5); for (let q = 0; q < 10; q += 2) g.p('#7a5228', x + q, y - 5, 1, 5); g.p('#c89a58', x - 1, y - 6, 12, 1); g.p('#5a3a1a', x, y - 1, 10, 1); } },
+      g.p('#a87a40', x, y - 5, 10, 5); for (let q = 0; q < 10; q += 2) g.p('#7a5228', x + q, y - 5, 1, 5); g.p('#c89a58', x - 1, y - 6, 12, 1); g.p('#5a3a1a', x, y - 1, 10, 1);
+      if (FK > 1) { for (let r = 0; r < 4; r++) for (let q = 0; q < 10; q += 2 * U * 3) g.d(r % 2 ? '#c89a58' : '#6a4420', x + q + (r % 2) * U * 3, y - 4.6 + r); g.hl('#e8c088', x - 1, y - 6, 12); items.forEach((it, i) => g.d('#ffffff', x + 1 + (i % 4) * 2 + U, y - 6 - Math.floor(i / 4) * 2 + U)); } } },
   thieve: { cap: 8,
     draw(g, A, items) { /* the take, tucked behind a barrel by the wall */
       const x = 62, y = A.B; g.p('#6a4a2e', x + 9, y - 8, 7, 9); g.p('#8a6a42', x + 9, y - 8, 7, 1); g.p('#4a3420', x + 9, y - 4, 7, 1); g.p('#4a3420', x + 15, y - 8, 1, 9);
       items.forEach((it, i) => { const px = x + (i % 4) * 2 - 1, py = y - 2 - Math.floor(i / 4) * 3, c = i % 3 === 2 ? '#e6b84a' : '#8a5a3a'; g.p(c, px, py, 2, 2); g.p(mixc(c, '#ffffff', .3), px, py, 1, 1); if (c !== '#e6b84a') g.p('#c8a070', px + 1, py - 1, 1, 1); }); } },
   forge: { cap: 6, hot: true,
     strike(A) { for (let i = 0; i < 2; i++) addBit({ x: A.X0 + rand(-10, 9), y: A.B - rand(0, 1.2), c: pick(['#2a2630', '#3a3440', '#4a4450']) }, 30); },
-    draw(g, A, items, now) { for (const b of ses.bits) g.p(b.c, b.x, b.y);
+    draw(g, A, items, now) { for (const b of ses.bits) g.chip(b.c, b.x, b.y);
       /* a low rack of stones to the side, the finished pieces laid on it to cool */
       const x = A.X0 + 12, y = A.B; g.p('#6d747c', x, y - 1, 18, 2); g.p('#8a929a', x, y - 1, 18, 1); g.p('#4a5058', x + 2, y, 3, 1); g.p('#4a5058', x + 13, y, 3, 1);
-      items.forEach((it, i) => { const c = cool(it, now), py = y - 2 - Math.floor(i / 3) * 2, px = x + 1 + (i % 3) * 6; g.p(c, px, py, 5, 1); g.p(mixc(c, '#ffffff', .25), px, py, 2, 1); }); } },
+      items.forEach((it, i) => { const c = cool(it, now), py = y - 2 - Math.floor(i / 3) * 2, px = x + 1 + (i % 3) * 6; g.p(c, px, py, 5, 1); g.p(mixc(c, '#ffffff', .25), px, py, 2, 1); if (FK > 1) { g.hl(mixc(c, '#ffffff', .5), px, py, 3); g.hl(mixc(c, '#000000', .35), px, py + 1 - U, 5); g.d(mixc(c, '#000000', .3), px + 5 - U, py, 1, 3); } }); } },
   smelt: { cap: 9, hot: true,
     strike(A) { addBit({ x: A.X0 + rand(-8, 8), y: A.B - rand(0, 1), c: pick(['#2a2018', '#3a2a1e', '#5a4a3a']) }, 16); },
-    draw(g, A, items, now) { for (const b of ses.bits) g.p(b.c, b.x, b.y);
-      const x = A.X0 + 20; for (const [[i, row], it] of pyramid(items.length, 4).map((p, k) => [p, items[k]])) { const c = cool(it, now), px = x + i * 5, py = A.B - 1 - row * 2; g.p(c, px, py, 4, 2); g.p(mixc(c, '#ffffff', .3), px, py, 4, 1); g.p(mixc(c, '#000000', .3), px + 3, py + 1, 1, 1); } } },
+    draw(g, A, items, now) { for (const b of ses.bits) g.chip(b.c, b.x, b.y);
+      const x = A.X0 + 20; for (const [[i, row], it] of pyramid(items.length, 4).map((p, k) => [p, items[k]])) { const c = cool(it, now), px = x + i * 5, py = A.B - 1 - row * 2; g.p(c, px, py, 4, 2); g.p(mixc(c, '#ffffff', .3), px, py, 4, 1); g.p(mixc(c, '#000000', .3), px + 3, py + 1, 1, 1); if (FK > 1) { g.hl(mixc(c, '#ffffff', .55), px + U, py, 3); g.hl(mixc(c, '#000000', .4), px, py + 2 - U, 4); g.d(mixc(c, '#000000', .2), px + 1, py + 1, 4, 1); } } } },
   saw: { cap: 8,
     strike(A, b) { if (b && b.sfx !== 'saw') return; ses.dust = Math.min(14, (ses.dust || 0) + 1); if (Math.random() < .5) addBit({ x: A.C[0] + rand(-6, 10), y: A.B - rand(0, 1), c: pick(['#f0d8a0', '#d8b878']), curl: Math.random() < .5 }, 16); },
     draw(g, A, items) { const d = ses.dust || 0, cx = Math.round(A.C[0]); /* the sawdust heap under the cut */
       for (let k = 0; k < Math.ceil(d / 4); k++) { const w = Math.max(2, Math.min(d, 9) - k * 2); g.p(k ? '#f0dcae' : '#e0c690', cx - w / 2, A.B - k, w, 1); }
-      for (const b of ses.bits) { g.p(b.c, b.x, b.y); if (b.curl) g.p(b.c, b.x + 1, b.y - 1); }
-      const x = A.X0 + 22, col = itemCol(outOf(ses)); items.forEach((it, i) => { const y = A.B - i * 2; g.p(mixc(col, '#3a2418', .2), x, y - 1, 14, 2); g.p(mixc(col, '#ffffff', .25), x, y - 1, 14, 1); g.p(mixc(col, '#3a2418', .45), x + 13, y - 1, 1, 2); }); } },
+      for (const b of ses.bits) { g.chip(b.c, b.x, b.y); if (b.curl) { if (FK > 1) for (let i = 0; i < 4; i++) g.d(b.c, b.x + 1 + Math.cos(i * 1.4) * .6, b.y - .4 - Math.sin(i * 1.4) * .6); else g.p(b.c, b.x + 1, b.y - 1); } }
+      const x = A.X0 + 22, col = itemCol(outOf(ses)); items.forEach((it, i) => { const y = A.B - i * 2; g.p(mixc(col, '#3a2418', .2), x, y - 1, 14, 2); g.p(mixc(col, '#ffffff', .25), x, y - 1, 14, 1); g.p(mixc(col, '#3a2418', .45), x + 13, y - 1, 1, 2); if (FK > 1) { for (let q = 1 + (i % 3); q < 13; q += 3.4) g.d(mixc(col, '#3a2418', .35), x + q, y - 1 + 2 * U, 4, 1); g.hl(mixc(col, '#ffffff', .45), x, y - 1, 14); g.d(mixc(col, '#3a2418', .6), x + 13, y - 1 + U); } }); } },
   cook: { cap: 6,
     draw(g, A, items) { /* bowls of what you cooked on the flagstones beside the warming stone; a burnt one is a black lump */
       const x = A.X0 + 21, col = itemCol(outOf(ses)); items.forEach((it, i) => { const px = x + i * 6, py = A.B;
         if (it.burnt) { g.p('#1e1a1c', px, py - 2, 4, 2); g.p('#3a3034', px + 1, py - 3, 2, 1); g.p('#5a4a44', px + 1, py - 2, 1, 1); return; }
-        g.p(mixc(col, '#3a2418', .1), px, py - 3, 4, 1); g.p(mixc(col, '#ffffff', .35), px + 1, py - 4, 2, 1); g.p('#f0e6d4', px - 1, py - 2, 6, 1); g.p('#b8a488', px, py - 1, 4, 1); g.p('#8a7860', px + 1, py, 2, 1); });
+        g.p(mixc(col, '#3a2418', .1), px, py - 3, 4, 1); g.p(mixc(col, '#ffffff', .35), px + 1, py - 4, 2, 1); g.p('#f0e6d4', px - 1, py - 2, 6, 1); g.p('#b8a488', px, py - 1, 4, 1); g.p('#8a7860', px + 1, py, 2, 1);
+        if (FK > 1) { g.hl('#ffffff', px - 1 + U, py - 2, 2); g.hl('#a89070', px - 1, py - 1 - U, 6); g.d(mixc(col, '#ffffff', .6), px + 1 + U, py - 4); g.d(mixc(col, '#3a2418', .3), px + 2, py - 3 + U, 4, 1); g.hl('#6a5840', px + 1, py + 1 - U, 2); } });
       if (items.length) g.p('#6a4a30', x - 2, A.B + 1, items.length * 6 + 2, 1); } },
   stitch: { cap: 6,
     strike(A) { if (Math.random() < .6) addBit({ x: A.X0 + rand(-8, 8), y: A.B - rand(0, 1), c: pick(['#efe4c8', '#a8784a', '#7a5230']) }, 20); },
-    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y);
+    draw(g, A, items) { for (const b of ses.bits) g.chip(b.c, b.x, b.y);
       const x = A.X0 + 10, col = itemCol(outOf(ses)); items.forEach((it, i) => { const y = A.B - i * 2; g.p(mixc(col, '#2a1a10', .2), x - (i % 2), y - 1, 9, 2); g.p(mixc(col, '#ffffff', .2), x - (i % 2), y - 1, 9, 1); g.p('#efe4c8', x + 3 - (i % 2), y, 3, 1); }); } },
   runes: { cap: 9,
     strike(A) { addBit({ x: A.X0 + rand(-8, 8), y: A.B - rand(0, 1), c: pick(['#9a948c', '#7a746c', '#c8c2b8']) }, 24); },
-    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y);
+    draw(g, A, items) { for (const b of ses.bits) g.chip(b.c, b.x, b.y);
       const x = A.X0 + 11, col = itemCol(outOf(ses)); for (const [i, row] of pyramid(items.length, 4)) { const px = x + i * 5, py = A.B - 3 - row * 4; g.p('#6a645c', px, py, 4, 4); g.p('#9a948c', px, py, 4, 3); g.p('#c8c2b8', px, py, 3, 1); g.p(col, px + 1, py + 1, 1, 2); g.p(col, px + 2, py + 1, 1, 1); } } },
   engrave: { cap: 6,
     strike(A) { addBit({ x: A.X0 + rand(-6, 8), y: A.B - rand(0, 1), c: pick(['#e8eef4', '#c8d0d8', '#fff3cf']) }, 18); },
-    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y);
+    draw(g, A, items) { for (const b of ses.bits) g.chip(b.c, b.x, b.y);
       const x = A.X0 + 10, col = itemCol(outOf(ses)); g.p('#6a4a8a', x - 1, A.B, 16, 1); items.forEach((it, i) => { const px = x + (i % 3) * 5, py = A.B - 1 - Math.floor(i / 3) * 2; g.p(col, px, py, 3, 1); g.p('#f4eaff', px + 1, py - 1, 1, 1); }); } },
   grind: { cap: 10,
     strike(A) { addBit({ x: A.X0 + rand(-7, 10), y: A.B - 12 - rand(0, 0), c: pick(['#5a8a3a', '#7ab04a', '#3a6a2a']) }, 16); },
-    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y - 1); /* green flecks on the table top */
+    draw(g, A, items) { for (const b of ses.bits) g.chip(b.c, b.x, b.y - 1); /* green flecks on the table top */
       /* the bottles made so far stand in two rows by the table's foot */
       const x = A.X0 + 16, col = itemCol(outOf(ses)); items.forEach((it, i) => { const row = Math.floor(i / 5), px = x + (i % 5) * 3 + row, py = A.B - row * 5;
-        g.p(mixc(col, '#1a2a2a', .15), px, py - 3, 2, 3); g.p(mixc(col, '#ffffff', .45), px, py - 3, 1, 1); g.p('#c8d8e0', px, py - 4, 2, 1); g.p('#a87a40', px, py - 5, 2, 1); }); } },
+        g.p(mixc(col, '#1a2a2a', .15), px, py - 3, 2, 3); g.p(mixc(col, '#ffffff', .45), px, py - 3, 1, 1); g.p('#c8d8e0', px, py - 4, 2, 1); g.p('#a87a40', px, py - 5, 2, 1); if (FK > 1) { g.d('#ffffff', px + U, py - 3 + U, 1, 2); g.d(mixc(col, '#000000', .35), px + 2 - U, py - 3, 1, 3 * FK); g.d('#d8b080', px, py - 5, 2, 1); } }); } },
   survey: { cap: 6,
     draw(g, A, items) { const x = A.X0 + 11; items.forEach((it, i) => { const px = x + (i % 3) * 4 + (Math.floor(i / 3) ? 2 : 0), py = A.B - Math.floor(i / 3) * 2; g.p('#efe4c8', px, py - 1, 3, 2); g.p('#ffffff', px, py - 1, 3, 1); g.p('#c8483c', px + 1, py - 1, 1, 2); }); } },
   alch: { cap: 12,
@@ -137,36 +153,36 @@ const MARK = {
       const x = 52; items.forEach((it, i) => { const px = x + (i % 3) * 5, py = A.B - Math.floor(i / 3) * 3, c = ['#8a6a42', '#b08a5a', '#6a5040'][i % 3]; g.p(c, px, py - 2, 4, 3); g.p(mixc(c, '#ffffff', .25), px, py - 2, 4, 1); g.p('#c8b080', px + 1, py - 1, 1, 1); }); } },
   capture: { cap: 15, any: true,
     tried() { addBit({ x: 150 + rand(-10, 18), y: 95 - rand(0, 2), c: pick(['#c8a040', '#e0c070', '#a87a30']) }, 14); },
-    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y);
+    draw(g, A, items) { for (const b of ses.bits) g.chip(b.c, b.x, b.y);
       /* a tally cut into the post for each one caught alive */
       const x = 70; g.p('#7a5a3a', x - 1, 74, 8, 16); g.p('#9a7a4e', x - 1, 74, 8, 1); items.forEach((it, i) => { const grp = Math.floor(i / 5), k = i % 5, y = 77 + grp * 5; if (k < 4) g.p('#3a2414', x + k + (grp ? 0 : 0), y, 1, 3); else g.p('#3a2414', x, y + 1, 5, 1); }); } },
   /* the hoe turns up clods along the furrow it works (no pile: the harvest goes to the pack, not the field) */
   hoe: { cap: 0,
     strike(A) { for (let i = 0; i < 2; i++) addBit({ x: A.C[0] + rand(-4, 3), y: A.B - rand(0, 1), c: pick(['#94683e', '#4a3020', '#6e4a2e']) }, 30); },
-    draw(g) { for (const b of ses.bits) g.p(b.c, b.x, b.y); } },
+    draw(g) { for (const b of ses.bits) g.chip(b.c, b.x, b.y); } },
   stake: { cap: 6,
     strike(A) { addBit({ x: A.C[0] + rand(-4, 4), y: A.B - rand(0, 1), c: pick(['#8a7a5a', '#6a5a40']) }, 12); },
-    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y);
+    draw(g, A, items) { for (const b of ses.bits) g.chip(b.c, b.x, b.y);
       const x = A.C[0] + 14; items.forEach((it, i) => { const px = x + i * 6; g.p('#b8946a', px, A.B - 5, 1, 6); g.p('#8a6a42', px, A.B - 5, 1, 1); if (i) g.p('#e8dcc0', px - 5, A.B - 3, 5, 1); }); } },
   haul: { cap: 6,
     draw(g, A, items) { const x = 58; items.forEach((it, i) => { const px = x + (i % 3) * 7 + (Math.floor(i / 3) ? 3 : 0), py = A.B - Math.floor(i / 3) * 6; g.p('#8a6a42', px, py - 5, 6, 6); g.p('#b08a5a', px, py - 5, 6, 1); g.p('#5a4028', px, py - 3, 6, 1); g.p('#5a4028', px + 2, py - 5, 1, 6); }); } },
   pell: { cap: 0,
     strike(A) { if ((ses.cuts || []).length < 8) (ses.cuts = ses.cuts || []).push(A.C[1] + rand(-5, 3) | 0); const d = ses.drill || 'straw';
       addBit({ x: A.X0 + rand(-8, 8), y: A.B - rand(0, 1), c: d === 'straw' ? pick(['#d8b860', '#a88a40']) : d === 'iron' ? pick(['#5a5a62', '#3a3a42']) : d === 'runed' ? pick(['#8fc0ff', '#c8b0ff']) : pick(['#c8a068', '#7a5236']) }, 24); },
-    draw(g, A) { for (const b of ses.bits) g.p(b.c, b.x, b.y); for (const y of ses.cuts || []) { g.p('#3a2414', A.X0 - 2, y, 2, 1); g.p('#e8d4a8', A.X0 - 2, y + 1, 1, 1); } } },
+    draw(g, A) { for (const b of ses.bits) g.chip(b.c, b.x, b.y); for (const y of ses.cuts || []) { g.p('#3a2414', A.X0 - 2, y, 2, 1); g.p('#e8d4a8', A.X0 - 2, y + 1, 1, 1); } } },
   /* The Bags: what the bag is stuffed with drifts down under it, and the sand scuffs where the feet turn */
   jab: { cap: 0,
     strike(A) { const v = ses.course || 'flour', c = v === 'flour' ? ['#f4ecd8', '#e8dcc0'] : v === 'sand' || v === 'twin' ? ['#d8c090', '#b89860'] : v === 'runed' ? ['#8fc0ff', '#c8b0ff'] : v === 'chain' ? ['#9aa3ad', '#6a5a4a'] : ['#b88a5a', '#8a5a36'];
       addBit({ x: A.C[0] + rand(0, 6), y: A.B - rand(0, 1), c: pick(c) }, 26); if (ses.bits.length % 4 === 0) addBit({ x: A.C[0] - rand(6, 14), y: A.B + 1, c: '#a08a60', w: 2 }, 26); },
-    draw(g) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1); } },
+    draw(g) { for (const b of ses.bits) g.scuff(b.c, b.x, b.y, b.w || 1); } },
   /* The Pendulum: the sand is scuffed where the feet plant for each duck */
   duck: { cap: 0,
     strike(A) { addBit({ x: A.X0 + rand(-9, 7), y: A.B + rand(0, 1), c: pick(['#a08a60', '#8a7650']), w: 2 }, 22); },
-    draw(g) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1); } },
+    draw(g) { for (const b of ses.bits) g.scuff(b.c, b.x, b.y, b.w || 1); } },
   /* The Haul: the weight dents the sand where it lands, and each lap is a chalk mark on the post, five to a gate */
   lift: { cap: 10,
     strike(A, b) { if (!b || b.sfx !== 'stake') return; addBit({ x: A.X0 + rand(-3, 8), y: A.B + rand(0, 1), c: pick(['#a08a60', '#8a7650']), w: 2 }, 18); },
-    draw(g, A, items) { for (const b of ses.bits) g.p(b.c, b.x, b.y, b.w || 1, 1);
+    draw(g, A, items) { for (const b of ses.bits) g.scuff(b.c, b.x, b.y, b.w || 1);
       items.forEach((it, i) => g.p('#f4ecd8', A.X0 + 14, A.B - 8 - i * 3, i % 5 === 4 ? 3 : 2, 1)); } },
   butts: { cap: 0,
     strike(A, b) { if (b && b.sfx !== 'stake') return; const a = ses.arrows = ses.arrows || []; if (a.length < 8) a.push([rand(-4, 3) | 0, rand(-4, 4) | 0]); },
@@ -358,22 +374,26 @@ const drawLife = (L, g) => { g.x.clearRect(0, 0, DW, DH); for (const c of L.crit
   for (const c of L.critters) c.draw(g, L);
   if (!L.P.out) return;
   /* settled snow along the ground and on the pile */
-  if (L.snow > .05) { const k = L.snow / 3; for (const s of L.spots) if (k > s.th) g.p(s.y > L.A.B - 2 ? 'rgba(250,252,255,.92)' : 'rgba(240,246,252,.8)', s.x, s.y, s.w, 1); }
+  if (L.snow > .05) { const k = L.snow / 3; for (const s of L.spots) if (k > s.th) { const c = s.y > L.A.B - 2 ? 'rgba(250,252,255,.92)' : 'rgba(240,246,252,.8)'; if (FK > 1) { g.d(c, s.x + U, s.y + U, s.w * FK - 2, 2); g.d(c, s.x, s.y + 2 * U, s.w * FK, 1); } else g.p(c, s.x, s.y, s.w, 1); } }
   for (const r of L.rings) g.ring('rgba(210,228,240,.7)', r.x, r.y, .6 + r.t * 5);
   /* the season: a leaf or a petal turning as it falls (in the light of the hour, under the wash) */
-  if (L.fall && (L.season === 'autumn' || L.season === 'spring')) for (const f of L.fall) { const c = SEASON[L.season][f.c], turn = Math.sin(L.t * 3 + f.p) > 0; if (turn) { g.p(c, f.x, f.y, 2, 1); g.p(mixc(c, '#3a2418', .3), f.x + 1, f.y + 1); } else { g.p(c, f.x, f.y, 1, 2); g.p(mixc(c, '#ffffff', .2), f.x + 1, f.y, 1, 1); } } };
+  if (L.fall && (L.season === 'autumn' || L.season === 'spring')) for (const f of L.fall) { const c = SEASON[L.season][f.c], turn = Math.sin(L.t * 3 + f.p) > 0;
+    if (FK > 1) { /* a leaf or petal with its vein, broadside or edge-on as it turns */ if (turn) { g.d(c, f.x + U, f.y, 4, 1); g.d(c, f.x, f.y + U, 6, 1); g.d(mixc(c, '#3a2418', .35), f.x + U, f.y + U, 4, 1); g.d(c, f.x + U, f.y + 2 * U, 3, 1); } else { g.d(c, f.x, f.y, 1, 4); g.d(mixc(c, '#ffffff', .25), f.x + U, f.y + U, 1, 2); } }
+    else if (turn) { g.p(c, f.x, f.y, 2, 1); g.p(mixc(c, '#3a2418', .3), f.x + 1, f.y + 1); } else { g.p(c, f.x, f.y, 1, 2); g.p(mixc(c, '#ffffff', .2), f.x + 1, f.y, 1, 1); } } };
 const drawSky = (L, g) => { g.x.clearRect(0, 0, DW, DH); const P = L.P, dk = L.dark;
   if (P.out) {
     /* stars over the skyline after dark */
-    if (dk > .45 && P.sky) for (const s of L.stars) if (s.y < P.sky) g.p(`rgba(255,250,232,${((dk - .45) / .55 * (.5 + .4 * Math.sin(L.t * 1.5 + s.p))).toFixed(2)})`, s.x, s.y);
+    if (dk > .45 && P.sky) for (const s of L.stars) if (s.y < P.sky) { const c = `rgba(255,250,232,${((dk - .45) / .55 * (.5 + .4 * Math.sin(L.t * 1.5 + s.p))).toFixed(2)})`; if (FK > 1) { g.d(c, s.x + U, s.y + U); if (s.p > 4.5) { g.d(c, s.x, s.y + U); g.d(c, s.x + 2 * U, s.y + U); g.d(c, s.x + U, s.y); g.d(c, s.x + U, s.y + 2 * U); } } else g.p(c, s.x, s.y); }
     /* the lantern lights at dusk */
     const glow = clamp((dk - .2) / .6); if (P.lamp) { const [lx, ly, pole, painted] = P.lamp;
       if (!painted) { g.p('#2a2a30', lx - 1, ly - 3, 3, 1); g.p('#2a2a30', lx, ly - 4, 1, 1); g.p(glow > 0 ? '#ffe7a0' : '#b8a888', lx - 1, ly - 2, 3, 3); g.p(glow > 0 ? '#fff6d0' : '#d8ccb0', lx, ly - 1, 1, 1); g.p('#2a2a30', lx - 1, ly + 1, 3, 1); if (pole) g.p('#4a3a2a', lx, ly + 2, 1, pole - ly - 2); else g.p('#2a2a30', lx + 1, ly - 4, 3, 1); }
       if (glow > 0) g.halo('#ffd27a', lx, ly - 1, 5, glow * (L.still ? 1 : .88 + .12 * Math.sin(L.t * 3))); }
     if (L.still) return;
     if (L.weather === 'mist' || L.weather === 'cloud') { const top = L.weather === 'cloud' ? 26 : 56; for (let i = 0; i < 4; i++) { const y = top + i * 10 + Math.sin(L.t * .2 + i) * 2, off = (L.t * (4 + i) + i * 71) % (DW + 140) - 70;
-      g.x.fillStyle = L.weather === 'cloud' ? 'rgba(246,251,252,.45)' : 'rgba(228,234,238,.22)'; g.x.fillRect(Math.round(off), Math.round(y), 80, 4); g.x.fillRect(Math.round(off + 10), Math.round(y - 2), 56, 2); g.x.fillRect(Math.round(off - 70 + DW / 2), Math.round(y + 5), 96, 3); } }
-    for (const d of L.drops) if (d.kind === 'rain') { g.p('rgba(206,222,242,.65)', d.x, d.y, 1, 3); g.p('rgba(206,222,242,.35)', d.x + 1, d.y - 2, 1, 2); } else g.p('rgba(252,253,255,.95)', d.x, d.y, d.big ? 2 : 1, d.big ? 2 : 1);
+      g.x.fillStyle = L.weather === 'cloud' ? 'rgba(246,251,252,.45)' : 'rgba(228,234,238,.22)'; g.x.fillRect(rd(off), rd(y), 80, 4); g.x.fillRect(rd(off + 10), rd(y - 2), 56, 2); g.x.fillRect(rd(off - 70 + DW / 2), rd(y + 5), 96, 3); } }
+    if (FK > 1) for (const d of L.drops) { if (d.kind === 'rain') { /* a thin slanted streak, brighter at its head */ g.d('rgba(206,222,242,.4)', d.x + 2 * U, d.y - 2, 1, 3); g.d('rgba(206,222,242,.6)', d.x + U, d.y - 1, 1, 3); g.d('rgba(226,236,250,.8)', d.x, d.y, 1, 3); }
+      else if (d.big) { g.d('rgba(252,253,255,.95)', d.x + U, d.y, 1, 3); g.d('rgba(252,253,255,.95)', d.x, d.y + U, 3, 1); } else g.d('rgba(252,253,255,.95)', d.x, d.y, 2, 2); }
+    else for (const d of L.drops) if (d.kind === 'rain') { g.p('rgba(206,222,242,.65)', d.x, d.y, 1, 3); g.p('rgba(206,222,242,.35)', d.x + 1, d.y - 2, 1, 2); } else g.p('rgba(252,253,255,.95)', d.x, d.y, d.big ? 2 : 1, d.big ? 2 : 1);
     return; }
   /* indoors: the weather and the hour only through the windows */
   const glass = dk > .8 ? '#1e2a50' : dk > .3 || L.warm > .2 ? mixc('#f0a070', '#2a3460', clamp(dk)) : '#bcd8ec';
@@ -382,12 +402,12 @@ const drawSky = (L, g) => { g.x.clearRect(0, 0, DW, DH); const P = L.P, dk = L.d
     if (dk > .6) { g.p('#fff6d8', wx + 1, wy + 1); g.p('#e8e0ff', wx + 7, wy + 2); }
     if (L.still) continue;
     const pane = (x, y) => (x >= wx && x < wx + 9 && y >= wy && y < wy + 9 && x !== wx + 4 && y !== wy + 4);
-    if (L.weather === 'rain') for (let i = 0; i < 5; i++) { const x = wx + ((i * 2 + Math.floor(L.t * 3)) % 9), y = wy + ((L.t * 22 + i * 3.7) % 9); if (pane(x, Math.floor(y))) g.p('rgba(220,232,246,.8)', x, y, 1, 2); }
-    if (L.weather === 'snow') for (let i = 0; i < 4; i++) { const x = Math.floor(wx + ((i * 2.3 + Math.sin(L.t + i)) % 9 + 9) % 9), y = Math.floor(wy + ((L.t * 3 + i * 2.3) % 9)); if (pane(x, y)) g.p('#ffffff', x, y); }
+    if (L.weather === 'rain') for (let i = 0; i < 5; i++) { const x = wx + ((i * 2 + Math.floor(L.t * 3)) % 9), y = wy + ((L.t * 22 + i * 3.7) % 9); if (pane(x, Math.floor(y))) { if (FK > 1) g.d('rgba(220,232,246,.8)', x + U, y, 1, 2 * FK); else g.p('rgba(220,232,246,.8)', x, y, 1, 2); } }
+    if (L.weather === 'snow') for (let i = 0; i < 4; i++) { const x = Math.floor(wx + ((i * 2.3 + Math.sin(L.t + i)) % 9 + 9) % 9), y = Math.floor(wy + ((L.t * 3 + i * 2.3) % 9)); if (pane(x, y)) { if (FK > 1) g.d('#ffffff', x + U, y + U, 2, 2); else g.p('#ffffff', x, y); } }
     if (L.weather === 'mist' || L.weather === 'cloud') { g.x.fillStyle = 'rgba(232,238,242,.5)'; for (const [ox, oy] of [[0, 0], [5, 0], [0, 5], [5, 5]]) g.x.fillRect(wx + ox, wy + oy + 2, 4, 2); } } };
 
 /* ---------- mounting the layers on the live rig's scene ---------- */
-const canvas = (cls, z) => { const c = document.createElement('canvas'); c.width = DW; c.height = DH; c.className = 'work-layer ' + cls; c.setAttribute('aria-hidden', 'true'); if (z != null) c.style.zIndex = z; return c; };
+const canvas = (cls, z) => { const c = document.createElement('canvas'); c.width = DW * FK; c.height = DH * FK; if (FK > 1) { const x = c.getContext('2d'); x.scale(FK, FK); x.imageSmoothingEnabled = false; } c.className = 'work-layer ' + cls; c.setAttribute('aria-hidden', 'true'); if (z != null) c.style.zIndex = z; return c; };
 let L = null;
 const mount = r => {
   const sc = r.sc; sc.querySelectorAll(':scope > .work-layer, :scope > .work-tint').forEach(e => e.remove());
@@ -427,11 +447,13 @@ const paintMarks = (L, now) => { const m = MARK[L.r.spec.id], g = L.gm; g.x.clea
 const PSTEPS = 8;
 /* a rune cut in the order a hand would cut it: the stave, the branches, the second stave, the crossbar */
 const GLYPH = [[1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [2, 1], [3, 2], [4, 1], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [2, 3], [3, 3], [4, 3]];
-const glyph = (g, x, y, f, col, glow) => { const n = Math.round(f * GLYPH.length); GLYPH.slice(0, n).forEach(([dx, dy], i) => { g.p(col, x + dx, y + dy); if (i === n - 1 && f < 1) g.p(glow, x + dx, y + dy - 1); }); };
+const glyph = (g, x, y, f, col, glow) => { const n = Math.round(f * GLYPH.length); GLYPH.slice(0, n).forEach(([dx, dy], i) => { if (FK > 1) { /* a cut groove: the stroke with its shadowed wall and a lit lip */ g.d(mixc(col, '#000000', .45), x + dx, y + dy, 3, 3); g.d(col, x + dx + U, y + dy, 2, 2); g.d(mixc(col, '#ffffff', .5), x + dx + U, y + dy); if (i === n - 1 && f < 1) { g.d(glow, x + dx + U, y + dy - 1, 1, 2); g.d(glow, x + dx, y + dy - 1 + U, 3, 1); } }
+  else { g.p(col, x + dx, y + dy); if (i === n - 1 && f < 1) g.p(glow, x + dx, y + dy - 1); } }); };
 const PROG = {
   stitch(g, A, f) { const [cx, cy] = A.C, x0 = Math.round(cx) + 3, y0 = Math.round(cy) - 2, col = itemCol(outOf(ses));
     g.p('#5a3a20', x0 - 1, y0 - 1, 14, 6); g.p(mixc(col, '#c89a62', .5), x0, y0, 12, 4); g.p(mixc(col, '#f0d0a0', .55), x0, y0, 12, 1);
-    const n = Math.round(f * 6); for (let i = 0; i < n; i++) { g.p('#efe4c8', x0 + 1 + i * 2, y0 + 1, 1, 1); g.p('#3a2414', x0 + 2 + i * 2, y0 + 2, 1, 1); } },
+    const n = Math.round(f * 6); if (FK > 1) { g.hl(mixc(col, '#3a2414', .35), x0, y0 + 4 - U, 12); for (let i = 0; i < 18; i++) g.d(mixc(col, '#5a3a20', .3), x0 + (i * 7 % 12), y0 + 1 + (i * 5 % 9) * U); g.d('#2a1a10', x0, y0 + 2, 36, 1); }
+    for (let i = 0; i < n; i++) { if (FK > 1) { /* each stitch over the seam, the awl hole beside it */ g.d('#efe4c8', x0 + 1 + i * 2, y0 + 1 + U, 1, 3); g.d('#ffffff', x0 + 1 + i * 2, y0 + 1 + U); g.d('#3a2414', x0 + 2 + i * 2, y0 + 2 + U); } else { g.p('#efe4c8', x0 + 1 + i * 2, y0 + 1, 1, 1); g.p('#3a2414', x0 + 2 + i * 2, y0 + 2, 1, 1); } } },
   /* the slab or plate lies just past the hands (under them it would be hidden by the tool), the glyph cut into it */
   runes(g, A, f) { const [cx, cy] = A.C, x0 = Math.round(cx) + 4, y0 = Math.round(cy) - 4, col = itemCol(outOf(ses));
     g.p('#3a3630', x0 - 1, y0 - 1, 9, 8); g.p('#8a847c', x0, y0, 7, 6); g.p('#b0aaa0', x0, y0, 7, 1); glyph(g, x0, y0 + 1, f, mixc(col, '#ffffff', .1), '#fff3cf'); },
@@ -442,7 +464,8 @@ const PROG = {
   /* the route inked onto the chart already on the survey table */
   survey(g, A, f) { const [cx, cy] = A.C, x0 = Math.round(cx) + 1, y0 = Math.round(cy) - 4;
     const route = [[1, 5], [2, 4], [3, 4], [4, 3], [5, 3], [6, 2], [7, 2], [8, 3], [9, 2], [10, 1]];
-    route.slice(0, Math.round(f * route.length)).forEach(([dx, dy]) => g.p('#7a3a22', x0 + dx, y0 + dy)); if (f >= 1) g.p('#c8483c', x0 + 10, y0 + 1, 1, 1); },
+    const m = Math.round(f * route.length); if (FK > 1) { /* the inked line drawn at the pen's width, between the waypoints */ for (let i = 0; i + 1 < m; i++) { const [a1, b1] = route[i], [a2, b2] = route[i + 1]; for (let t = 0; t < 1; t += U) g.d('#5a2a16', x0 + a1 + (a2 - a1) * t + U, y0 + b1 + (b2 - b1) * t + U); } if (m === 1) g.d('#5a2a16', x0 + 1 + U, y0 + 5 + U); if (f >= 1) { g.d('#c8483c', x0 + 10, y0 + 1, 3, 1); g.d('#c8483c', x0 + 10 + U, y0 + 1 - U, 1, 3); } }
+    else { route.slice(0, m).forEach(([dx, dy]) => g.p('#7a3a22', x0 + dx, y0 + dy)); if (f >= 1) g.p('#c8483c', x0 + 10, y0 + 1, 1, 1); } },
   fish(g, A, f) { if (!A.T || f < .55) return; const cx = Math.round((A.T[0] + A.T[2]) / 2), cy = Math.round(A.T[1]) - 1, r = 1 + (f - .55) / .45 * 5;
     g.ring('#d8ecf4', cx, cy, r); if (r > 3) g.ring('rgba(216,236,244,.45)', cx, cy, r - 2.5); }
 };
@@ -509,5 +532,5 @@ Q.workScenes = {
   fake: n => { const r = R().live; if (!r) return; for (let i = 0; i < n; i++) { for (const b of r.spec.beats || []) strike(r, b); Q.emit('workcycle', { kind: r.act.kind, id: r.act.id, quantity: 1 }); } }
 };
 /* painted pixels on a layer (how tests tell "showing" from "empty") */
-const ink = c => { const d = c.getContext('2d').getImageData(0, 0, DW, DH).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+const ink = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
 })();
