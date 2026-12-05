@@ -3756,7 +3756,7 @@ html.lw-1300 #view .combat-x .cx-head{flex-wrap:wrap!important;row-gap:6px!impor
 /* phones: header, fight, where to fight, then the panels, one column */
 @media (max-width:860px){#view .combat-x{display:flex!important;flex-direction:column!important;gap:12px!important}
  #view .combat-x>.combat-live{display:contents!important}
- #view .combat-x .cx-head{order:1;flex-wrap:wrap!important;padding:10px 12px!important}#view .combat-x .cx-chips{flex-wrap:wrap;order:3;width:100%}#view .combat-x .cx-tools{order:4;margin-left:0}#view .combat-x .cx-go{order:2;margin-left:auto;min-width:0}
+ #view .combat-x .cx-head{order:1;flex-wrap:wrap!important;padding:10px 12px!important}#view .combat-x .cx-chips{flex-wrap:wrap;order:3;width:100%}#view .combat-x .cx-tools{order:4;margin-left:0;flex-wrap:wrap;flex:1 1 100%;min-width:0}#view .combat-x .cx-go{order:2;margin-left:auto;min-width:0}
  #view .combat-x .encounter-arena{order:2;min-height:260px!important;flex:none!important}
  #view .combat-x>.combat-targets{order:3;overflow:visible!important}
  #view .combat-x .combat-hud{order:4;grid-template-columns:1fr!important}}

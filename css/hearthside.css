@@ -2221,7 +2221,6 @@ html.calm .lw-dd-list{animation:none}
  #hud .packchip{min-height:44px;padding-inline:6px;white-space:nowrap}
  #hud .packchip [data-b="packchip"]{display:none}
 }
-
 #view .illustrated-card[data-a="fish"] .choice-art{overflow:hidden;align-items:center}
 #view .illustrated-card[data-a="fish"] .choice-art > span{display:grid;place-items:center;height:100%;min-height:0}
 #view .illustrated-card[data-a="fish"] .choice-art img{position:relative;inset:auto}
@@ -2567,3 +2566,17 @@ html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.bos
 #topnav .tnav-pack .tnav-n{font:600 var(--fs-tag)/1 var(--f-body);opacity:.85;margin-left:2px}
 #topnav .tnav-pack.full .tnav-n,#topnav .tnav-pack.near .tnav-n{color:var(--bad);opacity:1}
 @media(min-width:861px){#hud .h-btns .packchip{display:none}}
+
+/* Beastmastery on desktop: the help button sits at the right end of the Ranch / Capture tab row, so the taller
+   companion panel (5 Dec 2026, larger control lettering) never pushes it below a 720px window */
+@media (min-width:861px){
+  #view:has(>.ranch-layout){position:relative}
+  #view:has(>.ranch-layout)>.page-help{position:absolute;top:0;right:0;margin:0;z-index:2}
+}
+/* phones: an empty pen lays its picture beside its words (it was a tall card of mostly air), so the pasture keeps its
+   last pen inside the panel with the larger control lettering (5 Dec 2026) */
+@media(max-width:860px){
+  #view .estate-pasture .pen.emptypen{display:grid!important;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;min-height:0!important;height:auto!important;text-align:left;grid-column:1/-1;max-height:none!important}
+  #view .estate-pasture>.pens{grid-auto-rows:auto!important}
+  #view .estate-pasture .pen.emptypen>:first-child{grid-row:1/3}
+}
