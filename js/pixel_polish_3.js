@@ -2,7 +2,648 @@
    Reserved and loaded already (index.html; scripts/package-game.py inlines it; tests/art-pixel.cjs and
    tests/creature-polish.cjs load it) so batches running in parallel never edit the same file: draw here with the
    polished kit (A.POLISH, js/pixel_polish.js), following the exemplars in js/pixel_polish_0.js, and register each
-   subject with A.POLISH.own(id, front, side, o). */
+   subject with A.POLISH.own(id, front, side, o).
+
+   People follow the bandit (js/pixel_polish_0.js): big-head chibis with two-pixel eyes on one body plan (head, torso,
+   arms, legs on the 64 x 64 design source, feet on rows 58-59), each in its own costume and with its own signature:
+   the smuggler's keg and turned-up collar, the pirate's striped shirt and gold earring, the bosun's peg leg, eyepatch
+   and whistle, the raider's horned helm, braided beard and fur mantle, the bog zombie's moss and glowing eyes, the
+   marsh skeleton's rusted helm and reed, the imp's bat wings and pitchfork, the cinder knight's glowing seams and
+   burning blade, the void knight's crest, star sigil and starry cape, the tide thief's headscarf, mask and gaff, the
+   drowned sailor's square collar, barnacles and anchor, the kobold's miner's lamp and pick, the bog hag's nose, herbs
+   and bulb staff, the ash cultist's hood and brazier, the sky pirate's goggles and scarf, the gale hermit's beard and
+   kite, the hollow wight's crown and shroud; the companions Biscuit (a hooded hob with a biscuit), Gobbo (a goblin
+   with a bindle) and the Frostling (a snow sprite with a snowball). The wreckling is a man of ship's planks, and the
+   giants (troll, yeti, cloud giant, the sky and magma golems) are drawn on their own, with their 64 x 64 views.
+   The front view faces us; the side view is a true profile facing right, the weapon held out to the right.
+
+   Tower floors (tw_<town>_<n>): each is its base creature in the tower's livery (LIVERY below): the same drawing in the
+   tower's colours. Floors of this batch's own subjects are drawn by the same view functions with the floor's palette
+   (views written as pal => s => ...); floors of the hand-drawn goblins, scarecrow and bramble witch
+   (js/pixel_hand_1.js) are those drawings with their cloth re-dyed. Every floor keeps a 64 x 64 view for the stage.
+   Original pixel art drawn in code; texture from A.POLISH.hash, never Math.random. */
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, K = A && A.POLISH; if (!K) return;
+const { mats, fe, eye, stroke, soft, fur, bars, tube, relight, contact, slab, grain, paint, knife, hoodHead, hash, swap } = K;
+const mix = (a, b, t) => A.mix(a, b, t);
+/* settled on the ground line (as js/pixel_polish_1.js): a boot or a hem that stops a little above design row 61 is set
+   down onto it, so the stage stands every figure on the hero's ground line */
+const settle = f => s => { f(s); const W = s.W, H = s.H; let low = -1; for (let i = 0; i < s.m.length; i++) if (s.m[i] != null && s.m[i] >= 0) low = Math.max(low, Math.floor(i / W));
+  const dn = Math.ceil(62 * s.K) - 1 - low; if (!(dn > 0) || low < 0) return;
+  for (let Y = H - 1; Y >= 0; Y--) for (let X = 0; X < W; X++) { const i = Y * W + X, j = (Y - dn) * W + X; s.m[i] = Y - dn >= 0 ? s.m[j] : null; s.l[i] = Y - dn >= 0 ? s.l[j] : 2; }
+  const fx = new Map(); for (const [i, c] of s.fixed) { if (Math.floor(i / W) + dn < H) fx.set(i + dn * W, c); } s.fixed = fx; };
+const OWNED = [];
+const own = (id, front, side, o = {}) => { K.own(id, settle(front), settle(side), o); OWNED.push(id);
+  /* the tower floors' 64 x 64 views are finished here already (pixel_big_beasts.js would fine-finish an old floor again) */
+  if (o.big) for (const v of ['front', 'side']) if (A.BIG_VIEWS[v][id]) A.BIG_VIEWS[v][id].fin = true; };
+
+/* ---------- small parts ---------- */
+/* the top half of an ellipse (a cap, a dome, a helmet's bowl), closed along its middle row */
+const dome = (s, cx, cy, rx, ry, m, a0 = Math.PI, a1 = 2 * Math.PI) => { const pts = []; for (let i = 0; i <= 24; i++) { const a = a0 + (a1 - a0) * i / 24; pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } s.poly(pts, m); };
+/* a glowing eye: a coloured oval with a white-hot core (spirits, knights' visors, the dead) */
+const glow = (s, cx, cy, c, rx = .9, ry = 1.1) => { fe(s, cx, cy, rx, ry, c); fe(s, cx - rx * .25, cy - ry * .3, Math.max(.4, rx * .45), Math.max(.4, ry * .4), mix(c, '#ffffff', .7)); };
+/* a two-pixel chibi eye (the house rule) with its catch-light */
+const peye = (s, x, y, o = {}) => eye(s, x, y, Object.assign({ rx: .85, ry: 1.25, light: '#f6ecd8' }, o));
+const BROW = '#3a2418', MOUTH = '#2a1414', TOOTH = '#f4ecd8', GOLD = '#e8c050', SPARK = '#ffe8a0';
+
+/* ---------- materials ---------- */
+const DEF = { skin: '#d8a07a', hair: '#3a2a1e', coat: '#6a5a48', shirt: '#d8d0b8', trou: '#4a4a54', boot: '#3a2a22', belt: '#3a2818', buckle: '#d8b050', hat: '#2a2a34',
+  hatT: '#d8b050', steel: '#b8c0c8', grip: '#5a3a24', metal: '#8a94a2', tabard: '#8a3a3a', cape: '#2a2438', wood: '#7a5232', bone: '#e4dcc4', mask: '#2a2a30', rag: '#5a5a4a',
+  x1: '#c8a050', x2: '#7a8a9a', x3: '#e8e0d0', glow: '#ffd060', blade: '#b8c0c8', orb: '#9be07a' };
+const pmats = (s, p) => { const c = Object.assign({}, DEF, p);
+  return mats(s, { skin: c.skin, skinD: mix(c.skin, '#2a1830', .28), hair: c.hair, beard: c.beard || c.hair, coat: [c.coat, { hi: .32 }], coatD: mix(c.coat, '#1a1838', .32), shirt: c.shirt,
+    trou: c.trou, trouD: mix(c.trou, '#1a1838', .3), boot: c.boot, belt: c.belt, buckle: c.buckle, hat: [c.hat, { hi: .36 }], hatD: mix(c.hat, '#140c18', .3), hatT: c.hatT,
+    steel: [c.steel, { hi: .4, gl: .7 }], grip: c.grip, metal: [c.metal, { hi: .42, gl: .72 }], metalD: mix(c.metal, '#140c20', .45), tabard: c.tabard, cape: [c.cape, { hi: .3 }], capeD: mix(c.cape, '#0a0610', .3),
+    wood: c.wood, bone: [c.bone, { lo: .36 }], boneD: mix(c.bone, '#3a3040', .35), mask: c.mask, rag: c.rag, ragD: mix(c.rag, '#141018', .3), x1: c.x1, x2: c.x2, x3: c.x3,
+    hood: [c.hood || c.hat, { hi: .3 }], face: c.skin, helm: [c.metal, { hi: .42, gl: .72 }], skull: [c.bone, { lo: .36 }], glowM: [mix(c.glow, '#2a1006', .5), mix(c.glow, '#3a1a08', .25), c.glow, mix(c.glow, '#ffffff', .45), '#ffffff'],
+    blade: [c.blade, { hi: .45, gl: .8 }], orb: [mix(c.orb, '#101810', .55), mix(c.orb, '#101810', .25), c.orb, mix(c.orb, '#ffffff', .5), '#ffffff'] }); };
+
+/* ================================ THE PEOPLE MODEL ================================ */
+/* one body plan for every chibi: builds 'man' (the bandit's), 'big' (broad), 'stout' (dwarves, kobolds, the frostling:
+   wide and short-legged) and 'small' (companions and imps: the same plan with a bigger head on a smaller body) */
+const BUILD = {
+  man: { hy: 17, hr: 9.6, sh: 27, W: 10, hip: 47.5, legX: 4.8, legW: 5, legTop: 46, belt: 40 },
+  big: { hy: 16.6, hr: 9.6, sh: 26.4, W: 12.2, hip: 48, legX: 5.4, legW: 5.6, legTop: 46.4, belt: 40.4 },
+  stout: { hy: 19, hr: 9.8, sh: 29, W: 12, hip: 48.4, legX: 5.2, legW: 6, legTop: 47.4, belt: 42 },
+  small: { hy: 20, hr: 10.6, sh: 31, W: 8.4, hip: 48.6, legX: 4, legW: 4.4, legTop: 47.6, belt: 43.4 } };
+
+/* ---- heads, front ---- */
+/* a head is lit as its own volume: its skin, helm and skull are materials of their own, so the head's light never
+   relights the hands, the armour or the bones below it */
+const headM = m => Object.assign({}, m, { skin: m.face, metal: m.helm, bone: m.skull });
+const headFront = (s, m0, o, B) => { const m = headM(m0), cx = 32, cy = B.hy, r = B.hr, h = o.head || 'human';
+  if (h === 'hood') { hoodHead(s, Object.assign({}, m, { hood: m.hood }), cx, cy, r, { peak: o.peak || .3, mask: !!o.hoodMask }); return; }
+  if (h === 'skull') { s.ell(cx, cy - 1.2, r * .95, r * .9, m.bone); s.ell(cx, cy + 5.6, r * .64, r * .38, m.bone); soft(s, m.bone, cx - 2, cy - 4, r + 2, r + 2); return; }
+  if (h === 'helm') { /* a great helm: a domed bucket with a brow band, a raised ridge down the middle and the visor's slit */
+    s.poly([[cx - r * .98, cy - 2], [cx - r * .86, cy - r * .7], [cx - r * .4, cy - r * 1.02], [cx + r * .4, cy - r * 1.02], [cx + r * .86, cy - r * .7], [cx + r * .98, cy - 2], [cx + r * .98, cy + r * .84], [cx + r * .56, cy + r * 1.1], [cx - r * .56, cy + r * 1.1], [cx - r * .98, cy + r * .84]], m.metal);
+    soft(s, m.metal, cx - 3.4, cy - 4, r + 1, r + 3); s.edges(m.metal);
+    s.line(cx - r * .96, cy - 2.4, cx + r * .96, cy - 2.4, m.metalD, 2); s.line(cx - r * .96, cy - 1.6, cx + r * .96, cy - 1.6, m.metal, 1);
+    s.line(cx - .5, cy - r * .96, cx - .5, cy + r * 1.04, m.metal, 3); s.line(cx + .5, cy - r * .96, cx + .5, cy + r * 1.04, m.metalD, 1); return; }
+  if (h === 'kobold') { s.ell(cx, cy, r * .92, r * .86, m.skin); s.ell(cx, cy + 4.6, r * .55, r * .4, m.x3); soft(s, m.skin, cx - 2, cy - 4, r + 2, r + 2); contact(s, m.x3, m.skin, 1); return; }
+  if (o.ears === 'goblin') { s.poly([[cx - r * .7, cy - 1.6], [cx - r * 1.95, cy - 5.4], [cx - r * 1.5, cy - 3], [cx - r * .76, cy + 3]], m.skin); s.poly([[cx + r * .7, cy - 1.6], [cx + r * 1.95, cy - 5.4], [cx + r * 1.5, cy - 3], [cx + r * .76, cy + 3]], m.skin); }
+  if (o.hairBack) s.ell(cx, cy + 1, r * 1.12, r * 1.15, m.hair);
+  if (!o.bald) s.ell(cx, cy - 2, r * 1.04, r * .92, m.hair);
+  s.ell(cx, cy + 1.6, r * .92, r * .83, m.skin);
+  if (o.ears !== 'goblin' && !o.hairBack) { s.ell(cx - r * .95, cy + 1.6, 1.6, 2.4, m.skin); s.ell(cx + r * .95, cy + 1.6, 1.6, 2.4, m.skin); }
+  soft(s, m.skin, cx - 2.6, cy - 2, r + 1, r + 1); if (!o.bald) relight(s, m.hair, cx - 3, cy - 6, r + 2, r + 2, { max: 3 }); contact(s, m.skin, m.hair, 1); };
+/* ---- heads, side (facing right) ---- */
+const headSide = (s, m0, o, B) => { const m = headM(m0), cx = 30, cy = B.hy, r = B.hr, h = o.head || 'human';
+  if (h === 'hood') { hoodHead(s, Object.assign({}, m, { hood: m.hood }), cx, cy, r, { turn: 3.4, peak: o.peak || .5, mask: !!o.hoodMask }); return; }
+  if (h === 'skull') { s.ell(cx, cy - 1.2, r * .92, r * .9, m.bone); s.ell(cx + 4.6, cy + 5.4, r * .5, r * .34, m.bone); s.poly([[cx + 3, cy + 1], [cx + r * .98, cy + .4], [cx + r * .9, cy + 4.6], [cx + 3, cy + 4]], m.bone); soft(s, m.bone, cx - 2, cy - 4, r + 2, r + 2); return; }
+  if (h === 'helm') { s.poly([[cx - r * .96, cy + 1], [cx - r * .9, cy - r * .56], [cx - r * .4, cy - r * 1.02], [cx + r * .44, cy - r * 1.02], [cx + r * .92, cy - r * .56], [cx + r * 1.06, cy + 1], [cx + r * 1.02, cy + r * .86], [cx + r * .4, cy + r * 1.1], [cx - r * .7, cy + r * 1.04]], m.metal);
+    soft(s, m.metal, cx - 3, cy - 4, r + 2, r + 3); s.edges(m.metal); s.line(cx - r * .94, cy - 2.4, cx + r * 1.04, cy - 2.4, m.metalD, 2); s.line(cx - r * .94, cy - 1.6, cx + r * 1.04, cy - 1.6, m.metal, 1); return; }
+  if (h === 'kobold') { s.ell(cx - 1, cy, r * .86, r * .84, m.skin); s.ell(cx + 6.6, cy + 3.2, 5.6, 3.4, m.skin); s.ell(cx + 6, cy + 5, 4.6, 1.8, m.x3); soft(s, m.skin, cx - 2, cy - 4, r + 4, r + 2); contact(s, m.x3, m.skin, 1); return; }
+  if (o.ears === 'goblin') s.poly([[cx - 2, cy - 1.6], [cx - r * 1.5, cy - 7], [cx - r * 1.05, cy - 3], [cx - 1.6, cy + 3]], m.skin);
+  if (o.hairBack) s.ell(cx - 1.4, cy + 1, r * 1.04, r * 1.15, m.hair);
+  if (!o.bald) s.ell(cx - 1.2, cy - 1.8, r * .98, r * .9, m.hair);
+  s.ell(cx + 1.4, cy + 1.4, r * .86, r * .82, m.skin); s.ell(cx + r * .98, cy + 2.4, 1.5, 1.7, m.skin);
+  if (o.ears !== 'goblin' && !o.hairBack) s.ell(cx - 1.6, cy + 2, 1.6, 2.3, m.skin);
+  soft(s, m.skin, cx - 1, cy - 2, r + 1, r + 1); if (!o.bald) relight(s, m.hair, cx - 4, cy - 6, r + 2, r + 2, { max: 3 }); contact(s, m.skin, m.hair, 1); };
+
+/* ---- hats (drawn over the head; f = 1 front, side faces right) ---- */
+const hat = (s, m0, o, B, side) => { const m = headM(m0); const cx = side ? 30 : 32, cy = B.hy, r = B.hr, k = o.hat; if (!k) return;
+  if (k === 'bandana') { if (side) { dome(s, cx, cy - 1.4, r * 1.02, r * .82, m.hat); s.poly([[cx - r * .95, cy - 1.6], [cx + r * 1.02, cy - 1.6], [cx + r * .9, cy + .2], [cx - r * .9, cy + .4]], m.hat);
+      s.ell(cx - r * 1.02, cy - .6, 1.8, 1.7, m.hat); s.poly([[cx - r * 1.02, cy - .4], [cx - r * 1.02 - 5.4, cy + 3.6], [cx - r * 1.02 - 4.4, cy + 5.2], [cx - r * .9, cy + 1]], m.hat); }
+    else { dome(s, cx, cy - 1.2, r * 1.06, r * .86, m.hat); s.poly([[cx - r * 1.04, cy - 1.4], [cx + r * 1.04, cy - 1.4], [cx + r * .98, cy + .4], [cx - r * .98, cy + .4]], m.hat);
+      s.ell(cx + r * 1.06, cy - .6, 1.9, 1.8, m.hat); s.poly([[cx + r * 1.06, cy - .4], [cx + r * 1.06 + 5.2, cy + 3.4], [cx + r * 1.06 + 4.2, cy + 5], [cx + r * .96, cy + 1.2]], m.hat); }
+    relight(s, m.hat, cx - 3, cy - 8, r + 3, r + 3); return; }
+  if (k === 'tricorn') { if (side) { dome(s, cx - .4, cy - 4.6, 8, 6.6, m.hat); s.poly([[cx - r * 1.36, cy - 8.4], [cx - r * .9, cy - 5.2], [cx, cy - 4.8], [cx + r * .9, cy - 5.2], [cx + r * 1.3, cy - 8], [cx + r * 1.2, cy - 4.4], [cx + r * .6, cy - 2.8], [cx - r * .6, cy - 2.8], [cx - r * 1.2, cy - 4.6]], m.hat); }
+    else { s.ell(cx, cy - 8, 7.6, 4.6, m.hat); s.poly([[cx - r * 1.62, cy - 6.4], [cx - r * .8, cy - 9.2], [cx, cy - 8], [cx + r * .8, cy - 9.2], [cx + r * 1.62, cy - 6.4], [cx + r * .8, cy - 4.4], [cx, cy - 2.8], [cx - r * .8, cy - 4.4]], m.hat); }
+    relight(s, m.hat, cx - 3, cy - 12, r + 4, 8); s.edges(m.hat); return; }
+  if (k === 'cap') { if (side) { dome(s, cx - .6, cy - 2.4, r * 1.04, r * .7, m.hat); s.ell(cx - 1.2, cy - 4.8, r * 1.08, 3, m.hat); s.poly([[cx + r * .6, cy - 3], [cx + r * 1.5, cy - 2], [cx + r * 1.4, cy - .8], [cx + r * .6, cy - 1.4]], m.hatD); }
+    else { dome(s, cx, cy - 2.4, r * 1.06, r * .72, m.hat); s.ell(cx, cy - 5, r * 1.16, 3.2, m.hat); s.ell(cx, cy - 1.8, r * .82, 1.4, m.hatD); }
+    relight(s, m.hat, cx - 3, cy - 9, r + 3, 7); return; }
+  if (k === 'horned' || k === 'miner') { const x0 = side ? cx - .6 : cx; dome(s, x0, cy - 1, r * 1.08, r * .98, m.metal); s.poly([[x0 - r * 1.1, cy - 1.6], [x0 + r * 1.1, cy - 1.6], [x0 + r * 1.06, cy + .8], [x0 - r * 1.06, cy + .8]], m.metalD);
+    soft(s, m.metal, x0 - 3, cy - 7, r + 2, r + 1);
+    if (k === 'horned') { if (side) tube(s, [[x0 - 2, cy - 7], [x0 - 7, cy - 12], [x0 - 7, cy - 17]], 2.2, .5, m.bone);
+      else { tube(s, [[x0 - r * .8, cy - 5], [x0 - r * 1.5, cy - 9], [x0 - r * 1.55, cy - 15]], 2.2, .5, m.bone); tube(s, [[x0 + r * .8, cy - 5], [x0 + r * 1.5, cy - 9], [x0 + r * 1.55, cy - 15]], 2.2, .5, m.bone); }
+      if (!side) tube(s, [[x0, cy - 1], [x0, cy + 4.6]], 1.1, .9, m.metal); }
+    else { const lx = side ? x0 + r * .66 : x0, ly = cy - r * .62; s.ell(lx, ly, 2.6, 2.4, m.buckle); s.ell(lx + (side ? 1 : 0), ly, 1.6, 1.5, m.glowM, { flat: 3 }); }
+    return; }
+  if (k === 'goggles') { if (side) { dome(s, cx - .8, cy - .8, r * 1.02, r * .94, m.hat); s.poly([[cx - r * 1, cy - 1], [cx + r * .2, cy - 1], [cx - 1, cy + 7], [cx - r * .9, cy + 7.6]], m.hat); }
+    else { dome(s, cx, cy - .8, r * 1.06, r * .96, m.hat); s.poly([[cx - r * 1.04, cy - 1], [cx - r * .7, cy - 1], [cx - r * .78, cy + 7.6], [cx - r * 1.08, cy + 7]], m.hat); s.poly([[cx + r * 1.04, cy - 1], [cx + r * .7, cy - 1], [cx + r * .78, cy + 7.6], [cx + r * 1.08, cy + 7]], m.hat); }
+    relight(s, m.hat, cx - 3, cy - 8, r + 3, r + 2); s.line(cx - r, cy - 4.4, cx + r, cy - 4.4, m.belt, 2);
+    if (side) { s.ell(cx + 3.6, cy - 5, 2.6, 2.4, m.buckle); s.ell(cx + 3.6, cy - 5, 1.6, 1.5, m.x2, { flat: 3 }); }
+    else { for (const d of [-1, 1]) { s.ell(cx + d * 3.8, cy - 5, 2.8, 2.5, m.buckle); s.ell(cx + d * 3.8, cy - 5, 1.7, 1.5, m.x2, { flat: 3 }); } }
+    return; }
+  if (k === 'crown') { const x0 = side ? cx - .6 : cx, y0 = cy - r * .78, w = side ? 5.4 : 7; s.poly([[x0 - w, y0 + 2], [x0 - w - .6, y0 - 4], [x0 - w * .5, y0 - 1.4], [x0, y0 - 5.6], [x0 + w * .5, y0 - 1.4], [x0 + w + .6, y0 - 4], [x0 + w, y0 + 2]], m.glowM); s.edges(m.glowM); return; }
+  if (k === 'icecrown') { const x0 = side ? cx - .6 : cx, y0 = cy - r * .7; for (const [dx, h] of (side ? [[-5, 4], [-1.6, 6.4], [2, 5], [5, 3.4]] : [[-6.4, 3.6], [-3.4, 5.6], [0, 7.4], [3.4, 5.6], [6.4, 3.6]])) s.poly([[x0 + dx - 1.6, y0 + 2], [x0 + dx, y0 - h], [x0 + dx + 1.6, y0 + 2]], m.x3);
+    s.ell(x0, y0 + 1.6, side ? 8 : 9, 1.8, m.x3); s.edges(m.x3); }
+};
+
+/* ---- beards ---- */
+const beard = (s, m, o, B, side) => { if (!o.beard) return; const cy = B.hy, st = o.beardStyle || 'full';
+  if (side) { const cx = 30;
+    if (st === 'long') s.poly([[cx - .4, cy + 3.6], [cx + 3, cy + 4.6], [cx + 9.8, cy + 4.2], [cx + 9, cy + 9], [cx + 6.4, cy + 17], [cx + 4, cy + 21], [cx + 2.6, cy + 13], [cx - .4, cy + 8]], m.beard);
+    else if (st === 'braid') { s.poly([[cx - .4, cy + 3.6], [cx + 3, cy + 4.8], [cx + 9.8, cy + 4.4], [cx + 9, cy + 9], [cx + 5, cy + 12], [cx + 1, cy + 9]], m.beard); tube(s, [[cx + 6, cy + 10], [cx + 7.4, cy + 16], [cx + 7, cy + 20]], 1.8, 1.2, m.beard); }
+    else s.poly([[cx - .4, cy + 3.6], [cx + 3, cy + 4.8], [cx + 9.8, cy + 4.4], [cx + 9.2, cy + 8], [cx + 6.4, cy + 11], [cx + 2, cy + 10.4], [cx - .2, cy + 7]], m.beard);
+    relight(s, m.beard, cx + 2, cy + 2, 10, 12, { max: 3 }); contact(s, m.beard, m.face, 1); return; }
+  const cx = 32;
+  const top = [[cx - 8.8, cy + 2.6], [cx - 4.6, cy + 4.2], [cx, cy + 3.6], [cx + 4.6, cy + 4.2], [cx + 8.8, cy + 2.6]];
+  if (st === 'long') s.poly([...top, [cx + 8.4, cy + 8], [cx + 4.4, cy + 17], [cx, cy + 22], [cx - 4.4, cy + 17], [cx - 8.4, cy + 8]], m.beard);
+  else if (st === 'braid') { s.poly([...top, [cx + 8.4, cy + 7], [cx + 4, cy + 11], [cx - 4, cy + 11], [cx - 8.4, cy + 7]], m.beard);
+    tube(s, [[cx - 3, cy + 10], [cx - 3.6, cy + 16], [cx - 3, cy + 20]], 1.8, 1.2, m.beard); tube(s, [[cx + 3, cy + 10], [cx + 3.6, cy + 16], [cx + 3, cy + 20]], 1.8, 1.2, m.beard); }
+  else s.poly([...top, [cx + 8.4, cy + 6.6], [cx + 4.6, cy + 10.4], [cx, cy + 11.4], [cx - 4.6, cy + 10.4], [cx - 8.4, cy + 6.6]], m.beard);
+  relight(s, m.beard, cx - 3, cy + 1, 12, 14, { max: 3 }); contact(s, m.beard, m.face, 1);
+  /* the moustache over the mouth */
+  s.poly([[cx - 5.4, cy + 5.6], [cx - 2.6, cy + 3.8], [cx, cy + 4.4], [cx + 2.6, cy + 3.8], [cx + 5.4, cy + 5.6], [cx + 2.4, cy + 5.4], [cx, cy + 5.8], [cx - 2.4, cy + 5.4]], m.beard); s.edges(m.beard); };
+
+/* ---- weapons and things held: in the right hand (x, y); side views point them right ---- */
+const held = (s, m, o, x, y, side) => { const w = o.weapon; if (!w) return;
+  if (w === 'dagger') { if (side) knife(s, m, x + .6, y + .2, 1, -.18, 10); else knife(s, m, x, y + 1, .25, 1, 10); return; }
+  if (w === 'cutlass' || w === 'sword') { const bl = o.flame ? m.glowM : w === 'sword' && o.bladeCol ? m.blade : m.steel;
+    if (side) { if (w === 'cutlass') tube(s, [[x + 1, y - .2], [x + 7, y - 1.6], [x + 12.4, y - 4], [x + 16.6, y - 8]], 1.5, .45, bl); else tube(s, [[x + 1, y - .4], [x + 16.6, y - 7.8]], 1.35, .55, bl);
+      s.edges(bl); tube(s, [[x + .6, y - 3], [x + .6, y + 3]], .8, .8, m.buckle); if (w === 'cutlass') tube(s, [[x - .4, y + 2.6], [x + 2.4, y + 2.6], [x + 2.6, y - 1.4]], .45, .45, m.buckle); return; }
+    if (w === 'cutlass') tube(s, [[x + .4, y - 1.6], [x + 2.4, y - 8], [x + 5.2, y - 14], [x + 7.2, y - 19]], 1.5, .45, bl); else tube(s, [[x + .4, y - 1.6], [x + 1.4, y - 20]], 1.35, .55, bl);
+    s.edges(bl); tube(s, [[x - 2.6, y - 1.6], [x + 3, y - 1.6]], .8, .8, m.buckle); tube(s, [[x, y + 1.4], [x, y + 3.4]], .7, .7, m.grip); s.ell(x, y + 4, .9, .9, m.buckle); return; }
+  if (w === 'axe' || w === 'pick') { if (side) { tube(s, [[x - 3, y + 2.6], [x + 9, y - 7]], .9, .9, m.wood);
+      if (w === 'axe') { s.poly([[x + 6.4, y - 4.6], [x + 9.6, y - 11.4], [x + 13.6, y - 9.2], [x + 14.4, y - 3.4], [x + 11.6, y - 1.2], [x + 8.4, y - 2.8]], m.steel); s.edges(m.steel); }
+      else tube(s, [[x + 3.6, y - 12], [x + 9, y - 7], [x + 14.6, y - 4.4], [x + 17, y - 4.6]], .55, 1.3, m.steel);
+      return; }
+    tube(s, [[x, y + 6], [x, y - 16]], .9, .9, m.wood);
+    if (w === 'axe') { s.poly([[x, y - 15.6], [x + 4.6, y - 19], [x + 8.6, y - 16], [x + 9.2, y - 9.6], [x + 6, y - 7], [x, y - 9.6]], m.steel); s.edges(m.steel); }
+    else { tube(s, [[x - 7.6, y - 12], [x, y - 16.4], [x + 7.6, y - 12.4]], .5, .5, m.steel); tube(s, [[x - 3, y - 15], [x, y - 16.6], [x + 3, y - 15]], 1.2, 1.2, m.steel); }
+    return; }
+  if (w === 'club') { if (side) tube(s, [[x - 1, y + 1.4], [x + 6, y - 4], [x + 12, y - 9.6]], 1.2, 2.8, m.wood); else tube(s, [[x - .6, y + 3], [x + 1.6, y - 6], [x + 3.6, y - 16]], 1.2, 2.8, m.wood);
+    relight(s, m.wood, x + 2, y - 10, 8, 12); return; }
+  if (w === 'staff') { const top = o.staffTop || 'orb', sx = side ? x + 1.4 : x + .6, y0 = side ? 13 : 14;
+    tube(s, [[sx, 59], [sx, y0 + 3]], .95, .95, m.wood);
+    if (top === 'orb') { tube(s, [[sx - 2.6, y0 + 4], [sx - 2.2, y0 + .4], [sx, y0 - 1]], .55, .55, m.wood); tube(s, [[sx + 2.6, y0 + 4], [sx + 2.2, y0 + .4], [sx, y0 - 1]], .55, .55, m.wood); s.ell(sx, y0 + 1.4, 2.8, 2.8, m.orb); }
+    else if (top === 'brazier') { s.poly([[sx - 3.6, y0 + .6], [sx + 3.6, y0 + .6], [sx + 2.2, y0 + 4], [sx - 2.2, y0 + 4]], m.metal); s.edges(m.metal); s.poly([[sx - 3, y0 + .8], [sx - 1.8, y0 - 4], [sx - .4, y0 - 1.6], [sx + .8, y0 - 6.6], [sx + 2.2, y0 - 1.4], [sx + 3, y0 + .8]], m.glowM); }
+    else if (top === 'bulb') { tube(s, [[sx, y0 + 3], [sx - 2, y0], [sx - 1, y0 - 3]], .9, .7, m.wood); s.ell(sx + 1.4, y0 - 1, 2.6, 3, m.orb); }
+    else if (top === 'gnarl') { tube(s, [[sx, y0 + 3], [sx + 2.4, y0 - 1], [sx + .6, y0 - 4]], 1.1, .6, m.wood); tube(s, [[sx, y0 + 2], [sx - 2.4, y0 - 2]], .7, .5, m.wood); }
+    return; }
+  if (w === 'gaff') { if (side) { tube(s, [[x - 4, y + 3.6], [x + 11, y - 6]], .85, .85, m.wood); tube(s, [[x + 11, y - 6], [x + 13.6, y - 8.6], [x + 16.4, y - 8], [x + 17, y - 5], [x + 15.4, y - 3]], .55, .4, m.steel); }
+    else { tube(s, [[x, y + 7], [x, y - 17]], .85, .85, m.wood); tube(s, [[x, y - 17], [x, y - 20.6], [x + 2.6, y - 22.6], [x + 5, y - 21], [x + 5, y - 18], [x + 3.4, y - 16.4]], .55, .4, m.steel); }
+    return; }
+  if (w === 'pitchfork') { if (side) { tube(s, [[x - 4, y + 3], [x + 10, y - 5]], .8, .8, m.wood); tube(s, [[x + 9.4, y - 9], [x + 10.6, y - 1.6]], .55, .55, m.metal);
+      for (const t of [-3.4, 0, 3.4]) tube(s, [[x + 10, y - 5 + t * .7], [x + 15.4, y - 7 + t]], .5, .3, m.metal); }
+    else { tube(s, [[x, y + 7], [x, y - 14]], .8, .8, m.wood); tube(s, [[x - 3.6, y - 14], [x + 3.6, y - 14]], .55, .55, m.metal); for (const t of [-3.4, 0, 3.4]) tube(s, [[x + t, y - 14], [x + t, y - 20]], .55, .3, m.metal); }
+    return; }
+  if (w === 'anchor') { const ax = side ? x + 5 : x + 1.4, ay = side ? y + 11 : y + 10; for (let i = 0; i < 4; i++) s.ell(side ? x + 1 + i * 1.1 : x + .3, y + 2 + i * 2, 1, 1.1, m.metalD, { flat: i % 2 ? 1 : 3 });
+    tube(s, [[ax, ay - 3], [ax, ay + 5]], .9, .9, m.metal); tube(s, [[ax - 2.4, ay - 1.6], [ax + 2.4, ay - 1.6]], .6, .6, m.metal); s.ell(ax, ay - 4, 1.3, 1.3, m.metal);
+    tube(s, [[ax - 4.4, ay + 2], [ax - 3.4, ay + 4.6], [ax, ay + 6], [ax + 3.4, ay + 4.6], [ax + 4.4, ay + 2]], .7, .7, m.metal); return; }
+  if (w === 'kite') { const kx = side ? 56 : 54, ky = side ? 9 : 8; stroke(s, x + .4, y - .6, kx - 1, ky + 6, '#e8e0c8', .3);
+    s.poly([[kx, ky - 6], [kx + 4.4, ky], [kx, ky + 7], [kx - 4.4, ky]], m.x1); s.edges(m.x1); s.line(kx, ky - 6, kx, ky + 7, m.x2, 1); s.line(kx - 4.4, ky, kx + 4.4, ky, m.x2, 1);
+    tube(s, [[kx, ky + 7], [kx - 1.6, ky + 11], [kx + .6, ky + 15]], .35, .35, m.x2); for (const [a, b] of [[kx - 1.4, ky + 10.4], [kx - .2, ky + 13.6]]) s.ell(a, b, 1.2, .8, m.tabard); return; }
+  if (w === 'bindle') { if (side) { tube(s, [[x - 1, y + 2], [x + 6, y - 9], [x + 8, y - 13]], .7, .7, m.wood); s.ell(x + 9.4, y - 14.6, 4, 3.6, m.x1); }
+    else { tube(s, [[x - .6, y + 2], [x + 3, y - 10], [x + 4.6, y - 15]], .7, .7, m.wood); s.ell(x + 5.6, y - 17, 4, 3.6, m.x1); } relight(s, m.x1, x + 4, y - 18, 6, 6); return; }
+  if (w === 'biscuit') { const bx = side ? x + 3 : x + .4, by = side ? y - 1.4 : y - 2.6; s.ell(bx, by, 3.2, 3.2, m.x1); return; }
+  if (w === 'snowball') { const bx = side ? x + 3 : x + .4, by = side ? y - 1.6 : y - 2.8; s.ell(bx, by, 3, 3, m.x3); return; }
+};
+/* marks on held things after the outline (a biscuit's crumbs, a kite's bows) */
+const heldMarks = (s, o, x, y, side) => { const w = o.weapon;
+  if (w === 'biscuit') { const bx = side ? x + 3 : x + .4, by = side ? y - 1.4 : y - 2.6; for (const [a, b] of [[-1.2, -1], [1, -.6], [-.2, 1.2], [1.4, 1.2]]) fe(s, bx + a, by + b, .35, .35, '#8a5a2a'); }
+  if (w === 'bindle') { const bx = side ? x + 9.4 : x + 5.6, by = side ? y - 14.6 : y - 17; for (const [a, b] of [[-1.6, -1], [1.2, -1.6], [0, 1], [2, 1.2], [-2, 1.4]]) fe(s, bx + a, by + b, .45, .45, '#f0e8d8'); }
+};
+
+/* ---------- the body, front ---------- */
+const bodyFront = (s, m, o, B) => { const cx = 32, W = B.W, sh = B.sh, hip = B.hip, lt = B.legTop, lx = B.legX, lw = B.legW, t = o.torso || 'tunic';
+  const sleeve = o.sleeve === 'shirt' ? m.shirt : o.sleeve === 'metal' ? m.metal : o.sleeve === 'rag' ? m.rag : o.sleeve === 'skin' ? m.skin : m.coat;
+  /* behind: a cape, a shroud, wings, a tail */
+  if (o.cape) s.poly([[cx - W - 1, sh], [cx + W + 1, sh], [cx + W + 6, 59.2], [cx + W / 2, 57.6], [cx, 59.4], [cx - W / 2, 57.6], [cx - W - 6, 59.2]], m.capeD);
+  if (o.wings) { for (const d of [-1, 1]) { s.poly([[cx + d * 6, sh + 2], [cx + d * 22, sh - 9], [cx + d * 26, sh - 4], [cx + d * 23, sh + 4], [cx + d * 25, sh + 10], [cx + d * 19, sh + 8], [cx + d * 18, sh + 14], [cx + d * 7, sh + 9]], m.x2); s.edges(m.x2);
+    tube(s, [[cx + d * 6, sh + 2], [cx + d * 22, sh - 9]], 1, .6, m.x2); } }
+  if (o.tail) tube(s, [[cx + 4, hip], [cx + 12, hip + 4], [cx + 17, hip + 1], [cx + 18, hip - 5]], 1.3, .7, m.skin);
+  if (o.tail) s.poly([[cx + 18, hip - 9], [cx + 21, hip - 4.6], [cx + 18, hip - 3], [cx + 15.4, hip - 4.6]], m.skin);
+  /* legs */
+  const lg = o.legs || 'trou', L = cx - lx - lw / 2, R = cx + lx - lw / 2;
+  if (lg === 'bones') { for (const x of [cx - lx, cx + lx]) { tube(s, [[x, lt], [x, 55.4]], 1.1, 1, m.bone); s.ell(x, 51, 1.6, 1.4, m.bone); s.ell(x + (x < cx ? -1 : 1), 57.4, 3.4, 1.6, m.bone); } }
+  else if (lg === 'robe') { s.ell(cx - lx, 58, 3.6, 2, m.boot); s.ell(cx + lx, 58, 3.6, 2, m.boot); }
+  else if (lg === 'claw') { for (const x of [cx - lx, cx + lx]) { tube(s, [[x, lt], [x, 55]], lw / 2, lw / 2.4, m.trou); s.ell(x + (x < cx ? -1 : 1), 57.4, 3.6, 2, m.skin); } }
+  else { const legM = lg === 'greave' ? m.metal : m.trou;
+    s.rect(L, lt, lw, 55 - lt, legM); if (lg === 'peg') { s.rect(R, lt, lw, 50 - lt, legM); tube(s, [[R + lw / 2, 49.4], [R + lw / 2, 58.6]], 1.6, 1.1, m.wood); }
+    else s.rect(R, lt, lw, 55 - lt, legM);
+    const bootM = lg === 'bare' ? m.skin : lg === 'greave' ? m.metal : m.boot;
+    if (lg === 'greave') { s.ell(L + lw / 2, 50.6, 3.2, 2.4, m.metal); s.ell(R + lw / 2, 50.6, 3.2, 2.4, m.metal); }
+    if (lg === 'bare') { s.rect(L, 51, lw, 1.4, m.trouD); s.rect(R, 51, lw, 1.4, m.trouD); s.rect(L + .6, 52, lw - 1.2, 4, m.skin); s.rect(R + .6, 52, lw - 1.2, 4, m.skin); }
+    s.ell(L + lw / 2 - .6, 57, 4.4, 3, bootM); s.rect(L - .4, 53, lw + 2, 3, bootM);
+    if (lg !== 'peg') { s.ell(R + lw / 2 + .6, 57, 4.4, 3, bootM); s.rect(R - .4, 53, lw + 2, 3, bootM); } }
+  /* the torso */
+  const top = sh, bot = hip, wl = W, wr = W;
+  if (t === 'robe') { s.poly([[cx - wl, top], [cx + wr, top], [cx + wr + 5, 57.6], [cx - wl - 5, 57.6]], m.coat); s.edges(m.coat); if (o.hem) for (let x = cx - wl - 4; x < cx + wr + 4; x += 3.4) s.poly([[x, 56.6], [x + 1.7, 59.4], [x + 3.4, 56.6]], m.coat); }
+  else if (t === 'ribs') { tube(s, [[cx, top], [cx, bot - 2]], 1.1, 1, m.bone); for (let i = 0; i < 4; i++) { const y = top + 2.4 + i * 3; tube(s, [[cx - 1, y], [cx - 6.4 + i * .5, y + 1.4], [cx - 5.6 + i * .5, y + 3]], .75, .6, m.bone); tube(s, [[cx + 1, y], [cx + 6.4 - i * .5, y + 1.4], [cx + 5.6 - i * .5, y + 3]], .75, .6, m.bone); }
+    s.ell(cx, bot - 1.4, 5.6, 2.6, m.bone); tube(s, [[cx - 8, top + .6], [cx + 8, top + .6]], .9, .9, m.bone); }
+  else if (t === 'armour') { slab(s, [[cx - wl, top], [cx + wr, top], [cx + wr + 1.5, bot], [cx - wl - 1.5, bot]], m.metalD);
+    s.poly([[cx - wl + .6, top], [cx + wr - .6, top], [cx + wr, top + 9], [cx + 5.4, top + 13], [cx, top + 14.4], [cx - 5.4, top + 13], [cx - wl, top + 9]], m.metal); soft(s, m.metal, cx - 3, top + 3, wl + 2, 12); s.edges(m.metal);
+    s.line(cx, top + 1, cx, top + 13.6, m.metal, 3); for (const y of [B.belt + 3.4, B.belt + 6.2]) s.poly([[cx - wl - 1, y], [cx + wr + 1, y], [cx + wr + 1.6, y + 2.6], [cx - wl - 1.6, y + 2.6]], m.metal);
+    s.edges(m.metal); if (o.cracks) for (const pts of [[[cx - 5, top + 3], [cx - 3.4, top + 6], [cx - 5.4, top + 9]], [[cx + 4, top + 2], [cx + 5.4, top + 5.6], [cx + 3.4, top + 8.4], [cx + 4.4, top + 11]]]) tube(s, pts, .45, .35, m.glowM, { flat: 3 }); }
+  else { const hb = t === 'coat' ? bot + 3.4 : bot; slab(s, [[cx - wl, top], [cx + wr, top], [cx + wr + 1.5, hb], [cx - wl - 1.5, hb]], m.coat); }
+  if (t === 'rags' || o.rags) { for (let x = cx - wl - 1; x < cx + wr; x += 3) s.poly([[x, bot - .4], [x + 1.4, bot + 2.6 + hash(x, 3) * 2], [x + 3, bot - .4]], m.coat); }
+  if (t === 'coat') { s.poly([[cx - 4, top], [cx + 4, top], [cx, top + 9]], m.shirt); s.line(cx, top + 9, cx, bot + 3.4, m.coatD, 1); s.edges(m.coat); }
+  if (t === 'jumper') { s.poly([[cx - 6.6, top - .4], [cx + 6.6, top - .4], [cx + 5, top + 4], [cx, top + 7.6], [cx - 5, top + 4]], m.shirt); s.poly([[cx - 2.4, top + 3.2], [cx + 2.4, top + 3.2], [cx, top + 7]], m.coatD); s.ell(cx, top + 6.6, 1.6, 1.2, m.tabard); }
+  if (t === 'armour' && o.tabard !== false) { s.poly([[cx - 4, B.belt + 2], [cx + 4, B.belt + 2], [cx + 4.6, bot + 6], [cx, bot + 7.6], [cx - 4.6, bot + 6]], m.tabard); s.edges(m.tabard); }
+  if (o.mantle) { for (let i = 0; i < 7; i++) { const x = cx - W - 1 + i * (2 * W + 2) / 6; s.ell(x, top + 1.4 + (i % 2) * .8, 3.4, 3.2, m.x1); } fur(s, m.x1, 1, [cx - W - 5, top - 3, cx + W + 5, top + 6], .9, 4); }
+  if (o.collar) { s.poly([[cx - W + 1, top - 1], [cx - W - 2, top - 6], [cx - 4, top + 2]], m.coat); s.poly([[cx + W - 1, top - 1], [cx + W + 2, top - 6], [cx + 4, top + 2]], m.coat); s.edges(m.coat); }
+  if (o.sash) { s.poly([[cx - W, top + 1], [cx - W + 3.4, top - .4], [cx + W + 1.4, bot - 2], [cx + W - 2, bot + .8]], m.x1); s.edges(m.x1); }
+  if (o.scarf) { s.ell(cx, top + .4, 6, 2.6, m.tabard); s.poly([[cx + 2, top + 1], [cx + 6.4, top + 1], [cx + 5.6, top + 10], [cx + 3, top + 9]], m.tabard); }
+  if (t !== 'robe' && t !== 'ribs' && o.belt !== false) { s.rect(cx - W - .5, B.belt, 2 * W + 1, 3, m.belt); s.rect(cx - 1.5, B.belt, 3, 3, m.buckle); }
+  if (t === 'robe' && o.belt !== false) { s.rect(cx - W + .5, B.belt, 2 * W - 1, 2.4, m.belt); }
+  if (o.keg) { s.ell(cx - W - .6, B.belt + 5, 3.6, 4.2, m.wood); s.line(cx - W - 4, B.belt + 3.4, cx - W + 2.8, B.belt + 3.4, m.metalD, 1); s.line(cx - W - 4, B.belt + 6.6, cx - W + 2.8, B.belt + 6.6, m.metalD, 1); }
+  if (o.pouch) s.ell(cx + W - 3, B.belt + 4.6, 2.6, 2.8, m.x1);
+  const torsoM = t === 'ribs' || t === 'armour' ? null : m.coat; if (torsoM) relight(s, torsoM, cx - 4, top + 1, W * 2, 20, { max: 3 });
+  /* arms and hands */
+  const handM = o.sleeve === 'metal' ? m.metal : o.hands === 'bone' ? m.bone : m.skin, ax = W + 1, hy = B.belt + 4;
+  if (t === 'ribs') { tube(s, [[cx - 8, top + 1], [cx - 10, top + 8], [cx - 10.4, hy - 1]], .9, .8, m.bone); tube(s, [[cx + 8, top + 1], [cx + 11, top + 8], [cx + 13.6, hy - 2]], .9, .8, m.bone); }
+  else if (o.reach) { tube(s, [[cx - W + 1, top + 2], [cx - W - 3, top + 7], [cx - W - 4.4, top + 12]], 2.8, 2.4, sleeve); tube(s, [[cx + W - 1, top + 2], [cx + W + 3, top + 7], [cx + W + 4.4, top + 12]], 2.8, 2.4, sleeve); }
+  else { tube(s, [[cx - W + 1, top + 2], [cx - W - 2, top + 10], [cx - ax - 2, hy - 2]], 3, 2.6, sleeve); tube(s, [[cx + W - 1, top + 2], [cx + W + 2, top + 10], [cx + ax + 2, hy - 2.6]], 3, 2.6, sleeve); }
+  if (sleeve === m.metal) { for (const d of [-1, 1]) s.ell(cx + d * (W + 2.2), top + 10, 2.2, 1.8, m.metal); }
+  else if (sleeve !== m.coat) relight(s, sleeve, cx - 4, top + 1, W * 2 + 6, 20, { max: 3 }); else contact(s, m.coat, m.coat, 2);
+  if (o.pauldron) for (const d of [-1, 1]) { s.ell(cx + d * (W + .4), top + 4.4, 4.4, 2.8, m.metal); s.ell(cx + d * W, top + 1.4, 5, 3.8, m.metal); soft(s, m.metal, cx + d * W - 2, top - 1, 6, 5); }
+  const RX = t === 'ribs' ? cx + 13.6 : o.reach ? cx + W + 4.4 : cx + ax + 2, RY = t === 'ribs' ? hy - 1.2 : o.reach ? top + 13.4 : hy - 1;
+  held(s, m, o, RX, RY, false);
+  if (t === 'ribs') { s.ell(cx - 10.4, hy, 1.6, 1.6, m.bone); s.ell(RX, RY, 1.6, 1.6, m.bone); }
+  else if (o.reach) { s.ell(cx - W - 4.4, top + 13.4, 2.4, 2.4, handM); s.ell(RX, RY, 2.4, 2.4, handM); }
+  else { s.ell(cx - ax - 2, hy - .6, 2.4, 2.2, handM); s.ell(RX, RY, 2.4, 2.2, handM); }
+  return [RX, RY]; };
+
+/* ---------- the body, side (facing right; the bandit's stride) ---------- */
+const bodySide = (s, m, o, B) => { const t = o.torso || 'tunic', W = B.W, sh = B.sh, hip = B.hip, lt = B.legTop, st = B === BUILD.stout || B === BUILD.small ? .8 : 1;
+  const sleeve = o.sleeve === 'shirt' ? m.shirt : o.sleeve === 'metal' ? m.metal : o.sleeve === 'rag' ? m.rag : o.sleeve === 'skin' ? m.skin : m.coat;
+  const x0 = 31 - W * .72, x1 = 31 + W * .72, by = B.belt;
+  if (o.cape) s.poly([[x0 + 1, sh - .4], [x0 + 6, sh - .4], [x0 + 3, 58], [x0 - 4, 59.2], [x0 - 8, 57], [x0 - 9, 52]], m.capeD);
+  if (o.wings) { s.poly([[x0 + 4, sh + 2], [x0 - 10, sh - 10], [x0 - 15, sh - 6], [x0 - 12, sh + 2], [x0 - 15, sh + 7], [x0 - 9, sh + 6], [x0 - 8, sh + 12], [x0 + 3, sh + 9]], m.x2); s.edges(m.x2); tube(s, [[x0 + 4, sh + 2], [x0 - 10, sh - 10]], 1, .6, m.x2); }
+  if (o.tail) { tube(s, [[x0 + 1, hip - 2], [x0 - 6, hip + 2], [x0 - 11, hip - 1], [x0 - 12, hip - 6]], 1.3, .7, m.skin); s.poly([[x0 - 12, hip - 10], [x0 - 9.6, hip - 5.6], [x0 - 12, hip - 4], [x0 - 14.6, hip - 6]], m.skin); }
+  if (o.lizardTail) tube(s, [[x0 + 2, hip - 2], [x0 - 5, hip + 4], [x0 - 11, hip + 9], [x0 - 15, hip + 10.4]], 3, .8, m.skin);
+  /* back arm, in shadow */
+  if (t === 'ribs') tube(s, [[x0 + 3, sh + 1], [x0 + 1, sh + 7], [x0 + 1.4, by]], .9, .8, m.boneD);
+  else if (!o.reach) { tube(s, [[x0 + 3, sh], [x0 - 1, sh + 7], [x0 - 1, by]], 2.6, 2.3, o.sleeve === 'metal' ? m.metalD : m.coatD); s.ell(x0 - 1, by + 1.4, 2.1, 2, o.sleeve === 'metal' ? m.metalD : m.skinD); }
+  else { tube(s, [[x0 + 5, sh + 1], [x0 + 12, sh + 4], [x0 + 19, sh + 5]], 2.5, 2.2, o.sleeve === 'rag' ? m.ragD : m.coatD); s.ell(x0 + 20, sh + 5.4, 2.2, 2.1, m.skinD); }
+  /* legs mid-stride: the back one in shadow */
+  const lg = o.legs || 'trou';
+  if (lg === 'bones') { tube(s, [[x0 + 4, lt], [x0 + 1, 51], [x0, 56]], 1.1, 1, m.boneD); s.ell(x0 - .6, 57.6, 3, 1.4, m.boneD); tube(s, [[x0 + 7, lt], [x0 + 10, 51], [x0 + 12, 56]], 1.1, 1, m.bone); s.ell(x0 + 13.4, 57.6, 3.2, 1.5, m.bone); s.ell(x0 + 10, 51, 1.5, 1.4, m.bone); }
+  else if (lg === 'robe') { s.ell(x0 + 1, 58, 3.4, 1.9, m.boot); s.ell(x1 + 2, 58, 3.8, 2, m.boot); }
+  else { const lb = lg === 'greave' ? m.metalD : m.trouD, lf = lg === 'greave' ? m.metal : m.trou, bootM = lg === 'bare' ? m.skin : lg === 'greave' ? m.metalD : m.boot;
+    tube(s, [[x0 + 5, lt - 1], [x0 + 1, lt + 4], [x0, 54]], 2.8 * st + .2, 2.5 * st + .2, lb); s.ell(x0 - .5, 57, 4, 2.8, lg === 'bare' ? m.skinD : bootM); s.rect(x0 - 3.5, 53, 6, 3, lg === 'bare' ? m.skinD : bootM);
+    if (lg === 'peg') tube(s, [[x0 + 9, lt - 1], [x0 + 12, lt + 4]], 2.9, 2.6, lf), tube(s, [[x0 + 12, lt + 4], [x0 + 13.4, 58.6]], 1.6, 1.1, m.wood);
+    else { tube(s, [[x0 + 9, lt - 1], [x0 + 13, lt + 4], [x0 + 15, 54]], 2.9 * st + .2, 2.6 * st + .2, lf); s.ell(x0 + 17, 57, 4.4, 2.9, bootM); s.rect(x0 + 12.5, 53, 6, 3, bootM); }
+    if (lg === 'bare') { s.rect(x0 + 12, 50.6, 5.6, 1.4, m.trouD); s.rect(x0 - 3, 50.6, 5.6, 1.4, m.trouD); }
+    if (lg === 'greave') s.ell(x0 + 13.6, lt + 4.4, 2.8, 2.4, m.metal); }
+  /* torso */
+  if (t === 'robe') { s.poly([[x0, sh], [x1, sh], [x1 + 5, 57.6], [x0 - 4, 57.6]], m.coat); s.edges(m.coat); if (o.hem) for (let x = x0 - 3; x < x1 + 4; x += 3.4) s.poly([[x, 56.6], [x + 1.7, 59.4], [x + 3.4, 56.6]], m.coat); }
+  else if (t === 'ribs') { tube(s, [[x0 + 4, sh], [x0 + 3, sh + 8], [x0 + 4.4, hip - 2]], 1.1, 1, m.bone); for (let i = 0; i < 4; i++) { const y = sh + 2.4 + i * 3; tube(s, [[x0 + 4, y], [x0 + 9 - i * .4, y + 1], [x0 + 10 - i * .6, y + 3]], .75, .6, m.bone); } s.ell(x0 + 5, hip - 1.4, 4.4, 2.6, m.bone); }
+  else if (t === 'armour') { slab(s, [[x0, sh], [x1, sh], [x1 + 1.5, hip], [x0 - 1, hip]], m.metalD);
+    s.poly([[x0 + 1, sh], [x1 - 1, sh], [x1 + 2, sh + 6], [x1 + 1.4, sh + 12], [x0 + 6, sh + 14.4], [x0 + .4, sh + 12]], m.metal); soft(s, m.metal, x1 - 4, sh + 3, 10, 12); s.edges(m.metal);
+    for (const y of [by + 3.4, by + 6.2]) s.poly([[x0 - 1, y], [x1 + 1.4, y], [x1 + 2, y + 2.6], [x0 - 1.6, y + 2.6]], m.metal); s.edges(m.metal);
+    if (o.cracks) tube(s, [[x1 - 3, sh + 2], [x1 - 1.4, sh + 5.6], [x1 - 3.4, sh + 8.4], [x1 - 2, sh + 11]], .45, .35, m.glowM, { flat: 3 }); }
+  else { const hb = t === 'coat' ? hip + 3.4 : hip; slab(s, [[x0, sh], [x1, sh], [x1 + 1.5, hb], [x0 - 1, hb]], m.coat);
+    if (t === 'coat') { s.poly([[x0 - 1, hip], [x0 + 3, hip], [x0 - 3, hip + 6], [x0 - 5, hip + 5]], m.coat); s.poly([[x1 - 3.4, sh], [x1, sh], [x1 + .6, sh + 8], [x1 - 2.2, sh + 7]], m.shirt); }
+    s.edges(m.coat); }
+  if (t === 'rags' || o.rags) for (let x = x0 - 1; x < x1; x += 3) s.poly([[x, hip - .4], [x + 1.4, hip + 2.6 + hash(x, 5) * 2], [x + 3, hip - .4]], m.coat);
+  if (t === 'jumper') { s.poly([[x0 - 2, sh - 1], [x0 + 5, sh - 1], [x0 + 4, sh + 6], [x0 - 1.4, sh + 6.6]], m.shirt); s.poly([[x1 - 3, sh], [x1, sh], [x1 - 1, sh + 5]], m.shirt); }
+  if (t === 'armour' && o.tabard !== false) { s.poly([[x1 - 4, by + 2], [x1 + .6, by + 2], [x1 + 2, hip + 6], [x1 - 3.4, hip + 7]], m.tabard); s.edges(m.tabard); }
+  if (o.mantle) { for (let i = 0; i < 5; i++) s.ell(x0 + i * (x1 - x0) / 4, sh + 1 + (i % 2) * .8, 3.4, 3.2, m.x1); fur(s, m.x1, 1, [x0 - 5, sh - 3, x1 + 5, sh + 6], .9, 4); }
+  if (o.collar) { s.poly([[x0 + 1, sh], [x0 - 1, sh - 7], [x0 + 6, sh + 1]], m.coat); s.edges(m.coat); }
+  if (o.sash) { s.poly([[x0, sh + 1], [x0 + 3, sh], [x1 + 1.4, hip - 2], [x1 - 1.6, hip + .6]], m.x1); s.edges(m.x1); }
+  if (o.scarf) { s.ell(x0 + 5, sh + .4, 5.4, 2.4, m.tabard); tube(s, [[x0 + 1, sh + 1], [x0 - 6, sh + 2], [x0 - 12, sh + 5]], 1.8, 1.2, m.tabard); }
+  if (t !== 'robe' && t !== 'ribs' && o.belt !== false) { s.rect(x0 - 1, by, x1 - x0 + 2.5, 3, m.belt); s.rect(x1 - 3, by, 3, 3, m.buckle); }
+  if (t === 'robe' && o.belt !== false) s.rect(x0 + .5, by, x1 - x0, 2.4, m.belt);
+  if (o.keg) { s.ell(x0 + 1.4, by + 5, 3.6, 4.2, m.wood); s.line(x0 - 2, by + 3.4, x0 + 4.8, by + 3.4, m.metalD, 1); s.line(x0 - 2, by + 6.6, x0 + 4.8, by + 6.6, m.metalD, 1); }
+  if (o.pouch) s.ell(x0 + 2, by + 4.6, 2.4, 2.6, m.x1);
+  if (t !== 'ribs' && t !== 'armour') relight(s, m.coat, x0 + 2, sh + 1, 18, 20, { max: 3 });
+  /* the near arm, forward, the weapon in the hand */
+  const handM = o.sleeve === 'metal' ? m.metal : o.hands === 'bone' ? m.bone : m.skin;
+  let hx = x1 + 6.4, hy2 = sh + 10.2;
+  if (t === 'ribs') { tube(s, [[x0 + 5, sh + 1], [x0 + 8, sh + 6], [x1 + 4, sh + 9]], .9, .8, m.bone); hx = x1 + 5; hy2 = sh + 9.6; }
+  else if (o.reach) { tube(s, [[x0 + 6, sh + 2], [x1 + 3, sh + 5], [x1 + 10, sh + 6]], 2.8, 2.5, sleeve); hx = x1 + 11.4; hy2 = sh + 6.4; }
+  else tube(s, [[x0 + 7, sh + 2], [x1, sh + 8], [x1 + 5, sh + 10]], 2.8, 2.5, sleeve);
+  if (sleeve !== m.coat) relight(s, sleeve, x0 + 4, sh + 1, 20, 18, { max: 3 }); contact(s, sleeve, m.coat, 1);
+  if (sleeve === m.metal) s.ell(x1 + .4, sh + 8, 2.2, 1.9, m.metal);
+  if (o.pauldron) { s.ell(x0 + 6.4, sh + 4.4, 4.6, 2.8, m.metal); s.ell(x0 + 6, sh + 1.4, 5.2, 3.8, m.metal); soft(s, m.metal, x0 + 4, sh - 1, 6, 5); }
+  held(s, m, o, hx, hy2, true);
+  if (t === 'ribs') s.ell(hx, hy2, 1.6, 1.6, m.bone); else s.ell(hx, hy2, 2.3, 2.2, handM);
+  return [hx, hy2]; };
+
+/* ---------- faces, after the outline ---------- */
+const faceFront = (s, o, B) => { const cx = 32, cy = B.hy, h = o.head || 'human', ey = cy + (o.eyeY || 0);
+  if (h === 'skull') { fe(s, cx - 3.8, cy - .4, 2, 2.3, '#1e1418'); fe(s, cx + 3.8, cy - .4, 2, 2.3, '#1e1418'); if (o.glow) { glow(s, cx - 3.8, cy - .2, o.glow, .7, .8); glow(s, cx + 3.8, cy - .2, o.glow, .7, .8); }
+    fe(s, cx, cy + 3, .9, 1.2, '#2a2024'); for (let i = -2; i <= 2; i++) stroke(s, cx + i * 1.4, cy + 5.2, cx + i * 1.4, cy + 7, '#6a6050', .25); stroke(s, cx - 3.6, cy + 6.1, cx + 3.6, cy + 6.1, '#6a6050', .25); return; }
+  if (h === 'helm') { fe(s, cx, cy + .2, 7.4, 1.4, '#120c16'); glow(s, cx - 3.4, cy + .2, o.glow || '#ff8a3a', 1.1, .8); glow(s, cx + 3.4, cy + .2, o.glow || '#ff8a3a', 1.1, .8);
+    for (const d of [-1, 1]) for (let i = 0; i < 3; i++) fe(s, cx + d * 2.4, cy + 4 + i * 1.6, .45, .45, '#120c16'); return; }
+  if (h === 'hood' && o.hoodDark) { fe(s, cx, cy + 1.2, B.hr * .84, B.hr * .8, '#1a0e10'); glow(s, cx - 3.2, cy + 1, o.glow, .8, .9); glow(s, cx + 3.2, cy + 1, o.glow, .8, .9); return; }
+  if (o.glowEyes) { glow(s, cx - 3.8, ey + 1.4, o.glowEyes, .95, 1.15); glow(s, cx + 3.8, ey + 1.4, o.glowEyes, .95, 1.15); }
+  else if (h === 'kobold') { fe(s, cx - 4, ey - .4, 1.2, 1.4, '#f0c040'); fe(s, cx + 4, ey - .4, 1.2, 1.4, '#f0c040'); fe(s, cx - 4, ey - .2, .35, 1.1, '#1e1418'); fe(s, cx + 4, ey - .2, .35, 1.1, '#1e1418'); }
+  else { if (!o.patch) peye(s, cx - 3.8, ey + 1, o.eye || {}); peye(s, cx + 3.8, ey + 1, o.eye || {}); }
+  if (o.patch) { fe(s, cx - 3.8, ey + 1, 2.2, 2, '#1a1414'); stroke(s, cx - 9, ey - 3, cx + 6, ey - 4.6, '#1a1414', .35); }
+  if (o.brows !== false && h !== 'kobold') { const bc = o.browCol || BROW, a = o.scowl ? 1 : -.2; stroke(s, cx - 5.6, ey - 1.6, cx - 2.2, ey - 1.6 + a * .8, bc, .45); stroke(s, cx + 5.6, ey - 1.6, cx + 2.2, ey - 1.6 + a * .8, bc, .45); }
+  const my = cy + (o.beard ? 5.6 : 5.4);
+  if (o.mouth === 'grin') { stroke(s, cx - 3.4, my, cx + 3.4, my, MOUTH, .45); stroke(s, cx - 3.4, my, cx - 4, my - .8, MOUTH, .35); stroke(s, cx + 3.4, my, cx + 4, my - .8, MOUTH, .35); fe(s, cx - 1.4, my + .7, .5, .6, TOOTH); fe(s, cx + 1.6, my + .7, .5, .6, TOOTH); }
+  else if (o.mouth === 'open') { fe(s, cx, my + .4, 1.8, 1.3, MOUTH); fe(s, cx - .6, my - .2, .5, .4, TOOTH); }
+  else if (o.mouth === 'fang') { stroke(s, cx - 2.6, my, cx + 2.6, my, MOUTH, .4); fe(s, cx - 1.6, my + .8, .4, .7, TOOTH); fe(s, cx + 1.6, my + .8, .4, .7, TOOTH); }
+  else if (o.mouth !== false && !o.beard && !(h === 'hood' && o.hoodMask)) stroke(s, cx - 1.6, my, cx + 1.6, my + .2, MOUTH, .4);
+  if (h === 'kobold') { fe(s, cx - 1.4, cy + 4.4, .45, .4, '#2a1410'); fe(s, cx + 1.4, cy + 4.4, .45, .4, '#2a1410'); stroke(s, cx - 3, cy + 6.6, cx + 3, cy + 6.6, MOUTH, .35); }
+  if (o.earring) fe(s, cx + B.hr * .98, cy + 4.6, .7, .8, GOLD);
+  if (o.nose) { fe(s, cx, cy + 3.4, 1.6, 2, o.nose); fe(s, cx + .8, cy + 4.2, .5, .5, '#5a7040'); }
+  if (o.blush) { fe(s, cx - 6, cy + 3.6, 1.2, .6, o.blush); fe(s, cx + 6, cy + 3.6, 1.2, .6, o.blush); } };
+const faceSide = (s, o, B) => { const cx = 30, cy = B.hy, h = o.head || 'human', ey = cy + (o.eyeY || 0);
+  if (h === 'skull') { fe(s, cx + 5, cy - .4, 1.8, 2.2, '#1e1418'); if (o.glow) glow(s, cx + 5, cy - .2, o.glow, .7, .8); fe(s, cx + 8.6, cy + 2.6, .8, 1, '#2a2024'); for (let i = 0; i < 3; i++) stroke(s, cx + 5 + i * 1.3, cy + 4.6, cx + 5 + i * 1.3, cy + 6.4, '#6a6050', .25); return; }
+  if (h === 'helm') { fe(s, cx + 6.4, cy + .2, 3.6, 1.3, '#120c16'); glow(s, cx + 6.6, cy + .2, o.glow || '#ff8a3a', 1.1, .8); for (let i = 0; i < 3; i++) fe(s, cx + 7.4, cy + 4 + i * 1.6, .45, .45, '#120c16'); return; }
+  if (h === 'hood' && o.hoodDark) { fe(s, cx + 3.4, cy + 1.2, B.hr * .64, B.hr * .8, '#1a0e10'); glow(s, cx + 5.4, cy + 1, o.glow, .8, .9); return; }
+  if (o.glowEyes) glow(s, cx + 6, ey + 1.4, o.glowEyes, .95, 1.15);
+  else if (h === 'kobold') { fe(s, cx + 3, ey - .6, 1.2, 1.4, '#f0c040'); fe(s, cx + 3.2, ey - .4, .35, 1.1, '#1e1418'); fe(s, cx + 11, cy + 2.6, .45, .4, '#2a1410'); stroke(s, cx + 6, cy + 5.6, cx + 11, cy + 5, MOUTH, .35); }
+  else peye(s, cx + 6, ey + 1, o.eye || {});
+  if (o.patch) { stroke(s, cx - 8, ey - 3, cx + 9, ey - 4.4, '#1a1414', .35); }
+  if (o.brows !== false && h !== 'kobold') stroke(s, cx + 4.2, ey - 1.6, cx + 7.8, ey - 1.6 + (o.scowl ? .8 : -.2), o.browCol || BROW, .45);
+  const my = cy + 5.6;
+  if (o.mouth === 'grin') { stroke(s, cx + 5, my, cx + 9.2, my - .4, MOUTH, .45); fe(s, cx + 7.4, my + .7, .5, .6, TOOTH); }
+  else if (o.mouth === 'open') fe(s, cx + 7.6, my + .4, 1.3, 1.2, MOUTH);
+  else if (o.mouth === 'fang') { stroke(s, cx + 5, my, cx + 9, my, MOUTH, .4); fe(s, cx + 7.6, my + .8, .4, .7, TOOTH); }
+  else if (o.mouth !== false && !o.beard && !(h === 'hood' && o.hoodMask)) stroke(s, cx + 6.4, my, cx + 8.6, my - .2, MOUTH, .4);
+  if (o.earring) fe(s, cx - 1.6, cy + 4.6, .7, .8, GOLD);
+  if (o.nose) { s.ff && fe(s, cx + 10.4, cy + 3, 1.8, 1.4, o.nose); fe(s, cx + 11, cy + 3.4, .5, .5, '#5a7040'); }
+  if (o.blush) fe(s, cx + 5, cy + 3.6, 1.2, .6, o.blush); };
+
+/* ---------- a person: the two views from one spec ---------- */
+const person = (o, extra = {}) => { const B = BUILD[o.build || 'man'];
+  const front = p => s => { const m = pmats(s, Object.assign({}, o.c, p)); if (extra.backF) extra.backF(s, m, B);
+    const hand = bodyFront(s, m, o, B); headFront(s, m, o, B); beard(s, m, o, B, false); hat(s, m, o, B, false); if (extra.front) extra.front(s, m, B);
+    s.outline(); faceFront(s, o, B); heldMarks(s, o, hand[0], hand[1], false); if (extra.markF) extra.markF(s, m, B); };
+  const side = p => s => { const m = pmats(s, Object.assign({}, o.c, p)); if (extra.backS) extra.backS(s, m, B);
+    const hand = bodySide(s, m, o, B); headSide(s, m, o, B); beard(s, m, o, B, true); hat(s, m, o, B, true); if (extra.side) extra.side(s, m, B);
+    s.outline(); faceSide(s, o, B); heldMarks(s, o, hand[0], hand[1], true); if (extra.markS) extra.markS(s, m, B); };
+  return { front, side }; };
+
+/* =============================== THE CAST =============================== */
+const PEOPLE = {
+  /* Saltmere's smuggler: a turned-up collar on a long slate coat, a red bandana, a stubbly beard, a little keg of
+     something undeclared at the hip and a dagger held low */
+  smuggler: person({ c: { skin: '#c8987a', hair: '#4a3a2a', beard: '#4a3a2a', coat: '#4a5a6a', trou: '#3a3a44', hat: '#8a3a3a', wood: '#8a5a32' }, torso: 'coat', collar: true, hat: 'bandana', beard: 1, keg: 1, weapon: 'dagger', scowl: 1, earring: 1 }),
+  /* a pirate: black tricorn with a gold edge, a red coat open on a striped shirt, a black beard, a gold earring and a cutlass */
+  pirate: person({ c: { skin: '#c88a6a', hair: '#2a1e18', beard: '#2a1e18', coat: '#8a3a3a', shirt: '#e8e0d0', trou: '#3a3a4a', hat: '#2a2a34', hatT: '#e0b850' }, torso: 'coat', hat: 'tricorn', beard: 1, weapon: 'cutlass', earring: 1, stripes: '#b83a3a' },
+    { front: (s, m, B) => bars(s, m.shirt, m.tabard, 1, 0, 1, 2.4, 1, [26, B.sh, 38, B.sh + 10]), side: (s, m, B) => bars(s, m.shirt, m.tabard, 1, 0, 1, 2.4, 1, [36, B.sh, 46, B.sh + 10]) }),
+  /* the bosun: broad, a feathered tricorn, an eyepatch, a peg leg, the bosun's whistle on its chain and a cutlass */
+  pirate_bosun: person({ build: 'big', c: { skin: '#c8906a', hair: '#3a2a20', beard: '#3a2a20', coat: '#7a3a2a', shirt: '#d8d0b8', trou: '#2e2e3a', hat: '#2a2020', hatT: '#e0b850', tabard: '#e8e4d8', metal: '#c8c8b8' }, torso: 'coat', hat: 'tricorn', beard: 1, beardStyle: 'braid', patch: 1, legs: 'peg', weapon: 'cutlass', sash: 1, c2: 1 },
+    { front: (s, m, B) => { tube(s, [[26, B.sh + 1], [31, B.sh + 8], [36, B.sh + 1]], .35, .35, m.metal); tube(s, [[30, B.sh + 8.6], [34.4, B.sh + 9.4]], .8, .5, m.metal); },
+      side: (s, m, B) => { tube(s, [[33, B.sh + 1], [36, B.sh + 7]], .35, .35, m.metal); tube(s, [[35.6, B.sh + 7.6], [39.4, B.sh + 8.2]], .8, .5, m.metal); } }),
+  /* the dwarf raider: a horned iron helm over a braided ginger beard, a fur mantle, a long-handled axe */
+  raider: person({ build: 'stout', c: { skin: '#e0a880', hair: '#c08a3a', beard: '#c08a3a', coat: '#7a6a4a', trou: '#4a3e30', metal: '#8a8a8a', bone: '#e8dcc0', x1: '#8a6a4a', boot: '#3a2a20' }, hat: 'horned', beard: 1, beardStyle: 'braid', mantle: 1, weapon: 'axe', scowl: 1 }),
+  /* the bog zombie: greenish, in rags, moss on its shoulders, arms reaching, glowing eyes and a slack mouth */
+  zombie: person({ bald: 1, c: { skin: '#8aaa78', hair: '#3a4a2e', coat: '#5a5a4a', trou: '#4a4a3a', boot: '#3a3a2e', x1: '#4a7a3a' }, torso: 'rags', sleeve: 'rag', reach: 1, glowEyes: '#e8f070', mouth: 'open', brows: false, belt: false },
+    { front: (s, m, B) => { for (const [x, y] of [[23, B.sh + 1], [26, B.sh - .4], [39, B.sh], [42, B.sh + 1.4]]) s.ell(x, y, 2.4, 1.6, m.x1); fur(s, m.x1, 1, [20, B.sh - 3, 45, B.sh + 4], .8, 7); tube(s, [[38, B.sh + 3], [38.6, B.sh + 12]], .6, .4, m.x1); },
+      side: (s, m, B) => { for (const [x, y] of [[26, B.sh], [30, B.sh - .4], [34, B.sh + .6]]) s.ell(x, y, 2.4, 1.6, m.x1); tube(s, [[28, B.sh + 3], [27.4, B.sh + 13]], .6, .4, m.x1); } }),
+  /* the marsh skeleton: bones, a rusted kettle helm, a strip of old cloth and a notched sword */
+  skeleton: person({ head: 'skull', torso: 'ribs', legs: 'bones', hands: 'bone', c: { bone: '#e4dcc4', metal: '#8a6a4a', coat: '#5a5a48', steel: '#a8aaa0', x1: '#5a7a3a' }, weapon: 'sword', glow: '#7ae0a0' },
+    { front: (s, m, B) => { dome(s, 32, B.hy - 3, 10.4, 7.4, m.metal); s.ell(32, B.hy - 3.4, 12, 1.6, m.metal); soft(s, m.metal, 29, B.hy - 8, 10, 6); s.poly([[28, 44], [36, 44], [37, 51], [33, 49], [30, 52], [27.6, 48]], m.coat); tube(s, [[24, B.sh + 1], [26, B.sh + 6], [25, B.sh + 12]], .5, .4, m.x1); },
+      side: (s, m, B) => { dome(s, 29.4, B.hy - 3, 10, 7.2, m.metal); s.ell(29.4, B.hy - 3.4, 11.6, 1.6, m.metal); soft(s, m.metal, 27, B.hy - 8, 10, 6); s.poly([[32, 44], [38, 44], [38.6, 51], [35, 49], [32.6, 51]], m.coat); } }),
+  /* the tide thief: a knotted headscarf, a dark cloth mask, rolled trousers and bare feet, a gaff hook for the tide pools */
+  tide_thief: person({ c: { skin: '#c8a080', hair: '#2a2420', coat: '#4a6a7a', shirt: '#d8ccb0', trou: '#5a6a6a', hat: '#2a4a5a', mask: '#2a2a30', x1: '#8a7a5a' }, hat: 'bandana', legs: 'bare', weapon: 'gaff', pouch: 1, sleeve: 'shirt', torso: 'vest' },
+    { front: (s, m, B) => { s.poly([[23.6, B.hy + 2.4], [40.4, B.hy + 2.4], [39.6, B.hy + 7], [32, B.hy + 9.4], [24.4, B.hy + 7]], m.mask); s.edges(m.mask); s.poly([[26, B.sh], [38, B.sh], [36, B.sh + 12], [28, B.sh + 12]], m.shirt); },
+      side: (s, m, B) => { s.poly([[29, B.hy + 2.4], [39.8, B.hy + 2], [39.4, B.hy + 6.6], [33, B.hy + 9], [29, B.hy + 6]], m.mask); s.edges(m.mask); s.ell(25, B.belt + 3, 3, 3.6, m.x1); } }),
+  /* the drowned sailor: a sailor's square collar and flat cap, blue-grey skin, barnacles and kelp, and the little
+     anchor it still drags on a chain */
+  drowned_sailor: person({ c: { skin: '#8aaab0', hair: '#2a3a3a', coat: '#3a5a6a', shirt: '#d8e0e0', tabard: '#b83a3a', trou: '#2e4050', hat: '#2a3a4a', metal: '#6a7a7a', x1: '#3a7a5a', x3: '#e8e4d8' }, torso: 'jumper', hat: 'cap', glowEyes: '#bfeff0', mouth: 'open', brows: false, weapon: 'anchor', rags: 1 },
+    { front: (s, m, B) => { for (const [x, y] of [[22, B.sh + 2], [24, B.sh + 4.4], [41, B.sh + 3], [27, 44]]) s.ell(x, y, 1.6, 1.4, m.x3); tube(s, [[24, B.sh], [22, B.sh + 7], [23, B.sh + 13]], .8, .5, m.x1); tube(s, [[37, B.hy - 7], [40, B.hy - 3], [40.6, B.hy + 2]], .7, .4, m.x1); },
+      side: (s, m, B) => { for (const [x, y] of [[25, B.sh + 2], [27, B.sh + 5], [24.4, 44]]) s.ell(x, y, 1.6, 1.4, m.x3); tube(s, [[27, B.hy - 8], [23, B.hy - 3], [22, B.hy + 3]], .7, .4, m.x1); } }),
+  /* the kobold miner: a little scaled digger in a miner's helmet with a lamp, a lizard's tail and a pick */
+  kobold: person({ build: 'stout', head: 'kobold', c: { skin: '#b0643a', x3: '#e0a878', coat: '#5a4a3a', trou: '#4a3a2e', metal: '#9aa3ad', buckle: '#b08a3a', glow: '#ffe070', boot: '#3a2a22' }, hat: 'miner', weapon: 'pick', lizardTail: 1, legs: 'claw' },
+    { front: (s, m, B) => { s.poly([[22.6, B.hy - 7], [21, B.hy - 11], [24.6, B.hy - 8]], m.skin); s.poly([[41.4, B.hy - 7], [43, B.hy - 11], [39.4, B.hy - 8]], m.skin); } }),
+  /* the bog hag: hunched under a mossy hood, a long warty nose, a ragged robe, herbs at the belt and a bulb staff */
+  bog_hag: person({ head: 'hood', c: { skin: '#8a9a6a', hood: '#3a4a2a', coat: '#4a5a3a', boot: '#2a2a22', wood: '#5a4030', orb: '#9be07a', x1: '#7a9a4a', belt: '#4a3a22' }, torso: 'robe', hem: 1, legs: 'robe', weapon: 'staff', staffTop: 'bulb', nose: '#8a9a6a', mouth: 'grin', scowl: 1, eyeY: -.6 },
+    { front: (s, m, B) => { for (const x of [25, 28.4, 37]) tube(s, [[x, B.belt + 1], [x - .6, B.belt + 6]], .9, .5, m.x1); s.ell(40.6, B.sh + 1, 2.4, 2, m.x1); },
+      side: (s, m, B) => { for (const x of [25, 28.4]) tube(s, [[x, B.belt + 1], [x - .6, B.belt + 6]], .9, .5, m.x1); } }),
+  /* the ash cultist: a deep hood with only the eyes alight, an ash-red robe with a grey sash and a brazier staff */
+  ash_cultist: person({ head: 'hood', hoodDark: 1, glow: '#ffb04a', c: { skin: '#c8a080', hood: '#3a1a1a', coat: '#8a3a2a', boot: '#2a1a16', x1: '#8a8480', metal: '#4a4248', glow: '#ffb04a', wood: '#3a2a22' }, torso: 'robe', legs: 'robe', sash: 1, belt: false, weapon: 'staff', staffTop: 'brazier' }),
+  /* the sky pirate: a leather flying cap with brass goggles, a long red scarf in the wind, a blue coat and a cutlass */
+  sky_pirate: person({ c: { skin: '#d8b090', hair: '#6a4a2a', coat: '#5a6a8a', trou: '#4a4038', hat: '#7a5232', buckle: '#c8a050', belt: '#5a3a22', tabard: '#b83a3a', x2: '#9ad8f0' }, torso: 'coat', hat: 'goggles', scarf: 1, weapon: 'cutlass', blush: '#e08a7a' }),
+  /* the gale hermit: a weathered hood, a long white beard blown aside, a patched robe and a kite on a string */
+  galehermit: person({ head: 'hood', c: { skin: '#d8b898', hood: '#8a8870', coat: '#a5a28d', beard: '#eceae4', boot: '#5a4a3a', x1: '#e8c050', x2: '#7a5a3a', tabard: '#c84a3a', belt: '#6a5a3a' }, torso: 'robe', hem: 1, legs: 'robe', beard: 1, beardStyle: 'long', weapon: 'kite', mouth: false }),
+  /* the companions: Biscuit, a hooded hob with a biscuit; Gobbo, a goblin with his bindle; the Frostling, a snow sprite */
+  biscuit: person({ build: 'small', head: 'hood', c: { skin: '#b08a5a', hood: '#8a5a3a', coat: '#7a8a4a', trou: '#5a4a30', x1: '#d8a058', boot: '#4a3020' }, weapon: 'biscuit', mouth: 'grin', blush: '#d87a5a', peak: .7 },
+    { front: (s, m, B) => { s.poly([[22.4, B.hy - 1], [15, B.hy - 4], [22, B.hy + 3]], m.skin); s.poly([[41.6, B.hy - 1], [49, B.hy - 4], [42, B.hy + 3]], m.skin); },
+      side: (s, m, B) => { s.poly([[23, B.hy - 1], [16, B.hy - 5], [22.6, B.hy + 3]], m.skin); } }),
+  gobbo: person({ build: 'small', ears: 'goblin', bald: 1, c: { skin: '#8fbf6a', coat: '#8a5a3a', trou: '#5a4a3a', x1: '#4a6a9a', wood: '#8a6a40' }, weapon: 'bindle', mouth: 'grin', pouch: 0 }),
+  frostling: person({ build: 'stout', bald: 1, c: { skin: '#cfe6f2', beard: '#f4fbff', coat: '#7a9ab8', trou: '#5a7a98', x3: '#f0faff', boot: '#4a6a88', belt: '#4a6a88', buckle: '#bfeff8' }, beard: 1, beardStyle: 'long', hat: 'icecrown', weapon: 'snowball', glowEyes: '#7ae8ff', mouth: false })
+};
+/* the knights: full armour, a closed helm with a glowing slit; the cinder knight's seams burn and his blade is alight,
+   the void knight wears a tall crest, a star on the breast and a cape of stars, the hollow wight a crown over an empty
+   helm and a shroud that frays away */
+const KNIGHTS = {
+  emberlord: person({ head: 'helm', glow: '#ff8a3a', c: { metal: '#7a6862', tabard: '#a03a2a', coat: '#4a3a36', trou: '#4a3a36', glow: '#ff8a3a', buckle: '#c8803a', belt: '#3a2a24' }, torso: 'armour', cracks: 1, sleeve: 'metal', legs: 'greave', pauldron: 1, weapon: 'sword', flame: 1 },
+    {
+      markF: (s, m, B) => { for (const [x, y] of [[44, 14], [48, 9], [40, 10], [51, 16]]) fe(s, x, y, .45, .45, SPARK); }, markS: (s, m, B) => { for (const [x, y] of [[50, 22], [56, 18], [46, 17]]) fe(s, x, y, .45, .45, SPARK); } }),
+  voidknight: person({ head: 'helm', glow: '#c8a8ff', c: { metal: '#5e4e8a', tabard: '#2a1e3a', cape: '#2a1e3a', coat: '#3a2a54', trou: '#3a2a54', blade: '#9a6ae8', buckle: '#8a7ab8', x1: '#c8a8ff' }, torso: 'armour', sleeve: 'metal', legs: 'greave', pauldron: 1, cape: 1, weapon: 'sword', bladeCol: 1 },
+    { front: (s, m, B) => { s.poly([[30.4, B.hy - 8.6], [30.6, B.hy - 15.6], [32, B.hy - 17], [33.4, B.hy - 15.6], [33.6, B.hy - 8.6]], m.tabard); s.edges(m.tabard); s.poly([[32, B.sh + 10], [33.4, B.sh + 12.6], [32, B.sh + 15.2], [30.6, B.sh + 12.6]], m.x1); },
+      side: (s, m, B) => { s.poly([[24, B.hy - 6], [26, B.hy - 12], [31, B.hy - 16.4], [36, B.hy - 14.6], [34, B.hy - 9]], m.tabard); s.edges(m.tabard); },
+      markF: (s, m, B) => { for (const [x, y] of [[17, 50], [46, 54], [20, 57], [44, 47]]) fe(s, x, y, .4, .4, '#e8d8ff'); }, markS: (s, m, B) => { for (const [x, y] of [[16, 50], [19, 56], [14, 54]]) fe(s, x, y, .4, .4, '#e8d8ff'); } }),
+  hollow_wight: person({ head: 'helm', glow: '#b08aff', hat: 'crown', c: { metal: '#6a6488', tabard: '#2a2438', cape: '#3a3050', coat: '#2e2840', trou: '#2e2840', blade: '#a89ad8', glow: '#b08aff', rag: '#3a3050' }, torso: 'armour', tabard: false, sleeve: 'metal', legs: 'greave', cape: 1, rags: 1, weapon: 'sword', bladeCol: 1 },
+    { front: (s, m, B) => { s.poly([[21, B.sh - 1], [43, B.sh - 1], [45, B.sh + 8], [40, B.sh + 6], [36, B.sh + 10], [32, B.sh + 7], [28, B.sh + 10], [24, B.sh + 6], [19, B.sh + 8]], m.cape); s.edges(m.cape); },
+      side: (s, m, B) => { s.poly([[23, B.sh - 1], [38, B.sh - 1], [39, B.sh + 8], [35, B.sh + 6], [31, B.sh + 10], [27, B.sh + 6], [22, B.sh + 8]], m.cape); s.edges(m.cape); },
+      markF: (s, m, B) => { for (const [x, y] of [[16, 56], [48, 52], [14, 50]]) fe(s, x, y, .45, .45, '#d8c8ff'); }, markS: (s, m, B) => { for (const [x, y] of [[15, 54], [12, 49]]) fe(s, x, y, .45, .45, '#d8c8ff'); } })
+};
+/* the fire imp: a small red devil with horns, bat wings, a spade tail, a toothy grin and a pitchfork with hot tines */
+const IMP = person({ build: 'small', ears: 'goblin', bald: 1, c: { skin: '#e8603a', coat: '#a03a2a', trou: '#7a2a20', x2: '#701e18', metal: '#ffb04a', wood: '#3a2a22', boot: '#4a1a14', bone: '#f0d8a8' }, wings: 1, tail: 1, legs: 'claw', weapon: 'pitchfork', mouth: 'fang', glowEyes: '#ffe070', belt: false, torso: 'tunic' },
+  { front: (s, m, B) => { tube(s, [[27, B.hy - 7], [24.6, B.hy - 11], [24, B.hy - 14]], 1.6, .4, m.bone); tube(s, [[37, B.hy - 7], [39.4, B.hy - 11], [40, B.hy - 14]], 1.6, .4, m.bone); },
+    side: (s, m, B) => { tube(s, [[30, B.hy - 7.6], [29, B.hy - 12], [26.6, B.hy - 14.6]], 1.6, .4, m.bone); },
+    markF: (s, m, B) => { for (const [x, y] of [[46.4, 24], [41, 23.4], [44.6, 21.6]]) fe(s, x, y, .4, .4, SPARK); }, markS: (s, m, B) => { for (const [x, y] of [[56, 33], [57.6, 37], [54, 31]]) fe(s, x, y, .4, .4, SPARK); } });
+
+/* ================================ THE WRECKLING ================================ */
+/* a man of ship's planks: a barrel for a head with a porthole eye, plank ribs bound with rope and iron bands,
+   barnacles on the shoulders, a mast-stump forearm and the cannonball it throws */
+const WRECK = { plank: '#9a765b', plankD: '#6a5040', rope: '#c8b080', iron: '#5a5a62', barn: '#e8e4d8', glow: '#7ae8ff', ball: '#4a4a52' };
+const wreckM = (s, p) => { const c = Object.assign({}, WRECK, p); return mats(s, { plank: [c.plank, { lo: .4 }], plankD: c.plankD, rope: c.rope, iron: [c.iron, { hi: .4 }], barn: c.barn, ball: [c.ball, { hi: .45, gl: .7 }], glowM: [mix(c.glow, '#101820', .5), mix(c.glow, '#101820', .2), c.glow, mix(c.glow, '#ffffff', .5), '#ffffff'] }); };
+const planks = (s, m, box, gap = 3.2) => paint(s, [m.plank, m.plankD], m.plankD, 1, (x, y) => ((y - box[1]) % gap + gap) % gap < .55, box);
+const wreckFront = p => s => { const m = wreckM(s, p);
+  tube(s, [[25, 44], [24.6, 57]], 3.2, 2.8, m.plankD); tube(s, [[39, 44], [39.4, 57]], 3.2, 2.8, m.plank); s.ell(24.4, 58, 4, 1.8, m.plankD); s.ell(39.6, 58, 4, 1.8, m.plankD);
+  slab(s, [[19, 25], [45, 25], [43, 46], [21, 46]], m.plank); planks(s, m, [19, 25, 45, 46]); s.rect(19.6, 30, 25, 2, m.iron); s.rect(20.6, 40, 23, 2, m.iron);
+  tube(s, [[18, 27], [14, 35], [14, 42]], 3, 2.8, m.plankD); tube(s, [[46, 27], [50, 35], [50, 41]], 3.2, 3, m.plank); s.rect(48, 34, 4.4, 1.6, m.rope);
+  s.ell(50, 44.4, 3.6, 3.6, m.ball); s.ell(14, 44, 2.6, 2.4, m.plankD);
+  s.ell(32, 15, 9.6, 10, m.plank); planks(s, m, [22, 5, 42, 25], 2.8); s.rect(22.6, 9, 18.8, 1.6, m.iron); s.rect(22.6, 20, 18.8, 1.6, m.iron); soft(s, m.plank, 28, 10, 12, 12, { max: 3 });
+  s.ell(32, 15, 4, 4, m.iron); s.ell(32, 15, 2.6, 2.6, m.glowM, { flat: 2 });
+  for (const [x, y] of [[20, 26], [23, 24.4], [43, 26], [41, 24.6], [44.6, 28]]) s.ell(x, y, 1.8, 1.5, m.barn);
+  s.outline(); glow(s, 32, 15, '#d8faff', 1, 1); for (const [x, y] of [[20, 26], [43, 26]]) fe(s, x, y - .3, .5, .4, '#3a3a40'); };
+const wreckSide = p => s => { const m = wreckM(s, p);
+  tube(s, [[28, 44], [24, 51], [23, 57]], 3, 2.6, m.plankD); s.ell(22.6, 58, 4, 1.8, m.plankD); tube(s, [[33, 44], [37, 51], [39, 57]], 3.2, 2.8, m.plank); s.ell(40, 58, 4.2, 1.8, m.plankD);
+  tube(s, [[25, 27], [21, 35], [22, 41]], 2.8, 2.6, m.plankD);
+  slab(s, [[23, 25], [39, 25], [38, 46], [24, 46]], m.plank); planks(s, m, [23, 25, 39, 46]); s.rect(23.6, 30, 15, 2, m.iron); s.rect(24, 40, 14, 2, m.iron);
+  tube(s, [[33, 28], [39, 34], [46, 35]], 3.2, 3, m.plank); s.rect(41, 33.6, 1.6, 3.4, m.rope); s.ell(50.4, 34.6, 3.8, 3.8, m.ball);
+  s.ell(31, 15, 9, 10, m.plank); planks(s, m, [22, 5, 40, 25], 2.8); s.rect(22, 9, 18, 1.6, m.iron); s.rect(22, 20, 18, 1.6, m.iron); soft(s, m.plank, 27, 10, 12, 12, { max: 3 });
+  s.ell(36.6, 15, 3.4, 4, m.iron); s.ell(37.2, 15, 2, 2.6, m.glowM, { flat: 2 });
+  for (const [x, y] of [[25, 25], [28, 24], [24, 28], [36, 26]]) s.ell(x, y, 1.8, 1.5, m.barn);
+  s.outline(); glow(s, 37.4, 15, '#d8faff', .8, 1); for (const [x, y] of [[25, 25], [36, 26]]) fe(s, x, y - .3, .5, .4, '#3a3a40'); };
+
+/* ================================ THE GIANTS ================================ */
+/* drawn to fill the box like their old drawings, and at 64 x 64 for the stage (big) */
+/* the mountain troll: a hunched green-grey brute, the head sunk low between huge shoulders, an underbite with tusks,
+   long arms to the knuckles, a loincloth, moss on the back and a tree-root club */
+const TROLL = { hide: '#8a9a78', belly: '#a8b08a', cloth: '#5a4a3a', moss: '#5a7a3a', club: '#7a5a3a', tusk: '#efe4c8', nail: '#d8d0b0', eye: '#f0d040' };
+const trollM = (s, p) => { const c = Object.assign({}, TROLL, p); return mats(s, { hide: [c.hide, { lo: .4 }], head: [c.hide, { lo: .4 }], hideD: mix(c.hide, '#1a2030', .3), belly: c.belly, cloth: c.cloth, moss: c.moss, club: [c.club, { lo: .4 }], tusk: c.tusk, ice: c.ice || '#bfe8f8' }); };
+const trollFront = p => s => { const m = trollM(s, p), c = Object.assign({}, TROLL, p);
+  tube(s, [[23, 44], [21, 52], [21, 57]], 5.2, 4.8, m.hideD); tube(s, [[41, 44], [43, 52], [43, 57]], 5.2, 4.8, m.hide); s.ell(20, 58, 6.4, 2.6, m.hideD); s.ell(44, 58, 6.4, 2.6, m.hide);
+  s.ell(32, 36, 17, 14, m.hide); s.ell(32, 40, 10, 8, m.belly); soft(s, m.hide, 27, 28, 22, 18, { max: 3 }); contact(s, m.belly, m.hide, 1);
+  s.poly([[19, 43], [45, 43], [44, 52], [38, 50], [32, 53], [26, 50], [20, 52]], m.cloth); s.edges(m.cloth); s.rect(19, 42, 26, 2.4, m.hideD);
+  tube(s, [[16, 26], [9, 37], [8, 47]], 5.4, 4.4, m.hide); s.ell(8, 50, 4.4, 4, m.hide);
+  tube(s, [[53, 56], [55, 40], [57, 24]], 2.2, 4.2, m.club); relight(s, m.club, 53, 30, 8, 18);
+  tube(s, [[48, 26], [55, 36], [55, 45]], 5.4, 4.4, m.hide); s.ell(55, 47.6, 4.6, 4.2, m.hide); contact(s, m.hide, m.club, 1);
+  s.ell(32, 23, 9.6, 8.6, m.head); s.ell(32, 27.6, 7.4, 4.6, m.head); soft(s, m.head, 29, 20, 11, 10); contact(s, m.head, m.hide, 1);
+  s.ell(19, 23, 6, 4, m.moss); s.ell(45, 23, 6, 4, m.moss); s.ell(24, 20.4, 3.4, 2.4, m.moss); fur(s, m.moss, 1, [12, 18, 52, 28], 1, 3);
+  if (c.ice) for (const [x, h] of [[19, 7], [24, 6], [40, 6], [45, 7]]) s.poly([[x - 1.6, 21], [x, 21 - h], [x + 1.6, 21]], m.ice);
+  s.outline();
+  fe(s, 28, 21.4, 1.5, 1.1, c.eye); fe(s, 36, 21.4, 1.5, 1.1, c.eye); fe(s, 28.2, 21.6, .6, .7, '#1e1418'); fe(s, 36.2, 21.6, .6, .7, '#1e1418');
+  stroke(s, 25, 19, 30, 20, '#2a3020', .6); stroke(s, 39, 19, 34, 20, '#2a3020', .6); fe(s, 32, 24.4, 1.6, 1, '#3a4030');
+  stroke(s, 26.6, 28.4, 37.4, 28.4, '#2a1a18', .5); for (const x of [27.6, 36.4]) s.ff && stroke(s, x, 28.6, x, 25.8, '#efe4c8', .6); stroke(s, 30, 28.6, 30, 27.8, TOOTH, .4); stroke(s, 34, 28.6, 34, 27.8, TOOTH, .4);
+  for (const x of [5.6, 8, 10.4]) fe(s, x, 53.4, .6, .5, '#d8d0b0'); for (const x of [17, 20, 23, 41, 44, 47]) fe(s, x, 59.6, .6, .5, '#3a4030'); };
+const trollSide = p => s => { const m = trollM(s, p), c = Object.assign({}, TROLL, p);
+  tube(s, [[22, 44], [18, 51], [18, 57]], 5, 4.6, m.hideD); s.ell(18.6, 58, 6, 2.6, m.hideD);
+  tube(s, [[24, 27], [20, 38], [21, 47]], 4.6, 4, m.hideD); s.ell(21, 49.6, 4, 3.6, m.hideD);
+  s.ell(27, 36, 15, 13, m.hide); s.ell(36, 31, 10, 10, m.hide); s.ell(35, 41, 8, 7, m.belly); soft(s, m.hide, 24, 26, 20, 18, { max: 3 }); contact(s, m.belly, m.hide, 1);
+  s.poly([[16, 43], [40, 43], [41, 51], [34, 49], [28, 52], [20, 49], [15, 51]], m.cloth); s.edges(m.cloth);
+  tube(s, [[32, 44], [36, 51], [37, 57]], 5.2, 4.8, m.hide); s.ell(39.6, 58, 6.6, 2.6, m.hide);
+  s.ell(20, 26, 8, 5, m.moss); s.ell(28, 23.4, 6, 4, m.moss); fur(s, m.moss, 1, [10, 19, 36, 31], 1, 3);
+  if (c.ice) for (const [x, h] of [[16, 7], [22, 8], [28, 6]]) s.poly([[x - 1.6, 23], [x, 23 - h], [x + 1.6, 23]], m.ice);
+  s.ell(45, 30, 8.6, 7.6, m.head); s.ell(51, 34, 5.6, 4.4, m.head); s.poly([[40, 26], [52, 25], [55, 30], [50, 31]], m.head); soft(s, m.head, 43, 26, 10, 9); contact(s, m.head, m.hide, 1);
+  tube(s, [[44, 58], [52, 40], [60, 25]], 2.2, 4.2, m.club); relight(s, m.club, 55, 34, 8, 18);
+  tube(s, [[36, 33], [42, 41], [48, 45]], 5, 4.2, m.hide); s.ell(49.6, 46, 4.6, 4.2, m.hide); contact(s, m.hide, m.club, 1);
+  s.outline();
+  fe(s, 49, 28.6, 1.5, 1.1, c.eye); fe(s, 49.4, 28.8, .6, .7, '#1e1418'); stroke(s, 45.6, 26.2, 51.6, 26.8, '#2a3020', .6); fe(s, 55, 31, .9, .7, '#3a4030');
+  stroke(s, 47, 36.4, 55, 35.6, '#2a1a18', .5); stroke(s, 53.4, 36, 54, 32.6, '#efe4c8', .6); stroke(s, 50, 36.2, 50, 35.2, TOOTH, .4);
+  for (const x of [48, 50.4, 52.4]) fe(s, x, 49.6, .6, .5, '#d8d0b0'); for (const x of [43, 45.6, 15, 17.6]) fe(s, x, 59.6, .6, .5, '#3a4030'); };
+
+/* the yeti: white shaggy fur in clumps, ice crusted along the shoulders, a blue leathery face with a fanged roar,
+   long arms ending in dark claws */
+const YETI = { fur: '#eef2f4', face: '#7a9ab8', ice: '#9ad8f4', claw: '#2a3040', mouth: '#5a2030' };
+const yetiM = (s, p) => { const c = Object.assign({}, YETI, p); return mats(s, { fur: [c.fur, { lo: .36, cool: '#5a6a9a' }], head: [c.fur, { lo: .36, cool: '#5a6a9a' }], furD: [mix(c.fur, '#4a5a80', .22), { lo: .36, cool: '#3a4a7a' }], face: [c.face, { hi: .35 }], ice: [c.ice, { hi: .5, gl: .8 }], claw: c.claw }); };
+const yetiFront = p => s => { const m = yetiM(s, p), c = Object.assign({}, YETI, p);
+  tube(s, [[24, 44], [23, 57]], 5.6, 5.2, m.furD); tube(s, [[40, 44], [41, 57]], 5.6, 5.2, m.furD); s.ell(22.4, 58, 6.6, 2.8, m.furD); s.ell(41.6, 58, 6.6, 2.8, m.furD);
+  s.ell(32, 36, 16.6, 15, m.fur); soft(s, m.fur, 27, 28, 22, 20, { max: 3 });
+  tube(s, [[17, 27], [10, 38], [9, 49]], 5.6, 5, m.fur); s.ell(9, 51, 4.6, 4, m.fur); tube(s, [[47, 27], [54, 38], [55, 49]], 5.6, 5, m.fur); s.ell(55, 51, 4.6, 4, m.fur);
+  s.ell(32, 21, 10.6, 9.6, m.head); soft(s, m.head, 29, 17, 12, 11); fur(s, m.head, 1, [20, 11, 44, 31], 1, 8);
+  fur(s, m.fur, 1, [5, 12, 60, 56], 1.1, 5); fur(s, m.furD, 1, [14, 42, 50, 59], .8, 9);
+  s.ell(32, 24, 6.6, 6, m.face); soft(s, m.face, 30, 22, 8, 8);
+  for (const [x, h] of [[17, 8], [21, 6], [43, 6], [47, 8], [12, 5], [52, 5]]) s.poly([[x - 1.8, 27], [x, 27 - h], [x + 1.8, 27]], m.ice); s.edges(m.ice);
+  s.outline();
+  peye(s, 29.2, 21.6, { rx: .9, ry: 1 }); peye(s, 34.8, 21.6, { rx: .9, ry: 1 }); stroke(s, 27, 19.4, 31, 20.6, '#2a3a5a', .55); stroke(s, 37, 19.4, 33, 20.6, '#2a3a5a', .55);
+  fe(s, 32, 23.6, 1.2, .7, '#2a3a5a'); fe(s, 32, 27.4, 3.6, 1.8, c.mouth); for (const x of [29.6, 34.4]) stroke(s, x, 25.8, x, 27.6, TOOTH, .45);
+  for (const x of [6.4, 9, 11.6, 52.4, 55, 57.6]) stroke(s, x, 54.4, x, 56, c.claw, .5); for (const x of [18.6, 22, 25.4, 38.6, 42, 45.4]) fe(s, x, 60, .7, .5, c.claw); };
+const yetiSide = p => s => { const m = yetiM(s, p), c = Object.assign({}, YETI, p);
+  tube(s, [[24, 44], [20, 51], [20, 57]], 5.4, 5, m.furD); s.ell(20.4, 58, 6.4, 2.8, m.furD); tube(s, [[22, 28], [18, 39], [19, 49]], 5, 4.6, m.furD); s.ell(19.6, 51, 4.2, 3.8, m.furD);
+  s.ell(30, 36, 15, 14, m.fur); soft(s, m.fur, 26, 28, 20, 18, { max: 3 });
+  tube(s, [[34, 44], [38, 51], [39, 57]], 5.6, 5.2, m.fur); s.ell(41, 58, 6.6, 2.8, m.fur);
+  s.ell(41, 23, 9.6, 9, m.head); soft(s, m.head, 39, 19, 11, 10); fur(s, m.head, 1, [31, 13, 51, 32], 1, 8);
+  tube(s, [[36, 29], [44, 38], [51, 42]], 5.4, 4.8, m.fur); s.ell(53, 43.6, 4.4, 4, m.fur);
+  fur(s, m.fur, 1, [10, 14, 60, 56], 1.1, 5); fur(s, m.furD, 1, [12, 40, 30, 59], .8, 9);
+  s.ell(47, 25, 5.4, 5.6, m.face); s.ell(51.4, 27, 3, 3, m.face); soft(s, m.face, 46, 23, 7, 7);
+  for (const [x, h] of [[22, 8], [27, 9], [32, 7], [17, 5]]) s.poly([[x - 1.8, 25], [x, 25 - h], [x + 1.8, 25]], m.ice); s.edges(m.ice);
+  s.outline();
+  peye(s, 47.6, 22.6, { rx: .9, ry: 1 }); stroke(s, 45.4, 20.4, 49.6, 21.4, '#2a3a5a', .55); fe(s, 53.6, 25.6, .7, .6, '#2a3a5a');
+  fe(s, 51, 29.4, 2.6, 1.6, c.mouth); stroke(s, 49.6, 28, 49.6, 29.6, TOOTH, .45); stroke(s, 52.4, 28, 52.4, 29.6, TOOTH, .45);
+  for (const x of [52, 54.4, 56.6]) stroke(s, x, 46.8, x + .6, 48.4, c.claw, .5); for (const x of [42, 45, 22, 25]) fe(s, x, 60, .7, .5, c.claw); };
+
+/* the cloud giant: a tall old giant in sky-blue robes with a white beard to his belt, a gold-capped staff and cloud
+   curling round his feet */
+const CGIANT = { skin: '#dce4ec', robe: '#5a6aa8', robe2: '#3a4a7a', beard: '#f4f6f8', gold: '#e0b850', staff: '#8a6a40', cloud: '#f2f6fa', belt: '#e0b850' };
+const giantM = (s, p) => { const c = Object.assign({}, CGIANT, p); return mats(s, { skin: c.skin, face: c.skin, robe: [c.robe, { hi: .3 }], robe2: c.robe2, beard: [c.beard, { lo: .36, cool: '#6a7aa0' }], gold: [c.gold, { hi: .4, gl: .7 }], staff: c.staff, cloud: [c.cloud, { lo: .3, cool: '#8a9ac0' }], belt: c.belt }); };
+const giantFront = p => s => { const m = giantM(s, p);
+  tube(s, [[53, 59], [53, 6]], 1.1, 1.1, m.staff); s.ell(53, 5, 2.4, 2.4, m.gold); s.ell(53, 10, 1.8, 1, m.gold);
+  s.poly([[21, 23], [43, 23], [49, 57], [15, 57]], m.robe); s.edges(m.robe); s.poly([[29, 26], [35, 26], [37, 57], [27, 57]], m.robe2); relight(s, m.robe, 28, 26, 22, 30, { max: 3 });
+  s.rect(19, 38, 26, 2.6, m.belt);
+  tube(s, [[21, 25], [16, 34], [15, 42]], 3.6, 3.2, m.robe); s.ell(15, 44, 2.8, 2.6, m.skin); tube(s, [[43, 25], [49, 31], [52, 34]], 3.6, 3.2, m.robe); s.ell(53, 35, 2.8, 2.8, m.skin);
+  s.ell(32, 14, 8.6, 8.6, m.beard); s.ell(32, 15, 6.6, 6.4, m.face); soft(s, m.face, 30, 12, 8, 8);
+  s.poly([[24.6, 16], [39.4, 16], [39, 22], [36, 33], [32, 41], [28, 33], [25, 22]], m.beard); relight(s, m.beard, 29, 14, 12, 18, { max: 3 }); s.ell(29.4, 19, 3, 1.4, m.beard); s.ell(34.6, 19, 3, 1.4, m.beard);
+  for (const [x, r] of [[13, 4], [19, 4.6], [26, 4], [33, 4.6], [40, 4], [46, 4.6], [51, 3.6]]) s.ell(x, 57.4, r, 2.8, m.cloud);
+  s.outline();
+  peye(s, 29.2, 14.4, { rx: .8, ry: 1.1 }); peye(s, 34.8, 14.4, { rx: .8, ry: 1.1 }); stroke(s, 27, 12, 31, 12.6, '#a8b0c0', .6); stroke(s, 37, 12, 33, 12.6, '#a8b0c0', .6); fe(s, 32, 17, .8, .6, '#b8a898'); };
+const giantSide = p => s => { const m = giantM(s, p);
+  tube(s, [[22, 25], [18, 34], [19, 41]], 3.4, 3, m.robe2); s.ell(19, 43, 2.6, 2.4, m.skin);
+  s.poly([[22, 23], [38, 23], [44, 57], [14, 57]], m.robe); s.edges(m.robe); s.poly([[34, 26], [39, 26], [43, 57], [36, 57]], m.robe2); relight(s, m.robe, 26, 26, 22, 30, { max: 3 });
+  s.rect(20, 38, 20, 2.6, m.belt);
+  tube(s, [[48, 59], [48, 6]], 1.1, 1.1, m.staff); s.ell(48, 5, 2.4, 2.4, m.gold); s.ell(48, 10, 1.8, 1, m.gold);
+  tube(s, [[30, 25], [38, 31], [46, 33]], 3.6, 3.2, m.robe); s.ell(47.6, 33.4, 2.8, 2.8, m.skin);
+  s.ell(29, 14, 8.4, 8.6, m.beard); s.ell(32, 15, 6, 6.2, m.face); s.ell(37.6, 16.4, 1.4, 1.6, m.face); soft(s, m.face, 31, 12, 8, 8);
+  s.poly([[30, 17], [38.6, 17.4], [39.4, 22], [38, 31], [35, 40], [31, 31], [29.6, 22]], m.beard); relight(s, m.beard, 32, 16, 10, 18, { max: 3 });
+  for (const [x, r] of [[12, 4], [18, 4.6], [25, 4], [32, 4.6], [39, 4], [45, 4.6]]) s.ell(x, 57.4, r, 2.8, m.cloud);
+  s.outline(); peye(s, 34.6, 14.4, { rx: .8, ry: 1.1 }); stroke(s, 32.6, 12, 36.6, 12.6, '#a8b0c0', .6); };
+
+/* the golems: blocks of stone over a core that shows in every joint; the sky golem pale with moss, a carved rune on
+   the breast and glowing cyan eyes, the magma golem dark basalt with lava in its joints and cracks and a molten heart.
+   Each block is lit as its own stone (light on its top-left edges and face, shadow to the bottom right) */
+const GOLEM = { stone: '#c8c0a8', moss: '#6a8a4a', rune: '#7ae8ff', core: '#3a3830', seam: null };
+const golemM = (s, p) => { const c = Object.assign({}, GOLEM, p); return mats(s, { stone: [c.stone, { lo: .38 }], stoneD: [mix(c.stone, '#1a1830', .3), { lo: .38 }], moss: c.moss,
+  core: c.seam ? [mix(c.rune, '#2a0800', .55), mix(c.rune, '#3a1000', .3), c.rune, mix(c.rune, '#ffffff', .45), '#fff8d0'] : c.core,
+  rune: [mix(c.rune, '#101820', .5), mix(c.rune, '#101820', .2), c.rune, mix(c.rune, '#ffffff', .5), '#ffffff'] }); };
+const blocks = (s, m, list) => { for (const [x, y, w, h] of list) s.rect(x - .8, y - .8, w + 1.6, h + 1.6, m.core, { flat: 2 });
+  for (const [x, y, w, h, dark] of list) { const M = dark ? m.stoneD : m.stone; s.rect(x, y, w, h, M, { flat: 2 });
+    paint(s, M, M, 3, (px, py) => (px - x) / w + (py - y) / h < .42, [x, y, x + w, y + h]); paint(s, M, M, 1, (px, py) => (px - x) / w + (py - y) / h > 1.5, [x, y, x + w, y + h]);
+    paint(s, M, M, 1, (px, py) => hash(Math.floor(px * 1.3), Math.floor(py * 1.3) + 11) < .05, [x + 1, y + 1, x + w - 1, y + h - 1]); s.edges(M); }
+  /* the core shows only in the joints: its rim round the outside is taken back to the stones' edge */
+  const W = s.W, H = s.H; for (let n = Math.ceil(.8 * s.K); n > 0; n--) { const cut = []; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] !== m.core) continue;
+    if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => { const X2 = X + a, Y2 = Y + b; return X2 < 0 || Y2 < 0 || X2 >= W || Y2 >= H || s.m[Y2 * W + X2] == null; })) cut.push(i); } for (const i of cut) s.m[i] = null; } };
+const cracks = (s, m, c, list) => { if (!c.seam) return; for (const pts of list) tube(s, pts, .5, .35, m.core, { flat: 3 }); };
+const golemFront = p => s => { const m = golemM(s, p), c = Object.assign({}, GOLEM, p);
+  blocks(s, m, [[20, 46.4, 9, 8.2], [35, 46.4, 9, 8.2], [18.4, 55.4, 12, 4.2], [33.6, 55.4, 12, 4.2],
+    [16, 24.6, 15.4, 10], [32.6, 24.6, 15.4, 10], [19, 35.8, 12.4, 9.4], [32.6, 35.8, 12.4, 9.4],
+    [5.4, 24.6, 9.4, 9], [6.4, 34.8, 8, 8.6, 1], [4.4, 44.6, 11.4, 8.6], [49.2, 24.6, 9.4, 9], [49.6, 34.8, 8, 8.6, 1], [48.2, 44.6, 11.4, 8.6],
+    [24, 8, 16, 15.4]]);
+  cracks(s, m, c, [[[20, 27], [23, 30], [22, 33]], [[44, 26], [41, 29], [43, 32]], [[22, 38], [25, 41]], [[9, 46], [12, 49]], [[29, 10], [27.4, 13]]]);
+  if (c.seam) s.ell(32, 33, 4.4, 4.4, m.core, { flat: 3 });
+  else { s.ell(18.4, 24.8, 4, 2.2, m.moss); s.ell(26, 8.6, 3.4, 1.8, m.moss); s.ell(46, 45, 2.4, 1.6, m.moss); s.ell(9, 24.6, 2.6, 1.6, m.moss); fur(s, m.moss, 1, [5, 6, 50, 48], 1, 3); }
+  s.rect(27, 18.6, 10, 1.4, m.stoneD, { flat: 1 });
+  s.outline(); glow(s, 28.4, 13.6, c.rune, 1.5, 1.1); glow(s, 35.6, 13.6, c.rune, 1.5, 1.1);
+  if (c.seam) glow(s, 32, 33, '#fff8c0', 2.4, 2.4);
+  else for (const [a, b, d, e] of [[23, 27.6, 23, 32], [23, 29.8, 26, 27.6], [41, 27.6, 41, 32], [41, 29.8, 38, 32]]) stroke(s, a, b, d, e, c.rune, .4); };
+const golemSide = p => s => { const m = golemM(s, p), c = Object.assign({}, GOLEM, p);
+  blocks(s, m, [[14, 26, 8, 8, 1], [14.6, 35, 7, 8, 1], [13.4, 44, 9, 7.6, 1], [20, 46.4, 8, 8.2, 1], [17.6, 55.4, 11, 4.2, 1],
+    [18, 24.6, 12, 10], [31.2, 24.6, 11, 10], [19, 35.8, 11, 9.4], [31.2, 35.8, 10, 9.4], [32, 46.4, 9, 8.2], [32, 55.4, 13, 4.2],
+    [29, 8, 14, 15.4], [43.4, 12.6, 2.6, 6],
+    [33.4, 25, 9, 8], [43.4, 28, 7.6, 7.6], [51.6, 26.6, 9, 9.4]]);
+  cracks(s, m, c, [[[20, 27], [23, 30], [22, 33]], [[33, 38], [36, 41]], [[53, 29], [56, 32]], [[33, 10], [31.4, 13]]]);
+  if (c.seam) s.ell(35, 33, 3.4, 4, m.core, { flat: 3 });
+  else { s.ell(21, 24.8, 4, 2.2, m.moss); s.ell(31, 8.6, 3.4, 1.8, m.moss); s.ell(16, 26, 2.4, 1.4, m.moss); fur(s, m.moss, 1, [12, 6, 50, 48], 1, 3); }
+  s.rect(37, 18.6, 7, 1.4, m.stoneD, { flat: 1 });
+  s.outline(); glow(s, 39.8, 13.6, c.rune, 1.5, 1.1);
+  if (c.seam) glow(s, 35, 33, '#fff8c0', 1.8, 2.2); else for (const [a, b, d, e] of [[37, 27.6, 37, 32], [37, 29.8, 40, 27.6]]) stroke(s, a, b, d, e, c.rune, .4); };
+
+/* ================================ REGISTRATION ================================ */
+for (const [id, P] of Object.entries(PEOPLE)) own(id, P.front({}), P.side({}));
+for (const [id, P] of Object.entries(KNIGHTS)) own(id, P.front({}), P.side({}));
+own('imp', IMP.front({}), IMP.side({}));
+own('wreckling', wreckFront({}), wreckSide({}));
+own('troll', trollFront({}), trollSide({}), { big: true });
+own('yeti', yetiFront({}), yetiSide({}), { big: true });
+own('cloud_giant', giantFront({}), giantSide({}), { big: true });
+own('golem', golemFront({}), golemSide({}), { big: true });
+own('magma_golem', golemFront({ stone: '#4a3a36', rune: '#ffb040', seam: 1 }), golemSide({ stone: '#4a3a36', rune: '#ffb040', seam: 1 }), { big: true });
+
+/* ================================ TOWER FLOORS ================================ */
+/* each tower dresses its floors in its own livery (the tower boss's colours): the base creature's drawing with its
+   cloth, metal or hide re-dyed */
+const FLOORS = {
+  tw_saltmere_3: () => own('tw_saltmere_3', PEOPLE.pirate.front({ coat: '#2e4a6a', hat: '#1e2a3a', hatT: '#f0d870', tabard: '#2e4a6a', trou: '#4a4038' }), PEOPLE.pirate.side({ coat: '#2e4a6a', hat: '#1e2a3a', hatT: '#f0d870', tabard: '#2e4a6a', trou: '#4a4038' }), { big: true }),
+  tw_saltmere_4: () => own('tw_saltmere_4', wreckFront({ plank: '#7a6a58', plankD: '#4a3e34', glow: '#f4e08a', rope: '#e0c860' }), wreckSide({ plank: '#7a6a58', plankD: '#4a3e34', glow: '#f4e08a', rope: '#e0c860' }), { big: true }),
+  tw_ironpeak_2: () => own('tw_ironpeak_2', yetiFront({ fur: '#d8e6f2', face: '#4a6a98', ice: '#c8f0ff' }), yetiSide({ fur: '#d8e6f2', face: '#4a6a98', ice: '#c8f0ff' }), { big: true }),
+  tw_ironpeak_3: () => own('tw_ironpeak_3', trollFront({ hide: '#7a9aa8', belly: '#a8c0c8', cloth: '#4a5a6a', moss: '#a8c8e0', ice: '#c8f0ff', eye: '#bfefff' }), trollSide({ hide: '#7a9aa8', belly: '#a8c0c8', cloth: '#4a5a6a', moss: '#a8c8e0', ice: '#c8f0ff', eye: '#bfefff' }), { big: true }),
+  tw_emberfall_3: () => own('tw_emberfall_3', KNIGHTS.emberlord.front({ metal: '#5a5a62', tabard: '#e0703a', glow: '#ffd060' }), KNIGHTS.emberlord.side({ metal: '#5a5a62', tabard: '#e0703a', glow: '#ffd060' }), { big: true }),
+  tw_skyreach_3: () => own('tw_skyreach_3', giantFront({ robe: '#c8bc98', robe2: '#a89a70', gold: '#c8a04a', belt: '#c8a04a', cloud: '#e8f4ff' }), giantSide({ robe: '#c8bc98', robe2: '#a89a70', gold: '#c8a04a', belt: '#c8a04a', cloud: '#e8f4ff' }), { big: true }),
+  tw_skyreach_4: () => own('tw_skyreach_4', PEOPLE.galehermit.front({ hood: '#6a8aa8', coat: '#a8c8e0', x1: '#c8a04a', tabard: '#5a7ab8' }), PEOPLE.galehermit.side({ hood: '#6a8aa8', coat: '#a8c8e0', x1: '#c8a04a', tabard: '#5a7ab8' }), { big: true }),
+  tw_hollow_3: () => own('tw_hollow_3', KNIGHTS.hollow_wight.front({ metal: '#3a2e5a', cape: '#1e1830', coat: '#2a2244', trou: '#2a2244', glow: '#d8c0ff', blade: '#b08aff' }), KNIGHTS.hollow_wight.side({ metal: '#3a2e5a', cape: '#1e1830', coat: '#2a2244', trou: '#2a2244', glow: '#d8c0ff', blade: '#b08aff' }), { big: true })
+};
+/* the floors' 64 x 64 views carry the floors' surface grain (as pixel_views.js gave the old ones: the fight stage's fine
+   detail, not flat blocks): short two-tall strokes one step down their own ramp (one step up in the shadow), by a fixed hash, only
+   inside a colour (never its edge, an outline or a fixed mark), added to the finished picture */
+const floorGrain = (s, ramps) => { const t = s && (s.big && s.K > 1 ? s.big : s); if (!t || !t.render || t.grained || !ramps) return s; const down = new Map();
+  for (const r of ramps) for (let i = 1; i < 5; i++) if (r[i] && !down.has(String(r[i]).toLowerCase())) down.set(String(r[i]).toLowerCase(), i === 1 ? r[2] : r[i - 1]);
+  const r0 = t.render; t.grained = true;
+  t.render = o => { const src = r0.call(t, o); if (!src || !src.length) return src; const W = t.w * t.h === src.length ? t.w : Math.round(Math.sqrt(src.length)), H = Math.floor(src.length / W), out = src.slice();
+    const at = (X, Y) => src[Y * W + X];
+    for (let Y = 1; Y < H - 1; Y++) { const band = Y >> 1; for (let X = 1; X < W - 1; X++) { const c = at(X, Y); if (!c || hash(band, X * 7 + 3) * 9 >= 1) continue;
+      const d = down.get(String(c).toLowerCase()); if (!d || at(X - 1, Y) !== c || at(X + 1, Y) !== c || at(X, Y - 1) !== c || at(X, Y + 1) !== c) continue; out[Y * W + X] = d; } }
+    return out; };
+  return s; };
+const grainBig = id => { for (const v of ['front', 'side']) { const g = A.BIG_VIEWS[v][id]; if (!g) continue;
+  const h = () => { const s = g(); return floorGrain(s, s && (s.mats || (s.big && s.big.mats))); }; Object.assign(h, g); h.fin = true; A.BIG_VIEWS[v][id] = h; } };
+for (const [id, f] of Object.entries(FLOORS)) { f(); grainBig(id); }
+/* the floors of the hand-drawn creatures (js/pixel_hand_1.js): the hand drawing with its cloth re-dyed in the tower's
+   livery. A material is matched by its base colour (the middle of its ramp) and given the livery colour's ramp. */
+const DYE = {
+  tw_willowbrook_1: ['goblin_hexer', { '#5c3a6e': '#7a6a48', '#48305e': '#5a4c34', '#b03a3a': '#e8c860', '#e2d4b4': '#c8b48a' }],
+  tw_willowbrook_2: ['goblin_raider', { '#8a3e2e': '#8a7a50', '#683331': '#6a5c3c', '#3e3428': '#5a4a30', '#8a5232': '#e8c860' }],
+  tw_willowbrook_4: ['goblin_brute', { '#6a4a2e': '#9a8a62', '#523b31': '#7a6c4a', '#4a4a56': '#e8c860' }],
+  tw_mossbarrow_1: ['scarecrow', { '#7a4a3a': '#3f6a40', '#583428': '#2c4c30', '#8a3a2a': '#c8b060', '#6a7a4a': '#8a6a3a' }],
+  tw_mossbarrow_3: ['bramble_witch', { '#6a2a4a': '#2e5a36', '#3e4e2a': '#4a3a2a', '#3a1a3a': '#c8b060' }]
+};
+const dye = (s, map) => { for (const t of [s, s && s.big]) if (t && t.mats) t.mats = t.mats.map(r => { const n = map[String(r[2]).toLowerCase()]; if (!n) return r; const q = A.ramp(n); return [q.out, q.lo, q.base, q.hi, q.gl]; }); return s; };
+const DYED = [];
+for (const [id, [base, map]] of Object.entries(DYE)) { const fF = A.VIEWS.front[base], fS = A.VIEWS.side[base]; if (!fF || !fS) continue;
+  const mk = (f, k) => { const g = k ? () => { let ramps = null; const s = A.atScale(k, () => { const d = dye(f(), map); ramps = d && (d.mats || (d.big && d.big.mats)); return d; }); return floorGrain(s, ramps); } : () => dye(f(), map); g.hand = true; g.dyed = base; if (k) g.fin = true; return g; };
+  A.VIEWS.front[id] = mk(fF); A.VIEWS.side[id] = mk(fS); A.BIG_VIEWS = A.BIG_VIEWS || { front: {}, side: {} }; A.BIG_VIEWS.front[id] = mk(fF, 2); A.BIG_VIEWS.side[id] = mk(fS, 2); DYED.push(id); }
+A.POLISH3 = { owned: () => OWNED.slice(), dyed: () => DYED.slice(), floors: () => [...Object.keys(FLOORS), ...Object.keys(DYE)] };
 })();
