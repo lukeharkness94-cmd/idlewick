@@ -829,6 +829,8 @@ function kill(m) {
   if (DQ.beastVictory) DQ.beastVictory(f, m);
   if (!DQ.sim.on && !DQ.forecasting) DQ.emit('foedefeated', m);
   if (f && !DQ.forecasting) { const wr = DQ.weakOf(m, f); if (f.lastEl && wr.weak.includes(f.lastEl)) beastNote('weakWins', m.id); } S().stats.kill++; if (DQ.act) DQ.act.count++;
+  /* kill achievements count only creatures near your level (owner, 5 Dec 2026); the ordinary counts above are untouched */
+  if (DQ.fairKill(m)) { const F = S().fairKills || (S().fairKills = { n: 0, by: {} }); F.by = F.by || {}; F.n = (F.n || 0) + 1; F.by[m.id] = (F.by[m.id] || 0) + 1; }
   const RX = DQ.rareFx(), rx = k => RX && RX.fx === k;
   const c = Math.round(rnd(m.coins[0], m.coins[1]) * DQ.coinMult() * (rx('steal') ? 1 + RX.coin : 1)); DQ.addCoins(c); if (rx('steal') && c) fxHit(RX.key);
   if (rx('steal') && D.ITEMS.coin_pouch && chance(RX.pouch)) DQ.give('coin_pouch', 1);
