@@ -7059,7 +7059,6 @@ html.calm .lw-dd-list{animation:none}
   .cw-window:not(.cw-window-hunt) .cw-areas{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-content:start}
   .cw-window:not(.cw-window-hunt) .cw-mons{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:4px}
   .cw-window:not(.cw-window-hunt) .cw-mon{gap:3px;padding:3px 0}
-  html[data-theme=dark] #view .cw-mon-art .sil{filter:brightness(0) opacity(.6)!important}
   #view .combat-x.cw-idle .cx-go[data-do=huntarea]{display:none}
   #view .combat-x.cw-fighting .cx-go[data-do=stop]{min-width:104px}
   html.lw-1600 #view .combat-x.cw-fighting .cx-head{
@@ -7124,7 +7123,8 @@ html.calm .lw-dd-list{animation:none}
   .wb-digest .wb-restoration { margin-block: 0; }
 }
 
-.shipyard { inline-size: fit-content; max-inline-size: 100%; }
+/* a size container has no content width of its own, so fit-content collapsed it to a sliver: give it a real width */
+.shipyard { inline-size: min(100%, 64rem); }
 .yard-details { display: grid; grid-template-columns: minmax(8rem, auto) minmax(20rem, 34rem); align-items: center; gap: 1rem; margin-block-start: .8rem; }
 .shipyard { container-type: inline-size; }
 @container (max-width: 31rem) {
@@ -7304,6 +7304,28 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* market day on Home: a tag on the town picture beside its name (js/market_day.js) */
 .home-scene>.market-tag{position:absolute;right:12px;bottom:12px;min-height:32px}
 .home-scene>.market-tag.else{background:var(--act-fill,#eadcb8);color:var(--ctl-ink,#2a1c0e);box-shadow:0 0 0 2px var(--ink-line,#2a1c0e)}
+
+/* This fight's foe card fits its row (audit, 5 Dec 2026: the chips and drops were cut off at 1920 x 1080 and
+   1366 x 768): who it is on the left, how it fights and what it drops beside it. On narrower or short windows the
+   next boss leaves the row while a fight runs (it is back as soon as the fight ends). */
+@media (min-width:861px){
+#view .cw-fighting .cw-next-body>.cw-foe{display:grid!important;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto 1fr;column-gap:12px;row-gap:6px;align-content:start}
+#view .cw-fighting .cw-next-body>.cw-foe>.cw-foe-h{grid-column:1!important;grid-row:1/4!important;align-self:start}
+#view .cw-fighting .cw-next-body>.cw-foe>.cw-chips{grid-column:2!important;grid-row:1!important;gap:4px}
+#view .cw-fighting .cw-next-body>.cw-foe>.cw-drops{grid-column:2!important;grid-row:2!important;gap:8px}
+#view .cw-fighting .cw-next-body>.cw-foe>.cw-trackline{grid-column:2!important;grid-row:3!important}
+#view .cw-fighting .cw-foe .cw-chip{padding:1px 8px;line-height:1.35}
+html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.boss-foot{display:none!important}
+#view .combat-x.cw-fighting .combat-hud>.cw-next{padding:8px 12px!important;gap:4px!important}
+#view .combat-x.cw-fighting .combat-hud>.cw-next .kit-head{min-height:24px}
+}
+#view .cw-fighting .cw-foe .cw-chip .ic{width:16px!important;height:16px!important}
+/* the foe card sits on parchment: its chips are a faint ink tint with dark ink labels, unknown drops a tan slot cell
+   with dark ink (the oak-toned fills left the labels at 2.2:1 and the "?" at 1.1:1) */
+#view .cw-foe .cw-chip:not(.good,.bad){background:rgba(106,84,64,.14)!important;border-color:var(--line2)}
+#view .cw-foe .cw-chip-k{color:var(--ctl-mute,#5a4630)}
+#view .cw-foe .cw-drop{background:var(--slot,#aa8559)}
+#view .cw-foe .cw-drop.unknown,#view .cw-foe .cw-drop.unknown b{color:var(--slot-ink,#21160b)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -7649,6 +7671,8 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 
   /* dark theme: a locked silhouette is a pale shape, not a black one with a drawn edge */
   :root[data-theme="dark"] :is(.sil,img.sil){filter:brightness(0) invert(.9) opacity(.34)!important}
+  /* on parchment (controls, guide cards, choice cards) a pale shape vanishes: there it is a soft ink silhouette */
+  :root[data-theme="dark"] :is(button,[role=button],a.btn,.btn,[data-do],.gt,.illustrated-card,.catalogue-card,.journal-reading,.detail-info):not(#av-foe,#av-foe *,.hearth-spot,.site-spot,.tc-room) :is(.sil,img.sil){filter:brightness(0) opacity(.3)!important}
 
   /* things whose outline was all they had now sit on a soft tint */
   :is(.wb-activity,.wb-totals>b,.gl-dot,.tw-floor:not(.done) .tw-n,.tw-dot:not(.part,.on),.boss-checklist li:not(.done) .bc-mark,.need-tile:not(button),.tw-prize){background-color:var(--info-fill)!important}
@@ -7771,6 +7795,15 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   :root[data-theme="dark"] :is(button,[data-do]) b.mono[style*="color"],:root[data-theme="dark"] :is(.skrow,.ss-cl) :is(b,.mono){color:var(--ctl-ink)!important}
   :root[data-theme="dark"] .sk-lv,:root[data-theme="dark"] .towninfo h2{color:var(--ink)!important}
   :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#f6ead0!important}
+}
+
+/* Locked rows (the shop's skill shelf, Records' locked skills): flat, a shade dimmer than parchment, with full-strength
+   ink. Fading the whole row left its name at 1.1:1 on oak and 3:1 on parchment; the lock icon says it is locked. */
+@layer shape {
+  :root[data-theme="dark"] #view :is(.tool-families>.btn.locked,.skrow.locked){opacity:1!important;filter:none!important;
+    background-color:color-mix(in srgb,var(--act-fill) 80%,var(--panel))!important;background-image:none!important;box-shadow:0 0 0 2px var(--px-rim)!important;
+    --ink:var(--ctl-ink);--mute:var(--ctl-mute);color:var(--ctl-ink)!important;text-shadow:none!important}
+  :root[data-theme="dark"] #view .skrow.locked :is(small,.ic){color:var(--ctl-mute)!important}
 }
 </style>
 
@@ -23076,9 +23109,11 @@ UI.questSummary = q => {
 };
 UI.B.qsummary = (e,id) => { const q=D.QM[id]; if(q)e.textContent=UI.questSummary(q); };
 UI.B.qtotal = (e,id) => { const q=D.QM[id]; if(q)e.style.width=UI.questProgress(q).pct+'%'; };
+/* the quest journal's lists; the Quests tab's count is the Current list's, so the two always agree (audit, 5 Dec 2026) */
+UI.questGroups = { current: q => ['active', 'ready', 'new'].includes(DQ.questState(q)), upcoming: q => DQ.questState(q) === 'locked' && !(DQ.questHidden && DQ.questHidden(q)) && (DQ.townUnlocked(q.town) || q.main), done: q => DQ.questState(q) === 'done' };
 UI.V.quests = () => {
   /* one Current list (20 Nov, owner): ready to hand in, then under way, then new offers; "active"/"available" open it */
-  const st = q => DQ.questState(q), groups = { current: q => ['active', 'ready', 'new'].includes(st(q)), upcoming: q => st(q) === 'locked' && !(DQ.questHidden && DQ.questHidden(q)) && (DQ.townUnlocked(q.town) || q.main), done: q => st(q) === 'done' };
+  const st = q => DQ.questState(q), groups = UI.questGroups;
   const names = { current: 'Current', done: 'Completed', upcoming: 'Upcoming' }, order = { ready: 0, active: 1, new: 2 };
   if (UI.questTab === 'active' || UI.questTab === 'available') UI.questTab = 'current';
   const tab = UI.questTab = groups[UI.questTab] ? UI.questTab : 'current';
@@ -23104,7 +23139,9 @@ UI.V.quests = () => {
     return `<section class="panel quest quest-journal ${s} ${q.main?'main':''}" id="q-${q.id}"><div class="journal-kicker"><span class="k">${q.main?'Main story':'Side story'}${q.adventure&&D.ADVENTURES?.[q.adventure]?` · ${esc(D.ADVENTURES[q.adventure].name)}`:''}${q.stage?` · Chapter ${q.stage}`:''}</span><span class="state ${s}">${{new:'Available',locked:'Not yet available',active:'In progress',ready:'✓ Ready to return',done:'✓ Completed'}[s]}</span></div><h2>${esc(q.name)}</h2>${active?actions:''}<div class="journal-giver"><button class="quest-face" data-do="folkfrom" data-a="${esc(q.giver)}" aria-label="About ${esc(q.giver)}">${DQ.folkPortrait?.(q.giver,64)||ico('quest')}</button><div><b>${esc(q.giver)}</b><small>${esc(t.name)}</small></div></div><div class="journal-reading"><div class="quest-story" id="quest-story-${q.id}">${spoken&&s!=='done'?`<blockquote class="quest-voice">“${esc(spoken.replace(/^[“”"]|[“”"]$/g,''))}”</blockquote>`:''}${s==='done'||!spoken||story!==spoken?`<p class="blurb">${esc(story)}</p>`:''}</div>${DQ.questImpact?.(q.id)?`<p class="quest-impact">${esc(DQ.questImpact(q.id))}</p>`:''}${blockers}${s!=='done'&&DQ.questRecParts?.(q).some(r=>!r.ok)?`<div class="quest-rec"><span class="k">Recommended</span>${recChips(q)}</div>`:''}${s==='locked'?'':`<div class="quest-objs"><div class="journal-objective-head"><span class="k">${s==='done'?'Your part in the story':'Your next steps'}</span><span class="sm" data-b="qsteps:${q.id}">${progress.complete}/${q.obj.length} objectives complete</span></div>${objs}</div>`}<div class="rewards"><span class="k">${s==='done'?'Rewards earned':'Rewards'}</span><div class="rws">${sk?`<span class="rw unlockrw">${ico(q.unlocks)}Learn ${esc(sk.name)}</span>`:''}${UI.rewards(DQ.questReward(q))}</div></div></div>${active?'':actions}</section>`;
   }).join(''):'';
   const done=D.QUESTS.filter(groups.done).length;
-  const sections=[['Main story',list.filter(q=>q.main)],['Side stories',list.filter(q=>!q.main)]].filter(([,qs])=>qs.length).map(([label,qs])=>`<h3 class="journal-section">${label} <small>${qs.length}</small></h3>${qs.map(rowOf).join('')}`).join('');
+  /* a quest just handed in keeps its card for the reward reveal, but leaves the Current list at once */
+  const rows=list.filter(q=>groups[tab](q));
+  const sections=[['Main story',rows.filter(q=>q.main)],['Side stories',rows.filter(q=>!q.main)]].filter(([,qs])=>qs.length).map(([label,qs])=>`<h3 class="journal-section">${label} <small>${qs.length}</small></h3>${qs.map(rowOf).join('')}`).join('');
   return `<section class="panel shophead journal-header"><div><span class="k">Quest journal</span><h2>Your stories</h2><small>${done} ${done === 1 ? 'story' : 'stories'} completed</small></div><nav class="tabs" aria-label="Quest status">${Object.entries(names).map(([k,n])=>`<button class="tab ${tab===k?'on':''}" data-do="qtab" data-a="${k}" aria-pressed="${tab===k}">${n} <b class="mono">${D.QUESTS.filter(groups[k]).length}</b></button>`).join('')}</nav></section>${list.length?`<div class="qlayout quest-journal-layout"><nav class="qlist" aria-label="${names[tab]} quests">${sections}</nav><div class="qdetail">${cards}</div></div>`:`<section class="panel journal-empty">${DQ.emptyArt ? DQ.emptyArt('scroll', 72) : ''}<h2>${{current:'Nothing on your plate',active:'No stories underway',available:'No new requests here',upcoming:'No upcoming requests',done:'Your story is just beginning'}[tab]}</h2><p class="es-line">${{current:'Nobody needs anything. Enjoy it while it lasts.',active:'Nobody needs anything. Enjoy it while it lasts.',available:'Nobody needs anything. Enjoy it while it lasts.',upcoming:'Nobody has mentioned anything. Yet.',done:'Nothing finished yet. Everyone starts here, usually holding a fishing rod.'}[tab]}</p><p>${{current:'New requests turn up as you level up and visit new places.',active:'Choose an available story and someone to help.',available:'Check Upcoming to see what opens the next story.',upcoming:'Explore the realm and meet its people.',done:'Completed stories and their acknowledgements will stay here.'}[tab]}</p><button class="btn" data-do="qtab" data-a="${tab==='upcoming'?'current':'upcoming'}">${tab==='upcoming'?'Back to current stories':'See upcoming stories'}</button></section>`}`;
 };
 
@@ -25770,10 +25807,11 @@ UI.renderRail = () => {
   UI.upd();
 };
 UI.B.notice = (e, page) => {
-  const n = DQ.noticeCount ? DQ.noticeCount(page) : 0;
+  /* the Quests tab counts the quests in its Current list (under way, ready or on offer), the number the list itself shows */
+  const quests = page === 'quests' && UI.questGroups, n = quests ? D.QUESTS.filter(UI.questGroups.current).length : DQ.noticeCount ? DQ.noticeCount(page) : 0;
   /* rail rows show a dot, never a number (AGENTS.md); the count stays in the label */
   e.hidden = !n; UI.set(e, e.closest('#skilldock,#dock') ? '' : n > 9 ? '9+' : n);
-  e.setAttribute('aria-label', n + ' available actions');
+  e.setAttribute('aria-label', quests ? n + ' current quests' : n + ' available actions');
 };
 /* a dot only for something you can do now: a quest to hand in, a site to finish, a crop to pick, a decision waiting;
    not new quests on offer or things the shop could sell you (owner, 27 Nov 2026: the phone bar was "very busy") */
@@ -25906,17 +25944,20 @@ UI.DO.nowactivity = () => {
 };
 /* ---------- Top bar ---------- */
 UI.renderHud = () => {
-  const a = DQ.act, sk = a && DQ.actSkill(), s = sk && D.SK[sk], fight = a && a.kind === 'fight' && D.MON[a.id];
+  const a = DQ.act, sk = a && DQ.actSkill(), s = sk && D.SK[sk], fight = a && a.kind === 'fight' && D.MON[(UI.shownFoeId && UI.shownFoeId()) || a.id];
+  /* a fight names the creature on the stage, which waits for the last one's fall (combat_window.js UI.shownFoeId) */
+  UI.hudFoe = fight ? fight.id : null;
+  const label = fight ? `${fight.boss ? 'Challenging' : 'Fighting'} ${fight.name}` : a ? DQ.actLabel().replace(/ rock$/, '') : '';
   const taskArt = a && (fight ? DQ.monSprite(fight, 48) : a.kind === 'recipe' ? DQ.itemIco(D.ITEMS[Object.keys(D.RECIPES[a.id].out)[0]]) : a.kind === 'alch' ? DQ.itemIco(D.ITEMS[a.id]) : (() => { const n = (D.NODES[a.kind] || []).find(x => x.id === a.id); return n && D.ITEMS[n.item] ? DQ.itemIco(D.ITEMS[n.item]) : DQ.artImage(a.kind, a.id, 48, '', DQ.actLabel()); })());
   const task = a ? `<div class="h-task" style="--c:${s ? s.col : '#d8a64a'}">
       <button type="button" class="h-tic" data-do="plan" aria-label="Task plan" data-tip="text:Pace, stop rule and queue">${taskArt}</button>
-      <button class="h-tb" data-do="nowactivity" data-tip="text:Go to this activity"><span class="h-t1"><b>${esc(DQ.actLabel().replace(/ rock$/, ''))}</b><span class="h-meta"><span data-b="hud:eta"></span><span data-b="hud:rate"></span></span></span><span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>${sk ? `<span class="bar h-xp" role="img" aria-label="${esc(s.name)} level progress" data-tip="text:${esc(s.name)} level progress"><i data-b="xpbar:${sk}"></i></span>` : ''}<span class="h-t3"><small>${fight ? `Combat <b class="mono" data-b="combat"></b> vs Lv ${fight.cl} · ` : s ? `${s.name} <b class="mono" data-b="lvl:${sk}"></b> · ` : ''}${D.PACE[a.pace || 'steady'].name}${(S().queue || []).length ? ` · ${S().queue.length} queued` : ''} · <span data-b="hud:count"></span></small><span class="hq hb" data-b="hudbuff" hidden></span></span></button>
+      <button class="h-tb" data-do="nowactivity" data-tip="text:Go to this activity"><span class="h-t1"><b>${esc(label)}</b><span class="h-meta"><span data-b="hud:eta"></span><span data-b="hud:rate"></span></span></span><span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>${sk ? `<span class="bar h-xp" role="img" aria-label="${esc(s.name)} level progress" data-tip="text:${esc(s.name)} level progress"><i data-b="xpbar:${sk}"></i></span>` : ''}<span class="h-t3"><small>${fight ? `Combat <b class="mono" data-b="combat"></b> vs Lv ${fight.cl} · ` : s ? `${s.name} <b class="mono" data-b="lvl:${sk}"></b> · ` : ''}${D.PACE[a.pace || 'steady'].name}${(S().queue || []).length ? ` · ${S().queue.length} queued` : ''} · <span data-b="hud:count"></span></small><span class="hq hb" data-b="hudbuff" hidden></span></span></button>
       <button class="h-stop" data-do="stop" aria-label="Stop this task" data-tip="text:Stop this task (Space)"><i class="stop-sq" aria-hidden="true"></i><span>Stop</span></button></div>`
     : `<div class="h-task idle"><span class="h-tic">${ico('clock')}</span><div class="h-tb"><b>Nothing running</b><small>${esc(S().lastPlannedStop || 'Choose your next step on Home')}</small><span class="hq hb" data-b="hudbuff" hidden></span></div>${S().lastAct ? `<button class="btn sm primary" data-do="resume">Resume</button>` : `<button class="btn sm" data-do="go" data-a="overview">Your destination</button>`}</div>`;
   const nowEl = $('#nowcard');
   if (nowEl) nowEl.innerHTML = a ? `<div class="now" style="--c:${s ? s.col : '#d8a64a'}">
       <span class="now-k">Now<i> · on this page</i>${(S().queue || []).length ? `<em class="now-next"> · then ${esc(DQ.actLabel(S().queue[0]).replace(/ rock$/, ''))}${S().queue.length > 1 ? ` +${S().queue.length - 1}` : ''}</em>` : ''}</span>
-      <button class="now-go" data-do="nowactivity" data-tip="text:Go to this activity"><span class="now-ic">${taskArt}</span><b>${esc(DQ.actLabel().replace(/ rock$/, ''))}</b></button>
+      <button class="now-go" data-do="nowactivity" data-tip="text:Go to this activity"><span class="now-ic">${taskArt}</span><b>${esc(label)}</b></button>
       <span class="bar prog" role="img" aria-label="This action"><i data-prog="@"></i></span>
       <span class="now-f"><button class="now-plan" data-do="plan" data-tip="text:Pace, stop rule and queue"><span data-b="hud:count"></span><span class="hq hb" data-b="hudbuff" hidden></span></button><button class="now-stop" data-do="stop" aria-label="${fight ? 'Retreat' : 'Stop this task'}" data-tip="text:${fight ? 'Retreat' : 'Stop this task'} (Space)"><i class="stop-sq" aria-hidden="true"></i><span class="now-sl">${fight ? 'Retreat' : 'Stop'}</span></button></span></div>`
     : `<div class="now idle"><span class="now-k">Now</span><b class="now-idle">Nothing running</b>${S().lastPlannedStop ? `<small class="now-why" data-tip="text:${esc(S().lastPlannedStop)}">${esc(S().lastPlannedStop)}</small>` : ''}${S().lastAct ? `<button class="btn sm primary" data-do="resume">Resume</button>` : `<small>Pick a skill below to start</small>`}</div>`;
@@ -25981,8 +26022,10 @@ const skillSummaryRows = skills => skills.map(skill => {
   return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx ? `<small class="sk-next"${UI.unlockShort(nx) ? ` data-tip="text:${esc(UI.unlockShort(nx))}"` : ''}>Lv ${nx.lvl}${UI.unlockBrief(nx) ? ` · ${esc(UI.unlockBrief(nx))}` : ''}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
 }).join('');
 UI.V.skillsummary = () => {
-  const open = D.SKILLS.filter(skill => DQ.skillUnlocked(skill.id));
-  const locked = D.SKILLS.filter(skill => !DQ.skillUnlocked(skill.id));
+  /* Defence and Health are attributes (shown on the Combat page), not skills with a row of their own */
+  const skills = D.SKILLS.filter(skill => skill.id !== 'defence' && skill.id !== 'hitpoints');
+  const open = skills.filter(skill => DQ.skillUnlocked(skill.id));
+  const locked = skills.filter(skill => !DQ.skillUnlocked(skill.id));
   return `<section class="panel skill-summary"><div class="phead"><h2>Your skills</h2><small>Total level <b data-b="totlvl"></b></small>
     <button class="btn sm" data-do="skiponboarding" aria-pressed="${!!S().tut.showLockedSkills}">${S().tut.showLockedSkills ? 'Onboarding skipped' : 'Skip onboarding'}</button></div>
     <div class="skill-summary-scroll"><div class="skl">${skillSummaryRows(open)}</div>
@@ -28703,7 +28746,7 @@ UI.V.bestiary=()=>{
   return `<button class="beast ${r.rank===6?'complete':''} ${sq?'quest-study':''}" data-do="guide" data-a="${m.id}" style="--c:${m.col}">${Q.monSprite(m,72,seen||sq?'':'sil')}<span>${sq?`<em class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</em>`:''}<b>${seen||sq?esc(m.name):'Not met yet'}</b><small>${seen?`Level ${m.cl} · ${r.kills} defeated`:`Lives around ${esc(D.TOWN[m.town].name)}`}${m.boss?' · Boss':''}</small><span class="guide-fill"><span class="bar"><i style="width:${r.rank/6*100}%"></i></span><small>${r.rank} of 6 entries</small></span><small class="guide-next">${sq&&!seen?'Open it to read what '+esc(sq.giver)+' told you':status}</small></span></button>`;};
  return `<section class="panel guide-head"><div class="phead"><div><span class="k">Field guide · ${esc(D.TOWN[town].name)}</span><h2>${met} of ${all.length} creatures met · ${done} complete</h2></div><button class="btn sm" data-do="beasttab" data-a="pets">Beast eggs</button></div>
   <p class="guide-how">Each creature has a page with six entries: <b>${R.map(x=>esc(x[1])).join(', ')}</b>. Defeating it fills them in, one at a time. Click a creature to read its page.</p>
-  <nav class="choice-buttons" aria-label="Regions">${D.TOWNS.map(t=>`<button class="choice-button ${t.id===town?'on':''}" data-do="guidetown" data-a="${t.id}">${esc(t.name)}</button>`).join('')}</nav><div class="choice-buttons">${[['all','All'],['unfinished','Not complete'],['complete','Complete']].map(([k,n])=>`<button class="btn sm ${filter===k?'primary':''}" data-do="guidefilter" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel"><div class="beasts guide-cards">${shown.map(card).join('')||'<p>No creatures match this filter yet.</p>'}</div></section>`;
+  <nav class="choice-buttons" aria-label="Regions">${D.TOWNS.map(t=>`<button class="choice-button ${t.id===town?'on':''}" data-do="guidetown" data-a="${t.id}">${esc(t.name)}</button>`).join('')}</nav><div class="choice-buttons">${[['all','All'],['unfinished','Not complete'],['complete','Complete']].map(([k,n])=>`<button class="btn sm ${filter===k?'on':''}" aria-pressed="${filter===k}" data-do="guidefilter" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel"><div class="beasts guide-cards">${shown.map(card).join('')||'<p>No creatures match this filter yet.</p>'}</div></section>`;
 };
 Object.assign(UI.DO,{guidetown:id=>{UI.tab.guideTown=id;UI.render(false);},guidefilter:id=>{UI.tab.guideFilter=id;UI.render(false);}});
 const combat=UI.V.combat;
@@ -35745,7 +35788,7 @@ if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div 
   UI.DO.uiscale = v => { DQ.S.settings.uiScale = +v; DQ.applyScale && DQ.applyScale(); UI.fitDock?.(); DQ.save && DQ.save(); UI.render(false); };
   const settings0 = UI.V.settings;
   if (settings0) UI.V.settings = () => { const cur = +(DQ.S.settings.uiScale || 1);
-    return settings0() + `<section class="panel ui-size"><div class="phead"><h2>Interface size</h2><small>Desktop · fits your screen automatically, then this</small></div><div class="btnrow wrap">${OPTS.map(([v, n]) => `<button class="btn ${Math.abs(cur - v) < .01 ? 'primary' : ''}" data-do="uiscale" data-a="${v}" aria-pressed="${Math.abs(cur - v) < .01}">${n}</button>`).join('')}</div></section>`; };
+    return settings0() + `<section class="panel ui-size"><div class="phead"><h2>Interface size</h2><small>Desktop · fits your screen automatically, then this</small></div><div class="btnrow wrap">${OPTS.map(([v, n]) => `<button class="btn ${Math.abs(cur - v) < .01 ? 'on' : ''}" data-do="uiscale" data-a="${v}" aria-pressed="${Math.abs(cur - v) < .01}">${n}</button>`).join('')}</div></section>`; };
 })();
 
 </script>
@@ -35987,8 +36030,14 @@ UI.DO.qclaim = (a, choice) => {
     UI.pageNotice = null;
     if (card) { const t = document.createElement('template'); t.innerHTML = html(); card.replaceWith(t.content.firstElementChild); }
     else UI.render(false);
+    /* the handed-in quest leaves the Current list now, and the tab counts follow (audit, 5 Dec 2026: Current kept
+       counting it until the next full redraw) */
     const row = document.querySelector('.qrow[data-a="' + a + '"]');
-    if (row) { row.classList.remove('ready'); row.classList.add('done'); const state = row.querySelector('.state'); if (state) { state.textContent = '✓ Completed'; state.className = 'state done'; } }
+    if (row && UI.questGroups && !UI.questGroups[tab]?.(q)) { const head = row.previousElementSibling?.matches?.('.journal-section') && !row.nextElementSibling?.matches?.('.qrow') ? row.previousElementSibling : null; row.remove(); head?.remove(); }
+    else if (row) { row.classList.remove('ready'); row.classList.add('done'); const state = row.querySelector('.state'); if (state) { state.textContent = '✓ Completed'; state.className = 'state done'; } }
+    for (const sec of document.querySelectorAll('.qlist .journal-section')) { let n = 0; for (let e = sec.nextElementSibling; e && e.matches('.qrow'); e = e.nextElementSibling) n++; const small = sec.querySelector('small'); if (small) small.textContent = n; }
+    if (UI.questGroups) for (const b of document.querySelectorAll('.journal-header .tab[data-a]')) { const g = UI.questGroups[b.dataset.a], c = b.querySelector('b'); if (g && c) c.textContent = D.QUESTS.filter(g).length; }
+    UI.upd && UI.upd();
     if (UI.renderPageNotice) UI.renderPageNotice(); animate();
   }
 };
@@ -38420,9 +38469,11 @@ UI.shopTabs=tab=>tabs0(tab)+`<nav class="shop-categories" aria-label="Shop categ
 UI.shopSkillExtraNav=()=>[];
 /* every skill, in the rail's order, whatever the shelf's switches say (owner, 4 Dec: "skill upgrades should show all skills
    in order they are on the left bar"); a skill not learned yet shows its lock and sells nothing */
-const railOrder=()=>{const ids=['melee','ranged','magic',...(UI.skillDockOrder?UI.skillDockOrder().map(s=>s.id).filter(id=>id!=='magic'):[]),'defence','health'];return id=>{const i=ids.indexOf(id);return i<0?999:i;};};
+const railOrder=()=>{const ids=['melee','ranged','magic',...(UI.skillDockOrder?UI.skillDockOrder().map(s=>s.id).filter(id=>id!=='magic'):[])];return id=>{const i=ids.indexOf(id);return i<0?999:i;};};
+/* Defence and Health are attributes trained by every fight (owner, 4 Dec): no rail row, so no shelf either */
+UI.shelfSkill=sk=>sk!=='defence'&&sk!=='hitpoints';
 const familyNav=()=>{
- const at=railOrder(),skills=[...families.map(f=>({...f, action:'toolfamily', ready:readyCount(f.ids)})),...UI.shopSkillExtraNav()].sort((a,b)=>at(a.sk)-at(b.sk));
+ const at=railOrder(),skills=[...families.map(f=>({...f, action:'toolfamily', ready:readyCount(f.ids)})),...UI.shopSkillExtraNav()].filter(f=>UI.shelfSkill(f.sk)).sort((a,b)=>at(a.sk)-at(b.sk));
  const ready=skills.filter(f=>f.ready).length;
  return `<div class="shop-skill-browser"><div class="shop-skill-heading"><b>${ready?`${ready} ${ready===1?'skill':'skills'} with upgrades ready`:'No skill upgrades ready'}</b></div><nav id="shop-skill-families" class="tool-families show-all" aria-label="Skill upgrades">${skills.map(f=>{
   const selected=f.key===(UI.skillCommissionSelected||UI.shopToolFamily),locked=!Q.skillUnlocked(f.sk);
@@ -38880,8 +38931,9 @@ Q.buySkillCommission=(sk,selected)=>{
  if(!Q.save()){Q.S=before;Q.xpAliases(Q.S);Q.fxDirty();return false;}Q.fxDirty();Q.emit('shop');return true;
 };
 const xp=Q.extraXp;Q.extraXp=sk=>(xp?xp(sk):1)*(1+.03*(S().skillUpgrades?.[sk]||0));
-UI.shopUpgradeExtraCount=()=>skills.filter(s=>Q.skillCommission(s.id).ready).length;
-const targets=Q.actionTargets;Q.actionTargets=page=>page==='shop'?[...targets(page),...skills.filter(s=>Q.skillCommission(s.id).ready).map(s=>({page:'shop',kind:'skillupgrade',family:s.id,id:s.id}))]:targets(page);
+const shelf=()=>skills.filter(s=>!UI.shelfSkill||UI.shelfSkill(s.id));
+UI.shopUpgradeExtraCount=()=>shelf().filter(s=>Q.skillCommission(s.id).ready).length;
+const targets=Q.actionTargets;Q.actionTargets=page=>page==='shop'?[...targets(page),...shelf().filter(s=>Q.skillCommission(s.id).ready).map(s=>({page:'shop',kind:'skillupgrade',family:s.id,id:s.id}))]:targets(page);
 UI.shopSkillExtraNav=()=>skills.map(s=>({key:s.id,sk:s.id,label:s.name,action:'skillcommission',ready:Number(Q.skillCommission(s.id).ready)}));
 const tabs=UI.shopTabs;UI.shopTabs=tab=>tabs(tab).replace('</div>',`<button class="btn ${tab==='recovery'?'on':''}" data-do="shoprecovery">${ico('bag')}Buy back</button></div>`);
 const family=UI.DO.toolfamily;UI.DO.toolfamily=id=>{UI.skillCommissionSelected=null;family(id);};
@@ -41748,9 +41800,15 @@ const windowHtml = () => {
   const controls = selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '';
   return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your combat level ${DQ.combatLvl()}</small>${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${controls}</div>`;
 };
-const foeHtml = () => {
-  const f = DQ.fight, act = fightAct(); if (!f || !act) return '';
-  const m = D.MON[f.id]; if (!m) return '';
+/* the creature the stage is showing: the engine rolls the next creature at once, but the stage (and its header) keep the
+   last one until its fall has played out (UI.updateEncounter waits for the hold), so the foe card and the rail's Now
+   card follow the stage rather than running ahead of it (audit, 5 Dec 2026) */
+UI.shownFoeId = () => { const a = fightAct(); if (!a) return null; if (UI.view !== 'combat') return a.id;
+  const on = document.querySelector('#view .encounter-arena #av-foe')?.dataset.a; return on && D.MON[on] ? on : a.id; };
+const foeHtml = id => {
+  const act = fightAct(); if (!act) return '';
+  const m = D.MON[id || (DQ.fight && DQ.fight.id)]; if (!m) return '';
+  const f = DQ.fight && DQ.fight.id === m.id ? DQ.fight : null;
   /* damage types say what deals them (hover) and which one is yours, so "Weak to Slash" leads somewhere */
   const mine = DQ.myDtype ? DQ.myDtype() : null;
   const w = DQ.weakOf ? DQ.weakOf(m, f) : { weak: [], resist: [] }, dt = k => D.DTYPES[k] ? `<span class="cw-dt ${k === mine ? 'mine' : ''}" style="--c:${D.DTYPES[k].col}" data-tip="text:${esc(DQ.dtypeSources(k))}">${k === mine ? '✓ ' : ''}${esc(D.DTYPES[k].name)}</span>` : '';
@@ -41768,8 +41826,11 @@ const foeHtml = () => {
     <div class="cw-chips">${chips.join('')}</div>
     ${drops.length ? `<div class="cw-drops"><span class="k">Drops</span><div>${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown" data-tip="text:${unknown} not found yet">?<b>${unknown}</b></span>` : ''}</div></div>` : ''}${tracking}</section>`;
 };
-UI.B.cwfoehp = e => { const f = DQ.fight, m = f && D.MON[f.id]; e.style.width = m ? Math.max(0, Math.round(f.hp / m.hp * 100)) + '%' : '0%'; };
-UI.B.cwfoehptxt = e => { const f = DQ.fight, m = f && D.MON[f.id]; UI.set(e, m ? `${Math.max(0, Math.ceil(f.hp))} / ${m.hp}` : ''); };
+/* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
+const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];
+  return m ? { m, hp: f && f.id === m.id ? Math.max(0, f.hp) : 0 } : null; };
+UI.B.cwfoehp = e => { const c = cardHp(e); e.style.width = c ? Math.round(c.hp / c.m.hp * 100) + '%' : '0%'; };
+UI.B.cwfoehptxt = e => { const c = cardHp(e); UI.set(e, c ? `${Math.ceil(c.hp)} / ${c.m.hp}` : ''); };
 UI.DO.cwtab = t => { UI.cwTab = t === 'hunt' ? 'hunt' : 'areas'; document.querySelector('#view .cw-window')?.remove(); UI.render(false); };
 UI.DO.huntground = () => { UI.cwTab = 'hunt'; document.querySelector('#view .cw-window')?.remove(); if (UI.view === 'combat') UI.render(false); else DQ.go('combat'); };
 UI.DO.cwchoose = (area, id) => {
@@ -41812,7 +41873,7 @@ const shape = () => {
   if (act) {
     if (where) where.remove();
     if (label) label.textContent = 'Your foe';
-    const old = x.querySelector('.cw-foe'), html = foeHtml(), sig = act.id + ':' + !!act.track;
+    const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = shown + ':' + !!act.track;
     if (!old || old.dataset.sig !== sig || !body.contains(old)) { if (old) old.remove(); if (html && body) { body.insertAdjacentHTML('afterbegin', html); const n = body.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
     if (route && route.m.id !== act.id && route.m.town === S().town) {
@@ -41866,8 +41927,13 @@ const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'combat') shape(); } catch (e) { console.error(e); } return r; };
 /* in-place combat refreshes (UI.updateEncounter, player_feedback.js) redraw the column and header from the plain combat
    page, so reshape after them too; wrapped once everything has loaded */
-const wrapUpdate = () => { const u0 = UI.updateEncounter; if (!u0 || u0._cw) return; UI.updateEncounter = (...a) => { const r = u0(...a); try { if (UI.view === 'combat') shape(); } catch (e) {} return r; }; UI.updateEncounter._cw = true; };
+const wrapUpdate = () => { const u0 = UI.updateEncounter; if (!u0 || u0._cw) return; UI.updateEncounter = (...a) => { const r = u0(...a); try { if (UI.view === 'combat') { shape(); if (fightAct() && UI.hudFoe !== UI.shownFoeId()) UI.renderHud(); } } catch (e) {} return r; }; UI.updateEncounter._cw = true; };
 setTimeout(wrapUpdate, 0);
+/* the stage's health bar too: while it still shows a beaten creature it reads 0 rather than the next one's health */
+setTimeout(() => { for (const key of ['fhp', 'fhptxt']) { const bind = UI.B[key]; if (!bind || bind._cw) continue;
+  UI.B[key] = (e, ...a) => { const f = DQ.fight, id = f && UI.shownFoeId(), m = id && id !== f.id && D.MON[id];
+    if (!m) return bind(e, ...a); if (key === 'fhp') e.style.width = '0%'; else UI.set(e, `0 / ${m.hp}`); };
+  UI.B[key]._cw = true; } }, 0);
 DQ.on('act', () => { if (UI.view === 'combat') setTimeout(() => { try { shape(); } catch (e) {} }, 0); });
 DQ.on('encounter', () => { if (UI.view === 'combat') setTimeout(() => { try { shape(); } catch (e) {} }, 0); });
 })();

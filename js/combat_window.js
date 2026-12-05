@@ -65,9 +65,15 @@ const windowHtml = () => {
   const controls = selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '';
   return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head"><small>${esc(D.TOWN[town].name)} · your combat level ${DQ.combatLvl()}</small>${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${controls}</div>`;
 };
-const foeHtml = () => {
-  const f = DQ.fight, act = fightAct(); if (!f || !act) return '';
-  const m = D.MON[f.id]; if (!m) return '';
+/* the creature the stage is showing: the engine rolls the next creature at once, but the stage (and its header) keep the
+   last one until its fall has played out (UI.updateEncounter waits for the hold), so the foe card and the rail's Now
+   card follow the stage rather than running ahead of it (audit, 5 Dec 2026) */
+UI.shownFoeId = () => { const a = fightAct(); if (!a) return null; if (UI.view !== 'combat') return a.id;
+  const on = document.querySelector('#view .encounter-arena #av-foe')?.dataset.a; return on && D.MON[on] ? on : a.id; };
+const foeHtml = id => {
+  const act = fightAct(); if (!act) return '';
+  const m = D.MON[id || (DQ.fight && DQ.fight.id)]; if (!m) return '';
+  const f = DQ.fight && DQ.fight.id === m.id ? DQ.fight : null;
   /* damage types say what deals them (hover) and which one is yours, so "Weak to Slash" leads somewhere */
   const mine = DQ.myDtype ? DQ.myDtype() : null;
   const w = DQ.weakOf ? DQ.weakOf(m, f) : { weak: [], resist: [] }, dt = k => D.DTYPES[k] ? `<span class="cw-dt ${k === mine ? 'mine' : ''}" style="--c:${D.DTYPES[k].col}" data-tip="text:${esc(DQ.dtypeSources(k))}">${k === mine ? '✓ ' : ''}${esc(D.DTYPES[k].name)}</span>` : '';
@@ -85,8 +91,11 @@ const foeHtml = () => {
     <div class="cw-chips">${chips.join('')}</div>
     ${drops.length ? `<div class="cw-drops"><span class="k">Drops</span><div>${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown" data-tip="text:${unknown} not found yet">?<b>${unknown}</b></span>` : ''}</div></div>` : ''}${tracking}</section>`;
 };
-UI.B.cwfoehp = e => { const f = DQ.fight, m = f && D.MON[f.id]; e.style.width = m ? Math.max(0, Math.round(f.hp / m.hp * 100)) + '%' : '0%'; };
-UI.B.cwfoehptxt = e => { const f = DQ.fight, m = f && D.MON[f.id]; UI.set(e, m ? `${Math.max(0, Math.ceil(f.hp))} / ${m.hp}` : ''); };
+/* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
+const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];
+  return m ? { m, hp: f && f.id === m.id ? Math.max(0, f.hp) : 0 } : null; };
+UI.B.cwfoehp = e => { const c = cardHp(e); e.style.width = c ? Math.round(c.hp / c.m.hp * 100) + '%' : '0%'; };
+UI.B.cwfoehptxt = e => { const c = cardHp(e); UI.set(e, c ? `${Math.ceil(c.hp)} / ${c.m.hp}` : ''); };
 UI.DO.cwtab = t => { UI.cwTab = t === 'hunt' ? 'hunt' : 'areas'; document.querySelector('#view .cw-window')?.remove(); UI.render(false); };
 UI.DO.huntground = () => { UI.cwTab = 'hunt'; document.querySelector('#view .cw-window')?.remove(); if (UI.view === 'combat') UI.render(false); else DQ.go('combat'); };
 UI.DO.cwchoose = (area, id) => {
@@ -129,7 +138,7 @@ const shape = () => {
   if (act) {
     if (where) where.remove();
     if (label) label.textContent = 'Your foe';
-    const old = x.querySelector('.cw-foe'), html = foeHtml(), sig = act.id + ':' + !!act.track;
+    const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = shown + ':' + !!act.track;
     if (!old || old.dataset.sig !== sig || !body.contains(old)) { if (old) old.remove(); if (html && body) { body.insertAdjacentHTML('afterbegin', html); const n = body.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
     if (route && route.m.id !== act.id && route.m.town === S().town) {
@@ -183,8 +192,13 @@ const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'combat') shape(); } catch (e) { console.error(e); } return r; };
 /* in-place combat refreshes (UI.updateEncounter, player_feedback.js) redraw the column and header from the plain combat
    page, so reshape after them too; wrapped once everything has loaded */
-const wrapUpdate = () => { const u0 = UI.updateEncounter; if (!u0 || u0._cw) return; UI.updateEncounter = (...a) => { const r = u0(...a); try { if (UI.view === 'combat') shape(); } catch (e) {} return r; }; UI.updateEncounter._cw = true; };
+const wrapUpdate = () => { const u0 = UI.updateEncounter; if (!u0 || u0._cw) return; UI.updateEncounter = (...a) => { const r = u0(...a); try { if (UI.view === 'combat') { shape(); if (fightAct() && UI.hudFoe !== UI.shownFoeId()) UI.renderHud(); } } catch (e) {} return r; }; UI.updateEncounter._cw = true; };
 setTimeout(wrapUpdate, 0);
+/* the stage's health bar too: while it still shows a beaten creature it reads 0 rather than the next one's health */
+setTimeout(() => { for (const key of ['fhp', 'fhptxt']) { const bind = UI.B[key]; if (!bind || bind._cw) continue;
+  UI.B[key] = (e, ...a) => { const f = DQ.fight, id = f && UI.shownFoeId(), m = id && id !== f.id && D.MON[id];
+    if (!m) return bind(e, ...a); if (key === 'fhp') e.style.width = '0%'; else UI.set(e, `0 / ${m.hp}`); };
+  UI.B[key]._cw = true; } }, 0);
 DQ.on('act', () => { if (UI.view === 'combat') setTimeout(() => { try { shape(); } catch (e) {} }, 0); });
 DQ.on('encounter', () => { if (UI.view === 'combat') setTimeout(() => { try { shape(); } catch (e) {} }, 0); });
 })();

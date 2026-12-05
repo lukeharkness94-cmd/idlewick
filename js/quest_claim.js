@@ -22,8 +22,14 @@ UI.DO.qclaim = (a, choice) => {
     UI.pageNotice = null;
     if (card) { const t = document.createElement('template'); t.innerHTML = html(); card.replaceWith(t.content.firstElementChild); }
     else UI.render(false);
+    /* the handed-in quest leaves the Current list now, and the tab counts follow (audit, 5 Dec 2026: Current kept
+       counting it until the next full redraw) */
     const row = document.querySelector('.qrow[data-a="' + a + '"]');
-    if (row) { row.classList.remove('ready'); row.classList.add('done'); const state = row.querySelector('.state'); if (state) { state.textContent = '✓ Completed'; state.className = 'state done'; } }
+    if (row && UI.questGroups && !UI.questGroups[tab]?.(q)) { const head = row.previousElementSibling?.matches?.('.journal-section') && !row.nextElementSibling?.matches?.('.qrow') ? row.previousElementSibling : null; row.remove(); head?.remove(); }
+    else if (row) { row.classList.remove('ready'); row.classList.add('done'); const state = row.querySelector('.state'); if (state) { state.textContent = '✓ Completed'; state.className = 'state done'; } }
+    for (const sec of document.querySelectorAll('.qlist .journal-section')) { let n = 0; for (let e = sec.nextElementSibling; e && e.matches('.qrow'); e = e.nextElementSibling) n++; const small = sec.querySelector('small'); if (small) small.textContent = n; }
+    if (UI.questGroups) for (const b of document.querySelectorAll('.journal-header .tab[data-a]')) { const g = UI.questGroups[b.dataset.a], c = b.querySelector('b'); if (g && c) c.textContent = D.QUESTS.filter(g).length; }
+    UI.upd && UI.upd();
     if (UI.renderPageNotice) UI.renderPageNotice(); animate();
   }
 };

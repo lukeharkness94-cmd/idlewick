@@ -2293,7 +2293,6 @@ html.calm .lw-dd-list{animation:none}
   .cw-window:not(.cw-window-hunt) .cw-areas{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-content:start}
   .cw-window:not(.cw-window-hunt) .cw-mons{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:4px}
   .cw-window:not(.cw-window-hunt) .cw-mon{gap:3px;padding:3px 0}
-  html[data-theme=dark] #view .cw-mon-art .sil{filter:brightness(0) opacity(.6)!important}
   #view .combat-x.cw-idle .cx-go[data-do=huntarea]{display:none}
   #view .combat-x.cw-fighting .cx-go[data-do=stop]{min-width:104px}
   html.lw-1600 #view .combat-x.cw-fighting .cx-head{
@@ -2358,7 +2357,8 @@ html.calm .lw-dd-list{animation:none}
   .wb-digest .wb-restoration { margin-block: 0; }
 }
 
-.shipyard { inline-size: fit-content; max-inline-size: 100%; }
+/* a size container has no content width of its own, so fit-content collapsed it to a sliver: give it a real width */
+.shipyard { inline-size: min(100%, 64rem); }
 .yard-details { display: grid; grid-template-columns: minmax(8rem, auto) minmax(20rem, 34rem); align-items: center; gap: 1rem; margin-block-start: .8rem; }
 .shipyard { container-type: inline-size; }
 @container (max-width: 31rem) {
@@ -2538,3 +2538,25 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* market day on Home: a tag on the town picture beside its name (js/market_day.js) */
 .home-scene>.market-tag{position:absolute;right:12px;bottom:12px;min-height:32px}
 .home-scene>.market-tag.else{background:var(--act-fill,#eadcb8);color:var(--ctl-ink,#2a1c0e);box-shadow:0 0 0 2px var(--ink-line,#2a1c0e)}
+
+/* This fight's foe card fits its row (audit, 5 Dec 2026: the chips and drops were cut off at 1920 x 1080 and
+   1366 x 768): who it is on the left, how it fights and what it drops beside it. On narrower or short windows the
+   next boss leaves the row while a fight runs (it is back as soon as the fight ends). */
+@media (min-width:861px){
+#view .cw-fighting .cw-next-body>.cw-foe{display:grid!important;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto 1fr;column-gap:12px;row-gap:6px;align-content:start}
+#view .cw-fighting .cw-next-body>.cw-foe>.cw-foe-h{grid-column:1!important;grid-row:1/4!important;align-self:start}
+#view .cw-fighting .cw-next-body>.cw-foe>.cw-chips{grid-column:2!important;grid-row:1!important;gap:4px}
+#view .cw-fighting .cw-next-body>.cw-foe>.cw-drops{grid-column:2!important;grid-row:2!important;gap:8px}
+#view .cw-fighting .cw-next-body>.cw-foe>.cw-trackline{grid-column:2!important;grid-row:3!important}
+#view .cw-fighting .cw-foe .cw-chip{padding:1px 8px;line-height:1.35}
+html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.boss-foot{display:none!important}
+#view .combat-x.cw-fighting .combat-hud>.cw-next{padding:8px 12px!important;gap:4px!important}
+#view .combat-x.cw-fighting .combat-hud>.cw-next .kit-head{min-height:24px}
+}
+#view .cw-fighting .cw-foe .cw-chip .ic{width:16px!important;height:16px!important}
+/* the foe card sits on parchment: its chips are a faint ink tint with dark ink labels, unknown drops a tan slot cell
+   with dark ink (the oak-toned fills left the labels at 2.2:1 and the "?" at 1.1:1) */
+#view .cw-foe .cw-chip:not(.good,.bad){background:rgba(106,84,64,.14)!important;border-color:var(--line2)}
+#view .cw-foe .cw-chip-k{color:var(--ctl-mute,#5a4630)}
+#view .cw-foe .cw-drop{background:var(--slot,#aa8559)}
+#view .cw-foe .cw-drop.unknown,#view .cw-foe .cw-drop.unknown b{color:var(--slot-ink,#21160b)}

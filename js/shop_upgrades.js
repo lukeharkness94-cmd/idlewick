@@ -41,9 +41,11 @@ UI.shopTabs=tab=>tabs0(tab)+`<nav class="shop-categories" aria-label="Shop categ
 UI.shopSkillExtraNav=()=>[];
 /* every skill, in the rail's order, whatever the shelf's switches say (owner, 4 Dec: "skill upgrades should show all skills
    in order they are on the left bar"); a skill not learned yet shows its lock and sells nothing */
-const railOrder=()=>{const ids=['melee','ranged','magic',...(UI.skillDockOrder?UI.skillDockOrder().map(s=>s.id).filter(id=>id!=='magic'):[]),'defence','health'];return id=>{const i=ids.indexOf(id);return i<0?999:i;};};
+const railOrder=()=>{const ids=['melee','ranged','magic',...(UI.skillDockOrder?UI.skillDockOrder().map(s=>s.id).filter(id=>id!=='magic'):[])];return id=>{const i=ids.indexOf(id);return i<0?999:i;};};
+/* Defence and Health are attributes trained by every fight (owner, 4 Dec): no rail row, so no shelf either */
+UI.shelfSkill=sk=>sk!=='defence'&&sk!=='hitpoints';
 const familyNav=()=>{
- const at=railOrder(),skills=[...families.map(f=>({...f, action:'toolfamily', ready:readyCount(f.ids)})),...UI.shopSkillExtraNav()].sort((a,b)=>at(a.sk)-at(b.sk));
+ const at=railOrder(),skills=[...families.map(f=>({...f, action:'toolfamily', ready:readyCount(f.ids)})),...UI.shopSkillExtraNav()].filter(f=>UI.shelfSkill(f.sk)).sort((a,b)=>at(a.sk)-at(b.sk));
  const ready=skills.filter(f=>f.ready).length;
  return `<div class="shop-skill-browser"><div class="shop-skill-heading"><b>${ready?`${ready} ${ready===1?'skill':'skills'} with upgrades ready`:'No skill upgrades ready'}</b></div><nav id="shop-skill-families" class="tool-families show-all" aria-label="Skill upgrades">${skills.map(f=>{
   const selected=f.key===(UI.skillCommissionSelected||UI.shopToolFamily),locked=!Q.skillUnlocked(f.sk);

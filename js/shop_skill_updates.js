@@ -45,8 +45,9 @@ Q.buySkillCommission=(sk,selected)=>{
  if(!Q.save()){Q.S=before;Q.xpAliases(Q.S);Q.fxDirty();return false;}Q.fxDirty();Q.emit('shop');return true;
 };
 const xp=Q.extraXp;Q.extraXp=sk=>(xp?xp(sk):1)*(1+.03*(S().skillUpgrades?.[sk]||0));
-UI.shopUpgradeExtraCount=()=>skills.filter(s=>Q.skillCommission(s.id).ready).length;
-const targets=Q.actionTargets;Q.actionTargets=page=>page==='shop'?[...targets(page),...skills.filter(s=>Q.skillCommission(s.id).ready).map(s=>({page:'shop',kind:'skillupgrade',family:s.id,id:s.id}))]:targets(page);
+const shelf=()=>skills.filter(s=>!UI.shelfSkill||UI.shelfSkill(s.id));
+UI.shopUpgradeExtraCount=()=>shelf().filter(s=>Q.skillCommission(s.id).ready).length;
+const targets=Q.actionTargets;Q.actionTargets=page=>page==='shop'?[...targets(page),...shelf().filter(s=>Q.skillCommission(s.id).ready).map(s=>({page:'shop',kind:'skillupgrade',family:s.id,id:s.id}))]:targets(page);
 UI.shopSkillExtraNav=()=>skills.map(s=>({key:s.id,sk:s.id,label:s.name,action:'skillcommission',ready:Number(Q.skillCommission(s.id).ready)}));
 const tabs=UI.shopTabs;UI.shopTabs=tab=>tabs(tab).replace('</div>',`<button class="btn ${tab==='recovery'?'on':''}" data-do="shoprecovery">${ico('bag')}Buy back</button></div>`);
 const family=UI.DO.toolfamily;UI.DO.toolfamily=id=>{UI.skillCommissionSelected=null;family(id);};
