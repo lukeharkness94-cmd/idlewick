@@ -86,18 +86,21 @@ dated line to the history file.
   The work scenes keep the 24 × 32 hero: at 3x it already shares the workplace's pixel size (the finer hero would need
   1.5x there). No image files, AI-generated, traced or
   recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is the living reference.
-- **Draw gameplay subjects on a 64 × 64 source** (owner, 1 Dec). Keep their proportions and display sizes, with
-  transparent canvas space as needed. Reuse the same subject art wherever the view is the same, including Fishing
-  and the Field Guide. Interface icons and full scene backgrounds have their own formats. Convert the remaining
-  legacy subjects as their drawings are revised. See `docs/pixel-art-style.md`.
+- **Every sprite is drawn on a 64 × 64 source** (owner, 1 Dec; 5 Dec: "Do a redraw so EVERYTHING is 64x64"): items
+  (`A.ITEM_BIG`, js/pixel_items_big*.js) and gathering subjects (`A.NODE_BIG`: trees, ore rocks, thieving marks,
+  Athleticism's stations) each have a 64 × 64 drawing in the bosses' style, with real added detail, not a small sprite
+  scaled up. **Every card picture is shown at exactly 64 px** (1×), so every card on every page has one pixel size and
+  one picture size; a subject's real size is drawn inside its canvas (a minnow small, an oak filling it), never by
+  enlarging the picture. Small slots (backpack, bank, chips) keep the 16 × 16 sprite. Reuse the same subject art
+  wherever the view is the same, including Fishing and the Field Guide. Interface icons and full scene backgrounds have
+  their own formats. See `docs/pixel-art-style.md`.
 - **Chunky pixels at whole-number scales.** `SMOOTH = false` (pixelart.js) and `HIRES_ON = false` (hires.js) stay off.
   Show every sprite and scene at a whole-number multiple of the size it was drawn; crop rather than shrink or stretch.
   The one exception is the Village page's town scene, which fits its panel (about 1.5–1.9×) so every building stays
   clickable. Layout uses logical sizes (`logicalOf`). Sprite frames may step; motion stays continuous.
 - **Every item and resource looks different**: no shared tool sprites, fish recolours, identical tree silhouettes or
   metal art on leather gear. `node tests/art-pixel.cjs` enforces it.
-- **Sizes follow real things.** Gathering cards (`js/card_scale.js`, 96px art box): trees 2×, shrubs (hazel, elder) 1×,
-  flax a low clump; fish 2×/3×/4× by length; ore and thieving marks 2×. Beside the hero everything is its real size
+- **Sizes follow real things.** Cards show every picture at 64 px (above). Beside the hero everything is its real size
   (owner, 28 Nov: "presume the main character is around 6 ft tall ... some of the small creatures should be barely up
   to his knee ... consider scale in all of the skills to bring in realism"; `js/real_size.js` `DQ.realSize` and
   `DQ.realScale`, `js/real_scale.js`, docs/real-scale.md): the hero is 1.83 m at the scene's hero scale and each beast,
