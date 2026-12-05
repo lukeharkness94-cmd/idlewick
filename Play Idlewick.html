@@ -11827,7 +11827,8 @@ const ramp = (base, o = {}) => { const dark = lum(base) < 64;
 const STEP = ['out', 'lo', 'base', 'hi', 'gl'];
 /* the light on a sphere at normalised offset (nx, ny) from its centre: 1 shadow .. 4 highlight */
 const LIGHT = [-.55, -.7];
-const sphere = (nx, ny) => { const d = nx * nx + ny * ny, nz = Math.sqrt(Math.max(0, 1 - d)), dot = -(nx * LIGHT[0] + ny * LIGHT[1]) * .8 + nz * .45; return dot > .8 ? 4 : dot > .42 ? 3 : dot > .02 ? 2 : 1; };
+/* light comes from the top left (LIGHT points towards it): a normal facing it is brightest (fixed 5 Dec 2026; it was lit from the bottom right) */
+const sphere = (nx, ny) => { const d = nx * nx + ny * ny, nz = Math.sqrt(Math.max(0, 1 - d)), dot = (nx * LIGHT[0] + ny * LIGHT[1]) * .8 + nz * .45; return dot > .8 ? 4 : dot > .42 ? 3 : dot > .02 ? 2 : 1; };
 
 /* ---------- a sprite canvas with regions, automatic lighting and selective outlines ---------- */
 /* drawn at k times the detail: inside atScale(k, fn) every Spr(w, h) is a (w*k) x (h*k) canvas that takes the same
