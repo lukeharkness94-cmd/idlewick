@@ -812,5 +812,8 @@ D.LOOKS = {
   skin: ['#f2c9a0', '#d9a074', '#a96f48', '#6e4630'],
   hair: ['#3a2a1e', '#8a5a2b', '#d6b062', '#c24a2a', '#cfd3d8'],
   tunic: ['#3f7fbf', '#b8503f', '#4a9a6a', '#8a5fbf', '#c9a04a', '#4a5a66'],
+  /* owner, 6 Dec 2026: hair styles and three figures, drawn by js/pixel_hero_fine.js */
+  style: ['short', 'tousled', 'long', 'ponytail', 'bun', 'curly'],
+  gender: ['m', 'f', 'n'],
 };
 })();

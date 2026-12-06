@@ -20,6 +20,10 @@ const { ramp, mix, R, SKIN, HAIR, INK, sphere } = A;
 const spec = v => !v ? null : typeof v === 'string' ? { type: null, col: (R[v] || R.bronze).base } : v;
 const metal = c => ramp(c, { gl: .72 }), soft = c => ramp(c);
 const blush = sk => mix(sk.base, '#e0606a', .4), freck = sk => mix(sk.base, '#8a4a2a', .45);
+/* soft sphere light (owner, 5 Dec 2026, direction A; docs/creature-polish.md): the light from the top left, a small
+   highlight, a one-pixel checker where two light steps meet, never hard bands across a big form. (X, Y) are fine pixels. */
+const softLv = (nx, ny, X, Y) => { const d = nx * nx + ny * ny, nz = Math.sqrt(Math.max(0, 1 - d)), v = (nx * -.55 + ny * -.7) * .8 + nz * .45, c = (X + Y) & 1;
+  return v > .9 ? 4 : v > .56 ? 3 : v > .48 ? (c ? 3 : 2) : v > .06 ? 2 : v > -.04 ? (c ? 2 : 1) : 1; };
 const W = 72, H = 96, KF = 3; /* art pixels; KF art px per logical px */
 const STRING = '#efe4c8', SHUT = '#5a2a2a', THROAT = '#3a1a24';
 
@@ -43,15 +47,22 @@ const painter = () => {
     ell(cx, cy, rx, ry, r, o = {}) { const lit = !o.flat && Math.min(rx, ry) >= 2;
       for (let Y = Math.floor((cy - ry) * m); Y <= Math.ceil((cy + ry) * m); Y++) for (let X = Math.floor((cx - rx) * m); X <= Math.ceil((cx + rx) * m); X++) {
         const nx = ((X + .5) / m - cx) / rx, ny = ((Y + .5) / m - cy) / ry; if (nx * nx + ny * ny > 1 || (o.clip && !o.clip(Math.floor(X / m), Math.floor(Y / m)))) continue;
-        if (lit) s.tone(X, Y, r, sphere(nx, ny)); else s.dot(X, Y, r); }
+        if (o.vol) { const [vx, vy, vr, vq] = o.vol; s.tone(X, Y, r, softLv(((X + .5) / m - vx) / vr, ((Y + .5) / m - vy) / vq, X, Y)); }
+        else if (lit) s.tone(X, Y, r, Math.max(o.min || 0, softLv(nx, ny, X, Y))); else s.dot(X, Y, r); }
       return P; },
     poly(pts, r) { s.poly(m > 1 ? pts.map(([x, y]) => [x * m, y * m]) : pts, r); return P; },
     /* a round-ended stroke w art px wide: limbs, hafts, locks of hair */
     cap(x0, y0, x1, y1, w, r, lv) { const rr = w / 2, dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1e-9;
       for (let Y = Math.floor((Math.min(y0, y1) - rr) * m); Y <= Math.ceil((Math.max(y0, y1) + rr) * m); Y++) for (let X = Math.floor((Math.min(x0, x1) - rr) * m); X <= Math.ceil((Math.max(x0, x1) + rr) * m); X++) {
         const px = (X + .5) / m, py = (Y + .5) / m, t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / L2)), ex = px - x0 - t * dx, ey = py - y0 - t * dy;
-        if (ex * ex + ey * ey <= rr * rr) lv != null ? s.tone(X, Y, r, lv) : s.dot(X, Y, r); }
+        if (ex * ex + ey * ey > rr * rr) continue;
+        if (lv && lv.vol) { const [vx, vy, vr, vq] = lv.vol; s.tone(X, Y, r, softLv((px - vx) / vr, (py - vy) / vq, X, Y)); } else lv != null ? s.tone(X, Y, r, lv) : s.dot(X, Y, r); }
       return P; },
+    /* a lock of hair: a stroke that tapers to a point, lit with the whole head of hair (vol) */
+    lock(x0, y0, x1, y1, w, r, vol) { const at = t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t], L = { vol };
+      P.cap(x0, y0, ...at(.55), w, r, L); P.cap(...at(.5), ...at(.8), w * .7, r, L); P.cap(...at(.78), x1, y1, w * .38, r, L); return P; },
+    /* a fixed-colour checker over an area (soft shadows cast on skin or cloth): keeps the material, one step down */
+    shade(x, y, w, h, r, lv, dense) { for (let Yy = Math.floor(y * m); Yy < Math.ceil((y + h) * m); Yy++) for (let Xx = Math.floor(x * m); Xx < Math.ceil((x + w) * m); Xx++) if (dense || ((Xx + Yy) & 1)) { const q = s.at ? s.at(Xx, Yy) : null; if (q && q.r === r) s.tone(Xx, Yy, r, lv); } return P; },
     /* a one-pixel line in a fixed colour (strings, seams, trims) or in a material at a light step */
     line(x0, y0, x1, y1, c) { if (m === 1) s.line(Math.floor(x0), Math.floor(y0), Math.floor(x1), Math.floor(y1), null, c); else walk(x0, y0, x1, y1, (X, Y) => s.fix(X, Y, c)); return P; },
     tline(x0, y0, x1, y1, r, lv) { if (m > 1) { walk(x0, y0, x1, y1, (X, Y) => s.tone(X, Y, r, lv)); return P; } const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) s.tone(Math.floor(x0 + (x1 - x0) * i / n), Math.floor(y0 + (y1 - y0) * i / n), r, lv); return P; },
@@ -93,10 +104,97 @@ const frontWeapon = (P, wpn, hx, hy) => {
     P.ell(hx + 8, hy - 45, 6, 6, ramp(wpn.orb || '#8fc0ff', { gl: .85 })); P.fix(hx + 5, hy - 48, '#ffffff'); P.fix(hx + 6, hy - 48, '#ffffff'); P.fix(hx + 5, hy - 47, '#ffffff'); }
 };
 
+/* ---------- hair styles and figures (owner, 6 Dec 2026: "We should be able to choose different hair styles ... pick
+   between three genders, male, female and a more neutral one") ----------
+   Each style is drawn for both views, lit as one volume (HV) with grooves between the locks and a few lit strands:
+   tousled (the old mop), short (a neat crop swept aside, the ears clear), long (to the shoulders, parted), ponytail
+   (pulled back, the tail behind), bun (pulled up into a bun) and curly. The figure, 'm', 'f' or 'n', changes the face
+   and the build a little: brows, lashes and lips, the jaw, the shoulders; the joints the work rig and the stage use
+   never move. */
+const HAIR_STYLES = ['short', 'tousled', 'long', 'ponytail', 'bun', 'curly'];
+const FIGURES = ['m', 'f', 'n'];
+const grooves = (P, hr, list, lv = 1) => { for (const [x0, y0, x1, y1] of list) P.tline(x0, y0, x1, y1, hr, lv); };
+const curls = (P, hr, HV, list) => { for (const [x, y, r] of list) { P.ell(x, y, r, r, hr, { vol: HV }); P.pts([[Math.round(x + r * .2), Math.round(y)], [Math.round(x + r * .2), Math.round(y + r * .5)]], hr.lo); } };
+/* behind the head and body (drawn first): the long hair's fall, the ponytail */
+const hairBehindFront = (P, st, hr) => { const HV = [36, 24, 26, 30];
+  if (st === 'long') { P.ell(36, 30, 23, 20, hr, { vol: HV }); P.rect(13, 30, 46, 22, hr); P.ell(36, 52, 23, 4, hr, { vol: HV }); }
+  if (st === 'ponytail') { P.lock(54, 12, 64.5, 46, 10, hr, [58, 24, 10, 24]); P.tline(58, 20, 62, 40, hr, 1); P.tline(56, 16, 59, 24, hr, 4); } };
+const hairFront = (P, st, hr, sk) => { const HV = [36, 20, 24, 19];
+  if (st === 'tousled') {
+    P.shade(19, 23, 34, 4, sk, 1);
+    P.ell(36, 18, 21.5, 11.5, hr, { vol: HV });
+    for (const [x, y, rx, ry] of [[20, 11.5, 5.5, 4.5], [27.5, 7.5, 6, 4.5], [36.5, 6, 6.5, 4.5], [45.5, 7.5, 6, 4.5], [52, 12, 5, 4.5]]) P.ell(x, y, rx, ry, hr, { vol: HV });
+    P.lock(38, 5, 41.5, 1.5, 3.6, hr, HV);
+    P.lock(17.5, 13, 13.5, 38, 8.5, hr, HV); P.lock(54.5, 13, 58.5, 35, 7.5, hr, HV);
+    for (const [x0, y0, x1, y1, w] of [[19.5, 14, 18, 27, 6.5], [24, 14, 23, 26, 7], [29, 14, 30, 25.5, 7], [34, 14, 36.5, 25, 7], [39.5, 14, 42.5, 24.5, 6.5], [45, 14, 48, 24, 6], [50, 15, 52.5, 25.5, 5.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+    grooves(P, hr, [[21.5, 16, 20.5, 24], [26.5, 16, 26.5, 23], [31.5, 16, 33, 22.5], [37, 16, 39.5, 22], [42.5, 16, 45, 21.5], [47.5, 16, 50, 22], [15.5, 18, 14.5, 31], [56.5, 18, 57.5, 29]]);
+    grooves(P, hr, [[22, 9, 27, 6], [30, 5, 35, 3.5], [23, 13, 25, 11], [17, 17, 16, 22], [40, 4, 44, 5]], 4); return; }
+  if (st === 'curly') {
+    P.shade(19, 21, 34, 4, sk, 1);
+    P.ell(36, 17, 21.5, 12, hr, { vol: HV });
+    curls(P, hr, HV, [[17, 26, 4.2], [15.5, 19, 4.6], [19, 12, 4.8], [25.5, 7.5, 5], [33, 5, 5.2], [41, 5.5, 5.2], [48, 8.5, 5], [53, 13.5, 4.8], [56.5, 20, 4.6], [55.5, 27, 4.2],
+      [21.5, 19.5, 4], [27.5, 18.5, 4.2], [33.5, 19, 4.2], [39.5, 18.5, 4.2], [45.5, 19, 4], [50.5, 20, 3.8], [29, 12, 4.2], [38, 11.5, 4.4], [46, 13, 4]]);
+    grooves(P, hr, [[24, 8, 29, 5], [33, 3, 37, 2.5], [16, 15, 18, 11]], 4); return; }
+  /* the swept, long, pulled-back and bun styles share a dome */
+  P.ell(36, 18.5, 21, 11, hr, { vol: HV }); P.ell(36, 12, 17.5, 9.5, hr, { vol: HV });
+  if (st === 'short') { P.shade(20, 20, 32, 3, sk, 1);
+    for (const [x, y, rx, ry] of [[22, 10, 5, 4], [29, 6.5, 5.5, 4], [37, 5, 6, 4], [45, 6.5, 5.5, 4], [51, 10.5, 4.5, 4]]) P.ell(x, y, rx, ry, hr, { vol: HV });
+    P.cap(18, 15, 16.5, 27, 5.5, hr, { vol: HV }); P.cap(54, 15, 55.5, 26, 5.5, hr, { vol: HV });
+    for (const [x0, y0, x1, y1, w] of [[21, 12, 22, 21, 7], [27, 11, 31.5, 21.5, 8.5], [34, 11, 41, 20.5, 8.5], [41, 12, 48.5, 19.5, 7.5], [47.5, 13, 52.5, 19, 5.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+    grooves(P, hr, [[26, 7, 24.5, 13], [31, 14, 34, 19], [38, 14, 42.5, 18.5], [44, 14.5, 48, 18], [17, 18, 16.5, 25]]);
+    grooves(P, hr, [[28, 7, 35, 4.5], [22, 10, 24, 8], [37, 5, 41, 5.5]], 4); return; }
+  if (st === 'long') { P.shade(20, 22, 32, 4, sk, 1);
+    for (const [x0, y0, x1, y1, w] of [[34.5, 8, 21, 25, 9], [37.5, 8, 51, 25, 9], [28, 10, 19.5, 22, 7], [44, 10, 52.5, 22, 7]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+    P.lock(18, 15, 14.5, 55, 9.5, hr, HV); P.lock(54, 15, 57.5, 53, 9, hr, HV);
+    grooves(P, hr, [[36, 6, 36, 11], [30, 12, 24, 21], [42, 12, 48, 21], [16.5, 24, 15, 46], [55.5, 24, 56.5, 44], [19, 28, 18, 50]]);
+    grooves(P, hr, [[26, 8, 32, 5], [21, 13, 24, 10], [15, 22, 15, 34]], 4); return; }
+  /* ponytail and bun: pulled back from the brow, the hairline smooth, the ears clear */
+  P.shade(21, 17, 30, 3, sk, 1);
+  for (const [x0, y0, x1, y1, w] of [[36, 8, 20, 19, 9], [36, 8, 52, 19, 9]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+  P.cap(19, 14, 17.5, 24, 5, hr, { vol: HV }); P.cap(53, 14, 54.5, 24, 5, hr, { vol: HV });
+  grooves(P, hr, [[33, 9, 24, 15], [39, 9, 48, 15], [36, 9, 36, 13], [24, 16, 30, 8], [29, 16, 33, 7.5], [43, 16, 39, 7.5], [48, 16, 42, 8], [20, 17, 26, 10], [52, 17, 46, 10]]);
+  grooves(P, hr, [[25, 8, 31, 5.5], [22, 12, 24, 10]], 4);
+  if (st === 'bun') { P.ell(36, 3.5, 7.5, 5.5, hr, { vol: [34, 2, 8, 6] }); P.rect(31, 7, 10, 2, ramp('#7a3a3a')); grooves(P, hr, [[33, 2, 38, 1], [34, 5, 39, 4]], 1); P.tline(32, 1, 35, 0, hr, 4); }
+  else P.rect(53, 12.5, 4, 3.5, ramp('#7a3a3a'));
+};
+/* in profile: before the ear (the crown and the back of the head) and after it (the fringe) */
+const hairSide = (P, st, hr, sk, Y, part) => { const HV = [34, Y(20), 22, 19];
+  if (part === 'back') {
+    if (st === 'tousled') { P.ell(34, Y(16), 18, 11, hr, { vol: HV });
+      for (const [x, y, rx, ry] of [[22, 10, 5, 4.5], [29, 6.5, 6, 4.5], [38, 5.5, 6.5, 4.5], [46, 9, 5.5, 4]]) P.ell(x, Y(y), rx, ry, hr, { vol: HV });
+      P.lock(24, Y(12), 20, Y(36), 11, hr, HV); P.lock(29.5, Y(14), 25.5, Y(37), 8, hr, HV); P.lock(39, Y(6), 42.5, Y(1.5), 3.6, hr, HV);
+      grooves(P, hr, [[22, Y(16), 20, Y(31)], [27, Y(17), 25.5, Y(32)]]); grooves(P, hr, [[25, Y(9), 31, Y(6)], [34, Y(5), 39, Y(4)], [21, Y(13), 22, Y(11)]], 4); return; }
+    if (st === 'curly') { P.ell(33, Y(16), 17.5, 11.5, hr, { vol: HV });
+      curls(P, hr, HV, [[20, Y(30), 4.2], [18.5, Y(23), 4.6], [20, Y(15), 4.8], [26, Y(9), 5], [33.5, Y(6), 5.2], [41.5, Y(7), 5], [47.5, Y(11), 4.6], [24.5, Y(21), 4.2], [26, Y(29), 4]]);
+      grooves(P, hr, [[26, Y(6), 31, Y(3.5)]], 4); return; }
+    P.ell(34, Y(16.5), 17.5, 10.5, hr, { vol: HV }); P.ell(32, Y(12), 14, 8.5, hr, { vol: HV });
+    if (st === 'short') { P.cap(22, Y(13), 21.5, Y(31), 8, hr, { vol: HV }); P.cap(27, Y(15), 26, Y(30), 6, hr, { vol: HV });
+      grooves(P, hr, [[23, Y(18), 22.5, Y(29)], [30, Y(8), 37, Y(9)]]); grooves(P, hr, [[25, Y(8), 32, Y(5)]], 4); }
+    else if (st === 'long') { P.lock(24, Y(12), 17.5, Y(55), 12.5, hr, HV); P.lock(30, Y(14), 25, Y(54), 9, hr, HV);
+      grooves(P, hr, [[22, Y(18), 19, Y(46)], [27, Y(20), 24.5, Y(48)]]); grooves(P, hr, [[25, Y(8), 32, Y(5)], [20, Y(20), 19, Y(30)]], 4); }
+    else { /* pulled back: smooth to the tie at the back of the head */
+      P.cap(22.5, Y(13), 22, Y(27), 8, hr, { vol: HV }); grooves(P, hr, [[44, Y(12), 26, Y(15)], [42, Y(16), 26, Y(19)]]); grooves(P, hr, [[27, Y(8), 34, Y(5.5)]], 4);
+      if (st === 'ponytail') { P.lock(18.5, Y(17), 9.5, Y(46), 8.5, hr, [16, Y(30), 9, 18]); P.ell(19.5, Y(17), 3, 3.4, ramp('#7a3a3a')); }
+      else { P.ell(20, Y(10), 7, 6, hr, { vol: [18, Y(8), 8, 7] }); P.rect(24.5, Y(12), 2, 6, ramp('#7a3a3a')); grooves(P, hr, [[17, Y(9), 22, Y(7)]]); } }
+    return; }
+  /* the front: the fringe and its shadow on the brow */
+  if (st === 'ponytail' || st === 'bun') { P.shade(41, Y(16), 9, 3, sk, 1); P.lock(36, Y(11), 48, Y(16.5), 6, hr, HV); return; }
+  if (st === 'curly') { P.shade(40, Y(18), 12, 3, sk, 1); curls(P, hr, HV, [[44, Y(15), 4.4], [49, Y(18), 3.8], [39, Y(13), 4.2]]); return; }
+  if (st === 'short') { P.shade(40, Y(17), 12, 3, sk, 1); for (const [x0, y0, x1, y1, w] of [[36, 11, 46, 18.5, 7], [42, 11.5, 51.5, 17.5, 5.5]]) P.lock(x0, Y(y0), x1, Y(y1), w, hr, HV); grooves(P, hr, [[41, Y(14), 46, Y(17)]]); return; }
+  P.shade(39, Y(19), 13, 4, sk, 1);
+  const fr = st === 'long' ? [[35, 11, 43, 23, 7], [40, 11, 49, 23, 6.5], [45, 12, 51.5, 21, 5]] : [[35, 12, 42, 21.5, 6], [40, 12, 48.5, 22, 7], [45, 12.5, 52.5, 20.5, 5.5]];
+  for (const [x0, y0, x1, y1, w] of fr) P.lock(x0, Y(y0), x1, Y(y1), w, hr, HV);
+  grooves(P, hr, [[38.5, Y(15), 41, Y(19.5)], [43.5, Y(15), 47, Y(19.5)]]);
+};
+const styleOf = o => (HAIR_STYLES.includes(o.style) ? o.style : 'tousled');
+const figOf = o => (FIGURES.includes(o.gender) ? o.gender : 'n');
+const lipCol = sk => mix(sk.base, '#b0404a', .5);
+
 /* ================= front ================= */
 function front72(o = {}) {
   const sk = SKIN[o.skin ?? 0], hr = HAIR[o.hair ?? 1], tunic = ramp(o.tunic || '#3f7fbf'), pants = ramp('#5a4636'), boots = ramp('#3e2c22'), belt = ramp('#7a4e28');
-  const P = painter(), ex = o.expr || '', L = ex === 'stretch' ? -9 : 0, wipe = ex === 'wipe';
+  const P = painter(), ex = o.expr || '', L = ex === 'stretch' ? -9 : 0, wipe = ex === 'wipe', st = styleOf(o), fg = figOf(o);
+  if (!spec(o.helm) || st === 'long' || st === 'ponytail') hairBehindFront(P, st, hr);
   /* legs and boots: feet on rows 81-89, as the small hero's rows 27-29 */
   const legs = spec(o.legs), lt = legs ? (legs.type || 'plate') : null, lr = legs ? (lt === 'plate' ? metal(legs.col) : soft(legs.col)) : pants;
   for (const x of [25, 39]) { P.rect(x, 67, 9, 16, lr); P.line(x + 7, 69, x + 7, 81, lr.lo); }
@@ -109,7 +207,9 @@ function front72(o = {}) {
   /* body: a short tunic with a belt; body armour replaces it */
   const body = spec(o.body), bt = body ? (body.type || 'plate') : null, br = body ? (bt === 'plate' ? metal(body.col) : soft(body.col)) : tunic;
   if (bt === 'robe') P.poly([[21, 45], [51, 45], [57, 86], [15, 86]], br);
-  else { P.poly([[22, 45], [50, 45], [51, 63], [21, 63]], br); P.poly([[20, 60], [52, 60], [54, 69], [18, 69]], br); }
+  else { const sh = fg === 'm' ? 2 : fg === 'f' ? -1 : 0, wa = fg === 'f' ? 1.5 : 0;
+    P.poly([[25 - sh, 45], [47 + sh, 45], [51, 48.5], [51 - wa, 57], [51, 63], [21, 63], [21 + wa, 57], [21, 48.5]], br); P.poly([[20, 60], [52, 60], [54, 69], [18, 69]], br);
+    if (bt !== 'plate') { P.shade(22, 48, 2, 12, br, 3, true); P.shade(24, 48, 1, 12, br, 3); P.shade(46, 47, 2, 22, br, 1); P.shade(48, 48, 4, 21, br, 1, true); P.shade(26, 45, 20, 2, br, 1); } }
   if (bt === 'robe') { P.line(35, 48, 35, 85, R.gold.base); P.line(36, 48, 36, 85, R.gold.hi); P.line(15, 86, 56, 86, R.gold.base); for (let y = 54; y < 84; y += 6) { P.fix(24, y, br.lo); P.fix(47, y + 3, br.lo); } }
   else if (bt === 'vest') { P.line(35, 48, 35, 60, br.lo); P.line(36, 48, 36, 60, br.lo); for (let y = 48; y <= 59; y += 3) { P.fix(32, y, '#e8dcc0'); P.fix(39, y, '#e8dcc0'); } for (let y = 47; y < 66; y += 5) { P.fix(23, y, br.lo); P.fix(48, y + 2, br.lo); } }
   else if (bt === 'plate') { P.ell(21.75, 48.75, 6.9, 5.1, br); P.ell(50.25, 48.75, 6.9, 5.1, br); P.ell(36, 53.25, 10.5, 6.9, br); P.line(35, 48, 35, 62, br.lo); P.line(36, 48, 36, 62, br.hi);
@@ -124,17 +224,12 @@ function front72(o = {}) {
   const sleeve = body && bt !== 'vest' ? br : tunic;
   if (!wipe) { P.poly([[15, 47 + L], [21, 47 + L], [21, 63 + L], [14, 63 + L]], sleeve); P.line(14, 62 + L, 20, 62 + L, sleeve.lo); P.ell(17.25, 66.5 + L, 3.9, 3.6, sk); P.fix(18, 68 + L, sk.lo); P.fix(15, 65 + L, sk.hi); }
   P.poly([[51, 47 + L], [57, 47 + L], [58, 63 + L], [51, 63 + L]], sleeve); P.line(51, 62 + L, 57, 62 + L, sleeve.lo); P.ell(54.75, 66.5 + L, 3.9, 3.6, sk); P.fix(56, 68 + L, sk.lo);
+  if (!wipe) P.shade(15, 48 + L, 1, 13, sleeve, 3, true); P.shade(55, 48 + L, 1, 14, sleeve, 1); P.shade(56, 48 + L, 2, 14, sleeve, 1, true);
   if (bt === 'plate') { P.ell(17.25, 56 + L, 3.9, 3, br); P.ell(54.75, 56 + L, 3.9, 3, br); }
   /* head: a big round face, the ears, then the hair */
-  P.ell(36, 30, 18.6, 16.8, sk); P.ell(36, 41, 12, 5.1, sk, { flat: 1 });
+  P.ell(36, 30, 18.6, 16.8, sk, { min: 2 }); P.ell(36, 41, fg === 'm' ? 13.5 : fg === 'f' ? 11 : 12, fg === 'm' ? 5.6 : 5.1, sk, { flat: 1 });
   P.ell(14.5, 32, 3.3, 4.5, sk); P.ell(57.5, 32, 3.3, 4.5, sk); P.pts([[14, 31], [14, 32], [14, 33]], sk.lo); P.pts([[57, 31], [57, 32], [57, 33]], sk.lo);
-  P.ell(36, 15, 21, 9.6, hr); P.ell(36, 19.5, 20.4, 6.3, hr);                                                         /* the crown of the hair */
-  P.poly([[12, 15], [19.5, 15], [19.5, 33], [17, 38], [12, 34]], hr); P.poly([[52.5, 15], [60, 15], [60, 31], [55, 33], [52.5, 31]], hr); /* side locks */
-  /* a fringe swept to one side, in locks with their own light */
-  for (const [x0, y0, x1, y1, w] of [[17.5, 18, 20, 27.5, 3.6], [21, 18, 24.5, 27.5, 3.8], [25.5, 18, 29, 26.5, 3.8], [29.5, 18, 33.5, 26, 3.8], [34, 19.5, 39.5, 24.5, 3.6], [40, 19.5, 44, 23, 3.2], [47, 18, 48.5, 24.5, 3], [50.5, 18, 51.5, 26, 3.2]]) P.cap(x0, y0, x1, y1, w, hr);
-  P.tline(24, 9, 33, 6, hr, 4); P.tline(25, 10, 31, 8, hr, 3); P.tline(41, 7, 44, 8, hr, 4); P.tline(20, 12, 22, 10, hr, 4);
-  for (const [x0, y0, x1, y1] of [[19, 22, 20, 26], [23, 22, 24, 26], [27, 21, 28, 25], [31, 21, 32, 24], [51, 21, 51, 25]]) P.tline(x0, y0, x1, y1, hr, 1);
-  P.tline(14, 22, 14, 30, hr, 3); P.tline(58, 20, 58, 27, hr, 1);
+  hairFront(P, st, hr, sk);
   /* the face */
   const face = o.face || 'bright', shut = ex === 'blink' || ex === 'yawn' || ex === 'stretch', down = ex === 'pack';
   for (const x of [25, 42]) {
@@ -142,13 +237,15 @@ function front72(o = {}) {
     else if (down) { P.pts([[x, 31], [x + 1, 31], [x + 2, 31], [x, 32], [x + 1, 32], [x + 2, 32]], INK); P.pts([[x - 1, 29], [x, 29], [x + 1, 29], [x + 2, 29], [x + 3, 29]], sk.out); }
     else { for (let j = 28; j <= 32; j++) for (let i = 0; i < 3; i++) P.fix(x + i, j, INK); P.fix(x - 1, 28, INK); P.fix(x, 29, '#ffffff'); P.fix(x + 1, 29, '#ffffff'); P.fix(x, 30, '#ffffff'); P.fix(x + 2, 32, '#3a3a5a'); }
   }
-  if (face !== 'bright') { P.line(23, 25, 28, 25, hr.lo); P.line(42, 25, 47, 25, hr.lo); P.fix(23, 26, hr.lo); P.fix(47, 26, hr.lo); }
+  if (face !== 'bright' || fg === 'm') { P.line(23, 25, 28, 25, hr.lo); P.line(42, 25, 47, 25, hr.lo); P.fix(23, 26, hr.lo); P.fix(47, 26, hr.lo); if (fg === 'm') { P.line(24, 24, 28, 24, hr.lo); P.line(42, 24, 46, 24, hr.lo); } }
+  if (fg === 'f' && !shut) { P.pts([[23, 27], [22, 26], [24, 27]], INK); P.pts([[45, 27], [46, 26], [44, 27]], INK); }
   P.pts([[35, 36], [36, 36], [36, 37]], sk.lo);                                                                       /* the nose's shadow */
   if (face === 'bright') for (const x of [20, 47]) P.pts([[x, 35], [x + 1, 35], [x + 2, 35], [x + 3, 35], [x + 1, 36], [x + 2, 36]], blush(sk));
   if (face === 'freckled') P.pts([[21, 34], [24, 35], [22, 36], [47, 34], [50, 35], [48, 36], [23, 37], [49, 37]], freck(sk));
   if (ex === 'yawn' || ex === 'stretch') { P.ell(36, 41.5, 3, 3.4, ramp(SHUT), { flat: 1 }); P.pts([[35, 42], [36, 42], [35, 43], [36, 43]], THROAT); }
   else if (face === 'bearded') { P.ell(36, 37.5, 15.6, 12, hr, { clip: (X, Y) => Y >= 38 && !(Y === 40 && X >= 32 && X <= 39) });
     P.pts([[33, 40], [34, 40], [35, 40], [36, 40], [37, 40], [38, 40]], SHUT); for (const [x, y] of [[27, 43], [35, 46], [43, 43], [31, 45], [40, 45]]) P.tone(x, y, hr, 3); P.tline(30, 47, 41, 47, hr, 1); }
+  else if (fg === 'f') { P.line(33, 41, 38, 41, mix(sk.out, '#b0404a', .35)); P.fix(32, 40, sk.lo); P.fix(39, 40, sk.lo); P.pts([[34, 42], [35, 42], [36, 42], [37, 42]], lipCol(sk)); }
   else { P.line(33, 41, 38, 41, sk.out); P.fix(32, 40, sk.lo); P.fix(39, 40, sk.lo); P.fix(35, 42, sk.lo); P.fix(36, 42, sk.lo); }
   /* headgear fitted to the big head; helmets are open-faced (the eyes always show) */
   const helm = spec(o.helm);
@@ -193,7 +290,7 @@ const slung = (P, sl, Y) => { const t = sl.type, col = sl.col || '#9a9aa4';
 
 function side72(o = {}) {
   const sk = SKIN[o.skin ?? 0], hr = HAIR[o.hair ?? 1], tunic = ramp(o.tunic || '#3f7fbf'), pants = ramp('#5a4636'), boots = ramp('#3e2c22'), belt = ramp('#7a4e28');
-  const P = painter(), ex = o.expr || '';
+  const P = painter(), ex = o.expr || '', st = styleOf(o), fg = figOf(o);
   const wk = o.walk != null ? ((o.walk % 4) + 4) % 4 : -1, pose = wk < 0 && POSTURE[o.posture] ? o.posture : 'stand', dy = (POSTURE[pose] || POSTURE.stand).dy * KF;
   const hu = ex === 'stretch' || wk === 1 || wk === 3 ? -3 : 0, Y = y => y + dy + hu; /* the head and chest; a passing step lifts them, a stretch lifts the chin */
   if (wk >= 0 && o.sling) slung(P, o.sling, Y);
@@ -228,6 +325,7 @@ function side72(o = {}) {
   /* body: a tunic seen side-on, chest forward, the belt's buckle at the front */
   const bodyC = spec(o.body), bt = bodyC ? (bodyC.type || 'plate') : null, br = bodyC ? (bt === 'plate' ? metal(bodyC.col) : soft(bodyC.col)) : tunic;
   P.poly([[25.5, Y(42)], [42, Y(42)], [46.5, Y(54)], [45.5, 70 + dy], [24, 70 + dy]], br);
+  if (bt !== 'plate') { P.shade(24, Y(44), 2, 26, br, 1, true); P.shade(26, Y(44), 2, 26, br, 1); P.shade(39, Y(43), 3, 5, br, 3, true); P.shade(30, Y(42), 12, 2, br, 1); }
   if (bt === 'robe') { P.poly([[22.5, 60 + dy], [46.5, 60 + dy], [52.5, Math.min(86, 82 + dy)], [18, Math.min(86, 82 + dy)]], br); P.line(18, Math.min(85, 81 + dy), 51, Math.min(85, 81 + dy), R.gold.base); P.line(40.5, Y(45), 45, Math.min(84, 80 + dy), R.gold.base); }
   else if (bt === 'plate') { P.ell(31.5, Y(45.75), 6.6, 4.5, br); P.pts([[29, Y(43)], [28, Y(44)]], br.gl); P.line(44, Y(48), 44, Y(59), br.hi); P.ell(41.25, Y(54.75), 5.4, 6.6, br); P.fix(39, Y(51), br.gl); }
   else if (bt === 'vest') { for (let y = Y(46); y <= Y(58); y += 3) P.fix(42, y, '#e8dcc0'); P.line(41, Y(45), 41, Y(59), br.lo); }
@@ -237,23 +335,23 @@ function side72(o = {}) {
   if ((wk >= 0 && !o.noArm) || (wk < 0 && o.arm && ex !== 'wipe')) { const sw = wk >= 0 ? [-1, 0, 1, 0][wk] : 0, hx = 35.25 + sw * 9, hy = Y(65.25) - Math.abs(sw) * 3;
     P.cap(33, Y(46), hx - .5, hy - 3, 7.5, br); P.ell(hx + .75, hy + 1, 3.9, 3.6, sk); P.fix(hx + 2, hy + 2, sk.lo); P.fix(hx, hy - 1, sk.hi); }
   /* head in profile: face to the right, the ear mid-head, a nose and a mouth */
-  P.ell(36, Y(26.4), 15.9, 15.6, sk); P.ell(39.75, Y(36.5), 10.5, 5.1, sk, { flat: 1 }); P.rect(31.5, Y(38.5), 9, 4.5, sk);
+  P.ell(36, Y(26.4), 15.9, 15.6, sk, { min: 2 }); P.ell(39.75, Y(36.5), 10.5, 5.1, sk, { flat: 1 }); P.rect(31.5, Y(38.5), 9, 4.5, sk);
   P.ell(51.75, Y(30.75), 2.6, 2.2, sk); P.fix(52, Y(31), sk.lo);                                                      /* the nose */
-  P.ell(33, Y(14.85), 17.1, 9.3, hr); P.rect(18, Y(15), 12, 18, hr); P.rect(19.5, Y(33), 7.5, 3, hr); P.poly([[18.75, Y(30.75)], [27.75, Y(30.75)], [23.25, Y(38.25)]], hr); /* crown, back of the head */
+  hairSide(P, st, hr, sk, Y, 'back');
   P.ell(31.25, Y(28), 3.2, 4.1, sk, { flat: 1 }); P.pts([[31, Y(26)], [30, Y(27)], [30, Y(28)], [31, Y(29)]], sk.lo); P.fix(32, Y(26), sk.hi);  /* the ear, over the hair behind it */
-  P.ell(44.25, Y(18), 8.1, 3.9, hr); P.poly([[46.5, Y(18)], [52.5, Y(18)], [49.5, Y(22.5)]], hr);                       /* fringe over the brow */
-  P.tline(26, Y(7), 33, Y(6), hr, 4); P.tline(27, Y(8), 32, Y(7.5), hr, 3); P.tline(36, Y(7), 38, Y(8), hr, 4); P.tline(23, Y(10), 24, Y(9), hr, 4);
-  for (const [x0, y0, x1, y1] of [[21, Y(19), 21, Y(30)], [24, Y(21), 24, Y(31)], [44, Y(17), 47, Y(18)]]) P.tline(x0, y0, x1, y1, hr, 1);
+  hairSide(P, st, hr, sk, Y, 'front');
   const shut = ex === 'blink' || ex === 'yawn' || ex === 'stretch', face = o.face || 'bright';
   if (shut) P.pts([[45, Y(27)], [46, Y(28)], [47, Y(28)], [48, Y(27)]], sk.out);
   else if (ex === 'pack') { P.pts([[45, Y(26)], [46, Y(26)], [47, Y(26)]], sk.out); P.pts([[46, Y(27)], [47, Y(27)], [46, Y(28)], [47, Y(28)]], INK); }
   else { for (let j = 24; j <= 28; j++) { P.fix(46, Y(j), INK); P.fix(47, Y(j), INK); } P.fix(45, Y(24), INK); P.fix(46, Y(25), '#ffffff'); P.fix(46, Y(26), '#ffffff'); P.fix(47, Y(28), '#3a3a5a'); }
-  if (face !== 'bright') { P.line(43, Y(21), 48, Y(21), hr.lo); P.fix(43, Y(22), hr.lo); }
+  if (face !== 'bright' || fg === 'm') { P.line(43, Y(21), 48, Y(21), hr.lo); P.fix(43, Y(22), hr.lo); if (fg === 'm') P.line(44, Y(20), 48, Y(20), hr.lo); }
+  if (fg === 'f' && !shut) P.pts([[48, Y(24)], [49, Y(23)]], INK);
   if (face === 'bright') P.pts([[45, Y(33)], [46, Y(33)], [47, Y(33)], [46, Y(34)]], blush(sk));
   if (face === 'freckled') P.pts([[42, Y(32)], [45, Y(33)], [48, Y(32)], [44, Y(35)]], freck(sk));
   if (face === 'bearded') { P.ell(41, Y(34), 11.25, 11.25, hr, { clip: (X, Yy) => Yy >= Y(33) && X > 34 }); P.pts([[47, Y(36)], [48, Y(36)], [49, Y(36)]], SHUT); P.tone(39, Y(41), hr, 3); P.tone(44, Y(43), hr, 3); P.tline(37, Y(44), 46, Y(44), hr, 1); }
   else if (ex === 'yawn' || ex === 'stretch') { P.pts([[47, Y(36)], [48, Y(36)], [49, Y(36)], [47, Y(37)]], SHUT); P.pts([[48, Y(37)], [49, Y(37)], [48, Y(38)]], THROAT); if (ex === 'stretch') P.fix(45, Y(18), hr.lo); }
-  else { P.pts([[47, Y(37)], [48, Y(37)], [49, Y(37)]], sk.out); P.fix(46, Y(36), sk.lo); }
+  else { P.pts([[47, Y(37)], [48, Y(37)], [49, Y(37)]], fg === 'f' ? lipCol(sk) : sk.out); P.fix(46, Y(36), sk.lo); if (fg === 'f') P.pts([[48, Y(38)], [49, Y(38)]], lipCol(sk)); }
+  if (fg === 'm') P.rect(32, Y(39), 10, 2, sk);
   /* headgear fitted to the side view */
   const helm = spec(o.helm);
   if (helm) { const t = helm.type || 'helm';
@@ -291,6 +389,7 @@ const bustUrl = o => draw('herobust', 'herobust72:' + JSON.stringify(o), () => c
 /* a 32 x 32 crop round the face, shown 1:1 (the face swatches on the title card) */
 const faceUrl = o => A.url('heroface72:' + JSON.stringify(o), () => crop(o, 32, 32, 20, 14));
 
+A.HERO_STYLES = HAIR_STYLES; A.HERO_FIGURES = FIGURES;
 A.hero72 = front72; A.heroSide72 = side72; A.HERO72 = { W, H, K: KF };
 A.heroFine = front72; A.heroSideFine = side72; /* the old names: the fine hero is now the one hero */
 if (FINE) { A.heroUrl24 = keep.heroUrl; A.heroSideUrl24 = keep.heroSideUrl; A.heroUrl = frontUrl; A.heroSideUrl = sideUrl; A.heroBust72Url = bustUrl; A.heroFace72Url = faceUrl; }

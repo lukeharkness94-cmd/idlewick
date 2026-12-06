@@ -82,7 +82,7 @@ dated line to the history file.
   `tests/creature-polish.cjs` checks every polished subject. **One pixel size for characters** (owner, 29 Nov:
   "all creatures, monsters and the main character should use the same pixel count ... I like the count for the
   creatures"; 5 Dec: the fine look everywhere, below): a figure shown much larger than its drawing gets a bigger drawing
-  rather than bigger pixels. The hero is one hand-drawn 72 × 96 figure (owner, 5 Dec), shown at 1× or 2× (the fight
+  rather than bigger pixels. The hero is one hand-drawn 72 × 96 figure (owner, 5 Dec), in the polished style with soft light (owner, 6 Dec: "hair looks odd ... the character design [hasn't] been updated"), six hair styles (short, tousled, long, ponytail, bun, curly) and three figures, Male, Female and Neutral (owner, 6 Dec: "choose different hair styles ... pick between three genders"; `look.style`, `look.gender`, `js/pixel_hero_fine.js`, chosen on the reply's mirror), shown at 1× or 2× (the fight
   stage's scales are chosen so the hero's pixel is 1 or 2 design px and creatures match; a stage between the two goes
   up to 2× and crops more of the scene, so laptops fight no smaller than before, owner 5 Dec); until the hero batch lands,
   the 24 × 32 hero and its 48 × 64 finer drawing (`js/pixel_hero_fine.js`) are drawn at the detail of their display

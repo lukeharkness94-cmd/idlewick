@@ -23,7 +23,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
   return {
     restorationVersion: 1, legacyRestoration: {},
     journey: 'boss', projects: {}, projectGiven: {}, minis: {}, pinnedProject: null, homeDismissedSuggestion: '', noticeBadges: {},
-    v: 2, name, look: look || { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' },
+    v: 2, name, look: look || { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright', style: 'short', gender: 'n' },
     created: Date.now(), lastSeen: Date.now(), playtime: 0, awayMs: 0, awayEff: 0, tele: { adv: {}, skill: {}, first: {}, away: [], sessions: 0 }, seenTabs: {}, disc: {}, lastAway: null, exportedAt: 0, snoozeBk: 0, title: null, research: { done: {}, active: [] },
     xp, atkXp: 0, coins: 25, hp: 10, inv: { bread: 5, ...(kit.runes?{rune:kit.runes}:{}) }, bank: {}, equip: { weapon: kit.weapon, ...(kit.ammo?{ammo:kit.ammo}:{}) }, ammo: { id: kit.ammo||null, n: kit.quantity||0 },
     town: 'willowbrook', towns: { willowbrook: { visited: true, boss: false } },

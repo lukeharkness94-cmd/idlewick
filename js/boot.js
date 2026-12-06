@@ -55,7 +55,7 @@ function showTitle() {
    lore"): the opening plays from Willowbrook's noon bell to Wren's letter under your door (js/intro.js, as a prelude),
    you write back (character creation, below), and the walk home and the well follow once the hero exists. Skip and
    Escape go to the letter. Without story scenes (or for automated browsers) the letter is read on its own. */
-const DEFAULT_LOOK = () => ({ skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' });
+const DEFAULT_LOOK = () => ({ skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright', style: 'short', gender: 'n' });
 function newHero() {
   const previous = DQ.S, draft = DQ.newState('', DEFAULT_LOOK()); draft.settings = { ...previous.settings }; DQ.S = draft;
   const reply = () => create(previous), back = () => { DQ.S = previous; showTitle(); };
@@ -84,8 +84,12 @@ function readWrenLetter(reply, back = showTitle) {
 
 const LOOK_NAMES = {
   hair: ['Dark brown', 'Chestnut', 'Blond', 'Copper', 'Silver'],
-  tunic: ['Blue', 'Red', 'Green', 'Purple', 'Ochre', 'Slate']
+  tunic: ['Blue', 'Red', 'Green', 'Purple', 'Ochre', 'Slate'],
+  style: ['Short', 'Tousled', 'Long', 'Ponytail', 'Bun', 'Curly'],
+  gender: ['Male', 'Female', 'Neutral']
 };
+/* how the reply describes each style: "My hair's copper and tied back these days" */
+const STYLE_WORDS = { short: 'short', tousled: 'a mess', long: 'long', ponytail: 'tied back', bun: 'up in a bun', curly: 'curly' };
 const PACK_STORY = { sword: 'a bronze sword', bow: 'a bow', staff: 'a staff' };
 const NAMES = ['Tamsin', 'Hob', 'Bryn', 'Odo', 'Petra', 'Wil', 'Mags', 'Cuthbert', 'Nell', 'Alder', 'Rook', 'Fen', 'Ottilie', 'Barnaby'];
 function create(previous = DQ.S) {
@@ -104,6 +108,10 @@ function create(previous = DQ.S) {
   /* the mirror: colour swatches and faces, never a dropdown (AGENTS.md: no native dropdowns) */
   const swatches = key => `<div class="sws" role="radiogroup" aria-labelledby="cr-${key}-label">${D.LOOKS[key].map((c, i) => { const on = look[key] === c, nm = key === 'skin' ? 'Skin tone ' + (i + 1) : named(key, c);
     return `<button type="button" class="swatch ${on ? 'on' : ''}" role="radio" data-k="${key}" data-c="${c}" style="--sw:${c}" aria-label="${esc(nm)}" aria-checked="${on}" title="${esc(nm)}"></button>`; }).join('')}</div>`;
+  const styles = () => D.LOOKS.style.map(st => { const on = look.style === st, nm = named('style', st);
+    return `<button type="button" class="swatch face-swatch style-swatch ${on ? 'on' : ''}" role="radio" data-k="style" data-c="${st}" aria-label="${esc(nm)}" aria-checked="${on}" title="${esc(nm)}"><img class="pxa" src="${DQ.heroBustUrl({ ...look, style: st })}" width="48" height="48" alt=""></button>`; }).join('');
+  const genders = () => D.LOOKS.gender.map(g => { const on = look.gender === g;
+    return `<button type="button" class="swatch txt-swatch ${on ? 'on' : ''}" role="radio" data-k="gender" data-c="${g}" aria-checked="${on}">${esc(named('gender', g))}</button>`; }).join('');
   const faces = () => DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" role="radio" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-checked="${look.face === f}"><img class="pxa" src="${(DQ.heroFaceUrl || DQ.heroBustUrl)({ ...look, face: f })}" width="32" height="32" alt=""></button>`).join('');
   /* the weapon: three tick boxes written into the letter */
   const ticks = () => Object.entries(D.STARTER_KITS).map(([id, k]) => { const on = id === starter;
@@ -120,16 +128,19 @@ function create(previous = DQ.S) {
     $('#cr-pack').innerHTML = bits.map(b => b.replace(/<\/span>$/, ',</span>')).join(' ') + ` and <span class="lw-item">${ico('coin')}25 coins.</span>`;
     $('#cr-note').textContent = (k.ammo ? 'Arrows are already loaded. ' : k.runes ? 'Spark is ready: each cast uses a rune. ' : '') + 'You can change weapons later.';
   };
-  const words = () => { $('#cr-hair-word').textContent = named('hair', look.hair).toLowerCase(); $('#cr-tunic-word').textContent = named('tunic', look.tunic).toLowerCase(); };
+  const words = () => { $('#cr-hair-word').textContent = `${named('hair', look.hair).toLowerCase()} and ${STYLE_WORDS[look.style] || 'short'}`; $('#cr-tunic-word').textContent = named('tunic', look.tunic).toLowerCase(); };
   const draw = () => {
     menu.innerHTML = `<div class="create cr-reply">
       <section class="cr-mirror" aria-labelledby="cr-mirror-h"><h2 id="cr-mirror-h">How you look</h2>
-        <div class="cr-port" id="crp"></div>
-        <span class="k" id="cr-skin-label">Skin</span>${swatches('skin')}
-        <span class="k" id="cr-hair-label">Hair</span>${swatches('hair')}
-        <span class="k" id="cr-tunic-label">Tunic</span>${swatches('tunic')}
-        <span class="k" id="cr-face-label">Face</span><div class="sws faces" id="cr-faces" role="radiogroup" aria-labelledby="cr-face-label">${faces()}</div>
-        <button type="button" class="btn" id="cr-dice">Surprise me</button></section>
+        <div class="cr-mirror-in"><div class="cr-left"><div class="cr-port" id="crp"></div><button type="button" class="btn" id="cr-dice">Surprise me</button></div>
+        <div class="cr-rows">
+          <div class="cr-row"><span class="k" id="cr-gender-label">Gender</span><div class="sws" id="cr-genders" role="radiogroup" aria-labelledby="cr-gender-label">${genders()}</div></div>
+          <div class="cr-row cr-row-wide"><span class="k" id="cr-style-label">Hair style</span><div class="sws styles" id="cr-styles" role="radiogroup" aria-labelledby="cr-style-label">${styles()}</div></div>
+          <div class="cr-row"><span class="k" id="cr-hair-label">Hair</span>${swatches('hair')}</div>
+          <div class="cr-row"><span class="k" id="cr-skin-label">Skin</span>${swatches('skin')}</div>
+          <div class="cr-row"><span class="k" id="cr-tunic-label">Tunic</span>${swatches('tunic')}</div>
+          <div class="cr-row"><span class="k" id="cr-face-label">Face</span><div class="sws faces" id="cr-faces" role="radiogroup" aria-labelledby="cr-face-label">${faces()}</div></div>
+        </div></div></section>
       <div class="cr-form">
         <article class="letter-paper lw-sheet cr-reply-paper" aria-labelledby="cr-heading">
           <h1 id="cr-heading" class="letter-date" tabindex="-1">On the road, early spring</h1>
@@ -182,7 +193,7 @@ function create(previous = DQ.S) {
       if (t.id === 'cr-reread') return readWrenLetter(write, write);
       DQ.sfx('click');
       if (t.id === 'cr-dice') {
-        for (const k of ['skin', 'hair', 'tunic']) look[k] = pick(D.LOOKS[k]);
+        for (const k of ['skin', 'hair', 'tunic', 'style', 'gender']) look[k] = pick(D.LOOKS[k]);
         look.face = pick(DQ.HERO_FACES); name = pick(NAMES); starter = pick(Object.keys(D.STARTER_KITS));
         draw();
         $('#cr-dice').focus({ preventScroll: true });
@@ -196,6 +207,7 @@ function create(previous = DQ.S) {
         });
         $('#crp').innerHTML = portrait(); words();
         if (t.dataset.k !== 'face') $('#cr-faces').innerHTML = faces();
+        if (t.dataset.k !== 'style') $('#cr-styles').innerHTML = styles();
       }
     };
   };

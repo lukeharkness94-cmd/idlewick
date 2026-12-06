@@ -399,7 +399,7 @@ html.calm .events .ev-result{animation:none}
 /* Wren’s letter and the hero’s reply (owner, 6 Dec 2026: "a complete redraw. It should be more like a letter"): one
    folded sheet of paper over the town, no card around it. The reply has a mirror beside it (an oak panel with the hero
    and the swatches), the weapon as tick boxes written into the letter and the pack in its P.S. */
-#title .title-card:has(.lw-reading,.cr-reply){width:min(1160px,100%);padding:0;gap:0;background:none;border:0;box-shadow:none}
+#title .title-card:has(.lw-reading,.cr-reply){width:min(1340px,100%);padding:0;gap:0;background:none;border:0;box-shadow:none}
 #title .title-card:has(.lw-reading,.cr-reply)::before,#title .title-card:has(.lw-reading,.cr-reply)::after{display:none}
 #title .title-card:has(.lw-reading,.cr-reply) .logo,#title:has(.lw-reading,.cr-reply) .ver{display:none}
 #title .tmenu.lw-reading,#title .tmenu:has(.cr-reply){width:100%;animation:none;display:grid;justify-items:center;gap:18px}
@@ -414,20 +414,31 @@ html.calm .events .ev-result{animation:none}
 .lw-actions .btn.primary{min-width:200px}
 .lw-actions .btn .ic{width:32px!important;height:32px!important}
 /* the reply: the mirror and the letter */
-#title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+#title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
 #title .cr-mirror{display:grid;justify-items:center;gap:6px;padding:16px 16px 18px;border-radius:var(--r-panel,14px);background:var(--panel);background-image:var(--oak-grain,none);border:3px solid #1d1309;box-shadow:var(--paper-lift,0 4px 0 #1d1309);color:var(--ink)}
 #title .cr-mirror h2{margin:0 0 4px;font:400 var(--fs-h3)/1.1 var(--f-display);color:var(--ink)}
 #title .cr-mirror .cr-port{display:grid;place-items:end center;width:200px;height:212px;margin-bottom:6px;border-radius:12px;background:radial-gradient(ellipse 60% 18% at 50% 92%,rgba(0,0,0,.45),transparent 70%),linear-gradient(180deg,#2a1d12,#3b2817);border:2px solid #1d1309;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
 #title .cr-mirror .cr-port img{width:144px;height:192px;image-rendering:pixelated;margin-bottom:8px}
-#title .cr-mirror .k{justify-self:start;font:400 var(--fs-meta) var(--f-display);color:var(--ink);opacity:.92;margin-top:4px}
+#title .cr-mirror-in{display:grid;grid-template-columns:200px auto;gap:18px;align-items:start}
+#title .cr-left{display:grid;gap:10px}
+#title .cr-rows{display:grid;gap:10px;align-content:start}
+#title .cr-row{display:grid;grid-template-columns:84px auto;align-items:center;gap:8px}
+#title .cr-row-wide{align-items:start}#title .cr-row-wide .k{padding-top:18px}
+#title .cr-mirror .sws.styles{display:grid;grid-template-columns:repeat(3,60px);gap:8px}
+#title .cr-mirror .face-swatch{background-image:linear-gradient(#eadcb8,#eadcb8)!important;border:3px solid #1d1309!important;border-radius:10px!important}
+#title .cr-mirror .face-swatch.on{background-image:linear-gradient(#e8b44e,#e8b44e)!important}
+#title .cr-mirror .txt-swatch{width:auto;height:44px;min-width:88px;padding:0 12px;font:400 var(--fs-ctl)/1 var(--f-px);color:var(--ctl-ink,#2a1a0c)}
+#title .cr-mirror .k{justify-self:start;font:400 var(--fs-meta) var(--f-display);color:var(--ink);opacity:.92}
 #title .cr-mirror .sws{display:flex;flex-wrap:wrap;gap:8px;justify-self:start}
 #title .cr-mirror .swatch{width:36px;height:36px;border:3px solid #1d1309;box-shadow:0 2px 0 #1d1309;padding:0;cursor:pointer}
-#title .cr-mirror .swatch:not(.face-swatch){background-image:linear-gradient(var(--sw),var(--sw))!important;background-color:var(--sw)}
-#title .cr-mirror .swatch:not(.face-swatch){position:relative}
-#title .cr-mirror .swatch.on:not(.face-swatch)::after{content:'';position:absolute;inset:-7px;border:3px solid #f2c94c;border-radius:14px;pointer-events:none}
-#title .cr-mirror .face-swatch{width:48px;height:48px;border-radius:10px;background:var(--act-fill,#eadcb8);display:grid;place-items:center}
+#title .cr-mirror .swatch:not(.face-swatch):not(.txt-swatch){background-image:linear-gradient(var(--sw),var(--sw))!important;background-color:var(--sw)}
+#title .cr-mirror .swatch:not(.face-swatch):not(.txt-swatch){position:relative}
+#title .cr-mirror .swatch.on:not(.face-swatch):not(.txt-swatch)::after{content:'';position:absolute;inset:-7px;border:3px solid #f2c94c;border-radius:14px;pointer-events:none}
+#title .cr-mirror .face-swatch{width:48px;height:48px;padding:0;display:grid;place-items:center}
 #title .cr-mirror .face-swatch img{width:32px;height:32px;image-rendering:pixelated}
-#title .cr-mirror #cr-dice{margin-top:10px;width:100%;min-height:44px}
+#title .cr-mirror .face-swatch.style-swatch{width:60px;height:60px}
+#title .cr-mirror .face-swatch.style-swatch img{width:48px;height:48px}
+#title .cr-mirror #cr-dice{width:100%;min-height:44px}
 #title .cr-form{display:grid;gap:14px;min-width:0;justify-items:center}
 #title .cr-form .lw-sheet{width:100%}
 #title .cr-note{margin:-4px 0 0;color:var(--ink);opacity:.9;font-size:var(--fs-body);text-align:center}
@@ -453,6 +464,7 @@ html.calm .events .ev-result{animation:none}
  #title:has(.lw-reading,.cr-reply) .title-in{padding:50px 8px 12px}
  #title .create.cr-reply{grid-template-columns:1fr;gap:12px}
  #title .cr-form{grid-row:1}
+ #title .cr-mirror-in{grid-template-columns:1fr}
  #title .cr-mirror .cr-port{width:120px;height:120px}
  #title .cr-mirror .cr-port img{width:72px;height:96px}
 }

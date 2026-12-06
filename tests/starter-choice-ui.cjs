@@ -32,10 +32,15 @@ const saveKey = 'dashboard-quest-save-v2';
         await page.getByRole('button', { name: 'Write back' }).click();
         await page.getByRole('textbox', { name: 'Your name' }).fill('Tamsin');
         await page.getByRole('radio', { name: 'Copper' }).click();
+        /* the hair styles and the three figures (owner, 6 Dec 2026) are picked on the mirror and written into the letter */
+        await page.getByRole('radio', { name: 'Female', exact: true }).click();
+        await page.getByRole('radio', { name: 'Long', exact: true }).click();
+        assert.equal(await page.locator('#cr-hair-word').textContent(), 'copper and long');
+        await page.getByRole('radio', { name: 'Short', exact: true }).click();
         await page.getByRole('radio', { name: 'Green' }).click();
         await page.locator(`.lw-tick[data-kit="${kit}"]`).click();
         assert.equal(await page.locator(`.lw-tick[data-kit="${kit}"]`).getAttribute('aria-checked'), 'true');
-        assert.deepEqual([await page.locator('#cr-hair-word').textContent(), await page.locator('#cr-tunic-word').textContent()], ['copper', 'green']);
+        assert.deepEqual([await page.locator('#cr-hair-word').textContent(), await page.locator('#cr-tunic-word').textContent()], ['copper and short', 'green']);
         assert.equal(await page.locator('#cr-signature').textContent(), 'Tamsin');
         if (kit === 'bow') assert.match(await page.locator('#cr-pack').innerText(), /300 arrows/);
         if (kit === 'staff') assert.match(await page.locator('#cr-pack').innerText(), /300 runes/);
@@ -73,6 +78,7 @@ const saveKey = 'dashboard-quest-save-v2';
           runes: DQ.have('rune'), spell: DQ.S.spell, coins: DQ.S.coins, bread: DQ.have('bread'), firstSteps: DQ.questState(DQ.data.QUESTS.find(q => q.id === 'first_steps'))
         }));
         assert.equal(state.name, 'Tamsin');
+        assert.deepEqual([state.look.gender, state.look.style], ['f', 'short'], 'the figure and hair style are saved with the hero');
         assert.equal(state.look.hair, '#c24a2a');
         assert.equal(state.look.tunic, '#4a9a6a');
         assert.equal(state.weapon, weapon);
