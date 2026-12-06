@@ -553,7 +553,7 @@ dated line to the history file.
   quest giver leaves one on the desk in their voice (`D.FOLK_LETTERS`), a tip true for the save when written or
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
   waiting; opened on parchment, kept under Letters in the Journal. "Nearly there" once every skill is open, and the Before <boss>
-  checklist when it applies. **Village**: town scene with always-visible, colour-only site signs: Finish (green, site
+  checklist when it applies. **Village**: town scene with always-visible, colour-only site signs (a click on a sign picks its site, and the Needs, Give and Finish counts under the scene show the next site in that state): Finish (green, site
   glows), Give (blue, the item you can hand in), Needs (pale, missing item greyed, a lock if never found); standing
   appears once in the map header.
 - **Settings** are composed by `js/settings_layout.js` into five groups (Display, Audio, Gameplay, Saves & backups,
