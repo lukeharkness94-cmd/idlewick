@@ -7,7 +7,6 @@
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
 if (!Q.mastInfo) return;
 const NODE_SK = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' }, VERB = { fish: 'caught', wood: 'cut', mine: 'mined', thieve: 'picked', recipe: 'made', crop: 'harvested', animal: 'collected', brew: 'brewed', sail: 'voyages', train: 'traps laid', drill: 'drills', course: 'laps', capture: 'coaxed' };
-const PAGE = { crop: 'farming', animal: 'farming', brew: 'brewery', sail: 'sailing', train: 'beastmastery' };
 const studyQ = m => D.QUESTS.find(q => S().q[q.id] && ['active', 'new'].includes(S().q[q.id].s) && q.obj.some((o, j) => o.ev === 'guide' && o.key === m.id && Q.objProg(q, S().q[q.id], j) < o.n));
 /* ---------- one shape for everything in the book ---------- */
 const creature = m => { const r = Q.research(m), R = D.RESEARCH.ranks, seen = r.rank > 0, sq = studyQ(m), prev = r.rank ? r.T[Math.min(r.rank, r.T.length) - 1] : 0;
@@ -49,7 +48,7 @@ Q.guideTopics = topics;
 const tile = (e, sel, near) => `<button class="gt ${sel ? 'on' : ''} ${e.filled >= e.total ? 'full' : ''} ${e.known ? '' : 'unk'} ${e.quest ? 'quest' : ''}" data-do="guidepick" data-a="${esc(e.key)}" aria-pressed="${!!sel}" ${e.locked ? `data-tip="text:${esc(e.need)}"` : ''} aria-label="${esc(e.name)}, ${e.filled} of ${e.total} entries"><span class="gt-art">${e.art(64)}</span><b>${esc(e.name)}</b><small class="gt-status">${e.quest ? 'Quest · ' : ''}${e.filled} / ${e.total} entries${near ? ' · Near next entry' : ''}</small>${e.known ? Q.studyBar(e.filled >= e.total ? 100 : e.pct, e.filled >= e.total) : ''}</button>`;
 const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.quest;
   const rows = e.ladder.map((l, i) => `<li class="${l.done ? 'done' : i === nextI ? 'next' : 'later'}"><span class="gl-dot" aria-hidden="true">${l.done ? '✓' : i + 1}</span><div><b>${l.done || i === nextI ? esc(l.name) : '???'}</b>${l.done || i === nextI ? `<small>${esc(l.text)}</small>` : ''}${i === nextI && e.known ? `<span class="gl-prog"><span class="bar"><i style="width:${e.pct}%"></i></span><em class="mono">${fmt(e.n)} / ${fmt(l.at)}</em></span>` : ''}</div>${l.done || (i === nextI && e.known) ? '' : `<em class="gl-at mono">${fmt(l.at)}</em>`}</li>`).join('');
-  const act = e.kind === 'creature' ? `<button class="btn primary" data-do="guide" data-a="${e.key}">${sq ? `Read it for ${esc(sq.giver)}` : 'Read the full page'}</button>` : e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : `<button class="btn primary" data-do="guidemat" data-a="${e.kind}" data-b="${esc(e.key)}">Go there</button>`;
+  const act = e.kind === 'creature' ? `<button class="btn primary" data-do="guide" data-a="${e.key}">${sq ? `Read it for ${esc(sq.giver)}` : 'Read the full page'}</button>${e.m && e.m.hl ? `<button class="btn" data-do="guidemat" data-a="creature" data-b="${esc(e.key)}">Hunt it</button>` : ''}` : e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : `<button class="btn primary" data-do="guidemat" data-a="${e.kind}" data-b="${esc(e.key)}">${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}</button>`;
   const discovery=Q.studyDiscovery?.(e.kind,e.key),discoveryHtml=discovery&&e.known?`<p class="guide-discovery">${ico('book')} ${esc(discovery.text)} · ${fmt(discovery.left)} more Guide progress</p>`:'';
   return `<section class="panel guide-page ${e.filled >= e.total ? 'full' : ''}"><div class="gp-head"><span class="gp-art" data-kind="${e.kind}" data-key="${esc(e.key)}" data-locked="${e.locked || (e.kind === 'creature' && !e.known) ? 1 : 0}">${e.art(96)}</span><div><span class="k">${e.filled} of ${e.total} entries</span><h2>${esc(e.name)}</h2><small>${esc(e.sub)}</small></div></div>${sq ? `<p class="study-tag">${ico('quest')}${esc(sq.giver)} asks you to read this</p>` : ''}${discoveryHtml}${Q.ui.rareProgressHtml && e.known ? Q.ui.rareProgressHtml(e.kind, e.key) : ''}<ol class="guide-ladder">${rows}</ol><div class="btnrow">${act}</div></section>`; };
 const page0 = UI.V.bestiary;
@@ -72,7 +71,37 @@ UI.DO.guidepick = a => { UI.guideSel[UI.guideTopic] = a; UI.render(false); };
 /* older links that named a region still land on it */
 UI.DO.guidetown = id => { UI.guideTopic = 'c:' + id; UI.render(false); };
 /* a material's page takes you to it, selected, like any other route */
-UI.DO.guidemat = (kind, id) => { if (kind === 'capture' && UI.DO.capturepick) return UI.DO.capturepick(id); if (kind === 'course' && UI.focusCourse) return UI.focusCourse(id); if (kind === 'drill') { const st = String(id).split(':')[0]; if (UI.DO.styletab) UI.DO.styletab(st, 'drill'); UI.taskChoice[st] = id; return Q.go(st); } if (PAGE[kind]) { if (kind === 'animal' && UI.tab) UI.tab.farmSection = 'livestock'; return Q.go(PAGE[kind]); } const sk = kind === 'recipe' ? D.RECIPES[id].skill : NODE_SK[kind]; if (!sk) return; UI.taskChoice[sk] = id; Q.go(D.SK[sk].page || sk); };
+/* where every entry's button goes (owner, 6 Dec 2026: "on a chicken it still says 'fight it' and takes you to the combat
+   even though a chicken isn't something to fight anymore ... check all the links take you to the right place"): one
+   table read by the page's buttons, the full page's actions (js/bestiary.js) and tests/guide-links.cjs. Each route opens
+   the page where you do that thing with the entry itself selected (AGENTS.md: routes select the exact target) and never
+   starts, spends or claims anything; `key` names the selection the page reads, so the test can check it. */
+const open = page => UI.view === page ? UI.render(false) : Q.go(page);
+const farmPage = (list, id, size) => Math.max(0, Math.floor(list.findIndex(x => x.id === id) / size));
+const ROUTE = {
+  /* a hunting-ground animal is hunted, never fought; a creature is fought from its town's Combat page */
+  creature: id => { const m = D.MON[id]; if (!m) return null;
+    if (m.hl) return { label: 'Hunt it', page: 'hunting', key: 'hunting', id, go: () => UI.DO.huntground ? UI.DO.huntground(id) : open('hunting') };
+    return { label: 'Fight it', page: 'combat', key: 'combat', id, go: () => { UI.taskChoice.combat = id; open('combat'); } }; },
+  recipe: id => { const r = D.RECIPES[id]; if (!r) return null; const sk = r.skill, page = D.SK[sk].page || sk;
+    /* the shared recipe route (ux_update.js, crosslinks.js): its category and row, the page's recipe workspace
+       (Herbalism's Preparations, Enchanting's Inscribe & infuse, Exploration's Surveys) and the card itself */
+    return { label: 'Go there', page, key: sk, id, go: () => { UI.taskChoice[sk] = id; UI.focusTask(page, id); } }; },
+  crop: id => ({ label: 'Go there', page: 'farming', key: 'seed', id, go: () => { UI.seed = id; UI.farmRoute = id; UI.estateTab = 'seeds'; UI.estateSection = 'seeds'; UI.tab.farmSection = 'crops';
+    UI.estateSeedPage = farmPage(D.CROPS.filter(c => Q.have('seed_' + c.id)), id, innerWidth <= 860 ? 4 : 6); open('farming'); if (UI.estateSection !== 'seeds') { UI.estateSection = 'seeds'; UI.render(false); } } }),
+  /* livestock is bought and kept on the farm: the pens and their livestock market */
+  animal: id => ({ label: 'Go there', page: 'farming', key: 'farmAnimal', id, go: () => { UI.farmAnimal = id; UI.estateTab = 'animals'; UI.estateSection = 'animals'; UI.tab.farmSection = 'livestock';
+    UI.estateMarketPage = farmPage(D.ANIMALS, id, innerWidth <= 860 ? 3 : 6); open('farming'); if (UI.estateSection !== 'animals') { UI.estateSection = 'animals'; UI.render(false); } } }),
+  brew: id => ({ label: 'Go there', page: 'brewery', key: 'potion', id, go: () => { UI.tab['cross:brewery'] = 'potions'; open('brewery'); } }),
+  sail: id => ({ label: 'Go there', page: 'sailing', key: 'sailing', id, go: () => { UI.tab.sailingDock = 'depart'; UI.taskChoice.sailing = id; open('sailing'); } }),
+  train: id => ({ label: 'Go there', page: 'hunting', key: 'hunting', id, go: () => { UI.huntMode = 'field'; UI.taskChoice.hunting = id; open('hunting'); } }),
+  capture: id => ({ label: 'Catch it', page: 'beastmastery', key: 'beastmastery', id, go: () => UI.DO.capturepick ? UI.DO.capturepick(id) : open('beastmastery') }),
+  course: id => ({ label: 'Go there', page: 'athletics', key: 'athletics', id, go: () => UI.focusCourse ? UI.focusCourse(id) : open('athletics') }),
+  drill: id => { const st = String(id).split(':')[0]; return { label: 'Go there', page: st, key: st, id, go: () => { UI.taskChoice[st] = id; open(st); if (UI.DO.styletab) UI.DO.styletab(st, 'drill'); } }; }
+};
+for (const [kind, sk] of Object.entries(NODE_SK)) ROUTE[kind] = id => ({ label: 'Go there', page: D.SK[sk].page || sk, key: sk, id, go: () => { UI.taskChoice[sk] = id; UI.spot = { id, until: Date.now() + 2600 }; open(D.SK[sk].page || sk); } });
+Q.guideRoute = (kind, id) => ROUTE[kind] ? ROUTE[kind](id) : null;
+UI.DO.guidemat = (kind, id) => { const r = Q.guideRoute(kind, id); if (r) r.go(); };
 /* brewing fills a potion's page; its entries are a chance of a second bottle */
 const brew0 = Q.brew; if (brew0) Q.brew = id => { const ok = brew0(id); if (ok) { Q.mastTick({ kind: 'brew', id }); if (Q.chance(Q.mastExtra('brew', id))) { Q.give(id, 1); Q.toast && Q.toast('A second bottle!'); } } return ok; };
 })();
