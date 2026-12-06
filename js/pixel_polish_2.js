@@ -9,7 +9,51 @@
    tests/creature-polish.cjs load it). Original pixel art drawn in code; never Math.random: texture comes from A.POLISH.hash. */
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, K = A && A.POLISH; if (!K) return;
-const { own, mats, fe, eye, stroke, soft, scallops, fur, bars, paint, hash, tube, relight, contact, slab, grain } = K;
+const { fe, stroke, scallops, fur, bars, paint, hash, tube, contact, slab, grain } = K;
+
+/* ---------- the solid front light (pass 3, owner 6 Dec 2026: "front on some animals need to look a little more 3d too
+   using clever lighting") ----------
+   A front view is drawn as before, but inside front3d() every soft() and relight() lights its volume as a solid: one
+   light from the top left and a little toward the viewer, so each volume has a lit top plane, its brightest point
+   where it faces the light, a core shadow on its right and lower side and, at the silhouette's shadow-side rim, one
+   pixel of reflected light a step up from the shadow, so the form turns away instead of ending flat. A call only lights
+   the pixels within reach of its own volume (it no longer re-lights the whole material from a second centre). Before
+   the outline, each part casts a short shadow onto a different part below it (under a chin, a beak, where a leg meets
+   the body: only parts at least two design units tall cast, so bars, scallops and rings do not), and each eye sits in
+   a socket shadow with the brow over it. o.glow names materials that give light (they keep the kit's light and neither
+   cast nor take a shadow); o.nocast names parts that cast nothing; o.spec puts the nearest point's specular. */
+const kSoft = K.soft, kRelight = K.relight, kMats = K.mats, kEye = K.eye;
+const LX = -.5, LY = -.62, LZ = .6;
+const glowing = (s, m) => !!(s.f3 && s.f3.glowIds && s.f3.glowIds.has(m));
+const form = (s, m, cx, cy, rx, ry, o = {}) => grain(s, m, (x, y, l, fx, fy) => { if (l === 0) return null;
+  let nx = (fx + .5 - cx) / rx, ny = (fy + .5 - cy) / ry; const d = Math.hypot(nx, ny); if (d > (o.reach || 1.3)) return null; if (d > .97) { nx *= .97 / d; ny *= .97 / d; }
+  const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), lam = nx * LX + ny * LY + nz * LZ, KK = s.K || 1, ck = (Math.round((fx + .5) * KK - .5) + Math.round((fy + .5) * KK - .5)) % 2;
+  let st = 1; for (const [th, k] of [[.9, 4], [.5, 3], [.04, 2]]) { if (lam > th + .04 || (lam > th - .04 && ck)) { st = k; break; } }
+  if (o.max) st = Math.min(st, o.max); if (o.min > 2) st = Math.max(st, o.min); return st; });
+const soft = (s, m, cx, cy, rx, ry, o = {}) => (s.f3 && !glowing(s, m) ? form(s, m, cx, cy, rx, ry, o) : kSoft(s, m, cx, cy, rx, ry, o));
+const relight = (s, m, cx, cy, rx, ry, o = {}) => (s.f3 && !glowing(s, m) ? form(s, m, cx, cy, rx, ry, o) : kRelight(s, m, cx, cy, rx, ry, o));
+const mats = (s, spec) => { const out = kMats(s, spec); s.M = out; if (s.f3) s.f3.glowIds = new Set((s.f3.glow || []).map(k => out[k]).filter(v => v != null)); return out; };
+/* the eye in its socket: the brow's shadow over the top of the eye and a little round it, then the eye */
+const eye = (s, cx, cy, o = {}) => { if (s.f3 && !s.f3.nosocket && (s.K || 1) >= 1.5) { const rx = (o.rx || 1) + .75, ry = (o.ry || 1.5) + .7, W = s.W;
+    A.fineEach(s, cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1, (px, py, X, Y) => { const i = Y * W + X, g = s.m[i]; if (g == null || g < 0 || !(s.l[i] > 0) || glowing(s, g)) return;
+      const nx = (px - cx - .1) / rx, ny = (py - cy + .15) / ry; if (nx * nx + ny * ny <= 1 && py < cy + .2) s.l[i] = Math.min(s.l[i], py < cy - ry * .45 ? 1 : 2); }); }
+  return kEye(s, cx, cy, o); };
+/* before the outline: cast shadows and the reflected rim, on the fine grid */
+const finish3d = s => { const o = s.f3, W = s.W, H = s.H, KK = s.K || 1, glow = o.glowIds || new Set(), noc = new Set((o.nocast || []).map(k => s.M && s.M[k]).filter(v => v != null));
+  const tall = Math.max(2, Math.round(2 * KK)), reach = KK >= 2.5 ? 2 : 1, L = s.l.slice(), M = s.m;
+  const at = (X, Y) => (X < 0 || Y < 0 || X >= W || Y >= H ? null : M[Y * W + X]);
+  for (let Y = 1; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X, b = M[i]; if (b == null || b < 0 || !(L[i] > 0) || glow.has(b) || s.fixed.has(i)) continue;
+    for (let j = 1; j <= reach; j++) { const a = at(X, Y - j); if (a === b) break; if (a == null || a < 0 || glow.has(a) || noc.has(a)) break;
+      let t = 0; while (t < tall && at(X, Y - j - t) === a) t++; if (t < tall) break; s.l[i] = Math.min(s.l[i], 1); break; } }
+  if (KK >= 1.5) for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X, b = M[i]; if (b == null || b < 0 || s.l[i] !== 1 || glow.has(b)) continue;
+    if (at(X + 1, Y) == null || at(X, Y + 1) == null || at(X + 1, Y + 1) == null) s.l[i] = 2; }
+  for (const [x, y, r] of o.spec || []) A.fineEach(s, x - r - 1, y - r - 1, x + r + 1, y + r + 1, (px, py, X, Y) => { const i = Y * W + X; if (M[i] != null && M[i] >= 0 && s.l[i] > 0 && Math.hypot(px - x, py - y) <= r) s.l[i] = 4; }); };
+const front3d = (f, o = {}) => s => { s.f3 = { ...o }; const ol = s.outline; s.outline = function () { if (!this.f3done) { this.f3done = true; finish3d(this); } return ol.apply(this, arguments); }; f(s); };
+const LIGHT3 = {
+  cinder: { glow: ['flame', 'core', 'ember'] },
+  bogwisp: { glow: ['wisp', 'tongue', 'heart'] }
+};
+const own = (id, front, side, o = {}) => K.own(id, front3d(front, LIGHT3[id] || {}), front3d(side, LIGHT3[id] || {}), o);
 
 /* ---------- small helpers for this batch ---------- */
 /* bird toes: a front view spreads three toes, a side view reaches three forward and one back */
@@ -25,6 +69,11 @@ const fan = (s, cx, cy, r, a0, a1, n, w, f) => { for (let i = 0; i < n; i++) { c
 /* rings across a fan (tail bands): pixels of material on at distance r0..r1 from (cx, cy) repaint as m2 */
 const band = (s, on, m2, lv, cx, cy, r0, r1) => paint(s, on, m2, lv, (px, py) => { const d = Math.hypot(px - cx, py - cy); return d >= r0 && d < r1; });
 const W = '#ffffff', INK = '#1e1418';
+/* a neck or a limb lit as an upright cylinder, row by row between design rows y0 and y1: a lit edge, its brightest
+   band a third of the way across, the core shadow down its right side and a step of reflected light at the far edge */
+const cyl = (s, m, y0, y1) => { const W = s.W, KK = s.K || 1; for (let Y = Math.floor(y0 * KK); Y < Math.min(s.H, Math.ceil(y1 * KK)); Y++) for (let X = 0; X < W; X++) { if (s.m[Y * W + X] !== m || (X > 0 && s.m[Y * W + X - 1] === m)) continue;
+  let n = 0; while (X + n < W && s.m[Y * W + X + n] === m) n++; for (let j = 0; j < n; j++) { const i = Y * W + X + j, f = n > 1 ? j / (n - 1) : .5; if (!(s.l[i] > 0)) continue;
+    s.l[i] = f < .1 ? 3 : f < .4 ? (n >= 5 ? 4 : 3) : f < .62 ? 2 : f < .9 || n < 5 ? 1 : 2; } } };
 
 /* =============================== CHICKEN =============================== */
 /* a white farmyard hen: a red serrated comb and wattles, a short yellow beak, neck hackles over a plump breast, a
@@ -70,7 +119,7 @@ const pigeonF = s => { const m = pigMats(s);
   s.ell(22.6, 44, 3.6, 8.6, m.wing); s.ell(41.4, 44, 3.6, 8.6, m.wing); relight(s, m.wing, 28, 38, 16, 14, { max: 3 });
   paint(s, m.wing, m.prim, 1, (x, y) => y > 49, [18, 41, 46, 54]); paint(s, m.wing, m.patch, 3, (x, y) => Math.abs(y - 41.6) < .7, [18, 40, 46, 43]); contact(s, m.body, m.wing, 1);
   s.ell(32, 40, 7.6, 7.4, m.breast); relight(s, m.breast, 30, 37, 8, 8); contact(s, m.breast, m.body, 2);
-  tube(s, [[32, 34], [32, 28]], 5.4, 4.6, m.neck); s.ell(27.6, 33, 1.8, 1.4, m.patch, { flat: 3 }); s.ell(36.4, 33, 1.8, 1.4, m.patch, { flat: 3 });
+  tube(s, [[32, 34], [32, 28]], 5.4, 4.6, m.neck); cyl(s, m.neck, 27, 35); s.ell(27.6, 33, 1.8, 1.4, m.patch, { flat: 3 }); s.ell(36.4, 33, 1.8, 1.4, m.patch, { flat: 3 });
   s.ell(32, 25.4, 5.4, 5.2, m.head); soft(s, m.head, 30, 24, 6, 7);
   s.ell(32, 28.4, 1.4, 1.8, m.beak); s.ell(32, 26.8, 1.3, .8, m.cere, { flat: 3 });
   s.outline();
@@ -130,7 +179,7 @@ const gooseF = s => { const m = gooMats(s);
   s.ell(32, 50, 8, 5.4, m.belly); relight(s, m.belly, 30, 46, 9, 7);
   s.ell(20.6, 43, 3.8, 8, m.wing); s.ell(43.4, 43, 3.8, 8, m.wing); relight(s, m.wing, 28, 36, 18, 16, { max: 3 });
   scallops(s, m.wing, m.edge, 3, [16, 35, 48, 51], 3.6, 3, 1.2, .38); contact(s, m.body, m.wing, 1);
-  tube(s, [[32, 36], [32, 26], [32, 19]], 4.6, 3.4, m.neck); grain(s, m.neck, (x, y, l, fx, fy) => (Math.abs(fx - 32) < 2.6 && fy > 22 && Math.round(fy) % 3 === 0 ? 1 : null));
+  tube(s, [[32, 36], [32, 26], [32, 19]], 4.6, 3.4, m.neck); cyl(s, m.neck, 18, 37); grain(s, m.neck, (x, y, l, fx, fy) => (fx > 30.2 && fx < 33.4 && fy > 23 && fy < 35 && ((Math.round(fy * 2) + Math.round(fx)) % 7 === 0) ? Math.max(1, l - 1) : null));
   s.ell(32, 15.6, 4.8, 4.6, m.neck); soft(s, m.neck, 31, 14, 5, 6, { min: 2 });
   s.ell(32, 20.4, 2.2, 3.4, m.bill); s.ell(32, 23.4, 1.3, .9, m.nail, { flat: 3 });
   s.outline();
@@ -218,7 +267,7 @@ const turkeyF = s => { const m = turMats(s);
   s.ell(20.6, 47, 3.6, 7.6, m.wing); s.ell(43.4, 47, 3.6, 7.6, m.wing); relight(s, m.wing, 28, 40, 18, 14, { max: 3 }); bars(s, m.wing, m.wbar, 3, 0, 1, 3, .9, [16, 48, 48, 56]);
   scallops(s, m.body, m.scal, 3, [21, 34, 43, 53], 3.6, 3, 1.3, .4); contact(s, m.body, m.wing, 1);
   tube(s, [[32, 40], [32.4, 47]], 1.4, .7, m.beard);
-  tube(s, [[32, 34], [32, 26]], 2.8, 2.4, m.head); s.ell(32, 22.4, 4.4, 4.6, m.head); relight(s, m.head, 31, 20, 5, 6);
+  tube(s, [[32, 34], [32, 26]], 2.8, 2.4, m.head); s.ell(32, 22.4, 4.4, 4.6, m.head); relight(s, m.head, 31, 20, 5, 6); cyl(s, m.head, 27, 35);
   s.ell(30.4, 30, 2, 3.6, m.red); s.ell(33.6, 30.6, 2, 3.4, m.red);
   s.ell(32, 25.8, 1.3, 1.6, m.beak); tube(s, [[33, 23.6], [34, 27], [33.4, 29.6]], .9, .7, m.red);
   s.outline();
@@ -246,7 +295,7 @@ const bustardF = s => { const m = busMats(s);
   s.ell(20.4, 38, 3.6, 8, m.back); s.ell(43.6, 38, 3.6, 8, m.back); scallops(s, m.back, m.bar, 1, [14, 28, 50, 46], 3.4, 2.8, 1.2, .4); paint(s, m.back, m.white, 3, (x, y) => y > 43 && (x < 23 || x > 41), [14, 40, 50, 48]);
   s.ell(32, 42, 8.6, 7.6, m.belly); relight(s, m.belly, 30, 39, 9, 9);
   s.ell(32, 32, 8.6, 4, m.chest); relight(s, m.chest, 30, 30, 9, 5);
-  tube(s, [[32, 30], [32, 21]], 4.6, 4, m.neck); s.ell(32, 16.4, 5, 5, m.head); soft(s, m.head, 31, 15, 6, 6);
+  tube(s, [[32, 30], [32, 21]], 4.6, 4, m.neck); cyl(s, m.neck, 19, 31); s.ell(32, 16.4, 5, 5, m.head); soft(s, m.head, 31, 15, 6, 6);
   s.ell(32, 20.2, 1.4, 1.8, m.beak);
   s.outline();
   for (const d of [-1, 1]) { stroke(s, 32 + d * 2, 21.6, 32 + d * 7.6, 22.6, '#f8f6f0', .55); stroke(s, 32 + d * 2.2, 22.6, 32 + d * 7, 24.6, '#f8f6f0', .5); stroke(s, 32 + d * 1.8, 23.4, 32 + d * 5.6, 26.2, '#f8f6f0', .45); }
