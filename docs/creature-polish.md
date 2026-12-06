@@ -76,7 +76,14 @@ batch writes **only its own file**, already created and loaded so no batch edits
 `form` shades an ellipsoid volume (lit top-left, a cool core shadow, a reflected rim on the shadow side, a small
 specular spot on wet or hard forms), `cast` drops a shadow under a front part onto the part behind it (head on chest,
 belly on legs, hood on face), `socket` sinks the eyes and `bounce` lifts the shadow edge facing the ground. Faces stay
-without grain. The golems' blocks were already lit and are unchanged.
+without grain. The golems are bodies of stones: squared, uneven boulders of many sizes (a great chest and shoulder
+mass, arms of stacked boulders), each lit as a solid, sunk into dark joints with occlusion below and right, one core
+shadow over the mass and the head's shadow on the chest; the magma golem's lava joints light the stone beside them.
+Near-white coats (the polar bear, the white hart, the yeti, the mountain goat, the ice wolf, the cow, goat and sheep,
+white rumps and bellies, the cloud giant's beard and cloud) are modelled by their shadows (`A.POLISH_3D.pale` and
+`paleEdge`): a warm cream base, cool blue-lilac shadow planes, a cool reflected edge and the underside in shadow.
+The kobold's candle flame is told by contrast at its small size: an orange skirt, a yellow body, a white-hot core and
+its warm light on the helm.
 
 **Avoiding conflicts.** Two batches never edit the same file:
 
@@ -221,11 +228,11 @@ group's front and side at 96 and 128 px.
 | --- | --- | --- | --- | --- | --- | --- |
 | `troll` | Mountain troll | people / giants | pixel_polish_3.js `trollFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `trollSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 | `drake` | Ember drake | mythical beasts (dragons) | pixel_polish_6.js `drakeFront(DRAKE)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | pixel_polish_6.js `drakeSide(DRAKE)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | polished | 6 |
-| `golem` | Sky golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
+| `golem` | Sky golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: a body of lit boulders in dark joints) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 | `wyvern` | Cloud wyvern | mythical beasts (dragons) | pixel_polish_6.js `wyvFront(WYVERN)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | pixel_polish_6.js `wyvSide(WYVERN)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | polished | 6 |
 | `horror` | Abyssal horror | monsters | pixel_polish_5.js `horrorF` (A.POLISH.own); 64 x 64 the same drawing (big) | pixel_polish_5.js `horrorS` (A.POLISH.own); 64 x 64 the same drawing (big) | polished | 5 |
 | `yeti` | Yeti | people / giants | pixel_polish_3.js `yetiFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `yetiSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
-| `magma_golem` | Magma golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
+| `magma_golem` | Magma golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: basalt boulders in glowing lava joints) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 | `storm_elemental` | Storm elemental | monsters | pixel_polish_5.js `stormF` (A.POLISH.own); 64 x 64 the same drawing (big) | pixel_polish_5.js `stormS` (A.POLISH.own); 64 x 64 the same drawing (big) | polished | 5 |
 | `cloud_giant` | Cloud giant | people / giants | pixel_polish_3.js `giantFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: hair with a lit crown, cool grey-blue shadow, a parting and strands, shared by `tw_skyreach_3`) | pixel_polish_3.js `giantSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 

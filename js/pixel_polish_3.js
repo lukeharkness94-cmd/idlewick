@@ -137,7 +137,19 @@ const candleHat = (s, m, x0, cy, r) => { const y0 = cy - r * .32, top = y0 - r *
   s.ell(x0, top + .6, 3, 1.2, m.x1); s.rect(x0 - 1.5, top - 1.4, 3, 2, m.x1); s.ell(x0 + 1.6, top - .4, .9, 1.1, m.x1); s.ell(x0 - 1.6, top + .2, .8, 1, m.x1);
   relight(s, m.x1, x0 - 1.6, top - 1.4, 3, 4, { max: 4 });
   s.poly([[x0, top - 4.8], [x0 + 1.4, top - 2.8], [x0 + .9, top - 1.9], [x0 - .9, top - 1.9], [x0 - 1.4, top - 2.8]], m.glowM, { flat: 3 }); };
-const candleMarks = (s, x0, cy, r) => { const top = cy - r * .32 - r * .74; fe(s, x0, top - 3, .6, .85, '#fff6c8'); stroke(s, x0, top - 2.3, x0, top - 1.5, '#2a1a14', .3); };
+/* the flame and its light (third pass): small at the kobold's real size, so it is told by contrast, not size: a deep
+   orange skirt, a yellow body and a white-hot core pixel over the dark wick, and the flame's warm light caught on the
+   helm's dome either side of the candle. Each mark is set on the fine pixel holding its design point, so it shows at
+   every detail. */
+const candleMarks = (s, x0, cy, r) => { const top = cy - r * .32 - r * .74, K = s.K || 1, glowId = s.m[Math.floor((top - 3) * K) * s.W + Math.floor(x0 * K)];
+  const at = (x, y, c, need) => { const X = Math.floor(x * K), Y = Math.floor(y * K); if (X < 0 || Y < 0 || X >= s.W || Y >= s.H) return; const g = s.gf(X, Y); if (need && (g == null || g < 0)) return; s.ff(X, Y, c); };
+  A.fineEach(s, x0 - 1.6, top - 5, x0 + 1.6, top - 1.8, (px, py, X, Y) => { if (glowId == null || s.m[Y * s.W + X] !== glowId || s.l[Y * s.W + X] === 0) return; s.ff(X, Y, py > top - 2.6 ? '#ff7a1a' : '#ffd040'); });
+  fe(s, x0, top - 3, .6, .85, '#fffbe8'); at(x0, top - 3, '#ffffff'); stroke(s, x0, top - 2.3, x0, top - 1.5, '#2a1a14', .3);
+  /* the flame's light on the helm: a warm glint each side of the candle's foot */
+  const wax = s.m[Math.floor((top + .6) * K) * s.W + Math.floor(x0 * K)];
+  A.fineEach(s, x0 - 5, top, x0 + 5, top + 3.4, (px, py, X, Y) => { const i = Y * s.W + X, g = s.m[i]; if (g == null || g < 0 || g === wax || g === glowId || s.l[i] === 0 || s.fixed.has(i)) return;
+    const d = Math.hypot((px - x0) / 1.25, py - top - .4); if (d > 3.9) return; s.ff(X, Y, d < 3 ? (px < x0 ? '#ffd890' : '#f0a850') : (px < x0 ? '#e0b070' : '#b08050')); });
+  at(x0, top - 3, '#ffffff'); };
 
 /* ---- heads, front ---- */
 /* a head is lit as its own volume: its skin, helm and skull are materials of their own, so the head's light never
@@ -616,7 +628,11 @@ const trollSide = p => s => { const m = trollM(s, p), c = Object.assign({}, TROL
 /* the yeti: white shaggy fur in clumps, ice crusted along the shoulders, a blue leathery face with a fanged roar,
    long arms ending in dark claws */
 const YETI = { fur: '#eef2f4', face: '#7a9ab8', ice: '#9ad8f4', claw: '#2a3040', mouth: '#5a2030' };
-const yetiM = (s, p) => { const c = Object.assign({}, YETI, p); return mats(s, { fur: [c.fur, { lo: .36, cool: '#5a6a9a' }], head: [c.fur, { lo: .36, cool: '#5a6a9a' }], furD: [mix(c.fur, '#4a5a80', .22), { lo: .36, cool: '#3a4a7a' }], face: [c.face, { hi: .35 }], ice: [c.ice, { hi: .5, gl: .8 }], claw: c.claw }); };
+/* the yeti's white coat is modelled by its shadows (third pass, as batch 1's pale coats): cream with cool blue-lilac
+   shadow planes, a cool reflected edge and its underside in shadow (A.POLISH_3D.pale, paleEdge after the outline) */
+const paleUp = (s, ids, o) => { const P = A.POLISH_3D; for (const id of ids) P.pale(s, id, o); const o0 = s.outline.bind(s); s.outline = (...a) => { const r = o0(...a); P.paleEdge(s, ids); return r; }; };
+const yetiM = (s, p) => { const c = Object.assign({}, YETI, p), m = mats(s, { fur: [c.fur, { lo: .36, cool: '#5a6a9a' }], head: [c.fur, { lo: .36, cool: '#5a6a9a' }], furD: [mix(c.fur, '#4a5a80', .22), { lo: .36, cool: '#3a4a7a' }], face: [c.face, { hi: .35 }], ice: [c.ice, { hi: .5, gl: .8 }], claw: c.claw });
+  paleUp(s, [m.fur, m.head], { cool: '#5a6ab0', warm: '#a8a8a0', cream: .16 }); return m; };
 const yetiFront = p => s => { const m = yetiM(s, p), c = Object.assign({}, YETI, p); s.noGrain = [m.head, m.face];
   tube(s, [[24, 44], [23, 57]], 5.6, 5.2, m.furD); tube(s, [[40, 44], [41, 57]], 5.6, 5.2, m.furD); s.ell(22.4, 58, 6.6, 2.8, m.furD); s.ell(41.6, 58, 6.6, 2.8, m.furD);
   s.ell(32, 36, 16.6, 15, m.fur); soft(s, m.fur, 27, 28, 22, 20, { max: 3 });
@@ -652,8 +668,10 @@ const yetiSide = p => s => { const m = yetiM(s, p), c = Object.assign({}, YETI, 
 /* the cloud giant: a tall old giant in sky-blue robes with a white beard to his belt, a gold-capped staff and cloud
    curling round his feet */
 const CGIANT = { skin: '#dce4ec', robe: '#5a6aa8', robe2: '#3a4a7a', beard: '#f4f6f8', gold: '#e0b850', staff: '#8a6a40', cloud: '#f2f6fa', belt: '#e0b850' };
-const giantM = (s, p) => { const c = Object.assign({}, CGIANT, p); return mats(s, { skin: c.skin, face: c.skin, robe: [c.robe, { hi: .3 }], robe2: c.robe2, beard: [c.beard, { lo: .36, cool: '#6a7aa0' }],
-  hair: [mix(c.beard, '#7a8aa8', .2), mix(c.beard, '#4a5a88', .42), mix(c.beard, '#8a98b4', .2), mix(c.beard, '#ffffff', .4), '#ffffff'], gold: [c.gold, { hi: .4, gl: .7 }], staff: c.staff, cloud: [c.cloud, { lo: .3, cool: '#8a9ac0' }], belt: c.belt }); };
+const giantM = (s, p) => { const c = Object.assign({}, CGIANT, p), R = mats(s, { skin: c.skin, face: c.skin, robe: [c.robe, { hi: .3 }], robe2: c.robe2, beard: [c.beard, { lo: .36, cool: '#6a7aa0' }],
+  hair: [mix(c.beard, '#7a8aa8', .2), mix(c.beard, '#4a5a88', .42), mix(c.beard, '#8a98b4', .2), mix(c.beard, '#ffffff', .4), '#ffffff'], gold: [c.gold, { hi: .4, gl: .7 }], staff: c.staff, cloud: [c.cloud, { lo: .3, cool: '#8a9ac0' }], belt: c.belt });
+  /* the white beard and the cloud at his feet are modelled by their shadows (third pass) */
+  const m = Object.assign({}, R); paleUp(s, [m.beard, m.cloud], { cool: '#5a6ab0', warm: '#a8a8a0', cream: .14 }); return m; };
 /* the cloud giant's crown of hair (owner, 6 Dec 2026, third pass: "hair still very white and flat on top; give the crown
    volume"): a dome lit from the top left, its lit locks near white and its shadow planes a cool grey-blue, a parting at
    (px, py) and strands that fan from it down and round the head, each with a dark groove and a lit sheen on the lit side */
@@ -695,44 +713,106 @@ const giantSide = p => s => { const m = giantM(s, p); s.noGrain = [m.face, m.ski
   for (const [x, r] of [[12, 4], [18, 4.6], [25, 4], [32, 4.6], [39, 4], [45, 4.6]]) s.ell(x, 57.4, r, 2.8, m.cloud);
   s.outline(); peye(s, 34.6, 14.4, { rx: .8, ry: 1.1 }); stroke(s, 32.6, 12, 36.6, 12.6, '#a8b0c0', .6); };
 
-/* the golems: blocks of stone over a core that shows in every joint; the sky golem pale with moss, a carved rune on
-   the breast and glowing cyan eyes, the magma golem dark basalt with lava in its joints and cracks and a molten heart.
-   Each block is lit as its own stone (light on its top-left edges and face, shadow to the bottom right) */
+/* the golems: a body built of stones over a core that shows in every joint; the sky golem pale with moss, a carved
+   rune on the breast and glowing cyan eyes, the magma golem dark basalt with lava in its joints and cracks and a molten
+   heart. Each stone is its own rounded boulder (a big chest and shoulder mass, smaller belly and hip stones, arms of
+   stacked boulders), lit as a solid from the top left; joints sink into dark occlusion (on the magma golem the lava in
+   them lights its neighbours), the chest mass carries one core shadow and the head casts onto it. */
 const GOLEM = { stone: '#c8c0a8', moss: '#6a8a4a', rune: '#7ae8ff', core: '#3a3830', seam: null };
-const golemM = (s, p) => { const c = Object.assign({}, GOLEM, p); return mats(s, { stone: [c.stone, { lo: .38 }], stoneD: [mix(c.stone, '#1a1830', .3), { lo: .38 }], moss: c.moss,
-  core: c.seam ? [mix(c.rune, '#2a0800', .55), mix(c.rune, '#3a1000', .3), c.rune, mix(c.rune, '#ffffff', .45), '#fff8d0'] : c.core,
+const golemM = (s, p) => { const c = Object.assign({}, GOLEM, p); return mats(s, { stone: [c.stone, { lo: .4 }], stoneD: [mix(c.stone, '#1a1830', .26), { lo: .4 }], moss: c.moss,
+  heat: [mix(c.stone, '#2a0800', .2), mix(c.stone, c.rune, .28), mix(c.stone, c.rune, .5), mix(c.rune, '#ffffff', .2), '#fff0c0'],
+  core: c.seam ? [mix(c.rune, '#2a0800', .55), mix(c.rune, '#3a1000', .3), c.rune, mix(c.rune, '#ffffff', .45), '#fff8d0'] : [mix(c.core, '#000000', .3), mix(c.core, '#000000', .15), c.core, c.core, c.core],
   rune: [mix(c.rune, '#101820', .5), mix(c.rune, '#101820', .2), c.rune, mix(c.rune, '#ffffff', .5), '#ffffff'] }); };
-const blocks = (s, m, list) => { for (const [x, y, w, h] of list) s.rect(x - .8, y - .8, w + 1.6, h + 1.6, m.core, { flat: 2 });
-  for (const [x, y, w, h, dark] of list) { const M = dark ? m.stoneD : m.stone; s.rect(x, y, w, h, M, { flat: 2 });
-    paint(s, M, M, 3, (px, py) => (px - x) / w + (py - y) / h < .42, [x, y, x + w, y + h]); paint(s, M, M, 1, (px, py) => (px - x) / w + (py - y) / h > 1.5, [x, y, x + w, y + h]);
-    paint(s, M, M, 1, (px, py) => hash(Math.floor(px * 1.3), Math.floor(py * 1.3) + 11) < .05, [x + 1, y + 1, x + w - 1, y + h - 1]); s.edges(M); }
-  /* the core shows only in the joints: its rim round the outside is taken back to the stones' edge */
-  const W = s.W, H = s.H; for (let n = Math.ceil(.8 * s.K); n > 0; n--) { const cut = []; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] !== m.core) continue;
-    if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => { const X2 = X + a, Y2 = Y + b; return X2 < 0 || Y2 < 0 || X2 >= W || Y2 >= H || s.m[Y2 * W + X2] == null; })) cut.push(i); } for (const i of cut) s.m[i] = null; } };
-const cracks = (s, m, c, list) => { if (!c.seam) return; for (const pts of list) tube(s, pts, .5, .35, m.core, { flat: 3 }); };
+/* a boulder lit as a solid, as A.POLISH_3D.form does (the same light, thresholds and reflected rim), but walked only
+   over the stone's own box so twenty stones cost what one whole-sprite pass would */
+const LV3 = (() => { const v = [-.52, -.64, .56], n = Math.hypot(...v); return v.map(x => x / n); })();
+const lightStone = (s, M, cx, cy, rx, ry, spec, inside) => { const W = s.W, H = s.H, ex = rx * 1.12, ey = ry * 1.12;
+  A.fineEach(s, cx - ex * 1.3, cy - ey * 1.3, cx + ex * 1.3, cy + ey * 1.3, (px, py, X, Y) => { if (X < 0 || Y < 0 || X >= W || Y >= H) return; const i = Y * W + X; if (s.m[i] !== M || !(s.l[i] > 0) || !inside(px, py)) return;
+    let nx = (px - cx) / ex, ny = (py - cy) / ey; const d = Math.hypot(nx, ny); if (d > 1.4) return; if (d > .97) { nx *= .97 / d; ny *= .97 / d; }
+    const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), v = nx * LV3[0] + ny * LV3[1] + nz * LV3[2], c = (X + Y) % 2 ? .045 : -.045;
+    let st = v > .48 + c ? 3 : v > .1 + c ? 2 : 1; if (spec && (nx + .36) ** 2 + (ny + .44) ** 2 < .02) st = 4;
+    if (st === 1 && d > .84 && nx * .6 + ny * .55 > .3) st = 2; s.l[i] = st; }); };
+/* stones: [cx, cy, rx, ry, dark], drawn back to front; each sits in its own dark joint, then is lit as a boulder */
+const stones = (s, m, c, list) => {
+  for (const [cx, cy, rx, ry, dark] of list) { const M = dark ? m.stoneD : m.stone, k = rx + ry, sd = Math.floor(cx * 13 + cy * 7);
+    /* a squared, slightly uneven boulder: a superellipse whose radius wanders a little round it, seeded by its place */
+    const rad = a => { const ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)); return Math.pow(Math.pow(ca, 3) + Math.pow(sa, 3), -1 / 3) * (1 + .07 * Math.sin(a * 3 + sd) + .05 * Math.sin(a * 5 + sd * .7)); };
+    const R = new Float32Array(65); for (let i = 0; i <= 64; i++) R[i] = rad(i / 64 * Math.PI * 2 - Math.PI);
+    const radAt = a => { const t = (a + Math.PI) / (Math.PI * 2) * 64, i = Math.floor(t); return R[i] + (R[Math.min(64, i + 1)] - R[i]) * (t - i); };
+    const within = (px, py, gx, gy, g, f) => { const ux = (px - gx) / (rx + g), uy = (py - gy) / (ry + g); return Math.hypot(ux, uy) <= radAt(Math.atan2(uy, ux)) * f; };
+    const inside = (px, py) => within(px, py, cx, cy, 0, 1.04);
+    const fill = (gx, gy, g, mat) => { const ex = (rx + g) * 1.25, ey = (ry + g) * 1.25; A.fineEach(s, gx - ex, gy - ey, gx + ex, gy + ey, (px, py, X, Y) => { if (X < 0 || Y < 0 || X >= s.W || Y >= s.H) return; if (within(px, py, gx, gy, g, 1)) s.sf(X, Y, mat, 2); }); };
+    fill(cx + .25, cy + .3, .9, m.core); fill(cx, cy, 0, M);
+    lightStone(s, M, cx, cy, rx, ry, k > 9, inside);
+    /* chips and pits on the face of the stone, from its own hash */
+    paint(s, M, M, 1, (px, py) => { const h = hash(Math.floor(px * 1.6 + cx * 7), Math.floor(py * 1.6 + cy * 5)); return h < .045 && ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 < .6; }, [cx - rx, cy - ry, cx + rx, cy + ry]);
+    paint(s, M, M, 3, (px, py) => { const h = hash(Math.floor(px * 1.6 + cx * 3), Math.floor(py * 1.6 + cy * 9)); return h < .03 && (px - cx) / rx + (py - cy) / ry < -.4; }, [cx - rx, cy - ry, cx + rx, cy + ry]); } };
+/* after the stones: the core's rim on the silhouette goes (the stones make the outline), stone beside a joint on its
+   lower or right side sinks into occlusion (or, beside lava, takes its glow), and the body's mass gets a core shadow */
+const joints = (s, m, c, body) => { const W = s.W, H = s.H, K = s.K || 1, S = [m.stone, m.stoneD];
+  { /* core within n steps of empty space goes, found in one breadth-first walk from the empty pixels */
+    const n = Math.ceil(1.3 * K), dist = new Int16Array(W * H).fill(-1), q = []; for (let i = 0; i < W * H; i++) if (s.m[i] == null) { dist[i] = 0; q.push(i); }
+    for (let h = 0; h < q.length; h++) { const i = q[h], X = i % W, dd = dist[i]; if (dd >= n) continue;
+      for (const j of [X > 0 ? i - 1 : -1, X + 1 < W ? i + 1 : -1, i - W, i + W]) { if (j < 0 || j >= W * H || dist[j] >= 0 || s.m[j] !== m.core) continue; dist[j] = dd + 1; q.push(j); } }
+    for (let i = 0; i < W * H; i++) if (dist[i] > 0) s.m[i] = null;
+    /* pixels at the sprite's border count as next to empty space */ }
+  const w = Math.max(1, Math.round(K * .6)), occ = [], hot = [];
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (!S.includes(s.m[i]) || !(s.l[i] > 0)) continue;
+    let near = false, any = false; for (let j = 1; j <= w && !near; j++) { if (X + j < W && s.m[i + j] === m.core) near = true; if (Y + j < H && s.m[i + j * W] === m.core) near = true; }
+    for (let j = 1; j <= w && !any; j++) for (const [a, b] of [[j, 0], [-j, 0], [0, j], [0, -j]]) { const X2 = X + a, Y2 = Y + b; if (X2 >= 0 && Y2 >= 0 && X2 < W && Y2 < H && s.m[Y2 * W + X2] === m.core) any = true; }
+    let touch = false; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X2 = X + a, Y2 = Y + b; if (X2 >= 0 && Y2 >= 0 && X2 < W && Y2 < H && s.m[Y2 * W + X2] === m.core) touch = true; }
+    if (c.seam && touch) hot.push(i); else if (near) occ.push(i); }
+  for (const i of occ) s.l[i] = 1; for (const i of hot) { s.m[i] = m.heat; s.l[i] = 2; }
+  /* the body's one core shadow: the planes of the whole mass turned from the light drop a step */
+  const [bx, by, brx, bry] = body; A.bossGrain(s, m.stone, (x, y, l, fx, fy) => { if (l === 0) return null; const nx = (fx + .5 - bx) / brx, ny = (fy + .5 - by) / bry; if (nx * nx + ny * ny > 1.1) return null;
+    return nx * .62 + ny * .5 > .42 + (ck2(s, fx, fy) ? .05 : -.05) ? Math.max(1, l - 1) : null; });
+  A.bossGrain(s, m.stoneD, (x, y, l, fx, fy) => { const nx = (fx + .5 - bx) / brx, ny = (fy + .5 - by) / bry; if (l === 0 || nx * nx + ny * ny > 1.1) return null; return nx * .62 + ny * .5 > .42 ? Math.max(1, l - 1) : null; }); };
+const ck2 = (s, fx, fy) => { const k = s.K || 1; return (Math.round((fx + .5) * k - .5) + Math.round((fy + .5) * k - .5)) % 2; };
+const cracks = (s, m, c, list) => { if (!c.seam) return; for (const pts of list) tube(s, pts, .45, .3, m.core, { flat: 3 }); };
 const golemFront = p => s => { const m = golemM(s, p), c = Object.assign({}, GOLEM, p);
-  blocks(s, m, [[20, 46.4, 9, 8.2], [35, 46.4, 9, 8.2], [18.4, 55.4, 12, 4.2], [33.6, 55.4, 12, 4.2],
-    [16, 24.6, 15.4, 10], [32.6, 24.6, 15.4, 10], [19, 35.8, 12.4, 9.4], [32.6, 35.8, 12.4, 9.4],
-    [5.4, 24.6, 9.4, 9], [6.4, 34.8, 8, 8.6, 1], [4.4, 44.6, 11.4, 8.6], [49.2, 24.6, 9.4, 9], [49.6, 34.8, 8, 8.6, 1], [48.2, 44.6, 11.4, 8.6],
-    [24, 8, 16, 15.4]]);
-  cracks(s, m, c, [[[20, 27], [23, 30], [22, 33]], [[44, 26], [41, 29], [43, 32]], [[22, 38], [25, 41]], [[9, 46], [12, 49]], [[29, 10], [27.4, 13]]]);
-  if (c.seam) s.ell(32, 33, 4.4, 4.4, m.core, { flat: 3 });
-  else { s.ell(18.4, 24.8, 4, 2.2, m.moss); s.ell(26, 8.6, 3.4, 1.8, m.moss); s.ell(46, 45, 2.4, 1.6, m.moss); s.ell(9, 24.6, 2.6, 1.6, m.moss); fur(s, m.moss, 1, [5, 6, 50, 48], 1, 3); }
-  s.rect(27, 18.6, 10, 1.4, m.stoneD, { flat: 1 });
-  s.outline(); glow(s, 28.4, 13.6, c.rune, 1.5, 1.1); glow(s, 35.6, 13.6, c.rune, 1.5, 1.1);
-  if (c.seam) glow(s, 32, 33, '#fff8c0', 2.4, 2.4);
-  else for (const [a, b, d, e] of [[23, 27.6, 23, 32], [23, 29.8, 26, 27.6], [41, 27.6, 41, 32], [41, 29.8, 38, 32]]) stroke(s, a, b, d, e, c.rune, .4); };
+  stones(s, m, c, [
+    /* legs: thigh boulders over broad feet */
+    [24.4, 50.4, 5.2, 4.6, 1], [39.6, 50.4, 5.2, 4.6, 1], [23.8, 57, 6.6, 2.9], [40.2, 57, 6.6, 2.9],
+    /* hips and belly */
+    [32, 44.6, 9.6, 3.8, 1], [26.6, 39.2, 5.8, 4.2], [37.6, 39.6, 5.2, 4], [32, 34.6, 3.4, 2.8, 1],
+    /* arms: stacked boulders, the fists the biggest */
+    [11.2, 35.6, 4.4, 4.6, 1], [52.8, 35.6, 4.4, 4.6, 1], [10.2, 43.4, 5.2, 4.2], [53.8, 43.4, 5.2, 4.2], [10.6, 50.6, 6, 4.4], [53.4, 50.6, 6, 4.4],
+    /* the chest mass: two great slabs and the shoulders over them */
+    [24.6, 29.4, 8.4, 6.4], [39.4, 29.6, 8.2, 6.2], [13.4, 27, 6.4, 5.4], [50.6, 27.2, 6.2, 5.2],
+    /* the head, a brow stone over it */
+    [32, 16, 7.6, 7.2], [32, 10.6, 5.4, 2.6, 1]]);
+  joints(s, m, c, [32, 34, 22, 16]);
+  /* the head's cast shadow on the chest, the brow's on the eyes */
+  paint(s, [m.stone, m.stoneD], m.stone, 1, (px, py) => ((px - 32.8) / 7) ** 2 + ((py - 24.4) / 1.7) ** 2 < 1, [24, 22, 41, 27]);
+  paint(s, m.stone, m.stone, 1, (px, py) => py > 13 && py < 16.6 && Math.abs(px - 32) < 6.2 && Math.abs(px - 32) > .8, [25, 12, 39, 17]);
+  s.rect(28.4, 19.4, 7.4, 1.1, m.stoneD, { flat: 0 });
+  cracks(s, m, c, [[[20, 26.6], [22.6, 29.6], [21.6, 32.6]], [[44, 26.4], [41.4, 29.4], [43, 32.2]], [[24, 37.6], [26.6, 40.6]], [[9, 49], [12, 51.6]], [[29, 12.6], [27.6, 15]]]);
+  if (c.seam) s.ell(32, 31.8, 3.6, 3.6, m.core, { flat: 3 });
+  else { s.ell(17.4, 22.8, 3.8, 1.6, m.moss); s.ell(27.4, 9, 3, 1.4, m.moss); s.ell(45.6, 37, 2.2, 1.3, m.moss); s.ell(9.4, 23, 2.4, 1.3, m.moss); s.ell(36.6, 54.8, 2.2, 1.1, m.moss); fur(s, m.moss, 1, [5, 6, 50, 56], 1, 3); }
+  s.outline(); glow(s, 28.8, 15, c.rune, 1.4, 1); glow(s, 35.2, 15, c.rune, 1.4, 1);
+  if (c.seam) glow(s, 32, 31.8, '#fff8c0', 2, 2);
+  else for (const [a, b, d, e] of [[23, 27, 23, 31.4], [23, 29.2, 26, 27], [41, 27, 41, 31.4], [41, 29.2, 38, 31.4]]) stroke(s, a, b, d, e, c.rune, .4); };
 const golemSide = p => s => { const m = golemM(s, p), c = Object.assign({}, GOLEM, p);
-  blocks(s, m, [[14, 26, 8, 8, 1], [14.6, 35, 7, 8, 1], [13.4, 44, 9, 7.6, 1], [20, 46.4, 8, 8.2, 1], [17.6, 55.4, 11, 4.2, 1],
-    [18, 24.6, 12, 10], [31.2, 24.6, 11, 10], [19, 35.8, 11, 9.4], [31.2, 35.8, 10, 9.4], [32, 46.4, 9, 8.2], [32, 55.4, 13, 4.2],
-    [29, 8, 14, 15.4], [43.4, 12.6, 2.6, 6],
-    [33.4, 25, 9, 8], [43.4, 28, 7.6, 7.6], [51.6, 26.6, 9, 9.4]]);
-  cracks(s, m, c, [[[20, 27], [23, 30], [22, 33]], [[33, 38], [36, 41]], [[53, 29], [56, 32]], [[33, 10], [31.4, 13]]]);
-  if (c.seam) s.ell(35, 33, 3.4, 4, m.core, { flat: 3 });
-  else { s.ell(21, 24.8, 4, 2.2, m.moss); s.ell(31, 8.6, 3.4, 1.8, m.moss); s.ell(16, 26, 2.4, 1.4, m.moss); fur(s, m.moss, 1, [12, 6, 50, 48], 1, 3); }
-  s.rect(37, 18.6, 7, 1.4, m.stoneD, { flat: 1 });
-  s.outline(); glow(s, 39.8, 13.6, c.rune, 1.5, 1.1);
-  if (c.seam) glow(s, 35, 33, '#fff8c0', 1.8, 2.2); else for (const [a, b, d, e] of [[37, 27.6, 37, 32], [37, 29.8, 40, 27.6]]) stroke(s, a, b, d, e, c.rune, .4); };
+  stones(s, m, c, [
+    /* the far arm and leg, in the dark behind */
+    [21.6, 34, 4.2, 4.4, 1], [19.4, 41.6, 4.6, 4, 1], [18.8, 48.6, 5.2, 3.8, 1], [25.6, 50.4, 4.8, 4.4, 1], [24.6, 57, 6, 2.8, 1],
+    /* the body: back, belly, hips and the great chest */
+    [24.2, 30, 6.8, 7], [30.6, 39.6, 7.6, 5], [29.6, 45.4, 7.4, 3.4, 1], [33.6, 29.4, 8.6, 7.2],
+    /* the near leg */
+    [35.4, 50.4, 5.2, 4.6], [37.6, 57, 7, 2.9],
+    /* the head and its jutting brow and jaw */
+    [36.4, 16, 7.2, 7.2], [42.6, 18.6, 2.6, 3, 1], [37.4, 10.6, 5, 2.4, 1],
+    /* the near arm reaching forward: shoulder, upper arm, fist */
+    [33.6, 26, 6, 5.2], [43.8, 30.4, 4.6, 4.2], [53.6, 30.8, 6.2, 5]]);
+  joints(s, m, c, [31, 34, 18, 16]);
+  paint(s, [m.stone, m.stoneD], m.stone, 1, (px, py) => ((px - 37.4) / 5.6) ** 2 + ((py - 24.2) / 1.5) ** 2 < 1, [30, 22, 44, 26]);
+  paint(s, m.stone, m.stone, 1, (px, py) => py > 13 && py < 16.4 && px > 38 && px < 43.4, [37, 12, 44, 17]);
+  s.rect(39.4, 19.6, 4.2, 1.1, m.stoneD, { flat: 0 });
+  cracks(s, m, c, [[[21, 27], [23.6, 30], [22.6, 33]], [[30, 38], [33, 41]], [[52, 28.6], [55, 31.6]], [[33, 12.6], [31.6, 15]]]);
+  if (c.seam) s.ell(34.4, 32, 3, 3.4, m.core, { flat: 3 });
+  else { s.ell(21.4, 23.4, 3.6, 1.6, m.moss); s.ell(33, 9, 3, 1.4, m.moss); s.ell(16.4, 33, 2, 1.2, m.moss); fur(s, m.moss, 1, [12, 6, 50, 56], 1, 3); }
+  s.outline(); glow(s, 40.4, 15, c.rune, 1.4, 1);
+  if (c.seam) glow(s, 34.4, 32, '#fff8c0', 1.6, 2); else for (const [a, b, d, e] of [[36.6, 27, 36.6, 31.4], [36.6, 29.2, 39.6, 27]]) stroke(s, a, b, d, e, c.rune, .4); };
 
 /* ================================ REGISTRATION ================================ */
 for (const [id, P] of Object.entries(PEOPLE)) own(id, P.front({}), P.side({}));

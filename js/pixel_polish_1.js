@@ -11,7 +11,19 @@
    pixel art drawn in code; texture from A.POLISH.hash, never Math.random. */
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, K = A && A.POLISH; if (!K) return;
-const { mats, fe, eye, stroke, soft, fur, bars, scallops, tube, relight, contact, grain, paint, swap, hash } = K;
+const { mats: mats0, fe, eye, stroke, soft, fur, bars, scallops, tube, relight, contact, grain, paint, swap, hash } = K;
+/* pale coats (third pass): a body material whose base is near white (the polar bear, the white hart, the mountain goat,
+   the cow, the farm goat and sheep, the ice wolf, a deer's white rump or belly) is modelled by its shadows: re-ramped
+   to warm cream with cool blue-lilac shadow planes (A.POLISH_3D.pale), and its silhouette's shadow side gets a cool
+   reflected edge once the outline is drawn. Frosty (blue-white) coats take a bluer shadow. */
+const PALE_KEYS = ['fur', 'neck', 'head', 'leg', 'belly', 'rump', 'beard', 'ear', 'muz', 'tail'];
+const lumOf = c => { const n = parseInt(c.slice(1, 7), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255); };
+const mats = (s, spec) => { const m = mats0(s, spec), P = A.POLISH_3D, ids = [];
+  for (const k of PALE_KEYS) { const id = m[k]; if (id == null || ids.includes(id)) continue; const b = s.mats[id][2]; if (typeof b !== 'string' || lumOf(b) < 200) continue;
+    const n = parseInt(b.slice(1, 7), 16), blue = (n & 255) - (n >> 16) > 8; P.pale(s, id, blue ? { cool: '#5a6ab0', warm: '#a8a8a0', cream: .16 } : {}); ids.push(id); }
+  if (ids.length && !s.paleIds) { s.paleIds = ids; const o0 = s.outline.bind(s); s.outline = (...a) => { const r = o0(...a); P.paleEdge(s, s.paleIds); return r; }; }
+  else if (ids.length) for (const id of ids) if (!s.paleIds.includes(id)) s.paleIds.push(id);
+  return m; };
 /* settled on the ground line: the kit lifts a drawing whose feet reach below design row 61; a hoof or a flipper that
    stops a little above it is set down onto it the same way (the lowest outlined pixel on the row under the feet at
    every detail, so the hunting, capture and fight scenes stand it on the hero's ground line) */

@@ -45,7 +45,23 @@ const cast = (s, front, back, dy = 1.4, dx = .5, lv = 1, box) => { const W = s.W
   for (const i of hit) s.l[i] = lv; };
 /* an eye socket: the head's material in shadow round where the eye will sit (the brow overhangs it) */
 const socket = (s, m, x, y, rx = 1.6, ry = 1.5, lv = 1) => paint(s, m, m, lv, (px, py) => ((px - x) / rx) ** 2 + ((py - y + .3) / ry) ** 2 < 1 && !(py > y + ry * .55), [x - rx - 1, y - ry - 1, x + rx + 1, y + ry + 1]);
-A.POLISH_3D = { form, bounce, cast, socket };
+/* white forms are modelled by their shadows (third pass): a near-white material is re-ramped so its base sits a step
+   down in warm cream, the planes turned away fall into cool blue-lilac, and the light and highlight keep the white.
+   o.cool tints the shadow (a frosty beast bluer), o.warm the cream. Run before drawing (it replaces the material's
+   ramp by id). paleEdge then gives the shadow side's silhouette a cool reflected edge: pixels of the material in
+   shadow beside the outline on their right or below take the pale sky colour (after the outline). */
+const pale = (s, m, o = {}) => { for (const id of [].concat(m)) { const r = s.mats[id], b = r[2], cool = o.cool || '#6c6aa4', warm = o.warm || '#b8a07a';
+  s.mats[id] = [A.mix(b, '#1a1834', .8), A.mix(b, cool, o.lo || .5), A.mix(b, warm, o.cream || .2), A.mix(b, '#fffaf0', .25), A.mix(b, '#ffffff', .8)]; } };
+const paleEdge = (s, m, c = '#b4c4e8') => { const W = s.W, H = s.H, K = s.K || 1, ms = [].concat(m), hit = [], occ = [], d = Math.max(1, Math.round(K * .9));
+  const off = j => j < 0 || s.m[j] == null || s.l[j] === 0;
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (!ms.includes(s.m[i]) || !(s.l[i] > 0)) continue;
+    const below = Y + 1 < H ? i + W : -1, right = X + 1 < W ? i + 1 : -1;
+    if (s.l[i] <= 2 && (off(below) || (s.l[i] === 1 && off(right)))) { hit.push(i); continue; }
+    /* the underside: a belly, a chin, a jaw seen from below sinks into shadow just above its reflected edge */
+    for (let k = 2; k <= d + 1; k++) { const j = i + k * W; if (Y + k >= H) break; if (off(j)) { const a = i + (k - 1) * W; if (ms.includes(s.m[a]) && X > 0 && X + 1 < W && !off(a - 1) && !off(a + 1)) occ.push(i); break; } if (!ms.includes(s.m[j])) break; } }
+  for (const i of occ) if (s.l[i] > 1) s.l[i] = 1;
+  for (const i of hit) s.ff(i % W, Math.floor(i / W), A.mix(s.mats[s.m[i]][1], c, .55)); };
+A.POLISH_3D = { form, bounce, cast, socket, pale, paleEdge };
 
 /* =============================== BROWN BEAR =============================== */
 /* big game: a heavy brown bear on all fours, the shoulder hump standing above a broad dish-faced head, small round ears,
