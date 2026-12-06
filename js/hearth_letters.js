@@ -91,5 +91,5 @@ UI.DO.letteropen = id => { const L = box(), l = L.list.find(x => x.id === id) ||
 const journal0 = UI.V.journal;
 if (journal0) UI.V.journal = (...a) => { const h = journal0(...a), R = Q.lettersRead().slice().reverse(); if (!R.length) return h;
   const rows = R.map(l => { const f = folk(l.from) || { n: 'A friend' }; return `<button class="letter-row" data-do="letteropen" data-a="${esc(l.id)}" aria-label="${esc(`Letter from ${f.n}, ${when(l.at)}`)}">${Q.folkPortrait ? Q.folkPortrait(f.n, 32, 'letter-face') : ''}<span><b>${esc(f.n)}</b><small>${esc(when(l.at))}</small><em>${esc(l.text)}</em></span></button>`; }).join('');
-  return `<section class="panel letters-panel"><div class="phead"><h2>${ico('quest')}Letters</h2><small>${R.length} kept</small></div><div class="letter-list">${rows}</div></section>` + h; };
+  return `<section class="panel letters-panel"><div class="phead"><h2>${ico('quest')}Letters</h2></div><div class="letter-list">${rows}</div></section>` + h; };
 })();

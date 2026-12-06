@@ -48,7 +48,7 @@ const page = st => () => {
   if (t === 'book') return `${hero}${nav}${Q.artsBook(st)}`;
   if (t === 'trial' && Q.trialPanel) return `${hero}${nav}${Q.trialPanel(st)}`;
   const L = Q.lvl(st), holding = holdsPracticeWeapon(st);
-  const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'item', artId: r.art, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `${D.SK[st].name} ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · 3s`, info: `<p>${esc(r.text)}</p><p class="dim">${D.SK[st].name} XP only: no Health XP, loot or coins. ${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.</p>` }; });
+  const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'item', artId: r.art, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · 3s`, info: `<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
   const h = UI.taskPanel(st, st === 'melee' ? 'Training yard' : 'Archery range', 'drill', choices, 'Practise');
   return `${hero}${nav}${h}`;
 };

@@ -179,7 +179,7 @@ const path = require('node:path');
       if (!Q.startAct('drill', 'ranged:' + target.id, { quiet: true })) throw Error('Archery drill required arrows');
       Q.go('overview');
       Q.ui.DO.nowactivity();
-      if (Q.ui.taskChoice.ranged !== Q.act.id || !document.querySelector('.activity-stage').textContent.includes('uses no arrows')) throw Error('Wrong Archery practice destination');
+      if (Q.ui.taskChoice.ranged !== Q.act.id || !document.querySelector('.activity-stage').innerHTML.includes('uses no arrows')) throw Error('Wrong Archery practice destination');
       Q.go('arts');
     });
     await page.waitForFunction(() => DQ.ui.view === 'ranged' && !!document.querySelector('.arts-grid'));

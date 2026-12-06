@@ -26,9 +26,9 @@ UI.skillFirstAction = (skill, kind, choice) => {
         recipe('Spin flax string', 'craft_flax_string'), Q.townUnlocked('mossbarrow') && !S().projects.market ? action('View market project', 'openproject', 'market') : '');
       if (choice.yieldId === 'log_normal' && Q.lvl(skill) < 15) return lead('Save logs for the well, or use them to make traps and other field supplies.',
         !S().projects.well ? action('View well project', 'openproject', 'well') : '', recipe('Make wooden traps', 'craft_trap'));
-      return lead('Coppice poles for Fishing pots and Hunting traps from Woodcutting 30. At 80, each swing at your best tree counts toward felling its ancient tree.');
+      return '';
     case 'cooking':
-      return lead('Herbs improve healing and slow cooking. Pepper earns more XP and burns more dishes. Pack travel meals in advance. Eating one starts its 20-minute effect and replaces your previous meal.',
+      return lead('Pack a travel meal: eating one gives a 20-minute effect.',
         recipe('View travel meal', 'cook_trail_lunch'));
     case 'thieving':
       return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';
