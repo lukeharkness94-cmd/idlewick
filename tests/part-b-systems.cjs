@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
       DQ.go('overview');
     });
     assert.deepEqual(await page.locator('[data-home-unit]').evaluateAll(els => els.map(el => el.dataset.homeUnit)),
-      ['scene', 'activity', 'coins', 'goal']);
+      ['scene', 'goal']);
     if (process.env.SHOT_DIR) { await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT_DIR + '/part-b-home-phone.png' }); }
     const checks = await page.evaluate(() => {
       const Q = DQ, S = Q.S, D = Q.data, U = Q.ui;
