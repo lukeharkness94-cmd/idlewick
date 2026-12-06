@@ -37,7 +37,27 @@ const settle = f => s => { f(s); const W = s.W, H = s.H; let low = -1; for (let 
   for (let Y = H - 1; Y >= 0; Y--) for (let X = 0; X < W; X++) { const i = Y * W + X, j = (Y - dn) * W + X; s.m[i] = Y - dn >= 0 ? s.m[j] : null; s.l[i] = Y - dn >= 0 ? s.l[j] : 2; }
   const fx = new Map(); for (const [i, c] of s.fixed) { if (Math.floor(i / W) + dn < H) fx.set(i + dn * W, c); } s.fixed = fx; };
 const OWNED = [];
-const own = (id, front, side, o = {}) => { K.own(id, o.flies ? front : settle(front), o.flies ? side : settle(side), o); OWNED.push(id);
+/* pass 3: the profiles turned round. Each side view's lit pixels (light steps 2 and up; the outline, contact and
+   occlusion shadows are kept) are lit again from one light at the top left with the normal of a rounded silhouette:
+   the figure's distance from its own edge, raised as a quarter circle over o.round design px (3.6), so a body turns
+   away at its edges, a leg or a tail reads as a cylinder and a head as a ball, in clean plane steps (chamfer distance,
+   no gradients, nothing random) */
+const roundLight = (s, R0 = 3.6) => { const W = s.W, H = s.H, f = W / 64, R = R0 * f, D = new Float32Array(W * H), BIG = 1e6, fixed = s.fixed || new Set();
+  for (let i = 0; i < W * H; i++) D[i] = s.m[i] != null && s.m[i] >= 0 ? BIG : 0;
+  const a = 1, b = 1.414;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!D[i]) continue; let v = D[i];
+    if (x > 0) v = Math.min(v, D[i - 1] + a); else v = Math.min(v, a); if (y > 0) { v = Math.min(v, D[i - W] + a); if (x > 0) v = Math.min(v, D[i - W - 1] + b); if (x < W - 1) v = Math.min(v, D[i - W + 1] + b); } else v = Math.min(v, a); D[i] = v; }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; if (!D[i]) continue; let v = D[i];
+    if (x < W - 1) v = Math.min(v, D[i + 1] + a); else v = Math.min(v, a); if (y < H - 1) { v = Math.min(v, D[i + W] + a); if (x < W - 1) v = Math.min(v, D[i + W + 1] + b); if (x > 0) v = Math.min(v, D[i + W - 1] + b); } else v = Math.min(v, a); D[i] = v; }
+  const z = i => { const h = Math.min(1, Math.max(0, (D[i] - .5) / R)); return Math.sqrt(1 - (1 - h) * (1 - h)) * R; };
+  const out = new Uint8Array(W * H);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; out[i] = s.l[i]; if (!D[i] || !(s.l[i] >= 2) || fixed.has(i)) continue;
+    const gx = (z(i + 1) - z(i - 1)) / 2, gy = (z(i + W) - z(i - W)) / 2; let nx = -gx, ny = -gy, nz = 1; const L = Math.hypot(nx, ny, nz); nx /= L; ny /= L; nz /= L;
+    let st = stepOf(nx * LT[0] + ny * LT[1] + nz * LT[2], { hi: .97 }); if (st === 1 && D[i] > 1.2) st = 2; /* a band of reflected light inside the shadow edge */
+    out[i] = Math.max(1, Math.min(st, s.l[i] + 1)); }
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (D[i] && s.l[i] >= 2 && !fixed.has(i)) s.l[i] = out[i]; } };
+const rounded = (f, R) => s => { f(s); roundLight(s, R); return s; };
+const own = (id, front, side, o = {}) => { if (o.round !== false) side = rounded(side, o.round); K.own(id, o.flies ? front : settle(front), o.flies ? side : settle(side), o); OWNED.push(id);
   /* the 64 x 64 views are finished here already (pixel_big_beasts.js would fine-finish an old floor again) */
   if (o.big) for (const v of ['front', 'side']) if (A.BIG_VIEWS[v][id]) A.BIG_VIEWS[v][id].fin = true; };
 
@@ -99,7 +119,7 @@ const vol = (s, on, cx, cy, rx, ry, o = {}) => { const M = onOf(on), g = o.grow 
    slanted by twist so the rings spiral */
 const cyl = (s, on, pts, r, o = {}) => { const M = onOf(on), pad = o.pad == null ? .7 : o.pad, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), R = r + pad, rim = o.rim == null ? .9 : o.rim;
   A.fineEach(s, Math.min(...xs) - R - 1, Math.min(...ys) - R - 1, Math.max(...xs) + R + 1, Math.max(...ys) + R + 1, (px, py, X, Y) => { const i = Y * s.W + X; if (!M.includes(s.m[i]) || !(s.l[i] > 0)) return;
-    if (o.box && (px < o.box[0] || py < o.box[1] || px > o.box[2] || py > o.box[3])) return;
+    if (o.box && (px < o.box[0] || py < o.box[1] || px > o.box[2] || py > o.box[3])) return; if (o.keep && !o.keep(px, py)) return;
     let best = 1e9, qx = 0, qy = 0, along = 0, acc = 0, tx = 0, ty = 1;
     for (let k = 1; k < pts.length; k++) { const [ax, ay] = pts[k - 1], [bx, by] = pts[k], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (L * L))), cx = ax + dx * t, cy = ay + dy * t, dd = Math.hypot(px - cx, py - cy);
       if (dd < best) { best = dd; qx = cx; qy = cy; along = acc + t * L; tx = dx / L; ty = dy / L; } acc += L; }
@@ -746,8 +766,15 @@ const CHIME = { kind: 'goat', b: .92, coat: '#c8ccd8', neck: '#b8bccc', belly: '
    a little rain falls from under its belly */
 const NIMBUS = { kind: 'goat', b: 1.06, coat: '#e8eef8', neck: '#5a6478', belly: '#c8d4e8', leg: '#4a5468', hoof: '#2a2a34', coatO: { lo: .28, cool: '#5a6aa0' }, x1: ['#c8c0a8', { lo: .32 }], eye: { iris: '#5a8ac8' },
   body: (s, m, v) => { const P = v === 'front' ? [[21, 36, 7], [32, 32, 8], [43, 36, 7], [25, 43, 7], [39, 43, 7], [32, 46, 6], [16, 41, 5], [48, 41, 5]] : [[14, 34, 6], [22, 30, 8], [32, 29, 8.4], [40, 32, 6.6], [18, 40, 6], [30, 41, 7.4], [41, 40, 5.6], [10, 38, 4.4]];
-    for (const [a, b, r] of P) s.ell(a, b, r, r * .86, m.coat); soft(s, m.coat, 26, 28, 24, 18);
-    paint(s, m.coat, m.belly, 2, (px, py) => P.some(([a, b, r]) => Math.abs(Math.hypot(px - a, py - b * 1) - r * .78) < .45 && py > b)); },
+    /* each billow its own sphere: the lower ones in front, lit from the top left, a cool underside in the belly
+       colour, and a shadow where a billow tucks behind the one in front of it */
+    P.sort((p, q) => p[1] - q[1]); for (const [a, b, r] of P) s.ell(a, b, r, r * .86, m.coat);
+    const xs = P.map(p => [p[0] - p[2] - 1, p[0] + p[2] + 1]), ys = P.map(p => [p[1] - p[2] - 1, p[1] + p[2] + 1]);
+    A.fineEach(s, Math.min(...xs.map(q => q[0])), Math.min(...ys.map(q => q[0])), Math.max(...xs.map(q => q[1])), Math.max(...ys.map(q => q[1])), (px, py, X, Y) => { const i = Y * s.W + X; if (s.m[i] !== m.coat || !(s.l[i] > 0)) return;
+      let k = -1, nx = 0, ny = 0; for (let j = P.length - 1; j >= 0; j--) { const [a, b, r] = P[j], u = (px - a) / r, v = (py - b) / (r * .86); if (u * u + v * v <= 1.02) { k = j; nx = u; ny = v; break; } } if (k < 0) return;
+      const d = Math.hypot(nx, ny); if (d > .985) { nx *= .985 / d; ny *= .985 / d; } const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)); let st = stepOf(nx * LT[0] + ny * LT[1] + nz * LT[2], {});
+      for (let j = k + 1; j < P.length; j++) { const [a, b, r] = P[j], u = (px - a) / r, v = (py - b) / (r * .86), e = Math.hypot(u, v); if (e > 1 && e < 1 + 1.1 / r && py < b + r * .4) { st = 1; break; } }
+      if (ny > .5 && st < 4) s.m[i] = m.belly; s.l[i] = Math.max(1, st); }); },
   sig: (s, m, v, [x, y]) => {
     if (v === 'front') { for (const d of [-1, 1]) tube(s, [[x + d * 3, y - 2.6], [x + d * 7, y - 4.6], [x + d * 8.4, y - 1], [x + d * 6.4, y + 1]], 1.4, .9, m.x1); s.ell(x, y - 4, 4, 2.4, m.coat); }
     else { tube(s, [[x - 1.6, y - 3], [x - 5, y - 5.4], [x - 6.6, y - 2], [x - 4.6, y + .4]], 1.4, .9, m.x1); s.ell(x - 2, y - 4.6, 3.6, 2.4, m.coat); } },
@@ -1056,11 +1083,12 @@ const drakeFront = p => s => { const m = drMats(s, p);
   spines(s, m, [[32, 14.4, 3]]);
   /* modelled light: the barrel, the far legs set back, the near legs as columns under the chest's shadow, the neck a
      column under the head's shadow, the skull and the muzzle nearest the eye with the specular on the snout */
-  vol(s, m.hide, 32, 43, 13, 10, { max: 3, grow: 1.04, box: [0, 30, 64, 47] });
+  vol(s, m.hide, 32, 43.4, 13, 10.4, { max: 3, grow: 1.06 });
   for (const d of [-1, 1]) cyl(s, m.hideD, [[32 + d * 10, 46], [32 + d * 13, 52], [32 + d * 13, 58]], 3.6, { far: true, pad: .4 });
   vol(s, m.belly, 32, 43, 6.4, 9, { grow: 1.1, max: 3 });
-  for (const d of [-1, 1]) cyl(s, m.hide, [[32 + d * 7, 47], [32 + d * 7.6, 52], [32 + d * 7.4, 58]], 3.4, { pad: .3, box: [0, 47, 64, 64] });
-  castUnder(s, m.hide, 32, 44, 13, 9.4, 1.6, 1, .8); occ(s, m.hide, (px, py) => Math.abs(px - 32) < 2.2 && py > 50, [28, 50, 36, 58]);
+  for (const d of [-1, 1]) { const lx = 32 + d * 7.2; cyl(s, m.hide, [[32 + d * 7, 44], [32 + d * 7.6, 52], [32 + d * 7.4, 58]], 3.4, { pad: .3, keep: (px, py) => py > 44.4 + 3 * ((px - lx) / 3.6) ** 2 });
+    occ(s, m.hide, (px, py) => py > 46 && Math.abs(px - (32 + d * 7.3 - d * 3.9)) < .55, [32 + d * 3.4 - 1, 46, 32 + d * 3.4 + 1, 57]); }
+  occ(s, m.hide, (px, py) => Math.abs(px - 32) < 2.2 && py > 50, [28, 50, 36, 58]);
   cyl(s, m.hide, [[32, 38], [32, 26]], 5, { pad: .3, box: [0, 26, 64, 38] }); vol(s, m.belly, 32, 32, 3, 6, { grow: 1.1 });
   castUnder(s, [m.hide, m.belly], 32, 21, 7, 6.6, 2, 1, .7);
   vol(s, m.hide, 32, 19.6, 7, 6.4, { hi: .98, grow: 1.04, box: [0, 0, 64, 23] }); vol(s, m.hide, 32, 24.6, 5, 3.6, { hi: .97, box: [0, 22.6, 64, 30] });
@@ -1587,7 +1615,7 @@ own('kelpie', hqFront(KELPIE), hqSide(KELPIE));
 own('twilight_unicorn', hqFront(TWI_U), hqSide(TWI_U));
 own('celestial_unicorn', hqFront(CEL_U), hqSide(CEL_U));
 own('chimehorn', hqFront(CHIME), hqSide(CHIME));
-own('nimbusgrazer', hqFront(NIMBUS), hqSide(NIMBUS));
+own('nimbusgrazer', hqFront(NIMBUS), hqSide(NIMBUS), { round: false });
 own('glassback', lzFront(GLASS), lzSide(GLASS));
 own('fire_salamander', lzFront(SALA), lzSide(SALA));
 own('cinder_basilisk', bsF, bsS);
@@ -1595,16 +1623,16 @@ own('kraken_calf', krF, krS, { big: true });
 own('moonpearl_seal', skF, skS);
 own('storm_pegasus', hgF, hgS);
 own('sphinx_cub', sxF, sxS);
-own('will_o_wisp', wwF, wwS, { flies: true });
+own('will_o_wisp', wwF, wwS, { flies: true, round: false });
 own('drake', drakeFront(DRAKE), drakeSide(DRAKE), { big: true });
 own('wyvern', wyvFront(WYVERN), wyvSide(WYVERN), { big: true });
-own('wyrmling', wyrmF, wyrmS);
+own('wyrmling', wyrmF, wyrmS, { round: false });
 own('tw_emberfall_1', drakeFront(DRAKE_CINDER), drakeSide(DRAKE_CINDER), { big: true }); grainBig('tw_emberfall_1');
 own('tw_skyreach_1', wyvFront(WYVERN_BELL), wyvSide(WYVERN_BELL), { big: true }); grainBig('tw_skyreach_1');
 own('acorn', acF, acS);
 own('nugget', ngF, ngS);
 own('whiskers', smF, smS, { flies: true });
-own('quill', qlF, qlS);
+own('quill', qlF, qlS, { round: false });
 own('pudding', pdF, pdS);
 own('tusky', tkF, tkS);
 own('bill', blF, blS, { flies: true });

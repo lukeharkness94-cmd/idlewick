@@ -86,16 +86,19 @@ const bust = (L, fr = {}, k = 1, o = {}) => { const s = painter(32, 32, k);
   s.ell(8.9, 16.8, 1.5, 2, sk); s.ell(23.1, 16.8, 1.5, 2, sk);
   s.ell(FX, FY, RX, RY, sk); s.ell(FX, 21.2, 5, 3.6, sk);
   lite(s, sk, 14, 14, 9.4, 10.6, { max: 3 });
-  /* the head modelled as a sphere: lit across the brow and the left cheek, the core shadow down the right of the jaw
-     with reflected light at its rim; the ears a step back and dark inside; the neck in the chin's cast shadow */
-  vol(s, sk, FX, FY - .2, RX + .3, RY + .5, { max: 3, min: s.K === 1 ? 2 : 1, grow: 1.02, box: [0, 0, 32, 25] });
+  /* the head modelled as a sphere. At 2x and up: one clean base tone, a single shadow step in a crescent down the right
+     and under the jaw that follows the head's curve (the face's own outline moved up and left: where the moved outline
+     no longer covers, the form has turned from the light), a warm highlight on the left cheekbone and a small shadow
+     beside the nose. At 1x the plain sphere in two steps. The ears sit a step back, dark inside; the neck is in the
+     chin's shadow. */
+  const inHead = (x, y) => inFace(x, y) || ((x - FX) / 5) ** 2 + ((y - 21.2) / 3.6) ** 2 <= 1;
+  if (s.K > 1) A.fineEach(s, 6, 7, 26, 25.2, (px, py, X, Y) => { const i = Y * s.W + X; if (s.m[i] !== sk || !(s.l[i] > 0) || !inHead(px, py)) return;
+    s.l[i] = inHead(px + 1.25, py + .95) ? 2 : 1;
+    if (((px - 11.6) / 1.9) ** 2 + ((py - 17.9) / 1.05) ** 2 <= 1 || ((px - 13.2) / 2.6) ** 2 + ((py - 12.6) / .8) ** 2 <= 1) s.l[i] = 3; });
+  else vol(s, sk, FX, FY - .2, RX + .3, RY + .5, { max: 3, min: 2, grow: 1.02, box: [0, 0, 32, 25] });
   for (const ex of [8.9, 23.1]) { vol(s, sk, ex, 16.8, 1.5, 2, { max: 3, far: true, grow: 1.3, box: ex < FX ? [0, 13, 10.2, 20] : [21.8, 13, 32, 20] }); occ(s, sk, (px, py) => Math.abs(px - ex) < .5 && Math.abs(py - 17) < .9, [ex - 1, 15.6, ex + 1, 18.4]); }
-  castUnder(s, sk, FX, 21.2, 5, 3.6, 2.4, 1, .9);
-  if (s.K > 1) { /* the sockets under the brow, the nose's shadow plane on the right and under its tip, a specular on the
-    tip and on the left cheekbone */
-    for (const ex of [13, 19]) occ(s, sk, (px, py) => ((px - ex) / (ex < FX ? 2 : 2.2)) ** 2 + ((py - 14.9) / 1.1) ** 2 <= 1, [ex - 3, 13, ex + 3, 17]);
-    occ(s, sk, (px, py) => px > 16.5 && px < 17.5 - (19.2 - py) * .15 && py > 17.4 && py < 19.4, [16, 17, 18, 20]); occ(s, sk, (px, py) => Math.abs(px - 16.2) < 1.3 && py > 19.4 && py < 20.2, [14.5, 19, 18, 21]);
-    hot(s, sk, 15.7, 18.7, .5, .45); hot(s, sk, 11.4, 17.6, .8, .5); }
+  occ(s, sk, (px, py) => py < 25.2 && !inHead(px, py), [12, 20, 20, 25.2]);
+  if (s.K > 1) occ(s, sk, (px, py) => (px > 16.5 && px < 17.3 && py > 17.8 && py < 19.3) || (Math.abs(px - 16.3) < .9 && py > 19.3 && py < 19.9), [15, 17, 18, 20.2]);
   contact(s, sk, cl, 1); grain(s, sk, (x, y, l, fx, fy) => (fy > 22.6 && Math.abs(fx + .5 - FX) < 3.4 && !inFace(fx + .5, fy - .6) ? 1 : null)); /* under the chin */
   /* hair on top: a lit cap with a parted fringe, strands one step darker */
   const strands = (box, seed) => s.K === 1 ? null : grain(s, hair, (x, y, l, fx, fy) => { if (l === 0 || fx < box[0] || fx > box[2] || fy < box[1] || fy > box[3]) return null; const u = Math.floor((fx + .5) * 2.1 + fy * .55); return hash(u, seed) < .22 ? Math.max(1, l - 1) : null; });
@@ -157,7 +160,8 @@ const bust = (L, fr = {}, k = 1, o = {}) => { const s = painter(32, 32, k);
   if (fr.eager && !L.grin) { fe(s, 13.6, 21, .45, .45, '#8a4434'); fe(s, 18.4, 21, .45, .45, '#8a4434'); }
   const onSkin = (cx, cy, rx, ry, c) => A.fineEach(s, cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1, (px, py, X, Y) => { if (((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 <= 1 && s.gf(X, Y) === sk && !s.fixed.has(Y * s.W + X)) s.ff(X, Y, c); });
   if (L.rosy) { onSkin(11, 19, 1.3, .7, mix(t[0], '#e0506a', .3)); onSkin(21, 19, 1.3, .7, mix(t[0], '#d04a5a', .3)); }
-  if (L.freckles) for (const [a, b] of s.K === 1 ? [[11.2, 18.6], [12.6, 19.6], [20.2, 18.6], [19.6, 19.6]] : [[11.2, 18.6], [12.6, 19.4], [10.4, 19.6], [20.2, 18.6], [21.4, 19.4], [19.6, 19.6]]) onSkin(a, b, .38, .38, t[2]);
+  /* freckles: a few, on the lit cheek only */
+  if (L.freckles) for (const [a, b] of s.K === 1 ? [[11.2, 18.6], [12.6, 19.6]] : [[10.8, 19.2], [12.4, 19.6], [11.6, 20.4]]) onSkin(a, b, .34, .34, mix(t[1], t[0], .35));
   if (L.old) { stroke(s, 11.2, 18, 12.8, 18.2, t[1], .3); stroke(s, 19.2, 18.2, 20.8, 18, t[1], .3); stroke(s, 12.4, 21.6, 12.8, 22.8, t[1], .28); stroke(s, 19.6, 21.6, 19.2, 22.8, t[1], .28); stroke(s, 13.4, 11.6, 18.6, 11.6, t[1], .22); }
   if (L.scar) stroke(s, 19.4, 12.2, 20.6, 17.2, '#a85a4a', .4);
   if (L.soot) { fe(s, 11, 19.8, 1.4, .6, '#5a4a40'); fe(s, 20.6, 12.8, .6, .5, '#5a4a40'); }
