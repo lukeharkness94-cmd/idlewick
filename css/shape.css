@@ -423,8 +423,8 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 #packgrid .slot,.slots .slot{min-height:72px}
 .cw-mon-art{padding:6px!important}
 /* Counts on pictures are easy to read (owner, 6 Dec 2026: "the number isn't easy to see"): every stack count on a
-   tile or slot is dark ink, semibold, on an opaque pale plate with a thin ink ring, clear of the frame's corner */
-:root[data-theme="dark"] :is(.slot,button.slot,button.eq,.eq,.need-tile,.ingredient,.qrv-tile)>:is(b.mono,.n,.n.mono){background:#f6ebcd!important;color:#1d1309!important;font-weight:600!important;text-shadow:none!important;padding:1px 5px!important;border-radius:5px!important;line-height:1.1!important;box-shadow:0 0 0 1px #1d1309!important;top:5px!important;left:5px!important;opacity:1!important}
+   tile or slot is dark ink, semibold, on an opaque pale plate, clear of the frame's corner */
+:root[data-theme="dark"] :is(.slot,button.slot,button.eq,.eq,.need-tile,.ingredient,.qrv-tile)>:is(b.mono,.n,.n.mono){background:#f6ebcd!important;color:#1d1309!important;font-weight:600!important;text-shadow:none!important;padding:1px 5px!important;border-radius:5px!important;line-height:1.1!important;box-shadow:none!important;top:5px!important;left:5px!important;opacity:1!important}
 /* the town's count chips: the number in dark ink on the chip's parchment */
 .site-legend button.sl b{color:#1d1309!important}
 .village-scene .site-spot.ps-ready .site-mark,.site-legend .ps-ready .sl-sign{background:#25723a!important}

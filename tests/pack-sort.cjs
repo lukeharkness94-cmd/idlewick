@@ -1,0 +1,21 @@
+/* Backpack and bank filter and order (owner, 6 Dec 2026: "a dropdown filter and order selection ... Rarity, value etc") */
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const p=await b.newPage({viewport:{width:+(process.env.W||1920),height:+(process.env.H||1080)}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await p.locator('#t-new').click();await p.locator('#cr-go').click();await p.waitForTimeout(900);
+await p.evaluate(()=>{const S=DQ.S,D=DQ.data;S.settings.muted=true;S.tut.hidden=true;const want={log_normal:40,raw_shrimp:12,shrimp:3,copper_ore:25,gem_sapphire:1,bronze_helm:1,iron_sword:1,bread:5};for(const[k,n] of Object.entries(want))if(D.ITEMS[k])S.inv[k]=n;for(let i=0;i<8;i++)DQ.closeModal();DQ.go('character');DQ.ui.render(false)});await p.waitForTimeout(600);
+const v0=0;const order=()=>p.evaluate(()=>[...document.querySelectorAll('#packgrid .slot')].map(e=>e.dataset.a));
+console.log("kind",await order());
+await p.locator('[data-dd="pack-sort"] .lw-dd-btn').click();await p.waitForTimeout(200);if(process.env.SHOT_DIR)await p.screenshot({path:require('node:path').join(process.env.SHOT_DIR,'pack-sort-open.png')});
+await p.locator('[data-dd="pack-sort"] .lw-dd-opt[data-value="value"]').click();await p.waitForTimeout(300);
+const v=await order();const vals=await p.evaluate(ids=>ids.map(id=>DQ.sellPrice(id)),v);for(let i=1;i<vals.length;i++)assert.ok(vals[i-1]>=vals[i],'value order');
+await p.locator('[data-dd="pack-sort"] .lw-dd-btn').click();await p.locator('[data-dd="pack-sort"] .lw-dd-opt[data-value="rarity"]').click();await p.waitForTimeout(300);
+const r=await order();const rs=await p.evaluate(ids=>ids.map(id=>DQ.itemRarityTier(id)),r);for(let i=1;i<rs.length;i++)assert.ok(rs[i-1]>=rs[i]);
+await p.locator('[data-dd="pack-sort"] .lw-dd-btn').click();await p.locator('[data-dd="pack-sort"] .lw-dd-opt[data-value="amount"]').click();await p.waitForTimeout(300);
+assert.equal(await p.evaluate(()=>DQ.S.settings.packSort),'amount');
+await p.locator('[data-dd="pack-show"] .lw-dd-btn').click();await p.waitForTimeout(200);if(process.env.SHOT_DIR)await p.screenshot({path:require('node:path').join(process.env.SHOT_DIR,'pack-show-open.png')});
+await p.locator('[data-dd="pack-show"] .lw-dd-opt[data-value="food"]').click();await p.waitForTimeout(300);
+const f=await order();assert.ok(f.length&&f.every(id=>['raw_shrimp','shrimp','bread'].includes(id)));
+if(process.env.SHOT_DIR)await p.screenshot({path:require('node:path').join(process.env.SHOT_DIR,'pack-food.png')});
+await p.evaluate(()=>{DQ.S.bank.log_oak=40;DQ.S.bank.gem_ruby=2;DQ.go('bank');DQ.ui.render(false)});await p.waitForTimeout(500);
+assert.equal(await p.locator('[data-dd="bank-sort"]').count(),1);if(process.env.SHOT_DIR)await p.screenshot({path:require('node:path').join(process.env.SHOT_DIR,'bank.png')});
+assert.deepEqual(errs,[]);console.log('PASS backpack and bank: Show and Sort dropdowns (kind, rarity, value, amount, name), sort saved in settings.packSort');await b.close();})();

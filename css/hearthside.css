@@ -2611,3 +2611,4 @@ html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.bos
 .village-scene .site-spot .site-mark{pointer-events:auto;cursor:pointer}
 .site-legend button.sl{cursor:pointer;font:inherit;font-size:var(--fs-meta);min-height:36px}
 .site-legend button.sl:disabled{cursor:default;opacity:.6}
+.store-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}

@@ -231,7 +231,7 @@ dated line to the history file.
   `tests/item-category.cjs`) is still stamped and names the item's kind in its tooltip; stack counts sit on a pale
   plate in dark ink; selection is brass on top; the
   doll's figure stands in a sunk dark well. **Stat rows** (gear bonuses, item comparisons) alternate faint bands with
-  green gain and red loss chips. Labels, chips, badges and counts stay flat tinted fills (`--r-info`, 8px); HUD and tab
+  green gain and red loss chips. **Pictures keep clear of their frame** (owner, 6 Dec 2026: "I don't want icons to be touching the area around them"): a picture inside a filled or outlined frame (a picture-button, a slot, a tile, a sign, an icon button) leaves at least 6px of the frame on every side; the frame grows, never the picture's scale shrinks, and a 52px slot shows its picture without the label. **Counts on pictures** are dark ink, semibold, on an opaque pale plate. Labels, chips, badges and counts stay flat tinted fills (`--r-info`, 8px); HUD and tab
   badges are brass with dark ink. Bars are troughs with brass end caps. Circles only for round things you don't click
   (pips, dots). Pixel-scene hotspots (Village sites and their colour-only signs, tower rooms, the SVG map, the creature on
   the combat stage) glow or tint instead, and drawn scene art keeps its pixel-art outlines. `tests/shape-rule.cjs`
@@ -554,7 +554,7 @@ dated line to the history file.
   gossip; none in the first 20 minutes of play, then at most one per 45–90 minutes of visible play, at most three
   waiting; opened on parchment, kept under Letters in the Journal. "Nearly there" once every skill is open, and the Before <boss>
   checklist when it applies. **Village**: town scene with always-visible, colour-only site signs (a click on a sign picks its site, and the Needs, Give and Finish counts under the scene show the next site in that state): Finish (green, site
-  glows), Give (blue, the item you can hand in), Needs (pale, missing item greyed, a lock if never found); standing
+  glows), Give (blue, the item you can hand in), Needs (no backing: the missing item greyed with a dark outline, a lock if never found); standing
   appears once in the map header.
 - **Settings** are composed by `js/settings_layout.js` into five groups (Display, Audio, Gameplay, Saves & backups,
   Help & extras); add new controls to a group, reuse existing option keys.
@@ -713,6 +713,7 @@ dated line to the history file.
 - **Farming**: crops grow 4× longer than their base and give 6× XP (yields unchanged); farm plots say Plant <seed> /
   Growing · time / Harvest; farmhands earn 1/4 Guide progress per harvest or collection and no personal XP.
 - **Queue** unlocks at Hero 3; it asks how long with plain buttons.
+- **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`).
 - **Gear and items**: equipped copies live outside the pack; keep spare-copy labels, conservation through swaps,
   unequips and bank moves, the guard against re-equipping an identical non-ammo item, and selling from both pack and
   bank (Sell 1 / Sell all / Sell all but 1). Gear arrows (`DQ.gearVerdict`/`gearMark`) sum stat changes against what is

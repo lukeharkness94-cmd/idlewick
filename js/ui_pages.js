@@ -204,7 +204,17 @@ const equipCell = slot => {
 };
 /* Shared paper-doll layout: Hero and combat use the same figure, slot order and visual states. */
 UI.equipmentDoll = (cell = equipCell) => `<div class="doll paper-doll" role="group" aria-label="Equipment around your hero"><div class="dollc">${UI.heroFigure()}</div>${SLOT_LAYOUT.map(sl => `<div class="ds ds-${sl}">${cell(sl)}</div>`).join('')}</div>`;
-UI.packSorted = () => Object.keys(S().inv).filter(id => !DQ.isTool(id)).sort(byCat);
+/* Backpack and bank: a Show and a Sort dropdown (owner, 6 Dec 2026: "a dropdown filter and order selection ... Rarity,
+   value etc"). Show picks the kind of item, with counts; Sort orders by kind, rarity, sale value, amount or name and is
+   remembered (settings.packSort), the same for both. Ties fall back to kind, then name. */
+const SORTS = [['kind', 'Kind', 'Armour, weapons, food, materials…'], ['rarity', 'Rarity', 'Rarest first'], ['value', 'Value', 'Highest sale price first'], ['amount', 'Amount', 'Biggest stack first'], ['name', 'Name', 'A to Z']];
+const sortKey = () => { const k = (S().settings || {}).packSort; return SORTS.some(([id]) => id === k) ? k : 'kind'; };
+const sorter = store => { const k = sortKey(), rar = id => DQ.itemRarityTier ? DQ.itemRarityTier(id) : 0, val = id => DQ.sellPrice ? DQ.sellPrice(id) : (D.ITEMS[id].val || 0);
+  return k === 'rarity' ? (a, b) => rar(b) - rar(a) || byCat(a, b) : k === 'value' ? (a, b) => val(b) - val(a) || byCat(a, b) : k === 'amount' ? (a, b) => (store[b] || 0) - (store[a] || 0) || byCat(a, b) : k === 'name' ? (a, b) => D.ITEMS[a].name.localeCompare(D.ITEMS[b].name) : byCat; };
+UI.storeControls = (store, cur, where) => { const ids = Object.keys(store).filter(id => !DQ.isTool(id));
+  const show = Object.entries(CAT).filter(([id]) => id !== 'tool').map(([id, label]) => ({ value: id, label: `${label} (${ids.filter(item => inCat(item, id)).length})` }));
+  return `<div class="store-controls">${UI.dropdown({ id: where + '-show', label: 'Show', value: cur, options: show, act: { do: 'storeshow', a: where } })}${UI.dropdown({ id: where + '-sort', label: 'Sort', value: sortKey(), options: SORTS.map(([value, label, tip]) => ({ value, label, tip })), act: { do: 'storesort', a: where } })}</div>`; };
+UI.packSorted = () => Object.keys(S().inv).filter(id => !DQ.isTool(id)).sort(sorter(S().inv));
 UI.packFilter = 'all'; UI.packQ = '';
 UI.packVisible = () => UI.packSorted().filter(id => inCat(id, UI.packFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.packQ.toLowerCase()));
 /* Item cards already provide the complete visible inventory selector. */
@@ -237,15 +247,15 @@ UI.V.character = () => {
         <p class="equip-fightline">${DQ.cap(ps.style)} · max hit <b class="mono">${ps.max}</b> · <b class="mono">${Math.round(ps.red * 100)}%</b> less damage taken <button class="linkish" data-do="go" data-a="combat">${ico('attack')}Fight</button></p>
       </section>
       <section data-reference="true" class="equipment-appearance" id="equipment-appearance"><h3 id="equipment-appearance-toggle" data-tip="text:Capes at skill 30, 60 and 99; medals at Hero 10, 25, 50 and 75">Appearance &amp; sharing</h3>${marks.length ? `<div class="fig-marks">${marks.map(mark => `<span class="fig-mark" data-tip="text:${esc(mark.sub)}">${ico(mark.ic)}${esc(mark.t)}</span>`).join('')}</div>` : ''}<button class="btn sm" data-do="share">${ico('star')}Share hero</button></section></section>
-    <div class="col"><section class="panel"><div class="phead"><h2>Backpack</h2><span><small class="mono" data-b="packn" data-tip="text:Backpack slots used. When it is full, the rest goes to the bank"></small> <button class="btn sm" data-do="go" data-a="bank">${ico('bank')}Open bank (${Object.keys(S().bank).length})</button> <button class="btn sm" data-do="depositall">Bank all</button> <button class="btn sm" data-do="sellall" ${DQ.junkSale().quantity ? '' : 'disabled'}>Sell junk</button></span></div><div class="filtbar"><div class="tabs">${UI.catTabs(s.inv, UI.packFilter, 'packfilter')}</div><input id="packq" class="search" data-in="packq" placeholder="Search backpack" value="${esc(UI.packQ)}" aria-label="Search backpack"></div>${UI.inventoryPicker('pack')}<div class="slots" id="packgrid">${UI.packGrid()}</div></section>
+    <div class="col"><section class="panel"><div class="phead"><h2>Backpack</h2><span><small class="mono" data-b="packn" data-tip="text:Backpack slots used. When it is full, the rest goes to the bank"></small> <button class="btn sm" data-do="go" data-a="bank">${ico('bank')}Open bank (${Object.keys(S().bank).length})</button> <button class="btn sm" data-do="depositall">Bank all</button> <button class="btn sm" data-do="sellall" ${DQ.junkSale().quantity ? '' : 'disabled'}>Sell junk</button></span></div><div class="filtbar">${UI.storeControls(s.inv, UI.packFilter, 'pack')}<input id="packq" class="search" data-in="packq" placeholder="Search backpack" value="${esc(UI.packQ)}" aria-label="Search backpack"></div>${UI.inventoryPicker('pack')}<div class="slots" id="packgrid">${UI.packGrid()}</div></section>
     <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div></div>`;
 };
 
 /* ---------- Bank ---------- */
-const bankIds = () => Object.keys(S().bank).filter(id => !DQ.isTool(id) && inCat(id, UI.bankFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.bankQ.toLowerCase())).sort(byCat);
+const bankIds = () => Object.keys(S().bank).filter(id => !DQ.isTool(id) && inCat(id, UI.bankFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.bankQ.toLowerCase())).sort(sorter(S().bank));
 UI.bankGrid = () => { const ids = bankIds(); return ids.length ? ids.map(id => `<button class="slot ${UI.sel === id && UI.selFrom === 'bank' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="bank" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().bank[id]} in bank">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().bank[id])}</span>${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`).join('') : (Object.keys(S().bank).length ? UI.emptyState('lens', 'Rummaged twice. Still nothing.', 'Nothing matches that filter.') : UI.emptyState('cobweb', 'Even the spiders moved out.', 'Your bank is empty. Overflow and deposits end up here.')); };
 UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small class="dim">Used automatically by tasks</small></div><button class="btn" data-do="depositall">${ico('bank')}Deposit backpack</button></section>
-  <div class="chargrid"><section class="panel"><div class="phead bank-filters"><div class="tabs">${UI.catTabs(S().bank, UI.bankFilter, 'bankfilter')}</div><input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
+  <div class="chargrid"><section class="panel"><div class="phead bank-filters">${UI.storeControls(S().bank, UI.bankFilter, 'bank')}<input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
   <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div>`;
 
 /* ---------- Achievements ---------- */
@@ -399,6 +409,8 @@ const DO = {
   depositall: () => { Object.keys(S().inv).filter(id => !DQ.isTool(id)).forEach(id => DQ.deposit(id, S().inv[id])); UI.sel = null; UI.render(false); },
   bankfilter: a => { UI.bankFilter = a; UI.render(false); },
   packfilter: a => { UI.packFilter = a; UI.render(false); },
+  storeshow: (where, v) => { if (where === 'bank') UI.bankFilter = v; else UI.packFilter = v; UI.render(false); },
+  storesort: (where, v) => { if (!SORTS.some(([id]) => id === v)) return; S().settings.packSort = v; DQ.save(); UI.render(false); },
   achfilter: a => { UI.achFilter = a; UI.render(false); },
   hidetut: () => { S().tut.hidden = true; UI.render(false); },
   set: a => { const s = S().settings; if (a === 'unlockReveals') { const on = !(s[a] === false && s.unlockRevealsChosen); s[a] = !on; s.unlockRevealsChosen = true; } else s[a] = !s[a]; DQ.audioApply(); DQ.musicRefresh(); UI.renderHud(); UI.render(false); },
