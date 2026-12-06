@@ -27,7 +27,7 @@ const BY_ID = {
   chicken: 'beast', rat: 'beast', goblin: 'biped', grubnash: 'biped', boar: 'beast', wolf: 'beast', scarecrow: 'biped', oldtusk: 'biped',
   bandit: 'biped', smuggler: 'biped', pirate: 'biped', barnacle: 'biped', bat: 'flier', icewolf: 'beast', raider: 'biped', troll: 'giant',
   frostmaw: 'giant', zombie: 'biped', skeleton: 'biped', bogsnapper: 'crawler', wraith: 'spirit', morwenna: 'biped', imp: 'flier', hound: 'beast',
-  drake: 'flier', emberlord: 'biped', pyrrhax: 'flier', golem: 'giant', wyvern: 'flier', zephyrion: 'flier', voidknight: 'biped', shade: 'spirit',
+  drake: 'beast', emberlord: 'biped', pyrrhax: 'flier', golem: 'giant', wyvern: 'flier', zephyrion: 'flier', voidknight: 'biped', shade: 'spirit',
   horror: 'blob', hollowking: 'biped',
   brambleback: 'beast', lanternmoth: 'flier', rilljaw: 'crawler', tattercap: 'plant', rootbound: 'plant', kelplantern: 'spirit', wreckling: 'biped',
   snowcoil: 'crawler', cairnmimic: 'crawler', rimewing: 'flier', murkbell: 'blob', reedstalker: 'swarm', siltmarionette: 'biped', ashveil: 'spirit',
