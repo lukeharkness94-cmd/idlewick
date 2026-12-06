@@ -698,6 +698,19 @@ const giantFront = p => s => { const m = giantM(s, p); s.noGrain = [m.face, m.sk
   A.POLISH_3D.bounce(s, [m.robe, m.robe2, m.beard, m.hair]);
   s.outline();
   peye(s, 29.2, 14.4, { rx: .8, ry: 1.1 }); peye(s, 34.8, 14.4, { rx: .8, ry: 1.1 }); stroke(s, 27, 12, 31, 12.6, '#a8b0c0', .6); stroke(s, 37, 12, 33, 12.6, '#a8b0c0', .6); fe(s, 32, 17, .8, .6, '#b8a898'); };
+/* the side view's beard (third pass, owner: "cream lit locks on the top left, cool lilac only in the grooves and
+   underside"): it falls from the jaw in locks that lean a little forward; each lock's left side is lit cream, its right
+   side the cream base, the grooves between them and the shadow under the jaw cool lilac (the beard's pale ramp), the
+   front edge and the tip turned away in shadow, and a few strand tips low on the locks catch the light */
+const sideBeard = (s, M) => A.bossGrain(s, M, (x, y, l, fx, fy) => { if (l === 0) return null; const px = fx + .5, py = fy + .5, t = Math.max(0, Math.min(1, (py - 17) / 23));
+  const u = (px - 29.6 - (py - 17) * .2) / 2.5, f = u - Math.floor(u), lock = Math.floor(u), K = s.K || 1, ck = (Math.round(px * K) + Math.round(py * K)) % 2;
+  if (py < 18.2 && px > 31.4) return 1;
+  if (py > 19.6 + hash(lock * 5 + 1, 9) * 5 && (f < .1 || (f < .17 && ck))) return 1;
+  const right = 38.6 - Math.max(0, py - 24) * .26;
+  if (px > right - .9 && py > 20) return ck || px > right - .4 ? 1 : 2;
+  if (t > .82) return f < .5 ? 2 : 1;
+  if (py > 26 && f > .3 && f < .44 && hash(lock * 7 + 3, Math.floor(py * 1.2)) < .22) return 4;
+  return f < .58 && t < .72 && px < 37 ? 3 : 2; });
 const giantSide = p => s => { const m = giantM(s, p); s.noGrain = [m.face, m.skin, m.beard, m.hair];
   tube(s, [[22, 25], [18, 34], [19, 41]], 3.4, 3, m.robe2); s.ell(19, 43, 2.6, 2.4, m.skin);
   s.poly([[22, 23], [38, 23], [44, 57], [14, 57]], m.robe); s.edges(m.robe); s.poly([[34, 26], [39, 26], [43, 57], [36, 57]], m.robe2); relight(s, m.robe, 26, 26, 22, 30, { max: 3 });
@@ -709,7 +722,7 @@ const giantSide = p => s => { const m = giantM(s, p); s.noGrain = [m.face, m.ski
   crown(s, m, 28.4, 11.6, 8.6, 9.6, 33.4, 6.4); paint(s, m.hair, m.hair, 1, (px, py) => Math.abs((px + py * .22 + 40) % 2.6 - 1.3) < .3 && py > 14, [20, 14, 29, 26]);
   s.ell(32.6, 15, 5.4, 6.2, m.face); s.ell(37.6, 16.4, 1.4, 1.6, m.face); soft(s, m.face, 31, 12, 8, 8); s.ell(29.8, 15.2, 1.3, 1.9, m.skin);
   s.poly([[27.4, 10.4], [31, 7.4], [36, 7.8], [37.6, 10.4], [34.6, 9.8], [31, 11.2], [28.6, 12.4]], m.hair); crown(s, m, 28.4, 11.6, 8.6, 9.6, 33.4, 6.4); A.POLISH_3D.cast(s, m.hair, m.face, 1.2, .3);
-  s.poly([[30, 17], [38.6, 17.4], [39.4, 22], [38, 31], [35, 40], [31, 31], [29.6, 22]], m.beard); relight(s, m.beard, 32, 16, 10, 18, { max: 3 });
+  s.poly([[30, 17], [38.6, 17.4], [39.4, 22], [38, 31], [35, 40], [31, 31], [29.6, 22]], m.beard); sideBeard(s, m.beard);
   for (const [x, r] of [[12, 4], [18, 4.6], [25, 4], [32, 4.6], [39, 4], [45, 4.6]]) s.ell(x, 57.4, r, 2.8, m.cloud);
   s.outline(); peye(s, 34.6, 14.4, { rx: .8, ry: 1.1 }); stroke(s, 32.6, 12, 36.6, 12.6, '#a8b0c0', .6); };
 
