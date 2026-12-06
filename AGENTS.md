@@ -819,8 +819,10 @@ dated line to the history file.
   earning "Keeper of the Wick"). **Quest pictures**: `D.QUEST_PICTURES` and the reward-choice item give a quest its
   own picture, the objective rows remain the fallback, and docs/quest-pictures.md is the audit
   (`node scripts/document-quest-pictures.cjs`). Continue names and selects the next objective without starting it.
-  Each objective fills a row of pictures of the thing it asks for; quests that teach or give equipment assemble it as a
-  blueprint (`js/quest_pictures.js`). Recipe objectives match the actual completion event and output; new offers need
+  Each objective is its name, its count and a row of pictures of the thing it asks for, with no bar (owner, 6 Dec:
+  Keep it short); quests that teach or give equipment assemble it as a blueprint (`js/quest_pictures.js`). The
+  selected quest's next action (Continue, or the hand-in when it is ready) sits in the strip at its top with Pin, so it
+  never scrolls away; only the story and objectives scroll. Recipe objectives match the actual completion event and output; new offers need
   their direct skills and levels, except the skill the quest teaches (docs/quest-accessibility.md). Quest givers have a
   32 × 32 portrait and notes revealed by finishing their quests (`js/folk.js`); any new giver needs both.
 - **Story** (`js/story_data.js`, `js/story.js`): cutscenes only for main quests and boss victories, in the one
