@@ -396,61 +396,65 @@ html.calm .events .ev-result{animation:none}
 #title .logo p{max-width:500px;text-wrap:balance}
 @media (max-width:600px){#title .title-in{padding:64px 12px 72px}#title .title-card:has(.create){padding:18px 14px}}
 
-/* Wren’s letter and the hero’s reply share the same stationery. */
-#title .title-card:has(.wren-incoming),#title .title-card:has(.cr-reply){width:min(800px,100%);padding:22px;gap:0}
-#title .title-card:has(.wren-incoming,.cr-reply) .logo,#title:has(.wren-incoming,.cr-reply) .ver{display:none}
-#title .tmenu:has(.cr-reply),#title .wren-incoming{width:100%;animation:none}
-#title .wren-incoming{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px 20px;align-items:center}
-.wren-silhouette{display:grid;place-items:center;min-height:160px;background:radial-gradient(ellipse,#d8a26788,transparent 67%)}
-.wren-silhouette img{grid-area:1/1;width:96px;height:128px;image-rendering:pixelated;filter:brightness(.12);transform-origin:center}
-.wren-silhouette .profile{animation:wren-turn-away .6s ease both}
-.wren-silhouette .front{animation:wren-turn-front .65s .25s ease both}
-.wren-incoming .letter-paper{animation:wren-paper-in .65s .35s ease both}
-.wren-incoming .letter-paper .letter-face{width:64px;height:64px}
-@keyframes wren-turn-away{to{transform:scaleX(.55);opacity:0}}
-@keyframes wren-turn-front{from{transform:scaleX(.55);opacity:0}}
-@keyframes wren-paper-in{from{opacity:0;translate:0 8px}}
-.wren-incoming.still :is(.wren-silhouette img,.letter-paper),html.calm .wren-incoming :is(.wren-silhouette img,.letter-paper){animation:none}
-.wren-incoming.still .profile,html.calm .wren-incoming .profile{visibility:hidden}
-@media (prefers-reduced-motion:reduce){
- .wren-incoming :is(.wren-silhouette img,.letter-paper){animation:none}
- .wren-silhouette .profile{visibility:hidden}
-}
-#title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:190px minmax(0,1fr);gap:14px 20px;align-items:start}
-#title .cr-appearance{display:grid;justify-items:center;gap:10px;min-width:0}
-#title .cr-port{display:grid;place-items:center;padding:0;min-height:0}
-#title .cr-port img{width:96px;height:128px;image-rendering:pixelated}
-#title .cr-swatches{display:grid;gap:5px;justify-items:center;max-width:100%}
-#title .cr-swatches .sws{justify-content:center}
-#title .cr-form{gap:10px;min-width:0}
-#title .cr-reply h1{font:600 var(--fs-h2) var(--f-head,var(--f-body));margin:0}
-#title .cr-reply-paper :is(input,select){display:inline-block;max-width:100%;min-height:38px;width:auto;padding:2px 7px;margin:2px 0;border:1px solid #8a673e;border-radius:5px;color:#352614;background:#fff6df;font:600 var(--fs-body) var(--f-body)}
-#title .cr-reply-paper input{width:11ch}
-#title .cr-reply-paper :is(input,select):focus-visible{outline:2px solid #705025;outline-offset:2px}
-#title .cr-reply-paper .letter-sign{margin-top:2px;overflow-wrap:anywhere}
-#title .cr-pack{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-#title .cr-slot{display:flex;align-items:center;gap:5px;padding:2px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);font:600 var(--fs-label) var(--f-body)}
-#title .cr-slot :is(img,.ic){width:32px!important;height:32px!important}
-#title .cr-note{color:var(--mute);font-size:var(--fs-label);margin:4px 0 0}
-#title :is(.wren-incoming,.cr-reply) .cr-act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin:0}
-#title :is(.wren-incoming,.cr-reply) .tbtn{width:auto;min-height:44px;padding:6px 10px}
-#title :is(.wren-incoming,.cr-reply) .cr-act .primary{margin-inline-start:auto}
-@media (max-width:600px){
- #title:has(.wren-incoming,.cr-reply){align-items:safe center}
- #title:has(.wren-incoming,.cr-reply) .title-in{padding:50px 8px 12px}
- #title .title-card:has(.wren-incoming,.cr-reply){padding:10px}
- #title .wren-incoming,#title .create.cr-reply{grid-template-columns:1fr;gap:8px}
- #title .wren-incoming{position:relative}
- #title .wren-silhouette{position:absolute;top:8px;right:8px;width:62px;min-height:64px;pointer-events:none}
- #title .wren-silhouette img{width:48px;height:64px}
- #title .wren-incoming .letter-head{padding-right:56px}
+/* Wren’s letter and the hero’s reply (owner, 6 Dec 2026: "a complete redraw. It should be more like a letter"): one
+   folded sheet of paper over the town, no card around it. The reply has a mirror beside it (an oak panel with the hero
+   and the swatches), the weapon as tick boxes written into the letter and the pack in its P.S. */
+#title .title-card:has(.lw-reading,.cr-reply){width:min(1160px,100%);padding:0;gap:0;background:none;border:0;box-shadow:none}
+#title .title-card:has(.lw-reading,.cr-reply)::before,#title .title-card:has(.lw-reading,.cr-reply)::after{display:none}
+#title .title-card:has(.lw-reading,.cr-reply) .logo,#title:has(.lw-reading,.cr-reply) .ver{display:none}
+#title .tmenu.lw-reading,#title .tmenu:has(.cr-reply){width:100%;animation:none;display:grid;justify-items:center;gap:18px}
+#title .lw-reading .lw-sheet{width:min(760px,100%);animation:lw-paper-in .6s ease both}
+@keyframes lw-paper-in{from{opacity:0;translate:0 14px}}
+#title .lw-reading.still .lw-sheet,html.calm #title .lw-reading .lw-sheet{animation:none}
+@media (prefers-reduced-motion:reduce){#title .lw-reading .lw-sheet{animation:none}}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the actions under the sheet */
+.lw-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;width:min(760px,100%)}
+.lw-actions .btn{min-height:48px;padding:8px 20px;font-size:var(--fs-read)}
+.lw-actions .btn.primary{min-width:200px}
+.lw-actions .btn .ic{width:32px!important;height:32px!important}
+/* the reply: the mirror and the letter */
+#title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+#title .cr-mirror{display:grid;justify-items:center;gap:6px;padding:16px 16px 18px;border-radius:var(--r-panel,14px);background:var(--panel);background-image:var(--oak-grain,none);border:3px solid #1d1309;box-shadow:var(--paper-lift,0 4px 0 #1d1309);color:var(--ink)}
+#title .cr-mirror h2{margin:0 0 4px;font:400 var(--fs-h3)/1.1 var(--f-display);color:var(--ink)}
+#title .cr-mirror .cr-port{display:grid;place-items:end center;width:200px;height:212px;margin-bottom:6px;border-radius:12px;background:radial-gradient(ellipse 60% 18% at 50% 92%,rgba(0,0,0,.45),transparent 70%),linear-gradient(180deg,#2a1d12,#3b2817);border:2px solid #1d1309;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+#title .cr-mirror .cr-port img{width:144px;height:192px;image-rendering:pixelated;margin-bottom:8px}
+#title .cr-mirror .k{justify-self:start;font:400 var(--fs-meta) var(--f-display);color:var(--ink);opacity:.92;margin-top:4px}
+#title .cr-mirror .sws{display:flex;flex-wrap:wrap;gap:8px;justify-self:start}
+#title .cr-mirror .swatch{width:36px;height:36px;border:3px solid #1d1309;box-shadow:0 2px 0 #1d1309;padding:0;cursor:pointer}
+#title .cr-mirror .swatch:not(.face-swatch){background-image:linear-gradient(var(--sw),var(--sw))!important;background-color:var(--sw)}
+#title .cr-mirror .swatch:not(.face-swatch){position:relative}
+#title .cr-mirror .swatch.on:not(.face-swatch)::after{content:'';position:absolute;inset:-7px;border:3px solid #f2c94c;border-radius:14px;pointer-events:none}
+#title .cr-mirror .face-swatch{width:48px;height:48px;border-radius:10px;background:var(--act-fill,#eadcb8);display:grid;place-items:center}
+#title .cr-mirror .face-swatch img{width:32px;height:32px;image-rendering:pixelated}
+#title .cr-mirror #cr-dice{margin-top:10px;width:100%;min-height:44px}
+#title .cr-form{display:grid;gap:14px;min-width:0;justify-items:center}
+#title .cr-form .lw-sheet{width:100%}
+#title .cr-note{margin:-4px 0 0;color:var(--ink);opacity:.9;font-size:var(--fs-body);text-align:center}
+#title #cr-save-status{margin:0;color:#ffb4a0;font-size:var(--fs-body)}
+/* written into the letter */
+.lw-sheet .lw-blank{display:inline-block;vertical-align:baseline}
+.lw-sheet .lw-blank input{width:11ch;min-height:40px;padding:0 4px;margin:0;border:0;border-bottom:2px dashed #8a6a3e;border-radius:0;background:transparent;color:#2a1a0c;font:400 var(--fs-h3)/1 var(--f-display);text-align:center}
+.lw-sheet .lw-blank input::placeholder{color:#7d6446;opacity:1;font-family:var(--f-body);font-style:italic;font-size:var(--fs-read)}
+.lw-sheet .lw-blank input:focus{outline:none;border-bottom-style:solid;border-bottom-color:#4a2e14;background:rgba(255,244,214,.6)}
+.lw-sheet .lw-ink{font:400 var(--fs-h3)/1 var(--f-display);color:#2a1a0c}
+.lw-sheet .lw-ticks{display:inline-flex;flex-wrap:wrap;gap:6px 14px;vertical-align:middle;margin:2px 4px}
+.lw-sheet .lw-tick{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:2px 8px 2px 4px;border:0;border-radius:8px;background:transparent;color:#2a1a0c;font:400 var(--fs-read) var(--f-body);cursor:pointer;box-shadow:none}
+.lw-sheet .lw-tick:hover{background:rgba(120,84,40,.12)}
+.lw-sheet .lw-tick:focus-visible{outline:2px solid #4a2e14;outline-offset:1px}
+.lw-sheet .lw-tick .lw-box{display:grid;place-items:center;width:24px;height:24px;border:2px solid #4a2e14;border-radius:3px;background:#fbf3dc;font:700 var(--fs-read)/1 var(--f-body);color:#1f5a2a}
+.lw-sheet .lw-tick.on{font-weight:700}
+.lw-sheet .lw-tick :is(img,.ic){width:32px!important;height:32px!important;image-rendering:pixelated}
+.lw-sheet .lw-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
+.lw-sheet .letter-ps{line-height:2}
+.lw-sheet .lw-item :is(img,.ic){width:32px!important;height:32px!important;image-rendering:pixelated;vertical-align:middle}
+@media (max-width:860px){
+ #title:has(.lw-reading,.cr-reply){align-items:safe center}
+ #title:has(.lw-reading,.cr-reply) .title-in{padding:50px 8px 12px}
+ #title .create.cr-reply{grid-template-columns:1fr;gap:12px}
  #title .cr-form{grid-row:1}
- #title .cr-appearance{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
- #title .cr-port img{width:72px;height:96px}
- #title .cr-swatches{justify-items:start;flex:1}
- #title .cr-swatches .sws{justify-content:start}
- #title :is(.wren-incoming,.cr-reply) .letter-paper{padding:8px 10px;gap:5px}
- #title .cr-reply-paper :is(input,select){min-height:44px}
+ #title .cr-mirror .cr-port{width:120px;height:120px}
+ #title .cr-mirror .cr-port img{width:72px;height:96px}
 }
 
 /* Shop footer (20 Nov): "Quantity" sits beside its buttons so the row fits its 44px and never runs into Buy */
@@ -1136,7 +1140,23 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 .rs-art.hearth-spot.lw-poke:is(:hover,:focus-visible){background-color:rgba(255,214,140,.16)!important}
 .lw-poke-heart{position:absolute;left:50%;top:6%;pointer-events:none;image-rendering:pixelated;z-index:3;translate:-50% 0}
 /* a letter on parchment, the same paper in both themes (ink on cream) */
-.letter-paper{display:grid;gap:10px;padding:16px 20px 18px;border-radius:var(--r-panel,12px);color:#3a2a18;background:#f6ecd2;background-image:var(--paper-grain);background-blend-mode:multiply;font:500 var(--fs-read)/1.5 var(--f-body);box-shadow:inset 0 0 30px rgba(120,80,30,.18)}
+.letter-paper{position:relative;display:grid;gap:10px;padding:16px 20px 18px;border-radius:6px;color:#3a2a18;background-color:#f4e7c6;
+  /* folded in three: two creases, each a shadow with a lit edge under it, over a soft fibre and a warm centre */
+  background-image:linear-gradient(180deg,transparent calc(33.3% - 2px),rgba(110,76,36,.16) calc(33.3% - 2px) 33.3%,rgba(255,252,236,.55) 33.3% calc(33.3% + 2px),transparent calc(33.3% + 2px) calc(66.6% - 2px),rgba(110,76,36,.16) calc(66.6% - 2px) 66.6%,rgba(255,252,236,.55) 66.6% calc(66.6% + 2px),transparent calc(66.6% + 2px)),radial-gradient(ellipse 80% 70% at 45% 40%,rgba(255,250,232,.7),transparent 75%),var(--letter-fibre);
+  border:1px solid #cdb487;font:500 var(--fs-read)/1.55 var(--f-body);box-shadow:inset 0 0 36px rgba(140,96,40,.24),0 3px 0 #b89a66,0 14px 30px rgba(0,0,0,.5)}
+:root{--letter-fibre:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .16  0 0 0 .55 -.22'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")}
+/* a letter, laid out as one: the broken seal on the top fold, the dateline on the right, the signature by hand */
+.lw-sheet{padding:40px 52px 30px;gap:12px}
+.letter-paper .lw-seal{position:absolute;top:6px;left:50%;translate:-50% 0;display:flex;gap:3px;filter:drop-shadow(0 2px 0 rgba(60,20,10,.35));pointer-events:none}
+.letter-paper .lw-seal canvas{display:block;image-rendering:pixelated}
+.letter-paper .lw-seal canvas[data-seal="l"]{rotate:-6deg}.letter-paper .lw-seal canvas[data-seal="r"]{rotate:7deg;translate:0 2px}
+.letter-paper .letter-date{margin:0;justify-self:end;font:italic 400 var(--fs-body)/1.3 var(--f-body);font-family:var(--f-body)!important;color:#6a4e2e}
+.letter-paper .letter-dear{font-weight:600}
+.letter-paper .letter-sign{display:grid;justify-items:end;gap:0;text-align:right;margin-top:4px}
+.letter-paper .letter-sign small{font:italic 400 var(--fs-read)/1.3 var(--f-body);color:#3a2a18}
+.letter-paper .lw-hand{display:inline-block;font:400 var(--fs-h1)/1.1 var(--f-display);color:#3a2410;rotate:-4deg;margin:2px 10px 0 0;overflow-wrap:anywhere}
+.letter-paper .lw-who{font:400 var(--fs-meta)/1.2 var(--f-body);color:#6a4e2e}
+.letter-paper .letter-ps{font:italic 400 var(--fs-body)/1.5 var(--f-body);color:#4a3520;border-top:1px dashed rgba(110,76,36,.35);padding-top:8px}
 .letter-paper p{margin:0}
 .letter-head{display:flex;align-items:center;gap:12px}.letter-head span{display:grid}.letter-head b{font:700 var(--fs-read)/1.2 var(--f-display);color:#4a2e14}.letter-head small{font-size:var(--fs-meta);color:#6a5236}
 .letter-paper .letter-face{image-rendering:pixelated;border-radius:var(--r-info,4px)}

@@ -319,9 +319,9 @@ const BEATS = [
       [6.2, () => { R.room.envAt = 1; R.room.placeEnv(); openPrompt(); }, 1]],
     update(dt) { if (R.room) { R.room.update(dt); if (R.envFrom != null && R.room.envAt !== 1) { R.room.envAt = clamp((R.bt - R.envFrom) / 1.3, 0, 1); R.room.placeEnv(); } } },
     leave() { R.envFrom = null; if (R.prompt) { R.prompt.remove(); R.prompt = null; } } },
-  { id: 'letter', len: 16, enter() { say(null); if (R.room) { R.room.envAt = null; R.room.placeEnv(); } openLetter(); },
-    cues: [[.8, () => crackSeal()], [1.3, () => { if (R.paper) R.paper.classList.add('on'); DQ.sfx && DQ.sfx('page'); }], ...LETTER('').map((_, i) => [1.9 + i * 1.15, () => showLine(i), i === 0])],
-    hurry() { const hidden = R.paper && R.paper.querySelector('.op-l:not(.on)'); if (hidden) { R.bt = Math.max(R.bt, 1.9 + (LETTER('').length - 1) * 1.15 + .01); return true; } R.next(); return true; },
+  { id: 'letter', get len() { return R && R.opts.prelude ? null : 16; }, enter() { say(null); if (R.room) { R.room.envAt = null; R.room.placeEnv(); } openLetter(); },
+    cues: [[.8, () => crackSeal()], [1.3, () => { if (R.paper) R.paper.classList.add('on'); DQ.sfx && DQ.sfx('page'); }], ...LETTER('').map((_, i) => [1.9 + i * 1.15, () => showLine(i), i === 0]), [1.9 + LETTER('').length * 1.15, () => replyBar()]],
+    hurry() { const hidden = R.paper && R.paper.querySelector('.op-l:not(.on)'); if (hidden) { R.bt = Math.max(R.bt, 1.9 + LETTER('').length * 1.15 + .01); return true; } if (!R.opts.prelude) R.next(); return true; },
     update(dt) { if (R.room) R.room.update(dt); },
     leave() { if (R.letterBox) { const b = R.letterBox; b.classList.add('off'); setTimeout(() => b.remove(), R.still ? 0 : 500); R.letterBox = R.paper = null; } if (R.room) { R.room.remove(); R.room = null; } } },
   { id: 'road', len: null, enter() { DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(.9); R.hurried = false; R.road = roadShot(); if (R.still) { R.road.dist = R.road.signX - R.road.hx - 34; R.road.dist = Math.max(0,R.road.dist); R.road.place(); } },
@@ -355,21 +355,35 @@ const openPrompt = () => { if (R.prompt || !R.room) return; const b = el('button
   if (R.box.phone) { b.style.left = Math.round(clamp(x, bw / 2 + 10, R.box.w - bw / 2 - 10)) + 'px'; b.style.top = Math.round(clamp(y - bh - 10, 10, R.box.h - bh - 10)) + 'px'; }
   else { b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px'; }
   R.prompt = b; if (R.still) b.classList.add('on'); else requestAnimationFrame(() => b.classList.add('on')); };
+/* Wren's letter, as a letter (owner, 6 Dec 2026: "It should be more like a letter"): one folded sheet, the broken wax
+   seal at its top fold, the dateline, the lines in her voice, her name signed by hand and the P.S. under it; no portrait
+   or card header. The same sheet carries the hero's reply (js/boot.js). */
 const letterHtml = (name = '') => {
-  const w = folk('Elder Wren');
-  return `<div class="letter-head">${DQ.folkPortrait('Elder Wren', 64, 'letter-face')}<span><b>${esc(w ? w.n : 'Elder Wren')}</b><small>${esc(w ? w.role : 'Village elder')} · Willowbrook</small></span></div>`
-    + LETTER(name).map(([cls, t], i) => `<p class="op-l ${cls ? 'letter-' + cls : ''}" data-i="${i}">${esc(t)}</p>`).join('');
+  const w = folk('Elder Wren'), who = `${esc(w ? w.role : 'Village elder')}, Willowbrook`;
+  return `<div class="lw-seal" aria-hidden="true"><canvas data-seal="l"></canvas><canvas data-seal="r"></canvas></div>`
+    + LETTER(name).map(([cls, t], i) => cls === 'sign'
+      ? `<p class="op-l letter-sign" data-i="${i}"><span class="lw-hand">${esc(t)}</span><small class="lw-who">${who}</small></p>`
+      : `<p class="op-l ${cls ? 'letter-' + cls : ''}" data-i="${i}">${esc(t)}</p>`).join('');
 };
+/* the broken seal, drawn by the opening's own painter at a whole-number scale (3 page px a pixel) */
+DQ.paintLetterSeal = (root, kB = 3) => { if (!root) return; const K = fk(kB);
+  root.querySelectorAll('canvas[data-seal]').forEach(c => { const side = c.dataset.seal, a = A().openingSealHalf && A().openingSealHalf(side, K); if (!a) return; fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); }); };
 DQ.wrenLetterHtml = letterHtml;
-const openLetter = () => { const name = (S().name || 'friend').trim() || 'friend', box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
+const openLetter = () => { const name = (S().name || '').trim(), /* before the hero has a name she writes "Hello, pet." */ box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
   const K = fk(kB), env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = fit(env, 48, 46, K); x.clearRect(0, 0, env.width, env.height); const a = A().openingEnvelope && A().openingEnvelope('big', open, K); if (a) x.drawImage(a, 0, open ? 0 : 14 * K); };
   draw(false); size(env, 48 * kB, 46 * kB); R.drawEnv = draw;
   const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s, K); if (a) fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
   const paper = el('div', 'letter-paper op-letter', letterHtml(name));
-  paper.setAttribute('role', 'document'); paper.setAttribute('aria-label', 'Wren’s letter');
-  box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env;
-  if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); }
+  paper.setAttribute('role', 'article'); paper.setAttribute('aria-label', 'Wren’s letter');
+  box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env; DQ.paintLetterSeal(paper, R.box.phone ? 2 : 3);
+  if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); replyBar(); }
   else requestAnimationFrame(() => box.classList.add('on')); };
+/* a new hero's opening stops on the letter: write back (character creation, js/boot.js) or go back to the title */
+const replyBar = () => { if (!R || !R.opts.prelude || !R.letterBox || R.letterBox.querySelector('.lw-actions')) return;
+  const bar = el('div', 'lw-actions', `<button type="button" class="btn" id="letter-back" data-op="back">Back to title</button><button type="button" class="btn primary" id="letter-reply" data-op="reply">${DQ.ico ? DQ.ico('quest') : ''}<span>Write back</span></button>`);
+  R.letterBox.appendChild(bar); requestAnimationFrame(() => bar.classList.add('on')); setTimeout(() => { const b = bar.querySelector('#letter-reply'); if (b && R && !R.ended) b.focus({ preventScroll: true }); }, R.still ? 0 : 300); };
+const toLetter = () => { if (!R || R.ended) return; if (!R.beat || R.beat.id !== 'letter') DQ.introJump('letter', 1.9 + LETTER('').length * 1.15 + .01);
+  if (R.paper) { R.paper.classList.add('on'); R.paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); } if (R.letterBox) R.letterBox.classList.add('cracked', 'on'); R.drawEnv && R.drawEnv(true); replyBar(); };
 const crackSeal = () => { if (!R.letterBox || R.still) return; DQ.sfx && DQ.sfx('seal'); R.letterBox.classList.add('cracked'); setTimeout(() => R.drawEnv && R.drawEnv(true), 140); };
 const showLine = i => { const p = R.paper && R.paper.querySelector(`.op-l[data-i="${i}"]`); if (p) p.classList.add('on'); };
 
@@ -389,10 +403,10 @@ const showTitle = () => { const t = el('div', 'op-title', `<div class="op-titlec
 /* ---------- playing it ---------- */
 const measure = () => { if (!R) return; R.box = { w: R.el.clientWidth || 1280, h: R.el.clientHeight || 720, phone: innerWidth <= 860 }; };
 DQ.playIntro = (opts = {}) => {
-  const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : BEATS;
+  const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : opts.prelude ? BEATS.slice(0, BEATS.findIndex(b => b.id === 'letter') + 1) : BEATS;
   if (document.getElementById('intro')) return;
   const box = el('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The story so far');
-  box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>Skip ›</button>`;
+  box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>${opts.prelude ? 'Skip to the letter ›' : 'Skip ›'}</button>`;
   document.body.appendChild(box);
   /* the game under the opening is not painted while it plays (its Home scene would otherwise be drawn, unseen, every frame) */
   setTimeout(() => { if (document.getElementById('intro') === box && !box.classList.contains('out')) root.classList.add('op-playing'); }, 950);
@@ -414,24 +428,25 @@ DQ.playIntro = (opts = {}) => {
     const ahead = b.cues.map((c, i) => [c[0], i, c[2]]).filter(([t, i, mark]) => mark && !R.fired.has(i) && t > R.bt).sort((a, z) => a[0] - z[0])[0];
     if (ahead && (b.len == null || ahead[0] < b.len)) R.bt = ahead[0]; else if (!R.wait) R.next(); };
   const touch = () => { if (R.touched) return; R.touched = true; R.skip.hidden = false; requestAnimationFrame(() => R.skip.classList.add('on')); if (DQ.audioInit) DQ.audioInit(); };
-  const finish = () => { if (!R || R.ended) return; const r = R; r.ended = true;
+  const finish = result => { if (!R || R.ended) return; const r = R; r.ended = true;
     if (DQ.storyActive && DQ.storyActive() && DQ.storyActive().id === 'opening_home') DQ.closeModal();
-    S().seen = S().seen || {}; S().seen.intro = 1; if (DQ.save) DQ.save();
+    if (!opts.prelude) { S().seen = S().seen || {}; S().seen.intro = 1; if (DQ.save) DQ.save(); } /* a new hero's prelude saves nothing: there is no hero yet */
     DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(1);
     document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); removeEventListener('resize', onResize);
     for (const s of [...r.shots]) s.remove && s.remove(); r.bubbles.forEach(B => B.b.remove());
-    root.classList.remove('op-playing'); box.classList.add('out'); setTimeout(() => { box.remove(); if (R === r) { R = null; for (const k of Object.keys(scenes)) delete scenes[k]; } if (opts.onDone) opts.onDone(); }, r.still ? 0 : 700); };
+    root.classList.remove('op-playing'); box.classList.add('out'); setTimeout(() => { box.remove(); if (R === r) { R = null; for (const k of Object.keys(scenes)) delete scenes[k]; } if (opts.onDone) opts.onDone(result); }, r.still ? 0 : 700); };
   R.finish = finish;
   box.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; touch(); if (R.beat && R.beat.id === 'road') { R.holding = true; R.pressAt = performance.now(); } });
   const lift = () => { if (!R) return; if (R.holding && R.beat && R.beat.id === 'road' && performance.now() - (R.pressAt || 0) < 260) R.hurried = true; R.holding = false; };
   box.addEventListener('pointerup', lift); box.addEventListener('pointercancel', () => { if (R) R.holding = false; });
   box.addEventListener('click', e => { const b = e.target.closest('[data-op]');
-    if (b && b.dataset.op === 'skip') return finish();
+    if (b && b.dataset.op === 'skip') return opts.prelude ? toLetter() : finish();
+    if (b && (b.dataset.op === 'reply' || b.dataset.op === 'back')) { DQ.sfx && DQ.sfx('click'); return finish(b.dataset.op); }
     if (b && b.dataset.op === 'begin') { DQ.sfx && DQ.sfx('click'); return finish(); }
     if (b && b.dataset.op === 'open') { touch(); if (R.beat && R.beat.id === 'lodging') R.next(); return; }
     touch(); if (R.beat && R.beat.id !== 'road' && R.beat.id !== 'title') R.hurry(); });
   const onKey = e => { if (!R || R.ended || !document.getElementById('intro')) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return finish(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return opts.prelude ? (R.beat && R.beat.id === 'letter' && R.letterBox && R.letterBox.querySelector('.lw-actions') ? finish('back') : toLetter()) : finish(); }
     if (DQ.storyActive && DQ.storyActive()) return; /* the conversation screen owns its keys */
     const go = e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'; if (!go) return;
     if (e.target && e.target.closest && e.target.closest('#intro button')) { touch(); return; } /* a focused button presses itself */

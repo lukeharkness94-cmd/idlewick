@@ -853,9 +853,14 @@ dated line to the history file.
   dawn; the town emptying; the hero breathing in their lodging until Wren's letter slides under the door (seal, parchment,
   their name); the walk home side-on in a walk cycle past the signpost (hold to walk faster); Wren at the broken well in
   the conversation screen (scene `opening_home`, the plain goal, one flavour reply kept in `S.choices.story_opening`);
-  the title and Begin. It plays once for a new hero, moves on by itself (under two minutes), a click/Space/Enter hurries
-  it, Skip shows after the first input, Escape skips; it grants nothing and records `S.seen.intro`; under calm and
-  reduced motion each beat is one still frame. Replay from the Journal; automated browsers skip it unless
+  the title and Begin. A new hero (owner, 6 Dec 2026: "a complete redraw. It should be more like a letter") plays it in
+  two halves: New game runs it up to Wren's letter, which stops on the page with Back to title and Write back; the
+  reply is a letter too (a folded sheet with a name blank, the hair and tunic written in, the weapon as tick boxes, the
+  pack in its P.S., signed in hand, beside an oak mirror of the hero with colour swatches; Seal and send), then the
+  walk home plays. The letters are one folded sheet with a broken seal (`.letter-paper`, `.lw-sheet`, shared with the
+  hearth letters). It plays once for a new hero, moves on by itself (under two minutes), a click/Space/Enter hurries
+  it, Skip shows after the first input, Escape skips (to the letter in the first half); it grants nothing, saves nothing
+  before Seal and send and records `S.seen.intro`; under calm and reduced motion each beat is one still frame. Replay from the Journal; automated browsers skip it unless
   `localStorage['idlewick.intro'] = '1'` (`tests/intro.cjs`).
 - **Restoration** shows what changed (ruined and restored art, the benefit, a villager's thanks). Every restored building gives its own small effect (its `fx`; owner, 29 Nov: switched back on for every
   save) and restoring all six in a town earns the town's reward (`D.TOWN_RESTORED`, shown in the Village header); damage

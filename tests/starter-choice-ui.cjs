@@ -19,30 +19,35 @@ const saveKey = 'dashboard-quest-save-v2';
         page.on('pageerror', error => errors.push(error.stack));
         await page.goto(url);
         await page.locator('#t-new').click();
+        /* a new hero watches the opening up to Wren's letter (Escape jumps to it) and writes back from there */
+        await page.locator('#intro').waitFor();
+        await page.keyboard.press('Escape');
+        await page.locator('#letter-reply').waitFor();
         assert.match(await page.getByRole('article', { name: 'Wren’s letter' }).innerText(), /The well is broken/);
         assert.equal(await page.locator('#crname').count(), 0);
         assert.equal(await page.evaluate(key => localStorage.getItem(key), saveKey), null);
         if (width === 1280 && kit === 'bow') {
-          await page.locator('#letter-skip').click();
           await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-letter.png') });
         }
         await page.getByRole('button', { name: 'Write back' }).click();
         await page.getByRole('textbox', { name: 'Your name' }).fill('Tamsin');
-        await page.getByRole('combobox', { name: 'Hair colour' }).selectOption({ label: 'Copper' });
-        await page.getByRole('combobox', { name: 'Tunic colour' }).selectOption({ label: 'Green' });
-        await page.getByRole('combobox', { name: 'Starting weapon' }).selectOption(kit);
+        await page.getByRole('radio', { name: 'Copper' }).click();
+        await page.getByRole('radio', { name: 'Green' }).click();
+        await page.locator(`.lw-tick[data-kit="${kit}"]`).click();
+        assert.equal(await page.locator(`.lw-tick[data-kit="${kit}"]`).getAttribute('aria-checked'), 'true');
+        assert.deepEqual([await page.locator('#cr-hair-word').textContent(), await page.locator('#cr-tunic-word').textContent()], ['copper', 'green']);
         assert.equal(await page.locator('#cr-signature').textContent(), 'Tamsin');
-        if (kit === 'bow') assert.match(await page.locator('#cr-pack').innerText(), /Arrows ×300/);
-        if (kit === 'staff') assert.match(await page.locator('#cr-pack').innerText(), /Runes ×300/);
+        if (kit === 'bow') assert.match(await page.locator('#cr-pack').innerText(), /300 arrows/);
+        if (kit === 'staff') assert.match(await page.locator('#cr-pack').innerText(), /300 runes/);
         assert.ok(await page.locator('.cr-reply').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'reply has no horizontal overflow');
         if (kit === 'bow' && width !== 320) {
           await page.screenshot({ path: path.join(shotDir, 'idlewick-wren-reply-' + width + '.png') });
-          await page.getByRole('button', { name: 'Reread letter' }).click();
-          await page.keyboard.press('Escape');
+          await page.getByRole('button', { name: 'Reread Wren’s letter' }).click();
+          await page.locator('#letter-reply').click();
           assert.equal(await page.locator('#crname').inputValue(), 'Tamsin');
-          assert.equal(await page.locator('#cr-weapon').inputValue(), 'bow');
+          assert.equal(await page.locator('.lw-tick[data-kit="bow"]').getAttribute('aria-checked'), 'true');
         }
-        await page.getByRole('button', { name: 'Send reply' }).click();
+        await page.getByRole('button', { name: 'Seal and send' }).click();
         await page.waitForFunction(() => DQ.introState()?.beat === 'road');
         assert.deepEqual(await page.evaluate(() => DQ.introState().reached), ['road']);
         if (kit === 'bow') {
@@ -80,9 +85,11 @@ const saveKey = 'dashboard-quest-save-v2';
         if (kit === 'bow' && width === 1280) {
           const stored = await page.evaluate(key => localStorage.getItem(key), saveKey);
           await page.locator('#t-new').click();
+          await page.locator('#intro').waitFor(); await page.keyboard.press('Escape');
           await page.locator('#letter-back').click();
           assert.match(await page.locator('#t-cont').innerText(), /Tamsin/);
           await page.locator('#t-new').click();
+          await page.locator('#intro').waitFor(); await page.keyboard.press('Escape');
           await page.locator('#letter-reply').click();
           await page.locator('#crname').fill('Different hero');
           await page.locator('#cr-go').click();

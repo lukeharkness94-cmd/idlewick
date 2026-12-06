@@ -22,7 +22,8 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
     if (force) await ctx.addInitScript(() => { try { localStorage.setItem('idlewick.intro', '1'); } catch (e) {} });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL); await p.locator('#t-new').click();
-    if (force) await p.locator('#letter-reply').click();
+    /* a new hero sees the opening up to Wren's letter; Escape goes straight to the letter, Write back to the reply */
+    if (force) { await p.locator('#intro').waitFor(); await p.keyboard.press('Escape'); await p.locator('#letter-reply').click(); }
     await p.locator('#crname').fill('Tamsin'); await p.locator('#cr-go').click();
     if (force) {
       await p.waitForFunction(() => DQ.introState()?.beat === 'road');

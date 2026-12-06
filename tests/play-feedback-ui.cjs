@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/');
     await page.locator('#t-new').click();
-    await page.locator('#cr-weapon').selectOption('bow');
+    await page.locator('.lw-tick[data-kit="bow"]').click();
     await page.locator('#cr-go').click();
     await page.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const shot = name => page.screenshot({ path: path.join(process.env.SHOT_DIR || '/tmp', name + '.png') });

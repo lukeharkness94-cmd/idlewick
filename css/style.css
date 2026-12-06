@@ -4044,8 +4044,13 @@ html.op-playing #app{visibility:hidden}
 .op-seal{position:absolute;z-index:3;transition:translate .7s cubic-bezier(.2,.6,.4,1),opacity .7s ease}
 .op-letterbox.cracked .op-seal-l{translate:-48px 70px;opacity:0}
 .op-letterbox.cracked .op-seal-r{translate:52px 84px;opacity:0}
-#intro .op-letter{position:relative;z-index:2;width:min(880px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;padding:26px 34px 28px;font-size:var(--fs-h2);line-height:1.5;opacity:0;translate:0 48px;transition:opacity .6s ease,translate .7s ease}
-#intro .op-letter .letter-head b{font-size:var(--fs-h2)}#intro .op-letter .letter-head small{font-size:var(--fs-body)}#intro .op-letter .letter-sign{font-size:var(--fs-h2)}
+#intro .op-letter{position:relative;z-index:2;width:min(820px,calc(100% - 32px));max-height:calc(var(--vh100,100vh) - 150px);overflow:auto;padding:40px 52px 26px;font-size:var(--fs-read);line-height:1.5;opacity:0;translate:0 48px;transition:opacity .6s ease,translate .7s ease}
+#intro .op-letter .lw-hand{font-size:var(--fs-display)}
+/* the opening stops on the letter for a new hero: Back to title or Write back, under the sheet */
+.op-letterbox{grid-template-rows:auto auto;align-content:center;gap:18px}
+#intro .op-letterbox .lw-actions{position:relative;z-index:2;opacity:0;translate:0 10px;transition:opacity .4s ease,translate .4s ease}
+#intro .op-letterbox .lw-actions.on{opacity:1;translate:0 0}
+#intro.op-still .op-letterbox .lw-actions{transition:none}
 #intro .op-letter.on{opacity:1;translate:0 0}
 .op-letter .op-l{opacity:0;transition:opacity .9s ease}
 .op-letter .op-l.on{opacity:1}

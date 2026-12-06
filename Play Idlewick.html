@@ -4172,8 +4172,13 @@ html.op-playing #app{visibility:hidden}
 .op-seal{position:absolute;z-index:3;transition:translate .7s cubic-bezier(.2,.6,.4,1),opacity .7s ease}
 .op-letterbox.cracked .op-seal-l{translate:-48px 70px;opacity:0}
 .op-letterbox.cracked .op-seal-r{translate:52px 84px;opacity:0}
-#intro .op-letter{position:relative;z-index:2;width:min(880px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;padding:26px 34px 28px;font-size:var(--fs-h2);line-height:1.5;opacity:0;translate:0 48px;transition:opacity .6s ease,translate .7s ease}
-#intro .op-letter .letter-head b{font-size:var(--fs-h2)}#intro .op-letter .letter-head small{font-size:var(--fs-body)}#intro .op-letter .letter-sign{font-size:var(--fs-h2)}
+#intro .op-letter{position:relative;z-index:2;width:min(820px,calc(100% - 32px));max-height:calc(var(--vh100,100vh) - 150px);overflow:auto;padding:40px 52px 26px;font-size:var(--fs-read);line-height:1.5;opacity:0;translate:0 48px;transition:opacity .6s ease,translate .7s ease}
+#intro .op-letter .lw-hand{font-size:var(--fs-display)}
+/* the opening stops on the letter for a new hero: Back to title or Write back, under the sheet */
+.op-letterbox{grid-template-rows:auto auto;align-content:center;gap:18px}
+#intro .op-letterbox .lw-actions{position:relative;z-index:2;opacity:0;translate:0 10px;transition:opacity .4s ease,translate .4s ease}
+#intro .op-letterbox .lw-actions.on{opacity:1;translate:0 0}
+#intro.op-still .op-letterbox .lw-actions{transition:none}
 #intro .op-letter.on{opacity:1;translate:0 0}
 .op-letter .op-l{opacity:0;transition:opacity .9s ease}
 .op-letter .op-l.on{opacity:1}
@@ -5185,61 +5190,65 @@ html.calm .events .ev-result{animation:none}
 #title .logo p{max-width:500px;text-wrap:balance}
 @media (max-width:600px){#title .title-in{padding:64px 12px 72px}#title .title-card:has(.create){padding:18px 14px}}
 
-/* Wren’s letter and the hero’s reply share the same stationery. */
-#title .title-card:has(.wren-incoming),#title .title-card:has(.cr-reply){width:min(800px,100%);padding:22px;gap:0}
-#title .title-card:has(.wren-incoming,.cr-reply) .logo,#title:has(.wren-incoming,.cr-reply) .ver{display:none}
-#title .tmenu:has(.cr-reply),#title .wren-incoming{width:100%;animation:none}
-#title .wren-incoming{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px 20px;align-items:center}
-.wren-silhouette{display:grid;place-items:center;min-height:160px;background:radial-gradient(ellipse,#d8a26788,transparent 67%)}
-.wren-silhouette img{grid-area:1/1;width:96px;height:128px;image-rendering:pixelated;filter:brightness(.12);transform-origin:center}
-.wren-silhouette .profile{animation:wren-turn-away .6s ease both}
-.wren-silhouette .front{animation:wren-turn-front .65s .25s ease both}
-.wren-incoming .letter-paper{animation:wren-paper-in .65s .35s ease both}
-.wren-incoming .letter-paper .letter-face{width:64px;height:64px}
-@keyframes wren-turn-away{to{transform:scaleX(.55);opacity:0}}
-@keyframes wren-turn-front{from{transform:scaleX(.55);opacity:0}}
-@keyframes wren-paper-in{from{opacity:0;translate:0 8px}}
-.wren-incoming.still :is(.wren-silhouette img,.letter-paper),html.calm .wren-incoming :is(.wren-silhouette img,.letter-paper){animation:none}
-.wren-incoming.still .profile,html.calm .wren-incoming .profile{visibility:hidden}
-@media (prefers-reduced-motion:reduce){
- .wren-incoming :is(.wren-silhouette img,.letter-paper){animation:none}
- .wren-silhouette .profile{visibility:hidden}
-}
-#title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:190px minmax(0,1fr);gap:14px 20px;align-items:start}
-#title .cr-appearance{display:grid;justify-items:center;gap:10px;min-width:0}
-#title .cr-port{display:grid;place-items:center;padding:0;min-height:0}
-#title .cr-port img{width:96px;height:128px;image-rendering:pixelated}
-#title .cr-swatches{display:grid;gap:5px;justify-items:center;max-width:100%}
-#title .cr-swatches .sws{justify-content:center}
-#title .cr-form{gap:10px;min-width:0}
-#title .cr-reply h1{font:600 var(--fs-h2) var(--f-head,var(--f-body));margin:0}
-#title .cr-reply-paper :is(input,select){display:inline-block;max-width:100%;min-height:38px;width:auto;padding:2px 7px;margin:2px 0;border:1px solid #8a673e;border-radius:5px;color:#352614;background:#fff6df;font:600 var(--fs-body) var(--f-body)}
-#title .cr-reply-paper input{width:11ch}
-#title .cr-reply-paper :is(input,select):focus-visible{outline:2px solid #705025;outline-offset:2px}
-#title .cr-reply-paper .letter-sign{margin-top:2px;overflow-wrap:anywhere}
-#title .cr-pack{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-#title .cr-slot{display:flex;align-items:center;gap:5px;padding:2px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);font:600 var(--fs-label) var(--f-body)}
-#title .cr-slot :is(img,.ic){width:32px!important;height:32px!important}
-#title .cr-note{color:var(--mute);font-size:var(--fs-label);margin:4px 0 0}
-#title :is(.wren-incoming,.cr-reply) .cr-act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin:0}
-#title :is(.wren-incoming,.cr-reply) .tbtn{width:auto;min-height:44px;padding:6px 10px}
-#title :is(.wren-incoming,.cr-reply) .cr-act .primary{margin-inline-start:auto}
-@media (max-width:600px){
- #title:has(.wren-incoming,.cr-reply){align-items:safe center}
- #title:has(.wren-incoming,.cr-reply) .title-in{padding:50px 8px 12px}
- #title .title-card:has(.wren-incoming,.cr-reply){padding:10px}
- #title .wren-incoming,#title .create.cr-reply{grid-template-columns:1fr;gap:8px}
- #title .wren-incoming{position:relative}
- #title .wren-silhouette{position:absolute;top:8px;right:8px;width:62px;min-height:64px;pointer-events:none}
- #title .wren-silhouette img{width:48px;height:64px}
- #title .wren-incoming .letter-head{padding-right:56px}
+/* Wren’s letter and the hero’s reply (owner, 6 Dec 2026: "a complete redraw. It should be more like a letter"): one
+   folded sheet of paper over the town, no card around it. The reply has a mirror beside it (an oak panel with the hero
+   and the swatches), the weapon as tick boxes written into the letter and the pack in its P.S. */
+#title .title-card:has(.lw-reading,.cr-reply){width:min(1160px,100%);padding:0;gap:0;background:none;border:0;box-shadow:none}
+#title .title-card:has(.lw-reading,.cr-reply)::before,#title .title-card:has(.lw-reading,.cr-reply)::after{display:none}
+#title .title-card:has(.lw-reading,.cr-reply) .logo,#title:has(.lw-reading,.cr-reply) .ver{display:none}
+#title .tmenu.lw-reading,#title .tmenu:has(.cr-reply){width:100%;animation:none;display:grid;justify-items:center;gap:18px}
+#title .lw-reading .lw-sheet{width:min(760px,100%);animation:lw-paper-in .6s ease both}
+@keyframes lw-paper-in{from{opacity:0;translate:0 14px}}
+#title .lw-reading.still .lw-sheet,html.calm #title .lw-reading .lw-sheet{animation:none}
+@media (prefers-reduced-motion:reduce){#title .lw-reading .lw-sheet{animation:none}}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the actions under the sheet */
+.lw-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;width:min(760px,100%)}
+.lw-actions .btn{min-height:48px;padding:8px 20px;font-size:var(--fs-read)}
+.lw-actions .btn.primary{min-width:200px}
+.lw-actions .btn .ic{width:32px!important;height:32px!important}
+/* the reply: the mirror and the letter */
+#title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+#title .cr-mirror{display:grid;justify-items:center;gap:6px;padding:16px 16px 18px;border-radius:var(--r-panel,14px);background:var(--panel);background-image:var(--oak-grain,none);border:3px solid #1d1309;box-shadow:var(--paper-lift,0 4px 0 #1d1309);color:var(--ink)}
+#title .cr-mirror h2{margin:0 0 4px;font:400 var(--fs-h3)/1.1 var(--f-display);color:var(--ink)}
+#title .cr-mirror .cr-port{display:grid;place-items:end center;width:200px;height:212px;margin-bottom:6px;border-radius:12px;background:radial-gradient(ellipse 60% 18% at 50% 92%,rgba(0,0,0,.45),transparent 70%),linear-gradient(180deg,#2a1d12,#3b2817);border:2px solid #1d1309;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+#title .cr-mirror .cr-port img{width:144px;height:192px;image-rendering:pixelated;margin-bottom:8px}
+#title .cr-mirror .k{justify-self:start;font:400 var(--fs-meta) var(--f-display);color:var(--ink);opacity:.92;margin-top:4px}
+#title .cr-mirror .sws{display:flex;flex-wrap:wrap;gap:8px;justify-self:start}
+#title .cr-mirror .swatch{width:36px;height:36px;border:3px solid #1d1309;box-shadow:0 2px 0 #1d1309;padding:0;cursor:pointer}
+#title .cr-mirror .swatch:not(.face-swatch){background-image:linear-gradient(var(--sw),var(--sw))!important;background-color:var(--sw)}
+#title .cr-mirror .swatch:not(.face-swatch){position:relative}
+#title .cr-mirror .swatch.on:not(.face-swatch)::after{content:'';position:absolute;inset:-7px;border:3px solid #f2c94c;border-radius:14px;pointer-events:none}
+#title .cr-mirror .face-swatch{width:48px;height:48px;border-radius:10px;background:var(--act-fill,#eadcb8);display:grid;place-items:center}
+#title .cr-mirror .face-swatch img{width:32px;height:32px;image-rendering:pixelated}
+#title .cr-mirror #cr-dice{margin-top:10px;width:100%;min-height:44px}
+#title .cr-form{display:grid;gap:14px;min-width:0;justify-items:center}
+#title .cr-form .lw-sheet{width:100%}
+#title .cr-note{margin:-4px 0 0;color:var(--ink);opacity:.9;font-size:var(--fs-body);text-align:center}
+#title #cr-save-status{margin:0;color:#ffb4a0;font-size:var(--fs-body)}
+/* written into the letter */
+.lw-sheet .lw-blank{display:inline-block;vertical-align:baseline}
+.lw-sheet .lw-blank input{width:11ch;min-height:40px;padding:0 4px;margin:0;border:0;border-bottom:2px dashed #8a6a3e;border-radius:0;background:transparent;color:#2a1a0c;font:400 var(--fs-h3)/1 var(--f-display);text-align:center}
+.lw-sheet .lw-blank input::placeholder{color:#7d6446;opacity:1;font-family:var(--f-body);font-style:italic;font-size:var(--fs-read)}
+.lw-sheet .lw-blank input:focus{outline:none;border-bottom-style:solid;border-bottom-color:#4a2e14;background:rgba(255,244,214,.6)}
+.lw-sheet .lw-ink{font:400 var(--fs-h3)/1 var(--f-display);color:#2a1a0c}
+.lw-sheet .lw-ticks{display:inline-flex;flex-wrap:wrap;gap:6px 14px;vertical-align:middle;margin:2px 4px}
+.lw-sheet .lw-tick{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:2px 8px 2px 4px;border:0;border-radius:8px;background:transparent;color:#2a1a0c;font:400 var(--fs-read) var(--f-body);cursor:pointer;box-shadow:none}
+.lw-sheet .lw-tick:hover{background:rgba(120,84,40,.12)}
+.lw-sheet .lw-tick:focus-visible{outline:2px solid #4a2e14;outline-offset:1px}
+.lw-sheet .lw-tick .lw-box{display:grid;place-items:center;width:24px;height:24px;border:2px solid #4a2e14;border-radius:3px;background:#fbf3dc;font:700 var(--fs-read)/1 var(--f-body);color:#1f5a2a}
+.lw-sheet .lw-tick.on{font-weight:700}
+.lw-sheet .lw-tick :is(img,.ic){width:32px!important;height:32px!important;image-rendering:pixelated}
+.lw-sheet .lw-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
+.lw-sheet .letter-ps{line-height:2}
+.lw-sheet .lw-item :is(img,.ic){width:32px!important;height:32px!important;image-rendering:pixelated;vertical-align:middle}
+@media (max-width:860px){
+ #title:has(.lw-reading,.cr-reply){align-items:safe center}
+ #title:has(.lw-reading,.cr-reply) .title-in{padding:50px 8px 12px}
+ #title .create.cr-reply{grid-template-columns:1fr;gap:12px}
  #title .cr-form{grid-row:1}
- #title .cr-appearance{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
- #title .cr-port img{width:72px;height:96px}
- #title .cr-swatches{justify-items:start;flex:1}
- #title .cr-swatches .sws{justify-content:start}
- #title :is(.wren-incoming,.cr-reply) .letter-paper{padding:8px 10px;gap:5px}
- #title .cr-reply-paper :is(input,select){min-height:44px}
+ #title .cr-mirror .cr-port{width:120px;height:120px}
+ #title .cr-mirror .cr-port img{width:72px;height:96px}
 }
 
 /* Shop footer (20 Nov): "Quantity" sits beside its buttons so the row fits its 44px and never runs into Buy */
@@ -5925,7 +5934,23 @@ canvas.lw-poke-layer{position:absolute;pointer-events:none;image-rendering:pixel
 .rs-art.hearth-spot.lw-poke:is(:hover,:focus-visible){background-color:rgba(255,214,140,.16)!important}
 .lw-poke-heart{position:absolute;left:50%;top:6%;pointer-events:none;image-rendering:pixelated;z-index:3;translate:-50% 0}
 /* a letter on parchment, the same paper in both themes (ink on cream) */
-.letter-paper{display:grid;gap:10px;padding:16px 20px 18px;border-radius:var(--r-panel,12px);color:#3a2a18;background:#f6ecd2;background-image:var(--paper-grain);background-blend-mode:multiply;font:500 var(--fs-read)/1.5 var(--f-body);box-shadow:inset 0 0 30px rgba(120,80,30,.18)}
+.letter-paper{position:relative;display:grid;gap:10px;padding:16px 20px 18px;border-radius:6px;color:#3a2a18;background-color:#f4e7c6;
+  /* folded in three: two creases, each a shadow with a lit edge under it, over a soft fibre and a warm centre */
+  background-image:linear-gradient(180deg,transparent calc(33.3% - 2px),rgba(110,76,36,.16) calc(33.3% - 2px) 33.3%,rgba(255,252,236,.55) 33.3% calc(33.3% + 2px),transparent calc(33.3% + 2px) calc(66.6% - 2px),rgba(110,76,36,.16) calc(66.6% - 2px) 66.6%,rgba(255,252,236,.55) 66.6% calc(66.6% + 2px),transparent calc(66.6% + 2px)),radial-gradient(ellipse 80% 70% at 45% 40%,rgba(255,250,232,.7),transparent 75%),var(--letter-fibre);
+  border:1px solid #cdb487;font:500 var(--fs-read)/1.55 var(--f-body);box-shadow:inset 0 0 36px rgba(140,96,40,.24),0 3px 0 #b89a66,0 14px 30px rgba(0,0,0,.5)}
+:root{--letter-fibre:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .16  0 0 0 .55 -.22'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")}
+/* a letter, laid out as one: the broken seal on the top fold, the dateline on the right, the signature by hand */
+.lw-sheet{padding:40px 52px 30px;gap:12px}
+.letter-paper .lw-seal{position:absolute;top:6px;left:50%;translate:-50% 0;display:flex;gap:3px;filter:drop-shadow(0 2px 0 rgba(60,20,10,.35));pointer-events:none}
+.letter-paper .lw-seal canvas{display:block;image-rendering:pixelated}
+.letter-paper .lw-seal canvas[data-seal="l"]{rotate:-6deg}.letter-paper .lw-seal canvas[data-seal="r"]{rotate:7deg;translate:0 2px}
+.letter-paper .letter-date{margin:0;justify-self:end;font:italic 400 var(--fs-body)/1.3 var(--f-body);font-family:var(--f-body)!important;color:#6a4e2e}
+.letter-paper .letter-dear{font-weight:600}
+.letter-paper .letter-sign{display:grid;justify-items:end;gap:0;text-align:right;margin-top:4px}
+.letter-paper .letter-sign small{font:italic 400 var(--fs-read)/1.3 var(--f-body);color:#3a2a18}
+.letter-paper .lw-hand{display:inline-block;font:400 var(--fs-h1)/1.1 var(--f-display);color:#3a2410;rotate:-4deg;margin:2px 10px 0 0;overflow-wrap:anywhere}
+.letter-paper .lw-who{font:400 var(--fs-meta)/1.2 var(--f-body);color:#6a4e2e}
+.letter-paper .letter-ps{font:italic 400 var(--fs-body)/1.5 var(--f-body);color:#4a3520;border-top:1px dashed rgba(110,76,36,.35);padding-top:8px}
 .letter-paper p{margin:0}
 .letter-head{display:flex;align-items:center;gap:12px}.letter-head span{display:grid}.letter-head b{font:700 var(--fs-read)/1.2 var(--f-display);color:#4a2e14}.letter-head small{font-size:var(--fs-meta);color:#6a5236}
 .letter-paper .letter-face{image-rendering:pixelated;border-radius:var(--r-info,4px)}
@@ -52605,9 +52630,9 @@ const BEATS = [
       [6.2, () => { R.room.envAt = 1; R.room.placeEnv(); openPrompt(); }, 1]],
     update(dt) { if (R.room) { R.room.update(dt); if (R.envFrom != null && R.room.envAt !== 1) { R.room.envAt = clamp((R.bt - R.envFrom) / 1.3, 0, 1); R.room.placeEnv(); } } },
     leave() { R.envFrom = null; if (R.prompt) { R.prompt.remove(); R.prompt = null; } } },
-  { id: 'letter', len: 16, enter() { say(null); if (R.room) { R.room.envAt = null; R.room.placeEnv(); } openLetter(); },
-    cues: [[.8, () => crackSeal()], [1.3, () => { if (R.paper) R.paper.classList.add('on'); DQ.sfx && DQ.sfx('page'); }], ...LETTER('').map((_, i) => [1.9 + i * 1.15, () => showLine(i), i === 0])],
-    hurry() { const hidden = R.paper && R.paper.querySelector('.op-l:not(.on)'); if (hidden) { R.bt = Math.max(R.bt, 1.9 + (LETTER('').length - 1) * 1.15 + .01); return true; } R.next(); return true; },
+  { id: 'letter', get len() { return R && R.opts.prelude ? null : 16; }, enter() { say(null); if (R.room) { R.room.envAt = null; R.room.placeEnv(); } openLetter(); },
+    cues: [[.8, () => crackSeal()], [1.3, () => { if (R.paper) R.paper.classList.add('on'); DQ.sfx && DQ.sfx('page'); }], ...LETTER('').map((_, i) => [1.9 + i * 1.15, () => showLine(i), i === 0]), [1.9 + LETTER('').length * 1.15, () => replyBar()]],
+    hurry() { const hidden = R.paper && R.paper.querySelector('.op-l:not(.on)'); if (hidden) { R.bt = Math.max(R.bt, 1.9 + LETTER('').length * 1.15 + .01); return true; } if (!R.opts.prelude) R.next(); return true; },
     update(dt) { if (R.room) R.room.update(dt); },
     leave() { if (R.letterBox) { const b = R.letterBox; b.classList.add('off'); setTimeout(() => b.remove(), R.still ? 0 : 500); R.letterBox = R.paper = null; } if (R.room) { R.room.remove(); R.room = null; } } },
   { id: 'road', len: null, enter() { DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(.9); R.hurried = false; R.road = roadShot(); if (R.still) { R.road.dist = R.road.signX - R.road.hx - 34; R.road.dist = Math.max(0,R.road.dist); R.road.place(); } },
@@ -52641,21 +52666,35 @@ const openPrompt = () => { if (R.prompt || !R.room) return; const b = el('button
   if (R.box.phone) { b.style.left = Math.round(clamp(x, bw / 2 + 10, R.box.w - bw / 2 - 10)) + 'px'; b.style.top = Math.round(clamp(y - bh - 10, 10, R.box.h - bh - 10)) + 'px'; }
   else { b.style.translate = '0 0'; b.style.left = Math.round(Math.min(x + 9 * k + 12, R.box.w - bw - 10)) + 'px'; b.style.top = Math.round(y + 6 * k - bh / 2) + 'px'; }
   R.prompt = b; if (R.still) b.classList.add('on'); else requestAnimationFrame(() => b.classList.add('on')); };
+/* Wren's letter, as a letter (owner, 6 Dec 2026: "It should be more like a letter"): one folded sheet, the broken wax
+   seal at its top fold, the dateline, the lines in her voice, her name signed by hand and the P.S. under it; no portrait
+   or card header. The same sheet carries the hero's reply (js/boot.js). */
 const letterHtml = (name = '') => {
-  const w = folk('Elder Wren');
-  return `<div class="letter-head">${DQ.folkPortrait('Elder Wren', 64, 'letter-face')}<span><b>${esc(w ? w.n : 'Elder Wren')}</b><small>${esc(w ? w.role : 'Village elder')} · Willowbrook</small></span></div>`
-    + LETTER(name).map(([cls, t], i) => `<p class="op-l ${cls ? 'letter-' + cls : ''}" data-i="${i}">${esc(t)}</p>`).join('');
+  const w = folk('Elder Wren'), who = `${esc(w ? w.role : 'Village elder')}, Willowbrook`;
+  return `<div class="lw-seal" aria-hidden="true"><canvas data-seal="l"></canvas><canvas data-seal="r"></canvas></div>`
+    + LETTER(name).map(([cls, t], i) => cls === 'sign'
+      ? `<p class="op-l letter-sign" data-i="${i}"><span class="lw-hand">${esc(t)}</span><small class="lw-who">${who}</small></p>`
+      : `<p class="op-l ${cls ? 'letter-' + cls : ''}" data-i="${i}">${esc(t)}</p>`).join('');
 };
+/* the broken seal, drawn by the opening's own painter at a whole-number scale (3 page px a pixel) */
+DQ.paintLetterSeal = (root, kB = 3) => { if (!root) return; const K = fk(kB);
+  root.querySelectorAll('canvas[data-seal]').forEach(c => { const side = c.dataset.seal, a = A().openingSealHalf && A().openingSealHalf(side, K); if (!a) return; fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); }); };
 DQ.wrenLetterHtml = letterHtml;
-const openLetter = () => { const name = (S().name || 'friend').trim() || 'friend', box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
+const openLetter = () => { const name = (S().name || '').trim(), /* before the hero has a name she writes "Hello, pet." */ box = el('div', 'op-letterbox'), kB = R.box.phone ? 4 : clamp(Math.floor(R.box.h / 180), 4, 6);
   const K = fk(kB), env = canvasEl(48, 46, 'op-bigenv'), draw = open => { const x = fit(env, 48, 46, K); x.clearRect(0, 0, env.width, env.height); const a = A().openingEnvelope && A().openingEnvelope('big', open, K); if (a) x.drawImage(a, 0, open ? 0 : 14 * K); };
   draw(false); size(env, 48 * kB, 46 * kB); R.drawEnv = draw;
   const halves = ['l', 'r'].map(s => { const c = canvasEl(7, 12, 'op-seal op-seal-' + s), a = A().openingSealHalf && A().openingSealHalf(s, K); if (a) fit(c, 7, 12, K).drawImage(a, 0, 0); size(c, 7 * kB, 12 * kB); c.style.left = `calc(50% + ${(s === 'l' ? 17 : 24) * kB - 24 * kB}px)`; c.style.top = `calc(50% + ${(14 + 9) * kB - 23 * kB}px)`; return c; });
   const paper = el('div', 'letter-paper op-letter', letterHtml(name));
-  paper.setAttribute('role', 'document'); paper.setAttribute('aria-label', 'Wren’s letter');
-  box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env;
-  if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); }
+  paper.setAttribute('role', 'article'); paper.setAttribute('aria-label', 'Wren’s letter');
+  box.append(env, ...halves, paper); R.el.appendChild(box); R.letterBox = box; R.paper = paper; R.envCv = env; DQ.paintLetterSeal(paper, R.box.phone ? 2 : 3);
+  if (R.still) { box.classList.add('cracked', 'on'); draw(true); paper.classList.add('on'); paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); replyBar(); }
   else requestAnimationFrame(() => box.classList.add('on')); };
+/* a new hero's opening stops on the letter: write back (character creation, js/boot.js) or go back to the title */
+const replyBar = () => { if (!R || !R.opts.prelude || !R.letterBox || R.letterBox.querySelector('.lw-actions')) return;
+  const bar = el('div', 'lw-actions', `<button type="button" class="btn" id="letter-back" data-op="back">Back to title</button><button type="button" class="btn primary" id="letter-reply" data-op="reply">${DQ.ico ? DQ.ico('quest') : ''}<span>Write back</span></button>`);
+  R.letterBox.appendChild(bar); requestAnimationFrame(() => bar.classList.add('on')); setTimeout(() => { const b = bar.querySelector('#letter-reply'); if (b && R && !R.ended) b.focus({ preventScroll: true }); }, R.still ? 0 : 300); };
+const toLetter = () => { if (!R || R.ended) return; if (!R.beat || R.beat.id !== 'letter') DQ.introJump('letter', 1.9 + LETTER('').length * 1.15 + .01);
+  if (R.paper) { R.paper.classList.add('on'); R.paper.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); } if (R.letterBox) R.letterBox.classList.add('cracked', 'on'); R.drawEnv && R.drawEnv(true); replyBar(); };
 const crackSeal = () => { if (!R.letterBox || R.still) return; DQ.sfx && DQ.sfx('seal'); R.letterBox.classList.add('cracked'); setTimeout(() => R.drawEnv && R.drawEnv(true), 140); };
 const showLine = i => { const p = R.paper && R.paper.querySelector(`.op-l[data-i="${i}"]`); if (p) p.classList.add('on'); };
 
@@ -52675,10 +52714,10 @@ const showTitle = () => { const t = el('div', 'op-title', `<div class="op-titlec
 /* ---------- playing it ---------- */
 const measure = () => { if (!R) return; R.box = { w: R.el.clientWidth || 1280, h: R.el.clientHeight || 720, phone: innerWidth <= 860 }; };
 DQ.playIntro = (opts = {}) => {
-  const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : BEATS;
+  const beats = opts.arrival ? BEATS.filter(b => b.id === 'road' || b.id === 'home') : opts.prelude ? BEATS.slice(0, BEATS.findIndex(b => b.id === 'letter') + 1) : BEATS;
   if (document.getElementById('intro')) return;
   const box = el('div'); box.id = 'intro'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The story so far');
-  box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>Skip ›</button>`;
+  box.innerHTML = `<div class="op-stage"></div><div class="op-say empty" aria-live="polite"></div><button class="btn sm op-skip" type="button" data-op="skip" hidden>${opts.prelude ? 'Skip to the letter ›' : 'Skip ›'}</button>`;
   document.body.appendChild(box);
   /* the game under the opening is not painted while it plays (its Home scene would otherwise be drawn, unseen, every frame) */
   setTimeout(() => { if (document.getElementById('intro') === box && !box.classList.contains('out')) root.classList.add('op-playing'); }, 950);
@@ -52700,24 +52739,25 @@ DQ.playIntro = (opts = {}) => {
     const ahead = b.cues.map((c, i) => [c[0], i, c[2]]).filter(([t, i, mark]) => mark && !R.fired.has(i) && t > R.bt).sort((a, z) => a[0] - z[0])[0];
     if (ahead && (b.len == null || ahead[0] < b.len)) R.bt = ahead[0]; else if (!R.wait) R.next(); };
   const touch = () => { if (R.touched) return; R.touched = true; R.skip.hidden = false; requestAnimationFrame(() => R.skip.classList.add('on')); if (DQ.audioInit) DQ.audioInit(); };
-  const finish = () => { if (!R || R.ended) return; const r = R; r.ended = true;
+  const finish = result => { if (!R || R.ended) return; const r = R; r.ended = true;
     if (DQ.storyActive && DQ.storyActive() && DQ.storyActive().id === 'opening_home') DQ.closeModal();
-    S().seen = S().seen || {}; S().seen.intro = 1; if (DQ.save) DQ.save();
+    if (!opts.prelude) { S().seen = S().seen || {}; S().seen.intro = 1; if (DQ.save) DQ.save(); } /* a new hero's prelude saves nothing: there is no hero yet */
     DQ.musicMode && DQ.musicMode('game'); DQ.musicDim && DQ.musicDim(1);
     document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); removeEventListener('resize', onResize);
     for (const s of [...r.shots]) s.remove && s.remove(); r.bubbles.forEach(B => B.b.remove());
-    root.classList.remove('op-playing'); box.classList.add('out'); setTimeout(() => { box.remove(); if (R === r) { R = null; for (const k of Object.keys(scenes)) delete scenes[k]; } if (opts.onDone) opts.onDone(); }, r.still ? 0 : 700); };
+    root.classList.remove('op-playing'); box.classList.add('out'); setTimeout(() => { box.remove(); if (R === r) { R = null; for (const k of Object.keys(scenes)) delete scenes[k]; } if (opts.onDone) opts.onDone(result); }, r.still ? 0 : 700); };
   R.finish = finish;
   box.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; touch(); if (R.beat && R.beat.id === 'road') { R.holding = true; R.pressAt = performance.now(); } });
   const lift = () => { if (!R) return; if (R.holding && R.beat && R.beat.id === 'road' && performance.now() - (R.pressAt || 0) < 260) R.hurried = true; R.holding = false; };
   box.addEventListener('pointerup', lift); box.addEventListener('pointercancel', () => { if (R) R.holding = false; });
   box.addEventListener('click', e => { const b = e.target.closest('[data-op]');
-    if (b && b.dataset.op === 'skip') return finish();
+    if (b && b.dataset.op === 'skip') return opts.prelude ? toLetter() : finish();
+    if (b && (b.dataset.op === 'reply' || b.dataset.op === 'back')) { DQ.sfx && DQ.sfx('click'); return finish(b.dataset.op); }
     if (b && b.dataset.op === 'begin') { DQ.sfx && DQ.sfx('click'); return finish(); }
     if (b && b.dataset.op === 'open') { touch(); if (R.beat && R.beat.id === 'lodging') R.next(); return; }
     touch(); if (R.beat && R.beat.id !== 'road' && R.beat.id !== 'title') R.hurry(); });
   const onKey = e => { if (!R || R.ended || !document.getElementById('intro')) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return finish(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return opts.prelude ? (R.beat && R.beat.id === 'letter' && R.letterBox && R.letterBox.querySelector('.lw-actions') ? finish('back') : toLetter()) : finish(); }
     if (DQ.storyActive && DQ.storyActive()) return; /* the conversation screen owns its keys */
     const go = e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'; if (!go) return;
     if (e.target && e.target.closest && e.target.closest('#intro button')) { touch(); return; } /* a focused button presses itself */
@@ -64964,28 +65004,36 @@ function showTitle() {
   const go = () => { DQ.audioInit(); DQ.musicMode('title'); DQ.musicStart(); };
   $('#t-mute').onclick = () => { go(); DQ.setMuted(!DQ.S.settings.muted); $('#t-mute').innerHTML = ico(DQ.S.settings.muted ? 'mute' : 'sound'); };
   if (has) { $('#t-cont').onclick = () => { go(); start(false); }; $('#t-cont').focus(); }
-  $('#t-new').onclick = () => { go(); DQ.sfx('click'); if (DQ.introWanted({ letter: true })) readWrenLetter(create); else create(); };
+  $('#t-new').onclick = () => { go(); DQ.sfx('click'); newHero(); };
   if (!has) $('#t-new').focus({ preventScroll: true, focusVisible: false });
 }
 
-/* The letter opens before there is a new hero or a new save. */
+/* A new hero (owner, 6 Dec 2026: "not sure all of the opening cut scenes are there. It should be a simple set up to the
+   lore"): the opening plays from Willowbrook's noon bell to Wren's letter under your door (js/intro.js, as a prelude),
+   you write back (character creation, below), and the walk home and the well follow once the hero exists. Skip and
+   Escape go to the letter. Without story scenes (or for automated browsers) the letter is read on its own. */
+const DEFAULT_LOOK = () => ({ skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' });
+function newHero() {
+  const previous = DQ.S, draft = DQ.newState('', DEFAULT_LOOK()); draft.settings = { ...previous.settings }; DQ.S = draft;
+  const reply = () => create(previous), back = () => { DQ.S = previous; showTitle(); };
+  if (!DQ.introWanted({ letter: true })) return reply();
+  if (DQ.S.settings.storyScenes !== false && DQ.playIntro) return DQ.playIntro({ prelude: true, onDone: r => { DQ.musicMode && DQ.musicMode('title'); if (r === 'back') back(); else reply(); } });
+  readWrenLetter(reply, back);
+}
+
+/* Wren's letter on its own: the same sheet as in the opening (js/intro.js DQ.wrenLetterHtml) */
 function readWrenLetter(reply, back = showTitle) {
-  const title = $('#title'), menu = $('#tmenu'), still = DQ.S.settings.storyScenes === false || DQ.S.settings.reduceFx || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const art = DQ.pixelArt;
-  menu.className = 'tmenu wren-incoming' + (still ? ' still' : '');
-  menu.innerHTML = `<div class="wren-silhouette" aria-hidden="true">
-      <img class="pxa profile" src="${art.heroSideUrl({})}" alt=""><img class="pxa front" src="${art.heroUrl({})}" alt="">
-    </div>
-    <article class="letter-paper" aria-label="Wren’s letter">${DQ.wrenLetterHtml()}</article>
-    <div class="cr-act"><button type="button" class="tbtn" id="letter-back"><span>Back</span></button>
-      <button type="button" class="tbtn" id="letter-skip" ${still ? 'hidden' : ''}><span>Skip scene</span></button>
-      <button type="button" class="tbtn primary" id="letter-reply"><span>Write back</span></button></div>`;
+  const title = $('#title'), menu = $('#tmenu'), still = DQ.S.settings.reduceFx || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  menu.className = 'tmenu lw-reading' + (still ? ' still' : '');
+  menu.innerHTML = `<article class="letter-paper lw-sheet" aria-label="Wren’s letter">${DQ.wrenLetterHtml()}</article>
+    <div class="lw-actions on"><button type="button" class="btn" id="letter-back">Back</button>
+      <button type="button" class="btn primary" id="letter-reply">${ico('quest')}<span>Write back</span></button></div>`;
+  menu.querySelectorAll('.op-l').forEach(p => p.classList.add('on')); DQ.paintLetterSeal && DQ.paintLetterSeal(menu, innerWidth <= 860 ? 2 : 3);
   const leave = next => { menu.className = 'tmenu'; menu.onclick = null; menu.onkeydown = null; title.scrollTop = 0; next(); };
   menu.onclick = e => {
     const id = e.target.closest('button')?.id;
     if (id === 'letter-back') leave(back);
     if (id === 'letter-reply') leave(reply);
-    if (id === 'letter-skip') { menu.classList.add('still'); $('#letter-skip').hidden = true; $('#letter-reply').focus(); }
   };
   menu.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); leave(back); } };
   $('#letter-reply').focus({ preventScroll: true, focusVisible: false });
@@ -64995,11 +65043,11 @@ const LOOK_NAMES = {
   hair: ['Dark brown', 'Chestnut', 'Blond', 'Copper', 'Silver'],
   tunic: ['Blue', 'Red', 'Green', 'Purple', 'Ochre', 'Slate']
 };
-const PACK_STORY = { sword: 'a bronze sword', bow: 'a bow and 300 arrows', staff: 'a staff and 300 runes' };
+const PACK_STORY = { sword: 'a bronze sword', bow: 'a bow', staff: 'a staff' };
 const NAMES = ['Tamsin', 'Hob', 'Bryn', 'Odo', 'Petra', 'Wil', 'Mags', 'Cuthbert', 'Nell', 'Alder', 'Rook', 'Fen', 'Ottilie', 'Barnaby'];
-function create() {
-  const previous = DQ.S, pick = list => list[Math.floor(Math.random() * list.length)];
-  const look = { skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright' };
+function create(previous = DQ.S) {
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const look = DEFAULT_LOOK();
   let starter = 'sword', name = '';
   DQ.S = DQ.newState('', look);
   DQ.S.settings = { ...previous.settings };
@@ -65009,36 +65057,53 @@ function create() {
     DQ.S.equip.weapon = kit().weapon;
     return `<img class="pxa" src="${DQ.heroFineUrl(look)}" width="144" height="192" alt="Your hero with a ${kit().label.toLowerCase()}">`;
   };
-  const palette = key => `<select id="cr-${key}" aria-label="${key === 'hair' ? 'Hair colour' : 'Tunic colour'}">${D.LOOKS[key].map((c, i) => `<option value="${c}" ${look[key] === c ? 'selected' : ''}>${LOOK_NAMES[key][i]}</option>`).join('')}</select>`;
-  const faces = () => DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-pressed="${look.face === f}"><img class="pxa" src="${(DQ.heroFaceUrl || DQ.heroBustUrl)({ ...look, face: f })}" width="32" height="32" alt=""></button>`).join('');
-  const item = (id, label, quantity = 1) => `<span class="cr-slot">${DQ.itemIco(D.ITEMS[id])}<span>${esc(label)}${quantity > 1 ? ` ×${quantity}` : ''}</span></span>`;
+  const named = (key, c) => LOOK_NAMES[key][D.LOOKS[key].indexOf(c)] || '';
+  /* the mirror: colour swatches and faces, never a dropdown (AGENTS.md: no native dropdowns) */
+  const swatches = key => `<div class="sws" role="radiogroup" aria-labelledby="cr-${key}-label">${D.LOOKS[key].map((c, i) => { const on = look[key] === c, nm = key === 'skin' ? 'Skin tone ' + (i + 1) : named(key, c);
+    return `<button type="button" class="swatch ${on ? 'on' : ''}" role="radio" data-k="${key}" data-c="${c}" style="--sw:${c}" aria-label="${esc(nm)}" aria-checked="${on}" title="${esc(nm)}"></button>`; }).join('')}</div>`;
+  const faces = () => DQ.HERO_FACES.map(f => `<button type="button" class="swatch face-swatch ${look.face === f ? 'on' : ''}" role="radio" data-k="face" data-c="${f}" aria-label="Face: ${f}" aria-checked="${look.face === f}"><img class="pxa" src="${(DQ.heroFaceUrl || DQ.heroBustUrl)({ ...look, face: f })}" width="32" height="32" alt=""></button>`).join('');
+  /* the weapon: three tick boxes written into the letter */
+  const ticks = () => Object.entries(D.STARTER_KITS).map(([id, k]) => { const on = id === starter;
+    return `<button type="button" class="lw-tick ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-kit="${id}" title="${esc(D.ITEMS[k.weapon].name)}"><span class="lw-box" aria-hidden="true">${on ? '✓' : ''}</span>${DQ.itemIco(D.ITEMS[k.weapon])}<span>${esc(k.label.toLowerCase())}</span></button>`; }).join('');
+  const item = (id, label) => `<span class="lw-item">${DQ.itemIco(D.ITEMS[id])}${esc(label)}</span>`;
   const renderKit = () => {
     const k = kit();
     $('#crp').innerHTML = portrait();
-    $('#cr-pack').innerHTML = item(k.weapon, D.ITEMS[k.weapon].name) + (k.ammo ? item(k.ammo, 'Arrows', k.quantity) : '') + (k.runes ? item('rune', 'Runes', k.runes) : '') + item('bread', 'Bread', 5) + `<span class="cr-slot">${ico('coin')}<span>25 coins</span></span>`;
-    $('#cr-note').textContent = (k.ammo ? 'Arrows are already equipped. ' : k.runes ? 'Spark is ready. Each cast uses a rune. ' : '') + 'You can change weapons later.';
+    $('#cr-ticks').innerHTML = ticks();
+    const bits = [item(k.weapon, PACK_STORY[starter])];
+    if (k.ammo) bits.push(item(k.ammo, `${k.quantity} arrows`)); if (k.runes) bits.push(item('rune', `${k.runes} runes`));
+    bits.push(item('bread', 'five loaves'));
+    /* the comma sits inside the item before it, so it never lands apart from its word */
+    $('#cr-pack').innerHTML = bits.map(b => b.replace(/<\/span>$/, ',</span>')).join(' ') + ` and <span class="lw-item">${ico('coin')}25 coins.</span>`;
+    $('#cr-note').textContent = (k.ammo ? 'Arrows are already loaded. ' : k.runes ? 'Spark is ready: each cast uses a rune. ' : '') + 'You can change weapons later.';
   };
+  const words = () => { $('#cr-hair-word').textContent = named('hair', look.hair).toLowerCase(); $('#cr-tunic-word').textContent = named('tunic', look.tunic).toLowerCase(); };
   const draw = () => {
-    menu.innerHTML = `<div class="create cr-reply"><div class="cr-appearance">
-      <div class="cr-port" id="crp"></div>
-      <div class="cr-swatches"><span class="k" id="cr-skin-label">Skin</span><div class="sws" role="group" aria-labelledby="cr-skin-label">${D.LOOKS.skin.map((c, i) => `<button type="button" class="swatch ${look.skin === c ? 'on' : ''}" data-k="skin" data-c="${c}" style="background:${c}" aria-label="Skin tone ${i + 1}" aria-pressed="${look.skin === c}"></button>`).join('')}</div>
-      <span class="k" id="cr-face-label">Face</span><div class="sws faces" id="cr-faces" role="group" aria-labelledby="cr-face-label">${faces()}</div></div>
-      <button type="button" class="tbtn" id="cr-dice"><span>Surprise me</span></button></div>
-      <div class="cr-form"><h1 id="cr-heading" tabindex="-1">Reply to Wren</h1>
-      <article class="letter-paper cr-reply-paper" aria-labelledby="cr-heading">
-        <p class="letter-dear">Dear Wren,</p>
-        <p>It’s <input id="crname" aria-label="Your name" maxlength="20" placeholder="Adventurer" autocomplete="off" value="${esc(name)}">. I’m coming home to help. Tell Mabel I still know how to carry a bucket.</p>
-        <p>My hair’s ${palette('hair')} these days, and my ${palette('tunic')} tunic’s seen a fair bit of road.</p>
-        <p>I’ve packed my <select id="cr-weapon" aria-label="Starting weapon">${Object.entries(D.STARTER_KITS).map(([id, k]) => `<option value="${id}" ${id === starter ? 'selected' : ''}>${esc(k.label.toLowerCase())}</option>`).join('')}</select> and your letter. I’ll be there as soon as I can.</p>
-        <p class="letter-sign">See you at the well, <span id="cr-signature"></span></p>
-      </article>
-      <div><span class="k">Your pack</span><div class="cr-pack" id="cr-pack"></div><p class="cr-note" id="cr-note"></p></div>
-      <p id="cr-save-status" role="alert" hidden></p></div>
-      <div class="cr-act"><button type="button" class="tbtn" id="cr-back"><span>Back to title</span></button>
-        <button type="button" class="tbtn" id="cr-reread"><span>Reread letter</span></button>
-        <button type="button" class="tbtn primary" id="cr-go"><span>Send reply</span></button></div></div>`;
+    menu.innerHTML = `<div class="create cr-reply">
+      <section class="cr-mirror" aria-labelledby="cr-mirror-h"><h2 id="cr-mirror-h">How you look</h2>
+        <div class="cr-port" id="crp"></div>
+        <span class="k" id="cr-skin-label">Skin</span>${swatches('skin')}
+        <span class="k" id="cr-hair-label">Hair</span>${swatches('hair')}
+        <span class="k" id="cr-tunic-label">Tunic</span>${swatches('tunic')}
+        <span class="k" id="cr-face-label">Face</span><div class="sws faces" id="cr-faces" role="radiogroup" aria-labelledby="cr-face-label">${faces()}</div>
+        <button type="button" class="btn" id="cr-dice">Surprise me</button></section>
+      <div class="cr-form">
+        <article class="letter-paper lw-sheet cr-reply-paper" aria-labelledby="cr-heading">
+          <h1 id="cr-heading" class="letter-date" tabindex="-1">On the road, early spring</h1>
+          <p class="letter-dear">Dear Wren,</p>
+          <p>It’s <label class="lw-blank"><span class="sr-only">Your name</span><input id="crname" maxlength="20" placeholder="your name" autocomplete="off" spellcheck="false" value="${esc(name)}"></label>. I’m coming home to help. Tell Mabel I still know how to carry a bucket.</p>
+          <p>My hair’s <b class="lw-ink" id="cr-hair-word"></b> these days, and my <b class="lw-ink" id="cr-tunic-word"></b> tunic’s seen a fair bit of road.</p>
+          <p class="lw-tickline">I’ve packed my <span class="lw-ticks" id="cr-ticks" role="radiogroup" aria-label="Starting weapon"></span> and your letter. I’ll be there as soon as I can.</p>
+          <p class="letter-sign"><small>See you at the well,</small><span class="lw-hand" id="cr-signature"></span></p>
+          <p class="letter-ps">P.S. I’m bringing <span id="cr-pack"></span></p>
+        </article>
+        <p class="cr-note" id="cr-note"></p>
+        <p id="cr-save-status" role="alert" hidden></p>
+        <div class="lw-actions on"><button type="button" class="btn" id="cr-back">Back to title</button>
+          <button type="button" class="btn" id="cr-reread">Reread Wren’s letter</button>
+          <button type="button" class="btn primary" id="cr-go">${ico('quest')}<span>Seal and send</span></button></div></div></div>`;
     $('#cr-signature').textContent = heroName();
-    renderKit();
+    words(); renderKit();
     $('#cr-heading').focus({ preventScroll: true });
   };
   const heroName = () => name.trim().slice(0, 20) || 'Adventurer';
@@ -65066,13 +65131,7 @@ function create() {
   const write = () => {
     draw();
     menu.oninput = e => { if (e.target.id === 'crname') { name = e.target.value; $('#cr-signature').textContent = heroName(); } };
-    menu.onchange = e => {
-      if (e.target.id === 'cr-weapon') { starter = e.target.value; return renderKit(); }
-      if (e.target.id !== 'cr-hair' && e.target.id !== 'cr-tunic') return;
-      look[e.target.id.slice(3)] = e.target.value;
-      $('#crp').innerHTML = portrait();
-      $('#cr-faces').innerHTML = faces();
-    };
+    menu.onchange = null;
     menu.onclick = e => {
       const t = e.target.closest('button'); if (!t) return;
       if (t.id === 'cr-go') return begin();
@@ -65085,14 +65144,15 @@ function create() {
         draw();
         $('#cr-dice').focus({ preventScroll: true });
       }
+      if (t.dataset.kit) { starter = t.dataset.kit; renderKit(); $(`.lw-tick[data-kit="${starter}"]`)?.focus({ preventScroll: true }); }
       if (t.dataset.k) {
         look[t.dataset.k] = t.dataset.c;
         $$(`.swatch[data-k="${t.dataset.k}"]`).forEach(button => {
           button.classList.toggle('on', button === t);
-          button.setAttribute('aria-pressed', String(button === t));
+          button.setAttribute('aria-checked', String(button === t));
         });
-        $('#crp').innerHTML = portrait();
-        if (t.dataset.k === 'skin') $('#cr-faces').innerHTML = faces();
+        $('#crp').innerHTML = portrait(); words();
+        if (t.dataset.k !== 'face') $('#cr-faces').innerHTML = faces();
       }
     };
   };
