@@ -68,6 +68,37 @@ const swap = (s, m, m2, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s
 const own = (id, front, side, o = {}) => { const fin = f => { const g = () => A.fineFinish(f()); g.hand = true; if (o.flies) g.flies = true; return g; }; /* the fine finish (pixel_bosses.js) */
   A.VIEWS.front[id] = fin(front); A.VIEWS.side[id] = fin(side); };
 A.HAND = { pane, mat, tube, grain, glint, dots, slab, eye, relight, rim, grid, contact, swap, own };
+/* the third pass's form light (this batch only; the kit above is unchanged for the later batches): every volume is
+   turned toward the light from the top left, read off its own outline on the fine grid. Within about a design pixel
+   and a half of the silhouette (or of a drawn crease), an edge that faces the light gains a step, an edge facing away
+   sinks a step into its core shadow, and the last fine pixel on the shadow side lifts back to a cool reflected edge.
+   The drawing's own light and detail are kept underneath; nothing at a coarse scale (one fine pixel a design pixel). */
+const relief = s => { const K = s.K || 1; if (!s || K < 2 || !s.m) return s; const W = s.W || s.w, H = s.H || s.h, N = W * H, R = K * 1.5, R2 = R * R, w = Math.max(1, Math.round(K / 2.6)), bot = H - 2.4 * K;
+  const solid = i => s.m[i] != null && s.m[i] >= 0 && s.l[i] > 0, sx = new Int32Array(N).fill(-1), sy = new Int32Array(N), q = [];
+  /* the edges are the silhouette and its own outline: empty space reached from the frame's edge, not the holes, lines
+     and spots inside the figure */
+  const hollow = i => s.m[i] == null || (s.m[i] < 0 && !s.fixed.has(i)), outside = new Uint8Array(N), fq = [];
+  for (let i = 0; i < N; i++) { const X = i % W, Y = (i - X) / W; if ((X === 0 || Y === 0 || X === W - 1 || Y === H - 1) && hollow(i)) { outside[i] = 1; fq.push(i); } }
+  for (let h = 0; h < fq.length; h++) { const i = fq[h], X = i % W, Y = (i - X) / W; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = X + a, y = Y + b; if (x < 0 || y < 0 || x >= W || y >= H) continue; const j = y * W + x; if (!outside[j] && hollow(j)) { outside[j] = 1; fq.push(j); } } }
+  const empty = i => outside[i] === 1, rimOf = (X, Y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = X + a, y = Y + b; if (x < 0 || y < 0 || x >= W || y >= H || empty(y * W + x)) return true; } return false; };
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (!empty(i) && (solid(i) || hollow(i) || !rimOf(X, Y))) continue; sx[i] = X; sy[i] = Y; q.push(i); }
+  /* the nearest edge pixel to each, by two sweeps that carry their source (8SSED), then kept within R */
+  const best = (i, X, Y, j) => { if (j < 0 || sx[j] < 0) return; const dx = X - sx[j], dy = Y - sy[j], dd = dx * dx + dy * dy; if (sx[i] < 0 || dd < (X - sx[i]) ** 2 + (Y - sy[i]) ** 2) { sx[i] = sx[j]; sy[i] = sy[j]; } };
+  for (let Y = 0; Y < H; Y++) { for (let X = 0; X < W; X++) { const i = Y * W + X; if (empty(i)) continue; if (X > 0) best(i, X, Y, i - 1); if (Y > 0) { best(i, X, Y, i - W); if (X > 0) best(i, X, Y, i - W - 1); if (X < W - 1) best(i, X, Y, i - W + 1); } }
+    for (let X = W - 2; X >= 0; X--) { const i = Y * W + X; if (!empty(i)) best(i, X, Y, i + 1); } }
+  for (let Y = H - 1; Y >= 0; Y--) { for (let X = W - 1; X >= 0; X--) { const i = Y * W + X; if (empty(i)) continue; if (X < W - 1) best(i, X, Y, i + 1); if (Y < H - 1) { best(i, X, Y, i + W); if (X < W - 1) best(i, X, Y, i + W + 1); if (X > 0) best(i, X, Y, i + W - 1); } }
+    for (let X = 1; X < W; X++) { const i = Y * W + X; if (!empty(i)) best(i, X, Y, i - 1); } }
+  for (let i = 0; i < N; i++) if (sx[i] >= 0) { const X = i % W, Y = (i - X) / W; if ((X - sx[i]) ** 2 + (Y - sy[i]) ** 2 > R2) sx[i] = -1 - 1e6; }
+  const L = [-.62, -.78], out = new Int8Array(N), T = Math.round(K * 2.6);
+  for (let i = 0; i < N; i++) { if (!solid(i) || sx[i] < 0 || s.fixed.has(i)) continue; const X = i % W, Y = (i - X) / W; if (Y >= bot) continue; const ox = sx[i] + .5 - (X + .5), oy = sy[i] + .5 - (Y + .5), d = Math.hypot(ox, oy) || 1,
+      v = (ox * L[0] + oy * L[1]) / d, t = 1 - d / (R + 1); if (Math.abs(v) <= .3 || (v > 0 && t <= .25)) continue;
+      /* a part thinner than about three design pixels (a leg, a strap, a stalk) keeps its own drawn light */
+      let thin = false; for (let k = 1; k <= T; k++) { const x = Math.round(X - ox / d * k), y = Math.round(Y - oy / d * k); if (x < 0 || y < 0 || x >= W || y >= H || empty(y * W + x) || s.l[y * W + x] === 0) { thin = true; break; } } if (thin) continue;
+      let near = false; for (let b = -w; b <= w && !near; b++) for (let a = -w; a <= w; a++) { const x = X + a, y = Y + b; if (x < 0 || y < 0 || x >= W || y >= H) continue; const j = y * W + x; if (sx[j] === x && sy[j] === y) { near = true; break; } }
+      out[i] = v > 0 ? 1 : near ? 2 : -1; }
+  for (let i = 0; i < N; i++) { const o = out[i]; if (!o) continue; const l = s.l[i]; s.l[i] = o === 1 ? Math.min(4, l + (l >= 3 ? 0 : 1)) : o === -1 ? Math.max(1, l - 1) : Math.max(2, Math.min(l, 2)); }
+  return s; };
+const own1 = (id, front, side, o) => own(id, () => relief(front()), () => relief(side()), o);
 
 /* ================= Giant rat (Willowbrook, Lv 3): grew large on mill grain; never stops chewing ================= */
 /* a hunched grey-brown rat, flour on its back, a bitten ear, orange incisors and a long ringed pink tail; signature:
@@ -117,7 +148,7 @@ const ratSide = () => { const s = pane(), m = ratMats(s);
   s.fix(28, 21, RAT_TOOTH[0]); s.fix(28, 22, RAT_TOOTH[1]);
   glint(s, [[31, 16], [30, 21], [31, 22]], '#c8c0b8');
   return s; };
-own('rat', ratFront, ratSide);
+own1('rat', ratFront, ratSide);
 
 /* ================= Mudling (Willowbrook, Lv 1): well mud that got up one night; personally offended by boots ========== */
 /* a slumped, dripping heap of wet mud with pebbles in it and a reed sprouting from its crown, scowling brows and a sulky
@@ -160,7 +191,7 @@ const mudSide = () => { const s = pane(), m = mudMats(s);
   eye(s, 22, 19, { kind: 'big' });
   dots(s, [[23, 24], [24, 23], [25, 23], [26, 24]], m.mudD, 0);
   return s; };
-own('mudling', mudFront, mudSide);
+own1('mudling', mudFront, mudSide);
 
 /* ================= Goblin (Willowbrook, Lv 5): steals first, plans later; wealth counted in shiny buttons ============ */
 /* a scrawny green chibi in a ragged jerkin, ears out like jug handles (one nicked), a hook nose and a snaggle-toothed
@@ -205,7 +236,7 @@ const gobSide = () => { const s = pane(), m = gobMats(s);
   s.fix(20, 16, BUTTONS[0]); s.fix(20, 18, BUTTONS[3]); s.fix(19, 20, BUTTONS[2]);
   gobFace(s, m, ['.bbb...', '..Ee...', '..ep...', '.....n.', '....NN.', '.t..s..', 'mmmmm..', '.mtm...'], 18, 6);
   return s; };
-own('goblin', gobFront, gobSide);
+own1('goblin', gobFront, gobSide);
 
 /* ================= Goblin slinger (Willowbrook, Lv 4): aims for the head, hits the knee, counts it anyway ========== */
 /* a skinny young goblin in a mustard smock with a strap across it, a hen feather stuck in its headband, one eye
@@ -246,7 +277,7 @@ const slingSide = () => { const s = pane(), m = slingMats(s);
   slingArc(s, 8, 5, 5, -2.6, -.2);
   gobFace(s, m, ['.bbb...', '..Ee...', '..ep...', '.....n.', '....NN.', '....s..', '..mmr..'], 18, 7);
   return s; };
-own('goblin_slinger', slingFront, slingSide);
+own1('goblin_slinger', slingFront, slingSide);
 
 /* ================= Goblin hexer (Willowbrook, Lv 7): read half a spellbook; green sparks and confident shouting ===== */
 /* a goblin in a patched violet robe and a stolen striped stocking for a wizard's hat, flopping over with a bobble; its
@@ -292,7 +323,7 @@ const hexSide = () => { const s = pane(), m = hexMats(s);
   sparks(s, [[30, 14, 0], [30, 13, 1], [29, 14, 1], [31, 14, 1], [30, 15, 2], [29, 11, 0], [28, 10, 2], [30, 10, 2], [29, 17, 1], [31, 17, 2], [28, 12, 2]]);
   gobFace(s, m, ['.bbb...', '..Ee...', '..ep...', '.....n.', '....NN.', '...mmm.', '...mtrm', '...mmm.'], 18, 7);
   return s; };
-own('goblin_hexer', hexFront, hexSide);
+own1('goblin_hexer', hexFront, hexSide);
 
 /* ================= Goblin brute (Willowbrook, Lv 10): the biggest goblin in the Thicket, and it knows it ========== */
 /* the opposite of a chibi: slabs of muscle (two pecs, a belly, arms like hams) with a small head sunk between its
@@ -343,7 +374,7 @@ const bruteSide = () => { const s = pane(), m = bruteMats(s);
   dots(s, [[23, 14], [24, 14], [25, 14], [26, 14], [27, 14]], m.skinD, 0); dots(s, [[27, 13], [24, 13]], m.tusk, 4); dots(s, [[27, 12]], m.tusk, 3);
   dots(s, [[27, 11], [28, 12]], m.head, 4); dots(s, [[11, 21]], m.bread, 4);
   return s; };
-own('goblin_brute', bruteFront, bruteSide);
+own1('goblin_brute', bruteFront, bruteSide);
 
 /* ================= Goblin raider (Willowbrook, Lv 8): one of Grubnash's farm raiders, ranked by the size of its sack == */
 /* a goblin in a dark cowl with its ears out through slits, a hen's feather stuck up in the hood as a uniform, a sly
@@ -387,7 +418,7 @@ const raidSide = () => { const s = pane(), m = raidMats(s);
   for (const [x, y] of [[3, 3], [4, 3], [3, 4], [7, 4], [8, 4], [7, 5], [6, 2]]) s.fix(x, y, HIDE_SPOT_R);
   gobFace(s, m, ['.bb...', '.Ee...', '..n...', '..Ns..', '.mmmt.'], 21, 9);
   return s; };
-own('goblin_raider', raidFront, raidSide);
+own1('goblin_raider', raidFront, raidSide);
 
 /* ================= Brambleback (Willowbrook, Lv 2): a hedgerow urchin that roots in the potato rows ============== */
 /* a round little hog-nosed creature, all soft brown face and belly, whose back is a tangle of living bramble: arched
@@ -421,7 +452,7 @@ const bramSide = () => { const s = pane(), m = bramMats(s);
   for (const [x, y] of [[12, 12], [11, 11], [13, 11], [11, 13], [13, 13]]) s.set(x, y, m.petal, 3); s.fix(12, 12, '#f0c840');
   eye(s, 22, 22, { ink: '#1e1214' }); glint(s, [[24, 25]], '#e8a090'); dots(s, [[25, 27], [26, 27], [27, 27]], m.fur, 0);
   return s; };
-own('brambleback', bramFront, bramSide);
+own1('brambleback', bramFront, bramSide);
 
 /* ================= Lantern moth (Willowbrook, Lv 3): a big dusk moth with a lamp for a tail ===================== */
 /* dusty gold wings with dark veins and a ringed eye-spot on each, a fluffy cream collar, feathery antennae and two big
@@ -464,7 +495,7 @@ const mothSide = () => { const s = pane(), m = mothMats(s);
   for (const [x, y] of [[6, 21], [12, 25], [17, 23], [8, 24]]) s.fix(x, y, '#ffe08a');
   pool(s, 12, 7);
   return s; };
-own('lanternmoth', mothFront, mothSide, { flies: true });
+own1('lanternmoth', mothFront, mothSide, { flies: true });
 
 /* ================= Rilljaw (Willowbrook, Lv 6): a stream newt that has started coming up into the reed ponds ====== */
 /* a low, wet, teal newt with dark spots, an orange sail along its back and frilly orange gills behind its head;
@@ -511,7 +542,7 @@ const rillSide = () => { const s = pane(), m = rillMats(s);
   eye(s, 25, 17, { kind: 'big', white: '#e8e070', ink: '#1a1418' });
   glint(s, [[22, 16], [14, 19]], '#d8f4f0');
   return s; };
-own('rilljaw', rillFront, rillSide);
+own1('rilljaw', rillFront, rillSide);
 
 /* ================= Tattercap (Willowbrook, Lv 9): a mushroom imp that pulls washing off the lines ================ */
 /* a stubby cream stalk with gills under a wide mauve cap, the cap's edge torn into tatters with a hole through it and
@@ -559,7 +590,7 @@ const tatSide = () => { const s = pane(), m = tatMats(s);
   eye(s, 19, 18, { kind: 'big' }); dots(s, [[18, 17], [19, 17]], m.stalk, 0);
   dots(s, [[17, 22], [18, 23], [19, 23], [20, 22]], m.stalk, 0); s.fix(19, 24, '#4a2a3a'); s.fix(21, 21, '#e8a0a0');
   return s; };
-own('tattercap', tatFront, tatSide);
+own1('tattercap', tatFront, tatSide);
 
 /* ================= Thicket spider (Willowbrook, Lv 6): the size of a dinner plate and twice as pleased to see you == */
 /* a leggy olive spider up on tiptoe, legs banded pale at every joint, a round abdomen marked with a bramble-leaf
@@ -599,7 +630,7 @@ const spiSide = () => { const s = pane(), m = spiMats(s);
   eye(s, 22, 16, { kind: 'big', white: '#3a2a30', ink: '#0e0a0e' }); s.fix(23, 16, '#2a1a20'); s.fix(21, 15, '#c83a3a'); s.fix(24, 15, '#c83a3a');
   s.fix(24, 20, '#e8dcc0'); s.fix(24, 21, '#e8dcc0'); s.fix(24, 22, '#a89a7a'); dots(s, [[21, 20], [22, 20], [23, 20]], m.body, 0);
   return s; };
-own('thicket_spider', spiFront, spiSide);
+own1('thicket_spider', spiFront, spiSide);
 
 /* ================= Mossback spider (Mossbarrow, Lv 12): lets moss grow on its back to pass for a rock ============ */
 /* squat, short-legged and heavy: almost all of it is a grey field boulder furred with moss, a sprig of tiny flowers and
@@ -639,7 +670,7 @@ const mossSide = () => { const s = pane(), m = mossMats(s);
   for (const [x, y] of [[24, 22], [26, 23]]) s.fix(x, y, '#e83a2a'); s.fix(25, 22, '#ff8a6a'); s.fix(25, 23, '#a81a1a');
   s.fix(26, 25, '#d8c8a0'); s.fix(26, 26, '#8a7a5a');
   return s; };
-own('mossback_spider', mossFront, mossSide);
+own1('mossback_spider', mossFront, mossSide);
 
 /* ================= Haunted scarecrow (Mossbarrow, Lv 16): straw and old grudges; moves when you're not looking ===== */
 /* a burlap sack for a head with a stitched grin and a candle-glow behind the eye holes, a battered straw hat, a patched
@@ -685,7 +716,7 @@ const scareSide = () => { const s = pane(), m = scareMats(s);
   for (let x = 17; x <= 23; x++) s.set(x, 12, m.stitch, x % 2 ? 0 : 2); for (const x of [18, 20, 22]) s.set(x, 11, m.stitch, 0);
   s.fix(8, 1, '#f0d040'); s.fix(7, 1, '#1a1418');
   return s; };
-own('scarecrow', scareFront, scareSide);
+own1('scarecrow', scareFront, scareSide);
 
 /* ================= The Rootbound (Mossbarrow, Lv 17): the wood's sleepers, stirring ============================== */
 /* a tall, stooped figure of oak bark lashed round and round with pale living roots, moss on its shoulders, arms so long
@@ -735,7 +766,7 @@ const rootSide = () => { const s = pane(), m = rootMats(s);
   dots(s, [[22, 6], [23, 6]], m.head, 0); s.fix(22, 7, ROOT_EYE[1]); s.fix(23, 7, ROOT_EYE[0]);
   s.ell(23.5, 10.5, 1.2, 1.4, m.hole, { flat: 2 });
   return s; };
-own('rootbound', rootFront, rootSide);
+own1('rootbound', rootFront, rootSide);
 
 /* ================= Poacher (Mossbarrow, Lv 11): sets snares in the Bramble glades; carries an axe for arguments ==== */
 /* a stubbled, narrow-eyed man in olive and brown, a coil of snare wire on his belt and a brace of rabbits at his hip, a
@@ -794,7 +825,7 @@ const poachSide = () => { const s = pane(), m = poachMats(s);
   for (const [x, y] of [[20, 14], [22, 13], [21, 14], [19, 13]]) s.fix(x, y, STUBBLE); dots(s, [[21, 13], [22, 13]], m.skin, 0);
   s.fix(29, 4, '#ffffff');
   return s; };
-own('poacher', poachFront, poachSide);
+own1('poacher', poachFront, poachSide);
 
 /* ================= Barrow ghoul (Mossbarrow, Lv 14): climbed out of the old barrows and liked the fresh air ======= */
 /* a gaunt grey-green thing in a crouch, knees out, ribs showing, arms long enough to walk on its knuckles, the rags of
@@ -850,7 +881,7 @@ const ghoulSide = () => { const s = pane(), m = ghoulMats(s);
   s.set(20, 17, m.gold, 4);
   for (const [x, y, k] of [[10, 7, 0], [8, 5, 1], [14, 6, 0], [12, 3, 1], [6, 8, 1]]) s.fix(x, y, WISP[k]);
   return s; };
-own('barrow_ghoul', ghoulFront, ghoulSide);
+own1('barrow_ghoul', ghoulFront, ghoulSide);
 
 /* ================= Grave robber (Mossbarrow, Lv 15): digs up the barrows by night, swings the shovel at questions === */
 /* a lean figure in a dark coat and a flat cap, a red muffler pulled up over nose and mouth so only a pair of shifty eyes
@@ -901,7 +932,7 @@ const robSide = () => { const s = pane(), m = robMats(s);
   s.fix(18, 21, LAMP_LIGHT[0]); for (const [x, y] of [[22, 22], [16, 24], [22, 25]]) s.fix(x, y, LAMP_LIGHT[1]);
   s.fix(5, 1, '#ffe880');
   return s; };
-own('grave_robber', robFront, robSide);
+own1('grave_robber', robFront, robSide);
 
 /* ================= Bramble witch (Mossbarrow, Lv 18): throws thorns, curses and the occasional jar of jam ========= */
 /* a short, round old woman with a hooked nose and a wart, a gap-toothed grin, a knitted plum shawl and a long green
@@ -952,7 +983,7 @@ const witchSide = () => { const s = pane(), m = witchMats(s);
   s.fix(21, 9, '#2a1c1f'); s.fix(21, 10, '#2a1c1f'); s.fix(21, 8, '#ffffff'); s.fix(24, 11, '#8a6a5a');
   dots(s, [[20, 13], [21, 14], [22, 14], [23, 13]], m.skin, 0); s.fix(22, 13, '#f4ecd8'); s.fix(19, 12, '#e08a8a');
   return s; };
-own('bramble_witch', witchFront, witchSide);
+own1('bramble_witch', witchFront, witchSide);
 
 /* ================= Grey wolf (Mossbarrow, Lv 13): hunts at dusk and respects fire ================= */
 /* a lean grey wolf stalking with its head below its shoulders and its brush held low, hackles up along a dark saddle,
@@ -963,12 +994,13 @@ const wolfMats = (s, o = {}) => { const f = o.fur || '#7c8290'; return { fur: ma
 const WOLF_NOSE = '#22181c', WOLF_TOOTH = '#f4ecd8';
 const wolfFront = (o = {}) => { const s = pane(), m = wolfMats(s, o), ey = o.eye || '#f2b030';
   /* the brush showing past its flank, the hind legs behind */
-  tube(s, [[21, 25], [25.5, 22], [27, 17]], 2.2, 1.3, m.tail); s.rect(9, 23, 3, 7, m.furD); s.rect(20, 23, 3, 7, m.furD);
+  tube(s, [[21, 25], [25.5, 22], [27, 17]], 2.2, 1.3, m.tail); tube(s, [[10.4, 22], [10.2, 26], [10.6, 28.6]], 1.7, 1.3, m.furD); tube(s, [[21.6, 22], [21.8, 26], [21.4, 28.6]], 1.7, 1.3, m.furD); s.ell(10.4, 29, 1.9, .9, m.furD); s.ell(21.6, 29, 1.9, .9, m.furD);
   /* the chest and ruff */
   s.ell(16, 21, 6.6, 6, m.fur); relight(s, m.fur, 14, 17, 8, 8); contact(s, m.fur, m.tail);
   s.poly([[12, 16], [20, 16], [16, 25]], m.pale, { flat: 3 }); grain(s, m.pale, (x, y) => (x >= 17 || y >= 23 ? 2 : null));
   /* the forelegs, white socks */
-  s.rect(12, 23, 3, 7, m.leg); s.rect(17, 23, 3, 7, m.leg); contact(s, m.leg, [m.fur, m.pale]); s.rect(12, 28, 3, 2, m.pale); s.rect(17, 28, 3, 2, m.pale);
+  tube(s, [[13.4, 21.5], [13.2, 25], [13.4, 27.6]], 1.9, 1.45, m.leg); tube(s, [[18.6, 21.5], [18.8, 25], [18.6, 27.6]], 1.9, 1.45, m.leg); contact(s, m.leg, [m.fur, m.pale]);
+  s.ell(13.3, 28.6, 2, 1.3, m.pale); s.ell(18.7, 28.6, 2, 1.3, m.pale); A.FORM.vol(s, m.leg, 14.6, 23, 5.6, 7.6); A.FORM.cast(s, m.leg, 16, 21.4, 6, 1.2); A.FORM.vol(s, m.pale, 16, 27.6, 5.4, 3, { lift: .1 });
   /* the head: tall ears set wide, a wedge of a face narrowing to the muzzle, ruffs of pale fur flaring off the cheeks */
   s.poly([[8.5, 8.5], [8.5, 0.5], [14, 5]], m.head); s.poly([[23.5, 8.5], [23.5, 0.5], [18, 5]], m.head);
   s.poly([[11, 7], [6.5, 12.5], [9, 12], [8, 15], [12, 13.5], [13.5, 10]], m.pale); s.poly([[21, 7], [25.5, 12.5], [23, 12], [24, 15], [20, 13.5], [18.5, 10]], m.pale); grain(s, m.pale, (x, y) => (x > 16 && y < 16 ? 2 : x < 16 && y < 16 ? 3 : null));
@@ -980,8 +1012,9 @@ const wolfFront = (o = {}) => { const s = pane(), m = wolfMats(s, o), ey = o.eye
   dots(s, [[9, 3], [9, 4], [9, 5], [10, 5], [10, 6]], m.saddle, 1); dots(s, [[23, 3], [23, 4], [23, 5], [22, 5], [22, 6]], m.saddle, 1);
   dots(s, [[11, 7], [12, 7], [13, 8], [21, 7], [20, 7], [19, 8]], m.saddle, 0);
   eye(s, 13, 9, { kind: 'glow', col: ey }); eye(s, 19, 9, { kind: 'glow', col: ey });
-  s.fix(15, 14, WOLF_NOSE); s.fix(16, 14, WOLF_NOSE); s.fix(17, 14, WOLF_NOSE); s.fix(16, 13, '#5a5058'); s.fix(15, 13, '#3a3038');
-  s.fix(16, 15, WOLF_NOSE); s.fix(14, 16, WOLF_TOOTH); s.fix(18, 16, WOLF_TOOTH); dots(s, [[15, 16], [16, 16], [17, 16]], m.saddle, 0);
+  A.FORM.dab(s, 16, 14.3, 1.7, 1.05, WOLF_NOSE); A.FORM.dab(s, 15.4, 13.8, .6, .35, '#6a6068'); A.FORM.ink(s, 16, 15, 16, 15.8, WOLF_NOSE, .3);
+  A.FORM.ink(s, 14.2, 16.3, 17.8, 16.3, '#2a2228', .35); A.FORM.ink(s, 14.4, 16, 14.7, 17.1, WOLF_TOOTH, .3); A.FORM.ink(s, 17.6, 16, 17.3, 17.1, WOLF_TOOTH, .3);
+  for (const [x0, x1] of [[13.4, 13.2], [14.2, 14.2], [18, 18.2], [18.8, 18.8]]) A.FORM.ink(s, x0, 28.4, x1, 29.6, '#8a8278', .18);
   o.extra && o.extra(s, m, 'front');
   return s; };
 const wolfSide = (o = {}) => { const s = pane(), m = wolfMats(s, o), ey = o.eye || '#f2b030';
@@ -1015,7 +1048,7 @@ const wolfSide = (o = {}) => { const s = pane(), m = wolfMats(s, o), ey = o.eye 
   eye(s, 26, 9, { kind: 'glow', col: ey });
   o.extra && o.extra(s, m, 'side');
   return s; };
-own('wolf', () => wolfFront(), () => wolfSide());
+own1('wolf', () => wolfFront(), () => wolfSide());
 
 /* ================= Dire wolf (Mossbarrow, Lv 19): a wolf the size of a pony; the pack follows it ================= */
 /* not the grey wolf grown up but a different animal: charcoal and grizzled, a great hump of shoulder bristling with
@@ -1024,53 +1057,70 @@ own('wolf', () => wolfFront(), () => wolfSide());
 const direMats = s => { const f = '#4e4e5a'; return { fur: mat(s, f, { hi: .3, gl: .5 }), head: mat(s, f, { hi: .3, gl: .5 }), leg: mat(s, f, { hi: .3, gl: .5 }), legF: mat(s, '#34343e'), grizzle: mat(s, '#8a8a94'),
   hackle: mat(s, '#26262e', { hi: .5, gl: .7 }), muzzle: mat(s, '#9a948e'), mouth: s.mat(['#1a0a0e', '#2a0e14', '#4a1a22', '#6a2a30', '#8a3a40']) }; };
 const DIRE_EYE = '#ff7a2a', SCAR = '#c8a8a0', FANG = '#f4ecd8', MILK = '#c8d0d0';
-const direFront = () => { const s = pane(), m = direMats(s);
-  s.rect(7, 23, 4, 7, m.legF); s.rect(21, 23, 4, 7, m.legF);
+const direFront = () => { const s = pane(), m = direMats(s), F = A.FORM;
+  /* the hind legs behind, in shadow */
+  tube(s, [[8.6, 21], [8.2, 25.5], [8.6, 28.6]], 2, 1.5, m.legF); tube(s, [[23.4, 21], [23.8, 25.5], [23.4, 28.6]], 2, 1.5, m.legF); s.ell(8.4, 29, 2.2, .9, m.legF); s.ell(23.6, 29, 2.2, .9, m.legF);
   /* the shoulders, a great ruff of hackles */
-  s.ell(16, 18, 11, 7, m.fur); relight(s, m.fur, 13, 13, 13, 9);
-  for (let i = 0; i < 9; i++) { const x = 6 + i * 2.5, h = 4 - Math.abs(i - 4) * .4; s.poly([[x - 1.6, 14], [x + (x < 16 ? -1 : 1), 14 - h - 1.5], [x + 1.6, 14]], m.hackle); }
-  swap(s, m.fur, m.grizzle, (x, y) => (x * 7 + y * 3) % 9 === 0 && y < 22);
-  s.rect(10, 22, 4, 8, m.leg); s.rect(18, 22, 4, 8, m.leg); s.rect(9, 29, 6, 1, m.legF); s.rect(17, 29, 6, 1, m.legF); contact(s, m.leg, m.fur);
-  /* the head, low between the shoulders, jaws open */
-  s.poly([[9.5, 12], [9, 5.5], [13, 9]], m.head); s.poly([[22.5, 12], [23, 5.5], [19, 9]], m.head); s.set(10, 7, null); s.set(10, 6, null);
-  s.ell(16, 13, 6, 4.6, m.head); relight(s, m.head, 15, 10, 7, 6); contact(s, m.head, m.fur, 0);
-  s.poly([[13, 14], [19, 14], [19, 18], [13, 18]], m.muzzle); s.edges(m.muzzle);
-  s.poly([[12.5, 18], [19.5, 18], [18.5, 23], [13.5, 23]], m.mouth); s.edges(m.mouth);
-  s.outline();
-  s.fix(15, 14, '#16100e'); s.fix(16, 14, '#16100e'); s.fix(17, 14, '#16100e'); s.fix(16, 15, '#3a3034');
-  for (const x of [13, 15, 17, 19]) s.fix(x, 18, FANG); s.fix(13, 19, FANG); s.fix(19, 19, FANG); s.fix(14, 22, FANG); s.fix(18, 22, FANG); s.fix(14, 21, '#c8c0b0'); s.fix(18, 21, '#c8c0b0');
-  dots(s, [[12, 10], [13, 11], [20, 10], [19, 11]], m.head, 0);
-  /* the ember eye, and the scarred milky one */
-  s.fix(19, 12, '#ffd090'); s.fix(20, 12, DIRE_EYE); s.fix(12, 12, MILK); s.fix(13, 12, '#9aa4a4');
-  for (const [x, y] of [[12, 8], [12, 9], [12, 10], [13, 11], [12, 13], [11, 14]]) s.fix(x, y, SCAR);
+  s.ell(16, 18, 11, 7, m.fur);
+  for (let i = 0; i < 9; i++) { const x = 6 + i * 2.5, h = 4 - Math.abs(i - 4) * .4; s.poly([[x - 1.6, 14.4], [x + (x < 16 ? -1 : 1), 14 - h - 1.5], [x + 1.6, 14.4]], m.hackle); }
+  /* the forelegs, thick, on broad paws */
+  tube(s, [[12, 21], [11.6, 25], [11.8, 27.8]], 2.4, 1.9, m.leg); tube(s, [[20, 21], [20.4, 25], [20.2, 27.8]], 2.4, 1.9, m.leg); s.ell(11.8, 28.6, 2.7, 1.3, m.leg); s.ell(20.2, 28.6, 2.7, 1.3, m.leg);
+  /* the head, low between the shoulders: ears (the left one torn), a broad skull, a heavy grizzled muzzle, jaws open */
+  s.poly([[9.4, 12], [8.8, 5.2], [13.2, 9]], m.head); s.poly([[22.6, 12], [23.2, 5.2], [18.8, 9]], m.head);
+  s.ell(16, 12.4, 6.2, 4.6, m.head); s.ell(16, 16, 3.6, 2.6, m.muzzle); s.ell(16, 20.4, 3.4, 2.8, m.mouth); s.ell(16, 22.6, 3, 1.4, m.head);
+  /* form */
+  F.vol(s, m.fur, 14, 15.6, 12, 8.4); F.vol(s, m.hackle, 13, 11, 11, 5, { max: 3 }); F.vol(s, m.head, 15.4, 11.4, 7, 5.6, { lift: .1 }); F.vol(s, m.head, 16, 22.6, 3.2, 1.6, { max: 2 });
+  F.vol(s, m.muzzle, 15.4, 15.4, 3.8, 2.8, { lift: .12 }); F.vol(s, m.mouth, 15.4, 19.6, 3.4, 3, { max: 2 });
+  F.vol(s, m.leg, 12.4, 24, 4, 7); F.vol(s, m.leg, 19.6, 24, 4, 7, { lift: -.05 }); F.cast(s, m.leg, 16, 21.2, 9, 1.4);
+  F.cast(s, m.fur, 16, 18.6, 6.6, 4.4); F.cast(s, m.head, 16, 9.2, 4, 1.1); F.cast(s, m.head, 10.6, 11.4, 1.2, 2.2); F.cast(s, m.head, 21.4, 11.4, 1.2, 2.2);
+  F.bounce(s, [m.fur, m.head, m.leg, m.legF, m.muzzle]);
+  s.outline(); s.set(9, 7, null); s.set(9, 6, null); s.set(10, 7, null);
+  /* grizzle: pale hairs combed down the ruff and the brow, strokes not dots */
+  for (const [x, y, a] of [[7.6, 17, -.5], [9.6, 15.6, -.3], [11.4, 17.6, -.2], [21.6, 16, .3], [23.6, 17.4, .5], [24.6, 19.6, .4], [8.6, 20.2, -.5], [13.6, 12.6, -.2], [18.4, 12.6, .2]]) F.ink(s, x, y, x + a, y + 1.6, '#8a8a94', .2);
+  /* the nose, wet and broad, the lips drawn back, a mouthful of fangs */
+  F.dab(s, 16, 14.8, 1.9, 1.1, '#16100e'); F.dab(s, 15.3, 14.4, .6, .3, '#5a5056'); F.ink(s, 16, 15.8, 16, 17, '#2a2226', .25);
+  F.ink(s, 12.8, 17.6, 14.6, 17.2, '#1a1014', .3); F.ink(s, 19.2, 17.6, 17.4, 17.2, '#1a1014', .3);
+  for (const [x, l] of [[13.4, 1.8], [14.8, 1], [16, .9], [17.2, 1], [18.6, 1.8]]) F.ink(s, x, 17.8, x + (x < 16 ? .15 : -.15), 17.8 + l, FANG, .32);
+  for (const x of [14, 18]) F.ink(s, x, 23, x, 21.4, FANG, .34); F.dab(s, 16, 21.8, 1.6, .7, '#a84a52');
+  /* the ember eye in its socket, and the scarred milky one; the scar runs from the torn ear over it to the cheek */
+  F.dab(s, 19.4, 12.4, 1.6, 1.2, '#26262e'); F.gaze(s, 19.4, 12.5, { rx: .95, ry: .8, col: DIRE_EYE, core: '#c84a18', light: '#ffe0a0' });
+  F.dab(s, 12.6, 12.4, 1.6, 1.2, '#26262e'); F.dab(s, 12.6, 12.5, .95, .8, MILK); F.dab(s, 12.9, 12.7, .4, .35, '#9aa4a4');
+  F.ink(s, 12.4, 13.4, 14.4, 12.8, '#16100e', .2); F.ink(s, 17.6, 11.4, 21, 11.2, '#16100e', .3); F.ink(s, 14.4, 11.4, 11, 11.2, '#16100e', .3);
+  F.ink(s, 11.8, 7.6, 12.2, 10.6, SCAR, .26); F.ink(s, 12.6, 13.8, 11.4, 16, SCAR, .26);
   return s; };
-const direSide = () => { const s = pane(), m = direMats(s);
+const direSide = () => { const s = pane(), m = direMats(s), F = A.FORM;
   /* the far ear, then the tail straight out behind, bristling */
   s.poly([[21.5, 10], [22, 4], [24, 8]], m.legF);
   tube(s, [[6, 14.5], [3, 15.5], [1, 18]], 2.2, 1.2, m.fur);
-  tube(s, [[10.5, 20], [11.5, 24.5], [10.5, 28.6]], 1.9, 1.5, m.legF); tube(s, [[20.5, 20], [21, 28.6]], 1.9, 1.5, m.legF);
+  tube(s, [[10.5, 20], [11.5, 24.5], [10.5, 28.6]], 1.9, 1.5, m.legF); tube(s, [[20.5, 20], [21, 28.6]], 1.9, 1.5, m.legF); s.ell(11.2, 29, 1.9, .9, m.legF); s.ell(21.6, 29, 1.9, .9, m.legF);
   /* a big body: the back level, the shoulders deep and heavy */
   s.ell(9, 16.5, 5, 4.4, m.fur); s.ell(14.5, 16.6, 6.5, 4.2, m.fur); s.ell(20.5, 16, 5.6, 5.6, m.fur);
-  s.poly([[19, 12], [23, 8.6], [27, 12], [24.5, 20]], m.fur); relight(s, m.fur, 14, 12, 12, 8);
-  swap(s, m.fur, m.grizzle, (x, y) => (x * 7 + y * 3) % 9 === 0 && y < 21);
+  s.poly([[19, 12], [23, 8.6], [27, 12], [24.5, 20]], m.fur);
   /* black hackles standing up along the neck and back */
   for (const [x, y, h] of [[9, 12.6, 1.4], [12, 12.2, 1.8], [15, 11.8, 2.2], [18, 11, 2.6], [21, 9.6, 2.6]]) s.poly([[x - 1.8, y + 2], [x - .8, y - h], [x + 1.6, y + 2]], m.hackle);
   /* the near legs, thick */
-  s.ell(8.5, 18.5, 3.4, 3.8, m.leg); tube(s, [[8.5, 20.5], [7.5, 24], [9.5, 26.4], [9, 28.6]], 2, 1.4, m.leg);
-  tube(s, [[22, 19], [23, 24.5], [23, 28.6]], 2.3, 1.6, m.leg); relight(s, m.leg, 12, 16, 16, 10); contact(s, m.leg, m.fur);
+  s.ell(8.5, 18.5, 3.4, 3.8, m.leg); tube(s, [[8.5, 20.5], [7.5, 24], [9.5, 26.4], [9, 28.4]], 2, 1.4, m.leg);
+  tube(s, [[22, 19], [23, 24.5], [23, 28.4]], 2.3, 1.6, m.leg);
   s.ell(10, 29, 2.2, .9, m.legF); s.ell(24, 29, 2.4, .9, m.legF);
   /* the head, big and level with the back, jaws open; the near ear tall with its torn notch */
-  s.ell(25.6, 12, 3.8, 3.4, m.head); s.poly([[27, 10.2], [31.4, 11.8], [31.4, 13.6], [27, 14]], m.head); relight(s, m.head, 25, 10, 6, 5);
-  s.poly([[22.6, 10.4], [23.6, 3.4], [26.6, 9]], m.head); s.set(24, 6, null); s.set(24, 5, null);
-  contact(s, m.head, m.fur, 0);
-  s.poly([[25.5, 15], [31, 15], [29.5, 18], [25.5, 17.6]], m.muzzle); s.edges(m.muzzle);
+  s.ell(25.6, 12, 3.8, 3.4, m.head); s.poly([[27, 10.2], [31.4, 11.8], [31.4, 13.6], [27, 14]], m.head);
+  s.poly([[22.6, 10.4], [23.6, 3.4], [26.6, 9]], m.head);
+  s.poly([[25.5, 15], [31, 15], [29.5, 18], [25.5, 17.6]], m.muzzle);
   s.poly([[27, 14], [31, 13.6], [31, 15], [27, 15]], m.mouth);
-  s.outline();
-  s.fix(31, 12, '#16100e'); s.fix(30, 12, '#3a3034');
-  for (const x of [27, 29, 31]) s.fix(x, 14, FANG); for (const x of [28, 30]) s.fix(x, 15, FANG); s.fix(26, 14, '#3a1a20');
-  dots(s, [[25, 9], [26, 9], [27, 10]], m.head, 0); s.fix(26, 11, '#ffd090'); s.fix(27, 11, DIRE_EYE);
-  for (const [x, y] of [[26, 8], [27, 9], [28, 10], [28, 12]]) s.fix(x, y, SCAR);
+  /* form */
+  F.vol(s, m.fur, 15, 13.6, 13, 7.6); F.vol(s, m.fur, 21, 15, 5, 5.6, { lift: .08 }); F.vol(s, m.hackle, 15, 10.6, 9, 4, { max: 3 });
+  F.vol(s, m.leg, 8.4, 20, 4, 8.6); F.vol(s, m.leg, 22.6, 22, 3, 7.6, { lift: .05 }); F.cast(s, m.fur, 9, 20.6, 3.6, 1.6); F.cast(s, m.fur, 21.6, 20.4, 3.6, 1.4); F.cast(s, m.leg, 22.6, 19.4, 2.4, 1.2);
+  F.vol(s, m.head, 26, 10.6, 5.6, 4.6, { lift: .1 }); F.vol(s, m.muzzle, 27.6, 15.6, 3.6, 2.4); F.cast(s, m.fur, 24.6, 14.6, 2.2, 3.6); F.cast(s, m.head, 25.6, 14.6, 2.4, 1);
+  F.bounce(s, [m.fur, m.leg, m.legF, m.head, m.muzzle]);
+  s.outline(); s.set(24, 6, null); s.set(24, 5, null);
+  for (const [x, y] of [[7.6, 15], [10.4, 14.6], [13.4, 14.4], [16.4, 14], [19.4, 13.6], [12, 17.6], [15.6, 17.4], [19, 17.2]]) F.ink(s, x, y, x - .5, y + 1.6, '#8a8a94', .2);
+  /* the nose, the fangs in the open jaws, the ember eye under a heavy brow, the scar running over it */
+  F.dab(s, 31, 12.2, .9, .8, '#16100e'); F.dab(s, 30.7, 11.9, .3, .25, '#5a5056');
+  for (const [x, d] of [[27.6, 1], [29, 1.2], [30.4, .9]]) F.ink(s, x, 14, x, 14 + d, FANG, .3); for (const x of [28.4, 29.8]) F.ink(s, x, 15.1, x, 14.2, FANG, .28);
+  F.ink(s, 26.4, 14.4, 27.2, 14, '#1a0a0e', .3);
+  F.dab(s, 26.8, 11.2, 1.3, 1, '#26262e'); F.gaze(s, 27, 11.3, { rx: .8, ry: .7, col: DIRE_EYE, core: '#c84a18', light: '#ffe0a0' }); F.ink(s, 25.4, 10, 28.6, 10.2, '#16100e', .3);
+  F.ink(s, 25.8, 7.6, 27.4, 9.6, SCAR, .25); F.ink(s, 28, 12.4, 28.6, 13.4, SCAR, .25);
   return s; };
-own('dire_wolf', direFront, direSide);
+own1('dire_wolf', direFront, direSide);
 
 })();
