@@ -18,11 +18,12 @@ const keyOf = a => (a ? a.kind + ':' + a.id : null);
 const reset = a => Object.assign(st, { key: keyOf(a), kind: a && a.kind, n: 0, tree: 0, at: a ? (a.kind === 'mine' ? P.breakAt(keyOf(a), 0) : P.fellAt(keyOf(a), 0)) : 0, t0: -1 });
 const live = () => { const r = R().live; return r && r.sc && r.sc.isConnected ? r : null; };
 const quiet = () => document.hidden || Q.forecasting || (Q.sim && Q.sim.on);
-/* a real yield: count it toward the fall (wood) or the break (mine) */
-Q.on('workcycle', e => { if (quiet() || !e || !(e.quantity > 0)) return; const r = live(); if (!r || !r.act || e.kind !== r.act.kind || e.id !== r.act.id) return;
-  if (e.kind !== 'wood' && e.kind !== 'mine') return; if (st.key !== keyOf(r.act)) reset(r.act);
-  if (st.t0 >= 0) return; /* already falling: the log lands on the pile, the next tree counts from zero */
-  st.n += e.quantity; if (st.n >= st.at && !calm()) { st.t0 = now(); Q.workScenes && Q.workScenes.resetTarget && Q.workScenes.resetTarget(); wake(); } });
+/* the engine says when a run of logs fells the tree or a run of ores breaks the rock (DQ.targetRunAt), and rests the
+   hero while it falls and the new one comes (DQ.REST_MS) */
+Q.on('targetdone', e => { if (quiet() || !e) return; const r = live(); if (!r || !r.act || e.kind !== r.act.kind || e.id !== r.act.id) return;
+  if (st.key !== keyOf(r.act)) reset(r.act); st.tree = e.n; st.n = 0; if (calm()) return;
+  st.t0 = now(); Q.workScenes && Q.workScenes.resetTarget && Q.workScenes.resetTarget(); wake(); });
+Q.on('workcycle', e => { if (quiet() || !e || !(e.quantity > 0) || st.t0 >= 0) return; const r = live(); if (r && r.act && e.kind === r.act.kind && e.id === r.act.id && st.key === keyOf(r.act)) st.n += e.quantity; });
 
 /* ---------- the tree and the rock ---------- */
 /* copies sit beside the picture in its own wrapper, so they share its box */
@@ -46,7 +47,7 @@ const drawRock = (tgt, img, t) => { const p = P.breakPose(t);
 /* ---------- a station's piece: the ingredient fading as the action runs ---------- */
 const drawPiece = (r, tgt, img) => { const rec = D.RECIPES[r.act.id], inId = P.mainInput(rec, D); if (!inId || !Q.pixelArt || !Q.pixelArt.itemUrl) return false;
   const c = copyOf(tgt, img, 'wp-raw'); const url = Q.pixelArt.itemUrl(inId); if (url && c.dataset.item !== inId) { c.src = url; c.dataset.item = inId; }
-  const a = Q.act, frac = a && a.dur ? (Date.now() - a.t0) / a.dur : 0; const o = P.rawShows(frac); if (c.style.opacity !== String(o)) c.style.opacity = String(o); return true; };
+  const frac = Q.workFrac ? Q.workFrac() : 0; const o = P.rawShows(frac); if (c.style.opacity !== String(o)) c.style.opacity = String(o); return true; };
 
 /* ---------- the clock ---------- */
 let on = false;

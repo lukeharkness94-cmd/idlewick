@@ -347,7 +347,18 @@ dated line to the history file.
   `tests/work-progress.cjs`): a tree falls after a run of logs (`fellAt`, 5-8, seeded per tree), a copy of its picture
   toppling away from the hero while the tree is cut to its own stump, then a new one grows from the base and the notch
   starts again (`DQ.workScenes.resetTarget`); a rock breaks after a run of ores (`breakAt`, 6-10), slumps and goes, and a
-  fresh one rises; a station's piece shows its main ingredient (`mainInput`: raw shrimp, ore, a bar, a log, never a
+  fresh one rises. **The hero waits for the new one** (owner, 6 Dec 2026: "the character could pause if it means it gives
+  animations and the new thing time to load"): the engine decides the run (`DQ.targetRunAt`, the same seeded hash as
+  `fellAt`/`breakAt`) and adds the fall's own length as a rest at the start of the next action (`DQ.REST_MS`: wood 2.35
+  s, mine 1.55 s, `a.rest`, the same away and in forecasts; the hero holds the ready pose, `DQ.workCycle`), so the next
+  swing lands on a standing tree; the two tables are checked against each other. The rests are free (owner, 6 Dec:
+  "Free pauses"): the time is owed and repaid by swings up to 30% quicker on the next pieces (`a.restDebt`, `a.repay`),
+  so logs and ore an hour are unchanged. **The bar counts strikes** (owner, 6
+  Dec: "filling 1/3 2/3 3/3 full until one whole piece is stricken off"): beat work's progress bar fills a step at each
+  strike (`DQ.strikesDone`) and is notched into one segment a strike (`[data-steps]`); trees and rocks take a number of
+  strikes per piece by how hard they are (`DQ.strikesFor`: the spot's base time over 800 ms for ore, 900 ms for wood,
+  at least two, never quicker than a swing in 500 ms); action work (fishing, thieving, hunting, capture, alchemy) and
+  work with no strike (stirring, hauling) keep a smooth bar. A station's piece shows its main ingredient (`mainInput`: raw shrimp, ore, a bar, a log, never a
   tool) over the finished piece, fading in four steps as the action runs (`rawShows`). Where the station has no piece of
   its own, the work is drawn on its own layer over the station (`work-prog`, js/work_scenes.js `PROG`, eight steps of the
   action, repainted only when the step changes): stitches march along the hide at the bench, a rune is cut stroke by
@@ -516,7 +527,13 @@ dated line to the history file.
   shin, goblins at the chest, wolves at the waist, trolls and bosses towering; never under 2× beside a 5× hero), on one
   ground line with its own contact shadow; a huge boss is cropped at its back or crown by the stage, never shrunk below
   its size (a cap only at the stage's height). Same-page refreshes keep the arena and training DOM (`UI.updateEncounter`) and
-  never shake the page; hit numbers wait for the visible impact (`UI.afterImpact`).
+  never shake the page; hit numbers wait for the visible impact (`UI.afterImpact`). **A breath between fighters** (owner,
+  6 Dec 2026: "It can take a little longer in between fighters if it means the game looks better and more polished"):
+  after a kill in a fight that is not tracked, the next round starts with a rest (`DQ.REST_MS.fight`: 1.2 s, mini-boss
+  1.6, boss 2, at most half the round) in which nobody attacks; it comes out of the round, never added to it (owner, 6
+  Dec: "Free pauses"), so the next blow lands when it always did and kills an hour are unchanged; the fall plays and the next
+  creature walks in, and the stage says "Next creature approaching" in place of "vs" (`DQ.restLeft`). A blow that would
+  land on a creature still dying brings the next one in first (`combat_motion.js` cut-in; `tests/combat-backtoback.cjs`).
 - **Home**: the live journey, selected goal, real giver and objective progress (`js/hearthside.js`), one clear main
   action, the hearth (`js/hearth.js`, owner 27 Nov: the hero's room by the fire at a whole-number scale, the hero at
   three times the room's scale (owner, 29 Nov: "at least 1.5x as tall"; 28 Nov: a six-foot hero stands over the desk and chest), the companion on the rug and

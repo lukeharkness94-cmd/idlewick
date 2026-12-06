@@ -52,5 +52,5 @@ if (research0) DQ.research = m => {
 };
 /* tailwind: the first ten actions of a non-combat task */
 const dur0 = DQ.actDur;
-DQ.actDur = a => { const d = dur0(a); return a && a.kind !== 'fight' && (a.count || 0) < 10 && DQ.trick('tailwind') ? Math.round(d * .8) : d; };
+DQ.actDur = a => { const d = dur0(a); return a && a.kind !== 'fight' && (a.count || 0) < 10 && DQ.trick('tailwind') ? Math.round((d - (a.rest || 0)) * .8) + (a.rest || 0) : d; }; /* the rest between targets is not work */
 })();

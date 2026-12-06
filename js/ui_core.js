@@ -98,9 +98,17 @@ UI.collectProg = () => { progEls = $$('[data-prog]'); for (const el of progEls) 
 /* while a fight is still tracking its foe, the bar shows how far the tracking has got, never an attack (owner, 26 Nov) */
 const progOf = key => { const a = DQ.act; if (!a) return 0; if (key !== '@' && key !== a.kind + ':' + a.id) return 0; const f = clamp((Date.now() - a.t0) / a.dur, 0, 1);
   const tr = a.kind === 'fight' && DQ.fight && DQ.fight.tracking > 0 && DQ.trackRounds ? DQ.trackRounds() : 0;
-  return tr ? clamp((tr - DQ.fight.tracking + f) / tr, 0, 1) : f; };
+  if (tr) return clamp((tr - DQ.fight.tracking + f) / tr, 0, 1);
+  /* beat work fills a step at each strike, full on the one that knocks the piece off (owner, 6 Dec 2026: "filling 1/3
+     2/3 3/3 full until one whole piece is stricken off"); the rest before a new tree or rock leaves it empty */
+  const st = a.kind !== 'fight' && DQ.strikesDone ? DQ.strikesDone(a) : null; if (st) return st.k / st.n;
+  return a.kind === 'fight' || !DQ.workFrac ? f : DQ.workFrac(a); };
 UI.frame = () => {
-  for (const e of progEls) { const p = progOf(e.dataset.prog); if (e.dataset.ring) e.style.strokeDashoffset = 289 * (1 - p); else e.style.transform = `scaleX(${p})`; }
+  /* a bar that fills by strikes is notched into one segment a strike */
+  const st = DQ.act && DQ.act.kind !== 'fight' && DQ.strikesDone ? DQ.strikesDone(DQ.act) : null, sn = st && st.n > 1 ? String(st.n) : '';
+  for (const e of progEls) { const p = progOf(e.dataset.prog); if (e.dataset.ring) e.style.strokeDashoffset = 289 * (1 - p); else { e.style.transform = `scaleX(${p})`;
+    const t = e.parentElement, want = p > 0 || (DQ.act && (e.dataset.prog === '@' || e.dataset.prog === DQ.act.kind + ':' + DQ.act.id)) ? sn : '';
+    if (t && (t.dataset.steps || '') !== want) { if (want) { t.dataset.steps = want; t.style.setProperty('--prog-n', want); } else { delete t.dataset.steps; t.style.removeProperty('--prog-n'); } } } }
 }; /* runs on the shared clock (DQ.frame, util.js) from UI.init */
 
 /* ---------- Portrait ---------- */

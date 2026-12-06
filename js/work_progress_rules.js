@@ -8,13 +8,15 @@
    - Anything made at a station (a shrimp on the fire, a bar on the anvil, a hide on the bench, a log on the saw, a rune
      on the slab, herbs in the mortar) shows its main ingredient laid over the finished piece, fading out in T.stages
      steps as the action runs: raw to cooked, bar to blade, hide to coif.
+   The engine keeps the same runs (DQ.targetRunAt) and rests the hero for exactly the fall (DQ.REST_MS: total.fell and
+   total.crumble in ms), so the new tree or rock is standing before the next swing.
    Presentation only: nothing here is saved or changes a roll, and nothing runs in a forecast, time away or a hidden
    window. */
 (() => {
 const Q = window.DQ || (window.DQ = {});
 const T = {
-  fell: { min: 5, max: 8, fall: .9, settle: .35, stump: 1.4, grow: .8, angle: 86 },
-  crumble: { min: 6, max: 10, shake: .25, fall: .4, gone: .9, grow: .6, drop: .45 },
+  fell: { min: 5, max: 8, fall: .9, settle: .35, stump: .3, grow: .8, angle: 86 },
+  crumble: { min: 6, max: 10, shake: .25, fall: .4, gone: .3, grow: .6, drop: .45 },
   stages: 4
 };
 /* a small seeded hash (FNV-1a) for a whole number in [a, b] */

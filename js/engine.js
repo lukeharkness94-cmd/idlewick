@@ -390,7 +390,9 @@ DQ.actDur = a => {
   let d = DQ.durFor(a.kind, a.id);
   if (a.kind === 'fight') d = DQ.combatInterval();
   else if (DQ.recovering()) d *= DQ.REST_SLOW;
-  return Math.round(d / D.PACE[a.pace || 'steady'].speed * DQ.buffMult('slow'));
+  const base = Math.round(d / D.PACE[a.pace || 'steady'].speed * DQ.buffMult('slow'));
+  /* a fight's breath sits inside the round; a tree's or rock's rest is added, and paid back by quicker swings after it */
+  return a.kind === 'fight' ? base : base + (a.rest || 0) - (a.repay || 0);
 };
 DQ.recordTaskStop = (task, reason, done = false) => {
   if (DQ.forecasting) return;
@@ -634,6 +636,24 @@ DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side,
    pass with no attacks either way, so a chosen target costs some kill rate, live and away alike. */
 DQ.TRACK_MS = 4000;
 DQ.trackRounds = () => Math.max(1, Math.round(DQ.TRACK_MS / Math.max(600, DQ.combatInterval())));
+/* a breath between targets (owner, 6 Dec 2026: "It can take a little longer in between fighters if it means the game
+   looks better", then "go through all places in skills and use the same logic where the character could pause if it
+   means it gives animations and the new thing time to load"): after a kill the next creature of a fight that is not
+   tracked, after a run of logs the next tree, after a run of ores the next rock, waits a short rest at the start of the
+   next action (`a.rest`, in ms), so the stage can play the fall and the new one arriving. Nobody works or attacks
+   meanwhile. The rests are free: see complete().
+   Decided here so live play, time away and forecasts agree; js/work_progress_rules.js keeps the same runs and draws the
+   fall in exactly this time (tests/work-progress.cjs checks they match). */
+DQ.REST_MS = { fight: { normal: 1200, mini: 1600, boss: 2000 }, wood: 2350, mine: 1550 };
+DQ.TARGET_RUN = { wood: [5, 8, 'fell'], mine: [6, 10, 'break'] };
+DQ.fightRest = m => DQ.REST_MS.fight[m && m.boss ? 'boss' : m && m.mini ? 'mini' : 'normal'];
+/* the n-th tree (rock) of an activity falls after this many yields: the same seeded hash as WORK_PROGRESS.fellAt */
+DQ.targetRunAt = (kind, key, n) => { const r = DQ.TARGET_RUN[kind]; if (!r) return Infinity; const s = r[2] + '|' + key + '|' + n; let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return r[0] + (h >>> 0) % (r[1] - r[0] + 1); };
+/* how far into its rest the current action is (0 when it has none or the rest is over) */
+DQ.restLeft = (a = DQ.act, now = Date.now()) => a && a.rest > 0 ? Math.max(0, a.rest - (now - a.t0)) : 0;
+/* how far the work itself has got, the rest left out: 0 through the rest, 1 when the action completes */
+DQ.workFrac = (a = DQ.act, now = Date.now()) => { if (!a || !a.dur) return 0; const r = Math.min(a.rest || 0, a.dur - 1); return Math.max(0, Math.min(1, (now - a.t0 - r) / (a.dur - r))); };
 function combatRound() {
   if (DQ.tacticalRetreat?.()) return;
   if (DQ.unattended?.() && !DQ.forecasting && S().hp <= DQ.maxHp() * retreatFloor()) {
@@ -891,9 +911,9 @@ function kill(m) {
   if (DQ.creatureGainXp) DQ.creatureGainXp(m);
   const next = DQ.nextEncounter && DQ.nextEncounter(m);
   if (next) {
-    DQ.act.id = next.id; S().act.id = next.id; f.id = next.id; f.hp = next.hp; if (DQ.act.track) f.tracking = DQ.trackRounds();
+    DQ.act.id = next.id; S().act.id = next.id; f.id = next.id; f.hp = next.hp; if (DQ.act.track) f.tracking = DQ.trackRounds(); else DQ.act.restNext = DQ.fightRest(next);
     if (!DQ.sim.on) { DQ.log(`You encounter ${/^[AEIOU]/.test(next.name) ? 'an' : 'a'} ${next.name.toLowerCase()}.`); DQ.emit('encounter', next); }
-  } else f.hp = m.hp;
+  } else { f.hp = m.hp; if (DQ.act) DQ.act.restNext = DQ.fightRest(m); }
   f.round = 0;
   f.heroXp = 0; // Keep the companion cadence across consecutive encounters.
 }
@@ -919,7 +939,17 @@ function complete() {
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);
   DQ.checkActionUnlocks?.();
   if (!DQ.sim.on && a.kind !== 'fight') DQ.emit('workcycle', { kind: a.kind, id: a.id, quantity: a.count - beforeCount });
-  if (DQ.act === a) { a.elapsed += a.dur; S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); DQ.checkRule(); }
+  /* a run of logs fells the tree, a run of ores breaks the rock: the next action starts with the rest for the new one */
+  if (DQ.act === a && DQ.TARGET_RUN[a.kind] && a.count > beforeCount) { a.tgtRun = (a.tgtRun || 0) + a.count - beforeCount;
+    if (a.tgtRun >= DQ.targetRunAt(a.kind, a.kind + ':' + a.id, a.tgtN || 0)) { a.tgtRun = 0; a.tgtN = (a.tgtN || 0) + 1; a.restNext = DQ.REST_MS[a.kind];
+      if (!DQ.sim.on && !DQ.forecasting) DQ.emit('targetdone', { kind: a.kind, id: a.id, n: a.tgtN - 1 }); } }
+  if (DQ.act === a) { a.elapsed += a.dur; a.restDebt = Math.max(0, (a.restDebt || 0) - (a.repay || 0)); a.rest = a.restNext || 0; a.restNext = 0; a.repay = 0;
+    /* the pauses cost nothing (owner, 6 Dec 2026: "Free pauses"): a fight's breath comes out of the next round (at most
+       half of it), so the next blow lands when it always did; a tree's or rock's rest is owed and repaid by swings up to a
+       30% quicker until it is paid back (a run of 5 logs or 6 ores repays it whole) */
+    if (a.kind === 'fight') a.rest = Math.min(a.rest, Math.round(DQ.actDur(a) * .5));
+    else if (a.rest || a.restDebt) { a.restDebt += a.rest; a.repay = Math.min(a.restDebt, Math.round((DQ.actDur(a) - a.rest) * .3)); }
+    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); DQ.checkRule(); }
 }
 
 /* ---------- Travel ---------- */

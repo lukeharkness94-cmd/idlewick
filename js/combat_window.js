@@ -184,6 +184,9 @@ UI.scoutScene = () => { const a = DQ.act, m = a && a.kind === 'scout' && D.MON[a
 DQ.on('ui', () => { const arena = document.querySelector('#view .combat-x .encounter-arena'); if (!arena) return; const on = !!(DQ.fight && DQ.fight.tracking > 0 && fightAct()); arena.classList.toggle('cw-tracking', on);
   let msg = arena.querySelector('.cw-trackmsg'); if (on && !msg) { arena.insertAdjacentHTML('beforeend', `<div class="cw-trackmsg" role="status">${ico('paw')}Tracking… <b class="cw-track-left"></b></div><span class="cw-trail" aria-hidden="true">${ico('paw')}${ico('paw')}${ico('paw')}${ico('paw')}</span>`); msg = arena.querySelector('.cw-trackmsg'); } else if (!on && msg) { msg.remove(); arena.querySelector('.cw-trail')?.remove(); }
   if (on && msg) { const left = Math.max(1, Math.ceil(DQ.fight.tracking * Math.max(600, DQ.combatInterval()) / 1000)) + 's', el = msg.querySelector('.cw-track-left'); if (el && el.textContent !== left) el.textContent = left; } });
+/* the breath between fighters (owner, 6 Dec 2026): "vs" reads "Next creature approaching" while the next one comes in */
+DQ.on('ui', () => { const vs = document.querySelector('#view .encounter-arena .mid .vs'); if (!vs) return; const on = !!(DQ.fight && DQ.restLeft && DQ.restLeft() > 0 && !(DQ.fight.tracking > 0) && fightAct());
+  if (vs.classList.contains('cw-next') !== on) { vs.classList.toggle('cw-next', on); vs.textContent = on ? 'Next creature approaching' : 'vs'; } });
 /* the scouting strip: its seconds count down, and it comes and goes with the scout */
 DQ.on('ui', () => { if (UI.view !== 'combat') return; const el = document.querySelector('#view .cw-scout'), on = !!(DQ.act && DQ.act.kind === 'scout');
   if (on && el) { const t = scoutLeft() + 's', n = el.querySelector('.cw-scout-left'); if (n.textContent !== t) n.textContent = t; }

@@ -527,7 +527,7 @@ const PROG = {
   fish(g, A, f) { if (!A.T || f < .55) return; const cx = Math.round((A.T[0] + A.T[2]) / 2), cy = Math.round(A.T[1]) - 1, r = 1 + (f - .55) / .45 * 5;
     g.ring('#d8ecf4', cx, cy, r); if (r > 3) g.ring('rgba(216,236,244,.45)', cx, cy, r - 2.5); }
 };
-const actFrac = () => { const a = Q.act; return a && a.dur ? Math.max(0, Math.min(1, (Date.now() - a.t0) / a.dur)) : 0; };
+const actFrac = () => (Q.workFrac ? Q.workFrac() : 0);
 const paintProg = (L, calm) => { const P = PROG[L.r.spec.id]; if (!P || !L.A || !ses) { if (L.pstep !== -2) { L.gp.x.clearRect(0, 0, DW, DH); L.pstep = -2; } return; }
   const step = calm ? PSTEPS : Math.min(PSTEPS, Math.floor(actFrac() * PSTEPS)); if (step === L.pstep) return; L.pstep = step;
   L.gp.x.clearRect(0, 0, DW, DH); P(L.gp, L.A, step / PSTEPS); };

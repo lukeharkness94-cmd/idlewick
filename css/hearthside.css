@@ -2612,3 +2612,9 @@ html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.bos
 .site-legend button.sl{cursor:pointer;font:inherit;font-size:var(--fs-meta);min-height:36px}
 .site-legend button.sl:disabled{cursor:default;opacity:.6}
 .store-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.encounter-arena .mid .vs.cw-next{font:400 var(--fs-meta) var(--f-body);letter-spacing:0;text-transform:none;white-space:nowrap}
+
+/* a bar that fills by strikes (js/ui_core.js UI.frame): ink notches split it into one segment a strike */
+[data-steps]{position:relative}
+[data-steps]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--prog-n) - 2px),rgba(29,19,9,.55) calc(100% / var(--prog-n) - 2px) calc(100% / var(--prog-n)))}

@@ -27,22 +27,42 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     await p.evaluate(() => { const Q = DQ; Q.paused = true; Q.S.settings.notify = false; for (let i = 0; i < 12; i++) Q.closeModal(); Q.go('woodcutting'); Q.startAct('wood', 'normal', { quiet: true }); Q.ui.render(true); });
     await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.sc && document.querySelector('.activity-scene .scene-target img'), null, { timeout: 8000 });
-    /* the fall: exactly at the run, not before (the game itself paused, so only the scene's own yields count) */
-    const at = await p.evaluate(() => { DQ.workScenes.fake(1); return DQ.workProgress.state().at; });
-    const before = await p.evaluate(at => { DQ.workScenes.fake(at - 2); return DQ.workProgress.state(); }, at);
-    assert.equal(before.falling, false, 'not yet: ' + JSON.stringify(before));
+    /* the engine keeps the same runs and rests the hero for exactly the fall (owner, 6 Dec 2026: "the character could
+       pause if it means it gives animations and the new thing time to load") */
+    const agree = await p.evaluate(() => { const P = DQ.WORK_PROGRESS, bad = [];
+      for (const key of ['wood:normal', 'wood:yew', 'mine:copper', 'mine:runite']) for (let n = 0; n < 30; n++) { const k = key.split(':')[0];
+        if (DQ.targetRunAt(k, key, n) !== (k === 'wood' ? P.fellAt(key, n) : P.breakAt(key, n))) bad.push(key + '#' + n); }
+      return { bad, wood: DQ.REST_MS.wood, fell: Math.round(P.total.fell * 1000), mine: DQ.REST_MS.mine, crumble: Math.round(P.total.crumble * 1000) }; });
+    assert.deepEqual(agree.bad, [], 'engine and rules agree on every run'); assert.equal(agree.wood, agree.fell, 'the rest is the fall'); assert.equal(agree.mine, agree.crumble, 'the rest is the break');
+    /* a real run of logs: the action after the run's last log carries the rest, the one after that none */
+    const run = await p.evaluate(() => { const Q = DQ, at = Q.targetRunAt('wood', 'wood:normal', Q.act.tgtN || 0), seen = [];
+      Q.on('targetdone', e => seen.push(e.n)); const rests = [];
+      for (let i = 0; i < at + 1 && Q.act; i++) { const before = Q.act.count; while (Q.act && Q.act.count === before) Q.advanceTime(Q.act.dur - (Q.act.progress || 0) + 1, Q.act.dur - (Q.act.progress || 0) + 1, Q.act.progress || 0); rests.push(Q.act ? Q.act.rest : -1); }
+      return { at, seen, rests }; });
+    assert.deepEqual(run.seen.slice(0, 1), [0], 'the engine fells the first tree: ' + JSON.stringify(run));
+    assert.equal(run.rests[run.at - 1], agree.wood, 'the next action rests for the fall: ' + JSON.stringify(run)); assert.equal(run.rests[run.at], 0, 'and only that one');
+    /* the rests are free (owner, 6 Dec 2026: "Free pauses"): 60 logs take the same time with them as without */
+    const cost = await p.evaluate(() => { const Q = DQ, keep = Q.REST_MS.wood, time = r => { Q.REST_MS.wood = r; Q.stopAct(true); Q.startAct('wood', 'normal', { quiet: true }); let t = 0;
+      while (Q.act && Q.act.count < 60) { const d = Q.act.dur - (Q.act.progress || 0) + 1; Q.advanceTime(d, d, Q.act.progress || 0); t += d; } return t; };
+      const off = time(0), on = time(keep); Q.REST_MS.wood = keep; return { off, on }; });
+    assert.ok(Math.abs(cost.on - cost.off) / cost.off < .02, 'the falls cost no time over a run of logs: ' + JSON.stringify(cost));
+    await p.evaluate(() => { DQ.stopAct(true); DQ.startAct('wood', 'normal', { quiet: true }); DQ.ui.render(true); });
+    await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.sc && document.querySelector('.activity-scene .scene-target img'), null, { timeout: 8000 });
+    await p.waitForFunction(() => !DQ.workProgress.state().falling, null, { timeout: 6000 }); /* the real run's tree finishes falling */
+    const before = await p.evaluate(() => { DQ.workScenes.fake(12); return DQ.workProgress.state(); });
+    assert.equal(before.falling, false, 'yields alone fell nothing (the engine decides): ' + JSON.stringify(before));
     const snap = await p.evaluate(() => JSON.stringify(DQ.S.inv) + JSON.stringify(DQ.S.xp));
-    await p.evaluate(() => DQ.workScenes.fake(1));
+    await p.evaluate(() => DQ.emit('targetdone', { kind: 'wood', id: 'normal', n: 0 }));
     const mid = await p.waitForFunction(() => { const c = document.querySelector('.scene-target img.wp-fall'); return c && /rotate\((?!0\.00)/.test(c.style.transform) ? c.style.transform : null; }, null, { timeout: 3000 }).then(h => h.jsonValue());
     assert.ok(mid, 'the tree topples');
     await p.waitForFunction(() => /inset/.test((document.querySelector('.scene-target img:not(.wp-fall)') || {}).style.clipPath || ''), null, { timeout: 3000 });
     await p.waitForFunction(() => !document.querySelector('.scene-target img.wp-fall') && !DQ.workProgress.state().falling, null, { timeout: 6000 });
     const after = await p.evaluate(() => ({ s: DQ.workProgress.state(), clip: document.querySelector('.scene-target img').style.clipPath }));
     assert.equal(after.s.tree, 1, 'the next tree'); assert.equal(after.clip, '', 'it stands whole');
-    /* the save only gained what the fake yields gave (fake() emits the event, it adds nothing) */
+    /* the save is untouched by the picture (the event adds nothing) */
     assert.equal(await p.evaluate(() => JSON.stringify(DQ.S.inv) + JSON.stringify(DQ.S.xp)), snap, 'nothing in the save changes');
     /* under Reduce effects nothing topples */
-    const calm = await p.evaluate(async () => { DQ.S.settings.reduceFx = true; DQ.applyCalm && DQ.applyCalm(); document.documentElement.classList.add('calm'); DQ.workScenes.fake(12); await new Promise(r => setTimeout(r, 400)); return { falling: DQ.workProgress.state().falling, copy: !!document.querySelector('.scene-target img.wp-fall') }; });
+    const calm = await p.evaluate(async () => { DQ.S.settings.reduceFx = true; DQ.applyCalm && DQ.applyCalm(); document.documentElement.classList.add('calm'); DQ.emit('targetdone', { kind: 'wood', id: 'normal', n: 1 }); await new Promise(r => setTimeout(r, 400)); return { falling: DQ.workProgress.state().falling, copy: !!document.querySelector('.scene-target img.wp-fall') }; });
     assert.deepEqual(calm, { falling: false, copy: false }, 'nothing falls under Reduce effects');
     await p.evaluate(() => { DQ.S.settings.reduceFx = false; document.documentElement.classList.remove('calm'); });
     /* a shrimp on the fire: raw over cooked, fading in steps */

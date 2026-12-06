@@ -426,6 +426,14 @@ const heroCtx = () => { const st = (Q.pstats && Q.pstats().style) || 'melee', st
 M.lastHeroImpact = 0; M.foeImpactAt = 0; M.heroBusyUntil = 0;
 const heroAttack = (p, t0, w) => {
   const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
+  /* the next creature of the same kind is already in the fight (no tracking between them) while the last one still
+     lies there: it walks in in time for the blow, and the body goes early (6 Dec 2026: back-to-back one-hit fights had
+     the hero shooting at an empty spot and the next creature appearing already dying). Timing and outcomes unchanged. */
+  if (f.el && (f.cur.state === 'death' || f.cur.state === 'dead') && Q.fight && Q.fight.id === f.id && !(Q.fight.tracking > 0) && !calm()) {
+    const tm = f.times || CM.timesOf(f.arch, f.tier), go = Math.max(t0, imp - (tm.approach || .8) * 1000 - 120);
+    f.queue = f.queue.filter(q => q.at < go && q.state !== 'death'); f.deadUntil = Math.min(f.deadUntil || 0, go);
+    if (go <= t0 + 1) begin(f, 'approach', t0, { revive: true, blend: 0 }); else schedule(f, 'approach', go, { revive: true, blend: 0 });
+    M.stats.cutIn = (M.stats.cutIn || 0) + 1; }
   if (!begin(h, 'attack', t0)) return;
   UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
   if (SHOT.has(mv)) {

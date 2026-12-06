@@ -17,11 +17,26 @@ const R = () => DQ.workRig;
 let viewEl = null, stages = null;
 const findStage = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; stages = v ? v.getElementsByClassName('activity-stage') : null; }
   if (stages) for (const s of stages) if (s.classList.contains('working') && s.querySelector('.activity-scene')?.clientHeight) return s; return null; };
-/* the cycle: beat work divides the action into whole swings of about spec.beatMs; action work is one cycle */
+/* the cycle. An action that opens with a rest (a new tree or rock arriving, js/engine.js DQ.REST_MS) holds the ready
+   pose through it, then works. Beat work divides the rest of the action into whole strikes: for trees and rocks a fixed
+   number per item by how hard it is (owner, 6 Dec 2026: "hitting different minerals should require a different number
+   of strikes to get 1 of"), from the spot's own base time, never quicker than a swing in 500 ms; other beat work
+   about spec.beatMs a swing. Action work is one cycle. */
+const STRIKE_MS = { mine: 800, wood: 900 };
+DQ.strikesFor = (act, spec, work) => { if (!spec || spec.mode === 'action') return 1; const per = STRIKE_MS[act.kind];
+  const n = per && D.NODE[act.kind + ':' + act.id] ? Math.max(2, Math.round(D.NODE[act.kind + ':' + act.id].t / per)) : Math.round(work / (spec.beatMs || 1200));
+  return Math.max(1, per ? Math.min(n, Math.floor(work / 500)) : n); };
 DQ.workCycle = (act, spec, now = Date.now()) => {
-  const dur = act.dur, beats = spec.mode === 'action' ? 1 : Math.max(1, Math.round(dur / (spec.beatMs || 1200))), beat = dur / beats;
-  const elapsed = Math.max(0, (now - act.t0) % dur); return { beat, beats, elapsed, t: (elapsed % beat) / beat, cycle: Math.floor(elapsed / beat) };
+  const dur = act.dur, rest = Math.min(act.rest || 0, dur - 1), work = dur - rest, beats = DQ.strikesFor(act, spec, work), beat = work / beats;
+  const all = Math.max(0, (now - act.t0) % dur);
+  if (all < rest) return { beat, beats, elapsed: 0, t: spec.rest || 0, cycle: -1, resting: true };
+  const elapsed = all - rest; return { beat, beats, elapsed, t: (elapsed % beat) / beat, cycle: Math.floor(elapsed / beat) };
 };
+/* how many of this item's strikes have landed (k of n): the progress bar fills a step at each one (ui_core.js) */
+DQ.strikesDone = (act = DQ.act, now = Date.now()) => { const rig = DQ.workRig, spec = rig && act && act.dur && rig.specFor(act);
+  if (!spec || spec.mode === 'action' || !(spec.beats || []).some(b => b.sfx)) return null;
+  const c = DQ.workCycle(act, spec, now), at = spec.beats[0].at; if (c.resting) return { k: 0, n: c.beats };
+  return { k: Math.max(0, Math.min(c.beats, Math.floor(c.elapsed / c.beat - at) + 1)), n: c.beats }; };
 /* the sound each kind of work used to play once per finished task, kept quiet while its strike sound runs */
 const TASK_SOUND = { wood: 'wood', mine: 'mine', fish: 'fish', thieve: 'thieve', alch: 'cast' };
 let lastStage = null;
@@ -44,6 +59,8 @@ const loop = () => {
     /* a fresh action: the strikes already behind us this cycle stay played */
     r.last = {}; for (const [j, b] of (spec.beats || []).entries()) r.last[j] = Math.floor(c.elapsed / c.beat - b.at);
   }
+  /* through a rest the body keeps still in the ready pose (the lean starts again, in phase, with the first swing) */
+  if (r.worker.classList.contains('wr-rest') !== !!c.resting) r.worker.classList.toggle('wr-rest', !!c.resting);
   if (rig.freeze != null) c.t = rig.freeze; /* tests and screenshots: hold one moment of the cycle */
   /* swings counted as they pass (a new cycle, or the elapsed time starting again with the next action) */
   if (c.cycle !== r.cyc || c.elapsed + 1 < (r.prevEl || 0)) r.swing = (r.swing || 0) + 1; r.cyc = c.cycle; r.prevEl = c.elapsed;

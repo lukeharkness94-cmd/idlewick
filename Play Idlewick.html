@@ -7401,6 +7401,12 @@ html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.bos
 .site-legend button.sl{cursor:pointer;font:inherit;font-size:var(--fs-meta);min-height:36px}
 .site-legend button.sl:disabled{cursor:default;opacity:.6}
 .store-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.encounter-arena .mid .vs.cw-next{font:400 var(--fs-meta) var(--f-body);letter-spacing:0;text-transform:none;white-space:nowrap}
+
+/* a bar that fills by strikes (js/ui_core.js UI.frame): ink notches split it into one segment a strike */
+[data-steps]{position:relative}
+[data-steps]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--prog-n) - 2px),rgba(29,19,9,.55) calc(100% / var(--prog-n) - 2px) calc(100% / var(--prog-n)))}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -7542,6 +7548,9 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .farm-work .farm-animal{position:absolute;transform:translateX(-50%);max-width:none;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0004)}
 @media(min-width:861px){.farm-estate .estate-land .estate-scenery{display:none}}
 @media(max-width:860px){.farm-work{display:none}}
+
+/* the rest while a new tree or rock arrives (js/strike_sync.js): no lean */
+.activity-scene.rigged .scene-worker.wr-rest{animation:none!important}
 </style>
 <style>/* ===================== Shape rule (owner, 26 Nov 2026) =====================
    One shape for everything you can click; a line only round the menus you navigate with.
@@ -21611,7 +21620,9 @@ DQ.actDur = a => {
   let d = DQ.durFor(a.kind, a.id);
   if (a.kind === 'fight') d = DQ.combatInterval();
   else if (DQ.recovering()) d *= DQ.REST_SLOW;
-  return Math.round(d / D.PACE[a.pace || 'steady'].speed * DQ.buffMult('slow'));
+  const base = Math.round(d / D.PACE[a.pace || 'steady'].speed * DQ.buffMult('slow'));
+  /* a fight's breath sits inside the round; a tree's or rock's rest is added, and paid back by quicker swings after it */
+  return a.kind === 'fight' ? base : base + (a.rest || 0) - (a.repay || 0);
 };
 DQ.recordTaskStop = (task, reason, done = false) => {
   if (DQ.forecasting) return;
@@ -21855,6 +21866,24 @@ DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side,
    pass with no attacks either way, so a chosen target costs some kill rate, live and away alike. */
 DQ.TRACK_MS = 4000;
 DQ.trackRounds = () => Math.max(1, Math.round(DQ.TRACK_MS / Math.max(600, DQ.combatInterval())));
+/* a breath between targets (owner, 6 Dec 2026: "It can take a little longer in between fighters if it means the game
+   looks better", then "go through all places in skills and use the same logic where the character could pause if it
+   means it gives animations and the new thing time to load"): after a kill the next creature of a fight that is not
+   tracked, after a run of logs the next tree, after a run of ores the next rock, waits a short rest at the start of the
+   next action (`a.rest`, in ms), so the stage can play the fall and the new one arriving. Nobody works or attacks
+   meanwhile. The rests are free: see complete().
+   Decided here so live play, time away and forecasts agree; js/work_progress_rules.js keeps the same runs and draws the
+   fall in exactly this time (tests/work-progress.cjs checks they match). */
+DQ.REST_MS = { fight: { normal: 1200, mini: 1600, boss: 2000 }, wood: 2350, mine: 1550 };
+DQ.TARGET_RUN = { wood: [5, 8, 'fell'], mine: [6, 10, 'break'] };
+DQ.fightRest = m => DQ.REST_MS.fight[m && m.boss ? 'boss' : m && m.mini ? 'mini' : 'normal'];
+/* the n-th tree (rock) of an activity falls after this many yields: the same seeded hash as WORK_PROGRESS.fellAt */
+DQ.targetRunAt = (kind, key, n) => { const r = DQ.TARGET_RUN[kind]; if (!r) return Infinity; const s = r[2] + '|' + key + '|' + n; let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return r[0] + (h >>> 0) % (r[1] - r[0] + 1); };
+/* how far into its rest the current action is (0 when it has none or the rest is over) */
+DQ.restLeft = (a = DQ.act, now = Date.now()) => a && a.rest > 0 ? Math.max(0, a.rest - (now - a.t0)) : 0;
+/* how far the work itself has got, the rest left out: 0 through the rest, 1 when the action completes */
+DQ.workFrac = (a = DQ.act, now = Date.now()) => { if (!a || !a.dur) return 0; const r = Math.min(a.rest || 0, a.dur - 1); return Math.max(0, Math.min(1, (now - a.t0 - r) / (a.dur - r))); };
 function combatRound() {
   if (DQ.tacticalRetreat?.()) return;
   if (DQ.unattended?.() && !DQ.forecasting && S().hp <= DQ.maxHp() * retreatFloor()) {
@@ -22112,9 +22141,9 @@ function kill(m) {
   if (DQ.creatureGainXp) DQ.creatureGainXp(m);
   const next = DQ.nextEncounter && DQ.nextEncounter(m);
   if (next) {
-    DQ.act.id = next.id; S().act.id = next.id; f.id = next.id; f.hp = next.hp; if (DQ.act.track) f.tracking = DQ.trackRounds();
+    DQ.act.id = next.id; S().act.id = next.id; f.id = next.id; f.hp = next.hp; if (DQ.act.track) f.tracking = DQ.trackRounds(); else DQ.act.restNext = DQ.fightRest(next);
     if (!DQ.sim.on) { DQ.log(`You encounter ${/^[AEIOU]/.test(next.name) ? 'an' : 'a'} ${next.name.toLowerCase()}.`); DQ.emit('encounter', next); }
-  } else f.hp = m.hp;
+  } else { f.hp = m.hp; if (DQ.act) DQ.act.restNext = DQ.fightRest(m); }
   f.round = 0;
   f.heroXp = 0; // Keep the companion cadence across consecutive encounters.
 }
@@ -22140,7 +22169,17 @@ function complete() {
   if (a.count > beforeCount && DQ.mastTick) DQ.mastTick(a);
   DQ.checkActionUnlocks?.();
   if (!DQ.sim.on && a.kind !== 'fight') DQ.emit('workcycle', { kind: a.kind, id: a.id, quantity: a.count - beforeCount });
-  if (DQ.act === a) { a.elapsed += a.dur; S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); DQ.checkRule(); }
+  /* a run of logs fells the tree, a run of ores breaks the rock: the next action starts with the rest for the new one */
+  if (DQ.act === a && DQ.TARGET_RUN[a.kind] && a.count > beforeCount) { a.tgtRun = (a.tgtRun || 0) + a.count - beforeCount;
+    if (a.tgtRun >= DQ.targetRunAt(a.kind, a.kind + ':' + a.id, a.tgtN || 0)) { a.tgtRun = 0; a.tgtN = (a.tgtN || 0) + 1; a.restNext = DQ.REST_MS[a.kind];
+      if (!DQ.sim.on && !DQ.forecasting) DQ.emit('targetdone', { kind: a.kind, id: a.id, n: a.tgtN - 1 }); } }
+  if (DQ.act === a) { a.elapsed += a.dur; a.restDebt = Math.max(0, (a.restDebt || 0) - (a.repay || 0)); a.rest = a.restNext || 0; a.restNext = 0; a.repay = 0;
+    /* the pauses cost nothing (owner, 6 Dec 2026: "Free pauses"): a fight's breath comes out of the next round (at most
+       half of it), so the next blow lands when it always did; a tree's or rock's rest is owed and repaid by swings up to a
+       30% quicker until it is paid back (a run of 5 logs or 6 ores repays it whole) */
+    if (a.kind === 'fight') a.rest = Math.min(a.rest, Math.round(DQ.actDur(a) * .5));
+    else if (a.rest || a.restDebt) { a.restDebt += a.rest; a.repay = Math.min(a.restDebt, Math.round((DQ.actDur(a) - a.rest) * .3)); }
+    S().act && Object.assign(S().act, { count: a.count, elapsed: a.elapsed }); a.dur = DQ.actDur(a); DQ.checkRule(); }
 }
 
 /* ---------- Travel ---------- */
@@ -23658,9 +23697,17 @@ UI.collectProg = () => { progEls = $$('[data-prog]'); for (const el of progEls) 
 /* while a fight is still tracking its foe, the bar shows how far the tracking has got, never an attack (owner, 26 Nov) */
 const progOf = key => { const a = DQ.act; if (!a) return 0; if (key !== '@' && key !== a.kind + ':' + a.id) return 0; const f = clamp((Date.now() - a.t0) / a.dur, 0, 1);
   const tr = a.kind === 'fight' && DQ.fight && DQ.fight.tracking > 0 && DQ.trackRounds ? DQ.trackRounds() : 0;
-  return tr ? clamp((tr - DQ.fight.tracking + f) / tr, 0, 1) : f; };
+  if (tr) return clamp((tr - DQ.fight.tracking + f) / tr, 0, 1);
+  /* beat work fills a step at each strike, full on the one that knocks the piece off (owner, 6 Dec 2026: "filling 1/3
+     2/3 3/3 full until one whole piece is stricken off"); the rest before a new tree or rock leaves it empty */
+  const st = a.kind !== 'fight' && DQ.strikesDone ? DQ.strikesDone(a) : null; if (st) return st.k / st.n;
+  return a.kind === 'fight' || !DQ.workFrac ? f : DQ.workFrac(a); };
 UI.frame = () => {
-  for (const e of progEls) { const p = progOf(e.dataset.prog); if (e.dataset.ring) e.style.strokeDashoffset = 289 * (1 - p); else e.style.transform = `scaleX(${p})`; }
+  /* a bar that fills by strikes is notched into one segment a strike */
+  const st = DQ.act && DQ.act.kind !== 'fight' && DQ.strikesDone ? DQ.strikesDone(DQ.act) : null, sn = st && st.n > 1 ? String(st.n) : '';
+  for (const e of progEls) { const p = progOf(e.dataset.prog); if (e.dataset.ring) e.style.strokeDashoffset = 289 * (1 - p); else { e.style.transform = `scaleX(${p})`;
+    const t = e.parentElement, want = p > 0 || (DQ.act && (e.dataset.prog === '@' || e.dataset.prog === DQ.act.kind + ':' + DQ.act.id)) ? sn : '';
+    if (t && (t.dataset.steps || '') !== want) { if (want) { t.dataset.steps = want; t.style.setProperty('--prog-n', want); } else { delete t.dataset.steps; t.style.removeProperty('--prog-n'); } } } }
 }; /* runs on the shared clock (DQ.frame, util.js) from UI.init */
 
 /* ---------- Portrait ---------- */
@@ -30273,7 +30320,7 @@ if (research0) DQ.research = m => {
 };
 /* tailwind: the first ten actions of a non-combat task */
 const dur0 = DQ.actDur;
-DQ.actDur = a => { const d = dur0(a); return a && a.kind !== 'fight' && (a.count || 0) < 10 && DQ.trick('tailwind') ? Math.round(d * .8) : d; };
+DQ.actDur = a => { const d = dur0(a); return a && a.kind !== 'fight' && (a.count || 0) < 10 && DQ.trick('tailwind') ? Math.round((d - (a.rest || 0)) * .8) + (a.rest || 0) : d; }; /* the rest between targets is not work */
 })();
 
 </script>
@@ -53417,11 +53464,26 @@ const R = () => DQ.workRig;
 let viewEl = null, stages = null;
 const findStage = () => { const v = document.getElementById('view'); if (v !== viewEl) { viewEl = v; stages = v ? v.getElementsByClassName('activity-stage') : null; }
   if (stages) for (const s of stages) if (s.classList.contains('working') && s.querySelector('.activity-scene')?.clientHeight) return s; return null; };
-/* the cycle: beat work divides the action into whole swings of about spec.beatMs; action work is one cycle */
+/* the cycle. An action that opens with a rest (a new tree or rock arriving, js/engine.js DQ.REST_MS) holds the ready
+   pose through it, then works. Beat work divides the rest of the action into whole strikes: for trees and rocks a fixed
+   number per item by how hard it is (owner, 6 Dec 2026: "hitting different minerals should require a different number
+   of strikes to get 1 of"), from the spot's own base time, never quicker than a swing in 500 ms; other beat work
+   about spec.beatMs a swing. Action work is one cycle. */
+const STRIKE_MS = { mine: 800, wood: 900 };
+DQ.strikesFor = (act, spec, work) => { if (!spec || spec.mode === 'action') return 1; const per = STRIKE_MS[act.kind];
+  const n = per && D.NODE[act.kind + ':' + act.id] ? Math.max(2, Math.round(D.NODE[act.kind + ':' + act.id].t / per)) : Math.round(work / (spec.beatMs || 1200));
+  return Math.max(1, per ? Math.min(n, Math.floor(work / 500)) : n); };
 DQ.workCycle = (act, spec, now = Date.now()) => {
-  const dur = act.dur, beats = spec.mode === 'action' ? 1 : Math.max(1, Math.round(dur / (spec.beatMs || 1200))), beat = dur / beats;
-  const elapsed = Math.max(0, (now - act.t0) % dur); return { beat, beats, elapsed, t: (elapsed % beat) / beat, cycle: Math.floor(elapsed / beat) };
+  const dur = act.dur, rest = Math.min(act.rest || 0, dur - 1), work = dur - rest, beats = DQ.strikesFor(act, spec, work), beat = work / beats;
+  const all = Math.max(0, (now - act.t0) % dur);
+  if (all < rest) return { beat, beats, elapsed: 0, t: spec.rest || 0, cycle: -1, resting: true };
+  const elapsed = all - rest; return { beat, beats, elapsed, t: (elapsed % beat) / beat, cycle: Math.floor(elapsed / beat) };
 };
+/* how many of this item's strikes have landed (k of n): the progress bar fills a step at each one (ui_core.js) */
+DQ.strikesDone = (act = DQ.act, now = Date.now()) => { const rig = DQ.workRig, spec = rig && act && act.dur && rig.specFor(act);
+  if (!spec || spec.mode === 'action' || !(spec.beats || []).some(b => b.sfx)) return null;
+  const c = DQ.workCycle(act, spec, now), at = spec.beats[0].at; if (c.resting) return { k: 0, n: c.beats };
+  return { k: Math.max(0, Math.min(c.beats, Math.floor(c.elapsed / c.beat - at) + 1)), n: c.beats }; };
 /* the sound each kind of work used to play once per finished task, kept quiet while its strike sound runs */
 const TASK_SOUND = { wood: 'wood', mine: 'mine', fish: 'fish', thieve: 'thieve', alch: 'cast' };
 let lastStage = null;
@@ -53444,6 +53506,8 @@ const loop = () => {
     /* a fresh action: the strikes already behind us this cycle stay played */
     r.last = {}; for (const [j, b] of (spec.beats || []).entries()) r.last[j] = Math.floor(c.elapsed / c.beat - b.at);
   }
+  /* through a rest the body keeps still in the ready pose (the lean starts again, in phase, with the first swing) */
+  if (r.worker.classList.contains('wr-rest') !== !!c.resting) r.worker.classList.toggle('wr-rest', !!c.resting);
   if (rig.freeze != null) c.t = rig.freeze; /* tests and screenshots: hold one moment of the cycle */
   /* swings counted as they pass (a new cycle, or the elapsed time starting again with the next action) */
   if (c.cycle !== r.cyc || c.elapsed + 1 < (r.prevEl || 0)) r.swing = (r.swing || 0) + 1; r.cyc = c.cycle; r.prevEl = c.elapsed;
@@ -54002,7 +54066,7 @@ const PROG = {
   fish(g, A, f) { if (!A.T || f < .55) return; const cx = Math.round((A.T[0] + A.T[2]) / 2), cy = Math.round(A.T[1]) - 1, r = 1 + (f - .55) / .45 * 5;
     g.ring('#d8ecf4', cx, cy, r); if (r > 3) g.ring('rgba(216,236,244,.45)', cx, cy, r - 2.5); }
 };
-const actFrac = () => { const a = Q.act; return a && a.dur ? Math.max(0, Math.min(1, (Date.now() - a.t0) / a.dur)) : 0; };
+const actFrac = () => (Q.workFrac ? Q.workFrac() : 0);
 const paintProg = (L, calm) => { const P = PROG[L.r.spec.id]; if (!P || !L.A || !ses) { if (L.pstep !== -2) { L.gp.x.clearRect(0, 0, DW, DH); L.pstep = -2; } return; }
   const step = calm ? PSTEPS : Math.min(PSTEPS, Math.floor(actFrac() * PSTEPS)); if (step === L.pstep) return; L.pstep = step;
   L.gp.x.clearRect(0, 0, DW, DH); P(L.gp, L.A, step / PSTEPS); };
@@ -54080,13 +54144,15 @@ const ink = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.he
    - Anything made at a station (a shrimp on the fire, a bar on the anvil, a hide on the bench, a log on the saw, a rune
      on the slab, herbs in the mortar) shows its main ingredient laid over the finished piece, fading out in T.stages
      steps as the action runs: raw to cooked, bar to blade, hide to coif.
+   The engine keeps the same runs (DQ.targetRunAt) and rests the hero for exactly the fall (DQ.REST_MS: total.fell and
+   total.crumble in ms), so the new tree or rock is standing before the next swing.
    Presentation only: nothing here is saved or changes a roll, and nothing runs in a forecast, time away or a hidden
    window. */
 (() => {
 const Q = window.DQ || (window.DQ = {});
 const T = {
-  fell: { min: 5, max: 8, fall: .9, settle: .35, stump: 1.4, grow: .8, angle: 86 },
-  crumble: { min: 6, max: 10, shake: .25, fall: .4, gone: .9, grow: .6, drop: .45 },
+  fell: { min: 5, max: 8, fall: .9, settle: .35, stump: .3, grow: .8, angle: 86 },
+  crumble: { min: 6, max: 10, shake: .25, fall: .4, gone: .3, grow: .6, drop: .45 },
   stages: 4
 };
 /* a small seeded hash (FNV-1a) for a whole number in [a, b] */
@@ -54141,11 +54207,12 @@ const keyOf = a => (a ? a.kind + ':' + a.id : null);
 const reset = a => Object.assign(st, { key: keyOf(a), kind: a && a.kind, n: 0, tree: 0, at: a ? (a.kind === 'mine' ? P.breakAt(keyOf(a), 0) : P.fellAt(keyOf(a), 0)) : 0, t0: -1 });
 const live = () => { const r = R().live; return r && r.sc && r.sc.isConnected ? r : null; };
 const quiet = () => document.hidden || Q.forecasting || (Q.sim && Q.sim.on);
-/* a real yield: count it toward the fall (wood) or the break (mine) */
-Q.on('workcycle', e => { if (quiet() || !e || !(e.quantity > 0)) return; const r = live(); if (!r || !r.act || e.kind !== r.act.kind || e.id !== r.act.id) return;
-  if (e.kind !== 'wood' && e.kind !== 'mine') return; if (st.key !== keyOf(r.act)) reset(r.act);
-  if (st.t0 >= 0) return; /* already falling: the log lands on the pile, the next tree counts from zero */
-  st.n += e.quantity; if (st.n >= st.at && !calm()) { st.t0 = now(); Q.workScenes && Q.workScenes.resetTarget && Q.workScenes.resetTarget(); wake(); } });
+/* the engine says when a run of logs fells the tree or a run of ores breaks the rock (DQ.targetRunAt), and rests the
+   hero while it falls and the new one comes (DQ.REST_MS) */
+Q.on('targetdone', e => { if (quiet() || !e) return; const r = live(); if (!r || !r.act || e.kind !== r.act.kind || e.id !== r.act.id) return;
+  if (st.key !== keyOf(r.act)) reset(r.act); st.tree = e.n; st.n = 0; if (calm()) return;
+  st.t0 = now(); Q.workScenes && Q.workScenes.resetTarget && Q.workScenes.resetTarget(); wake(); });
+Q.on('workcycle', e => { if (quiet() || !e || !(e.quantity > 0) || st.t0 >= 0) return; const r = live(); if (r && r.act && e.kind === r.act.kind && e.id === r.act.id && st.key === keyOf(r.act)) st.n += e.quantity; });
 
 /* ---------- the tree and the rock ---------- */
 /* copies sit beside the picture in its own wrapper, so they share its box */
@@ -54169,7 +54236,7 @@ const drawRock = (tgt, img, t) => { const p = P.breakPose(t);
 /* ---------- a station's piece: the ingredient fading as the action runs ---------- */
 const drawPiece = (r, tgt, img) => { const rec = D.RECIPES[r.act.id], inId = P.mainInput(rec, D); if (!inId || !Q.pixelArt || !Q.pixelArt.itemUrl) return false;
   const c = copyOf(tgt, img, 'wp-raw'); const url = Q.pixelArt.itemUrl(inId); if (url && c.dataset.item !== inId) { c.src = url; c.dataset.item = inId; }
-  const a = Q.act, frac = a && a.dur ? (Date.now() - a.t0) / a.dur : 0; const o = P.rawShows(frac); if (c.style.opacity !== String(o)) c.style.opacity = String(o); return true; };
+  const frac = Q.workFrac ? Q.workFrac() : 0; const o = P.rawShows(frac); if (c.style.opacity !== String(o)) c.style.opacity = String(o); return true; };
 
 /* ---------- the clock ---------- */
 let on = false;
@@ -54651,6 +54718,9 @@ UI.scoutScene = () => { const a = DQ.act, m = a && a.kind === 'scout' && D.MON[a
 DQ.on('ui', () => { const arena = document.querySelector('#view .combat-x .encounter-arena'); if (!arena) return; const on = !!(DQ.fight && DQ.fight.tracking > 0 && fightAct()); arena.classList.toggle('cw-tracking', on);
   let msg = arena.querySelector('.cw-trackmsg'); if (on && !msg) { arena.insertAdjacentHTML('beforeend', `<div class="cw-trackmsg" role="status">${ico('paw')}Tracking… <b class="cw-track-left"></b></div><span class="cw-trail" aria-hidden="true">${ico('paw')}${ico('paw')}${ico('paw')}${ico('paw')}</span>`); msg = arena.querySelector('.cw-trackmsg'); } else if (!on && msg) { msg.remove(); arena.querySelector('.cw-trail')?.remove(); }
   if (on && msg) { const left = Math.max(1, Math.ceil(DQ.fight.tracking * Math.max(600, DQ.combatInterval()) / 1000)) + 's', el = msg.querySelector('.cw-track-left'); if (el && el.textContent !== left) el.textContent = left; } });
+/* the breath between fighters (owner, 6 Dec 2026): "vs" reads "Next creature approaching" while the next one comes in */
+DQ.on('ui', () => { const vs = document.querySelector('#view .encounter-arena .mid .vs'); if (!vs) return; const on = !!(DQ.fight && DQ.restLeft && DQ.restLeft() > 0 && !(DQ.fight.tracking > 0) && fightAct());
+  if (vs.classList.contains('cw-next') !== on) { vs.classList.toggle('cw-next', on); vs.textContent = on ? 'Next creature approaching' : 'vs'; } });
 /* the scouting strip: its seconds count down, and it comes and goes with the scout */
 DQ.on('ui', () => { if (UI.view !== 'combat') return; const el = document.querySelector('#view .cw-scout'), on = !!(DQ.act && DQ.act.kind === 'scout');
   if (on && el) { const t = scoutLeft() + 's', n = el.querySelector('.cw-scout-left'); if (n.textContent !== t) n.textContent = t; }
@@ -63194,6 +63264,14 @@ const heroCtx = () => { const st = (Q.pstats && Q.pstats().style) || 'melee', st
 M.lastHeroImpact = 0; M.foeImpactAt = 0; M.heroBusyUntil = 0;
 const heroAttack = (p, t0, w) => {
   const h = F.hero, f = F.foe, mv = h.move || 'slash', H = T.hero[mv], imp = t0 + p.impact * 1000;
+  /* the next creature of the same kind is already in the fight (no tracking between them) while the last one still
+     lies there: it walks in in time for the blow, and the body goes early (6 Dec 2026: back-to-back one-hit fights had
+     the hero shooting at an empty spot and the next creature appearing already dying). Timing and outcomes unchanged. */
+  if (f.el && (f.cur.state === 'death' || f.cur.state === 'dead') && Q.fight && Q.fight.id === f.id && !(Q.fight.tracking > 0) && !calm()) {
+    const tm = f.times || CM.timesOf(f.arch, f.tier), go = Math.max(t0, imp - (tm.approach || .8) * 1000 - 120);
+    f.queue = f.queue.filter(q => q.at < go && q.state !== 'death'); f.deadUntil = Math.min(f.deadUntil || 0, go);
+    if (go <= t0 + 1) begin(f, 'approach', t0, { revive: true, blend: 0 }); else schedule(f, 'approach', go, { revive: true, blend: 0 });
+    M.stats.cutIn = (M.stats.cutIn || 0) + 1; }
   if (!begin(h, 'attack', t0)) return;
   UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
   if (SHOT.has(mv)) {

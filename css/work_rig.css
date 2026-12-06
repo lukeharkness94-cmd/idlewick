@@ -78,3 +78,6 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 .farm-work .farm-animal{position:absolute;transform:translateX(-50%);max-width:none;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0004)}
 @media(min-width:861px){.farm-estate .estate-land .estate-scenery{display:none}}
 @media(max-width:860px){.farm-work{display:none}}
+
+/* the rest while a new tree or rock arrives (js/strike_sync.js): no lean */
+.activity-scene.rigged .scene-worker.wr-rest{animation:none!important}
