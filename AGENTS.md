@@ -106,9 +106,11 @@ dated line to the history file.
   `A.atScale(k)` / `A.fineUrl(key, k, make)` (js/pixelart.js; the town painter, the BossPainter and the hand-drawn
   creatures' kit honour it), so a 3× work scene, a 2× town or a 6× fighter still has one art pixel per design px.
   Outlines are one fine pixel, as on the items. Never fractional scaling: show every picture at a whole-number multiple
-  of its logical size and crop rather than shrink or stretch. The Village's town scene is no exception (owner, 5 Dec):
-  it is shown at the smallest whole scale that fills its panel and pans (drag, wheel, scrollbars, or brought round to
-  the selected site) so every building stays reachable (js/town_walkers.js `fitVillage`). The logical size is the one
+  of its logical size and crop rather than shrink or stretch. The one exception is the Village's town scene on desktop
+  (owner, 6 Dec: "don't want to scroll around the town map. Make it adapt to the screen size and UI i'm using"): the
+  whole town fits its panel's width and the window's height, drawn at the detail the screen shows (window zoom ×
+  device pixels) and smoothed down to the fitted size, with nothing to pan (js/town_walkers.js `fitVillage`); phones
+  keep the whole scale and pan sideways. The logical size is the one
   source of a picture's natural size: read it with `A.natOf(img)` / `A.logicalOf(url)`, never `naturalWidth`, which
   counts the fine pixels. Drawn caches are least-recently-used within a byte budget (`A.lru`). `SMOOTH = false`
   (pixelart.js) and `HIRES_ON = false` (hires.js) stay off; `localStorage['idlewick.fine'] = '0'` is only a debug

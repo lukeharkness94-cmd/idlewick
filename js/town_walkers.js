@@ -182,10 +182,24 @@ Q.fitHomeScene = fitHome;
 const villageAt = new Map();
 const fitVillage = (centre) => { const sc = document.querySelector('.village-scene'), img = sc && sc.querySelector(':scope > img.scene'), pan = sc && sc.parentElement; if (!img || !pan || !pan.classList.contains('village-pan')) return;
   const [W0, H0] = img.naturalWidth ? natOf(img) : [0, 0], W = W0 || (A && A.SCENE_W) || 640, H = H0 || (A && A.SCENE_H) || 360;
-  sc.style.width = ''; sc.style.height = ''; const pw = pan.clientWidth; if (!pw) return;
-  const k = Math.max(1, Math.ceil(pw / W - .02)), w = W * k, h = H * k, town = img.dataset.town;
+  sc.style.width = ''; sc.style.height = ''; sc.style.margin = ''; const pw = pan.clientWidth; if (!pw) return;
+  /* desktop (owner, 6 Dec 2026: "don't want to scroll around the town map. Make it adapt to the screen size and UI i'm
+     using"): the whole town fits the panel's width and the window's height at whatever scale that takes, drawn at the
+     detail the screen can show (window zoom and device pixels) and smoothed down to it, so nothing pans. Phones keep
+     the whole-number scale and pan sideways. */
+  const desk = !(window.matchMedia && matchMedia('(max-width:860px)').matches), town = img.dataset.town;
+  let k, w, h;
+  if (desk) { pan.style.height = '0px'; const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1, pr = pan.getBoundingClientRect(), box = pan.closest('.panel');
+    /* what sits under the map in its panel (the legend, the panel's own padding) keeps its room */
+    let below = 0; if (box) { const cs = getComputedStyle(box); below = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth);
+      for (let e = pan.nextElementSibling; e; e = e.nextElementSibling) { const m = getComputedStyle(e); below += e.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); } }
+    const ph = Math.max(120, (innerHeight - 14 - pr.top) / z - below); pan.style.height = '';
+    const f = Math.min(pw / W, ph / H); w = Math.floor(W * f); h = Math.floor(H * f); k = Math.max(1, Math.min(5, Math.ceil(f * z * (window.devicePixelRatio || 1) - .02)));
+    pan.classList.add('fit'); sc.style.margin = '0 auto'; }
+  else { k = Math.max(1, Math.ceil(pw / W - .02)); w = W * k; h = H * k; pan.classList.remove('fit'); }
   if (img.naturalWidth && swapK(img, Math.min(5, k), 'village', () => fitVillage(centre))) return;
   sc.style.width = w + 'px'; sc.style.height = h + 'px'; sc.dataset.scale = k; img.dataset.scale = k;
+  if (desk) { pan.scrollLeft = 0; pan.scrollTop = 0; for (const L of layers) if (L.img === img) fit(L); return; }
   const c = img.complete && img.naturalWidth ? skyOf(img) : ''; if (c) pan.style.backgroundColor = c;
   const keep = villageAt.get(town), on = sc.querySelector('.site-spot.on');
   if (keep && !centre) { pan.scrollLeft = keep[0]; pan.scrollTop = keep[1];

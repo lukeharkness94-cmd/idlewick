@@ -133,25 +133,21 @@ const { chromium } = require('playwright');
     assert.ok(wl.length === 4 && wl.every(l => l.wh[0] === 720 && l.wh[1] === 300 && l.per === 1), 'the marks, life, sky and progress layers show one art pixel per design px ' + JSON.stringify(wl));
     await p.evaluate(() => DQ.stopAct(true));
 
-    /* (4) the Village: a whole-number scale, cropped and panned */
+    /* (4) the Village on desktop fits the screen, nothing to pan (owner, 6 Dec 2026; this replaced the 5 Dec
+       whole-scale crop-and-pan): the whole 640 x 360 town shows inside the pan, drawn at least at screen detail */
     await p.evaluate(() => { DQ.stopAct(true); DQ.go('projects'); DQ.ui.render(true); });
     await p.waitForFunction(() => { const s = document.querySelector('.village-scene'); return s && s.dataset.scale; });
+    await p.waitForTimeout(400);
     const vil = await p.evaluate(() => { const A = DQ.pixelArt, sc = document.querySelector('.village-scene'), pan = sc.parentElement, img = sc.querySelector(':scope > img.scene'), [W, H] = A.natOf(img);
-      const spots = [...sc.querySelectorAll('.site-spot')].map(b => ({ l: b.offsetLeft, t: b.offsetTop, r: b.offsetLeft + b.offsetWidth, b: b.offsetTop + b.offsetHeight }));
-      const before = pan.scrollLeft; pan.scrollLeft = 9999; const maxL = pan.scrollLeft; pan.scrollLeft = before;
-      return { k: +sc.dataset.scale, W, H, w: img.offsetWidth, h: img.offsetHeight, pw: pan.clientWidth, ph: pan.clientHeight, sw: pan.scrollWidth, sh: pan.scrollHeight, maxL, spots, nat: img.naturalWidth }; });
-    assert.ok(Number.isInteger(vil.k) && vil.k >= 1, 'a whole-number scale ' + vil.k);
+      const z = (pan.getBoundingClientRect().width / pan.offsetWidth) || 1, pr = pan.getBoundingClientRect(), ir = img.getBoundingClientRect();
+      return { k: +sc.dataset.scale, W, H, w: img.offsetWidth, h: img.offsetHeight, pw: pan.clientWidth, ph: pan.clientHeight, over: getComputedStyle(pan).overflow, inside: ir.left >= pr.left - 1 && ir.right <= pr.right + 1 && ir.top >= pr.top - 1 && ir.bottom <= pr.bottom + 1 && ir.bottom <= innerHeight, detail: img.naturalWidth / (ir.width * devicePixelRatio), nat: img.naturalWidth }; });
+    assert.ok(Number.isInteger(vil.k) && vil.k >= 1, 'drawn at a whole-number detail ' + vil.k);
     assert.deepEqual([vil.W, vil.H], [640, 360], 'the town keeps its 640 x 360 logical size');
-    assert.deepEqual([vil.w, vil.h], [vil.W * vil.k, vil.H * vil.k], 'shown at exactly k times');
-    assert.ok(vil.w >= vil.pw, 'the scene fills the pan\'s width (cropped, never shrunk)');
-    assert.ok(vil.sw >= vil.w && vil.sh >= vil.h, 'the whole scene can be scrolled to');
-    assert.ok(vil.spots.length > 0 && vil.spots.every(s => s.l >= 0 && s.t >= -48 && s.r <= vil.sw && s.b <= vil.sh), 'every building is inside the panned area');
-    /* dragging pans the town */
+    assert.ok(Math.abs(vil.w / vil.h - 16 / 9) < .02, 'shown at its own proportions ' + vil.w + 'x' + vil.h);
+    assert.ok(vil.inside, 'the whole town is inside the pan and the window');
+    assert.equal(vil.over, 'hidden', 'nothing to scroll');
+    assert.ok(vil.detail >= .98, 'drawn at least at the detail the screen shows: ' + vil.detail.toFixed(2));
     const box = await p.locator('.village-pan').boundingBox();
-    const s0 = await p.evaluate(() => document.querySelector('.village-pan').scrollLeft);
-    const free = await p.evaluate(() => { const pan = document.querySelector('.village-pan'), r = pan.getBoundingClientRect(); for (let y = r.top + 20; y < r.bottom - 20; y += 17) for (let x = r.left + r.width / 2 - 200; x < r.left + r.width / 2 + 200; x += 13) { const el = document.elementFromPoint(x, y); if (el && !el.closest('button,a,[data-do]')) return [x, y]; } return null; });
-    if (vil.maxL > 0 && free) { await p.mouse.move(free[0], free[1]); await p.mouse.down(); await p.mouse.move(free[0] - 60, free[1], { steps: 6 }); await p.mouse.up();
-      const s1 = await p.evaluate(() => document.querySelector('.village-pan').scrollLeft); assert.ok(s1 !== s0, 'a drag pans the town ' + s0 + ' -> ' + s1); }
     assert.ok(box && box.width > 0);
 
     /* (5) the builder batch (5 Dec 2026): every builder creature, hunting animal, mythical beast, companion drawing and
