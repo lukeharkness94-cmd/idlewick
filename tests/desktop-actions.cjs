@@ -112,9 +112,10 @@ const { chromium } = require('playwright');
 
     await page.evaluate(() => DQ.ui.DO.openproject('well'));
     const project = page.locator('.project-card');
-    assert.match(await project.locator('.project-next-material').innerText(), /Still need \d+ logs/);
+    /* Keep it short (6 Dec 2026): the card's needs rows carry the count and the route; no separate "Still need" line */
+    assert.match(await project.locator('.proj-line').first().innerText(), /0 \/ \d+[\s\S]*Logs/);
     await position(project.locator('.project-actions .primary'));
-    await project.locator('.project-next-material [data-do="route"]').click();
+    await project.locator('.proj-line').first().locator('[data-do="route"]').first().click();
     assert.deepEqual(await page.evaluate(() => [DQ.ui.view, DQ.ui.taskChoice.woodcutting, DQ.act]), ['woodcutting', 'normal', null]);
     await page.locator('[data-do="routeback"]').click();
     assert.match(await page.locator('.project-card h2').innerText(), /well/i);
