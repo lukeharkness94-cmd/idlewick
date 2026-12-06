@@ -73,7 +73,11 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.ok(Math.abs(r8.one.xp - r8.many.xp) <= Math.max(5 * r8.flip, r8.one.xp * .10), JSON.stringify(r8)); assert.equal(r8.one.traps, 39); assert.equal(r8.many.traps, 39); assert.equal(400 - r8.one.bait, r8.one.tries, 'one bait per try');
     /* 9. save and reload: the captured beast, the capture record and a running capture all come back; a companion caught
        from an ordinary animal before 28 Nov 2026 is let go with a note (owner: "Get rid") */
-    await p.evaluate(() => { const S = DQ.S; S.inv.wooden_trap = 3; S.inv.seed_cake = 3; S.pets.owned.wild_chicken = { bondXp: 0, trainingUntil: 0 }; S.pets.active = 'wild_chicken'; DQ.startAct('capture', 'thimblefox'); DQ.save(); });
+    /* section 8 runs twenty minutes of simulation in one go, which blocks the page; on a loaded machine that took over
+       30 s (6 Dec 2026) and the paused game loop had not ticked since, so the reload saved its stale last tick and Continue
+       credited the block as time away, spending the three baits before the check. One tick first (paused: it only
+       brings the loop's clock up to date). */
+    await p.evaluate(() => { DQ.tick(); const S = DQ.S; S.inv.wooden_trap = 3; S.inv.seed_cake = 3; S.pets.owned.wild_chicken = { bondXp: 0, trainingUntil: 0 }; S.pets.active = 'wild_chicken'; DQ.startAct('capture', 'thimblefox'); DQ.save(); });
     await p.reload(); await p.locator('#t-cont').click(); await p.waitForFunction(() => window.DQ && DQ.started && document.querySelector('#title').hidden && DQ.act, null, { timeout: 60000 });
     const r9 = await p.evaluate(() => ({ owned: !!DQ.S.pets.owned.wild_thimblefox, kept: DQ.S.pets.capture && DQ.S.pets.capture.kept, act: DQ.act && DQ.act.kind + ':' + DQ.act.id, chicken: !!DQ.S.pets.owned.wild_chicken, active: DQ.S.pets.active, note: (DQ.S.log || []).some(l => /let go/.test(l.m)) }));
     assert.deepEqual(r9, { owned: true, kept: 1, act: 'capture:thimblefox', chicken: false, active: null, note: true });
@@ -91,8 +95,10 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       return { rates, pool: pool0.length, none, fc, fromSkill: fromSkill >= 1, fromKill: fromKill >= 1, onlyPool: DQ.eggs().filter(e => !ids0.has(e.id)).every(e => !D.BEAST_SPECIES[e.id] || pool0.includes(e.id)) }; });
     assert.deepEqual(r11.rates, [1 / 2000, 1 / 500]); assert.ok(r11.pool >= 1, 'a beast is in the pool'); assert.equal(r11.none, 0); assert.equal(r11.fc, false); assert.equal(r11.fromSkill, true, r11.dbg); assert.equal(r11.fromKill, true, r11.dbg); assert.equal(r11.onlyPool, true);
     /* 12. the Collection shows those odds */
-    const r12 = await p.evaluate(() => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); return document.querySelector('#view .col-list').innerText; });
-    assert.match(r12, /Lucky find/); assert.match(r12, /[\d.]+% chance\s*[\d.]+% chance|From Hero/); /* two odds, a tool and a sword (text fit, 29 Nov 2026), as percentages (5 Dec 2026: never "1 in N") */
+    const r12 = await p.evaluate(() => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); const list = document.querySelector('#view .col-list'); return { text: list.innerText, odds: [...list.querySelectorAll('.col-odds')].map(e => e.dataset.tip || '') }; });
+    /* two odds, a tool and a sword (text fit, 29 Nov 2026), as percentages (5 Dec 2026: never "1 in N"); Keep it short
+       (6 Dec 2026): the row reads "Any task" and both odds sit in its tooltip */
+    assert.match(r12.text, /Lucky find/); assert.ok(r12.odds.some(t => /[\d.]+% chance each skilling action, [\d.]+% chance each victory or catch/.test(t)), JSON.stringify(r12.odds));
     /* 13. the Capture tab: tier tabs, six cards, live kit counts, the step strip while running, unmet beasts unnamed */
     const r13 = await p.evaluate(() => new Promise(res => { const S = DQ.S; S.inv.wooden_trap = 3; S.inv.seed_cake = 3; DQ.ui.beastMode = 'capture'; DQ.ui.captureTier = 0; DQ.ui.taskChoice.beastmastery = 'thimblefox'; DQ.go('beastmastery'); DQ.stopAct(true); DQ.startAct('capture', 'thimblefox'); DQ.ui.render(false); DQ.emit('ui');
       const v = document.querySelector('#view'), out = { tabs: v.querySelectorAll('.ranch-tabs button').length, tiers: v.querySelectorAll('.hunt-tiers button').length, cards: v.querySelectorAll('.illustrated-card').length, count: v.querySelector('[data-b="count:wooden_trap"]')?.textContent, strip: !!v.querySelector('.hunt-track'), unknown: [...v.querySelectorAll('.illustrated-card.locked b')].every(b => b.textContent === '???') };
