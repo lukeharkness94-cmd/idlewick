@@ -254,7 +254,7 @@ UI.decorPanel = room => { const slot = Math.max(0, Math.min(NSLOT - 1, UI.tab.de
 UI.houseRoomBody = (room, built, fittings) => { if (!ART) return fittings; const view = UI.tab.houseView === 'decor' ? 'decor' : 'fittings';
   const tabs = `<div class="tabs house-tabs">${[['fittings', 'Fittings'], ['decor', 'Decor']].map(([k, n]) => `<button class="tab ${view === k ? 'on' : ''}" data-do="tab" data-a="houseView" data-b="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>`;
   if (!built) return `${tabs}${view === 'decor' ? `<p class="dim sm decor-note">Build the room first. Then it has six spots for decor.</p>` : `<p class="dim sm decor-note">Fittings give permanent bonuses.</p>${fittings}`}`;
-  return `${UI.decorScene(room)}${tabs}${view === 'decor' ? UI.decorPanel(room) : `<p class="dim sm decor-note">Fittings give permanent bonuses. Each has three ranks.</p>${fittings}`}`; };
+  return `${UI.decorScene(room)}${tabs}${view === 'decor' ? UI.decorPanel(room) : `<p class="dim sm decor-note">Fittings give permanent bonuses.</p>${fittings}`}`; };
 const redraw = focusSel => { const g = document.querySelector('#view .decor-grid'), top = g ? g.scrollTop : 0; UI.render(false);
   const g2 = document.querySelector('#view .decor-grid'); if (g2) g2.scrollTop = top; const el = focusSel && document.querySelector(focusSel); if (el && el.focus) el.focus({ preventScroll: true }); };
 UI.DO = UI.DO || {};

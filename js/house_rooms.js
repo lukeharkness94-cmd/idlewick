@@ -39,7 +39,7 @@ if (house0) UI.V.house = () => house0().replace(/(<button class="hroom[^"]*" dat
 DQ.bedPlan = () => {
   const H = S().house || {}, room = D.ROOMS.find(r => r.id === 'quarters'), cot = room && room.furn.find(f => f.id === 'cot'), tier = (H.furn && H.furn.cot) || 0;
   const slots = DQ.workerSlots(), used = S().workers.length;
-  if (!H.owned) return { slots, used, title: 'Buy your cottage', text: 'Worker beds go in your house. Buy the cottage first.', action: 'house' };
+  if (!H.owned) return { slots, used, title: 'Buy your cottage', text: '', action: 'house' };
   if (!(H.rooms && H.rooms.quarters)) return { slots, used, title: `Build the Servants’ quarters · ${fmt(room.price)} coins`, text: 'A room in your house for the people who work for you. Then add bunk beds.', action: 'quarters', ready: DQ.buildReason ? !DQ.buildReason(DQ.buildCost('room', 'quarters')) : S().coins >= room.price };
   if (tier < 3) { const cost = cot.costs[tier], adds = cot.fx.workers[tier] - (tier ? cot.fx.workers[tier - 1] : 0);
     return { slots, used, title: `${tier ? 'Upgrade' : 'Place'} the bunk beds · +${adds} bed${adds > 1 ? 's' : ''}`, text: Object.entries(cost).map(([k, n]) => k === 'coins' ? `${fmt(n)} coins` : `${n} ${D.ITEMS[k].name.toLowerCase()}`).join(' · '), action: 'quarters', ready: DQ.canAfford(cost) }; }
@@ -50,8 +50,8 @@ const hire0 = UI.V.hirelings;
 if (hire0) UI.V.hirelings = () => {
   const h = hire0(); if (DQ.advLvl() < D.HIRE.adv) return h;
   const p = DQ.bedPlan(), beds = Array.from({ length: Math.max(p.slots, 1) }, (_, i) => `<i class="bed ${i < p.used ? 'full' : ''}" title="${i < p.used ? 'A worker sleeps here' : 'Empty bed'}"></i>`).join('');
-  const panel = `<section class="panel worker-beds"><div class="wb-now"><span class="k">Worker beds</span><h2>${p.used} of ${p.slots} bed${p.slots === 1 ? '' : 's'} filled</h2><div class="wb-beds" aria-hidden="true">${beds}</div><small class="dim">Items go to your bank · wages paid per minute</small></div>
-    <div class="wb-next">${DQ.roomArt('quarters', 72)}<div><span class="k">${p.action ? 'More beds' : 'Beds'}</span><b>${esc(p.title)}</b><small>${esc(p.text)}</small></div>${p.action ? `<button class="btn ${p.ready ? 'primary' : ''}" data-do="bedsgo" data-a="${p.action}">${p.action === 'house' ? 'Go to House' : 'Open Servants’ quarters'}</button>` : ''}</div></section>`;
+  const panel = `<section class="panel worker-beds"><div class="wb-now"><span class="k">Worker beds</span><h2 data-tip="text:Items go to your bank · wages paid per minute">${p.used} of ${p.slots} bed${p.slots === 1 ? '' : 's'} filled</h2><div class="wb-beds" aria-hidden="true">${beds}</div></div>
+    <div class="wb-next">${DQ.roomArt('quarters', 72)}<div><span class="k">${p.action ? 'More beds' : 'Beds'}</span><b>${esc(p.title)}</b>${p.text ? `<small>${esc(p.text)}</small>` : ''}</div>${p.action ? `<button class="btn ${p.ready ? 'primary' : ''}" data-do="bedsgo" data-a="${p.action}">${p.action === 'house' ? 'Go to House' : 'Open Servants’ quarters'}</button>` : ''}</div></section>`;
   return h.replace(/<section class="panel shophead"><div><span class="k">Workers<\/span>[\s\S]*?<\/section>/, panel);
 };
 /* the hire refusal says where beds come from and offers the way there */

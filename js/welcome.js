@@ -10,8 +10,9 @@
     const levels = Object.entries(activity.levels).filter(([, level]) => level.to > level.from)
       .map(([id, level]) => `${esc(D.SK[id].name)} ${level.from} → ${level.to}`);
     const items = Object.entries(activity.items).map(([id, n]) => `${fmt(n)} × ${esc(D.ITEMS[id].name)}`);
-    const rate = activity.worked ? `<p>${fmt(total(activity.xp) * 3600000 / activity.worked)} XP per hour</p>` : '';
-    return `<article class="wb-activity"><h3>${esc(activity.label)}</h3>${rate}${list(xp, 'Experience earned')}${list(levels, 'Levels gained')}${list(items, 'Items found')}</article>`;
+    /* kept short (owner, 6 Dec 2026): the hourly rate goes in the heading's tooltip, and a lone task's XP is the total above */
+    const rate = activity.worked ? ` data-tip="text:${fmt(total(activity.xp) * 3600000 / activity.worked)} XP per hour"` : '';
+    return `<article class="wb-activity"><h3${rate}>${esc(activity.label)}</h3>${activity.only ? '' : list(xp, 'Experience earned')}${list(levels, 'Levels gained')}${list(items, 'Items found')}</article>`;
   }
 
   function outsideActivities(sum, activities) {
@@ -45,6 +46,7 @@
     const activities = Object.values(sum.activities || {}).filter(a => total(a.xp) || total(a.items));
     const other = outsideActivities(sum, activities);
     if (total(other.xp) || total(other.items)) activities.push(other);
+    if (activities.length === 1) activities[0] = { ...activities[0], only: true };
     const running = Q.act ? `${esc(Q.actLabel())} · still going` : sum.label ? 'Your previous task has ended.' : 'Nothing was running.';
     const updates = (sum.stops || []).map(stop => `<p class="wb-status ${stop.done ? '' : 'warn'}">${stop.done ? 'Finished' : 'Stopped'} after ${Q.fmtTime(stop.after)} · ${esc(stop.label)} · ${esc(stop.reason)}</p>`);
     const purchases = (sum.restocked || []).map(entry => `<p class="wb-status">Restocked ${esc(entry.items)} for ${fmt(entry.cost)} coins.</p>`);
@@ -54,7 +56,7 @@
     const next = quest ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)} · <b>${quest.have} / ${quest.need}</b></p></section>` : '';
     return `<div class="wb wb-digest">
       <div class="wb-banner"><div class="wb-hello"><div class="wb-time">${Q.fmtTime(gap)} <small>away</small></div>
-      <p>${Q.fmtTime(effective)} of work credited. ${Q.offlinePolicy()}</p></div><span class="wb-status">${running}</span></div>
+      ${Math.abs(effective - gap) >= 60000 ? `<p data-tip="text:${esc(Q.offlinePolicy())}">${Q.fmtTime(effective)} of work credited</p>` : ''}</div><span class="wb-status">${running}</span></div>
       ${diary(sum, activities)}
       <div class="wb-totals"><b>${fmt(total(sum.xp || {}))} XP</b><b>${fmt(sum.coins || 0)} coins${sum.achCoins ? ` <small class="wb-ach-coins">· ${fmt(sum.achCoins)} from achievements</small>` : ''}</b></div>
       ${updates.join('')}${purchases.join('')}${recovery}${next}

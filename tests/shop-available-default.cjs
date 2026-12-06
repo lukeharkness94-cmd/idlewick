@@ -19,7 +19,7 @@ const path = require('node:path');
       const fam = await p.evaluate(() => DQ.data.TOOLS[0][0]);
       await open(fam);
       const s1 = await state();
-      assert.equal(s1.on, 'true', `${w}: ON for a fresh hero`); assert.ok(s1.cards < 10, 'only tiers you can make now'); assert.equal(s1.cards, s1.ready, 'exactly the affordable tiers (26 Nov: coins, materials and level)'); assert.match(s1.line, /^\d+ tiers? you can't make yet hidden · turn off Available only to see them$/);
+      assert.equal(s1.on, 'true', `${w}: ON for a fresh hero`); assert.ok(s1.cards < 10, 'only tiers you can make now'); assert.equal(s1.cards, s1.ready, 'exactly the affordable tiers (26 Nov: coins, materials and level)'); assert.match(s1.line, /^\d+ tiers? hidden$/); /* Keep it short (6 Dec 2026): the switch beside it says how to see them; the rest is its tooltip */
       if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, `shop-available-${w}.png`) });
       await p.locator('.shop-tools .filter-toggle').click();
       const s2 = await state(); assert.equal(s2.on, 'false'); assert.equal(s2.cards, 10, `${w}: OFF shows all ten tiers`); assert.equal(s2.line, '');

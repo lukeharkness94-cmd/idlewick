@@ -79,7 +79,7 @@ const assert = require('node:assert/strict');
     assert.equal(r.opened, true); assert.equal(r.coins, 5000); assert.ok(r.mats, 'materials taken exactly'); assert.ok(r.unlocked); assert.equal(r.nextFresh, '{"visited":false,"boss":false}');
     assert.ok(r.bossNot, 'the boss is not beaten'); assert.ok(r.bossQuests, 'boss quests stay undone'); assert.equal(r.bossGoal, 'grubnash'); assert.ok(r.keep, 'no trophy');
     assert.match(r.again, /already open/); assert.equal(r.againTry, false); assert.equal(r.coinsAfter, 5000); assert.ok(r.gateGone); assert.ok(r.travelBtn); assert.ok(r.travelled); assert.ok(r.bossCard);
-    assert.match(r.chip, /Road onward · 0 of \d+ restored/);
+    assert.match(r.chip, /Road onward/); assert.doesNotMatch(r.chip, /restored/); /* Keep it short (6 Dec 2026): the count lives once, in the restored chip beside it */
     assert.equal(r.newHeroFlag, false); assert.ok(r.guarded.ok); assert.equal(r.guarded.hp, 1); assert.equal(r.guarded.rest, 0); assert.equal(r.guarded.deaths, 0); assert.match(r.guarded.stop, /one health\. Some armour would help/); assert.ok(r.told);
     assert.ok(r.forecast && r.forecast.wins === 0 && r.forecast.deaths === r.forecast.trials, 'a forecast still loses: ' + JSON.stringify(r.forecast)); assert.equal(r.flagAfterForecast, false);
     assert.ok(r.helm && r.equipped && r.flagOn && r.flagStays, 'armour worn once is remembered');

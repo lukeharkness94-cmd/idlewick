@@ -67,7 +67,6 @@ UI.DO.grandopen = town => { if (Q.grandOpening(town)) { UI.mapSel = Q.gateState(
 UI.DO.gateview = town => { const n = nextOf(town); if (!n) return; UI.mapSel = n.id; Q.go('map'); };
 /* the map: the locked town's panel shows both routes; its words no longer say the boss is the only way */
 if (UI.V && UI.V.map) { const v0 = UI.V.map; UI.V.map = (...a) => { let h = v0(...a); if (typeof h !== 'string') return h;
-  h = h.replace('Each new road opens when you defeat the boss of the town before it.', 'Each new road opens when you beat the boss of the town before it, or finish restoring that town.');
   h = h.replace(/Locked · defeat ([^<]*)<\/small>/g, 'Beat $1 or restore</small>');
   const sel = UI.mapSel || S().town, t = D.TOWN[sel], prev = t && D.TOWNS[t.idx - 1];
   if (t && prev && !Q.townUnlocked(sel) && Q.townUnlocked(prev.id)) { const at = h.indexOf('<p>Defeat <b>'), end = at < 0 ? -1 : h.indexOf('</div></section></div>', at);
@@ -77,7 +76,7 @@ if (UI.V && UI.V.map) { const v0 = UI.V.map; UI.V.map = (...a) => { let h = v0(.
 /* the Village header: one chip for the road onward, which opens the gate on the map */
 if (UI.render) { const render0 = UI.render; UI.render = (...a) => { const r = render0(...a);
   if (UI.view === 'projects') { const wrap = document.querySelector('#view .village-map>.phead'), g = Q.gateState(S().town);
-    if (wrap && g && !g.open && !wrap.querySelector('.gate-chip')) wrap.insertAdjacentHTML('beforeend', `<button class="btn sm gate-chip ${g.ready ? 'primary' : ''}" data-do="gateview" data-a="${g.town}" data-tip="text:The road to ${esc(D.TOWN[g.next].name)} opens when you beat ${esc(bossName(g.town))}, or when ${esc(D.TOWN[g.town].name)} is fully restored and holds its grand opening.">${ico('map')}${g.restored ? (g.damaged ? 'Grand opening · repair first' : 'Grand opening') : `Road onward · ${g.done} of ${g.sites} restored`}</button>`); }
+    if (wrap && g && !g.open && !wrap.querySelector('.gate-chip')) wrap.insertAdjacentHTML('beforeend', `<button class="btn sm gate-chip ${g.ready ? 'primary' : ''}" data-do="gateview" data-a="${g.town}" data-tip="text:The road to ${esc(D.TOWN[g.next].name)} opens when you beat ${esc(bossName(g.town))}, or when ${esc(D.TOWN[g.town].name)} is fully restored and holds its grand opening.">${ico('map')}${g.restored ? (g.damaged ? 'Grand opening · repair first' : 'Grand opening') : 'Road onward'}</button>`); }
   return r; }; }
 
 /* ---------- first-armour protection ---------- */

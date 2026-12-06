@@ -184,7 +184,7 @@ UI.DO.qtitle = id => { const t = 'quest:' + id, before = S().title; DQ.setTitle(
 /* ---------- the quest's card: the host button and the title to wear ---------- */
 if (UI.V && UI.V.quests) { const v0 = UI.V.quests; UI.V.quests = () => { settle(); let h = v0(); if (typeof h !== 'string') return h;
   /* the Questmaster's title is offered beside the journal's heading once earned */
-  if (DQ.questmaster()) h = h.replace(/(completed<\/small>)(<\/div><nav class="tabs" aria-label="Quest status">)/, (m, a, b) => a + UI.questmasterChip() + b);
+  if (DQ.questmaster()) h = h.replace(/(<h2>Your stories<\/h2>)(<\/div><nav class="tabs" aria-label="Quest status">)/, (m, a, b) => a + UI.questmasterChip() + b);
   if (UI.questRevealId) return h;
   const id = UI.tab && UI.tab.questSelected, q = id && D.QM[id], z = q && rec(id); if (!q) return h; let box = '';
   if (q.host && z && z.s === 'active' && !z.p[q.obj.findIndex(o => o.ev === 'host')]) { const why = DQ.hostWhy(id), who = q.obj.find(o => o.ev === 'host').key;
