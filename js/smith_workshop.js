@@ -104,6 +104,6 @@ UI.V.tools = () => {
   const smith = [a ? row(UI.activityIcon('smithing'), Q.smithGearName('anvil', a), `+${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster Smithing`, 'smithing') : row(UI.activityIcon('smithing'), 'No anvil upgrade', 'Base speed', 'smithing'),
     h ? row(UI.activityIcon('smithing'), Q.smithGearName('hammer', h), `+${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two`, 'smithing') : row(UI.activityIcon('smithing'), 'No hammer upgrade', 'One piece a make', 'smithing')];
   const others = Object.entries(ranks).filter(([sk, r]) => r > 0 && D.SK[sk] && D.SKILL_COMMISSIONS && D.SKILL_COMMISSIONS[sk] && sk !== 'smithing').map(([sk, r]) => row(UI.activityIcon(sk), `${D.SKILL_COMMISSIONS[sk].name} ${r}`, `+${r * 3}% ${D.SK[sk].name} XP`, sk));
-  return v0() + `<section class="panel toolsp workshop-tools"><h3>Workshop</h3><p class="hint">Upgrades for making things. Bought in the shop under each skill.</p><div class="toolrows">${smith.join('')}${others.join('')}</div></section>`;
+  return v0() + `<section class="panel toolsp workshop-tools"><h3 data-tip="text:Upgrades for making things, bought in the shop under each skill">Workshop</h3><div class="toolrows">${smith.join('')}${others.join('')}</div></section>`;
 };
 })();

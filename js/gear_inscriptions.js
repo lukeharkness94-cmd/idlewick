@@ -115,7 +115,7 @@
     const ready = Q.have('rune')>=5 && Q.have('gem_sapphire')>=1;
     const tabs = ids.map(i => '<button class="btn sm '+(i===id?'on':'')+'" data-do="inscriptionitem" data-a="'+i+'">'+Q.itemIco(D.ITEMS[i])+Q.esc(D.ITEMS[i].name)+'</button>').join('');
     const choices = Object.entries(effects).map(([key,e]) => '<div><b>'+e.name+'</b><p>'+e.text+'</p><button class="btn sm" data-do="inscribepiece" data-a="'+id+'" data-b="'+key+'" '+(ready?'':'disabled')+'>Inscribe '+e.name+'</button></div>').join('');
-    const panel = '<section class="panel inscription-panel"><h3>Inscribe a worn piece</h3><nav class="btnrow wrap">'+tabs+'</nav>'+(current?'<p>'+name+' · '+current+'. This piece already bears an inscription.</p>':'<p>Choose one permanent effect for this '+name+'.</p>'+U.needTiles({rune:5,gem_sapphire:1})+'<div class="btnrow wrap">'+choices+'</div>')+'</section>';
+    const panel = '<section class="panel inscription-panel"><h3>Inscribe a worn piece</h3><nav class="btnrow wrap">'+tabs+'</nav>'+(current?'<p>'+name+' · '+current+'. This piece already bears an inscription.</p>':U.needTiles({rune:5,gem_sapphire:1})+'<div class="btnrow wrap">'+choices+'</div>')+'</section>';
     const start = html.indexOf('<section',html.indexOf('Enchant equipped gear')+1);
     return start<0 ? html+panel : html.slice(0,start)+panel+html.slice(start);
   };

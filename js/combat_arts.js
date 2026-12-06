@@ -75,15 +75,15 @@ Q.artsBook = style => {
     cards = D.SPELLS.map(sp => { const ok = Q.lvl('magic') >= sp.lvl, el = D.DTYPES[D.SPELL_EL[sp.id]];
       return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${sp === cur ? 'selected' : ''}" data-do="${ok ? 'artspell' : ''}" data-a="${sp.id}" ${ok ? '' : 'disabled'} aria-pressed="${sp === cur}"><span class="art-dot ${ok ? '' : 'plain'}" style="--c:${ok ? el.col : 'var(--brass)'}"></span><b>${ok ? esc(sp.name) : '???'}</b><small>${ok ? `${esc(el.name)} · max ${sp.max} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''}` : `${ico('lock')}Lv ${sp.lvl}`}</small></button>`; }).join('');
     const el = D.DTYPES[D.SPELL_EL[cur.id]];
-    focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)} · base max hit ${cur.max} · ${cur.runes} rune${cur.runes > 1 ? 's' : ''} a cast</p><p class="dim">Kept ready with any weapon, it casts by itself in a fight for its runes.</p>`;
+    focus = `<h2>${esc(cur.name)}</h2><p>${esc(el.name)} · base max hit ${cur.max} · ${cur.runes} rune${cur.runes > 1 ? 's' : ''} a cast</p>`;
   } else {
     const cur = Q.artFor(tab);
     cards = D.ARTS[tab].map(a => { const ok = open(a), el = a.dtype && D.DTYPES[a.dtype];
       return `<button type="button" class="illustrated-card art-card ${ok ? '' : 'locked'} ${a === cur ? 'selected' : ''}" data-do="${ok ? 'artpick' : ''}" data-a="${tab}" data-b="${a.id}" ${ok ? '' : 'disabled'} aria-pressed="${a === cur}">${ok && el ? `<span class="art-dot" style="--c:${el.col}"></span>` : `<span class="art-dot plain"></span>`}<b>${ok ? esc(a.name) : '???'}</b><small>${ok ? esc(a.text) : `${ico('lock')}Lv ${a.lvl}`}</small></button>`; }).join('');
-    focus = `<h2>${esc(cur.name)}</h2><p>${esc(cur.text)}</p><p class="dim">Used whenever you fight with ${tab === 'melee' ? 'a melee weapon' : 'a bow'}${st === tab ? '' : `. You are holding ${st === 'magic' ? 'a staff' : st === 'ranged' ? 'a bow' : 'a melee weapon'} now`}.</p>`;
+    focus = `<h2>${esc(cur.name)}</h2><p>${esc(cur.text)}</p>${st === tab ? '' : `<p class="dim">Used with ${tab === 'melee' ? 'a melee weapon' : 'a bow'}. You are holding ${st === 'magic' ? 'a staff' : st === 'ranged' ? 'a bow' : 'a melee weapon'} now.</p>`}`;
   }
   const next = (tab === 'magic' ? D.SPELLS : D.ARTS[tab]).find(x => Q.lvl(tab) < x.lvl);
-  return `<div class="arts-page"><section class="panel arts-focus">${focus.includes('</h2>') ? focus.replace('</h2>', '</h2><span class="k">In use</span>') : '<span class="k">In use</span>' + focus}${next ? `<p class="arts-next">Next · Lv ${next.lvl}</p>` : ''}</section>
+  return `<div class="arts-page"><section class="panel arts-focus">${focus.includes('</h2>') ? focus.replace('</h2>', '</h2><span class="k">In use</span>') : '<span class="k">In use</span>' + focus}</section>
   <section class="panel arts-book"><div class="illustrated-choices arts-grid">${cards}</div></section></div>`;
 };
 /* the old Combat arts tab now opens the book of the style you fight with */

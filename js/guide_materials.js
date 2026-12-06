@@ -64,8 +64,8 @@ UI.V.bestiary = () => { if (UI.beastTab === 'pets') return page0();
      "Near next entry" line where they stand instead of jumping to the front */
   const [a, b] = fill(topic);
   return `<div class="guide-book"><nav class="panel guide-index" aria-label="Field guide topics"><span class="k">Field guide</span>${index}<button class="btn sm gi-eggs" data-do="go" data-a="collection">Beast eggs</button></nav>
-    <section class="panel guide-album"><div class="phead"><div><span class="k">${esc(topic.group)}</span><h2>${esc(topic.name)}</h2></div><small class="mono">${a} of ${b} entries</small></div>
-      <p class="guide-index-hint">${items.length} ${topic.group === 'Creatures' ? 'creatures' : 'entries'} · Select one to view its research</p><div class="guide-entry-list">${items.map(e => tile(e, e === sel, near.includes(e))).join('')}</div></section>
+    <section class="panel guide-album"><div class="phead"><div><span class="k">${esc(topic.group)}</span><h2>${esc(topic.name)}</h2></div></div>
+      <div class="guide-entry-list">${items.map(e => tile(e, e === sel, near.includes(e))).join('')}</div></section>
     ${sel ? pageOf(sel) : ''}</div>`; };
 UI.DO.guidetopic = a => { UI.guideTopic = a; UI.beastTab = null; UI.render(false); };
 UI.DO.guidepick = a => { UI.guideSel[UI.guideTopic] = a; UI.render(false); };

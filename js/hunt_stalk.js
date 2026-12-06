@@ -199,10 +199,10 @@ const lureRow = id => { const m = animal(id), lay = Q.huntLure(id), sel = H().lu
     return `<button type="button" class="btn sm hunt-lure ${l === lay ? 'on' : ''} ${n ? 'ok' : 'miss'} lk-${k === true ? 'yes' : k === false ? 'no' : 'unk'}" data-do="huntlure" data-a="${id}|${l}" aria-pressed="${l === sel}" data-tip="text:${esc(it.name)} · ${n} held · ${say}${l === sel ? ' · chosen (press again to let the game choose)' : ''}" aria-label="${esc(it.name)}: ${n} held, ${say}">${Q.itemIco(it)}<span class="hl-name">${esc(it.name)}</span><b class="mono" data-b="count:${l}">${n}</b><i aria-hidden="true">${mark}</i></button>`; };
   const make = !lay ? `<button type="button" class="btn sm" data-do="huntkit" data-a="${(sel && D.ITEMS[sel] ? sel : shown[0]) || 'grain_mash'}">${UI.activityIcon ? UI.activityIcon('cooking') : ''}Cook lures</button>` : '';
   const known = lay && Q.lureKnown(id, lay);
-  const outcome = !lay ? 'No lure held' : known === undefined
+  const outcome = !lay ? '' : known === undefined
     ? `Try it · ${Math.round(o.other * 100)}–${Math.round(o.liked * 100)}% catch chance`
     : `${Math.round(Q.huntCatch(id, lay) * 100)}% catch chance`;
-  return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">${outcome}. ${lay ? 'One lure per hunt. ' + (sel ? 'Stops when this lure runs out.' : '') : ''}${hidden ? ` ${hidden} more to find in Cooking.` : ''}</small></div>`; };
+  return `<div class="hunt-lures"><span class="k">Lure</span><div class="hunt-lure-row">${shown.map(btn).join('')}</div>${make}<small class="dim">${[outcome, lay && sel ? 'Stops when this lure runs out' : '', hidden ? `${hidden} more to find in Cooking` : ''].filter(Boolean).join('. ')}</small></div>`; };
 const oddsLine = id => { const lay = Q.huntLure(id), k = lay ? Q.lureKnown(id, lay) : false, o = Q.huntOdds(id);
   return k === undefined ? `${Math.round(o.other * 100)}% if it ignores the ${esc(D.ITEMS[lay].name.toLowerCase())}, ${Math.round(o.liked * 100)}% if it likes it: this hunt tells you which.` : `${Math.round(Q.huntCatch(id, lay) * 100)}% chance the strike lands; otherwise it slips away and you start tracking again.`; };
 const groundPage = () => {
@@ -215,9 +215,9 @@ const groundPage = () => {
     const state = !open ? 'Locked' : need ? (need === 'Needs a lure' ? 'No lure' : need.replace(/^Needs /, 'No ')) : k === undefined ? 'Try this lure' : fav && lay === fav ? `${pct}% · liked lure` : `${pct}% catch`;
     /* an animal you have not caught yet stays ??? (UI rules: unmet creatures are never named) */
     return { id, name: known ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: why, short: !open ? 'Lv ' + m.hl : '',
-      caption: `Hunting ${m.hl}${wanted ? ' · Quest' : ''}${fav && known ? ` · <span class="hunt-fav" data-tip="text:Likes ${esc(D.ITEMS[fav].name.toLowerCase())}">${Q.itemIco(D.ITEMS[fav])}</span>` : ''}`, stateText: state,
+      caption: `Lv ${m.hl}${wanted ? ' · Quest' : ''}${fav && known ? ` · <span class="hunt-fav" data-tip="text:Likes ${esc(D.ITEMS[fav].name.toLowerCase())}">${Q.itemIco(D.ITEMS[fav])}</span>` : ''}`, stateText: state,
       preparation: open ? lureRow(id) : '',
-      info: `<div class="hunt-steps">${D.HUNT_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div><p class="dim">${open ? oddsLine(id) : ''} ${Q.huntXpShown(id, true)} Hunting XP a catch, ${Q.huntXpShown(id, false)} if it gets away.</p>${known && Q.huntLureLine(id) ? `<p class="hunt-lure-known">${ico('paw')} ${esc(Q.huntLureLine(id))}</p>` : ''}${drops.length ? `<div class="hunt-drops"><span class="k">Drops</span>${drops.map(x => `<span class="cw-drop" data-tip="item:${x}">${Q.itemIco(D.ITEMS[x])}</span>`).join('')}</div>` : ''}` }; });
+      info: `<div class="hunt-steps">${D.HUNT_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div><p class="dim" data-tip="text:${open ? esc(oddsLine(id)) : ''}">${Q.huntXpShown(id, true)} XP a catch · ${Q.huntXpShown(id, false)} if it gets away</p>${known && Q.huntLureLine(id) ? `<p class="hunt-lure-known">${ico('paw')} ${esc(Q.huntLureLine(id))}</p>` : ''}${drops.length ? `<div class="hunt-drops"><span class="k">Drops</span>${drops.map(x => `<span class="cw-drop" data-tip="item:${x}">${Q.itemIco(D.ITEMS[x])}</span>`).join('')}</div>` : ''}` }; });
   if (!choices.length) return ttabs + UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} animals here.`);
   /* the catalogue's corner gives the tier's level band, not a town: the ground is the same from everywhere */
   return ttabs + UI.taskPanel('hunting', `Hunting ground · ${T.name}`, 'hunt', choices, 'Hunt').replace(`>${D.TOWN[S().town].name}</small>`, `>Hunting ${T.lo}–${T.hi}</small>`);

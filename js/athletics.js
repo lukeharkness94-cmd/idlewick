@@ -94,7 +94,7 @@ UI.V.athletics = () => {
     return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
       caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl}`, stateText: `${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
       /* a locked station says nothing about itself (AGENTS.md section 4): only its level */
-      info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${esc(C.stat)} <b class="mono" data-b="athlvl:${tab}"></b> · <span data-b="athgives:${tab}"></span></p><p class="activity-metrics"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p><p class="dim">Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}</p>` }; });
+      info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics" data-tip="text:Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p>` }; });
   if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;
   return `${nav}${strip(tab)}${UI.taskPanel('athletics', C.name, 'course', choices, 'Run')}`;
 };

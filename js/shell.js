@@ -287,7 +287,7 @@ UI.V.overview = () => {
 };
 const skillSummaryRows = skills => skills.map(skill => {
   const locked = !DQ.skillUnlocked(skill.id);
-  return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx ? `<small class="sk-next"${UI.unlockShort(nx) ? ` data-tip="text:${esc(UI.unlockShort(nx))}"` : ''}>Lv ${nx.lvl}${UI.unlockBrief(nx) ? ` · ${esc(UI.unlockBrief(nx))}` : ''}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
+  return `<button class="skrow ${locked ? 'locked' : ''}" data-do="go" data-a="${skill.page}" style="--c:${skill.col}">${locked ? ico('lock') : DQ.artImage('skill',skill.id,32,'skill-emblem',skill.name)}<span>${skill.name}</span>${locked ? `<small>${esc(DQ.unlockHow(skill.id))}</small>` : `<b class="mono" data-b="lvl:${skill.id}"></b><span class="bar"><i data-b="xpbar:${skill.id}"></i></span>${(nx => nx && UI.unlockBrief(nx) ? `<small class="sk-next"${UI.unlockShort(nx) ? ` data-tip="text:${esc(UI.unlockShort(nx))}"` : ''}>Lv ${nx.lvl} · ${esc(UI.unlockBrief(nx))}</small>` : '')(UI.nextUnlock && UI.nextUnlock(skill.id))}`}</button>`;
 }).join('');
 UI.V.skillsummary = () => {
   /* Defence and Health are attributes (shown on the Combat page), not skills with a row of their own */

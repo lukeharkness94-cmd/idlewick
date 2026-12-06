@@ -133,7 +133,7 @@ UI.detail = (id, from) => {
   const h = detail1(id, from), it = id && D.ITEMS[id]; if (!it || it.slot) return h;
   const u = DQ.itemUses(id), line = usesLine(id); if (!line) return h;
   const r = u.recipe, go = r ? `<button class="btn sm" data-do="userecipe" data-a="${r.id}">${ico('arrow')} ${esc(D.SK[r.skill].name)}: ${esc(DQ.recipeDiscovered(r)?r.name:'Discover recipe ingredients')}</button>` : '';
-  return h.replace(/<\/div>\s*$/, `<p class="item-uses">${esc(line)}</p>${go}</div>`);
+  return h.replace(/<\/div>\s*$/, `${go}</div>`);
 };
 UI.DO.userecipe = id => { const r = D.RECIPES[id]; if (!r) return; UI.returnTo = { page: UI.view, label: titleOf(UI.view) }; UI.focusTask ? UI.focusTask(D.SK[r.skill].page, r.id, r.tab, r.skill) : go(D.SK[r.skill].page); };
 /* ---------- One shared answer to "what is this, what is it for, how do I get it" (Nov 2026) ----------

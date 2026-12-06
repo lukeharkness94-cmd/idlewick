@@ -844,7 +844,7 @@ const condWord = c => D.DEPTH_COND_WORD[c] || c;
 const MAKERS = new Set(['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']);
 const pc = v => Math.round(Math.abs(v) * 100);
 /* the one line on a method: its main gain, then its main cost, in plain words (the tooltip has every number) */
-const methodStat = (sk, m) => { if (m.id === 'standard') return 'The usual way'; const w = DQ.depthMethodWords(sk, m);
+const methodStat = (sk, m) => { if (m.id === 'standard') return ''; const w = DQ.depthMethodWords(sk, m);
   const gain = [[m.rare > 1 ? (m.rare - 1) : 0, `${rarePhrase(sk)} ×${m.rare}`], [m.xp > 1 ? (m.xp - 1) * 2 : 0, `XP +${pc(m.xp - 1)}%`], [m.dbl > 0 ? m.dbl * 3 : 0, `${dblPhrase(sk)} +${pc(m.dbl)}%`], [m.speed > 0 ? m.speed * 2 : 0, `Speed +${pc(m.speed)}%`]].sort((x, y) => y[0] - x[0])[0];
   const cost = [[m.risk ? 1 : 0, 'may give way'], [m.speed < 0 ? -m.speed * 2 : 0, 'slower'], [m.xp < 1 ? (1 - m.xp) * 2 : 0, 'less XP'], [m.rare < 1 ? (1 - m.rare) : 0, MAKERS_SET.has(sk) ? 'fewer masterworks' : 'fewer rare finds']].sort((x, y) => y[0] - x[0])[0];
   return [gain[0] > 0 ? gain[1] : '', cost[0] > 0 ? cost[1] : ''].filter(Boolean).join(', '); };
@@ -867,7 +867,7 @@ const nextStep = sk => { const L = lvl(sk); return (D.DEPTH_REWARDS[sk] || []).f
 const lockTip = (sk, x) => `text:${D.DEPTH_SKILL_NAME(sk)} ${x.lvl}: ${x.name}`;
 /* the ways of working: a labelled dropdown once there are two or more (js/dropdown.js); before that, the dim slot of the first */
 const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return ''; const open = all.filter(m => DQ.depthMethodOpen(sk, m)), nx = nextStep(sk);
-  const soon = nx && nx.kind === 'method' ? nx : null; if (!open.length && !soon) return '';
+  const soon = nx && nx.kind === 'method' ? nx : null; /* no lone locked slot beside the task before any method opens (Keep it short, 6 Dec 2026) */ if (!open.length) return '';
   const cur = DQ.depthMethod(sk), list = open.length ? [STD, ...open] : [];
   /* the farm's method is a secondary choice beside its fields, so it always takes the dropdown */
   /* one labelled dropdown per choice category with several options (owner, 29 Nov 2026), in every skill alike */
