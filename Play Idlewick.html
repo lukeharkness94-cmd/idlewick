@@ -7939,6 +7939,33 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* stacked under its icon (below 1600 page px) the backpack's count sits in the segment's corner, not on a third line */
   html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{position:absolute;top:4px;right:6px;margin:0;line-height:1}
 }
+
+/* Icons keep clear of their frame (owner, 6 Dec 2026: "I don't want icons to be touching the area around them"):
+   a picture inside a filled or outlined frame leaves at least 6px of the frame showing on every side. The frame
+   grows; the picture keeps its whole-number size (pixel_runtime.js sizes a picture-button by its content box). */
+img:is([data-do],[role=button]){box-sizing:content-box!important;padding:6px!important}
+:is(button,[data-do],[role=button]) img:is([data-do],[role=button]){padding:0!important}
+.route-chip.route-icon,.route-icon{padding:6px!important}
+#hud .iconb,#topnav .iconb{width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;padding:6px!important}
+.paper-doll .eq{padding:6px 3px!important;gap:1px!important;justify-content:center!important}
+.paper-doll .eq small{line-height:1!important}
+/* rows of 52px have no room for a label below a 32px picture with a margin: the picture alone, the slot named in its tooltip */
+@media (min-width:861px){html.short #view .paper-doll .eq small,.combat-equipped .paper-doll .eq small{display:none!important}}
+html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!important}
+.slot .bundle-indicator{width:24px;height:24px;left:4px;bottom:4px}
+#view .illustrated-card>.bundle-indicator{width:28px;height:28px}
+/* Needs signs in the town have no backing (owner, 6 Dec 2026: "Remove the white circles around items needed"): the
+   greyed item or lock stands on its own with a dark outline; the word shows on the chosen site */
+.village-scene .site-spot.ps-needs .site-mark{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;opacity:1!important;color:#f3ead4;text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 0 #000,-1px 0 0 #000}
+.village-scene .site-spot.ps-needs .site-mark :is(.sm-item,.ic){filter:grayscale(1) brightness(1.15) drop-shadow(1px 0 0 #1a120a) drop-shadow(-1px 0 0 #1a120a) drop-shadow(0 1px 0 #1a120a) drop-shadow(0 -1px 0 #1a120a) drop-shadow(0 2px 3px #000a)!important}
+.village-scene .site-spot.ps-needs.on .site-mark{box-shadow:none!important}
+.village-scene .site-spot.ps-needs.on .site-mark :is(.sm-item,.ic){filter:grayscale(.3) drop-shadow(1px 0 0 #e7c36a) drop-shadow(-1px 0 0 #e7c36a) drop-shadow(0 1px 0 #e7c36a) drop-shadow(0 -1px 0 #e7c36a) drop-shadow(0 0 6px #e7c36aaa)!important}
+.village-scene .site-spot.ps-can .site-mark{padding:5px 12px 5px 9px!important}
+.village-scene .site-spot.ps-ready .site-mark{padding:6px 12px 6px 9px!important}
+/* backpack and bank tiles leave a 10px margin round their 48px picture */
+#packgrid,.slots{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))!important}
+#packgrid .slot,.slots .slot{min-height:72px}
+.cw-mon-art{padding:6px!important}
 </style>
 
 </head>
@@ -47696,9 +47723,10 @@ const snapEls = els => {
     if (el.closest('.combat-d .avatar')) { done(); continue; } /* the fight sizes its fighters to whole multiples in CSS by the stage's height */
     const lg = el.tagName === 'IMG' && el.naturalWidth && A.logicalOf && A.logicalOf(el.currentSrc || el.src), nat = el.tagName === 'IMG' ? (lg ? lg[0] : el.naturalWidth) : NAT_ICON, natH = el.tagName === 'IMG' ? (lg ? lg[1] : el.naturalHeight) : NAT_ICON;
     if (!nat) { done(); if (el.tagName === 'IMG') { el.dataset.snapWait = 1; onLoad(el); } continue; }
-    const w = el.offsetWidth; if (!w) { unsized.add(el); continue; } /* stays observed: snapped when it is shown */
+    const pad = el.tagName === 'IMG' && (el.dataset.do || el.getAttribute('role') === 'button') ? getComputedStyle(el) : null, padW = pad ? parseFloat(pad.paddingLeft) + parseFloat(pad.paddingRight) : 0, padH = pad ? parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) : 0;
+    const w = el.offsetWidth - padW; if (w <= 0) { unsized.add(el); continue; } /* stays observed: snapped when it is shown; a picture that is a button keeps its margin inside the frame (6 Dec 2026) */
     done();
-    const hh = el.offsetHeight, byH = hh && hh / natH < w / nat, ratio = byH ? hh / natH : w / nat, k = nat >= 64 || byH ? Math.max(1, Math.floor(ratio + .001)) : Math.max(1, Math.round(ratio - .01));
+    const hh = el.offsetHeight - padH, byH = hh && hh / natH < w / nat, ratio = byH ? hh / natH : w / nat, k = nat >= 64 || byH ? Math.max(1, Math.floor(ratio + .001)) : Math.max(1, Math.round(ratio - .01));
     const want = nat * k; if (Math.abs(w - want) < .5 && el.dataset.snapped) continue;
     plan.push([el, want, natH * k, k]);
   }

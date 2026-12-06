@@ -231,9 +231,10 @@ const snapEls = els => {
     if (el.closest('.combat-d .avatar')) { done(); continue; } /* the fight sizes its fighters to whole multiples in CSS by the stage's height */
     const lg = el.tagName === 'IMG' && el.naturalWidth && A.logicalOf && A.logicalOf(el.currentSrc || el.src), nat = el.tagName === 'IMG' ? (lg ? lg[0] : el.naturalWidth) : NAT_ICON, natH = el.tagName === 'IMG' ? (lg ? lg[1] : el.naturalHeight) : NAT_ICON;
     if (!nat) { done(); if (el.tagName === 'IMG') { el.dataset.snapWait = 1; onLoad(el); } continue; }
-    const w = el.offsetWidth; if (!w) { unsized.add(el); continue; } /* stays observed: snapped when it is shown */
+    const pad = el.tagName === 'IMG' && (el.dataset.do || el.getAttribute('role') === 'button') ? getComputedStyle(el) : null, padW = pad ? parseFloat(pad.paddingLeft) + parseFloat(pad.paddingRight) : 0, padH = pad ? parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) : 0;
+    const w = el.offsetWidth - padW; if (w <= 0) { unsized.add(el); continue; } /* stays observed: snapped when it is shown; a picture that is a button keeps its margin inside the frame (6 Dec 2026) */
     done();
-    const hh = el.offsetHeight, byH = hh && hh / natH < w / nat, ratio = byH ? hh / natH : w / nat, k = nat >= 64 || byH ? Math.max(1, Math.floor(ratio + .001)) : Math.max(1, Math.round(ratio - .01));
+    const hh = el.offsetHeight - padH, byH = hh && hh / natH < w / nat, ratio = byH ? hh / natH : w / nat, k = nat >= 64 || byH ? Math.max(1, Math.floor(ratio + .001)) : Math.max(1, Math.round(ratio - .01));
     const want = nat * k; if (Math.abs(w - want) < .5 && el.dataset.snapped) continue;
     plan.push([el, want, natH * k, k]);
   }
