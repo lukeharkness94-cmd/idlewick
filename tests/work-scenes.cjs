@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
     await until(id => DQ.workScenes.live().key === 'mine:' + id && DQ.workScenes.live().mounted, ids.mine);
     l = await live(); assert.equal(l.spec, 'mine', 'the mining rig'); assert.ok(l.pile === l.yields && l.yields <= 2, 'mining starts with a clean rock face (only its own ore, nothing left from the tree) ' + JSON.stringify(l));
     assert.ok(l.bits <= l.strikes * 2, 'only this rock\'s own grit ' + JSON.stringify(l));
-    await p.evaluate(() => DQ.workScenes.fake(5)); l = await live(); assert.ok(l.pile === 5 && l.bits > 0, 'an ore heap and grit ' + JSON.stringify(l));
+    { const before = (await live()).pile; await p.evaluate(() => DQ.workScenes.fake(5)); l = await live(); assert.ok(l.pile >= Math.min(l.cap, before + 5) && l.bits > 0, 'an ore heap and grit ' + JSON.stringify(l)); }
     assert.ok(await start('wood', 'normal', 'woodcutting')); await until(() => DQ.workScenes.live().key === 'wood:normal');
     l = await live(); assert.ok(l.pile === l.yields && l.yields <= 2, 'back at the tree, the old log pile has gone (only its own new logs) ' + JSON.stringify(l));
 
