@@ -66,7 +66,9 @@ UI.V.shop=()=>{
 Object.assign(UI.DO,{localpick:id=>{UI.localSupply=id;UI.render(false);},localqty:n=>{UI.localQty=+n;UI.render(false);},localbuy:(id,n)=>{const ok=Q.buyLocalSupply(id,+n);if(!ok&&Q.saveHealth)Q.toast(Q.saveHealth,true);UI.render(false);},projectshop:id=>{const o=D.LOCAL_SUPPLIES.find(o=>o.project===id);if(o){UI.shopTab='local';UI.localSupply=o.id;Q.go('shop');}}});
 const projects0=UI.projectsPanel;UI.projectsPanel=()=>{
  const h=projects0(),id=UI.tab.projectChoice,p=D.PROJECTS[id];if(!p||p.relic)return h;
- const legacy=Q.projectLegacyText(id),line=`<div class="local-project-payoff"><span class="tag">Local standing ${Q.localStanding(p.town)}${S().projects[id]?'':' → '+(Q.localStanding(p.town)+10)}</span><button class="btn sm" data-do="projectshop" data-a="${id}">Preview local supplies</button>${legacy?`<small>${esc(legacy)}</small>`:''}</div>`;
- return h.replace('<p class="proj-benefit">',line+'<p class="proj-benefit">');
+ /* only once the building is restored and sells something: the one action, no repeated standing or benefit text */
+ if(!S().projects[id]||!D.LOCAL_SUPPLIES.some(o=>o.project===id))return h;
+ const line=`<div class="local-project-payoff"><button class="btn sm" data-do="projectshop" data-a="${id}">Buy local supplies</button></div>`;
+ return h.replace('<div class="project-detail">','<div class="project-detail">'+line);
 };
 })();

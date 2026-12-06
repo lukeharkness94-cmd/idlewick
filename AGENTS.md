@@ -571,6 +571,14 @@ dated line to the history file.
   faster" (each skill's own noun: catch, logs, ore, harvest, brew); never bare tokens like "rare ×2", "+0.5% flourish",
   "+3% double brew" or odds like "1 in 2,000". Explain only what the picture doesn't; numbers and detail go in tooltips
   ("Lv 15" stays). All quest acceptance says **Accept quest**.
+- **Keep it short** (owner, 6 Dec 2026: "Far too much info ... it repeats a lot. Simplify it. Apply across the entire
+  UI - keep it simple for players to read"): a panel names the thing, says what it is or does in one short line, shows
+  what it needs and gives its actions; nothing else. Nothing is said twice on one screen: a state a button, bar, sign or
+  count already shows is not repeated in words, and one fact has one place. Standing, per-delivery rewards, odds,
+  history and other detail go in tooltips or behind the selected item; no padding sentences ("It has stood like this
+  for years"). A restoration card is the place and state, a line of story, the benefit, a row per thing it needs
+  (count, Deliver or a route) and its buttons, which never scroll away. Every page is checked at 1280 × 720 and at a
+  Retina Mac's 1440 × 900 so nothing you act on is cut off.
 - **Say why it matters now**, from the live save, never generic text: item uses `DQ.usesOf`, sites `DQ.projectState`,
   food `DQ.expedition`, companion jobs `DQ.beastJob`. New items, sites or companions need a truthful entry there
   (`tests/ux-roles.cjs`).

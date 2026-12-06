@@ -372,7 +372,9 @@ const proceedsInterval = 5 * 60000;
 DQ.villageProceeds = (now = Date.now()) => S().villageProceedsAt ?
   Math.max(0, Math.floor((now - S().villageProceedsAt) / proceedsInterval)) : 0;
 const actionHtml = next => `<button class="btn primary" data-do="${next.action}" data-a="${next.a || ''}" data-b="${next.b || ''}">${next.action==='qstart'?'Accept quest':esc(next.title)}</button>`;
-const pinButton = id => `<button class="btn sm" data-do="pinproject" data-a="${id}" aria-pressed="${S().pinnedProject === id}">${ico('pin')}${S().pinnedProject === id ? 'Unpin project' : 'Pin project'}</button>`;
+const pinButton = (id, small) => { const on = S().pinnedProject === id, word = on ? 'Unpin project' : 'Pin project';
+  return small ? `<button class="btn sm icon-only project-pin-btn" data-do="pinproject" data-a="${id}" aria-pressed="${on}" aria-label="${word}" data-tip="text:${word}">${ico('pin')}</button>`
+    : `<button class="btn sm" data-do="pinproject" data-a="${id}" aria-pressed="${on}">${ico('pin')}${word}</button>`; };
 UI.projectPinHtml = () => {
   const id = S().pinnedProject, project = D.PROJECTS[id];
   if (!project || (UI.view === 'projects' && project.town === S().town && (UI.tab.projectChoice || DQ.projectsForTown(S().town)[0]?.[0]) === id) || (UI.view === 'overview' && S().journey === id)) return '';
@@ -445,18 +447,21 @@ UI.projectsPanel = () => {
   const now = DQ.projectState(id), nowGive = DQ.contributionText(id);
   const shortfall = DQ.projectShortfall(id);
   const [missing, count] = shortfall.find(([item]) => item !== 'coins') || shortfall[0] || [];
-  const siteNow = done ? '' : `<div class="site-now project-next-material ps-${now}">${ico(DQ.PROJECT_STATE[now][1])}<div><b>${esc(DQ.PROJECT_STATE[now][0])}</b>${missing ? `<span> · Still need ${fmt(count)} ${missing === 'coins' ? 'coins' : esc(D.ITEMS[missing].name.toLowerCase())}</span>` : nowGive ? `<span> · ${esc(nowGive)}</span>` : ''}</div>${missing && missing !== 'coins' ? UI.routeChip?.(missing) || '' : ''}</div>`;
-  const story = done ? `<p class="proj-story">${esc(project.story)}</p>${voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`
-    : `<p class="proj-story">${esc(project.before || (stage ? `Work is under way. ${voice ? voice[0] + ' comes by most days to see how it is going.' : ''}` : `It has stood like this for years.${voice ? ` ${voice[0]} is hoping someone will take it on.` : ''}`))} Once it is done: ${esc(project.story.charAt(0).toLowerCase() + project.story.slice(1))}</p>`;
-  const lines = done ? '' : `<div class="proj-lines" aria-label="Restoration bundles">${Object.entries(project.cost).map(([material, n]) => {
+  /* Kept short (owner, 6 Dec 2026: "It just needs to say a bit about the building's restoration, show the things it
+     needs and that's it"): one line of story, one of benefit, then a row per thing it still needs. */
+  const siteNow = `<small class="site-now ps-${done ? 'done' : now}">${esc(D.TOWN[town].name)} · ${esc(DQ.PROJECT_STATE[done ? 'done' : now][0])}</small>`;
+  const gain = String(project.reward || '').split(/(?<=\.)\s/)[0];
+  const story = `<p class="proj-story">${esc(done ? project.story : 'Once restored: ' + project.story.charAt(0).toLowerCase() + project.story.slice(1))}</p>${gain ? `<p class="proj-benefit">${ico(done ? 'check' : 'star')}${esc(gain)}</p>` : ''}${done && voice ? `<p class="villager-line"><b>${esc(voice[0])}:</b> “${esc(voice[1])}”</p>` : ''}`;
+  const lines = done ? '' : `<div class="proj-lines" aria-label="What it needs">${Object.entries(project.cost).map(([material, n]) => {
     const got = Math.min(n, g[material] || 0), left = n - got;
     const options = bundleOptions(id, material).map(item => {
       const name = item === 'coins' ? 'Coins' : D.ITEMS[item].name;
       const amount = Math.min(left, Math.floor(held(item)));
       const art = item === 'coins' ? ico('coin') : DQ.itemDiscovered?.(item) ? DQ.itemIco(D.ITEMS[item]) : ico('lock');
-      return `<div class="bundle-option"><span>${art}${esc(name)}</span>${amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)}</button>` : item !== 'coins' ? UI.routeChip?.(item) || '' : ''}</div>`;
+      return `<div class="bundle-option"><span>${art}${esc(name)}</span>${left && amount > 0 ? `<button class="btn sm" data-do="projectgive" data-a="${id}|${item}">Deliver ${fmt(amount)}</button>` : left && item !== 'coins' ? UI.routeChip?.(item) || '' : ''}</div>`;
     }).join('');
-    return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"><h3>${esc(bundleLabel(id, material))}</h3><span class="proj-t"><b>${fmt(got)} / ${fmt(n)}</b> · ${left ? (project.relic ? 'Needed' : 'Reward: 1 Bread') : '✓ Delivered'}</span>${left ? options : ''}</section>`;
+    const tip = left && !project.relic ? ` data-tip="text:${esc(bundleLabel(id, material))}: each delivery also pays 1 bread"` : '';
+    return `<section class="proj-line project-bundle ${left ? '' : 'ok'}"${tip}><span class="proj-t"><b>${left ? `${fmt(got)} / ${fmt(n)}` : '✓'}</b></span>${options}</section>`;
   }).join('')}</div>`;
   const actions = done ? '' : `<div class="btnrow project-actions">${canFinish ? `<button class="btn primary" data-do="projectfinish" data-a="${id}">Complete project</button>` : canGive ? `<button class="btn primary" data-do="projectgive" data-a="${id}" aria-label="Deliver all I can">Deliver all</button><button class="btn" data-do="projectnext" data-a="${id}">Next step</button>` : `<button class="btn primary" data-do="projectnext" data-a="${id}">Work on this project</button>`}${UI.projectLabourHtml?.(id) || ''}</div>`;
   const restored = entries.filter(([k]) => S().projects[k]).length;
@@ -464,11 +469,8 @@ UI.projectsPanel = () => {
       <div class="village-pan"><div class="village-scene">${UI.scene(town, '', (DQ.sceneK && DQ.sceneK.village) || 2)}${spots}</div></div>${legend}
       ${S().villageProceedsAt ? `<button class="btn sm" data-do="villageproceeds" ${DQ.villageProceeds() ? '' : 'disabled'}>Collect village proceeds · ${fmt(DQ.villageProceeds())} coins</button>` : ''}
       ${changes.length ? `<div class="village-changes">${changes.map(q=>`<p class="village-change">✓ ${esc(D.QM[q].name)} · ${esc(DQ.questImpact(q))}</p>`).join('')}</div>` : ''}</section>
-    <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div><small>${esc(D.TOWN[town].name)} · restoration</small><h2>${esc(project.name)}</h2></div>${pinButton(id)}</div>
-      ${siteNow}${actions}<div class="project-detail">
-      ${story}<p class="proj-benefit"><span class="k">${done ? 'Benefit, active' : 'Benefit'}</span> ${esc(project.reward)}</p>
-      ${done ? `<p class="proj-done-tag">${ico('check')} Restored</p>` : `<div class="proj-stage"><span class="k">${esc(DQ.PROJECT_STAGES[stage])}</span><span class="bar"><i style="width:${pct}%"></i></span><small>${pct}%</small></div>${lines}`}
-      </div>
+    <section class="panel project-card ${done ? 'done' : ''}"><div class="phead"><div>${siteNow}<h2>${esc(project.name)}</h2></div>${pinButton(id, true)}</div>
+      <div class="project-detail">${story}${lines}</div>${actions}
     </section></div>`;
 };
 
