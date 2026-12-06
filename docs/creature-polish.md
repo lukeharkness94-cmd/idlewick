@@ -110,7 +110,14 @@ Polish pass 3 (set D) brought all 49 up to the polished standard of `js/pixel_po
   parts and inner holes keep their drawn light). The grey wolf's front legs and nose are redrawn, and the dire wolf's
   face, legs and grizzle are redrawn as round forms and hair strokes, with no dotted noise. Their tower floors
   (`tw_willowbrook_3`, `tw_mossbarrow_2`, `tw_mossbarrow_4`, js/pixel_polish_5.js) follow automatically.
-- The bosses' 32 × 32 sprites (pixel_creatures.js, minibosses.js, towers.js) were outside this pass.
+- Follow-up: each boss's 32 × 32 sprite (lists, cards, the foe card, Where to fight, trophies) is now its polished
+  64 × 64 drawing at half size (`A.bossSmall`, pixel_bosses.js). The entries in pixel_creatures.js, minibosses.js and
+  towers.js ask for it and fall back to their old drawings only if it is missing.
+- Goblin faces are modelled round at fine detail: an inked brow over a shadowed brow ridge, round eyes in sockets
+  with a catch-light, a lit nose with a shadow under it, a lit cheek and a chin shadow.
+- The mossback's legs keep their drawn light (`s.keepLight`). The dire wolf's back stops one step above its base.
+- The boss painter's tube and polygon rasterisers are faster, with identical output. Pyrrhax now draws in about
+  100 ms at 6×.
 - **The hero** (`js/pixel_hero_fine.js`, 48 × 64 at twice the detail; the 24 × 32 work figure) is outside this redraw.
 - **Fish** (`A.fishPortrait`, `js/pixel_nodes.js`, 64 × 64 sources shared with the field guide and cooked dishes) are
   not animated and already on the 64 × 64 source.

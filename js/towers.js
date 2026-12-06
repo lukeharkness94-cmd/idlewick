@@ -105,5 +105,8 @@ if (A && A.CREATURE_SPECS) {
     s.rect(11, 3, 11, 2, crown); for (const x of [11, 14, 16, 18, 21]) s.rect(x, x === 16 ? 0 : 1, 1, x === 16 ? 3 : 2, crown); s.fix(16, 1, '#e8d8ff');
     s.line(23, 15, 28, 11, sh); s.line(29, 28, 29, 2, null, '#5a4a8a'); s.poly([[27, 2], [29, -1], [31, 2], [29, 6]], glow); s.line(9, 15, 4, 19, sh); s.ell(3, 20, 2, 2, glow);
     for (const [x, y] of [[8, 24], [14, 22], [22, 25], [12, 18]]) s.fix(x, y, '#7a6ab0'); return s; };
+  /* at card size, the polished 64 x 64 drawing halved (pixel_bosses.js A.bossSmall): one design at both sizes; the
+     drawing above only if that is missing (owner, 6 Dec 2026: nothing left weak) */
+  for (const id of ['tw_squeak', 'tw_greenknight', 'tw_keeper', 'tw_rimebeard', 'tw_abbot', 'tw_ashka', 'tw_bellringer', 'tw_shadow']) { const old = A.CREATURE_SPECS[id]; A.CREATURE_SPECS[id] = () => (A.bossSmall && A.bossSmall(id)) || old(); }
 }
 })();

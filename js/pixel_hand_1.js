@@ -72,7 +72,8 @@ A.HAND = { pane, mat, tube, grain, glint, dots, slab, eye, relight, rim, grid, c
    turned toward the light from the top left, read off its own outline on the fine grid. Within about a design pixel
    and a half of the silhouette (or of a drawn crease), an edge that faces the light gains a step, an edge facing away
    sinks a step into its core shadow, and the last fine pixel on the shadow side lifts back to a cool reflected edge.
-   The drawing's own light and detail are kept underneath; nothing at a coarse scale (one fine pixel a design pixel). */
+   The drawing's own light and detail are kept underneath; nothing at a coarse scale (one fine pixel a design pixel).
+   A drawing can list materials that keep their drawn light (s.keepLight, a Set: the mossback's jointed legs). */
 const relief = s => { const K = s.K || 1; if (!s || K < 2 || !s.m) return s; const W = s.W || s.w, H = s.H || s.h, N = W * H, R = K * 1.5, R2 = R * R, w = Math.max(1, Math.round(K / 2.6)), bot = H - 2.4 * K;
   const solid = i => s.m[i] != null && s.m[i] >= 0 && s.l[i] > 0, sx = new Int32Array(N).fill(-1), sy = new Int32Array(N), q = [];
   /* the edges are the silhouette and its own outline: empty space reached from the frame's edge, not the holes, lines
@@ -90,7 +91,7 @@ const relief = s => { const K = s.K || 1; if (!s || K < 2 || !s.m) return s; con
     for (let X = 1; X < W; X++) { const i = Y * W + X; if (!empty(i)) best(i, X, Y, i - 1); } }
   for (let i = 0; i < N; i++) if (sx[i] >= 0) { const X = i % W, Y = (i - X) / W; if ((X - sx[i]) ** 2 + (Y - sy[i]) ** 2 > R2) sx[i] = -1 - 1e6; }
   const L = [-.62, -.78], out = new Int8Array(N), T = Math.round(K * 2.6);
-  for (let i = 0; i < N; i++) { if (!solid(i) || sx[i] < 0 || s.fixed.has(i)) continue; const X = i % W, Y = (i - X) / W; if (Y >= bot) continue; const ox = sx[i] + .5 - (X + .5), oy = sy[i] + .5 - (Y + .5), d = Math.hypot(ox, oy) || 1,
+  const keep = s.keepLight; for (let i = 0; i < N; i++) { if (!solid(i) || sx[i] < 0 || s.fixed.has(i) || (keep && keep.has(s.m[i]))) continue; const X = i % W, Y = (i - X) / W; if (Y >= bot) continue; const ox = sx[i] + .5 - (X + .5), oy = sy[i] + .5 - (Y + .5), d = Math.hypot(ox, oy) || 1,
       v = (ox * L[0] + oy * L[1]) / d, t = 1 - d / (R + 1); if (Math.abs(v) <= .3 || (v > 0 && t <= .25)) continue;
       /* a part thinner than about three design pixels (a leg, a strap, a stalk) keeps its own drawn light */
       let thin = false; for (let k = 1; k <= T; k++) { const x = Math.round(X - ox / d * k), y = Math.round(Y - oy / d * k); if (x < 0 || y < 0 || x >= W || y >= H || empty(y * W + x) || s.l[y * W + x] === 0) { thin = true; break; } } if (thin) continue;
@@ -202,7 +203,26 @@ const gobMats = (s, skin = '#6fb35e', cloth = '#7a5236') => ({ skin: mat(s, skin
 /* a goblin face by hand: b brow, s skin crease, n/N the nose lit and shaded, E/e the eye (light, colour), p pupil,
    m mouth, t tooth, r tongue; rows are placed with their top-left at (ox, oy) */
 const GOB_EYE = '#f6d24a';
-const gobFace = (s, m, rows, ox = 12, oy = 6, eyeCol = GOB_EYE) => grid(s, ox, oy, rows, { b: [m.skinD, 0], s: [m.head, 1], n: [m.head, 4], N: [m.head, 3], E: A.mix(eyeCol, '#ffffff', .5), e: eyeCol, p: '#2a1c10', m: '#3a1418', t: '#f4ecd8', r: '#c84a4a' });
+const gobGrid = (s, m, rows, ox, oy, eyeCol) => grid(s, ox, oy, rows, { b: [m.skinD, 0], s: [m.head, 1], n: [m.head, 4], N: [m.head, 3], E: A.mix(eyeCol, '#ffffff', .5), e: eyeCol, p: '#2a1c10', m: '#3a1418', t: '#f4ecd8', r: '#c84a4a' });
+/* the face on the grid, then modelled round at any finer detail (third pass): the brows become one inked stroke over a
+   shadowed brow, each eye a round iris in a sunk socket with its pupil and a catch-light up and to the left, the nose
+   lit on its bridge with its shadow under it, the cheek on the light side lit, and a shadow under the mouth on the chin */
+const gobFace = (s, m, rows, ox = 12, oy = 6, eyeCol = GOB_EYE) => { gobGrid(s, m, rows, ox, oy, eyeCol); if (!(s.K > 1) || !A.FORM) return; const F = A.FORM, at = ch => { const r = []; rows.forEach((row, j) => [...row].forEach((c, i) => { if (c === ch) r.push([ox + i, oy + j]); })); return r; };
+  const ramp = s.mats[m.head], ink = s.mats[m.skinD][0], eyes = at('E'), cx = eyes.length ? eyes.reduce((a, [x]) => a + x, 0) / eyes.length + 1 : ox + rows[0].length / 2;
+  /* the brows: their blocks back to shadowed skin, then a stroke per side */
+  const bs = at('b'); for (const [x, y] of bs) s.set(x, y, m.head, 1);
+  for (const side of [-1, 1]) { const g = bs.filter(([x]) => (x + .5 < cx) === (side < 0)); if (!g.length) continue; g.sort((a, b) => a[0] - b[0]); const [x0, y0] = g[0], [x1, y1] = g[g.length - 1]; F.ink(s, x0 + .3, y0 + .5, x1 + .7, y1 + .5, ink, .42); }
+  for (const [x, y] of eyes) F.cast(s, m.head, x + 1, y + .7, 1.9, 1.5, 1);
+  /* the nose's bridge lit, its tip bright, a shadow below it */
+  const ns = at('n'), Ns = at('N'); for (const [x, y] of ns) { F.dab(s, x + .45, y + .5, .55, .7, ramp[4]); }
+  if (Ns.length) { const xs = Ns.map(([x]) => x), y = Ns[0][1]; F.dab(s, (Math.min(...xs) + Math.max(...xs) + 1) / 2, y + .4, (Math.max(...xs) - Math.min(...xs) + 1) / 2 + .1, .6, ramp[3]); F.cast(s, m.head, (Math.min(...xs) + Math.max(...xs) + 1) / 2 + .3, y + 1.3, 1.3, .45, 1); }
+  /* the cheek on the light side */
+  const left = eyes.filter(([x]) => x + 1 <= cx + .01).sort((a, b) => a[0] - b[0])[0]; if (left && eyes.length > 1) F.dab(s, left[0] + .3, left[1] + 3, .9, .55, ramp[3]);
+  /* the eyes: socket, iris, pupil where the grid put it, the catch-light */
+  for (const [x, y] of eyes) { const p = at('p').find(([px, py]) => Math.abs(px - x) <= 1 && py === y + 1) || [x + 1, y + 1];
+    F.dab(s, x + 1, y + 1.05, 1.12, 1.1, ramp[1]); F.dab(s, x + 1, y + 1, .95, .92, eyeCol); F.dab(s, p[0] + .5, p[1] + .35, .5, .55, '#2a1c10'); F.dab(s, x + .62, y + .62, .3, .3, '#fffbe8'); }
+  /* the chin under the mouth */
+  const ms = at('m'); if (ms.length) { const yb = Math.max(...ms.map(([, y]) => y)), xs = ms.filter(([, y]) => y === yb).map(([x]) => x); F.cast(s, m.head, (Math.min(...xs) + Math.max(...xs) + 1) / 2, yb + 1.5, (Math.max(...xs) - Math.min(...xs) + 1) / 2 + .4, .6, 1); } };
 const gobFront = () => { const s = pane(), m = gobMats(s);
   /* legs and long bare feet */
   s.rect(12, 24, 3, 4, m.skinD); s.rect(17, 24, 3, 4, m.skin); s.ell(12, 28.6, 3, 1.4, m.skinD); s.ell(20, 28.6, 3, 1.4, m.skin);
@@ -643,7 +663,7 @@ const mossTop = (s, m, cx, cy, rx, ry) => { s.ell(cx, cy + 1, rx, ry - 1, m.rock
   /* two cracks in the stone */
   for (const [x0, y0, pts] of [[cx - rx * .5, cy + 2, [[1, 1], [2, 1], [2, 2], [3, 3]]], [cx + rx * .3, cy + 1, [[0, 1], [1, 2], [0, 3], [1, 4]]]]) for (const [a, b] of pts) if (s.get(Math.round(x0 + a), Math.round(y0 + b)) === m.rock) s.set(x0 + a, y0 + b, m.rock, 0); };
 const mossLeg = (s, mm, hx, hy, kx, ky, fx) => { tube(s, [[hx, hy], [kx, ky], [fx, 29]], 1.1, .8, mm, { flat: 2 }); s.set(kx, ky, mm, 4); s.set(kx, ky + 1, mm, 3); };
-const mossFront = () => { const s = pane(), m = mossMats(s);
+const mossFront = () => { const s = pane(), m = mossMats(s); s.keepLight = new Set([m.leg, m.legF]);
   for (const d of [-1, 1]) { const X = x => 16 + d * x;
     mossLeg(s, m.legF, X(9), 20, X(14), 14.5, X(15)); mossLeg(s, m.legF, X(7), 22, X(12.5), 18, X(13)); }
   s.ell(16, 24, 7, 3.4, m.under);
@@ -658,7 +678,7 @@ const mossFront = () => { const s = pane(), m = mossMats(s);
   for (const x of [12, 14, 18, 20]) s.fix(x, 25, '#e83a2a'); s.fix(15, 25, '#ff8a6a'); s.fix(17, 25, '#ff8a6a'); s.fix(15, 26, '#a81a1a'); s.fix(17, 26, '#a81a1a');
   s.fix(14, 27, '#d8c8a0'); s.fix(18, 27, '#d8c8a0'); s.fix(14, 28, '#8a7a5a'); s.fix(18, 28, '#8a7a5a');
   return s; };
-const mossSide = () => { const s = pane(), m = mossMats(s);
+const mossSide = () => { const s = pane(), m = mossMats(s); s.keepLight = new Set([m.leg, m.legF]);
   for (const [hx, kx, ky, fx] of [[8, 2, 15, 1], [12, 8, 18, 6], [17, 20, 18, 20], [20, 27, 15, 29]]) mossLeg(s, m.legF, hx, 21, kx, ky, fx);
   s.ell(22, 23, 4, 3, m.under);
   mossTop(s, m, 14, 18, 12, 8.4);
@@ -1108,7 +1128,7 @@ const direSide = () => { const s = pane(), m = direMats(s), F = A.FORM;
   s.poly([[25.5, 15], [31, 15], [29.5, 18], [25.5, 17.6]], m.muzzle);
   s.poly([[27, 14], [31, 13.6], [31, 15], [27, 15]], m.mouth);
   /* form */
-  F.vol(s, m.fur, 15, 13.6, 13, 7.6); F.vol(s, m.fur, 21, 15, 5, 5.6, { lift: .08 }); F.vol(s, m.hackle, 15, 10.6, 9, 4, { max: 3 });
+  F.vol(s, m.fur, 15, 13.6, 13, 7.6, { max: 3 }); F.vol(s, m.fur, 21, 15, 5, 5.6, { lift: .08, max: 3 }); F.vol(s, m.hackle, 15, 10.6, 9, 4, { max: 3 });
   F.vol(s, m.leg, 8.4, 20, 4, 8.6); F.vol(s, m.leg, 22.6, 22, 3, 7.6, { lift: .05 }); F.cast(s, m.fur, 9, 20.6, 3.6, 1.6); F.cast(s, m.fur, 21.6, 20.4, 3.6, 1.4); F.cast(s, m.leg, 22.6, 19.4, 2.4, 1.2);
   F.vol(s, m.head, 26, 10.6, 5.6, 4.6, { lift: .1 }); F.vol(s, m.muzzle, 27.6, 15.6, 3.6, 2.4); F.cast(s, m.fur, 24.6, 14.6, 2.2, 3.6); F.cast(s, m.head, 25.6, 14.6, 2.4, 1);
   F.bounce(s, [m.fur, m.leg, m.legF, m.head, m.muzzle]);

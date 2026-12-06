@@ -37,8 +37,9 @@ class P {
   rect(x, y, w, h, m, o = {}) { const K = this.K; x = Math.round(x) * K; y = Math.round(y) * K; w = Math.round(w * K); h = Math.round(h * K);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.sf(x + i, y + j, m, lv); } }
   poly(pts, m, o = {}) { const K = this.K, Pt = pts.map(([a, b]) => [a * K, b * K]), xs = Pt.map(p => p[0]), ys = Pt.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = Pt.length - 1; i < Pt.length; j = i++) { const [xi, yi] = Pt[i], [xj, yj] = Pt[j]; if ((yi > y + .5) !== (yj > y + .5) && x + .5 < (xj - xi) * (y + .5 - yi) / (yj - yi) + xi) inside = !inside; }
-      if (inside) this.sf(x, y, m, o.flat != null ? o.flat : 2); } }
+    const n = Pt.length, PX = Pt.map(p => p[0]), PY = Pt.map(p => p[1]), lv = o.flat != null ? o.flat : 2;
+    for (let y = y0; y <= y1; y++) { const yc = y + .5; for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = n - 1; i < n; j = i++) { const xi = PX[i], yi = PY[i], xj = PX[j], yj = PY[j]; if ((yi > yc) !== (yj > yc) && x + .5 < (xj - xi) * (yc - yi) / (yj - yi) + xi) inside = !inside; }
+      if (inside) this.sf(x, y, m, lv); } } }
   /* a one-pixel stroke: K fine pixels wide, placed on the fine grid so diagonals step finely */
   line(x0, y0, x1, y1, m, lv = 2) { const K = this.K; if (K === 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); return; }
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) this.sf(X + q, Y + j, m, lv); } }
@@ -284,12 +285,17 @@ const morwenna = () => { const s = new P(64, 64), robe = s.mat('#4a3a6a'), robeD
 /* a limb, neck or tail along a polyline, tapering from r0 to r1 and lit as a cylinder (each pixel takes the sphere light
    of its offset from the axis), so arms and necks read as round forms like the ellipses do */
 const tube = (s, pts, r0, r1, m, o = {}) => { const seg = []; let L = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; seg.push([ax, ay, bx, by, l, L]); L += l; }
-  const R = Math.max(r0, r1), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const R = Math.max(r0, r1), R2 = R * R * 1.0001, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const K = s.K || 1; /* on the painter's fine grid */
-  for (let y = Math.floor((Math.min(...ys) - R) * K); y <= Math.ceil((Math.max(...ys) + R) * K); y++) for (let x = Math.floor((Math.min(...xs) - R) * K); x <= Math.ceil((Math.max(...xs) + R) * K); x++) { const px = (x + .5) / K, py = (y + .5) / K; let best = null;
-    for (const [ax, ay, bx, by, l, l0] of seg) { const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / (l * l))), cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t, d = Math.hypot(px - cx, py - cy), r = r0 + (r1 - r0) * (l0 + t * l) / L;
-      if (d <= r && (!best || d / r < best[0])) best = [d / r, (px - cx) / r, (py - cy) / r]; }
-    if (best) s.sf(x, y, m, o.flat != null ? o.flat : A.sphere(best[1], best[2])); } };
+  /* each segment walks only its own box; per fine pixel the nearest fit (relative to the radius there) wins, the first
+     segment on a tie, as one pass over the whole box would give */
+  const X0 = Math.floor((Math.min(...xs) - R) * K), Y0 = Math.floor((Math.min(...ys) - R) * K), w = Math.ceil((Math.max(...xs) + R) * K) - X0 + 1, h = Math.ceil((Math.max(...ys) + R) * K) - Y0 + 1;
+  const bq = new Float64Array(w * h).fill(Infinity), bx1 = new Float64Array(w * h), by1 = new Float64Array(w * h);
+  for (const g of seg) { const ax = g[0], ay = g[1], dx = g[2] - ax, dy = g[3] - ay, l = g[4], l0 = g[5];
+    const sx0 = Math.max(X0, Math.floor((Math.min(ax, g[2]) - R) * K)), sx1 = Math.min(X0 + w - 1, Math.ceil((Math.max(ax, g[2]) + R) * K)), sy0 = Math.max(Y0, Math.floor((Math.min(ay, g[3]) - R) * K)), sy1 = Math.min(Y0 + h - 1, Math.ceil((Math.max(ay, g[3]) + R) * K));
+    for (let y = sy0; y <= sy1; y++) { const py = (y + .5) / K; for (let x = sx0; x <= sx1; x++) { const px = (x + .5) / K, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (l * l))), qx = px - ax - dx * t, qy = py - ay - dy * t, d2 = qx * qx + qy * qy;
+      if (d2 > R2) continue; const r = r0 + (r1 - r0) * (l0 + t * l) / L; if (d2 > r * r) continue; const q = Math.sqrt(d2) / r, i = (y - Y0) * w + x - X0; if (q < bq[i]) { bq[i] = q; bx1[i] = qx / r; by1[i] = qy / r; } } } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (bq[i] !== Infinity) s.sf(X0 + x, Y0 + y, m, o.flat != null ? o.flat : A.sphere(bx1[i], by1[i])); } };
 /* change the light steps of one material by a rule (scales, mail, seams): f(x, y, step) returns the new step or null */
 const grain = grainOf;
 /* light a material as an upright cylinder about column cx (bells, helms, barrels) */
@@ -694,7 +700,27 @@ A.BIG = BIG;
 /* the painter and its ramp, for the mini-bosses' own 64 x 64 drawings (js/pixel_minibosses.js) */
 A.BossPainter = P; A.bossRamp = ramp; A.bossMix = mix;
 A.bigSprite = id => BIG[id] ? finishFine(BIG[id]()) : fine(id); /* the fine finish */
-A.hasBig = id => !!BIG[id] || !!(Q.data && Q.data.MON[id] && (Q.data.MON[id].mini || (Q.data.MON[id].tower && A.CREATURE_SPECS[id] && A.CREATURE_SPECS[id] !== A.CREATURE_SPECS[Q.data.MON[id].base])));
+/* the 32 x 32 sprite of a boss, mini-boss or tower boss (lists, cards, the field-guide row, Where to fight): its own
+   polished 64 x 64 drawing at half the size, so both sizes are one design with one light. Shown at k x it is painted
+   at k times the detail: the drawing at k / 2 when k is even, else drawn at k and halved, each 2 x 2 block taking the
+   colour most of it holds (a tie goes to the darker, so outlines, sockets and seams survive) and kept when at least
+   two of its four pixels are drawn. Cached per scale; the entries in pixel_creatures.js, minibosses.js and towers.js
+   ask for it. */
+const lum = c => { if (!c || c[0] !== '#') return 999; const v = hex(c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c.slice(0, 7)); return v[0] * .3 + v[1] * .59 + v[2] * .11; };
+const halve = (px, W, H) => { const w = W >> 1, h = H >> 1, out = new Array(w * h).fill(null);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = 2 * y * W + 2 * x, c = [px[i], px[i + 1], px[i + W], px[i + W + 1]].filter(Boolean); if (c.length < 2) continue;
+    let best = null, bn = 0, bl = 0; for (const a of c) { const n = c.filter(b => b === a).length, l = lum(a); if (n > bn || (n === bn && l < bl)) { best = a; bn = n; bl = l; } } out[y * w + x] = best; }
+  return out; };
+const smallCache = new Map();
+A.bossSmall = id => { if (!BIG[id]) return null; const k = Math.max(1, Math.round(A.scaleNow ? A.scaleNow() : 1)), key = id + '@' + k;
+  let px = smallCache.get(key); if (!px) { const r = k % 2 ? k : k / 2, s = A.atScale(r / k, () => A.bigSprite(id)); if (!s) return null; const f = s.render();
+    px = s.w === 32 * k ? f : halve(f, s.w, s.h); smallCache.set(key, px); if (smallCache.size > 96) smallCache.delete(smallCache.keys().next().value); }
+  /* handed back as an ordinary builder sprite (its pixels fixed colours), so trophies, stamps and outlines that read
+     a sprite's pixels work on it; K marks it finished (no second fine finish) */
+  const sp = A.Spr(32, 32), t = sp.big || sp; if (t.w !== 32 * k) return null; for (let i = 0; i < px.length; i++) { const c = px[i]; if (!c) continue; let r = rampOf.get(c); if (!r) { r = A.ramp(c); rampOf.set(c, r); } t.px[i] = { r, fix: c }; }
+  sp.K = k; sp.small = true; return sp; };
+const rampOf = new Map();
+A.hasBig = id =>!!BIG[id] || !!(Q.data && Q.data.MON[id] && (Q.data.MON[id].mini || (Q.data.MON[id].tower && A.CREATURE_SPECS[id] && A.CREATURE_SPECS[id] !== A.CREATURE_SPECS[Q.data.MON[id].base])));
 A.creatureBigUrl = id => A.hasBig(id) ? A.url('creaturebig:' + id, () => A.bigSprite(id)) : null;
 /* a creature's drawing for a picture shown at k times its size (the field guide's plate, the Trophy Hall, scenes): the
    same drawing the picture would use (big view, the 64 x 64 drawing, else the 32 x 32 view) painted at k times the
