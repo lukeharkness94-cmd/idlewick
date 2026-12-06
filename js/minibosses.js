@@ -202,6 +202,9 @@ if (A && A.CREATURE_SPECS) {
     s.fix(26, 13, '#1a2438'); s.fix(27, 12, '#ffffff'); s.line(25, 17, 30, 15, null, '#2a3a5a');
     for (const [x, y, r] of [[5, 27, 4], [11, 28, 3.4], [18, 28, 4], [25, 27, 3.6], [30, 29, 3]]) s.ell(x, y, r, 2.4, cloud);
     s.line(22, 6, 23, 2, null, '#eef2fa'); s.line(24, 6, 26, 3, null, '#eef2fa'); return s; };
+  /* at card size, the polished 64 x 64 drawing halved (pixel_bosses.js A.bossSmall): one design at both sizes; the
+     drawing above only if that is missing (owner, 6 Dec 2026: nothing left weak) */
+  for (const id of ['gnarlroot', 'rookmother', 'brinemaw', 'lanternjack', 'hoarfang', 'cairnwarden', 'bellringer', 'gallowmoth', 'slagmaw', 'ashmatriarch', 'stormram', 'cloudbreaker']) { const old = A.CREATURE_SPECS[id]; A.CREATURE_SPECS[id] = () => (A.bossSmall && A.bossSmall(id)) || old(); }
 }
 
 /* ---------- the Challenges strip on the hunting panel ---------- */

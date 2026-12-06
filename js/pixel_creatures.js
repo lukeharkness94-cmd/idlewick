@@ -567,6 +567,9 @@ wisp = viewed('wisp', wisp); serpent = viewed('serpent', serpent); veil = viewed
 deer = viewed('deer', deer); armoured = viewed('armoured', armoured); toad = viewed('toad', toad); hedgehog = viewed('hedgehog', hedgehog); hare = viewed('hare', hare); fox = viewed('fox', fox);
 moth = viewed('moth', moth); kite = viewed('kite', kite);
 const drawView = (view, make) => { const was = VIEW; VIEW = view; try { return make(); } finally { VIEW = was; } };
+/* the eight bosses at card size (owner, 6 Dec 2026: nothing left weak): their own polished 64 x 64 drawings at half the
+   size (pixel_bosses.js A.bossSmall), one design at both sizes; the builder drawing only if that is missing */
+for (const id of ['grubnash', 'oldtusk', 'barnacle', 'frostmaw', 'morwenna', 'pyrrhax', 'zephyrion', 'hollowking']) { const old = SPECS[id]; SPECS[id] = () => (A.bossSmall && A.bossSmall(id)) || old(); }
 /* the fine finish (pixel_bosses.js A.fineFinish, owner 5 Dec 2026): a builder drawing painted at k times the detail has
    its ellipses and polygons rasterised afresh, but what dot, fix, rect and line paint are k x k blocks; once it is drawn,
    the finish cuts their stairs into fine diagonals and rounds lone dots (mouths, markings, studs). 1x drawings untouched. */

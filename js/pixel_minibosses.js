@@ -53,6 +53,10 @@ const gnarlroot = () => { const s = pane(), bark = s.mat('#7a5a3a', { cool: '#1a
   s.ell(32, 38, 7, 3.6, barkD); s.ell(32, 38.5, 5.6, 2.4, hole, { flat: 1 });
   for (const x of [28, 32, 35]) tri(s, x, 36.5, x + 1, 39, x + 2, 36.5, ring, 3); tri(s, 30, 41, 31, 38.5, 32, 41, ring, 2);
   for (const [x, y] of [[52, 10], [59, 12], [45, 11], [13, 49]]) s.ell(x, y, 1.6, 1.6, apple);
+  /* form (owner, 6 Dec 2026): the brows' shadow in the knot-hole eyes, the sawn top's rim over the face, the boughs as
+     their own tubes; the reflected edge down the shaded side of the trunk */
+  const F = A.FORM; F.cast(s, bark, 32, 20.4, 13, 1.6); F.cast(s, bark, 32, 34.6, 6, 1.2); F.vol(s, leaf, 51, 6, 11, 6, { max: 3 });
+  F.bounce(s, [bark, barkD, leaf, moss, shroom]);
   s.outline();
   for (const [x, y] of [[52, 10], [59, 12], [45, 11], [13, 49]]) s.dot(x, y - 2, barkD, 0);
   s.dot(51, 9, apple, 4); s.dot(58, 11, apple, 4); s.dot(44, 10, apple, 4); s.dot(12, 48, apple, 4);
@@ -83,11 +87,15 @@ const rookmother = () => { const s = pane(), fea = steps(s, ['#0c0b16', '#1d1c2c
   s.ell(46, 21, 9, 7.5, fea); s.ell(43, 18, 4.4, 3, sheen);
   /* the heavy beak, hooked at the tip */
   s.poly([[52, 16], [60, 17], [63, 20], [63, 24], [61, 22], [53, 26]], beak); s.edges(beak); s.line(54, 22, 61, 22, beak, 0); s.dot(54, 18, beak, 0);
+  /* form: the breast and the head as their own volumes (the head nearest us), the ruff's shadow on the breast, the far
+     wing pushed back; the reflected edge, cool on the black feathers */
+  const F = A.FORM; F.vol(s, fea, 46, 20, 9.4, 8, { pad: 1, lift: .05 }); F.cast(s, fea, 42, 30, 8, 1.8); F.vol(s, feaD, 42, 18, 9, 16, { max: 2 });
+  F.bounce(s, [fea, feaD, sheen, beak, leg]);
   s.outline();
   /* feathers scalloped over the breast */
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = 33 + c * 5 + (r % 2) * 2, y = 39 + r * 4; if (s.get(x, y) === fea && s.get(x + 1, y) === fea) { s.dot(x, y, fea, 1); s.dot(x + 1, y - 1, fea, 3); } }
   for (const x of [28, 37, 38, 47]) s.dot(x, 62, talon, 2);
-  const e = glow(s, '#e0403a', '#ffffff', '#ff9a7a'); s.dot(48, 19, e, 3); s.dot(49, 19, e, 4); s.dot(48, 20, e, 2); s.dot(49, 20, e, 2); s.line(45, 17, 50, 18, feaD, 0);
+  F.dab(s, 49, 19.8, 1.6, 1.4, '#30303f'); F.dab(s, 49, 19.9, 1.05, 1, '#e0403a'); F.dab(s, 49.3, 20.2, .45, .55, '#2a0808'); F.dab(s, 48.6, 19.5, .4, .4, '#ffffff'); s.line(45, 17, 50, 18, feaD, 0);
   return s; };
 
 /* ================= The Brinemaw: a crab the size of a rowing boat, one crusher claw raised ================= */
@@ -115,8 +123,12 @@ const brinemaw = () => { const s = pane(), sh = s.mat('#c8643a', { warm: '#ffe4c
   s.line(30, 30, 27, 38, weed, 3); s.line(31, 30, 29, 36, weed, 2); s.line(34, 30, 36, 37, weed, 1);
   /* eyestalks */
   limb(s, 27, 31, 26, 22, dk, 2); limb(s, 37, 31, 38, 22, dk, 2); s.ell(26.5, 20, 2.6, 2.6, eye); s.ell(38.5, 20, 2.6, 2.6, eye);
+  /* form: the carapace as one broad dome, the crusher's palm nearest us, the shell's rim shading the pale underside,
+     the eyestalks' shadows; the reflected edge on every plate */
+  const F = A.FORM; F.vol(s, sh, 30, 37, 21, 11, { pad: .98 }); F.vol(s, sh, 49.4, 14.6, 9.4, 8, { lift: .1 }); F.cast(s, pale, 32, 44.4, 15, 1.4);
+  F.bounce(s, [sh, dk, legM, pale]);
   s.outline();
-  s.dot(26, 19, eye, 4); s.dot(38, 19, eye, 4);
+  for (const x of [26.5, 38.5]) F.dab(s, x - .8, 19.2, .7, .7, '#ffffff');
   for (let x = 28; x <= 36; x += 2) s.dot(x, 44, dk, 0); s.line(29, 45, 35, 45, dk, 0);
   const b = s.mat('#a8e0f4'); for (const [x, y] of [[40, 46], [42, 43], [41, 40]]) s.dot(x, y, b, 3);
   return s; };
@@ -127,7 +139,7 @@ const lanternjack = () => { const s = pane(), coat = s.mat('#3a5060'), coatD = s
   /* the boathook, planted */
   limb(s, 9, 61, 13, 18, pole, 2); s.poly([[12, 18], [14, 11], [17, 9], [18, 12], [15, 13], [14, 18]], iron); s.dot(19, 14, iron, 3);
   /* boots and shins */
-  s.rect(18, 50, 4, 8, coatD); s.rect(27, 50, 4, 8, coatD); s.rect(16, 57, 7, 5, boot); s.rect(26, 57, 8, 5, boot);
+  A.HAND.tube(s, [[20, 50], [19.8, 57]], 2.3, 2, coatD); A.HAND.tube(s, [[29, 50], [29.2, 57]], 2.3, 2, coatD); s.ell(19, 59.6, 4, 2.6, boot); s.ell(29.6, 59.6, 4.4, 2.6, boot); s.ell(20, 57.4, 2.8, 1.4, boot); s.ell(29.2, 57.4, 2.8, 1.4, boot);
   /* the long coat with a torn hem */
   s.poly([[17, 23], [35, 23], [41, 54], [11, 54]], coat); cyl(s, coat); for (const x of [12, 17, 23, 30, 36]) tri(s, x, 53, x + 2, 58, x + 4, 53, coatD);
   s.line(26, 24, 24, 53, coatD, 1); s.poly([[21, 23], [26, 23], [26, 33]], coatD); s.poly([[31, 23], [27, 23], [27, 33]], coatD);
@@ -146,11 +158,17 @@ const lanternjack = () => { const s = pane(), coat = s.mat('#3a5060'), coatD = s
   s.line(19, 12, 18, 24, hair, 2); s.line(20, 12, 20, 21, hair, 1); s.line(33, 12, 34, 22, hair, 2);
   /* the battered stovepipe hat, crown knocked askew */
   s.poly([[14, 12], [38, 11], [36, 14], [16, 14]], hat); s.poly([[19, 12], [33, 11], [35, 1], [21, 0]], hat); s.edges(hat); s.poly([[19, 9], [33, 8], [33, 10], [19, 11]], band); s.dot(23, 3, hat, 1); s.dot(30, 5, hat, 1);
+  /* form (owner, 6 Dec 2026: lighting that reads in 3D): the coat as one gaunt volume, its arms their own tubes, the
+     brim's shadow over the eyes and the collar's on the chin, the boots' toes nearest us; the reflected edge */
+  const F = A.FORM; F.vol(s, coat, 25, 36, 13, 19); F.vol(s, coat, 15, 33, 4.4, 10, { lift: .08 }); F.vol(s, coat, 41, 29, 7, 4.4, { lift: .08 });
+  F.vol(s, skin, 25.4, 16, 6.6, 7.4, { pad: 1 }); F.cast(s, skin, 26, 13.6, 7, 1.4); F.cast(s, coat, 26, 25, 6, 2);
+  F.vol(s, boot, 19, 59, 4, 3); F.vol(s, boot, 29.6, 59, 4.4, 3); F.cyl(s, hat, 19, 35, 0, 11);
+  F.bounce(s, [coat, coatD, skin, boot, hat]);
   s.outline();
   /* lantern light: the glass core, and a warm rim on the side that faces it */
   s.dot(56, 18, lamp, 4); s.dot(55, 17, lamp, 4); s.dot(56, 19, lamp, 4);
   rim(s, [coat], 31, 52, 30, 42, '#c8c088'); rim(s, [skin], 13, 21, 26, 34, '#f0e8b0');
-  const e = glow(s, '#d8f8ff', '#ffffff', '#ffffff'); s.dot(23, 17, e, 3); s.dot(24, 17, e, 2); s.dot(28, 17, e, 3); s.dot(29, 17, e, 2); s.line(22, 15, 24, 15, hat, 0); s.line(28, 15, 30, 15, hat, 0);
+  for (const x of [23.6, 28.6]) { F.dab(s, x, 17.4, 1.8, 1.5, '#3a5058'); F.dab(s, x, 17.5, 1, 1, '#d8f8ff'); F.dab(s, x - .3, 17.2, .45, .45, '#ffffff'); } s.line(22, 15, 24, 15, hat, 0); s.line(28, 15, 30, 15, hat, 0);
   for (const [x, y] of [[15, 15], [37, 14], [22, 15]]) s.fix(x, y + 1, '#7ac8d8');
   return s; };
 
@@ -178,9 +196,14 @@ const hoarfang = () => { const s = pane(), fur = s.mat('#c8dce8', { cool: '#1a28
   s.ell(49, 36, 4, 3.4, belly);
   /* ears laid back */
   s.poly([[44, 26], [42, 16], [50, 23]], furD); s.poly([[48, 24], [50, 14], [55, 24]], fur); s.poly([[50, 22], [51, 17], [53, 23]], ear);
+  /* form: the deep chest and the haunch as their own volumes, the head nearest us, the jaw's shadow on the throat, the
+     belly in shade, the far legs pushed back; the reflected edge on the white coat */
+  const F = A.FORM; F.vol(s, fur, 26, 38, 15, 9); F.vol(s, fur, 43.4, 38.4, 8.4, 9.6, { lift: .08 }); F.vol(s, fur, 15, 41, 7.6, 9, { lift: .05 }); F.vol(s, fur, 51.4, 29.4, 8.4, 7.4, { lift: .1, pad: 1 });
+  F.vol(s, belly, 31, 45, 11, 3, { max: 2 }); F.cast(s, fur, 50, 37.6, 6, 1.8); F.vol(s, furD, 30, 50, 16, 12, { max: 2 });
+  F.bounce(s, [fur, furD, belly]);
   s.outline();
   s.dot(63, 32, nose, 2); s.dot(62, 32, nose, 2); s.dot(62, 31, nose, 4);
-  const e = glow(s, '#ffd24a', '#ffffff', '#fff0a0'); s.dot(55, 29, e, 3); s.dot(56, 29, e, 4); s.dot(55, 30, e, 2); s.dot(56, 30, e, 2); s.line(53, 27, 57, 28, nose, 2);
+  F.dab(s, 55.8, 29.8, 1.7, 1.4, '#5a6a80'); F.dab(s, 55.9, 29.9, 1.05, .95, '#ffd24a'); F.dab(s, 56.2, 30.2, .4, .6, '#2a1a08'); F.dab(s, 55.5, 29.5, .4, .4, '#ffffff'); s.line(53, 27, 57, 28, nose, 2);
   s.line(54, 33, 58, 33, furD, 1); s.line(52, 26, 55, 34, furD, 1);
   for (const [x, y] of [[60, 43], [62, 44], [58, 45]]) s.fix(x, y, '#d8f0ff');
   return s; };
@@ -203,10 +226,14 @@ const cairnwarden = () => { const s = pane(), st = s.mat('#8a8f98'), stD = s.mat
   for (const [x, y] of [[40, 27], [45, 40], [22, 52], [56, 43], [37, 18]]) s.dot(x, y, lich, 3);
   /* cracks */
   s.line(16, 34, 19, 40, st, 1); s.line(44, 36, 47, 42, st, 1); s.line(8, 44, 11, 49, st, 1); s.line(40, 55, 44, 57, stD, 1);
+  /* form: the capstone's brow shadow, the grave-stone set into the chest a little in shadow under the shoulders, creases
+     where the stones sit on each other; the reflected edge on every stone */
+  const F = A.FORM; F.cast(s, [st, stD, stL], 32, 23.4, 9, 1.4); F.cast(s, [st, stD], 32, 51.4, 12, 1.2); F.vol(s, slab, 31, 33, 7, 9, { lift: .05 });
+  F.bounce(s, [st, stD, stL, slab]);
   s.outline();
   const r = '#8af0ff', rd = '#3ab0c8'; for (let y = 31; y <= 40; y++) s.fix(32, y, y < 33 ? r : rd); for (let x = 29; x <= 35; x++) s.fix(x, 34, rd); s.fix(32, 34, r);
   for (const [x, y] of [[30, 32], [34, 32], [30, 36], [34, 36]]) s.fix(x, y, '#2a7a8a');
-  const e = glow(s, '#8af0ff', '#ffffff', '#d8ffff'); for (const x of [27, 35]) { s.dot(x, 16, e, 4); s.dot(x + 1, 16, e, 3); s.dot(x + 2, 16, e, 2); }
+  for (const x of [28.4, 36.4]) { F.dab(s, x, 16.4, 2, .9, '#3ab0c8'); F.dab(s, x - .2, 16.2, 1.3, .55, '#d8ffff'); F.dab(s, x - .8, 16.1, .45, .4, '#ffffff'); }
   return s; };
 
 /* ================= The Drowned Bellringer: a hooded ringer with the chapel bell that sank with him ================= */
@@ -228,8 +255,13 @@ const bellringer = () => { const s = pane(), robe = s.mat('#4a6a5e'), robeD = s.
   /* the hood, its dark opening, and fen weed hanging off it */
   s.ell(30, 14, 9, 9, robe); s.poly([[25, 7], [31, 0], [35, 7]], robe); s.ell(30.5, 16, 5.6, 6, hood, { flat: 2 });
   s.line(22, 16, 21, 26, weed, 3); s.line(39, 14, 41, 23, weed, 2); s.line(26, 21, 25, 29, weed, 2); s.ell(41, 24, 1.6, 1.2, weed); s.ell(21, 27, 1.6, 1.4, weed);
+  /* form: the hood a sphere with its dark opening, the robe one tall volume under the hood's shadow, the raised and the
+     carrying arm their own tubes, the bell's waist nearest us; the reflected edge */
+  const F = A.FORM; F.vol(s, robe, 29, 38, 15, 22); F.vol(s, robe, 29.4, 13, 9.4, 9.4, { pad: 1 }); F.vol(s, robe, 16.4, 23, 5, 5, { lift: .08 }); F.vol(s, robe, 41.6, 29.6, 5, 4.4, { lift: .08 });
+  F.cast(s, robe, 30, 23.6, 8, 1.8); F.vol(s, brass, 47.4, 42, 7.6, 9.6, { lift: .05 });
+  F.bounce(s, [robe, robeD, brass, bone]);
   s.outline();
-  const e = glow(s, '#9af0d0', '#ffffff', '#e0fff4'); eyes2(s, e, [[27, 15], [32, 15]]); s.dot(29, 20, bone, 1); s.dot(31, 20, bone, 1); s.dot(30, 21, bone, 2);
+  for (const x of [27.9, 32.9]) { F.dab(s, x, 15.9, 1.5, 1.2, '#3ac8a0'); F.dab(s, x - .1, 15.7, .9, .7, '#e0fff4'); F.dab(s, x - .5, 15.4, .4, .35, '#ffffff'); } s.dot(29, 20, bone, 1); s.dot(31, 20, bone, 1); s.dot(30, 21, bone, 2);
   for (const [x, y] of [[16, 62], [27, 63], [42, 62], [55, 57], [44, 59]]) s.fix(x, y, '#7ac8d8');
   return s; };
 
@@ -255,6 +287,10 @@ const gallowmoth = () => { const s = pane(), wing = s.mat('#d8d0e8', { warm: '#f
   for (const side of [-1, 1]) { const X = x => 32 + side * (x - 32); s.line(X(30), 17, X(23), 3, body, 2); for (let i = 0; i < 5; i++) s.line(X(29 - i * 1.4), 15 - i * 2.4, X(27 - i * 1.4), 15 - i * 2.4, body, 1); }
   /* legs reaching for the ground */
   for (const [a, b, c, d] of [[29, 38, 22, 60], [35, 38, 42, 60], [30, 42, 27, 61], [34, 42, 37, 61]]) s.line(a, b, c, d, body, 1);
+  /* form: the furry thorax and the head as spheres, the abdomen a banded tube nearest us, the head's shadow on the
+     thorax; the reflected edge, pale on the pale wings */
+  const F = A.FORM; F.vol(s, fuzz, 31.4, 29.4, 6, 6.4, { lift: .05 }); F.vol(s, body, 31.4, 20.4, 4.6, 4, { pad: 1 }); F.cast(s, fuzz, 32, 25, 4, 1.2);
+  F.bounce(s, [wing, wingD, hind, body, fuzz]);
   s.outline();
   for (const side of [-1, 1]) { const X = x => 32 + side * (x - 32); s.dot(X(13), 16, dot, 4); s.dot(X(13), 48, dot, 4); }
   s.dot(31, 29, dot, 2); s.dot(33, 29, dot, 2); s.dot(32, 31, dot, 2); s.dot(27, 20, eyeM, 4); s.dot(34, 20, eyeM, 4);
@@ -279,6 +315,8 @@ const slagmaw = () => { const s = pane(), rock = s.mat('#4a3a3a', { warm: '#ffd0
   s.poly([[9, 39], [20, 43], [32, 44], [44, 43], [55, 39], [51, 47], [32, 52], [13, 47]], rockD, { flat: 1 });
   s.poly([[12, 41], [21, 45], [32, 46], [43, 45], [52, 41], [48, 46], [32, 50], [16, 46]], lava); s.poly([[19, 46], [32, 48], [45, 46], [32, 49.5]], hot, { flat: 3 });
   for (const x of [17, 23, 29, 35, 41]) tri(s, x, 44.5, x + 1.5, 47.5, x + 3, 44.5, rockL, 3);
+  /* form: the reflected glow of the lava under every crust plate's shaded edge */
+  const F = A.FORM; F.bounce(s, [rock, rockL, rockD]);
   s.outline();
   /* molten eyes with slit pupils */
   for (const x of [19, 45]) { s.ell(x, 24, 3.6, 3.4, hot); s.dot(x, 23, rockD, 0); s.dot(x, 24, rockD, 0); s.dot(x, 25, rockD, 0); s.dot(x - 2, 22, hot, 4); s.dot(x - 1, 22, hot, 4); s.line(x - 4, 20, x + 3, 20, rockD, 1); }
@@ -314,8 +352,12 @@ const ashmatriarch = () => { const s = pane(), sc = s.mat('#8a3a3a', { warm: '#f
   for (const x of [55, 59]) { s.dot(x, 34, tooth, 3); s.dot(x, 35, tooth, 2); }
   for (const [x, y] of [[46, 32], [45, 28]]) tri(s, x + 1, y, x - 5, y - 1, x, y + 4, scD);
   s.ell(53, 26, 4, 1.6, scD, { flat: 2 });
+  /* form: the head nearest us, the brow's shadow over the eye, the jaw's on the throat, the far legs pushed back; the
+     reflected edge */
+  const F = A.FORM; F.vol(s, sc, 52, 28.4, 7.6, 6.6, { pad: 1, lift: .08 }); F.cast(s, sc, 44, 38, 4, 1.6); F.vol(s, scD, 34, 54, 12, 7, { max: 2 });
+  F.vol(s, sc, 27, 43.6, 15, 9.4, { pad: .96 }); F.bounce(s, [sc, scD, belly, mem, horn, hornD]);
   s.outline();
-  const e = glow(s, '#ffd24a', '#ffffff', '#fff0a0'); s.dot(54, 28, e, 3); s.dot(55, 28, e, 4); s.dot(54, 29, e, 2); s.line(52, 27, 57, 27, scD, 0); s.dot(61, 29, claw, 2);
+  F.dab(s, 54.8, 28.6, 1.6, 1.2, '#3a1418'); F.dab(s, 54.9, 28.7, 1, .8, '#ffd24a'); F.dab(s, 55.2, 28.9, .3, .55, '#2a1008'); F.dab(s, 54.5, 28.4, .38, .35, '#ffffff'); s.line(52, 27, 57, 27, scD, 0); s.dot(61, 29, claw, 2);
   s.line(26, 42, 30, 44, ash, 3); s.line(27, 43, 31, 45, sc, 1);
   for (const [x, y] of [[62, 25], [60, 23], [63, 21], [58, 20]]) s.fix(x, y, '#8a8080');
   for (const [x, y] of [[8, 28], [14, 31], [4, 22], [36, 5], [32, 26], [6, 36], [24, 2]]) s.fix(x, y, '#c8c0c0');
@@ -326,12 +368,12 @@ const ashmatriarch = () => { const s = pane(), sc = s.mat('#8a3a3a', { warm: '#f
 const stormram = () => { const s = pane(), wool = s.mat('#e8e4d0'), woolD = s.mat('#b8b090'), face = s.mat('#7a6450', { warm: '#ffe0b0' }), legC = s.mat('#54483e'), muzzle = s.mat('#d8ccb0'), horn = s.mat('#c8a04a', { warm: '#fff4c0' }), hornD = s.mat('#8a6a2a'), hoof = s.mat('#2a241e'),
     bolt = s.mat('#8adcff', { warm: '#ffffff' });
   /* far legs */
-  limb(s, 18, 48, 19, 59, legC, 4); limb(s, 42, 47, 42, 59, legC, 4); s.rect(16, 59, 6, 3, hoof); s.rect(40, 59, 6, 3, hoof);
+  limb(s, 18, 48, 19, 59, legC, 4); limb(s, 42, 47, 42, 59, legC, 4); s.ell(19, 60.4, 3.4, 1.8, hoof); s.ell(42.4, 60.4, 3.4, 1.8, hoof);
   /* the fleece: a big body made of curls */
   s.ell(27, 38, 19, 11, wool); for (const [x, y, r, m] of [[11, 32, 4, 1], [16, 28, 4.4, 0], [23, 26, 4.6, 1], [30, 26, 4.6, 0], [37, 28, 4.4, 1], [9, 40, 4.4, 0], [13, 46, 4.4, 1], [21, 48, 4.6, 0], [30, 49, 4.4, 1], [38, 47, 4.4, 0], [43, 40, 4.4, 1], [19, 36, 3.6, 0], [29, 37, 3.6, 1], [37, 36, 3.4, 0]]) s.ell(x, y, r, r * .9, m ? woolD : wool);
   s.ell(7, 34, 2.4, 3, wool);
   /* near legs, sturdy */
-  limb(s, 13, 50, 13, 59, legC, 4); limb(s, 36, 50, 37, 59, legC, 4); s.rect(11, 59, 6, 3, hoof); s.rect(35, 59, 6, 3, hoof);
+  limb(s, 13, 50, 13, 59, legC, 4); limb(s, 36, 50, 37, 59, legC, 4); s.ell(13.4, 60.4, 3.6, 1.9, hoof); s.ell(37.4, 60.4, 3.6, 1.9, hoof);
   /* the head, pushed forward on a thick neck, a pale muzzle and a woolly beard */
   s.ell(44, 32, 6, 7, wool); s.ell(51, 27, 7, 6.4, face); s.poly([[53, 24], [61, 29], [62, 34], [58, 36], [52, 33]], face); s.edges(face); s.ell(59, 32, 3, 3, muzzle); s.ell(53, 37, 2.6, 3.4, woolD);
   /* the great curled horn, round the ear and forward under the eye */
@@ -340,10 +382,14 @@ const stormram = () => { const s = pane(), wool = s.mat('#e8e4d0'), woolD = s.ma
   /* the crown of lightning between the horns */
   const zig = pts => { for (let i = 1; i < pts.length; i++) s.thick(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], bolt, 2); };
   zig([[40, 16], [37, 10], [40, 9], [36, 1]]); zig([[46, 14], [48, 8], [45, 7], [48, 0]]); zig([[52, 18], [57, 12], [54, 11], [60, 4]]);
+  /* form: the fleece as one big rounded body under its curls (the curls keep their own light), the face nearest us, the
+     horn's shadow on the cheek and the jaw's on the neck; the reflected edge on the wool */
+  const F = A.FORM; F.vol(s, wool, 27, 37, 20, 13, { min: 2 }); F.vol(s, face, 54, 29, 8, 6.6, { lift: .08 }); F.cast(s, face, 50, 29.6, 3, 2.4); F.cast(s, wool, 47, 37.6, 5, 2);
+  F.vol(s, hoof, 25, 60, 22, 3); F.bounce(s, [wool, woolD, face, legC, horn, muzzle]);
   s.outline();
   for (const [x, y] of [[36, 1], [48, 0], [60, 4]]) s.fix(x, y, '#ffffff');
   for (const [x, y] of [[33, 4], [42, 3], [54, 5], [62, 9], [38, 13]]) s.fix(x, y, '#c8f0ff');
-  const e = glow(s, '#ffe060', '#ffffff', '#fff6b0'); s.dot(54, 26, e, 3); s.dot(55, 26, e, 2); s.line(53, 25, 56, 25, hoof, 2); s.dot(61, 31, hoof, 2); s.line(58, 34, 61, 34, hoof, 1);
+  F.dab(s, 54.8, 26.6, 1.6, 1.1, '#3a2a1e'); F.dab(s, 54.9, 26.7, 1, .75, '#ffe060'); F.dab(s, 55.1, 26.8, .7, .3, '#2a1a08'); F.dab(s, 54.4, 26.4, .35, .3, '#ffffff'); s.line(53, 25, 56, 25, hoof, 2); s.dot(61, 31, hoof, 2); s.line(58, 34, 61, 34, hoof, 1);
   return s; };
 
 /* ================= Cloudbreaker: a great finned thing breaching out of the cloud sea ================= */
@@ -362,9 +408,13 @@ const cloudbreaker = () => { const s = pane(), back = s.mat('#4a6ea8', { warm: '
   for (const [x, y] of [[53, 22], [56, 20], [59, 18]]) tri(s, x, y, x + 1, y + 2.5, x + 2, y - 1, tooth, 3); for (const [x, y] of [[54, 26], [57, 24], [60, 23]]) tri(s, x, y + 1, x + 1, y - 2, x + 2, y + .5, tooth, 3);
   /* the cloud sea it rises from, laid over its tail */
   for (const [x, y, rx, ry, m] of [[4, 58, 8, 5, 1], [14, 56, 7, 5.4, 0], [24, 58, 8, 5, 1], [34, 56, 7, 5, 0], [44, 58, 8, 5, 1], [54, 57, 7, 5, 0], [62, 59, 6, 4.6, 1], [10, 61, 9, 3, 0], [30, 62, 10, 3, 1], [50, 62, 10, 3, 0]]) s.ell(x, y, rx, ry, m ? cloudD : cloud);
+  /* form: the arching body as one long volume, the head nearest us, the pale throat in its own shade, the fins turned
+     away; the reflected edge, cool from the cloud sea below */
+  const F = A.FORM; F.vol(s, back, 34, 31, 24, 18, { pad: 1.2 }); F.vol(s, back, 51, 16, 8.4, 7.4, { lift: .1, pad: 1 }); F.vol(s, belly, 40, 42, 18, 12, { max: 3 });
+  F.bounce(s, [back, belly, fin, cloud, cloudD]);
   s.outline();
   for (const [x, y] of [[31, 31], [36, 25], [42, 21], [26, 37], [44, 13], [20, 43], [50, 10], [56, 12]]) s.dot(x, y, spot, 3);
-  const e = steps(s, ['#0c1424', '#0c1424', '#1a2438', '#1a2438', '#ffffff']); s.dot(53, 15, e, 2); s.dot(54, 15, e, 2); s.dot(53, 16, e, 2); s.dot(54, 16, e, 2); s.dot(53, 15, e, 4); s.line(51, 13, 55, 13, fin, 0);
+  F.dab(s, 53.6, 15.8, 1.7, 1.5, '#2a3e64'); F.gaze(s, 53.6, 15.9, { rx: 1, ry: 1.1, col: '#0c1424', light: '#ffffff' }); s.line(51, 13, 55, 13, fin, 0);
   for (const [x, y] of [[8, 20], [12, 22], [60, 40], [62, 42]]) s.fix(x, y, '#c8d4ec');
   return s; };
 

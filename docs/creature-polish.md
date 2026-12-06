@@ -112,6 +112,26 @@ its warm light on the helm.
 - **Hand batch 1** (21, `js/pixel_hand_1.js`, Willowbrook and Mossbarrow): drawn with the bosses' painter and the hand
   kit, an expression and a signature detail in both views (the rat's cheese, the hexer's hat, the brute's field gate).
   Their tower floors are not (batches 3 and 5).
+
+Polish pass 3 (set D) brought all 49 up to the polished standard of `js/pixel_polish_0.js`:
+- The bosses and mini-bosses keep their drawings and gain the shared form kit `A.FORM` (js/pixel_bosses.js: `vol`,
+  `cyl`, `cast`, `bounce`, `top`, `dab`, `gaze`, `ink`). Each volume is lit on its own from the top left and a little
+  toward us, with a core shadow and a cool reflected edge on the lower right. There is occlusion under hats, chins,
+  beards and where arms meet the body, and eyes sit in sockets with a catch-light.
+- Captain Barnacle and Morwenna are redrawn. Lanternjack's legs and Old Tusk's face are reworked, and Hollow King's
+  and the Drowned Abbot's square sockets are now round.
+- The hand batch gets the same form light read off each figure's silhouette (`relief` in js/pixel_hand_1.js; thin
+  parts and inner holes keep their drawn light). The grey wolf's front legs and nose are redrawn, and the dire wolf's
+  face, legs and grizzle are redrawn as round forms and hair strokes, with no dotted noise. Their tower floors
+  (`tw_willowbrook_3`, `tw_mossbarrow_2`, `tw_mossbarrow_4`, js/pixel_polish_5.js) follow automatically.
+- Follow-up: each boss's 32 × 32 sprite (lists, cards, the foe card, Where to fight, trophies) is now its polished
+  64 × 64 drawing at half size (`A.bossSmall`, pixel_bosses.js). The entries in pixel_creatures.js, minibosses.js and
+  towers.js ask for it and fall back to their old drawings only if it is missing.
+- Goblin faces are modelled round at fine detail: an inked brow over a shadowed brow ridge, round eyes in sockets
+  with a catch-light, a lit nose with a shadow under it, a lit cheek and a chin shadow.
+- The mossback's legs keep their drawn light (`s.keepLight`). The dire wolf's back stops one step above its base.
+- The boss painter's tube and polygon rasterisers are faster, with identical output. Pyrrhax now draws in about
+  100 ms at 6×.
 - **The hero** (`js/pixel_hero_fine.js`, 48 × 64 at twice the detail; the 24 × 32 work figure) is outside this redraw.
 - **Fish** (`A.fishPortrait`, `js/pixel_nodes.js`, 64 × 64 sources shared with the field guide and cooked dishes) are
   not animated and already on the 64 × 64 source.
@@ -240,27 +260,27 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rat` | Giant rat | monsters / people (hand batch 1) | pixel_hand_1.js `rat` (own) | same | at standard | - |
-| `goblin` | Goblin | monsters / people (hand batch 1) | pixel_hand_1.js `goblin` (own) | same | at standard | - |
-| `wolf` | Grey wolf | monsters / people (hand batch 1) | pixel_hand_1.js `wolf` (own) | same | at standard | - |
-| `scarecrow` | Haunted scarecrow | monsters / people (hand batch 1) | pixel_hand_1.js `scarecrow` (own) | same | at standard | - |
-| `brambleback` | Brambleback | monsters / people (hand batch 1) | pixel_hand_1.js `brambleback` (own) | same | at standard | - |
-| `lanternmoth` | Lantern moth | monsters / people (hand batch 1) | pixel_hand_1.js `lanternmoth` (own) | same | at standard | - |
-| `rilljaw` | Rilljaw | monsters / people (hand batch 1) | pixel_hand_1.js `rilljaw` (own) | same | at standard | - |
-| `tattercap` | Tattercap | monsters / people (hand batch 1) | pixel_hand_1.js `tattercap` (own) | same | at standard | - |
-| `rootbound` | The Rootbound | monsters / people (hand batch 1) | pixel_hand_1.js `rootbound` (own) | same | at standard | - |
-| `goblin_slinger` | Goblin slinger | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_slinger` (own) | same | at standard | - |
-| `thicket_spider` | Thicket spider | monsters / people (hand batch 1) | pixel_hand_1.js `thicket_spider` (own) | same | at standard | - |
-| `goblin_hexer` | Goblin hexer | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_hexer` (own) | same | at standard | - |
-| `goblin_brute` | Goblin brute | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_brute` (own) | same | at standard | - |
-| `poacher` | Poacher | monsters / people (hand batch 1) | pixel_hand_1.js `poacher` (own) | same | at standard | - |
-| `mossback_spider` | Mossback spider | monsters / people (hand batch 1) | pixel_hand_1.js `mossback_spider` (own) | same | at standard | - |
-| `barrow_ghoul` | Barrow ghoul | monsters / people (hand batch 1) | pixel_hand_1.js `barrow_ghoul` (own) | same | at standard | - |
-| `grave_robber` | Grave robber | monsters / people (hand batch 1) | pixel_hand_1.js `grave_robber` (own) | same | at standard | - |
-| `bramble_witch` | Bramble witch | monsters / people (hand batch 1) | pixel_hand_1.js `bramble_witch` (own) | same | at standard | - |
-| `dire_wolf` | Dire wolf | monsters / people (hand batch 1) | pixel_hand_1.js `dire_wolf` (own) | same | at standard | - |
-| `mudling` | Mudling | monsters / people (hand batch 1) | pixel_hand_1.js `mudling` (own) | same | at standard | - |
-| `goblin_raider` | Goblin raider | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_raider` (own) | same | at standard | - |
+| `rat` | Giant rat | monsters / people (hand batch 1) | pixel_hand_1.js `rat` (own) | same | polished | pass 3d |
+| `goblin` | Goblin | monsters / people (hand batch 1) | pixel_hand_1.js `goblin` (own) | same | polished | pass 3d |
+| `wolf` | Grey wolf | monsters / people (hand batch 1) | pixel_hand_1.js `wolf` (own) | same | polished | pass 3d |
+| `scarecrow` | Haunted scarecrow | monsters / people (hand batch 1) | pixel_hand_1.js `scarecrow` (own) | same | polished | pass 3d |
+| `brambleback` | Brambleback | monsters / people (hand batch 1) | pixel_hand_1.js `brambleback` (own) | same | polished | pass 3d |
+| `lanternmoth` | Lantern moth | monsters / people (hand batch 1) | pixel_hand_1.js `lanternmoth` (own) | same | polished | pass 3d |
+| `rilljaw` | Rilljaw | monsters / people (hand batch 1) | pixel_hand_1.js `rilljaw` (own) | same | polished | pass 3d |
+| `tattercap` | Tattercap | monsters / people (hand batch 1) | pixel_hand_1.js `tattercap` (own) | same | polished | pass 3d |
+| `rootbound` | The Rootbound | monsters / people (hand batch 1) | pixel_hand_1.js `rootbound` (own) | same | polished | pass 3d |
+| `goblin_slinger` | Goblin slinger | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_slinger` (own) | same | polished | pass 3d |
+| `thicket_spider` | Thicket spider | monsters / people (hand batch 1) | pixel_hand_1.js `thicket_spider` (own) | same | polished | pass 3d |
+| `goblin_hexer` | Goblin hexer | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_hexer` (own) | same | polished | pass 3d |
+| `goblin_brute` | Goblin brute | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_brute` (own) | same | polished | pass 3d |
+| `poacher` | Poacher | monsters / people (hand batch 1) | pixel_hand_1.js `poacher` (own) | same | polished | pass 3d |
+| `mossback_spider` | Mossback spider | monsters / people (hand batch 1) | pixel_hand_1.js `mossback_spider` (own) | same | polished | pass 3d |
+| `barrow_ghoul` | Barrow ghoul | monsters / people (hand batch 1) | pixel_hand_1.js `barrow_ghoul` (own) | same | polished | pass 3d |
+| `grave_robber` | Grave robber | monsters / people (hand batch 1) | pixel_hand_1.js `grave_robber` (own) | same | polished | pass 3d |
+| `bramble_witch` | Bramble witch | monsters / people (hand batch 1) | pixel_hand_1.js `bramble_witch` (own) | same | polished | pass 3d |
+| `dire_wolf` | Dire wolf | monsters / people (hand batch 1) | pixel_hand_1.js `dire_wolf` (own) | same | polished | pass 3d |
+| `mudling` | Mudling | monsters / people (hand batch 1) | pixel_hand_1.js `mudling` (own) | same | polished | pass 3d |
+| `goblin_raider` | Goblin raider | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_raider` (own) | same | polished | pass 3d |
 
 ### Tower floors
 
@@ -303,34 +323,34 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `grubnash` | Grubnash the Goblin Chief | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | at standard | - |
-| `oldtusk` | Old Tusk the Boar King | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | at standard | - |
-| `barnacle` | Captain Barnacle | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | at standard | - |
-| `frostmaw` | Frostmaw the Ice Troll | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | at standard | - |
-| `morwenna` | Morwenna the Bog Witch | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | at standard | - |
-| `pyrrhax` | Pyrrhax the Ember Wyrm | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | at standard | - |
-| `zephyrion` | Zephyrion the Storm Roc | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | at standard | - |
-| `hollowking` | The Hollow King | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | at standard | - |
-| `gnarlroot` | Gnarlroot | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `rookmother` | The Rookmother | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `brinemaw` | The Brinemaw | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `lanternjack` | Lanternjack | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `hoarfang` | Hoarfang | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `cairnwarden` | The Cairn Warden | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `bellringer` | The Drowned Bellringer | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `gallowmoth` | Gallowmoth | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `slagmaw` | Slagmaw | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `ashmatriarch` | The Ashen Matriarch | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `stormram` | The Stormcrown Ram | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `cloudbreaker` | Cloudbreaker | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | at standard | - |
-| `tw_squeak` | Old Squeak, King of Rats | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | at standard | - |
-| `tw_greenknight` | The Green Knight | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | at standard | - |
-| `tw_keeper` | The Keeper of the Lamp | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | at standard | - |
-| `tw_rimebeard` | Jarl Rimebeard | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | at standard | - |
-| `tw_abbot` | The Drowned Abbot | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | at standard | - |
-| `tw_ashka` | Forge-Mother Ashka | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | at standard | - |
-| `tw_bellringer` | The Last Bellringer | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | at standard | - |
-| `tw_shadow` | The King’s Shadow | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | at standard | - |
+| `grubnash` | Grubnash the Goblin Chief | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | polished | pass 3d |
+| `oldtusk` | Old Tusk the Boar King | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | polished | pass 3d |
+| `barnacle` | Captain Barnacle | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | polished | pass 3d |
+| `frostmaw` | Frostmaw the Ice Troll | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | polished | pass 3d |
+| `morwenna` | Morwenna the Bog Witch | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | polished | pass 3d |
+| `pyrrhax` | Pyrrhax the Ember Wyrm | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | polished | pass 3d |
+| `zephyrion` | Zephyrion the Storm Roc | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | polished | pass 3d |
+| `hollowking` | The Hollow King | bosses & minis | pixel_bosses.js `BIG` 64 x 64, one drawing for both views; 32 x 32 sprite pixel_creatures.js | same | polished | pass 3d |
+| `gnarlroot` | Gnarlroot | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `rookmother` | The Rookmother | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `brinemaw` | The Brinemaw | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `lanternjack` | Lanternjack | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `hoarfang` | Hoarfang | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `cairnwarden` | The Cairn Warden | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `bellringer` | The Drowned Bellringer | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `gallowmoth` | Gallowmoth | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `slagmaw` | Slagmaw | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `ashmatriarch` | The Ashen Matriarch | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `stormram` | The Stormcrown Ram | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `cloudbreaker` | Cloudbreaker | bosses & minis | pixel_minibosses.js 64 x 64, one drawing for both views; 32 x 32 sprite minibosses.js | same | polished | pass 3d |
+| `tw_squeak` | Old Squeak, King of Rats | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | polished | pass 3d |
+| `tw_greenknight` | The Green Knight | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | polished | pass 3d |
+| `tw_keeper` | The Keeper of the Lamp | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | polished | pass 3d |
+| `tw_rimebeard` | Jarl Rimebeard | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | polished | pass 3d |
+| `tw_abbot` | The Drowned Abbot | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | polished | pass 3d |
+| `tw_ashka` | Forge-Mother Ashka | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | polished | pass 3d |
+| `tw_bellringer` | The Last Bellringer | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | polished | pass 3d |
+| `tw_shadow` | The King’s Shadow | bosses & minis | pixel_bosses.js `BIG` (tower boss) 64 x 64, one drawing for both views; 32 x 32 sprite towers.js | same | polished | pass 3d |
 
 ### Mythical beasts of Beastmastery (D.MYTHS; captured as `wild_<id>`)
 
