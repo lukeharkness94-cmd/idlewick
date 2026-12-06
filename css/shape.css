@@ -431,4 +431,5 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 /* the rail's "New" tag */
 .dk-new{background:#f2c94c!important;color:#1d1309!important}
 /* the shop's skill shelf: the picture clear of the button's edge and of its name */
-button[data-do="skillcommission"]{padding-left:10px!important;padding-right:10px!important;column-gap:8px!important;gap:8px!important}
+#shop-skill-families .btn{padding-left:10px!important;padding-right:10px!important;column-gap:8px!important;gap:8px!important}
+.nt-art:has(>img:is([data-do],[role=button])){width:auto!important;height:auto!important;min-width:34px;min-height:34px}
