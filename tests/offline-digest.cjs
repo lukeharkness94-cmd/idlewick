@@ -32,10 +32,12 @@ const url = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
       await page.locator('.wb-digest').waitFor({ timeout: 240000 });
       const ms = Date.now() - started;
       assert.equal(await page.evaluate(hours => DQ.offlineEff(hours * 3600000), hours), credited * wait);
-      assert.match(await page.locator('.wb-hello p').innerText(), new RegExp(credited + 'h.*of work credited'));
+      /* Keep it short (6 Dec 2026): the credited time shows only when it differs from the time away; the taper rule is its tooltip */
+      if (credited < hours) { assert.match(await page.locator('.wb-hello p').innerText(), new RegExp(credited + 'h.*of work credited')); assert.match(await page.locator('.wb-hello p').getAttribute('data-tip'), /full speed/); }
+      else assert.equal(await page.locator('.wb-hello p').count(), 0);
       assert.match(await page.locator('.wb-totals').innerText(), /XP.*coins/is);
       assert.equal(await page.locator('.wb-activities .wb-activity').count() >= 1, true);
-      assert.match(await page.locator('.wb-activity').first().innerText(), /XP per hour/);
+      assert.match(await page.locator('.wb-activity h3').first().getAttribute('data-tip'), /XP per hour/);
       assert.match(await page.locator('.wb-main-quest').innerText(), /First Steps.*Chop 5 logs.*0 \/ 5/is);
       assert.equal(await page.locator('.wb #inboxbox, .wb [data-do="openevent"]').count(), 0);
       const pending = await page.evaluate(() => DQ.S.inbox.length);

@@ -69,12 +69,14 @@ U.render=(...args)=>{const result=render(...args);
  if(U.view==='combat'){const head=document.querySelector('.hud-train .kit-head');if(head&&!head.querySelector('[data-b="dps"]'))head.insertAdjacentHTML('afterend',`<small class="combat-dps" data-b="dps" data-tip="text:Expected ordinary attack damage per second against this creature. Includes hit chance, speed and damage type; excludes ability bursts, companions and special phases."></small>`);const el=document.querySelector('[data-b="dps"]');if(el)U.B.dps(el);}
  if(U.view==='projects'){
   document.querySelectorAll('.local-project-payoff .tag').forEach(e=>e.remove());
-  const wrap=document.querySelector('#view .village-map>.phead');if(wrap&&!wrap.querySelector('.village-standing')){
+  const wrap=document.querySelector('#view .village-map>.phead');if(wrap&&!wrap.querySelector('.village-progress')){
+   /* kept short (owner, 6 Dec 2026): one chip for how far the town has come and what finishing it earns; standing
+      (10 a building, so the same count) goes in its tooltip, never a second bar */
    const town=S().town,have=Q.localStanding(town),max=Object.values(D.PROJECTS).filter(p=>p.town===town&&!p.relic).length*10;
-   wrap.querySelector('small')?.remove();wrap.insertAdjacentHTML('beforeend',`<div class="village-standing" role="group" aria-label="Village standing"><b>Local standing ${have} / ${max}</b><span class="bar"><i style="width:${max?have/max*100:0}%"></i></span><small>Restore buildings to open local supplies. Standing is permanent and never spent.</small></div>`);
-   const r=D.TOWN_RESTORED&&D.TOWN_RESTORED[town],all=Q.townSites(town),done=all.filter(id=>S().projects[id]).length;
-   /* the whole-town reward (local_standing.js): what restoring every building earns, and how far along it is */
-   if(r)wrap.insertAdjacentHTML('beforeend',`<div class="town-reward ${Q.townRestored(town)?'done':''}" title="${Q.townRestored(town)?'Earned by restoring every building in this town':'Restore every building in this town to earn this'}">${ico('house')}<b>${Q.townRestored(town)?(Q.townRewardActive(town)?'Town restored':'Paused: repair'):`Town ${done}/${all.length}`}</b><span>${esc(r.text)}</span></div>`);
+   const r=D.TOWN_RESTORED&&D.TOWN_RESTORED[town],all=Q.townSites(town),done=all.filter(id=>S().projects[id]).length,whole=Q.townRestored(town);
+   wrap.querySelector('small')?.remove();
+   const tip=`Local standing ${have} / ${max}: restored buildings open local supplies.${r?` ${whole?'Every building restored':'Restore every building'}: ${r.text}.`:''}`;
+   wrap.insertAdjacentHTML('beforeend',`<div class="town-reward village-progress ${whole?'done':''}" role="group" aria-label="Village restoration" data-tip="text:${esc(tip)}">${ico('house')}<b>${whole?(Q.townRewardActive(town)?'Town restored':'Paused: repair'):`${done} / ${all.length} restored`}</b>${r?`<span>${esc(r.text)}</span>`:''}</div>`);
   }
 
  }

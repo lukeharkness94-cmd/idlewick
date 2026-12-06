@@ -33,7 +33,7 @@ const fs=require('node:fs');
   /* Part B: Home is the compact glance (one goal, one action); the unlock roadmap sits on Activity & goals, and Cooking is a starter skill (the first fight needs a cooked meal) */
   assert.equal(await page.locator('.home-glance').count(),1);assert.equal(await page.locator('#view .unlock-roadmap').count(),0);
   assert.equal(await page.evaluate(()=>DQ.skillUnlocked('cooking')),true,'Cooking is open from the start');
-  await page.locator('.home-next [data-do="go"][data-a="activity"]').click();assert.equal(await page.evaluate(()=>DQ.ui.view),'activity');
+  /* Keep it short (6 Dec 2026): Home's Activity & goals button repeated the page tab, so the tab opens it */await page.locator('.subnav [data-do="go"][data-a="activity"]').click();assert.equal(await page.evaluate(()=>DQ.ui.view),'activity');
   const roadmap=await page.locator('.unlock-roadmap').innerText();
   assert.doesNotMatch(roadmap,/Cooking/);assert.match(roadmap,/Mining/);assert.match(roadmap,/0\/10\s*Gathering actions/i);
   await page.evaluate(()=>{DQ.S.stats.chop=10;DQ.give('tool_'+DQ.toolKey('mining')+'_'+DQ.data.TOOL_ORDER[0],1);DQ.checkActionUnlocks();});

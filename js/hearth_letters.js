@@ -78,7 +78,7 @@ Q.on && Q.on('ui', () => { const now = Date.now(), dt = now - last; last = now; 
 /* ---------- reading ---------- */
 const when = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 Q.letterHtml = l => { const f = folk(l.from) || { n: 'A friend' };
-  return `<div class="letter-paper"><div class="letter-head">${Q.folkPortrait ? Q.folkPortrait(f.n, 64, 'letter-face') : ''}<span><b>${esc(f.n)}</b><small>${esc(f.role || '')}${D.TOWN[f.town] ? ' · ' + esc(D.TOWN[f.town].name) : ''} · ${esc(when(l.at))}</small></span></div>
+  return `<div class="letter-paper"><div class="letter-head">${Q.folkPortrait ? Q.folkPortrait(f.n, 64, 'letter-face') : ''}<span><small>${esc(f.role || '')}${D.TOWN[f.town] ? ' · ' + esc(D.TOWN[f.town].name) : ''} · ${esc(when(l.at))}</small></span></div>
     <p class="letter-hi">${esc(l.hi)}</p><p>${esc(l.text)}</p><p class="letter-bye">${esc(l.bye)}</p><p class="letter-sign">${esc(f.n)}</p></div>`; };
 UI.DO.letteropen = id => { const L = box(), l = L.list.find(x => x.id === id) || Q.lettersWaiting()[0]; if (!l) return; const f = folk(l.from) || { n: 'A friend' };
   if (!l.read) { l.read = true; l.readAt = Date.now(); Q.save && Q.save(); }

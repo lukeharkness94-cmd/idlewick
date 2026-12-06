@@ -2597,3 +2597,11 @@ html:is(.short,.lw-1600,.lw-1300) #view .combat-x.cw-fighting .cw-next-body>.bos
 .project-card .proj-line.ok .proj-t{color:var(--good)}
 .project-card>.project-actions{margin:8px 0 0;flex:none}
 .project-card .local-project-payoff{margin:0 0 8px}
+
+/* Kept short (owner, 6 Dec 2026), the shop's footer: Sell ×1 and Sell all share the detail column's width without
+   running off its edge on a 1280 × 720 window */
+#view .shop-task .shop-detail-actions .shop-action>.btn{min-width:0;gap:6px;padding-inline:8px}
+/* Workers: the beds label sits above its count instead of running into it */
+#view .worker-beds .wb-now>.k{display:block}
+/* the story screen: with its "task keeps running" line gone, the return button keeps to the right (Keep it short, 6 Dec 2026) */
+.story-controls>[data-do="storynext"]{margin-inline-start:auto}

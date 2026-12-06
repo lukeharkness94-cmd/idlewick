@@ -19,10 +19,11 @@ UI.timePanel = () => `<section class="panel timep"><div class="phead"><h2>Time</
 
 /* ---------- Teaser pages: see what is coming, and how far away it is ---------- */
 const heroEta = adv => { const rate = D.SKILLS.reduce((a, s) => a + DQ.xpRate(s.id), 0), need = D.advReq(adv) - DQ.totalXp(); return rate > 0 && need > 0 ? `About ${DQ.fmtTime(need / rate)} at your current pace.` : ''; };
-UI.teaser = o => `<section class="panel locked-page teaser fancy" style="--c:${o.col || '#d8a64a'}"><div class="big">${ico(o.ic)}</div>
-  <span class="k">Coming at Hero level ${o.adv}</span><h2>${o.title}</h2><p>${o.blurb}</p>
-  <ul class="tz-list">${o.bullets.map(b => `<li>${ico('star')}<span>${b}</span></li>`).join('')}</ul>
-  <div class="tz-prog"><div class="tz-row"><span>You are Hero level <b class="mono" data-b="adv"></b></span><span class="mono">${o.adv} needed</span></div><span class="bar"><i style="width:${Math.min(100, DQ.totalXp() / Math.max(1, D.advReq(o.adv)) * 100).toFixed(1)}%"></i></span><small class="dim">${heroEta(o.adv) || 'Every task you do earns Hero experience.'}</small></div>
+/* kept short (owner, 6 Dec 2026): the name, one line of what it is, the level it needs once and the way on; the
+   details that were bullets sit in the picture's tooltip */
+UI.teaser = o => `<section class="panel locked-page teaser fancy" style="--c:${o.col || '#d8a64a'}"><div class="big" data-tip="text:${DQ.esc(o.bullets.join('. '))}.">${ico(o.ic)}</div>
+  <h2>${o.title}</h2><p>${o.blurb}</p>
+  <div class="tz-prog"><div class="tz-row"><span>Hero level <b class="mono" data-b="adv"></b> / ${o.adv}</span></div><span class="bar"><i style="width:${Math.min(100, DQ.totalXp() / Math.max(1, D.advReq(o.adv)) * 100).toFixed(1)}%"></i></span>${heroEta(o.adv) ? `<small class="dim">${heroEta(o.adv)}</small>` : ''}</div>
   <div class="quick"><button class="btn primary" data-do="go" data-a="overview">${ico('arrow')}See what to do next</button></div></section>`;
 const TEASERS = {
   house: () => ({ ic: 'house', title: 'Your own house', adv: D.HOUSE.adv, col: '#d8a64a', blurb: `Buy ${D.HOUSE.where} and make it yours.`, bullets: ['Build rooms and fit them out with logs, bars and coins', 'Fittings give permanent bonuses: more XP, faster crops, health regeneration', 'A storage chest adds backpack slots, and trophies show off your boss kills'] }),

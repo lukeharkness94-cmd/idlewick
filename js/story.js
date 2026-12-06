@@ -69,7 +69,7 @@ function draw(){
  root.querySelector('.story-response').innerHTML=c?`<small class="story-remembered">Your decision: ${esc(c.label)}${c.effect?' · '+esc(text(c.effect)):''}</small>`:'';
  root.querySelector('.story-options').innerHTML=(active.error?`<p class="story-error" role="alert">${esc(active.error)}</p>`:'')+(choices?`<div class="story-choices" role="group" aria-label="Your decision">${choices}</div>`:'');
  const arrival=active.modal.classList.contains('op-arrival');
- root.querySelector('.story-controls').innerHTML=waiting?`<button class="btn sm" data-do="storyskip">Decide later</button>${arrival?'':'<small>Choose a response · your task keeps running</small>'}`:`${arrival?'':'<small>Your task keeps running</small>'}<button class="btn primary" data-do="storynext">${esc(arrival?'Enter Willowbrook':s.doneLabel||'Return to game')}</button>`;
+ root.querySelector('.story-controls').innerHTML=waiting?`<button class="btn sm" data-do="storyskip">Decide later</button>`:`<button class="btn primary" data-do="storynext">${esc(arrival?'Enter Willowbrook':s.doneLabel||'Return to game')}</button>`;
  const reduced=S().settings.reduceFx||matchMedia('(prefers-reduced-motion: reduce)').matches;
  person.getAnimations().forEach(a=>a.cancel());
  /* the lines arrive one after another, quickly; a decision's answer arrives alone */
