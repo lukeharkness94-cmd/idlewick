@@ -12,9 +12,9 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       for (const k of ['magic', 'melee', 'ranged']) S.xp[k] = D.XPF[50]; S.atkXp = D.XPF[50]; S.equip.weapon = 'staff_normal'; DQ.give('rune', 500); DQ.give('bread', 50);
       DQ.go('combat'); DQ.startAct('fight', 'chicken', { quiet: true }); DQ.ui.updateEncounter && DQ.ui.updateEncounter(); });
     const r = await p.evaluate(() => new Promise(res => {
-      const M = DQ.combatMotion, log = []; let said = 0, shot = false, last = null, aliveSince = null, deaths = 0, unseen = 0, shotsAtNothing = 0, prevShots = 0; const t0 = performance.now();
+      const M = DQ.combatMotion, log = []; let said = 0, watched = false, shot = false, last = null, aliveSince = null, deaths = 0, unseen = 0, shotsAtNothing = 0, prevShots = 0; const t0 = performance.now();
       DQ.frame.add((dt, now) => { const s = M.state('foe'), shown = M.foeShown(), shots = M.fxLive().shots.length;
-        if (s !== last) { log.push(s); if (s === 'death') { deaths++; if (aliveSince === null || now - aliveSince < 250) unseen++; aliveSince = null; } last = s; }
+        if (s !== last) { log.push(s); if (s === 'death') { deaths++; if (watched && (aliveSince === null || now - aliveSince < 250)) unseen++; aliveSince = null; watched = true; } /* the first creature was on stage before the watch began (a busy machine starts it late), so it is not judged */ last = s; }
         if (shown.visible && aliveSince === null) aliveSince = now;
         const vs = document.querySelector('.encounter-arena .mid .vs'); if (DQ.fight && DQ.restLeft() > 0 && vs && /Next creature approaching/.test(vs.textContent)) { said++; if (!shot) { shot = true; window.__pauseShot = true; } }
         if (shots > prevShots && (s === 'dead' || !shown.ready)) shotsAtNothing++; prevShots = shots;
