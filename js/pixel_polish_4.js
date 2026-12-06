@@ -37,6 +37,22 @@ const painter = (w, h, k = 1) => { let s = null; const was = A.scaleNow ? A.scal
 const SKIN3 = { fair: ['#f2c9a0', '#d9a77c', '#b9825c'], light: ['#e8b98e', '#cc9a70', '#a87650'], tan: ['#c98e5e', '#a87048', '#84553a'], brown: ['#9a6640', '#7c4f30', '#5e3a24'], deep: ['#6e4428', '#56331d', '#3e2414'], pale: ['#e6dccf', '#c8bcac', '#a89a88'], dwarf: ['#e0a882', '#c48a64', '#a06a48'] };
 const tones = sk => Array.isArray(sk) ? sk : SKIN3[sk] || (typeof sk === 'string' && sk[0] === '#' ? [sk, cool(sk, .22), cool(sk, .42)] : SKIN3.light);
 const skinMat = (s, t) => s.mat([mix(t[2], '#120a14', .55), t[1], t[0], warm(t[0], .26), warm(t[0], .5)]);
+/* modelled light (pass 3; the same kit as js/pixel_polish_6.js): one light from the top left and a little toward the
+   viewer, each mass lit as its own volume in plane steps, a core shadow on its lower right with a one-pixel band of
+   reflected light at the rim, and occlusion (under the chin, in the eye sockets, beside the nose) in the shadow step */
+const LT = (() => { const v = [-.55, -.64, .54], n = Math.hypot(...v); return v.map(c => c / n); })();
+const stepOf = (dot, o) => { let st = dot > (o.hi || .93) ? 4 : dot > .56 ? 3 : dot > .12 ? 2 : 1; if (o.max) st = Math.min(st, o.max); if (o.min) st = Math.max(st, o.min); return st; };
+const onOf = on => (Array.isArray(on) ? on : [on]);
+const vol = (s, on, cx, cy, rx, ry, o = {}) => { const M = onOf(on), g = o.grow || 1.12, rim = o.rim == null ? 1.1 : o.rim, mn = Math.min(rx, ry);
+  A.fineEach(s, cx - rx * g - 1, cy - ry * g - 1, cx + rx * g + 1, cy + ry * g + 1, (px, py, X, Y) => { const i = Y * s.W + X; if (!M.includes(s.m[i]) || !(s.l[i] > 0)) return;
+    if (o.box && (px < o.box[0] || py < o.box[1] || px > o.box[2] || py > o.box[3])) return;
+    let nx = (px - cx) / rx, ny = (py - cy) / ry; const d = Math.hypot(nx, ny); if (d > g) return; if (d > .985) { nx *= .985 / d; ny *= .985 / d; }
+    const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), dot = nx * LT[0] + ny * LT[1] + nz * LT[2]; let st = stepOf(dot, o);
+    if (st === 1 && rim > 0 && (1 - Math.min(d, 1)) * mn < rim && nx * .55 + ny * .85 > .25) st = 2;
+    if (o.far && st > 2) st--; s.l[i] = st; }); };
+const occ = (s, on, f, box, lv = 1) => { const M = onOf(on); A.fineEach(s, box[0], box[1], box[2], box[3], (px, py, X, Y) => { const i = Y * s.W + X; if (M.includes(s.m[i]) && s.l[i] > lv && f(px, py)) s.l[i] = lv; }); };
+const castUnder = (s, on, cx, cy, rx, ry, d = 1.8, lv = 1, w = .85) => occ(s, on, (px, py) => { const q = (px - cx) / (rx * w); if (Math.abs(q) >= 1) return false; const edge = cy + ry * Math.sqrt(Math.max(0, 1 - ((px - cx) / rx) ** 2)); return py > edge && py < edge + d * (1 - q * q * .6); }, [cx - rx, cy, cx + rx, cy + ry + d + 1], lv);
+const hot = (s, on, x, y, rx = .8, ry = .6) => { const M = onOf(on); A.fineEach(s, x - rx - 1, y - ry - 1, x + rx + 1, y + ry + 1, (px, py, X, Y) => { const i = Y * s.W + X; if (M.includes(s.m[i]) && s.l[i] > 0 && ((px - x) / rx) ** 2 + ((py - y) / ry) ** 2 <= 1) s.l[i] = 4; }); };
 
 /* ======================= the portrait (32 x 32) ======================= */
 /* head centre (16, 16.5), 14 x 16; eyes centred on (13, 16) and (19, 16); mouth on row 21.5; shoulders from row 24 */
@@ -70,16 +86,26 @@ const bust = (L, fr = {}, k = 1, o = {}) => { const s = painter(32, 32, k);
   s.ell(8.9, 16.8, 1.5, 2, sk); s.ell(23.1, 16.8, 1.5, 2, sk);
   s.ell(FX, FY, RX, RY, sk); s.ell(FX, 21.2, 5, 3.6, sk);
   lite(s, sk, 14, 14, 9.4, 10.6, { max: 3 });
+  /* the head modelled as a sphere: lit across the brow and the left cheek, the core shadow down the right of the jaw
+     with reflected light at its rim; the ears a step back and dark inside; the neck in the chin's cast shadow */
+  vol(s, sk, FX, FY - .2, RX + .3, RY + .5, { max: 3, min: s.K === 1 ? 2 : 1, grow: 1.02, box: [0, 0, 32, 25] });
+  for (const ex of [8.9, 23.1]) { vol(s, sk, ex, 16.8, 1.5, 2, { max: 3, far: true, grow: 1.3, box: ex < FX ? [0, 13, 10.2, 20] : [21.8, 13, 32, 20] }); occ(s, sk, (px, py) => Math.abs(px - ex) < .5 && Math.abs(py - 17) < .9, [ex - 1, 15.6, ex + 1, 18.4]); }
+  castUnder(s, sk, FX, 21.2, 5, 3.6, 2.4, 1, .9);
+  if (s.K > 1) { /* the sockets under the brow, the nose's shadow plane on the right and under its tip, a specular on the
+    tip and on the left cheekbone */
+    for (const ex of [13, 19]) occ(s, sk, (px, py) => ((px - ex) / (ex < FX ? 2 : 2.2)) ** 2 + ((py - 14.9) / 1.1) ** 2 <= 1, [ex - 3, 13, ex + 3, 17]);
+    occ(s, sk, (px, py) => px > 16.5 && px < 17.5 - (19.2 - py) * .15 && py > 17.4 && py < 19.4, [16, 17, 18, 20]); occ(s, sk, (px, py) => Math.abs(px - 16.2) < 1.3 && py > 19.4 && py < 20.2, [14.5, 19, 18, 21]);
+    hot(s, sk, 15.7, 18.7, .5, .45); hot(s, sk, 11.4, 17.6, .8, .5); }
   contact(s, sk, cl, 1); grain(s, sk, (x, y, l, fx, fy) => (fy > 22.6 && Math.abs(fx + .5 - FX) < 3.4 && !inFace(fx + .5, fy - .6) ? 1 : null)); /* under the chin */
   /* hair on top: a lit cap with a parted fringe, strands one step darker */
   const strands = (box, seed) => s.K === 1 ? null : grain(s, hair, (x, y, l, fx, fy) => { if (l === 0 || fx < box[0] || fx > box[2] || fy < box[1] || fy > box[3]) return null; const u = Math.floor((fx + .5) * 2.1 + fy * .55); return hash(u, seed) < .22 ? Math.max(1, l - 1) : null; });
   if (['short', 'braids', 'long', 'bun', 'wild'].includes(hs) && !hood && !(hk && ['chef', 'helmet', 'horned', 'plume', 'minecap', 'cap', 'wool', 'kerchief'].includes(hk) && hs === 'short')) {
     s.poly([[8.4, 15.6], [8, 11.2], [9.6, 8], [12.6, 6.4], [16, 5.9], [19.6, 6.4], [22.4, 8], [24, 11.2], [23.6, 15.6], [22.2, 12.2], [20.6, 11.2], [18.6, 11.6], [17, 10.4], [15, 11.8], [12.8, 11], [11, 12], [9.6, 13]], hair);
-    lite(s, hair, 12.4, 8, 10, 8); strands([8, 5, 24, 13], 3);
-    if (hs === 'bun') { s.ell(16, 4.8, 3.2, 2.8, hair); relight(s, hair, 14.4, 3.4, 4, 4); }
+    lite(s, hair, 12.4, 8, 10, 8); vol(s, hair, FX, 11.4, 8.6, 6.6, { grow: 1.1, max: 3, far: true, min: s.K === 1 ? 2 : 1, box: [0, 0, 32, 16] }); strands([8, 5, 24, 13], 3);
+    if (hs === 'bun') { s.ell(16, 4.8, 3.2, 2.8, hair); vol(s, hair, 16, 4.8, 3.2, 2.8, { grow: 1.2, max: 3, far: true, box: [0, 0, 32, 6.6] }); }
     if (hs === 'wild') for (let i = 0; i < 9; i++) { const x = 7.4 + i * 2.15, y = 7.4 + ((i * 5) % 3) - (i > 1 && i < 7 ? 1.4 : 0); tube(s, [[x + .6, y + 3], [x - .2 + (i % 2) * .8, y - .6]], 1.1, .5, hair); }
     if (hs === 'long' || hs === 'braids') { tube(s, [[8.6, 12], [8.4, 21]], 1.3, 1.1, hair); tube(s, [[23.4, 12], [23.6, 21]], 1.3, 1.1, hairD); }
-    contact(s, hair, sk, 1); }
+    contact(s, hair, sk, 1); occ(s, sk, (px, py) => py < 13.2 && inFace(px, py + .6), [8, 10, 24, 14]); }
   else if (hs === 'short' && hk && !hood) { s.poly([[8.4, 15.4], [8.2, 11], [23.8, 11], [23.6, 15.4], [22.6, 12.6], [9.4, 12.6]], hair); lite(s, hair, 12, 9, 10, 7, { max: 3 }); }
   if (hs === 'bald' && !hood) { s.ell(9.2, 14.6, 1.4, 2.6, hair); s.ell(22.8, 14.6, 1.4, 2.6, hairD); }
   if (hs === 'tonsure' && !hood) { tube(s, [[8.8, 15], [9.8, 10.8], [13, 9.4], [19, 9.4], [22.2, 10.8], [23.2, 15]], 1.4, 1.4, hair); strands([8, 8, 24, 16], 5); }
@@ -94,7 +120,7 @@ const bust = (L, fr = {}, k = 1, o = {}) => { const s = painter(32, 32, k);
       if (bs === 'braided') for (const bx of [14.4, 17.6]) { tube(s, [[bx, end - 4], [bx, end + 1.6]], .9, .8, bm); grain(s, bm, (x, y, l, fx, fy) => (Math.abs(fx + .5 - bx) < 1 && fy > end - 4 && Math.floor(fy * 1.4) % 2 ? 1 : null)); } } }
   /* headwear */
   if (hk) { const h2 = hat;
-    const dome = (y0, y1, o2 = {}) => { s.poly([[8.4, y1], [8, (y0 + y1) / 2 + .6], [9.8, y0 + 1.4], [13, y0], [19, y0], [22.2, y0 + 1.4], [24, (y0 + y1) / 2 + .6], [23.6, y1]], h2); lite(s, h2, 12.6, y0 + 1.6, 10.4, (y1 - y0) + 2, { max: o2.max || 4 }); };
+    const dome = (y0, y1, o2 = {}) => { s.poly([[8.4, y1], [8, (y0 + y1) / 2 + .6], [9.8, y0 + 1.4], [13, y0], [19, y0], [22.2, y0 + 1.4], [24, (y0 + y1) / 2 + .6], [23.6, y1]], h2); lite(s, h2, 12.6, y0 + 1.6, 10.4, (y1 - y0) + 2, { max: o2.max || 4 }); vol(s, h2, FX, y1, 8.4, (y1 - y0) + .6, { grow: 1.06, far: true, max: Math.min(3, o2.max || 4), min: s.K === 1 ? 2 : 1, box: [0, 0, 32, y1 + .2] }); occ(s, sk, (px, py) => py < y1 + 1.1 && inFace(px, py), [8, y1 - 1, 24, y1 + 1.4]); };
     if (k_in(hk, 'cap', 'wool', 'beret', 'kerchief')) { dome(5.2, 11.4); if (hk === 'cap') { s.poly([[6.6, 10.6], [25.4, 10.6], [24.6, 12], [7.4, 12]], h2); s.edges(h2); } if (hk === 'wool') { s.ell(16, 4.4, 2.2, 1.8, h2); grain(s, h2, (x, y, l, fx, fy) => (fy > 9.6 && fy < 11.6 && Math.floor(fx * 2) % 2 ? 1 : null)); }
       if (hk === 'beret') { s.ell(19.4, 6, 5.6, 2.4, h2); s.ell(23.6, 7.2, 1.6, 1.2, h2); relight(s, h2, 13, 5, 13, 6); }
       if (hk === 'kerchief') { s.poly([[22, 11], [25.6, 12], [25.2, 15.6], [23.2, 14.6]], h2); relight(s, h2, 14, 6, 12, 8); for (let x = 10; x < 23; x += 3) fe(s, x, 8.4 + (x % 2) * .6, .45, .45, warm(hcol, .5)); } }
@@ -171,7 +197,7 @@ const eye1 = (s, ex, gx, gy, ink, glow) => { const x = Math.floor(ex - .5 + gx),
 /* feet on rows 12-13, the head (6.4 x 6) on rows 2-8, the body rows 8-11; dir 1 right, -1 left, 0 facing you */
 const folk = (lk, frame = 0, dir = 0, k = 1) => { const s = painter(11, 15, k);
   const t = tones(lk.skin), sk = skinMat(s, t), hcol = lk.hair || '#3a2414', hr = mat(s, hcol, { lo: .3 }), cl = mat(s, lk.cloth || '#5e5e6a', { lo: .38 }), lg = mat(s, '#3a3038'), shoe = mat(s, '#2a2024');
-  const side = dir !== 0, F = frame === 1, cheer = frame === 'cheer', wave = frame === 'wave' || frame === 'wave2', d = dir || 1, cx = 5.5 + (side ? d * .2 : 0);
+  const KK0 = s.K, side = dir !== 0, F = frame === 1, cheer = frame === 'cheer', wave = frame === 'wave' || frame === 'wave2', d = dir || 1, cx = 5.5 + (side ? d * .2 : 0);
   const [hk, hc] = lk.hat || [], hat = hk ? mat(s, hc || '#5a4a3a', { lo: .34 }) : null, hs = lk.hs || 'short';
   /* legs in stride: the far leg in shadow */
   if (side) { const a = F ? -1 : 0, b = F ? 1 : 0; tube(s, [[cx - .4, 10.6], [cx - .6 + a * .9, 12.6]], .8, .75, lg); tube(s, [[cx + .4, 10.6], [cx + .6 + b * .9, 12.6]], .8, .75, lg); grain(s, lg, (x, y, l, fx) => (fx + .5 < cx ? 1 : null));
@@ -192,12 +218,14 @@ const folk = (lk, frame = 0, dir = 0, k = 1) => { const s = painter(11, 15, k);
   const hood = hk === 'hood' || hk === 'cowl';
   if (hood) { s.ell(cx, 5, 3.7, 3.4, hat); s.poly([[cx - 3.4, 6], [cx + 3.4, 6], [cx + 3.2, 8.6], [cx - 3.2, 8.6]], hat); relight(s, hat, cx - 1.8, 3, 5, 5); }
   if ((hs === 'long' || hs === 'braids') && !hood) { side ? s.poly([[cx - d * 3.2, 3], [cx - d * .8, 3], [cx - d * 1, 7.6], [cx - d * 3.4, 7.6]], hr) : s.poly([[cx - 3.5, 3.4], [cx + 3.5, 3.4], [cx + 3.6, 7.8], [cx - 3.6, 7.8]], hr); grain(s, hr, () => 1); }
-  s.ell(cx, 5, 3.2, 3, sk); soft(s, sk, cx - 1, 4.2, 4.2, 4.2, { max: 3 }); contact(s, sk, cl, 1);
+  s.ell(cx, 5, 3.2, 3, sk); soft(s, sk, cx - 1, 4.2, 4.2, 4.2, { max: 3 });
+  /* the head a sphere lit from the top left, its chin's shadow on the collar */
+  vol(s, sk, cx + (side ? d * .3 : 0), 4.9, 3.3, 3.1, { max: 3, min: KK0 === 1 ? 2 : 1, grow: 1.05, rim: .6 }); castUnder(s, cl, cx, 5, 3.2, 3, 1.1, 1, .8); contact(s, sk, cl, 1);
   if (hood) { A.fineEach(s, cx - 4, 1.4, cx + 4, 8, (px, py, X, Y) => { const o = ((px - cx) / 3.7) ** 2 + ((py - 5) / 3.4) ** 2 <= 1, fcx = cx + (side ? d * .9 : 0), i = ((px - fcx) / (side ? 2.1 : 2.5)) ** 2 + ((py - 5.6) / 2.4) ** 2 <= 1; if (o && !i) s.sf(X, Y, hat, 2); }); relight(s, hat, cx - 1.8, 3, 5, 5); }
   else if (hs !== 'bald' && hs !== 'tonsure' && !(hk && ['helmet', 'horned', 'plume', 'minecap'].includes(hk))) {
     if (side) s.poly([[cx - 3.4, 6.4], [cx - 3.5, 3.6], [cx - 2, 1.9], [cx, 1.5], [cx + 2, 1.8], [cx + 3.3, 3.2], [cx + 3.3, 4.2], [cx + 1.8, 3.6], [cx + .4, 3.9], [cx - 1, 4.4], [cx - 1.8, 6.6]].map(([x, y]) => d > 0 ? [x, y] : [2 * cx - x, y]), hr);
     else s.poly([[cx - 3.4, 5.6], [cx - 3.3, 3.2], [cx - 1.8, 1.9], [cx, 1.6], [cx + 1.8, 1.9], [cx + 3.3, 3.2], [cx + 3.4, 5.6], [cx + 2.6, 4], [cx + 1, 3.7], [cx, 4.1], [cx - 1.4, 3.6], [cx - 2.7, 4.1]], hr);
-    soft(s, hr, cx - 1.2, 2.4, 4.2, 3.8); contact(s, hr, sk, 1);
+    soft(s, hr, cx - 1.2, 2.4, 4.2, 3.8); vol(s, hr, cx, 4.4, 3.6, 3.2, { grow: 1.12, rim: .5, min: KK0 === 1 ? 2 : 1 }); contact(s, hr, sk, 1);
     if (hs === 'bun') { s.ell(cx - (side ? d * 1.4 : 0), 1.4, 1.4, 1.2, hr); relight(s, hr, cx - 1.2, 2.4, 4.2, 3.8); } }
   else if (hs === 'tonsure' && !hk) { tube(s, [[cx - 3.1, 5.4], [cx - 2.4, 3.6], [cx, 3.3], [cx + 2.4, 3.6], [cx + 3.1, 5.4]], .6, .6, hr); }
   if (lk.beard) { const bm = mat(s, lk.beard, { lo: .3 }); side ? s.poly([[cx + d * .2, 6], [cx + d * 3, 5.8], [cx + d * 2.6, 7.6], [cx + d * 1, 8.4]], bm) : s.poly([[cx - 2.6, 5.8], [cx + 2.6, 5.8], [cx + 2, 7.6], [cx, 8.6], [cx - 2, 7.6]], bm); soft(s, bm, cx - 1, 5.6, 3.4, 3.4, { max: 3 }); contact(s, bm, sk, 1); }
