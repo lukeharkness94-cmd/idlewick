@@ -29,6 +29,9 @@
 const Q = window.DQ, A = Q && Q.pixelArt, K = A && A.POLISH; if (!K) return;
 const { mats, fe, eye, stroke, soft, fur, bars, scallops, wing, tube, relight, contact, slab, grain, paint, hash, swap } = K;
 const mix = (a, b, t) => A.mix(a, b, t);
+/* a five-step ramp that keeps its own hue (a floor's livery on a dark or glowing body, where the house ramp's warm light
+   would turn it grey): deep shadow, shadow, the colour, light, highlight */
+const hue = (base, lite, deep) => [mix(base, deep, .62), mix(base, deep, .3), base, mix(base, lite, .32), mix(base, lite, .62)];
 /* settled on the ground line (as js/pixel_polish_1.js): a foot or a hem that stops a little above design row 61 is
    set down onto it; hoverers (o.flies) keep the height they are drawn at */
 const settle = f => s => { f(s); const W = s.W, H = s.H; let low = -1; for (let i = 0; i < s.m.length; i++) if (s.m[i] != null && s.m[i] >= 0) low = Math.max(low, Math.floor(i / W));
@@ -623,22 +626,30 @@ const orbS = c => s => { const m = orbM(s, c);
    thin and holed, hands pressed together, the hem unravelling into hanging threads with a needle on one */
 const SAINT = { robe: '#8a728b', skin: '#d0c0c4', halo: '#f0d878', thread: '#d8c8d0', dark: '#2a1e2c', needle: '#c8d0d8' };
 const saintM = (s, c) => mats(s, { robe: [c.robe, { hi: .34, gl: .6 }], robeD: [mix(c.robe, '#140c18', .35), { hi: .3 }], hood: [c.robe, { hi: .34, gl: .6 }], sleeve: [c.robe, { hi: .34, gl: .6 }], skin: [c.skin, { lo: .36 }], halo: [c.halo, { hi: .45, gl: .85 }], hand: [c.skin, { lo: .36 }] });
-/* worn through: a dark hole with the weave's threads still crossing it */
-const holes = (s, m, box, seed, out) => { for (let i = 0; i < 4; i++) { const x = box[0] + hash(i + seed, 2) * (box[2] - box[0]), y = box[1] + hash(seed, i * 3) * (box[3] - box[1]); paint(s, m, m, 0, (px, py) => Math.hypot((px - x) / 1.5, (py - y) / 1.1) < 1, [x - 2, y - 2, x + 2, y + 2]); out.push([x, y]); } };
-const weave = (s, pts, c) => { for (const [x, y] of pts) { stroke(s, x - 1.6, y, x + 1.6, y, c, .2); stroke(s, x, y - 1.1, x, y + 1.1, c, .2); } };
+/* worn through: where each hole is (x, y, size), its cloth worn thin (a step darker) round it; gaps() cuts the holes
+   after the outline: a dark gap with a ragged edge, the cloth's lower lip catching the light and a loose thread or two
+   hanging into it from the top */
+const holes = (s, m, pts, seed, out) => pts.forEach(([x, y, z], i) => { const rx = z, ry = z * .72;
+  shade(s, m, -1, (px, py) => Math.hypot((px - x) / (rx + 1), (py - y) / (ry + .8)) < 1, [x - 4, y - 3, x + 4, y + 3]); out.push([x, y, rx, ry, seed * 11 + i]); });
+const gaps = (s, hs, c) => { for (const [x, y, rx, ry, k] of hs) {
+  const edge = a => 1 + .2 * Math.sin(a * 5 + k) + .12 * Math.sin(a * 9 + k * 3);
+  A.fineEach(s, x - rx - 1, y - ry - 1, x + rx + 1, y + ry + 1, (px, py, X, Y) => { const a = Math.atan2((py - y) / ry, (px - x) / rx), d = Math.hypot((px - x) / rx, (py - y) / ry), e = edge(a);
+    if (d < e) s.ff(X, Y, d < e * .6 ? mix(c.dark, '#000000', .4) : c.dark); else if (d < e + .5 && py > y + ry * .3) s.ff(X, Y, mix(c.robe, '#ffffff', .2)); });
+  for (let j = 0; j < 2; j++) { const x0 = x + (j ? .45 : -.5) * rx + (hash(k, j) - .5) * .6, y0 = y - ry * edge(-Math.PI / 2) * .9;
+    stroke(s, x0, y0, x0 + (hash(j, k) - .5) * 1.2, y0 + ry * (.9 + hash(k, j * 3) * .6), mix(c.thread, c.robe, .35), .2); } } };
 const threads = (s, x0, x1, y, c, seed, n = 8, len = 7) => { for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * (i + .5) / n, L = len * (.5 + hash(i, seed) * .7), w = (hash(seed, i) - .5) * 2.4; stroke(s, x, y, x + w, y + L, i % 3 ? c : mix(c, '#000000', .25), .28); } };
 const saintF = c => s => { const m = saintM(s, c), hs = [];
   s.ell(32, 13, 11, 11, m.halo); s.ell(32, 13, 8.6, 8.6, m.halo, { flat: 0 });
   s.poly([[22, 22], [42, 22], [47, 36], [49, 51], ...rag(15, 49, 51, 8, 2.4, 13), [15, 51], [17, 36]], m.robeD); s.edges(m.robeD);
   s.poly([[24, 22], [40, 22], [43, 36], [44, 50], ...rag(20, 44, 50, 6, 2, 15), [20, 50], [21, 36]], m.robe); relight(s, m.robe, 28, 24, 18, 26, { max: 3 });
   paint(s, m.robe, m.robe, 1, (px, py) => Math.abs(px - 32 - (py - 36) * .05) < .4 && py > 40, [26, 38, 38, 51]);
-  holes(s, m.robe, [23, 40, 41, 48], 3, hs); holes(s, m.robeD, [16, 38, 48, 49], 5, hs);
+  holes(s, m.robe, [[26, 41, 2], [36.6, 46.4, 1.6]], 3, hs); holes(s, m.robeD, [[18.4, 45, 1.4], [45.6, 41, 1.3]], 5, hs);
   tube(s, [[23, 26], [21, 33], [29, 36]], 2.8, 3, m.sleeve); tube(s, [[41, 26], [43, 33], [35, 36]], 2.8, 3, m.sleeve); relight(s, m.sleeve, 28, 26, 16, 12, { max: 3 }); contact(s, m.sleeve, m.robe, 1);
   s.poly([[30, 29], [34, 29], [34.4, 36.6], [32, 38], [29.6, 36.6]], m.hand); relight(s, m.hand, 31, 30, 3, 5);
   s.poly([[24.4, 9], [32, 5], [39.6, 9], [42, 20], [40, 27], [32, 29], [24, 27], [22, 20]], m.hood); relight(s, m.hood, 28, 10, 16, 16, { max: 3 });
   s.ell(32, 17.4, 4.8, 7.4, m.skin); soft(s, m.skin, 31, 14, 6, 8); contact(s, m.skin, m.hood, 0);
   s.outline();
-  weave(s, hs, mix(c.thread, '#000000', .1)); threads(s, 15, 49, 51, c.thread, 3, 12, 8);
+  gaps(s, hs, c); threads(s, 15, 49, 51, c.thread, 3, 12, 8);
   stroke(s, 32, 29.4, 32, 37, mix(c.skin, '#2a1e2c', .5), .25);
   stroke(s, 28.8, 16.6, 30.8, 17, c.dark, .4); stroke(s, 33.2, 17, 35.2, 16.6, c.dark, .4); stroke(s, 31.2, 22, 32.8, 22, c.dark, .35);
   stroke(s, 29, 19.6, 29.6, 21.6, mix(c.skin, '#2a1e2c', .4), .25); stroke(s, 35, 19.6, 34.4, 21.6, mix(c.skin, '#2a1e2c', .4), .25);
@@ -647,13 +658,13 @@ const saintS = c => s => { const m = saintM(s, c), hs = [];
   s.ell(27, 13, 6, 11, m.halo); s.ell(27, 13, 4.2, 8.6, m.halo, { flat: 0 });
   s.poly([[24, 22], [38, 22], [41, 36], [40, 51], [24, 52], [16, 54], [10, 52], [17, 36]], m.robeD); s.edges(m.robeD);
   s.poly([[25, 22], [37, 22], [39, 36], [40, 50], [22, 50], [20, 36]], m.robe); relight(s, m.robe, 28, 24, 18, 26, { max: 3 });
-  holes(s, m.robe, [23, 40, 38, 48], 7, hs); holes(s, m.robeD, [12, 40, 24, 50], 9, hs);
+  holes(s, m.robe, [[29, 41.6, 2], [35.4, 47, 1.5]], 7, hs); holes(s, m.robeD, [[16.4, 47, 1.5]], 9, hs);
   tube(s, [[31, 26], [34, 33], [40, 34]], 2.8, 3, m.sleeve); relight(s, m.sleeve, 30, 26, 12, 10, { max: 3 }); contact(s, m.sleeve, m.robe, 1);
   s.poly([[40, 29], [43.4, 28.4], [44, 35.6], [40.6, 36.4]], m.hand); relight(s, m.hand, 41, 30, 3, 5);
   s.poly([[25, 9], [32, 5], [38, 9], [41, 20], [39, 27], [31, 29], [24, 26], [23, 18]], m.hood); relight(s, m.hood, 28, 10, 16, 16, { max: 3 });
   s.ell(36.6, 17.4, 3.4, 7, m.skin); s.ell(39.2, 19, 1.4, 2, m.skin); soft(s, m.skin, 35, 14, 5, 8); contact(s, m.skin, m.hood, 0);
   s.outline();
-  weave(s, hs, mix(c.thread, '#000000', .1)); threads(s, 11, 40, 51, c.thread, 5, 10, 8);
+  gaps(s, hs, c); threads(s, 11, 40, 51, c.thread, 5, 10, 8);
   stroke(s, 37, 16.8, 39, 17, c.dark, .4); stroke(s, 38.4, 22, 39.8, 21.8, c.dark, .35);
   stroke(s, 18, 57, 17.4, 61, c.needle, .32); fe(s, 18, 57.4, .4, .5, c.dark); };
 
@@ -808,33 +819,55 @@ const wightS = c => s => { const m = wightM(s, c);
   specks(s, [10, 6, 50, 60], 10, ['#ffffff', '#dff4ff'], 73, .45); };
 
 /* ================================ GIANT LEECH ================================ */
-/* a fen leech the length of a man: a ringed, slick dark body with an amber stripe down its back, a sucker at the tail
-   and at the head a round mouth set with rings of little teeth */
-const LEECH = { body: '#4a3a3a', stripe: '#a87a3a', belly: '#6a5050', mouth: '#c86a6a', tooth: '#f0e0d0' };
+/* a fen leech the length of a man, reared up to feed: a slick, ringed body (each ring one step darker at its seam), a
+   pale belly and an amber stripe down each side, the tail coiled flat on the ground, and the head flared into a round
+   sucker whose lip is set with rings of little teeth round a dark throat; wet glints catch the light down its left */
+const LEECH = { body: '#564044', stripe: '#a87a3a', belly: '#7a5a52', mouth: '#c86a6a', tooth: '#f0e0d0', wet: '#e8eee4', throat: '#1e0c10' };
 const leechM = (s, c) => mats(s, { body: [c.body, { hi: .42, gl: .75 }], head: [c.body, { hi: .42, gl: .75 }], stripe: [c.stripe, { hi: .4 }], belly: [c.belly, { lo: .4 }], mouth: [c.mouth, { lo: .4 }] });
-const rings = (s, m, box, gap = 2.6) => paint(s, m, m, 1, (px, py) => ((px - box[0]) % gap) < .45, box);
+/* where a point sits along a body's spine: t the length from the first point, d the signed distance across it (positive
+   to the right of the direction of travel), r the body's radius there (r0 at the start to r1 at the end) */
+const spine = (pts, r0, r1) => { const seg = []; let L = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; seg.push([ax, ay, bx, by, l, L]); L += l; }
+  return (px, py) => { let best = null; for (const [ax, ay, bx, by, l, l0] of seg) { const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / (l * l))), cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t, e = Math.hypot(px - cx, py - cy);
+    if (!best || e < best.e) best = { e, t: l0 + t * l, d: ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) / l }; } best.r = r0 + (r1 - r0) * best.t / L; return best; }; };
+/* move the light of a material's pixels by dl steps where f (rings, seams), keeping the volume under them */
+const shade = (s, on, dl, f, box) => { const ms = Array.isArray(on) ? on : [on]; A.fineEach(s, box[0], box[1], box[2], box[3], (px, py, X, Y) => { if (X < 0 || Y < 0 || X >= s.W || Y >= s.H) return; const i = Y * s.W + X; if (!ms.includes(s.m[i]) || !(s.l[i] > 0)) return; if (f(px, py)) s.l[i] = Math.max(1, Math.min(4, s.l[i] + dl)); }); };
+/* a ringed body along a spine: the belly down its middle (belly 'mid', seen from the front) or along one side, a
+   stripe beside it; seams() darkens a seam every gap once the body is lit */
+const annelid = (s, m, pts, r0, r1, gap, o = {}) => { const sp = spine(pts, r0, r1), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), R = Math.max(r0, r1) + 1, box = [Math.min(...xs) - R, Math.min(...ys) - R, Math.max(...xs) + R, Math.max(...ys) + R], mid = o.belly === 'mid', side = o.belly || 1;
+  tube(s, pts, r0, r1, m.body);
+  paint(s, m.body, m.belly, 2, (px, py) => { const q = sp(px, py), u = q.d / q.r; return mid ? Math.abs(u) < .36 : u * side > .3; }, box);
+  paint(s, [m.body, m.belly], m.stripe, 2, (px, py) => { const q = sp(px, py), u = q.d / q.r; return mid ? Math.abs(Math.abs(u) - .6) < .1 : Math.abs(u * side + .2) < .13; }, box);
+  return { sp, box, seams: () => shade(s, [m.body, m.belly, m.stripe], -1, (px, py) => { const q = sp(px, py); return ((q.t % gap) + gap) % gap < .8; }, box) }; };
 const leechF = c => s => { const m = leechM(s, c);
-  s.ell(32, 54, 17, 5, m.body); s.ell(32, 55, 13, 3, m.belly);
-  for (const d of [-1, 1]) tube(s, [[32 + d * 15, 53], [32 + d * 9, 49]], 2.6, 3.6, m.stripe);
-  relight(s, m.body, 28, 50, 18, 8);
-  paint(s, m.body, m.body, 1, (px, py) => Math.abs(((Math.atan2(py - 54, (px - 32) / 3.4) + 7) % .5) - .25) < .05, [14, 48, 50, 60]);
-  s.ell(32, 44, 9.6, 8, m.head); s.ell(32, 37.6, 10.4, 8.6, m.head); soft(s, m.head, 29, 34, 12, 12); contact(s, m.head, m.body, 0);
-  for (const r of [9.6, 7]) paint(s, m.head, m.head, 1, (px, py) => Math.abs(Math.hypot((px - 32) / 1.2, py - 39.6) - r) < .3 && py > 40, [20, 38, 44, 54]);
-  s.ell(32, 36.6, 7, 6, m.mouth, { flat: 1 }); s.ell(32, 36.8, 4.4, 3.8, m.mouth, { flat: 0 });
+  /* the tail coiled flat behind and round to the left */
+  tube(s, [[24, 56.4], [15, 57], [10.4, 55.2], [14, 53.2], [24, 52.6]], 3.4, 1.6, m.body); relight(s, m.body, 16, 52, 10, 6, { max: 3 });
+  shade(s, m.body, -1, (px, py) => ((px * 1.1) % 2.6) < .5, [8, 50, 26, 60]);
+  s.ell(33, 57, 11, 3.2, m.body); relight(s, m.body, 30, 54, 12, 5, { max: 3 });
+  /* the reared column, ringed, its belly to us */
+  const A1 = annelid(s, m, [[33, 57], [31, 50], [29.6, 42], [30.4, 34], [32.6, 27]], 7.4, 5, 2.6, { belly: 'mid' });
+  soft(s, m.body, 27, 38, 12, 22, { max: 3 }); soft(s, m.belly, 28, 38, 10, 22); soft(s, m.stripe, 27, 38, 12, 22); A1.seams();
+  /* the sucker, flared and tipped towards us */
+  s.ell(33.4, 20.4, 10.4, 8.8, m.head); soft(s, m.head, 30.6, 17, 11, 10); contact(s, m.head, [m.body, m.belly, m.stripe], 1);
+  s.ell(33.6, 21, 7.6, 6.4, m.mouth); relight(s, m.mouth, 35, 23.4, 8, 7, { max: 3 });
   s.outline();
-  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; stroke(s, 32 + Math.cos(a) * 6.2, 36.6 + Math.sin(a) * 5.2, 32 + Math.cos(a) * 4.8, 36.6 + Math.sin(a) * 4, c.tooth, .3); }
-  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + .3; fe(s, 32 + Math.cos(a) * 3, 37 + Math.sin(a) * 2.4, .32, .32, c.tooth); }
-  for (const [x, y] of [[25, 33], [38.6, 44], [22, 54], [42, 53]]) fe(s, x, y, .7, .4, '#d8c8d0'); };
+  fe(s, 33.7, 21.4, 3.5, 3, c.throat); fe(s, 34.2, 22.2, 1.8, 1.3, mix(c.throat, c.mouth, .3));
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; stroke(s, 33.6 + Math.cos(a) * 7.1, 21 + Math.sin(a) * 6, 33.6 + Math.cos(a) * 5.5, 21 + Math.sin(a) * 4.6, c.tooth, .42); }
+  for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2 + .25; stroke(s, 33.7 + Math.cos(a) * 4.5, 21.4 + Math.sin(a) * 3.9, 33.7 + Math.cos(a) * 3.5, 21.4 + Math.sin(a) * 3, mix(c.tooth, '#b08080', .3), .3); }
+  /* wet glints: on the lip, down the lit side of the column, on the coil */
+  for (const [x, y, rx, ry] of [[27.4, 15.4, 1.5, .55], [30.4, 13.2, .7, .4], [25.6, 33.4, .5, 1.3], [25, 41, .5, 1.1], [26.2, 48, .5, 1], [14.4, 53.6, .9, .4], [26, 54.8, 1.2, .4]]) fe(s, x, y, rx, ry, c.wet); };
 const leechS = c => s => { const m = leechM(s, c);
-  const path = [[7, 55], [16, 52], [27, 49], [38, 51], [47, 50], [53, 46]];
-  tube(s, path, 5, 5.4, m.body); tube(s, path.map(([x, y]) => [x, y + 3]), 2.8, 2.8, m.belly); relight(s, m.body, 26, 42, 30, 14);
-  s.ell(6, 55.4, 4.6, 4, m.body);
-  rings(s, m.body, [6, 40, 54, 60], 2.6);
-  tube(s, path.map(([x, y]) => [x, y - 4]).slice(1, 5), 1, 1, m.stripe);
-  s.ell(55, 46, 5.4, 5.6, m.head); soft(s, m.head, 53, 43, 6, 6); s.poly([[57.6, 41.4], [61.8, 43.2], [61.8, 49], [58, 50.4]], m.mouth);
+  /* crawling to the right, the front third reared and the sucker turned to its prey */
+  const A1 = annelid(s, m, [[5, 56.4], [14, 55.4], [24, 56], [33, 55], [40, 50], [44, 43], [46.6, 37]], 2.6, 6, 2.7, { belly: 1 });
+  relight(s, m.body, 30, 42, 26, 16, { max: 3 }); relight(s, m.belly, 30, 44, 26, 16, { max: 3 }); relight(s, m.stripe, 30, 42, 26, 16); A1.seams();
+  s.ell(5, 57, 3.2, 2.4, m.body); relight(s, m.body, 4, 55, 4, 3, { max: 3 });
+  /* the head sucker turned three-quarters to the right: a flared rim round the toothed mouth */
+  tube(s, [[45.6, 39], [49, 32]], 5.6, 6.6, m.head);
+  s.ell(52, 30.4, 6.2, 8.8, m.head); soft(s, m.head, 49, 26, 8, 10); contact(s, m.head, [m.body, m.belly, m.stripe], 1);
+  s.ell(53.4, 30.8, 4.2, 6.6, m.mouth); relight(s, m.mouth, 55, 33, 5, 7, { max: 3 });
   s.outline();
-  for (const y of [43.6, 45.2, 46.8, 48.4]) stroke(s, 60, y, 61.4, y + .3, c.tooth, .28);
-  for (const [x, y] of [[20, 46], [34, 46.4], [46, 45]]) fe(s, x, y, .8, .45, '#d8c8d0'); };
+  fe(s, 53.8, 31.2, 1.9, 3.2, c.throat); fe(s, 54.4, 32.2, .9, 1.4, mix(c.throat, c.mouth, .3));
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; stroke(s, 53.4 + Math.cos(a) * 3.9, 30.8 + Math.sin(a) * 6.2, 53.4 + Math.cos(a) * 2.8, 30.8 + Math.sin(a) * 4.6, c.tooth, .36); }
+  for (const [x, y, rx, ry] of [[48.2, 24.4, 1.3, .5], [47, 27.6, .45, .8], [41, 44.6, .45, 1.1], [36.4, 50.4, .9, .4], [24, 52.6, 1.2, .4], [12, 52.6, 1, .4]]) fe(s, x, y, rx, ry, c.wet); };
 
 /* ================================ FEN GHOUL ================================ */
 /* a starved thing that runs on all fours: a big hairless head low between bony shoulders, a wide mouth of needle
@@ -871,7 +904,7 @@ const ghoulS = c => s => { const m = ghoulM(s, c);
 /* what is left when a forge fire is put out with angry words: a column of flame drawn up into tongues round a charred
    skull, an ember heart showing through, arms of fire ending in glowing hands, the tail a thinning wisp of smoke */
 const EMBER = { flame: '#e07a3a', hot: '#ffd060', char: '#4a3430', smoke: '#5a4a4a', eye: '#fff0a0' };
-const emberM = (s, c) => mats(s, { flame: hot(c.flame), inner: hot(c.hot), arm: hot(c.flame), smoke: [c.smoke, { hi: .35 }], skull: [c.char, { hi: .45, gl: .7 }] });
+const emberM = (s, c) => mats(s, { flame: c.flameR || hot(c.flame), inner: c.innerR || hot(c.hot), arm: c.flameR || hot(c.flame), smoke: [c.smoke, { hi: .35 }], skull: [c.char, { hi: .45, gl: .7 }] });
 const tongues = (x0, x1, y, n, h, seed) => { const p = []; for (let i = 0; i <= n * 2; i++) { const x = x0 + (x1 - x0) * i / (n * 2); p.push([x, i % 2 ? y - h * (.6 + .5 * hash(i, seed)) : y]); } return p; };
 const emberF = c => s => { const m = emberM(s, c);
   s.poly([[24, 40], [40, 40], [37, 48], [34, 54], [32, 58], [30, 54], [27, 48]], m.smoke); relight(s, m.smoke, 30, 42, 8, 12, { max: 3 });
@@ -974,7 +1007,7 @@ const voidS = c => s => { const m = voidM(s, c);
 /* a heap of something that should not be: a slumped mound of flesh with a ring-toothed maw down its middle, eyes of
    every size opened over it at random, and tentacles slopping out over the ground, suckers turned up */
 const HORROR = { flesh: '#9a4a7a', dark: '#6a2a5a', inner: '#5a1430', tooth: '#f0e4d0', sucker: '#d88ab0', eye: '#f0e070' };
-const horrorM = (s, c) => mats(s, { flesh: [c.flesh, { lo: .4, cool: '#1a0c28' }], tent: [c.dark, { hi: .4 }], tentF: mix(c.dark, '#10040c', .35), lip: [c.dark, { hi: .45 }],
+const horrorM = (s, c) => mats(s, { flesh: c.fleshR || [c.flesh, { lo: .4, cool: '#1a0c28' }], tent: c.tentR || [c.dark, { hi: .4 }], tentF: c.far || mix(c.dark, '#10040c', .35), lip: c.tentR || [c.dark, { hi: .45 }],
   maw: [mix(c.inner, '#000000', .6), mix(c.inner, '#000000', .3), c.inner, mix(c.inner, '#c85a70', .5), '#c85a70'] });
 const suckers = (s, pts, c) => { for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i]; fe(s, x, y - 1.2, .7, .5, c); } };
 const eyeball = (s, x, y, r, c, look = 0) => { fe(s, x, y, r + .5, r + .4, '#3a1020'); fe(s, x, y, r, r * .9, '#f4ece0'); fe(s, x + look * r * .3, y + r * .1, r * .55, r * .6, c); fe(s, x + look * r * .35, y + r * .1, r * .25, r * .4, '#140608'); fe(s, x - r * .35, y - r * .35, Math.max(.35, r * .18), Math.max(.35, r * .18), WHITE); };
@@ -1081,27 +1114,31 @@ const FLOORS = {
   tw_saltmere_1: floor('tw_saltmere_1', hagF, hagS, HAG, { shawl: L.saltmere.navy, dress: L.saltmere.deep, net: L.saltmere.gold, star: L.saltmere.gold }),
   tw_saltmere_2: floor('tw_saltmere_2', reefF, reefS, REEF, { scale: L.saltmere.navy, fin: L.saltmere.gold, spot: '#8ac8f0', belly: '#d8e0e8' }),
   tw_ironpeak_1: floor('tw_ironpeak_1', cairnF, cairnS, CAIRN, { stone: L.ironpeak.pale, stone2: L.ironpeak.ice, leg: L.ironpeak.steel, moss: L.ironpeak.glint, glow: L.ironpeak.glint }),
-  tw_ironpeak_4: floor('tw_ironpeak_4', rimeF, rimeS, RIME, { feath: L.ironpeak.ice, wing: L.ironpeak.steel, ice: L.ironpeak.glint, breast: '#f4f8fc', eye: '#2a4a8a' }, { flies: true }),
+  tw_ironpeak_4: floor('tw_ironpeak_4', rimeF, rimeS, RIME, { feath: L.ironpeak.steel, wing: '#3e566a', ice: L.ironpeak.glint, breast: L.ironpeak.pale, beak: '#e8eef4', eye: '#1e3a7a', talon: '#26303a' }, { flies: true }),
   tw_gloomfen_1: floor('tw_gloomfen_1', snapF, snapS, SNAP, { shell: L.gloomfen.teal, keel: L.gloomfen.sage, moss: L.gloomfen.gold, rim: L.gloomfen.sage }),
   tw_gloomfen_2: floor('tw_gloomfen_2', ghoulF, ghoulS, GHOUL, { skin: L.gloomfen.sage, dark: L.gloomfen.teal, weed: L.gloomfen.gold, rag: L.gloomfen.teal }),
   tw_gloomfen_3: floor('tw_gloomfen_3', wraithF, wraithS, WRAITH, { cloak: L.gloomfen.teal, mist: L.gloomfen.sage, lamp: L.gloomfen.gold, inner: '#0e1a18' }, { flies: true }),
   tw_gloomfen_4: floor('tw_gloomfen_4', siltF, siltS, SILT, { cloth: L.gloomfen.teal, clay: L.gloomfen.sage, joint: L.gloomfen.teal, string: L.gloomfen.gold }),
-  tw_emberfall_2: floor('tw_emberfall_2', emberF, emberS, EMBER, { flame: '#e05a2a', char: L.emberfall.char, smoke: '#2a2a32', hot: L.emberfall.gold }, { flies: true }),
+  tw_emberfall_2: floor('tw_emberfall_2', emberF, emberS, EMBER, { flame: '#b8302c', flameR: ['#3a0c0c', '#7a1a1a', '#b8302c', '#e8603a', '#ffb050'], innerR: ['#5a1a0a', '#a8401a', '#e0703a', '#ffa850', '#ffe08a'], hot: L.emberfall.orange, char: '#484852', smoke: L.emberfall.char, eye: L.emberfall.gold }, { flies: true }),
   tw_emberfall_4: floor('tw_emberfall_4', miteF, miteS, MITE, { iron: L.emberfall.char, shell: L.emberfall.orange, glow: L.emberfall.gold }),
   tw_skyreach_2: floor('tw_skyreach_2', thunF, thunS, THUN, { cloud: L.skyreach.cream, dark: L.skyreach.sand, bolt: '#f0d060', leg: L.skyreach.blue }, { flies: true }),
-  tw_hollow_1: floor('tw_hollow_1', horrorF, horrorS, HORROR, { flesh: L.hollow.violet, dark: L.hollow.dusk, inner: L.hollow.night, sucker: L.hollow.glow, eye: L.hollow.pale }),
+  tw_hollow_1: floor('tw_hollow_1', horrorF, horrorS, HORROR, { flesh: L.hollow.violet, dark: L.hollow.dusk, inner: L.hollow.night, sucker: L.hollow.glow, eye: L.hollow.pale,
+    fleshR: hue('#40326a', '#a488e8', '#0c0818'), tentR: hue('#32285a', '#8a70d0', '#0a0614'), far: hue('#2a2250', '#6a58a8', '#08060f') }),
   tw_hollow_2: floor('tw_hollow_2', saintF, saintS, SAINT, { robe: L.hollow.violet, halo: L.hollow.pale, thread: L.hollow.glow }, { flies: true }),
-  tw_hollow_4: floor('tw_hollow_4', nullF, nullS, NULL, { petal: L.hollow.dusk, petalL: L.hollow.pale, stamen: L.hollow.glow })
+  tw_hollow_4: floor('tw_hollow_4', nullF, nullS, NULL, { petal: '#5e4c98', petalL: L.hollow.pale, stem: '#463a68', leaf: '#56488a', stamen: L.hollow.glow })
 };
 /* the floors' 64 x 64 views carry the floors' surface grain (the fight stage's fine detail, not flat blocks): short
-   two-tall strokes one step down their own ramp, by a fixed hash, only inside a colour (never its edge, an outline or a
-   fixed mark), added to the finished picture (as js/pixel_polish_3.js does for its floors) */
-const floorGrain = (s, ramps) => { const t = s && (s.big && s.K > 1 ? s.big : s); if (!t || !t.render || t.grained || !ramps) return s; const down = new Map();
-  for (const r of ramps) for (let i = 1; i < 5; i++) if (r[i] && !down.has(String(r[i]).toLowerCase())) down.set(String(r[i]).toLowerCase(), i === 1 ? r[2] : r[i - 1]);
-  const r0 = t.render; t.grained = true;
+   two-tall strokes half a step down their own ramp, by a fixed hash, only inside a colour (never its edge, an outline or
+   a fixed mark) and kept clear of the face (no grain within a design unit and a half of an eye, a mouth or a tooth, the
+   fixed marks), added to the finished picture (as js/pixel_polish_3.js does for its floors) */
+const floorGrain = (s, ramps) => { const t = s && (s.big && s.K > 1 ? s.big : s); if (!t || !t.render || t.grained || !ramps) return s; const down = new Map(), own = new Set();
+  for (const r of ramps) for (let i = 0; i < 5; i++) if (r[i]) { const k = String(r[i]).toLowerCase(); own.add(k); if (i && !down.has(k)) down.set(k, mix(r[i], i === 1 ? r[2] : r[i - 1], .5)); }
+  const r0 = t.render, K = s.K || 1, R = Math.max(2, Math.round(K * 1.5)); t.grained = true;
   t.render = o => { const src = r0.call(t, o); if (!src || !src.length) return src; const W = t.w * t.h === src.length ? t.w : Math.round(Math.sqrt(src.length)), H = Math.floor(src.length / W), out = src.slice();
-    const at = (X, Y) => src[Y * W + X];
-    for (let Y = 1; Y < H - 1; Y++) { const band = Y >> 1; for (let X = 1; X < W - 1; X++) { const c = at(X, Y); if (!c || hash(band, X * 7 + 3) * 9 >= 1) continue;
+    const at = (X, Y) => src[Y * W + X], face = new Uint8Array(W * H);
+    for (let i = 0; i < src.length; i++) { const c = src[i]; if (!c || own.has(String(c).toLowerCase())) continue; const X = i % W, Y = (i / W) | 0;
+      for (let y = Math.max(0, Y - R); y <= Math.min(H - 1, Y + R); y++) for (let x = Math.max(0, X - R); x <= Math.min(W - 1, X + R); x++) face[y * W + x] = 1; }
+    for (let Y = 1; Y < H - 1; Y++) { const band = Y >> 1; for (let X = 1; X < W - 1; X++) { const c = at(X, Y); if (!c || face[Y * W + X] || hash(band, X * 7 + 3) * 9 >= 1) continue;
       const d = down.get(String(c).toLowerCase()); if (!d || at(X - 1, Y) !== c || at(X + 1, Y) !== c || at(X, Y - 1) !== c || at(X, Y + 1) !== c) continue; out[Y * W + X] = d; } }
     return out; };
   return s; };
@@ -1113,7 +1150,7 @@ for (const [id, f] of Object.entries(FLOORS)) { f(); grainBig(id); }
 const DYE = {
   tw_willowbrook_3: ['tattercap', { '#8e4470': '#b89a48', '#6e3858': '#7a6a48', '#5a8ac8': '#e8c860' }],
   tw_mossbarrow_2: ['rootbound', { '#5a4230': '#3a4a30', '#6a5038': '#4a5a38', '#4e3a2a': '#2c4c30', '#788754': '#b8a050', '#6a9a3a': '#c8b060', '#c8a060': '#3f6a40' }],
-  tw_mossbarrow_4: ['dire_wolf', { '#4e4e5a': '#5a5a40', '#34343e': '#2c4c30', '#8a8a94': '#a89a6a', '#26262e': '#1e3020', '#4a1a22': '#c8b060' }]
+  tw_mossbarrow_4: ['dire_wolf', { '#4e4e5a': '#5a5a40', '#34343e': '#2c4c30', '#8a8a94': '#a89a6a', '#26262e': '#1e3020' }]
 };
 const dye = (s, map) => { for (const t of [s, s && s.big]) if (t && t.mats) t.mats = t.mats.map(r => { const n = map[String(r[2]).toLowerCase()]; if (!n) return r; const q = A.ramp(n); return [q.out, q.lo, q.base, q.hi, q.gl]; }); return s; };
 const DYED = [];

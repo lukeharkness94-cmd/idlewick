@@ -335,18 +335,19 @@ const lagS = hare => s => { const m = lagMats(s, hare), lift = hare ? 3 : 0;
 /* =============================== RED FOX =============================== */
 /* a red fox: russet coat, white bib, cheeks and tail tip, black stockings and ear backs, a narrow black-nosed muzzle
    and amber eyes; sitting with the brush curled round in front, standing in profile with it streaming behind */
-const foxMats = s => mats(s, { fur: ['#d0682a', { lo: .38 }], furD: '#9a4a1e', white: ['#f2ece0', { lo: .3 }], sock: '#2a1e1c', ear: '#2a1e1c' });
+const foxMats = s => mats(s, { fur: ['#d0682a', { lo: .38 }], head: ['#d0682a', { lo: .38 }], tail: ['#d0682a', { lo: .38 }], leg: ['#c0602a', { lo: .38 }], furD: '#9a4a1e', white: ['#f4eee2', { lo: .2 }], mask: ['#f4eee2', { lo: .2 }], sock: '#2a1e1c', ear: '#2a1e1c' });
 const foxF = s => { const m = foxMats(s);
-  tube(s, [[40, 52], [50, 50], [55, 42], [54, 34]], 4.2, 3.6, m.fur); tube(s, [[54.6, 38], [54, 30.6]], 3.4, 2.2, m.white);
+  tube(s, [[40, 52], [50, 50], [55, 42], [54, 34]], 4.2, 3.6, m.tail); relight(s, m.tail, 46, 40, 12, 14, { min: 2 }); tube(s, [[54.6, 38], [54, 30.6]], 3.4, 2.2, m.white); soft(s, m.white, 53, 32, 4, 6, { min: 2 });
   s.ell(32, 46, 11, 11, m.fur); soft(s, m.fur, 30, 40, 13, 14);
   s.ell(24.6, 54, 5, 4.6, m.fur); s.ell(39.4, 54, 5, 4.6, m.fur);
-  s.poly([[26, 36], [38, 36], [35, 52], [29, 52]], m.white); relight(s, m.white, 30, 40, 8, 10);
-  tube(s, [[28.4, 46], [28.2, 57.6]], 2.2, 2, m.sock); tube(s, [[35.6, 46], [35.8, 57.6]], 2.2, 2, m.sock); s.ell(28, 58.2, 2.6, 1.4, m.sock); s.ell(36, 58.2, 2.6, 1.4, m.sock);
+  s.poly([[26, 36], [38, 36], [35, 52], [29, 52]], m.white); soft(s, m.white, 29, 38, 9, 13, { min: 2 });
+  tube(s, [[28.4, 45], [28.2, 52]], 2.4, 2.2, m.leg); tube(s, [[35.6, 45], [35.8, 52]], 2.4, 2.2, m.leg); relight(s, m.leg, 30, 44, 9, 10, { max: 3 });
+  tube(s, [[28.2, 51], [28.2, 57.6]], 2.2, 2, m.sock); tube(s, [[35.8, 51], [35.8, 57.6]], 2.2, 2, m.sock); contact(s, m.leg, m.white, 1); s.ell(28, 58.2, 2.6, 1.4, m.sock); s.ell(36, 58.2, 2.6, 1.4, m.sock);
   fur(s, m.fur, 1, [20, 38, 46, 58], .7, 3);
-  s.poly([[23, 26], [24, 12], [30.4, 22]], m.fur); s.poly([[41, 26], [40, 12], [33.6, 22]], m.fur); s.poly([[24.8, 23], [25, 15], [28.6, 22]], m.ear); s.poly([[39.2, 23], [39, 15], [35.4, 22]], m.ear);
-  s.ell(32, 27, 9.4, 7.4, m.fur); soft(s, m.fur, 30, 24, 10, 9, { min: 2 });
-  s.poly([[23, 28], [28, 32], [32, 37], [36, 32], [41, 28], [38, 35], [32, 39], [26, 35]], m.white); relight(s, m.white, 30, 32, 8, 6);
-  s.poly([[29, 30], [35, 30], [32, 37.4]], m.fur); relight(s, m.fur, 30, 24, 10, 10, { min: 2 });
+  s.poly([[23, 26], [24, 12], [30.4, 22]], m.head); s.poly([[41, 26], [40, 12], [33.6, 22]], m.head); s.poly([[24.8, 23], [25, 15], [28.6, 22]], m.ear); s.poly([[39.2, 23], [39, 15], [35.4, 22]], m.ear);
+  s.ell(32, 27, 9.4, 7.4, m.head);
+  s.poly([[23, 28], [28, 32], [32, 37], [36, 32], [41, 28], [38, 35], [32, 39], [26, 35]], m.mask); soft(s, m.mask, 30, 31, 9, 7, { min: 2 });
+  s.poly([[29, 30], [35, 30], [32, 37.4]], m.head); soft(s, m.head, 30, 23, 11, 11, { min: 2 }); contact(s, m.head, m.white, 1);
   s.outline();
   fe(s, 32, 36.6, 1.3, .9, INK); eye(s, 27.6, 27.4, { rx: .9, ry: 1.1, iris: '#e0a030' }); eye(s, 36.4, 27.4, { rx: .9, ry: 1.1, iris: '#e0a030' });
   stroke(s, 32, 37.4, 32, 38.4, INK, .3); };
@@ -529,22 +530,33 @@ const cinderS = s => { const m = cinMats(s);
   stroke(s, 36.6, 40, 39.6, 40.4, '#7a2a10', .45); fe(s, 40.4, 43.2, .7, .5, '#7a2a10');
   motes(s, [[48, 30], [53, 24, .5], [12, 22], [18, 10, .5], [10, 40, .5]], '#ffe08a'); };
 
-/* Bogwisp, the marsh light: a pale green glowing head with a white heart, a wispy tail that curls away below it, small
-   round eyes and an "o" of a mouth, fireflies blinking round it */
-const bogMats = s => mats(s, { wisp: ['#8fbf7a', { lo: .3, hi: .45, gl: .8 }], haze: ['#4e7a52', { lo: .4 }], heart: ['#e8ffd0', { lo: .2 }] });
-const bogBody = (s, m, cx, cy, tail) => { s.ell(cx, cy, 14.4, 13.8, m.haze, { flat: 2 }); tube(s, tail.map(([x, y], i) => [x, y + (i ? 1.4 : 0)]), 8, 1.4, m.haze, { flat: 2 });
-  tube(s, tail, 7, .8, m.wisp); s.ell(cx, cy, 10.4, 10, m.wisp); soft(s, m.wisp, cx - 3, cy - 4, 12, 14);
-  s.ell(cx - 2, cy - 3, 4.6, 4, m.heart); relight(s, m.heart, cx - 3, cy - 4, 5, 5, { min: 2 }); };
+/* Bogwisp, the marsh light: a will-o'-the-wisp, a teardrop of pale green flame standing on a round glowing bulb, its tip
+   flicking over in a curl with two small tongues licking up beside it, a white-hot heart above its face, a hazy halo of fen
+   light round the lot, small round eyes and an "o" of a mouth, and a trail of fading lights drifting behind it over the
+   marsh the way it came (lights, not a tail) */
+const bogMats = s => mats(s, { wisp: ['#9ccc7e', { lo: .3, hi: .45, gl: .8 }], haze: ['#4e7a52', { lo: .4 }], tongue: ['#c8e88a', { lo: .3, hi: .4, gl: .8 }], heart: ['#eeffd8', { lo: .2 }] });
+/* the flame: a bulb at (cx, cy), its tip reaching up h and leaning by lean (the side view leans it back), the halo
+   drawn first a little larger in haze */
+const bogFlame = (s, m, cx, cy, lean) => { const tip = [[cx + lean * .2, cy - 7], [cx + lean * .6 + 2.6, cy - 16], [cx + lean - .6, cy - 24], [cx + lean - 3.8, cy - 26.8]];
+  s.ell(cx, cy + 1, 13, 12.6, m.haze, { flat: 2 }); tube(s, tip.slice(0, 3), 11, 3, m.haze, { flat: 2 });
+  for (const d of [-1, 1]) tube(s, [[cx + d * 7, cy - 3], [cx + d * 9.6 + lean * .3, cy - 10], [cx + d * 8.4 + lean * .5, cy - 15]], 2.6, .6, m.tongue);
+  s.ell(cx, cy + 1, 10.8, 10.4, m.wisp); tube(s, tip, 9.2, 1, m.wisp); soft(s, m.wisp, cx - 3, cy - 5, 12, 18); relight(s, m.tongue, cx - 4, cy - 9, 12, 8, { min: 2 });
+  s.ell(cx - 1 + lean * .25, cy - 7.4, 3.6, 5, m.heart); relight(s, m.heart, cx - 2, cy - 8, 4, 5, { min: 2 }); };
+/* the trail: lights drifting behind, each smaller and dimmer than the last, a bright one with a soft one round it */
+const bogTrail = (s, pts) => pts.forEach(([x, y], i) => { const r = 1.5 - i * .22; fe(s, x, y, r + .7, r + .7, mix2('#4e7a52', '#9ccc7e', .5 - i * .06)); fe(s, x, y, r, r, mix2('#e8ff90', '#9ccc7e', i * .14)); });
+const mix2 = (a, b, t) => A.mix(a, b, Math.max(0, Math.min(1, t)));
 const bogF = s => { const m = bogMats(s);
-  bogBody(s, m, 32, 31, [[32, 35], [30, 43], [26, 49], [21, 50]]);
+  bogFlame(s, m, 32, 37, 0);
   s.outline();
-  eye(s, 28.4, 32, { rx: .9, ry: 1.2, ink: '#1e3a22' }); eye(s, 35.6, 32, { rx: .9, ry: 1.2, ink: '#1e3a22' }); fe(s, 32, 36.4, .9, 1, '#1e3a22');
-  motes(s, [[10, 20], [54, 16], [8, 40, .6], [54, 42, .6], [44, 54, .5]], '#e8ff90'); };
+  eye(s, 28.4, 37.4, { rx: 1.1, ry: 1.4, ink: '#1e3a22' }); eye(s, 35.6, 37.4, { rx: 1.1, ry: 1.4, ink: '#1e3a22' }); fe(s, 32, 42, 1, 1.1, '#1e3a22');
+  bogTrail(s, [[44, 53], [49, 56.4], [53.6, 58], [57.4, 58.6]]);
+  motes(s, [[10, 22], [54, 18], [9, 42, .6], [16, 54, .5]], '#e8ff90'); };
 const bogS = s => { const m = bogMats(s);
-  bogBody(s, m, 36, 31, [[32, 34], [24, 37], [17, 35], [11, 38]]);
+  bogFlame(s, m, 38, 36, -7);
   s.outline();
-  eye(s, 41.6, 31.6, { rx: .9, ry: 1.2, ink: '#1e3a22', look: .3 }); fe(s, 44.4, 35.6, .8, .9, '#1e3a22');
-  motes(s, [[54, 18], [56, 40, .6], [12, 22], [10, 40, .5], [44, 52, .5]], '#e8ff90'); };
+  eye(s, 42.6, 36.4, { rx: 1.1, ry: 1.4, ink: '#1e3a22', look: .3 }); fe(s, 45.4, 40.8, .8, .9, '#1e3a22');
+  bogTrail(s, [[24, 45], [18, 48.6], [13, 51], [8.6, 52.4]]);
+  motes(s, [[56, 18], [57, 44, .6], [20, 22], [30, 56, .5]], '#e8ff90'); };
 
 /* Bubbles, the brook nixie: a teacup-sized drop of brook water, glassy with a bright window, a curl of wave for hair,
    fin ears, a cheerful face, and bubbles rising round it */
