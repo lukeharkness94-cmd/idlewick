@@ -85,7 +85,7 @@ const settle = f => s => { f(s); const W = s.W, H = s.H; let low = -1; for (let 
   for (let Y = H - 1; Y >= 0; Y--) for (let X = 0; X < W; X++) { const i = Y * W + X, j = (Y - dn) * W + X; s.m[i] = Y - dn >= 0 ? s.m[j] : null; s.l[i] = Y - dn >= 0 ? s.l[j] : 2; }
   const fx = new Map(); for (const [i, c] of s.fixed) { if (Math.floor(i / W) + dn < H) fx.set(i + dn * W, c); } s.fixed = fx; };
 const OWNED = [];
-const own = (id, front, side, o = {}) => { const f3 = front3d(front, LIGHT3[id] || LIGHT3[o.base] || {}); K.own(id, o.flies ? f3 : settle(f3), o.flies ? side : settle(side), o); OWNED.push(id);
+const own = (id, front, side, o = {}) => { const L3 = LIGHT3[id] || LIGHT3[o.base] || {}, f3 = front3d(front, L3), s3 = front3d(side, L3); K.own(id, o.flies ? f3 : settle(f3), o.flies ? s3 : settle(s3), o); OWNED.push(id);
   if (o.big && /^tw_/.test(id)) for (const v of ['front', 'side']) if (A.BIG_VIEWS[v][id]) A.BIG_VIEWS[v][id].fin = true; };
 
 /* ---------- small parts ---------- */
@@ -111,6 +111,45 @@ const web = (s, m, bone, pts, bones, r = .9) => { s.poly(pts, m); for (const b o
 const cylAdd = (s, m, y0, y1) => { const W = s.W, KK = s.K || 1; for (let Y = Math.max(0, Math.floor(y0 * KK)); Y < Math.min(s.H, Math.ceil(y1 * KK)); Y++) for (let X = 0; X < W; X++) { if (s.m[Y * W + X] !== m || (X > 0 && s.m[Y * W + X - 1] === m)) continue;
   let n = 0; while (X + n < W && s.m[Y * W + X + n] === m) n++; for (let j = 0; j < n; j++) { const i = Y * W + X + j, f = n > 1 ? j / (n - 1) : .5, l = s.l[i]; if (!(l > 0)) continue;
     const c = f < .1 ? 3 : f < .4 ? (n >= 5 ? 4 : 3) : f < .62 ? 2 : f < .9 || n < 5 ? 1 : 2; s.l[i] = Math.max(1, Math.min(4, c + (l < 2 ? -1 : 0))); } } };
+/* moonlight for the creatures that stay dark (the shade, the bat): on the dark stage they keep their form by the light
+   that catches their edges. Fine pixels of the materials ms open to the top or left take a cool rim colour (one fine
+   pixel), the band just under a top edge is a lit top plane (one step up), and the edges open to the bottom or right
+   take a faint reflected light (dim, a mix of the rim and the body), so each volume turns instead of ending flat. */
+const moonlit = (s, ms, rim, o = {}) => { const W = s.W, H = s.H, KK = s.K || 1, set = new Set(ms), g = (X, Y) => (X < 0 || Y < 0 || X >= W || Y >= H ? null : s.m[Y * W + X]);
+  const band = Math.max(1, Math.round((o.top || 1.6) * KK)), lit = [], refl = [], up = [];
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X, b = s.m[i]; if (!set.has(b) || !(s.l[i] > 0) || s.fixed.has(i)) continue;
+    if (g(X, Y - 1) == null || g(X - 1, Y) == null) lit.push(i);
+    else if (g(X + 1, Y) == null || g(X, Y + 1) == null) refl.push(i);
+    else for (let j = 2; j <= band + 1; j++) if (g(X, Y - j) == null) { up.push(i); break; } }
+  for (const i of up) s.l[i] = Math.min(4, Math.max(s.l[i], 3));
+  for (const i of lit) s.fixed.set(i, rim);
+  if (o.refl !== false) { const rc = o.reflC || rim; for (const i of refl) { const b = s.m[i]; s.fixed.set(i, mix(s.mats[b][2], rc, .38)); } } };
+/* a puppet's ball joints, limbs, hands and feet lit as solids: each joint a sphere (top-left highlight, core shadow,
+   reflected rim) casting a short shadow onto the clay below it; each limb a cylinder about its own axis */
+const puppetLight = (s, m) => { const P = s.pj; if (!P) return; const lx = -.5, ly = -.62, lz = .6;
+  /* the next limb's tube was drawn over each elbow and knee: bring the joint back over the clay (never over a hand, a
+     foot, the tunic or the head) */
+  for (const [jx, jy, r] of P.joints) A.fineEach(s, jx - r - 1, jy - r - 1, jx + r + 1, jy + r + 1, (px, py, X, Y) => { const i = Y * s.W + X; if (s.m[i] !== m.clay || Math.hypot(px - jx, py - jy) > r) return;
+    if (P.balls.some(([bx, by, rx, ry]) => Math.hypot((px - bx) / rx, (py - by) / ry) <= 1.05)) return; s.m[i] = m.joint; s.l[i] = 2; });
+  const sphere = (nx, ny) => { const d = Math.hypot(nx, ny); if (d > .97) { nx *= .97 / d; ny *= .97 / d; } const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), lam = nx * lx + ny * ly + nz * lz;
+    let st = lam > .86 ? 4 : lam > .5 ? 3 : lam > .06 ? 2 : 1; if (st === 1 && d > .78 && nx * .6 + ny * .8 > .3) st = 2; return st; };
+  grain(s, m.joint, (x, y, l, fx, fy) => { if (l === 0) return null; const px = fx + .5, py = fy + .5; let best = null, bd = 1e9;
+    for (const j of P.joints) { const d = Math.hypot(px - j[0], py - j[1]) / j[2]; if (d < bd) { bd = d; best = j; } } return best ? sphere((px - best[0]) / best[2], (py - best[1]) / best[2]) : null; });
+  grain(s, m.clay, (x, y, l, fx, fy) => { if (l === 0) return null; const px = fx + .5, py = fy + .5;
+    for (const [jx, jy, r] of P.joints) { const d = Math.hypot(px - jx, py - jy); if (d >= r * 1.02 && d < r * 1.02 + .9 && py > jy + r * .25 && px > jx - r * .6) return 1; }
+    let best = null, bd = 1e9; for (const b of P.balls) { const d = Math.hypot(px - b[0], (py - b[1]) * (b[2] / b[3])) - b[2]; if (d < bd) { bd = d; best = ['b', b]; } }
+    for (const L of P.limbs) { const [[ax, ay], [bx, by], r] = L, dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (len * len))), cx = ax + dx * t, cy = ay + dy * t, e = Math.hypot(px - cx, py - cy) - r;
+      if (e < bd) { bd = e; best = ['l', L, cx, cy]; } }
+    if (!best) return null;
+    if (best[0] === 'b') { const b = best[1]; return sphere((px - b[0]) / b[2], (py - b[1]) / b[3]); }
+    const [, [[ax, ay], [bx, by], r], cx, cy] = best, len = Math.hypot(bx - ax, by - ay) || 1, qx = -(by - ay) / len, qy = (bx - ax) / len, u = Math.max(-1, Math.min(1, ((px - cx) * qx + (py - cy) * qy) / r));
+    return sphere(qx * u, qy * u); }); };
+/* a tunic's folds: ridges catching the light and valleys in shadow, fanning out from the shoulders to the hem over the
+   cloth's own light (cx the middle, y0 the top, y1 the hem, n folds) */
+const dressFolds = (s, m, cx, y0, y1, w0, w1, n) => grain(s, m, (x, y, l, fx, fy) => { if (l === 0) return null; const px = fx + .5, py = fy + .5, t = Math.max(0, Math.min(1, (py - y0) / (y1 - y0)));
+  if (t < .18) return null; const w = w0 + (w1 - w0) * t, ph = ((((px - cx) / w + .5) * n) % 1 + 1) % 1, k = Math.min(1, (t - .18) * 2.2);
+  let st = l; if (ph < .22) st = l + 1; else if (ph > .55 && ph < .8) st = l - 1; if (k < .5 && st !== l) st = l + Math.sign(st - l) * (ph < .22 ? 1 : 0); if (py > y1 - .9) st = Math.min(st, l);
+  return Math.max(1, Math.min(4, st)); });
 const BROW = '#2a1820', MOUTH = '#1e1018', TOOTH = '#f4ecd8', WHITE = '#ffffff';
 
 /* ================================ CAVE BAT ================================ */
@@ -124,6 +163,12 @@ const batWing = (s, m, d, sx, sy, k = 1, far) => { const X = v => sx + d * v * k
     [[[X(0), Y(0)], [X(8), Y(-8)], wr], [wr, t1], [wr, t2], [wr, t3]], 1.05 * k);
   grain(s, mem, (x, y, l, fx, fy) => (l > 1 && Math.hypot(fx - wr[0], fy - wr[1]) > 14 * k ? 1 : null));
   fe(s, wr[0], wr[1] - 1.4 * k, .7, .7, '#e8dce8'); };
+/* the bat by moonlight: a cool rim on its fur, head and ears, the top of its head and shoulders lit, a faint reflected
+   light under it, the ears' pink insides lit at the top, and each finger bone catching the light along its upper edge */
+const batMoon = (s, m, c) => { const rim = mix(c.fur, '#b8b4f0', .55);
+  grain(s, m.inner, (x, y, l, fx, fy) => (l > 0 && fy < 18 ? 3 : null));
+  const W = s.W; for (const b of [m.bone, m.boneF]) for (let i = W; i < s.m.length; i++) if (s.m[i] === b && s.l[i] > 0 && s.m[i - W] !== b) s.l[i] = b === m.bone ? 4 : 3;
+  moonlit(s, [m.fur, m.head, m.inner], rim, { top: 1.8, reflC: mix(c.fur, '#7a8ad0', .5) }); moonlit(s, [m.mem], mix(c.mem, '#a8a4e0', .45), { top: 1, refl: false }); };
 const batF = c => s => { const m = batM(s, c);
   batWing(s, m, -1, 27, 31, .88); batWing(s, m, 1, 37, 31, .88);
   tube(s, [[29, 42], [28.5, 47]], 1.2, .9, m.foot); tube(s, [[35, 42], [35.5, 47]], 1.2, .9, m.foot);
@@ -133,6 +178,7 @@ const batF = c => s => { const m = batM(s, c);
   s.ell(32, 25, 7.2, 6.2, m.head); soft(s, m.head, 30, 22, 8, 8); contact(s, m.head, m.fur, 1);
   fur(s, m.fur, 1, [24, 30, 40, 44], .9, 3); fur(s, m.head, 4, [26, 19, 38, 24], .6, 5);
   s.ell(32, 28.4, 2.4, 1.7, m.nose, { flat: 3 });
+  batMoon(s, m, c);
   s.outline();
   fe(s, 31.1, 28.4, .45, .55, '#5a2a34'); fe(s, 32.9, 28.4, .45, .55, '#5a2a34');
   glow(s, 28.6, 24.6, c.eye, .95, 1.05); glow(s, 35.4, 24.6, c.eye, .95, 1.05);
@@ -147,6 +193,7 @@ const batS = c => s => { const m = batM(s, c);
   s.ell(49.4, 31, 1.6, 1.7, m.nose, { flat: 3 });
   fur(s, m.fur, 1, [21, 30, 39, 42], .9, 3);
   batWing(s, m, -1, 32, 32, 1.05);
+  batMoon(s, m, c);
   s.outline();
   fe(s, 50.2, 30.8, .4, .5, '#5a2a34');
   glow(s, 44.2, 28.4, c.eye, .95, 1.05);
@@ -235,6 +282,9 @@ const shM = (s, c) => { const dk = [mix(c.dark, '#000000', .45), mix(c.dark, '#0
   return mats(s, { dark: dk, head: dk.slice(), smoke: [mix(c.smoke, '#000000', .35), mix(c.smoke, c.dark, .5), c.smoke, mix(c.smoke, '#ffffff', .2), mix(c.smoke, '#ffffff', .35)], wisp: c.wisp }); };
 const curl = (s, m, x, y, d, k = 1) => tube(s, [[x, y], [x + d * 2 * k, y - 3 * k], [x - d * .5 * k, y - 6 * k], [x + d * 1.5 * k, y - 9 * k]], 1.2 * k, .4, m);
 const wisps = (s, m, list) => { for (const pts of list) tube(s, pts, .55, .3, m); };
+/* the shade by moonlight: a muted blue-violet rim along its top-left edges, the crown and shoulders a lit top plane, a
+   faint reflected light along the edges turned away; it stays a patch of dark */
+const shadeMoon = (s, m, c) => moonlit(s, [m.dark, m.head], mix(c.dark, '#9c94e0', .5), { top: 2, reflC: mix(c.dark, '#6a7ac0', .45) });
 const shadeF = c => s => { const m = shM(s, c);
   curl(s, m.wisp, 28, 11, -1); curl(s, m.wisp, 33, 9, 1, 1.2); curl(s, m.wisp, 37, 12, 1, .8);
   s.poly([[20, 27], [44, 27], [43, 36], [39, 44], [35, 50], [37, 54], [43, 56], [38, 59], [31, 57], [29, 50], [25, 42], [21, 36]], m.dark);
@@ -243,6 +293,7 @@ const shadeF = c => s => { const m = shM(s, c);
   relight(s, m.dark, 26, 26, 24, 34, { max: 3 });
   wisps(s, m.smoke, [[[25, 31], [29, 36], [27, 42]], [[38, 30], [36, 36], [38, 41]], [[32, 44], [33, 50], [37, 55]], [[17, 38], [16, 43]], [[47, 38], [48, 43]]]);
   s.ell(32, 19, 8.6, 9.2, m.head); soft(s, m.head, 29, 16, 10, 11, { max: 3 }); contact(s, m.head, m.dark, 0);
+  shadeMoon(s, m, c);
   s.outline();
   fe(s, 28.6, 18.4, 2, 2.6, c.eye); fe(s, 35.4, 18.4, 2, 2.6, c.eye); fe(s, 28.2, 17.6, .8, 1, WHITE); fe(s, 35, 17.6, .8, 1, WHITE);
   fe(s, 32, 24, 1.1, 1.3, '#0a0812'); specks(s, [16, 4, 48, 30], 6, [mix(c.eye, c.dark, .5)], 2, .4); };
@@ -254,6 +305,7 @@ const shadeS = c => s => { const m = shM(s, c);
   relight(s, m.dark, 30, 26, 24, 34, { max: 3 });
   wisps(s, m.smoke, [[[36, 32], [34, 38], [30, 44]], [[28, 48], [22, 53], [16, 55]], [[44, 32], [49, 34.6]]]);
   s.ell(39, 19, 8, 8.6, m.head); s.ell(44.4, 21.6, 3.4, 3.2, m.head); soft(s, m.head, 37, 16, 10, 11, { max: 3 }); contact(s, m.head, m.dark, 0);
+  shadeMoon(s, m, c);
   s.outline();
   fe(s, 43.4, 18.4, 2, 2.6, c.eye); fe(s, 43, 17.6, .8, 1, WHITE); fe(s, 47, 23.4, .9, 1.2, '#0a0812'); specks(s, [16, 4, 52, 30], 6, [mix(c.eye, c.dark, .5)], 4, .4); };
 
@@ -448,9 +500,10 @@ const reedS = c => s => { const m = reedM(s, c);
   tube(s, [[27, 38], [23, 47], [20, 57]], 2.4, 1.7, m.reedF); for (const r of [-2.4, 0, 2.4]) tube(s, [[20, 57], [20 + r * 1.4, 59.6]], .8, .4, m.reedF);
   for (const [a, b] of [[[27, 20], [20, 10]], [[28, 21], [22, 8]]]) tube(s, [a, b], 1.1, .3, m.leafF);
   tube(s, [[30, 22], [33, 32], [40, 36]], 1.8, 1.3, m.reedF); sickle(s, m.leafF, 40, 35, 1, 2);
-  s.poly([[26, 19], [38, 19], [38, 31], [35, 40], [27, 40], [26, 31]].map(([x, y]) => [x + (40 - y) * .18, y]), m.reed); relight(s, m.reed, 30, 26, 16, 30, { max: 3 }); reedLines(s, m.reed, [14, 18, 56, 58]); reedLines(s, m.reedF, [14, 18, 56, 58]);
+  s.poly([[26, 19], [38, 19], [38, 31], [35, 40], [27, 40], [26, 31]].map(([x, y]) => [x + (40 - y) * .18, y]), m.reed); relight(s, m.reed, 30, 26, 16, 30, { max: 3 }); reedLines(s, m.reed, [14, 18, 56, 58]); reedLines(s, m.reedF, [14, 18, 56, 58]); cylAdd(s, m.reed, 18, 40);
   for (const y of [24, 33]) s.rect(27.4 + (40 - y) * .18 - .6, y, 12.2, 1.6, m.bind);
   tube(s, [[32, 38], [38, 47], [41, 57]], 2.6, 1.8, m.reed); for (const r of [-2.4, 0, 2.4]) tube(s, [[41, 57], [41 + r * 1.4 + 1, 59.6]], .8, .4, m.reedF);
+  cylAdd(s, m.reed, 40, 58);
   tube(s, [[37, 21], [44, 26], [52, 24]], 2, 1.4, m.reed); sickle(s, m.leaf, 52, 23, 1, 3);
   tube(s, [[36, 19], [38, 15]], 1.2, 1, m.reedF);
   s.ell(39.4, 9.4, 4.6, 7.4, m.cat); soft(s, m.cat, 38, 6, 6, 9); tube(s, [[38.6, 2], [37.6, -1]], .5, .3, m.reedF);
@@ -463,16 +516,19 @@ const reedS = c => s => { const m = reedM(s, c);
    silt dripping from its feet */
 const SILT = { clay: '#a898a8', cloth: '#87768f', bar: '#6a5040', string: '#e8e0f0', joint: '#5a4a5c', cheek: '#d87a8a', paint: '#2a1a2a', drip: '#7a6a5a' };
 const siltM = (s, c) => mats(s, { clay: [c.clay, { lo: .38 }], head: [c.clay, { lo: .38 }], cloth: [c.cloth, { hi: .32 }], bar: c.bar, joint: c.joint, drip: c.drip });
-const limb = (s, m, a, b, r) => { tube(s, [a, b], r, r * .85, m.clay); s.ell(b[0], b[1], r * 1.05, r * 1.05, m.joint); };
+const limb = (s, m, a, b, r) => { tube(s, [a, b], r, r * .85, m.clay); s.ell(b[0], b[1], r * 1.05, r * 1.05, m.joint); const P = s.pj || (s.pj = { limbs: [], joints: [], balls: [] }); P.limbs.push([a, b, r * .92]); P.joints.push([b[0], b[1], r * 1.05]); };
+const ball = (s, m, x, y, rx, ry) => { s.ell(x, y, rx, ry, m); const P = s.pj || (s.pj = { limbs: [], joints: [], balls: [] }); P.balls.push([x, y, rx, ry]); };
+const sjoint = (s, m, x, y, r) => { s.ell(x, y, r, r, m.joint); const P = s.pj || (s.pj = { limbs: [], joints: [], balls: [] }); P.joints.push([x, y, r]); };
 const siltF = c => s => { const m = siltM(s, c);
   s.rect(18, 2, 28, 2.2, m.bar); s.rect(30.8, -.5, 2.4, 8, m.bar);
-  limb(s, m, [27, 41], [25.5, 49], 2); limb(s, m, [25.5, 49], [25, 56.6], 1.8); s.ell(24.6, 58.2, 2.6, 1.6, m.clay);
-  limb(s, m, [37, 41], [38.5, 49], 2); limb(s, m, [38.5, 49], [39, 56.6], 1.8); s.ell(39.4, 58.2, 2.6, 1.6, m.clay);
-  limb(s, m, [23, 26], [18, 31], 1.8); limb(s, m, [18, 31], [15.6, 24], 1.5); s.ell(15.6, 22.6, 2, 2, m.clay);
-  limb(s, m, [41, 26], [46, 32], 1.8); limb(s, m, [46, 32], [48, 39], 1.5); s.ell(48.2, 40.6, 2, 2, m.clay);
-  s.poly([[23, 24], [41, 24], [42, 34], [44, 42], [20, 42], [22, 34]], m.cloth); s.edges(m.cloth); relight(s, m.cloth, 28, 26, 16, 18, { max: 3 });
-  s.ell(23, 25.4, 2.2, 2.2, m.joint); s.ell(41, 25.4, 2.2, 2.2, m.joint);
+  limb(s, m, [27, 41], [25.5, 49], 2); limb(s, m, [25.5, 49], [25, 56.6], 1.8); ball(s, m.clay, 24.6, 58.2, 2.6, 1.6);
+  limb(s, m, [37, 41], [38.5, 49], 2); limb(s, m, [38.5, 49], [39, 56.6], 1.8); ball(s, m.clay, 39.4, 58.2, 2.6, 1.6);
+  limb(s, m, [23, 26], [18, 31], 1.8); limb(s, m, [18, 31], [15.6, 24], 1.5); ball(s, m.clay, 15.6, 22.6, 2, 2);
+  limb(s, m, [41, 26], [46, 32], 1.8); limb(s, m, [46, 32], [48, 39], 1.5); ball(s, m.clay, 48.2, 40.6, 2, 2);
+  s.poly([[23, 24], [41, 24], [42, 34], [44, 42], [20, 42], [22, 34]], m.cloth); s.edges(m.cloth); relight(s, m.cloth, 28, 26, 16, 18); dressFolds(s, m.cloth, 32, 24, 42, 16, 24, 4);
+  sjoint(s, m, 23, 25.4, 2.2); sjoint(s, m, 41, 25.4, 2.2);
   s.ell(32, 15, 8, 8.4, m.head); soft(s, m.head, 30, 12, 9, 10);
+  puppetLight(s, m);
   s.outline();
   for (const [x0, x1, y1] of [[20, 15.6, 21], [44, 48.2, 39], [32, 32, 7], [24, 25.5, 47.6], [40, 38.5, 47.6]]) stroke(s, x0, 3.6, x1, y1, c.string, .22);
   fe(s, 28.6, 14.4, 1.2, 1.4, c.paint); fe(s, 35.4, 14.4, 1.2, 1.4, c.paint); fe(s, 28.2, 13.8, .45, .45, WHITE); fe(s, 35, 13.8, .45, .45, WHITE);
@@ -482,13 +538,14 @@ const siltF = c => s => { const m = siltM(s, c);
   for (const [x, y] of [[23.4, 60], [40.6, 60.4], [20, 34.4]]) fe(s, x, y, .7, .9, c.drip); };
 const siltS = c => s => { const m = siltM(s, c);
   s.rect(20, 3, 26, 2.2, m.bar); s.rect(33, .5, 2.4, 7.4, m.bar);
-  limb(s, m, [29, 41], [27, 49], 1.9); limb(s, m, [27, 49], [23, 55.6], 1.7); s.ell(22, 57.6, 2.2, 1.5, m.clay);
+  limb(s, m, [29, 41], [27, 49], 1.9); limb(s, m, [27, 49], [23, 55.6], 1.7); ball(s, m.clay, 22, 57.6, 2.2, 1.5);
   limb(s, m, [29, 26], [26, 33], 1.6); limb(s, m, [26, 33], [27, 39], 1.4);
-  s.poly([[26, 24], [37, 24], [38, 34], [39, 42], [24, 42], [25, 34]], m.cloth); s.edges(m.cloth); relight(s, m.cloth, 29, 26, 14, 18, { max: 3 });
-  limb(s, m, [33, 41], [38, 48], 2); limb(s, m, [38, 48], [39, 56.6], 1.8); s.ell(41, 58.2, 3, 1.6, m.clay);
-  limb(s, m, [34, 26], [40, 28], 1.8); limb(s, m, [40, 28], [47, 24], 1.5); s.ell(48.4, 23, 2, 2, m.clay);
-  s.ell(33, 25.4, 2.2, 2.2, m.joint);
+  s.poly([[26, 24], [37, 24], [38, 34], [39, 42], [24, 42], [25, 34]], m.cloth); s.edges(m.cloth); relight(s, m.cloth, 29, 26, 14, 18); dressFolds(s, m.cloth, 31.5, 24, 42, 11, 15, 3);
+  limb(s, m, [33, 41], [38, 48], 2); limb(s, m, [38, 48], [39, 56.6], 1.8); ball(s, m.clay, 41, 58.2, 3, 1.6);
+  limb(s, m, [34, 26], [40, 28], 1.8); limb(s, m, [40, 28], [47, 24], 1.5); ball(s, m.clay, 48.4, 23, 2, 2);
+  sjoint(s, m, 33, 25.4, 2.2);
   s.ell(33, 15, 7.4, 8.4, m.head); s.ell(39, 16, 2.4, 3, m.head); soft(s, m.head, 31, 12, 9, 10);
+  puppetLight(s, m);
   s.outline();
   for (const [x0, x1, y1] of [[22, 27, 37.4], [46, 48.4, 21], [34, 33.4, 7], [28, 27, 47.6], [40, 38, 46.6]]) stroke(s, x0, 4.6, x1, y1, c.string, .22);
   fe(s, 37, 14.2, 1.2, 1.4, c.paint); fe(s, 36.6, 13.6, .45, .45, WHITE); fe(s, 36.6, 18.2, 1.4, .8, c.cheek);

@@ -53,7 +53,7 @@ const LIGHT3 = {
   cinder: { glow: ['flame', 'core', 'ember'] },
   bogwisp: { glow: ['wisp', 'tongue', 'heart'] }
 };
-const own = (id, front, side, o = {}) => K.own(id, front3d(front, LIGHT3[id] || {}), side, o);
+const own = (id, front, side, o = {}) => K.own(id, front3d(front, LIGHT3[id] || {}), front3d(side, LIGHT3[id] || {}), o);
 
 /* ---------- small helpers for this batch ---------- */
 /* bird toes: a front view spreads three toes, a side view reaches three forward and one back */
