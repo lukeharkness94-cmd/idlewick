@@ -144,7 +144,7 @@ set('mining', { chop: 10, 'tool:mining': 1 });
 set('farming', { hero: 5, chop: 15, 'use:seed_potato': 5 });
 set('research', { hero: 12, beasts: 8 });
 /* Hunting lays a lure instead of a trap (owner, 28 Nov 2026): three grain mash (Cooking 1, from bread) to learn it */
-set('hunting', { chop: 20, 'own:grain_mash': 3, combat: 8 });
+set('hunting', { chop: 20, 'own:grain_mash': 3 }); // no Combat level (6 Dec 2026): roast chicken is Cooking 2 and its meat comes only from Hunting
 set('herbalism', { harvest: 20, 'skill:farming': 10 });
 set('exploration', { catch: 25, chop: 25, 'visit:mossbarrow': 1 });
 /* No skill waits on a quest (owner, 4 Dec 2026: "no quests should be required to be completed to unlock skills").
