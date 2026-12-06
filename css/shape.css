@@ -340,10 +340,10 @@
    Jersey 15 is drawn small for its size (cap height 0.56 em), so it is never set under 18px (--fs-ctl). It stays the
    lettering of every control ("I like the pixel font being on the buttons too though as it adds style"): buttons, tabs,
    top-bar segments, rail skill names, choice-card and quest names, and headings. Everything else that used the pixel
-   face for small labels (badges, counts, level chips, captions, secondary lines) is Alegreya Sans: --f-ui is the book
+   face for small labels (badges, counts, level chips, captions, secondary lines) is Rubik: --f-ui is the book
    face by default and a control points it back at the pixel face for itself only. A control's own small size tokens are
    raised to --fs-ctl; the type tokens do not inherit (css/type.css), so the captions and counts inside a control keep
-   their own sizes in Alegreya Sans. Text links that are buttons (.linkish) read as words in a sentence and keep the book
+   their own sizes in Rubik. Text links that are buttons (.linkish) read as words in a sentence and keep the book
    face at their own size, as do the combat head's readiness chips (.rl-i) and switches (.tog), whose labels were never
    in the pixel face. tests/type-scale.cjs checks both rules on every page. */
 :root.type-hearthside,:root.type-hearthside:not(.type-classic){--f-px:'Jersey 15','Silkscreen',monospace;--f-ui:var(--f-body);--f-mono:var(--f-body)}
@@ -359,7 +359,7 @@
   /* the readiness chips keep one line beside the title and the 18px tool buttons */
   #view .cx-head .cx-chips{flex-shrink:0}}
 :root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) *{--f-ui:var(--f-body)}
-/* a caption inside a control is a caption: Alegreya Sans at its own size */
+/* a caption inside a control is a caption: Rubik at its own size */
 :root.type-hearthside :is(button,.btn,[role=tab],.tab,.stab,.tnav,.choice-button,.tog) :is(small,sub,sup){font-family:var(--f-body)}
 /* headings in the pixel face that sat under 18px in dense panels */
 :root.type-hearthside #view :is(.combat-equipped h3,.journal-section,.combat-x .step-h,.settings-field h3){font-size:var(--fs-read)!important}
@@ -374,7 +374,7 @@
   --f-ui:var(--f-px);--f-mono:var(--f-px);--fs-tag:var(--fs-ctl);--fs-meta:var(--fs-ctl);--fs-label:var(--fs-ctl);--fs-body:var(--fs-ctl);
   font-family:var(--f-px)!important;font-size:var(--fs-ctl)!important;font-weight:400!important;letter-spacing:.03em}
 /* a tooltip's title stays a pixel-face heading at 18px; the other small names that borrowed the heading face (the
-   hearth's note, letters, pens, pinned quests, map labels, loot and level ribbons) are Alegreya Sans at their size */
+   hearth's note, letters, pens, pinned quests, map labels, loot and level ribbons) are Rubik at their size */
 #tip :is(b:not(.tt-list b),.tt-head b){font-size:var(--fs-read)!important}
 :root.type-hearthside :is(.hearth-note b,.letter-row b,.pen-name b,.pen-sign,.pin-t b,.ml,.mq-ribbon,.lootrow .rar,.lvlban small){font-family:var(--f-body)!important}
 /* the game's name on the title card and a heading's own words stay in the pixel face */

@@ -2,8 +2,8 @@
    categories to use that font size"; raised 5 Dec 2026 for legibility: "Yes to the pixel font too"). Every font size in
    css/ is one of these tokens, in design px at 1920 wide (js/scale.js zooms the whole page; phones use them at 100%).
    Pick by what the text is, never by what fits:
-     tag      14  badges, counts on tiles, level chips, small labels (Alegreya Sans; nothing visible is smaller)
-     meta     15  captions, secondary lines (Alegreya Sans)
+     tag      14  badges, counts on tiles, level chips, small labels (Rubik; nothing visible is smaller)
+     meta     15  captions, secondary lines (Rubik)
      label    16  card and item names, figures (.mono counts), quest names when they are not a control's label
      body     17  sentences in dense places: card text, tooltips, notes
      ctl      18  every control's own lettering: buttons, tabs, top-bar segments, rail skill names, choice-card names
@@ -16,7 +16,7 @@
      big      48  a skill page's level figure
      title    76  the game's name on the title screen (52 on phones)
    Jersey 15, the pixel face, is drawn small for its size (cap height 0.56 em), so it is never set under 18px: it is the
-   lettering of every control and of headings, and everything smaller is Alegreya Sans (css/shape.css, Legible
+   lettering of every control and of headings, and everything smaller is Rubik (css/shape.css, Legible
    lettering). The tokens are registered without inheritance so a control can raise its own small tokens to --fs-ctl
    (its tag-sized label becomes 18px) while the captions and counts inside it keep the plain scale.
    Drawn art (canvas lettering, pixel numbers) and a few sizes that scale with the window (clamp/calc) sit outside it.

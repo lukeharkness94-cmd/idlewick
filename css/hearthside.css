@@ -1,7 +1,7 @@
 /* Hearthside Journal: one material language and clear action hierarchy across the existing game. */
 :root{--ground:#18251f;--panel:#23352b;--panel2:#2c4034;--line:#425a4a;--line2:#61745f;--ink:#f1ebdf;--mute:#c0cbbb;--brass:#d7b16a;--brass-hi:#f4d69e;--brass-lo:#946638;--good:#8ac8a3;--bad:#f29286;--warn:#e8c27d;--hs-action-ink:#211b12;--hs-paper-shadow:rgba(0,0,0,.13);--backdrop-wash:rgba(24,37,31,.94)}
-:root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Alegreya Sans',system-ui,sans-serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:var(--f-body)}
-/* reading text uses Alegreya Sans; labels stay pixel */
+:root.type-hearthside{--f-display:'Jersey 15','Silkscreen',monospace;--f-body:'Rubik',system-ui,sans-serif;--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace;--f-count:var(--f-body)}
+/* reading text uses Rubik; labels stay pixel */
 
 :root.type-hearthside body{font-size:var(--fs-read);font-weight:400}
 :root.type-hearthside :is(button,input,textarea){font-weight:500;font-variant-numeric:lining-nums tabular-nums}
@@ -1241,7 +1241,7 @@ html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){anim
    blue. Content (a panel inside a panel, choice cards, reading insets) is parchment with dark ink. Every control is a
    flat painted fill in an inked outline with a solid drop below it (--act-lift), corners --r-act (10px); it presses by
    losing its drop. The shape layer (css/shape.css) reads these tokens, so every control takes the shape without listing
-   them. Lettering stays: Jersey 15 labels, Alegreya Sans sentences. */
+   them. Lettering stays: Jersey 15 labels, Rubik sentences. */
 :root[data-theme="dark"]{
   --page:#16202f;--ground:#3b2817;--panel:#6e4c2d;--panel2:#7a5634;--line:#94704a;--line2:#a8845c;--ink:#f8eed6;--mute:#f0e0bf;
   --brass:#f2c35c;--brass-hi:#f6d47a;--brass-lo:#8a6224;--good:#9ee08a;--bad:#ffb2a2;--warn:#f6d47a;--hs-action-ink:#2a1a0e;
@@ -1293,7 +1293,7 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 @media(min-width:861px){#app{grid-template-columns:212px minmax(0,1fr)}#view .visual-shop{gap:8px}}
 /* the capital pixel face on everything that is a label (owner, 28 Nov 2026: "go with the capital pixelated font on more
    places too"): buttons, menus, tabs, the rail, card and quest names, numbers, tags and badges; sentences are
-   Alegreya Sans so they read easily */
+   Rubik so they read easily */
 :root.type-hearthside:not(.type-classic){--f-ui:'Jersey 15','Silkscreen',monospace;--f-mono:'Jersey 15','Silkscreen',monospace}
 :root.type-hearthside:not(.type-classic) :is(.illustrated-card>b,.qrow b,.h-name>b,#nowcard b,.tag,.chipx,.state,.notice-badge,.lvchip,.k,.phead>small,.phead small:not(.dim),.est-count,.rw,.req-chip,.need-tile b,.eq small,.cw-area h3,.area-card b,.dk-h,.estate-fields h3,.estate-pasture h3,.activity-caption small,.mast-line,.stat){
   font-family:var(--f-ui)!important;font-weight:400;letter-spacing:.03em}
@@ -1547,8 +1547,8 @@ html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!
 .lw-moment .lwm-art .folk-face{display:block;width:64px;height:64px;image-rendering:pixelated}
 @media (max-width:860px){.lw-moment.time{white-space:normal;width:max-content;max-width:calc(var(--vw100,100vw) - 24px)}.lw-moment.time b{white-space:nowrap}.lw-moment em{font-size:var(--fs-meta);max-width:none}}
 /* ===== Reading (owner, 28 Nov 2026: "volkorn", and "the font that's used for 0 / 5 there is hard to read") =====
-   Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Alegreya Sans semibold with even-width numbers,
-   never smaller than 15px; names inside the narrow ability and food tiles are Alegreya Sans so they show whole instead of
+   Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Rubik semibold with even-width numbers,
+   never smaller than 15px; names inside the narrow ability and food tiles are Rubik so they show whole instead of
    ending in "…"; the pinned quest's objective and count use the ribbon's own ink, not a faded tint. */
 :root.type-hearthside:not(.type-classic) :is(.mono,b.mono,small.mono,span.mono){font-family:var(--f-count)!important;font-weight:600!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0!important;font-size:max(var(--fs-meta),1em)}
 :root.type-hearthside:not(.type-classic) #view :is(.ab-tile>b,.food-tile b){font-family:var(--f-body)!important;font-weight:400!important;font-size:var(--fs-body)!important;letter-spacing:0!important;line-height:1.1;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal;word-break:normal}
@@ -1736,9 +1736,9 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 
 /* ===================== Lettering by weight (owner, 28 Nov 2026: "the fat bold font used on crops & fields and livestock
    & pasture for example is horrendous - choose something else. I'm not keen on bold fonts if not necessary") =====
-   Labels are Jersey 15 (one regular weight; the old Silkscreen bold is gone) and sentences Alegreya Sans 400. Nothing is
+   Labels are Jersey 15 (one regular weight; the old Silkscreen bold is gone) and sentences Rubik 400. Nothing is
    drawn bold or faux-bold, whatever an older rule asked for; weight stays only where it carries meaning: the count
-   figures (.mono, Alegreya Sans semibold, Reading above) and a word stressed inside a sentence (semibold). */
+   figures (.mono, Rubik semibold, Reading above) and a word stressed inside a sentence (semibold). */
 :root.type-hearthside:not(.type-classic){font-synthesis-weight:none}
 :root.type-hearthside:not(.type-classic) :is(*,*::before,*::after){font-weight:400!important}
 :root.type-hearthside:not(.type-classic) :is(p,li,blockquote,.flav,.flavour) :is(b,strong):not(.mono){font-weight:600!important}
@@ -2712,3 +2712,28 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
    (owner, 6 Dec 2026: "this Claim reward looks a bit clipped"), lettered like every control */
 #notes .note .n-acts{padding:3px 3px 6px;margin-top:4px}
 #notes .note .n-act{font-family:var(--f-px,'Jersey 15'),'Silkscreen',monospace!important;font-size:var(--fs-ctl)!important;min-height:36px;padding:4px 14px}
+/* the next boss chip grows to its name (Rubik is wider than the old face; owner, 6 Dec 2026) */
+.cw-next-body>.boss-foot,.cw-fighting .cw-next-body>.boss-foot{flex:0 0 auto;min-width:220px}
+#view .combat-x .boss-foot{grid-template-columns:36px auto auto}
+/* Rubik sets wider than the old face: one-line labels stay on one line */
+.quest-journal-layout .qrow .qr-objective{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+#view .capture-plan-row .cp-stage{white-space:nowrap;min-width:max-content}
+.tlock{white-space:nowrap}
+/* Text over the pictures (owner, 6 Dec 2026: "get rid of the faded circles/squircles around text ... a more modern and
+   polished way"): floating numbers, XP, coins, the defeat line, tracking and "Next creature approaching" sit on no
+   chip. They are bold Rubik with a crisp two-pixel ink outline and a soft drop, coloured by what they are, so they read
+   on the lightest and darkest scenes without a box. */
+:root{--glyph-ring:-2px -2px 0 #1a0f07,0 -2px 0 #1a0f07,2px -2px 0 #1a0f07,2px 0 0 #1a0f07,2px 2px 0 #1a0f07,0 2px 0 #1a0f07,-2px 2px 0 #1a0f07,-2px 0 0 #1a0f07,0 4px 8px rgba(0,0,0,.55)}
+#fx .fl{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important;
+  font:700 var(--fs-read)/1.1 var(--f-body)!important;letter-spacing:.01em;text-shadow:var(--glyph-ring)!important}
+#fx .fl .ic,#fx .fl img{filter:drop-shadow(0 0 1px #1a0f07) drop-shadow(0 0 1px #1a0f07) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.defeat-caption{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;
+  color:#ffe9a8!important;font:700 var(--fs-h3)/1.1 var(--f-body)!important;text-shadow:var(--glyph-ring)}
+.defeat-caption::after{content:"";display:block;height:3px;margin:5px auto 0;width:70%;border-radius:2px;background:linear-gradient(90deg,transparent,#e8b84a,transparent)}
+.cw-trackmsg{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;
+  color:#f4ead0!important;font:700 var(--fs-read)/1.1 var(--f-body)!important;text-shadow:var(--glyph-ring)}
+.cw-trackmsg .ic{filter:drop-shadow(0 0 1px #1a0f07) drop-shadow(0 0 1px #1a0f07)}
+.encounter-arena .mid .vs{color:#f4ead0;text-shadow:var(--glyph-ring)}
+.encounter-arena .mid .vs.cw-next{font:700 var(--fs-body) var(--f-body)!important;background:none!important;border:0!important;box-shadow:none!important}
+/* tracking reads under your own plate, clear of the foe's tag */
+#view .combat-d .encounter-arena>.cw-trackmsg{left:24px!important;translate:none!important;top:84px!important}

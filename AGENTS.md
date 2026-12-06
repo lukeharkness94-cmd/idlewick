@@ -181,7 +181,7 @@ dated line to the history file.
   too", "I like the pixel font being on the buttons too though as it adds style"): one lettering scheme, without a
   settings picker. **Jersey 15 on every control, never under 18px** (`--fs-ctl`): buttons (compact ones too), tabs,
   top-bar segments, rail skill names, choice-card, quest and spell names, and display headings; it is drawn small for
-  its size (cap height 0.56 em), so nothing smaller is set in it. Everything else is Alegreya Sans: sentences, tooltips,
+  its size (cap height 0.56 em), so nothing smaller is set in it. Everything else is Rubik (owner, 6 Dec 2026: "something a little thicker and more modern"; bundled in fonts/): sentences, tooltips,
   and the small labels that are not a control's own name (badges, counts, level chips, captions, secondary lines,
   stat labels), including the captions and counts inside a control. `--f-ui` is the book face and a control points it
   at the pixel face for itself (`--f-px`); a control raises its own small size tokens to 18px (css/shape.css, Legible
@@ -191,7 +191,7 @@ dated line to the history file.
   1x); 18px is chosen for legibility and room, not the grid, so it can blur slightly at 1x.
   **One type scale** (owner, 30 Nov: "feel free to amend font sizes as long as it creates a rule for all text categories
   to use that font size"; raised 5 Dec for legibility; `css/type.css`): every font size is a `--fs-*` token, chosen by
-  what the text is: tag 14 (badges, counts on tiles, level chips, small labels; Alegreya Sans), meta 15 (captions,
+  what the text is: tag 14 (badges, counts on tiles, level chips, small labels; Rubik), meta 15 (captions,
   secondary lines), label 16 (card, item and quest names that are not a control's label, figures), body 17 (sentences
   in dense places, tooltips, notes), ctl 18 (every control's own lettering in Jersey 15), read 18 (stories, letters,
   guides, descriptions, skill names, primary preparation labels), h3 20 (panel headings), h2 24 (page and pop-up
@@ -248,6 +248,10 @@ dated line to the history file.
   27 Nov): the hero breathes, blinks, fidgets when idle and wipes their brow between strikes (never over one); the
   companion breathes, flicks, hops on wins and sleeps when nothing runs; creatures on the fight stage move by archetype
   (`js/combat_motion.js`, Combat page rule). Expressions are drawn frames on the same sprite; impacts and hit numbers keep `UI.afterImpact`.
+  **Text over pictures has no chip** (owner, 6 Dec 2026: "get rid of the faded circles/squircles around text"): floating
+  numbers, XP, coins, the defeat line, tracking and "Next creature approaching" are bold Rubik in a two-pixel ink outline
+  with a soft drop (`--glyph-ring`, css/hearthside.css), coloured by kind, never on a rounded or faded backing
+  (`tests/readability-sweep.cjs`).
   Feedback that travels (owner, 27 Nov; js/ui_feel.js, `tests/ui-feel.cjs`): items a work action yields fly from the
   work scene to the backpack chip (the Hero portrait on phones), which gulps, at most one flight per 0.6 s with bursts
   merged; work and fight XP drifts into its skill's rail row (the phone bar's Skills tab) after `UI.afterImpact`, and the

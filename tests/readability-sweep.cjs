@@ -26,11 +26,11 @@ const cut = sel => [...document.querySelectorAll(sel)].filter(e => e.offsetWidth
         for (let i = 0; i < 40 && Q.combatMotion && Q.combatMotion.foeShown && !Q.combatMotion.foeShown(); i++) await new Promise(r => setTimeout(r, 100));
         const foe = document.getElementById('av-foe'); Q.floatAt(foe, `${Q.ico('coin')}+12 coins · 2 bones`, '#f3d58a'); Q.floatAt(foe, `+4 XP`, '#9ad');
         await new Promise(r => setTimeout(r, 250));
-        const fr = foe.getBoundingClientRect(), fl = [...document.querySelectorAll('#fx .fl')].map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { r: [r.left, r.top, r.right, r.bottom], bg: cs.backgroundColor }; });
+        const fr = foe.getBoundingClientRect(), fl = [...document.querySelectorAll('#fx .fl')].map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { r: [r.left, r.top, r.right, r.bottom], bg: cs.backgroundColor, ts: cs.textShadow }; });
         const over = fl.some(f => f.r[0] < fr.right && f.r[2] > fr.left && f.r[1] < fr.bottom && f.r[3] > fr.top);
-        return { town: t, floats: fl.length, over, bg: fl.map(f => f.bg) }; }, town);
+        return { town: t, floats: fl.length, over, bg: fl.map(f => f.bg), ts: fl.map(f => f.ts) }; }, town);
       console.log('A', JSON.stringify(geo));
-      assert.ok(geo.floats >= 2); assert.equal(geo.over, false, `${town}: no float over the foe sprite`); assert.ok(geo.bg.every(c => /rgba?\(22, 17, 12/.test(c)), 'dark chip');
+      assert.ok(geo.floats >= 2); assert.equal(geo.over, false, `${town}: no float over the foe sprite`); assert.ok(geo.bg.every(c => /rgba\(0, 0, 0, 0\)|transparent/.test(c)), 'no chip behind the text (owner, 6 Dec 2026)'); assert.ok(geo.ts.every(t => /2px 2px 0px/.test(t)), 'an ink outline instead');
       if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, `float-${town}.png`) });
     }
     await p.evaluate(() => { DQ.S.town = 'willowbrook'; DQ.stopAct(true); DQ.startAct('fish', 'shrimp', { quiet: true }); DQ.go('overview'); DQ.ui.render(true); });

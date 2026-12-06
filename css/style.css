@@ -5,9 +5,9 @@
   --ink:#e9e4d5; --mute:#a0b0ae; --brass:#d8a64a; --brass-hi:#f3d58a; --brass-lo:#8a6a2e;
   --good:#5cc08a; --bad:#ec695e; --warn:#e5b04a; --town:#82b957;
   --f-display:'Alegreya SC',Georgia,'Times New Roman',serif;
-  --f-body:'Alegreya Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
   --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
-  --f-ui:'Pixelify Sans','Alegreya Sans',system-ui,sans-serif;
+  --f-ui:'Pixelify Sans','Rubik',system-ui,sans-serif;
   color-scheme:dark;
 }
 body[data-town=willowbrook]{--town:#82b957} body[data-town=saltmere]{--town:#4fb3c8} body[data-town=ironpeak]{--town:#a7b4c0} body[data-town=gloomfen]{--town:#9b87e0} body[data-town=emberfall]{--town:#e8703a}
@@ -1729,7 +1729,7 @@ body[data-page="quests"] .quest.ready { animation: none; }
 .scholarship-grid .tf { margin-top:auto; }
 .study-reward { color:var(--mute); font-size:var(--fs-tag); }
 /* Illustrated field-journal interface: quiet surfaces and readable type. */
-:root { --f-ui:'Alegreya Sans',system-ui,sans-serif; }
+:root { --f-ui:'Rubik',system-ui,sans-serif; }
 .ml { font-family:var(--f-display); }
 .painted-image,.painted-portrait img,.fig-img,.scene-worker img{ image-rendering:auto!important; object-fit:contain; }
 .painted-portrait { display:inline-flex; overflow:hidden; border-radius:50%; background:var(--panel2); border:1px solid var(--line2); }
@@ -2326,7 +2326,7 @@ p{font-size:inherit}
 @media (max-width:520px){.skill-coach.pop{grid-template-columns:1fr}.skill-coach.pop .coach-art{margin:0 auto}}
 .modal .skill-coach.pop p,.modal .skill-coach.pop .lesson-goal{font-size:var(--fs-body)!important;line-height:1.45}.modal .skill-coach.pop .lesson-towards{font-size:var(--fs-label)!important}
 #tip .tt-how{color:#e8c878!important;display:flex!important;gap:4px;align-items:flex-start}#tip .tt-how .ic{width:16px!important;height:16px!important;margin-top:2px;flex:none}
-/* slightly heavier text (Alegreya Sans 500, bundled): the 400 weight read thin at the new sizes */
+/* slightly heavier text (Rubik 500, bundled): the 400 weight read thin at the new sizes */
 body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:500}
 .btn,.tab,.stab,.chip,.choice-button,.tog{font-weight:700}
 /* locked content is blacked out: a dark silhouette and the requirement, never the name or the artwork */
@@ -3851,7 +3851,7 @@ button.sk-goal{max-width:100%;text-align:start}
 button.sk-goal,.sh-next-btn{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 button.sk-goal:hover b,.sh-next-btn:hover b{color:var(--brass);text-decoration:underline}
 .pk-now{margin:0 0 6px;font-weight:600}.pk-flo{margin:0 0 10px;color:var(--mute)}.pk-flo b{color:var(--brass)}
-.pk-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;max-height:520px;overflow:auto}
+.pk-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:6px;max-height:520px;overflow:auto}
 .pk{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;opacity:.6}
 .pk b{grid-row:1/3;align-self:center;color:var(--mute)}.pk span{font-weight:600}.pk small{color:var(--mute);font-size:var(--fs-meta)}
 .pk.got{opacity:1}.pk.got b{color:var(--good,#5cc08a)}.pk.next{opacity:1;border-color:var(--brass)}.pk.next b{color:var(--brass)}

@@ -50,7 +50,7 @@ const fs = require('node:fs');
       Q.fxDirty();
     });
     await draw('fishing');
-    assert.match(await p.locator('.activity-metrics').first().evaluate(el=>getComputedStyle(el).fontFamily),/Alegreya Sans/, 'the figures under a task are information, so they read in the body face (lettering rule, 5 Dec 2026)');
+    assert.match(await p.locator('.activity-metrics').first().evaluate(el=>getComputedStyle(el).fontFamily),/Rubik/, 'the figures under a task are information, so they read in the body face (lettering rule, 5 Dec 2026)');
     await shot('idlewick-activity-type');
 
     await draw('farming',{fields:'fields'});

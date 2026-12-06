@@ -1,7 +1,7 @@
 /* One type scale (owner, 30 Nov 2026; css/type.css): every font size in the stylesheets is a --fs-* token, and every
    piece of text a page shows (desktop 1920 x 1080 and a 390 px phone) is drawn at one of the scale's sizes, never under
    14px, and the pixel face Jersey 15 never under 18px (owner, 5 Dec 2026: "Yes to the pixel font too"; it is drawn
-   small for its size, so small labels are Alegreya Sans and every control's lettering is 18px or more).
+   small for its size, so small labels are Rubik and every control's lettering is 18px or more).
    Drawn lettering (canvas) and sizes that follow the window (clamp, calc) are outside it.
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/type-scale.cjs */
 const {chromium}=require('playwright');

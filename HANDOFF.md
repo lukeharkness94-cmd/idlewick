@@ -1759,3 +1759,7 @@ levels; that needs play.
   `tests/kills-bell.cjs`): Slayer I-III and Legend Hunter read `S.fairKills` (creatures no more than 5 below Combat level);
   the bell's newest 50 notes are saved as plain words in `S.bell` and restored on load.
 - Dropped (owner, 5 Dec 2026): a condition set for the companion's trick.
+- **Rubik reading face and outlined floating text** (6 Dec 2026; `fonts/Rubik.woff2`, `fonts/fonts.css`,
+  css/hearthside.css end): sentences and small labels are Rubik; Jersey 15 stays on controls. Floating numbers, XP, coins,
+  the defeat line and tracking sit in a two-pixel ink outline (`--glyph-ring`) on no chip. Rubik sets wider, so a few
+  one-line labels gained nowrap rules and the perk list's columns are 272px.
