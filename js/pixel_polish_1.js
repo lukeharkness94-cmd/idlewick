@@ -51,11 +51,13 @@ const DEER = {
   fallow_deer: { fur: '#c08048', neck: '#b07440', belly: '#ecdcc0', rump: '#f4ecdc', leg: '#a06a3c', ant: '#e0cca0', muz: '#3a2a24', build: .92, kind: 'fallow', spots: '#f4e8cc', tail: '#2a1e1c' },
   elk: { fur: '#b08a5a', neck: '#5a3a22', belly: '#6a4a2c', rump: '#e8d4a8', leg: '#4a3020', ant: '#c8b088', muz: '#3a2a20', mane: true, build: 1.12, kind: 'elk' },
   reindeer: { fur: '#8a7a68', neck: '#e8e0d0', belly: '#dcd2c0', rump: '#ece4d4', leg: '#5a4a3c', ant: '#d4c4a0', muz: '#4a3e36', mane: true, build: .98, kind: 'rein', ruff: true, muzPale: '#d8d0c0' },
-  moose: { fur: '#4a3424', neck: '#3e2c1e', belly: '#3a2a1e', rump: '#5a4430', leg: '#7a6a56', ant: '#c8b894', muz: '#3a2a1e', build: 1.2, kind: 'moose', bell: true },
+  moose: { fur: '#4a3424', neck: '#3e2c1e', belly: '#3a2a1e', rump: '#5a4430', leg: '#7a6a56', ant: ['#cdbd98', { hi: .4, gl: .72 }], muz: '#3a2a1e', build: 1.2, kind: 'moose', bell: '#5a4636',
+    head: ['#5e4330', { hi: .36, gl: .6 }], nosePad: '#7a6450', inner: '#a08a74' },
   ev_hart: { fur: ['#e6ecf8', { lo: .3, cool: '#5a6aa0' }], neck: ['#e6ecf8', { lo: .3, cool: '#5a6aa0' }], belly: '#f8f8ff', rump: '#ffffff', leg: '#c8d0e8', ant: ['#f4d878', { hi: .4, gl: .7 }], muz: '#8a8aa8', mane: true, build: .96, kind: 'hart', glow: '#bfe4ff' }
 };
 const deerMats = (s, o) => mats(s, { fur: o.fur, neck: o.neck, belly: o.belly, rump: o.rump, leg: o.leg, legB: Array.isArray(o.leg) ? o.leg[0] : o.leg, ant: o.ant, antB: Array.isArray(o.ant) ? o.ant[0] : o.ant,
-  hoof: '#3a2a26', muz: o.muzPale || o.fur, ear: o.neck, inner: '#d8a890', spot: o.spots || '#ffffff', bell: o.neck, tail: o.tail || o.rump });
+  hoof: '#3a2a26', muz: o.muzPale || o.nosePad || o.fur, ear: o.neck, inner: o.inner || '#d8a890', spot: o.spots || '#ffffff', bell: o.bell || o.neck, tail: o.tail || o.rump,
+  head: o.head || o.neck, antL: o.ant });
 const darkFar = (s, m) => { grain(s, m.legB, (x, y, l) => (l === 0 ? null : Math.max(1, Math.min(l, 2) - 1))); };
 /* antlers in profile: the near beam lit, the far one (drawn first, a little behind) in shadow */
 const antSide = (s, m, k, x, y, far) => { const M = far ? m.antB : m.ant, d = 1;
@@ -67,8 +69,9 @@ const antSide = (s, m, k, x, y, far) => { const M = far ? m.antB : m.ant, d = 1;
   if (k === 'elk') branch(s, M, x, y, d, [[[0, 0], [-3, -5], [-7, -10], [-11, -14], [-15, -16], [-18, -16]], [[-.5, -1.5], [4.4, -3]], [[-1.4, -3], [3, -6]], [[-4, -6.5], [-1.6, -11]], [[-7, -10], [-5.6, -15.6]], [[-11, -14], [-10.4, -19]], [[-15, -16], [-15.6, -20]]], 1.25, .55);
   if (k === 'rein') { branch(s, M, x, y, d, [[[0, 0], [-3, -6], [-5, -12], [-3, -18], [1, -21]], [[-3, -6], [-8, -9]], [[-5, -12], [-9, -14]], [[-4, -16], [-7, -20]], [[-3, -18], [-3, -22]], [[0, -20], [3, -18.6]]], 1.05, .5);
     if (!far) palm(s, M, x, y, d, [[0, -1], [3.4, -2.4], [5.6, -.6], [5.2, 1.2], [2, 0]], [], .6); }
-  if (k === 'moose') palm(s, M, x, y, d, [[0, 0], [-3, -2], [-7, -4], [-12, -9], [-13, -13], [-9, -12], [-5, -9], [-1, -7], [2, -6], [3, -2]],
-    [[[-13, -12], [-15, -15]], [[-11, -11.6], [-11.6, -15.6]], [[-8, -10.6], [-7.4, -14.4]], [[-4.6, -8.4], [-3.4, -12]], [[-1, -7], [.8, -10]], [[2, -5.4], [5, -7.6]]], .9); };
+  if (k === 'moose') { palm(s, M, x, y, d, [[0, 0], [-3, -2], [-7, -4], [-12, -9], [-13, -13], [-9, -12], [-5, -9], [-1, -7], [2, -6], [3, -2]],
+    [[[-13, -12], [-15, -15]], [[-11, -11.6], [-11.6, -15.6]], [[-8, -10.6], [-7.4, -14.4]], [[-4.6, -8.4], [-3.4, -12]], [[-1, -7], [.8, -10]], [[2, -5.4], [5, -7.6]]], .9);
+    if (!far) soft(s, M, x - 5, y - 8, 9, 7); } };
 /* antlers from the front: a pair, beams spreading up and out */
 const antFront = (s, m, k, x, y, d) => { const M = m.ant;
   if (k === 'red') branch(s, M, x, y, d, [[[0, 0], [2.6, -5], [5, -10], [6.4, -15], [5.6, -19]], [[.4, -1.6], [-.6, -4.4]], [[2.6, -5], [.6, -8]], [[5, -10], [2.6, -13]], [[6.4, -15], [9.4, -18]], [[6.2, -16], [4.4, -19.6]]]);
@@ -79,8 +82,39 @@ const antFront = (s, m, k, x, y, d) => { const M = m.ant;
   if (k === 'elk') branch(s, M, x, y, d, [[[0, 0], [3.6, -5], [7, -10], [9, -15], [9.6, -20]], [[.6, -1.6], [-1, -5]], [[2, -3], [.4, -7]], [[5, -7], [3.4, -11]], [[7, -10], [11.6, -13]], [[9, -15], [12.4, -18]]], 1.2, .55);
   if (k === 'rein') { branch(s, M, x, y, d, [[[0, 0], [4, -5], [7, -11], [6, -17], [3, -21]], [[7, -11], [11, -13]], [[6.6, -15], [10, -19]], [[4.6, -19.6], [6, -23]], [[3, -21], [.6, -23]]], 1.05, .5);
     if (d < 0) palm(s, M, x, y, d, [[0, -1], [-1.6, -4], [-.6, -6.4], [1.2, -5.6], [1.4, -2]], [], .6); }
-  if (k === 'moose') palm(s, M, x, y, d, [[0, 0], [5, -1], [10, -2], [15, -5], [17, -9], [13, -10], [9, -8], [5, -5], [1, -3]],
-    [[[16.6, -8], [19, -11]], [[15, -9.6], [16, -13]], [[12.4, -9.6], [12.6, -13]], [[9.6, -8.6], [9.4, -12]], [[6.6, -6.6], [6, -10]]], .9); };
+  if (k === 'moose') { const P = d < 0 ? m.antL : M; palm(s, P, x, y, d, [[0, 0], [5, -.6], [10, -1.4], [15, -3.6], [18.4, -7.4], [17.6, -10.6], [13.4, -11.4], [9, -9.4], [5, -6.2], [1, -3]],
+    [[[18, -9], [20.4, -12]], [[16.4, -10.6], [17.4, -14.2]], [[13.6, -11.2], [13.8, -14.8]], [[10.6, -10.2], [10.2, -13.6]], [[7.4, -8], [6.6, -11.4]]], .9);
+    /* each palm a lit plate: bright along its top-left edge, the hollow of the cup in shadow */
+    soft(s, P, x + d * 10, y - 9, 10, 7); } };
+/* the moose's head (owner, 6 Dec 2026, second pass: "give it a readable long muzzle, eyes, ears, bell and lit antler
+   palms"): a long face lit as one volume from the brow to the overhanging, bulbous nose, big leaf ears with a pale
+   inside, eyes ringed so they read on the dark coat, and the bell (the dewlap) hanging from the throat with its tuft */
+const MOOSE_RIM = '#8a745e';
+const mooseFront = (s, m, gx, hy) => {
+  tube(s, [[gx, hy + 10], [gx + .5, hy + 15], [gx - .2, hy + 19]], 1.9, 1.2, m.bell); s.ell(gx - .2, hy + 19.8, 2, 2.4, m.bell);
+  relight(s, m.bell, gx - 2, hy + 12, 4, 9, { max: 3 }); fur(s, m.bell, 1, [gx - 3, hy + 15, gx + 3, hy + 22.4], 1.2, 6); contact(s, m.bell, [m.neck, m.fur], 1);
+  for (const d of [-1, 1]) { s.poly([[gx + d * 3.2, hy - 2.4], [gx + d * 7, hy - 5.6], [gx + d * 10.8, hy - 5.2], [gx + d * 9.6, hy - 2.6], [gx + d * 4.4, hy + .8]], m.ear); s.edges(m.ear);
+    s.poly([[gx + d * 4.6, hy - 2.2], [gx + d * 7.4, hy - 4.4], [gx + d * 9.4, hy - 4.2], [gx + d * 8.4, hy - 2.8], [gx + d * 5.4, hy - .6]], m.inner); }
+  s.ell(gx, hy - .4, 5.4, 4.6, m.head);
+  s.poly([[gx - 4.4, hy + .4], [gx + 4.4, hy + .4], [gx + 3.4, hy + 5.4], [gx + 4.6, hy + 8.6], [gx + 4.9, hy + 11.4], [gx + 3, hy + 13.4], [gx - 3, hy + 13.4], [gx - 4.9, hy + 11.4], [gx - 4.6, hy + 8.6], [gx - 3.4, hy + 5.4]], m.head);
+  soft(s, m.head, gx - 2.4, hy + 3, 8, 12);
+  /* the lit bridge of the nose, broken into a checker where it meets the shade */
+  paint(s, m.head, m.head, 3, (px, py) => px > gx - 2.2 && px < gx && py > hy + 1.4 && py < hy + 9.4 && (py < hy + 8 || (Math.round(px * 3) + Math.round(py * 3)) % 2), [gx - 3, hy, gx + 1, hy + 10]);
+  contact(s, [m.head, m.muz], [m.neck, m.fur, m.bell], 1); };
+const mooseFrontMarks = (s, gx, hy) => {
+  for (const d of [-1, 1]) { stroke(s, gx + d * 1.6, hy + 10.2, gx + d * 2.8, hy + 12.2, NOSE, .55); stroke(s, gx + d * 2.6, hy + 11, gx + d * 3.4, hy + 11.6, NOSE, .4); }
+  stroke(s, gx - 2.6, hy + 13, gx + 2.6, hy + 13, LINE, .32);
+  for (const d of [-1, 1]) eye(s, gx + d * 3.6, hy - .4, { rx: .85, ry: 1.1, white: MOOSE_RIM }); };
+const mooseSide = (s, m, hx, hy) => {
+  tube(s, [[hx - .6, hy + 5], [hx - 1.4, hy + 9.4], [hx - 1, hy + 12.4]], 1.6, 1, m.bell); s.ell(hx - 1, hy + 13.2, 1.7, 2.1, m.bell);
+  relight(s, m.bell, hx - 3, hy + 6, 4, 8, { max: 3 }); fur(s, m.bell, 1, [hx - 3.4, hy + 10, hx + 1.4, hy + 15.6], 1.2, 6); contact(s, m.bell, [m.neck, m.fur], 1);
+  s.ell(hx, hy, 4.8, 4.3, m.head); tube(s, [[hx + 1, hy + .4], [hx + 5.6, hy + 3.2], [hx + 8.4, hy + 5.6]], 3.9, 3.2, m.head);
+  s.ell(hx + 9.2, hy + 6.6, 3.4, 3.3, m.head); s.ell(hx + 8.4, hy + 9.2, 2.4, 1.4, m.head);
+  soft(s, m.head, hx + 2, hy + 1, 10, 8);
+  contact(s, [m.head], [m.neck, m.fur, m.bell], 1); };
+const mooseSideMarks = (s, hx, hy) => {
+  fe(s, hx + 11.4, hy + 6.6, .75, 1, NOSE); fe(s, hx + 11.2, hy + 6.2, .4, .3, NOSE_L); stroke(s, hx + 6.8, hy + 9.6, hx + 10.6, hy + 9.2, LINE, .35);
+  eye(s, hx + 1.8, hy - .6, { rx: .85, ry: 1.1, white: MOOSE_RIM }); stroke(s, hx + .2, hy - 2.4, hx + 3.4, hy - 2.2, LINE, .3); };
 /* side: the whole animal in profile, facing right */
 const deerSide = o => s => { const m = deerMats(s, o), b = o.build, moose = o.kind === 'moose';
   const by = moose ? 34 : 36 + (1 - b) * 6, bx = 29, rx = 14 * Math.min(1.12, b), ry = 7.4 * b;
@@ -104,7 +138,7 @@ const deerSide = o => s => { const m = deerMats(s, o), b = o.build, moose = o.ki
   tube(s, [[bx + rx * .55, by - 1], [neckTop[0] - 1, neckTop[1] + 4], neckTop], moose ? 5.4 : 4.6 * b, (moose ? 4.4 : 3.2) * b, m.neck);
   if (o.mane) tube(s, [[bx + rx * .66, by + 2], [neckTop[0] + .8, neckTop[1] + 8]], 3.4 * b, 2.4, m.neck);
   if (o.ruff) { s.ell(neckTop[0] - .2, neckTop[1] + 9.4, 4.4, 5.2, m.neck); }
-  relight(s, m.neck, neckTop[0] - 3, neckTop[1], 8, 13, { max: 3 });
+  relight(s, m.neck, neckTop[0] - 3, neckTop[1], 8, 13, { max: moose ? 2 : 3 });
   if (o.mane || o.ruff) fur(s, m.neck, 1, [neckTop[0] - 7, neckTop[1] + 3, neckTop[0] + 5, neckTop[1] + 16], .9, 4);
   contact(s, m.neck, m.fur, 1);
   /* the tail */
@@ -118,14 +152,13 @@ const deerSide = o => s => { const m = deerMats(s, o), b = o.build, moose = o.ki
   const ear = moose ? [[hx - 2.4, hy - 1.4], [hx - 7.6, hy - 3.4], [hx - 3.4, hy + .8]] : [[hx - 1.4, hy - 1.4], [hx - 6.6, hy - 6.4], [hx - 3.8, hy - .2]];
   s.poly(ear, m.ear); s.edges(m.ear);
   if (!moose) s.poly([[hx - 2.4, hy - 1.6], [hx - 5.6, hy - 5], [hx - 3.6, hy - .9]], m.inner);
-  if (moose) { s.ell(hx, hy, 4.4, 4, m.neck); tube(s, [[hx + 1, hy + .6], [hx + 6, hy + 3.4], [hx + 8.6, hy + 6]], 3.6, 3.2, m.neck); s.ell(hx + 9, hy + 6.8, 3.2, 3.6, m.neck);
-    if (o.bell) { tube(s, [[hx - 1.6, hy + 4], [hx - 1.4, hy + 10]], 1.4, 1, m.bell); s.ell(hx - 1.4, hy + 10.8, 1.5, 2, m.bell); } }
+  if (moose) mooseSide(s, m, hx, hy);
   else { s.ell(hx, hy, 4.1, 3.7, m.neck); tube(s, [[hx + 1, hy + .4], [hx + 5, hy + 2.6], [hx + 7.4, hy + 4.4]], 3, 1.8, m.neck); if (o.muzPale) s.ell(hx + 6.6, hy + 4.2, 2, 1.8, m.muz); }
-  relight(s, m.neck, hx - 2, hy - 2, 9, 9, { max: 4 });
+  if (!moose) relight(s, m.neck, hx - 2, hy - 2, 9, 9, { max: 4 });
   antSide(s, m, o.kind, ax, ay, false);
   s.outline();
   for (const [x, y, r] of [f1, h1]) cleft(s, x + .2, y, r);
-  if (moose) { fe(s, hx + 10.8, hy + 7, 1, .8, NOSE); stroke(s, hx + 7, hy + 9.8, hx + 10.4, hy + 9.4, LINE, .35); eye(s, hx + 1.6, hy - .6, { rx: .8, ry: 1 }); }
+  if (moose) mooseSideMarks(s, hx, hy);
   else { fe(s, hx + 8.3, hy + 4, 1.1, .9, NOSE); fe(s, hx + 8, hy + 3.6, .4, .3, NOSE_L); stroke(s, hx + 5.6, hy + 6, hx + 8.4, hy + 5.6, LINE, .3);
     eye(s, hx + 1.4, hy - .6, { rx: .9, ry: 1.1, ink: o.glow ? '#2a3a6a' : undefined }); }
   if (o.glow) for (let i = 0; i < 7; i++) fe(s, 6 + hash(i, 11) * 54, 6 + hash(i, 13) * 30, .45, .45, i % 2 ? o.glow : '#ffffff'); };
@@ -141,16 +174,14 @@ const deerFront = o => s => { const m = deerMats(s, o), b = o.build, moose = o.k
   if (o.ruff) { s.ell(gx, hy + 11, 5.4, 5.6, m.neck); fur(s, m.neck, 1, [gx - 6, hy + 6, gx + 6, hy + 17], 1, 4); }
   relight(s, m.neck, gx - 3, hy + 3, 8, 14, { max: 3 }); contact(s, m.neck, m.fur, 1);
   if (o.chin) s.ell(gx, hy + 9, 2.4, 1.8, m.rump, { flat: 3 });
-  if (moose && o.bell) { tube(s, [[gx, hy + 9], [gx + .2, hy + 15]], 1.4, 1, m.bell); s.ell(gx + .2, hy + 15.8, 1.5, 2, m.bell); }
   /* ears out to the sides */
-  for (const d of [-1, 1]) { tube(s, [[gx + d * 3.6, hy - 1.6], [gx + d * (moose ? 9 : 8.6), hy - (moose ? 2.6 : 4.6)]], 1.8, 1, m.ear); if (!moose) tube(s, [[gx + d * 4.6, hy - 2], [gx + d * 7.6, hy - 4.2]], .7, .45, m.inner); }
-  if (moose) { s.ell(gx, hy, 4.6, 4.2, m.neck); tube(s, [[gx, hy + 1], [gx, hy + 8]], 3.6, 3.4, m.neck); s.ell(gx, hy + 9, 4.2, 3, m.neck); }
-  else { s.ell(gx, hy, 4.4, 4.2, m.neck); tube(s, [[gx, hy + 1], [gx, hy + 7.4]], 3.2, 2.2, m.neck); if (o.muzPale) s.ell(gx, hy + 7.2, 2.3, 1.7, m.muz); }
-  relight(s, m.neck, gx - 2.5, hy - 2, 7, 10, { max: 4 });
+  if (moose) mooseFront(s, m, gx, hy);
+  else { for (const d of [-1, 1]) { tube(s, [[gx + d * 3.6, hy - 1.6], [gx + d * 8.6, hy - 4.6]], 1.8, 1, m.ear); tube(s, [[gx + d * 4.6, hy - 2], [gx + d * 7.6, hy - 4.2]], .7, .45, m.inner); } s.ell(gx, hy, 4.4, 4.2, m.neck); tube(s, [[gx, hy + 1], [gx, hy + 7.4]], 3.2, 2.2, m.neck); if (o.muzPale) s.ell(gx, hy + 7.2, 2.3, 1.7, m.muz); }
+  if (!moose) relight(s, m.neck, gx - 2.5, hy - 2, 7, 10, { max: 4 });
   antFront(s, m, o.kind, gx - 2.6, hy - 3, -1); antFront(s, m, o.kind, gx + 2.6, hy - 3, 1);
   s.outline();
   for (const [x, y, r] of [f1, f2]) cleft(s, x, y, r);
-  if (moose) { fe(s, gx - 1.8, hy + 9.4, .9, .8, NOSE); fe(s, gx + 1.8, hy + 9.4, .9, .8, NOSE); eyes2(s, gx - 3.4, gx + 3.4, hy, { rx: .8, ry: 1 }); }
+  if (moose) mooseFrontMarks(s, gx, hy);
   else { fe(s, gx, hy + 8, 1.6, 1, NOSE); fe(s, gx - .6, hy + 7.7, .45, .3, NOSE_L); eyes2(s, gx - 3.3, gx + 3.3, hy - .2, { rx: .85, ry: 1.1, ink: o.glow ? '#2a3a6a' : undefined }); }
   if (o.glow) for (let i = 0; i < 7; i++) fe(s, 6 + hash(i, 17) * 52, 6 + hash(i, 19) * 28, .45, .45, i % 2 ? o.glow : '#ffffff'); };
 for (const [id, o] of Object.entries(DEER)) own(id, deerFront(o), deerSide(o));
@@ -195,12 +226,15 @@ const cattleSide = o => s => { const m = cowMats(s, o), L = o.long ? 4 : 0, by =
   branch(s, m.hornB, hx + .8, hy - 4.4, 1, [hh.pts], hh.r0 * .9, hh.r1);
   /* the body */
   s.ell(bx, by, rx, ry, m.fur); s.ell(bx + 11, by - 1, 9, ry * 1.08, m.fur); s.ell(bx - 11, by - .6, 8, ry * 1.02, m.fur);
-  if (o.hump) s.ell(bx + 8, by - ry + 2 - o.hump * .25, 9 + o.hump * .3, 3 + o.hump * .55, m.fur);
+  if (o.hump && o.wool) { const ht = by - ry - o.hump * .5; /* the bison's hump: rising from the back to a peak over the shoulders, then falling steeply to the neck */
+    s.poly([[bx - 10, by - ry + 2], [bx - 2, by - ry - 1], [bx + 4, ht + 3], [bx + 8, ht + .6], [bx + 11, ht], [bx + 14, ht + 1], [bx + 17, ht + 4.6], [bx + 19, by - 4], [bx + 6, by]], m.fur); }
+  else if (o.hump) s.ell(bx + 8, by - ry + 2 - o.hump * .25, 9 + o.hump * .3, 3 + o.hump * .55, m.fur);
   if (o.ridge) s.poly([[bx - 6, by - ry + 1], [bx + 6, by - ry - 2.6], [bx + 14, by - ry - 1], [bx + 14, by - ry + 4], [bx - 6, by - ry + 3]], m.fur);
   const tx = bx - 11.4, fx = bx + 12.6;
   tube(s, [[tx + .6, by - 1], [tx + 2.4, by + ry], [tx - 1.2, by + ry + 3.6 - L * .3]], 5.4, 3.2, m.fur); tube(s, [[fx, by], [fx + .4, by + ry + 2]], 4, 3, m.fur);
   soft(s, m.fur, bx - 4, by - 9, rx + 10, ry + 10, { max: 3 });
-  if (o.wool) { swap(s, m.fur, m.wool, (x, y) => x > bx - 1 + (y - by) * .55); fur(s, m.wool, 1, [bx, by - ry - 12, bx + rx + 6, by + ry + 4], 1.1, 7); }
+  if (o.wool) { swap(s, m.fur, m.wool, (x, y) => x > bx - 1 + (y - by) * .55 + (hash(Math.round(y / 2), 11) - .5) * 1.8); relight(s, m.wool, bx + 2, by - ry - 10, rx + 6, ry + 14, { max: 2 });
+    fur(s, m.wool, 1, [bx, by - ry - 12, bx + rx + 6, by + ry + 4], 1.1, 7); }
   if (o.saddle) swap(s, m.fur, m.saddle, (x, y) => y < by - ry + 4 && x > bx - 8 && x < bx + 8);
   if (o.patches) swap(s, m.fur, m.patch, (x, y) => Math.sin(x * .34 + 1.2) + Math.cos(y * .42 + x * .11) + Math.sin((x + y) * .2) > .9);
   if (o.stripes) for (let i = 0; i < 5; i++) { const x = bx - 7 + i * 3.8; paint(s, m.fur, m.stripe, 2, (px, py) => Math.abs(px - x - (py - by) * .12) < .3 && py > by - ry + 1.4 && py < by + ry * .5); }
@@ -227,7 +261,7 @@ const cattleSide = o => s => { const m = cowMats(s, o), L = o.long ? 4 : 0, by =
   /* the ear under the horn */
   s.poly([[hx - 1.6, hy - 1.6], [hx - 6.6, hy - .4], [hx - 2.4, hy + 1.6]], m.head);
   relight(s, m.head, hx - 1.6, hy - 2, 10, 11, { max: 3 });
-  if (o.wool) { s.ell(hx - 1.2, hy - 1, 6, 5.4, m.wool); relight(s, m.wool, hx - 1.6, hy - 6, 22, 24, { max: 3 }); fur(s, m.wool, 1, [hx - 7, hy - 7, hx + 4, hy + 4], 1.2, 5); }
+  if (o.wool) { s.ell(hx - 1.2, hy - 1, 6, 5.4, m.wool); relight(s, m.wool, hx - 1.6, hy - 6, 22, 24, { max: 2 }); fur(s, m.wool, 1, [hx - 7, hy - 7, hx + 4, hy + 4], 1.2, 5); }
   if (o.beard) { s.poly([[hx - 2, hy + 4], [hx + 4, hy + 8], [hx + 2, hy + 14], [hx - 1, hy + 13]], m.wool); fur(s, m.wool, 1, [hx - 3, hy + 4, hx + 5, hy + 14], 1.2, 2); }
   if (o.skirt) { s.poly([[hx - 2, hy + 3], [hx + 3, hy + 6], [hx + 1, hy + 13], [hx - 5, hy + 12]], m.skirt); strands(s, m.skirt, m.fringe, [hx - 6, hy + 3, hx + 4, hy + 14]); }
   contact(s, [m.head, m.wool], m.fur, 1);
@@ -262,7 +296,7 @@ const cattleFront = o => s => { const m = cowMats(s, o), L = o.long ? 4 : 0, by 
   if (o.poll) s.ell(gx, hy - 2.6, 3.6, 2.4, m.poll, { flat: 3 });
   if (o.patches) swap(s, m.head, m.patch, (x, y) => (x < gx - 1.6 && y < hy + 1) || (x > gx + 3 && y < hy - 2));
   relight(s, m.head, gx - 2, hy - 3, 9, 11, { max: 3 });
-  if (o.wool) { swap(s, m.head, m.wool, (x, y) => y < hy + 3 || Math.abs(x - gx) > 3); s.ell(gx, hy - 4.6, 6.6, 4, m.wool); relight(s, m.wool, gx - 6, by - 14, 22, 26, { max: 3 }); fur(s, m.wool, 1, [gx - 8, hy - 9, gx + 8, hy + 4], 1.2, 5); }
+  if (o.wool) { swap(s, m.head, m.wool, (x, y) => y < hy + 3 || Math.abs(x - gx) > 3); s.ell(gx, hy - 4.6, 6.6, 4, m.wool); relight(s, m.wool, gx - 6, by - 14, 22, 26, { max: 2 }); fur(s, m.wool, 1, [gx - 8, hy - 9, gx + 8, hy + 4], 1.2, 5); }
   contact(s, [m.head, m.muz], [m.fur, m.wool], 1);
   if (!o.far) for (const d of [-1, 1]) branch(s, m.horn, gx + d * 3.6, hy - 4, d, [hh.pts], hh.r0, hh.r1);
   if (o.boss) s.ell(gx, hy - 4.6, 6.4, 2.2, m.horn);
@@ -273,7 +307,81 @@ const cattleFront = o => s => { const m = cowMats(s, o), L = o.long ? 4 : 0, by 
   for (const [x, y, r] of [f1, f2]) cleft(s, x, y, r);
   fe(s, gx - 1.8, hy + 7.6, .8, .7, NOSE); fe(s, gx + 1.8, hy + 7.6, .8, .7, NOSE); stroke(s, gx - 2.4, hy + 9.6, gx + 2.4, hy + 9.6, LINE, .3);
   eyes2(s, gx - 3.6, gx + 3.6, hy - 1, { rx: .85, ry: 1, ink: o.wool ? '#1a0e0a' : undefined }); };
-for (const [id, o] of Object.entries(CATTLE)) own(id, cattleFront(o), cattleSide(o));
+for (const [id, o] of Object.entries(CATTLE)) if (id !== 'musk_ox') own(id, cattleFront(o), cattleSide(o));
+
+/* =============================== MUSK OX =============================== */
+/* drawn on its own (owner, 6 Dec 2026, second pass: "the hair skirt is square-edged; make it hang in uneven, combed
+   strands with a lit boss of horns"): a low, humped body under one coat of long guard hair that hangs nearly to the
+   ground in combed locks of uneven length, the pale saddle on the back, cream stockings below the hem, the head carried
+   low with hair hanging from the throat, and the boss: two lit horn plates meeting in a parting over the brow, each
+   horn sweeping down past the cheek and hooking out and up to a dark tip */
+const MUSK = { hair: ['#3a2a20', { hi: .34, gl: .6 }], beard: ['#3a2a20', { hi: .34 }], saddle: ['#a8967a', { lo: .3 }], head: '#34261c', muz: '#6e6054',
+  horn: ['#dcccA4', { lo: .3, hi: .38, gl: .7 }], leg: ['#dcd0b4', { lo: .3 }], legB: '#a89c84', hoof: '#2a2220' };
+const HORN_TIP = '#4a3e30', PART = '#1e1410';
+const muskMats = s => mats(s, Object.assign({}, MUSK, { hornR: MUSK.horn, hornB: '#9a8c6c' }));
+/* a hem of locks: tips of uneven length with a notch between each, from x1 back to x0 (to close a polygon drawn left to right) */
+const hem = (x0, x1, y, seed, step = 2.4, depth = 3.6) => { const pts = []; let i = 0;
+  for (let x = x1; x > x0 - .01; x -= step, i++) { const tip = y + hash(i, seed) * depth + (i % 3 === 1 ? 1 : 0), lean = (hash(i, seed + 7) - .5) * .8; pts.push([x - lean, tip], [x - step * .55, tip - 1.8 - hash(i, seed + 3) * 2.2]); } return pts; };
+/* combed hair: dark partings between the locks and a few lit strands, the locks fanning a little outward as they fall */
+const comb = (s, on, cx, top, box, seed, fan = .02) => grain(s, on, (x, y, l, fx, fy) => { const px = fx + .5, py = fy + .5;
+  if (l === 0 || px < box[0] || px > box[2] || py < top || py > box[3]) return null;
+  const u = (px - (px - cx) * (py - top) * fan + Math.sin(py * .45 + px * .1) * .35) / 2.6, c = Math.round(u), d = Math.abs(u - c) * 2.6, off = hash(c, seed);
+  if (py < top + off * 4) return null;
+  if (d > 1) return Math.max(1, l - 1);
+  if (d < .34 && py < top + 3 + off * 9) return Math.min(3, l + 1);
+  return null; });
+/* the saddle's edge broken into the hair around it */
+const ragged = (s, m, cx, cy, rx, ry, seed) => paint(s, m.saddle, m.hair, 3, (px, py) => ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 > .62 && hash(Math.round(px * 2), Math.round(py * 2) + seed) < .45, [cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1]);
+const muskFront = s => { const m = muskMats(s);
+  for (const x of [23, 41]) { tube(s, [[x, 48], [x + (x < 32 ? -.3 : .3), 57.2]], 2.3, 2, m.legB); hoof(s, m.hoof, x + (x < 32 ? -.3 : .3), 57.8, 1.9); }
+  const f = [26, 38].map(x => { tube(s, [[x, 46], [x + (x < 32 ? -.2 : .2), 57.2]], 2.7, 2.3, m.leg); hoof(s, m.hoof, x + (x < 32 ? -.2 : .2), 57.8, 2.2); return [x + (x < 32 ? -.2 : .2), 57.8, 2.2]; });
+  relight(s, m.leg, 26, 48, 14, 12, { max: 3 });
+  /* the coat: body, hump and the skirt of guard hair in one material, lit as one mass */
+  s.ell(32, 37, 16.6, 11, m.hair); s.ell(32, 28.6, 12.4, 6.6, m.hair);
+  s.poly([[15.4, 33], [48.6, 33], [50.4, 41.6], [51.6, 49.4], ...hem(12.6, 51.6, 49.6, 5), [12.4, 49.4], [13.6, 41.6]], m.hair);
+  soft(s, m.hair, 27, 27, 24, 22, { max: 3 });
+  s.ell(32, 25.4, 8.4, 3, m.saddle); soft(s, m.saddle, 29, 23.6, 10, 4, { min: 2 }); ragged(s, m, 32, 25.4, 8.4, 3, 3);
+  fur(s, m.hair, 1, [16, 25, 48, 36], .7, 3); comb(s, m.hair, 32, 36, [11, 34, 53, 56], 7);
+  contact(s, m.leg, m.hair, 1);
+  /* the head, low, and the hair hanging from the throat */
+  s.ell(32, 30.4, 6, 5.2, m.head); tube(s, [[32, 31], [32, 36.4]], 4.6, 4, m.head); s.ell(32, 37.6, 4.2, 2.6, m.head);
+  soft(s, m.head, 30, 29, 7, 10, { max: 3 });
+  s.poly([[27.2, 38.4], [36.8, 38.4], [37.6, 43], ...hem(26.4, 37.6, 45.6, 9, 1.9, 2.6), [26.4, 43]], m.beard); relight(s, m.beard, 30, 38, 8, 8, { max: 3 }); comb(s, m.beard, 32, 39, [25, 38, 39, 50], 11, .03);
+  contact(s, m.head, [m.hair, m.saddle], 1); contact(s, m.beard, [m.hair, m.head], 1);
+  /* the boss: two plates meeting at the parting, each horn down past the cheek and hooking up and out */
+  for (const [d, M] of [[-1, m.horn], [1, m.hornR]]) { s.ell(32 + d * 3.5, 26.1, 4.3, 2.6, M);
+    tube(s, [[32 + d * 5.6, 26.6], [32 + d * 7.8, 28.4], [32 + d * 8.8, 31.6], [32 + d * 8.4, 34.8], [32 + d * 10, 36.6], [32 + d * 12.4, 35.8], [32 + d * 13.6, 33]], 2.5, .7, M);
+    soft(s, M, 32 + d * 5 - 1.4, 27, 6.4, 6); }
+  s.outline();
+  for (const [x, y, r] of f) cleft(s, x, y, r);
+  stroke(s, 32, 23.4, 32, 27.8, PART, .4);
+  for (const d of [-1, 1]) { stroke(s, 32 + d * 12.8, 34.4, 32 + d * 13.5, 32.6, HORN_TIP, .55); eye(s, 32 + d * 4.4, 30.8, { rx: .8, ry: .95, white: '#6a5a4a' }); }
+  fe(s, 30.4, 38, .7, .55, NOSE); fe(s, 33.6, 38, .7, .55, NOSE); stroke(s, 29.6, 39.8, 34.4, 39.8, LINE, .3); };
+const muskSide = s => { const m = muskMats(s);
+  const fb = [[21, 48], [43, 47]].map(([x, y]) => { tube(s, [[x, y], [x - .4, 57.2]], 2.3, 2, m.legB); hoof(s, m.hoof, x - .2, 57.8, 1.9); });
+  const f = [[16.6, 46], [38.6, 45]].map(([x, y]) => { tube(s, [[x, y], [x + .3, 57.2]], 2.7, 2.3, m.leg); hoof(s, m.hoof, x + .6, 57.8, 2.2); return [x + .6, 57.8, 2.2]; });
+  relight(s, m.leg, 22, 48, 26, 12, { max: 3 }); void fb;
+  /* far horn boss and the head's far side, behind the coat */
+  s.ell(47.6, 28, 3.6, 1.8, m.hornB);
+  s.ell(27, 37, 16, 10, m.hair); s.ell(36.4, 29.4, 10.4, 6.6, m.hair); s.ell(14, 36, 8.4, 9, m.hair);
+  s.poly([[7.8, 36], [45, 33.6], [46.8, 42], [47, 50], ...hem(8, 47, 50.6, 11), [7.4, 49.4], [6.8, 42]], m.hair);
+  soft(s, m.hair, 24, 26, 26, 20, { max: 3 });
+  s.ell(27.6, 28.6, 9.4, 2.8, m.saddle); s.ell(32, 27.8, 5, 2.2, m.saddle); soft(s, m.saddle, 25, 27.4, 11, 4, { min: 2 }); ragged(s, m, 27.6, 28.6, 9.4, 2.8, 5);
+  fur(s, m.hair, 1, [6, 26, 46, 38], .7, 3); comb(s, m.hair, 27, 36, [5, 34, 49, 56], 13, .012);
+  contact(s, m.leg, m.hair, 1);
+  /* the head, low and forward, the throat hair, the boss and the near horn */
+  s.ell(50.4, 33, 5.4, 5, m.head); tube(s, [[51, 34], [55.6, 37.2]], 4, 3.2, m.head); s.ell(56.8, 38.4, 3.2, 2.7, m.head);
+  soft(s, m.head, 50, 32, 9, 7, { max: 3 });
+  s.poly([[43.6, 36.4], [50.4, 37.6], [53, 40.4], [52.6, 43.4], ...hem(42.4, 52.6, 45.4, 15, 1.9, 2.6), [42.4, 42]], m.beard); relight(s, m.beard, 46, 38, 8, 7, { max: 3 }); comb(s, m.beard, 47, 38.6, [41, 37, 55, 50], 17, .01);
+  contact(s, m.head, [m.hair, m.hornB], 1); contact(s, m.beard, [m.hair, m.head], 1);
+  s.ell(49.6, 28.8, 4.8, 2.5, m.horn);
+  tube(s, [[47.8, 29.4], [46.8, 32], [47.2, 35.2], [49.2, 36.8], [51.2, 36], [52, 33.8]], 2.5, .7, m.horn); soft(s, m.horn, 47.4, 29.6, 6, 6);
+  s.outline();
+  for (const [x, y, r] of f) cleft(s, x + .2, y, r);
+  stroke(s, 51.8, 34.6, 52.1, 33.4, HORN_TIP, .55);
+  fe(s, 59.4, 37.8, .8, .65, NOSE); stroke(s, 55, 40.6, 59, 40.2, LINE, .3);
+  eye(s, 54.2, 32.6, { rx: .8, ry: .95, white: '#6a5a4a' }); };
+own('musk_ox', muskFront, muskSide);
 
 /* =============================== GOATS AND SHEEP =============================== */
 /* sure-footed caprines: a compact body on sturdy legs, the neck up, a wedge head with sideways ears and the horn of
@@ -533,7 +641,8 @@ const SEALS = {
   walrus: { hide: ['#b88a6e', { lo: .32 }], dark: '#8a6250', belly: '#c89a7e', flip: '#8a6250', tusk: ['#f2ead4', { lo: .3 }], bristle: '#e8d8b8', wrinkles: true },
   elephant_seal: { hide: ['#8a7462', { lo: .34 }], dark: '#64523f', belly: '#a08470', flip: '#4a3a2e', scar: '#d0a898', trunk: true, mouth: '#6a2a2a' }
 };
-const sealMats = (s, o) => mats(s, { hide: o.hide, dark: o.dark, belly: o.belly, flip: o.flip, tusk: o.tusk || '#ffffff', bristle: o.bristle || o.belly, scar: o.scar || o.belly, spot: o.spots || o.dark });
+const sealMats = (s, o) => mats(s, { hide: o.hide, dark: o.dark, belly: o.belly, flip: o.flip, tusk: o.tusk || '#ffffff', bristle: o.bristle || o.belly, scar: o.scar || o.belly, spot: o.spots || o.dark,
+  nose: [o.dark, { hi: .34, gl: .6 }], gape: ['#6a2228', { hi: .3 }] });
 /* old fight scars on the elephant seal's chest: short pale nicks, a few crossed */
 const scars = (s, o, x0, y0, x1, y1, seed) => { for (let i = 0; i < 6; i++) { const x = x0 + hash(i, seed) * (x1 - x0), y = y0 + hash(i, seed + 4) * (y1 - y0), a = hash(i, seed + 8) - .5; stroke(s, x - 1.4, y - a * 2, x + 1.4, y + a * 2, o.scar, .3); } };
 const sealSide = o => s => { const m = sealMats(s, o), id = o.id;
@@ -567,13 +676,18 @@ const sealSide = o => s => { const m = sealMats(s, o), id = o.id;
   soft(s, m.hide, 26, 30, 28, 24, { max: 3 }); swap(s, m.hide, m.belly, (x, y) => y > 54.6 - (x - 24) * .12);
   fur(s, m.hide, 1, [6, 34, 50, 56], .4, 3);
   tube(s, [[38, 49], [42, 55], [46, 57.4]], 3.6, 2.4, m.flip); s.ell(47, 57.8, 3.6, 1.6, m.flip); relight(s, m.flip, 38, 48, 12, 12, { max: 3 });
-  tube(s, [[50, 29], [55, 30], [57.6, 34], [57, 38.4]], 3.2, 2.4, m.dark); relight(s, m.dark, 53, 28, 7, 8, { max: 3 });
-  s.poly([[49, 35.4], [54.6, 37.4], [53.4, 40.6], [48.6, 38.6]], m.dark);
+  /* the head (owner, 6 Dec 2026, second pass: "simplify to a clear proboscis, one eye, a readable mouth"): the snout,
+     the open mouth under it with the lower jaw, and the proboscis, one clean pendulous nose from the brow hanging past
+     the mouth, lit on its top */
+  s.ell(51.6, 33.4, 4.8, 3.8, m.hide); s.ell(51.4, 39.6, 3.8, 1.9, m.hide); soft(s, m.hide, 26, 30, 28, 24, { max: 3 });
+  s.poly([[48.6, 35.6], [56.2, 35.2], [55.4, 38.6], [49.8, 38.8]], m.gape); relight(s, m.gape, 50, 35, 6, 4, { max: 2 });
+  tube(s, [[49.6, 28.6], [54.6, 28.6], [58.2, 31], [59.2, 34.6], [58.4, 37.8]], 2.9, 2.1, m.nose); soft(s, m.nose, 53, 28, 7, 6);
+  contact(s, m.nose, m.hide, 1);
   s.outline();
   for (const x of [46, 48, 50]) stroke(s, x, 58.4, x + .8, 59, LINE, .25);
-  scars(s, o, 36, 34, 48, 50, 3);
-  fe(s, 51.6, 37.8, 2, 1.2, o.mouth); fe(s, 51.8, 37.6, .5, .5, '#f0e6d0'); fe(s, 56.4, 38.6, .6, .5, NOSE);
-  eye(s, 47.6, 29.4, { rx: 1.2, ry: 1.3 }); };
+  scars(s, o, 36, 36, 46, 50, 3);
+  fe(s, 54.4, 37.8, .45, .9, '#f0e6d0'); fe(s, 51.6, 38.2, 1.4, .55, '#b8505a'); fe(s, 58.8, 37.6, .65, .55, NOSE);
+  eye(s, 47.4, 29.8, { rx: 1.15, ry: 1.3 }); };
 const sealFront = o => s => { const m = sealMats(s, o), id = o.id, gx = 32;
   if (id === 'seal') {
     s.ell(gx, 52, 17, 6.4, m.hide); s.ell(gx, 45, 11, 9, m.hide); s.ell(gx, 35, 7.4, 7, m.hide); s.ell(gx, 39.6, 4.4, 3.4, m.hide);
@@ -603,10 +717,12 @@ const sealFront = o => s => { const m = sealMats(s, o), id = o.id, gx = 32;
   fur(s, m.hide, 1, [10, 28, 54, 58], .4, 3);
   for (const d of [-1, 1]) { tube(s, [[gx + d * 10, 46], [gx + d * 14, 54], [gx + d * 16, 57.4]], 3.4, 2.4, m.flip); s.ell(gx + d * 16.6, 57.8, 3.4, 1.6, m.flip); }
   relight(s, m.flip, gx - 8, 48, 18, 12, { max: 3 });
-  s.ell(gx, 32, 6.4, 4.4, m.dark); s.poly([[gx - 3.4, 30], [gx + 3.4, 30], [gx + 2.6, 37], [gx, 38.6], [gx - 2.6, 37]], m.dark); relight(s, m.dark, gx - 2, 29, 6, 8, { max: 3 });
+  s.ell(gx, 33.6, 5.6, 4.2, m.hide); s.ell(gx, 41.6, 4.4, 1.9, m.hide); soft(s, m.hide, gx - 4, 28, 20, 22, { max: 3 });
+  s.ell(gx, 38.8, 3.8, 2.6, m.gape); relight(s, m.gape, gx - 1, 38, 4, 3, { max: 2 });
+  tube(s, [[gx, 28.4], [gx, 33], [gx + .2, 36]], 2.7, 2.4, m.nose); s.ell(gx + .2, 36.6, 2.7, 2, m.nose); soft(s, m.nose, gx - 1.4, 30, 4, 7); contact(s, m.nose, m.hide, 1);
   s.outline();
-  scars(s, o, gx - 9, 40, gx + 9, 52, 5);
-  fe(s, gx, 38.4, 3, 2.4, o.mouth); fe(s, gx - 1.6, 37.4, .5, .5, '#f0e6d0'); fe(s, gx + 1.6, 37.4, .5, .5, '#f0e6d0'); fe(s, gx - 1, 36.6, .5, .5, NOSE); fe(s, gx + 1, 36.6, .5, .5, NOSE);
-  eyes2(s, gx - 4.4, gx + 4.4, 26.6, { rx: 1.2, ry: 1.3 }); };
+  scars(s, o, gx - 9, 43, gx + 9, 52, 5);
+  fe(s, gx - 2.2, 39.6, .4, .85, '#f0e6d0'); fe(s, gx + 2.2, 39.6, .4, .85, '#f0e6d0'); fe(s, gx, 40.2, 1.4, .5, '#b8505a'); fe(s, gx - .9, 37.4, .5, .55, NOSE); fe(s, gx + 1.3, 37.4, .5, .55, NOSE);
+  eyes2(s, gx - 4.6, gx + 4.6, 26.8, { rx: 1.2, ry: 1.3 }); };
 for (const [id, o] of Object.entries(SEALS)) { o.id = id; own(id, sealFront(o), sealSide(o), { big: id === 'elephant_seal' }); }
 })();
