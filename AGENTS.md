@@ -500,9 +500,11 @@ dated line to the history file.
   the heading line on short windows). The stage is the **Where to fight** window out of combat (areas with their combat
   range, creature portraits that open the field entry and odds) or the fight itself. On desktop, select an area or creature
   and use the shared Explore and Track buttons. Keep Retreat and Auto-eat anchored during fights. Tracking a creature
-  takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Both are seen on the screen (owner, 4 Dec): tracking shows a trail ahead of the crouched hero and the seconds left; a boss scout shows the hero watching the boss in the Where to fight window with the seconds left (`UI.scoutScene`). Below: **This fight** (the foe card:
-  level, health, speed, max hit, "You deal <type>", weaknesses ticked, drops found; or challenges and the next boss out
-  of a fight) beside **Food** ("+N HP each", auto-eat). Level tags are flat labels. Phones stack Where to fight, Your
+  takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Both are seen on the screen (owner, 4 Dec): tracking shows a trail ahead of the crouched hero and the seconds left; a boss scout shows the hero watching the boss in the Where to fight window with the seconds left (`UI.scoutScene`). On desktop **the foe card** is a
+  parchment tag hung under the creature's health bar on the stage (owner, 6 Dec 2026: "nice and simple ... nearer the
+  creature itself"): two rows, "You deal <type>" with weaknesses and resistances, then its attack speed, biggest hit and
+  drops found (name, level and health are on the bar already); phones keep it in the row below. Below: **This fight** (the
+  next fight or boss, challenges out of a fight) beside **Food** ("+N HP each", auto-eat). Level tags are flat labels. Phones stack Where to fight, Your
   fighter, then This fight and Food. **The fight is a real exchange of blows** (owner, 28 Nov:
   "I want combat to feel immersive and like I'm watching a real fight between myself and these creatures";
   `js/combat_motion_rules.js` pure rules and the timings table `DQ.COMBAT_MOTION.T`, `js/combat_motion.js` drawing and
@@ -810,7 +812,8 @@ dated line to the history file.
   approaches and permanent recipes. Restored towns host persistent occasions. Optional paid salvage crews credit
   up to a quarter of a restoration's timber and appear at the site. Keep ordinary unlocks, consumable use, atomic
   purchases and existing accepted quest progress consistent. Wren's letter-before-creation proposal is separate.
-- **Quests**: one Current list (ready first, then active, then new), story index with Main/Side grouping, live counts
+- **Quests**: any number of main quests may be accepted at once (owner, 6 Dec 2026; Home shows the first active one in
+  story order). One Current list (ready first, then active, then new), story index with Main/Side grouping, live counts
   and same-card rewards (`docs/quest-journal.md`). **Tiers and reward types** (owner, 4 Dec 2026; `js/quest_tiers.js`,
   `tests/quest-tiers.cjs`): the 63 base quests are 15 Story, 24 Working and 24 Errands, and the nine relic quests are
   Story. Errands are quick: half the old targets, paying XP, coins and a little of their town's material
@@ -883,9 +886,18 @@ dated line to the history file.
 - **Guidance**: Next step never sends a hero to train with less food than their health (`DQ.foodStep`); the Before
   <boss> checklist (armour, ability, food) is skippable; follow-up restorations appear after 30 minutes without a reward;
   regional challenges are offered at ≥ 35% forecast (`D.CHALLENGE_FORECAST`). docs/first-hour.md.
-- **First-visit guides and unlock pop-ups** are on by default: a skill or feature page opens its short guide once (same
-  text as Help); new skills open their celebration pop-up unless the player turned it off. Automated browsers skip both
-  unless `localStorage['idlewick.reveals'] = '1'`.
+- **First-visit guides and unlock moments** are on by default. A skill or feature page opens its guide once: three
+  numbered picture cards, what you do, what it gives you and one thing to try (owner, 6 Dec 2026: "more visual and
+  simple"; `STEPS` in js/onboarding.js, the full text stays in Help). **A new skill or feature is a moment** (owner, 6 Dec
+  2026: "I want new skill unlocks to be a big thing ... a large, polished animation"; `js/new_moment.js`, `DQ.UNLOCK`,
+  `tests/new-moment.cjs`): the screen goes dark, the emblem drops in at 5x, a ring, sparks, turning rays and pixel
+  confetti, a ribbon (New skill, New feature, Field guide), the name in big letters, one line and Try it now / Later,
+  with a fanfare (`unlock_big`). A click finishes it, Escape or Later closes it. It is never dropped: one that can't show
+  (a pop-up, a watched fight, the opening, a hidden window) waits in a queue of six and shows one at a time when the way
+  is clear (js/fx.js). The first field-guide entry a hero ever reaches gets one too (`feature:guide-first`, once, from
+  `S.seen.guideFirst`). Calm and reduced motion show the end state still; seeded, never Math.random. Settings can turn
+  them off. Automated browsers skip both unless `localStorage['idlewick.reveals'] = '1'`, and see the moment's end state
+  at once unless `localStorage['idlewick.unlock'] = '1'`.
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
   towers (`D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
@@ -987,5 +999,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `weapon-kinds`. HANDOFF.md has the
+`combat-trials`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `weapon-kinds`. HANDOFF.md has the
 full list.

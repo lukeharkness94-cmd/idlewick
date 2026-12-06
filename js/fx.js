@@ -197,7 +197,7 @@ let openingReveals = 0, revealHero;
    stored false by default and get the pop-ups back */
 DQ.unlockRevealsOn = () => { const s = DQ.S.settings, v = s.unlockReveals === false && !s.unlockRevealsChosen ? undefined : s.unlockReveals; return v === true || (v == null && (!navigator.webdriver || localStorage.getItem('idlewick.reveals') === '1')); };
 DQ.allowAutomaticReveal = () => {
-  if (modalEl || document.querySelector('#intro,.quest-reveal') || document.hidden) return false;
+  if (modalEl || document.querySelector('#intro,.quest-reveal,.unlock-moment,.chest-moment') || document.hidden) return false;
   /* not over a fight you are watching (27 Nov 2026 audit: "Task planning unlocked" covered a boss); the bell keeps it */
   if (DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') return false;
   if (revealHero !== DQ.S) { revealHero = DQ.S; openingReveals = 0; }
@@ -206,7 +206,9 @@ DQ.allowAutomaticReveal = () => {
   openingReveals++;
   return true;
 };
-const showUnlock = o => {
+/* a new skill or feature is a full-screen moment (js/new_moment.js, owner 6 Dec 2026: "I want new skill unlocks to be a
+   big thing"); the old dialog stays only as a fallback */
+const showUnlockDialog = o => {
   const id = (o.key || '').slice(7), sk = DQ.data.SK[id];
   const art = (sk && DQ.artImage('skill', id, 96, '', sk.name)) || ico(o.icon || 'star');
   const action = inferActions(o)[0];
@@ -214,6 +216,27 @@ const showUnlock = o => {
     actions: [...(action ? [{ ...action, primary: true, fn: () => { DQ.closeModal(); action.fn(); } }] : []), { label: 'Later' }] });
   DQ.sfx('unlock');
 };
+/* unlocks never drop (owner, 6 Dec 2026: "when I unlock a new skill, it doesn't pop up"): one that can't show yet waits
+   here, at most six, one moment at a time, and shows as soon as nothing is in the way */
+const pendingUnlocks = []; let unlockTimer = 0, pendingHero = null;
+const unlockBlocked = () => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
+  || (DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || !DQ.started);
+const pumpUnlocks = () => {
+  unlockTimer = 0; if (pendingHero !== DQ.S) { pendingUnlocks.length = 0; return; }
+  if (!pendingUnlocks.length) return;
+  if (unlockBlocked()) { unlockTimer = setTimeout(pumpUnlocks, 1200); return; }
+  const o = pendingUnlocks.shift(), action = inferActions(o)[0];
+  const shown = DQ.unlockMoment ? DQ.unlockMoment(o, action, () => { if (pendingUnlocks.length && !unlockTimer) unlockTimer = setTimeout(pumpUnlocks, 400); }) : false;
+  if (!shown) { showUnlockDialog(o); if (pendingUnlocks.length) unlockTimer = setTimeout(pumpUnlocks, 1200); }
+};
+const showUnlock = o => {
+  if (pendingHero !== DQ.S) { pendingHero = DQ.S; pendingUnlocks.length = 0; }
+  const i = pendingUnlocks.findIndex(q => q.key === o.key); if (i >= 0) pendingUnlocks.splice(i, 1);
+  if (pendingUnlocks.length >= 6) pendingUnlocks.shift();
+  pendingUnlocks.push(o);
+  if (unlockTimer) clearTimeout(unlockTimer); unlockTimer = 0; pumpUnlocks();
+};
+DQ.pendingUnlocks = () => pendingUnlocks.map(o => o.key);
 DQ.notify = o => {
   if (DQ.sim.on) { DQ.sim.notes.push(o); return; }
   const s = DQ.S.settings, group = category(o);
@@ -225,7 +248,7 @@ DQ.notify = o => {
       DQ.S.seen['tutorial:' + id] = true;
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }
-    if (s.notify && DQ.unlockRevealsOn() && DQ.allowAutomaticReveal()) showUnlock(o);
+    if (s.notify && DQ.unlockRevealsOn()) showUnlock(o);
     return;
   }
   if (o.popup) return;

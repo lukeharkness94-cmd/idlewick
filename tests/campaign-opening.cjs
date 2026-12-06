@@ -33,8 +33,9 @@ const { chromium } = require('playwright');
       };
       // Preserve coverage for an already accepted classic opening. New branches are exercised in muse.cjs.
       S.q.first_steps = { s:'active', p:[0,0] }; Q.applyOpeningRoute();
-      Q.startQuest('goblin_menace');
-      const oneMain = !S.q.goblin_menace && Q.currentMainQuest()?.id === 'first_steps';
+      /* more than one main quest may be accepted (owner, 6 Dec 2026): nothing blocks one for another being active */
+      const oneMain = D => D.QUESTS.filter(q => q.main).every(q => !Q.questBlockers(q).some(b => /first|current main quest/i.test(b)));
+      const anyMain = oneMain(Q.data);
       const caught = advance('first_steps');
       const chopped = advance('first_steps');
       Q.claimQuest('first_steps');
@@ -57,7 +58,7 @@ const { chromium } = require('playwright');
       legacy.q.first_steps = { s: 'active', p: [5, 2] };
       legacy.q.goblin_menace = { s: 'active', p: [2] };
       const migrated = Q.validateSave(legacy);
-      return { oneMain, caught, chopped, step, before, after, restored: migrated.q.goblin_menace };
+      return { oneMain: anyMain, caught, chopped, step, before, after, restored: migrated.q.goblin_menace };
     });
     assert.ok(checkpoints.oneMain);
     assert.ok(checkpoints.caught.quest.p[0] >= 5);
@@ -66,7 +67,7 @@ const { chromium } = require('playwright');
     assert.equal(checkpoints.step.a, 'goblin');
     assert.equal(checkpoints.before.have, 0);
     assert.ok(checkpoints.after.p[0] > 0);
-    assert.deepEqual(checkpoints.restored, { s: 'locked', p: [2], queuedMain: 'active' });
+    assert.deepEqual(checkpoints.restored, { s: 'active', p: [2] });
 
     await page.setViewportSize({ width: 390, height: 844 });
     for (const view of ['combat', 'shop', 'fishing', 'quests']) {
@@ -77,7 +78,7 @@ const { chromium } = require('playwright');
       assert.ok(fits, view + ' fits on a phone');
     }
     assert.deepEqual(errors, []);
-    console.log('PASS optional skill help, one active main quest, two First Steps objectives, exact Goblin patrol, preserved older quest and 4 phone layouts');
+    console.log('PASS optional skill help, several main quests at once, two First Steps objectives, exact Goblin patrol, preserved older quest and 4 phone layouts');
   } finally {
     await browser.close();
   }

@@ -27,6 +27,15 @@ DQ.mastTick = (a, n = 1) => {
   if (after > before && !DQ.sim.on && !DQ.forecasting) {
     const name = DQ.mastName(a.kind, a.id) || a.id;
     DQ.sfx && DQ.sfx('perk');
+    /* the very first field-guide entry is a moment of its own (owner, 6 Dec 2026: "you just unlocked the first level of
+       something in the field guide so now you know more about it. Every time you mine ore/fish etc, it'll increase your
+       knowledge"); js/new_moment.js shows it, once per hero */
+    if (before === 0 && DQ.mastTotal() === after && !S().seen.guideFirst) { S().seen.guideFirst = true;
+      const verb = DQ.mastVerb(a.kind, a.id).toLowerCase();
+      DQ.notify({ kind: 'unlock', key: 'feature:guide-first', icon: 'book', col: '#f3d58a', title: 'Your field guide', name: (D.NODE[a.kind + ':' + a.id] || {}).name || (a.kind === 'recipe' && D.RECIPES[a.id] ? D.RECIPES[a.id].name : name),
+        text: `Your first field guide entry. Every time you ${verb} it, you learn more and get quicker at it.`, sound: false,
+        action: { label: 'See the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
+      return; }
     DQ.notify({ kind: 'info', key: 'mast:' + k, icon: 'book', col: '#f3d58a', title: `Field guide: ${name}`, text: `Entry ${after} of ${STEPS.length}, ${DQ.ENTRY_NAMES[after - 1]}: ${DQ.entryPerk(a.kind, after)}.`, sound: false, ttl: 7000, action: { label: 'Open the page', fn: () => { DQ.ui.guideTopic = a.kind === 'recipe' ? 'recipe:' + D.RECIPES[a.id].skill : a.kind; (DQ.ui.guideSel = DQ.ui.guideSel || {})[DQ.ui.guideTopic] = a.id; DQ.go('bestiary'); } } });
   }
 };

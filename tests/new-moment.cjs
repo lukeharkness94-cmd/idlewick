@@ -1,0 +1,74 @@
+/* node tests/new-moment.cjs: a new skill or feature is a full-screen moment (owner, 6 Dec 2026: "I want new skill
+   unlocks to be a big thing"; js/new_moment.js, the queue in js/fx.js). Needs the preview server.
+   1 pure (DQ.UNLOCK): the steps come in order and the dice repeat for a seed; names lose "unlocked";
+   2 in the page (opted in with localStorage['idlewick.unlock'] = '1'): an unlock shows the moment with its ribbon, name,
+     line and Try it now; a second unlock waits and shows after Later; an unlock while a pop-up is open waits and shows
+     when it closes (never dropped); a click finishes it, Escape closes it, Try it now goes to the skill's page;
+   3 the field guide's first entry is a moment once per hero, and only the first;
+   4 under reduced motion it shows its end state at once; it never draws from Math.random. */
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const path = require('node:path');
+const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); const errors = [];
+  try {
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', e => errors.push(e.message));
+    await p.goto(URL); await p.evaluate(() => { localStorage.setItem('idlewick.reveals', '1'); localStorage.setItem('idlewick.unlock', '1'); });
+    await p.locator('#t-new').click(); await p.locator('#cr-go').click(); await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
+    await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.playtime = 10 * 60e3; DQ.S.settings.notify = true; DQ.S.settings.muted = true; });
+    /* 1 pure */
+    const pure = await p.evaluate(() => { const U = DQ.UNLOCK, T = U.T, a = U.dice(42), c = U.dice(42);
+      return { order: T.drop < T.land && T.land < T.ribbon && T.ribbon < T.name && T.name < T.line && T.line < T.acts && T.acts < T.end,
+        dice: [a(), a(), a()].join() === [c(), c(), c()].join(), name: U.nameOf({ title: 'Mining unlocked!' }), kinds: [U.kindOf({ key: 'unlock:mining' }), U.kindOf({ key: 'feature:guide-first' }), U.kindOf({ key: 'plan' })] }; });
+    assert.ok(pure.order, 'the steps come in order'); assert.ok(pure.dice, 'seeded dice repeat');
+    assert.equal(pure.name, 'Mining'); assert.deepEqual(pure.kinds, ['skill', 'guide', 'feature']);
+    /* 2 the moment and its queue */
+    await p.evaluate(() => { window.__rnd = 0; const r = Math.random; Math.random = (...a) => { if (/new_moment\.js/.test(new Error().stack || '')) window.__rnd++; return r(...a); }; });
+    const unlock = id => p.evaluate(id => { const s = DQ.data.SK[id]; DQ.notify({ kind: 'unlock', key: 'unlock:' + id, icon: id, col: s.col, title: `${s.name} unlocked!`, text: s.blurb, action: { label: 'Open', fn: () => DQ.go(s.page) }, sound: false }); }, id);
+    await unlock('mining'); await unlock('cooking');
+    await p.waitForSelector('.unlock-moment .lr-unlock');
+    assert.equal(await p.locator('.unlock-moment').count(), 1, 'one at a time');
+    assert.equal(await p.locator('.um-ribbon').innerText(), 'New skill');
+    assert.equal(await p.locator('.um-name').innerText(), 'Mining');
+    assert.deepEqual(await p.evaluate(() => DQ.pendingUnlocks()), ['unlock:cooking'], 'the second waits');
+    await p.locator('.unlock-moment').click({ position: { x: 20, y: 20 } }); /* a click finishes it */
+    await p.waitForSelector('.unlock-moment.um-over');
+    if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'new-moment.png') });
+    await p.locator('.um-later').click();
+    await p.waitForFunction(() => document.querySelector('.um-name')?.textContent === 'Cooking', null, { timeout: 4000 });
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.unlock-moment').count(), 0, 'Escape closes it');
+    /* an unlock under a pop-up waits for it */
+    await p.evaluate(() => DQ.modal({ title: 'Busy', body: '<p>x</p>', actions: [{ label: 'Close', primary: true }] }));
+    await unlock('smithing'); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.unlock-moment').count(), 0, 'not over a pop-up');
+    await p.evaluate(() => DQ.closeModal());
+    await p.waitForSelector('.unlock-moment', { timeout: 4000 });
+    assert.equal(await p.locator('.um-name').innerText(), 'Smithing', 'shown once the way is clear');
+    await p.waitForSelector('.unlock-moment.um-over', { timeout: 4000 });
+    await p.locator('.um-go').click();
+    const smithPage = await p.evaluate(() => DQ.data.SK.smithing.page);
+    assert.equal(await p.evaluate(() => DQ.ui.view), smithPage, 'Try it now goes there');
+    assert.equal(await p.evaluate(() => window.__rnd), 0, 'no Math.random while it shows');
+    /* 3 the field guide's first entry */
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) DQ.closeModal(); DQ.go('fishing'); for (let i = 0; i < 25; i++) DQ.mastTick({ kind: 'fish', id: 'shrimp' }); });
+    await p.waitForSelector('.unlock-moment');
+    assert.equal(await p.locator('.um-ribbon').innerText(), 'Field guide'); assert.equal(await p.locator('.um-name').innerText(), 'Shrimp');
+    assert.match(await p.locator('.um-line').innerText(), /Every time you catch it/);
+    await p.keyboard.press('Escape');
+    await p.evaluate(() => { for (let i = 0; i < 25; i++) DQ.mastTick({ kind: 'mine', id: 'copper' }); }); await p.waitForTimeout(400);
+    assert.equal(await p.locator('.unlock-moment').count(), 0, 'only the first entry');
+    assert.equal(await p.evaluate(() => DQ.S.seen.guideFirst), true);
+    /* 4 reduced motion: the end state at once */
+    const q = await b.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' }); q.on('pageerror', e => errors.push(e.message));
+    await q.goto(URL); await q.evaluate(() => { localStorage.setItem('idlewick.reveals', '1'); localStorage.setItem('idlewick.unlock', '1'); });
+    await q.locator('#t-new').click(); await q.locator('#cr-go').click(); await q.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
+    await q.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.playtime = 10 * 60e3; DQ.S.settings.notify = true; DQ.S.settings.muted = true;
+      DQ.notify({ kind: 'unlock', key: 'unlock:mining', icon: 'mining', title: 'Mining unlocked!', text: 'Dig.', action: { label: 'Open', fn: () => 0 }, sound: false }); });
+    await q.waitForSelector('.unlock-moment.um-still.um-end');
+    await q.waitForSelector('.unlock-moment.um-over', { timeout: 1500 });
+    assert.deepEqual(errors, []);
+    console.log('new-moment: ok');
+  } finally { await b.close(); }
+})().catch(e => { console.error(e); process.exit(1); });

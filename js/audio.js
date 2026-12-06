@@ -128,6 +128,11 @@ const SFX = {
   death: () => [64, 60, 57, 52].forEach((m, i) => tone(mtof(m), .5, { v: .1, at: i * .16, type: 'triangle' })),
   travel: () => [0, 1, 2, 3, 4, 5].forEach(i => noise(.05, { type: 'lowpass', f: 500, v: .08, at: i * .22 })),
   unlock: () => { [72, 76, 79].forEach((m, i) => tone(mtof(m), .4, { v: .07, at: i * .08 })); },
+  /* a new skill or feature (js/new_moment.js): a rising fanfare that lands on a held major chord, a bell on top and a
+     shimmer of high notes after it */
+  unlock_big: () => { [60, 64, 67, 72].forEach((m, i) => tone(mtof(m), .32, { v: .07, at: i * .085, type: 'triangle' }));
+    [60, 64, 67, 72, 76].forEach(m => tone(mtof(m), 1.5, { v: .04, at: .36, type: 'triangle', a: .02, wet: true })); tone(mtof(48), 1.4, { v: .06, at: .36, type: 'triangle' });
+    bell(mtof(84), .38, .05); [88, 91, 96, 100].forEach((m, i) => bell(mtof(m), .6 + i * .07, .025)); },
   /* a unique find: a bright rising shimmer with a bell on top, unlike ordinary loot */
   unique: () => { [0, 4, 7, 11, 14].forEach((d, i) => tone(mtof(76 + d), .5, { v: .06, at: i * .06, type: 'triangle', wet: true })); bell(mtof(100), .6, .05); },
   restore: () => { [60, 64, 67].forEach((m, i) => tone(mtof(m), 1.4, { type: 'triangle', v: .05, at: i * .02, a: .25, wet: true })); [72, 76, 79, 84].forEach((m, i) => bell(mtof(m), .25 + i * .14, .05)); },

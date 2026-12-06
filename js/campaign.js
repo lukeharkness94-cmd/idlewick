@@ -1,4 +1,5 @@
-/* The quest journal and Home share one active main chapter. */
+/* The main story's order. Home shows the first main quest that is active; any number may be accepted at once
+   (owner, 6 Dec 2026). */
 (() => {
   const Q = window.DQ, D = Q.data;
   const chain = [];
@@ -24,30 +25,10 @@
       const earned = ['ready', 'done'].includes(record.queuedMain || record.s);
       record.p.push(...objectives.slice(start).map(o => earned ? o.n : 0));
     }
-    const active = main.filter(q => isActive(state.q[q.id]?.s));
-    for (const quest of active.slice(1)) {
-      const record = state.q[quest.id];
-      record.queuedMain = record.s;
-      record.s = 'locked';
-    }
+    /* more than one main quest may be accepted at once (owner, 6 Dec 2026: "should also be allowed to accept more than
+       one main quest"): one an older save had held back is active again, with its objectives as they were */
+    for (const record of Object.values(state.q || {})) if (record && record.queuedMain) { record.s = record.queuedMain; delete record.queuedMain; }
     return state;
-  };
-
-  const questBlockers = Q.questBlockers;
-  Q.questBlockers = q => { if (Q.S.q[q.id]?.queuedMain) return ['Continue the current main quest first. Your objectives here are saved.'];
-    const out = questBlockers(q), current = q.main && !Q.S.q[q.id] && Q.currentMainQuest();
-    return current && current.id !== q.id ? [...out, `Finish “${current.name}” first`] : out; };
-
-  const startQuest = Q.startQuest;
-  Q.startQuest = id => {
-    const q = D.QM[id];
-    if (!q) return;
-    const current = Q.currentMainQuest();
-    if (q.main && current && current.id !== id) {
-      Q.toast(`Finish ${current.name} before accepting another main quest.`, true);
-      return;
-    }
-    return startQuest(id);
   };
 
   const claimQuest = Q.claimQuest;

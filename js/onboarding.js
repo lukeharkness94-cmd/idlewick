@@ -34,6 +34,41 @@ Object.assign(lessons,{
  achievements:{title:'Achievements',text:'Milestones you reach just by playing: catches, kills, restorations and odder things. They tick themselves off.',towards:'Some come with a title you can wear.',goal:'Find the one closest to done.'},
  bestiary:{towards:'Research reveals weaknesses, loot, behaviour and creature stories, so it can help you prepare for later encounters.',title:'Your field guide',text:'Every victory helps you learn about the creature you fought. Select its field-guide entry to see what you know and what the next research stage will reveal.',goal:'Choose a creature you’ve met and check how close you are to its next entry.',art:['creature','lanternmoth']}
 });
+/* the first visit is three pictures and three short lines (owner, 6 Dec 2026: "Make the screen you're shown when you
+   first go onto a new skill a lot easier to understand. Make it more visual and simple"): what you do, what it gives
+   you, one thing to try. The longer text stays in Help. Each picture is [kind, id] for DQ.artImage. */
+const STEPS={
+ fishing:[[['skill','fishing'],'Pick a spot. You keep fishing until you stop.'],[['item','raw_shrimp'],'Raw fish cooks into food for fights.'],[['icon','quest'],'Try this: catch 5 shrimp for Wren.']],
+ woodcutting:[[['skill','woodcutting'],'Pick a tree. You keep chopping until you stop.'],[['item','log_normal'],'Logs build, craft and mend the village.'],[['icon','quest'],'Try this: cut 5 logs for First Steps.']],
+ mining:[[['skill','mining'],'Pick a rock. You keep mining until you stop.'],[['item','ore_copper'],'Ore smelts into bars for gear and tools.'],[['icon','quest'],'Try this: mine copper and tin.']],
+ thieving:[[['skill','thieving'],'Pick a mark. A slip costs a little health.'],[['icon','coin'],'Coins and odd bits come your way.'],[['icon','quest'],'Try this: start with the easiest mark.']],
+ farming:[[['item','seed_potato'],'Plant seeds. They grow while you do other things.'],[['skill','farming'],'Come back and harvest when they’re ready.'],[['icon','quest'],'Try this: plant potatoes.']],
+ cooking:[[['item','raw_shrimp'],'Pick a recipe. You cook while you have food.'],[['item','shrimp'],'Cooked food heals you in a fight.'],[['icon','quest'],'Try this: cook the shrimp you caught.']],
+ smithing:[[['item','ore_copper'],'Smelt ore into bars.'],[['item','bar_bronze'],'Hammer bars into weapons, armour and tools.'],[['icon','quest'],'Try this: smelt a bronze bar.']],
+ crafting:[[['item','cowhide'],'Work hide, flax, wood and gems.'],[['item','leather_vest'],'Make bows, armour, traps and jewellery.'],[['icon','quest'],'Try this: spin string, then make a trap.']],
+ magic:[[['item','rune'],'Make runes from copper and logs.'],[['skill','magic'],'Ready one spell. It casts by itself in fights.'],[['icon','quest'],'Try this: make a batch of runes.']],
+ combat:[[['skill','combat'],'Pick an area. You fight until you retreat.'],[['item','shrimp'],'Bring food. You eat when you’re hurt.'],[['icon','quest'],'Try this: the Meadow Path.']],
+ ranged:[[['item','bow_normal'],'Equip a bow to fight from a distance.'],[['skill','ranged'],'Arrows add to each shot.'],[['icon','quest'],'Try this: a fight that suits you.']],
+ hunting:[[['item','grain_mash'],'Cook a lure, pick an animal, hunt.'],[['item','feather'],'Catches give meat, hides and feathers.'],[['icon','quest'],'Try this: a Beginner animal.']],
+ exploration:[[['skill','exploration'],'New places and creatures earn Exploration.'],[['icon','map'],'The map shows what’s still out there.'],[['icon','quest'],'Try this: look at the next town.']],
+ herbalism:[[['skill','herbalism'],'Brew potions from recipes you’ve studied.'],[['item','potion_heal'],'Potions heal or help for a while.'],[['icon','quest'],'Try this: brew your first batch.']],
+ enchanting:[[['item','rune'],'Use runes and a gem on gear you own.'],[['skill','enchanting'],'Each rank makes that piece better.'],[['icon','quest'],'Try this: enchant something you use.']],
+ carpentry:[[['item','log_normal'],'Saw logs into planks.'],[['item','plank_normal'],'Planks build fittings, traps and boats.'],[['icon','quest'],'Try this: build a skiff for Sailing.']],
+ sailing:[[['skill','sailing'],'Send your boat to an island.'],[['icon','chest'],'It comes back with supplies, again and again.'],[['icon','quest'],'Try this: a skiff to Gull Rock.']],
+ athletics:[[['skill','athletics'],'Run laps of the three courses.'],[['icon','star'],'Speed, Dodge and Recovery help in fights.'],[['icon','quest'],'Try this: a lap of each course.']],
+ beastmastery:[[['skill','beastmastery'],'Win a beast’s trust with the right trap and bait.'],[['icon','paw'],'Keep it at the ranch, or take it along.'],[['icon','quest'],'Try this: the first beast on the list.']],
+ house:[[['skill','woodcutting'],'Buy a home, then add rooms and fittings.'],[['icon','star'],'Fittings give lasting bonuses.'],[['icon','quest'],'Try this: a storage chest.']],
+ hirelings:[[['skill','farming'],'Hire a worker and give them a job.'],[['icon','coin'],'They gather while you do other things, for wages.'],[['icon','quest'],'Try this: a material you’re short of.']],
+ research:[[['item','rune'],'Pay for a study and it runs by itself.'],[['icon','book'],'Studies teach recipes and lasting bonuses.'],[['icon','quest'],'Try this: a study you can afford.']],
+ museum:[[['icon','museum'],'Everything you find gets a spot here, by itself.'],[['icon','star'],'Fill a wing for a small lasting bonus.'],[['icon','quest'],'Try this: the wing closest to full.']],
+ collection:[[['icon','chest'],'The real odds of rare drops and eggs.'],[['icon','clock'],'And how many tries you’ve had.'],[['icon','quest'],'Try this: a rare drop you want.']],
+ achievements:[[['icon','trophy'],'Milestones tick themselves off as you play.'],[['icon','star'],'Some give a title to wear.'],[['icon','quest'],'Try this: the one closest to done.']],
+ bestiary:[[['icon','book'],'Everything you do fills its page here.'],[['creature','lanternmoth'],'Each new entry makes you quicker at it.'],[['icon','quest'],'Try this: the page closest to its next entry.']]
+};
+for(const k of Object.keys(STEPS))if(lessons[k])lessons[k].steps=STEPS[k];
+/* three numbered picture cards; a missing picture falls back to the step's number alone */
+DQ.lessonSteps=L=>{const A=DQ.pixelArt,pic=a=>{try{if(a&&a[0]==='skill'&&A&&A.emblemUrlAt){const u=A.emblemUrlAt(a[1],2);if(u)return `<img class="px fv-pic" src="${u}" width="64" height="64" alt="" draggable="false">`;}return a&&DQ.artImage?DQ.artImage(a[0],a[1],64,'fv-pic',''):'';}catch(e){return '';}};
+  return `<ol class="fv-steps">${L.steps.map(([a,t],i)=>`<li class="fv-step${i===L.steps.length-1?' fv-try':''}"><span class="fv-n" aria-hidden="true">${i+1}</span><span class="fv-art">${pic(a)}</span><p>${DQ.esc(t)}</p></li>`).join('')}</ol>`;};
 DQ.skillLessons=lessons;
 DQ.initGuides=()=>{
   const t=S().tut||(S().tut={done:{},hidden:false});t.done=t.done||{};
@@ -69,7 +104,7 @@ UI.render=fresh=>{
      content as Help; seen once, then only on Help. Settings → Help & learning can switch guides off. */
   if(fresh!==false&&UI.view!==firstSeenView){firstSeenView=UI.view;const L=DQ.lessonForPage(UI.view);
     if(L&&DQ.unlockRevealsOn&&DQ.unlockRevealsOn()&&DQ.allowAutomaticReveal&&DQ.allowAutomaticReveal()){DQ.acknowledgeLesson(L.id);
-      setTimeout(()=>{if(document.querySelector('.modal'))return;DQ.modal({title:L.title,wide:true,body:`<div class="first-visit">${L.text?`<p>${DQ.esc(L.text)}</p>`:''}${L.towards?`<p>${DQ.esc(L.towards)}</p>`:''}${L.goal?`<p><b>Try this:</b> ${DQ.esc(L.goal)}</p>`:''}</div>`,actions:[{label:'Got it',primary:true}]});},250);}}
+      setTimeout(()=>{if(document.querySelector('.modal'))return;DQ.modal({title:L.title,wide:true,body:L.steps?`<div class="first-visit fv-visual">${DQ.lessonSteps(L)}</div>`:`<div class="first-visit">${L.text?`<p>${DQ.esc(L.text)}</p>`:''}${L.towards?`<p>${DQ.esc(L.towards)}</p>`:''}${L.goal?`<p><b>Try this:</b> ${DQ.esc(L.goal)}</p>`:''}</div>`,actions:[{label:'Got it',primary:true}]});},250);}}
 };
 let firstSeenView=null;
 Object.assign(UI.DO,{

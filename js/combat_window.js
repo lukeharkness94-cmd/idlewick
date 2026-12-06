@@ -79,17 +79,18 @@ const foeHtml = id => {
   const w = DQ.weakOf ? DQ.weakOf(m, f) : { weak: [], resist: [] }, dt = k => D.DTYPES[k] ? `<span class="cw-dt ${k === mine ? 'mine' : ''}" style="--c:${D.DTYPES[k].col}" data-tip="text:${esc(DQ.dtypeSources(k))}">${k === mine ? '✓ ' : ''}${esc(D.DTYPES[k].name)}</span>` : '';
   const seen = (S().seen && S().seen.items) || {}, drops = (m.drops || []).map(d => d[0]).filter((id, i, a) => D.ITEMS[id] && a.indexOf(id) === i), known = drops.filter(id => seen[id]), unknown = drops.length - known.length;
   const area = act.area && Object.values(D.AREAS || {}).flat().find(a => a.id === act.area);
-  const tracking = act.track ? `<div class="cw-trackline">${ico('paw')}<span>Tracking</span><button type="button" class="linkish" data-do="huntexplore" data-a="${act.area || ''}">Explore instead</button></div>` : '';
-  const place = m.boss ? 'Boss' : m.mini ? 'Challenge' : (area ? area.name : '');
-  const chip = (icon, label, val, tip) => `<span class="cw-chip" data-tip="text:${esc(tip)}">${icon ? ico(icon) : ''}<span class="cw-chip-k">${label}</span><b>${val}</b></span>`;
-  const chips = [chip('clock', 'Attacks', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Max hit', m.max, 'Its biggest possible hit')];
-  if (mine && D.DTYPES[mine]) { const st = w.weak.includes(mine) ? 'good' : w.resist.includes(mine) ? 'bad' : ''; chips.unshift(`<span class="cw-chip cw-you ${st}" data-tip="text:${esc(st === 'good' ? 'It is weak to your hits: more damage and accuracy.' : st === 'bad' ? 'It resists your hits: less damage.' : 'Neither weak nor resistant to your hits.')} ${esc(DQ.dtypeSources(mine))}"><span class="cw-chip-k">You deal</span><span class="cw-dt mine" style="--c:${D.DTYPES[mine].col}">${esc(D.DTYPES[mine].name)}</span></span>`); }
-  if (w.weak.length) chips.push(`<span class="cw-chip"><span class="cw-chip-k">Weak to</span>${w.weak.map(dt).join('')}</span>`);
-  if (w.resist.length) chips.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
-  /* one row each: who it is, its health, how it fights, what it drops; the portrait opens its field entry */
-  return `<section class="panel cw-foe" aria-label="The creature you are fighting"><div class="cw-foe-h"><button type="button" class="cw-foe-pic" data-do="guide" data-a="${m.id}" aria-label="${esc(m.name)}: open its field entry" data-tip="text:Field guide">${DQ.monSprite(m, 64)}</button><div class="cw-foe-id"><b>${esc(m.name)}</b><small>Lv ${m.cl}${place ? ' · ' + esc(place) : ''}</small><div class="cw-hp"><span class="bar"><i data-b="cwfoehp"></i></span><small class="mono" data-b="cwfoehptxt"></small></div></div></div>
-    <div class="cw-chips">${chips.join('')}</div>
-    ${drops.length ? `<div class="cw-drops"><span class="k">Drops</span><div>${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown" data-tip="text:${unknown} not found yet">?<b>${unknown}</b></span>` : ''}</div></div>` : ''}${tracking}</section>`;
+  /* the foe card is a small tag under the creature's own health bar on the stage (owner, 6 Dec 2026: "the foe card
+     doesn't look great ... It should be nice and simple. Also could sit nearer the creature itself"): the name, level
+     and health are already on that bar, so the tag says only how it fights and what it drops, in two rows */
+  const tracking = act.track ? `<button type="button" class="btn cw-explore" data-do="huntexplore" data-a="${act.area || ''}">Explore instead</button>` : '';
+  const chip = (icon, val, tip) => `<span class="cw-chip" data-tip="text:${esc(tip)}">${icon ? ico(icon) : ''}<b>${val}</b></span>`;
+  const types = [];
+  if (mine && D.DTYPES[mine]) { const st = w.weak.includes(mine) ? 'good' : w.resist.includes(mine) ? 'bad' : ''; types.push(`<span class="cw-chip cw-you ${st}" data-tip="text:${esc(st === 'good' ? 'It is weak to your hits: more damage and accuracy.' : st === 'bad' ? 'It resists your hits: less damage.' : 'Neither weak nor resistant to your hits.')} ${esc(DQ.dtypeSources(mine))}"><span class="cw-chip-k">You deal</span><span class="cw-dt mine" style="--c:${D.DTYPES[mine].col}">${esc(D.DTYPES[mine].name)}</span></span>`); }
+  if (w.weak.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Weak to</span>${w.weak.map(dt).join('')}</span>`);
+  if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
+  const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];
+  const dropRow = drops.length ? `<span class="cw-drops" aria-label="Drops">${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown" data-tip="text:${unknown} drop${unknown > 1 ? 's' : ''} not found yet">?<b>${unknown}</b></span>` : ''}</span>` : '';
+  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div></section>`;
 };
 /* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
 const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];
@@ -137,14 +138,19 @@ const shape = () => {
   const body = next && next.querySelector('.cw-next-body'), label = next && next.querySelector('.kit-head .k');
   if (act) {
     if (where) where.remove();
-    if (label) label.textContent = 'Your foe';
+    /* on desktop the foe card hangs under the creature's health bar on the stage; on phones it stays in the row below */
     const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = shown + ':' + !!act.track;
-    if (!old || old.dataset.sig !== sig || !body.contains(old)) { if (old) old.remove(); if (html && body) { body.insertAdjacentHTML('afterbegin', html); const n = body.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
+    const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (innerWidth > 860 && x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
+    if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
     if (route && route.m.id !== act.id && route.m.town === S().town) {
       if (!previousRoute) body?.insertAdjacentHTML('afterbegin', routedFightHtml(route));
     } else previousRoute?.remove();
+    /* line the tag up with the health bar's plate (the bar sits 14 px inside it) */
+    { const tag = home && home !== body && home.querySelector(':scope>.cw-foe'), bar = tag && home.querySelector(':scope>.hpb');
+      if (tag && bar && bar.offsetWidth) { tag.style.left = (bar.offsetLeft - 14) + 'px'; tag.style.width = (bar.offsetWidth + 28) + 'px'; tag.style.right = 'auto'; } }
     arena && arena.querySelector('.cw-window')?.remove();
+    if (label) label.textContent = body && body.querySelector('.cw-foe') ? 'Your foe' : body && body.querySelector('.cw-route-fight') ? 'Next fight' : 'Next boss';
   } else {
     x.querySelector('.cw-foe')?.remove();
     body?.querySelector('.cw-route-fight')?.remove();
