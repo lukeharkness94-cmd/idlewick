@@ -71,6 +71,13 @@ batch writes **only its own file**, already created and loaded so no batch edits
 | 5 | `js/pixel_polish_5.js` | Monsters and spirits (bat, bogsnapper, wraith, shade, kelp lantern, snowcoil, cairn mimic, rimewing, murkbell, reedstalker, silt marionette, ashveil, cinderloom, furnace mite, thunderloom, echohusk, pale orbit, threadsaint, nullbloom, sea hag, reef serpent, ice wight, giant leech, fen ghoul, ember wraith, harpy, void stalker, horror, storm elemental) and their tower floors, including the floors of the hand-drawn tattercap, rootbound and dire wolf | 29 + 17 floors |
 | 6 | `js/pixel_polish_6.js` | The 29 other mythical beasts of Beastmastery, the drake and the wyvern (and their floors), and the companions of fable (acorn, nugget, whiskers, quill, pudding, tusky, bill, wyrmling, the four bond beasts) | 43 + 2 floors |
 
+**Third pass: front-view modelling** (pass 3a, batches 0, 1 and 3). Every front view in `js/pixel_polish_0.js`,
+`_1.js` and `_3.js` is lit as a solid under the top-left light with `A.POLISH_3D` (defined in `pixel_polish_0.js`):
+`form` shades an ellipsoid volume (lit top-left, a cool core shadow, a reflected rim on the shadow side, a small
+specular spot on wet or hard forms), `cast` drops a shadow under a front part onto the part behind it (head on chest,
+belly on legs, hood on face), `socket` sinks the eyes and `bounce` lifts the shadow edge facing the ground. Faces stay
+without grain. The golems' blocks were already lit and are unchanged.
+
 **Avoiding conflicts.** Two batches never edit the same file:
 
 - Drawings go in the batch's own `js/pixel_polish_<n>.js`, which loads after every older creature file and replaces
@@ -144,7 +151,7 @@ group's front and side at 96 and 128 px.
 | `aurochs` | Wild ox | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
 | `moose` | Moose | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 | `brown_bear` | Brown bear | big game | pixel_polish_0.js `brown_bear` front (A.POLISH.own) | pixel_polish_0.js `brown_bear` side (A.POLISH.own) | polished (exemplar) | 0 |
-| `bison` | Bison | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `bison` | Bison | big game | pixel_polish_1.js `bisonFront` (A.POLISH.own; third pass: its own front with a broad dark muzzle, nostrils and a chin shadow under the beard; the side's rump a darker, lower mass behind the hump) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
 | `water_buffalo` | Water buffalo | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
 | `argali` | Argali | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
 | `walrus` | Walrus | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) | pixel_polish_1.js `sealSide` (A.POLISH.own) | polished | 1 |
@@ -195,7 +202,7 @@ group's front and side at 96 and 128 px.
 | `pirate_bosun` | Pirate bosun | people / humanoids | pixel_polish_3.js `PEOPLE.pirate_bosun` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.pirate_bosun` side (people model) (A.POLISH.own) | polished | 3 |
 | `sea_hag` | Sea hag | monsters | pixel_polish_5.js `hagF` (A.POLISH.own) | pixel_polish_5.js `hagS` (A.POLISH.own) | polished | 5 |
 | `reef_serpent` | Reef serpent | monsters | pixel_polish_5.js `reefF` (A.POLISH.own) | pixel_polish_5.js `reefS` (A.POLISH.own) | polished | 5 |
-| `kobold` | Kobold miner | people / humanoids | pixel_polish_3.js `PEOPLE.kobold` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.kobold` side (people model) (A.POLISH.own) | polished | 3 |
+| `kobold` | Kobold miner | people / humanoids | pixel_polish_3.js `PEOPLE.kobold` front (people model) (A.POLISH.own; third pass: the candle shortened so its flame clears the top of the box) | pixel_polish_3.js `PEOPLE.kobold` side (people model) (A.POLISH.own) | polished | 3 |
 | `ice_wight` | Ice wight | monsters | pixel_polish_5.js `wightF` (A.POLISH.own) | pixel_polish_5.js `wightS` (A.POLISH.own) | polished | 5 |
 | `giant_leech` | Giant leech | monsters | pixel_polish_5.js `leechF` (A.POLISH.own) | pixel_polish_5.js `leechS` (A.POLISH.own) | polished | 5 |
 | `bog_hag` | Bog hag | people / humanoids | pixel_polish_3.js `PEOPLE.bog_hag` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.bog_hag` side (people model) (A.POLISH.own) | polished | 3 |
@@ -220,7 +227,7 @@ group's front and side at 96 and 128 px.
 | `yeti` | Yeti | people / giants | pixel_polish_3.js `yetiFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `yetiSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 | `magma_golem` | Magma golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 | `storm_elemental` | Storm elemental | monsters | pixel_polish_5.js `stormF` (A.POLISH.own); 64 x 64 the same drawing (big) | pixel_polish_5.js `stormS` (A.POLISH.own); 64 x 64 the same drawing (big) | polished | 5 |
-| `cloud_giant` | Cloud giant | people / giants | pixel_polish_3.js `giantFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `giantSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
+| `cloud_giant` | Cloud giant | people / giants | pixel_polish_3.js `giantFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: hair with a lit crown, cool grey-blue shadow, a parting and strands, shared by `tw_skyreach_3`) | pixel_polish_3.js `giantSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 
 ### Hand-drawn creatures (batch 1, Willowbrook and Mossbarrow)
 

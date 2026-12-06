@@ -6,7 +6,46 @@
    js/pixel_polish.js and the other creature view files, before js/pixel_runtime.js. Original pixel art drawn in code. */
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, K = A && A.POLISH; if (!K) return;
-const { own, mats, fe, eye, stroke, soft, scallops, fur, bars, knife, wing, hoodHead, tube, relight, contact, slab, grain } = K;
+const { own, mats, fe, eye, stroke, soft, scallops, fur, bars, knife, wing, hoodHead, tube, relight, contact, slab, grain, paint } = K;
+
+/* ---------- solid form for a figure facing us (owner, 6 Dec 2026, third pass: "front on some animals need to look a
+   little more 3d too using clever lighting"): one light, top left and a little toward the viewer; each volume (head,
+   muzzle, chest, shoulder, leg) lit on its own with plane changes, not a gradient: a lit top plane, the base, a core
+   shadow on the right and lower side and a one-pixel band of reflected light at the shadow-side rim so the form turns
+   away; occlusion where parts meet; the nearest point carries a small specular. Exposed as A.POLISH_3D for the
+   batch files drawn after these exemplars (js/pixel_polish_1.js, js/pixel_polish_3.js). No randomness. ---------- */
+const LV = (() => { const v = [-.52, -.64, .56], n = Math.hypot(...v); return v.map(x => x / n); })();
+const ck = (s, fx, fy) => { const k = s.K || 1; return (Math.round((fx + .5) * k - .5) + Math.round((fy + .5) * k - .5)) % 2; };
+/* light the pixels of material m (or of each in an array) that fall inside the ellipsoid about (cx, cy) with radii
+   (rx, ry) as one solid volume. o.reach: how far past the ellipse it still lights (1.06); o.clip(px, py): only where
+   true; o.hi / o.mid: the lit-plane and terminator thresholds; o.spec: the specular spot (false for none, or its radius);
+   o.rim false: no reflected light; o.max / o.min clamp the step; o.lift: one step added inside the volume (a near part) */
+const form = (s, m, cx, cy, rx, ry, o = {}) => { for (const mm of [].concat(m)) A.bossGrain(s, mm, (x, y, l, fx, fy) => { if (l === 0) return null;
+  const px = fx + .5, py = fy + .5; if (o.clip && !o.clip(px, py)) return null;
+  let nx = (px - cx) / rx, ny = (py - cy) / ry; const d = Math.hypot(nx, ny); if (d > (o.reach || 1.06)) return null; if (d > .97) { nx *= .97 / d; ny *= .97 / d; }
+  const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), v = nx * LV[0] + ny * LV[1] + nz * LV[2], c = ck(s, fx, fy) ? .045 : -.045;
+  const sr = o.spec === false ? 0 : (o.spec || .03);
+  let st = v > (o.hi != null ? o.hi : .64) + c ? 3 : v > (o.mid != null ? o.mid : .16) + c ? 2 : 1;
+  if (sr && (nx + .36) ** 2 + (ny + .44) ** 2 < sr) st = 4;
+  if (st === 1 && o.rim !== false && d > (o.rimAt || .8) && nx * .6 + ny * .55 > .3) st = 2;
+  if (o.lift) st = Math.min(4, st + o.lift);
+  if (o.max) st = Math.min(st, o.max); if (o.min) st = Math.max(st, o.min); return st; }); };
+/* reflected light at the silhouette: a pixel of the material in shadow whose neighbour a design pixel to the right or
+   below is empty steps up one (before the outline, so the outline still closes the shape) */
+const bounce = (s, m, o = {}) => { const W = s.W, H = s.H, w = Math.max(1, Math.floor((s.K || 1) * .75)), ms = [].concat(m), hit = [];
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (!ms.includes(s.m[i]) || s.l[i] !== 1) continue;
+    const r = X + w < W ? s.m[i + w] : null, b = Y + w < H ? s.m[i + w * W] : null; if (r == null || (o.down !== false && b == null)) hit.push(i); }
+  for (const i of hit) s.l[i] = 2; };
+/* a cast shadow: pixels of the back material(s) lying within dy design px below (and dx to the right of) a pixel of the
+   front material(s) sink to step lv (1, the darkest light step): under a chin, a jaw, horns, a brow, where legs meet */
+const cast = (s, front, back, dy = 1.4, dx = .5, lv = 1, box) => { const W = s.W, H = s.H, K = s.K || 1, F = [].concat(front), B = [].concat(back), n = Math.max(1, Math.round(dy * K)), hit = [];
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (!B.includes(s.m[i]) || !(s.l[i] > lv)) continue;
+    if (box) { const px = (X + .5) / K, py = (Y + .5) / K; if (px < box[0] || px > box[2] || py < box[1] || py > box[3]) continue; }
+    for (let j = 1; j <= n; j++) { const Xs = Math.round(X - dx * j / dy), Ys = Y - j; if (Ys < 0 || Xs < 0 || Xs >= W) break; const v = s.m[Ys * W + Xs]; if (F.includes(v) && s.l[Ys * W + Xs] > 0) { hit.push(i); break; } } }
+  for (const i of hit) s.l[i] = lv; };
+/* an eye socket: the head's material in shadow round where the eye will sit (the brow overhangs it) */
+const socket = (s, m, x, y, rx = 1.6, ry = 1.5, lv = 1) => paint(s, m, m, lv, (px, py) => ((px - x) / rx) ** 2 + ((py - y + .3) / ry) ** 2 < 1 && !(py > y + ry * .55), [x - rx - 1, y - ry - 1, x + rx + 1, y + ry + 1]);
+A.POLISH_3D = { form, bounce, cast, socket };
 
 /* =============================== BROWN BEAR =============================== */
 /* big game: a heavy brown bear on all fours, the shoulder hump standing above a broad dish-faced head, small round ears,
@@ -16,12 +55,24 @@ const NOSE = '#1a1214', CLAW = '#e8dcc0', LINE = '#2a1a14', BROW = '#3a2416';
 const bearFront = s => { const m = bearMats(s);
   tube(s, [[14, 44], [13, 58]], 4.4, 4, m.legB); tube(s, [[50, 44], [51, 58]], 4.4, 4, m.legB); s.ell(13, 58.6, 5, 2, m.legB); s.ell(51, 58.6, 5, 2, m.legB);
   s.ell(32, 40, 21, 13, m.fur); s.ell(32, 24, 15, 10, m.fur); s.ell(20, 32, 9, 10, m.fur); s.ell(44, 32, 9, 10, m.fur); soft(s, m.fur, 27, 26, 25, 22, { max: 3 });
+  /* solid form: the belly under the chest, each shoulder its own ball, the hump lit on its top plane */
+  form(s, m.fur, 32, 41, 22, 14, { spec: false, max: 3, hi: .5, mid: .06, clip: (px, py) => py > 36 }); form(s, m.fur, 20, 32, 10.5, 11.5, { spec: false, max: 3, reach: 1, hi: .56 }); form(s, m.fur, 44, 32, 10.5, 11.5, { spec: false, max: 3, reach: 1, hi: .56 });
+  form(s, m.fur, 31, 23.6, 15.6, 9.4, { spec: false, max: 3, reach: 1, hi: .5 });
   tube(s, [[22, 38], [21, 50], [21.5, 57]], 5.6, 4.6, m.leg); tube(s, [[42, 38], [43, 50], [42.5, 57]], 5.6, 4.6, m.leg); relight(s, m.leg, 28, 40, 22, 20, { max: 3 }); contact(s, m.leg, m.fur, 1);
   s.ell(21, 57.8, 6, 2.6, m.leg); s.ell(43, 57.8, 6, 2.6, m.leg);
+  form(s, m.leg, 21.4, 48, 6.4, 13, { spec: false, max: 3, clip: px => px < 32, hi: .5 }); form(s, m.leg, 42.6, 48, 6.4, 13, { spec: false, max: 3, clip: px => px > 32, lift: 0, mid: .26 });
+  grain(s, m.legB, (x, y, l) => (l === 0 ? null : Math.max(1, Math.min(l, 3) - 1))); cast(s, m.fur, m.leg, 1.6, .3); cast(s, m.fur, m.legB, 2.2, .3);
   s.ell(21, 22, 3.6, 3.4, m.head); s.ell(43, 22, 3.6, 3.4, m.head); s.ell(21, 22.5, 1.8, 1.8, m.ear, { flat: 1 }); s.ell(43, 22.5, 1.8, 1.8, m.ear, { flat: 1 });
   s.ell(32, 31, 12, 10, m.head); s.ell(25, 35, 5, 5, m.head); s.ell(39, 35, 5, 5, m.head); soft(s, m.head, 29, 28, 14, 12); contact(s, m.head, m.fur, 1);
   s.ell(32, 37.5, 6, 4.4, m.muz); s.ell(32, 33, 3, 3, m.muz, { flat: 3 }); contact(s, m.head, m.fur, 0);
+  /* the head: the broad skull lit on its brow, the cheeks turning away, the dish of the face and the muzzle standing
+     forward as the nearest volume with the brightest light; sockets under the brow, the chin's shadow on the chest */
+  form(s, m.head, 31.4, 30, 13, 11, { spec: false }); form(s, m.head, 25, 35.4, 5.4, 5, { spec: false, reach: 1, max: 3 }); form(s, m.head, 39, 35.4, 5.4, 5, { spec: false, reach: 1, max: 2 });
+  form(s, m.muz, 31.6, 36.4, 6.4, 5.4, { spec: .05 }); paint(s, m.muz, m.muz, 3, (px, py) => py < 34.6 && Math.abs(px - 31.6) < 2.2, [28, 30, 36, 35]);
+  socket(s, m.head, 26.5, 30, 1.9, 1.7); socket(s, m.head, 37.5, 30, 1.9, 1.7);
+  cast(s, [m.head, m.muz], m.fur, 2.4, .5);
   fur(s, m.fur, 1, [10, 26, 56, 54], .9, 3); fur(s, m.fur, 4, [17, 13, 47, 24], .7, 7); fur(s, m.leg, 1, [14, 40, 50, 56], .6, 5); fur(s, m.head, 1, [20, 34, 44, 42], .5, 9, x => x < 25 || x > 39);
+  bounce(s, [m.fur, m.head, m.leg]);
   s.outline();
   for (const cx of [17.5, 20, 22.5, 25]) stroke(s, cx, 58.5, cx - .3, 60.3, CLAW, .45);
   for (const cx of [39, 41.5, 44, 46.5]) stroke(s, cx, 58.5, cx + .3, 60.3, CLAW, .45);
@@ -62,13 +113,19 @@ const pheFront = s => { const m = pheMats(s);
   s.ell(32, 40, 12.5, 12.5, m.copper); soft(s, m.copper, 30, 38, 13, 14);
   s.ell(22.5, 42, 4.2, 8.6, m.wing); s.ell(41.5, 42, 4.2, 8.6, m.wing); relight(s, m.wing, 28, 34, 18, 16, { max: 3 });
   fringe(s, m, [16, 33, 48, 52]); contact(s, m.copper, m.wing, 0);
+  /* solid form: the breast a ball standing toward us, each folded wing turning away at its outer edge */
+  form(s, m.copper, 31, 39.4, 12.6, 12.8, { spec: .028 }); form(s, m.wing, 22.5, 41, 4.6, 9, { spec: false, max: 3, hi: .5 }); form(s, m.wing, 41.5, 41, 4.6, 9, { spec: false, max: 2 });
   scallop(s, m, 22, 32, 42, 52);
   tube(s, [[32, 30], [32, 22]], 4.6, 3.6, m.head); s.ell(32, 28.6, 6.4, 2, m.ring, { flat: 3 });
   s.ell(32, 16.5, 5.8, 6, m.head); relight(s, m.head, 30, 14, 8, 12);
+  form(s, m.head, 31.4, 16.4, 6.2, 6.4, { spec: false, max: 3, clip: (px, py) => py < 22 }); form(s, m.head, 32, 25, 4.8, 6, { spec: false, max: 3, clip: (px, py) => py >= 22 });
+  form(s, m.ring, 31.4, 28.6, 6.6, 2.6, { spec: false, min: 2, hi: .4 }); cast(s, m.ring, m.copper, 1.6, .3); cast(s, m.head, m.ring, .8, .2, 2);
   s.poly([[27.5, 12], [27.2, 9.4], [29.6, 11]], m.head); s.poly([[36.5, 12], [36.8, 9.4], [34.4, 11]], m.head);
   s.ell(32, 11, 3, 1.6, m.crown, { flat: 3 });
   s.ell(28.4, 16.6, 1.9, 2.2, m.wattle); s.poly([[26.8, 17], [30, 17], [29.6, 21], [28.6, 21]], m.wattle); s.ell(35.6, 16.6, 1.9, 2.2, m.wattle); s.poly([[34, 17], [37.2, 17], [35.4, 21], [34.4, 21]], m.wattle);
   s.poly([[30.4, 18.6], [33.6, 18.6], [32.5, 22.6], [31.5, 22.6]], m.beak); s.edges(m.beak);
+  form(s, m.beak, 31.8, 20, 2, 3, { spec: .09 }); form(s, m.wattle, 28.4, 17.6, 2.4, 3.6, { spec: .08 }); form(s, m.wattle, 35.6, 17.6, 2.4, 3.6, { spec: false, max: 2 });
+  bounce(s, [m.copper, m.head, m.wing]);
   s.outline();
   eye(s, 28.6, 16, { rx: .7, ry: .9, iris: '#e8c040' }); eye(s, 35.4, 16, { rx: .7, ry: .9, iris: '#e8c040' });
   fe(s, 32, 19, 1.2, .45, '#fff4d0'); };
@@ -106,7 +163,14 @@ const banFront = s => { const m = banMats(s);
   tube(s, [[21, 29], [18, 37], [18, 43]], 3, 2.6, m.tunic); s.ell(18, 44.5, 2.4, 2.2, m.skin);
   tube(s, [[43, 29], [46, 37], [46, 42]], 3, 2.6, m.tunic); s.ell(46, 43.5, 2.4, 2.2, m.skin); knife(s, m, 46, 44.5, .25, 1, 10);
   relight(s, m.tunic, 28, 28, 18, 18, { max: 3 });
+  /* solid form: the tunic a barrel lit on its left, each arm and leg a cylinder with its own shadow side, the hood a
+     dome with its brim shading the face, the cloak behind falling into shadow */
+  form(s, m.tunic, 30.6, 37, 12, 13, { spec: false, max: 3, clip: (px) => px > 20 && px < 44 }); form(s, m.tunic, 18.4, 36, 3.2, 8, { spec: false, max: 3, clip: px => px < 21 }); form(s, m.tunic, 45.6, 35.6, 3.2, 8, { spec: false, max: 2, clip: px => px > 43 });
+  form(s, m.trou, 27.4, 50, 3.2, 6, { spec: false, max: 3 }); form(s, m.trou, 36.4, 50, 3.2, 6, { spec: false, max: 2 }); form(s, m.hoodD, 32, 37, 16, 13, { spec: false, max: 2, hi: .9 });
+  cast(s, [m.tunic, m.belt], m.trou, 1.4, .3);
   hoodHead(s, m, 32, 17, 9.6, { peak: .2 });
+  form(s, m.hood, 31, 16, 11.6, 11.8, { spec: false }); form(s, m.skin, 31.4, 17.4, 8, 7.6, { spec: .04 }); cast(s, m.hood, m.skin, 1.6, .3); cast(s, [m.hood, m.mask], m.tunic, 1.6, .4);
+  bounce(s, [m.hood, m.tunic, m.trou]);
   s.outline();
   eye(s, 28.2, 16.2, { rx: .85, ry: 1.25, light: LID }); eye(s, 35.8, 16.2, { rx: .85, ry: 1.25, light: LID });
   stroke(s, 26.2, 13.6, 29.8, 14.4, SCOWL, .5); stroke(s, 37.8, 13.6, 34.2, 14.4, SCOWL, .5);
@@ -147,6 +211,13 @@ const griFront = s => { const m = griMats(s);
   s.poly([[24, 16], [20, 5], [28, 12]], m.tufE); s.poly([[40, 16], [44, 5], [36, 12]], m.tufE);
   s.ell(32, 21, 9, 9, m.head); s.ell(32, 28, 6, 3.5, m.head); soft(s, m.head, 30, 20, 11, 12); contact(s, m.head, m.feath, 1);
   s.poly([[28.5, 22], [35.5, 22], [35, 26], [33.5, 30.5], [32, 32], [31, 29], [29, 26]], m.beak); s.edges(m.beak);
+  /* solid form: the white head a ball with the beak its nearest point, the chest a second ball under its shadow, the
+     lion's body behind, each foreleg a cylinder */
+  form(s, m.head, 31.2, 21.4, 9.6, 9.6, { spec: false, hi: .58 }); form(s, m.beak, 31.6, 26.4, 3.8, 5.6, { spec: .07 });
+  form(s, m.feath, 31, 38.6, 11, 12.4, { spec: false, hi: .66 }); cast(s, [m.head, m.beak], m.feath, 2.4, .4);
+  form(s, m.lion, 31, 43, 16.6, 10.6, { spec: false, max: 3, hi: .5 }); cast(s, m.feath, m.lion, 1.6, .4);
+  form(s, m.tal, 25, 54, 2.2, 6, { spec: false, max: 3 }); form(s, m.tal, 39, 54, 2.2, 6, { spec: false, max: 2 });
+  bounce(s, [m.head, m.feath, m.lion]);
   s.outline();
   for (const [x, d] of [[25, -1], [39, 1]]) { stroke(s, x, 58.5, x - 3, 60.5, TALON, .55); stroke(s, x, 58.5, x + 3, 60.5, TALON, .55); stroke(s, x, 58.5, x + d * .6, 61, TALON, .55); }
   for (const x of [15, 17, 19, 45, 47, 49]) fe(s, x, 60, .5, .5, CLAWL);

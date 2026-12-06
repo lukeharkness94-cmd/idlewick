@@ -133,10 +133,11 @@ const koboldSide = (s, m, cx, cy, r) => {
 const candleHat = (s, m, x0, cy, r) => { const y0 = cy - r * .32, top = y0 - r * .74;
   dome(s, x0, y0, r * 1.02, r * .74, m.metal); s.poly([[x0 - r * 1.12, y0 - .6], [x0 + r * 1.12, y0 - .6], [x0 + r * 1.08, y0 + 1.6], [x0 - r * 1.08, y0 + 1.6]], m.metalD);
   helmShade(s, m.metal, x0, y0 - r * .3, r, { inside: (px, py) => py < y0 - .6 }); paint(s, m.metal, m.metal, 1, (px, py) => Math.hypot(px - x0 - 4, py - y0 + 3.4) < 1.3, [x0 + 2, y0 - 5, x0 + 6, y0 - 1]);
-  s.ell(x0, top + .6, 3, 1.2, m.x1); s.rect(x0 - 1.5, top - 3, 3, 3.6, m.x1); s.ell(x0 + 1.6, top - .8, .9, 1.3, m.x1); s.ell(x0 - 1.6, top + .2, .8, 1, m.x1);
-  relight(s, m.x1, x0 - 1.6, top - 3, 3, 5, { max: 4 });
-  s.poly([[x0, top - 7.6], [x0 + 1.7, top - 4.6], [x0 + 1, top - 3.4], [x0 - 1, top - 3.4], [x0 - 1.7, top - 4.6]], m.glowM, { flat: 3 }); };
-const candleMarks = (s, x0, cy, r) => { const top = cy - r * .32 - r * .74; fe(s, x0, top - 4.8, .8, 1.2, '#fff6c8'); stroke(s, x0, top - 3.8, x0, top - 3, '#2a1a14', .3); };
+  /* a short stub (owner, 6 Dec 2026, third pass: the flame wants clear space under the top of the picture) */
+  s.ell(x0, top + .6, 3, 1.2, m.x1); s.rect(x0 - 1.5, top - 1.4, 3, 2, m.x1); s.ell(x0 + 1.6, top - .4, .9, 1.1, m.x1); s.ell(x0 - 1.6, top + .2, .8, 1, m.x1);
+  relight(s, m.x1, x0 - 1.6, top - 1.4, 3, 4, { max: 4 });
+  s.poly([[x0, top - 4.8], [x0 + 1.4, top - 2.8], [x0 + .9, top - 1.9], [x0 - .9, top - 1.9], [x0 - 1.4, top - 2.8]], m.glowM, { flat: 3 }); };
+const candleMarks = (s, x0, cy, r) => { const top = cy - r * .32 - r * .74; fe(s, x0, top - 3, .6, .85, '#fff6c8'); stroke(s, x0, top - 2.3, x0, top - 1.5, '#2a1a14', .3); };
 
 /* ---- heads, front ---- */
 /* a head is lit as its own volume: its skin, helm and skull are materials of their own, so the head's light never
@@ -431,11 +432,34 @@ const faceSide = (s, o, B) => { const cx = 30, cy = B.hy, h = o.head || 'human',
 
 /* ---------- a person: the two views from one spec ---------- */
 /* the materials of the head and hands (faces, skin, hair, helms, hoods, hats): the tower floors' grain stays off them */
+/* solid form for a figure facing us (owner, 6 Dec 2026, third pass: "a little more 3d too using clever lighting"):
+   the body after it is drawn: the torso a barrel turning away on its right, each arm and leg a cylinder (the right-hand
+   ones a step darker), boots and hands small balls, the belt's and the arms' shadows on what lies below; the head
+   afterwards: the face a ball lit from the top left with a small specular on the cheek, the hair, hood or hat's shadow
+   over the brow and the chin's on the chest; reflected light along the shadow-side rim (A.POLISH_3D, js/pixel_polish_0.js) */
+const solidBody = (s, m, o, B) => { const F = A.POLISH_3D; if (!F) return; const cx = 32, W = B.W, sh = B.sh, hip = B.hip, lt = B.legTop, lx = B.legX, lw = B.legW, t = o.torso || 'tunic';
+  const cloth = [m.coat, m.rag, m.shirt].filter(x => x != null);
+  if (t !== 'armour' && t !== 'ribs') F.form(s, cloth, cx - 1.6, (sh + hip) / 2 + (t === 'robe' ? 4 : 0), W + (t === 'robe' ? 4 : 1.4), (hip - sh) / 2 + (t === 'robe' ? 8 : 4), { spec: false, max: 3, hi: .56, clip: (px, py) => py > sh - 1 && py < (t === 'robe' ? 60 : hip + 4) && Math.abs(px - cx) < W + (t === 'robe' ? 6 : 1.4) });
+  const leg = o.legs === 'greave' ? null : m.trou;
+  if (leg != null && o.legs !== 'robe' && o.legs !== 'bones') { F.form(s, leg, cx - lx - .4, (lt + 55) / 2, lw / 2 + 1, (55 - lt) / 2 + 3, { spec: false, max: 3, clip: px => px < cx });
+    F.form(s, leg, cx + lx - .4, (lt + 55) / 2, lw / 2 + 1, (55 - lt) / 2 + 3, { spec: false, max: 2, clip: px => px >= cx }); F.cast(s, [m.coat, m.belt, m.rag], leg, 1.4, .3); }
+  if (o.legs !== 'greave') for (const d of [-1, 1]) F.form(s, m.boot, cx + d * lx - .6, 56, 4.6, 3.4, { spec: d < 0 ? .05 : false, max: d < 0 ? 4 : 3, clip: px => d * (px - cx) > 0 });
+  if (o.sleeve !== 'metal' && t !== 'ribs') { const sl = o.sleeve === 'shirt' ? m.shirt : o.sleeve === 'rag' ? m.rag : o.sleeve === 'skin' ? m.skin : m.coat;
+    for (const d of [-1, 1]) F.form(s, sl, cx + d * (W + 1.6) - .6, sh + 8, 3.6, 10, { spec: false, max: d < 0 ? 3 : 2, clip: px => d * (px - cx) > W - 1.4 }); }
+  for (const d of [-1, 1]) F.form(s, m.skin, cx + d * (W + 3) - .4, B.belt + 3, 2.8, 2.8, { spec: d < 0 ? .08 : false, max: d < 0 ? 4 : 3, reach: 1.1, clip: px => d * (px - cx) > W - 1 }); };
+const solidHead = (s, m, o, B) => { const F = A.POLISH_3D; if (!F) return; const cx = 32, cy = B.hy, r = B.hr, h = o.head || 'human', under = [m.coat, m.rag, m.shirt, m.metal, m.x1, m.tabard, m.bone];
+  if (h === 'human' || h === 'hood') { F.form(s, m.face, cx - 1, cy + 1.2, r * .98, r * .92, { spec: .035, hi: .6 }); F.cast(s, [m.hair, m.hat, m.hood, m.helm, m.hatD], m.face, 1.3, .3); }
+  if (h === 'kobold') F.form(s, m.face, cx - 1, cy + 1, r, r * 1.05, { spec: .03, max: 3 });
+  if (!o.bald && h === 'human') F.form(s, m.hair, cx - 1.2, cy - 2, r * 1.06, r, { spec: false, max: 3 });
+  if (h === 'hood') F.form(s, m.hood, cx - 1.2, cy - 1, r * 1.3, r * 1.4, { spec: false, max: 3, hi: .58 });
+  if (o.beard) F.form(s, m.beard, cx - 1, cy + 8, 9, 8, { spec: false, max: 3 });
+  F.cast(s, [m.face, m.beard, m.hood, m.helm, m.skull, m.hair], under, 2, .4, 1, [0, cy + r * .6, 64, cy + r * 1.8]);
+  F.bounce(s, [m.face, m.coat, m.trou, m.rag, m.shirt, m.hood, m.beard, m.boot]); };
 const headMats = m => [m.face, m.skin, m.skinD, m.hair, m.beard, m.helm, m.skull, m.hood, m.hat, m.hatD, m.hatT, m.mask, m.glowM];
 const person = (o, extra = {}) => { const B = BUILD[o.build || 'man'];
   const front = p => s => { const m = pmats(s, Object.assign({}, o.c, p)); s.noGrain = headMats(m); if (extra.backF) extra.backF(s, m, B);
-    const hand = bodyFront(s, m, o, B); if (o.torso === 'armour') plateFront(s, m, o, B); headFront(s, m, o, B); beard(s, m, o, B, false); hat(s, m, o, B, false); if (extra.front) extra.front(s, m, B);
-    s.outline(); faceFront(s, o, B); heldMarks(s, o, hand[0], hand[1], false); if (extra.markF) extra.markF(s, m, B); };
+    const hand = bodyFront(s, m, o, B); solidBody(s, m, o, B); if (o.torso === 'armour') plateFront(s, m, o, B); headFront(s, m, o, B); beard(s, m, o, B, false); hat(s, m, o, B, false); if (extra.front) extra.front(s, m, B);
+    solidHead(s, m, o, B); s.outline(); faceFront(s, o, B); heldMarks(s, o, hand[0], hand[1], false); if (extra.markF) extra.markF(s, m, B); };
   const side = p => s => { const m = pmats(s, Object.assign({}, o.c, p)); s.noGrain = headMats(m); if (extra.backS) extra.backS(s, m, B);
     const hand = bodySide(s, m, o, B); if (o.torso === 'armour') plateSide(s, m, o, B); headSide(s, m, o, B); beard(s, m, o, B, true); hat(s, m, o, B, true); if (extra.side) extra.side(s, m, B);
     s.outline(); faceSide(s, o, B); heldMarks(s, o, hand[0], hand[1], true); if (extra.markS) extra.markS(s, m, B); };
@@ -526,12 +550,14 @@ const wreckM = (s, p) => { const c = Object.assign({}, WRECK, p); return mats(s,
 const planks = (s, m, box, gap = 3.2) => paint(s, [m.plank, m.plankD], m.plankD, 1, (x, y) => ((y - box[1]) % gap + gap) % gap < .55, box);
 const wreckFront = p => s => { const m = wreckM(s, p);
   tube(s, [[25, 44], [24.6, 57]], 3.2, 2.8, m.plankD); tube(s, [[39, 44], [39.4, 57]], 3.2, 2.8, m.plank); s.ell(24.4, 58, 4, 1.8, m.plankD); s.ell(39.6, 58, 4, 1.8, m.plankD);
-  slab(s, [[19, 25], [45, 25], [43, 46], [21, 46]], m.plank); planks(s, m, [19, 25, 45, 46]); s.rect(19.6, 30, 25, 2, m.iron); s.rect(20.6, 40, 23, 2, m.iron);
+  slab(s, [[19, 25], [45, 25], [43, 46], [21, 46]], m.plank); A.POLISH_3D.form(s, m.plank, 30.6, 35, 14, 13, { spec: false, max: 3, hi: .58 }); planks(s, m, [19, 25, 45, 46]); s.rect(19.6, 30, 25, 2, m.iron); s.rect(20.6, 40, 23, 2, m.iron);
   tube(s, [[18, 27], [14, 35], [14, 42]], 3, 2.8, m.plankD); tube(s, [[46, 27], [50, 35], [50, 41]], 3.2, 3, m.plank); s.rect(48, 34, 4.4, 1.6, m.rope);
   s.ell(50, 44.4, 3.6, 3.6, m.ball); s.ell(14, 44, 2.6, 2.4, m.plankD);
-  s.ell(32, 15, 9.6, 10, m.plank); planks(s, m, [22, 5, 42, 25], 2.8); s.rect(22.6, 9, 18.8, 1.6, m.iron); s.rect(22.6, 20, 18.8, 1.6, m.iron); soft(s, m.plank, 28, 10, 12, 12, { max: 3 });
+  s.ell(32, 15, 9.6, 10, m.plank); A.POLISH_3D.form(s, m.plank, 30.6, 14, 10, 10.4, { spec: .03, max: 4, clip: (px, py) => py < 25 }); planks(s, m, [22, 5, 42, 25], 2.8); s.rect(22.6, 9, 18.8, 1.6, m.iron); s.rect(22.6, 20, 18.8, 1.6, m.iron);
+  A.POLISH_3D.form(s, m.iron, 30.6, 14, 10, 10.4, { spec: false, reach: 1.1, clip: (px, py) => py < 23 && Math.abs(py - 15) > 3 });
   s.ell(32, 15, 4, 4, m.iron); s.ell(32, 15, 2.6, 2.6, m.glowM, { flat: 2 });
   for (const [x, y] of [[20, 26], [23, 24.4], [43, 26], [41, 24.6], [44.6, 28]]) s.ell(x, y, 1.8, 1.5, m.barn);
+  A.POLISH_3D.form(s, m.plank, 50, 36, 4, 8, { spec: false, max: 2, clip: px => px > 46 }); A.POLISH_3D.bounce(s, [m.plank, m.plankD]);
   s.outline(); glow(s, 32, 15, '#d8faff', 1, 1); for (const [x, y] of [[20, 26], [43, 26]]) fe(s, x, y - .3, .5, .4, '#3a3a40'); };
 const wreckSide = p => s => { const m = wreckM(s, p);
   tube(s, [[28, 44], [24, 51], [23, 57]], 3, 2.6, m.plankD); s.ell(22.6, 58, 4, 1.8, m.plankD); tube(s, [[33, 44], [37, 51], [39, 57]], 3.2, 2.8, m.plank); s.ell(40, 58, 4.2, 1.8, m.plankD);
@@ -557,8 +583,15 @@ const trollFront = p => s => { const m = trollM(s, p), c = Object.assign({}, TRO
   tube(s, [[53, 56], [55, 40], [57, 24]], 2.2, 4.2, m.club); relight(s, m.club, 53, 30, 8, 18);
   tube(s, [[48, 26], [55, 36], [55, 45]], 5.4, 4.4, m.hide); s.ell(55, 47.6, 4.6, 4.2, m.hide); contact(s, m.hide, m.club, 1);
   s.ell(32, 23, 9.6, 8.6, m.head); s.ell(32, 27.6, 7.4, 4.6, m.head); soft(s, m.head, 29, 20, 11, 10); contact(s, m.head, m.hide, 1);
+  /* solid form: the barrel chest and belly, each long arm a cylinder (the right in shadow), the head sunk between the
+     shoulders with its brow lit, sockets under the brow and its shadow on the chest */
+  { const F = A.POLISH_3D; F.form(s, m.hide, 31, 35, 17, 15, { spec: false, max: 3, clip: (px, py) => px > 16 && px < 48 }); F.form(s, m.belly, 31, 39.4, 10, 8, { spec: .02, max: 4, min: 2 });
+    F.form(s, m.hide, 9.6, 40, 5.6, 14, { spec: false, max: 3, clip: px => px <= 16 }); F.form(s, m.hide, 54, 40, 5.6, 14, { spec: false, max: 2, clip: px => px >= 48 });
+    F.form(s, m.head, 31, 23.4, 10, 9, { spec: .025 }); F.socket(s, m.head, 28, 21.6, 2.2, 1.8); F.socket(s, m.head, 36, 21.6, 2.2, 1.8);
+    F.cast(s, m.head, [m.hide, m.belly], 2.4, .4); F.cast(s, m.cloth, m.hideD, 1.4, .3); F.cast(s, m.cloth, m.hide, 1.4, .3, 1, [16, 40, 48, 64]); }
   s.ell(19, 23, 6, 4, m.moss); s.ell(45, 23, 6, 4, m.moss); s.ell(24, 20.4, 3.4, 2.4, m.moss); fur(s, m.moss, 1, [12, 18, 52, 28], 1, 3);
   if (c.ice) for (const [x, h] of [[19, 7], [24, 6], [40, 6], [45, 7]]) s.poly([[x - 1.6, 21], [x, 21 - h], [x + 1.6, 21]], m.ice);
+  A.POLISH_3D.cast(s, m.moss, m.hide, 1.4, .3); A.POLISH_3D.bounce(s, [m.hide, m.head, m.belly, m.cloth]);
   s.outline();
   fe(s, 28, 21.4, 1.5, 1.1, c.eye); fe(s, 36, 21.4, 1.5, 1.1, c.eye); fe(s, 28.2, 21.6, .6, .7, '#1e1418'); fe(s, 36.2, 21.6, .6, .7, '#1e1418');
   stroke(s, 25, 19, 30, 20, '#2a3020', .6); stroke(s, 39, 19, 34, 20, '#2a3020', .6); fe(s, 32, 24.4, 1.6, 1, '#3a4030');
@@ -591,6 +624,12 @@ const yetiFront = p => s => { const m = yetiM(s, p), c = Object.assign({}, YETI,
   s.ell(32, 21, 10.6, 9.6, m.head); soft(s, m.head, 29, 17, 12, 11); fur(s, m.head, 1, [20, 11, 44, 31], 1, 8);
   fur(s, m.fur, 1, [5, 12, 60, 56], 1.1, 5); fur(s, m.furD, 1, [14, 42, 50, 59], .8, 9);
   s.ell(32, 24, 6.6, 6, m.face); soft(s, m.face, 30, 22, 8, 8);
+  /* solid form: the shaggy body a ball, the arms cylinders, the head's fur cap lit on its top plane, the leathery face
+     its own forward volume with sockets and its shadow on the chest */
+  { const F = A.POLISH_3D; F.form(s, m.fur, 31, 35, 16.6, 15, { spec: false, max: 3, clip: (px, py) => px > 15 && px < 49 && py > 26 });
+    F.form(s, m.fur, 9.6, 40, 5.6, 14, { spec: false, max: 3, clip: px => px <= 15 }); F.form(s, m.fur, 54.4, 40, 5.6, 14, { spec: false, max: 2, clip: px => px >= 49 });
+    F.form(s, m.head, 31, 20, 11, 10, { spec: false, max: 3 }); F.form(s, m.face, 31.4, 23.6, 6.8, 6.4, { spec: .05 }); F.socket(s, m.face, 29.2, 21.6, 1.6, 1.4); F.socket(s, m.face, 34.8, 21.6, 1.6, 1.4);
+    F.cast(s, [m.head, m.face], m.fur, 2.4, .4); fur(s, m.fur, 1, [5, 12, 60, 56], 1.1, 5); fur(s, m.head, 1, [20, 11, 44, 31], 1, 8); F.bounce(s, [m.fur, m.head, m.furD]); }
   for (const [x, h] of [[17, 8], [21, 6], [43, 6], [47, 8], [12, 5], [52, 5]]) s.poly([[x - 1.8, 27], [x, 27 - h], [x + 1.8, 27]], m.ice); s.edges(m.ice);
   s.outline();
   peye(s, 29.2, 21.6, { rx: .9, ry: 1 }); peye(s, 34.8, 21.6, { rx: .9, ry: 1 }); stroke(s, 27, 19.4, 31, 20.6, '#2a3a5a', .55); stroke(s, 37, 19.4, 33, 20.6, '#2a3a5a', .55);
@@ -613,27 +652,45 @@ const yetiSide = p => s => { const m = yetiM(s, p), c = Object.assign({}, YETI, 
 /* the cloud giant: a tall old giant in sky-blue robes with a white beard to his belt, a gold-capped staff and cloud
    curling round his feet */
 const CGIANT = { skin: '#dce4ec', robe: '#5a6aa8', robe2: '#3a4a7a', beard: '#f4f6f8', gold: '#e0b850', staff: '#8a6a40', cloud: '#f2f6fa', belt: '#e0b850' };
-const giantM = (s, p) => { const c = Object.assign({}, CGIANT, p); return mats(s, { skin: c.skin, face: c.skin, robe: [c.robe, { hi: .3 }], robe2: c.robe2, beard: [c.beard, { lo: .36, cool: '#6a7aa0' }], gold: [c.gold, { hi: .4, gl: .7 }], staff: c.staff, cloud: [c.cloud, { lo: .3, cool: '#8a9ac0' }], belt: c.belt }); };
-const giantFront = p => s => { const m = giantM(s, p); s.noGrain = [m.face, m.skin, m.beard];
+const giantM = (s, p) => { const c = Object.assign({}, CGIANT, p); return mats(s, { skin: c.skin, face: c.skin, robe: [c.robe, { hi: .3 }], robe2: c.robe2, beard: [c.beard, { lo: .36, cool: '#6a7aa0' }],
+  hair: [mix(c.beard, '#7a8aa8', .2), mix(c.beard, '#4a5a88', .42), mix(c.beard, '#8a98b4', .2), mix(c.beard, '#ffffff', .4), '#ffffff'], gold: [c.gold, { hi: .4, gl: .7 }], staff: c.staff, cloud: [c.cloud, { lo: .3, cool: '#8a9ac0' }], belt: c.belt }); };
+/* the cloud giant's crown of hair (owner, 6 Dec 2026, third pass: "hair still very white and flat on top; give the crown
+   volume"): a dome lit from the top left, its lit locks near white and its shadow planes a cool grey-blue, a parting at
+   (px, py) and strands that fan from it down and round the head, each with a dark groove and a lit sheen on the lit side */
+const crown = (s, m, cx, cy, rx, ry, px0, py0) => { const F = A.POLISH_3D; F.form(s, m.hair, cx, cy, rx, ry, { spec: false, max: 3, hi: .56, mid: .3, reach: 1.4 });
+  grain(s, m.hair, (x, y, l, fx, fy) => { if (l === 0) return null; const px = fx + .5, py = fy + .5, a = Math.atan2(px - px0, py - py0 + 1.2), u = a / (Math.PI / 13) + 40, f = u - Math.floor(u);
+    if (Math.abs(px - px0) < .45 && py < py0 + 4.6) return 1;
+    if (f < .2) return Math.max(1, l - 1);
+    if (f > .48 && f < .66 && l >= 2 && px < cx + rx * .3) return Math.min(3, l + 1);
+    return null; }); };
+const giantFront = p => s => { const m = giantM(s, p); s.noGrain = [m.face, m.skin, m.beard, m.hair];
   tube(s, [[53, 59], [53, 6]], 1.1, 1.1, m.staff); s.ell(53, 5, 2.4, 2.4, m.gold); s.ell(53, 10, 1.8, 1, m.gold);
   s.poly([[21, 23], [43, 23], [49, 57], [15, 57]], m.robe); s.edges(m.robe); s.poly([[29, 26], [35, 26], [37, 57], [27, 57]], m.robe2); relight(s, m.robe, 28, 26, 22, 30, { max: 3 });
   s.rect(19, 38, 26, 2.6, m.belt);
   tube(s, [[21, 25], [16, 34], [15, 42]], 3.6, 3.2, m.robe); s.ell(15, 44, 2.8, 2.6, m.skin); tube(s, [[43, 25], [49, 31], [52, 34]], 3.6, 3.2, m.robe); s.ell(53, 35, 2.8, 2.8, m.skin);
-  s.ell(32, 14, 8.6, 8.6, m.beard); s.ell(32, 15, 6.6, 6.4, m.face); soft(s, m.face, 30, 12, 8, 8);
+  { const F = A.POLISH_3D; F.form(s, m.robe, 30.4, 38, 16, 20, { spec: false, max: 3, clip: (px, py) => py > 26 || (px > 22 && px < 42) }); F.form(s, m.robe2, 31, 42, 5, 16, { spec: false, max: 3 });
+    F.form(s, m.robe, 49, 30, 5, 4, { spec: false, max: 2, reach: 1.3, clip: (px, py) => px > 42 && py < 37 }); F.cast(s, m.belt, [m.robe, m.robe2], 1.4, .3); }
+  s.ell(32, 14, 8.6, 8.6, m.hair); s.ell(32, 15, 6.6, 6.4, m.face); soft(s, m.face, 30, 12, 8, 8);
+  { const pts = []; for (let i = 0; i <= 16; i++) { const a = Math.PI + Math.PI * i / 16; pts.push([32 + 8.8 * Math.cos(a), 13.6 + 8.4 * Math.sin(a)]); }
+    s.poly([...pts, [40.8, 15.4], [38.6, 12.6], [35, 10.8], [31, 11.4], [27.6, 10.6], [25, 12.6], [23.2, 15.4]], m.hair); }
+  crown(s, m, 30.6, 12.4, 9.6, 8.6, 30.6, 5.4); A.POLISH_3D.form(s, m.face, 31, 15.6, 6.6, 6.4, { spec: .04, max: 4 }); A.POLISH_3D.cast(s, m.hair, m.face, 1.4, .3);
   s.poly([[24.6, 16], [39.4, 16], [39, 22], [36, 33], [32, 41], [28, 33], [25, 22]], m.beard); relight(s, m.beard, 29, 14, 12, 18, { max: 3 }); s.ell(29.4, 19, 3, 1.4, m.beard); s.ell(34.6, 19, 3, 1.4, m.beard);
+  A.POLISH_3D.form(s, m.beard, 31, 24, 8, 14, { spec: false, max: 3, hi: .5, clip: (px, py) => py > 20 }); A.POLISH_3D.cast(s, m.beard, m.robe, 1.8, .4);
   for (const [x, r] of [[13, 4], [19, 4.6], [26, 4], [33, 4.6], [40, 4], [46, 4.6], [51, 3.6]]) s.ell(x, 57.4, r, 2.8, m.cloud);
+  A.POLISH_3D.bounce(s, [m.robe, m.robe2, m.beard, m.hair]);
   s.outline();
   peye(s, 29.2, 14.4, { rx: .8, ry: 1.1 }); peye(s, 34.8, 14.4, { rx: .8, ry: 1.1 }); stroke(s, 27, 12, 31, 12.6, '#a8b0c0', .6); stroke(s, 37, 12, 33, 12.6, '#a8b0c0', .6); fe(s, 32, 17, .8, .6, '#b8a898'); };
-const giantSide = p => s => { const m = giantM(s, p); s.noGrain = [m.face, m.skin, m.beard];
+const giantSide = p => s => { const m = giantM(s, p); s.noGrain = [m.face, m.skin, m.beard, m.hair];
   tube(s, [[22, 25], [18, 34], [19, 41]], 3.4, 3, m.robe2); s.ell(19, 43, 2.6, 2.4, m.skin);
   s.poly([[22, 23], [38, 23], [44, 57], [14, 57]], m.robe); s.edges(m.robe); s.poly([[34, 26], [39, 26], [43, 57], [36, 57]], m.robe2); relight(s, m.robe, 26, 26, 22, 30, { max: 3 });
   s.rect(20, 38, 20, 2.6, m.belt);
   tube(s, [[48, 59], [48, 6]], 1.1, 1.1, m.staff); s.ell(48, 5, 2.4, 2.4, m.gold); s.ell(48, 10, 1.8, 1, m.gold);
   tube(s, [[30, 25], [38, 31], [46, 33]], 3.6, 3.2, m.robe); s.ell(47.6, 33.4, 2.8, 2.8, m.skin);
   /* the hair: a crown over the brow that falls in long locks behind the neck to the shoulders, lit from the top-left */
-  s.poly([[36.6, 9.6], [33, 6.4], [27, 6.2], [22.6, 9.6], [21, 16], [20.4, 23], [23, 25.4], [27.4, 24.6], [29, 19], [31, 13]], m.beard); s.ell(29.6, 11.4, 7, 5.6, m.beard);
-  relight(s, m.beard, 26, 8, 13, 19, { max: 3 }); paint(s, m.beard, m.beard, 1, (px, py) => Math.abs((px + py * .22 + 40) % 2.6 - 1.3) < .3 && py > 12, [20, 12, 29, 26]);
+  s.poly([[36.6, 9.6], [33, 6.4], [27, 6.2], [22.6, 9.6], [21, 16], [20.4, 23], [23, 25.4], [27.4, 24.6], [29, 19], [31, 13]], m.hair); s.ell(29.6, 11.4, 7, 5.6, m.hair);
+  crown(s, m, 28.4, 11.6, 8.6, 9.6, 33.4, 6.4); paint(s, m.hair, m.hair, 1, (px, py) => Math.abs((px + py * .22 + 40) % 2.6 - 1.3) < .3 && py > 14, [20, 14, 29, 26]);
   s.ell(32.6, 15, 5.4, 6.2, m.face); s.ell(37.6, 16.4, 1.4, 1.6, m.face); soft(s, m.face, 31, 12, 8, 8); s.ell(29.8, 15.2, 1.3, 1.9, m.skin);
+  s.poly([[27.4, 10.4], [31, 7.4], [36, 7.8], [37.6, 10.4], [34.6, 9.8], [31, 11.2], [28.6, 12.4]], m.hair); crown(s, m, 28.4, 11.6, 8.6, 9.6, 33.4, 6.4); A.POLISH_3D.cast(s, m.hair, m.face, 1.2, .3);
   s.poly([[30, 17], [38.6, 17.4], [39.4, 22], [38, 31], [35, 40], [31, 31], [29.6, 22]], m.beard); relight(s, m.beard, 32, 16, 10, 18, { max: 3 });
   for (const [x, r] of [[12, 4], [18, 4.6], [25, 4], [32, 4.6], [39, 4], [45, 4.6]]) s.ell(x, 57.4, r, 2.8, m.cloud);
   s.outline(); peye(s, 34.6, 14.4, { rx: .8, ry: 1.1 }); stroke(s, 32.6, 12, 36.6, 12.6, '#a8b0c0', .6); };
