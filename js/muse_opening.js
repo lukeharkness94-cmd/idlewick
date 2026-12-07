@@ -51,7 +51,9 @@ Q.applyOpeningRoute = () => {
 /* the route the hero chose (kitchen or timber), or null before the choice */
 Q.openingRouteId = () => { const id = S()?.choices?.openingPriority; return routes[id] ? id : null; };
 Q.openingChoiceRequired = () => !S().q.first_steps && !routes[S().choices?.openingPriority];
-UI.DO.openingchoice = () => Q.modal({ title:'Where can you help first?', body:`<p>Wren has timber to replace. Mabel has hungry people to feed. Both jobs help Willowbrook, and both prepare you for the road.</p><div class="muse-choices">${Object.entries(routes).map(([id,r]) => `<button class="btn muse-choice" data-do="openingpick" data-a="${id}">${Q.folkPortrait(r.giver,48)}<b>${r.name}</b><span>${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<small>${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : 'Learn basic Cooking · '}Accept quest</small></button>`).join('')}</div>` });
+/* the first fork (owner, 7 Dec 2026: "could use more width on the page and it be more obvious why it's a choice"): two
+   cards side by side, one line saying it is one or the other, and each card's own Accept quest */
+UI.DO.openingchoice = () => Q.modal({ wide: true, title:'Where can you help first?', body:`<p class="muse-fork-lead">Wren has timber to replace and Mabel has hungry people to feed. <b>Pick one to start.</b> Each leaves you something to keep.</p><div class="muse-choices muse-fork">${Object.entries(routes).map(([id,r]) => `<div class="muse-choice" data-route="${id}">${Q.folkPortrait(r.giver,64)}<b class="mc-name">${r.name}</b><span class="mc-text">${r.text}</span>${Q.forkRewardHtml ? Q.forkRewardHtml(id) : ''}<span class="mc-foot">${Q.skillUnlocked && Q.skillUnlocked('cooking') ? '' : '<small>Teaches basic Cooking</small>'}<button class="btn primary" data-do="openingpick" data-a="${id}" aria-label="Accept quest: ${Q.esc ? Q.esc(r.name) : r.name}">Accept quest</button></span></div>`).join('<span class="muse-or" aria-hidden="true">or</span>')}</div>` });
 const start = Q.startQuest;
 Q.startQuest = id => {
   if (id === 'first_steps' && !S().q[id] && !routes[S().choices?.openingPriority]) {

@@ -101,7 +101,9 @@ UI.render = fresh => {
   const r = UI.returnTo; if (!r) return;
   if (r.page === UI.view) { UI.returnTo = null; return; }
   if (!bar || bar.querySelector('.returnbar')) return;
-  bar.insertAdjacentHTML('afterbegin', `<div class="returnbar" role="navigation" aria-label="Return"><button class="btn sm" data-do="routeback" aria-label="Return to ${esc(r.label)}" data-tip="text:Return to ${esc(r.label)}">${UI.activityIcon(r.page)}<span>${esc(r.label)}</span></button><button class="n-x" data-do="routeclose" aria-label="Dismiss">${ico('close')}</button></div>`);
+  bar.insertAdjacentHTML('afterbegin', `<div class="returnbar" role="navigation" aria-label="Return"><button class="btn sm" data-do="routeback" aria-label="Return to ${esc(r.label)}" data-tip="text:Return to ${esc(r.label)}">${UI.activityIcon(r.page)}<span>${esc(r.label)}</span></button></div>`);
+  /* no dismiss cross (owner, 7 Dec 2026: "a random cross that's not only out of its box but also does nothing"): the bar
+     already goes when you use the menus or arrive back */
 };
 /* moving through the main menus is a fresh start, not a detour */
 const hub0 = UI.DO.hub; if (hub0) UI.DO.hub = (...a) => { UI.returnTo = null; return hub0(...a); };
