@@ -137,19 +137,11 @@ Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, w
   Home's 48 px button minimum no longer reaches `.hearth-spot`. Tests: `tests/polish-remember.cjs`,
   `tests/hearth-overlap.cjs`.
 
-## Polish pass, stage 5: time passing (29 Nov 2026, Claude Code)
-- Big turns of time get a short title that takes no clicks. `js/time_rules.js` (loaded with the other rules: `DQ.TIME`,
-  the timings table `T` in seconds and the pure decisions: `dayKey`/`seasonKey`/`seasonOf`/`seedDays`/`step` (the day
-  count and the season boundary, from `S.seen.days`), `suppressed` (the first-hour flow), `chapterDue`/`arrivalDue`,
-  `gate`, `queueAdd`/`queueReady`/`queueNext` with `PRIORITY`, the words (`dayText`, `seasonText`, `regionText`,
-  `chapterText`, `weatherWord`, `SEASONS`, `ARRIVALS`) and the pictures' `phaseOf`/`sunAt`/`drift`), `js/title_moment.js`
-  (before weight.js: `DQ.titleMoment`, the one title for stage 1's milestones and finds and stage 5's moments: one on
-  screen, one queue, the gate, placement, a click finishes it), `js/time.js` (after weight.js: `DQ.timeMoments` with
-  `check`, `show`, `record`, `stats`, `pictures`; `DQ.arrivalMoment`, which js/adventures.js now calls instead of its old
-  `region` sting; a `DQ.startQuest` wrapper for chapters; the clock is `DQ.timeNow` when a test sets it). Sounds:
-  `timeSounds()` in audio.js (`time_day`, `time_<season>`, `time_region_<town>` from each region's `D.MUSIC` theme,
-  `time_chapter`), filtered in polish.js. Also: the title's small label is no longer CSS-uppercased (AGENTS.md: labels in
-  their own case). Test: `tests/polish-time.cjs`.
+## Polish pass, stage 5: time passing (29 Nov 2026; retired 7 Dec 2026)
+- Removed with the title cards (owner, 7 Dec 2026: "Remove it"). js/time_rules.js, js/title_moment.js, js/time.js and
+  tests/polish-time.cjs are gone, and the save no longer counts days (`S.seen.days` is left alone in old saves and read
+  by nothing). Milestone levels keep their chord (js/weight.js) and their toast; a first arrival keeps its sting,
+  `time_region_<town>` from `timeSounds()` in audio.js, played by js/adventures.js.
 
 ## Polish pass, stage 4: life on still screens (28 Nov 2026, Claude Code)
 - Screens you only look at move gently. `js/life_rules.js` (loaded with the other rules: `DQ.LIFE`, the timings table

@@ -2,34 +2,30 @@
    significance; docs/polish-pass.md). js/weight_rules.js holds the timings table (seconds) and the decisions as pure
    functions; this file only draws and plays what they decide, after the game has already changed.
    - Levels: an ordinary skill or Hero level keeps today's answer (the rail row's glow) and adds a small chime pitched by
-     how many milestones are behind you. A milestone (10, 25, 50, 75, 90, 99) also gets a short title moment at the top
-     of the page ("Woodcutting 50" with the skill's emblem) and a deeper chord; 99 is the grandest. It needs no click,
-     lets every click through, and waits behind a pop-up or a fight on the combat stage. Several level-ups at once are one
+     how many milestones are behind you. A milestone (10, 25, 50, 75, 90, 99) plays a deeper chord instead, 99 the
+     grandest; its toast is the level's note (no title card, owner 7 Dec 2026). Several level-ups at once are one
      moment, for the biggest.
    - Finds (D.RARITY bands of their own chance): common keeps today's flight; uncommon and up glint on the flying item and
-     chime longer; rare and up light the work scene or the fight stage where they were found; the rarest get a title
-     the first time the hero ever finds that item (the save's acquisition history, S.seen.items).
+     chime longer; rare and up light the work scene or the fight stage where they were found.
    - Sales: one answer per gesture (Sell all junk included), coins dropping into the purse and a clunk that deepens with
      the sum, in a few bands; the purse keeps its number roll (js/finish.js).
    - Blows: crits and killing blows stagger the creature further (js/personality.js reads hitOf), land with a heavier
      sound and hold the stage sprites still for a hit-stop under 80 ms; a boss's first defeat keeps its story.
    Nothing here plays in a simulation, a forecast, time away (Welcome Back reports it) or a hidden window. Under Reduce
-   effects and reduced motion nothing moves: a title shows still, sounds still play. A click or a key finishes every
+   effects and reduced motion nothing moves; sounds still play. A click or a key finishes every
    effect at once. It never draws from Math.random (the game's rolls) or touches the save. tests/polish-weight.cjs. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, W = DQ.WEIGHT;
 if (!W) return;
 const T = W.T; DQ.weight = DQ.weight || {};
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const popup = () => !!document.querySelector('.modal, .story-stage, .encounter-moment, #intro:not([hidden])');
-const fight = () => UI.view === 'combat' && !!DQ.act && DQ.act.kind === 'fight';
-const gate = title => W.gate({ sim: !!(DQ.sim && DQ.sim.on), forecasting: !!DQ.forecasting, hidden: document.hidden, calm: calm(), popup: popup(), fight: fight(), title });
+const gate = () => W.gate({ sim: !!(DQ.sim && DQ.sim.on), forecasting: !!DQ.forecasting, hidden: document.hidden, calm: calm() });
 const page = v => DQ.toPage ? DQ.toPage(v) : v;
 const zoom = () => DQ.zoom || 1;
 const shown = el => !!el && el.isConnected && el.getClientRects().length > 0 && (r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth)(el.getBoundingClientRect());
 const ms = s => Math.round(s * 1000);
 
-const stats = { titles: 0, chimes: 0, finds: 0, lights: 0, sales: 0, coins: 0, stops: 0, hits: 0, queued: 0, hurried: 0, sounds: {} };
+const stats = { chimes: 0, finds: 0, lights: 0, sales: 0, coins: 0, stops: 0, hits: 0, hurried: 0, sounds: {} };
 const log = [];
 const note = (type, o) => { log.push({ type, at: performance.now(), ...o }); if (log.length > 40) log.shift(); };
 const play = (name, delay = 0) => { if (!name || !DQ.sfx) return; stats.sounds[name] = (stats.sounds[name] || 0) + 1;
@@ -39,7 +35,7 @@ const play = (name, delay = 0) => { if (!name || !DQ.sfx) return; stats.sounds[n
 const live = new Set();
 const track = anim => { if (!anim) return anim; const e = { finish: () => { try { anim.finish(); } catch (x) { try { anim.cancel(); } catch (y) {} } } }; live.add(e);
   const off = () => live.delete(e); anim.addEventListener('finish', off); anim.addEventListener('cancel', off); return anim; };
-const hurry = () => { if (DQ.titleMoment) DQ.titleMoment.finish(); if (!live.size) return; stats.hurried++; for (const e of [...live]) { try { e.finish(); } catch (x) {} } };
+const hurry = () => { if (!live.size) return; stats.hurried++; for (const e of [...live]) { try { e.finish(); } catch (x) {} } };
 document.addEventListener('pointerdown', hurry, { capture: true, passive: true });
 document.addEventListener('keydown', e => { if (!e.repeat) hurry(); }, { capture: true, passive: true });
 
@@ -68,42 +64,18 @@ const glintVars = () => { const B = D.RARITY || []; const root = document.docume
   root.setProperty('--lw-glint-s', ms(T.find.glint) + 'ms'); };
 try { glintVars(); } catch (e) { /* headless start-up without a canvas: the flight simply has no star */ }
 
-/* ---------- the title moment: drawn by the shared component (js/title_moment.js), which keeps one title on screen and
-   one queue for every kind of title (stage 5's days, seasons, regions and chapters too), behind pop-ups and fights ---------- */
-const titleHtml = m => {
-  if (m.type === 'find') { const it = D.ITEMS[m.id], A = DQ.pixelArt || {}, u = A.itemUrl && A.itemUrl(m.id), lg = (u && A.logicalOf && A.logicalOf(u)) || [16, 16];
-    /* the item's own sprite at 4x its drawn size (whole-number scale, as js/pixel_runtime.js keeps it) */
-    return `<span class="lwm-art">${u ? `<img class="pxa" src="${u}" alt="" width="${lg[0] * 4}" height="${lg[1] * 4}">` : DQ.itemIco(it)}</span><span class="lwm-txt"><small>${DQ.esc(m.label)} find</small><b>${DQ.esc(it.name)}</b></span>`; }
-  const hero = m.who === 'hero', name = hero ? 'Hero level' : (D.SK[m.id] || {}).name || 'Level';
-  const art = hero ? (DQ.heroFigureUrl ? `<img class="pxa" src="${DQ.heroFigureUrl(S().look)}" width="72" height="96" alt="">` : DQ.ico('star')) : DQ.artImage ? DQ.artImage('skill', m.id, 64, 'pxa', '') : DQ.ico(m.id);
-  return `<span class="lwm-art">${art}</span><span class="lwm-txt"><small>${m.rank === W.MARKS.length ? 'Mastered' : 'Milestone'}</small><b>${DQ.esc(name)} ${m.level}</b></span>`;
-};
-const TM = () => DQ.titleMoment;
-const title = m => {
-  if (gate(true) === 'drop' || !TM()) return;
-  const col = m.col || (m.type === 'level' && m.who !== 'hero' && D.SK[m.id] ? D.SK[m.id].col : null);
-  const r = TM().request({ ...m, cls: `${m.type}${m.rank === W.MARKS.length ? ' grand' : ''}${m.band ? ' band-' + m.band : ''}`, col,
-    times: m.times || W.titleTimes(m.rank || 0), html: () => titleHtml(m), sound: m.chord ? () => play(m.chord, T.title.chord) : null,
-    onShow: still => { stats.titles++; note('title', { m: { type: m.type, id: m.id, level: m.level, rank: m.rank, band: m.band }, still }); } });
-  if (r === 'queue') { stats.queued++; note('queued', { m: { type: m.type, id: m.id, level: m.level } }); }
-};
-const flush = () => TM() && TM().flush();
-
 /* ---------- levels ---------- */
 let batch = null;
 const levelUp = (who, id, level) => {
-  if (gate(false) === 'drop') return;
+  if (gate() === 'drop') return;
   if (!batch) { batch = []; queueMicrotask(flushLevels); }
   batch.push({ who, id, level });
 };
 const flushLevels = () => {
   const L = batch; batch = null; const m = W.levelMoment(L); if (!m) return;
   stats.chimes++; note('level', { who: m.who, id: m.id, level: m.level, rank: m.rank, sound: m.sound });
-  /* an ordinary level: the chime; a milestone: the chime now if its title has to wait, else the chord with the title */
-  const g = m.title ? gate(true) : 'show';
-  if (!m.title) return play(m.sound, T.level.chime);
-  if (g === 'queue') play('lvchime' + Math.min(5, Math.max(0, m.band - 1)), T.level.chime);
-  title({ ...m, chord: m.sound });
+  /* an ordinary level: the chime; a milestone: its deeper chord (owner, 7 Dec 2026: no title card; the level is a toast) */
+  play(m.sound, m.title ? T.milestone.at : T.level.chime);
 };
 DQ.on('levelup', (sk, to) => levelUp('skill', sk, to));
 DQ.on('herolevel', (from, to) => levelUp('hero', null, to));
@@ -112,7 +84,7 @@ DQ.on('herolevel', (from, to) => levelUp('hero', null, to));
 const recording = () => !(DQ.sim && DQ.sim.on) && !DQ.forecasting && DQ.act && DQ.act.kind !== 'fight';
 let got = null, huntOut = null, lastFind = null, gemTask = null;
 /* the first time the hero ever finds an item, read from the save's own acquisition history (S.seen.items, which
-   DQ.grant keeps) just before the grant records it; only a first epic find gets the title. Nothing new is saved. */
+   DQ.grant keeps) just before the grant records it. Nothing new is saved. */
 const firstEver = id => { const seen = (S() && S().seen && S().seen.items) || {}; return !seen[id] && DQ.have(id) === 0; };
 let firsts = null;
 const grant0 = DQ.grant;
@@ -146,7 +118,7 @@ const light = (scene, at, col, scale) => {
   anim.onfinish = anim.oncancel = () => el.remove(); track(anim);
 };
 const answerFind = (f, where) => {
-  const g = gate(false); if (g === 'drop') return;
+  const g = gate(); if (g === 'drop') return;
   stats.finds++; note('find', { id: f.id, band: f.tier.band, sound: f.tier.sound, where });
   if (gemTask) gemTask.claimed = true;
   play(f.tier.sound, T.find.chime);
@@ -154,7 +126,6 @@ const answerFind = (f, where) => {
     if (where === 'fight') { const ar = document.querySelector('.encounter-arena'), foe = document.getElementById('av-foe'); if (shown(ar) && shown(foe)) light(ar, foe, f.tier.col, 4); }
     else { const sc = sceneEl(); if (sc) light(sc, sc.querySelector('.scene-target') || sc, f.tier.col, 3); }
   }
-  if (f.tier.title && f.first) title({ type: 'find', id: f.id, band: f.tier.band, label: f.tier.label, col: f.tier.col, rank: 0, chord: null, times: W.titleTimes(0) });
 };
 DQ.on('workcycle', ev => {
   const g = got, out = huntOut; got = null; lastFind = null; if (!g || !g.size || !ev) return;
@@ -182,7 +153,7 @@ document.addEventListener('pointerdown', pressAt, { capture: true, passive: true
 document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') pressAt({ target: document.activeElement }); }, { capture: true, passive: true });
 const sell0 = DQ.sell;
 DQ.sell = (...a) => {
-  const answer = gate(false) !== 'drop';
+  const answer = gate() !== 'drop';
   if (answer) selling++; let r; try { r = sell0(...a); } finally { if (answer) selling--; }
   if (answer && r > 0) { if (!sale) { sale = { coins: 0, n: 0 }; queueMicrotask(flushSale); } sale.coins += r; sale.n++; }
   return r;
@@ -190,7 +161,7 @@ DQ.sell = (...a) => {
 const purse = () => [document.querySelector('#hud .h-coin'), document.querySelector('.hud .h-coin')].find(shown) || null;
 const flushSale = () => {
   const s = sale; sale = null; const b = W.saleBand(s.coins); if (!b) return;
-  const g = gate(false); if (g === 'drop') return;
+  const g = gate(); if (g === 'drop') return;
   stats.sales++; note('sale', { coins: s.coins, band: b.band, sound: b.sound, drop: b.coins });
   play(b.sound, 0); /* the clunk itself waits for the first coin to land (T.sale.clunk, inside the sound) */
   if (g !== 'show') return;
@@ -236,7 +207,7 @@ const hitStop = sec => {
   live.add(entry); setTimeout(entry.finish, ms(sec));
 };
 const answerHit = (w, delay) => {
-  const g = gate(false); if (g === 'drop' || UI.view !== 'combat') return;
+  const g = gate(); if (g === 'drop' || UI.view !== 'combat') return;
   stats.hits++; note('hit', { tier: w.tier, sound: w.sound, stop: w.stop });
   const at = Math.max(0, delay - 180) + ((DQ.battleTiming && DQ.battleTiming.impact) || 390);
   const go = () => { if (document.hidden || UI.view !== 'combat') return; play(w.sound); if (w.stop && g === 'show' && !calm()) hitStop(w.stop); };
@@ -247,13 +218,10 @@ Object.assign(DQ.weight, {
   stats, log, track, hurry, hitOf,
   lastWorkFind: ev => lastFind && lastFind.ev === ev ? lastFind : null,
   dropTier: d => d && d.rar ? W.findTier(d.rar[3], { unique: !!(D.ITEMS[d.id] || {}).unique }) : null,
-  showing: () => TM() ? TM().showing() : null,
-  queued: () => TM() ? TM().queued() : [],
-  flush,
   /* tests and the Art showcase: run a moment directly, through the same gates */
   levelUp: (who, id, level) => levelUp(who, id, level),
   find: (id, chance, where = 'work', first = firstEver(id)) => { const t = W.findTier(chance, { unique: !!(D.ITEMS[id] || {}).unique }); if (t && t.band >= 1) answerFind({ id, chance, tier: t, first }, where); },
-  sale: coins => { if (gate(false) === 'drop') return; if (!sale) { sale = { coins: 0, n: 0 }; queueMicrotask(flushSale); } sale.coins += coins; sale.n++; },
+  sale: coins => { if (gate() === 'drop') return; if (!sale) { sale = { coins: 0, n: 0 }; queueMicrotask(flushSale); } sale.coins += coins; sale.n++; },
   hit: (tier, delay = 180) => { const w = W.hitTier(tier); if (w) answerHit(w, delay); return w; },
   stop: hitStop
 });

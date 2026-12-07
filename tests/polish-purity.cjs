@@ -1,9 +1,9 @@
 /* node tests/polish-purity.cjs: the polish pass is cosmetic (polish stage 8, "proof"; docs/polish-pass.md "Cosmetic stays
    cosmetic"). Needs the preview server.
    One mid-game save (built below: Hero ~40, Mossbarrow with Old Tusk not yet beaten, Woodcutting a few logs short of
-   the 25 milestone, a quest ready, a letter waiting, a day not yet counted, gear, food, coins) plays the same
+   the 25 milestone, a quest ready, a letter waiting, gear, food, coins) plays the same
    deterministic script twice in headless Chromium at 1920 x 1080:
-     ON:  every polish stage live: the automated-browser opt-ins localStorage['idlewick.reveals' | 'time' | 'mood' |
+     ON:  every polish stage live: the automated-browser opt-ins localStorage['idlewick.reveals' | 'mood' |
           'hearth' | 'transitions' | 'intro'] = '1', calm off;
      OFF: none of them, Reduce effects on (html.calm) and prefers-reduced-motion: reduce.
    Both runs use a fixed clock (Playwright's clock, 29 Nov 2026 14:00 UTC, advanced only by runFor) and seeded
@@ -13,9 +13,9 @@
    and yields (Woodcutting across its 25 milestone), a find, sales, equip and unequip, bank moves, a quest hand-in, a
    fight to a kill, the Mossbarrow boss (whose music builds in layers), the hearth with every poke, the Village and its
    bell post, the map, the shop and a purchase, the field guide, a letter and a quest's detail (the reading dip), the
-   first arrival in Saltmere, the day counted on load, a forecast and an hour of time away.
+   first arrival in Saltmere, a forecast and an hour of time away.
    Proves:
-   1  the save is byte-identical at the end (and the stored save too), apart from the fields listed in ALLOWED;
+   1  the save is byte-identical at the end (and the stored save too), apart from the Reduce effects switch (ALLOWED);
    2  every game roll site drew the same number of times and ended in the same state; only presentation files (COSMETIC)
       may draw differently, and they are reported;
    3  no polish file ever calls Math.random (each call's stack is recorded; none may come from a polish file or from the
@@ -23,8 +23,8 @@
    4  DQ.forecast gives the same answer in both runs, and time away (DQ.simulate) ends in the same save;
    5  the Node simulation (scripts/sim-economy.cjs's engine with seeded random) ends in the same state with the polish
       rules files loaded and without them;
-   and, as a check that the comparison means something, that the ON run really played the polish (titles, flights,
-   pokes, a counted day, an arrival, life frames, the boss's music layers) and the OFF run held still. */
+   and, as a check that the comparison means something, that the ON run really played the polish (chimes, flights,
+   pokes, life frames, the boss's music layers) and the OFF run held still. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 /* the page with its scripts as separate files (index.html, the source of Play Idlewick.html), so every stack names the
@@ -32,13 +32,13 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const URL = new globalThis.URL('index.html', process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/').href;
 const SAVE_KEY = 'dashboard-quest-save-v2';
 const T0 = Date.UTC(2026, 10, 29, 14, 0, 0);
-/* save fields the polish stages document as theirs to write: stage 5 keeps the days played (S.seen.days, js/time.js:
-   nothing else records them). settings.reduceFx is the Reduce effects switch this test itself turns on for OFF. */
-const ALLOWED = [['seen', 'days'], ['settings', 'reduceFx']];
+/* save fields allowed to differ: settings.reduceFx is the Reduce effects switch this test itself turns on for OFF. No
+   polish stage writes the save (stage 5's day count went with the title cards, owner 7 Dec 2026). */
+const ALLOWED = [['settings', 'reduceFx']];
 /* every polish file, by stage: their code must never draw from Math.random */
-const POLISH_FILES = ['weight_rules', 'weight', 'title_moment', 'poke_rules', 'pokes', 'travel_rules', 'travel', 'life_rules', 'life', 'time_rules', 'time', 'mood_rules', 'mood', 'remember_rules', 'remember'];
+const POLISH_FILES = ['weight_rules', 'weight', 'poke_rules', 'pokes', 'travel_rules', 'travel', 'life_rules', 'life', 'mood_rules', 'mood', 'remember_rules', 'remember'];
 const POLISH_RE = '^(' + POLISH_FILES.join('|') + ')\\.js$';
-/* and the polish sections of audio.js (stage 1's weighted(), stage 2's pokeSounds(), stage 5's timeSounds()) */
+/* and the polish sections of audio.js (stage 1's weighted(), stage 2's pokeSounds(), the arrival stings' timeSounds()) */
 const AUDIO = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8').split('\n');
 const section = head => { const a = AUDIO.findIndex(l => l.startsWith(head)); const b = AUDIO.findIndex((l, i) => i > a && l.startsWith('  return out;')); return [a + 1, b + 1]; };
 const AUDIO_POLISH = ['function weighted()', 'function pokeSounds()', 'function timeSounds()'].map(section);
@@ -49,7 +49,7 @@ const COSMETIC = new Set(['audio.js', 'fx.js', 'feel.js', 'finish.js', 'motion.j
   /* and single presentation lines in files that also hold game code: ui_extra.js's flying reward icons (found by their
      text, so an edit above them does not move the line out from under the list) */
   'ui_extra.js:' + (fs.readFileSync(path.join(__dirname, '../js/ui_extra.js'), 'utf8').split('\n').findIndex(l => l.includes('up = -60 - Math.random()')) + 1)]);
-const OPT_INS = ['reveals', 'time', 'mood', 'hearth', 'transitions', 'intro'];
+const OPT_INS = ['reveals', 'mood', 'hearth', 'transitions', 'intro'];
 
 const diffPaths = (a, b, at = '', out = []) => {
   if (out.length > 12) return out;
@@ -159,8 +159,6 @@ async function buildFixture(b) {
     /* every first-visit guide already read, so the reveals opt-in has no guide left to open (it records them in the save) */
     for (const h of ['overview', 'activity', 'woodcutting', 'fishing', 'mining', 'combat', 'quests', 'people', 'projects', 'shop', 'house', 'map', 'bestiary', 'collection', 'museum', 'character', 'bank', 'tools', 'journal', 'skillsummary', 'mastery', 'achievements']) {
       const L = DQ.lessonForPage && DQ.lessonForPage(h); if (L) DQ.acknowledgeLesson(L.id); }
-    /* the day last played was yesterday, so today is counted on load (polish stage 5) */
-    S.seen.days = { last: '2026-11-28', n: 11, season: 'autumn:2026' };
     S.lastSeen = T0; DQ.fxDirty && DQ.fxDirty();
     return JSON.stringify(S);
   }, { T0 });
@@ -268,8 +266,8 @@ async function play(b, mode, fixture) {
   const out = await p.evaluate(() => {
     const st = (o) => o ? JSON.parse(JSON.stringify(o)) : null;
     return { S: JSON.stringify(DQ.S), stored: (DQ.save(), localStorage.getItem('dashboard-quest-save-v2')), rng: { total: window.__rng.total(), byFile: window.__rng.byFile(), sites: window.__rng.sites(), polish: window.__rng.polish.slice(0, 5), polishN: window.__rng.polish.length },
-      polish: { weight: st(DQ.weight && DQ.weight.stats), titles: st(DQ.titleMoment && DQ.titleMoment.stats), travel: st(DQ.flights && DQ.flights.stats), pokes: st(DQ.pokes && DQ.pokes.stats),
-        time: st(DQ.timeMoments && DQ.timeMoments.stats), life: DQ.life ? { frames: DQ.life.stats.frames, scans: DQ.life.stats.scans } : null, music: DQ.musicLog ? DQ.musicLog().length : 0, calm: document.documentElement.classList.contains('calm') } };
+      polish: { weight: st(DQ.weight && DQ.weight.stats), travel: st(DQ.flights && DQ.flights.stats), pokes: st(DQ.pokes && DQ.pokes.stats),
+        life: DQ.life ? { frames: DQ.life.stats.frames, scans: DQ.life.stats.scans } : null, music: DQ.musicLog ? DQ.musicLog().length : 0, calm: document.documentElement.classList.contains('calm') } };
   });
   await ctx.close();
   return Object.assign(out, { log, forecast, layers: [...layers].sort(), errors });
@@ -316,20 +314,17 @@ const strip = raw => { const o = JSON.parse(raw); for (const [a, b] of ALLOWED) 
     assert.deepEqual(diffPaths(sa, sb), [], 'the save is the same apart from ' + ALLOWED.map(x => x.join('.')).join(', '));
     assert.equal(JSON.stringify(sa), JSON.stringify(sb), 'and byte-identical');
     assert.equal(JSON.stringify(strip(on.stored)), JSON.stringify(strip(off.stored)), 'the stored save too');
-    const days = [JSON.parse(on.S).seen.days, JSON.parse(off.S).seen.days];
-    console.log(`save: ${on.S.length} bytes, identical but for seen.days (on ${JSON.stringify(days[0])}, off ${JSON.stringify(days[1])}) and settings.reduceFx`);
+    console.log(`save: ${on.S.length} bytes, identical but for settings.reduceFx`);
     /* the ON run played the polish; the OFF run held still */
     const P = on.polish, Q = off.polish;
-    assert.ok(P.titles.shown >= 2, 'titles were shown (a milestone, an arrival, a day): ' + JSON.stringify(P.titles));
     assert.ok(P.weight.sales >= 2 && P.weight.chimes >= 1, 'sales and levels were answered: ' + JSON.stringify(P.weight));
     assert.ok(P.travel.flights >= 3, 'things flew: ' + JSON.stringify(P.travel));
     assert.ok(Object.keys(P.pokes.answered).length >= 2, 'pokes answered: ' + JSON.stringify(P.pokes.answered));
-    assert.ok(P.time.days >= 1 && P.time.regions >= 1, 'a day was counted and an arrival titled: ' + JSON.stringify(P.time));
     assert.ok(P.life.frames > 0, 'life ran: ' + JSON.stringify(P.life));
     assert.ok(on.layers.length >= 2, 'the boss music built in layers: ' + on.layers);
     assert.ok(Q.calm && !P.calm, 'OFF ran calm');
-    assert.equal(Q.travel.flights, 0, 'nothing flew with polish off'); assert.equal(Q.time.days, 0, 'no day counted with the stage off');
-    console.log('polish on: ' + JSON.stringify({ titles: P.titles.shown, chimes: P.weight.chimes, sales: P.weight.sales, finds: P.weight.finds, flights: P.travel.flights, glides: P.travel.glides, pokes: P.pokes.answered, days: P.time.days, regions: P.time.regions, life: P.life.frames, layers: on.layers }));
+    assert.equal(Q.travel.flights, 0, 'nothing flew with polish off');
+    console.log('polish on: ' + JSON.stringify({ chimes: P.weight.chimes, sales: P.weight.sales, finds: P.weight.finds, flights: P.travel.flights, glides: P.travel.glides, pokes: P.pokes.answered, life: P.life.frames, layers: on.layers }));
     console.log('PASS polish purity (browser)');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

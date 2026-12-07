@@ -263,7 +263,7 @@ dated line to the history file.
   never a menu or style change; particles only inside game pictures (work scenes, fight stage, hearth, town scenes,
   item art), never on interface chrome. Proved by stage 8's tests, which a new stage or moment joins:
   `tests/polish-purity.cjs` (a mid-game save plays one script with every stage on and with all off under calm, on a
-  fixed clock with seeded rolls per call site: the same save apart from `S.seen.days`, the same game rolls, no polish
+  fixed clock with seeded rolls per call site: the same save, the same game rolls, no polish
   file calling Math.random, the same forecast and time away, and the Node sim unchanged with the rules files loaded),
   `tests/polish-frame.cjs` (polish's own frame work under 4 ms at p95 on each screen, no per-frame whole-page search),
   `tests/polish-peaks.cjs` (every polish sound, mood and the worst-case stack on the mixer, `DQ.mixPeak`, below -1 dBFS
@@ -271,10 +271,10 @@ dated line to the history file.
   subscriber keeps the clock going). Tests that read stacks load index.html, whose scripts keep their file names.
   **Weighted moments** (stage 1; js/weight_rules.js, js/weight.js,
   `tests/polish-weight.cjs`): weight scales with significance. Each stage keeps one timings table in seconds that the
-  picture and the sound both read (`DQ.WEIGHT.T`), and its decisions (tier, sound, queue or not) are pure functions with
-  Node tests. Ordinary levels chime by tier; milestones (10/25/50/75/90/99, skills and Hero) get a click-through title
-  and a deeper chord, one moment for the biggest of several, queued behind a pop-up or a fight on the stage; finds glint,
-  light the scene and (rarest, first find of that item only, from `S.seen.items`) title by `D.RARITY` band; sales drop more coins with a deeper clunk; crits and killing
+  picture and the sound both read (`DQ.WEIGHT.T`), and its decisions (tier, sound) are pure functions with Node tests.
+  **No title cards** (owner, 7 Dec 2026): nothing draws a title across the page. Ordinary levels chime by tier;
+  milestones (10/25/50/75/90/99, skills and Hero) play a deeper chord with the level's toast, one moment for the
+  biggest of several; finds glint and light the scene by `D.RARITY` band; sales drop more coins with a deeper clunk; crits and killing
   blows stagger further and hit-stop the stage sprites under 80 ms. Hooked after the game changes; a click or key
   finishes any effect; nothing in simulations, forecasts, time away or a hidden window; calm shows end states still;
   own randomness only, never Math.random or the save; new sounds peak below -1 dBFS (`DQ.sfxPeak`).
@@ -328,26 +328,9 @@ dated line to the history file.
   looks the page over after a redraw and every `T.rescan` seconds (never every frame), skips what is off screen
   (IntersectionObserver) and stops while hidden; its own seeded hash, never Math.random or the save; calm and reduced
   motion show one resting frame. A frame of life stays under `T.budget` ms. A new still screen's life is added here.
-  **Time passing** (stage 5; js/time_rules.js `DQ.TIME` holds the timings table `T` in seconds and the pure decisions,
-  js/title_moment.js is the one title component, js/time.js draws the pictures and wires the moments, the `time_*`
-  sounds are in audio.js on the effects bus, the day and seasons in the Room filter, arrivals and chapters in Rewards;
-  `tests/polish-time.cjs`): big turns of time get a short title that takes no clicks. A new day: the first play after
-  dawn (`TIME.DAWN`, the player's clock) each day, "Day N" with the town and its town_life weather over a 32 × 32
-  picture of that hour at 2x (plain day under Always daytime, no weather when it is off). The season turning (the real
-  month, the same months as `DQ.season()`): its title ("Autumn on the old road") replaces that day's and carries the day,
-  over a tree in the season with falling leaves, snow, blossom or butterflies. A first arrival in a town: its name, kind
-  of place, a line in the game's voice (`TIME.ARRIVALS`), its landmark cropped from its own scene at 1x and the opening
-  phrase of its own theme (adventures.js hands its old sting to `DQ.arrivalMoment`). A main-story chapter accepted with
-  no scene of its own on the story screen: its name and giver's portrait (`TIME.chapterDue`; never a second moment for a
-  chapter that has a cutscene). The only thing saved is `S.seen.days` ({ last, n, season }: days played can't be derived);
-  the day is counted from it, once a day, never backwards, and quietly in the first-hour flow (`TIME.suppressed`: the
-  opening, the first quest not handed in, under 30 minutes of play). Every title, stage 1's milestones and finds too,
-  goes through `DQ.titleMoment`: one on screen, one queue (one per kind, the season carries the day, stale ones let go,
-  `TIME.queueNext` orders region, chapter, season, level, day, find), behind pop-ups, the story screen, the opening and
-  a fight on the stage; 1.5-3 s, ease-out, no bounce, a click or key finishes it, still under calm, nothing in a
-  simulation, forecast, time away (a day then waits behind Welcome Back) or a hidden window; own hash, never
-  Math.random. Automated browsers leave it alone unless `localStorage['idlewick.time'] = '1'`. A new kind of turn adds
-  its kind to `TIME.KINDS`, `T.title.hold`, `T.queue` and `PRIORITY`.
+  **Time passing** (stage 5) is retired with the title cards (owner, 7 Dec 2026): no day, season, arrival or chapter
+  title and no day count in the save. A first arrival in a town keeps the opening phrase of its own theme
+  (`time_region_<town>` in audio.js, played by js/adventures.js, Rewards filter).
   **Work shows its progress** (stage 9, owner 29 Nov: "the shrimp slowly cooks, the tree gets chips in it and falls
   after so many logs have chopped into it"; js/work_progress_rules.js `DQ.WORK_PROGRESS` holds the timings table `T` in
   seconds and the pure decisions, js/work_progress.js draws on the live work scene every frame from its own state;
@@ -1044,6 +1027,6 @@ The runner covers everything; these are the ones to read when you touch an area.
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups). Art: `art-pixel`, `creature-polish`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
-`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
+`offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
 `combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `weapon-kinds`. HANDOFF.md has the
 full list.

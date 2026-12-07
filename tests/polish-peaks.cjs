@@ -4,7 +4,7 @@
    default, master 1) through the game's own gain staging; nothing is heard:
    1  each effect (DQ.sfxPeak): stage 1's weighted sounds (lvchime0-5, milestone1-6, find1-3, sale0-3, crit, killblow),
       stage 2's poke_* sounds, stage 3's material sounds (mat_*, the landing of a flight) and the travel sound, stage 5's
-      time_* sounds: peak below -1 dBFS and above -40 dBFS;
+      time_region_* arrival stings: peak below -1 dBFS and above -40 dBFS;
    2  each mood arrangement (DQ.musicPeak, stage 6): every region by day and by night, the title, the season touches
       (winter, spring, summer, autumn), the boss layers 0-3, the victory cadence and an ordinary fight;
    3  the worst-case stack on the whole mixer (DQ.mixPeak): a 99 milestone chord, the biggest sale's clunk, a crit and

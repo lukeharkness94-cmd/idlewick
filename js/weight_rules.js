@@ -10,18 +10,15 @@ const DQ = window.DQ, D = DQ.data || {};
 const T = {
   /* an ordinary level: the rail row's glow (shell.js) and a small chime that starts with it */
   level: { chime: 0 },
-  /* a title moment (a milestone level or the rarest find): rises in, holds, fades; the chord starts as it rises.
-     hold is per milestone rank (10, 25, 50, 75, 90, 99), so a bigger mark stays a little longer: 1.85 s to 2.5 s */
-  title: { in: .25, out: .3, chord: 0, hold: [1.3, 1.4, 1.5, 1.6, 1.75, 1.95], findHold: 1.45 },
+  /* a milestone level (10, 25, 50, 75, 90, 99): its deeper chord, with the level's toast (no title card since 7 Dec
+     2026); how long each mark's chord holds, longer for the bigger marks */
+  milestone: { at: 0, hold: [1.55, 1.65, 1.75, 1.85, 2, 2.2] },
   /* a find: the flight to the backpack (js/ui_feel.js) with its glint, the light in the scene, the chime */
   find: { flight: .76, glint: .76, light: .9, lightPeak: .18, chime: 0 },
   /* a sale: coins lift from where you sold, drop into the purse one after another; the clunk lands with the first */
   sale: { flight: .5, stagger: .06, clunk: .5, take: .25 },
   /* a blow: the hit-stop on the stage sprites (under 80 ms) and how long the creature staggers */
   hit: { stop: { crit: .05, kill: .065, boss: .075 }, stagger: { normal: .36, big: .46, crit: .52, kill: .56, boss: .56 } },
-  /* queued titles (behind a pop-up or a fight on screen) wait at most this long before they are let go: a find seen
-     minutes later means nothing; a milestone level always gets its moment */
-  queue: { find: 60, level: Infinity },
   /* interface motion: ease-out, about a quarter of a second, no bounce */
   ui: .25
 };
@@ -40,19 +37,17 @@ const levelMoment = list => {
   const L = (list || []).filter(e => e && e.level > 0); if (!L.length) return null;
   const top = L.slice().sort((a, b) => score(b) - score(a))[0], t = levelTier(top.level);
   return { type: 'level', who: top.who === 'hero' ? 'hero' : 'skill', id: top.id || null, level: t.level, rank: t.rank, band: t.band,
-    title: t.milestone, sound: t.milestone ? 'milestone' + t.rank : 'lvchime' + Math.min(5, t.band), times: t.milestone ? titleTimes(t.rank) : null };
+    title: t.milestone, sound: t.milestone ? 'milestone' + t.rank : 'lvchime' + Math.min(5, t.band) };
 };
-const titleTimes = rank => { const hold = rank > 0 ? T.title.hold[Math.min(T.title.hold.length, rank) - 1] : T.title.findHold;
-  return { in: T.title.in, hold, out: T.title.out, total: +(T.title.in + hold + T.title.out).toFixed(3) }; };
 
 /* ---------- finds ---------- */
 const bands = () => (D.RARITY && D.RARITY.length ? D.RARITY : [['common', 'Common', '#c9c3b3', .1], ['uncommon', 'Uncommon', '#5cc08a', .02], ['rare', 'Rare', '#5f9bff', .005], ['epic', 'Epic', '#c07aff', 0]]);
 /* a find's weight from its own chance, by the D.RARITY bands (the same bands as the labels): common keeps today's
-   flight; uncommon and up glint and chime longer; rare and up light the scene; the rarest gets a short title */
+   flight; uncommon and up glint and chime longer; rare and up light the scene */
 const findTier = (chance, o = {}) => {
   const B = bands(); let i = o.unique ? B.length - 1 : B.findIndex(r => chance >= r[3]);
   if (i < 0) i = B.length - 1; if (!(chance >= 0) && !o.unique) return null;
-  return { band: i, id: B[i][0], label: B[i][1], col: B[i][2], glint: i >= 1, light: i >= 2, title: i >= B.length - 1, sound: i >= 1 ? 'find' + i : null };
+  return { band: i, id: B[i][0], label: B[i][1], col: B[i][2], glint: i >= 1, light: i >= 2, sound: i >= 1 ? 'find' + i : null };
 };
 /* the base chance of an item found during work, beside the action's own output (null: not a find, the action's own
    yield). Uses the data's base chances, never the boosted ones, as the rarity labels do. */
@@ -86,20 +81,11 @@ const hitTier = ({ dealt = 0, kind = '', foeMax = 0, killing = false, boss = fal
 };
 
 /* ---------- when a moment may show ---------- */
-/* drop: nothing at all (a simulation, a forecast, time away, a hidden window); queue: wait (a pop-up or a fight on the
-   combat stage); still: show the end state without motion (Reduce effects / reduced motion); show: play it */
-const gate = ({ sim = false, forecasting = false, hidden = false, offline = false, calm = false, popup = false, fight = false, title = false } = {}) => {
+/* drop: nothing at all (a simulation, a forecast, time away, a hidden window); still: show the end state without motion
+   (Reduce effects / reduced motion); show: play it. Nothing waits: there is no title to queue (owner, 7 Dec 2026). */
+const gate = ({ sim = false, forecasting = false, hidden = false, offline = false, calm = false } = {}) => {
   if (sim || forecasting || hidden || offline) return 'drop';
-  if (title && (popup || fight)) return 'queue';
   return calm ? 'still' : 'show';
 };
-/* the waiting title: at most one per type; a bigger one replaces a smaller; a find too old is let go */
-const queueAdd = (queue, m, now) => {
-  const q = (queue || []).filter(x => x.type !== m.type || weightOf(x) > weightOf(m)), has = q.some(x => x.type === m.type);
-  if (!has) q.push({ ...m, at: now }); return q;
-};
-const weightOf = m => m.type === 'level' ? (m.rank || 0) * 1000 + (m.level || 0) : (m.band || 0) * 10;
-const queueReady = (queue, now) => (queue || []).filter(x => (now - (x.at || 0)) / 1000 <= (T.queue[x.type] ?? Infinity));
-
-DQ.WEIGHT = { T, MARKS, SALE, levelTier, levelMoment, titleTimes, findTier, workFindChance, biggestFind, saleBand, hitTier, gate, queueAdd, queueReady };
+DQ.WEIGHT = { T, MARKS, SALE, levelTier, levelMoment, findTier, workFindChance, biggestFind, saleBand, hitTier, gate };
 })();

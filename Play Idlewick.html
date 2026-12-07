@@ -21,7 +21,7 @@
    Button tiers: primary (green, the only full ink ring and drop), choice (cream), secondary (outline), navigation
    (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
 @layer journal{
-:root{--panel:#e4d3aa!important;--panel2:#d9c698!important;--line:#bfa877!important;--line2:#a88c5c!important;--ground:#cdb98a!important;--ink:#2e2216!important;--mute:#6a5440!important;--brass:#8a5a12!important;--brass-hi:#a36a14!important;--brass-lo:#c9a468!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#2a1a0e!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--px-well:#f7efd9!important;--parch:#f7efd9!important;--parch-sink:inset 0 0 0 2px #cdb98a!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f8eed6!important;--stone:rgba(42,26,14,.05)!important;--stone-ink:#2a1a0e!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(90,58,30,.13)!important;--pip-off:#bfa877!important;--slot:#cdb98a!important;--slot-lo:#9a7f52!important;--slot-hi:#e6d6ae!important;}
+:root{--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e4d3aa!important;--panel2:#d9c698!important;--line:#bfa877!important;--line2:#a88c5c!important;--ground:#cdb98a!important;--ink:#2e2216!important;--mute:#6a5440!important;--brass:#8a5a12!important;--brass-hi:#a36a14!important;--brass-lo:#c9a468!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#2a1a0e!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--px-well:#f7efd9!important;--parch:#f7efd9!important;--parch-sink:inset 0 0 0 2px #cdb98a!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f8eed6!important;--stone:rgba(42,26,14,.05)!important;--stone-ink:#2a1a0e!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(90,58,30,.13)!important;--pip-off:#bfa877!important;--slot:#cdb98a!important;--slot-lo:#9a7f52!important;--slot-hi:#e6d6ae!important;}
 :root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e4d3aa!important;border:0!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;border-radius:12px!important;}
 :root aside.sidebar,:root #hud{background-color:#6e4c2d!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--ink:#f8eed6!important;--mute:#f0e0bf!important;color:#f8eed6!important;--brass:#f2c35c!important}
 :root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
@@ -34,10 +34,11 @@
 :root .illustrated-card,:root .qrow,:root .spell,:root .mu-t,:root .cw-creature-choice,:root .cw-area-choice,:root .food-tile,:root .ab-tile,:root .ss-weapon,:root .ss-cl,:root .cw-mon-art{background:#f7efd9!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#5a4630!important;--ctl-ink:#2a1a0e!important;--ctl-mute:#5a4630!important;box-shadow:0 0 0 2px #2a1a0e,0 2px 0 2px #2a1a0e!important;border-radius:8px!important;}
 :root .illustrated-card:hover,:root .qrow:hover,:root .spell:hover,:root .mu-t:hover,:root .cw-creature-choice:hover,:root .cw-area-choice:hover,:root .food-tile:hover,:root .ab-tile:hover,:root .ss-weapon:hover,:root .ss-cl:hover,:root .cw-mon-art:hover{background:#fdf7e6!important}
 :root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked,:root .ab-tile.empty{background:rgba(90,58,30,.10)!important;box-shadow:inset 0 0 0 2px rgba(90,58,30,.16)!important;color:#6f5b42!important;--ink:#6f5b42!important;--mute:#6f5b42!important;--ctl-ink:#6f5b42!important;--ctl-mute:#6f5b42!important;}
-:root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked *{color:#6f5b42!important}
-:root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked :is(img,canvas,.ic){filter:brightness(0) opacity(.3)!important}
+:root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked *{color:#6f5b42!important}
+:root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked :is(img,canvas,.ic){filter:brightness(0) opacity(.3)!important}
 :root .illustrated-card.selected,:root .qrow.selected,:root .spell.selected,:root .mu-t.selected,:root .cw-creature-choice.selected,:root .cw-area-choice.selected,:root .food-tile.selected,:root .ab-tile.selected,:root .ss-weapon.selected,:root .ss-cl.selected,:root .cw-mon-art.selected,:root .illustrated-card.on,:root .qrow.on,:root .spell.on,:root .mu-t.on,:root .cw-creature-choice.on,:root .cw-area-choice.on,:root .food-tile.on,:root .ab-tile.on,:root .ss-weapon.on,:root .ss-cl.on,:root .cw-mon-art.on,:root .illustrated-card.active,:root .qrow.active,:root .spell.active,:root .mu-t.active,:root .cw-creature-choice.active,:root .cw-area-choice.active,:root .food-tile.active,:root .ab-tile.active,:root .ss-weapon.active,:root .ss-cl.active,:root .cw-mon-art.active{background:#fdf7e6!important;box-shadow:0 0 0 2px #2a1a0e,0 0 0 5px #e8b44e,0 0 0 7px #2a1a0e,0 3px 0 7px #2a1a0e!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;--mute:#5a4630!important;--ctl-mute:#5a4630!important}
 :root .btn,:root .linkish,:root .chip,:root .pinbtn,:root .tog,:root .filter-toggle,:root .route-chip,:root .rl-i,:root .choice-button{background:rgba(42,26,14,.05)!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;--mute:#2a1a0e!important;box-shadow:inset 0 0 0 1.5px rgba(42,26,14,.5)!important;border-radius:8px!important;}
+:root span.rl-i{box-shadow:none!important;background:var(--info-fill)!important}
 :root .btn:hover,:root .linkish:hover,:root .chip:hover{background:rgba(42,26,14,.11)!important}
 :root .btn.on,:root .chip.on,:root .choice-button.on{background:#e8b44e!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important}
 :root .btn.primary{background:#79ad66!important;color:#13220e!important;--ink:#13220e!important;--ctl-ink:#13220e!important;box-shadow:0 0 0 2px #2a1a0e,0 4px 0 2px #2a1a0e!important;}
@@ -58,17 +59,17 @@
 :root .arena{background-color:#141a26!important;--ink:#f8eed6!important;--mute:#e6d8b8!important;--panel:#6e4c2d!important;--panel2:#7a5634!important;--page:#16202f!important;--ground:#3b2817!important;--px-rim:#2a1a0e!important;--brass:#f2c35c!important;--line:#94704a!important}
 :root .arena .side .nm,:root .arena .side .nm *{color:#f8eed6!important}
 :root .panel h3{font-family:var(--f-body)!important;font-size:var(--fs-tag)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important}
-:root .activity-choices .phead h2,:root .journal-header h2,:root .shophead h2,:root .shop-upgrade-header h2,:root .panel.quest>h2{background:#8f4f1f!important;color:#fbf1d6!important;padding:5px 16px 4px!important;border-radius:6px!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important;font-size:var(--fs-h3)!important;margin:0!important}
+:root #view :is(h1,h2).page-ribbon{display:inline-block!important;width:auto!important;align-self:start!important;justify-self:start!important;background:#8f4f1f!important;font-family:var(--f-px)!important;font-weight:400!important;color:#fbf1d6!important;padding:5px 16px 4px!important;border-radius:6px!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important;font-size:var(--fs-h3)!important;margin:0!important}
 :root #tip{background:#efe2c2!important;color:#2e2216!important;--ink:#2e2216!important;--mute:#6a5440!important;box-shadow:0 0 0 2px #2a1a0e,0 6px 0 2px rgba(18,10,4,.45)!important;border-radius:8px!important;border:0!important}
 :root #tip *{border-color:#c9b48a!important}
 :root .portrait{background:#cdb98a!important}
 
 /* ---- oak frame: the top bar, the skill rail and the sub-tab strip carry cream lettering ---- */
 :root aside.sidebar,:root #hud,:root #pagebar{--brass-hi:#f6d47a!important;--warn:#f6d47a!important;--good:#9ee08a!important;--bad:#ffb2a2!important;--line:#94704a!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb,.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):not(.working){color:#f3e6c9!important;--ink:#f3e6c9!important;--mute:#e0cfa8!important;--ctl-ink:#f3e6c9!important;--ctl-mute:#e0cfa8!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb):not(.on):hover{background:rgba(255,235,190,.10)!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary){background:rgba(255,235,190,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,235,190,.42)!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):hover{background:rgba(255,235,190,.16)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb,.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):not(.working){color:#f3e6c9!important;--ink:#f3e6c9!important;--mute:#e0cfa8!important;--ctl-ink:#f3e6c9!important;--ctl-mute:#e0cfa8!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb):not(.on):hover{background:rgba(255,235,190,.10)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary){background:rgba(255,235,190,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,235,190,.42)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):hover{background:rgba(255,235,190,.16)!important}
 :root aside.sidebar .dk-h{color:#f0e0bf!important}
 :root aside.sidebar .bar,:root #hud .bar{background:rgba(0,0,0,.35)!important}
 :root .panel .bar{background:rgba(42,26,14,.28)!important;box-shadow:none!important}
@@ -88,6 +89,8 @@
 :root .topnav{background:transparent!important;box-shadow:none!important}
 :root .topnav .tnav{height:46px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
 :root .topnav .tnav.on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important}
+:root.lw-1800 .topnav .tnav{padding-inline:var(--sp-2)!important}
+:root.lw-1300 .topnav .tnav{padding-inline:var(--sp-1)!important}
 :root #combatnav{display:flex!important;flex-direction:column!important;gap:2px!important}
 :root #combatnav .cg-tiles{display:flex!important;flex-direction:column!important;gap:2px!important;margin:0!important;padding-left:16px!important}
 :root #combatnav .cg-tile{display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:8px!important;align-items:center!important;height:34px!important;width:auto!important;padding:2px 10px 3px 6px!important;text-align:left!important}
@@ -143,6 +146,38 @@
 :root.lw-1600 .activity-scene{width:420px!important;height:240px!important}
 :root.lw-1600 .yield-tray{margin-top:250px!important}
 :root.lw-1600 .activity-scene canvas.work-layer{left:-150px!important;top:-60px!important}
+/* ---- in-page tab rows (a combat style's Book / Practice / ladder, Athleticism's three courses) are the sub-tab strip
+   too: oak, cream lettering, the current one underlined in brass (they sat over the backdrop in dark ink) ---- */
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs){background-color:#6e4c2d!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:5px 8px!important;gap:var(--sp-1)!important;align-self:start!important;justify-self:start!important;width:auto!important;margin:0!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn{height:38px!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;color:#f3e6c9!important;--ink:#f3e6c9!important;--ctl-ink:#f3e6c9!important;--mute:#e0cfa8!important;padding-inline:var(--sp-4)!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:not(.on):hover{background:rgba(255,235,190,.10)!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn.on{box-shadow:inset 0 -4px 0 var(--nav-on)!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:disabled{opacity:.6!important}
+/* ---- Melee, Ranged and Magic read like every activity page: the list of choices (techniques, shots, spells) on the left
+   as rows, the chosen one and its options to its right; the detail panel stops after its contents ---- */
+:root #view .arts-page,:root #view .magic-spellbook{display:grid!important;grid-template-columns:410px minmax(0,560px)!important;justify-content:start!important;align-items:start!important;gap:var(--sp-3)!important;min-height:0!important}
+:root.lw-1600 #view .arts-page,:root.lw-1600 #view .magic-spellbook{grid-template-columns:330px minmax(0,1fr)!important}
+:root #view .arts-page>.arts-book,:root #view .magic-spellbook>.magic-spell-choices{grid-column:1!important;grid-row:1!important;max-height:100%!important;overflow:auto!important;min-height:0!important}
+:root #view .arts-page>.arts-focus,:root #view .magic-spellbook>.magic-spell-focus{grid-column:2!important;grid-row:1!important;align-self:start!important}
+:root #view .arts-page>:not(.arts-book):not(.arts-focus){grid-column:1/-1!important}
+:root #view .arts-grid,:root #view .magic-spell-choices .spells{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important;grid-template-rows:none!important;align-content:start!important;height:auto!important;gap:var(--sp-2)!important;padding:var(--sp-1)!important}
+:root #view .arts-grid>.art-card,:root #view .magic-spell-choices .spells>.spell{display:grid!important;grid-template-columns:32px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:var(--sp-3)!important;row-gap:var(--sp-1)!important;align-items:center!important;justify-items:start!important;text-align:left!important;height:64px!important;min-height:0!important;max-height:none!important;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-3)!important;width:auto!important;overflow:hidden!important}
+:root #view .arts-grid>.art-card>:first-child,:root #view .magic-spell-choices .spells>.spell>:first-child{grid-column:1!important;grid-row:1/3!important;justify-self:center!important;margin:0!important}
+:root #view .arts-grid>.art-card>b,:root #view .magic-spell-choices .spells>.spell>b{grid-column:2!important;grid-row:1!important;align-self:end!important;margin:0!important;line-height:20px!important;min-height:0!important;height:auto!important;padding:0!important}
+:root #view .arts-grid>.art-card>small,:root #view .magic-spell-choices .spells>.spell>small{grid-column:2!important;grid-row:2!important;align-self:start!important;margin:0!important;line-height:20px!important;min-height:0!important;height:auto!important;padding:0!important}
+:root #view .arts-grid>.art-card>:nth-child(n+4),:root #view .magic-spell-choices .spells>.spell>:nth-child(n+4){grid-column:2!important}
+:root #view .arts-grid>.art-card.locked,:root #view .magic-spell-choices .spells>.spell.locked{height:40px!important;grid-template-rows:auto!important;padding:0 var(--sp-4)!important}
+:root #view .arts-grid>.art-card.locked>:first-child,:root #view .arts-grid>.art-card.locked>b,:root #view .magic-spell-choices .spells>.spell.locked>:first-child,:root #view .magic-spell-choices .spells>.spell.locked>b{display:none!important}
+:root #view .arts-grid>.art-card.locked>small,:root #view .magic-spell-choices .spells>.spell.locked>small{grid-column:1/-1!important;grid-row:1!important;align-self:center!important}
+/* the next perk under a skill's level is a secondary button: outline only, one line */
+:root #view .sh-next-btn{display:inline-flex!important;align-items:baseline!important;gap:var(--sp-2)!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(42,26,14,.5)!important;border-radius:8px!important;padding:var(--sp-1) var(--sp-3)!important;flex-wrap:wrap!important;max-width:100%!important}
+:root #view .sh-next-btn:hover{background:rgba(42,26,14,.08)!important}
+/* the ranch's board under its picture is part of the page: the desk, dark ink (it was an oak board inside the page) */
+:root #view .ranch-board{background:#e4d3aa!important;background-image:none!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#5a4630!important;border:0!important;box-shadow:inset 0 0 0 2px #cdb98a!important}
+:root #view .ranch-board::before{display:none!important}
+:root #view .ranch-board .ranch-empty{color:#2a1a0e!important}
+/* a choice made before the list (Hunting's tiers) is a strip on the desk along the top, like a recipe category strip */
+:root #view>.hunt-tiers{background-color:#e4d3aa!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:var(--sp-2) var(--sp-4)!important;gap:var(--sp-2)!important;margin:0!important}
 /* ---- combat: the three abilities sit in one row so none is cut off ---- */
 :root .combat-abils .ab-slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* ---- feel: choices lift on hover (translate only), a sweep crosses the main button when its action starts ---- */
@@ -166,11 +201,51 @@
 :root .workspace-options{align-self:stretch!important;min-height:0!important;max-height:100%!important}
 :root .activity-choices{max-height:100%!important;min-height:0!important}
 
+/* ---- one spacing scale (owner, 7 Dec 2026: "Set one spacing scale and apply it everywhere"): 4 8 12 16 24 32.
+   Panels pad 16, panels sit 12 apart, groups inside a panel 12, items in a group 8, a label and its value 4. ---- */
+:root #app{gap:var(--sp-3)!important}
+:root #view{gap:var(--sp-3)!important;row-gap:var(--sp-3)!important}
+:root #view>.panel:not(.home-scene):not(.arena):not(.combat-x),:root #view .settings-col>.panel,:root #view .chargrid>.panel,:root #view .mapw>.panel,:root #view .qlayout>.panel,:root #view .activity-workspace>.panel:not(.activity-toolbar){padding:var(--sp-4)!important}
+:root #view .activity-workspace,:root #view .chargrid,:root #view .mapw,:root #view .settings-workspace,:root #view .magic-workshop{gap:var(--sp-3)!important}
+:root #view .activity-toolbar{padding:var(--sp-2) var(--sp-4)!important}
+:root #view .panel>.phead{margin:0 0 var(--sp-3)!important;gap:var(--sp-2)!important}
+:root #view .activity-choices .illustrated-choices{gap:var(--sp-2)!important;padding:var(--sp-1)!important}
+:root .activity-choices .illustrated-card{height:80px!important;max-height:80px!important;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2)!important;column-gap:var(--sp-3)!important;row-gap:var(--sp-1)!important}
+:root .activity-choices .illustrated-card.locked{height:40px!important;max-height:40px!important;padding:0 var(--sp-4)!important}
+:root .activity-choices .illustrated-card>b,:root .activity-choices .illustrated-card>small{line-height:20px!important}
+/* ---- the Workbench's right-hand panel: the scene and what goes under it on the left, the name, actions and the
+   selected task's numbers in a column on the right (js/journal_layout.js gathers the under-scene parts) ---- */
+:root .activity-stage{grid-template-columns:720px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:var(--sp-3) var(--sp-5)!important;padding:var(--sp-4)!important;align-items:start!important}
+:root .activity-stage>.activity-scene{grid-column:1!important;grid-row:1!important}
+:root .activity-stage>.activity-under{grid-column:1!important;grid-row:2!important;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+:root .activity-stage>.activity-caption{display:flex!important;flex-direction:column!important;gap:var(--sp-3)!important;grid-column:2!important;grid-row:1/-1!important;min-width:0!important;min-height:0!important;align-self:stretch!important;overflow:auto!important}
+:root .activity-stage>.activity-caption>.activity-detail{overflow:visible!important;display:flex;flex-direction:column;gap:var(--sp-3)}
+:root .activity-stage .activity-actions{display:flex!important;flex-wrap:wrap!important;gap:var(--sp-2)!important}
+:root .activity-under>.yield-tray{margin:0!important;align-self:flex-start!important;display:flex!important;align-items:center!important;gap:var(--sp-3)!important;padding:var(--sp-2) var(--sp-4)!important;width:auto!important}
+:root .activity-under>.yield-tray small{font-size:var(--fs-tag)!important}
+:root .activity-under>.item-uses,:root .activity-under>.recipe-gear{margin:0!important}
+:root.lw-1800 .activity-stage{grid-template-columns:540px minmax(0,1fr)!important}
+:root.lw-1800 .activity-scene{width:540px!important;height:300px!important}
+:root.lw-1800 .activity-scene canvas.work-layer{left:-90px!important;top:0!important}
+:root.lw-1600 .activity-stage{grid-template-columns:420px minmax(0,1fr)!important;gap:var(--sp-3) var(--sp-4)!important}
+:root.lw-1600 .activity-scene{width:420px!important;height:240px!important}
+:root.lw-1600 .activity-scene canvas.work-layer{left:-150px!important;top:-60px!important}
+
 }
 
+/* ---- the big moment: the thing's own drawing at 2x; Later is a cream choice button, readable on the dark screen ---- */
+:root .unlock-moment .um-art{width:128px!important;height:128px!important}
+:root .unlock-moment .um-later{background:#f7efd9!important;color:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 2px 0 2px #2a1a0e!important}
+/* ---- a waiting world event: a brass medallion over its town's square (js/world_ui.js marks) ---- */
+:root .world-mark{position:absolute!important;z-index:3!important;width:48px!important;height:48px!important;translate:-50% -50%!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#f7efd9!important;box-shadow:0 0 0 2px #2a1a0e,0 0 0 5px var(--c,#e8b44e),0 0 0 7px #2a1a0e,0 0 18px 8px color-mix(in srgb,var(--c,#e8b44e) 55%,transparent)!important;padding:0!important;cursor:var(--cur-hand,pointer)!important}
+:root .world-mark .ic,:root .world-mark img,:root .world-mark svg{width:32px!important;height:32px!important}
+:root:not(.calm) .world-mark{animation:worldmark 2.4s ease-in-out infinite}
+@keyframes worldmark{50%{translate:-50% calc(-50% - 4px)}}
+@media (prefers-reduced-motion:reduce){:root .world-mark{animation:none!important}}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}
+
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -6468,23 +6543,9 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 }
 
 /* ---------- Weighted moments (polish stage 1, 28 Nov 2026; js/weight.js, timings in js/weight_rules.js) ----------
-   A title moment for a milestone level or the rarest find sits at the top of the page in the game's own pixel frame,
-   lets every click through and never covers a pop-up. Finds glint on their flying picture and light the scene they
+   Finds glint on their flying picture and light the scene they
    were found in; sold coins drop into the purse. Motion is transform and opacity only, and none of it moves under
-   Reduce effects or reduced motion (the title then shows still). */
-.lw-moment{position:fixed;z-index:240;translate:-50% 0;pointer-events:none;display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;
-  background:var(--panel) var(--paper-grain);border-radius:var(--r-panel);box-shadow:var(--paper-edge),var(--paper-lift);color:var(--ink);white-space:nowrap}
-.lw-moment .lwm-art{display:grid;place-items:center;min-width:72px;min-height:72px;padding:4px;border-radius:var(--r-info);background:var(--px-well);
-  box-shadow:inset 0 2px 0 #0a0705,inset 0 -2px 0 var(--px-well-hi)}
-.lw-moment .lwm-art img{display:block;image-rendering:pixelated}
-.lw-moment .lwm-txt{display:flex;flex-direction:column;gap:4px}
-.lw-moment small{font:var(--fs-tag) var(--f-ui);letter-spacing:.04em;color:var(--lwm-c,var(--brass))}
-.lw-moment b{font:var(--fs-h2) var(--f-ui);color:var(--brass-hi);line-height:1.1}
-.lw-moment.grand{box-shadow:var(--paper-edge),0 0 0 2px var(--brass-lo),0 0 0 4px var(--px-rim),0 6px 0 4px rgba(0,0,0,.32);overflow:hidden}
-.lw-moment.grand b{font-size:var(--fs-h1)}
-.lw-moment.grand::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(246,212,122,.16) 50%,transparent 65%);
-  translate:-100% 0;animation:lwm-sweep 1.4s cubic-bezier(.16,1,.3,1) .3s both}
-@keyframes lwm-sweep{to{translate:100% 0}}
+   Reduce effects or reduced motion. */
 .gain-fly.glint,.flyloot.glint{overflow:visible}
 .gain-fly.glint::after,.flyloot.glint::after,.gain-fly.glint-3::before,.flyloot.glint-3::before{content:"";position:absolute;width:21px;height:21px;pointer-events:none;
   background:var(--lw-glint-1) center/100% 100% no-repeat;image-rendering:pixelated;right:-9px;top:-9px;opacity:0;animation:lw-glint var(--lw-glint-s,760ms) cubic-bezier(.16,1,.3,1) both}
@@ -6497,23 +6558,9 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 .lw-coin .ic{display:block;width:16px;height:16px}
 .h-coin.lw-take{animation:lw-take .25s cubic-bezier(.16,1,.3,1)}
 @keyframes lw-take{0%{translate:0 0}35%{translate:0 2px}100%{translate:0 0}}
-html.calm :is(.lw-coin,.lw-find-light,.gain-fly.glint::after,.gain-fly.glint::before),html.calm .lw-moment.grand::after{display:none}
+html.calm :is(.lw-coin,.lw-find-light,.gain-fly.glint::after,.gain-fly.glint::before){display:none}
 html.calm .h-coin.lw-take{animation:none}
-@media (prefers-reduced-motion:reduce){:is(.lw-coin,.lw-find-light),.lw-moment.grand::after{display:none}.h-coin.lw-take{animation:none}}
-@media (max-width:860px){.lw-moment{gap:10px;padding:8px 16px 8px 8px}.lw-moment b{font-size:var(--fs-read)}.lw-moment.grand b{font-size:var(--fs-h3)}}
-html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){:is(.lw-moment,.lw-moment *){animation:none!important;transition:none!important}}
-/* ---------- Time passing (polish stage 5, 29 Nov 2026; js/time.js, timings in js/time_rules.js) ----------
-   The same title (js/title_moment.js) for a new day, the season turning, a first arrival and a new chapter: a third
-   line in the game's voice, and a small picture in the art well (a 32 x 32 canvas at 2x, a town's own scene cropped at
-   1x, a giver's portrait at 2x), its colour along the top of the frame. On phones the line may wrap; nothing shrinks. */
-.lw-moment em{font:var(--fs-label) var(--f-body);font-style:normal;color:var(--mute);line-height:1.25;white-space:normal;max-width:340px}
-.lw-moment.time{box-shadow:var(--paper-edge),var(--paper-lift),inset 0 3px 0 var(--lwm-c,var(--brass))}
-.lw-moment .lwm-art{flex:none}
-.lw-moment .lwm-pic{display:block;width:64px;height:64px;image-rendering:pixelated}
-.lw-moment .lwm-scene{display:block;background-repeat:no-repeat;image-rendering:pixelated}
-.lw-moment .lwm-art .folk-face{display:block;width:64px;height:64px;image-rendering:pixelated}
-@media (max-width:860px){.lw-moment.time{white-space:normal;width:max-content;max-width:calc(var(--vw100,100vw) - 24px)}.lw-moment.time b{white-space:nowrap}.lw-moment em{font-size:var(--fs-meta);max-width:none}}
+@media (prefers-reduced-motion:reduce){:is(.lw-coin,.lw-find-light){display:none}.h-coin.lw-take{animation:none}}
 /* ===== Reading (owner, 28 Nov 2026: "volkorn", and "the font that's used for 0 / 5 there is hard to read") =====
    Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Rubik semibold with even-width numbers,
    never smaller than 15px; names inside the narrow ability and food tiles are Rubik so they show whole instead of
@@ -8682,8 +8729,8 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
    Phones and small tablets (≤ 860px) use the responsive layout at 100%.
    CSS zoom does not rescale vh/vw units, so --vh / --vh100 / --vw100 carry the scaled viewport for the stylesheet,
    and DQ.toPage() converts screen coordinates (getBoundingClientRect, mouse events) into page pixels for anything
-   placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1600 / lw-1300 (page
-   width under 1600 / 1300 page pixels: layouts drop to fewer columns), lw-wide (over 2300 page pixels: ultrawide). */
+   placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1800 / lw-1600 / lw-1300 (page
+   width under 1800 / 1600 / 1300 page pixels: layouts drop to fewer columns), lw-wide (over 2300 page pixels: ultrawide). */
 (() => {
   const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85,
     /* the smallest page the desktop layout holds (a 1280 x 720 laptop at Larger; the top bar from a 1000px window at 85%):
@@ -8709,7 +8756,7 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
     root.classList.toggle('mid-h', desk && h >= 1000 && h < 1060);
     /* 17 skills: the left column uses its compact rows on any window under 1180 page pixels tall */
     root.classList.toggle('rail-tight', desk && h < 1180);
-    root.classList.toggle('lw-1600', desk && w < 1600); root.classList.toggle('lw-1300', desk && w < 1300); root.classList.toggle('lw-wide', desk && w > 2300);
+    root.classList.toggle('lw-1800', desk && w < 1800); root.classList.toggle('lw-1600', desk && w < 1600); root.classList.toggle('lw-1300', desk && w < 1300); root.classList.toggle('lw-wide', desk && w > 2300);
   };
   DQ.applyScale = apply;
   apply(); addEventListener('resize', apply);
@@ -18461,18 +18508,15 @@ const DQ = window.DQ, D = DQ.data || {};
 const T = {
   /* an ordinary level: the rail row's glow (shell.js) and a small chime that starts with it */
   level: { chime: 0 },
-  /* a title moment (a milestone level or the rarest find): rises in, holds, fades; the chord starts as it rises.
-     hold is per milestone rank (10, 25, 50, 75, 90, 99), so a bigger mark stays a little longer: 1.85 s to 2.5 s */
-  title: { in: .25, out: .3, chord: 0, hold: [1.3, 1.4, 1.5, 1.6, 1.75, 1.95], findHold: 1.45 },
+  /* a milestone level (10, 25, 50, 75, 90, 99): its deeper chord, with the level's toast (no title card since 7 Dec
+     2026); how long each mark's chord holds, longer for the bigger marks */
+  milestone: { at: 0, hold: [1.55, 1.65, 1.75, 1.85, 2, 2.2] },
   /* a find: the flight to the backpack (js/ui_feel.js) with its glint, the light in the scene, the chime */
   find: { flight: .76, glint: .76, light: .9, lightPeak: .18, chime: 0 },
   /* a sale: coins lift from where you sold, drop into the purse one after another; the clunk lands with the first */
   sale: { flight: .5, stagger: .06, clunk: .5, take: .25 },
   /* a blow: the hit-stop on the stage sprites (under 80 ms) and how long the creature staggers */
   hit: { stop: { crit: .05, kill: .065, boss: .075 }, stagger: { normal: .36, big: .46, crit: .52, kill: .56, boss: .56 } },
-  /* queued titles (behind a pop-up or a fight on screen) wait at most this long before they are let go: a find seen
-     minutes later means nothing; a milestone level always gets its moment */
-  queue: { find: 60, level: Infinity },
   /* interface motion: ease-out, about a quarter of a second, no bounce */
   ui: .25
 };
@@ -18491,19 +18535,17 @@ const levelMoment = list => {
   const L = (list || []).filter(e => e && e.level > 0); if (!L.length) return null;
   const top = L.slice().sort((a, b) => score(b) - score(a))[0], t = levelTier(top.level);
   return { type: 'level', who: top.who === 'hero' ? 'hero' : 'skill', id: top.id || null, level: t.level, rank: t.rank, band: t.band,
-    title: t.milestone, sound: t.milestone ? 'milestone' + t.rank : 'lvchime' + Math.min(5, t.band), times: t.milestone ? titleTimes(t.rank) : null };
+    title: t.milestone, sound: t.milestone ? 'milestone' + t.rank : 'lvchime' + Math.min(5, t.band) };
 };
-const titleTimes = rank => { const hold = rank > 0 ? T.title.hold[Math.min(T.title.hold.length, rank) - 1] : T.title.findHold;
-  return { in: T.title.in, hold, out: T.title.out, total: +(T.title.in + hold + T.title.out).toFixed(3) }; };
 
 /* ---------- finds ---------- */
 const bands = () => (D.RARITY && D.RARITY.length ? D.RARITY : [['common', 'Common', '#c9c3b3', .1], ['uncommon', 'Uncommon', '#5cc08a', .02], ['rare', 'Rare', '#5f9bff', .005], ['epic', 'Epic', '#c07aff', 0]]);
 /* a find's weight from its own chance, by the D.RARITY bands (the same bands as the labels): common keeps today's
-   flight; uncommon and up glint and chime longer; rare and up light the scene; the rarest gets a short title */
+   flight; uncommon and up glint and chime longer; rare and up light the scene */
 const findTier = (chance, o = {}) => {
   const B = bands(); let i = o.unique ? B.length - 1 : B.findIndex(r => chance >= r[3]);
   if (i < 0) i = B.length - 1; if (!(chance >= 0) && !o.unique) return null;
-  return { band: i, id: B[i][0], label: B[i][1], col: B[i][2], glint: i >= 1, light: i >= 2, title: i >= B.length - 1, sound: i >= 1 ? 'find' + i : null };
+  return { band: i, id: B[i][0], label: B[i][1], col: B[i][2], glint: i >= 1, light: i >= 2, sound: i >= 1 ? 'find' + i : null };
 };
 /* the base chance of an item found during work, beside the action's own output (null: not a find, the action's own
    yield). Uses the data's base chances, never the boosted ones, as the rarity labels do. */
@@ -18537,22 +18579,13 @@ const hitTier = ({ dealt = 0, kind = '', foeMax = 0, killing = false, boss = fal
 };
 
 /* ---------- when a moment may show ---------- */
-/* drop: nothing at all (a simulation, a forecast, time away, a hidden window); queue: wait (a pop-up or a fight on the
-   combat stage); still: show the end state without motion (Reduce effects / reduced motion); show: play it */
-const gate = ({ sim = false, forecasting = false, hidden = false, offline = false, calm = false, popup = false, fight = false, title = false } = {}) => {
+/* drop: nothing at all (a simulation, a forecast, time away, a hidden window); still: show the end state without motion
+   (Reduce effects / reduced motion); show: play it. Nothing waits: there is no title to queue (owner, 7 Dec 2026). */
+const gate = ({ sim = false, forecasting = false, hidden = false, offline = false, calm = false } = {}) => {
   if (sim || forecasting || hidden || offline) return 'drop';
-  if (title && (popup || fight)) return 'queue';
   return calm ? 'still' : 'show';
 };
-/* the waiting title: at most one per type; a bigger one replaces a smaller; a find too old is let go */
-const queueAdd = (queue, m, now) => {
-  const q = (queue || []).filter(x => x.type !== m.type || weightOf(x) > weightOf(m)), has = q.some(x => x.type === m.type);
-  if (!has) q.push({ ...m, at: now }); return q;
-};
-const weightOf = m => m.type === 'level' ? (m.rank || 0) * 1000 + (m.level || 0) : (m.band || 0) * 10;
-const queueReady = (queue, now) => (queue || []).filter(x => (now - (x.at || 0)) / 1000 <= (T.queue[x.type] ?? Infinity));
-
-DQ.WEIGHT = { T, MARKS, SALE, levelTier, levelMoment, titleTimes, findTier, workFindChance, biggestFind, saleBand, hitTier, gate, queueAdd, queueReady };
+DQ.WEIGHT = { T, MARKS, SALE, levelTier, levelMoment, findTier, workFindChance, biggestFind, saleBand, hitTier, gate };
 })();
 
 </script>
@@ -19725,163 +19758,6 @@ DQ.LIFE = { T, gate, hash, seedOf, inSlot, slotIndex,
 
 </script>
 <script>
-/* Idlewick: time passing, the rules (polish stage 5, owner 28 Nov 2026: "the big ones (a new season, a new chapter) get a
-   short title moment that takes no clicks"; docs/polish-pass.md). Four moments of time get a title in the shared
-   title-moment style (js/title_moment.js): a new day, the season turning, the first arrival in a region and the start of
-   a main-story chapter that has no scene of its own. This file is only the timings table and the decisions, as pure
-   functions (no DOM, no audio, no randomness, nothing read from or written to the save), so Node can test them
-   (tests/polish-time.cjs). js/time.js draws and plays what they decide; js/audio.js holds the sounds they name.
-   The one thing kept in the save is S.seen.days = { last, n, season }: the day last played (by the player's clock,
-   counted from dawn), how many days have been played and the season last greeted. Nothing in the save says which days
-   were played, so the count cannot be derived; nothing in progression reads it. */
-(() => {
-const DQ = window.DQ;
-
-/* ---------- the timings, in seconds: the picture and the sound both read these ---------- */
-const T = {
-  /* a title rises in, holds and fades; a bigger turn holds a little longer: day 2.2 s, chapter 2.6 s, region 2.7 s and
-     season 2.9 s in all */
-  title: { in: .3, out: .4, hold: { day: 1.5, chapter: 1.9, region: 2, season: 2.2 } },
-  /* when each sound starts after the title begins to rise; each sound lasts about as long as its title */
-  sound: { day: .05, season: 0, region: .1, chapter: 0 },
-  /* the little pictures: how long a leaf, a petal or a flake takes to fall through, one rain streak's fall, a
-     butterfly's wingbeat, a band of mist or a cloud crossing; the still frame shown under Reduce effects */
-  pic: { leaf: 2.6, petal: 3.4, snow: 3.8, rain: .5, wing: .24, flight: 4, mist: 7, cloud: 12, twinkle: 1.6, still: 1.3 },
-  /* how long a waiting title may wait behind a pop-up or a fight on the stage before it is let go (a level milestone
-     always gets its moment and a find goes stale after a minute, as in stage 1) */
-  queue: { day: 900, season: 900, region: 300, chapter: 300, level: Infinity, find: 60 },
-  /* how often the clock is looked at while the game runs, and how recent an input must be for it to count as play */
-  check: 5, playing: 120,
-  /* the first-hour flow: no time title until the first quest is handed in and half an hour has been played */
-  firstRun: 1800,
-  /* interface motion: ease-out, about a quarter of a second, no bounce */
-  ui: .25
-};
-/* the hour (by the player's clock) when a new day begins; before it, it is still last night */
-const DAWN = 6;
-const KINDS = ['day', 'season', 'region', 'chapter'];
-const titleTimes = type => { const hold = T.title.hold[type] || T.title.hold.day;
-  return { in: T.title.in, hold, out: T.title.out, total: +(T.title.in + hold + T.title.out).toFixed(3) }; };
-
-/* ---------- days and seasons, by the player's own clock ---------- */
-const two = n => String(n).padStart(2, '0');
-/* the date of the day being played: the clock moved back to dawn, so 2 a.m. still belongs to yesterday */
-const shifted = (date, dawn = DAWN) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours() - dawn, date.getMinutes());
-const dayKey = (date, dawn = DAWN) => { const d = shifted(date, dawn); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
-/* the same months as DQ.season() (js/hearth.js): winter is December to February */
-const MONTHS = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
-const seasonOf = (date, dawn = DAWN) => MONTHS[shifted(date, dawn).getMonth()];
-/* one key per season as it is lived: the winter that starts in December 2026 runs into 2027 under one key */
-const seasonKey = (date, dawn = DAWN) => { const d = shifted(date, dawn), m = d.getMonth(); return `${MONTHS[m]}:${m < 2 ? d.getFullYear() - 1 : d.getFullYear()}`; };
-/* an older save has no record: its days played are at least the distinct days its journal was written on, and today */
-const seedDays = (times, date, dawn = DAWN) => { const now = date.getTime(), keys = new Set([dayKey(date, dawn)]);
-  for (const t of times || []) if (Number.isFinite(t) && t > 0 && t <= now) keys.add(dayKey(new Date(t), dawn));
-  return keys.size; };
-/* the step: given the record and the clock, the new record and the moment due (null for none). The first day of a
-   record (a new hero, or an older save meeting this for the first time) is counted without a season title; a day later
-   in the same season gives a day title; the first day of a new season gives the season title, which carries the day.
-   The same day, or a clock set back, changes nothing, so no moment is ever given twice. In the first-hour flow the
-   record still moves on, silently. */
-const step = (rec, date, { firstRun = false, seed = 1, dawn = DAWN } = {}) => {
-  const key = dayKey(date, dawn), skey = seasonKey(date, dawn), season = seasonOf(date, dawn);
-  if (!rec || typeof rec.last !== 'string') { const n = Math.max(1, Math.floor(+seed) || 1);
-    return { rec: { last: key, n, season: skey }, moment: firstRun ? null : { type: 'day', day: n, season, first: true } }; }
-  if (key <= rec.last) return { rec, moment: null };
-  const n = Math.max(1, Math.floor(+rec.n) || 1) + 1, next = { last: key, n, season: skey };
-  if (firstRun) return { rec: next, moment: null };
-  return { rec: next, moment: skey !== rec.season ? { type: 'season', day: n, season, key: skey } : { type: 'day', day: n, season } };
-};
-/* the first-hour flow: the opening playing, the first quest not yet handed in, or under half an hour of play */
-const suppressed = ({ opening = false, firstQuestDone = false, playtime = 0 } = {}) => !!opening || !firstQuestDone || (+playtime || 0) < T.firstRun * 1000;
-
-/* ---------- the words ---------- */
-/* the weather as town_life.js has it now, in a word or two; none when the weather is switched off */
-const weatherWord = (wx, town, on = true) => on === false ? '' : ({ rain: 'light rain', snow: 'snow', mist: town === 'saltmere' ? 'sea mist' : 'mist', cloud: 'low cloud', clear: 'clear skies' })[wx] || '';
-const SEASONS = {
-  autumn: ['Autumn on the old road', 'Leaves in the well bucket again.'],
-  winter: ['Winter on the old road', 'Boots by the fire. Kettle on.'],
-  spring: ['Spring on the old road', 'Mud, blossom and lambs, in that order.'],
-  summer: ['Summer on the old road', 'Long evenings. The bees have opinions.']
-};
-/* a first arrival: one line each, in the game's voice */
-const ARRIVALS = {
-  willowbrook: 'Home, more or less. Mind the third stair.',
-  mossbarrow: 'Sheep, a windmill and a chapel with no bell.',
-  saltmere: 'Salt, pitch and dinners eaten in a hurry.',
-  ironpeak: 'Get warm first. Your eyebrows have frozen.',
-  gloomfen: 'Don’t answer if the water says your name.',
-  emberfall: 'Ash on everything, and every roof put back.',
-  skyreach: 'Mind the bridges. Some are missing a middle.',
-  hollow: 'No birds up here. Your footsteps arrive late.'
-};
-const dayText = ({ day, town = '', weather = '' }) => ({ small: 'A new day', big: `Day ${day}`, line: [town, weather].filter(Boolean).join(' · ') });
-const seasonText = ({ season, day, town = '', weather = '' }) => { const s = SEASONS[season] || SEASONS.autumn;
-  return { small: [`Day ${day}`, town, weather].filter(Boolean).join(' · '), big: s[0], line: s[1] }; };
-const regionText = ({ id, name, tag = '' }) => ({ small: tag || 'A new region', big: name, line: ARRIVALS[id] || '' });
-const chapterText = ({ name, giver = '', town = '' }) => ({ small: 'New chapter', big: name, line: [giver, town].filter(Boolean).join(' · ') });
-
-/* ---------- which moments are due ---------- */
-/* a main-story chapter starts when its quest is accepted, unless the story screen already gives it a scene */
-const chapterDue = ({ main = false, hasScene = false, before = '', after = '' } = {}) => !!main && !hasScene && before === 'new' && (after === 'active' || after === 'ready');
-/* a region's first arrival: only when the travel landed there and it had never been visited */
-const arrivalDue = ({ first = false, here = false } = {}) => !!first && !!here;
-
-/* ---------- one title at a time: the gate, the queue and the order ---------- */
-/* drop: nothing at all (a simulation, a forecast, time away, a hidden window); queue: wait (a pop-up, the story screen,
-   the opening or a fight on the combat stage); still: show the end state without motion; show: play it */
-const gate = ({ sim = false, forecasting = false, hidden = false, offline = false, calm = false, popup = false, fight = false, opening = false } = {}) => {
-  if (sim || forecasting || hidden || offline) return 'drop';
-  if (popup || fight || opening) return 'queue';
-  return calm ? 'still' : 'show';
-};
-/* the order when several wait: a region you just reached, then a chapter, the season, a milestone level, the day, a find */
-const PRIORITY = { region: 6, chapter: 5, season: 4, level: 3, day: 2, find: 1 };
-const weightOf = m => (PRIORITY[m.type] || 0) * 1e6 + (m.type === 'level' ? (m.rank || 0) * 1000 + (m.level || 0) : m.type === 'find' ? (m.band || 0) * 10 : 0);
-/* at most one waiting title per kind: a bigger one replaces a smaller, a newer replaces an equal one (the day you are
-   in, the region you are in); the season carries the day, so a waiting day gives way to it */
-const queueAdd = (queue, m, now) => {
-  let q = (queue || []).filter(x => x.type !== m.type || weightOf(x) > weightOf(m));
-  if (m.type === 'season') q = q.filter(x => x.type !== 'day');
-  if (m.type === 'day' && q.some(x => x.type === 'season')) return q;
-  if (!q.some(x => x.type === m.type)) q.push({ ...m, at: now });
-  return q;
-};
-/* a title that waited too long is let go */
-const queueReady = (queue, now) => (queue || []).filter(x => (now - (x.at || 0)) / 1000 <= (T.queue[x.type] ?? Infinity));
-/* the next to show: the highest priority, then the one that has waited longest */
-const queueNext = queue => (queue || []).slice().sort((a, b) => weightOf(b) - weightOf(a) || (a.at || 0) - (b.at || 0))[0] || null;
-
-/* ---------- the little pictures ---------- */
-/* the phase of the day for the picture, from the hour (the same thresholds as DQ.townLight in js/town_life.js); under
-   Always daytime the hour is noon and the picture is plain day */
-const smooth = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
-const phaseOf = h => { const dark = h < 12 ? 1 - smooth(4.8, 7.4, h) : smooth(17.6, 21.2, h), warm = Math.max(1 - Math.abs(h - 18.9) / 1.9, 1 - Math.abs(h - 6.1) / 1.5, 0);
-  return dark > .8 ? 'night' : warm > .2 || dark > .3 ? (h < 12 ? 'dawn' : 'dusk') : 'day'; };
-/* where the sun (or the moon) stands in the 32 x 32 day picture: low on the left at dawn, high by day, low on the right
-   at dusk; the moon high at night */
-const sunAt = h => { const p = phaseOf(h); if (p === 'night') return { body: 'moon', x: 22, y: 6 };
-  const k = Math.max(0, Math.min(1, (h - 5) / 15)); return { body: 'sun', x: Math.round(5 + k * 22), y: Math.round(12 - Math.sin(k * Math.PI) * 8) }; };
-/* a particle's place at t seconds: falling (leaves, petals, snow, rain) or fluttering (butterflies), from its own index
-   and a fixed hash, never from Math.random; the same t always gives the same place */
-const hash = i => { let h = (i + 1) * 2654435761 >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
-const drift = (kind, i, t, w = 32, h = 32) => {
-  const r = hash(i), r2 = hash(i + 97), P = T.pic;
-  if (kind === 'butterfly') { const per = P.flight * (1 + r * .4), a = (t / per + r) * Math.PI * 2;
-    return { x: Math.round(w / 2 + Math.sin(a) * (w * .34) + Math.sin(a * 2.3) * 2), y: Math.round(h * .42 + Math.cos(a * 1.4) * (h * .2)), f: Math.floor(t / P.wing + i) % 2 }; }
-  const per = { leaf: P.leaf, petal: P.petal, snow: P.snow, rain: P.rain }[kind] || P.leaf, sway = kind === 'rain' ? 0 : kind === 'snow' ? 1.5 : 3;
-  const k = ((t / (per * (1 + r2 * .35))) + r) % 1, y = Math.floor(k * (h + 4)) - 2;
-  const x = kind === 'rain' ? Math.round((r * (w + 8) - k * 6 + w) % (w + 8)) - 4 : Math.round(r * w + Math.sin((t / per + r) * Math.PI * 2) * sway);
-  return { x: ((x % w) + w) % w, y, f: Math.floor((t / per) * 4 + i) % 2 };
-};
-/* how many particles each picture carries */
-const PARTICLES = { autumn: ['leaf', 6], winter: ['snow', 12], spring: ['petal', 6], summer: ['butterfly', 2], rain: ['rain', 12], snow: ['snow', 12] };
-
-DQ.TIME = { T, DAWN, KINDS, PRIORITY, SEASONS, ARRIVALS, PARTICLES, titleTimes, dayKey, seasonOf, seasonKey, seedDays, step, suppressed,
-  weatherWord, dayText, seasonText, regionText, chapterText, chapterDue, arrivalDue, gate, weightOf, queueAdd, queueReady, queueNext, phaseOf, sunAt, drift };
-})();
-
-</script>
-<script>
 /* Idlewick: music follows the mood, the rules (polish stage 6, owner 28 Nov 2026: "The music follows the mood (season,
    time of day, tension), composed or arranged to rest between phrases"; docs/polish-pass.md).
    - Night arrangements: at dusk and night by the player's clock (DQ.townHour / DQ.townLight, the same hour the towns
@@ -20377,12 +20253,11 @@ function weighted() {
   const out = {};
   /* an ordinary level: two soft bells a fifth apart; each milestone behind you lifts them a step (C, D, E, F, G, A) */
   [0, 2, 4, 5, 7, 9].forEach((st, band) => { out['lvchime' + band] = () => { const r = 76 + st; bell(mtof(r), 0, .03); bell(mtof(r + 7), .085, .022); }; });
-  /* a milestone: a soft swelling chord that sits under the title, its root lower for each bigger mark, then a bell on
-     top as the title settles. 99 adds a low octave, a ninth and a falling cascade of bells */
+  /* a milestone: a soft swelling chord, its root lower for each bigger mark, then a bell on top. 99 adds a low octave, a ninth and a falling cascade of bells */
   [[60, [0, 4, 7, 12]], [57, [0, 4, 7, 12]], [55, [0, 4, 7, 12, 16]], [53, [0, 4, 7, 11, 14]], [50, [0, 4, 7, 12, 16]], [48, [-12, 0, 7, 12, 14, 16, 19]]].forEach(([root, chord], i) => {
     const rank = i + 1, grand = rank === 6;
     out['milestone' + rank] = () => {
-      const hold = (T.title && T.title.hold ? T.title.hold[i] : 1.5) + (T.title ? T.title.in : .25);
+      const hold = T.milestone && T.milestone.hold ? T.milestone.hold[i] : 1.75;
       chord.forEach((d, j) => tone(mtof(root + d), hold + .6, { type: 'triangle', v: (grand ? .034 : .04) * (d < 0 ? 1.3 : 1), at: j * (grand ? .07 : .05), a: .18, wet: true }));
       tone(mtof(root - 12), hold, { v: grand ? .05 : .035, a: .12 });
       bell(mtof(root + 24), .22, .04); if (rank >= 4) bell(mtof(root + 31), .4, .028);
@@ -20478,62 +20353,24 @@ function pokeSounds() {
     BELL[kind](lp, ctx.currentTime + .02, { strokes: 1, horn: false, kind }); });
   return out;
 }
-/* the sounds of time passing (polish stage 5, js/time.js): a new day, each season turning, a first arrival and a
-   chapter starting. Each starts and lasts by the title's own timings (DQ.TIME.T), so it settles as the title fades.
-   A first arrival plays the region's own theme: the opening phrase of its first motif, in its key, mode and tempo, over
-   the root. On the effects bus; the day and the seasons follow the Room filter, arrivals and chapters the Rewards
-   filter (js/polish.js). Their texture comes from their own generator, never Math.random. Peaks below -1 dBFS at full
-   volume (tests/polish-time.cjs). */
+/* a first arrival in a region (js/adventures.js): the opening phrase of the region's own theme, in its key, mode and
+   tempo, over the root, about two seconds. On the effects bus and the Rewards filter (js/polish.js). Its texture comes
+   from its own generator, never Math.random. Peaks below -1 dBFS at full volume (tests/polish-peaks.cjs). The day,
+   season and chapter sounds went with the title cards (owner, 7 Dec 2026). */
 function timeSounds() {
   let seed = 0x6d2b79f5;
   const tr = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
-  const tj = (f, r = .02) => f * (1 + (tr() * 2 - 1) * r);
-  /* about as loud as stage 1's milestone chords (G lifts every voice alike) */
   const G = 2;
-  const tn = (dur, o) => noise(dur, { ...o, v: (o.v || .15) * G, rand: tr });
-  const tt = (f, dur, o = {}) => tone(f, dur, { ...o, v: (o.v || .2) * G }), tb = (f, at = 0, v = .06) => bell(f, at, v * G), tp = (dur, o = {}) => paper(dur, { ...o, v: (o.v || .05) * G });
+  const tt = (f, dur, o = {}) => tone(f, dur, { ...o, v: (o.v || .2) * G }), tb = (f, at = 0, v = .06) => bell(f, at, v * G);
   const own = fn => () => { const r0 = Math.random; Math.random = tr; try { fn(); } finally { Math.random = r0; } };
-  const TT = () => (DQ.TIME && DQ.TIME.T) || { title: { in: .3, hold: { day: 1.5, season: 2.2, region: 2, chapter: 1.9 } }, sound: { day: .05, season: 0, region: .1, chapter: 0 } };
-  const len = k => { const T = TT(); return T.title.in + (T.title.hold[k] || 1.5); };
-  const at0 = k => TT().sound[k] || 0;
-  /* a small bird: a quick rising whistle and its answer */
-  const chirp = (f, at, v = .022) => { tt(tj(f), .07, { v, at, to: f * 1.35, a: .004 }); tt(tj(f * 1.25), .06, { v: v * .8, at: at + .085, to: f, a: .004 }); };
-  const out = {};
-  /* a new day: an open chord that swells like the light, a bell for the hour, two birds */
-  out.time_day = own(() => { const a = at0('day'), L = len('day');
-    [67, 74, 79].forEach((m, i) => tt(mtof(m), L, { type: 'triangle', v: .028, at: a + i * .07, a: .3, wet: true }));
-    tt(mtof(55), L * .9, { v: .022, at: a, a: .25 }); tb(mtof(86), a + .2, .026);
-    chirp(2600, a + .55); chirp(3100, a + 1.05, .018); });
-  /* the season turning: autumn a low warm chord and a rustle of leaves; winter glassy bells falling over a soft wind;
-     spring a rising tune and birds; summer a bright chord with a shimmer on top */
-  out.time_autumn = own(() => { const a = at0('season'), L = len('season');
-    [50, 57, 62, 65].forEach((m, i) => tt(mtof(m), L, { type: 'triangle', v: .026, at: a + i * .09, a: .35, wet: true }));
-    for (let i = 0; i < 4; i++) tn(.22, { f: 2400 + i * 300, q: .8, v: .03, at: a + .3 + i * .42 });
-    tb(mtof(74), a + .9, .024); });
-  out.time_winter = own(() => { const a = at0('season'), L = len('season');
-    tn(L, { type: 'lowpass', f: 700, to: 380, v: .035, at: a });
-    [88, 86, 83, 81, 79].forEach((m, i) => tb(mtof(m), a + .12 + i * .3, .022));
-    tt(mtof(52), L, { type: 'triangle', v: .024, at: a, a: .4, wet: true }); });
-  out.time_spring = own(() => { const a = at0('season'), L = len('season');
-    [72, 74, 76, 79, 81].forEach((m, i) => tt(mtof(m), .9, { type: 'triangle', v: .032, at: a + i * .14, wet: true }));
-    tt(mtof(60), L, { type: 'triangle', v: .022, at: a, a: .3, wet: true }); chirp(2800, a + .95); chirp(3300, a + 1.4, .018); });
-  out.time_summer = own(() => { const a = at0('season'), L = len('season');
-    [60, 64, 67, 71].forEach((m, i) => tt(mtof(m), L, { type: 'triangle', v: .026, at: a + i * .06, a: .3, wet: true }));
-    [84, 88, 91].forEach((m, i) => tb(mtof(m), a + .5 + i * .2, .02)); });
-  /* a first arrival: the region's own theme, its opening phrase */
+  const a = .1, L = 2.3, out = {};
   for (const town of ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak', 'gloomfen', 'emberfall', 'skyreach', 'hollow']) out['time_region_' + town] = own(() => {
-    const th = MUS[town], a = at0('region'), L = len('region'); if (!th) return;
+    const th = MUS[town]; if (!th) return;
     const sd = 60 / th.bpm / (th.steps === 12 ? 2 : 4), chord = th.prog[0], mo = (th.motifs.find(m => m) || []).slice(0, 6);
     let end = 0; for (const [s, deg, n] of mo) { const t = a + s * sd; if (t > a + L * .7) break; const d = Math.min(1.2, Math.max(.18, n * sd));
       tt(mtof(scaleNote(th, chord + deg) + 12 + (th.high || 0)), d + .25, { type: 'triangle', v: .04, at: t, a: .02, wet: true }); end = Math.max(end, t + d); }
     tt(mtof(scaleNote(th, chord) - 12), L, { type: 'triangle', v: .03, at: a, a: .3, wet: true });
     tb(mtof(scaleNote(th, chord) + 24), Math.min(a + L * .8, end + .05), .022); });
-  /* a chapter: a page turned and a two-chord cadence, home at the end */
-  out.time_chapter = own(() => { const a = at0('chapter'), L = len('chapter');
-    tp(.32, { f: 2600, to: 1500, v: .035, at: a });
-    [53, 57, 60].forEach((m, i) => tt(mtof(m), .9, { type: 'triangle', v: .03, at: a + .25 + i * .03, a: .12, wet: true }));
-    [48, 55, 64, 72].forEach((m, i) => tt(mtof(m), L - .9, { type: 'triangle', v: .028, at: a + 1 + i * .04, a: .15, wet: true }));
-    tb(mtof(79), a + 1.15, .024); });
   return out;
 }
 /* Sounds that fire once per finished task are thinned out and varied so they never become a metronome */
@@ -21430,21 +21267,53 @@ const live = () => $$('.note', notesEl).filter(n => !n.classList.contains('out')
 const nowLive = () => live().length;
 DQ.noteLog = [];
 DQ.unreadNotes = 0;
-/* There is no activity digest (owner, 4 Dec 2026): nothing is batched into a summary. Everyday news (a level, a
-   discovery, an achievement, a folk note) rises from the bottom as an ordinary note under the same limits; items you
-   gain fly to the backpack and are not listed anywhere. The bell is the history of notes, not a digest. */
-const category = o => {
-  const key = o.key || '';
-  if (o.kind === 'loot') return 'loot';
-  if (['level', 'adv', 'perk'].includes(o.kind) || /^(creature:|mastery$)/.test(key)) return 'levels';
-  if (o.kind === 'folk') return 'folk';
-  if (o.kind === 'ach' || /^(slayer:|wing:|guildinvite:)/.test(key)) return 'achievements';
-  if (o.kind === 'discovery' || /^(beast:|research:|tech:|unique:|recipe:|pet:|egg:|feature:discovery-)/.test(key)) return 'discoveries';
-  return null;
-};
-const majorUnlock = o => o.kind === 'unlock' && /^(unlock:|feature:(?!discovery-)|plan$)/.test(o.key || '');
-DQ.notificationTier = o => { const g = category(o); if (g) return g === 'loot' ? 'quiet' : 'small';
-  return !majorUnlock(o) && (['death', 'warn', 'boss'].includes(o.kind) || o.thanks || /^(qr:|qo:|qnew$|project:)/.test(o.key || '')) ? 'now' : 'quiet'; };
+/* There is no activity digest (owner, 4 Dec 2026): nothing is batched into a summary. Items you gain fly to the
+   backpack and are not listed anywhere. The bell is the history of every note, not a digest.
+   One notification hierarchy (owner, 7 Dec 2026: "Big moments get full pop-ups; everyday things get small side toasts;
+   never a notification bar"). Every note has exactly one tier, the first row of DQ.NOTE_TIERS that matches its key:
+   big    the closed list: a skill or a system opens (a Stage 2 system arrives with its level), a road or town opens, a
+          boss is beaten, a main or town-closing quest is finished, a legend or rare find, a companion gained, the first
+          time you meet a system (the field guide's first entry); one full-screen moment at a time (js/new_moment.js)
+   toast  everyday news: a small note at the side under the live-note limits (one on screen, three a burst)
+   log    the bell only
+   A note with no matching key goes by its kind (NOTE_KIND). tests/note-tiers.cjs checks every DQ.notify call site. */
+const BIG = 'big', TOAST = 'toast', LOG = 'log';
+const T_ = (tier, re, ribbon) => ({ tier, re, ribbon: ribbon || null });
+DQ.NOTE_TIERS = [
+  /* big: the closed list */
+  T_(BIG, /^unlock:/, 'New skill'),
+  T_(BIG, /^feature:guide-first$/, 'Field guide'),
+  T_(TOAST, /^feature:discovery-/),
+  T_(BIG, /^(feature:|plan$)/, 'New feature'),
+  T_(BIG, /^(boss:|grand:)/, 'The road is open'),
+  T_(BIG, /^(depthlegend:|dplong:)/, 'Legendary find'),
+  T_(BIG, /^(unique:|depthrare1:)/, 'Rare find'),
+  T_(BIG, /^(capture:|pet:)/, 'New companion'),
+  T_(BIG, /^questmaster$/, 'Every quest done'),
+  T_(BIG, /^qd:cosy:/, 'Quest complete'),
+  T_(BIG, /^lvlsys:/, 'Something new'),
+  /* toast: everyday news */
+  T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
+  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$)/),
+  T_(TOAST, /^(mini:|death$|stopped$|qskip$|unpaid$|firstarmour$|overflow$)/),
+  T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
+  T_(TOAST, /^(discovery:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
+  T_(TOAST, /^(world:|depthevent$)/),
+  /* log: the bell keeps them */
+  T_(LOG, /^(worldaway:|worker-done:|w:|furn:|museum$|rumour:|lure:|read:|dpbait:|dpline:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
+];
+const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
+/* a level that opens a skill's own Stage 2 system is that system's big moment (one treatment, not a level note too) */
+const sysOpened = o => { if (o.kind !== 'level' || !o.skill || !Number.isFinite(o.to)) return null; const R = DQ.data.DEPTH_REWARDS && DQ.data.DEPTH_REWARDS[o.skill];
+  return (R || []).find(x => x.sys && x.lvl > (o.from || 0) && x.lvl <= o.to) || null; };
+const keyOf = o => { const k = o.key || ''; if (sysOpened(o)) return 'lvlsys:' + o.skill; if (k.startsWith('qd:') && DQ.data.QM && (DQ.data.QM[k.slice(3)] || {}).cosy) return 'qd:cosy:' + k.slice(3);
+  if (k.startsWith('depthrare:') && o.first) return 'depthrare1:' + k.slice(10); return k; };
+DQ.noteRow = o => { const k = keyOf(o); return k ? DQ.NOTE_TIERS.find(r => r.re.test(k)) || null : null; };
+DQ.noteTier = o => { const r = DQ.noteRow(o); return r ? r.tier : NOTE_KIND[o.kind] || LOG; };
+/* older name, kept for callers: the same answer */
+DQ.notificationTier = DQ.noteTier;
+/* acting now: a toast that also lights its own page's notice when you are already there */
+const urgent = o => ['death', 'warn', 'boss', 'quest'].includes(o.kind) || o.thanks || /^(qr:|qo:|qnew$|project:)/.test(o.key || '');
 DQ.notificationPage = o => {
   if (o.page) return o.page;
   const k = o.key || '', D = DQ.data;
@@ -21488,14 +21357,14 @@ DQ.markNoticesRead = page => {
    time), so the history survives a reload; a restored note's button is worked out again from its key. Simulations
    never reach here and forecasts never write it. */
 const logNote = o => {
-  const silent = DQ.notificationTier(o) === 'quiet', t = Date.now();
+  const silent = DQ.noteTier(o) === LOG, t = Date.now();
   let rec = null;
   if (!DQ.forecasting && DQ.S) { rec = DQ.bellRecord(o, t, silent); if (rec) { const B = Array.isArray(DQ.S.bell) ? DQ.S.bell : (DQ.S.bell = []); B.unshift(rec); if (B.length > DQ.BELL_CAP) B.length = DQ.BELL_CAP; } }
   DQ.noteLog.unshift({ t, o, silent, rec });
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
   if (silent) DQ.unreadNotes++;
 };
-const markSilent = o => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (e.rec) e.rec.silent = true; if (DQ.notificationTier(o) === 'small') DQ.unreadNotes++; } };
+const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (e.rec) e.rec.silent = true; if (!seen) DQ.unreadNotes++; } };
 /* after a load or an import: the bell shows the hero's saved history */
 DQ.restoreBell = () => {
   DQ.noteLog.length = 0; DQ.unreadNotes = 0;
@@ -21555,18 +21424,36 @@ const showUnlock = o => {
   if (unlockTimer) clearTimeout(unlockTimer); unlockTimer = 0; pumpUnlocks();
 };
 DQ.pendingUnlocks = () => pendingUnlocks.map(o => o.key);
+/* one event, one treatment: notes raised together by one act (a quest hand-in that teaches a skill, levels it and
+   finishes the quest) are folded. The biggest leads (a big moment, else the story scene the act opens, else the quest's
+   own note, else the first toast) and the rest go quietly to the bell. */
+let fold = null;
+DQ.foldNotes = (fn, opts = {}) => { if (fold || DQ.sim.on) return fn(); const f = fold = { notes: [], scene: false, ...opts }; let r;
+  try { r = fn(); } finally { fold = null; settleFold(f); } return r; };
+DQ.foldScene = () => { if (fold) fold.scene = true; };
+/* a quest hand-in is one act: the outermost claimQuest (every wrapper has loaded by the page's load event) folds its notes */
+if (typeof addEventListener === 'function') addEventListener('load', () => { const c = DQ.claimQuest; if (c && !c.folded) { DQ.claimQuest = (...a) => DQ.foldNotes(() => c(...a)); DQ.claimQuest.folded = true; } });
+const settleFold = f => { const L = f.notes; if (!L.length) return;
+  const lead = L.find(o => DQ.noteTier(o) === BIG) || (f.scene ? null : L.find(o => o.key && o.key.startsWith('qd:')) || L.find(o => DQ.noteTier(o) === TOAST));
+  for (const o of L) { if (o === lead) notify(o); else { logNote(o); markSilent(o); if (o.sound && ['quest', 'boss'].includes(o.kind) && !lead && !DQ.forecasting) DQ.sfx(o.sound); } } };
 DQ.notify = o => {
   if (DQ.sim.on) { DQ.sim.notes.push(o); return; }
-  const s = DQ.S.settings, group = category(o);
+  if (fold) { fold.notes.push(o); return; }
+  notify(o);
+};
+const notify = o => {
+  const s = DQ.S.settings, tier = DQ.noteTier(o);
   logNote(o);
-  if (group === 'loot' || !group && !majorUnlock(o) && o.kind === 'unlock') return;
-  if (majorUnlock(o)) {
-    const id = o.key.startsWith('unlock:') ? o.key.slice(7) : o.key.startsWith('feature:') ? o.key.slice(8) : null;
+  if (tier === LOG) return;
+  if (tier === BIG) {
+    const k = o.key || '', id = k.startsWith('unlock:') ? k.slice(7) : k.startsWith('feature:') ? k.slice(8) : null;
     if (id) {
       DQ.S.seen['tutorial:' + id] = true;
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }
-    if (s.notify && DQ.unlockRevealsOn()) showUnlock(o);
+    const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
+    const sys = sysOpened(o); if (sys && !o.sysName) { o.sysName = sys.name; o.name = sys.name; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; }
+    if (s.notify && DQ.unlockRevealsOn()) showUnlock(o); else markSilent(o);
     return;
   }
   if (o.popup) return;
@@ -21574,20 +21461,28 @@ DQ.notify = o => {
      on-screen limit); routine notes stay quiet */
   const chime = () => { if (o.sound && ['quest', 'boss'].includes(o.kind) && !DQ.forecasting) DQ.sfx(o.sound); };
   if (DQ.ui && DQ.ui.view === DQ.notificationPage(o) && !['unlock','level','adv'].includes(o.kind)) {
-    markSilent(o); chime();
-    if (DQ.notificationTier(o) === 'now') {
+    markSilent(o, urgent(o)); chime(); /* an urgent note shows in the page's own notice: seen, not unread */
+    if (urgent(o)) {
       DQ.ui.pageNotice = { page: DQ.notificationPage(o), title: String(o.title || ''), text: String(o.text || '') };
       if (DQ.ui.renderPageNotice) DQ.ui.renderPageNotice();
     }
     return;
   }
-  if (!s.notify && !o.force && o.kind!=='unlock') { markSilent(o); return; }
-  const tier = DQ.notificationTier(o);
-  if (tier === 'quiet') { markSilent(o); return; }
+  if (!s.notify && !o.force) { markSilent(o); return; }
   if (o.key) { $$('.note', notesEl).filter(n => n.dataset.key === o.key).forEach(n => n.remove()); const i = queue.findIndex(q => q.key === o.key); if (i >= 0) queue.splice(i, 1); }
   if (inFight()) { markSilent(o); chime(); return; }
   if (document.hidden || DQ.holdNotes || nowLive() >= MAX_NOW) { if (queue.length < MAX_WAIT) queue.push(o); else { markSilent(o); chime(); } return; }
   showNote(o);
+};
+/* Time away (owner, 7 Dec 2026: "no backlog of pop-ups"): everything it raised goes to the bell and Welcome Back lists
+   it; afterwards at most one big moment plays, the largest by the table's order. A short gap with no Welcome Back lets
+   its toasts rise as usual under the live-note limits. */
+DQ.awayNotes = (notes, report) => {
+  const rank = o => { const r = DQ.noteRow(o); return r ? DQ.NOTE_TIERS.indexOf(r) : 1e3; };
+  const lead = notes.filter(o => DQ.noteTier(o) === BIG).sort((a, b) => rank(a) - rank(b))[0] || null;
+  for (const o of notes) { if (o === lead) continue; if (report || DQ.noteTier(o) !== TOAST) { logNote(o); markSilent(o); } else notify(o); }
+  if (lead) notify(lead);
+  return lead;
 };
 /* Cards wait behind the welcome-back summary, then follow it one at a time. */
 function pump() { if (document.hidden || DQ.holdNotes) return; while (queue.length && nowLive() < MAX_NOW) { const o = queue.shift(); if (inFight()) markSilent(o); else showNote(o); } }
@@ -21596,7 +21491,7 @@ const trunc = (t, n) => { t = String(t || '').replace(/<[^>]+>/g, ''); return t.
 /* The bell keeps routine information; actionable alerts appear in context. */
 const ago = t => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
 DQ.openBell = () => {
-  DQ.unreadNotes = 0; const L = DQ.noteLog.filter(e => DQ.notificationTier(e.o) !== 'now');
+  DQ.unreadNotes = 0; const L = DQ.noteLog; /* the full history: urgent notes too (owner, 7 Dec 2026) */
   const body = L.length ? `<div class="bell-list">${L.map((e, i) => { const o = e.o, a = inferActions(o)[0]; return `<div class="bell-row ${e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Quiet so far. Suspiciously quiet.', 'Routine progress and finds will be listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Routine progress and finds will be listed here.</p>');
   DQ.modal({ title: 'Recent activity', wide: true, body, actions: [{ label: 'Close', primary: true }] });
   $$('.bell-row .btn').forEach(b => b.onclick = () => { const e = L[+b.dataset.i], a = e && inferActions(e.o)[0]; DQ.closeModal(); a && a.fn && a.fn(); });
@@ -21626,6 +21521,7 @@ function inferActions(o) {
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
   if (k.startsWith('boss:')) return [{ label: 'Open map', fn: go('map') }];
+  if (o.art && o.art.kind === 'item' && D.ITEMS[o.art.id]) return [{ label: 'See it', fn: () => DQ.ui.showItem(o.art.id) }];
   return [{ label: 'Open Home', fn: go('overview') }];
 }
 function showNote(o) {
@@ -22627,7 +22523,7 @@ function kill(m) {
     if (uniq && !guaranteed && !found[id]) { const P = S().upity = S().upity || {}; P[id] = (P[id] || 0) + 1; pity = P[id] >= Math.ceil(2.5 / p); }
     if (!(guaranteed || pity || chance(Math.min(1, p * DQ.buffMult('luck') * (DQ.uniqueFx().fortune ? 1.25 : 1))))) continue;
     if (uniq) { const firstCopy = !found[id]; found[id] = 1; if (S().upity) delete S().upity[id];
-      if (firstCopy && !DQ.forecasting) { DQ.notify({ kind: 'unlock', key: 'unique:' + id, icon: D.ITEMS[id].ic, col: D.ITEMS[id].col, title: `Unique find: ${D.ITEMS[id].name}`, text: `${D.ITEMS[id].unique.name}: ${D.ITEMS[id].unique.text}${D.UNIQUE_USE && D.UNIQUE_USE[D.ITEMS[id].unique.key] ? ` Good for ${D.UNIQUE_USE[D.ITEMS[id].unique.key]}.` : ''}`, action: { label: 'Compare equipment', fn: () => { DQ.ui.sel = id; DQ.ui.selFrom = 'pack'; DQ.go('character'); DQ.ui.render(false); } }, sound: 'unique', burst: true, ttl: 14000 }); S().freshUnique = id; if (DQ.journal) DQ.journal('loot', `${m.name} dropped ${D.ITEMS[id].name}. ${D.ITEMS[id].unique.name}: ${D.ITEMS[id].unique.text}`, D.ITEMS[id].ic); } }
+      if (firstCopy && !DQ.forecasting) { DQ.notify({ kind: 'unlock', key: 'unique:' + id, art: { kind: 'item', id }, icon: D.ITEMS[id].ic, col: D.ITEMS[id].col, title: `Unique find: ${D.ITEMS[id].name}`, text: `${D.ITEMS[id].unique.name}: ${D.ITEMS[id].unique.text}${D.UNIQUE_USE && D.UNIQUE_USE[D.ITEMS[id].unique.key] ? ` Good for ${D.UNIQUE_USE[D.ITEMS[id].unique.key]}.` : ''}`, action: { label: 'Compare equipment', fn: () => { DQ.ui.sel = id; DQ.ui.selFrom = 'pack'; DQ.go('character'); DQ.ui.render(false); } }, sound: 'unique', burst: true, ttl: 14000 }); S().freshUnique = id; if (DQ.journal) DQ.journal('loot', `${m.name} dropped ${D.ITEMS[id].name}. ${D.ITEMS[id].unique.name}: ${D.ITEMS[id].unique.text}`, D.ITEMS[id].ic); } }
     const n = rnd(a, b), rar = D.rarityOf(guaranteed ? 0 : p); got.push(id);
     if (id === 'coin_pouch') { const cc = Math.round(rnd(m.coins[0] + 5, m.coins[1] * 3 + 10) * DQ.coinMult() * (DQ.trick && DQ.trick('comb') ? 1.5 : 1)); if (DQ.trick && DQ.trick('comb')) fxHit('comb'); extraCoins += cc; drops.push({ id, n: cc, rar, coins: true }); loot.push(`a pouch of ${fmt(cc)} coins`); continue; }
     if (id === 'treasure_chest') {
@@ -22653,7 +22549,7 @@ function kill(m) {
       const t = S().towns[m.town] || (S().towns[m.town] = { visited: true, boss: false }); t.boss = true; const next = D.TOWNS[D.TOWN[m.town].idx + 1];
       if (next && !S().towns[next.id]) S().towns[next.id] = { visited: false, boss: false };
       DQ.sfx('boss');
-      DQ.notify({ kind: 'boss', key: 'boss:' + m.id, icon: 'skull', col: '#f3d58a', title: `${m.boss.short} is defeated`, text: (next ? `The road to ${next.name} is open.` : 'The realm is safe. For now.') + (D.BOSS_VOICES && D.BOSS_VOICES[m.id] ? ` ${D.BOSS_VOICES[m.id][0]}: “${D.BOSS_VOICES[m.id][1]}”` : ''), action: next ? { label: 'Open the map', fn: () => DQ.go('map') } : null, sound: false, burst: true, ttl: 15000 });
+      DQ.notify({ kind: 'boss', key: 'boss:' + m.id, icon: 'skull', art: { kind: 'creature', id: m.id }, col: '#f3d58a', title: `${m.boss.short} is defeated`, text: (next ? `The road to ${next.name} is open.` : 'The realm is safe. For now.') + (D.BOSS_VOICES && D.BOSS_VOICES[m.id] ? ` ${D.BOSS_VOICES[m.id][0]}: “${D.BOSS_VOICES[m.id][1]}”` : ''), action: next ? { label: 'Open the map', fn: () => DQ.go('map') } : null, sound: false, burst: true, ttl: 15000 });
       DQ.log(`${m.name} falls. ${next ? 'The road to ' + next.name + ' opens.' : ''}`, 'quest');
       DQ.achDirty = true; DQ.fxDirty(); DQ.emit('travelunlock');
       /* a first victory ends the fight: no instant rematch at whatever health is left (repeat fights for loot continue) */
@@ -22921,7 +22817,11 @@ DQ.simulate = (ms, real = ms, { report = false, bands = [{ real, worked: ms }], 
     summaries.set(key, n);
   }
   const keep = [...summaries.values()];
-  if (!DQ.forecasting && !report) setTimeout(() => keep.forEach((n, i) => setTimeout(() => DQ.notify(Object.assign({}, n, { burst: false })), i * 700)), 900);
+  /* every note time away raised goes to the bell and Welcome Back lists them; at most one big moment follows
+     (DQ.awayNotes, js/fx.js; owner 7 Dec 2026: no backlog of pop-ups) */
+  const others = sim.notes.filter(n => !['level', 'adv', 'unlock', 'boss'].includes(n.kind) || n.kind === 'unlock' && !n.key);
+  sim.awayNotes = [...keep, ...others].map(n => Object.assign({}, n, { burst: false }));
+  if (!DQ.forecasting && DQ.awayNotes) { const L = sim.awayNotes; setTimeout(() => DQ.awayNotes(L, !!report), 900); }
   if (!DQ.forecasting) DQ.emit('act'); return sim;
 };
 
@@ -26666,7 +26566,11 @@ const hash = str => { let h = 2166136261; for (const c of String(str)) { h ^= c.
 /* what the moment says above the name, and the name itself, from a notification */
 const kindOf = o => /^unlock:/.test(o.key || '') ? 'skill' : o.key === 'feature:guide-first' ? 'guide' : 'feature';
 const RIBBON = { skill: 'New skill', feature: 'New feature', guide: 'Field guide' };
-const nameOf = o => String(o.name || o.title || '').replace(/\s+unlocked!?$/i, '').replace(/!$/, '').trim();
+/* the big name: the thing itself, never the ribbon's words again ("Legendary find!" names the find from its text) */
+const lineOf = o => { const n = nameOf(o), t = String(o.text || ''); return n && t.startsWith(n + '.') ? t.slice(n.length + 1).trim() : t; };
+const nameOf = o => { const t = String(o.name || o.title || '');
+  if (!o.name && /^(legendary|rare) find/i.test(t)) return String(o.text || t).split('.')[0].trim();
+  return t.replace(/^(unique find|caught|quest complete):\s*/i, '').replace(/\s+unlocked!?$/i, '').replace(/!$/, '').trim(); };
 DQ.UNLOCK = { T, dice, hash, kindOf, RIBBON, nameOf };
 if (typeof document === 'undefined' || !document.createElement) return;
 
@@ -26675,7 +26579,8 @@ const A = DQ.pixelArt, S = () => DQ.S;
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.unlock') !== '1'; } catch (e) { return !!navigator.webdriver; } };
 const EMB = 5; /* the emblem: 32 x 32 at 5x, 160 px, one art pixel per design px */
-const emblem = o => { const id = kindOf(o) === 'skill' ? (o.key || '').slice(7) : null;
+const emblem = o => { if (o.art && o.art.id && DQ.artImage) { const h = DQ.artImage(o.art.kind, o.art.id, 128, 'um-emb um-art', ''); if (h) return h; }
+  const id = kindOf(o) === 'skill' ? (o.key || '').slice(7) : null;
   const u = id && A && A.emblemUrlAt && A.emblemUrlAt(id, EMB);
   if (u) return `<img class="um-emb" src="${u}" width="${32 * EMB}" height="${32 * EMB}" alt="" draggable="false">`;
   const ic = o.icon && A && A.iconUrlAt && A.iconUrlAt(o.icon, 10);
@@ -26701,9 +26606,9 @@ DQ.unlockMoment = (o, action, done) => {
   const d = k => `style="--d:${T[k]}s"`;
   el.innerHTML = `<canvas class="um-cv" aria-hidden="true"></canvas><span class="um-flash" aria-hidden="true"></span>
     <div class="lr-unlock um-in"><div class="um-stage" ${d('drop')}>${emblem(o)}</div>
-    <p class="um-ribbon" ${d('ribbon')}><span>${DQ.esc(RIBBON[kind])}</span></p>
+    <p class="um-ribbon" ${d('ribbon')}><span>${DQ.esc(o.ribbon || RIBBON[kind])}</span></p>
     <h2 class="um-name" id="um-name" ${d('name')}>${DQ.esc(name)}</h2>
-    ${o.text ? `<p class="um-line" ${d('line')}>${DQ.esc(o.text)}</p>` : ''}
+    ${lineOf(o) ? `<p class="um-line" ${d('line')}>${DQ.esc(lineOf(o))}</p>` : ''}
     <div class="um-acts" ${d('acts')}>${action ? `<button class="btn primary um-go" type="button">${DQ.esc(kind === 'skill' ? 'Try it now' : action.label || 'Have a look')}</button>` : ''}<button class="btn um-later" type="button">${action ? 'Later' : 'Got it'}</button></div></div>
     <p class="um-hint" aria-hidden="true">Click to skip</p>`;
   const inert = new Map(); for (const c of document.body.children) { inert.set(c, c.inert); c.inert = true; }
@@ -27948,13 +27853,16 @@ DQ.on('act', () => UI.packWarn(true));
   const fit = () => {
     const el = document.getElementById('skilldock'); if (!el || innerWidth <= 860) { if (el) el.style.removeProperty('--dk-h'); document.documentElement.classList.remove('dock-fit'); return; }
     const rows = el.querySelectorAll('.dk'), heads = [...el.querySelectorAll('.dk-h')]; if (!rows.length) return;
-    const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, bottom = innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
+    const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, side = el.closest('aside.sidebar'),
+      /* the rail's own inner bottom when it has one (its padding and the page's both differ by look), else the window less a margin */
+      bottom = side ? side.getBoundingClientRect().top / z + side.clientHeight - (parseFloat(getComputedStyle(side).paddingBottom) || 0) - 2 : innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
     const requirements = el.querySelector('.dk-requirements');
     const fixed = [...heads, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
     const avail = bottom - top - fixed - gap * Math.max(0, rows.length - 1);
     /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
-    /* 30 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026) */
-    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 30 : 32;
+    /* 28 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026): with a task
+       running, rows of 30 ran 31 px past a 1280 x 720 window */
+    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32;
     const h = Math.max(minimum, Math.min(64, Math.floor(avail / rows.length)));
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
   };
@@ -28917,9 +28825,8 @@ for (let i = 0; i < 7; i++) { CAT['lvchime' + i] = 'rewards'; CAT['milestone' + 
 CAT.crit = 'combat'; CAT.killblow = 'combat';
 /* things to poke (js/pokes.js): the sounds of the room and the town, so they follow the Room filter */
 for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^poke_/.test(n)) CAT[n] = 'room';
-/* time passing (js/time.js): the day and the seasons are the world's own sounds (Room); a first arrival and a chapter
-   are rewards */
-for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^time_/.test(n)) CAT[n] = /^time_(region_|chapter)/.test(n) ? 'rewards' : 'room';
+/* a first arrival's sting (time_region_<town>, js/adventures.js) is a reward */
+for (const n of DQ.sfxNames ? DQ.sfxNames() : []) if (/^time_region_/.test(n)) CAT[n] = 'rewards';
 const BUZZ = { level: [18, 40, 18], perk: [14, 30, 14], ach: [18, 40, 18], quest: [18, 40, 18], unlock: [12, 30, 12], gem: [14], boss: [40], death: [90] };
 const sfx0 = DQ.sfx;
 DQ.sfx = name => {
@@ -30386,12 +30293,12 @@ if (cont0) UI.DO.questcontinue = id => {
 const extras0 = UI.returnExtras;
 UI.returnExtras = sum => { const h = extras0 ? extras0(sum) : ''; const f = (DQ.awayFinds || []).splice(0); return h + (f.length ? `<div class="k" style="margin:14px 0 6px">Discovered while you were away</div><div class="btnrow wrap">${f.map(id => `<button class="btn sm" data-do="discovery" data-a="${id}">${DQ.ico('star')} ${esc(D.DISCOVERIES[id].name)}</button>`).join('')}</div>` : ''); };
 
-/* milestone flourishes: an adventure's last chapter, and the first arrival in a region (since polish stage 5 a title
-   moment with the region's own sting, js/time.js DQ.arrivalMoment; the plain sting where that is not loaded) */
+/* milestone flourishes: an adventure's last chapter, and the first arrival in a region (the opening phrase of the
+   region's own theme; owner, 7 Dec 2026: no title card) */
 const claim0 = DQ.claimQuest;
 DQ.claimQuest = (id, ...rest) => { const q = D.QM[id], before = q && DQ.questState(q); const r = claim0(id, ...rest); if (q && q.adventure && q.stage === ADVENTURES[q.adventure].stages && before === 'ready' && DQ.questState(q) === 'done') setTimeout(() => DQ.sfx('adventure'), 400); return r; };
 const travel0 = DQ.travel;
-if (travel0) DQ.travel = id => { const first = !(S().towns[id] && S().towns[id].visited); const r = travel0(id); if (first && S().town === id) { if (DQ.arrivalMoment) DQ.arrivalMoment(id); else DQ.sfx('region'); } return r; };
+if (travel0) DQ.travel = id => { const first = !(S().towns[id] && S().towns[id].visited); const r = travel0(id); if (first && S().town === id) { DQ.sfx('time_region_' + id); } return r; };
 
 /* ---------- Keepsake recovery ----------
    Relics can no longer be sold, but saves from before that rule may have lost one. Each relic is restored (one copy) only when
@@ -50134,7 +50041,7 @@ function offer(id){
 const start0=Q.startQuest;
 Q.startQuest=id=>{const before=D.QM[id]&&Q.questState(D.QM[id]);const r=start0(id);if(before==='new'&&['active','ready'].includes(Q.questState(D.QM[id]))){const scene=Object.values(defs).find(s=>s.quest===id);if(scene)offer(scene.id);}return r;};
 const claim0=Q.claimQuest;
-Q.claimQuest=(id,...args)=>{const before=D.QM[id]&&Q.questState(D.QM[id]),r=claim0(id,...args);if(before==='ready'&&Q.questState(D.QM[id])==='done'){if(id==='first_steps')offer('willowbrook_promise');else{const boss=D.QM[id]?.obj.find(o=>o.ev==='boss');if(boss)offer('victory_'+boss.key);}}return r;};
+Q.claimQuest=(id,...args)=>{const before=D.QM[id]&&Q.questState(D.QM[id]),r=claim0(id,...args);if(before==='ready'&&Q.questState(D.QM[id])==='done'){if(id==='first_steps'){Q.foldScene&&Q.foldScene();offer('willowbrook_promise');}else{const boss=D.QM[id]?.obj.find(o=>o.ev==='boss');if(boss){Q.foldScene&&Q.foldScene();offer('victory_'+boss.key);}}}return r;};
 const travel0=Q.travel;
 Q.travel=id=>{const first=!S().towns[id]?.visited,r=travel0(id);/* Arrival flavour stays in the journal, without a cutscene. */return r;};
 Q.on('project',id=>{if(S().projects[id]){const s=Object.values(defs).find(s=>s.project===id);UI.restoredSite=id;setTimeout(()=>{if(UI.view==='projects')UI.render(false);},150);}});
@@ -50941,7 +50848,10 @@ const queue = (def, how) => { if (waiting().length >= CAP) return null; const da
   if (data.mon && D.MON[data.mon]) data.foe = JSON.parse(JSON.stringify(D.MON[data.mon]));
   const e = { id: `world-${def.id}-${Date.now().toString(36)}${rnd(100, 999)}`, type: 'world', ev: def.id, at: Date.now(), town, how, title: def.title, ic: def.ic, col: def.col, text: data.text, data };
   refresh(e); inbox().push(e); S().seen = S().seen || {}; S().seen['world:' + def.id] = (S().seen['world:' + def.id] || 0) + 1; W.fired++;
-  if (how !== 'live' && DQ.notify) DQ.notify({ kind: 'event', key: 'world:' + e.id, title: def.title, text: how === 'away' ? 'Happened while you were away. Waiting in Activity.' : 'Happened while you were busy elsewhere. Waiting in Activity.', ic: def.ic, col: def.col, page: 'activity' });
+  /* a toast, never a full screen (owner, 7 Dec 2026: one notification hierarchy); it waits in Activity and as a marker
+     in its town's scene, and a click on either opens the event's scene */
+  if (DQ.notify) DQ.notify({ kind: 'event', key: (how === 'away' ? 'worldaway:' : 'world:') + e.id, title: def.title, text: how === 'away' ? 'Happened while you were away.' : `In ${(D.TOWN[town] || {}).name || 'town'}. It will wait for you.`, icon: def.ic, col: def.col, page: 'activity',
+    action: { label: 'See what is happening', fn: () => DQ.worldShow && DQ.worldShow(e.id) } });
   DQ.emit('inbox'); return e; };
 /* is anyone there? hidden tab, or no input for 5 minutes */
 let lastInput = Date.now();
@@ -50950,11 +50860,12 @@ DQ.worldIdle = () => (typeof document !== 'undefined' && document.hidden) || Dat
 DQ.worldInput = () => { lastInput = Date.now(); };
 /* something else already holds the screen: a pop-up, the opening story, a scene or the title screen */
 const busyScreen = () => { if (typeof document === 'undefined' || !document.querySelector) return false; const t = document.getElementById && document.getElementById('title'); return !!(document.querySelector('.modal, #intro, .story-scene') || (t && !t.hidden)); };
-/* fire one now. live: shown full-screen if someone is there and nothing holds the screen; otherwise it waits. */
+/* fire one now. It waits (owner, 7 Dec 2026): a toast says so, Activity lists it and its town's scene shows a marker;
+   the full-screen scene opens only when the player clicks one of them. live: someone was there to see the toast. */
 DQ.worldFire = (id, o = {}) => { if (!DQ.S || DQ.forecasting || (DQ.sim && DQ.sim.on)) return false; const def = choose(id); if (!def) return false;
-  const show = !o.quiet && !DQ.worldIdle() && !busyScreen() && !!DQ.worldShow;
-  const e = queue(def, o.away ? 'away' : show ? 'live' : 'idle'); if (!e) return false;
-  if (!(DQ.sim && DQ.sim.on) && show) { DQ.sfx && DQ.sfx('perk'); W.open = e.id; DQ.worldShow(e.id); }
+  const live = !o.quiet && !DQ.worldIdle() && !busyScreen();
+  const e = queue(def, o.away ? 'away' : live ? 'live' : 'idle'); if (!e) return false;
+  if (live) DQ.sfx && DQ.sfx('perk');
   DQ.save && !o.away && DQ.save(); DQ.emit('world'); return true; };
 /* time away: called after each report catch-up (and for hidden-tab time); the same 30-60 minute spacing as play */
 DQ.worldAway = ms => { if (!DQ.S || DQ.forecasting || !(ms > 0) || (S().playtime || 0) < FIRST) return 0; /* none in the first 15 minutes of real play, away or not */ W.away += Math.min(ms, DQ.OFFLINE_CAP || 24 * 3600e3); if (!W.awayNext) W.awayNext = span(); let made = 0;
@@ -51069,7 +50980,24 @@ Q.on('world', () => UI.worldCard());
 const damageHtml = () => { if (UI.view !== 'projects' || !Q.S) return ''; const dmg = Object.keys(S().damaged || {}).filter(id => D.PROJECTS[id] && D.PROJECTS[id].town === S().town); if (!dmg.length) return '';
   return `<div class="wc damaged-row" style="--c:#e5b04a"><span class="wc-ic">${ico('house')}</span><div class="wc-b"><b>Damaged</b><p>No bonus until repaired.</p><div class="wc-ch">${dmg.map(id => `<button class="btn ${S().coins >= Q.repairCost(id) ? 'primary' : ''}" data-do="repair" data-a="${id}">${esc(D.PROJECTS[id].name.replace(/^\w+ the /, '').replace(/^./, c => c.toUpperCase()))}<small>${fmt(Q.repairCost(id))} coins</small></button>`).join('')}</div></div></div>`; };
 UI.DO.repair = id => { Q.repair(id); UI.render(false); };
-const render0 = UI.render; UI.render = f => { render0(f); try { UI.worldCard(); } catch (e) {} };
+/* a waiting world event shows in its town's scene as a marker over the square (owner, 7 Dec 2026: the place itself is
+   the HUD); a click opens the event's scene. One marker per scene, the newest event. */
+const marks = () => { if (!Q.S) return; const L = (Q.worldWaiting ? Q.worldWaiting() : []);
+  for (const im of document.querySelectorAll('#view img.scene[data-town]')) { const box = im.parentElement; if (!box) continue;
+    box.querySelectorAll(':scope > .world-mark').forEach(m => m.remove());
+    const e = [...L].reverse().find(x => x.town === im.dataset.town); if (!e) continue;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    const b = document.createElement('button'); b.className = 'world-mark'; b.dataset.do = 'worldopen'; b.dataset.a = e.id; b.style.setProperty('--c', e.col || '#e8b44e');
+    b.setAttribute('aria-label', `Something is happening: ${e.title}`); b.dataset.tip = 'text:' + e.title;
+    b.innerHTML = ico(e.ic || 'star'); box.appendChild(b);
+    /* the first of a few spots round the square that covers no site sign or other hotspot */
+    const others = [...box.querySelectorAll('.site-spot,.hearth-spot,.lw-poke')].map(x => x.getBoundingClientRect());
+    for (const [fx, fy] of [[.5, .56], [.36, .5], [.64, .5], [.5, .3], [.25, .72], [.75, .72]]) {
+      b.style.left = (im.offsetLeft + im.offsetWidth * fx) + 'px'; b.style.top = (im.offsetTop + im.offsetHeight * fy) + 'px';
+      const r = b.getBoundingClientRect(); if (!others.some(o => o.left < r.right + 6 && o.right > r.left - 6 && o.top < r.bottom + 6 && o.bottom > r.top - 6)) break; } } };
+Q.worldMarks = marks;
+const render0 = UI.render; UI.render = f => { render0(f); try { UI.worldCard(); marks(); } catch (e) {} };
+Q.on('inbox', () => { try { marks(); } catch (e) {} });
 /* ---------- welcome back: new museum entries from the time away, as one line ---------- */
 const wb0 = UI.welcomeBody;
 if (wb0) UI.welcomeBody = (sum, gap) => { const fresh = Q.museumScan ? Q.museumScan({ quiet: true }) : [], h = wb0(sum, gap); if (!fresh.length) return h;
@@ -55913,9 +55841,10 @@ UI.V.athletics = () => {
   const nav = `<nav class="btnrow style-page-tabs ath-tabs" role="tablist" aria-label="Courses">${STATS.map(k => `<button class="btn ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}">${esc(D.ATH[k].name)}</button>`).join('')}</nav>`;
   const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
     return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
-      caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl}`, stateText: `${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
+      caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl} · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
+      /* the XP a lap pays sits in the selected station's detail: a row shows its picture, name and one caption (Open journal, 7 Dec 2026) */
       /* a locked station says nothing about itself (AGENTS.md section 4): only its level */
-      info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics" data-tip="text:Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p>` }; });
+      info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s</p><p class="activity-metrics" data-tip="text:Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p>` }; });
   if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;
   return `${nav}${strip(tab)}${UI.taskPanel('athletics', C.name, 'course', choices, 'Run')}`;
 };
@@ -56344,7 +56273,7 @@ Q.KIND_EXT.capture = {
       const p = D.PET[pid(m.id)], text = `You caught a ${m.name.toLowerCase()} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It is in your pens.`;
       event('capture', pid(m.id), text);
       if (!Q.sim.on) { Q.log(text, 'quest'); Q.sfx && Q.sfx('gem');
-        Q.notify({ kind: 'unlock', key: 'capture:' + m.id, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `In your pens. As your companion: ${p ? p.text : 'a small bonus'}.`, sound: false, burst: true, ttl: 9000,
+        Q.notify({ kind: 'unlock', key: 'capture:' + m.id, art: { kind: 'creature', id: m.id }, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `In your pens. As your companion: ${p ? p.text : 'a small bonus'}.`, sound: false, burst: true, ttl: 9000,
           action: S().pets.active === pid(m.id) ? { label: 'See the ranch', fn: () => { UI.beastMode = 'beasts'; Q.go('beastmastery'); } } : { label: 'Make companion', fn: () => Q.setPet(pid(m.id)) } });
         Q.emit('pets'); Q.emit('capturekept', m); }
     } else if (!Q.forecasting) {
@@ -59223,7 +59152,7 @@ const rareRoll = (sk, key, n, advance = true) => {
 const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(id, 1);
   if (first) z.found[id] = { t: Date.now(), town: S().town };
   say(`${first ? 'A rare find' : 'Another rare find'} at ${keyName(key).toLowerCase()}: ${nm(id)}!`, 'quest');
-  note({ key: 'depthrare:' + id, kind: 'discovery', icon: 'gem', col: '#f3d58a', title: first ? 'Rare find!' : 'Rare find again', text: `${nm(id)}. The museum would love it.`, ttl: 9000, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } }); };
+  note({ key: 'depthrare:' + id, kind: 'discovery', first, art: { kind: 'item', id }, icon: 'gem', col: '#f3d58a', title: first ? 'Rare find!' : 'Rare find again', text: `${nm(id)}. The museum would love it.`, ttl: 9000, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } }); };
 DQ.depthFoundRare = foundRare;
 const fmtN = n => Number(n).toLocaleString('en-GB');
 /* time away keeps what happened to a legend's count, for Welcome Back */
@@ -59239,7 +59168,7 @@ const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !r
   delete lc[L.id];
   awayLegend(L.id, sk, L.name);
   give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
-  note({ key: 'depthlegend:' + sk, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
+  note({ key: 'depthlegend:' + sk, art: { kind: 'item', id: L.id }, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
 DQ.depthLegendTries = sk => { const L = (CFG[sk] || {}).legend, c = Z().legendCount; return (L && c && Number(c[L.id])) || 0; };
 /* every older legend, for the Collection's Lucky finds: its skill, its level, what the hero has done about it */
 DQ.depthLegendList = () => Object.keys(CFG).filter(sk => CFG[sk].legend && D.SK[sk]).map(sk => { const L = CFG[sk].legend, st = stepAt(sk, 'legend'), m = methodsOf(sk).find(x => x.id === L.method);
@@ -60846,7 +60775,7 @@ DQ.legend7Tick = key => { const x = BY[key]; if (!x || DQ.forecasting || !S() ||
   DQ.depthAwayLegend && DQ.depthAwayLegend(x.id, x.art, x.name);
   DQ.give(x.id, 1); z.found[x.id] = { t: Date.now(), town: S().town }; delete z.legendCount[x.id];
   if (DQ.log) DQ.log(`A legendary find: ${x.name}!`, 'quest');
-  if (!silent() && DQ.notify) DQ.notify({ key: 'depthlegend:' + x.key, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: x.name + '. The museum would love it.', ttl: 14000, burst: true, sound: false, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } });
+  if (!silent() && DQ.notify) DQ.notify({ key: 'depthlegend:' + x.key, art: { kind: 'item', id: x.id }, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: x.name + '. The museum would love it.', ttl: 14000, burst: true, sound: false, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } });
   return true; };
 /* studies, sessions, capture tries and laps finish through the depth cycle; fights through the kill hooks */
 if (DQ.depthCycle) { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) => { const r = c0(a, made, extra);
@@ -61602,7 +61531,7 @@ UI.DO.voyagefit = fit => {
     const yard = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !Q.skillUnlocked('sailing');
     const tabs = [['yard', 'Shipyard'], ['depart', 'Departures']].map(([key, name]) =>
       `<button class="btn ${yard === (key === 'yard') ? 'on' : ''}" data-do="sailingdock" data-a="${key}" ${key === 'depart' && !Q.skillUnlocked('sailing') ? 'disabled title="Finish the skiff to sail"' : ''}>${name}</button>`).join('');
-    return `<nav class="btnrow">${tabs}</nav>` + (yard ? shipyard() : sailing());
+    return `<nav class="btnrow sail-tabs" role="tablist" aria-label="Sailing">${tabs}</nav>` + (yard ? shipyard() : sailing());
   };
   const locked = UI.lockedPage;
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
@@ -63229,128 +63158,34 @@ setTimeout(tick, 500);
 
 </script>
 <script>
-/* Idlewick: the title moment, one component for every short title (polish stages 1 and 5; docs/polish-pass.md, "Every
-   action answered": the big ones get a short title moment that takes no clicks). Stage 1's milestone levels and rarest
-   finds (js/weight.js) and stage 5's new day, season, region and chapter (js/time.js) all come through here, so:
-   - only one title is ever on screen; the others wait in one queue, at most one per kind, and the next is chosen by
-     DQ.TIME.queueNext (a region you just reached, then a chapter, the season, a milestone level, the day, a find);
-   - a title waits behind a pop-up, the story screen, the opening or a fight on the combat stage, and is let go if it
-     waits too long (DQ.TIME.T.queue);
-   - it rises in, holds and fades (ease-out, no bounce), 1.5 to 3 s, lets every click through, and a click or a key
-     finishes it at once;
-   - under Reduce effects and reduced motion it shows still and complete for the same time;
-   - nothing in a simulation, a forecast, time away or a hidden window.
-   A caller hands it the moment: { type, cls, col, times, html(), sound(), picture(art, still) -> stop, onShow(still),
-   valid() }. It never touches the save or draws from Math.random. tests/polish-weight.cjs, tests/polish-time.cjs. */
-(() => {
-const DQ = window.DQ, UI = DQ.ui, S = () => DQ.S, R = DQ.TIME;
-if (!R) return;
-const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const popup = () => !!document.querySelector('.modal, .story-stage, .encounter-moment, #intro:not([hidden])');
-const fight = () => UI.view === 'combat' && !!DQ.act && DQ.act.kind === 'fight';
-const gate = () => R.gate({ sim: !!(DQ.sim && DQ.sim.on), forecasting: !!DQ.forecasting, hidden: document.hidden, calm: calm(), popup: popup(), fight: fight(), opening: !!(DQ.introLive && DQ.introLive()) });
-const page = v => DQ.toPage ? DQ.toPage(v) : v;
-const shown = el => !!el && el.isConnected && el.getClientRects().length > 0 && (r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth)(el.getBoundingClientRect());
-const ms = s => Math.round(s * 1000);
-
-const stats = { shown: 0, queued: 0, dropped: 0, stale: 0, finished: 0, byType: {} };
-const log = [];
-let showing = null, queue = [];
-
-/* at the top of the page, centred over the main view, clear of the menus */
-const place = el => {
-  const v = document.getElementById('view'), r = v && shown(v) ? v.getBoundingClientRect() : { left: 0, width: innerWidth, top: 60 };
-  const top = Math.max(r.top, 0) + (innerWidth <= 860 ? 8 : 14);
-  Object.assign(el.style, { left: page(r.left + r.width / 2) + 'px', top: page(top) + 'px' });
-};
-const show = m => {
-  const times = m.times, still = calm();
-  const el = document.createElement('div'); el.className = 'lw-moment ' + (m.cls || m.type);
-  el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  if (m.col) el.style.setProperty('--lwm-c', m.col);
-  el.innerHTML = m.html(); document.body.appendChild(el); place(el);
-  stats.shown++; stats.byType[m.type] = (stats.byType[m.type] || 0) + 1;
-  const rec = { type: m.type, id: m.id || null, at: performance.now(), still, text: el.textContent.trim(), end: null, ms: null }; log.push(rec); if (log.length > 40) log.shift();
-  let stop = null; const art = el.querySelector('.lwm-art');
-  if (m.picture && art) { try { stop = m.picture(art, still); } catch (e) { console.error('title picture', e); } }
-  if (m.sound) { try { m.sound(); } catch (e) {} }
-  if (m.onShow) { try { m.onShow(still); } catch (e) {} }
-  let done = false, timer = 0, anim = null;
-  const end = why => { if (done) return; done = true; rec.end = typeof why === 'string' ? why : 'time'; rec.ms = Math.round(performance.now() - rec.at); clearTimeout(timer); if (stop) { try { stop(); } catch (e) {} } el.remove(); if (showing === entry) showing = null; setTimeout(flush, 0); };
-  const entry = { el, m, still, finish: end }; showing = entry;
-  if (still) { timer = setTimeout(() => end('time'), ms(times.total)); return entry; }
-  const k1 = times.in / times.total, k2 = (times.in + times.hold) / times.total, out = 'cubic-bezier(.16,1,.3,1)';
-  anim = el.animate([{ opacity: 0, translate: '-50% -10px', easing: out }, { opacity: 1, translate: '-50% 0', offset: k1 }, { opacity: 1, translate: '-50% 0', offset: k2, easing: out }, { opacity: 0, translate: '-50% -6px' }],
-    { duration: ms(times.total), easing: 'linear', fill: 'both' });
-  anim.onfinish = () => end('done'); anim.oncancel = () => end('cancel');
-  return entry;
-};
-/* ask for a title: 'drop' (nothing now), 'queue' (it waits for a pop-up or a fight), 'busy' (it waits for the title on
-   screen), 'show' or 'still' */
-const request = m => {
-  const g = gate();
-  if (g === 'drop') { stats.dropped++; return 'drop'; }
-  if (g === 'queue' || showing) { queue = R.queueAdd(queue, m, performance.now()); stats.queued++; return g === 'queue' ? 'queue' : 'busy'; }
-  show(m); return g;
-};
-const flush = () => {
-  if (showing || !queue.length) return;
-  const n = queue.length; queue = R.queueReady(queue, performance.now()).filter(x => !x.valid || x.valid()); stats.stale += n - queue.length;
-  if (!queue.length) return;
-  const g = gate(); if (g === 'queue' || g === 'drop') return;
-  const m = R.queueNext(queue); queue = queue.filter(x => x !== m); show(m);
-};
-const finish = why => { if (showing) { stats.finished++; showing.finish(why || 'finish'); } };
-/* a click or a key finishes the title on screen (it never holds the click back: the title lets clicks through) */
-document.addEventListener('pointerdown', () => finish('pointer'), { capture: true, passive: true });
-document.addEventListener('keydown', e => { if (!e.repeat) finish('key ' + e.key); }, { capture: true, passive: true });
-const close0 = DQ.closeModal; if (close0) DQ.closeModal = (...a) => { const r = close0(...a); if (queue.length) setTimeout(flush, 320); return r; };
-DQ.on('act', () => { if (queue.length) setTimeout(flush, 0); });
-DQ.on('ui', () => { if (queue.length && !showing) flush(); });
-
-DQ.titleMoment = {
-  request, flush, finish, gate, stats, log,
-  showing: () => showing && { type: showing.m.type, id: showing.m.id || null, level: showing.m.level, still: showing.still, text: showing.el.textContent.trim() },
-  queued: () => queue.map(q => ({ type: q.type, id: q.id || null, level: q.level, rank: q.rank })),
-  /* tests: drop whatever waits */
-  clear: () => { queue = []; finish(); }
-};
-})();
-
-</script>
-<script>
 /* Idlewick: weighted moments (polish stage 1, owner 28 Nov 2026: "Every action answered", weight scales with
    significance; docs/polish-pass.md). js/weight_rules.js holds the timings table (seconds) and the decisions as pure
    functions; this file only draws and plays what they decide, after the game has already changed.
    - Levels: an ordinary skill or Hero level keeps today's answer (the rail row's glow) and adds a small chime pitched by
-     how many milestones are behind you. A milestone (10, 25, 50, 75, 90, 99) also gets a short title moment at the top
-     of the page ("Woodcutting 50" with the skill's emblem) and a deeper chord; 99 is the grandest. It needs no click,
-     lets every click through, and waits behind a pop-up or a fight on the combat stage. Several level-ups at once are one
+     how many milestones are behind you. A milestone (10, 25, 50, 75, 90, 99) plays a deeper chord instead, 99 the
+     grandest; its toast is the level's note (no title card, owner 7 Dec 2026). Several level-ups at once are one
      moment, for the biggest.
    - Finds (D.RARITY bands of their own chance): common keeps today's flight; uncommon and up glint on the flying item and
-     chime longer; rare and up light the work scene or the fight stage where they were found; the rarest get a title
-     the first time the hero ever finds that item (the save's acquisition history, S.seen.items).
+     chime longer; rare and up light the work scene or the fight stage where they were found.
    - Sales: one answer per gesture (Sell all junk included), coins dropping into the purse and a clunk that deepens with
      the sum, in a few bands; the purse keeps its number roll (js/finish.js).
    - Blows: crits and killing blows stagger the creature further (js/personality.js reads hitOf), land with a heavier
      sound and hold the stage sprites still for a hit-stop under 80 ms; a boss's first defeat keeps its story.
    Nothing here plays in a simulation, a forecast, time away (Welcome Back reports it) or a hidden window. Under Reduce
-   effects and reduced motion nothing moves: a title shows still, sounds still play. A click or a key finishes every
+   effects and reduced motion nothing moves; sounds still play. A click or a key finishes every
    effect at once. It never draws from Math.random (the game's rolls) or touches the save. tests/polish-weight.cjs. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, W = DQ.WEIGHT;
 if (!W) return;
 const T = W.T; DQ.weight = DQ.weight || {};
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const popup = () => !!document.querySelector('.modal, .story-stage, .encounter-moment, #intro:not([hidden])');
-const fight = () => UI.view === 'combat' && !!DQ.act && DQ.act.kind === 'fight';
-const gate = title => W.gate({ sim: !!(DQ.sim && DQ.sim.on), forecasting: !!DQ.forecasting, hidden: document.hidden, calm: calm(), popup: popup(), fight: fight(), title });
+const gate = () => W.gate({ sim: !!(DQ.sim && DQ.sim.on), forecasting: !!DQ.forecasting, hidden: document.hidden, calm: calm() });
 const page = v => DQ.toPage ? DQ.toPage(v) : v;
 const zoom = () => DQ.zoom || 1;
 const shown = el => !!el && el.isConnected && el.getClientRects().length > 0 && (r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth)(el.getBoundingClientRect());
 const ms = s => Math.round(s * 1000);
 
-const stats = { titles: 0, chimes: 0, finds: 0, lights: 0, sales: 0, coins: 0, stops: 0, hits: 0, queued: 0, hurried: 0, sounds: {} };
+const stats = { chimes: 0, finds: 0, lights: 0, sales: 0, coins: 0, stops: 0, hits: 0, hurried: 0, sounds: {} };
 const log = [];
 const note = (type, o) => { log.push({ type, at: performance.now(), ...o }); if (log.length > 40) log.shift(); };
 const play = (name, delay = 0) => { if (!name || !DQ.sfx) return; stats.sounds[name] = (stats.sounds[name] || 0) + 1;
@@ -63360,7 +63195,7 @@ const play = (name, delay = 0) => { if (!name || !DQ.sfx) return; stats.sounds[n
 const live = new Set();
 const track = anim => { if (!anim) return anim; const e = { finish: () => { try { anim.finish(); } catch (x) { try { anim.cancel(); } catch (y) {} } } }; live.add(e);
   const off = () => live.delete(e); anim.addEventListener('finish', off); anim.addEventListener('cancel', off); return anim; };
-const hurry = () => { if (DQ.titleMoment) DQ.titleMoment.finish(); if (!live.size) return; stats.hurried++; for (const e of [...live]) { try { e.finish(); } catch (x) {} } };
+const hurry = () => { if (!live.size) return; stats.hurried++; for (const e of [...live]) { try { e.finish(); } catch (x) {} } };
 document.addEventListener('pointerdown', hurry, { capture: true, passive: true });
 document.addEventListener('keydown', e => { if (!e.repeat) hurry(); }, { capture: true, passive: true });
 
@@ -63389,42 +63224,18 @@ const glintVars = () => { const B = D.RARITY || []; const root = document.docume
   root.setProperty('--lw-glint-s', ms(T.find.glint) + 'ms'); };
 try { glintVars(); } catch (e) { /* headless start-up without a canvas: the flight simply has no star */ }
 
-/* ---------- the title moment: drawn by the shared component (js/title_moment.js), which keeps one title on screen and
-   one queue for every kind of title (stage 5's days, seasons, regions and chapters too), behind pop-ups and fights ---------- */
-const titleHtml = m => {
-  if (m.type === 'find') { const it = D.ITEMS[m.id], A = DQ.pixelArt || {}, u = A.itemUrl && A.itemUrl(m.id), lg = (u && A.logicalOf && A.logicalOf(u)) || [16, 16];
-    /* the item's own sprite at 4x its drawn size (whole-number scale, as js/pixel_runtime.js keeps it) */
-    return `<span class="lwm-art">${u ? `<img class="pxa" src="${u}" alt="" width="${lg[0] * 4}" height="${lg[1] * 4}">` : DQ.itemIco(it)}</span><span class="lwm-txt"><small>${DQ.esc(m.label)} find</small><b>${DQ.esc(it.name)}</b></span>`; }
-  const hero = m.who === 'hero', name = hero ? 'Hero level' : (D.SK[m.id] || {}).name || 'Level';
-  const art = hero ? (DQ.heroFigureUrl ? `<img class="pxa" src="${DQ.heroFigureUrl(S().look)}" width="72" height="96" alt="">` : DQ.ico('star')) : DQ.artImage ? DQ.artImage('skill', m.id, 64, 'pxa', '') : DQ.ico(m.id);
-  return `<span class="lwm-art">${art}</span><span class="lwm-txt"><small>${m.rank === W.MARKS.length ? 'Mastered' : 'Milestone'}</small><b>${DQ.esc(name)} ${m.level}</b></span>`;
-};
-const TM = () => DQ.titleMoment;
-const title = m => {
-  if (gate(true) === 'drop' || !TM()) return;
-  const col = m.col || (m.type === 'level' && m.who !== 'hero' && D.SK[m.id] ? D.SK[m.id].col : null);
-  const r = TM().request({ ...m, cls: `${m.type}${m.rank === W.MARKS.length ? ' grand' : ''}${m.band ? ' band-' + m.band : ''}`, col,
-    times: m.times || W.titleTimes(m.rank || 0), html: () => titleHtml(m), sound: m.chord ? () => play(m.chord, T.title.chord) : null,
-    onShow: still => { stats.titles++; note('title', { m: { type: m.type, id: m.id, level: m.level, rank: m.rank, band: m.band }, still }); } });
-  if (r === 'queue') { stats.queued++; note('queued', { m: { type: m.type, id: m.id, level: m.level } }); }
-};
-const flush = () => TM() && TM().flush();
-
 /* ---------- levels ---------- */
 let batch = null;
 const levelUp = (who, id, level) => {
-  if (gate(false) === 'drop') return;
+  if (gate() === 'drop') return;
   if (!batch) { batch = []; queueMicrotask(flushLevels); }
   batch.push({ who, id, level });
 };
 const flushLevels = () => {
   const L = batch; batch = null; const m = W.levelMoment(L); if (!m) return;
   stats.chimes++; note('level', { who: m.who, id: m.id, level: m.level, rank: m.rank, sound: m.sound });
-  /* an ordinary level: the chime; a milestone: the chime now if its title has to wait, else the chord with the title */
-  const g = m.title ? gate(true) : 'show';
-  if (!m.title) return play(m.sound, T.level.chime);
-  if (g === 'queue') play('lvchime' + Math.min(5, Math.max(0, m.band - 1)), T.level.chime);
-  title({ ...m, chord: m.sound });
+  /* an ordinary level: the chime; a milestone: its deeper chord (owner, 7 Dec 2026: no title card; the level is a toast) */
+  play(m.sound, m.title ? T.milestone.at : T.level.chime);
 };
 DQ.on('levelup', (sk, to) => levelUp('skill', sk, to));
 DQ.on('herolevel', (from, to) => levelUp('hero', null, to));
@@ -63433,7 +63244,7 @@ DQ.on('herolevel', (from, to) => levelUp('hero', null, to));
 const recording = () => !(DQ.sim && DQ.sim.on) && !DQ.forecasting && DQ.act && DQ.act.kind !== 'fight';
 let got = null, huntOut = null, lastFind = null, gemTask = null;
 /* the first time the hero ever finds an item, read from the save's own acquisition history (S.seen.items, which
-   DQ.grant keeps) just before the grant records it; only a first epic find gets the title. Nothing new is saved. */
+   DQ.grant keeps) just before the grant records it. Nothing new is saved. */
 const firstEver = id => { const seen = (S() && S().seen && S().seen.items) || {}; return !seen[id] && DQ.have(id) === 0; };
 let firsts = null;
 const grant0 = DQ.grant;
@@ -63467,7 +63278,7 @@ const light = (scene, at, col, scale) => {
   anim.onfinish = anim.oncancel = () => el.remove(); track(anim);
 };
 const answerFind = (f, where) => {
-  const g = gate(false); if (g === 'drop') return;
+  const g = gate(); if (g === 'drop') return;
   stats.finds++; note('find', { id: f.id, band: f.tier.band, sound: f.tier.sound, where });
   if (gemTask) gemTask.claimed = true;
   play(f.tier.sound, T.find.chime);
@@ -63475,7 +63286,6 @@ const answerFind = (f, where) => {
     if (where === 'fight') { const ar = document.querySelector('.encounter-arena'), foe = document.getElementById('av-foe'); if (shown(ar) && shown(foe)) light(ar, foe, f.tier.col, 4); }
     else { const sc = sceneEl(); if (sc) light(sc, sc.querySelector('.scene-target') || sc, f.tier.col, 3); }
   }
-  if (f.tier.title && f.first) title({ type: 'find', id: f.id, band: f.tier.band, label: f.tier.label, col: f.tier.col, rank: 0, chord: null, times: W.titleTimes(0) });
 };
 DQ.on('workcycle', ev => {
   const g = got, out = huntOut; got = null; lastFind = null; if (!g || !g.size || !ev) return;
@@ -63503,7 +63313,7 @@ document.addEventListener('pointerdown', pressAt, { capture: true, passive: true
 document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') pressAt({ target: document.activeElement }); }, { capture: true, passive: true });
 const sell0 = DQ.sell;
 DQ.sell = (...a) => {
-  const answer = gate(false) !== 'drop';
+  const answer = gate() !== 'drop';
   if (answer) selling++; let r; try { r = sell0(...a); } finally { if (answer) selling--; }
   if (answer && r > 0) { if (!sale) { sale = { coins: 0, n: 0 }; queueMicrotask(flushSale); } sale.coins += r; sale.n++; }
   return r;
@@ -63511,7 +63321,7 @@ DQ.sell = (...a) => {
 const purse = () => [document.querySelector('#hud .h-coin'), document.querySelector('.hud .h-coin')].find(shown) || null;
 const flushSale = () => {
   const s = sale; sale = null; const b = W.saleBand(s.coins); if (!b) return;
-  const g = gate(false); if (g === 'drop') return;
+  const g = gate(); if (g === 'drop') return;
   stats.sales++; note('sale', { coins: s.coins, band: b.band, sound: b.sound, drop: b.coins });
   play(b.sound, 0); /* the clunk itself waits for the first coin to land (T.sale.clunk, inside the sound) */
   if (g !== 'show') return;
@@ -63557,7 +63367,7 @@ const hitStop = sec => {
   live.add(entry); setTimeout(entry.finish, ms(sec));
 };
 const answerHit = (w, delay) => {
-  const g = gate(false); if (g === 'drop' || UI.view !== 'combat') return;
+  const g = gate(); if (g === 'drop' || UI.view !== 'combat') return;
   stats.hits++; note('hit', { tier: w.tier, sound: w.sound, stop: w.stop });
   const at = Math.max(0, delay - 180) + ((DQ.battleTiming && DQ.battleTiming.impact) || 390);
   const go = () => { if (document.hidden || UI.view !== 'combat') return; play(w.sound); if (w.stop && g === 'show' && !calm()) hitStop(w.stop); };
@@ -63568,264 +63378,13 @@ Object.assign(DQ.weight, {
   stats, log, track, hurry, hitOf,
   lastWorkFind: ev => lastFind && lastFind.ev === ev ? lastFind : null,
   dropTier: d => d && d.rar ? W.findTier(d.rar[3], { unique: !!(D.ITEMS[d.id] || {}).unique }) : null,
-  showing: () => TM() ? TM().showing() : null,
-  queued: () => TM() ? TM().queued() : [],
-  flush,
   /* tests and the Art showcase: run a moment directly, through the same gates */
   levelUp: (who, id, level) => levelUp(who, id, level),
   find: (id, chance, where = 'work', first = firstEver(id)) => { const t = W.findTier(chance, { unique: !!(D.ITEMS[id] || {}).unique }); if (t && t.band >= 1) answerFind({ id, chance, tier: t, first }, where); },
-  sale: coins => { if (gate(false) === 'drop') return; if (!sale) { sale = { coins: 0, n: 0 }; queueMicrotask(flushSale); } sale.coins += coins; sale.n++; },
+  sale: coins => { if (gate() === 'drop') return; if (!sale) { sale = { coins: 0, n: 0 }; queueMicrotask(flushSale); } sale.coins += coins; sale.n++; },
   hit: (tier, delay = 180) => { const w = W.hitTier(tier); if (w) answerHit(w, delay); return w; },
   stop: hitStop
 });
-})();
-
-</script>
-<script>
-/* Idlewick: time passing (polish stage 5, owner 28 Nov 2026: "the big ones (a new season, a new chapter) get a short
-   title moment that takes no clicks"; docs/polish-pass.md). js/time_rules.js holds the timings table (seconds) and the
-   decisions as pure functions; js/title_moment.js shows one title at a time; this file draws the titles' little
-   pictures and wires the moments to the game, after the game has already changed:
-   - A new day: the first time you play after dawn by your own clock each day, "Day 12" with the town you are in and its
-     weather from town_life.js, over a small picture of that morning (the sky by the hour, the sun or the moon, the
-     weather falling, the ground in its season, a cottage with its window lit). Under Always daytime the picture is plain
-     day; with the weather switched off there is no weather.
-   - The season turning: the first day you play in a new season (the real month, as DQ.season() has it) the day's title
-     becomes the season's, "Autumn on the old road", over a tree in that season with its leaves, snow, blossom or
-     butterflies inside the picture. It carries the day, so there is one moment, never two.
-   - A new region: the first arrival in a town (this replaces the old arrival sting in js/adventures.js) gets its name,
-     its kind of place, a line in the game's voice, a view of the town as it stands (its landmark, cropped from its own
-     scene at 1x) and the opening phrase of its own music theme.
-   - A new chapter: accepting a main-story quest whose chapter has no scene of its own on the story screen (the
-     Willowbrook chapters have theirs) gives its name and its giver's portrait over a page turn.
-   Nothing here plays in a simulation, a forecast, time away (Welcome Back reports it; a day due then waits behind it), a
-   hidden window or the first-hour flow (the opening, the first quest, the first half hour: the day is still counted,
-   quietly). Under Reduce effects the title and its picture stand still. A click or a key finishes it. It never draws
-   from Math.random. The save gains only S.seen.days ({ last, n, season }; see time_rules.js). Automated browsers leave
-   all of it alone unless localStorage['idlewick.time'] = '1'. tests/polish-time.cjs. */
-(() => {
-const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, R = DQ.TIME;
-if (!R) return;
-const T = R.T, esc = DQ.esc, TM = () => DQ.titleMoment;
-const ms = s => Math.round(s * 1000);
-const stats = { checks: 0, days: 0, seasons: 0, regions: 0, chapters: 0, absorbed: 0, sounds: {} };
-const quiet = () => !!((DQ.sim && DQ.sim.on) || DQ.forecasting);
-const enabled = () => { if (!navigator.webdriver) return true; try { return localStorage.getItem('idlewick.time') === '1'; } catch (e) { return false; } };
-const clock = () => (DQ.timeNow ? DQ.timeNow() : new Date());
-const firstQuestDone = () => !!(D.QM && D.QM.first_steps && DQ.questState && DQ.questState(D.QM.first_steps) === 'done');
-const firstRun = () => R.suppressed({ opening: !!(DQ.introLive && DQ.introLive()), firstQuestDone: firstQuestDone(), playtime: S().playtime });
-const play = name => { if (!name || !DQ.sfx) return; stats.sounds[name] = (stats.sounds[name] || 0) + 1; DQ.sfx(name); };
-const html = (art, t) => `<span class="lwm-art">${art}</span><span class="lwm-txt"><small>${esc(t.small)}</small><b>${esc(t.big)}</b>${t.line ? `<em>${esc(t.line)}</em>` : ''}</span>`;
-
-/* ================= the little pictures, drawn in code at 32 x 32 and shown at 2x ================= */
-const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const mix = (a, b, k) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
-const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
-/* each silhouette outlined in its material's darkest colour: every empty pixel beside a filled one */
-const outline = (c, col) => { const x = c.getContext('2d'), w = c.width, h = c.height, d = x.getImageData(0, 0, w, h).data, on = (X, Y) => X >= 0 && Y >= 0 && X < w && Y < h && d[(Y * w + X) * 4 + 3] > 0;
-  x.fillStyle = col; for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) if (!on(X, Y) && (on(X - 1, Y) || on(X + 1, Y) || on(X, Y - 1) || on(X, Y + 1))) x.fillRect(X, Y, 1, 1); return c; };
-/* five-step ramps, light to dark: warm lights, cool shadows */
-const SKY = { dawn: ['#2e3366', '#5a4478', '#9c5a7c', '#e08a6a', '#f4bc7c'], day: ['#3f6fc0', '#4d80cc', '#5f92d6', '#78a6e0', '#96bce8'],
-  dusk: ['#24264e', '#4c3462', '#8e4a5e', '#d0704a', '#eea05a'], night: ['#0c1230', '#11183a', '#162044', '#1c264e', '#222c58'] };
-const GROUND = { spring: ['#9ad870', '#78c058', '#5aa246', '#428436', '#2a5a26'], summer: ['#86c45c', '#68aa48', '#4e8e3a', '#3a702e', '#244a20'],
-  autumn: ['#e0b860', '#c49a48', '#a07a3a', '#7a5a2c', '#4a361c'], winter: ['#f6faff', '#dfe8f6', '#c0cce2', '#97a6c4', '#5e6c8e'] };
-const CANOPY = { spring: ['#b4e88a', '#8ed06a', '#6cb452', '#4e9440', '#2e6428'], summer: ['#9ed468', '#78ba4e', '#58a03e', '#3e8232', '#245422'],
-  autumn: ['#ffd46a', '#f4a640', '#dc7432', '#b04a26', '#6e2a18'] };
-const BARK = ['#a87850', '#7a5436', '#523822', '#2e1e12'];
-const BANDS = [[0, 5], [5, 9], [9, 13], [13, 17], [17, 22]];
-const sky = (x, ramp) => BANDS.forEach(([a, b], i) => px(x, ramp[i], 0, a, 32, b - a));
-/* a hill: an outline along its top in the darkest colour, a lit row under it, then mid and shade */
-const hill = (x, ramp, top) => { for (let X = 0; X < 32; X++) { const y = top(X); px(x, ramp[4], X, y); px(x, ramp[0], X, y + 1); px(x, ramp[1], X, y + 2, 1, 2); px(x, ramp[2], X, y + 4, 1, 3); px(x, ramp[3], X, y + 7, 1, 32 - y - 7); } };
-/* a sphere-lit round form (the canopy, a cloud), lit from the top-left, in a five-step ramp */
-const sphere = (x, cx, cy, rx, ry, ramp) => { for (let Y = Math.floor(cy - ry); Y <= cy + ry; Y++) for (let X = Math.floor(cx - rx); X <= cx + rx; X++) {
-  const nx = (X + .5 - cx) / rx, ny = (Y + .5 - cy) / ry, r2 = nx * nx + ny * ny; if (r2 > 1) continue;
-  const nz = Math.sqrt(1 - r2), l = (-nx * .55 - ny * .6 + nz * .58); px(x, ramp[l > .82 ? 0 : l > .55 ? 1 : l > .25 ? 2 : 3], X, Y); } };
-const cottage = (season, lit) => { const c = canvas(12, 12), x = c.getContext('2d'), wall = ['#f0e2c4', '#d8c6a0', '#b49a74'], roof = season === 'winter' ? ['#ffffff', '#e2eaf6', '#a8b4cc'] : ['#d8b060', '#b08a40', '#7a5a28'];
-  px(x, wall[0], 2, 6, 2, 5); px(x, wall[1], 4, 6, 4, 5); px(x, wall[2], 8, 6, 1, 5);
-  for (let i = 0; i < 5; i++) { px(x, roof[0], 1 + i, 5 - i, 1, 1); px(x, roof[1], 2 + i, 5 - i, 8 - 2 * i, 1); px(x, roof[2], 9 - i, 5 - i, 1, 1); }
-  px(x, '#7a5a3a', 8, 0, 1, 2); px(x, lit ? '#ffd070' : '#3e5266', 3, 7, 2, 2); if (!lit) px(x, '#9ab8d8', 3, 7); px(x, '#5a3a22', 6, 8, 1, 3);
-  return outline(c, '#2e2218'); };
-/* a line of pixels (Bresenham), and bare branches with snow along their tops */
-const line = (x, x0, y0, x1, y1, col, at) => { let dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx + dy;
-  for (;;) { px(x, col, x0, y0); if (at) at.push([x0, y0]); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } };
-const bare = (x, branches) => { const pts = []; for (const b of branches) line(x, ...b, BARK[1], pts);
-  const d = x.getImageData(0, 0, x.canvas.width, x.canvas.height).data, w = x.canvas.width;
-  for (const [X, Y] of pts) if (Y > 0 && !d[((Y - 1) * w + X) * 4 + 3]) px(x, '#ffffff', X, Y - 1); };
-const smallTree = season => { const c = canvas(11, 13), x = c.getContext('2d');
-  if (season === 'winter') bare(x, [[5, 8, 2, 3], [5, 8, 9, 2], [5, 7, 5, 1], [3, 5, 1, 4], [7, 4, 9, 5]]);
-  else sphere(x, 5.5, 4.6, 4.6, 4, CANOPY[season] || CANOPY.summer);
-  px(x, BARK[0], 4, 8, 1, 4); px(x, BARK[1], 5, 8, 1, 4); px(x, BARK[2], 6, 9, 1, 3); px(x, BARK[1], 3, 12); px(x, BARK[2], 6, 12);
-  return outline(c, season === 'winter' ? BARK[3] : (CANOPY[season] || CANOPY.summer)[4]); };
-const cloudSprite = () => { const c = canvas(10, 5), x = c.getContext('2d'), ramp = ['#f4f2ee', '#dcdce4', '#b8bcca', '#9aa0b4'];
-  sphere(x, 3.5, 2.6, 3, 2.2, ramp); sphere(x, 6.5, 2.2, 3, 2.2, ramp); return outline(c, '#7a8098'); };
-
-/* the morning picture's still layer: sky, sun or moon, stars, hills, the cottage and a tree */
-const dayBase = ({ phase, season, weather, hour }) => {
-  const c = canvas(32, 32), x = c.getContext('2d'), grey = weather === 'rain' || weather === 'snow' || weather === 'mist';
-  let ramp = SKY[phase] || SKY.day; if (grey) ramp = ramp.map(v => mix(v, '#8890a0', .45)); else if (weather === 'cloud') ramp = ramp.map(v => mix(v, '#9aa4b8', .25));
-  sky(x, ramp);
-  const s = R.sunAt(phase === 'day' && hour == null ? 13 : hour);
-  if (phase === 'night') { if (!grey) for (const [X, Y] of [[3, 3], [8, 8], [13, 2], [27, 12], [17, 9], [5, 14], [29, 3]]) px(x, '#e8ecff', X, Y);
-    const m = canvas(7, 7), mx = m.getContext('2d'); sphere(mx, 3.5, 3.5, 2.6, 2.6, ['#fbf8ea', '#eae6d2', '#cfcab4', '#a8a690']); px(mx, ramp[1], 4, 2, 2, 3); outline(m, '#6a6a82');
-    x.globalAlpha = grey ? .45 : 1; x.drawImage(m, s.x - 3, s.y - 3); x.globalAlpha = 1; }
-  else { const m = canvas(9, 9), mx = m.getContext('2d'); sphere(mx, 4.5, 4.5, 3.2, 3.2, ['#fff6c8', '#ffe27a', '#ffc84a', '#f6a63a']); outline(m, '#e07a2a');
-    x.globalAlpha = grey ? .4 : 1; x.drawImage(m, s.x - 4, s.y - 4); x.globalAlpha = 1; }
-  let g = GROUND[season] || GROUND.autumn; if (phase === 'night') g = g.map(v => mix(v, '#141a3c', .55)); else if (phase !== 'day') g = g.map(v => mix(v, '#e08a6a', .14));
-  hill(x, g.map(v => mix(v, ramp[3], .35)), X => 19 + Math.round(1.6 * Math.sin(X / 4.5 + .8)));
-  const front = X => 24 + Math.round(1.8 * Math.sin(X / 6 + 2.4));
-  hill(x, g, front);
-  const lit = phase !== 'day';
-  /* the tree on the left and the cottage on the right, below the sun's path (js/time_rules.js sunAt); after dark they
-     sit in the night's blue, and only the window keeps its lamp */
-  const dim = { night: ['#141a3c', .5], dawn: ['#5a3a6a', .18], dusk: ['#4a2e5a', .22] }[phase];
-  const tinted = c => { if (dim) { const t = c.getContext('2d'); t.globalCompositeOperation = 'source-atop'; t.globalAlpha = dim[1]; t.fillStyle = dim[0]; t.fillRect(0, 0, c.width, c.height); t.globalAlpha = 1; t.globalCompositeOperation = 'source-over'; } return c; };
-  x.drawImage(tinted(smallTree(season)), 1, front(6) - 11);
-  const cy = front(21) - 9; x.drawImage(tinted(cottage(season, lit)), 16, cy); if (lit) px(x, '#ffd070', 19, cy + 7, 2, 2);
-  return c;
-};
-/* the season picture's still layer: the sky in the season's light, the ground, and a tree in its season */
-const seasonBase = season => {
-  const c = canvas(32, 32), x = c.getContext('2d'), tint = { autumn: ['#f0b070', .25], winter: ['#c8d0e0', .45], spring: ['#f8d0e0', .15], summer: ['#ffffff', 0] }[season] || ['#ffffff', 0];
-  sky(x, SKY.day.map(v => mix(v, tint[0], tint[1])));
-  const g = GROUND[season] || GROUND.autumn; for (let X = 0; X < 32; X++) { const y = 25 + (X % 9 === 4 ? -1 : 0); px(x, g[4], X, y); px(x, g[0], X, y + 1); px(x, g[1], X, y + 2, 1, 2); px(x, g[2], X, y + 4, 1, 2); px(x, g[3], X, y + 6, 1, 3); }
-  const t = canvas(32, 28), tx = t.getContext('2d');
-  /* the trunk, lit on its left, with a root either side */
-  px(tx, BARK[0], 14, 15, 1, 11); px(tx, BARK[1], 15, 15, 2, 11); px(tx, BARK[2], 17, 15, 1, 11); px(tx, BARK[1], 13, 25); px(tx, BARK[2], 18, 25);
-  if (season === 'winter') {
-    /* bare branches with snow along their tops */
-    bare(tx, [[15, 16, 7, 8], [16, 16, 25, 7], [15, 12, 10, 3], [16, 12, 21, 3], [16, 14, 16, 2], [10, 11, 5, 8], [21, 10, 27, 9], [12, 6, 13, 3], [19, 6, 18, 2], [8, 9, 6, 5], [23, 8, 24, 4]]);
-    px(tx, BARK[0], 14, 13, 1, 3); px(tx, BARK[1], 15, 13, 2, 3);
-    outline(t, BARK[3]);
-  } else {
-    const ramp = CANOPY[season] || CANOPY.summer; px(tx, BARK[1], 12, 14, 2, 1); px(tx, BARK[1], 18, 13, 2, 1);
-    sphere(tx, 16, 9.5, 9.5, 7.5, ramp); sphere(tx, 10.5, 12, 4.2, 3.6, ramp); sphere(tx, 21.5, 11.5, 4.4, 3.8, ramp);
-    if (season === 'spring') for (let i = 0; i < 16; i++) { const h1 = (i * 7919 + 13) % 97 / 97, h2 = (i * 104729 + 7) % 89 / 89, X = Math.round(8 + h1 * 16), Y = Math.round(4 + h2 * 11);
-      if (tx.getImageData(X, Y, 1, 1).data[3]) px(tx, i % 3 ? '#ffe0ee' : '#f6a8c8', X, Y); }
-    if (season === 'autumn') for (let i = 0; i < 6; i++) px(x, ['#f4a640', '#dc7432', '#b04a26'][i % 3], 5 + i * 4, 27 + (i % 2));
-    outline(t, ramp[4]);
-  }
-  x.drawImage(t, 0, 0);
-  if (season === 'winter') for (let X = 0; X < 32; X += 3) px(x, '#ffffff', X, 24);
-  return c;
-};
-/* what moves inside a picture, drawn over its still layer at t seconds */
-const particles = (x, kind, n, t) => {
-  for (let i = 0; i < n; i++) { const p = R.drift(kind, i, t);
-    if (kind === 'rain') { x.globalAlpha = .75; px(x, '#c8dcf6', p.x, p.y, 1, 2); x.globalAlpha = 1; }
-    else if (kind === 'snow') px(x, '#ffffff', p.x, p.y);
-    else if (kind === 'leaf') px(x, ['#f4a640', '#dc7432', '#ffd46a'][i % 3], p.x, p.y, p.f ? 2 : 1, p.f ? 1 : 2);
-    else if (kind === 'petal') px(x, i % 2 ? '#ffd6e6' : '#f6a8c8', p.x, p.y, p.f ? 2 : 1, 1);
-    else if (kind === 'butterfly') { const col = i % 2 ? '#f4f6ff' : '#ffd84a', lo = i % 2 ? '#a8b8e0' : '#e89a2a', dk = i % 2 ? '#2e3a6a' : '#6a3a10';
-      /* wings open (two each side, the lower one in shade) or folded up over the back */
-      if (p.f) { px(x, col, p.x - 2, p.y - 2, 2, 2); px(x, col, p.x + 1, p.y - 2, 2, 2); px(x, lo, p.x - 1, p.y); px(x, lo, p.x + 1, p.y); }
-      else { px(x, col, p.x - 1, p.y - 3, 1, 2); px(x, lo, p.x + 1, p.y - 3, 1, 2); }
-      px(x, dk, p.x, p.y - 2, 1, 3); } }
-};
-const weatherLayer = (x, weather, phase, t) => {
-  if (weather === 'rain') particles(x, 'rain', R.PARTICLES.rain[1], t);
-  else if (weather === 'snow') particles(x, 'snow', R.PARTICLES.snow[1], t);
-  else if (weather === 'mist') { x.globalAlpha = .3; for (const [y, k] of [[21, 0], [26, .5]]) { const off = Math.floor(((t / T.pic.mist + k) % 1) * 32); for (let X = 0; X < 32; X++) if ((X + off) % 16 < 11) px(x, '#e6ecf4', X, y, 1, 2); } x.globalAlpha = 1; }
-  else if (weather === 'cloud') { const cl = sprites.cloud || (sprites.cloud = cloudSprite()); [[3, 0], [9, .55]].forEach(([y, k]) => x.drawImage(cl, Math.round(((t / T.pic.cloud + k) % 1) * 46) - 12, y)); }
-  else if (phase === 'night') for (const [i, X, Y] of [[0, 8, 8], [1, 27, 12], [2, 13, 2]]) if (Math.floor(t / T.pic.twinkle + i * .37) % 3 === 0) px(x, '#9aa8d8', X, Y);
-};
-const sprites = {};
-/* a picture in the title's art well: a canvas at 2x, its still layer drawn once and what moves redrawn on DQ.frame */
-const picture = (base, moving) => (art, still) => {
-  const c = canvas(32, 32), x = c.getContext('2d'); c.className = 'pxa lwm-pic'; c.width = 32; c.height = 32; c.style.width = '64px'; c.style.height = '64px';
-  c.setAttribute('aria-hidden', 'true'); art.appendChild(c);
-  const draw = t => { x.clearRect(0, 0, 32, 32); x.drawImage(base, 0, 0); moving(x, t); };
-  if (still) { draw(T.pic.still); return null; }
-  const t0 = performance.now(); let on = true; draw(0);
-  const fn = () => { if (!on || !c.isConnected) return false; draw((performance.now() - t0) / 1000); };
-  DQ.frame.add(fn); return () => { on = false; DQ.frame.remove(fn); };
-};
-
-/* ================= the four moments ================= */
-const townName = id => (D.TOWN[id] || {}).name || '';
-const weatherNow = town => { const on = !(S().settings && S().settings.townWeather === false), wx = on && DQ.townWeather ? DQ.townWeather(town) : 'clear'; return { wx, word: R.weatherWord(wx, town, on) }; };
-const hourNow = () => (DQ.townHour ? DQ.townHour() : new Date().getHours());
-const dayMoment = mo => {
-  const town = S().town, w = weatherNow(town), hour = hourNow(), phase = R.phaseOf(hour), season = mo.season || R.seasonOf(clock());
-  if (mo.type === 'season') {
-    const t = R.seasonText({ season, day: mo.day, town: townName(town), weather: w.word }), [kind, n] = R.PARTICLES[season] || ['leaf', 6], base = seasonBase(season);
-    stats.seasons++;
-    return { type: 'season', id: season, cls: 'time season ' + season, col: { autumn: '#e0a050', winter: '#a8c8f0', spring: '#f4a6c6', summer: '#9ad870' }[season], times: R.titleTimes('season'),
-      html: () => html('', t), picture: picture(base, (x, s) => particles(x, kind, n, s)), sound: () => play('time_' + season), text: t };
-  }
-  const t = R.dayText({ day: mo.day, town: townName(town), weather: w.word }), base = dayBase({ phase, season, weather: w.wx, hour });
-  stats.days++;
-  return { type: 'day', id: 'day' + mo.day, cls: 'time day ' + phase, col: phase === 'night' ? '#9aa8d8' : '#f2c27a', times: R.titleTimes('day'),
-    html: () => html('', t), picture: picture(base, (x, s) => weatherLayer(x, w.wx, phase, s)), sound: () => play('time_day'), text: t };
-};
-const regionMoment = id => {
-  const town = D.TOWN[id], t = R.regionText({ id, name: town.name, tag: town.tag }), A = DQ.pixelArt || {};
-  let art = '';
-  /* one art pixel per design pixel (owner, 5 Dec 2026): the town is drawn at k times the detail (A.logicalOf keeps its
-     640 x 360 size), so its landmark is cropped from it at that k, an 84 x 54 window of the scene at 2x */
-  try { const url = DQ.sceneUrl && DQ.sceneUrl(id), meta = A.sceneMeta && A.sceneMeta[id], lm = meta && meta.landmark, lg = (url && A.logicalOf && A.logicalOf(url)) || [640, 360], k = A.fineK ? A.fineK(2) : 1, W = k > 1 ? 84 : 112, H = k > 1 ? 54 : 72;
-    /* the landmark whole when it fits, else its top (the windmill's sails, the lighthouse's lamp) */
-    const cx = lm ? lm.x + lm.w / 2 : 320, top = lm ? (lm.h <= H - 8 ? lm.y + lm.h / 2 - H / 2 : lm.y - 4) : 180 - H / 2;
-    const X = Math.max(0, Math.min(lg[0] - W, Math.round(cx - W / 2))), Y = Math.max(0, Math.min(lg[1] - H, Math.round(top)));
-    if (url) art = `<span class="lwm-scene" aria-hidden="true" style="width:${W * k}px;height:${H * k}px;background-image:url('${url}');background-size:${lg[0] * k}px ${lg[1] * k}px;background-position:-${X * k}px -${Y * k}px"></span>`; } catch (e) { console.error("arrival picture", e); }
-  stats.regions++;
-  return { type: 'region', id, cls: 'time region', col: town.col || '#d8b050', times: R.titleTimes('region'), html: () => html(art, t), sound: () => play('time_region_' + id), valid: () => S().town === id, text: t };
-};
-const chapterMoment = q => {
-  const t = R.chapterText({ name: q.name, giver: q.giver, town: townName(q.town) }), art = DQ.folkPortrait ? DQ.folkPortrait(q.giver, 64, 'pxa') : '';
-  stats.chapters++;
-  return { type: 'chapter', id: q.id, cls: 'time chapter', col: '#e2c072', times: R.titleTimes('chapter'), html: () => html(art || DQ.ico('quest'), t), sound: () => play('time_chapter'),
-    valid: () => ['active', 'ready'].includes(DQ.questState(q)), text: t };
-};
-const request = m => TM() ? TM().request(m) : 'drop';
-
-/* ---------- a new day (and the season it may bring): looked at while someone plays ---------- */
-let lastInput = -1e9, lastCheck = -1e9;
-const touched = () => { lastInput = performance.now(); };
-document.addEventListener('pointerdown', touched, { capture: true, passive: true });
-document.addEventListener('keydown', touched, { capture: true, passive: true });
-const check = () => {
-  if (!enabled() || !DQ.started || quiet() || document.hidden || !S()) return null;
-  if (performance.now() - lastInput > T.playing * 1000) return null;
-  stats.checks++;
-  const seen = S().seen = S().seen || {}, rec0 = seen.days, date = clock();
-  const seed = rec0 ? 1 : R.seedDays((Array.isArray(S().journal) ? S().journal : []).map(e => e && e.t), date);
-  const fr = firstRun(), { rec, moment } = R.step(rec0, date, { firstRun: fr, seed });
-  if (rec !== rec0) seen.days = rec;
-  if (!moment) { if (rec !== rec0) stats.absorbed++; return null; }
-  const m = dayMoment(moment); request(m); return m.type;
-};
-DQ.on('ui', () => { const t = performance.now(); if (t - lastCheck < T.check * 1000) return; lastCheck = t; check(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(check, 0); });
-
-/* ---------- a first arrival: js/adventures.js calls this where it used to play its sting ---------- */
-DQ.arrivalMoment = id => {
-  if (quiet()) return;
-  if (!enabled() || !D.TOWN[id] || firstRun()) return DQ.sfx && DQ.sfx('region');
-  /* built now (the town as it stands), asked for once the travel has finished its own work (the new town's page), so
-     that work never eats into the title's time */
-  const m = regionMoment(id); setTimeout(() => { if (m.valid()) request(m); }, 0);
-};
-/* ---------- a chapter: a main-story quest accepted, when the story screen has no scene for it ---------- */
-const hasScene = id => Object.values(D.STORY_SCENES || {}).some(s => s.quest === id && (!DQ.storyCinematic || DQ.storyCinematic(s)));
-const start0 = DQ.startQuest;
-if (start0) DQ.startQuest = (id, ...a) => {
-  const q = D.QM[id], before = q && DQ.questState(q), r = start0(id, ...a);
-  if (q && enabled() && !quiet() && R.chapterDue({ main: !!q.main, hasScene: hasScene(id), before, after: DQ.questState(q) }) && !firstRun()) request(chapterMoment(q));
-  return r;
-};
-
-DQ.timeMoments = {
-  stats, check, enabled, firstRun,
-  record: () => (S() && S().seen && S().seen.days) || null,
-  /* tests and screenshots: build a moment as the game would and ask for it, through the same gates */
-  show: (type, o = {}) => {
-    if (type === 'region') return request(regionMoment(o.id || S().town));
-    if (type === 'chapter') return request(chapterMoment(D.QM[o.id]));
-    return request(dayMoment({ type, day: o.day || ((S().seen.days || {}).n || 1), season: o.season }));
-  },
-  pictures: { dayBase, seasonBase, particles, weatherLayer }
-};
 })();
 
 </script>
@@ -65023,6 +64582,37 @@ DQ.on('shop', () => setTimeout(mark, 0));
     if (document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver && localStorage['idlewick.sweep'] !== '1') return;
     const r = b.getBoundingClientRect(), z = DQ.zoom || 1, s = document.createElement('i'); s.className = 'lw-sweep'; s.setAttribute('aria-hidden', 'true');
     s.style.cssText = `left:${r.left / z}px;top:${r.top / z}px;width:${r.width / z}px;height:${r.height / z}px`; document.body.appendChild(s); setTimeout(() => s.remove(), 400); }, true);
+})();
+
+</script>
+<script>
+/* Idlewick: the Workbench's right-hand panel (owner, 7 Dec 2026: "no empty columns or large blank parchment areas.
+   Panels stop after their contents"). The scene sits top left with what it produces under it; the item's uses and,
+   for gear, its comparison with what you wear go under the scene too, where there is room for them, so the narrow
+   column beside the scene keeps only the name, the progress, the actions and the selected task's numbers, method and
+   field guide. css/journal.css lays the parts out; this only gathers the under-scene parts into one block after each
+   render. Loaded after item_uses.js and ux_update.js (whose wrappers add those parts) and before travel.js. */
+(() => {
+const Q = window.DQ, UI = Q && Q.ui; if (!UI || !UI.render) return;
+const gather = () => { const st = document.querySelector('#view .activity-stage'); if (!st) return;
+  const sc = st.querySelector(':scope > .activity-scene'); if (!sc) return;
+  let under = st.querySelector(':scope > .activity-under');
+  const parts = [st.querySelector(':scope > .yield-tray'), st.querySelector('.activity-detail .recipe-gear'), st.querySelector('.activity-detail .item-uses')].filter(Boolean);
+  if (!parts.length) { if (under && !under.children.length) under.remove(); return; }
+  if (!under) { under = document.createElement('div'); under.className = 'activity-under'; sc.after(under); }
+  for (const p of parts) under.appendChild(p); };
+/* One ribbon a page (AGENTS.md section 2, Open journal): the page's own title wears the leather ribbon and no other
+   heading does. An activity's list heading, the Quests and Shop headers first; otherwise the first heading of the
+   first panel on the page. Pictures (the scene, the ranch strip, the fight) and pop-ups are never searched. */
+const TITLE = ['.activity-choices .phead h2', '.journal-header h2', '.shophead h2', '.shop-upgrade-header h2', '.settings-navigation h1', '.magic-heading h2', '.skillhero h2', '.phead h2', '.panel>h2', '.panel h1', '.panel h2'];
+const SKIP = '.activity-scene,.home-scene,.ranch-strip,.arena,.combat-x,.modal,[hidden]';
+const shown = h => h.getClientRects().length && !h.closest(SKIP);
+const ribbon = () => { const v = document.getElementById('view'); if (!v) return;
+  for (const h of v.querySelectorAll('.page-ribbon')) h.classList.remove('page-ribbon');
+  for (const sel of TITLE) { const h = [...v.querySelectorAll(sel)].find(shown); if (h) { h.classList.add('page-ribbon'); return; } } };
+const r0 = UI.render;
+UI.render = function (...a) { const r = r0.apply(this, a); try { gather(); ribbon(); } catch (e) { /* the parts stay where they were */ } return r; };
+Q.journalLayout = { gather, ribbon };
 })();
 
 </script>

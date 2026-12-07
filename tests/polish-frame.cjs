@@ -2,7 +2,7 @@
    screen, every frame"; AGENTS.md Motion: one clock, DQ.frame, and per-frame work never searches the whole page).
    Needs the preview server. Headless Chromium, software raster, 1920 x 1080, a new hero with granted levels, coins and
    gear (as below). Each screen is measured twice, in its own page:
-     ON:  every polish stage live (the automated-browser opt-ins time, mood, transitions);
+     ON:  every polish stage live (the automated-browser opt-ins mood, transitions);
      OFF: the same page with the opt-ins off and every polish DQ.frame subscriber skipped (the rest of the game, its
           town life, walkers, hearth, work scenes and fight stage, runs exactly as in ON).
    Screens: Home (the town scene and the hearth), a work scene (Woodcutting), a fight, a boss fight, the map, the shop,
@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 /* the page with its scripts as separate files (index.html, the source of Play Idlewick.html), so stacks name the file */
 const URL = new globalThis.URL('index.html', process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/').href;
-const POLISH_FILES = ['weight', 'title_moment', 'pokes', 'travel', 'life', 'time', 'mood', 'remember'];
+const POLISH_FILES = ['weight', 'pokes', 'travel', 'life', 'mood', 'remember'];
 const BUDGET = 4, SEARCH_MAX = .2, SETTLE = 1500, WINDOW = 3000;
 
 function instrument(cfg) {
@@ -65,7 +65,7 @@ const SCREENS = {
 
 async function measure(b, name, on) {
   const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 } });
-  await ctx.addInitScript(instrument, { opt: on ? ['time', 'mood', 'transitions'] : [], polish: POLISH_FILES, skip: !on });
+  await ctx.addInitScript(instrument, { opt: on ? ['mood', 'transitions'] : [], polish: POLISH_FILES, skip: !on });
   const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.stack || e.message));
   const cdp = await ctx.newCDPSession(p); await cdp.send('Performance.enable');
   await p.goto(URL); await p.locator('#t-new').click(); await p.locator('#cr-go').click();

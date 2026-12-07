@@ -1,30 +1,29 @@
 /* node tests/polish-calm.cjs: under Reduce effects and under prefers-reduced-motion no polish moves (polish stage 8,
    "proof"; docs/polish-pass.md "Respect the player": Reduced Motion turns movement off and leaves complete still
    pictures). Needs the preview server.
-   Fixture: a new hero with every polish stage forced on (localStorage['idlewick.time' | 'mood' | 'hearth' |
+   Fixture: a new hero with every polish stage forced on (localStorage['idlewick.mood' | 'hearth' |
    'transitions' | 'reveals'] = '1'), every skill open, Woodcutting at 99 (a maxed bar on Skill levels), coins, gear,
    food and a letter. Two sweeps, each in its own page at 1920 x 1080:
      calm:    Settings -> Reduce effects on (html.calm);
      reduced: Reduce effects off, the browser's prefers-reduced-motion: reduce.
    Each opens every page of every hub (js/shell.js HUBS), and on each page sets off the polish moments that can happen
-   there (a milestone level, a find, a sale, an equip and an unequip, a deposit and a withdrawal, a new day's title, a
-   first arrival's title, every poke in view), then the pop-ups (a plain pop-up, a letter, the title moments over a
-   pop-up), and checks after they would have played:
+   there (a milestone level, a find, a sale, an equip and an unequip, a deposit and a withdrawal, every poke in view),
+   then the pop-ups (a plain pop-up, a letter, a level over a pop-up), and checks after they would have played:
    1  no polish animation is running: document.getAnimations() holds nothing made by a polish file (Element.animate is
       watched and each animation tagged with the file that made it) and no CSS animation of a polish class (lw-glint,
-      lw-take, lw-shimmer, lwm-sweep, or any running animation inside a polish element: .lw-moment, .lw-coin,
+      lw-take, lw-shimmer, or any running animation inside a polish element: .lw-coin,
       .lw-find-light, .lw-travel, .lw-keeper, .lw-maplife, .lw-poke-*, .lw-spark);
    2  no DQ.frame subscriber from a polish file keeps the clock running: each lets go within 8 s (the clock's
       subscribers are tagged by the file that added them);
-   3  the moments still answered (a title stands still and complete, sounds were asked for), so the sweep is not
+   3  the moments still answered (sounds were asked for, pokes answered still), so the sweep is not
       trivially quiet. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 /* the page with its scripts as separate files (index.html, the source of Play Idlewick.html), so stacks name the file */
 const URL = new globalThis.URL('index.html', process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/').href;
-const POLISH_FILES = ['weight', 'title_moment', 'pokes', 'travel', 'life', 'time', 'mood', 'remember'];
-const POLISH_KEYFRAMES = ['lw-glint', 'lw-take', 'lw-shimmer', 'lwm-sweep'];
-const POLISH_EL = '.lw-moment,.lw-coin,.lw-find-light,.lw-travel,.lw-keeper,.lw-maplife,.lw-poke-layer,.lw-poke-say,.lw-poke-heart,.lw-spark,.lw-glint-host,.lw-keeper-host,.lw-maplife-host';
+const POLISH_FILES = ['weight', 'pokes', 'travel', 'life', 'mood', 'remember'];
+const POLISH_KEYFRAMES = ['lw-glint', 'lw-take', 'lw-shimmer'];
+const POLISH_EL = '.lw-coin,.lw-find-light,.lw-travel,.lw-keeper,.lw-maplife,.lw-poke-layer,.lw-poke-say,.lw-poke-heart,.lw-spark,.lw-glint-host,.lw-keeper-host,.lw-maplife-host';
 const HUB_PAGES = ['overview', 'activity', 'fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'brewery', 'enchanting', 'research', 'carpentry', 'sailing', 'beastmastery', 'exploration', 'athletics',
   'combat', 'tower', 'melee', 'ranged', 'magic', 'quests', 'people', 'projects', 'shop', 'house', 'hirelings', 'map', 'bestiary', 'collection', 'achievements', 'museum', 'skillsummary', 'mastery', 'journal', 'character', 'tools', 'bank', 'settings'];
 
@@ -42,7 +41,7 @@ function instrument(cfg) {
 
 async function sweep(b, mode) {
   const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference' });
-  await ctx.addInitScript(instrument, { opt: ['time', 'mood', 'hearth', 'transitions', 'reveals'], polish: POLISH_FILES });
+  await ctx.addInitScript(instrument, { opt: ['mood', 'hearth', 'transitions', 'reveals'], polish: POLISH_FILES });
   const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.stack || e.message));
   await p.goto(URL); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
   await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
@@ -78,22 +77,20 @@ async function sweep(b, mode) {
       if (page === 'character' || page === 'bank') { const b = document.createElement('button'); b.dataset.do = 'equip'; b.dataset.a = 'iron_sword'; document.getElementById('view').appendChild(b); b.click(); b.remove();
         const u = document.createElement('button'); u.dataset.do = 'unequip'; u.dataset.a = 'iron_sword'; document.getElementById('view').appendChild(u); u.click(); u.remove(); }
       if (page === 'bank') { DQ.ui.DO.deposit('log_normal', '5'); DQ.ui.DO.withdraw('log_normal', '2'); }
-      if (page === 'overview') DQ.timeMoments.show('day');
-      if (page === 'map') DQ.timeMoments.show('region', { id: 'willowbrook' });
       for (const el of [...document.querySelectorAll('#view [data-do="poke"]')].slice(0, 6)) el.click();
       if (page === 'combat') { DQ.startAct('fight', 'goblin', { quiet: true }); }
     }, page);
     await p.waitForTimeout(page === 'combat' ? 2500 : 1300);
     note(await settle(await check(page)));
-    await p.evaluate(() => { DQ.weight.hurry && DQ.weight.hurry(); DQ.titleMoment && DQ.titleMoment.clear(); DQ.stopAct(true); });
+    await p.evaluate(() => { DQ.weight.hurry && DQ.weight.hurry(); DQ.stopAct(true); });
   }
-  /* pop-ups: a plain one, a letter, titles waiting behind them */
+  /* pop-ups: a plain one with a level under it, a letter */
   await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); DQ.modal({ title: 'A note', body: '<p>Hello</p>' }); DQ.weight.levelUp('skill', 'mining', 25); });
   await p.waitForTimeout(800); note(await settle(await check('pop-up')));
   await p.evaluate(() => { DQ.closeModal(); const l = DQ.lettersWaiting && DQ.lettersWaiting()[0]; if (l) DQ.ui.DO.letteropen(l.id); });
   await p.waitForTimeout(1500); note(await settle(await check('letter')));
   await p.evaluate(() => DQ.closeModal()); await p.waitForTimeout(1500); note(await settle(await check('after the pop-ups')));
-  const answered = await p.evaluate(() => ({ titles: DQ.titleMoment.stats.shown, still: (DQ.titleMoment.log || []).filter(x => x.still).length, sounds: Object.values(DQ.weight.stats.sounds).reduce((a, b) => a + b, 0), pokes: Object.keys(DQ.pokes.stats.answered).length, stills: DQ.pokes.stats.still, made: window.__calm.made.length }));
+  const answered = await p.evaluate(() => ({ sounds: Object.values(DQ.weight.stats.sounds).reduce((a, b) => a + b, 0), pokes: Object.keys(DQ.pokes.stats.answered).length, stills: DQ.pokes.stats.still, made: window.__calm.made.length }));
   await ctx.close();
   return { fails, answered, errors };
 }
@@ -105,7 +102,7 @@ async function sweep(b, mode) {
       const r = await sweep(b, mode);
       assert.deepEqual(r.errors, [], mode + ': no page errors');
       assert.deepEqual(r.fails, [], mode + ': nothing of the polish moves');
-      assert.ok(r.answered.titles >= 3 && r.answered.sounds >= 10, mode + ': the moments still answered, still: ' + JSON.stringify(r.answered));
+      assert.ok(r.answered.sounds >= 10, mode + ': the moments still answered, still: ' + JSON.stringify(r.answered));
       console.log(`${mode}: ${HUB_PAGES.length} pages and 2 pop-ups, no polish animation or frame subscriber running; answered ${JSON.stringify(r.answered)}`);
     }
     console.log('PASS polish calm');

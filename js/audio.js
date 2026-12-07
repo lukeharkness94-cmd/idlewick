@@ -183,12 +183,11 @@ function weighted() {
   const out = {};
   /* an ordinary level: two soft bells a fifth apart; each milestone behind you lifts them a step (C, D, E, F, G, A) */
   [0, 2, 4, 5, 7, 9].forEach((st, band) => { out['lvchime' + band] = () => { const r = 76 + st; bell(mtof(r), 0, .03); bell(mtof(r + 7), .085, .022); }; });
-  /* a milestone: a soft swelling chord that sits under the title, its root lower for each bigger mark, then a bell on
-     top as the title settles. 99 adds a low octave, a ninth and a falling cascade of bells */
+  /* a milestone: a soft swelling chord, its root lower for each bigger mark, then a bell on top. 99 adds a low octave, a ninth and a falling cascade of bells */
   [[60, [0, 4, 7, 12]], [57, [0, 4, 7, 12]], [55, [0, 4, 7, 12, 16]], [53, [0, 4, 7, 11, 14]], [50, [0, 4, 7, 12, 16]], [48, [-12, 0, 7, 12, 14, 16, 19]]].forEach(([root, chord], i) => {
     const rank = i + 1, grand = rank === 6;
     out['milestone' + rank] = () => {
-      const hold = (T.title && T.title.hold ? T.title.hold[i] : 1.5) + (T.title ? T.title.in : .25);
+      const hold = T.milestone && T.milestone.hold ? T.milestone.hold[i] : 1.75;
       chord.forEach((d, j) => tone(mtof(root + d), hold + .6, { type: 'triangle', v: (grand ? .034 : .04) * (d < 0 ? 1.3 : 1), at: j * (grand ? .07 : .05), a: .18, wet: true }));
       tone(mtof(root - 12), hold, { v: grand ? .05 : .035, a: .12 });
       bell(mtof(root + 24), .22, .04); if (rank >= 4) bell(mtof(root + 31), .4, .028);
@@ -284,62 +283,24 @@ function pokeSounds() {
     BELL[kind](lp, ctx.currentTime + .02, { strokes: 1, horn: false, kind }); });
   return out;
 }
-/* the sounds of time passing (polish stage 5, js/time.js): a new day, each season turning, a first arrival and a
-   chapter starting. Each starts and lasts by the title's own timings (DQ.TIME.T), so it settles as the title fades.
-   A first arrival plays the region's own theme: the opening phrase of its first motif, in its key, mode and tempo, over
-   the root. On the effects bus; the day and the seasons follow the Room filter, arrivals and chapters the Rewards
-   filter (js/polish.js). Their texture comes from their own generator, never Math.random. Peaks below -1 dBFS at full
-   volume (tests/polish-time.cjs). */
+/* a first arrival in a region (js/adventures.js): the opening phrase of the region's own theme, in its key, mode and
+   tempo, over the root, about two seconds. On the effects bus and the Rewards filter (js/polish.js). Its texture comes
+   from its own generator, never Math.random. Peaks below -1 dBFS at full volume (tests/polish-peaks.cjs). The day,
+   season and chapter sounds went with the title cards (owner, 7 Dec 2026). */
 function timeSounds() {
   let seed = 0x6d2b79f5;
   const tr = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
-  const tj = (f, r = .02) => f * (1 + (tr() * 2 - 1) * r);
-  /* about as loud as stage 1's milestone chords (G lifts every voice alike) */
   const G = 2;
-  const tn = (dur, o) => noise(dur, { ...o, v: (o.v || .15) * G, rand: tr });
-  const tt = (f, dur, o = {}) => tone(f, dur, { ...o, v: (o.v || .2) * G }), tb = (f, at = 0, v = .06) => bell(f, at, v * G), tp = (dur, o = {}) => paper(dur, { ...o, v: (o.v || .05) * G });
+  const tt = (f, dur, o = {}) => tone(f, dur, { ...o, v: (o.v || .2) * G }), tb = (f, at = 0, v = .06) => bell(f, at, v * G);
   const own = fn => () => { const r0 = Math.random; Math.random = tr; try { fn(); } finally { Math.random = r0; } };
-  const TT = () => (DQ.TIME && DQ.TIME.T) || { title: { in: .3, hold: { day: 1.5, season: 2.2, region: 2, chapter: 1.9 } }, sound: { day: .05, season: 0, region: .1, chapter: 0 } };
-  const len = k => { const T = TT(); return T.title.in + (T.title.hold[k] || 1.5); };
-  const at0 = k => TT().sound[k] || 0;
-  /* a small bird: a quick rising whistle and its answer */
-  const chirp = (f, at, v = .022) => { tt(tj(f), .07, { v, at, to: f * 1.35, a: .004 }); tt(tj(f * 1.25), .06, { v: v * .8, at: at + .085, to: f, a: .004 }); };
-  const out = {};
-  /* a new day: an open chord that swells like the light, a bell for the hour, two birds */
-  out.time_day = own(() => { const a = at0('day'), L = len('day');
-    [67, 74, 79].forEach((m, i) => tt(mtof(m), L, { type: 'triangle', v: .028, at: a + i * .07, a: .3, wet: true }));
-    tt(mtof(55), L * .9, { v: .022, at: a, a: .25 }); tb(mtof(86), a + .2, .026);
-    chirp(2600, a + .55); chirp(3100, a + 1.05, .018); });
-  /* the season turning: autumn a low warm chord and a rustle of leaves; winter glassy bells falling over a soft wind;
-     spring a rising tune and birds; summer a bright chord with a shimmer on top */
-  out.time_autumn = own(() => { const a = at0('season'), L = len('season');
-    [50, 57, 62, 65].forEach((m, i) => tt(mtof(m), L, { type: 'triangle', v: .026, at: a + i * .09, a: .35, wet: true }));
-    for (let i = 0; i < 4; i++) tn(.22, { f: 2400 + i * 300, q: .8, v: .03, at: a + .3 + i * .42 });
-    tb(mtof(74), a + .9, .024); });
-  out.time_winter = own(() => { const a = at0('season'), L = len('season');
-    tn(L, { type: 'lowpass', f: 700, to: 380, v: .035, at: a });
-    [88, 86, 83, 81, 79].forEach((m, i) => tb(mtof(m), a + .12 + i * .3, .022));
-    tt(mtof(52), L, { type: 'triangle', v: .024, at: a, a: .4, wet: true }); });
-  out.time_spring = own(() => { const a = at0('season'), L = len('season');
-    [72, 74, 76, 79, 81].forEach((m, i) => tt(mtof(m), .9, { type: 'triangle', v: .032, at: a + i * .14, wet: true }));
-    tt(mtof(60), L, { type: 'triangle', v: .022, at: a, a: .3, wet: true }); chirp(2800, a + .95); chirp(3300, a + 1.4, .018); });
-  out.time_summer = own(() => { const a = at0('season'), L = len('season');
-    [60, 64, 67, 71].forEach((m, i) => tt(mtof(m), L, { type: 'triangle', v: .026, at: a + i * .06, a: .3, wet: true }));
-    [84, 88, 91].forEach((m, i) => tb(mtof(m), a + .5 + i * .2, .02)); });
-  /* a first arrival: the region's own theme, its opening phrase */
+  const a = .1, L = 2.3, out = {};
   for (const town of ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak', 'gloomfen', 'emberfall', 'skyreach', 'hollow']) out['time_region_' + town] = own(() => {
-    const th = MUS[town], a = at0('region'), L = len('region'); if (!th) return;
+    const th = MUS[town]; if (!th) return;
     const sd = 60 / th.bpm / (th.steps === 12 ? 2 : 4), chord = th.prog[0], mo = (th.motifs.find(m => m) || []).slice(0, 6);
     let end = 0; for (const [s, deg, n] of mo) { const t = a + s * sd; if (t > a + L * .7) break; const d = Math.min(1.2, Math.max(.18, n * sd));
       tt(mtof(scaleNote(th, chord + deg) + 12 + (th.high || 0)), d + .25, { type: 'triangle', v: .04, at: t, a: .02, wet: true }); end = Math.max(end, t + d); }
     tt(mtof(scaleNote(th, chord) - 12), L, { type: 'triangle', v: .03, at: a, a: .3, wet: true });
     tb(mtof(scaleNote(th, chord) + 24), Math.min(a + L * .8, end + .05), .022); });
-  /* a chapter: a page turned and a two-chord cadence, home at the end */
-  out.time_chapter = own(() => { const a = at0('chapter'), L = len('chapter');
-    tp(.32, { f: 2600, to: 1500, v: .035, at: a });
-    [53, 57, 60].forEach((m, i) => tt(mtof(m), .9, { type: 'triangle', v: .03, at: a + .25 + i * .03, a: .12, wet: true }));
-    [48, 55, 64, 72].forEach((m, i) => tt(mtof(m), L - .9, { type: 'triangle', v: .028, at: a + 1 + i * .04, a: .15, wet: true }));
-    tb(mtof(79), a + 1.15, .024); });
   return out;
 }
 /* Sounds that fire once per finished task are thinned out and varied so they never become a metronome */

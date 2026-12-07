@@ -135,7 +135,8 @@ rules each stage adds; docs/rules-history.md has the decision.
   already had its fireflies (now seeded). Measured in headless Chromium (software raster, 1920 x 1080): life's own work
   0.1-0.9 ms a frame; whole main-thread time per frame on the map about 13.0 ms without and 14.6 ms with (the map's
   overlay canvas), the shop, quests and guide within noise (about 1-2 ms either way).
-- Stage 5, time passing ("Every action answered": the big ones get a short title moment that takes no clicks):
+- Stage 5, time passing, **retired 7 Dec 2026** with the title cards (owner: "Remove it"; milestones keep their chord
+  and toast, a first arrival its sting). As built ("Every action answered": the big ones get a short title moment that takes no clicks):
   `js/time_rules.js` (timings table, pure decisions), `js/title_moment.js` (the one title component, which stage 1's
   milestones and finds now use too), `js/time.js` (pictures and wiring), the `time_*` sounds in `js/audio.js`
   (`timeSounds()`), `tests/polish-time.cjs`. Surveyed first: `DQ.season()`, town_life's hour and weather and the Welcome

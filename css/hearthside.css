@@ -1500,23 +1500,9 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 }
 
 /* ---------- Weighted moments (polish stage 1, 28 Nov 2026; js/weight.js, timings in js/weight_rules.js) ----------
-   A title moment for a milestone level or the rarest find sits at the top of the page in the game's own pixel frame,
-   lets every click through and never covers a pop-up. Finds glint on their flying picture and light the scene they
+   Finds glint on their flying picture and light the scene they
    were found in; sold coins drop into the purse. Motion is transform and opacity only, and none of it moves under
-   Reduce effects or reduced motion (the title then shows still). */
-.lw-moment{position:fixed;z-index:240;translate:-50% 0;pointer-events:none;display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;
-  background:var(--panel) var(--paper-grain);border-radius:var(--r-panel);box-shadow:var(--paper-edge),var(--paper-lift);color:var(--ink);white-space:nowrap}
-.lw-moment .lwm-art{display:grid;place-items:center;min-width:72px;min-height:72px;padding:4px;border-radius:var(--r-info);background:var(--px-well);
-  box-shadow:inset 0 2px 0 #0a0705,inset 0 -2px 0 var(--px-well-hi)}
-.lw-moment .lwm-art img{display:block;image-rendering:pixelated}
-.lw-moment .lwm-txt{display:flex;flex-direction:column;gap:4px}
-.lw-moment small{font:var(--fs-tag) var(--f-ui);letter-spacing:.04em;color:var(--lwm-c,var(--brass))}
-.lw-moment b{font:var(--fs-h2) var(--f-ui);color:var(--brass-hi);line-height:1.1}
-.lw-moment.grand{box-shadow:var(--paper-edge),0 0 0 2px var(--brass-lo),0 0 0 4px var(--px-rim),0 6px 0 4px rgba(0,0,0,.32);overflow:hidden}
-.lw-moment.grand b{font-size:var(--fs-h1)}
-.lw-moment.grand::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(246,212,122,.16) 50%,transparent 65%);
-  translate:-100% 0;animation:lwm-sweep 1.4s cubic-bezier(.16,1,.3,1) .3s both}
-@keyframes lwm-sweep{to{translate:100% 0}}
+   Reduce effects or reduced motion. */
 .gain-fly.glint,.flyloot.glint{overflow:visible}
 .gain-fly.glint::after,.flyloot.glint::after,.gain-fly.glint-3::before,.flyloot.glint-3::before{content:"";position:absolute;width:21px;height:21px;pointer-events:none;
   background:var(--lw-glint-1) center/100% 100% no-repeat;image-rendering:pixelated;right:-9px;top:-9px;opacity:0;animation:lw-glint var(--lw-glint-s,760ms) cubic-bezier(.16,1,.3,1) both}
@@ -1529,23 +1515,9 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 .lw-coin .ic{display:block;width:16px;height:16px}
 .h-coin.lw-take{animation:lw-take .25s cubic-bezier(.16,1,.3,1)}
 @keyframes lw-take{0%{translate:0 0}35%{translate:0 2px}100%{translate:0 0}}
-html.calm :is(.lw-coin,.lw-find-light,.gain-fly.glint::after,.gain-fly.glint::before),html.calm .lw-moment.grand::after{display:none}
+html.calm :is(.lw-coin,.lw-find-light,.gain-fly.glint::after,.gain-fly.glint::before){display:none}
 html.calm .h-coin.lw-take{animation:none}
-@media (prefers-reduced-motion:reduce){:is(.lw-coin,.lw-find-light),.lw-moment.grand::after{display:none}.h-coin.lw-take{animation:none}}
-@media (max-width:860px){.lw-moment{gap:10px;padding:8px 16px 8px 8px}.lw-moment b{font-size:var(--fs-read)}.lw-moment.grand b{font-size:var(--fs-h3)}}
-html.calm :is(.lw-moment,.lw-moment *){animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){:is(.lw-moment,.lw-moment *){animation:none!important;transition:none!important}}
-/* ---------- Time passing (polish stage 5, 29 Nov 2026; js/time.js, timings in js/time_rules.js) ----------
-   The same title (js/title_moment.js) for a new day, the season turning, a first arrival and a new chapter: a third
-   line in the game's voice, and a small picture in the art well (a 32 x 32 canvas at 2x, a town's own scene cropped at
-   1x, a giver's portrait at 2x), its colour along the top of the frame. On phones the line may wrap; nothing shrinks. */
-.lw-moment em{font:var(--fs-label) var(--f-body);font-style:normal;color:var(--mute);line-height:1.25;white-space:normal;max-width:340px}
-.lw-moment.time{box-shadow:var(--paper-edge),var(--paper-lift),inset 0 3px 0 var(--lwm-c,var(--brass))}
-.lw-moment .lwm-art{flex:none}
-.lw-moment .lwm-pic{display:block;width:64px;height:64px;image-rendering:pixelated}
-.lw-moment .lwm-scene{display:block;background-repeat:no-repeat;image-rendering:pixelated}
-.lw-moment .lwm-art .folk-face{display:block;width:64px;height:64px;image-rendering:pixelated}
-@media (max-width:860px){.lw-moment.time{white-space:normal;width:max-content;max-width:calc(var(--vw100,100vw) - 24px)}.lw-moment.time b{white-space:nowrap}.lw-moment em{font-size:var(--fs-meta);max-width:none}}
+@media (prefers-reduced-motion:reduce){:is(.lw-coin,.lw-find-light){display:none}.h-coin.lw-take{animation:none}}
 /* ===== Reading (owner, 28 Nov 2026: "volkorn", and "the font that's used for 0 / 5 there is hard to read") =====
    Counts and figures written as .mono (0 / 5, 12 / 40, stack counts) are Rubik semibold with even-width numbers,
    never smaller than 15px; names inside the narrow ability and food tiles are Rubik so they show whole instead of
