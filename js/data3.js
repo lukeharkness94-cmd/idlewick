@@ -239,3 +239,7 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
 D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1.05,hit:1.06}};
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();
+/* A quest that teaches a skill pays its XP to the work it asked for, not the skill it teaches, so the new skill
+   opens at level 1 (owner, 7 Dec 2026: "crafting seems to start at level 2"). */
+(() => {const D=window.DQ.data, move={mq_crafting:'woodcutting', mq_smithing:'mining', mq_thieving:'fishing'};
+for (const [id, to] of Object.entries(move)) { const q=D.QM[id], x=q&&q.reward&&q.reward.xp; if (!x || !x[q.teaches]) continue; x[to]=(x[to]||0)+x[q.teaches]; delete x[q.teaches]; }})();

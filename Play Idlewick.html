@@ -10575,6 +10575,10 @@ D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[
 D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1.05,hit:1.06}};
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();
+/* A quest that teaches a skill pays its XP to the work it asked for, not the skill it teaches, so the new skill
+   opens at level 1 (owner, 7 Dec 2026: "crafting seems to start at level 2"). */
+(() => {const D=window.DQ.data, move={mq_crafting:'woodcutting', mq_smithing:'mining', mq_thieving:'fishing'};
+for (const [id, to] of Object.entries(move)) { const q=D.QM[id], x=q&&q.reward&&q.reward.xp; if (!x || !x[q.teaches]) continue; x[to]=(x[to]||0)+x[q.teaches]; delete x[q.teaches]; }})();
 
 </script>
 <script>
@@ -21679,7 +21683,7 @@ function inferActions(o) {
   if (k.startsWith('rare:') || k.startsWith('drop:') || k.startsWith('discovery:') || k === 'chest' || k.startsWith('pet:')) { const id = k.split(':')[1], it = id && D.ITEMS[id]; if (!it) return [{ label: 'Open inventory', fn: go('character') }]; return [{ label: it.slot ? 'See it and equip' : 'See it', fn: () => DQ.ui.showItem(id) }]; }
   if (k === 'overflow') return [{ label: 'Open bank', fn: go('bank') }, { label: 'Backpack', fn: go('character') }];
   if (k === 'taskdone' || k === 'qnext' || k === 'qskip' || k === 'offline') return [{ label: 'Open plan', fn: () => DQ.ui.openPlan() }];
-  if (k.startsWith('beast:') || k === 'bond') return [{ label: 'Open bestiary', fn: go('bestiary', () => { DQ.ui.beastTab = k === 'bond' ? 'pets' : 'monsters'; }) }];
+  if (k.startsWith('beast:') || k === 'bond') return [{ label: 'Open Field guide', fn: go('bestiary', () => { DQ.ui.beastTab = k === 'bond' ? 'pets' : 'monsters'; }) }];
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
   if (k.startsWith('boss:')) return [{ label: 'Open map', fn: go('map') }];
@@ -23135,7 +23139,7 @@ DQ.recordKill = (m, drops) => {
   const b = S().beast, before = DQ.beastStars(m.id); b.kills[m.id] = (b.kills[m.id] || 0) + 1;
   drops.forEach(id => b.drops[m.id + ':' + id] = 1);
   const after = DQ.beastStars(m.id);
-  if (after > before) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Bestiary: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to them now.`, sound: 'perk' });
+  if (after > before) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to them now.`, sound: 'perk' });
 };
 
 /* ---------- Farming ---------- */
@@ -28810,9 +28814,9 @@ D.TECHS = [
 
   T('medicine', 'combat', 1, 'Field Medicine', 'Food heals 10% more.', { heal: .1 }, { coins: 600, bread: 20 }, 10),
   T('drills1', 'combat', 2, 'Weapon Drills I', 'You deal 2% more damage.', { dmg: .02 }, { coins: 5000, bar_bronze: 20 }, 45),
-  T('study1', 'combat', 2, 'Bestiary Studies I', 'Monster entries unlock 25% sooner.', { study: .25 }, { coins: 4500, feather: 10 }, 40),
+  T('study1', 'combat', 2, 'Field Guide Studies I', 'Creature entries unlock 25% sooner.', { study: .25 }, { coins: 4500, feather: 10 }, 40),
   T('drills2', 'combat', 3, 'Weapon Drills II', 'You deal 3% more damage again.', { dmg: .03 }, { coins: 50000, bar_steel: 20 }, 120, ['drills1']),
-  T('study2', 'combat', 3, 'Bestiary Studies II', 'Monster entries unlock another 35% sooner.', { study: .35 }, { coins: 40000, gem_emerald: 3 }, 120, ['study1']),
+  T('study2', 'combat', 3, 'Field Guide Studies II', 'Creature entries unlock another 35% sooner.', { study: .35 }, { coins: 40000, gem_emerald: 3 }, 120, ['study1']),
   T('tactics', 'combat', 3, 'Battle Plans', 'Creatures deal 3% less damage.', { dr: .03 }, { coins: 45000, bar_steel: 15 }, 120, ['medicine']),
 
   T('herbalism', 'alch', 1, 'Healing draughts', 'Unlocks the Healing draught in the Brewery.', {}, { coins: 900, crop_onion: 10 }, 15),
