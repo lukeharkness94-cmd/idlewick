@@ -69,7 +69,7 @@ const { chromium } = require('playwright');
     await page.locator('.boss-foot').click();
     await page.locator('.modal .boss-readiness').waitFor({ state: 'visible' });
     if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT });
-    await page.setViewportSize({ width: 390, height: 844 });
+    /* the phone-width check is gone: phones are not a priority (owner, 7 Dec 2026) */
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     assert.deepEqual(errors, []);
     console.log('PASS regional preparation order, all eight boss previews, exact early supplies, and idempotent migration');

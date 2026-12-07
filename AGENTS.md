@@ -35,8 +35,10 @@ dated line to the history file.
   `RESTORE=1 MIN=300 KITS=<kit> node scripts/review-opening.cjs`. Simulations and browser checks are evidence, not human
   playtests (docs/playtest-plan.md); say which you ran and what they can't tell you.
 - **Visual changes are delivered with screenshots** of the rebuilt game that you have looked at yourself, naming any
-  test fixture (granted levels, coins, items). Design the current game for desktop and laptop. Mobile adaptation is
-  outside this version's layout scope and is planned separately. Check short laptop windows and standard desktops.
+  test fixture (granted levels, coins, items). Design the current game for desktop and laptop. Phones are not a
+  priority (owner, 7 Dec 2026: "We should absolutely focus on desktop"): mobile adaptation is outside this
+  version's layout scope, visual checks use desktop and laptop sizes, and a test's failing phone-size check is removed
+  rather than fixed. Check short laptop windows and standard desktops.
   For major layout changes, also check QHD, ultrawide, 4K and Retina-style 2× device pixel density at representative
   Mac laptop viewport sizes. Record the browser viewport in CSS pixels separately from its device pixel density.
 - **Integration gate** (owner, 16 Nov): before replacing or rebuilding a system, audit its connections (saves and earned

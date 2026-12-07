@@ -2858,3 +2858,5 @@ html #view .combat-x.cwj .cwj-pane>.style-strip{flex:none!important;height:auto!
 html #view .combat-x.cwj .cwj-pane>.style-strip>.cx-stats{margin:0!important}
 html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
 }
+/* the livestock market scrolls inside its panel on short windows (Rubik's wider captions made its rows taller) */
+#view .estate-supplies>#livestock-market{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
