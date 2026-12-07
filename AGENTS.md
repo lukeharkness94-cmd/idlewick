@@ -729,8 +729,13 @@ dated line to the history file.
   creature from when it was taken counts, any weapon, live or away (read from `S.beast.kills`, so a hero who passed an
   area by can still finish it; each warrant pays once). Handing in pays about three times what the fights drop
   (atomic, rolled back on a failed save) and opens the big-moment pop-up; dropping loses the count and costs nothing.
-  Saved in `S.wanted` ({ cur: { id, base }, done }); nothing in a forecast. The weapon-only bounties of `js/depth.js`
-  are separate and live on the style pages.
+  Saved in `S.wanted` ({ cur: { id, base }, done, pieces }); nothing in a forecast. Serving every warrant of a region
+  gives that region's piece once (`js/wanted_pieces.js`, `D.WANTED_PIECES`; the pay tooltip names it and counts the
+  region's warrants): three weapons, one per style, three armour and two trinkets, each with its art, stats a little under
+  the smithed piece of its level and its own signature (weapons through `DQ.rareFx`, armour and trinkets through their
+  `DQ.uniqueFx` key: Tally, Night watch, Steady light, Cloudwatch, Served in full), with `node scripts/sim-uniques.cjs`
+  evidence; it is given with the last warrant's purse, atomically, and opens the big-moment pop-up with its picture.
+  The weapon-only bounties of `js/depth.js` are separate and live on the style pages.
 - **Kill achievements count near-level defeats** (owner, 5 Dec 2026: "Count near-level only"): Slayer I-III and Legend
   Hunter count a defeat only when the creature is no more than 5 levels below the hero's Combat level (`DQ.fairKill`;
   a stronger one always counts), in `S.fairKills` (total and per creature) beside the ordinary counts, which stay as
@@ -758,7 +763,8 @@ dated line to the history file.
   nullite + runes, Enchanting 90-99), ten pieces each including arrows, a bow and a staff, drawn by the weapon and
   armour painters. Anything you can craft, buy, upgrade or get
   from a quest is named for its alloy or wood (Iron sword, Runite dagger, Oak shortbow, Fine steel longsword); named
-  weapons exist only as rare drops from rare creatures, mini-bosses, bosses and towers (`tests/weapon-names.cjs`). The
+  weapons exist only as rare drops from rare creatures, mini-bosses, bosses and towers, or from a region's finished
+  warrants (`tests/weapon-names.cjs`). The
   29 in `js/rare_weapons.js` (docs/named-weapons.md) each have hand-drawn art, a fitting source, stats a little under the
   smithed weapon of their level and a signature (`unique.fx` with its own numbers, applied through `DQ.rareFx`); a new
   one needs all four, a row in `tests/ui-effects.cjs` and `node scripts/sim-uniques.cjs` evidence.

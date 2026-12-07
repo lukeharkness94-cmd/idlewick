@@ -484,7 +484,28 @@ const NAMED = {
   elderlight: s => { const w = ramp('#d8c8a0'), g = ramp('#f0d060', { gl: .9 }); /* pale elder with a light at the tip that never flickers */
     haft(s, 14, 5, w); for (const [x, y, v] of [[9, 4, 3], [9, 3, 4], [10, 2, 4], [11, 1, 3], [12, 1, 3], [13, 2, 2]]) T(s, x, y, w, v);
     s.ell(13, 5, 1.8, 1.8, g); s.fix(12, 4, '#ffffff'); s.fix(13, 5, '#ffffff');
-    for (const [x, y] of [[13, 8], [15, 5], [11, 6]]) s.fix(x, y, '#fff6c0'); }
+    for (const [x, y] of [[13, 8], [15, 5], [11, 6]]) s.fix(x, y, '#fff6c0'); },
+  /* ---------- the Wanted board's region rewards (js/wanted_pieces.js) ---------- */
+  /* the Mossbarrow reeve's longbow: tall yew, the grip bound in green-and-straw cord, a red wax seal hung from it */
+  reeves_longbow: s => { const w = rp('#6e5a2e'), g = rp('#4e8a3a'), st = rp('#e0c878'), wax = ramp('#c8302a', { gl: .7 });
+    const pts = dbow(s, w, { bend: 3.2, lo: [1, 14], hi: [14, 1], stringCol: '#e8dcc0' });
+    fill(s, where(pts, (x, y) => Math.abs(x - y) <= 2 && (x - y + 8) % 2 === 0), st, 3, 2); fill(s, where(pts, (x, y) => Math.abs(x - y) <= 2 && (x - y + 8) % 2 === 1), g, 3, 1);
+    s.fix(6, 6, '#e0c878'); s.fix(6, 7, '#b89a48');
+    T(s, 6, 8, wax, 4); T(s, 7, 8, wax, 3); T(s, 6, 9, wax, 2); T(s, 7, 9, wax, 1); T(s, 6, 10, wax, 1); },
+  /* the Ironpeak bailiff's maul: a squat dark-iron drum, its striking face a stamped seal, on an iron-banded oak haft */
+  bailiffs_maul: s => { const k = metal('#4a4a52', { gl: .5, hi: .28 }), f = metal('#8a8a96'), oak = rp('#9a7040'), B = metal('#34343c');
+    hammerOf(s, 'iron', { r: k, box: [1, 2, 10, 7], collar: B, cap: B, wood: oak, wrap: false, bands: false });
+    for (const y of [10, 12]) { T(s, 6, y, B, 3); T(s, 7, y, B, 3); T(s, 8, y, B, 2); T(s, 9, y, B, 1); }
+    for (const x of [4, 7]) for (let y = 2; y <= 7; y++) T(s, x, y, B, y === 2 ? 3 : 1);
+    for (let y = 2; y <= 7; y++) { T(s, 11, y, f, y < 4 ? 4 : 3); T(s, 12, y, f, y < 6 ? 2 : 1); } T(s, 13, 3, f, 1); T(s, 13, 4, f, 1); T(s, 13, 5, f, 1); T(s, 13, 6, f, 1);
+    s.fix(11, 4, '#3a3a44'); s.fix(12, 3, '#3a3a44'); s.fix(12, 6, '#3a3a44'); s.fix(11, 5, '#d8dce4'); },
+  /* the Emberfall magistrate's brand: a long iron staff ending in a round seal-shaped branding iron, glowing */
+  magistrates_brand: s => { const i = metal('#5e5e6a'), e = ramp('#ff8a3a', { gl: .85 });
+    haft(s, 14, 7, i); for (const y of [9, 10, 11]) { const a = 15 - y; T(s, a, y, LEATHER_D, y === 9 ? 4 : 3); T(s, a + 1, y, LEATHER_D, 1); }
+    T(s, 9, 6, i, 3); T(s, 10, 6, i, 1);
+    s.ell(11.5, 3.5, 3.3, 3.3, i); s.ell(11.5, 3.5, 2.2, 2.2, e);
+    for (const [x, y] of [[11, 2], [10, 3], [12, 3], [11, 4], [12, 4]]) s.fix(x, y, '#ffe070'); s.fix(11, 3, '#fff6c0');
+    s.fix(15, 1, '#ffb04a'); s.fix(8, 1, '#ff8a3a'); s.fix(15, 6, '#ffd060'); }
 };
 Object.assign(DRAW, NAMED);
 

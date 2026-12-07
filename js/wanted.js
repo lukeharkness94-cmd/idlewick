@@ -39,7 +39,8 @@ const W = () => { const st = S(); let w = st.wanted; if (!w || typeof w !== 'obj
 (DQ.saveChecks = DQ.saveChecks || []).push(st => { const w = st.wanted; if (!w || typeof w !== 'object') { st.wanted = { cur: null, done: {} }; return; }
   const done = {}; for (const [k, v] of Object.entries(w.done || {})) if (BY[k]) done[k] = +v || 1;
   const c = w.cur && BY[w.cur.id] && Number.isFinite(+w.cur.base) ? { id: w.cur.id, base: +w.cur.base, ...(w.cur.told ? { told: 1 } : {}) } : null;
-  st.wanted = { cur: c && !done[c.id] ? c : null, done }; });
+  const pieces = {}; for (const [t, v] of Object.entries(w.pieces || {})) if (D.WANTED_PIECES && D.WANTED_PIECES[t]) pieces[t] = +v || 1;
+  st.wanted = { cur: c && !done[c.id] ? c : null, done, pieces }; });
 const fair = mon => ((S().beast || {}).kills || {})[mon] || 0;
 DQ.wantedOpen = () => DQ.combatLvl() >= GATE;
 DQ.warrantDone = id => !!W().done[id];
@@ -57,9 +58,15 @@ DQ.takeWarrant = id => { const w = BY[id]; if (DQ.forecasting || !DQ.warrantAvai
   W().cur = { id, base: fair(w.mon) }; return save(b); };
 DQ.dropWarrant = () => { if (DQ.forecasting || !W().cur) return false; const b = snap(); W().cur = null; return save(b); };
 DQ.handInWarrant = () => { const p = DQ.warrantProgress(); if (DQ.forecasting || !p || p.got < p.w.n) return false;
-  const b = snap(), coins0 = S().coins; W().done[p.w.id] = Date.now(); W().cur = null; S().coins += p.w.coins;
-  if (DQ.save && DQ.save() === false) { DQ.S.wanted = b; S().coins = coins0; return false; }
-  DQ.emit && DQ.emit('warrant', p.w); return p.w; };
+  const b = snap(), coins0 = S().coins, inv0 = JSON.stringify(S().inv), bank0 = JSON.stringify(S().bank), tp = DQ.uniqueFx && DQ.uniqueFx().wpurse;
+  const paid = Math.round(p.w.coins * (tp ? 1 + tp.purse : 1)); W().done[p.w.id] = Date.now(); W().cur = null; S().coins += paid;
+  /* every warrant of the region served: its piece, once (js/wanted_pieces.js) */
+  const t = p.w.town, piece = D.WANTED_PIECES && D.WANTED_PIECES[t], won = piece && !(W().pieces || {})[t] && DQ.regionWarrantsDone(t);
+  if (won) { (W().pieces = W().pieces || {})[t] = Date.now(); DQ.give(piece, 1); }
+  if (DQ.save && DQ.save() === false) { DQ.S.wanted = b; S().coins = coins0; S().inv = JSON.parse(inv0); S().bank = JSON.parse(bank0); DQ.invDirty = true; return false; }
+  DQ.emit && DQ.emit('warrant', p.w); return Object.assign({}, p.w, { paid, piece: won ? piece : null }); };
+DQ.regionWarrantsDone = town => { const ws = D.WARRANTS.filter(w => w.town === town); return ws.length > 0 && ws.every(w => W().done[w.id]); };
+DQ.regionWarrants = town => { const ws = D.WARRANTS.filter(w => w.town === town); return { n: ws.length, done: ws.filter(w => W().done[w.id]).length, piece: D.WANTED_PIECES && D.WANTED_PIECES[town], got: !!(W().pieces || {})[town] }; };
 /* a toast once, when the count is reached */
 DQ.on && DQ.on('kill', () => { if (DQ.forecasting || (DQ.sim && DQ.sim.on)) return; const p = DQ.warrantProgress(); if (!p || p.got < p.w.n || W().cur.told) return; W().cur.told = 1;
   DQ.notify && DQ.notify({ kind: 'quest', key: 'warrant:' + p.w.id, icon: 'sword', col: '#b5453a', title: 'Warrant filled', text: `${p.w.giver || 'Your warrant'} is ready to pay.` }); });
@@ -80,8 +87,10 @@ UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantPr
     <div class="wt-giver">${who}</div>
     <div class="wt-mid"><p class="wt-line">“${esc(DQ.warrantLine(w))}”</p>${p ? tally(got, w.n) : ''}</div>
     <div class="wt-count"><span class="wt-mon">${DQ.monSprite(m, 40)}</span><span class="wt-num"><b>${got} / ${w.n}</b><small>${esc(plural(m))}</small></span></div>
-    <div class="wt-pay" data-tip="text:Paid on hand-in, and the ${esc(w.areaName)} gets a stamp"><span class="wt-coins">${UI.money ? UI.money(w.coins) : fmt(w.coins) + ' coins'}</span><small>Warrant ${w.tier + 1} of ${DQ.areaStamps(w.area).length}</small></div>
+    <div class="wt-pay" data-tip="text:${esc(payTip(w))}"><span class="wt-coins">${UI.money ? UI.money(w.coins) : fmt(w.coins) + ' coins'}</span><small>Warrant ${w.tier + 1} of ${DQ.areaStamps(w.area).length}</small></div>
     <div class="wt-acts">${btn}${drop}</div></section>`; };
+const payTip = w => { const r = DQ.regionWarrants(w.town), it = r.piece && D.ITEMS[r.piece], town = (D.TOWN[w.town] || {}).name || w.town;
+  return `Paid on hand-in, and the ${w.areaName} gets a stamp.${it && !r.got ? ` Serve every ${town} warrant (${r.done} of ${r.n}) for ${it.name}: ${it.unique.text}.` : ''}`; };
 UI.wantedStamp = area => { const s = DQ.areaStamps(area); if (!s.length || !DQ.wantedOpen()) return '';
   const n = s.filter(Boolean).length; return `<span class="wt-stamps ${n === s.length ? 'all' : ''}" data-tip="text:Warrants paid here: ${n} of ${s.length}">${s.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>`; };
 UI.wantedTag = mon => { const p = DQ.warrantProgress(); return p && p.w.mon === mon ? '<span class="wt-tag" aria-hidden="true">Wanted</span>' : ''; };
@@ -93,7 +102,11 @@ UI.DO.wantedtake = id => { if (DQ.takeWarrant(id)) { DQ.sfx && DQ.sfx('quill'); 
 UI.DO.wanteddrop = () => { if (DQ.dropWarrant()) UI.render(false); };
 UI.DO.wantedhand = () => { const w = DQ.handInWarrant(); if (!w) return; UI.render(false); UI.renderHud && UI.renderHud();
   const m = D.MON[w.mon], next = BY[`${w.area}:${w.tier + 1}`];
-  const o = { key: 'warrant:' + w.id, kind: 'quest', ribbon: 'Warrant paid', title: `${fmt(w.coins)} coins`, col: '#b5453a', icon: 'coin',
+  if (w.piece) { const it = D.ITEMS[w.piece], town = (D.TOWN[w.town] || {}).name || w.town;
+    const po = { key: 'wantedpiece:' + w.piece, kind: 'item', ribbon: `Every ${town} warrant served`, title: it.name, col: it.col || '#b5453a', art: { kind: 'item', id: w.piece },
+      text: `${it.unique.text}. ${fmt(w.paid)} coins for the last warrant, and this from the whole town.` };
+    if (!(DQ.unlockMoment && DQ.unlockMoment(po, null))) DQ.notify && DQ.notify({ ...po, icon: 'coin', title: it.name, text: po.text }); return; }
+  const o = { key: 'warrant:' + w.id, kind: 'quest', ribbon: 'Warrant paid', title: `${fmt(w.paid)} coins`, col: '#b5453a', icon: 'coin',
     text: `${w.n} ${plural(m)}. ${w.giver ? w.giver.split(' ').pop() : 'They'} counted twice, then paid up.${next ? ' There is another warrant for the ' + w.areaName + '.' : ''}` };
   if (!(DQ.unlockMoment && DQ.unlockMoment(o, null))) DQ.notify && DQ.notify({ ...o, title: 'Warrant paid', text: `${fmt(w.coins)} coins. ${o.text}` }); };
 })();

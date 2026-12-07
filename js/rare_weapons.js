@@ -130,6 +130,7 @@ const W = [
     'the hardest fights in the world', 'Forged from a falling star by someone who caught it. The Hollow King had it hung over his throne. He never once swung it. You should.'],
 ];
 D.RARE_WEAPONS = W.map(r => r[0]);
+D.rareStat = stat; D.RARE_KIND = KIND; /* the Wanted board's region pieces use the same measure (js/wanted_pieces.js) */
 D.UNIQUE_USE = D.UNIQUE_USE || {};
 for (const [id, name, kind, L, mon, p, col, u, use, flavour] of W) {
   const K = KIND[kind], s = stat(kind, L);

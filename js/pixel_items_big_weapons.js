@@ -504,7 +504,47 @@ Object.assign(ART, {
   /* pale elder with a light at the tip that never flickers, motes drifting from it */
   elderlight: () => { const w = ramp('#d8c8a0'), g = '#f0d060', K = crookC(44, 6.5), C = [K[0] + 6.5, K[1] + 5];
     return layers(haftL(w, { L: 44 }), s => crook(s, w, 44, 6.5, Math.PI * .78, t => 1.9 - t * .8), s => s.line(Math.round(K[0] + 6.5), Math.round(K[1]), Math.round(K[0] + 6.5), Math.round(C[1] - 3), metal('#a89060')), s => orb(s, C[0], C[1], 3.8, g),
-      loose(s => { halo(s, C[0], C[1], 6, '#fff6c0', 12); for (const [x, y] of [[C[0] + 2, C[1] + 9], [C[0] + 8, C[1] + 3], [C[0] - 4, C[1] + 8], [C[0] + 5, C[1] + 13]]) s.fix(Math.round(x), Math.round(y), '#fff6c0'); })); }
+      loose(s => { halo(s, C[0], C[1], 6, '#fff6c0', 12); for (const [x, y] of [[C[0] + 2, C[1] + 9], [C[0] + 8, C[1] + 3], [C[0] - 4, C[1] + 8], [C[0] + 5, C[1] + 13]]) s.fix(Math.round(x), Math.round(y), '#fff6c0'); })); },
+  /* ---------- the Wanted board's region rewards (js/wanted_pieces.js) ---------- */
+  /* the Mossbarrow reeve's longbow: tall yew with horn nocks, the grip bound in green-and-straw cord, a red wax seal
+     hanging from it on a straw thread, the reeve's sheaf pressed into the wax */
+  reeves_longbow: () => { const [P, hw] = diagonal({ bend: 12, a: [5, 59], b: [59, 5] }), g = P(.5), wax = ramp('#c8302a', { gl: .7 }), straw = rp('#e0c878'), C = [g[0] - 1.5, g[1] + 12];
+    return bowArt(P, hw, { wood: rp('#6e5a2e'), grip: rp('#4e8a3a'), gripWrap: straw, horn: true, stringCol: '#e8dcc0', seed: 21 },
+      [s => tube(s, straw, { n: 40, P: t => [g[0] + 1.5 - t * 3, g[1] + 3 + t * 5.5], w: () => .7, tone: (t, a, off, u) => (u % 2) < 1 ? 3 : 2 }),
+        s => { s.poly([[C[0] - 1, C[1] + 2], [C[0] - 3.5, C[1] + 9], [C[0] - 1.5, C[1] + 8], [C[0] + .5, C[1] + 10], [C[0] + 1, C[1] + 3]], straw); },
+        s => s.ell(C[0], C[1], 4.2, 4.2, wax),
+        loose(s => { const [x, y] = R(C); for (const [i, j] of [[0, -2], [0, -1], [0, 0], [0, 1], [-1, -1], [1, -1], [-2, 0], [2, 0], [-1, 2], [1, 2]]) s.fix(x + i, y + j, '#7a1a14');
+          s.fix(x - 2, y - 3, '#ff9a8a'); s.fix(x - 3, y - 2, '#ff9a8a'); px(s, [[x + 3, y + 3]], '#e06050'); })]); },
+  /* the Ironpeak bailiff's maul: a squat dark-iron drum hooped in iron, its striking face a stamped seal turned to you,
+     on an oak haft bound with iron bands and rivets */
+  bailiffs_maul: () => { const k = metal('#4a4a52', { gl: .5, hi: .28 }), f = metal('#8a8a96'), oak = rp('#9a7040'), B = metal('#34343c'), cx = 30, y = 21;
+    return layers(
+      s => tube(s, oak, { P: t => [cx, 29 + t * 28], w: () => 2.7, tone: woodTone(19) }),
+      s => { for (const by of [38, 46, 54]) tube(s, B, { n: 20, P: t => [cx - 3.8 + t * 7.6, by], w: () => 1.3 }); },
+      s => s.ell(cx, 58.5, 4, 2.8, B),
+      s => tube(s, B, { n: 30, P: t => [cx - 6.5 + t * 13, 31], w: () => 1.9 }),
+      s => { tube(s, k, { n: 140, P: t => [9 + t * 34, y], w: () => 9.5 });
+        for (const hx of [15, 37]) for (let yy = y - 10; yy <= y + 10; yy++) if (s.at(hx, yy)) { s.tone(hx, yy, B, yy < y - 6 ? 3 : 2); s.tone(hx + 1, yy, B, 1); } },
+      s => s.ell(8.5, y, 2.4, 9.3, k),
+      s => { for (let yy = y - 10; yy <= y + 10; yy++) for (let xx = 40; xx <= 52; xx++) { const nx = (xx + .5 - 46) / 5, ny = (yy + .5 - y) / 10; const d = nx * nx + ny * ny; if (d > 1) continue;
+          s.tone(xx, yy, f, d > .72 ? (nx + ny * .5 < 0 ? 4 : 1) : nx + ny * .6 < -.25 ? 3 : 2); } },
+      loose(s => { for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, x = Math.round(45.5 + Math.cos(a) * 2.9), yy = Math.round(y - .5 + Math.sin(a) * 6.6); s.fix(x, yy, '#2a2a32'); }
+        for (let yy = y - 4; yy <= y + 4; yy++) s.fix(46, yy, '#2a2a32'); for (const [i, j] of [[-1, -3], [1, -3], [-1, 3], [1, 3], [0, -5]]) s.fix(46 + i, y + j, '#2a2a32');
+        for (const [i, j] of [[-2, -6], [-3, -4]]) s.fix(46 + i, y + j, '#e8eaf0');
+        for (const by of [38, 46, 54]) { s.fix(cx - 2, by, '#c8ccd8'); s.fix(cx + 2, by, '#8a8a96'); }
+        for (const hx of [15, 37]) for (const yy of [y - 7, y + 6]) s.fix(hx, yy, '#a8aab8'); })); },
+  /* the Emberfall magistrate's brand: a long iron staff, a wrapped grip, and at its head a branding iron shaped like a
+     round seal, its face still glowing ember orange, the magistrate's mark standing proud of it */
+  magistrates_brand: () => { const i = metal('#5e5e6a'), e = ramp('#ff8a3a', { gl: .85 }), C = at(STAFF_B, 52.5);
+    return layers(
+      s => tube(s, i, { n: 200, P: t => at(STAFF_B, t * 45), w: t => 2.2 - .5 * t }),
+      s => tube(s, LEATHER_D, { n: 60, P: t => at(STAFF_B, 13 + t * 12), w: () => 2.7, tone: (t, a, off, u) => (u % 3) < 1.1 ? Math.max(1, cyl(a) - 1) : cyl(a) }),
+      ferruleL(i), bandsL(i, [11, 25, 40]),
+      s => s.ell(C[0], C[1], 9, 9, i),
+      s => { const [x0, y0] = C; for (let y = Math.floor(y0 - 7); y <= y0 + 7; y++) for (let x = Math.floor(x0 - 7); x <= x0 + 7; x++) { const d = Math.hypot(x + .5 - x0, y + .5 - y0); if (d > 6.6) continue; s.tone(x, y, e, d < 2.4 ? 4 : d < 4.4 ? 3 : d < 5.8 ? 2 : 1); } },
+      loose(s => { const [x0, y0] = R(C); for (let a = 0; a < 28; a++) { const t = a / 28 * Math.PI * 2; s.fix(Math.round(x0 - .5 + Math.cos(t) * 4.6), Math.round(y0 - .5 + Math.sin(t) * 4.6), '#fff2b0'); }
+        for (const [p, q] of [[-2, -1], [-1, -2], [0, -1], [1, -2], [2, -1], [-2, 0], [2, 0], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1]]) s.fix(x0 + p - 1, y0 + q - 1, '#fffbe0');
+        halo(s, C[0], C[1], 12, '#ffb04a', 14, .3); px(s, [[x0 + 12, y0 - 12], [x0 - 9, y0 - 13], [x0 + 14, y0 - 3], [x0 + 6, y0 - 16]], '#ffd060'); px(s, [[x0 + 9, y0 - 8], [x0 - 5, y0 - 11]], '#ff8a3a'); })); }
 });
 
 for (const id of Object.keys(ART)) A.ITEM_BIG[id] = ART[id];

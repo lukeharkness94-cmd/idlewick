@@ -479,7 +479,57 @@ const NAMED = {
       s => { s.poly([[22, 22], [24, 8], [31, 1], [36, 3], [42, 10], [43, 22]], c); each((x, y) => { const p = s.at(x, y); if (p) s.tone(x, y, c, x < 30 ? 3 : x > 38 ? 1 : 2); }); for (const [x, y] of linePts(31, 2, 25, 18)) s.tone(x, y, c, 4); },
       s => fillIf(s, (x, y) => inE(x, y, cx, 16, 7, 7.5) && y >= 10, d, (x, y) => y < 15 ? 1 : 2),
       flat(s => { for (let i = 0; i < 6; i++) { const x0 = 12 + i * 8, y0 = 55 + (i % 2) * 2; for (let j = 0; j < 7; j++) { const x = Math.round(x0 + Math.sin((j + i) / 1.6) * 2), y = y0 + j; if (y < 64) s.fix(x, y, j < 3 ? wisp.base : j < 5 ? wisp.lo : wisp.out); } } }),
-      gemL(cx, 25, 2.6, '#b878ff', metal('#8a7ab8'))); }
+      gemL(cx, 25, 2.6, '#b878ff', metal('#8a7ab8'))); },
+  /* ---------- the Wanted board's region rewards (js/wanted_pieces.js) ---------- */
+  /* Saltmere's watch tricorn: navy felt, three corners turned up, the rim pale and blotched with dried salt, the crown
+     behind, a brass harbour-watch badge (an anchor) on the front point */
+  watch_tricorn: () => { const f = cloth(colOf('watch_tricorn', '#2e3a5a')), cr = cloth('#252e48'), rim = ramp('#d8d4c4', { gl: .9 }), brass = metal('#d8a840'), cx = 32;
+    const d = x => Math.abs(x + .5 - cx), topY = x => 31 - Math.max(0, d(x) - 9) * .78, botY = x => 55 - d(x) * .5 - Math.max(0, d(x) - 19) * 1.05;
+    const brim = (x, y) => d(x) <= 30.5 && y >= topY(x) && y <= botY(x);
+    return layers(
+      s => { fillIf(s, (x, y) => y <= 33 && inE(x, y, cx, 32, 15, 22), cr, (x, y) => { const nx = (x + .5 - cx) / 15; return y < 14 && nx < .3 ? 4 : nx < -.55 ? 3 : nx < .35 ? 2 + (y < 20 ? 1 : 0) : 1; });
+        for (const [x, y] of linePts(25, 14, 30, 27)) s.tone(x, y, cr, 1); for (const [x, y] of linePts(40, 15, 36, 27)) s.tone(x, y, cr, 1); },
+      s => { fillIf(s, brim, f, (x, y) => { const t = y - topY(x); if (t < 3.2) return hash(x, y, 5) < .22 ? 2 : (x < 32 ? 4 : 3); return x < 31 ? (t < 7 ? 3 : 2) : x === 31 ? 3 : x === 32 ? 1 : (t < 7 ? 2 : 1); });
+        each((x, y) => { const p = s.at(x, y); if (p && p.r === f && y - topY(x) < 3.2) s.tone(x, y, rim, hash(x, y, 5) < .22 ? 2 : (x < 32 ? 4 : 3)); });
+        each((x, y) => { const p = s.at(x, y); if (p && p.r === f && y - topY(x) < 9 && hash(x >> 1, y >> 1, 9) < .12) s.tone(x, y, f, 4); });
+        for (const [x, y] of linePts(cx, 38, cx - 1, 54)) s.tone(x, y, f, 1); },
+      s => { ball(s, cx, 43, 5, 5.6, brass); },
+      flat(s => { const ink = '#5a3e14'; for (let y = 40; y <= 46; y++) s.fix(cx, y, ink); for (let x = cx - 2; x <= cx + 2; x++) s.fix(x, 41, ink); for (const [x, y] of [[cx - 3, 45], [cx - 2, 46], [cx - 1, 47], [cx + 1, 47], [cx + 2, 46], [cx + 3, 45]]) s.fix(x, y, ink);
+        s.fix(cx, 39, ink); s.fix(cx - 3, 40, '#fff2c8'); s.fix(cx - 2, 40, '#fff2c8'); sparkle(s, 3, 15, '#ffffff', 1, '#ffffff'); })); },
+  /* Gloomfen's lantern shield: round fen-oak planks painted moss green (worn back to the wood in places), an oak rim
+     studded with iron, and at its boss a little caged lantern glowing green-gold */
+  lantern_shield: () => { const oak = hide('#8a6a42'), moss = cloth(colOf('lantern_shield', '#4e6a3a')), iron = metal('#3e3e48'), cx = 32, cy = 32;
+    return layers(
+      s => { ball(s, cx, cy, 28.5, 28.5, oak); for (let i = 0; i < 18; i++) { const u = i / 18 * Math.PI * 2; rivet(s, Math.round(31.5 + Math.cos(u) * 26.4), Math.round(31.5 + Math.sin(u) * 26.4), iron); } },
+      s => { fillIf(s, (x, y) => inE(x, y, cx, cy, 24, 24), moss, (x, y) => lit((x + .5 - cx) / 24, (y + .5 - cy) / 24));
+        each((x, y) => { const p = s.at(x, y); if (!p) return; if ([19, 26, 38, 45].includes(x)) s.tone(x, y, moss, 1); else if (hash(Math.floor(x / 3), Math.floor(y / 2), 3) < .045 && hash(x, y, 4) < .8) s.tone(x, y, oak, 2); }); },
+      s => ball(s, cx, cy, 10.5, 10.5, iron),
+      flat(s => { for (let y = 25; y <= 40; y++) for (let x = 25; x <= 38; x++) { const r = Math.hypot(x + .5 - 32.5, (y + .5 - 33) * .8); s.fix(x, y, r < 2.2 ? '#fffbe0' : r < 4 ? '#f0f0a0' : r < 5.6 ? '#d0e060' : '#9ab83a'); } }),
+      flat(s => { for (let y = 25; y <= 40; y++) { s.fix(32, y, iron.lo); s.fix(33, y, mix(iron.lo, '#d0e060', .35)); } for (let x = 27; x <= 36; x++) s.fix(x, 32, iron.lo); }),
+      s => { for (const x of [25, 26, 38, 39]) for (let y = 25; y <= 40; y++) s.tone(x, y, iron, x === 25 ? 3 : x === 26 ? 2 : x === 38 ? 2 : 1);
+        s.poly([[23, 25], [41, 25], [37, 20], [28, 20]], iron); s.rect(23, 40, 18, 3, iron); s.ell(cx, 17, 3, 3, iron); s.erase(31, 17); s.erase(32, 17); s.erase(31, 16); s.erase(32, 16); },
+      flat(s => { for (let i = 0; i < 16; i++) { if (i % 2) continue; const u = i / 16 * Math.PI * 2; s.fix(Math.round(31.5 + Math.cos(u) * 16), Math.round(32.5 + Math.sin(u) * 16), '#c8d860'); }
+        for (const [x, y] of [[13, 20], [48, 42], [20, 47], [46, 18]]) { s.fix(x, y, '#e8f0a0'); s.fix(x + 1, y, '#a8c040'); } s.fix(28, 28, '#ffffff'); })); },
+  /* Skyreach's cloudwatch coat: a long pale grey-blue greatcoat for standing watch above the clouds, a deep white fur
+     collar and fur cuffs, silver toggles on cord loops down the front, a vent at the hem */
+  cloudwatch_coat: () => { const c = cloth(colOf('cloudwatch_coat', '#a8b8cc')), d = cloth('#5a6a82'), F = FUR(), sv = metal('#e0e4ec'), cx = 32;
+    const hw = y => y < 12 ? 0 : y < 17 ? 11 + (y - 12) * 1.3 : y < 34 ? 17.5 - (y - 17) * .12 : 15.5 + (y - 34) * .3;
+    const body = (x, y) => y >= 12 && y <= 62 && Math.abs(x + .5 - cx) <= hw(y) && !(y >= 54 && Math.abs(x + .5 - cx) < (y - 53) * .45);
+    return layers(
+      s => { for (const sd of [-1, 1]) s.poly([[cx + sd * 13, 13], [cx + sd * 23, 17], [cx + sd * 29, 46], [cx + sd * 21, 47], [cx + sd * 17, 25]], c); each((x, y) => { const p = s.at(x, y); if (p) s.tone(x, y, c, x < 32 ? 3 : 1); });
+        for (const sd of [-1, 1]) for (const [x, y] of linePts(cx + sd * 20, 24, cx + sd * 25, 44)) s.tone(x, y, c, 2); },
+      s => { for (const sd of [-1, 1]) fluff(s, F, [[cx + sd * 25, 47], [cx + sd * 21.5, 47.5], [cx + sd * 28, 46]], 2.8, 2.4); },
+      s => { fillIf(s, body, c, (x, y) => soft((x + .5 - cx) / hw(y)) + (y < 17 && x < 32 ? 1 : 0));
+        for (let y = 20; y <= 62; y++) { if (s.at(cx - 1, y)) s.tone(cx - 1, y, c, 1); if (s.at(cx, y)) s.tone(cx, y, c, 3); }
+        for (let x = 0; x < N; x++) if (body(x, 36)) s.tone(x, 36, c, 1);
+        for (const sd of [-1, 1]) { const x0 = sd < 0 ? 19 : 37; for (let x = x0; x <= x0 + 7; x++) { s.tone(x, 42, c, 4); s.tone(x, 43, c, 2); s.tone(x, 44, c, 1); } }
+        for (const sd of [-1, 1]) for (const [x, y] of linePts(cx + sd * 6, 37, cx + sd * 11, 62)) if (s.at(x, y)) s.tone(x, y, c, 2); },
+      s => { fillIf(s, (x, y) => y >= 12 && y <= 30 && Math.abs(x + .5 - cx) < 3 + (y - 12) * .45 - Math.max(0, y - 24) * 1.1, d, (x, y) => y < 15 ? 2 : 1); },
+      s => { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16, a = Math.PI * (1.05 + u * .9); pts.push([cx + Math.cos(a) * 17, 22 + Math.sin(a) * 11]); }
+        for (const sd of [-1, 1]) for (let i = 0; i <= 4; i++) pts.push([cx + sd * (6 + i * 1.3), 15 + i * 2.6]); fluff(s, F, pts, 3.4, 3); },
+      s => { for (const y of [27, 35, 43, 51]) { for (let x = cx - 4; x <= cx + 3; x++) s.tone(x, y, sv, x < cx - 2 ? 4 : x > cx + 1 ? 1 : 3); for (let x = cx - 3; x <= cx + 2; x++) s.tone(x, y + 1, sv, 2); } },
+      flat(s => { for (const y of [27, 35, 43, 51]) { s.fix(cx - 6, y, '#4a5a72'); s.fix(cx - 5, y + 1, '#4a5a72'); s.fix(cx + 5, y, '#4a5a72'); s.fix(cx + 4, y + 1, '#4a5a72'); s.fix(cx - 3, y, '#ffffff'); }
+        for (const [x, y] of [[20, 10], [26, 8], [40, 9]]) s.fix(x, y, '#ffffff'); })); }
 };
 
 /* ---------- registration ---------- */

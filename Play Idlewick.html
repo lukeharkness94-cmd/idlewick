@@ -22383,7 +22383,8 @@ DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side,
 /* Tracking (20 Nov 2026, owner): a tracked creature takes a few seconds to find before each fight. Those rounds
    pass with no attacks either way, so a chosen target costs some kill rate, live and away alike. */
 DQ.TRACK_MS = 4000;
-DQ.trackRounds = () => Math.max(1, Math.round(DQ.TRACK_MS / Math.max(600, DQ.combatInterval())));
+DQ.trackMs = () => { const t = DQ.uniqueFx && DQ.uniqueFx().tracker; return Math.round(DQ.TRACK_MS * (t ? 1 - t.cut : 1)); }; /* the Wanted board's tricorn (js/wanted_pieces.js) */
+DQ.trackRounds = () => Math.max(1, Math.round(DQ.trackMs() / Math.max(600, DQ.combatInterval())));
 /* a breath between targets (owner, 6 Dec 2026: "It can take a little longer in between fighters if it means the game
    looks better", then "go through all places in skills and use the same logic where the character could pause if it
    means it gives animations and the new thing time to load"): after a kill the next creature of a fight that is not
@@ -22540,9 +22541,9 @@ function monsterAttack(f, m, ps, sty) {
   if (special && A('ward') && f.ma - (f.lastWard || -99) >= 6) { f.lastWard = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Ward', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your ward absorbs ${sp.name}.`, 'good'); return; }
   if (DQ.trick && DQ.trick('heckle') && !f.heckled && f.ma >= 2) { f.heckled = 1; fxHit('heckle'); DQ.splat('you', 'Oi!', 'miss', 600); if (!DQ.sim.on) DQ.trickNote('heckled it into missing!', document.getElementById('av-foe')); return; }
   if (!special && rx('parry') && chance(RX.p)) { fxHit(RX.key); DQ.splat('you', RX.name, 'miss', 600); return; }
-  let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; }
-  let taken = 0;
-  if (special || Math.random() < acc) {
+  let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; } const acc0 = acc; if (U.keen) acc *= 1 - U.keen.miss;
+  let taken = 0; const roll = Math.random(); if (!special && U.keen && roll >= acc && roll < acc0) fxHit('keen');
+  if (special || roll < acc) {
     taken = special ? m.max * sp.mult : rnd(1, m.max);
     if (m.id === 'grubnash' && f.hp < m.hp * .5) taken *= 1.25;
     if (special) {
@@ -22567,6 +22568,7 @@ function monsterAttack(f, m, ps, sty) {
     taken *= DQ.buffMult('guard');
     taken = Math.max(1, Math.round(taken * (1 - ps.red) * ({ careful: .85, steady: 1, push: 1.25 }[(DQ.act && DQ.act.pace) || 'steady'])));
   }
+  if (taken && !special && U.steady) { const cap = Math.max(1, Math.round(DQ.maxHp() * U.steady.cap)); if (taken > cap) { taken = cap; fxHit('steady'); } }
   if (f.hex > 0) { f.hex--; taken += Math.max(1, Math.round(m.max * .25)); }
   if (!DQ.forecasting && DQ.unattended?.() && taken >= S().hp) return withdraw(special ? `before ${sp.name} could defeat you` : 'before a lethal hit');
   if (taken && U.thorns) { const t = Math.max(1, Math.round(taken * .35)); f.hp -= t; fxHit('thorns'); DQ.splat('foe', t, 'hit', 650); }
@@ -22600,7 +22602,9 @@ function kill(m) {
   /* kill achievements count only creatures near your level (owner, 5 Dec 2026); the ordinary counts above are untouched */
   if (DQ.fairKill(m)) { const F = S().fairKills || (S().fairKills = { n: 0, by: {} }); F.by = F.by || {}; F.n = (F.n || 0) + 1; F.by[m.id] = (F.by[m.id] || 0) + 1; }
   const RX = DQ.rareFx(), rx = k => RX && RX.fx === k;
-  const c = Math.round(rnd(m.coins[0], m.coins[1]) * DQ.coinMult() * (rx('steal') ? 1 + RX.coin : 1)); DQ.addCoins(c); if (rx('steal') && c) fxHit(RX.key);
+  const U = DQ.uniqueFx();
+  const c = Math.round(rnd(m.coins[0], m.coins[1]) * DQ.coinMult() * (rx('steal') ? 1 + RX.coin : 1) * (U.wpurse ? 1 + U.wpurse.coin : 1)); DQ.addCoins(c); if (rx('steal') && c) fxHit(RX.key); if (U.wpurse && c) fxHit('wpurse');
+  if (U.mend && S().hp > 0) { const h = Math.min(DQ.maxHp() - S().hp, Math.max(1, Math.round(DQ.maxHp() * U.mend.heal))); if (h > 0) { S().hp += h; fxHit('mend'); } }
   if (rx('steal') && D.ITEMS.coin_pouch && chance(RX.pouch)) DQ.give('coin_pouch', 1);
   if (rx('feast')) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.round(DQ.maxHp() * RX.heal)); if (S().hp > before) { fxHit(RX.key); DQ.splat('you', '+' + Math.round(S().hp - before), 'heal', 300); } }
   const loot = c ? [`${fmt(c)} coin${c === 1 ? "" : "s"}`] : [], got = [], drops = [];
@@ -25961,6 +25965,7 @@ const W = [
     'the hardest fights in the world', 'Forged from a falling star by someone who caught it. The Hollow King had it hung over his throne. He never once swung it. You should.'],
 ];
 D.RARE_WEAPONS = W.map(r => r[0]);
+D.rareStat = stat; D.RARE_KIND = KIND; /* the Wanted board's region pieces use the same measure (js/wanted_pieces.js) */
 D.UNIQUE_USE = D.UNIQUE_USE || {};
 for (const [id, name, kind, L, mon, p, col, u, use, flavour] of W) {
   const K = KIND[kind], s = stat(kind, L);
@@ -25970,6 +25975,66 @@ for (const [id, name, kind, L, mon, p, col, u, use, flavour] of W) {
 }
 /* tower bosses are built in towers.js; this file loads after it in the page. The simulators load it without towers,
    where Avalanche simply has no source. */
+})();
+
+</script>
+<script>
+/* Idlewick: the Wanted board's region pieces (owner, 7 Dec 2026: "a unique piece of loot", a mix of weapons, armour and
+   trinkets). Finishing every warrant of a region (js/wanted.js) hands over that region's piece once: three weapons (one
+   per style), three armour and two trinkets. Like the named weapons (js/rare_weapons.js) the stats sit a little under the
+   smithed piece of the same level (92%), so wearing one is a choice; what makes each worth it is its signature, with its
+   own numbers: weapons through `unique.fx` (DQ.rareFx, engine.js), armour and trinkets through their `unique.key`
+   (DQ.uniqueFx: wpurse, tracker, steady, keen, mend). Nothing here is crafted, sold, dropped or given by a quest; the
+   region's finished warrants are the only source. Art: js/pixel_items_weapons.js, _armour.js and the big sets.
+   Balance evidence: node scripts/sim-uniques.cjs. Data only (the simulators load it). */
+(() => {
+const DQ = window.DQ, D = DQ.data, ITEMS = D.ITEMS;
+/* armour measured against the smithed defence ladder of its slot */
+const LADDER = { head: ['bronze_helm', 'iron_helm', 'steel_helm', 'mithril_helm', 'adamant_helm', 'rune_helm', 'astral_helm', 'voidsteel_helm', 'starmetal_helm'],
+  body: ['bronze_body', 'iron_body', 'steel_body', 'mithril_body', 'adamant_body', 'rune_body', 'astral_body', 'voidsteel_body', 'starmetal_body'],
+  shield: ['bronze_shield', 'iron_shield', 'steel_shield', 'mithril_shield', 'adamant_shield', 'rune_shield', 'astral_shield', 'voidsteel_shield', 'starmetal_shield'] };
+const reqOf = it => Object.values(it.req || {})[0] || 1;
+const armour = (slot, L, k = .92) => { const rungs = LADDER[slot].map(id => ITEMS[id]).filter(Boolean); let lo = rungs[0], hi = rungs[rungs.length - 1], t = 0, past = 1;
+  if (L >= reqOf(hi)) { lo = hi; past = 1 + (L - reqOf(hi)) * .006; }
+  else for (let i = 0; i < rungs.length - 1; i++) if (L >= reqOf(rungs[i]) && L < reqOf(rungs[i + 1])) { lo = rungs[i]; hi = rungs[i + 1]; t = (L - reqOf(lo)) / (reqOf(hi) - reqOf(lo)); break; }
+  const def = Math.max(1, Math.round(((lo.b.def || 0) + ((hi.b.def || 0) - (lo.b.def || 0)) * t) * past * k));
+  return { b: { def }, val: Math.min(60000, Math.max(150, Math.round(((lo.val || 1) + ((hi.val || 1) - (lo.val || 1)) * t) * past * 3))) }; };
+const ICON = { ring: 'ring', amulet: 'amulet', head: 'helm', body: 'body', shield: 'shield' };
+/* [id, name, town, kind (a weapon kind or a slot), level, colour, signature, what it is good for, flavour] */
+const P = [
+  ['tally_ring', 'Tally ring', 'willowbrook', 'ring', 8, '#b8923a',
+    { key: 'wpurse', name: 'Tally', purse: .25, coin: .05, text: 'Warrant purses +25% · coins from victories +5%' },
+    'Wear it while you work through the other towns’ warrants.', 'Five notches, the fifth crossed through. The Willowbrook watch kept count on it for forty years.', { atk: 1, def: 1 }],
+  ['reeves_longbow', 'Reeve’s longbow', 'mossbarrow', 'bow', 18, '#6e5a2e',
+    { key: 'served', name: 'Served', fx: 'every', n: 5, m: 1.6, sure: 1, text: 'Every 5th shot: a sure hit for +60% damage' },
+    'Long fights against things that dodge.', 'The reeve’s seal still hangs from the grip. Mossbarrow takes its warrants seriously.'],
+  ['watch_tricorn', 'Watch tricorn', 'saltmere', 'head', 25, '#2e3a5a',
+    { key: 'tracker', name: 'Night watch', cut: .5, text: 'Tracking a creature takes half the time' },
+    'Tracking one creature over and over.', 'Salt-stained, and it still smells of the harbour lamp.'],
+  ['bailiffs_maul', 'Bailiff’s maul', 'ironpeak', 'hammer', 45, '#4a4a52',
+    { key: 'distraint', name: 'Distraint', fx: 'crit', p: .14, m: 2.2, text: '14% chance to strike for +120% damage' },
+    'Short fights where one big blow ends it.', 'Its face is the bailiff’s seal. Whatever it hits is officially seized.'],
+  ['lantern_shield', 'Lantern shield', 'gloomfen', 'shield', 65, '#4e6a3a',
+    { key: 'steady', name: 'Steady light', cap: .18, text: 'No ordinary blow takes more than 18% of your health' },
+    'Creatures that hit hard and rarely.', 'The fen wardens hung a lantern on their shields so the lost could find them.'],
+  ['magistrates_brand', 'Magistrate’s brand', 'emberfall', 'staff', 85, '#c8642a',
+    { key: 'sentence', name: 'Sentence', fx: 'opener', n: 2, m: 1.5, text: 'First 2 bolts each fight: sure hits, +50% damage' },
+    'Many quick fights in a row.', 'It was for marking contraband. It works on most other things too.'],
+  ['cloudwatch_coat', 'Cloudwatch coat', 'skyreach', 'body', 95, '#a8b8cc',
+    { key: 'keen', name: 'Cloudwatch', miss: .08, text: 'Enemies hit you 8% less often' },
+    'Long fights against many small hits.', 'The monastery’s watchers wore these on the high walls. The fur collar is not for show.'],
+  ['last_warrant', 'The last warrant', 'hollow', 'amulet', 97, '#c8c8d0',
+    { key: 'mend', name: 'Served in full', heal: .05, text: 'Each victory restores 5% of your health' },
+    'Long runs of fights without eating.', 'The last warrant ever written in the Hollow. The name on it has been scratched out.', { atk: 4, def: 6, mag: 4 }],
+];
+D.WANTED_PIECES = {}; D.UNIQUE_USE = D.UNIQUE_USE || {};
+for (const [id, name, town, kind, L, col, u, use, flavour, tb] of P) {
+  const K = D.RARE_KIND && D.RARE_KIND[kind], base = { id, name, col, type: 'gear', rare: 1, unique: u, flavour, named: 1, wanted: town };
+  if (K) { const s = D.rareStat(kind, L); ITEMS[id] = Object.assign(base, { ic: K.ic, slot: 'weapon', style: K.style, req: { [K.skill]: L }, b: s.b, val: s.val }, K.wtype ? { wtype: K.wtype } : {}); }
+  else if (LADDER[kind]) { const s = armour(kind, L); ITEMS[id] = Object.assign(base, { ic: ICON[kind], slot: kind, req: { defence: L }, b: s.b, val: s.val }); }
+  else ITEMS[id] = Object.assign(base, { ic: ICON[kind], slot: kind, b: tb || {}, val: Math.max(150, L * 60) });
+  D.UNIQUE_USE[u.key] = use; D.WANTED_PIECES[town] = id;
+}
 })();
 
 </script>
@@ -31802,7 +31867,41 @@ const NAMED = {
     gem(s, 8, 7, 1, 1, '#b878ff'); s.tone(6, 3, c, 4); s.tone(5, 2, c, 4); },
   salamander_coat: s => { const h = hide('#e0703a'), d = hide('#7a3a1a');
     paint(s, ['....hhh..hhh....', '..hhhhhddhhhhh..', '.hhhhhhddhhhhhh.', '.hhhhhhddhhhhhh.', '.hh.hhhddhhh.hh.', '.hh.hhhddhhh.hh.', '....hhhddhhh....', '...hhhhddhhhh...', '...hhhhddhhhh...', '..hhhhhddhhhhh..', '..hhhhhddhhhhh..', '..hhhhh..hhhhh..'], { h, d }, 0, 2);
-    for (const [x, y] of [[4, 5], [5, 8], [10, 6], [11, 9], [4, 11], [10, 12], [12, 4], [3, 4]]) s.fix(x, y, '#ffc04a'); for (const y of [5, 8, 11]) { s.fix(7, y, '#f2c84a'); s.fix(8, y, '#b8862a'); } s.tone(4, 2, h, 4); }
+    for (const [x, y] of [[4, 5], [5, 8], [10, 6], [11, 9], [4, 11], [10, 12], [12, 4], [3, 4]]) s.fix(x, y, '#ffc04a'); for (const y of [5, 8, 11]) { s.fix(7, y, '#f2c84a'); s.fix(8, y, '#b8862a'); } s.tone(4, 2, h, 4); },
+  /* ---------- the Wanted board's region rewards (js/wanted_pieces.js) ---------- */
+  /* Willowbrook's tally ring: plain brass, a flat top scored with five tally marks, the fifth struck through */
+  tally_ring: s => { const b = metal('#b8923a');
+    band(s, b); paint(s, ['.bbbbbbbbbb.', ...Array(4).fill('bbbbbbbbbbbb'), '.bbbbbbbbbb.'], { b: [b, 2] }, 2, 1);
+    for (let x = 3; x <= 12; x++) { s.tone(x, 1, b, x < 7 ? 4 : 3); s.tone(x, 6, b, 1); } for (let y = 2; y <= 5; y++) { s.tone(2, y, b, 3); s.tone(13, y, b, 1); }
+    for (const x of [4, 6, 8, 10]) for (let y = 2; y <= 5; y++) s.fix(x, y, '#5a4018');
+    for (const [x, y] of [[3, 5], [4, 5], [5, 4], [6, 4], [7, 4], [8, 3], [9, 3], [10, 3], [11, 2], [12, 2]]) s.fix(x, y, '#fff0c0');
+    s.fix(3, 2, '#fff2c8'); },
+  /* Saltmere's watch tricorn: navy felt, the upturned rim pale and salt-stained, a brass badge on the front point */
+  watch_tricorn: s => { const f = cloth('#2e3a5a'), cr = cloth('#26304c'), rim = ramp('#d8d4c4', { gl: .9 });
+    paint(s, ['......cccc......', '.....cccccc.....', '....cccccccc....', 'r...cccccccc...r', 'brr.cccccccc.rrb', 'bbbrrccccccrrbbb', '.bbbbrrrrrrbbbb.', '.bbbbbbbbbbbbbb.', '..bbbbbbbbbbbb..', '...bbbbbbbbbb...', '....bbbbbbbb....', '......bbbb......'], { c: cr, b: f, r: rim }, 0, 1);
+    for (let y = 6; y <= 12; y++) for (let x = 0; x < 16; x++) { const p = s.at(x, y); if (p && p.r === f) s.tone(x, y, f, x < 7 ? 2 : x > 8 ? 1 : (x === 7 ? 3 : 1)); }
+    for (const [x, y] of [[0, 4], [1, 5], [14, 5]]) s.tone(x, y, rim, 4); for (const [x, y] of [[2, 7], [13, 7], [5, 9], [11, 8], [9, 7]]) s.fix(x, y, '#9aa0ac');
+    s.tone(7, 9, metal('#d8a840'), 4); s.tone(8, 9, metal('#d8a840'), 2); s.tone(7, 10, metal('#d8a840'), 2); s.tone(8, 10, metal('#d8a840'), 1); s.tone(6, 3, cr, 4); },
+  /* Gloomfen's lantern shield: round fen oak painted moss green, a little caged lantern glowing at its boss */
+  lantern_shield: s => { const oak = hide('#8a6a42'), moss = cloth('#4e6a3a'), iron = metal('#3e3e48');
+    ball(s, 8, 8, 7.4, 7.4, oak); ball(s, 8, 8, 6, 6, moss);
+    for (const x of [5, 11]) for (let y = 2; y <= 13; y++) { const p = s.at(x, y); if (p && p.r === moss) s.tone(x, y, moss, 1); }
+    for (const [x, y] of [[4, 4], [12, 11], [3, 9]]) s.tone(x, y, oak, 3);
+    paint(s, ['.ii.', 'iggi', 'igGi', 'iggi', 'iiii'], { i: iron, g: '#c8d850', G: '#fafac0' }, 6, 6); s.tone(7, 5, iron, 4); s.tone(8, 5, iron, 2); s.tone(6, 7, iron, 3); s.tone(9, 8, iron, 1);
+    for (const [x, y] of [[5, 6], [10, 6], [5, 10], [10, 10]]) s.fix(x, y, '#a8c858'); s.fix(7, 7, '#ffffff'); },
+  /* Skyreach's cloudwatch coat: a long pale grey-blue greatcoat, a white fur collar and cuffs, silver toggles */
+  cloudwatch_coat: s => { const c = cloth('#a8b8cc'), d = cloth('#5a6a82'), fur = ramp('#eef0f2', { lo: .22 }), sv = metal('#e0e4ec');
+    paint(s, ['...ffff..ffff...', '..ffffffffffff..', '.cfffffddfffffc.', '.ccfffcddcfffcc.', '.cc.cccssccc.cc.', '.cc.ccc..ccc.cc.', '.cc.ccc..ccc.cc.', '.cc.ccc..ccc.cc.', '.ff.ccc..ccc.ff.', '....ccc..ccc....', '...cccc..cccc...', '...cccc..cccc...', '..ccccc..ccccc..', '..ccccc..ccccc..'], { c, f: fur, d, s: c }, 0, 1);
+    for (let y = 6; y <= 14; y++) { s.tone(7, y, c, 1); s.tone(8, y, c, 1); } for (let y = 12; y <= 14; y++) { s.erase(7, y); s.erase(8, y); }
+    for (const [x, y] of [[4, 2], [6, 1], [10, 2], [12, 3]]) s.tone(x, y, fur, 2); s.tone(3, 1, fur, 4); s.tone(2, 2, fur, 4);
+    for (const y of [6, 8, 10]) { s.tone(6, y, sv, 4); s.tone(9, y, sv, 2); } s.tone(2, 5, c, 4); s.tone(5, 7, c, 3); },
+  /* the Hollow's last warrant: a rolled parchment in a small silver tube on a fine chain, red wax on its end */
+  last_warrant: s => { const sv = metal('#c8c8d0'), p = ramp('#efe2c0'), wax = ramp('#c8302a', { gl: .7 });
+    chain(s, sv, 2, 13, 7); s.tone(7, 8, sv, 4); s.tone(8, 8, sv, 2);
+    for (let x = 3; x <= 10; x++) { s.tone(x, 9, sv, x < 6 ? 4 : 3); s.tone(x, 10, sv, 2); s.tone(x, 11, sv, 1); }
+    for (const x of [4, 9]) { s.tone(x, 9, sv, 4); s.tone(x, 10, sv, 3); s.tone(x, 11, sv, 2); } s.fix(6, 10, '#7a7a88'); s.fix(7, 10, '#7a7a88');
+    for (let y = 9; y <= 11; y++) { s.tone(11, y, p, y === 9 ? 4 : 3); s.tone(12, y, p, y === 11 ? 1 : 2); } s.fix(12, 10, '#a8946a');
+    s.tone(12, 12, wax, 4); s.tone(13, 12, wax, 3); s.tone(12, 13, wax, 2); s.tone(13, 13, wax, 1); s.tone(11, 12, wax, 3); s.fix(12, 12, '#ff8a7a'); }
 };
 
 /* ---------- the dispatch ---------- */
@@ -32316,7 +32415,28 @@ const NAMED = {
   elderlight: s => { const w = ramp('#d8c8a0'), g = ramp('#f0d060', { gl: .9 }); /* pale elder with a light at the tip that never flickers */
     haft(s, 14, 5, w); for (const [x, y, v] of [[9, 4, 3], [9, 3, 4], [10, 2, 4], [11, 1, 3], [12, 1, 3], [13, 2, 2]]) T(s, x, y, w, v);
     s.ell(13, 5, 1.8, 1.8, g); s.fix(12, 4, '#ffffff'); s.fix(13, 5, '#ffffff');
-    for (const [x, y] of [[13, 8], [15, 5], [11, 6]]) s.fix(x, y, '#fff6c0'); }
+    for (const [x, y] of [[13, 8], [15, 5], [11, 6]]) s.fix(x, y, '#fff6c0'); },
+  /* ---------- the Wanted board's region rewards (js/wanted_pieces.js) ---------- */
+  /* the Mossbarrow reeve's longbow: tall yew, the grip bound in green-and-straw cord, a red wax seal hung from it */
+  reeves_longbow: s => { const w = rp('#6e5a2e'), g = rp('#4e8a3a'), st = rp('#e0c878'), wax = ramp('#c8302a', { gl: .7 });
+    const pts = dbow(s, w, { bend: 3.2, lo: [1, 14], hi: [14, 1], stringCol: '#e8dcc0' });
+    fill(s, where(pts, (x, y) => Math.abs(x - y) <= 2 && (x - y + 8) % 2 === 0), st, 3, 2); fill(s, where(pts, (x, y) => Math.abs(x - y) <= 2 && (x - y + 8) % 2 === 1), g, 3, 1);
+    s.fix(6, 6, '#e0c878'); s.fix(6, 7, '#b89a48');
+    T(s, 6, 8, wax, 4); T(s, 7, 8, wax, 3); T(s, 6, 9, wax, 2); T(s, 7, 9, wax, 1); T(s, 6, 10, wax, 1); },
+  /* the Ironpeak bailiff's maul: a squat dark-iron drum, its striking face a stamped seal, on an iron-banded oak haft */
+  bailiffs_maul: s => { const k = metal('#4a4a52', { gl: .5, hi: .28 }), f = metal('#8a8a96'), oak = rp('#9a7040'), B = metal('#34343c');
+    hammerOf(s, 'iron', { r: k, box: [1, 2, 10, 7], collar: B, cap: B, wood: oak, wrap: false, bands: false });
+    for (const y of [10, 12]) { T(s, 6, y, B, 3); T(s, 7, y, B, 3); T(s, 8, y, B, 2); T(s, 9, y, B, 1); }
+    for (const x of [4, 7]) for (let y = 2; y <= 7; y++) T(s, x, y, B, y === 2 ? 3 : 1);
+    for (let y = 2; y <= 7; y++) { T(s, 11, y, f, y < 4 ? 4 : 3); T(s, 12, y, f, y < 6 ? 2 : 1); } T(s, 13, 3, f, 1); T(s, 13, 4, f, 1); T(s, 13, 5, f, 1); T(s, 13, 6, f, 1);
+    s.fix(11, 4, '#3a3a44'); s.fix(12, 3, '#3a3a44'); s.fix(12, 6, '#3a3a44'); s.fix(11, 5, '#d8dce4'); },
+  /* the Emberfall magistrate's brand: a long iron staff ending in a round seal-shaped branding iron, glowing */
+  magistrates_brand: s => { const i = metal('#5e5e6a'), e = ramp('#ff8a3a', { gl: .85 });
+    haft(s, 14, 7, i); for (const y of [9, 10, 11]) { const a = 15 - y; T(s, a, y, LEATHER_D, y === 9 ? 4 : 3); T(s, a + 1, y, LEATHER_D, 1); }
+    T(s, 9, 6, i, 3); T(s, 10, 6, i, 1);
+    s.ell(11.5, 3.5, 3.3, 3.3, i); s.ell(11.5, 3.5, 2.2, 2.2, e);
+    for (const [x, y] of [[11, 2], [10, 3], [12, 3], [11, 4], [12, 4]]) s.fix(x, y, '#ffe070'); s.fix(11, 3, '#fff6c0');
+    s.fix(15, 1, '#ffb04a'); s.fix(8, 1, '#ff8a3a'); s.fix(15, 6, '#ffd060'); }
 };
 Object.assign(DRAW, NAMED);
 
@@ -44270,7 +44390,47 @@ Object.assign(ART, {
   /* pale elder with a light at the tip that never flickers, motes drifting from it */
   elderlight: () => { const w = ramp('#d8c8a0'), g = '#f0d060', K = crookC(44, 6.5), C = [K[0] + 6.5, K[1] + 5];
     return layers(haftL(w, { L: 44 }), s => crook(s, w, 44, 6.5, Math.PI * .78, t => 1.9 - t * .8), s => s.line(Math.round(K[0] + 6.5), Math.round(K[1]), Math.round(K[0] + 6.5), Math.round(C[1] - 3), metal('#a89060')), s => orb(s, C[0], C[1], 3.8, g),
-      loose(s => { halo(s, C[0], C[1], 6, '#fff6c0', 12); for (const [x, y] of [[C[0] + 2, C[1] + 9], [C[0] + 8, C[1] + 3], [C[0] - 4, C[1] + 8], [C[0] + 5, C[1] + 13]]) s.fix(Math.round(x), Math.round(y), '#fff6c0'); })); }
+      loose(s => { halo(s, C[0], C[1], 6, '#fff6c0', 12); for (const [x, y] of [[C[0] + 2, C[1] + 9], [C[0] + 8, C[1] + 3], [C[0] - 4, C[1] + 8], [C[0] + 5, C[1] + 13]]) s.fix(Math.round(x), Math.round(y), '#fff6c0'); })); },
+  /* ---------- the Wanted board's region rewards (js/wanted_pieces.js) ---------- */
+  /* the Mossbarrow reeve's longbow: tall yew with horn nocks, the grip bound in green-and-straw cord, a red wax seal
+     hanging from it on a straw thread, the reeve's sheaf pressed into the wax */
+  reeves_longbow: () => { const [P, hw] = diagonal({ bend: 12, a: [5, 59], b: [59, 5] }), g = P(.5), wax = ramp('#c8302a', { gl: .7 }), straw = rp('#e0c878'), C = [g[0] - 1.5, g[1] + 12];
+    return bowArt(P, hw, { wood: rp('#6e5a2e'), grip: rp('#4e8a3a'), gripWrap: straw, horn: true, stringCol: '#e8dcc0', seed: 21 },
+      [s => tube(s, straw, { n: 40, P: t => [g[0] + 1.5 - t * 3, g[1] + 3 + t * 5.5], w: () => .7, tone: (t, a, off, u) => (u % 2) < 1 ? 3 : 2 }),
+        s => { s.poly([[C[0] - 1, C[1] + 2], [C[0] - 3.5, C[1] + 9], [C[0] - 1.5, C[1] + 8], [C[0] + .5, C[1] + 10], [C[0] + 1, C[1] + 3]], straw); },
+        s => s.ell(C[0], C[1], 4.2, 4.2, wax),
+        loose(s => { const [x, y] = R(C); for (const [i, j] of [[0, -2], [0, -1], [0, 0], [0, 1], [-1, -1], [1, -1], [-2, 0], [2, 0], [-1, 2], [1, 2]]) s.fix(x + i, y + j, '#7a1a14');
+          s.fix(x - 2, y - 3, '#ff9a8a'); s.fix(x - 3, y - 2, '#ff9a8a'); px(s, [[x + 3, y + 3]], '#e06050'); })]); },
+  /* the Ironpeak bailiff's maul: a squat dark-iron drum hooped in iron, its striking face a stamped seal turned to you,
+     on an oak haft bound with iron bands and rivets */
+  bailiffs_maul: () => { const k = metal('#4a4a52', { gl: .5, hi: .28 }), f = metal('#8a8a96'), oak = rp('#9a7040'), B = metal('#34343c'), cx = 30, y = 21;
+    return layers(
+      s => tube(s, oak, { P: t => [cx, 29 + t * 28], w: () => 2.7, tone: woodTone(19) }),
+      s => { for (const by of [38, 46, 54]) tube(s, B, { n: 20, P: t => [cx - 3.8 + t * 7.6, by], w: () => 1.3 }); },
+      s => s.ell(cx, 58.5, 4, 2.8, B),
+      s => tube(s, B, { n: 30, P: t => [cx - 6.5 + t * 13, 31], w: () => 1.9 }),
+      s => { tube(s, k, { n: 140, P: t => [9 + t * 34, y], w: () => 9.5 });
+        for (const hx of [15, 37]) for (let yy = y - 10; yy <= y + 10; yy++) if (s.at(hx, yy)) { s.tone(hx, yy, B, yy < y - 6 ? 3 : 2); s.tone(hx + 1, yy, B, 1); } },
+      s => s.ell(8.5, y, 2.4, 9.3, k),
+      s => { for (let yy = y - 10; yy <= y + 10; yy++) for (let xx = 40; xx <= 52; xx++) { const nx = (xx + .5 - 46) / 5, ny = (yy + .5 - y) / 10; const d = nx * nx + ny * ny; if (d > 1) continue;
+          s.tone(xx, yy, f, d > .72 ? (nx + ny * .5 < 0 ? 4 : 1) : nx + ny * .6 < -.25 ? 3 : 2); } },
+      loose(s => { for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, x = Math.round(45.5 + Math.cos(a) * 2.9), yy = Math.round(y - .5 + Math.sin(a) * 6.6); s.fix(x, yy, '#2a2a32'); }
+        for (let yy = y - 4; yy <= y + 4; yy++) s.fix(46, yy, '#2a2a32'); for (const [i, j] of [[-1, -3], [1, -3], [-1, 3], [1, 3], [0, -5]]) s.fix(46 + i, y + j, '#2a2a32');
+        for (const [i, j] of [[-2, -6], [-3, -4]]) s.fix(46 + i, y + j, '#e8eaf0');
+        for (const by of [38, 46, 54]) { s.fix(cx - 2, by, '#c8ccd8'); s.fix(cx + 2, by, '#8a8a96'); }
+        for (const hx of [15, 37]) for (const yy of [y - 7, y + 6]) s.fix(hx, yy, '#a8aab8'); })); },
+  /* the Emberfall magistrate's brand: a long iron staff, a wrapped grip, and at its head a branding iron shaped like a
+     round seal, its face still glowing ember orange, the magistrate's mark standing proud of it */
+  magistrates_brand: () => { const i = metal('#5e5e6a'), e = ramp('#ff8a3a', { gl: .85 }), C = at(STAFF_B, 52.5);
+    return layers(
+      s => tube(s, i, { n: 200, P: t => at(STAFF_B, t * 45), w: t => 2.2 - .5 * t }),
+      s => tube(s, LEATHER_D, { n: 60, P: t => at(STAFF_B, 13 + t * 12), w: () => 2.7, tone: (t, a, off, u) => (u % 3) < 1.1 ? Math.max(1, cyl(a) - 1) : cyl(a) }),
+      ferruleL(i), bandsL(i, [11, 25, 40]),
+      s => s.ell(C[0], C[1], 9, 9, i),
+      s => { const [x0, y0] = C; for (let y = Math.floor(y0 - 7); y <= y0 + 7; y++) for (let x = Math.floor(x0 - 7); x <= x0 + 7; x++) { const d = Math.hypot(x + .5 - x0, y + .5 - y0); if (d > 6.6) continue; s.tone(x, y, e, d < 2.4 ? 4 : d < 4.4 ? 3 : d < 5.8 ? 2 : 1); } },
+      loose(s => { const [x0, y0] = R(C); for (let a = 0; a < 28; a++) { const t = a / 28 * Math.PI * 2; s.fix(Math.round(x0 - .5 + Math.cos(t) * 4.6), Math.round(y0 - .5 + Math.sin(t) * 4.6), '#fff2b0'); }
+        for (const [p, q] of [[-2, -1], [-1, -2], [0, -1], [1, -2], [2, -1], [-2, 0], [2, 0], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1]]) s.fix(x0 + p - 1, y0 + q - 1, '#fffbe0');
+        halo(s, C[0], C[1], 12, '#ffb04a', 14, .3); px(s, [[x0 + 12, y0 - 12], [x0 - 9, y0 - 13], [x0 + 14, y0 - 3], [x0 + 6, y0 - 16]], '#ffd060'); px(s, [[x0 + 9, y0 - 8], [x0 - 5, y0 - 11]], '#ff8a3a'); })); }
 });
 
 for (const id of Object.keys(ART)) A.ITEM_BIG[id] = ART[id];
@@ -44903,7 +45063,57 @@ const NAMED = {
       s => { s.poly([[22, 22], [24, 8], [31, 1], [36, 3], [42, 10], [43, 22]], c); each((x, y) => { const p = s.at(x, y); if (p) s.tone(x, y, c, x < 30 ? 3 : x > 38 ? 1 : 2); }); for (const [x, y] of linePts(31, 2, 25, 18)) s.tone(x, y, c, 4); },
       s => fillIf(s, (x, y) => inE(x, y, cx, 16, 7, 7.5) && y >= 10, d, (x, y) => y < 15 ? 1 : 2),
       flat(s => { for (let i = 0; i < 6; i++) { const x0 = 12 + i * 8, y0 = 55 + (i % 2) * 2; for (let j = 0; j < 7; j++) { const x = Math.round(x0 + Math.sin((j + i) / 1.6) * 2), y = y0 + j; if (y < 64) s.fix(x, y, j < 3 ? wisp.base : j < 5 ? wisp.lo : wisp.out); } } }),
-      gemL(cx, 25, 2.6, '#b878ff', metal('#8a7ab8'))); }
+      gemL(cx, 25, 2.6, '#b878ff', metal('#8a7ab8'))); },
+  /* ---------- the Wanted board's region rewards (js/wanted_pieces.js) ---------- */
+  /* Saltmere's watch tricorn: navy felt, three corners turned up, the rim pale and blotched with dried salt, the crown
+     behind, a brass harbour-watch badge (an anchor) on the front point */
+  watch_tricorn: () => { const f = cloth(colOf('watch_tricorn', '#2e3a5a')), cr = cloth('#252e48'), rim = ramp('#d8d4c4', { gl: .9 }), brass = metal('#d8a840'), cx = 32;
+    const d = x => Math.abs(x + .5 - cx), topY = x => 31 - Math.max(0, d(x) - 9) * .78, botY = x => 55 - d(x) * .5 - Math.max(0, d(x) - 19) * 1.05;
+    const brim = (x, y) => d(x) <= 30.5 && y >= topY(x) && y <= botY(x);
+    return layers(
+      s => { fillIf(s, (x, y) => y <= 33 && inE(x, y, cx, 32, 15, 22), cr, (x, y) => { const nx = (x + .5 - cx) / 15; return y < 14 && nx < .3 ? 4 : nx < -.55 ? 3 : nx < .35 ? 2 + (y < 20 ? 1 : 0) : 1; });
+        for (const [x, y] of linePts(25, 14, 30, 27)) s.tone(x, y, cr, 1); for (const [x, y] of linePts(40, 15, 36, 27)) s.tone(x, y, cr, 1); },
+      s => { fillIf(s, brim, f, (x, y) => { const t = y - topY(x); if (t < 3.2) return hash(x, y, 5) < .22 ? 2 : (x < 32 ? 4 : 3); return x < 31 ? (t < 7 ? 3 : 2) : x === 31 ? 3 : x === 32 ? 1 : (t < 7 ? 2 : 1); });
+        each((x, y) => { const p = s.at(x, y); if (p && p.r === f && y - topY(x) < 3.2) s.tone(x, y, rim, hash(x, y, 5) < .22 ? 2 : (x < 32 ? 4 : 3)); });
+        each((x, y) => { const p = s.at(x, y); if (p && p.r === f && y - topY(x) < 9 && hash(x >> 1, y >> 1, 9) < .12) s.tone(x, y, f, 4); });
+        for (const [x, y] of linePts(cx, 38, cx - 1, 54)) s.tone(x, y, f, 1); },
+      s => { ball(s, cx, 43, 5, 5.6, brass); },
+      flat(s => { const ink = '#5a3e14'; for (let y = 40; y <= 46; y++) s.fix(cx, y, ink); for (let x = cx - 2; x <= cx + 2; x++) s.fix(x, 41, ink); for (const [x, y] of [[cx - 3, 45], [cx - 2, 46], [cx - 1, 47], [cx + 1, 47], [cx + 2, 46], [cx + 3, 45]]) s.fix(x, y, ink);
+        s.fix(cx, 39, ink); s.fix(cx - 3, 40, '#fff2c8'); s.fix(cx - 2, 40, '#fff2c8'); sparkle(s, 3, 15, '#ffffff', 1, '#ffffff'); })); },
+  /* Gloomfen's lantern shield: round fen-oak planks painted moss green (worn back to the wood in places), an oak rim
+     studded with iron, and at its boss a little caged lantern glowing green-gold */
+  lantern_shield: () => { const oak = hide('#8a6a42'), moss = cloth(colOf('lantern_shield', '#4e6a3a')), iron = metal('#3e3e48'), cx = 32, cy = 32;
+    return layers(
+      s => { ball(s, cx, cy, 28.5, 28.5, oak); for (let i = 0; i < 18; i++) { const u = i / 18 * Math.PI * 2; rivet(s, Math.round(31.5 + Math.cos(u) * 26.4), Math.round(31.5 + Math.sin(u) * 26.4), iron); } },
+      s => { fillIf(s, (x, y) => inE(x, y, cx, cy, 24, 24), moss, (x, y) => lit((x + .5 - cx) / 24, (y + .5 - cy) / 24));
+        each((x, y) => { const p = s.at(x, y); if (!p) return; if ([19, 26, 38, 45].includes(x)) s.tone(x, y, moss, 1); else if (hash(Math.floor(x / 3), Math.floor(y / 2), 3) < .045 && hash(x, y, 4) < .8) s.tone(x, y, oak, 2); }); },
+      s => ball(s, cx, cy, 10.5, 10.5, iron),
+      flat(s => { for (let y = 25; y <= 40; y++) for (let x = 25; x <= 38; x++) { const r = Math.hypot(x + .5 - 32.5, (y + .5 - 33) * .8); s.fix(x, y, r < 2.2 ? '#fffbe0' : r < 4 ? '#f0f0a0' : r < 5.6 ? '#d0e060' : '#9ab83a'); } }),
+      flat(s => { for (let y = 25; y <= 40; y++) { s.fix(32, y, iron.lo); s.fix(33, y, mix(iron.lo, '#d0e060', .35)); } for (let x = 27; x <= 36; x++) s.fix(x, 32, iron.lo); }),
+      s => { for (const x of [25, 26, 38, 39]) for (let y = 25; y <= 40; y++) s.tone(x, y, iron, x === 25 ? 3 : x === 26 ? 2 : x === 38 ? 2 : 1);
+        s.poly([[23, 25], [41, 25], [37, 20], [28, 20]], iron); s.rect(23, 40, 18, 3, iron); s.ell(cx, 17, 3, 3, iron); s.erase(31, 17); s.erase(32, 17); s.erase(31, 16); s.erase(32, 16); },
+      flat(s => { for (let i = 0; i < 16; i++) { if (i % 2) continue; const u = i / 16 * Math.PI * 2; s.fix(Math.round(31.5 + Math.cos(u) * 16), Math.round(32.5 + Math.sin(u) * 16), '#c8d860'); }
+        for (const [x, y] of [[13, 20], [48, 42], [20, 47], [46, 18]]) { s.fix(x, y, '#e8f0a0'); s.fix(x + 1, y, '#a8c040'); } s.fix(28, 28, '#ffffff'); })); },
+  /* Skyreach's cloudwatch coat: a long pale grey-blue greatcoat for standing watch above the clouds, a deep white fur
+     collar and fur cuffs, silver toggles on cord loops down the front, a vent at the hem */
+  cloudwatch_coat: () => { const c = cloth(colOf('cloudwatch_coat', '#a8b8cc')), d = cloth('#5a6a82'), F = FUR(), sv = metal('#e0e4ec'), cx = 32;
+    const hw = y => y < 12 ? 0 : y < 17 ? 11 + (y - 12) * 1.3 : y < 34 ? 17.5 - (y - 17) * .12 : 15.5 + (y - 34) * .3;
+    const body = (x, y) => y >= 12 && y <= 62 && Math.abs(x + .5 - cx) <= hw(y) && !(y >= 54 && Math.abs(x + .5 - cx) < (y - 53) * .45);
+    return layers(
+      s => { for (const sd of [-1, 1]) s.poly([[cx + sd * 13, 13], [cx + sd * 23, 17], [cx + sd * 29, 46], [cx + sd * 21, 47], [cx + sd * 17, 25]], c); each((x, y) => { const p = s.at(x, y); if (p) s.tone(x, y, c, x < 32 ? 3 : 1); });
+        for (const sd of [-1, 1]) for (const [x, y] of linePts(cx + sd * 20, 24, cx + sd * 25, 44)) s.tone(x, y, c, 2); },
+      s => { for (const sd of [-1, 1]) fluff(s, F, [[cx + sd * 25, 47], [cx + sd * 21.5, 47.5], [cx + sd * 28, 46]], 2.8, 2.4); },
+      s => { fillIf(s, body, c, (x, y) => soft((x + .5 - cx) / hw(y)) + (y < 17 && x < 32 ? 1 : 0));
+        for (let y = 20; y <= 62; y++) { if (s.at(cx - 1, y)) s.tone(cx - 1, y, c, 1); if (s.at(cx, y)) s.tone(cx, y, c, 3); }
+        for (let x = 0; x < N; x++) if (body(x, 36)) s.tone(x, 36, c, 1);
+        for (const sd of [-1, 1]) { const x0 = sd < 0 ? 19 : 37; for (let x = x0; x <= x0 + 7; x++) { s.tone(x, 42, c, 4); s.tone(x, 43, c, 2); s.tone(x, 44, c, 1); } }
+        for (const sd of [-1, 1]) for (const [x, y] of linePts(cx + sd * 6, 37, cx + sd * 11, 62)) if (s.at(x, y)) s.tone(x, y, c, 2); },
+      s => { fillIf(s, (x, y) => y >= 12 && y <= 30 && Math.abs(x + .5 - cx) < 3 + (y - 12) * .45 - Math.max(0, y - 24) * 1.1, d, (x, y) => y < 15 ? 2 : 1); },
+      s => { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16, a = Math.PI * (1.05 + u * .9); pts.push([cx + Math.cos(a) * 17, 22 + Math.sin(a) * 11]); }
+        for (const sd of [-1, 1]) for (let i = 0; i <= 4; i++) pts.push([cx + sd * (6 + i * 1.3), 15 + i * 2.6]); fluff(s, F, pts, 3.4, 3); },
+      s => { for (const y of [27, 35, 43, 51]) { for (let x = cx - 4; x <= cx + 3; x++) s.tone(x, y, sv, x < cx - 2 ? 4 : x > cx + 1 ? 1 : 3); for (let x = cx - 3; x <= cx + 2; x++) s.tone(x, y + 1, sv, 2); } },
+      flat(s => { for (const y of [27, 35, 43, 51]) { s.fix(cx - 6, y, '#4a5a72'); s.fix(cx - 5, y + 1, '#4a5a72'); s.fix(cx + 5, y, '#4a5a72'); s.fix(cx + 4, y + 1, '#4a5a72'); s.fix(cx - 3, y, '#ffffff'); }
+        for (const [x, y] of [[20, 10], [26, 8], [40, 9]]) s.fix(x, y, '#ffffff'); })); }
 };
 
 /* ---------- registration ---------- */
@@ -46067,6 +46277,27 @@ const BIG = {
       each((x, y) => { const p = s.at(x, y); if (!p) return; const nx = (x + .5 - 32) / 13, ny = (y + .5 - 42) / 13, b = Math.floor((nx + 1) * 4.5), vert = Math.abs(nx) < .5 && Math.abs(ny) > .3, base = sphere(nx, ny);
         s.tone(x, y, r, Math.max(1, Math.min(4, base - ((vert ? (x % 3 === 0) : (y % 3 === 0)) ? 1 : 0)))); if (vert && b % 2 === 0 && x % 3 === 1) s.tone(x, y, r, Math.max(1, base - 1)); }, 18, 28, 46, 56); },
     flat(s => { for (const [x, y] of [[26, 35], [27, 34]]) s.fix(x, y, '#f0e0b0'); for (const [x, y] of [[6, 58], [56, 60]]) { s.fix(x, y, '#e8d8a8'); s.fix(x, y + 1, '#e8d8a8'); } })),
+  /* ---- the Wanted board's region rewards (js/wanted_pieces.js) ---- */
+  /* Willowbrook's tally ring: a plain brass band with a flat top, five tally marks cut into it, the fifth struck through */
+  tally_ring: () => ring('#b8923a', [
+    s => { const b = M('#b8923a'); face(s, [[19, 15], [45, 15], [47, 17], [47, 31], [45, 33], [19, 33], [17, 31], [17, 17]], b, 2);
+      face(s, [[19, 15], [45, 15], [47, 17], [17, 17]], b, 4); face(s, [[17, 17], [19, 17], [19, 31], [17, 31]], b, 3); face(s, [[45, 17], [47, 17], [47, 31], [45, 31]], b, 1); face(s, [[17, 31], [47, 31], [45, 33], [19, 33]], b, 1); },
+    flat(s => { for (const x of [23, 28, 33, 38]) for (let y = 19; y <= 29; y++) { s.fix(x, y, '#4a3410'); s.fix(x + 1, y, '#7a5a20'); s.fix(x - 1, y, '#e8c870'); }
+      for (let i = 0; i <= 26; i++) { const x = 20 + i, y = Math.round(29 - i * .4); s.fix(x, y, '#3a280c'); s.fix(x, y + 1, '#6a4a18'); s.fix(x, y - 1, '#f4d888'); }
+      twinkle(s, 21, 17, 1); s.fix(44, 18, '#fff4c0'); })]),
+  /* the Hollow's last warrant: a rolled parchment in a small engraved silver tube case on a fine chain, the scroll's
+     end pushed out of the case and sealed with red wax on a ribbon */
+  last_warrant: () => amulet([
+    s => { const sv = M(SILVER); s.rect(30, 27, 5, 5, sv); },
+    s => { const sv = M(SILVER); each((x, y) => { const ny = (y + .5 - 37) / 6.2; if (Math.abs(ny) > 1) return; const cap = x <= 17 || x >= 40 || (x >= 26 && x <= 27); if (!cap && Math.abs(ny) > .86) return;
+        s.tone(x, y, sv, ny < -.55 ? 4 : ny < -.1 ? 3 : ny < .5 ? 2 : 1); }, 14, 30, 43, 44); },
+    s => { const p = rp('#efe2c0'); each((x, y) => { const ny = (y + .5 - 37.5) / 4.6; if (Math.abs(ny) > 1) return; s.tone(x, y, p, ny < -.4 ? 4 : ny < .3 ? 3 : 2); }, 44, 32, 50, 43); s.ell(51, 37.5, 2.2, 4.6, p); },
+    s => { const r = rp('#a82820'); s.poly([[47, 41], [49, 41], [50, 52], [48, 51]], r); s.poly([[49, 41], [51, 41], [54, 50], [52, 51]], r); },
+    s => s.ell(50, 48, 4.6, 4.4, rp('#c8302a', { gl: .7 })),
+    flat(s => { for (let x = 19; x <= 38; x++) if (x < 26 || x > 27) { if ((x + 1) % 4 < 2) s.fix(x, 35, '#7a7a8c'); if ((x + 3) % 4 < 2) s.fix(x, 39, '#7a7a8c'); }
+      dots(s, [[51, 36], [52, 37], [51, 38], [50, 37], [52, 35]], '#a8946a');
+      for (const [i, j] of [[0, -2], [-1, -1], [1, -1], [-2, 0], [0, 0], [2, 0], [-1, 1], [1, 1], [0, 2]]) s.fix(50 + i, 48 + j, (i + j) % 2 ? '#7a1a14' : '#c8302a'); s.fix(48, 46, '#ff9a8a'); s.fix(47, 47, '#ff9a8a');
+      twinkle(s, 18, 33, 1); s.fix(41, 33, WHITE); })], { chain: SILVER }),
   star_shard: () => layers(
     s => { const c = rp('#bfe8ff', { gl: .95, lo: .4 }); face(s, [[30, 6], [38, 20], [40, 50], [33, 60], [26, 50], [24, 22]], c, 2); face(s, [[30, 6], [24, 22], [26, 50], [30, 44]], c, 3); face(s, [[30, 6], [33, 18], [30, 44], [27, 22]], c, 4); face(s, [[38, 20], [40, 50], [33, 60], [36, 42]], c, 1); },
     s => { const c = rp('#d9ece9', { gl: .95 }); face(s, [[44, 36], [50, 42], [46, 56], [41, 50]], c, 2); face(s, [[44, 36], [41, 50], [43, 48]], c, 3); face(s, [[16, 44], [21, 48], [20, 58], [14, 54]], c, 3); },
@@ -61949,7 +62180,8 @@ const W = () => { const st = S(); let w = st.wanted; if (!w || typeof w !== 'obj
 (DQ.saveChecks = DQ.saveChecks || []).push(st => { const w = st.wanted; if (!w || typeof w !== 'object') { st.wanted = { cur: null, done: {} }; return; }
   const done = {}; for (const [k, v] of Object.entries(w.done || {})) if (BY[k]) done[k] = +v || 1;
   const c = w.cur && BY[w.cur.id] && Number.isFinite(+w.cur.base) ? { id: w.cur.id, base: +w.cur.base, ...(w.cur.told ? { told: 1 } : {}) } : null;
-  st.wanted = { cur: c && !done[c.id] ? c : null, done }; });
+  const pieces = {}; for (const [t, v] of Object.entries(w.pieces || {})) if (D.WANTED_PIECES && D.WANTED_PIECES[t]) pieces[t] = +v || 1;
+  st.wanted = { cur: c && !done[c.id] ? c : null, done, pieces }; });
 const fair = mon => ((S().beast || {}).kills || {})[mon] || 0;
 DQ.wantedOpen = () => DQ.combatLvl() >= GATE;
 DQ.warrantDone = id => !!W().done[id];
@@ -61967,9 +62199,15 @@ DQ.takeWarrant = id => { const w = BY[id]; if (DQ.forecasting || !DQ.warrantAvai
   W().cur = { id, base: fair(w.mon) }; return save(b); };
 DQ.dropWarrant = () => { if (DQ.forecasting || !W().cur) return false; const b = snap(); W().cur = null; return save(b); };
 DQ.handInWarrant = () => { const p = DQ.warrantProgress(); if (DQ.forecasting || !p || p.got < p.w.n) return false;
-  const b = snap(), coins0 = S().coins; W().done[p.w.id] = Date.now(); W().cur = null; S().coins += p.w.coins;
-  if (DQ.save && DQ.save() === false) { DQ.S.wanted = b; S().coins = coins0; return false; }
-  DQ.emit && DQ.emit('warrant', p.w); return p.w; };
+  const b = snap(), coins0 = S().coins, inv0 = JSON.stringify(S().inv), bank0 = JSON.stringify(S().bank), tp = DQ.uniqueFx && DQ.uniqueFx().wpurse;
+  const paid = Math.round(p.w.coins * (tp ? 1 + tp.purse : 1)); W().done[p.w.id] = Date.now(); W().cur = null; S().coins += paid;
+  /* every warrant of the region served: its piece, once (js/wanted_pieces.js) */
+  const t = p.w.town, piece = D.WANTED_PIECES && D.WANTED_PIECES[t], won = piece && !(W().pieces || {})[t] && DQ.regionWarrantsDone(t);
+  if (won) { (W().pieces = W().pieces || {})[t] = Date.now(); DQ.give(piece, 1); }
+  if (DQ.save && DQ.save() === false) { DQ.S.wanted = b; S().coins = coins0; S().inv = JSON.parse(inv0); S().bank = JSON.parse(bank0); DQ.invDirty = true; return false; }
+  DQ.emit && DQ.emit('warrant', p.w); return Object.assign({}, p.w, { paid, piece: won ? piece : null }); };
+DQ.regionWarrantsDone = town => { const ws = D.WARRANTS.filter(w => w.town === town); return ws.length > 0 && ws.every(w => W().done[w.id]); };
+DQ.regionWarrants = town => { const ws = D.WARRANTS.filter(w => w.town === town); return { n: ws.length, done: ws.filter(w => W().done[w.id]).length, piece: D.WANTED_PIECES && D.WANTED_PIECES[town], got: !!(W().pieces || {})[town] }; };
 /* a toast once, when the count is reached */
 DQ.on && DQ.on('kill', () => { if (DQ.forecasting || (DQ.sim && DQ.sim.on)) return; const p = DQ.warrantProgress(); if (!p || p.got < p.w.n || W().cur.told) return; W().cur.told = 1;
   DQ.notify && DQ.notify({ kind: 'quest', key: 'warrant:' + p.w.id, icon: 'sword', col: '#b5453a', title: 'Warrant filled', text: `${p.w.giver || 'Your warrant'} is ready to pay.` }); });
@@ -61990,8 +62228,10 @@ UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantPr
     <div class="wt-giver">${who}</div>
     <div class="wt-mid"><p class="wt-line">“${esc(DQ.warrantLine(w))}”</p>${p ? tally(got, w.n) : ''}</div>
     <div class="wt-count"><span class="wt-mon">${DQ.monSprite(m, 40)}</span><span class="wt-num"><b>${got} / ${w.n}</b><small>${esc(plural(m))}</small></span></div>
-    <div class="wt-pay" data-tip="text:Paid on hand-in, and the ${esc(w.areaName)} gets a stamp"><span class="wt-coins">${UI.money ? UI.money(w.coins) : fmt(w.coins) + ' coins'}</span><small>Warrant ${w.tier + 1} of ${DQ.areaStamps(w.area).length}</small></div>
+    <div class="wt-pay" data-tip="text:${esc(payTip(w))}"><span class="wt-coins">${UI.money ? UI.money(w.coins) : fmt(w.coins) + ' coins'}</span><small>Warrant ${w.tier + 1} of ${DQ.areaStamps(w.area).length}</small></div>
     <div class="wt-acts">${btn}${drop}</div></section>`; };
+const payTip = w => { const r = DQ.regionWarrants(w.town), it = r.piece && D.ITEMS[r.piece], town = (D.TOWN[w.town] || {}).name || w.town;
+  return `Paid on hand-in, and the ${w.areaName} gets a stamp.${it && !r.got ? ` Serve every ${town} warrant (${r.done} of ${r.n}) for ${it.name}: ${it.unique.text}.` : ''}`; };
 UI.wantedStamp = area => { const s = DQ.areaStamps(area); if (!s.length || !DQ.wantedOpen()) return '';
   const n = s.filter(Boolean).length; return `<span class="wt-stamps ${n === s.length ? 'all' : ''}" data-tip="text:Warrants paid here: ${n} of ${s.length}">${s.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>`; };
 UI.wantedTag = mon => { const p = DQ.warrantProgress(); return p && p.w.mon === mon ? '<span class="wt-tag" aria-hidden="true">Wanted</span>' : ''; };
@@ -62003,7 +62243,11 @@ UI.DO.wantedtake = id => { if (DQ.takeWarrant(id)) { DQ.sfx && DQ.sfx('quill'); 
 UI.DO.wanteddrop = () => { if (DQ.dropWarrant()) UI.render(false); };
 UI.DO.wantedhand = () => { const w = DQ.handInWarrant(); if (!w) return; UI.render(false); UI.renderHud && UI.renderHud();
   const m = D.MON[w.mon], next = BY[`${w.area}:${w.tier + 1}`];
-  const o = { key: 'warrant:' + w.id, kind: 'quest', ribbon: 'Warrant paid', title: `${fmt(w.coins)} coins`, col: '#b5453a', icon: 'coin',
+  if (w.piece) { const it = D.ITEMS[w.piece], town = (D.TOWN[w.town] || {}).name || w.town;
+    const po = { key: 'wantedpiece:' + w.piece, kind: 'item', ribbon: `Every ${town} warrant served`, title: it.name, col: it.col || '#b5453a', art: { kind: 'item', id: w.piece },
+      text: `${it.unique.text}. ${fmt(w.paid)} coins for the last warrant, and this from the whole town.` };
+    if (!(DQ.unlockMoment && DQ.unlockMoment(po, null))) DQ.notify && DQ.notify({ ...po, icon: 'coin', title: it.name, text: po.text }); return; }
+  const o = { key: 'warrant:' + w.id, kind: 'quest', ribbon: 'Warrant paid', title: `${fmt(w.paid)} coins`, col: '#b5453a', icon: 'coin',
     text: `${w.n} ${plural(m)}. ${w.giver ? w.giver.split(' ').pop() : 'They'} counted twice, then paid up.${next ? ' There is another warrant for the ' + w.areaName + '.' : ''}` };
   if (!(DQ.unlockMoment && DQ.unlockMoment(o, null))) DQ.notify && DQ.notify({ ...o, title: 'Warrant paid', text: `${fmt(w.coins)} coins. ${o.text}` }); };
 })();

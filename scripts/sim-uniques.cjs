@@ -21,14 +21,14 @@ const q = ctx.DQ; q.notify = q.pulse = q.floatAt = q.flash = q.burstAt = q.burst
 q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {}, tabState: () => null }; q.tips = { item: () => '' }; q.goals = () => [];
 ['research', 'journey'].forEach(load);
 /* the same gameplay systems the shipped page composes on top: field guide, enchantments, adventures, companion tricks */
-for (const n of ['lore', 'hunting', 'minibosses', 'towers', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'rare_weapons']) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
+for (const n of ['lore', 'hunting', 'minibosses', 'towers', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'rare_weapons', 'wanted_pieces']) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
 const D = q.data;
 /* For every unique item: a hero at the level of the region where it drops (the boss requirement there), wearing the
    region's best ordinary gear, abilities and 15 food. Compare that baseline with the same hero swapping the unique into
    its slot, against the region's toughest ordinary monster (seconds per kill, food per kill) and its boss (win rate).
    The unique should be a noticeable, situational choice: better somewhere, not strictly better everywhere. */
 const uniques = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].unique);
-const dropTown = id => { const m = D.MONLIST.find(m => (m.drops || []).some(d => d[0] === id)) || D.MONLIST.find(m => m.boss && (m.boss.trophy === id || (m.drops || []).some(d => d[0] === id))); return m ? m.town : null; };
+const dropTown = id => { if (D.ITEMS[id] && D.ITEMS[id].wanted) return D.ITEMS[id].wanted; /* a region's finished warrants (js/wanted_pieces.js) */ const m = D.MONLIST.find(m => (m.drops || []).some(d => d[0] === id)) || D.MONLIST.find(m => m.boss && (m.boss.trophy === id || (m.drops || []).some(d => d[0] === id))); return m ? m.town : null; };
 const trophyTown = id => { const b = D.MONLIST.find(m => m.boss && JSON.stringify(m).includes('"' + id + '"')); return b ? b.town : null; };
 const fight = (monId, n = 4) => { const fs = [...Array(n)].map(() => q.forecast(monId)).filter(Boolean); const w = fs.reduce((a, x) => a + x.wins, 0), ms = fs.reduce((a, x) => a + x.ms, 0), e = fs.reduce((a, x) => a + x.eaten, 0), t = fs.reduce((a, x) => a + x.trials, 0); return { win: Math.round(w / t * 100), s: w ? Math.round(ms / w / 1000) : null, food: w ? (e / w).toFixed(1) : '-' }; };
 const setup = (town, style, uniq, reqOf = uniq) => {

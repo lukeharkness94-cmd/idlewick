@@ -289,6 +289,27 @@ const BIG = {
       each((x, y) => { const p = s.at(x, y); if (!p) return; const nx = (x + .5 - 32) / 13, ny = (y + .5 - 42) / 13, b = Math.floor((nx + 1) * 4.5), vert = Math.abs(nx) < .5 && Math.abs(ny) > .3, base = sphere(nx, ny);
         s.tone(x, y, r, Math.max(1, Math.min(4, base - ((vert ? (x % 3 === 0) : (y % 3 === 0)) ? 1 : 0)))); if (vert && b % 2 === 0 && x % 3 === 1) s.tone(x, y, r, Math.max(1, base - 1)); }, 18, 28, 46, 56); },
     flat(s => { for (const [x, y] of [[26, 35], [27, 34]]) s.fix(x, y, '#f0e0b0'); for (const [x, y] of [[6, 58], [56, 60]]) { s.fix(x, y, '#e8d8a8'); s.fix(x, y + 1, '#e8d8a8'); } })),
+  /* ---- the Wanted board's region rewards (js/wanted_pieces.js) ---- */
+  /* Willowbrook's tally ring: a plain brass band with a flat top, five tally marks cut into it, the fifth struck through */
+  tally_ring: () => ring('#b8923a', [
+    s => { const b = M('#b8923a'); face(s, [[19, 15], [45, 15], [47, 17], [47, 31], [45, 33], [19, 33], [17, 31], [17, 17]], b, 2);
+      face(s, [[19, 15], [45, 15], [47, 17], [17, 17]], b, 4); face(s, [[17, 17], [19, 17], [19, 31], [17, 31]], b, 3); face(s, [[45, 17], [47, 17], [47, 31], [45, 31]], b, 1); face(s, [[17, 31], [47, 31], [45, 33], [19, 33]], b, 1); },
+    flat(s => { for (const x of [23, 28, 33, 38]) for (let y = 19; y <= 29; y++) { s.fix(x, y, '#4a3410'); s.fix(x + 1, y, '#7a5a20'); s.fix(x - 1, y, '#e8c870'); }
+      for (let i = 0; i <= 26; i++) { const x = 20 + i, y = Math.round(29 - i * .4); s.fix(x, y, '#3a280c'); s.fix(x, y + 1, '#6a4a18'); s.fix(x, y - 1, '#f4d888'); }
+      twinkle(s, 21, 17, 1); s.fix(44, 18, '#fff4c0'); })]),
+  /* the Hollow's last warrant: a rolled parchment in a small engraved silver tube case on a fine chain, the scroll's
+     end pushed out of the case and sealed with red wax on a ribbon */
+  last_warrant: () => amulet([
+    s => { const sv = M(SILVER); s.rect(30, 27, 5, 5, sv); },
+    s => { const sv = M(SILVER); each((x, y) => { const ny = (y + .5 - 37) / 6.2; if (Math.abs(ny) > 1) return; const cap = x <= 17 || x >= 40 || (x >= 26 && x <= 27); if (!cap && Math.abs(ny) > .86) return;
+        s.tone(x, y, sv, ny < -.55 ? 4 : ny < -.1 ? 3 : ny < .5 ? 2 : 1); }, 14, 30, 43, 44); },
+    s => { const p = rp('#efe2c0'); each((x, y) => { const ny = (y + .5 - 37.5) / 4.6; if (Math.abs(ny) > 1) return; s.tone(x, y, p, ny < -.4 ? 4 : ny < .3 ? 3 : 2); }, 44, 32, 50, 43); s.ell(51, 37.5, 2.2, 4.6, p); },
+    s => { const r = rp('#a82820'); s.poly([[47, 41], [49, 41], [50, 52], [48, 51]], r); s.poly([[49, 41], [51, 41], [54, 50], [52, 51]], r); },
+    s => s.ell(50, 48, 4.6, 4.4, rp('#c8302a', { gl: .7 })),
+    flat(s => { for (let x = 19; x <= 38; x++) if (x < 26 || x > 27) { if ((x + 1) % 4 < 2) s.fix(x, 35, '#7a7a8c'); if ((x + 3) % 4 < 2) s.fix(x, 39, '#7a7a8c'); }
+      dots(s, [[51, 36], [52, 37], [51, 38], [50, 37], [52, 35]], '#a8946a');
+      for (const [i, j] of [[0, -2], [-1, -1], [1, -1], [-2, 0], [0, 0], [2, 0], [-1, 1], [1, 1], [0, 2]]) s.fix(50 + i, 48 + j, (i + j) % 2 ? '#7a1a14' : '#c8302a'); s.fix(48, 46, '#ff9a8a'); s.fix(47, 47, '#ff9a8a');
+      twinkle(s, 18, 33, 1); s.fix(41, 33, WHITE); })], { chain: SILVER }),
   star_shard: () => layers(
     s => { const c = rp('#bfe8ff', { gl: .95, lo: .4 }); face(s, [[30, 6], [38, 20], [40, 50], [33, 60], [26, 50], [24, 22]], c, 2); face(s, [[30, 6], [24, 22], [26, 50], [30, 44]], c, 3); face(s, [[30, 6], [33, 18], [30, 44], [27, 22]], c, 4); face(s, [[38, 20], [40, 50], [33, 60], [36, 42]], c, 1); },
     s => { const c = rp('#d9ece9', { gl: .95 }); face(s, [[44, 36], [50, 42], [46, 56], [41, 50]], c, 2); face(s, [[44, 36], [41, 50], [43, 48]], c, 3); face(s, [[16, 44], [21, 48], [20, 58], [14, 54]], c, 3); },

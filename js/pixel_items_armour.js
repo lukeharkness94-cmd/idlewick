@@ -445,7 +445,41 @@ const NAMED = {
     gem(s, 8, 7, 1, 1, '#b878ff'); s.tone(6, 3, c, 4); s.tone(5, 2, c, 4); },
   salamander_coat: s => { const h = hide('#e0703a'), d = hide('#7a3a1a');
     paint(s, ['....hhh..hhh....', '..hhhhhddhhhhh..', '.hhhhhhddhhhhhh.', '.hhhhhhddhhhhhh.', '.hh.hhhddhhh.hh.', '.hh.hhhddhhh.hh.', '....hhhddhhh....', '...hhhhddhhhh...', '...hhhhddhhhh...', '..hhhhhddhhhhh..', '..hhhhhddhhhhh..', '..hhhhh..hhhhh..'], { h, d }, 0, 2);
-    for (const [x, y] of [[4, 5], [5, 8], [10, 6], [11, 9], [4, 11], [10, 12], [12, 4], [3, 4]]) s.fix(x, y, '#ffc04a'); for (const y of [5, 8, 11]) { s.fix(7, y, '#f2c84a'); s.fix(8, y, '#b8862a'); } s.tone(4, 2, h, 4); }
+    for (const [x, y] of [[4, 5], [5, 8], [10, 6], [11, 9], [4, 11], [10, 12], [12, 4], [3, 4]]) s.fix(x, y, '#ffc04a'); for (const y of [5, 8, 11]) { s.fix(7, y, '#f2c84a'); s.fix(8, y, '#b8862a'); } s.tone(4, 2, h, 4); },
+  /* ---------- the Wanted board's region rewards (js/wanted_pieces.js) ---------- */
+  /* Willowbrook's tally ring: plain brass, a flat top scored with five tally marks, the fifth struck through */
+  tally_ring: s => { const b = metal('#b8923a');
+    band(s, b); paint(s, ['.bbbbbbbbbb.', ...Array(4).fill('bbbbbbbbbbbb'), '.bbbbbbbbbb.'], { b: [b, 2] }, 2, 1);
+    for (let x = 3; x <= 12; x++) { s.tone(x, 1, b, x < 7 ? 4 : 3); s.tone(x, 6, b, 1); } for (let y = 2; y <= 5; y++) { s.tone(2, y, b, 3); s.tone(13, y, b, 1); }
+    for (const x of [4, 6, 8, 10]) for (let y = 2; y <= 5; y++) s.fix(x, y, '#5a4018');
+    for (const [x, y] of [[3, 5], [4, 5], [5, 4], [6, 4], [7, 4], [8, 3], [9, 3], [10, 3], [11, 2], [12, 2]]) s.fix(x, y, '#fff0c0');
+    s.fix(3, 2, '#fff2c8'); },
+  /* Saltmere's watch tricorn: navy felt, the upturned rim pale and salt-stained, a brass badge on the front point */
+  watch_tricorn: s => { const f = cloth('#2e3a5a'), cr = cloth('#26304c'), rim = ramp('#d8d4c4', { gl: .9 });
+    paint(s, ['......cccc......', '.....cccccc.....', '....cccccccc....', 'r...cccccccc...r', 'brr.cccccccc.rrb', 'bbbrrccccccrrbbb', '.bbbbrrrrrrbbbb.', '.bbbbbbbbbbbbbb.', '..bbbbbbbbbbbb..', '...bbbbbbbbbb...', '....bbbbbbbb....', '......bbbb......'], { c: cr, b: f, r: rim }, 0, 1);
+    for (let y = 6; y <= 12; y++) for (let x = 0; x < 16; x++) { const p = s.at(x, y); if (p && p.r === f) s.tone(x, y, f, x < 7 ? 2 : x > 8 ? 1 : (x === 7 ? 3 : 1)); }
+    for (const [x, y] of [[0, 4], [1, 5], [14, 5]]) s.tone(x, y, rim, 4); for (const [x, y] of [[2, 7], [13, 7], [5, 9], [11, 8], [9, 7]]) s.fix(x, y, '#9aa0ac');
+    s.tone(7, 9, metal('#d8a840'), 4); s.tone(8, 9, metal('#d8a840'), 2); s.tone(7, 10, metal('#d8a840'), 2); s.tone(8, 10, metal('#d8a840'), 1); s.tone(6, 3, cr, 4); },
+  /* Gloomfen's lantern shield: round fen oak painted moss green, a little caged lantern glowing at its boss */
+  lantern_shield: s => { const oak = hide('#8a6a42'), moss = cloth('#4e6a3a'), iron = metal('#3e3e48');
+    ball(s, 8, 8, 7.4, 7.4, oak); ball(s, 8, 8, 6, 6, moss);
+    for (const x of [5, 11]) for (let y = 2; y <= 13; y++) { const p = s.at(x, y); if (p && p.r === moss) s.tone(x, y, moss, 1); }
+    for (const [x, y] of [[4, 4], [12, 11], [3, 9]]) s.tone(x, y, oak, 3);
+    paint(s, ['.ii.', 'iggi', 'igGi', 'iggi', 'iiii'], { i: iron, g: '#c8d850', G: '#fafac0' }, 6, 6); s.tone(7, 5, iron, 4); s.tone(8, 5, iron, 2); s.tone(6, 7, iron, 3); s.tone(9, 8, iron, 1);
+    for (const [x, y] of [[5, 6], [10, 6], [5, 10], [10, 10]]) s.fix(x, y, '#a8c858'); s.fix(7, 7, '#ffffff'); },
+  /* Skyreach's cloudwatch coat: a long pale grey-blue greatcoat, a white fur collar and cuffs, silver toggles */
+  cloudwatch_coat: s => { const c = cloth('#a8b8cc'), d = cloth('#5a6a82'), fur = ramp('#eef0f2', { lo: .22 }), sv = metal('#e0e4ec');
+    paint(s, ['...ffff..ffff...', '..ffffffffffff..', '.cfffffddfffffc.', '.ccfffcddcfffcc.', '.cc.cccssccc.cc.', '.cc.ccc..ccc.cc.', '.cc.ccc..ccc.cc.', '.cc.ccc..ccc.cc.', '.ff.ccc..ccc.ff.', '....ccc..ccc....', '...cccc..cccc...', '...cccc..cccc...', '..ccccc..ccccc..', '..ccccc..ccccc..'], { c, f: fur, d, s: c }, 0, 1);
+    for (let y = 6; y <= 14; y++) { s.tone(7, y, c, 1); s.tone(8, y, c, 1); } for (let y = 12; y <= 14; y++) { s.erase(7, y); s.erase(8, y); }
+    for (const [x, y] of [[4, 2], [6, 1], [10, 2], [12, 3]]) s.tone(x, y, fur, 2); s.tone(3, 1, fur, 4); s.tone(2, 2, fur, 4);
+    for (const y of [6, 8, 10]) { s.tone(6, y, sv, 4); s.tone(9, y, sv, 2); } s.tone(2, 5, c, 4); s.tone(5, 7, c, 3); },
+  /* the Hollow's last warrant: a rolled parchment in a small silver tube on a fine chain, red wax on its end */
+  last_warrant: s => { const sv = metal('#c8c8d0'), p = ramp('#efe2c0'), wax = ramp('#c8302a', { gl: .7 });
+    chain(s, sv, 2, 13, 7); s.tone(7, 8, sv, 4); s.tone(8, 8, sv, 2);
+    for (let x = 3; x <= 10; x++) { s.tone(x, 9, sv, x < 6 ? 4 : 3); s.tone(x, 10, sv, 2); s.tone(x, 11, sv, 1); }
+    for (const x of [4, 9]) { s.tone(x, 9, sv, 4); s.tone(x, 10, sv, 3); s.tone(x, 11, sv, 2); } s.fix(6, 10, '#7a7a88'); s.fix(7, 10, '#7a7a88');
+    for (let y = 9; y <= 11; y++) { s.tone(11, y, p, y === 9 ? 4 : 3); s.tone(12, y, p, y === 11 ? 1 : 2); } s.fix(12, 10, '#a8946a');
+    s.tone(12, 12, wax, 4); s.tone(13, 12, wax, 3); s.tone(12, 13, wax, 2); s.tone(13, 13, wax, 1); s.tone(11, 12, wax, 3); s.fix(12, 12, '#ff8a7a'); }
 };
 
 /* ---------- the dispatch ---------- */

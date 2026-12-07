@@ -635,7 +635,8 @@ DQ.splat = (side, text, kind, delay) => { if (!DQ.sim.on) DQ.emit('splat', side,
 /* Tracking (20 Nov 2026, owner): a tracked creature takes a few seconds to find before each fight. Those rounds
    pass with no attacks either way, so a chosen target costs some kill rate, live and away alike. */
 DQ.TRACK_MS = 4000;
-DQ.trackRounds = () => Math.max(1, Math.round(DQ.TRACK_MS / Math.max(600, DQ.combatInterval())));
+DQ.trackMs = () => { const t = DQ.uniqueFx && DQ.uniqueFx().tracker; return Math.round(DQ.TRACK_MS * (t ? 1 - t.cut : 1)); }; /* the Wanted board's tricorn (js/wanted_pieces.js) */
+DQ.trackRounds = () => Math.max(1, Math.round(DQ.trackMs() / Math.max(600, DQ.combatInterval())));
 /* a breath between targets (owner, 6 Dec 2026: "It can take a little longer in between fighters if it means the game
    looks better", then "go through all places in skills and use the same logic where the character could pause if it
    means it gives animations and the new thing time to load"): after a kill the next creature of a fight that is not
@@ -792,9 +793,9 @@ function monsterAttack(f, m, ps, sty) {
   if (special && A('ward') && f.ma - (f.lastWard || -99) >= 6) { f.lastWard = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Ward', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your ward absorbs ${sp.name}.`, 'good'); return; }
   if (DQ.trick && DQ.trick('heckle') && !f.heckled && f.ma >= 2) { f.heckled = 1; fxHit('heckle'); DQ.splat('you', 'Oi!', 'miss', 600); if (!DQ.sim.on) DQ.trickNote('heckled it into missing!', document.getElementById('av-foe')); return; }
   if (!special && rx('parry') && chance(RX.p)) { fxHit(RX.key); DQ.splat('you', RX.name, 'miss', 600); return; }
-  let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; }
-  let taken = 0;
-  if (special || Math.random() < acc) {
+  let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; } const acc0 = acc; if (U.keen) acc *= 1 - U.keen.miss;
+  let taken = 0; const roll = Math.random(); if (!special && U.keen && roll >= acc && roll < acc0) fxHit('keen');
+  if (special || roll < acc) {
     taken = special ? m.max * sp.mult : rnd(1, m.max);
     if (m.id === 'grubnash' && f.hp < m.hp * .5) taken *= 1.25;
     if (special) {
@@ -819,6 +820,7 @@ function monsterAttack(f, m, ps, sty) {
     taken *= DQ.buffMult('guard');
     taken = Math.max(1, Math.round(taken * (1 - ps.red) * ({ careful: .85, steady: 1, push: 1.25 }[(DQ.act && DQ.act.pace) || 'steady'])));
   }
+  if (taken && !special && U.steady) { const cap = Math.max(1, Math.round(DQ.maxHp() * U.steady.cap)); if (taken > cap) { taken = cap; fxHit('steady'); } }
   if (f.hex > 0) { f.hex--; taken += Math.max(1, Math.round(m.max * .25)); }
   if (!DQ.forecasting && DQ.unattended?.() && taken >= S().hp) return withdraw(special ? `before ${sp.name} could defeat you` : 'before a lethal hit');
   if (taken && U.thorns) { const t = Math.max(1, Math.round(taken * .35)); f.hp -= t; fxHit('thorns'); DQ.splat('foe', t, 'hit', 650); }
@@ -852,7 +854,9 @@ function kill(m) {
   /* kill achievements count only creatures near your level (owner, 5 Dec 2026); the ordinary counts above are untouched */
   if (DQ.fairKill(m)) { const F = S().fairKills || (S().fairKills = { n: 0, by: {} }); F.by = F.by || {}; F.n = (F.n || 0) + 1; F.by[m.id] = (F.by[m.id] || 0) + 1; }
   const RX = DQ.rareFx(), rx = k => RX && RX.fx === k;
-  const c = Math.round(rnd(m.coins[0], m.coins[1]) * DQ.coinMult() * (rx('steal') ? 1 + RX.coin : 1)); DQ.addCoins(c); if (rx('steal') && c) fxHit(RX.key);
+  const U = DQ.uniqueFx();
+  const c = Math.round(rnd(m.coins[0], m.coins[1]) * DQ.coinMult() * (rx('steal') ? 1 + RX.coin : 1) * (U.wpurse ? 1 + U.wpurse.coin : 1)); DQ.addCoins(c); if (rx('steal') && c) fxHit(RX.key); if (U.wpurse && c) fxHit('wpurse');
+  if (U.mend && S().hp > 0) { const h = Math.min(DQ.maxHp() - S().hp, Math.max(1, Math.round(DQ.maxHp() * U.mend.heal))); if (h > 0) { S().hp += h; fxHit('mend'); } }
   if (rx('steal') && D.ITEMS.coin_pouch && chance(RX.pouch)) DQ.give('coin_pouch', 1);
   if (rx('feast')) { const before = S().hp; S().hp = Math.min(DQ.maxHp(), S().hp + Math.round(DQ.maxHp() * RX.heal)); if (S().hp > before) { fxHit(RX.key); DQ.splat('you', '+' + Math.round(S().hp - before), 'heal', 300); } }
   const loot = c ? [`${fmt(c)} coin${c === 1 ? "" : "s"}`] : [], got = [], drops = [];

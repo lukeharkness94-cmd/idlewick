@@ -44,18 +44,22 @@ const fs=require('node:fs');
    bulwark:['ironpeak',['rune_body','rune_legs','rune_sword','wardens_greathelm'],'fight','frostmaw'],
    sovereign:['ironpeak',['rune_body','rune_legs','rune_sword','hollow_crown'],'fight','frostmaw'],
    fortune:['saltmere',[...melee,'rune_sword','smugglers_knot'],'fight','pirate'],
-   laststand:['ironpeak',['salamander_coat','bronze_sword'],'fight','frostmaw']
+   laststand:['ironpeak',['salamander_coat','bronze_sword'],'fight','frostmaw'],
+   /* the Wanted board's armour and trinkets (js/wanted_pieces.js, 7 Dec 2026); Steady light and Night watch are checked in tests/wanted.cjs */
+   wpurse:['ironpeak',[...melee,'rune_sword','tally_ring'],'fight','troll'],
+   keen:['ironpeak',['rune_helm','rune_legs','rune_sword','cloudwatch_coat'],'fight','troll'],
+   mend:['ironpeak',[...melee,'rune_sword','last_warrant'],'fight','troll']
   };
-  /* the 29 named weapons (js/rare_weapons.js, 27 Nov 2026): each signature fires in live play, offline and a forecast,
+  /* the 29 named weapons (js/rare_weapons.js, 27 Nov 2026) and the Wanted board's three (js/wanted_pieces.js, 7 Dec 2026): each signature fires in live play, offline and a forecast,
      and stops when the weapon is taken off; level 99 so the late ones can be wielded */
-  const rare=await page.evaluate(()=>{const S=DQ.S,D=DQ.data;for(const k of Object.keys(S.xp))S.xp[k]=D.XPF[99];DQ.fxDirty();return D.RARE_WEAPONS.map(id=>[D.ITEMS[id].unique.key,id,D.ITEMS[id].style]);});
+  const rare=await page.evaluate(()=>{const S=DQ.S,D=DQ.data;for(const k of Object.keys(S.xp))S.xp[k]=D.XPF[99];DQ.fxDirty();return D.RARE_WEAPONS.concat(Object.values(D.WANTED_PIECES||{}).filter(id=>D.ITEMS[id].slot==='weapon')).map(id=>[D.ITEMS[id].unique.key,id,D.ITEMS[id].style]);});
   for(const [key,id,style] of rare)U[key]=['ironpeak',[...melee,id,...(style==='ranged'?['arrow_rune']:[])],'fight','troll'];
   for(const [key,[town,gear,kind,id]] of Object.entries(U)){
    const r=await page.evaluate(([town,gear,kind,id,key])=>{
     const S=DQ.S,run=mode=>{window.__setup(town,gear,null,key==='laststand'||key==='holdline'?(S)=>{S.settings.autoEat=false;/* the automatic Second wind (4 Dec 2026) would rally before the lethal blow Last stand answers */if(key==='laststand')DQ.data.SECOND_WIND.lvl=999;}:null);
      if(mode==='forecast'){let f=null;/* chance effects (riposte) can miss in one short forecast now melee wins quickly: up to four forecasts; twelve since 4 Dec 2026, when the spell moved to its own slower timer and a per-cast chance (Aetherwell) got fewer rolls in one forecast */for(let i=0;i<12;i++){S.hp=Math.ceil(DQ.maxHp()/2);f=DQ.forecast(id);const h=window.__hits();if(!f||f.blocked||(h[key]||0)>0)break;}return {hits:window.__hits(),blocked:!f||f.blocked};}
      if(!DQ.startAct(kind,id,{quiet:true}))return {hits:{},blocked:true};
-     /* lifesteal only shows when there is health to give back; a level-99 hero is rarely hurt by a wolf, so the fight starts wounded (4 Dec 2026: it passed or failed by chance) */if(key==='lifesteal')S.hp=Math.ceil(DQ.maxHp()/2);
+     /* lifesteal only shows when there is health to give back; a level-99 hero is rarely hurt by a wolf, so the fight starts wounded (4 Dec 2026: it passed or failed by chance) */if(key==='lifesteal'||key==='mend')S.hp=Math.ceil(DQ.maxHp()/2);
      if(mode==='live'){for(let i=0;i<600;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);}else DQ.simulate(DQ.offlineEff(3*3600e3),3*3600e3);
      const h=window.__hits();DQ.stopAct(true);return {hits:h};};
     const live=run('live'),off=run('offline'),fc=run('forecast');
@@ -67,7 +71,7 @@ const fs=require('node:fs');
    assert.ok(!r.live.blocked&&n('live')>0,`${key}: fires in live play ${JSON.stringify(r.live)}`);
    /* an unattended hero retreats at the health floor (30 Nov 2026), so Last stand, which answers a lethal blow, has nothing to answer while away */
    if(key!=='laststand')assert.ok(n('off')>0,`${key}: fires during offline catch-up`);
-   if(key!=='fortune')assert.ok(r.fc.blocked||n('fc')>0,`${key}: fires inside a forecast`);
+   if(key!=='fortune'&&key!=='wpurse')assert.ok(r.fc.blocked||n('fc')>0,`${key}: fires inside a forecast`);
    assert.equal(r.without[key]||0,0,`${key}: stops when the item is removed`);
   }
   await page.evaluate(()=>{const S=DQ.S,D=DQ.data;for(const k of Object.keys(S.xp))S.xp[k]=D.XPF[90];DQ.fxDirty();}); /* back to the shared level-90 fixture */
