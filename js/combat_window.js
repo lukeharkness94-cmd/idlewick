@@ -168,7 +168,9 @@ const shape = () => {
   if (!act && body && !body.querySelector('.boss-foot,.where,.cw-route-fight')) {
     const town = D.TOWNS.find(t => !(S().towns[t.id] || {}).boss && (D.MONLIST || []).some(m => m.boss && m.town === t.id)), nb = town && D.MONLIST.find(m => m.boss && m.town === town.id);
     const sig = nb ? nb.id : 'none';
-    if (!body.querySelector('.empty-state') || body.dataset.empty !== sig) { body.dataset.empty = sig; body.innerHTML = UI.emptyState ? UI.emptyState('map', `${esc(D.TOWN[S().town].name)}’s boss is beaten.`, nb ? `Next: ${esc(nb.boss && nb.boss.short || nb.name)}, in ${esc(town.name)}.` : 'Every boss on the road is beaten.', 'row') : ''; }
+    if (!body.querySelector('.empty-state') || body.dataset.empty !== sig) { body.dataset.empty = sig; /* the next boss itself, with a way to the map (owner, 7 Dec 2026: "tighten those spaces or make others bigger") */
+      body.innerHTML = nb ? `<div class="cw-nextboss"><button type="button" class="cw-nb-art" data-do="guide" data-a="${nb.id}" aria-label="${esc(nb.name)}: open its field entry">${DQ.artImage('creature', nb.id, 96, '', nb.name)}</button><span class="cw-nb-t"><b>${esc(nb.boss && nb.boss.short || nb.name)}</b><small>In ${esc(town.name)} · Combat ${nb.cl}</small><button type="button" class="btn sm" data-do="go" data-a="map">${DQ.ico('map')}Map</button></span></div>`
+        : UI.emptyState ? UI.emptyState('map', `${esc(D.TOWN[S().town].name)}’s boss is beaten.`, 'Every boss on the road is beaten.', 'row') : ''; }
     if (label) label.textContent = 'Next boss';
   } else if (body) { body.querySelector('.empty-state')?.remove(); delete body.dataset.empty; }
   if (!act && (DQ.openingCombatNeed?.() || DQ.fightSupplyNeed())) {
