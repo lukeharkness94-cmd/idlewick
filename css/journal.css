@@ -202,7 +202,7 @@
 :root #view .activity-workspace,:root #view .chargrid,:root #view .mapw,:root #view .settings-workspace,:root #view .magic-workshop{gap:var(--sp-3)!important}
 :root #view .activity-toolbar{padding:var(--sp-2) var(--sp-4)!important}
 :root #view .panel>.phead{margin:0 0 var(--sp-3)!important;gap:var(--sp-2)!important}
-:root #view .activity-choices .illustrated-choices{gap:var(--sp-2)!important;padding:var(--sp-1)!important}
+:root #view .activity-choices .illustrated-choices{gap:var(--sp-3)!important;padding:var(--sp-1) 6px var(--sp-2)!important} /* 7 Dec: a 2px ring and 3px drop clear of the scroll edge and of the next card */
 :root .activity-choices .illustrated-card{height:80px!important;max-height:80px!important;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2)!important;column-gap:var(--sp-3)!important;row-gap:var(--sp-1)!important}
 :root .activity-choices .illustrated-card.locked{height:40px!important;max-height:40px!important;padding:0 var(--sp-4)!important}
 :root .activity-choices .illustrated-card>b,:root .activity-choices .illustrated-card>small{line-height:20px!important}
