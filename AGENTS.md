@@ -806,7 +806,8 @@ dated line to the history file.
 - **Offline** (December review): first 2 hours at full speed, next 6 at half speed, next 16 at quarter speed (9 hours
   credited maximum per absence). Prepared activities continue while their normal
   requirements and supplies allow. Regional level ceilings no longer stop legal activities. Queue stop rules and
-  combat retreats still apply. Keep return summaries explicit about supplies or rules that stop a task.
+  combat retreats still apply. Only a closed game opens Welcome Back (owner, 7 Dec 2026): time the game spent open but
+  hidden (another Space, minimised, a sleeping laptop) is caught up by the same rules, quietly (`tests/hidden-not-away.cjs`). Keep return summaries explicit about supplies or rules that stop a task.
 
 ### Hunting and Beastmastery (owner, 26 and 28 Nov: two separate things, no animal in both)
 - **Hunting** takes real game for its drops (docs/hunting.md). One hunting ground with five tier tabs

@@ -1189,7 +1189,10 @@ DQ.tick = () => {
   const now = Date.now(), gap = now - lastTick; lastTick = now;
   if (DQ.paused) return;
   if (gap > 5000) {
-    const sum = DQ.simulateAway(gap, { report: gap > 30000 }); DQ.makeAwayEvents(sum, gap); if (gap > 30000) DQ.emit('welcome', sum, gap); return;
+    /* the game was open but hidden (another Space, a minimised window, a sleeping laptop): the time is caught up by the
+       same rules as time away, but only a closed game says Welcome Back (owner, 7 Dec 2026: "it should only do that
+       when the game is closed"; the closed case is boot.js) */
+    const sum = DQ.simulateAway(gap, { report: false }); DQ.makeAwayEvents(sum, gap); return;
   }
   S().playtime += gap; DQ.sessMs = (DQ.sessMs || 0) + gap;
   try { DQ.advanceTime(gap, gap, DQ.act ? DQ.act.progress || 0 : 0); errRun = 0; }
