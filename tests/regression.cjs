@@ -13,8 +13,13 @@ test('gather catalogue exposes future regions while keeping their actions gated'
   load('ui_core');q.ui.skillHero=()=>'';q.ui.toolLine=()=>'';
   const before=JSON.stringify(q.S);
   let html=q.ui.V.gather('fishing');
+  /* Open journal (owner, 7 Dec 2026): only the next five locked choices are listed, the rest wait behind "+ N more to
+     discover"; opened, every fish is inspectable as before */
+  assert.ok(html.includes('data-do="lockedmore" data-a="fishing"'),'locked fish beyond the next five wait behind the more button');
+  q.ui.lockedOpen={fishing:true};html=q.ui.V.gather('fishing');
   for(const fish of q.data.NODES.fish)assert.ok(html.includes(`data-do="taskselect" data-a="fish" data-b="${fish.id}"`),fish.name+' must be inspectable');
-  q.ui.taskChoice.fishing='voideel';html=q.ui.V.gather('fishing');
+  q.ui.lockedOpen={};q.ui.taskChoice.fishing='voideel';html=q.ui.V.gather('fishing');
+  assert.ok(html.includes('data-b="voideel"'),'a selected locked fish is always listed');
   assert.match(html,/data-do="act" data-a="fish" data-b="voideel" disabled/);
   assert.match(html,/Requires Fishing 95/);assert.match(html,/to open The Hollow Crown/);
   assert.equal(JSON.stringify(q.S),before,'Previewing must not change progression');

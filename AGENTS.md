@@ -193,35 +193,33 @@ dated line to the history file.
   1x); 18px is chosen for legibility and room, not the grid, so it can blur slightly at 1x.
   **One type scale** (owner, 30 Nov: "feel free to amend font sizes as long as it creates a rule for all text categories
   to use that font size"; raised 5 Dec for legibility; `css/type.css`): every font size is a `--fs-*` token, chosen by
-  what the text is: tag 14 (badges, counts on tiles, level chips, small labels; Rubik), meta 15 (captions,
-  secondary lines), label 16 (card, item and quest names that are not a control's label, figures), body 17 (sentences
-  in dense places, tooltips, notes), ctl 18 (every control's own lettering in Jersey 15), read 18 (stories, letters,
+  what the text is: tag 14 (badges, counts on tiles, level chips, small labels; Rubik), meta 14 (captions,
+  secondary lines), label 16 (card, item and quest names that are not a control's label, figures), body 16 (sentences
+  in dense places, tooltips, notes; owner, 7 Dec 2026: fewer, wider steps, so 15 and 17 are gone), ctl 18 (every control's own lettering in Jersey 15), read 18 (stories, letters,
   guides, descriptions, skill names, primary preparation labels), h3 20 (panel headings), h2 24 (page and pop-up
-  titles), h1 28, display 32, hero 40, big 48 (a skill page's level), title 76/52 (the game's name). The tag, meta,
+  titles), h1 32, display 32, hero 40, big 48 (a skill page's level), title 76/52 (the game's name). The tag, meta,
   label and body tokens are registered without inheritance so a control's raised tokens stop at the control. Nothing
   visible under 14px and nothing in Jersey 15 under 18px; no literal px font size in css/; drawn lettering (canvas) and
   window-scaled sizes (clamp, calc) sit outside it (`tests/type-scale.cjs`).
-- **Oak and parchment, storybook shapes** (owner, 29 Nov: "I like the style ethos of storybook but the oak and
-  parchment workshop look. So the button style from storybook but the colour palette from oak and parchment workshop";
-  chosen from four directions over the 28 Nov bevelled dark wood): all from tokens in css/hearthside.css (Oak and
-  parchment, then Materials by role), never per-page skins. **The page** is a night blue (`--page`) under the panels.
-  **Oak** (`--panel` #6e4c2d, a plank grain): panels, the rail and the top bar are honey-oak boards in a thick ink
-  outline with a solid drop (`--paper-lift`), rounded `--r-panel` (14px), no bevel or pins; cream lettering on oak.
-  **Parchment** (`--px-well` #eadcb8): a panel inside a panel, item-use lists and the reading insets (quest story and
-  detail `.journal-reading`, item details `.detail-info`, help and first-visit guides, field guide ladders, letters,
-  tooltips; `--parch` with a grain) are parchment with a sunk edge, their colour tokens (`--ink`, `--mute`, `--brass`,
-  `--good`, `--bad`) re-pointed to dark ink inside so whatever sits in them reads without its own rule (ink 12:1).
-  **Controls** are storybook buttons: a flat painted fill in an inked outline with a solid drop below it (`--act-lift`:
-  a 2px ink ring and a 3px ink drop; hover lifts the drop, press loses it), rounded `--r-act` (10px), no bevel; every
-  button, tab, rail row, choice card, quest row and guide entry is painted parchment (`--act-fill`) with dark ink
-  (`--ctl-ink`, re-pointed on the control), whatever wood an older rule gave it (css/shape.css, end). Selected and
-  current are brass (`--nav-on`, dark ink); a chosen card stays bright parchment inside a brass ring. The main action is
-  sage green (`--go`, dark ink), everyday secondary actions pale stone (`--stone`, flat), danger red (`--danger`); toggles
-  stay parchment when on (the track shows the state); disabled sits flat. Locked pictures on parchment are a soft ink
-  silhouette. **Title tabs** are ribbons: a top-level panel's main heading (`.phead h2`, its own h1/h2, pop-up titles,
-  Combat's Your fighter) in its hub's colour (`--hub-tab` from `body[data-hub]`: Home brass, Skills moss, Combat deep
-  red, Quests ink blue, Town slate teal, Journal plum, Hero rust leather), cream lettering, rounded 6px, an ink outline
-  drawn with offset shadows and a drop, lifted onto the frame's top edge when it heads the panel. **Sunken fills**
+- **Open journal** (owner, 7 Dec 2026, chosen from three styles on the Workbench layout: "I prefer open journal"; it
+  replaces the 29 Nov oak boards with parchment controls): an oak frame around parchment pages. `css/journal.css` is
+  the top presentation layer (loaded first, in `@layer journal`, so it outranks every other sheet); the colour jobs,
+  button tiers and Workbench layout live there, never in per-page skins. **Each colour has one job**: the frame is
+  honey oak (#6e4c2d: the top bar, the skill rail and the sub-tab strip, cream lettering); the desk is parchment
+  (`--panel` #e4d3aa: every page panel, dark ink); cream (#f7efd9) is for things you choose (rows, cards, quest
+  entries) and things you read (stories, item detail, tooltips), one step lighter than the desk in an ink outline; brass
+  (`--nav-on`) is where you are and what is selected; sage green (`--go`) is the one main action in a panel and
+  "working"; red is danger and health; leather (#8f4f1f) is the page-title ribbon. The page under the panels stays
+  night blue. Surfaces carry a soft speckled grain, never plank lines (owner, 7 Dec: "I don't like the odd lines").
+  **Four button tiers**: primary (green, one per panel, the only control with the full 2px ink ring and solid drop),
+  choice (cream, ink outline), secondary (outline only, no fill: Queue, Bank all, Guide; no pale stone or blue
+  buttons) and navigation (rail rows, top-bar places, tabs: no chrome, the current one brass or a brass underline).
+  **Locked choices** are one sunk line with the requirement in a few words, no picture. Two radii: panels 12px,
+  controls 8px; one 2px ink line. Selected and current are brass; a chosen row stays bright cream inside a brass
+  ring; toggles show their state on the track; disabled sits flat. **One ribbon a page**: the page's
+  own title (an activity's list heading, the Shop and Quests headers) is a leather ribbon with cream lettering, the
+  same colour on every page; every other panel heading is plain lettering, and small section labels are 14px spaced
+  capitals in Rubik. **Sunken fills**
   (toggle tracks, inputs, small item chips, quest boxes) are deep oak (`--ground`, no longer the page colour).
   **Slot cells**: item and material grids (backpack, bank, shop needs, recipe inputs) and the paper doll's slots are tan
   cells (`--slot`) framed by the item's **rarity** (owner, 4 Dec: "decide these based on ease of being able to obtain an
@@ -238,6 +236,9 @@ dated line to the history file.
   (pips, dots). Pixel-scene hotspots (Village sites and their colour-only signs, tower rooms, the SVG map, the creature on
   the combat stage) glow or tint instead, and drawn scene art keeps its pixel-art outlines. `tests/shape-rule.cjs`
   checks every page, a fight and the pop-ups; text on every material meets WCAG AA (4.5:1, large text 3:1).
+  Choice rows and cards lift 2px on hover (`translate`), and a sweep of light crosses the main button when its action
+  starts (js/ui_feel.js; off under calm, reduced motion and in automated browsers unless
+  `localStorage['idlewick.sweep'] = '1'`).
   Controls press (owner, 27 Nov): held by pointer, Enter or Space they sink 1px with a softer shadow and spring back on
   release (`.lw-press`/`.lw-release`, js/ui_feel.js); a drag or scroll lets go; no shrink-on-press.
 - **Motion** (`js/finish.js`, Finish layer in css/style.css): browser timelines at native refresh, elapsed-time motion,
@@ -425,16 +426,18 @@ dated line to the history file.
   Collection; Story; Records, the skill levels with the mastery guilds and Achievements; a group's second page is a small
   tab beside its main one; every boss win shows once, in the Museum's Trophy Hall, and the hearth's trophies open it); Skills is not in it on desktop because the left rail lists every skill (owner, 28 Nov: "we
   don't need skills at the top on desktop, we do need shop though"); phones keep Home, Skills, Quests, Town, Journal
-  in the bottom bar. On desktop the six sit in one joined signboard centred in the top bar (owner, 28 Nov: "the
-  top menu could be more nicely presented", style A): parchment segments touch with an ink divider between each, 32px
-  icons (the 16px icons at 2x), 52px tall, the outer ends rounded like every control (`--r-act`), the page you're on brass; the HUD's other parts keep their
+  in the bottom bar. On desktop the six sit centred in a slim top bar (64 design px; owner, 7 Dec 2026: the top menu stays at the
+  top): plain icon-and-word links with no chrome, 32px icons, the page you're on marked by a brass underline; the HUD's other parts keep their
   places (css/shape.css, Materials by role). Every Journal tab has its own icon (guide, chest, trophy, museum, levels, medal, story); `js/shell.js` `HUBS`/`TOP`/`TOP_DESK`, with old ids (world, village, shop, guide) redirected. Hero is the
   portrait: backpack and equipment, tools, bank, settings. Exploration sits with the skills. A menu shows a dot only for
   something to do now (a quest to hand in, a site to finish, a crop to pick, a decision waiting), never a number. Phones
-  use the same five in the bottom bar and a header of portrait, coins and bell. The 212px left rail holds the Now card (current task, Stop/Retreat, "then …" for the
-  queue), a Combat group (overall level, then Melee, Ranged, Magic) and every other skill. Rail rows
-  share the window height (`UI.fitDock`, 32–64 page px) and show icon, name, level or lock and one bar; rail order is
-  stable (fresh-hero activities first). Never shrink text or icons to fit. Phones keep the bottom bar.
+  use the same five in the bottom bar and a header of portrait, coins and bell. The 236px left rail holds the Now card (current task, Stop/Retreat, "then …" for the
+  queue), then **Combat** with Melee, Ranged and Magic as rows of their own beneath it, then every other skill in
+  three labelled groups (owner, 7 Dec 2026: "I like the skills being broken down"; `UI.DOCK_GROUPS`, js/shell.js):
+  Gathering, Making, Venturing; a new skill joins a group there. Rail rows are flat (no button chrome; the current one
+  brass, the working one a green edge),
+  share the window height (`UI.fitDock`, 32–64 page px, 30 on short windows) and show icon, name, level or lock and
+  one bar; the order inside a group is fixed. Never shrink text or icons to fit. Phones keep the bottom bar.
 - **Nothing you act on scrolls away.** Desktop pages lock to the window: activity pages scroll only their list of
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels
   scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs, "Back to …"
@@ -452,11 +455,18 @@ dated line to the history file.
 - **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
   make now. Every category opens, and the cards inside carry each recipe's requirement (owner, 29 Nov: "A bit of
   exploration is fine"). Smithing's are in labelled rows: Smelting, Alloys, Other.
-- **Choice cards** stack picture, name, one short caption and state, centred. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "Cooked: +N HP" (`UI.effectShort`). On every activity page, choices you can use
-  come before locked ones (`UI.taskPanel`). Locked cards show the blacked-out picture, ??? and what to do in a few words
+- **Workbench** (owner, 7 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
+  thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
+  that holds the scene (720 × 300, 420 × 240 on pages under 1600 wide), what it produces, and to its right the name,
+  progress, the main action and the selected task's numbers, method, field guide and uses. Panels stop after their
+  contents so the live backdrop shows below; no empty column. Shop, Quests and Backpack keep their cards and grids.
+- **Choice rows** on activity pages show the picture, the name, one short caption and one state. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "Cooked: +N HP" (`UI.effectShort`). On every activity page, choices you can use
+  come before locked ones (`UI.taskPanel`). Locked rows are one sunk line: a lock and what to do in a few words
   ("Lv 26 · Reach Saltmere", "Mine Copper ore", "Make the Willowbrook field chart"; never "Requirements not met"; an item
   requirement starts with the action that gets it, `DQ.findVerb`: Mine, Catch, Chop, Steal, Harvest, Farm, Smelt, Smith, Cook,
-  Craft, Brew, Enchant, Hunt, Loot or Buy, "Find" only when nothing says how; owner, 29 Nov); the full
+  Craft, Brew, Enchant, Hunt, Loot or Buy, "Find" only when nothing says how; owner, 29 Nov). Only the next five
+  locked choices are listed (`UI.LOCKED_SHOWN`); the rest wait behind "+ N more to discover" (`lockedmore`, Show
+  fewer puts them away), and a selected locked choice is always listed, so a route still lands on it. The full
   wording lives in the tooltip and the selected detail.
 - **Catalogue sizes**: comparable catalogues use fixed footprints (min width 260 design px), packed as many whole cards
   per row as fit, never stretched or with shrunk/wrapped/clipped labels: production cards 180px high, simple shop stock
@@ -490,6 +500,9 @@ dated line to the history file.
 - **Pointer**: a pixel pointing hand everywhere (owner, 28 Nov: no quill), drawn in code for mice and trackpads, never
   touch; Settings → Display → Pixel pointer (`settings.quillCursor`) turns it off. The hand uses 29px and 58px images at
   1× and 2× density with the hotspot on the fingertip. Pointer rules read `--cur-hand`/`--cur-quill`.
+- **Tooltips have two speeds** (owner, 7 Dec 2026): the name shows after `DQ.TIP_NAME_MS` (150 ms) and the rest of the
+  card after `DQ.TIP_FULL_MS` (500 ms); holding Shift, or reaching it by keyboard, shows it all at once. Cards carry a
+  picture, a name and one state; chances, uses, sources and lore live in the tooltip or the selected detail.
 - **Tooltips are passive**: never clickable; source/use icons inside them have no handlers or tab stops; Escape
   dismisses and touch-hold works. Requirements are plain named counts (`held / required`) with a real button for the
   source route (needs.js, item_navigation.js).

@@ -388,7 +388,11 @@ addEventListener('keydown', e => {
 
 /* ---------- tooltips ---------- */
 DQ.tips = {};
-let tipEl, tipTimer, tipTarget, tipLeaveTimer;
+let tipEl, tipTimer, tipTarget, tipLeaveTimer, tipFullTimer, shiftHeld = false;
+DQ.TIP_NAME_MS = 150; DQ.TIP_FULL_MS = 500;
+addEventListener('keydown', e => { if (e.key === 'Shift') { shiftHeld = true; if (tipEl && tipEl.classList.contains('brief')) tipEl.classList.remove('brief'); } });
+addEventListener('keyup', e => { if (e.key === 'Shift') shiftHeld = false; });
+addEventListener('blur', () => { shiftHeld = false; });
 function initTips() {
   tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl);
   const show = (t, x, y) => {
@@ -397,7 +401,11 @@ function initTips() {
     const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); if (!html) return hide();
     clearTimeout(tipLeaveTimer);tipEl.setAttribute('role','tooltip');
-    tipEl.innerHTML = html; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' ')); place(x, y, t);
+    tipEl.innerHTML = html; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
+    /* two speeds (owner, 7 Dec 2026): a card with more than its name shows the name first and the rest a moment later;
+       Shift, or reaching it by keyboard, shows it all at once */
+    clearTimeout(tipFullTimer); const brief = x !== null && !shiftHeld && tipEl.children.length > 1; tipEl.classList.toggle('brief', brief); place(x, y, t);
+    if (brief) tipFullTimer = setTimeout(() => { if (tipTarget === t) { tipEl.classList.remove('brief'); place(x, y, t); } }, DQ.TIP_FULL_MS - DQ.TIP_NAME_MS);
   };
   const place = (x, y, t) => {
     const r = tipEl.getBoundingClientRect(), tr = t.getBoundingClientRect(); let px = x + 16, py = y + 18;
@@ -406,12 +414,12 @@ function initTips() {
     if (py + r.height > innerHeight - 8) py = (x === null ? tr.top - r.height - 8 : y - r.height - 14); if (py < 8) py = 8;
     tipEl.style.transform = `translate(${DQ.toPage(px)}px,${DQ.toPage(py)}px)`;
   };
-  const hide = () => { clearTimeout(tipLeaveTimer);clearTimeout(tipTimer); if(tipTarget){const ids=(tipTarget.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='tip');if(ids.length)tipTarget.setAttribute('aria-describedby',ids.join(' '));else tipTarget.removeAttribute('aria-describedby');} tipTarget = null; tipEl.classList.remove('on'); };
+  const hide = () => { clearTimeout(tipLeaveTimer);clearTimeout(tipTimer);clearTimeout(tipFullTimer); if(tipTarget){const ids=(tipTarget.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='tip');if(ids.length)tipTarget.setAttribute('aria-describedby',ids.join(' '));else tipTarget.removeAttribute('aria-describedby');} tipTarget = null; tipEl.classList.remove('on'); };
   document.addEventListener('mouseover', e => {
     if(e.target.closest('#tip')){clearTimeout(tipLeaveTimer);return;}
     const t = e.target.closest('[data-tip]'); if (t === tipTarget){clearTimeout(tipLeaveTimer);return;} hide();
     if (!t || !DQ.S.settings.tips) return; tipTarget = t;
-    tipTimer = setTimeout(() => show(t, e.clientX, e.clientY), 220);
+    tipTimer = setTimeout(() => show(t, e.clientX, e.clientY), DQ.TIP_NAME_MS);
   });
   // Keep the card still so its icon routes can be reached with the pointer.
   const hideSoon=()=>{clearTimeout(tipLeaveTimer);tipLeaveTimer=setTimeout(hide,240);};

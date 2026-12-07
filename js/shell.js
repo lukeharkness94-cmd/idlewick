@@ -168,15 +168,20 @@ UI.lockedSkillsLink = (action = 'go') => {
   const count = UI.skillDockOrder().filter(skill => !DQ.skillUnlocked(skill.id)).length;
   return count && action !== 'go' ? `<button class="btn sm dk-requirements" data-do="${action}" data-a="skillsummary">Locked skills · ${count}</button>` : '';
 };
+UI.DOCK_GROUPS = [['Gathering', ['fishing', 'woodcutting', 'mining', 'farming', 'hunting', 'thieving']], ['Making', ['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']], ['Venturing', ['exploration', 'research', 'sailing', 'beastmastery', 'athletics']]];
 UI.renderDock = () => {
   const el = $('#skilldock'); if (!el) return;
   const cur = UI.view, ap = DQ.act && DQ.actPage ? DQ.actPage() : null;
-  el.innerHTML = `<div class="dk-h">Skills</div>` + UI.skillDockVisible().map(s => {
+  /* the rail is grouped by what a skill is for (owner, 7 Dec 2026: "I like the skills being broken down"); Combat and its
+     three styles sit above in #combatnav. A skill in no group joins the last. */
+  const groups = UI.DOCK_GROUPS, seen = new Set(), all = UI.skillDockVisible();
+  const byGroup = groups.map(([name, ids], gi) => [name, all.filter(s => (ids.includes(s.id) || (gi === groups.length - 1 && !groups.some(g => g[1].includes(s.id)))) && !seen.has(s.id) && seen.add(s.id)).sort((x, y) => (ids.indexOf(x.id) + 99) % 99 - (ids.indexOf(y.id) + 99) % 99)]);
+  el.innerHTML = byGroup.filter(g => g[1].length).map(([name, list]) => `<div class="dk-h dk-group">${name}</div>` + list.map(s => {
     const lock = !DQ.skillUnlocked(s.id);
     const lv=DQ.lvl(s.id),need=lv>=99?0:Math.max(0,D.XPF[lv+1]-(S().xp[s.id]||0));
     const pop = UI.levelPop[s.id], popping = pop && Date.now() - pop < 1600;
     return `<button class="dk ${cur === s.page ? 'on' : ''} ${lock ? 'locked' : ''} ${popping ? 'lvl-pop' : ''} ${DQ.act && DQ.act.kind !== 'fight' && DQ.actSkill && DQ.actSkill() === s.id ? 'working' : ''}" style="--c:${s.col}${popping ? `;--pop-delay:-${Date.now() - pop}ms` : ''}" data-tip="rail:${s.id}" data-do="go" data-a="${s.page}" aria-label="${s.name}${lock ? ": " + esc(DQ.unlockHow(s.id)) : ""}">${DQ.artImage('skill',s.id,40,'skill-emblem',s.name)}<span class="dk-info"><span class="dk-top"><span class="dk-n">${s.name}</span><span class="notice-badge" data-b="notice:${s.page}" hidden></span>${!lock && S().unlocked[s.id] && S().newSkills && S().newSkills[s.id] ? (s.name.length > 9 ? '<span class="dk-new pip" role="img" aria-label="New"></span>' : '<span class="dk-new">New</span>') : ''}${lock?ico('lock'):`<b class="mono" data-b="lvl:${s.id}">${lv}</b>`}</span>${lock?`<span class="bar dk-req" title="Progress toward learning it"><i style="width:${UI.unlockPct(s.id)}%"></i></span>`:''}${lock?'':`<span class="bar"><i data-b="xpbar:${s.id}" style="width:${DQ.pctNext(s.id)}%"></i></span>`}</span>${!lock && ap === s.page ? '<i class="dk-live" aria-label="Working"></i>' : ''}</button>`;
-  }).join('') + UI.lockedSkillsLink();
+  }).join('')).join('') + UI.lockedSkillsLink();
   UI.upd();
 };
 /* A newly unlocked skill wears a small "New" badge in the rail until its page is first opened. */
@@ -357,13 +362,14 @@ DQ.on('act', () => UI.packWarn(true));
   const DQ = window.DQ, UI = DQ.ui;
   const fit = () => {
     const el = document.getElementById('skilldock'); if (!el || innerWidth <= 860) { if (el) el.style.removeProperty('--dk-h'); document.documentElement.classList.remove('dock-fit'); return; }
-    const rows = el.querySelectorAll('.dk'), head = el.querySelector('.dk-h'); if (!rows.length) return;
+    const rows = el.querySelectorAll('.dk'), heads = [...el.querySelectorAll('.dk-h')]; if (!rows.length) return;
     const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, bottom = innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
     const requirements = el.querySelector('.dk-requirements');
-    const fixed = [head, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
+    const fixed = [...heads, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
     const avail = bottom - top - fixed - gap * Math.max(0, rows.length - 1);
     /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
-    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : 32;
+    /* 30 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026) */
+    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 30 : 32;
     const h = Math.max(minimum, Math.min(64, Math.floor(avail / rows.length)));
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
   };

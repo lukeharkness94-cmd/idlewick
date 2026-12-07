@@ -288,3 +288,13 @@ if (modal0) DQ.modal = (...a) => { const r = modal0(...a); try { mark(); } catch
 DQ.on('ui', () => { try { mark(); } catch (e) { /* a page mid-redraw */ } });
 DQ.on('shop', () => setTimeout(mark, 0));
 })();
+
+/* A sweep of light crosses the main button when its action starts (owner, 7 Dec 2026, the rules table's Feel). It is
+   drawn over the button on its own layer, so the redraw that follows the click does not cut it short; nothing under
+   calm or reduced motion, never over a disabled button. */
+(() => { const DQ = window.DQ;
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn.primary'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+    if (document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver && localStorage['idlewick.sweep'] !== '1') return;
+    const r = b.getBoundingClientRect(), z = DQ.zoom || 1, s = document.createElement('i'); s.className = 'lw-sweep'; s.setAttribute('aria-hidden', 'true');
+    s.style.cssText = `left:${r.left / z}px;top:${r.top / z}px;width:${r.width / z}px;height:${r.height / z}px`; document.body.appendChild(s); setTimeout(() => s.remove(), 400); }, true);
+})();
