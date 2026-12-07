@@ -417,7 +417,7 @@ html.calm .events .ev-result{animation:none}
 #title .create.cr-reply{display:grid;width:100%;max-width:none;margin:0;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
 #title .cr-mirror{display:grid;justify-items:center;gap:6px;padding:16px 16px 18px;border-radius:var(--r-panel,14px);background:var(--panel);background-image:var(--oak-grain,none);border:3px solid #1d1309;box-shadow:var(--paper-lift,0 4px 0 #1d1309);color:var(--ink)}
 #title .cr-mirror h2{margin:0 0 4px;font:400 var(--fs-h3)/1.1 var(--f-display);color:var(--ink)}
-#title .cr-mirror .cr-port{display:grid;place-items:end center;width:200px;height:212px;margin-bottom:6px;border-radius:12px;background:radial-gradient(ellipse 60% 18% at 50% 92%,rgba(0,0,0,.45),transparent 70%),linear-gradient(180deg,#2a1d12,#3b2817);border:2px solid #1d1309;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+#title .cr-mirror .cr-port{display:grid;place-items:end center;width:200px;height:212px;margin-bottom:6px;border-radius:12px;background:radial-gradient(ellipse 60% 18% at 50% 92%,rgba(0,0,0,.45),transparent 70%),linear-gradient(180deg,#2a1d12,#2c3036);border:2px solid #1d1309;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
 #title .cr-mirror .cr-port img{width:144px;height:192px;image-rendering:pixelated;margin-bottom:8px}
 #title .cr-mirror-in{display:grid;grid-template-columns:200px auto;gap:18px;align-items:start}
 #title .cr-left{display:grid;gap:10px}
@@ -1243,7 +1243,7 @@ html.calm :is(.packchip.pack-gulp,.tnav-pack.pack-gulp,.h-hero.pack-bounce){anim
    losing its drop. The shape layer (css/shape.css) reads these tokens, so every control takes the shape without listing
    them. Lettering stays: Jersey 15 labels, Rubik sentences. */
 :root[data-theme="dark"]{
-  --page:#16202f;--ground:#3b2817;--panel:#6e4c2d;--panel2:#7a5634;--line:#94704a;--line2:#a8845c;--ink:#f8eed6;--mute:#f0e0bf;
+  --page:#16202f;--ground:#2c3036;--panel:#4b5058;--panel2:#5a6068;--line:#94704a;--line2:#a8845c;--ink:#f8eed6;--mute:#f0e0bf;
   --brass:#f2c35c;--brass-hi:#f6d47a;--brass-lo:#8a6224;--good:#9ee08a;--bad:#ffb2a2;--warn:#f6d47a;--hs-action-ink:#2a1a0e;
   --backdrop-wash:rgba(12,18,30,.88);
   --px-rim:#2a1a0e;--px-hi:var(--panel);--px-hi2:var(--panel);--px-lo:var(--panel);--px-well:#eadcb8;--px-well-hi:#c9ab78;
@@ -1386,7 +1386,7 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
   #view .combat-d:not(.cw-idle) .encounter-arena.cx-stage{padding-top:86px!important}
   html.short #view .combat-d:not(.cw-idle) .encounter-arena.cx-stage{padding-top:60px!important}
   #view .combat-d .encounter-arena>.side{position:relative;align-self:stretch!important;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:center;justify-self:stretch!important;flex:1 1 0!important;width:auto!important;min-width:0;--hud-w:min(480px,100%)}
-  #view .combat-d .encounter-arena>.side::after{content:'';position:absolute;top:-76px;left:0;width:var(--hud-w);height:64px;border-radius:var(--r-panel,4px);background:linear-gradient(#5e4736,#5e4736) 2px 2px/calc(100% - 4px) 2px no-repeat,linear-gradient(#4a3829,#4a3829) 2px 2px/2px calc(100% - 4px) no-repeat,linear-gradient(#1a120e,#1a120e) 2px calc(100% - 2px)/calc(100% - 4px) 2px no-repeat,linear-gradient(180deg,#3a2c22,#2b2019) 2px 2px/calc(100% - 4px) calc(100% - 4px) no-repeat,#0e0a08;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));z-index:2;pointer-events:none}
+  #view .combat-d .encounter-arena>.side::after{content:'';position:absolute;top:-76px;left:0;width:var(--hud-w);height:64px;border-radius:var(--r-panel,4px);background:linear-gradient(#3f444b,#3f444b) 2px 2px/calc(100% - 4px) 2px no-repeat,linear-gradient(#4a3829,#4a3829) 2px 2px/2px calc(100% - 4px) no-repeat,linear-gradient(#1a120e,#1a120e) 2px calc(100% - 2px)/calc(100% - 4px) 2px no-repeat,linear-gradient(180deg,#3a2c22,#2b2019) 2px 2px/calc(100% - 4px) calc(100% - 4px) no-repeat,#0e0a08;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));z-index:2;pointer-events:none}
   #view .combat-d .encounter-arena>.side:last-child::after{left:auto;right:0}
   #view .combat-d .encounter-arena>.side>.nm{position:absolute;top:-66px;left:14px;right:auto;z-index:3;margin:0;padding:0!important;background:none!important;font:400 var(--fs-label)/20px 'Silkscreen',var(--f-ui)!important;letter-spacing:.02em;max-width:calc(var(--hud-w) - 190px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
   #view .combat-d .encounter-arena>.side>.nm .lvchip{font:400 var(--fs-meta) 'Silkscreen',var(--f-mono)!important;background:none!important;padding:0 0 0 6px!important;color:var(--brass)}

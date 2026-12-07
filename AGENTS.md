@@ -209,12 +209,14 @@ dated line to the history file.
   replaces the 29 Nov oak boards with parchment controls): an oak frame around parchment pages. `css/journal.css` is
   the top presentation layer (loaded first, in `@layer journal`, so it outranks every other sheet); the colour jobs,
   button tiers and Workbench layout live there, never in per-page skins. **Each colour has one job**: the frame is
-  honey oak (#6e4c2d: the top bar, the skill rail and the sub-tab strip, cream lettering); the desk is parchment
-  (`--panel` #e4d3aa: every page panel, dark ink); cream (#f7efd9) is for things you choose (rows, cards, quest
-  entries) and things you read (stories, item detail, tooltips), one step lighter than the desk in an ink outline; brass
-  (`--nav-on`) is where you are and what is selected; sage green (`--go`) is the one main action in a panel and
-  "working"; red is danger and health; leather (#8f4f1f) is the page-title ribbon. The page under the panels stays
-  night blue. Surfaces carry a soft speckled grain, never plank lines (owner, 7 Dec: "I don't like the odd lines").
+  slate grey (#646b74, owner 7 Dec 2026: "use a grey instead of a brown", "maybe a lighter grey": the top bar, the skill rail, the sub-tab strip
+  and the dark boards such as Where to fight, cream lettering); the desk is a cool off-white
+  (`--panel` #e3e4e2: every page panel, dark ink); white (#f6f6f3) is for things you choose (rows, cards, quest
+  entries) and things you read (stories, item detail, tooltips), one step lighter than the desk in an ink outline; steel
+  blue (`--nav-on` #a9c8e2) is where you are and what is selected, a flat chip with no underline (owner, 7 Dec 2026: "remove
+  that" curved yellow bar); sage green (`--go`) is the one main action in a panel and
+  "working"; red is danger and health; slate blue (#3e5a73) is the page-title ribbon. The page under the panels stays
+  night blue. Surfaces are flat fills with no texture (owner, 7 Dec: "I don't like the odd lines", then "remove the texture").
   **Four button tiers**: primary (green, one per panel, the only control with the full 2px ink ring and solid drop),
   choice (cream, ink outline), secondary (outline only, no fill: Queue, Bank all, Guide; no pale stone or blue
   buttons) and navigation (rail rows, top-bar places, tabs: no chrome, the current one brass or a brass underline).
@@ -936,7 +938,7 @@ dated line to the history file.
   itself (owner, 7 Dec 2026: one notification hierarchy): a toast says what happened and where, it waits in `S.inbox`,
   and its town's scene shows a brass marker over the square (`js/world_ui.js` marks, placed clear of the site signs);
   the toast, the marker or its Activity card opens its full-screen scene, with work running behind it; Decide later or
-  Escape keeps it. Events rolled for time away go to the bell and wait in `S.inbox` too (Home lists them as cards, five then "N more on Activity";
+  Escape keeps it. Events rolled for time away go to the bell and wait in `S.inbox` too (Home shows one sign, "N decisions waiting" with the first one's name, that opens it (check-in plan, 7 Dec 2026);
   Activity and Welcome Back count them; owner, 29 Nov), never expire, a chosen one leads on ("Next decision · N left",
   "Back to <page>"),
   at most three (`DQ.WORLD_CAP`); choices resolve atomically, unaffordable ones show why, fights need the event's town,

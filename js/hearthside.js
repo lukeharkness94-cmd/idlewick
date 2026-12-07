@@ -81,8 +81,7 @@ const homeGlance = () => {
    : `<button class="btn primary" data-do="${next.action}" data-a="${esc(next.a || '')}" data-b="${esc(next.b || '')}">${next.action === 'qstart' ? 'Accept quest' /* every acceptance says Accept quest (27 Nov 2026 audit) */ : esc(next.title)}</button>`;
  const count = S().inbox?.length || 0;
  const local = (town.id !== 'willowbrook' || S().q.goblin_menace?.s === 'done') && Q.closestRestoration();
- /* decisions waiting show on Home itself, one card each (owner, 29 Nov 2026: "makes sense for these to be visible"); a card
-    opens its scene, and the scene leads on to the next decision or back here (js/player_feedback.js) */
+ /* decisions waiting: one sign on Home that opens the first (Q.homeDecisionsHtml) */
  const flag = count ? Q.homeDecisionsHtml() :
    S().lastAway && !S().lastAway.gone ? '<button class="btn" data-do="go" data-a="activity">Welcome Back summary</button>' :
    local && local !== project ? `<button class="btn" data-do="openproject" data-a="${local}">${ico('house')}${esc(D.PROJECTS[local].name)}${Q.projectReady(local) ? ' · Ready' : ''}</button>` : '';
@@ -102,11 +101,11 @@ const homeGlance = () => {
   ${flag ? `<div data-home-unit="flag">${flag}</div>` : ''}</div>`;
 };
 U.V.overview = homeGlance;
-/* decisions waiting show on Home itself, one card each (owner, 29 Nov 2026: "makes sense for these to be visible"); a card
-   opens its scene, and the scene leads on to the next decision or back here (js/player_feedback.js) */
-Q.homeDecisionsHtml = () => { const SHOW = 5, dec = (Q.S && Q.S.inbox) || [], n = dec.length; if (!n) return '';
-  const card = e => `<button class="hd-card" data-do="openevent" data-a="${Q.esc(e.id)}" style="--c:${Q.esc(e.col || 'var(--brass)')}">${Q.ico(e.ic || 'scroll')}<span><b>${Q.esc(e.title)}</b><small>${Q.esc(String(e.text || '').split(/(?<=[.!?])\s/)[0])}</small></span></button>`;
-  return `<section class="panel home-decisions"><h3>${n} ${n === 1 ? 'decision' : 'decisions'} waiting</h3><div class="hd-list">${dec.slice(0, SHOW).map(card).join('')}</div>${n > SHOW ? `<button class="btn sm" data-do="go" data-a="activity">${n - SHOW} more on Activity</button>` : ''}</section>`; };
+/* decisions waiting show on Home as one sign (check-in plan, 7 Dec 2026, replacing the 29 Nov card per decision): how many
+   wait and the first one's name; it opens that decision, and its scene leads on to the next or back here
+   (js/player_feedback.js) */
+Q.homeDecisionsHtml = () => { const dec = (Q.S && Q.S.inbox) || [], n = dec.length; if (!n) return ''; const e = dec[0];
+  return `<section class="panel home-decisions"><button class="hd-card hd-sign" data-do="openevent" data-a="${Q.esc(e.id)}" style="--c:${Q.esc(e.col || 'var(--brass)')}">${Q.ico(e.ic || 'scroll')}<span><b>${n} ${n === 1 ? 'decision' : 'decisions'} waiting</b><small>${Q.esc(e.title)}${n > 1 ? ' first' : ''}</small></span></button></section>`; };
 Q.on && Q.on('inbox', () => { const box = document.querySelector('#view .home-glance [data-home-unit="flag"]'); if (box && box.querySelector('.home-decisions')) { const h = Q.homeDecisionsHtml(); if (h) box.innerHTML = h; } });
 
 U.B.homerate = e => U.set(e, homeRate());

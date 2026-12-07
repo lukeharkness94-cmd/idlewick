@@ -3,73 +3,73 @@
    loaded first so its layer outranks every other sheet, and it holds the colour jobs, the button tiers and the
    Workbench layout. AGENTS.md section 2 (Open journal) and section 3 (Shell, Workbench) are the rules; edit values
    here, not in per-page skins.
-     frame      #6e4c2d  top bar, rail, sub-tab strip: where you are and where you can go
-     desk       #e4d3aa  page panels
-     cream      #f7efd9  things you choose (rows, cards, quest entries) and things you read
-     brass      #e8b44e  where you are, what is selected
+     frame      #646b74  (slate grey, 7 Dec 2026) top bar, rail, sub-tab strip: where you are and where you can go
+     desk       #e3e4e2  page panels
+     cream      #f6f6f3  things you choose (rows, cards, quest entries) and things you read
+     brass      #a9c8e2  where you are, what is selected
      green      #79ad66  the one main action in a panel, and "working"
      red        #c25443  danger and health
-     leather    #8f4f1f  the page-title ribbon, one colour on every page
+     leather    #3e5a73  the page-title ribbon, one colour on every page
      outline    no fill  every secondary button
    Button tiers: primary (green, the only full ink ring and drop), choice (cream), secondary (outline), navigation
    (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
 @layer journal{
-:root{--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e4d3aa!important;--panel2:#d9c698!important;--line:#bfa877!important;--line2:#a88c5c!important;--ground:#cdb98a!important;--ink:#2e2216!important;--mute:#6a5440!important;--brass:#8a5a12!important;--brass-hi:#a36a14!important;--brass-lo:#c9a468!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#2a1a0e!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--px-well:#f7efd9!important;--parch:#f7efd9!important;--parch-sink:inset 0 0 0 2px #cdb98a!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f8eed6!important;--stone:rgba(42,26,14,.05)!important;--stone-ink:#2a1a0e!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(90,58,30,.13)!important;--pip-off:#bfa877!important;--slot:#cdb98a!important;--slot-lo:#9a7f52!important;--slot-hi:#e6d6ae!important;}
-:root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e4d3aa!important;border:0!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;border-radius:12px!important;}
-:root aside.sidebar,:root #hud{background-color:#6e4c2d!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--ink:#f8eed6!important;--mute:#f0e0bf!important;color:#f8eed6!important;--brass:#f2c35c!important}
+:root{--nav-on:#a9c8e2!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e3e4e2!important;--panel2:#d5d7d6!important;--line:#b4b8ba!important;--line2:#9aa0a4!important;--ground:#c6c9ca!important;--ink:#23272c!important;--mute:#575d64!important;--brass:#2f5f8a!important;--brass-hi:#3b6f9c!important;--brass-lo:#8fb0cc!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#22262b!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--px-well:#f6f6f3!important;--parch:#f6f6f3!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f4f5f6!important;--stone:rgba(34,38,43,.05)!important;--stone-ink:#22262b!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(60,70,80,.13)!important;--pip-off:#b4b8ba!important;--slot:#c6c9ca!important;--slot-lo:#8c9296!important;--slot-hi:#e5e6e4!important;}
+:root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e3e4e2!important;border:0!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;border-radius:12px!important;}
+:root aside.sidebar,:root #hud{background-color:#646b74!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important;color:#f4f5f6!important;--brass:#b7d0e7!important}
 :root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
-:root .dk,:root .cg-tile,:root .hub.combat-entry,:root .tnav,:root .stab,:root .tab,:root .now-go,:root .now-plan,:root .now-stop,:root .iconb{background:transparent!important;box-shadow:none!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#5a4630!important;--ctl-ink:#2a1a0e!important;border-radius:8px!important;}
-:root .dk:hover,:root .cg-tile:hover,:root .hub.combat-entry:hover,:root .tnav:hover,:root .stab:hover,:root .tab:hover,:root .now-go:hover,:root .now-plan:hover,:root .now-stop:hover,:root .iconb:hover{background:rgba(42,26,14,.08)!important}
-:root .dk.on,:root .cg-tile.on,:root .hub.combat-entry.on,:root .tnav.on,:root .stab.on,:root .tab.on,:root .now-go.on,:root .now-plan.on,:root .now-stop.on,:root .iconb.on,:root .stab[aria-selected=true],:root .tab[aria-selected=true]{background:#e8b44e!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#2a1a0e!important;--ctl-ink:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important;}
+:root .dk,:root .cg-tile,:root .hub.combat-entry,:root .tnav,:root .stab,:root .tab,:root .now-go,:root .now-plan,:root .now-stop,:root .iconb{background:transparent!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;--ctl-ink:#22262b!important;border-radius:8px!important;}
+:root .dk:hover,:root .cg-tile:hover,:root .hub.combat-entry:hover,:root .tnav:hover,:root .stab:hover,:root .tab:hover,:root .now-go:hover,:root .now-plan:hover,:root .now-stop:hover,:root .iconb:hover{background:rgba(34,38,43,.08)!important}
+:root .dk.on,:root .cg-tile.on,:root .hub.combat-entry.on,:root .tnav.on,:root .stab.on,:root .tab.on,:root .now-go.on,:root .now-plan.on,:root .now-stop.on,:root .iconb.on,:root .stab[aria-selected=true],:root .tab[aria-selected=true]{background:#a9c8e2!important;color:#22262b!important;--ink:#22262b!important;--mute:#22262b!important;--ctl-ink:#22262b!important;box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b!important;}
 :root .dk,:root .cg-tile,:root .hub.combat-entry,:root .tnav,:root .stab,:root .tab,:root .now-go,:root .now-plan,:root .now-stop,:root .iconb *{color:inherit!important}
-:root .dk .bar,:root .cg-tile .bar,:root .combat-entry .bar{background:rgba(42,26,14,.28)!important;box-shadow:none!important;height:4px!important;border-radius:2px!important}
+:root .dk .bar,:root .cg-tile .bar,:root .combat-entry .bar{background:rgba(34,38,43,.28)!important;box-shadow:none!important;height:4px!important;border-radius:2px!important}
 :root .topnav{}
-:root .illustrated-card,:root .qrow,:root .spell,:root .mu-t,:root .cw-creature-choice,:root .cw-area-choice,:root .food-tile,:root .ab-tile,:root .ss-weapon,:root .ss-cl,:root .cw-mon-art{background:#f7efd9!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#5a4630!important;--ctl-ink:#2a1a0e!important;--ctl-mute:#5a4630!important;box-shadow:0 0 0 2px #2a1a0e,0 2px 0 2px #2a1a0e!important;border-radius:8px!important;}
-:root .illustrated-card:hover,:root .qrow:hover,:root .spell:hover,:root .mu-t:hover,:root .cw-creature-choice:hover,:root .cw-area-choice:hover,:root .food-tile:hover,:root .ab-tile:hover,:root .ss-weapon:hover,:root .ss-cl:hover,:root .cw-mon-art:hover{background:#fdf7e6!important}
-:root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked,:root .ab-tile.empty{background:rgba(90,58,30,.10)!important;box-shadow:inset 0 0 0 2px rgba(90,58,30,.16)!important;color:#6f5b42!important;--ink:#6f5b42!important;--mute:#6f5b42!important;--ctl-ink:#6f5b42!important;--ctl-mute:#6f5b42!important;}
-:root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked *{color:#6f5b42!important}
+:root .illustrated-card,:root .qrow,:root .spell,:root .mu-t,:root .cw-creature-choice,:root .cw-area-choice,:root .food-tile,:root .ab-tile,:root .ss-weapon,:root .ss-cl,:root .cw-mon-art{background:#f6f6f3!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;--ctl-ink:#22262b!important;--ctl-mute:#4b5157!important;box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b!important;border-radius:8px!important;}
+:root .illustrated-card:hover,:root .qrow:hover,:root .spell:hover,:root .mu-t:hover,:root .cw-creature-choice:hover,:root .cw-area-choice:hover,:root .food-tile:hover,:root .ab-tile:hover,:root .ss-weapon:hover,:root .ss-cl:hover,:root .cw-mon-art:hover{background:#fbfbf9!important}
+:root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked,:root .ab-tile.empty{background:rgba(60,70,80,.10)!important;box-shadow:inset 0 0 0 2px rgba(60,70,80,.16)!important;color:#5d636a!important;--ink:#5d636a!important;--mute:#5d636a!important;--ctl-ink:#5d636a!important;--ctl-mute:#5d636a!important;}
+:root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked *{color:#5d636a!important}
 :root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked :is(img,canvas,.ic){filter:brightness(0) opacity(.3)!important}
-:root .illustrated-card.selected,:root .qrow.selected,:root .spell.selected,:root .mu-t.selected,:root .cw-creature-choice.selected,:root .cw-area-choice.selected,:root .food-tile.selected,:root .ab-tile.selected,:root .ss-weapon.selected,:root .ss-cl.selected,:root .cw-mon-art.selected,:root .illustrated-card.on,:root .qrow.on,:root .spell.on,:root .mu-t.on,:root .cw-creature-choice.on,:root .cw-area-choice.on,:root .food-tile.on,:root .ab-tile.on,:root .ss-weapon.on,:root .ss-cl.on,:root .cw-mon-art.on,:root .illustrated-card.active,:root .qrow.active,:root .spell.active,:root .mu-t.active,:root .cw-creature-choice.active,:root .cw-area-choice.active,:root .food-tile.active,:root .ab-tile.active,:root .ss-weapon.active,:root .ss-cl.active,:root .cw-mon-art.active{background:#fdf7e6!important;box-shadow:0 0 0 2px #2a1a0e,0 0 0 5px #e8b44e,0 0 0 7px #2a1a0e,0 3px 0 7px #2a1a0e!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;--mute:#5a4630!important;--ctl-mute:#5a4630!important}
-:root .btn,:root .linkish,:root .chip,:root .pinbtn,:root .tog,:root .filter-toggle,:root .route-chip,:root .rl-i,:root .choice-button{background:rgba(42,26,14,.05)!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;--mute:#2a1a0e!important;box-shadow:inset 0 0 0 1.5px rgba(42,26,14,.5)!important;border-radius:8px!important;}
+:root .illustrated-card.selected,:root .qrow.selected,:root .spell.selected,:root .mu-t.selected,:root .cw-creature-choice.selected,:root .cw-area-choice.selected,:root .food-tile.selected,:root .ab-tile.selected,:root .ss-weapon.selected,:root .ss-cl.selected,:root .cw-mon-art.selected,:root .illustrated-card.on,:root .qrow.on,:root .spell.on,:root .mu-t.on,:root .cw-creature-choice.on,:root .cw-area-choice.on,:root .food-tile.on,:root .ab-tile.on,:root .ss-weapon.on,:root .ss-cl.on,:root .cw-mon-art.on,:root .illustrated-card.active,:root .qrow.active,:root .spell.active,:root .mu-t.active,:root .cw-creature-choice.active,:root .cw-area-choice.active,:root .food-tile.active,:root .ab-tile.active,:root .ss-weapon.active,:root .ss-cl.active,:root .cw-mon-art.active{background:#fbfbf9!important;box-shadow:0 0 0 2px #22262b,0 0 0 5px #a9c8e2,0 0 0 7px #22262b,0 3px 0 7px #22262b!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;--mute:#4b5157!important;--ctl-mute:#4b5157!important}
+:root .btn,:root .linkish,:root .chip,:root .pinbtn,:root .tog,:root .filter-toggle,:root .route-chip,:root .rl-i,:root .choice-button{background:rgba(34,38,43,.05)!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;--mute:#22262b!important;box-shadow:inset 0 0 0 1.5px rgba(34,38,43,.5)!important;border-radius:8px!important;}
 :root span.rl-i{box-shadow:none!important;background:var(--info-fill)!important}
-:root .btn:hover,:root .linkish:hover,:root .chip:hover{background:rgba(42,26,14,.11)!important}
-:root .btn.on,:root .chip.on,:root .choice-button.on{background:#e8b44e!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important}
-:root .btn.primary{background:#79ad66!important;color:#13220e!important;--ink:#13220e!important;--ctl-ink:#13220e!important;box-shadow:0 0 0 2px #2a1a0e,0 4px 0 2px #2a1a0e!important;}
+:root .btn:hover,:root .linkish:hover,:root .chip:hover{background:rgba(34,38,43,.11)!important}
+:root .btn.on,:root .chip.on,:root .choice-button.on{background:#a9c8e2!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b!important}
+:root .btn.primary{background:#79ad66!important;color:#13220e!important;--ink:#13220e!important;--ctl-ink:#13220e!important;box-shadow:0 0 0 2px #22262b,0 4px 0 2px #22262b!important;}
 :root .btn.primary:hover{background:#86ba72!important}
 :root .btn:disabled,:root .btn[disabled],:root .btn[aria-disabled=true]{opacity:.45!important;box-shadow:none!important}
-:root .slot,:root .eq,:root .need-tile,:root .ingredient,:root .qrv-tile{background:#cdb98a!important;border-radius:8px!important;box-shadow:inset 0 0 0 2px #9a7f52!important}
-:root .eq.empty{background:rgba(90,58,30,.12)!important;box-shadow:inset 0 0 0 2px rgba(90,58,30,.2)!important;color:#5a4630!important}
-:root .slot .n,:root .eq .n,:root .need-tile .n{background:#2a1a0e!important;color:#f8eed6!important;border-radius:3px!important}
+:root .slot,:root .eq,:root .need-tile,:root .ingredient,:root .qrv-tile{background:#c6c9ca!important;border-radius:8px!important;box-shadow:inset 0 0 0 2px #8c9296!important}
+:root .eq.empty{background:rgba(60,70,80,.12)!important;box-shadow:inset 0 0 0 2px rgba(60,70,80,.2)!important;color:#4b5157!important}
+:root .slot .n,:root .eq .n,:root .need-tile .n{background:#22262b!important;color:#f4f5f6!important;border-radius:3px!important}
 :root [data-rar=uncommon]{box-shadow:inset 0 0 0 3px #3f9a4c!important}
 :root [data-rar=rare]{box-shadow:inset 0 0 0 3px #3f7fd6!important}
 :root [data-rar=elite]{box-shadow:inset 0 0 0 3px #9a5ad6!important}
-:root [data-rar=legendary]{box-shadow:inset 0 0 0 3px #e8b820!important}
-:root [data-rar=mythical]{box-shadow:inset 0 0 0 3px #fff0b8!important}
-:root .slot.sel,:root .slot.on,:root .slot[aria-pressed=true]{box-shadow:inset 0 0 0 3px #e8b44e,0 0 0 2px #2a1a0e!important}
-:root input,:root select,:root textarea{background:#fdf7e6!important;color:#2a1a0e!important;box-shadow:inset 0 0 0 2px #b59c70!important;border-radius:8px!important}
-:root input::placeholder{color:#8a7558!important}
+:root [data-rar=legendary]{box-shadow:inset 0 0 0 3px #7fb0dc!important}
+:root [data-rar=mythical]{box-shadow:inset 0 0 0 3px #e1edf8!important}
+:root .slot.sel,:root .slot.on,:root .slot[aria-pressed=true]{box-shadow:inset 0 0 0 3px #a9c8e2,0 0 0 2px #22262b!important}
+:root input,:root select,:root textarea{background:#fbfbf9!important;color:#22262b!important;box-shadow:inset 0 0 0 2px #a9adb0!important;border-radius:8px!important}
+:root input::placeholder{color:#7e848a!important}
 :root .phead h2,:root .panel>h2,:root .panel h1,:root .panel>div>h2,:root .step-h{background:none!important;box-shadow:none!important;color:var(--ink)!important;padding:0!important;border-radius:0!important;transform:none!important;position:static!important;margin:0 0 4px!important;font-size:var(--fs-h2)!important}
-:root .arena{background-color:#141a26!important;--ink:#f8eed6!important;--mute:#e6d8b8!important;--panel:#6e4c2d!important;--panel2:#7a5634!important;--page:#16202f!important;--ground:#3b2817!important;--px-rim:#2a1a0e!important;--brass:#f2c35c!important;--line:#94704a!important}
-:root .arena .side .nm,:root .arena .side .nm *{color:#f8eed6!important}
+:root .arena{background-color:#141a26!important;--ink:#f4f5f6!important;--mute:#e2e4e6!important;--panel:#646b74!important;--panel2:#737a83!important;--page:#16202f!important;--ground:#3a3f46!important;--px-rim:#22262b!important;--brass:#b7d0e7!important;--line:#868c91!important}
+:root .arena .side .nm,:root .arena .side .nm *{color:#f4f5f6!important}
 :root .panel h3{font-family:var(--f-body)!important;font-size:var(--fs-tag)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important}
-:root #view :is(h1,h2).page-ribbon{display:inline-block!important;width:auto!important;align-self:start!important;justify-self:start!important;background:#8f4f1f!important;font-family:var(--f-px)!important;font-weight:400!important;color:#fbf1d6!important;padding:5px 16px 4px!important;border-radius:6px!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important;font-size:var(--fs-h3)!important;margin:0!important}
-:root #tip{background:#efe2c2!important;color:#2e2216!important;--ink:#2e2216!important;--mute:#6a5440!important;box-shadow:0 0 0 2px #2a1a0e,0 6px 0 2px rgba(18,10,4,.45)!important;border-radius:8px!important;border:0!important}
-:root #tip *{border-color:#c9b48a!important}
-:root .portrait{background:#cdb98a!important}
+:root #view :is(h1,h2).page-ribbon{display:inline-block!important;width:auto!important;align-self:start!important;justify-self:start!important;background:#3e5a73!important;font-family:var(--f-px)!important;font-weight:400!important;color:#f8f8f5!important;padding:5px 16px 4px!important;border-radius:6px!important;box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b!important;font-size:var(--fs-h3)!important;margin:0!important}
+:root #tip{background:#eef0f1!important;color:#23272c!important;--ink:#23272c!important;--mute:#575d64!important;box-shadow:0 0 0 2px #22262b,0 6px 0 2px rgba(10,12,16,.45)!important;border-radius:8px!important;border:0!important}
+:root #tip *{border-color:#c3c6c7!important}
+:root .portrait{background:#c6c9ca!important}
 
 /* ---- oak frame: the top bar, the skill rail and the sub-tab strip carry cream lettering ---- */
-:root aside.sidebar,:root #hud,:root #pagebar{--brass-hi:#f6d47a!important;--warn:#f6d47a!important;--good:#9ee08a!important;--bad:#ffb2a2!important;--line:#94704a!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb,.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):not(.working){color:#f3e6c9!important;--ink:#f3e6c9!important;--mute:#e0cfa8!important;--ctl-ink:#f3e6c9!important;--ctl-mute:#e0cfa8!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb):not(.on):hover{background:rgba(255,235,190,.10)!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary){background:rgba(255,235,190,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,235,190,.42)!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):hover{background:rgba(255,235,190,.16)!important}
-:root aside.sidebar .dk-h{color:#f0e0bf!important}
+:root aside.sidebar,:root #hud,:root #pagebar{--brass-hi:#c9ddef!important;--warn:#c9ddef!important;--good:#9ee08a!important;--bad:#ffb2a2!important;--line:#868c91!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb,.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):not(.working){color:#eceef0!important;--ink:#eceef0!important;--mute:#dcdedd!important;--ctl-ink:#eceef0!important;--ctl-mute:#dcdedd!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb):not(.on):hover{background:rgba(240,244,248,.10)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary){background:rgba(240,244,248,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(240,244,248,.42)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):hover{background:rgba(240,244,248,.16)!important}
+:root aside.sidebar .dk-h{color:#e4e7ea!important}
 :root aside.sidebar .bar,:root #hud .bar{background:rgba(0,0,0,.35)!important}
-:root .panel .bar{background:rgba(42,26,14,.28)!important;box-shadow:none!important}
+:root .panel .bar{background:rgba(34,38,43,.28)!important;box-shadow:none!important}
 :root .dk.working{box-shadow:inset 4px 0 0 #79ad66!important}
-:root .dk.on.working{box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important}
-:root .yield-tray,:root .depth{background:rgba(90,58,30,.12)!important}
-:root .tag,:root .dp-chip{background:rgba(90,58,30,.13)!important;color:#4a3826!important}
+:root .dk.on.working{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b!important}
+:root .yield-tray,:root .depth{background:rgba(60,70,80,.12)!important}
+:root .tag,:root .dp-chip{background:rgba(60,70,80,.13)!important;color:#3a3f46!important}
 :root .arena :is(.tag,.dp-chip){color:inherit!important}
 
 @media (min-width:861px){
@@ -81,7 +81,7 @@
 :root #hud .h-hero{transform:scale(.86)!important;transform-origin:left center!important}
 :root .topnav{background:transparent!important;box-shadow:none!important}
 :root .topnav .tnav{height:46px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
-:root .topnav .tnav.on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important}
+:root .topnav .tnav.on{background:#d6e4f0!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
 :root.lw-1800 .topnav .tnav{padding-inline:var(--sp-2)!important}
 :root.lw-1300 .topnav .tnav{padding-inline:var(--sp-1)!important}
 :root #combatnav{display:flex!important;flex-direction:column!important;gap:2px!important}
@@ -95,9 +95,9 @@
 :root #skilldock .dk{padding:0 10px!important}
 :root #skilldock .dk-group{margin:0!important;padding:6px 0 0 8px!important;font-size:var(--fs-tag)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important;opacity:.9!important}
 /* ---- sub-tab strip: page tabs sit on their own oak strip ---- */
-:root #pagebar:has(.stab,.tab,button){background-color:#6e4c2d!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:5px 8px!important;--ink:#f8eed6!important;--mute:#f0e0bf!important}
+:root #pagebar:has(.stab,.tab,button){background-color:#646b74!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:5px 8px!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important}
 :root #pagebar :is(.stab,.tab){height:38px!important;background:transparent!important;box-shadow:none!important}
-:root #pagebar :is(.stab,.tab).on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
+:root #pagebar :is(.stab,.tab).on{background:#d6e4f0!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
 /* ---- workbench: choose | check | do ---- */
 :root .activity-workspace{grid-template-columns:410px minmax(0,1fr)!important;gap:12px!important}
 :root .workspace-options{grid-column:1!important;grid-row:1!important}
@@ -141,10 +141,10 @@
 :root.lw-1600 .activity-scene canvas.work-layer{left:-150px!important;top:-60px!important}
 /* ---- in-page tab rows (a combat style's Book / Practice / ladder, Athleticism's three courses) are the sub-tab strip
    too: oak, cream lettering, the current one underlined in brass (they sat over the backdrop in dark ink) ---- */
-:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs){background-color:#6e4c2d!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:5px 8px!important;gap:var(--sp-1)!important;align-self:start!important;justify-self:start!important;width:auto!important;margin:0!important}
-:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn{height:38px!important;background:transparent!important;box-shadow:none!important;color:#f3e6c9!important;--ink:#f3e6c9!important;--ctl-ink:#f3e6c9!important;--mute:#e0cfa8!important;padding-inline:var(--sp-4)!important}
-:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:not(.on):hover{background:rgba(255,235,190,.10)!important}
-:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn.on{box-shadow:inset 0 -4px 0 var(--nav-on)!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs){background-color:#646b74!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:5px 8px!important;gap:var(--sp-1)!important;align-self:start!important;justify-self:start!important;width:auto!important;margin:0!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn{height:38px!important;background:transparent!important;box-shadow:none!important;color:#eceef0!important;--ink:#eceef0!important;--ctl-ink:#eceef0!important;--mute:#dcdedd!important;padding-inline:var(--sp-4)!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:not(.on):hover{background:rgba(240,244,248,.10)!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn.on{box-shadow:inset 0 -4px 0 var(--nav-on)!important;color:#c9ddef!important;--ink:#c9ddef!important;--ctl-ink:#c9ddef!important}
 :root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:disabled{opacity:.6!important}
 /* ---- Melee, Ranged and Magic read like every activity page: the list of choices (techniques, shots, spells) on the left
    as rows, the chosen one and its options to its right; the detail panel stops after its contents ---- */
@@ -163,14 +163,14 @@
 :root #view .arts-grid>.art-card.locked>:first-child,:root #view .arts-grid>.art-card.locked>b,:root #view .magic-spell-choices .spells>.spell.locked>:first-child,:root #view .magic-spell-choices .spells>.spell.locked>b{display:none!important}
 :root #view .arts-grid>.art-card.locked>small,:root #view .magic-spell-choices .spells>.spell.locked>small{grid-column:1/-1!important;grid-row:1!important;align-self:center!important}
 /* the next perk under a skill's level is a secondary button: outline only, one line */
-:root #view .sh-next-btn{display:inline-flex!important;align-items:baseline!important;gap:var(--sp-2)!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(42,26,14,.5)!important;border-radius:8px!important;padding:var(--sp-1) var(--sp-3)!important;flex-wrap:wrap!important;max-width:100%!important}
-:root #view .sh-next-btn:hover{background:rgba(42,26,14,.08)!important}
+:root #view .sh-next-btn{display:inline-flex!important;align-items:baseline!important;gap:var(--sp-2)!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(34,38,43,.5)!important;border-radius:8px!important;padding:var(--sp-1) var(--sp-3)!important;flex-wrap:wrap!important;max-width:100%!important}
+:root #view .sh-next-btn:hover{background:rgba(34,38,43,.08)!important}
 /* the ranch's board under its picture is part of the page: the desk, dark ink (it was an oak board inside the page) */
-:root #view .ranch-board{background:#e4d3aa!important;background-image:none!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#5a4630!important;border:0!important;box-shadow:inset 0 0 0 2px #cdb98a!important}
+:root #view .ranch-board{background:#e3e4e2!important;background-image:none!important;color:#22262b!important;--ink:#22262b!important;--mute:#4b5157!important;border:0!important;box-shadow:inset 0 0 0 2px #c6c9ca!important}
 :root #view .ranch-board::before{display:none!important}
-:root #view .ranch-board .ranch-empty{color:#2a1a0e!important}
+:root #view .ranch-board .ranch-empty{color:#22262b!important}
 /* a choice made before the list (Hunting's tiers) is a strip on the desk along the top, like a recipe category strip */
-:root #view>.hunt-tiers{background-color:#e4d3aa!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:var(--sp-2) var(--sp-4)!important;gap:var(--sp-2)!important;margin:0!important}
+:root #view>.hunt-tiers{background-color:#e3e4e2!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:var(--sp-2) var(--sp-4)!important;gap:var(--sp-2)!important;margin:0!important}
 /* ---- combat: the three abilities sit in one row so none is cut off ---- */
 :root .combat-abils .ab-slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* ---- feel: choices lift on hover (translate only), a sweep crosses the main button when its action starts ---- */
@@ -182,9 +182,9 @@
 /* ---- tooltips: the name first, the rest a moment later (Shift shows it all at once) ---- */
 :root #tip.brief>*:not(:first-child){display:none!important}
 /* ---- things that sit over a picture or the backdrop ---- */
-:root .home-scene>.btn{background:#f7efd9!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 2px 0 2px #2a1a0e!important}
-:root .combat-targets .step-h{color:#f8eed6!important}
-:root .cwj-tabs .btn:not(.on){color:#f3e6c9!important;--ink:#f3e6c9!important;--ctl-ink:#f3e6c9!important;background:rgba(255,235,190,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,235,190,.42)!important}
+:root .home-scene>.btn{background:#f6f6f3!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b!important}
+:root .combat-targets .step-h{color:#f4f5f6!important}
+:root .cwj-tabs .btn:not(.on){color:#eceef0!important;--ink:#eceef0!important;--ctl-ink:#eceef0!important;background:rgba(240,244,248,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(240,244,248,.42)!important}
 :root #combatnav .cg-tile small{color:inherit!important}
 /* ---- short laptop windows: the rail's extra rows tighten instead of running off the window ---- */
 :root.short #combatnav .cg-tile{height:26px!important;grid-template-rows:auto!important}
@@ -228,9 +228,9 @@
 
 /* ---- the big moment: the thing's own drawing at 2x; Later is a cream choice button, readable on the dark screen ---- */
 :root .unlock-moment .um-art{width:128px!important;height:128px!important}
-:root .unlock-moment .um-later{background:#f7efd9!important;color:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 2px 0 2px #2a1a0e!important}
+:root .unlock-moment .um-later{background:#f6f6f3!important;color:#22262b!important;box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b!important}
 /* ---- a waiting world event: a brass medallion over its town's square (js/world_ui.js marks) ---- */
-:root .world-mark{position:absolute!important;z-index:3!important;width:48px!important;height:48px!important;translate:-50% -50%!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#f7efd9!important;box-shadow:0 0 0 2px #2a1a0e,0 0 0 5px var(--c,#e8b44e),0 0 0 7px #2a1a0e,0 0 18px 8px color-mix(in srgb,var(--c,#e8b44e) 55%,transparent)!important;padding:0!important;cursor:var(--cur-hand,pointer)!important}
+:root .world-mark{position:absolute!important;z-index:3!important;width:48px!important;height:48px!important;translate:-50% -50%!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#f6f6f3!important;box-shadow:0 0 0 2px #22262b,0 0 0 5px var(--c,#a9c8e2),0 0 0 7px #22262b,0 0 18px 8px color-mix(in srgb,var(--c,#a9c8e2) 55%,transparent)!important;padding:0!important;cursor:var(--cur-hand,pointer)!important}
 :root .world-mark .ic,:root .world-mark img,:root .world-mark svg{width:32px!important;height:32px!important}
 :root:not(.calm) .world-mark{animation:worldmark 2.4s ease-in-out infinite}
 @keyframes worldmark{50%{translate:-50% calc(-50% - 4px)}}
@@ -263,9 +263,9 @@
 :root .shop-ready-buy{display:inline-flex;align-items:center;gap:6px}
 :root #skilldock.dock-nohead .dk-h{display:none!important}
 /* Where to fight sits on the oak stage: its supply hint reads in cream at the meta size, not red on wood (check-in plan, 7 Dec 2026), and a disabled Explore or Track keeps its label legible */
-:root .cw-window .fight-supply{color:#f3e6c9!important;font-size:var(--fs-body)!important}
+:root .cw-window .fight-supply{color:#eceef0!important;font-size:var(--fs-body)!important}
 :root .cw-window .btn:disabled{opacity:.72!important}
-:root .cw-window .cw-selection .btn:not(.primary):not(:disabled){background:rgba(255,235,190,.18)!important;box-shadow:inset 0 0 0 2px rgba(255,235,190,.6)!important}
+:root .cw-window .cw-selection .btn:not(.primary):not(:disabled){background:rgba(240,244,248,.18)!important;box-shadow:inset 0 0 0 2px rgba(240,244,248,.6)!important}
 :root .shop-ready-more{align-self:center;font-size:var(--fs-meta);color:var(--mute);padding:0 6px;cursor:help}
 :root .shop-skill-pick{display:flex;margin:0 0 10px}
 /* bars: a rounded trough, the fill follows it */
@@ -274,6 +274,8 @@
 :root .towninfo img.pxscene{clip-path:inset(200px 0 220px 0 round 8px)!important}
 /* parchment and oak insets that were square */
 :root .quest-journal-layout>.qlist,:root .guild-gate{border-radius:8px!important}
+/* no texture (owner, 7 Dec 2026: "use a grey instead of a brown and remove the texture"): every surface is a flat fill */
+:root:root{--paper-grain:none!important;--paper-mottle:none!important;--parch-grain:none!important}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}
