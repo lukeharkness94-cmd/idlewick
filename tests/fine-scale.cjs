@@ -258,7 +258,7 @@ const { chromium } = require('playwright');
       out.css = [13, 16, 20, 32, 40, 48, 64].map(w => { box.innerHTML = `<i class="pxi pxi-coin" style="display:block;width:${w}px;height:${w}px"></i>`; const cs = getComputedStyle(box.firstChild), img = cs.backgroundImage.split('url(').length - 1; return [w, img, (cs.backgroundSize.match(/ auto/g) || []).length]; });
       box.remove(); return out; });
     assert.deepEqual(ico.low, [], 'every icon, emblem, trophy and empty-page picture is fine at the scale it is shown');
-    assert.deepEqual(ico.n, { icon: 103, emblem: 22, trophy: ico.n.trophy, empty: 12 }, 'counts ' + JSON.stringify(ico.n)); assert.ok(ico.n.trophy >= 8, 'eight or more boss trophies');
+    assert.deepEqual(ico.n, { icon: 105, /* frost and storm magic added 7 Dec 2026 */ emblem: 22, trophy: ico.n.trophy, empty: 12 }, 'counts ' + JSON.stringify(ico.n)); assert.ok(ico.n.trophy >= 8, 'eight or more boss trophies');
     assert.deepEqual(ico.hand, [29, 58], 'the pointing hand is drawn at 29 and 58 px, not a 16 px drawing stretched');
     assert.ok(ico.css.every(([, n, l]) => n === 4 && l === 4), 'a .pxi box carries the 16, 32, 48 and 64 px drawings, one layer each ' + JSON.stringify(ico.css));
     /* the layer drawn at each size, read from the pixels: render the box and compare with each drawing at 1x */
