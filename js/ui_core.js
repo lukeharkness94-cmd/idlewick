@@ -336,13 +336,14 @@ UI.V.recipes = sk => {
 /* ---------- Magic page ---------- */
 UI.V.magic = () => {
   /* opens on the Spellbook (20 Nov): Alchemy only works from Magic 16 */
-  const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
-  const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):DQ.itemIco(D.ITEMS.rune);
+  const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)||UI.tab.magic==='Bounties'&&UI.styleBountyOpen&&UI.styleBountyOpen('magic')?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
+  const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):t==='Bounties'?ico('quest'):DQ.itemIco(D.ITEMS.rune);
   const header = `<header class="panel magic-heading">
     <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
-    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
+    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[]),...(UI.styleBountyOpen&&UI.styleBountyOpen('magic')?['Bounties']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
     <div class="magic-shortcuts"><button type="button" class="btn sm" data-do="perktrack" data-a="magic">${ico('star')}Perks</button><button type="button" class="btn sm route-icon" data-do="skillupgrades" data-a="magic" aria-label="Magic upgrades" data-tip="text:Magic upgrades">${ico('shop')}</button></div></header>`;
   if(tab==='Runes')return `<div class="magic-workshop magic-task magic-runes">${header}<div class="magic-body">${UI.V.recipes('magic').replace(/<section data-reference="true"[\s\S]*$/,'')}</div></div>`;
+  if(tab==='Bounties')return `<div class="magic-workshop magic-task magic-bounty">${header}<div class="magic-body">${UI.styleBountyPanel('magic')}</div></div>`;
   if(tab==='Examination')return `<div class="magic-workshop magic-task magic-exam">${header}<div class="magic-body">${DQ.trialPanel('magic')}</div></div>`;
   let body;
   if(tab==='Alchemy'){

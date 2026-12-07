@@ -294,6 +294,43 @@
 #tip .tip-rar[data-rar=uncommon]{color:#2e7d32}#tip .tip-rar[data-rar=rare]{color:#1f5fa8}#tip .tip-rar[data-rar=elite]{color:#7a3ccf}#tip .tip-rar[data-rar=legendary]{color:#7a5200}#tip .tip-rar[data-rar=mythical]{color:#6e4a00}
 /* Activity: the XP chart sits under the log (check-in plan item 7) */
 :root #loglist+#chart{margin-top:16px;padding-top:12px;border-top:1px solid #c9ccd0}
+/* the Wanted board (js/wanted.js): a warrant pinned under the fight areas, parchment with a pin */
+:root .wanted-strip{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:14px;align-items:center;margin:12px 0 4px;padding:10px 14px 10px 16px;background:#eadcb8;color:#2a2116;border-radius:8px;box-shadow:0 3px 0 #22262b;rotate:-.3deg}
+:root .wanted-strip *{color:#2a2116}
+:root .wanted-strip.ready{background:#dcebcf}
+:root .wt-pin{position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#b5453a;box-shadow:0 0 0 2px #22262b}
+:root .wt-giver{display:flex;align-items:center;gap:8px}
+:root .wt-who{display:grid;line-height:1.1}
+:root .wt-title{font-family:var(--f-px);font-weight:400;font-size:var(--fs-h2);letter-spacing:.08em;text-transform:uppercase}
+:root .wanted-strip :is(.wt-who,.wt-count,.wt-pay) small{font-size:var(--fs-meta)!important;color:#4d4232!important;opacity:1!important}
+:root .wt-line{margin:0;font-size:var(--fs-body);font-style:italic;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:root .wt-mid:has(.wt-tally) .wt-line{-webkit-line-clamp:1}
+:root .wt-count{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center}
+:root .wt-count b{font-size:var(--fs-h3);font-weight:600;white-space:nowrap}
+:root .wt-mid{display:grid;gap:4px}:root .wt-num{display:grid;line-height:1.15}
+:root .wt-mon{grid-row:span 1;display:grid;place-items:center}
+:root .wt-pay{display:grid;justify-items:end;gap:2px}
+:root .wt-coins{font-weight:600;font-size:var(--fs-label)}
+:root .wt-acts{display:flex;gap:6px;align-items:center}
+:root #view .wanted-strip .wt-acts .btn:not(.primary):not(.on){background:#f6f6f3!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
+:root #view .wanted-strip .wt-acts .btn:not(.primary):not(.on) *{color:#22262b!important}
+:root .wt-tally{display:flex;flex-wrap:wrap;gap:4px 8px}
+:root .wt-five{position:relative;display:flex;gap:3px;height:16px}
+:root .wt-five i{width:3px;height:16px;border-radius:1px;background:#2a2116;opacity:.18}
+:root .wt-five i.d{opacity:1}
+:root .wt-five i.slash{position:absolute;left:-3px;top:7px;width:22px;height:3px;rotate:-28deg;opacity:0}
+:root .wt-five i.slash.d{opacity:1}
+:root .wt-tally.sm .wt-five{height:12px}:root .wt-tally.sm .wt-five i{height:12px;background:#22262b}:root .wt-tally.sm .wt-five i.slash{top:5px;width:20px;height:2px}
+:root .wt-stamps{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+:root .wt-stamps i{width:12px;height:12px;border-radius:50%;background:#c9ccd0}
+:root .wt-stamps i.on{background:#b5453a}
+:root .cw-mon{position:relative}
+:root .wt-tag{position:absolute;top:-6px;right:-4px;z-index:2;padding:0 6px;border-radius:6px;background:#b5453a;color:#fff!important;font-size:var(--fs-tag);font-weight:600;pointer-events:none}
+:root .wt-foe{align-items:center;gap:8px}
+:root .wt-foe b{font-weight:600}
+/* style bounties: a tab on Melee, Ranged and Magic under the style's seal (js/depth.js) */
+:root .style-bounty .sb-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}:root .style-bounty .sb-head h2{margin:0}:root .style-bounty .sb-head small{font-size:var(--fs-meta)}
+:root .sb-seal{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--seal);color:#fff!important;font-family:var(--f-px);font-size:var(--fs-h2);box-shadow:0 0 0 2px #22262b}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}
@@ -24429,13 +24466,14 @@ UI.V.recipes = sk => {
 /* ---------- Magic page ---------- */
 UI.V.magic = () => {
   /* opens on the Spellbook (20 Nov): Alchemy only works from Magic 16 */
-  const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
-  const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):DQ.itemIco(D.ITEMS.rune);
+  const tab=['Alchemy','Runes','Examination'].includes(UI.tab.magic)&&(UI.tab.magic!=='Examination'||DQ.trialPanel)||UI.tab.magic==='Bounties'&&UI.styleBountyOpen&&UI.styleBountyOpen('magic')?UI.tab.magic:'Spellbook',level=DQ.lvl('magic'),alchemy=DQ.alchSpell();
+  const tabIco=t=>t==='Alchemy'?ico('coin'):t==='Spellbook'?ico('book'):t==='Examination'?ico('trophy'):t==='Bounties'?ico('quest'):DQ.itemIco(D.ITEMS.rune);
   const header = `<header class="panel magic-heading">
     <div class="magic-progress">${DQ.artImage('skill','magic',32)}<div><h2>Magic <span data-b="lvl:magic"></span></h2><span class="bar" aria-label="Magic XP"><i data-b="xpbar:magic"></i></span><small data-b="xpline:magic"></small></div></div>
-    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
+    <nav class="tabs magic-tabs" aria-label="Magic workspaces">${['Spellbook','Runes','Alchemy',...(DQ.trialPanel?['Examination']:[]),...(UI.styleBountyOpen&&UI.styleBountyOpen('magic')?['Bounties']:[])].map(t=>`<button type="button" class="tab ${t===tab?'on':''}" aria-pressed="${t===tab}" data-do="tab" data-a="magic" data-b="${t}">${tabIco(t)} ${t}</button>`).join('')}</nav>
     <div class="magic-shortcuts"><button type="button" class="btn sm" data-do="perktrack" data-a="magic">${ico('star')}Perks</button><button type="button" class="btn sm route-icon" data-do="skillupgrades" data-a="magic" aria-label="Magic upgrades" data-tip="text:Magic upgrades">${ico('shop')}</button></div></header>`;
   if(tab==='Runes')return `<div class="magic-workshop magic-task magic-runes">${header}<div class="magic-body">${UI.V.recipes('magic').replace(/<section data-reference="true"[\s\S]*$/,'')}</div></div>`;
+  if(tab==='Bounties')return `<div class="magic-workshop magic-task magic-bounty">${header}<div class="magic-body">${UI.styleBountyPanel('magic')}</div></div>`;
   if(tab==='Examination')return `<div class="magic-workshop magic-task magic-exam">${header}<div class="magic-body">${DQ.trialPanel('magic')}</div></div>`;
   let body;
   if(tab==='Alchemy'){
@@ -55458,7 +55496,7 @@ const questMon = () => { const id = DQ.questHuntTarget ? DQ.questHuntTarget() : 
 const tone = (lo, hi) => { const c = DQ.combatLvl(); return c >= hi ? 'ok' : c >= lo ? 'warn' : 'bad'; };
 const monTile = (x, qt, area, selected) => { const m = x.monster, k = met(x.id), nm = k ? m.name : '???';
   const entry = `<b>${esc(nm)}</b><small>Lv ${m.cl} · ${x.pct}%</small>`;
-  return `<div class="cw-mon ${qt === x.id ? 'quest' : ''} ${selected ? 'selected' : ''}"><button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(k ? m.name : 'Unknown creature')}, level ${m.cl}, ${x.pct >= 45 ? 'Common' : x.pct >= 20 ? 'Uncommon' : 'Rare'}, ${x.pct}% of encounters. Open its field entry." data-tip="text:${esc(k ? m.name : 'Unknown creature')} · Lv ${m.cl} · ${x.pct}% of encounters">${DQ.monSprite(m, 40, k ? '' : 'sil')}</button><div class="cw-legacy-pick">${entry}<button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" data-b="${esc(area)}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button></div><button type="button" class="cw-creature-choice" data-do="cwchoose" data-a="${esc(area)}" data-b="${x.id}" aria-pressed="${selected}" aria-label="Select ${esc(k ? m.name : 'unknown creature')}, level ${m.cl}, ${x.pct}% of encounters">${entry}</button></div>`; };
+  return `<div class="cw-mon ${qt === x.id ? 'quest' : ''} ${selected ? 'selected' : ''}">${UI.wantedTag ? UI.wantedTag(x.id) : ''}<button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(k ? m.name : 'Unknown creature')}, level ${m.cl}, ${x.pct >= 45 ? 'Common' : x.pct >= 20 ? 'Uncommon' : 'Rare'}, ${x.pct}% of encounters. Open its field entry." data-tip="text:${esc(k ? m.name : 'Unknown creature')} · Lv ${m.cl} · ${x.pct}% of encounters">${DQ.monSprite(m, 40, k ? '' : 'sil')}</button><div class="cw-legacy-pick">${entry}<button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" data-b="${esc(area)}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button></div><button type="button" class="cw-creature-choice" data-do="cwchoose" data-a="${esc(area)}" data-b="${x.id}" aria-pressed="${selected}" aria-label="Select ${esc(k ? m.name : 'unknown creature')}, level ${m.cl}, ${x.pct}% of encounters">${entry}</button></div>`; };
 /* the hunting ground: animals, locked by Hunting level, for Hunting XP and materials (moved here from Hunting → Quarry) */
 const huntTile = x => { const m = x.monster, k = met(x.id), ok = DQ.canHunt ? DQ.canHunt(m) : true, nm = k ? m.name : '???';
   return `<div class="cw-mon ${ok ? '' : 'cw-locked'}"><button type="button" class="cw-mon-art" data-do="guide" data-a="${x.id}" aria-label="${esc(k ? m.name : 'Unknown creature')}, ${ok ? `level ${m.cl}, ${x.pct}% of encounters` : `needs Hunting ${m.hl}`}. Open its field entry." data-tip="text:${esc(k ? m.name : 'Unknown creature')} · ${ok ? `Lv ${m.cl} · ${x.pct}%` : `Hunting ${m.hl}`}">${DQ.monSprite(m, 40, k && ok ? '' : 'sil')}</button><b>${esc(ok ? nm : '???')}</b><small>${ok ? `Lv ${m.cl} · ${x.pct}%` : `Hunting ${m.hl}`}</small>${ok ? `<button type="button" class="btn sm" data-do="hunttrack" data-a="${x.id}" aria-label="Track ${esc(k ? m.name : 'unknown creature')}">${ico('paw')}Track</button>` : `<button type="button" class="btn sm" disabled>${ico('lock')}Lv ${m.hl}</button>`}</div>`; };
@@ -55501,12 +55539,12 @@ const windowHtml = () => {
   const area = areas.find(a => a.id === UI.cwArea) || areas.find(a => a.id === S().hunt.area) || areas[0];
   const selected = area && (area.monsters.find(x => x.id === UI.cwCreature) || area.monsters.find(x => x.id === qt) || area.monsters[0]);
   const cards = areas.map(a => { const odds = DQ.encounterOdds(a), lv = odds.map(x => x.monster.cl), lo = Math.min(...lv), hi = Math.max(...lv), on = a === area;
-    const heading = `<b>${esc(a.name)}</b><small class="${tone(lo, hi)}" data-tip="text:Recommended combat level ${lo}–${hi}" aria-label="Recommended combat level ${lo} to ${hi}">${ico('sword')} ${lo}–${hi}</small>`;
+    const heading = `<b>${esc(a.name)}</b>${UI.wantedStamp ? UI.wantedStamp(a.id) : ''}<small class="${tone(lo, hi)}" data-tip="text:Recommended combat level ${lo}–${hi}" aria-label="Recommended combat level ${lo} to ${hi}">${ico('sword')} ${lo}–${hi}</small>`;
     return `<article class="cw-area ${on ? 'selected' : ''}"><div class="cw-area-h"><div class="cw-legacy-pick">${heading}</div><button type="button" class="btn primary cw-legacy-pick" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button><button type="button" class="cw-area-choice" data-do="cwchoose" data-a="${a.id}" aria-pressed="${on}">${heading}</button></div><div class="cw-mons">${odds.map(x => monTile(x, qt, a.id, on && selected?.id === x.id)).join('')}</div></article>`; }).join('');
   const route = routedFight(), needsSupply = !!(DQ.openingCombatNeed?.() || DQ.fightSupplyNeed());
   const quest = route ? routedFightHtml(route) : qm ? `<button type="button" class="cw-quest" data-do="huntquest" data-a="${qt}" ${needsSupply && !(DQ.isAnimal?.(qt) && DQ.skillUnlocked('hunting')) ? 'disabled' : ''}>${DQ.monSprite(qm, 32)}<span><small>Quest${qm.mini ? ' · challenge' : ''}</small><b>${esc(qm.name)}</b></span></button>` : '';
   const controls = selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '';
-  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${controls}</div>`;
+  return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.wantedStrip ? UI.wantedStrip() : ''}${controls}</div>`;
 };
 /* the creature the stage is showing: the engine rolls the next creature at once, but the stage (and its header) keep the
    last one until its fall has played out (UI.updateEncounter waits for the hold), so the foe card and the rail's Now
@@ -55533,7 +55571,7 @@ const foeHtml = id => {
   if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
   const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];
   const dropRow = drops.length ? `<span class="cw-drops" aria-label="Drops">${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown" data-tip="text:${unknown} drop${unknown > 1 ? 's' : ''} not found yet">?<b>${unknown}</b></span>` : ''}</span>` : '';
-  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
+  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.wantedFoeRow ? UI.wantedFoeRow(m.id) : ''}${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
 };
 /* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
 const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];
@@ -55582,7 +55620,7 @@ const shape = () => {
   if (act) {
     if (where) where.remove();
     /* on desktop the foe card hangs under the creature's health bar on the stage; on phones it stays in the row below */
-    const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = [shown, !!act.track, S().equip.weapon, DQ.spellOn() && S().spell, Object.keys(S().inv || {}).length].join(':');
+    const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = [shown, !!act.track, S().equip.weapon, DQ.spellOn() && S().spell, Object.keys(S().inv || {}).length, UI.wantedSig ? UI.wantedSig() : ''].join(':');
     const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (innerWidth > 860 && x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
     if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
@@ -55831,9 +55869,10 @@ const tabs = {};
 UI.inStylePractice = st => tabs[st] === 'drill';
 const page = st => () => {
   const t = tabs[st] || (tabs[st] = 'book'), hero = UI.skillHero ? UI.skillHero(st) : '';
-  const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button>${Q.trialPanel ? `<button class="btn ${t === 'trial' ? 'on' : ''}" role="tab" aria-selected="${t === 'trial'}" data-do="styletab" data-a="${st}" data-b="trial">${ico('trophy')}${esc(UI.trialTabName(st))}</button>` : ''}<button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button></nav>`;
+  const nav = `<nav class="btnrow style-page-tabs" role="tablist"><button class="btn ${t === 'book' ? 'on' : ''}" role="tab" aria-selected="${t === 'book'}" data-do="styletab" data-a="${st}" data-b="book">${ico('book')}${st === 'melee' ? 'Techniques' : 'Shots'}</button><button class="btn ${t === 'drill' ? 'on' : ''}" role="tab" aria-selected="${t === 'drill'}" data-do="styletab" data-a="${st}" data-b="drill">${UI.activityIcon ? UI.activityIcon(st) : ico('attack')}${st === 'melee' ? 'Training yard' : 'Archery range'}</button>${Q.trialPanel ? `<button class="btn ${t === 'trial' ? 'on' : ''}" role="tab" aria-selected="${t === 'trial'}" data-do="styletab" data-a="${st}" data-b="trial">${ico('trophy')}${esc(UI.trialTabName(st))}</button>` : ''}<button class="btn" data-do="go" data-a="combat">${ico('attack')}Fight</button>${UI.styleBountyTab ? UI.styleBountyTab(st, t === 'bounty') : ''}</nav>`;
   if (t === 'book') return `${hero}${nav}${Q.artsBook(st)}`;
   if (t === 'trial' && Q.trialPanel) return `${hero}${nav}${Q.trialPanel(st)}`;
+  if (t === 'bounty' && UI.styleBountyPanel) return `${hero}${nav}${UI.styleBountyPanel(st)}`;
   const L = Q.lvl(st), holding = holdsPracticeWeapon(st);
   const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'item', artId: r.art, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · 3s`, info: `<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
   const h = UI.taskPanel(st, st === 'melee' ? 'Training yard' : 'Archery range', 'drill', choices, 'Practise');
@@ -55848,7 +55887,7 @@ UI.focusPractice = (style, id) => {
   UI.focusTask(style, id);
 };
 UI.V.melee = page('melee'); UI.V.ranged = page('ranged');
-UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : t === 'trial' ? 'trial' : 'book'; UI.render(false); };
+UI.DO.styletab = (st, t) => { if (!D.DRILLS[st]) return; tabs[st] = t === 'drill' ? 'drill' : t === 'trial' ? 'trial' : t === 'bounty' ? 'bounty' : 'book'; UI.render(false); };
 /* ---------- the left menu: a Combat group above the skills ---------- */
 const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic']]; /* Defence and Health are attributes on the Combat page (4 Dec 2026) */
 const SHORT = { hitpoints: 'Health' };
@@ -59376,13 +59415,24 @@ const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; con
     return Object.assign(base, { type: 'deliver', item: d.item, n, coins: Math.round(n * Math.max(1, it.val || 1) * 1.5 + 15 + L * 2), xp: Math.round(acts * d.xp * 1.25) }); }
   if (c.comm === 'count') { const j = countJob(sk); return Object.assign(base, { type: 'count', what: j.what, n: j.n, coins: Math.round(40 + L * 8), xp: Math.round(j.n * j.xpEach) }); }
   if (c.comm === 'kill') { const list = killablesFor(sk); if (!list.length) return null; const m = list[(hash(sk) + done) % list.length], n = 10 + Math.floor(L / 6);
-    return Object.assign(base, { type: 'kill', mon: m.id, start: (S().beast.kills || {})[m.id] || 0, n, coins: Math.round(n * ((m.cl || 1) * 2 + 5)), xp: Math.round(n * (m.hp || 10) * 1.2) }); }
+    return Object.assign(base, { type: 'kill', mon: m.id, start: winsFor(sk, m.id), sw: 1, n, coins: Math.round(n * ((m.cl || 1) * 2 + 5)), xp: Math.round(n * (m.hp || 10) * 1.2) }); }
   return null; };
 DQ.depthOrder = sk => { if (!reached(sk, 'commission')) return null; const z = Z(); let o = z.comm[sk];
   if (o && o.type === 'kill' && !(D.MON[o.mon])) { delete z.comm[sk]; o = null; }
   if (!o && !DQ.forecasting) { o = makeOrder(sk); if (o) z.comm[sk] = o; }
   return o || null; };
-DQ.depthOrderProgress = (sk, o) => { o = o || Z().comm[sk]; if (!o) return 0; if (o.type === 'deliver') return Math.min(o.n, DQ.have(o.item)); if (o.type === 'kill') return Math.min(o.n, Math.max(0, (((S().beast || {}).kills || {})[o.mon] || 0) - o.start)); return Math.min(o.n, o.done || 0); };
+/* Melee, Ranged and Magic bounties count only wins with that style's weapon in hand (owner, 7 Dec 2026: "required you
+   use a weapon in that field"): S.styleWins[style][creature], counted by a kill hook; Defence and Health count any win */
+const STYLE_SK = { melee: 1, ranged: 1, magic: 1 };
+const winsFor = (sk, mon) => STYLE_SK[sk] ? (((S().styleWins || {})[sk] || {})[mon] || 0) : (((S().beast || {}).kills || {})[mon] || 0);
+DQ.styleWinsFor = winsFor;
+(DQ.killHooks = DQ.killHooks || []).push(m => { if (DQ.forecasting || !m || !S()) return; const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee'; if (!STYLE_SK[st]) return;
+  const W = S().styleWins || (S().styleWins = {}), T = W[st] || (W[st] = {}); T[m.id] = (T[m.id] || 0) + 1; });
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const w = st.styleWins, out = {}; if (w && typeof w === 'object') for (const sk of Object.keys(STYLE_SK)) { const t = w[sk]; if (!t || typeof t !== 'object') continue; out[sk] = {};
+  for (const [k, v] of Object.entries(t)) if (D.MON[k] && Number.isFinite(+v) && +v > 0) out[sk][k] = Math.floor(+v); } st.styleWins = out;
+  /* a style bounty from before the rule starts its count again from the style's own tally */
+  const c = st.depth && st.depth.comm; if (c && typeof c === 'object') for (const sk of Object.keys(STYLE_SK)) { const o = c[sk]; if (o && o.type === 'kill' && !o.sw) { o.start = (out[sk] || {})[o.mon] || 0; o.sw = 1; } } });
+DQ.depthOrderProgress = (sk, o) => { o = o || Z().comm[sk]; if (!o) return 0; if (o.type === 'deliver') return Math.min(o.n, DQ.have(o.item)); if (o.type === 'kill') return Math.min(o.n, Math.max(0, winsFor(sk, o.mon) - o.start)); return Math.min(o.n, o.done || 0); };
 DQ.depthOrderReady = sk => { const o = Z().comm[sk]; return !!o && DQ.depthOrderProgress(sk, o) >= o.n; };
 const ORDER_WAIT = 20 * MIN;
 DQ.depthOrderWait = sk => { const o = Z().comm[sk]; return o ? Math.max(0, (o.at || 0) + ORDER_WAIT - GT()) : 0; };
@@ -59515,14 +59565,14 @@ const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = D
   const have = DQ.depthOrderProgress(sk, o), ready = have >= o.n, wait = DQ.depthOrderWait(sk), m = o.type === 'kill' ? D.MON[o.mon] : null;
   const pic = o.type === 'deliver' ? itemPic(o.item) : m ? `<span class="dp-ipic">${DQ.monSprite ? DQ.monSprite(m, 32) : ''}</span>` : `<span class="dp-ipic">${ico(sk)}</span>`;
   const who = String(o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain)$/i.test(x))[0] || o.giver;
-  const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten` : `${who} wants ${o.n} ${o.what}`;
+  const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${who} wants ${o.n} ${o.what}`;
   return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? ` · ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(o.coins)} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(o.coins) : ''}
     <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button><button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" ${wait > 0 ? 'disabled' : ''} aria-label="Swap for another order" data-tip="text:Swap for another order (once every 20 minutes)">${wait > 0 ? `${Math.ceil(wait / MIN)}m` : '↻'}</button></div>`; };
 const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key, tip = sk === 'beastmastery' ? `${dblPhrase(sk)} +10%` : `${rarePhrase(sk).toLowerCase()} ×2, ${dblPhrase(sk).toLowerCase()} +10%`;
   return mine ? `<span class="dp-chip dp-own on" data-dpk="own" data-tip="text:Your own spot: ${tip}">${ico('pin')}<b>Yours</b></span>` : `<button class="btn sm dp-own" data-dpk="own" data-do="depthown" data-a="${sk}" data-b="${esc(key)}" data-tip="text:Make this yours: ${tip}${Z().own[sk] ? ` (now ${esc(keyName(Z().own[sk]))})` : ''}">${ico('pin')}Make mine</button>`; };
 /* the parts that change while you watch (the hour, an event, an order's count) */
 const rubbleHtml = key => { const z = Z(); return z.rubble && z.rubble.key === key && DQ.act && DQ.act.depthStall ? `<span class="dp-event dp-rubble" data-dpk="rubble">${condImg('rubble')}<b>The shoring gave way</b><span>Clearing rubble</span></span>` : ''; };
-const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${orderHtml(sk)}`;
+const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${STYLE_SK[sk] ? '' : orderHtml(sk)}`;
 /* Cooking's seasoning: its own choice, separate from the method */
 const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
   return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: cur.id, act: { do: 'depthseason', a: 'cooking' },
@@ -59581,8 +59631,15 @@ const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed
 if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}${UI.skillFirstAction?.('farming', 'crop', {}) || ''}</div>` + h.slice(at); }; }
 /* the combat page: once a fighting skill gives bounties, a Bounties button by Guide lists them (Defence and Health
    have no page of their own); a dot when one is ready to claim */
-const COMBAT = ['melee', 'ranged', 'magic', 'defence', 'hitpoints'];
+const COMBAT = ['defence', 'hitpoints'];
 const bountySkills = () => COMBAT.filter(sk => reached(sk, 'commission'));
+/* the style bounties have a tab on their own page, under the style's seal */
+const SEAL = { melee: '#b5453a', ranged: '#4f8a3f', magic: '#3e5a73' };
+UI.styleBountyOpen = sk => !!SEAL[sk] && reached(sk, 'commission');
+UI.styleBountyTab = (sk, on) => UI.styleBountyOpen(sk) ? `<button class="btn ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="styletab" data-a="${sk}" data-b="bounty">${ico('quest')}Bounties${Z().comm[sk] && DQ.depthOrderReady(sk) ? '<i class="dp-dot" aria-label="Ready to claim"></i>' : ''}</button>` : '';
+UI.styleBountyPanel = sk => { const open = UI.styleBountyOpen(sk), o = open && DQ.depthOrder(sk);
+  const why = !open ? `Bounties open at ${D.SK[sk].name} 60.` : o ? '' : !met().length ? 'Meet someone in town to get bounties.' : 'Beat a creature in a town you can reach, and a bounty for it turns up here.';
+  return `<section class="panel style-bounty" style="--seal:${SEAL[sk]}"><div class="sb-head"><span class="sb-seal" aria-hidden="true">${esc(D.SK[sk].name[0])}</span><div><h2>${esc(D.SK[sk].name)} bounties</h2><small>Only wins with ${({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk]} count · pays coins and ${esc(D.SK[sk].name)} XP</small></div></div>${o ? orderHtml(sk) : `<p class="sb-why">${esc(why)}</p>`}</section>`; };
 UI.depthBountiesHtml = () => `<div class="dp-pop dp-cpop">${bountySkills().map(sk => `<section class="dp-cskill"><h3>${ico(sk)}${esc(D.DEPTH_SKILL_NAME(sk))}</h3>${orderHtml(sk)}</section>`).join('')}</div>`;
 const bountyReady = () => bountySkills().some(sk => Z().comm[sk] && DQ.depthOrderReady(sk));
 UI.DO.depthbounties = () => { if (!DQ.modal || !bountySkills().length) return; DQ.modal({ title: 'Bounties', wide: true, body: UI.depthBountiesHtml(), actions: [{ label: 'Close' }] }); };
@@ -61847,6 +61904,108 @@ Q.firstArmourGuard = () => { if (Q.forecasting || !S() || Q.armourEver()) return
     Q.notify({ kind: 'warn', key: 'firstarmour', icon: 'shield', col: '#d8a64a', title: 'That was close', text: 'You got away with one health. Some armour would help.' + (tip ? ' ' + tip : ''), sound: false, ttl: 12000 }); }
   if (live) { Q.log('You got away with one health. Some armour would help.', 'bad'); Q.sfx('death'); }
   return true; };
+})();
+
+</script>
+<script>
+/* Idlewick: the Wanted board (owner, 7 Dec 2026: "someone wants you to kill a certain number of creatures ... then he'll
+   give you a unique piece of loot"; "a tiered thing ... one or two creatures from each fight area"; the pinned warrant).
+   Each fight area has two warrants, pinned in order: a townsperson wants a number of one creature defeated. Wins count
+   with any weapon, live or away (the count is read from S.beast.kills, so nothing new is hooked into the engine and
+   forecasts change nothing; every win counts, so a hero who passed an area by can still finish its warrants). One warrant is pinned at a time; dropping it loses its count and
+   costs nothing. Handing one in pays a lot of coins (about three times what the fights drop) and stamps its area.
+   The board opens at Combat 5. Saved in S.wanted { cur: { id, base, told }, done: { id: when } }.
+   The style-only bounties (js/depth.js) are separate: they live on the Melee, Ranged and Magic pages. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, fmt, ico } = DQ;
+const GATE = 5;
+const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const LINES = [
+  (p, n, a) => `${p} in the ${a} again. ${n} should get the message across.`,
+  (p, n) => `I've lost two hens and a good bucket to ${p}. ${n} of them and we're square.`,
+  (p, n, a) => `Nobody's walked the ${a} in a week. ${n} ${p} ought to thin them out.`,
+  (p, n) => `${n} ${p}. Don't ask why ${n}. I've done the sums.`,
+  (p, n) => `My cousin says ${p} come in dozens. Prove him wrong: ${n} will do.`,
+  (p, n, a) => `I'd do it myself, but my knees and the ${a} don't agree. ${n} ${p}, please.`,
+];
+/* two warrants per fight area: the middle creature, then the strongest; each creature on one warrant only */
+const build = () => { const out = [], used = new Set();
+  for (const town of D.TOWNS) { const folk = (D.FOLK || []).filter(f => f.town === town.id);
+    (D.AREAS[town.id] || []).filter(a => !/:(hunt|farm)$/.test(a.id)).forEach((a, ai) => {
+      const ms = a.monsters.map(e => D.MON[e.id]).filter(m => m && !m.boss && !m.mini && !m.tower && !m.hl).sort((x, y) => x.cl - y.cl);
+      const free = ms.filter(m => !used.has(m.id)); if (!free.length) return;
+      const picks = [free[Math.floor((free.length - 1) / 2)], free[free.length - 1]].filter((m, i, l) => m && l.indexOf(m) === i);
+      picks.forEach((m, wi) => { used.add(m.id); const n = Math.min(25, (wi ? 16 : 12) + Math.round(m.cl / 12)), avg = Array.isArray(m.coins) ? (m.coins[0] + m.coins[1]) / 2 : +m.coins || 0;
+        const g = folk.length ? folk[(ai * 2 + wi) % folk.length] : null, id = `${a.id}:${wi}`;
+        out.push({ id, area: a.id, areaName: a.name, town: town.id, tier: wi, mon: m.id, n, giver: g ? g.n : null, line: LINES[hash(id) % LINES.length],
+          coins: Math.max(200, Math.round(n * (avg * 3 + m.cl * 8) / 10) * 10) }); }); }); }
+  return out; };
+D.WARRANTS = build(); const BY = Object.fromEntries(D.WARRANTS.map(w => [w.id, w]));
+DQ.warrant = id => BY[id] || null;
+const W = () => { const st = S(); let w = st.wanted; if (!w || typeof w !== 'object') w = st.wanted = { cur: null, done: {} };
+  if (!w.done || typeof w.done !== 'object') w.done = {}; for (const k of Object.keys(w.done)) if (!BY[k]) delete w.done[k];
+  if (w.cur && !BY[w.cur.id]) w.cur = null; return w; };
+/* a loaded save keeps only warrants that exist (fresh-start rule: unknown ids are dropped quietly) */
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const w = st.wanted; if (!w || typeof w !== 'object') { st.wanted = { cur: null, done: {} }; return; }
+  const done = {}; for (const [k, v] of Object.entries(w.done || {})) if (BY[k]) done[k] = +v || 1;
+  const c = w.cur && BY[w.cur.id] && Number.isFinite(+w.cur.base) ? { id: w.cur.id, base: +w.cur.base, ...(w.cur.told ? { told: 1 } : {}) } : null;
+  st.wanted = { cur: c && !done[c.id] ? c : null, done }; });
+const fair = mon => ((S().beast || {}).kills || {})[mon] || 0;
+DQ.wantedOpen = () => DQ.combatLvl() >= GATE;
+DQ.warrantDone = id => !!W().done[id];
+DQ.warrantAvailable = w => !!w && !W().done[w.id] && DQ.wantedOpen() && DQ.townUnlocked(w.town) && DQ.combatLvl() >= D.MON[w.mon].cl - 3
+  && (!w.tier || !!W().done[`${w.area}:${w.tier - 1}`]);
+DQ.warrantProgress = () => { const c = W().cur; if (!c) return null; const w = BY[c.id]; return { w, got: Math.min(w.n, Math.max(0, fair(w.mon) - (c.base || 0))) }; };
+/* the next warrant to offer: this town's first, then the nearest elsewhere */
+DQ.warrantOffer = () => { const av = D.WARRANTS.filter(DQ.warrantAvailable); return av.find(w => w.town === S().town) || av[0] || null; };
+DQ.areaStamps = area => D.WARRANTS.filter(w => w.area === area).map(w => !!W().done[w.id]);
+const plural = m => DQ.plural ? DQ.plural(m.name.toLowerCase()) : m.name.toLowerCase() + 's';
+DQ.warrantLine = w => { const m = D.MON[w.mon], t = w.line(plural(m), w.n, w.areaName); return t.charAt(0).toUpperCase() + t.slice(1); };
+const save = (before) => { if (DQ.save && DQ.save() === false) { DQ.S.wanted = before; return false; } return true; };
+const snap = () => JSON.parse(JSON.stringify(W()));
+DQ.takeWarrant = id => { const w = BY[id]; if (DQ.forecasting || !DQ.warrantAvailable(w) || W().cur) return false; const b = snap();
+  W().cur = { id, base: fair(w.mon) }; return save(b); };
+DQ.dropWarrant = () => { if (DQ.forecasting || !W().cur) return false; const b = snap(); W().cur = null; return save(b); };
+DQ.handInWarrant = () => { const p = DQ.warrantProgress(); if (DQ.forecasting || !p || p.got < p.w.n) return false;
+  const b = snap(), coins0 = S().coins; W().done[p.w.id] = Date.now(); W().cur = null; S().coins += p.w.coins;
+  if (DQ.save && DQ.save() === false) { DQ.S.wanted = b; S().coins = coins0; return false; }
+  DQ.emit && DQ.emit('warrant', p.w); return p.w; };
+/* a toast once, when the count is reached */
+DQ.on && DQ.on('kill', () => { if (DQ.forecasting || (DQ.sim && DQ.sim.on)) return; const p = DQ.warrantProgress(); if (!p || p.got < p.w.n || W().cur.told) return; W().cur.told = 1;
+  DQ.notify && DQ.notify({ kind: 'quest', key: 'warrant:' + p.w.id, icon: 'sword', col: '#b5453a', title: 'Warrant filled', text: `${p.w.giver || 'Your warrant'} is ready to pay.` }); });
+
+/* ---------- drawing ---------- */
+const tally = (got, n, cls = '') => { let h = ''; for (let g = 0; g * 5 < n; g++) { const left = Math.min(5, n - g * 5); let s = '';
+    for (let j = 0; j < Math.min(4, left); j++) s += `<i class="${g * 5 + j < got ? 'd' : ''}"></i>`;
+    if (left === 5) s += `<i class="slash ${g * 5 + 4 < got ? 'd' : ''}"></i>`; h += `<span class="wt-five">${s}</span>`; }
+  return `<span class="wt-tally ${cls}" aria-hidden="true">${h}</span>`; };
+UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantProgress(), w = p ? p.w : DQ.warrantOffer(); if (!w) return '';
+  const m = D.MON[w.mon], got = p ? p.got : 0, ready = p && got >= w.n, here = w.town === S().town, f = w.giver && DQ.folkOf ? DQ.folkOf(w.giver) : null;
+  const who = `${f && DQ.folkPortrait ? DQ.folkPortrait(w.giver, 32, 'wt-face') : ''}<span class="wt-who"><b class="wt-title">Wanted</b><small>${esc(w.giver || D.TOWN[w.town].name)} · ${esc(D.TOWN[w.town].name)}</small></span>`;
+  const btn = ready ? `<button type="button" class="btn primary" data-do="wantedhand">Hand in</button>`
+    : !p ? `<button type="button" class="btn primary" data-do="wantedtake" data-a="${w.id}">Take warrant</button>`
+    : here ? `<button type="button" class="btn" data-do="hunttrack" data-a="${m.id}" data-b="${w.area}">${ico('paw')}Track</button>` : `<button type="button" class="btn" data-do="go" data-a="map">${ico('map')}${esc(D.TOWN[w.town].name)}</button>`;
+  const drop = p && !ready ? `<button type="button" class="btn sm" data-do="wanteddrop" data-tip="text:Take it down. Its count is lost; you can take it again later.">Drop</button>` : '';
+  return `<section class="wanted-strip ${ready ? 'ready' : ''} ${p ? '' : 'offer'}" aria-label="Wanted: ${w.n} ${esc(plural(m))}"><span class="wt-pin" aria-hidden="true"></span>
+    <div class="wt-giver">${who}</div>
+    <div class="wt-mid"><p class="wt-line">“${esc(DQ.warrantLine(w))}”</p>${p ? tally(got, w.n) : ''}</div>
+    <div class="wt-count"><span class="wt-mon">${DQ.monSprite(m, 40)}</span><span class="wt-num"><b>${got} / ${w.n}</b><small>${esc(plural(m))}</small></span></div>
+    <div class="wt-pay" data-tip="text:Paid on hand-in, and the ${esc(w.areaName)} gets a stamp"><span class="wt-coins">${UI.money ? UI.money(w.coins) : fmt(w.coins) + ' coins'}</span><small>Warrant ${w.tier + 1} of ${DQ.areaStamps(w.area).length}</small></div>
+    <div class="wt-acts">${btn}${drop}</div></section>`; };
+UI.wantedStamp = area => { const s = DQ.areaStamps(area); if (!s.length || !DQ.wantedOpen()) return '';
+  const n = s.filter(Boolean).length; return `<span class="wt-stamps ${n === s.length ? 'all' : ''}" data-tip="text:Warrants paid here: ${n} of ${s.length}">${s.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>`; };
+UI.wantedTag = mon => { const p = DQ.warrantProgress(); return p && p.w.mon === mon ? '<span class="wt-tag" aria-hidden="true">Wanted</span>' : ''; };
+UI.wantedFoeRow = mon => { const p = DQ.warrantProgress(); if (!p || p.w.mon !== mon) return '';
+  return `<div class="cw-ft-row wt-foe"><span class="cw-chip-k">Warrant</span><b>${p.got} / ${p.w.n}</b>${tally(p.got, p.w.n, 'sm')}</div>`; };
+UI.wantedSig = () => { const p = DQ.warrantProgress(); return p ? p.w.id + '/' + p.got : ''; };
+
+UI.DO.wantedtake = id => { if (DQ.takeWarrant(id)) { DQ.sfx && DQ.sfx('quill'); UI.render(false); } };
+UI.DO.wanteddrop = () => { if (DQ.dropWarrant()) UI.render(false); };
+UI.DO.wantedhand = () => { const w = DQ.handInWarrant(); if (!w) return; UI.render(false); UI.renderHud && UI.renderHud();
+  const m = D.MON[w.mon], next = BY[`${w.area}:${w.tier + 1}`];
+  const o = { key: 'warrant:' + w.id, kind: 'quest', ribbon: 'Warrant paid', title: `${fmt(w.coins)} coins`, col: '#b5453a', icon: 'coin',
+    text: `${w.n} ${plural(m)}. ${w.giver ? w.giver.split(' ').pop() : 'They'} counted twice, then paid up.${next ? ' There is another warrant for the ' + w.areaName + '.' : ''}` };
+  if (!(DQ.unlockMoment && DQ.unlockMoment(o, null))) DQ.notify && DQ.notify({ ...o, title: 'Warrant paid', text: `${fmt(w.coins)} coins. ${o.text}` }); };
 })();
 
 </script>

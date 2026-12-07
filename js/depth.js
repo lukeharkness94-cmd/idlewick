@@ -792,13 +792,24 @@ const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; con
     return Object.assign(base, { type: 'deliver', item: d.item, n, coins: Math.round(n * Math.max(1, it.val || 1) * 1.5 + 15 + L * 2), xp: Math.round(acts * d.xp * 1.25) }); }
   if (c.comm === 'count') { const j = countJob(sk); return Object.assign(base, { type: 'count', what: j.what, n: j.n, coins: Math.round(40 + L * 8), xp: Math.round(j.n * j.xpEach) }); }
   if (c.comm === 'kill') { const list = killablesFor(sk); if (!list.length) return null; const m = list[(hash(sk) + done) % list.length], n = 10 + Math.floor(L / 6);
-    return Object.assign(base, { type: 'kill', mon: m.id, start: (S().beast.kills || {})[m.id] || 0, n, coins: Math.round(n * ((m.cl || 1) * 2 + 5)), xp: Math.round(n * (m.hp || 10) * 1.2) }); }
+    return Object.assign(base, { type: 'kill', mon: m.id, start: winsFor(sk, m.id), sw: 1, n, coins: Math.round(n * ((m.cl || 1) * 2 + 5)), xp: Math.round(n * (m.hp || 10) * 1.2) }); }
   return null; };
 DQ.depthOrder = sk => { if (!reached(sk, 'commission')) return null; const z = Z(); let o = z.comm[sk];
   if (o && o.type === 'kill' && !(D.MON[o.mon])) { delete z.comm[sk]; o = null; }
   if (!o && !DQ.forecasting) { o = makeOrder(sk); if (o) z.comm[sk] = o; }
   return o || null; };
-DQ.depthOrderProgress = (sk, o) => { o = o || Z().comm[sk]; if (!o) return 0; if (o.type === 'deliver') return Math.min(o.n, DQ.have(o.item)); if (o.type === 'kill') return Math.min(o.n, Math.max(0, (((S().beast || {}).kills || {})[o.mon] || 0) - o.start)); return Math.min(o.n, o.done || 0); };
+/* Melee, Ranged and Magic bounties count only wins with that style's weapon in hand (owner, 7 Dec 2026: "required you
+   use a weapon in that field"): S.styleWins[style][creature], counted by a kill hook; Defence and Health count any win */
+const STYLE_SK = { melee: 1, ranged: 1, magic: 1 };
+const winsFor = (sk, mon) => STYLE_SK[sk] ? (((S().styleWins || {})[sk] || {})[mon] || 0) : (((S().beast || {}).kills || {})[mon] || 0);
+DQ.styleWinsFor = winsFor;
+(DQ.killHooks = DQ.killHooks || []).push(m => { if (DQ.forecasting || !m || !S()) return; const st = DQ.weaponStyle ? DQ.weaponStyle() : 'melee'; if (!STYLE_SK[st]) return;
+  const W = S().styleWins || (S().styleWins = {}), T = W[st] || (W[st] = {}); T[m.id] = (T[m.id] || 0) + 1; });
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const w = st.styleWins, out = {}; if (w && typeof w === 'object') for (const sk of Object.keys(STYLE_SK)) { const t = w[sk]; if (!t || typeof t !== 'object') continue; out[sk] = {};
+  for (const [k, v] of Object.entries(t)) if (D.MON[k] && Number.isFinite(+v) && +v > 0) out[sk][k] = Math.floor(+v); } st.styleWins = out;
+  /* a style bounty from before the rule starts its count again from the style's own tally */
+  const c = st.depth && st.depth.comm; if (c && typeof c === 'object') for (const sk of Object.keys(STYLE_SK)) { const o = c[sk]; if (o && o.type === 'kill' && !o.sw) { o.start = (out[sk] || {})[o.mon] || 0; o.sw = 1; } } });
+DQ.depthOrderProgress = (sk, o) => { o = o || Z().comm[sk]; if (!o) return 0; if (o.type === 'deliver') return Math.min(o.n, DQ.have(o.item)); if (o.type === 'kill') return Math.min(o.n, Math.max(0, winsFor(sk, o.mon) - o.start)); return Math.min(o.n, o.done || 0); };
 DQ.depthOrderReady = sk => { const o = Z().comm[sk]; return !!o && DQ.depthOrderProgress(sk, o) >= o.n; };
 const ORDER_WAIT = 20 * MIN;
 DQ.depthOrderWait = sk => { const o = Z().comm[sk]; return o ? Math.max(0, (o.at || 0) + ORDER_WAIT - GT()) : 0; };
@@ -931,14 +942,14 @@ const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = D
   const have = DQ.depthOrderProgress(sk, o), ready = have >= o.n, wait = DQ.depthOrderWait(sk), m = o.type === 'kill' ? D.MON[o.mon] : null;
   const pic = o.type === 'deliver' ? itemPic(o.item) : m ? `<span class="dp-ipic">${DQ.monSprite ? DQ.monSprite(m, 32) : ''}</span>` : `<span class="dp-ipic">${ico(sk)}</span>`;
   const who = String(o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain)$/i.test(x))[0] || o.giver;
-  const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten` : `${who} wants ${o.n} ${o.what}`;
+  const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${who} wants ${o.n} ${o.what}`;
   return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? ` · ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(o.coins)} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(o.coins) : ''}
     <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button><button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" ${wait > 0 ? 'disabled' : ''} aria-label="Swap for another order" data-tip="text:Swap for another order (once every 20 minutes)">${wait > 0 ? `${Math.ceil(wait / MIN)}m` : '↻'}</button></div>`; };
 const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key, tip = sk === 'beastmastery' ? `${dblPhrase(sk)} +10%` : `${rarePhrase(sk).toLowerCase()} ×2, ${dblPhrase(sk).toLowerCase()} +10%`;
   return mine ? `<span class="dp-chip dp-own on" data-dpk="own" data-tip="text:Your own spot: ${tip}">${ico('pin')}<b>Yours</b></span>` : `<button class="btn sm dp-own" data-dpk="own" data-do="depthown" data-a="${sk}" data-b="${esc(key)}" data-tip="text:Make this yours: ${tip}${Z().own[sk] ? ` (now ${esc(keyName(Z().own[sk]))})` : ''}">${ico('pin')}Make mine</button>`; };
 /* the parts that change while you watch (the hour, an event, an order's count) */
 const rubbleHtml = key => { const z = Z(); return z.rubble && z.rubble.key === key && DQ.act && DQ.act.depthStall ? `<span class="dp-event dp-rubble" data-dpk="rubble">${condImg('rubble')}<b>The shoring gave way</b><span>Clearing rubble</span></span>` : ''; };
-const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${orderHtml(sk)}`;
+const liveHtml = (sk, key) => `${key ? condHtml(key) + eventHtml(key) + rubbleHtml(key) : sk === 'research' ? eventHtml('research') : ''}${STYLE_SK[sk] ? '' : orderHtml(sk)}`;
 /* Cooking's seasoning: its own choice, separate from the method */
 const seasonHtml = sk => { if (sk !== 'cooking' || !DQ.skillUnlocked('cooking') || !UI.dropdown) return ''; const cur = season();
   return `<div class="dp-methods dp-season" data-dpk="season">${UI.dropdown({ id: 'season-cooking', label: 'Seasoning', value: cur.id, act: { do: 'depthseason', a: 'cooking' },
@@ -997,8 +1008,15 @@ const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed
 if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}${UI.skillFirstAction?.('farming', 'crop', {}) || ''}</div>` + h.slice(at); }; }
 /* the combat page: once a fighting skill gives bounties, a Bounties button by Guide lists them (Defence and Health
    have no page of their own); a dot when one is ready to claim */
-const COMBAT = ['melee', 'ranged', 'magic', 'defence', 'hitpoints'];
+const COMBAT = ['defence', 'hitpoints'];
 const bountySkills = () => COMBAT.filter(sk => reached(sk, 'commission'));
+/* the style bounties have a tab on their own page, under the style's seal */
+const SEAL = { melee: '#b5453a', ranged: '#4f8a3f', magic: '#3e5a73' };
+UI.styleBountyOpen = sk => !!SEAL[sk] && reached(sk, 'commission');
+UI.styleBountyTab = (sk, on) => UI.styleBountyOpen(sk) ? `<button class="btn ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="styletab" data-a="${sk}" data-b="bounty">${ico('quest')}Bounties${Z().comm[sk] && DQ.depthOrderReady(sk) ? '<i class="dp-dot" aria-label="Ready to claim"></i>' : ''}</button>` : '';
+UI.styleBountyPanel = sk => { const open = UI.styleBountyOpen(sk), o = open && DQ.depthOrder(sk);
+  const why = !open ? `Bounties open at ${D.SK[sk].name} 60.` : o ? '' : !met().length ? 'Meet someone in town to get bounties.' : 'Beat a creature in a town you can reach, and a bounty for it turns up here.';
+  return `<section class="panel style-bounty" style="--seal:${SEAL[sk]}"><div class="sb-head"><span class="sb-seal" aria-hidden="true">${esc(D.SK[sk].name[0])}</span><div><h2>${esc(D.SK[sk].name)} bounties</h2><small>Only wins with ${({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk]} count · pays coins and ${esc(D.SK[sk].name)} XP</small></div></div>${o ? orderHtml(sk) : `<p class="sb-why">${esc(why)}</p>`}</section>`; };
 UI.depthBountiesHtml = () => `<div class="dp-pop dp-cpop">${bountySkills().map(sk => `<section class="dp-cskill"><h3>${ico(sk)}${esc(D.DEPTH_SKILL_NAME(sk))}</h3>${orderHtml(sk)}</section>`).join('')}</div>`;
 const bountyReady = () => bountySkills().some(sk => Z().comm[sk] && DQ.depthOrderReady(sk));
 UI.DO.depthbounties = () => { if (!DQ.modal || !bountySkills().length) return; DQ.modal({ title: 'Bounties', wide: true, body: UI.depthBountiesHtml(), actions: [{ label: 'Close' }] }); };

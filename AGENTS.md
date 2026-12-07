@@ -719,6 +719,18 @@ dated line to the history file.
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
   with art, lore, weaknesses and a quest); combat XP counts damage up to the creature's remaining health; a first boss
   victory ends the fight; damage types show what deals them (`DQ.dtypeSources`).
+- **The Wanted board** (owner, 7 Dec 2026: "someone wants you to kill 16 goblins ... then he'll give you a unique
+  piece of loot", the pinned warrant, "a tiered thing ... one or two creatures from each fight area"; `js/wanted.js`,
+  `tests/wanted.cjs`): from Combat 5 each fight area has two warrants (`D.WARRANTS`, built from the area's creatures:
+  the middle one, then the strongest, each creature on one warrant), pinned in order by a townsperson of that town in
+  their own words. One is pinned at a time, as a parchment strip under the fight areas (`UI.wantedStrip`: giver, line,
+  creature, count, tally in fives, coins, Take warrant / Track / Hand in / Drop); the wanted creature wears a Wanted
+  tag, the foe card shows the tally in a fight and each area header has a stamp per warrant paid. Every win against the
+  creature from when it was taken counts, any weapon, live or away (read from `S.beast.kills`, so a hero who passed an
+  area by can still finish it; each warrant pays once). Handing in pays about three times what the fights drop
+  (atomic, rolled back on a failed save) and opens the big-moment pop-up; dropping loses the count and costs nothing.
+  Saved in `S.wanted` ({ cur: { id, base }, done }); nothing in a forecast. The weapon-only bounties of `js/depth.js`
+  are separate and live on the style pages.
 - **Kill achievements count near-level defeats** (owner, 5 Dec 2026: "Count near-level only"): Slayer I-III and Legend
   Hunter count a defeat only when the creature is no more than 5 levels below the hero's Combat level (`DQ.fairKill`;
   a stronger one always counts), in `S.fairKills` (total and per creature) beside the ordinary counts, which stay as
@@ -1003,8 +1015,9 @@ dated line to the history file.
   400 without one and certain by 800, `DQ.depthEventChance`; a player who is there picks Take it, the event as rolled,
   Risk it, an even chance of twice the event or nothing with one more rare roll, or Leave it, skill XP instead of
   goods; left for a minute or away it is Take it, and Welcome Back names it; being there adds one rare roll), quality and
-  records, commissions and bounties from met townsfolk (atomic, 20-minute swap; fighting styles' in the combat
-  header's Bounties), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
+  records, commissions and bounties from met townsfolk (atomic, 20-minute swap; Defence and Health's in the combat
+  header's Bounties; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
+  only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
   the museum's Rare finds wing. A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
   `D.DEPTH_LEGEND_GUARANTEE`; the count shows on its chip). Every legend, old and new, has a row under Collection → Lucky finds
@@ -1034,5 +1047,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `weapon-kinds`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`. HANDOFF.md has the
 full list.

@@ -130,7 +130,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       const swapNow = DQ.depthNewOrder('cooking'); DQ.S.gameTime += 21 * 60000; const swapLater = DQ.depthNewOrder('cooking');
       /* a bounty counts kills of its creature after it was given */
       const S2 = DQ.S; /* the failed save put a fresh copy of the save in place */ S2.beast.kills.goblin = (S2.beast.kills.goblin || 0) + 3; const oq = D.QUESTS.find(q => q.giver === 'Sergeant Orrin'); S2.q[oq.id] = { s: 'done', p: [] }; delete DQ.depthState().comm.melee;
-      const bo = DQ.depthOrder('melee'), p0 = bo ? DQ.depthOrderProgress('melee', bo) : -1; if (bo) S2.beast.kills[bo.mon] += 2; const p1 = bo ? DQ.depthOrderProgress('melee', bo) : -1;
+      const bo = DQ.depthOrder('melee'), p0 = bo ? DQ.depthOrderProgress('melee', bo) : -1; if (bo) { /* style bounties count only wins with that style's weapon */ const w = ((S2.styleWins = S2.styleWins || {}).melee = S2.styleWins.melee || {}); w[bo.mon] = (w[bo.mon] || 0) + 2; } const p1 = bo ? DQ.depthOrderProgress('melee', bo) : -1;
       return { o, giver: o.giver, failed, same: snap === after, ok, paid, left, next, swapNow, swapLater, bounty: bo && bo.type, p0, p1 }; });
     assert.ok(!r8.none, 'an order appears'); assert.equal(r8.failed, false); assert.ok(r8.same, 'a failed save changes nothing');
     assert.equal(r8.ok, true); assert.equal(r8.paid, r8.o.coins); assert.equal(r8.left, 0); assert.ok(r8.next, 'a fresh order follows');
@@ -180,7 +180,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(arrived, 'cond', 'Fishing 20 brings the weather-and-hour picture in with the unlock moment');
     await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth .lw-dropdown[data-dd="method-melee"] .lw-dd-opt:not(.locked)').count(), 3, 'Melee shows its practice-yard methods in the skill header, as one Method dropdown (owner: one dropdown per choice category with several options)');
     await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .cx-tools [data-do="depthbounties"]').count(), 1, 'the combat page opens the bounties');
-    await p.locator('#view .cx-tools [data-do="depthbounties"]').click(); assert.equal(await p.locator('.modal .dp-cskill').count(), 5, 'Melee, Ranged, Magic, Defence and Health bounties'); await p.evaluate(() => DQ.closeModal());
+    await p.locator('#view .cx-tools [data-do="depthbounties"]').click(); assert.equal(await p.locator('.modal .dp-cskill').count(), 2, 'Defence and Health bounties (the styles have their own page tabs)'); await p.evaluate(() => DQ.closeModal());
     /* the owner, 29 Nov 2026: each skill simply has its own depth; the word "ladder" is not shown anywhere */
     for (const page of ['fishing', 'farming', 'research', 'melee', 'magic', 'combat', 'hunting', 'smithing']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(60);
       assert.doesNotMatch(await p.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('[data-tip],[aria-label]')].map(e => (e.dataset.tip || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' ')), /\bladders?\b/i, page + ' never says ladder'); }

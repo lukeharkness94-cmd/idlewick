@@ -681,3 +681,5 @@ Read HANDOFF.md for current product decisions and architecture before changing t
 - 7 Dec 2026: Locked cards with only a level say how far off it is ("Lv 45 · 15 to go", UI.toGo), check-in plan item 4.
 - 7 Dec 2026: Museum shows the next three to find with how (replacing the side panel's title list; earned collection titles still show); Collection rows nearest completion first. Check-in plan item 5.
 - 7 Dec 2026: Interface size steps that change nothing on the window are greyed with a reason; the item tooltip names its rarity; Activity's XP chart sits below the log. Check-in plan items 6 and 7.
+- 7 Dec 2026: The Wanted board: two warrants per fight area, one pinned at a time, coins and an area stamp on hand-in (owner: pinned warrant, tiered per fight area).
+- 2026-12-07: Melee, Ranged and Magic bounties moved from the combat header to a Bounties tab on each style's page, with its seal, counting only wins made with that style's weapon (owner: "separate the combat bounties"). Replaced: style bounties in the combat header counting any win.

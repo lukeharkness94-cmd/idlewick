@@ -287,6 +287,43 @@
 #tip .tip-rar[data-rar=uncommon]{color:#2e7d32}#tip .tip-rar[data-rar=rare]{color:#1f5fa8}#tip .tip-rar[data-rar=elite]{color:#7a3ccf}#tip .tip-rar[data-rar=legendary]{color:#7a5200}#tip .tip-rar[data-rar=mythical]{color:#6e4a00}
 /* Activity: the XP chart sits under the log (check-in plan item 7) */
 :root #loglist+#chart{margin-top:16px;padding-top:12px;border-top:1px solid #c9ccd0}
+/* the Wanted board (js/wanted.js): a warrant pinned under the fight areas, parchment with a pin */
+:root .wanted-strip{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:14px;align-items:center;margin:12px 0 4px;padding:10px 14px 10px 16px;background:#eadcb8;color:#2a2116;border-radius:8px;box-shadow:0 3px 0 #22262b;rotate:-.3deg}
+:root .wanted-strip *{color:#2a2116}
+:root .wanted-strip.ready{background:#dcebcf}
+:root .wt-pin{position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#b5453a;box-shadow:0 0 0 2px #22262b}
+:root .wt-giver{display:flex;align-items:center;gap:8px}
+:root .wt-who{display:grid;line-height:1.1}
+:root .wt-title{font-family:var(--f-px);font-weight:400;font-size:var(--fs-h2);letter-spacing:.08em;text-transform:uppercase}
+:root .wanted-strip :is(.wt-who,.wt-count,.wt-pay) small{font-size:var(--fs-meta)!important;color:#4d4232!important;opacity:1!important}
+:root .wt-line{margin:0;font-size:var(--fs-body);font-style:italic;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:root .wt-mid:has(.wt-tally) .wt-line{-webkit-line-clamp:1}
+:root .wt-count{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center}
+:root .wt-count b{font-size:var(--fs-h3);font-weight:600;white-space:nowrap}
+:root .wt-mid{display:grid;gap:4px}:root .wt-num{display:grid;line-height:1.15}
+:root .wt-mon{grid-row:span 1;display:grid;place-items:center}
+:root .wt-pay{display:grid;justify-items:end;gap:2px}
+:root .wt-coins{font-weight:600;font-size:var(--fs-label)}
+:root .wt-acts{display:flex;gap:6px;align-items:center}
+:root #view .wanted-strip .wt-acts .btn:not(.primary):not(.on){background:#f6f6f3!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
+:root #view .wanted-strip .wt-acts .btn:not(.primary):not(.on) *{color:#22262b!important}
+:root .wt-tally{display:flex;flex-wrap:wrap;gap:4px 8px}
+:root .wt-five{position:relative;display:flex;gap:3px;height:16px}
+:root .wt-five i{width:3px;height:16px;border-radius:1px;background:#2a2116;opacity:.18}
+:root .wt-five i.d{opacity:1}
+:root .wt-five i.slash{position:absolute;left:-3px;top:7px;width:22px;height:3px;rotate:-28deg;opacity:0}
+:root .wt-five i.slash.d{opacity:1}
+:root .wt-tally.sm .wt-five{height:12px}:root .wt-tally.sm .wt-five i{height:12px;background:#22262b}:root .wt-tally.sm .wt-five i.slash{top:5px;width:20px;height:2px}
+:root .wt-stamps{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+:root .wt-stamps i{width:12px;height:12px;border-radius:50%;background:#c9ccd0}
+:root .wt-stamps i.on{background:#b5453a}
+:root .cw-mon{position:relative}
+:root .wt-tag{position:absolute;top:-6px;right:-4px;z-index:2;padding:0 6px;border-radius:6px;background:#b5453a;color:#fff!important;font-size:var(--fs-tag);font-weight:600;pointer-events:none}
+:root .wt-foe{align-items:center;gap:8px}
+:root .wt-foe b{font-weight:600}
+/* style bounties: a tab on Melee, Ranged and Magic under the style's seal (js/depth.js) */
+:root .style-bounty .sb-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}:root .style-bounty .sb-head h2{margin:0}:root .style-bounty .sb-head small{font-size:var(--fs-meta)}
+:root .sb-seal{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--seal);color:#fff!important;font-family:var(--f-px);font-size:var(--fs-h2);box-shadow:0 0 0 2px #22262b}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}

@@ -1,0 +1,99 @@
+/* Idlewick: the Wanted board (owner, 7 Dec 2026: "someone wants you to kill a certain number of creatures ... then he'll
+   give you a unique piece of loot"; "a tiered thing ... one or two creatures from each fight area"; the pinned warrant).
+   Each fight area has two warrants, pinned in order: a townsperson wants a number of one creature defeated. Wins count
+   with any weapon, live or away (the count is read from S.beast.kills, so nothing new is hooked into the engine and
+   forecasts change nothing; every win counts, so a hero who passed an area by can still finish its warrants). One warrant is pinned at a time; dropping it loses its count and
+   costs nothing. Handing one in pays a lot of coins (about three times what the fights drop) and stamps its area.
+   The board opens at Combat 5. Saved in S.wanted { cur: { id, base, told }, done: { id: when } }.
+   The style-only bounties (js/depth.js) are separate: they live on the Melee, Ranged and Magic pages. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, fmt, ico } = DQ;
+const GATE = 5;
+const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const LINES = [
+  (p, n, a) => `${p} in the ${a} again. ${n} should get the message across.`,
+  (p, n) => `I've lost two hens and a good bucket to ${p}. ${n} of them and we're square.`,
+  (p, n, a) => `Nobody's walked the ${a} in a week. ${n} ${p} ought to thin them out.`,
+  (p, n) => `${n} ${p}. Don't ask why ${n}. I've done the sums.`,
+  (p, n) => `My cousin says ${p} come in dozens. Prove him wrong: ${n} will do.`,
+  (p, n, a) => `I'd do it myself, but my knees and the ${a} don't agree. ${n} ${p}, please.`,
+];
+/* two warrants per fight area: the middle creature, then the strongest; each creature on one warrant only */
+const build = () => { const out = [], used = new Set();
+  for (const town of D.TOWNS) { const folk = (D.FOLK || []).filter(f => f.town === town.id);
+    (D.AREAS[town.id] || []).filter(a => !/:(hunt|farm)$/.test(a.id)).forEach((a, ai) => {
+      const ms = a.monsters.map(e => D.MON[e.id]).filter(m => m && !m.boss && !m.mini && !m.tower && !m.hl).sort((x, y) => x.cl - y.cl);
+      const free = ms.filter(m => !used.has(m.id)); if (!free.length) return;
+      const picks = [free[Math.floor((free.length - 1) / 2)], free[free.length - 1]].filter((m, i, l) => m && l.indexOf(m) === i);
+      picks.forEach((m, wi) => { used.add(m.id); const n = Math.min(25, (wi ? 16 : 12) + Math.round(m.cl / 12)), avg = Array.isArray(m.coins) ? (m.coins[0] + m.coins[1]) / 2 : +m.coins || 0;
+        const g = folk.length ? folk[(ai * 2 + wi) % folk.length] : null, id = `${a.id}:${wi}`;
+        out.push({ id, area: a.id, areaName: a.name, town: town.id, tier: wi, mon: m.id, n, giver: g ? g.n : null, line: LINES[hash(id) % LINES.length],
+          coins: Math.max(200, Math.round(n * (avg * 3 + m.cl * 8) / 10) * 10) }); }); }); }
+  return out; };
+D.WARRANTS = build(); const BY = Object.fromEntries(D.WARRANTS.map(w => [w.id, w]));
+DQ.warrant = id => BY[id] || null;
+const W = () => { const st = S(); let w = st.wanted; if (!w || typeof w !== 'object') w = st.wanted = { cur: null, done: {} };
+  if (!w.done || typeof w.done !== 'object') w.done = {}; for (const k of Object.keys(w.done)) if (!BY[k]) delete w.done[k];
+  if (w.cur && !BY[w.cur.id]) w.cur = null; return w; };
+/* a loaded save keeps only warrants that exist (fresh-start rule: unknown ids are dropped quietly) */
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const w = st.wanted; if (!w || typeof w !== 'object') { st.wanted = { cur: null, done: {} }; return; }
+  const done = {}; for (const [k, v] of Object.entries(w.done || {})) if (BY[k]) done[k] = +v || 1;
+  const c = w.cur && BY[w.cur.id] && Number.isFinite(+w.cur.base) ? { id: w.cur.id, base: +w.cur.base, ...(w.cur.told ? { told: 1 } : {}) } : null;
+  st.wanted = { cur: c && !done[c.id] ? c : null, done }; });
+const fair = mon => ((S().beast || {}).kills || {})[mon] || 0;
+DQ.wantedOpen = () => DQ.combatLvl() >= GATE;
+DQ.warrantDone = id => !!W().done[id];
+DQ.warrantAvailable = w => !!w && !W().done[w.id] && DQ.wantedOpen() && DQ.townUnlocked(w.town) && DQ.combatLvl() >= D.MON[w.mon].cl - 3
+  && (!w.tier || !!W().done[`${w.area}:${w.tier - 1}`]);
+DQ.warrantProgress = () => { const c = W().cur; if (!c) return null; const w = BY[c.id]; return { w, got: Math.min(w.n, Math.max(0, fair(w.mon) - (c.base || 0))) }; };
+/* the next warrant to offer: this town's first, then the nearest elsewhere */
+DQ.warrantOffer = () => { const av = D.WARRANTS.filter(DQ.warrantAvailable); return av.find(w => w.town === S().town) || av[0] || null; };
+DQ.areaStamps = area => D.WARRANTS.filter(w => w.area === area).map(w => !!W().done[w.id]);
+const plural = m => DQ.plural ? DQ.plural(m.name.toLowerCase()) : m.name.toLowerCase() + 's';
+DQ.warrantLine = w => { const m = D.MON[w.mon], t = w.line(plural(m), w.n, w.areaName); return t.charAt(0).toUpperCase() + t.slice(1); };
+const save = (before) => { if (DQ.save && DQ.save() === false) { DQ.S.wanted = before; return false; } return true; };
+const snap = () => JSON.parse(JSON.stringify(W()));
+DQ.takeWarrant = id => { const w = BY[id]; if (DQ.forecasting || !DQ.warrantAvailable(w) || W().cur) return false; const b = snap();
+  W().cur = { id, base: fair(w.mon) }; return save(b); };
+DQ.dropWarrant = () => { if (DQ.forecasting || !W().cur) return false; const b = snap(); W().cur = null; return save(b); };
+DQ.handInWarrant = () => { const p = DQ.warrantProgress(); if (DQ.forecasting || !p || p.got < p.w.n) return false;
+  const b = snap(), coins0 = S().coins; W().done[p.w.id] = Date.now(); W().cur = null; S().coins += p.w.coins;
+  if (DQ.save && DQ.save() === false) { DQ.S.wanted = b; S().coins = coins0; return false; }
+  DQ.emit && DQ.emit('warrant', p.w); return p.w; };
+/* a toast once, when the count is reached */
+DQ.on && DQ.on('kill', () => { if (DQ.forecasting || (DQ.sim && DQ.sim.on)) return; const p = DQ.warrantProgress(); if (!p || p.got < p.w.n || W().cur.told) return; W().cur.told = 1;
+  DQ.notify && DQ.notify({ kind: 'quest', key: 'warrant:' + p.w.id, icon: 'sword', col: '#b5453a', title: 'Warrant filled', text: `${p.w.giver || 'Your warrant'} is ready to pay.` }); });
+
+/* ---------- drawing ---------- */
+const tally = (got, n, cls = '') => { let h = ''; for (let g = 0; g * 5 < n; g++) { const left = Math.min(5, n - g * 5); let s = '';
+    for (let j = 0; j < Math.min(4, left); j++) s += `<i class="${g * 5 + j < got ? 'd' : ''}"></i>`;
+    if (left === 5) s += `<i class="slash ${g * 5 + 4 < got ? 'd' : ''}"></i>`; h += `<span class="wt-five">${s}</span>`; }
+  return `<span class="wt-tally ${cls}" aria-hidden="true">${h}</span>`; };
+UI.wantedStrip = () => { if (!DQ.wantedOpen()) return ''; const p = DQ.warrantProgress(), w = p ? p.w : DQ.warrantOffer(); if (!w) return '';
+  const m = D.MON[w.mon], got = p ? p.got : 0, ready = p && got >= w.n, here = w.town === S().town, f = w.giver && DQ.folkOf ? DQ.folkOf(w.giver) : null;
+  const who = `${f && DQ.folkPortrait ? DQ.folkPortrait(w.giver, 32, 'wt-face') : ''}<span class="wt-who"><b class="wt-title">Wanted</b><small>${esc(w.giver || D.TOWN[w.town].name)} · ${esc(D.TOWN[w.town].name)}</small></span>`;
+  const btn = ready ? `<button type="button" class="btn primary" data-do="wantedhand">Hand in</button>`
+    : !p ? `<button type="button" class="btn primary" data-do="wantedtake" data-a="${w.id}">Take warrant</button>`
+    : here ? `<button type="button" class="btn" data-do="hunttrack" data-a="${m.id}" data-b="${w.area}">${ico('paw')}Track</button>` : `<button type="button" class="btn" data-do="go" data-a="map">${ico('map')}${esc(D.TOWN[w.town].name)}</button>`;
+  const drop = p && !ready ? `<button type="button" class="btn sm" data-do="wanteddrop" data-tip="text:Take it down. Its count is lost; you can take it again later.">Drop</button>` : '';
+  return `<section class="wanted-strip ${ready ? 'ready' : ''} ${p ? '' : 'offer'}" aria-label="Wanted: ${w.n} ${esc(plural(m))}"><span class="wt-pin" aria-hidden="true"></span>
+    <div class="wt-giver">${who}</div>
+    <div class="wt-mid"><p class="wt-line">“${esc(DQ.warrantLine(w))}”</p>${p ? tally(got, w.n) : ''}</div>
+    <div class="wt-count"><span class="wt-mon">${DQ.monSprite(m, 40)}</span><span class="wt-num"><b>${got} / ${w.n}</b><small>${esc(plural(m))}</small></span></div>
+    <div class="wt-pay" data-tip="text:Paid on hand-in, and the ${esc(w.areaName)} gets a stamp"><span class="wt-coins">${UI.money ? UI.money(w.coins) : fmt(w.coins) + ' coins'}</span><small>Warrant ${w.tier + 1} of ${DQ.areaStamps(w.area).length}</small></div>
+    <div class="wt-acts">${btn}${drop}</div></section>`; };
+UI.wantedStamp = area => { const s = DQ.areaStamps(area); if (!s.length || !DQ.wantedOpen()) return '';
+  const n = s.filter(Boolean).length; return `<span class="wt-stamps ${n === s.length ? 'all' : ''}" data-tip="text:Warrants paid here: ${n} of ${s.length}">${s.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>`; };
+UI.wantedTag = mon => { const p = DQ.warrantProgress(); return p && p.w.mon === mon ? '<span class="wt-tag" aria-hidden="true">Wanted</span>' : ''; };
+UI.wantedFoeRow = mon => { const p = DQ.warrantProgress(); if (!p || p.w.mon !== mon) return '';
+  return `<div class="cw-ft-row wt-foe"><span class="cw-chip-k">Warrant</span><b>${p.got} / ${p.w.n}</b>${tally(p.got, p.w.n, 'sm')}</div>`; };
+UI.wantedSig = () => { const p = DQ.warrantProgress(); return p ? p.w.id + '/' + p.got : ''; };
+
+UI.DO.wantedtake = id => { if (DQ.takeWarrant(id)) { DQ.sfx && DQ.sfx('quill'); UI.render(false); } };
+UI.DO.wanteddrop = () => { if (DQ.dropWarrant()) UI.render(false); };
+UI.DO.wantedhand = () => { const w = DQ.handInWarrant(); if (!w) return; UI.render(false); UI.renderHud && UI.renderHud();
+  const m = D.MON[w.mon], next = BY[`${w.area}:${w.tier + 1}`];
+  const o = { key: 'warrant:' + w.id, kind: 'quest', ribbon: 'Warrant paid', title: `${fmt(w.coins)} coins`, col: '#b5453a', icon: 'coin',
+    text: `${w.n} ${plural(m)}. ${w.giver ? w.giver.split(' ').pop() : 'They'} counted twice, then paid up.${next ? ' There is another warrant for the ' + w.areaName + '.' : ''}` };
+  if (!(DQ.unlockMoment && DQ.unlockMoment(o, null))) DQ.notify && DQ.notify({ ...o, title: 'Warrant paid', text: `${fmt(w.coins)} coins. ${o.text}` }); };
+})();
