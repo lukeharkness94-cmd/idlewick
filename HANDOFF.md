@@ -1759,6 +1759,7 @@ levels; that needs play.
   `tests/kills-bell.cjs`): Slayer I-III and Legend Hunter read `S.fairKills` (creatures no more than 5 below Combat level);
   the bell's newest 50 notes are saved as plain words in `S.bell` and restored on load.
 - Dropped (owner, 5 Dec 2026): a condition set for the companion's trick.
+<<<<<<< HEAD
 - **Rubik reading face and outlined floating text** (6 Dec 2026; `fonts/Rubik.woff2`, `fonts/fonts.css`,
   css/hearthside.css end): sentences and small labels are Rubik; Jersey 15 stays on controls. Floating numbers, XP, coins,
   the defeat line and tracking sit in a two-pixel ink outline (`--glyph-ring`) on no chip. Rubik sets wider, so a few
@@ -1771,3 +1772,12 @@ levels; that needs play.
   creature's weak spot (by the engine's own Attack + weapon attack × type rule), else names the kind with a route;
   weapons carry ×1.5 / ×0.5 tags. `combat_board.js` exports `UI.boardSheet(inline)` and only reopens its pop-up when one
   is open. ui-fit opens the journal on short windows before checking the Stats tab (rule change).
+=======
+- **Field guide links** (6 Dec 2026, owner: "on a chicken it still says 'fight it' and takes you to the combat"; `DQ.guideRoute`
+  in js/guide_materials.js, `scripts/audit-guide-links.cjs`, `tests/guide-links.cjs`): one table says where every entry's button
+  goes and selects it there. Hunting-ground animals say Hunt it and open Hunting with the animal selected (their full
+  page no longer offers Fight it or Prepare for it, and reads "caught"); creatures keep Fight it; mythical beasts say
+  Catch it (Capture); recipes use the shared recipe route (category, workspace tab, card); crops select their seed or
+  route target; livestock opens the pens' market at its row; voyages open Departures on the voyage; potions open
+  Researched potions. A new guide topic adds its kind to `ROUTE` and to the audit's expected pages.
+>>>>>>> origin/claude/guide-links

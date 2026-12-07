@@ -60,7 +60,9 @@ DQ.fairLegends = () => D.MONLIST.filter(m => DQ.fairResearchRank(m) >= 6).length
 
 /* ---------- the monsters page, as a field guide ---------- */
 const pips = r => `<span class="rpips" aria-label="Research ${r.rank} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= r.rank ? 'on' : ''}"></i>`).join('')}</span>`;
-const nextLine = (m, r) => r.next == null ? 'Fully researched' : `${r.need} more defeat${r.need > 1 ? 's' : ''}: ${RANKS[r.rank][1]}`;
+/* an animal on the hunting ground is caught, not defeated (6 Dec 2026) */
+const more = (m, n) => m && m.hl ? `${fmt(n)} more caught` : `${fmt(n)} more defeat${n > 1 ? 's' : ''}`;
+const nextLine = (m, r) => r.next == null ? 'Fully researched' : `${more(m, r.need)}: ${RANKS[r.rank][1]}`;
 const origBest = UI.V.bestiary;
 UI.V.bestiary = () => {
   if (UI.beastTab !== 'monsters') return origBest();
@@ -79,7 +81,7 @@ UI.V.bestiary = () => {
 const RAR_COL = { common: '#c9c3b3', uncommon: '#5cc08a', rare: '#5f9bff', epic: '#c07aff' };
 UI.openGuide = id => {
   const m = D.MON[id]; if (!m) return; const r = DQ.research(m), seen = r.rank >= 1, B = S().beast, T = r.T, lore = D.LORE[id] || {};
-  const lock = i => `<div class="gsec locked"><div class="gh">${ico('lock')}<b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div><p class="dim">Defeat it ${T[i] - r.kills} more time${T[i] - r.kills > 1 ? 's' : ''} to learn this.</p></div>`;
+  const lock = i => `<div class="gsec locked"><div class="gh">${ico('lock')}<b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div><p class="dim">${m.hl ? 'Catch' : 'Defeat'} it ${T[i] - r.kills} more time${T[i] - r.kills > 1 ? 's' : ''} to learn this.</p></div>`;
   const sec = (i, body) => r.rank > i || i === 1 && DQ.knows(m, 'weak') ? `<div class="gsec"><div class="gh"><b>${RANKS[i][1]}</b><small>${RANKS[i][2]}</small></div>${body}</div>` : lock(i);
   const drops = (() => {
     const all = DQ.knows(m, 'drops'); const rows = m.drops.slice().sort((a, b) => b[2] - a[2]).map(([item, , p]) => {
@@ -87,17 +89,17 @@ UI.openGuide = id => {
       if (!all && !found) return ''; return `<div class="gdrop ${found ? 'got' : ''}"><span class="itm sm" style="--c:${it.col}">${ico(it.ic)}</span><b style="color:${RAR_COL[rar[0]]}">${esc(it.name)}</b>${it.unique ? ` <span class="tag" data-tip="text:${esc(it.unique.name + ': ' + it.unique.text)}">Unique</span>` : ''}<small>${it.unique && !m.boss && !(S().uniqFound || {})[item] ? `first copy guaranteed within ${Math.ceil(2.5 / p)} defeats (${Math.min((S().upity || {})[item] || 0, Math.ceil(2.5 / p))} so far) · ` : ''}${rar[1]}${DQ.knows(m, 'legend') ? ` · about ${DQ.chancePct(p)} a defeat` : ''}</small><span class="gmark">${found ? 'Found' : 'Not found yet'}</span></div>`;
     }).join('');
     const hidden = all ? 0 : m.drops.filter(d => !B.drops[id + ':' + d[0]]).length;
-    return `${rows}${hidden ? `<p class="dim" style="margin:6px 0 0">${hidden} more item${hidden > 1 ? 's' : ''} you have not found yet. Reach the <b>Drop table</b> entry${r.rank <= 3 ? ` (${fmt(T[3] - r.kills)} more defeat${T[3] - r.kills > 1 ? 's' : ''})` : ''} to see them all.</p>` : ''}`;
+    return `${rows}${hidden ? `<p class="dim" style="margin:6px 0 0">${hidden} more item${hidden > 1 ? 's' : ''} you have not found yet. Reach the <b>Drop table</b> entry${r.rank <= 3 ? ` (${more(m, T[3] - r.kills)})` : ''} to see them all.</p>` : ''}`;
   })();
   const dr = r.rank > 3 ? drops : (drops || '<p class="dim" style="margin:0">Nothing found yet.</p>');
   /* the creature large (owner, 29 Nov 2026: "a much larger view"): 192px, a whole 6x of a 32 x 32 creature and 3x of a
      boss's 64 x 64 drawing; 128px on phones */
   /* laid out across the width (Nov 2026): the creature and its research ladder on top, then three columns: what you
      know about fighting it, what it carries, and its story with your slayer goals */
-  const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, innerWidth <= 860 ? 128 : 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${seen ? `${m.boss ? 'Boss · ' : ''}${esc(D.TOWN[m.town].name)} · Level ${m.cl}` : 'Not met yet'}</small>
-      <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : Math.round((r.kills - (r.rank ? T[r.rank - 1] : 0)) / (T[r.rank] - (r.rank ? T[r.rank - 1] : 0)) * 100)}%"></i></span><small class="mono">${fmt(r.kills)} defeated</small><small class="mono">${nextLine(m, r)}</small></div></div></div>`;
-  const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills, open = left <= 0 || i === 1 && DQ.knows(m, 'weak'); return `<li class="${open ? 'on' : ''}">${ico(open ? 'check' : 'lock')}<b>${x[1]}</b><small>${open ? 'Unlocked' : `${fmt(left)} more defeat${left > 1 ? 's' : ''}`}</small></li>`; }).join('')}</ol>`;
-  const know = `${seen ? sec(0, `<p>Found around ${esc(D.TOWN[m.town].name)}. Level ${m.cl}${m.boss ? `, and it guards the road onward` : ''}.</p>`) : lock(0)}
+  const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, innerWidth <= 860 ? 128 : 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${m.hl ? (seen ? `Hunting ground · Hunting ${m.hl}` : 'Not caught yet') : seen ? `${m.boss ? 'Boss · ' : ''}${esc(D.TOWN[m.town].name)} · Level ${m.cl}` : 'Not met yet'}</small>
+      <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : Math.round((r.kills - (r.rank ? T[r.rank - 1] : 0)) / (T[r.rank] - (r.rank ? T[r.rank - 1] : 0)) * 100)}%"></i></span><small class="mono">${fmt(r.kills)} ${m.hl ? 'caught' : 'defeated'}</small><small class="mono">${nextLine(m, r)}</small></div></div></div>`;
+  const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills, open = left <= 0 || i === 1 && DQ.knows(m, 'weak'); return `<li class="${open ? 'on' : ''}">${ico(open ? 'check' : 'lock')}<b>${x[1]}</b><small>${open ? 'Unlocked' : more(m, left)}</small></li>`; }).join('')}</ol>`;
+  const know = `${seen ? sec(0, m.hl ? `<p>On the hunting ground from Hunting ${m.hl}.</p>` : `<p>Found around ${esc(D.TOWN[m.town].name)}. Level ${m.cl}${m.boss ? `, and it guards the road onward` : ''}.</p>`) : lock(0)}
     ${sec(1, `<div class="chips">${UI.weakChips(m)}</div><p class="sm dim" style="margin:6px 0 0">${esc(DQ.typeRuleText(m))}</p>`)}
     ${sec(2, `<p>Health <b class="mono">${m.hp}</b> · Hits up to <b class="mono">${m.max}</b> · Carries <b class="mono">${m.coins[1] ? `${m.coins[0]}-${m.coins[1]}` : 'no'}</b> coins</p>`)}`;
   const carries = `<div class="gsec ${r.rank > 3 ? '' : 'part'}"><div class="gh"><b>${RANKS[3][1]}</b><small>${RANKS[3][2]}</small></div><div class="gdrops">${dr}</div></div>`;
@@ -105,7 +107,12 @@ UI.openGuide = id => {
     ${sec(5, `<p class="legend">${esc(lore.legend || '')}</p>`)}
     ${seen ? UI.slayerHtml(m) : ''}<p class="sm dim gstars">Slayer stars: <span class="stars">${'★'.repeat(DQ.beastStars(id))}${'☆'.repeat(3 - DQ.beastStars(id))}</span> (+${DQ.beastStars(id) * 4}% damage against it)</p>`;
   const body = `<div class="fguide"><div class="ghero">${ghead}${gladder}</div><div class="gcols"><div class="gcol gcol-know"><div class="gcol-h">Know it</div>${know}</div><div class="gcol gcol-drops"><div class="gcol-h">What it carries</div>${carries}</div><div class="gcol gcol-story"><div class="gcol-h">Its story and your goals</div>${story}</div></div></div>`; UI.guideOpen = id;
-  DQ.modal({ title: 'Field guide', wide: true, body, actions: [{ label: 'Close' }, ...(m.town === S().town && !m.boss ? [{ label: 'Prepare for it', fn: () => { UI.taskChoice.combat = id; DQ.go('combat'); } }] : []), ...(m.town === S().town ? [{ label: 'Fight it', primary: true, fn: () => { UI.taskChoice.combat = id; DQ.go('combat'); DQ.startAct('fight', id); } }] : [])] });
+  /* a hunting-ground animal is hunted, never fought (owner, 6 Dec 2026): its page opens Hunting with it selected
+     (DQ.guideRoute, js/guide_materials.js); a creature keeps Prepare for it and Fight it in its own town */
+  const hunt = m.hl ? DQ.guideRoute && DQ.guideRoute('creature', id) : null;
+  const acts = m.hl ? (hunt ? [{ label: hunt.label, primary: true, fn: () => hunt.go() }] : [])
+    : [...(m.town === S().town && !m.boss ? [{ label: 'Prepare for it', fn: () => { UI.taskChoice.combat = id; DQ.go('combat'); } }] : []), ...(m.town === S().town ? [{ label: 'Fight it', primary: true, fn: () => { UI.taskChoice.combat = id; DQ.go('combat'); DQ.startAct('fight', id); } }] : [])];
+  DQ.modal({ title: 'Field guide', wide: true, body, actions: [{ label: 'Close' }, ...acts] });
 };
 Object.assign(UI.DO, { guide: a => UI.openGuide(a) });
 
