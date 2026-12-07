@@ -19,14 +19,18 @@
     MIN_PAGE_W = 1176, MIN_PAGE_H = 736;
   DQ.zoom = 1;
   DQ.toPage = v => v / DQ.zoom;
+  /* the zoom a given Interface size step gives on this window (Settings greys out a step that changes nothing) */
+  const zoomFor = pref => { if (innerWidth <= 860) return 1;
+    const fit = Math.max(MIN_ZOOM, Math.min(innerWidth / BASE, Math.max(1, innerHeight / BASE_H)));
+    const room = Math.max(fit, Math.min(innerWidth / MIN_PAGE_W, innerHeight / MIN_PAGE_H));
+    return Math.max(MIN_ZOOM, Math.min(fit * pref, pref > 1 ? room : Infinity)); };
+  DQ.zoomFor = zoomFor;
   const apply = () => {
     /* fit the 1920 × 1080 design by whichever side is tighter, so ultrawide screens do not blow the interface up
        (3440 × 1440 is 133%, not 179%) and the extra width goes to the layout; then the player's Interface size choice */
     const pref = DQ.S && DQ.S.settings && +DQ.S.settings.uiScale || 1;
     const desk = innerWidth > 860;
-    const fit = Math.max(MIN_ZOOM, Math.min(innerWidth / BASE, Math.max(1, innerHeight / BASE_H)));
-    const room = Math.max(fit, Math.min(innerWidth / MIN_PAGE_W, innerHeight / MIN_PAGE_H));
-    const z = desk ? Math.max(MIN_ZOOM, Math.min(fit * pref, pref > 1 ? room : Infinity)) : 1;
+    const z = zoomFor(pref);
     DQ.zoom = z; root.style.zoom = z === 1 ? '' : String(z);
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');

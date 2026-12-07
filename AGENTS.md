@@ -231,7 +231,7 @@ dated line to the history file.
   cells (`--slot`) framed by the item's **rarity** (owner, 4 Dec: "decide these based on ease of being able to obtain an
   item, chances of getting the item and how early on in the play through"; `js/item_rarity.js` stamps `data-rar`,
   `DQ.itemRarity`, `tests/item-rarity.cjs`): common has the plain ink frame, uncommon green, rare blue, elite purple,
-  legendary yellow, mythical a pale gold frame that glows. The tier comes from how the item is got (its best drop
+  legendary yellow, mythical a pale gold frame that glows. The item tooltip names the tier in its header, in the frame's colour. The tier comes from how the item is got (its best drop
   chance or the level that makes it), capped by how early it can be worn, so an early boss helm is rare at best; the
   skills' legends are mythical. The category (`D.ITEM_CAT`, js/item_category.js, `data-cat`,
   `tests/item-category.cjs`) is still stamped and names the item's kind in its tooltip; stack counts sit on a pale
@@ -405,7 +405,7 @@ dated line to the history file.
   (Smaller 90%, Standard 100%, Larger 115%, Largest 130%; js/uiscale_setting.js) with the same readability floor and
   a ceiling: a step never leaves a page smaller than 1176 × 736 design px, the smallest the layout holds (rail, combat
   column, top signboard). Largest is the full 130% at 1920 × 1080 and stops at 104% zoom on a 1366 × 768 laptop (1280 ×
-  720 tops out at Larger). Every step holds there without two-line labels, clipping or overflow
+  720 tops out at Larger). A step that would look the same as its neighbour on the window is greyed out with a one-line reason (`DQ.zoomFor`). Every step holds there without two-line labels, clipping or overflow
   (`UISCALE=1.3 node scripts/audit-overflow.cjs`, `audit-wrap.cjs`). The workspace and rail adapt
   with `html.lw-1600` / `html.lw-1300` / `html.short` (page height under 1000) / `html.mid-h` (1000–1060) instead of smaller text. Use `--vh`/`--vh100`/`--vw100`, never raw
   vh/vw, and `DQ.toPage()` for screen-to-page coordinates. Phones (≤ 860px) stay responsive at 100%.
