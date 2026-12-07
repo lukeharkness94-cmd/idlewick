@@ -64460,11 +64460,11 @@ const step = (f, now) => {
   promote(f, now);
   let c = f.cur, t;
   if (f.frozen) { if (now < f.frozen.until) t = f.frozen.t; else { c.t0 += f.frozen.ms; f.frozen = null; } }
-  if (t == null) t = Math.max(0, (now - c.t0) / 1000);
+  if (t == null) t = Math.max(0, (now - c.t0) / 1000) * (c.o.k || 1); /* o.k: a state played quicker (a walk-in hurried to meet the blow) */
   const len = lenOf(f, c);
   if (!ENDLESS.has(c.state) && len > 0 && t >= len) {
     const next = c.state === 'death' ? 'dead' : c.state === 'defeat' ? null : (f.role === 'hero' && Q.fight && Q.fight.tracking > 0) ? 'track' : 'idle';
-    if (next) { const was = c.state; begin(f, next, c.t0 + len * 1000, { revive: was === 'death', blend: next === 'dead' ? 0 : BLEND }); c = f.cur; t = Math.max(0, (now - c.t0) / 1000); }
+    if (next) { const was = c.state; begin(f, next, c.t0 + len * 1000 / (c.o.k || 1), { revive: was === 'death', blend: next === 'dead' ? 0 : BLEND }); c = f.cur; t = Math.max(0, (now - c.t0) / 1000); }
     else t = len;
   }
   const fz = M.freeze && M.freeze[f.role];
@@ -64648,11 +64648,18 @@ const heroAttack = (p, t0, w) => {
   /* the next creature of the same kind is already in the fight (no tracking between them) while the last one still
      lies there: it walks in in time for the blow, and the body goes early (6 Dec 2026: back-to-back one-hit fights had
      the hero shooting at an empty spot and the next creature appearing already dying). Timing and outcomes unchanged. */
+  /* 7 Dec 2026 (owner: "the weapon animation ... fires before there's even a creature there"): the creature is in place
+     before the shot leaves the weapon (or the blade lands), its walk quickened (up to 3.5x) when there is too little time */
+  const arriveBy = SHOT.has(mv) ? t0 + H.release * 1000 - 40 : imp - 120;
   if (f.el && (f.cur.state === 'death' || f.cur.state === 'dead') && Q.fight && Q.fight.id === f.id && !(Q.fight.tracking > 0) && !calm()) {
-    const tm = f.times || CM.timesOf(f.arch, f.tier), go = Math.max(t0, imp - (tm.approach || .8) * 1000 - 120);
+    const tm = f.times || CM.timesOf(f.arch, f.tier), walk = (tm.approach || .8) * 1000, go = Math.max(t0, arriveBy - walk);
+    const k = Math.min(3.5, Math.max(1, walk / Math.max(1, arriveBy - go)));
     f.queue = f.queue.filter(q => q.at < go && q.state !== 'death'); f.deadUntil = Math.min(f.deadUntil || 0, go);
-    if (go <= t0 + 1) begin(f, 'approach', t0, { revive: true, blend: 0 }); else schedule(f, 'approach', go, { revive: true, blend: 0 });
+    if (go <= t0 + 1) begin(f, 'approach', t0, { revive: true, blend: 0, k }); else schedule(f, 'approach', go, { revive: true, blend: 0, k });
     M.stats.cutIn = (M.stats.cutIn || 0) + 1; }
+  else if (f.el && f.cur.state === 'approach' && !calm()) { /* already walking in: hurry the rest of the walk if it would end late */
+    const c = f.cur, k0 = c.o.k || 1, len = lenOf(f, c) * 1000, tp = Math.max(0, t0 - c.t0) * k0, left = len - tp, room = arriveBy - t0;
+    if (left > 0 && left / k0 > room) { const k = Math.min(3.5, Math.max(k0, left / Math.max(1, room))); c.o = Object.assign({}, c.o, { k }); c.t0 = t0 - tp / k; M.stats.hurried = (M.stats.hurried || 0) + 1; } }
   if (!begin(h, 'attack', t0)) return;
   UI.impactUntil = Math.max(UI.impactUntil || 0, imp); M.lastHeroImpact = imp; M.heroBusyUntil = t0 + CM.heroLen(mv) * 1000; M.stats.plans++;
   if (SHOT.has(mv)) {
@@ -64759,7 +64766,7 @@ const tick = (dt, now) => {
   if (h.el && h.cur.state === 'defeat' && t0 > (UI.stageOutroUntil || 0) + 400) begin(h, 'idle', t0, { revive: true, blend: 0 });
   if (f.el && f.waitTrack && !tracking) { f.waitTrack = false; begin(f, 'approach', t0, { revive: true, blend: 0 }); }
   /* the same creature again after a kill (a rematch, or the next of its kind): it comes back in once its body has gone */
-  if (f.el && (f.cur.state === 'dead' || f.cur.state === 'death') && Q.fight && Q.fight.id === f.id && Q.fight.hp > 0 && t0 > (f.deadUntil || 0) + 80) { if (tracking) { f.waitTrack = true; begin(f, 'idle', t0, { revive: true, blend: 0 }); f.el.classList.remove('cm-gone'); } else begin(f, 'approach', t0, { revive: true, blend: 0 }); }
+  if (f.el && (f.cur.state === 'dead' || f.cur.state === 'death') && Q.fight && Q.fight.id === f.id && Q.fight.hp > 0 && t0 > Math.min((f.deadUntil || 0) + 80, (f.diedAt || 0) + lenOf(f, { state: 'death', o: {} }) * 1000 + 80)) { if (tracking) { f.waitTrack = true; begin(f, 'idle', t0, { revive: true, blend: 0 }); f.el.classList.remove('cm-gone'); } else begin(f, 'approach', t0, { revive: true, blend: 0 }); }
   if (f.el) f.el.classList.toggle('cm-gone', f.cur.state === 'dead' && t0 > (f.deadUntil || 0) - 260 && !calm());
   if (h.el && h.ready) { const P = step(h, t0); drawHero(h, P); place(h, P, h.k); }
   if (f.el && f.ready) { const P = step(f, t0); drawFoe(f, P); place(f, P, f.s); }

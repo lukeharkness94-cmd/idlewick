@@ -17,7 +17,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
         if (s !== last) { log.push(s); if (s === 'death') { deaths++; if (watched && (aliveSince === null || now - aliveSince < 250)) unseen++; aliveSince = null; watched = true; } /* the first creature was on stage before the watch began (a busy machine starts it late), so it is not judged */ last = s; }
         if (shown.visible && aliveSince === null) aliveSince = now;
         const vs = document.querySelector('.encounter-arena .mid .vs'); if (DQ.fight && DQ.restLeft() > 0 && vs && /Next creature approaching/.test(vs.textContent)) { said++; if (!shot) { shot = true; window.__pauseShot = true; } }
-        if (shots > prevShots && (s === 'dead' || !shown.ready)) shotsAtNothing++; prevShots = shots;
+        if (shots > prevShots && (s === 'dead' || s === 'approach' || !shown.ready)) shotsAtNothing++; /* 7 Dec: a creature still walking in is not there yet */ prevShots = shots;
         if (now - t0 > 24000) { res({ said, deaths, unseen, shotsAtNothing, kills: DQ.S.stats.kill, cutIn: M.stats.cutIn || 0, log: log.slice(0, 40) }); return false; } });
     }));
     console.log(JSON.stringify(r));
