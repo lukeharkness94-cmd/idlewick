@@ -451,7 +451,7 @@ dated line to the history file.
   contents so the live backdrop shows below; no empty column. Shop, Quests and Backpack keep their cards and grids.
 - **Choice rows** on activity pages show the picture, the name, one short caption and one state. A card says what its thing does before you have ever made or caught it (owner, 4 Dec): food shows "+N HP", a raw catch "Cooked: +N HP" (`UI.effectShort`). On every activity page, choices you can use
   come before locked ones (`UI.taskPanel`). Locked rows are one sunk line: a lock and what to do in a few words
-  ("Lv 26 · Reach Saltmere", "Mine Copper ore", "Make the Willowbrook field chart"; never "Requirements not met"; an item
+  ("Lv 26 · Reach Saltmere", "Lv 45 · 15 to go" for a bare level, `UI.toGo`, "Mine Copper ore", "Make the Willowbrook field chart"; never "Requirements not met"; an item
   requirement starts with the action that gets it, `DQ.findVerb`: Mine, Catch, Chop, Steal, Harvest, Farm, Smelt, Smith, Cook,
   Craft, Brew, Enchant, Hunt, Loot or Buy, "Find" only when nothing says how; owner, 29 Nov). Only the next five
   locked choices are listed (`UI.LOCKED_SHOWN`); the rest wait behind "+ N more to discover" (`lockedmore`, Show

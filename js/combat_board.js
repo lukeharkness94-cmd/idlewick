@@ -64,7 +64,7 @@ UI.spellLabel = () => { const sp = Q.spellKnown && Q.skillUnlocked('magic') ? Q.
 const picker = () => { const cur = Q.spellOn() ? (Q.spellKnown() || {}).id : null, runes = Q.have('rune');
   const cards = D.SPELLS.map(sp => { const known = Q.lvl('magic') >= sp.lvl, el = D.DTYPES[D.SPELL_EL[sp.id]];
     return known ? `<button class="btn muse-choice cb-spell ${cur === sp.id ? 'on' : ''}" data-do="boardspell" data-a="${sp.id}" aria-pressed="${cur === sp.id}" style="--c:${el.col}"><b>${ico(el.ic)}${esc(sp.name)}</b><span>${esc(el.name)} · hits up to ${Q.spellMax(sp)} · ${sp.runes} rune${sp.runes > 1 ? 's' : ''} a cast</span></button>`
-      : `<button class="btn muse-choice cb-spell locked" disabled><b>???</b><span>Magic ${sp.lvl}</span></button>`; }).join('');
+      : `<button class="btn muse-choice cb-spell locked" disabled><b>???</b><span>${(g => g > 0 ? `Magic ${sp.lvl} · ${g} to go` : `Magic ${sp.lvl}`)(sp.lvl - Q.lvl('magic'))}</span></button>`; }).join('');
   return `<p class="cb-note">One spell casts by itself every ${secs(D.SPELL_CAST)} seconds beside your weapon, whatever you hold. You have ${Q.fmt ? Q.fmt(runes) : runes} Arcane runes.</p><div class="cb-row cb-spells">${cards}<button class="btn muse-choice cb-spell ${cur ? '' : 'on'}" data-do="boardspell" data-a="none" aria-pressed="${!cur}"><b>No spell</b><span>Keep your runes.</span></button></div>`; };
 UI.DO.spellpick = () => Q.modal({ title: 'Choose a spell', wide: true, body: picker() });
 UI.DO.boardspell = id => { manual(); if (id === 'none') S().spellOn = false; else if (D.SPELLS.some(s => s.id === id && Q.lvl('magic') >= s.lvl)) { S().spell = id; S().spellOn = true; } Q.save && Q.save(); Q.closeModal(); UI.render(false); };

@@ -194,6 +194,11 @@ UI.lockedPage = sk => {
 UI.taskChoice = {};
 UI.taskToolbar = {};
 UI.LOCKED_SHOWN = 5;
+/* how far off a level lock is (check-in plan, 7 Dec 2026): "Lv 45" reads "Lv 45 · 15 to go" when the skill is known;
+   only a bare level is extended, so "Lv 26 · Reach Saltmere" keeps its own words */
+UI.toGo = (label, sk, have) => { const m = /^Lv (\d+)$/.exec(String(label || '').trim()); if (!m) return label;
+  const now = have != null ? have : sk ? (sk === 'combat' ? DQ.combatLvl() : DQ.lvl(sk)) : null; const gap = now == null ? 0 : +m[1] - now;
+  return gap > 0 ? `Lv ${m[1]} · ${gap} to go` : label; };
 UI.taskPanel = (key, title, kind, choices, verb) => {
   /* open choices first, then locked ones, keeping each group's own order (owner, 26 Nov 2026: nothing locked above
      something you can use, on any activity page); Array.prototype.sort is stable */
@@ -219,7 +224,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
     /* a long reason is shortened to what to do, never to a vague "Requirements not met" (owner, 26 Nov 2026: "not
        obvious why I can't craft Willowbrook field chart"): the missing ingredient, else the reason's first clause */
     const shortReason=t=>{t=t.replace(/^Complete the (.+) first$/,'Make the $1');if(t.length<=34)return t;const r=kind==='recipe'&&D.RECIPES[c.id],d=r&&DQ.recipeDiscovery&&DQ.recipeDiscovery(r);if(d&&d.item&&D.ITEMS[d.item])return DQ.findVerb(d.item)+' '+D.ITEMS[d.item].name;const first=t.split(/ · |: |\. /)[0];return first.length<=34?first:first.slice(0,32).replace(/\s+\S*$/,'')+'…';};
-    const requirementLabel=shortReason(requirementText);
+    const requirementLabel=UI.toGo(shortReason(requirementText),D.SK[key]?key:null);
     return `<button data-task-id="${c.id}" class="illustrated-card ${working?'active':''} ${choice.id===c.id?'selected':''} ${c.locked?'locked':''} ${c.missing?'missing':''}" data-do="taskselect" data-a="${kind}" data-b="${c.id}" data-page="${key}" aria-pressed="${choice.id===c.id}" ${c.locked?`aria-disabled="true" data-tip="text:${esc(c.reason||'Not unlocked yet')}"`:''}>
       <span class="choice-art">${art(c,96)}</span>${c.secret?'<span class="recipe-origin" title="Learned from a discovered recipe">'+ico('book')+' Found recipe</span>':''}${!c.locked && DQ.mastBadge ? DQ.mastBadge(kind, c.id) : ''}${!c.locked && DQ.gearMark ? (g => g && D.ITEMS[g] && D.ITEMS[g].slot ? DQ.gearMark(g) : '')(c.yieldId || (c.artKind === 'item' ? c.artId || c.id : null)) : ''}<b>${c.locked&&!c.revealed?'???':esc(c.name)}</b><small>${c.locked?`${ico('lock')}<span>${esc(requirementLabel)}</span>`:c.caption||esc(c.reason||'')}</small>${c.locked?'':`<span class="choice-state">${working?'● Working':c.stateText?c.stateText:c.locked?'Locked':c.away?'Travel required':''}</span>`}${working?`<span class="bar prog"><i data-prog="${kind}:${c.id}"></i></span>`:''}</button>`;
   }).join('') + more || UI.emptyState('lens', 'Not a recipe in sight.', 'No recipes match. Try another category.')}</div></section>`;
