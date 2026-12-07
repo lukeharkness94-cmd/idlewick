@@ -40,6 +40,17 @@
     return `<p class="wb-diary"><span>${when} in ${esc(tn)}${weather}.</span> ${did} ${keeper}</p>`;
   }
 
+  /* who noticed (owner's check-in plan, 7 Dec 2026: diary, then who noticed, then the numbers): the news earned while
+     away (sum.awayNotes, js/engine.js), people and places first; levels and finds are already in the cards below */
+  const NEWS_SKIP = /^(lvl:|adv|perk:|mastery|mast:|creature:|drop:|rare:|discovery:|depthrare:)/;
+  function noticed(sum) {
+    const L = (sum.awayNotes || []).filter(o => o && o.title && !NEWS_SKIP.test(o.key || '') && Q.noteTier && Q.noteTier(o) !== 'log');
+    if (!L.length) return '';
+    const big = o => Q.noteTier(o) === 'big' ? 0 : 1, rows = L.slice().sort((a, b) => big(a) - big(b)), shown = rows.slice(0, 4);
+    const line = o => `<li style="--c:${esc(o.col || '#d8a64a')}">${o.icon ? Q.ico(o.icon) : ''}<span><b>${esc(String(o.title).replace(/<[^>]+>/g, ''))}</b>${o.text ? ` ${esc(String(o.text).replace(/<[^>]+>/g, ''))}` : ''}</span></li>`;
+    return `<section class="wb-noticed" aria-label="While you were away"><ul>${shown.map(line).join('')}</ul>${rows.length > shown.length ? `<p class="wb-more">${rows.length - shown.length} more in the bell</p>` : ''}</section>`;
+  }
+
   UI.welcomeBody = (sum, gap) => {
     UI.welcomeOwnsChips = true;
     const effective = sum.awayStart === undefined ? Q.offlineEff(gap) : sum.ms, quest = Q.mainQuestProgress?.();
@@ -55,9 +66,10 @@
     const project = Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
     const next = quest ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)} · <b>${quest.have} / ${quest.need}</b></p></section>` : '';
     return `<div class="wb wb-digest">
+      ${diary(sum, activities)}
+      ${noticed(sum)}
       <div class="wb-banner"><div class="wb-hello"><div class="wb-time">${Q.fmtTime(gap)} <small>away</small></div>
       ${Math.abs(effective - gap) >= 60000 ? `<p data-tip="text:${esc(Q.offlinePolicy())}">${Q.fmtTime(effective)} of work credited</p>` : ''}</div><span class="wb-status">${running}</span></div>
-      ${diary(sum, activities)}
       <div class="wb-totals"><b>${fmt(total(sum.xp || {}))} XP</b><b>${fmt(sum.coins || 0)} coins${sum.achCoins ? ` <small class="wb-ach-coins">· ${fmt(sum.achCoins)} from achievements</small>` : ''}</b></div>
       ${updates.join('')}${purchases.join('')}${recovery}${next}
       <div class="wb-activities">${activities.map(activityCard).join('')}</div>

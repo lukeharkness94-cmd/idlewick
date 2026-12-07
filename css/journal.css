@@ -251,6 +251,12 @@
 :root :is(.dp-pips,.dp-soilpips) i{border-radius:3px!important}
 :root .unique-fx.gear-special{border-radius:8px!important}
 :root .item-route-icon{border-radius:4px!important}
+/* Welcome Back: who noticed, between the diary and the numbers */
+:root .wb-noticed{margin:0}
+:root .wb-noticed ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+:root .wb-noticed li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,var(--panel));font:var(--fs-body)/1.35 var(--f-body);color:var(--ink)}
+:root .wb-noticed li>.ic{flex:none}
+:root .wb-noticed .wb-more{margin:4px 2px 0;font-size:var(--fs-meta);color:var(--mute)}
 /* bars: a rounded trough, the fill follows it */
 :root .bar{border-radius:4px!important}
 :root .bar>i{border-radius:inherit!important}

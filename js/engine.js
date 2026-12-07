@@ -97,7 +97,7 @@ function onAdv(from, to) {
   for (const [page, level, title, icon] of [
     ['house', D.HOUSE.adv, 'Housing', 'house'],
     ['hirelings', D.HIRE.adv, 'Workers', 'users']
-  ]) if (level > from && level <= to) { gains.push(title); DQ.notify({ kind: 'unlock', key: 'feature:' + page, page, icon, title: `${title} unlocked`, text: `You can now explore ${title.toLowerCase()} in World.`, action: { label: `Open ${title}`, fn: () => DQ.go(page) }, sound: 'unlock', ttl: 12000 }); }
+  ]) if (level > from && level <= to) { gains.push(title); DQ.notify({ kind: 'unlock', key: 'feature:' + page, page, icon, title: `${title} unlocked`, text: page === 'house' ? 'Build your cottage under Town.' : 'Hire help under Town.', action: { label: `Open ${title}`, fn: () => DQ.go(page) }, sound: 'unlock', ttl: 12000 }); }
   if (!DQ.sim.on) {
     DQ.log(`Hero level ${to} reached.`, 'quest'); DQ.emit('herolevel', from, to); /* live play only: js/weight.js answers it */
   }

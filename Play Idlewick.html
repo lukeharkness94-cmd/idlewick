@@ -258,6 +258,12 @@
 :root :is(.dp-pips,.dp-soilpips) i{border-radius:3px!important}
 :root .unique-fx.gear-special{border-radius:8px!important}
 :root .item-route-icon{border-radius:4px!important}
+/* Welcome Back: who noticed, between the diary and the numbers */
+:root .wb-noticed{margin:0}
+:root .wb-noticed ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+:root .wb-noticed li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,var(--panel));font:var(--fs-body)/1.35 var(--f-body);color:var(--ink)}
+:root .wb-noticed li>.ic{flex:none}
+:root .wb-noticed .wb-more{margin:4px 2px 0;font-size:var(--fs-meta);color:var(--mute)}
 /* bars: a rounded trough, the fill follows it */
 :root .bar{border-radius:4px!important}
 :root .bar>i{border-radius:inherit!important}
@@ -21774,7 +21780,7 @@ function onAdv(from, to) {
   for (const [page, level, title, icon] of [
     ['house', D.HOUSE.adv, 'Housing', 'house'],
     ['hirelings', D.HIRE.adv, 'Workers', 'users']
-  ]) if (level > from && level <= to) { gains.push(title); DQ.notify({ kind: 'unlock', key: 'feature:' + page, page, icon, title: `${title} unlocked`, text: `You can now explore ${title.toLowerCase()} in World.`, action: { label: `Open ${title}`, fn: () => DQ.go(page) }, sound: 'unlock', ttl: 12000 }); }
+  ]) if (level > from && level <= to) { gains.push(title); DQ.notify({ kind: 'unlock', key: 'feature:' + page, page, icon, title: `${title} unlocked`, text: page === 'house' ? 'Build your cottage under Town.' : 'Hire help under Town.', action: { label: `Open ${title}`, fn: () => DQ.go(page) }, sound: 'unlock', ttl: 12000 }); }
   if (!DQ.sim.on) {
     DQ.log(`Hero level ${to} reached.`, 'quest'); DQ.emit('herolevel', from, to); /* live play only: js/weight.js answers it */
   }
@@ -49472,6 +49478,17 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
     return `<p class="wb-diary"><span>${when} in ${esc(tn)}${weather}.</span> ${did} ${keeper}</p>`;
   }
 
+  /* who noticed (owner's check-in plan, 7 Dec 2026: diary, then who noticed, then the numbers): the news earned while
+     away (sum.awayNotes, js/engine.js), people and places first; levels and finds are already in the cards below */
+  const NEWS_SKIP = /^(lvl:|adv|perk:|mastery|mast:|creature:|drop:|rare:|discovery:|depthrare:)/;
+  function noticed(sum) {
+    const L = (sum.awayNotes || []).filter(o => o && o.title && !NEWS_SKIP.test(o.key || '') && Q.noteTier && Q.noteTier(o) !== 'log');
+    if (!L.length) return '';
+    const big = o => Q.noteTier(o) === 'big' ? 0 : 1, rows = L.slice().sort((a, b) => big(a) - big(b)), shown = rows.slice(0, 4);
+    const line = o => `<li style="--c:${esc(o.col || '#d8a64a')}">${o.icon ? Q.ico(o.icon) : ''}<span><b>${esc(String(o.title).replace(/<[^>]+>/g, ''))}</b>${o.text ? ` ${esc(String(o.text).replace(/<[^>]+>/g, ''))}` : ''}</span></li>`;
+    return `<section class="wb-noticed" aria-label="While you were away"><ul>${shown.map(line).join('')}</ul>${rows.length > shown.length ? `<p class="wb-more">${rows.length - shown.length} more in the bell</p>` : ''}</section>`;
+  }
+
   UI.welcomeBody = (sum, gap) => {
     UI.welcomeOwnsChips = true;
     const effective = sum.awayStart === undefined ? Q.offlineEff(gap) : sum.ms, quest = Q.mainQuestProgress?.();
@@ -49487,9 +49504,10 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
     const project = Q.returnChoices?.().find(choice => choice.art?.startsWith('project:'));
     const next = quest ? `<section class="wb-sec wb-main-quest"><h3>${esc(quest.name)}</h3><p>${esc(quest.label)} · <b>${quest.have} / ${quest.need}</b></p></section>` : '';
     return `<div class="wb wb-digest">
+      ${diary(sum, activities)}
+      ${noticed(sum)}
       <div class="wb-banner"><div class="wb-hello"><div class="wb-time">${Q.fmtTime(gap)} <small>away</small></div>
       ${Math.abs(effective - gap) >= 60000 ? `<p data-tip="text:${esc(Q.offlinePolicy())}">${Q.fmtTime(effective)} of work credited</p>` : ''}</div><span class="wb-status">${running}</span></div>
-      ${diary(sum, activities)}
       <div class="wb-totals"><b>${fmt(total(sum.xp || {}))} XP</b><b>${fmt(sum.coins || 0)} coins${sum.achCoins ? ` <small class="wb-ach-coins">· ${fmt(sum.achCoins)} from achievements</small>` : ''}</b></div>
       ${updates.join('')}${purchases.join('')}${recovery}${next}
       <div class="wb-activities">${activities.map(activityCard).join('')}</div>
