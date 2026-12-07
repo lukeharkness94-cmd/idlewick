@@ -62,9 +62,14 @@ UI.DO.recoverloot=id=>spendOnce(()=>{Q.recoverLoot(id);UI.renderHud();UI.render(
 UI.DO.skillcommission=sk=>{if(!D.SKILL_COMMISSIONS[sk])return;UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=sk;UI.skillCommissionSelected=sk;UI.skillCommissionRank=null;enterShop();};
 UI.DO.commissionrank=(sk,r)=>{if(!D.SKILL_COMMISSIONS[sk]||![1,2,3].includes(+r))return;UI.skillCommissionSelected=sk;UI.skillCommissionRank=+r;enterShop();};
 UI.DO.buycommission=sk=>spendOnce(()=>{if(Q.buySkillCommission(sk,UI.skillCommissionRank??undefined))UI.skillCommissionRank=null;UI.renderHud();UI.render(false);});
-const shortcut=sk=>`<button class="linkish skill-shop-link" data-do="skillupgrades" data-a="${sk}" aria-label="${esc(D.SK[sk].name)} upgrades" data-tip="text:Open ${esc(D.SK[sk].name)} shop upgrades">${ico('shop')}</button>`;
+/* the skill page buys its next tool in one click when it can (check-in plan, 7 Dec 2026: routine actions in two inputs
+   or fewer); otherwise the button opens that skill's shelf. Big spends still hold to confirm (UI.money's data-coins). */
+const nextTool=sk=>{const t=D.TOOLS.find(t=>t[1]===sk);if(!t)return null;const id=D.TOOL_ORDER.map(n=>'tool_'+t[0]+'_'+n).find(id=>D.ITEMS[id]&&!Q.toolUpgradeOwned(id));return id&&Q.shopUpgradeState(id).ready?id:null;};
+const shopButton=sk=>`<button class="linkish skill-shop-link" data-do="skillupgrades" data-a="${sk}" aria-label="${esc(D.SK[sk].name)} upgrades" data-tip="text:Open ${esc(D.SK[sk].name)} shop upgrades">${ico('shop')}</button>`;
+const shortcut=sk=>{const id=nextTool(sk);if(!id)return shopButton(sk);const it=D.ITEMS[id];
+ return `<button class="btn primary sm skill-upgrade-now" data-do="buyupgrade" data-a="${id}" aria-label="Upgrade to ${esc(it.name)}" data-tip="item:${id}">${Q.itemIco(it)}Upgrade ${UI.money(Q.buyPrice(id))}</button>${shopButton(sk)}`;};
 const taskPanel=UI.taskPanel;if(taskPanel)UI.taskPanel=(key,...args)=>{const raw=taskPanel(key,...args);return D.SK[key]?raw.replace(/(<section class="panel activity-choices"><div class="phead"><h2>.*?<\/h2>)/,'$1'+shortcut(key)):raw;};
-const hero=UI.skillHero;UI.skillHero=(sk,extra='')=>hero(sk,extra).replace('</h2>',`</h2><button class="linkish skill-shop-link" data-do="skillupgrades" data-a="${sk}" aria-label="${esc(D.SK[sk].name)} upgrades" data-tip="text:Open ${esc(D.SK[sk].name)} shop upgrades">${ico('shop')}</button>`);
+const hero=UI.skillHero;UI.skillHero=(sk,extra='')=>hero(sk,extra).replace('</h2>',`</h2>${shortcut(sk)}`);
 UI.DO.skillupgrades=sk=>{const tool=D.TOOLS.find(t=>t[1]===sk);if(tool){UI.skillCommissionSelected=null;UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=tool[0];enterShop();}else UI.DO.skillcommission(sk);};
 const commissionLocks=sk=>!Q.skillUnlocked(sk)?`<div class="skill-commission-locks">${Q.actionProgress(sk).map(r=>`<span data-tip="text:${esc(Q.reqLabel(r))}">${esc(({craft:'Crafted',smith:'Smithed',harvest:'Harvested',kill:'Victories',catch:'Fish caught',chop:'Gathered'})[r.stat]||Q.reqLabel(r).replace(/ level \d+/,''))}<b>${r.have} / ${r.need}</b></span>`).join('')}</div>`:'';
 const shop=UI.V.shop;

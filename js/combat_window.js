@@ -148,7 +148,10 @@ const shape = () => {
     } else previousRoute?.remove();
     /* line the tag up with the health bar's plate (the bar sits 14 px inside it) */
     { const tag = home && home !== body && home.querySelector(':scope>.cw-foe'), bar = tag && home.querySelector(':scope>.hpb');
-      if (tag && bar && bar.offsetWidth) { tag.style.left = (bar.offsetLeft - 14) + 'px'; tag.style.width = (bar.offsetWidth + 28) + 'px'; tag.style.right = 'auto'; } }
+      /* measured again on the next frame: mid-draw the bar can still be a sliver, and a card sized from it stayed 30 px wide
+         (7 Dec 2026); until the bar is real the stylesheet's plate width stands */
+      const align = () => { if (!tag || !bar || !tag.isConnected) return; if (bar.offsetWidth >= 120) { tag.style.left = (bar.offsetLeft - 14) + 'px'; tag.style.width = (bar.offsetWidth + 28) + 'px'; tag.style.right = 'auto'; } else tag.style.left = tag.style.width = tag.style.right = ''; };
+      align(); requestAnimationFrame(align); }
     arena && arena.classList.toggle('cw-peeking', !!UI.cwPeek);
     if (UI.cwPeek) { if (arena && !arena.querySelector('.cw-window')) { arena.insertAdjacentHTML('beforeend', windowHtml()); arena.querySelector('.cw-window .cw-head')?.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm cw-peek-close" data-do="cwpeek" data-a="0">${ico('close')}Back to the fight</button>`); } }
     else arena && arena.querySelector('.cw-window')?.remove();

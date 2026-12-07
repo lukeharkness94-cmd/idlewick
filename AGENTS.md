@@ -456,7 +456,7 @@ dated line to the history file.
   fewer puts them away), and a selected locked choice is always listed, so a route still lands on it. The full
   wording lives in the tooltip and the selected detail.
 - **Catalogue sizes**: comparable catalogues use fixed footprints (min width 260 design px), packed as many whole cards
-  per row as fit, never stretched or with shrunk/wrapped/clipped labels: production cards 180px high, simple shop stock
+  per row as fit, never stretched or with shrunk/wrapped/clipped labels: an activity's choices are 80px rows (Open journal, 7 Dec 2026), simple shop stock
   170px, tool upgrades 210px, workshop ranks 180px; the field guide uses one compact 86px index grid. Sparse panels stop
   after their contents. docs/menu-spacing-audit.md.
 - **Market day** (owner, 4 Dec 2026; `js/market_day.js`, `tests/market-day.cjs`): one town a day has its market day,

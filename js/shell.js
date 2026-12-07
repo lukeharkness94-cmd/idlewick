@@ -362,7 +362,11 @@ DQ.on('act', () => UI.packWarn(true));
   const DQ = window.DQ, UI = DQ.ui;
   const fit = () => {
     const el = document.getElementById('skilldock'); if (!el || innerWidth <= 860) { if (el) el.style.removeProperty('--dk-h'); document.documentElement.classList.remove('dock-fit'); return; }
-    const rows = el.querySelectorAll('.dk'), heads = [...el.querySelectorAll('.dk-h')]; if (!rows.length) return;
+    const rows = el.querySelectorAll('.dk'); if (!rows.length) return;
+    /* the group headings go first when the rows would not fit at their smallest (Larger on a 1280 x 720 laptop, 7 Dec 2026):
+       the skills keep their size and every row stays on screen */
+    el.classList.remove('dock-nohead');
+    const heads = [...el.querySelectorAll('.dk-h')];
     const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, side = el.closest('aside.sidebar'),
       /* the rail's own inner bottom when it has one (its padding and the page's both differ by look), else the window less a margin */
       bottom = side ? side.getBoundingClientRect().top / z + side.clientHeight - (parseFloat(getComputedStyle(side).paddingBottom) || 0) - 2 : innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
@@ -373,7 +377,16 @@ DQ.on('act', () => UI.packWarn(true));
     /* 28 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026): with a task
        running, rows of 30 ran 31 px past a 1280 x 720 window */
     const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32;
-    const h = Math.max(minimum, Math.min(64, Math.floor(avail / rows.length)));
+    if (heads.length && Math.floor(avail / rows.length) < minimum) {
+      el.classList.add('dock-nohead');
+      const back = heads.reduce((height, element) => height + element.getBoundingClientRect().height / z + gap, 0);
+      /* the dock's own bottom padding counts too; a row may give up two more pixels here, its emblem and name still whole */
+      const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+      return set(Math.max(minimum - 2, Math.min(64, Math.floor((avail + back - pad) / rows.length))));
+    }
+    set(Math.max(minimum, Math.min(64, Math.floor(avail / rows.length))));
+  };
+  const set = h => { const el = document.getElementById('skilldock');
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
   };
   const render0 = UI.renderDock;

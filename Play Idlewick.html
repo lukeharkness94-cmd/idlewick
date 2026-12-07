@@ -264,6 +264,13 @@
 :root .wb-noticed li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,var(--panel));font:var(--fs-body)/1.35 var(--f-body);color:var(--ink)}
 :root .wb-noticed li>.ic{flex:none}
 :root .wb-noticed .wb-more{margin:4px 2px 0;font-size:var(--fs-meta);color:var(--mute)}
+/* Shop: Ready now, then one skill dropdown */
+:root .shop-ready-now{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+:root .shop-ready-now>b{font:600 var(--fs-label) var(--f-body);color:var(--ink);margin-right:4px}
+:root .shop-ready-buy{display:inline-flex;align-items:center;gap:6px}
+:root #skilldock.dock-nohead .dk-h{display:none!important}
+:root .shop-ready-more{align-self:center;font-size:var(--fs-meta);color:var(--mute);padding:0 6px;cursor:help}
+:root .shop-skill-pick{display:flex;margin:0 0 10px}
 /* bars: a rounded trough, the fill follows it */
 :root .bar{border-radius:4px!important}
 :root .bar>i{border-radius:inherit!important}
@@ -7405,7 +7412,7 @@ html.calm .lw-dd-list{animation:none}
   html.lw-1600 #view .combat-x.cw-fighting .cx-tools{grid-column:2;grid-row:1;margin:0}
   html.lw-1600 #view .combat-x.cw-fighting .cx-go{grid-column:3;grid-row:1}
   #view .combat-x.cw-reorg.cw-fighting>.combat-live{
-    display:grid!important;grid-template-rows:auto minmax(0,1fr) auto
+    display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) /* never wider than the page: at Larger on a 1280 x 720 laptop the creature strip pushed the fight 47 px past the window (7 Dec 2026) */
   }
   #view .combat-x.cw-reorg.cw-fighting>.combat-live>.encounter-arena{min-height:0!important}
   #view .combat-x.cw-fighting .combat-hud{height:clamp(156px,calc(var(--vh) * 17),175px)}
@@ -27880,7 +27887,11 @@ DQ.on('act', () => UI.packWarn(true));
   const DQ = window.DQ, UI = DQ.ui;
   const fit = () => {
     const el = document.getElementById('skilldock'); if (!el || innerWidth <= 860) { if (el) el.style.removeProperty('--dk-h'); document.documentElement.classList.remove('dock-fit'); return; }
-    const rows = el.querySelectorAll('.dk'), heads = [...el.querySelectorAll('.dk-h')]; if (!rows.length) return;
+    const rows = el.querySelectorAll('.dk'); if (!rows.length) return;
+    /* the group headings go first when the rows would not fit at their smallest (Larger on a 1280 x 720 laptop, 7 Dec 2026):
+       the skills keep their size and every row stays on screen */
+    el.classList.remove('dock-nohead');
+    const heads = [...el.querySelectorAll('.dk-h')];
     const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, side = el.closest('aside.sidebar'),
       /* the rail's own inner bottom when it has one (its padding and the page's both differ by look), else the window less a margin */
       bottom = side ? side.getBoundingClientRect().top / z + side.clientHeight - (parseFloat(getComputedStyle(side).paddingBottom) || 0) - 2 : innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
@@ -27891,7 +27902,16 @@ DQ.on('act', () => UI.packWarn(true));
     /* 28 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026): with a task
        running, rows of 30 ran 31 px past a 1280 x 720 window */
     const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32;
-    const h = Math.max(minimum, Math.min(64, Math.floor(avail / rows.length)));
+    if (heads.length && Math.floor(avail / rows.length) < minimum) {
+      el.classList.add('dock-nohead');
+      const back = heads.reduce((height, element) => height + element.getBoundingClientRect().height / z + gap, 0);
+      /* the dock's own bottom padding counts too; a row may give up two more pixels here, its emblem and name still whole */
+      const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+      return set(Math.max(minimum - 2, Math.min(64, Math.floor((avail + back - pad) / rows.length))));
+    }
+    set(Math.max(minimum, Math.min(64, Math.floor(avail / rows.length))));
+  };
+  const set = h => { const el = document.getElementById('skilldock');
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
   };
   const render0 = UI.renderDock;
@@ -51858,13 +51878,17 @@ const railOrder=()=>{const ids=['melee','ranged','magic',...(UI.skillDockOrder?U
 UI.shelfSkill=sk=>sk!=='defence'&&sk!=='hitpoints';
 const familyNav=()=>{
  const at=railOrder(),skills=[...families.map(f=>({...f, action:'toolfamily', ready:readyCount(f.ids)})),...UI.shopSkillExtraNav()].filter(f=>UI.shelfSkill(f.sk)).sort((a,b)=>at(a.sk)-at(b.sk));
- const ready=skills.filter(f=>f.ready).length;
- return `<div class="shop-skill-browser"><nav id="shop-skill-families" class="tool-families show-all" aria-label="Skill upgrades">${skills.map(f=>{
-  const selected=f.key===(UI.skillCommissionSelected||UI.shopToolFamily),locked=!Q.skillUnlocked(f.sk);
-  return locked?`<button class="btn locked" disabled aria-disabled="true" data-a="${f.key}" data-tip="text:Learn ${esc(D.SK[f.sk].name)} first">${ico('lock')}<span>${esc(f.label)}</span></button>`:`<button class="btn ${selected?'on':''}" data-do="${f.action}" data-a="${f.key}" aria-pressed="${selected}">${UI.activityIcon(f.sk)}<span>${esc(f.label)}</span>${cue(f.ready)}</button>`;
- }).join('')}</nav></div>`;
+ /* one dropdown in rail order instead of a wall of seventeen buttons, and first a Ready now shelf: every next upgrade
+    you can afford, bought in one click (check-in plan, 7 Dec 2026; big spends still hold to confirm) */
+ const cur=skills.find(f=>f.key===(UI.skillCommissionSelected||UI.shopToolFamily))||skills[0];
+ const opts=skills.map(f=>({value:f.key,label:f.label,icon:Q.skillUnlocked(f.sk)?UI.activityIcon(f.sk):ico('lock'),note:!Q.skillUnlocked(f.sk)?'Not learned yet':f.ready?f.ready+' ready':''}));
+ const READY_CAP=6; /* a shelf, not a wall: the first six in rail order, the rest counted */
+ const readyNow=[...families.map(f=>{const id=f.ids.find(id=>!Q.toolUpgradeOwned(id));return id&&UI.shelfSkill(f.sk)&&Q.shopUpgradeState(id).ready?{sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buyupgrade" data-a="${id}" data-tip="item:${id}">${Q.itemIco(D.ITEMS[id])}<span>${esc(D.ITEMS[id].name)}</span>${UI.money(Q.buyPrice(id))}</button>`}:null;}),
+  ...UI.shopSkillExtraNav().filter(f=>f.ready&&UI.shelfSkill(f.sk)).map(f=>{const st=Q.skillCommission(f.sk);return {sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buycommission" data-a="${f.sk}" data-tip="text:${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}: ${esc(f.label)} XP +${3*st.next}%">${UI.activityIcon(f.sk)}<span>${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}</span>${UI.money(st.cost.coins)}</button>`};})].filter(Boolean).sort((a,b)=>at(a.sk)-at(b.sk));
+ return `<div class="shop-skill-browser">${readyNow.length?`<div class="shop-ready-now" role="group" aria-label="Ready now"><b>Ready now</b>${readyNow.slice(0,READY_CAP).map(r=>r.html).join('')}${readyNow.length>READY_CAP?`<span class="shop-ready-more" data-tip="text:Also ready: ${esc(readyNow.slice(READY_CAP).map(r=>D.SK[r.sk].name).join(', '))}. Pick the skill below.">+${readyNow.length-READY_CAP} more</span>`:''}</div>`:''}<nav id="shop-skill-families" class="tool-families shop-skill-pick" aria-label="Skill upgrades">${UI.dropdown({id:'shopskill',label:'Skill',value:cur&&cur.key,options:opts,act:{do:'shopskillpick',a:''}})}</nav></div>`;
 };
 /* acquired upgrades leave the shelf unless asked for (owner, 4 Dec: "have a tick 'show items already unlocked'") */
+UI.DO.shopskillpick=(a,key)=>{const f=families.find(f=>f.key===key),sk=f?f.sk:key;if(!Q.skillUnlocked(sk))return Q.toast('Learn '+D.SK[sk].name+' first',true);UI.skillCommissionRank=null;if(f)UI.DO.toolfamily(key);else UI.DO.skillcommission(key);};
 UI.showOwned=()=>!!Q.S.settings.showOwned;
 UI.ownedToggle=n=>n?`<button class="filter-toggle ${UI.showOwned()?'on':''}" role="switch" aria-checked="${UI.showOwned()}" data-do="shopshowowned"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Show owned</span><b>${UI.showOwned()?'On':'Off'}</b></button>`:'';
 const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small>${UI.marketTag?UI.marketTag():''}</div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
@@ -52341,9 +52365,14 @@ UI.DO.recoverloot=id=>spendOnce(()=>{Q.recoverLoot(id);UI.renderHud();UI.render(
 UI.DO.skillcommission=sk=>{if(!D.SKILL_COMMISSIONS[sk])return;UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=sk;UI.skillCommissionSelected=sk;UI.skillCommissionRank=null;enterShop();};
 UI.DO.commissionrank=(sk,r)=>{if(!D.SKILL_COMMISSIONS[sk]||![1,2,3].includes(+r))return;UI.skillCommissionSelected=sk;UI.skillCommissionRank=+r;enterShop();};
 UI.DO.buycommission=sk=>spendOnce(()=>{if(Q.buySkillCommission(sk,UI.skillCommissionRank??undefined))UI.skillCommissionRank=null;UI.renderHud();UI.render(false);});
-const shortcut=sk=>`<button class="linkish skill-shop-link" data-do="skillupgrades" data-a="${sk}" aria-label="${esc(D.SK[sk].name)} upgrades" data-tip="text:Open ${esc(D.SK[sk].name)} shop upgrades">${ico('shop')}</button>`;
+/* the skill page buys its next tool in one click when it can (check-in plan, 7 Dec 2026: routine actions in two inputs
+   or fewer); otherwise the button opens that skill's shelf. Big spends still hold to confirm (UI.money's data-coins). */
+const nextTool=sk=>{const t=D.TOOLS.find(t=>t[1]===sk);if(!t)return null;const id=D.TOOL_ORDER.map(n=>'tool_'+t[0]+'_'+n).find(id=>D.ITEMS[id]&&!Q.toolUpgradeOwned(id));return id&&Q.shopUpgradeState(id).ready?id:null;};
+const shopButton=sk=>`<button class="linkish skill-shop-link" data-do="skillupgrades" data-a="${sk}" aria-label="${esc(D.SK[sk].name)} upgrades" data-tip="text:Open ${esc(D.SK[sk].name)} shop upgrades">${ico('shop')}</button>`;
+const shortcut=sk=>{const id=nextTool(sk);if(!id)return shopButton(sk);const it=D.ITEMS[id];
+ return `<button class="btn primary sm skill-upgrade-now" data-do="buyupgrade" data-a="${id}" aria-label="Upgrade to ${esc(it.name)}" data-tip="item:${id}">${Q.itemIco(it)}Upgrade ${UI.money(Q.buyPrice(id))}</button>${shopButton(sk)}`;};
 const taskPanel=UI.taskPanel;if(taskPanel)UI.taskPanel=(key,...args)=>{const raw=taskPanel(key,...args);return D.SK[key]?raw.replace(/(<section class="panel activity-choices"><div class="phead"><h2>.*?<\/h2>)/,'$1'+shortcut(key)):raw;};
-const hero=UI.skillHero;UI.skillHero=(sk,extra='')=>hero(sk,extra).replace('</h2>',`</h2><button class="linkish skill-shop-link" data-do="skillupgrades" data-a="${sk}" aria-label="${esc(D.SK[sk].name)} upgrades" data-tip="text:Open ${esc(D.SK[sk].name)} shop upgrades">${ico('shop')}</button>`);
+const hero=UI.skillHero;UI.skillHero=(sk,extra='')=>hero(sk,extra).replace('</h2>',`</h2>${shortcut(sk)}`);
 UI.DO.skillupgrades=sk=>{const tool=D.TOOLS.find(t=>t[1]===sk);if(tool){UI.skillCommissionSelected=null;UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=tool[0];enterShop();}else UI.DO.skillcommission(sk);};
 const commissionLocks=sk=>!Q.skillUnlocked(sk)?`<div class="skill-commission-locks">${Q.actionProgress(sk).map(r=>`<span data-tip="text:${esc(Q.reqLabel(r))}">${esc(({craft:'Crafted',smith:'Smithed',harvest:'Harvested',kill:'Victories',catch:'Fish caught',chop:'Gathered'})[r.stat]||Q.reqLabel(r).replace(/ level \d+/,''))}<b>${r.have} / ${r.need}</b></span>`).join('')}</div>`:'';
 const shop=UI.V.shop;
@@ -55515,7 +55544,10 @@ const shape = () => {
     } else previousRoute?.remove();
     /* line the tag up with the health bar's plate (the bar sits 14 px inside it) */
     { const tag = home && home !== body && home.querySelector(':scope>.cw-foe'), bar = tag && home.querySelector(':scope>.hpb');
-      if (tag && bar && bar.offsetWidth) { tag.style.left = (bar.offsetLeft - 14) + 'px'; tag.style.width = (bar.offsetWidth + 28) + 'px'; tag.style.right = 'auto'; } }
+      /* measured again on the next frame: mid-draw the bar can still be a sliver, and a card sized from it stayed 30 px wide
+         (7 Dec 2026); until the bar is real the stylesheet's plate width stands */
+      const align = () => { if (!tag || !bar || !tag.isConnected) return; if (bar.offsetWidth >= 120) { tag.style.left = (bar.offsetLeft - 14) + 'px'; tag.style.width = (bar.offsetWidth + 28) + 'px'; tag.style.right = 'auto'; } else tag.style.left = tag.style.width = tag.style.right = ''; };
+      align(); requestAnimationFrame(align); }
     arena && arena.classList.toggle('cw-peeking', !!UI.cwPeek);
     if (UI.cwPeek) { if (arena && !arena.querySelector('.cw-window')) { arena.insertAdjacentHTML('beforeend', windowHtml()); arena.querySelector('.cw-window .cw-head')?.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm cw-peek-close" data-do="cwpeek" data-a="0">${ico('close')}Back to the fight</button>`); } }
     else arena && arena.querySelector('.cw-window')?.remove();

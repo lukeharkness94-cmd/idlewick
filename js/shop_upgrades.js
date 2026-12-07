@@ -46,13 +46,17 @@ const railOrder=()=>{const ids=['melee','ranged','magic',...(UI.skillDockOrder?U
 UI.shelfSkill=sk=>sk!=='defence'&&sk!=='hitpoints';
 const familyNav=()=>{
  const at=railOrder(),skills=[...families.map(f=>({...f, action:'toolfamily', ready:readyCount(f.ids)})),...UI.shopSkillExtraNav()].filter(f=>UI.shelfSkill(f.sk)).sort((a,b)=>at(a.sk)-at(b.sk));
- const ready=skills.filter(f=>f.ready).length;
- return `<div class="shop-skill-browser"><nav id="shop-skill-families" class="tool-families show-all" aria-label="Skill upgrades">${skills.map(f=>{
-  const selected=f.key===(UI.skillCommissionSelected||UI.shopToolFamily),locked=!Q.skillUnlocked(f.sk);
-  return locked?`<button class="btn locked" disabled aria-disabled="true" data-a="${f.key}" data-tip="text:Learn ${esc(D.SK[f.sk].name)} first">${ico('lock')}<span>${esc(f.label)}</span></button>`:`<button class="btn ${selected?'on':''}" data-do="${f.action}" data-a="${f.key}" aria-pressed="${selected}">${UI.activityIcon(f.sk)}<span>${esc(f.label)}</span>${cue(f.ready)}</button>`;
- }).join('')}</nav></div>`;
+ /* one dropdown in rail order instead of a wall of seventeen buttons, and first a Ready now shelf: every next upgrade
+    you can afford, bought in one click (check-in plan, 7 Dec 2026; big spends still hold to confirm) */
+ const cur=skills.find(f=>f.key===(UI.skillCommissionSelected||UI.shopToolFamily))||skills[0];
+ const opts=skills.map(f=>({value:f.key,label:f.label,icon:Q.skillUnlocked(f.sk)?UI.activityIcon(f.sk):ico('lock'),note:!Q.skillUnlocked(f.sk)?'Not learned yet':f.ready?f.ready+' ready':''}));
+ const READY_CAP=6; /* a shelf, not a wall: the first six in rail order, the rest counted */
+ const readyNow=[...families.map(f=>{const id=f.ids.find(id=>!Q.toolUpgradeOwned(id));return id&&UI.shelfSkill(f.sk)&&Q.shopUpgradeState(id).ready?{sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buyupgrade" data-a="${id}" data-tip="item:${id}">${Q.itemIco(D.ITEMS[id])}<span>${esc(D.ITEMS[id].name)}</span>${UI.money(Q.buyPrice(id))}</button>`}:null;}),
+  ...UI.shopSkillExtraNav().filter(f=>f.ready&&UI.shelfSkill(f.sk)).map(f=>{const st=Q.skillCommission(f.sk);return {sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buycommission" data-a="${f.sk}" data-tip="text:${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}: ${esc(f.label)} XP +${3*st.next}%">${UI.activityIcon(f.sk)}<span>${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}</span>${UI.money(st.cost.coins)}</button>`};})].filter(Boolean).sort((a,b)=>at(a.sk)-at(b.sk));
+ return `<div class="shop-skill-browser">${readyNow.length?`<div class="shop-ready-now" role="group" aria-label="Ready now"><b>Ready now</b>${readyNow.slice(0,READY_CAP).map(r=>r.html).join('')}${readyNow.length>READY_CAP?`<span class="shop-ready-more" data-tip="text:Also ready: ${esc(readyNow.slice(READY_CAP).map(r=>D.SK[r.sk].name).join(', '))}. Pick the skill below.">+${readyNow.length-READY_CAP} more</span>`:''}</div>`:''}<nav id="shop-skill-families" class="tool-families shop-skill-pick" aria-label="Skill upgrades">${UI.dropdown({id:'shopskill',label:'Skill',value:cur&&cur.key,options:opts,act:{do:'shopskillpick',a:''}})}</nav></div>`;
 };
 /* acquired upgrades leave the shelf unless asked for (owner, 4 Dec: "have a tick 'show items already unlocked'") */
+UI.DO.shopskillpick=(a,key)=>{const f=families.find(f=>f.key===key),sk=f?f.sk:key;if(!Q.skillUnlocked(sk))return Q.toast('Learn '+D.SK[sk].name+' first',true);UI.skillCommissionRank=null;if(f)UI.DO.toolfamily(key);else UI.DO.skillcommission(key);};
 UI.showOwned=()=>!!Q.S.settings.showOwned;
 UI.ownedToggle=n=>n?`<button class="filter-toggle ${UI.showOwned()?'on':''}" role="switch" aria-checked="${UI.showOwned()}" data-do="shopshowowned"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Show owned</span><b>${UI.showOwned()?'On':'Off'}</b></button>`:'';
 const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small>${UI.marketTag?UI.marketTag():''}</div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};

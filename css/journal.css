@@ -257,6 +257,13 @@
 :root .wb-noticed li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,var(--panel));font:var(--fs-body)/1.35 var(--f-body);color:var(--ink)}
 :root .wb-noticed li>.ic{flex:none}
 :root .wb-noticed .wb-more{margin:4px 2px 0;font-size:var(--fs-meta);color:var(--mute)}
+/* Shop: Ready now, then one skill dropdown */
+:root .shop-ready-now{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+:root .shop-ready-now>b{font:600 var(--fs-label) var(--f-body);color:var(--ink);margin-right:4px}
+:root .shop-ready-buy{display:inline-flex;align-items:center;gap:6px}
+:root #skilldock.dock-nohead .dk-h{display:none!important}
+:root .shop-ready-more{align-self:center;font-size:var(--fs-meta);color:var(--mute);padding:0 6px;cursor:help}
+:root .shop-skill-pick{display:flex;margin:0 0 10px}
 /* bars: a rounded trough, the fill follows it */
 :root .bar{border-radius:4px!important}
 :root .bar>i{border-radius:inherit!important}

@@ -2334,7 +2334,7 @@ html.calm .lw-dd-list{animation:none}
   html.lw-1600 #view .combat-x.cw-fighting .cx-tools{grid-column:2;grid-row:1;margin:0}
   html.lw-1600 #view .combat-x.cw-fighting .cx-go{grid-column:3;grid-row:1}
   #view .combat-x.cw-reorg.cw-fighting>.combat-live{
-    display:grid!important;grid-template-rows:auto minmax(0,1fr) auto
+    display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) /* never wider than the page: at Larger on a 1280 x 720 laptop the creature strip pushed the fight 47 px past the window (7 Dec 2026) */
   }
   #view .combat-x.cw-reorg.cw-fighting>.combat-live>.encounter-arena{min-height:0!important}
   #view .combat-x.cw-fighting .combat-hud{height:clamp(156px,calc(var(--vh) * 17),175px)}
