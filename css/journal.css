@@ -71,6 +71,7 @@
 :root .tag,:root .dp-chip{background:rgba(90,58,30,.13)!important;color:#4a3826!important}
 :root .arena :is(.tag,.dp-chip){color:inherit!important}
 
+@media (min-width:861px){
 /* ---- shell: slim top bar, grouped rail ---- */
 :root #app{grid-template-columns:236px minmax(0,1fr)!important;gap:14px!important;padding-block:12px!important}
 :root aside.sidebar{width:236px!important;padding:10px 10px 8px!important;backdrop-filter:none!important}
@@ -96,11 +97,18 @@
 :root #pagebar :is(.stab,.tab).on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important;border-radius:0!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
 /* ---- workbench: choose | check | do ---- */
 :root .activity-workspace{grid-template-columns:410px minmax(0,1fr)!important;gap:12px!important}
-:root .workspace-options{order:-1!important}
+:root .workspace-options{grid-column:1!important;grid-row:1!important}
+:root .workspace-focus{grid-column:2!important;grid-row:1!important}
+:root .activity-workspace:has(>.activity-toolbar){grid-template-rows:auto minmax(0,1fr)!important}
+:root .activity-workspace:has(>.activity-toolbar)>.workspace-options,:root .activity-workspace:has(>.activity-toolbar)>.workspace-focus{grid-row:2!important}
+:root .activity-toolbar{grid-column:1/-1!important;grid-row:1!important;padding:8px 14px!important;display:flex!important;flex-wrap:wrap!important;gap:6px 18px!important;align-items:center!important}
+:root .activity-toolbar .recipe-categories{display:flex!important;flex-wrap:wrap!important;gap:6px 22px!important;align-items:center!important;margin:0!important}
+:root .activity-toolbar .rc-row{display:flex!important;flex-wrap:wrap!important;gap:6px 8px!important;align-items:center!important}
+:root .activity-toolbar .rc-chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
 :root .activity-choices .illustrated-choices{grid-template-columns:minmax(0,1fr)!important;gap:7px!important;grid-auto-rows:auto!important;align-content:start!important;padding:4px!important}
 :root .activity-choices .illustrated-card{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;text-align:left!important;column-gap:14px!important;row-gap:1px!important;min-height:0!important;height:78px!important;max-height:78px!important;padding:6px 14px 6px 8px!important;width:auto!important;overflow:hidden!important}
 :root .activity-choices .illustrated-card .choice-art{grid-column:1!important;grid-row:1/3!important;padding:0!important;align-self:center!important}
-:root .activity-choices .illustrated-card>b{grid-column:2!important;grid-row:1!important;align-self:end!important;min-height:0!important;height:auto!important;max-height:24px!important;line-height:1.1!important;padding:0!important;margin:0!important;text-align:left!important}
+:root .activity-choices .illustrated-card>b{grid-column:2!important;grid-row:1!important;align-self:end!important;min-height:0!important;height:auto!important;line-height:1.2!important;padding:0!important;margin:0!important;text-align:left!important;white-space:nowrap!important;overflow:visible!important}
 :root .activity-choices .illustrated-card>small{grid-column:2!important;grid-row:2!important;align-self:start!important;min-height:0!important;height:auto!important;line-height:1.2!important;padding:0!important;margin:0!important;justify-content:flex-start!important}
 :root .activity-choices .illustrated-card>.choice-state{grid-column:3!important;grid-row:1/3!important;align-self:center!important;margin:0!important;padding:0!important}
 :root .activity-choices .illustrated-card>.study-bar{display:none!important}
@@ -150,6 +158,8 @@
 :root.short #skilldock .dk-group{padding-top:2px!important;line-height:1.15!important}
 :root .workspace-options{align-self:stretch!important;min-height:0!important;max-height:100%!important}
 :root .activity-choices{max-height:100%!important;min-height:0!important}
+
+}
 
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}

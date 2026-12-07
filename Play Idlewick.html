@@ -5,6 +5,173 @@
 <title>Idlewick</title>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style>/* Open journal (owner, 7 Dec 2026): the game's one look. An oak frame (top bar, skill rail, sub-tab strip) around
+   parchment pages, with cream rows and cards for the things you choose. This file is the top presentation layer: it is
+   loaded first so its layer outranks every other sheet, and it holds the colour jobs, the button tiers and the
+   Workbench layout. AGENTS.md section 2 (Open journal) and section 3 (Shell, Workbench) are the rules; edit values
+   here, not in per-page skins.
+     frame      #6e4c2d  top bar, rail, sub-tab strip: where you are and where you can go
+     desk       #e4d3aa  page panels
+     cream      #f7efd9  things you choose (rows, cards, quest entries) and things you read
+     brass      #e8b44e  where you are, what is selected
+     green      #79ad66  the one main action in a panel, and "working"
+     red        #c25443  danger and health
+     leather    #8f4f1f  the page-title ribbon, one colour on every page
+     outline    no fill  every secondary button
+   Button tiers: primary (green, the only full ink ring and drop), choice (cream), secondary (outline), navigation
+   (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
+@layer journal{
+:root{--panel:#e4d3aa!important;--panel2:#d9c698!important;--line:#bfa877!important;--line2:#a88c5c!important;--ground:#cdb98a!important;--ink:#2e2216!important;--mute:#6a5440!important;--brass:#8a5a12!important;--brass-hi:#a36a14!important;--brass-lo:#c9a468!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#2a1a0e!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--px-well:#f7efd9!important;--parch:#f7efd9!important;--parch-sink:inset 0 0 0 2px #cdb98a!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f8eed6!important;--stone:rgba(42,26,14,.05)!important;--stone-ink:#2a1a0e!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(90,58,30,.13)!important;--pip-off:#bfa877!important;--slot:#cdb98a!important;--slot-lo:#9a7f52!important;--slot-hi:#e6d6ae!important;}
+:root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e4d3aa!important;border:0!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;border-radius:12px!important;}
+:root aside.sidebar,:root #hud{background-color:#6e4c2d!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--ink:#f8eed6!important;--mute:#f0e0bf!important;color:#f8eed6!important;--brass:#f2c35c!important}
+:root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
+:root .dk,:root .cg-tile,:root .hub.combat-entry,:root .tnav,:root .stab,:root .tab,:root .now-go,:root .now-plan,:root .now-stop,:root .iconb{background:transparent!important;box-shadow:none!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#5a4630!important;--ctl-ink:#2a1a0e!important;border-radius:8px!important;}
+:root .dk:hover,:root .cg-tile:hover,:root .hub.combat-entry:hover,:root .tnav:hover,:root .stab:hover,:root .tab:hover,:root .now-go:hover,:root .now-plan:hover,:root .now-stop:hover,:root .iconb:hover{background:rgba(42,26,14,.08)!important}
+:root .dk.on,:root .cg-tile.on,:root .hub.combat-entry.on,:root .tnav.on,:root .stab.on,:root .tab.on,:root .now-go.on,:root .now-plan.on,:root .now-stop.on,:root .iconb.on,:root .stab[aria-selected=true],:root .tab[aria-selected=true]{background:#e8b44e!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#2a1a0e!important;--ctl-ink:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important;}
+:root .dk,:root .cg-tile,:root .hub.combat-entry,:root .tnav,:root .stab,:root .tab,:root .now-go,:root .now-plan,:root .now-stop,:root .iconb *{color:inherit!important}
+:root .dk .bar,:root .cg-tile .bar,:root .combat-entry .bar{background:rgba(42,26,14,.28)!important;box-shadow:none!important;height:4px!important;border-radius:2px!important}
+:root .topnav{}
+:root .illustrated-card,:root .qrow,:root .spell,:root .mu-t,:root .cw-creature-choice,:root .cw-area-choice,:root .food-tile,:root .ab-tile,:root .ss-weapon,:root .ss-cl,:root .cw-mon-art{background:#f7efd9!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#5a4630!important;--ctl-ink:#2a1a0e!important;--ctl-mute:#5a4630!important;box-shadow:0 0 0 2px #2a1a0e,0 2px 0 2px #2a1a0e!important;border-radius:8px!important;}
+:root .illustrated-card:hover,:root .qrow:hover,:root .spell:hover,:root .mu-t:hover,:root .cw-creature-choice:hover,:root .cw-area-choice:hover,:root .food-tile:hover,:root .ab-tile:hover,:root .ss-weapon:hover,:root .ss-cl:hover,:root .cw-mon-art:hover{background:#fdf7e6!important}
+:root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked,:root .ab-tile.empty{background:rgba(90,58,30,.10)!important;box-shadow:inset 0 0 0 2px rgba(90,58,30,.16)!important;color:#6f5b42!important;--ink:#6f5b42!important;--mute:#6f5b42!important;--ctl-ink:#6f5b42!important;--ctl-mute:#6f5b42!important;}
+:root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked *{color:#6f5b42!important}
+:root .illustrated-card.locked,:root .qrow.locked,:root .spell.locked,:root .mu-t.locked,:root .cw-creature-choice.locked,:root .cw-area-choice.locked,:root .food-tile.locked,:root .ab-tile.locked,:root .ss-weapon.locked,:root .ss-cl.locked,:root .cw-mon-art.locked :is(img,canvas,.ic){filter:brightness(0) opacity(.3)!important}
+:root .illustrated-card.selected,:root .qrow.selected,:root .spell.selected,:root .mu-t.selected,:root .cw-creature-choice.selected,:root .cw-area-choice.selected,:root .food-tile.selected,:root .ab-tile.selected,:root .ss-weapon.selected,:root .ss-cl.selected,:root .cw-mon-art.selected,:root .illustrated-card.on,:root .qrow.on,:root .spell.on,:root .mu-t.on,:root .cw-creature-choice.on,:root .cw-area-choice.on,:root .food-tile.on,:root .ab-tile.on,:root .ss-weapon.on,:root .ss-cl.on,:root .cw-mon-art.on,:root .illustrated-card.active,:root .qrow.active,:root .spell.active,:root .mu-t.active,:root .cw-creature-choice.active,:root .cw-area-choice.active,:root .food-tile.active,:root .ab-tile.active,:root .ss-weapon.active,:root .ss-cl.active,:root .cw-mon-art.active{background:#fdf7e6!important;box-shadow:0 0 0 2px #2a1a0e,0 0 0 5px #e8b44e,0 0 0 7px #2a1a0e,0 3px 0 7px #2a1a0e!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;--mute:#5a4630!important;--ctl-mute:#5a4630!important}
+:root .btn,:root .linkish,:root .chip,:root .pinbtn,:root .tog,:root .filter-toggle,:root .route-chip,:root .rl-i,:root .choice-button{background:rgba(42,26,14,.05)!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;--mute:#2a1a0e!important;box-shadow:inset 0 0 0 1.5px rgba(42,26,14,.5)!important;border-radius:8px!important;}
+:root .btn:hover,:root .linkish:hover,:root .chip:hover{background:rgba(42,26,14,.11)!important}
+:root .btn.on,:root .chip.on,:root .choice-button.on{background:#e8b44e!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important}
+:root .btn.primary{background:#79ad66!important;color:#13220e!important;--ink:#13220e!important;--ctl-ink:#13220e!important;box-shadow:0 0 0 2px #2a1a0e,0 4px 0 2px #2a1a0e!important;}
+:root .btn.primary:hover{background:#86ba72!important}
+:root .btn:disabled,:root .btn[disabled],:root .btn[aria-disabled=true]{opacity:.45!important;box-shadow:none!important}
+:root .slot,:root .eq,:root .need-tile,:root .ingredient,:root .qrv-tile{background:#cdb98a!important;border-radius:8px!important;box-shadow:inset 0 0 0 2px #9a7f52!important}
+:root .eq.empty{background:rgba(90,58,30,.12)!important;box-shadow:inset 0 0 0 2px rgba(90,58,30,.2)!important;color:#5a4630!important}
+:root .slot .n,:root .eq .n,:root .need-tile .n{background:#2a1a0e!important;color:#f8eed6!important;border-radius:3px!important}
+:root [data-rar=uncommon]{box-shadow:inset 0 0 0 3px #3f9a4c!important}
+:root [data-rar=rare]{box-shadow:inset 0 0 0 3px #3f7fd6!important}
+:root [data-rar=elite]{box-shadow:inset 0 0 0 3px #9a5ad6!important}
+:root [data-rar=legendary]{box-shadow:inset 0 0 0 3px #e8b820!important}
+:root [data-rar=mythical]{box-shadow:inset 0 0 0 3px #fff0b8!important}
+:root .slot.sel,:root .slot.on,:root .slot[aria-pressed=true]{box-shadow:inset 0 0 0 3px #e8b44e,0 0 0 2px #2a1a0e!important}
+:root input,:root select,:root textarea{background:#fdf7e6!important;color:#2a1a0e!important;box-shadow:inset 0 0 0 2px #b59c70!important;border-radius:8px!important}
+:root input::placeholder{color:#8a7558!important}
+:root .phead h2,:root .panel>h2,:root .panel h1,:root .panel>div>h2,:root .step-h{background:none!important;box-shadow:none!important;color:var(--ink)!important;padding:0!important;border-radius:0!important;transform:none!important;position:static!important;margin:0 0 4px!important;font-size:var(--fs-h2)!important}
+:root .arena{background-color:#141a26!important;--ink:#f8eed6!important;--mute:#e6d8b8!important;--panel:#6e4c2d!important;--panel2:#7a5634!important;--page:#16202f!important;--ground:#3b2817!important;--px-rim:#2a1a0e!important;--brass:#f2c35c!important;--line:#94704a!important}
+:root .arena .side .nm,:root .arena .side .nm *{color:#f8eed6!important}
+:root .panel h3{font-family:var(--f-body)!important;font-size:var(--fs-tag)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important}
+:root .activity-choices .phead h2,:root .journal-header h2,:root .shophead h2,:root .shop-upgrade-header h2,:root .panel.quest>h2{background:#8f4f1f!important;color:#fbf1d6!important;padding:5px 16px 4px!important;border-radius:6px!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important;font-size:var(--fs-h3)!important;margin:0!important}
+:root #tip{background:#efe2c2!important;color:#2e2216!important;--ink:#2e2216!important;--mute:#6a5440!important;box-shadow:0 0 0 2px #2a1a0e,0 6px 0 2px rgba(18,10,4,.45)!important;border-radius:8px!important;border:0!important}
+:root #tip *{border-color:#c9b48a!important}
+:root .portrait{background:#cdb98a!important}
+
+/* ---- oak frame: the top bar, the skill rail and the sub-tab strip carry cream lettering ---- */
+:root aside.sidebar,:root #hud,:root #pagebar{--brass-hi:#f6d47a!important;--warn:#f6d47a!important;--good:#9ee08a!important;--bad:#ffb2a2!important;--line:#94704a!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb,.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):not(.working){color:#f3e6c9!important;--ink:#f3e6c9!important;--mute:#e0cfa8!important;--ctl-ink:#f3e6c9!important;--ctl-mute:#e0cfa8!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb):not(.on):hover{background:rgba(255,235,190,.10)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary){background:rgba(255,235,190,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,235,190,.42)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):hover{background:rgba(255,235,190,.16)!important}
+:root aside.sidebar .dk-h{color:#f0e0bf!important}
+:root aside.sidebar .bar,:root #hud .bar{background:rgba(0,0,0,.35)!important}
+:root .panel .bar{background:rgba(42,26,14,.28)!important;box-shadow:none!important}
+:root .dk.working{box-shadow:inset 4px 0 0 #79ad66!important}
+:root .dk.on.working{box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important}
+:root .yield-tray,:root .depth{background:rgba(90,58,30,.12)!important}
+:root .tag,:root .dp-chip{background:rgba(90,58,30,.13)!important;color:#4a3826!important}
+:root .arena :is(.tag,.dp-chip){color:inherit!important}
+
+@media (min-width:861px){
+/* ---- shell: slim top bar, grouped rail ---- */
+:root #app{grid-template-columns:236px minmax(0,1fr)!important;gap:14px!important;padding-block:12px!important}
+:root aside.sidebar{width:236px!important;padding:10px 10px 8px!important;backdrop-filter:none!important}
+:root #hud{height:64px!important;min-height:0!important;padding-block:5px!important;backdrop-filter:none!important}
+:root #hud .h-name>small{display:none!important}
+:root #hud .h-hero{transform:scale(.86)!important;transform-origin:left center!important}
+:root .topnav{background:transparent!important;box-shadow:none!important}
+:root .topnav .tnav{height:46px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
+:root .topnav .tnav.on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important}
+:root #combatnav{display:flex!important;flex-direction:column!important;gap:2px!important}
+:root #combatnav .cg-tiles{display:flex!important;flex-direction:column!important;gap:2px!important;margin:0!important;padding-left:16px!important}
+:root #combatnav .cg-tile{display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:8px!important;align-items:center!important;height:34px!important;width:auto!important;padding:2px 10px 3px 6px!important;text-align:left!important}
+:root #combatnav .cg-tile img{grid-row:1/3!important}
+:root #combatnav .cg-tile .cg-t{display:flex!important;justify-content:space-between!important;align-items:baseline!important;width:100%!important;min-width:0!important}
+:root #combatnav .cg-tile .cg-t b{display:inline!important;font-family:var(--f-px)!important;font-weight:400!important;font-size:var(--fs-ctl)!important}
+:root #combatnav .cg-tile .bar{grid-column:2!important;width:100%!important}
+:root #skilldock{gap:2px!important}
+:root #skilldock .dk{padding:0 10px!important}
+:root #skilldock .dk-group{margin:0!important;padding:6px 0 0 8px!important;font-size:var(--fs-tag)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important;opacity:.9!important}
+/* ---- sub-tab strip: page tabs sit on their own oak strip ---- */
+:root #pagebar:has(.stab,.tab,button){background-color:#6e4c2d!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:5px 8px!important;--ink:#f8eed6!important;--mute:#f0e0bf!important}
+:root #pagebar :is(.stab,.tab){height:38px!important;background:transparent!important;box-shadow:none!important}
+:root #pagebar :is(.stab,.tab).on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important;border-radius:0!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
+/* ---- workbench: choose | check | do ---- */
+:root .activity-workspace{grid-template-columns:410px minmax(0,1fr)!important;gap:12px!important}
+:root .workspace-options{grid-column:1!important;grid-row:1!important}
+:root .workspace-focus{grid-column:2!important;grid-row:1!important}
+:root .activity-workspace:has(>.activity-toolbar){grid-template-rows:auto minmax(0,1fr)!important}
+:root .activity-workspace:has(>.activity-toolbar)>.workspace-options,:root .activity-workspace:has(>.activity-toolbar)>.workspace-focus{grid-row:2!important}
+:root .activity-toolbar{grid-column:1/-1!important;grid-row:1!important;padding:8px 14px!important;display:flex!important;flex-wrap:wrap!important;gap:6px 18px!important;align-items:center!important}
+:root .activity-toolbar .recipe-categories{display:flex!important;flex-wrap:wrap!important;gap:6px 22px!important;align-items:center!important;margin:0!important}
+:root .activity-toolbar .rc-row{display:flex!important;flex-wrap:wrap!important;gap:6px 8px!important;align-items:center!important}
+:root .activity-toolbar .rc-chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+:root .activity-choices .illustrated-choices{grid-template-columns:minmax(0,1fr)!important;gap:7px!important;grid-auto-rows:auto!important;align-content:start!important;padding:4px!important}
+:root .activity-choices .illustrated-card{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;text-align:left!important;column-gap:14px!important;row-gap:1px!important;min-height:0!important;height:78px!important;max-height:78px!important;padding:6px 14px 6px 8px!important;width:auto!important;overflow:hidden!important}
+:root .activity-choices .illustrated-card .choice-art{grid-column:1!important;grid-row:1/3!important;padding:0!important;align-self:center!important}
+:root .activity-choices .illustrated-card>b{grid-column:2!important;grid-row:1!important;align-self:end!important;min-height:0!important;height:auto!important;line-height:1.2!important;padding:0!important;margin:0!important;text-align:left!important;white-space:nowrap!important;overflow:visible!important}
+:root .activity-choices .illustrated-card>small{grid-column:2!important;grid-row:2!important;align-self:start!important;min-height:0!important;height:auto!important;line-height:1.2!important;padding:0!important;margin:0!important;justify-content:flex-start!important}
+:root .activity-choices .illustrated-card>.choice-state{grid-column:3!important;grid-row:1/3!important;align-self:center!important;margin:0!important;padding:0!important}
+:root .activity-choices .illustrated-card>.study-bar{display:none!important}
+:root .activity-choices .illustrated-card.selected>small{display:block!important}
+:root .activity-choices .illustrated-card>.bar.prog{display:none!important}
+:root .activity-choices .illustrated-card.locked{grid-template-columns:minmax(0,1fr)!important;height:38px!important;max-height:38px!important;padding:2px 14px!important}
+:root .activity-choices .illustrated-card.locked .choice-art{display:none!important}
+:root .activity-choices .illustrated-card.locked>b{display:none!important}
+:root .activity-choices .illustrated-card.locked>small{grid-column:1!important;grid-row:1!important;align-self:center!important}
+:root .activity-choices .locked-more{justify-self:start!important;height:34px!important;padding:0 12px!important;font-size:var(--fs-tag)!important}
+:root .activity-workspace{align-items:start!important}
+:root .workspace-focus{align-self:start!important;max-height:100%!important}
+:root .activity-stage{display:grid!important;grid-template-columns:720px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:12px 22px!important;padding:16px!important;height:auto!important;min-height:0!important;max-height:100%!important}
+:root .activity-scene{grid-column:1!important;grid-row:1/-1!important;align-self:start!important;width:720px!important;height:300px!important;max-height:none!important;margin:0!important;flex:none!important;border-radius:8px!important}
+:root .activity-scene canvas.work-layer{left:0!important;top:0!important}
+:root .work-tint{inset:0!important;width:auto!important;height:auto!important}
+:root .activity-caption{display:contents!important}
+:root .activity-controls{grid-column:2!important;grid-row:1!important;padding:0!important}
+:root .activity-controls .phead h2{font-size:var(--fs-h2)!important}
+:root .activity-actions .btn{height:48px!important}
+:root .activity-detail{grid-column:2!important;grid-row:2/span 2!important;padding:0!important;overflow:auto!important;min-height:0!important}
+:root .yield-tray{grid-column:1!important;grid-row:1/-1!important;align-self:start!important;margin-top:312px!important;border-radius:8px!important}
+:root.lw-1600 .activity-workspace{grid-template-columns:330px minmax(0,1fr)!important}
+:root.lw-1600 .activity-stage{grid-template-columns:420px minmax(0,1fr)!important;gap:10px 16px!important;padding:12px!important}
+:root.lw-1600 .activity-scene{width:420px!important;height:240px!important}
+:root.lw-1600 .yield-tray{margin-top:250px!important}
+:root.lw-1600 .activity-scene canvas.work-layer{left:-150px!important;top:-60px!important}
+/* ---- combat: the three abilities sit in one row so none is cut off ---- */
+:root .combat-abils .ab-slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* ---- feel: choices lift on hover (translate only), a sweep crosses the main button when its action starts ---- */
+:root .illustrated-card:not(.locked),:root .qrow{transition:translate .12s ease-out!important}
+:root .illustrated-card:not(.locked):hover,:root .qrow:hover{translate:0 -2px!important}
+:root.calm .illustrated-card:hover,:root.calm .qrow:hover{translate:none!important}
+:root .lw-sweep{position:fixed!important;z-index:60!important;pointer-events:none!important;border-radius:8px!important;overflow:hidden!important}
+:root .lw-sweep::before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)!important;transform:translateX(-100%)!important;animation:lw-sweep .32s ease-out forwards!important}
+/* ---- tooltips: the name first, the rest a moment later (Shift shows it all at once) ---- */
+:root #tip.brief>*:not(:first-child){display:none!important}
+/* ---- things that sit over a picture or the backdrop ---- */
+:root .home-scene>.btn{background:#f7efd9!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--ctl-ink:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 2px 0 2px #2a1a0e!important}
+:root .combat-targets .step-h{color:#f8eed6!important}
+:root .cwj-tabs .btn:not(.on){color:#f3e6c9!important;--ink:#f3e6c9!important;--ctl-ink:#f3e6c9!important;background:rgba(255,235,190,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,235,190,.42)!important}
+:root #combatnav .cg-tile small{color:inherit!important}
+/* ---- short laptop windows: the rail's extra rows tighten instead of running off the window ---- */
+:root.short #combatnav .cg-tile{height:26px!important;grid-template-rows:auto!important}
+:root.short #combatnav .cg-tile .bar{display:none!important}
+:root.short #combatnav .combat-entry{height:32px!important}
+:root.short #skilldock .dk-group{padding-top:2px!important;line-height:1.15!important}
+:root .workspace-options{align-self:stretch!important;min-height:0!important;max-height:100%!important}
+:root .activity-choices{max-height:100%!important;min-height:0!important}
+
+}
+
+}
+@keyframes lw-sweep{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}
+</style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
 @font-face {
@@ -130,10 +297,10 @@
    Drawn art (canvas lettering, pixel numbers) and a few sizes that scale with the window (clamp/calc) sit outside it.
    tests/type-scale.cjs checks the stylesheets and what each page really shows. */
 @property --fs-tag{syntax:'<length>';inherits:false;initial-value:14px}
-@property --fs-meta{syntax:'<length>';inherits:false;initial-value:15px}
+@property --fs-meta{syntax:'<length>';inherits:false;initial-value:14px}
 @property --fs-label{syntax:'<length>';inherits:false;initial-value:16px}
-@property --fs-body{syntax:'<length>';inherits:false;initial-value:17px}
-:root{--fs-tag:14px;--fs-meta:15px;--fs-label:16px;--fs-body:17px;--fs-ctl:18px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:28px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px;--fs-title-phone:52px}
+@property --fs-body{syntax:'<length>';inherits:false;initial-value:16px}
+:root{--fs-tag:14px;--fs-meta:14px;--fs-label:16px;--fs-body:16px;--fs-ctl:18px;--fs-read:18px;--fs-h3:20px;--fs-h2:24px;--fs-h1:32px;--fs-display:32px;--fs-hero:40px;--fs-big:48px;--fs-title:76px;--fs-title-phone:52px}
 </style>
 <style>/* Idlewick. Layout: sticky HUD over a left rail and a bento page grid.
    Look: a dark cartographer's table, brass fittings, parchment tooltips. One committed theme. */
@@ -21536,7 +21703,11 @@ addEventListener('keydown', e => {
 
 /* ---------- tooltips ---------- */
 DQ.tips = {};
-let tipEl, tipTimer, tipTarget, tipLeaveTimer;
+let tipEl, tipTimer, tipTarget, tipLeaveTimer, tipFullTimer, shiftHeld = false;
+DQ.TIP_NAME_MS = 150; DQ.TIP_FULL_MS = 500;
+addEventListener('keydown', e => { if (e.key === 'Shift') { shiftHeld = true; if (tipEl && tipEl.classList.contains('brief')) tipEl.classList.remove('brief'); } });
+addEventListener('keyup', e => { if (e.key === 'Shift') shiftHeld = false; });
+addEventListener('blur', () => { shiftHeld = false; });
 function initTips() {
   tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl);
   const show = (t, x, y) => {
@@ -21545,7 +21716,11 @@ function initTips() {
     const v = t.dataset.tip; const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     let html = kind === 'text' ? esc(arg) : (DQ.tips[kind] ? DQ.tips[kind](arg, t) : ''); if (!html) return hide();
     clearTimeout(tipLeaveTimer);tipEl.setAttribute('role','tooltip');
-    tipEl.innerHTML = html; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' ')); place(x, y, t);
+    tipEl.innerHTML = html; tipEl.classList.add('on'); t.setAttribute('aria-describedby', [t.getAttribute('aria-describedby'), 'tip'].filter(Boolean).join(' '));
+    /* two speeds (owner, 7 Dec 2026): a card with more than its name shows the name first and the rest a moment later;
+       Shift, or reaching it by keyboard, shows it all at once */
+    clearTimeout(tipFullTimer); const brief = x !== null && !shiftHeld && tipEl.children.length > 1; tipEl.classList.toggle('brief', brief); place(x, y, t);
+    if (brief) tipFullTimer = setTimeout(() => { if (tipTarget === t) { tipEl.classList.remove('brief'); place(x, y, t); } }, DQ.TIP_FULL_MS - DQ.TIP_NAME_MS);
   };
   const place = (x, y, t) => {
     const r = tipEl.getBoundingClientRect(), tr = t.getBoundingClientRect(); let px = x + 16, py = y + 18;
@@ -21554,12 +21729,12 @@ function initTips() {
     if (py + r.height > innerHeight - 8) py = (x === null ? tr.top - r.height - 8 : y - r.height - 14); if (py < 8) py = 8;
     tipEl.style.transform = `translate(${DQ.toPage(px)}px,${DQ.toPage(py)}px)`;
   };
-  const hide = () => { clearTimeout(tipLeaveTimer);clearTimeout(tipTimer); if(tipTarget){const ids=(tipTarget.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='tip');if(ids.length)tipTarget.setAttribute('aria-describedby',ids.join(' '));else tipTarget.removeAttribute('aria-describedby');} tipTarget = null; tipEl.classList.remove('on'); };
+  const hide = () => { clearTimeout(tipLeaveTimer);clearTimeout(tipTimer);clearTimeout(tipFullTimer); if(tipTarget){const ids=(tipTarget.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='tip');if(ids.length)tipTarget.setAttribute('aria-describedby',ids.join(' '));else tipTarget.removeAttribute('aria-describedby');} tipTarget = null; tipEl.classList.remove('on'); };
   document.addEventListener('mouseover', e => {
     if(e.target.closest('#tip')){clearTimeout(tipLeaveTimer);return;}
     const t = e.target.closest('[data-tip]'); if (t === tipTarget){clearTimeout(tipLeaveTimer);return;} hide();
     if (!t || !DQ.S.settings.tips) return; tipTarget = t;
-    tipTimer = setTimeout(() => show(t, e.clientX, e.clientY), 220);
+    tipTimer = setTimeout(() => show(t, e.clientX, e.clientY), DQ.TIP_NAME_MS);
   });
   // Keep the card still so its icon routes can be reached with the pointer.
   const hideSoon=()=>{clearTimeout(tipLeaveTimer);tipLeaveTimer=setTimeout(hide,240);};
@@ -24155,6 +24330,7 @@ UI.lockedPage = sk => {
 /* Illustrated choices stay visible; the selected target gets the main stage. */
 UI.taskChoice = {};
 UI.taskToolbar = {};
+UI.LOCKED_SHOWN = 5;
 UI.taskPanel = (key, title, kind, choices, verb) => {
   /* open choices first, then locked ones, keeping each group's own order (owner, 26 Nov 2026: nothing locked above
      something you can use, on any activity page); Array.prototype.sort is stable */
@@ -24169,7 +24345,12 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   const running = DQ.act && DQ.act.kind === kind && DQ.act.id === choice.id;
   const art = (c, size=96, view='front') => `<span class="${c.locked && !c.revealed || c.blackout ? 'blackout' : ''}" ${c.locked||c.blackout?'aria-hidden="true"':''}>${c.artKind === 'item' ? (size >= 64 && DQ.pixelArt.hasItemBig && DQ.pixelArt.hasItemBig(c.artId || c.id) ? `<span class="activity-item-art item-big">${DQ.artImage('item', c.artId || c.id, 64, '', c.locked && !c.revealed || c.blackout ? 'Locked' : D.ITEMS[c.artId || c.id].name)}</span>` : `<span class="activity-item-art" style="--art-size:${size}px">${DQ.itemIco(D.ITEMS[c.artId || c.id])}</span>`) : DQ.artImage(c.artKind || (kind==='fight'?'creature':kind),c.artId || c.id,size,c.locked&&['fight','thieve'].includes(kind)?'sil':'',c.locked||c.blackout?'Locked':c.name,view)}</span>`;
   const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : esc((verb?verb+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&verb?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
-  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Choose a survey':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry',course:'Stations'}[kind]||'Choose your spot')}</h2></div>${kind==='recipe' ? UI.taskToolbar[key] || '' : ''}<div class="illustrated-choices">${choices.filter(c=>c.visible!==false).map(c=>{
+  /* the list is about what you can do now (owner, 7 Dec 2026): the next five locked choices show as one-line rows and the
+     rest wait behind "+ N more to discover"; the selected one always shows, so a route to a locked card still lands on it */
+  const listed = choices.filter(c => c.visible !== false), lockedAll = listed.filter(c => c.locked), openAll = (UI.lockedOpen = UI.lockedOpen || {})[key];
+  const keep = new Set(lockedAll.slice(0, UI.LOCKED_SHOWN).map(c => c.id)), shown = openAll ? listed : listed.filter(c => !c.locked || keep.has(c.id) || c.id === choice.id), hiddenN = listed.length - shown.length;
+  const more = hiddenN || openAll && lockedAll.length > UI.LOCKED_SHOWN ? `<button class="btn sm locked-more" data-do="lockedmore" data-a="${key}">${openAll ? 'Show fewer' : `+ ${hiddenN} more to discover`}</button>` : '';
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>${kind==='fight'?'Choose an opponent':kind==='recipe'?(key==='exploration'?'Choose a survey':'Choose what to make'):kind==='alch'?'Choose an item':({fish:'Fish catalogue',wood:'Trees',mine:'Ore deposits',thieve:'Targets',sail:'Islands',train:'Trap lines',hunt:'Choose your quarry',course:'Stations'}[kind]||'Choose your spot')}</h2></div><div class="illustrated-choices">${shown.map(c=>{
     const working=DQ.act&&DQ.act.kind===kind&&DQ.act.id===c.id;
     const requirementText=c.short?String(c.short).replace(/^Needs /,''):String(c.reason||'Not unlocked yet').replace(/^Requires [A-Za-z ]+? (\d+)/,'Lv $1').replace(/^Requires /,'');
     /* a long reason is shortened to what to do, never to a vague "Requirements not met" (owner, 26 Nov 2026: "not
@@ -24178,11 +24359,14 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
     const requirementLabel=shortReason(requirementText);
     return `<button data-task-id="${c.id}" class="illustrated-card ${working?'active':''} ${choice.id===c.id?'selected':''} ${c.locked?'locked':''} ${c.missing?'missing':''}" data-do="taskselect" data-a="${kind}" data-b="${c.id}" data-page="${key}" aria-pressed="${choice.id===c.id}" ${c.locked?`aria-disabled="true" data-tip="text:${esc(c.reason||'Not unlocked yet')}"`:''}>
       <span class="choice-art">${art(c,96)}</span>${c.secret?'<span class="recipe-origin" title="Learned from a discovered recipe">'+ico('book')+' Found recipe</span>':''}${!c.locked && DQ.mastBadge ? DQ.mastBadge(kind, c.id) : ''}${!c.locked && DQ.gearMark ? (g => g && D.ITEMS[g] && D.ITEMS[g].slot ? DQ.gearMark(g) : '')(c.yieldId || (c.artKind === 'item' ? c.artId || c.id : null)) : ''}<b>${c.locked&&!c.revealed?'???':esc(c.name)}</b><small>${c.locked?`${ico('lock')}<span>${esc(requirementLabel)}</span>`:c.caption||esc(c.reason||'')}</small>${c.locked?'':`<span class="choice-state">${working?'● Working':c.stateText?c.stateText:c.locked?'Locked':c.away?'Travel required':''}</span>`}${working?`<span class="bar prog"><i data-prog="${kind}:${c.id}"></i></span>`:''}</button>`;
-  }).join('') || UI.emptyState('lens', 'Not a recipe in sight.', 'No recipes match. Try another category.')}</div></section>`;
+  }).join('') + more || UI.emptyState('lens', 'Not a recipe in sight.', 'No recipes match. Try another category.')}</div></section>`;
   if(kind==='fight')return `<section class="panel encounter-controls"><div class="phead"><h2>${esc(choice.name)}</h2><small>Combat <b data-b="combat"></b></small></div>${action}<div class="task-summary">${choice.info||''}</div></section>${cards}`;
   const stage = `<section class="panel activity-stage ${running?'working':''}" style="--c:${D.SK[key]?.col||'var(--brass)'};--work-beat:${Math.max(900,Math.min(1700,(DQ.act?.dur||3600)/3))}ms"><div class="activity-scene ${kind} skill-${key}" data-kind="${kind}" data-task="${choice.id}" style="--landscape:url('${DQ.districtUrl ? DQ.districtUrl(S().town, kind, key, choice) : DQ.sceneUrl ? DQ.sceneUrl(S().town) : ''}')"><span class="scene-target">${art(choice, choice.artKind==='item' ? 48 : kind==='wood' ? 144 : kind==='train' ? 64 : 96, 'side')}</span>${choice.yieldId&&kind!=='fish'?`<span class="scene-yield"><small>Produces</small>${DQ.itemIco(D.ITEMS[choice.yieldId])}</span>`:''}${running?`<span class="scene-worker" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="action-tool" aria-hidden="true">${(t => t ? DQ.itemIco(D.ITEMS[t]) : ico({wood:'woodcutting',mine:'mining',fish:'rod',thieve:'glove',recipe:{cooking:'cooking',smithing:'hammer',crafting:'crafting'}[key],alch:'staff'}[kind]||key))((k => { const n = k && DQ.toolTier(key); return n && D.ITEMS[`tool_${k}_${n}`] ? `tool_${k}_${n}` : null; })(DQ.toolKey && DQ.toolKey(key)))}</span><span class="work-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:''}</div>
     <div class="activity-caption"><div class="activity-controls"><div class="phead"><h2>${esc(choice.name)}</h2></div><span class="bar prog activity-progress${running?'':' idle'}" ${running?'role="img" aria-label="Current action progress"':'aria-hidden="true"'}><i ${running?'data-prog="@"':''}></i></span>${action}</div><div class="activity-detail">${!choice.locked && UI.activityPreparation ? UI.activityPreparation(key, kind, choice) : ''}<div class="task-summary">${choice.info||''}${choice.blocked&&!running&&!choice.blackout?`<p class="bad">${esc(choice.reason)}</p>`:''}</div>${!choice.blackout && DQ.mastLine ? DQ.mastLine(kind, choice.id) : ''}</div></div></section>`;
-  return `<div class="activity-workspace task-panel">${stage}${cards}</div>`;
+  /* a choice that comes before the list (Smithing's Smelting, Bronze, Iron...) runs along the top of the page, above
+     the list and the scene (owner, 7 Dec 2026: "should be either along the top or in an additional left-hand field") */
+  const toolbar = kind === 'recipe' && UI.taskToolbar[key] ? `<section class="panel activity-toolbar">${UI.taskToolbar[key]}</section>` : '';
+  return `<div class="activity-workspace task-panel">${toolbar}${stage}${cards}</div>`;
 };
 
 /* ---------- Gather pages (fishing, woodcutting, mining, thieving) ---------- */
@@ -24745,6 +24929,7 @@ const DO = {
   achall: () => { UI.achAll = true; UI.render(false); },
   noop: () => {}, go: a => DQ.go(a),
   taskmap: town => { UI.mapSel = town; DQ.go('map'); },
+  lockedmore: key => { (UI.lockedOpen = UI.lockedOpen || {})[key] = !UI.lockedOpen[key]; UI.render(false); },
   taskselect: (kind, id, el) => { UI.taskChoice[el.dataset.page] = id; UI.render(false); if (innerWidth <= 700) document.querySelector(kind === 'fight' ? '.encounter-controls' : '.activity-stage')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
   act: (a, b) => { DQ.startAct(a, b); },
   stop: () => DQ.stopAct(),
@@ -27568,15 +27753,20 @@ UI.lockedSkillsLink = (action = 'go') => {
   const count = UI.skillDockOrder().filter(skill => !DQ.skillUnlocked(skill.id)).length;
   return count && action !== 'go' ? `<button class="btn sm dk-requirements" data-do="${action}" data-a="skillsummary">Locked skills · ${count}</button>` : '';
 };
+UI.DOCK_GROUPS = [['Gathering', ['fishing', 'woodcutting', 'mining', 'farming', 'hunting', 'thieving']], ['Making', ['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']], ['Venturing', ['exploration', 'research', 'sailing', 'beastmastery', 'athletics']]];
 UI.renderDock = () => {
   const el = $('#skilldock'); if (!el) return;
   const cur = UI.view, ap = DQ.act && DQ.actPage ? DQ.actPage() : null;
-  el.innerHTML = `<div class="dk-h">Skills</div>` + UI.skillDockVisible().map(s => {
+  /* the rail is grouped by what a skill is for (owner, 7 Dec 2026: "I like the skills being broken down"); Combat and its
+     three styles sit above in #combatnav. A skill in no group joins the last. */
+  const groups = UI.DOCK_GROUPS, seen = new Set(), all = UI.skillDockVisible();
+  const byGroup = groups.map(([name, ids], gi) => [name, all.filter(s => (ids.includes(s.id) || (gi === groups.length - 1 && !groups.some(g => g[1].includes(s.id)))) && !seen.has(s.id) && seen.add(s.id)).sort((x, y) => (ids.indexOf(x.id) + 99) % 99 - (ids.indexOf(y.id) + 99) % 99)]);
+  el.innerHTML = byGroup.filter(g => g[1].length).map(([name, list]) => `<div class="dk-h dk-group">${name}</div>` + list.map(s => {
     const lock = !DQ.skillUnlocked(s.id);
     const lv=DQ.lvl(s.id),need=lv>=99?0:Math.max(0,D.XPF[lv+1]-(S().xp[s.id]||0));
     const pop = UI.levelPop[s.id], popping = pop && Date.now() - pop < 1600;
     return `<button class="dk ${cur === s.page ? 'on' : ''} ${lock ? 'locked' : ''} ${popping ? 'lvl-pop' : ''} ${DQ.act && DQ.act.kind !== 'fight' && DQ.actSkill && DQ.actSkill() === s.id ? 'working' : ''}" style="--c:${s.col}${popping ? `;--pop-delay:-${Date.now() - pop}ms` : ''}" data-tip="rail:${s.id}" data-do="go" data-a="${s.page}" aria-label="${s.name}${lock ? ": " + esc(DQ.unlockHow(s.id)) : ""}">${DQ.artImage('skill',s.id,40,'skill-emblem',s.name)}<span class="dk-info"><span class="dk-top"><span class="dk-n">${s.name}</span><span class="notice-badge" data-b="notice:${s.page}" hidden></span>${!lock && S().unlocked[s.id] && S().newSkills && S().newSkills[s.id] ? (s.name.length > 9 ? '<span class="dk-new pip" role="img" aria-label="New"></span>' : '<span class="dk-new">New</span>') : ''}${lock?ico('lock'):`<b class="mono" data-b="lvl:${s.id}">${lv}</b>`}</span>${lock?`<span class="bar dk-req" title="Progress toward learning it"><i style="width:${UI.unlockPct(s.id)}%"></i></span>`:''}${lock?'':`<span class="bar"><i data-b="xpbar:${s.id}" style="width:${DQ.pctNext(s.id)}%"></i></span>`}</span>${!lock && ap === s.page ? '<i class="dk-live" aria-label="Working"></i>' : ''}</button>`;
-  }).join('') + UI.lockedSkillsLink();
+  }).join('')).join('') + UI.lockedSkillsLink();
   UI.upd();
 };
 /* A newly unlocked skill wears a small "New" badge in the rail until its page is first opened. */
@@ -27757,13 +27947,14 @@ DQ.on('act', () => UI.packWarn(true));
   const DQ = window.DQ, UI = DQ.ui;
   const fit = () => {
     const el = document.getElementById('skilldock'); if (!el || innerWidth <= 860) { if (el) el.style.removeProperty('--dk-h'); document.documentElement.classList.remove('dock-fit'); return; }
-    const rows = el.querySelectorAll('.dk'), head = el.querySelector('.dk-h'); if (!rows.length) return;
+    const rows = el.querySelectorAll('.dk'), heads = [...el.querySelectorAll('.dk-h')]; if (!rows.length) return;
     const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, bottom = innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
     const requirements = el.querySelector('.dk-requirements');
-    const fixed = [head, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
+    const fixed = [...heads, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
     const avail = bottom - top - fixed - gap * Math.max(0, rows.length - 1);
     /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
-    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : 32;
+    /* 30 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026) */
+    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 30 : 32;
     const h = Math.max(minimum, Math.min(64, Math.floor(avail / rows.length)));
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
   };
@@ -64822,6 +65013,16 @@ const modal0 = DQ.modal;
 if (modal0) DQ.modal = (...a) => { const r = modal0(...a); try { mark(); } catch (e) { console.error(e); } return r; };
 DQ.on('ui', () => { try { mark(); } catch (e) { /* a page mid-redraw */ } });
 DQ.on('shop', () => setTimeout(mark, 0));
+})();
+
+/* A sweep of light crosses the main button when its action starts (owner, 7 Dec 2026, the rules table's Feel). It is
+   drawn over the button on its own layer, so the redraw that follows the click does not cut it short; nothing under
+   calm or reduced motion, never over a disabled button. */
+(() => { const DQ = window.DQ;
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn.primary'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+    if (document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver && localStorage['idlewick.sweep'] !== '1') return;
+    const r = b.getBoundingClientRect(), z = DQ.zoom || 1, s = document.createElement('i'); s.className = 'lw-sweep'; s.setAttribute('aria-hidden', 'true');
+    s.style.cssText = `left:${r.left / z}px;top:${r.top / z}px;width:${r.width / z}px;height:${r.height / z}px`; document.body.appendChild(s); setTimeout(() => s.remove(), 400); }, true);
 })();
 
 </script>
