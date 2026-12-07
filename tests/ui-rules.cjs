@@ -2,7 +2,8 @@
    the dark theme, desktop and phone. Needs the preview server (IDLEWICK_URL, default http://127.0.0.1:8765/index.html).
    R1  locked content is never named: unreached fish, trees, rocks, marks, recipes, crops, livestock, voyages and
        unmet creatures stay ??? / "Something new" / "Unknown creature", on the page and in tooltips
-   R2  locked choice cards show a blacked-out picture and ???
+   R2  locked choice cards show a blacked-out picture and ???, or (Open journal, 7 Dec 2026: activity lists) are one
+       sunk line with only the requirement: no picture and no name shown, the hidden name still ???
    R3  no native dropdowns or collapsed disclosures (<select>, <details>); a dropdown only through UI.dropdown
    R4  every font comes from the Lettering faces (no hard-coded family)
    R5  no visible text under 14px in the 1920 design (desktop; raised from 13 on 5 Dec 2026, legible lettering)
@@ -94,7 +95,8 @@ const SETUP = {
           else if (re.test(tips)) r.push(['R1', `"${name}" (${why}) named in a tooltip: …${ctx(tips)}…`]);
         }
         /* R2 */
-        root.querySelectorAll('.illustrated-card.locked').forEach(c => { if (!vis(c)) return; const t = c.innerText; if (!/\?\?\?/.test(t)) r.push(['R2', `locked card without ???: ${t.replace(/\s+/g, ' ').slice(0, 60)}`]); if (!c.querySelector('.blackout,.sil,.locked-art,[class*=blackout]')) r.push(['R2', `locked card picture not blacked out: ${t.replace(/\s+/g, ' ').slice(0, 40)}`]); });
+        root.querySelectorAll('.illustrated-card.locked').forEach(c => { if (!vis(c)) return; const t = c.innerText; const nm = c.querySelector(':scope>b'), art = c.querySelector('.choice-art');
+          if (nm && !vis(nm) && (!art || !vis(art))) { if (!/\?\?\?/.test(nm.textContent)) r.push(['R2', `locked line hides a real name: ${nm.textContent.slice(0, 40)}`]); return; } if (!/\?\?\?/.test(t)) r.push(['R2', `locked card without ???: ${t.replace(/\s+/g, ' ').slice(0, 60)}`]); if (!c.querySelector('.blackout,.sil,.locked-art,[class*=blackout]')) r.push(['R2', `locked card picture not blacked out: ${t.replace(/\s+/g, ' ').slice(0, 40)}`]); });
         /* R3 */
         document.querySelectorAll('select,details').forEach(e => { if (vis(e)) r.push(['R3', `<${e.tagName.toLowerCase()}> ${e.className}`]); });
         /* 29 Nov 2026 (owner): dropdowns for choices only through the game's own UI.dropdown (.lw-dropdown) */

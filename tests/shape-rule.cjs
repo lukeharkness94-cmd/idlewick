@@ -1,11 +1,13 @@
-/* node tests/shape-rule.cjs: the frame rule (owner, 29 Nov 2026: oak and parchment with storybook shapes; replaces the
-   28 Nov bevelled pixel frames, which replaced the 26-27 Nov "no lines, 8px floating controls" rule). Checked on every page, in a fight and in the common
+/* node tests/shape-rule.cjs: the frame rule (owner, 7 Dec 2026: the Open journal, AGENTS.md section 2; replaces the
+   29 Nov storybook shapes, which replaced the 28 Nov bevelled pixel frames). Controls are 8px with one ink line;
+   navigation (rail rows, top-bar places, tabs) has no chrome. Checked on every page, in a fight and in the common
    pop-ups, in the dark theme at 1440 x 900. Needs the preview server.
    S1  anything you can click (button, [data-do], [role=button], [role=tab], [role=switch], a[href], text fields) wider
-       than 20px has the rounded corner (--r-act, 10px, all four corners; the desktop top bar's joined signboard is square
-       where its segments meet and rounded at its ends), no CSS outline and no border lines, and carries its frame: an
-       inked ring with a solid drop in box-shadow, or an inset bevel (a disabled control may sit flat)
-   S2  only panels are framed (.panel, the rail, the top bar, the tooltip card: a rim and bevel drawn with box-shadow); anything else you
+       than 20px has the rounded corner (--r-act, 8px, all four corners), no CSS outline and no border lines, and carries
+       its frame: an inked ring (primary and choice tiers) or an inset outline (secondary); a disabled control may sit
+       flat. Navigation (NAV and the oak sub-tab strips) has no chrome: square or 8px, no frame needed
+   S2  only panels are framed (.panel, the rail, the top bar, the tooltip card, the oak strips, the page ribbon and the
+       slot cells framed by rarity: a rim drawn with box-shadow); anything else you
        can't click (labels, chips, badges, counts, tags) draws no line round itself: no border on three or more sides,
        no outline, no box-shadow ring; the same for ::before and ::after
    S3  inside a control, the control's frame is the only line: no ring round a dot, frame round a portrait or dashed
@@ -29,7 +31,13 @@ const NAV = '#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,
 const problems = [];
 /* panels carry the pixel frame (a rim and bevel in box-shadow) */
 /* the tooltip is a parchment card in its own dark rim, framed like a panel (Materials by role, 28 Nov 2026) */
-const FRAMED = '.panel,.sidebar,#hud,#tip';
+/* Open journal (7 Dec 2026): the oak sub-tab strips and #pagebar are frame, the page title wears the leather ribbon, the
+   hunting tiers sit on a desk strip, and slot cells are framed by the item's rarity */
+const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.hunt-tiers,.slot,.eq,.need-tile,.ingredient,.qrv-tile,' +
+  /* things you read are cream cards in an ink outline */
+  '.journal-reading,.detail-info,.help-read,.guide-ladder,.ranch-board';
+/* the rail's Now card buttons are rail rows: they sit on the oak frame without chrome */
+const STRIP = '.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn';
 
 const MODALS = {
   unlock: () => { localStorage.setItem('idlewick.reveals', '1'); const n = DQ.S.settings.notify; DQ.S.settings.notify = true; DQ.S.playtime = 10 * 60000; DQ.go('overview'); DQ.ui.render(true); DQ.notify({ kind: 'unlock', key: 'unlock:sailing', title: 'Sailing unlocked', text: 'Boats await.' }); DQ.S.settings.notify = n; localStorage.removeItem('idlewick.reveals'); },
@@ -61,7 +69,7 @@ const MODALS = {
       }, theme);
       const check = async label => {
         await p.evaluate(() => document.querySelectorAll('#notes > *').forEach(e => e.remove()));
-        const out = await p.evaluate(({ AC, AF, NAV, FRAMED }) => {
+        const out = await p.evaluate(({ AC, AF, NAV, FRAMED, STRIP }) => {
           const R_ACT = getComputedStyle(document.documentElement).getPropertyValue('--r-act').trim() || '3px';
           const CLICK = 'button,[data-do],[role=button],[role=tab],[role=switch],a[href],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),textarea';
           const sig = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + [...e.classList].slice(0, 3).map(c => '.' + c).join('');
@@ -85,10 +93,10 @@ const MODALS = {
             const rad = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => cs[`border${k}Radius`]);
             /* the desktop top bar is one joined signboard (owner, 28 Nov 2026, style A): its segments touch, square where
                they meet and rounded 4px only on the sign's outer ends */
-            const sign = e.matches('#hud .topnav > .tnav') && innerWidth > 860;
-            const okR = sign ? rad.every(v => v === '0px' || v === '4px' || v === R_ACT) : rad.every(v => v === R_ACT);
+            const nav = e.matches(NAV) || e.matches(STRIP);
+            const okR = nav ? rad.every(v => v === '0px' || v === R_ACT) : rad.every(v => v === R_ACT);
             let okB, why;
-            { /* navigation floats too (owner, 27 Nov 2026: "get rid of all the borders around the menu items") */
+            if (nav) { okB = !(sides(cs) > 0 || outline(cs)); why = ' border or outline lines'; } else { /* navigation floats too (owner, 27 Nov 2026: "get rid of all the borders around the menu items") */
               /* the control's frame (owner, 29 Nov 2026, oak and parchment with storybook shapes): an inked outline drawn
                  as a box-shadow ring with a solid drop below it, or a lit or shaded inset edge where a bevel remains */
               const lined = sides(cs) > 0 || outline(cs);
@@ -109,7 +117,7 @@ const MODALS = {
             for (const ps of ['::before', '::after']) { const pc = getComputedStyle(e, ps); if (pc.content === 'none' || pc.display === 'none' || pc.visibility === 'hidden' || +pc.opacity < 0.05) continue; const w = parseFloat(pc.width) || rect.width, h = parseFloat(pc.height) || rect.height; if (w < 3 || h < 3) continue; const l = lined(pc, w, h); if (l) list.push(sig(e) + ps + ' [' + l + '] < ' + where(e)); }
           }
           return r;
-        }, { AC: ALLOW_CLICK, AF: ALLOW_FLAT, NAV, FRAMED });
+        }, { AC: ALLOW_CLICK, AF: ALLOW_FLAT, NAV, FRAMED, STRIP });
         const tally = a => { const m = new Map(); a.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m].map(([k, n]) => n > 1 ? `${k} x${n}` : k); };
         for (const x of tally(out.click)) problems.push(`S1 ${theme}/${label}: ${x}`);
         for (const x of tally(out.flat)) problems.push(`S2 ${theme}/${label}: ${x}`);

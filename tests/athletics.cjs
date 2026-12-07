@@ -91,6 +91,7 @@ const { chromium } = require('playwright');
     assert.ok(page.pics && page.row, 'every card has its picture; the rail has its row'); assert.deepEqual(page.clipped, [], 'no clipped label'); assert.ok(page.doc, 'the page fits the window at 1280 x 720');
     /* a locked station tells nothing about itself when selected */
     await p.locator('#view .illustrated-card.locked').first().click({ force: true }); /* aria-disabled, yet it can be looked at */
+    await p.waitForFunction(() => document.querySelector('#view .illustrated-card.locked.selected'), null, { timeout: 5000 }).catch(() => {}); /* the redraw lands after the click */
     const sel = await p.evaluate(() => document.querySelector('#view .activity-stage').textContent.replace(/\s+/g, ' '));
     assert.ok(!/Twin bags|Two bags/.test(sel) && /Requires Athleticism 45/.test(sel), 'the selected locked station stays unnamed: ' + sel.slice(0, 200));
     /* each course runs in the page with its own rig; the Haul's best shows on its card */
