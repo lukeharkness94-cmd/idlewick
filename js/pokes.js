@@ -176,7 +176,7 @@ const putBtn = (b, G, X, Y, w, h, keep, q = 1) => { const bw = Math.max(48, w * 
   if (b._k !== k) { b._k = k; Object.assign(b.style, { left: l + 'px', top: tp + 'px', width: Math.round(bw) + 'px', height: Math.round(bh) + 'px', display: vis ? '' : 'none' }); }
   return vis; };
 /* a group (the passers-by, the animals) is one stop on the keyboard: the arrow keys move between its members */
-const rove = list => { let first = true; for (const b of list) { const on = b.style.display !== 'none', want = on && first ? 0 : -1; if (b.tabIndex !== want) b.tabIndex = want; if (on) first = false; } };
+const rove = list => { let first = true; for (const b of list) { const on = b.style.display !== 'none', want = on && first ? 0 : -1; if (b.getAttribute('tabindex') !== String(want)) b.tabIndex = want; if (on) first = false; } };
 document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('.lw-poke[data-group]'); if (!b || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
   const list = [...b.parentElement.querySelectorAll(`.lw-poke[data-group="${b.dataset.group}"]`)].filter(x => x.style.display !== 'none'); const i = list.indexOf(b); if (i < 0) return;
   const n = list[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]; e.preventDefault(); for (const x of list) x.tabIndex = x === n ? 0 : -1; n.focus({ preventScroll: true }); });

@@ -368,8 +368,9 @@ DQ.on('act', () => UI.packWarn(true));
     el.classList.remove('dock-nohead');
     const heads = [...el.querySelectorAll('.dk-h')];
     const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, side = el.closest('aside.sidebar'),
-      /* the rail's own inner bottom when it has one (its padding and the page's both differ by look), else the window less a margin */
-      bottom = side ? side.getBoundingClientRect().top / z + side.clientHeight - (parseFloat(getComputedStyle(side).paddingBottom) || 0) - 2 : innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
+      /* the rail's own inner bottom when it has one (its padding and the page's both differ by look), else the window less a margin;
+         the rail is as tall as its rows, so it is measured at its tallest (its max-height), 7 Dec 2026 */
+      bottom = side ? side.getBoundingClientRect().top / z + Math.max(side.clientHeight, parseFloat(getComputedStyle(side).maxHeight) || 0) - (parseFloat(getComputedStyle(side).paddingBottom) || 0) - 2 : innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
     const requirements = el.querySelector('.dk-requirements');
     const fixed = [...heads, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
     const avail = bottom - top - fixed - gap * Math.max(0, rows.length - 1);
