@@ -7577,7 +7577,7 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
 /* laptops: the journal slides out over the stage from "Your fighter" */
 #view .combat-x.cwj.cwj-slide{grid-template-columns:minmax(0,1fr)!important}
 #view .combat-x.cwj.cwj-slide>.combat-live{grid-column:1/-1!important}
-#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:312px;z-index:30;padding:12px;border-radius:var(--r-panel);background:var(--page);box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate .22s ease-out,visibility 0s linear .22s}
+#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:312px;z-index:30;padding:12px;border-radius:var(--r-panel);background:linear-gradient(var(--panel),var(--panel)),#4b331e;box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate .22s ease-out,visibility 0s linear .22s}
 #view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:0 0;visibility:visible;transition:translate .22s ease-out,visibility 0s}
 #view .combat-x.cwj.cwj-slide .cwj-close{display:inline-flex}
 html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
@@ -7661,6 +7661,30 @@ html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
 }
 /* the livestock market scrolls inside its panel on short windows (Rubik's wider captions made its rows taller) */
 #view .estate-supplies>#livestock-market{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* Visual sweep (7 Dec 2026): in the Hero page's narrow Equipment column the four gear bonuses lost the ends of their
+   names ("Accurac", "Spell pow"). Where the pair of cells is too narrow for icon, name and figure, the icon goes. */
+.character-layout .equipment-stats{container-type:inline-size}
+@container (max-width: 340px){.character-layout .bonuses>div>.ic{display:none}}
+.equip-fightline{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:2px}.equip-fightline .nw{white-space:nowrap}.equip-fightline>button{margin-left:auto}
+/* Combat page: with no ability slotted, one quiet line replaces the empty tiles (visual sweep, 7 Dec 2026) */
+#view .combat-abils .ab-none{display:inline-flex;align-items:center;gap:8px;margin-top:6px}
+/* Farm plots (visual sweep, 7 Dec 2026): an empty plot is its soil and its Plant button. The name "Empty plot" and an
+   empty bar repeated what the soil shows and pushed the name under the picture; Plant is the sage main action, at full
+   strength, so it no longer reads as disabled. */
+#view .plots .plot .pspr{flex:none}
+#view .plots .plot.empty{opacity:1}
+#view .plots .plot.empty>:is(b,.pbar){display:none}
+#view .plots .plot .plot-act.plant{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+/* Locked technique, shot and spell cards (visual sweep, 7 Dec 2026): disabled buttons fall back to bare oak, where the
+   card's dark ink ("??? · Lv 40") all but vanished. Locked cards stay parchment, flat, like locked choice cards. */
+#view :is(.art-card,.spells .spell).locked:disabled{background:var(--act-fill)!important;color:var(--ctl-ink,#2a1a0e)!important;box-shadow:0 0 0 2px var(--ink-line,#1d1309)!important;opacity:.85}
+/* "Also worth doing": the labels share one column as wide as the longest ("Ready to restore" was cut to "Ready to rest") */
+#view .also-goals ul{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;align-items:baseline}
+#view .also-goals li{display:contents}
+#view .also-goals li>button{justify-self:start;text-align:left}
+#view .hs-home .also-goals li:nth-child(n+3),.hs-home .also-goals li:nth-child(n+3){display:none}
+/* Workers: the bed pips repeated "0 of 1 bed filled" and read as a stray empty box (Keep it short; visual sweep 7 Dec 2026) */
+#view .worker-beds .wb-beds{display:none}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -9904,8 +9928,8 @@ const DQ = window.DQ, D = DQ.data;
 /* ---------- Damage types ---------- */
 D.DTYPES = {
   stab: { name: 'Stab', col: '#d8d0b8', ic: 'dagger' }, slash: { name: 'Slash', col: '#e0564f', ic: 'sword' }, crush: { name: 'Crush', col: '#c88a4a', ic: 'hammer' },
-  pierce: { name: 'Pierce', col: '#b5d84b', ic: 'arrow_ammo' }, fire: { name: 'Fire', col: '#ff7a2a', ic: 'fire' }, frost: { name: 'Frost', col: '#8fd8ff', ic: 'star' },
-  bolt: { name: 'Bolt', col: '#9ad0ff', ic: 'staff' }, storm: { name: 'Storm', col: '#e8e070', ic: 'magic' }, aether: { name: 'Aether', col: '#c07aff', ic: 'ring_logo' },
+  pierce: { name: 'Pierce', col: '#b5d84b', ic: 'arrow_ammo' }, fire: { name: 'Fire', col: '#ff7a2a', ic: 'fire' }, frost: { name: 'Frost', col: '#8fd8ff', ic: 'frost' },
+  bolt: { name: 'Bolt', col: '#9ad0ff', ic: 'staff' }, storm: { name: 'Storm', col: '#e8e070', ic: 'storm' }, aether: { name: 'Aether', col: '#c07aff', ic: 'ring_logo' },
 };
 D.PHYSICAL = ['stab', 'slash', 'crush', 'pierce'];
 /* Every weapon of a tier hits the same, at the same pace (owner, 4 Dec 2026: "all weapons should have the same level of
@@ -17549,6 +17573,9 @@ const I = {
   barn: s => { s.poly([[1, 7], [8, 2], [15, 7]], rp('#7a3a2a')); s.rect(2, 7, 12, 7, M.red); s.rect(6, 9, 4, 5, M.white); s.line(6, 9, 9, 13, null, '#c8483c'); s.line(9, 9, 6, 13, null, '#c8483c'); },
   candle: s => { s.rect(6, 7, 4, 7, M.white); s.ell(8, 3.6, 1.6, 2.4, M.flame); s.fix(8, 4, '#fff6c0'); s.fix(8, 6, INK); s.rect(4, 13, 8, 2, M.brass); },
   fire: s => { s.poly([[3, 14], [2, 9], [5, 4], [6, 8], [8, 1], [11, 7], [12, 5], [14, 10], [13, 14]], M.flame); s.poly([[5, 14], [5, 10], [8, 6], [11, 10], [11, 14]], M.ember); s.fix(8, 11, '#fff6c0'); },
+  /* Frost and Storm magic (visual sweep, 7 Dec 2026): a snowflake and a lightning bolt, in place of the star and the staff they borrowed */
+  frost: s => { const ice = rp('#8fd8ff', { gl: .9 }); s.rect(7, 1, 2, 14, ice); s.rect(1, 7, 14, 2, ice); for (let i = 0; i < 4; i++) { s.rect(3 + i, 3 + i, 2, 2, ice); s.rect(11 - i, 3 + i, 2, 2, ice); s.rect(3 + i, 11 - i, 2, 2, ice); s.rect(11 - i, 11 - i, 2, 2, ice); } s.rect(7, 7, 2, 2, M.white); s.fix(8, 2, '#f4fbff'); s.fix(2, 8, '#f4fbff'); },
+  storm: s => { s.poly([[9, 1], [3, 9], [7.5, 9], [5, 15], [13, 6], [8.5, 6], [11, 1]], rp('#e8e070', { gl: .95 })); s.fix(9, 3, '#fffbe0'); s.fix(7, 8, '#fffbe0'); },
   nest: s => { s.ell(8, 11, 6.4, 3.2, M.wood); s.ell(5.5, 8, 1.8, 2, rp('#cfe6f0')); s.ell(10, 8, 1.8, 2, rp('#cfe6f0')); s.line(3, 11, 13, 11, null, '#6a4428'); },
   ring_logo: s => { s.ell(8, 9, 5.6, 5.6, M.gold); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j <= 10) s.erase(8 + i, 9 + j); s.ell(8, 3, 2, 2, M.violet); },
   museum: s => { s.poly([[1, 5], [8, 1], [15, 5]], M.red); s.rect(1, 5, 14, 2, M.paper); for (const x of [2, 5, 10, 13]) s.rect(x, 7, 1, 6, M.paper); s.rect(1, 13, 14, 2, M.stone); s.ell(8, 10, 1.4, 1.6, M.gold); },
@@ -17567,7 +17594,7 @@ const I = {
 /* the Skills hub had the generic star; the approved mockup shows the crossed pick and axe */
 if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
 /* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
-if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
+if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
 const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
 
@@ -21134,8 +21161,11 @@ DQ.floatAt = (el, html, col) => {
      covers the creature (Part C Task 24 A); elsewhere it starts inside the element as before */
   const fighter = el.id === 'av-foe' || el.id === 'av-hero' || el.closest?.('.side');
   if (fighter) { f.classList.add('over-fighter'); f.style.left = DQ.toPage(r.left + r.width / 2) + 'px'; }
-  const stack = fighter ? fxEl.querySelectorAll('.fl.over-fighter').length : 0; /* floats that arrive together stack upward */
-  f.style.top = DQ.toPage(fighter ? r.top - 30 - stack * 30 : r.top + Math.min(r.height / 2, 36)) + 'px';
+  /* floats over a fighter stack upward: a new one starts a line above the highest still in the air, wherever it has
+     risen to, so "+2 XP" never lands on "Defeated" (visual sweep, 7 Dec 2026) */
+  let top = fighter ? r.top - 30 : r.top + Math.min(r.height / 2, 36);
+  if (fighter) fxEl.querySelectorAll('.fl.over-fighter').forEach(o => { const b = o.getBoundingClientRect(); if (b.height && b.top < top && b.bottom > top - b.height) top = b.top - 2; }); /* drawn translated up by its own height */
+  f.style.top = DQ.toPage(top) + 'px';
   f.innerHTML = html; fxEl.appendChild(f); f.addEventListener('animationend', () => f.remove());
   const live = fxEl.querySelectorAll('.fl'); if (live.length > 9) live[0].remove();
 };
@@ -24618,7 +24648,7 @@ UI.V.character = () => {
       ${UI.equipmentDoll()}
       <section data-reference="true" class="equipment-stats" id="equipment-stats"><h3 id="equipment-stats-toggle">Gear bonuses</h3>
         <div class="bonuses">${[['Accuracy', b.atk, 'attack'], ['Attack', b.str, 'strength'], ['Defence', b.def, 'defence'], ['Spell power', b.mag, 'magic']].map(([n, v, sk]) => `<div style="--c:${D.SK[sk].col}">${ico(sk)}<span>${n}</span><b class="mono ${v > 0 ? 'up' : v < 0 ? 'down' : 'zero'}">+${v}</b></div>`).join('')}</div>
-        <p class="equip-fightline">${DQ.cap(ps.style)} · max hit <b class="mono">${ps.max}</b> · <b class="mono">${Math.round(ps.red * 100)}%</b> less damage taken <button class="linkish" data-do="go" data-a="combat">${ico('attack')}Fight</button></p>
+        <p class="equip-fightline"><span class="nw">${DQ.cap(ps.style)} · max hit <b class="mono">${ps.max}</b></span><span class="nw"><b class="mono">${Math.round(ps.red * 100)}%</b> less damage taken</span> <button class="linkish" data-do="go" data-a="combat">${ico('attack')}Fight</button></p>
       </section>
       <section data-reference="true" class="equipment-appearance" id="equipment-appearance"><h3 id="equipment-appearance-toggle" data-tip="text:Capes at skill 30, 60 and 99; medals at Hero 10, 25, 50 and 75">Appearance &amp; sharing</h3>${marks.length ? `<div class="fig-marks">${marks.map(mark => `<span class="fig-mark" data-tip="text:${esc(mark.sub)}">${ico(mark.ic)}${esc(mark.t)}</span>`).join('')}</div>` : ''}<button class="btn sm" data-do="share">${ico('star')}Share hero</button></section></section>
     <div class="col"><section class="panel"><div class="phead"><h2>Backpack</h2><span><small class="mono" data-b="packn" data-tip="text:Backpack slots used. When it is full, the rest goes to the bank"></small> <button class="btn sm" data-do="go" data-a="bank">${ico('bank')}Open bank (${Object.keys(S().bank).length})</button> <button class="btn sm" data-do="depositall">Bank all</button> <button class="btn sm" data-do="sellall" ${DQ.junkSale().quantity ? '' : 'disabled'}>Sell junk</button></span></div><div class="filtbar">${UI.storeControls(s.inv, UI.packFilter, 'pack')}<input id="packq" class="search" data-in="packq" placeholder="Search backpack" value="${esc(UI.packQ)}" aria-label="Search backpack"></div>${UI.inventoryPicker('pack')}<div class="slots" id="packgrid">${UI.packGrid()}</div></section>
@@ -27911,7 +27941,7 @@ UI.toolsPanel = () => {
     const t = DQ.toolTier(sk), own = t ? D.ITEMS[`tool_${k}_${t}`] : null, next = D.ITEMS[`tool_${k}_${D.TOOL_ORDER.find(n=>n>t)}`] || null, open = DQ.skillUnlocked(sk), pct = +(D.TOOL_SPEED[t]*100).toFixed(1);
     return `<div class="toolrow ${open ? '' : 'locked'}" style="--c:${D.SK[sk].col}"><span class="ti">${ico(ic)}</span><div class="tb"><b>${own ? own.name : `No ${label.toLowerCase()}`}</b>
       <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked · `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span></div>
-      ${next ? `<button class="btn sm" data-do="go" data-a="shop" data-tip="text:${esc(next.name)}: ${fmt(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)} coins. Opens the shop.">Upgrade ${(p => DQ.fmtK ? DQ.fmtK(p) : fmt(p))(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)}</button>` : '<span class="max">Best</span>'}</div>`;
+      ${next ? `<button class="btn sm" data-do="go" data-a="shop" data-tip="text:${esc(next.name)}: ${fmt(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)} coins. Opens the shop.">Upgrade ${UI.money(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)}</button>` : '<span class="max">Best</span>'}</div>`;
   }).join('');
   return `<section data-reference="true" class="panel toolsp" id="inventory-tools"><h3>Gathering tools</h3><div class="toolrows">${rows}</div></section>`;
 };
@@ -29383,7 +29413,7 @@ DQ.optionalGoals = () => {
   const proj = DQ.projectsForTown(town).filter(([id]) => !S().projects[id]).sort((a, c) => (a[1].cost.coins || 0) - (c[1].cost.coins || 0))[0];
   if (proj) {
     const ready = DQ.projectReady(proj[0]);
-    out.push({ span: ready ? 'Ready to restore' : 'Village project', text: `${proj[1].name} · ${proj[1].reward}`, action: 'openproject', a: proj[0] });
+    out.push({ span: ready ? 'Ready to restore' : 'Village project', text: proj[1].name, tip: proj[1].reward, action: 'openproject', a: proj[0] }); /* the benefit goes in the tooltip (Keep it short) */
   }
   const chase = D.MONLIST.find(m => m.town === town && !m.boss && (S().beast.kills[m.id] || 0) > 0 && m.drops.some(d => D.ITEMS[d[0]] && D.ITEMS[d[0]].unique && !(S().uniqFound || {})[d[0]]));
   if (chase && DQ.uniqueSource) { const id = chase.drops.find(d => D.ITEMS[d[0]] && D.ITEMS[d[0]].unique)[0], src = DQ.uniqueSource(id); out.push({ span: 'Long', text: `${D.ITEMS[id].name} from ${DQ.plural(chase.name)}: ${src.need - Math.min(src.have, src.need)} more defeats at most`, action: 'guide', a: chase.id }); }
@@ -29455,14 +29485,14 @@ UI.journeyPanel = () => {
     return `<section class="panel journey goal-done"><div class="phead"><div><span class="k">Goal complete</span><h2>${ico('check')} ${esc(label)}</h2></div></div>
       <p class="journey-why">${esc(detail)}</p>
       <div class="btnrow wrap">${primary}${nextTown && !claim && S().town !== nextTown.id ? `<button class="btn" data-do="journeytravel" data-a="${nextTown.id}">Travel to ${esc(nextTown.name)}</button>` : ''}<button class="btn" data-do="choosegoal">Choose another goal</button></div>
-      ${(g => g.length ? `<div class="also-goals"><span class="k">Also worth doing</span><ul>${g.map(x => `<li><small>${esc(x.span)}</small><button class="linkish" data-do="${x.action}" data-a="${x.a}">${esc(x.text)}</button></li>`).join('')}</ul></div>` : '')(DQ.optionalGoals ? DQ.optionalGoals() : [])}</section>`;
+      ${(g => g.length ? `<div class="also-goals"><span class="k">Also worth doing</span><ul>${g.map(x => `<li><small>${esc(x.span)}</small><button class="linkish" data-do="${x.action}" data-a="${x.a}"${x.tip ? ` data-tip="text:${esc(x.tip)}"` : ''}>${esc(x.text)}</button></li>`).join('')}</ul></div>` : '')(DQ.optionalGoals ? DQ.optionalGoals() : [])}</section>`;
   }
   const next = DQ.journeyNext(), done = DQ.journeyDoneWhen(next), firstTime = !S().seen.firstTask && DQ.totalXp() === 0;
   return `<section class="panel journey"><div class="phead"><div><span class="k">Next step</span><h2>${esc(next.title)}</h2></div></div>
     <p class="journey-why">${esc(next.detail)}</p>${done ? `<p class="journey-done">${ico('check')} ${esc(done)}</p>` : ''}
     <div class="btnrow wrap">${(() => { const running = next.action === 'journeytask' && DQ.act && DQ.act.kind === next.a && DQ.act.id === next.b; return next.action === 'journeytask' ? `<button class="btn primary" data-do="journeytask" data-a="${next.a}" data-b="${next.b || ''}">${running ? 'Open the task' : 'Start'}</button>` : actionHtml(next); })()}${D.PROJECTS[S().journey] ? pinButton(S().journey) : ''}</div>
     ${fresh() ? `<p class="journey-pause">${firstTime ? 'Pick one task at a time. It keeps working while you explore other pages or close the game, so any moment is a fine place to stop.' : ''}</p>` : ''}
-    ${fresh() ? '' : (g => g.length ? `<div class="also-goals"><span class="k">Also worth doing</span><ul>${g.map(x => `<li><small>${esc(x.span)}</small><button class="linkish" data-do="${x.action}" data-a="${x.a}">${esc(x.text)}</button></li>`).join('')}</ul></div>` : '')(DQ.optionalGoals())}
+    ${fresh() ? '' : (g => g.length ? `<div class="also-goals"><span class="k">Also worth doing</span><ul>${g.map(x => `<li><small>${esc(x.span)}</small><button class="linkish" data-do="${x.action}" data-a="${x.a}"${x.tip ? ` data-tip="text:${esc(x.tip)}"` : ''}>${esc(x.text)}</button></li>`).join('')}</ul></div>` : '')(DQ.optionalGoals())}
     <div class="destination-line"><span class="k">Your goal: ${esc(label)}</span><button class="btn sm" data-do="choosegoal">Change goal</button></div></section>`;
 };
 UI.DO.choosegoal = () => DQ.modal({ title: 'Choose a goal', body: `<div class="goal-choices">${Object.keys(destinations).map(id => `<button class="goal-choice ${S().journey === id ? 'on' : ''}" aria-pressed="${S().journey === id}" data-do="destination" data-a="${id}"><b>${esc(id === 'boss' ? (b => b ? `Defeat ${b.boss.short || b.name}` : 'Every boss defeated')(DQ.regionBoss()) : destinations[id])}</b><small>${DQ.goalDone(id) && id !== 'boss' ? 'Complete' : esc(DQ.journeyNext(id).title)}</small></button>`).join('')}</div>`, actions: [{ label: 'Close' }] });
@@ -31027,11 +31057,12 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
     const slotHtml = Array.from({ length: slots }, (_, i) => { const a = D.ABIL.find(x => x.id === on[i]);
       return a ? `<button class="ab-tile on ${DQ.ability(a.id) ? '' : 'idle'}" data-do="abil" data-a="${a.id}" aria-pressed="true" data-tip="text:${esc(a.name)} (${esc(why(a))}): ${esc(a.text)} · click to remove">${ico(a.ic)}<b>${esc(a.name)}</b><small>${esc(why(a))}</small></button>`
         : `<button class="ab-tile empty" data-do="combatmore" data-a="abilities" aria-label="Choose ability for slot ${i+1}" data-tip="text:${spare.length ? 'Choose an ability' : 'Slot ' + (i + 1)}">${ico('star')}<b>Empty</b><small>${spare.length ? 'Choose an ability' : 'Slot ' + (i + 1)}</small></button>`; }).join('');
+    /* no slot filled: one short line in place of a row of empty tiles (visual sweep, 7 Dec 2026) */
     /* the next slot's level lives in the heading's tooltip (Keep it short, 6 Dec 2026) */
     const nextSlot = '';
     const nxt = next ? (() => { const need = D.XPF[next.lvl] || 1, have = S().xp[next.skill] || 0; return `<div class="ab-next"><span>${ready.length ? 'Next' : 'First ability'}: <b>${esc(next.name)}</b> at ${esc(D.SK[next.skill].name)} ${next.lvl}</span><span class="bar"><i style="width:${Math.min(100, Math.round(have / need * 100))}%"></i></span></div>`; })() : '';
     return `<section class="panel combat-abils"><div class="kit-head"><span class="k"${slots < 4 ? ` data-tip="text:Slot ${slots + 1} opens at Combat ${slots < 3 ? 40 : 70}"` : ''}>Abilities <b class="mono">${on.length}/${slots}</b></span><button class="linkish" data-do="combatmore" data-a="abilities">Manage</button></div>
-      <div class="ab-slots">${slotHtml}</div>${nextSlot}${ready.length ? '' : nxt}</section>`;
+      ${on.length ? `<div class="ab-slots">${slotHtml}</div>` : spare.length ? `<button class="btn sm ab-none" data-do="combatmore" data-a="abilities">${ico('star')}<span>${DQ.boardAuto && DQ.boardAuto() ? 'Auto picks abilities when a fight starts' : 'Choose abilities'}</span></button>` : ''}${nextSlot}${ready.length ? '' : nxt}</section>`;
   };
   const foodPanel = () => {
     const foods = (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0), heal = foodHeal(), at = S().settings.eatAt || 50;
@@ -52238,9 +52269,11 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc } = Q;
 const v0 = UI.V.tools;
 UI.V.tools = () => {
   const a = (S().smithGear || {}).anvil || 0, h = (S().smithGear || {}).hammer || 0, ranks = S().skillUpgrades || {};
-  const row = (art, name, line, sk) => `<div class="toolrow" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${esc(name)}</b><small>${esc(line)}</small></div><button class="btn sm" data-do="skillupgrades" data-a="${sk}">Upgrade</button></div>`;
-  const smith = [a ? row(UI.activityIcon('smithing'), Q.smithGearName('anvil', a), `+${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster Smithing`, 'smithing') : row(UI.activityIcon('smithing'), 'No anvil upgrade', 'Base speed', 'smithing'),
-    h ? row(UI.activityIcon('smithing'), Q.smithGearName('hammer', h), `+${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two`, 'smithing') : row(UI.activityIcon('smithing'), 'No hammer upgrade', 'One piece a make', 'smithing')];
+  /* the next tier's coins sit on its Upgrade button, as on the gathering tools above (visual sweep, 7 Dec 2026) */
+  const next = (k, n) => n < 6 ? D.SMITH_GEAR[k].cost(n).coins : null;
+  const row = (art, name, line, sk, price) => `<div class="toolrow" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${esc(name)}</b><small>${esc(line)}</small></div>${price === null ? '<span class="max">Best</span>' : `<button class="btn sm" data-do="skillupgrades" data-a="${sk}">Upgrade${price ? ' ' + UI.money(price) : ''}</button>`}</div>`;
+  const smith = [a ? row(UI.activityIcon('smithing'), Q.smithGearName('anvil', a), `+${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster Smithing`, 'smithing', next('anvil', a)) : row(UI.activityIcon('smithing'), 'No anvil upgrade', 'Base speed', 'smithing', next('anvil', a)),
+    h ? row(UI.activityIcon('smithing'), Q.smithGearName('hammer', h), `+${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two`, 'smithing', next('hammer', h)) : row(UI.activityIcon('smithing'), 'No hammer upgrade', 'One piece a make', 'smithing', next('hammer', h))];
   const others = Object.entries(ranks).filter(([sk, r]) => r > 0 && D.SK[sk] && D.SKILL_COMMISSIONS && D.SKILL_COMMISSIONS[sk] && sk !== 'smithing').map(([sk, r]) => row(UI.activityIcon(sk), `${D.SKILL_COMMISSIONS[sk].name} ${r}`, `+${r * 3}% ${D.SK[sk].name} XP`, sk));
   return v0() + `<section class="panel toolsp workshop-tools"><h3 data-tip="text:Upgrades for making things, bought in the shop under each skill">Workshop</h3><div class="toolrows">${smith.join('')}${others.join('')}</div></section>`;
 };
@@ -58101,8 +58134,9 @@ UI.dropdown = ({ id, label, value, options, act }) => {
   const opt = (o, i) => o.locked
     ? `<li class="lw-dd-opt locked" role="option" aria-disabled="true" aria-selected="false" tabindex="-1" data-i="${i}" aria-label="Opens at level ${o.lvl}">${DQ.ico('lock')}<span><b>Lv ${o.lvl}</b></span></li>`
     : `<li class="lw-dd-opt ${o.value === cur.value ? 'on' : ''}" role="option" aria-selected="${o.value === cur.value}" tabindex="-1" data-i="${i}" data-value="${esc(o.value)}"${o.tip ? ` data-tip="text:${esc(o.tip)}"` : ''}>${o.icon || ''}<span><b>${esc(o.label)}</b>${o.note ? `<small>${esc(o.note)}</small>` : ''}</span></li>`;
+  /* the closed button reads on one line, "Seasoning: Plain"; an option's note shows in the open list (visual sweep, 7 Dec 2026) */
   return `<div class="lw-dropdown" data-dd="${esc(id)}" data-do-act="${esc(act.do)}" data-act-a="${esc(act.a)}">
-    <button type="button" class="btn sm lw-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(cur.label)}"${cur.tip ? ` data-tip="text:${esc(cur.tip)}"` : ''}>${cur.icon || ''}<span><b><span class="lw-dd-k">${esc(label)}:</span> ${esc(cur.label)}</b>${cur.note ? `<small>${esc(cur.note)}</small>` : ''}</span><i class="lw-dd-caret" aria-hidden="true"></i></button>
+    <button type="button" class="btn sm lw-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(cur.label)}"${cur.tip ? ` data-tip="text:${esc(cur.tip)}"` : ''}>${cur.icon || ''}<span><b><span class="lw-dd-k">${esc(label)}:</span> ${esc(cur.label)}</b></span><i class="lw-dd-caret" aria-hidden="true"></i></button>
     <ul class="lw-dd-list" role="listbox" aria-label="${esc(label)}" hidden>${options.map(opt).join('')}</ul></div>`;
 };
 if (typeof document === 'undefined') return;

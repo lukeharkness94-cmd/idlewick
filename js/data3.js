@@ -5,8 +5,8 @@ const DQ = window.DQ, D = DQ.data;
 /* ---------- Damage types ---------- */
 D.DTYPES = {
   stab: { name: 'Stab', col: '#d8d0b8', ic: 'dagger' }, slash: { name: 'Slash', col: '#e0564f', ic: 'sword' }, crush: { name: 'Crush', col: '#c88a4a', ic: 'hammer' },
-  pierce: { name: 'Pierce', col: '#b5d84b', ic: 'arrow_ammo' }, fire: { name: 'Fire', col: '#ff7a2a', ic: 'fire' }, frost: { name: 'Frost', col: '#8fd8ff', ic: 'star' },
-  bolt: { name: 'Bolt', col: '#9ad0ff', ic: 'staff' }, storm: { name: 'Storm', col: '#e8e070', ic: 'magic' }, aether: { name: 'Aether', col: '#c07aff', ic: 'ring_logo' },
+  pierce: { name: 'Pierce', col: '#b5d84b', ic: 'arrow_ammo' }, fire: { name: 'Fire', col: '#ff7a2a', ic: 'fire' }, frost: { name: 'Frost', col: '#8fd8ff', ic: 'frost' },
+  bolt: { name: 'Bolt', col: '#9ad0ff', ic: 'staff' }, storm: { name: 'Storm', col: '#e8e070', ic: 'storm' }, aether: { name: 'Aether', col: '#c07aff', ic: 'ring_logo' },
 };
 D.PHYSICAL = ['stab', 'slash', 'crush', 'pierce'];
 /* Every weapon of a tier hits the same, at the same pace (owner, 4 Dec 2026: "all weapons should have the same level of

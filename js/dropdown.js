@@ -19,8 +19,9 @@ UI.dropdown = ({ id, label, value, options, act }) => {
   const opt = (o, i) => o.locked
     ? `<li class="lw-dd-opt locked" role="option" aria-disabled="true" aria-selected="false" tabindex="-1" data-i="${i}" aria-label="Opens at level ${o.lvl}">${DQ.ico('lock')}<span><b>Lv ${o.lvl}</b></span></li>`
     : `<li class="lw-dd-opt ${o.value === cur.value ? 'on' : ''}" role="option" aria-selected="${o.value === cur.value}" tabindex="-1" data-i="${i}" data-value="${esc(o.value)}"${o.tip ? ` data-tip="text:${esc(o.tip)}"` : ''}>${o.icon || ''}<span><b>${esc(o.label)}</b>${o.note ? `<small>${esc(o.note)}</small>` : ''}</span></li>`;
+  /* the closed button reads on one line, "Seasoning: Plain"; an option's note shows in the open list (visual sweep, 7 Dec 2026) */
   return `<div class="lw-dropdown" data-dd="${esc(id)}" data-do-act="${esc(act.do)}" data-act-a="${esc(act.a)}">
-    <button type="button" class="btn sm lw-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(cur.label)}"${cur.tip ? ` data-tip="text:${esc(cur.tip)}"` : ''}>${cur.icon || ''}<span><b><span class="lw-dd-k">${esc(label)}:</span> ${esc(cur.label)}</b>${cur.note ? `<small>${esc(cur.note)}</small>` : ''}</span><i class="lw-dd-caret" aria-hidden="true"></i></button>
+    <button type="button" class="btn sm lw-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(cur.label)}"${cur.tip ? ` data-tip="text:${esc(cur.tip)}"` : ''}>${cur.icon || ''}<span><b><span class="lw-dd-k">${esc(label)}:</span> ${esc(cur.label)}</b></span><i class="lw-dd-caret" aria-hidden="true"></i></button>
     <ul class="lw-dd-list" role="listbox" aria-label="${esc(label)}" hidden>${options.map(opt).join('')}</ul></div>`;
 };
 if (typeof document === 'undefined') return;

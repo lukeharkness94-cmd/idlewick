@@ -100,9 +100,11 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc } = Q;
 const v0 = UI.V.tools;
 UI.V.tools = () => {
   const a = (S().smithGear || {}).anvil || 0, h = (S().smithGear || {}).hammer || 0, ranks = S().skillUpgrades || {};
-  const row = (art, name, line, sk) => `<div class="toolrow" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${esc(name)}</b><small>${esc(line)}</small></div><button class="btn sm" data-do="skillupgrades" data-a="${sk}">Upgrade</button></div>`;
-  const smith = [a ? row(UI.activityIcon('smithing'), Q.smithGearName('anvil', a), `+${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster Smithing`, 'smithing') : row(UI.activityIcon('smithing'), 'No anvil upgrade', 'Base speed', 'smithing'),
-    h ? row(UI.activityIcon('smithing'), Q.smithGearName('hammer', h), `+${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two`, 'smithing') : row(UI.activityIcon('smithing'), 'No hammer upgrade', 'One piece a make', 'smithing')];
+  /* the next tier's coins sit on its Upgrade button, as on the gathering tools above (visual sweep, 7 Dec 2026) */
+  const next = (k, n) => n < 6 ? D.SMITH_GEAR[k].cost(n).coins : null;
+  const row = (art, name, line, sk, price) => `<div class="toolrow" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${esc(name)}</b><small>${esc(line)}</small></div>${price === null ? '<span class="max">Best</span>' : `<button class="btn sm" data-do="skillupgrades" data-a="${sk}">Upgrade${price ? ' ' + UI.money(price) : ''}</button>`}</div>`;
+  const smith = [a ? row(UI.activityIcon('smithing'), Q.smithGearName('anvil', a), `+${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster Smithing`, 'smithing', next('anvil', a)) : row(UI.activityIcon('smithing'), 'No anvil upgrade', 'Base speed', 'smithing', next('anvil', a)),
+    h ? row(UI.activityIcon('smithing'), Q.smithGearName('hammer', h), `+${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two`, 'smithing', next('hammer', h)) : row(UI.activityIcon('smithing'), 'No hammer upgrade', 'One piece a make', 'smithing', next('hammer', h))];
   const others = Object.entries(ranks).filter(([sk, r]) => r > 0 && D.SK[sk] && D.SKILL_COMMISSIONS && D.SKILL_COMMISSIONS[sk] && sk !== 'smithing').map(([sk, r]) => row(UI.activityIcon(sk), `${D.SKILL_COMMISSIONS[sk].name} ${r}`, `+${r * 3}% ${D.SK[sk].name} XP`, sk));
   return v0() + `<section class="panel toolsp workshop-tools"><h3 data-tip="text:Upgrades for making things, bought in the shop under each skill">Workshop</h3><div class="toolrows">${smith.join('')}${others.join('')}</div></section>`;
 };

@@ -135,6 +135,9 @@ const I = {
   barn: s => { s.poly([[1, 7], [8, 2], [15, 7]], rp('#7a3a2a')); s.rect(2, 7, 12, 7, M.red); s.rect(6, 9, 4, 5, M.white); s.line(6, 9, 9, 13, null, '#c8483c'); s.line(9, 9, 6, 13, null, '#c8483c'); },
   candle: s => { s.rect(6, 7, 4, 7, M.white); s.ell(8, 3.6, 1.6, 2.4, M.flame); s.fix(8, 4, '#fff6c0'); s.fix(8, 6, INK); s.rect(4, 13, 8, 2, M.brass); },
   fire: s => { s.poly([[3, 14], [2, 9], [5, 4], [6, 8], [8, 1], [11, 7], [12, 5], [14, 10], [13, 14]], M.flame); s.poly([[5, 14], [5, 10], [8, 6], [11, 10], [11, 14]], M.ember); s.fix(8, 11, '#fff6c0'); },
+  /* Frost and Storm magic (visual sweep, 7 Dec 2026): a snowflake and a lightning bolt, in place of the star and the staff they borrowed */
+  frost: s => { const ice = rp('#8fd8ff', { gl: .9 }); s.rect(7, 1, 2, 14, ice); s.rect(1, 7, 14, 2, ice); for (let i = 0; i < 4; i++) { s.rect(3 + i, 3 + i, 2, 2, ice); s.rect(11 - i, 3 + i, 2, 2, ice); s.rect(3 + i, 11 - i, 2, 2, ice); s.rect(11 - i, 11 - i, 2, 2, ice); } s.rect(7, 7, 2, 2, M.white); s.fix(8, 2, '#f4fbff'); s.fix(2, 8, '#f4fbff'); },
+  storm: s => { s.poly([[9, 1], [3, 9], [7.5, 9], [5, 15], [13, 6], [8.5, 6], [11, 1]], rp('#e8e070', { gl: .95 })); s.fix(9, 3, '#fffbe0'); s.fix(7, 8, '#fffbe0'); },
   nest: s => { s.ell(8, 11, 6.4, 3.2, M.wood); s.ell(5.5, 8, 1.8, 2, rp('#cfe6f0')); s.ell(10, 8, 1.8, 2, rp('#cfe6f0')); s.line(3, 11, 13, 11, null, '#6a4428'); },
   ring_logo: s => { s.ell(8, 9, 5.6, 5.6, M.gold); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j <= 10) s.erase(8 + i, 9 + j); s.ell(8, 3, 2, 2, M.violet); },
   museum: s => { s.poly([[1, 5], [8, 1], [15, 5]], M.red); s.rect(1, 5, 14, 2, M.paper); for (const x of [2, 5, 10, 13]) s.rect(x, 7, 1, 6, M.paper); s.rect(1, 13, 14, 2, M.stone); s.ell(8, 10, 1.4, 1.6, M.gold); },
@@ -153,7 +156,7 @@ const I = {
 /* the Skills hub had the generic star; the approved mockup shows the crossed pick and axe */
 if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
 /* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
-if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
+if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
 const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
 

@@ -44,7 +44,8 @@ const assert=require('node:assert/strict');
   await p.locator('#view .cwj-tabs [data-a="gear"]').click();if(await p.locator('#view .cwj-close').isVisible())await p.locator('#view .cwj-close').click();
   /* what you act on is on screen: each combat skill's level on the style strip, ability slots and food beneath it */
   assert.ok(await p.locator('.style-strip [data-b="lvl:attack"], .style-strip [data-b^="lvl:"]').count()>=3,'combat skill levels on the style strip');
-  assert.ok(await p.locator('.combat-abils .ab-tile').count()>=1,'ability slots on screen');assert.ok(await p.locator('.combat-food [data-do="autoeat"]').count()===1,'food settings on screen');
+  /* with nothing slotted the panel shows one line (Auto picks, or the first ability's level) in place of empty tiles (7 Dec 2026) */
+  assert.ok(await p.locator('.combat-abils :is(.ab-tile,.ab-none,.ab-next)').count()>=1,'ability slots on screen');assert.ok(await p.locator('.combat-food [data-do="autoeat"]').count()===1,'food settings on screen');
   assert.equal(await p.locator('.combat-col').evaluate(e=>getComputedStyle(e).display),'none','the full combat panels stay as pop-up sources');
   assert.equal(await p.locator('.combat-side').evaluate(e=>getComputedStyle(e).display),'none','preparation, boss and loot live in pop-ups');
   for(const key of ['skills','abilities','prep','boss','loot']){if(key==='skills')await p.evaluate(()=>{DQ.ui.DO.cwjslide(1);DQ.ui.DO.cwjtab('stats');});await p.locator(`[data-do="combatmore"][data-a="${key}"]`).first().click();if(key==='skills')await p.evaluate(()=>{DQ.ui.DO.cwjslide(0);DQ.ui.DO.cwjtab('gear');});assert.equal(await p.locator('.modal .combat-pop .panel, .modal .combat-pop .intel').count()>0,true,`${key} pop-up`);await p.evaluate(()=>DQ.closeModal());}

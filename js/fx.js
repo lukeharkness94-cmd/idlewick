@@ -52,8 +52,11 @@ DQ.floatAt = (el, html, col) => {
      covers the creature (Part C Task 24 A); elsewhere it starts inside the element as before */
   const fighter = el.id === 'av-foe' || el.id === 'av-hero' || el.closest?.('.side');
   if (fighter) { f.classList.add('over-fighter'); f.style.left = DQ.toPage(r.left + r.width / 2) + 'px'; }
-  const stack = fighter ? fxEl.querySelectorAll('.fl.over-fighter').length : 0; /* floats that arrive together stack upward */
-  f.style.top = DQ.toPage(fighter ? r.top - 30 - stack * 30 : r.top + Math.min(r.height / 2, 36)) + 'px';
+  /* floats over a fighter stack upward: a new one starts a line above the highest still in the air, wherever it has
+     risen to, so "+2 XP" never lands on "Defeated" (visual sweep, 7 Dec 2026) */
+  let top = fighter ? r.top - 30 : r.top + Math.min(r.height / 2, 36);
+  if (fighter) fxEl.querySelectorAll('.fl.over-fighter').forEach(o => { const b = o.getBoundingClientRect(); if (b.height && b.top < top && b.bottom > top - b.height) top = b.top - 2; }); /* drawn translated up by its own height */
+  f.style.top = DQ.toPage(top) + 'px';
   f.innerHTML = html; fxEl.appendChild(f); f.addEventListener('animationend', () => f.remove());
   const live = fxEl.querySelectorAll('.fl'); if (live.length > 9) live[0].remove();
 };

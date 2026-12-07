@@ -2776,7 +2776,7 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
 /* laptops: the journal slides out over the stage from "Your fighter" */
 #view .combat-x.cwj.cwj-slide{grid-template-columns:minmax(0,1fr)!important}
 #view .combat-x.cwj.cwj-slide>.combat-live{grid-column:1/-1!important}
-#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:312px;z-index:30;padding:12px;border-radius:var(--r-panel);background:var(--page);box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate .22s ease-out,visibility 0s linear .22s}
+#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:312px;z-index:30;padding:12px;border-radius:var(--r-panel);background:linear-gradient(var(--panel),var(--panel)),#4b331e;box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate .22s ease-out,visibility 0s linear .22s}
 #view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:0 0;visibility:visible;transition:translate .22s ease-out,visibility 0s}
 #view .combat-x.cwj.cwj-slide .cwj-close{display:inline-flex}
 html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
@@ -2860,3 +2860,27 @@ html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
 }
 /* the livestock market scrolls inside its panel on short windows (Rubik's wider captions made its rows taller) */
 #view .estate-supplies>#livestock-market{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* Visual sweep (7 Dec 2026): in the Hero page's narrow Equipment column the four gear bonuses lost the ends of their
+   names ("Accurac", "Spell pow"). Where the pair of cells is too narrow for icon, name and figure, the icon goes. */
+.character-layout .equipment-stats{container-type:inline-size}
+@container (max-width: 340px){.character-layout .bonuses>div>.ic{display:none}}
+.equip-fightline{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:2px}.equip-fightline .nw{white-space:nowrap}.equip-fightline>button{margin-left:auto}
+/* Combat page: with no ability slotted, one quiet line replaces the empty tiles (visual sweep, 7 Dec 2026) */
+#view .combat-abils .ab-none{display:inline-flex;align-items:center;gap:8px;margin-top:6px}
+/* Farm plots (visual sweep, 7 Dec 2026): an empty plot is its soil and its Plant button. The name "Empty plot" and an
+   empty bar repeated what the soil shows and pushed the name under the picture; Plant is the sage main action, at full
+   strength, so it no longer reads as disabled. */
+#view .plots .plot .pspr{flex:none}
+#view .plots .plot.empty{opacity:1}
+#view .plots .plot.empty>:is(b,.pbar){display:none}
+#view .plots .plot .plot-act.plant{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+/* Locked technique, shot and spell cards (visual sweep, 7 Dec 2026): disabled buttons fall back to bare oak, where the
+   card's dark ink ("??? · Lv 40") all but vanished. Locked cards stay parchment, flat, like locked choice cards. */
+#view :is(.art-card,.spells .spell).locked:disabled{background:var(--act-fill)!important;color:var(--ctl-ink,#2a1a0e)!important;box-shadow:0 0 0 2px var(--ink-line,#1d1309)!important;opacity:.85}
+/* "Also worth doing": the labels share one column as wide as the longest ("Ready to restore" was cut to "Ready to rest") */
+#view .also-goals ul{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;align-items:baseline}
+#view .also-goals li{display:contents}
+#view .also-goals li>button{justify-self:start;text-align:left}
+#view .hs-home .also-goals li:nth-child(n+3),.hs-home .also-goals li:nth-child(n+3){display:none}
+/* Workers: the bed pips repeated "0 of 1 bed filled" and read as a stray empty box (Keep it short; visual sweep 7 Dec 2026) */
+#view .worker-beds .wb-beds{display:none}
