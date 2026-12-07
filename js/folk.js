@@ -70,6 +70,18 @@
     { n: 'Examiner Pell', id: 'pell', town: 'saltmere', role: 'Examiner', look: { skin: 'pale', hair: ['#b8b0a4', 'bun'], clothes: '#3a3a5a', glasses: '#c8c8d0', ink: 1, old: 1 },
       notes: [['meet', 'Sets the papers for the Examination and has failed three archmages, two of them twice.'], ['ladder_magic', 'Keeps every candidate’s first paper in a drawer. Yours has a scorch mark she has decided not to mention.']] },
   ];
+  /* Rook (owner, 7 Dec 2026): the one man behind every Wanted warrant, met on the board, never in a town. He tells his
+     story a piece at a time, one piece for each region whose warrants you start serving (DQ.rookBeat, js/wanted.js). */
+  F.push({ n: 'Rook', id: 'rook', town: 'willowbrook', drifter: 1, role: 'Writes the warrants', look: { skin: 'light', hair: ['#2a2018', 'short'], beard: ['#2a2018', 'short'], hat: ['brim', '#2a2a30'], clothes: '#3e3630', scar: 1 },
+    notes: [['meet', 'Pins his warrants up before dawn and is gone before anyone reads them. Pays to the coin, in old Willowbrook money.'],
+      ['rook:1', 'Grew up round here, he says. Knew which belfry step creaks before you did.'],
+      ['rook:2', 'Asked whether the noon bell’s rope is still on Wren’s desk. Didn’t wait for the answer.'],
+      ['rook:3', 'His name is Rook Harrow. The Harrows rang Willowbrook’s bell for three generations.'],
+      ['rook:4', 'The bells were not just taken. The King’s crews came with carts and hired swords, town after town, and the towns fought them. People call it the Bell Raids now, as if it were weather.'],
+      ['rook:5', 'His mother and father were the bell-ringers. They held the belfry door. They did not come down.'],
+      ['rook:6', 'He was nine, hidden in the bell pit under the floor. He heard the crew’s captain laugh, and he has been listening for that laugh in every town since.'],
+      ['rook:7', 'Every warrant he pinned cleared a road the raiding crews once used. You have been helping him follow them.'],
+      ['rook:8', 'The crews answered to the Hollow King. Rook means to be there when the King answers for them, and says he won’t need you for that part. You are not sure he is right.']] });
   const BY = {}; for (const f of F) BY[f.n] = f;
   D.FOLK = F; DQ.folkOf = giver => BY[giver] || null;
 
@@ -191,8 +203,8 @@
 
   /* what you know: a note shows once its quest is finished; "meet" once any of their quests is under way */
   const qs = f => D.QUESTS.filter(q => q.giver === f.n);
-  const met = f => qs(f).some(q => ['active', 'ready', 'done'].includes(DQ.questState(q)));
-  const known = f => f.notes.filter(([k]) => k === 'meet' ? met(f) : DQ.questState(D.QM[k] || {}) === 'done');
+  const met = f => f.drifter ? !!(DQ.rookMet && DQ.rookMet()) : qs(f).some(q => ['active', 'ready', 'done'].includes(DQ.questState(q)));
+  const known = f => f.notes.filter(([k]) => k === 'meet' ? met(f) : k.startsWith('rook:') ? (DQ.rookBeat ? DQ.rookBeat() : 0) >= +k.slice(5) : DQ.questState(D.QM[k] || {}) === 'done');
   DQ.folkMet = () => F.filter(met);
   /* the states of someone's quests as the journal shows them (js/life.js reads it for their mood) */
   DQ.folkQuestStates = id => { const f = F.find(x => x.id === id); return f ? qs(f).map(q => DQ.questState(q)) : []; };
@@ -204,18 +216,18 @@
       if (n > was && !first) DQ.notify({ kind: 'folk', key: 'folk:' + f.id + ':' + n, icon: 'users', col: '#d8a64a', page: 'people', title: was ? `You learned something about ${f.n}` : `You met ${f.n}`, text: known(f)[n - 1][1], sound: false });
       st.folkSeen[f.id] = Math.max(was, n); }
   };
-  DQ.on && DQ.on('quests', () => setTimeout(sync, 0));
+  DQ.on && DQ.on('quests', () => setTimeout(sync, 0)); DQ.on && DQ.on('warrant', () => setTimeout(sync, 0));
 
   /* ---------- People page ---------- */
   UI.V.people = () => {
     const ppl = DQ.folkMet(); if (!ppl.length) return `<section class="panel"><h2>People</h2>${UI.emptyState('bench', 'An empty bench. Everyone is busy, or hiding.', 'Accept a quest and the person who gave it will appear here.')}</section>`;
     const sel = ppl.find(f => f.id === UI.tab.folk) || ppl[0]; UI.tab.folk = sel.id;
-    const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" data-folk="${f.id}" data-fk="2" src="${DQ.folkUrl(f, 2)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(D.TOWN[f.town].name)}</small></button>`).join('');
+    const list = ppl.map(f => `<button class="folk-card ${f === sel ? 'on' : ''}" data-do="folk" data-a="${f.id}" aria-pressed="${f === sel}"><img class="px folk-face" data-folk="${f.id}" data-fk="2" src="${DQ.folkUrl(f, 2)}" width="64" height="64" alt=""><b>${esc(f.n)}</b><small>${esc(f.drifter ? 'On the road' : D.TOWN[f.town].name)}</small></button>`).join('');
     const done = qs(sel).filter(q => DQ.questState(q) === 'done');
     const personality=DQ.folkPersonality?.(sel.n);
     const notes = known(sel).map(([, t]) => `<li>${esc(t)}</li>`).join('');
     return `<div class="folk-layout"><nav class="panel folk-list" aria-label="People you have met"><div class="phead"><h2>People</h2><small>${ppl.length} met</small></div><div class="folk-grid">${list}</div></nav>
-      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" data-fk="4" src="${DQ.folkUrl(sel, 4)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(D.TOWN[sel.town].name)}</small></div></div>
+      <section class="panel folk-detail"><div class="folk-head"><img class="px folk-face big" data-folk="${sel.id}" data-fk="4" src="${DQ.folkUrl(sel, 4)}" width="128" height="128" alt="${esc(sel.n)}"><div><h2>${esc(sel.n)}</h2><small>${esc(sel.role)} · ${esc(sel.drifter ? 'On the road' : D.TOWN[sel.town].name)}</small></div></div>
       ${personality?`<div class="folk-personality"><p>${esc(personality.outlook)}</p><p><b>Mostly talks about</b> ${esc(personality.major[0].toLowerCase()+personality.major.slice(1))}.</p><p><b>Also fond of</b> ${esc(personality.minor[0].toLowerCase()+personality.minor.slice(1))}.</p></div>`:''}<div class="k">What you know</div><ul class="folk-notes">${notes}</ul>
       ${done.length ? `<div class="k">You have helped with</div><div class="folk-quests">${done.map(q => `<span class="chip">${ico(q.main ? 'star' : 'quest')}${esc(q.name)}</span>`).join('')}</div>` : ''}</section></div>`;
   };

@@ -10,24 +10,38 @@
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, fmt, ico } = DQ;
 const GATE = 5;
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+/* every warrant is Rook's (owner, 7 Dec 2026: "one quest giver ... this elusive character"), in his few words */
+const GIVER = 'Rook';
 const LINES = [
-  (p, n, a) => `${p} in the ${a} again. ${n} should get the message across.`,
-  (p, n) => `I've lost two hens and a good bucket to ${p}. ${n} of them and we're square.`,
-  (p, n, a) => `Nobody's walked the ${a} in a week. ${n} ${p} ought to thin them out.`,
-  (p, n) => `${n} ${p}. Don't ask why ${n}. I've done the sums.`,
-  (p, n) => `My cousin says ${p} come in dozens. Prove him wrong: ${n} will do.`,
-  (p, n, a) => `I'd do it myself, but my knees and the ${a} don't agree. ${n} ${p}, please.`,
+  (p, n, a) => `${n} ${p} in the ${a}. The road through there needs to be clear.`,
+  (p, n) => `${n} ${p}. Don't ask why. Bring me the number.`,
+  (p, n, a) => `Somebody used to walk the ${a} every week. Make it safe to again: ${n} ${p}.`,
+  (p, n) => `${n} ${p}. I'd do it myself, but they know my face.`,
+  (p, n, a) => `The ${a} first. ${n} ${p}. Then we'll talk.`,
+  (p, n) => `${n} ${p}. Pinned before dawn. I'll be gone by the time you read this.`,
 ];
+/* his story, a piece for each region whose warrants you start serving (the Bell Raids; notes in js/folk.js) */
+const BEATS = [
+  'I grew up round here. Don’t ask which house. It isn’t there any more.',
+  'Is the rope from the noon bell still on Wren’s desk? Good. Somebody should keep it.',
+  'Harrow. That’s my name. The Harrows rang the bell in Willowbrook. Don’t tell Wren yet.',
+  'They didn’t just take the bells. They came with carts and hired swords, town after town, and the towns fought. People call it the Bell Raids now, like it was weather.',
+  'My mother and father held the belfry door. They didn’t come down.',
+  'I was under the floor, in the bell pit. I heard their captain laugh. I’d know it anywhere.',
+  'Every warrant I pinned cleared a road the raiders used. You’ve been helping me follow them. Thank you for that.',
+  'They answered to the King. When this is done I’ll go up that hill myself. Don’t follow me. I mean it kindly.',
+];
+const DRY = ['Counted. Paid. Next one’s pinned.', 'Good. That’s fewer.', 'He counted twice and paid without a word.', 'Here. Don’t spend it on me.'];
 /* two warrants per fight area: the middle creature, then the strongest; each creature on one warrant only */
 const build = () => { const out = [], used = new Set();
-  for (const town of D.TOWNS) { const folk = (D.FOLK || []).filter(f => f.town === town.id);
+  for (const town of D.TOWNS) {
     (D.AREAS[town.id] || []).filter(a => !/:(hunt|farm)$/.test(a.id)).forEach((a, ai) => {
       const ms = a.monsters.map(e => D.MON[e.id]).filter(m => m && !m.boss && !m.mini && !m.tower && !m.hl).sort((x, y) => x.cl - y.cl);
       const free = ms.filter(m => !used.has(m.id)); if (!free.length) return;
       const picks = [free[Math.floor((free.length - 1) / 2)], free[free.length - 1]].filter((m, i, l) => m && l.indexOf(m) === i);
       picks.forEach((m, wi) => { used.add(m.id); const n = Math.min(25, (wi ? 16 : 12) + Math.round(m.cl / 12)), avg = Array.isArray(m.coins) ? (m.coins[0] + m.coins[1]) / 2 : +m.coins || 0;
-        const g = folk.length ? folk[(ai * 2 + wi) % folk.length] : null, id = `${a.id}:${wi}`;
-        out.push({ id, area: a.id, areaName: a.name, town: town.id, tier: wi, mon: m.id, n, giver: g ? g.n : null, line: LINES[hash(id) % LINES.length],
+        const id = `${a.id}:${wi}`;
+        out.push({ id, area: a.id, areaName: a.name, town: town.id, tier: wi, mon: m.id, n, giver: GIVER, line: LINES[hash(id) % LINES.length],
           coins: Math.max(200, Math.round(n * (avg * 3 + m.cl * 8) / 10) * 10) }); }); }); }
   return out; };
 D.WARRANTS = build(); const BY = Object.fromEntries(D.WARRANTS.map(w => [w.id, w]));
@@ -58,13 +72,17 @@ DQ.takeWarrant = id => { const w = BY[id]; if (DQ.forecasting || !DQ.warrantAvai
   W().cur = { id, base: fair(w.mon) }; return save(b); };
 DQ.dropWarrant = () => { if (DQ.forecasting || !W().cur) return false; const b = snap(); W().cur = null; return save(b); };
 DQ.handInWarrant = () => { const p = DQ.warrantProgress(); if (DQ.forecasting || !p || p.got < p.w.n) return false;
-  const b = snap(), coins0 = S().coins, inv0 = JSON.stringify(S().inv), bank0 = JSON.stringify(S().bank), tp = DQ.uniqueFx && DQ.uniqueFx().wpurse;
+  const beat0 = DQ.rookBeat(), b = snap(), coins0 = S().coins, inv0 = JSON.stringify(S().inv), bank0 = JSON.stringify(S().bank), tp = DQ.uniqueFx && DQ.uniqueFx().wpurse;
   const paid = Math.round(p.w.coins * (tp ? 1 + tp.purse : 1)); W().done[p.w.id] = Date.now(); W().cur = null; S().coins += paid;
   /* every warrant of the region served: its piece, once (js/wanted_pieces.js) */
   const t = p.w.town, piece = D.WANTED_PIECES && D.WANTED_PIECES[t], won = piece && !(W().pieces || {})[t] && DQ.regionWarrantsDone(t);
   if (won) { (W().pieces = W().pieces || {})[t] = Date.now(); DQ.give(piece, 1); }
   if (DQ.save && DQ.save() === false) { DQ.S.wanted = b; S().coins = coins0; S().inv = JSON.parse(inv0); S().bank = JSON.parse(bank0); DQ.invDirty = true; return false; }
-  DQ.emit && DQ.emit('warrant', p.w); return Object.assign({}, p.w, { paid, piece: won ? piece : null }); };
+  DQ.emit && DQ.emit('warrant', p.w); return Object.assign({}, p.w, { paid, piece: won ? piece : null, beat: DQ.rookBeat() > beat0 ? DQ.rookBeat() : 0 }); };
+/* Rook: met once a warrant has been taken; one piece of his story for each region with a warrant served */
+DQ.rookBeat = () => Math.min(BEATS.length, new Set(Object.keys(W().done).map(id => BY[id] && BY[id].town).filter(Boolean)).size);
+DQ.rookMet = () => !!(S() && S().wanted && (S().wanted.cur || Object.keys(S().wanted.done || {}).length));
+DQ.rookBeatLine = n => BEATS[n - 1] || '';
 DQ.regionWarrantsDone = town => { const ws = D.WARRANTS.filter(w => w.town === town); return ws.length > 0 && ws.every(w => W().done[w.id]); };
 DQ.regionWarrants = town => { const ws = D.WARRANTS.filter(w => w.town === town); return { n: ws.length, done: ws.filter(w => W().done[w.id]).length, piece: D.WANTED_PIECES && D.WANTED_PIECES[town], got: !!(W().pieces || {})[town] }; };
 /* a toast once, when the count is reached */
@@ -102,11 +120,15 @@ UI.DO.wantedtake = id => { if (DQ.takeWarrant(id)) { DQ.sfx && DQ.sfx('quill'); 
 UI.DO.wanteddrop = () => { if (DQ.dropWarrant()) UI.render(false); };
 UI.DO.wantedhand = () => { const w = DQ.handInWarrant(); if (!w) return; UI.render(false); UI.renderHud && UI.renderHud();
   const m = D.MON[w.mon], next = BY[`${w.area}:${w.tier + 1}`];
+  /* every warrant of the region served: the town thanks you with its piece, and turns out to cheer (js/town_walkers.js) */
   if (w.piece) { const it = D.ITEMS[w.piece], town = (D.TOWN[w.town] || {}).name || w.town;
-    const po = { key: 'wantedpiece:' + w.piece, kind: 'item', ribbon: `Every ${town} warrant served`, title: it.name, col: it.col || '#b5453a', art: { kind: 'item', id: w.piece },
-      text: `${it.unique.text}. ${fmt(w.paid)} coins for the last warrant, and this from the whole town.` };
+    if (!DQ.forecasting && !(DQ.sim && DQ.sim.on)) DQ.townCheer = { town: w.town, id: 'wanted:' + w.town, at: performance.now() };
+    const po = { key: 'wantedpiece:' + w.piece, kind: 'item', ribbon: `${town} thanks you`, title: it.name, col: it.col || '#b5453a', art: { kind: 'item', id: w.piece },
+      text: `The whole town turned out, and had this made for you. ${it.unique.text}.` };
     if (!(DQ.unlockMoment && DQ.unlockMoment(po, null))) DQ.notify && DQ.notify({ ...po, icon: 'coin', title: it.name, text: po.text }); return; }
-  const o = { key: 'warrant:' + w.id, kind: 'quest', ribbon: 'Warrant paid', title: `${fmt(w.paid)} coins`, col: '#b5453a', icon: 'coin',
-    text: `${w.n} ${plural(m)}. ${w.giver ? w.giver.split(' ').pop() : 'They'} counted twice, then paid up.${next ? ' There is another warrant for the ' + w.areaName + '.' : ''}` };
-  if (!(DQ.unlockMoment && DQ.unlockMoment(o, null))) DQ.notify && DQ.notify({ ...o, title: 'Warrant paid', text: `${fmt(w.coins)} coins. ${o.text}` }); };
+  /* a piece of Rook's story with the first warrant served in a region; otherwise a few dry words */
+  const said = w.beat ? `“${DQ.rookBeatLine(w.beat)}”` : DRY[hash(w.id) % DRY.length];
+  const o = { key: 'warrant:' + w.id, kind: 'quest', ribbon: w.beat ? 'Rook says' : 'Warrant paid', title: `${fmt(w.paid)} coins`, col: '#b5453a', icon: 'coin',
+    text: `${said}${next ? ' Another warrant is pinned for the ' + w.areaName + '.' : ''}` };
+  if (!(DQ.unlockMoment && DQ.unlockMoment(o, null))) DQ.notify && DQ.notify({ ...o, title: 'Warrant paid', text: `${fmt(w.paid)} coins. ${o.text}` }); };
 })();

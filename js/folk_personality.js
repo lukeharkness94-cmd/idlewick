@@ -5,6 +5,7 @@ const Q=window.DQ,D=Q.data;
 for(const q of D.QUESTS)if(!q.guild)q.spoken=true;
 const add=(id,voice,outlook,major,minor,offers,thanks)=>({id,voice,outlook,major,minor,offers,thanks});
 D.FOLK_VOICES={
+ rook:add('rook','Short sentences, nothing spare; the grief lands plain when it comes.','Somebody should answer for the night the bells went. He has decided it will be him.','Writing warrants','Old Willowbrook coins',['Pinned it before dawn. The count starts when you take it.','Bring me the number. I don’t need the story.'],'Counted. Paid. Next one’s pinned.'),
  brannoc:add('brannoc','Clipped pit speech; dry complaints hide affection.','The world is a mine: learn its supports before trusting its ceiling.','Safe mining','Naming pit props',['Aye, the rock can wait. It has had all morning. Check the props first.','I am not grumbling. I am giving a professional assessment of a very poor situation.'],'Sound work. I would trust that under a hill. There is no higher praise.'),
  whisper:add('whisper','Quick, playful, always half a sentence ahead.','Every border is a suggestion, every port a new beginning.','Sleight of hand','Feeding the mill children',['You looked at my left hand. Good. Everybody does.','You can stop gripping your purse. If I were going to take it, I wouldn’t have introduced myself first.'],'Nicely done. I almost feel obliged to pay you honestly.'),
  hettie:add('hettie','Precise and gently theatrical; speaks in sewing metaphors.','A village is held together by small repairs nobody applauds.','Clothes that last','Collecting odd buttons',['Hold still, dear. I cannot mend the world while it keeps fidgeting.','People notice a fine coat. I notice who darned the lining.'],'A tidy finish. Come closer; I want to see how you did it.'),
@@ -41,6 +42,7 @@ D.FOLK_VOICES={
    gossip they might pass on. Tips in between are written from the live save; these lines only carry the voice. */
 const letter=(hi,bye,gossip)=>({hi,bye,gossip});
 D.FOLK_LETTERS={
+ rook:letter('You.','Burn this.',['Someone in Saltmere still sells bell metal under the counter. I bought a piece. It was ours.','Wren left a light in the belfry window last night. I stood under it a while.']),
  brannoc:letter('A quick word, since you never visit.','Check your props.',['Mabel asked me to taste a new pie. I said it wanted salt. I am no longer asked to taste pies.','Somebody has put a cushion on my stool by the forge. I have not sat on it. I have looked at it a great deal.']),
  whisper:letter('Don’t look for me. I’m not there.','Count your spoons.',['The mill children have started a gang. They have a password. It is “password”. I’ve let them keep it.','A merchant in Saltmere keeps his purse in his hat. Nobody tell him. Especially not me.']),
  hettie:letter('Dear,','Mend as you go, dear.',['Orrin brought me his helmet strap to stitch. Third time this month. I think he mostly comes for the tea.','I found one of your buttons in my tin. I am keeping it. That is how the tin works.']),

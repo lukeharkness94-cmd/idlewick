@@ -722,19 +722,25 @@ dated line to the history file.
 - **The Wanted board** (owner, 7 Dec 2026: "someone wants you to kill 16 goblins ... then he'll give you a unique
   piece of loot", the pinned warrant, "a tiered thing ... one or two creatures from each fight area"; `js/wanted.js`,
   `tests/wanted.cjs`): from Combat 5 each fight area has two warrants (`D.WARRANTS`, built from the area's creatures:
-  the middle one, then the strongest, each creature on one warrant), pinned in order by a townsperson of that town in
-  their own words. One is pinned at a time, as a parchment strip under the fight areas (`UI.wantedStrip`: giver, line,
+  the middle one, then the strongest, each creature on one warrant), all pinned by one man, **Rook** (owner, 7 Dec 2026:
+  "one quest giver, exclusive from the people we've already met ... this elusive character"; `js/folk.js` with his portrait,
+  notes, voice and letter; met when a first warrant is taken, "On the road" on People, never walking a town). His story is
+  the Bell Raids (owner's choice): the King's hired crews took the bells town by town and the towns fought; Rook Harrow's
+  parents, Willowbrook's bell-ringers, died holding the belfry door, and he is following the crews to the Hollow King. He
+  tells it a piece at a time: the first warrant served in each region brings the next of eight beats (`DQ.rookBeat`) on
+  the hand-in pop-up ("Rook says") and as a note on People; otherwise he says a few dry words. One is pinned at a time, as a parchment strip under the fight areas (`UI.wantedStrip`: giver, line,
   creature, count, tally in fives, coins, Take warrant / Track / Hand in / Drop); the wanted creature wears a Wanted
   tag, the foe card shows the tally in a fight and each area header has a stamp per warrant paid. Every win against the
   creature from when it was taken counts, any weapon, live or away (read from `S.beast.kills`, so a hero who passed an
   area by can still finish it; each warrant pays once). Handing in pays about three times what the fights drop
   (atomic, rolled back on a failed save) and opens the big-moment pop-up; dropping loses the count and costs nothing.
   Saved in `S.wanted` ({ cur: { id, base }, done, pieces }); nothing in a forecast. Serving every warrant of a region
-  gives that region's piece once (`js/wanted_pieces.js`, `D.WANTED_PIECES`; the pay tooltip names it and counts the
-  region's warrants): three weapons, one per style, three armour and two trinkets, each with its art, stats a little under
+  is the town's thank-you (owner, 7 Dec 2026): the townsfolk gather and cheer in front of the town's most central site, as
+  for a restoration, and the pop-up "<Town> thanks you" presents that region's piece, once
+  (`js/wanted_pieces.js`, `D.WANTED_PIECES`; the pay tooltip names it and counts the region's warrants): three weapons, one per style, three armour and two trinkets, each with its art, stats a little under
   the smithed piece of its level and its own signature (weapons through `DQ.rareFx`, armour and trinkets through their
   `DQ.uniqueFx` key: Tally, Night watch, Steady light, Cloudwatch, Served in full), with `node scripts/sim-uniques.cjs`
-  evidence; it is given with the last warrant's purse, atomically, and opens the big-moment pop-up with its picture.
+  evidence; it is given with the last warrant's purse, atomically, with its picture on the pop-up.
   The weapon-only bounties of `js/depth.js` are separate and live on the style pages.
 - **Kill achievements count near-level defeats** (owner, 5 Dec 2026: "Count near-level only"): Slayer I-III and Legend
   Hunter count a defeat only when the creature is no more than 5 levels below the hero's Combat level (`DQ.fairKill`;

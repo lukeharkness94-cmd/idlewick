@@ -31,7 +31,7 @@ const makeWalkers = (town, W, count) => { const rnd = seeded(hash(town)), n = co
     skin: SKINS[Math.floor(rnd() * SKINS.length)], hs: STYLES[Math.floor(rnd() * STYLES.length)] })); };
 /* the givers you have met who live in this town, in their portrait colours */
 const SKIN = { fair: '#f2c9a0', light: '#e8b98e', tan: '#c98e5e', brown: '#9a6640', deep: '#6e4428', pale: '#e6dccf', dwarf: '#e0a882' };
-const giversOf = town => (Q.folkMet ? Q.folkMet() : []).filter(f => f.town === town);
+const giversOf = town => (Q.folkMet ? Q.folkMet() : []).filter(f => f.town === town && !f.drifter); /* Rook keeps off the streets */
 const makeGivers = (town, W) => { const rnd = seeded(hash(town + ':givers'));
   return giversOf(town).map((f, i) => ({ giver: f, x: 20 + rnd() * (W - 40), y: ROADS[i % 2] + (rnd() < .5 ? 0 : 1), dir: rnd() < .5 ? -1 : 1, pace: 3 + rnd() * 3, rest: 1 + rnd() * 4, walked: 0, cloth: f.look.clothes || '#6a6a74' })); };
 /* the chibi townsfolk (js/town_scene.js); the older flat figure below stays as a fallback */
@@ -67,7 +67,10 @@ const CHEER_MS = 60000, CONFETTI = ['#e0405a', '#f0d060', '#4a8ad8', '#f4c4d0', 
 Q.townCheer = null;
 Q.on && Q.on('project', id => { const p = D.PROJECTS && D.PROJECTS[id]; if (!p || !(S().projects || {})[id] || Q.forecasting || (Q.sim && Q.sim.on)) return; Q.townCheer = { town: p.town, id, at: performance.now() }; });
 const cheerOf = (town, now) => { const c = Q.townCheer; if (!c || c.town !== town) return null; const el = (now - c.at) / 1000; if (el * 1000 > CHEER_MS) { Q.townCheer = null; return null; }
-  const site = A && A.siteLayout ? A.siteLayout(town).find(s => s.id === c.id) : null; return site ? { el: Math.max(0, el), X: site.X, Y: site.Y, id: c.id } : null; };
+  const sites = A && A.siteLayout ? A.siteLayout(town) : [], site = sites.find(s => s.id === c.id)
+    /* a gathering with no site of its own (the Wanted board's thanks, js/wanted.js) meets in front of the most central site */
+    || (c.id.startsWith('wanted:') ? sites.slice().sort((a, b) => Math.abs(a.X - 320) - Math.abs(b.X - 320))[0] : null);
+  return site ? { el: Math.max(0, el), X: site.X, Y: site.Y, id: c.id } : null; };
 const drawCheer = (x, ch) => { const f = (c, a, b, ww, hh) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), ww, hh); }, rnd = seeded(hash(ch.id)), { X, Y, el } = ch, fade = Math.min(1, (CHEER_MS / 1000 - el) / 6);
   /* seven townsfolk in two loose rows in front of the site, hopping out of step with their arms up */
   for (let i = 0; i < 7; i++) { const px = X - 12 + i * 8 + Math.round(rnd() * 2), py = Y + 37 + (i % 2) * 4, ph = rnd() * 6.28, hop = Math.max(0, Math.sin(el * 7 + ph)), cloth = CLOTH[Math.floor(rnd() * CLOTH.length)], hair = HAIR[Math.floor(rnd() * HAIR.length)], Yf = py - Math.round(hop * 2.4);

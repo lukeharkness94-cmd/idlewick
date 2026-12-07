@@ -88,9 +88,23 @@ const assert = require('node:assert/strict');
       const st = JSON.parse(JSON.stringify(S)); st.wanted.pieces.atlantis = 1; for (const f of DQ.saveChecks) f(st); out.saveClean = !!st.wanted.pieces.willowbrook && !st.wanted.pieces.atlantis;
       return out; });
     for (const [k, v] of Object.entries(pc)) assert.equal(v, true, 'region piece: ' + k + ' ' + JSON.stringify(v));
+    /* Rook (owner, 7 Dec 2026): the one giver of every warrant, met on the board, his story told a region at a time */
+    const rk = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}, f = DQ.folkOf('Rook');
+      out.oneGiver = D.WARRANTS.every(w => w.giver === 'Rook') && !!f && f.drifter === 1 && f.notes.length === 9;
+      out.newFace = !D.QUESTS.some(q => q.giver === 'Rook') && !!DQ.folkUrl(f, 2) && !!(D.FOLK_VOICES && D.FOLK_VOICES.rook) && !!(D.FOLK_LETTERS && D.FOLK_LETTERS.rook);
+      const keep = JSON.stringify(S.wanted); S.wanted = { cur: null, done: {}, pieces: {} };
+      out.unmetFirst = !DQ.rookMet() && !DQ.folkMet().includes(f) && DQ.rookBeat() === 0;
+      const ws = D.TOWNS.map(t => D.WARRANTS.find(w => w.town === t.id)).filter(Boolean);
+      S.wanted.done[ws[0].id] = 1; out.firstBeat = DQ.rookMet() && DQ.rookBeat() === 1 && DQ.folkMet().includes(f);
+      S.wanted.done[D.WARRANTS.filter(w => w.town === ws[0].town)[1].id] = 1; out.sameRegionNoBeat = DQ.rookBeat() === 1;
+      for (const w of ws) S.wanted.done[w.id] = 1; out.allBeats = DQ.rookBeat() === 8 && DQ.rookBeatLine(8).length > 0;
+      DQ.go('people'); DQ.ui.tab.folk = 'rook'; DQ.ui.render(true); const page = document.querySelector('.folk-detail')?.innerText || '';
+      out.people = /Harrow/.test(page) && /On the road/.test(page) && /Bell Raids/.test(page);
+      S.wanted = JSON.parse(keep); return out; });
+    for (const [k, v] of Object.entries(rk)) assert.equal(v, true, 'Rook: ' + k);
     for (const [k, v] of Object.entries(sb)) assert.ok(v, 'style bounty: ' + k);
     for (const [k, v] of Object.entries(r)) assert.ok(v, k);
     assert.deepEqual(errors, []);
-    console.log(`PASS wanted board: ${Object.keys(r).length} checks; style bounties: ${Object.keys(sb).length} checks; region pieces: ${Object.keys(pc).length} checks`);
+    console.log(`PASS wanted board: ${Object.keys(r).length} checks; style bounties: ${Object.keys(sb).length} checks; region pieces: ${Object.keys(pc).length} checks; Rook: ${Object.keys(rk).length} checks`);
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
