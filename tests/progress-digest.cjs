@@ -19,8 +19,10 @@ const { chromium } = require('playwright');
       Q.grant('gem_sapphire', 1);
       Q.notify({ kind: 'adv', key: 'adv', title: 'Hero level 5', to: 5 });
       Q.notify({ kind: 'level', key: 'lvl:fishing', title: 'Fishing level 2', to: 2 });
-      Q.notify({ kind: 'unlock', key: 'unique:sapphire', title: 'A Sapphire' });
       const routineModal = !!document.querySelector('.modal');
+      /* 7 Dec 2026: a first rare find is a big moment (DQ.NOTE_TIERS) and may open its own pop-up */
+      Q.notify({ kind: 'unlock', key: 'unique:sapphire', title: 'A Sapphire' });
+      for (let i = 0; i < 6; i++) Q.closeModal();
       Q.modal({ title: 'Keep this open', body: '' });
       Q.notify({ kind: 'unlock', key: 'unlock:mining', title: 'Mining unlocked' });
       const protectedModal = document.querySelector('.modal h2').textContent;
