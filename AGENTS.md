@@ -459,7 +459,7 @@ dated line to the history file.
   wording lives in the tooltip and the selected detail.
 - **Catalogue sizes**: comparable catalogues use fixed footprints (min width 260 design px), packed as many whole cards
   per row as fit, never stretched or with shrunk/wrapped/clipped labels: an activity's choices are 80px rows (Open journal, 7 Dec 2026), simple shop stock
-  170px, tool upgrades 210px, workshop ranks 180px; the field guide uses one compact 86px index grid. Sparse panels stop
+  170px, tool upgrades 210px, workshop ranks 180px; the field guide uses compact tiles (64 px picture, name, entry pips) packed as many as fit. Sparse panels stop
   after their contents. docs/menu-spacing-audit.md.
 - **Market day** (owner, 4 Dec 2026; `js/market_day.js`, `tests/market-day.cjs`): one town a day has its market day,
   in the map's order by the player's calendar date (day number mod 8; nothing saved, nothing to miss); a town not
@@ -778,7 +778,7 @@ dated line to the history file.
   capstone, written into `D.UNL`; effects go only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`,
   `DQ.researchRate`, `DQ.brew`. Flourishes (`D.FLOURISH`) repeat an action's XP and output, never in forecasts or for
   burnt food. `NO_PERKS=1` boss sims must match the default.
-- **Field guide** (`js/guide_materials.js`, `js/mastery.js`): a creature's full page shows it large and by itself on the
+- **Field guide** (`js/guide_materials.js`, `js/mastery.js`; chapters and sections owner 7 Dec 2026, `js/guide_sections.js`, docs/field-guide-plan.md, `tests/guide-sections.cjs`): the rail lists chapters only (Creatures as one chapter, regions as chips inside it and the gathering chapters); each chapter has one kind of section (creatures by family with Legends for bosses and challengers, fish by habitat, trees by tier, rocks by kind, recipes by use as on the skill's page, practice by style or course), every entry in exactly one; chapters, sections and region chips count things met (the bar) and entries filled; a section's undiscovered fold into one "N still to discover here" row led by the next one or two you can meet now; near its next entry is a brass ring, not words; filters are only the region chips, Near completion, Undiscovered and a search that never matches an unmet name, and Clear resets them; a Next up strip of at most five things you can do now leads to the activity, with no pop-up or badge. a creature's full page shows it large and by itself on the
   page like a drawn plate, no frame or box (owner, 29 Nov: "a much larger view", then "I don't want them in a portrait. I
   want them by themselves like someone's taken a photo or drawn them"; 192 px on desktop, 128 px on phones, a
   whole-number scale of its drawing, a soft ground shadow; `tests/guide-portrait.cjs`); creatures have six entries; every fish, tree, ore, pocket,

@@ -34,8 +34,8 @@ const pagesNow = () => { if (!Q.guideTopics) return [];
   const sig = [done.join(','), beasts.join(','), Object.keys(st.towns || {}).filter(t => st.towns[t].visited).join(','), Object.keys(st.unlocked || {}).filter(k => st.unlocked[k]).join(','), Object.keys((st.museum && st.museum.got) || {}).length].join('|');
   if (sig === pageCache.sig) return pageCache.list;
   const out = []; let topics = []; try { topics = Q.guideTopics(); } catch (e) { return []; }
-  const want = new Set(done.map(k => { const kind = k.slice(0, k.indexOf(':')), id = k.slice(k.indexOf(':') + 1); return kind === 'recipe' ? null : kind === 'drill' ? 'drill:' + id.split(':')[0] : kind; }).filter(Boolean));
-  const beastTopics = new Set(beasts.map(id => D.MON[id].hl ? 'c:hunt' : 'c:' + D.MON[id].town));
+  const want = new Set(done.map(k => { const kind = k.slice(0, k.indexOf(':')), id = k.slice(k.indexOf(':') + 1); return kind === 'recipe' ? null : kind; }).filter(Boolean));
+  const beastTopics = new Set(beasts.length ? ['creatures'] : []);
   topics.forEach((t, ti) => { if (!want.has(t.id) && !beastTopics.has(t.id)) return;
     let items = []; try { items = t.items(); } catch (e) { return; }
     items.forEach((e, i) => { if (e.filled >= e.total) out.push({ topic: t.id, key: e.key, name: e.name, kind: e.kind, lvl: e.lvl || 0, order: ti * 1000 + i, filled: e.filled, total: e.total, locked: !!e.locked, known: e.known }); }); });

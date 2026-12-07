@@ -14,7 +14,7 @@ const { setup, audit } = require('../scripts/audit-guide-links.cjs');
     p.on('pageerror', e => errors.push(e.message));
     await setup(p);
     const r = await audit(p);
-    assert.ok(r.n > 500 && r.topics.includes('c:hunt') && r.topics.includes('capture') && r.topics.includes('animal'), 'the audit sees every kind of topic');
+    assert.ok(r.n > 500 && r.topics.includes('creatures') && r.topics.includes('capture') && r.topics.includes('animal'), 'the audit sees every kind of topic');
     assert.deepEqual(r.bad.map(x => `${x.topic} ${x.key}: ${x.why.join('; ')}`), [], 'every field guide entry routes to the right place');
 
     /* the chicken, by clicking as a player would */
@@ -45,7 +45,7 @@ const { setup, audit } = require('../scripts/audit-guide-links.cjs');
 
     /* an animal never caught is ??? in the album and on its page */
     const unk = await p.evaluate(() => { const D = DQ.data, id = D.HUNT_GROUND.find(x => !(DQ.S.beast.kills[x] > 0)), m = D.MON[id];
-      const e = DQ.guideTopics().find(t => t.id === 'c:hunt').items().find(x => x.key === id); DQ.ui.openGuide(id);
+      const e = DQ.guideTopics().find(t => t.id === 'creatures').items().find(x => x.key === id); DQ.ui.openGuide(id);
       const h = document.querySelector('.modal .gtitle h3').textContent; DQ.closeModal(); return { name: e.name, h, real: m.name }; });
     assert.equal(unk.name, '???'); assert.equal(unk.h, '???');
     assert.deepEqual(errors, []);

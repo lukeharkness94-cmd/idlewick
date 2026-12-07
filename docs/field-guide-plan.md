@@ -1,6 +1,6 @@
 # Field guide: audit and plan (7 Dec 2026)
 
-The owner asked for this plan on 7 Dec 2026. Nothing in it has been built yet. The audit numbers come from the live data:
+The owner asked for this plan on 7 Dec 2026. Built on 7 Dec 2026 with the owner's decisions below (keep every chapter; the three extra families; no spells or magic drills yet; 64 px pictures; livestock animals only). The audit numbers come from the live data:
 a fresh hero, then every skill opened and every town visited (`DQ.guideTopics()`), plus `D.MONLIST`, `D.NODES`,
 `D.RECIPES`, `D.CROPS`, `D.ANIMALS` and `D.SPELLS`. The code is `js/guide_materials.js` (the index, the album and the
 selected page) and `js/bestiary.js` (a creature's full page).

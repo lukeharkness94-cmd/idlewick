@@ -16,13 +16,18 @@ const { chromium } = require('playwright');
       const trees = [...D.NODES.wood].sort((a, b) => a.lvl - b.lvl), mid = trees[3];
       S.mast = S.mast || {}; S.mast['wood:' + trees[0].id] = 30; S.mast['wood:' + mid.id] = 95;   /* the mid tree is nearest its next entry */
       DQ.go('bestiary'); DQ.ui.DO.guidetopic('wood'); DQ.ui.render(true);
-      const keys = [...document.querySelectorAll('.guide-entry-list .gt')].map(e => e.dataset.a);
-      const near = [...document.querySelectorAll('.guide-entry-list .gt')].filter(e => /Near next entry/.test(e.textContent)).map(e => e.dataset.a);
-      return { keys, expected: trees.map(t => t.id), mid: mid.id, near };
+      /* 7 Dec 2026: a chapter's sections each run in unlock order, and the undiscovered fold into one row; opening every
+         row shows the whole section */
+      document.querySelectorAll('.gs-more[aria-expanded="false"]').forEach(b => DQ.ui.DO.guidemore(b.dataset.a));
+      const secs = [...document.querySelectorAll('#view .gs')].map(s => [...s.querySelectorAll('.gt')].map(e => e.dataset.a));
+      const near = [...document.querySelectorAll('.guide-entry-list .gt.near')].map(e => e.dataset.a);
+      const lvl = id => D.NODES.wood.find(t => t.id === id).lvl;
+      return { secs, sorted: secs.every(k => k.every((id, i) => !i || lvl(k[i - 1]) <= lvl(id))), all: secs.flat().sort(), expected: trees.map(t => t.id).sort(), mid: mid.id, near, midSec: secs.find(k => k.includes(mid.id)), midAt: trees.filter(t => t.lvl < mid.lvl && secs.find(k => k.includes(mid.id)).includes(t.id)).length };
     });
-    assert.deepEqual(r.keys, r.expected, 'Woodcutting entries run left to right in unlock order');
-    assert.ok(r.near.includes(r.mid), 'the tree nearest its next entry is still marked');
-    assert.equal(r.keys.indexOf(r.mid), 3, 'and keeps its place in the order');
+    assert.deepEqual(r.all, r.expected, 'every tree is in one section of Woodcutting');
+    assert.ok(r.sorted, 'each section runs left to right in unlock order: ' + JSON.stringify(r.secs));
+    assert.ok(r.near.includes(r.mid), 'the tree nearest its next entry is marked by its state');
+    assert.equal(r.midSec.indexOf(r.mid), r.midAt, 'and keeps its place in the order');
     assert.deepEqual(errors, []);
     console.log('guide-order: entries in unlock order; near entries keep their place');
   } finally { await b.close(); }
