@@ -5,13 +5,30 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q
 /* ---------- Museum: wings as rows of picture tiles; a finished wing shows its bonus as earned ---------- */
 const art = (e, known) => { try { if (e.mon) return Q.monSprite(D.MON[e.mon], 48, known ? '' : 'sil'); if (e.pet) return known ? (e.evolved && Q.pixelArt && Q.pixelArt.hasCreature('evolved:' + e.pet) ? Q.artImage('creature', 'evolved:' + e.pet, 48, '', e.name) : Q.petSprite(D.PET[e.pet], 48)) : `<span class="col-unk">${Q.eggImg ? Q.eggImg(e.pet, 48) : ''}</span>`; if (e.item) return `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[e.item])}</span>`; } catch (x) {} return `<span class="mu-ic ${known ? '' : 'unk'}">${ico(e.ic || 'star')}</span>`; };
 UI.museumSel = null;
+/* what you could add next and how (check-in plan item 5, 7 Dec 2026): read from the save, never naming a creature you
+   have not met; d is how far off it is, so the nearest three lead. Curiosities come only from events, so they never do. */
+const nextHow = (e, w) => { try {
+  const cl = Q.combatLvl(), m = e.mon && D.MON[e.mon];
+  if (w.id === 'creatures' && m) { if (m.hl) { const L = Q.huntLevel ? Q.huntLevel() : Q.lvl('hunting'); return Q.skillUnlocked('hunting') && L >= m.hl ? { how: `Catch one on the hunting ground · Lv ${m.hl}`, d: L - m.hl } : null; }
+    return Q.townUnlocked(m.town) && m.cl <= cl + 5 ? { how: `Defeat one near ${D.TOWN[m.town].name} · Lv ${m.cl}`, d: Math.abs(m.cl - cl) } : null; }
+  if (w.id === 'trophies' && m) return Q.townUnlocked(m.town) && !m.tower ? { how: `Beat ${m.name} · Lv ${m.cl}`, d: Math.max(0, m.cl - cl) + 2 } : null;
+  if (w.id === 'beasts' && e.pet) { if (e.evolved) { const own = S().pets.owned[e.pet]; return own ? { how: `Raise ${D.PET[e.pet].name} to Bond 10`, d: 6 } : null; }
+    const o = Q.petOdds ? Q.petOdds(e.pet) : null; if (!o || o.where === 'Unknown') return null;
+    return o.price ? { how: `Buy at ${o.where.replace('Shop · ', '')} · ${fmt(o.price)} coins`, d: S().coins >= o.price ? 1 : 8 } : o.trap ? { how: `${o.where} · ${o.tracks}/5 tracks`, d: 5 - o.tracks } : o.p ? { how: `${o.where} · ${Q.chancePct(o.p)} chance per ${o.per}`, d: 12 } : null; }
+  if (w.id === 'relics' && e.item) { const pr = Object.values(D.PROJECTS || {}).find(p => p.relic === e.item); return Q.have(e.item) > 0 && pr ? { how: `Use it: ${pr.name}`, d: 0 } : null; }
+  if (w.id === 'rarefinds' && e.item) { const r = D.DEPTH_RARE[e.item]; return Q.have(e.item) > 0 && r ? { how: `Donate it from the ${D.SK[r.skill].name} page`, d: 0 } : null; }
+} catch (x) {} return null; };
+const shownName = (e, w, k) => k ? e.name : w.id === 'trophies' || w.id === 'relics' || w.id === 'rarefinds' && Q.have(e.item) > 0 ? e.name : w.id === 'beasts' && Q.eggKind ? Q.eggKind(e.pet).name : '???';
 UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: true });
   const P = Q.museumProgress(), tot = P.reduce((n, p) => n + p.got, 0), all = P.reduce((n, p) => n + p.total, 0);
+  const cand = []; for (const p of P) for (const e of p.list) if (!Q.museumHas(e.key)) { const h = nextHow(e, p.wing); if (h) cand.push({ e, p, ...h }); }
+  const next = cand.sort((a, b) => a.d - b.d).slice(0, 3), nextKey = new Map(next.map(n => [n.e.key, n]));
+  const rank = e => Q.museumHas(e.key) ? 0 : nextKey.has(e.key) ? 1 : 2;
   let sel = null; for (const p of P) for (const e of p.list) if (e.key === UI.museumSel) sel = { e, p };
   const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mono">${p.got} / ${p.total}</span><span class="bar"><i style="width:${p.total ? p.got / p.total * 100 : 0}%"></i></span><span class="tag ${p.done ? 'ok' : ''}" data-tip="text:Permanent bonus for completing this wing">${p.done ? '✓ ' : ''}${esc(p.wing.gives)}</span></div>
-    <div class="mu-tiles">${p.list.map(e => { const k = Q.museumHas(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : 'Not found yet'}">${art(e, k)}</button>`; }).join('')}</div></section>`).join('');
-  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key]; return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${k ? esc(sel.e.name) : '???'}</h2><p>${k ? esc(sel.e.text || '') : 'Not found yet.'}</p>${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}</aside>`; })()
-    : `<aside class="panel mu-card"><span class="k">Museum</span><h2>${tot} of ${all}</h2><p>Everything you have met, hatched, found and beaten.</p></aside>`;
+    <div class="mu-tiles">${p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k)}</button>`; }).join('')}</div></section>`).join('');
+  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing); return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2><p>${k ? esc(sel.e.text || '') : h ? esc(h.how) : 'Not found yet.'}</p>${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}</aside>`; })()
+    : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, false)}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
   return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
 UI.DO.museumpick = a => { UI.museumSel = UI.museumSel === a ? null : a; UI.render(false); };
 /* ---------- Trial tower: the floors as a ladder, the boss and its prize at the top ---------- */

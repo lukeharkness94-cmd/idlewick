@@ -276,6 +276,12 @@
 :root .quest-journal-layout>.qlist,:root .guild-gate{border-radius:8px!important}
 /* no texture (owner, 7 Dec 2026: "use a grey instead of a brown and remove the texture"): every surface is a flat fill */
 :root:root{--paper-grain:none!important;--paper-mottle:none!important;--parch-grain:none!important}
+/* Museum: the next three to find (check-in plan item 5) */
+:root .mu-t.next{background:#c9dcec!important}
+:root .mu-next{display:grid;gap:8px;margin-top:8px}
+:root .mu-next-row{display:grid!important;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:6px 10px!important;min-height:64px}
+:root .mu-next-row b{display:block;font-size:var(--fs-label)}:root .mu-next-row small{display:block;font-family:var(--f-book,inherit);font-size:var(--fs-meta);color:#4d545c}
+:root .mu-next-art{display:grid;place-items:center;width:56px;height:56px}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}

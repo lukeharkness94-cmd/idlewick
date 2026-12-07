@@ -329,7 +329,7 @@ dated line to the history file.
   blinks, polishes a mug or glances, nods at a purchase and waves at a sale. Quest givers' portraits (`img[data-folk]`,
   frames from `DQ.folkFrameUrl`) blink and breathe, and look expectant while a quest of theirs is ready. The field
   guide's selected entry: a met creature breathes and hops, a fish sways, a tree rustles, ore glints; a locked entry
-  never moves (`LIFE.guideLife`). The Collection and the Museum: one found thing at a time glints. Skill levels: maxed
+  never moves (`LIFE.guideLife`). The Collection and the Museum: one found thing at a time glints. The Museum lists found things first, then the next three you could add (tinted, with how, in the side panel), then silhouettes; Collection rows go nearest completion first (check-in plan, 7 Dec 2026). Skill levels: maxed
   bars shimmer (CSS). There is no sound. Everything runs on one `DQ.frame` subscriber that lets go when nothing lives,
   looks the page over after a redraw and every `T.rescan` seconds (never every frame), skips what is off screen
   (IntersectionObserver) and stops while hidden; its own seeded hash, never Math.random or the save; calm and reduced

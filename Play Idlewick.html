@@ -283,6 +283,12 @@
 :root .quest-journal-layout>.qlist,:root .guild-gate{border-radius:8px!important}
 /* no texture (owner, 7 Dec 2026: "use a grey instead of a brown and remove the texture"): every surface is a flat fill */
 :root:root{--paper-grain:none!important;--paper-mottle:none!important;--parch-grain:none!important}
+/* Museum: the next three to find (check-in plan item 5) */
+:root .mu-t.next{background:#c9dcec!important}
+:root .mu-next{display:grid;gap:8px;margin-top:8px}
+:root .mu-next-row{display:grid!important;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:6px 10px!important;min-height:64px}
+:root .mu-next-row b{display:block;font-size:var(--fs-label)}:root .mu-next-row small{display:block;font-family:var(--f-book,inherit);font-size:var(--fs-meta);color:#4d545c}
+:root .mu-next-art{display:grid;place-items:center;width:56px;height:56px}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}
@@ -50786,20 +50792,22 @@ const petRow = p => { const own = S().pets.owned[p.id], egg = Q.eggOf && Q.eggOf
 const dropRows = () => { const out = [];
   for (const m of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower).sort((a, b) => a.cl - b.cl)) { const kills = S().beast.kills[m.id] || 0, met = kills > 0 || Q.combatLvl() >= (m.boss || m.mini).req;
     for (const [id, , p] of m.drops) { const it = D.ITEMS[id]; if (!it || p >= .2 || !(it.slot || it.unique || it.rare)) continue; const found = !!(S().beast.drops || {})[m.id + ':' + id];
-      out.push(`<article class="col-row ${found ? 'got' : ''}" style="--c:${it.col}"><span class="col-art ${found || met ? '' : 'col-unk'}">${Q.itemIco(it)}</span><div class="col-t"><b>${found || met ? esc(it.name) : '???'}</b><small>${met ? esc(m.name) : `A challenge in ${esc(D.TOWN[m.town].name)}`}</small></div><div class="col-o">${found ? `<span class="tag ok">✓ Found</span>` : `<b>${oneIn(p)} per victory</b><small class="col-tries"><b class="mono">${fmt(kills)}</b> victories so far${meter(kills, p)}</small>`}</div></article>`); } }
-  return out.join(''); };
+      out.push([found ? 2 : 1 - Math.min(1, kills * p), out.length, `<article class="col-row ${found ? 'got' : ''}" style="--c:${it.col}"><span class="col-art ${found || met ? '' : 'col-unk'}">${Q.itemIco(it)}</span><div class="col-t"><b>${found || met ? esc(it.name) : '???'}</b><small>${met ? esc(m.name) : `A challenge in ${esc(D.TOWN[m.town].name)}`}</small></div><div class="col-o">${found ? `<span class="tag ok">✓ Found</span>` : `<b>${oneIn(p)} per victory</b><small class="col-tries"><b class="mono">${fmt(kills)}</b> victories so far${meter(kills, p)}</small>`}</div></article>`]); } }
+  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).join(''); };
 const workRows = () => { const E = D.ECONOMY || {}, rows = [['fishing', 'Sunken chest', 'Coins and a gem', E.fishChestChance, 'catch', 'catches'], ['fishing', 'Sodden coin pouch', 'A handful of coins', E.fishPouchChance, 'catch', 'catches'], ['woodcutting', "Bird's nest", 'Coins or a gem', E.woodNestChance, 'chop', 'logs cut'], ['mining', 'Uncut gem', 'A gem in the rock', E.mineGemChance, 'mine', 'ores mined']];
   return rows.filter(r => r[3]).map(([sk, name, what, p, st, unit]) => `<article class="col-row" style="--c:${D.SK[sk].col}"><span class="col-art">${ico(sk)}</span><div class="col-t"><b>${name}</b><small>${D.SK[sk].name} · ${what}</small></div><div class="col-o"><b>${oneIn(p)} each action</b><small class="col-tries"><b class="mono">${fmt(S().stats[st] || 0)}</b> ${unit} so far</small></div></article>`).join(''); };
 /* the skills' legends: named once found, a count toward the certain one while it is open, a level before that */
 const legendRows = () => { const rows = (DQ.depthLegendList ? DQ.depthLegendList() : []).map(r => ({ ...r, who: D.SK[r.sk].name, icon: r.sk, per: 'try', need: r.method ? `Use ${r.method}` : '' }));
   for (const x of D.LEGENDS7 || []) rows.push({ sk: x.art, id: x.id, name: x.name, lvl: D.LEGEND7.lvl, open: DQ.legend7Open(x.key), found: DQ.legend7Found(x.key), tries: DQ.legend7Count(x.key), pity: D.LEGEND7.pity, chance: D.LEGEND7.chance, who: x.skills.map(sk => D.SK[sk].name).join(' and '), icon: x.art, per: x.per, need: '' });
-  const rank = r => (r.found ? 2 : r.open ? 0 : 1);
+  const rank = r => (r.found ? 2 : r.open ? 1 - Math.min(1, (r.tries || 0) / (r.pity || 1)) : 1.5);
   return rows.sort((a, b) => rank(a) - rank(b)).map(r => { const it = D.ITEMS[r.id];
     return `<article class="col-row ${r.found ? 'got' : ''}" data-legend="${r.id}" style="--c:${D.SK[r.sk].col}"><span class="col-art ${r.found ? '' : 'col-unk'}">${r.found && it ? Q.itemIco(it) : ico(r.icon)}</span><div class="col-t"><b>${r.found ? esc(r.name) : '???'}</b><small>${esc(r.who)} · A legendary find${!r.found && r.open && r.need ? ' · ' + esc(r.need) : ''}</small></div><div class="col-o">${r.found ? `<span class="tag ok">✓ Found</span>` : r.open ? `<b>${oneIn(r.chance)} per ${r.per} · certain by ${fmt(r.pity)}</b><small class="col-tries"><b class="mono">${fmt(r.tries)}</b> of ${fmt(r.pity)} so far${meter(r.tries, 1 / r.pity)}</small>` : `<span class="tag">Lv ${r.lvl}</span>`}</div></article>`; }).join(''); };
 UI.colTab = 'eggs';
 UI.V.collection = () => { const pets = Q.collectiblePets ? Q.collectiblePets() : D.PETS, own = pets.filter(p => S().pets.owned[p.id]).length, tab = UI.colTab;
-  const order = p => (S().pets.owned[p.id] ? 0 : Q.eggOf && Q.eggOf(p.id) ? -1 : 1);
-  const body = tab === 'eggs' ? `<div class="col-list">${pets.slice().sort((a, b) => order(a) - order(b)).map(petRow).join('')}</div>`
+  /* nearest completion first (check-in plan item 5): hatching, then the closest by tries, tracks or coins, then the ones you have */
+  const near = p => { if (S().pets.owned[p.id]) return 2; if (Q.eggOf && Q.eggOf(p.id)) return -1; const o = Q.petOdds(p.id);
+    return 1 - Math.min(1, o.price ? S().coins / o.price : o.trap ? o.tracks / 5 : o.p && o.per !== 'try' && !o.luck ? (o.tries || 0) * o.p : 0); };
+  const body = tab === 'eggs' ? `<div class="col-list">${pets.map((p, i) => [p, i, near(p)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(x => petRow(x[0])).join('')}</div>`
     : tab === 'drops' ? `<div class="col-list">${dropRows()}</div>`
     : `<div class="col-list">${workRows()}</div><h3 class="col-sub">Legendary finds</h3><div class="col-list">${legendRows()}</div>`;
   return `<section class="panel shophead col-head"><div><span class="k">Collection log</span><h2>${own} of ${pets.length} beasts at your ranch</h2></div><div class="tabs">${[['eggs', 'Beast eggs'], ['drops', 'Rare drops'], ['work', 'Lucky finds']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="coltab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel col-panel">${body}</section>`; };
@@ -51007,13 +51015,30 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q
 /* ---------- Museum: wings as rows of picture tiles; a finished wing shows its bonus as earned ---------- */
 const art = (e, known) => { try { if (e.mon) return Q.monSprite(D.MON[e.mon], 48, known ? '' : 'sil'); if (e.pet) return known ? (e.evolved && Q.pixelArt && Q.pixelArt.hasCreature('evolved:' + e.pet) ? Q.artImage('creature', 'evolved:' + e.pet, 48, '', e.name) : Q.petSprite(D.PET[e.pet], 48)) : `<span class="col-unk">${Q.eggImg ? Q.eggImg(e.pet, 48) : ''}</span>`; if (e.item) return `<span class="activity-item-art ${known ? '' : 'blackout'}" style="--art-size:32px">${Q.itemIco(D.ITEMS[e.item])}</span>`; } catch (x) {} return `<span class="mu-ic ${known ? '' : 'unk'}">${ico(e.ic || 'star')}</span>`; };
 UI.museumSel = null;
+/* what you could add next and how (check-in plan item 5, 7 Dec 2026): read from the save, never naming a creature you
+   have not met; d is how far off it is, so the nearest three lead. Curiosities come only from events, so they never do. */
+const nextHow = (e, w) => { try {
+  const cl = Q.combatLvl(), m = e.mon && D.MON[e.mon];
+  if (w.id === 'creatures' && m) { if (m.hl) { const L = Q.huntLevel ? Q.huntLevel() : Q.lvl('hunting'); return Q.skillUnlocked('hunting') && L >= m.hl ? { how: `Catch one on the hunting ground · Lv ${m.hl}`, d: L - m.hl } : null; }
+    return Q.townUnlocked(m.town) && m.cl <= cl + 5 ? { how: `Defeat one near ${D.TOWN[m.town].name} · Lv ${m.cl}`, d: Math.abs(m.cl - cl) } : null; }
+  if (w.id === 'trophies' && m) return Q.townUnlocked(m.town) && !m.tower ? { how: `Beat ${m.name} · Lv ${m.cl}`, d: Math.max(0, m.cl - cl) + 2 } : null;
+  if (w.id === 'beasts' && e.pet) { if (e.evolved) { const own = S().pets.owned[e.pet]; return own ? { how: `Raise ${D.PET[e.pet].name} to Bond 10`, d: 6 } : null; }
+    const o = Q.petOdds ? Q.petOdds(e.pet) : null; if (!o || o.where === 'Unknown') return null;
+    return o.price ? { how: `Buy at ${o.where.replace('Shop · ', '')} · ${fmt(o.price)} coins`, d: S().coins >= o.price ? 1 : 8 } : o.trap ? { how: `${o.where} · ${o.tracks}/5 tracks`, d: 5 - o.tracks } : o.p ? { how: `${o.where} · ${Q.chancePct(o.p)} chance per ${o.per}`, d: 12 } : null; }
+  if (w.id === 'relics' && e.item) { const pr = Object.values(D.PROJECTS || {}).find(p => p.relic === e.item); return Q.have(e.item) > 0 && pr ? { how: `Use it: ${pr.name}`, d: 0 } : null; }
+  if (w.id === 'rarefinds' && e.item) { const r = D.DEPTH_RARE[e.item]; return Q.have(e.item) > 0 && r ? { how: `Donate it from the ${D.SK[r.skill].name} page`, d: 0 } : null; }
+} catch (x) {} return null; };
+const shownName = (e, w, k) => k ? e.name : w.id === 'trophies' || w.id === 'relics' || w.id === 'rarefinds' && Q.have(e.item) > 0 ? e.name : w.id === 'beasts' && Q.eggKind ? Q.eggKind(e.pet).name : '???';
 UI.V.museum = () => { if (!Q.museumProgress) return ''; Q.museumScan({ quiet: true });
   const P = Q.museumProgress(), tot = P.reduce((n, p) => n + p.got, 0), all = P.reduce((n, p) => n + p.total, 0);
+  const cand = []; for (const p of P) for (const e of p.list) if (!Q.museumHas(e.key)) { const h = nextHow(e, p.wing); if (h) cand.push({ e, p, ...h }); }
+  const next = cand.sort((a, b) => a.d - b.d).slice(0, 3), nextKey = new Map(next.map(n => [n.e.key, n]));
+  const rank = e => Q.museumHas(e.key) ? 0 : nextKey.has(e.key) ? 1 : 2;
   let sel = null; for (const p of P) for (const e of p.list) if (e.key === UI.museumSel) sel = { e, p };
   const wings = P.map(p => `<section class="mu-wing ${p.done ? 'done' : ''}"><div class="mu-head"><h3>${esc(p.wing.name)}</h3><span class="mono">${p.got} / ${p.total}</span><span class="bar"><i style="width:${p.total ? p.got / p.total * 100 : 0}%"></i></span><span class="tag ${p.done ? 'ok' : ''}" data-tip="text:Permanent bonus for completing this wing">${p.done ? '✓ ' : ''}${esc(p.wing.gives)}</span></div>
-    <div class="mu-tiles">${p.list.map(e => { const k = Q.museumHas(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : 'Not found yet'}">${art(e, k)}</button>`; }).join('')}</div></section>`).join('');
-  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key]; return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${k ? esc(sel.e.name) : '???'}</h2><p>${k ? esc(sel.e.text || '') : 'Not found yet.'}</p>${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}</aside>`; })()
-    : `<aside class="panel mu-card"><span class="k">Museum</span><h2>${tot} of ${all}</h2><p>Everything you have met, hatched, found and beaten.</p></aside>`;
+    <div class="mu-tiles">${p.list.map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([e]) => { const k = Q.museumHas(e.key), n = nextKey.get(e.key); return `<button class="mu-t ${k ? 'on' : ''} ${n ? 'next' : ''} ${sel && sel.e.key === e.key ? 'sel' : ''}" data-do="museumpick" data-a="${esc(e.key)}" aria-label="${k ? esc(e.name) : n ? esc('Next: ' + n.how) : 'Not found yet'}"${n ? ` data-tip="text:${esc(n.how)}"` : ''}>${art(e, k)}</button>`; }).join('')}</div></section>`).join('');
+  const card = sel ? (() => { const k = Q.museumHas(sel.e.key), when = (S().museum.got || {})[sel.e.key], h = !k && nextHow(sel.e, sel.p.wing); return `<aside class="panel mu-card"><span class="mu-big">${art(sel.e, k)}</span><span class="k">${esc(sel.p.wing.name)}</span><h2>${esc(shownName(sel.e, sel.p.wing, k))}</h2><p>${k ? esc(sel.e.text || '') : h ? esc(h.how) : 'Not found yet.'}</p>${k && when > 1e11 ? `<small class="dim">Added ${new Date(when).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>` : ''}</aside>`; })()
+    : `<aside class="panel mu-card"><span class="k">Museum · ${tot} of ${all}</span><h2>Next to find</h2>${next.length ? `<div class="mu-next">${next.map(n => `<button class="mu-next-row" data-do="museumpick" data-a="${esc(n.e.key)}"><span class="mu-next-art">${art(n.e, false)}</span><span><b>${esc(shownName(n.e, n.p.wing, false))}</b><small>${esc(n.how)}</small></span></button>`).join('')}</div>` : `<p>Keep exploring: new things turn up as you go.</p>`}</aside>`;
   return `<div class="museum"><section class="panel mu-main">${wings}</section>${card}</div>`; };
 UI.DO.museumpick = a => { UI.museumSel = UI.museumSel === a ? null : a; UI.render(false); };
 /* ---------- Trial tower: the floors as a ladder, the boss and its prize at the top ---------- */
@@ -52085,7 +52110,8 @@ const setTitle0=Q.setTitle,heroTitle0=Q.heroTitle;
 Q.setTitle=id=>{if(typeof id==='string'&&id.startsWith('collection:')){if(!Q.collectionTitleEligible(id.slice(11)))return false;S().title=id;Q.emit('title');return true;}return setTitle0(id);};
 Q.heroTitle=()=>typeof S().title==='string'&&S().title.startsWith('collection:')?(Q.collectionTitleEligible(S().title.slice(11))?collectionTitles[S().title.slice(11)]:''):heroTitle0();
 U.DO.collectiontitle=id=>{if(!Q.collectionTitleEligible(id))return;const before=S().title;Q.setTitle(before==='collection:'+id?'':'collection:'+id);if(!Q.save()){S().title=before;Q.emit('title');}U.renderHud();U.render(false);};
-if(U.V.museum){const museum0=U.V.museum;U.V.museum=()=>museum0().replace('</aside>',`<div class="collection-titles"><h3>Collection titles</h3>${Object.entries(collectionTitles).map(([id,label])=>`<button class="btn" data-do="collectiontitle" data-a="${id}" ${Q.collectionTitleEligible(id)?'':'disabled'}>${S().title==='collection:'+id?'Wearing ':''}${label}</button><small>${id==='curator'?'Finish any museum wing':'Record all eight regional surveys'}</small>`).join('')}</div></aside>`);}
+/* the museum's side shows the next three to find (check-in plan item 5); a collection title appears there only once earned */
+if(U.V.museum){const museum0=U.V.museum;U.V.museum=()=>{const got=Object.entries(collectionTitles).filter(([id])=>Q.collectionTitleEligible(id));return got.length?museum0().replace('</aside>',`<div class="collection-titles"><h3>Titles</h3>${got.map(([id,label])=>`<button class="btn" data-do="collectiontitle" data-a="${id}" data-tip="text:${id==='curator'?'For finishing a museum wing':'For recording all eight regional surveys'}">${S().title==='collection:'+id?'Wearing ':''}${label}</button>`).join('')}</div></aside>`):museum0();};}
 // Both new skill workspaces reuse the normal recipe UI, exact source routes and finite-worker links.
 U.DO.crossstudy=id=>{const t=D.TECH[id];if(!t)return;U.tab.researchChoice=id;U.researchRanks=U.researchRanks||{};U.researchRanks[t.br+':'+t.name.replace(/\s+(I|II|III|IV)$/,'')]=id;Q.go('research');let el=document.querySelector('[data-study="'+id+'"]');if(innerWidth<=860&&el){const grid=el.closest('.scholarship-grid'),child=[...grid.children].find(e=>e===el||e.contains(el));U.researchPhoneMode='projects';U.researchPhonePage=[...grid.children].indexOf(child);U.render(false);el=document.querySelector('[data-study="'+id+'"]');}U.revealCard(el);};
 if(U.openMenuAction){const action0=U.openMenuAction;U.openMenuAction=t=>{if(t?.page==='research'){U.DO.crossstudy(t.id);return true;}return action0(t);};}
