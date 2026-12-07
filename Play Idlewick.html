@@ -156,7 +156,7 @@
 /* ---- Melee, Ranged and Magic read like every activity page: the list of choices (techniques, shots, spells) on the left
    as rows, the chosen one and its options to its right; the detail panel stops after its contents ---- */
 :root #view .arts-page,:root #view .magic-spellbook{display:grid!important;grid-template-columns:410px minmax(0,560px)!important;justify-content:start!important;align-items:start!important;gap:var(--sp-3)!important;min-height:0!important}
-:root.lw-1600 #view .arts-page,:root.lw-1600 #view .magic-spellbook{grid-template-columns:330px minmax(0,1fr)!important}
+:root.lw-1600 #view .arts-page,:root.lw-1600 #view .magic-spellbook{grid-template-columns:350px minmax(0,1fr)!important}
 :root #view .arts-page>.arts-book,:root #view .magic-spellbook>.magic-spell-choices{grid-column:1!important;grid-row:1!important;max-height:100%!important;overflow:auto!important;min-height:0!important}
 :root #view .arts-page>.arts-focus,:root #view .magic-spellbook>.magic-spell-focus{grid-column:2!important;grid-row:1!important;align-self:start!important}
 :root #view .arts-page>:not(.arts-book):not(.arts-focus){grid-column:1/-1!important}
@@ -335,6 +335,36 @@
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}
 
+/* short windows (Larger size on a 1280 × 720 laptop): the warrant shares the Explore / Track row so the creatures above keep
+   their names; its quote and small print go to the tooltip-free minimum (the count names the creature) */
+@media (min-width:861px){
+  html.short #view .combat-x .cw-window:has(>.wanted-strip){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:12px}
+  html.short #view .combat-x .cw-window:has(>.wanted-strip)>*{grid-column:1/-1}
+  html.short #view .combat-x .cw-window:has(>.wanted-strip)>.cw-head{grid-row:1}
+  html.short #view .combat-x .cw-window:has(>.wanted-strip)>.fight-supply{grid-row:2}
+  html.short #view .combat-x .cw-window:has(>.wanted-strip)>.cw-areas{grid-row:3}
+  html.short #view .combat-x .cw-window>.cw-selection{grid-row:4;grid-column:1}
+  html.short #view .combat-x .cw-window>.wanted-strip{grid-row:4;grid-column:2;margin:0;padding:4px 10px 4px 12px;gap:10px;grid-template-columns:repeat(4,auto);justify-content:space-between;rotate:none}
+  html.short .wanted-strip .wt-who{display:none}
+  html.short .wanted-strip .wt-acts .btn{white-space:nowrap}
+  html.short .wanted-strip :is(.wt-mid,.wt-pin){display:none!important}
+  html.short .wanted-strip :is(.wt-who,.wt-pay,.wt-count) small{display:none}
+}
+/* the Abilities heading carries the spell, the board and Manage: let Manage drop to a second line rather than be cut */
+#view .combat-abils>.kit-head{flex-wrap:wrap!important;row-gap:6px}
+/* a quest row's objective may take a second line at the larger interface sizes rather than lose its end */
+:root #view .quest-journal-layout .qrow .qr-objective{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-width:0}
+:root #view .quest-journal-layout .qrow .qr-t{min-width:0}
+/* phones: the warrant stacks (poster and count, then the quote, then the reward beside the buttons) */
+@media (max-width:860px){
+  :root .wanted-strip{grid-template-columns:auto minmax(0,1fr);gap:8px 10px;rotate:none}
+  :root .wanted-strip .wt-giver{grid-column:1;grid-row:1}
+  :root .wanted-strip .wt-count{grid-column:2;grid-row:1;justify-self:end}
+  :root .wanted-strip .wt-mid{grid-column:1/-1;grid-row:2}
+  :root .wanted-strip .wt-pay{grid-column:1;grid-row:3;justify-items:start}
+  :root .wanted-strip .wt-acts{grid-column:1/-1;grid-row:3;justify-self:end;justify-content:flex-end;flex-wrap:wrap}
+  :root #view .wanted-strip .wt-acts .btn{white-space:nowrap!important}
+}
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -21457,7 +21487,9 @@ const logNote = o => {
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
   if (silent) DQ.unreadNotes++;
 };
-const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (e.rec) e.rec.silent = true; if (!seen) DQ.unreadNotes++; } };
+/* went quietly to the bell because of what was on screen (a fight, a hidden window, a full queue): this session's bell
+   shows it quiet, but the save keeps only the note's own tier, so the save never depends on the presentation */
+const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (!seen) DQ.unreadNotes++; } };
 /* after a load or an import: the bell shows the hero's saved history */
 DQ.restoreBell = () => {
   DQ.noteLog.length = 0; DQ.unreadNotes = 0;
@@ -23404,7 +23436,8 @@ DQ.supplyInfo = a => {
    gives the same answer. Call it before the dry run swaps in its copy of the save. */
 const ASKED = new Map();
 DQ.ownDice = (what, fn) => {
-  const snap = JSON.stringify(Object.assign({}, S(), { settings: null, seen: null, lastSeen: null }));
+  /* the bell is the notes' history (whether one rang quietly follows Reduce effects), not the situation */
+  const snap = JSON.stringify(Object.assign({}, S(), { settings: null, seen: null, lastSeen: null, bell: null }));
   let h = 7; for (const s of [what, snap]) for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483645;
   const n = ASKED.get(h) || 0; if (ASKED.size > 256) ASKED.clear(); ASKED.set(h, n + 1);
   let seed = (h + n * 7919) % 2147483645 + 1; const R0 = Math.random;

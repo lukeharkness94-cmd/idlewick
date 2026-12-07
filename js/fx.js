@@ -212,7 +212,9 @@ const logNote = o => {
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
   if (silent) DQ.unreadNotes++;
 };
-const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (e.rec) e.rec.silent = true; if (!seen) DQ.unreadNotes++; } };
+/* went quietly to the bell because of what was on screen (a fight, a hidden window, a full queue): this session's bell
+   shows it quiet, but the save keeps only the note's own tier, so the save never depends on the presentation */
+const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (!seen) DQ.unreadNotes++; } };
 /* after a load or an import: the bell shows the hero's saved history */
 DQ.restoreBell = () => {
   DQ.noteLog.length = 0; DQ.unreadNotes = 0;

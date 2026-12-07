@@ -146,7 +146,8 @@ DQ.supplyInfo = a => {
    gives the same answer. Call it before the dry run swaps in its copy of the save. */
 const ASKED = new Map();
 DQ.ownDice = (what, fn) => {
-  const snap = JSON.stringify(Object.assign({}, S(), { settings: null, seen: null, lastSeen: null }));
+  /* the bell is the notes' history (whether one rang quietly follows Reduce effects), not the situation */
+  const snap = JSON.stringify(Object.assign({}, S(), { settings: null, seen: null, lastSeen: null, bell: null }));
   let h = 7; for (const s of [what, snap]) for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483645;
   const n = ASKED.get(h) || 0; if (ASKED.size > 256) ASKED.clear(); ASKED.set(h, n + 1);
   let seed = (h + n * 7919) % 2147483645 + 1; const R0 = Math.random;
