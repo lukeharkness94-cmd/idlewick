@@ -2224,7 +2224,8 @@ html.calm .lw-dd-list{animation:none}
   font-family:var(--f-ui)!important;white-space:normal;
 }
 #view .combat-x .cx-styles .ss-btn{grid-template-columns:20px minmax(0,1fr);gap:5px;padding-inline:6px!important}
-#view .combat-x .hud-train .cx-styles .ss-btn>.ss-copy{
+#view .combat-x .hud-train .cx-styles .ss-btn>.ss-copy,
+#view .combat-x .cwj-pane .cx-styles .ss-btn>.ss-copy{
   grid-template-columns:minmax(0,1fr);align-items:start;
   width:100%;gap:2px;
 }
@@ -2737,3 +2738,123 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
 .encounter-arena .mid .vs.cw-next{font:700 var(--fs-body) var(--f-body)!important;background:none!important;border:0!important;box-shadow:none!important}
 /* tracking reads under your own plate, clear of the foe's tag */
 #view .combat-d .encounter-arena>.cw-trackmsg{left:24px!important;translate:none!important;top:84px!important}
+/* ---------- Combat: the fighter's journal (owner, 7 Dec 2026, option 3): docked beside the fight on wide pages, sliding
+   out over the stage on laptops (js/combat_journal.js); abilities, food and the next fight under the stage; the area's
+   creatures across the header in a fight; weak spots shown where they can be used ---------- */
+@media (min-width:861px){
+#view .combat-x.cwj{position:relative}
+#view .combat-x.cwj>.combat-targets{gap:8px}
+#view .combat-x.cwj .cwj-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+#view .combat-x.cwj .cwj-close{display:none}
+#view .combat-x.cwj .cwj-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;padding-bottom:3px}
+#view .combat-x.cwj .cwj-tabs .btn{justify-content:center;padding-inline:6px;gap:4px}
+#view .combat-x.cwj .cwj-pane{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding:2px 2px 6px}
+#view .combat-x.cwj .cwj-pane[hidden]{display:none}
+#view .combat-x.cwj .cwj-pane>.panel{flex:none;margin:0;padding:10px}
+#view .combat-x.cwj .cwj-pane>.combat-equipped{flex:none;min-height:min-content}
+#view .combat-x.cwj .cwj-pane .style-strip{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:var(--r-panel);background:var(--panel);box-shadow:var(--paper-lift)}
+#view .combat-x.cwj .cwj-pane .cx-styles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#view .combat-x.cwj .cwj-pane .cx-stats{display:grid;grid-template-columns:1fr;gap:6px}
+#view .combat-x.cwj .cwj-pane .hud-train .kit-head{flex-wrap:wrap;row-gap:6px}
+#view .combat-x.cwj:not(.cwj-slide) .cwj-toggle{display:none}
+/* the board, inline: one choice a row */
+#view .combat-x.cwj .cwj-board .cb-sheet{display:flex;flex-direction:column;gap:8px}
+#view .combat-x.cwj .cwj-board .cb-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#view .combat-x.cwj .cwj-board h3{margin:4px 0 0;font-size:var(--fs-h3)}
+#view .combat-x.cwj .cwj-board .muse-choice{text-align:left;justify-content:flex-start}
+/* other weapons, each tagged with what it does against the creature in view */
+.cwj-wlist{display:flex;flex-direction:column;gap:6px}
+.cwj-wpn{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--r-info);background:var(--px-well);color:var(--ctl-ink)}
+.cwj-wpn .ic,.cwj-wpn img{width:32px;height:32px}
+.cwj-wpn-n{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.cwj-wpn-n>b{font-size:var(--fs-label);font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cwj-req{font-size:var(--fs-tag);color:var(--parch-bad);white-space:nowrap}
+.cwj-tag{display:inline-block;font-size:var(--fs-tag);line-height:1.2;padding:2px 7px;border-radius:var(--r-info);background:var(--act-fill);color:var(--ctl-ink);white-space:nowrap}
+.cwj-tag.good{background:color-mix(in srgb,var(--parch-good) 28%,var(--act-fill))}
+.cwj-tag.bad{background:color-mix(in srgb,var(--parch-bad) 24%,var(--act-fill))}
+.hud-train .kit-head>.cwj-tag{margin-left:2px}
+/* laptops: the journal slides out over the stage from "Your fighter" */
+#view .combat-x.cwj.cwj-slide{grid-template-columns:minmax(0,1fr)!important}
+#view .combat-x.cwj.cwj-slide>.combat-live{grid-column:1/-1!important}
+#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:312px;z-index:30;padding:12px;border-radius:var(--r-panel);background:var(--page);box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate .22s ease-out,visibility 0s linear .22s}
+#view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:0 0;visibility:visible;transition:translate .22s ease-out,visibility 0s}
+#view .combat-x.cwj.cwj-slide .cwj-close{display:inline-flex}
+html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
+/* under the stage: the next fight, abilities, food */
+#view .combat-x.cwj .combat-hud{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)!important}
+#view .combat-x.cwj .combat-hud>.combat-abils{margin:0;padding:10px 12px;min-width:0}
+#view .combat-x.cwj .combat-hud>.combat-abils .kit-head{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+#view .combat-x.cwj .combat-hud>.combat-abils .kit-head>.k{flex:none}
+#view .combat-x.cwj .combat-hud>.combat-abils .ab-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+/* the header: the area's creatures, one click to track */
+#view .combat-x.cwj .cx-head{flex-wrap:nowrap}
+.cwj-strip{display:flex;gap:6px;min-width:0;flex:0 1 auto;overflow:hidden;padding:2px 2px 5px}
+.cwj-mon{position:relative;flex:none;display:grid;justify-items:center;align-content:center;gap:1px;width:52px;padding:6px 2px 4px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);cursor:var(--cur-hand,pointer)}
+.cwj-mon img,.cwj-mon canvas{width:32px;height:32px}
+.cwj-mon small{font-size:var(--fs-tag);line-height:1.1;white-space:nowrap}
+.cwj-mon.here{background:var(--nav-on)}
+.cwj-mon[aria-pressed="true"]{outline:3px solid var(--nav-on);outline-offset:2px}
+.cwj-mark{position:absolute;top:1px;right:3px;font-style:normal;font-weight:700;font-size:var(--fs-tag);line-height:1}
+.cwj-mon.good .cwj-mark{color:var(--parch-good)}
+.cwj-mon.bad .cwj-mark{color:var(--parch-bad)}
+.cwj-mon:hover{translate:0 -1px}
+/* the foe card's weak-spot line */
+.cw-foe .cw-weak{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cw-foe .cw-weak>span{font-size:var(--fs-meta)}
+.cw-peek-close{margin-left:auto}
+}
+@media (min-width:861px){
+#view .combat-x.cwj:not(.cwj-slide){grid-template-columns:300px minmax(0,1fr)!important}
+.cwj-wpn-n{overflow:hidden}
+#view .combat-x.cwj .cx-head>.cx-title{flex:none}
+#view .combat-x.cwj .cx-head:has(.cwj-strip)>.cx-title .lvchip{display:none}
+#view .combat-x.cwj .cw-next .kit-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#view .combat-x.cwj .combat-hud>.combat-abils .kit-head>.linkish:not(.cx-art){margin-left:auto}
+}
+@media (min-width:861px){
+/* laptops: the stage has the page's width, so the header stays one row; the reference buttons show their icons */
+html #view .combat-x.cwj.cwj-slide.cw-fighting .cx-head,html #view .combat-x.cwj.cwj-slide .cx-head{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important;row-gap:0!important}
+#view .combat-x.cwj.cwj-slide .cx-head>*{grid-column:auto!important;grid-row:auto!important}
+#view .combat-x.cwj.cwj-slide .cx-chips{flex:none;flex-wrap:nowrap!important}
+#view .combat-x.cwj.cwj-slide .cx-tools{margin-left:auto;flex:none;flex-wrap:nowrap}
+#view .combat-x.cwj.cwj-slide .cx-tools .btn:not(.cwj-toggle) .cx-tl{display:none}
+#view .combat-x.cwj.cwj-slide .cx-tools .btn:not(.cwj-toggle){padding-inline:8px;min-width:44px;justify-content:center}
+#view .combat-x.cwj.cwj-slide .cx-title{max-width:200px;min-width:0}
+#view .combat-x.cwj.cwj-slide .cx-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (min-width:861px){html.short #view .combat-x.cwj .combat-abils .cb-open .muse-tactic-label{display:inline}}
+@media (min-width:861px){
+/* in the journal the doll has its own tab, so it keeps its full size at every window height */
+html #view .combat-x.cwj .cwj-pane .combat-equipped{padding:10px!important;height:auto!important;overflow:visible}
+html #view .combat-x.cwj .cwj-pane .combat-equipped>.combat-equipped-grid{min-height:0}
+html #view .combat-x.cwj .cwj-pane .combat-equipped .paper-doll{grid-template-columns:52px minmax(0,1fr) 52px!important;grid-template-rows:repeat(4,52px)!important;gap:6px!important;margin:0}
+html #view .combat-x.cwj .cwj-pane .combat-equipped h3{margin:0 0 8px}
+html #view .combat-x.cwj .cwj-pane .combat-equipped-totals{position:static!important;margin:8px 0 0;flex-wrap:wrap!important;gap:4px 10px!important}
+/* under the stage: abilities get the most room */
+#view .combat-x.cwj .combat-hud{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr)!important}
+#view .combat-x.cwj .combat-abils .cb-open{white-space:nowrap;flex:none}
+/* a header that cannot fit the creature strip shows its reference buttons as icons */
+html #view .combat-x.cwj.cwj-tight .cx-tools .btn:not(.cwj-toggle) .cx-tl{display:none}
+html #view .combat-x.cwj.cwj-tight .cx-tools .btn:not(.cwj-toggle){padding-inline:8px;min-width:44px;justify-content:center}
+}
+@media (min-width:861px){html #view .combat-x.cwj .cwj-pane .combat-equipped>.combat-equipped-grid{height:auto!important;flex:none!important;display:block!important;container-type:normal!important}}
+@media (min-width:861px){
+html #view .combat-x.cwj .cwj-pane .combat-equipped-totals i{display:inline!important}
+.cwj-mon.cwj-where .ic{width:32px!important;height:32px!important}
+.cwj-mon.cwj-where{background:var(--stone,#cfc8b8)}
+}
+@media (min-width:861px){
+/* step 2 and 3 of fitting the strip: the small "Fighting · area" line goes (the strip is the area), then the strip
+   takes a row of its own */
+html #view .combat-x.cwj.cwj-tight2 .cx-head:has(.cwj-strip)>.cx-title small{display:none}
+html #view .combat-x.cwj.cwj-wrap .cx-head{flex-wrap:wrap!important;row-gap:6px!important}
+html #view .combat-x.cwj.cwj-wrap .cwj-strip{order:9;flex:1 0 100%}
+/* Where to fight over a running fight: the fight's own words and fighters stay under it */
+#view .encounter-arena.cw-peeking>.cw-window{z-index:40;background:var(--panel);inset:0}
+#view .encounter-arena.cw-peeking>:not(.cw-window){visibility:hidden}
+}
+@media (min-width:861px){
+html #view .combat-x.cwj .cwj-pane>.style-strip{flex:none!important;height:auto!important;min-height:0!important;justify-content:flex-start!important;margin:0!important}
+html #view .combat-x.cwj .cwj-pane>.style-strip>.cx-stats{margin:0!important}
+html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
+}

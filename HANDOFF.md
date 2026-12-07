@@ -1763,3 +1763,11 @@ levels; that needs play.
   css/hearthside.css end): sentences and small labels are Rubik; Jersey 15 stays on controls. Floating numbers, XP, coins,
   the defeat line and tracking sit in a two-pixel ink outline (`--glyph-ring`) on no chip. Rubik sets wider, so a few
   one-line labels gained nowrap rules and the perk list's columns are 272px.
+- **Combat: the fighter's journal and weak spots** (7 Dec 2026; `js/combat_journal.js`, css/hearthside.css end,
+  `tests/combat-journal.cjs`): the left column is a Gear / Tactics / Stats journal, docked when the page is 1600 × 1000
+  design px or more and sliding out from "Your fighter" otherwise; abilities sit under the stage between the next fight
+  and food; in a fight the header has the area's creatures (one click to track) and an Areas tile that opens Where to
+  fight over the running fight (`UI.cwPeek`). `UI.cwWeakHint(m)` offers the best owned weapon or known spell for the
+  creature's weak spot (by the engine's own Attack + weapon attack × type rule), else names the kind with a route;
+  weapons carry ×1.5 / ×0.5 tags. `combat_board.js` exports `UI.boardSheet(inline)` and only reopens its pop-up when one
+  is open. ui-fit opens the journal on short windows before checking the Stats tab (rule change).

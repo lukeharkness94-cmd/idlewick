@@ -105,7 +105,7 @@ const SETUP = {
         let n; while ((n = walker.nextNode())) {
           const t = n.textContent.trim(); if (!t) continue; const el = n.parentElement; if (!el || !vis(el) || el.closest('.modal,#notes,.tt,[aria-hidden=true],svg')) continue;
           const cs = getComputedStyle(el), fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
-          if (!/cinzel|alegreya|vollkorn|medievalsharp|silkscreen|jersey|pixelify|tiny5|vt323|system-ui|monospace|sans-serif|serif/i.test(fam) && !seen.has('f' + fam)) { seen.add('f' + fam); r.push(['R4', `font "${fam}" on "${t.slice(0, 30)}" (${el.className})`]); }
+          if (!/cinzel|alegreya|rubik|vollkorn|medievalsharp|silkscreen|jersey|pixelify|tiny5|vt323|system-ui|monospace|sans-serif|serif/i.test(fam) && !seen.has('f' + fam)) { seen.add('f' + fam); r.push(['R4', `font "${fam}" on "${t.slice(0, 30)}" (${el.className})`]); }
           const px = parseFloat(cs.fontSize);
           if (desktop && px < 13.95 && !seen.has('s' + el.className)) { seen.add('s' + el.className); r.push(['R5', `${px}px "${t.slice(0, 30)}" (${el.tagName.toLowerCase()}.${el.className})`]); }
         }

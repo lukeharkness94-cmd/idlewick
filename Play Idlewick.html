@@ -7025,7 +7025,8 @@ html.calm .lw-dd-list{animation:none}
   font-family:var(--f-ui)!important;white-space:normal;
 }
 #view .combat-x .cx-styles .ss-btn{grid-template-columns:20px minmax(0,1fr);gap:5px;padding-inline:6px!important}
-#view .combat-x .hud-train .cx-styles .ss-btn>.ss-copy{
+#view .combat-x .hud-train .cx-styles .ss-btn>.ss-copy,
+#view .combat-x .cwj-pane .cx-styles .ss-btn>.ss-copy{
   grid-template-columns:minmax(0,1fr);align-items:start;
   width:100%;gap:2px;
 }
@@ -7538,6 +7539,126 @@ html.short #view .combat-d .encounter-arena>.side>.cw-foe{top:-6px;padding:6px 8
 .encounter-arena .mid .vs.cw-next{font:700 var(--fs-body) var(--f-body)!important;background:none!important;border:0!important;box-shadow:none!important}
 /* tracking reads under your own plate, clear of the foe's tag */
 #view .combat-d .encounter-arena>.cw-trackmsg{left:24px!important;translate:none!important;top:84px!important}
+/* ---------- Combat: the fighter's journal (owner, 7 Dec 2026, option 3): docked beside the fight on wide pages, sliding
+   out over the stage on laptops (js/combat_journal.js); abilities, food and the next fight under the stage; the area's
+   creatures across the header in a fight; weak spots shown where they can be used ---------- */
+@media (min-width:861px){
+#view .combat-x.cwj{position:relative}
+#view .combat-x.cwj>.combat-targets{gap:8px}
+#view .combat-x.cwj .cwj-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+#view .combat-x.cwj .cwj-close{display:none}
+#view .combat-x.cwj .cwj-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;padding-bottom:3px}
+#view .combat-x.cwj .cwj-tabs .btn{justify-content:center;padding-inline:6px;gap:4px}
+#view .combat-x.cwj .cwj-pane{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding:2px 2px 6px}
+#view .combat-x.cwj .cwj-pane[hidden]{display:none}
+#view .combat-x.cwj .cwj-pane>.panel{flex:none;margin:0;padding:10px}
+#view .combat-x.cwj .cwj-pane>.combat-equipped{flex:none;min-height:min-content}
+#view .combat-x.cwj .cwj-pane .style-strip{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:var(--r-panel);background:var(--panel);box-shadow:var(--paper-lift)}
+#view .combat-x.cwj .cwj-pane .cx-styles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#view .combat-x.cwj .cwj-pane .cx-stats{display:grid;grid-template-columns:1fr;gap:6px}
+#view .combat-x.cwj .cwj-pane .hud-train .kit-head{flex-wrap:wrap;row-gap:6px}
+#view .combat-x.cwj:not(.cwj-slide) .cwj-toggle{display:none}
+/* the board, inline: one choice a row */
+#view .combat-x.cwj .cwj-board .cb-sheet{display:flex;flex-direction:column;gap:8px}
+#view .combat-x.cwj .cwj-board .cb-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#view .combat-x.cwj .cwj-board h3{margin:4px 0 0;font-size:var(--fs-h3)}
+#view .combat-x.cwj .cwj-board .muse-choice{text-align:left;justify-content:flex-start}
+/* other weapons, each tagged with what it does against the creature in view */
+.cwj-wlist{display:flex;flex-direction:column;gap:6px}
+.cwj-wpn{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--r-info);background:var(--px-well);color:var(--ctl-ink)}
+.cwj-wpn .ic,.cwj-wpn img{width:32px;height:32px}
+.cwj-wpn-n{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.cwj-wpn-n>b{font-size:var(--fs-label);font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cwj-req{font-size:var(--fs-tag);color:var(--parch-bad);white-space:nowrap}
+.cwj-tag{display:inline-block;font-size:var(--fs-tag);line-height:1.2;padding:2px 7px;border-radius:var(--r-info);background:var(--act-fill);color:var(--ctl-ink);white-space:nowrap}
+.cwj-tag.good{background:color-mix(in srgb,var(--parch-good) 28%,var(--act-fill))}
+.cwj-tag.bad{background:color-mix(in srgb,var(--parch-bad) 24%,var(--act-fill))}
+.hud-train .kit-head>.cwj-tag{margin-left:2px}
+/* laptops: the journal slides out over the stage from "Your fighter" */
+#view .combat-x.cwj.cwj-slide{grid-template-columns:minmax(0,1fr)!important}
+#view .combat-x.cwj.cwj-slide>.combat-live{grid-column:1/-1!important}
+#view .combat-x.cwj.cwj-slide>.combat-targets{position:absolute;left:0;top:0;bottom:0;width:312px;z-index:30;padding:12px;border-radius:var(--r-panel);background:var(--page);box-shadow:0 0 0 3px var(--ink-line,#1d1309),6px 6px 0 rgba(0,0,0,.45);translate:calc(-100% - 24px) 0;visibility:hidden;transition:translate .22s ease-out,visibility 0s linear .22s}
+#view .combat-x.cwj.cwj-slide.cwj-open>.combat-targets{translate:0 0;visibility:visible;transition:translate .22s ease-out,visibility 0s}
+#view .combat-x.cwj.cwj-slide .cwj-close{display:inline-flex}
+html.calm #view .combat-x.cwj.cwj-slide>.combat-targets{transition:none}
+/* under the stage: the next fight, abilities, food */
+#view .combat-x.cwj .combat-hud{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)!important}
+#view .combat-x.cwj .combat-hud>.combat-abils{margin:0;padding:10px 12px;min-width:0}
+#view .combat-x.cwj .combat-hud>.combat-abils .kit-head{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+#view .combat-x.cwj .combat-hud>.combat-abils .kit-head>.k{flex:none}
+#view .combat-x.cwj .combat-hud>.combat-abils .ab-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+/* the header: the area's creatures, one click to track */
+#view .combat-x.cwj .cx-head{flex-wrap:nowrap}
+.cwj-strip{display:flex;gap:6px;min-width:0;flex:0 1 auto;overflow:hidden;padding:2px 2px 5px}
+.cwj-mon{position:relative;flex:none;display:grid;justify-items:center;align-content:center;gap:1px;width:52px;padding:6px 2px 4px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);cursor:var(--cur-hand,pointer)}
+.cwj-mon img,.cwj-mon canvas{width:32px;height:32px}
+.cwj-mon small{font-size:var(--fs-tag);line-height:1.1;white-space:nowrap}
+.cwj-mon.here{background:var(--nav-on)}
+.cwj-mon[aria-pressed="true"]{outline:3px solid var(--nav-on);outline-offset:2px}
+.cwj-mark{position:absolute;top:1px;right:3px;font-style:normal;font-weight:700;font-size:var(--fs-tag);line-height:1}
+.cwj-mon.good .cwj-mark{color:var(--parch-good)}
+.cwj-mon.bad .cwj-mark{color:var(--parch-bad)}
+.cwj-mon:hover{translate:0 -1px}
+/* the foe card's weak-spot line */
+.cw-foe .cw-weak{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cw-foe .cw-weak>span{font-size:var(--fs-meta)}
+.cw-peek-close{margin-left:auto}
+}
+@media (min-width:861px){
+#view .combat-x.cwj:not(.cwj-slide){grid-template-columns:300px minmax(0,1fr)!important}
+.cwj-wpn-n{overflow:hidden}
+#view .combat-x.cwj .cx-head>.cx-title{flex:none}
+#view .combat-x.cwj .cx-head:has(.cwj-strip)>.cx-title .lvchip{display:none}
+#view .combat-x.cwj .cw-next .kit-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#view .combat-x.cwj .combat-hud>.combat-abils .kit-head>.linkish:not(.cx-art){margin-left:auto}
+}
+@media (min-width:861px){
+/* laptops: the stage has the page's width, so the header stays one row; the reference buttons show their icons */
+html #view .combat-x.cwj.cwj-slide.cw-fighting .cx-head,html #view .combat-x.cwj.cwj-slide .cx-head{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important;row-gap:0!important}
+#view .combat-x.cwj.cwj-slide .cx-head>*{grid-column:auto!important;grid-row:auto!important}
+#view .combat-x.cwj.cwj-slide .cx-chips{flex:none;flex-wrap:nowrap!important}
+#view .combat-x.cwj.cwj-slide .cx-tools{margin-left:auto;flex:none;flex-wrap:nowrap}
+#view .combat-x.cwj.cwj-slide .cx-tools .btn:not(.cwj-toggle) .cx-tl{display:none}
+#view .combat-x.cwj.cwj-slide .cx-tools .btn:not(.cwj-toggle){padding-inline:8px;min-width:44px;justify-content:center}
+#view .combat-x.cwj.cwj-slide .cx-title{max-width:200px;min-width:0}
+#view .combat-x.cwj.cwj-slide .cx-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (min-width:861px){html.short #view .combat-x.cwj .combat-abils .cb-open .muse-tactic-label{display:inline}}
+@media (min-width:861px){
+/* in the journal the doll has its own tab, so it keeps its full size at every window height */
+html #view .combat-x.cwj .cwj-pane .combat-equipped{padding:10px!important;height:auto!important;overflow:visible}
+html #view .combat-x.cwj .cwj-pane .combat-equipped>.combat-equipped-grid{min-height:0}
+html #view .combat-x.cwj .cwj-pane .combat-equipped .paper-doll{grid-template-columns:52px minmax(0,1fr) 52px!important;grid-template-rows:repeat(4,52px)!important;gap:6px!important;margin:0}
+html #view .combat-x.cwj .cwj-pane .combat-equipped h3{margin:0 0 8px}
+html #view .combat-x.cwj .cwj-pane .combat-equipped-totals{position:static!important;margin:8px 0 0;flex-wrap:wrap!important;gap:4px 10px!important}
+/* under the stage: abilities get the most room */
+#view .combat-x.cwj .combat-hud{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr)!important}
+#view .combat-x.cwj .combat-abils .cb-open{white-space:nowrap;flex:none}
+/* a header that cannot fit the creature strip shows its reference buttons as icons */
+html #view .combat-x.cwj.cwj-tight .cx-tools .btn:not(.cwj-toggle) .cx-tl{display:none}
+html #view .combat-x.cwj.cwj-tight .cx-tools .btn:not(.cwj-toggle){padding-inline:8px;min-width:44px;justify-content:center}
+}
+@media (min-width:861px){html #view .combat-x.cwj .cwj-pane .combat-equipped>.combat-equipped-grid{height:auto!important;flex:none!important;display:block!important;container-type:normal!important}}
+@media (min-width:861px){
+html #view .combat-x.cwj .cwj-pane .combat-equipped-totals i{display:inline!important}
+.cwj-mon.cwj-where .ic{width:32px!important;height:32px!important}
+.cwj-mon.cwj-where{background:var(--stone,#cfc8b8)}
+}
+@media (min-width:861px){
+/* step 2 and 3 of fitting the strip: the small "Fighting · area" line goes (the strip is the area), then the strip
+   takes a row of its own */
+html #view .combat-x.cwj.cwj-tight2 .cx-head:has(.cwj-strip)>.cx-title small{display:none}
+html #view .combat-x.cwj.cwj-wrap .cx-head{flex-wrap:wrap!important;row-gap:6px!important}
+html #view .combat-x.cwj.cwj-wrap .cwj-strip{order:9;flex:1 0 100%}
+/* Where to fight over a running fight: the fight's own words and fighters stay under it */
+#view .encounter-arena.cw-peeking>.cw-window{z-index:40;background:var(--panel);inset:0}
+#view .encounter-arena.cw-peeking>:not(.cw-window){visibility:hidden}
+}
+@media (min-width:861px){
+html #view .combat-x.cwj .cwj-pane>.style-strip{flex:none!important;height:auto!important;min-height:0!important;justify-content:flex-start!important;margin:0!important}
+html #view .combat-x.cwj .cwj-pane>.style-strip>.cx-stats{margin:0!important}
+html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
+}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -30837,7 +30958,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
       : area ? `<button class="btn primary cx-go" data-do="huntarea" data-a="${area.id}">Explore ${esc(area.name)}</button>` : '';
     return `<div class="ready-line cx-head tone-${tone || 'none'}"><div class="arena-ctl cx-title">${tm ? `<small>${where}</small><b>${esc(nm)}</b>${tm ? `<span class="lvchip">Lv ${tm.cl}</span>` : ''}` : `<b>${nm}</b>`}</div>
       <div class="cx-chips">${d ? `<span class="rl-i ${tone}" data-tip="text:${esc(d.label)}: ${esc(d.why || '')}" aria-label="${esc(d.label)}">${tone === 'ok' ? '✓' : '!'} ${ico('skull')} ${esc(d.label.replace(/ danger$/, ''))}</span>` : ''}${foodPill(heal, false)}<button class="rl-i ${worn < 4 ? 'warn' : 'ok'}" data-do="combatgear" data-tip="text:Equipment: view and change your equipped gear here" aria-label="Equipment ${worn} of ${slots.length} worn">${S().equip.weapon?DQ.itemIco(D.ITEMS[S().equip.weapon]):ico('bag')} ${worn}/${slots.length}</button></div>
-      <div class="cx-tools">${tm ? `<button class="btn sm" data-do="guide" data-a="${tm.id}">${ico('book')}Guide</button>` : ''}${dashHas(byKey('prep').from) ? `<button class="btn sm" data-do="combatmore" data-a="prep">${ico('info')}Details</button>` : ''}${dashHas(byKey('loot').from) ? `<button class="btn sm" data-do="combatmore" data-a="loot">${ico('pouch')}Loot</button>` : ''}</div>${go}</div>`;
+      <div class="cx-tools">${tm ? `<button class="btn sm" data-do="guide" data-a="${tm.id}" aria-label="Guide">${ico('book')}<span class="cx-tl">Guide</span></button>` : ''}${dashHas(byKey('prep').from) ? `<button class="btn sm" data-do="combatmore" data-a="prep" aria-label="Details">${ico('info')}<span class="cx-tl">Details</span></button>` : ''}${dashHas(byKey('loot').from) ? `<button class="btn sm" data-do="combatmore" data-a="loot" aria-label="Loot">${ico('pouch')}<span class="cx-tl">Loot</span></button>` : ''}</div>${go}</div>`;
   };
   UI.updateCombatHeader=()=>{const el=document.querySelector('#view .ready-line');if(el)el.outerHTML=header();};
   const bossBtn = withMinis => { const b = bossOf(), p = byKey('boss'); if (!b || !dashHas(p.from)) return ''; let bg = null; try { bg = p.badge(); } catch (e) { bg = null; }
@@ -55067,7 +55188,7 @@ const foeHtml = id => {
   if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
   const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];
   const dropRow = drops.length ? `<span class="cw-drops" aria-label="Drops">${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown" data-tip="text:${unknown} drop${unknown > 1 ? 's' : ''} not found yet">?<b>${unknown}</b></span>` : ''}</span>` : '';
-  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div></section>`;
+  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
 };
 /* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
 const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];
@@ -55116,7 +55237,7 @@ const shape = () => {
   if (act) {
     if (where) where.remove();
     /* on desktop the foe card hangs under the creature's health bar on the stage; on phones it stays in the row below */
-    const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = shown + ':' + !!act.track;
+    const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = [shown, !!act.track, S().equip.weapon, DQ.spellOn() && S().spell, Object.keys(S().inv || {}).length].join(':');
     const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (innerWidth > 860 && x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
     if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
@@ -55126,9 +55247,12 @@ const shape = () => {
     /* line the tag up with the health bar's plate (the bar sits 14 px inside it) */
     { const tag = home && home !== body && home.querySelector(':scope>.cw-foe'), bar = tag && home.querySelector(':scope>.hpb');
       if (tag && bar && bar.offsetWidth) { tag.style.left = (bar.offsetLeft - 14) + 'px'; tag.style.width = (bar.offsetWidth + 28) + 'px'; tag.style.right = 'auto'; } }
-    arena && arena.querySelector('.cw-window')?.remove();
+    arena && arena.classList.toggle('cw-peeking', !!UI.cwPeek);
+    if (UI.cwPeek) { if (arena && !arena.querySelector('.cw-window')) { arena.insertAdjacentHTML('beforeend', windowHtml()); arena.querySelector('.cw-window .cw-head')?.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm cw-peek-close" data-do="cwpeek" data-a="0">${ico('close')}Back to the fight</button>`); } }
+    else arena && arena.querySelector('.cw-window')?.remove();
     if (label) label.textContent = body && body.querySelector('.cw-foe') ? 'Your foe' : body && body.querySelector('.cw-route-fight') ? 'Next fight' : 'Next boss';
   } else {
+    arena && arena.classList.remove('cw-peeking');
     x.querySelector('.cw-foe')?.remove();
     body?.querySelector('.cw-route-fight')?.remove();
     if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : 'Next boss';
@@ -55150,12 +55274,7 @@ const shape = () => {
   }
   /* the left column: your fighter */
   const stepH = col.querySelector('.step-h'); if (stepH) stepH.textContent = 'Your fighter';
-  const eq = col.querySelector('.combat-equipped'), train = hud && hud.querySelector('.hud-train'), abils = hud && hud.querySelector('.combat-abils');
-  if (train) (eq || stepH || col.lastElementChild) ? (eq ? eq.after(train) : col.append(train)) : col.append(train);
-  if (abils) (train && col.contains(train)) ? train.after(abils) : col.append(abils);
-  const tactics = col.querySelector('.muse-tactic');
-  const gearHeading = eq?.querySelector('h3');
-  if (!tactics && UI.tacticsButton && gearHeading) gearHeading.insertAdjacentHTML('beforeend', '<span class="muse-tactic">' + UI.tacticsButton() + '</span>');
+  if (UI.cwJournal) UI.cwJournal(x);
   if (UI.upd) UI.upd();
 };
 /* scouting is shown where you fight (owner, 4 Dec: "needs a visual of you doing it on the combat screen"): the hero crouched,
@@ -59868,16 +59987,17 @@ UI.tacticsButton = () => { const auto = Q.boardAuto(), p = D.PACE[Q.fightPace()]
   return `<button class="btn sm cb-open" data-do="board" aria-label="Your board: ${lab}" data-tip="text:Your board: ${auto ? 'Auto picks abilities and a spell for each foe' : 'you set abilities and spell yourself'} · ${p} pace">${ico('shield')}<span class="muse-tactic-label">${lab}</span></button>`; };
 const floorPct = k => Math.round(Q.RETREAT_FLOORS[k] * 100);
 const PACE_TEXT = { careful: 'Slower blows, less damage taken.', steady: 'The normal pace.', push: 'Faster blows, more damage taken.' };
-const sheet = () => { const auto = Q.boardAuto(), pace = Q.fightPace(), W = D.ITEMS[S().equip.weapon], sp = Q.castSpell && Q.spellOn() ? Q.spellKnown() : null, ab = (S().abilities || []).map(id => D.AB[id]).filter(Boolean);
+const sheet = inline => { const auto = Q.boardAuto(), pace = Q.fightPace(), W = D.ITEMS[S().equip.weapon], sp = Q.castSpell && Q.spellOn() ? Q.spellKnown() : null, ab = (S().abilities || []).map(id => D.AB[id]).filter(Boolean);
   const now = `<div class="cb-now"><span>${W ? Q.itemIco(W) : ico('attack')}<b>${esc(W ? W.name : 'Bare hands')}</b></span><span>${ico('magic')}<b>${sp ? esc(sp.name) : 'No spell'}</b></span>${ab.map(a => `<span>${ico(a.ic)}<b>${esc(a.name)}</b></span>`).join('') || '<span><b>No abilities yet</b></span>'}</div>`;
-  return `<div class="cb-sheet">${now}
+  return `<div class="cb-sheet">${inline ? '' : now}
     <button class="tog cb-auto ${auto ? 'on' : ''}" data-do="boardauto" aria-pressed="${auto}"><span class="sw"></span>Auto</button>
     <p class="cb-note">${auto ? 'Picks your abilities and spell for each foe.' : 'You pick abilities and spell. Empty slots still fill.'}</p>
     <h3>Pace</h3><div class="cb-row" role="group" aria-label="Pace">${Object.keys(D.PACE).map(k => `<button class="btn muse-choice ${pace === k ? 'on' : ''}" data-do="boardpace" data-a="${k}" aria-pressed="${pace === k}"><b>${D.PACE[k].name}</b><span>${PACE_TEXT[k]} Retreats at ${floorPct(k)}% health.</span></button>`).join('')}</div>
     <h3>Abilities</h3><div class="cb-row" role="group" aria-label="How abilities are used">${TACTICS().map(([id, name, text]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="boardtactic" data-a="${id}" aria-pressed="${Q.combatTactic() === id}"><b>${name}</b><span>${text}</span></button>`).join('')}</div>
     <p class="cb-note" data-tip="text:While you are away your fighter also leaves before any lethal hit.">${Q.lvl('hitpoints') >= D.SECOND_WIND.lvl ? 'Second wind: once a fight you rally to half health instead of retreating.' : `Second wind arrives at Health ${D.SECOND_WIND.lvl}.`}</p></div>`; };
 const open = () => Q.modal({ title: 'Your board', wide: true, body: sheet() });
-const keep = fn => { const snap = JSON.stringify(S().settings); fn(); if (Q.save && Q.save() === false) S().settings = JSON.parse(snap); open(); UI.render(false); };
+UI.boardSheet = sheet;
+const keep = fn => { const snap = JSON.stringify(S().settings); fn(); if (Q.save && Q.save() === false) S().settings = JSON.parse(snap); if (document.querySelector('.modal .cb-sheet')) open(); UI.render(false); };
 UI.DO.board = UI.DO.tactics = open;
 UI.DO.boardauto = () => keep(() => { S().settings.boardAuto = !Q.boardAuto(); if (Q.boardAuto() && Q.fight) Q.autoBoard(D.MON[Q.fight.id]); });
 UI.DO.boardpace = k => { if (!D.PACE[k]) return; keep(() => { S().settings.fightPace = k; if (Q.act && Q.act.kind === 'fight') { Q.act.pace = k; if (S().act) S().act.pace = k; Q.act.dur = Q.actDur(Q.act); } }); };
@@ -59896,6 +60016,146 @@ const picker = () => { const cur = Q.spellOn() ? (Q.spellKnown() || {}).id : nul
 UI.DO.spellpick = () => Q.modal({ title: 'Choose a spell', wide: true, body: picker() });
 UI.DO.boardspell = id => { manual(); if (id === 'none') S().spellOn = false; else if (D.SPELLS.some(s => s.id === id && Q.lvl('magic') >= s.lvl)) { S().spell = id; S().spellOn = true; } Q.save && Q.save(); Q.closeModal(); UI.render(false); };
 })();
+
+</script>
+<script>
+/* Combat, the fighter's journal (owner, 7 Dec 2026, option 3 of the layouts: "C2's view ... docked on wide screens and
+   sliding on laptops"). The left column is one compact journal with three tabs: Gear (what you wear, your weapon, the
+   other weapons you own), Tactics (the board: Auto, pace, how abilities are used) and Stats (combat level and the
+   attributes). On a page narrower than 1600 or shorter than 1000 design px it leaves the grid and slides out over the
+   stage from a "Your fighter" button, so laptops keep the stage at its size. Under the stage sit abilities, food and
+   the next fight; in a fight the header carries the area's creatures, one click to track the next one.
+   Weak spots are shown where they can be used (owner, 7 Dec: "I don't think it's obvious to the player how to make the
+   most of this"): the foe card offers the weapon you own that hits its weak spot (or the spell, or where to get one),
+   your other weapons are tagged with what they do against it, and the creature strip marks which creatures your
+   hits are strong or weak against. Every weapon kind of a tier has the same stats, so the swap is the whole gain. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, ico } = DQ;
+const fightAct = () => DQ.act && DQ.act.kind === 'fight' ? DQ.act : null;
+const met = id => (S().beast.kills[id] || 0) > 0;
+const TABS = [['gear', 'Gear', 'bag'], ['tactics', 'Tactics', 'shield'], ['stats', 'Stats', 'attack']];
+UI.cwjTab = UI.cwjTab || 'gear';
+UI.cwjOpen = false;
+const sliding = () => document.documentElement.matches('.lw-1600, .short') && innerWidth > 860;
+
+/* ---------- weak spots ---------- */
+const kindDt = it => it && it.slot === 'weapon' ? (D.WTYPES[D.weaponKindOf(it)] || {}).dtype : null;
+const wearable = it => Object.entries(it.req || {}).every(([k, v]) => DQ.lvl(k) >= v);
+const owned = () => { const w = S().equip.weapon, ids = new Set([...Object.keys(S().inv || {}), ...Object.keys(S().bank || {})]);
+  return [...ids].filter(id => id !== w && D.ITEMS[id] && D.ITEMS[id].slot === 'weapon' && DQ.have(id) > 0); };
+/* the creature the advice is about: the one on the stage, else the one selected in Where to fight (met only) */
+const target = () => { const id = fightAct() ? UI.shownFoeId() : UI.cwCreature || document.querySelector('#view .cw-mon.selected .cw-creature-choice')?.dataset.b, m = id && D.MON[id];
+  return m && (fightAct() || met(m.id)) ? m : null; };
+const fightOf = m => DQ.fight && DQ.fight.id === m.id ? DQ.fight : null;
+/* the hit a weapon would land on this creature, by the engine's own rule (Attack + the weapon's attack, times the type) */
+const hitOn = (it, m, dt) => { const w = DQ.weakOf(m, fightOf(m)), base = DQ.attackLvl() + ((it && it.b && it.b.str) || 0);
+  return base * (w.weak.includes(dt) ? DQ.typeMult(m, 'weak') : w.resist.includes(dt) ? DQ.typeMult(m, 'resist') : 1); };
+const multText = (m, dt) => { const w = DQ.weakOf(m, fightOf(m)); return w.weak.includes(dt) ? `×${DQ.typeMult(m, 'weak')} damage` : w.resist.includes(dt) ? `×${DQ.typeMult(m, 'resist')} damage` : ''; };
+const short = m => esc(m.boss && m.boss.short || m.name);
+/* one line under the foe card: the best thing to do about its weak spot, or nothing when you already hit it */
+UI.cwWeakHint = m => {
+  if (!m) return ''; const w = DQ.weakOf(m, fightOf(m)), mine = DQ.myDtype && DQ.myDtype(); if (!w.weak.length || w.weak.includes(mine)) return '';
+  const cur = D.ITEMS[S().equip.weapon], now = hitOn(cur, m, mine);
+  const best = owned().map(id => D.ITEMS[id]).filter(it => wearable(it) && w.weak.includes(kindDt(it)))
+    .map(it => ({ it, hit: hitOn(it, m, kindDt(it)) })).filter(x => x.hit > now).sort((a, b) => b.hit - a.hit)[0];
+  if (best) { const dt = kindDt(best.it);
+    return `<div class="cw-weak"><button type="button" class="btn sm primary" data-do="combatequip" data-a="${best.it.id}" data-tip="text:${esc(best.it.name)} deals ${esc(D.DTYPES[dt].name)}: ${esc(multText(m, dt))} and +10% to hit against the ${short(m)}">${DQ.itemIco(best.it)}Use ${esc(best.it.name)} · ${esc(multText(m, dt))}</button></div>`; }
+  /* a spell you know in its element (a fifth of your damage, so after a weapon) */
+  const sp = DQ.skillUnlocked('magic') && (D.SPELLS || []).filter(s => DQ.lvl('magic') >= s.lvl && w.weak.includes(D.SPELL_EL[s.id])).pop(), on = DQ.spellOn() && DQ.spellKnown();
+  if (sp && !(on && on.id === sp.id)) return `<div class="cw-weak"><button type="button" class="btn sm" data-do="boardspell" data-a="${sp.id}" data-tip="text:${esc(sp.name)} is ${esc(D.DTYPES[D.SPELL_EL[sp.id]].name)} magic: ${esc(multText(m, D.SPELL_EL[sp.id]))} on its spell hits">${ico('magic')}Ready ${esc(sp.name)}</button></div>`;
+  /* nothing of yours hits it there: name the kind of weapon that does, with a way to get one you could wear */
+  const kind = Object.entries(D.WTYPES).find(([, t]) => w.weak.includes(t.dtype)); if (!kind) return '';
+  const dt = kind[1].dtype, get = Object.values(D.ITEMS).filter(it => it.slot === 'weapon' && kindDt(it) === dt && wearable(it) && DQ.sourceOf && DQ.sourceOf(it.id))
+    .sort((a, b) => ((b.b && b.b.str) || 0) - ((a.b && a.b.str) || 0))[0];
+  return `<div class="cw-weak"><span>Weak to ${esc(D.DTYPES[dt].name)}: ${esc((kind[1].plural || kind[1].name + 's').toLowerCase())} deal it</span>${get && UI.routeChip ? UI.routeChip(get.id) : ''}</div>`;
+};
+/* the tag a weapon wears against the creature in view: "×1.5 vs Mudling", or the resisted "×0.5 vs Mudling" */
+const weakTag = (it, m) => { if (!m || !it) return ''; const dt = kindDt(it), w = DQ.weakOf(m, fightOf(m)); if (!dt) return '';
+  const k = w.weak.includes(dt) ? 'good' : w.resist.includes(dt) ? 'bad' : ''; return k ? `<span class="cwj-tag ${k}" data-tip="text:${esc(D.DTYPES[dt].name)} against the ${short(m)}: ${esc(multText(m, dt))}${k === 'good' ? ' and +10% to hit' : ''}">${esc(multText(m, dt).replace(' damage', ''))} vs ${short(m)}</span>` : ''; };
+
+/* ---------- the journal ---------- */
+const weaponsHtml = m => { const list = owned().map(id => D.ITEMS[id]).sort((a, b) => (wearable(b) - wearable(a)) || (((b.b && b.b.str) || 0) - ((a.b && a.b.str) || 0)));
+  if (!list.length) return '';
+  const rows = list.map(it => { const ok = wearable(it), req = Object.entries(it.req || {}).find(([k, v]) => DQ.lvl(k) < v);
+    return `<div class="cwj-wpn" data-tip="item:${it.id}">${DQ.itemIco(it)}<span class="cwj-wpn-n"><b>${esc(it.name)}</b>${weakTag(it, m)}</span>${ok ? `<button type="button" class="btn sm" data-do="combatequip" data-a="${it.id}">Equip</button>` : `<span class="cwj-req">${esc(D.SK[req[0]] ? D.SK[req[0]].name : req[0])} ${req[1]}</span>`}</div>`; }).join('');
+  return `<section class="panel cwj-weapons"><div class="kit-head"><span class="k">Other weapons</span></div><div class="cwj-wlist">${rows}</div></section>`; };
+const tabsHtml = () => `<div class="cwj-tabs" role="tablist" aria-label="Your fighter">${TABS.map(([k, n, ic]) => `<button type="button" class="btn sm ${UI.cwjTab === k ? 'on' : ''}" role="tab" aria-selected="${UI.cwjTab === k}" data-do="cwjtab" data-a="${k}">${ico(ic)}${n}</button>`).join('')}</div>`;
+const pane = (col, k) => { let p = col.querySelector(`:scope>.cwj-pane[data-k="${k}"]`); if (!p) { col.insertAdjacentHTML('beforeend', `<div class="cwj-pane" data-k="${k}" role="tabpanel"></div>`); p = col.querySelector(`:scope>.cwj-pane[data-k="${k}"]`); } return p; };
+UI.cwJournal = x => {
+  const col = x.querySelector('.combat-targets'), hud = x.querySelector('.combat-hud'); if (!col) return;
+  x.classList.add('cwj'); x.classList.toggle('cwj-slide', sliding()); x.classList.toggle('cwj-open', sliding() && UI.cwjOpen);
+  col.setAttribute('aria-label', 'Your fighter');
+  const head = col.querySelector(':scope>.step-h');
+  if (head && !col.querySelector(':scope>.cwj-head')) { head.insertAdjacentHTML('beforebegin', `<div class="cwj-head"></div>`); const h = col.querySelector(':scope>.cwj-head'); h.append(head); h.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm cwj-close" data-do="cwjslide" data-a="0" aria-label="Close Your fighter">${ico('close')}</button>`); }
+  let tabs = col.querySelector(':scope>.cwj-tabs'); const th = tabsHtml(); if (!tabs) { (col.querySelector(':scope>.cwj-head') || col.firstChild).insertAdjacentHTML('afterend', th); } else if (tabs.dataset.t !== UI.cwjTab) tabs.outerHTML = th;
+  tabs = col.querySelector(':scope>.cwj-tabs'); if (tabs) tabs.dataset.t = UI.cwjTab;
+  const gear = pane(col, 'gear'), tac = pane(col, 'tactics'), st = pane(col, 'stats');
+  const eq = col.querySelector('.combat-equipped'), train = col.querySelector('.hud-train') || hud && hud.querySelector('.hud-train'), strip = train && train.querySelector('.style-strip') || col.querySelector('.style-strip');
+  if (eq && eq.parentElement !== gear) gear.prepend(eq);
+  if (train && train.parentElement !== gear) gear.append(train);
+  if (strip && strip.parentElement !== st) st.append(strip);
+  /* the board's button lives with the abilities it sets (under the stage) and opens this journal's Tactics tab */
+  eq && eq.querySelector('h3 .muse-tactic')?.remove();
+  const m = target(), sig = JSON.stringify([S().equip.weapon, Object.keys(S().inv || {}).length, m && m.id, DQ.myDtype && DQ.myDtype(), DQ.lvl('melee'), DQ.lvl('ranged'), DQ.lvl('magic')]);
+  if (gear.dataset.sig !== sig) { gear.dataset.sig = sig; gear.querySelector('.cwj-weapons')?.remove(); gear.insertAdjacentHTML('beforeend', weaponsHtml(m));
+    const ww = train && train.querySelector('.ss-weapon'); train?.querySelector('.cwj-tag')?.remove(); if (ww) ww.insertAdjacentHTML('afterend', weakTag(D.ITEMS[S().equip.weapon], m)); }
+  const tsig = JSON.stringify([DQ.boardAuto(), DQ.fightPace(), DQ.combatTactic && DQ.combatTactic(), DQ.lvl('hitpoints')]);
+  if (tac.dataset.sig !== tsig && UI.boardSheet) { tac.dataset.sig = tsig; tac.innerHTML = `<section class="panel cwj-board">${UI.boardSheet(true)}</section>`; }
+  for (const p of [gear, tac, st]) p.hidden = p.dataset.k !== UI.cwjTab;
+  /* abilities go under the stage, between the next fight and your food; the board button heads them */
+  const abils = col.querySelector('.combat-abils') || hud && hud.querySelector('.combat-abils');
+  if (abils && hud) { const food = hud.querySelector(':scope>.combat-food'); if (food && abils.nextElementSibling !== food) food.before(abils); else if (!food && abils.parentElement !== hud) hud.append(abils); }
+  /* the technique in use belongs with the weapon (Gear); the abilities' heading keeps the spell, the board and Manage */
+  const art = abils && abils.querySelector('.kit-head .cx-art:not(.cx-spell)'), tk = train && train.querySelector('.kit-head');
+  if (art && tk) { tk.querySelector('.cx-art:not(.cx-spell)')?.remove(); tk.append(art); }
+  const ah = abils && abils.querySelector('.kit-head'); if (ah && !ah.querySelector('.cb-open') && UI.tacticsButton) { const mg = ah.querySelector('.linkish:not(.cx-art)'); mg ? mg.insertAdjacentHTML('beforebegin', UI.tacticsButton()) : ah.insertAdjacentHTML('beforeend', UI.tacticsButton()); }
+
+  /* the header: a way to open the journal on laptops, and the area's creatures one click away in a fight */
+  const tools = x.querySelector('.cx-tools');
+  if (tools && !tools.querySelector('.cwj-toggle')) tools.insertAdjacentHTML('afterbegin', `<button type="button" class="btn sm cwj-toggle" data-do="cwjslide" data-a="1" aria-expanded="false">${ico('bag')}Your fighter</button>`);
+  /* the gear chip in the header said what the Gear tab shows: gone where the journal is */
+  x.querySelector('.cx-chips [data-do="combatgear"]')?.remove();
+  const tg = tools && tools.querySelector('.cwj-toggle'); if (tg) { tg.setAttribute('aria-expanded', String(!!UI.cwjOpen)); tg.classList.toggle('on', !!UI.cwjOpen); }
+  stripUpdate(x);
+  /* the header keeps the creature strip whole: when it does not fit, the reference buttons drop their words */
+  const st2 = x.querySelector('.cwj-strip'), over = () => st2.scrollWidth > st2.clientWidth + 1; x.classList.remove('cwj-tight', 'cwj-tight2', 'cwj-wrap');
+  if (st2) for (const c of ['cwj-tight', 'cwj-tight2', 'cwj-wrap']) { if (!over()) break; if (c === 'cwj-tight' && sliding()) continue; x.classList.add(c); }
+  const tight = sliding() || x.classList.contains('cwj-tight');
+  if (tools) for (const bt of tools.querySelectorAll('.btn:not(.cwj-toggle)')) { const l = bt.querySelector('.cx-tl'); if (l && tight) bt.dataset.tip = 'text:' + l.textContent; else if (l) delete bt.dataset.tip; }
+};
+/* the creature strip: the fight's area, each creature one click to track; marked where your hits are strong or weak */
+const stripUpdate = x => {
+  const act = fightAct(), head = x.querySelector('.cx-head'); if (!head) return; let el = head.querySelector('.cwj-strip');
+  const area = act && act.area && (DQ.combatAreas ? DQ.combatAreas(S().town) : []).find(a => a.id === act.area);
+  if (!area) { el?.remove(); return; }
+  const mine = DQ.myDtype && DQ.myDtype(), shown = UI.shownFoeId(), trk = act.track ? act.id : null;
+  const sig = JSON.stringify([area.id, shown, trk, mine, area.monsters.map(x => met(x.id))]); if (el && el.dataset.sig === sig) return;
+  const tiles = DQ.encounterOdds(area).map(o => { const m = o.monster, k = met(m.id), w = k ? DQ.weakOf(m, fightOf(m)) : null, mark = w && w.weak.includes(mine) ? 'good' : w && w.resist.includes(mine) ? 'bad' : '';
+    const nm = k ? m.name : 'Unknown creature', tip = `${nm} · Lv ${m.cl} · ${o.pct}% of encounters${mark === 'good' ? ' · weak to your hits' : mark === 'bad' ? ' · resists your hits' : ''} · click to track it`;
+    return `<button type="button" class="cwj-mon ${m.id === shown ? 'here' : ''} ${mark}" data-do="hunttrack" data-a="${m.id}" data-b="${area.id}" aria-pressed="${trk === m.id}" aria-label="${esc(tip)}" data-tip="text:${esc(tip)}">${DQ.monSprite(m, 32, k ? '' : 'sil')}<small>Lv ${m.cl}</small>${mark ? `<i class="cwj-mark" aria-hidden="true">${mark === 'good' ? '✓' : '✗'}</i>` : ''}</button>`; }).join('');
+  /* the last tile opens Where to fight over the stage, for another area, the fight carrying on behind it */
+  const where = `<button type="button" class="cwj-mon cwj-where" data-do="cwpeek" aria-label="Where to fight" data-tip="text:Where to fight: every area here, the fight carries on">${ico('map')}<small>Areas</small></button>`;
+  const html = `<div class="cwj-strip" role="group" aria-label="Creatures in ${esc(area.name)}">${tiles}${where}</div>`;
+  if (el) el.outerHTML = html; else (head.querySelector('.cx-title') || head.firstChild).insertAdjacentHTML('afterend', html);
+  el = head.querySelector('.cwj-strip'); el.dataset.sig = sig;
+};
+UI.DO.cwjtab = k => { if (!TABS.some(t => t[0] === k)) return; UI.cwjTab = k; const x = document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x); document.querySelector(`#view .cwj-tabs [data-a="${k}"]`)?.focus({ preventScroll: true }); };
+UI.DO.cwjslide = v => { UI.cwjOpen = v === '1' || v === 1 || v === true; const x = document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x);
+  if (UI.cwjOpen) x?.querySelector('.cwj-tabs .on')?.focus({ preventScroll: true }); else x?.querySelector('.cwj-toggle')?.focus({ preventScroll: true }); };
+/* the board button on the combat page opens the journal at Tactics; elsewhere it is the sheet as before */
+const board0 = UI.DO.board; UI.DO.board = UI.DO.tactics = (...a) => { const x = UI.view === 'combat' && document.querySelector('#view .combat-x.cwj');
+  if (!x) return board0 && board0(...a); UI.cwjTab = 'tactics'; if (sliding()) UI.cwjOpen = true; UI.cwJournal(x); x.querySelector('.cwj-tabs .on')?.focus({ preventScroll: true }); };
+/* Where to fight during a fight: the window over the stage, the fight carrying on behind it */
+UI.cwPeek = false;
+UI.DO.cwpeek = v => { UI.cwPeek = v === undefined ? !UI.cwPeek : v === '1'; UI.render(false); };
+setTimeout(() => { const ch0 = UI.DO.cwchoose; if (ch0 && !ch0._cwj) { UI.DO.cwchoose = (...a) => { const r = ch0(...a); const x = document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x); return r; }; UI.DO.cwchoose._cwj = true; } }, 0);
+setTimeout(() => { for (const k of ['huntarea', 'hunttrack', 'huntquest']) { const f0 = UI.DO[k]; if (!f0 || f0._cwj) continue; UI.DO[k] = (...a) => { UI.cwPeek = false; UI.cwjOpen = false; return f0(...a); }; UI.DO[k]._cwj = true; } }, 0);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !UI.cwjOpen || document.querySelector('.modal')) return; UI.DO.cwjslide(0); }, true);
+addEventListener('resize', () => { const x = UI.view === 'combat' && document.querySelector('#view .combat-x'); if (x) UI.cwJournal(x); });
+})();
+/* other pages' render hooks (the technique line, combat_arts.js) add to the page after combat_window's shape(): run the
+   journal last of all, so what they add is placed too */
+setTimeout(() => { const r0 = DQ.ui.render; if (r0._cwj) return; DQ.ui.render = (...a) => { const r = r0(...a); try { const x = DQ.ui.view === 'combat' && document.querySelector('#view .combat-x'); if (x && DQ.ui.cwJournal) DQ.ui.cwJournal(x); } catch (e) { console.error(e); } return r; }; DQ.ui.render._cwj = true; }, 0);
 
 </script>
 <script>

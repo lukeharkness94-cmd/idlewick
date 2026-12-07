@@ -91,6 +91,8 @@ const fs = require('node:fs');
 
     await p.setViewportSize({width:1280,height:720});
     await draw('combat');
+    /* the combat levels are in the fighter's journal under Stats, which slides out at 1280 (owner, 7 Dec 2026) */
+    await p.evaluate(()=>{DQ.ui.DO.cwjslide(1);DQ.ui.DO.cwjtab('stats');});await p.waitForTimeout(400);
     const train=p.locator('.ss-btn[data-a="magic"][data-b="offense"]').filter({visible:true});
     assert.match(await train.innerText(),/Magic\s*Lv \d+/);
     assert.ok(await train.locator('.ss-copy').evaluate(el=>

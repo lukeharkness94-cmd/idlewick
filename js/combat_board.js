@@ -40,16 +40,17 @@ UI.tacticsButton = () => { const auto = Q.boardAuto(), p = D.PACE[Q.fightPace()]
   return `<button class="btn sm cb-open" data-do="board" aria-label="Your board: ${lab}" data-tip="text:Your board: ${auto ? 'Auto picks abilities and a spell for each foe' : 'you set abilities and spell yourself'} · ${p} pace">${ico('shield')}<span class="muse-tactic-label">${lab}</span></button>`; };
 const floorPct = k => Math.round(Q.RETREAT_FLOORS[k] * 100);
 const PACE_TEXT = { careful: 'Slower blows, less damage taken.', steady: 'The normal pace.', push: 'Faster blows, more damage taken.' };
-const sheet = () => { const auto = Q.boardAuto(), pace = Q.fightPace(), W = D.ITEMS[S().equip.weapon], sp = Q.castSpell && Q.spellOn() ? Q.spellKnown() : null, ab = (S().abilities || []).map(id => D.AB[id]).filter(Boolean);
+const sheet = inline => { const auto = Q.boardAuto(), pace = Q.fightPace(), W = D.ITEMS[S().equip.weapon], sp = Q.castSpell && Q.spellOn() ? Q.spellKnown() : null, ab = (S().abilities || []).map(id => D.AB[id]).filter(Boolean);
   const now = `<div class="cb-now"><span>${W ? Q.itemIco(W) : ico('attack')}<b>${esc(W ? W.name : 'Bare hands')}</b></span><span>${ico('magic')}<b>${sp ? esc(sp.name) : 'No spell'}</b></span>${ab.map(a => `<span>${ico(a.ic)}<b>${esc(a.name)}</b></span>`).join('') || '<span><b>No abilities yet</b></span>'}</div>`;
-  return `<div class="cb-sheet">${now}
+  return `<div class="cb-sheet">${inline ? '' : now}
     <button class="tog cb-auto ${auto ? 'on' : ''}" data-do="boardauto" aria-pressed="${auto}"><span class="sw"></span>Auto</button>
     <p class="cb-note">${auto ? 'Picks your abilities and spell for each foe.' : 'You pick abilities and spell. Empty slots still fill.'}</p>
     <h3>Pace</h3><div class="cb-row" role="group" aria-label="Pace">${Object.keys(D.PACE).map(k => `<button class="btn muse-choice ${pace === k ? 'on' : ''}" data-do="boardpace" data-a="${k}" aria-pressed="${pace === k}"><b>${D.PACE[k].name}</b><span>${PACE_TEXT[k]} Retreats at ${floorPct(k)}% health.</span></button>`).join('')}</div>
     <h3>Abilities</h3><div class="cb-row" role="group" aria-label="How abilities are used">${TACTICS().map(([id, name, text]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="boardtactic" data-a="${id}" aria-pressed="${Q.combatTactic() === id}"><b>${name}</b><span>${text}</span></button>`).join('')}</div>
     <p class="cb-note" data-tip="text:While you are away your fighter also leaves before any lethal hit.">${Q.lvl('hitpoints') >= D.SECOND_WIND.lvl ? 'Second wind: once a fight you rally to half health instead of retreating.' : `Second wind arrives at Health ${D.SECOND_WIND.lvl}.`}</p></div>`; };
 const open = () => Q.modal({ title: 'Your board', wide: true, body: sheet() });
-const keep = fn => { const snap = JSON.stringify(S().settings); fn(); if (Q.save && Q.save() === false) S().settings = JSON.parse(snap); open(); UI.render(false); };
+UI.boardSheet = sheet;
+const keep = fn => { const snap = JSON.stringify(S().settings); fn(); if (Q.save && Q.save() === false) S().settings = JSON.parse(snap); if (document.querySelector('.modal .cb-sheet')) open(); UI.render(false); };
 UI.DO.board = UI.DO.tactics = open;
 UI.DO.boardauto = () => keep(() => { S().settings.boardAuto = !Q.boardAuto(); if (Q.boardAuto() && Q.fight) Q.autoBoard(D.MON[Q.fight.id]); });
 UI.DO.boardpace = k => { if (!D.PACE[k]) return; keep(() => { S().settings.fightPace = k; if (Q.act && Q.act.kind === 'fight') { Q.act.pace = k; if (S().act) S().act.pace = k; Q.act.dur = Q.actDur(Q.act); } }); };

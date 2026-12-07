@@ -498,17 +498,29 @@ dated line to the history file.
   history of notes, with no category switches in Settings; its newest 50 are kept in the save (owner, 5 Dec 2026;
   `S.bell`, `DQ.bellRecord`: title, text, kind, key, icon, colour and time as plain words, restored on load, a restored
   note's button worked out again from its key), never written by a simulation or forecast (`tests/kills-bell.cjs`).
-- **Combat page** (`js/combat_simple.js`, `js/combat_window.js` `shape()`): left column **Your fighter**: Equipped (the
-  paper doll from Hero, `UI.equipmentDoll`; slot clicks open that slot's owned alternatives), Fighting style (weapon,
-  style buttons, Health, Combat level with Breakdown), Abilities (headed by the technique, shot or spell in use, or on
-  the heading line on short windows). The stage is the **Where to fight** window out of combat (areas with their combat
+- **Combat page** (`js/combat_simple.js`, `js/combat_window.js` `shape()`): **Your fighter** is a journal with three
+  tabs (owner, 7 Dec 2026, option 3; `js/combat_journal.js`, `tests/combat-journal.cjs`): Gear (Equipped, the paper doll
+  from Hero, `UI.equipmentDoll`, slot clicks open that slot's owned alternatives; Fighting style with the weapon and the
+  technique in use; Other weapons you own), Tactics (the board inline: Auto, pace, how abilities are used) and Stats
+  (combat skills with Breakdown, Attack, Defence, Health). It is docked as the left column on a page of 1600 × 1000
+  design px or more, and on smaller pages slides out over the stage from "Your fighter" in the header (Escape or its
+  close button puts it away), so laptops keep the stage at its size. The stage is the **Where to fight** window out of combat (areas with their combat
   range, creature portraits that open the field entry and odds) or the fight itself. On desktop, select an area or creature
-  and use the shared Explore and Track buttons. Keep Retreat and Auto-eat anchored during fights. Tracking a creature
+  and use the shared Explore and Track buttons. In a fight the header carries the area's creatures in a strip, each one
+  click to track (unmet ones as silhouettes), and an Areas tile that opens Where to fight over the stage while the fight
+  carries on; a header that cannot hold the strip shows its reference buttons as icons, then drops the area line, then
+  gives the strip its own row. Keep Retreat and Auto-eat anchored during fights. Tracking a creature
   takes `DQ.TRACK_MS` (4 s) with no attacks and the VS bar shows tracking progress. Both are seen on the screen (owner, 4 Dec): tracking shows a trail ahead of the crouched hero and the seconds left; a boss scout shows the hero watching the boss in the Where to fight window with the seconds left (`UI.scoutScene`). On desktop **the foe card** is a
   parchment tag hung under the creature's health bar on the stage (owner, 6 Dec 2026: "nice and simple ... nearer the
   creature itself"): two rows, "You deal <type>" with weaknesses and resistances, then its attack speed, biggest hit and
-  drops found (name, level and health are on the bar already); phones keep it in the row below. Below: **This fight** (the
-  next fight or boss, challenges out of a fight) beside **Food** ("+N HP each", auto-eat). Level tags are flat labels. Phones stack Where to fight, Your
+  drops found (name, level and health are on the bar already); phones keep it in the row below. **Weak spots are shown
+  where they can be used** (owner, 7 Dec 2026): every weapon kind of a tier has the same stats, so when the hero does
+  not hit the creature's weak spot the foe card offers one button: wear the owned weapon that would hit hardest there
+  ("Use Bronze sword · ×1.5 damage"), else ready a known spell of that element, else name the kind that deals it with a
+  route to one; the worn weapon and Other weapons carry "×1.5 vs <creature>" or "×0.5 vs <creature>" tags for the
+  creature in view, and the strip marks met creatures that are weak to (✓) or resist (✗) your hits. Under the stage:
+  **This fight** (the next fight or boss, challenges out of a fight), **Abilities** (headed by the spell, the board
+  button, which opens the Tactics tab, and Manage) and **Food** ("+N HP each", auto-eat). Level tags are flat labels. Phones stack Where to fight, Your
   fighter, then This fight and Food. **The fight is a real exchange of blows** (owner, 28 Nov:
   "I want combat to feel immersive and like I'm watching a real fight between myself and these creatures";
   `js/combat_motion_rules.js` pure rules and the timings table `DQ.COMBAT_MOTION.T`, `js/combat_motion.js` drawing and
@@ -1003,5 +1015,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-time`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `weapon-kinds`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `weapon-kinds`. HANDOFF.md has the
 full list.

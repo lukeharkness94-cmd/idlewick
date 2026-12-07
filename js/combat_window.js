@@ -90,7 +90,7 @@ const foeHtml = id => {
   if (w.resist.length) types.push(`<span class="cw-chip"><span class="cw-chip-k">Resists</span>${w.resist.map(dt).join('')}</span>`);
   const how = [chip('clock', ((m.attackMs || 2000) / 1000).toFixed(1) + 's', 'Time between its attacks'), chip('attack', 'Hits up to ' + m.max, 'Its biggest possible hit')];
   const dropRow = drops.length ? `<span class="cw-drops" aria-label="Drops">${known.map(id => `<span class="cw-drop" data-tip="item:${id}">${DQ.itemIco(D.ITEMS[id])}</span>`).join('')}${unknown ? `<span class="cw-drop unknown" data-tip="text:${unknown} drop${unknown > 1 ? 's' : ''} not found yet">?<b>${unknown}</b></span>` : ''}</span>` : '';
-  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div></section>`;
+  return `<section class="cw-foe" aria-label="How the ${esc(m.name)} fights"><div class="cw-ft-row">${types.join('')}</div><div class="cw-ft-row">${how.join('')}${dropRow}${tracking}</div>${UI.cwWeakHint ? UI.cwWeakHint(m) : ''}</section>`;
 };
 /* the card's own creature: while the stage still shows a beaten one, it reads 0, not the next creature's full health */
 const cardHp = e => { const id = e.closest('.cw-foe')?.dataset.sig?.split(':')[0], f = DQ.fight, m = D.MON[id || (f && f.id)];
@@ -139,7 +139,7 @@ const shape = () => {
   if (act) {
     if (where) where.remove();
     /* on desktop the foe card hangs under the creature's health bar on the stage; on phones it stays in the row below */
-    const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = shown + ':' + !!act.track;
+    const shown = UI.shownFoeId(), old = x.querySelector('.cw-foe'), html = foeHtml(shown), sig = [shown, !!act.track, S().equip.weapon, DQ.spellOn() && S().spell, Object.keys(S().inv || {}).length].join(':');
     const sides = arena ? arena.querySelectorAll(':scope>.side') : [], home = (innerWidth > 860 && x.closest('.combat-d') && sides.length > 1 ? sides[sides.length - 1] : null) || body;
     if (!old || old.dataset.sig !== sig || !home || !home.contains(old)) { if (old) old.remove(); if (html && home) { home.insertAdjacentHTML(home === body ? 'afterbegin' : 'beforeend', html); const n = home.querySelector('.cw-foe'); if (n) n.dataset.sig = sig; } }
     const route = routedFight(), previousRoute = body?.querySelector('.cw-route-fight');
@@ -149,9 +149,12 @@ const shape = () => {
     /* line the tag up with the health bar's plate (the bar sits 14 px inside it) */
     { const tag = home && home !== body && home.querySelector(':scope>.cw-foe'), bar = tag && home.querySelector(':scope>.hpb');
       if (tag && bar && bar.offsetWidth) { tag.style.left = (bar.offsetLeft - 14) + 'px'; tag.style.width = (bar.offsetWidth + 28) + 'px'; tag.style.right = 'auto'; } }
-    arena && arena.querySelector('.cw-window')?.remove();
+    arena && arena.classList.toggle('cw-peeking', !!UI.cwPeek);
+    if (UI.cwPeek) { if (arena && !arena.querySelector('.cw-window')) { arena.insertAdjacentHTML('beforeend', windowHtml()); arena.querySelector('.cw-window .cw-head')?.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm cw-peek-close" data-do="cwpeek" data-a="0">${ico('close')}Back to the fight</button>`); } }
+    else arena && arena.querySelector('.cw-window')?.remove();
     if (label) label.textContent = body && body.querySelector('.cw-foe') ? 'Your foe' : body && body.querySelector('.cw-route-fight') ? 'Next fight' : 'Next boss';
   } else {
+    arena && arena.classList.remove('cw-peeking');
     x.querySelector('.cw-foe')?.remove();
     body?.querySelector('.cw-route-fight')?.remove();
     if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : 'Next boss';
@@ -173,12 +176,7 @@ const shape = () => {
   }
   /* the left column: your fighter */
   const stepH = col.querySelector('.step-h'); if (stepH) stepH.textContent = 'Your fighter';
-  const eq = col.querySelector('.combat-equipped'), train = hud && hud.querySelector('.hud-train'), abils = hud && hud.querySelector('.combat-abils');
-  if (train) (eq || stepH || col.lastElementChild) ? (eq ? eq.after(train) : col.append(train)) : col.append(train);
-  if (abils) (train && col.contains(train)) ? train.after(abils) : col.append(abils);
-  const tactics = col.querySelector('.muse-tactic');
-  const gearHeading = eq?.querySelector('h3');
-  if (!tactics && UI.tacticsButton && gearHeading) gearHeading.insertAdjacentHTML('beforeend', '<span class="muse-tactic">' + UI.tacticsButton() + '</span>');
+  if (UI.cwJournal) UI.cwJournal(x);
   if (UI.upd) UI.upd();
 };
 /* scouting is shown where you fight (owner, 4 Dec: "needs a visual of you doing it on the combat screen"): the hero crouched,

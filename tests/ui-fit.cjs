@@ -35,13 +35,19 @@ const assert=require('node:assert/strict');
   /* Combat: the fight, the fighting style and the creatures stay on screen; everything else scrolls beneath */
   await p.evaluate(()=>{DQ.go('combat');DQ.closeModal&&DQ.closeModal();});await p.waitForTimeout(1300);
   const vis=sel=>p.locator(sel).first().evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.top<innerHeight-30&&r.height>20;});
-  for(const sel of ['.ready-line','.encounter-arena','.style-strip','.combat-targets','.combat-abils','.combat-food'])assert.ok(await vis(sel),`combat: ${sel} on screen`);
+  for(const sel of ['.ready-line','.encounter-arena','.combat-abils','.combat-food'])assert.ok(await vis(sel),`combat: ${sel} on screen`);
+  /* 7 Dec 2026 (owner, option 3): on a page under 1600 x 1000 design px the fighter's journal slides out over the stage
+     from "Your fighter" instead of taking a column; open, it is on screen with its Stats tab one click away */
+  if(await p.locator('#view .cwj-toggle').isVisible()){assert.equal(await p.locator('#view .combat-targets').evaluate(e=>getComputedStyle(e).visibility),'hidden','the journal waits off the stage until it is asked for');await p.locator('#view .cwj-toggle').click();await p.waitForTimeout(350);}
+  assert.ok(await vis('.combat-targets')&&await p.locator('#view .combat-targets').evaluate(e=>getComputedStyle(e).visibility==='visible'&&e.getBoundingClientRect().left>=0),'combat: the fighter journal on screen');
+  await p.locator('#view .cwj-tabs [data-a="stats"]').click();assert.ok(await vis('.style-strip'),'combat: .style-strip on the Stats tab');
+  await p.locator('#view .cwj-tabs [data-a="gear"]').click();if(await p.locator('#view .cwj-close').isVisible())await p.locator('#view .cwj-close').click();
   /* what you act on is on screen: each combat skill's level on the style strip, ability slots and food beneath it */
   assert.ok(await p.locator('.style-strip [data-b="lvl:attack"], .style-strip [data-b^="lvl:"]').count()>=3,'combat skill levels on the style strip');
   assert.ok(await p.locator('.combat-abils .ab-tile').count()>=1,'ability slots on screen');assert.ok(await p.locator('.combat-food [data-do="autoeat"]').count()===1,'food settings on screen');
   assert.equal(await p.locator('.combat-col').evaluate(e=>getComputedStyle(e).display),'none','the full combat panels stay as pop-up sources');
   assert.equal(await p.locator('.combat-side').evaluate(e=>getComputedStyle(e).display),'none','preparation, boss and loot live in pop-ups');
-  for(const key of ['skills','abilities','prep','boss','loot']){await p.locator(`[data-do="combatmore"][data-a="${key}"]`).first().click();assert.equal(await p.locator('.modal .combat-pop .panel, .modal .combat-pop .intel').count()>0,true,`${key} pop-up`);await p.evaluate(()=>DQ.closeModal());}
+  for(const key of ['skills','abilities','prep','boss','loot']){if(key==='skills')await p.evaluate(()=>{DQ.ui.DO.cwjslide(1);DQ.ui.DO.cwjtab('stats');});await p.locator(`[data-do="combatmore"][data-a="${key}"]`).first().click();if(key==='skills')await p.evaluate(()=>{DQ.ui.DO.cwjslide(0);DQ.ui.DO.cwjtab('gear');});assert.equal(await p.locator('.modal .combat-pop .panel, .modal .combat-pop .intel').count()>0,true,`${key} pop-up`);await p.evaluate(()=>DQ.closeModal());}
   await p.evaluate(()=>{DQ.ui.questTab='upcoming';DQ.go('quests');});
   assert.ok(await p.locator('.qlist .qrow').count()>1,'quest list rows');assert.equal(await p.locator('.qdetail .quest').count(),1,'one quest in full');
   /* readability floor: desktop scaling never drops below 85%, and no visible text renders under 11 screen pixels */
@@ -57,7 +63,7 @@ const assert=require('node:assert/strict');
   /* with every ability unlocked, the ability panel, the fighting style and food are whole on screen at 1280x720: nothing to act on sits in a scroll */
   const fitAll=await p.evaluate(async()=>{const D=DQ.data;for(const k of ['attack','strength','defence','hitpoints','ranged','magic'])DQ.S.xp[k]=D.XPF[70];DQ.S.inv.shrimp=5;DQ.S.inv.bread=5;DQ.ui.render(true);await new Promise(r=>setTimeout(r,200));
     const ar=document.querySelector('.encounter-arena').getBoundingClientRect(),inside=[...document.querySelectorAll('#av-you .cm-fighter,#av-foe .cm-fighter')].every(i=>{const r=i.getBoundingClientRect();return r.bottom<=ar.bottom+1&&r.bottom>=ar.top+ar.height*.5&&r.left>=ar.left-1;});/* fighters are drawn at their real size (owner, 28 Nov 2026): a towering boss may be cropped at its back or crown, but every fighter stands on the stage's ground */if(!inside)return ['fighters outside the stage rl'+Math.round(document.querySelector('.ready-line').getBoundingClientRect().height)+' hud'+Math.round(document.querySelector('.combat-hud').getBoundingClientRect().height)+' abil'+Math.round(document.querySelector('.combat-abils').scrollHeight)+' train'+Math.round(document.querySelector('.hud-train').scrollHeight)+' food'+Math.round(document.querySelector('.combat-food').scrollHeight)+' '+Math.round(ar.top)+'-'+Math.round(ar.bottom)+' '+[...document.querySelectorAll('#av-you img,#av-foe img')].map(i=>{const r=i.getBoundingClientRect();return Math.round(r.top)+'-'+Math.round(r.bottom)}).join(',')];
-    return ['.combat-abils','.style-strip','.combat-food','.ready-line'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return r.bottom<=innerHeight+1&&e.scrollHeight<=e.clientHeight+2?'':s+' '+Math.round(r.bottom)+'/'+innerHeight+' sh'+e.scrollHeight+'/'+e.clientHeight;}).filter(Boolean);});
+    return ['.combat-abils','.combat-food','.ready-line'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return r.bottom<=innerHeight+1&&e.scrollHeight<=e.clientHeight+2?'':s+' '+Math.round(r.bottom)+'/'+innerHeight+' sh'+e.scrollHeight+'/'+e.clientHeight;}).filter(Boolean);});
   assert.deepEqual(fitAll,[],'combat actions fully on screen at 1280x720: '+fitAll.join('; '));
   /* Where to fight: with a quest target, two areas, two challenges and the boss (Mossbarrow, the fullest town), every
      destination and its button is whole inside the column at 1280x720: the column never scrolls and clips nothing */
