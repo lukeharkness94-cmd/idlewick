@@ -363,13 +363,16 @@ DQ.on('act', () => UI.packWarn(true));
   const fit = () => {
     const el = document.getElementById('skilldock'); if (!el || innerWidth <= 860) { if (el) el.style.removeProperty('--dk-h'); document.documentElement.classList.remove('dock-fit'); return; }
     const rows = el.querySelectorAll('.dk'), heads = [...el.querySelectorAll('.dk-h')]; if (!rows.length) return;
-    const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, bottom = innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
+    const z = DQ.zoom || 1, top = el.getBoundingClientRect().top / z, side = el.closest('aside.sidebar'),
+      /* the rail's own inner bottom when it has one (its padding and the page's both differ by look), else the window less a margin */
+      bottom = side ? side.getBoundingClientRect().top / z + side.clientHeight - (parseFloat(getComputedStyle(side).paddingBottom) || 0) - 2 : innerHeight / z - 18, gap = parseFloat(getComputedStyle(el).rowGap) || 3;
     const requirements = el.querySelector('.dk-requirements');
     const fixed = [...heads, requirements].reduce((height, element) => height + (element ? element.getBoundingClientRect().height / z + gap : 0), 0);
     const avail = bottom - top - fixed - gap * Math.max(0, rows.length - 1);
     /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
-    /* 30 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026) */
-    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 30 : 32;
+    /* 28 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026): with a task
+       running, rows of 30 ran 31 px past a 1280 x 720 window */
+    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32;
     const h = Math.max(minimum, Math.min(64, Math.floor(avail / rows.length)));
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
   };

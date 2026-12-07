@@ -10,8 +10,8 @@
    Phones and small tablets (≤ 860px) use the responsive layout at 100%.
    CSS zoom does not rescale vh/vw units, so --vh / --vh100 / --vw100 carry the scaled viewport for the stylesheet,
    and DQ.toPage() converts screen coordinates (getBoundingClientRect, mouse events) into page pixels for anything
-   placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1600 / lw-1300 (page
-   width under 1600 / 1300 page pixels: layouts drop to fewer columns), lw-wide (over 2300 page pixels: ultrawide). */
+   placed by script. Classes on <html>: scaled (desktop), short (page height under 1000px), mid-h (1000-1060), lw-1800 / lw-1600 / lw-1300 (page
+   width under 1800 / 1600 / 1300 page pixels: layouts drop to fewer columns), lw-wide (over 2300 page pixels: ultrawide). */
 (() => {
   const DQ = window.DQ, root = document.documentElement, BASE = 1920, BASE_H = 1080, MIN_ZOOM = 0.85,
     /* the smallest page the desktop layout holds (a 1280 x 720 laptop at Larger; the top bar from a 1000px window at 85%):
@@ -37,7 +37,7 @@
     root.classList.toggle('mid-h', desk && h >= 1000 && h < 1060);
     /* 17 skills: the left column uses its compact rows on any window under 1180 page pixels tall */
     root.classList.toggle('rail-tight', desk && h < 1180);
-    root.classList.toggle('lw-1600', desk && w < 1600); root.classList.toggle('lw-1300', desk && w < 1300); root.classList.toggle('lw-wide', desk && w > 2300);
+    root.classList.toggle('lw-1800', desk && w < 1800); root.classList.toggle('lw-1600', desk && w < 1600); root.classList.toggle('lw-1300', desk && w < 1300); root.classList.toggle('lw-wide', desk && w > 2300);
   };
   DQ.applyScale = apply;
   apply(); addEventListener('resize', apply);

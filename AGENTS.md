@@ -436,7 +436,7 @@ dated line to the history file.
   three labelled groups (owner, 7 Dec 2026: "I like the skills being broken down"; `UI.DOCK_GROUPS`, js/shell.js):
   Gathering, Making, Venturing; a new skill joins a group there. Rail rows are flat (no button chrome; the current one
   brass, the working one a green edge),
-  share the window height (`UI.fitDock`, 32–64 page px, 30 on short windows) and show icon, name, level or lock and
+  share the window height (`UI.fitDock`, 32–64 page px, 28 on short windows) and show icon, name, level or lock and
   one bar; the order inside a group is fixed. Never shrink text or icons to fit. Phones keep the bottom bar.
 - **Nothing you act on scrolls away.** Desktop pages lock to the window: activity pages scroll only their list of
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels

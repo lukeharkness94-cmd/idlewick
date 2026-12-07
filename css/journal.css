@@ -14,7 +14,7 @@
    Button tiers: primary (green, the only full ink ring and drop), choice (cream), secondary (outline), navigation
    (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
 @layer journal{
-:root{--panel:#e4d3aa!important;--panel2:#d9c698!important;--line:#bfa877!important;--line2:#a88c5c!important;--ground:#cdb98a!important;--ink:#2e2216!important;--mute:#6a5440!important;--brass:#8a5a12!important;--brass-hi:#a36a14!important;--brass-lo:#c9a468!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#2a1a0e!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--px-well:#f7efd9!important;--parch:#f7efd9!important;--parch-sink:inset 0 0 0 2px #cdb98a!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f8eed6!important;--stone:rgba(42,26,14,.05)!important;--stone-ink:#2a1a0e!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(90,58,30,.13)!important;--pip-off:#bfa877!important;--slot:#cdb98a!important;--slot-lo:#9a7f52!important;--slot-hi:#e6d6ae!important;}
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e4d3aa!important;--panel2:#d9c698!important;--line:#bfa877!important;--line2:#a88c5c!important;--ground:#cdb98a!important;--ink:#2e2216!important;--mute:#6a5440!important;--brass:#8a5a12!important;--brass-hi:#a36a14!important;--brass-lo:#c9a468!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#2a1a0e!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--px-well:#f7efd9!important;--parch:#f7efd9!important;--parch-sink:inset 0 0 0 2px #cdb98a!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f8eed6!important;--stone:rgba(42,26,14,.05)!important;--stone-ink:#2a1a0e!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(90,58,30,.13)!important;--pip-off:#bfa877!important;--slot:#cdb98a!important;--slot-lo:#9a7f52!important;--slot-hi:#e6d6ae!important;}
 :root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e4d3aa!important;border:0!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;border-radius:12px!important;}
 :root aside.sidebar,:root #hud{background-color:#6e4c2d!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;--ink:#f8eed6!important;--mute:#f0e0bf!important;color:#f8eed6!important;--brass:#f2c35c!important}
 :root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
@@ -51,17 +51,17 @@
 :root .arena{background-color:#141a26!important;--ink:#f8eed6!important;--mute:#e6d8b8!important;--panel:#6e4c2d!important;--panel2:#7a5634!important;--page:#16202f!important;--ground:#3b2817!important;--px-rim:#2a1a0e!important;--brass:#f2c35c!important;--line:#94704a!important}
 :root .arena .side .nm,:root .arena .side .nm *{color:#f8eed6!important}
 :root .panel h3{font-family:var(--f-body)!important;font-size:var(--fs-tag)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important}
-:root .activity-choices .phead h2,:root .journal-header h2,:root .shophead h2,:root .shop-upgrade-header h2,:root .panel.quest>h2{background:#8f4f1f!important;color:#fbf1d6!important;padding:5px 16px 4px!important;border-radius:6px!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important;font-size:var(--fs-h3)!important;margin:0!important}
+:root #view :is(h1,h2).page-ribbon{display:inline-block!important;width:auto!important;align-self:start!important;justify-self:start!important;background:#8f4f1f!important;font-family:var(--f-px)!important;font-weight:400!important;color:#fbf1d6!important;padding:5px 16px 4px!important;border-radius:6px!important;box-shadow:0 0 0 2px #2a1a0e,0 3px 0 2px #2a1a0e!important;font-size:var(--fs-h3)!important;margin:0!important}
 :root #tip{background:#efe2c2!important;color:#2e2216!important;--ink:#2e2216!important;--mute:#6a5440!important;box-shadow:0 0 0 2px #2a1a0e,0 6px 0 2px rgba(18,10,4,.45)!important;border-radius:8px!important;border:0!important}
 :root #tip *{border-color:#c9b48a!important}
 :root .portrait{background:#cdb98a!important}
 
 /* ---- oak frame: the top bar, the skill rail and the sub-tab strip carry cream lettering ---- */
 :root aside.sidebar,:root #hud,:root #pagebar{--brass-hi:#f6d47a!important;--warn:#f6d47a!important;--good:#9ee08a!important;--bad:#ffb2a2!important;--line:#94704a!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb,.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):not(.working){color:#f3e6c9!important;--ink:#f3e6c9!important;--mute:#e0cfa8!important;--ctl-ink:#f3e6c9!important;--ctl-mute:#e0cfa8!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb):not(.on):hover{background:rgba(255,235,190,.10)!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary){background:rgba(255,235,190,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,235,190,.42)!important}
-:root :is(aside.sidebar,#hud,#pagebar,.page-help,.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):hover{background:rgba(255,235,190,.16)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb,.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):not(.working){color:#f3e6c9!important;--ink:#f3e6c9!important;--mute:#e0cfa8!important;--ctl-ink:#f3e6c9!important;--ctl-mute:#e0cfa8!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.dk,.cg-tile,.hub.combat-entry,.tnav,.stab,.tab,.now-go,.now-plan,.now-stop,.iconb):not(.on):hover{background:rgba(255,235,190,.10)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary){background:rgba(255,235,190,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,235,190,.42)!important}
+:root :is(aside.sidebar,#hud,#pagebar,.page-help:not(.in-head):not(.panel .page-help):not(.farm-estate .page-help),.arena) :is(.btn,.linkish,.chip,.pinbtn,.tog,.filter-toggle,.route-chip,.rl-i,.choice-button):not(.on):not(.primary):hover{background:rgba(255,235,190,.16)!important}
 :root aside.sidebar .dk-h{color:#f0e0bf!important}
 :root aside.sidebar .bar,:root #hud .bar{background:rgba(0,0,0,.35)!important}
 :root .panel .bar{background:rgba(42,26,14,.28)!important;box-shadow:none!important}
@@ -81,6 +81,8 @@
 :root .topnav{background:transparent!important;box-shadow:none!important}
 :root .topnav .tnav{height:46px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
 :root .topnav .tnav.on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important}
+:root.lw-1800 .topnav .tnav{padding-inline:var(--sp-2)!important}
+:root.lw-1300 .topnav .tnav{padding-inline:var(--sp-1)!important}
 :root #combatnav{display:flex!important;flex-direction:column!important;gap:2px!important}
 :root #combatnav .cg-tiles{display:flex!important;flex-direction:column!important;gap:2px!important;margin:0!important;padding-left:16px!important}
 :root #combatnav .cg-tile{display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:8px!important;align-items:center!important;height:34px!important;width:auto!important;padding:2px 10px 3px 6px!important;text-align:left!important}
@@ -136,6 +138,38 @@
 :root.lw-1600 .activity-scene{width:420px!important;height:240px!important}
 :root.lw-1600 .yield-tray{margin-top:250px!important}
 :root.lw-1600 .activity-scene canvas.work-layer{left:-150px!important;top:-60px!important}
+/* ---- in-page tab rows (a combat style's Book / Practice / ladder, Athleticism's three courses) are the sub-tab strip
+   too: oak, cream lettering, the current one underlined in brass (they sat over the backdrop in dark ink) ---- */
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs){background-color:#6e4c2d!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:5px 8px!important;gap:var(--sp-1)!important;align-self:start!important;justify-self:start!important;width:auto!important;margin:0!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn{height:38px!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;color:#f3e6c9!important;--ink:#f3e6c9!important;--ctl-ink:#f3e6c9!important;--mute:#e0cfa8!important;padding-inline:var(--sp-4)!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:not(.on):hover{background:rgba(255,235,190,.10)!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn.on{box-shadow:inset 0 -4px 0 var(--nav-on)!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:disabled{opacity:.6!important}
+/* ---- Melee, Ranged and Magic read like every activity page: the list of choices (techniques, shots, spells) on the left
+   as rows, the chosen one and its options to its right; the detail panel stops after its contents ---- */
+:root #view .arts-page,:root #view .magic-spellbook{display:grid!important;grid-template-columns:410px minmax(0,560px)!important;justify-content:start!important;align-items:start!important;gap:var(--sp-3)!important;min-height:0!important}
+:root.lw-1600 #view .arts-page,:root.lw-1600 #view .magic-spellbook{grid-template-columns:330px minmax(0,1fr)!important}
+:root #view .arts-page>.arts-book,:root #view .magic-spellbook>.magic-spell-choices{grid-column:1!important;grid-row:1!important;max-height:100%!important;overflow:auto!important;min-height:0!important}
+:root #view .arts-page>.arts-focus,:root #view .magic-spellbook>.magic-spell-focus{grid-column:2!important;grid-row:1!important;align-self:start!important}
+:root #view .arts-page>:not(.arts-book):not(.arts-focus){grid-column:1/-1!important}
+:root #view .arts-grid,:root #view .magic-spell-choices .spells{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important;grid-template-rows:none!important;align-content:start!important;height:auto!important;gap:var(--sp-2)!important;padding:var(--sp-1)!important}
+:root #view .arts-grid>.art-card,:root #view .magic-spell-choices .spells>.spell{display:grid!important;grid-template-columns:32px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:var(--sp-3)!important;row-gap:var(--sp-1)!important;align-items:center!important;justify-items:start!important;text-align:left!important;height:64px!important;min-height:0!important;max-height:none!important;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-3)!important;width:auto!important;overflow:hidden!important}
+:root #view .arts-grid>.art-card>:first-child,:root #view .magic-spell-choices .spells>.spell>:first-child{grid-column:1!important;grid-row:1/3!important;justify-self:center!important;margin:0!important}
+:root #view .arts-grid>.art-card>b,:root #view .magic-spell-choices .spells>.spell>b{grid-column:2!important;grid-row:1!important;align-self:end!important;margin:0!important;line-height:20px!important;min-height:0!important;height:auto!important;padding:0!important}
+:root #view .arts-grid>.art-card>small,:root #view .magic-spell-choices .spells>.spell>small{grid-column:2!important;grid-row:2!important;align-self:start!important;margin:0!important;line-height:20px!important;min-height:0!important;height:auto!important;padding:0!important}
+:root #view .arts-grid>.art-card>:nth-child(n+4),:root #view .magic-spell-choices .spells>.spell>:nth-child(n+4){grid-column:2!important}
+:root #view .arts-grid>.art-card.locked,:root #view .magic-spell-choices .spells>.spell.locked{height:40px!important;grid-template-rows:auto!important;padding:0 var(--sp-4)!important}
+:root #view .arts-grid>.art-card.locked>:first-child,:root #view .arts-grid>.art-card.locked>b,:root #view .magic-spell-choices .spells>.spell.locked>:first-child,:root #view .magic-spell-choices .spells>.spell.locked>b{display:none!important}
+:root #view .arts-grid>.art-card.locked>small,:root #view .magic-spell-choices .spells>.spell.locked>small{grid-column:1/-1!important;grid-row:1!important;align-self:center!important}
+/* the next perk under a skill's level is a secondary button: outline only, one line */
+:root #view .sh-next-btn{display:inline-flex!important;align-items:baseline!important;gap:var(--sp-2)!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(42,26,14,.5)!important;border-radius:8px!important;padding:var(--sp-1) var(--sp-3)!important;flex-wrap:wrap!important;max-width:100%!important}
+:root #view .sh-next-btn:hover{background:rgba(42,26,14,.08)!important}
+/* the ranch's board under its picture is part of the page: the desk, dark ink (it was an oak board inside the page) */
+:root #view .ranch-board{background:#e4d3aa!important;background-image:none!important;color:#2a1a0e!important;--ink:#2a1a0e!important;--mute:#5a4630!important;border:0!important;box-shadow:inset 0 0 0 2px #cdb98a!important}
+:root #view .ranch-board::before{display:none!important}
+:root #view .ranch-board .ranch-empty{color:#2a1a0e!important}
+/* a choice made before the list (Hunting's tiers) is a strip on the desk along the top, like a recipe category strip */
+:root #view>.hunt-tiers{background-color:#e4d3aa!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:var(--sp-2) var(--sp-4)!important;gap:var(--sp-2)!important;margin:0!important}
 /* ---- combat: the three abilities sit in one row so none is cut off ---- */
 :root .combat-abils .ab-slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* ---- feel: choices lift on hover (translate only), a sweep crosses the main button when its action starts ---- */
@@ -158,6 +192,36 @@
 :root.short #skilldock .dk-group{padding-top:2px!important;line-height:1.15!important}
 :root .workspace-options{align-self:stretch!important;min-height:0!important;max-height:100%!important}
 :root .activity-choices{max-height:100%!important;min-height:0!important}
+
+/* ---- one spacing scale (owner, 7 Dec 2026: "Set one spacing scale and apply it everywhere"): 4 8 12 16 24 32.
+   Panels pad 16, panels sit 12 apart, groups inside a panel 12, items in a group 8, a label and its value 4. ---- */
+:root #app{gap:var(--sp-3)!important}
+:root #view{gap:var(--sp-3)!important;row-gap:var(--sp-3)!important}
+:root #view>.panel:not(.home-scene):not(.arena):not(.combat-x),:root #view .settings-col>.panel,:root #view .chargrid>.panel,:root #view .mapw>.panel,:root #view .qlayout>.panel,:root #view .activity-workspace>.panel:not(.activity-toolbar){padding:var(--sp-4)!important}
+:root #view .activity-workspace,:root #view .chargrid,:root #view .mapw,:root #view .settings-workspace,:root #view .magic-workshop{gap:var(--sp-3)!important}
+:root #view .activity-toolbar{padding:var(--sp-2) var(--sp-4)!important}
+:root #view .panel>.phead{margin:0 0 var(--sp-3)!important;gap:var(--sp-2)!important}
+:root #view .activity-choices .illustrated-choices{gap:var(--sp-2)!important;padding:var(--sp-1)!important}
+:root .activity-choices .illustrated-card{height:80px!important;max-height:80px!important;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2)!important;column-gap:var(--sp-3)!important;row-gap:var(--sp-1)!important}
+:root .activity-choices .illustrated-card.locked{height:40px!important;max-height:40px!important;padding:0 var(--sp-4)!important}
+:root .activity-choices .illustrated-card>b,:root .activity-choices .illustrated-card>small{line-height:20px!important}
+/* ---- the Workbench's right-hand panel: the scene and what goes under it on the left, the name, actions and the
+   selected task's numbers in a column on the right (js/journal_layout.js gathers the under-scene parts) ---- */
+:root .activity-stage{grid-template-columns:720px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:var(--sp-3) var(--sp-5)!important;padding:var(--sp-4)!important;align-items:start!important}
+:root .activity-stage>.activity-scene{grid-column:1!important;grid-row:1!important}
+:root .activity-stage>.activity-under{grid-column:1!important;grid-row:2!important;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+:root .activity-stage>.activity-caption{display:flex!important;flex-direction:column!important;gap:var(--sp-3)!important;grid-column:2!important;grid-row:1/-1!important;min-width:0!important;min-height:0!important;align-self:stretch!important;overflow:auto!important}
+:root .activity-stage>.activity-caption>.activity-detail{overflow:visible!important;display:flex;flex-direction:column;gap:var(--sp-3)}
+:root .activity-stage .activity-actions{display:flex!important;flex-wrap:wrap!important;gap:var(--sp-2)!important}
+:root .activity-under>.yield-tray{margin:0!important;align-self:flex-start!important;display:flex!important;align-items:center!important;gap:var(--sp-3)!important;padding:var(--sp-2) var(--sp-4)!important;width:auto!important}
+:root .activity-under>.yield-tray small{font-size:var(--fs-tag)!important}
+:root .activity-under>.item-uses,:root .activity-under>.recipe-gear{margin:0!important}
+:root.lw-1800 .activity-stage{grid-template-columns:540px minmax(0,1fr)!important}
+:root.lw-1800 .activity-scene{width:540px!important;height:300px!important}
+:root.lw-1800 .activity-scene canvas.work-layer{left:-90px!important;top:0!important}
+:root.lw-1600 .activity-stage{grid-template-columns:420px minmax(0,1fr)!important;gap:var(--sp-3) var(--sp-4)!important}
+:root.lw-1600 .activity-scene{width:420px!important;height:240px!important}
+:root.lw-1600 .activity-scene canvas.work-layer{left:-150px!important;top:-60px!important}
 
 }
 

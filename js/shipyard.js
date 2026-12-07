@@ -238,7 +238,7 @@
     const yard = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !Q.skillUnlocked('sailing');
     const tabs = [['yard', 'Shipyard'], ['depart', 'Departures']].map(([key, name]) =>
       `<button class="btn ${yard === (key === 'yard') ? 'on' : ''}" data-do="sailingdock" data-a="${key}" ${key === 'depart' && !Q.skillUnlocked('sailing') ? 'disabled title="Finish the skiff to sail"' : ''}>${name}</button>`).join('');
-    return `<nav class="btnrow">${tabs}</nav>` + (yard ? shipyard() : sailing());
+    return `<nav class="btnrow sail-tabs" role="tablist" aria-label="Sailing">${tabs}</nav>` + (yard ? shipyard() : sailing());
   };
   const locked = UI.lockedPage;
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
