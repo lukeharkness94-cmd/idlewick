@@ -41,7 +41,7 @@ DQ.legend7Tick = key => { const x = BY[key]; if (!x || DQ.forecasting || !S() ||
   DQ.depthAwayLegend && DQ.depthAwayLegend(x.id, x.art, x.name);
   DQ.give(x.id, 1); z.found[x.id] = { t: Date.now(), town: S().town }; delete z.legendCount[x.id];
   if (DQ.log) DQ.log(`A legendary find: ${x.name}!`, 'quest');
-  if (!silent() && DQ.notify) DQ.notify({ key: 'depthlegend:' + x.key, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: x.name + '. The museum would love it.', ttl: 14000, burst: true, sound: false, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } });
+  if (!silent() && DQ.notify) DQ.notify({ key: 'depthlegend:' + x.key, art: { kind: 'item', id: x.id }, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: x.name + '. The museum would love it.', ttl: 14000, burst: true, sound: false, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } });
   return true; };
 /* studies, sessions, capture tries and laps finish through the depth cycle; fights through the kill hooks */
 if (DQ.depthCycle) { const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) => { const r = c0(a, made, extra);

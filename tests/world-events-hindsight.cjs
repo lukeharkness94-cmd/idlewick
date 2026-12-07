@@ -1,7 +1,8 @@
 /* World events in hindsight (owner, 26 Nov 2026: "can these random events come up as a full-screen pop up. When idle or
    offline, these can be tasks people can come choose their action in hindsight"). In the real page:
-   (1) a world event opens full-screen over the whole window, its first choice focused without scrolling, and the
-       running task keeps going behind it; (2) Decide later (and Escape) leaves it waiting in the inbox: Activity lists it
+   (1) a world event never opens by itself (owner, 7 Dec 2026: one notification hierarchy): it rises as a toast and
+       waits; the toast's button opens it full-screen over the whole window, its first choice focused without scrolling,
+       and the running task keeps going behind it; (2) Decide later (and Escape) leaves it waiting in the inbox: Activity lists it
        and Home counts it; (3) after a save and reload it opens again from Activity and the choice resolves in place;
        unaffordable choices are disabled with the reason; (4) an event that comes due while the player is idle waits
        quietly (no pop-up, a bell line); (5) time away rolls waiting events, at most three, counted on Welcome Back.
@@ -27,6 +28,9 @@ const KEY = 'dashboard-quest-save-v2';
 
     /* (1) full-screen, focused, nothing scrolled, work carries on */
     assert.ok(await p.evaluate(() => DQ.worldFire('bard')), 'the event fires');
+    await p.waitForTimeout(300);
+    assert.equal(await p.locator('.modal').count(), 0, 'it does not open by itself');
+    await p.locator('#notes .note .n-act', { hasText: 'See what is happening' }).click();
     await p.locator('.modal.event-fullscreen.world-moment').waitFor();
     const box = await p.evaluate(() => { const m = document.querySelector('.modal.event-fullscreen'), r = m.getBoundingClientRect(), c = m.querySelector('.m-card').getBoundingClientRect(); return { w: r.width, h: r.height, cw: c.width, ch: c.height, iw: innerWidth, ih: innerHeight }; });
     assert.ok(box.w >= box.iw - 1 && box.h >= box.ih - 1, 'the scene covers the whole window ' + JSON.stringify(box));
@@ -52,7 +56,7 @@ const KEY = 'dashboard-quest-save-v2';
     await p.evaluate(() => DQ.ui.render(true)); await p.waitForTimeout(200);
     assert.match(await p.locator('#view').innerText(), /1 decision waiting/i, 'Home counts it');
     /* a second event, closed with the button this time */
-    await p.evaluate(() => { for (const id of DQ.foods()) { delete DQ.S.inv[id]; if (DQ.S.bank) delete DQ.S.bank[id]; } DQ.worldFire('traveller'); }); await p.locator('.world-moment').waitFor({ timeout: 5000 }).catch(async e => { throw new Error('no scene; modals: ' + await p.evaluate(() => [...document.querySelectorAll('.modal')].map(m => m.className + ':' + (m.querySelector('h2') || {}).textContent).join('|') + ' inbox ' + JSON.stringify(DQ.S.inbox.map(x => x.ev)))); });
+    await p.evaluate(() => { for (const id of DQ.foods()) { delete DQ.S.inv[id]; if (DQ.S.bank) delete DQ.S.bank[id]; } DQ.worldFire('traveller'); const L = DQ.worldWaiting(); DQ.worldShow(L[L.length - 1].id); }); await p.locator('.world-moment').waitFor({ timeout: 5000 }).catch(async e => { throw new Error('no scene; modals: ' + await p.evaluate(() => [...document.querySelectorAll('.modal')].map(m => m.className + ':' + (m.querySelector('h2') || {}).textContent).join('|') + ' inbox ' + JSON.stringify(DQ.S.inbox.map(x => x.ev)))); });
     assert.equal(await p.locator('.world-moment .ev-opt[data-b="feed"]').isDisabled(), true, 'an unaffordable choice is disabled');
     assert.match(await p.locator('.world-moment .ev-opt[data-b="feed"]').innerText(), /Need 3 cooked food/, 'with the reason');
     await p.locator('.world-moment .m-act button', { hasText: 'Decide later' }).click(); await p.waitForTimeout(200);

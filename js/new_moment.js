@@ -24,7 +24,11 @@ const hash = str => { let h = 2166136261; for (const c of String(str)) { h ^= c.
 /* what the moment says above the name, and the name itself, from a notification */
 const kindOf = o => /^unlock:/.test(o.key || '') ? 'skill' : o.key === 'feature:guide-first' ? 'guide' : 'feature';
 const RIBBON = { skill: 'New skill', feature: 'New feature', guide: 'Field guide' };
-const nameOf = o => String(o.name || o.title || '').replace(/\s+unlocked!?$/i, '').replace(/!$/, '').trim();
+/* the big name: the thing itself, never the ribbon's words again ("Legendary find!" names the find from its text) */
+const lineOf = o => { const n = nameOf(o), t = String(o.text || ''); return n && t.startsWith(n + '.') ? t.slice(n.length + 1).trim() : t; };
+const nameOf = o => { const t = String(o.name || o.title || '');
+  if (!o.name && /^(legendary|rare) find/i.test(t)) return String(o.text || t).split('.')[0].trim();
+  return t.replace(/^(unique find|caught|quest complete):\s*/i, '').replace(/\s+unlocked!?$/i, '').replace(/!$/, '').trim(); };
 DQ.UNLOCK = { T, dice, hash, kindOf, RIBBON, nameOf };
 if (typeof document === 'undefined' || !document.createElement) return;
 
@@ -33,7 +37,8 @@ const A = DQ.pixelArt, S = () => DQ.S;
 const calm = () => document.documentElement.classList.contains('calm') || !!(S() && S().settings && S().settings.reduceFx) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.unlock') !== '1'; } catch (e) { return !!navigator.webdriver; } };
 const EMB = 5; /* the emblem: 32 x 32 at 5x, 160 px, one art pixel per design px */
-const emblem = o => { const id = kindOf(o) === 'skill' ? (o.key || '').slice(7) : null;
+const emblem = o => { if (o.art && o.art.id && DQ.artImage) { const h = DQ.artImage(o.art.kind, o.art.id, 128, 'um-emb um-art', ''); if (h) return h; }
+  const id = kindOf(o) === 'skill' ? (o.key || '').slice(7) : null;
   const u = id && A && A.emblemUrlAt && A.emblemUrlAt(id, EMB);
   if (u) return `<img class="um-emb" src="${u}" width="${32 * EMB}" height="${32 * EMB}" alt="" draggable="false">`;
   const ic = o.icon && A && A.iconUrlAt && A.iconUrlAt(o.icon, 10);
@@ -59,9 +64,9 @@ DQ.unlockMoment = (o, action, done) => {
   const d = k => `style="--d:${T[k]}s"`;
   el.innerHTML = `<canvas class="um-cv" aria-hidden="true"></canvas><span class="um-flash" aria-hidden="true"></span>
     <div class="lr-unlock um-in"><div class="um-stage" ${d('drop')}>${emblem(o)}</div>
-    <p class="um-ribbon" ${d('ribbon')}><span>${DQ.esc(RIBBON[kind])}</span></p>
+    <p class="um-ribbon" ${d('ribbon')}><span>${DQ.esc(o.ribbon || RIBBON[kind])}</span></p>
     <h2 class="um-name" id="um-name" ${d('name')}>${DQ.esc(name)}</h2>
-    ${o.text ? `<p class="um-line" ${d('line')}>${DQ.esc(o.text)}</p>` : ''}
+    ${lineOf(o) ? `<p class="um-line" ${d('line')}>${DQ.esc(lineOf(o))}</p>` : ''}
     <div class="um-acts" ${d('acts')}>${action ? `<button class="btn primary um-go" type="button">${DQ.esc(kind === 'skill' ? 'Try it now' : action.label || 'Have a look')}</button>` : ''}<button class="btn um-later" type="button">${action ? 'Later' : 'Got it'}</button></div></div>
     <p class="um-hint" aria-hidden="true">Click to skip</p>`;
   const inert = new Map(); for (const c of document.body.children) { inert.set(c, c.inert); c.inert = true; }

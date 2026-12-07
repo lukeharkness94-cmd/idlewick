@@ -117,7 +117,7 @@ function offer(id){
 const start0=Q.startQuest;
 Q.startQuest=id=>{const before=D.QM[id]&&Q.questState(D.QM[id]);const r=start0(id);if(before==='new'&&['active','ready'].includes(Q.questState(D.QM[id]))){const scene=Object.values(defs).find(s=>s.quest===id);if(scene)offer(scene.id);}return r;};
 const claim0=Q.claimQuest;
-Q.claimQuest=(id,...args)=>{const before=D.QM[id]&&Q.questState(D.QM[id]),r=claim0(id,...args);if(before==='ready'&&Q.questState(D.QM[id])==='done'){if(id==='first_steps')offer('willowbrook_promise');else{const boss=D.QM[id]?.obj.find(o=>o.ev==='boss');if(boss)offer('victory_'+boss.key);}}return r;};
+Q.claimQuest=(id,...args)=>{const before=D.QM[id]&&Q.questState(D.QM[id]),r=claim0(id,...args);if(before==='ready'&&Q.questState(D.QM[id])==='done'){if(id==='first_steps'){Q.foldScene&&Q.foldScene();offer('willowbrook_promise');}else{const boss=D.QM[id]?.obj.find(o=>o.ev==='boss');if(boss){Q.foldScene&&Q.foldScene();offer('victory_'+boss.key);}}}return r;};
 const travel0=Q.travel;
 Q.travel=id=>{const first=!S().towns[id]?.visited,r=travel0(id);/* Arrival flavour stays in the journal, without a cutscene. */return r;};
 Q.on('project',id=>{if(S().projects[id]){const s=Object.values(defs).find(s=>s.project===id);UI.restoredSite=id;setTimeout(()=>{if(UI.view==='projects')UI.render(false);},150);}});

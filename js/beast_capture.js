@@ -127,7 +127,7 @@ Q.KIND_EXT.capture = {
       const p = D.PET[pid(m.id)], text = `You caught a ${m.name.toLowerCase()} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It is in your pens.`;
       event('capture', pid(m.id), text);
       if (!Q.sim.on) { Q.log(text, 'quest'); Q.sfx && Q.sfx('gem');
-        Q.notify({ kind: 'unlock', key: 'capture:' + m.id, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `In your pens. As your companion: ${p ? p.text : 'a small bonus'}.`, sound: false, burst: true, ttl: 9000,
+        Q.notify({ kind: 'unlock', key: 'capture:' + m.id, art: { kind: 'creature', id: m.id }, icon: 'paw', col: p ? p.col : '#d08a5a', title: `Caught: ${m.name}`, text: `In your pens. As your companion: ${p ? p.text : 'a small bonus'}.`, sound: false, burst: true, ttl: 9000,
           action: S().pets.active === pid(m.id) ? { label: 'See the ranch', fn: () => { UI.beastMode = 'beasts'; Q.go('beastmastery'); } } : { label: 'Make companion', fn: () => Q.setPet(pid(m.id)) } });
         Q.emit('pets'); Q.emit('capturekept', m); }
     } else if (!Q.forecasting) {

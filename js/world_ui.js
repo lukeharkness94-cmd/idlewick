@@ -50,7 +50,24 @@ Q.on('world', () => UI.worldCard());
 const damageHtml = () => { if (UI.view !== 'projects' || !Q.S) return ''; const dmg = Object.keys(S().damaged || {}).filter(id => D.PROJECTS[id] && D.PROJECTS[id].town === S().town); if (!dmg.length) return '';
   return `<div class="wc damaged-row" style="--c:#e5b04a"><span class="wc-ic">${ico('house')}</span><div class="wc-b"><b>Damaged</b><p>No bonus until repaired.</p><div class="wc-ch">${dmg.map(id => `<button class="btn ${S().coins >= Q.repairCost(id) ? 'primary' : ''}" data-do="repair" data-a="${id}">${esc(D.PROJECTS[id].name.replace(/^\w+ the /, '').replace(/^./, c => c.toUpperCase()))}<small>${fmt(Q.repairCost(id))} coins</small></button>`).join('')}</div></div></div>`; };
 UI.DO.repair = id => { Q.repair(id); UI.render(false); };
-const render0 = UI.render; UI.render = f => { render0(f); try { UI.worldCard(); } catch (e) {} };
+/* a waiting world event shows in its town's scene as a marker over the square (owner, 7 Dec 2026: the place itself is
+   the HUD); a click opens the event's scene. One marker per scene, the newest event. */
+const marks = () => { if (!Q.S) return; const L = (Q.worldWaiting ? Q.worldWaiting() : []);
+  for (const im of document.querySelectorAll('#view img.scene[data-town]')) { const box = im.parentElement; if (!box) continue;
+    box.querySelectorAll(':scope > .world-mark').forEach(m => m.remove());
+    const e = [...L].reverse().find(x => x.town === im.dataset.town); if (!e) continue;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    const b = document.createElement('button'); b.className = 'world-mark'; b.dataset.do = 'worldopen'; b.dataset.a = e.id; b.style.setProperty('--c', e.col || '#e8b44e');
+    b.setAttribute('aria-label', `Something is happening: ${e.title}`); b.dataset.tip = 'text:' + e.title;
+    b.innerHTML = ico(e.ic || 'star'); box.appendChild(b);
+    /* the first of a few spots round the square that covers no site sign or other hotspot */
+    const others = [...box.querySelectorAll('.site-spot,.hearth-spot,.lw-poke')].map(x => x.getBoundingClientRect());
+    for (const [fx, fy] of [[.5, .56], [.36, .5], [.64, .5], [.5, .3], [.25, .72], [.75, .72]]) {
+      b.style.left = (im.offsetLeft + im.offsetWidth * fx) + 'px'; b.style.top = (im.offsetTop + im.offsetHeight * fy) + 'px';
+      const r = b.getBoundingClientRect(); if (!others.some(o => o.left < r.right + 6 && o.right > r.left - 6 && o.top < r.bottom + 6 && o.bottom > r.top - 6)) break; } } };
+Q.worldMarks = marks;
+const render0 = UI.render; UI.render = f => { render0(f); try { UI.worldCard(); marks(); } catch (e) {} };
+Q.on('inbox', () => { try { marks(); } catch (e) {} });
 /* ---------- welcome back: new museum entries from the time away, as one line ---------- */
 const wb0 = UI.welcomeBody;
 if (wb0) UI.welcomeBody = (sum, gap) => { const fresh = Q.museumScan ? Q.museumScan({ quiet: true }) : [], h = wb0(sum, gap); if (!fresh.length) return h;

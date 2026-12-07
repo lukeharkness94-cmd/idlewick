@@ -506,13 +506,26 @@ dated line to the history file.
 - **Tooltips are passive**: never clickable; source/use icons inside them have no handlers or tab stops; Escape
   dismisses and touch-hold works. Requirements are plain named counts (`held / required`) with a real button for the
   source route (needs.js, item_navigation.js).
-- **Pop-ups** open at their top (`DQ.modal` focuses with `preventScroll`). Notes rise from the bottom: one on screen, at
-  most three per burst, each gone after `DQ.NOTE_TTL`, none over the Combat page in a fight (`tests/live-notes.cjs`). **No activity
-  digest** (owner, 4 Dec 2026): nothing is batched into a summary. A level, a discovery, an achievement or a folk note
-  rises as an ordinary note under those limits; items you gain fly to the backpack and are not listed; the bell is the
-  history of notes, with no category switches in Settings; its newest 50 are kept in the save (owner, 5 Dec 2026;
-  `S.bell`, `DQ.bellRecord`: title, text, kind, key, icon, colour and time as plain words, restored on load, a restored
-  note's button worked out again from its key), never written by a simulation or forecast (`tests/kills-bell.cjs`).
+- **Pop-ups** open at their top (`DQ.modal` focuses with `preventScroll`). **One notification hierarchy** (owner, 7 Dec
+  2026: "Big moments get full pop-ups; everyday things get small side toasts; never a notification bar"; js/fx.js
+  `DQ.NOTE_TIERS`, `tests/note-tiers.cjs`): every note has exactly one tier, the first row of the table its key matches.
+  **Big** is a closed list, one full-screen moment at a time (js/new_moment.js, showing the thing's own drawing): a skill
+  opens; a system opens (a feature, task planning, a Stage 2 system arriving with its level); the first time you meet a
+  system (the field guide's first entry); a road opens (a boss beaten, a grand opening); a main or town-closing quest
+  finished (a main quest's story scene is its moment); every quest done; a legend, a named weapon or a rare curio found
+  for the first time; a companion gained (caught or hatched). **Toast**: everyday news rises at the side (levels,
+  milestones included, quests ready, new and done, mini-bosses, defeats, a stopped task, achievements, field-guide ranks,
+  finds, eggs, world events, spot events): one on screen, at most three per burst, each gone after `DQ.NOTE_TTL`, none
+  over the Combat page in a fight (`tests/live-notes.cjs`). **Log**: the bell only (worker jobs, furniture, rumours, bait
+  and read hints, museum entries, loot). One act is one treatment (`DQ.foldNotes`): a quest hand-in that teaches a
+  skill, levels it and finishes the quest shows its biggest note (or its story scene) and the rest go quietly to the
+  bell. Time away raises nothing on screen: every note goes to the bell, Welcome Back lists them (`sum.awayNotes`), and
+  at most one big moment follows it, the largest by the table's order (`DQ.awayNotes`). **No activity digest** (owner, 4
+  Dec 2026): nothing is batched into a summary; items you gain fly to the backpack and are not listed; the bell is the
+  whole history of notes, urgent ones too, with no category switches in Settings; its newest 50 are kept in the save
+  (owner, 5 Dec 2026; `S.bell`, `DQ.bellRecord`: title, text, kind, key, icon, colour and time as plain words, restored
+  on load, a restored note's button worked out again from its key), never written by a simulation or forecast
+  (`tests/kills-bell.cjs`). A new note picks its row in the table.
 - **Combat page** (`js/combat_simple.js`, `js/combat_window.js` `shape()`): **Your fighter** is a journal with three
   tabs (owner, 7 Dec 2026, option 3; `js/combat_journal.js`, `tests/combat-journal.cjs`): Gear (Equipped, the paper doll
   from Hero, `UI.equipmentDoll`, slot clicks open that slot's owned alternatives; Fighting style with the weapon and the
@@ -932,9 +945,11 @@ dated line to the history file.
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
   towers (`D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
-- **World events** (`js/world_events.js`): none in the first 15 minutes of real play (`S.playtime`), live or for time away, 30–60 minutes apart; away encounters (plan.js) wait for the same 15 minutes. While someone is playing an
-  event opens full-screen with work running behind it; Decide later or Escape keeps it. Events due while idle (5 min) or
-  hidden, and events rolled for time away, wait in `S.inbox` (Home lists them as cards, five then "N more on Activity";
+- **World events** (`js/world_events.js`): none in the first 15 minutes of real play (`S.playtime`), live or for time away, 30–60 minutes apart; away encounters (plan.js) wait for the same 15 minutes. An event never opens by
+  itself (owner, 7 Dec 2026: one notification hierarchy): a toast says what happened and where, it waits in `S.inbox`,
+  and its town's scene shows a brass marker over the square (`js/world_ui.js` marks, placed clear of the site signs);
+  the toast, the marker or its Activity card opens its full-screen scene, with work running behind it; Decide later or
+  Escape keeps it. Events rolled for time away go to the bell and wait in `S.inbox` too (Home lists them as cards, five then "N more on Activity";
   Activity and Welcome Back count them; owner, 29 Nov), never expire, a chosen one leads on ("Next decision · N left",
   "Back to <page>"),
   at most three (`DQ.WORLD_CAP`); choices resolve atomically, unaffordable ones show why, fights need the event's town,

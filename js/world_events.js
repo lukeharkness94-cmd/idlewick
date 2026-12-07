@@ -110,7 +110,10 @@ const queue = (def, how) => { if (waiting().length >= CAP) return null; const da
   if (data.mon && D.MON[data.mon]) data.foe = JSON.parse(JSON.stringify(D.MON[data.mon]));
   const e = { id: `world-${def.id}-${Date.now().toString(36)}${rnd(100, 999)}`, type: 'world', ev: def.id, at: Date.now(), town, how, title: def.title, ic: def.ic, col: def.col, text: data.text, data };
   refresh(e); inbox().push(e); S().seen = S().seen || {}; S().seen['world:' + def.id] = (S().seen['world:' + def.id] || 0) + 1; W.fired++;
-  if (how !== 'live' && DQ.notify) DQ.notify({ kind: 'event', key: 'world:' + e.id, title: def.title, text: how === 'away' ? 'Happened while you were away. Waiting in Activity.' : 'Happened while you were busy elsewhere. Waiting in Activity.', ic: def.ic, col: def.col, page: 'activity' });
+  /* a toast, never a full screen (owner, 7 Dec 2026: one notification hierarchy); it waits in Activity and as a marker
+     in its town's scene, and a click on either opens the event's scene */
+  if (DQ.notify) DQ.notify({ kind: 'event', key: (how === 'away' ? 'worldaway:' : 'world:') + e.id, title: def.title, text: how === 'away' ? 'Happened while you were away.' : `In ${(D.TOWN[town] || {}).name || 'town'}. It will wait for you.`, icon: def.ic, col: def.col, page: 'activity',
+    action: { label: 'See what is happening', fn: () => DQ.worldShow && DQ.worldShow(e.id) } });
   DQ.emit('inbox'); return e; };
 /* is anyone there? hidden tab, or no input for 5 minutes */
 let lastInput = Date.now();
@@ -119,11 +122,12 @@ DQ.worldIdle = () => (typeof document !== 'undefined' && document.hidden) || Dat
 DQ.worldInput = () => { lastInput = Date.now(); };
 /* something else already holds the screen: a pop-up, the opening story, a scene or the title screen */
 const busyScreen = () => { if (typeof document === 'undefined' || !document.querySelector) return false; const t = document.getElementById && document.getElementById('title'); return !!(document.querySelector('.modal, #intro, .story-scene') || (t && !t.hidden)); };
-/* fire one now. live: shown full-screen if someone is there and nothing holds the screen; otherwise it waits. */
+/* fire one now. It waits (owner, 7 Dec 2026): a toast says so, Activity lists it and its town's scene shows a marker;
+   the full-screen scene opens only when the player clicks one of them. live: someone was there to see the toast. */
 DQ.worldFire = (id, o = {}) => { if (!DQ.S || DQ.forecasting || (DQ.sim && DQ.sim.on)) return false; const def = choose(id); if (!def) return false;
-  const show = !o.quiet && !DQ.worldIdle() && !busyScreen() && !!DQ.worldShow;
-  const e = queue(def, o.away ? 'away' : show ? 'live' : 'idle'); if (!e) return false;
-  if (!(DQ.sim && DQ.sim.on) && show) { DQ.sfx && DQ.sfx('perk'); W.open = e.id; DQ.worldShow(e.id); }
+  const live = !o.quiet && !DQ.worldIdle() && !busyScreen();
+  const e = queue(def, o.away ? 'away' : live ? 'live' : 'idle'); if (!e) return false;
+  if (live) DQ.sfx && DQ.sfx('perk');
   DQ.save && !o.away && DQ.save(); DQ.emit('world'); return true; };
 /* time away: called after each report catch-up (and for hidden-tab time); the same 30-60 minute spacing as play */
 DQ.worldAway = ms => { if (!DQ.S || DQ.forecasting || !(ms > 0) || (S().playtime || 0) < FIRST) return 0; /* none in the first 15 minutes of real play, away or not */ W.away += Math.min(ms, DQ.OFFLINE_CAP || 24 * 3600e3); if (!W.awayNext) W.awayNext = span(); let made = 0;

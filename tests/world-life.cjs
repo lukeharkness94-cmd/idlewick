@@ -7,7 +7,8 @@ await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await
 await p.evaluate(()=>{const S=DQ.S,D=DQ.data;S.tut.prepareCombat=false;for(const k of Object.keys(S.xp))S.xp[k]=D.XPF[50];for(const s of D.SKILLS)S.unlocked[s.id]=true;S.coins=20000;S.hp=DQ.maxHp();S.inv.shrimp=60;S.inv.log_normal=60;S.settings.notify=false;for(const [id,pr] of Object.entries(D.PROJECTS))if(pr.town==='willowbrook')S.projects[id]=true;DQ.fxDirty();DQ.closeModal&&DQ.closeModal();});
 const close=()=>p.evaluate(()=>{for(let i=0;i<4;i++)if(DQ.closeModal&&document.querySelector('.modal'))DQ.closeModal();});
 /* the event (owner, 26 Nov 2026): a full-screen scene; Decide later leaves it waiting in the inbox; a choice shows the outcome in place and writes the journal */
-await close();await p.evaluate(()=>DQ.worldFire('bard'));await p.waitForSelector('.modal.event-fullscreen.world-moment',{timeout:15000}).catch(()=>{});
+/* 7 Dec 2026: an event waits (a toast, a marker in its town's scene); opening it shows the scene */
+await close();await p.evaluate(()=>{DQ.worldFire('bard');const L=DQ.worldWaiting();DQ.worldShow(L[L.length-1].id);});await p.waitForSelector('.modal.event-fullscreen.world-moment',{timeout:15000}).catch(()=>{});
 assert.equal(await p.locator('.modal.event-fullscreen.world-moment').count(),1,'full-screen event scene shown');assert.equal(await p.locator('#worldcard .wc').count(),0,'no small card any more');
 await p.locator('.world-moment .m-act button',{hasText:'Decide later'}).click();await p.waitForTimeout(150);assert.equal(await p.locator('.modal').count(),0,'Decide later closes it');
 assert.equal(await p.evaluate(()=>DQ.S.inbox.filter(e=>e.type==='world').length),1,'and it waits in the inbox');
@@ -20,7 +21,7 @@ await p.evaluate(()=>{DQ.worldState.result=null;DQ.worldFire('raid');DQ.worldCho
 const dmg=await p.locator('.damaged-row [data-do="repair"]').count();assert.ok(dmg>=2&&dmg<=3,'damaged buildings listed');
 for(let i=0;i<dmg;i++){await p.locator('.damaged-row [data-do="repair"]').first().click();await p.waitForTimeout(150);}assert.equal(await p.locator('.damaged-row').count(),0,'all repaired');assert.equal(await p.evaluate(()=>Object.keys(DQ.S.damaged).length),0);
 /* an event fight: chosen in the scene it starts the fight, a pill shows it under way, the win resolves it */
-await p.evaluate(()=>{DQ.worldState.result=null;DQ.worldFire('bandits');DQ.paused=true;});await p.locator('.world-moment [data-do="decide"][data-b="fight"]').click();await p.waitForTimeout(300);await p.evaluate(()=>DQ.emit('ui'));
+await p.evaluate(()=>{DQ.worldState.result=null;DQ.worldFire('bandits');{const L=DQ.worldWaiting();DQ.worldShow(L[L.length-1].id);}DQ.paused=true;});await p.locator('.world-moment [data-do="decide"][data-b="fight"]').click();await p.waitForTimeout(300);await p.evaluate(()=>DQ.emit('ui'));
 assert.equal(await p.locator('.modal').count(),0,'the scene closes for the fight');await p.waitForFunction(()=>document.querySelectorAll('#worldcard .wc-pill').length===1,null,{timeout:8000}).catch(()=>{});assert.equal(await p.locator('#worldcard .wc-pill').count(),1,'a pill shows it under way');
 assert.equal(await p.evaluate(()=>DQ.ui.view),'combat');assert.equal(await p.evaluate(()=>DQ.act&&DQ.act.id),'ev_bandits');
 await p.evaluate(()=>{for(let i=0;i<600&&DQ.worldState.active;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);DQ.paused=false;});await p.waitForTimeout(300);

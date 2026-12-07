@@ -226,6 +226,16 @@
 
 }
 
+/* ---- the big moment: the thing's own drawing at 2x; Later is a cream choice button, readable on the dark screen ---- */
+:root .unlock-moment .um-art{width:128px!important;height:128px!important}
+:root .unlock-moment .um-later{background:#f7efd9!important;color:#2a1a0e!important;box-shadow:0 0 0 2px #2a1a0e,0 2px 0 2px #2a1a0e!important}
+/* ---- a waiting world event: a brass medallion over its town's square (js/world_ui.js marks) ---- */
+:root .world-mark{position:absolute!important;z-index:3!important;width:48px!important;height:48px!important;translate:-50% -50%!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#f7efd9!important;box-shadow:0 0 0 2px #2a1a0e,0 0 0 5px var(--c,#e8b44e),0 0 0 7px #2a1a0e,0 0 18px 8px color-mix(in srgb,var(--c,#e8b44e) 55%,transparent)!important;padding:0!important;cursor:var(--cur-hand,pointer)!important}
+:root .world-mark .ic,:root .world-mark img,:root .world-mark svg{width:32px!important;height:32px!important}
+:root:not(.calm) .world-mark{animation:worldmark 2.4s ease-in-out infinite}
+@keyframes worldmark{50%{translate:-50% calc(-50% - 4px)}}
+@media (prefers-reduced-motion:reduce){:root .world-mark{animation:none!important}}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}
+

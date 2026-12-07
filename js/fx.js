@@ -115,21 +115,53 @@ const live = () => $$('.note', notesEl).filter(n => !n.classList.contains('out')
 const nowLive = () => live().length;
 DQ.noteLog = [];
 DQ.unreadNotes = 0;
-/* There is no activity digest (owner, 4 Dec 2026): nothing is batched into a summary. Everyday news (a level, a
-   discovery, an achievement, a folk note) rises from the bottom as an ordinary note under the same limits; items you
-   gain fly to the backpack and are not listed anywhere. The bell is the history of notes, not a digest. */
-const category = o => {
-  const key = o.key || '';
-  if (o.kind === 'loot') return 'loot';
-  if (['level', 'adv', 'perk'].includes(o.kind) || /^(creature:|mastery$)/.test(key)) return 'levels';
-  if (o.kind === 'folk') return 'folk';
-  if (o.kind === 'ach' || /^(slayer:|wing:|guildinvite:)/.test(key)) return 'achievements';
-  if (o.kind === 'discovery' || /^(beast:|research:|tech:|unique:|recipe:|pet:|egg:|feature:discovery-)/.test(key)) return 'discoveries';
-  return null;
-};
-const majorUnlock = o => o.kind === 'unlock' && /^(unlock:|feature:(?!discovery-)|plan$)/.test(o.key || '');
-DQ.notificationTier = o => { const g = category(o); if (g) return g === 'loot' ? 'quiet' : 'small';
-  return !majorUnlock(o) && (['death', 'warn', 'boss'].includes(o.kind) || o.thanks || /^(qr:|qo:|qnew$|project:)/.test(o.key || '')) ? 'now' : 'quiet'; };
+/* There is no activity digest (owner, 4 Dec 2026): nothing is batched into a summary. Items you gain fly to the
+   backpack and are not listed anywhere. The bell is the history of every note, not a digest.
+   One notification hierarchy (owner, 7 Dec 2026: "Big moments get full pop-ups; everyday things get small side toasts;
+   never a notification bar"). Every note has exactly one tier, the first row of DQ.NOTE_TIERS that matches its key:
+   big    the closed list: a skill or a system opens (a Stage 2 system arrives with its level), a road or town opens, a
+          boss is beaten, a main or town-closing quest is finished, a legend or rare find, a companion gained, the first
+          time you meet a system (the field guide's first entry); one full-screen moment at a time (js/new_moment.js)
+   toast  everyday news: a small note at the side under the live-note limits (one on screen, three a burst)
+   log    the bell only
+   A note with no matching key goes by its kind (NOTE_KIND). tests/note-tiers.cjs checks every DQ.notify call site. */
+const BIG = 'big', TOAST = 'toast', LOG = 'log';
+const T_ = (tier, re, ribbon) => ({ tier, re, ribbon: ribbon || null });
+DQ.NOTE_TIERS = [
+  /* big: the closed list */
+  T_(BIG, /^unlock:/, 'New skill'),
+  T_(BIG, /^feature:guide-first$/, 'Field guide'),
+  T_(TOAST, /^feature:discovery-/),
+  T_(BIG, /^(feature:|plan$)/, 'New feature'),
+  T_(BIG, /^(boss:|grand:)/, 'The road is open'),
+  T_(BIG, /^(depthlegend:|dplong:)/, 'Legendary find'),
+  T_(BIG, /^(unique:|depthrare1:)/, 'Rare find'),
+  T_(BIG, /^(capture:|pet:)/, 'New companion'),
+  T_(BIG, /^questmaster$/, 'Every quest done'),
+  T_(BIG, /^qd:cosy:/, 'Quest complete'),
+  T_(BIG, /^lvlsys:/, 'Something new'),
+  /* toast: everyday news */
+  T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
+  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$)/),
+  T_(TOAST, /^(mini:|death$|stopped$|qskip$|unpaid$|firstarmour$|overflow$)/),
+  T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
+  T_(TOAST, /^(discovery:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
+  T_(TOAST, /^(world:|depthevent$)/),
+  /* log: the bell keeps them */
+  T_(LOG, /^(worldaway:|worker-done:|w:|furn:|museum$|rumour:|lure:|read:|dpbait:|dpline:|offline$|qnext$|taskdone$|chest$|drop:|rare:)/),
+];
+const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
+/* a level that opens a skill's own Stage 2 system is that system's big moment (one treatment, not a level note too) */
+const sysOpened = o => { if (o.kind !== 'level' || !o.skill || !Number.isFinite(o.to)) return null; const R = DQ.data.DEPTH_REWARDS && DQ.data.DEPTH_REWARDS[o.skill];
+  return (R || []).find(x => x.sys && x.lvl > (o.from || 0) && x.lvl <= o.to) || null; };
+const keyOf = o => { const k = o.key || ''; if (sysOpened(o)) return 'lvlsys:' + o.skill; if (k.startsWith('qd:') && DQ.data.QM && (DQ.data.QM[k.slice(3)] || {}).cosy) return 'qd:cosy:' + k.slice(3);
+  if (k.startsWith('depthrare:') && o.first) return 'depthrare1:' + k.slice(10); return k; };
+DQ.noteRow = o => { const k = keyOf(o); return k ? DQ.NOTE_TIERS.find(r => r.re.test(k)) || null : null; };
+DQ.noteTier = o => { const r = DQ.noteRow(o); return r ? r.tier : NOTE_KIND[o.kind] || LOG; };
+/* older name, kept for callers: the same answer */
+DQ.notificationTier = DQ.noteTier;
+/* acting now: a toast that also lights its own page's notice when you are already there */
+const urgent = o => ['death', 'warn', 'boss', 'quest'].includes(o.kind) || o.thanks || /^(qr:|qo:|qnew$|project:)/.test(o.key || '');
 DQ.notificationPage = o => {
   if (o.page) return o.page;
   const k = o.key || '', D = DQ.data;
@@ -173,14 +205,14 @@ DQ.markNoticesRead = page => {
    time), so the history survives a reload; a restored note's button is worked out again from its key. Simulations
    never reach here and forecasts never write it. */
 const logNote = o => {
-  const silent = DQ.notificationTier(o) === 'quiet', t = Date.now();
+  const silent = DQ.noteTier(o) === LOG, t = Date.now();
   let rec = null;
   if (!DQ.forecasting && DQ.S) { rec = DQ.bellRecord(o, t, silent); if (rec) { const B = Array.isArray(DQ.S.bell) ? DQ.S.bell : (DQ.S.bell = []); B.unshift(rec); if (B.length > DQ.BELL_CAP) B.length = DQ.BELL_CAP; } }
   DQ.noteLog.unshift({ t, o, silent, rec });
   if (DQ.noteLog.length > 150) DQ.noteLog.pop();
   if (silent) DQ.unreadNotes++;
 };
-const markSilent = o => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (e.rec) e.rec.silent = true; if (DQ.notificationTier(o) === 'small') DQ.unreadNotes++; } };
+const markSilent = (o, seen) => { const e = DQ.noteLog.find(x => x.o === o); if (e && !e.silent) { e.silent = true; if (e.rec) e.rec.silent = true; if (!seen) DQ.unreadNotes++; } };
 /* after a load or an import: the bell shows the hero's saved history */
 DQ.restoreBell = () => {
   DQ.noteLog.length = 0; DQ.unreadNotes = 0;
@@ -240,18 +272,36 @@ const showUnlock = o => {
   if (unlockTimer) clearTimeout(unlockTimer); unlockTimer = 0; pumpUnlocks();
 };
 DQ.pendingUnlocks = () => pendingUnlocks.map(o => o.key);
+/* one event, one treatment: notes raised together by one act (a quest hand-in that teaches a skill, levels it and
+   finishes the quest) are folded. The biggest leads (a big moment, else the story scene the act opens, else the quest's
+   own note, else the first toast) and the rest go quietly to the bell. */
+let fold = null;
+DQ.foldNotes = (fn, opts = {}) => { if (fold || DQ.sim.on) return fn(); const f = fold = { notes: [], scene: false, ...opts }; let r;
+  try { r = fn(); } finally { fold = null; settleFold(f); } return r; };
+DQ.foldScene = () => { if (fold) fold.scene = true; };
+/* a quest hand-in is one act: the outermost claimQuest (every wrapper has loaded by the page's load event) folds its notes */
+if (typeof addEventListener === 'function') addEventListener('load', () => { const c = DQ.claimQuest; if (c && !c.folded) { DQ.claimQuest = (...a) => DQ.foldNotes(() => c(...a)); DQ.claimQuest.folded = true; } });
+const settleFold = f => { const L = f.notes; if (!L.length) return;
+  const lead = L.find(o => DQ.noteTier(o) === BIG) || (f.scene ? null : L.find(o => o.key && o.key.startsWith('qd:')) || L.find(o => DQ.noteTier(o) === TOAST));
+  for (const o of L) { if (o === lead) notify(o); else { logNote(o); markSilent(o); if (o.sound && ['quest', 'boss'].includes(o.kind) && !lead && !DQ.forecasting) DQ.sfx(o.sound); } } };
 DQ.notify = o => {
   if (DQ.sim.on) { DQ.sim.notes.push(o); return; }
-  const s = DQ.S.settings, group = category(o);
+  if (fold) { fold.notes.push(o); return; }
+  notify(o);
+};
+const notify = o => {
+  const s = DQ.S.settings, tier = DQ.noteTier(o);
   logNote(o);
-  if (group === 'loot' || !group && !majorUnlock(o) && o.kind === 'unlock') return;
-  if (majorUnlock(o)) {
-    const id = o.key.startsWith('unlock:') ? o.key.slice(7) : o.key.startsWith('feature:') ? o.key.slice(8) : null;
+  if (tier === LOG) return;
+  if (tier === BIG) {
+    const k = o.key || '', id = k.startsWith('unlock:') ? k.slice(7) : k.startsWith('feature:') ? k.slice(8) : null;
     if (id) {
       DQ.S.seen['tutorial:' + id] = true;
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }
-    if (s.notify && DQ.unlockRevealsOn()) showUnlock(o);
+    const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
+    const sys = sysOpened(o); if (sys && !o.sysName) { o.sysName = sys.name; o.name = sys.name; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; }
+    if (s.notify && DQ.unlockRevealsOn()) showUnlock(o); else markSilent(o);
     return;
   }
   if (o.popup) return;
@@ -259,20 +309,28 @@ DQ.notify = o => {
      on-screen limit); routine notes stay quiet */
   const chime = () => { if (o.sound && ['quest', 'boss'].includes(o.kind) && !DQ.forecasting) DQ.sfx(o.sound); };
   if (DQ.ui && DQ.ui.view === DQ.notificationPage(o) && !['unlock','level','adv'].includes(o.kind)) {
-    markSilent(o); chime();
-    if (DQ.notificationTier(o) === 'now') {
+    markSilent(o, urgent(o)); chime(); /* an urgent note shows in the page's own notice: seen, not unread */
+    if (urgent(o)) {
       DQ.ui.pageNotice = { page: DQ.notificationPage(o), title: String(o.title || ''), text: String(o.text || '') };
       if (DQ.ui.renderPageNotice) DQ.ui.renderPageNotice();
     }
     return;
   }
-  if (!s.notify && !o.force && o.kind!=='unlock') { markSilent(o); return; }
-  const tier = DQ.notificationTier(o);
-  if (tier === 'quiet') { markSilent(o); return; }
+  if (!s.notify && !o.force) { markSilent(o); return; }
   if (o.key) { $$('.note', notesEl).filter(n => n.dataset.key === o.key).forEach(n => n.remove()); const i = queue.findIndex(q => q.key === o.key); if (i >= 0) queue.splice(i, 1); }
   if (inFight()) { markSilent(o); chime(); return; }
   if (document.hidden || DQ.holdNotes || nowLive() >= MAX_NOW) { if (queue.length < MAX_WAIT) queue.push(o); else { markSilent(o); chime(); } return; }
   showNote(o);
+};
+/* Time away (owner, 7 Dec 2026: "no backlog of pop-ups"): everything it raised goes to the bell and Welcome Back lists
+   it; afterwards at most one big moment plays, the largest by the table's order. A short gap with no Welcome Back lets
+   its toasts rise as usual under the live-note limits. */
+DQ.awayNotes = (notes, report) => {
+  const rank = o => { const r = DQ.noteRow(o); return r ? DQ.NOTE_TIERS.indexOf(r) : 1e3; };
+  const lead = notes.filter(o => DQ.noteTier(o) === BIG).sort((a, b) => rank(a) - rank(b))[0] || null;
+  for (const o of notes) { if (o === lead) continue; if (report || DQ.noteTier(o) !== TOAST) { logNote(o); markSilent(o); } else notify(o); }
+  if (lead) notify(lead);
+  return lead;
 };
 /* Cards wait behind the welcome-back summary, then follow it one at a time. */
 function pump() { if (document.hidden || DQ.holdNotes) return; while (queue.length && nowLive() < MAX_NOW) { const o = queue.shift(); if (inFight()) markSilent(o); else showNote(o); } }
@@ -281,7 +339,7 @@ const trunc = (t, n) => { t = String(t || '').replace(/<[^>]+>/g, ''); return t.
 /* The bell keeps routine information; actionable alerts appear in context. */
 const ago = t => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
 DQ.openBell = () => {
-  DQ.unreadNotes = 0; const L = DQ.noteLog.filter(e => DQ.notificationTier(e.o) !== 'now');
+  DQ.unreadNotes = 0; const L = DQ.noteLog; /* the full history: urgent notes too (owner, 7 Dec 2026) */
   const body = L.length ? `<div class="bell-list">${L.map((e, i) => { const o = e.o, a = inferActions(o)[0]; return `<div class="bell-row ${e.silent ? 'quiet' : ''}" style="--c:${o.col || '#d8a64a'}"><span class="n-ic">${DQ.data.ITEMS[o.icon] ? DQ.itemIco(DQ.data.ITEMS[o.icon]) : DQ.data.SK[o.icon] && DQ.artImage ? DQ.artImage('skill', o.icon, 32, '', '') : ico(o.icon || 'star')}</span><div class="bell-t"><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.kind === 'loot' ? o.text : trunc(o.text, 190))}</span>` : ''}<small>${ago(e.t)}</small></div>${a ? `<button class="btn sm" data-i="${i}">${esc(a.label)}</button>` : ''}</div>`; }).join('')}</div>` : (DQ.ui && DQ.ui.emptyState ? DQ.ui.emptyState('inkpot', 'Quiet so far. Suspiciously quiet.', 'Routine progress and finds will be listed here.', 'sm') : '<p class="dim" style="margin:0">Nothing yet. Routine progress and finds will be listed here.</p>');
   DQ.modal({ title: 'Recent activity', wide: true, body, actions: [{ label: 'Close', primary: true }] });
   $$('.bell-row .btn').forEach(b => b.onclick = () => { const e = L[+b.dataset.i], a = e && inferActions(e.o)[0]; DQ.closeModal(); a && a.fn && a.fn(); });
@@ -311,6 +369,7 @@ function inferActions(o) {
   if (k === 'house' || k.startsWith('furn:')) return [{ label: 'Open house', fn: go('house') }];
   if (k.startsWith('w:') || k === 'unpaid') return [{ label: 'Open workers', fn: go('hirelings') }];
   if (k.startsWith('boss:')) return [{ label: 'Open map', fn: go('map') }];
+  if (o.art && o.art.kind === 'item' && D.ITEMS[o.art.id]) return [{ label: 'See it', fn: () => DQ.ui.showItem(o.art.id) }];
   return [{ label: 'Open Home', fn: go('overview') }];
 }
 function showNote(o) {

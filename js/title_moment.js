@@ -56,7 +56,14 @@ const show = m => {
 };
 /* ask for a title: 'drop' (nothing now), 'queue' (it waits for a pop-up or a fight), 'busy' (it waits for the title on
    screen), 'show' or 'still' */
+/* one notification hierarchy (owner, 7 Dec 2026): no title card stands on its own. A new day and the season turn
+   are silent (the season stays in the scene art); a first arrival folds into the road-opens moment, a chapter into the
+   quest's own moment, a milestone level and a first find into their toast. A milestone keeps its chord and a find its
+   chime; nothing else is shown. */
+const FOLDED = { day: 'silent', season: 'silent', region: 'fold', chapter: 'fold', level: 'sound', find: 'sound' };
 const request = m => {
+  const f = FOLDED[m.type];
+  if (f) { stats.folded = (stats.folded || 0) + 1; if (f === 'sound' && m.sound && gate() !== 'drop') { try { m.sound(); } catch (e) {} } return 'drop'; }
   const g = gate();
   if (g === 'drop') { stats.dropped++; return 'drop'; }
   if (g === 'queue' || showing) { queue = R.queueAdd(queue, m, performance.now()); stats.queued++; return g === 'queue' ? 'queue' : 'busy'; }

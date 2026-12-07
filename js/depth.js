@@ -687,7 +687,7 @@ const rareRoll = (sk, key, n, advance = true) => {
 const foundRare = (id, key, sk) => { const z = Z(), first = !z.found[id]; give(id, 1);
   if (first) z.found[id] = { t: Date.now(), town: S().town };
   say(`${first ? 'A rare find' : 'Another rare find'} at ${keyName(key).toLowerCase()}: ${nm(id)}!`, 'quest');
-  note({ key: 'depthrare:' + id, kind: 'discovery', icon: 'gem', col: '#f3d58a', title: first ? 'Rare find!' : 'Rare find again', text: `${nm(id)}. The museum would love it.`, ttl: 9000, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } }); };
+  note({ key: 'depthrare:' + id, kind: 'discovery', first, art: { kind: 'item', id }, icon: 'gem', col: '#f3d58a', title: first ? 'Rare find!' : 'Rare find again', text: `${nm(id)}. The museum would love it.`, ttl: 9000, action: { label: 'Backpack', fn: () => DQ.go && DQ.go('character') } }); };
 DQ.depthFoundRare = foundRare;
 const fmtN = n => Number(n).toLocaleString('en-GB');
 /* time away keeps what happened to a legend's count, for Welcome Back */
@@ -703,7 +703,7 @@ const legendRoll = (sk, key) => { const L = (CFG[sk] || {}).legend; if (!L || !r
   delete lc[L.id];
   awayLegend(L.id, sk, L.name);
   give(L.id, 1); z.found[L.id] = { t: Date.now(), town: S().town }; DQ.qev('legend_find', sk); say(`A legendary find: ${L.name}!`, 'quest');
-  note({ key: 'depthlegend:' + sk, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
+  note({ key: 'depthlegend:' + sk, art: { kind: 'item', id: L.id }, kind: 'unlock', icon: 'star', col: '#c8a0ff', title: 'Legendary find!', text: L.name + '.', ttl: 14000, burst: true }); };
 DQ.depthLegendTries = sk => { const L = (CFG[sk] || {}).legend, c = Z().legendCount; return (L && c && Number(c[L.id])) || 0; };
 /* every older legend, for the Collection's Lucky finds: its skill, its level, what the hero has done about it */
 DQ.depthLegendList = () => Object.keys(CFG).filter(sk => CFG[sk].legend && D.SK[sk]).map(sk => { const L = CFG[sk].legend, st = stepAt(sk, 'legend'), m = methodsOf(sk).find(x => x.id === L.method);

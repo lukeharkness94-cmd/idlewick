@@ -161,8 +161,8 @@ test('routine progress stays in history without creating menu badges', () => {
   const {q,load}=harness();load('fx');q.ui.view='quests';
   for(const o of [{kind:'info',key:'beast:chicken',title:'Bestiary progress'}, {kind:'ach',key:'ach:first',title:'First achievement'}, {kind:'loot',key:'rare:gem_sapphire',title:'Rare find'}])q.notify(o);
   assert.equal(q.noteLog.length,3);assert.equal(q.noticeCount('mining'),0);assert.equal(q.noticeCount('character'),0);
-  /* 4 Dec 2026: no digest; a level is an ordinary small note, gained items are not listed */assert.equal(q.notificationTier({kind:'level'}),'small');assert.equal(q.notificationTier({kind:'loot'}),'quiet');
-  assert.equal(q.notificationTier({kind:'unlock',key:'unlock:mining'}),'quiet');
+  /* 7 Dec 2026: one hierarchy (big, toast, log); a level is a toast, gained items go to the bell only, a new skill is big */assert.equal(q.noteTier({kind:'level'}),'toast');assert.equal(q.noteTier({kind:'loot'}),'log');
+  assert.equal(q.noteTier({kind:'unlock',key:'unlock:mining'}),'big');
 });
 test('same-page routine progress stays quiet with one digest entry', () => {
   const {q,load}=harness();load('fx');q.ui.view='bestiary';q.notify({kind:'info',key:'beast:chicken',title:'Bestiary progress'});
@@ -193,7 +193,7 @@ test('same-page warnings become inline status and critical alerts retain priorit
   const {q,load}=harness();load('fx');q.ui.view='mining';let rendered=0;q.ui.renderPageNotice=()=>rendered++;
   q.notify({kind:'warn',key:'stopped',page:'mining',title:'Task stopped',text:'Missing supplies'});
   assert.equal(rendered,1);assert.equal(q.ui.pageNotice.text,'Missing supplies');assert.equal(q.unreadNotes,0);
-  for(const kind of ['death','warn','boss'])assert.equal(q.notificationTier({kind}),'now');
+  for(const kind of ['death','warn','boss'])assert.equal(q.noteTier({kind}),'toast');
 });
 test('equipping the only copy removes it from the backpack and unequipping returns it', () => {
   const {q}=harness(); q.S.inv={bronze_body:1}; delete q.S.equip.body;
