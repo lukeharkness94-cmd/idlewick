@@ -10,7 +10,8 @@ dated line to the history file.
 
 - **GitHub `main` is the only source of truth** (https://github.com/lukeharkness94-cmd/idlewick). Start every session from
   `git pull origin main`, never from a zip, export, sandbox copy or old folder. Work on a short-lived branch
-  (`claude/…`, `codex/…`, `chatgpt/…`), push it before the session ends, and merge to `main` only with passing tests.
+  (`claude/…`, `codex/…`, `chatgpt/…`), push it before the session ends, and merge to `main` as soon as the checks below
+  pass, so the owner can play it.
   Do not recreate the old `work` branch. Work that exists only in a sandbox or chat does not count; if you cannot push,
   say so plainly and hand over a patch or branch name.
 - **The source is `index.html`, `js/` and `css/`.** `Play Idlewick.html` is generated: rebuild it with
@@ -20,7 +21,10 @@ dated line to the history file.
 - **Regression checks after every major change.** Before handing off a build with major changes, run `node
   tests/regression.cjs` and the browser or integration tests for affected systems and the player journeys that use them.
   Rerun the affected checks after fixes and report the results and any outstanding failures with the build.
-- **Run the whole suite before merging.** `node scripts/run-tests.cjs` rebuilds the game, starts
+- **Merge early, then run the whole suite** (owner, 7 Dec 2026: "make commits and merge earlier too as the tests take
+  a long time before I can test the game"). Commit each finished piece; merge it to `main` once `node
+  tests/regression.cjs` and the tests for the systems it touches pass, then run the whole suite on `main` and fix
+  anything it finds in the next change, reporting it. `node scripts/run-tests.cjs` rebuilds the game, starts
   its own preview server on a free port, runs every file in `tests/` several at a time (half the CPU cores, 2 to 4;
   `--jobs N` to change) and prints a summary;
   `node scripts/run-tests.cjs ui- shop` runs only matching files. Two runs on one machine no longer collide.
@@ -231,7 +235,7 @@ dated line to the history file.
   `tests/item-category.cjs`) is still stamped and names the item's kind in its tooltip; stack counts sit on a pale
   plate in dark ink; selection is brass on top; the
   doll's figure stands in a sunk dark well. **Stat rows** (gear bonuses, item comparisons) alternate faint bands with
-  green gain and red loss chips. **Pictures keep clear of their frame** (owner, 6 Dec 2026: "I don't want icons to be touching the area around them"): a picture inside a filled or outlined frame (a picture-button, a slot, a tile, a sign, an icon button) leaves at least 6px of the frame on every side; the frame grows, never the picture's scale shrinks, and a 52px slot shows its picture without the label. **Counts on pictures** are dark ink, semibold, on an opaque pale plate. Labels, chips, badges and counts stay flat tinted fills (`--r-info`, 8px); HUD and tab
+  green gain and red loss chips. **No square corners** (owner, 7 Dec 2026: "I don't want 90 degree corners on ANYTHING in this game"; the interface only, sprites stay as drawn): every visible box with a fill, a ring or two borders that meet is rounded, at least 4px on small pieces (count plates, chips, bars and their fills, pips; half the short side when that is smaller), 8px on controls, top-bar places, tabs and their underlines, and on scene pictures and the layers over them (`tests/shape-rule.cjs` S4). **Pictures keep clear of their frame** (owner, 6 Dec 2026: "I don't want icons to be touching the area around them"): a picture inside a filled or outlined frame (a picture-button, a slot, a tile, a sign, an icon button) leaves at least 6px of the frame on every side; the frame grows, never the picture's scale shrinks, and a 52px slot shows its picture without the label. **Counts on pictures** are dark ink, semibold, on an opaque pale plate. Labels, chips, badges and counts stay flat tinted fills (`--r-info`, 8px); HUD and tab
   badges are brass with dark ink. Bars are troughs with brass end caps. Circles only for round things you don't click
   (pips, dots). Pixel-scene hotspots (Village sites and their colour-only signs, tower rooms, the SVG map, the creature on
   the combat stage) glow or tint instead, and drawn scene art keeps its pixel-art outlines. `tests/shape-rule.cjs`

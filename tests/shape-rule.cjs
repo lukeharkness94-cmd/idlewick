@@ -5,13 +5,17 @@
    S1  anything you can click (button, [data-do], [role=button], [role=tab], [role=switch], a[href], text fields) wider
        than 20px has the rounded corner (--r-act, 8px, all four corners), no CSS outline and no border lines, and carries
        its frame: an inked ring (primary and choice tiers) or an inset outline (secondary); a disabled control may sit
-       flat. Navigation (NAV and the oak sub-tab strips) has no chrome: square or 8px, no frame needed
+       flat. Navigation (NAV and the oak sub-tab strips) has no chrome and no frame, but the same 8px corners
    S2  only panels are framed (.panel, the rail, the top bar, the tooltip card, the oak strips, the page ribbon and the
        slot cells framed by rarity: a rim drawn with box-shadow); anything else you
        can't click (labels, chips, badges, counts, tags) draws no line round itself: no border on three or more sides,
        no outline, no box-shadow ring; the same for ::before and ::after
    S3  inside a control, the control's frame is the only line: no ring round a dot, frame round a portrait or dashed
        label inside it
+   S4  no square corners in the interface (owner, 7 Dec 2026: "I don't want 90 degree corners on ANYTHING", the
+       interface only): every visible box with a fill, a ring or two borders that meet, and every scene picture, is
+       rounded at least 4px (or half its short side when that is smaller). Sprites (img, canvas, svg, the 16px icons,
+       the Stop button's square glyph) stay as drawn; a layer the size of the window has no corner to show
    ALLOW lists the few genuine exceptions; keep it short and say why.
    VERBOSE=1 prints every offender; PAGES=a,b limits the pages. */
 const { chromium } = require('playwright');
@@ -81,7 +85,23 @@ const MODALS = {
           const outline = cs => parseFloat(cs.outlineWidth) >= 1 && cs.outlineStyle !== 'none' && alpha(cs.outlineColor) > 0.12;
           const lined = (cs, w, h) => { const sd = sides(cs), rad = parseFloat(cs.borderTopLeftRadius) || 0, round = /%/.test(cs.borderTopLeftRadius) ? parseFloat(cs.borderTopLeftRadius) >= 40 : rad >= Math.min(w, h) / 2 - 1;
             return [sd >= 3 && 'border', round && sd >= 1 && sd < 3 && 'round border', outline(cs) && 'outline', ring(cs) && 'ring'].filter(Boolean).join('+'); };
-          const r = { click: [], flat: [], inner: [] };
+          const r = { click: [], flat: [], inner: [], square: [] };
+          /* S4: a box the eye reads as a box (fill, ring, two borders meeting) or a scene picture */
+          for (const e of document.querySelectorAll('body *:not(script):not(style)')) {
+            if (!vis(e) || e.closest('svg')) continue;
+            const scene = e.matches('img.scene,img.pxscene');
+            if (!scene && (e.matches('img,canvas,i.ic,.pxi,.stop-sq') || AC.some(s => e.closest(s)) || e.closest('.tower-cutaway,.tc-interior'))) continue; /* the tower cutaway is drawn scene art */
+            const box = e.getBoundingClientRect(); if (box.width < 4 || box.height < 4 || (box.width >= innerWidth - 2 && box.height >= innerHeight - 2)) continue;
+            const cs = getComputedStyle(e);
+            const fill = alpha(cs.backgroundColor) > 0.05 || cs.backgroundImage !== 'none';
+            const side = k => parseFloat(cs[`border${k}Width`]) > 0.5 && !/none|hidden/.test(cs[`border${k}Style`]) && alpha(cs[`border${k}Color`]) > 0.12;
+            const meet = (side('Top') || side('Bottom')) && (side('Left') || side('Right'));
+            if (!scene && !fill && !meet && !ring(cs) && !outline(cs)) continue;
+            const need = Math.min(4, Math.min(box.width, box.height) / 2) - 0.01;
+            const rad = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => parseFloat(cs[`border${k}Radius`]) || 0);
+            const clip = /round [1-9]/.test(cs.clipPath);
+            if (rad.some(v => v < need) && !clip) r.square.push(sig(e) + ' < ' + where(e) + ' radius=' + rad.join('/'));
+          }
           const clicks = new Set(document.querySelectorAll(CLICK));
           for (const e of clicks) {
             if (!vis(e) || AC.some(s => e.closest(s))) continue;
@@ -94,7 +114,7 @@ const MODALS = {
             /* the desktop top bar is one joined signboard (owner, 28 Nov 2026, style A): its segments touch, square where
                they meet and rounded 4px only on the sign's outer ends */
             const nav = e.matches(NAV) || e.matches(STRIP);
-            const okR = nav ? rad.every(v => v === '0px' || v === R_ACT) : rad.every(v => v === R_ACT);
+            const okR = rad.every(v => v === R_ACT); /* navigation too: no square places or tabs (owner, 7 Dec 2026) */
             let okB, why;
             if (nav) { okB = !(sides(cs) > 0 || outline(cs)); why = ' border or outline lines'; } else { /* navigation floats too (owner, 27 Nov 2026: "get rid of all the borders around the menu items") */
               /* the control's frame (owner, 29 Nov 2026, oak and parchment with storybook shapes): an inked outline drawn
@@ -122,6 +142,7 @@ const MODALS = {
         for (const x of tally(out.click)) problems.push(`S1 ${theme}/${label}: ${x}`);
         for (const x of tally(out.flat)) problems.push(`S2 ${theme}/${label}: ${x}`);
         for (const x of tally(out.inner)) problems.push(`S3 ${theme}/${label}: ${x}`);
+        for (const x of tally(out.square)) problems.push(`S4 ${theme}/${label}: ${x}`);
       };
       const pages = process.env.PAGES ? process.env.PAGES.split(',') : await p.evaluate(() => Object.keys(DQ.ui.V));
       for (const pg of pages) {
@@ -149,7 +170,7 @@ const MODALS = {
     const show = process.env.VERBOSE ? problems : problems.slice(0, 60);
     console.log(show.join('\n')); if (show.length < problems.length) console.log(`... ${problems.length - show.length} more (VERBOSE=1)`);
   }
-  console.log(`shape-rule: pages, a fight and pop-ups (dark theme); S1 clickable shape problems ${n('S1')}, S2 lines round non-clickables ${n('S2')}, S3 lines inside controls ${n('S3')}, errors ${errs.length}`);
+  console.log(`shape-rule: pages, a fight and pop-ups (dark theme); S1 clickable shape problems ${n('S1')}, S2 lines round non-clickables ${n('S2')}, S3 lines inside controls ${n('S3')}, S4 square corners ${n('S4')}, errors ${errs.length}`);
   if (problems.length) process.exit(1);
   console.log('shape-rule: ok');
 })().catch(e => { console.error(e); process.exit(1); });

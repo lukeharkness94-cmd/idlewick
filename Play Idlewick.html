@@ -87,7 +87,7 @@
 :root #hud .h-name>small{display:none!important}
 :root #hud .h-hero{transform:scale(.86)!important;transform-origin:left center!important}
 :root .topnav{background:transparent!important;box-shadow:none!important}
-:root .topnav .tnav{height:46px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
+:root .topnav .tnav{height:46px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:16px!important}
 :root .topnav .tnav.on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important}
 :root.lw-1800 .topnav .tnav{padding-inline:var(--sp-2)!important}
 :root.lw-1300 .topnav .tnav{padding-inline:var(--sp-1)!important}
@@ -104,7 +104,7 @@
 /* ---- sub-tab strip: page tabs sit on their own oak strip ---- */
 :root #pagebar:has(.stab,.tab,button){background-color:#6e4c2d!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:5px 8px!important;--ink:#f8eed6!important;--mute:#f0e0bf!important}
 :root #pagebar :is(.stab,.tab){height:38px!important;background:transparent!important;box-shadow:none!important}
-:root #pagebar :is(.stab,.tab).on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important;border-radius:0!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
+:root #pagebar :is(.stab,.tab).on{background:transparent!important;box-shadow:inset 0 -4px 0 var(--nav-on)!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
 /* ---- workbench: choose | check | do ---- */
 :root .activity-workspace{grid-template-columns:410px minmax(0,1fr)!important;gap:12px!important}
 :root .workspace-options{grid-column:1!important;grid-row:1!important}
@@ -149,7 +149,7 @@
 /* ---- in-page tab rows (a combat style's Book / Practice / ladder, Athleticism's three courses) are the sub-tab strip
    too: oak, cream lettering, the current one underlined in brass (they sat over the backdrop in dark ink) ---- */
 :root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs){background-color:#6e4c2d!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #2a1a0e,0 5px 0 2px rgba(18,10,4,.4)!important;padding:5px 8px!important;gap:var(--sp-1)!important;align-self:start!important;justify-self:start!important;width:auto!important;margin:0!important}
-:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn{height:38px!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;color:#f3e6c9!important;--ink:#f3e6c9!important;--ctl-ink:#f3e6c9!important;--mute:#e0cfa8!important;padding-inline:var(--sp-4)!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn{height:38px!important;background:transparent!important;box-shadow:none!important;color:#f3e6c9!important;--ink:#f3e6c9!important;--ctl-ink:#f3e6c9!important;--mute:#e0cfa8!important;padding-inline:var(--sp-4)!important}
 :root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:not(.on):hover{background:rgba(255,235,190,.10)!important}
 :root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn.on{box-shadow:inset 0 -4px 0 var(--nav-on)!important;color:#f6d47a!important;--ink:#f6d47a!important;--ctl-ink:#f6d47a!important}
 :root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:disabled{opacity:.6!important}
@@ -242,6 +242,28 @@
 :root:not(.calm) .world-mark{animation:worldmark 2.4s ease-in-out infinite}
 @keyframes worldmark{50%{translate:-50% calc(-50% - 4px)}}
 @media (prefers-reduced-motion:reduce){:root .world-mark{animation:none!important}}
+/* No square corners in the interface (owner, 7 Dec 2026: "I don't want 90 degree corners on ANYTHING in this game";
+   chosen: the interface only, sprites stay as drawn). Every filled or framed box is rounded: 4px at least on small
+   pieces (count plates, chips, bars, pips), 8px on tabs, places and pictures of scenes; tests/shape-rule.cjs S4. */
+:root .slot .n,:root .eq .n,:root .need-tile .n,:root .spare-tag{border-radius:4px!important}
+:root .pips i{border-radius:4px!important}
+:root .hfurn .pips i{border-radius:50%!important}
+/* scenes and the layers drawn over them follow their frame */
+:root img.scene,:root img.pxscene,:root .village-scene,:root .home-scene>img.scene{border-radius:8px!important}
+:root .village-scene{overflow:hidden}
+:root .work-tint,:root .town-tint,:root .town-glow,:root canvas.town-life{border-radius:inherit!important}
+/* navigation: no square places or tabs; where the signboard's places join, each is still rounded */
+:root :is(#topnav .tnav,#pagebar button,#pagebar [data-do],#combatnav button,#combatnav [data-do],#skilldock .dk,#dock .dk,.cg-tile,#hud .iconb,#hud .packchip,#hud .h-hero,[role=tab],.tab,.stab,[data-do=hub],[data-do=shopcategory],[data-do=shoptab],[data-do=settingsgroup],[data-do=estatesection],[data-do=toolfamily],.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn){border-radius:var(--r-act)!important}
+:root .ranch-strip{border-radius:8px!important}
+:root :is(.dp-pips,.dp-soilpips) i{border-radius:3px!important}
+:root .unique-fx.gear-special{border-radius:8px!important}
+:root .item-route-icon{border-radius:4px!important}
+/* bars: a rounded trough, the fill follows it */
+:root .bar{border-radius:4px!important}
+:root .bar>i{border-radius:inherit!important}
+:root .towninfo img.pxscene{clip-path:inset(200px 0 220px 0 round 8px)!important}
+/* parchment and oak insets that were square */
+:root .quest-journal-layout>.qlist,:root .guild-gate{border-radius:8px!important}
 }
 @keyframes lw-sweep{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lw-sweep{display:none}}
