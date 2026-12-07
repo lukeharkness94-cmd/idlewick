@@ -2895,3 +2895,11 @@ html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
 #view .cw-nextboss .cw-nb-t small{font-size:var(--fs-meta);color:var(--mute)}
 #view .cw-nextboss .cw-nb-t .btn{margin-top:4px}
 html.short #view .cw-nextboss .cw-nb-art img{width:64px!important;height:64px!important}
+/* 7 Dec 2026 (owner: "the buttons and circles around things appear to be clipped ... the left panel ... doesn't make the
+   most of the space"): scrolling boxes on the combat page leave room inside for a control's 2px ring and 3px drop, and
+   the Gear tab's last panel reaches the bottom of the column */
+html #view .combat-x :is(.cw-next-body,.combat-food .food-tiles){padding:3px 4px 6px;margin:-3px -4px -6px}
+html #view .combat-x.cwj .combat-targets{padding-inline:4px!important}
+html #view .combat-x .boss-foot .bf-go{white-space:nowrap}
+html #view .combat-x.cwj .cwj-pane[data-k="gear"]>.panel:last-child{flex:1 0 auto!important}
+#view .cwj-none{margin:0;color:var(--mute);font:400 var(--fs-body)/1.35 var(--f-body)}

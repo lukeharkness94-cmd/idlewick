@@ -54,7 +54,7 @@ const weakTag = (it, m) => { if (!m || !it) return ''; const dt = kindDt(it), w 
 
 /* ---------- the journal ---------- */
 const weaponsHtml = m => { const list = owned().map(id => D.ITEMS[id]).sort((a, b) => (wearable(b) - wearable(a)) || (((b.b && b.b.str) || 0) - ((a.b && a.b.str) || 0)));
-  if (!list.length) return '';
+  if (!list.length) return `<section class="panel cwj-weapons"><div class="kit-head"><span class="k">Other weapons</span></div><p class="cwj-none">No spare weapons yet. Smithing, Crafting and the shop make more.</p></section>`;
   const rows = list.map(it => { const ok = wearable(it), req = Object.entries(it.req || {}).find(([k, v]) => DQ.lvl(k) < v);
     return `<div class="cwj-wpn" data-tip="item:${it.id}">${DQ.itemIco(it)}<span class="cwj-wpn-n"><b>${esc(it.name)}</b>${weakTag(it, m)}</span>${ok ? `<button type="button" class="btn sm" data-do="combatequip" data-a="${it.id}">Equip</button>` : `<span class="cwj-req">${esc(D.SK[req[0]] ? D.SK[req[0]].name : req[0])} ${req[1]}</span>`}</div>`; }).join('');
   return `<section class="panel cwj-weapons"><div class="kit-head"><span class="k">Other weapons</span></div><div class="cwj-wlist">${rows}</div></section>`; };

@@ -50,6 +50,8 @@ U.updateEncounter=()=>{
  const temp=document.createElement('template');temp.innerHTML=U.V.combat();
  const lastSide=r=>{const a=r.querySelectorAll('.encounter-arena>.side');return a[a.length-1]||null;},old=lastSide(document),fresh=lastSide(temp.content);
  if(old&&fresh&&old.querySelector('#av-foe')?.dataset.a!==fresh.querySelector('#av-foe')?.dataset.a){old.replaceWith(fresh);if(!calm())fresh.querySelector('#av-foe')?.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});}
+ /* 7 Dec 2026: the same creature's name once it is met (the side stays, so its fighter keeps moving) */
+ else if(old&&fresh){const n0=old.querySelector('.nm'),n1=fresh.querySelector('.nm');if(n0&&n1&&n0.innerHTML!==n1.innerHTML){n0.innerHTML=n1.innerHTML;const a0=old.querySelector('#av-foe'),a1=fresh.querySelector('#av-foe');if(a0&&a1)for(const k of ['aria-label','data-tip'])if(a1.hasAttribute(k))a0.setAttribute(k,a1.getAttribute(k));const r0=a0?.querySelector('[role="img"]'),r1=a1?.querySelector('[role="img"]');if(r0&&r1)r0.setAttribute('aria-label',r1.getAttribute('aria-label')||'');}}
  const mid=document.querySelector('.encounter-arena>.mid'),nextMid=temp.content.querySelector('.encounter-arena>.mid');if(mid&&nextMid&&!!mid.querySelector('[data-prog]')!==!!nextMid.querySelector('[data-prog]'))mid.innerHTML=nextMid.innerHTML;
  const prog=mid?.querySelector('[data-prog]');if(prog&&Q.act?.kind==='fight')prog.dataset.prog='fight:'+Q.act.id;
  const targets=document.querySelector('.combat-targets .hunt-areas'),nextTargets=temp.content.querySelector('.combat-targets .hunt-areas');if(targets&&nextTargets&&targets.innerHTML!==nextTargets.innerHTML)targets.innerHTML=nextTargets.innerHTML;

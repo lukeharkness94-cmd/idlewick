@@ -58,8 +58,12 @@ const path = require('node:path');
       Q.claimQuest('mq_crafting');
       check(Q.skillUnlocked('crafting') && Q.have('cowhide') >= 6, 'Crafting and hide reward');
       /* the opening's string is flax string at Crafting 1 (leather string is Crafting 3 since the 26 Nov level spread) */
-      work('wood', 'flax', () => Q.have('flax') >= 12);
-      work('recipe', 'craft_flax_string', () => Q.lvl('crafting') >= 2 && Q.have('string') >= 3);
+      /* 7 Dec 2026: the Crafting lesson pays Woodcutting XP (teaching quests open their skill at level 1), so Crafting 2 is earned at the bench */
+      for (let round = 0; Q.lvl('crafting') < 2 && round < 8; round++) {
+        work('wood', 'flax', () => Q.have('flax') >= 30);
+        work('recipe', 'craft_flax_string', () => Q.have('flax') < 2 || Q.lvl('crafting') >= 2);
+      }
+      check(Q.lvl('crafting') >= 2 && Q.have('string') >= 3, 'Crafting 2 and string from the bench');
       work('recipe', 'craft_trap', () => Q.have('wooden_trap') >= 3);
       /* 28 Nov 2026: Hunting's gate is three grain mash (a lure from bread, Cooking 1), not wooden traps */
       if (!Q.have('bread')) Q.give('bread', 1);

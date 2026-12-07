@@ -8147,6 +8147,14 @@ html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
 #view .cw-nextboss .cw-nb-t small{font-size:var(--fs-meta);color:var(--mute)}
 #view .cw-nextboss .cw-nb-t .btn{margin-top:4px}
 html.short #view .cw-nextboss .cw-nb-art img{width:64px!important;height:64px!important}
+/* 7 Dec 2026 (owner: "the buttons and circles around things appear to be clipped ... the left panel ... doesn't make the
+   most of the space"): scrolling boxes on the combat page leave room inside for a control's 2px ring and 3px drop, and
+   the Gear tab's last panel reaches the bottom of the column */
+html #view .combat-x :is(.cw-next-body,.combat-food .food-tiles){padding:3px 4px 6px;margin:-3px -4px -6px}
+html #view .combat-x.cwj .combat-targets{padding-inline:4px!important}
+html #view .combat-x .boss-foot .bf-go{white-space:nowrap}
+html #view .combat-x.cwj .cwj-pane[data-k="gear"]>.panel:last-child{flex:1 0 auto!important}
+#view .cwj-none{margin:0;color:var(--mute);font:400 var(--fs-body)/1.35 var(--f-body)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -53255,6 +53263,8 @@ U.updateEncounter=()=>{
  const temp=document.createElement('template');temp.innerHTML=U.V.combat();
  const lastSide=r=>{const a=r.querySelectorAll('.encounter-arena>.side');return a[a.length-1]||null;},old=lastSide(document),fresh=lastSide(temp.content);
  if(old&&fresh&&old.querySelector('#av-foe')?.dataset.a!==fresh.querySelector('#av-foe')?.dataset.a){old.replaceWith(fresh);if(!calm())fresh.querySelector('#av-foe')?.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});}
+ /* 7 Dec 2026: the same creature's name once it is met (the side stays, so its fighter keeps moving) */
+ else if(old&&fresh){const n0=old.querySelector('.nm'),n1=fresh.querySelector('.nm');if(n0&&n1&&n0.innerHTML!==n1.innerHTML){n0.innerHTML=n1.innerHTML;const a0=old.querySelector('#av-foe'),a1=fresh.querySelector('#av-foe');if(a0&&a1)for(const k of ['aria-label','data-tip'])if(a1.hasAttribute(k))a0.setAttribute(k,a1.getAttribute(k));const r0=a0?.querySelector('[role="img"]'),r1=a1?.querySelector('[role="img"]');if(r0&&r1)r0.setAttribute('aria-label',r1.getAttribute('aria-label')||'');}}
  const mid=document.querySelector('.encounter-arena>.mid'),nextMid=temp.content.querySelector('.encounter-arena>.mid');if(mid&&nextMid&&!!mid.querySelector('[data-prog]')!==!!nextMid.querySelector('[data-prog]'))mid.innerHTML=nextMid.innerHTML;
  const prog=mid?.querySelector('[data-prog]');if(prog&&Q.act?.kind==='fight')prog.dataset.prog='fight:'+Q.act.id;
  const targets=document.querySelector('.combat-targets .hunt-areas'),nextTargets=temp.content.querySelector('.combat-targets .hunt-areas');if(targets&&nextTargets&&targets.innerHTML!==nextTargets.innerHTML)targets.innerHTML=nextTargets.innerHTML;
@@ -60997,7 +61007,7 @@ const weakTag = (it, m) => { if (!m || !it) return ''; const dt = kindDt(it), w 
 
 /* ---------- the journal ---------- */
 const weaponsHtml = m => { const list = owned().map(id => D.ITEMS[id]).sort((a, b) => (wearable(b) - wearable(a)) || (((b.b && b.b.str) || 0) - ((a.b && a.b.str) || 0)));
-  if (!list.length) return '';
+  if (!list.length) return `<section class="panel cwj-weapons"><div class="kit-head"><span class="k">Other weapons</span></div><p class="cwj-none">No spare weapons yet. Smithing, Crafting and the shop make more.</p></section>`;
   const rows = list.map(it => { const ok = wearable(it), req = Object.entries(it.req || {}).find(([k, v]) => DQ.lvl(k) < v);
     return `<div class="cwj-wpn" data-tip="item:${it.id}">${DQ.itemIco(it)}<span class="cwj-wpn-n"><b>${esc(it.name)}</b>${weakTag(it, m)}</span>${ok ? `<button type="button" class="btn sm" data-do="combatequip" data-a="${it.id}">Equip</button>` : `<span class="cwj-req">${esc(D.SK[req[0]] ? D.SK[req[0]].name : req[0])} ${req[1]}</span>`}</div>`; }).join('');
   return `<section class="panel cwj-weapons"><div class="kit-head"><span class="k">Other weapons</span></div><div class="cwj-wlist">${rows}</div></section>`; };
