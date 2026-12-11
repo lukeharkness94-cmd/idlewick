@@ -10,19 +10,14 @@
 (() => {
 const Q = window.DQ, D = Q.data, A = Q.pixelArt; if (!A || !A.url) return;
 A.ITEM_BIG = A.ITEM_BIG || {};
-/* the comparison switch (owner, 11 Dec 2026: "show me what everything would look like at 32x32 again ... Don't do a full
-   conversion until I pick"): Settings, Art showcase, Picture detail. With 32 x 32 chosen, no 64 x 64 drawing is handed
-   out, so every picture falls back to its small sprite drawn at the detail of its display size, the look before the
-   64 x 64 redraw. Saved in the browser only; nothing in the game depends on it. */
-A.art32 = () => { try { return localStorage.getItem('idlewick.artDetail') === '32'; } catch (e) { return false; } };
-A.hasItemBig = id => !A.art32() && !!A.ITEM_BIG[id];
-A.itemBigUrl = id => { const f = !A.art32() && A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
+A.hasItemBig = id => !!A.ITEM_BIG[id];
+A.itemBigUrl = id => { const f = A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
 /* gathering subjects on the same grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"): trees, ore rocks, thieving
    marks and Athleticism's stations, keyed 'wood:oak', 'mine:copper', 'thieve:farmer', 'course:<id>' -> () => a 64 x 64
    sprite. A card shows every picture at exactly 64 px (1x), so every card has one pixel size; a subject's real size is
    drawn inside its canvas (a minnow small, an oak filling it), never by enlarging the picture. */
 A.NODE_BIG = A.NODE_BIG || {};
-A.nodeBigUrl = (kind, id) => { const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = !A.art32() && A.NODE_BIG[k]; return f ? A.url('nodebig:' + k, f) : null; };
+A.nodeBigUrl = (kind, id) => { const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = A.NODE_BIG[k]; return f ? A.url('nodebig:' + k, f) : null; };
 /* raw fish share their fishing spot's 64 x 64 drawing (the same subject in the same view; AGENTS.md: reuse the same
    subject art wherever the view is the same) */
 for (const n of (D.NODES && D.NODES.fish) || []) if (n.item && D.ITEMS[n.item] && !A.ITEM_BIG[n.item]) A.ITEM_BIG[n.item] = () => A.fishPortrait ? A.fishPortrait(n.id) : null;

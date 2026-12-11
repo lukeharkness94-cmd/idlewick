@@ -38,8 +38,5 @@ UI.V.showcase = () => {
 /* a link from Settings */
 const settings0 = UI.V.settings;
 /* its own category in the Settings picker */
-if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div class="phead"><h2>Art showcase</h2></div><p class="dim">The pixel-art style guide in action: the hero, creatures, bosses and items at their real sizes.</p><button class="btn" data-do="go" data-a="showcase">Open the art showcase</button>${detail()}</section>`;
-/* Picture detail (owner, 11 Dec 2026: compare 64 x 64 with 32 x 32 before choosing): a trial switch, kept in this browser only */
-function detail() { const on32 = A.art32 && A.art32(); return `<div class="pxs-detail" style="margin-top:12px"><p class="dim">Picture detail (trial): ${on32 ? 'the small drawings' : 'the 64 × 64 drawings'}.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn${on32 ? '' : ' on'}" data-artdetail="64" aria-pressed="${!on32}">64 × 64</button><button class="btn${on32 ? ' on' : ''}" data-artdetail="32" aria-pressed="${!!on32}">Small (32 × 32 look)</button></div></div>`; }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-artdetail]'); if (!b) return; try { localStorage.setItem('idlewick.artDetail', b.dataset.artdetail); } catch (err) {} try { DQ.save && DQ.save(); } catch (err) {} location.reload(); });
+if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div class="phead"><h2>Art showcase</h2></div><p class="dim">The pixel-art style guide in action: the hero, creatures, bosses and items at their real sizes.</p><button class="btn" data-do="go" data-a="showcase">Open the art showcase</button></section>`;
 })();
