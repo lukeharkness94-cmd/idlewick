@@ -774,8 +774,8 @@ function combatRound() {
     if (first) { const fl = () => { const foe = document.getElementById('av-foe'); if (!(DQ.flowXp && DQ.flowXp(first[0], first[1], foe))) DQ.floatAt(foe, `${ico(first[0])}+${fmt(first[1])} XP`, D.SK[first[0]].col); }; if (DQ.ui && DQ.ui.afterImpact && !DQ.sim.on && !DQ.forecasting) DQ.ui.afterImpact(fl, DQ.battleTiming?.impact || 390); else fl(); }
   }
   /* the equipped spell casts on its own timer, whatever the weapon */
-  if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); const sp = DQ.castSpell();
-    if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
+  if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); if (!DQ.sim.on && !DQ.forecasting) { const now = Date.now(), gain = DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000; f.stRate = f.stAt && now > f.stAt ? gain / (now - f.stAt) : 0; f.stGain = gain; f.stAt = now; } const sp = DQ.castSpell();
+    if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); DQ.emit('spelldry', { name: DQ.spellKnown().name }); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
     else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
       if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
       const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
@@ -783,7 +783,7 @@ function combatRound() {
       const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? 1.1 : 1);
       let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
       const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
-      DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast');
+      DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast'); if (!DQ.sim.on && !DQ.forecasting) DQ.emit('spellcast', { id: sp.id, name: sp.name, el, dmg: sd, weak, resist });
       if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * D.ATTR_XP.style); bank(f, sxp); } } }
   if (f.hp <= 0) return kill(m);
   if (DQ.beastAttack) { f.hp -= DQ.beastAttack(f, m); if (f.hp <= 0) return kill(m); }

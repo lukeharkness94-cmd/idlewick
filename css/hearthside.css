@@ -2935,3 +2935,11 @@ html #view .combat-x.cwj .cwj-pane[data-k="gear"]>.panel:last-child{flex:1 0 aut
 .spare-t>b{font:600 var(--fs-label)/1.2 var(--f-body)}
 .spare-t>small{font:400 var(--fs-meta)/1.25 var(--f-body);color:var(--mute)}
 .spare-foot{display:flex;justify-content:flex-end}
+/* the readied spell's charge toward its next cast, and a flash when it casts (owner, 11 Dec 2026: spell timing readable) */
+#view .combat-abils .cx-spell{position:relative}
+#view .combat-abils .cx-charge{position:absolute;left:8px;right:8px;bottom:5px;height:4px;border-radius:2px;background:rgba(34,38,43,.25);overflow:hidden;pointer-events:none}
+#view .combat-abils .cx-charge>i{display:block;height:100%;width:0;background:#8a6ad0;border-radius:2px}
+#view .combat-abils .cx-art-line .cx-charge{position:static;display:inline-block;width:48px;margin-left:6px;vertical-align:middle}
+#view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,0 0 12px 3px rgba(170,130,255,.75)}
+html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,inset 0 0 0 2px #8a6ad0}
+.fl .fl-spell{font-family:var(--f-ui);font-size:var(--fs-label);font-weight:600}

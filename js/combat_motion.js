@@ -474,6 +474,18 @@ Q.on('splat', (side, text, kind = '', delay = 0) => {
   else if (p.who === 'hero' && p.act === 'sparkle') later(t0 + p.at * 1000, () => { const c = heroPoint(13, 14); if (c) burst(...toFx(c[0], c[1]), ['#7cf08c', '#e8ffe0', '#b8f0a0'], 7, { speed: 14, dir: -Math.PI / 2, spread: 2.8, g: -30, life: .8, rise: 1 }); });
   else if (p.who === 'hero' && p.act === 'block') schedule(F.hero, 'block', t0 + p.at * 1000);
 });
+/* the readied spell casts on its own timer (owner, 11 Dec 2026: "make spell timing, target and whether it connected
+   readable"): a bolt in the spell's colour leaves a glow over the hero's head and lands on the creature as its number
+   shows, and a label names the spell and how it landed. Display only: the engine has already settled the cast. */
+Q.on('spellcast', e => { if (!e || UI.view !== 'combat' || document.hidden) return; const col = SPELL_COL[e.el] || '#c3ace7';
+  const label = () => { const el = document.getElementById('av-foe'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">${Q.esc(e.name)}${e.dmg ? e.weak ? ' · weak spot' : e.resist ? ' · resisted' : '' : ' missed'}</span>`, col); };
+  if (!live() || !ensure()) { setTimeout(label, 260); return; } const t0 = pnow(), land = t0 + 260;
+  const a = heroPoint(12, 36), b = foeChest(); if (a) burst(...toFx(a[0], a[1]), [col, '#ffffff'], 5, { speed: 12, spread: 6.2, g: 0, life: .3 });
+  if (a && b && fx.cv) shoot('bolt', toFx(a[0], a[1]), toFx(b[0] + (e.dmg ? 0 : -14), b[1] + (e.dmg ? 0 : -10)), t0, land, col);
+  later(land, () => { const c = foeChest(); if (e.dmg && c) burst(...toFx(c[0], c[1]), [col, '#ffffff'], 7, { speed: 44, dir: Math.PI * .15, spread: 2.4 });
+    label(); });
+});
+Q.on('spelldry', e => { if (UI.view !== 'combat' || document.hidden) return; const el = document.getElementById('av-you'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">Out of runes</span>`, '#e8d8c0'); });
 /* the killing blow: the creature dies when it visibly lands; the stage holds the next creature back while it does */
 Q.on('slain', () => {
   if (!live() || !ensure() || !F.foe.el) return;
