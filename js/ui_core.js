@@ -421,14 +421,16 @@ UI.V.combat = () => {
   let bossCard = '';
   const bossDone = boss && S().towns[town] && S().towns[town].boss;
   if (boss && bossDone) {
-    bossCard = `<section class="panel boss-rematch" style="--c:${boss.col}"><div class="avatar boss sm foe-guide" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, 48)}</div><div><span class="k">Optional rematch</span><b>${esc(boss.name)}</b><small>Defeated. Fight again for its loot and a small chance at its trophy.</small></div><button class="btn" data-do="act" data-a="fight" data-b="${boss.id}">${f && f.id === boss.id ? 'Retreat' : 'Rematch'}</button></section>`;
+    const big = document.documentElement.classList.contains('short') ? 128 : 192;
+    bossCard = `<section class="panel bosscard boss-rematch" style="--c:${boss.col}"><div class="bc-hero"><div class="avatar boss foe-guide" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, big, 'bob')}</div><h2>${esc(boss.name)}</h2><p>Beaten. Fight again for its loot and a small chance at its trophy.</p><span class="bc-req ok">✓ Defeated</span></div><div class="bc-acts">${UI.bossActs(boss)}<button class="btn primary bc-btn" data-do="act" data-a="fight" data-b="${boss.id}">${f && f.id === boss.id ? 'Retreat' : 'Rematch'}</button></div></section>`;
   } else if (boss) {
     const t = D.TOWN[town], done = S().towns[town] && S().towns[town].boss, req = boss.boss.req, ok = DQ.combatLvl() >= req, next = D.TOWNS[t.idx + 1], on = f && f.id === boss.id;
-    bossCard = `<section class="panel bosscard fancy" style="--c:${boss.col}"><div class="avatar boss foe-guide" style="--c:${boss.col}" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, 64, 'bob')}</div><div class="bc-main"><span class="k">${done ? 'Defeated' : 'Boss'}</span><h2>${esc(boss.name)}</h2>
-      <p class="sm dim">${done ? 'Fight again for loot, with a small chance at its trophy.' : next && !DQ.townUnlocked(next.id) ? `Defeat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is already open. This one is for the town.` : 'The final challenge in the realm.'}</p>
-      <div class="bc-req ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat level ${req} required <span class="mono">(you: ${DQ.combatLvl()})</span></div></div>
+    const big = document.documentElement.classList.contains('short') ? 128 : 192;
+    bossCard = `<section class="panel bosscard fancy" style="--c:${boss.col}"><div class="bc-hero"><div class="avatar boss foe-guide" style="--c:${boss.col}" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, big, 'bob')}</div><h2>${esc(boss.name)}</h2>
+      <p>${next && !DQ.townUnlocked(next.id) ? `Beat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is open. This one is for the town.` : 'The final challenge in the realm.'}</p>
+      <span class="bc-req ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat ${req} <span class="mono">· you ${DQ.combatLvl()}</span></span></div>
       ${UI.bossIntel(boss)}
-      <button class="btn ${ok ? 'primary' : ''} bc-btn" ${ok ? '' : 'data-do="noop" '} ${ok ? `data-do="act" data-a="fight" data-b="${boss.id}"` : ''}>${on ? 'Retreat' : done ? 'Fight again' : 'Challenge'}</button><span class="progw"><i data-prog="fight:${boss.id}"></i></span></section>`;
+      <div class="bc-acts">${UI.bossActs(boss)}<button class="btn ${ok ? 'primary' : ''} bc-btn" ${ok ? `data-do="act" data-a="fight" data-b="${boss.id}"` : 'disabled'}>${on ? 'Retreat' : ok ? 'Challenge' : `Combat ${req}`}</button></div><span class="progw"><i data-prog="fight:${boss.id}"></i></span></section>`;
   }
   const Lv = DQ.lvl;
   /* Your fighter: combat level, weapon and every combat skill exactly once, each beside what it does for you now

@@ -139,37 +139,38 @@ const showForecast = (id, text) => {
   const el = document.getElementById('fc-' + id);
   if (el) el.textContent = text;
 };
-/* Up to three concrete preparation steps from the real save; each opens the page where it is done. */
-UI.prepSteps = (m, fc) => {
-  const steps = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]).slice(0, 3);
-  if (!steps.length) return `<p class="sm ok">✓ Nothing obvious to prepare: full health, armour in every slot and enough food.</p>`;
-  return `<ol class="prep-steps">${steps.map(x => `<li><b>${esc(x.title)}</b><small>${esc(x.text)}</small>${x.action ? `<button class="btn sm" data-do="${x.action}" data-a="${x.a}">${x.a === 'shop' ? 'Open shop' : x.a === 'character' ? 'Equipment' : x.a === 'combat' ? 'Train' : (D.SK[x.a] ? 'Go to ' + esc(D.SK[x.a].name) : D.ITEMS[x.a] ? 'Get ' + esc(D.ITEMS[x.a].name.toLowerCase()) : D.TOWN && D.TOWN[x.a] ? 'Go to ' + esc(D.TOWN[x.a].name) : 'Go there')}</button>` : ''}</li>`).join('')}</ol>`;
-};
-/* The boss special, spelled out: when it lands, how hard, and what stops it. */
-UI.specialLine = m => {
-  const sp = m.boss && m.boss.special; if (!sp) return '';
-  const hit = Math.round(m.max * sp.mult), stops = D.ABIL.filter(a => ['bash', 'ward', 'brace'].includes(a.id)).map(a => `${a.name}${DQ.abilUnlocked(a) ? '' : ` (${D.SK[a.skill].name} ${a.lvl})`}`);
-  return `<p class="sm special-line">${ico('info')} <b>${esc(sp.name)}</b> every ${sp.every}th attack: a sure hit of about ${hit} before armour. Softened or stopped by ${stops.join(', ')}.</p>`;
-};
+/* The boss card (owner, 11 Dec 2026: "SO much text and also doesn't pass accessibility"): one line per thing that
+   decides the fight (weapon, armour, food, its special), each with a mark, a few words and the one button that fixes
+   it; the advice's full sentence, the counters and the rage live in tooltips. Nothing is said twice. */
 UI.lastForecast = {};
-UI.bossReadiness = m => {
-  const weak = DQ.weakOf(m).weak.map(t => D.DTYPES[t].name).join(' / ');
-  const max = DQ.damageEstimate(m).max;
-  const supply = DQ.foods().reduce((hp, id) => hp + D.ITEMS[id].heal * DQ.have(id), 0);
-  const target = Math.round(DQ.maxHp() * 2.5);
-  const warning = !S().settings.autoEat ? 'Auto-eat is off' : supply < target ? `Bring more food (aim for ${target} healing)` : '';
-  return `<div class="boss-readiness sm"><span>Counter <b>${esc(weak || 'See fight details')}${m.id === 'hollowking' ? ' (opening phase)' : ''}</b></span> · <span>Your max hit <b>${max}</b></span> · <span>Food <b>${fmt(supply)} healing</b></span>${warning ? `<div class="warn">${warning}</div>` : ''}</div>`;
+const fixLabel = x => x.action === 'equip' ? 'Equip' : x.action === 'abil' || x.action === 'abilswap' ? (x.b ? 'Swap' : 'Slot') : x.a === 'shop' ? 'Shop' : x.a === 'bank' ? 'Bank' : x.a === 'character' ? 'Gear' : x.a === 'combat' ? 'Abilities' : D.SK[x.a] ? D.SK[x.a].name : x.action === 'route' ? 'Get' : 'Go';
+const fixBtn = x => x && x.action && !x.info ? `<button class="btn sm bk-fix" data-do="${x.action}" data-a="${esc(x.a || '')}"${x.b ? ` data-b="${esc(x.b)}"` : ''} data-tip="text:${esc(x.title)}. ${esc(x.text)}">${fixLabel(x)}</button>` : '';
+UI.bossReadiness = (m, fc) => {
+  const adv = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]), pick = (...keys) => adv.find(x => keys.some(k => x.key === k || String(x.key || '').startsWith(k + ':')));
+  const row = (tone, label, text, fix, tip) => `<li class="bk-row ${tone}"${tip ? ` data-tip="text:${esc(tip)}"` : ''}><span class="bk-mark" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '•'}</span><b>${label}</b><span class="bk-txt">${text}</span>${fixBtn(fix)}</li>`;
+  const rows = [];
+  { const w = DQ.weakOf(m), dt = DQ.myDtype(), nm = t => D.DTYPES[t] ? D.DTYPES[t].name.toLowerCase() : t, weak = w.weak.map(nm).join(' or ');
+    const fix = pick('weak', 'upgrade');
+    if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'Its weak spot changes each phase', fix));
+    else if (w.weak.includes(dt)) rows.push(row('ok', 'Weapon', `Your ${nm(dt)} hits its weak spot`, pick('upgrade')));
+    else if (w.resist.includes(dt)) rows.push(row('warn', 'Weapon', `It shrugs off ${nm(dt)}${weak ? ` · weak to ${weak}` : ''}`, fix));
+    else rows.push(row(fix ? 'warn' : 'info', 'Weapon', weak ? `Weak to ${weak}` : `${DQ.cap(nm(dt))} does normal damage`, fix)); }
+  { const slots = ['head', 'body', 'legs', 'shield'].filter(k => k !== 'shield' || !(S().equip.weapon && D.ITEMS[S().equip.weapon].two)), worn = slots.filter(k => S().equip[k]).length;
+    rows.push(row(worn === slots.length ? 'ok' : 'warn', 'Armour', worn === slots.length ? 'Every piece worn' : `${worn} of ${slots.length} pieces worn`, pick('equip', 'buy'))); }
+  { const heal = DQ.foods().reduce((hp, id) => hp + D.ITEMS[id].heal * DQ.have(id), 0), target = Math.round(DQ.maxHp() * 2.5), auto = S().settings.autoEat;
+    const low = heal < target, tone = !auto || low ? 'warn' : 'ok';
+    rows.push(row(tone, 'Food', !auto ? 'Auto-eat is off' : low ? `${fmt(heal)} of ${fmt(target)} healing` : `${fmt(heal)} healing packed`, pick('food', 'rest'))); }
+  const sp = m.boss && m.boss.special;
+  if (sp) { const answers = (S().abilities || []).filter(id => ['brace', 'bash', 'ward'].includes(id) && DQ.ability(id)).map(id => D.AB[id].name), B = D.BOSSMECH[m.id];
+    const tip = `${sp.name}: every ${sp.every}th attack, a sure hit of about ${Math.round(m.max * sp.mult)} before armour. Brace, Shield Bash and Arcane Ward soften it.${B && B.text ? ' ' + B.text : ''}`;
+    rows.push(row(answers.length ? 'ok' : 'warn', esc(sp.name), answers.length ? `${answers[0]} softens it` : `Every ${sp.every}th hit lands in full`, pick('abil'), tip)); }
+  return `<ul class="boss-check" aria-label="Ready for ${esc(m.name)}?">${rows.join('')}</ul>`;
 };
-UI.bossIntel = m => {
-  const B = D.BOSSMECH[m.id]; if (!B) return '';
-  const w = DQ.weakOf(m), mu = DQ.matchup(m);
-  const alternatives = Object.keys({ ...S().inv, ...S().bank }).filter(id => D.ITEMS[id].slot && D.ITEMS[id].slot !== 'ammo' && DQ.canEquip(id).ok && S().equip[D.ITEMS[id].slot] !== id);
-  const compare = alternatives.length && (!DQ.scoutKnown || DQ.scoutKnown(m.id)) ? `<section data-reference="true"><h3>Compare an equipment change</h3><p class="sm">Simulated with your current health and food.</p><div class="btnrow wrap">${alternatives.map(id => `<button class="btn sm" data-do="comparegear" data-a="${m.id}" data-b="${id}">${esc(D.ITEMS[id].name)}</button>`).join('')}</div></section>` : '';
-  return `<div class="intel"><div class="k">Prepare for this fight</div>${UI.bossReadiness(m)}${UI.prepSteps(m)}<p class="sm">${B.text}</p>${UI.specialLine(m)}
-    ${m.id === 'hollowking' ? '' : `<div class="chips">${w.weak.map(t => dchip(t, 'weak')).join('')}${w.resist.map(t => dchip(t, 'res')).join('')}</div>`}
-    <div class="sm"><b>Counters:</b> ${B.counters.join(' · ')}</div>
-    <div class="match">${mu.map(([k, t]) => `<div class="${k === 'good' ? 'ok' : k === 'bad' ? 'bad' : 'dim'}">${k === 'good' ? '✓' : k === 'bad' ? '✗' : '•'} ${t}</div>`).join('')}</div>
-    <div class="btnrow"><button class="btn sm" data-do="forecast" data-a="${m.id}">${ico('clock')} Battle forecast</button><span id="fc-${m.id}" class="sm" aria-live="polite">${esc(UI.forecastResults[m.id] || '')}</span></div>${compare}</div>`;
+UI.bossIntel = m => D.BOSSMECH[m.id] ? `<div class="intel">${UI.bossReadiness(m)}</div>` : '';
+/* Scout and Odds, the secondary actions, sit with the main button in one row at the foot of a boss card. */
+UI.bossActs = m => {
+  const scout = DQ.scoutKnown && !DQ.scoutKnown(m.id) && D.BOSSMECH[m.id] ? `<button class="btn sm" data-do="scoutboss" data-a="${m.id}" data-tip="text:Watch it for 45 seconds to learn your real odds. Stops your current task.">${ico('paw')}Scout · 45 s</button>` : '';
+  return `${scout}<button class="btn sm" data-do="forecast" data-a="${m.id}" data-tip="text:Simulate the fight with what you wear and carry now. Not a guarantee.">${ico('clock')}Odds</button><span id="fc-${m.id}" class="bk-fc" aria-live="polite">${esc(UI.forecastResults[m.id] || '')}</span>`;
 };
 DQ.tips.mon = (orig => id => { const m = D.MON[id]; let h = orig ? orig(id) : ''; if (DQ.weakKnown(m)) { const w = DQ.weakOf(m); h += `<div>Weak: ${w.weak.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div><div class="dim">Resists: ${w.resist.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div>`; } else h += `<div class="dim">${D.STUDY_KILLS} defeats reveal weaknesses.</div>`; return h; })(DQ.tips.mon);
 
@@ -226,8 +227,7 @@ Object.assign(UI.DO, {
       const r = DQ.forecast(a);
       if (!r || r.blocked) return showForecast(a, 'Cannot fight it right now. Check level, location and ammunition.');
       const pct = Math.round(r.winRate * 100); UI.lastForecast[a] = r;
-      const next = DQ.prepAdvice(a, r)[0];
-      showForecast(a, `Estimate: ${pct >= 80 ? 'favourable' : pct >= 40 ? 'uncertain' : 'dangerous'} · ${r.wins}/${r.trials} simulated wins at your current health, with your available food${r.wins ? ` · about ${Math.round(r.avgMs / 1000)}s · ${r.foodPerKill.toFixed(1)} food` : ''}.${next ? ` Most useful next step: ${next.title.charAt(0).toLowerCase() + next.title.slice(1)}.` : ''} Not a guarantee.`);
+      showForecast(a, `${pct >= 80 ? 'Favourable' : pct >= 40 ? 'Even' : 'Risky'}: ${r.wins} of ${r.trials} simulated wins${r.wins ? ` · about ${Math.round(r.avgMs / 1000)} s` : ''}`);
     }, 30);
   },
 });

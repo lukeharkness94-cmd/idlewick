@@ -23,18 +23,11 @@ Q.KIND_EXT.scout = {
   }
 };
 UI.DO.scoutboss = id => { if (Q.startAct('scout', id)) { Q.save(); UI.render(false); } };
-const intel = UI.bossIntel;
-UI.bossIntel = m => {
-  const h = intel(m);
-  if (!h || Q.scoutKnown(m.id)) return h;
-  return h.replace('<div class="btnrow"><button class="btn sm" data-do="forecast"', `<p class="sm">Scout for 45 seconds or attempt the fight to unlock detailed estimates. Scouting replaces your current task.</p><button class="btn sm" data-do="scoutboss" data-a="${m.id}">${Q.ico('paw')}Scout ${Q.esc(m.boss?.short || m.name)}</button><div class="btnrow"><button class="btn sm" data-do="forecast"`);
-};
 const forecast = UI.DO.forecast, compare = UI.DO.comparegear;
 UI.DO.forecast = id => {
   if (Q.scoutKnown(id) || !(D.MON[id]?.boss || D.MON[id]?.mini)) return forecast(id);
   const r = Q.forecast(id);
-  const advice = r && Q.prepAdvice(id, r)[0];
-  const text = !r || r.blocked ? 'Check your location, level and supplies before fighting.' : `${r.winRate >= .8 ? 'Favourable' : r.winRate >= .4 ? 'Even' : 'Risky'} with your current preparation. ${advice ? advice.title + '.' : 'You look prepared for an attempt.'} Scout or attempt this fight for detailed estimates.`;
+  const text = !r || r.blocked ? 'Not from here: check level and town' : `${r.winRate >= .8 ? 'Favourable' : r.winRate >= .4 ? 'Even' : 'Risky'} · scout for exact odds`;
   UI.forecastResults[id] = text;
   const el = document.getElementById('fc-' + id); if (el) el.textContent = text;
 };

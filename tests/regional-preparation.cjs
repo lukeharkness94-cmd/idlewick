@@ -65,9 +65,9 @@ const { chromium } = require('playwright');
     assert.deepEqual(result.quests.crab_cull.p, [10, 8]);
     assert.deepEqual(result.given, { market: { flax: 4 }, jetty: { log_normal: 8 } });
     assert.deepEqual(result.levels, { log_normal: true, flax: true });
-    for (const preview of result.checks) assert.match(preview, /Counter.*Your max hit.*Food.*healing/);
+    for (const preview of result.checks) assert.match(preview, /Weapon.*Armour.*Food.*healing/); /* 11 Dec 2026: the boss card is one row per check */
     await page.locator('.boss-foot').click();
-    await page.locator('.modal .boss-readiness').waitFor({ state: 'visible' });
+    await page.locator('.modal .boss-check').waitFor({ state: 'visible' });
     if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT });
     /* the phone-width check is gone: phones are not a priority (owner, 7 Dec 2026) */
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

@@ -120,6 +120,14 @@ dated line to the history file.
   counts the fine pixels. Drawn caches are least-recently-used within a byte budget (`A.lru`). `SMOOTH = false`
   (pixelart.js) and `HIRES_ON = false` (hires.js) stay off; `localStorage['idlewick.fine'] = '0'` is only a debug
   switch back to the old chunky drawing. Sprite frames may step; motion stays continuous.
+- **Items and gear take the bold finish** (owner, 11 Dec 2026, option 3 of a style comparison: borrow the heroic look for
+  items, icons and gear, keep the chibi characters): every 64 × 64 item drawing and every ore rock goes through one
+  finishing pass (`js/pixel_finish.js`, `A.finishCols`): the outline pushed to a warm near-black, the light and shadow
+  bands pulled apart with a little more colour, a shaded band inside the bottom-right edge and a lit rim inside the
+  top-left, white glints on the brightest metal, gem and glass, and one sparkle on shiny things (`DQ.itemMaterial`
+  decides). New drawings are made for it: draw the design, let the pass add the finish; gold trim and painted details
+  belong in the drawing. Characters, creatures, trees and scenes keep their own style. Pure and seeded by nothing;
+  `localStorage['idlewick.finish'] = '0'` shows the plain drawings.
 - **Every item and resource looks different**: no shared tool sprites, fish recolours, identical tree silhouettes or
   metal art on leather gear. `node tests/art-pixel.cjs` enforces it.
 - **Sizes follow real things.** Cards show every picture at 64 px (above). Beside the hero everything is its real size
@@ -573,7 +581,13 @@ dated line to the history file.
   they tower: `CM.closeUp`, `.cx-close`, owner 29 Nov) and each fighter is drawn at its own whole-number scale for its real height (`DQ.stageScale`: rats at the
   shin, goblins at the chest, wolves at the waist, trolls and bosses towering; never under 2× beside a 5× hero), on one
   ground line with its own contact shadow; a huge boss is cropped at its back or crown by the stage, never shrunk below
-  its size (a cap only at the stage's height). Same-page refreshes keep the arena and training DOM (`UI.updateEncounter`) and
+  its size (a cap only at the stage's height). **The boss card** (owner, 11 Dec 2026: "SO much text and also doesn't pass
+  accessibility", "make Grubnash's photo much larger at the top and central and make the button layout more logical",
+  "apply this to all boss screens"; `UI.bossReadiness`, `UI.bossActs`): every town boss and its rematch shows the boss
+  large and centred (192 px, 128 on short windows), its name, one line on what beating it opens and the Combat level;
+  then one row each for Weapon, Armour, Food and its special: a mark, a word, a few words and the one button that fixes
+  it, the full advice in that button's tooltip; then one action row, Scout and Odds on the left and Challenge or
+  Rematch on the right. Dark ink on light rows. Same-page refreshes keep the arena and training DOM (`UI.updateEncounter`) and
   never shake the page; hit numbers wait for the visible impact (`UI.afterImpact`). **A breath between fighters** (owner,
   6 Dec 2026: "It can take a little longer in between fighters if it means the game looks better and more polished"):
   after a kill in a fight that is not tracked, the next round starts with a rest (`DQ.REST_MS.fight`: 1.2 s, mini-boss
@@ -766,6 +780,10 @@ dated line to the history file.
   learned it (`q.teaches`; `q.unlocks` reads as the skill only while it is locked), and never names itself as the way in.
 - **Starter kits**: character creation (three steps in the title card, `create()` in js/boot.js) picks Sword, Bow or
   Staff through the letter to Wren; never a class lock, never re-granted to loaded saves (`D.STARTER_KITS`).
+- **The first 30 levels of every skill hook you** (owner, 11 Dec 2026: "we want the first 30 level of every skill to
+  feel addictive"): from level 1 to 30 every skill gives something new to do, catch, make or open at least every three
+  levels (a target, a recipe, a station, a stage), and its third or fourth new thing arrives inside the first hour of
+  that skill. A skill's later content never waits to start until 30: each stage it has opens early and runs on to 99.
 - **Unique levels** (`js/level_spread.js`, runs last): no two gathering spots of one kind and no two recipes in one
   category/type share a level (tools climb per family); the opening keeps flax string at Crafting 1, the wooden trap at
   Crafting 2, grain mash (Hunting's lure gate) at Cooking 1 and copper at Mining 1 (tin is 2). A quest may push a skill a little further.
