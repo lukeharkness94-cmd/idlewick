@@ -60,6 +60,11 @@ body{background-color:var(--page,var(--ground))}
 #tip,.m-card{background:var(--panel);color:var(--ink);border-color:var(--line2);border-radius:10px}
 .m-card{box-shadow:0 16px 50px rgba(0,0,0,.23)}
 .note{background:var(--panel);color:var(--ink);border-color:var(--line2);box-shadow:0 6px 24px var(--hs-paper-shadow)}
+/* every side note on the same pale card, the skill unlock too (owner, 11 Dec 2026: "some of the pop out notifications on
+   the right come with a dark background"); an error toast in dark red ink on its pale pill, not pale pink ("this isn't
+   visible enough") */
+.note.unlock{background:var(--panel)}
+.toast.bad{color:#8f1d14;border-color:#8f1d14;font-weight:600}
 .settings-navigation .btn{box-shadow:none}
 .settings-card h2{font-size:var(--fs-h3)}
 .letter-opts{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
