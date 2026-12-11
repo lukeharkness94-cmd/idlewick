@@ -54,10 +54,12 @@ UI.worldCard = () => { if (typeof document === 'undefined' || !Q.S) return; cons
 UI.eventArt = e => { if (!e || e.type !== 'world') return ''; Q.inboxRefresh && Q.inboxRefresh(); const x = e.data || {}, it = id => id && D.ITEMS[id] ? Q.itemIco(D.ITEMS[id]) : '';
   let art = '';
   try { if (x.mon && D.MON[x.mon]) art = Q.monSprite(D.MON[x.mon], 128, 'we-foe');
-    else if (e.ev === 'errand') art = (Q.folkPortrait ? Q.folkPortrait(x.giver, 128, 'we-face') : '') + it(x.item);
-    else if (e.ev === 'merchant') art = it(x.gem); else if (e.ev === 'shrine') art = it(x.item); else if (e.ev === 'star') art = it('star_shard'); } catch (z) { art = ''; }
+    else if (e.ev === 'merchant' && x.offer) art = x.offer.kind === 'egg' ? (Q.eggImg ? Q.eggImg(x.offer.id, 96) : '') : it(x.offer.id);
+    else if (e.ev === 'star') art = it('star_shard'); } catch (z) { art = ''; }
   const when = e.how === 'away' ? 'While you were away' : e.how === 'idle' ? 'While you were busy elsewhere' : '';
   return `<span class="we-art">${art || ico(e.ic)}</span>${when ? `<span class="we-when">${when} · it waited for you</span>` : ''}`; };
+/* a funded festival: a tag on the day, in the town that holds it (the same place as the market day's) */
+UI.festivalTag = () => { if (!Q.S || !Q.festivalToday || !Q.festivalToday(S().town)) return ''; return `<span class="market-tag festival-tag" data-tip="text:${esc(Q.festivalLine(S().town))}">${ico('star')}Festival today</span>`; };
 Q.worldShow = id => { if (UI.DO.openevent) UI.DO.openevent(id); };
 UI.DO.worldopen = id => { const L = Q.worldWaiting ? Q.worldWaiting() : []; const e = L.find(x => String(x.id) === String(id)) || L[L.length - 1]; if (e) UI.DO.openevent(e.id); };
 UI.DO.worldchoose = a => { Q.worldChoose(a); UI.worldCard(); UI.render && UI.render(false); };
@@ -90,12 +92,5 @@ const wb0 = UI.welcomeBody;
 if (wb0) UI.welcomeBody = (sum, gap) => { const fresh = Q.museumScan ? Q.museumScan({ quiet: true }) : [], h = wb0(sum, gap); if (!fresh.length) return h;
   const line = `<div class="wb-sec wb-museum"><span class="k">Museum</span><p>${ico('museum')} ${fresh.length} new ${fresh.length === 1 ? 'entry' : 'entries'}: ${fresh.slice(0, 3).map(f => esc(f.entry.name)).join(', ')}${fresh.length > 3 ? '…' : ''}</p></div>`;
   return h.includes('<div class="wb-sec wb-decide') ? h.replace('<div class="wb-sec wb-decide', line + '<div class="wb-sec wb-decide') : h + line; };
-/* the Moonlit Hart: its own drawing */
-const A = Q.pixelArt;
-if (A && A.CREATURE_SPECS) A.CREATURE_SPECS.ev_hart = () => { const s = A.Spr(32, 32), c = A.ramp('#e8f0ff'), dk = A.ramp('#a8b8d8'), ant = A.ramp('#f4e8c0');
-  for (const x of [8, 12, 19, 23]) { s.rect(x, 21, 2, 8, x > 15 ? dk : c); s.fix(x, 29, '#6a7890'); s.fix(x + 1, 29, '#6a7890'); }
-  s.ell(15, 18, 9, 4.6, c); s.ell(13, 16, 6, 2, A.ramp('#ffffff')); s.poly([[21, 16], [24, 8], [27, 9], [25, 18]], c); s.ell(26, 8, 3.4, 2.6, c); s.poly([[28, 8], [32, 10], [28, 11]], c); s.fix(31, 10, '#3a4a6a'); s.fix(27, 7, '#3a5a9a');
-  for (const [a, b, e, f] of [[25, 6, 23, 0], [23, 3, 20, 1], [27, 6, 29, 0], [29, 3, 32, 1], [24, 2, 25, 0]]) s.line(a, b, e, f, null, '#f4e8c0'); s.poly([[6, 16], [3, 13], [5, 18]], c);
-  for (const [x, y] of [[4, 8], [10, 5], [18, 6], [2, 22]]) s.fix(x, y, '#ffffff'); return s; };
 UI.DO.towerfight = id => { if (Q.startAct('fight', id)) { UI.taskChoice.combat = id; Q.go('combat'); } else UI.render(false); };
 })();

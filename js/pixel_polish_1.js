@@ -12,7 +12,7 @@
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, K = A && A.POLISH; if (!K) return;
 const { mats: mats0, fe, eye, stroke, soft, fur, bars, scallops, tube, relight, contact, grain, paint, swap, hash } = K;
-/* pale coats (third pass): a body material whose base is near white (the polar bear, the white hart, the mountain goat,
+/* pale coats (third pass): a body material whose base is near white (the polar bear, the mountain goat,
    the cow, the farm goat and sheep, the ice wolf, a deer's white rump or belly) is modelled by its shadows: re-ramped
    to warm cream with cool blue-lilac shadow planes (A.POLISH_3D.pale), and its silhouette's shadow side gets a cool
    reflected edge once the outline is drawn. Frosty (blue-white) coats take a bluer shadow. */
@@ -65,7 +65,6 @@ const DEER = {
   reindeer: { fur: '#8a7a68', neck: '#e8e0d0', belly: '#dcd2c0', rump: '#ece4d4', leg: '#5a4a3c', ant: '#d4c4a0', muz: '#4a3e36', mane: true, build: .98, kind: 'rein', ruff: true, muzPale: '#d8d0c0' },
   moose: { fur: '#4a3424', neck: '#3e2c1e', belly: '#3a2a1e', rump: '#5a4430', leg: '#7a6a56', ant: ['#cdbd98', { hi: .4, gl: .72 }], muz: '#3a2a1e', build: 1.2, kind: 'moose', bell: '#5a4636',
     head: ['#5e4330', { hi: .36, gl: .6 }], nosePad: '#7a6450', inner: '#a08a74' },
-  ev_hart: { fur: ['#e6ecf8', { lo: .3, cool: '#5a6aa0' }], neck: ['#e6ecf8', { lo: .3, cool: '#5a6aa0' }], belly: '#f8f8ff', rump: '#ffffff', leg: '#c8d0e8', ant: ['#f4d878', { hi: .4, gl: .7 }], muz: '#8a8aa8', mane: true, build: .96, kind: 'hart', glow: '#bfe4ff' }
 };
 const deerMats = (s, o) => mats(s, { fur: o.fur, neck: o.neck, belly: o.belly, rump: o.rump, leg: o.leg, legB: Array.isArray(o.leg) ? o.leg[0] : o.leg, ant: o.ant, antB: Array.isArray(o.ant) ? o.ant[0] : o.ant,
   hoof: '#3a2a26', muz: o.muzPale || o.nosePad || o.fur, ear: o.neck, inner: o.inner || '#d8a890', spot: o.spots || '#ffffff', bell: o.bell || o.neck, tail: o.tail || o.rump,

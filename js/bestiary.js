@@ -36,7 +36,7 @@ DQ.recordKill = (m, drops) => {
   for (let r = before + 1; r <= after; r++) {
     const coins = r >= 2 ? Math.round(40 * Math.pow(D.TOWN[m.town].idx + 1, 1.35) * r) : 0;
     if (coins) DQ.addCoins(coins, { noStat: true });
-    if (!DQ.sim.on && !DQ.forecasting) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Bestiary: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
+    if (!DQ.sim.on && !DQ.forecasting && !m.event) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Bestiary: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
   }
 };
 

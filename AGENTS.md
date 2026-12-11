@@ -903,7 +903,7 @@ dated line to the history file.
   qualitative, with details earned through a 45-second scout or a real attempt. Unattended methods cause no new
   shoring collapse, pickpocket injury/alertness/notoriety or field-trap breakage. Source work guarantees a first rare
   find by 4,000 successful actions; existing legends also have staged quest leads. Selected side stories offer two
-  approaches and permanent recipes. Restored towns host persistent occasions. Optional paid salvage crews credit
+  approaches and permanent recipes. A restored town's festival, once funded through its world event, returns every week (`D.TOWN_OCCASIONS`). Optional paid salvage crews credit
   up to a quarter of a restoration's timber and appear at the site. Keep ordinary unlocks, consumable use, atomic
   purchases and existing accepted quest progress consistent. Wren's letter-before-creation proposal is separate.
 - **Quests**: any number of main quests may be accepted at once (owner, 6 Dec 2026; Home shows the first active one in
@@ -1000,15 +1000,23 @@ dated line to the history file.
 - **World Life** (all optional, data-driven, nothing in main progression depends on them): museum (`D.WINGS`, one
   permanent bonus per finished wing), hidden recipes (`D.SECRET_RECIPES`, never listed or sold before heard), trial
   towers (`D.TOWERS`, cutaway view `js/tower_cutaway.js`, nothing may require a tower), ambient audio.
-- **World events** (`js/world_events.js`): none in the first 15 minutes of real play (`S.playtime`), live or for time away, 30–60 minutes apart; away encounters (plan.js) wait for the same 15 minutes. An event never opens by
-  itself (owner, 7 Dec 2026: one notification hierarchy): a toast says what happened and where, it waits in `S.inbox`,
-  and its town's scene shows a brass marker over the square (`js/world_ui.js` marks, placed clear of the site signs);
-  the toast, the marker or its Activity card opens its full-screen scene, with work running behind it; Decide later or
-  Escape keeps it. Events rolled for time away go to the bell and wait in `S.inbox` too (Home shows one sign, "N decisions waiting" with the first one's name, that opens it (check-in plan, 7 Dec 2026);
-  Activity and Welcome Back count them; owner, 29 Nov), never expire, a chosen one leads on ("Next decision · N left",
-  "Back to <page>"),
-  at most three (`DQ.WORLD_CAP`); choices resolve atomically, unaffordable ones show why, fights need the event's town,
-  every event has a free choice. Buildings can be damaged, never destroyed; repair is cheap. No spendable reputation.
+- **World events** (`js/world_events.js`; owner, 11 Dec 2026: "much less often and have much more impact"): the
+  first an hour into real play (`S.playtime`), then one every 3 to 4 hours, live or for time away, and at most one
+  per absence; away encounters (plan.js) wait for the first 15 minutes. Six events, each able to leave something
+  lasting: a falling star (mine 1,500 ore for star shards, a curio and a recipe), a traveller (a settler worker for a
+  free bed, or a stall: that town's shop 5% cheaper for good), bandits (hunt them in a chain of three fights for a named
+  weapon or chests, or pay a toll for a quiet day), a raid on a restored town (fight it off and the site is fortified:
+  half its effect again and never damaged by events), a travelling merchant (one recipe, egg or gem), and a festival
+  (fund it and that town holds it every week on that weekday, +10% XP there that day). One event waits at most
+  (`DQ.WORLD_CAP` 1); a new one settles the waiting one with its sensible free default (`DQ.worldSettle`). Nothing is
+  lost by waiting or being away: every default is free and harmless, declining never locks anything. An event never
+  opens by itself (owner, 7 Dec 2026: one notification hierarchy): a toast says what happened and where, it waits in
+  `S.inbox`, and its town's scene shows a brass marker over the square (`js/world_ui.js` marks, placed clear of the
+  site signs); the toast, the marker or its Activity card opens its full-screen scene, with work running behind it;
+  Decide later or Escape keeps it. Choices resolve atomically, unaffordable ones show why, fights need the event's
+  town, every event has a free choice; each event's first lasting result puts its curio on the hearth's shelf
+  (`D.CURIOS`). What lasts is saved in `S.worldKept`. Buildings can be damaged, never destroyed; repair is cheap. No
+  spendable reputation.
 - **Away encounters** (plan.js, 21 types): least-seen first, never discarded at capacity, outcomes replace their slot,
   chosen in a large scene; Welcome Back opens with a two-line diary entry written from the real report (town, hour and
   weather now, the main task, the level it brought), then offers Decide later and puts totals and quest progress first.
@@ -1066,9 +1074,9 @@ dated line to the history file.
   `D.UNL` (level-up note, "Next · Lv N"). The mechanics: methods (trade-offs only, through `DQ.extraSpeed`/`dblChance`/
   `extraXp`, saved in `S.depth.method`), the spot's weather or hour (`DQ.townWeather`, `DQ.townLight`; +15% double,
   rare x3; seasons stay visual), spot events (owner, 4 Dec 2026; `tests/spot-events.cjs`: 1 in 400 an action, climbing after
-  400 without one and certain by 800, `DQ.depthEventChance`; a player who is there picks Take it, the event as rolled,
-  Risk it, an even chance of twice the event or nothing with one more rare roll, or Leave it, skill XP instead of
-  goods; left for a minute or away it is Take it, and Welcome Back names it; being there adds one rare roll), quality and
+  400 without one and certain by 800, `DQ.depthEventChance`; it never asks (owner, 11 Dec 2026): it is taken at
+  once with a small note, double for the next six and half the time a by-product or a gem, and Welcome Back names those
+  from time away; being there adds one rare roll), quality and
   records, commissions and bounties from met townsfolk (atomic, 20-minute swap; Defence and Health's in the combat
   header's Bounties; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
   only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting

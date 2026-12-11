@@ -88,7 +88,7 @@ const homeGlance = () => {
  /* kept short (owner, 6 Dec 2026): coins sit in the top bar, an idle hero's "Nothing running" on the rail and Activity in
     the page tabs, so Home says none of them again; the running task keeps its card for its rate */
  return `<div class="home-glance">
-  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id, '', (Q.sceneK && Q.sceneK.home) || 2)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button>${U.marketTag ? U.marketTag() : ''}</section>
+  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id, '', (Q.sceneK && Q.sceneK.home) || 2)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
   ${Q.act ? `<div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="nowactivity" data-a="">${ico('clock')}<b data-b="homerate"></b></button></div>` : ''}
   <section class="panel journey home-next" data-home-unit="goal">
   ${board ? '<h2>Goal Board</h2>' : ''}

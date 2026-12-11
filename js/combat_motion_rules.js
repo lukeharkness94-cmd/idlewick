@@ -38,7 +38,7 @@ const BY_ID = {
   gnarlroot: 'plant', rookmother: 'flier', brinemaw: 'swarm', lanternjack: 'biped', hoarfang: 'beast', cairnwarden: 'giant', bellringer: 'spirit',
   gallowmoth: 'flier', slagmaw: 'blob', ashmatriarch: 'flier', stormram: 'beast', cloudbreaker: 'flier',
   tw_squeak: 'beast', tw_greenknight: 'biped', tw_keeper: 'biped', tw_rimebeard: 'giant', tw_abbot: 'biped', tw_ashka: 'biped', tw_bellringer: 'biped',
-  tw_shadow: 'spirit', ev_hart: 'beast', walrus: 'crawler', elephant_seal: 'crawler'
+  tw_shadow: 'spirit', walrus: 'crawler', elephant_seal: 'crawler'
 };
 /* by the data's body type, then by name: what a new creature falls into without anyone listing it */
 const BODY = { humanoid: 'biped', beast: 'beast', winged: 'flier', spectral: 'spirit', clawed: 'swarm' };

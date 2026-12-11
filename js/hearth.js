@@ -87,7 +87,7 @@ const ROWS = {
   shelf: { slots: [[14, -21], [34, -21], [54, -21], [74, -21]], w: 16, h: 16 },
   bed: { slots: [[206, 208], [244, 208], [282, 208]], w: 30, h: 28 }
 };
-const CURIO_ART = { bloom: ['#e8a0c8', '#5a8a4a'], questmaster: ['#f0c850', '#a8782a'], hart: ['#f4f4f8', '#c8c8d8'], star: ['#f8e070', '#d8a830'], shrine: ['#a8a49a', '#7a766e'], festival: ['#e0405a', '#4a8ad8'], bard: ['#c8904a', '#8a5a2a'], recipes: ['#b8483a', '#f4ecd8'] };
+const CURIO_ART = { bloom: ['#e8a0c8', '#5a8a4a'], questmaster: ['#f0c850', '#a8782a'], star: ['#f8e070', '#d8a830'], traveller: ['#e8dcb8', '#8a6a4a'], bandits: ['#b08a5a', '#5a3a22'], raid: ['#a8b0b8', '#5a626a'], merchant: ['#e0b048', '#8a6a20'], festival: ['#e0405a', '#4a8ad8'], recipes: ['#b8483a', '#f4ecd8'] };
 Q.hearthKeep = () => { const st = S(), out = [];
   const put = (row, list) => { const R = ROWS[row], n = R.slots.length, over = list.length > n;
     list.slice(0, over ? n - 1 : n).forEach((e, i) => out.push(Object.assign({ row, x: R.slots[i][0], y: R.slots[i][1], w: R.w, h: R.h }, e)));
@@ -144,11 +144,12 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
     else if (e.medal) { const X = e.x + 4, Y = e.y + 2, q = P.q || 1; f('#b8483a', X + 2, Y, 2, 6); f('#3a6ac8', X + 4, Y, 2, 6); ell('#8a6a2a', X + 4, Y + 10, 5, 5); ell(brass, X + 4, Y + 10, 4, 4); f('#f4dc8a', X + 2, Y + 8, 2, 1); f('#8a6a2a', X + 3, Y + 10, 3, 1);
       if (q < 1) { ell('#e8c060', X + 3.5, Y + 9.5, 2.5, 2.5); ell(brass, X + 4, Y + 10, 2, 2); f('#fff4c0', X + 2, Y + 8, q, q); f('#e05a4a', X + 2, Y, q, 6); f('#6a9ae8', X + 4, Y, q, 6); } }
     else if (e.curio) { const [a, b] = CURIO_ART[e.id] || ['#d8c8a0', '#8a7a5a'], X = e.x + 3, Y = e.y + 4;
-      if (e.id === 'hart') { f(a, X + 2, Y + 4, 6, 8); f(b, X + 2, Y + 10, 6, 2); f(a, X, Y, 1, 4); f(a, X + 9, Y, 1, 4); f(a, X + 1, Y + 2, 2, 1); f(a, X + 7, Y + 2, 2, 1); f('#3a3030', X + 3, Y + 6, 1, 1); f('#3a3030', X + 6, Y + 6, 1, 1); }
+      if (e.id === 'traveller') { f(b, X, Y + 3, 10, 8); f(a, X + 1, Y + 4, 8, 6); f(b, X + 3, Y + 4, 1, 6); f(b, X + 6, Y + 4, 1, 6); f('#c0483a', X + 4, Y + 6, 2, 2); }
       else if (e.id === 'star') { f('#4a4a5a', X, Y + 9, 10, 3); f(a, X + 4, Y + 2, 2, 7); f(a, X + 1, Y + 5, 8, 2); f('#fff8d0', X + 4, Y + 4, 1, 1); f(b, X + 5, Y + 7, 1, 2); }
-      else if (e.id === 'shrine') { f(b, X + 1, Y + 2, 8, 10); f(a, X + 2, Y + 3, 6, 9); f(b, X, Y + 1, 10, 2); f('#f0d060', X + 4, Y + 6, 2, 3); }
+      else if (e.id === 'bandits') { f(b, X + 4, Y + 4, 2, 8); f(b, X, Y + 1, 10, 5); f(a, X + 1, Y + 2, 8, 3); f('#3a2a1a', X + 2, Y + 3, 1, 1); f('#3a2a1a', X + 4, Y + 3, 2, 1); f('#3a2a1a', X + 7, Y + 3, 1, 1); }
+      else if (e.id === 'raid') { f(b, X + 1, Y + 8, 8, 3); f(a, X + 2, Y + 8, 6, 1); f(a, X + 4, Y + 1, 2, 8); f(b, X + 5, Y + 1, 1, 8); f(a, X + 3, Y + 3, 1, 1); }
+      else if (e.id === 'merchant') { f(b, X + 4, Y, 2, 2); f(b, X + 2, Y + 2, 6, 2); f(a, X + 1, Y + 4, 8, 6); f(b, X + 1, Y + 9, 8, 1); f('#fff0b0', X + 2, Y + 5, 2, 2); f('#3a2a1a', X + 4, Y + 10, 2, 2); }
       else if (e.id === 'festival') { f(a, X + 3, Y, 4, 4); f(b, X + 1, Y + 4, 3, 8); f(a, X + 6, Y + 4, 3, 8); f(mix(a, '#000000', .25), X + 4, Y + 1, 2, 2); }
-      else if (e.id === 'bard') { ell(a, X + 4, Y + 9, 4, 3); f(b, X + 4, Y, 2, 8); f(b, X + 3, Y, 4, 1); f('#3a2414', X + 4, Y + 9, 2, 1); f('#f4ecd8', X + 5, Y + 1, 1, 7); }
       else { f(a, X, Y + 3, 10, 9); f(mix(a, '#000000', .3), X, Y + 11, 10, 1); f(b, X + 1, Y + 4, 8, 6); f(a, X + 5, Y + 3, 1, 8); } }
     else if (e.row === 'bed') { const X = e.x, base = e.y + 26;
       /* the sleeper first, then the basket's front rim over its feet */

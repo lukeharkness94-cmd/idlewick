@@ -529,10 +529,7 @@ const wolfFront = () => { const s = Spr(32, 32), f = R.fur, d = R.furDark, w = r
   s.ell(16, 11, 5, 4.4, f); s.rect(14, 13, 5, 4, f); s.rect(15, 14, 3, 3, w); s.fix(16, 17, A.INK); s.fix(15, 17, f.out); s.fix(17, 17, f.out);
   A.EYES(s, 13, 11, { kind: 'glow', col: '#f2c040' }); A.EYES(s, 19, 11, { kind: 'glow', col: '#f2c040' });
   return s; };
-/* the Moonlit Hart head-on (world_ui.js draws it side-on) */
-const hartFront = () => { const s = A.drawView('front', () => A.BUILD.deer({ fur: '#e8f0ff', antler: '#f4e8c0' }));
-  for (const [x, y] of [[4, 8], [27, 5], [26, 18], [3, 22]]) s.fix(x, y, '#ffffff'); s.fix(14, 6, '#3a5a9a'); s.fix(18, 6, '#3a5a9a'); return s; };
-const OWN = { chicken: { front: chickenFront }, goblin: { side: goblinSide }, wolf: { front: wolfFront }, ev_hart: { front: hartFront } };
+const OWN = { chicken: { front: chickenFront }, goblin: { side: goblinSide }, wolf: { front: wolfFront } };
 
 /* ================= registration ================= */
 A.VIEWS = A.VIEWS || { front: {}, side: {} }; A.BIG_VIEWS = A.BIG_VIEWS || { front: {}, side: {} };

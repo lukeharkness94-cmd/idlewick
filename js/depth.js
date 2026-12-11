@@ -503,9 +503,9 @@ if (D.ITEM_CAT) D.ITEM_CAT.curio = 'jewel';
 DQ.depthRareOf = key => rareOfKey[key] || null;
 D.DEPTH_RARE_CHANCE = 1 / 2000; D.DEPTH_LEGEND_CHANCE = 1 / 2000; D.DEPTH_LEGEND_GUARANTEE = 2500;   /* owner, 4 Dec 2026: the older legends as easy as the seven new ones */
 D.DEPTH_FINE = .08; D.DEPTH_PRIZE = .015; D.DEPTH_MASTER = .01; D.DEPTH_BY = .05; D.DEPTH_EVENT = 1 / 400; D.DEPTH_EVENT_LEN = 6;
-/* spot events you choose (owner, 4 Dec 2026): the chance climbs after 400 actions without one and is certain by 800; a
-   player who is there picks Take it, Risk it or Leave it, and after 60 seconds, or away, it is Take it */
-D.DEPTH_EVENT_PITY = 400; D.DEPTH_EVENT_SURE = 800; D.DEPTH_EVENT_ASK = 60000; D.DEPTH_EVENT_RISK = .5; D.DEPTH_EVENT_LEAVE = 18;
+/* spot events (owner, 4 Dec 2026): the chance climbs after 400 actions without one and is certain by 800. They never ask
+   (owner, 11 Dec 2026: fewer, weightier decisions): the event is taken at once and a small note says so */
+D.DEPTH_EVENT_PITY = 400; D.DEPTH_EVENT_SURE = 800;
 DQ.depthEventChance = n => n >= D.DEPTH_EVENT_SURE ? 1 : n <= D.DEPTH_EVENT_PITY ? D.DEPTH_EVENT : D.DEPTH_EVENT * (1 + 4 * (n - D.DEPTH_EVENT_PITY) / (D.DEPTH_EVENT_SURE - D.DEPTH_EVENT_PITY));
 
 /* ---------- the chosen method and the bonuses at a spot ---------- */
@@ -588,10 +588,9 @@ DQ.depthCycle = (a, made, extra) => {
   if (ok && !NATIVE.has(kind) && kind !== 'survey' && kind !== 'drill' && kind !== 'alch') { const p = depthDbl(sk, key); if (p > 0 && chance(p)) { if (xpFamily) xp(sk, r ? r.xp : 0); else doubleYield(y, sk); } }
   /* a spot event under way doubles the yield; it ends when its actions run out or you move on */
   let ev = z.event;
-  /* a choice still open: it waits a minute, then it is Take it; moving on takes it too */
-  if (ev && ev.pending && (ev.key !== key || GT() >= (ev.askUntil || 0))) { DQ.depthEventChoose('take', true); ev = z.event; }
-  if (ev && ev.pending) { /* the event waits for the answer */ }
-  else if (ev && (ev.key !== key || GT() > (ev.until || 0))) { z.event = null; if (ev.key !== key) say(`${ev.name} at ${keyName(ev.key).toLowerCase()} is over.`, ''); }
+  /* one saved from when events asked: it is taken now */
+  if (ev && ev.pending) { delete ev.pending; delete ev.askUntil; delete ev.seen; DQ.depthEventChoose('take', true); ev = z.event; }
+  if (ev && (ev.key !== key || GT() > (ev.until || 0))) { z.event = null; if (ev.key !== key) say(`${ev.name} at ${keyName(ev.key).toLowerCase()} is over.`, ''); }
   else if (ev && ok) { if (xpFamily) xp(sk, r ? r.xp : 0); else doubleYield(y, sk); ev.left--; if (ev.left <= 0) { z.event = null; say(`${ev.name} is over.`, ''); } }
   /* a new event */
   if (ok && !z.event && reached(sk, 'event') && kind !== 'drill' && kind !== 'alch') { z.evCount = (z.evCount || 0) + 1; if (chance(DQ.depthEventChance(z.evCount))) { z.evCount = 0; startEvent(sk, key, r ? r.xp : 0); } }
@@ -623,28 +622,18 @@ const startEvent = (sk, key, xpEach) => { const c = CFG[sk] || {}, names = c.eve
   /* being there when it starts: one extra rare roll (never while away or hidden), and the choice is yours */
   const watching = !silent() && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && typeof document !== 'undefined' && !document.hidden;
   Z().event = { sk, key, name, left: D.DEPTH_EVENT_LEN, until: GT() + 15 * MIN, gift: gift && D.ITEMS[gift] ? gift : null, at: Date.now(), xpEach: Math.max(0, Math.round(xpEach || 0)) };
-  if (watching) { const ev = Z().event; ev.seen = true; ev.pending = true; ev.askUntil = GT() + D.DEPTH_EVENT_ASK; if (SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
-    say(`${name} at ${keyName(key).toLowerCase()}! Take it, risk it or leave it.`);
-    note({ key: 'depthevent', icon: (D.SK[sk] || {}).ic || 'star', col: '#f3d58a', title: name + '!', text: `Take it, risk it or leave it. Left alone for a minute, you take it.` });
-    if (DQ.emit) DQ.emit('depthevent', ev); return; }
+  /* it never asks (owner, 11 Dec 2026: fewer decisions): being there still adds one rare roll, and a small note says so */
+  if (watching && SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
   if (DQ.sim && DQ.sim.on && !DQ.forecasting) (DQ.sim.spotEvents || (DQ.sim.spotEvents = [])).push({ name, key, gift: Z().event.gift });
   DQ.depthEventChoose('take', true); };
-/* the three answers. Take it: the event as rolled. Risk it: an even chance of twice the event (and one more rare roll)
-   or nothing. Leave it: no goods, the skill's XP instead */
-DQ.depthEventChoose = (choice, auto) => { const z = Z(), ev = z.event; if (!ev || (ev.pending === false) || (!ev.pending && !auto)) return false;
-  const where = keyName(ev.key).toLowerCase(), gift = ev.gift; ev.pending = false; delete ev.askUntil; ev.until = GT() + 15 * MIN;
-  if (choice === 'risk' && !auto) { if (SPOT[ev.key] && SPOT[ev.key].rare) rareRoll(ev.sk, ev.key, 1);
-    if (chance(D.DEPTH_EVENT_RISK)) { ev.left = D.DEPTH_EVENT_LEN * 2; if (gift) give(gift, 2); ev.choice = 'risk';
-      say(`${ev.name} at ${where}: the risk paid. Double for the next ${ev.left}${gift ? `, and 2 ${nm(gift).toLowerCase()}` : ''}.`); }
-    else { z.event = null; say(`${ev.name} at ${where}: you pushed your luck and it left.`, ''); } }
-  else if (choice === 'leave' && !auto) { const got = xp(ev.sk, ev.xpEach * D.DEPTH_EVENT_LEAVE); z.event = null; say(`You let ${ev.name.toLowerCase()} pass and learned from watching${got ? `: +${Math.round(got).toLocaleString('en-GB')} ${D.SK[ev.sk].name} XP` : ''}.`); }
-  else { ev.choice = 'take'; if (gift) give(gift, 1);
+/* the event as rolled: double for the next few and, half the time, a by-product or a gem */
+DQ.depthEventChoose = (choice, auto) => { const z = Z(), ev = z.event; if (!ev || ev.choice) return false;
+  const where = keyName(ev.key).toLowerCase(), gift = ev.gift; ev.until = GT() + 15 * MIN;
+  { ev.choice = 'take'; if (gift) give(gift, 1);
     say(`${ev.name} at ${where}! Double for the next ${D.DEPTH_EVENT_LEN}${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`);
-    if (!ev.seen) note({ key: 'depthevent', icon: (D.SK[ev.sk] || {}).ic || 'star', col: '#f3d58a', title: ev.name + '!', text: `Double for the next ${D.DEPTH_EVENT_LEN} at ${where}.` });
-    if (DQ.emit && !silent() && !ev.seen) DQ.emit('depthevent', ev); }
-  if (!auto) { DQ.save && DQ.save(); DQ.emit && DQ.emit('ui'); }
+    note({ key: 'depthevent', icon: (D.SK[ev.sk] || {}).ic || 'star', col: '#f3d58a', title: ev.name + '!', text: `Double for the next ${D.DEPTH_EVENT_LEN} at ${where}.` });
+    if (DQ.emit && !silent()) DQ.emit('depthevent', ev); }
   return true; };
-UI.DO = UI.DO || {}; UI.DO.dpevent = c => { DQ.depthEventChoose(c); UI.render && UI.render(false); };
 /* Welcome Back names the events taken while away */
 if (UI.welcomeBody && !UI.welcomeBody._spot) { const w0 = UI.welcomeBody; UI.welcomeBody = (sum, gap) => { let html = w0(sum, gap); const evs = sum && sum.spotEvents;
   if (evs && evs.length) { const first = evs[0], more = evs.length - 1; html += `<p class="wb-spot">${ico('star')}${esc(first.name)} at ${esc(keyName(first.key).toLowerCase())}${more ? ` and ${more} more lucky ${more === 1 ? 'spell' : 'spells'}` : ''} while you were away. You took ${more ? 'them' : 'it'}: double for ${D.DEPTH_EVENT_LEN} each time.</p>`; }
@@ -915,8 +904,6 @@ const condHtml = key => { const sk = skillOfKey(key), c = condOf(key); if (!c ||
   return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${verb} ${condWord(c)}. ${condWord(c)[0].toUpperCase() + condWord(c).slice(1)}: ${bonus[0].toLowerCase() + bonus.slice(1)}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}">${condImg(c)}<b>Best ${esc(condWord(c))}</b>${on ? '<i class="dp-on">now ✓</i>' : ''}</span>`; };
 const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !(key === 'research' && ev.key === 'research'))) return '';
   const w = words(ev.sk);
-  if (ev.pending) { const secs = Math.max(0, Math.ceil(((ev.askUntil || 0) - GT()) / 1000)), g = ev.gift ? nm(ev.gift).toLowerCase() : '';
-    return `<span class="dp-event dp-ask" data-dpk="event">${ico('star')}<b>${esc(ev.name)}!</b><span class="btnrow"><button type="button" class="btn sm primary" data-do="dpevent" data-a="take" data-tip="text:Double your ${esc(w[0])} for ${D.DEPTH_EVENT_LEN} ${esc(w[1])}${g ? ', and ' + esc(g) : ''}. This is what happens if you leave it for a minute.">Take it</button><button type="button" class="btn sm" data-do="dpevent" data-a="risk" data-tip="text:An even chance: double for ${D.DEPTH_EVENT_LEN * 2} ${esc(w[1])}${g ? ' and 2 ' + esc(g) : ''}, or nothing. One more chance of the rare find either way.">Risk it</button><button type="button" class="btn sm" data-do="dpevent" data-a="leave" data-tip="text:Take nothing. ${ev.xpEach ? '+' + (ev.xpEach * D.DEPTH_EVENT_LEAVE).toLocaleString('en-GB') + ' ' + esc(D.SK[ev.sk].name) + ' XP instead.' : 'Skill XP instead.'}">Leave it</button></span><small>Take it in ${secs}s</small></span>`; }
   return `<span class="dp-event" data-dpk="event">${ico('star')}<b>${esc(ev.name)}!</b><span>Doubles your ${esc(w[0])} for ${ev.left} more ${esc(ev.left === 1 ? w[1].replace(/(es|s)$/, '') : w[1])}</span></span>`; };
 /* what a spot hides and keeps: its rare thing (a silhouette until found), records, the legend, its by-product */
 const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;

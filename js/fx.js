@@ -142,7 +142,7 @@ DQ.NOTE_TIERS = [
   T_(BIG, /^lvlsys:/, 'Something new'),
   /* toast: everyday news */
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
-  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$)/),
+  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:)/),
   T_(TOAST, /^(mini:|death$|stopped$|qskip$|unpaid$|firstarmour$|overflow$)/),
   T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
   T_(TOAST, /^(discovery:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),

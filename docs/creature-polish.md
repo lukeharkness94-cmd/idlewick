@@ -64,7 +64,7 @@ batch writes **only its own file**, already created and loaded so no batch edits
 
 | batch | file | subjects | count |
 | --- | --- | --- | --- |
-| 1 | `js/pixel_polish_1.js` | Big game: deer, elk, moose, reindeer, goats, ibex, argali, yak, musk ox, aurochs, bison, buffalo, gaur, eland, boar, black and polar bear, seals, walrus; the farm's sheep, cow, pig and goat; the ice wolf, the hound and the white hart (world event) | 30 |
+| 1 | `js/pixel_polish_1.js` | Big game: deer, elk, moose, reindeer, goats, ibex, argali, yak, musk ox, aurochs, bison, buffalo, gaur, eland, boar, black and polar bear, seals, walrus; the farm's sheep, cow, pig and goat; the ice wolf and the hound | 29 |
 | 2 | `js/pixel_polish_2.js`, plus `js/town_life.js`, `js/work_scenes.js`, `js/farm_scene.js` | Small game and birds (chicken, rabbit, hare, fox, lynx, wolverine, beaver, dove, mallard, goose, grouse, capercaillie, turkey, bustard), the hive; the wisp and orb companions (toast, cinder, bogwisp, bubbles, hollowling) and stormchick; the town yard animals, the work scenes' small life and the farm's crows (canvas painters in their own files) | 22 + 3 painters |
 | 3 | `js/pixel_polish_3.js` | People, humanoid creatures and giants (smuggler, pirates, raider, zombie, skeleton, imp, emberlord, void knight, tide thief, drowned sailor, kobold, bog hag, ash cultist, sky pirate, gale hermit, wreckling, hollow wight, troll, yeti, cloud giant, the two golems), the humanoid companions (biscuit, gobbo, frostling) and their tower floors, including the floors of the hand-drawn goblins, scarecrow and bramble witch | 26 + 13 floors |
 | 4 | `js/pixel_polish_4.js` (kept for shared helpers), plus `js/town_scene.js`, `js/folk.js`, `js/life_rules.js` / `js/life.js`, `js/opening_art.js` | Townsfolk chibis (`A.townFolk`), the 31 quest givers' portraits (`DQ.folkUrl`, `DQ.folkFrameUrl`), the eight shopkeepers (`DQ.LIFE.KEEPERS`) and the opening's cast | 4 painters, 31 portraits |
@@ -79,7 +79,7 @@ belly on legs, hood on face), `socket` sinks the eyes and `bounce` lifts the sha
 without grain. The golems are bodies of stones: squared, uneven boulders of many sizes (a great chest and shoulder
 mass, arms of stacked boulders), each lit as a solid, sunk into dark joints with occlusion below and right, one core
 shadow over the mass and the head's shadow on the chest; the magma golem's lava joints light the stone beside them.
-Near-white coats (the polar bear, the white hart, the yeti, the mountain goat, the ice wolf, the cow, goat and sheep,
+Near-white coats (the polar bear, the yeti, the mountain goat, the ice wolf, the cow, goat and sheep,
 white rumps and bellies, the cloud giant's beard and cloud) are modelled by their shadows (`A.POLISH_3D.pale` and
 `paleEdge`): a warm cream base, cool blue-lilac shadow planes, a cool reflected edge and the underside in shadow.
 The kobold's candle flame is told by contrast at its small size: an orange skirt, a yellow body, a white-hot core and
@@ -240,7 +240,6 @@ group's front and side at 96 and 128 px.
 | `sky_pirate` | Sky pirate | people / humanoids | pixel_polish_3.js `PEOPLE.sky_pirate` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.sky_pirate` side (people model) (A.POLISH.own) | polished | 3 |
 | `void_stalker` | Void stalker | monsters | pixel_polish_5.js `voidF` (A.POLISH.own) | pixel_polish_5.js `voidS` (A.POLISH.own) | polished | 5 |
 | `hollow_wight` | Hollow wight | people / humanoids | pixel_polish_3.js `KNIGHTS.hollow_wight` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.hollow_wight` side (people model) (A.POLISH.own) | polished | 3 |
-| `ev_hart` | Something | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 
 ### Creatures with 64 × 64 views (taller than the hero)
 

@@ -38,7 +38,7 @@ const H = {
   mudling: .6, goblin_raider: 1.2, gnarlroot: 3.2, rookmother: 2.4, brinemaw: 2.8, lanternjack: 2.6, hoarfang: 2.0, cairnwarden: 3.6, bellringer: 2.6,
   gallowmoth: 2.6, slagmaw: 3.0, ashmatriarch: 4.2, stormram: 2.6, cloudbreaker: 3.8,
   tw_squeak: 1.0, tw_greenknight: 2.4, tw_keeper: 2.3, tw_rimebeard: 2.9, tw_abbot: 2.4, tw_ashka: 2.7, tw_bellringer: 2.5, tw_shadow: 3.4,
-  ev_raider: 1.78, ev_bandits: 1.78, ev_hart: 1.8
+  ev_raider: 1.78, ev_bandits: 1.78
 };
 /* a creature nobody listed: from its name first, then from how its body moves */
 const WORDS = [[/\b(rat|mouse|rabbit|hare)s?\b/i, .3], [/\b(chicken|dove|pigeon|grouse|duck|mallard)s?\b/i, .4], [/\b(spider|mite|beetle)s?\b/i, .6], [/\b(goblin|kobold|imp)s?\b/i, 1.2],

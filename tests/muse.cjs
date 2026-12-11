@@ -111,9 +111,10 @@ const { chromium } = require('playwright');
    Q.give('chart_willowbrook',1);Q.qev('catch','shrimp',5);check('side route completes its own objectives',Q.questState(D.QM.wren_field_notes)==='ready');
    Q.claimQuest('wren_field_notes');check('side story teaches permanent recipe',Q.recipeKnown('wren_supper'));
 
-   reset();Q.S.projects.well=true;check('restored town offers occasion',Q.worldFire('occasion_willowbrook',{quiet:true}));
-   const invitation=Q.S.inbox.find(e=>e.ev==='occasion_willowbrook');Q.save();Q.load();
-   check('occasion persists through reload',Q.S.inbox.some(e=>e.id===invitation.id));
+   /* a restored town's occasion is now its festival (11 Dec 2026): funded once, it comes back every week */
+   reset();for(const id of ['well','inn'])Q.S.projects[id]=true;Q.S.coins=5000;check('restored town offers its festival',Q.worldFire('festival',{quiet:true}));
+   const invitation=Q.S.inbox.find(e=>e.ev==='festival');check('the festival is the town occasion',/Mabel/.test(invitation.text));Q.save();Q.load();
+   check('festival persists through reload',Q.S.inbox.some(e=>e.id===invitation.id));
 
    reset();grantLevel('fishing',30);Q.startAct('fish','shrimp',{quiet:true});const sum=Q.simulate(60000,60000,{report:true});
    check('offline work passes former regional ceiling',sum.xp.fishing>0&&!sum.ceiling&&Q.act?.kind==='fish');

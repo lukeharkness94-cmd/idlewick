@@ -1,5 +1,5 @@
 /* node tests/creature-polish-1.cjs - polished batch 1 (docs/creature-polish.md; js/pixel_polish_1.js): the big game,
-   the farm's cow, pig, goat and sheep, the ice wolf, the lava hound and the white hart. Every subject of the batch is
+   the farm's cow, pig, goat and sheep, the ice wolf and the lava hound. Every subject of the batch is
    registered with A.POLISH.own in both views (the 64 x 64 views too where the creature already had them), each view is
    a new drawing (not the old builder's), no two subjects of the batch share a silhouette, the side views face right,
    and the roster marks each row polished in pixel_polish_1.js. tests/creature-polish.cjs checks the shared rules (box,
@@ -14,11 +14,10 @@ const load = n => vm.runInContext(fs.readFileSync(path.join(root, 'js', n + '.js
 ['util', 'data', 'creatures_expanded', 'creature_roster', 'hunt_tiers_data', 'skill_expansion_data', 'data2', 'data3', 'economy', 'skills_new_data', 'beastmastery_data', 'hunting_loop_data', 'crosslinks_data', 'state', 'rare_weapons', 'infused_gear', 'weapon_kinds'].forEach(load);
 const Q = ctx.DQ; Q.ui = { V: {}, DO: {}, B: {}, homeSections: [] };
 ['journey', 'adventures', 'pixelart', 'pixel_items', 'pixel_creatures', 'pixel_roster', 'pixel_hunt', 'pixel_world', 'pixel_icons', 'skills_new_art', 'beastmastery_art', 'pixel_items_armour', 'pixel_items_weapons', 'pixel_items_weapons2', 'pixel_items_materials', 'pixel_items_food', 'pixel_items_hunt', 'pixel_nodes', 'pixel_bosses', 'pixel_minibosses', 'pixel_views', 'pixel_hand_1', 'pixel_big_beasts', 'pixel_big_fronts'].forEach(n => { try { load(n); } catch (e) { if (n.startsWith('pixel')) throw e; } });
-try { load('world_ui'); } catch (e) { /* the white hart's spec lives with the world events */ }
 const A = Q.pixelArt, D = Q.data;
 /* the old drawings, before the polished files replace them: each subject's builder view and, where it had one, its 64 x 64 view */
 const BATCH = ['boar', 'sheep', 'red_deer', 'seal', 'mountain_goat', 'woolly_yak', 'roe_deer', 'fallow_deer', 'ibex', 'black_bear', 'reindeer', 'elk', 'musk_ox', 'aurochs', 'moose', 'bison',
-  'water_buffalo', 'argali', 'walrus', 'giant_eland', 'cape_buffalo', 'elephant_seal', 'gaur', 'polar_bear', 'icewolf', 'hound', 'ev_hart', 'cow', 'pig', 'goat'];
+  'water_buffalo', 'argali', 'walrus', 'giant_eland', 'cape_buffalo', 'elephant_seal', 'gaur', 'polar_bear', 'icewolf', 'hound', 'cow', 'pig', 'goat'];
 const BIG = ['polar_bear', 'elephant_seal'];
 const mask = s => s.render().map(Boolean).join('');
 const old = {}; for (const id of BATCH) old[id] = { front: mask(A.creatureView(id, 'front')), side: mask(A.creatureView(id, 'side')) };
@@ -27,10 +26,10 @@ const oldBig = {}; for (const id of BIG) oldBig[id] = { front: A.BIG_VIEWS.front
 const P = A.POLISH;
 let checks = 0; const check = (name, fn) => { fn(); checks++; console.log('PASS', name); };
 
-check('the batch is thirty real subjects: hunting animals, creatures, the farm\'s livestock and the white hart', () => {
-  assert.equal(new Set(BATCH).size, 30);
+check('the batch is twenty-nine real subjects: hunting animals, creatures and the farm\'s livestock', () => {
+  assert.equal(new Set(BATCH).size, 29);
   const animals = new Set(Object.keys(A.ANIMAL || {}));
-  for (const id of BATCH) assert.ok((D.MON && D.MON[id]) || animals.has(id) || id === 'ev_hart' || (D.HUNT_GROUND && JSON.stringify(D.HUNT_GROUND).includes('"' + id + '"')), id + ' is a creature, hunting animal or farm animal');
+  for (const id of BATCH) assert.ok((D.MON && D.MON[id]) || animals.has(id) || (D.HUNT_GROUND && JSON.stringify(D.HUNT_GROUND).includes('"' + id + '"')), id + ' is a creature, hunting animal or farm animal');
 });
 check('every batch-1 subject is polished in both views, drawn by pixel_polish_1.js', () => {
   for (const id of BATCH) { assert.ok(P.polished().includes(id), id + ' registered with A.POLISH.own');

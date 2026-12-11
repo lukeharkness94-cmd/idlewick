@@ -1056,7 +1056,7 @@ test('eggs: a beast arrives as an egg, hatches once its time has passed, and sav
   const old=JSON.parse(JSON.stringify(q.S));delete old.pets.eggs;assert.ok(q.validateSave(old),'saves from before eggs load');q.S=old;assert.equal(q.eggs().length,0);
 });
 /* ---------- World Life (Dec 2026): museum, hidden recipes, towers, events, audio. Spec T1 to T8. ---------- */
-const world=()=>{const h=harness();for(const n of ['secret_recipes','lore','hunting','minibosses','towers','museum','journal','world_events'])h.load(n);h.q.S=h.q.newState();h.q.fxDirty();h.q.worldReset();return h;};
+const world=()=>{const h=harness();for(const n of ['secret_recipes','lore','hunting','minibosses','towers','museum','journal','rare_weapons','world_events'])h.load(n);h.q.S=h.q.newState();h.q.fxDirty();h.q.worldReset();return h;};
 test('T1 pre-update saves load cleanly: nothing free, additive defaults',()=>{
   const {q}=world();const S=q.S,D=q.data;const old=JSON.parse(JSON.stringify(S));for(const k of ['museum','recipes','towers','damaged'])delete old[k];
   assert.ok(q.validateSave(old),'a save without the new fields is valid');q.S=old;q.fxDirty();
@@ -1066,73 +1066,92 @@ test('T1 pre-update saves load cleanly: nothing free, additive defaults',()=>{
   assert.equal(Object.values(D.TOWERS).some(T=>q.have(T.prize)>0),false,'no tower prizes');
   const snap=q.exportSave();assert.ok(q.importSave(snap),'and it round-trips with the new fields');
 });
-test('T2 event timing: not in the first 15 minutes, 30 to 60 minutes apart; a fired event waits in the inbox and never expires (owner, 26 Nov 2026)',()=>{
+test('T2 event timing: the first after an hour of play, then every 3 to 4 hours, one waiting; the next settles the last with its free default (owner, 11 Dec 2026)',()=>{
   const {q}=world();const W=q.worldState,S=q.S,MIN=60000;const play=min=>{for(let i=0;i<min*60/5;i++)q.worldTick(5000);};const wait=()=>(S.inbox||[]).filter(e=>e.type==='world');
-  assert.ok(W.next>=15*MIN,'first event no sooner than 15 minutes');play(14.9);assert.equal(W.fired,0,'nothing in the first 15 minutes');
+  assert.ok(W.next>=60*MIN,'first event no sooner than an hour');play(59.9);assert.equal(W.fired,0,'nothing in the first hour');
   /* a closed game adds no time to the play clock: one enormous gap counts as at most five seconds */
   const before=W.played;q.worldTick(8*3600*1000);assert.ok(W.played-before<=5000,'time away is not counted as play');
   q.sim.on=true;const p0=W.played;q.worldTick(5000);q.sim.on=false;assert.equal(W.played,p0,'offline catch-up never advances the play clock');
-  let guard=0;while(!wait().length&&guard++<60)play(1);assert.equal(W.fired,1,'one event after the window');assert.equal(wait().length,1,'it waits in the inbox');assert.ok(W.played>=15*MIN&&W.played<=46*MIN,'the first comes between 15 and 45 minutes of play');
+  let guard=0;while(!wait().length&&guard++<60)play(1);assert.equal(W.fired,1,'one event after the window');assert.equal(wait().length,1,'it waits in the inbox');assert.ok(W.played>=60*MIN&&W.played<=91*MIN,'the first comes between 60 and 90 minutes of play');
   const e=wait()[0];assert.ok(e.data&&e.title&&e.opts.length>=2&&q.data.WORLD_EVENT[e.ev],'the waiting event keeps its data and choices');
-  const at=W.played,gap=W.next-at;assert.ok(gap>=30*MIN-1&&gap<=60*MIN+1,'the next is 30 to 60 minutes on');
-  const f=W.fired;play(gap/MIN-1);assert.equal(W.fired,f,'not before its time');play(2);assert.equal(W.fired,f+1,'and then it comes');
-  play(6*60);assert.equal(wait().length,q.WORLD_CAP,'at most three world events wait at once');assert.equal(new Set(wait().map(x=>x.ev)).size,wait().length,'never two of the same kind');
-  const ids=JSON.stringify(wait().map(x=>x.id));play(3*60);assert.equal(JSON.stringify(wait().map(x=>x.id)),ids,'waiting events never expire and are never replaced');
-  for(const def of q.data.WORLD_EVENTS)assert.ok(def.title&&def.choices&&def.lapse&&def.ok&&def.make,'event '+def.id+' is complete data');assert.ok(q.data.WORLD_EVENTS.length>=10);
+  const at=W.played,gap=W.next-at;assert.ok(gap>=180*MIN-1&&gap<=240*MIN+1,'the next is 3 to 4 hours on');
+  const f=W.fired;play(gap/MIN-1);assert.equal(W.fired,f,'not before its time');assert.equal(wait()[0].id,e.id,'a waiting event never expires');
+  play(2);assert.equal(W.fired,f+1,'and then it comes');assert.equal(wait().length,q.WORLD_CAP,'one waits at most');assert.equal(q.WORLD_CAP,1);
+  assert.notEqual(wait()[0].id,e.id,'the old one made room');assert.ok((S.journal||[]).some(j=>j.text.startsWith(e.title+':')),'settled with its default, in the journal');
+  assert.equal(q.data.WORLD_EVENTS.length,6,'six events');
+  for(const def of q.data.WORLD_EVENTS){assert.ok(def.title&&def.choices&&def.ok&&def.make&&def.auto,'event '+def.id+' is complete data');}
 });
-test('T3 ignoring an event is harmless; a raid damages buildings, never destroys them; repair restores them fully',()=>{
-  const {q}=world();const S=q.S,D=q.data,W=q.worldState;S.coins=5000;
+test('T3 ignoring an event is harmless: every one waits, costs nothing and has a free default; a raid damages buildings only in a lost defence, never destroys them',()=>{
+  const {q}=world();const S=q.S,D=q.data;S.coins=5000;for(const k of ['mining'])S.unlocked[k]=true;
   for(const [id,p] of Object.entries(D.PROJECTS))if(p.town===S.town)S.projects[id]=true;q.fxDirty();const fx0=JSON.stringify(q.fx().speed),coins=S.coins;
-  /* every event, left waiting: nothing is lost, and every one offers a choice that costs nothing */
-  for(const def of D.WORLD_EVENTS){S.inv.log_normal=40;S.inbox=[];if(!def.ok())continue;assert.ok(q.worldFire(def.id),def.id);for(let i=0;i<13*12;i++)q.worldTick(5000);
+  for(const def of D.WORLD_EVENTS){S.inbox=[];if(!def.ok())continue;assert.ok(q.worldFire(def.id),def.id);for(let i=0;i<13*12;i++)q.worldTick(5000);
     const e=S.inbox.find(x=>x.ev===def.id);assert.ok(e,def.id+' still waiting after 13 minutes');assert.equal(S.coins,coins,def.id+' cost nothing');assert.equal(Object.keys(S.damaged||{}).length,0,def.id+' damaged nothing');
-    assert.ok(q.worldChoicesFor(e.id).some(c=>c.ok&&!c.can&&!c.fight&&!c.doing),def.id+' has a free choice');}
-  S.inbox=[];assert.ok(q.worldFire('raid'));assert.ok(q.worldChoose('hide'));const hit=Object.keys(S.damaged);assert.ok(hit.length>=2&&hit.length<=3,'2 to 3 buildings damaged');
-  assert.equal(S.inbox.length,0,'the choice settles the event');
-  for(const id of hit)assert.equal(S.projects[id],true,'still built, only damaged');q.fxDirty();
-  if(hit.some(id=>D.PROJECTS[id].fx))assert.notEqual(JSON.stringify(q.fx().speed)+JSON.stringify(q.fx().grow)+q.fx().xpAll,fx0+JSON.stringify(q.fx().grow)+'x','a damaged building gives no bonus');
+    const ctx=Object.assign({},e.data,{town:e.town}),a=typeof def.auto==='function'?def.auto(ctx):def.auto,c=q.worldChoicesFor(e.id).find(x=>x.id===a);assert.ok(c&&c.ok&&!c.fight&&!c.doing&&!/coins/.test(c.sub||''),def.id+' defaults to a free choice ('+a+')');}
+  S.inbox=[];assert.ok(q.worldFire('raid'));assert.ok(q.worldChoose('watch'));assert.equal(Object.keys(S.damaged||{}).length,0,'the watch sees it off');assert.equal(S.inbox.length,0,'the choice settles the event');
+  const hit=q.damageBuildings(2,S.town);assert.equal(hit.length,2);for(const id of hit)assert.equal(S.projects[id],true,'still built, only damaged');q.fxDirty();
   for(const id of hit){const c=q.repairCost(id);assert.ok(c>0&&c<=Math.max(20,(D.PROJECTS[id].cost.coins||100)*.15)+1,'repair is modest');assert.ok(q.repair(id));}
   assert.equal(Object.keys(S.damaged).length,0);q.fxDirty();assert.equal(JSON.stringify(q.fx().speed),fx0,'bonuses are back in full');
   assert.ok((S.journal||[]).some(e=>/Something is coming/.test(e.text)),'the outcome is in the journal');
 });
-test('T9 time away rolls world events at the play rate: none under 30 minutes, about one per 45, capped at three, never in forecasts',()=>{
+
+test('T9 time away rolls world events at the play rate: none in the first hour of play, at most one per absence, never in forecasts',()=>{
   const {q}=world();const S=q.S,MIN=60000;const wait=()=>(S.inbox||[]).filter(e=>e.type==='world');
-  S.playtime=60000;q.worldReset();S.inbox=[];q.makeAwayEvents({},8*60*MIN);assert.equal(S.inbox.length,0,'a hero with under 15 minutes of play comes back to no events');
-  S.playtime=20*MIN;
-  q.makeAwayEvents({},14*MIN);assert.equal(wait().length,0,'a short absence brings nothing');
-  q.worldReset();S.inbox=[];q.worldAway(29*MIN);assert.equal(wait().length,0,'nor does 29 minutes');
-  let n=0;for(let i=0;i<300;i++){q.worldReset();S.inbox=[];n+=q.worldAway(45*MIN);}assert.ok(n/300>.38&&n/300<.62,'about one in two 45-minute absences ('+n+'/300)');
-  q.worldReset();S.inbox=[];q.worldAway(60*MIN);assert.equal(wait().length,1,'an hour away always brings one');
+  S.playtime=50*MIN;q.worldReset();S.inbox=[];q.makeAwayEvents({},8*60*MIN);assert.equal(wait().length,0,'a hero with under an hour of play comes back to no events');
+  S.playtime=2*60*MIN;
+  q.worldReset();S.inbox=[];q.worldAway(170*MIN);assert.equal(wait().length,0,'under three hours away brings nothing');
+  q.worldReset();S.inbox=[];q.worldAway(250*MIN);assert.equal(wait().length,1,'four hours away always brings one');
+  q.worldReset();S.inbox=[];assert.equal(q.worldAway(48*60*MIN),1,'two days away bring one, not twelve');
   q.worldReset();S.inbox=[];q.forecasting=true;q.worldAway(8*60*MIN);q.forecasting=false;assert.equal(wait().length,0,'forecasts roll nothing');
-  q.worldReset();S.inbox=[];q.makeAwayEvents({},8*60*MIN);assert.equal(wait().length,3,'eight hours away fills the three places');assert.ok(wait().every(e=>e.how==='away'),'marked as from time away');
+  q.worldReset();S.inbox=[];q.makeAwayEvents({},8*60*MIN);assert.equal(wait().length,1,'eight hours away: one');assert.ok(wait().every(e=>e.how==='away'),'marked as from time away');
   const away=S.inbox.filter(e=>e.type!=='world').length;assert.ok(away>=1,'the ordinary away encounters still come');
-  const ids=JSON.stringify(wait().map(e=>e.id));q.worldReset();q.makeAwayEvents({},8*60*MIN);assert.equal(JSON.stringify(wait().map(e=>e.id)),ids,'when full nothing is added and nothing is dropped');
+  const first=wait()[0].id;q.worldReset();q.makeAwayEvents({},8*60*MIN);assert.equal(wait().length,1,'still one');assert.notEqual(wait()[0].id,first,'the old one was settled to make room');
 });
-test('T10 a waiting event survives save and reload, its fight is the same fight, unaffordable choices say why, failed saves roll back',()=>{
+test('T10 a waiting event survives save and reload, the bandits are three fights in a row, unaffordable choices say why, failed saves roll back',()=>{
   const {q,deny}=world();const S=q.S,D=q.data;for(const k of ['melee','defence','hitpoints'])S.xp[k]=D.XPF[30];S.hp=q.maxHp();S.inv.shrimp=20;S.tut.prepareCombat=false;S.coins=0;
-  assert.ok(q.worldFire('bandits'));assert.ok(q.worldFire('bard'));const band=S.inbox.find(e=>e.ev==='bandits'),bard=S.inbox.find(e=>e.ev==='bard');const foe=JSON.stringify(band.data.foe);assert.ok(band.data.foe&&band.data.foe.cl>1,'the creature is saved with the event');
-  const snap=q.exportSave();D.MON.ev_bandits={id:'ev_bandits',name:'Something',town:'willowbrook',cl:1,hp:5,max:1,att:1,def:1,coins:[0,0],col:'#888',drops:[],event:true};assert.ok(q.importSave(snap),'the save loads');
-  const S2=q.S;assert.equal(S2.inbox.filter(e=>e.type==='world').length,2,'both events still wait after reload');
-  /* the bard wants coins we do not have: shown, disabled, with the reason, and choosing it changes nothing */
-  const pay=q.worldChoicesFor(bard.id).find(c=>c.id==='pay');assert.equal(pay.ok,false);assert.match(pay.why,/Need \d+ coins/);const before=JSON.stringify(S2);assert.equal(q.resolveEvent(bard.id,'pay'),false);assert.equal(JSON.stringify(S2),before,'nothing changed');
-  /* a fight can only be started in the event's own town */
-  const away=D.TOWNS[1].id;S2.town=away;assert.match(q.worldChoicesFor(band.id).find(c=>c.id==='fight').why,/Back in Willowbrook/);S2.town='willowbrook';
-  /* a failed save rolls the choice back */
-  deny(true);assert.equal(q.resolveEvent(bard.id,'no'),false);deny(false);assert.ok(S2.inbox.some(e=>e.id===bard.id)||q.S.inbox.some(e=>e.id===bard.id),'still waiting after a failed save');
-  /* the fight chosen in hindsight is the saved creature, started like any fight */
-  const fight=q.worldChoicesFor(band.id).find(c=>c.id==='fight');assert.ok(fight.ok,fight.why);assert.match(fight.sub,new RegExp('Lv '+JSON.parse(foe).cl));
-  assert.equal(q.resolveEvent(band.id,'fight'),true);assert.ok(q.act&&q.act.kind==='fight'&&q.act.id==='ev_bandits','the fight starts');assert.equal(D.MON.ev_bandits.hp,JSON.parse(foe).hp,'with the saved creature');
-  assert.ok(q.worldState.active&&q.worldState.active.doing.fight==='ev_bandits','the event is under way');assert.equal(q.S.inbox.some(e=>e.id===band.id),false,'and no longer waiting');
-  /* the event under way is saved too: after a reload the same creature is fought and the event is still under way */
-  assert.equal(q.S.worldDoing.ev,'bandits');const snap2=q.exportSave();q.worldReset();D.MON.ev_bandits={id:'ev_bandits',name:'Something',town:'willowbrook',cl:1,hp:5,max:1,att:1,def:1,coins:[0,0],col:'#888',drops:[],event:true};
-  assert.ok(q.importSave(snap2));assert.equal(D.MON.ev_bandits.hp,JSON.parse(foe).hp,'the saved creature is back');assert.equal(q.S.act&&q.S.act.id,'ev_bandits','the fight is still the task');
-  assert.equal(q.worldActive()&&q.worldActive().doing.fight,'ev_bandits','and the event is under way again');
-  {const st=JSON.parse(JSON.stringify(q.S));delete st.worldDoing;assert.equal(q.validateSave(st).act,null,'a fight with an event creature and no event is not resumed');}
-  /* save validation keeps good rows, drops rows this version cannot resolve, and older saves load */
-  const raw=JSON.parse(JSON.stringify(q.S));raw.inbox.push({id:'x',type:'world',ev:'no_such_event',title:'?',data:{}},{id:'y',type:'world',ev:'bard',title:'A wandering bard'});const v=q.validateSave(raw);
-  assert.equal(v.inbox.some(e=>e.id==='x'||e.id==='y'),false,'malformed world rows are dropped');assert.ok(v.inbox.some(e=>e.ev==='bard'),'good rows stay');
+  assert.ok(q.worldFire('bandits'));const band=S.inbox.find(e=>e.ev==='bandits');const foes=band.data.foes;assert.ok(foes&&foes.length===3&&foes.every(f=>f.cl>1),'the three creatures are saved with the event');
+  assert.ok(foes[2].cl>foes[0].cl,'the captain is the strongest');
+  const snap=q.exportSave();for(const id of band.data.chain)D.MON[id]={id,name:'Something',town:'willowbrook',cl:1,hp:5,max:1,att:1,def:1,coins:[0,0],col:'#888',drops:[],event:true};assert.ok(q.importSave(snap),'the save loads');
+  const S2=q.S;assert.equal(S2.inbox.filter(e=>e.type==='world').length,1,'it still waits after reload');
+  const toll=q.worldChoicesFor(band.id).find(c=>c.id==='toll');assert.equal(toll.ok,false);assert.match(toll.why,/Need \d+ coins/);const before=JSON.stringify(S2);assert.equal(q.resolveEvent(band.id,'toll'),false);assert.equal(JSON.stringify(S2),before,'nothing changed');
+  const away=D.TOWNS[1].id;S2.town=away;assert.match(q.worldChoicesFor(band.id).find(c=>c.id==='hunt').why,/Back in Willowbrook/);S2.town='willowbrook';
+  deny(true);assert.equal(q.resolveEvent(band.id,'no'),false);deny(false);assert.ok(q.S.inbox.some(e=>e.id===band.id),'still waiting after a failed save');
+  const hunt=q.worldChoicesFor(band.id).find(c=>c.id==='hunt');assert.ok(hunt.ok,hunt.why);
+  assert.equal(q.resolveEvent(band.id,'hunt'),true);assert.ok(q.act&&q.act.kind==='fight'&&q.act.id==='ev_lookout','the first fight starts');assert.equal(D.MON.ev_lookout.hp,foes[0].hp,'with the saved creature');
+  assert.equal(q.S.worldDoing.ev,'bandits');const snap2=q.exportSave();q.worldReset();for(const id of band.data.chain)D.MON[id]={id,name:'Something',town:'willowbrook',cl:1,hp:5,max:1,att:1,def:1,coins:[0,0],col:'#888',drops:[],event:true};
+  assert.ok(q.importSave(snap2));assert.equal(D.MON.ev_captain.hp,foes[2].hp,'the saved creatures are back');assert.equal(q.S.act&&q.S.act.id,'ev_lookout','the fight is still the task');
+  /* the chain: each fall brings the next, the captain's fall ends it with a named weapon */
+  const has0=D.RARE_WEAPONS.filter(id=>q.have(id)>0).length;
+  for(const [i,id] of band.data.chain.entries()){assert.equal(q.worldActive().doing.fight,id,'fight '+(i+1));for(const h of q.killHooks)h(D.MON[id]);if(i<2){assert.equal(q.S.worldDoing.stage,i+1,'the next steps up');assert.ok(q.worldChainNext(),'and is fought');assert.equal(q.act.id,band.data.chain[i+1]);}}
+  assert.equal(q.worldActive(),null,'the gang is done');assert.equal(D.RARE_WEAPONS.filter(id=>q.have(id)>0).length,has0+1,'the captain left a named weapon');
+  {const st=JSON.parse(JSON.stringify(q.S));delete st.worldDoing;st.act={kind:'fight',id:'ev_captain'};assert.equal(q.validateSave(st).act,null,'a fight with an event creature and no event is not resumed');}
+  const raw=JSON.parse(JSON.stringify(q.S));raw.inbox.push({id:'x',type:'world',ev:'no_such_event',title:'?',data:{}},{id:'y',type:'world',ev:'merchant',title:'A travelling merchant'},{id:'z',type:'world',ev:'bard',title:'A wandering bard',data:{}});const v=q.validateSave(raw);
+  assert.equal(v.inbox.some(e=>e.id==='x'||e.id==='y'||e.id==='z'),false,'malformed and retired rows are dropped');
   const old=JSON.parse(JSON.stringify(q.S));delete old.inbox;assert.ok(q.validateSave(old),'a save without an inbox loads');
 });
+test('T11 events leave something for good: a stall lowers a town\'s prices, a free worker, a reinforced building, a weekly festival, quiet roads (owner, 11 Dec 2026)',()=>{
+  const {q}=world();const S=q.S,D=q.data;S.coins=100000;for(const [id,p] of Object.entries(D.PROJECTS))if(p.town===S.town&&!p.relic)S.projects[id]=true;q.fxDirty();
+  /* the traveller's stall */
+  const item=(D.SHOPS[S.town]||[]).find(id=>D.ITEMS[id]&&D.ITEMS[id].buy>=40),p0=q.buyPrice(item);
+  assert.ok(q.worldFire('traveller'));let e=S.inbox.find(x=>x.ev==='traveller');assert.ok(q.resolveEvent(e.id,'stall'));assert.ok(S.worldKept.stalls[S.town],'the stall is kept');assert.ok(q.buyPrice(item)<p0,'prices in that town are lower');
+  assert.ok(q.worldFire('traveller'));e=S.inbox.find(x=>x.ev==='traveller');assert.equal(q.worldChoicesFor(e.id).find(c=>c.id==='stall').ok,false,'one stall a town');
+  /* or a worker who asks no wage, when there is a bed */
+  const beds=q.workerSlots();if(beds>S.workers.length){assert.ok(q.resolveEvent(e.id,'worker'));const w=S.workers[S.workers.length-1];assert.equal(w.wage,0,'no wage');assert.ok(w.settler);}
+  else{assert.equal(q.worldChoicesFor(e.id).find(c=>c.id==='worker').why,'No free worker bed');q.resolveEvent(e.id,'point');}
+  /* a held raid reinforces one building for good: half its bonus again, and it cannot be damaged */
+  assert.ok(q.worldFire('raid'));e=S.inbox.find(x=>x.ev==='raid');const site=e.data.site;assert.ok(site&&D.PROJECTS[site],'a building is named');
+  q.worldState.active=null;const fight=q.worldChoicesFor(e.id).find(c=>c.id==='fight');const run=q.data.WORLD_EVENT.raid.choices(Object.assign({},e.data,{town:e.town})).find(c=>c.id==='fight').run(Object.assign({},e.data,{town:e.town}));
+  q.fxDirty();const fx0=JSON.stringify(q.fx());run.won();q.fxDirty();assert.ok(q.fortified(site),'reinforced');if(D.PROJECTS[site].fx)assert.notEqual(JSON.stringify(q.fx()),fx0,'its bonus grows');
+  for(let i=0;i<20;i++){const h=q.damageBuildings(9,S.town);assert.equal(h.includes(site),false,'never damaged');for(const id of h)delete S.damaged[id];}
+  /* a funded festival comes back every week on the day it was funded */
+  S.inbox=[];assert.ok(q.worldFire('festival'));e=S.inbox.find(x=>x.ev==='festival');const xp0=q.extraXp('mining');assert.ok(q.resolveEvent(e.id,'fund'));assert.equal(S.worldKept.festivals[S.town],new Date().getDay());
+  assert.ok(q.festivalToday(S.town),'today is the festival');assert.ok(Math.abs(q.extraXp('mining')-xp0-.1)<1e-9,'XP +10% in that town');assert.equal(D.WORLD_EVENT.festival.ok(),false,'a town funds its festival once');
+  /* paying the bandits' toll keeps the road quiet for a day */
+  assert.ok(q.worldFire('bandits'));e=S.inbox.find(x=>x.ev==='bandits');assert.ok(q.resolveEvent(e.id,'toll'));assert.equal(D.WORLD_EVENT.bandits.ok(),false,'no bandits for a day');assert.equal(D.WORLD_EVENT.raid.ok(),false,'and no raid');
+  /* save checks keep good lasting rows and drop the rest */
+  const raw=JSON.parse(JSON.stringify(S));raw.worldKept.stalls.nowhere='X';raw.worldKept.festivals.willowbrook2=3;raw.worldKept.fort.no_such='willowbrook';const v=q.validateSave(raw);
+  assert.equal(v.worldKept.stalls.nowhere,undefined);assert.equal(v.worldKept.fort.no_such,undefined);assert.ok(v.worldKept.stalls[S.town]&&v.worldKept.fort[site],'good rows stay');
+});
+
 test('T4 audio state machine: village and tier decide the layers; a fight ducks and hands back; four volumes',()=>{
   const {q}=world();const S=q.S,D=q.data;S.settings.music=true;S.settings.sfx=true;
   for(const t of D.TOWNS)assert.ok(D.AMBIENCE[t.id]&&['ruined','mending','restored'].every(k=>D.AMBIENCE[t.id].tiers[k].length),'ambience data for '+t.id);
@@ -1153,7 +1172,7 @@ test('T5 museum: entries unlock exactly once, wing bonuses apply and persist, no
   const wing=D.WINGS.find(w=>w.id==='creatures'),xp0=q.fx().xpAll;for(const e of wing.entries())S.beast.kills[e.mon]=1;q.museumScan();
   assert.ok(q.museumWing('creatures'),'wing complete');q.fxDirty();assert.ok(Math.abs(q.fx().xpAll-xp0-.01)<1e-9,'+1% XP');q.museumScan();q.fxDirty();assert.ok(Math.abs(q.fx().xpAll-xp0-.01)<1e-9,'applied once');
   const snap=q.exportSave();assert.ok(q.importSave(snap));q.fxDirty();assert.ok(q.museumWing('creatures'),'persists');assert.ok(Math.abs(q.fx().xpAll-xp0-.01)<1e-9);
-  assert.equal(q.museumCurio('hart'),true);assert.equal(q.museumCurio('hart'),false,'a curio is added once');
+  assert.equal(q.museumCurio('star'),true);assert.equal(q.museumCurio('star'),false,'a curio is added once');
   for(const w of D.WINGS){const keys=w.entries().map(e=>e.key);assert.equal(new Set(keys).size,keys.length,'no duplicate keys in '+w.id);assert.ok(w.gives&&Object.keys(w.bonus).length,'labelled bonus');}
 });
 test('T6 hidden recipes: invisible until heard, learned for good, costs taken atomically, bonuses apply',()=>{

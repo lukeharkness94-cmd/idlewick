@@ -22,11 +22,12 @@ D.WINGS = [
 ];
 /* things that only an event or a secret can add (js/world_events.js, js/secret_recipes.js) */
 D.CURIOS = [
-  { id: 'hart', name: 'The Moonlit Hart', ic: 'paw', text: 'White as frost, and gone before you can blink. You were quicker, once.' },
   { id: 'star', name: 'A fallen star', ic: 'gem', text: 'Still warm. It hums if you hold it to your ear.' },
-  { id: 'shrine', name: 'The wayside shrine', ic: 'star', text: 'It answered. Nobody else will believe you.' },
+  { id: 'traveller', name: 'A stranger’s map', ic: 'map', text: 'Wrong in every particular, and signed with thanks.' },
+  { id: 'bandits', name: 'The toll board', ic: 'sword', text: 'The toll on it changes depending on which side you read.' },
+  { id: 'raid', name: 'A bent gate bar', ic: 'attack', text: 'It held. Mostly.' },
+  { id: 'merchant', name: 'The mule’s bell', ic: 'shop', text: 'The mule has a new one now. It bites that too.' },
   { id: 'festival', name: 'Festival ribbon', ic: 'star', text: 'Everybody danced. Even the smith.' },
-  { id: 'bard', name: 'The bard’s song', ic: 'sound', text: 'You still catch yourself humming it.' },
   { id: 'recipes', name: 'A cook’s secret', ic: 'book', text: 'The first recipe that nobody sold you.' },
 ];
 const M = () => { const st = S(); if (!st.museum || typeof st.museum !== 'object') st.museum = { got: {}, wings: {}, curios: {} }; st.museum.got = st.museum.got || {}; st.museum.wings = st.museum.wings || {}; st.museum.curios = st.museum.curios || {}; return st.museum; };
