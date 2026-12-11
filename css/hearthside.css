@@ -2847,7 +2847,10 @@ html #view .combat-x.cwj .cwj-pane>.style-strip .ss-hp{min-height:0!important}
 /* Farm plots (visual sweep, 7 Dec 2026): an empty plot is its soil and its Plant button. The name "Empty plot" and an
    empty bar repeated what the soil shows and pushed the name under the picture; Plant is the sage main action, at full
    strength, so it no longer reads as disabled. */
-#view .plots .plot .pspr{flex:none}
+#view .plots .plot .pspr{flex:none;height:64px!important;display:grid;place-items:end center;overflow:visible}
+/* the plot shows its crop at the one card picture size, 64 px (owner, 11 Dec 2026: the potato was still the small drawing) */
+html:root #view .plots .plot .pspr img{width:64px!important;height:64px!important;max-width:none!important;max-height:none!important}
+@media(min-width:861px){html:root #view .estate-fields>.plots{grid-auto-rows:150px!important}html:root #view .estate-fields>.plots .plot{height:auto!important;min-height:0!important;max-height:none!important}}
 #view .plots .plot.empty{opacity:1}
 #view .plots .plot.empty>:is(b,.pbar){display:none}
 #view .plots .plot .plot-act.plant{background:var(--go);border-color:var(--go);color:var(--go-ink)}

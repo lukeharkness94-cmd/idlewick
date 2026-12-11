@@ -51,7 +51,7 @@ Q.monSprite = (m, size = 96, cls = '') => Q.artImage('creature', m.id, size, cls
 Q.petSprite = (p, size = 48, cls = '') => { const id = A.hasCreature(p.id) ? p.id : p.mon || p.id; return Q.artImage('creature', id, size, cls, p.name); };
 Q.animalSprite = (a, size = 96, cls = '') => Q.artImage('creature', a.id, size, cls, a.name);
 /* crop plots: soil, sprout, young plant, mature (the live binder in ui_extra.js re-renders through this) */
-Q.plantSprite = (stage, col, size = 96, cls = '') => { const c = D.CROPS.find(x => x.col === col); const alt = !c ? 'Empty soil' : c.name + (stage >= 3 ? ' ready to harvest' : stage === 0 ? ' just sown' : ' growing'); return img(A.plantUrl(c ? stage : 0, c ? c.id : null), 16, 16, size, cls, alt); };
+Q.plantSprite = (stage, col, size = 96, cls = '') => { const c = D.CROPS.find(x => x.col === col); const alt = !c ? 'Empty soil' : c.name + (stage >= 3 ? ' ready to harvest' : stage === 0 ? ' just sown' : ' growing'); const big = size >= 64 && A.plantBigUrl && A.plantBigUrl(c ? stage : 0, c ? c.id : null); return big ? img(big, 64, 64, size, cls, alt) : img(A.plantUrl(c ? stage : 0, c ? c.id : null), 16, 16, size, cls, alt); };
 Q.trophyArt = (id, size = 88, cls = '') => { const g = !!(Q.understood && Q.understood(id)), tk = Math.floor(Math.min(size / 40, size / 44)), u = tk > 1 && A.trophyFineUrl ? A.trophyFineUrl(id, g, tk) : A.trophyUrl(id, g); /* at the detail it is shown at */ return u ? img(u, 40, 44, size, 'trophy-art ' + cls, (D.MON[id] ? D.MON[id].name : id) + ' trophy') : ''; };
 /* a fitting's card: its 16 x 16 drawing at 3x in a 48 px box, drawn at that detail (the room picture's fitUrl, js/decor.js);
    data-furn lets the snapper redraw it at the scale the box ends up */
