@@ -8,12 +8,9 @@ add('willowbrook_welcome',{title:'The broken bucket',town:'willowbrook',quest:'f
  {speaker:'Elder Wren',shot:'gate',text:'Goblins broke the winch and took the bucket. Orrin wants to chase them. Mabel wants everyone fed first. For once, they are both right.'},
  {speaker:'Elder Wren',shot:'well',text:'Bring five shrimp and five logs. We will start with a meal and sound timber. The full well repair is a village project; this first job gets you ready to help.'}
 ]});
-add('willowbrook_promise',{title:'A place to start',town:'willowbrook',quest:'first_steps',eligible:()=>done('first_steps'),choiceKey:'story_willowbrook',frames:()=>[
- {speaker:'Mabel the Cook',shot:'kitchen',text:'You’ve given us a start, love. That’s more use than another worried meeting. Bring your catch over to the fire and we’ll start with a meal. Even Orrin is easier to reason with once he’s eaten.'},
- {speaker:'Elder Wren',shot:'well',text:S().projects.well?'The well turns again. You have given us somewhere to begin. What will you put your hands to next?':'We have a start, not a working well yet. The builders still need the rest of the timber and funds. Will you help here first, or take the road to Orrin?'}
-],choices:[
- {id:'village',label:'Help Willowbrook first',effect:'Sets your next goal to the well, or the remaining village projects. The road stays open.',goal:()=>S().projects.well?'village':'well',response:'Then we will put that promise to work. When you hear the bucket rise again, you will know what your timber became.'},
- {id:'road',label:'Deal with the goblin threat first',effect:'Keeps the goblin chief as your goal. Village projects remain available.',goal:()=> 'boss',response:'Find Orrin by the east gate. I will keep your place by the well. You do not have to do everything today.'}
+add('willowbrook_promise',{title:'A place to start',town:'willowbrook',quest:'first_steps',eligible:()=>done('first_steps'),frames:()=>[
+ {speaker:'Mabel the Cook',shot:'kitchen',text:'That’s more use than another worried meeting, love. Bring your catch to the fire. Even Orrin is easier to reason with once he’s eaten.'},
+ {speaker:'Elder Wren',shot:'well',text:S().projects.well?'The well turns again. That’s somewhere to begin.':'It’s a start, not a working well. The builders still want timber and coin, and Orrin wants a word at the east gate. Both will keep until you’re ready.'}
 ]});
 add('mabel_supper',{title:'An extra place at the table',town:'willowbrook',quest:'hungry_cook',eligible:()=>accepted('hungry_cook'),frames:()=>[
  {speaker:'Mabel the Cook',shot:'kitchen',text:'The banquet is for the families whose fields were raided. Nobody is in much of a celebrating mood. That is why we are having it.'},
@@ -29,7 +26,7 @@ add('hillfort_orders',{title:'Before the hill fort',town:'willowbrook',quest:'ch
 ]});
 add('well_water',{title:'The sound of water',town:'willowbrook',project:'well',eligible:()=>!!S().projects.well,frames:()=>[
  {speaker:'Elder Wren',shot:'well',text:'Look at that—the first bucket is coming up. I haven’t heard people cheer by this well in months. Thank you, pet. That’s a long walk to the stream we won’t have to make tomorrow.'},
- {speaker:'Mabel the Cook',shot:'well',text:Q.choiceOf('story_willowbrook')==='village'?'You said you would start here. Tomorrow I will not have to send the children down to the stream. That is what keeping a promise looks like.':'You came back to it. The road is a fine thing, but it is good to have somewhere to come home to.'}
+ {speaker:'Mabel the Cook',shot:'well',text:'Tomorrow I don’t have to send the children down to the stream. They’ll find something else to complain about.'}
 ]});
 add('inn_lights',{title:'A light left on',town:'willowbrook',project:'inn',eligible:()=>!!S().projects.inn,frames:()=>[
  {speaker:'Mabel the Cook',shot:'kitchen',text:'The tables are scrubbed, the fire is lit and the door sticks exactly as it always did. It feels like ours again.'},
@@ -50,10 +47,7 @@ for(const m of D.MONLIST.filter(m=>m.boss)){
  add('victory_'+m.id,{title:m.id==='grubnash'?'The green is quiet':m.id==='hollowking'?'A world that answers':'After '+m.name,town:m.town,boss:m.id,eligible:()=>!!S().towns[m.town]?.boss,frames:()=>[
   {speaker:voice[0],shot:'wide',text:voice[1]},
   {speaker:voice[0],shot:m.id==='grubnash'?'well':'gate',text:m.id==='grubnash'?(S().projects.well?'The bucket is rising and children are crossing the green again. Beyond the gate, Mossbarrow’s fields lie under a strangely quiet sky.':'The hill fort is quiet. The well still needs its builders. Beyond the gate lies Mossbarrow; nobody will blame you for taking a moment here first.'):voice[2]}
- ],...(m.id==='grubnash'?{choiceKey:'story_after_grubnash',choices:[
-  {id:'home',label:'Stay and help the village',effect:'Makes Willowbrook’s remaining projects your next goal. No road or quest is lost.',goal:()=> 'village',response:'Wren puts the kettle back on. “The builders will be glad of your help, pet. We’ll see what they still need, then give you a chance to put your feet up.”'},
-  {id:'road',label:'Follow the road to Mossbarrow',effect:'Makes the next regional challenge your goal. Travel begins only when you choose it.',goal:()=> 'boss',response:'Orrin walks with you as far as the gate. “Ask for Granny Bramble when you reach Mossbarrow,” he says. “She’ll give you a meal and tell you what’s been happening. Probably several other jobs as well, but you can decide which to take.”'}
- ]}:{})});
+ ]});
 }
 for(const [id,p]of Object.entries(D.PROJECTS)){
  const existing=Object.values(scenes).find(s=>s.project===id),voice=D.PROJECT_VOICES[id],speaker=voice?.[0]||'Narrator';

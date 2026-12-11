@@ -93,9 +93,9 @@ const BEATS = ['noon', 'night', 'empty', 'lodging', 'letter', 'road', 'home', 't
   await checkScales(p, 'home');
   /* one screen (owner, 29 Nov 2026): Wren's lines and the reply buttons show together */
   const lines = [await p.locator('.op-talk .story-line').innerText()];
-  assert.ok(await p.locator('.op-talk [data-do="storychoose"]').count() > 0, 'the reply sits on the same screen');
+  assert.ok(await p.locator('.op-talk .pick-confirm .pc-opt').count() > 0, 'the reply sits on the same screen');
   assert.match(lines.slice(-2).join(' '), /town back on its feet.*next town opens.*whoever has the bells/is, 'the conversation ends on the plain goal, before the reply');
-  await p.locator('.op-talk [data-do="storychoose"][data-b="kettle"]').click(); await p.waitForTimeout(300);
+  await p.locator('.op-talk .pc-opt[data-pick="kettle"]').click(); await p.locator('.op-talk .pc-go').click(); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => DQ.S.choices.story_opening), 'kettle', 'the reply is kept in S.choices');
   await p.locator('.op-talk [data-do="storynext"]').click();
   await p.waitForSelector('[data-op="begin"]'); await p.waitForTimeout(600);

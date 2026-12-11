@@ -62,7 +62,8 @@ const assert = require('node:assert/strict');
     await close();
 
     /* 4. a story scene's decision */
-    const sid = await p.evaluate(() => { DQ.S.settings.storyScenes = true; const defs = DQ.data.STORY_SCENES; const id = Object.keys(defs).find(k => defs[k].choices?.length && k !== 'opening_home'); defs[id].eligible = () => true; DQ.ui.DO.storyopen(id); return id; });
+    /* the opening's reply is the one story decision left (owner, 11 Dec 2026: no quest or boss cutscenes) */
+    const sid = await p.evaluate(() => { DQ.S.seen.intro = 1; delete DQ.S.choices.story_opening; DQ.ui.DO.storyopen('opening_home'); return 'opening_home'; });
     await p.waitForTimeout(400);
     const st = p.locator('.story-modal .pick-confirm'); assert.equal(await st.count(), 1, 'the story decision is a pick-then-confirm box');
     const key = await p.evaluate(id => DQ.data.STORY_SCENES[id].choiceKey || 'story_' + id, sid);

@@ -961,11 +961,12 @@ dated line to the history file.
   never scrolls away; only the story and objectives scroll. Recipe objectives match the actual completion event and output; new offers need
   their direct skills and levels, except the skill the quest teaches (docs/quest-accessibility.md). Quest givers have a
   32 × 32 portrait and notes revealed by finishing their quests (`js/folk.js`); any new giver needs both.
-- **Story** (`js/story_data.js`, `js/story.js`): cutscenes only for main quests and boss victories, in the one
-  conversation screen (portrait left, dialogue right; on phones the portrait sits above). A scene is one screen (owner, 29
-  Nov: "they should be one screen, not clicking through 2 or 3"): every line shows at once, a second speaker's lines
-  carry their name and face, a decision sits underneath, and one button (or Enter) returns to the game; work continues
-  behind them; no replays on load. Decisions in `S.choices`, history in `S.seen`. **The opening** (owner, 28 Nov;
+- **Story** (`js/story_data.js`, `js/story.js`): no quest or boss cutscenes (owner, 11 Dec 2026). The opening's talk
+  with Wren is the only scene on the conversation screen; every other scene (main quests, boss wins, arrivals,
+  restorations) is a quiet chapter in Journal → Story so far, read when the player picks it, with no decision. A boss
+  win keeps its win pop-up and a hand-in its reward card; a quest's decision is made on its Quests card. The screen is
+  one screen (owner, 29 Nov): portrait left, every line at once, the reply underneath, one button (or Enter) back to
+  the game; work continues behind it; no replays on load. Decisions in `S.choices`, history in `S.seen`. **The opening** (owner, 28 Nov;
   `js/intro.js`, art in `js/opening_art.js`) is a living scene, never a slideshow, built from the game's own systems:
   Willowbrook at noon with its walkers and town life and the bell rung in its belfry; night, the bell taken, the rope at
   dawn; the town emptying; the hero breathing in their lodging until Wren's letter slides under the door (seal, parchment,

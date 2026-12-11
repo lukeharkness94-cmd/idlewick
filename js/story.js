@@ -2,7 +2,7 @@
 (() => {
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S,{esc,ico}=Q;
 const defs=D.STORY_SCENES,seen=id=>!!S().seen['story:'+id],quiet=()=>Q.forecasting||Q.sim?.on;
-let active=null,pending=null;
+let active=null;
 /* An optional decision closes without answering. Its quest, journal entry or inbox record stays available. */
 UI.deferDecision = (modal, waiting, onDeferred = () => Q.closeModal()) => {
  const place=modal.querySelector('.story-controls')||modal.querySelector('.m-act')||modal.querySelector('.m-body');
@@ -18,7 +18,9 @@ UI.deferDecision = (modal, waiting, onDeferred = () => Q.closeModal()) => {
 };
 /* Main-story quests are explicit; discoveries, projects and regional arrivals are quiet entries. */
 for(const q of D.QUESTS)if(q.id==='first_steps'||q.id==='goblin_menace'||q.obj.some(o=>o.ev==='boss'))q.main=true;
-Q.storyCinematic=s=>!!(s&&(s.cinematic||s.quest&&D.QM[s.quest]?.main||s.type==='quest'&&D.QM[s.source]?.main||s.boss&&D.QUESTS.some(q=>q.main&&q.obj.some(o=>o.ev==='boss'&&o.key===s.boss))));
+/* Only the opening plays on the story screen (owner, 11 Dec 2026: no quest or boss cutscenes). Every other scene is a
+   quiet entry in Journal → Story so far, read when the player chooses. */
+Q.storyCinematic=s=>!!(s&&s.cinematic);
 
 const text=v=>typeof v==='function'?v():v;
 Q.availableStories=()=>Object.values(defs).filter(s=>s.eligible());
@@ -83,9 +85,9 @@ function draw(){
 Q.storyActive=()=>active?{id:active.id,index:active.index}:null;
 Q.openStory=(id,opts={})=>{
  const s=defs[id];if(typeof s?.eligible!=='function'||!s.eligible()||quiet()||!Q.started)return false;
- if(!Q.storyCinematic(s)){if(s.project){UI.restoredSite=s.project;UI.DO.openproject(s.project);}else if(s.type==='discovery')discovery0(s.source);else if(s.type==='quest')UI.openQuestChoice(s.source);else{UI.storyEntry=id;Q.go('journal');}return true;}
+ if(!Q.storyCinematic(s)){if(s.project){UI.restoredSite=s.project;UI.DO.openproject(s.project);}else if(s.type==='discovery')discovery0(s.source);else if(s.type==='quest')UI.openQuestChoice(s.source);else{UI.storyEntry=id;if(UI.view==='journal')UI.render(false);else Q.go('journal');}return true;}
  if(s.type==='quest'&&Q.questState(D.QM[s.source])==='ready'&&UI.view!=='quests'){UI.questTab='active';UI.tab.questSelected=s.source;Q.go('quests');}
- Q.closeModal();if(pending===id)pending=null;const m=Q.modal({title:s.title,wide:true,body:'',actions:[]});m.classList.add('story-modal');m.dataset.story=id;
+ Q.closeModal();const m=Q.modal({title:s.title,wide:true,body:'',actions:[]});m.classList.add('story-modal');m.dataset.story=id;
  if(opts.cls)m.classList.add(...opts.cls.split(' '));
  active={id,index:0,modal:m,onDone:opts.onDone||null,auto:opts.auto||null};draw();
  if(s.choices?.length&&id!=='opening_home'&&S().q.first_steps?.s==='done'&&!choiceOf(s)) {
@@ -97,8 +99,7 @@ Object.assign(UI.DO,{
  storyopen:id=>Q.openStory(id),storynext:()=>{if(active)finish();},
  storyadvance:()=>{if(!active)return;const s=defs[active.id];if(s.choices?.length&&!choiceOf(s)&&!(s.type==='quest'&&Q.questState(D.QM[s.source])==='done')){active.modal.querySelector('.pc-opt:not(:disabled),[data-do="storychoose"]:not(:disabled)')?.focus();return;}UI.DO.storynext();},
  storyskip:()=>finish(),storychoose:(id,pick)=>{if(!active||active.id!==id)return;if(Q.chooseStory(id,pick)){active.error=null;draw();UI.renderHud();UI.renderRail();if(UI.view==='overview')UI.render(false);}else{active.error=missing(defs[id].choices.find(c=>c.id===pick)||{})||Q.saveHealth||'This decision could not be saved. Nothing has been spent; please try again.';draw();}},
- storyarchive:()=>Q.go('journal'),restorationdismiss:()=>{UI.restoredSite=null;UI.render(false);},storypage:a=>{UI.storyPage=Math.max(0,+a||0);UI.render(false);},
- storysetting:()=>{S().settings.storyScenes=S().settings.storyScenes===false;pending=null;Q.save();UI.render(false);}
+ storyarchive:()=>Q.go('journal'),restorationdismiss:()=>{UI.restoredSite=null;UI.render(false);},storypage:a=>{UI.storyPage=Math.max(0,+a||0);UI.render(false);}
 });
 /* Story controls own their keys; Space must never pause the task behind the dialogue. */
 addEventListener('keydown',e=>{
@@ -108,32 +109,15 @@ addEventListener('keydown',e=>{
  if(line&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();UI.DO.storyadvance();return;}
  if(!['Tab','Escape'].includes(e.key))e.stopImmediatePropagation();
 },true);
-function offer(id){
- if(quiet()||!Q.started||S().settings.storyScenes===false||seen(id)||!defs[id]?.eligible()||!Q.storyCinematic(defs[id]))return;
- if(document.querySelector('.modal,.quest-reveal,#intro')||document.hidden)return;
- pending=id;
-}
-/* Only a new major event can queue a scene; loading an advanced save never replays a backlog. */
-const start0=Q.startQuest;
-Q.startQuest=id=>{const before=D.QM[id]&&Q.questState(D.QM[id]);const r=start0(id);if(before==='new'&&['active','ready'].includes(Q.questState(D.QM[id]))){const scene=Object.values(defs).find(s=>s.quest===id);if(scene)offer(scene.id);}return r;};
-const claim0=Q.claimQuest;
-Q.claimQuest=(id,...args)=>{const before=D.QM[id]&&Q.questState(D.QM[id]),r=claim0(id,...args);if(before==='ready'&&Q.questState(D.QM[id])==='done'){if(id==='first_steps'){Q.foldScene&&Q.foldScene();offer('willowbrook_promise');}else{const boss=D.QM[id]?.obj.find(o=>o.ev==='boss');if(boss){Q.foldScene&&Q.foldScene();offer('victory_'+boss.key);}}}return r;};
-const travel0=Q.travel;
-Q.travel=id=>{const first=!S().towns[id]?.visited,r=travel0(id);/* Arrival flavour stays in the journal, without a cutscene. */return r;};
 Q.on('project',id=>{if(S().projects[id]){const s=Object.values(defs).find(s=>s.project===id);UI.restoredSite=id;setTimeout(()=>{if(UI.view==='projects')UI.render(false);},150);}});
-const notify0=Q.notify;
-Q.notify=o=>{const r=notify0(o);/* The main quest claim owns the victory scene, preventing duplicate celebrations. */return r;};
-let ticks=0;
-Q.on('ui',()=>{if(++ticks%5||!pending)return;const id=pending;if(S().settings.storyScenes===false||seen(id)){pending=null;return;}/* wait (keeping the scene) while a reveal is open, so reading a reward slowly never loses the scene */if(!quiet()&&Q.started&&Q.allowAutomaticReveal()){pending=null;Q.openStory(id);}});
 /* Present existing consequential choices as scenes rather than introducing another decision system. */
 for(const [id,d]of Object.entries(D.DISCOVERIES).filter(([,d])=>d.choices))defs['discovery_'+id]={id:'discovery_'+id,title:d.name,town:d.place,type:'discovery',source:id,eligible:()=>Q.discovered(id),frames:()=>[{speaker:'Narrator',shot:'wide',text:d.text}],choices:d.choices.map(c=>({...c,effect:c.needItem?`Uses one ${D.ITEMS[c.needItem].name}. ${c.label}`:c.need?`Uses ${c.need} cooked meals. ${c.label}`:c.label}))};
 const discovery0=UI.openDiscovery;
 UI.openDiscovery=id=>defs['discovery_'+id]?Q.openStory('discovery_'+id):discovery0(id);
 for(const q of D.QUESTS.filter(q=>q.choices))defs['decision_'+q.id]={id:'decision_'+q.id,title:q.name,town:q.town,type:'quest',source:q.id,choiceKey:q.id,eligible:()=>['ready','done'].includes(Q.questState(q)),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb}],choices:q.choices.map(c=>({...c,effect:q.id==='bl_ledger'?(c.id==='ilsa'?'Ilsa becomes your ally. Later: a warden’s greathelm.':'Mother Silt becomes your ally. Later: a smuggler’s knot.'):'Changes the story and its later acknowledgement.'}))};
-UI.openQuestChoice=id=>{const q=D.QM[id];if(!q)return;if(q.main)return Q.openStory('decision_'+id);UI.questTab='active';UI.tab.questSelected=id;Q.go('quests');};
+UI.openQuestChoice=id=>{const q=D.QM[id];if(!q)return;UI.questTab='active';UI.tab.questSelected=id;Q.go('quests');};
 const quests0=UI.V.quests;
-UI.V.quests=()=>{const h=quests0(),q=D.QM[UI.tab.questSelected];if(!q||q.main||!q.choices||Q.questState(q)!=='ready'||Q.choiceOf(q.id)||h.includes('quest-reveal'))return h;/* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): the hand-in waits for the confirm button */const options=`<section class="inline-decision"><b>Choose how this chapter ends</b>${UI.pickConfirm?UI.pickConfirm({key:'qend:'+q.id,act:'qclaim',a:q.id,confirm:'Hand in',label:'Choose how this chapter ends',note:Q.questChoiceNote?Q.questChoiceNote(q):'',opts:q.choices.map(c=>({id:c.id,label:c.label,sub:c.text}))}):q.choices.map(c=>`<button class="btn" data-do="qclaim" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(c.text)}</small></button>`).join('')}</section>`;return h.replace('<div class="quest-actions">','<div class="quest-actions">'+options);};
-const makeDiscovery0=Q.makeDiscovery;Q.makeDiscovery=(id,...a)=>{const r=makeDiscovery0(id,...a);if(r&&id==='goblin_satchel')offer('discovery_'+id);return r;};
+UI.V.quests=()=>{const h=quests0(),q=D.QM[UI.tab.questSelected];if(!q||!q.choices||Q.questState(q)!=='ready'||Q.choiceOf(q.id)||h.includes('quest-reveal'))return h;/* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): the hand-in waits for the confirm button */const options=`<section class="inline-decision"><b>Choose how this chapter ends</b>${UI.pickConfirm?UI.pickConfirm({key:'qend:'+q.id,act:'qclaim',a:q.id,confirm:'Hand in',label:'Choose how this chapter ends',note:Q.questChoiceNote?Q.questChoiceNote(q):'',opts:q.choices.map(c=>({id:c.id,label:c.label,sub:c.text}))}):q.choices.map(c=>`<button class="btn" data-do="qclaim" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(c.text)}</small></button>`).join('')}</section>`;return h.replace('<div class="quest-actions">','<div class="quest-actions">'+options);};
 /* Home leads through the existing opening quests. It never accepts or changes goals on the player's behalf. */
 const next0=Q.journeyNext;
 Q.journeyNext=(id=S().journey||'boss')=>{
@@ -156,7 +140,7 @@ const journal0=UI.V.journal;
 UI.V.journal=()=>{
  const list=Q.availableStories(),pages=Math.max(1,Math.ceil(list.length/6)),page=Math.min(UI.storyPage||0,pages-1),choices=Object.entries(S().choices||{}).filter(([id])=>id.startsWith('story_'));
  const entry=defs[UI.storyEntry],note=entry&&!Q.storyCinematic(entry)&&entry.eligible()?`<section class="panel story-note"><h2>${esc(entry.title)}</h2>${entry.frames().map(f=>`<p><b>${esc(f.speaker)}</b> · ${esc(text(f.text))}</p>`).join('')}</section>`:'';
- const archive=`<section class="panel story-archive"><div class="phead"><h2 data-tip="text:Replay any scene. Unfinished decisions can be made here.">Story so far</h2><button class="btn sm" data-do="storysetting">Automatic scenes: ${S().settings.storyScenes===false?'off':'on'}</button></div><div class="story-chapters">${list.slice(page*6,page*6+6).map(s=>`<button class="btn story-chapter" data-do="storyopen" data-a="${s.id}"><b>${esc(s.title)}</b><small>${esc(D.TOWN[s.town].name)} · ${s.choices?.length&&!choiceOf(s)&&!(s.type==='quest'&&Q.questState(D.QM[s.source])==='done')?'Decision waiting':Q.storyCinematic(s)?(seen(s.id)?'Replay':'Watch scene'):'Read entry'}</small></button>`).join('')||'<p>Your story begins with Elder Wren’s first request.</p>'}</div>${pages>1?`<div class="btnrow"><button class="btn sm" data-do="storypage" data-a="${page-1}" ${page?'':'disabled'}>Previous</button><span>${page+1} / ${pages}</span><button class="btn sm" data-do="storypage" data-a="${page+1}" ${page+1<pages?'':'disabled'}>Next</button></div>`:''}${choices.map(([key,value])=>{const s=Object.values(defs).find(s=>s.choiceKey===key),c=s?.choices?.find(c=>c.id===value);return c?`<p class="story-choice-record">${esc(s.title)}: <b>${esc(c.label)}</b></p>`:'';}).join('')}</section>`;
+ const archive=`<section class="panel story-archive"><div class="phead"><h2 data-tip="text:Every chapter so far, to read again.">Story so far</h2></div><div class="story-chapters">${list.slice(page*6,page*6+6).map(s=>`<button class="btn story-chapter" data-do="storyopen" data-a="${s.id}"><b>${esc(s.title)}</b><small>${esc(D.TOWN[s.town].name)} · ${s.choices?.length&&!choiceOf(s)&&!(s.type==='quest'&&Q.questState(D.QM[s.source])==='done')?'Decision waiting':Q.storyCinematic(s)?(seen(s.id)?'Replay':'Watch scene'):'Read entry'}</small></button>`).join('')||'<p>Your story begins with Elder Wren’s first request.</p>'}</div>${pages>1?`<div class="btnrow"><button class="btn sm" data-do="storypage" data-a="${page-1}" ${page?'':'disabled'}>Previous</button><span>${page+1} / ${pages}</span><button class="btn sm" data-do="storypage" data-a="${page+1}" ${page+1<pages?'':'disabled'}>Next</button></div>`:''}${choices.map(([key,value])=>{const s=Object.values(defs).find(s=>s.choiceKey===key),c=s?.choices?.find(c=>c.id===value);return c?`<p class="story-choice-record">${esc(s.title)}: <b>${esc(c.label)}</b></p>`:'';}).join('')}</section>`;
  return note+archive+(journal0?journal0():'');
 };
 const render0=UI.render;
