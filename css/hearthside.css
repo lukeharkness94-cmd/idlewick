@@ -1284,8 +1284,8 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
    in it (labels, counts, chips) reads dark on the cream without its own rule */
 :root[data-theme="dark"] :is(.panel .panel:not(button,[data-do],.encounter-arena,.arena,.home-scene,.farm-work,.activity-stage,.cx-stage,.scene),.item-uses){
   --ink:var(--parch-ink);--mute:var(--parch-mute);--brass:var(--parch-link);--brass-hi:var(--parch-link);--good:var(--parch-good);--bad:var(--parch-bad);
-  --info-fill:rgba(106,84,64,.16);--line:#c9b48a;--line2:#b59c70;
-  color:var(--parch-ink);background-color:var(--px-well)!important;background-image:none;box-shadow:inset 2px 2px 0 var(--px-well-hi),inset -2px -2px 0 #fff3d6}
+  --info-fill:rgba(60,70,80,.13);--line:#b4b8ba;--line2:#9aa0a4;
+  color:var(--parch-ink);background-color:var(--px-well)!important;background-image:none;box-shadow:inset 2px 2px 0 var(--px-well-hi),inset -2px -2px 0 #ffffff}
 /* the main action: a sage-green painted button; danger is red */
 :root[data-theme="dark"] :is(.btn,button).primary:not(:disabled){background:var(--go);color:var(--go-ink);text-shadow:none;
   box-shadow:var(--act-lift)!important}
@@ -1662,7 +1662,7 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
    (counts, labels, ticks, links, chips) takes ink colours without its own rule ---------- */
 :root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip,.parchment){
   --ink:var(--parch-ink);--mute:var(--parch-mute);--brass:var(--parch-link);--brass-hi:var(--parch-link);--good:var(--parch-good);--bad:var(--parch-bad);
-  --info-fill:rgba(106,84,64,.16);--line:#c9b48a;--line2:#b59c70;
+  --info-fill:rgba(60,70,80,.13);--line:#b4b8ba;--line2:#9aa0a4;
   color:var(--parch-ink);background-color:var(--parch);background-image:var(--parch-grain);background-blend-mode:multiply;
   box-shadow:var(--parch-sink);border-radius:var(--r-panel);font-family:var(--f-body)}
 :root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read){padding:12px 14px}

@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
       const id = Object.keys(D.ITEMS).find(k => /^tool_axe_/.test(k) && DQ.shopUpgradeState(k) && DQ.shopUpgradeState(k).ready && !DQ.toolUpgradeOwned(k)); const before = document.querySelectorAll('[data-tool]').length;
       DQ.ui.DO.shopselect(id); DQ.ui.DO.buyupgrade(id); DQ.ui.render(true); const card = document.querySelector(`[data-tool="${id}"]`);
       return { id, before, after: document.querySelectorAll('[data-tool]').length, owned: card && /Owned/.test(card.innerText), selected: DQ.ui.shopSelected.buy === id }; });
-    assert.equal(shelf.after, shelf.before, 'every tier stays on the shelf: ' + JSON.stringify(shelf)); assert.ok(shelf.owned && shelf.selected, 'the bought tier reads Owned and stays selected: ' + JSON.stringify(shelf));
+    /* 11 Dec 2026: a bought tier leaves the shelf (owner: bought upgrades no longer show) */ assert.equal(shelf.after, shelf.before - 1, 'the bought tier leaves the shelf: ' + JSON.stringify(shelf)); assert.ok(shelf.owned === null, 'no card for the bought tier: ' + JSON.stringify(shelf));
     /* 5 */
     await p.setViewportSize({ width: 1280, height: 720 });
     const slots = await p.evaluate(async () => { DQ.go('combat'); DQ.ui.render(true); await new Promise(r => setTimeout(r, 300)); return [...document.querySelectorAll('.combat-equipped .eq')].map(e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t)); }); });

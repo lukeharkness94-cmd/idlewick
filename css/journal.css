@@ -14,7 +14,7 @@
    Button tiers: primary (green, the only full ink ring and drop), choice (cream), secondary (outline), navigation
    (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
 @layer journal{
-:root{--nav-on:#a9c8e2!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e3e4e2!important;--panel2:#d5d7d6!important;--line:#b4b8ba!important;--line2:#9aa0a4!important;--ground:#c6c9ca!important;--ink:#23272c!important;--mute:#575d64!important;--brass:#2f5f8a!important;--brass-hi:#3b6f9c!important;--brass-lo:#8fb0cc!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#22262b!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--px-well:#f6f6f3!important;--parch:#f6f6f3!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f4f5f6!important;--stone:rgba(34,38,43,.05)!important;--stone-ink:#22262b!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(60,70,80,.13)!important;--pip-off:#b4b8ba!important;--slot:#c6c9ca!important;--slot-lo:#8c9296!important;--slot-hi:#e5e6e4!important;}
+:root{--nav-on:#a9c8e2!important;--act-fill:#f6f6f3!important;--parch-ink:#23272c!important;--parch-mute:#575d64!important;--parch-link:#2f5f8a!important;--px-well-hi:#c6c9ca!important;--parch-grain:none!important;--nav-on-hi:#b7d0e7!important;--act-fill-on:#a9c8e2!important;--ctl-ink:#23272c!important;--ctl-mute:#575d64!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e3e4e2!important;--panel2:#d5d7d6!important;--line:#b4b8ba!important;--line2:#9aa0a4!important;--ground:#c6c9ca!important;--ink:#23272c!important;--mute:#575d64!important;--brass:#2f5f8a!important;--brass-hi:#3b6f9c!important;--brass-lo:#8fb0cc!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#22262b!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--px-well:#f6f6f3!important;--parch:#f6f6f3!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f4f5f6!important;--stone:rgba(34,38,43,.05)!important;--stone-ink:#22262b!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(60,70,80,.13)!important;--pip-off:#b4b8ba!important;--slot:#c6c9ca!important;--slot-lo:#8c9296!important;--slot-hi:#e5e6e4!important;}
 :root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e3e4e2!important;border:0!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;border-radius:12px!important;}
 :root aside.sidebar,:root #hud{background-color:#646b74!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important;color:#f4f5f6!important;--brass:#b7d0e7!important}
 :root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
@@ -296,7 +296,7 @@
 /* Activity: the XP chart sits under the log (check-in plan item 7) */
 :root #loglist+#chart{margin-top:16px;padding-top:12px;border-top:1px solid #c9ccd0}
 /* the Wanted board (js/wanted.js): a warrant pinned under the fight areas, parchment with a pin */
-:root .wanted-strip{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:14px;align-items:center;margin:12px 0 4px;padding:10px 14px 10px 16px;background:#eadcb8;color:#2a2116;border-radius:8px;box-shadow:0 3px 0 #22262b;rotate:-.3deg}
+:root .wanted-strip{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:14px;align-items:center;margin:12px 0 4px;padding:10px 14px 10px 16px;background:#f6f6f3;color:#23272c;border-radius:8px;box-shadow:0 3px 0 #22262b;rotate:-.3deg}
 :root .wanted-strip *{color:#2a2116}
 :root .wanted-strip.ready{background:#dcebcf}
 :root .wt-pin{position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#b5453a;box-shadow:0 0 0 2px #22262b}
@@ -566,3 +566,38 @@
 /* a long recipe name ("Iron throwing knives") wraps to two lines: the card grows to hold it rather than clipping it
    (11 Dec 2026) */
 @layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
+/* the shop's frame (owner, 11 Dec 2026): categories down the left, on Skill upgrades the skills beside them, then the
+   shelf and its detail; only the shelf's cards scroll (js/shop_shell.js) */
+@layer journal{@media (min-width:861px){
+:root:root #view:has(> .shop-shell)>*{flex:none;margin:0}
+:root:root #view>.shop-shell{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px;align-items:stretch}
+:root:root #view>.shop-shell.with-skills{grid-template-columns:232px 220px minmax(0,1fr)}
+:root:root.lw-1600 #view>.shop-shell{grid-template-columns:224px minmax(0,1fr)}
+:root:root.lw-1600 #view>.shop-shell.with-skills{grid-template-columns:224px 212px minmax(0,1fr)}
+:root:root #view>.shop-shell>.lr-cats{display:flex;flex-direction:column;gap:6px;padding:var(--sp-2) var(--sp-3) var(--sp-3);margin:0;min-height:0;overflow-y:auto;align-self:stretch;scrollbar-width:thin}
+:root:root:root:root #view>.shop-shell .lr-cat{grid-template-areas:"n lv" "c c";grid-template-columns:minmax(0,1fr) auto;padding:5px 10px 6px;gap:0 8px}
+:root:root:root:root #view>.shop-shell .lr-cat .lr-c-name{min-width:0;gap:8px}
+:root:root:root:root #view>.shop-shell .lr-cat .lr-c-name>span{white-space:nowrap}
+:root:root:root:root #view>.shop-shell .shop-skill.locked .lr-c-name img{filter:grayscale(1) opacity(.6)}
+:root:root:root:root #view>.shop-shell .lr-cat .lr-c-count{padding-left:26px}
+:root:root:root:root #view>.shop-shell .shop-skill{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:0;min-height:42px;height:auto!important;max-height:none!important;flex:none}
+:root:root:root:root #view>.shop-shell .shop-skill>.lr-c-name{flex:1 0 auto}
+:root:root:root:root #view>.shop-shell .shop-skill>small{margin-left:auto;padding-left:0}
+:root:root:root:root #view>.shop-shell .lr-cats .lr-label{margin:4px 2px 0}
+:root:root #view .shop-main .visual-shop{--catalogue-card-width:260px}
+/* the detail fills its column so its buy footer stays put whichever shelf is open */
+:root:root:root:root:root #view .shop-main .visual-shop>.panel.shop-task{align-self:stretch!important;max-height:none!important;height:auto!important;position:relative!important;top:0!important;display:flex!important;flex-direction:column!important}
+:root:root:root:root:root #view .shop-main .visual-shop>.panel.shop-task>.shop-detail-body{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+:root:root:root:root:root #view .shop-main .visual-shop>.panel.shop-task>.shop-detail-actions{margin-top:auto!important}
+:root:root #view .shop-main{min-width:0;min-height:0;display:flex;flex-direction:column}
+:root:root #view .shop-main>.visual-shop{flex:1 1 auto!important;min-height:0;align-items:stretch!important}
+:root:root #view .shop-main>.visual-shop>.shop-stock{min-height:0;display:flex;flex-direction:column;align-self:start;max-height:100%;overflow:hidden}
+:root:root #view .shop-main>.visual-shop>.shop-stock>.illustrated-choices{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;align-content:start;padding:2px;grid-auto-rows:max-content!important;grid-template-rows:none!important}
+:root:root #view .shop-main>.visual-shop>.shop-task{min-height:0;overflow-y:auto;align-self:start!important;max-height:100%}
+:root:root #view .shop-main>.recovery-shelf{min-height:0;overflow-y:auto}
+}
+/* green only when it can be bought (owner, 11 Dec 2026) */
+:root:root:root #view .illustrated-card.can-buy{background:color-mix(in srgb,var(--go) 30%,#f6f6f3)!important}
+:root:root:root #view .illustrated-card.can-buy .choice-state{color:#1f5a2a!important}
+:root:root:root #view .shop-hide-locked{align-self:flex-start;margin:0 0 8px}
+}

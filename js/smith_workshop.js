@@ -50,7 +50,10 @@ const sprite = (kind, i) => { const s = A.Spr(16, 16), m = A.ramp(METALS[i][2]),
   else { s.line(3, 14, 10, 7, w); s.line(4, 14, 11, 7, w); s.rect(8, 2, 6, 5, m); s.rect(13, 3, 2, 3, m); s.line(8, 2, 13, 2, null, A.mix ? A.mix(METALS[i][2], '#ffffff', .5) : '#ffffff'); }
   if (i >= 3) s.fix(kind === 'anvil' ? 8 : 10, kind === 'anvil' ? 5 : 4, '#ffffff');
   return s; };
-const art = (kind, i, size = 64) => A && A.url ? `<img class="pxa" src="${A.url(`smithgear:${kind}:${i}`, () => sprite(kind, i))}" width="${size}" height="${size}" alt="" style="image-rendering:pixelated">` : UI.activityIcon('smithing');
+/* 64 px and up: the 64 x 64 drawing (js/pixel_smith_gear.js) at 1x; smaller: the 16 x 16 sprite at a whole scale */
+const art = (kind, i, size = 64) => !(A && A.url) ? UI.activityIcon('smithing') : size >= 64 && A.smithGearBig
+  ? `<img class="pxa" src="${A.url(`smithgear64:${kind}:${i}`, () => A.smithGearBig(kind, i, METALS[i][2]))}" width="${size}" height="${size}" alt="" style="image-rendering:pixelated">`
+  : `<img class="pxa" src="${A.url(`smithgear:${kind}:${i}`, () => sprite(kind, i))}" width="${size}" height="${size}" alt="" style="image-rendering:pixelated">`;
 /* Smithing scene (owner, 26 Nov 2026: "the thing I'm making should be on the anvil and I'm hitting it with the hammer"):
    the work rig (js/work_rig.js) draws the hero's hammer and the anvil at the hero's own 3x scale (skill realism, 27 Nov
    2026: the 64 px anvil overlay here stood at 4x beside the 3x hero) in the metal of the best one owned, else bronze
@@ -60,16 +63,17 @@ Q.smithMetalCol = kind => owned(kind) ? METALS[owned(kind) - 1][2] : kind === 'h
 /* the shelf */
 let pick = null; /* {kind, rank} */
 const card = (kind, r) => { const st = Q.smithGear(kind, r), have = owned(kind), sel = pick && pick.kind === kind && pick.rank === r, g = D.SMITH_GEAR[kind];
-  return `<button type="button" class="illustrated-card ${sel ? 'selected' : ''} ${r <= have ? 'owned' : ''}" data-do="smithgearpick" data-a="${kind}" data-b="${r}" aria-pressed="${sel}">${art(kind, r - 1)}<b>${esc(Q.smithGearName(kind, r))}</b><small>+${Math.round(g.per[r - 1] * 100)}% ${esc(g.buff)}</small><small>${r <= have ? 'Acquired' : st.ready ? 'Ready' : 'Lv ' + st.need}</small></button>`; };
+  return `<button type="button" class="illustrated-card ${sel ? 'selected' : ''} ${r <= have ? 'owned' : ''} ${st.ready ? 'can-buy' : ''}" data-do="smithgearpick" data-a="${kind}" data-b="${r}" aria-pressed="${sel}">${art(kind, r - 1, 64)}<b>${esc(Q.smithGearName(kind, r))}</b><small>${kind === 'hammer' ? `Chance of two +${Math.round(g.per[r - 1] * 100)}%` : `+${Math.round(g.per[r - 1] * 100)}% ${esc(g.buff)}`}</small><small class="choice-state ${st.ready ? 'ok' : ''}">${st.ready ? 'Ready to buy' : r > have + 1 ? 'Needs ' + esc(Q.smithGearName(kind, r - 1)) : Q.lvl('smithing') < st.need ? 'Level ' + st.need : 'Needs coins or materials'}</small></button>`; };
 const view = () => {
   const def = () => { for (const k of ['anvil', 'hammer']) if (owned(k) < METALS.length) return { kind: k, rank: owned(k) + 1 }; return { kind: 'anvil', rank: METALS.length }; };
-  if (!pick) pick = def();
+  if (!pick || pick.rank <= owned(pick.kind)) pick = def();
   const st = Q.smithGear(pick.kind, pick.rank), g = D.SMITH_GEAR[pick.kind], have = owned(pick.kind), name = Q.smithGearName(pick.kind, pick.rank);
-  const only = UI.availOnly ? UI.availOnly('smith', owned('anvil') + owned('hammer') > 0) : !!UI.shopAvailableOnly;
-  const open = (k, r) => !only || r <= owned(k) || Q.smithGear(k, r).ready;
+  /* bought ranks leave the shelf; Only what I can buy hides the rest that can't be bought yet (owner, 11 Dec 2026) */
+  const only = UI.shopHideLocked ? UI.shopHideLocked() : false;
+  const open = (k, r) => r > owned(k) && (!only || Q.smithGear(k, r).ready);
   const hidden = ['anvil', 'hammer'].reduce((n, k) => n + METALS.filter((_, i) => !open(k, i + 1)).length, 0);
-  const shelf = k => `<h3 class="smith-shelf-h">${esc(D.SMITH_GEAR[k].label)} <small>${esc(D.SMITH_GEAR[k].buff)}</small></h3><div class="illustrated-choices commission-ranks smith-gear">${METALS.map((_, i) => i + 1).filter(r => open(k, r)).map(r => card(k, r)).join('')}</div>`;
-  const toggle = '';
+  const shelf = k => { const rs = METALS.map((_, i) => i + 1).filter(r => open(k, r)); return `<h3 class="smith-shelf-h">${esc(D.SMITH_GEAR[k].label)} <small>${esc(D.SMITH_GEAR[k].buff)}</small></h3>${rs.length ? `<div class="illustrated-choices commission-ranks smith-gear">${rs.map(r => card(k, r)).join('')}</div>` : `<p class="dim smith-shelf-none">${owned(k) >= METALS.length ? 'Every ' + D.SMITH_GEAR[k].name + ' bought.' : 'Nothing here you can buy yet.'}</p>`}`; };
+  const toggle = UI.hideLockedToggle ? UI.hideLockedToggle() : '';
   const reqs = `<div class="commission-prerequisites"><span class="${Q.lvl('smithing') >= st.need ? 'ok' : 'bad'}">${UI.activityIcon('smithing')}<span>Smithing</span><b>${Q.lvl('smithing')} / ${st.need}</b></span>${st.previous ? `<span class="${have >= st.previous ? 'ok' : 'bad'}">${art(pick.kind, st.previous - 1, 32)}<span>${esc(Q.smithGearName(pick.kind, st.previous))}</span><b>${have >= st.previous ? 1 : 0} / 1</b></span>` : ''}</div>`;
   const detail = `<section class="panel shop-task"><div class="shop-detail-body"><div class="smith-gear-hero">${art(pick.kind, pick.rank - 1, 64)}<div><h2>${esc(name)}</h2><p>+${Math.round(st.value * 100)}% ${esc(g.buff)}${have && pick.rank > have ? ` <span class="dim">(now +${Math.round(g.per[have - 1] * 100)}%)</span>` : ''}</p></div></div><p class="upgrade-purpose">${esc(g.purpose(METALS[pick.rank - 1][1]))}</p><h3 class="commission-requirements-title">Requirements</h3>${reqs}${pick.rank <= have ? '<p class="ok">Acquired</p>' : UI.shopUpgradeCost(st.cost)}</div><div class="shop-detail-actions"><span></span><button class="btn primary" data-do="buysmithgear" data-a="${pick.kind}" data-b="${pick.rank}" ${st.ready ? '' : 'disabled'}>${pick.rank <= have ? 'Acquired' : 'Upgrade to ' + esc(name)}</button></div></section>`;
   return { shelf: `${toggle}${shelf('anvil')}${shelf('hammer')}`, detail };

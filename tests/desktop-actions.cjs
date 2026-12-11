@@ -57,14 +57,15 @@ const { chromium } = require('playwright');
     await page.locator('[data-do="shopcategory"][data-a="tools"]').click();
     /* every skill is listed in the rail's order, whatever is ready (owner, 4 Dec); unlearned ones are locked */
     /* 7 Dec 2026: one Skill dropdown in the rail's order replaces the wall of 20 skill buttons */
-    const opts = page.locator('.lw-dropdown[data-dd="shopskill"] .lw-dd-opt');
+    /* 11 Dec 2026: a column of skills like the rail replaces the dropdown */
+    const opts = page.locator('.shop-skills [data-do="shopskill"]');
     assert.equal(await opts.count(), 20); /* 5 Dec 2026: the shelf follows the rail's 20 skills; Defence and Health are attributes */
-    assert.deepEqual(await opts.evaluateAll(els => els.slice(0, 5).map(e => e.dataset.value)), ['melee', 'ranged', 'magic', 'rod', 'axe']);
+    assert.deepEqual(await opts.evaluateAll(els => els.slice(0, 5).map(e => e.dataset.a)), ['melee', 'ranged', 'magic', 'rod', 'axe']);
     assert.equal(await page.locator('[data-do="shopallskills"]').count(), 0);
     await page.evaluate(() => { DQ.S.unlocked.enchanting = true; DQ.ui.render(false); });
-    const pick = async v => { await page.locator('.lw-dropdown[data-dd="shopskill"] .lw-dd-btn').click(); await page.locator(`.lw-dd-list .lw-dd-opt[data-value="${v}"]`).click(); };
+    const pick = v => page.locator(`.shop-skills [data-do="shopskill"][data-a="${v}"]`).click();
     await pick('enchanting');
-    assert.match(await page.locator('.shop-stock h2').innerText(), /Enchanting/);
+    assert.match(await page.locator('.shop-skills .shop-skill.on').innerText(), /Enchanting/);
     await pick('axe');
     await page.locator('.shop-action [data-do="buyupgrade"][data-a="tool_axe_0.5"]').click();
     assert.ok(await page.evaluate(() => DQ.toolUpgradeOwned('tool_axe_0.5')));

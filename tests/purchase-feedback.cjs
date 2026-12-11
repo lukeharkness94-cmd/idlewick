@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     const r = await p.evaluate(() => { DQ.paused = true; for (let i = 0; i < 12; i++) DQ.closeModal(); const S = DQ.S, D = DQ.data; S.coins = 99999;
-      const id = Object.keys(D.ITEMS).find(k => /^tool_/.test(k) && DQ.shopUpgradeState(k) && !DQ.shopUpgradeState(k).owned && DQ.shopUpgradeState(k).reachable && !DQ.shopUpgradeState(k).lock);
+      const id = Object.keys(D.ITEMS).find(k => /^tool_/.test(k) && DQ.shopUpgradeState(k) && !DQ.shopUpgradeState(k).owned && DQ.shopUpgradeState(k).reachable && DQ.shopUpgradeState(k).prevOwned && !DQ.shopUpgradeState(k).lock) /* 11 Dec 2026: a tier needs the one before it */;
       for (const [k, n] of Object.entries(DQ.shopUpgradeState(id).cost)) DQ.give(k, n);
       DQ.go('shop'); DQ.ui.DO.toolfamily(id.split('_')[1]); window.__labels = []; new MutationObserver(() => document.querySelectorAll('.just-bought').forEach(b => window.__labels.push(b.textContent.trim()))).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] }); const coins = S.coins; DQ.ui.DO.buyupgrade(id); return { id, spent: coins - S.coins, owned: !!S.toolUpgrades[id] }; });
     assert.ok(r.owned && r.spent > 0, 'the upgrade went through: ' + JSON.stringify(r));

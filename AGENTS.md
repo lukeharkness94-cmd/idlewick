@@ -215,17 +215,20 @@ dated line to the history file.
   blue (`--nav-on` #a9c8e2) is where you are and what is selected, a flat chip with no underline (owner, 7 Dec 2026: "remove
   that" curved yellow bar); sage green (`--go`) is the one main action in a panel and
   "working"; red is danger and health; slate blue (#3e5a73) is the page-title ribbon. The page under the panels stays
-  night blue. Surfaces are flat fills with no texture (owner, 7 Dec: "I don't like the odd lines", then "remove the texture").
+  night blue. Surfaces are flat fills with no texture (owner, 7 Dec: "I don't like the odd lines", then "remove the texture"). No cream,
+  parchment, brass or oak tone is left in the interface (owner, 11 Dec 2026: "there's still cream/beige elements"):
+  the older tokens (`--act-fill`, `--parch-*`, the parchment insets' `--line`) are re-pointed to these colours in
+  journal.css; warm colours stay only where they mean something (warning amber, danger red, a note's own tint).
   **Four button tiers**: primary (green, one per panel, the only control with the full 2px ink ring and solid drop),
-  choice (cream, ink outline), secondary (outline only, no fill: Queue, Bank all, Guide; no pale stone or blue
-  buttons) and navigation (rail rows, top-bar places, tabs: no chrome, the current one brass or a brass underline).
+  choice (white, ink outline), secondary (outline only, no fill: Queue, Bank all, Guide; no pale stone or blue
+  buttons) and navigation (rail rows, top-bar places, tabs: no chrome, the current one a steel-blue chip).
   **Locked choices** are one sunk line with the requirement in a few words, no picture. Two radii: panels 12px,
-  controls 8px; one 2px ink line. Selected and current are brass; a chosen row stays bright cream inside a brass
+  controls 8px; one 2px ink line. Selected and current are steel blue; a chosen row stays white inside a steel-blue
   ring; toggles show their state on the track; disabled sits flat. **One ribbon a page**: the page's
   own title (an activity's list heading, the Shop and Quests headers) is a leather ribbon with cream lettering, the
   same colour on every page; every other panel heading is plain lettering, and small section labels are 14px spaced
   capitals in Rubik. **Sunken fills**
-  (toggle tracks, inputs, small item chips, quest boxes) are deep oak (`--ground`, no longer the page colour).
+  (toggle tracks, inputs, small item chips, quest boxes) are pale grey (`--ground`, no longer the page colour).
   **Slot cells**: item and material grids (backpack, bank, shop needs, recipe inputs) and the paper doll's slots are tan
   cells (`--slot`) framed by the item's **rarity** (owner, 4 Dec: "decide these based on ease of being able to obtain an
   item, chances of getting the item and how early on in the play through"; `js/item_rarity.js` stamps `data-rar`,
@@ -472,15 +475,18 @@ dated line to the history file.
   shop's header, a pointer in the other shops and the map's marker, row and tooltip say so ("Market day in Saltmere:
   shop prices 10% off, sales pay 10% more"). Plain prices in forecasts, simulations and time away, and in automated
   browsers unless `localStorage['idlewick.market'] = '1'` (`DQ.marketDate` picks the day in tests).
-- **Shop**: Skill upgrades, Equipment and Supplies are the main category row above quieter shelf actions; navigation and
-  the detail/purchase footer keep their positions as contents change. The skill shelf lists every skill in the
-  left rail's order, whatever its switches say (owner, 4 Dec: "skill upgrades should show all skills in order they are
-  on the left bar"); a skill not learned yet shows a lock and sells nothing, its tools included. Upgrades already owned
-  leave the shelf unless "Show owned" is on (`settings.showOwned`). On desktop Shop is its own place in the top bar, so
-  it shows no Town tabs and Town's tabs leave it out. Keep the selected benefit and cost together.
-  Every tool tier and workshop rank not yet owned stays on the shelf, with no filter to hide it (owner, 11 Dec 2026: "I
-  want people to be able to visit every page in the shop"); nothing is bought in one click from outside its own page
-  (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is green exactly when it will buy and
+- **Shop** (owner, 11 Dec 2026: "categories down the left, then a skills list like the rail"; `js/shop_shell.js`): the
+  header names the shop and town; a column down the left holds the categories (Buy: Skill upgrades, Equipment, Food,
+  Supplies, Local supplies, Rare wares; Sell: Sell, Buy back), and on Skill upgrades a second column lists every skill
+  that sells something in the rail's groups and order, with "N ready" or a lock (levels stay on the rail); then the
+  shelf and its detail, where only the cards scroll. A skill not learned yet shows a lock and sells nothing, its tools
+  included. Every upgrade not yet bought is on its shelf in tier order; **bought upgrades leave the shelf**, and **each
+  tier needs the one before it** (tools, workshop ranks, anvils and hammers: "need the previous upgrade to buy the
+  next"; `DQ.toolPrevTier`). One switch, **Only what I can buy** (`settings.shopHideLocked`, off by default), hides what
+  can't be bought yet. A card is green only when it can be bought, and otherwise says why in a few words ("Needs Bronze
+  axe", "Level 25", "Needs coins"). On desktop Shop is its own place in the top bar, so it shows no Town tabs and Town's
+  tabs leave it out. Keep the selected benefit and cost together. Nothing is bought in one click from outside its own
+  page (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is green exactly when it will buy and
   flat when it can't (`UI.markHolds`, js/ui_feel.js). Purchases fly to the backpack; double clicks are guarded
   (`js/usability.js`). **Hold to confirm only past half your coins** (owner, 11 Dec 2026: "Only when the purchase would
   get rid of more than half of their money do they need to hold down to buy something (make this a rule across the
@@ -767,7 +773,7 @@ dated line to the history file.
   combat, shops, local supplies and discoveries.
 - **Tools**: ten tiers per family in Mining order (copper → runic, `D.TOOL_ORDER`, half steps included), each its own
   metal and colour, the first pickaxe included (Willowbrook's shop sells copper ore so Mining can start); all 50 tools
-  have Smithing routes (rods and gloves also Crafting); acquired tools can't be rebought. Every purchase explains why
+  have Smithing routes (rods and gloves also Crafting); acquired tools can't be rebought and a tier is bought only after the one before it. Every purchase explains why
   its effect follows from the item (`D.TOOL_PURPOSE`, `D.SKILL_COMMISSIONS`). Workshop ranks give +3/6/9% XP; Smithing
   has six anvils (speed) and six hammers (double chance), `S.smithGear`. Past astral (wear 60) come two infused tiers made at the enchanting table (owner, 29 Nov; js/infused_gear.js):
   Voidsteel (wear 75; astral piece + voidstone + runes, Enchanting 75-84) and Starmetal (wear 90; voidsteel piece +
