@@ -166,43 +166,56 @@ const swordSpec = (t, o = {}) => { const S = SWORD[t]; return { G: o.G || SWORD_
 const daggerSpec = (t, o = {}) => { const S = DAGGER[t]; return { G: o.G || DAGGER_G, blade: { r: M[t], L: 30, ...S.blade, ...(o.blade || {}) }, guard: { ...S.guard, half: S.guard.half + 1, ...(o.guard || {}) }, grip: { len: 11, w: 2.3, ...S.grip, ...(o.grip || {}) }, pommel: { rad: 3.2, ...S.pommel, ...(o.pommel || {}) } }; };
 
 /* ================= warhammers ================= */
-/* Upright: a haft standing in the middle, the head a block across its top with a striking face at each end (lit on the
-   top and left faces, shaded on the lower and right), a collar under the head, a wrapped grip and a butt cap. */
+/* Upright, so a warhammer never reads as an axe or a pick (the axes lie on the diagonal). Redrawn 11 Dec 2026 (owner:
+   "Redraw them so they read clearly as Warhammers: big hammer head, haft"): the head is a heavy block that takes the
+   top half of the picture, its two striking faces flared taller than the waist between them, the left face's end lit
+   where it catches the light and the right face's end in shadow, a dark seam where each face meets the waist; a thick
+   haft under it with a broad collar, a wrapped grip and a butt cap. The tiers keep their own details (rounded bronze,
+   banded iron, a top spike, a back beak, flanges, gems, runes, stars). */
 function headBox(s, r, x0, y0, x1, y1, o = {}) {
   const fw = o.face ?? 7, waist = o.waist ?? 2;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const inFace = x < x0 + fw || x > x1 - fw; if (!inFace && (y < y0 + waist || y > y1 - waist)) continue;
-    const fx0 = x < x0 + fw ? x0 : x > x1 - fw ? x1 - fw + 1 : x0 + fw, fx1 = x < x0 + fw ? x0 + fw - 1 : x > x1 - fw ? x1 : x1 - fw, fy0 = inFace ? y0 : y0 + waist, fy1 = inFace ? y1 : y1 - waist;
+    const inL = x < x0 + fw, inR = x > x1 - fw, inFace = inL || inR; if (!inFace && (y < y0 + waist || y > y1 - waist)) continue;
+    const fx0 = inL ? x0 : inR ? x1 - fw + 1 : x0 + fw, fx1 = inL ? x0 + fw - 1 : inR ? x1 : x1 - fw, fy0 = inFace ? y0 : y0 + waist, fy1 = inFace ? y1 : y1 - waist;
     if (o.round && inFace && ((x - fx0) + (y - fy0) < 2 || (fx1 - x) + (y - fy0) < 2 || (x - fx0) + (fy1 - y) < 2 || (fx1 - x) + (fy1 - y) < 2)) continue;
-    s.tone(x, y, r, y <= fy0 + 1 ? (x <= fx0 + 1 ? 4 : 3) : y >= fy1 ? 1 : x <= fx0 ? 3 : x >= fx1 ? 1 : 2); } }
-function hammerArt(o, extra) { const r = o.r, [x0, y0, x1, y1] = o.box || [13, 12, 51, 27], cx = 32, wood = o.wood || HAFT, mid = Math.round((y0 + y1) / 2), fw = o.face ?? 7, wa = o.waist ?? 2;
+    /* a lit top, a mid band, a shaded lower third: the head reads as a solid block, not a flat sign */
+    const v = (y - fy0) / Math.max(1, fy1 - fy0), body = o.flat ? 2 : v < .34 ? 3 : v < .7 ? 2 : 1;
+    let t = y <= fy0 + 1 ? (x <= fx0 + 1 ? 4 : 3) : y >= fy1 ? 1 : x <= fx0 ? Math.max(body, 3) : x >= fx1 ? 1 : body;
+    if (fw >= 6 && !o.flat && y > fy0 + 1 && y < fy1) {
+      if (inL && x <= x0 + 1) t = 4;                       /* the left striking face, lit */
+      else if (inR && x >= x1 - 1) t = 1;                  /* the right striking face, in shadow */
+      else if (inL && x === fx1 && waist > 0) t = 1;       /* seams where the faces meet the waist */
+      else if (inR && x === fx0 && waist > 0) t = 3;
+    }
+    s.tone(x, y, r, t); } }
+function hammerArt(o, extra) { const r = o.r, [x0, y0, x1, y1] = o.box || [10, 8, 54, 30], cx = 32, wood = o.wood || HAFT, mid = Math.round((y0 + y1) / 2), fw = o.face ?? 9, wa = o.waist ?? 3, hw = o.hw || 3.1;
   return layers(
-    s => { tube(s, wood, { P: t => [cx, y1 + t * (57 - y1)], w: () => o.hw || 2.4, tone: woodTone(3) });
-      if (o.wrap) tube(s, o.wrap, { P: t => [cx, 43 + t * 11], w: () => (o.hw || 2.4) + .4, tone: (t, a, off, u) => (u % 3) < 1.1 ? Math.max(1, cyl(a) - 1) : cyl(a) }); },
-    s => s.ell(cx, 58, 3.6, 2.6, o.cap || o.collar),
-    o.spike ? s => tube(s, r, { P: t => [cx, y0 + 1 - t * 9], w: t => 3.4 * (1 - t) + .3 }) : null,
-    o.beak ? s => tube(s, r, { P: t => [x1 - 1 + t * 10, mid - 1 + t * t * 7], w: t => 3.8 * (1 - t) + .3 }) : null,
-    s => { headBox(s, r, x0, y0, x1, y1, o);
-      if (o.flange) for (const x of [x0, x1 - 6]) for (let i = 0; i < 7; i++) { s.tone(x + i, y0 - 2, r, i < 2 ? 4 : 3); s.tone(x + i, y0 - 1, r, 3); s.tone(x + i, y1 + 1, r, 1); s.tone(x + i, y1 + 2, r, 1); }
+    s => { tube(s, wood, { P: t => [cx, y1 + t * (60 - y1)], w: () => hw, tone: woodTone(3) });
+      if (o.wrap) tube(s, o.wrap, { P: t => [cx, 46 + t * 12], w: () => hw + .5, tone: (t, a, off, u) => (u % 3) < 1.1 ? Math.max(1, cyl(a) - 1) : cyl(a) }); },
+    s => s.ell(cx, 60.5, 4.4, 2.6, o.cap || o.collar),
+    o.spike ? s => tube(s, r, { P: t => [cx, y0 + 1 - t * Math.min(10, y0)], w: t => 4.6 * (1 - t) + .3 }) : null,
+    o.beak ? s => tube(s, r, { P: t => [x1 - 1 + t * Math.min(11, 62 - x1), mid - 2 + t * t * 9], w: t => 5.2 * (1 - t) + .3 }) : null,
+    s => { headBox(s, r, x0, y0, x1, y1, { ...o, face: fw, waist: wa });
+      if (o.flange) for (const x of [x0, x1 - fw + 1]) for (let i = 0; i < fw; i++) { s.tone(x + i, y0 - 2, r, i < 2 ? 4 : 3); s.tone(x + i, y0 - 1, r, 3); s.tone(x + i, y1 + 1, r, 1); s.tone(x + i, y1 + 2, r, 1); }
       if (o.bands) { const b = rp(shade(o.bandCol || MCOL.iron, .25)); for (const x of [x0 + fw + 2, x1 - fw - 3]) for (let y = y0 + wa - 1; y <= y1 - wa + 1; y++) { s.tone(x, y, b, y === y0 + wa - 1 ? 3 : 2); s.tone(x + 1, y, b, 1); } }
-      if (o.temper) for (let y = y0; y <= y1; y++) for (let x = x0; x < x0 + 5; x++) if (s.at(x, y)) s.tone(x, y, rp(TEMPER[Math.min(4, (x - x0) + Math.floor((y - y0) / 8))]), y === y0 ? 4 : y === y1 ? 1 : 3); },
-    s => tube(s, o.collar, { P: t => [cx - 5.5 + t * 11, y1 + 1.6], w: () => 1.7 }),
-    o.langet ? s => { for (const dx of [-3.4, 3.4]) tube(s, o.langet, { P: t => [cx + dx, y1 + 3 + t * 11], w: t => 1 - t * .3 }); } : null,
-    loose(s => { if (o.gem) gem(s, cx, mid, 2.4, o.gem);
-      if (o.rune) for (const [x, k] of [[x0 + 3, 0], [x1 - 3, 2]]) glyph(s, x, mid, k, o.rune);
-      if (o.star) star(s, cx, mid, o.star, 3);
+      if (o.temper) for (let y = y0; y <= y1; y++) for (let x = x0; x < x0 + fw; x++) if (s.at(x, y)) s.tone(x, y, rp(TEMPER[Math.min(4, (x - x0) + Math.floor((y - y0) / 8))]), y === y0 ? 4 : y === y1 ? 1 : 3); },
+    s => tube(s, o.collar, { P: t => [cx - 7 + t * 14, y1 + 2], w: () => 2.2 }),
+    o.langet ? s => { for (const dx of [-4.2, 4.2]) tube(s, o.langet, { P: t => [cx + dx, y1 + 4 + t * 11], w: t => 1.1 - t * .3 }); } : null,
+    loose(s => { if (o.gem) gem(s, cx, mid, 3, o.gem);
+      if (o.rune) for (const [x, k] of [[x0 + Math.round(fw / 2), 0], [x1 - Math.round(fw / 2), 2]]) glyph(s, x, mid, k, o.rune);
+      if (o.star) star(s, cx, mid, o.star, 4);
       if (o.rivets) for (const [x, y] of o.rivets) { s.fix(x, y, '#e8eef4'); s.fix(x + 1, y + 1, shade(MCOL.iron, .5)); } }),
     extra || []); }
 const HAMMER = {
-  bronze: { box: [14, 13, 50, 27], round: true, collar: BRONZE_D, waist: 3 },
-  iron: { box: [13, 12, 51, 27], bands: true, collar: DARK, wrap: LEATHER_D, waist: 0, face: 6 },
-  steel: { box: [13, 12, 51, 27], spike: true, collar: BRASS, wrap: LEATHER },
-  mithril: { box: [13, 12, 47, 27], beak: true, collar: GOLD, wrap: BLUE, gem: '#5a9aff' },
-  adamant: { box: [13, 13, 51, 27], flange: true, collar: ADM_D, wrap: WRAP, gem: '#9affc8', face: 8 },
-  rune: { box: [13, 12, 47, 27], spike: true, beak: true, collar: DARK, wrap: RUNE_G, rune: '#d8ffff' },
-  astral: { box: [13, 13, 51, 27], spike: true, flange: true, collar: GOLD, wrap: CLOTH_V, star: '#c8a8ff' },
-  voidsteel: { box: [13, 12, 47, 28], spike: true, beak: true, collar: VOID_D, wrap: VOID_D, gem: VOID_G, waist: 3 },
-  starmetal: { box: [12, 11, 52, 28], flange: true, collar: GOLD, wrap: WHITE_C, star: STAR_G, face: 9 }
+  bronze: { box: [12, 6, 52, 26], round: true, collar: BRONZE_D, waist: 4 },
+  iron: { box: [10, 5, 54, 26], bands: true, collar: DARK, wrap: LEATHER_D, waist: 0, face: 8 },
+  steel: { box: [10, 9, 54, 28], spike: true, collar: BRASS, wrap: LEATHER },
+  mithril: { box: [9, 6, 49, 27], beak: true, collar: GOLD, wrap: BLUE, gem: '#5a9aff' },
+  adamant: { box: [10, 8, 54, 27], flange: true, collar: ADM_D, wrap: WRAP, gem: '#9affc8', face: 11 },
+  rune: { box: [9, 9, 49, 28], spike: true, beak: true, collar: DARK, wrap: RUNE_G, rune: '#d8ffff' },
+  astral: { box: [10, 10, 54, 28], spike: true, flange: true, collar: GOLD, wrap: CLOTH_V, star: '#c8a8ff' },
+  voidsteel: { box: [9, 9, 49, 28], spike: true, beak: true, collar: VOID_D, wrap: VOID_D, gem: VOID_G, waist: 5 },
+  starmetal: { box: [8, 7, 56, 28], flange: true, collar: GOLD, wrap: WHITE_C, star: STAR_G, face: 12 }
 };
 const hammerOf = (t, o = {}, extra) => hammerArt({ r: M[t], ...HAMMER[t], ...o }, extra);
 

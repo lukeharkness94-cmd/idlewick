@@ -122,36 +122,46 @@ function daggerOf(s, t, o = {}) { const S = DAGGER[t], b = { r: M[t], tip: 4, ba
   hilt(s, gx, gy, { ...S.g, ...(o.g || {}) }, { ...S.G, ...(o.G || {}) }, { ...S.P, ...(o.P || {}) }); }
 
 /* ================= warhammers ================= */
-/* Upright, so a warhammer never reads as an axe or a pick: a two-pixel haft standing in the middle, the head a block
-   across its top (top and left faces lit, the lower and right faces shaded), a collar under the head and a butt cap. */
-function hammerHead(s, x0, y0, x1, y1, r) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) T(s, x, y, r, y === y0 ? (x === x0 ? 4 : 3) : y === y1 ? 1 : x === x0 ? 3 : x === x1 ? 1 : 2); }
+/* Upright, so a warhammer never reads as an axe or a pick (the axes lie on the diagonal). Redrawn 11 Dec 2026 (owner:
+   "Redraw them so they read clearly as Warhammers: big hammer head, haft ... at game sprite size"): the head is a heavy
+   block across the top half, its striking faces at each end a row taller than the waist between them, lit on the top
+   and the left face, shaded below and on the right face; a two-pixel haft, a collar and a butt cap below. */
+function hammerHead(s, x0, y0, x1, y1, r, o = {}) {
+  const fw = o.face ?? (x1 - x0 >= 9 ? 3 : 2), waist = o.waist ?? 1;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const inL = x < x0 + fw, inR = x > x1 - fw; if (!inL && !inR && (y < y0 + waist || y > y1 - waist)) continue;
+    const top = inL || inR ? y0 : y0 + waist, bot = inL || inR ? y1 : y1 - waist;
+    const v = (y - top) / Math.max(1, bot - top);
+    T(s, x, y, r, y === top ? (x === x0 ? 4 : 3) : y === bot ? 1 : inL && x === x0 ? 4 : inR && x === x1 ? 1 : v < .45 ? 3 : 2); }
+  return fw; }
 const HAMMER = {
-  bronze: { box: [4, 2, 11, 5], round: true, collar: BRONZE_D },
-  iron: { box: [3, 2, 12, 5], bands: true, collar: DARK, wrap: LEATHER_D },
-  steel: { box: [3, 2, 12, 5], spike: true, collar: BRASS, wrap: LEATHER },
-  mithril: { box: [3, 2, 11, 5], beak: true, collar: GOLD, wrap: rp('#4a6ad0'), gem: '#5a9aff' },
-  adamant: { box: [3, 2, 12, 5], flange: true, collar: metal('#2f7a4a'), wrap: WRAP, gem: '#9affc8' },
-  rune: { box: [3, 2, 11, 5], spike: true, beak: true, collar: DARK, wrap: rp('#24384a'), rune: '#d8ffff' },
-  astral: { box: [3, 2, 12, 5], spike: true, flange: true, collar: GOLD, wrap: CLOTH_V, star: '#c8a8ff' },
-  voidsteel: { box: [3, 2, 12, 5], spike: true, beak: true, collar: metal('#2a1a3a'), wrap: rp('#2a1a3a'), gem: VOID_G },
-  starmetal: { box: [3, 1, 12, 5], flange: true, collar: GOLD, wrap: rp('#f4f0ff'), star: STAR_G }
+  bronze: { box: [2, 2, 13, 7], round: true, collar: BRONZE_D },
+  iron: { box: [1, 1, 14, 7], bands: true, collar: DARK, wrap: LEATHER_D, waist: 0 },
+  steel: { box: [1, 3, 14, 8], spike: true, collar: BRASS, wrap: LEATHER },
+  mithril: { box: [1, 2, 11, 7], beak: true, collar: GOLD, wrap: rp('#4a6ad0'), gem: '#5a9aff' },
+  adamant: { box: [1, 2, 14, 7], flange: true, collar: metal('#2f7a4a'), wrap: WRAP, gem: '#9affc8' },
+  rune: { box: [1, 3, 11, 8], spike: true, beak: true, collar: DARK, wrap: rp('#24384a'), rune: '#d8ffff' },
+  astral: { box: [1, 3, 14, 8], spike: true, flange: true, collar: GOLD, wrap: CLOTH_V, star: '#c8a8ff' },
+  voidsteel: { box: [1, 3, 11, 8], spike: true, beak: true, collar: metal('#2a1a3a'), wrap: rp('#2a1a3a'), gem: VOID_G, waist: 2 },
+  starmetal: { box: [0, 2, 15, 8], flange: true, collar: GOLD, wrap: rp('#f4f0ff'), star: STAR_G, face: 4 }
 };
-function hammerOf(s, t, o = {}) { const S = { ...HAMMER[t], ...o }, r = S.r || M[t], w = S.wood || rp('#8a6038'), [x0, y0, x1, y1] = S.box;
-  for (let y = y1 + 1; y <= 13; y++) { T(s, 7, y, w, 3); T(s, 8, y, w, 1); }
-  if (S.wrap) for (const y of [10, 11, 12]) { T(s, 7, y, S.wrap, y % 2 ? 3 : 2); T(s, 8, y, S.wrap, 1); }
+function hammerOf(s, t, o = {}) { const S = { ...HAMMER[t], ...o }, r = S.r || M[t], w = S.wood || rp('#8a6038'), [x0, y0, x1, y1] = S.box, mid = Math.round((y0 + y1) / 2);
+  for (let y = y1 + 1; y <= 14; y++) { T(s, 7, y, w, 3); T(s, 8, y, w, 1); }
+  if (S.wrap) for (let y = Math.max(y1 + 3, 11); y <= 13; y++) { T(s, 7, y, S.wrap, y % 2 ? 3 : 2); T(s, 8, y, S.wrap, 1); }
   if (S.langet) for (const y of [y1 + 2, y1 + 3]) { T(s, 6, y, S.langet, 3); T(s, 9, y, S.langet, 1); }
-  T(s, 6, 14, S.cap || S.collar, 3); T(s, 7, 14, S.cap || S.collar, 3); T(s, 8, 14, S.cap || S.collar, 2); T(s, 9, 14, S.cap || S.collar, 1);
-  if (S.spike) { T(s, 7, y0 - 1, r, 4); T(s, 8, y0 - 1, r, 2); T(s, 7, y0 - 2, r, 3); }
-  hammerHead(s, x0, y0, x1, y1, r);
+  T(s, 6, 15, S.cap || S.collar, 3); T(s, 7, 15, S.cap || S.collar, 3); T(s, 8, 15, S.cap || S.collar, 2); T(s, 9, 15, S.cap || S.collar, 1);
+  if (S.spike) for (let k = 1; k <= Math.min(3, y0); k++) { if (k < 3) { T(s, 7, y0 - k, r, 4); T(s, 8, y0 - k, r, 2); } else T(s, 7, y0 - k, r, 3); }
+  const fw = hammerHead(s, x0, y0, x1, y1, r, S);
   if (S.round) { s.erase(x0, y0); s.erase(x1, y0); s.erase(x0, y1); s.erase(x1, y1); T(s, x0 + 1, y0, r, 4); }
-  if (S.beak) { T(s, x1 + 1, y0 + 1, r, 2); T(s, x1 + 1, y0 + 2, r, 1); T(s, x1 + 2, y0 + 2, r, 1); T(s, x1 + 1, y1, r, 1); s.erase(x1, y1); T(s, x1, y1, r, 1); }
-  if (S.flange) for (const x of [x0, x1]) { T(s, x, y0 - 1, r, x === x0 ? 4 : 2); T(s, x, y1 + 1, r, 1); }
-  if (S.bands) { const b2 = rp(shade(MCOL[t], .25)); for (const x of [x0 + 2, x1 - 2]) for (let y = y0; y <= y1; y++) T(s, x, y, b2, y === y0 ? 3 : 2); }
+  /* the back beak: a point tapering out of the right face, lit on top, shaded beneath */
+  if (S.beak) { const n = Math.min(3, 15 - x1); for (let k = 1; k <= n; k++) { const h = n - k; for (let j = -h + (k > 1 ? 1 : 0); j <= h; j++) T(s, x1 + k, mid + j, r, j < 0 ? 3 : j === 0 ? 2 : 1); } }
+  if (S.flange) for (const x of [x0, x1 - fw + 1]) for (let i = 0; i < fw; i++) { T(s, x + i, y0 - 1, r, i === 0 ? 4 : 3); T(s, x + i, y1 + 1, r, 1); }
+  if (S.bands) { const b2 = rp(shade(MCOL[t] || MCOL.iron, .3)); for (const x of [x0 + fw, x1 - fw]) for (let y = y0; y <= y1; y++) T(s, x, y, b2, y === y0 ? 3 : 2); }
   T(s, 6, y1 + 1, S.collar, 3); T(s, 7, y1 + 1, S.collar, 3); T(s, 8, y1 + 1, S.collar, 2); T(s, 9, y1 + 1, S.collar, 1);
-  if (S.gem) gem(s, 7, y0 + 1, S.gem);
-  if (S.rune) { s.fix(5, y0 + 1, S.rune); s.fix(6, y0 + 2, S.rune); s.fix(9, y0 + 1, S.rune); s.fix(10, y0 + 2, S.rune); }
-  if (S.star) star(s, 8, y0 + 2, S.star);
-  if (S.tintCol) for (let x = x0; x <= x0 + 1; x++) for (let y = y0; y <= y1; y++) s.fix(x, y, y === y0 ? glint(S.tintCol, .3) : S.tintCol);
+  if (S.gem) gem(s, 7, mid - 1, S.gem);
+  if (S.rune) { s.fix(x0 + 1, mid - 1, S.rune); s.fix(x0 + 1, mid + 1, S.rune); s.fix(x1 - 1, mid - 1, S.rune); s.fix(x1 - 1, mid + 1, S.rune); }
+  if (S.star) star(s, 8, mid, S.star);
+  if (S.tintCol) for (let x = x0; x < x0 + fw; x++) for (let y = y0; y <= y1; y++) s.fix(x, y, y === y0 ? glint(S.tintCol, .3) : S.tintCol);
 }
 
 /* ================= bows ================= */
