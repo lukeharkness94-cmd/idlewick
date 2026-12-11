@@ -377,7 +377,8 @@ DQ.on('act', () => UI.packWarn(true));
     /* 32 since Athleticism made seventeen rows (4 Dec 2026): at 1280 x 720 seventeen rows of 34 ran 20 px past the window */
     /* 28 on short windows since the rail gained its group headings and Combat's three style rows (7 Dec 2026): with a task
        running, rows of 30 ran 31 px past a 1280 x 720 window */
-    const minimum = document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32;
+    const floor = rows.length ? parseFloat(getComputedStyle(rows[0]).minHeight) || 0 : 0; /* a stylesheet's own floor for a row, when it has one */
+    const minimum = Math.max(floor, document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32);
     if (heads.length && Math.floor(avail / rows.length) < minimum) {
       el.classList.add('dock-nohead');
       const back = heads.reduce((height, element) => height + element.getBoundingClientRect().height / z + gap, 0);
@@ -389,6 +390,9 @@ DQ.on('act', () => UI.packWarn(true));
   };
   const set = h => { const el = document.getElementById('skilldock');
     el.style.setProperty('--dk-h', h + 'px'); document.documentElement.classList.add('dock-fit');
+    /* a row cannot go under its emblem's height, so if the rail still runs past its foot, take the rest from the rows */
+    const side = el.closest('aside.sidebar'), rows = el.querySelectorAll('.dk').length, over = side ? side.scrollHeight - side.clientHeight : 0;
+    if (over > 1 && rows && h > 28 && !set.busy) { set.busy = true; set(h - Math.ceil(over / rows)); set.busy = false; }
   };
   const render0 = UI.renderDock;
   UI.renderDock = () => { render0(); requestAnimationFrame(fit); };

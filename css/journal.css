@@ -97,7 +97,7 @@
 :root #skilldock .dk{padding:0 10px!important}
 :root #skilldock .dk-group{margin:0!important;padding:6px 0 0 8px!important;font-size:var(--fs-tag)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important;opacity:.9!important}
 /* ---- sub-tab strip: page tabs sit on their own oak strip ---- */
-:root #pagebar:has(.stab,.tab,button){background-color:#646b74!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:5px 8px!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important}
+:root #pagebar:has(.stab,.tab,button){background-color:#646b74!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:var(--ctl-gap)!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important}
 :root #pagebar :is(.stab,.tab){height:38px!important;background:transparent!important;box-shadow:none!important}
 :root #pagebar :is(.stab,.tab).on{background:#d6e4f0!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
 /* ---- workbench: choose | check | do ---- */
@@ -149,7 +149,7 @@
 :root.lw-1600 .activity-scene canvas.work-layer{left:-150px!important;top:-60px!important}
 /* ---- in-page tab rows (a combat style's Book / Practice / ladder, Athleticism's three courses) are the sub-tab strip
    too: oak, cream lettering, the current one underlined in brass (they sat over the backdrop in dark ink) ---- */
-:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs){background-color:#646b74!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:5px 8px!important;gap:var(--sp-1)!important;align-self:start!important;justify-self:start!important;width:auto!important;margin:0!important}
+:root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs){background-color:#646b74!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:var(--ctl-gap)!important;gap:var(--ctl-gap)!important;align-self:start!important;justify-self:start!important;width:auto!important;margin:0!important}
 :root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn{height:38px!important;background:transparent!important;box-shadow:none!important;color:#eceef0!important;--ink:#eceef0!important;--ctl-ink:#eceef0!important;--mute:#dcdedd!important;padding-inline:var(--sp-4)!important}
 :root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn:not(.on):hover{background:rgba(240,244,248,.10)!important}
 :root #view :is(.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs)>.btn.on{box-shadow:inset 0 -4px 0 var(--nav-on)!important;color:#c9ddef!important;--ink:#c9ddef!important;--ctl-ink:#c9ddef!important}
@@ -622,4 +622,37 @@
 :root:root:root .bosscard .bc-acts .bc-btn{margin:0 0 0 auto!important;min-width:180px;grid-column:auto!important}
 :root:root:root .bosscard .bk-fc{font-size:var(--fs-meta);color:var(--mute)}
 :root:root:root .bosscard .bk-fc:empty{display:none}
+}
+/* Controls keep their distance (owner, 11 Dec 2026: "buttons should never touch other text or interactive element -
+   apply a sensible buffer around said buttons"). Every button, tab, link and field keeps at least 6 design px from
+   other controls, from text that is not its own and from the inside edge of the box it sits in; rows of controls use
+   --ctl-gap. A joined segmented control is one control. scripts/audit-buffer.cjs measures every page and pop-up. */
+@layer journal{
+:root{--ctl-gap:8px}
+:root:root :is(.tabs,.btnrow,[role="tablist"]:not(.seg),.need-tiles,.chips,.bk-acts,.bc-acts,.cx-tools,.quest-actions,.lr-cats,.shop-cats,.guide-index){column-gap:var(--ctl-gap)!important;row-gap:var(--ctl-gap)!important}
+:root:root .need-tile{padding:6px 10px 6px 6px!important;column-gap:8px!important}
+:root:root .combat-pop{display:flex;flex-direction:column;gap:14px}
+:root:root .region-list{padding:6px!important;gap:var(--ctl-gap)!important}
+:root:root #skilldock{gap:4px!important}
+:root:root.ui-enlarged.short #skilldock{gap:2px!important}
+:root:root #combatnav .cg-tiles{gap:6px!important}
+:root:root :is(.tech-ranks,.hunt-lure-row,.hunt-lures,.h-btns){column-gap:var(--ctl-gap)!important;row-gap:var(--ctl-gap)!important}
+:root:root :is(.lr-cats.panel,.guide-index.panel){padding:var(--ctl-gap)!important}
+:root:root .yard-part>span{display:inline-flex;align-items:center;gap:var(--ctl-gap)}
+:root:root .activity-item-art{margin-right:var(--ctl-gap)}
+:root:root :is(h2,h3,h4,.k)+:is(.btnrow,.tabs){margin-top:var(--ctl-gap)!important}
+:root:root .inscription-panel>.btnrow{margin-bottom:var(--ctl-gap)!important}
+:root:root #farm-settings{margin-bottom:var(--ctl-gap)!important}
+:root:root .arts-book{padding:var(--ctl-gap)!important}
+:root:root .combat-pop>.panel{padding:var(--ctl-gap)!important}
+:root:root #hud .h-btns{margin-left:var(--ctl-gap)}
+:root:root .also-goals ul{display:flex;flex-direction:column;gap:var(--ctl-gap)!important}
+}
+/* the Your fighter drawer's head sits on the light panel: dark ink for its heading and tabs, and room between them */
+@layer journal{
+:root:root:root #view .combat-targets .cwj-head{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ctl-gap)!important;padding:var(--ctl-gap)!important}
+:root:root:root #view .combat-targets .cwj-head .step-h{color:var(--ink)!important;--ink:#23272c}
+:root:root:root #view .combat-targets .cwj-head .btn:not(.on){color:#23272c!important;--ink:#23272c!important;--ctl-ink:#23272c!important}
+:root:root:root #view .cwj-slide .cwj-tabs .btn:not(.on){color:#23272c!important;--ink:#23272c!important;--ctl-ink:#23272c!important;background:var(--act-fill)!important;box-shadow:inset 0 0 0 1.5px var(--line2)!important}
+:root:root:root #view .cwj-slide .cwj-tabs{gap:var(--ctl-gap)!important;padding-inline:var(--ctl-gap)}
 }
