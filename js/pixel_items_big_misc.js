@@ -548,23 +548,6 @@ Object.assign(BIG, {
     s => { const gl = rp('#ffd060', { hi: .5, gl: .95 }); inEll(C, 35, 11, 15, (x, y, nx, ny) => { if (y > 20 && y < 50) s.tone(x, y, gl, A.sphere(nx * .7, ny * .6)); }); },
     s => { for (const x of [23, 31, 33, 41]) s.rect(x, 20, 2, 30, IRON); },
     loose(s => { flame(s, 32.5, 37, 9); for (const [x, y] of [[10, 30], [12, 40], [54, 32], [52, 44], [9, 35], [56, 38]]) s.fix(x, y, '#ffe8a0'); px(s, [[24, 23], [24, 24]], '#fff8e0'); px(s, [[22, 51], [23, 51]], '#a8a8b8'); }), sparks([10, 10, 2])),
-  /* the silver candlestick: a tall stick with a knopped stem and a wide foot, the candle lit, its words on the base */
-  stolen_candlestick: () => layers(s => { ball(s, C, 56, 15, 4, SILVER); s.poly([[C - 9, 54], [C + 9, 54], [C + 4, 48], [C - 4, 48]], SILVER); },
-    s => { s.rect(29, 18, 7, 31, SILVER); ball(s, C, 30, 5.5, 3, SILVER); ball(s, C, 40, 4.5, 2.6, SILVER); ball(s, C, 17, 9, 3, SILVER); },
-    s => { s.rect(29, 4, 7, 12, rp('#f2ecd8')); },
-    loose(s => { flame(s, 32.5, 0 + 3, 7); s.line(32, 3, 32, 5, null, '#3a2a1a'); s.line(30, 18, 30, 47, null, '#ffffff'); for (let x = 25; x <= 40; x += 2) s.fix(x, 56, '#8a8e9a'); px(s, [[30, 5], [30, 6], [30, 7]], '#fffaf0'); px(s, [[35, 12], [35, 13]], '#d8d0b8'); }), sparks([12, 20, 2], [54, 30, 1])),
-  /* the enamel snuffbox: a little blue enamel box banded in gold, the lid open a crack, a painted flower */
-  stolen_snuffbox: () => layers(s => { const e = rp('#4a8ac8', { hi: .4 }); s.poly([[8, 40], [46, 34], [58, 40], [58, 52], [20, 58], [8, 52]], e); },
-    s => { const g = GOLDS; s.poly([[8, 40], [46, 34], [58, 40], [20, 46]], g); },
-    s => { const e = rp('#5a9ad8', { hi: .45 }); s.poly([[9, 38], [44, 26], [57, 30], [22, 43]], e); s.poly([[9, 36], [44, 24], [44, 26], [9, 38]], GOLDS); },
-    loose(s => { const c = [33, 34]; for (const [a, b] of [[0, -2], [2, 0], [0, 2], [-2, 0], [1, -1], [-1, 1], [1, 1], [-1, -1]]) s.fix(c[0] + a * 1.5, c[1] + b * .8, '#ffffff'); s.fix(33, 34, '#ffd84a'); s.line(20, 50, 52, 46, null, '#e8b030'); s.line(20, 51, 52, 47, null, '#9a6a14');
-      for (const [x, y] of [[30, 34], [36, 33]]) s.fix(x, y, '#f0a0c0'); px(s, [[14, 37], [15, 36], [16, 36]], '#fff4c0'); }), sparks([10, 20, 2], [54, 16, 1])),
-  /* the second ledger: a fat red account book, gold bands on the spine, a ribbon marking the page that matters */
-  stolen_ledger: () => layers(s => { const pg = rp('#efe2c0'); s.poly([[18, 12], [50, 10], [52, 54], [20, 56]], pg); for (let y = 14; y < 54; y += 2) paint(s, pg, (x, Y) => Y === y && x > 48, 1); },
-    s => { const c = rp('#8a3a3a'); s.poly([[12, 12], [46, 8], [48, 52], [14, 58]], c); s.poly([[10, 14], [16, 12], [18, 58], [12, 58]], rp('#6a2a2a')); },
-    s => { for (const y of [20, 40]) s.poly([[11, y], [17, y - 1], [17, y + 2], [11, y + 3]], GOLDS); s.rect(24, 22, 16, 10, GOLDS); },
-    s => { tube(s, [[40, 52, 2], [41, 58, 2], [39, 62, 1.6]], rp('#3a6ac8')); },
-    loose(s => { for (let x = 26; x <= 38; x += 2) s.fix(x, 26, '#7a4a10'); s.line(26, 28, 36, 28, null, '#9a6a20'); px(s, [[19, 11], [20, 11], [21, 10]], '#d87a7a'); px(s, [[25, 23], [26, 23]], '#fff4c0'); }), sparks([6, 30, 2], [58, 30, 1])),
 });
 
 /* ================= legends: the named thing, cast in moon-silver with opal fire ================= */

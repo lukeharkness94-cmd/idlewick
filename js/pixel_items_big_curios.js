@@ -195,7 +195,17 @@ const CAMEO = {
   fireguard: { bg: '#8a3c1e', metal: 'gold', rim: 'studs', head: 'plume' }, hoard: { bg: '#245a40', metal: 'gold', rim: 'beads', head: 'dragon', gem: '#e03a3a' },
   farmhand: { bg: '#6a7432', metal: 'rose', rim: 'plain', head: 'cap' }, market: { bg: '#8a6226', metal: 'silver', rim: 'leaf', head: 'scarf' },
   monk: { bg: '#6e6052', metal: 'silver', rim: 'beads', head: 'tonsure' }, vault: { bg: '#262a64', metal: 'gold', rim: 'leaf', head: 'crown', gem: '#e8304a' },
+  /* the burglaries' and heists' owners (11 Dec 2026) */
+  tollhouse: { bg: '#4a5a2a', metal: 'old', rim: 'studs', head: 'cap' }, millhouse: { bg: '#5a6a8a', metal: 'silver', rim: 'leaf', head: 'straw' },
+  granary: { bg: '#7a5a2a', metal: 'old', rim: 'rope', head: 'bun' }, netshack: { bg: '#2a3a4a', metal: 'old', rim: 'plain', head: 'beanie' },
+  harbourhouse: { bg: '#2a4a6e', metal: 'gold', rim: 'rope', head: 'tricorn' }, abbot: { bg: '#8a4a2a', metal: 'gold', rim: 'beads', head: 'mitre' },
+  strongbox: { bg: '#6a3a2a', metal: 'silver', rim: 'beads', head: 'straw', gem: '#e0b040' }, fairtakings: { bg: '#3a6a3a', metal: 'rose', rim: 'leaf', head: 'feather' },
+  harboursafe: { bg: '#1e4a3a', metal: 'silver', rim: 'studs', head: 'tricorn', gem: '#3ac8a0' }, assay: { bg: '#3a3a4a', metal: 'gold', rim: 'beads', head: 'miner' },
+  reliquary: { bg: '#3a1e4a', metal: 'old', rim: 'plain', head: 'veil', gem: '#4ad06a' }, countinghouse: { bg: '#5a1e1e', metal: 'gold', rim: 'studs', head: 'bun', gem: '#e8a030' },
+  treasury: { bg: '#2a4a7a', metal: 'gold', rim: 'leaf', head: 'mitre', gem: '#3ac8e8' }, lastvault: { bg: '#2a1e3a', metal: 'old', rim: 'studs', head: 'crown', gem: '#6aff6a' },
+  steward: { bg: '#4a2a4a', metal: 'silver', rim: 'beads', head: 'scarf', gem: '#e8304a' },
 };
+A.CAMEO_BG = Object.fromEntries(Object.entries(CAMEO).map(([k, v]) => [k, v.bg])); /* the small cameo uses the same field (js/depth.js) */
 const CX = 32, CY = 35, FRX = 15.5, FRY = 20.5;
 function cameo(id) {
   const c = CAMEO[id]; if (!c) return null;
@@ -246,12 +256,15 @@ function bust(s, head, cream, cream2) {
     cap: () => { s.ell(hx + 1, hy - 4, 7.6, 5, cream2); s.poly([[hx - 7, hy - 4], [hx - 13, hy - 2], [hx - 12, hy - 1], [hx - 5, hy - 1]], cream2); s.line(hx - 9, hy + 5, hx - 16, hy + 7, cream2); },
     scarf: () => { s.ell(hx + 1, hy - 3, 8, 6.4, cream2); s.poly([[hx + 4, hy + 2], [hx + 10, hy + 1], [hx + 12, hy + 9], [hx + 7, hy + 8]], cream2); s.ell(hx + 9, hy + 1, 2, 2, cream2); },
     tonsure: () => { s.poly([[hx - 3, hy - 4], [hx + 6, hy - 6], [hx + 8, hy + 1], [hx + 3, hy - 1]], cream2); s.poly([[hx - 8, hy + 12], [hx + 2, hy + 13], [hx + 12, hy + 11], [hx + 14, hy + 18], [hx - 9, hy + 18]], cream2); },
+    tricorn: () => { s.ell(hx + 1, hy - 5, 7.4, 3.6, cream2); s.poly([[hx - 12, hy - 3], [hx - 5, hy - 11], [hx + 6, hy - 12], [hx + 13, hy - 4], [hx + 6, hy - 6], [hx - 4, hy - 6]], cream2); },
+    mitre: () => { s.poly([[hx - 6, hy - 3], [hx - 5, hy - 13], [hx + 1, hy - 20], [hx + 7, hy - 13], [hx + 8, hy - 3]], cream2); s.line(hx + 1, hy - 18, hx + 1, hy - 4, cream); s.line(hx - 5, hy - 8, hx + 7, hy - 8, cream); },
+    veil: () => { s.poly([[hx - 8, hy - 7], [hx + 2, hy - 11], [hx + 11, hy - 6], [hx + 12, hy + 10], [hx + 6, hy + 16], [hx + 4, hy + 2], [hx - 2, hy - 4]], cream2); s.line(hx - 8, hy - 7, hx + 11, hy - 6, cream); },
     crown: () => { s.poly([[hx - 7, hy - 3], [hx - 7, hy - 11], [hx - 4, hy - 7], [hx - 1, hy - 13], [hx + 2, hy - 7], [hx + 5, hy - 12], [hx + 7, hy - 6], [hx + 9, hy - 3]], cream2); s.ell(hx + 5, hy - 2, 4, 4, cream2); s.poly([[hx - 9, hy + 3], [hx + 1, hy + 2], [hx + 1, hy + 12], [hx - 5, hy + 15], [hx - 9, hy + 10]], cream2); },
   };
   (hat[head] || hat.bun)();
   /* the face drawn last: the eye and brow, the ear, the line of the mouth, cut in shadow */
   for (const [x, y] of [[hx - 4, hy], [hx - 3, hy], [hx - 4, hy - 2], [hx - 5, hy - 2], [hx - 8, hy + 5]]) s.fix(x, y, cream.lo);
-  if (!['hood', 'scarf', 'beanie', 'witch', 'miner'].includes(head)) for (const [x, y] of [[hx + 2, hy + 1], [hx + 2, hy + 2], [hx + 3, hy + 3]]) s.fix(x, y, cream.lo);
+  if (!['hood', 'scarf', 'beanie', 'witch', 'miner', 'veil'].includes(head)) for (const [x, y] of [[hx + 2, hy + 1], [hx + 2, hy + 2], [hx + 3, hy + 3]]) s.fix(x, y, cream.lo);
   if (head === 'beanie') { for (let x = hx - 6; x < hx + 9; x += 2) s.fix(x, hy - 2, cream2.lo); s.fix(hx + 2, hy + 4, '#e8b84a'); }
   if (head === 'tonsure') for (let i = 0; i < 6; i++) s.fix(hx - 6 + i * 2, hy + 15 + (i % 2), cream.lo);
   if (head === 'crown') for (const x of [hx - 7, hx - 1, hx + 5]) s.fix(x, x === hx - 1 ? hy - 13 : hy - 11, '#e8304a');

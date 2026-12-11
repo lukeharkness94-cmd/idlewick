@@ -778,6 +778,16 @@ dated line to the history file.
   skill opens by level or by doing (`actionReq`; Smithing: hold 5 copper and 5 tin ore, Crafting: hold 10 flax fibres,
   Thieving: Hero 13 and a visit to Mossbarrow). A main quest may still teach its skill on hand-in if the hero has not
   learned it (`q.teaches`; `q.unlocks` reads as the skill only while it is locked), and never names itself as the way in.
+- **Thieving: three kinds of job** (owner, 11 Dec 2026: "let's have houses and heists unlock much earlier on - we want
+  the first 30 level of every skill to feel addictive"; `js/thieving_jobs.js`, the THIEF table in js/data.js, the heist
+  checks in `tests/depth-2a.cjs`): 29 targets, each on its own level, every one a picture of its own. Pickpocketing
+  (2.4 s) from level 1, burglaries (houses, shacks, stores; 7 s) from 6, heists (strongboxes, safes, vaults; 40 s) from
+  15, one of each kind in the first towns. A heist needs its kit (string and a bar or bread or runes), spent only when
+  it works, and brings back coins, three of its town's material (`D.QUEST_TOWN_MAT`) and now and then a gem; without
+  the kit it does not start and stops when the kit runs out, away too. No cooldown. Each kind has a standing approach
+  (`S.thiefWay`, used away): Quiet lane or Crowded square, Front door, Window or Roof, Your kit or a Hired crew (coins
+  instead of the kit); each trades speed for success and none is strictly better (`D.THIEF_WAYS`). XP per success
+  is about Mining's at the same level. There are no stolen goods and no fence.
 - **Starter kits**: character creation (three steps in the title card, `create()` in js/boot.js) picks Sword, Bow or
   Staff through the letter to Wren; never a class lock, never re-granted to loaded saves (`D.STARTER_KITS`).
 - **The first 30 levels of every skill hook you** (owner, 11 Dec 2026: "we want the first 30 level of every skill to
@@ -1095,8 +1105,7 @@ dated line to the history file.
   after the catch, ♥ ✗ ?, a toggle with one bait known, the Bait dropdown with two); fish pots (Fishing 30, three, a
   catch every 10 minutes up to 6, away too); coppice poles (Woodcutting 30); an ancient tree and a deep shaft at your
   best spot (Woodcutting and Mining 80, about three hours of swings, saved, a haul, an heirloom for the museum, then a
-  bigger one); notoriety per town (Thieving 40, cools with game time), stolen goods for a met fence (50, atomic sale)
-  and heists (70: case, kit, one roll at the odds shown, two-hour cooldown); cross-bred crops (Farming 50, three
+  bigger one); notoriety per town (Thieving 40, cools with game time); cross-bred crops (Farming 50, three
   hybrids with art, growth stages and a Cooking use, never named before found) and livestock lines (60, generations and
   an inherited trait). New items have art and a use (`D.DEPTH_USES`). Nothing runs in forecasts; time away uses game
   time. The +1% perks stay until they fold into the steps (`tests/depth.cjs`, `tests/depth-2a.cjs`).

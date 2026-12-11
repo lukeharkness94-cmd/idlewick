@@ -137,21 +137,40 @@ const ORES = [
   ['skyglass', 'Skyglass', '#bfe6ff', 'skyreach', 91, 146, 4700, 608],
   ['nullite', 'Nullite', '#3a2a5a', 'hollow', 99, 185, 5300, 1120],
 ];
+/* Thieving (owner, 11 Dec 2026: 29 targets, three kinds of job, something new at least every three levels before 30):
+   pickpocket (2.4 s), burglary (7 s, from 6) and heists (40 s, from 15; each needs its kit, spent only when it works).
+   XP per success matches Mining at the same level at about 80% success. Columns: id, name, town, level, XP, time,
+   coins min, max (before economy.js), damage if caught, loot [item, chance], job, kit. */
 const THIEF = [
-  ['villager', 'Villager', 'willowbrook', 1, 8, 2000, 3, 9, 2, null],
-  ['farmer', 'Farmer', 'willowbrook', 10, 15, 2200, 8, 22, 3, ['bread', .12]],
-  ['dockhand', 'Dockhand', 'saltmere', 20, 30, 2400, 22, 55, 4, ['raw_trout', .1]],
-  ['merchant', 'Merchant stall', 'saltmere', 30, 45, 2600, 45, 110, 5, ['rune', .2]],
-  ['dwarf', 'Dwarven miner', 'ironpeak', 40, 60, 2800, 70, 170, 7, ['ore_gold', .08]],
-  ['armoury', 'Armoury guard', 'ironpeak', 52, 78, 3000, 120, 260, 9, ['bar_steel', .1]],
-  ['cultist', 'Cultist', 'gloomfen', 60, 95, 3000, 150, 330, 11, ['rune', .25]],
-  ['witch', "Witch's cauldron", 'gloomfen', 68, 130, 3200, 260, 520, 13, ['bogscale', .1]],
-  ['fireguard', 'Citadel guard', 'emberfall', 76, 160, 3400, 380, 760, 16, ['ember_core', .04]],
-  ['hoard', 'Dragon hoard', 'emberfall', 85, 220, 3800, 600, 1300, 22, ['gem_diamond', .06]],
-  ['farmhand', 'Farmhand', 'mossbarrow', 14, 22, 2300, 12, 30, 3, ['seed_potato', .2]],
-  ['market', 'Market stall', 'mossbarrow', 18, 28, 2400, 20, 45, 4, ['seed_strawberry', .08]],
-  ['monk', 'Wandering monk', 'skyreach', 88, 250, 3800, 700, 1500, 24, ['rune', .3]],
-  ['vault', 'Royal vault', 'hollow', 95, 300, 4000, 1200, 2600, 28, ['gem_diamond', .08]],
+  ['villager', 'Villager', 'willowbrook', 1, 23, 2400, 4, 8, 2, null, 'pick', null],
+  ['farmer', 'Farmer', 'willowbrook', 3, 25, 2400, 5, 11, 2, ['bread', 0.12], 'pick', null],
+  ['tollhouse', "Tollkeeper's cottage", 'willowbrook', 6, 80, 7000, 16, 38, 4, ['flax', 0.35], 'burgle', null],
+  ['farmhand', 'Farmhand', 'mossbarrow', 8, 29, 2400, 8, 18, 3, ['seed_potato', 0.2], 'pick', null],
+  ['millhouse', 'Mill house', 'willowbrook', 10, 91, 7000, 22, 52, 4, ['bread', 0.4], 'burgle', null],
+  ['market', 'Market stall', 'mossbarrow', 12, 35, 2400, 11, 25, 3, ['seed_strawberry', 0.08], 'pick', null],
+  ['strongbox', "Miller's strongbox", 'willowbrook', 15, 675, 40000, 200, 465, 7, null, 'heist', { string: 2, bread: 1 }],
+  ['granary', 'Granary loft', 'mossbarrow', 17, 123, 7000, 44, 102, 6, ['cowhide', 0.3], 'burgle', null],
+  ['fairtakings', 'Harvest-fair takings', 'mossbarrow', 19, 734, 40000, 294, 686, 8, null, 'heist', { string: 2, bar_bronze: 1 }],
+  ['dockhand', 'Dockhand', 'saltmere', 21, 46, 2400, 25, 59, 4, ['raw_trout', 0.1], 'pick', null],
+  ['netshack', "Net-mender's shack", 'saltmere', 23, 139, 7000, 75, 174, 6, ['raw_trout', 0.35], 'burgle', null],
+  ['merchant', 'Merchant stall', 'saltmere', 25, 49, 2400, 34, 80, 4, ['rune', 0.2], 'pick', null],
+  ['harbourhouse', "Harbourmaster's house", 'saltmere', 28, 151, 7000, 104, 242, 7, ['gem_sapphire', 0.08], 'burgle', null],
+  ['harboursafe', 'Harbour office safe', 'saltmere', 30, 895, 40000, 647, 1509, 10, null, 'heist', { string: 3, bar_iron: 1 }],
+  ['dwarf', 'Dwarven miner', 'ironpeak', 34, 58, 2400, 57, 132, 6, ['ore_gold', 0.08], 'pick', null],
+  ['armoury', 'Armoury', 'ironpeak', 38, 183, 7000, 167, 390, 10, ['bar_steel', 0.12], 'burgle', null],
+  ['assay', 'Assay vault', 'ironpeak', 43, 1103, 40000, 1155, 2695, 15, null, 'heist', { string: 3, bar_steel: 1 }],
+  ['cultist', 'Cultist', 'gloomfen', 47, 68, 2400, 96, 225, 8, ['rune', 0.25], 'pick', null],
+  ['witch', "Witch's hut", 'gloomfen', 51, 201, 7000, 276, 645, 13, ['bogscale', 0.15], 'burgle', null],
+  ['reliquary', "Cult's reliquary", 'gloomfen', 56, 1180, 40000, 1806, 4214, 20, null, 'heist', { string: 4, rune: 4 }],
+  ['fireguard', 'Citadel guard', 'emberfall', 61, 72, 2400, 155, 362, 11, ['ember_core', 0.04], 'pick', null],
+  ['hoard', "Dragon's hoard", 'emberfall', 66, 215, 7000, 529, 1234, 19, ['gem_diamond', 0.06], 'burgle', null],
+  ['countinghouse', 'Counting house', 'emberfall', 71, 1261, 40000, 3843, 8967, 28, null, 'heist', { string: 4, bar_mithril: 1 }],
+  ['monk', 'Wandering monk', 'skyreach', 76, 79, 2400, 342, 798, 16, ['rune', 0.3], 'pick', null],
+  ['abbot', "Abbot's cell", 'skyreach', 81, 241, 7000, 1172, 2734, 29, ['drakehide', 0.12], 'burgle', null],
+  ['treasury', 'Monastery treasury', 'skyreach', 86, 1449, 40000, 8400, 19600, 45, null, 'heist', { string: 5, bar_adamant: 1 }],
+  ['steward', 'Castle steward', 'hollow', 90, 94, 2400, 797, 1860, 25, ['gem_ruby', 0.06], 'pick', null],
+  ['vault', 'Royal vault', 'hollow', 94, 290, 7000, 2679, 6250, 41, ['gem_diamond', 0.08], 'burgle', null],
+  ['lastvault', "Castle's last vault", 'hollow', 98, 1740, 40000, 17976, 41944, 58, null, 'heist', { string: 5, bar_adamant: 2, rune: 6 }],
 ];
 
 D.NODES = { fish: [], wood: [], mine: [], thieve: [] };
@@ -177,8 +196,8 @@ ORES.forEach(([id, name, col, town, lvl, xp, t, sell]) => {
 const GEMS = [['sapphire', 'Sapphire', '#4a7fe0', 60, 60], ['emerald', 'Emerald', '#3fbf6a', 110, 25], ['ruby', 'Ruby', '#e0485a', 180, 12], ['diamond', 'Diamond', '#d8f1ff', 400, 3]];
 D.GEM_WEIGHTS = GEMS.map(g => ['gem_' + g[0], g[4]]);
 GEMS.forEach(([id, name, col, val]) => mk('gem_' + id, { name, ic: 'gem', col, val, type: 'gem' }));
-THIEF.forEach(([id, name, town, lvl, xp, t, cmin, cmax, dmg, loot]) =>
-  addNode('thieve', { id, name, town, skill: 'thieving', lvl, xp, t, cmin, cmax, dmg, loot, col: '#9b87e0', ic: 'thieving' }));
+THIEF.forEach(([id, name, town, lvl, xp, t, cmin, cmax, dmg, loot, job, kit]) =>
+  addNode('thieve', { id, name, town, skill: 'thieving', lvl, xp, t, cmin, cmax, dmg, loot, job, kit, col: '#9b87e0', ic: 'thieving' }));
 
 /* Misc drops and supplies */
 mk('feather', { name: 'Feather', col: '#e8e2cf', val: 1, buy: 2, type: 'resource' });

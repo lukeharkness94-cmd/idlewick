@@ -361,6 +361,20 @@ function stallFrame(a, b) { const w = rp('#8a5a32'), wl = rp('#a87a4a'), A1 = rp
     s => { for (let x = 4; x < 60; x++) { const k = Math.floor((x - 4) / 7), r = k % 2 ? A1 : B1, sc = ((x - 4) % 7), drop = sc === 0 || sc === 6 ? 0 : sc === 1 || sc === 5 ? 1 : 2; for (let y = 8; y < 19 + drop; y++) s.tone(x, y, r, y < 10 ? 3 : y > 16 + drop ? 1 : 2); } s.rect(3, 6, 58, 2, rp('#6a4428')); },
     s => { s.rect(5, 38, 54, 4, wl); s.rect(6, 42, 52, 19, w); for (const y of [48, 54]) for (let x = 7; x < 57; x++) s.tone(x, y, w, 1); for (const x of [20, 34, 46]) for (let y = 43; y < 61; y++) if (y % 6) s.tone(x, y, w, 1); for (const [x, y] of [[9, 45], [55, 45], [9, 57], [55, 57]]) s.fix(x, y, '#3a2a1a'); }]; }
 const fishSide = (s, x, y, len, col, belly) => { const b = rp(col), be = rp(belly); s.poly([[x, y], [x - 4, y - 3], [x - 4, y + 3]], b); for (let i = 0; i <= len; i++) { const t = i / len, h = 3.2 * Math.sin(Math.PI * (.15 + .8 * t)); for (let j = Math.round(-h); j <= Math.round(h); j++) s.tone(x + i, y + j, j > 0 ? be : b, sphere((t - .5) * 1.6, j / (h + .01))); } };
+/* ---------- burglaries and heists (owner, 11 Dec 2026): houses, shacks, strongrooms and the things in them ---------- */
+const tex = (s, m, f) => each((x, y) => { const p = s.at(x, y); if (p && p.r === m && !p.fix) { const lv = f(x, y); if (lv != null) s.tone(x, y, m, lv); } });
+const boards = (s, m, step = 4, horiz = false) => tex(s, m, (x, y) => (horiz ? y % step === step - 1 : x % step === 0) ? 1 : (horiz ? y % step === 0 : x % step === 1) ? 3 : null);
+const courses = (s, m, bw = 8, bh = 4, x0 = 0, y0 = 0) => tex(s, m, (x, y) => { const r = Math.floor((y - y0) / bh), off = r % 2 ? bw >> 1 : 0; return (y - y0) % bh === bh - 1 || (x - x0 + off) % bw === bw - 1 ? 1 : (y - y0) % bh === 0 ? 3 : null; });
+const thatch = (s, m, k = 0) => tex(s, m, (x, y) => hh(x, y >> 1, k) < .22 ? 1 : hh(x + 7, y, k) < .12 ? 4 : y % 5 === 0 && hh(x >> 1, y, k + 3) < .5 ? 2 : null);
+const tiles = (s, m) => tex(s, m, (x, y) => y % 4 === 3 ? 1 : (x + (y >> 2) * 3) % 6 === 0 ? 1 : y % 4 === 0 ? 3 : null);
+/* a window: lit (a lamp inside) or dark, a frame and glazing bars */
+const pane = (s, x, y, w, h, lit, frame = '#5a3a22') => { s.rect(x - 1, y - 1, w + 2, h + 2, rp(frame)); s.rect(x, y, w, h, rp(lit ? '#f2c25a' : '#2c3650', { gl: lit ? .9 : .4 }));
+  for (let j = 0; j < h; j++) s.fix(x + (w >> 1), y + j, frame); for (let i = 0; i < w; i++) s.fix(x + i, y + (h >> 1), frame); };
+const glintsAt = (s, pts) => { for (const [x, y] of pts) { s.fix(x, y, '#ffffff'); s.fix(x + 1, y, '#fff2c0'); s.fix(x, y + 1, '#fff2c0'); } };
+const coinPile = (s, cx, cy, rx, ry, g) => { s.ell(cx, cy, rx, ry, g); for (let i = 0; i < Math.round(rx); i++) { const a = i * 2.4, x = Math.round(cx + Math.cos(a) * rx * .6), y = Math.round(cy - 1 + Math.sin(a) * ry * .5); s.fix(x, y, '#fff6c8'); s.fix(x + 1, y, '#c8902a'); } };
+const padlock = (s, cx, cy, m, sh) => { rod(s, cx - 3, cy - 1, cx - 3, cy - 6, 1.6, sh); rod(s, cx + 3, cy - 1, cx + 3, cy - 6, 1.6, sh); rod(s, cx - 3, cy - 6.5, cx + 3, cy - 6.5, 1.6, sh); s.rect(cx - 5, cy - 1, 11, 9, m); };
+const candle = (s, x, y, h, wax = '#efe6cc') => { s.rect(x - 1, y - h, 3, h, rp(wax)); s.rect(x - 2, y, 5, 2, rp('#c8a040')); };
+const flameAt = (s, x, y, hot = '#ffd060', core = '#fff8d0', edge = '#e8702a') => { s.fix(x, y - 3, edge); s.fix(x, y - 2, hot); s.fix(x + 1, y - 2, edge); s.fix(x - 1, y - 1, edge); s.fix(x, y - 1, core); s.fix(x + 1, y - 1, hot); s.fix(x, y, hot); };
 const MARK = {
   villager: () => person({ skin: '#e8b890', cloth: '#7a9a5a', hair: '#6a4a2a',
     body: (s, cl) => { for (const [x, y] of [[29, 33], [30, 34], [34, 34], [35, 33]]) s.tone(x, y, cl, 1); },
@@ -444,7 +458,170 @@ const MARK = {
       s => { s.ell(32, 34, 13, 13, rp('#7a828c'), { flat: true }); s.rect(50, 26, 6, 5, rp('#5a5a62')); s.rect(50, 38, 6, 5, rp('#5a5a62')); },
       s => { s.ell(32, 34, 5, 5, BR); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; rod(s, 32, 34, 32 + Math.cos(a) * 11, 34 + Math.sin(a) * 11, 2.4, BR); s.ell(32 + Math.cos(a) * 11, 34 + Math.sin(a) * 11, 2, 2, BR); } },
       flat(s => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s.fix(Math.round(32 + Math.cos(a) * 16.4), Math.round(34 + Math.sin(a) * 16.4), '#e0e6ee'); s.fix(Math.round(32 + Math.cos(a) * 16.4) + 1, Math.round(34 + Math.sin(a) * 16.4) + 1, '#4a4e56'); }
-        dots(s, [[31, 33, '#5a4420'], [32, 33, '#5a4420'], [31, 34, '#3a2a10'], [30, 32, '#fff2b0'], [20, 22, '#e8eef4'], [21, 21, '#e8eef4'], [22, 21, '#ffffff']]); })); }
+        dots(s, [[31, 33, '#5a4420'], [32, 33, '#5a4420'], [31, 34, '#3a2a10'], [30, 32, '#fff2b0'], [20, 22, '#e8eef4'], [21, 21, '#e8eef4'], [22, 21, '#ffffff']]); })); },
+  /* ---- burglaries and heists (owner, 11 Dec 2026): the places themselves, each in its town's materials ---- */
+  /* the tollkeeper's cottage: a thatched cottage, its lamp lit, and the striped toll bar across the lane */
+  tollhouse: () => { const wall = rp('#e8dcc0'), beam = rp('#6a4428'), th = rp('#c8a050'), brick = rp('#a0503a'), red = rp('#c8302e'), white = rp('#f2ecdc'), post = rp('#7a5030'), brass = rp('#d6a032', { gl: .8 });
+    return layers(s => { s.ell(32, 61, 30, 1.6, rp('#6a5a40'), { flat: true }); },
+      s => { s.rect(30, 8, 6, 14, brick); courses(s, brick, 3, 2); },
+      s => { s.rect(5, 34, 38, 27, wall); },
+      flat(s => { for (const x of [5, 24, 42]) for (let y = 34; y < 61; y++) s.fix(x, y, '#5a3a20'); for (let x = 5; x < 43; x++) s.fix(x, 46, '#5a3a20'); for (let i = 0; i < 11; i++) { s.fix(6 + i, 35 + i, '#6a4428'); s.fix(41 - i, 35 + i, '#6a4428'); } }),
+      s => { s.rect(9, 46, 10, 15, beam); boards(s, beam, 3); },
+      s => { pane(s, 29, 49, 8, 7, true); },
+      s => { s.poly([[1, 37], [47, 37], [39, 15], [9, 15]], th); thatch(s, th, 3); },
+      s => { s.rect(50, 34, 4, 27, post); s.rect(48, 30, 8, 5, brass); },
+      s => { s.rect(44, 41, 20, 4, white); tex(s, white, x => (x >> 2) % 2 ? null : 2); for (let x = 44; x < 64; x++) if (!((x >> 2) % 2)) for (let y = 41; y < 45; y++) s.tone(x, y, red, y === 41 ? 3 : 2); },
+      flat(s => { dots(s, [[16, 53, '#e6b84a'], [51, 32, '#3a2a10'], [52, 32, '#3a2a10'], [49, 31, '#fff2b0'], [30, 50, '#fff8d8'], [12, 17, '#e8d080'], [20, 16, '#e8d080'], [33, 9, '#c86a50']]); for (let x = 2; x < 46; x += 3) s.fix(x, 37, '#8a6a2a'); })); },
+  /* the miller's house: whitewash and red tiles, the wheel turning in the race, flour sacks at the door */
+  millhouse: () => { const wash = rp('#ece6d6'), tile = rp('#b8483a'), wood = rp('#7a5030'), water = rp('#3a7ab8', { gl: .7 }), sack = rp('#e8dcc0'), door = rp('#3a6a6a');
+    return layers(s => { s.rect(36, 56, 28, 5, water); },
+      s => { s.rect(3, 30, 37, 31, wash); tex(s, wash, (x, y) => hh(x, y, 5) < .04 ? 2 : null); },
+      s => { s.rect(8, 45, 9, 16, door); boards(s, door, 3); },
+      s => { pane(s, 24, 38, 9, 8, false); },
+      s => { s.poly([[0, 32], [43, 32], [35, 12], [8, 12]], tile); tiles(s, tile); },
+      s => { each((x, y) => { const d = Math.hypot(x + .5 - 50, y + .5 - 43); if (d <= 13 && d >= 10.2) s.tone(x, y, wood, d < 11.3 ? 3 : 2); }); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .2; rod(s, 50, 43, 50 + Math.cos(a) * 10.5, 43 + Math.sin(a) * 10.5, 1.8, wood); } s.ell(50, 43, 2.6, 2.6, rp('#6a6a74')); },
+      s => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + .2, x = 50 + Math.cos(a) * 14, y = 43 + Math.sin(a) * 14; s.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, wood); } },
+      s => { s.ell(21, 57, 4.4, 4.4, sack); s.ell(27, 58, 3.8, 3.4, sack); s.rect(19, 52, 4, 2, sack); },
+      flat(s => { dots(s, [[15, 53, '#e6b84a'], [21, 57, '#a89870'], [22, 58, '#a89870'], [26, 58, '#a89870'], [40, 55, '#e8f4ff'], [44, 57, '#e8f4ff'], [58, 56, '#e8f4ff'], [61, 58, '#ffffff'], [38, 58, '#b8dcf4'], [47, 30, '#b8dcf4'], [55, 31, '#b8dcf4']]); for (let x = 1; x < 43; x += 4) s.fix(x, 32, '#7a2a20'); })); },
+  /* the granary: a timber store up on mushroom stones out of the rats' reach, a sheaf over the door, a ladder up */
+  granary: () => { const tim = rp('#b07a3a'), stone = rp('#9a9488'), th = rp('#d8b060'), door = rp('#7a4e28'), wheat = rp('#e8c050', { gl: .8 });
+    return layers(s => { s.ell(32, 61, 30, 1.4, rp('#6a5a40'), { flat: true }); },
+      s => { for (const x of [13, 32, 51]) { s.rect(x - 2, 52, 5, 9, stone); s.ell(x, 51, 6, 2.4, stone); } },
+      s => { s.rect(5, 26, 54, 24, tim); boards(s, tim, 4, true); },
+      s => { s.rect(26, 31, 12, 19, door); boards(s, door, 3); },
+      s => { s.poly([[1, 28], [63, 28], [54, 8], [10, 8]], th); thatch(s, th, 9); },
+      s => { for (let i = 0; i < 7; i++) rod(s, 29 + i, 34, 31 + i * .3, 42, 1, wheat); s.rect(30, 38, 5, 2, rp('#a05a2a')); },
+      s => { rod(s, 15, 61, 24, 47, 1.6, rp('#8a6038')); rod(s, 22, 61, 31, 48, 1.6, rp('#8a6038')); for (let k = 1; k < 5; k++) rod(s, 15 + k * 2, 61 - k * 3, 22 + k * 2, 61 - k * 3, 1, rp('#8a6038')); },
+      flat(s => { dots(s, [[29, 33, '#fff4b0'], [33, 33, '#fff4b0'], [36, 41, '#3a2a10'], [12, 10, '#f0d080'], [40, 12, '#f0d080'], [52, 20, '#f0d080'], [11, 50, '#c8c4b8'], [30, 50, '#c8c4b8'], [49, 50, '#c8c4b8']]); })); },
+  /* the net shack: tarred planks on stilts over the water, nets hung to dry, a buoy and a crab pot */
+  netshack: () => { const tar = rp('#3e3a38'), roof = rp('#6a6058'), deck = rp('#8a6a44'), stilt = rp('#4a3a2a'), water = rp('#2a6a9a', { gl: .7 }), net = '#cbb890';
+    return layers(s => { s.rect(0, 55, 64, 6, water); },
+      s => { for (const x of [12, 25, 38, 50]) s.rect(x, 46, 3, 15, stilt); },
+      s => { s.rect(6, 46, 52, 3, deck); boards(s, deck, 5); },
+      s => { s.rect(9, 22, 42, 24, tar); boards(s, tar, 5); },
+      s => { s.rect(15, 30, 10, 16, rp('#5a4a3a')); boards(s, rp('#5a4a3a'), 3); },
+      s => { pane(s, 31, 30, 8, 6, true, '#2a2622'); },
+      s => { s.poly([[5, 24], [55, 24], [50, 10], [10, 10]], roof); boards(s, roof, 3, true); },
+      flat(s => { for (let y = 25; y < 45; y += 3) for (let x = 41; x < 51; x++) if ((x + y) % 3 === 0) s.fix(x, y, net); for (let x = 41; x < 51; x += 3) for (let y = 25; y < 45; y++) if ((x + y) % 2) s.fix(x, y, net); for (const [x, y] of [[42, 26], [46, 25], [50, 27]]) { s.fix(x, y, '#e0a040'); s.fix(x + 1, y, '#c88030'); } }),
+      s => { s.ell(56, 37, 3.4, 4.6, rp('#d83a2a')); s.rect(53, 36, 7, 2, rp('#f2ecdc')); },
+      s => { s.rect(53, 39, 9, 7, rp('#8a6038')); },
+      flat(s => { for (let y = 40; y < 46; y += 2) for (let x = 54; x < 61; x++) s.fix(x, y, '#5a3a22'); for (let x = 54; x < 62; x += 2) for (let y = 39; y < 46; y++) s.fix(x, y, '#5a3a22'); dots(s, [[33, 31, '#fff8d8'], [4, 57, '#a8d8f4'], [20, 58, '#a8d8f4'], [33, 57, '#a8d8f4'], [46, 59, '#a8d8f4'], [60, 57, '#ffffff'], [56, 33, '#4a2a2a']]); })); },
+  /* the harbourmaster's house: grey stone and slate, a porthole, a blue door, the anchor board over it and a lamp */
+  harbourhouse: () => { const st = rp('#9a9488'), slate = rp('#4a5a6e'), blue = rp('#2a5a9a'), brass = rp('#d6a032', { gl: .8 }), wood = rp('#7a5030');
+    return layers(s => { s.ell(32, 61, 30, 1.4, rp('#5a5a5a'), { flat: true }); },
+      s => { s.rect(5, 24, 54, 37, st); courses(s, st, 8, 4, 5, 24); },
+      s => { s.rect(25, 43, 12, 18, blue); s.ell(31, 43, 6, 4.4, blue); boards(s, blue, 3); },
+      s => { pane(s, 10, 33, 9, 8, false); },
+      s => { s.ell(47, 39, 5.4, 5.4, brass); s.ell(47, 39, 3.6, 3.6, rp('#f2c25a', { gl: .9 })); },
+      s => { s.poly([[1, 26], [63, 26], [54, 6], [10, 6]], slate); tiles(s, slate); },
+      s => { s.rect(24, 33, 14, 7, wood); },
+      s => { s.rect(41, 47, 4, 6, rp('#3a3a40')); s.rect(42, 48, 2, 4, rp('#ffd060', { gl: .95 })); s.rect(22, 59, 18, 2, st); },
+      flat(s => { const a = '#e8e0c8'; for (let y = 34; y < 39; y++) s.fix(31, y, a); for (let x = 28; x < 35; x++) s.fix(x, 35, a); s.fix(27, 37, a); s.fix(28, 38, a); s.fix(34, 38, a); s.fix(35, 37, a); for (let x = 29; x < 34; x++) s.fix(x, 38, a);
+        dots(s, [[34, 52, '#e6b84a'], [45, 37, '#fff8d8'], [44, 38, '#fff8d8'], [42, 46, '#2a2a30'], [43, 46, '#2a2a30'], [14, 9, '#8aa0b8'], [30, 8, '#8aa0b8'], [48, 12, '#8aa0b8']]); })); },
+  /* the abbot's cell: whitewashed stone above the clouds, a bell under its own little gable, prayer flags */
+  abbot: () => { const st = rp('#e8e2d4'), tile = rp('#c8603a'), door = rp('#6a3a22'), bronze = rp('#c8903a', { gl: .8 }), cloud = rp('#f4f6fa', { gl: .95 });
+    return layers(s => { s.rect(12, 26, 40, 33, st); courses(s, st, 10, 5, 12, 26); },
+      s => { s.rect(27, 41, 10, 18, door); s.ell(32, 41, 5, 4.4, door); boards(s, door, 3); },
+      s => { pane(s, 17, 36, 4, 8, true, '#8a6a4a'); pane(s, 43, 36, 4, 8, true, '#8a6a4a'); },
+      s => { s.rect(27, 3, 10, 12, st); },
+      s => { s.poly([[7, 28], [57, 28], [49, 13], [15, 13]], tile); tiles(s, tile); },
+      s => { s.ell(32, 8, 2.6, 3.4, rp('#3a3440')); },
+      s => { s.ell(32, 9, 2.2, 2.4, bronze); },
+      s => { for (const [x, y, rx, ry] of [[6, 59, 8, 4], [18, 60, 9, 3.4], [32, 59, 10, 3.6], [47, 60, 9, 3.4], [58, 58, 8, 4.4]]) s.ell(x, y, rx, ry, cloud); },
+      flat(s => { const C = ['#d83a3a', '#f0c040', '#3a9a4a', '#3a6ad8', '#f4f0e8']; for (let x = 0; x < 27; x++) { const y = Math.round(20 - x * .5); s.fix(x, y, '#6a5a4a'); if (x % 4 === 1) for (let j = 1; j < 4; j++) { s.fix(x, y + j, C[(x >> 2) % 5]); s.fix(x + 1, y + j, C[(x >> 2) % 5]); } }
+        for (let x = 37; x < 64; x++) { const y = Math.round(7 + (x - 37) * .5); s.fix(x, y, '#6a5a4a'); if (x % 4 === 2) for (let j = 1; j < 4; j++) { s.fix(x, y + j, C[(x >> 2) % 5]); s.fix(x + 1, y + j, C[(x >> 2) % 5]); } }
+        for (let x = 6; x < 58; x += 4) s.fix(x, 28, '#8a3a20'); dots(s, [[31, 8, '#ffe8a0'], [35, 50, '#e6b84a'], [18, 37, '#fff8d8'], [44, 37, '#fff8d8']]); })); },
+  /* the miller's strongbox: oak, iron-banded, a brass padlock as big as a fist, flour on the floorboards */
+  strongbox: () => { const oak = rp('#8a5a32'), lid = rp('#a06a3a'), iron = rp('#6a6a74', { gl: .7 }), brass = rp('#d6a032', { gl: .85 }), floor = rp('#a07848');
+    return layers(s => { s.rect(0, 55, 64, 6, floor); boards(s, floor, 8); },
+      s => { s.rect(9, 30, 46, 26, oak); boards(s, oak, 5, true); },
+      s => { s.poly([[7, 31], [57, 31], [53, 19], [11, 19]], lid); boards(s, lid, 4, true); },
+      s => { for (const x of [13, 47]) { s.rect(x, 19, 4, 37, iron); } s.rect(7, 29, 50, 3, iron); s.rect(9, 52, 46, 3, iron); },
+      s => { padlock(s, 32, 37, brass, iron); },
+      flat(s => { for (const x of [14, 15, 48, 49]) for (const y of [22, 27, 35, 40, 45, 50]) s.fix(x, y, '#c8ccd4'); for (let x = 9; x < 57; x += 4) { s.fix(x, 30, '#c8ccd4'); s.fix(x + 1, 53, '#c8ccd4'); }
+        s.fix(31, 40, '#3a2a10'); s.fix(32, 40, '#3a2a10'); s.fix(32, 41, '#3a2a10'); glintsAt(s, [[28, 37]]);
+        for (let i = 0; i < 26; i++) { const x = Math.floor(hh(i, 3, 11) * 64), y = 56 + Math.floor(hh(i, 5, 11) * 5); s.fix(x, y, i % 3 ? '#f4eee0' : '#e0d6c0'); } for (const [x, y] of [[54, 47], [55, 50], [8, 49]]) s.fix(x, y, '#f4eee0'); })); },
+  /* the harvest-fair takings: the cash tin on a gingham trestle under the bunting, a prize pumpkin beside it */
+  fairtakings: () => { const cloth = rp('#c8483c'), tin = rp('#3a7a5a', { gl: .75 }), wood = rp('#8a6038'), g = rp('#e6b84a', { gl: .85 }), pump = rp('#e07a2a');
+    return layers(s => { for (const [x0, x1] of [[10, 15], [17, 12], [47, 52], [54, 49]]) rod(s, x0, 46, x1, 61, 2.2, wood); },
+      s => { s.rect(5, 40, 54, 9, cloth); tex(s, cloth, (x, y) => ((x >> 2) + (y >> 2)) % 2 ? 4 : null); },
+      s => { s.ell(13, 34, 7, 5.6, pump); tex(s, pump, x => x === 10 || x === 16 ? 2 : null); s.rect(12, 27, 2, 3, rp('#5a7a2a')); },
+      s => { s.rect(23, 29, 20, 11, tin); s.rect(22, 27, 22, 3, tin); },
+      s => { s.ell(49, 38, 7, 2.4, g); s.ell(51, 36, 4, 1.8, g); },
+      flat(s => { const F = ['#d83a3a', '#f0c040', '#3a9a4a', '#3a6ad8']; let k = 0; for (let x = 0; x < 64; x++) { const y = Math.round(6 + 6 * Math.sin(Math.PI * x / 64)); s.fix(x, y, '#5a4a3a'); if (x % 8 === 2) { for (let j = 1; j < 7; j++) for (let i = j >> 1; i < 7 - (j >> 1); i++) s.fix(x + i - 1, y + j, F[k % 4]); k++; } }
+        for (let x = 25; x < 42; x++) s.fix(x, 27, '#8ac8a0'); for (let x = 28; x < 38; x++) s.fix(x, 28, '#1a2a22'); for (let y = 30; y < 34; y++) for (let x = 31; x < 35; x++) s.fix(x, y, y === 30 || x === 31 ? '#f0c860' : '#b8862a'); s.fix(32, 32, '#3a2a10');
+        dots(s, [[46, 37, '#fff6c8'], [50, 35, '#fff6c8'], [53, 38, '#fff6c8'], [44, 39, '#c8902a'], [10, 31, '#f8b070'], [24, 30, '#a8e0c0']]); })); },
+  /* the harbour office safe: green iron with gold lining, a dial and a brass handle, a rolled chart leaning on it */
+  harboursafe: () => { const grn = rp('#2e6a4a', { gl: .7 }), door = rp('#285c40', { gl: .7 }), steel = rp('#a8b0bc', { gl: .8 }), brass = rp('#d6a032', { gl: .85 }), floor = rp('#7a5a3a'), paper = rp('#e8dcb8');
+    return layers(s => { s.rect(0, 58, 64, 3, floor); },
+      s => { s.rect(13, 14, 38, 42, grn); s.rect(15, 55, 5, 3, rp('#3a3a40')); s.rect(44, 55, 5, 3, rp('#3a3a40')); },
+      s => { s.rect(17, 18, 30, 34, door); },
+      s => { s.ell(30, 31, 6.4, 6.4, steel); s.ell(30, 31, 2.4, 2.4, rp('#6a727c')); },
+      s => { rod(s, 37, 42, 43, 42, 1.8, brass); s.ell(44, 42, 2, 2, brass); },
+      s => { rod(s, 56, 58, 60, 28, 3.4, paper); s.rect(55, 40, 5, 2, rp('#c8302e')); },
+      flat(s => { for (let x = 18; x < 46; x++) { s.fix(x, 19, '#d6a032'); s.fix(x, 50, '#d6a032'); } for (let y = 19; y < 51; y++) { s.fix(18, y, '#d6a032'); s.fix(45, y, '#d6a032'); }
+        for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s.fix(Math.round(30 + Math.cos(a) * 5.2 - .5), Math.round(31 + Math.sin(a) * 5.2 - .5), '#2a2a30'); } s.fix(30, 25, '#e8304a');
+        for (const [x, y] of [[23, 46], [24, 45], [25, 46], [26, 45], [27, 46]]) s.fix(x, y, '#e6b84a'); dots(s, [[15, 16, '#7ab89a'], [16, 15, '#7ab89a'], [26, 28, '#ffffff'], [43, 41, '#fff6c8'], [58, 32, '#fff8e8']]); })); },
+  /* the assay vault: an arch cut into the mountain, an iron grate, gold bars stacked behind it, the scales on the keystone */
+  assay: () => { const rock = rp('#5a5660'), st = rp('#8a8478'), dark = rp('#1e1a22'), iron = rp('#4a4c54', { gl: .6 }), g = rp('#e6b84a', { gl: .85 }), key = rp('#b0a898');
+    return layers(s => { s.rect(0, 3, 64, 58, rock); tex(s, rock, (x, y) => hh(x >> 2, y >> 2, 21) < .3 && (x + y) % 4 === 0 ? 1 : hh(x, y, 22) < .05 ? 4 : null); },
+      s => { s.rect(9, 14, 46, 47, st); courses(s, st, 9, 5, 9, 14); },
+      s => { s.rect(17, 30, 30, 31, dark); s.ell(32, 30, 15, 12, dark, { flat: true }); },
+      s => { for (const [x, y] of [[19, 54], [27, 54], [35, 54], [23, 48], [31, 48], [27, 42], [39, 48]]) s.poly([[x, y + 6], [x + 9, y + 6], [x + 8, y], [x + 1, y]], g); },
+      s => { const inside = (x, y) => y >= 30 ? x >= 17 && x < 47 && y < 61 : inE(x, y, 32, 30, 15, 12); each((x, y) => { if (inside(x, y) && (((x - 19) % 6 + 6) % 6 === 0 || y === 33 || y === 46)) s.dot(x, y, iron); }); },
+      s => { s.rect(28, 9, 8, 9, key); },
+      flat(s => { for (let y = 11; y < 16; y++) s.fix(31, y, '#3a3440'); for (let x = 28; x < 35; x++) s.fix(x, 11, '#3a3440'); s.fix(28, 13, '#3a3440'); s.fix(34, 13, '#3a3440'); s.fix(29, 14, '#3a3440'); s.fix(33, 14, '#3a3440');
+        dots(s, [[22, 53, '#fff6c8'], [30, 53, '#fff6c8'], [26, 47, '#fff6c8'], [30, 41, '#fff6c8'], [5, 30, '#ffd060'], [5, 31, '#e8902a'], [58, 30, '#ffd060'], [58, 31, '#e8902a']]); })); },
+  /* the cult's reliquary: a gilt casket shaped like a chapel, violet panels and a green eye, on a draped plinth, candles burning green */
+  reliquary: () => { const g = rp('#d6a032', { gl: .85 }), vio = rp('#4a2a5a'), pan = rp('#6a3a8a'), em = rp('#4ad06a', { gl: .9 });
+    return layers(s => { s.rect(6, 50, 52, 11, vio); tex(s, vio, x => x % 6 === 0 ? 2 : null); },
+      s => { s.rect(16, 34, 32, 16, g); },
+      s => { s.poly([[13, 35], [51, 35], [32, 19]], g); s.rect(30, 11, 4, 9, g); s.rect(27, 13, 10, 3, g); },
+      s => { s.rect(19, 38, 9, 9, pan); s.rect(36, 38, 9, 9, pan); },
+      s => { s.ell(32, 42, 3.4, 2.6, em); },
+      s => { candle(s, 6, 50, 13); candle(s, 58, 50, 10); },
+      flat(s => { for (let x = 6; x < 58; x += 2) s.fix(x, 50, '#e6b84a'); for (let x = 7; x < 58; x += 2) s.fix(x, 51, '#c8902a'); flameAt(s, 6, 36, '#9aff9a', '#e8ffe8', '#3aa84a'); flameAt(s, 58, 39, '#9aff9a', '#e8ffe8', '#3aa84a');
+        dots(s, [[32, 41, '#1a3a1a'], [31, 41, '#e8ffe8'], [17, 35, '#fff6c8'], [22, 28, '#fff6c8'], [31, 12, '#fff6c8'], [23, 40, '#9a6ac8'], [40, 40, '#9a6ac8']]); })); },
+  /* the counting house's coffer: ember-dark cast iron on clawed feet, rivets, a brass lock plate, the ledger open on its lid, coin towers */
+  countinghouse: () => { const iron = rp('#5a3a34', { gl: .6 }), brass = rp('#d6a032', { gl: .85 }), g = rp('#e6b84a', { gl: .85 }), page = rp('#efe2c0'), floor = rp('#3a2e2c');
+    return layers(s => { s.rect(0, 57, 64, 4, floor); courses(s, floor, 10, 4, 0, 57); },
+      s => { for (const x of [15, 49]) s.ell(x, 57, 4, 2.4, iron); },
+      s => { s.rect(12, 30, 40, 26, iron); s.ell(32, 30, 20, 7, iron); },
+      s => { s.rect(28, 37, 8, 11, brass); },
+      s => { s.poly([[17, 25], [31, 21], [33, 21], [47, 25], [46, 28], [32, 25], [18, 28]], page); },
+      s => { for (const [x, y, h] of [[3, 37, 20], [56, 45, 12], [8, 49, 8]]) { s.rect(x, y, 6, h, g); } },
+      flat(s => { for (const y of [33, 52]) for (let x = 14; x < 51; x += 4) s.fix(x, y, '#c8a890'); for (let y = 35; y < 52; y += 4) { s.fix(14, y, '#c8a890'); s.fix(49, y, '#c8a890'); }
+        s.fix(31, 41, '#2a1a10'); s.fix(32, 41, '#2a1a10'); s.fix(31, 42, '#2a1a10'); s.fix(32, 42, '#2a1a10'); s.fix(31, 43, '#2a1a10');
+        for (let x = 20; x < 30; x += 2) { s.fix(x, 24 + (x > 25 ? 0 : 1), '#7a6a50'); s.fix(x + 15, 24 + (x > 25 ? 1 : 0), '#7a6a50'); }
+        for (const [x, y, h] of [[3, 37, 20], [56, 45, 12], [8, 49, 8]]) for (let j = 1; j < h; j += 2) for (let i = 0; i < 6; i++) s.fix(x + i, y + j, i === 0 ? '#fff2b0' : '#b8862a');
+        dots(s, [[29, 38, '#fff6c8'], [26, 31, '#c8786a'], [27, 30, '#c8786a']]); })); },
+  /* the monastery treasury: a painted arch in white stone, a gold chalice on an iron-bound chest, candles either side */
+  treasury: () => { const st = rp('#ece6da'), dark = rp('#2a2a40'), chest = rp('#8a5a32'), iron = rp('#6a6a74'), g = rp('#e6b84a', { gl: .9 });
+    return layers(s => { s.rect(4, 6, 56, 55, st); courses(s, st, 12, 6, 4, 6); },
+      s => { s.rect(14, 24, 36, 37, dark); s.ell(32, 24, 18, 14, dark, { flat: true }); },
+      s => { s.rect(20, 47, 24, 14, chest); boards(s, chest, 4, true); s.rect(23, 47, 3, 14, iron); s.rect(38, 47, 3, 14, iron); },
+      s => { s.ell(32, 36, 5.4, 4, g); s.rect(31, 39, 3, 5, g); s.ell(32, 45.5, 5, 1.6, g); },
+      s => { candle(s, 18, 60, 9); candle(s, 46, 60, 9); },
+      flat(s => { const C = ['#d83a3a', '#3a6ad8', '#f0c040', '#3a9a4a']; for (let i = 0; i <= 20; i++) { const a = Math.PI + i * Math.PI / 20, x = Math.round(32 + Math.cos(a) * 19.5 - .5), y = Math.round(24 + Math.sin(a) * 15.5 - .5); s.fix(x, y, C[i % 4]); s.fix(x, y + 1, C[(i + 2) % 4]); }
+        for (let y = 24; y < 61; y++) { s.fix(13, y, C[(y >> 1) % 4]); s.fix(50, y, C[(y >> 1) % 4]); } flameAt(s, 18, 49); flameAt(s, 46, 49);
+        dots(s, [[29, 34, '#fff6c8'], [30, 34, '#fff6c8'], [33, 36, '#d84a5a'], [31, 37, '#4ac8d8'], [32, 53, '#e6b84a'], [32, 54, '#3a2a10']]); })); },
+  /* the castle's last vault: iron doors in dark stone, chained across and locked, green fire in the braziers, a skull over it all */
+  lastvault: () => { const st = rp('#4a4458'), door = rp('#3a3c48', { gl: .6 }), chain = rp('#9a9aa8', { gl: .8 }), brass = rp('#c8a040', { gl: .8 }), bowl = rp('#5a5a64'), bone = rp('#e8e0c8');
+    return layers(s => { s.rect(0, 2, 64, 59, st); courses(s, st, 10, 5); },
+      s => { s.rect(14, 18, 36, 43, door); s.ell(32, 18, 18, 11, door, { flat: true }); boards(s, door, 6); },
+      s => { for (const [a, b, c, d] of [[15, 22, 49, 58], [49, 22, 15, 58]]) for (let i = 0; i <= 12; i++) { const x = a + (c - a) * i / 12, y = b + (d - b) * i / 12; s.ell(x, y, i % 2 ? 1.6 : 2.2, i % 2 ? 2.2 : 1.6, chain, { flat: true }); } },
+      s => { padlock(s, 32, 40, brass, chain); },
+      s => { for (const x of [6, 58]) { rod(s, x, 61, x, 48, 2, bowl); s.ell(x, 46, 5, 2.6, bowl); } },
+      s => { s.ell(32, 7, 4.4, 4, bone); s.rect(30, 10, 5, 2, bone); },
+      flat(s => { for (let y = 18; y < 61; y++) s.fix(32, y, '#1a1a22'); for (const [x, y] of [[18, 26], [46, 26], [18, 54], [46, 54], [24, 20], [40, 20]]) { s.fix(x, y, '#9a9aa8'); s.fix(x + 1, y + 1, '#2a2a30'); }
+        flameAt(s, 6, 44, '#9aff9a', '#e8ffe8', '#3aa84a'); flameAt(s, 58, 44, '#9aff9a', '#e8ffe8', '#3aa84a'); s.fix(5, 40, '#9aff9a'); s.fix(59, 39, '#9aff9a');
+        dots(s, [[30, 7, '#1a1418'], [31, 7, '#1a1418'], [33, 7, '#1a1418'], [34, 7, '#1a1418'], [32, 9, '#1a1418'], [31, 11, '#a89a80'], [33, 11, '#a89a80'], [31, 43, '#2a1a10'], [32, 43, '#2a1a10']]); })); },
+  /* the castle steward: grey at the temples, a plum doublet, the chain of office and every key in the castle on his belt */
+  steward: () => person({ skin: '#e0b8a0', cloth: '#5a2a4a', pants: '#2e2a34', boots: '#1e1a20', hair: '#b8b8c4', belt: '#3a2a20',
+    body: (s, cl) => { for (const y of [35, 39, 43]) { s.tone(31, y, cl, 4); s.tone(32, y, cl, 4); } },
+    over: s => { const g = rp('#e6b84a', { gl: .85 }); for (let i = 0; i <= 10; i++) { const a = Math.PI * i / 10; s.ell(32 - Math.cos(a) * 10, 32 + Math.sin(a) * 6, 1.4, 1.4, g, { flat: true }); } s.ell(32, 39, 2.6, 2.6, g); },
+    front: s => { const ir = rp('#9aa3ad', { gl: .8 }); s.ell(41, 50, 3, 3, ir, { flat: true }); for (const [x, y] of [[39, 54], [41, 55], [43, 54]]) s.rect(x, y, 1, 4, ir); s.rect(12, 40, 7, 9, rp('#6a3a22')); },
+    detail: s => dots(s, [[41, 47, '#3a3a40'], [13, 41, '#e8dcb8'], [13, 42, '#e8dcb8'], [31, 38, '#fff6c8']]) }),
 };
 for (const [id, f] of Object.entries(MARK)) A.NODE_BIG['thieve:' + id] = f;
 /* ================= Athleticism: the gauntlet's stations ================= */

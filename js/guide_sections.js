@@ -27,7 +27,6 @@ const creature = m => FAM[m.id] || (m.boss ? 'Legends: bosses' : m.mini ? 'Legen
 const HABITAT = {}; for (const [h, s] of [['Freshwater', 'minnow perch carp pike trout bream salmon catfish char grayling'], ['Coast', 'shrimp sardine herring mackerel flounder lobster'], ['Deep water', 'tuna swordfish monkfish shark anglerfish'], ['Rare & strange', 'bogpuffer bogray cinderfish basaltjaw skyfin stormray voideel ghostfin']]) for (const id of ids(s)) HABITAT[id] = h;
 const ROCK = {}; for (const [h, s] of [['Ores', 'copper tin iron coal silver gold mithril bogiron adamant runite astralite voidstone'], ['Gems', 'quartz amber jet jade bloodstone moonstone'], ['Stone & crystal', 'flint obsidian skyglass nullite']]) for (const id of ids(s)) ROCK[id] = h;
 const CROP = {}; for (const [h, s] of [['Vegetables', 'potato onion cabbage wheat pumpkin'], ['Fruit', 'strawberry moonmelon starfruit'], ['Herbs & flowers', 'goldleaf sunbloom'], ['Hybrids', 'butterspud rosehead honeyberry']]) for (const id of ids(s)) CROP[id] = h;
-const PLACES = new Set(ids('merchant market witch hoard vault'));
 const band = l => l < 30 ? 'Levels 1–29' : l < 60 ? 'Levels 30–59' : 'Levels 60–99', BANDS = ['Levels 1–29', 'Levels 30–59', 'Levels 60–99'];
 const tree = x => x.id === 'flax' ? 'Special timbers' : x.lvl < 30 ? 'Common trees' : x.lvl < 60 ? 'Seasoned trees' : 'Old-growth trees';
 /* recipes by what they are for, the same split as each skill's own page */
@@ -42,7 +41,7 @@ const RECIPE = {
 const ORDER = {
   creatures: FAMILIES.map(f => f[0]), fish: ['Freshwater', 'Coast', 'Deep water', 'Rare & strange'],
   wood: ['Common trees', 'Seasoned trees', 'Old-growth trees', 'Special timbers'], mine: ['Ores', 'Gems', 'Stone & crystal'],
-  thieve: ['People', 'Places'], sail: BANDS, train: BANDS, capture: BANDS, crop: ['Vegetables', 'Fruit', 'Herbs & flowers', 'Hybrids'], animal: ['Animals'], brew: ['Potions'],
+  thieve: ['Pickpocketing', 'Burglaries', 'Heists'], sail: BANDS, train: BANDS, capture: BANDS, crop: ['Vegetables', 'Fruit', 'Herbs & flowers', 'Hybrids'], animal: ['Animals'], brew: ['Potions'],
   'recipe:cooking': ['Fish', 'Roasts & game', 'Farmhouse dishes', 'Provisions & feed', 'Hunting lures', 'Bait'],
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
@@ -55,7 +54,7 @@ const of = (topic, e) => {
   if (topic === 'fish') return HABITAT[e.key] || 'Rare & strange';
   if (topic === 'wood') return tree({ id: e.key, lvl: e.lvl });
   if (topic === 'mine') return ROCK[e.key] || 'Ores';
-  if (topic === 'thieve') return PLACES.has(e.key) ? 'Places' : 'People';
+  if (topic === 'thieve') { const j = ((D.NODE['thieve:' + e.key] || {}).job) || 'pick'; return j === 'heist' ? 'Heists' : j === 'burgle' ? 'Burglaries' : 'Pickpocketing'; }
   if (topic === 'crop') return CROP[e.key] || 'Vegetables';
   if (topic === 'animal') return 'Animals';
   if (topic === 'brew') return 'Potions';

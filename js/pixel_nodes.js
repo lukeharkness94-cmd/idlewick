@@ -431,6 +431,16 @@ const MARKS = {
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s.fix(Math.round(16 + Math.cos(a) * 8.4 - .5), Math.round(17 + Math.sin(a) * 8.4 - .5), '#d8dee6'); }
     blob(s, 16, 17, 4, 4, BRASS); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; s.line(16, 17, 16 + Math.cos(a) * 6.5, 17 + Math.sin(a) * 6.5, BRASS); } disc(s, 15.5, 16.5, 1.2, 1.2, rp('#5a4420')); }
 };
+/* the burglaries and heists at 32 x 32: their 64 x 64 drawing (js/pixel_items_big_nodes.js) taken two by two, the
+   edge keeping its darkest pixel so the outline survives, the inside its commonest colour */
+const halfOf = id => s => { const f = A.NODE_BIG && A.NODE_BIG['thieve:' + id]; if (!f) return;
+  const k = A.scaleNow ? A.scaleNow() : 1, big = k !== 1 && A.atScale ? A.atScale(1 / k, f) : f(), px = big.render(), lum = c => { const n = parseInt(String(c).slice(1, 7), 16); return ((n >> 16) & 255) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11; };
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const q = [px[(2 * y) * 64 + 2 * x], px[(2 * y) * 64 + 2 * x + 1], px[(2 * y + 1) * 64 + 2 * x], px[(2 * y + 1) * 64 + 2 * x + 1]], c = q.filter(Boolean);
+    if (c.length < 2) continue; let pick;
+    if (c.length < 4) pick = c.reduce((a, b) => lum(b) < lum(a) ? b : a);
+    else { const n = {}; for (const v of c) n[v] = (n[v] || 0) + 1; pick = c.reduce((a, b) => n[b] > n[a] ? b : a); }
+    s.fix(x, y, pick); } };
+for (const id of ['tollhouse', 'millhouse', 'granary', 'netshack', 'harbourhouse', 'abbot', 'strongbox', 'fairtakings', 'harboursafe', 'assay', 'reliquary', 'countinghouse', 'treasury', 'lastvault']) MARKS[id] = halfOf(id);
 function markSprite(id) { const f = MARKS[id]; if (!f) return null; const s = Spr(32, 32); f(s); return s; }
 
 /* ================= Trees as tall as the woodcutting stage (64 x 100) =================

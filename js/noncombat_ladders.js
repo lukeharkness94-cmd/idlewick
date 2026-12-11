@@ -19,9 +19,9 @@
       [50,'Work the seam unattended','While away you can keep shoring without triggering a collapse.'],
       [50,'Switch back to safe swings','Change method when clearing rubble would cost more time than you want to risk.'],70,99],
     thieving: [
-      [10,'Read a wary mark','Move to another mark while suspicion cools.'],20,30,
-      [50,'Take stolen goods to a fence','Find a fence who will buy what a regular shop refuses.'],
-      [70,'Case a heist','Choose a town, case the job and assemble its kit.'],80,90,99],
+      [10,'Read a wary mark','Move to another mark while suspicion cools.'],20,
+      [30,'Wear soft gloves','Slower lifts for a better chance of the coins twice.'],40,60,
+      [80,'Wear a disguise','Slower lifts for more XP and rarer finds.'],90,99],
     farming: [
       [10,'Feed a tired plot','Choose when to compost with bones or burnt food.'],20,30,40,
       [50,'Pair neighbouring crops','Plant different crops side by side for a chance at hybrid seed.'],

@@ -103,35 +103,30 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.ok(lg.haul > 50 && lg.heir === 1 && lg.n === 1 && lg.size === 2 && lg.prog2 === 0 && lg.need2 > lg.need, 'a big haul, the heirloom and a bigger one: ' + JSON.stringify(lg));
     assert.ok(lg.donate && lg.wing, 'the heirlooms go to the museum');
 
-    /* 6. thieving: notoriety, the fence, heists */
+    /* 6. thieving: notoriety; heists are ordinary targets with a kit (js/thieving_jobs.js) */
     const th = await p.evaluate(new Function(withRolls + `const D = DQ.data, Z = DQ.depthGather(); Z.noto = {}; const n = D.NODE['thieve:merchant'];
       const p0 = DQ.successChance('thieve', n); DQ.startAct('thieve', 'merchant'); for (let i = 0; i < 4; i++) { DQ.depthBegin(DQ.act); DQ.depthCycle(DQ.act, 0); } DQ.stopAct(true);
-      const v = DQ.notoOf('saltmere'), p1 = DQ.successChance('thieve', n), other = DQ.notoOf('willowbrook');
-      DQ.advanceWorld(8 * 60000); const cooled = DQ.notoOf('saltmere'); DQ.simulate(60 * 60000); const away = DQ.notoOf('saltmere');
-      /* the fence: met, then a sale that fails to save changes nothing */
-      const f = D.FOLK.find(x => x.id === 'silt'); DQ.S.folk = DQ.S.folk || {}; const metBefore = !!DQ.depthFence();
-      DQ.give('stolen_snuffbox', 2); DQ.give('stolen_candlestick', 1); const shop = DQ.sellable('stolen_snuffbox');
-      return { p0, p1, v, other, cooled, away, metBefore, shop };`));
+      const v = DQ.notoOf(n.town), p1 = DQ.successChance('thieve', n), other = DQ.notoOf('willowbrook');
+      DQ.advanceWorld(8 * 60000); const cooled = DQ.notoOf(n.town); DQ.simulate(60 * 60000); const away = DQ.notoOf(n.town);
+      return { p0, p1, v, other, cooled, away, gone: !D.STOLEN && !D.HEISTS && !DQ.depthFence && !DQ.ui.DO.depthheist };`));
     assert.equal(th.v, 4, 'caught four times'); assert.ok(th.p1 < th.p0, 'wanted: lifts there are harder'); assert.equal(th.other, 0, 'another town does not know you');
-    assert.ok(Math.abs(th.cooled - 2) < 1e-6, 'cools a point every 4 minutes'); assert.equal(th.away, 0, 'and while away'); assert.equal(th.shop, false, 'no shop buys stolen goods');
-    /* meet the fence (Whisper, a met quest giver) through the game's own record of who you have met */
-    const fence = await p.evaluate(() => { const D = DQ.data; const met0 = DQ.folkMet().map(f => f.id); const silt = D.FOLK.find(x => x.id === 'whisper');
-      const q = D.QUESTS.find(x => x.giver === silt.n); if (q) DQ.S.q[q.id] = Object.assign(DQ.S.q[q.id] || {}, { s: 'active' });
-      const f = DQ.depthFence(); if (!f) return { none: true, met0 };
-      const s0 = DQ.save; DQ.save = () => false; const before = JSON.stringify({ inv: DQ.S.inv, coins: DQ.S.coins }); const failed = DQ.depthFenceSell(); DQ.save = s0;
-      const same = JSON.stringify({ inv: DQ.S.inv, coins: DQ.S.coins }) === before; const c0 = DQ.S.coins; const paid = DQ.depthFenceSell();
-      return { name: f.n, failed, same, paid, gain: DQ.S.coins - c0, left: DQ.have('stolen_snuffbox') + DQ.have('stolen_candlestick') }; });
-    assert.ok(!fence.none, 'meeting Whisper must open the fence');
-    { assert.equal(fence.failed, false); assert.ok(fence.same, 'a failed save puts the goods and coins back'); assert.equal(fence.paid, 2 * 190 + 70); assert.equal(fence.gain, fence.paid); assert.equal(fence.left, 0); }
-    const hs = await p.evaluate(new Function(withRolls + `const D = DQ.data, Z = DQ.depthGather(); Z.heist = null; Z.heistAt = null; Z.noto = {};
-      const planned = DQ.depthHeistPlan('saltmere'); const st0 = DQ.depthHeistStage().stage; Z.heist.cased = 30; const h = DQ.depthHeistFor('saltmere');
-      const had = Object.fromEntries(Object.keys(h.kit).map(id => [id, DQ.have(id)])); for (const [id, n] of Object.entries(h.kit)) DQ.give(id, n); DQ.ui.taskChoice.thieving = 'merchant'; DQ.go('thieving'); DQ.ui.render(false);
-      const btn = document.querySelector('#view .dp-heist [data-do="depthheist"]'), shown = btn && +(/(\\d+)%/.exec(btn.textContent) || [])[1];
-      let used = null; const c0 = DQ.S.coins; const r = force(() => DQ.depthHeistRun(), p => { if (p >= .25 && p <= .9) used = p; return true; });
-      const again = DQ.depthHeistPlan('saltmere'), wait = DQ.depthHeistWait();
-      return { planned, st0, shown, used: Math.round(used * 100), won: r && r.won, gain: DQ.S.coins - c0, kit: Object.keys(h.kit).every(id => DQ.have(id) === had[id]), again, wait };`));
-    assert.ok(hs.planned && hs.st0 === 'case', 'a heist starts with casing the place'); assert.equal(hs.shown, hs.used, 'the odds on the button are the odds rolled');
-    assert.ok(hs.won && hs.gain > 3000 && hs.kit, 'a big haul, and the kit is used: ' + JSON.stringify(hs)); assert.ok(!hs.again && hs.wait > 0, 'one at a time, then a cooldown');
+    assert.ok(Math.abs(th.cooled - 2) < 1e-6, 'cools a point every 4 minutes'); assert.equal(th.away, 0, 'and while away'); assert.ok(th.gone, 'the fence, stolen goods and the old heists are gone');
+    const hs = await p.evaluate(() => { const D = DQ.data, n = D.NODE['thieve:harboursafe'], Z = DQ.depthGather(); Z.noto = {}; DQ.S.thiefWay = {};
+      const mat = D.QUEST_TOWN_MAT[n.town][0], dur = DQ.durFor('thieve', n.id);
+      for (const id of Object.keys(n.kit)) DQ.take(id, DQ.have(id)); const refused = DQ.startAct('thieve', n.id, { quiet: true }) === false && !DQ.act;
+      for (const [id, k] of Object.entries(n.kit)) DQ.give(id, k * 2);
+      const run = ok => { const r0 = DQ.riskFail; DQ.riskFail = () => ok ? 1 : 0; const hp = DQ.S.hp; try { DQ.advanceTime(dur + 5); } finally { DQ.riskFail = r0; DQ.S.hp = hp; } };
+      const kit0 = Object.fromEntries(Object.keys(n.kit).map(id => [id, DQ.have(id)])), m0 = DQ.have(mat), c0 = DQ.S.coins;
+      const started = DQ.startAct('thieve', n.id) !== false; run(false); const failKept = Object.keys(n.kit).every(id => DQ.have(id) === kit0[id]);
+      run(true); const spent = Object.keys(n.kit).every(id => DQ.have(id) === kit0[id] - n.kit[id]), haul = DQ.have(mat) - m0, coins = DQ.S.coins - c0; DQ.stopAct(true);
+      /* a hired crew: coins instead of the kit */
+      DQ.setThiefWay('heist', 'crew'); const fee = DQ.crewCost(n); DQ.S.coins += fee * 2; const kit1 = Object.fromEntries(Object.keys(n.kit).map(id => [id, DQ.have(id)])); const c1 = DQ.S.coins;
+      DQ.startAct('thieve', n.id); run(true); DQ.stopAct(true); const crewKit = Object.keys(n.kit).every(id => DQ.have(id) === kit1[id]), crewPaid = DQ.S.coins - c1;
+      DQ.S.thiefWay = { heist: 'nonsense' }; const fallback = DQ.thiefWay('heist').id; DQ.S.thiefWay = {};
+      return { refused, started, failKept, spent, haul, coins, fee, crewKit, crewPaid, fallback, job: DQ.thiefJob(n), lvl: n.lvl }; });
+    assert.ok(hs.refused, 'a heist without its kit does not start'); assert.ok(hs.started && hs.failKept, 'a failed heist keeps the kit: ' + JSON.stringify(hs));
+    assert.ok(hs.spent && hs.haul >= 3 && hs.coins > 0, 'a heist that works spends the kit and brings back coins and the town\'s material: ' + JSON.stringify(hs));
+    assert.ok(hs.crewKit && hs.fee > 0, 'a hired crew uses no kit'); assert.equal(hs.fallback, 'kit', 'an unknown approach falls back quietly'); assert.equal(hs.job, 'heist');
 
     /* 7. farming: hybrids are reachable and grow; lines inherit */
     const fm = await p.evaluate(new Function(withRolls + `const D = DQ.data, F = DQ.S.farm; while (F.plots.length < 3) F.plots.push({ crop: null });

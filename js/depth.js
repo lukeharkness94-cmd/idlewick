@@ -207,9 +207,9 @@ D.DEPTH = {
     st(20, 'Night shift and patrols', 'cond', 'Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3.'),
     st(30, 'Tool choice', 'method', 'Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3.', 'gloves'),
     st(40, 'Busy markets', 'event', 'A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off.', null, SYS('notoriety', 'towns remember when you are caught')),
-    st(50, 'Clean lifts', 'quality', 'A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark. Now and then a lift turns up stolen goods, which only a fence you know will buy.', null, SYS('fence', 'stolen goods for a fence')),
+    st(50, 'Clean lifts', 'quality', 'A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark.'),
     st(60, 'Distractions', 'method', 'Distraction: +15% speed, −15% XP, rare finds ×0.7.', 'distraction'),
-    st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP. Heists: plan a job on a town, case it with lifts there, gather the kit, then run it on one roll you can see; a big haul if it works, a wanted poster if not.', null, SYS('heist', 'plan and run a heist')),
+    st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP.'),
     st(80, 'Disguises', 'method', 'Disguises: −15% speed, +20% XP, rare finds ×1.8.', 'disguise'),
     st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: rare finds ×2 and +10% chance of the coins twice there.')],
@@ -1090,7 +1090,7 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
       for (let y = 9; y < 16; y++) { const half = y < 13 ? 5 : 5 - (y - 12); for (let x = 8 - half; x < 8 + half; x++) out[idx(x, y)] = x === 8 - half || x === 7 + half || y === 15 ? R.plaque.out : y === 9 ? R.plaque.hi : (x + y) % 4 === 0 ? R.plaque.lo : R.plaque.base; }
       if (head) { const g = new Array(W * W).fill(null); for (let y = 0; y < 11; y++) for (let x = 0; x < 12; x++) g[idx(x + 2, y)] = head[y * 12 + x]; const gold = recast(g, R.gold); gold.forEach((v, i) => { if (v) out[i] = v; }); }
       return glints(out, sd, R.gold.gl, 2); },
-    thieve: (s, sd) => { const out = new Array(W * W).fill(null), bg = ramp(CAMEO_BG[sd % CAMEO_BG.length]);
+    thieve: (s, sd) => { const out = new Array(W * W).fill(null), bg = ramp((A.CAMEO_BG && A.CAMEO_BG[s.id]) || CAMEO_BG[sd % CAMEO_BG.length]); /* the 64 x 64 cameo's own field (js/pixel_items_big_curios.js) */
       for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x - 7.5) / 7.2, dy = (y - 7.5) / 7.6, d = dx * dx + dy * dy; if (d > 1) continue; out[idx(x, y)] = d > .66 ? (d > .84 ? R.frame.out : (x * 3 + y) % 7 === 0 ? R.frame.gl : y < 8 ? R.frame.hi : R.frame.base) : y < 6 ? bg.hi : bg.base; }
       /* the sitter in cream relief, shaded from the drawing, cut off at the shoulders by the frame */
       const head = headOf(s.id, 9, 9); if (head) { const g = new Array(W * W).fill(null); for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) if (head[y * 9 + x]) g[idx(x + 4, y + 4)] = head[y * 9 + x]; const c = recast(g, R.cameo); c.forEach((v, i) => { if (v && (out[i] === bg.base || out[i] === bg.hi)) out[i] = v === R.cameo.out ? bg.lo : v; }); }

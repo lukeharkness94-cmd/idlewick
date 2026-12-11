@@ -9,8 +9,7 @@
      poles      Woodcutting 30: coppicing also cuts coppice poles (half the swings), for pots and traps
      long goals Woodcutting 80 and Mining 80: an ancient tree and a deep shaft at your best spot, worked a swing at a time
                 over about three hours (S.depth.long), then a big haul, an heirloom the first time, and a bigger one
-     thieving   40 notoriety per town (cools off, away too), 50 stolen goods for a fence you have met (atomic sale),
-                70 heists: case the town, gather the kit, one roll at the odds shown; big haul or a wanted poster
+     thieving   40 notoriety per town (cools off, away too); burglaries and heists are ordinary targets (js/thieving_jobs.js)
      farming    50 cross-breeding: two different crops side by side can give a hybrid seed (three real crops with art);
                 60 livestock lines: animals raise young that carry a trait down the generations
    Rules: effects only through the depth wrappers; nothing in a forecast (DQ.forecasting); time away rolls like play
@@ -40,7 +39,7 @@ DQ.depthGather = Z;
   z.pots = Array.isArray(z.pots) ? z.pots.filter(p => p && typeof p === 'object' && D.NODE && D.NODE['fish:' + p.spot] && Number.isFinite(p.at)).slice(0, 3) : [];
   for (const [id, g] of Object.entries(z.grade)) if (!D.ITEMS[id] || !g || typeof g !== 'object') delete z.grade[id]; else { g.fine = Math.max(0, Math.floor(+g.fine || 0)); g.prize = Math.max(0, Math.floor(+g.prize || 0)); }
   if (z.bait != null && !D.ITEMS[z.bait]) z.bait = null;
-  if (z.heist && (typeof z.heist !== 'object' || !HEIST_OF[z.heist.id])) z.heist = null; });
+  delete z.heist; delete z.heistAt; delete z.heists; });
 /* one atomic step: change, save, or put everything back */
 const atomic = (fn, fail) => { if (DQ.forecasting || !S()) return false; const before = JSON.parse(JSON.stringify(S())); let r;
   try { r = fn(); } catch (e) { r = false; }
@@ -51,7 +50,7 @@ const restore = before => { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); D
 const addItem = (id, o) => { if (!D.ITEMS[id]) D.ITEMS[id] = Object.assign({ id, buy: 0 }, o); return D.ITEMS[id]; };
 const addRecipe = r => DQ.depthAddRecipe && DQ.depthAddRecipe(r);
 /* the uses the every-item-has-a-use rule counts (tests/item-uses.cjs reads D.DEPTH_USES) */
-const USES = D.DEPTH_USES = { bait: {}, pots: {}, fence: {}, heist: {} };
+const USES = D.DEPTH_USES = { bait: {}, pots: {} };
 
 /* ================= grades carry into making ================= */
 D.DEPTH_GRADE_PTS = { fine: 3, prize: 8, cap: 20 };
@@ -155,63 +154,15 @@ const longTick = (sk, key, made) => { if (!made || !longOn(sk)) return; const L 
   const what = L.what(top); say(`${sk === 'mining' ? 'You break through the' : 'You fell the'} ${lc(what)}: ${fmt(haul)} ${lc(nm(top.item))}${first ? ` and ${lc(nm(L.heir))}` : ''}!`, 'quest');
   note({ key: 'dplong:' + sk, kind: 'unlock', icon: sk === 'mining' ? 'mining' : 'woodcutting', col: '#f3d58a', title: sk === 'mining' ? 'Broke through!' : 'Timber!', text: `${what}: ${fmt(haul)} ${lc(nm(top.item))}${first ? `, and ${nm(L.heir)} for the museum` : ''}. A bigger one waits.`, ttl: 12000, burst: true }); };
 
-/* ================= Thieving: notoriety, the fence, heists ================= */
+/* ================= Thieving: notoriety ================= */
 D.NOTO = { max: 10, cool: 4 * MIN, per: .015 };
 const markTown = id => ((D.NODE && D.NODE['thieve:' + id]) || {}).town || null;
 DQ.notoOf = town => { const o = (Z().noto || {})[town]; return o ? Math.max(0, o.v - (GT() - o.t) / D.NOTO.cool) : 0; };
 const notoAdd = (town, k) => { if (!town) return; const z = Z(); z.noto[town] = { v: Math.min(D.NOTO.max, DQ.notoOf(town) + k), t: GT() }; };
 if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && sys('thieving', 'notoriety') ? Math.max(.2, p - D.NOTO.per * DQ.notoOf(n.town)) : p; }; }
-/* stolen goods: only a fence buys them */
-D.STOLEN = [{ id: 'stolen_candlestick', name: 'Silver candlestick', price: 70, col: '#c8ccd4', desc: 'Engraved “To Mother, from all of us”. Best not to read that twice.' },
-  { id: 'stolen_snuffbox', name: 'Enamel snuffbox', price: 190, col: '#4a8ac8', desc: 'Still smells faintly of snuff and smugness.' },
-  { id: 'stolen_ledger', name: 'Second ledger', price: 420, col: '#8a3a3a', desc: 'The books a merchant keeps for himself. Somebody will pay to have it, and somebody else to lose it.' }];
-for (const g of D.STOLEN) { addItem(g.id, { name: g.name, type: 'curio', ic: 'bag', col: g.col, val: 0, stolen: true, desc: g.desc }); USES.fence[g.id] = g.price; }
-D.STOLEN_CHANCE = .04;
-const stolenFor = n => D.STOLEN[n.lvl >= 76 ? 2 : n.lvl >= 40 ? 1 : 0].id;
-/* the fence: a townsperson you have met who buys quietly (never an unmet one) */
-D.FENCE_FOLK = ['whisper', 'silt'];
-DQ.depthFence = () => { const met = DQ.folkMet ? DQ.folkMet() : []; for (const id of D.FENCE_FOLK) { const f = met.find(x => x.id === id); if (f) return f; } return null; };
-DQ.depthStolenHeld = () => D.STOLEN.filter(g => DQ.have(g.id) > 0).map(g => ({ id: g.id, n: DQ.have(g.id), price: g.price }));
-DQ.depthFenceValue = () => DQ.depthStolenHeld().reduce((t, g) => t + g.n * g.price, 0);
-DQ.depthFenceSell = () => { const f = DQ.depthFence(), goods = DQ.depthStolenHeld(); if (!f || !goods.length || !sys('thieving', 'fence')) return false;
-  const coins = atomic(() => { let c = 0; for (const g of goods) { if (!DQ.take(g.id, g.n)) return false; c += g.n * g.price; } DQ.addCoins(c); return c; }, 'Could not save. The goods stay with you; please try again.');
-  if (coins) { say(`${f.n} takes the goods, no questions asked: ${fmt(coins)} coins.`, 'quest'); DQ.sfx && DQ.sfx('coin'); } return coins; };
-if (DQ.sellable) { const s0 = DQ.sellable; DQ.sellable = id => !(D.ITEMS[id] && D.ITEMS[id].stolen) && s0(id); }
-if (DQ.sell) { const s0 = DQ.sell; DQ.sell = (id, ...a) => { if (D.ITEMS[id] && D.ITEMS[id].stolen) { DQ.toast && DQ.toast('No shop will touch stolen goods. A fence will.', true); return; } return s0(id, ...a); }; }
-/* heists: one job per town, from Thieving 70 */
-const H = (town, name, l, kit) => ({ id: town, town, name, lvl: l, kit, case: 30 });
-D.HEISTS = [H('willowbrook', 'The miller’s strongbox', 70, { string: 6, bar_iron: 3, bread: 4 }), H('mossbarrow', 'The harvest-fair takings', 72, { string: 8, bar_iron: 4, bread: 6 }),
-  H('saltmere', 'The harbour office safe', 75, { string: 10, bar_steel: 3, bread: 6 }), H('ironpeak', 'The assay vault', 79, { string: 12, bar_steel: 5, bread: 8 }),
-  H('gloomfen', 'The cult’s reliquary', 83, { string: 12, bar_mithril: 3, rune: 20 }), H('emberfall', 'The counting house', 87, { string: 14, bar_mithril: 5, rune: 30 }),
-  H('skyreach', 'The monastery treasury', 91, { string: 16, bar_adamant: 3, rune: 40 }), H('hollow', 'The castle’s last vault', 95, { string: 18, bar_adamant: 5, rune: 50 })].filter(h => D.TOWN && D.TOWN[h.town]);
-const HEIST_OF = Object.fromEntries(D.HEISTS.map(h => [h.id, h]));
-for (const h of D.HEISTS) for (const [id, n] of Object.entries(h.kit)) USES.heist[id] = Math.max(USES.heist[id] || 0, n);
-D.HEIST_COOL = 2 * HOUR;
-const heistOn = () => sys('thieving', 'heist');
-DQ.depthHeist = () => Z().heist || null;
-DQ.depthHeistWait = () => Math.max(0, (Z().heistAt || -1e15) + D.HEIST_COOL - GT());
-DQ.depthHeistFor = town => HEIST_OF[town] || null;
-DQ.depthHeistOpen = h => !!h && heistOn() && lvl('thieving') >= h.lvl && (!DQ.townUnlocked || DQ.townUnlocked(h.town));
-/* the odds shown on the button are the odds used */
-DQ.depthHeistOdds = (h = DQ.depthHeist() && HEIST_OF[DQ.depthHeist().id]) => !h ? 0 : Math.max(.25, Math.min(.9, .45 + .015 * (lvl('thieving') - h.lvl) - .03 * DQ.notoOf(h.town)));
-DQ.depthHeistStage = () => { const p = DQ.depthHeist(), h = p && HEIST_OF[p.id]; if (!h) return null; const cased = Math.min(h.case, p.cased || 0), kit = Object.entries(h.kit).every(([id, n]) => DQ.have(id) >= n);
-  return { h, cased, kit, stage: cased < h.case ? 'case' : !kit ? 'kit' : 'run' }; };
-DQ.depthHeistPlan = town => { const h = HEIST_OF[town]; if (!DQ.depthHeistOpen(h) || DQ.depthHeist() || DQ.depthHeistWait() > 0 || DQ.forecasting) return false; Z().heist = { id: h.id, cased: 0, at: GT() }; say(`You start planning ${lc(h.name)}.`, ''); DQ.save && DQ.save(); return true; };
-DQ.depthHeistDrop = () => { if (!DQ.depthHeist() || DQ.forecasting) return false; Z().heist = null; DQ.save && DQ.save(); return true; };
-DQ.depthHeistRun = () => { const st = DQ.depthHeistStage(); if (!st || st.stage !== 'run' || !heistOn()) return false; const h = st.h, p = DQ.depthHeistOdds(h);
-  let won = null; const r = atomic(() => { for (const [id, n] of Object.entries(h.kit)) if (!DQ.take(id, n)) return false;
-    won = chance(p); const z = Z(); z.heist = null; z.heistAt = GT(); z.heists = z.heists || { won: 0, lost: 0 };
-    if (won) { const c = Math.round(h.lvl * 60 * (DQ.rnd ? DQ.rnd(85, 115) : 100) / 100); DQ.addCoins(c); DQ.grant(D.STOLEN[2].id, 2); DQ.addXp('thieving', h.lvl * 40); z.heists.won++; return { c }; }
-    notoAdd(h.town, 6); z.heists.lost++; return { c: 0 }; }, 'Could not save. The job is off for now; nothing was spent.');
-  if (!r) return false;
-  if (won) { say(`${h.name}: the job goes like clockwork. ${fmt(r.c)} coins and two ledgers.`, 'quest'); DQ.sfx && DQ.sfx('coin'); }
-  else { say(`${h.name}: a dog barks, a lamp goes on, and you run. Wanted in ${D.TOWN[h.town].name}.`, 'bad'); DQ.sfx && DQ.sfx('hurt'); }
-  return { won, coins: r.c }; };
-/* a successful lift: stolen goods now and then, and casing a planned job; a caught one: notoriety */
+/* a caught lift: notoriety */
 const thieveAfter = (key, made) => { const id = key.slice(7), n = D.NODE['thieve:' + id]; if (!n) return;
-  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; }
-  if (sys('thieving', 'fence') && chance(D.STOLEN_CHANCE)) { const g = stolenFor(n); DQ.grant(g, 1); say(`You also lift ${lc(nm(g))}. Only a fence will want it.`); }
-  const hp = Z().heist; if (hp && HEIST_OF[hp.id] && HEIST_OF[hp.id].town === n.town && (hp.cased || 0) < HEIST_OF[hp.id].case) hp.cased = (hp.cased || 0) + 1; };
+  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; } };
 
 /* ================= Farming: cross-breeding and livestock lines ================= */
 const HYB = [
@@ -318,29 +269,10 @@ const longHtml = (sk, key) => { const L = LONG[sk]; if (!L) return ''; const ste
   const tip = `${what}${g.size > 1 ? ` (size ${g.size})` : ''}: ${fmt(g.prog)} of ${fmt(g.need)} swings. Every swing at ${top.name} counts, away too. ${sk === 'mining' ? 'Breaking through' : 'Felling it'} gives about ${fmt(Math.round(g.need * .06))} ${lc(nm(top.item))}${g.n ? '' : ` and ${nm(L.heir)}`}, then a bigger one${sk === 'mining' ? ' opens' : ' grows back'}.${g.n ? ` Done ${g.n} time${g.n > 1 ? 's' : ''}; biggest size ${g.best}.` : ''}`;
   return `<span class="dp-chip dp-long ${here ? 'on' : ''}" data-dpk="long" data-tip="text:${esc(tip)}">${pic(sk === 'mining' ? 'shaft' : 'ancient')}<span class="dp-lt"><b>${esc(what)}</b><span class="bar dp-lbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(what)}"><i style="width:${pct}%"></i></span></span><span class="mono" data-b="depthlong:${sk}">${fmt(g.prog)}/${fmt(g.need)}</span></span>`; };
 UI.B.depthlong = (el, sk) => { const g = Z().long[sk]; if (!g) return; const t = `${fmt(g.prog)}/${fmt(g.need)}`; if (el.textContent !== t) { el.textContent = t; const bar = el.parentElement && el.parentElement.querySelector('.dp-lbar i'); if (bar) bar.style.width = Math.min(100, Math.round(g.prog / g.need * 100)) + '%'; } };
-/* Thieving: the wanted poster, the fence and the heist */
+/* Thieving: the wanted poster */
 const notoHtml = key => { if (!sys('thieving', 'notoriety') || !key || !key.startsWith('thieve:')) return ''; const town = markTown(key.slice(7)); if (!town) return ''; const v = DQ.notoOf(town), tn = (D.TOWN[town] || {}).name || town;
   const tip = v < .5 ? `Nobody in ${tn} is looking for you.` : `Wanted in ${tn}: lifts there succeed ${Math.round(D.NOTO.per * v * 100)}% less often. It cools off over time; marks in other towns don’t know your face.`;
   return `<span class="dp-chip dp-noto ${v >= 6 ? 'hot' : v >= .5 ? 'on' : ''}" data-dpk="noto" data-tip="text:${esc(tip)}">${pic('wanted')}${pips(Math.ceil(v / 2))}</span>`; };
-const fenceHtml = () => { if (!sys('thieving', 'fence')) return ''; const f = DQ.depthFence(), goods = DQ.depthStolenHeld(), val = DQ.depthFenceValue();
-  if (!f) return goods.length ? `<span class="dp-chip dp-fence idle" data-dpk="fence" data-tip="text:${esc('Only a fence buys stolen goods. Somebody in town buys quietly; you have not met them yet.')}">${goods.map(g => itemPic(g.id)).join('')}</span>` : '';
-  if (!goods.length) return `<span class="dp-chip dp-fence idle" data-dpk="fence" data-tip="text:${esc(`${f.n} buys stolen goods, no questions asked. Lifts turn some up now and then.`)}">${DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : ''}</span>`;
-  return `<div class="dp-order dp-fence" data-dpk="fence" data-tip="text:${esc(`${f.n} buys them all: ${goods.map(g => `${g.n} ${lc(nm(g.id))} at ${fmt(g.price)}`).join(', ')}.`)}">${DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : ''}${goods.map(g => `${itemPic(g.id)}<span class="mono">${fmt(g.n)}</span>`).join('')}<button class="btn sm primary" data-do="depthfence" aria-label="Sell the stolen goods to ${esc(f.n)} for ${fmt(val)} coins">Sell ${UI.money ? UI.money(val) : fmt(val)}</button></div>`; };
-UI.DO.depthfence = () => { if (DQ.depthFenceSell()) UI.render && UI.render(false); };
-const heistHtml = key => { if (!heistOn()) return ''; const st = DQ.depthHeistStage(), wait = DQ.depthHeistWait();
-  if (st) { const h = st.h, odds = Math.round(DQ.depthHeistOdds(h) * 100), tn = D.TOWN[h.town].name;
-    const s1 = `<span class="dp-hs ${st.cased >= h.case ? 'done' : 'now'}" data-tip="text:${esc(`Case the place: ${h.case} lifts at marks in ${tn}.`)}">${pic('case')}<span class="mono">${fmt(st.cased)}/${h.case}</span></span>`;
-    const s2 = `<span class="dp-hs ${st.kit ? 'done' : st.stage === 'kit' ? 'now' : ''}">${UI.needTiles ? UI.needTiles(h.kit, { compact: true, noRoute: true }) : ''}</span>`;
-    const s3 = `<button class="btn sm ${st.stage === 'run' ? 'primary' : ''}" data-do="depthheist" ${st.stage === 'run' ? '' : 'disabled'} data-tip="text:${esc(`One roll at ${odds}%. Success: about ${fmt(h.lvl * 60)} coins and two ledgers. Failure: the kit is lost and ${tn} puts up posters.`)}">Run the job · ${odds}%</button>`;
-    return `<div class="dp-heist" data-dpk="heist" aria-label="${esc(h.name)}"><span class="dp-hp" data-tip="text:${esc(`${h.name}, ${tn}`)}">${pic('heist')}</span><b class="dp-hn">${esc(h.name)}</b>${s1}<span class="dp-arr" aria-hidden="true">›</span>${s2}<span class="dp-arr" aria-hidden="true">›</span>${s3}<button class="btn sm dp-new" data-do="depthheistdrop" aria-label="Call off the job" data-tip="text:Call off the job">✕</button></div>`; }
-  if (wait > 0) return `<span class="dp-chip dp-heist idle" data-dpk="heist" data-tip="text:${esc('Lying low after the last job.')}">${pic('heist')}<b>Lying low · ${dur(wait)}</b></span>`;
-  const town = key && key.startsWith('thieve:') ? markTown(key.slice(7)) : null, h = town && HEIST_OF[town];
-  if (!h) return '';
-  if (!DQ.depthHeistOpen(h)) return `<span class="dp-chip dp-heist dp-soon" data-dpk="heist" data-tip="text:${esc(`${h.name} (${D.TOWN[h.town].name}) needs Thieving ${h.lvl}.`)}">${pic('heist')}${ico('lock', 'dp-lk')}<b>Lv ${h.lvl}</b></span>`;
-  return `<button class="btn sm dp-own dp-heistplan" data-dpk="heist" data-do="depthheistplan" data-a="${h.town}" data-tip="text:${esc(`Plan ${lc(h.name)}: case it with ${h.case} lifts in ${D.TOWN[h.town].name}, gather the kit, then run it.`)}">${pic('heist', 16)}Plan: ${esc(h.name)}</button>`; };
-UI.DO.depthheistplan = town => { if (DQ.depthHeistPlan(town)) { DQ.sfx && DQ.sfx('tab'); UI.render && UI.render(false); } };
-UI.DO.depthheistdrop = () => { if (DQ.depthHeistDrop()) UI.render && UI.render(false); };
-UI.DO.depthheist = () => { const r = DQ.depthHeistRun(); if (r) { DQ.toast && DQ.toast(r.won ? `The job pays ${fmt(r.coins)} coins.` : 'The job goes wrong. You get away, just.', !r.won); UI.render && UI.render(false); } };
 /* Farming: what can cross, as one quiet chip */
 const crossHtml = () => { if (!sys('farming', 'cross')) return ''; const known = HYB.filter(h => DQ.itemDiscovered ? DQ.itemDiscovered('seed_' + h.id) : DQ.have('seed_' + h.id));
   const tip = `Two different crops in neighbouring plots can cross: harvest one when the other is at least half grown. ${known.length ? `Found: ${known.map(h => `${h.name} (${D.CROP[h.a].name} × ${D.CROP[h.b].name})`).join(', ')}. ` : ''}${HYB.length - known.length ? `${HYB.length - known.length} still to find.` : 'You have found them all.'}`;
@@ -351,7 +283,7 @@ if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {})
   try {
     if (sk === 'fishing') { top = baitHtml(key); row = potsHtml(key); }
     else if (sk === 'woodcutting' || sk === 'mining') row = longHtml(sk, key);
-    else if (sk === 'thieving') { row = notoHtml(key) + fenceHtml(); const hh = heistHtml(key); if (hh) row += hh; }
+    else if (sk === 'thieving') { row = notoHtml(key); }
     else if (sk === 'farming') row = crossHtml();
   } catch (e) { if (window.console) console.warn('depth stage 2 page', e); }
   if (o.part === 'choices') return h + top;
@@ -382,9 +314,6 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
     feather_fly: s => { const h = ramp('#a8b0bc'), f = ramp('#c87a4a'), g = ramp('#e8c040'); s.line(4, 3, 4, 11, h); s.line(4, 11, 6, 13, h); s.line(6, 13, 8, 12, h); s.ell(9, 6, 3.5, 2.2, f); s.line(7, 4, 13, 2, f); s.line(7, 7, 14, 9, g); s.ell(6, 6, 1.4, 1.4, g); },
     fish_pot: s => { const w = ramp('#b8904a'), d = ramp('#7a5a2a'); s.ell(8, 9, 6.5, 5, w); for (const x of [4, 7, 10, 13]) s.line(x, 5, x, 13, null, d.base); for (const y of [7, 10, 12]) s.line(2, y, 14, y, null, w.hi); s.ell(3, 9, 1.6, 2.6, d); s.fix(3, 9, '#2a1c10'); s.line(6, 3, 10, 3, d); },
     coppice_pole: s => { const p = ramp('#a88a5a'), b = ramp('#6a8a3a'); for (const [x0, y0, x1, y1] of [[2, 14, 13, 1], [4, 15, 15, 3], [1, 11, 10, 1]]) s.line(x0, y0, x1, y1, p); s.dot(13, 1, b); s.dot(15, 3, b); s.dot(10, 1, b); s.fix(3, 13, '#e8d0a0'); s.fix(5, 14, '#e8d0a0'); },
-    stolen_candlestick: s => { const sv = ramp('#c8ccd4', { gl: .85 }); s.rect(7, 4, 2, 9, sv); s.ell(8, 13.5, 4.5, 1.6, sv); s.ell(8, 4, 3, 1.2, sv); s.rect(7, 1, 2, 3, ramp('#f2ecd8')); s.fix(8, 0, '#ffb040'); s.fix(6, 8, '#ffffff'); },
-    stolen_snuffbox: s => { const e = ramp('#4a8ac8'), g = ramp('#e0b040'); s.rect(2, 6, 12, 7, e); s.rect(2, 5, 12, 2, g); s.ell(8, 9.5, 2.4, 2, g); s.fix(8, 9, '#fff4c0'); s.fix(3, 5, '#fff4c0'); },
-    stolen_ledger: s => { const c = ramp('#8a3a3a'), pg = ramp('#efe2c0'); s.rect(3, 2, 10, 12, c); s.rect(12, 3, 2, 10, pg); s.rect(5, 5, 6, 1, ramp('#e0b040')); s.rect(5, 8, 6, 1, ramp('#e0b040')); s.fix(4, 3, '#c86a6a'); },
     heir_ring_slab: s => { const w = ramp('#c8945a'), r = ramp('#7a4a2a'); s.ell(8, 8, 7, 6.5, w); for (const k of [5, 3.4, 1.8]) for (let a = 0; a < 24; a++) { const x = Math.round(8 + Math.cos(a / 24 * 6.283) * k), y = Math.round(8 + Math.sin(a / 24 * 6.283) * k * .93); s.fix(x, y, r.base); } s.fix(8, 8, '#4a2a14'); s.fix(4, 4, '#f0c890'); },
     heir_deep_lamp: s => { const ir = ramp('#6a6a74'), gl = ramp('#ffd060', { gl: .9 }); s.rect(5, 4, 6, 9, ir); s.rect(6, 6, 4, 5, gl); s.fix(8, 7, '#fff8d0'); s.rect(4, 13, 8, 2, ir); s.line(6, 4, 8, 1, ir); s.line(10, 4, 8, 1, ir); s.fix(2, 8, '#ffe8a0'); s.fix(13, 6, '#ffe8a0'); },
     crop_butterspud: s => { const p = ramp('#e0a83a'); s.ell(8, 9.5, 6, 4.6, p); s.ell(5, 8, 2, 1.6, ramp('#f0c860')); for (const [x, y] of [[10, 8], [7, 11], [12, 11]]) s.fix(x, y, '#9a6a20'); s.line(8, 5, 8, 3, ramp('#6a8a3a')); s.fix(9, 2, '#8ab04a'); },
@@ -412,8 +341,6 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
     ancient: P(s => { const t = ramp('#7a5a3a'), l = ramp('#3a7a3a'); s.ell(8, 5, 7, 4.6, l); s.ell(4, 7, 3, 2.4, l); s.ell(12, 7, 3, 2.4, l); s.rect(6, 8, 4, 7, t); s.line(4, 15, 12, 15, t); s.fix(7, 10, '#4a2e18'); s.fix(9, 12, '#4a2e18'); s.fix(5, 3, '#8ac86a'); }),
     shaft: P(s => { const w = ramp('#8a6a3a'), dk = ramp('#3a3440'), st = ramp('#8c8478'); s.ell(8, 12, 7, 3, st); s.ell(8, 12, 4.4, 1.8, dk); s.rect(3, 2, 2, 10, w); s.rect(11, 2, 2, 10, w); s.rect(2, 2, 12, 2, w); s.line(8, 4, 8, 11, null, '#c8b890'); s.fix(8, 11, '#ffd060'); }),
     wanted: P(s => { const pp = ramp('#e8d8b0'), ink = '#4a3020'; s.rect(3, 1, 10, 14, pp); s.ell(8, 7, 2.6, 2.8, ramp('#b88a6a')); s.rect(5, 10, 6, 2, ramp('#6a5a4a')); for (const x of [5, 6, 7, 9, 10, 11]) s.fix(x, 3, ink); s.fix(7, 7, ink); s.fix(9, 7, ink); s.rect(5, 13, 6, 1, ramp('#a83a2a')); }),
-    case: P(s => { s.ell(8, 8, 6.5, 4, ramp('#f0ece0'), { flat: true }); s.ell(8, 8, 2.6, 2.6, ramp('#5a8ac8')); s.dot(8, 8, ramp('#1a1a28')); s.fix(7, 7, '#ffffff'); s.line(2, 3, 5, 5, ramp('#6a5a4a')); s.line(14, 3, 11, 5, ramp('#6a5a4a')); }),
-    heist: P(s => { const bag = ramp('#8a6a4a'); s.ell(8, 10, 5.5, 5, bag); s.rect(6, 3, 4, 3, bag); s.line(5, 5, 11, 5, ramp('#4a3020')); s.fix(7, 10, '#f0d070'); s.fix(8, 9, '#f0d070'); s.fix(9, 10, '#f0d070'); s.fix(8, 11, '#f0d070'); }),
     cross: P(s => { const a = ramp('#c9a46a'), b = ramp('#ef8a3a'), l = ramp('#5a9a3a'); s.line(8, 14, 8, 8, l); s.ell(5, 5, 3, 2.6, a); s.ell(11, 5, 3, 2.6, b); s.line(5, 7, 8, 9, l); s.line(11, 7, 8, 9, l); s.ell(8, 12, 1.8, 1.4, ramp('#e0a83a')); }),
   });
 }

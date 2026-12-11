@@ -545,6 +545,9 @@ Object.assign(PET_SPECS, {
   frostling: () => stout({ skin: '#cfe6f2', cloth: '#7a9ab8', beard: '#e8f6ff', helm: '#e8f6ff' }), whiskers: () => fox({ fur: '#8a8a94' }), toast: B({ plum: '#f0d878', wing: '#e0b850', beak: '#e88838', small: true, crest: '#e86a3a' })
 });
 Object.assign(FOLK, { witch: () => cauldron(), armoury: () => guard(), merchant: () => fishstall(), dwarf: () => stout({ skin: '#e0a880', cloth: '#6a5a8a', beard: '#c06a3a', helm: '#e0b040', axe: true }) });
+/* the burglaries and heists are places (their drawing is js/pixel_nodes.js MARKS); the castle steward is a person */
+FOLK.steward = H({ skin: '#e0b8a0', cloth: '#5a2a4a', hair: '#b8b8c4', belt: '#e6b84a' });
+for (const id of ['tollhouse', 'millhouse', 'granary', 'netshack', 'harbourhouse', 'abbot', 'strongbox', 'fairtakings', 'harboursafe', 'assay', 'reliquary', 'countinghouse', 'treasury', 'lastvault']) if (!FOLK[id]) FOLK[id] = () => object('vault');
 /* ---------- front and side views (owner, 28 Nov 2026: "front view for when we're viewing them in menus and guides and
    such and a side view for when they're fighting, being caught, being hunted") ----------
    Each builder draws one view natively: four-legged animals, lizards, serpents and the hunched ones side-on (facing
