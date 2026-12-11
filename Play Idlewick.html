@@ -21,7 +21,7 @@
    Button tiers: primary (green, the only full ink ring and drop), choice (cream), secondary (outline), navigation
    (no chrome; the current one brass). Locked choices are one sunk line. Two radii: 12 panel, 8 control. */
 @layer journal{
-:root{--nav-on:#a9c8e2!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e3e4e2!important;--panel2:#d5d7d6!important;--line:#b4b8ba!important;--line2:#9aa0a4!important;--ground:#c6c9ca!important;--ink:#23272c!important;--mute:#575d64!important;--brass:#2f5f8a!important;--brass-hi:#3b6f9c!important;--brass-lo:#8fb0cc!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#22262b!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--px-well:#f6f6f3!important;--parch:#f6f6f3!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f4f5f6!important;--stone:rgba(34,38,43,.05)!important;--stone-ink:#22262b!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(60,70,80,.13)!important;--pip-off:#b4b8ba!important;--slot:#c6c9ca!important;--slot-lo:#8c9296!important;--slot-hi:#e5e6e4!important;}
+:root{--nav-on:#a9c8e2!important;--act-fill:#f6f6f3!important;--parch-ink:#23272c!important;--parch-mute:#575d64!important;--parch-link:#2f5f8a!important;--px-well-hi:#c6c9ca!important;--parch-grain:none!important;--nav-on-hi:#b7d0e7!important;--act-fill-on:#a9c8e2!important;--ctl-ink:#23272c!important;--ctl-mute:#575d64!important;--r-act:8px!important;--r-panel:12px!important;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--panel:#e3e4e2!important;--panel2:#d5d7d6!important;--line:#b4b8ba!important;--line2:#9aa0a4!important;--ground:#c6c9ca!important;--ink:#23272c!important;--mute:#575d64!important;--brass:#2f5f8a!important;--brass-hi:#3b6f9c!important;--brass-lo:#8fb0cc!important;--good:#2f6a26!important;--bad:#9a2f22!important;--warn:#8a5a12!important;--px-rim:#22262b!important;--paper-grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%20%200%200%200%200%200.32%20%200%200%200%200%200.16%20%200%200%200%200.5%20-0.2%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E")!important;--paper-lift:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--px-well:#f6f6f3!important;--parch:#f6f6f3!important;--parch-sink:inset 0 0 0 2px #c6c9ca!important;--sign-fill:transparent!important;--sign-lift:none!important;--sign-ink:#f4f5f6!important;--stone:rgba(34,38,43,.05)!important;--stone-ink:#22262b!important;--backdrop-wash:rgba(12,18,30,.84)!important;--info-fill:rgba(60,70,80,.13)!important;--pip-off:#b4b8ba!important;--slot:#c6c9ca!important;--slot-lo:#8c9296!important;--slot-hi:#e5e6e4!important;}
 :root .panel:not(.panel .panel),:root aside.sidebar,:root #hud{background-color:#e3e4e2!important;border:0!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;border-radius:12px!important;}
 :root aside.sidebar,:root #hud{background-color:#646b74!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important;color:#f4f5f6!important;--brass:#b7d0e7!important}
 :root .now{background:rgba(0,0,0,.18)!important;box-shadow:none!important;border-radius:8px!important}
@@ -303,7 +303,7 @@
 /* Activity: the XP chart sits under the log (check-in plan item 7) */
 :root #loglist+#chart{margin-top:16px;padding-top:12px;border-top:1px solid #c9ccd0}
 /* the Wanted board (js/wanted.js): a warrant pinned under the fight areas, parchment with a pin */
-:root .wanted-strip{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:14px;align-items:center;margin:12px 0 4px;padding:10px 14px 10px 16px;background:#eadcb8;color:#2a2116;border-radius:8px;box-shadow:0 3px 0 #22262b;rotate:-.3deg}
+:root .wanted-strip{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:14px;align-items:center;margin:12px 0 4px;padding:10px 14px 10px 16px;background:#f6f6f3;color:#23272c;border-radius:8px;box-shadow:0 3px 0 #22262b;rotate:-.3deg}
 :root .wanted-strip *{color:#2a2116}
 :root .wanted-strip.ready{background:#dcebcf}
 :root .wt-pin{position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#b5453a;box-shadow:0 0 0 2px #22262b}
@@ -573,6 +573,41 @@
 /* a long recipe name ("Iron throwing knives") wraps to two lines: the card grows to hold it rather than clipping it
    (11 Dec 2026) */
 @layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
+/* the shop's frame (owner, 11 Dec 2026): categories down the left, on Skill upgrades the skills beside them, then the
+   shelf and its detail; only the shelf's cards scroll (js/shop_shell.js) */
+@layer journal{@media (min-width:861px){
+:root:root #view:has(> .shop-shell)>*{flex:none;margin:0}
+:root:root #view>.shop-shell{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px;align-items:stretch}
+:root:root #view>.shop-shell.with-skills{grid-template-columns:232px 220px minmax(0,1fr)}
+:root:root.lw-1600 #view>.shop-shell{grid-template-columns:224px minmax(0,1fr)}
+:root:root.lw-1600 #view>.shop-shell.with-skills{grid-template-columns:224px 212px minmax(0,1fr)}
+:root:root #view>.shop-shell>.lr-cats{display:flex;flex-direction:column;gap:6px;padding:var(--sp-2) var(--sp-3) var(--sp-3);margin:0;min-height:0;overflow-y:auto;align-self:stretch;scrollbar-width:thin}
+:root:root:root:root #view>.shop-shell .lr-cat{grid-template-areas:"n lv" "c c";grid-template-columns:minmax(0,1fr) auto;padding:5px 10px 6px;gap:0 8px}
+:root:root:root:root #view>.shop-shell .lr-cat .lr-c-name{min-width:0;gap:8px}
+:root:root:root:root #view>.shop-shell .lr-cat .lr-c-name>span{white-space:nowrap}
+:root:root:root:root #view>.shop-shell .shop-skill.locked .lr-c-name img{filter:grayscale(1) opacity(.6)}
+:root:root:root:root #view>.shop-shell .lr-cat .lr-c-count{padding-left:26px}
+:root:root:root:root #view>.shop-shell .shop-skill{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:0;min-height:42px;height:auto!important;max-height:none!important;flex:none}
+:root:root:root:root #view>.shop-shell .shop-skill>.lr-c-name{flex:1 0 auto}
+:root:root:root:root #view>.shop-shell .shop-skill>small{margin-left:auto;padding-left:0}
+:root:root:root:root #view>.shop-shell .lr-cats .lr-label{margin:4px 2px 0}
+:root:root #view .shop-main .visual-shop{--catalogue-card-width:260px}
+/* the detail fills its column so its buy footer stays put whichever shelf is open */
+:root:root:root:root:root #view .shop-main .visual-shop>.panel.shop-task{align-self:stretch!important;max-height:none!important;height:auto!important;position:relative!important;top:0!important;display:flex!important;flex-direction:column!important}
+:root:root:root:root:root #view .shop-main .visual-shop>.panel.shop-task>.shop-detail-body{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+:root:root:root:root:root #view .shop-main .visual-shop>.panel.shop-task>.shop-detail-actions{margin-top:auto!important}
+:root:root #view .shop-main{min-width:0;min-height:0;display:flex;flex-direction:column}
+:root:root #view .shop-main>.visual-shop{flex:1 1 auto!important;min-height:0;align-items:stretch!important}
+:root:root #view .shop-main>.visual-shop>.shop-stock{min-height:0;display:flex;flex-direction:column;align-self:start;max-height:100%;overflow:hidden}
+:root:root #view .shop-main>.visual-shop>.shop-stock>.illustrated-choices{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;align-content:start;padding:2px;grid-auto-rows:max-content!important;grid-template-rows:none!important}
+:root:root #view .shop-main>.visual-shop>.shop-task{min-height:0;overflow-y:auto;align-self:start!important;max-height:100%}
+:root:root #view .shop-main>.recovery-shelf{min-height:0;overflow-y:auto}
+}
+/* green only when it can be bought (owner, 11 Dec 2026) */
+:root:root:root #view .illustrated-card.can-buy{background:color-mix(in srgb,var(--go) 30%,#f6f6f3)!important}
+:root:root:root #view .illustrated-card.can-buy .choice-state{color:#1f5a2a!important}
+:root:root:root #view .shop-hide-locked{align-self:flex-start;margin:0 0 8px}
+}
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -6654,8 +6689,8 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
    in it (labels, counts, chips) reads dark on the cream without its own rule */
 :root[data-theme="dark"] :is(.panel .panel:not(button,[data-do],.encounter-arena,.arena,.home-scene,.farm-work,.activity-stage,.cx-stage,.scene),.item-uses){
   --ink:var(--parch-ink);--mute:var(--parch-mute);--brass:var(--parch-link);--brass-hi:var(--parch-link);--good:var(--parch-good);--bad:var(--parch-bad);
-  --info-fill:rgba(106,84,64,.16);--line:#c9b48a;--line2:#b59c70;
-  color:var(--parch-ink);background-color:var(--px-well)!important;background-image:none;box-shadow:inset 2px 2px 0 var(--px-well-hi),inset -2px -2px 0 #fff3d6}
+  --info-fill:rgba(60,70,80,.13);--line:#b4b8ba;--line2:#9aa0a4;
+  color:var(--parch-ink);background-color:var(--px-well)!important;background-image:none;box-shadow:inset 2px 2px 0 var(--px-well-hi),inset -2px -2px 0 #ffffff}
 /* the main action: a sage-green painted button; danger is red */
 :root[data-theme="dark"] :is(.btn,button).primary:not(:disabled){background:var(--go);color:var(--go-ink);text-shadow:none;
   box-shadow:var(--act-lift)!important}
@@ -7032,7 +7067,7 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
    (counts, labels, ticks, links, chips) takes ink colours without its own rule ---------- */
 :root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read,#tip,.parchment){
   --ink:var(--parch-ink);--mute:var(--parch-mute);--brass:var(--parch-link);--brass-hi:var(--parch-link);--good:var(--parch-good);--bad:var(--parch-bad);
-  --info-fill:rgba(106,84,64,.16);--line:#c9b48a;--line2:#b59c70;
+  --info-fill:rgba(60,70,80,.13);--line:#b4b8ba;--line2:#9aa0a4;
   color:var(--parch-ink);background-color:var(--parch);background-image:var(--parch-grain);background-blend-mode:multiply;
   box-shadow:var(--parch-sink);border-radius:var(--r-panel);font-family:var(--f-body)}
 :root[data-theme="dark"] :is(.journal-reading,#detailbox .detail-info,.help-read,.first-visit,.guide-ladder,.guide-read){padding:12px 14px}
@@ -43644,19 +43679,14 @@ A.heroSideFineUrl = (o, m = 1) => (FINE ? drawM('heroside', 'heroside72:' + JSON
 (() => {
 const Q = window.DQ, D = Q.data, A = Q.pixelArt; if (!A || !A.url) return;
 A.ITEM_BIG = A.ITEM_BIG || {};
-/* the comparison switch (owner, 11 Dec 2026: "show me what everything would look like at 32x32 again ... Don't do a full
-   conversion until I pick"): Settings, Art showcase, Picture detail. With 32 x 32 chosen, no 64 x 64 drawing is handed
-   out, so every picture falls back to its small sprite drawn at the detail of its display size, the look before the
-   64 x 64 redraw. Saved in the browser only; nothing in the game depends on it. */
-A.art32 = () => { try { return localStorage.getItem('idlewick.artDetail') === '32'; } catch (e) { return false; } };
-A.hasItemBig = id => !A.art32() && !!A.ITEM_BIG[id];
-A.itemBigUrl = id => { const f = !A.art32() && A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
+A.hasItemBig = id => !!A.ITEM_BIG[id];
+A.itemBigUrl = id => { const f = A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
 /* gathering subjects on the same grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"): trees, ore rocks, thieving
    marks and Athleticism's stations, keyed 'wood:oak', 'mine:copper', 'thieve:farmer', 'course:<id>' -> () => a 64 x 64
    sprite. A card shows every picture at exactly 64 px (1x), so every card has one pixel size; a subject's real size is
    drawn inside its canvas (a minnow small, an oak filling it), never by enlarging the picture. */
 A.NODE_BIG = A.NODE_BIG || {};
-A.nodeBigUrl = (kind, id) => { const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = !A.art32() && A.NODE_BIG[k]; return f ? A.url('nodebig:' + k, f) : null; };
+A.nodeBigUrl = (kind, id) => { const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = A.NODE_BIG[k]; return f ? A.url('nodebig:' + k, f) : null; };
 /* raw fish share their fishing spot's 64 x 64 drawing (the same subject in the same view; AGENTS.md: reuse the same
    subject art wherever the view is the same) */
 for (const n of (D.NODES && D.NODES.fish) || []) if (n.item && D.ITEMS[n.item] && !A.ITEM_BIG[n.item]) A.ITEM_BIG[n.item] = () => A.fishPortrait ? A.fishPortrait(n.id) : null;
@@ -46070,6 +46100,57 @@ ART.workshop_jig = () => workshopJig(colOf('workshop_jig', '#716c9d'));
 ART.shallow_refit = shallowRefit;
 for (const id of Object.keys(ART)) A.ITEM_BIG[id] = ART[id];
 A.ITEM_BIG_tools = Object.keys(ART);
+})();
+
+</script>
+<script>
+/* Idlewick pixel art: Smithing's anvils and hammers on the 64 x 64 grid (AGENTS.md: every sprite is drawn on a 64 x 64
+   source; the shop's smith-gear shelf showed the 16 x 16 sprites at 4x). One silhouette per ladder in the metal's own
+   colour, lit from the top left, each part outlined in its darkest colour: the anvil has its horn, a face with the hardy
+   and pritchel holes, a waist and a splayed foot on a wooden stump; the hammer a cross-peen head set square on a
+   hardwood haft with a leather wrap. From mithril up the metal carries a worked band. The function smithGearBig(kind, i,
+   col) on the pixel-art kit returns the sprite; js/smith_workshop.js shows it at 64 px. */
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt; if (!A || !A.Spr) return;
+const { Spr, ramp, mix } = A;
+const metal = c => ramp(c, { gl: .8 }), WOOD = ramp('#8a5a32'), DARK = ramp('#4a3a30'), LEATHER = ramp('#6a3e26');
+const tone = (c, to, k) => mix ? mix(c, to, k) : c;
+const anvil = (s, col, i) => {
+  const m = metal(col), hi = tone(col, '#ffffff', .55), sh = tone(col, '#101018', .45);
+  /* the stump it stands on */
+  s.rect(14, 50, 36, 10, WOOD); for (let x = 16; x < 48; x += 5) s.line(x, 51, x + 1, 58, null, tone('#8a5a32', '#2a1a10', .35));
+  /* foot, waist, body */
+  s.poly([[16, 50], [48, 50], [44, 44], [20, 44]], m);
+  s.rect(24, 32, 16, 12, m);
+  s.poly([[24, 32], [20, 30], [20, 34], [24, 36]], m); s.poly([[40, 32], [44, 30], [44, 34], [40, 36]], m);
+  /* face and horn */
+  s.rect(14, 22, 40, 10, m);
+  s.poly([[14, 22], [4, 22], [10, 27], [14, 31]], m);
+  s.rect(54, 22, 4, 7, m);
+  /* the face's lit edge and the holes */
+  s.line(5, 22, 57, 22, null, hi); s.line(15, 23, 52, 23, null, hi);
+  s.rect(44, 25, 3, 3, DARK); s.fix(49, 26, sh); s.fix(50, 26, sh);
+  s.line(14, 31, 54, 31, null, sh);
+  if (i >= 3) { s.line(24, 38, 39, 38, null, hi); s.line(24, 39, 39, 39, null, sh); }
+};
+const hammer = (s, col, i) => {
+  const m = metal(col), hi = tone(col, '#ffffff', .55), sh = tone(col, '#101018', .45);
+  /* the haft runs from the bottom left up to the head, three pixels thick, with a leather wrap at the grip */
+  const H = (x0, y0, x1, y1, r) => { for (let k = -1; k <= 1; k++) s.line(x0 + k, y0, x1 + k, y1, r); };
+  H(10, 56, 40, 26, WOOD); H(10, 56, 18, 48, LEATHER);
+  for (let v = 0; v < 3; v++) s.line(10 + v * 3, 55 - v * 3, 12 + v * 3, 57 - v * 3, null, tone('#6a3e26', '#1a0e08', .4));
+  /* the head square across the haft: a broad striking face up-left, the peen tapering down-right */
+  const k = Math.SQRT1_2, c = [40, 24], p = [k * 14, k * 14], h = [k * 6, -k * 6], P = (a, b) => [c[0] + a * p[0] + b * h[0], c[1] + a * p[1] + b * h[1]];
+  const R = (a, b) => P(a, b).map(Math.round);
+  s.poly([P(-1, 1), P(-1, -1), P(.45, -1), P(1, -.45), P(1, .45), P(.45, 1)], m);
+  s.poly([P(-1.12, 1.1), P(-1.12, -1.1), P(-.92, -1.1), P(-.92, 1.1)], m);
+  /* light on the top edge, shade under it, the eye where the haft goes in */
+  s.line(...R(-1, 1), ...R(.45, 1), null, hi);
+  s.line(...R(-1, -1), ...R(.45, -1), null, sh);
+  s.fix(40, 24, '#2a2228'); s.fix(41, 23, '#2a2228');
+  if (i >= 3) { s.line(...R(-.2, 1), ...R(-.2, -1), null, hi); s.line(...R(-.1, 1), ...R(-.1, -1), null, sh); }
+};
+A.smithGearBig = (kind, i, col) => { const s = Spr(64, 64); (kind === 'anvil' ? anvil : hammer)(s, col, i); return s; };
 })();
 
 </script>
@@ -49555,10 +49636,7 @@ UI.V.showcase = () => {
 /* a link from Settings */
 const settings0 = UI.V.settings;
 /* its own category in the Settings picker */
-if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div class="phead"><h2>Art showcase</h2></div><p class="dim">The pixel-art style guide in action: the hero, creatures, bosses and items at their real sizes.</p><button class="btn" data-do="go" data-a="showcase">Open the art showcase</button>${detail()}</section>`;
-/* Picture detail (owner, 11 Dec 2026: compare 64 x 64 with 32 x 32 before choosing): a trial switch, kept in this browser only */
-function detail() { const on32 = A.art32 && A.art32(); return `<div class="pxs-detail" style="margin-top:12px"><p class="dim">Picture detail (trial): ${on32 ? 'the small drawings' : 'the 64 × 64 drawings'}.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn${on32 ? '' : ' on'}" data-artdetail="64" aria-pressed="${!on32}">64 × 64</button><button class="btn${on32 ? ' on' : ''}" data-artdetail="32" aria-pressed="${!!on32}">Small (32 × 32 look)</button></div></div>`; }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-artdetail]'); if (!b) return; try { localStorage.setItem('idlewick.artDetail', b.dataset.artdetail); } catch (err) {} try { DQ.save && DQ.save(); } catch (err) {} location.reload(); });
+if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div class="phead"><h2>Art showcase</h2></div><p class="dim">The pixel-art style guide in action: the hero, creatures, bosses and items at their real sizes.</p><button class="btn" data-do="go" data-a="showcase">Open the art showcase</button></section>`;
 })();
 
 </script>
@@ -52745,9 +52823,11 @@ Q.give=(id,n=1)=>{const r=give0(id,n),it=D.ITEMS[id];if(n>0&&it?.toolSkill&&it.t
 Q.toolTier=sk=>{const k=Q.toolKey(sk);for(const t of [...D.TOOL_ORDER].reverse())if(S().toolUpgrades?.['tool_'+k+'_'+t])return Math.max(t,tier0(sk));return tier0(sk);};
 Q.shopMaterialCost=id=>{const it=D.ITEMS[id];if(!it)return {};if(it.toolSkill)return {...D.TOOL_COSTS[id]};/* every tier needs its own metal (owner, 22 Nov); the Willowbrook shop sells copper ore, so the first pickaxe and Mining can still start */if(it.slot==='weapon'&&!it.rare){const r=Object.values(D.RECIPES).find(r=>r.out[id]);return r?{...r.in}:{};}return it.type==='gear'&&Number.isInteger(it.tier)&&it.tier>0?{...metal[it.tier]}:{};};
 Q.toolShopRegion=id=>D.TOWNS.find(t=>(D.SHOPS[t.id]||[]).includes(id))?.id;
+/* a tool tier needs the tier below it (owner, 11 Dec 2026: "need the previous upgrade to buy the next") */
+Q.toolPrevTier=id=>{const it=D.ITEMS[id];if(!it?.toolSkill||!it.tier)return null;const k=Q.toolKey(it.toolSkill),i=D.TOOL_ORDER.indexOf(it.tier);for(let j=i-1;j>=0;j--){const p='tool_'+k+'_'+D.TOOL_ORDER[j];if(D.ITEMS[p])return p;}return null;};
 Q.shopUpgradeState=id=>{
- const it=D.ITEMS[id],cost=Q.shopMaterialCost(id),region=Q.toolShopRegion(id),owned=it?.type==='tool'&&Q.toolUpgradeOwned(id),lock=Q.lockedSkillFor(id)||(it?.toolSkill&&!Q.skillUnlocked(it.toolSkill)?it.toolSkill:null),reachable=!region||Q.townUnlocked(region),materials=Object.entries(cost).every(([k,n])=>Q.have(k)>=n),gold=S().coins>=Q.buyPrice(id);
- return {cost,region,owned,materials,gold,reachable,lock,ready:!!it&&!owned&&!lock&&reachable&&materials&&gold};
+ const it=D.ITEMS[id],prev=it?.type==='tool'?Q.toolPrevTier(id):null,prevOwned=!prev||Q.toolUpgradeOwned(prev),cost=Q.shopMaterialCost(id),region=Q.toolShopRegion(id),owned=it?.type==='tool'&&Q.toolUpgradeOwned(id),lock=Q.lockedSkillFor(id)||(it?.toolSkill&&!Q.skillUnlocked(it.toolSkill)?it.toolSkill:null),reachable=!region||Q.townUnlocked(region),materials=Object.entries(cost).every(([k,n])=>Q.have(k)>=n),gold=S().coins>=Q.buyPrice(id);
+ return {cost,region,owned,materials,gold,reachable,lock,prev,prevOwned,ready:!!it&&!owned&&!lock&&reachable&&prevOwned&&materials&&gold};
 };
 Q.shopMaterialsAffordable=(id,qty=1)=>Number.isSafeInteger(qty)&&qty>0&&Object.entries(Q.shopMaterialCost(id)).every(([k,n])=>Q.have(k)>=n*qty);
 const buy0=Q.buy;
@@ -52758,6 +52838,7 @@ Q.buy=(id,qty=1)=>{
  const state=Q.shopUpgradeState(id);if(tool&&state.owned)return Q.toast('That tool upgrade is already acquired',true),false;
  if(state.lock)return Q.toast('Learn '+D.SK[state.lock].name+' first',true),false;
  if(tool&&!state.reachable)return Q.toast('Reach '+D.TOWN[state.region].name+' first',true),false;
+ if(tool&&!state.prevOwned)return Q.toast('Get the '+D.ITEMS[state.prev].name+' first',true),false;
  const count=tool?1:qty,coins=Q.buyPrice(id)*count;if(S().coins<coins||Object.entries(cost).some(([k,n])=>Q.have(k)<n*count))return Q.toast('More coins or materials needed',true),false;
  const before=JSON.parse(JSON.stringify(S()));S().coins-=coins;for(const[k,n]of Object.entries(cost))Q.take(k,n*count);Q.give(id,count);S().stats.bought+=count;if(tool)S().stats.tools++;
  if(!Q.save()){Q.S=before;Q.xpAliases(Q.S);Q.fxDirty();return false;}Q.sfx('buy');Q.achDirty=true;Q.emit('shop');return true;
@@ -52769,7 +52850,9 @@ const selectReadyTool=family=>{const f=families.find(f=>f.key===family),id=f?.id
 const readyCount=ids=>ids.filter(id=>Q.shopUpgradeState(id).ready).length;
 const cue=ready=>ready?`<span class="notice-badge upgrade-cue ready" aria-label="${ready} upgrades ready" data-tip="text:${ready} upgrades ready: coins and materials available">${ready}</span>`:'';
 UI.shopCategory=UI.shopCategory||'tools';UI.shopToolFamily='axe';
-UI.shopCatalogFilter=id=>{const it=D.ITEMS[id];return UI.shopCategory==='equipment'?it.type!=='tool'&&!!(it.slot||it.type==='ammo'):it.type!=='tool'&&!it.slot&&it.type!=='ammo'&&(!UI.shopSupplyFilter||UI.shopSupplyFilter(id));};
+/* Equipment, Food and Supplies (owner, 11 Dec 2026: categories down the left) */
+UI.shopCatOf=id=>{const it=D.ITEMS[id];return !it?null:it.type==='tool'?'tools':it.slot||it.type==='ammo'?'equipment':it.type==='food'?'food':'supplies';};
+UI.shopCatalogFilter=id=>{const c=UI.shopCatOf(id);return c===UI.shopCategory&&(c!=='supplies'||!UI.shopSupplyFilter||UI.shopSupplyFilter(id));};
 UI.shopCardCost=id=>UI.money(Q.buyPrice(id))+`<span class="shop-mat-price">${Object.entries(Q.shopMaterialCost(id)).map(([k,n])=>`<span>${Q.itemDiscovered(k)?Q.itemIco(D.ITEMS[k]):ico('lock')}<b>${n}</b></span>`).join('')}</span>`;
 UI.shopUpgradeCost=cost=>`<div class="shop-upgrade-cost" role="group" aria-label="Upgrade cost">${UI.needTiles(cost)}</div>`;
 const tabs0=UI.shopTabs;
@@ -52795,7 +52878,14 @@ const familyNav=()=>{
 };
 /* acquired upgrades leave the shelf unless asked for (owner, 4 Dec: "have a tick 'show items already unlocked'") */
 UI.DO.shopskillpick=(a,key)=>{const f=families.find(f=>f.key===key),sk=f?f.sk:key;if(!Q.skillUnlocked(sk))return Q.toast('Learn '+D.SK[sk].name+' first',true);UI.skillCommissionRank=null;if(f)UI.DO.toolfamily(key);else UI.DO.skillcommission(key);};
-UI.showOwned=()=>!!Q.S.settings.showOwned;
+/* bought upgrades leave the shelf (owner, 11 Dec 2026: "bought upgrades no longer show"), and one switch, off by default,
+   hides what can't be bought yet ("option to hide unbuyable") */
+UI.showOwned=()=>false;
+UI.shopHideLocked=()=>!!Q.S.settings.shopHideLocked;
+UI.hideLockedToggle=()=>{const on=UI.shopHideLocked();return `<button class="filter-toggle shop-hide-locked ${on?'on':''}" role="switch" aria-checked="${on}" data-do="shophidelocked"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Only what I can buy</span></button>`;};
+UI.DO.shophidelocked=()=>{Q.S.settings.shopHideLocked=!UI.shopHideLocked();Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shophidelocked"]')?.focus({preventScroll:true});};
+/* why the next tier can't be bought yet, in a few words */
+UI.toolStateText=(id,st)=>st.ready?'Ready to buy':!st.prevOwned?'Needs '+D.ITEMS[st.prev].name:st.lock?'Learn '+D.SK[st.lock].name:!st.reachable?'Reach '+D.TOWN[st.region].name:!st.gold&&!st.materials?'Needs coins and materials':!st.gold?'Needs coins':'Needs materials';
 UI.ownedToggle=n=>n?`<button class="filter-toggle ${UI.showOwned()?'on':''}" role="switch" aria-checked="${UI.showOwned()}" data-do="shopshowowned"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Show owned</span><b>${UI.showOwned()?'On':'Off'}</b></button>`:'';
 const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small>${UI.marketTag?UI.marketTag():''}</div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
 UI.shopHeader=shopHeader;
@@ -52818,16 +52908,16 @@ const stableShop=raw=>{
 };
 const shop0=UI.V.shop;
 UI.V.shop=()=>{
- if(UI.routeShopItem&&D.ITEMS[UI.routeShopItem]){const it=D.ITEMS[UI.routeShopItem];UI.shopCategory=it.type==='tool'?'tools':it.slot||it.type==='ammo'?'equipment':'supplies';if(it.toolSkill)UI.shopToolFamily=Q.toolKey(it.toolSkill);if(it.type==='tool')UI.shopPinned=UI.routeShopItem;UI.routeShopItem=null;}
+ if(UI.routeShopItem&&D.ITEMS[UI.routeShopItem]){const it=D.ITEMS[UI.routeShopItem];UI.shopCategory=UI.shopCatOf(UI.routeShopItem);if(it.toolSkill)UI.shopToolFamily=Q.toolKey(it.toolSkill);if(it.type==='tool')UI.shopPinned=UI.routeShopItem;UI.routeShopItem=null;}
  if(UI.shopTab!=='buy'||UI.shopCategory!=='tools')return stableShop(shop0());
  /* every tier stays on the shelf; the "Available only" switch (like Ready to make) hides tiers that need a region or skill you don't have yet */
  const F=families.find(f=>f.key===UI.shopToolFamily)||families[0],open=id=>Q.shopUpgradeState(id).ready,/* 27 Nov 2026 audit: owned tiers stay on the shelf marked Owned (they used to vanish, so a purchase moved the
     selection onto the next tier under a "Bought" label); a route to a tool keeps that tool on the shelf even with
     Available only on, until the player picks another card or flips the switch */
- owned=Q.toolUpgradeOwned,all=F.ids.filter(id=>!owned(id)),only=UI.availOnly('tool:'+F.key,F.ids.some(owned)),had=F.ids.filter(owned),ids=[...(UI.showOwned()?had:[]),...(only?all.filter(id=>open(id)||id===UI.shopPinned):[...all].sort((a,b)=>Number(open(b))-Number(open(a))))],hidden=all.length-ids.filter(id=>!owned(id)).length,selected=ids.includes(UI.shopSelected.buy)?UI.shopSelected.buy:(ids.find(id=>!owned(id))||ids[0]);UI.shopSelected.buy=selected;
- const detail=selected&&owned(selected)?(()=>{const it=D.ITEMS[selected];return `<div class="phead"><h2>Tool upgrade</h2></div>${UI.shopPreview(selected)}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><p>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster ${esc(D.SK[F.sk].name)}.</p><p class="ok">✓ Owned. ${Q.toolTier(it.toolSkill)>it.tier?'A better tier has replaced it.':'This is the tool you work with now.'}</p><div class="shop-action"><button class="btn primary" disabled>Owned</button></div>`;})():selected?(()=>{const it=D.ITEMS[selected],state=Q.shopUpgradeState(selected);return `<div class="phead"><h2>Tool upgrade</h2></div>${UI.shopPreview(selected)}${UI.shopUpgradeCost({coins:Q.buyPrice(selected),...state.cost})}<p class="upgrade-purpose">${esc(it.purpose||'')}</p>${state.lock||!state.reachable?`<p class="dim">${state.lock?'Learn '+esc(D.SK[state.lock].name)+' first.':'Reach '+esc(D.TOWN[state.region].name)+' first.'}</p>`:''}<div class="shop-action"><button class="btn primary" data-do="buyupgrade" data-a="${selected}" ${state.ready?'':'disabled'}>Upgrade</button></div>`;})():all.length?'<h2>Nothing to make yet</h2>':'<h2>Every upgrade acquired</h2><p>Your best tool is already in use.</p>';
- const toggle='';
- return stableShop(`<div class="visual-shop shop-tools"><section class="panel shop-stock">${all.length||had.length?toggle:''}<div class="illustrated-choices">${ids.map(id=>{const it=D.ITEMS[id],state=Q.shopUpgradeState(id),have=owned(id);return `<button class="illustrated-card ${id===selected?'selected':''} ${have?'owned':''}" data-tool="${id}" data-do="shopselect" data-a="${id}" aria-pressed="${id===selected}"><span class="choice-art">${Q.itemIco(it)}</span><b>${esc(it.name)}</b><small>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster</small><span class="stock-price">${have?'':UI.shopCardCost(id)}</span><span class="choice-state ${have||state.ready?'ok':''}">${have?'✓ Owned':state.ready?'✓ Ready to upgrade':state.lock?'Skill required':!state.reachable?'Region required':'Supplies needed'}</span></button>`;}).join('')||(all.length?UI.emptyState('shelf','A shelf, dusted and waiting.','Nothing here you can make yet.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have acquired every upgrade in this family.','sm'))}</div></section><section class="panel shop-task">${detail}</section></div>`);
+ owned=Q.toolUpgradeOwned,all=F.ids.filter(id=>D.ITEMS[id]&&!owned(id)),had=F.ids.filter(owned),ids=UI.shopHideLocked()?all.filter(id=>open(id)||id===UI.shopPinned):all,selected=ids.includes(UI.shopSelected.buy)?UI.shopSelected.buy:ids[0];UI.shopSelected.buy=selected;
+ const detail=selected&&owned(selected)?(()=>{const it=D.ITEMS[selected];return `<div class="phead"><h2>Tool upgrade</h2></div>${UI.shopPreview(selected)}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><p>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster ${esc(D.SK[F.sk].name)}.</p><p class="ok">✓ Owned. ${Q.toolTier(it.toolSkill)>it.tier?'A better tier has replaced it.':'This is the tool you work with now.'}</p><div class="shop-action"><button class="btn primary" disabled>Owned</button></div>`;})():selected?(()=>{const it=D.ITEMS[selected],state=Q.shopUpgradeState(selected);return `<div class="phead"><h2>Tool upgrade</h2></div>${UI.shopPreview(selected)}${UI.shopUpgradeCost({coins:Q.buyPrice(selected),...state.cost})}<p class="upgrade-purpose">${esc(it.purpose||'')}</p>${state.lock||!state.reachable||!state.prevOwned?`<p class="dim">${state.lock?'Learn '+esc(D.SK[state.lock].name)+' first.':!state.reachable?'Reach '+esc(D.TOWN[state.region].name)+' first.':'Get the '+esc(D.ITEMS[state.prev].name)+' first.'}</p>`:''}<div class="shop-action"><button class="btn primary" data-do="buyupgrade" data-a="${selected}" ${state.ready?'':'disabled'}>Upgrade</button></div>`;})():all.length?'<h2>Nothing you can buy yet</h2>':'<h2>Every upgrade bought</h2><p>Your best tool is already in use.</p>';
+ const toggle=all.length?UI.hideLockedToggle():'';
+ return stableShop(`<div class="visual-shop shop-tools"><section class="panel shop-stock">${all.length||had.length?toggle:''}<div class="illustrated-choices">${ids.map(id=>{const it=D.ITEMS[id],state=Q.shopUpgradeState(id),have=owned(id);return `<button class="illustrated-card ${id===selected?'selected':''} ${have?'owned':''} ${state.ready?'can-buy':''}" data-tool="${id}" data-do="shopselect" data-a="${id}" aria-pressed="${id===selected}"><span class="choice-art">${Q.itemIco(it)}</span><b>${esc(it.name)}</b><small>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster</small><span class="stock-price">${have?'':UI.shopCardCost(id)}</span><span class="choice-state ${state.ready?'ok':''}">${UI.toolStateText(id,state)}</span></button>`;}).join('')||(all.length?UI.emptyState('shelf','A shelf, dusted and waiting.','Nothing here you can buy yet. Turn off Only what I can buy to see the rest.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have bought every upgrade here.','sm'))}</div></section><section class="panel shop-task">${detail}</section></div>`);
 };
 /* "Available only" per shelf family (Part C Task 23): ON by default until the hero owns something from that family, then
    whatever the player last chose; the choice is kept in settings.availOnly, so it lasts between sessions. */
@@ -52835,7 +52925,7 @@ UI.V.shop=()=>{
 UI.availOnly=()=>false;
 UI.setAvailOnly=(fam,on)=>{(Q.S.settings.availOnly=Q.S.settings.availOnly||{})[fam]=!!on;Q.save&&Q.save();};
 Object.assign(UI.DO,{
- shopcategory:id=>{if(!['tools','equipment','supplies'].includes(id))return;UI.shopTab='buy';UI.shopCategory=id;UI.shopSelected.buy=null;if(id==='tools'){const f=families.find(f=>f.ids.some(id=>Q.shopUpgradeState(id).ready));if(f){UI.shopToolFamily=f.key;selectReadyTool(f.key);}else{const skill=UI.shopSkillExtraNav().find(f=>f.ready);if(skill)return UI.DO.skillcommission(skill.key);}}UI.render(false);},
+ shopcategory:id=>{if(!['tools','equipment','food','supplies'].includes(id))return;UI.shopTab='buy';UI.shopCategory=id;UI.shopSelected.buy=null;if(id==='tools'){const f=families.find(f=>f.ids.some(id=>Q.shopUpgradeState(id).ready));if(f){UI.shopToolFamily=f.key;selectReadyTool(f.key);}else{const skill=UI.shopSkillExtraNav().find(f=>f.ready);if(skill)return UI.DO.skillcommission(skill.key);}}UI.render(false);},
  shopshowowned:()=>{Q.S.settings.showOwned=!Q.S.settings.showOwned;Q.save&&Q.save();UI.render(false);document.querySelector('[data-do="shopshowowned"]')?.focus({preventScroll:true});},
  shopavailonly:(fam,now)=>{UI.shopPinned=null;if(fam){UI.setAvailOnly(fam,now!=="1");}else UI.shopAvailableOnly=!UI.shopAvailableOnly;UI.render(false);},
  toolfamily:id=>{if(!families.some(f=>f.key===id))return;UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=id;selectReadyTool(id);UI.render(false);},
@@ -53289,12 +53379,12 @@ UI.V.shop=()=>{
  /* Buy back uses the same header as every shelf, so the category row and shelf actions keep their places (27 Nov 2026 audit) */
  if(UI.shopTab==='recovery')return `${UI.shopHeader?UI.shopHeader():`<section class="panel shop-upgrade-header"><h2>Shop</h2>${UI.shopTabs('recovery')}</section>`}<section class="panel recovery-shelf"><p>Recover rare equipment you previously found and no longer own. Each replacement costs four times its base value.</p><div class="illustrated-choices">${Q.recoveryOffers().map(id=>`<article class="illustrated-card">${Q.itemIco(D.ITEMS[id])}<b>${esc(D.ITEMS[id].name)}</b><button class="btn" data-do="recoverloot" data-a="${id}" ${S().coins<D.ITEMS[id].val*4?'disabled':''}>Recover · ${D.ITEMS[id].val*4} coins</button></article>`).join('')||'<p>No missing rare equipment to recover. Find a piece first; equipped and stored items are already safe.</p>'}</div></section>`;
  if(sk&&UI.shopCategory==='tools'&&UI.shopTab==='buy'){
-  const owned=S().skillUpgrades?.[sk]||0,selected=UI.skillCommissionRank||Math.min(3,owned+1),st=Q.skillCommission(sk,selected),label=D.SKILL_COMMISSIONS[sk].name,raw=shop(),t=document.createElement('template');t.innerHTML=raw;
+  const owned=S().skillUpgrades?.[sk]||0,selected=UI.skillCommissionRank&&UI.skillCommissionRank>owned?UI.skillCommissionRank:Math.min(3,owned+1),st=Q.skillCommission(sk,selected),label=D.SKILL_COMMISSIONS[sk].name,raw=shop(),t=document.createElement('template');t.innerHTML=raw;
   /* the shared "Available only" switch hides ranks whose level (or skill) you haven't reached; acquired ranks stay */
-  const ranks=[1,2,3].filter(r=>r>owned),open=r=>r<=owned||Q.skillCommission(sk,r).ready,only=UI.availOnly('rank:'+sk,owned>0),shown=[1,2,3].filter(r=>r<=owned?UI.showOwned():!only||open(r)),hidden=ranks.length-shown.filter(r=>r>owned).length;
-  const availToggle=()=>'';
+  const ranks=[1,2,3].filter(r=>r>owned),open=r=>Q.skillCommission(sk,r).ready,shown=ranks.filter(r=>!UI.shopHideLocked()||open(r));
+  const availToggle=n=>n?UI.hideLockedToggle():'';
   const requirements=`<div class="commission-prerequisites"><span class="${Q.lvl(sk)>=st.need?'ok':'bad'}">${UI.activityIcon(sk)}<span>${esc(D.SK[sk].name)}</span><b>${Q.lvl(sk)} / ${st.need}</b></span>${st.previous?`<span class="${owned>=st.previous?'ok':'bad'}" data-tip="text:${esc(label)} ${st.previous} must be acquired first">${UI.activityIcon(sk)}<span>${esc(label)} ${st.previous}</span><b>${owned>=st.previous?1:0} / 1</b></span>`:''}</div>`;
-  const work=t.content.querySelector('.visual-shop'),nav=work?.querySelector('.shop-skill-browser')?.outerHTML||'';if(work)work.outerHTML=`<div class="visual-shop"><section class="panel shop-stock">${nav}<h2>${esc(D.SK[sk].name)} upgrades</h2>${availToggle(ranks.length||owned)}<div class="illustrated-choices commission-ranks">${shown.map(r=>`<button type="button" class="illustrated-card ${r===selected?'selected':''}" data-do="commissionrank" data-a="${sk}" data-b="${r}" aria-pressed="${r===selected}">${UI.activityIcon(sk)}<b>${esc(label)} ${r}</b><small>+${r*3}% ${esc(D.SK[sk].name)} XP</small><small>${r<=owned?'Acquired':'Level '+[0,5,25,50][r]}</small></button>`).join('')||(ranks.length?UI.emptyState('shelf','A shelf, dusted and waiting.','No rank here is open to you yet. Ranks appear as your level, coins and materials allow.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have acquired every rank here.','sm'))}</div></section><section class="panel shop-task"><div class="shop-detail-body"><h2>${esc(label)} ${selected}</h2><p>+${selected*3}% ${esc(D.SK[sk].name)} XP</p><p class="upgrade-purpose">${esc(D.SKILL_COMMISSIONS[sk].purpose)}</p><h3 class="commission-requirements-title">Requirements</h3>${requirements}${commissionLocks(sk)}${selected<=owned?'<p class="ok">Acquired</p>':UI.shopUpgradeCost(st.cost)}</div><div class="shop-detail-actions"><span></span><button class="btn primary" data-do="buycommission" data-a="${sk}" ${st.ready?'':'disabled'}>${selected<=owned?'Acquired':'Upgrade '+esc(label)+' '+selected}</button></div></section></div>`;return t.innerHTML;
+  const work=t.content.querySelector('.visual-shop'),nav=work?.querySelector('.shop-skill-browser')?.outerHTML||'';if(work)work.outerHTML=`<div class="visual-shop"><section class="panel shop-stock">${nav}<h2>${esc(D.SK[sk].name)} upgrades</h2>${availToggle(ranks.length||owned)}<div class="illustrated-choices commission-ranks">${shown.map(r=>{const c=Q.skillCommission(sk,r);return `<button type="button" class="illustrated-card ${r===selected?'selected':''} ${c.ready?'can-buy':''}" data-do="commissionrank" data-a="${sk}" data-b="${r}" aria-pressed="${r===selected}">${UI.activityIcon(sk)}<b>${esc(label)} ${r}</b><small>+${r*3}% ${esc(D.SK[sk].name)} XP</small><small class="choice-state ${c.ready?'ok':''}">${c.ready?'Ready to buy':r>owned+1?'Needs '+esc(label)+' '+(r-1):Q.lvl(sk)<c.need?'Level '+c.need:'Needs coins or materials'}</small></button>`;}).join('')||(ranks.length?UI.emptyState('shelf','A shelf, dusted and waiting.','Nothing here you can buy yet. Turn off Only what I can buy to see the rest.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have bought every rank here.','sm'))}</div></section><section class="panel shop-task"><div class="shop-detail-body"><h2>${esc(label)} ${selected}</h2><p>+${selected*3}% ${esc(D.SK[sk].name)} XP</p><p class="upgrade-purpose">${esc(D.SKILL_COMMISSIONS[sk].purpose)}</p><h3 class="commission-requirements-title">Requirements</h3>${requirements}${commissionLocks(sk)}${selected<=owned?'<p class="ok">Acquired</p>':UI.shopUpgradeCost(st.cost)}</div><div class="shop-detail-actions"><span></span><button class="btn primary" data-do="buycommission" data-a="${sk}" ${st.ready?'':'disabled'}>${selected<=owned?'Acquired':'Upgrade '+esc(label)+' '+selected}</button></div></section></div>`;return t.innerHTML;
  }
  return shop();
 };
@@ -53354,7 +53444,10 @@ const sprite = (kind, i) => { const s = A.Spr(16, 16), m = A.ramp(METALS[i][2]),
   else { s.line(3, 14, 10, 7, w); s.line(4, 14, 11, 7, w); s.rect(8, 2, 6, 5, m); s.rect(13, 3, 2, 3, m); s.line(8, 2, 13, 2, null, A.mix ? A.mix(METALS[i][2], '#ffffff', .5) : '#ffffff'); }
   if (i >= 3) s.fix(kind === 'anvil' ? 8 : 10, kind === 'anvil' ? 5 : 4, '#ffffff');
   return s; };
-const art = (kind, i, size = 64) => A && A.url ? `<img class="pxa" src="${A.url(`smithgear:${kind}:${i}`, () => sprite(kind, i))}" width="${size}" height="${size}" alt="" style="image-rendering:pixelated">` : UI.activityIcon('smithing');
+/* 64 px and up: the 64 x 64 drawing (js/pixel_smith_gear.js) at 1x; smaller: the 16 x 16 sprite at a whole scale */
+const art = (kind, i, size = 64) => !(A && A.url) ? UI.activityIcon('smithing') : size >= 64 && A.smithGearBig
+  ? `<img class="pxa" src="${A.url(`smithgear64:${kind}:${i}`, () => A.smithGearBig(kind, i, METALS[i][2]))}" width="${size}" height="${size}" alt="" style="image-rendering:pixelated">`
+  : `<img class="pxa" src="${A.url(`smithgear:${kind}:${i}`, () => sprite(kind, i))}" width="${size}" height="${size}" alt="" style="image-rendering:pixelated">`;
 /* Smithing scene (owner, 26 Nov 2026: "the thing I'm making should be on the anvil and I'm hitting it with the hammer"):
    the work rig (js/work_rig.js) draws the hero's hammer and the anvil at the hero's own 3x scale (skill realism, 27 Nov
    2026: the 64 px anvil overlay here stood at 4x beside the 3x hero) in the metal of the best one owned, else bronze
@@ -53364,16 +53457,17 @@ Q.smithMetalCol = kind => owned(kind) ? METALS[owned(kind) - 1][2] : kind === 'h
 /* the shelf */
 let pick = null; /* {kind, rank} */
 const card = (kind, r) => { const st = Q.smithGear(kind, r), have = owned(kind), sel = pick && pick.kind === kind && pick.rank === r, g = D.SMITH_GEAR[kind];
-  return `<button type="button" class="illustrated-card ${sel ? 'selected' : ''} ${r <= have ? 'owned' : ''}" data-do="smithgearpick" data-a="${kind}" data-b="${r}" aria-pressed="${sel}">${art(kind, r - 1)}<b>${esc(Q.smithGearName(kind, r))}</b><small>+${Math.round(g.per[r - 1] * 100)}% ${esc(g.buff)}</small><small>${r <= have ? 'Acquired' : st.ready ? 'Ready' : 'Lv ' + st.need}</small></button>`; };
+  return `<button type="button" class="illustrated-card ${sel ? 'selected' : ''} ${r <= have ? 'owned' : ''} ${st.ready ? 'can-buy' : ''}" data-do="smithgearpick" data-a="${kind}" data-b="${r}" aria-pressed="${sel}">${art(kind, r - 1, 64)}<b>${esc(Q.smithGearName(kind, r))}</b><small>${kind === 'hammer' ? `Chance of two +${Math.round(g.per[r - 1] * 100)}%` : `+${Math.round(g.per[r - 1] * 100)}% ${esc(g.buff)}`}</small><small class="choice-state ${st.ready ? 'ok' : ''}">${st.ready ? 'Ready to buy' : r > have + 1 ? 'Needs ' + esc(Q.smithGearName(kind, r - 1)) : Q.lvl('smithing') < st.need ? 'Level ' + st.need : 'Needs coins or materials'}</small></button>`; };
 const view = () => {
   const def = () => { for (const k of ['anvil', 'hammer']) if (owned(k) < METALS.length) return { kind: k, rank: owned(k) + 1 }; return { kind: 'anvil', rank: METALS.length }; };
-  if (!pick) pick = def();
+  if (!pick || pick.rank <= owned(pick.kind)) pick = def();
   const st = Q.smithGear(pick.kind, pick.rank), g = D.SMITH_GEAR[pick.kind], have = owned(pick.kind), name = Q.smithGearName(pick.kind, pick.rank);
-  const only = UI.availOnly ? UI.availOnly('smith', owned('anvil') + owned('hammer') > 0) : !!UI.shopAvailableOnly;
-  const open = (k, r) => !only || r <= owned(k) || Q.smithGear(k, r).ready;
+  /* bought ranks leave the shelf; Only what I can buy hides the rest that can't be bought yet (owner, 11 Dec 2026) */
+  const only = UI.shopHideLocked ? UI.shopHideLocked() : false;
+  const open = (k, r) => r > owned(k) && (!only || Q.smithGear(k, r).ready);
   const hidden = ['anvil', 'hammer'].reduce((n, k) => n + METALS.filter((_, i) => !open(k, i + 1)).length, 0);
-  const shelf = k => `<h3 class="smith-shelf-h">${esc(D.SMITH_GEAR[k].label)} <small>${esc(D.SMITH_GEAR[k].buff)}</small></h3><div class="illustrated-choices commission-ranks smith-gear">${METALS.map((_, i) => i + 1).filter(r => open(k, r)).map(r => card(k, r)).join('')}</div>`;
-  const toggle = '';
+  const shelf = k => { const rs = METALS.map((_, i) => i + 1).filter(r => open(k, r)); return `<h3 class="smith-shelf-h">${esc(D.SMITH_GEAR[k].label)} <small>${esc(D.SMITH_GEAR[k].buff)}</small></h3>${rs.length ? `<div class="illustrated-choices commission-ranks smith-gear">${rs.map(r => card(k, r)).join('')}</div>` : `<p class="dim smith-shelf-none">${owned(k) >= METALS.length ? 'Every ' + D.SMITH_GEAR[k].name + ' bought.' : 'Nothing here you can buy yet.'}</p>`}`; };
+  const toggle = UI.hideLockedToggle ? UI.hideLockedToggle() : '';
   const reqs = `<div class="commission-prerequisites"><span class="${Q.lvl('smithing') >= st.need ? 'ok' : 'bad'}">${UI.activityIcon('smithing')}<span>Smithing</span><b>${Q.lvl('smithing')} / ${st.need}</b></span>${st.previous ? `<span class="${have >= st.previous ? 'ok' : 'bad'}">${art(pick.kind, st.previous - 1, 32)}<span>${esc(Q.smithGearName(pick.kind, st.previous))}</span><b>${have >= st.previous ? 1 : 0} / 1</b></span>` : ''}</div>`;
   const detail = `<section class="panel shop-task"><div class="shop-detail-body"><div class="smith-gear-hero">${art(pick.kind, pick.rank - 1, 64)}<div><h2>${esc(name)}</h2><p>+${Math.round(st.value * 100)}% ${esc(g.buff)}${have && pick.rank > have ? ` <span class="dim">(now +${Math.round(g.per[have - 1] * 100)}%)</span>` : ''}</p></div></div><p class="upgrade-purpose">${esc(g.purpose(METALS[pick.rank - 1][1]))}</p><h3 class="commission-requirements-title">Requirements</h3>${reqs}${pick.rank <= have ? '<p class="ok">Acquired</p>' : UI.shopUpgradeCost(st.cost)}</div><div class="shop-detail-actions"><span></span><button class="btn primary" data-do="buysmithgear" data-a="${pick.kind}" data-b="${pick.rank}" ${st.ready ? '' : 'disabled'}>${pick.rank <= have ? 'Acquired' : 'Upgrade to ' + esc(name)}</button></div></section>`;
   return { shelf: `${toggle}${shelf('anvil')}${shelf('hammer')}`, detail };
@@ -62956,6 +63050,76 @@ if (map0) UI.V.map = (...a) => { let h = map0(...a); const id = Q.marketTown(); 
   h = h.replace(new RegExp(`(data-market="1" aria-pressed="[a-z]+">[\\s\\S]*?<b>${esc(t.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</b><small>)`), '$1Market day · ');
   if ((UI.mapSel || S().town) === id) h = h.replace(`${ico('shop')}Shop</span>`, `${ico('shop')}Shop · Market day</span>`).replace('<span class="rw" style="--c:#d8a64a">' + ico('shop') + 'Shop · Market day', `<span class="rw market-rw" data-tip="text:${line}" style="--c:#d8a64a">${ico('shop')}Shop · Market day`);
   return h; };
+})();
+
+</script>
+<script>
+/* Idlewick: the shop's frame (owner, 11 Dec 2026: "categories down the left, then a skills list like the rail").
+   Every shelf (shop_upgrades.js, shop_skill_updates.js, smith_workshop.js, local_standing.js, shops.js) still draws its
+   own cards and detail; this wraps the finished page: the header keeps the shop's name, town and market tag, a column of
+   categories replaces the two rows of tabs (Buy: Skill upgrades, Equipment, Food, Supplies, Local supplies, Rare wares;
+   Sell: Sell, Buy back), and on Skill upgrades a second column lists the skills in the rail's groups and order, each with
+   its level (or lock) and how many upgrades it can buy now. Loaded after every shop wrapper. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q;
+const toolFams = D.TOOLS.map(([key, sk]) => ({ key, sk, ids: D.TOOL_ORDER.map(t => 'tool_' + key + '_' + t).filter(id => D.ITEMS[id]) }));
+const famOf = sk => toolFams.find(f => f.sk === sk);
+/* the skills that sell something, each with its shelf key and the number it can buy now */
+const shelfSkills = () => {
+  const ids = ['melee', 'ranged', 'magic', ...UI.DOCK_GROUPS.flatMap(g => g[1])];
+  return ids.filter(sk => D.SK[sk] && (!UI.shelfSkill || UI.shelfSkill(sk)) && (famOf(sk) || (D.SKILL_COMMISSIONS || {})[sk])).map(sk => {
+    const f = famOf(sk), ready = f ? f.ids.filter(id => Q.shopUpgradeState(id).ready).length
+      : sk === 'smithing' && Q.smithGear ? ['anvil', 'hammer'].filter(k => Q.smithGear(k).ready).length
+      : Number(!!Q.skillCommission(sk).ready);
+    return { sk, key: f ? f.key : sk, ready, open: Q.skillUnlocked(sk) };
+  });
+};
+const groupOf = sk => ['melee', 'ranged', 'magic'].includes(sk) ? 'Combat' : (UI.DOCK_GROUPS.find(g => g[1].includes(sk)) || ['Other'])[0];
+const currentKey = () => UI.skillCommissionSelected || UI.shopToolFamily;
+const readyTotal = () => shelfSkills().reduce((n, s) => n + (s.open ? s.ready : 0), 0);
+const catBtn = (on, act, a, art, name, count) => `<button class="lr-cat shop-cat ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-do="${act}" data-a="${a}"><span class="lr-c-name">${art}<span>${esc(name)}</span></span>${count ? `<small class="lr-c-count">${count}</small>` : ''}</button>`;
+const catsNav = () => {
+  const tab = UI.shopTab, buy = tab === 'buy', cat = UI.shopCategory, n = readyTotal();
+  return `<nav class="lr-cats panel shop-cats" role="tablist" aria-label="Shop"><span class="lr-label">Buy</span>`
+    + catBtn(buy && cat === 'tools', 'shopcategory', 'tools', ico('mining'), 'Skill upgrades', n ? n + ' ready' : '')
+    + catBtn(buy && cat === 'equipment', 'shopcategory', 'equipment', ico('shield'), 'Equipment')
+    + catBtn(buy && cat === 'food', 'shopcategory', 'food', ico('food'), 'Food')
+    + catBtn(buy && cat === 'supplies', 'shopcategory', 'supplies', ico('bag'), 'Supplies')
+    + catBtn(tab === 'local', 'shoptab', 'local', ico('town'), 'Local supplies')
+    + catBtn(tab === 'rare', 'shoptab', 'rare', ico('star'), 'Rare wares')
+    + `<span class="lr-label">Sell</span>`
+    + catBtn(tab === 'sell', 'shoptab', 'sell', ico('coin'), 'Sell')
+    + catBtn(tab === 'recovery', 'shoprecovery', '', ico('bag'), 'Buy back')
+    + `</nav>`;
+};
+const skillsNav = () => {
+  const cur = currentKey(); let html = '', last = null;
+  for (const s of shelfSkills()) {
+    const g = groupOf(s.sk); if (g !== last) { html += `<span class="lr-label">${g}</span>`; last = g; }
+    /* the rail beside it already shows each level, so a row is the skill, what it can buy now, or its lock */
+    const on = s.key === cur, lvl = s.open ? '' : `<small class="mono" aria-label="Not learned yet">${ico('lock')}</small>`;
+    html += `<button class="lr-cat shop-skill ${on ? 'on' : ''} ${s.open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="shopskill" data-a="${s.key}" style="--c:${D.SK[s.sk].col}"><span class="lr-c-name">${UI.activityIcon(s.sk)}<span>${esc(D.SK[s.sk].name)}</span></span>${lvl}${s.open && s.ready ? `<small class="lr-c-count">${s.ready} ready</small>` : ''}</button>`;
+  }
+  return `<nav class="lr-cats panel shop-skills" role="tablist" aria-label="Skill upgrades">${html}</nav>`;
+};
+UI.DO.shopskill = key => {
+  const f = toolFams.find(f => f.key === key), sk = f ? f.sk : key; if (!D.SK[sk]) return;
+  UI.skillCommissionRank = null;
+  if (f) UI.DO.toolfamily(key); else UI.DO.skillcommission(key);
+};
+const shop0 = UI.V.shop;
+UI.V.shop = () => {
+  /* a route to an item opens the shelf it is on (bread is Food, arrows Equipment) */
+  if (UI.shopTab === 'buy' && UI.shopCategory !== 'tools') { const id = UI.shopSelected && UI.shopSelected.buy, c = id && UI.shopCatOf && UI.shopCatOf(id); if (c && c !== 'tools' && c !== UI.shopCategory) UI.shopCategory = c; }
+  const t = document.createElement('template'); t.innerHTML = shop0();
+  const head = t.content.querySelector('.shop-upgrade-header');
+  if (head) { head.querySelector('.shop-categories')?.remove(); head.querySelector('.shop-shelf-actions')?.remove(); head.remove(); }
+  t.content.querySelectorAll('.shop-skill-browser, .shop-stock > .tabs, .shop-stock > .phead').forEach(e => e.remove());
+  const skills = UI.shopTab === 'buy' && UI.shopCategory === 'tools';
+  /* the rank and gear shelves carry their skill's name as a heading; the skills column already says it */
+  if (skills) t.content.querySelectorAll('.shop-stock > h2').forEach(e => e.remove());
+  return `${head ? head.outerHTML : ''}<div class="shop-shell ${skills ? 'with-skills' : ''}">${catsNav()}${skills ? skillsNav() : ''}<div class="shop-main">${t.innerHTML}</div></div>`;
+};
 })();
 
 </script>
