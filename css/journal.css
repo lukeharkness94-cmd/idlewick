@@ -123,10 +123,10 @@
 :root .activity-choices .illustrated-card>.study-bar{display:none!important}
 :root .activity-choices .illustrated-card:not(.locked)>small{display:block!important}
 :root .activity-choices .illustrated-card>.bar.prog{display:none!important}
-:root .activity-choices .illustrated-card.locked{grid-template-columns:minmax(0,1fr)!important;height:38px!important;max-height:38px!important;padding:2px 14px!important}
+:root .activity-choices .illustrated-card.locked{grid-template-columns:minmax(0,1fr)!important;height:38px!important;max-height:38px!important;padding:2px 6px!important}
 :root .activity-choices .illustrated-card.locked .choice-art{display:none!important}
 :root .activity-choices .illustrated-card.locked>b{display:none!important}
-:root .activity-choices .illustrated-card.locked>small{grid-column:1!important;grid-row:1!important;align-self:center!important}
+:root .activity-choices .illustrated-card.locked>small{grid-column:1!important;grid-row:1!important;align-self:center!important;font-size:var(--fs-meta)!important}
 :root .activity-choices .locked-more{justify-self:start!important;height:34px!important;padding:0 12px!important;font-size:var(--fs-tag)!important}
 :root .activity-workspace{align-items:start!important}
 :root .workspace-focus{align-self:start!important;max-height:100%!important}
@@ -208,7 +208,7 @@
 :root #view .activity-workspace,:root #view .chargrid,:root #view .mapw,:root #view .settings-workspace,:root #view .magic-workshop{gap:var(--sp-3)!important}
 :root #view .activity-toolbar{padding:var(--sp-2) var(--sp-4)!important}
 :root #view .panel>.phead{margin:0 0 var(--sp-3)!important;gap:var(--sp-2)!important}
-:root #view .activity-choices .illustrated-choices{gap:var(--sp-3)!important;padding:var(--sp-1) 6px var(--sp-2)!important} /* 7 Dec: a 2px ring and 3px drop clear of the scroll edge and of the next card */
+:root #view .activity-choices .illustrated-choices{gap:var(--sp-3)!important;padding:9px 8px 12px!important} /* 7 Dec: a 2px ring and 3px drop clear of the scroll edge and of the next card */
 :root .activity-choices .illustrated-card{height:80px!important;max-height:80px!important;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2)!important;column-gap:var(--sp-3)!important;row-gap:var(--sp-1)!important}
 :root .activity-choices .illustrated-card.locked{height:40px!important;max-height:40px!important;padding:0 var(--sp-4)!important}
 :root .activity-choices .illustrated-card>b,:root .activity-choices .illustrated-card>small{line-height:20px!important}
@@ -531,3 +531,20 @@
 :root:root:root #view .lr-recipes .activity-choices .illustrated-card:not(.locked)>b{white-space:normal!important;overflow:visible!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
 @media (max-width:860px){:root:root:root #view .lr-cats{display:flex;flex-wrap:wrap;gap:8px;padding:10px}:root:root:root #view .lr-cats>.phead{flex-basis:100%}:root:root:root #view .lr-cat{flex:1 1 140px;display:grid;text-align:left;padding:6px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift)}:root:root:root #view .lr-cat.on{background:var(--nav-on)}:root:root:root #view .lr-flow .lr-portrait{display:none}}
 }
+/* Room for shadows (owner, 11 Dec 2026: "Check the shadows of all buttons across the entire interface in every scenario
+   to ensure there's no clipping"). A list that scrolls or clips keeps a gutter as wide as its controls' reach: the 2px
+   ring with its 2px drop, the selected card's 7px ring with its 3px drop, a chosen seed's brass halo. The gutter is
+   padding inside the clip, so nothing moves out of its panel; scripts/audit-shadows.cjs checks it on every page. */
+:root .illustrated-choices,:root .activity-choices .illustrated-choices,:root .scholarship-grid,:root .skill-summary-scroll{padding:9px 9px 12px!important;scroll-padding-top:9px}
+:root .qlist,:root #view>.qlayout>.qlist{padding:9px 9px 12px!important}
+:root .seed-choices{padding:12px 12px 14px!important}
+:root .gn-row{padding:3px 3px 6px!important}
+:root .ga-body{padding:9px 9px 12px!important;margin-inline:-9px!important}
+:root .shop-detail-body{padding-left:4px!important;padding-right:4px!important}
+:root .combat-gear-options{padding:4px 4px 8px!important}
+:root .guild-list,:root .mu-main,:root #view .cw-areas{padding-bottom:14px!important}
+:root .m-card .m-act{padding-bottom:6px}
+/* an area card holds all of its creatures: its row grows to fit them and the list scrolls, instead of the creatures
+   spilling out under the card (found by the shadow sweep, 11 Dec 2026) */
+:root #view .cw-areas{grid-auto-rows:max-content!important;grid-template-rows:none!important}
+:root #view .cw-areas>.cw-area{min-height:max-content!important}
