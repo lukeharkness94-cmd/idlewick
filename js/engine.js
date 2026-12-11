@@ -774,7 +774,10 @@ function combatRound() {
     if (first) { const fl = () => { const foe = document.getElementById('av-foe'); if (!(DQ.flowXp && DQ.flowXp(first[0], first[1], foe))) DQ.floatAt(foe, `${ico(first[0])}+${fmt(first[1])} XP`, D.SK[first[0]].col); }; if (DQ.ui && DQ.ui.afterImpact && !DQ.sim.on && !DQ.forecasting) DQ.ui.afterImpact(fl, DQ.battleTiming?.impact || 390); else fl(); }
   }
   /* the equipped spell casts on its own timer, whatever the weapon */
-  if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); if (!DQ.sim.on && !DQ.forecasting) { const now = Date.now(), gain = DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000; f.stRate = f.stAt && now > f.stAt ? gain / (now - f.stAt) : 0; f.stGain = gain; f.stAt = now; } const sp = DQ.castSpell();
+  /* the spell's timer runs on every blow, a killing one included (owner, 11 Dec 2026); it casts only at a standing creature */
+  f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000);
+  if (!DQ.sim.on && !DQ.forecasting) { const now = Date.now(), gain = DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000; f.stRate = f.stAt && now > f.stAt ? gain / (now - f.stAt) : 0; f.stGain = gain; f.stAt = now; }
+  if (f.hp > 0) { const sp = DQ.castSpell();
     if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); DQ.emit('spelldry', { name: DQ.spellKnown().name }); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
     else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
       if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
