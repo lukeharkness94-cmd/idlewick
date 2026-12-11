@@ -2961,6 +2961,10 @@ html.has-backdrop .sidebar .dock .dk-h{background:none!important}
 
 /* Thieving perks under the selected target */
 .thief-perks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+/* the job and its approach (js/thieving_jobs.js): the kind on its own line, the approaches as buttons, clear of the chips below */
+.thief-job{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 12px}
+.thief-job .thief-job-name{font-size:var(--fs-meta);color:var(--mute)}
+.thief-kit{margin:-4px 0 12px}
 .thief-perk{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:var(--fs-meta);border:1px solid color-mix(in srgb,#b88af0 50%,var(--line));background:color-mix(in srgb,#b88af0 12%,var(--panel2))}
 .thief-perk .ic{width:18px;height:18px}
 .thief-perk.off{opacity:.6;border-style:dashed}

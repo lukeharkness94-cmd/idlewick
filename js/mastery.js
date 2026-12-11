@@ -49,6 +49,7 @@ DQ.studyBar = (pct, full, tip) => `<i class="study-bar ${full ? 'full' : pct >= 
 /* the verb for "N more": Catch 54 more, Mine 12 more, Cook 30 more (owner, 22 Nov) */
 const RECIPE_VERB = { cooking: 'Cook', smithing: 'Smith', crafting: 'Craft', herbalism: 'Brew', enchanting: 'Enchant', carpentry: 'Build', magic: 'Make', farming: 'Make' };
 DQ.mastVerb = (kind, id) => { if (kind === 'recipe') { const r = D.RECIPES[id]; if (r && /^smelt_/.test(r.id)) return 'Smelt'; return (r && RECIPE_VERB[r.skill]) || 'Make'; }
+  if (kind === 'thieve' && D.THIEF_JOB) { const n = D.NODE['thieve:' + id]; return (D.THIEF_JOB[(n && n.job) || 'pick'] || D.THIEF_JOB.pick).verb; }
   return ({ fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Pick', crop: 'Harvest', animal: 'Collect', brew: 'Brew', sail: 'Sail', train: 'Set traps', fight: 'Defeat', drill: 'Practise' })[kind] || 'Do'; };
 /* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Uses shown" is left to the
    tooltip (DQ.mastTip, full) */

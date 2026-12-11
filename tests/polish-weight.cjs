@@ -166,13 +166,11 @@ const WEIGHTED = [AUDIO.findIndex(l => l.startsWith('function weighted()')) + 1,
     const snapSale = await p.evaluate(() => window.__snap()); await settle(1000);
     assert.equal(await p.evaluate(() => window.__snap()), snapSale, 'a sale: the save is unchanged while the coins fall');
     assert.equal(await p.evaluate(() => document.querySelectorAll('.lw-coin').length), 0, 'the coins land');
-    /* a big sale (hold to confirm), then a second sale mid-effect */
+    /* a big sale, then a second sale mid-effect; a sale is one click (only spends past half your coins hold, owner 11 Dec 2026) */
     await p.evaluate(() => { DQ.ui.sel = 'gem_diamond'; DQ.ui.render(true); });
-    const big = p.locator('#view button[data-do="sell"][data-b="keep1"]:visible').first(), bb = await big.boundingBox();
     const nSales = await p.evaluate(() => DQ.weight.log.filter(x => x.type === 'sale').length);
-    await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down();
-    /* held until the hold confirms (0.6 s; longer on a busy machine), then let go */
-    await p.waitForFunction(n => DQ.weight.log.filter(x => x.type === 'sale').length > n, nSales, { timeout: 5000 }); await p.mouse.up();
+    await p.locator('#view button[data-do="sell"][data-b="keep1"]:visible').first().click();
+    await p.waitForFunction(n => DQ.weight.log.filter(x => x.type === 'sale').length > n, nSales, { timeout: 5000 });
     w = await W(); const last = await p.evaluate(() => DQ.weight.log.filter(x => x.type === 'sale').pop());
     assert.equal(last.band, 3, 'a big sale is the top band: ' + JSON.stringify(last)); assert.equal(last.drop, 8, 'eight coins');
     await p.waitForFunction(() => document.querySelectorAll('.lw-coin').length >= 1, null, { timeout: 3000 }).catch(() => { throw new Error('coins in the air'); });

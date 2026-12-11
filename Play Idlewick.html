@@ -3757,6 +3757,10 @@ html.has-backdrop .sidebar .dock .dk-h{background:none!important}
 
 /* Thieving perks under the selected target */
 .thief-perks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+/* the job and its approach (js/thieving_jobs.js): the kind on its own line, the approaches as buttons, clear of the chips below */
+.thief-job{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 12px}
+.thief-job .thief-job-name{font-size:var(--fs-meta);color:var(--mute)}
+.thief-kit{margin:-4px 0 12px}
 .thief-perk{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:var(--fs-meta);border:1px solid color-mix(in srgb,#b88af0 50%,var(--line));background:color-mix(in srgb,#b88af0 12%,var(--panel2))}
 .thief-perk .ic{width:18px;height:18px}
 .thief-perk.off{opacity:.6;border-style:dashed}
@@ -9367,21 +9371,40 @@ const ORES = [
   ['skyglass', 'Skyglass', '#bfe6ff', 'skyreach', 91, 146, 4700, 608],
   ['nullite', 'Nullite', '#3a2a5a', 'hollow', 99, 185, 5300, 1120],
 ];
+/* Thieving (owner, 11 Dec 2026: 29 targets, three kinds of job, something new at least every three levels before 30):
+   pickpocket (2.4 s), burglary (7 s, from 6) and heists (40 s, from 15; each needs its kit, spent only when it works).
+   XP per success matches Mining at the same level at about 80% success. Columns: id, name, town, level, XP, time,
+   coins min, max (before economy.js), damage if caught, loot [item, chance], job, kit. */
 const THIEF = [
-  ['villager', 'Villager', 'willowbrook', 1, 8, 2000, 3, 9, 2, null],
-  ['farmer', 'Farmer', 'willowbrook', 10, 15, 2200, 8, 22, 3, ['bread', .12]],
-  ['dockhand', 'Dockhand', 'saltmere', 20, 30, 2400, 22, 55, 4, ['raw_trout', .1]],
-  ['merchant', 'Merchant stall', 'saltmere', 30, 45, 2600, 45, 110, 5, ['rune', .2]],
-  ['dwarf', 'Dwarven miner', 'ironpeak', 40, 60, 2800, 70, 170, 7, ['ore_gold', .08]],
-  ['armoury', 'Armoury guard', 'ironpeak', 52, 78, 3000, 120, 260, 9, ['bar_steel', .1]],
-  ['cultist', 'Cultist', 'gloomfen', 60, 95, 3000, 150, 330, 11, ['rune', .25]],
-  ['witch', "Witch's cauldron", 'gloomfen', 68, 130, 3200, 260, 520, 13, ['bogscale', .1]],
-  ['fireguard', 'Citadel guard', 'emberfall', 76, 160, 3400, 380, 760, 16, ['ember_core', .04]],
-  ['hoard', 'Dragon hoard', 'emberfall', 85, 220, 3800, 600, 1300, 22, ['gem_diamond', .06]],
-  ['farmhand', 'Farmhand', 'mossbarrow', 14, 22, 2300, 12, 30, 3, ['seed_potato', .2]],
-  ['market', 'Market stall', 'mossbarrow', 18, 28, 2400, 20, 45, 4, ['seed_strawberry', .08]],
-  ['monk', 'Wandering monk', 'skyreach', 88, 250, 3800, 700, 1500, 24, ['rune', .3]],
-  ['vault', 'Royal vault', 'hollow', 95, 300, 4000, 1200, 2600, 28, ['gem_diamond', .08]],
+  ['villager', 'Villager', 'willowbrook', 1, 23, 2400, 4, 8, 2, null, 'pick', null],
+  ['farmer', 'Farmer', 'willowbrook', 3, 25, 2400, 5, 11, 2, ['bread', 0.12], 'pick', null],
+  ['tollhouse', "Tollkeeper's cottage", 'willowbrook', 6, 80, 7000, 16, 38, 4, ['flax', 0.35], 'burgle', null],
+  ['farmhand', 'Farmhand', 'mossbarrow', 8, 29, 2400, 8, 18, 3, ['seed_potato', 0.2], 'pick', null],
+  ['millhouse', 'Mill house', 'willowbrook', 10, 91, 7000, 22, 52, 4, ['bread', 0.4], 'burgle', null],
+  ['market', 'Market stall', 'mossbarrow', 12, 35, 2400, 11, 25, 3, ['seed_strawberry', 0.08], 'pick', null],
+  ['strongbox', "Miller's strongbox", 'willowbrook', 15, 675, 40000, 200, 465, 7, null, 'heist', { string: 2, bread: 1 }],
+  ['granary', 'Granary loft', 'mossbarrow', 17, 123, 7000, 44, 102, 6, ['cowhide', 0.3], 'burgle', null],
+  ['fairtakings', 'Harvest-fair takings', 'mossbarrow', 19, 734, 40000, 294, 686, 8, null, 'heist', { string: 2, bar_bronze: 1 }],
+  ['dockhand', 'Dockhand', 'saltmere', 21, 46, 2400, 25, 59, 4, ['raw_trout', 0.1], 'pick', null],
+  ['netshack', "Net-mender's shack", 'saltmere', 23, 139, 7000, 75, 174, 6, ['raw_trout', 0.35], 'burgle', null],
+  ['merchant', 'Merchant stall', 'saltmere', 25, 49, 2400, 34, 80, 4, ['rune', 0.2], 'pick', null],
+  ['harbourhouse', "Harbourmaster's house", 'saltmere', 28, 151, 7000, 104, 242, 7, ['gem_sapphire', 0.08], 'burgle', null],
+  ['harboursafe', 'Harbour office safe', 'saltmere', 30, 895, 40000, 647, 1509, 10, null, 'heist', { string: 3, bar_iron: 1 }],
+  ['dwarf', 'Dwarven miner', 'ironpeak', 34, 58, 2400, 57, 132, 6, ['ore_gold', 0.08], 'pick', null],
+  ['armoury', 'Armoury', 'ironpeak', 38, 183, 7000, 167, 390, 10, ['bar_steel', 0.12], 'burgle', null],
+  ['assay', 'Assay vault', 'ironpeak', 43, 1103, 40000, 1155, 2695, 15, null, 'heist', { string: 3, bar_steel: 1 }],
+  ['cultist', 'Cultist', 'gloomfen', 47, 68, 2400, 96, 225, 8, ['rune', 0.25], 'pick', null],
+  ['witch', "Witch's hut", 'gloomfen', 51, 201, 7000, 276, 645, 13, ['bogscale', 0.15], 'burgle', null],
+  ['reliquary', "Cult's reliquary", 'gloomfen', 56, 1180, 40000, 1806, 4214, 20, null, 'heist', { string: 4, rune: 4 }],
+  ['fireguard', 'Citadel guard', 'emberfall', 61, 72, 2400, 155, 362, 11, ['ember_core', 0.04], 'pick', null],
+  ['hoard', "Dragon's hoard", 'emberfall', 66, 215, 7000, 529, 1234, 19, ['gem_diamond', 0.06], 'burgle', null],
+  ['countinghouse', 'Counting house', 'emberfall', 71, 1261, 40000, 3843, 8967, 28, null, 'heist', { string: 4, bar_mithril: 1 }],
+  ['monk', 'Wandering monk', 'skyreach', 76, 79, 2400, 342, 798, 16, ['rune', 0.3], 'pick', null],
+  ['abbot', "Abbot's cell", 'skyreach', 81, 241, 7000, 1172, 2734, 29, ['drakehide', 0.12], 'burgle', null],
+  ['treasury', 'Monastery treasury', 'skyreach', 86, 1449, 40000, 8400, 19600, 45, null, 'heist', { string: 5, bar_adamant: 1 }],
+  ['steward', 'Castle steward', 'hollow', 90, 94, 2400, 797, 1860, 25, ['gem_ruby', 0.06], 'pick', null],
+  ['vault', 'Royal vault', 'hollow', 94, 290, 7000, 2679, 6250, 41, ['gem_diamond', 0.08], 'burgle', null],
+  ['lastvault', "Castle's last vault", 'hollow', 98, 1740, 40000, 17976, 41944, 58, null, 'heist', { string: 5, bar_adamant: 2, rune: 6 }],
 ];
 
 D.NODES = { fish: [], wood: [], mine: [], thieve: [] };
@@ -9407,8 +9430,8 @@ ORES.forEach(([id, name, col, town, lvl, xp, t, sell]) => {
 const GEMS = [['sapphire', 'Sapphire', '#4a7fe0', 60, 60], ['emerald', 'Emerald', '#3fbf6a', 110, 25], ['ruby', 'Ruby', '#e0485a', 180, 12], ['diamond', 'Diamond', '#d8f1ff', 400, 3]];
 D.GEM_WEIGHTS = GEMS.map(g => ['gem_' + g[0], g[4]]);
 GEMS.forEach(([id, name, col, val]) => mk('gem_' + id, { name, ic: 'gem', col, val, type: 'gem' }));
-THIEF.forEach(([id, name, town, lvl, xp, t, cmin, cmax, dmg, loot]) =>
-  addNode('thieve', { id, name, town, skill: 'thieving', lvl, xp, t, cmin, cmax, dmg, loot, col: '#9b87e0', ic: 'thieving' }));
+THIEF.forEach(([id, name, town, lvl, xp, t, cmin, cmax, dmg, loot, job, kit]) =>
+  addNode('thieve', { id, name, town, skill: 'thieving', lvl, xp, t, cmin, cmax, dmg, loot, job, kit, col: '#9b87e0', ic: 'thieving' }));
 
 /* Misc drops and supplies */
 mk('feather', { name: 'Feather', col: '#e8e2cf', val: 1, buy: 2, type: 'resource' });
@@ -15117,6 +15140,9 @@ Object.assign(PET_SPECS, {
   frostling: () => stout({ skin: '#cfe6f2', cloth: '#7a9ab8', beard: '#e8f6ff', helm: '#e8f6ff' }), whiskers: () => fox({ fur: '#8a8a94' }), toast: B({ plum: '#f0d878', wing: '#e0b850', beak: '#e88838', small: true, crest: '#e86a3a' })
 });
 Object.assign(FOLK, { witch: () => cauldron(), armoury: () => guard(), merchant: () => fishstall(), dwarf: () => stout({ skin: '#e0a880', cloth: '#6a5a8a', beard: '#c06a3a', helm: '#e0b040', axe: true }) });
+/* the burglaries and heists are places (their drawing is js/pixel_nodes.js MARKS); the castle steward is a person */
+FOLK.steward = H({ skin: '#e0b8a0', cloth: '#5a2a4a', hair: '#b8b8c4', belt: '#e6b84a' });
+for (const id of ['tollhouse', 'millhouse', 'granary', 'netshack', 'harbourhouse', 'abbot', 'strongbox', 'fairtakings', 'harboursafe', 'assay', 'reliquary', 'countinghouse', 'treasury', 'lastvault']) if (!FOLK[id]) FOLK[id] = () => object('vault');
 /* ---------- front and side views (owner, 28 Nov 2026: "front view for when we're viewing them in menus and guides and
    such and a side view for when they're fighting, being caught, being hunted") ----------
    Each builder draws one view natively: four-legged animals, lizards, serpents and the hunched ones side-on (facing
@@ -22599,11 +22625,12 @@ function gatherDone(kind, n) {
   }
 }
 function thieveDone(n) {
+  const need = DQ.heistNeed && DQ.heistNeed(n); if (need) return DQ.stopAct(false, need);
   if (chance(DQ.riskFail(DQ.successChance('thieve', n)))) { if (DQ.act) DQ.act.count++;
     const c = Math.round(rnd(n.cmin, n.cmax) * DQ.coinMult()); DQ.addCoins(c); DQ.petRoll('skill', 'thieving');
     const x = DQ.addXp('thieving', n.xp); floatXp('thieving', x);
     DQ.floatAt(document.querySelector('.card.active .own') || document.querySelector('.card.active'), `${ico('coin')}+${c} coins`, '#f3d58a');
-    S().stats.thieve++; DQ.qev('thieve', n.id); DQ.sfx('thieve');
+    S().stats.thieve++; DQ.qev('thieve', n.id); DQ.sfx('thieve'); DQ.heistPay && DQ.heistPay(n);
     if (DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); DQ.addCoins(c); DQ.trickNote(`echo! +${c} coins`); }
     if (n.loot && chance(Math.min(n.loot[1] * 2, n.loot[1] * (1 + Math.max(0, DQ.lvl('thieving') - n.lvl) * .02)))) { DQ.grant(n.loot[0]); DQ.log(`You also lift ${itemName(n.loot[0]).toLowerCase()}.`, 'good'); }
   } else {
@@ -24459,6 +24486,7 @@ DQ.studyBar = (pct, full, tip) => `<i class="study-bar ${full ? 'full' : pct >= 
 /* the verb for "N more": Catch 54 more, Mine 12 more, Cook 30 more (owner, 22 Nov) */
 const RECIPE_VERB = { cooking: 'Cook', smithing: 'Smith', crafting: 'Craft', herbalism: 'Brew', enchanting: 'Enchant', carpentry: 'Build', magic: 'Make', farming: 'Make' };
 DQ.mastVerb = (kind, id) => { if (kind === 'recipe') { const r = D.RECIPES[id]; if (r && /^smelt_/.test(r.id)) return 'Smelt'; return (r && RECIPE_VERB[r.skill]) || 'Make'; }
+  if (kind === 'thieve' && D.THIEF_JOB) { const n = D.NODE['thieve:' + id]; return (D.THIEF_JOB[(n && n.job) || 'pick'] || D.THIEF_JOB.pick).verb; }
   return ({ fish: 'Catch', wood: 'Chop', mine: 'Mine', thieve: 'Pick', crop: 'Harvest', animal: 'Collect', brew: 'Brew', sail: 'Sail', train: 'Set traps', fight: 'Defeat', drill: 'Practise' })[kind] || 'Do'; };
 /* the line under an action button keeps one line (text fit, 29 Nov 2026): the first entry's "Uses shown" is left to the
    tooltip (DQ.mastTip, full) */
@@ -24758,7 +24786,7 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   if (choice.locked && !choice.revealed) choice = Object.assign({}, choice, { name: '???', blackout: true, blocked: true, info: `${choice.info||''}<p class="locked-why">${ico('lock')} ${esc(choice.reason || 'Not unlocked yet')}</p>${choice.discoverItem&&!String(choice.info||'').includes(`data-do="route" data-a="${choice.discoverItem}"`)?`<button class="btn" data-do="route" data-a="${choice.discoverItem}">Find this ingredient</button>`:''}` });
   const running = DQ.act && DQ.act.kind === kind && DQ.act.id === choice.id;
   const art = (c, size=96, view='front') => `<span class="${c.locked && !c.revealed || c.blackout ? 'blackout' : ''}" ${c.locked||c.blackout?'aria-hidden="true"':''}>${c.artKind === 'item' ? (size >= 64 && DQ.pixelArt.hasItemBig && DQ.pixelArt.hasItemBig(c.artId || c.id) ? `<span class="activity-item-art item-big">${DQ.artImage('item', c.artId || c.id, 64, '', c.locked && !c.revealed || c.blackout ? 'Locked' : D.ITEMS[c.artId || c.id].name)}</span>` : `<span class="activity-item-art" style="--art-size:${size}px">${DQ.itemIco(D.ITEMS[c.artId || c.id])}</span>`) : DQ.artImage(c.artKind || (kind==='fight'?'creature':kind),c.artId || c.id,size,c.locked&&['fight','thieve'].includes(kind)?'sil':'',c.locked||c.blackout?'Locked':c.name,view)}</span>`;
-  const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : esc((verb?verb+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&verb?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
+  const action = `<div class="activity-actions">${choice.away?`<button class="btn primary" data-do="taskmap" data-a="${choice.town}">View ${esc(D.TOWN[choice.town].name)}</button>`:''}<button class="btn primary task-primary" data-do="act" data-a="${kind}" data-b="${choice.id}" ${!running && choice.blocked ? 'disabled' : ''}>${running ? kind === 'fight' ? 'Retreat' : 'Stop' : choice.blackout ? 'Locked' : esc(((choice.verb||verb)?(choice.verb||verb)+(choice.name==='???'?'':' '):'')+(choice.name==='???'&&(choice.verb||verb)?'':choice.name.replace(/^(Cook|Bars|Weapons|Armour) · /,'')))}</button>${DQ.planUnlocked && DQ.planUnlocked() ? `<button class="btn" data-do="queueadd" data-a="${kind}" data-b="${choice.id}" ${choice.locked||choice.away ? 'disabled' : ''}>Queue</button>` : ''}</div>`;
   /* the list is about what you can do now (owner, 7 Dec 2026): the next five locked choices show as one-line rows and the
      rest wait behind "+ N more to discover"; the selected one always shows, so a route to a locked card still lands on it */
   const listed = choices.filter(c => c.visible !== false), lockedAll = listed.filter(c => c.locked), openAll = (UI.lockedOpen = UI.lockedOpen || {})[key];
@@ -24811,8 +24839,9 @@ UI.V.gather = sk => {
     return {id:n.id,name:n.name,artKind:kind,yieldId:n.item,town:n.town,away,inspectable:true,
       locked:levelLocked||townLocked,blocked:levelLocked||away,reason:requirements.join(' · '),
       short:[levelLocked?`Lv ${n.lvl}`:'',townLocked?`Reach ${town.name}`:''].filter(Boolean).join(' · '),
-      caption:`Lv ${n.lvl}${regional||!DQ.nodeDiscovered(n)?` · ${esc(town.name)}`:''}${n.item&&UI.effectShort(n.item)?` · ${UI.effectShort(n.item)}`:''}`,
-      info:`${kind==='thieve'&&UI.thiefPerks?UI.thiefPerks():''}<p class="activity-metrics">${(n.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor(kind,n.id)/1000).toFixed(1)}s${kind==='thieve'?' · '+Math.round(DQ.successChance(kind,n)*100)+'% success':''}${UI.floLine?UI.floLine(sk):''}</p><p class="activity-metrics">${n.item?`<b class="mono" data-b="count:${n.item}"></b> held`:`${n.cmin}–${n.cmax} coins · ${n.dmg} damage if caught`}</p>${UI.goalLine?UI.goalLine(sk):''}`};
+      verb:kind==='thieve'&&D.THIEF_JOB?(D.THIEF_JOB[n.job]||D.THIEF_JOB.pick).verb:undefined,
+      caption:`Lv ${n.lvl}${kind==='thieve'&&n.job&&n.job!=='pick'&&D.THIEF_JOB?` · ${D.THIEF_JOB[n.job].label}`:''}${regional||!DQ.nodeDiscovered(n)?` · ${esc(town.name)}`:''}${n.item&&UI.effectShort(n.item)?` · ${UI.effectShort(n.item)}`:''}`,
+      info:`${kind==='thieve'&&UI.thiefJobHtml?UI.thiefJobHtml(n):''}${kind==='thieve'&&UI.thiefPerks?UI.thiefPerks():''}<p class="activity-metrics">${(n.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor(kind,n.id)/1000).toFixed(1)}s${kind==='thieve'?' · '+Math.round(DQ.successChance(kind,n)*100)+'% success':''}${UI.floLine?UI.floLine(sk):''}</p><p class="activity-metrics">${n.item?`<b class="mono" data-b="count:${n.item}"></b> held`:`${n.cmin}–${n.cmax} coins · ${n.dmg} damage if caught`}</p>${UI.goalLine?UI.goalLine(sk):''}`};
   });
   if(!UI.taskChoice[sk]&&!DQ.act)UI.taskChoice[sk]=choices.find(c=>!c.blocked)?.id;
   return UI.taskPanel(sk,D.SK[sk].name,kind,choices,{fish:'Fish',wood:'Chop',mine:'Mine',thieve:'Pickpocket'}[kind])+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero(sk,UI.toolLine(sk))}</section>`;
@@ -31330,7 +31359,6 @@ const creature = m => FAM[m.id] || (m.boss ? 'Legends: bosses' : m.mini ? 'Legen
 const HABITAT = {}; for (const [h, s] of [['Freshwater', 'minnow perch carp pike trout bream salmon catfish char grayling'], ['Coast', 'shrimp sardine herring mackerel flounder lobster'], ['Deep water', 'tuna swordfish monkfish shark anglerfish'], ['Rare & strange', 'bogpuffer bogray cinderfish basaltjaw skyfin stormray voideel ghostfin']]) for (const id of ids(s)) HABITAT[id] = h;
 const ROCK = {}; for (const [h, s] of [['Ores', 'copper tin iron coal silver gold mithril bogiron adamant runite astralite voidstone'], ['Gems', 'quartz amber jet jade bloodstone moonstone'], ['Stone & crystal', 'flint obsidian skyglass nullite']]) for (const id of ids(s)) ROCK[id] = h;
 const CROP = {}; for (const [h, s] of [['Vegetables', 'potato onion cabbage wheat pumpkin'], ['Fruit', 'strawberry moonmelon starfruit'], ['Herbs & flowers', 'goldleaf sunbloom'], ['Hybrids', 'butterspud rosehead honeyberry']]) for (const id of ids(s)) CROP[id] = h;
-const PLACES = new Set(ids('merchant market witch hoard vault'));
 const band = l => l < 30 ? 'Levels 1–29' : l < 60 ? 'Levels 30–59' : 'Levels 60–99', BANDS = ['Levels 1–29', 'Levels 30–59', 'Levels 60–99'];
 const tree = x => x.id === 'flax' ? 'Special timbers' : x.lvl < 30 ? 'Common trees' : x.lvl < 60 ? 'Seasoned trees' : 'Old-growth trees';
 /* recipes by what they are for, the same split as each skill's own page */
@@ -31345,7 +31373,7 @@ const RECIPE = {
 const ORDER = {
   creatures: FAMILIES.map(f => f[0]), fish: ['Freshwater', 'Coast', 'Deep water', 'Rare & strange'],
   wood: ['Common trees', 'Seasoned trees', 'Old-growth trees', 'Special timbers'], mine: ['Ores', 'Gems', 'Stone & crystal'],
-  thieve: ['People', 'Places'], sail: BANDS, train: BANDS, capture: BANDS, crop: ['Vegetables', 'Fruit', 'Herbs & flowers', 'Hybrids'], animal: ['Animals'], brew: ['Potions'],
+  thieve: ['Pickpocketing', 'Burglaries', 'Heists'], sail: BANDS, train: BANDS, capture: BANDS, crop: ['Vegetables', 'Fruit', 'Herbs & flowers', 'Hybrids'], animal: ['Animals'], brew: ['Potions'],
   'recipe:cooking': ['Fish', 'Roasts & game', 'Farmhouse dishes', 'Provisions & feed', 'Hunting lures', 'Bait'],
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
@@ -31358,7 +31386,7 @@ const of = (topic, e) => {
   if (topic === 'fish') return HABITAT[e.key] || 'Rare & strange';
   if (topic === 'wood') return tree({ id: e.key, lvl: e.lvl });
   if (topic === 'mine') return ROCK[e.key] || 'Ores';
-  if (topic === 'thieve') return PLACES.has(e.key) ? 'Places' : 'People';
+  if (topic === 'thieve') { const j = ((D.NODE['thieve:' + e.key] || {}).job) || 'pick'; return j === 'heist' ? 'Heists' : j === 'burgle' ? 'Burglaries' : 'Pickpocketing'; }
   if (topic === 'crop') return CROP[e.key] || 'Vegetables';
   if (topic === 'animal') return 'Animals';
   if (topic === 'brew') return 'Potions';
@@ -34918,6 +34946,16 @@ const MARKS = {
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s.fix(Math.round(16 + Math.cos(a) * 8.4 - .5), Math.round(17 + Math.sin(a) * 8.4 - .5), '#d8dee6'); }
     blob(s, 16, 17, 4, 4, BRASS); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; s.line(16, 17, 16 + Math.cos(a) * 6.5, 17 + Math.sin(a) * 6.5, BRASS); } disc(s, 15.5, 16.5, 1.2, 1.2, rp('#5a4420')); }
 };
+/* the burglaries and heists at 32 x 32: their 64 x 64 drawing (js/pixel_items_big_nodes.js) taken two by two, the
+   edge keeping its darkest pixel so the outline survives, the inside its commonest colour */
+const halfOf = id => s => { const f = A.NODE_BIG && A.NODE_BIG['thieve:' + id]; if (!f) return;
+  const k = A.scaleNow ? A.scaleNow() : 1, big = k !== 1 && A.atScale ? A.atScale(1 / k, f) : f(), px = big.render(), lum = c => { const n = parseInt(String(c).slice(1, 7), 16); return ((n >> 16) & 255) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11; };
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const q = [px[(2 * y) * 64 + 2 * x], px[(2 * y) * 64 + 2 * x + 1], px[(2 * y + 1) * 64 + 2 * x], px[(2 * y + 1) * 64 + 2 * x + 1]], c = q.filter(Boolean);
+    if (c.length < 2) continue; let pick;
+    if (c.length < 4) pick = c.reduce((a, b) => lum(b) < lum(a) ? b : a);
+    else { const n = {}; for (const v of c) n[v] = (n[v] || 0) + 1; pick = c.reduce((a, b) => n[b] > n[a] ? b : a); }
+    s.fix(x, y, pick); } };
+for (const id of ['tollhouse', 'millhouse', 'granary', 'netshack', 'harbourhouse', 'abbot', 'strongbox', 'fairtakings', 'harboursafe', 'assay', 'reliquary', 'countinghouse', 'treasury', 'lastvault']) MARKS[id] = halfOf(id);
 function markSprite(id) { const f = MARKS[id]; if (!f) return null; const s = Spr(32, 32); f(s); return s; }
 
 /* ================= Trees as tall as the woodcutting stage (64 x 100) =================
@@ -48008,7 +48046,17 @@ const CAMEO = {
   fireguard: { bg: '#8a3c1e', metal: 'gold', rim: 'studs', head: 'plume' }, hoard: { bg: '#245a40', metal: 'gold', rim: 'beads', head: 'dragon', gem: '#e03a3a' },
   farmhand: { bg: '#6a7432', metal: 'rose', rim: 'plain', head: 'cap' }, market: { bg: '#8a6226', metal: 'silver', rim: 'leaf', head: 'scarf' },
   monk: { bg: '#6e6052', metal: 'silver', rim: 'beads', head: 'tonsure' }, vault: { bg: '#262a64', metal: 'gold', rim: 'leaf', head: 'crown', gem: '#e8304a' },
+  /* the burglaries' and heists' owners (11 Dec 2026) */
+  tollhouse: { bg: '#4a5a2a', metal: 'old', rim: 'studs', head: 'cap' }, millhouse: { bg: '#5a6a8a', metal: 'silver', rim: 'leaf', head: 'straw' },
+  granary: { bg: '#7a5a2a', metal: 'old', rim: 'rope', head: 'bun' }, netshack: { bg: '#2a3a4a', metal: 'old', rim: 'plain', head: 'beanie' },
+  harbourhouse: { bg: '#2a4a6e', metal: 'gold', rim: 'rope', head: 'tricorn' }, abbot: { bg: '#8a4a2a', metal: 'gold', rim: 'beads', head: 'mitre' },
+  strongbox: { bg: '#6a3a2a', metal: 'silver', rim: 'beads', head: 'straw', gem: '#e0b040' }, fairtakings: { bg: '#3a6a3a', metal: 'rose', rim: 'leaf', head: 'feather' },
+  harboursafe: { bg: '#1e4a3a', metal: 'silver', rim: 'studs', head: 'tricorn', gem: '#3ac8a0' }, assay: { bg: '#3a3a4a', metal: 'gold', rim: 'beads', head: 'miner' },
+  reliquary: { bg: '#3a1e4a', metal: 'old', rim: 'plain', head: 'veil', gem: '#4ad06a' }, countinghouse: { bg: '#5a1e1e', metal: 'gold', rim: 'studs', head: 'bun', gem: '#e8a030' },
+  treasury: { bg: '#2a4a7a', metal: 'gold', rim: 'leaf', head: 'mitre', gem: '#3ac8e8' }, lastvault: { bg: '#2a1e3a', metal: 'old', rim: 'studs', head: 'crown', gem: '#6aff6a' },
+  steward: { bg: '#4a2a4a', metal: 'silver', rim: 'beads', head: 'scarf', gem: '#e8304a' },
 };
+A.CAMEO_BG = Object.fromEntries(Object.entries(CAMEO).map(([k, v]) => [k, v.bg])); /* the small cameo uses the same field (js/depth.js) */
 const CX = 32, CY = 35, FRX = 15.5, FRY = 20.5;
 function cameo(id) {
   const c = CAMEO[id]; if (!c) return null;
@@ -48059,12 +48107,15 @@ function bust(s, head, cream, cream2) {
     cap: () => { s.ell(hx + 1, hy - 4, 7.6, 5, cream2); s.poly([[hx - 7, hy - 4], [hx - 13, hy - 2], [hx - 12, hy - 1], [hx - 5, hy - 1]], cream2); s.line(hx - 9, hy + 5, hx - 16, hy + 7, cream2); },
     scarf: () => { s.ell(hx + 1, hy - 3, 8, 6.4, cream2); s.poly([[hx + 4, hy + 2], [hx + 10, hy + 1], [hx + 12, hy + 9], [hx + 7, hy + 8]], cream2); s.ell(hx + 9, hy + 1, 2, 2, cream2); },
     tonsure: () => { s.poly([[hx - 3, hy - 4], [hx + 6, hy - 6], [hx + 8, hy + 1], [hx + 3, hy - 1]], cream2); s.poly([[hx - 8, hy + 12], [hx + 2, hy + 13], [hx + 12, hy + 11], [hx + 14, hy + 18], [hx - 9, hy + 18]], cream2); },
+    tricorn: () => { s.ell(hx + 1, hy - 5, 7.4, 3.6, cream2); s.poly([[hx - 12, hy - 3], [hx - 5, hy - 11], [hx + 6, hy - 12], [hx + 13, hy - 4], [hx + 6, hy - 6], [hx - 4, hy - 6]], cream2); },
+    mitre: () => { s.poly([[hx - 6, hy - 3], [hx - 5, hy - 13], [hx + 1, hy - 20], [hx + 7, hy - 13], [hx + 8, hy - 3]], cream2); s.line(hx + 1, hy - 18, hx + 1, hy - 4, cream); s.line(hx - 5, hy - 8, hx + 7, hy - 8, cream); },
+    veil: () => { s.poly([[hx - 8, hy - 7], [hx + 2, hy - 11], [hx + 11, hy - 6], [hx + 12, hy + 10], [hx + 6, hy + 16], [hx + 4, hy + 2], [hx - 2, hy - 4]], cream2); s.line(hx - 8, hy - 7, hx + 11, hy - 6, cream); },
     crown: () => { s.poly([[hx - 7, hy - 3], [hx - 7, hy - 11], [hx - 4, hy - 7], [hx - 1, hy - 13], [hx + 2, hy - 7], [hx + 5, hy - 12], [hx + 7, hy - 6], [hx + 9, hy - 3]], cream2); s.ell(hx + 5, hy - 2, 4, 4, cream2); s.poly([[hx - 9, hy + 3], [hx + 1, hy + 2], [hx + 1, hy + 12], [hx - 5, hy + 15], [hx - 9, hy + 10]], cream2); },
   };
   (hat[head] || hat.bun)();
   /* the face drawn last: the eye and brow, the ear, the line of the mouth, cut in shadow */
   for (const [x, y] of [[hx - 4, hy], [hx - 3, hy], [hx - 4, hy - 2], [hx - 5, hy - 2], [hx - 8, hy + 5]]) s.fix(x, y, cream.lo);
-  if (!['hood', 'scarf', 'beanie', 'witch', 'miner'].includes(head)) for (const [x, y] of [[hx + 2, hy + 1], [hx + 2, hy + 2], [hx + 3, hy + 3]]) s.fix(x, y, cream.lo);
+  if (!['hood', 'scarf', 'beanie', 'witch', 'miner', 'veil'].includes(head)) for (const [x, y] of [[hx + 2, hy + 1], [hx + 2, hy + 2], [hx + 3, hy + 3]]) s.fix(x, y, cream.lo);
   if (head === 'beanie') { for (let x = hx - 6; x < hx + 9; x += 2) s.fix(x, hy - 2, cream2.lo); s.fix(hx + 2, hy + 4, '#e8b84a'); }
   if (head === 'tonsure') for (let i = 0; i < 6; i++) s.fix(hx - 6 + i * 2, hy + 15 + (i % 2), cream.lo);
   if (head === 'crown') for (const x of [hx - 7, hx - 1, hx + 5]) s.fix(x, x === hx - 1 ? hy - 13 : hy - 11, '#e8304a');
@@ -48699,23 +48750,6 @@ Object.assign(BIG, {
     s => { const gl = rp('#ffd060', { hi: .5, gl: .95 }); inEll(C, 35, 11, 15, (x, y, nx, ny) => { if (y > 20 && y < 50) s.tone(x, y, gl, A.sphere(nx * .7, ny * .6)); }); },
     s => { for (const x of [23, 31, 33, 41]) s.rect(x, 20, 2, 30, IRON); },
     loose(s => { flame(s, 32.5, 37, 9); for (const [x, y] of [[10, 30], [12, 40], [54, 32], [52, 44], [9, 35], [56, 38]]) s.fix(x, y, '#ffe8a0'); px(s, [[24, 23], [24, 24]], '#fff8e0'); px(s, [[22, 51], [23, 51]], '#a8a8b8'); }), sparks([10, 10, 2])),
-  /* the silver candlestick: a tall stick with a knopped stem and a wide foot, the candle lit, its words on the base */
-  stolen_candlestick: () => layers(s => { ball(s, C, 56, 15, 4, SILVER); s.poly([[C - 9, 54], [C + 9, 54], [C + 4, 48], [C - 4, 48]], SILVER); },
-    s => { s.rect(29, 18, 7, 31, SILVER); ball(s, C, 30, 5.5, 3, SILVER); ball(s, C, 40, 4.5, 2.6, SILVER); ball(s, C, 17, 9, 3, SILVER); },
-    s => { s.rect(29, 4, 7, 12, rp('#f2ecd8')); },
-    loose(s => { flame(s, 32.5, 0 + 3, 7); s.line(32, 3, 32, 5, null, '#3a2a1a'); s.line(30, 18, 30, 47, null, '#ffffff'); for (let x = 25; x <= 40; x += 2) s.fix(x, 56, '#8a8e9a'); px(s, [[30, 5], [30, 6], [30, 7]], '#fffaf0'); px(s, [[35, 12], [35, 13]], '#d8d0b8'); }), sparks([12, 20, 2], [54, 30, 1])),
-  /* the enamel snuffbox: a little blue enamel box banded in gold, the lid open a crack, a painted flower */
-  stolen_snuffbox: () => layers(s => { const e = rp('#4a8ac8', { hi: .4 }); s.poly([[8, 40], [46, 34], [58, 40], [58, 52], [20, 58], [8, 52]], e); },
-    s => { const g = GOLDS; s.poly([[8, 40], [46, 34], [58, 40], [20, 46]], g); },
-    s => { const e = rp('#5a9ad8', { hi: .45 }); s.poly([[9, 38], [44, 26], [57, 30], [22, 43]], e); s.poly([[9, 36], [44, 24], [44, 26], [9, 38]], GOLDS); },
-    loose(s => { const c = [33, 34]; for (const [a, b] of [[0, -2], [2, 0], [0, 2], [-2, 0], [1, -1], [-1, 1], [1, 1], [-1, -1]]) s.fix(c[0] + a * 1.5, c[1] + b * .8, '#ffffff'); s.fix(33, 34, '#ffd84a'); s.line(20, 50, 52, 46, null, '#e8b030'); s.line(20, 51, 52, 47, null, '#9a6a14');
-      for (const [x, y] of [[30, 34], [36, 33]]) s.fix(x, y, '#f0a0c0'); px(s, [[14, 37], [15, 36], [16, 36]], '#fff4c0'); }), sparks([10, 20, 2], [54, 16, 1])),
-  /* the second ledger: a fat red account book, gold bands on the spine, a ribbon marking the page that matters */
-  stolen_ledger: () => layers(s => { const pg = rp('#efe2c0'); s.poly([[18, 12], [50, 10], [52, 54], [20, 56]], pg); for (let y = 14; y < 54; y += 2) paint(s, pg, (x, Y) => Y === y && x > 48, 1); },
-    s => { const c = rp('#8a3a3a'); s.poly([[12, 12], [46, 8], [48, 52], [14, 58]], c); s.poly([[10, 14], [16, 12], [18, 58], [12, 58]], rp('#6a2a2a')); },
-    s => { for (const y of [20, 40]) s.poly([[11, y], [17, y - 1], [17, y + 2], [11, y + 3]], GOLDS); s.rect(24, 22, 16, 10, GOLDS); },
-    s => { tube(s, [[40, 52, 2], [41, 58, 2], [39, 62, 1.6]], rp('#3a6ac8')); },
-    loose(s => { for (let x = 26; x <= 38; x += 2) s.fix(x, 26, '#7a4a10'); s.line(26, 28, 36, 28, null, '#9a6a20'); px(s, [[19, 11], [20, 11], [21, 10]], '#d87a7a'); px(s, [[25, 23], [26, 23]], '#fff4c0'); }), sparks([6, 30, 2], [58, 30, 1])),
 });
 
 /* ================= legends: the named thing, cast in moon-silver with opal fire ================= */
@@ -49203,6 +49237,20 @@ function stallFrame(a, b) { const w = rp('#8a5a32'), wl = rp('#a87a4a'), A1 = rp
     s => { for (let x = 4; x < 60; x++) { const k = Math.floor((x - 4) / 7), r = k % 2 ? A1 : B1, sc = ((x - 4) % 7), drop = sc === 0 || sc === 6 ? 0 : sc === 1 || sc === 5 ? 1 : 2; for (let y = 8; y < 19 + drop; y++) s.tone(x, y, r, y < 10 ? 3 : y > 16 + drop ? 1 : 2); } s.rect(3, 6, 58, 2, rp('#6a4428')); },
     s => { s.rect(5, 38, 54, 4, wl); s.rect(6, 42, 52, 19, w); for (const y of [48, 54]) for (let x = 7; x < 57; x++) s.tone(x, y, w, 1); for (const x of [20, 34, 46]) for (let y = 43; y < 61; y++) if (y % 6) s.tone(x, y, w, 1); for (const [x, y] of [[9, 45], [55, 45], [9, 57], [55, 57]]) s.fix(x, y, '#3a2a1a'); }]; }
 const fishSide = (s, x, y, len, col, belly) => { const b = rp(col), be = rp(belly); s.poly([[x, y], [x - 4, y - 3], [x - 4, y + 3]], b); for (let i = 0; i <= len; i++) { const t = i / len, h = 3.2 * Math.sin(Math.PI * (.15 + .8 * t)); for (let j = Math.round(-h); j <= Math.round(h); j++) s.tone(x + i, y + j, j > 0 ? be : b, sphere((t - .5) * 1.6, j / (h + .01))); } };
+/* ---------- burglaries and heists (owner, 11 Dec 2026): houses, shacks, strongrooms and the things in them ---------- */
+const tex = (s, m, f) => each((x, y) => { const p = s.at(x, y); if (p && p.r === m && !p.fix) { const lv = f(x, y); if (lv != null) s.tone(x, y, m, lv); } });
+const boards = (s, m, step = 4, horiz = false) => tex(s, m, (x, y) => (horiz ? y % step === step - 1 : x % step === 0) ? 1 : (horiz ? y % step === 0 : x % step === 1) ? 3 : null);
+const courses = (s, m, bw = 8, bh = 4, x0 = 0, y0 = 0) => tex(s, m, (x, y) => { const r = Math.floor((y - y0) / bh), off = r % 2 ? bw >> 1 : 0; return (y - y0) % bh === bh - 1 || (x - x0 + off) % bw === bw - 1 ? 1 : (y - y0) % bh === 0 ? 3 : null; });
+const thatch = (s, m, k = 0) => tex(s, m, (x, y) => hh(x, y >> 1, k) < .22 ? 1 : hh(x + 7, y, k) < .12 ? 4 : y % 5 === 0 && hh(x >> 1, y, k + 3) < .5 ? 2 : null);
+const tiles = (s, m) => tex(s, m, (x, y) => y % 4 === 3 ? 1 : (x + (y >> 2) * 3) % 6 === 0 ? 1 : y % 4 === 0 ? 3 : null);
+/* a window: lit (a lamp inside) or dark, a frame and glazing bars */
+const pane = (s, x, y, w, h, lit, frame = '#5a3a22') => { s.rect(x - 1, y - 1, w + 2, h + 2, rp(frame)); s.rect(x, y, w, h, rp(lit ? '#f2c25a' : '#2c3650', { gl: lit ? .9 : .4 }));
+  for (let j = 0; j < h; j++) s.fix(x + (w >> 1), y + j, frame); for (let i = 0; i < w; i++) s.fix(x + i, y + (h >> 1), frame); };
+const glintsAt = (s, pts) => { for (const [x, y] of pts) { s.fix(x, y, '#ffffff'); s.fix(x + 1, y, '#fff2c0'); s.fix(x, y + 1, '#fff2c0'); } };
+const coinPile = (s, cx, cy, rx, ry, g) => { s.ell(cx, cy, rx, ry, g); for (let i = 0; i < Math.round(rx); i++) { const a = i * 2.4, x = Math.round(cx + Math.cos(a) * rx * .6), y = Math.round(cy - 1 + Math.sin(a) * ry * .5); s.fix(x, y, '#fff6c8'); s.fix(x + 1, y, '#c8902a'); } };
+const padlock = (s, cx, cy, m, sh) => { rod(s, cx - 3, cy - 1, cx - 3, cy - 6, 1.6, sh); rod(s, cx + 3, cy - 1, cx + 3, cy - 6, 1.6, sh); rod(s, cx - 3, cy - 6.5, cx + 3, cy - 6.5, 1.6, sh); s.rect(cx - 5, cy - 1, 11, 9, m); };
+const candle = (s, x, y, h, wax = '#efe6cc') => { s.rect(x - 1, y - h, 3, h, rp(wax)); s.rect(x - 2, y, 5, 2, rp('#c8a040')); };
+const flameAt = (s, x, y, hot = '#ffd060', core = '#fff8d0', edge = '#e8702a') => { s.fix(x, y - 3, edge); s.fix(x, y - 2, hot); s.fix(x + 1, y - 2, edge); s.fix(x - 1, y - 1, edge); s.fix(x, y - 1, core); s.fix(x + 1, y - 1, hot); s.fix(x, y, hot); };
 const MARK = {
   villager: () => person({ skin: '#e8b890', cloth: '#7a9a5a', hair: '#6a4a2a',
     body: (s, cl) => { for (const [x, y] of [[29, 33], [30, 34], [34, 34], [35, 33]]) s.tone(x, y, cl, 1); },
@@ -49286,7 +49334,170 @@ const MARK = {
       s => { s.ell(32, 34, 13, 13, rp('#7a828c'), { flat: true }); s.rect(50, 26, 6, 5, rp('#5a5a62')); s.rect(50, 38, 6, 5, rp('#5a5a62')); },
       s => { s.ell(32, 34, 5, 5, BR); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; rod(s, 32, 34, 32 + Math.cos(a) * 11, 34 + Math.sin(a) * 11, 2.4, BR); s.ell(32 + Math.cos(a) * 11, 34 + Math.sin(a) * 11, 2, 2, BR); } },
       flat(s => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s.fix(Math.round(32 + Math.cos(a) * 16.4), Math.round(34 + Math.sin(a) * 16.4), '#e0e6ee'); s.fix(Math.round(32 + Math.cos(a) * 16.4) + 1, Math.round(34 + Math.sin(a) * 16.4) + 1, '#4a4e56'); }
-        dots(s, [[31, 33, '#5a4420'], [32, 33, '#5a4420'], [31, 34, '#3a2a10'], [30, 32, '#fff2b0'], [20, 22, '#e8eef4'], [21, 21, '#e8eef4'], [22, 21, '#ffffff']]); })); }
+        dots(s, [[31, 33, '#5a4420'], [32, 33, '#5a4420'], [31, 34, '#3a2a10'], [30, 32, '#fff2b0'], [20, 22, '#e8eef4'], [21, 21, '#e8eef4'], [22, 21, '#ffffff']]); })); },
+  /* ---- burglaries and heists (owner, 11 Dec 2026): the places themselves, each in its town's materials ---- */
+  /* the tollkeeper's cottage: a thatched cottage, its lamp lit, and the striped toll bar across the lane */
+  tollhouse: () => { const wall = rp('#e8dcc0'), beam = rp('#6a4428'), th = rp('#c8a050'), brick = rp('#a0503a'), red = rp('#c8302e'), white = rp('#f2ecdc'), post = rp('#7a5030'), brass = rp('#d6a032', { gl: .8 });
+    return layers(s => { s.ell(32, 61, 30, 1.6, rp('#6a5a40'), { flat: true }); },
+      s => { s.rect(30, 8, 6, 14, brick); courses(s, brick, 3, 2); },
+      s => { s.rect(5, 34, 38, 27, wall); },
+      flat(s => { for (const x of [5, 24, 42]) for (let y = 34; y < 61; y++) s.fix(x, y, '#5a3a20'); for (let x = 5; x < 43; x++) s.fix(x, 46, '#5a3a20'); for (let i = 0; i < 11; i++) { s.fix(6 + i, 35 + i, '#6a4428'); s.fix(41 - i, 35 + i, '#6a4428'); } }),
+      s => { s.rect(9, 46, 10, 15, beam); boards(s, beam, 3); },
+      s => { pane(s, 29, 49, 8, 7, true); },
+      s => { s.poly([[1, 37], [47, 37], [39, 15], [9, 15]], th); thatch(s, th, 3); },
+      s => { s.rect(50, 34, 4, 27, post); s.rect(48, 30, 8, 5, brass); },
+      s => { s.rect(44, 41, 20, 4, white); tex(s, white, x => (x >> 2) % 2 ? null : 2); for (let x = 44; x < 64; x++) if (!((x >> 2) % 2)) for (let y = 41; y < 45; y++) s.tone(x, y, red, y === 41 ? 3 : 2); },
+      flat(s => { dots(s, [[16, 53, '#e6b84a'], [51, 32, '#3a2a10'], [52, 32, '#3a2a10'], [49, 31, '#fff2b0'], [30, 50, '#fff8d8'], [12, 17, '#e8d080'], [20, 16, '#e8d080'], [33, 9, '#c86a50']]); for (let x = 2; x < 46; x += 3) s.fix(x, 37, '#8a6a2a'); })); },
+  /* the miller's house: whitewash and red tiles, the wheel turning in the race, flour sacks at the door */
+  millhouse: () => { const wash = rp('#ece6d6'), tile = rp('#b8483a'), wood = rp('#7a5030'), water = rp('#3a7ab8', { gl: .7 }), sack = rp('#e8dcc0'), door = rp('#3a6a6a');
+    return layers(s => { s.rect(36, 56, 28, 5, water); },
+      s => { s.rect(3, 30, 37, 31, wash); tex(s, wash, (x, y) => hh(x, y, 5) < .04 ? 2 : null); },
+      s => { s.rect(8, 45, 9, 16, door); boards(s, door, 3); },
+      s => { pane(s, 24, 38, 9, 8, false); },
+      s => { s.poly([[0, 32], [43, 32], [35, 12], [8, 12]], tile); tiles(s, tile); },
+      s => { each((x, y) => { const d = Math.hypot(x + .5 - 50, y + .5 - 43); if (d <= 13 && d >= 10.2) s.tone(x, y, wood, d < 11.3 ? 3 : 2); }); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .2; rod(s, 50, 43, 50 + Math.cos(a) * 10.5, 43 + Math.sin(a) * 10.5, 1.8, wood); } s.ell(50, 43, 2.6, 2.6, rp('#6a6a74')); },
+      s => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + .2, x = 50 + Math.cos(a) * 14, y = 43 + Math.sin(a) * 14; s.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, wood); } },
+      s => { s.ell(21, 57, 4.4, 4.4, sack); s.ell(27, 58, 3.8, 3.4, sack); s.rect(19, 52, 4, 2, sack); },
+      flat(s => { dots(s, [[15, 53, '#e6b84a'], [21, 57, '#a89870'], [22, 58, '#a89870'], [26, 58, '#a89870'], [40, 55, '#e8f4ff'], [44, 57, '#e8f4ff'], [58, 56, '#e8f4ff'], [61, 58, '#ffffff'], [38, 58, '#b8dcf4'], [47, 30, '#b8dcf4'], [55, 31, '#b8dcf4']]); for (let x = 1; x < 43; x += 4) s.fix(x, 32, '#7a2a20'); })); },
+  /* the granary: a timber store up on mushroom stones out of the rats' reach, a sheaf over the door, a ladder up */
+  granary: () => { const tim = rp('#b07a3a'), stone = rp('#9a9488'), th = rp('#d8b060'), door = rp('#7a4e28'), wheat = rp('#e8c050', { gl: .8 });
+    return layers(s => { s.ell(32, 61, 30, 1.4, rp('#6a5a40'), { flat: true }); },
+      s => { for (const x of [13, 32, 51]) { s.rect(x - 2, 52, 5, 9, stone); s.ell(x, 51, 6, 2.4, stone); } },
+      s => { s.rect(5, 26, 54, 24, tim); boards(s, tim, 4, true); },
+      s => { s.rect(26, 31, 12, 19, door); boards(s, door, 3); },
+      s => { s.poly([[1, 28], [63, 28], [54, 8], [10, 8]], th); thatch(s, th, 9); },
+      s => { for (let i = 0; i < 7; i++) rod(s, 29 + i, 34, 31 + i * .3, 42, 1, wheat); s.rect(30, 38, 5, 2, rp('#a05a2a')); },
+      s => { rod(s, 15, 61, 24, 47, 1.6, rp('#8a6038')); rod(s, 22, 61, 31, 48, 1.6, rp('#8a6038')); for (let k = 1; k < 5; k++) rod(s, 15 + k * 2, 61 - k * 3, 22 + k * 2, 61 - k * 3, 1, rp('#8a6038')); },
+      flat(s => { dots(s, [[29, 33, '#fff4b0'], [33, 33, '#fff4b0'], [36, 41, '#3a2a10'], [12, 10, '#f0d080'], [40, 12, '#f0d080'], [52, 20, '#f0d080'], [11, 50, '#c8c4b8'], [30, 50, '#c8c4b8'], [49, 50, '#c8c4b8']]); })); },
+  /* the net shack: tarred planks on stilts over the water, nets hung to dry, a buoy and a crab pot */
+  netshack: () => { const tar = rp('#3e3a38'), roof = rp('#6a6058'), deck = rp('#8a6a44'), stilt = rp('#4a3a2a'), water = rp('#2a6a9a', { gl: .7 }), net = '#cbb890';
+    return layers(s => { s.rect(0, 55, 64, 6, water); },
+      s => { for (const x of [12, 25, 38, 50]) s.rect(x, 46, 3, 15, stilt); },
+      s => { s.rect(6, 46, 52, 3, deck); boards(s, deck, 5); },
+      s => { s.rect(9, 22, 42, 24, tar); boards(s, tar, 5); },
+      s => { s.rect(15, 30, 10, 16, rp('#5a4a3a')); boards(s, rp('#5a4a3a'), 3); },
+      s => { pane(s, 31, 30, 8, 6, true, '#2a2622'); },
+      s => { s.poly([[5, 24], [55, 24], [50, 10], [10, 10]], roof); boards(s, roof, 3, true); },
+      flat(s => { for (let y = 25; y < 45; y += 3) for (let x = 41; x < 51; x++) if ((x + y) % 3 === 0) s.fix(x, y, net); for (let x = 41; x < 51; x += 3) for (let y = 25; y < 45; y++) if ((x + y) % 2) s.fix(x, y, net); for (const [x, y] of [[42, 26], [46, 25], [50, 27]]) { s.fix(x, y, '#e0a040'); s.fix(x + 1, y, '#c88030'); } }),
+      s => { s.ell(56, 37, 3.4, 4.6, rp('#d83a2a')); s.rect(53, 36, 7, 2, rp('#f2ecdc')); },
+      s => { s.rect(53, 39, 9, 7, rp('#8a6038')); },
+      flat(s => { for (let y = 40; y < 46; y += 2) for (let x = 54; x < 61; x++) s.fix(x, y, '#5a3a22'); for (let x = 54; x < 62; x += 2) for (let y = 39; y < 46; y++) s.fix(x, y, '#5a3a22'); dots(s, [[33, 31, '#fff8d8'], [4, 57, '#a8d8f4'], [20, 58, '#a8d8f4'], [33, 57, '#a8d8f4'], [46, 59, '#a8d8f4'], [60, 57, '#ffffff'], [56, 33, '#4a2a2a']]); })); },
+  /* the harbourmaster's house: grey stone and slate, a porthole, a blue door, the anchor board over it and a lamp */
+  harbourhouse: () => { const st = rp('#9a9488'), slate = rp('#4a5a6e'), blue = rp('#2a5a9a'), brass = rp('#d6a032', { gl: .8 }), wood = rp('#7a5030');
+    return layers(s => { s.ell(32, 61, 30, 1.4, rp('#5a5a5a'), { flat: true }); },
+      s => { s.rect(5, 24, 54, 37, st); courses(s, st, 8, 4, 5, 24); },
+      s => { s.rect(25, 43, 12, 18, blue); s.ell(31, 43, 6, 4.4, blue); boards(s, blue, 3); },
+      s => { pane(s, 10, 33, 9, 8, false); },
+      s => { s.ell(47, 39, 5.4, 5.4, brass); s.ell(47, 39, 3.6, 3.6, rp('#f2c25a', { gl: .9 })); },
+      s => { s.poly([[1, 26], [63, 26], [54, 6], [10, 6]], slate); tiles(s, slate); },
+      s => { s.rect(24, 33, 14, 7, wood); },
+      s => { s.rect(41, 47, 4, 6, rp('#3a3a40')); s.rect(42, 48, 2, 4, rp('#ffd060', { gl: .95 })); s.rect(22, 59, 18, 2, st); },
+      flat(s => { const a = '#e8e0c8'; for (let y = 34; y < 39; y++) s.fix(31, y, a); for (let x = 28; x < 35; x++) s.fix(x, 35, a); s.fix(27, 37, a); s.fix(28, 38, a); s.fix(34, 38, a); s.fix(35, 37, a); for (let x = 29; x < 34; x++) s.fix(x, 38, a);
+        dots(s, [[34, 52, '#e6b84a'], [45, 37, '#fff8d8'], [44, 38, '#fff8d8'], [42, 46, '#2a2a30'], [43, 46, '#2a2a30'], [14, 9, '#8aa0b8'], [30, 8, '#8aa0b8'], [48, 12, '#8aa0b8']]); })); },
+  /* the abbot's cell: whitewashed stone above the clouds, a bell under its own little gable, prayer flags */
+  abbot: () => { const st = rp('#e8e2d4'), tile = rp('#c8603a'), door = rp('#6a3a22'), bronze = rp('#c8903a', { gl: .8 }), cloud = rp('#f4f6fa', { gl: .95 });
+    return layers(s => { s.rect(12, 26, 40, 33, st); courses(s, st, 10, 5, 12, 26); },
+      s => { s.rect(27, 41, 10, 18, door); s.ell(32, 41, 5, 4.4, door); boards(s, door, 3); },
+      s => { pane(s, 17, 36, 4, 8, true, '#8a6a4a'); pane(s, 43, 36, 4, 8, true, '#8a6a4a'); },
+      s => { s.rect(27, 3, 10, 12, st); },
+      s => { s.poly([[7, 28], [57, 28], [49, 13], [15, 13]], tile); tiles(s, tile); },
+      s => { s.ell(32, 8, 2.6, 3.4, rp('#3a3440')); },
+      s => { s.ell(32, 9, 2.2, 2.4, bronze); },
+      s => { for (const [x, y, rx, ry] of [[6, 59, 8, 4], [18, 60, 9, 3.4], [32, 59, 10, 3.6], [47, 60, 9, 3.4], [58, 58, 8, 4.4]]) s.ell(x, y, rx, ry, cloud); },
+      flat(s => { const C = ['#d83a3a', '#f0c040', '#3a9a4a', '#3a6ad8', '#f4f0e8']; for (let x = 0; x < 27; x++) { const y = Math.round(20 - x * .5); s.fix(x, y, '#6a5a4a'); if (x % 4 === 1) for (let j = 1; j < 4; j++) { s.fix(x, y + j, C[(x >> 2) % 5]); s.fix(x + 1, y + j, C[(x >> 2) % 5]); } }
+        for (let x = 37; x < 64; x++) { const y = Math.round(7 + (x - 37) * .5); s.fix(x, y, '#6a5a4a'); if (x % 4 === 2) for (let j = 1; j < 4; j++) { s.fix(x, y + j, C[(x >> 2) % 5]); s.fix(x + 1, y + j, C[(x >> 2) % 5]); } }
+        for (let x = 6; x < 58; x += 4) s.fix(x, 28, '#8a3a20'); dots(s, [[31, 8, '#ffe8a0'], [35, 50, '#e6b84a'], [18, 37, '#fff8d8'], [44, 37, '#fff8d8']]); })); },
+  /* the miller's strongbox: oak, iron-banded, a brass padlock as big as a fist, flour on the floorboards */
+  strongbox: () => { const oak = rp('#8a5a32'), lid = rp('#a06a3a'), iron = rp('#6a6a74', { gl: .7 }), brass = rp('#d6a032', { gl: .85 }), floor = rp('#a07848');
+    return layers(s => { s.rect(0, 55, 64, 6, floor); boards(s, floor, 8); },
+      s => { s.rect(9, 30, 46, 26, oak); boards(s, oak, 5, true); },
+      s => { s.poly([[7, 31], [57, 31], [53, 19], [11, 19]], lid); boards(s, lid, 4, true); },
+      s => { for (const x of [13, 47]) { s.rect(x, 19, 4, 37, iron); } s.rect(7, 29, 50, 3, iron); s.rect(9, 52, 46, 3, iron); },
+      s => { padlock(s, 32, 37, brass, iron); },
+      flat(s => { for (const x of [14, 15, 48, 49]) for (const y of [22, 27, 35, 40, 45, 50]) s.fix(x, y, '#c8ccd4'); for (let x = 9; x < 57; x += 4) { s.fix(x, 30, '#c8ccd4'); s.fix(x + 1, 53, '#c8ccd4'); }
+        s.fix(31, 40, '#3a2a10'); s.fix(32, 40, '#3a2a10'); s.fix(32, 41, '#3a2a10'); glintsAt(s, [[28, 37]]);
+        for (let i = 0; i < 26; i++) { const x = Math.floor(hh(i, 3, 11) * 64), y = 56 + Math.floor(hh(i, 5, 11) * 5); s.fix(x, y, i % 3 ? '#f4eee0' : '#e0d6c0'); } for (const [x, y] of [[54, 47], [55, 50], [8, 49]]) s.fix(x, y, '#f4eee0'); })); },
+  /* the harvest-fair takings: the cash tin on a gingham trestle under the bunting, a prize pumpkin beside it */
+  fairtakings: () => { const cloth = rp('#c8483c'), tin = rp('#3a7a5a', { gl: .75 }), wood = rp('#8a6038'), g = rp('#e6b84a', { gl: .85 }), pump = rp('#e07a2a');
+    return layers(s => { for (const [x0, x1] of [[10, 15], [17, 12], [47, 52], [54, 49]]) rod(s, x0, 46, x1, 61, 2.2, wood); },
+      s => { s.rect(5, 40, 54, 9, cloth); tex(s, cloth, (x, y) => ((x >> 2) + (y >> 2)) % 2 ? 4 : null); },
+      s => { s.ell(13, 34, 7, 5.6, pump); tex(s, pump, x => x === 10 || x === 16 ? 2 : null); s.rect(12, 27, 2, 3, rp('#5a7a2a')); },
+      s => { s.rect(23, 29, 20, 11, tin); s.rect(22, 27, 22, 3, tin); },
+      s => { s.ell(49, 38, 7, 2.4, g); s.ell(51, 36, 4, 1.8, g); },
+      flat(s => { const F = ['#d83a3a', '#f0c040', '#3a9a4a', '#3a6ad8']; let k = 0; for (let x = 0; x < 64; x++) { const y = Math.round(6 + 6 * Math.sin(Math.PI * x / 64)); s.fix(x, y, '#5a4a3a'); if (x % 8 === 2) { for (let j = 1; j < 7; j++) for (let i = j >> 1; i < 7 - (j >> 1); i++) s.fix(x + i - 1, y + j, F[k % 4]); k++; } }
+        for (let x = 25; x < 42; x++) s.fix(x, 27, '#8ac8a0'); for (let x = 28; x < 38; x++) s.fix(x, 28, '#1a2a22'); for (let y = 30; y < 34; y++) for (let x = 31; x < 35; x++) s.fix(x, y, y === 30 || x === 31 ? '#f0c860' : '#b8862a'); s.fix(32, 32, '#3a2a10');
+        dots(s, [[46, 37, '#fff6c8'], [50, 35, '#fff6c8'], [53, 38, '#fff6c8'], [44, 39, '#c8902a'], [10, 31, '#f8b070'], [24, 30, '#a8e0c0']]); })); },
+  /* the harbour office safe: green iron with gold lining, a dial and a brass handle, a rolled chart leaning on it */
+  harboursafe: () => { const grn = rp('#2e6a4a', { gl: .7 }), door = rp('#285c40', { gl: .7 }), steel = rp('#a8b0bc', { gl: .8 }), brass = rp('#d6a032', { gl: .85 }), floor = rp('#7a5a3a'), paper = rp('#e8dcb8');
+    return layers(s => { s.rect(0, 58, 64, 3, floor); },
+      s => { s.rect(13, 14, 38, 42, grn); s.rect(15, 55, 5, 3, rp('#3a3a40')); s.rect(44, 55, 5, 3, rp('#3a3a40')); },
+      s => { s.rect(17, 18, 30, 34, door); },
+      s => { s.ell(30, 31, 6.4, 6.4, steel); s.ell(30, 31, 2.4, 2.4, rp('#6a727c')); },
+      s => { rod(s, 37, 42, 43, 42, 1.8, brass); s.ell(44, 42, 2, 2, brass); },
+      s => { rod(s, 56, 58, 60, 28, 3.4, paper); s.rect(55, 40, 5, 2, rp('#c8302e')); },
+      flat(s => { for (let x = 18; x < 46; x++) { s.fix(x, 19, '#d6a032'); s.fix(x, 50, '#d6a032'); } for (let y = 19; y < 51; y++) { s.fix(18, y, '#d6a032'); s.fix(45, y, '#d6a032'); }
+        for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s.fix(Math.round(30 + Math.cos(a) * 5.2 - .5), Math.round(31 + Math.sin(a) * 5.2 - .5), '#2a2a30'); } s.fix(30, 25, '#e8304a');
+        for (const [x, y] of [[23, 46], [24, 45], [25, 46], [26, 45], [27, 46]]) s.fix(x, y, '#e6b84a'); dots(s, [[15, 16, '#7ab89a'], [16, 15, '#7ab89a'], [26, 28, '#ffffff'], [43, 41, '#fff6c8'], [58, 32, '#fff8e8']]); })); },
+  /* the assay vault: an arch cut into the mountain, an iron grate, gold bars stacked behind it, the scales on the keystone */
+  assay: () => { const rock = rp('#5a5660'), st = rp('#8a8478'), dark = rp('#1e1a22'), iron = rp('#4a4c54', { gl: .6 }), g = rp('#e6b84a', { gl: .85 }), key = rp('#b0a898');
+    return layers(s => { s.rect(0, 3, 64, 58, rock); tex(s, rock, (x, y) => hh(x >> 2, y >> 2, 21) < .3 && (x + y) % 4 === 0 ? 1 : hh(x, y, 22) < .05 ? 4 : null); },
+      s => { s.rect(9, 14, 46, 47, st); courses(s, st, 9, 5, 9, 14); },
+      s => { s.rect(17, 30, 30, 31, dark); s.ell(32, 30, 15, 12, dark, { flat: true }); },
+      s => { for (const [x, y] of [[19, 54], [27, 54], [35, 54], [23, 48], [31, 48], [27, 42], [39, 48]]) s.poly([[x, y + 6], [x + 9, y + 6], [x + 8, y], [x + 1, y]], g); },
+      s => { const inside = (x, y) => y >= 30 ? x >= 17 && x < 47 && y < 61 : inE(x, y, 32, 30, 15, 12); each((x, y) => { if (inside(x, y) && (((x - 19) % 6 + 6) % 6 === 0 || y === 33 || y === 46)) s.dot(x, y, iron); }); },
+      s => { s.rect(28, 9, 8, 9, key); },
+      flat(s => { for (let y = 11; y < 16; y++) s.fix(31, y, '#3a3440'); for (let x = 28; x < 35; x++) s.fix(x, 11, '#3a3440'); s.fix(28, 13, '#3a3440'); s.fix(34, 13, '#3a3440'); s.fix(29, 14, '#3a3440'); s.fix(33, 14, '#3a3440');
+        dots(s, [[22, 53, '#fff6c8'], [30, 53, '#fff6c8'], [26, 47, '#fff6c8'], [30, 41, '#fff6c8'], [5, 30, '#ffd060'], [5, 31, '#e8902a'], [58, 30, '#ffd060'], [58, 31, '#e8902a']]); })); },
+  /* the cult's reliquary: a gilt casket shaped like a chapel, violet panels and a green eye, on a draped plinth, candles burning green */
+  reliquary: () => { const g = rp('#d6a032', { gl: .85 }), vio = rp('#4a2a5a'), pan = rp('#6a3a8a'), em = rp('#4ad06a', { gl: .9 });
+    return layers(s => { s.rect(6, 50, 52, 11, vio); tex(s, vio, x => x % 6 === 0 ? 2 : null); },
+      s => { s.rect(16, 34, 32, 16, g); },
+      s => { s.poly([[13, 35], [51, 35], [32, 19]], g); s.rect(30, 11, 4, 9, g); s.rect(27, 13, 10, 3, g); },
+      s => { s.rect(19, 38, 9, 9, pan); s.rect(36, 38, 9, 9, pan); },
+      s => { s.ell(32, 42, 3.4, 2.6, em); },
+      s => { candle(s, 6, 50, 13); candle(s, 58, 50, 10); },
+      flat(s => { for (let x = 6; x < 58; x += 2) s.fix(x, 50, '#e6b84a'); for (let x = 7; x < 58; x += 2) s.fix(x, 51, '#c8902a'); flameAt(s, 6, 36, '#9aff9a', '#e8ffe8', '#3aa84a'); flameAt(s, 58, 39, '#9aff9a', '#e8ffe8', '#3aa84a');
+        dots(s, [[32, 41, '#1a3a1a'], [31, 41, '#e8ffe8'], [17, 35, '#fff6c8'], [22, 28, '#fff6c8'], [31, 12, '#fff6c8'], [23, 40, '#9a6ac8'], [40, 40, '#9a6ac8']]); })); },
+  /* the counting house's coffer: ember-dark cast iron on clawed feet, rivets, a brass lock plate, the ledger open on its lid, coin towers */
+  countinghouse: () => { const iron = rp('#5a3a34', { gl: .6 }), brass = rp('#d6a032', { gl: .85 }), g = rp('#e6b84a', { gl: .85 }), page = rp('#efe2c0'), floor = rp('#3a2e2c');
+    return layers(s => { s.rect(0, 57, 64, 4, floor); courses(s, floor, 10, 4, 0, 57); },
+      s => { for (const x of [15, 49]) s.ell(x, 57, 4, 2.4, iron); },
+      s => { s.rect(12, 30, 40, 26, iron); s.ell(32, 30, 20, 7, iron); },
+      s => { s.rect(28, 37, 8, 11, brass); },
+      s => { s.poly([[17, 25], [31, 21], [33, 21], [47, 25], [46, 28], [32, 25], [18, 28]], page); },
+      s => { for (const [x, y, h] of [[3, 37, 20], [56, 45, 12], [8, 49, 8]]) { s.rect(x, y, 6, h, g); } },
+      flat(s => { for (const y of [33, 52]) for (let x = 14; x < 51; x += 4) s.fix(x, y, '#c8a890'); for (let y = 35; y < 52; y += 4) { s.fix(14, y, '#c8a890'); s.fix(49, y, '#c8a890'); }
+        s.fix(31, 41, '#2a1a10'); s.fix(32, 41, '#2a1a10'); s.fix(31, 42, '#2a1a10'); s.fix(32, 42, '#2a1a10'); s.fix(31, 43, '#2a1a10');
+        for (let x = 20; x < 30; x += 2) { s.fix(x, 24 + (x > 25 ? 0 : 1), '#7a6a50'); s.fix(x + 15, 24 + (x > 25 ? 1 : 0), '#7a6a50'); }
+        for (const [x, y, h] of [[3, 37, 20], [56, 45, 12], [8, 49, 8]]) for (let j = 1; j < h; j += 2) for (let i = 0; i < 6; i++) s.fix(x + i, y + j, i === 0 ? '#fff2b0' : '#b8862a');
+        dots(s, [[29, 38, '#fff6c8'], [26, 31, '#c8786a'], [27, 30, '#c8786a']]); })); },
+  /* the monastery treasury: a painted arch in white stone, a gold chalice on an iron-bound chest, candles either side */
+  treasury: () => { const st = rp('#ece6da'), dark = rp('#2a2a40'), chest = rp('#8a5a32'), iron = rp('#6a6a74'), g = rp('#e6b84a', { gl: .9 });
+    return layers(s => { s.rect(4, 6, 56, 55, st); courses(s, st, 12, 6, 4, 6); },
+      s => { s.rect(14, 24, 36, 37, dark); s.ell(32, 24, 18, 14, dark, { flat: true }); },
+      s => { s.rect(20, 47, 24, 14, chest); boards(s, chest, 4, true); s.rect(23, 47, 3, 14, iron); s.rect(38, 47, 3, 14, iron); },
+      s => { s.ell(32, 36, 5.4, 4, g); s.rect(31, 39, 3, 5, g); s.ell(32, 45.5, 5, 1.6, g); },
+      s => { candle(s, 18, 60, 9); candle(s, 46, 60, 9); },
+      flat(s => { const C = ['#d83a3a', '#3a6ad8', '#f0c040', '#3a9a4a']; for (let i = 0; i <= 20; i++) { const a = Math.PI + i * Math.PI / 20, x = Math.round(32 + Math.cos(a) * 19.5 - .5), y = Math.round(24 + Math.sin(a) * 15.5 - .5); s.fix(x, y, C[i % 4]); s.fix(x, y + 1, C[(i + 2) % 4]); }
+        for (let y = 24; y < 61; y++) { s.fix(13, y, C[(y >> 1) % 4]); s.fix(50, y, C[(y >> 1) % 4]); } flameAt(s, 18, 49); flameAt(s, 46, 49);
+        dots(s, [[29, 34, '#fff6c8'], [30, 34, '#fff6c8'], [33, 36, '#d84a5a'], [31, 37, '#4ac8d8'], [32, 53, '#e6b84a'], [32, 54, '#3a2a10']]); })); },
+  /* the castle's last vault: iron doors in dark stone, chained across and locked, green fire in the braziers, a skull over it all */
+  lastvault: () => { const st = rp('#4a4458'), door = rp('#3a3c48', { gl: .6 }), chain = rp('#9a9aa8', { gl: .8 }), brass = rp('#c8a040', { gl: .8 }), bowl = rp('#5a5a64'), bone = rp('#e8e0c8');
+    return layers(s => { s.rect(0, 2, 64, 59, st); courses(s, st, 10, 5); },
+      s => { s.rect(14, 18, 36, 43, door); s.ell(32, 18, 18, 11, door, { flat: true }); boards(s, door, 6); },
+      s => { for (const [a, b, c, d] of [[15, 22, 49, 58], [49, 22, 15, 58]]) for (let i = 0; i <= 12; i++) { const x = a + (c - a) * i / 12, y = b + (d - b) * i / 12; s.ell(x, y, i % 2 ? 1.6 : 2.2, i % 2 ? 2.2 : 1.6, chain, { flat: true }); } },
+      s => { padlock(s, 32, 40, brass, chain); },
+      s => { for (const x of [6, 58]) { rod(s, x, 61, x, 48, 2, bowl); s.ell(x, 46, 5, 2.6, bowl); } },
+      s => { s.ell(32, 7, 4.4, 4, bone); s.rect(30, 10, 5, 2, bone); },
+      flat(s => { for (let y = 18; y < 61; y++) s.fix(32, y, '#1a1a22'); for (const [x, y] of [[18, 26], [46, 26], [18, 54], [46, 54], [24, 20], [40, 20]]) { s.fix(x, y, '#9a9aa8'); s.fix(x + 1, y + 1, '#2a2a30'); }
+        flameAt(s, 6, 44, '#9aff9a', '#e8ffe8', '#3aa84a'); flameAt(s, 58, 44, '#9aff9a', '#e8ffe8', '#3aa84a'); s.fix(5, 40, '#9aff9a'); s.fix(59, 39, '#9aff9a');
+        dots(s, [[30, 7, '#1a1418'], [31, 7, '#1a1418'], [33, 7, '#1a1418'], [34, 7, '#1a1418'], [32, 9, '#1a1418'], [31, 11, '#a89a80'], [33, 11, '#a89a80'], [31, 43, '#2a1a10'], [32, 43, '#2a1a10']]); })); },
+  /* the castle steward: grey at the temples, a plum doublet, the chain of office and every key in the castle on his belt */
+  steward: () => person({ skin: '#e0b8a0', cloth: '#5a2a4a', pants: '#2e2a34', boots: '#1e1a20', hair: '#b8b8c4', belt: '#3a2a20',
+    body: (s, cl) => { for (const y of [35, 39, 43]) { s.tone(31, y, cl, 4); s.tone(32, y, cl, 4); } },
+    over: s => { const g = rp('#e6b84a', { gl: .85 }); for (let i = 0; i <= 10; i++) { const a = Math.PI * i / 10; s.ell(32 - Math.cos(a) * 10, 32 + Math.sin(a) * 6, 1.4, 1.4, g, { flat: true }); } s.ell(32, 39, 2.6, 2.6, g); },
+    front: s => { const ir = rp('#9aa3ad', { gl: .8 }); s.ell(41, 50, 3, 3, ir, { flat: true }); for (const [x, y] of [[39, 54], [41, 55], [43, 54]]) s.rect(x, y, 1, 4, ir); s.rect(12, 40, 7, 9, rp('#6a3a22')); },
+    detail: s => dots(s, [[41, 47, '#3a3a40'], [13, 41, '#e8dcb8'], [13, 42, '#e8dcb8'], [31, 38, '#fff6c8']]) }),
 };
 for (const [id, f] of Object.entries(MARK)) A.NODE_BIG['thieve:' + id] = f;
 /* ================= Athleticism: the gauntlet's stations ================= */
@@ -59692,9 +59903,9 @@ window.DQ.data.SAILING_LADDER = [
       [50,'Work the seam unattended','While away you can keep shoring without triggering a collapse.'],
       [50,'Switch back to safe swings','Change method when clearing rubble would cost more time than you want to risk.'],70,99],
     thieving: [
-      [10,'Read a wary mark','Move to another mark while suspicion cools.'],20,30,
-      [50,'Take stolen goods to a fence','Find a fence who will buy what a regular shop refuses.'],
-      [70,'Case a heist','Choose a town, case the job and assemble its kit.'],80,90,99],
+      [10,'Read a wary mark','Move to another mark while suspicion cools.'],20,
+      [30,'Wear soft gloves','Slower lifts for a better chance of the coins twice.'],40,60,
+      [80,'Wear a disguise','Slower lifts for more XP and rarer finds.'],90,99],
     farming: [
       [10,'Feed a tired plot','Choose when to compost with bones or burnt food.'],20,30,40,
       [50,'Pair neighbouring crops','Plant different crops side by side for a chance at hybrid seed.'],
@@ -59986,9 +60197,9 @@ D.DEPTH = {
     st(20, 'Night shift and patrols', 'cond', 'Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3.'),
     st(30, 'Tool choice', 'method', 'Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3.', 'gloves'),
     st(40, 'Busy markets', 'event', 'A crowd gathers: double coins for a few lifts and a small gift. Each town remembers you: getting caught there makes you wanted, which makes lifts there harder until it cools off.', null, SYS('notoriety', 'towns remember when you are caught')),
-    st(50, 'Clean lifts', 'quality', 'A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark. Now and then a lift turns up stolen goods, which only a fence you know will buy.', null, SYS('fence', 'stolen goods for a fence')),
+    st(50, 'Clean lifts', 'quality', 'A lift comes clean (8%, the coins again) or perfect (1.5%, twice again and some XP); your best are kept per mark.'),
     st(60, 'Distractions', 'method', 'Distraction: +15% speed, −15% XP, rare finds ×0.7.', 'distraction'),
-    st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP. Heists: plan a job on a town, case it with lifts there, gather the kit, then run it on one roll you can see; a big haul if it works, a wanted poster if not.', null, SYS('heist', 'plan and run a heist')),
+    st(70, 'Guild jobs', 'commission', 'A job from someone you know: a number of clean lifts, paid in coins and XP.'),
     st(80, 'Disguises', 'method', 'Disguises: −15% speed, +20% XP, rare finds ×1.8.', 'disguise'),
     st(90, 'Grand heist', 'legend', 'In disguise, at a mark’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your hideout', 'own', 'Make one mark yours: rare finds ×2 and +10% chance of the coins twice there.')],
@@ -60869,7 +61080,7 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
       for (let y = 9; y < 16; y++) { const half = y < 13 ? 5 : 5 - (y - 12); for (let x = 8 - half; x < 8 + half; x++) out[idx(x, y)] = x === 8 - half || x === 7 + half || y === 15 ? R.plaque.out : y === 9 ? R.plaque.hi : (x + y) % 4 === 0 ? R.plaque.lo : R.plaque.base; }
       if (head) { const g = new Array(W * W).fill(null); for (let y = 0; y < 11; y++) for (let x = 0; x < 12; x++) g[idx(x + 2, y)] = head[y * 12 + x]; const gold = recast(g, R.gold); gold.forEach((v, i) => { if (v) out[i] = v; }); }
       return glints(out, sd, R.gold.gl, 2); },
-    thieve: (s, sd) => { const out = new Array(W * W).fill(null), bg = ramp(CAMEO_BG[sd % CAMEO_BG.length]);
+    thieve: (s, sd) => { const out = new Array(W * W).fill(null), bg = ramp((A.CAMEO_BG && A.CAMEO_BG[s.id]) || CAMEO_BG[sd % CAMEO_BG.length]); /* the 64 x 64 cameo's own field (js/pixel_items_big_curios.js) */
       for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x - 7.5) / 7.2, dy = (y - 7.5) / 7.6, d = dx * dx + dy * dy; if (d > 1) continue; out[idx(x, y)] = d > .66 ? (d > .84 ? R.frame.out : (x * 3 + y) % 7 === 0 ? R.frame.gl : y < 8 ? R.frame.hi : R.frame.base) : y < 6 ? bg.hi : bg.base; }
       /* the sitter in cream relief, shaded from the drawing, cut off at the shoulders by the frame */
       const head = headOf(s.id, 9, 9); if (head) { const g = new Array(W * W).fill(null); for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) if (head[y * 9 + x]) g[idx(x + 4, y + 4)] = head[y * 9 + x]; const c = recast(g, R.cameo); c.forEach((v, i) => { if (v && (out[i] === bg.base || out[i] === bg.hi)) out[i] = v === R.cameo.out ? bg.lo : v; }); }
@@ -60921,8 +61132,7 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
      poles      Woodcutting 30: coppicing also cuts coppice poles (half the swings), for pots and traps
      long goals Woodcutting 80 and Mining 80: an ancient tree and a deep shaft at your best spot, worked a swing at a time
                 over about three hours (S.depth.long), then a big haul, an heirloom the first time, and a bigger one
-     thieving   40 notoriety per town (cools off, away too), 50 stolen goods for a fence you have met (atomic sale),
-                70 heists: case the town, gather the kit, one roll at the odds shown; big haul or a wanted poster
+     thieving   40 notoriety per town (cools off, away too); burglaries and heists are ordinary targets (js/thieving_jobs.js)
      farming    50 cross-breeding: two different crops side by side can give a hybrid seed (three real crops with art);
                 60 livestock lines: animals raise young that carry a trait down the generations
    Rules: effects only through the depth wrappers; nothing in a forecast (DQ.forecasting); time away rolls like play
@@ -60952,7 +61162,7 @@ DQ.depthGather = Z;
   z.pots = Array.isArray(z.pots) ? z.pots.filter(p => p && typeof p === 'object' && D.NODE && D.NODE['fish:' + p.spot] && Number.isFinite(p.at)).slice(0, 3) : [];
   for (const [id, g] of Object.entries(z.grade)) if (!D.ITEMS[id] || !g || typeof g !== 'object') delete z.grade[id]; else { g.fine = Math.max(0, Math.floor(+g.fine || 0)); g.prize = Math.max(0, Math.floor(+g.prize || 0)); }
   if (z.bait != null && !D.ITEMS[z.bait]) z.bait = null;
-  if (z.heist && (typeof z.heist !== 'object' || !HEIST_OF[z.heist.id])) z.heist = null; });
+  delete z.heist; delete z.heistAt; delete z.heists; });
 /* one atomic step: change, save, or put everything back */
 const atomic = (fn, fail) => { if (DQ.forecasting || !S()) return false; const before = JSON.parse(JSON.stringify(S())); let r;
   try { r = fn(); } catch (e) { r = false; }
@@ -60963,7 +61173,7 @@ const restore = before => { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); D
 const addItem = (id, o) => { if (!D.ITEMS[id]) D.ITEMS[id] = Object.assign({ id, buy: 0 }, o); return D.ITEMS[id]; };
 const addRecipe = r => DQ.depthAddRecipe && DQ.depthAddRecipe(r);
 /* the uses the every-item-has-a-use rule counts (tests/item-uses.cjs reads D.DEPTH_USES) */
-const USES = D.DEPTH_USES = { bait: {}, pots: {}, fence: {}, heist: {} };
+const USES = D.DEPTH_USES = { bait: {}, pots: {} };
 
 /* ================= grades carry into making ================= */
 D.DEPTH_GRADE_PTS = { fine: 3, prize: 8, cap: 20 };
@@ -61067,63 +61277,15 @@ const longTick = (sk, key, made) => { if (!made || !longOn(sk)) return; const L 
   const what = L.what(top); say(`${sk === 'mining' ? 'You break through the' : 'You fell the'} ${lc(what)}: ${fmt(haul)} ${lc(nm(top.item))}${first ? ` and ${lc(nm(L.heir))}` : ''}!`, 'quest');
   note({ key: 'dplong:' + sk, kind: 'unlock', icon: sk === 'mining' ? 'mining' : 'woodcutting', col: '#f3d58a', title: sk === 'mining' ? 'Broke through!' : 'Timber!', text: `${what}: ${fmt(haul)} ${lc(nm(top.item))}${first ? `, and ${nm(L.heir)} for the museum` : ''}. A bigger one waits.`, ttl: 12000, burst: true }); };
 
-/* ================= Thieving: notoriety, the fence, heists ================= */
+/* ================= Thieving: notoriety ================= */
 D.NOTO = { max: 10, cool: 4 * MIN, per: .015 };
 const markTown = id => ((D.NODE && D.NODE['thieve:' + id]) || {}).town || null;
 DQ.notoOf = town => { const o = (Z().noto || {})[town]; return o ? Math.max(0, o.v - (GT() - o.t) / D.NOTO.cool) : 0; };
 const notoAdd = (town, k) => { if (!town) return; const z = Z(); z.noto[town] = { v: Math.min(D.NOTO.max, DQ.notoOf(town) + k), t: GT() }; };
 if (DQ.successChance) { const sc0 = DQ.successChance; DQ.successChance = (kind, n) => { const p = sc0(kind, n); return kind === 'thieve' && n && sys('thieving', 'notoriety') ? Math.max(.2, p - D.NOTO.per * DQ.notoOf(n.town)) : p; }; }
-/* stolen goods: only a fence buys them */
-D.STOLEN = [{ id: 'stolen_candlestick', name: 'Silver candlestick', price: 70, col: '#c8ccd4', desc: 'Engraved “To Mother, from all of us”. Best not to read that twice.' },
-  { id: 'stolen_snuffbox', name: 'Enamel snuffbox', price: 190, col: '#4a8ac8', desc: 'Still smells faintly of snuff and smugness.' },
-  { id: 'stolen_ledger', name: 'Second ledger', price: 420, col: '#8a3a3a', desc: 'The books a merchant keeps for himself. Somebody will pay to have it, and somebody else to lose it.' }];
-for (const g of D.STOLEN) { addItem(g.id, { name: g.name, type: 'curio', ic: 'bag', col: g.col, val: 0, stolen: true, desc: g.desc }); USES.fence[g.id] = g.price; }
-D.STOLEN_CHANCE = .04;
-const stolenFor = n => D.STOLEN[n.lvl >= 76 ? 2 : n.lvl >= 40 ? 1 : 0].id;
-/* the fence: a townsperson you have met who buys quietly (never an unmet one) */
-D.FENCE_FOLK = ['whisper', 'silt'];
-DQ.depthFence = () => { const met = DQ.folkMet ? DQ.folkMet() : []; for (const id of D.FENCE_FOLK) { const f = met.find(x => x.id === id); if (f) return f; } return null; };
-DQ.depthStolenHeld = () => D.STOLEN.filter(g => DQ.have(g.id) > 0).map(g => ({ id: g.id, n: DQ.have(g.id), price: g.price }));
-DQ.depthFenceValue = () => DQ.depthStolenHeld().reduce((t, g) => t + g.n * g.price, 0);
-DQ.depthFenceSell = () => { const f = DQ.depthFence(), goods = DQ.depthStolenHeld(); if (!f || !goods.length || !sys('thieving', 'fence')) return false;
-  const coins = atomic(() => { let c = 0; for (const g of goods) { if (!DQ.take(g.id, g.n)) return false; c += g.n * g.price; } DQ.addCoins(c); return c; }, 'Could not save. The goods stay with you; please try again.');
-  if (coins) { say(`${f.n} takes the goods, no questions asked: ${fmt(coins)} coins.`, 'quest'); DQ.sfx && DQ.sfx('coin'); } return coins; };
-if (DQ.sellable) { const s0 = DQ.sellable; DQ.sellable = id => !(D.ITEMS[id] && D.ITEMS[id].stolen) && s0(id); }
-if (DQ.sell) { const s0 = DQ.sell; DQ.sell = (id, ...a) => { if (D.ITEMS[id] && D.ITEMS[id].stolen) { DQ.toast && DQ.toast('No shop will touch stolen goods. A fence will.', true); return; } return s0(id, ...a); }; }
-/* heists: one job per town, from Thieving 70 */
-const H = (town, name, l, kit) => ({ id: town, town, name, lvl: l, kit, case: 30 });
-D.HEISTS = [H('willowbrook', 'The miller’s strongbox', 70, { string: 6, bar_iron: 3, bread: 4 }), H('mossbarrow', 'The harvest-fair takings', 72, { string: 8, bar_iron: 4, bread: 6 }),
-  H('saltmere', 'The harbour office safe', 75, { string: 10, bar_steel: 3, bread: 6 }), H('ironpeak', 'The assay vault', 79, { string: 12, bar_steel: 5, bread: 8 }),
-  H('gloomfen', 'The cult’s reliquary', 83, { string: 12, bar_mithril: 3, rune: 20 }), H('emberfall', 'The counting house', 87, { string: 14, bar_mithril: 5, rune: 30 }),
-  H('skyreach', 'The monastery treasury', 91, { string: 16, bar_adamant: 3, rune: 40 }), H('hollow', 'The castle’s last vault', 95, { string: 18, bar_adamant: 5, rune: 50 })].filter(h => D.TOWN && D.TOWN[h.town]);
-const HEIST_OF = Object.fromEntries(D.HEISTS.map(h => [h.id, h]));
-for (const h of D.HEISTS) for (const [id, n] of Object.entries(h.kit)) USES.heist[id] = Math.max(USES.heist[id] || 0, n);
-D.HEIST_COOL = 2 * HOUR;
-const heistOn = () => sys('thieving', 'heist');
-DQ.depthHeist = () => Z().heist || null;
-DQ.depthHeistWait = () => Math.max(0, (Z().heistAt || -1e15) + D.HEIST_COOL - GT());
-DQ.depthHeistFor = town => HEIST_OF[town] || null;
-DQ.depthHeistOpen = h => !!h && heistOn() && lvl('thieving') >= h.lvl && (!DQ.townUnlocked || DQ.townUnlocked(h.town));
-/* the odds shown on the button are the odds used */
-DQ.depthHeistOdds = (h = DQ.depthHeist() && HEIST_OF[DQ.depthHeist().id]) => !h ? 0 : Math.max(.25, Math.min(.9, .45 + .015 * (lvl('thieving') - h.lvl) - .03 * DQ.notoOf(h.town)));
-DQ.depthHeistStage = () => { const p = DQ.depthHeist(), h = p && HEIST_OF[p.id]; if (!h) return null; const cased = Math.min(h.case, p.cased || 0), kit = Object.entries(h.kit).every(([id, n]) => DQ.have(id) >= n);
-  return { h, cased, kit, stage: cased < h.case ? 'case' : !kit ? 'kit' : 'run' }; };
-DQ.depthHeistPlan = town => { const h = HEIST_OF[town]; if (!DQ.depthHeistOpen(h) || DQ.depthHeist() || DQ.depthHeistWait() > 0 || DQ.forecasting) return false; Z().heist = { id: h.id, cased: 0, at: GT() }; say(`You start planning ${lc(h.name)}.`, ''); DQ.save && DQ.save(); return true; };
-DQ.depthHeistDrop = () => { if (!DQ.depthHeist() || DQ.forecasting) return false; Z().heist = null; DQ.save && DQ.save(); return true; };
-DQ.depthHeistRun = () => { const st = DQ.depthHeistStage(); if (!st || st.stage !== 'run' || !heistOn()) return false; const h = st.h, p = DQ.depthHeistOdds(h);
-  let won = null; const r = atomic(() => { for (const [id, n] of Object.entries(h.kit)) if (!DQ.take(id, n)) return false;
-    won = chance(p); const z = Z(); z.heist = null; z.heistAt = GT(); z.heists = z.heists || { won: 0, lost: 0 };
-    if (won) { const c = Math.round(h.lvl * 60 * (DQ.rnd ? DQ.rnd(85, 115) : 100) / 100); DQ.addCoins(c); DQ.grant(D.STOLEN[2].id, 2); DQ.addXp('thieving', h.lvl * 40); z.heists.won++; return { c }; }
-    notoAdd(h.town, 6); z.heists.lost++; return { c: 0 }; }, 'Could not save. The job is off for now; nothing was spent.');
-  if (!r) return false;
-  if (won) { say(`${h.name}: the job goes like clockwork. ${fmt(r.c)} coins and two ledgers.`, 'quest'); DQ.sfx && DQ.sfx('coin'); }
-  else { say(`${h.name}: a dog barks, a lamp goes on, and you run. Wanted in ${D.TOWN[h.town].name}.`, 'bad'); DQ.sfx && DQ.sfx('hurt'); }
-  return { won, coins: r.c }; };
-/* a successful lift: stolen goods now and then, and casing a planned job; a caught one: notoriety */
+/* a caught lift: notoriety */
 const thieveAfter = (key, made) => { const id = key.slice(7), n = D.NODE['thieve:' + id]; if (!n) return;
-  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; }
-  if (sys('thieving', 'fence') && chance(D.STOLEN_CHANCE)) { const g = stolenFor(n); DQ.grant(g, 1); say(`You also lift ${lc(nm(g))}. Only a fence will want it.`); }
-  const hp = Z().heist; if (hp && HEIST_OF[hp.id] && HEIST_OF[hp.id].town === n.town && (hp.cased || 0) < HEIST_OF[hp.id].case) hp.cased = (hp.cased || 0) + 1; };
+  if (!made) { if (sys('thieving', 'notoriety') && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) { const was = DQ.notoOf(n.town); notoAdd(n.town, 1); if (was < 6 && DQ.notoOf(n.town) >= 6) say(`They are putting up posters of you in ${D.TOWN[n.town].name}.`, 'bad'); } return; } };
 
 /* ================= Farming: cross-breeding and livestock lines ================= */
 const HYB = [
@@ -61230,29 +61392,10 @@ const longHtml = (sk, key) => { const L = LONG[sk]; if (!L) return ''; const ste
   const tip = `${what}${g.size > 1 ? ` (size ${g.size})` : ''}: ${fmt(g.prog)} of ${fmt(g.need)} swings. Every swing at ${top.name} counts, away too. ${sk === 'mining' ? 'Breaking through' : 'Felling it'} gives about ${fmt(Math.round(g.need * .06))} ${lc(nm(top.item))}${g.n ? '' : ` and ${nm(L.heir)}`}, then a bigger one${sk === 'mining' ? ' opens' : ' grows back'}.${g.n ? ` Done ${g.n} time${g.n > 1 ? 's' : ''}; biggest size ${g.best}.` : ''}`;
   return `<span class="dp-chip dp-long ${here ? 'on' : ''}" data-dpk="long" data-tip="text:${esc(tip)}">${pic(sk === 'mining' ? 'shaft' : 'ancient')}<span class="dp-lt"><b>${esc(what)}</b><span class="bar dp-lbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(what)}"><i style="width:${pct}%"></i></span></span><span class="mono" data-b="depthlong:${sk}">${fmt(g.prog)}/${fmt(g.need)}</span></span>`; };
 UI.B.depthlong = (el, sk) => { const g = Z().long[sk]; if (!g) return; const t = `${fmt(g.prog)}/${fmt(g.need)}`; if (el.textContent !== t) { el.textContent = t; const bar = el.parentElement && el.parentElement.querySelector('.dp-lbar i'); if (bar) bar.style.width = Math.min(100, Math.round(g.prog / g.need * 100)) + '%'; } };
-/* Thieving: the wanted poster, the fence and the heist */
+/* Thieving: the wanted poster */
 const notoHtml = key => { if (!sys('thieving', 'notoriety') || !key || !key.startsWith('thieve:')) return ''; const town = markTown(key.slice(7)); if (!town) return ''; const v = DQ.notoOf(town), tn = (D.TOWN[town] || {}).name || town;
   const tip = v < .5 ? `Nobody in ${tn} is looking for you.` : `Wanted in ${tn}: lifts there succeed ${Math.round(D.NOTO.per * v * 100)}% less often. It cools off over time; marks in other towns don’t know your face.`;
   return `<span class="dp-chip dp-noto ${v >= 6 ? 'hot' : v >= .5 ? 'on' : ''}" data-dpk="noto" data-tip="text:${esc(tip)}">${pic('wanted')}${pips(Math.ceil(v / 2))}</span>`; };
-const fenceHtml = () => { if (!sys('thieving', 'fence')) return ''; const f = DQ.depthFence(), goods = DQ.depthStolenHeld(), val = DQ.depthFenceValue();
-  if (!f) return goods.length ? `<span class="dp-chip dp-fence idle" data-dpk="fence" data-tip="text:${esc('Only a fence buys stolen goods. Somebody in town buys quietly; you have not met them yet.')}">${goods.map(g => itemPic(g.id)).join('')}</span>` : '';
-  if (!goods.length) return `<span class="dp-chip dp-fence idle" data-dpk="fence" data-tip="text:${esc(`${f.n} buys stolen goods, no questions asked. Lifts turn some up now and then.`)}">${DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : ''}</span>`;
-  return `<div class="dp-order dp-fence" data-dpk="fence" data-tip="text:${esc(`${f.n} buys them all: ${goods.map(g => `${g.n} ${lc(nm(g.id))} at ${fmt(g.price)}`).join(', ')}.`)}">${DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : ''}${goods.map(g => `${itemPic(g.id)}<span class="mono">${fmt(g.n)}</span>`).join('')}<button class="btn sm primary" data-do="depthfence" aria-label="Sell the stolen goods to ${esc(f.n)} for ${fmt(val)} coins">Sell ${UI.money ? UI.money(val) : fmt(val)}</button></div>`; };
-UI.DO.depthfence = () => { if (DQ.depthFenceSell()) UI.render && UI.render(false); };
-const heistHtml = key => { if (!heistOn()) return ''; const st = DQ.depthHeistStage(), wait = DQ.depthHeistWait();
-  if (st) { const h = st.h, odds = Math.round(DQ.depthHeistOdds(h) * 100), tn = D.TOWN[h.town].name;
-    const s1 = `<span class="dp-hs ${st.cased >= h.case ? 'done' : 'now'}" data-tip="text:${esc(`Case the place: ${h.case} lifts at marks in ${tn}.`)}">${pic('case')}<span class="mono">${fmt(st.cased)}/${h.case}</span></span>`;
-    const s2 = `<span class="dp-hs ${st.kit ? 'done' : st.stage === 'kit' ? 'now' : ''}">${UI.needTiles ? UI.needTiles(h.kit, { compact: true, noRoute: true }) : ''}</span>`;
-    const s3 = `<button class="btn sm ${st.stage === 'run' ? 'primary' : ''}" data-do="depthheist" ${st.stage === 'run' ? '' : 'disabled'} data-tip="text:${esc(`One roll at ${odds}%. Success: about ${fmt(h.lvl * 60)} coins and two ledgers. Failure: the kit is lost and ${tn} puts up posters.`)}">Run the job · ${odds}%</button>`;
-    return `<div class="dp-heist" data-dpk="heist" aria-label="${esc(h.name)}"><span class="dp-hp" data-tip="text:${esc(`${h.name}, ${tn}`)}">${pic('heist')}</span><b class="dp-hn">${esc(h.name)}</b>${s1}<span class="dp-arr" aria-hidden="true">›</span>${s2}<span class="dp-arr" aria-hidden="true">›</span>${s3}<button class="btn sm dp-new" data-do="depthheistdrop" aria-label="Call off the job" data-tip="text:Call off the job">✕</button></div>`; }
-  if (wait > 0) return `<span class="dp-chip dp-heist idle" data-dpk="heist" data-tip="text:${esc('Lying low after the last job.')}">${pic('heist')}<b>Lying low · ${dur(wait)}</b></span>`;
-  const town = key && key.startsWith('thieve:') ? markTown(key.slice(7)) : null, h = town && HEIST_OF[town];
-  if (!h) return '';
-  if (!DQ.depthHeistOpen(h)) return `<span class="dp-chip dp-heist dp-soon" data-dpk="heist" data-tip="text:${esc(`${h.name} (${D.TOWN[h.town].name}) needs Thieving ${h.lvl}.`)}">${pic('heist')}${ico('lock', 'dp-lk')}<b>Lv ${h.lvl}</b></span>`;
-  return `<button class="btn sm dp-own dp-heistplan" data-dpk="heist" data-do="depthheistplan" data-a="${h.town}" data-tip="text:${esc(`Plan ${lc(h.name)}: case it with ${h.case} lifts in ${D.TOWN[h.town].name}, gather the kit, then run it.`)}">${pic('heist', 16)}Plan: ${esc(h.name)}</button>`; };
-UI.DO.depthheistplan = town => { if (DQ.depthHeistPlan(town)) { DQ.sfx && DQ.sfx('tab'); UI.render && UI.render(false); } };
-UI.DO.depthheistdrop = () => { if (DQ.depthHeistDrop()) UI.render && UI.render(false); };
-UI.DO.depthheist = () => { const r = DQ.depthHeistRun(); if (r) { DQ.toast && DQ.toast(r.won ? `The job pays ${fmt(r.coins)} coins.` : 'The job goes wrong. You get away, just.', !r.won); UI.render && UI.render(false); } };
 /* Farming: what can cross, as one quiet chip */
 const crossHtml = () => { if (!sys('farming', 'cross')) return ''; const known = HYB.filter(h => DQ.itemDiscovered ? DQ.itemDiscovered('seed_' + h.id) : DQ.have('seed_' + h.id));
   const tip = `Two different crops in neighbouring plots can cross: harvest one when the other is at least half grown. ${known.length ? `Found: ${known.map(h => `${h.name} (${D.CROP[h.a].name} × ${D.CROP[h.b].name})`).join(', ')}. ` : ''}${HYB.length - known.length ? `${HYB.length - known.length} still to find.` : 'You have found them all.'}`;
@@ -61263,7 +61406,7 @@ if (UI.depthBlock) { const b0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {})
   try {
     if (sk === 'fishing') { top = baitHtml(key); row = potsHtml(key); }
     else if (sk === 'woodcutting' || sk === 'mining') row = longHtml(sk, key);
-    else if (sk === 'thieving') { row = notoHtml(key) + fenceHtml(); const hh = heistHtml(key); if (hh) row += hh; }
+    else if (sk === 'thieving') { row = notoHtml(key); }
     else if (sk === 'farming') row = crossHtml();
   } catch (e) { if (window.console) console.warn('depth stage 2 page', e); }
   if (o.part === 'choices') return h + top;
@@ -61294,9 +61437,6 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
     feather_fly: s => { const h = ramp('#a8b0bc'), f = ramp('#c87a4a'), g = ramp('#e8c040'); s.line(4, 3, 4, 11, h); s.line(4, 11, 6, 13, h); s.line(6, 13, 8, 12, h); s.ell(9, 6, 3.5, 2.2, f); s.line(7, 4, 13, 2, f); s.line(7, 7, 14, 9, g); s.ell(6, 6, 1.4, 1.4, g); },
     fish_pot: s => { const w = ramp('#b8904a'), d = ramp('#7a5a2a'); s.ell(8, 9, 6.5, 5, w); for (const x of [4, 7, 10, 13]) s.line(x, 5, x, 13, null, d.base); for (const y of [7, 10, 12]) s.line(2, y, 14, y, null, w.hi); s.ell(3, 9, 1.6, 2.6, d); s.fix(3, 9, '#2a1c10'); s.line(6, 3, 10, 3, d); },
     coppice_pole: s => { const p = ramp('#a88a5a'), b = ramp('#6a8a3a'); for (const [x0, y0, x1, y1] of [[2, 14, 13, 1], [4, 15, 15, 3], [1, 11, 10, 1]]) s.line(x0, y0, x1, y1, p); s.dot(13, 1, b); s.dot(15, 3, b); s.dot(10, 1, b); s.fix(3, 13, '#e8d0a0'); s.fix(5, 14, '#e8d0a0'); },
-    stolen_candlestick: s => { const sv = ramp('#c8ccd4', { gl: .85 }); s.rect(7, 4, 2, 9, sv); s.ell(8, 13.5, 4.5, 1.6, sv); s.ell(8, 4, 3, 1.2, sv); s.rect(7, 1, 2, 3, ramp('#f2ecd8')); s.fix(8, 0, '#ffb040'); s.fix(6, 8, '#ffffff'); },
-    stolen_snuffbox: s => { const e = ramp('#4a8ac8'), g = ramp('#e0b040'); s.rect(2, 6, 12, 7, e); s.rect(2, 5, 12, 2, g); s.ell(8, 9.5, 2.4, 2, g); s.fix(8, 9, '#fff4c0'); s.fix(3, 5, '#fff4c0'); },
-    stolen_ledger: s => { const c = ramp('#8a3a3a'), pg = ramp('#efe2c0'); s.rect(3, 2, 10, 12, c); s.rect(12, 3, 2, 10, pg); s.rect(5, 5, 6, 1, ramp('#e0b040')); s.rect(5, 8, 6, 1, ramp('#e0b040')); s.fix(4, 3, '#c86a6a'); },
     heir_ring_slab: s => { const w = ramp('#c8945a'), r = ramp('#7a4a2a'); s.ell(8, 8, 7, 6.5, w); for (const k of [5, 3.4, 1.8]) for (let a = 0; a < 24; a++) { const x = Math.round(8 + Math.cos(a / 24 * 6.283) * k), y = Math.round(8 + Math.sin(a / 24 * 6.283) * k * .93); s.fix(x, y, r.base); } s.fix(8, 8, '#4a2a14'); s.fix(4, 4, '#f0c890'); },
     heir_deep_lamp: s => { const ir = ramp('#6a6a74'), gl = ramp('#ffd060', { gl: .9 }); s.rect(5, 4, 6, 9, ir); s.rect(6, 6, 4, 5, gl); s.fix(8, 7, '#fff8d0'); s.rect(4, 13, 8, 2, ir); s.line(6, 4, 8, 1, ir); s.line(10, 4, 8, 1, ir); s.fix(2, 8, '#ffe8a0'); s.fix(13, 6, '#ffe8a0'); },
     crop_butterspud: s => { const p = ramp('#e0a83a'); s.ell(8, 9.5, 6, 4.6, p); s.ell(5, 8, 2, 1.6, ramp('#f0c860')); for (const [x, y] of [[10, 8], [7, 11], [12, 11]]) s.fix(x, y, '#9a6a20'); s.line(8, 5, 8, 3, ramp('#6a8a3a')); s.fix(9, 2, '#8ab04a'); },
@@ -61324,11 +61464,72 @@ if (A && A.itemSprite && A.Spr && A.ramp) {
     ancient: P(s => { const t = ramp('#7a5a3a'), l = ramp('#3a7a3a'); s.ell(8, 5, 7, 4.6, l); s.ell(4, 7, 3, 2.4, l); s.ell(12, 7, 3, 2.4, l); s.rect(6, 8, 4, 7, t); s.line(4, 15, 12, 15, t); s.fix(7, 10, '#4a2e18'); s.fix(9, 12, '#4a2e18'); s.fix(5, 3, '#8ac86a'); }),
     shaft: P(s => { const w = ramp('#8a6a3a'), dk = ramp('#3a3440'), st = ramp('#8c8478'); s.ell(8, 12, 7, 3, st); s.ell(8, 12, 4.4, 1.8, dk); s.rect(3, 2, 2, 10, w); s.rect(11, 2, 2, 10, w); s.rect(2, 2, 12, 2, w); s.line(8, 4, 8, 11, null, '#c8b890'); s.fix(8, 11, '#ffd060'); }),
     wanted: P(s => { const pp = ramp('#e8d8b0'), ink = '#4a3020'; s.rect(3, 1, 10, 14, pp); s.ell(8, 7, 2.6, 2.8, ramp('#b88a6a')); s.rect(5, 10, 6, 2, ramp('#6a5a4a')); for (const x of [5, 6, 7, 9, 10, 11]) s.fix(x, 3, ink); s.fix(7, 7, ink); s.fix(9, 7, ink); s.rect(5, 13, 6, 1, ramp('#a83a2a')); }),
-    case: P(s => { s.ell(8, 8, 6.5, 4, ramp('#f0ece0'), { flat: true }); s.ell(8, 8, 2.6, 2.6, ramp('#5a8ac8')); s.dot(8, 8, ramp('#1a1a28')); s.fix(7, 7, '#ffffff'); s.line(2, 3, 5, 5, ramp('#6a5a4a')); s.line(14, 3, 11, 5, ramp('#6a5a4a')); }),
-    heist: P(s => { const bag = ramp('#8a6a4a'); s.ell(8, 10, 5.5, 5, bag); s.rect(6, 3, 4, 3, bag); s.line(5, 5, 11, 5, ramp('#4a3020')); s.fix(7, 10, '#f0d070'); s.fix(8, 9, '#f0d070'); s.fix(9, 10, '#f0d070'); s.fix(8, 11, '#f0d070'); }),
     cross: P(s => { const a = ramp('#c9a46a'), b = ramp('#ef8a3a'), l = ramp('#5a9a3a'); s.line(8, 14, 8, 8, l); s.ell(5, 5, 3, 2.6, a); s.ell(11, 5, 3, 2.6, b); s.line(5, 7, 8, 9, l); s.line(11, 7, 8, 9, l); s.ell(8, 12, 1.8, 1.4, ramp('#e0a83a')); }),
   });
 }
+})();
+
+</script>
+<script>
+/* Thieving's three kinds of job (owner, 11 Dec 2026: "build as listed"; heists with "no cooldown, kit per go";
+   stolen goods and the fence removed).
+   - Every target in data.js THIEF has a job: pick (pickpocket, 2.4 s), burgle (burglary, 7 s) or heist (40 s).
+   - A heist needs its kit, spent only when the job works; a failed one costs nothing but health. With a hired crew
+     the hero pays coins instead of the kit. Out of kit (or coins), the work stops and says why, away too.
+   - A heist that works also brings back the town's own material (D.QUEST_TOWN_MAT) and now and then a gem.
+   - Each kind of job has two or three approaches, one standing choice per kind (S.thiefWay), used away as well.
+     They trade speed against success; none is strictly better.
+   Effects go only through DQ.durFor and DQ.successChance for kind 'thieve'. Nothing here runs in a forecast that
+   could change the save (kits and coins are spent by the engine's own thieveDone). */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nm = id => (D.ITEMS[id] || {}).name || id;
+
+D.THIEF_JOB = { pick: { name: 'Pickpocket', verb: 'Pickpocket', label: 'Pickpocket' }, burgle: { name: 'Burglary', verb: 'Burgle', label: 'Burglary' }, heist: { name: 'Heist', verb: 'Rob', label: 'Heist' } };
+D.THIEF_WAYS = {
+  pick: [{ id: 'lane', name: 'Quiet lane', line: 'Steady and careful', speed: 0, odds: 0 },
+    { id: 'square', name: 'Crowded square', line: 'Speed +20% · success −8%', speed: .2, odds: -.08 }],
+  burgle: [{ id: 'door', name: 'Front door', line: 'Pick the lock', speed: 0, odds: 0 },
+    { id: 'window', name: 'Window', line: 'Speed +15% · success −6%', speed: .15, odds: -.06 },
+    { id: 'roof', name: 'Roof', line: 'Speed −15% · success +8%', speed: -.15, odds: .08 }],
+  heist: [{ id: 'kit', name: 'Your kit', line: 'Uses the kit when it works', speed: 0, odds: 0 },
+    { id: 'crew', name: 'Hired crew', line: 'Coins instead of the kit · success +5%', speed: 0, odds: .05, crew: true }],
+};
+D.HEIST_HAUL = 3; D.HEIST_GEM = .15; D.CREW_RATE = 3;
+
+const jobOf = n => (n && D.THIEF_JOB[n.job]) ? n.job : 'pick';
+Q.thiefJob = jobOf;
+/* the standing approach for a kind of job (unknown ids fall back to the first, quietly) */
+Q.thiefWay = job => { const L = D.THIEF_WAYS[job] || D.THIEF_WAYS.pick, w = (S() && S().thiefWay) || {}; return L.find(x => x.id === w[job]) || L[0]; };
+Q.setThiefWay = (job, id) => { const L = D.THIEF_WAYS[job]; if (!L || !L.some(x => x.id === id) || Q.forecasting) return false; const s = S(); s.thiefWay = Object.assign({}, s.thiefWay || {}, { [job]: id }); Q.save && Q.save(); return true; };
+
+/* a hired crew's fee: what the kit is worth, times three, never under 25 coins */
+Q.crewCost = n => !n || !n.kit ? 0 : Math.max(25, Math.round(Object.entries(n.kit).reduce((t, [id, k]) => t + ((D.ITEMS[id] || {}).val || 1) * k, 0) * D.CREW_RATE));
+/* what a heist still needs before it can run, as one plain sentence; null when it can */
+Q.heistNeed = n => { if (!n || n.job !== 'heist' || !n.kit) return null;
+  if (Q.thiefWay('heist').crew) { const c = Q.crewCost(n); return (S().coins || 0) >= c ? null : `The crew wants ${c.toLocaleString()} coins.`; }
+  const miss = Object.entries(n.kit).find(([id, k]) => Q.have(id) < k); return miss ? `Out of kit: ${n.name} needs ${miss[1]} ${nm(miss[0]).toLowerCase()}.` : null; };
+/* a heist that worked: pay for it, then the haul */
+Q.heistPay = n => { if (!n || n.job !== 'heist') return;
+  if (Q.thiefWay('heist').crew) Q.addCoins(-Q.crewCost(n)); else for (const [id, k] of Object.entries(n.kit || {})) Q.take(id, k);
+  const mat = D.QUEST_TOWN_MAT && D.QUEST_TOWN_MAT[n.town]; if (mat && D.ITEMS[mat[0]]) Q.grant(mat[0], D.HEIST_HAUL);
+  if (D.GEM_WEIGHTS && Q.chance(D.HEIST_GEM)) Q.grant(Q.weighted(D.GEM_WEIGHTS)); };
+
+/* the approach's speed and success */
+const dur0 = Q.durFor; Q.durFor = (kind, id) => { const d = dur0(kind, id); if (kind !== 'thieve') return d; const n = D.NODE['thieve:' + id], w = Q.thiefWay(jobOf(n)); return Math.round(d / (1 + (w.speed || 0))); };
+const sc0 = Q.successChance; Q.successChance = (kind, n) => { const p = sc0(kind, n); if (kind !== 'thieve' || !n) return p; const w = Q.thiefWay(jobOf(n)); return Math.max(.05, Math.min(.97, p + (w.odds || 0))); };
+
+/* a heist will not start without its kit (or the crew's fee) */
+const start0 = Q.startAct; Q.startAct = (kind, id, o = {}) => { if (kind === 'thieve' && !(Q.act && Q.act.kind === kind && Q.act.id === id)) { const need = Q.heistNeed(D.NODE['thieve:' + id]); if (need) { if (!o.quiet) Q.toast && Q.toast(need, true); o.onBlocked && o.onBlocked(need); return false; } } return start0(kind, id, o); };
+
+/* the selected target's job, approach buttons and (heists) the kit */
+UI.thiefJobHtml = n => { if (!n) return ''; const job = jobOf(n), J = D.THIEF_JOB[job], ways = D.THIEF_WAYS[job], on = Q.thiefWay(job);
+  const btns = ways.map(w => `<button type="button" class="btn sm ${w.id === on.id ? 'on' : ''}" data-do="thiefway" data-a="${job}" data-b="${w.id}" aria-pressed="${w.id === on.id}" data-tip="text:${esc(w.line)}">${esc(w.name)}</button>`).join('');
+  let kit = '';
+  if (job === 'heist' && n.kit) kit = on.crew ? `<p class="thief-kit">${UI.needTiles ? UI.needTiles({ coins: Q.crewCost(n) }) : ''}</p>` : `<p class="thief-kit">${UI.needTiles ? UI.needTiles(n.kit) : ''}</p>`;
+  return `<div class="thief-job" data-job="${job}"><span class="thief-job-name">${esc(J.label)}</span><span class="btnrow thief-ways" role="group" aria-label="${esc(J.label)} approach">${btns}</span></div>${kit}`; };
+UI.DO.thiefway = (job, id) => { if (Q.setThiefWay(job, id)) { Q.sfx && Q.sfx('tab'); UI.render && UI.render(false); } };
 })();
 
 </script>
