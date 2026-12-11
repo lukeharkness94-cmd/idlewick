@@ -570,6 +570,9 @@
 }
 /* a locked row's requirement wraps rather than being cut off in the narrower left-to-right lists (owner, 11 Dec 2026) */
 @layer journal{@media (min-width:861px){:root:root:root #view .lr-flow .illustrated-card.locked>small,:root:root:root #view .lr-flow .illustrated-card.locked>small>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}:root:root:root #view .lr-flow .illustrated-card.locked{height:auto!important;min-height:40px!important;max-height:none!important}}}
+/* a long recipe name ("Iron throwing knives") wraps to two lines: the card grows to hold it rather than clipping it
+   (11 Dec 2026) */
+@layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:80px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -22812,7 +22815,10 @@ function combatRound() {
     if (first) { const fl = () => { const foe = document.getElementById('av-foe'); if (!(DQ.flowXp && DQ.flowXp(first[0], first[1], foe))) DQ.floatAt(foe, `${ico(first[0])}+${fmt(first[1])} XP`, D.SK[first[0]].col); }; if (DQ.ui && DQ.ui.afterImpact && !DQ.sim.on && !DQ.forecasting) DQ.ui.afterImpact(fl, DQ.battleTiming?.impact || 390); else fl(); }
   }
   /* the equipped spell casts on its own timer, whatever the weapon */
-  if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); if (!DQ.sim.on && !DQ.forecasting) { const now = Date.now(), gain = DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000; f.stRate = f.stAt && now > f.stAt ? gain / (now - f.stAt) : 0; f.stGain = gain; f.stAt = now; } const sp = DQ.castSpell();
+  /* the spell's timer runs on every blow, a killing one included (owner, 11 Dec 2026); it casts only at a standing creature */
+  f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000);
+  if (!DQ.sim.on && !DQ.forecasting) { const now = Date.now(), gain = DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000; f.stRate = f.stAt && now > f.stAt ? gain / (now - f.stAt) : 0; f.stGain = gain; f.stAt = now; }
+  if (f.hp > 0) { const sp = DQ.castSpell();
     if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); DQ.emit('spelldry', { name: DQ.spellKnown().name }); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
     else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
       if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
@@ -43638,14 +43644,19 @@ A.heroSideFineUrl = (o, m = 1) => (FINE ? drawM('heroside', 'heroside72:' + JSON
 (() => {
 const Q = window.DQ, D = Q.data, A = Q.pixelArt; if (!A || !A.url) return;
 A.ITEM_BIG = A.ITEM_BIG || {};
-A.hasItemBig = id => !!A.ITEM_BIG[id];
-A.itemBigUrl = id => { const f = A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
+/* the comparison switch (owner, 11 Dec 2026: "show me what everything would look like at 32x32 again ... Don't do a full
+   conversion until I pick"): Settings, Art showcase, Picture detail. With 32 x 32 chosen, no 64 x 64 drawing is handed
+   out, so every picture falls back to its small sprite drawn at the detail of its display size, the look before the
+   64 x 64 redraw. Saved in the browser only; nothing in the game depends on it. */
+A.art32 = () => { try { return localStorage.getItem('idlewick.artDetail') === '32'; } catch (e) { return false; } };
+A.hasItemBig = id => !A.art32() && !!A.ITEM_BIG[id];
+A.itemBigUrl = id => { const f = !A.art32() && A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, f) : null; };
 /* gathering subjects on the same grid (owner, 5 Dec 2026: "Do a redraw so EVERYTHING is 64x64"): trees, ore rocks, thieving
    marks and Athleticism's stations, keyed 'wood:oak', 'mine:copper', 'thieve:farmer', 'course:<id>' -> () => a 64 x 64
    sprite. A card shows every picture at exactly 64 px (1x), so every card has one pixel size; a subject's real size is
    drawn inside its canvas (a minnow small, an oak filling it), never by enlarging the picture. */
 A.NODE_BIG = A.NODE_BIG || {};
-A.nodeBigUrl = (kind, id) => { const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = A.NODE_BIG[k]; return f ? A.url('nodebig:' + k, f) : null; };
+A.nodeBigUrl = (kind, id) => { const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = !A.art32() && A.NODE_BIG[k]; return f ? A.url('nodebig:' + k, f) : null; };
 /* raw fish share their fishing spot's 64 x 64 drawing (the same subject in the same view; AGENTS.md: reuse the same
    subject art wherever the view is the same) */
 for (const n of (D.NODES && D.NODES.fish) || []) if (n.item && D.ITEMS[n.item] && !A.ITEM_BIG[n.item]) A.ITEM_BIG[n.item] = () => A.fishPortrait ? A.fishPortrait(n.id) : null;
@@ -49544,7 +49555,10 @@ UI.V.showcase = () => {
 /* a link from Settings */
 const settings0 = UI.V.settings;
 /* its own category in the Settings picker */
-if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div class="phead"><h2>Art showcase</h2></div><p class="dim">The pixel-art style guide in action: the hero, creatures, bosses and items at their real sizes.</p><button class="btn" data-do="go" data-a="showcase">Open the art showcase</button></section>`;
+if (settings0) UI.V.settings = () => settings0() + `<section class="panel"><div class="phead"><h2>Art showcase</h2></div><p class="dim">The pixel-art style guide in action: the hero, creatures, bosses and items at their real sizes.</p><button class="btn" data-do="go" data-a="showcase">Open the art showcase</button>${detail()}</section>`;
+/* Picture detail (owner, 11 Dec 2026: compare 64 x 64 with 32 x 32 before choosing): a trial switch, kept in this browser only */
+function detail() { const on32 = A.art32 && A.art32(); return `<div class="pxs-detail" style="margin-top:12px"><p class="dim">Picture detail (trial): ${on32 ? 'the small drawings' : 'the 64 × 64 drawings'}.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn${on32 ? '' : ' on'}" data-artdetail="64" aria-pressed="${!on32}">64 × 64</button><button class="btn${on32 ? ' on' : ''}" data-artdetail="32" aria-pressed="${!!on32}">Small (32 × 32 look)</button></div></div>`; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-artdetail]'); if (!b) return; try { localStorage.setItem('idlewick.artDetail', b.dataset.artdetail); } catch (err) {} try { DQ.save && DQ.save(); } catch (err) {} location.reload(); });
 })();
 
 </script>
