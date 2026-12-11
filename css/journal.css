@@ -651,8 +651,8 @@
 /* the Your fighter drawer's head sits on the light panel: dark ink for its heading and tabs, and room between them */
 @layer journal{
 :root:root:root #view .combat-targets .cwj-head{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ctl-gap)!important;padding:var(--ctl-gap)!important}
-:root:root:root #view .combat-targets .cwj-head .step-h{color:var(--ink)!important;--ink:#23272c}
-:root:root:root #view .combat-targets .cwj-head .btn:not(.on){color:#23272c!important;--ink:#23272c!important;--ctl-ink:#23272c!important}
+:root:root:root #view .cwj-slide .combat-targets .cwj-head .step-h{color:var(--ink)!important;--ink:#23272c}
+:root:root:root #view .cwj-slide .combat-targets .cwj-head .btn:not(.on){color:#23272c!important;--ink:#23272c!important;--ctl-ink:#23272c!important}
 :root:root:root #view .cwj-slide .cwj-tabs .btn:not(.on){color:#23272c!important;--ink:#23272c!important;--ctl-ink:#23272c!important;background:var(--act-fill)!important;box-shadow:inset 0 0 0 1.5px var(--line2)!important}
 :root:root:root #view .cwj-slide .cwj-tabs{gap:var(--ctl-gap)!important;padding-inline:var(--ctl-gap)}
 }
