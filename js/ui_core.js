@@ -199,6 +199,8 @@ UI.LOCKED_SHOWN = 5;
 UI.toGo = (label, sk, have) => { const m = /^Lv (\d+)$/.exec(String(label || '').trim()); if (!m) return label;
   const now = have != null ? have : sk ? (sk === 'combat' ? DQ.combatLvl() : DQ.lvl(sk)) : null; const gap = now == null ? 0 : +m[1] - now;
   return gap > 0 ? `Lv ${m[1]} · ${gap} to go` : label; };
+/* pages that read list → picked thing (left to right); keyed page/kind so one page's other lists keep their own layout */
+UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train']);
 UI.taskPanel = (key, title, kind, choices, verb) => {
   /* open choices first, then locked ones, keeping each group's own order (owner, 26 Nov 2026: nothing locked above
      something you can use, on any activity page); Array.prototype.sort is stable */
@@ -234,6 +236,15 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   /* a choice that comes before the list (Smithing's Smelting, Bronze, Iron...) runs along the top of the page, above
      the list and the scene (owner, 7 Dec 2026: "should be either along the top or in an additional left-hand field") */
   const toolbar = kind === 'recipe' && UI.taskToolbar[key] ? `<section class="panel activity-toolbar">${UI.taskToolbar[key]}</section>` : '';
+  /* left to right (owner, 11 Dec 2026: "Apply the UI changes already implemented for Hunting across every skill ...
+     selecting something on the left opens its detail/actions to the right"): the list, then the picked thing as a large
+     picture with its detail and actions, and the work scene beside it only while it runs (css/journal.css .lr-list) */
+  if (UI.LR_LIST.has(key + '/' + kind)) {
+    const shut = choice.locked && !choice.revealed || choice.blackout, pid = choice.artId || choice.id;
+    const pic = choice.artKind === 'item' ? (D.ITEMS[pid] ? DQ.artImage('item', pid, 128, '', '') : '') : DQ.artImage(choice.artKind || kind, pid, 128, shut && ['thieve', 'fight'].includes(kind) ? 'sil' : '', '');
+    const portrait = pic ? `<div class="lr-portrait big ${shut ? 'blackout' : ''}" aria-hidden="true">${pic}</div>` : '';
+    return `<div class="activity-workspace task-panel lr-flow lr-list">${toolbar}${stage.replace('<div class="activity-caption">', `<div class="activity-caption">${portrait}`)}${cards}</div>`;
+  }
   return `<div class="activity-workspace task-panel">${toolbar}${stage}${cards}</div>`;
 };
 

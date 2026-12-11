@@ -30,6 +30,8 @@
 :root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked *{color:#5d636a!important}
 :root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked :is(img,canvas,.ic){filter:brightness(0) opacity(.3)!important}
 :root .illustrated-card.selected,:root .qrow.selected,:root .spell.selected,:root .mu-t.selected,:root .cw-creature-choice.selected,:root .cw-area-choice.selected,:root .food-tile.selected,:root .ab-tile.selected,:root .ss-weapon.selected,:root .ss-cl.selected,:root .cw-mon-art.selected,:root .illustrated-card.on,:root .qrow.on,:root .spell.on,:root .mu-t.on,:root .cw-creature-choice.on,:root .cw-area-choice.on,:root .food-tile.on,:root .ab-tile.on,:root .ss-weapon.on,:root .ss-cl.on,:root .cw-mon-art.on,:root .illustrated-card.active,:root .qrow.active,:root .spell.active,:root .mu-t.active,:root .cw-creature-choice.active,:root .cw-area-choice.active,:root .food-tile.active,:root .ab-tile.active,:root .ss-weapon.active,:root .ss-cl.active,:root .cw-mon-art.active{background:#fbfbf9!important;box-shadow:0 0 0 2px #22262b,0 0 0 5px #a9c8e2,0 0 0 7px #22262b,0 3px 0 7px #22262b!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;--mute:#4b5157!important;--ctl-mute:#4b5157!important}
+/* one ring at a time (owner, 11 Dec 2026: "the old thing is still selected and so it also causes overlap"): the card being worked keeps a plain lift with a green inner edge; only the picked card wears the ring */
+:root .illustrated-card.active:not(.selected){box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,inset 0 0 0 2px #3f7d3a!important}
 :root .btn,:root .linkish,:root .chip,:root .pinbtn,:root .tog,:root .filter-toggle,:root .route-chip,:root .rl-i,:root .choice-button{background:rgba(34,38,43,.05)!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;--mute:#22262b!important;box-shadow:inset 0 0 0 1.5px rgba(34,38,43,.5)!important;border-radius:8px!important;}
 :root span.rl-i{box-shadow:none!important;background:var(--info-fill)!important}
 :root .btn:hover,:root .linkish:hover,:root .chip:hover{background:rgba(34,38,43,.11)!important}
@@ -548,3 +550,14 @@
    spilling out under the card (found by the shadow sweep, 11 Dec 2026) */
 :root #view .cw-areas{grid-auto-rows:max-content!important;grid-template-rows:none!important}
 :root #view .cw-areas>.cw-area{min-height:max-content!important}
+/* list → picked thing (owner, 11 Dec 2026, every skill read left to right like Hunting; UI.LR_LIST in js/ui_core.js):
+   the list in the first column, the picked thing to its right as a large picture with its detail and actions, the
+   work scene beside that only while it runs */
+@layer journal{
+@media (min-width:861px){
+:root:root:root #view>.activity-workspace.lr-flow.lr-list{grid-template-columns:340px minmax(0,1fr)!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-flow.lr-list{grid-template-columns:320px minmax(0,1fr)!important}
+:root:root:root #view .lr-flow.lr-list>.workspace-options{grid-column:1!important}
+:root:root:root #view .lr-flow.lr-list>.workspace-focus{grid-column:2!important}
+}
+}
