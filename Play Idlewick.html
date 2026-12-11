@@ -468,7 +468,7 @@
 @layer journal{
 @media (min-width:861px){
 :root:root:root #view>.activity-workspace.lr-flow{grid-template-columns:220px 320px minmax(0,1fr)!important;align-items:stretch!important}
-:root:root.lw-1600 #view>.activity-workspace.lr-flow{grid-template-columns:180px 300px minmax(0,1fr)!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-flow{grid-template-columns:204px 276px minmax(0,1fr)!important}
 :root:root:root #view .lr-flow>.lr-cats{grid-column:1!important;grid-row:1!important;width:auto!important;justify-self:stretch!important;max-width:none!important;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-3) var(--sp-4);margin:0;min-height:0;overflow-y:auto;align-self:start}
 :root:root:root #view .lr-flow>.workspace-options{grid-column:2!important;grid-row:1!important;min-width:0}
 :root:root:root #view .lr-flow>.workspace-focus{grid-column:3!important;grid-row:1!important;min-width:0}
@@ -513,7 +513,7 @@
 :root:root:root #view .lr-recipes .lr-cats{gap:6px;padding-top:var(--sp-2)}
 :root:root:root #view .lr-recipes .lr-cats .lr-label{margin-top:4px}
 :root:root:root #view .lr-recipes .lr-cat .lr-c-count{padding-left:26px;display:flex;align-items:center;gap:6px}
-:root:root.lw-1600 #view>.activity-workspace.lr-recipes{grid-template-columns:200px 320px minmax(0,1fr)!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-recipes{grid-template-columns:224px 320px minmax(0,1fr)!important}
 :root:root:root #view .lr-cats .filter-toggle>b{display:none}
 :root:root:root #view .lr-recipes .lr-cat .lr-c-name{min-width:0;gap:8px}
 :root:root:root #view .lr-recipes .lr-cat .lr-c-name>span:not(.rc-art){overflow:hidden;text-overflow:ellipsis}
@@ -568,6 +568,8 @@
 :root:root:root #view .lr-flow.lr-list>.workspace-focus{grid-column:2!important}
 }
 }
+/* a locked row's requirement wraps rather than being cut off in the narrower left-to-right lists (owner, 11 Dec 2026) */
+@layer journal{@media (min-width:861px){:root:root:root #view .lr-flow .illustrated-card.locked>small,:root:root:root #view .lr-flow .illustrated-card.locked>small>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}:root:root:root #view .lr-flow .illustrated-card.locked{height:auto!important;min-height:40px!important;max-height:none!important}}}
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -6043,7 +6045,8 @@ html.rail-tight #combatnav .cg-tile .bar{width:80%}
 /* Athleticism (js/athletics.js): the three stats the gauntlet builds, one row above the workbench */
 #view .ath-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; padding-block: 10px; }
 #view .ath-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 10px; min-width: 0; }
-#view .ath-stat .ath-k { font-family: var(--f-display); font-size: var(--fs-read); white-space: nowrap; }
+#view .ath-stat .ath-k { font-family: var(--f-body); font-size: var(--fs-meta); white-space: nowrap; }
+#view .lr-cat .ath-stat { width: 100%; text-align: left; }
 #view .ath-stat .ath-k b { font-weight: 400; }
 #view .ath-stat.on .ath-k { color: var(--brass); }
 #view .ath-stat .bar { min-width: 0; }
@@ -24612,7 +24615,7 @@ UI.toGo = (label, sk, have) => { const m = /^Lv (\d+)$/.exec(String(label || '')
   const now = have != null ? have : sk ? (sk === 'combat' ? DQ.combatLvl() : DQ.lvl(sk)) : null; const gap = now == null ? 0 : +m[1] - now;
   return gap > 0 ? `Lv ${m[1]} · ${gap} to go` : label; };
 /* pages that read list → picked thing (left to right); keyed page/kind so one page's other lists keep their own layout */
-UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train', 'beastmastery/capture']);
+UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train', 'beastmastery/capture', 'athletics/course']);
 UI.taskPanel = (key, title, kind, choices, verb) => {
   /* open choices first, then locked ones, keeping each group's own order (owner, 26 Nov 2026: nothing locked above
      something you can use, on any activity page); Array.prototype.sort is stable */
@@ -24711,7 +24714,7 @@ UI.focusTask = (page, id, tab, sk) => {
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
 const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
-const LR_RECIPES=['smithing','crafting'];
+const LR_RECIPES=['smithing','crafting','cooking','carpentry','herbalism','exploration'],LR_BENCH={smithing:'Forge',crafting:'Workbench',cooking:'Kitchen',carpentry:'Workshop',herbalism:'Still room',exploration:'Chart table'};
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
@@ -24770,12 +24773,12 @@ UI.V.recipes = sk => {
     for(const x of groups){const sec=sectionOf(x);if(sec&&sec!==last){navBody+=`<span class="lr-label">${sec}</span>`;last=sec;}
       navBody+=cat(x,null,x===g,sk,x,'');}
     const subTabs=subs.length>1?`<div class="lr-subtabs" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y).replace(/<span class="rc-art[^"]*">.*?<\/span>(?=<span>)/,'')).join('')}</div>`:'';
-    const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Category"><div class="phead"><h2>${sk==='smithing'?'Forge':'Workbench'}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
+    const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Category"><div class="phead"><h2>${LR_BENCH[sk]}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
     const h=UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb),pc=choices.find(c=>c.id===UI.taskChoice[sk]),pid=pc&&pc.artId,shutP=pc&&pc.locked&&!pc.revealed;
     const portrait=pid&&D.ITEMS[pid]?`<div class="lr-portrait ${shutP?'blackout':''}" aria-hidden="true">${DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(pid)?DQ.artImage('item',pid,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[pid])}</span>`}</div>`:'';
     return h.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes">${nav}`)
       .replace('<div class="activity-controls"><div class="phead">',`<div class="activity-controls"><div class="phead lr-named">${portrait}`)
-      .replace('<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
+      .replace(sk==='exploration'?'<h2>Choose a survey</h2>':'<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
       +`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
   }
   return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb)+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
@@ -56763,14 +56766,18 @@ UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
 UI.B.athgives = (e, a) => set(e, Q.athGives(a));
 UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
-const strip = cur => `<section class="panel ath-stats" aria-label="What the gauntlet has built">${STATS.map(k => { const C = D.ATH[k];
-  return `<div class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></div>`; }).join('')}</section>`;
+const statRow = (k, cur) => { const C = D.ATH[k];
+  return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
 UI.V.athletics = () => {
   if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
   const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
   if (!tab) tab = act ? act.course : (row(UI.taskChoice.athletics) || {}).course || 'speed';
   const C = D.ATH[tab], L = Q.lvl('athletics');
-  const nav = `<nav class="btnrow style-page-tabs ath-tabs" role="tablist" aria-label="Courses">${STATS.map(k => `<button class="btn ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}">${esc(D.ATH[k].name)}</button>`).join('')}</nav>`;
+  /* left to right (owner, 11 Dec 2026): the three courses in a column, each with the stat it builds, then that course's
+     stations, then the picked station; the scene only while a lap runs */
+  const here = k => act && act.course === k;
+  const nav = `<nav class="lr-cats panel ath-tabs" role="tablist" aria-label="Courses"><div class="phead"><h2>Gauntlet</h2></div>${STATS.map(k => { const K = D.ATH[k];
+    return `<button type="button" class="lr-cat ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}"><span class="lr-c-name">${esc(K.name)}${here(k) ? '<i class="lr-dot" aria-label="Running here"></i>' : ''}</span>${statRow(k, tab)}</button>`; }).join('')}</nav>`;
   const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
     return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
       caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl} · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
@@ -56778,7 +56785,8 @@ UI.V.athletics = () => {
       /* a locked station says nothing about itself (AGENTS.md section 4): only its level */
       info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s</p><p class="activity-metrics" data-tip="text:Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p>` }; });
   if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;
-  return `${nav}${strip(tab)}${UI.taskPanel('athletics', C.name, 'course', choices, 'Run')}`;
+  return UI.taskPanel('athletics', C.name, 'course', choices, 'Run').replace('activity-workspace task-panel lr-flow lr-list">', `activity-workspace task-panel lr-flow">${nav}`)
+    .replace('<h2>Stations</h2>', `<h2>${esc(C.name)}</h2>`);
 };
 UI.DO.athtab = k => { if (!D.ATH[k]) return; tab = k; UI.taskChoice.athletics = null; UI.render(false); };
 /* open the page on a station (the Now card, the field guide, the queue) */
