@@ -606,6 +606,30 @@
 :root:root:root #view .illustrated-card.can-buy .choice-state{color:#1f5a2a!important}
 :root:root:root #view .shop-hide-locked{align-self:flex-start;margin:0 0 8px}
 }
+/* The boss card (owner, 11 Dec 2026: "SO much text and also doesn't pass accessibility"): one row per thing that
+   decides the fight, a mark, a word, a few words and its fix. Light rows in dark ink on the pop-up's light panel. */
+@layer journal{
+:root:root:root .bosscard .intel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:4px 0 0!important;gap:10px;color:var(--ink)}
+:root:root:root .boss-check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+:root:root:root .boss-check .bk-row{display:grid;grid-template-columns:26px 150px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;padding:6px 8px 6px 10px;border-radius:var(--r-info);background:var(--info-fill);color:var(--ink);font-size:var(--fs-body);line-height:1.25}
+:root:root:root .boss-check .bk-row>b{font-size:var(--fs-label);font-weight:600;color:var(--ink)}
+:root:root:root .boss-check .bk-txt{color:var(--ink);min-width:0}
+:root:root:root .boss-check .bk-mark{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:var(--fs-tag);font-weight:700;color:#fff;background:var(--mute)}
+:root:root:root .boss-check .bk-row.ok .bk-mark{background:var(--good)}
+:root:root:root .boss-check .bk-row.warn .bk-mark{background:var(--bad)}
+:root:root:root .boss-check .bk-row.warn{box-shadow:inset 3px 0 0 var(--bad)}
+:root:root:root .bosscard{display:flex!important;flex-direction:column;align-items:stretch;gap:14px;padding:18px 18px 20px!important;overflow:visible!important;background:var(--panel)!important;color:var(--ink)}
+:root:root:root .bosscard .bc-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+:root:root:root .bosscard .bc-hero .avatar{width:auto!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 4px;filter:drop-shadow(0 6px 0 rgba(20,24,28,.18))}
+:root:root:root .bosscard .bc-hero h2{margin:0;font-size:var(--fs-h2);color:var(--ink)}
+:root:root:root .bosscard .bc-hero p{margin:0;font-size:var(--fs-body);color:var(--ink)}
+:root:root:root .bosscard .bc-req{font-size:var(--fs-meta);font-weight:600;padding:2px 10px;border-radius:var(--r-info);background:var(--info-fill)}
+:root:root:root .bosscard .bc-req.ok{color:var(--good)}:root:root:root .bosscard .bc-req.bad{color:var(--bad)}
+:root:root:root .bosscard .bc-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;align-self:stretch;width:auto!important;margin:0!important;padding-top:12px;border-top:1px solid var(--line)}
+:root:root:root .bosscard .bc-acts .bc-btn{margin:0 0 0 auto!important;min-width:180px;grid-column:auto!important}
+:root:root:root .bosscard .bk-fc{font-size:var(--fs-meta);color:var(--mute)}
+:root:root:root .bosscard .bk-fc:empty{display:none}
+}
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -24909,14 +24933,16 @@ UI.V.combat = () => {
   let bossCard = '';
   const bossDone = boss && S().towns[town] && S().towns[town].boss;
   if (boss && bossDone) {
-    bossCard = `<section class="panel boss-rematch" style="--c:${boss.col}"><div class="avatar boss sm foe-guide" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, 48)}</div><div><span class="k">Optional rematch</span><b>${esc(boss.name)}</b><small>Defeated. Fight again for its loot and a small chance at its trophy.</small></div><button class="btn" data-do="act" data-a="fight" data-b="${boss.id}">${f && f.id === boss.id ? 'Retreat' : 'Rematch'}</button></section>`;
+    const big = document.documentElement.classList.contains('short') ? 128 : 192;
+    bossCard = `<section class="panel bosscard boss-rematch" style="--c:${boss.col}"><div class="bc-hero"><div class="avatar boss foe-guide" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, big, 'bob')}</div><h2>${esc(boss.name)}</h2><p>Beaten. Fight again for its loot and a small chance at its trophy.</p><span class="bc-req ok">✓ Defeated</span></div><div class="bc-acts">${UI.bossActs(boss)}<button class="btn primary bc-btn" data-do="act" data-a="fight" data-b="${boss.id}">${f && f.id === boss.id ? 'Retreat' : 'Rematch'}</button></div></section>`;
   } else if (boss) {
     const t = D.TOWN[town], done = S().towns[town] && S().towns[town].boss, req = boss.boss.req, ok = DQ.combatLvl() >= req, next = D.TOWNS[t.idx + 1], on = f && f.id === boss.id;
-    bossCard = `<section class="panel bosscard fancy" style="--c:${boss.col}"><div class="avatar boss foe-guide" style="--c:${boss.col}" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, 64, 'bob')}</div><div class="bc-main"><span class="k">${done ? 'Defeated' : 'Boss'}</span><h2>${esc(boss.name)}</h2>
-      <p class="sm dim">${done ? 'Fight again for loot, with a small chance at its trophy.' : next && !DQ.townUnlocked(next.id) ? `Defeat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is already open. This one is for the town.` : 'The final challenge in the realm.'}</p>
-      <div class="bc-req ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat level ${req} required <span class="mono">(you: ${DQ.combatLvl()})</span></div></div>
+    const big = document.documentElement.classList.contains('short') ? 128 : 192;
+    bossCard = `<section class="panel bosscard fancy" style="--c:${boss.col}"><div class="bc-hero"><div class="avatar boss foe-guide" style="--c:${boss.col}" data-do="guide" data-a="${boss.id}" role="button" tabindex="0" aria-label="${esc(boss.name)}: open its field guide">${DQ.monSprite(boss, big, 'bob')}</div><h2>${esc(boss.name)}</h2>
+      <p>${next && !DQ.townUnlocked(next.id) ? `Beat it to open the road to <b>${next.name}</b>.` : next ? `The road to <b>${next.name}</b> is open. This one is for the town.` : 'The final challenge in the realm.'}</p>
+      <span class="bc-req ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Combat ${req} <span class="mono">· you ${DQ.combatLvl()}</span></span></div>
       ${UI.bossIntel(boss)}
-      <button class="btn ${ok ? 'primary' : ''} bc-btn" ${ok ? '' : 'data-do="noop" '} ${ok ? `data-do="act" data-a="fight" data-b="${boss.id}"` : ''}>${on ? 'Retreat' : done ? 'Fight again' : 'Challenge'}</button><span class="progw"><i data-prog="fight:${boss.id}"></i></span></section>`;
+      <div class="bc-acts">${UI.bossActs(boss)}<button class="btn ${ok ? 'primary' : ''} bc-btn" ${ok ? `data-do="act" data-a="fight" data-b="${boss.id}"` : 'disabled'}>${on ? 'Retreat' : ok ? 'Challenge' : `Combat ${req}`}</button></div><span class="progw"><i data-prog="fight:${boss.id}"></i></span></section>`;
   }
   const Lv = DQ.lvl;
   /* Your fighter: combat level, weapon and every combat skill exactly once, each beside what it does for you now
@@ -27407,37 +27433,38 @@ const showForecast = (id, text) => {
   const el = document.getElementById('fc-' + id);
   if (el) el.textContent = text;
 };
-/* Up to three concrete preparation steps from the real save; each opens the page where it is done. */
-UI.prepSteps = (m, fc) => {
-  const steps = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]).slice(0, 3);
-  if (!steps.length) return `<p class="sm ok">✓ Nothing obvious to prepare: full health, armour in every slot and enough food.</p>`;
-  return `<ol class="prep-steps">${steps.map(x => `<li><b>${esc(x.title)}</b><small>${esc(x.text)}</small>${x.action ? `<button class="btn sm" data-do="${x.action}" data-a="${x.a}">${x.a === 'shop' ? 'Open shop' : x.a === 'character' ? 'Equipment' : x.a === 'combat' ? 'Train' : (D.SK[x.a] ? 'Go to ' + esc(D.SK[x.a].name) : D.ITEMS[x.a] ? 'Get ' + esc(D.ITEMS[x.a].name.toLowerCase()) : D.TOWN && D.TOWN[x.a] ? 'Go to ' + esc(D.TOWN[x.a].name) : 'Go there')}</button>` : ''}</li>`).join('')}</ol>`;
-};
-/* The boss special, spelled out: when it lands, how hard, and what stops it. */
-UI.specialLine = m => {
-  const sp = m.boss && m.boss.special; if (!sp) return '';
-  const hit = Math.round(m.max * sp.mult), stops = D.ABIL.filter(a => ['bash', 'ward', 'brace'].includes(a.id)).map(a => `${a.name}${DQ.abilUnlocked(a) ? '' : ` (${D.SK[a.skill].name} ${a.lvl})`}`);
-  return `<p class="sm special-line">${ico('info')} <b>${esc(sp.name)}</b> every ${sp.every}th attack: a sure hit of about ${hit} before armour. Softened or stopped by ${stops.join(', ')}.</p>`;
-};
+/* The boss card (owner, 11 Dec 2026: "SO much text and also doesn't pass accessibility"): one line per thing that
+   decides the fight (weapon, armour, food, its special), each with a mark, a few words and the one button that fixes
+   it; the advice's full sentence, the counters and the rage live in tooltips. Nothing is said twice. */
 UI.lastForecast = {};
-UI.bossReadiness = m => {
-  const weak = DQ.weakOf(m).weak.map(t => D.DTYPES[t].name).join(' / ');
-  const max = DQ.damageEstimate(m).max;
-  const supply = DQ.foods().reduce((hp, id) => hp + D.ITEMS[id].heal * DQ.have(id), 0);
-  const target = Math.round(DQ.maxHp() * 2.5);
-  const warning = !S().settings.autoEat ? 'Auto-eat is off' : supply < target ? `Bring more food (aim for ${target} healing)` : '';
-  return `<div class="boss-readiness sm"><span>Counter <b>${esc(weak || 'See fight details')}${m.id === 'hollowking' ? ' (opening phase)' : ''}</b></span> · <span>Your max hit <b>${max}</b></span> · <span>Food <b>${fmt(supply)} healing</b></span>${warning ? `<div class="warn">${warning}</div>` : ''}</div>`;
+const fixLabel = x => x.action === 'equip' ? 'Equip' : x.action === 'abil' || x.action === 'abilswap' ? (x.b ? 'Swap' : 'Slot') : x.a === 'shop' ? 'Shop' : x.a === 'bank' ? 'Bank' : x.a === 'character' ? 'Gear' : x.a === 'combat' ? 'Abilities' : D.SK[x.a] ? D.SK[x.a].name : x.action === 'route' ? 'Get' : 'Go';
+const fixBtn = x => x && x.action && !x.info ? `<button class="btn sm bk-fix" data-do="${x.action}" data-a="${esc(x.a || '')}"${x.b ? ` data-b="${esc(x.b)}"` : ''} data-tip="text:${esc(x.title)}. ${esc(x.text)}">${fixLabel(x)}</button>` : '';
+UI.bossReadiness = (m, fc) => {
+  const adv = DQ.prepAdvice(m.id, fc || UI.lastForecast[m.id]), pick = (...keys) => adv.find(x => keys.some(k => x.key === k || String(x.key || '').startsWith(k + ':')));
+  const row = (tone, label, text, fix, tip) => `<li class="bk-row ${tone}"${tip ? ` data-tip="text:${esc(tip)}"` : ''}><span class="bk-mark" aria-hidden="true">${tone === 'ok' ? '✓' : tone === 'warn' ? '!' : '•'}</span><b>${label}</b><span class="bk-txt">${text}</span>${fixBtn(fix)}</li>`;
+  const rows = [];
+  { const w = DQ.weakOf(m), dt = DQ.myDtype(), nm = t => D.DTYPES[t] ? D.DTYPES[t].name.toLowerCase() : t, weak = w.weak.map(nm).join(' or ');
+    const fix = pick('weak', 'upgrade');
+    if (m.id === 'hollowking') rows.push(row('info', 'Weapon', 'Its weak spot changes each phase', fix));
+    else if (w.weak.includes(dt)) rows.push(row('ok', 'Weapon', `Your ${nm(dt)} hits its weak spot`, pick('upgrade')));
+    else if (w.resist.includes(dt)) rows.push(row('warn', 'Weapon', `It shrugs off ${nm(dt)}${weak ? ` · weak to ${weak}` : ''}`, fix));
+    else rows.push(row(fix ? 'warn' : 'info', 'Weapon', weak ? `Weak to ${weak}` : `${DQ.cap(nm(dt))} does normal damage`, fix)); }
+  { const slots = ['head', 'body', 'legs', 'shield'].filter(k => k !== 'shield' || !(S().equip.weapon && D.ITEMS[S().equip.weapon].two)), worn = slots.filter(k => S().equip[k]).length;
+    rows.push(row(worn === slots.length ? 'ok' : 'warn', 'Armour', worn === slots.length ? 'Every piece worn' : `${worn} of ${slots.length} pieces worn`, pick('equip', 'buy'))); }
+  { const heal = DQ.foods().reduce((hp, id) => hp + D.ITEMS[id].heal * DQ.have(id), 0), target = Math.round(DQ.maxHp() * 2.5), auto = S().settings.autoEat;
+    const low = heal < target, tone = !auto || low ? 'warn' : 'ok';
+    rows.push(row(tone, 'Food', !auto ? 'Auto-eat is off' : low ? `${fmt(heal)} of ${fmt(target)} healing` : `${fmt(heal)} healing packed`, pick('food', 'rest'))); }
+  const sp = m.boss && m.boss.special;
+  if (sp) { const answers = (S().abilities || []).filter(id => ['brace', 'bash', 'ward'].includes(id) && DQ.ability(id)).map(id => D.AB[id].name), B = D.BOSSMECH[m.id];
+    const tip = `${sp.name}: every ${sp.every}th attack, a sure hit of about ${Math.round(m.max * sp.mult)} before armour. Brace, Shield Bash and Arcane Ward soften it.${B && B.text ? ' ' + B.text : ''}`;
+    rows.push(row(answers.length ? 'ok' : 'warn', esc(sp.name), answers.length ? `${answers[0]} softens it` : `Every ${sp.every}th hit lands in full`, pick('abil'), tip)); }
+  return `<ul class="boss-check" aria-label="Ready for ${esc(m.name)}?">${rows.join('')}</ul>`;
 };
-UI.bossIntel = m => {
-  const B = D.BOSSMECH[m.id]; if (!B) return '';
-  const w = DQ.weakOf(m), mu = DQ.matchup(m);
-  const alternatives = Object.keys({ ...S().inv, ...S().bank }).filter(id => D.ITEMS[id].slot && D.ITEMS[id].slot !== 'ammo' && DQ.canEquip(id).ok && S().equip[D.ITEMS[id].slot] !== id);
-  const compare = alternatives.length && (!DQ.scoutKnown || DQ.scoutKnown(m.id)) ? `<section data-reference="true"><h3>Compare an equipment change</h3><p class="sm">Simulated with your current health and food.</p><div class="btnrow wrap">${alternatives.map(id => `<button class="btn sm" data-do="comparegear" data-a="${m.id}" data-b="${id}">${esc(D.ITEMS[id].name)}</button>`).join('')}</div></section>` : '';
-  return `<div class="intel"><div class="k">Prepare for this fight</div>${UI.bossReadiness(m)}${UI.prepSteps(m)}<p class="sm">${B.text}</p>${UI.specialLine(m)}
-    ${m.id === 'hollowking' ? '' : `<div class="chips">${w.weak.map(t => dchip(t, 'weak')).join('')}${w.resist.map(t => dchip(t, 'res')).join('')}</div>`}
-    <div class="sm"><b>Counters:</b> ${B.counters.join(' · ')}</div>
-    <div class="match">${mu.map(([k, t]) => `<div class="${k === 'good' ? 'ok' : k === 'bad' ? 'bad' : 'dim'}">${k === 'good' ? '✓' : k === 'bad' ? '✗' : '•'} ${t}</div>`).join('')}</div>
-    <div class="btnrow"><button class="btn sm" data-do="forecast" data-a="${m.id}">${ico('clock')} Battle forecast</button><span id="fc-${m.id}" class="sm" aria-live="polite">${esc(UI.forecastResults[m.id] || '')}</span></div>${compare}</div>`;
+UI.bossIntel = m => D.BOSSMECH[m.id] ? `<div class="intel">${UI.bossReadiness(m)}</div>` : '';
+/* Scout and Odds, the secondary actions, sit with the main button in one row at the foot of a boss card. */
+UI.bossActs = m => {
+  const scout = DQ.scoutKnown && !DQ.scoutKnown(m.id) && D.BOSSMECH[m.id] ? `<button class="btn sm" data-do="scoutboss" data-a="${m.id}" data-tip="text:Watch it for 45 seconds to learn your real odds. Stops your current task.">${ico('paw')}Scout · 45 s</button>` : '';
+  return `${scout}<button class="btn sm" data-do="forecast" data-a="${m.id}" data-tip="text:Simulate the fight with what you wear and carry now. Not a guarantee.">${ico('clock')}Odds</button><span id="fc-${m.id}" class="bk-fc" aria-live="polite">${esc(UI.forecastResults[m.id] || '')}</span>`;
 };
 DQ.tips.mon = (orig => id => { const m = D.MON[id]; let h = orig ? orig(id) : ''; if (DQ.weakKnown(m)) { const w = DQ.weakOf(m); h += `<div>Weak: ${w.weak.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div><div class="dim">Resists: ${w.resist.map(t => D.DTYPES[t].name).join(', ') || 'nothing'}</div>`; } else h += `<div class="dim">${D.STUDY_KILLS} defeats reveal weaknesses.</div>`; return h; })(DQ.tips.mon);
 
@@ -27494,8 +27521,7 @@ Object.assign(UI.DO, {
       const r = DQ.forecast(a);
       if (!r || r.blocked) return showForecast(a, 'Cannot fight it right now. Check level, location and ammunition.');
       const pct = Math.round(r.winRate * 100); UI.lastForecast[a] = r;
-      const next = DQ.prepAdvice(a, r)[0];
-      showForecast(a, `Estimate: ${pct >= 80 ? 'favourable' : pct >= 40 ? 'uncertain' : 'dangerous'} · ${r.wins}/${r.trials} simulated wins at your current health, with your available food${r.wins ? ` · about ${Math.round(r.avgMs / 1000)}s · ${r.foodPerKill.toFixed(1)} food` : ''}.${next ? ` Most useful next step: ${next.title.charAt(0).toLowerCase() + next.title.slice(1)}.` : ''} Not a guarantee.`);
+      showForecast(a, `${pct >= 80 ? 'Favourable' : pct >= 40 ? 'Even' : 'Risky'}: ${r.wins} of ${r.trials} simulated wins${r.wins ? ` · about ${Math.round(r.avgMs / 1000)} s` : ''}`);
     }, 30);
   },
 });
@@ -49310,6 +49336,81 @@ A.ITEM_BIG_nodes = Object.keys(A.NODE_BIG).filter(k => /^(wood|mine|thieve|cours
 
 </script>
 <script>
+/* Idlewick pixel art: the finishing pass for the 64 x 64 items (owner, 11 Dec 2026, option 3: "borrow" the bold heroic
+   look for items, icons and gear, keep the chibi characters). Every item drawing (A.ITEM_BIG) and every ore rock goes
+   through it on its way to the canvas, so each one keeps its own design and gains the look: the outline pushed to a warm
+   near-black, the light and shadow bands pulled further apart with a little more colour, the brightest metal, gem and
+   glass turned to a white glint, and one sparkle on shiny things. Pure and deterministic (no randomness, nothing saved);
+   localStorage['idlewick.finish'] = '0' shows the plain drawings for comparison. Loaded after every item painter. */
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt; if (!A || !A.ITEM_BIG) return;
+let off = false; try { off = localStorage.getItem('idlewick.finish') === '0'; } catch (e) { /* storage blocked */ }
+if (off) return;
+const OUT = [20, 11, 8], WHITE = [255, 252, 240], SPARK = [255, 242, 176];
+const parse = c => {
+  if (!c) return null;
+  if (c[0] === '#') { const h = c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1, 7); const a = c.length === 9 ? parseInt(c.slice(7, 9), 16) : 255; return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), a]; }
+  const m = c.match(/rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?/); if (!m) return null;
+  let a = m[4] === undefined ? 255 : m[4].endsWith('%') ? parseFloat(m[4]) * 2.55 : parseFloat(m[4]) * (parseFloat(m[4]) <= 1 ? 255 : 1);
+  return [+m[1], +m[2], +m[3], a];
+};
+const hex = v => '#' + v.slice(0, 3).map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('') + (v[3] < 255 ? Math.round(v[3]).toString(16).padStart(2, '0') : '');
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3]];
+const lum = v => (.299 * v[0] + .587 * v[1] + .114 * v[2]) / 255;
+/* shine: 2 metal, gem and glass (glints and a sparkle); 1 a little glint, no sparkle; 0 matte */
+const SHINE = { metal: 2, gem: 2, potion: 2, food: 0, cloth: 0, leather: 0, wood: 0, paper: 0 };
+A.finishCols = (cols, w, h, shine) => {
+  const v = cols.map(parse), solid = i => v[i] && v[i][3] > 40, out = v.map(p => p && p.slice());
+  const edge = i => { const x = i % w, y = (i / w) | 0; return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X < 0 || Y < 0 || X >= w || Y >= h || !solid(Y * w + X); }); };
+  let n = 0, sum = 0; for (let i = 0; i < v.length; i++) if (solid(i)) { n++; sum += lum(v[i]); }
+  if (!n) return cols;
+  const mean = sum / n, inner = [];
+  for (let i = 0; i < v.length; i++) {
+    if (!solid(i)) continue; const p = v[i];
+    if (edge(i)) { out[i] = mix(p, OUT, lum(p) < .35 ? .45 : .6); continue; }
+    /* pull the bands apart around the drawing's own middle tone, and lift the colour a little */
+    const L = lum(p), k = 1.5, g = (L - mean) * (k - 1) * 255, sat = 1.28, gr = L * 255;
+    out[i] = [0, 1, 2].map(c => gr + (p[c] - gr) * sat + g).concat(p[3]);
+    /* form light from the top left: a shaded band inside the bottom-right edge, a lit rim inside the top-left one */
+    const x = i % w, y = (i / w) | 0, gone = (dx, dy) => { const X = x + dx, Y = y + dy; return X < 0 || Y < 0 || X >= w || Y >= h || !solid(Y * w + X); };
+    const sh = gone(1, 1) ? .55 : gone(2, 2) ? .62 : gone(3, 3) ? .74 : gone(4, 4) ? .86 : 1;
+    if (sh < 1) out[i] = mix(out[i], [12, 8, 16, 255], 1 - sh);
+    else if (gone(-1, -1)) out[i] = mix(out[i], WHITE, .3);
+    inner.push(i);
+  }
+  if (shine > 0 && inner.length) {
+    const ls = inner.map(i => lum(out[i])).sort((a, b) => b - a), cut = Math.max(.66, ls[Math.floor(ls.length * (shine > 1 ? .06 : .025))]);
+    let best = -1, bestL = 0;
+    for (const i of inner) { const L = lum(out[i]); if (L >= cut) { out[i] = mix(out[i], WHITE, shine > 1 ? .75 : .45); const x = i % w, y = (i / w) | 0, s = L - (x + y) * .002; if (s > bestL) { bestL = s; best = i; } } }
+    /* one sparkle on the brightest top-left glint of a shiny thing, kept clear of the canvas edge */
+    if (shine > 1 && best >= 0) {
+      const x = Math.max(5, Math.min(w - 6, best % w)), y = Math.max(5, Math.min(h - 6, (best / w) | 0));
+      const put = (X, Y, c) => { const i = Y * w + X; out[i] = [...c, 255]; };
+      put(x, y, WHITE);
+      for (let r = 1; r <= 4; r++) { const c = r === 1 ? WHITE : SPARK; put(x + r, y, c); put(x - r, y, c); put(x, y + r, c); put(x, y - r, c); }
+      for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) put(x + dx, y + dy, SPARK);
+    }
+  }
+  return out.map((p, i) => p ? hex(p) : cols[i]);
+};
+const finished = (s, shine) => {
+  if (!s) return s; const b = s.big || s;
+  return { w: b.w, h: b.h, render: o => A.finishCols(b.render(o), b.w, b.h, shine) };
+};
+const shineOf = id => { const m = Q.itemMaterial ? Q.itemMaterial(id) : null; return m in SHINE ? SHINE[m] : 0; };
+A.itemBigUrl = id => { const f = A.ITEM_BIG[id]; return f ? A.url('itembig:' + id, () => finished(f(), shineOf(id))) : null; };
+/* ore rocks glint too; trees, marks and stations stay as drawn */
+if (A.nodeBigUrl) {
+  const node0 = A.nodeBigUrl;
+  A.nodeBigUrl = (kind, id) => {
+    const k = (kind === 'tree' ? 'wood' : kind === 'rock' ? 'mine' : kind) + ':' + id, f = A.NODE_BIG[k];
+    return f && k.startsWith('mine:') ? A.url('nodebig:' + k, () => finished(f(), 1)) : node0(kind, id);
+  };
+}
+})();
+
+</script>
+<script>
 /* Idlewick: the pixel-art runtime. Installed last, it routes every art request in the game to the code-drawn sprites
    in pixelart.js, pixel_items.js, pixel_creatures.js and pixel_world.js. There are no image files and no fallback to
    painted art: DQ.pixelArt.coverage() lists any id without a finished design (it is empty). */
@@ -61755,18 +61856,11 @@ Q.KIND_EXT.scout = {
   }
 };
 UI.DO.scoutboss = id => { if (Q.startAct('scout', id)) { Q.save(); UI.render(false); } };
-const intel = UI.bossIntel;
-UI.bossIntel = m => {
-  const h = intel(m);
-  if (!h || Q.scoutKnown(m.id)) return h;
-  return h.replace('<div class="btnrow"><button class="btn sm" data-do="forecast"', `<p class="sm">Scout for 45 seconds or attempt the fight to unlock detailed estimates. Scouting replaces your current task.</p><button class="btn sm" data-do="scoutboss" data-a="${m.id}">${Q.ico('paw')}Scout ${Q.esc(m.boss?.short || m.name)}</button><div class="btnrow"><button class="btn sm" data-do="forecast"`);
-};
 const forecast = UI.DO.forecast, compare = UI.DO.comparegear;
 UI.DO.forecast = id => {
   if (Q.scoutKnown(id) || !(D.MON[id]?.boss || D.MON[id]?.mini)) return forecast(id);
   const r = Q.forecast(id);
-  const advice = r && Q.prepAdvice(id, r)[0];
-  const text = !r || r.blocked ? 'Check your location, level and supplies before fighting.' : `${r.winRate >= .8 ? 'Favourable' : r.winRate >= .4 ? 'Even' : 'Risky'} with your current preparation. ${advice ? advice.title + '.' : 'You look prepared for an attempt.'} Scout or attempt this fight for detailed estimates.`;
+  const text = !r || r.blocked ? 'Not from here: check level and town' : `${r.winRate >= .8 ? 'Favourable' : r.winRate >= .4 ? 'Even' : 'Risky'} · scout for exact odds`;
   UI.forecastResults[id] = text;
   const el = document.getElementById('fc-' + id); if (el) el.textContent = text;
 };
