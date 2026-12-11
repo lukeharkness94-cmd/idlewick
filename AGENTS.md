@@ -478,13 +478,15 @@ dated line to the history file.
   on the left bar"); a skill not learned yet shows a lock and sells nothing, its tools included. Upgrades already owned
   leave the shelf unless "Show owned" is on (`settings.showOwned`). On desktop Shop is its own place in the top bar, so
   it shows no Town tabs and Town's tabs leave it out. Keep the selected benefit and cost together.
-  Every tool tier and workshop rank not yet owned stays on the
-  shelf; the "Available only" switch is per shelf family (`UI.availOnly`, saved in `settings.availOnly`), on by default
-  until the hero owns something from that family, and when on shows only what the hero can afford and make now, with a
-  line counting what is hidden. Purchases fly to the backpack; double clicks are guarded (`js/usability.js`). Big spends
-  hold to confirm (owner, 27 Nov): a buy, sale or build worth 10,000+ coins, or 1,000+ that is a quarter of your coins
-  (`DQ.bigSpend`), needs a 0.6 s press-and-hold (pointer, Enter or Space) that fills the button from the left; letting go
-  early cancels, a click explains, screen readers get `#lw-hold-hint`; smaller amounts stay one click. Prices inside
+  Every tool tier and workshop rank not yet owned stays on the shelf, with no filter to hide it (owner, 11 Dec 2026: "I
+  want people to be able to visit every page in the shop"); nothing is bought in one click from outside its own page
+  (no "Ready now" strip, no Upgrade shortcut on skill pages). A purchase button is green exactly when it will buy and
+  flat when it can't (`UI.markHolds`, js/ui_feel.js). Purchases fly to the backpack; double clicks are guarded
+  (`js/usability.js`). **Hold to confirm only past half your coins** (owner, 11 Dec 2026: "Only when the purchase would
+  get rid of more than half of their money do they need to hold down to buy something (make this a rule across the
+  whole game)"): any buy or build costing more than half the coins you hold (`DQ.bigSpend`) needs a 0.6 s
+  press-and-hold (pointer, Enter or Space) that fills the button from the left; letting go early cancels, a click
+  explains, screen readers get `#lw-hold-hint`; anything else is one click. Prices inside
   buttons use `UI.money` (its `data-coins` is what the check reads).
 - **Empty pages** (owner, 27 Nov) show `UI.emptyState(picture, line, plain line)`: a small pixel picture from
   `DQ.emptyArt` and a dry one-liner in the game's voice ("Even the spiders moved out."), with the plain sentence saying

@@ -1,7 +1,7 @@
 /* Sell spare (owner, 11 Dec 2026; js/sell_spare.js): the backpack's Sell spare sells junk, gear worse than what is
    worn and extra copies beyond one, after a sheet that lists each thing, why, and the total. It never sells what is
    worn, the better or only copy of a piece, a weapon of another style, named or rare-or-better gear, inscribed
-   copies, or anything still needed; a big sale holds to confirm; the sale stops if the list changed.
+   copies, or anything still needed; the sheet is the confirm; the sale stops if the list changed.
    Start a local server, then: IDLEWICK_URL=http://127.0.0.1:8765/index.html node tests/sell-spare.cjs */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -41,15 +41,15 @@ const assert = require('node:assert/strict');
     const after = await p.evaluate(() => ({ inv: DQ.S.inv, bank: DQ.S.bank, equip: [DQ.S.equip.weapon, DQ.S.equip.head] }));
     assert.deepEqual(after.equip, ['iron_sword', 'iron_helm'], 'worn gear untouched');
     assert.ok(!after.inv.bronze_sword && !after.bank.bronze_sword && after.inv.steel_sword === 1 && after.inv.steel_helm === 1 && after.inv.bow_oak === 1, 'sold exactly the spare');
-    /* a big sale holds to confirm */
+    /* sales never hold (owner, 11 Dec 2026: only a spend past half your coins holds); the sheet is the confirm */
     await p.evaluate(() => { DQ.S.inv = { steel_sword: 100 }; DQ.S.equip.weapon = 'bronze_sword'; DQ.ui.render(false); }); await p.waitForTimeout(300);
     await p.locator('#view [data-do="sellspare"]').first().click(); await p.waitForTimeout(300);
-    const go = p.locator('.spare-foot [data-do="sellspare"]'); assert.equal(await go.getAttribute('data-hold'), '1', 'a big sale holds');
-    await go.click(); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => DQ.S.inv.steel_sword), 100, 'a click alone does not sell');
+    const go = p.locator('.spare-foot [data-do="sellspare"]'); assert.equal(await go.getAttribute('data-hold'), null, 'a sale does not hold');
+    await go.click(); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => DQ.S.inv.steel_sword), 1, 'one click sells, keeping one');
     /* nothing spare: the button is off */
     await p.evaluate(() => { DQ.closeModal(); DQ.S.inv = {}; DQ.ui.render(false); }); await p.waitForTimeout(200);
     assert.ok(await p.locator('#view [data-do="sellspare"]').first().isDisabled());
     assert.deepEqual(errors, []);
-    console.log('sell-spare: worse gear and extra copies listed, totalled and sold; kept pieces kept; big sales hold');
+    console.log('sell-spare: worse gear and extra copies listed, totalled and sold; kept pieces kept; the sheet confirms');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

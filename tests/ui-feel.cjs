@@ -137,7 +137,7 @@ const fresh = async (b, opts = {}) => {
     await p.evaluate(() => { DQ.S.coins = 30000; DQ.ui.render(true); });
     const one = p.locator('#view [data-do="buy"][data-b="1"]:not([data-hold])').first(); const c2 = await coins(); await one.click(); await p.waitForTimeout(150);
     assert.ok(await coins() < c2, 'a small buy is one click');
-    assert.equal(await p.evaluate(() => [(DQ.S.coins = 1e6, DQ.bigSpend(9999)), DQ.bigSpend(10000), (DQ.S.coins = 3000, DQ.bigSpend(800)), DQ.bigSpend(1000)].join()), 'false,true,false,true', 'thresholds: 10,000 coins, or 1,000 that is a quarter of your coins');
+    assert.equal(await p.evaluate(() => [(DQ.S.coins = 1e6, DQ.bigSpend(500000)), DQ.bigSpend(500001), (DQ.S.coins = 3000, DQ.bigSpend(1500)), DQ.bigSpend(1501), (DQ.S.coins = 0, DQ.bigSpend(0))].join()), 'false,true,false,true,false', 'holds only past half your coins (owner, 11 Dec 2026)');
 
     assert.deepEqual(errors, []);
     console.log('PASS ui feel: press, flights, XP flow, quill pointer, empty pages, hold to confirm');

@@ -221,17 +221,22 @@ UI.V.settings = (...a) => {
 matchMedia('(hover: hover) and (pointer: fine)').addEventListener?.('change', () => UI.applyCursor());
 
 /* ================= 15. Hold to confirm big spends ================= */
-const HOLD_MS = 600, SPENDS = new Set(['buy', 'sell', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'sellspare']);
+const HOLD_MS = 600, SPENDS = new Set(['buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet']);
 const SPEND_SEL = [...SPENDS].map(k => `button[data-do="${k}"]`).join(',');
 DQ.HOLD_MS = HOLD_MS;
-/* a spend is big at 10,000 coins, or at 1,000 when that is a quarter of what you hold */
-DQ.bigSpend = coins => coins >= 10000 || (coins >= 1000 && coins >= .25 * (S().coins || 0));
+/* only spends hold: a sale adds coins, and Sell spare shows its total before you confirm */
+/* hold to confirm only when a spend takes more than half your coins, everywhere (owner, 11 Dec 2026: "Only when the
+   purchase would get rid of more than half of their money do they need to hold down to buy something") */
+DQ.bigSpend = coins => coins > 0 && coins > .5 * (S().coins || 0);
 const valueOf = el => { let v = 0; el.querySelectorAll('.money[data-coins]').forEach(m => { v = Math.max(v, +m.dataset.coins || 0); }); return v; };
 const HINT = 'Big spend: press and hold to confirm. Letting go early cancels.';
 const hint = () => { if (document.getElementById('lw-hold-hint')) return; const h = document.createElement('span'); h.id = 'lw-hold-hint'; h.className = 'lw-sr'; h.textContent = HINT; document.body.appendChild(h); };
 const mark = () => {
   const list = document.querySelectorAll(SPEND_SEL); let any = false;
   for (const el of list) {
+    /* a purchase button is green exactly when it will buy (owner, 11 Dec 2026: "a visual identifier that the button is
+       green and clickable if they can make a purchase"); one you can't use sits flat */
+    if (/^buy|buy$/.test(el.dataset.do || '')) el.classList.toggle('primary', !el.disabled);
     const big = !el.disabled && DQ.bigSpend(valueOf(el));
     if (big === (el.dataset.hold === '1')) { any ||= big; continue; }
     if (big) { el.dataset.hold = '1'; el.classList.add('hold-confirm'); const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); if (!d.includes('lw-hold-hint')) el.setAttribute('aria-describedby', [...d, 'lw-hold-hint'].join(' ')); const t = el.dataset.tip; if (t && t.startsWith('text:') && !t.includes('hold to confirm')) el.dataset.tip = t + ' · hold to confirm'; any = true; }
