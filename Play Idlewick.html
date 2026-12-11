@@ -8302,6 +8302,14 @@ html #view .combat-x.cwj .cwj-pane[data-k="gear"]>.panel:last-child{flex:1 0 aut
 .spare-t>b{font:600 var(--fs-label)/1.2 var(--f-body)}
 .spare-t>small{font:400 var(--fs-meta)/1.25 var(--f-body);color:var(--mute)}
 .spare-foot{display:flex;justify-content:flex-end}
+/* the readied spell's charge toward its next cast, and a flash when it casts (owner, 11 Dec 2026: spell timing readable) */
+#view .combat-abils .cx-spell{position:relative}
+#view .combat-abils .cx-charge{position:absolute;left:8px;right:8px;bottom:5px;height:4px;border-radius:2px;background:rgba(34,38,43,.25);overflow:hidden;pointer-events:none}
+#view .combat-abils .cx-charge>i{display:block;height:100%;width:0;background:#8a6ad0;border-radius:2px}
+#view .combat-abils .cx-art-line .cx-charge{position:static;display:inline-block;width:48px;margin-left:6px;vertical-align:middle}
+#view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,0 0 12px 3px rgba(170,130,255,.75)}
+html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,inset 0 0 0 2px #8a6ad0}
+.fl .fl-spell{font-family:var(--f-ui);font-size:var(--fs-label);font-weight:600}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -22804,8 +22812,8 @@ function combatRound() {
     if (first) { const fl = () => { const foe = document.getElementById('av-foe'); if (!(DQ.flowXp && DQ.flowXp(first[0], first[1], foe))) DQ.floatAt(foe, `${ico(first[0])}+${fmt(first[1])} XP`, D.SK[first[0]].col); }; if (DQ.ui && DQ.ui.afterImpact && !DQ.sim.on && !DQ.forecasting) DQ.ui.afterImpact(fl, DQ.battleTiming?.impact || 390); else fl(); }
   }
   /* the equipped spell casts on its own timer, whatever the weapon */
-  if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); const sp = DQ.castSpell();
-    if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
+  if (f.hp > 0) { f.st = (f.st || 0) + (DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000); if (!DQ.sim.on && !DQ.forecasting) { const now = Date.now(), gain = DQ.act ? DQ.act.dur * D.PACE[DQ.act.pace || 'steady'].speed : 2000; f.stRate = f.stAt && now > f.stAt ? gain / (now - f.stAt) : 0; f.stGain = gain; f.stAt = now; } const sp = DQ.castSpell();
+    if (!sp) { if (DQ.spellOn() && DQ.spellKnown() && !f.dry && S().seen.spellCast && !DQ.sim.on && !DQ.forecasting) { f.dry = 1; DQ.log('Out of Arcane runes: your spell rests until you have more.'); DQ.emit('spelldry', { name: DQ.spellKnown().name }); } f.st = Math.min(f.st, DQ.spellEvery(DQ.spellKnown())); }
     else if (f.st >= DQ.spellEvery(sp)) { f.st -= DQ.spellEvery(sp); f.casts = (f.casts || 0) + 1;
       if (!(A('thrift') && f.casts % 3 === 0) && !(ps.tech && ps.tech.free && chance(ps.tech.free)) && !(rx('runesave') && chance(RX.p) && (fxHit(RX.key), true))) DQ.take('rune', sp.runes);
       const el = D.SPELL_EL[sp.id], wr = DQ.weakOf(m, f), weak = wr.weak.includes(el), resist = wr.resist.includes(el);
@@ -22813,7 +22821,7 @@ function combatRound() {
       const sAcc = (DQ.lvl('magic') * ((D.STYLE_TUNE && D.STYLE_TUNE.level) || 1) + 8) * (64 + DQ.bonus().atk) * (weak ? 1.1 : 1);
       let sd = Math.random() < hitChance(sAcc, (m.def + 8) * (64 + m.def)) ? rnd(1, Math.max(1, Math.round(smax))) : 0;
       const sxp = Math.min(sd, Math.max(0, f.hp)) / HS; f.hp -= sd; f.lastSpell = el; if (!S().seen.spellCast) S().seen.spellCast = 1;
-      DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast');
+      DQ.splat('foe', sd || sp.name, sd ? 'hit ' + (weak ? 'weak' : resist ? 'resist' : 'spell') : 'miss', 260); DQ.sfx('cast'); if (!DQ.sim.on && !DQ.forecasting) DQ.emit('spellcast', { id: sp.id, name: sp.name, el, dmg: sd, weak, resist });
       if (sxp) { f.heroXp = (f.heroXp || 0) + DQ.addXp('magic', sxp * D.ATTR_XP.style); bank(f, sxp); } } }
   if (f.hp <= 0) return kill(m);
   if (DQ.beastAttack) { f.hp -= DQ.beastAttack(f, m); if (f.hp <= 0) return kill(m); }
@@ -56622,10 +56630,18 @@ const place = () => { if (UI.view !== 'combat') return; const box = document.que
   /* windows under 1180 page px tall (html.rail-tight, a 1080 screen included): on the panel's heading line, so the
      column's three empty slots stay inside the window (polish audit, 30 Nov 2026) */
   if (tight) { const k = box.querySelector('.kit-head .k'); if (!k) return;
-    k.insertAdjacentHTML('afterend', (art ? `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<span>${esc(art.name)}</span></button>` : '') + (sl ? `<button type="button" class="linkish cx-art cx-art-line cx-spell ${sl.on ? '' : 'off'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<span>${esc(sl.name)}</span></button>` : '')); return; }
-  const html = (art ? `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>` : '') + (sl ? `<button type="button" class="ab-tile on cx-art cx-spell ${sl.on ? '' : 'idle'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<b>${esc(sl.name)}</b><small>${esc(sl.small)}</small></button>` : '');
+    k.insertAdjacentHTML('afterend', (art ? `<button type="button" class="linkish cx-art cx-art-line" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<span>${esc(art.name)}</span></button>` : '') + (sl ? `<button type="button" class="linkish cx-art cx-art-line cx-spell ${sl.on ? '' : 'off'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<span>${esc(sl.name)}</span>${sl.on && !sl.dry ? '<span class="cx-charge" aria-hidden="true"><i data-spellcharge></i></span>' : ''}</button>` : '')); charge(); return; }
+  const html = (art ? `<button type="button" class="ab-tile on cx-art" data-do="go" data-a="${st}" data-tip="${artTip}">${ico('book')}<b>${esc(art.name)}</b><small>${kind}</small></button>` : '') + (sl ? `<button type="button" class="ab-tile on cx-art cx-spell ${sl.on ? '' : 'idle'}" data-do="spellpick" data-tip="text:${esc(sl.tip)}">${ico('magic')}<b>${esc(sl.name)}</b><small>${esc(sl.small)}</small>${sl.on && !sl.dry ? '<span class="cx-charge" aria-hidden="true"><i data-spellcharge></i></span>' : ''}</button>` : '');
   const grid = box.querySelector('.ab-tile')?.parentElement; if (grid) grid.insertAdjacentHTML('afterbegin', html); else box.querySelector('.kit-head')?.insertAdjacentHTML('afterend', html); };
-UI.render = (...a) => { const r = render0(...a); try { place(); setTimeout(place, 0); } catch (e) {} return r; };
+/* the spell's charge: how far the readied spell is toward its next cast, between the engine's ticks too (display only) */
+let charging = false;
+const charge = () => { if (charging || !Q.frame) return; charging = true;
+  Q.frame.add(() => { const bars = UI.view === 'combat' ? document.querySelectorAll('[data-spellcharge]') : []; if (!bars.length) { charging = false; return false; }
+    const f = Q.fight, sp = Q.castSpell && Q.castSpell(), every = sp ? Q.spellEvery(sp) : 0;
+    const ahead = f && f.round > 0 && f.stAt && f.stRate ? Math.min(f.stGain || 0, Math.max(0, Date.now() - f.stAt) * f.stRate) : 0, k = f && sp && every ? Math.max(0, Math.min(1, ((f.st || 0) + ahead) / every)) : 0;
+    const w = (k * 100).toFixed(1) + '%'; bars.forEach(b => { if (b.style.width !== w) b.style.width = w; }); }); };
+Q.on && Q.on('spellcast', e => { const t0 = document.querySelector('#view .cx-spell'); if (t0 && e && !t0.textContent.includes(e.name)) { document.querySelectorAll('#view .cx-art').forEach(x => x.remove()); try { place(); charge(); } catch (err) {} } document.querySelectorAll('#view .cx-spell').forEach(t => { t.classList.remove('cx-cast'); void t.offsetWidth; t.classList.add('cx-cast'); setTimeout(() => t.classList.remove('cx-cast'), 500); }); });
+UI.render = (...a) => { const r = render0(...a); try { place(); setTimeout(() => { place(); charge(); }, 0); } catch (e) {} return r; };
 })();
 
 </script>
@@ -65026,6 +65042,18 @@ Q.on('splat', (side, text, kind = '', delay = 0) => {
   else if (p.who === 'hero' && p.act === 'sparkle') later(t0 + p.at * 1000, () => { const c = heroPoint(13, 14); if (c) burst(...toFx(c[0], c[1]), ['#7cf08c', '#e8ffe0', '#b8f0a0'], 7, { speed: 14, dir: -Math.PI / 2, spread: 2.8, g: -30, life: .8, rise: 1 }); });
   else if (p.who === 'hero' && p.act === 'block') schedule(F.hero, 'block', t0 + p.at * 1000);
 });
+/* the readied spell casts on its own timer (owner, 11 Dec 2026: "make spell timing, target and whether it connected
+   readable"): a bolt in the spell's colour leaves a glow over the hero's head and lands on the creature as its number
+   shows, and a label names the spell and how it landed. Display only: the engine has already settled the cast. */
+Q.on('spellcast', e => { if (!e || UI.view !== 'combat' || document.hidden) return; const col = SPELL_COL[e.el] || '#c3ace7';
+  const label = () => { const el = document.getElementById('av-foe'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">${Q.esc(e.name)}${e.dmg ? e.weak ? ' · weak spot' : e.resist ? ' · resisted' : '' : ' missed'}</span>`, col); };
+  if (!live() || !ensure()) { setTimeout(label, 260); return; } const t0 = pnow(), land = t0 + 260;
+  const a = heroPoint(12, 36), b = foeChest(); if (a) burst(...toFx(a[0], a[1]), [col, '#ffffff'], 5, { speed: 12, spread: 6.2, g: 0, life: .3 });
+  if (a && b && fx.cv) shoot('bolt', toFx(a[0], a[1]), toFx(b[0] + (e.dmg ? 0 : -14), b[1] + (e.dmg ? 0 : -10)), t0, land, col);
+  later(land, () => { const c = foeChest(); if (e.dmg && c) burst(...toFx(c[0], c[1]), [col, '#ffffff'], 7, { speed: 44, dir: Math.PI * .15, spread: 2.4 });
+    label(); });
+});
+Q.on('spelldry', e => { if (UI.view !== 'combat' || document.hidden) return; const el = document.getElementById('av-you'); if (el && Q.floatAt) Q.floatAt(el, `<span class="fl-spell">Out of runes</span>`, '#e8d8c0'); });
 /* the killing blow: the creature dies when it visibly lands; the stage holds the next creature back while it does */
 Q.on('slain', () => {
   if (!live() || !ensure() || !F.foe.el) return;
