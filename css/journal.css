@@ -563,3 +563,6 @@
 }
 /* a locked row's requirement wraps rather than being cut off in the narrower left-to-right lists (owner, 11 Dec 2026) */
 @layer journal{@media (min-width:861px){:root:root:root #view .lr-flow .illustrated-card.locked>small,:root:root:root #view .lr-flow .illustrated-card.locked>small>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}:root:root:root #view .lr-flow .illustrated-card.locked{height:auto!important;min-height:40px!important;max-height:none!important}}}
+/* a long recipe name ("Iron throwing knives") wraps to two lines: the card grows to hold it rather than clipping it
+   (11 Dec 2026) */
+@layer journal{:root:root:root:root #view .activity-choices .illustrated-card:not(.locked){height:auto!important;min-height:78px!important;max-height:none!important;grid-template-rows:max-content max-content max-content!important}}
