@@ -810,8 +810,10 @@ dated line to the history file.
   hidden (another Space, minimised, a sleeping laptop) is caught up by the same rules, quietly (`tests/hidden-not-away.cjs`). Keep return summaries explicit about supplies or rules that stop a task.
 
 ### Hunting and Beastmastery (owner, 26 and 28 Nov: two separate things, no animal in both)
-- **Hunting** takes real game for its drops (docs/hunting.md). One hunting ground with five tier tabs
-  (`D.HUNT_GROUND`, js/hunt_tiers_data.js, js/hunt_stalk.js): 40 real animals, eight per tier, each on its own level,
+- **Hunting** takes real game for its drops (docs/hunting.md). One hunting ground with five tiers
+  (`D.HUNT_GROUND`, js/hunt_tiers_data.js, js/hunt_stalk.js), laid out left to right (owner, 8 Dec 2026: Melvor's flow):
+  the tiers in a column with each one's catches, that tier's animals, the picked animal large with its lures, odds and
+  Hunt, and the hunt's scene and steps in a fourth column only while that animal is being hunted (`.hunt-flow`): 40 real animals, eight per tier, each on its own level,
   small game and fowl low and great beasts (moose, bison, musk ox, walrus, polar bear) high; only the Hunting level
   matters, never the town. Each animal has its own drops (meat, feathers, down, pelts, hides, antler, horn, tallow,
   ivory) with real uses in Cooking, Crafting and the capture kit. None is a mythical beast or a combat creature.

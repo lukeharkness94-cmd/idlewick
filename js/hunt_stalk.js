@@ -219,9 +219,24 @@ const groundPage = () => {
       preparation: open ? lureRow(id) : '',
       info: `<div class="hunt-steps">${D.HUNT_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div><p class="dim" data-tip="text:${open ? esc(oddsLine(id)) : ''}">${Q.huntXpShown(id, true)} XP a catch · ${Q.huntXpShown(id, false)} if it gets away</p>${known && Q.huntLureLine(id) ? `<p class="hunt-lure-known">${ico('paw')} ${esc(Q.huntLureLine(id))}</p>` : ''}${drops.length ? `<div class="hunt-drops"><span class="k">Drops</span>${drops.map(x => `<span class="cw-drop" data-tip="item:${x}">${Q.itemIco(D.ITEMS[x])}</span>`).join('')}</div>` : ''}` }; });
   if (!choices.length) return ttabs + UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} animals here.`);
-  /* the catalogue's corner gives the tier's level band, not a town: the ground is the same from everywhere */
-  return ttabs + UI.taskPanel('hunting', `Hunting ground · ${T.name}`, 'hunt', choices, 'Hunt').replace(`>${D.TOWN[S().town].name}</small>`, `>Hunting ${T.lo}–${T.hi}</small>`);
+  /* left to right (owner, 8 Dec 2026: "redo hunting like this", Melvor's flow): the tiers, then that tier's animals,
+     then the one you picked, then the hunt itself, which only appears while it runs */
+  const sel = UI.taskChoice.hunting && animal(UI.taskChoice.hunting), pm = sel && sel.tier === UI.huntTier ? sel : Q.groundTier(UI.huntTier).find(m => L >= m.hl) || Q.groundTier(UI.huntTier)[0];
+  const known = pm && (S().beast.kills[pm.id] || 0) > 0, pOpen = pm && (L >= pm.hl || Q.questWantsAnimal(pm.id));
+  const portrait = pm ? `<div class="hf-portrait ${pOpen ? '' : 'blackout'}" aria-hidden="true">${Q.monSprite(pm, 128, '')}</div>` : '';
+  return UI.taskPanel('hunting', `Hunting ground · ${T.name}`, 'hunt', choices, 'Hunt')
+    .replace(`>${D.TOWN[S().town].name}</small>`, `>Hunting ${T.lo}–${T.hi}</small>`)
+    .replace('<div class="activity-workspace task-panel">', `<div class="activity-workspace task-panel hunt-flow">${groundsNav(L)}`)
+    .replace('<div class="activity-caption">', `<div class="activity-caption">${portrait}`)
+    .replace('<h2>Choose your quarry</h2>', `<h2>${esc(T.name)}</h2><small class="mono">Lv ${T.lo}–${T.hi}</small>`);
 };
+/* the first column: the five tiers, each with how many of its animals you have caught */
+const groundsNav = L => `<nav class="hunt-tiers hf-grounds panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Grounds</h2></div>${D.HUNT_TIERS.map((t, i) => {
+  const ms = Q.groundTier(i), caught = ms.filter(m => (S().beast.kills[m.id] || 0) > 0).length, open = L >= t.lo, on = i === UI.huntTier;
+  const here = Q.act && Q.act.kind === 'hunt' && ms.some(m => m.id === Q.act.id), quest = ms.some(m => Q.questWantsAnimal(m.id));
+  return `<button type="button" class="hf-ground ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="hunttier" data-a="${i}"${open ? '' : ` data-tip="text:Opens at Hunting ${t.lo}"`}>
+    <span class="hf-g-name">${open ? '' : ico('lock')}${esc(t.name)}${here ? '<i class="hf-dot" aria-label="Hunting here"></i>' : ''}${quest ? `<span class="hf-quest" aria-label="A quest wants an animal here">${ico('quest')}</span>` : ''}</span>
+    <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="hf-g-count" data-tip="text:${caught} of ${ms.length} caught">${caught}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(caught / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}</nav>`;
 UI.V.hunting = () => {
   if (!Q.skillUnlocked('hunting')) return UI.lockedPage('hunting');
   if (UI.huntMode === 'quarry') UI.huntMode = 'ground';

@@ -455,6 +455,49 @@
 :root #view .gb2 .gf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 :root #view .gb2 .gf-bar>:is(.gf-regions,.gf-tools){display:contents}
 :root #view .gb2 .gf-bar .gf-search{flex:1 1 160px}
+/* ---- Hunting, left to right (owner, 8 Dec 2026: "redo hunting like this", Melvor's flow): the tiers, that tier's
+   animals, the one you picked, and the hunt itself, which only takes a column while it runs (js/hunt_stalk.js) ---- */
+@layer journal{
+@media (min-width:861px){
+:root:root:root #view>.activity-workspace.hunt-flow{grid-template-columns:220px 320px minmax(0,1fr)!important;align-items:stretch!important}
+:root:root.lw-1600 #view>.activity-workspace.hunt-flow{grid-template-columns:180px 300px minmax(0,1fr)!important}
+:root:root:root #view .hunt-flow>.hf-grounds{grid-column:1!important;grid-row:1!important;width:auto!important;justify-self:stretch!important;max-width:none!important;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-3) var(--sp-4);margin:0;min-height:0;overflow-y:auto;align-self:start}
+:root:root:root #view .hunt-flow>.workspace-options{grid-column:2!important;grid-row:1!important;min-width:0}
+:root:root:root #view .hunt-flow>.workspace-focus{grid-column:3!important;grid-row:1!important;min-width:0}
+:root:root:root #view .hf-grounds .phead{margin:0 0 var(--sp-1)!important}
+:root:root:root #view .hf-ground{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "lv c" "b b";gap:2px 8px;align-items:center;text-align:left;padding:8px 12px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);cursor:pointer;font:inherit}
+:root:root:root #view .hf-ground.on{background:var(--nav-on)}
+:root:root:root #view .hf-ground.locked{opacity:.72}
+:root:root:root #view .hf-ground .hf-g-name{grid-area:n;display:flex;align-items:center;gap:6px;font:400 var(--fs-ctl)/1.1 var(--f-px);white-space:nowrap}
+:root:root:root #view .hf-ground>small.mono{grid-area:lv;white-space:nowrap;font:400 var(--fs-tag)/1.2 var(--f-body)}
+:root:root:root #view .hf-ground .hf-g-count{grid-area:c;white-space:nowrap;font:400 var(--fs-tag)/1.2 var(--f-body);color:inherit}
+:root:root:root #view .hf-ground>.bar{grid-area:b;height:6px;margin-top:4px}
+:root:root:root #view .hf-ground .hf-dot{width:9px;height:9px;border-radius:50%;background:var(--go);box-shadow:0 0 0 2px var(--ctl-ink)}
+:root:root:root #view .hf-ground .hf-quest{display:inline-flex}
+/* the stage: the picked animal alone until you hunt it; then the scene takes the right-hand half */
+:root:root:root #view .hunt-flow .activity-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
+:root:root:root #view .hunt-flow .activity-stage>.activity-scene,:root:root:root #view .hunt-flow .activity-stage>.activity-under{display:none!important}
+:root:root:root #view .hunt-flow .activity-stage>.activity-caption{grid-column:1!important;grid-row:1!important}
+:root:root:root #view .hunt-flow .activity-stage.working{grid-template-columns:minmax(340px,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+:root:root:root #view .hunt-flow .activity-stage.working>.activity-caption{grid-row:1/-1!important}
+:root:root:root #view .hunt-flow .activity-stage.working>.activity-scene{display:flex!important;grid-column:2!important;grid-row:1!important;width:100%!important;max-width:720px!important}
+:root:root:root #view .hunt-flow .activity-stage.working>.activity-under{display:flex!important;grid-column:2!important;grid-row:2!important}
+:root:root:root #view .hunt-flow .hf-portrait{display:flex;justify-content:center;align-items:flex-end;min-height:150px;padding:8px 0 14px;background:radial-gradient(ellipse 34% 8px at 50% calc(100% - 12px),rgb(0 0 0/.28),transparent 70%)}
+:root:root:root #view .hunt-flow .activity-stage.working .hf-portrait{display:none}
+:root:root:root #view .hunt-flow .hf-portrait.blackout img{filter:brightness(0) opacity(.45)}
+:root:root:root #view .hunt-flow .hf-portrait img{width:128px!important;height:128px!important;max-width:none!important;max-height:none!important;image-rendering:pixelated}
+:root:root:root #view .hunt-flow .hunt-track-steps{flex-wrap:wrap!important}
+:root:root:root #view .hunt-flow .hunt-track-steps li{flex:0 0 auto!important;width:auto!important;max-width:none!important;display:flex!important;align-items:center!important;gap:5px!important}
+:root:root:root #view .hunt-flow .hunt-track-steps li>span{flex:none!important;position:static!important}
+:root:root:root #view .hunt-flow .hunt-track-steps .ht-name{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked){grid-template-columns:64px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-content:center!important;height:auto!important;min-height:80px!important;max-height:none!important;row-gap:2px!important}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>.choice-art{grid-column:1!important;grid-row:1/-1!important}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>b{grid-column:2!important;grid-row:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>small{grid-column:2!important;grid-row:2!important;display:flex!important;align-items:center;gap:4px;white-space:nowrap}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>.choice-state{grid-column:2!important;grid-row:3!important;justify-self:start!important;text-align:left!important;position:static!important}
+}
+@media (max-width:860px){:root:root:root #view .hf-grounds{display:flex;flex-wrap:wrap;gap:8px;padding:10px}:root:root:root #view .hf-grounds>.phead{flex-basis:100%}:root:root:root #view .hf-ground{flex:1 1 140px;display:grid;text-align:left;padding:6px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift)}:root:root:root #view .hf-ground.on{background:var(--nav-on)}:root:root:root #view .hunt-flow .hf-portrait{display:none}}
+}
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -56754,9 +56797,24 @@ const groundPage = () => {
       preparation: open ? lureRow(id) : '',
       info: `<div class="hunt-steps">${D.HUNT_STEPS.map(s => `<span>${ico(s[2])}${s[0]}</span>`).join('<i aria-hidden="true">→</i>')}</div><p class="dim" data-tip="text:${open ? esc(oddsLine(id)) : ''}">${Q.huntXpShown(id, true)} XP a catch · ${Q.huntXpShown(id, false)} if it gets away</p>${known && Q.huntLureLine(id) ? `<p class="hunt-lure-known">${ico('paw')} ${esc(Q.huntLureLine(id))}</p>` : ''}${drops.length ? `<div class="hunt-drops"><span class="k">Drops</span>${drops.map(x => `<span class="cw-drop" data-tip="item:${x}">${Q.itemIco(D.ITEMS[x])}</span>`).join('')}</div>` : ''}` }; });
   if (!choices.length) return ttabs + UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} animals here.`);
-  /* the catalogue's corner gives the tier's level band, not a town: the ground is the same from everywhere */
-  return ttabs + UI.taskPanel('hunting', `Hunting ground · ${T.name}`, 'hunt', choices, 'Hunt').replace(`>${D.TOWN[S().town].name}</small>`, `>Hunting ${T.lo}–${T.hi}</small>`);
+  /* left to right (owner, 8 Dec 2026: "redo hunting like this", Melvor's flow): the tiers, then that tier's animals,
+     then the one you picked, then the hunt itself, which only appears while it runs */
+  const sel = UI.taskChoice.hunting && animal(UI.taskChoice.hunting), pm = sel && sel.tier === UI.huntTier ? sel : Q.groundTier(UI.huntTier).find(m => L >= m.hl) || Q.groundTier(UI.huntTier)[0];
+  const known = pm && (S().beast.kills[pm.id] || 0) > 0, pOpen = pm && (L >= pm.hl || Q.questWantsAnimal(pm.id));
+  const portrait = pm ? `<div class="hf-portrait ${pOpen ? '' : 'blackout'}" aria-hidden="true">${Q.monSprite(pm, 128, '')}</div>` : '';
+  return UI.taskPanel('hunting', `Hunting ground · ${T.name}`, 'hunt', choices, 'Hunt')
+    .replace(`>${D.TOWN[S().town].name}</small>`, `>Hunting ${T.lo}–${T.hi}</small>`)
+    .replace('<div class="activity-workspace task-panel">', `<div class="activity-workspace task-panel hunt-flow">${groundsNav(L)}`)
+    .replace('<div class="activity-caption">', `<div class="activity-caption">${portrait}`)
+    .replace('<h2>Choose your quarry</h2>', `<h2>${esc(T.name)}</h2><small class="mono">Lv ${T.lo}–${T.hi}</small>`);
 };
+/* the first column: the five tiers, each with how many of its animals you have caught */
+const groundsNav = L => `<nav class="hunt-tiers hf-grounds panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Grounds</h2></div>${D.HUNT_TIERS.map((t, i) => {
+  const ms = Q.groundTier(i), caught = ms.filter(m => (S().beast.kills[m.id] || 0) > 0).length, open = L >= t.lo, on = i === UI.huntTier;
+  const here = Q.act && Q.act.kind === 'hunt' && ms.some(m => m.id === Q.act.id), quest = ms.some(m => Q.questWantsAnimal(m.id));
+  return `<button type="button" class="hf-ground ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="hunttier" data-a="${i}"${open ? '' : ` data-tip="text:Opens at Hunting ${t.lo}"`}>
+    <span class="hf-g-name">${open ? '' : ico('lock')}${esc(t.name)}${here ? '<i class="hf-dot" aria-label="Hunting here"></i>' : ''}${quest ? `<span class="hf-quest" aria-label="A quest wants an animal here">${ico('quest')}</span>` : ''}</span>
+    <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="hf-g-count" data-tip="text:${caught} of ${ms.length} caught">${caught}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(caught / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}</nav>`;
 UI.V.hunting = () => {
   if (!Q.skillUnlocked('hunting')) return UI.lockedPage('hunting');
   if (UI.huntMode === 'quarry') UI.huntMode = 'ground';

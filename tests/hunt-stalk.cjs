@@ -9,8 +9,8 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.evaluate(() => { DQ.paused = true; DQ.S.settings.muted = true; DQ.S.tut.hidden = true; DQ.S.tut.prepareCombat = false; DQ.closeModal && DQ.closeModal(); });
     /* 1. the Hunting page opens on the hunting ground with the town's animals */
     const r1 = await p.evaluate(() => { DQ.S.unlocked.hunting = true; DQ.S.xp.hunting = DQ.data.XPF[3]; DQ.ui.huntMode = undefined; DQ.go('hunting');
-      const v = document.querySelector('#view'); return { tab: v.querySelector('.hunt-mode-tabs .on')?.textContent.trim(), cards: v.querySelectorAll('.activity-choices .choice, .activity-choices [data-do="taskpick"], .activity-choices .card').length, head: v.querySelector('.activity-choices h2')?.textContent }; });
-    assert.equal(r1.tab, 'Hunting ground'); assert.equal(r1.head, 'Choose your quarry');
+      const v = document.querySelector('#view'); return { tab: v.querySelector('.hunt-mode-tabs .on')?.textContent.trim(), cards: v.querySelectorAll('.activity-choices .choice, .activity-choices [data-do="taskpick"], .activity-choices .card').length, head: v.querySelector('.activity-choices h2')?.textContent, tier: v.querySelector('.hf-ground.on .hf-g-name')?.textContent.trim() }; });
+    assert.equal(r1.tab, 'Hunting ground'); assert.ok(r1.tier && r1.head === r1.tier, 'the list is headed by the chosen tier ' + JSON.stringify(r1));
     /* 2. a catch is a kill for quests, the field guide and drops; it pays Hunting XP and no combat XP; one lure is laid */
     const r2 = await p.evaluate(() => { const before = { ...DQ.S.xp }; DQ.S.inv.grain_mash = 5; const rnd = Math.random; Math.random = () => .01;
       const qev = []; const q0 = DQ.qev; DQ.qev = (...a) => { qev.push(a.slice(0, 2).join(':')); return q0(...a); };

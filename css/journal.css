@@ -448,3 +448,46 @@
 :root #view .gb2 .gf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 :root #view .gb2 .gf-bar>:is(.gf-regions,.gf-tools){display:contents}
 :root #view .gb2 .gf-bar .gf-search{flex:1 1 160px}
+/* ---- Hunting, left to right (owner, 8 Dec 2026: "redo hunting like this", Melvor's flow): the tiers, that tier's
+   animals, the one you picked, and the hunt itself, which only takes a column while it runs (js/hunt_stalk.js) ---- */
+@layer journal{
+@media (min-width:861px){
+:root:root:root #view>.activity-workspace.hunt-flow{grid-template-columns:220px 320px minmax(0,1fr)!important;align-items:stretch!important}
+:root:root.lw-1600 #view>.activity-workspace.hunt-flow{grid-template-columns:180px 300px minmax(0,1fr)!important}
+:root:root:root #view .hunt-flow>.hf-grounds{grid-column:1!important;grid-row:1!important;width:auto!important;justify-self:stretch!important;max-width:none!important;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-3) var(--sp-4);margin:0;min-height:0;overflow-y:auto;align-self:start}
+:root:root:root #view .hunt-flow>.workspace-options{grid-column:2!important;grid-row:1!important;min-width:0}
+:root:root:root #view .hunt-flow>.workspace-focus{grid-column:3!important;grid-row:1!important;min-width:0}
+:root:root:root #view .hf-grounds .phead{margin:0 0 var(--sp-1)!important}
+:root:root:root #view .hf-ground{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "lv c" "b b";gap:2px 8px;align-items:center;text-align:left;padding:8px 12px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);cursor:pointer;font:inherit}
+:root:root:root #view .hf-ground.on{background:var(--nav-on)}
+:root:root:root #view .hf-ground.locked{opacity:.72}
+:root:root:root #view .hf-ground .hf-g-name{grid-area:n;display:flex;align-items:center;gap:6px;font:400 var(--fs-ctl)/1.1 var(--f-px);white-space:nowrap}
+:root:root:root #view .hf-ground>small.mono{grid-area:lv;white-space:nowrap;font:400 var(--fs-tag)/1.2 var(--f-body)}
+:root:root:root #view .hf-ground .hf-g-count{grid-area:c;white-space:nowrap;font:400 var(--fs-tag)/1.2 var(--f-body);color:inherit}
+:root:root:root #view .hf-ground>.bar{grid-area:b;height:6px;margin-top:4px}
+:root:root:root #view .hf-ground .hf-dot{width:9px;height:9px;border-radius:50%;background:var(--go);box-shadow:0 0 0 2px var(--ctl-ink)}
+:root:root:root #view .hf-ground .hf-quest{display:inline-flex}
+/* the stage: the picked animal alone until you hunt it; then the scene takes the right-hand half */
+:root:root:root #view .hunt-flow .activity-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
+:root:root:root #view .hunt-flow .activity-stage>.activity-scene,:root:root:root #view .hunt-flow .activity-stage>.activity-under{display:none!important}
+:root:root:root #view .hunt-flow .activity-stage>.activity-caption{grid-column:1!important;grid-row:1!important}
+:root:root:root #view .hunt-flow .activity-stage.working{grid-template-columns:minmax(340px,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+:root:root:root #view .hunt-flow .activity-stage.working>.activity-caption{grid-row:1/-1!important}
+:root:root:root #view .hunt-flow .activity-stage.working>.activity-scene{display:flex!important;grid-column:2!important;grid-row:1!important;width:100%!important;max-width:720px!important}
+:root:root:root #view .hunt-flow .activity-stage.working>.activity-under{display:flex!important;grid-column:2!important;grid-row:2!important}
+:root:root:root #view .hunt-flow .hf-portrait{display:flex;justify-content:center;align-items:flex-end;min-height:150px;padding:8px 0 14px;background:radial-gradient(ellipse 34% 8px at 50% calc(100% - 12px),rgb(0 0 0/.28),transparent 70%)}
+:root:root:root #view .hunt-flow .activity-stage.working .hf-portrait{display:none}
+:root:root:root #view .hunt-flow .hf-portrait.blackout img{filter:brightness(0) opacity(.45)}
+:root:root:root #view .hunt-flow .hf-portrait img{width:128px!important;height:128px!important;max-width:none!important;max-height:none!important;image-rendering:pixelated}
+:root:root:root #view .hunt-flow .hunt-track-steps{flex-wrap:wrap!important}
+:root:root:root #view .hunt-flow .hunt-track-steps li{flex:0 0 auto!important;width:auto!important;max-width:none!important;display:flex!important;align-items:center!important;gap:5px!important}
+:root:root:root #view .hunt-flow .hunt-track-steps li>span{flex:none!important;position:static!important}
+:root:root:root #view .hunt-flow .hunt-track-steps .ht-name{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked){grid-template-columns:64px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-content:center!important;height:auto!important;min-height:80px!important;max-height:none!important;row-gap:2px!important}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>.choice-art{grid-column:1!important;grid-row:1/-1!important}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>b{grid-column:2!important;grid-row:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>small{grid-column:2!important;grid-row:2!important;display:flex!important;align-items:center;gap:4px;white-space:nowrap}
+:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>.choice-state{grid-column:2!important;grid-row:3!important;justify-self:start!important;text-align:left!important;position:static!important}
+}
+@media (max-width:860px){:root:root:root #view .hf-grounds{display:flex;flex-wrap:wrap;gap:8px;padding:10px}:root:root:root #view .hf-grounds>.phead{flex-basis:100%}:root:root:root #view .hf-ground{flex:1 1 140px;display:grid;text-align:left;padding:6px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift)}:root:root:root #view .hf-ground.on{background:var(--nav-on)}:root:root:root #view .hunt-flow .hf-portrait{display:none}}
+}
