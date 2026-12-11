@@ -3,8 +3,6 @@
    of animals. The stage reuses the hunt's step strip, trap and scene classes from hearthside.css (the capture scene
    also carries .hunt); this file adds the one row above the workspace (tier tabs, then the counts) and a kept animal
    settling beside the trap instead of fading out. */
-.capture-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:0 0 8px;flex:none}
-.capture-bar>.hunt-tiers{margin:0}
 .capture-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:var(--fs-meta)}
 .capture-sum{display:inline-flex;align-items:center;gap:6px}
 .capture-sum .k{margin:0}

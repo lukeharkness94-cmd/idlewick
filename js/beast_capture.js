@@ -237,19 +237,26 @@ UI.captureView = () => {
   if (UI.captureTier === undefined) UI.captureTier = defaultTier();
   const T = D.HUNT_TIERS[UI.captureTier], L = Q.lvl('beastmastery'), C = rec();
   const mine = D.MYTHS.filter(m => S().pets.owned[pid(m.id)]).length;
-  /* one row above the workspace, like Hunting's: the tier tabs, then how many you have caught (and the last tries) */
-  const tabs = UI.huntTierTabs ? UI.huntTierTabs(UI.captureTier, 'capturetier', L) : '';
+  /* how many you have caught (and the last reads), at the foot of the tier column */
   const sum = `<span class="capture-sum" data-tip="text:Mythical beasts caught alive and kept. Higher Beastmastery, better reads."><span class="k">Caught alive</span><b class="mono">${mine}/${D.MYTHS.length}</b></span>${C.recent.length ? `<span class="hunt-recent" aria-label="Last reads"><span class="k">Last ${C.recent.length} reads</span>${C.recent.map(r => { const good = r.c || r.r; return `<i class="${good ? 'ok' : 'fail'}" title="${r.c ? (r.k ? 'Kept' : 'Let go') : r.r ? 'Came closer' : 'Backed off'}"></i>`; }).join('')}<b class="mono">${C.recent.filter(r => r.c || r.r).length}/${C.recent.length}</b></span>` : ''}${expeditionLine()}`;
-  const head = `<div class="capture-bar">${tabs}<div class="capture-head">${sum}</div></div>`;
+  /* left to right like Hunting (owner, 11 Dec 2026: "crack on with Sailing, Capture and Fieldwork"): the tiers in a
+     column, then that tier's beasts, then the one you picked; the scene only while a try runs */
+  const nav = `<nav class="hunt-tiers lr-cats panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Tiers</h2></div>${D.HUNT_TIERS.map((t, i) => {
+    const ms = tierList(i), kept = ms.filter(m => owned(m.id)).length, open = L >= t.lo, on = i === UI.captureTier, here = Q.act && Q.act.kind === 'capture' && ms.some(m => m.id === Q.act.id);
+    return `<button type="button" class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="capturetier" data-a="${i}"${open ? '' : ` data-tip="text:Opens at Beastmastery ${t.lo}"`}>
+      <span class="lr-c-name">${open ? '' : ico('lock')}${esc(t.name)}${here ? '<i class="lr-dot" aria-label="Capturing here"></i>' : ''}</span>
+      <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${kept} of ${ms.length} kept">${kept}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(kept / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}<span class="lr-push"></span><div class="capture-head lr-sum">${sum}</div></nav>`;
+  const head = '';
   const choices = tierList(UI.captureTier).map(m => { const id = m.id, open = L >= m.bl, seen = Q.mythSeen(id), mineNow = owned(id), need = open ? Q.captureNeed(id) : '', trust = D.TRUST[Q.captureTrust(id)], p = D.PET[pid(id)], K = Q.captureKit(id), learned = seen ? Q.captureReadLine(id) : '';
     return { id, name: seen ? m.name : '???', artKind: 'creature', artId: id, yieldId: null, locked: !open, revealed: false, blocked: !open || !!need, reason: open ? need : `Requires Beastmastery ${m.bl}`, short: open ? '' : `Lv ${m.bl}`,
       caption: mineNow ? 'In your pens' : `${D.CAPTURE_KINDS[m.kind]} · Lv ${m.bl}`, stateText: need ? need.replace(/^Needs /, 'No ') : mineNow ? `${trust} · tag & release` : trust,
       tip: learned ? `${m.name} · ${learned}` : '',
       info: `${kitLine(K)}${trustChips(id)}${open ? planBlock(id) : ''}<p class="dim">Each try you approach, read it and answer. A good read brings it a stage closer; a bad one sets it back a stage, and it stays. At Trusting the ${esc(D.ITEMS[K.tool].name.toLowerCase())} springs. ${Q.captureXpShown(id, true)} Beastmastery XP a capture, ${Q.captureXpShown(id, false)} for a try that does not end in one.</p>${learned ? `<p class="capture-learned">${ico('book')}${esc(learned)}</p>` : ''}${seen ? `<p class="capture-note">${esc(m.note)}</p>` : ''}<p class="capture-gives">${mineNow ? `${ico('paw')} Already yours: a capture is let go again, for the XP.` : `${ico('paw')} Keep it as a beast. As your companion: ${esc(p ? p.text : 'a small bonus')}.`}</p>` }; });
-  if (!choices.length) return head + UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} beasts.`);
+  if (!choices.length) return head + `<div class="activity-workspace task-panel lr-flow">${nav}${UI.emptyState('lens', 'Not a hoofprint.', `No ${esc(T.name.toLowerCase())} beasts.`)}</div>`;
   const h = UI.taskPanel('beastmastery', `Capture · ${T.name}`, 'capture', choices, 'Capture')
     .replace(`>${D.TOWN[S().town].name}</small>`, `>Beastmastery ${T.lo}–${T.hi}</small>`).replace('activity-scene capture ', 'activity-scene capture hunt ')
-    .replace('<h2>Choose your spot</h2>', '<h2>Choose a beast</h2>');
+    .replace('<h2>Choose your spot</h2>', `<h2>${esc(T.name)}</h2><small class="mono">Lv ${T.lo}–${T.hi}</small>`)
+    .replace('activity-workspace task-panel lr-flow lr-list">', `activity-workspace task-panel lr-flow">${nav}`);
   /* a beast's card tooltip names what you have learned about it */
   return head + choices.reduce((out, c) => c.tip && !c.locked ? out.replace(`data-task-id="${c.id}" class="illustrated-card`, `data-tip="text:${esc(c.tip)}" data-task-id="${c.id}" class="illustrated-card`) : out, h);
 };

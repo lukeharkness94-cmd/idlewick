@@ -19,6 +19,6 @@ assert.ok(await p.locator('.pen.ps-nap[data-id="bond_wolf"]').count()===1,'pen s
 assert.ok(await p.locator('[data-do="beastfeed"]').isDisabled(),'cannot feed a napping beast again');
 /* wooden-trap fieldwork moved from the ranch to Hunting (16 Nov Hunting/Crafting slice): the ranch keeps its shed tab only */
 /* captures replaced the Trapper's shed (26 Nov 2026): two tabs, Ranch and Capture */
-await p.locator('.ranch-tabs [data-a="capture"]').click();await p.waitForTimeout(300);assert.ok(await p.locator('#view > .capture-bar').isVisible(),'capture tab opens');assert.equal(await p.locator('.ranch-tabs [data-a="field"], .ranch-tabs [data-a="shed"]').count(),0,'no shed or fieldwork tab on the ranch');
+await p.locator('.ranch-tabs [data-a="capture"]').click();await p.waitForTimeout(300);assert.ok(await p.locator('#view .lr-cats .capture-head').isVisible(),'capture tab opens');assert.equal(await p.locator('.ranch-tabs [data-a="field"], .ranch-tabs [data-a="shed"]').count(),0,'no shed or fieldwork tab on the ranch');
 await p.locator('.ranch-tabs [data-a="ranch"]').click();await p.waitForTimeout(300);assert.ok(await p.locator('.pen-grid').isVisible(),'ranch tab returns');
 assert.deepEqual(errors,[]);await b.close();console.log('PASS ranch: pens, shelf, feeding trains and naps, ranch and capture tabs');})();
