@@ -33,25 +33,25 @@ const CLOSERS = {
   /* Willowbrook's closer keeps its two approaches (js/muse_side_stories.js holds its objectives and its recipe) */
   wb_granary: { routed: true, thanks: 'They ate the lot and stayed for the washing-up, which has never happened. You’ve the keeping of the granary now. It’s mostly sweeping.' },
   mb_bellhares: { obj: [O('harvest', 'strawberry', 10, 'Bring in 10 strawberries before the moon'), H('Granny Bramble')], host: { item: 'baked_potato', n: 2, lines: ['Granny Bramble takes the chair nearest the fire and both potatoes.', '“There she is. The hare moon. My mother watched it from this same sort of chair and told me the cake while it rose. So. Four strawberries, and you mustn’t rush the eggs.”', 'She tells it once, slowly. You are fairly sure she is checking you are listening.'] },
-    blurb: 'The hare moon’s nearly up, dear, and I’ve nobody to watch it with since the goats lost interest. Bring in ten strawberries before it rises, then have me round to your fire. Two baked potatoes will do. I’ll bring the recipe my mother wouldn’t write down.',
-    thanks: 'That’s the first hare moon I’ve seen from a chair in years. The recipe’s yours now. Don’t write it down.' },
+    blurb: 'The hare moon’s nearly up, dear, and the goats have lost interest. Bring strawberries, then have me round for two baked potatoes. I’ll bring the recipe my mother wouldn’t write down.',
+    thanks: 'First hare moon I’ve seen from a chair in years. The recipe’s yours now. Don’t write it down.' },
   sm_fleet: { obj: [O('deliver', 'bar_iron', 10, 'Bring 10 iron bars for the fittings'), R('saltmere', 1)],
-    blurb: 'The fleet’s held together with rope and optimism. Ten iron bars would do it. And the yard works better when the harbour looks as if somebody loves it, so mend something down there too. Then my crew owes you one, and we pay in carpentry.',
-    thanks: 'Fittings on, hulls tight. The yard owed you, so we did the next job on the harbour list ourselves. Don’t look surprised. We can build.' },
+    blurb: 'The fleet’s held together with rope and optimism. Bring iron bars for the fittings and mend something on the harbour. My crew pays its debts in carpentry.',
+    thanks: 'Fittings on, hulls tight. We owed you, so the crew did the next job on the harbour list. Don’t look surprised. We can build.' },
   ip_longnight: { obj: [O('deliver', 'swordfish', 10, 'Stock the watch with 10 cooked swordfish'), H('Captain Hrod')], host: { item: 'lobster', n: 2, lines: ['Captain Hrod sits as if the chair might be an ambush, then eats both lobsters without putting his gloves down.', '“Thirty winters I’ve stood the long night. Never once sat it. Don’t tell the garrison this is pleasant.”', 'He leaves a watch-lamp on your mantel on the way out, and pretends he forgot it.'] },
-    blurb: 'The long night’s coming and the watch eats like a siege. Ten cooked swordfish for the stores. And I am told, by people who outrank me in no way, that I should sit down for one evening first. Your hearth will do. Two lobsters.',
-    thanks: 'The watch is fed and I have sat down. Once. Keep the lamp. It’s seen every long night since my grandfather’s, and it wants a better view.' },
+    blurb: 'The long night’s coming. Swordfish for the watch’s stores, please. And I’m told, by people who don’t outrank me, to sit down for one evening. Your hearth. Two lobsters.',
+    thanks: 'The watch is fed, and I have sat down. Once. Keep the lamp. It’s seen three generations of long nights and wants a better view.' },
   gf_wraithlight: { obj: [O('cook', 'monkfish', 15, 'Cook 15 monkfish for the road'), O('deliver', 'monkfish', 10, 'Carry 10 cooked monkfish to Mother Alder'), R('gloomfen', 1)],
-    blurb: 'The wraithlights only lead people astray who are cold and hungry, child. Feed the road and they have nobody to lead. Cook monkfish, bring me ten for the walkers, and mend one thing in the fen so there is somewhere warm to walk to.',
-    thanks: 'Nobody followed a light last night. One followed your animal home instead, and stayed. I should let it. It seems to like the work.' },
+    blurb: 'The wraithlights only take the cold and hungry, child. Feed the road and they’ve nobody to lead. Cook monkfish for the walkers, and mend somewhere warm for them to reach.',
+    thanks: 'Nobody followed a light last night. One followed your animal home instead and stayed. I should let it. It seems to like the work.' },
   ef_furnace: { obj: [O('smith', '*', 10, 'Smith 10 pieces at the cooling anvils'), R('emberfall', 2)],
-    blurb: 'The furnace heart’s gone quiet, and a quiet furnace is only a hole with opinions. Work the cooling anvils, ten pieces, anything. And put two of this town’s buildings back on their feet. A furnace wants a town to be warm at.',
-    thanks: 'She’s drawing again. Stand here. Watch what I do with the coal. Nobody taught me this, I stole it by watching, and now so have you.' },
+    blurb: 'The furnace heart’s gone quiet, and a quiet furnace is only a hole with opinions. Work the cooling anvils, anything at all, and get the town’s buildings back on their feet.',
+    thanks: 'She’s drawing again. Watch what I do with the coal. I stole this by watching, and now so have you.' },
   sr_hermit: { obj: [O('harvest', 'starfruit', 10, 'Bring in 10 starfruit as a gift'), H('Abbot Seren')], host: { item: 'honey_roast', n: 1, lines: ['Abbot Seren arrives with the hermit’s riddle folded in his sleeve and reads it aloud between mouthfuls.', '“What is given whole, shared out, and larger afterwards? We have had four hundred years of clever answers.”', 'He looks at the empty plate, then at the fire, then at you, and starts to laugh.'] },
-    blurb: 'The hermit left us a riddle and four centuries of headaches. I have stopped trying to answer it at a desk. Bring in ten starfruit for the brothers, and let me bring the riddle to your hearth. A honey roast would help me think.',
-    thanks: 'Supper. The answer was supper. Four hundred years. I shall tell the brothers gently, and I shall tell them you got there first.' },
+    blurb: 'The hermit left us a riddle and four centuries of headaches. Bring in starfruit, then let me bring the riddle to your hearth. A honey roast would help me think.',
+    thanks: 'Supper. The answer was supper. Four hundred years. I shall tell the brothers gently, and that you got there first.' },
   hc_bloom: { obj: [R('hollow', 2), H('The Last Herald')], host: { item: 'pumpkin_pie', n: 1, lines: ['The Last Herald stands in your doorway a long moment before coming in. It has been some time since anyone asked.', '“There is one flower left in the Hollow. It has not opened in my lifetime. I think it has been waiting for a window with somebody behind it.”', 'The pot goes on your shelf. By the time the pie is finished, the bud has turned towards the fire.'] },
-    blurb: 'A town is not the stone. Put two of the Hollow’s buildings right, so that there is something to come home to. Then, if you will have me, I should like to sit at a fire that is not a memorial. I will bring the last thing here that still grows.',
+    blurb: 'Put some of the Hollow’s buildings right. Then I would like to sit at a fire that is not a memorial. I will bring the last thing here that still grows.',
     thanks: 'It opened this morning. I was not there to see it, which is as it should be. It is your window it chose.' }
 };
 for (const [id, c] of Object.entries(CLOSERS)) { const q = D.QM[id]; if (!q) { delete CLOSERS[id]; continue; }
@@ -110,16 +110,16 @@ DQ.questmaster = () => !!S() && DQ.questmasterCount() >= DQ.questmasterGoal();
 { const a = (D.ACH || []).find(x => x.name === 'Questmaster'); if (a) { a.goal = DQ.questmasterGoal(); a.val = () => DQ.questmasterCount(); a.desc = `Complete all ${a.goal} story, working and errand quests.`; } }
 const W = (id, giver, town, name, req, blurb, obj, reward, thanks, host) => { if (D.QM[id]) return; const q = { id, town, name, giver, adv: 1, req, blurb, obj, reward, thanks, spoken: true, tier: 'story', wick: true, cosy: true }; if (host) q.host = host; D.QUESTS.push(q); D.QM[id] = q; };
 W('wick_supper', 'Elder Wren', 'willowbrook', 'The Wick at Rest: Supper for Wren', null,
-  'You have done every job this valley had, and I have run out of things to ask for. So this is not a job. Come and let me sit by your fire for once. Bring bread. I will bring the letter I wrote you, the first one. I kept a copy. I wanted to see how it turned out.',
-  [H('Elder Wren')], { xp: { cooking: 20000 }, coins: 5000 }, 'It turned out well. Better than the letter deserved. Mabel wants a word with you next, and by a word she means a table.',
+  'Every job is done, pet. Let me sit by your fire for once, and bring bread. I kept a copy of my first letter to you. I want to see how it turned out.',
+  [H('Elder Wren')], { xp: { cooking: 20000 }, coins: 5000 }, 'It turned out well. Better than the letter deserved. Mabel wants a word next. By a word, she means a table.',
   { item: 'bread', n: 3, lines: ['Elder Wren reads you the first letter aloud, the one that slid under your door. There are crossings-out you never saw.', '“I wrote ‘the village needs a hero’ and crossed it out. Too grand. Then ‘the village needs a hand’. That stayed.”', 'She eats the bread, folds the letter, and puts it on your mantel instead of back in her sleeve.'] });
 W('wick_table', 'Mabel the Cook', 'willowbrook', 'The Wick at Rest: The Long Table', 'wick_supper',
-  'One table, the length of the lane, every town on it. I’ve the chairs. I haven’t the food, because I’ve been busy borrowing chairs. Three honey roasts, three pumpkin pies, three berry cakes. And don’t tell me you’re not a cook. I taught you.',
+  'One table the length of the lane, every town round it. I’ve borrowed the chairs, love. Now I need the food. Don’t tell me you can’t cook. I taught you.',
   [O('deliver', 'honey_roast', 3, 'Bring 3 honey roasts'), O('deliver', 'pumpkin_pie', 3, 'Bring 3 pumpkin pies'), O('deliver', 'berry_cake', 3, 'Bring 3 berry cakes')], { xp: { cooking: 60000 }, coins: 8000 },
-  'Hrod sat next to Granny Bramble and lost an argument about goats. The Herald had seconds. I’m not crying, it’s the onions, there were no onions.');
+  'Hrod sat by Granny Bramble and lost an argument about goats. I’m not crying, it’s the onions. There were no onions.');
 W('wick_rest', 'Elder Wren', 'willowbrook', 'The Wick at Rest: Lights Out', 'wick_table',
-  'One last thing, and then I shall stop writing you letters. Well. Fewer letters. See that all of Willowbrook is mended, every building, and then come and help me put the lamps out. A village that can sleep is a finished job.',
-  [R('willowbrook', 6), H('Elder Wren')], { xp: { cooking: 40000 }, coins: 15000 }, 'There. Every lamp out but yours. Leave that one. Somebody ought to keep a wick lit, and you have the knack.',
+  'One last thing, pet, then I stop writing you letters. Well, fewer. Mend all of Willowbrook, then help me put the lamps out. A village that can sleep is a finished job.',
+  [R('willowbrook', 6), H('Elder Wren')], { xp: { cooking: 40000 }, coins: 15000 }, 'Every lamp out but yours. Leave that one. Somebody ought to keep a wick lit, and you have the knack.',
   { item: 'market_stew', n: 1, lines: ['You and Elder Wren walk the lane at dusk, lamp by lamp. She does the low ones. You do the ones she pretends she can reach.', '“When I wrote to you there was one light in this village, and it was mine, and I was thinking of putting it out.”', 'At your door she stops. Yours is the last one burning. She looks at it for a while, and leaves it.'] });
 for (const id of WICK_IDS) { const q = D.QM[id]; if (q && q.host && !D.ITEMS[q.host.item]) q.host.item = 'bread'; }
 LAST.wick_rest = { kind: 'title', name: 'Keeper of the Wick', text: 'A title to wear' };

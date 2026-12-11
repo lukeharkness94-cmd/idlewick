@@ -35,8 +35,8 @@ for (const [sk, config] of Object.entries(D.DEPTH_CFG)) {
   if (!config.legend || !step(sk)) continue;
   const title = D.DEPTH_SKILL_NAME(sk), method = D.DEPTH_METHODS[sk]?.find(m => m.id === config.legend.method)?.name || 'the legendary method';
   const quest = { id:'legend_lead_' + sk, name:'A legend in ' + title, town:'willowbrook', giver:'Elder Wren', adv:1, main:false, legendSkill:sk, spoken:true, rtype:'legend',
-    blurb:`There is a story in the old records, pet. ${config.legend.text} Bring together fifty field notes, test ${method.toLowerCase()} fifty times, then follow the trail in the right weather or hour. You might stumble across it early. If you keep following the signs, you will find it.`,
-    thanks:'I knew there was something in those old stories. You have given the next person something better than a rumour to follow.',
+    blurb:`There’s a story in the old records, pet. ${config.legend.text} Work, try the old method, mind the weather. It turns up for people who keep looking.`,
+    thanks:'I knew there was something in those old stories. Now the next person has more than a rumour to go on.',
     obj:[{ev:'legend_work',key:sk,n:50,label:'Gather 50 field notes through your usual work'}, {ev:'legend_method',key:sk,n:50,label:`Test ${method.toLowerCase()} 50 times after gathering the notes`}, {ev:'legend_find',key:sk,n:1,label:'Follow the trail and find the legend'}], reward:{xp:{[sk]:250}} };
   D.QUESTS.push(quest); D.QM[quest.id] = quest;
 }

@@ -139,9 +139,9 @@ UI.DO.skillgoblin = () => UI.openGuide('goblin');
 const patrol = {
   id:'salt_smokers_watch', town:'saltmere', adv:8, req:'crab_cull',
   name:'Supper for the watch', giver:'Harbourmaster Ilsa',
-  blurb:'Marla has the smokehouse going again. Cook six shrimp for the night watch and she’ll pack two hot suppers for you. Eat one before facing Barnacle. It’ll help take the sting out of a blow.',
+  blurb:'Marla has the smokehouse lit again. Cook shrimp for the night watch and she’ll pack you two hot suppers. Eat one before you face Barnacle.',
   spoken:true,
-  thanks:'Marla’s got supper waiting at the smokehouse now. Here’s yours. Eat it before you set out, while it’s hot.',
+  thanks:'Your supper, from Marla’s smokehouse. Eat it hot, before you set out. The watch says thank you, with their mouths full.',
   obj:[{ev:'cook',key:'shrimp',n:6,label:'Cook 6 shrimp for the watch'}],
   reward:{ coins:70, items:{watchman_supper:2} }
 };

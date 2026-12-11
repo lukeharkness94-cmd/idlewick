@@ -188,10 +188,10 @@ DQ.contributionText = id => DQ.projectContribution(id).map(([k, n]) => k === 'co
 /* The opening arc: what each Willowbrook villager says when you finish their job, and what it changed. Shown on
    the quest-complete card (not the bell), so the first half hour has visible acknowledgement. Words only. */
 Object.entries({
-  first_steps: 'Good timber, and you will not faint on the road. The well needs twenty logs for a new winch. Or keep your coins for armour; Grubnash will not wait politely either way.',
-  goblin_menace: 'Six fewer goblins at the farms, and the east road is quiet tonight. Grubnash will have heard. He is dug in on the hill fort; mind his war cry.',
-  hungry_cook: 'Eight perfect shrimp! The banquet is saved. Take some coins, and take my advice: never fight a goblin chief on an empty stomach.',
-  chiefs_end: 'The hill fort is ours. Listen: the children are playing on the green again. The road to Mossbarrow is open, and they say something big has been trampling their fields.'
+  first_steps: 'Good timber, pet, and supper too. The well wants a new winch, or save your coins for armour. Grubnash won’t wait politely either way.',
+  goblin_menace: 'Six fewer goblins, and the east road is quiet tonight. Grubnash will have heard. He’s dug in at the hill fort; mind his war cry.',
+  hungry_cook: 'Eight perfect shrimp! Supper’s saved. Take some coins, and some advice: never fight a goblin chief on an empty stomach.',
+  chiefs_end: 'The hill fort is ours. Hear that? Children on the green again. The road to Mossbarrow is open, and something big is trampling their fields.'
 }).forEach(([id, line]) => { if (D.QM[id]) D.QM[id].thanks = line; });
 /* A boss victory is felt in its town: a villager speaks on the victory card, townsfolk return to the scenes, and a
    later note on the door remembers it (touches.js). [speaker, on the day, a note some time later] */

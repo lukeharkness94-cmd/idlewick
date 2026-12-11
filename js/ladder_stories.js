@@ -13,14 +13,14 @@ const L = (sk, id, giver, town, name, blurb, thanks, xp) => { if (D.QM[id]) retu
     reward: { xp: { [sk]: xp }, coins: 400 } };
   D.QUESTS.push(q); D.QM[id] = q; };
 L('melee', 'ladder_melee', 'Fencing-master Corwen', 'willowbrook', 'One Touch Short',
-  'I have a chalk ring, a yard hand who thinks he is a duellist, and nobody to prove him wrong. Warm up properly, twenty times, I shall be counting. Then step in and win me one round. Any rank. I only want to see your feet.',
-  'There. He is sweeping the yard again and thinking about it, which is all I wanted. Your feet were nearly where I would have put them.', 1800);
+  'A chalk ring, a yard hand who thinks he is a duellist, and nobody to prove him wrong. Warm up, I shall count. Then win me a round. Any rank.',
+  'He is sweeping the yard again and thinking about it. Good. Your feet were nearly where I would have put them.', 1800);
 L('ranged', 'ladder_ranged', 'Fletcher Sibbie', 'mossbarrow', 'In the Book, in Ink',
-  'I keep the scores for the match, and there’s a line in the book with nobody’s name on it. It’s been bothering me. Get your arm warm, twenty shots or a few good fights, then come and win a round so I can write somebody down.',
-  'Seven in the gold or better, and none in the pie stall. That’s your name in the book. I blotted it a bit. Leave it, it looks like a flourish.', 1800);
+  'There’s a line in the match book with nobody’s name on it, and it’s bothering me. Warm your arm up, then win a round so I can write somebody down.',
+  'That’s your name in the book, in ink. I blotted it a bit. We’ll call it a flourish.', 1800);
 L('magic', 'ladder_magic', 'Examiner Pell', 'saltmere', 'Show Your Working',
-  'The examiners have had no candidate in a month and have begun marking each other, which helps nobody. Practise first: twenty workings, however you like. Then sit a paper and pass it. Do try not to set fire to anything I have signed for.',
-  'A pass, and only the one scorch mark, on your own paper. The examiners have gone back to ignoring each other. Thank you. It was getting tense.', 1800);
+  'No candidate in a month, so the examiners have started marking each other. Practise, then sit a paper and pass it. Please set fire to nothing I have signed for.',
+  'A pass, and only one scorch mark, on your own paper. The examiners have gone back to ignoring each other. It was getting tense.', 1800);
 /* one story for each ladder, told a rank at a time by its keeper: a line on each first win, kept on the rank's page */
 D.TRIAL_KEEPER = { melee: 'Fencing-master Corwen', ranged: 'Fletcher Sibbie', magic: 'Examiner Pell' };
 D.TRIAL_STORY = {

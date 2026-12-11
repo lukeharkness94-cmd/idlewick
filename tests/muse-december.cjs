@@ -64,21 +64,11 @@ const { chromium } = require('playwright');
     await board.getByRole('button', { name: 'Show suggestion' }).click();
     await board.getByRole('button', { name: 'Dismiss suggestion' }).waitFor();
 
-    // An unanswered story choice stays accessible without spending resources or changing the goal.
-    await page.evaluate(() => {
-      const Q = DQ;
-      Q.openStory('willowbrook_promise');
-      const wallNow = Date.now;
-      window.restoreDecisionClock = () => { Date.now = wallNow; };
-      Date.now = () => wallNow() + 61000;
-    });
-    await page.locator('.story-modal').waitFor({ state: 'detached' });
-    await page.evaluate(() => window.restoreDecisionClock());
-    assert.equal(await page.evaluate(() => DQ.S.choices?.story_willowbrook ?? null), null);
+    // No quest cutscenes (owner, 11 Dec 2026): a main quest's chapter opens no scene and asks nothing.
     assert.ok(await page.evaluate(() => DQ.openStory('willowbrook_promise')));
-    await page.locator('.story-modal .pc-opt').first().waitFor();
-    await page.locator('.story-controls .decision-deadline').waitFor();
-    if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-decision-1280x720.png'), animations: 'disabled' });
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('.story-modal').count(), 0);
+    assert.equal(await page.evaluate(() => DQ.S.choices?.story_willowbrook ?? null), null);
     await page.evaluate(() => { DQ.closeModal(); DQ.ui.DO.tactics(); });
     assert.match(await page.locator('.modal .m-body').innerText(), /Careful[\s\S]*40%[\s\S]*Steady[\s\S]*25%[\s\S]*Push[\s\S]*15%/ /* 4 Dec 2026: the tactics pop-up is the board sheet; each pace states its retreat floor */);
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-tactics-1280x720.png'), animations: 'disabled' });

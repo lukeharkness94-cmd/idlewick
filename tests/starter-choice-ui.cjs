@@ -65,7 +65,7 @@ const saveKey = 'dashboard-quest-save-v2';
           }
           if (width === 390) await page.getByRole('button', { name: 'Decide later' }).click();
           else {
-            await page.locator('.op-arrival [data-b="boots"]').click();
+            await page.locator('.op-arrival .pc-opt[data-pick="boots"]').click(); await page.locator('.op-arrival .pc-go').click(); /* pick, then confirm (11 Dec 2026) */
             assert.equal(await page.evaluate(() => DQ.S.choices.story_opening), 'boots');
             await page.getByRole('button', { name: 'Enter Willowbrook' }).click();
           }

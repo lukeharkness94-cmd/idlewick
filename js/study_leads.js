@@ -5,16 +5,16 @@
   const leads = [
     {
       id: 'study_pond_margin', study: 'pond_lunch', name: 'The name in the margin', giver: 'Mabel the Cook',
-      blurb: 'That little fish beside the recipe? My dad drew that. He swore there were still shrimp by the reeds after the pond shifted. Bring me one from Willowbrook and I’ll pack you some of his bait.',
+      blurb: 'That little fish by the recipe? My dad drew it. He swore shrimp still lived by the reeds after the pond shifted. Bring me one, love, and I’ll pack you some of his bait.',
       obj: [{ ev:'deliver', key:'raw_shrimp', n:1, label:'Bring Mabel a raw shrimp' }],
-      thanks: 'Look at that. I used to think he only took me there because it was close to the kitchen. Here, love. His bait’s yours to try.',
+      thanks: 'Look at that. I used to think he only took me there because it was near the kitchen. Here’s his bait, love.',
       reward: { items: { ...D.RECIPES.cook_cut_bait.out } }
     },
     {
       id: 'study_torn_sketch', study: 'goblin_counter', name: 'The missing half', giver: 'Sergeant Orrin',
-      blurb: 'That sketch in your notes is mine. The other half got wet in my coat. Next time you fight a Willowbrook goblin, watch its feet. Tell me which one it puts forward when it swings.',
+      blurb: 'That sketch is mine. The other half went through the wash in my coat. Next time you fight a Willowbrook goblin, watch which foot it puts forward to swing.',
       obj: [{ ev:'kill', key:'goblin', n:1, label:'Watch a Willowbrook goblin in a fight' }],
-      thanks: 'Left foot first. Good. I had it backwards. Take my bread while I draw this again. I’d sooner miss lunch than teach that wrong.',
+      thanks: 'Left foot first. I had it backwards. Have my bread while I redraw it. I’d sooner miss lunch than teach it wrong.',
       reward: { items: { bread:1 } }
     }
   ];
