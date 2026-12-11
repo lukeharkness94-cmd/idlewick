@@ -2903,3 +2903,15 @@ html #view .combat-x.cwj .combat-targets{padding-inline:4px!important}
 html #view .combat-x .boss-foot .bf-go{white-space:nowrap}
 html #view .combat-x.cwj .cwj-pane[data-k="gear"]>.panel:last-child{flex:1 0 auto!important}
 #view .cwj-none{margin:0;color:var(--mute);font:400 var(--fs-body)/1.35 var(--f-body)}
+
+/* ---- Pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): options highlight, one Confirm commits ---- */
+.pick-confirm{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:var(--sp-2)!important;grid-template-columns:none!important}
+.pick-confirm>.pc-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-2)}
+.pick-confirm .pc-opt{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;white-space:normal;height:auto;min-height:56px;padding:10px 14px}
+.pick-confirm .pc-opt>b{font:400 var(--fs-ctl)/1.15 var(--f-px)}
+.pick-confirm .pc-opt>small{font:400 var(--fs-meta)/1.3 var(--f-body);color:inherit;opacity:.85}
+.pick-confirm .pc-opt.on{background:var(--nav-on);box-shadow:var(--act-lift),0 0 0 3px var(--brass)}
+.pick-confirm .pc-opt.on>b::before{content:"\2713\00a0"}
+.pick-confirm>.pc-go{align-self:flex-start;white-space:nowrap}
+.pick-confirm .pc-opt:not(.on):not(:disabled){background:var(--act-fill)}
+.pick-confirm>.pc-note{display:block;margin:0;font:400 var(--fs-meta)/1.3 var(--f-body);color:var(--mute)}

@@ -54,7 +54,7 @@ DQ.goals = () => {
   /* 4. Main quests: the next skill to learn */
   const mq = D.QUESTS.filter(q => q.main && DQ.questState(q) !== 'done');
   mq.slice(0, 2).forEach(q => {
-    const st = DQ.questState(q), sk = D.SK[q.unlocks], p = S().q[q.id];
+    const st = DQ.questState(q), sk = D.SK[q.unlocks], p = S().q[q.id]; if (!sk) return;   /* a main quest that teaches no skill is not a "learn" goal */
     if (st === 'locked') { const b = DQ.questBlockers(q); const advBlock = DQ.advLvl() < q.adv && b.length === 1; add({ id: 'mq:' + q.id, cat: 'Quests', icon: q.unlocks, col: sk.col, title: `Learn ${sk.name}`, sub: b[0], pct: advBlock ? clamp(DQ.totalXp() / D.advReq(q.adv), 0, 1) : .1, go: 'quests', minor: !advBlock }); }
     else if (st === 'new') add({ id: 'mq:' + q.id, cat: 'Quests', icon: q.unlocks, col: sk.col, title: `Learn ${sk.name}`, sub: `Accept “${q.name}” from ${q.giver}`, pct: 1, go: 'quests', ready: true, big: true, act: { label: 'Accept quest', do: 'qstart', a: q.id } });
     else { const tot = q.obj.reduce((a, o, i) => a + Math.min(1, DQ.objProg(q, p, i) / o.n), 0) / q.obj.length; add({ id: 'mq:' + q.id, cat: 'Quests', icon: q.unlocks, col: sk.col, title: `Learn ${sk.name}`, sub: st === 'ready' ? 'Quest complete: claim it!' : q.obj.find((o, i) => DQ.objProg(q, p, i) < o.n).label, pct: st === 'ready' ? 1 : tot, go: 'quests', ready: st === 'ready', big: true, act: st === 'ready' ? { label: 'Claim', do: 'qclaim', a: q.id } : null }); }

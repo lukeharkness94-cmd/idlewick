@@ -76,7 +76,7 @@ const { chromium } = require('playwright');
     await page.evaluate(() => window.restoreDecisionClock());
     assert.equal(await page.evaluate(() => DQ.S.choices?.story_willowbrook ?? null), null);
     assert.ok(await page.evaluate(() => DQ.openStory('willowbrook_promise')));
-    await page.locator('.story-modal [data-do="storychoose"]').first().waitFor();
+    await page.locator('.story-modal .pc-opt').first().waitFor();
     await page.locator('.story-controls .decision-deadline').waitFor();
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-decision-1280x720.png'), animations: 'disabled' });
     await page.evaluate(() => { DQ.closeModal(); DQ.ui.DO.tactics(); });

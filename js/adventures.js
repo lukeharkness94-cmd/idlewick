@@ -171,9 +171,15 @@ DQ.claimQuest = (id, choice) => {
 };
 UI.openQuestChoice = id => {
   const q = D.QM[id];
-  DQ.modal({ title: q.name, wide: true, body: `<div class="quest-choice"><p>${esc(q.blurb)}</p><p class="k">A decision that will be remembered</p></div>`,
-    actions: [...q.choices.map((c, i) => ({ label: c.label, primary: i === 0, fn: () => { DQ.closeModal(); DQ.claimQuest(id, c.id); DQ.modal({ title: q.name, body: `<p>${esc(c.text)}</p>`, actions: [{ label: 'Continue', primary: true }] }); return false; } })), { label: 'Not yet' }] });
+  /* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js) */
+  const pick = UI.pickConfirm ? UI.pickConfirm({ key: 'qend:' + id, act: 'qchoiceend', a: id, confirm: 'Hand in', label: 'Choose how this chapter ends', note: DQ.questChoiceNote(q), opts: q.choices.map(c => ({ id: c.id, label: c.label, sub: c.text })) }) : '';
+  DQ.modal({ title: q.name, wide: true, body: `<div class="quest-choice"><p>${esc(q.blurb)}</p><p class="k">A decision that will be remembered</p>${pick}</div>`,
+    actions: UI.pickConfirm ? [{ label: 'Not yet' }] : [...q.choices.map((c, i) => ({ label: c.label, primary: i === 0, fn: () => { UI.DO.qchoiceend(id, c.id); return false; } })), { label: 'Not yet' }] });
 };
+UI.DO = UI.DO || {};
+UI.DO.qchoiceend = (id, cid) => { const q = D.QM[id], c = q && q.choices.find(x => x.id === cid); if (!c) return; DQ.closeModal(); DQ.claimQuest(id, c.id); DQ.modal({ title: q.name, body: `<p>${esc(c.text)}</p>`, actions: [{ label: 'Continue', primary: true }] }); };
+/* what a chapter's ending changes: the story only (owner, 11 Dec 2026: quest consequences are story and flavour) */
+DQ.questChoiceNote = q => 'Either way the reward is the same; later quests remember what you chose.';
 
 /* secret quests stay hidden until their discovery is made */
 const unlocked0 = DQ.questUnlocked;

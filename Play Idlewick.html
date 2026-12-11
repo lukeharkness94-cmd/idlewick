@@ -8232,6 +8232,18 @@ html #view .combat-x.cwj .combat-targets{padding-inline:4px!important}
 html #view .combat-x .boss-foot .bf-go{white-space:nowrap}
 html #view .combat-x.cwj .cwj-pane[data-k="gear"]>.panel:last-child{flex:1 0 auto!important}
 #view .cwj-none{margin:0;color:var(--mute);font:400 var(--fs-body)/1.35 var(--f-body)}
+
+/* ---- Pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): options highlight, one Confirm commits ---- */
+.pick-confirm{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:var(--sp-2)!important;grid-template-columns:none!important}
+.pick-confirm>.pc-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-2)}
+.pick-confirm .pc-opt{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;white-space:normal;height:auto;min-height:56px;padding:10px 14px}
+.pick-confirm .pc-opt>b{font:400 var(--fs-ctl)/1.15 var(--f-px)}
+.pick-confirm .pc-opt>small{font:400 var(--fs-meta)/1.3 var(--f-body);color:inherit;opacity:.85}
+.pick-confirm .pc-opt.on{background:var(--nav-on);box-shadow:var(--act-lift),0 0 0 3px var(--brass)}
+.pick-confirm .pc-opt.on>b::before{content:"\2713\00a0"}
+.pick-confirm>.pc-go{align-self:flex-start;white-space:nowrap}
+.pick-confirm .pc-opt:not(.on):not(:disabled){background:var(--act-fill)}
+.pick-confirm>.pc-note{display:block;margin:0;font:400 var(--fs-meta)/1.3 var(--f-body);color:var(--mute)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -23935,7 +23947,7 @@ DQ.goals = () => {
   /* 4. Main quests: the next skill to learn */
   const mq = D.QUESTS.filter(q => q.main && DQ.questState(q) !== 'done');
   mq.slice(0, 2).forEach(q => {
-    const st = DQ.questState(q), sk = D.SK[q.unlocks], p = S().q[q.id];
+    const st = DQ.questState(q), sk = D.SK[q.unlocks], p = S().q[q.id]; if (!sk) return;   /* a main quest that teaches no skill is not a "learn" goal */
     if (st === 'locked') { const b = DQ.questBlockers(q); const advBlock = DQ.advLvl() < q.adv && b.length === 1; add({ id: 'mq:' + q.id, cat: 'Quests', icon: q.unlocks, col: sk.col, title: `Learn ${sk.name}`, sub: b[0], pct: advBlock ? clamp(DQ.totalXp() / D.advReq(q.adv), 0, 1) : .1, go: 'quests', minor: !advBlock }); }
     else if (st === 'new') add({ id: 'mq:' + q.id, cat: 'Quests', icon: q.unlocks, col: sk.col, title: `Learn ${sk.name}`, sub: `Accept “${q.name}” from ${q.giver}`, pct: 1, go: 'quests', ready: true, big: true, act: { label: 'Accept quest', do: 'qstart', a: q.id } });
     else { const tot = q.obj.reduce((a, o, i) => a + Math.min(1, DQ.objProg(q, p, i) / o.n), 0) / q.obj.length; add({ id: 'mq:' + q.id, cat: 'Quests', icon: q.unlocks, col: sk.col, title: `Learn ${sk.name}`, sub: st === 'ready' ? 'Quest complete: claim it!' : q.obj.find((o, i) => DQ.objProg(q, p, i) < o.n).label, pct: st === 'ready' ? 1 : tot, go: 'quests', ready: st === 'ready', big: true, act: st === 'ready' ? { label: 'Claim', do: 'qclaim', a: q.id } : null }); }
@@ -27072,6 +27084,50 @@ DQ.unlockMoment = (o, action, done) => {
 
 </script>
 <script>
+/* Idlewick: pick, then confirm (owner, 11 Dec 2026: "selecting only highlights, with a clear confirm step before
+   committing ... make it evident what each choice does before the player commits"). Every quest decision (a working
+   quest's twist, the choice of two rewards, a side story's approach, a story scene's decision) is drawn with
+   UI.pickConfirm: clicking an option only highlights it, each option says what it does, and one Confirm button names
+   the highlighted option and commits it through the decision's own action, UI.DO[act](a, id). The highlight lives in
+   memory only (UI.pcSel); nothing is saved or changed until Confirm. A highlight left on a twist is what its minute's
+   timer takes (js/quest_choices.js reads UI.pickHint). */
+(() => {
+const Q = window.DQ, UI = Q && Q.ui; if (!UI) return;
+const esc = Q.esc || (s => String(s));
+UI.pcSel = UI.pcSel || {};
+/* the highlighted option of a group, if the player picked one */
+UI.pickHint = key => UI.pcSel[key] || null;
+/* o = { key, act, a, opts: [{ id, label, sub, disabled, why }], def, confirm: verb, cls, note: a plain line under the confirm } */
+UI.pickConfirm = o => {
+  const ok = o.opts.filter(x => !x.disabled), sel = [UI.pcSel[o.key], o.def].find(id => ok.some(x => x.id === id)) || null, cur = ok.find(x => x.id === sel);
+  const verb = o.confirm || 'Confirm', short = l => String(l).split(/: | \(/)[0];
+  return `<div class="pick-confirm ${o.cls || ''}" data-pc="${esc(o.key)}" data-act="${esc(o.act)}" data-pa="${esc(o.a)}" data-verb="${esc(verb)}">
+    <div class="pc-opts" role="radiogroup" aria-label="${esc(o.label || 'Choose one')}">${o.opts.map(x => `<button type="button" class="btn pc-opt ${x.id === sel ? 'on' : ''}" role="radio" aria-checked="${x.id === sel}" data-do="pcpick" data-a="${esc(o.key)}" data-pick="${esc(x.id)}" data-label="${esc(short(x.label))}" ${x.disabled ? 'disabled' : ''}><b>${esc(x.label)}</b>${x.sub || x.why ? `<small>${esc(x.disabled && x.why ? x.why : x.sub)}</small>` : ''}</button>`).join('')}</div>
+    <button type="button" class="btn primary pc-go" data-do="pcgo" data-a="${esc(o.key)}" ${cur ? '' : 'disabled'}>${esc(cur ? `${verb}: ${short(cur.label)}` : `Pick one to ${verb.toLowerCase()}`)}</button>${o.note ? `<small class="pc-note">${esc(o.note)}</small>` : ''}</div>`;
+};
+UI.DO = UI.DO || {};
+/* highlight only: the page is not redrawn, so nothing moves and nothing is committed */
+/* the option's id is data-pick, never data-b: data-b marks a bound figure the page rewrites */
+UI.DO.pcpick = (key, _b, el) => {
+  const id = el && el.dataset && el.dataset.pick; if (id == null) return;
+  UI.pcSel[key] = id;
+  for (const box of document.querySelectorAll(`.pick-confirm[data-pc="${CSS.escape(key)}"]`)) {
+    let label = '';
+    for (const b of box.querySelectorAll('.pc-opt')) { const on = b.dataset.pick === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); if (on) label = b.dataset.label; }
+    const go = box.querySelector('.pc-go'); if (go) { go.disabled = !label; go.textContent = label ? `${box.dataset.verb}: ${label}` : go.textContent; }
+  }
+  Q.sfx && Q.sfx('page');
+};
+UI.DO.pcgo = (key, _b, el) => {
+  const box = (el && el.closest && el.closest('.pick-confirm')) || document.querySelector(`.pick-confirm[data-pc="${CSS.escape(key)}"]`); if (!box) return;
+  const on = box.querySelector('.pc-opt.on:not(:disabled)'), fn = UI.DO[box.dataset.act]; if (!on || !fn) return;
+  const id = on.dataset.pick; delete UI.pcSel[key];
+  fn(box.dataset.pa, id, el);
+};
+})();
+
+</script>
+<script>
 /* Idlewick: UI for task plans (pace, stop rules, queue), away decisions and combat builds. */
 (() => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, $$, ico, fmt, fmtK, esc } = DQ;
@@ -27162,7 +27218,8 @@ UI.inboxHtml = () => {
  const L=S().inbox||[],R=DQ.eventResults||[],all=[...L,...R],ids=new Set(all.map(e=>String(e.id)));
  DQ.eventDisplayOrder=(DQ.eventDisplayOrder||[]).filter(id=>ids.has(id));
  for(const e of all)if(!DQ.eventDisplayOrder.includes(String(e.id)))DQ.eventDisplayOrder.push(String(e.id));
- const card=e=>`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${dealHtml(e)}<div class="ev-opts" role="group" aria-label="Choose one">${e.opts.map(([k, l, sub, no]) => (sub = optSub(e, k, sub), 0) || `<button class="btn ev-opt ${no ? 'ev-no' : ''}" data-do="decide" data-a="${e.id}" data-b="${k}" ${no ? 'disabled' : ''}><b>${esc(l)}</b><small>${esc(no ? `${sub ? sub + ' · ' : ''}${no}` : sub)}</small></button>`).join('')}</div></div></div>`;
+ /* a quest's choice of two rewards is picked, then taken (owner, 11 Dec 2026; js/pick_confirm.js) */
+ const card=e=>e.type==='questpay'&&UI.pickConfirm?`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${UI.pickConfirm({key:'qpay:'+e.q,act:'decide',a:e.id,confirm:'Take',label:'Choose your reward',cls:'ev-opts',opts:e.opts.map(([k,l,sub,no])=>({id:k,label:l,sub,disabled:!!no,why:no}))})}</div></div>`:`<div class="event" data-event-id="${esc(e.id)}" style="--c:${e.col}"><span class="ev-ic">${ico(e.ic)}</span><div class="ev-b"><b class="ev-t">${esc(e.title)}</b><p>${esc(e.text)}</p>${dealHtml(e)}<div class="ev-opts" role="group" aria-label="Choose one">${e.opts.map(([k, l, sub, no]) => (sub = optSub(e, k, sub), 0) || `<button class="btn ev-opt ${no ? 'ev-no' : ''}" data-do="decide" data-a="${e.id}" data-b="${k}" ${no ? 'disabled' : ''}><b>${esc(l)}</b><small>${esc(no ? `${sub ? sub + ' · ' : ''}${no}` : sub)}</small></button>`).join('')}</div></div></div>`;
  return DQ.eventDisplayOrder.map(id=>{const r=R.find(e=>String(e.id)===id);return r?UI.eventResultHtml(r):card(L.find(e=>String(e.id)===id));}).join('');
 };
 UI.inboxPanel = () => (S().inbox || []).length || (DQ.eventResults || []).length ? `<section class="panel inboxp fancy"><div class="phead"><h2>Decisions waiting</h2><small>${(S().inbox || []).some(e => e.type === 'world') ? 'Choose whenever you like; nothing here runs out' : 'From your time away'}</small></div><div class="events" id="inboxbox">${UI.inboxHtml()}</div></section>` : '';
@@ -30575,9 +30632,15 @@ DQ.claimQuest = (id, choice) => {
 };
 UI.openQuestChoice = id => {
   const q = D.QM[id];
-  DQ.modal({ title: q.name, wide: true, body: `<div class="quest-choice"><p>${esc(q.blurb)}</p><p class="k">A decision that will be remembered</p></div>`,
-    actions: [...q.choices.map((c, i) => ({ label: c.label, primary: i === 0, fn: () => { DQ.closeModal(); DQ.claimQuest(id, c.id); DQ.modal({ title: q.name, body: `<p>${esc(c.text)}</p>`, actions: [{ label: 'Continue', primary: true }] }); return false; } })), { label: 'Not yet' }] });
+  /* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js) */
+  const pick = UI.pickConfirm ? UI.pickConfirm({ key: 'qend:' + id, act: 'qchoiceend', a: id, confirm: 'Hand in', label: 'Choose how this chapter ends', note: DQ.questChoiceNote(q), opts: q.choices.map(c => ({ id: c.id, label: c.label, sub: c.text })) }) : '';
+  DQ.modal({ title: q.name, wide: true, body: `<div class="quest-choice"><p>${esc(q.blurb)}</p><p class="k">A decision that will be remembered</p>${pick}</div>`,
+    actions: UI.pickConfirm ? [{ label: 'Not yet' }] : [...q.choices.map((c, i) => ({ label: c.label, primary: i === 0, fn: () => { UI.DO.qchoiceend(id, c.id); return false; } })), { label: 'Not yet' }] });
 };
+UI.DO = UI.DO || {};
+UI.DO.qchoiceend = (id, cid) => { const q = D.QM[id], c = q && q.choices.find(x => x.id === cid); if (!c) return; DQ.closeModal(); DQ.claimQuest(id, c.id); DQ.modal({ title: q.name, body: `<p>${esc(c.text)}</p>`, actions: [{ label: 'Continue', primary: true }] }); };
+/* what a chapter's ending changes: the story only (owner, 11 Dec 2026: quest consequences are story and flavour) */
+DQ.questChoiceNote = q => 'Either way the reward is the same; later quests remember what you chose.';
 
 /* secret quests stay hidden until their discovery is made */
 const unlocked0 = DQ.questUnlocked;
@@ -50102,7 +50165,7 @@ const html = () => {
   const list = tiles(q), calm = S().settings.reduceFx;
   /* a quest with a choice of two rewards (js/quest_choices.js): the two are offered here, and may wait in the inbox */
   const pend = DQ.questPayPending && DQ.questPayPending(q.id), ch = pend && DQ.questChoice(q);
-  const offer = ch ? `<div class="qrv-choice" role="group" aria-label="Choose your reward"><span class="k">Choose your reward</span><div class="qrv-opts">${ch.map(c => `<button class="btn qrv-opt" data-do="qpay" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(' · '))}</small></button>`).join('')}</div></div>` : '';
+  const offer = ch ? `<div class="qrv-choice"><span class="k">Choose your reward</span>${UI.pickConfirm({ key: 'qpay:' + q.id, act: 'qpay', a: q.id, confirm: 'Take', label: 'Choose your reward', cls: 'qrv-opts', opts: ch.map(c => ({ id: c.id, label: c.label, sub: DQ.rewardText({ xp: c.xp, coins: c.coins, items: c.items }).join(' · ') })) })}</div>` : '';
   return `<section style="${reveal.height ? `height:${reveal.height}px;min-height:${reveal.height}px` : ''}" class="panel quest-reveal ${calm ? 'calm' : ''}" aria-live="polite"><div class="qrv-head">${DQ.folkPortrait ? DQ.folkPortrait(q.giver, 96, 'qrv-face') : ''}<div><span class="k">Quest complete</span><h2>${esc(q.name)}</h2><p class="qrv-thanks">${esc(q.giver)}: “${esc(DQ.questThanks?DQ.questThanks(q):q.thanks||'Thank you.')}”</p></div></div>
     ${offer}<div class="qrv-tiles">${ch ? '' : list.map((t, i) => `<div class="qrv-tile ${t.cls || ''}" style="--c:${t.col};--i:${i}"${t.rw ? ` data-rw="${esc(t.rw)}"` : ''}><span class="qrv-art">${t.art}</span><b class="mono" ${t.n ? `data-count="${t.n}" data-unit="${esc(t.unit || '')}" data-pre="${t.pre ? 1 : ''}"` : ''}>${t.n ? (calm ? (t.pre ? fmt(t.n) + t.unit : fmt(t.n) + t.unit) : (t.pre ? '0' + t.unit : '0' + t.unit)) : '✦'}</b><small>${esc(t.label)}</small></div>`).join('')}</div>
     <div class="quest-actions"><button class="btn ${ch ? '' : 'primary'}" data-do="qrevealdone"${ch ? ' data-tip="text:It waits under Decisions waiting."' : ''}>${ch ? 'Decide later' : 'Continue'}</button></div></section>`;
@@ -50724,7 +50787,7 @@ function draw(){
   else if(c)said.push({who:s.type==='quest'?D.QM[s.source].giver:lead,text:text(c.response||c.text)});
   else if(s.ask)said.push({who:lead,text:s.ask});
  }
- const choices=waiting?s.choices.map(c=>`<button class="story-choice btn" data-do="storychoose" data-a="${s.id}" data-b="${c.id}" ${missing(c)?'disabled':''}><b>${esc(c.label)}</b><small>${esc(missing(c)||text(c.effect)||'This choice will be remembered.')}</small></button>`).join(''):'';
+ const choices=waiting?(UI.pickConfirm?UI.pickConfirm({key:'story:'+s.id,act:'storychoose',a:s.id,confirm:'Decide',label:'Your decision',cls:'story-pc',opts:s.choices.map(c=>({id:c.id,label:c.label,sub:text(c.effect)||'Remembered in the story; nothing else changes',disabled:!!missing(c),why:missing(c)}))}):s.choices.map(c=>`<button class="story-choice btn" data-do="storychoose" data-a="${s.id}" data-b="${c.id}" ${missing(c)?'disabled':''}><b>${esc(c.label)}</b><small>${esc(missing(c)||text(c.effect)||'This choice will be remembered.')}</small></button>`).join('')):'';
  const root=active.modal.querySelector('.m-body');
  // Keep the stage and portrait mounted: a decision changes only the dialogue and controls.
  if(!root.querySelector('.story-conversation'))root.innerHTML=`<section class="story-scene story-conversation story-one" data-scene="${s.id}"><div class="story-speaker"><span class="story-location">${esc(D.TOWN[s.town].name)}</span><span class="story-talker"></span></div><div class="story-dialogue"><div class="story-copy"><span class="k story-speaker-name"></span><div class="story-line" role="button" tabindex="0" data-do="storyadvance"></div><div class="story-response"></div><div class="story-options"></div></div></div><div class="story-controls"></div></section>`;
@@ -50763,7 +50826,7 @@ Q.openStory=(id,opts={})=>{
 };
 Object.assign(UI.DO,{
  storyopen:id=>Q.openStory(id),storynext:()=>{if(active)finish();},
- storyadvance:()=>{if(!active)return;const s=defs[active.id];if(s.choices?.length&&!choiceOf(s)&&!(s.type==='quest'&&Q.questState(D.QM[s.source])==='done')){active.modal.querySelector('[data-do="storychoose"]:not(:disabled)')?.focus();return;}UI.DO.storynext();},
+ storyadvance:()=>{if(!active)return;const s=defs[active.id];if(s.choices?.length&&!choiceOf(s)&&!(s.type==='quest'&&Q.questState(D.QM[s.source])==='done')){active.modal.querySelector('.pc-opt:not(:disabled),[data-do="storychoose"]:not(:disabled)')?.focus();return;}UI.DO.storynext();},
  storyskip:()=>finish(),storychoose:(id,pick)=>{if(!active||active.id!==id)return;if(Q.chooseStory(id,pick)){active.error=null;draw();UI.renderHud();UI.renderRail();if(UI.view==='overview')UI.render(false);}else{active.error=missing(defs[id].choices.find(c=>c.id===pick)||{})||Q.saveHealth||'This decision could not be saved. Nothing has been spent; please try again.';draw();}},
  storyarchive:()=>Q.go('journal'),restorationdismiss:()=>{UI.restoredSite=null;UI.render(false);},storypage:a=>{UI.storyPage=Math.max(0,+a||0);UI.render(false);},
  storysetting:()=>{S().settings.storyScenes=S().settings.storyScenes===false;pending=null;Q.save();UI.render(false);}
@@ -50800,7 +50863,7 @@ UI.openDiscovery=id=>defs['discovery_'+id]?Q.openStory('discovery_'+id):discover
 for(const q of D.QUESTS.filter(q=>q.choices))defs['decision_'+q.id]={id:'decision_'+q.id,title:q.name,town:q.town,type:'quest',source:q.id,choiceKey:q.id,eligible:()=>['ready','done'].includes(Q.questState(q)),frames:()=>[{speaker:q.giver,shot:'wide',text:q.blurb}],choices:q.choices.map(c=>({...c,effect:q.id==='bl_ledger'?(c.id==='ilsa'?'Ilsa becomes your ally. Later: a warden’s greathelm.':'Mother Silt becomes your ally. Later: a smuggler’s knot.'):'Changes the story and its later acknowledgement.'}))};
 UI.openQuestChoice=id=>{const q=D.QM[id];if(!q)return;if(q.main)return Q.openStory('decision_'+id);UI.questTab='active';UI.tab.questSelected=id;Q.go('quests');};
 const quests0=UI.V.quests;
-UI.V.quests=()=>{const h=quests0(),q=D.QM[UI.tab.questSelected];if(!q||q.main||!q.choices||Q.questState(q)!=='ready'||Q.choiceOf(q.id)||h.includes('quest-reveal'))return h;const options=`<section class="inline-decision"><b>Choose how this chapter ends</b>${q.choices.map(c=>`<button class="btn" data-do="qclaim" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(c.text)}</small></button>`).join('')}</section>`;return h.replace('<div class="quest-actions">','<div class="quest-actions">'+options);};
+UI.V.quests=()=>{const h=quests0(),q=D.QM[UI.tab.questSelected];if(!q||q.main||!q.choices||Q.questState(q)!=='ready'||Q.choiceOf(q.id)||h.includes('quest-reveal'))return h;/* pick, then confirm (owner, 11 Dec 2026; js/pick_confirm.js): the hand-in waits for the confirm button */const options=`<section class="inline-decision"><b>Choose how this chapter ends</b>${UI.pickConfirm?UI.pickConfirm({key:'qend:'+q.id,act:'qclaim',a:q.id,confirm:'Hand in',label:'Choose how this chapter ends',note:Q.questChoiceNote?Q.questChoiceNote(q):'',opts:q.choices.map(c=>({id:c.id,label:c.label,sub:c.text}))}):q.choices.map(c=>`<button class="btn" data-do="qclaim" data-a="${q.id}" data-b="${c.id}"><b>${esc(c.label)}</b><small>${esc(c.text)}</small></button>`).join('')}</section>`;return h.replace('<div class="quest-actions">','<div class="quest-actions">'+options);};
 const makeDiscovery0=Q.makeDiscovery;Q.makeDiscovery=(id,...a)=>{const r=makeDiscovery0(id,...a);if(r&&id==='goblin_satchel')offer('discovery_'+id);return r;};
 /* Home leads through the existing opening quests. It never accepts or changes goals on the player's behalf. */
 const next0=Q.journeyNext;
@@ -53412,8 +53475,8 @@ const leadOn=()=>{const m=document.querySelector('.modal.event-fullscreen');if(!
  act.querySelector('[data-lead="back"]').onclick=()=>Q.closeModal();if(next)act.querySelector('[data-lead="next"]').onclick=()=>{Q.closeModal();U.DO.openevent(next.id);};
  (act.querySelector('.primary')||act.querySelector('.btn')).focus({preventScroll:true});};
 Q.on('inbox',()=>setTimeout(leadOn,0));
-U.inboxHtml=()=>{if(document.querySelector('.encounter-moment'))return U.eventScene(U.activeEvent);const t=document.createElement('template');t.innerHTML=inbox();for(const event of t.content.querySelectorAll('.event')){const opts=event.querySelector('.ev-opts');if(opts){const b=document.createElement('button');b.className='btn primary';b.textContent='Explore this encounter';b.dataset.do='openevent';b.dataset.a=event.dataset.eventId;opts.replaceWith(b);}}return t.innerHTML;};
-const inboxPanel=U.inboxPanel;U.inboxPanel=()=>{const h=inboxPanel(),t=document.createElement('template');t.innerHTML=h;for(const event of t.content.querySelectorAll('.event')){const id=event.dataset.eventId;event.querySelector('.ev-opts')?.replaceWith(Object.assign(document.createElement('button'),{className:'btn primary',textContent:'Explore this encounter'}));const button=event.querySelector('button');if(button){button.dataset.do='openevent';button.dataset.a=id;}}return t.innerHTML;};
+U.inboxHtml=()=>{if(document.querySelector('.encounter-moment'))return U.eventScene(U.activeEvent);const t=document.createElement('template');t.innerHTML=inbox();for(const event of t.content.querySelectorAll('.event')){const opts=event.querySelector('.ev-opts')||event.querySelector('.pick-confirm');if(opts){const b=document.createElement('button');b.className='btn primary';b.textContent='Explore this encounter';b.dataset.do='openevent';b.dataset.a=event.dataset.eventId;opts.replaceWith(b);}}return t.innerHTML;};
+const inboxPanel=U.inboxPanel;U.inboxPanel=()=>{const h=inboxPanel(),t=document.createElement('template');t.innerHTML=h;for(const event of t.content.querySelectorAll('.event')){const id=event.dataset.eventId;(event.querySelector('.ev-opts')||event.querySelector('.pick-confirm'))?.replaceWith(Object.assign(document.createElement('button'),{className:'btn primary',textContent:'Explore this encounter'}));const button=event.querySelector('.btn.primary:not([data-do])')||event.querySelector('button');if(button){button.dataset.do='openevent';button.dataset.a=id;}}return t.innerHTML;};
 })();
 
 </script>
@@ -61784,10 +61847,10 @@ Q.startQuest = id => {
   const config = Object.hasOwn(configs,id) ? configs[id] : null;
   if (!config || S().q[id] || S().choices?.['route:' + id]) return start(id);
   if (Q.forecasting || Q.sim?.on) return;
-  const body = `<div class="muse-side-choice" data-quest="${id}"><p>${Q.esc(config.text)}</p><p>Completing either approach teaches a recipe you keep.</p><div class="muse-choices">${Object.entries(config.routes).map(([key,r]) => {
+  const body = `<div class="muse-side-choice" data-quest="${id}"><p>${Q.esc(config.text)}</p><p>Completing either approach teaches a recipe you keep.</p>${UI.pickConfirm({key:'side:'+id,act:'sidestorypick',a:id,confirm:'Accept quest',label:'Choose an approach',cls:'muse-choices',opts:Object.entries(config.routes).map(([key,r]) => {
     const requirements = Q.questPreparation({...D.QM[id],obj:r.obj});
-    return `<button class="btn muse-choice" data-do="sidestorypick" data-a="${id}" data-b="${key}" ${requirements.length ? 'disabled' : ''}><b>${r.name}</b><span>${r.text}</span><small>${requirements.length ? requirements.map(n=>`${D.SK[n.sk].name} ${n.lvl}`).join(' · ') : 'Accept quest'}</small></button>`;
-  }).join('')}</div></div>`;
+    return {id:key,label:r.name,sub:r.text,disabled:!!requirements.length,why:'Needs '+requirements.map(n=>`${D.SK[n.sk].name} ${n.lvl}`).join(' · ')};
+  })})}</div>`;
   const modal=Q.modal({title:D.QM[id].name,body});
   if (S().q.first_steps?.s === 'done') UI.deferDecision(modal, () => !S().q[id]);
 };
@@ -63414,6 +63477,8 @@ DQ.questTwistChoose = (id, pick, auto) => { const t = TW[id], r = rec(id); if (!
   if (!(DQ.sim && DQ.sim.on)) DQ.log && DQ.log(`${D.QM[id].name}: ${auto ? 'left to you, so: ' : ''}${t[pick].label.toLowerCase()}.`, 'quest');
   if (r.s === 'ready' && t.kind === 'alt' && pick === 'b') r.s = 'active';
   DQ.emit && DQ.emit('quests'); return true; };
+/* what an unanswered twist settles on: the option the player highlighted, else the way the hero is set up for */
+const hinted = id => { const h = !(DQ.sim && DQ.sim.on) && UI && UI.pickHint && UI.pickHint('qtw:' + id); return h === 'a' || h === 'b' ? h : DQ.questTwistBest(id); };
 /* start the clock when a twist comes up, and settle one left alone for a minute of game time */
 let busy = false;
 DQ.questTwistSettle = () => { if (busy || !S() || !S().q || DQ.forecasting) return; busy = true;
@@ -63421,7 +63486,7 @@ DQ.questTwistSettle = () => { if (busy || !S() || !S().q || DQ.forecasting) retu
     if (!r.tw || typeof r.tw.at !== 'number') { r.tw = { at: GT(), pick: null };
       if (!(DQ.sim && DQ.sim.on) && !DQ.unattended && DQ.notify) DQ.notify({ kind: 'quest', key: 'qtw:' + id, icon: 'quest', col: '#d8a64a', title: `${D.QM[id].name}: a choice`, text: TW[id].ask, action: { label: 'View quest', fn: () => { UI.tab && (UI.tab.questSelected = id); DQ.go && DQ.go('quests'); } }, sound: false, ttl: 12000 });
       continue; }
-    if (GT() - r.tw.at >= D.QUEST_TWIST_MS) DQ.questTwistChoose(id, DQ.questTwistBest(id), true); } } finally { busy = false; } };
+    if (GT() - r.tw.at >= D.QUEST_TWIST_MS) DQ.questTwistChoose(id, hinted(id), true); } } finally { busy = false; } };
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (...a) => { DQ.questTwistSettle(); return q0(...a); }; }
 if (DQ.startQuest) { const s0 = DQ.startQuest; DQ.startQuest = id => { const r = s0(id); DQ.questTwistSettle(); return r; }; }
 DQ.on && DQ.on('quests', () => DQ.questTwistSettle());
@@ -63468,7 +63533,7 @@ const row = q => { const ch = DQ.questChoice(q); return { id: rowId(q.id), type:
 const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true; if (!inbox().some(e => e && e.id === rowId(q.id))) { inbox().push(row(q)); DQ.emit && DQ.emit('inbox'); } };
 /* handing in: the quest is done at once; the reward is owed until chosen */
 { const c0 = DQ.claimQuest; DQ.claimQuest = (id, ...rest) => { const q = D.QM[id], t = TW[id], r = rec(id);
-    if (t && r && r.s === 'ready' && due(id, r)) DQ.questTwistChoose(id, DQ.questTwistBest(id), true);   /* handed in before answering: the better way */
+    if (t && r && r.s === 'ready' && due(id, r)) DQ.questTwistChoose(id, hinted(id), true);   /* handed in before answering: the better way */
     if (t && t.kind === 'alt' && rec(id) && rec(id).s !== 'ready') return;
     const mine = !!(q && PAY[id] && r && r.s === 'ready' && !r.pick);
     if (mine) r.owed = true;   /* owed from the moment of the hand-in, so the hand-in itself pays nothing */
@@ -63502,9 +63567,16 @@ for (const id of Object.keys(TW)) D.QM[id].twist = TW[id].kind;
 /* ---------- the quest's card ---------- */
 UI.DO = UI.DO || {};
 UI.DO.qtwist = (id, pick) => { if (DQ.questTwistChoose(id, pick)) { DQ.sfx && DQ.sfx('quill'); UI.render && UI.render(false); } };
+/* what an option does, read from the twist itself (owner, 11 Dec 2026: the consequence readable before committing) */
+const objText = o => o ? (o.label || `${o.n} ${o.key}`) : '';
+const twistSays = (id, p) => { const t = TW[id], q = D.QM[id], r = rec(id); if (!t) return '';
+  if (t.kind === 'who') return `Only changes what ${q.giver} says at the end`;
+  if (p === 'a') return objText(t.a.obj);
+  return `Instead: ${objText(t.b.obj)}${r && r.p && r.p[t.i] > 0 ? ' (starts this step again)' : ''}`; };
+DQ.questTwistSays = twistSays;
 const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
-    return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b><div class="qt-opts">${['a', 'b'].map(p => `<button class="btn ${p === best ? 'on' : ''}" data-do="qtwist" data-a="${id}" data-b="${p}">${esc(t[p].label)}</button>`).join('')}</div><small>Leave it a minute and the marked one is chosen for you.</small></div>`; }
+    return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'Left for a minute, the highlighted one is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };
 UI.questTwistHtml = twistHtml;
 /* the quest card: gear the quest hands over whichever reward is chosen is shown as itself, then the two rewards */

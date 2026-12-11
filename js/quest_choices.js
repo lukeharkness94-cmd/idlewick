@@ -81,6 +81,8 @@ DQ.questTwistChoose = (id, pick, auto) => { const t = TW[id], r = rec(id); if (!
   if (!(DQ.sim && DQ.sim.on)) DQ.log && DQ.log(`${D.QM[id].name}: ${auto ? 'left to you, so: ' : ''}${t[pick].label.toLowerCase()}.`, 'quest');
   if (r.s === 'ready' && t.kind === 'alt' && pick === 'b') r.s = 'active';
   DQ.emit && DQ.emit('quests'); return true; };
+/* what an unanswered twist settles on: the option the player highlighted, else the way the hero is set up for */
+const hinted = id => { const h = !(DQ.sim && DQ.sim.on) && UI && UI.pickHint && UI.pickHint('qtw:' + id); return h === 'a' || h === 'b' ? h : DQ.questTwistBest(id); };
 /* start the clock when a twist comes up, and settle one left alone for a minute of game time */
 let busy = false;
 DQ.questTwistSettle = () => { if (busy || !S() || !S().q || DQ.forecasting) return; busy = true;
@@ -88,7 +90,7 @@ DQ.questTwistSettle = () => { if (busy || !S() || !S().q || DQ.forecasting) retu
     if (!r.tw || typeof r.tw.at !== 'number') { r.tw = { at: GT(), pick: null };
       if (!(DQ.sim && DQ.sim.on) && !DQ.unattended && DQ.notify) DQ.notify({ kind: 'quest', key: 'qtw:' + id, icon: 'quest', col: '#d8a64a', title: `${D.QM[id].name}: a choice`, text: TW[id].ask, action: { label: 'View quest', fn: () => { UI.tab && (UI.tab.questSelected = id); DQ.go && DQ.go('quests'); } }, sound: false, ttl: 12000 });
       continue; }
-    if (GT() - r.tw.at >= D.QUEST_TWIST_MS) DQ.questTwistChoose(id, DQ.questTwistBest(id), true); } } finally { busy = false; } };
+    if (GT() - r.tw.at >= D.QUEST_TWIST_MS) DQ.questTwistChoose(id, hinted(id), true); } } finally { busy = false; } };
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (...a) => { DQ.questTwistSettle(); return q0(...a); }; }
 if (DQ.startQuest) { const s0 = DQ.startQuest; DQ.startQuest = id => { const r = s0(id); DQ.questTwistSettle(); return r; }; }
 DQ.on && DQ.on('quests', () => DQ.questTwistSettle());
@@ -135,7 +137,7 @@ const row = q => { const ch = DQ.questChoice(q); return { id: rowId(q.id), type:
 const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true; if (!inbox().some(e => e && e.id === rowId(q.id))) { inbox().push(row(q)); DQ.emit && DQ.emit('inbox'); } };
 /* handing in: the quest is done at once; the reward is owed until chosen */
 { const c0 = DQ.claimQuest; DQ.claimQuest = (id, ...rest) => { const q = D.QM[id], t = TW[id], r = rec(id);
-    if (t && r && r.s === 'ready' && due(id, r)) DQ.questTwistChoose(id, DQ.questTwistBest(id), true);   /* handed in before answering: the better way */
+    if (t && r && r.s === 'ready' && due(id, r)) DQ.questTwistChoose(id, hinted(id), true);   /* handed in before answering: the better way */
     if (t && t.kind === 'alt' && rec(id) && rec(id).s !== 'ready') return;
     const mine = !!(q && PAY[id] && r && r.s === 'ready' && !r.pick);
     if (mine) r.owed = true;   /* owed from the moment of the hand-in, so the hand-in itself pays nothing */
@@ -169,9 +171,16 @@ for (const id of Object.keys(TW)) D.QM[id].twist = TW[id].kind;
 /* ---------- the quest's card ---------- */
 UI.DO = UI.DO || {};
 UI.DO.qtwist = (id, pick) => { if (DQ.questTwistChoose(id, pick)) { DQ.sfx && DQ.sfx('quill'); UI.render && UI.render(false); } };
+/* what an option does, read from the twist itself (owner, 11 Dec 2026: the consequence readable before committing) */
+const objText = o => o ? (o.label || `${o.n} ${o.key}`) : '';
+const twistSays = (id, p) => { const t = TW[id], q = D.QM[id], r = rec(id); if (!t) return '';
+  if (t.kind === 'who') return `Only changes what ${q.giver} says at the end`;
+  if (p === 'a') return objText(t.a.obj);
+  return `Instead: ${objText(t.b.obj)}${r && r.p && r.p[t.i] > 0 ? ' (starts this step again)' : ''}`; };
+DQ.questTwistSays = twistSays;
 const twistHtml = id => { const t = TW[id], r = rec(id); if (!t || !r) return '';
   if (due(id, r)) { const best = DQ.questTwistBest(id);
-    return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b><div class="qt-opts">${['a', 'b'].map(p => `<button class="btn ${p === best ? 'on' : ''}" data-do="qtwist" data-a="${id}" data-b="${p}">${esc(t[p].label)}</button>`).join('')}</div><small>Leave it a minute and the marked one is chosen for you.</small></div>`; }
+    return `<div class="quest-twist ask" role="group" aria-label="${esc(t.ask)}"><span class="k">Your call</span><b>${esc(t.ask)}</b>${UI.pickConfirm({ key: 'qtw:' + id, act: 'qtwist', a: id, def: best, confirm: 'Choose', label: t.ask, opts: ['a', 'b'].map(p => ({ id: p, label: t[p].label, sub: twistSays(id, p) })), note: 'Left for a minute, the highlighted one is chosen.' })}</div>`; }
   const p = DQ.questTwistPick(id); return p ? `<div class="quest-twist"><span class="k">Your call</span><span>${esc(t[p].label)}</span></div>` : ''; };
 UI.questTwistHtml = twistHtml;
 /* the quest card: gear the quest hands over whichever reward is chosen is shown as itself, then the two rewards */

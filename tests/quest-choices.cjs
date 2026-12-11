@@ -81,16 +81,18 @@ const assert = require('node:assert/strict');
     /* the quest's own card: the twist's two buttons, then the reward's two */
     const ui = await p.evaluate(async () => { const S = DQ.S, D = DQ.data, out = {}; DQ.save = () => true; S.q.gf_lanterns = { s: 'active', p: [0, 0, 0] }; DQ.questTwistSettle();
       DQ.ui.questTab = 'current'; DQ.ui.tab.questSelected = 'gf_lanterns'; DQ.go('quests'); await new Promise(r => setTimeout(r, 300));
-      out.twistBtns = document.querySelectorAll('.quest-twist.ask [data-do="qtwist"]').length;
-      document.querySelector('.quest-twist [data-b="b"]').click(); await new Promise(r => setTimeout(r, 300));
+      out.twistBtns = document.querySelectorAll('.quest-twist.ask .pc-opt').length;
+      /* pick, then confirm (owner, 11 Dec 2026): a click only highlights; the confirm button commits */
+      document.querySelector('.quest-twist .pc-opt[data-pick="b"]').click(); await new Promise(r => setTimeout(r, 100)); out.hlOnly = DQ.questTwistPick('gf_lanterns') == null;
+      document.querySelector('.quest-twist .pc-go').click(); await new Promise(r => setTimeout(r, 300));
       out.chosen = (document.querySelector('.quest-twist') || {}).textContent || ''; out.label = [...document.querySelectorAll('#q-gf_lanterns .obj')].map(e => e.textContent).join('|');
       S.q.gf_lanterns.p = [15, 10, 24]; S.q.gf_lanterns.s = 'ready'; DQ.ui.render(false); await new Promise(r => setTimeout(r, 200));
       document.querySelector('[data-do="qclaim"][data-a="gf_lanterns"]').click(); await new Promise(r => setTimeout(r, 400));
-      out.offer = document.querySelectorAll('.quest-reveal [data-do="qpay"]').length; out.later = (document.querySelector('.quest-reveal [data-do="qrevealdone"]') || {}).textContent;
-      document.querySelector('.quest-reveal [data-do="qpay"][data-b="a"]').click(); await new Promise(r => setTimeout(r, 400));
+      out.offer = document.querySelectorAll('.quest-reveal .pc-opt').length; out.later = (document.querySelector('.quest-reveal [data-do="qrevealdone"]') || {}).textContent;
+      document.querySelector('.quest-reveal .pc-opt[data-pick="a"]').click(); document.querySelector('.quest-reveal .pc-go').click(); await new Promise(r => setTimeout(r, 400));
       out.tiles = document.querySelectorAll('.quest-reveal .qrv-tile').length; out.cont = (document.querySelector('.quest-reveal [data-do="qrevealdone"]') || {}).textContent; out.pick = S.q.gf_lanterns.pick;
       return out; });
-    assert.equal(ui.twistBtns, 2, 'the card offers the twist’s two ways'); assert.match(ui.chosen, /Mangrove/, 'and shows the one chosen');
+    assert.equal(ui.twistBtns, 2, 'the card offers the twist’s two ways'); assert.ok(ui.hlOnly, 'a click only highlights'); assert.match(ui.chosen, /Mangrove/, 'and shows the one chosen');
     assert.match(ui.label, /24 mangrove/, 'the objective reads the second way');
     assert.equal(ui.offer, 2, 'the hand-in card offers two rewards'); assert.equal(ui.later, 'Decide later');
     assert.ok(ui.tiles >= 2 && ui.cont === 'Continue' && ui.pick === 'a', 'choosing shows what was paid');
