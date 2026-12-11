@@ -429,7 +429,8 @@ dated line to the history file.
   brass, the working one a green edge),
   share the window height (`UI.fitDock`, 32–64 page px, 28 on short windows) and show icon, name, level or lock and
   one bar; the order inside a group is fixed. Never shrink text or icons to fit. Phones keep the bottom bar.
-- **Nothing you act on scrolls away.** Desktop pages lock to the window: activity pages scroll only their list of
+- **Nothing you act on scrolls away**, and starting work never moves it (owner, 11 Dec 2026: the Chop button jumped when
+  work began): an activity page shows its scene beside the task idle and working alike. Desktop pages lock to the window: activity pages scroll only their list of
   choices; Quests is a scrolling list beside the selected quest; Scholarship, Exploration, Shop, Map and Skill levels
   scroll only their long list. Only useful-but-not-actionable information may sit behind a click. Page tabs, "Back to …"
   and pinned quests share one `#pagebar` row. `tests/ui-fit.cjs` checks it at 1280 × 720.

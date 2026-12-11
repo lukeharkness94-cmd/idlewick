@@ -475,16 +475,14 @@
 :root:root:root #view .lr-cat>.bar{grid-area:b;height:6px;margin-top:4px}
 :root:root:root #view .lr-cat .lr-dot{width:9px;height:9px;border-radius:50%;background:var(--go);box-shadow:0 0 0 2px var(--ctl-ink)}
 :root:root:root #view .lr-cat .lr-quest{display:inline-flex}
-/* the stage: the picked animal alone until you hunt it; then the scene takes the right-hand half */
-:root:root:root #view .lr-flow .activity-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
-:root:root:root #view .lr-flow .activity-stage>.activity-scene,:root:root:root #view .lr-flow .activity-stage>.activity-under{display:none!important}
-:root:root:root #view .lr-flow .activity-stage>.activity-caption{grid-column:1!important;grid-row:1!important}
-:root:root:root #view .lr-flow .activity-stage.working{grid-template-columns:minmax(340px,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
-:root:root:root #view .lr-flow .activity-stage.working>.activity-caption{grid-row:1/-1!important}
-:root:root:root #view .lr-flow .activity-stage.working>.activity-scene{display:flex!important;grid-column:2!important;grid-row:1!important;width:100%!important;max-width:720px!important}
-:root:root:root #view .lr-flow .activity-stage.working>.activity-under{display:flex!important;grid-column:2!important;grid-row:2!important}
+/* the stage (owner, 11 Dec 2026: the action button must not jump when work starts): idle or working, the task and its
+   button on the left and the work scene on the right, so starting changes nothing but the scene coming to life */
+:root:root:root #view .lr-flow .activity-stage{grid-template-columns:minmax(340px,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+:root:root:root #view .lr-flow .activity-stage>.activity-caption{grid-column:1!important;grid-row:1/-1!important}
+:root:root:root #view .lr-flow .activity-stage>.activity-scene{display:flex!important;grid-column:2!important;grid-row:1!important;width:100%!important;max-width:720px!important}
+:root:root:root #view .lr-flow .activity-stage>.activity-under{display:flex!important;grid-column:2!important;grid-row:2!important}
 :root:root:root #view .lr-flow .lr-portrait{display:flex;justify-content:center;align-items:flex-end;min-height:150px;padding:8px 0 14px;background:radial-gradient(ellipse 34% 8px at 50% calc(100% - 12px),rgb(0 0 0/.28),transparent 70%)}
-:root:root:root #view .lr-flow .activity-stage.working .lr-portrait{display:none}
+:root:root:root #view .lr-flow .activity-stage:has(>.activity-scene) .lr-portrait{display:none}
 :root:root:root #view .lr-flow .lr-portrait.blackout img{filter:brightness(0) opacity(.45)}
 :root:root:root #view .lr-flow .lr-portrait.big img{width:128px!important;height:128px!important;max-width:none!important;max-height:none!important;image-rendering:pixelated}
 :root:root:root #view .lr-flow .hunt-track-steps{flex-wrap:wrap!important}
@@ -516,18 +514,18 @@
 :root:root:root #view .lr-cats .lr-push{flex:1 1 auto;min-height:var(--sp-2)}
 :root:root:root #view .lr-cats .filter-toggle{align-self:stretch;white-space:nowrap;justify-content:flex-start;gap:8px}
 :root:root:root #view .lr-cats .filter-toggle>span:not(.ft-track){white-space:nowrap}
-:root:root:root #view .lr-recipes .activity-stage:not(.working){grid-template-rows:auto auto!important}
-:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-under{display:flex!important;grid-column:1!important;grid-row:2!important}
+:root:root:root #view .lr-recipes .activity-stage{grid-template-rows:auto auto!important}
+:root:root:root #view .lr-recipes .activity-stage>.activity-under{display:flex!important;grid-column:1!important;grid-row:2!important}
 :root:root:root #view .lr-recipes .phead.lr-named{display:flex;align-items:center;justify-content:flex-start!important;gap:var(--sp-3)}
 :root:root:root #view .lr-recipes .phead.lr-named>h2{margin:0!important;text-align:left}
 :root:root:root #view .lr-recipes .lr-portrait{flex:none;min-height:0;width:76px;height:76px;padding:6px;align-items:center;border-radius:var(--r-act);background:var(--slot);box-shadow:inset 0 0 0 2px var(--ink-line,rgb(0 0 0/.35))}
 :root:root:root #view .lr-recipes .lr-portrait img,:root:root:root #view .lr-recipes .lr-portrait .activity-item-art{width:64px!important;height:64px!important}
-:root:root:root #view .lr-recipes .activity-stage:not(.working){display:flex!important;flex-direction:column!important;gap:var(--sp-3)!important;overflow-y:auto!important}
-:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-caption,:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-under{flex:none!important}
-:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-caption{order:1}:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-under{order:2;align-self:stretch!important;width:auto!important}
-:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-caption{overflow:visible!important;height:auto!important;max-height:none!important}
-:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-caption>*,:root:root:root #view .lr-recipes .activity-stage:not(.working) .activity-detail>*{flex-shrink:0!important;min-height:auto!important}
-:root:root:root #view .lr-recipes .activity-stage:not(.working) .activity-detail{overflow:visible!important;height:auto!important;max-height:none!important}
+:root:root:root #view .lr-recipes .activity-stage{display:flex!important;flex-direction:column!important;gap:var(--sp-3)!important;overflow-y:auto!important}
+:root:root:root #view .lr-recipes .activity-stage>.activity-caption,:root:root:root #view .lr-recipes .activity-stage>.activity-under{flex:none!important}
+:root:root:root #view .lr-recipes .activity-stage>.activity-caption{order:1}:root:root:root #view .lr-recipes .activity-stage>.activity-under{order:2;align-self:stretch!important;width:auto!important}
+:root:root:root #view .lr-recipes .activity-stage>.activity-caption{overflow:visible!important;height:auto!important;max-height:none!important}
+:root:root:root #view .lr-recipes .activity-stage>.activity-caption>*,:root:root:root #view .lr-recipes .activity-stage .activity-detail>*{flex-shrink:0!important;min-height:auto!important}
+:root:root:root #view .lr-recipes .activity-stage .activity-detail{overflow:visible!important;height:auto!important;max-height:none!important}
 :root:root:root #view .lr-recipes .activity-choices>.lr-subtabs{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:6px!important;padding:0 var(--sp-2) var(--sp-2)}
 :root:root:root #view .lr-recipes .activity-choices>.lr-subtabs>.rc-chip{flex:0 0 auto!important;width:auto!important;margin:0!important}
 :root:root:root #view .lr-recipes .activity-choices .illustrated-card:not(.locked)>b{white-space:normal!important;overflow:visible!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
