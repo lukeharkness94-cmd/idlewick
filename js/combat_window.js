@@ -127,8 +127,9 @@ const shape = () => {
   if (!col) return;
   /* a fight that just ended plays out on the stage first (a death, a fall, a last breath: js/combat_motion.js); the
      Where to fight window takes the stage when it has */
-  const outro = !act && (UI.stageOutroUntil || 0) > performance.now();
-  if (outro) { clearTimeout(shape.t); shape.t = setTimeout(() => { if (UI.view === 'combat') try { shape(); } catch (e) {} }, UI.stageOutroUntil - performance.now() + 20); }
+  /* a first boss win keeps the fight on the stage until its pop-up closes (DQ.bossHold, js/engine.js) */
+  const outro = !act && ((UI.stageOutroUntil || 0) > performance.now() || !!DQ.bossHold);
+  if (outro && !DQ.bossHold) { clearTimeout(shape.t); shape.t = setTimeout(() => { if (UI.view === 'combat') try { shape(); } catch (e) {} }, UI.stageOutroUntil - performance.now() + 20); }
   x.classList.add('cw-reorg'); x.classList.toggle('cw-fighting', !!act || outro); x.classList.toggle('cw-idle', !act && !outro);
   const where = x.querySelector('.where'), boss = x.querySelector('.boss-foot');
   if (where) { where.querySelector('.wh-areas')?.remove(); where.querySelector('.wh-quest')?.remove(); where.querySelector('.phead')?.remove(); where.querySelector('.wh-minis-h')?.remove(); }

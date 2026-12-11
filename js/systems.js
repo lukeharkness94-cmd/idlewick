@@ -57,10 +57,13 @@ DQ.awardPet = (id, options = {}) => {
   if (!S().pets.active) { S().pets.active = id; DQ.fxDirty(); }
   if (options.quiet) { DQ.achDirty = true; return true; }
   const active = S().pets.active === id;
-  DQ.notify({ kind: 'unlock', key: 'pet:' + id, icon: 'paw', col: p.col, title: `${p.name} hatched`, text: `${p.text}.`, action: { label: 'Meet them', fn: () => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); } }, sound: 'gem', burst: true, ttl: 14000,
-    popup: (DQ.sim && DQ.sim.on) || DQ.forecasting ? null : { title: `${p.name} hatched`, body: `<div class="pet-pop" style="--c:${p.col}"><span class="pet-pop-art">${(() => { try { return DQ.petSprite ? DQ.petSprite(p, 128) : ''; } catch (e) { return ''; } })()}</span><p><b>${DQ.esc(p.name)}</b> the ${DQ.esc(p.kind.toLowerCase())} is at your ranch.</p><p class="pet-pop-fx">${DQ.esc(p.text)}.</p><p class="sm dim">${active ? 'Your companion now.' : 'Only your companion gives its bonus.'}</p></div>`,
+  /* the words follow how the beast came: hatched from an egg (saying where the egg came from), caught, or simply joined */
+  const how = options.via === 'egg' ? 'hatched' : options.via === 'caught' ? 'caught' : 'joined', from = options.from ? `${options.from}. ` : '';
+  const head = how === 'hatched' ? `${p.name} hatched` : how === 'caught' ? `${p.name} caught` : `${p.name} joins you`;
+  DQ.notify({ kind: 'unlock', key: 'pet:' + id, icon: 'paw', col: p.col, title: head, text: `${how === 'hatched' && options.from ? `Hatched from an egg: ${options.from.charAt(0).toLowerCase() + options.from.slice(1)}. ` : ''}${p.text}.`, action: { label: 'Meet them', fn: () => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); } }, sound: 'gem', burst: true, ttl: 14000,
+    popup: (DQ.sim && DQ.sim.on) || DQ.forecasting ? null : { title: head, body: `<div class="pet-pop" style="--c:${p.col}"><span class="pet-pop-art">${(() => { try { return DQ.petSprite ? DQ.petSprite(p, 128) : ''; } catch (e) { return ''; } })()}</span><p><b>${DQ.esc(p.name)}</b> the ${DQ.esc(p.kind.toLowerCase())} is at your ranch.</p>${how === 'hatched' && options.from ? `<p class="sm dim">Hatched from an egg. ${DQ.esc(from)}</p>` : ''}<p class="pet-pop-fx">${DQ.esc(p.text)}.</p><p class="sm dim">${active ? 'Your companion now.' : 'Only your companion gives its bonus.'}</p></div>`,
       actions: [...(active ? [] : [{ label: 'Make companion', primary: true, fn: () => { DQ.setPet(id); DQ.ui.render && DQ.ui.render(false); } }]), { label: 'Meet them', primary: active, fn: () => { DQ.ui.colTab = 'eggs'; DQ.go('collection'); } }, { label: 'Close' }] } });
-  DQ.log(`${p.name} the ${p.kind.toLowerCase()} hatched.`, 'quest'); DQ.emit('pets'); DQ.achDirty = true; return true;
+  DQ.log(`${p.name} the ${p.kind.toLowerCase()} ${how === 'joined' ? 'joined you' : how}.`, 'quest'); DQ.emit('pets'); DQ.achDirty = true; return true;
 };
 DQ.petRoll = (type, key) => {
   for (const p of D.PETS) {

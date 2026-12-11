@@ -44,7 +44,7 @@ U.afterImpact=(fn,delay=0)=>{
 };
 U.updateEncounter=()=>{
  if(U.view!=='combat'||!document.querySelector('.encounter-arena'))return;
- clearTimeout(encounterTimer);const wait=Math.max(0,Math.max(U.impactUntil||0,U.deathHold||0)-performance.now());
+ clearTimeout(encounterTimer);if(Q.bossHold&&!Q.act)return;const wait=Math.max(0,Math.max(U.impactUntil||0,U.deathHold||0)-performance.now());
  if(wait){encounterTimer=setTimeout(U.updateEncounter,wait+40);return;}
  if(U.impactFlights?.size){Promise.allSettled([...U.impactFlights].map(a=>a.finished)).then(U.updateEncounter);return;}
  const temp=document.createElement('template');temp.innerHTML=U.V.combat();

@@ -245,26 +245,27 @@ DQ.allowAutomaticReveal = () => {
 };
 /* a new skill or feature is a full-screen moment (js/new_moment.js, owner 6 Dec 2026: "I want new skill unlocks to be a
    big thing"); the old dialog stays only as a fallback */
-const showUnlockDialog = o => {
+const showUnlockDialog = (o, boss) => {
   const id = (o.key || '').slice(7), sk = DQ.data.SK[id];
   const art = (sk && DQ.artImage('skill', id, 96, '', sk.name)) || ico(o.icon || 'star');
   const action = inferActions(o)[0];
   DQ.modal({ title: o.title, wide: true, body: `<div class="level-reveal lr-v2 lr-unlock" style="--c:${o.col || '#d8a64a'}"><div class="lr-stage"><span class="lr-glow" aria-hidden="true"></span><div class="level-emblem">${art}</div></div><p>${esc(o.text || '')}</p></div>`,
     actions: [...(action ? [{ ...action, primary: true, fn: () => { DQ.closeModal(); action.fn(); } }] : []), { label: 'Later' }] });
+  if (boss) bossDialog = true;
   DQ.sfx('unlock');
 };
 /* unlocks never drop (owner, 6 Dec 2026: "when I unlock a new skill, it doesn't pop up"): one that can't show yet waits
    here, at most six, one moment at a time, and shows as soon as nothing is in the way */
 const pendingUnlocks = []; let unlockTimer = 0, pendingHero = null;
 const unlockBlocked = () => !!(modalEl || document.querySelector('#intro,.quest-reveal,body>.modal') || document.hidden || (DQ.unlockMomentOpen && DQ.unlockMomentOpen())
-  || (DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || !DQ.started);
+  || (DQ.act && DQ.act.kind === 'fight' && DQ.ui && DQ.ui.view === 'combat') || (DQ.ui && DQ.ui.view === 'combat' && (DQ.ui.stageOutroUntil || 0) > performance.now()) || !DQ.started);
 const pumpUnlocks = () => {
   unlockTimer = 0; if (pendingHero !== DQ.S) { pendingUnlocks.length = 0; return; }
   if (!pendingUnlocks.length) return;
   if (unlockBlocked()) { unlockTimer = setTimeout(pumpUnlocks, 1200); return; }
-  const o = pendingUnlocks.shift(), action = inferActions(o)[0];
-  const shown = DQ.unlockMoment ? DQ.unlockMoment(o, action, () => { if (pendingUnlocks.length && !unlockTimer) unlockTimer = setTimeout(pumpUnlocks, 400); }) : false;
-  if (!shown) { showUnlockDialog(o); if (pendingUnlocks.length) unlockTimer = setTimeout(pumpUnlocks, 1200); }
+  const o = pendingUnlocks.shift(), action = inferActions(o)[0], boss = /^boss:/.test(o.key || '');
+  const shown = DQ.unlockMoment ? DQ.unlockMoment(o, action, () => { if (boss && DQ.releaseBossHold) DQ.releaseBossHold(); if (pendingUnlocks.length && !unlockTimer) unlockTimer = setTimeout(pumpUnlocks, 400); }) : false;
+  if (!shown) { showUnlockDialog(o, boss); if (pendingUnlocks.length) unlockTimer = setTimeout(pumpUnlocks, 1200); }
 };
 const showUnlock = o => {
   if (pendingHero !== DQ.S) { pendingHero = DQ.S; pendingUnlocks.length = 0; }
@@ -303,7 +304,7 @@ const notify = o => {
     }
     const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
     const sys = sysOpened(o); if (sys && !o.sysName) { o.sysName = sys.name; o.name = sys.name; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; }
-    if (s.notify && DQ.unlockRevealsOn()) showUnlock(o); else markSilent(o);
+    if (s.notify && DQ.unlockRevealsOn()) showUnlock(o); else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
     return;
   }
   if (o.popup) return;
@@ -406,7 +407,9 @@ function dismiss(el) { if (!el || el.classList.contains('out')) return; el.class
 /* ---------- modal ---------- */
 let modalEl = null, modalTrigger = null;
 const inertBefore = new Map();
+let bossDialog = false;
 DQ.closeModal = () => {
+  if (bossDialog) { bossDialog = false; setTimeout(() => DQ.releaseBossHold && DQ.releaseBossHold(), 0); }
   if (!modalEl) return;
   modalEl.remove(); modalEl = null;
   for (const [el, inert] of inertBefore) el.inert = inert;

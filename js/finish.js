@@ -17,6 +17,7 @@ const blocks = view => {
 };
 const enter = () => {
   const view = document.getElementById('view'); if (!view) return;
+  if (!UI.pageEntrance) return; /* page entrances are off (owner, 11 Dec 2026) */
   clearTimeout(enterTimer); view.classList.remove('fin-enter');
   if (calm()) return;
   blocks(view).forEach((el, i) => el.style.setProperty('--fin-i', i));
@@ -87,7 +88,9 @@ addEventListener('resize', () => { try { inks(); } catch (e) {} });
    device's reduced-motion setting, and in automated browsers (the tests measure layout straight after navigating)
    unless localStorage['idlewick.transitions'] is '1'. */
 const NAV = new Set(['go', 'hub', 'route', 'routeback', 'openquest', 'openproject', 'nowactivity']);
-UI.pageTurnsOn = () => {
+/* Owner, 11 Dec 2026: "remove screen-change animations": pages change at once; the code below stays switched off. */
+UI.pageTurnsOn = () => false;
+UI.pageTurnsWere = () => {
   if (typeof document.startViewTransition !== 'function' || calm() || document.hidden) return false;
   if (navigator.webdriver) { try { return localStorage.getItem('idlewick.transitions') === '1'; } catch (e) { return false; } }
   return true;

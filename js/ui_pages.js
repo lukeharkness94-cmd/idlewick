@@ -255,7 +255,7 @@ UI.V.character = () => {
 const bankIds = () => Object.keys(S().bank).filter(id => !DQ.isTool(id) && inCat(id, UI.bankFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.bankQ.toLowerCase())).sort(sorter(S().bank));
 UI.bankGrid = () => { const ids = bankIds(); return ids.length ? ids.map(id => `<button class="slot ${UI.sel === id && UI.selFrom === 'bank' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="bank" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().bank[id]} in bank">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().bank[id])}</span>${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`).join('') : (Object.keys(S().bank).length ? UI.emptyState('lens', 'Rummaged twice. Still nothing.', 'Nothing matches that filter.') : UI.emptyState('cobweb', 'Even the spiders moved out.', 'Your bank is empty. Overflow and deposits end up here.')); };
 UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small class="dim">Used automatically by tasks</small></div><button class="btn" data-do="depositall">${ico('bank')}Deposit backpack</button></section>
-  <div class="chargrid"><section class="panel"><div class="phead bank-filters">${UI.storeControls(S().bank, UI.bankFilter, 'bank')}<input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
+  <div class="chargrid bank-layout"><section class="panel"><div class="phead bank-filters">${UI.storeControls(S().bank, UI.bankFilter, 'bank')}<input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
   <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div>`;
 
 /* ---------- Achievements ---------- */
@@ -514,7 +514,7 @@ UI.render = fresh => {
     else if (['cooking', 'smithing', 'crafting'].includes(id)) html = UI.V.recipes(id);
     else html = UI.V[id]();
   } catch (e) { console.error(e); html = `<section class="panel"><h2>Something went wrong</h2><p class="dim">This page could not be drawn. Your progress is safe.</p></section>`; }
-  const v = $('#view'); v.innerHTML = html; UI.renderPageNotice(); if (fresh) { v.classList.add('enter'); clearTimeout(UI._et); UI._et = setTimeout(() => v.classList.remove('enter'), 800); }
+  const v = $('#view'); v.innerHTML = html; UI.renderPageNotice(); if (fresh && UI.pageEntrance) { v.classList.add('enter'); clearTimeout(UI._et); UI._et = setTimeout(() => v.classList.remove('enter'), 800); }
   [...v.children].forEach((el, i) => el.style.setProperty('--i', i));
   UI.collectProg(); UI.renderLog(); UI.upd(); if (id === 'activity') UI.chart();
   $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.a === id));

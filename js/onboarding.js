@@ -47,7 +47,7 @@ const STEPS={
  smithing:[[['item','ore_copper'],'Smelt ore into bars.'],[['item','bar_bronze'],'Hammer bars into weapons, armour and tools.'],[['icon','quest'],'Try this: smelt a bronze bar.']],
  crafting:[[['item','cowhide'],'Work hide, flax, wood and gems.'],[['item','leather_vest'],'Make bows, armour, traps and jewellery.'],[['icon','quest'],'Try this: spin string, then make a trap.']],
  magic:[[['item','rune'],'Make runes from copper and logs.'],[['skill','magic'],'Ready one spell. It casts by itself in fights.'],[['icon','quest'],'Try this: make a batch of runes.']],
- combat:[[['skill','combat'],'Pick an area. You fight until you retreat.'],[['item','shrimp'],'Bring food. You eat when you’re hurt.'],[['icon','quest'],'Try this: the Meadow Path.']],
+ combat:[[['icon','attack'],'Pick an area. You fight until you retreat.'],[['item','shrimp'],'Bring food. You eat when you’re hurt.'],[['icon','quest'],'Try this: the Meadow Path.']],
  ranged:[[['item','bow_normal'],'Equip a bow to fight from a distance.'],[['skill','ranged'],'Arrows add to each shot.'],[['icon','quest'],'Try this: a fight that suits you.']],
  hunting:[[['item','grain_mash'],'Cook a lure, pick an animal, hunt.'],[['item','feather'],'Catches give meat, hides and feathers.'],[['icon','quest'],'Try this: a Beginner animal.']],
  exploration:[[['skill','exploration'],'New places and creatures earn Exploration.'],[['icon','map'],'The map shows what’s still out there.'],[['icon','quest'],'Try this: look at the next town.']],

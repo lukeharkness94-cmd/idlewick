@@ -122,7 +122,7 @@ Q.KIND_EXT.capture = {
     a.count++;
     if (keep) {
       Q.take(K.tool, 1);
-      Q.awardPet(pid(m.id), { hatched: true, quiet: true }); if (S().pets.owned[pid(m.id)]) S().pets.owned[pid(m.id)].caught = Date.now(); if (Q.migrateBeasts) Q.migrateBeasts(S());
+      Q.awardPet(pid(m.id), { hatched: true, quiet: true, via: 'caught' }); if (S().pets.owned[pid(m.id)]) S().pets.owned[pid(m.id)].caught = Date.now(); if (Q.migrateBeasts) Q.migrateBeasts(S());
       C.kept = (C.kept || 0) + 1; S().stats.captures = (S().stats.captures || 0) + 1; Q.qev('capture', m.id);
       const p = D.PET[pid(m.id)], text = `You caught a ${m.name.toLowerCase()} alive in your ${D.ITEMS[K.tool].name.toLowerCase()}. It is in your pens.`;
       event('capture', pid(m.id), text);

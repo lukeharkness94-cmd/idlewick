@@ -43,10 +43,10 @@ Q.hatchDue = () => {
   for (const e of ready) { const id = e.id, p = D.PET[id]; if (!p || S().pets.owned[id]) continue;
     /* a bonded beast hatches with the comparison against your current companion (js/companion_choice.js) */
     const job = Q.beastJob && Q.beastJob(id), cur = S().pets.active;
-    if (job && Q.popupQueue && Q.beastCompare && cur) { award0(id, { quiet: true }); stamp(e); if (Q.migrateBeasts) Q.migrateBeasts(S());
-      Q.popupQueue({ title: 'An egg hatched', body: `<div class="beast-arrival"><div class="ba-art">${Q.petSprite(p, 96)}</div><div><h3>${esc(p.name)} · ${esc(job.role)}</h3><p>${esc(p.text || '')}</p><p>${Q.beastCompare(id)}</p></div></div>`,
+    if (job && Q.popupQueue && Q.beastCompare && cur) { award0(id, { quiet: true, via: 'egg' }); stamp(e); if (Q.migrateBeasts) Q.migrateBeasts(S());
+      Q.popupQueue({ title: 'An egg hatched', body: `<div class="beast-arrival"><div class="ba-art">${Q.petSprite(p, 96)}</div><div><h3>${esc(p.name)} · ${esc(job.role)}</h3><p class="sm dim">${esc(Q.eggSource(id))}.</p><p>${esc(p.text || '')}</p><p>${Q.beastCompare(id)}</p></div></div>`,
         actions: [{ label: cur !== id ? `Keep ${D.PET[cur] ? D.PET[cur].name : 'current'}` : 'Later' }, { label: 'Make companion', primary: true, fn: () => Q.setPet(id) }] }); Q.emit('pets'); }
-    else { award0(id, {}); stamp(e); if (Q.migrateBeasts) Q.migrateBeasts(S()); } }
+    else { award0(id, { via: 'egg', from: Q.eggSource(id) }); stamp(e); if (Q.migrateBeasts) Q.migrateBeasts(S()); } }
   if (UI.view === 'beastmastery' && UI.render) UI.render(false); return ready.length;
 };
 let tick = 0; Q.on('ui', () => { if (++tick % 3 === 0) Q.hatchDue(); });

@@ -298,15 +298,15 @@ const CHART_MARK = {
     s => { const g = rp('#8a8a9a'); s.rect(22, 44, 6, 9, g); s.ell(25, 44, 3, 2.4, g); s.rect(31, 47, 5, 6, g); s.rect(42, 48, 2, 6, g); s.rect(40, 50, 6, 2, g); }, flat(s => { for (let x = 20; x <= 59; x++) s.fix(x, 54, '#6a7a4a'); })]
 };
 const chart = (col, town) => { const p = rp('#e0c890'), rl = rp('#c8a868'), band = rp(col);
-  return layers(s => { s.rect(16, 12, 48, 48, p); },
-    flat(s => { for (let x = 19; x <= 60; x++) if (x % 3) { s.fix(x, 15, p.lo); s.fix(x, 57, p.lo); } for (let y = 15; y <= 57; y++) if (y % 3) { s.fix(19, y, p.lo); s.fix(60, y, p.lo); }
-      for (const [x, y] of [[20, 22], [58, 50], [24, 52], [55, 20], [30, 18]]) s.fix(x, y, p.hi); }),
+  return layers(s => { s.rect(16, 17, 48, 40, p); },
+    flat(s => { for (let x = 19; x <= 60; x++) if (x % 3) { s.fix(x, 20, p.lo); s.fix(x, 53, p.lo); } for (let y = 20; y <= 53; y++) if (y % 3) { s.fix(19, y, p.lo); s.fix(60, y, p.lo); }
+      for (const [x, y] of [[20, 23], [58, 50], [24, 52], [55, 22], [30, 21]]) s.fix(x, y, p.hi); }),
     ...(CHART_MARK[town] || CHART_MARK.willowbrook),
     flat(s => { const r = '#c8483c'; for (const [x, y] of [[21, 49], [22, 51], [24, 53], [27, 54], [30, 55]]) s.fix(x, y, r); for (const [a, b] of [[0, 0], [1, 1], [2, 2], [2, 0], [0, 2]]) s.fix(54 + a, 52 + b, r); }),
     flat(s => { const c = '#6a4a2a'; s.fix(57, 19, c); s.fix(57, 20, '#c8483c'); s.fix(57, 22, c); s.fix(57, 23, c); s.fix(55, 21, c); s.fix(56, 21, c); s.fix(58, 21, c); s.fix(59, 21, c); s.fix(57, 21, '#3a2a1a'); }),
-    s => { s.rect(11, 8, 6, 56, rl); s.rect(63, 8, 6, 56, rl); },
+    s => { s.rect(11, 14, 6, 46, rl); s.rect(63, 14, 6, 46, rl); },
     s => { s.rect(11, 34, 6, 5, band); s.rect(63, 34, 6, 5, band); },
-    flat(s => { for (const x0 of [11, 63]) { for (let y = 9; y < 63; y++) if (y < 34 || y > 38) { s.fix(x0 + 1, y, rl.gl); s.fix(x0 + 4, y, rl.lo); } s.fix(x0 + 2, 8, rl.out); s.fix(x0 + 3, 8, rl.out); } s.fix(12, 35, band.gl); s.fix(64, 35, band.gl); }));
+    flat(s => { for (const x0 of [11, 63]) { for (let y = 15; y < 59; y++) if (y < 34 || y > 38) { s.fix(x0 + 1, y, rl.gl); s.fix(x0 + 4, y, rl.lo); } s.fix(x0 + 2, 14, rl.out); s.fix(x0 + 3, 14, rl.out); } s.fix(12, 35, band.gl); s.fix(64, 35, band.gl); }));
 };
 const shallowRefit = () => { const w = rp('#9d714c'), keel = rp('#e5bd86'), nail = metal('#c87a4a'), hull = [[10, 29], [30, 31], [52, 30], [65, 24], [69, 21], [66, 33], [57, 44], [45, 50], [22, 50], [13, 43], [11, 35]];
   return layers(s => { s.poly(hull, w); each((x, y) => { const p = s.at(x, y); if (!p || p.r !== w) return; for (const k of [1, 2, 3]) { const yy = 30 + k * 5 - (x > 48 ? (x - 48) * .42 * (1 - k * .18) : 0); if (Math.abs(y + .5 - yy) < .55) s.tone(x, y, w, 1); } }); },

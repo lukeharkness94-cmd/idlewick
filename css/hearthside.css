@@ -663,7 +663,9 @@ html.rail-tight #combatnav .cg-tile{padding:3px 5px 3px}
 .cw-head .cw-tabs .btn.on{border-color:var(--brass);box-shadow:inset 0 -2px var(--brass)}
 .cw-mon.cw-locked b,.cw-mon.cw-locked small{color:var(--mute)}
 .cw-hunt .cw-area-h small{color:var(--mute)}
-#view .chargrid:has(> .panel.empty:last-child){grid-template-columns:minmax(0,1fr)!important}
+#view .chargrid:not(.bank-layout):has(> .panel.empty:last-child){grid-template-columns:minmax(0,1fr)!important}
+/* Bank: the item column is always there on desktop, so selecting an item never resizes or reflows the grid (owner, 11 Dec) */
+@media (min-width:861px){#view .chargrid.bank-layout{grid-template-columns:minmax(0,1fr) 340px!important}html.lw-1600 #view .chargrid.bank-layout{grid-template-columns:minmax(0,1fr) 300px!important}}
 /* short windows: the five combat skills as one row of icons with their levels (names in the tooltip and label) */
 html.rail-tight #combatnav .cg-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:4px}
 html.rail-tight #combatnav .cg-tile{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;padding:3px 0 2px;row-gap:1px}

@@ -5,9 +5,8 @@
    (2) nothing runs while the tab is hidden, and coming back does not catch up (the first dt is 0)
    (3) the pixel snapper measures only what changed, never the whole page on each change, and still snaps a new sprite
        and one revealed from a hidden panel to a whole-number scale
-   (4) page turns are off in automated browsers, on with localStorage['idlewick.transitions'] = '1' (a short
-       transition of the main view only; the top bar and rail do not move), and off again under Reduce effects
-       (html.calm) and the device's reduced-motion setting
+   (4) there are no page turns or page entrances (owner, 11 Dec 2026), even with the old
+       localStorage['idlewick.transitions'] switch
    Needs the preview server (IDLEWICK_URL). */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -80,38 +79,13 @@ const frames = p => p.evaluate(n => new Promise(r => { let k = 0; const f = () =
     assert.deepEqual(await p.evaluate(() => [DQ.ui.hubOf(DQ.ui.view).id, document.documentElement.classList.contains('page-turning')]), ['quests', false], 'navigation is immediate with no transition');
     assert.deepEqual(errors, []); await p.close();
 
-    /* ...on with the flag: only the main view turns, quickly, and nothing else moves */
+    /* ...and still off with the old switch (owner, 11 Dec 2026: "remove screen-change animations"): the page changes at once */
     const t = await start(b); await t.p.evaluate(() => { localStorage.setItem('idlewick.transitions', '1'); DQ.go('overview'); DQ.ui.render(true); });
-    assert.equal(await t.p.evaluate(() => DQ.ui.pageTurnsOn()), !!(await t.p.evaluate(() => typeof document.startViewTransition === 'function')));
-    const turn = await t.p.evaluate(() => new Promise(res => {
-      const rect = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); };
-      for (let i = 0; i < 12; i++) DQ.closeModal(); const before = { top: rect('#topnav'), rail: rect('#rail'), view: rect('#view') }, btn = document.querySelector('#topnav .tnav[data-a="quests"]');
-      btn.click(); const sync = DQ.ui.view; const seen = { names: new Set(), dur: 0, top: new Set(), rail: new Set(), turning: false }; const t0 = performance.now();
-      const look = () => { for (const a of document.getAnimations()) { const pe = a.effect && a.effect.pseudoElement; if (pe && /idw-page/.test(pe)) { seen.names.add(pe); seen.dur = Math.max(seen.dur, a.effect.getComputedTiming().duration); } }
-        seen.top.add(rect('#topnav')); seen.rail.add(rect('#rail')); if (document.documentElement.classList.contains('page-turning')) seen.turning = true;
-        const busy = document.documentElement.classList.contains('page-turning'); if ((performance.now() - t0 < 700 || busy) && performance.now() - t0 < 6000) requestAnimationFrame(look); else res({ sync, view: DQ.ui.view, names: [...seen.names], dur: seen.dur, turning: seen.turning, left: document.documentElement.classList.contains('page-turning'), top: [...seen.top], rail: [...seen.rail], before, after: { view: rect('#view') } }); };
-      requestAnimationFrame(look); }));
-    assert.notEqual(turn.view, 'overview', 'the page changed');
-    assert.equal(turn.sync, 'overview', 'the click is replayed inside the transition, one frame later');
-    assert.ok(turn.turning, 'html.page-turning while it runs'); assert.equal(turn.left, false, 'and cleared afterwards');
-    assert.ok(turn.names.some(n => /old\(idw-page\)/.test(n)) && turn.names.some(n => /new\(idw-page\)/.test(n)), 'the main view cross-fades: ' + JSON.stringify(turn.names));
-    assert.ok(turn.dur >= 150 && turn.dur <= 230, 'about 200 ms: ' + turn.dur);
-    assert.deepEqual(turn.top, [turn.before.top], 'the top bar never moves'); assert.deepEqual(turn.rail, [turn.before.rail], 'the rail never moves');
-    assert.equal(turn.after.view, turn.before.view, 'the main view keeps its box');
-    /* a click that stays on the page skips the animation */
-    const stay = await t.p.evaluate(() => new Promise(res => { DQ.go('quests'); const b = document.createElement('button'); b.dataset.do = 'openquest'; b.dataset.a = DQ.data.QUESTS[0].id; document.body.appendChild(b); b.click();
-      requestAnimationFrame(() => requestAnimationFrame(() => { const anims = document.getAnimations().filter(a => /idw-page/.test(a.effect && a.effect.pseudoElement || '')).length; const t0 = performance.now(), end = () => { if (document.documentElement.classList.contains('page-turning') && performance.now() - t0 < 3000) return setTimeout(end, 50); b.remove(); res({ view: DQ.ui.view, anims, turning: document.documentElement.classList.contains('page-turning') }); }; setTimeout(end, 100); })); }));
-    assert.equal(stay.view, 'quests'); assert.equal(stay.anims, 0, 'a click that stays on the page has no turn'); assert.equal(stay.turning, false);
-    /* ...and off under Reduce effects */
-    await t.p.evaluate(() => { DQ.S.settings.reduceFx = true; DQ.emit('settings'); document.documentElement.classList.add('calm'); });
-    assert.equal(await t.p.evaluate(() => DQ.ui.pageTurnsOn()), false, 'off under html.calm');
-    await t.p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); }); await t.p.locator('#topnav .tnav[data-a="home"]').click();
-    assert.deepEqual(await t.p.evaluate(() => [DQ.ui.hubOf(DQ.ui.view).id, document.documentElement.classList.contains('page-turning')]), ['home', false]);
+    assert.equal(await t.p.evaluate(() => DQ.ui.pageTurnsOn()), false, 'page turns are gone');
+    await t.p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); }); await t.p.locator('#topnav .tnav[data-a="quests"]').click();
+    const now = await t.p.evaluate(() => ({ hub: DQ.ui.hubOf(DQ.ui.view).id, turning: document.documentElement.classList.contains('page-turning'), enter: document.getElementById('view').matches('.enter,.fin-enter'), anims: document.getAnimations().filter(a => /idw-page/.test(a.effect && a.effect.pseudoElement || '')).length }));
+    assert.deepEqual(now, { hub: 'quests', turning: false, enter: false, anims: 0 }, 'navigation is immediate, with no entrance');
     assert.deepEqual(t.errors, []); await t.p.close();
-    /* ...and under the device's reduced-motion setting */
-    const r = await start(b, { reducedMotion: 'reduce' }); await r.p.evaluate(() => localStorage.setItem('idlewick.transitions', '1'));
-    assert.equal(await r.p.evaluate(() => DQ.ui.pageTurnsOn()), false, 'off under prefers-reduced-motion');
-    assert.deepEqual(r.errors, []); await r.p.close();
-    console.log('PASS motion clock: one rAF loop drives the scenes, nothing runs hidden, no catch-up, the snapper measures changes only, page turns follow the rules');
+    console.log('PASS motion clock: one rAF loop drives the scenes, nothing runs hidden, no catch-up, the snapper measures changes only, no page turns');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

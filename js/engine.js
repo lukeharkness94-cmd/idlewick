@@ -406,6 +406,20 @@ DQ.recordTaskStop = (task, reason, done = false) => {
     (DQ.sim.stops ||= []).push(DQ.sim.stop);
   }
 };
+/* a first boss win is a moment (owner, 11 Dec 2026: "Let the victory moment land with its full pop-up; player chooses
+   when to move on"): the fight stays on the stage and the queue waits until its pop-up closes, or two minutes pass with
+   nobody there (an idle game keeps working unattended). Live play only: never in a simulation, forecast or time away. */
+/* the arrows an empty quiver takes: ones in the pack the hero can use, lowest rarity first, then the cheapest */
+DQ.pickAmmo = () => [...new Set([...Object.keys(S().inv || {}), ...Object.keys(S().bank || {})])].filter(id => D.ITEMS[id] && D.ITEMS[id].slot === 'ammo' && DQ.have(id) > 0 && DQ.canEquip(id).ok)
+  .sort((a, b) => ((DQ.itemRarityTier ? DQ.itemRarityTier(a) : 0) - (DQ.itemRarityTier ? DQ.itemRarityTier(b) : 0)) || ((D.ITEMS[a].tier || 0) - (D.ITEMS[b].tier || 0)))[0] || null;
+DQ.autoLoadAmmo = () => { if (S().ammo && S().ammo.n > 0) return false; const id = DQ.pickAmmo(); if (!id) return false;
+  const was = S().ammo && S().ammo.id; if (was && was !== id) { S().ammo = { id: null, n: 0 }; delete S().equip.ammo; }
+  const r = DQ.equipItem(id); if (r && r.ok && !DQ.sim.on && !DQ.forecasting) DQ.log(`Loaded ${D.ITEMS[id].name.toLowerCase()} into your quiver.`); return !!(r && r.ok); };
+DQ.bossHold = null;
+DQ.holdForBoss = id => { if (DQ.sim.on || DQ.forecasting || typeof document === 'undefined') return;
+  clearTimeout(DQ.holdForBoss.t); DQ.bossHold = id; DQ.holdForBoss.t = setTimeout(() => DQ.releaseBossHold(), 120000); };
+DQ.releaseBossHold = () => { if (!DQ.bossHold) return; DQ.bossHold = null; clearTimeout(DQ.holdForBoss.t);
+  if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); if (DQ.ui && DQ.ui.view === 'combat' && DQ.ui.render) DQ.ui.render(false); };
 DQ.stopAct = (silent, why, done) => { /* done: a batch finished as planned, shown as good news, not a warning */
   if (!DQ.act) return;
   const stopped = DQ.act, stoppedPage = EXT[stopped.kind] ? (EXT[stopped.kind].pageFor?.(stopped.id) || EXT[stopped.kind].page) : stopped.kind === 'recipe' ? D.RECIPES[stopped.id].skill : stopped.kind === 'fight' ? 'combat' : stopped.kind === 'alch' ? 'magic' : KIND_SKILL[stopped.kind];
@@ -413,7 +427,7 @@ DQ.stopAct = (silent, why, done) => { /* done: a batch finished as planned, show
   if (why || done) DQ.recordTaskStop(stopped, why || 'Activity finished.', !!done);
   DQ.act = null; DQ.fight = null; S().act = null;
   /* while catching up on time away the next queued task starts at once; live, it waits for the current call to finish */
-  if ((why || done) && !DQ.forecasting) { if (DQ.sim.on) { if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); } else setTimeout(() => { if (!DQ.act) DQ.advanceQueue(); }, 0); }
+  if ((why || done) && !DQ.forecasting) { if (DQ.sim.on) { if (!DQ.act && DQ.advanceQueue) DQ.advanceQueue(); } else setTimeout(() => { if (!DQ.act && !DQ.bossHold) DQ.advanceQueue(); }, 0); }
   if (!DQ.sim.on) { if (!silent) { DQ.log('You stop what you were doing.'); DQ.sfx('stop'); } if (why && (S().queue || []).length) why += ' Moving on to your next queued task.'; if (why) DQ.notify(done ? { kind: 'info', key: 'stopped', page: stoppedPage, icon: 'check', col: '#5cc08a', title: 'Batch complete', text: why, sound: 'perk', ttl: 7000 } : { kind: 'warn', key: 'stopped', page: stoppedPage, icon: 'info', col: '#e5b04a', title: 'Task stopped', text: why, sound: 'stop', ttl: 9000 }); }
   if (!DQ.forecasting) DQ.emit('act');
 };
@@ -664,11 +678,15 @@ function combatRound() {
   if (DQ.fight && DQ.fight.tracking > 0) { DQ.fight.tracking--; return; }
   const f = DQ.fight, m = D.MON[f.id], ps = DQ.pstats(), A = DQ.tacticalAbility || DQ.ability, U = DQ.uniqueFx(), RX = DQ.rareFx(), rx = k => RX && RX.fx === k; DQ.lastFoe = f.id; f.round++; f.pa = (f.pa || 0) + 1;
   const sty = ps.style, W = D.WTYPES[D.weaponType()], mhp = m.hp;
+  /* an empty quiver loads itself from the pack, the most common arrows first (owner, 11 Dec 2026: "auto-equip the
+     lowest-rarity ammo ... auto top-up"); live, away and in forecasts alike */
+  if (sty === 'ranged' && !DQ.throwsKnives() && !(S().ammo.n > 0) && !(S().ammo.id && DQ.have(S().ammo.id))) DQ.autoLoadAmmo();
   if (sty === 'ranged' && S().ammo.id && !DQ.throwsKnives()) { /* throwing knives use no arrows (js/weapon_kinds.js) */
     /* arrows are a bonus now: a loaded quiver adds to each shot and empties as you shoot; an empty one never stops the fight */
     if (S().ammo.n <= 0 && DQ.have(S().ammo.id)) { const n = Math.min(DQ.have(S().ammo.id), 500); DQ.take(S().ammo.id, n); S().ammo.n += n; }
     if (S().ammo.n > 0 && !(ps.tech && ps.tech.free && chance(ps.tech.free))) S().ammo.n--;
-    if (S().ammo.n <= 0 && !DQ.have(S().ammo.id)) { if (!DQ.sim.on && !DQ.forecasting) DQ.log('Your quiver is empty. You shoot plain shafts until you load more arrows.'); S().ammo = { id: null, n: 0 }; delete S().equip.ammo; }
+    if (S().ammo.n <= 0 && !DQ.have(S().ammo.id)) { const was = S().ammo.id; S().ammo = { id: null, n: 0 }; delete S().equip.ammo;
+      if (!DQ.autoLoadAmmo() && !DQ.sim.on && !DQ.forecasting) DQ.log(`Out of ${D.ITEMS[was] ? D.ITEMS[was].name.toLowerCase() : 'arrows'}. You shoot plain shafts until you have more arrows.`); }
   }
   const dtype = ps.dtype || W.dtype; f.lastEl = dtype; /* a combat art can change the damage type (combat_arts.js) */
   /* Hollow King changes form */
@@ -902,7 +920,7 @@ function kill(m) {
       DQ.log(`${m.name} falls. ${next ? 'The road to ' + next.name + ' opens.' : ''}`, 'quest');
       DQ.achDirty = true; DQ.fxDirty(); DQ.emit('travelunlock');
       /* a first victory ends the fight: no instant rematch at whatever health is left (repeat fights for loot continue) */
-      if (!DQ.forecasting) { if (DQ.creatureGainXp) DQ.creatureGainXp(m); DQ.stopAct(true, `Defeated ${m.name}.`, true); return; }
+      if (!DQ.forecasting) { if (DQ.creatureGainXp) DQ.creatureGainXp(m); if (DQ.holdForBoss) DQ.holdForBoss(m.id); DQ.stopAct(true, `Defeated ${m.name}.`, true); return; }
     }
   }
   /* a mini-boss: the first victory is recorded and noted, and ends the fight like a boss's */
@@ -910,7 +928,7 @@ function kill(m) {
     S().minis = S().minis || {}; S().minis[m.id] = true;
     if (!DQ.sim.on && !DQ.forecasting) { DQ.sfx('boss'); DQ.notify({ kind: 'boss', key: 'mini:' + m.id, icon: 'skull', col: '#f3d58a', title: `${m.mini.short} is defeated`, text: m.mini.won || `${D.TOWN[m.town].name} breathes a little easier.`, burst: true }); DQ.log(`${m.name} falls.`, 'quest'); }
     DQ.achDirty = true;
-    if (!DQ.forecasting) { if (DQ.creatureGainXp) DQ.creatureGainXp(m); DQ.stopAct(true, `Defeated ${m.name}.`, true); return; }
+    if (!DQ.forecasting) { if (DQ.creatureGainXp) DQ.creatureGainXp(m); if (DQ.holdForBoss) DQ.holdForBoss(m.id); DQ.stopAct(true, `Defeated ${m.name}.`, true); return; }
   }
   if (DQ.creatureGainXp) DQ.creatureGainXp(m);
   const next = DQ.nextEncounter && DQ.nextEncounter(m);
