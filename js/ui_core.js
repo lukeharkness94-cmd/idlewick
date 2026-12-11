@@ -200,7 +200,7 @@ UI.toGo = (label, sk, have) => { const m = /^Lv (\d+)$/.exec(String(label || '')
   const now = have != null ? have : sk ? (sk === 'combat' ? DQ.combatLvl() : DQ.lvl(sk)) : null; const gap = now == null ? 0 : +m[1] - now;
   return gap > 0 ? `Lv ${m[1]} · ${gap} to go` : label; };
 /* pages that read list → picked thing (left to right); keyed page/kind so one page's other lists keep their own layout */
-UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train', 'beastmastery/capture']);
+UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train', 'beastmastery/capture', 'athletics/course']);
 UI.taskPanel = (key, title, kind, choices, verb) => {
   /* open choices first, then locked ones, keeping each group's own order (owner, 26 Nov 2026: nothing locked above
      something you can use, on any activity page); Array.prototype.sort is stable */
@@ -299,7 +299,7 @@ UI.focusTask = (page, id, tab, sk) => {
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
 const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
-const LR_RECIPES=['smithing','crafting'];
+const LR_RECIPES=['smithing','crafting','cooking','carpentry','herbalism','exploration'],LR_BENCH={smithing:'Forge',crafting:'Workbench',cooking:'Kitchen',carpentry:'Workshop',herbalism:'Still room',exploration:'Chart table'};
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
@@ -358,12 +358,12 @@ UI.V.recipes = sk => {
     for(const x of groups){const sec=sectionOf(x);if(sec&&sec!==last){navBody+=`<span class="lr-label">${sec}</span>`;last=sec;}
       navBody+=cat(x,null,x===g,sk,x,'');}
     const subTabs=subs.length>1?`<div class="lr-subtabs" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y).replace(/<span class="rc-art[^"]*">.*?<\/span>(?=<span>)/,'')).join('')}</div>`:'';
-    const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Category"><div class="phead"><h2>${sk==='smithing'?'Forge':'Workbench'}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
+    const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Category"><div class="phead"><h2>${LR_BENCH[sk]}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
     const h=UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb),pc=choices.find(c=>c.id===UI.taskChoice[sk]),pid=pc&&pc.artId,shutP=pc&&pc.locked&&!pc.revealed;
     const portrait=pid&&D.ITEMS[pid]?`<div class="lr-portrait ${shutP?'blackout':''}" aria-hidden="true">${DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(pid)?DQ.artImage('item',pid,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[pid])}</span>`}</div>`:'';
     return h.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes">${nav}`)
       .replace('<div class="activity-controls"><div class="phead">',`<div class="activity-controls"><div class="phead lr-named">${portrait}`)
-      .replace('<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
+      .replace(sk==='exploration'?'<h2>Choose a survey</h2>':'<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
       +`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
   }
   return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb)+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;

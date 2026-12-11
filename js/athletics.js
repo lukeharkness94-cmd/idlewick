@@ -82,14 +82,18 @@ UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
 UI.B.athgives = (e, a) => set(e, Q.athGives(a));
 UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
-const strip = cur => `<section class="panel ath-stats" aria-label="What the gauntlet has built">${STATS.map(k => { const C = D.ATH[k];
-  return `<div class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></div>`; }).join('')}</section>`;
+const statRow = (k, cur) => { const C = D.ATH[k];
+  return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
 UI.V.athletics = () => {
   if (!Q.skillUnlocked('athletics')) return UI.lockedPage('athletics');
   const act = Q.act && Q.act.kind === 'course' && row(Q.act.id);
   if (!tab) tab = act ? act.course : (row(UI.taskChoice.athletics) || {}).course || 'speed';
   const C = D.ATH[tab], L = Q.lvl('athletics');
-  const nav = `<nav class="btnrow style-page-tabs ath-tabs" role="tablist" aria-label="Courses">${STATS.map(k => `<button class="btn ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}">${esc(D.ATH[k].name)}</button>`).join('')}</nav>`;
+  /* left to right (owner, 11 Dec 2026): the three courses in a column, each with the stat it builds, then that course's
+     stations, then the picked station; the scene only while a lap runs */
+  const here = k => act && act.course === k;
+  const nav = `<nav class="lr-cats panel ath-tabs" role="tablist" aria-label="Courses"><div class="phead"><h2>Gauntlet</h2></div>${STATS.map(k => { const K = D.ATH[k];
+    return `<button type="button" class="lr-cat ${k === tab ? 'on' : ''}" role="tab" aria-selected="${k === tab}" data-do="athtab" data-a="${k}"><span class="lr-c-name">${esc(K.name)}${here(k) ? '<i class="lr-dot" aria-label="Running here"></i>' : ''}</span>${statRow(k, tab)}</button>`; }).join('')}</nav>`;
   const choices = C.rows.map(r => { const locked = L < r.lvl, best = Q.athBest(r.id);
     return { id: r.id, name: r.name, artKind: 'course', artId: r.id, yieldId: null, locked, blocked: locked, reason: locked ? `Requires Athleticism ${r.lvl}` : '', short: locked ? 'Lv ' + r.lvl : '',
       caption: best ? `Course record ${secs(best)}` : `Lv ${r.lvl} · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s`,
@@ -97,7 +101,8 @@ UI.V.athletics = () => {
       /* a locked station says nothing about itself (AGENTS.md section 4): only its level */
       info: locked ? '' : `<p>${esc(r.text)}</p><p class="activity-metrics">${(r.xp * Q.xpMult('athletics')).toFixed(1)} XP · ${(Q.durFor('course', r.id) / 1000).toFixed(1)}s</p><p class="activity-metrics" data-tip="text:Each lap pays Athleticism XP and the same again towards ${esc(C.stat)}.${L >= D.ATH_CROSS.lvl ? ' A tenth more goes to your lowest stat.' : ''}"><span data-b="athbest:${r.id}"></span> · par ${secs(r.par)}</p>` }; });
   if (!choices.some(c => c.id === UI.taskChoice.athletics)) UI.taskChoice.athletics = (act && act.course === tab ? act : [...C.rows].reverse().find(r => L >= r.lvl) || C.rows[0]).id;
-  return `${nav}${strip(tab)}${UI.taskPanel('athletics', C.name, 'course', choices, 'Run')}`;
+  return UI.taskPanel('athletics', C.name, 'course', choices, 'Run').replace('activity-workspace task-panel lr-flow lr-list">', `activity-workspace task-panel lr-flow">${nav}`)
+    .replace('<h2>Stations</h2>', `<h2>${esc(C.name)}</h2>`);
 };
 UI.DO.athtab = k => { if (!D.ATH[k]) return; tab = k; UI.taskChoice.athletics = null; UI.render(false); };
 /* open the page on a station (the Now card, the field guide, the queue) */

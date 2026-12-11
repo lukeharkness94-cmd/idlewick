@@ -79,15 +79,15 @@ const { chromium } = require('playwright');
     assert.ok(r.fight, 'the fight starts'); assert.equal(r.recoveryLeft <= 240000 && r.recoveryLeft > 239000, true, 'a real defeat rests for the shortened time: ' + r.recoveryLeft + ' ' + r.stop); assert.match(r.stop, /No fighting for 4 min\./);
     assert.ok(r.saved && r.oldSave && r.badSave, 'saves keep the stats, older saves load, broken state is mended ' + JSON.stringify([r.saved, r.oldSave, r.badSave]));
     assert.ok(r.gap <= 5, 'something new at least every five levels: ' + r.gap); assert.match(r.cap, /Athleticism mastery/);
-    /* the page: three tabs, three stats, six cards, locked ones unnamed */
+    /* the page: three courses in a column, each with its stat, six cards, locked ones unnamed */
     await p.locator('#view .ath-tabs').waitFor({ state: 'visible' });
-    const page = await p.evaluate(() => { const q = s => [...document.querySelectorAll(s)]; return { tabs: q('#view .ath-tabs [role=tab]').map(e => e.textContent.trim()), on: q('#view .ath-tabs [aria-selected=true]').map(e => e.textContent.trim()).join(),
+    const page = await p.evaluate(() => { const q = s => [...document.querySelectorAll(s)]; return { tabs: q('#view .ath-tabs [role=tab] .lr-c-name').map(e => e.textContent.trim()), on: q('#view .ath-tabs [aria-selected=true] .lr-c-name').map(e => e.textContent.trim()).join(),
       stats: q('#view .ath-stat').map(e => e.textContent.replace(/\s+/g, ' ').trim()), cards: q('#view .illustrated-card').map(e => e.querySelector('b').textContent), locked: q('#view .illustrated-card.locked').map(e => e.textContent.replace(/\s+/g, ' ').trim()),
       pics: q('#view .illustrated-card .choice-art img').every(i => i.getAttribute('src')), row: !!document.querySelector('#skilldock [data-skill="athletics"], #skilldock [data-a="athletics"]'),
-      clipped: q('#view .ath-tabs .btn, #view .ath-stat .ath-k, #view .illustrated-card b, #view .task-primary').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)), doc: document.documentElement.scrollHeight <= innerHeight + 1 }; });
+      clipped: q('#view .ath-tabs .lr-c-name, #view .ath-stat .ath-k, #view .illustrated-card b, #view .task-primary').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)), doc: document.documentElement.scrollHeight <= innerHeight + 1 }; });
     assert.deepEqual(page.tabs, ['The Bags', 'The Pendulum', 'The Haul']); assert.equal(page.on, 'The Bags');
     assert.deepEqual(page.stats, ['Speed 21Chance to hit +3%', 'Dodge 12Enemies miss more: +1.6%', 'Recovery 26Recover from a defeat in 4 min'], JSON.stringify(page.stats));
-    assert.deepEqual(page.cards, ['Flour sack', 'Sand bag', 'Leather bag', '???', '???', '???'], 'open stations first, locked ones unnamed'); assert.ok(page.locked.every(t => /^\?\?\? ?Lv (45|60|80)$/.test(t)), 'a locked card shows only its level: ' + JSON.stringify(page.locked));
+    assert.deepEqual(page.cards, ['Flour sack', 'Sand bag', 'Leather bag', '???', '???', '???'], 'open stations first, locked ones unnamed'); assert.ok(page.locked.every(t => /^\?\?\? ?Lv (45|60|80)( · \d+ to go)?$/.test(t)), 'a locked card shows only its level: ' + JSON.stringify(page.locked));
     assert.ok(page.pics && page.row, 'every card has its picture; the rail has its row'); assert.deepEqual(page.clipped, [], 'no clipped label'); assert.ok(page.doc, 'the page fits the window at 1280 x 720');
     /* a locked station tells nothing about itself when selected */
     await p.locator('#view .illustrated-card.locked').first().click({ force: true }); /* aria-disabled, yet it can be looked at */
@@ -98,7 +98,7 @@ const { chromium } = require('playwright');
     for (const [tab, id, spec] of [['dodge', 'dodge:1', 'duck'], ['recovery', 'recovery:15', 'lift'], ['speed', 'speed:30', 'jab']]) {
       await p.evaluate(([tab, id]) => { DQ.stopAct(true); DQ.ui.focusCourse(id); DQ.startAct('course', id, { quiet: true }); DQ.ui.render(true); }, [tab, id]);
       await p.waitForFunction(s => DQ.workRig.live && DQ.workRig.live.spec.id === s, spec, { timeout: 8000 });
-      const live = await p.evaluate(() => { const sc = document.querySelector('#view .activity-scene'); return { station: !!sc.querySelector('.work-station'), lean: sc.querySelector('.scene-worker').className, tab: document.querySelector('#view .ath-tabs [aria-selected=true]').textContent.trim() }; });
+      const live = await p.evaluate(() => { const sc = document.querySelector('#view .activity-scene'); return { station: !!sc.querySelector('.work-station'), lean: sc.querySelector('.scene-worker').className, tab: document.querySelector('#view .ath-tabs [aria-selected=true] .lr-c-name').textContent.trim() }; });
       assert.ok(live.station, id + ': its station is drawn'); assert.equal(live.tab, { dodge: 'The Pendulum', recovery: 'The Haul', speed: 'The Bags' }[tab], 'the page follows the running course'); }
     await p.evaluate(() => { DQ.advanceTime(DQ.act.dur); DQ.ui.render(true); });
     const card = await p.evaluate(() => document.querySelector('#view .illustrated-card.active').textContent.replace(/\s+/g, ' '));

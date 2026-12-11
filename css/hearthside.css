@@ -678,7 +678,8 @@ html.rail-tight #combatnav .cg-tile .bar{width:80%}
 /* Athleticism (js/athletics.js): the three stats the gauntlet builds, one row above the workbench */
 #view .ath-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; padding-block: 10px; }
 #view .ath-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 10px; min-width: 0; }
-#view .ath-stat .ath-k { font-family: var(--f-display); font-size: var(--fs-read); white-space: nowrap; }
+#view .ath-stat .ath-k { font-family: var(--f-body); font-size: var(--fs-meta); white-space: nowrap; }
+#view .lr-cat .ath-stat { width: 100%; text-align: left; }
 #view .ath-stat .ath-k b { font-weight: 400; }
 #view .ath-stat.on .ath-k { color: var(--brass); }
 #view .ath-stat .bar { min-width: 0; }

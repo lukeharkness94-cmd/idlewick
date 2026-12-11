@@ -461,7 +461,7 @@
 @layer journal{
 @media (min-width:861px){
 :root:root:root #view>.activity-workspace.lr-flow{grid-template-columns:220px 320px minmax(0,1fr)!important;align-items:stretch!important}
-:root:root.lw-1600 #view>.activity-workspace.lr-flow{grid-template-columns:180px 300px minmax(0,1fr)!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-flow{grid-template-columns:204px 276px minmax(0,1fr)!important}
 :root:root:root #view .lr-flow>.lr-cats{grid-column:1!important;grid-row:1!important;width:auto!important;justify-self:stretch!important;max-width:none!important;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-3) var(--sp-4);margin:0;min-height:0;overflow-y:auto;align-self:start}
 :root:root:root #view .lr-flow>.workspace-options{grid-column:2!important;grid-row:1!important;min-width:0}
 :root:root:root #view .lr-flow>.workspace-focus{grid-column:3!important;grid-row:1!important;min-width:0}
@@ -506,7 +506,7 @@
 :root:root:root #view .lr-recipes .lr-cats{gap:6px;padding-top:var(--sp-2)}
 :root:root:root #view .lr-recipes .lr-cats .lr-label{margin-top:4px}
 :root:root:root #view .lr-recipes .lr-cat .lr-c-count{padding-left:26px;display:flex;align-items:center;gap:6px}
-:root:root.lw-1600 #view>.activity-workspace.lr-recipes{grid-template-columns:200px 320px minmax(0,1fr)!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-recipes{grid-template-columns:224px 320px minmax(0,1fr)!important}
 :root:root:root #view .lr-cats .filter-toggle>b{display:none}
 :root:root:root #view .lr-recipes .lr-cat .lr-c-name{min-width:0;gap:8px}
 :root:root:root #view .lr-recipes .lr-cat .lr-c-name>span:not(.rc-art){overflow:hidden;text-overflow:ellipsis}
@@ -561,3 +561,5 @@
 :root:root:root #view .lr-flow.lr-list>.workspace-focus{grid-column:2!important}
 }
 }
+/* a locked row's requirement wraps rather than being cut off in the narrower left-to-right lists (owner, 11 Dec 2026) */
+@layer journal{@media (min-width:861px){:root:root:root #view .lr-flow .illustrated-card.locked>small,:root:root:root #view .lr-flow .illustrated-card.locked>small>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}:root:root:root #view .lr-flow .illustrated-card.locked{height:auto!important;min-height:40px!important;max-height:none!important}}}
