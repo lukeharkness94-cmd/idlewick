@@ -7980,10 +7980,6 @@ html.calm .cw-scout-hero img,html.calm .cw-scout-trail .ic,html.calm .cw-trail .
 .tr-story blockquote small{font-size:var(--fs-meta);color:#4a3a26}
 
 /* spot events you choose (4 Dec 2026): three answers on the event's own strip */
-.dp-event.dp-ask{flex-wrap:wrap;row-gap:4px}
-.dp-event.dp-ask .btnrow{display:inline-flex;gap:6px;margin:0}
-.dp-event.dp-ask .btn.sm{min-height:32px;padding:2px 10px;font-size:var(--fs-meta)}
-.dp-event.dp-ask small{font-size:var(--fs-tag);color:var(--brass-hi,#f4d69e)}
 .wb-spot{display:flex;align-items:center;gap:6px}
 
 /* First Steps: what each route leaves you with, on the choice (4 Dec 2026) */
@@ -8036,6 +8032,7 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 .col-sub{margin:14px 0 8px;font-size:var(--fs-h3);font-family:var(--f-head,inherit);font-weight:400}
 /* market day on Home: a tag on the town picture beside its name (js/market_day.js) */
 .home-scene>.market-tag{position:absolute;right:12px;bottom:12px;min-height:32px}
+.home-scene>.market-tag+.festival-tag{bottom:52px}
 .home-scene>.market-tag.else{background:var(--act-fill,#eadcb8);color:var(--ctl-ink,#2a1c0e);box-shadow:0 0 0 2px var(--ink-line,#2a1c0e)}
 
 /* This fight's foe card fits its row (audit, 5 Dec 2026: the chips and drops were cut off at 1920 x 1080 and
@@ -19101,7 +19098,7 @@ const BY_ID = {
   gnarlroot: 'plant', rookmother: 'flier', brinemaw: 'swarm', lanternjack: 'biped', hoarfang: 'beast', cairnwarden: 'giant', bellringer: 'spirit',
   gallowmoth: 'flier', slagmaw: 'blob', ashmatriarch: 'flier', stormram: 'beast', cloudbreaker: 'flier',
   tw_squeak: 'beast', tw_greenknight: 'biped', tw_keeper: 'biped', tw_rimebeard: 'giant', tw_abbot: 'biped', tw_ashka: 'biped', tw_bellringer: 'biped',
-  tw_shadow: 'spirit', ev_hart: 'beast', walrus: 'crawler', elephant_seal: 'crawler'
+  tw_shadow: 'spirit', walrus: 'crawler', elephant_seal: 'crawler'
 };
 /* by the data's body type, then by name: what a new creature falls into without anyone listing it */
 const BODY = { humanoid: 'biped', beast: 'beast', winged: 'flier', spectral: 'spirit', clawed: 'swarm' };
@@ -19530,7 +19527,7 @@ const H = {
   mudling: .6, goblin_raider: 1.2, gnarlroot: 3.2, rookmother: 2.4, brinemaw: 2.8, lanternjack: 2.6, hoarfang: 2.0, cairnwarden: 3.6, bellringer: 2.6,
   gallowmoth: 2.6, slagmaw: 3.0, ashmatriarch: 4.2, stormram: 2.6, cloudbreaker: 3.8,
   tw_squeak: 1.0, tw_greenknight: 2.4, tw_keeper: 2.3, tw_rimebeard: 2.9, tw_abbot: 2.4, tw_ashka: 2.7, tw_bellringer: 2.5, tw_shadow: 3.4,
-  ev_raider: 1.78, ev_bandits: 1.78, ev_hart: 1.8
+  ev_raider: 1.78, ev_bandits: 1.78
 };
 /* a creature nobody listed: from its name first, then from how its body moves */
 const WORDS = [[/\b(rat|mouse|rabbit|hare)s?\b/i, .3], [/\b(chicken|dove|pigeon|grouse|duck|mallard)s?\b/i, .4], [/\b(spider|mite|beetle)s?\b/i, .6], [/\b(goblin|kobold|imp)s?\b/i, 1.2],
@@ -21765,7 +21762,7 @@ DQ.NOTE_TIERS = [
   T_(BIG, /^lvlsys:/, 'Something new'),
   /* toast: everyday news */
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
-  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$)/),
+  T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:)/),
   T_(TOAST, /^(mini:|death$|stopped$|qskip$|unpaid$|firstarmour$|overflow$)/),
   T_(TOAST, /^(ach:|ach$|slayer:|wing:|guildinvite:)/),
   T_(TOAST, /^(discovery:|depthrare:|dpcross:|research:|recipe:|tech:|beast:|mast:|egg:|folk:|letter:|relics:)/),
@@ -23473,7 +23470,8 @@ DQ.recordKill = (m, drops) => {
   const b = S().beast, before = DQ.beastStars(m.id); b.kills[m.id] = (b.kills[m.id] || 0) + 1;
   drops.forEach(id => b.drops[m.id + ':' + id] = 1);
   const after = DQ.beastStars(m.id);
-  if (after > before) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to them now.`, sound: 'perk' });
+  /* a world event's foe is not a creature you can look up: no field-guide notes for it */
+  if (after > before && !m.event) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to them now.`, sound: 'perk' });
 };
 
 /* ---------- Farming ---------- */
@@ -24512,11 +24510,12 @@ D.WINGS = [
 ];
 /* things that only an event or a secret can add (js/world_events.js, js/secret_recipes.js) */
 D.CURIOS = [
-  { id: 'hart', name: 'The Moonlit Hart', ic: 'paw', text: 'White as frost, and gone before you can blink. You were quicker, once.' },
   { id: 'star', name: 'A fallen star', ic: 'gem', text: 'Still warm. It hums if you hold it to your ear.' },
-  { id: 'shrine', name: 'The wayside shrine', ic: 'star', text: 'It answered. Nobody else will believe you.' },
+  { id: 'traveller', name: 'A stranger’s map', ic: 'map', text: 'Wrong in every particular, and signed with thanks.' },
+  { id: 'bandits', name: 'The toll board', ic: 'sword', text: 'The toll on it changes depending on which side you read.' },
+  { id: 'raid', name: 'A bent gate bar', ic: 'attack', text: 'It held. Mostly.' },
+  { id: 'merchant', name: 'The mule’s bell', ic: 'shop', text: 'The mule has a new one now. It bites that too.' },
   { id: 'festival', name: 'Festival ribbon', ic: 'star', text: 'Everybody danced. Even the smith.' },
-  { id: 'bard', name: 'The bard’s song', ic: 'sound', text: 'You still catch yourself humming it.' },
   { id: 'recipes', name: 'A cook’s secret', ic: 'book', text: 'The first recipe that nobody sold you.' },
 ];
 const M = () => { const st = S(); if (!st.museum || typeof st.museum !== 'object') st.museum = { got: {}, wings: {}, curios: {} }; st.museum.got = st.museum.got || {}; st.museum.wings = st.museum.wings || {}; st.museum.curios = st.museum.curios || {}; return st.museum; };
@@ -29032,7 +29031,7 @@ DQ.recordKill = (m, drops) => {
   for (let r = before + 1; r <= after; r++) {
     const coins = r >= 2 ? Math.round(40 * Math.pow(D.TOWN[m.town].idx + 1, 1.35) * r) : 0;
     if (coins) DQ.addCoins(coins, { noStat: true });
-    if (!DQ.sim.on && !DQ.forecasting) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Bestiary: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
+    if (!DQ.sim.on && !DQ.forecasting && !m.event) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Bestiary: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
   }
 };
 
@@ -35598,10 +35597,7 @@ const wolfFront = () => { const s = Spr(32, 32), f = R.fur, d = R.furDark, w = r
   s.ell(16, 11, 5, 4.4, f); s.rect(14, 13, 5, 4, f); s.rect(15, 14, 3, 3, w); s.fix(16, 17, A.INK); s.fix(15, 17, f.out); s.fix(17, 17, f.out);
   A.EYES(s, 13, 11, { kind: 'glow', col: '#f2c040' }); A.EYES(s, 19, 11, { kind: 'glow', col: '#f2c040' });
   return s; };
-/* the Moonlit Hart head-on (world_ui.js draws it side-on) */
-const hartFront = () => { const s = A.drawView('front', () => A.BUILD.deer({ fur: '#e8f0ff', antler: '#f4e8c0' }));
-  for (const [x, y] of [[4, 8], [27, 5], [26, 18], [3, 22]]) s.fix(x, y, '#ffffff'); s.fix(14, 6, '#3a5a9a'); s.fix(18, 6, '#3a5a9a'); return s; };
-const OWN = { chicken: { front: chickenFront }, goblin: { side: goblinSide }, wolf: { front: wolfFront }, ev_hart: { front: hartFront } };
+const OWN = { chicken: { front: chickenFront }, goblin: { side: goblinSide }, wolf: { front: wolfFront } };
 
 /* ================= registration ================= */
 A.VIEWS = A.VIEWS || { front: {}, side: {} }; A.BIG_VIEWS = A.BIG_VIEWS || { front: {}, side: {} };
@@ -37657,7 +37653,7 @@ own('griffin', griFront, griSide);
 (() => {
 const Q = window.DQ, A = Q && Q.pixelArt, K = A && A.POLISH; if (!K) return;
 const { mats: mats0, fe, eye, stroke, soft, fur, bars, scallops, tube, relight, contact, grain, paint, swap, hash } = K;
-/* pale coats (third pass): a body material whose base is near white (the polar bear, the white hart, the mountain goat,
+/* pale coats (third pass): a body material whose base is near white (the polar bear, the mountain goat,
    the cow, the farm goat and sheep, the ice wolf, a deer's white rump or belly) is modelled by its shadows: re-ramped
    to warm cream with cool blue-lilac shadow planes (A.POLISH_3D.pale), and its silhouette's shadow side gets a cool
    reflected edge once the outline is drawn. Frosty (blue-white) coats take a bluer shadow. */
@@ -37710,7 +37706,6 @@ const DEER = {
   reindeer: { fur: '#8a7a68', neck: '#e8e0d0', belly: '#dcd2c0', rump: '#ece4d4', leg: '#5a4a3c', ant: '#d4c4a0', muz: '#4a3e36', mane: true, build: .98, kind: 'rein', ruff: true, muzPale: '#d8d0c0' },
   moose: { fur: '#4a3424', neck: '#3e2c1e', belly: '#3a2a1e', rump: '#5a4430', leg: '#7a6a56', ant: ['#cdbd98', { hi: .4, gl: .72 }], muz: '#3a2a1e', build: 1.2, kind: 'moose', bell: '#5a4636',
     head: ['#5e4330', { hi: .36, gl: .6 }], nosePad: '#7a6450', inner: '#a08a74' },
-  ev_hart: { fur: ['#e6ecf8', { lo: .3, cool: '#5a6aa0' }], neck: ['#e6ecf8', { lo: .3, cool: '#5a6aa0' }], belly: '#f8f8ff', rump: '#ffffff', leg: '#c8d0e8', ant: ['#f4d878', { hi: .4, gl: .7 }], muz: '#8a8aa8', mane: true, build: .96, kind: 'hart', glow: '#bfe4ff' }
 };
 const deerMats = (s, o) => mats(s, { fur: o.fur, neck: o.neck, belly: o.belly, rump: o.rump, leg: o.leg, legB: Array.isArray(o.leg) ? o.leg[0] : o.leg, ant: o.ant, antB: Array.isArray(o.ant) ? o.ant[0] : o.ant,
   hoof: '#3a2a26', muz: o.muzPale || o.nosePad || o.fur, ear: o.neck, inner: o.inner || '#d8a890', spot: o.spots || '#ffffff', bell: o.bell || o.neck, tail: o.tail || o.rump,
@@ -51903,22 +51898,26 @@ UI.DO.coltab = a => { UI.colTab = a; UI.render(false); };
      (or Escape) closes it and the event waits in the inbox with the away encounters (S.inbox, type 'world').
    - An event that comes due while you are idle or the tab is hidden, and events rolled for time away, go straight to
      the inbox with a quiet bell line. A waiting event never expires; choose it whenever you like.
-   - Timing: never in the first 15 minutes of play, 30 to 60 minutes apart; time away rolls at the same rate (one
-     every 30 to 60 minutes away, so nothing for an absence under 30 minutes), counted only in report catch-up, never
-     in forecasts. At most 3 world events wait at once (CAP); when full, nothing new is added and nothing is dropped.
+   - Timing (owner, 11 Dec 2026: "much less often and have much more impact"): the first after an hour of play, then
+     one every 3 to 4 hours; time away rolls at the same rate, at most one per absence, counted only in report
+     catch-up, never in forecasts. One waits at most (CAP); when the next comes due, the waiting one is settled with
+     its own default (`auto`, always free and never a loss), so a player who never chooses still gets on.
+   - Six events, each able to leave something for good (S.worldKept): a fallen star, a lost traveller, bandits, a
+     raid, a travelling merchant and a festival. Declining never closes anything; every event comes round again.
    - A waiting event saves what make() produced (and the creature it made, if any), so it can be chosen after a reload.
      Choices that can no longer be afforded show disabled with the reason. Fights need you in the event's town.
    Everything is data: D.WORLD_EVENTS. An event is { id, title, ic, col, ok(), make() -> text and details,
-   choices(ev) -> [{ id, label, sub, can, why, fight|doing, run(ev) -> message | { fight|count, start, won, lost } }],
-   lapse(ev) -> message (for an errand under way that runs out of time) }.
+   auto (a choice id, or a function of the event), choices(ev) -> [{ id, label, sub, can, why, fight|doing,
+   run(ev) -> message | { fight (chain), count, start, won, lost } }] }. A job under way waits for you; it never runs out.
    Outcomes go to the adventure journal. Buildings can be damaged (S.damaged), never destroyed; repair is cheap. */
 (() => {
 const DQ = window.DQ, D = DQ.data, S = () => DQ.S, { rnd, pick, chance, fmt } = DQ;
-const MIN = 60000, FIRST = 15 * MIN, GAP = [30 * MIN, 60 * MIN], LAPSE = 12 * MIN, IDLE = 5 * MIN, CAP = 3;
+/* rare and weighty (owner, 11 Dec 2026): the first after an hour of play, then one every 3 to 4 hours, one waiting at most */
+const MIN = 60000, FIRST = 60 * MIN, GAP = [180 * MIN, 240 * MIN], IDLE = 5 * MIN, CAP = 1;
 /* played: visible play counted by the event clock. away: the current absence (closed, hidden or catch-up time). */
 const W = DQ.worldState = { played: 0, next: 0, active: null, result: null, fired: 0, away: 0, awayNext: 0, open: null };
 const span = () => GAP[0] + Math.random() * (GAP[1] - GAP[0]);
-const reset = () => { W.played = 0; W.next = Math.max(FIRST, 20 * MIN + Math.random() * 20 * MIN); W.active = null; W.result = null; W.away = 0; W.awayNext = 0; W.open = null; };
+const reset = () => { W.played = 0; W.next = FIRST + Math.random() * 30 * MIN; W.active = null; W.result = null; W.away = 0; W.awayNext = 0; W.open = null; };
 reset();
 DQ.WORLD_CAP = CAP; DQ.WORLD_IDLE = IDLE;
 const townOf = t => D.TOWN[t] ? t : S().town;
@@ -51935,54 +51934,103 @@ const short = id => D.PROJECTS[id].name.replace(/^\w+ the /, 'the ');
 /* a creature made for one event: the town's toughest regular creature, grown, fought like any other. Its stats are
    saved with the waiting event (ev.foe) and put back by ensureFoe, so a fight chosen after a reload is the same fight. */
 const register = m => { const b = D.MON[m.base]; D.WEAK[m.id] = (b && D.WEAK[b.id]) || D.WEAK[m.id] || { weak: [], resist: [] };
-  const A = DQ.pixelArt; if (b && A && A.CREATURE_SPECS && !A.CREATURE_SPECS[m.id + ':own'] && A.CREATURE_SPECS[b.id] && m.id !== 'ev_hart') A.CREATURE_SPECS[m.id] = A.CREATURE_SPECS[b.id]; return m; };
-const foe = (id, name, hp, max, col) => { const b = topCreature(); return register(D.MON[id] = { id, name, town: S().town, cl: b.cl + 4, hp: Math.round(b.hp * hp), max: Math.max(1, Math.round(b.max * max)), att: b.att, def: b.def, coins: [b.coins[0] * 3, b.coins[1] * 4], col: col || b.col, drops: [['treasure_chest', [1, 1], .25]], event: true, base: b.id, hs: b.hs || 1 }); };
-const ensureFoe = ev => { if (ev && ev.foe && ev.foe.id && /^ev_/.test(ev.foe.id)) register(D.MON[ev.foe.id] = Object.assign({}, ev.foe, { event: true })); return ev; };
-for (const id of ['ev_raider', 'ev_bandits', 'ev_hart']) D.MON[id] = { id, name: 'Something', town: 'willowbrook', cl: 1, hp: 5, max: 1, att: 1, def: 1, coins: [0, 0], col: '#888', drops: [], event: true };
-DQ.damageBuildings = (n, town) => { const list = restored(town); const hit = []; S().damaged = S().damaged || {}; for (let i = 0; i < n && list.length; i++) { const [id] = list.splice(rnd(0, list.length - 1), 1)[0]; S().damaged[id] = Date.now(); hit.push(id); } if (hit.length && DQ.fxDirty) DQ.fxDirty(); return hit; };
+  const A = DQ.pixelArt; if (b && A && A.CREATURE_SPECS && !A.CREATURE_SPECS[m.id + ':own'] && A.CREATURE_SPECS[b.id] && true) A.CREATURE_SPECS[m.id] = A.CREATURE_SPECS[b.id];
+  /* the drawn views too (front, side and the 64 x 64 ones), so the event foe looks exactly like what it is made from */
+  if (b && A) for (const T of [A.VIEWS, A.BIG_VIEWS]) if (T) for (const v of ['front', 'side']) if (T[v] && T[v][b.id]) T[v][m.id] = T[v][b.id];
+  return m; };
+const foe = (id, name, hp, max, col, up = 4, look) => { const b = topCreature(), as = look && D.MON[look] ? look : b.id; return register(D.MON[id] = { id, name, town: S().town, cl: b.cl + up, hp: Math.round(b.hp * hp), max: Math.max(1, Math.round(b.max * max)), att: b.att, def: b.def, coins: [b.coins[0] * 3, b.coins[1] * 4], col: col || b.col, drops: [['treasure_chest', [1, 1], .25]], event: true, base: as, hs: b.hs || 1 }); };
+const ensureFoe = ev => { if (!ev) return ev; for (const f of [ev.foe, ...(Array.isArray(ev.foes) ? ev.foes : [])]) if (f && f.id && /^ev_/.test(f.id)) register(D.MON[f.id] = Object.assign({}, f, { event: true })); return ev; };
+for (const id of ['ev_raider', 'ev_lookout', 'ev_cutthroat', 'ev_captain']) D.MON[id] = { id, name: 'Something', town: 'willowbrook', cl: 1, hp: 5, max: 1, att: 1, def: 1, coins: [0, 0], col: '#888', drops: [], event: true };
+DQ.damageBuildings = (n, town) => { const list = restored(town).filter(([id]) => !DQ.fortified(id)); const hit = []; S().damaged = S().damaged || {}; for (let i = 0; i < n && list.length; i++) { const [id] = list.splice(rnd(0, list.length - 1), 1)[0]; S().damaged[id] = Date.now(); hit.push(id); } if (hit.length && DQ.fxDirty) DQ.fxDirty(); return hit; };
 DQ.repairCost = id => { const p = D.PROJECTS[id]; return Math.max(20, Math.round(((p && p.cost.coins) || 100) * .15)); };
 DQ.repair = id => { if (!(S().damaged || {})[id]) return false; if (!pay(DQ.repairCost(id))) { DQ.toast('Not enough coins', true); return false; } delete S().damaged[id]; DQ.fxDirty(); DQ.sfx && DQ.sfx('anvil'); if (DQ.journal) DQ.journal('event', `Repaired: ${short(id)}.`, 'house'); DQ.emit('world'); return true; };
 const coinsWhy = n => `Need ${fmt(n)} coins`;
+/* what the events leave behind (owner, 11 Dec 2026: "much less often and have much more impact"): S.worldKept
+   { stalls: { town: name }, festivals: { town: weekday 0-6 }, fort: { project: town }, quietUntil: ms } */
+const kept = () => { const k = S().worldKept = (S().worldKept && typeof S().worldKept === 'object') ? S().worldKept : {}; for (const f of ['stalls', 'festivals', 'fort']) if (!k[f] || typeof k[f] !== 'object') k[f] = {}; return k; };
+DQ.worldKept = kept;
+const tn = t => D.TOWN[townOf(t)].name;
+const quiet = () => (kept().quietUntil || 0) > Date.now();
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const today = () => new Date().getDay();
+/* the town's own festival, from its standing occasion (js/muse_occasions.js) */
+const fest = t => (D.TOWN_OCCASIONS || {})[townOf(t)] || ['Festival day', `${tn(t)} has hung out the ribbons.`, 'Music, pies, and a great deal of dancing.'];
+DQ.festivalToday = t => { const d = kept().festivals[townOf(t)]; return Number.isInteger(d) && d === today(); };
+DQ.festivalLine = t => { const d = kept().festivals[townOf(t)]; return Number.isInteger(d) ? `${fest(t)[0]}: every ${DAYS[d]} in ${tn(t)}, XP +10% while you are there` : ''; };
+/* a building held against a raid: its bonus half again, and no event can damage it */
+const FORT = .5;
+DQ.fortified = id => !!kept().fort[id];
+/* a fight can only be taken once the hero can fight at all (the opening's starter weapon finished) */
+const ready = () => !(DQ.openingCombatNeed && DQ.openingCombatNeed()), readyWhy = () => ((DQ.openingCombatNeed && DQ.openingCombatNeed()) || {}).detail || '';
+/* the named weapon a bandit captain carries: the best one at or under your level you do not have yet */
+const ownsAny = id => (S().inv[id] || 0) + ((S().bank || {})[id] || 0) > 0 || Object.values(S().equip || {}).includes(id);
+const captainsWeapon = () => { const cl = DQ.combatLvl ? DQ.combatLvl() : 1, lv = it => Object.values(it.req || {})[0] || 1;
+  return (D.RARE_WEAPONS || []).map(id => D.ITEMS[id]).filter(it => it && lv(it) <= cl + 5 && !ownsAny(it.id)).sort((a, b) => lv(b) - lv(a))[0] || null; };
+const STAR_ORE = 1500;
+const mat = t => (D.QUEST_TOWN_MAT || {})[townOf(t)] || ['log_normal', 4];
 D.WORLD_EVENTS = [
-  { id: 'raid', title: 'Something is coming', ic: 'attack', col: '#e0564f', ok: () => restored().length > 0 && !!topCreature(),
-    make: () => { const kind = topCreature().name.toLowerCase(), m = foe('ev_raider', `Rampaging ${kind}`, 2.2, 1.2); return { mon: m.id, text: `A ${kind}, bigger than it has any right to be, is heading for ${D.TOWN[S().town].name}. The watch has a bell and a strong opinion about running.` }; },
-    choices: ev => [{ id: 'fight', fight: true, label: 'Fight it', sub: `Lv ${D.MON[ev.mon].cl}`, run: e => ({ fight: e.mon, start: 'You grab your gear and head for the gate.', won: () => { const c = scale(120, e.town); DQ.addCoins(c); return `You drove it off. The town paid ${fmt(c)} coins.`; }, lost: () => { const h = DQ.damageBuildings(rnd(2, 3), e.town); return h.length ? `It got past you. ${h.length} building${h.length > 1 ? 's are' : ' is'} damaged.` : 'It got past you, and found nothing worth breaking.'; } }) },
-      { id: 'hide', label: 'Bar the doors', sub: '2–3 buildings damaged', run: e => { const h = DQ.damageBuildings(rnd(2, 3), e.town); return h.length ? `It took its temper out on ${h.map(short).join(', ')}. Repairs are cheap.` : 'It kicked the gate, found nothing worth breaking, and wandered off.'; } },
-      { id: 'watch', label: 'Leave it to the watch', sub: 'Nothing spent or lost', run: e => DQ.data.WORLD_EVENT.raid.lapse(e) }],
-    lapse: () => 'The watch rang the bell until it went away. They are very proud of the bell.' },
-  { id: 'merchant', title: 'A travelling merchant', ic: 'shop', col: '#f3d58a', ok: () => true,
-    make: () => { const rec = DQ.recipeFromEvent && DQ.recipeFromEvent('merchant'); return { rec, gem: DQ.weighted(D.GEM_WEIGHTS), text: 'A merchant has stopped to water her mule. She has a few things you will not see in the shop, and a mule who bites.' }; },
-    choices: ev => [...(ev.rec ? [{ id: 'rec', label: `Trade for a recipe`, sub: `${fmt(scale(150, ev.town))} coins`, can: () => S().coins >= scale(150, ev.town), why: coinsWhy(scale(150, ev.town)), run: e => { if (DQ.recipeKnown && DQ.recipeKnown(e.rec)) return 'You already know that one. She sells you the paper anyway, for nothing.'; pay(scale(150, e.town)); DQ.learnRecipe(e.rec); return `She wrote it out for you: ${D.ITEMS[e.rec] ? D.ITEMS[e.rec].name : 'a new recipe'}.`; } }] : []),
-      { id: 'gem', label: `Buy a ${D.ITEMS[ev.gem].name.toLowerCase()}`, sub: `${fmt(Math.round(D.ITEMS[ev.gem].val * 1.2))} coins`, can: () => S().coins >= Math.round(D.ITEMS[ev.gem].val * 1.2), why: coinsWhy(Math.round(D.ITEMS[ev.gem].val * 1.2)), run: e => { pay(Math.round(D.ITEMS[e.gem].val * 1.2)); DQ.give(e.gem, 1); return `Bought a ${D.ITEMS[e.gem].name.toLowerCase()}.`; } },
-      { id: 'no', label: 'Wave her on', run: () => 'She tips her hat and moves on. The mule does not.' }],
-    lapse: () => 'She moved on down the road.' },
-  { id: 'bard', title: 'A wandering bard', ic: 'sound', col: '#c8a0e8', ok: () => true, make: () => ({ cost: scale(60), text: 'A bard has set up by the well and is tuning something with too many strings.' }),
-    choices: ev => [{ id: 'pay', label: 'Pay for a song', sub: `${fmt(ev.cost)} coins · +8% task speed, 20 min`, can: () => S().coins >= ev.cost, why: coinsWhy(ev.cost), run: e => { pay(e.cost); DQ.addBuff('slow', .92, 20 * MIN, 'The bard’s song', '+8% task speed'); DQ.museumCurio && DQ.museumCurio('bard'); return 'The whole town works to the tune.'; } }, { id: 'no', label: 'Walk on', run: () => 'You catch the chorus anyway.' }],
-    lapse: () => 'The bard packed up at dusk.' },
-  { id: 'star', title: 'A fallen star', ic: 'gem', col: '#cfc4ff', ok: () => DQ.skillUnlocked('mining'), make: () => { DQ.hearRecipe && DQ.hearRecipe('stargazer_hood'); return { need: 10, text: 'Something bright came down in the hills. It is still warm, and it will not stay that way.' }; },
-    choices: ev => [{ id: 'mine', doing: true, label: 'Go and mine it', sub: `Mine ${ev.need} ore within 12 minutes`, run: e => ({ count: 'mine', need: e.need, go: 'mining', start: 'You set off for the hills with a pick.', won: () => { const n = 1 + Math.floor(DQ.lvl('mining') / 35); DQ.give('star_shard', n); DQ.museumCurio && DQ.museumCurio('star'); if (S().inv.star_shard >= 3 || chance(.35)) DQ.learnRecipe && DQ.learnRecipe('stargazer_hood'); return `You chipped out ${n} star shard${n > 1 ? 's' : ''}.`; } }) }, { id: 'no', label: 'Let it cool', run: () => 'By morning it is only a stone.' }],
-    lapse: () => 'It cooled before you got enough out of it. It is a very nice stone now.' },
-  { id: 'shrine', title: 'A wayside shrine', ic: 'star', col: '#8ad0c0', ok: () => !!stack(), make: () => { const [id] = stack(); return { item: id, text: 'An old shrine by the road, with a bowl worn smooth. People leave things. Sometimes it answers.' }; },
-    choices: ev => [{ id: 'offer', label: `Offer 10 ${D.ITEMS[ev.item].name.toLowerCase()}`, sub: 'A blessing, or nothing', can: () => DQ.have(ev.item) >= 10, why: `Need 10 ${D.ITEMS[ev.item].name.toLowerCase()}`, run: e => { DQ.take(e.item, 10); if (chance(.6)) { DQ.addBuff('xp', 1.1, 30 * MIN, 'Shrine’s blessing', '+10% XP'); DQ.museumCurio && DQ.museumCurio('shrine'); return 'Warmth, like sun on your back. +10% XP for 30 minutes.'; } return 'The bowl is empty when you look again. Nothing else happens.'; } }, { id: 'no', label: 'Leave it be', run: () => 'You nod to it anyway.' }],
-    lapse: () => 'The road carried you past.' },
-  { id: 'traveller', title: 'A lost traveller', ic: 'map', col: '#8fc7ff', ok: () => true, make: () => ({ text: 'A traveller with the wrong map and no supper asks if this is the road to anywhere.' }),
-    choices: ev => [{ id: 'feed', label: 'Share your food', sub: '3 cooked food', can: () => cooked().reduce((n, id) => n + DQ.have(id), 0) >= 3, why: 'Need 3 cooked food', run: e => { let left = 3; for (const id of cooked()) { const n = Math.min(left, DQ.have(id)); DQ.take(id, n); left -= n; if (!left) break; } const c = scale(90, e.town); DQ.addCoins(c); const rec = DQ.recipeFromEvent && DQ.recipeFromEvent('traveller'); if (rec) DQ.learnRecipe(rec); return rec ? `They ate, thanked you with ${fmt(c)} coins, and wrote a recipe on the back of the map.` : `They ate and pressed ${fmt(c)} coins on you.`; } },
-      { id: 'point', label: 'Point the way', run: e => { const c = scale(20, e.town); DQ.addCoins(c); return `A few coins for your trouble: ${fmt(c)}.`; } }],
-    lapse: () => 'Somebody else set them right.' },
-  { id: 'hart', title: 'A rare sighting', ic: 'paw', col: '#e8f0ff', ok: () => !!topCreature(), make: () => { const m = foe('ev_hart', 'The Moonlit Hart', 1.8, .9, '#e8f0ff'); return { mon: m.id, text: 'A white hart at the treeline, watching you. Hunters go a lifetime without seeing it.' }; },
-    choices: ev => [{ id: 'track', fight: true, label: 'Track it', sub: `Lv ${D.MON[ev.mon].cl}`, run: e => ({ fight: e.mon, start: 'You follow the tracks into the trees.', won: () => { DQ.museumCurio && DQ.museumCurio('hart'); const c = scale(150, e.town); DQ.addCoins(c); return `You caught up with it, once. It left ${fmt(c)} coins’ worth of silver hair on the thorns.`; }, lost: () => 'It was gone between one blink and the next.' }) }, { id: 'no', label: 'Just watch', run: () => 'It watches back, then is not there.' }],
-    lapse: () => 'It slipped away.' },
-  { id: 'festival', title: 'Festival day', ic: 'star', col: '#f0c060', ok: () => restored().length >= 2, make: () => ({ text: `${D.TOWN[S().town].name} has hung out the ribbons. Nobody is quite sure what the festival is for.` }),
-    choices: () => [{ id: 'join', label: 'Join in', sub: '+10% XP, 20 min', run: () => { DQ.addBuff('xp', 1.1, 20 * MIN, 'Festival', '+10% XP'); W.festival = W.played + 20 * MIN; DQ.museumCurio && DQ.museumCurio('festival'); DQ.ambienceRefresh && DQ.ambienceRefresh(); return 'Music, pies, and a great deal of dancing.'; } }, { id: 'no', label: 'Work through it', run: () => 'You can hear it from here.' }],
-    lapse: () => 'The ribbons came down at sunset.' },
-  { id: 'bandits', title: 'Bandits on the road', ic: 'sword', col: '#d8503f', ok: () => !!topCreature(), make: () => { const m = foe('ev_bandits', 'Road bandits', 2.4, 1.15, '#8a5a4a'); return { mon: m.id, text: 'Three of them, a cart across the road, and a toll that changes each time they say it.' }; },
-    choices: ev => [{ id: 'fight', fight: true, label: 'Clear the road', sub: `Lv ${D.MON[ev.mon].cl} · good loot`, run: e => ({ fight: e.mon, start: 'You walk up to the cart and ask what the toll is today.', won: () => { const c = scale(220, e.town); DQ.addCoins(c); DQ.give('treasure_chest', 1); return `They ran. ${fmt(c)} coins and a chest were in the cart.`; }, lost: () => 'You left them to it.' }) }, { id: 'no', label: 'Go around', run: () => 'A longer walk, and nothing lost.' }],
-    lapse: () => 'They got bored and left.' },
-  { id: 'errand', title: 'A villager’s errand', ic: 'users', col: '#b8d08a', ok: () => !!stack(), make: () => { const [id, n] = stack(), want = Math.min(20, Math.floor(n / 2)); const giver = (D.QUESTS.find(q => q.town === S().town) || {}).giver || 'A villager'; return { item: id, want, giver, text: `${giver} is ${want} ${D.ITEMS[id].name.toLowerCase()} short and looking hopeful.` }; },
-    choices: ev => [{ id: 'give', label: `Hand over ${ev.want}`, sub: 'Paid double', can: () => DQ.have(ev.item) >= ev.want, why: `Need ${ev.want} ${D.ITEMS[ev.item].name.toLowerCase()}`, run: e => { DQ.take(e.item, e.want); const c = Math.max(10, D.ITEMS[e.item].val * e.want * 2); DQ.addCoins(c); const un = (D.SECRET_RECIPES || []).find(r => !DQ.recipeHeard(r.id)); if (un) DQ.hearRecipe(un.id); return `${e.giver} paid ${fmt(c)} coins${un ? ' and passed on a rumour' : ''}.`; } }, { id: 'no', label: 'Not today', run: () => 'They will manage.' }],
-    lapse: () => 'They found it elsewhere.' },
+  /* a fallen star: an hour or two of mining, then star metal and the hood's pattern. It waits for you. */
+  { id: 'star', title: 'A fallen star', ic: 'gem', col: '#cfc4ff', auto: 'no', ok: () => DQ.skillUnlocked('mining'),
+    make: () => { DQ.hearRecipe && DQ.hearRecipe('stargazer_hood'); return { need: STAR_ORE, text: 'Something bright came down in the hills last night. It is still warm, and it will keep for whoever is patient with a pick.' }; },
+    choices: ev => [{ id: 'mine', doing: true, label: 'Dig it out', sub: `Mine ${fmt(ev.need)} ore anywhere · star shards and the Stargazer’s hood`, run: e => ({ count: 'mine', need: e.need, go: 'mining', start: 'You mark the crater and start digging. Every ore you mine counts.',
+        won: () => { const n = 3 + Math.floor(DQ.lvl('mining') / 25); DQ.give('star_shard', n); DQ.museumCurio && DQ.museumCurio('star'); const learnt = DQ.learnRecipe && DQ.learnRecipe('stargazer_hood');
+          return `You dug out ${n} star shards${learnt ? ', and the pattern for the Stargazer’s hood (Crafting 45) came up with them' : ''}.`; } }) },
+      { id: 'no', label: 'Leave it for now', sub: 'Another will fall', run: () => 'You leave it to cool. There will be others.' }] },
+  /* a lost traveller settles: as a worker who asks no wage, or with a stall that keeps the town's prices down */
+  { id: 'traveller', title: 'A lost traveller', ic: 'map', col: '#8fc7ff', auto: ev => kept().stalls[ev.town] ? 'point' : 'stall', ok: () => true,
+    make: () => { const skill = pick((D.HIRE && D.HIRE.skills) || ['woodcutting']), name = pick(D.HIRE_NAMES || ['Ada']);
+      return { name, skill, text: `${name} has the wrong map, no supper and a trade (${D.SK[skill].name.toLowerCase()}), and asks if this is the road to anywhere. It could be.` }; },
+    choices: ev => [{ id: 'worker', label: `Take ${ev.name} on`, sub: `A ${D.SK[ev.skill].name} worker who asks no wage · needs a free bed`, can: () => S().workers.length < DQ.workerSlots(), why: 'No free worker bed',
+        run: e => { const lvl = Math.max(5, Math.min(40, Math.floor(Math.max(DQ.lvl(e.skill), 5) * .6))); S().workers.push({ id: Date.now() + 'tv', name: e.name, skill: e.skill, xp: D.XPF[lvl], trait: 'Steady', wage: 0, task: null, t: 0, owed: 0, unpaid: false, made: {}, settler: true });
+          const rec = DQ.recipeFromEvent && DQ.recipeFromEvent('traveller'); if (rec) DQ.learnRecipe(rec); DQ.museumCurio && DQ.museumCurio('traveller');
+          return `${e.name} took the spare bed and will work for board alone.${rec ? ' They wrote a recipe on the back of the map, too.' : ''}`; } },
+      { id: 'stall', label: `Help them settle in ${tn(ev.town)}`, sub: `They open a stall: ${tn(ev.town)} shop prices 5% lower for good`, can: () => !kept().stalls[ev.town], why: `${tn(ev.town)} already has a traveller’s stall`,
+        run: e => { kept().stalls[e.town] = e.name; const rec = DQ.recipeFromEvent && DQ.recipeFromEvent('traveller'); if (rec) DQ.learnRecipe(rec); DQ.museumCurio && DQ.museumCurio('traveller');
+          return `${e.name} set up a stall by the well and undercuts everyone, cheerfully.${rec ? ' They wrote a recipe on the back of the map for you.' : ''}`; } },
+      { id: 'point', label: 'Point the way', sub: 'A few coins for your trouble', run: e => { const c = scale(30, e.town); DQ.addCoins(c); return `They went on their way, ${fmt(c)} coins lighter.`; } }] },
+  /* bandits: hunt the gang (three fights, the captain's named weapon) or pay their toll and have the road quiet a day */
+  { id: 'bandits', title: 'Bandits on the road', ic: 'sword', col: '#d8503f', auto: 'no', ok: () => !!topCreature() && !quiet(),
+    make: () => { const foes = [foe('ev_lookout', 'Bandit lookout', 1.4, .95, '#8a6a4a', 2, 'bandit'), foe('ev_cutthroat', 'Bandit cutthroat', 2, 1.1, '#7a4a3a', 4, 'bandit'), foe('ev_captain', 'The bandit captain', 3, 1.25, '#5a3a2e', 6, 'bandit')];
+      return { mon: 'ev_captain', chain: foes.map(m => m.id), foes: foes.map(m => JSON.parse(JSON.stringify(m))), cost: scale(150), text: 'A cart across the road, three of them behind it, and a toll that changes each time they say it. Their captain wears a very good sword.' }; },
+    choices: ev => [{ id: 'hunt', fight: true, label: 'Hunt the gang', can: ready, why: readyWhy(), sub: `Three fights, up to Lv ${D.MON[ev.chain[2]].cl} · the captain carries a named weapon`, run: e => ({ fight: e.chain[0], chain: e.chain, start: 'You walk up to the cart and ask what the toll is today.',
+        won: () => { const w = captainsWeapon(), c = scale(220, e.town); DQ.addCoins(c); if (w) DQ.give(w.id, 1); else DQ.give('treasure_chest', 2); DQ.museumCurio && DQ.museumCurio('bandits');
+          return w ? `The captain went down and left ${w.name} in the road, with ${fmt(c)} coins.` : `The gang is gone. ${fmt(c)} coins and two chests were in the cart.`; },
+        lost: () => 'They scattered into the hills. They will be back on the road one day.' }) },
+      { id: 'toll', label: 'Pay the toll', sub: `${fmt(ev.cost)} coins · carts get through with ${mat(ev.town)[1] * 3} ${D.ITEMS[mat(ev.town)[0]].name.toLowerCase()}, and the road stays quiet a day`, can: () => S().coins >= ev.cost, why: coinsWhy(ev.cost),
+        run: e => { pay(e.cost); const [id, n] = mat(e.town); DQ.give(id, n * 3); kept().quietUntil = Date.now() + 24 * 60 * MIN; return `They waved the carts through. ${n * 3} ${D.ITEMS[id].name.toLowerCase()} came with them, and nobody will bother ${tn(e.town)} for a day.`; } },
+      { id: 'no', label: 'Go the long way', run: () => 'A longer walk, and nothing lost. They are still out there.' }] },
+  /* a raid: hold the town and one restored building is reinforced for good; the watch can always see it off */
+  { id: 'raid', title: 'Something is coming', ic: 'attack', col: '#e0564f', auto: 'watch', ok: () => restored().length > 0 && !!topCreature() && !quiet(),
+    make: () => { const kind = topCreature().name.toLowerCase(), m = foe('ev_raider', `Rampaging ${kind}`, 2.2, 1.2), open = restored().map(([id]) => id).filter(id => !DQ.fortified(id)), site = open.length ? pick(open) : null;
+      return { mon: m.id, site, text: `A ${kind}, bigger than it has any right to be, is heading for ${D.TOWN[S().town].name}. The watch has a bell and a strong opinion about running.` }; },
+    choices: ev => [{ id: 'fight', fight: true, label: 'Defend the town', can: ready, why: readyWhy(), sub: `Lv ${D.MON[ev.mon].cl}${ev.site ? ` · win: ${short(ev.site)} reinforced for good (its bonus +50%)` : ''}`, run: e => ({ fight: e.mon, start: 'You grab your gear and head for the gate.',
+        won: () => { const c = scale(120, e.town); DQ.addCoins(c); DQ.museumCurio && DQ.museumCurio('raid'); if (e.site && S().projects[e.site]) { kept().fort[e.site] = townOf(e.town); delete (S().damaged || {})[e.site]; DQ.fxDirty && DQ.fxDirty(); return `You drove it off. They reinforced ${short(e.site)} in your honour, and paid ${fmt(c)} coins.`; } return `You drove it off. The town paid ${fmt(c)} coins.`; },
+        lost: () => { const h = DQ.damageBuildings(rnd(1, 2), e.town); return h.length ? `It got past you. ${h.map(short).join(' and ')} ${h.length > 1 ? 'are' : 'is'} damaged; repairs are cheap.` : 'It got past you, and found nothing worth breaking.'; } }) },
+      { id: 'watch', label: 'Leave it to the watch', run: () => 'The watch rang the bell, ran at it, and it left. Nobody is sure which did it.' }] },
+  /* a travelling merchant with one rare offer: a hidden recipe, else an egg, else a fine gem */
+  { id: 'merchant', title: 'A travelling merchant', ic: 'shop', col: '#f3d58a', auto: 'no', ok: () => true,
+    make: () => { const recs = (D.SECRET_RECIPES || []).filter(r => !DQ.recipeKnown(r.id)).sort((a, b) => (b.event === 'merchant') - (a.event === 'merchant') || a.lvl - b.lvl), r = recs[0], egg = !r && DQ.eggPool ? DQ.eggPool()[0] : null;
+      const offer = r ? { kind: 'recipe', id: r.id, cost: scale(250) } : egg ? { kind: 'egg', id: egg, cost: scale(500) } : (g => ({ kind: 'gem', id: g, cost: Math.round(D.ITEMS[g].val * 1.2) }))(DQ.weighted(D.GEM_WEIGHTS));
+      if (offer.kind === 'recipe' && DQ.hearRecipe) DQ.hearRecipe(offer.id);
+      return { offer, text: 'A merchant has stopped to water her mule. She has one thing you will not find in any shop, and a mule who bites.' }; },
+    choices: ev => { const o = ev.offer || {}, nm = o.kind === 'recipe' ? `the ${(D.ITEMS[o.id] || {}).name || 'secret'} recipe` : o.kind === 'egg' ? `a ${DQ.eggKind ? DQ.eggKind(o.id).name.toLowerCase() : 'beast egg'}` : `a ${(D.ITEMS[o.id] || {}).name.toLowerCase()}`;
+      return [{ id: 'buy', label: `Buy ${nm}`, sub: `${fmt(o.cost)} coins · ${o.kind === 'recipe' ? 'yours to make for good' : o.kind === 'egg' ? 'hatches at your ranch' : 'for jewellery'}`, can: () => S().coins >= o.cost, why: coinsWhy(o.cost),
+        run: e => { const x = e.offer; if (x.kind === 'recipe' && DQ.recipeKnown(x.id)) return 'You already know that one. She sells you the paper anyway, for nothing.'; pay(x.cost);
+          if (x.kind === 'recipe') DQ.learnRecipe(x.id); else if (x.kind === 'egg') DQ.awardPet(x.id); else DQ.give(x.id, 1); DQ.museumCurio && DQ.museumCurio('merchant'); return `Bought ${nm}. The mule bit you anyway.`; } },
+        { id: 'no', label: 'Wave her on', sub: 'She comes this way again', run: () => 'She tips her hat and moves on. The mule does not, for a while.' }]; } },
+  /* a festival: fund it and the town keeps it every week on that day */
+  { id: 'festival', title: 'Festival day', ic: 'star', col: '#f0c060', auto: 'join', ok: () => restored().length >= 2 && !Number.isInteger(kept().festivals[S().town]),
+    make: () => ({ cost: scale(400), text: `${fest()[1]} Nobody is quite sure who is paying for it yet.` }),
+    choices: ev => [{ id: 'fund', label: 'Fund the festival', sub: `${fmt(ev.cost)} coins · ${fest(ev.town)[0]} every ${DAYS[today()]}: XP +10% in ${tn(ev.town)} that day`, can: () => S().coins >= ev.cost, why: coinsWhy(ev.cost),
+        run: e => { pay(e.cost); kept().festivals[townOf(e.town)] = today(); DQ.museumCurio && DQ.museumCurio('festival'); DQ.fxDirty && DQ.fxDirty(); DQ.ambienceRefresh && DQ.ambienceRefresh(); return `${fest(e.town)[2]} They will hold it again every ${DAYS[today()]}.`; } },
+      { id: 'join', label: 'Just join in', sub: 'XP +10% for an hour', run: () => { DQ.addBuff('xp', 1.1, 60 * MIN, 'Festival', '+10% XP'); W.festival = W.played + 60 * MIN; DQ.ambienceRefresh && DQ.ambienceRefresh(); return 'Music, pies, and a great deal of dancing.'; } }] },
 ];
 D.WORLD_EVENT = Object.fromEntries(D.WORLD_EVENTS.map(e => [e.id, e]));
+/* the lasting results reach the game here: the stall's prices, the festival's XP, the reinforced building's bonus */
+if (DQ.buyPrice) { const b0 = DQ.buyPrice; DQ.buyPrice = id => { const p = b0(id); return p && DQ.S && kept().stalls[S().town] ? Math.max(1, Math.round(p * .95)) : p; }; }
+{ const xp0 = DQ.extraXp; DQ.extraXp = sk => (xp0 ? xp0(sk) : 1) + (DQ.S && !(DQ.sim && DQ.sim.on) && DQ.festivalToday(S().town) ? .1 : 0); }
+{ const fx0 = DQ.fx; if (fx0) DQ.fx = () => { const f = fx0(); if (!f._fort && DQ.S) { f._fort = true; for (const id of Object.keys(kept().fort)) { const p = D.PROJECTS[id]; if (!p || !p.fx || !S().projects[id] || (S().damaged || {})[id] || (DQ.projectBenefitActive && !DQ.projectBenefitActive(id))) continue;
+  for (const [key, value] of Object.entries(p.fx)) { if (typeof value !== 'number') continue; const v = value * FORT; if (key.startsWith('speed_')) f.speed[key.slice(6)] = (f.speed[key.slice(6)] || 0) + v; else if (key.startsWith('xp_')) f.xp[key.slice(3)] = (f.xp[key.slice(3)] || 0) + v; else f[key] = (f[key] || 0) + v; } } } return f; }; }
 
 /* ---------- waiting events live in the inbox beside the away encounters ---------- */
 const inbox = () => (S().inbox = S().inbox || []);
@@ -52001,9 +52049,14 @@ DQ.worldChoicesFor = id => { const e = waiting().find(x => String(x.id) === Stri
 const refresh = e => { try { e.opts = choicesOf(e).map(c => [c.id, c.label, c.sub || (['no', 'watch'].includes(c.id) ? 'Nothing spent or lost' : ''), c.ok ? '' : c.why]); } catch (x) {} return e; };
 DQ.inboxRefresh = () => { if (DQ.S) waiting().forEach(refresh); };
 /* the least-seen eligible event, never one already waiting */
-const choose = id => { const pool = D.WORLD_EVENTS.filter(e => (!id || e.id === id) && !waiting().some(w => w.ev === e.id) && (() => { try { return e.ok(); } catch (x) { return false; } })()); if (!pool.length) return null;
+const choose = id => { const pool = D.WORLD_EVENTS.filter(e => (!id || e.id === id) && !waiting().some(w => w.ev === e.id) && !(cur() && cur().def && cur().def.id === e.id) && (() => { try { return e.ok(); } catch (x) { return false; } })()); if (!pool.length) return null;
   const seen = S().seen || {}, least = Math.min(...pool.map(e => seen['world:' + e.id] || 0)); return pick(pool.filter(e => (seen['world:' + e.id] || 0) === least)); };
-const queue = (def, how) => { if (waiting().length >= CAP) return null; const data = def.make(); const town = D.TOWN[data.venueTown] ? data.venueTown : S().town;
+/* the waiting one makes room: settled with its own default, which costs and loses nothing */
+const settle = () => { for (const e of waiting().slice(0, Math.max(0, waiting().length - CAP + 1))) { const def = D.WORLD_EVENT[e.ev], ctx = def && ctxOf(e); let a = def && (typeof def.auto === 'function' ? def.auto(ctx) : def.auto);
+  const ok = a && choicesOf(e).find(c => c.id === a && c.ok && !c.fight && !c.doing); if (!ok) a = (choicesOf(e).find(c => c.ok && !c.fight && !c.doing && !c.can) || {}).id;
+  if (!a || !DQ.resolveEvent(e.id, a)) inbox().splice(inbox().indexOf(e), 1); } };
+DQ.worldSettle = settle;
+const queue = (def, how) => { if (waiting().length >= CAP) settle(); if (waiting().length >= CAP) return null; const data = def.make(); const town = D.TOWN[data.venueTown] ? data.venueTown : S().town;
   if (data.mon && D.MON[data.mon]) data.foe = JSON.parse(JSON.stringify(D.MON[data.mon]));
   const e = { id: `world-${def.id}-${Date.now().toString(36)}${rnd(100, 999)}`, type: 'world', ev: def.id, at: Date.now(), town, how, title: def.title, ic: def.ic, col: def.col, text: data.text, data };
   refresh(e); inbox().push(e); S().seen = S().seen || {}; S().seen['world:' + def.id] = (S().seen['world:' + def.id] || 0) + 1; W.fired++;
@@ -52028,7 +52081,7 @@ DQ.worldFire = (id, o = {}) => { if (!DQ.S || DQ.forecasting || (DQ.sim && DQ.si
   DQ.save && !o.away && DQ.save(); DQ.emit('world'); return true; };
 /* time away: called after each report catch-up (and for hidden-tab time); the same 30-60 minute spacing as play */
 DQ.worldAway = ms => { if (!DQ.S || DQ.forecasting || !(ms > 0) || (S().playtime || 0) < FIRST) return 0; /* none in the first 15 minutes of real play, away or not */ W.away += Math.min(ms, DQ.OFFLINE_CAP || 24 * 3600e3); if (!W.awayNext) W.awayNext = span(); let made = 0;
-  for (let guard = 0; W.away >= W.awayNext && guard < 200; guard++) { W.awayNext += span(); if (waiting().length < CAP && DQ.worldFire(null, { away: true })) made++; }
+  for (let guard = 0; W.away >= W.awayNext && guard < 200; guard++) { W.awayNext += span(); if (!made && DQ.worldFire(null, { away: true })) made++; }
   return made; };
 { const mk0 = DQ.makeAwayEvents; if (mk0) DQ.makeAwayEvents = (sum, away) => { const r = mk0(sum, away); if (!DQ.forecasting) { DQ.worldAway(away); last = Date.now(); } return r; }; }
 /* resolving a waiting world event: through the away encounters' resolver (atomic save, measured result in place) */
@@ -52041,10 +52094,10 @@ let pending = null;
 const plain = ctx => JSON.parse(JSON.stringify(Object.assign({}, ctx, { def: undefined })));
 const cur = () => { if (W.active || !DQ.S || !S().worldDoing) return W.active; const w = S().worldDoing, def = D.WORLD_EVENT[w.ev];
   try { const ctx = ensureFoe(Object.assign({}, w.ctx)), c = def && def.choices(ctx).find(x => x.id === w.choice), r = c && c.run(ctx);
-    if (r && typeof r === 'object') W.active = Object.assign({ def, at: W.played, title: def.title }, ctx, { doing: r, count: w.count || 0, live: false }); else delete S().worldDoing; } catch (x) { delete S().worldDoing; }
+    if (r && typeof r === 'object') { if (r.chain && w.stage) r.fight = r.chain[Math.min(w.stage, r.chain.length - 1)]; W.active = Object.assign({ def, at: W.played, title: def.title }, ctx, { doing: r, count: w.count || 0, stage: w.stage || 0, live: false }); } else delete S().worldDoing; } catch (x) { delete S().worldDoing; }
   return W.active; };
 DQ.worldActive = cur;
-const startDoing = ({ def, ctx, r, cid }) => { W.active = Object.assign({ def, at: W.played, title: def.title }, ctx, { doing: r, count: 0, live: true }); S().worldDoing = { ev: def.id, choice: cid, ctx: plain(ctx), count: 0 };
+const startDoing = ({ def, ctx, r, cid }) => { W.active = Object.assign({ def, at: W.played, title: def.title }, ctx, { doing: r, count: 0, live: true }); S().worldDoing = { ev: def.id, choice: cid, ctx: plain(ctx), count: 0, stage: 0 };
   if (r.fight) { ensureFoe(ctx); if (!DQ.startAct('fight', r.fight, { quiet: true })) { finish(r.lost ? r.lost() : 'You could not get there in time.', true); return; } DQ.closeModal && DQ.closeModal(); if (DQ.go) DQ.go('combat'); }
   else if (r.go && DQ.go) { DQ.closeModal && DQ.closeModal(); DQ.go(r.go); }
   DQ.emit('world'); };
@@ -52056,31 +52109,41 @@ DQ.worldChoices = () => { const e = newest(); return e ? choicesOf(e) : []; };
 DQ.worldChoose = cid => { const e = newest(); return e ? DQ.resolveEvent(e.id, cid) : false; };
 /* an event under way (a fight or ore to mine) finishes here */
 const finish = (msg, bad) => { const ev = W.active; if (!ev) return; journal(ev.def, msg); W.result = { title: ev.def.title, ic: ev.def.ic, col: ev.def.col, msg, bad: !!bad, until: W.played + 20000 }; W.active = null; if (DQ.S) delete S().worldDoing; DQ.emit('world'); };
-(DQ.killHooks = DQ.killHooks || []).push(m => { const ev = cur(); if (ev && ev.doing && ev.doing.fight === m.id && !(DQ.sim && DQ.sim.on)) { const msg = ev.doing.won(); ev.doing = null; finish(msg); setTimeout(() => { if (DQ.act && DQ.act.kind === 'fight' && DQ.act.id === m.id) DQ.stopAct(true); }, 0); } });
+(DQ.killHooks = DQ.killHooks || []).push(m => { const ev = cur(); if (ev && ev.doing && ev.doing.fight === m.id && !(DQ.sim && DQ.sim.on)) {
+    /* a chain of fights (the bandits): the next one steps up as soon as this one falls */
+    const ch = ev.doing.chain; if (ch && (ev.stage || 0) < ch.length - 1) { ev.stage = (ev.stage || 0) + 1; ev.doing.fight = ch[ev.stage]; ev.switching = true; if (S().worldDoing) S().worldDoing.stage = ev.stage; ensureFoe(ev);
+      setTimeout(DQ.worldChainNext, 0); DQ.emit('world'); return; }
+    const msg = ev.doing.won(); ev.doing = null; finish(msg); setTimeout(() => { if (DQ.act && DQ.act.kind === 'fight' && DQ.act.id === m.id) DQ.stopAct(true); }, 0); } });
+/* the next fight of a chain, once the last one has fallen */
+DQ.worldChainNext = () => { const ev = cur(); if (!ev || !ev.doing || !ev.switching) return false; const ok = DQ.startAct('fight', ev.doing.fight, { quiet: true }); ev.switching = false; ev.live = !!ok; if (!ok) finish(ev.doing.lost(), true); DQ.emit('world'); return !!ok; };
 /* the fight was lost or abandoned; or ore was mined for the star */
 const onFight = ev => DQ.act && DQ.act.kind === 'fight' && DQ.act.id === ev.doing.fight;
 /* a restored fight only counts as abandoned once this page has seen it running (loading fires 'act' before it resumes) */
-DQ.on && DQ.on('act', () => { const ev = cur(); if (!ev || !ev.doing || !ev.doing.fight) return; if (onFight(ev)) { ev.live = true; return; } if (ev.live) { const msg = ev.doing.lost(); finish(msg, true); } });
+DQ.on && DQ.on('act', () => { const ev = cur(); if (!ev || !ev.doing || !ev.doing.fight || ev.switching) return; if (onFight(ev)) { ev.live = true; return; } if (ev.live) { const msg = ev.doing.lost(); finish(msg, true); } });
 DQ.on && DQ.on('workcycle', o => { const ev = cur(); if (ev && ev.doing && ev.doing.count === o.kind) { ev.count += o.quantity || 1; if (S().worldDoing) S().worldDoing.count = ev.count; if (ev.count >= ev.doing.need) finish(ev.doing.won()); else DQ.emit('world'); } });
 /* the clock: only time with the game open and visible counts; dt is capped so a sleeping tab adds nothing */
 DQ.worldTick = dt => { if (!DQ.S || (DQ.sim && DQ.sim.on) || DQ.forecasting) return; W.played += Math.max(0, Math.min(dt, 5000));
   if (W.result && W.played > W.result.until) { W.result = null; DQ.emit('world'); }
   const ev = cur();
-  if (ev && !(ev.doing && ev.doing.fight) && W.played - ev.at > LAPSE) finish(ev.def.lapse(ev), true);
   /* a saved fight that did not come back with the game (the task was changed elsewhere): it ends harmlessly */
-  else if (ev && ev.doing && ev.doing.fight && !ev.live) { if (onFight(ev)) ev.live = true; else finish(ev.def.lapse(ev)); }
+  if (ev && ev.doing && ev.doing.fight && !ev.live && !ev.switching) { if (onFight(ev)) ev.live = true; else finish(ev.doing.lost ? ev.doing.lost() : 'You let it go.', true); }
   if (W.played >= W.next) {
     /* someone is here but a pop-up or scene holds the screen: wait a minute rather than stack another on top */
     if (!DQ.worldIdle() && busyScreen()) { W.next = W.played + MIN; return; }
     W.next = W.played + (DQ.worldFire() ? span() : 5 * MIN); } };
-DQ.worldFestival = () => !!W.festival && W.played < W.festival;
+DQ.worldFestival = () => (!!W.festival && W.played < W.festival) || (!!DQ.S && DQ.festivalToday(S().town));
 DQ.worldReset = reset;
 /* save validation (state.js runs DQ.saveChecks): keep well-formed waiting world events, drop rows this version cannot resolve */
 (DQ.saveChecks = DQ.saveChecks || []).push(r => { if (!r) return; const w = r.worldDoing;
+  if (r.worldKept !== undefined) { const k = r.worldKept; if (!k || typeof k !== 'object' || Array.isArray(k)) delete r.worldKept; else {
+    k.stalls = Object.fromEntries(Object.entries(k.stalls || {}).filter(([t, n]) => D.TOWN[t] && typeof n === 'string'));
+    k.festivals = Object.fromEntries(Object.entries(k.festivals || {}).filter(([t, d]) => D.TOWN[t] && Number.isInteger(d) && d >= 0 && d <= 6));
+    k.fort = Object.fromEntries(Object.entries(k.fort || {}).filter(([id, t]) => D.PROJECTS[id] && D.TOWN[t]));
+    if (!Number.isFinite(k.quietUntil)) delete k.quietUntil; } }
   if (w !== undefined && !(w && typeof w === 'object' && D.WORLD_EVENT[w.ev] && w.ctx && typeof w.ctx === 'object' && typeof w.choice === 'string')) delete r.worldDoing;
   else if (w) ensureFoe(w.ctx);
   /* a fight with an event creature resumes only with its event; otherwise there is nothing truthful to fight */
-  if (r.act && r.act.kind === 'fight' && /^ev_/.test(String(r.act.id)) && !(r.worldDoing && r.worldDoing.ctx.mon === r.act.id)) r.act = null;
+  if (r.act && r.act.kind === 'fight' && /^ev_/.test(String(r.act.id)) && !(r.worldDoing && (r.worldDoing.ctx.mon === r.act.id || (Array.isArray(r.worldDoing.ctx.chain) && r.worldDoing.ctx.chain.includes(r.act.id))))) r.act = null;
   if (Array.isArray(r.inbox)) r.inbox = r.inbox.filter(e => !e || e.type !== 'world' || (!!D.WORLD_EVENT[e.ev] && !!e.data && typeof e.data === 'object' && !Array.isArray(e.data) && typeof e.title === 'string' && typeof e.id === 'string')); });
 let last = Date.now(); DQ.on && DQ.on('ui', () => { const now = Date.now(), dt = now - last; last = now; if (typeof document !== 'undefined' && document.hidden) { DQ.worldAway(dt); return; } W.away = 0; W.awayNext = 0; DQ.worldTick(dt); });
 })();
@@ -52143,10 +52206,12 @@ UI.worldCard = () => { if (typeof document === 'undefined' || !Q.S) return; cons
 UI.eventArt = e => { if (!e || e.type !== 'world') return ''; Q.inboxRefresh && Q.inboxRefresh(); const x = e.data || {}, it = id => id && D.ITEMS[id] ? Q.itemIco(D.ITEMS[id]) : '';
   let art = '';
   try { if (x.mon && D.MON[x.mon]) art = Q.monSprite(D.MON[x.mon], 128, 'we-foe');
-    else if (e.ev === 'errand') art = (Q.folkPortrait ? Q.folkPortrait(x.giver, 128, 'we-face') : '') + it(x.item);
-    else if (e.ev === 'merchant') art = it(x.gem); else if (e.ev === 'shrine') art = it(x.item); else if (e.ev === 'star') art = it('star_shard'); } catch (z) { art = ''; }
+    else if (e.ev === 'merchant' && x.offer) art = x.offer.kind === 'egg' ? (Q.eggImg ? Q.eggImg(x.offer.id, 96) : '') : it(x.offer.id);
+    else if (e.ev === 'star') art = it('star_shard'); } catch (z) { art = ''; }
   const when = e.how === 'away' ? 'While you were away' : e.how === 'idle' ? 'While you were busy elsewhere' : '';
   return `<span class="we-art">${art || ico(e.ic)}</span>${when ? `<span class="we-when">${when} · it waited for you</span>` : ''}`; };
+/* a funded festival: a tag on the day, in the town that holds it (the same place as the market day's) */
+UI.festivalTag = () => { if (!Q.S || !Q.festivalToday || !Q.festivalToday(S().town)) return ''; return `<span class="market-tag festival-tag" data-tip="text:${esc(Q.festivalLine(S().town))}">${ico('star')}Festival today</span>`; };
 Q.worldShow = id => { if (UI.DO.openevent) UI.DO.openevent(id); };
 UI.DO.worldopen = id => { const L = Q.worldWaiting ? Q.worldWaiting() : []; const e = L.find(x => String(x.id) === String(id)) || L[L.length - 1]; if (e) UI.DO.openevent(e.id); };
 UI.DO.worldchoose = a => { Q.worldChoose(a); UI.worldCard(); UI.render && UI.render(false); };
@@ -52179,13 +52244,6 @@ const wb0 = UI.welcomeBody;
 if (wb0) UI.welcomeBody = (sum, gap) => { const fresh = Q.museumScan ? Q.museumScan({ quiet: true }) : [], h = wb0(sum, gap); if (!fresh.length) return h;
   const line = `<div class="wb-sec wb-museum"><span class="k">Museum</span><p>${ico('museum')} ${fresh.length} new ${fresh.length === 1 ? 'entry' : 'entries'}: ${fresh.slice(0, 3).map(f => esc(f.entry.name)).join(', ')}${fresh.length > 3 ? '…' : ''}</p></div>`;
   return h.includes('<div class="wb-sec wb-decide') ? h.replace('<div class="wb-sec wb-decide', line + '<div class="wb-sec wb-decide') : h + line; };
-/* the Moonlit Hart: its own drawing */
-const A = Q.pixelArt;
-if (A && A.CREATURE_SPECS) A.CREATURE_SPECS.ev_hart = () => { const s = A.Spr(32, 32), c = A.ramp('#e8f0ff'), dk = A.ramp('#a8b8d8'), ant = A.ramp('#f4e8c0');
-  for (const x of [8, 12, 19, 23]) { s.rect(x, 21, 2, 8, x > 15 ? dk : c); s.fix(x, 29, '#6a7890'); s.fix(x + 1, 29, '#6a7890'); }
-  s.ell(15, 18, 9, 4.6, c); s.ell(13, 16, 6, 2, A.ramp('#ffffff')); s.poly([[21, 16], [24, 8], [27, 9], [25, 18]], c); s.ell(26, 8, 3.4, 2.6, c); s.poly([[28, 8], [32, 10], [28, 11]], c); s.fix(31, 10, '#3a4a6a'); s.fix(27, 7, '#3a5a9a');
-  for (const [a, b, e, f] of [[25, 6, 23, 0], [23, 3, 20, 1], [27, 6, 29, 0], [29, 3, 32, 1], [24, 2, 25, 0]]) s.line(a, b, e, f, null, '#f4e8c0'); s.poly([[6, 16], [3, 13], [5, 18]], c);
-  for (const [x, y] of [[4, 8], [10, 5], [18, 6], [2, 22]]) s.fix(x, y, '#ffffff'); return s; };
 UI.DO.towerfight = id => { if (Q.startAct('fight', id)) { UI.taskChoice.combat = id; Q.go('combat'); } else UI.render(false); };
 })();
 
@@ -53023,7 +53081,7 @@ UI.DO.shophidelocked=()=>{Q.S.settings.shopHideLocked=!UI.shopHideLocked();Q.sav
 /* why the next tier can't be bought yet, in a few words */
 UI.toolStateText=(id,st)=>st.ready?'Ready to buy':!st.prevOwned?'Needs '+D.ITEMS[st.prev].name:st.lock?'Learn '+D.SK[st.lock].name:!st.reachable?'Reach '+D.TOWN[st.region].name:!st.gold&&!st.materials?'Needs coins and materials':!st.gold?'Needs coins':'Needs materials';
 UI.ownedToggle=n=>n?`<button class="filter-toggle ${UI.showOwned()?'on':''}" role="switch" aria-checked="${UI.showOwned()}" data-do="shopshowowned"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Show owned</span><b>${UI.showOwned()?'On':'Off'}</b></button>`:'';
-const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small>${UI.marketTag?UI.marketTag():''}</div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
+const shopHeader=()=>{const t=document.createElement('template');t.innerHTML=UI.shopTabs(UI.shopTab);const categories=t.content.querySelector('.shop-categories');const primary=categories?.outerHTML||'';categories?.remove();return `<section class="panel shop-upgrade-header"><div class="phead"><h2>Shop</h2><small>${esc(D.TOWN[S().town].name)}</small>${UI.marketTag?UI.marketTag():''}${UI.festivalTag?UI.festivalTag():''}</div>${primary}<div class="shop-shelf-actions">${t.innerHTML}</div></section>`;};
 UI.shopHeader=shopHeader;
 // One scaffold for every shelf: navigation never sits inside a changing item panel.
 const stableShop=raw=>{
@@ -53380,7 +53438,7 @@ const homeGlance = () => {
  /* kept short (owner, 6 Dec 2026): coins sit in the top bar, an idle hero's "Nothing running" on the rail and Activity in
     the page tabs, so Home says none of them again; the running task keeps its card for its rate */
  return `<div class="home-glance">
-  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id, '', (Q.sceneK && Q.sceneK.home) || 2)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button>${U.marketTag ? U.marketTag() : ''}</section>
+  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id, '', (Q.sceneK && Q.sceneK.home) || 2)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
   ${Q.act ? `<div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="nowactivity" data-a="">${ico('clock')}<b data-b="homerate"></b></button></div>` : ''}
   <section class="panel journey home-next" data-home-unit="goal">
   ${board ? '<h2>Goal Board</h2>' : ''}
@@ -58657,7 +58715,7 @@ const ROWS = {
   shelf: { slots: [[14, -21], [34, -21], [54, -21], [74, -21]], w: 16, h: 16 },
   bed: { slots: [[206, 208], [244, 208], [282, 208]], w: 30, h: 28 }
 };
-const CURIO_ART = { bloom: ['#e8a0c8', '#5a8a4a'], questmaster: ['#f0c850', '#a8782a'], hart: ['#f4f4f8', '#c8c8d8'], star: ['#f8e070', '#d8a830'], shrine: ['#a8a49a', '#7a766e'], festival: ['#e0405a', '#4a8ad8'], bard: ['#c8904a', '#8a5a2a'], recipes: ['#b8483a', '#f4ecd8'] };
+const CURIO_ART = { bloom: ['#e8a0c8', '#5a8a4a'], questmaster: ['#f0c850', '#a8782a'], star: ['#f8e070', '#d8a830'], traveller: ['#e8dcb8', '#8a6a4a'], bandits: ['#b08a5a', '#5a3a22'], raid: ['#a8b0b8', '#5a626a'], merchant: ['#e0b048', '#8a6a20'], festival: ['#e0405a', '#4a8ad8'], recipes: ['#b8483a', '#f4ecd8'] };
 Q.hearthKeep = () => { const st = S(), out = [];
   const put = (row, list) => { const R = ROWS[row], n = R.slots.length, over = list.length > n;
     list.slice(0, over ? n - 1 : n).forEach((e, i) => out.push(Object.assign({ row, x: R.slots[i][0], y: R.slots[i][1], w: R.w, h: R.h }, e)));
@@ -58714,11 +58772,12 @@ const drawKeep = async (x, P, list) => { const { f, ell } = P, wood = '#6a4630',
     else if (e.medal) { const X = e.x + 4, Y = e.y + 2, q = P.q || 1; f('#b8483a', X + 2, Y, 2, 6); f('#3a6ac8', X + 4, Y, 2, 6); ell('#8a6a2a', X + 4, Y + 10, 5, 5); ell(brass, X + 4, Y + 10, 4, 4); f('#f4dc8a', X + 2, Y + 8, 2, 1); f('#8a6a2a', X + 3, Y + 10, 3, 1);
       if (q < 1) { ell('#e8c060', X + 3.5, Y + 9.5, 2.5, 2.5); ell(brass, X + 4, Y + 10, 2, 2); f('#fff4c0', X + 2, Y + 8, q, q); f('#e05a4a', X + 2, Y, q, 6); f('#6a9ae8', X + 4, Y, q, 6); } }
     else if (e.curio) { const [a, b] = CURIO_ART[e.id] || ['#d8c8a0', '#8a7a5a'], X = e.x + 3, Y = e.y + 4;
-      if (e.id === 'hart') { f(a, X + 2, Y + 4, 6, 8); f(b, X + 2, Y + 10, 6, 2); f(a, X, Y, 1, 4); f(a, X + 9, Y, 1, 4); f(a, X + 1, Y + 2, 2, 1); f(a, X + 7, Y + 2, 2, 1); f('#3a3030', X + 3, Y + 6, 1, 1); f('#3a3030', X + 6, Y + 6, 1, 1); }
+      if (e.id === 'traveller') { f(b, X, Y + 3, 10, 8); f(a, X + 1, Y + 4, 8, 6); f(b, X + 3, Y + 4, 1, 6); f(b, X + 6, Y + 4, 1, 6); f('#c0483a', X + 4, Y + 6, 2, 2); }
       else if (e.id === 'star') { f('#4a4a5a', X, Y + 9, 10, 3); f(a, X + 4, Y + 2, 2, 7); f(a, X + 1, Y + 5, 8, 2); f('#fff8d0', X + 4, Y + 4, 1, 1); f(b, X + 5, Y + 7, 1, 2); }
-      else if (e.id === 'shrine') { f(b, X + 1, Y + 2, 8, 10); f(a, X + 2, Y + 3, 6, 9); f(b, X, Y + 1, 10, 2); f('#f0d060', X + 4, Y + 6, 2, 3); }
+      else if (e.id === 'bandits') { f(b, X + 4, Y + 4, 2, 8); f(b, X, Y + 1, 10, 5); f(a, X + 1, Y + 2, 8, 3); f('#3a2a1a', X + 2, Y + 3, 1, 1); f('#3a2a1a', X + 4, Y + 3, 2, 1); f('#3a2a1a', X + 7, Y + 3, 1, 1); }
+      else if (e.id === 'raid') { f(b, X + 1, Y + 8, 8, 3); f(a, X + 2, Y + 8, 6, 1); f(a, X + 4, Y + 1, 2, 8); f(b, X + 5, Y + 1, 1, 8); f(a, X + 3, Y + 3, 1, 1); }
+      else if (e.id === 'merchant') { f(b, X + 4, Y, 2, 2); f(b, X + 2, Y + 2, 6, 2); f(a, X + 1, Y + 4, 8, 6); f(b, X + 1, Y + 9, 8, 1); f('#fff0b0', X + 2, Y + 5, 2, 2); f('#3a2a1a', X + 4, Y + 10, 2, 2); }
       else if (e.id === 'festival') { f(a, X + 3, Y, 4, 4); f(b, X + 1, Y + 4, 3, 8); f(a, X + 6, Y + 4, 3, 8); f(mix(a, '#000000', .25), X + 4, Y + 1, 2, 2); }
-      else if (e.id === 'bard') { ell(a, X + 4, Y + 9, 4, 3); f(b, X + 4, Y, 2, 8); f(b, X + 3, Y, 4, 1); f('#3a2414', X + 4, Y + 9, 2, 1); f('#f4ecd8', X + 5, Y + 1, 1, 7); }
       else { f(a, X, Y + 3, 10, 9); f(mix(a, '#000000', .3), X, Y + 11, 10, 1); f(b, X + 1, Y + 4, 8, 6); f(a, X + 5, Y + 3, 1, 8); } }
     else if (e.row === 'bed') { const X = e.x, base = e.y + 26;
       /* the sleeper first, then the basket's front rim over its feet */
@@ -60223,9 +60282,9 @@ if (D.ITEM_CAT) D.ITEM_CAT.curio = 'jewel';
 DQ.depthRareOf = key => rareOfKey[key] || null;
 D.DEPTH_RARE_CHANCE = 1 / 2000; D.DEPTH_LEGEND_CHANCE = 1 / 2000; D.DEPTH_LEGEND_GUARANTEE = 2500;   /* owner, 4 Dec 2026: the older legends as easy as the seven new ones */
 D.DEPTH_FINE = .08; D.DEPTH_PRIZE = .015; D.DEPTH_MASTER = .01; D.DEPTH_BY = .05; D.DEPTH_EVENT = 1 / 400; D.DEPTH_EVENT_LEN = 6;
-/* spot events you choose (owner, 4 Dec 2026): the chance climbs after 400 actions without one and is certain by 800; a
-   player who is there picks Take it, Risk it or Leave it, and after 60 seconds, or away, it is Take it */
-D.DEPTH_EVENT_PITY = 400; D.DEPTH_EVENT_SURE = 800; D.DEPTH_EVENT_ASK = 60000; D.DEPTH_EVENT_RISK = .5; D.DEPTH_EVENT_LEAVE = 18;
+/* spot events (owner, 4 Dec 2026): the chance climbs after 400 actions without one and is certain by 800. They never ask
+   (owner, 11 Dec 2026: fewer, weightier decisions): the event is taken at once and a small note says so */
+D.DEPTH_EVENT_PITY = 400; D.DEPTH_EVENT_SURE = 800;
 DQ.depthEventChance = n => n >= D.DEPTH_EVENT_SURE ? 1 : n <= D.DEPTH_EVENT_PITY ? D.DEPTH_EVENT : D.DEPTH_EVENT * (1 + 4 * (n - D.DEPTH_EVENT_PITY) / (D.DEPTH_EVENT_SURE - D.DEPTH_EVENT_PITY));
 
 /* ---------- the chosen method and the bonuses at a spot ---------- */
@@ -60308,10 +60367,9 @@ DQ.depthCycle = (a, made, extra) => {
   if (ok && !NATIVE.has(kind) && kind !== 'survey' && kind !== 'drill' && kind !== 'alch') { const p = depthDbl(sk, key); if (p > 0 && chance(p)) { if (xpFamily) xp(sk, r ? r.xp : 0); else doubleYield(y, sk); } }
   /* a spot event under way doubles the yield; it ends when its actions run out or you move on */
   let ev = z.event;
-  /* a choice still open: it waits a minute, then it is Take it; moving on takes it too */
-  if (ev && ev.pending && (ev.key !== key || GT() >= (ev.askUntil || 0))) { DQ.depthEventChoose('take', true); ev = z.event; }
-  if (ev && ev.pending) { /* the event waits for the answer */ }
-  else if (ev && (ev.key !== key || GT() > (ev.until || 0))) { z.event = null; if (ev.key !== key) say(`${ev.name} at ${keyName(ev.key).toLowerCase()} is over.`, ''); }
+  /* one saved from when events asked: it is taken now */
+  if (ev && ev.pending) { delete ev.pending; delete ev.askUntil; delete ev.seen; DQ.depthEventChoose('take', true); ev = z.event; }
+  if (ev && (ev.key !== key || GT() > (ev.until || 0))) { z.event = null; if (ev.key !== key) say(`${ev.name} at ${keyName(ev.key).toLowerCase()} is over.`, ''); }
   else if (ev && ok) { if (xpFamily) xp(sk, r ? r.xp : 0); else doubleYield(y, sk); ev.left--; if (ev.left <= 0) { z.event = null; say(`${ev.name} is over.`, ''); } }
   /* a new event */
   if (ok && !z.event && reached(sk, 'event') && kind !== 'drill' && kind !== 'alch') { z.evCount = (z.evCount || 0) + 1; if (chance(DQ.depthEventChance(z.evCount))) { z.evCount = 0; startEvent(sk, key, r ? r.xp : 0); } }
@@ -60343,28 +60401,18 @@ const startEvent = (sk, key, xpEach) => { const c = CFG[sk] || {}, names = c.eve
   /* being there when it starts: one extra rare roll (never while away or hidden), and the choice is yours */
   const watching = !silent() && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on) && typeof document !== 'undefined' && !document.hidden;
   Z().event = { sk, key, name, left: D.DEPTH_EVENT_LEN, until: GT() + 15 * MIN, gift: gift && D.ITEMS[gift] ? gift : null, at: Date.now(), xpEach: Math.max(0, Math.round(xpEach || 0)) };
-  if (watching) { const ev = Z().event; ev.seen = true; ev.pending = true; ev.askUntil = GT() + D.DEPTH_EVENT_ASK; if (SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
-    say(`${name} at ${keyName(key).toLowerCase()}! Take it, risk it or leave it.`);
-    note({ key: 'depthevent', icon: (D.SK[sk] || {}).ic || 'star', col: '#f3d58a', title: name + '!', text: `Take it, risk it or leave it. Left alone for a minute, you take it.` });
-    if (DQ.emit) DQ.emit('depthevent', ev); return; }
+  /* it never asks (owner, 11 Dec 2026: fewer decisions): being there still adds one rare roll, and a small note says so */
+  if (watching && SPOT[key] && SPOT[key].rare) rareRoll(sk, key, 1);
   if (DQ.sim && DQ.sim.on && !DQ.forecasting) (DQ.sim.spotEvents || (DQ.sim.spotEvents = [])).push({ name, key, gift: Z().event.gift });
   DQ.depthEventChoose('take', true); };
-/* the three answers. Take it: the event as rolled. Risk it: an even chance of twice the event (and one more rare roll)
-   or nothing. Leave it: no goods, the skill's XP instead */
-DQ.depthEventChoose = (choice, auto) => { const z = Z(), ev = z.event; if (!ev || (ev.pending === false) || (!ev.pending && !auto)) return false;
-  const where = keyName(ev.key).toLowerCase(), gift = ev.gift; ev.pending = false; delete ev.askUntil; ev.until = GT() + 15 * MIN;
-  if (choice === 'risk' && !auto) { if (SPOT[ev.key] && SPOT[ev.key].rare) rareRoll(ev.sk, ev.key, 1);
-    if (chance(D.DEPTH_EVENT_RISK)) { ev.left = D.DEPTH_EVENT_LEN * 2; if (gift) give(gift, 2); ev.choice = 'risk';
-      say(`${ev.name} at ${where}: the risk paid. Double for the next ${ev.left}${gift ? `, and 2 ${nm(gift).toLowerCase()}` : ''}.`); }
-    else { z.event = null; say(`${ev.name} at ${where}: you pushed your luck and it left.`, ''); } }
-  else if (choice === 'leave' && !auto) { const got = xp(ev.sk, ev.xpEach * D.DEPTH_EVENT_LEAVE); z.event = null; say(`You let ${ev.name.toLowerCase()} pass and learned from watching${got ? `: +${Math.round(got).toLocaleString('en-GB')} ${D.SK[ev.sk].name} XP` : ''}.`); }
-  else { ev.choice = 'take'; if (gift) give(gift, 1);
+/* the event as rolled: double for the next few and, half the time, a by-product or a gem */
+DQ.depthEventChoose = (choice, auto) => { const z = Z(), ev = z.event; if (!ev || ev.choice) return false;
+  const where = keyName(ev.key).toLowerCase(), gift = ev.gift; ev.until = GT() + 15 * MIN;
+  { ev.choice = 'take'; if (gift) give(gift, 1);
     say(`${ev.name} at ${where}! Double for the next ${D.DEPTH_EVENT_LEN}${gift ? `, and ${nm(gift).toLowerCase()}` : ''}.`);
-    if (!ev.seen) note({ key: 'depthevent', icon: (D.SK[ev.sk] || {}).ic || 'star', col: '#f3d58a', title: ev.name + '!', text: `Double for the next ${D.DEPTH_EVENT_LEN} at ${where}.` });
-    if (DQ.emit && !silent() && !ev.seen) DQ.emit('depthevent', ev); }
-  if (!auto) { DQ.save && DQ.save(); DQ.emit && DQ.emit('ui'); }
+    note({ key: 'depthevent', icon: (D.SK[ev.sk] || {}).ic || 'star', col: '#f3d58a', title: ev.name + '!', text: `Double for the next ${D.DEPTH_EVENT_LEN} at ${where}.` });
+    if (DQ.emit && !silent()) DQ.emit('depthevent', ev); }
   return true; };
-UI.DO = UI.DO || {}; UI.DO.dpevent = c => { DQ.depthEventChoose(c); UI.render && UI.render(false); };
 /* Welcome Back names the events taken while away */
 if (UI.welcomeBody && !UI.welcomeBody._spot) { const w0 = UI.welcomeBody; UI.welcomeBody = (sum, gap) => { let html = w0(sum, gap); const evs = sum && sum.spotEvents;
   if (evs && evs.length) { const first = evs[0], more = evs.length - 1; html += `<p class="wb-spot">${ico('star')}${esc(first.name)} at ${esc(keyName(first.key).toLowerCase())}${more ? ` and ${more} more lucky ${more === 1 ? 'spell' : 'spells'}` : ''} while you were away. You took ${more ? 'them' : 'it'}: double for ${D.DEPTH_EVENT_LEN} each time.</p>`; }
@@ -60635,8 +60683,6 @@ const condHtml = key => { const sk = skillOfKey(key), c = condOf(key); if (!c ||
   return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${verb} ${condWord(c)}. ${condWord(c)[0].toUpperCase() + condWord(c).slice(1)}: ${bonus[0].toLowerCase() + bonus.slice(1)}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}">${condImg(c)}<b>Best ${esc(condWord(c))}</b>${on ? '<i class="dp-on">now ✓</i>' : ''}</span>`; };
 const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !(key === 'research' && ev.key === 'research'))) return '';
   const w = words(ev.sk);
-  if (ev.pending) { const secs = Math.max(0, Math.ceil(((ev.askUntil || 0) - GT()) / 1000)), g = ev.gift ? nm(ev.gift).toLowerCase() : '';
-    return `<span class="dp-event dp-ask" data-dpk="event">${ico('star')}<b>${esc(ev.name)}!</b><span class="btnrow"><button type="button" class="btn sm primary" data-do="dpevent" data-a="take" data-tip="text:Double your ${esc(w[0])} for ${D.DEPTH_EVENT_LEN} ${esc(w[1])}${g ? ', and ' + esc(g) : ''}. This is what happens if you leave it for a minute.">Take it</button><button type="button" class="btn sm" data-do="dpevent" data-a="risk" data-tip="text:An even chance: double for ${D.DEPTH_EVENT_LEN * 2} ${esc(w[1])}${g ? ' and 2 ' + esc(g) : ''}, or nothing. One more chance of the rare find either way.">Risk it</button><button type="button" class="btn sm" data-do="dpevent" data-a="leave" data-tip="text:Take nothing. ${ev.xpEach ? '+' + (ev.xpEach * D.DEPTH_EVENT_LEAVE).toLocaleString('en-GB') + ' ' + esc(D.SK[ev.sk].name) + ' XP instead.' : 'Skill XP instead.'}">Leave it</button></span><small>Take it in ${secs}s</small></span>`; }
   return `<span class="dp-event" data-dpk="event">${ico('star')}<b>${esc(ev.name)}!</b><span>Doubles your ${esc(w[0])} for ${ev.left} more ${esc(ev.left === 1 ? w[1].replace(/(es|s)$/, '') : w[1])}</span></span>`; };
 /* what a spot hides and keeps: its rare thing (a silhouette until found), records, the legend, its by-product */
 const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
@@ -62267,7 +62313,8 @@ Q.resumeAfterLoad = (...args) => { apply(); return resume(...args); };
 
 </script>
 <script>
-/* Town occasions use the persistent world-event inbox and its atomic choice resolver. */
+/* Each town's own festival (owner, 11 Dec 2026): the Festival day world event (js/world_events.js) reads its name,
+   its scene and how it ends from here; funded, it comes back every week on that day. [name, scene, the ending] */
 (() => {
 const Q = window.DQ, D = Q.data;
 const occasions = {
@@ -62280,16 +62327,7 @@ const occasions = {
   skyreach:['Kites above the cloudline','The monastery has opened its restored courtyard for a kite gathering. A novice has made one much too large to hold alone.','For a moment the kite pulls all of you towards the clouds. The novice is already planning a bigger one.'],
   hollow:['Names in the quiet garden','The keepers have set out candles at the restored garden. They are remembering the town as a place where people lived, worked and laughed.','Someone tells you a happy story about a house you thought had always been empty.']
 };
-for (const [town,[title,text,result]] of Object.entries(occasions)) {
-  const event = { id:'occasion_' + town,title,ic:'star',col:D.TOWN[town].col || '#e6bd64',
-    ok:() => Q.townUnlocked(town) && Object.entries(D.PROJECTS).some(([id,p])=>p.town===town && !p.relic && Q.S.projects[id] && !Q.S.damaged?.[id]),
-    make:() => ({text,venueTown:town}),
-    choices:() => [
-      {id:'join',label:'Join the gathering',sub:'A town memory · +5% XP for 20 minutes',run:()=>{Q.addBuff('xp',1.05,20*60000,'Town gathering','+5% XP');return result;}},
-      {id:'listen',label:'Send your good wishes',sub:'A town memory · keep working',run:()=>`Your message is read aloud in ${D.TOWN[town].name}. ${result}`}
-    ], lapse:()=> 'The invitation is still waiting for you.' };
-  D.WORLD_EVENTS.push(event); D.WORLD_EVENT[event.id] = event;
-}
+D.TOWN_OCCASIONS = occasions;
 })();
 
 </script>
