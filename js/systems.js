@@ -127,14 +127,33 @@ DQ.buyPlot = () => {
   S().coins -= price; F.plotsBought++; DQ.syncPlots(); DQ.sfx('buy'); DQ.emit('farm');
 };
 /* Animals */
+/* Pens (owner, 11 Dec 2026): the coop holds 2, the paddock 4, the barnyard 6; any animal in any pen (js/farm_pens.js draws them) */
+const penCap = k => D.PEN_CAP[k] || 0;
+DQ.penCount = () => Math.max(1, Math.min(D.PEN_CAP.length, S().farm.pensBought | 0));
+DQ.penSlots = () => { let n = 0; for (let k = 0; k < DQ.penCount(); k++) n += penCap(k); return n; };
+/* which animals live in which pen: each keeps its own pen while it has room there; the rest fill the first pen with
+   room (an old save, a test) and anything past the last pen's room stays in the last pen */
+DQ.penLayout = () => { const F = S().farm, n = DQ.penCount(), out = Array.from({ length: n }, () => []), rest = [];
+  F.animals.forEach((a, i) => { const k = a && a.pen; if (Number.isInteger(k) && k >= 0 && k < n && out[k].length < penCap(k)) out[k].push(i); else rest.push(i); });
+  for (const i of rest) { const k = out.findIndex((l, j) => l.length < penCap(j)); out[k >= 0 ? k : n - 1].push(i); }
+  return out; };
+DQ.penWithRoom = () => { const L = DQ.penLayout(), want = (DQ.ui || {}).penFor; if (Number.isInteger(want) && L[want] && L[want].length < penCap(want)) return want;
+  const k = L.findIndex((l, j) => l.length < penCap(j)); return k >= 0 ? k : L.length - 1; };
+const settle = F => { const n = DQ.penCount(); DQ.penLayout().forEach((l, k) => l.forEach(i => { if (F.animals[i]) F.animals[i].pen = k; })); return n; };
+/* an older save: one animal a pen, up to six pens. It keeps every animal: two fit the coop, up to six the coop and the
+   paddock, and a hero who paid for a third pen or more keeps the paddock. */
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const F = st && st.farm; if (!F || F.penV === 2) return;
+  const n = Array.isArray(F.animals) ? F.animals.length : 0, had = F.pensBought | 0;
+  F.pensBought = Math.min(D.PEN_CAP.length, Math.max(n <= 2 ? 1 : n <= 6 ? 2 : 3, had >= 3 ? 2 : 1));
+  const keep = DQ.S; DQ.S = st; try { settle(F); } finally { DQ.S = keep; } F.penV = 2; });
 DQ.animalPeriod = a => D.ANIMAL[a.id].secs * 1000 * (1 - DQ.fx().animal) * DQ.speedMult('farming');
 DQ.buyAnimal = id => {
   const F = S().farm, a = D.ANIMAL[id];
   if (!DQ.townUnlocked('mossbarrow')) return DQ.toast('The livestock trader is in Mossbarrow', true);
   if (DQ.lvl('farming') < a.lvl) return DQ.toast(`Requires Farming ${a.lvl}`, true);
-  if (F.animals.length >= F.pensBought) return DQ.toast('All your pens are full. Build another pen first.', true);
+  if (F.animals.length >= DQ.penSlots()) return DQ.toast('All your pens are full. Build another pen first.', true);
   if (S().coins < a.price) return DQ.toast('Not enough coins', true);
-  S().coins -= a.price; F.animals.push({ id, t: 0, stored: 0, happy: 0, name: DQ.pick(['Clover', 'Daisy', 'Pickle', 'Muffin', 'Bramble', 'Nutmeg', 'Turnip', 'Poppy', 'Sprout', 'Hazel', 'Beans', 'Fern']) });
+  S().coins -= a.price; F.animals.push({ id, pen: DQ.penWithRoom(), t: 0, stored: 0, happy: 0, name: DQ.pick(['Clover', 'Daisy', 'Pickle', 'Muffin', 'Bramble', 'Nutmeg', 'Turnip', 'Poppy', 'Sprout', 'Hazel', 'Beans', 'Fern']) });
   DQ.sfx('buy'); DQ.log(`You buy a ${a.name.toLowerCase()}.`); DQ.emit('farm');
 };
 /* Selling an animal frees its pen for another (Nov 2026): anything it has stored is collected first, and the livestock
@@ -146,23 +165,18 @@ DQ.sellAnimal = i => {
   F.animals.splice(i, 1); DQ.addCoins(price); DQ.sfx('coin');
   DQ.log(`You sell ${a.name} the ${A.name.toLowerCase()} for ${fmt(price)} coins. The pen is free.`); DQ.emit('farm'); return true;
 };
-DQ.buyPen = () => {
-  const F = S().farm, price = D.PEN_PRICES[F.pensBought]; if (price === undefined) return DQ.toast('Your barn is as big as it gets', true);
-  if (S().coins < price) return DQ.toast('Not enough coins', true);
-  S().coins -= price; F.pensBought++; DQ.sfx('buy'); DQ.emit('farm');
-};
 DQ.collect = (i, o = {}) => {
   const a = S().farm.animals[i]; if (!a || !a.stored) return 0;
   const A = D.ANIMAL[a.id], n = a.stored; a.stored = 0; DQ.grant(A.prod, n);
   if (o.by) { o.by.xp += A.xp * n * .6; o.by.made[A.prod] = (o.by.made[A.prod] || 0) + n; }
-  else { const x = DQ.addXp('farming', A.xp * n); S().stats.collect += n; DQ.qev('collect', A.prod, n); DQ.floatAt(document.querySelector(`.pen[data-i="${i}"]`), `+${n} ${D.ITEMS[A.prod].name.toLowerCase()} · +${fmt(x)} XP`, D.ITEMS[A.prod].col); DQ.sfx('coin'); }
+  else { const x = DQ.addXp('farming', A.xp * n); S().stats.collect += n; DQ.qev('collect', A.prod, n); DQ.floatAt(document.querySelector(`.farm-an[data-i="${i}"]`), `+${n} ${D.ITEMS[A.prod].name.toLowerCase()} · +${fmt(x)} XP`, D.ITEMS[A.prod].col); DQ.sfx('coin'); }
   if (!o.by) S().stats.collect += 0;
   DQ.emit('farm'); return n;
 };
 DQ.collectAll = () => { let n = 0; S().farm.animals.forEach((a, i) => { n += DQ.collect(i); }); if (!n) DQ.toast('Nothing to collect yet'); };
 DQ.petAnimal = i => {
   const a = S().farm.animals[i]; if (!a) return; a.happy = GT() + 180000; DQ.addXp('farming', 2); DQ.qev('pet', a.id); DQ.sfx('perk');
-  const el = document.querySelector(`.pen[data-i="${i}"] .px`); DQ.floatAt(el, '♥ ♥', '#f08aa0'); DQ.emit('farm');
+  const el = document.querySelector(`.farm-an[data-i="${i}"]`); DQ.floatAt(el, '♥ ♥', '#f08aa0'); DQ.emit('farm');
 };
 DQ.fillTrough = () => { const n = DQ.have('feed'); if (!n) return DQ.toast('You have no animal feed. Buy some, or turn spare crops into feed.', true); DQ.take('feed', n); S().farm.feed += n; DQ.sfx('eat'); DQ.emit('farm'); };
 DQ.makeFeed = () => { let made = 0; ['crop_potato', 'crop_onion', 'crop_cabbage', 'crop_wheat'].forEach(id => { const n = DQ.have(id); if (n) { DQ.take(id, n); made += n * 3; } }); if (!made) return DQ.toast('You need potatoes, onions, cabbages or wheat to make feed', true); S().farm.feed += made; DQ.toast(`Made ${made} feed for the trough`); DQ.emit('farm'); };

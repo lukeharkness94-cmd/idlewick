@@ -828,6 +828,12 @@ dated line to the history file.
   guide 1/5", "Catch 54 more · 4% faster"). Any new repeatable activity needs a topic and a truthful perk.
 - **Farming**: crops grow 4× longer than their base and give 6× XP (yields unchanged); farm plots say Plant <seed> /
   Growing · time / Harvest; farmhands earn 1/4 Guide progress per harvest or collection and no personal XP.
+- **Pens** (owner, 11 Dec 2026; js/farm_pens.js, `tests/farm-pens.cjs`): three pens, each its own fenced yard drawn in
+  code: the coop (2 animals) comes with the farm, the paddock (4) and the barnyard (6) are built (`D.BUILD.pen`: oak
+  planks and iron bars, then yew planks and adamant bars). Any animal goes in any pen (`a.pen`, `DQ.penLayout`). A yard
+  shows at a whole-number scale (3x, 2x when the three don't fit) with a yard pixel a hero pixel, so each animal stands
+  at its real size and wanders the yard on `DQ.frame` (a hive stays put; still under calm). A click selects an animal
+  for the panel on the right (Pet, Collect, Sell); each yard has its own Collect. An older save keeps every animal.
 - **Queue** unlocks at Hero 3; it asks how long with plain buttons.
 - **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`).
 - **Gear and items**: equipped copies live outside the pack; keep spare-copy labels, conservation through swaps,

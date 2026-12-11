@@ -268,7 +268,12 @@ D.ANIMALS = [
 D.ANIMAL = Object.fromEntries(D.ANIMALS.map(a => [a.id, a]));
 mk('feed', { name: 'Animal feed', ic: 'pouch', col: '#c8a860', val: 1, buy: 3, type: 'supply' });
 D.PLOT_PRICES = [0, 0, 0, 600, 2500, 9000, 30000, 90000];      // plots 1-3 are free
-D.PEN_PRICES = [0, 0, 1500, 6000, 20000, 60000];               // pens 1-2 are free
+D.PEN_PRICES = [0, 3000, 25000];                              // the coop comes with the farm (11 Dec 2026)
+D.PEN_CAP = [2, 4, 6];                                         // coop, paddock, barnyard: animals each holds
+D.PEN_KIND = [
+  { id: 'coop', name: 'Coop', w: 72 },
+  { id: 'paddock', name: 'Paddock', w: 104 },
+  { id: 'barnyard', name: 'Barnyard', w: 136 }];
 
 /* Cooking */
 FISH.forEach(([id, name, col, town, lvl, xp, t, cl, cxp, heal]) =>

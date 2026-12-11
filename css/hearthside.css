@@ -2940,3 +2940,50 @@ html #view .combat-x.cwj .cwj-pane[data-k="gear"]>.panel:last-child{flex:1 0 aut
 #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,0 0 12px 3px rgba(170,130,255,.75)}
 html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,inset 0 0 0 2px #8a6ad0}
 .fl .fl-spell{font-family:var(--f-ui);font-size:var(--fs-label);font-weight:600}
+
+/* ---------- the farmyard (11 Dec 2026, js/farm_pens.js): each pen its own yard at a whole-number scale (--k), its
+   animals wandering inside, parchment captions in dark ink ---------- */
+#view .estate-pasture>.farm-pens{display:flex!important;flex-wrap:wrap;gap:14px;align-items:flex-start;grid-template-columns:none!important;background:none!important}
+#view .yard{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px;width:calc(var(--yw) * var(--k) * 1px);box-sizing:content-box;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-act,10px);box-shadow:0 0 0 2px #2a1a10,0 4px 0 2px #2a1a10}
+#view .yard-scene{position:relative;width:calc(var(--yw) * var(--k) * 1px);height:calc(60px * var(--k));overflow:hidden;border-radius:6px;box-shadow:0 0 0 2px #2a1a10}
+#view .yard-back,#view .yard-front{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#view .yard-front{z-index:80}
+
+#view .farm-an>img{image-rendering:pixelated;display:block;transform-origin:var(--mid,50%) 100%}
+#view .farm-an.face-l>img{scale:-1 1}
+#view .farm-an.walk>img{animation:yard-step .42s steps(2,jump-none) infinite}
+#view .farm-an.peck>img{translate:0 2px}
+#view .farm-an:focus-visible{outline:3px solid var(--brass-hi,#f3d58a);outline-offset:2px}
+#view .farm-an.sel>img{filter:drop-shadow(0 0 0 #f3d58a) drop-shadow(2px 0 0 #f3d58a) drop-shadow(-2px 0 0 #f3d58a) drop-shadow(0 -2px 0 #f3d58a)}
+#view .farm-an-ready{position:absolute;left:calc(var(--mid,50%) - 12px);top:-26px;width:24px;height:24px;line-height:0;pointer-events:none}
+#view .farm-an-ready img{width:24px;height:24px}
+@keyframes yard-step{0%{translate:0 0}50%{translate:0 -1px}}
+.calm #view .farm-an>img{animation:none!important}
+@media (prefers-reduced-motion:reduce){#view .farm-an>img{animation:none!important}}
+#view .yard-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#view .yard-name{display:flex;align-items:baseline;gap:8px;color:#2a1a10}
+#view .yard-name b{font:400 var(--fs-label) var(--f-body)}
+#view .yard-name small,#view .yard-ready{font-size:var(--fs-meta);color:#4a3a28}
+#view .yard-ready{flex:1 1 auto;min-width:0}
+#view .yard-acts{display:flex;gap:6px;margin-left:auto}
+#view .yard-plot>img{filter:grayscale(.7) brightness(.82)}
+#view .yard-sign{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:90;display:grid;justify-items:center;gap:2px;padding:6px 14px;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-info,8px);box-shadow:0 0 0 2px #2a1a10,0 3px 0 2px #2a1a10}
+#view .yard-sign b{font:400 var(--fs-label) var(--f-body)}
+#view .yard-sign small{font-size:var(--fs-meta);color:#4a3a28}
+#view .yard-next .build-needs{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%}
+#view .farm-sel{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;padding:10px;margin:0 0 12px;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-act,10px);box-shadow:inset 0 0 0 2px #8a6a42}
+#view .farm-sel .fs-art{line-height:0}
+#view .fs-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+#view .fs-t b{font:400 var(--fs-read) var(--f-body);color:#2a1a10}
+#view .fs-t small{font-size:var(--fs-meta);color:#4a3a28}
+#view .fs-t .bar{height:6px}
+#view .farm-sel .tag{display:none;margin-left:6px}
+#view .farm-sel.hungry .hungrytag{display:inline-block;color:#9a2a1a}
+#view .farm-sel.happy .happytag{display:inline-block;color:#a8385a}
+#view .fs-acts{grid-column:1/-1;display:flex;gap:6px}
+#view .fs-t .dp-line{align-self:flex-start}
+
+/* the animals are pictures that answer a click, not painted buttons: in the journal layer, whose important rules
+   paint every button (css/journal.css is declared first, so its !important wins over unlayered ones) */
+@layer journal{html:root:root:root:root body #view .yard .yard-scene button.farm-an[data-i],html:root:root:root:root body #view .yard .yard-scene button.farm-an[data-i]:is(:hover,:active,:focus,[aria-pressed]){position:absolute;outline-offset:2px;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-width:0!important;min-height:0!important;cursor:pointer;line-height:0;z-index:30;translate:none!important}}
+@media (max-width:860px){#view .yard{padding:6px;gap:4px}#view .yard-foot{gap:4px 8px}}

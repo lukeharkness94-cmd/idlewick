@@ -113,7 +113,7 @@ UI.openMenuAction = target => {
   if(target.page==='projects')UI.tab.projectChoice=target.id;
   if(target.page==='research')UI.tab.researchChoice=target.id;
   if(target.page==='shop'&&target.kind==='tool'){UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=target.family;UI.shopSelected.buy=target.id;}
-  if(target.page==='farming'){const animal=target.kind==='animal';UI.estateSection=animal?'pens':'fields';UI.estateTab=animal?'animals':'seeds';UI.tab.farmSection=animal?'livestock':'crops';if(animal)UI.estatePenPage=Math.floor(target.id/(innerWidth<=860?2:innerWidth<=1440?4:6));else UI.estateFieldPage=Math.floor(target.id/(innerWidth<=860?4:innerWidth<=1440?6:12));}
+  if(target.page==='farming'){const animal=target.kind==='animal';UI.estateSection=animal?'pens':'fields';UI.estateTab=animal?'animals':'seeds';UI.tab.farmSection=animal?'livestock':'crops';if(animal){UI.farmSel=target.id;UI.estatePenPage=0;}else UI.estateFieldPage=Math.floor(target.id/(innerWidth<=860?4:innerWidth<=1440?6:12));}
   DQ.go(target.page);return true;
 };
 const menuTarget=pages=>pages.flatMap(page=>DQ.actionTargets?.(page)||[])[0];

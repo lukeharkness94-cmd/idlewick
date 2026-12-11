@@ -1773,3 +1773,14 @@ levels; that needs play.
   route target; livestock opens the pens' market at its row; voyages open Departures on the voyage; potions open
   Researched potions. A new guide topic adds its kind to `ROUTE` and to the audit's expected pages.
 >>>>>>> origin/claude/guide-links
+
+## Farm pens (11 Dec 2026)
+
+- `js/farm_pens.js` draws the farmyard: one yard per pen (`D.PEN_KIND`: coop, paddock, barnyard; `D.PEN_CAP` 2/4/6),
+  the animals in it at real size (`DQ.realFit`, kind `livestock`, side view) wandering on `DQ.frame`, the selected
+  animal's panel (`UI.farmSelHtml`) above the livestock market, and per-yard Collect (`UI.DO.collectpen`).
+- Logic lives in js/systems.js so Node tests see it: `DQ.penCount`, `DQ.penSlots`, `DQ.penLayout`, `DQ.penWithRoom`.
+- Saved: each animal's `pen` and `S.farm.penV` (2). Older saves are mapped once by a save check: two animals fit the
+  coop, up to six the coop and paddock, and a hero who had paid for a third pen keeps the paddock.
+- Costs: `D.BUILD.pen` in js/build_costs.js. The economy sim never buys animals, so it says nothing about pens.
+- Test: `tests/farm-pens.cjs`. Phones show one yard per page.

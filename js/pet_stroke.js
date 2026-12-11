@@ -24,6 +24,6 @@ Q.petStroke = el => { if (!el) return; const box = el.getBoundingClientRect(); i
   document.body.appendChild(h); el.classList.remove('petted'); void el.offsetWidth; el.classList.add('petted');
   setTimeout(() => { h.remove(); el.classList.remove('petted'); }, 1300); };
 /* farm pens and the companion badge */
-const pen0 = Q.petAnimal; if (pen0) Q.petAnimal = i => { const el = document.querySelector(`.pen[data-i="${i}"] .pspr`); const r = pen0(i); requestAnimationFrame(() => Q.petStroke(document.querySelector(`.pen[data-i="${i}"] .pspr`) || el)); return r; };
+const pen0 = Q.petAnimal; if (pen0) Q.petAnimal = i => { const el = document.querySelector(`.farm-an[data-i="${i}"]`); const r = pen0(i); requestAnimationFrame(() => Q.petStroke(document.querySelector(`.farm-an[data-i="${i}"]`) || el)); return r; };
 if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => { const el = document.querySelector('.hud-pet'); const r = pp(...a); el && el.classList.remove('hop'); Q.petStroke(el); return r; }; }
 })();

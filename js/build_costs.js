@@ -10,18 +10,17 @@
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui || {}, S = () => Q.S, { fmt } = Q;
 D.BUILD = {
-  /* the first three plots and two pens come with the farm */
+  /* the first three plots and the coop come with the farm */
   plot: [null, null, null,
     { coins: 300, log_normal: 15 },
     { coins: 1250, log_normal: 25, bar_bronze: 5 },
     { coins: 4500, plank_oak: 20, bar_iron: 10 },
     { coins: 15000, plank_willow: 30, bar_steel: 10 },
     { coins: 45000, plank_maple: 40, bar_mithril: 10 }],
-  pen: [null, null,
-    { coins: 750, log_normal: 20, bar_bronze: 4 },
-    { coins: 3000, plank_oak: 20, bar_iron: 8 },
-    { coins: 10000, plank_willow: 30, bar_steel: 10 },
-    { coins: 30000, plank_maple: 40, bar_mithril: 12 }],
+  /* three pens (owner, 11 Dec 2026): the coop (2 animals) comes with the farm, then the paddock (4) and the barnyard (6) */
+  pen: [null,
+    { coins: 3000, plank_oak: 25, bar_iron: 10 },
+    { coins: 25000, plank_yew: 40, bar_adamant: 12 }],
   house: { coins: 1250, log_normal: 40, bar_bronze: 5 },
   room: {
     parlour: {},
@@ -67,7 +66,7 @@ Q.buyPlot = () => { const F = S().farm, cost = Q.buildCost('plot'); if (!cost) r
   Q.sfx('buy'); Q.log(`You fence and dig a new plot.`); Q.emit('farm'); return true; };
 Q.buyPen = () => { const F = S().farm, cost = Q.buildCost('pen'); if (!cost) return Q.toast('Your barn is as big as it gets', true);
   if (!build(cost, () => { F.pensBought++; })) return false;
-  Q.sfx('buy'); Q.log(`You build a new pen.`); Q.emit('farm'); return true; };
+  Q.sfx('buy'); Q.log(`You build the ${(D.PEN_KIND && D.PEN_KIND[F.pensBought - 1] || { name: 'new pen' }).name.toLowerCase()}.`); Q.emit('farm'); return true; };
 Q.buyHouse = () => { const H = S().house; if (H.owned) return false;
   if (Q.advLvl() < D.HOUSE.adv) return Q.toast(`You can buy a house at Hero level ${D.HOUSE.adv}`, true);
   if (!build(Q.buildCost('house'), () => { H.owned = true; H.rooms = { parlour: true }; })) return false;

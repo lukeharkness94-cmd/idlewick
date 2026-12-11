@@ -299,8 +299,8 @@ const baitMarks = () => { try { if (UI.view !== 'fishing' || !baitOn() || typeof
     const v = DQ.depthBaitVerdict(id, b); el.insertAdjacentHTML('beforeend', `<span class="dp-bmark ${v}" aria-label="${esc(`${nm(b)}: ${v === 'like' ? 'its favourite' : v === 'no' ? 'not its favourite' : 'not tried yet'}`)}">${MARK[v]}</span>`); } } catch (e) {} };
 /* the pens: a line's generation and trait */
 const penLines = () => { try { if (UI.view !== 'farming' || !linesOn() || typeof document === 'undefined') return; const F = S().farm;
-  for (const el of document.querySelectorAll('#view .pen[data-i]')) { const a = F.animals[+el.dataset.i]; el.querySelector('.dp-line')?.remove(); if (!a) continue; const t = a.dpTrait && D.LINE.traits[a.dpTrait], left = D.LINE.young - (a.dpCol || 0);
-    const name = el.querySelector('.pen-t b'); if (!name) continue;
+  for (const el of document.querySelectorAll('#view .farm-sel[data-i]')) { const a = F.animals[+el.dataset.i]; el.querySelector('.dp-line')?.remove(); if (!a) continue; const t = a.dpTrait && D.LINE.traits[a.dpTrait], left = D.LINE.young - (a.dpCol || 0);
+    const name = el.querySelector('.fs-t b'); if (!name) continue;
     name.insertAdjacentHTML('afterend', `<span class="dp-line" data-tip="text:${esc(`${t ? `${t.name}: ${lc(t.text)}. ` : ''}Raises young after ${left} more ${lc(nm(D.ANIMAL[a.id].prod))}; the young carry the line on.`)}">Gen ${a.dpGen || 1}${t ? ` · ${t.name}` : ''}</span>`); } } catch (e) {} };
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); baitMarks(); penLines(); return r; }; }
 

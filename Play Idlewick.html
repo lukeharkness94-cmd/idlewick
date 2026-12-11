@@ -8404,6 +8404,53 @@ html #view .combat-x.cwj .cwj-pane[data-k="gear"]>.panel:last-child{flex:1 0 aut
 #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,0 0 12px 3px rgba(170,130,255,.75)}
 html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,inset 0 0 0 2px #8a6ad0}
 .fl .fl-spell{font-family:var(--f-ui);font-size:var(--fs-label);font-weight:600}
+
+/* ---------- the farmyard (11 Dec 2026, js/farm_pens.js): each pen its own yard at a whole-number scale (--k), its
+   animals wandering inside, parchment captions in dark ink ---------- */
+#view .estate-pasture>.farm-pens{display:flex!important;flex-wrap:wrap;gap:14px;align-items:flex-start;grid-template-columns:none!important;background:none!important}
+#view .yard{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px;width:calc(var(--yw) * var(--k) * 1px);box-sizing:content-box;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-act,10px);box-shadow:0 0 0 2px #2a1a10,0 4px 0 2px #2a1a10}
+#view .yard-scene{position:relative;width:calc(var(--yw) * var(--k) * 1px);height:calc(60px * var(--k));overflow:hidden;border-radius:6px;box-shadow:0 0 0 2px #2a1a10}
+#view .yard-back,#view .yard-front{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#view .yard-front{z-index:80}
+
+#view .farm-an>img{image-rendering:pixelated;display:block;transform-origin:var(--mid,50%) 100%}
+#view .farm-an.face-l>img{scale:-1 1}
+#view .farm-an.walk>img{animation:yard-step .42s steps(2,jump-none) infinite}
+#view .farm-an.peck>img{translate:0 2px}
+#view .farm-an:focus-visible{outline:3px solid var(--brass-hi,#f3d58a);outline-offset:2px}
+#view .farm-an.sel>img{filter:drop-shadow(0 0 0 #f3d58a) drop-shadow(2px 0 0 #f3d58a) drop-shadow(-2px 0 0 #f3d58a) drop-shadow(0 -2px 0 #f3d58a)}
+#view .farm-an-ready{position:absolute;left:calc(var(--mid,50%) - 12px);top:-26px;width:24px;height:24px;line-height:0;pointer-events:none}
+#view .farm-an-ready img{width:24px;height:24px}
+@keyframes yard-step{0%{translate:0 0}50%{translate:0 -1px}}
+.calm #view .farm-an>img{animation:none!important}
+@media (prefers-reduced-motion:reduce){#view .farm-an>img{animation:none!important}}
+#view .yard-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#view .yard-name{display:flex;align-items:baseline;gap:8px;color:#2a1a10}
+#view .yard-name b{font:400 var(--fs-label) var(--f-body)}
+#view .yard-name small,#view .yard-ready{font-size:var(--fs-meta);color:#4a3a28}
+#view .yard-ready{flex:1 1 auto;min-width:0}
+#view .yard-acts{display:flex;gap:6px;margin-left:auto}
+#view .yard-plot>img{filter:grayscale(.7) brightness(.82)}
+#view .yard-sign{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:90;display:grid;justify-items:center;gap:2px;padding:6px 14px;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-info,8px);box-shadow:0 0 0 2px #2a1a10,0 3px 0 2px #2a1a10}
+#view .yard-sign b{font:400 var(--fs-label) var(--f-body)}
+#view .yard-sign small{font-size:var(--fs-meta);color:#4a3a28}
+#view .yard-next .build-needs{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%}
+#view .farm-sel{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;padding:10px;margin:0 0 12px;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-act,10px);box-shadow:inset 0 0 0 2px #8a6a42}
+#view .farm-sel .fs-art{line-height:0}
+#view .fs-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+#view .fs-t b{font:400 var(--fs-read) var(--f-body);color:#2a1a10}
+#view .fs-t small{font-size:var(--fs-meta);color:#4a3a28}
+#view .fs-t .bar{height:6px}
+#view .farm-sel .tag{display:none;margin-left:6px}
+#view .farm-sel.hungry .hungrytag{display:inline-block;color:#9a2a1a}
+#view .farm-sel.happy .happytag{display:inline-block;color:#a8385a}
+#view .fs-acts{grid-column:1/-1;display:flex;gap:6px}
+#view .fs-t .dp-line{align-self:flex-start}
+
+/* the animals are pictures that answer a click, not painted buttons: in the journal layer, whose important rules
+   paint every button (css/journal.css is declared first, so its !important wins over unlayered ones) */
+@layer journal{html:root:root:root:root body #view .yard .yard-scene button.farm-an[data-i],html:root:root:root:root body #view .yard .yard-scene button.farm-an[data-i]:is(:hover,:active,:focus,[aria-pressed]){position:absolute;outline-offset:2px;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-width:0!important;min-height:0!important;cursor:pointer;line-height:0;z-index:30;translate:none!important}}
+@media (max-width:860px){#view .yard{padding:6px;gap:4px}#view .yard-foot{gap:4px 8px}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -9502,7 +9549,12 @@ D.ANIMALS = [
 D.ANIMAL = Object.fromEntries(D.ANIMALS.map(a => [a.id, a]));
 mk('feed', { name: 'Animal feed', ic: 'pouch', col: '#c8a860', val: 1, buy: 3, type: 'supply' });
 D.PLOT_PRICES = [0, 0, 0, 600, 2500, 9000, 30000, 90000];      // plots 1-3 are free
-D.PEN_PRICES = [0, 0, 1500, 6000, 20000, 60000];               // pens 1-2 are free
+D.PEN_PRICES = [0, 3000, 25000];                              // the coop comes with the farm (11 Dec 2026)
+D.PEN_CAP = [2, 4, 6];                                         // coop, paddock, barnyard: animals each holds
+D.PEN_KIND = [
+  { id: 'coop', name: 'Coop', w: 72 },
+  { id: 'paddock', name: 'Paddock', w: 104 },
+  { id: 'barnyard', name: 'Barnyard', w: 136 }];
 
 /* Cooking */
 FISH.forEach(([id, name, col, town, lvl, xp, t, cl, cxp, heal]) =>
@@ -18499,7 +18551,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
     style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
-    gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
+    gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 1, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
     ath: { xp: { speed: 0, dodge: 0, recovery: 0 }, best: {} }, /* Athleticism's three stats and best lap times (js/athletics.js) */
     /* kill achievements count only defeats of creatures within 5 levels of your Combat level (owner, 5 Dec 2026):
@@ -23539,14 +23591,33 @@ DQ.buyPlot = () => {
   S().coins -= price; F.plotsBought++; DQ.syncPlots(); DQ.sfx('buy'); DQ.emit('farm');
 };
 /* Animals */
+/* Pens (owner, 11 Dec 2026): the coop holds 2, the paddock 4, the barnyard 6; any animal in any pen (js/farm_pens.js draws them) */
+const penCap = k => D.PEN_CAP[k] || 0;
+DQ.penCount = () => Math.max(1, Math.min(D.PEN_CAP.length, S().farm.pensBought | 0));
+DQ.penSlots = () => { let n = 0; for (let k = 0; k < DQ.penCount(); k++) n += penCap(k); return n; };
+/* which animals live in which pen: each keeps its own pen while it has room there; the rest fill the first pen with
+   room (an old save, a test) and anything past the last pen's room stays in the last pen */
+DQ.penLayout = () => { const F = S().farm, n = DQ.penCount(), out = Array.from({ length: n }, () => []), rest = [];
+  F.animals.forEach((a, i) => { const k = a && a.pen; if (Number.isInteger(k) && k >= 0 && k < n && out[k].length < penCap(k)) out[k].push(i); else rest.push(i); });
+  for (const i of rest) { const k = out.findIndex((l, j) => l.length < penCap(j)); out[k >= 0 ? k : n - 1].push(i); }
+  return out; };
+DQ.penWithRoom = () => { const L = DQ.penLayout(), want = (DQ.ui || {}).penFor; if (Number.isInteger(want) && L[want] && L[want].length < penCap(want)) return want;
+  const k = L.findIndex((l, j) => l.length < penCap(j)); return k >= 0 ? k : L.length - 1; };
+const settle = F => { const n = DQ.penCount(); DQ.penLayout().forEach((l, k) => l.forEach(i => { if (F.animals[i]) F.animals[i].pen = k; })); return n; };
+/* an older save: one animal a pen, up to six pens. It keeps every animal: two fit the coop, up to six the coop and the
+   paddock, and a hero who paid for a third pen or more keeps the paddock. */
+(DQ.saveChecks = DQ.saveChecks || []).push(st => { const F = st && st.farm; if (!F || F.penV === 2) return;
+  const n = Array.isArray(F.animals) ? F.animals.length : 0, had = F.pensBought | 0;
+  F.pensBought = Math.min(D.PEN_CAP.length, Math.max(n <= 2 ? 1 : n <= 6 ? 2 : 3, had >= 3 ? 2 : 1));
+  const keep = DQ.S; DQ.S = st; try { settle(F); } finally { DQ.S = keep; } F.penV = 2; });
 DQ.animalPeriod = a => D.ANIMAL[a.id].secs * 1000 * (1 - DQ.fx().animal) * DQ.speedMult('farming');
 DQ.buyAnimal = id => {
   const F = S().farm, a = D.ANIMAL[id];
   if (!DQ.townUnlocked('mossbarrow')) return DQ.toast('The livestock trader is in Mossbarrow', true);
   if (DQ.lvl('farming') < a.lvl) return DQ.toast(`Requires Farming ${a.lvl}`, true);
-  if (F.animals.length >= F.pensBought) return DQ.toast('All your pens are full. Build another pen first.', true);
+  if (F.animals.length >= DQ.penSlots()) return DQ.toast('All your pens are full. Build another pen first.', true);
   if (S().coins < a.price) return DQ.toast('Not enough coins', true);
-  S().coins -= a.price; F.animals.push({ id, t: 0, stored: 0, happy: 0, name: DQ.pick(['Clover', 'Daisy', 'Pickle', 'Muffin', 'Bramble', 'Nutmeg', 'Turnip', 'Poppy', 'Sprout', 'Hazel', 'Beans', 'Fern']) });
+  S().coins -= a.price; F.animals.push({ id, pen: DQ.penWithRoom(), t: 0, stored: 0, happy: 0, name: DQ.pick(['Clover', 'Daisy', 'Pickle', 'Muffin', 'Bramble', 'Nutmeg', 'Turnip', 'Poppy', 'Sprout', 'Hazel', 'Beans', 'Fern']) });
   DQ.sfx('buy'); DQ.log(`You buy a ${a.name.toLowerCase()}.`); DQ.emit('farm');
 };
 /* Selling an animal frees its pen for another (Nov 2026): anything it has stored is collected first, and the livestock
@@ -23558,23 +23629,18 @@ DQ.sellAnimal = i => {
   F.animals.splice(i, 1); DQ.addCoins(price); DQ.sfx('coin');
   DQ.log(`You sell ${a.name} the ${A.name.toLowerCase()} for ${fmt(price)} coins. The pen is free.`); DQ.emit('farm'); return true;
 };
-DQ.buyPen = () => {
-  const F = S().farm, price = D.PEN_PRICES[F.pensBought]; if (price === undefined) return DQ.toast('Your barn is as big as it gets', true);
-  if (S().coins < price) return DQ.toast('Not enough coins', true);
-  S().coins -= price; F.pensBought++; DQ.sfx('buy'); DQ.emit('farm');
-};
 DQ.collect = (i, o = {}) => {
   const a = S().farm.animals[i]; if (!a || !a.stored) return 0;
   const A = D.ANIMAL[a.id], n = a.stored; a.stored = 0; DQ.grant(A.prod, n);
   if (o.by) { o.by.xp += A.xp * n * .6; o.by.made[A.prod] = (o.by.made[A.prod] || 0) + n; }
-  else { const x = DQ.addXp('farming', A.xp * n); S().stats.collect += n; DQ.qev('collect', A.prod, n); DQ.floatAt(document.querySelector(`.pen[data-i="${i}"]`), `+${n} ${D.ITEMS[A.prod].name.toLowerCase()} · +${fmt(x)} XP`, D.ITEMS[A.prod].col); DQ.sfx('coin'); }
+  else { const x = DQ.addXp('farming', A.xp * n); S().stats.collect += n; DQ.qev('collect', A.prod, n); DQ.floatAt(document.querySelector(`.farm-an[data-i="${i}"]`), `+${n} ${D.ITEMS[A.prod].name.toLowerCase()} · +${fmt(x)} XP`, D.ITEMS[A.prod].col); DQ.sfx('coin'); }
   if (!o.by) S().stats.collect += 0;
   DQ.emit('farm'); return n;
 };
 DQ.collectAll = () => { let n = 0; S().farm.animals.forEach((a, i) => { n += DQ.collect(i); }); if (!n) DQ.toast('Nothing to collect yet'); };
 DQ.petAnimal = i => {
   const a = S().farm.animals[i]; if (!a) return; a.happy = GT() + 180000; DQ.addXp('farming', 2); DQ.qev('pet', a.id); DQ.sfx('perk');
-  const el = document.querySelector(`.pen[data-i="${i}"] .px`); DQ.floatAt(el, '♥ ♥', '#f08aa0'); DQ.emit('farm');
+  const el = document.querySelector(`.farm-an[data-i="${i}"]`); DQ.floatAt(el, '♥ ♥', '#f08aa0'); DQ.emit('farm');
 };
 DQ.fillTrough = () => { const n = DQ.have('feed'); if (!n) return DQ.toast('You have no animal feed. Buy some, or turn spare crops into feed.', true); DQ.take('feed', n); S().farm.feed += n; DQ.sfx('eat'); DQ.emit('farm'); };
 DQ.makeFeed = () => { let made = 0; ['crop_potato', 'crop_onion', 'crop_cabbage', 'crop_wheat'].forEach(id => { const n = DQ.have(id); if (n) { DQ.take(id, n); made += n * 3; } }); if (!made) return DQ.toast('You need potatoes, onions, cabbages or wheat to make feed', true); S().farm.feed += made; DQ.toast(`Made ${made} feed for the trough`); DQ.emit('farm'); };
@@ -26688,21 +26754,14 @@ UI.V.farming = () => {
   }).join('');
   const nextPlot = D.PLOT_PRICES[F.plotsBought];
 
-  const pens = Array.from({ length: F.pensBought }, (_, i) => {
-    const an = F.animals[i]; if (!an) return `<button class="pen emptypen" data-do="farmmarket" data-a="hen"><span>${ico('barn')}</span><b>Empty pen</b><small>${DQ.townUnlocked('mossbarrow') ? 'Buy one from the market' : 'The livestock trader is in Mossbarrow'}</small></button>`;
-    const A = D.ANIMAL[an.id], pr = D.ITEMS[A.prod];
-    return `<div class="pen" data-i="${i}" data-b="pen:${i}" style="--c:${A.col}"><button class="pspr" data-do="petanimal" data-a="${i}" data-tip="text:Pet ${esc(an.name)}: +25% speed for 3 min">${DQ.animalSprite(A, 64, 'bob')}</button>
-      <div class="pen-t"><b>${esc(an.name)}</b><small>${A.name} · makes ${pr.name.toLowerCase()} every ${left(DQ.animalPeriod(an))}</small><span class="bar pbar"><i></i></span><small><span class="pst mono"></span> ${pr.name.toLowerCase()} ready <span class="tag hungrytag">Hungry</span><span class="tag happytag">Happy</span></small></div>
-      <div class="pen-acts"><button class="btn sm pen-collect" data-do="collect" data-a="${i}">Collect <span class="mono" data-b="pencount:${i}">${an.stored}</span></button><button class="btn sm pen-sell" data-do="sellanimal" data-a="${i}" data-tip="text:Sell to free this pen · ${fmt(DQ.animalSellPrice(i))} coins">Sell</button></div></div>`;
-  }).join('');
-  const nextPen = D.PEN_PRICES[F.pensBought], mossOpen = DQ.townUnlocked('mossbarrow');
+  const mossOpen = DQ.townUnlocked('mossbarrow');
   const market = D.ANIMALS.map(a => { const lock = DQ.lvl('farming') < a.lvl; return `<div class="srow ${lock || S().coins < a.price ? 'cant' : ''}" id="buy-${a.id}"><span class="mini">${DQ.animalSprite(a, 40)}</span><div class="sr-t"><b>${a.name}</b><small>Makes ${D.ITEMS[a.prod].name.toLowerCase()} (${fmt(D.ITEMS[a.prod].val)} coins) · <span class="${lock ? 'bad' : 'ok'}">Farming ${a.lvl}</span></small></div><span class="price mono">${ico('coin')}${fmt(a.price)}</span><button class="btn sm ${lock ? '' : 'primary'}" data-do="buyanimal" data-a="${a.id}" ${lock ? 'disabled' : ''}>Buy</button></div>`; }).join('');
   return `<div class="farm-workspace"><section class="panel farm-task"><div class="phead"><h2>Fields</h2><small>Farming level <b data-b="lvl:farming"></b></small></div>
     <div class="seed-choices" role="group" aria-label="Choose a seed">${D.CROPS.filter(c=>DQ.have('seed_'+c.id)).map(c=>`<button class="seed-choice ${UI.seed===c.id?'on':''}" data-do="seed" data-a="${c.id}" aria-pressed="${UI.seed===c.id}" ${DQ.lvl('farming')<c.lvl?'disabled':''}>${DQ.itemIco(D.ITEMS['seed_'+c.id])}<span>${c.name}<small>${DQ.have('seed_'+c.id)} seeds${DQ.lvl('farming')<c.lvl?` · Needs Farming ${c.lvl}`:''}</small></span></button>`).join('')}</div>
         <div class="btnrow wrap farm-actions"><button class="btn" data-do="harvestall" data-b="farmlead:harvest">Harvest ripe crops</button><button class="btn" data-do="plantall" data-b="farmlead:plant" ${UI.seed ? '' : 'disabled'}>Plant empty plots</button></div>${UI.seed ? `<p>Grows in ${left(DQ.growDur(D.CROP[UI.seed]))}. Crops keep growing while you are away.</p>` : '<p>No seeds available. Buy seeds in the shop.</p>'}
         <div class="plots">${plots}${nextPlot !== undefined ? `<button class="plot buyplot" data-do="buyplot"><span>${ico('crop')}</span><b>Buy a plot</b><small>${UI.buildPrice ? UI.buildPrice(DQ.buildCost('plot')) : fmt(nextPlot) + ' coins'}</small></button>` : ''}</div>
         <section data-reference="true" id="farm-settings"><h3>Planting settings</h3><button class="tog ${F.autoReplant ? 'on' : ''}" data-do="autoreplant" role="switch" aria-checked="${!!F.autoReplant}" aria-label="Replant after harvest"><span class="sw"></span><span>Auto-replant</span></button></section></section><section class="panel farm-animals"><div class="phead"><h2>Animals</h2></div><div class="btnrow wrap farm-actions"><button class="btn primary" data-do="collectall">Collect all produce</button><button class="btn" data-do="filltrough">Fill feed trough</button><button class="btn" data-do="makefeed" data-tip="text:Quick feed uses at most five of one available crop, never your whole pantry.">Quick feed</button><button class="btn route-icon" data-do="crossrecipe" data-a="cook_feed" aria-label="Plan feed batches in Cooking" data-tip="text:Make feed batches in Cooking">${ico('cooking')}</button></div><p>Trough <b class="mono" data-b="trough"></b> feed · ${fmtK(DQ.have('feed'))} feed in storage</p>
-      ${!F.animals.some(Boolean) ? `<div class="first-animal" role="note"><span class="fa-art">${DQ.animalSprite(D.ANIMAL.hen, 48)}</span><div><b>Your pens are empty</b><small>${mossOpen ? `A hen is the easiest start: ${fmt(D.ANIMAL.hen.price)} coins, and she lays eggs while you do other things.` : 'Defeat Grubnash and travel to Mossbarrow to meet the livestock trader.'}</small></div>${mossOpen ? `<button class="btn sm primary" data-do="farmmarket" data-a="hen">Find a hen</button>` : ''}</div>` : ''}<div class="pens">${pens}${nextPen !== undefined ? `<button class="pen buypen" data-do="buypen">Build a pen · ${UI.buildPrice ? UI.buildPrice(DQ.buildCost('pen')) : fmt(nextPen) + ' coins'}</button>` : ''}</div>
+      ${!F.animals.some(Boolean) ? `<div class="first-animal" role="note"><span class="fa-art">${DQ.animalSprite(D.ANIMAL.hen, 48)}</span><div><b>Your pens are empty</b><small>${mossOpen ? `A hen is the easiest start: ${fmt(D.ANIMAL.hen.price)} coins, and she lays eggs while you do other things.` : 'Defeat Grubnash and travel to Mossbarrow to meet the livestock trader.'}</small></div>${mossOpen ? `<button class="btn sm primary" data-do="farmmarket" data-a="hen">Find a hen</button>` : ''}</div>` : ''}${UI.farmYards()}
       <section data-reference="true" id="livestock-market"><h3>Buy animals</h3>${mossOpen ? `<div class="srows">${market}</div>` : '<p>Defeat Grubnash to reach the livestock trader in Mossbarrow.</p>'}</section></section></div>
     <section data-reference="true" class="panel reference-panel" id="farming-progress"><h3>Skill progress &amp; tools</h3>${UI.skillHero('farming', UI.toolLine('farming'))}</section>`;
 };
@@ -28289,7 +28348,7 @@ UI.openMenuAction = target => {
   if(target.page==='projects')UI.tab.projectChoice=target.id;
   if(target.page==='research')UI.tab.researchChoice=target.id;
   if(target.page==='shop'&&target.kind==='tool'){UI.shopTab='buy';UI.shopCategory='tools';UI.shopToolFamily=target.family;UI.shopSelected.buy=target.id;}
-  if(target.page==='farming'){const animal=target.kind==='animal';UI.estateSection=animal?'pens':'fields';UI.estateTab=animal?'animals':'seeds';UI.tab.farmSection=animal?'livestock':'crops';if(animal)UI.estatePenPage=Math.floor(target.id/(innerWidth<=860?2:innerWidth<=1440?4:6));else UI.estateFieldPage=Math.floor(target.id/(innerWidth<=860?4:innerWidth<=1440?6:12));}
+  if(target.page==='farming'){const animal=target.kind==='animal';UI.estateSection=animal?'pens':'fields';UI.estateTab=animal?'animals':'seeds';UI.tab.farmSection=animal?'livestock':'crops';if(animal){UI.farmSel=target.id;UI.estatePenPage=0;}else UI.estateFieldPage=Math.floor(target.id/(innerWidth<=860?4:innerWidth<=1440?6:12));}
   DQ.go(target.page);return true;
 };
 const menuTarget=pages=>pages.flatMap(page=>DQ.actionTargets?.(page)||[])[0];
@@ -50990,7 +51049,7 @@ UI.V.farming=()=>{
  const plots=fields.querySelector('.plots'),pens=animals.querySelector('.pens'),seeds=fields.querySelector('.seed-choices'),market=animals.querySelector('#livestock-market'),settings=fields.querySelector('#farm-settings');
  const page=(list,index,size)=>{const items=[...list.children],pages=Math.max(1,Math.ceil(items.length/size)),p=Math.min(index,pages-1);items.forEach((e,i)=>{e.hidden=Math.floor(i/size)!==p;});return {p,pages};};
  const buyPlot=plots.querySelector('.buyplot'),buyPen=pens.querySelector('.buypen');for(const b of [buyPlot,buyPen])if(b){b.remove();b.className='btn sm estate-expand';}
- const fp=page(plots,UI.estateFieldPage,innerWidth<=860?4:innerWidth<=1440?6:12),pp=page(pens,UI.estatePenPage,innerWidth<=860?2:innerWidth<=1440?4:6);
+ const fp=page(plots,UI.estateFieldPage,innerWidth<=860?4:innerWidth<=1440?6:12),pp=page(pens,UI.estatePenPage,innerWidth<=860?1:4);
 
  const marketItems=[...(market?.querySelectorAll('.srow')||[])],mp=Math.min(UI.estateMarketPage||0,Math.max(0,Math.ceil(marketItems.length/(innerWidth<=860?3:6))-1));marketItems.forEach((e,i)=>e.hidden=Math.floor(i/(innerWidth<=860?3:6))!==mp);
  const pager=(kind,p,n)=>n>1?`<div class="estate-pages" role="group" aria-label="${kind} pages"><button class="btn sm" data-do="estatepage" data-a="${kind}" data-b="${p-1}" ${p?'':'disabled'} aria-label="Previous ${kind} page">Prev</button><span>${p+1} / ${n}</span><button class="btn sm" data-do="estatepage" data-a="${kind}" data-b="${p+1}" ${p+1<n?'':'disabled'} aria-label="Next ${kind} page">Next</button></div>`:'';
@@ -51002,7 +51061,7 @@ UI.V.farming=()=>{
  const cnt=(n,t)=>n?`<em class="est-count" aria-label="${n} ${t}">${n}<i>${t}</i></em>`:'';
  const routeCrop=D.CROP[UI.farmRoute],routeSeed=routeCrop&&!Q.have('seed_'+routeCrop.id)?`<div class="estate-route-target" data-farm-target="${routeCrop.id}">${Q.itemIco(D.ITEMS['crop_'+routeCrop.id])}<b>${esc(routeCrop.name)}</b><small>Farming ${routeCrop.lvl} · needs seeds before planting</small><button class="btn" data-do="route" data-a="seed_${routeCrop.id}">Get ${esc(routeCrop.name.toLowerCase())} seeds</button></div>`:'';
  const bg=A?A.url('farm-estate',A.farmEstateSprite):'';
- return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pasture</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${actionRows}</div></section><div class="estate-layout"><section class="panel estate-land"><div class="estate-scenery" style="background-image:url('${bg}')" role="img" aria-label="Farmhouse, pond, tilled fields and fenced pasture"></div><div class="estate-zones"><div class="estate-fields"><h3><span>Fields · ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture · ${Q.S.farm.pensBought} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${pens.outerHTML}</div></div></section><section class="panel estate-supplies"><h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':'Livestock market'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds?.outerHTML||'<p>Buy seeds in the shop.</p>'}${settings?.outerHTML||''}<button class="btn" data-do="shopseeds">Buy seeds</button>`:`${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(innerWidth<=860?3:6)))}`}</section></div></div>`;
+ return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pasture</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${actionRows}</div></section><div class="estate-layout"><section class="panel estate-land"><div class="estate-scenery" style="background-image:url('${bg}')" role="img" aria-label="Farmhouse, pond, tilled fields and fenced pasture"></div><div class="estate-zones"><div class="estate-fields"><h3><span>Fields · ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture · ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${pens.outerHTML}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&UI.farmSelHtml?UI.farmSelHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':'Livestock market'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds?.outerHTML||'<p>Buy seeds in the shop.</p>'}${settings?.outerHTML||''}<button class="btn" data-do="shopseeds">Buy seeds</button>`:`${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(innerWidth<=860?3:6)))}`}</section></div></div>`;
 };
 /* Only the changing workspace transitions; task progress and the surrounding HUD keep running. */
 const switchSection=a=>{
@@ -51045,18 +51104,17 @@ Object.assign(UI.DO,{
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui || {}, S = () => Q.S, { fmt } = Q;
 D.BUILD = {
-  /* the first three plots and two pens come with the farm */
+  /* the first three plots and the coop come with the farm */
   plot: [null, null, null,
     { coins: 300, log_normal: 15 },
     { coins: 1250, log_normal: 25, bar_bronze: 5 },
     { coins: 4500, plank_oak: 20, bar_iron: 10 },
     { coins: 15000, plank_willow: 30, bar_steel: 10 },
     { coins: 45000, plank_maple: 40, bar_mithril: 10 }],
-  pen: [null, null,
-    { coins: 750, log_normal: 20, bar_bronze: 4 },
-    { coins: 3000, plank_oak: 20, bar_iron: 8 },
-    { coins: 10000, plank_willow: 30, bar_steel: 10 },
-    { coins: 30000, plank_maple: 40, bar_mithril: 12 }],
+  /* three pens (owner, 11 Dec 2026): the coop (2 animals) comes with the farm, then the paddock (4) and the barnyard (6) */
+  pen: [null,
+    { coins: 3000, plank_oak: 25, bar_iron: 10 },
+    { coins: 25000, plank_yew: 40, bar_adamant: 12 }],
   house: { coins: 1250, log_normal: 40, bar_bronze: 5 },
   room: {
     parlour: {},
@@ -51102,7 +51160,7 @@ Q.buyPlot = () => { const F = S().farm, cost = Q.buildCost('plot'); if (!cost) r
   Q.sfx('buy'); Q.log(`You fence and dig a new plot.`); Q.emit('farm'); return true; };
 Q.buyPen = () => { const F = S().farm, cost = Q.buildCost('pen'); if (!cost) return Q.toast('Your barn is as big as it gets', true);
   if (!build(cost, () => { F.pensBought++; })) return false;
-  Q.sfx('buy'); Q.log(`You build a new pen.`); Q.emit('farm'); return true; };
+  Q.sfx('buy'); Q.log(`You build the ${(D.PEN_KIND && D.PEN_KIND[F.pensBought - 1] || { name: 'new pen' }).name.toLowerCase()}.`); Q.emit('farm'); return true; };
 Q.buyHouse = () => { const H = S().house; if (H.owned) return false;
   if (Q.advLvl() < D.HOUSE.adv) return Q.toast(`You can buy a house at Hero level ${D.HOUSE.adv}`, true);
   if (!build(Q.buildCost('house'), () => { H.owned = true; H.rooms = { parlour: true }; })) return false;
@@ -56676,6 +56734,156 @@ UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'farming'
 
 </script>
 <script>
+/* Idlewick: the farmyard (owner, 11 Dec 2026: "buy a pen, multiple animals moving around inside; each further pen sits
+   separately; pen 1 holds 2, pen 2 holds 4, pen 3 holds 6; each costs more and rarer materials"; any animal in any pen).
+   Three pens: the coop comes with the farm, the paddock and the barnyard are built (js/build_costs.js D.BUILD.pen).
+   Each pen is its own fenced yard drawn in code (96 x 64 kin of the ranch's pens, js/ranch_art.js), shown at a
+   whole-number scale; a yard pixel is a hero pixel, so every animal stands at its real size (DQ.realFit, js/real_scale.js)
+   and wanders the yard on the one clock (DQ.frame): hens peck about, the bigger beasts amble, a hive stays put. Click an
+   animal to see it on the right (its produce, Pet, Collect, Sell); each yard collects at once. The wander is
+   presentation only: nothing here is saved but each animal's pen (`a.pen`), and nothing moves under calm or reduced
+   motion. tests/farm-pens.cjs. */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, { esc, fmt } = Q;
+const PH = 60, BAND = [33, 50];              /* yard height; the rows the animals' feet walk between (logical px) */
+const cap = k => D.PEN_CAP[k] || 0;
+const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`; };
+
+/* ---------- art: each pen its own yard, drawn like the ranch's pens ---------- */
+const mix = A && A.mix, seeded = A && A.townSeeded;
+const post = (f, x, y0, y1, wood) => { f(mix(wood, '#000000', .35), x, y0, 3, y1 - y0); f(wood, x, y0, 2, y1 - y0); f(mix(wood, '#ffffff', .28), x, y0, 1, y1 - y0); f(mix(wood, '#ffffff', .4), x - 1, y0 - 1, 4, 1); };
+const rail = (f, x0, x1, y, wood) => { f(mix(wood, '#000000', .3), x0, y + 2, x1 - x0, 1); f(wood, x0, y, x1 - x0, 2); f(mix(wood, '#ffffff', .25), x0, y, x1 - x0, 1); };
+/* wattle: hazel stakes with withies woven between them, over and under */
+const wattle = (f, x0, x1, y0, y1, rnd) => { const w = '#9a7a4a', wd = '#6a4e2e', wl = '#bc9a62';
+  for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 8) { const o = ((y - y0) / 2 + x / 8) % 2 ? 0 : 4; f(wd, x + o, y + 1, 5, 1); f(w, x + o, y, 5, 1); f(wl, x + o + 1, y, 2, 1); }
+  for (let x = x0 + 3; x < x1; x += 8) { f(wd, x, y0 - 2, 2, y1 - y0 + 2); f(wl, x, y0 - 2, 1, 1); } };
+const stoneWall = (f, x0, x1, y0, y1) => { const st = '#9a9488';
+  for (let y = y0, r = 0; y < y1; y += 3, r++) for (let x = x0 - (r % 2) * 4; x < x1; x += 8) { const a = Math.max(x0, x), b = Math.min(x1, x + 7); if (b <= a) continue;
+    f(mix(st, '#000000', .38), a, y + 2, b - a, 1); f(r % 3 ? st : mix(st, '#b08a60', .2), a, y, b - a, 2); f(mix(st, '#ffffff', .3), a, y, Math.min(3, b - a), 1); } };
+const bale = (f, x, y, w = 16) => { const hay = '#e6c660'; f(mix(hay, '#000000', .35), x, y + 8, w, 2); f(hay, x, y, w, 8); f(mix(hay, '#ffffff', .3), x, y, w, 2); f(mix(hay, '#000000', .22), x, y + 4, w, 1); f('#8a6a42', x + (w >> 2), y, 1, 8); f('#8a6a42', x + w - (w >> 2) - 1, y, 1, 8); };
+const trough = (f, x, y, w) => { const wood = '#7a5a36'; f(mix(wood, '#000000', .4), x, y + 5, w, 1); f(wood, x, y + 1, w, 4); f(mix(wood, '#ffffff', .25), x, y + 1, w, 1); f('#4a8ab0', x + 1, y, w - 2, 2); f('#8ac8e0', x + 2, y, (w >> 1) - 2, 1); };
+const ground = (P, W, k, rnd) => { const { f, ell } = P, g = '#6aa244', gd = mix(g, '#1e3a14', .3), gl = mix(g, '#ffffff', .22);
+  f(g, 0, 0, W, PH); for (let i = 0; i < W; i++) f(i % 3 ? gd : gl, Math.floor(rnd() * W), 22 + Math.floor(rnd() * (PH - 22)), 1 + (i % 2), 1);
+  const dirt = k === 0 ? '#c8a868' : k === 1 ? '#b49264' : '#a88860';
+  ell(mix(dirt, '#000000', .12), W / 2 + 4, 42, W * .38, 9); ell(dirt, W / 2 + 3, 41, W * .36, 7.5); ell(mix(dirt, '#ffffff', .18), W / 2 - 4, 39, W * .14, 3);
+  for (let i = 0; i < W / 3; i++) f(k === 0 ? '#e6c660' : mix(dirt, '#000000', .2), Math.floor(W * .2 + rnd() * W * .64), 35 + Math.floor(rnd() * 12), 2, 1); };
+const YARD = [
+  /* the coop: a wattle fence, a hen house on legs with its ramp, a dish of grain */
+  (P, W, rnd) => { const { f } = P; wattle(f, 0, W, 6, 20, rnd);
+    const wall = '#c89a5a', roof = '#b04a36';
+    for (const lx of [7, 25]) { f('#5a3e24', lx, 20, 2, 10); f('#7a5a36', lx, 20, 1, 10); }
+    f(mix(wall, '#000000', .35), 4, 20, 26, 1); f(wall, 5, 9, 24, 11); for (let x = 8; x < 29; x += 4) f(mix(wall, '#000000', .18), x, 9, 1, 11); f(mix(wall, '#ffffff', .25), 5, 9, 1, 11);
+    for (let j = 0; j < 7; j++) { const inset = 6 - j; f(mix(roof, '#ffffff', j % 3 === 0 ? .2 : 0), 3 + inset, 2 + j, 28 - inset * 2, 1); } f(mix(roof, '#000000', .4), 3, 9, 28, 1);
+    f('#2a1c12', 20, 14, 4, 6); f(mix(wall, '#000000', .4), 19, 13, 6, 1);
+    for (let s = 0; s < 8; s++) { f('#7a5a36', 22 + s, 20 + s, 3, 1); if (s % 2) f('#5a3e24', 23 + s, 20 + s, 1, 1); }
+    f('#6a7a8a', W - 20, 37, 10, 3); f('#8a9aaa', W - 19, 36, 8, 1); for (let g = 0; g < 4; g++) f('#e6c660', W - 18 + g * 2, 36, 1, 1); },
+  /* the paddock: post and rail, an open timber shed with hay, a hay rack and a water trough */
+  (P, W, rnd) => { const { f } = P, wood = '#8a6a42'; rail(f, 0, W, 9, wood); rail(f, 0, W, 14, wood); for (let px = 1; px < W; px += 16) post(f, px, 5, 21, wood);
+    const wall = '#8a6a42', roof = '#5a4030';
+    f(mix(wall, '#000000', .4), 3, 27, 38, 1); f(wall, 4, 10, 36, 17); for (let x = 7; x < 40; x += 4) f(mix(wall, '#000000', .2), x, 10, 1, 17); f(mix(wall, '#ffffff', .22), 4, 10, 1, 17);
+    f('#2e2218', 9, 14, 26, 13); f('#e6c660', 10, 22, 24, 5); f(mix('#e6c660', '#ffffff', .3), 12, 22, 9, 1);
+    for (let j = 0; j < 7; j++) { const inset = 6 - j; f(mix(roof, '#ffffff', j % 3 === 0 ? .18 : 0), 1 + inset, 3 + j, 42 - inset * 2, 1); } f(mix(roof, '#000000', .45), 1, 10, 42, 1);
+    f('#5a3e24', 52, 12, 2, 14); f('#5a3e24', 68, 12, 2, 14); f('#7a5a36', 52, 12, 18, 2); for (let x = 54; x < 68; x += 3) f('#7a5a36', x, 14, 1, 8); f('#e6c660', 54, 15, 14, 6); f('#f2dc8a', 55, 15, 6, 1); f('#7a5a36', 52, 22, 18, 2);
+    trough(f, W - 28, 28, 22); },
+  /* the barnyard: a red barn's corner, a stone wall with a rail, stacked bales, a trough and a wallow */
+  (P, W, rnd) => { const { f, ell } = P, wood = '#8a6a42'; stoneWall(f, 44, W, 12, 21); rail(f, 44, W, 8, wood); for (let px = 50; px < W; px += 20) post(f, px, 5, 13, wood);
+    const red = '#a8402e', roof = '#4a3a34';
+    f(mix(red, '#000000', .45), 1, 30, 44, 1); f(red, 2, 9, 42, 21); for (let x = 5; x < 44; x += 3) f(mix(red, '#000000', .2), x, 9, 1, 21); f(mix(red, '#ffffff', .2), 2, 9, 1, 21);
+    for (let j = 0; j < 9; j++) { const inset = Math.max(0, 8 - j) * 2; f(mix(roof, '#ffffff', j % 3 === 0 ? .16 : 0), inset, j, 46 - inset * 2, 1); } f(mix(roof, '#000000', .45), 0, 9, 46, 1);
+    f('#1e1612', 18, 2, 10, 6); f('#e8dcc0', 17, 1, 12, 1); f('#e8dcc0', 17, 1, 1, 7); f('#e8dcc0', 28, 1, 1, 7);
+    const dx = 12, dy = 14, dw = 22, dh = 16; f('#6a2418', dx, dy, dw, dh); f('#e8dcc0', dx - 1, dy - 1, dw + 2, 1); f('#e8dcc0', dx - 1, dy - 1, 1, dh + 1); f('#e8dcc0', dx + dw, dy - 1, 1, dh + 1); f('#e8dcc0', dx + (dw >> 1), dy, 1, dh);
+    for (let s = 0; s < dh; s++) { const t = Math.round(s * ((dw >> 1) - 1) / (dh - 1)); f('#e8dcc0', dx + t, dy + s, 1, 1); f('#e8dcc0', dx + (dw >> 1) - 1 - t, dy + s, 1, 1); f('#e8dcc0', dx + (dw >> 1) + 1 + t, dy + s, 1, 1); f('#e8dcc0', dx + dw - 1 - t, dy + s, 1, 1); }
+    bale(f, 50, 20); bale(f, 66, 20); bale(f, 58, 12);
+    ell('#6a4a2e', W - 30, 44, 14, 4); ell('#7e5a38', W - 31, 43, 11, 2.5); f('#9a7650', W - 36, 42, 4, 1);
+    trough(f, W - 32, 26, 24); }];
+const FRONT = [
+  (P, W) => { const { f } = P; const w = '#9a7a4a', wd = '#6a4e2e', wl = '#bc9a62'; for (let y = 53; y < 60; y += 2) for (let x = 0; x < W; x += 8) { const o = ((y - 53) / 2 + x / 8) % 2 ? 0 : 4; f(wd, x + o, y + 1, 5, 1); f(w, x + o, y, 5, 1); f(wl, x + o + 1, y, 2, 1); }
+    for (let x = 3; x < W; x += 8) { f(wd, x, 50, 2, 10); f(wl, x, 50, 1, 1); } f(wd, 0, 8, 2, 52); f(wd, W - 2, 8, 2, 52); },
+  (P, W) => { const { f } = P, wood = '#8a6a42'; rail(f, 0, W, 53, wood); rail(f, 0, W, 57, wood); for (let px = 1; px < W; px += 16) post(f, px, 50, 60, wood); post(f, 0, 6, 53, wood); post(f, W - 3, 6, 53, wood); },
+  (P, W) => { const { f } = P, wood = '#8a6a42'; stoneWall(f, 0, W, 54, 60); rail(f, 0, W, 51, wood); for (let px = 4; px < W; px += 20) post(f, px, 49, 54, wood); post(f, W - 3, 6, 54, wood); }];
+const urls = {};
+const yardUrl = (k, part) => { const key = k + part; if (urls[key]) return urls[key]; if (!A || !A.townMake) return '';
+  const W = D.PEN_KIND[k].w, c = A.townMake(W, PH), x = c.getContext('2d'), P = A.townPainter(x, W, PH), rnd = seeded('yard:' + k);
+  if (part === 'b') { ground(P, W, k, rnd); YARD[k](P, W, rnd); } else FRONT[k](P, W);
+  return urls[key] = c.toDataURL(); };
+Q.yardUrl = yardUrl;
+
+/* ---------- the animals in their yards ---------- */
+const artId = id => id === 'hen' ? 'chicken' : id;
+const sideUrl = id => { const k = artId(id); return (A && A.creatureViewUrl && A.creatureViewUrl(k, 'side')) || (A && A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : '') || ''; };
+const plural = (n, name) => Q.countName ? Q.countName(n, name) : name;
+const readyLine = idx => { const by = {}; for (const i of idx) { const a = S().farm.animals[i]; if (a && a.stored) by[D.ANIMAL[a.id].prod] = (by[D.ANIMAL[a.id].prod] || 0) + a.stored; }
+  const parts = Object.entries(by).map(([p, n]) => `${fmt(n)} ${plural(n, D.ITEMS[p].name.toLowerCase())}`); return parts.length ? parts.join(', ') + ' ready' : ''; };
+UI.farmSel = null;
+const selected = () => { const F = S().farm; let i = UI.farmSel; if (!Number.isInteger(i) || !F.animals[i]) i = F.animals.length ? 0 : null; return i; };
+UI.farmYards = () => { const F = S().farm, L = Q.penLayout(), n = L.length, sel = selected(), mossOpen = Q.townUnlocked('mossbarrow');
+  const yards = L.map((idx, k) => { const P = D.PEN_KIND[k], room = cap(k) - idx.length;
+    const an = idx.map(i => { const a = F.animals[i], AN = D.ANIMAL[a.id], pr = D.ITEMS[AN.prod];
+      return `<button class="farm-an${i === sel ? ' sel' : ''}" data-i="${i}" data-id="${a.id}" data-do="farmpick" data-a="${i}" aria-pressed="${i === sel}" aria-label="${esc(`${a.name} the ${AN.name.toLowerCase()}${a.stored ? `, ${a.stored} ${plural(a.stored, pr.name.toLowerCase())} ready` : ''}`)}"><img src="${sideUrl(a.id)}" alt="" draggable="false">${a.stored ? `<span class="farm-an-ready">${Q.itemIco(pr)}</span>` : ''}</button>`; }).join('');
+    const ready = readyLine(idx);
+    return `<div class="yard" data-pen="${k}" style="--yw:${P.w}"><div class="yard-scene"><img class="yard-back" src="${yardUrl(k, 'b')}" alt="" draggable="false">${an}<img class="yard-front" src="${yardUrl(k, 'f')}" alt="" draggable="false"></div>
+      <div class="yard-foot"><span class="yard-name"><b>${P.name}</b><small>${idx.length} of ${cap(k)}</small></span><small class="yard-ready">${ready || (room > 0 ? (mossOpen ? 'Room for ' + room + ' more' : 'Room to spare') : 'Nothing ready yet')}</small>
+      <span class="yard-acts">${room > 0 && mossOpen ? `<button class="btn sm" data-do="yardbuy" data-a="${k}">Buy an animal</button>` : ''}<button class="btn sm primary" data-do="collectpen" data-a="${k}" ${ready ? '' : 'disabled'}>Collect</button></span></div></div>`; }).join('');
+  const nk = n < D.PEN_CAP.length ? n : -1, next = nk >= 0 ? D.PEN_KIND[nk] : null, cost = next && Q.buildCost('pen');
+  const plan = next && cost ? `<div class="yard yard-next" data-pen="${nk}" style="--yw:${next.w}"><div class="yard-scene yard-plot"><img class="yard-back" src="${yardUrl(nk, 'b')}" alt="" draggable="false"><img class="yard-front" src="${yardUrl(nk, 'f')}" alt="" draggable="false"><span class="yard-sign"><b>${next.name}</b><small>Holds ${cap(nk)} animals</small></span></div>
+      <div class="yard-foot"><span class="yard-name"><b>Build the ${next.name.toLowerCase()}</b></span>${UI.buildMats ? `<span class="build-needs">${UI.buildMats(cost, { compact: true })}</span>` : ''}<span class="yard-acts"><button class="btn sm primary" data-do="buypen">Build · ${UI.buildPrice ? UI.buildPrice(cost) : fmt(cost.coins) + ' coins'}</button></span></div></div>` : '';
+  return `<div class="pens farm-pens" style="--k:${UI.yardK || 3}">${yards}${plan}</div>`; };
+/* the selected animal, on the right beside the market */
+UI.farmSelHtml = () => { const i = selected(); if (i == null) return ''; const a = S().farm.animals[i], AN = D.ANIMAL[a.id], pr = D.ITEMS[AN.prod];
+  return `<div class="farm-sel" data-i="${i}" data-b="pen:${i}"><span class="fs-art">${Q.animalSprite(AN, 64)}</span><div class="fs-t"><b>${esc(a.name)}</b><small>${AN.name} · ${(D.PEN_KIND[Q.penLayout().findIndex(l => l.includes(i))] || {}).name || ''} · makes ${pr.name.toLowerCase()} every ${left(Q.animalPeriod(a))}</small><span class="bar pbar"><i></i></span><small>Ready <span class="pst mono"></span><span class="tag hungrytag">Hungry</span><span class="tag happytag">Happy</span></small></div>
+    <div class="fs-acts"><button class="btn sm primary" data-do="petanimal" data-a="${i}" data-tip="text:Pet ${esc(a.name)}: Speed +25% for 3 minutes">Pet</button><button class="btn sm" data-do="collect" data-a="${i}">Collect <span class="mono" data-b="pencount:${i}">${a.stored}</span></button><button class="btn sm" data-do="sellanimal" data-a="${i}" data-tip="text:Sell to make room · ${fmt(Q.animalSellPrice(i))} coins">Sell</button></div></div>`; };
+Object.assign(UI.DO, {
+  farmpick: a => { UI.farmSel = +a; Q.sfx && Q.sfx('tab'); UI.render(false); },
+  collectpen: a => { const idx = Q.penLayout()[+a] || []; let n = 0; for (const i of idx) n += Q.collect(i); if (!n) Q.toast('Nothing to collect yet'); },
+  yardbuy: a => { UI.penFor = +a; UI.DO.farmmarket && UI.DO.farmmarket('hen'); } });
+/* a sale takes its animal out of the list: keep the same animal selected, or none */
+if (Q.sellAnimal) { const s0 = Q.sellAnimal; Q.sellAnimal = i => { const r = s0(i); if (r && Number.isInteger(UI.farmSel)) UI.farmSel = UI.farmSel === i ? null : UI.farmSel > i ? UI.farmSel - 1 : UI.farmSel; return r; }; }
+if (Q.buyAnimal) { const b0 = Q.buyAnimal; Q.buyAnimal = id => { const n = S().farm.animals.length; b0(id); if (S().farm.animals.length > n) { UI.farmSel = n; UI.penFor = null; UI.render && UI.render(false); } }; }
+
+/* ---------- life: the yard's scale, real sizes and the wander ---------- */
+const calm = () => document.documentElement.classList.contains('calm') || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; };
+const PACE = { hen: [7, .6, 2.2], goat: [6, 1.5, 4.5], sheep: [4, 2, 6], pig: [4, 2, 5.5], cow: [3, 2.5, 6.5], bees: [0, 1, 1] };
+const life = new Map();        /* key -> { x, y, tx, ty, wait, n, face } in yard pixels; kept across redraws, never saved */
+const keyOf = (i, a) => `${a.pen}:${a.id}:${a.name}:${i}`;
+const spot = (st, W, n) => [8 + hash(st.key + ':x' + n) * (W - 16), BAND[0] + hash(st.key + ':y' + n) * (BAND[1] - BAND[0])];
+const place = (el, st, K) => { const img = el.firstElementChild, s = +(img && img.dataset.realScale) || 0, b = s && Q.spriteBox ? Q.spriteBox(img) : null; if (!b) return false;
+  const drop = (b.ch - 1 - b.y1) * s, mid = ((b.x0 + b.x1 + 1) / 2) * s;
+  el.style.left = Math.round(st.x * K - mid) + 'px'; el.style.top = Math.round(st.y * K - b.ch * s + drop) + 'px'; el.style.zIndex = 2 + Math.round(st.y);
+  el.classList.toggle('face-l', st.face < 0); el.style.setProperty('--mid', mid + 'px'); return true; };
+const fit = () => { const host = document.querySelector('#view .farm-pens'); if (!host) return;
+  /* the biggest whole-number scale at which the yards still sit side by side, else stacked at that scale */
+  const avail = host.clientWidth, pens = [...host.querySelectorAll('.yard')], gap = 14, pad = 20, want = k => pens.reduce((t, e) => t + (+e.style.getPropertyValue('--yw') || 96) * k + pad, 0) + gap * (pens.length - 1);
+  /* 3x when the yards fit across, or stacked in rows that still fit the panel's height; else 2x */
+  const land = host.closest('.estate-land') || host.parentElement, availH = land ? land.getBoundingClientRect().bottom - host.getBoundingClientRect().top : 1e9, zoom = host.getBoundingClientRect().width / (avail || 1) || 1;
+  const rowsAt = k => { let rows = 1, x = 0; for (const e of pens) { const w = (+e.style.getPropertyValue('--yw') || 96) * k + pad; if (x && x + gap + w > avail) { rows++; x = w; } else x += (x ? gap : 0) + w; } return rows; };
+  const fits = k => rowsAt(k) * (60 * k + 24 + 96) + gap * (rowsAt(k) - 1) <= availH / zoom - 16;
+  let K = 3; if (!fits(3)) K = 2; if (K !== +host.style.getPropertyValue('--k')) host.style.setProperty('--k', K); UI.yardK = K;
+  const F = S().farm;
+  host.querySelectorAll('.farm-an').forEach(el => { const i = +el.dataset.i, a = F.animals[i], img = el.firstElementChild; if (!a || !img) return;
+    const yard = el.closest('.yard'), W = D.PEN_KIND[+yard.dataset.pen].w, idx = [...yard.querySelectorAll('.farm-an')].indexOf(el), cnt = yard.querySelectorAll('.farm-an').length;
+    Q.realFit && Q.realFit(img, { kind: 'livestock', id: a.id, heroK: K, maxPx: 34 * K, maxW: (W - 8) * K, ground: true, art: artId(a.id), view: 'side' });
+    const key = keyOf(i, a); let st = life.get(key);
+    if (!st) { const x = W * (idx + 1) / (cnt + 1), y = BAND[0] + ((idx * 7) % (BAND[1] - BAND[0])); st = { key, x, y, tx: x, ty: y, wait: hash(key) * 2, n: 0, face: hash(key + 'f') < .5 ? -1 : 1, W }; life.set(key, st); }
+    st.W = W; st.el = el; if (!place(el, st, K)) img.addEventListener('load', () => place(el, st, K), { once: true }); });
+  if (!calm()) wake(); };
+let ticking = false;
+const step = dt => { const host = document.querySelector('#view .farm-pens'); if (!host || calm()) { ticking = false; return false; }
+  const K = UI.yardK || 3, F = S().farm; let moved = 0;
+  host.querySelectorAll('.farm-an').forEach(el => { const i = +el.dataset.i, a = F.animals[i]; if (!a) return; const st = life.get(keyOf(i, a)); if (!st) return; const [v, w0, w1] = PACE[a.id] || PACE.sheep; if (!v) return;
+    if (st.wait > 0) { st.wait -= dt; el.classList.toggle('peck', a.id === 'hen' && st.wait % 1 < .25); return; }
+    const dx = st.tx - st.x, dy = st.ty - st.y, d = Math.hypot(dx, dy);
+    if (d < .5) { st.n++; const [x, y] = spot(st, st.W, st.n); st.tx = x; st.ty = y; st.wait = w0 + hash(st.key + ':w' + st.n) * (w1 - w0); return; }
+    const m = Math.min(d, v * dt); st.x += dx / d * m; st.y += dy / d * m; if (Math.abs(dx) > .3) st.face = dx < 0 ? -1 : 1; el.classList.remove('peck'); el.classList.add('walk'); moved++;
+    place(el, st, K); if (d - m < .5) el.classList.remove('walk'); });
+  return true; };
+const wake = () => { if (ticking || !Q.frame) return; ticking = true; Q.frame.add(step); };
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); if (UI.view === 'farming') { try { fit(); } catch (e) { console.error('farm pens', e); } } return r; }; }
+addEventListener('resize', () => { if (UI.view === 'farming') requestAnimationFrame(() => { try { fit(); } catch (e) { /* the next render fits them */ } }); });
+})();
+
+</script>
+<script>
 /* Idlewick: every item remembers where you first got it (20 Nov 2026, owner feedback).
    The first time an item reaches you, one plain line is saved in S.found, e.g. "Dropped by a goblin on the Meadow
    Path, Willowbrook" or "Bought in the Willowbrook shop", and shown in the item's tooltip and detail panel.
@@ -59532,7 +59740,7 @@ Q.petStroke = el => { if (!el) return; const box = el.getBoundingClientRect(); i
   document.body.appendChild(h); el.classList.remove('petted'); void el.offsetWidth; el.classList.add('petted');
   setTimeout(() => { h.remove(); el.classList.remove('petted'); }, 1300); };
 /* farm pens and the companion badge */
-const pen0 = Q.petAnimal; if (pen0) Q.petAnimal = i => { const el = document.querySelector(`.pen[data-i="${i}"] .pspr`); const r = pen0(i); requestAnimationFrame(() => Q.petStroke(document.querySelector(`.pen[data-i="${i}"] .pspr`) || el)); return r; };
+const pen0 = Q.petAnimal; if (pen0) Q.petAnimal = i => { const el = document.querySelector(`.farm-an[data-i="${i}"]`); const r = pen0(i); requestAnimationFrame(() => Q.petStroke(document.querySelector(`.farm-an[data-i="${i}"]`) || el)); return r; };
 if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => { const el = document.querySelector('.hud-pet'); const r = pp(...a); el && el.classList.remove('hop'); Q.petStroke(el); return r; }; }
 })();
 
@@ -61422,8 +61630,8 @@ const baitMarks = () => { try { if (UI.view !== 'fishing' || !baitOn() || typeof
     const v = DQ.depthBaitVerdict(id, b); el.insertAdjacentHTML('beforeend', `<span class="dp-bmark ${v}" aria-label="${esc(`${nm(b)}: ${v === 'like' ? 'its favourite' : v === 'no' ? 'not its favourite' : 'not tried yet'}`)}">${MARK[v]}</span>`); } } catch (e) {} };
 /* the pens: a line's generation and trait */
 const penLines = () => { try { if (UI.view !== 'farming' || !linesOn() || typeof document === 'undefined') return; const F = S().farm;
-  for (const el of document.querySelectorAll('#view .pen[data-i]')) { const a = F.animals[+el.dataset.i]; el.querySelector('.dp-line')?.remove(); if (!a) continue; const t = a.dpTrait && D.LINE.traits[a.dpTrait], left = D.LINE.young - (a.dpCol || 0);
-    const name = el.querySelector('.pen-t b'); if (!name) continue;
+  for (const el of document.querySelectorAll('#view .farm-sel[data-i]')) { const a = F.animals[+el.dataset.i]; el.querySelector('.dp-line')?.remove(); if (!a) continue; const t = a.dpTrait && D.LINE.traits[a.dpTrait], left = D.LINE.young - (a.dpCol || 0);
+    const name = el.querySelector('.fs-t b'); if (!name) continue;
     name.insertAdjacentHTML('afterend', `<span class="dp-line" data-tip="text:${esc(`${t ? `${t.name}: ${lc(t.text)}. ` : ''}Raises young after ${left} more ${lc(nm(D.ANIMAL[a.id].prod))}; the young carry the line on.`)}">Gen ${a.dpGen || 1}${t ? ` · ${t.name}` : ''}</span>`); } } catch (e) {} };
 if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); baitMarks(); penLines(); return r; }; }
 
@@ -66688,7 +66896,7 @@ let sinkI = 0;
 /* farm: what grew leaves the plot or pen for the pack; seeds go into the plots they were planted in */
 const plotState = () => (S().farm && S().farm.plots || []).map(p => p && p.crop || null);
 const plotEl = i => { const el = q1(`#view .plots .plot[data-i="${i}"]`); return shown(el) ? el : null; };
-const penEl = i => { const el = q1(`#view .pens .pen[data-i="${i}"]`); return shown(el) ? el : null; };
+const penEl = i => { const el = q1(`#view .farm-an[data-i="${i}"]`); return shown(el) ? el : null; };
 const farmPre = () => (sinkI = 0, { plots: plotState(), rects: plotState().map((c, i) => { const el = plotEl(i); return el ? box(el.getBoundingClientRect()) : null; }),
   pens: (S().farm && S().farm.animals || []).map(a => a ? a.stored : 0), penRects: (S().farm && S().farm.animals || []).map((a, i) => { const el = penEl(i); return el ? box(el.getBoundingClientRect()) : null; }) });
 const farmOrigins = ctx => { const p = ctx.pre, now = plotState(), out = [];
@@ -66697,7 +66905,7 @@ const farmOrigins = ctx => { const p = ctx.pre, now = plotState(), out = [];
   return out; };
 const farmSink = ctx => { const p = ctx.pre, now = plotState(), list = now.map((c, i) => (!p.plots[i] && c ? i : -1)).filter(i => i >= 0); if (!list.length) return null;
   const i = list[sinkI++ % list.length], el = plotEl(i); return el; };
-for (const n of ['plot', 'plantall', 'harvestall', 'collect', 'collectall']) gesture(n, { pre: farmPre, origins: ctx => farmOrigins(ctx), sink: ctx => farmSink(ctx) });
+for (const n of ['plot', 'plantall', 'harvestall', 'collect', 'collectpen', 'collectall']) gesture(n, { pre: farmPre, origins: ctx => farmOrigins(ctx), sink: ctx => farmSink(ctx) });
 /* a quest's rewards leave their tiles in the reveal (js/quest_claim.js) as each pops in; elsewhere, the button */
 const tileAt = sel => { const el = q1('#view .quest-reveal ' + sel); if (!el) return null; const i = +el.style.getPropertyValue('--i') || 0, delay = T.reward.pop + i * T.reward.stagger; return { el, rect: { ...box(el.getBoundingClientRect()), delay }, delay }; };
 gesture('qclaim', {
