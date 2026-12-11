@@ -1576,12 +1576,12 @@ scene far more immersive". The old opening (still town pictures with a slow pan 
   systems behind steps stage 1 already named; `js/depth.js` gained the hooks (`sys` on a step, `DQ.depthSys`,
   `DQ.depthDblExtra`/`DQ.depthRareExtra`, `DQ.depthGradeAdd`/`DQ.depthGradeBonus`, `DQ.depthAddRecipe`,
   `DQ.depthAddCropSpot`). docs/skill-depth.md lists every system and its numbers.
-- Saved: `S.depth.grade`, `bait`, `baitKnown`, `pots`, `long`, `noto`, `heist`, `heistAt`, `heists`; livestock keep
+- Saved: `S.depth.grade`, `bait`, `baitKnown`, `pots`, `long`, `noto` (the old `heist` fields are dropped on load since 11 Dec 2026); livestock keep
   `dpGen`, `dpTrait`, `dpCol`, `dpFeed` on the animal. All checked on load (`DQ.saveChecks`).
 - Fishing's live-bait method is gone (the bait each fish prefers replaces it); an old save choosing it falls back to
   the usual way.
 - Evidence: `tests/depth-2a.cjs`; `node scripts/sim-economy.cjs 24` now loads the new file and is unchanged (its hero
-  gathers with the usual method and never steals, so it does not reach the fence, heists or pots; their sizes are
+  gathers with the usual method and never steals, so it does not reach heists or pots; their sizes are
   argued in the batch's report). Not a human playtest.
 
 

@@ -59,16 +59,11 @@ with a few words and the detail in its tooltip; the long goals show a dim locked
   away too, kept in `S.depth.long` across sessions. Finishing gives about 6% of its swings in that spot's item plus
   by-products (resin and sap, or ore dust), an heirloom the first time (Ancient ring slab, Lamp from the deep: the
   museum's Rare finds wing takes them), a record (times done, biggest size), and a bigger one (a quarter more swings).
-- **Thieving 40, notoriety**: each town remembers when you are caught there (+1, up to 10; a heist gone wrong +6); it
+- **Thieving 40, notoriety**: each town remembers when you are caught there (+1, up to 10); it
   cools a point every 4 minutes of game time, away too, and lowers success at that town's marks by 1.5% a point. A
   wanted poster with five pips shows for the chosen mark's town; marks in another town don't know you.
-- **Thieving 50, the fence**: 4% of lifts also turn up stolen goods (a silver candlestick, an enamel snuffbox or a
-  second ledger, by the mark's level), which no shop buys. Whisper (or Mother Silt) buys them once met; never an unmet
-  one. The sale is atomic and rolls back on a failed save.
-- **Thieving 70, heists**: one job per town (`D.HEISTS`, Thieving 70 to 95): plan it, case it with 30 lifts at that
-  town's marks, gather the kit (string, bars, bread or runes), then run it on one roll whose odds the button shows
-  (45% + 1.5% a level above the job − 3% a point of notoriety, 25% to 90%). Success: about 60 coins a job level, two
-  ledgers and Thieving XP; failure: the kit is lost and notoriety +6. One at a time, two hours of lying low after.
+- **Thieving's jobs** (11 Dec 2026): the fence and the cased heists are gone. Burglaries (from 6) and heists (from 15,
+  a kit spent on success, no cooldown) are ordinary targets on the Thieving page (`js/thieving_jobs.js`, AGENTS.md).
 - **Farming 50, cross-breeding**: harvesting a crop while a different crop beside it (the plot before or after) is at
   least half grown can, one time in four, give a hybrid seed: Butterspud (potato × pumpkin, Farming 53), Rosehead
   cabbage (cabbage × strawberry, 57) and Honeyberry (strawberry × goldleaf, 61). Each is a real crop with its seed,
@@ -78,8 +73,7 @@ with a few words and the detail in its tooltip; the long goals show a dim locked
   generation counts up and the line carries one trait (rolled with the first young, inherited after): productive (one
   extra produce a collection), hardy (a quarter less feed) or calm (produce 15% faster). Shown on the pen.
 
-New items each have code-drawn art (`tests/art-pixel.cjs`) and a use (`D.DEPTH_USES` for bait, pots, the fence and
-heist kit; `tests/item-uses.cjs`). Checks: `tests/depth-2a.cjs`.
+New items each have code-drawn art (`tests/art-pixel.cjs`) and a use (`D.DEPTH_USES` for bait and pots; `tests/item-uses.cjs`). Checks: `tests/depth-2a.cjs`.
 
 ## Stage 2, batch 2: making skills (30 Nov 2026)
 
@@ -182,10 +176,10 @@ Reward checkpoints in unlock order: 10 Ore purity · 20 Gem pockets · 30 Prospe
 |---|---|---|---|
 | 10 | Read a wary mark | Skill decision | Move to another mark while suspicion cools. |
 | 20 | Night shift and patrols | Shared | Each mark is easiest in one weather or at one hour: +15% chance of the coins twice, rare finds ×3. |
-| 30 | Tool choice | Shared | Soft gloves: −10% speed, +6% chance of the coins twice, rare finds ×1.3. |
-| 50 | Take stolen goods to a fence | Skill decision | Find a fence who will buy what a regular shop refuses. |
-| 70 | Case a heist | Skill decision | Choose a town, case the job and assemble its kit. |
-| 80 | Disguises | Shared | Disguises: −15% speed, +20% XP, rare finds ×1.8. |
+| 30 | Wear soft gloves | Skill decision | Slower lifts for a better chance of the coins twice. |
+| 40 | Busy markets | Shared | A crowd gathers: double coins for a few lifts; towns remember who they catch. |
+| 60 | Distractions | Shared | Distraction: +15% speed, −15% XP, rare finds ×0.7. |
+| 80 | Wear a disguise | Skill decision | Disguises: −15% speed, +20% XP, rare finds ×1.8. |
 | 90 | Grand heist | Shared | In disguise, at a mark’s own weather or hour: 1 in 5,000 for a legendary find. |
 | 99 | Your hideout | Shared | Make one mark yours: rare finds ×2 and +10% chance of the coins twice there. |
 

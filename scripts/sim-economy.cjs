@@ -29,6 +29,7 @@ function boot() {
   if (!process.env.NO_SPREAD) load('level_spread');
   /* skill depth (29 Nov 2026): quality, spot events, rare finds and by-products ride on every gathering action; NO_DEPTH=1 to compare */
   if (!process.env.NO_DEPTH) { load('depth'); load('depth_gather'); }
+  load('thieving_jobs'); /* burglaries and heists: approaches, kits (11 Dec 2026) */
   q.S = q.newState(); q.fxDirty(); return q;
 }
 const q = boot(), D = q.data, S = q.S; S.settings.notify = false;
