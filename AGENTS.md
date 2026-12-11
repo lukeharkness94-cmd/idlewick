@@ -795,7 +795,11 @@ dated line to the history file.
 - **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`).
 - **Gear and items**: equipped copies live outside the pack; keep spare-copy labels, conservation through swaps,
   unequips and bank moves, the guard against re-equipping an identical non-ammo item, and selling from both pack and
-  bank (Sell 1 / Sell all / Sell all but 1). Gear arrows (`DQ.gearVerdict`/`gearMark`) sum stat changes against what is
+  bank (Sell 1 / Sell all / Sell all but 1). **Sell spare** (owner, 11 Dec 2026; `js/sell_spare.js` `DQ.spareSale`,
+  `tests/sell-spare.cjs`) in the backpack's header sells junk (Sell junk's rules), gear worse than what is worn and extra
+  copies beyond one (a worn piece is its one), after a sheet listing each thing, why and the total; never worn gear,
+  ammo, tools, food, potions, materials, rare-or-better or named gear, inscribed copies, a weapon of another style,
+  or anything a quest, recipe, bundle or restoration needs; big sales hold to confirm; a changed list is shown again. Gear arrows (`DQ.gearVerdict`/`gearMark`) sum stat changes against what is
   worn, in the backpack, bank, shop, recipe cards (with the full comparison on the selected recipe) and tooltips.
   `DQ.give` refuses ids that are not items. Rarity labels (`D.RARITY`) are bands of a drop's own chance; never change a
   chance to fix a label. **Named armour** (owner, 4 Dec): a boss's or mini-boss's helm, shield or body is about the

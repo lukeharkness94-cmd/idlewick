@@ -72,7 +72,8 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900,1280x720,390x844').split
       ['help', "DQ.go('fishing'); DQ.ui.render(true); DQ.ui.DO.pagehelp && DQ.ui.DO.pagehelp()"],
       ['recent activity', "DQ.openBell && DQ.openBell()"],
       ['field guide', "DQ.go('bestiary'); DQ.ui.render(true); const b = document.querySelector('#view [data-do=\"guide\"]'); b && b.click()"],
-      ['sell junk', "DQ.give('troll_bone', 5); DQ.go('character'); DQ.ui.render(true); DQ.ui.DO.sellall && DQ.ui.DO.sellall()"]];
+      ['sell junk', "DQ.give('troll_bone', 5); DQ.go('character'); DQ.ui.render(true); DQ.ui.DO.sellall && DQ.ui.DO.sellall()"],
+      ['sell spare', "DQ.give('troll_bone', 5); DQ.give('bronze_sword', 2); DQ.go('character'); DQ.ui.render(true); DQ.ui.DO.sellspare && DQ.ui.DO.sellspare()"]];
     for (const [name, js] of POPS) {
       const r = await p.evaluate(async js => { for (let i = 0; i < 8; i++) DQ.closeModal(); try { (0, eval)(js); } catch (e) { return { err: String(e).slice(0, 120) }; }
         await new Promise(res => setTimeout(res, 350)); const m = document.querySelector('.modal'); if (!m) return { none: true };
