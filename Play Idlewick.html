@@ -37,6 +37,8 @@
 :root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked *{color:#5d636a!important}
 :root :is(.illustrated-card,.qrow,.spell,.mu-t,.cw-creature-choice,.cw-area-choice,.food-tile,.ab-tile,.ss-weapon,.ss-cl,.cw-mon-art).locked :is(img,canvas,.ic){filter:brightness(0) opacity(.3)!important}
 :root .illustrated-card.selected,:root .qrow.selected,:root .spell.selected,:root .mu-t.selected,:root .cw-creature-choice.selected,:root .cw-area-choice.selected,:root .food-tile.selected,:root .ab-tile.selected,:root .ss-weapon.selected,:root .ss-cl.selected,:root .cw-mon-art.selected,:root .illustrated-card.on,:root .qrow.on,:root .spell.on,:root .mu-t.on,:root .cw-creature-choice.on,:root .cw-area-choice.on,:root .food-tile.on,:root .ab-tile.on,:root .ss-weapon.on,:root .ss-cl.on,:root .cw-mon-art.on,:root .illustrated-card.active,:root .qrow.active,:root .spell.active,:root .mu-t.active,:root .cw-creature-choice.active,:root .cw-area-choice.active,:root .food-tile.active,:root .ab-tile.active,:root .ss-weapon.active,:root .ss-cl.active,:root .cw-mon-art.active{background:#fbfbf9!important;box-shadow:0 0 0 2px #22262b,0 0 0 5px #a9c8e2,0 0 0 7px #22262b,0 3px 0 7px #22262b!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;--mute:#4b5157!important;--ctl-mute:#4b5157!important}
+/* one ring at a time (owner, 11 Dec 2026: "the old thing is still selected and so it also causes overlap"): the card being worked keeps a plain lift with a green inner edge; only the picked card wears the ring */
+:root .illustrated-card.active:not(.selected){box-shadow:0 0 0 2px #22262b,0 3px 0 2px #22262b,inset 0 0 0 2px #3f7d3a!important}
 :root .btn,:root .linkish,:root .chip,:root .pinbtn,:root .tog,:root .filter-toggle,:root .route-chip,:root .rl-i,:root .choice-button{background:rgba(34,38,43,.05)!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;--mute:#22262b!important;box-shadow:inset 0 0 0 1.5px rgba(34,38,43,.5)!important;border-radius:8px!important;}
 :root span.rl-i{box-shadow:none!important;background:var(--info-fill)!important}
 :root .btn:hover,:root .linkish:hover,:root .chip:hover{background:rgba(34,38,43,.11)!important}
@@ -555,6 +557,17 @@
    spilling out under the card (found by the shadow sweep, 11 Dec 2026) */
 :root #view .cw-areas{grid-auto-rows:max-content!important;grid-template-rows:none!important}
 :root #view .cw-areas>.cw-area{min-height:max-content!important}
+/* list → picked thing (owner, 11 Dec 2026, every skill read left to right like Hunting; UI.LR_LIST in js/ui_core.js):
+   the list in the first column, the picked thing to its right as a large picture with its detail and actions, the
+   work scene beside that only while it runs */
+@layer journal{
+@media (min-width:861px){
+:root:root:root #view>.activity-workspace.lr-flow.lr-list{grid-template-columns:340px minmax(0,1fr)!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-flow.lr-list{grid-template-columns:320px minmax(0,1fr)!important}
+:root:root:root #view .lr-flow.lr-list>.workspace-options{grid-column:1!important}
+:root:root:root #view .lr-flow.lr-list>.workspace-focus{grid-column:2!important}
+}
+}
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -5412,6 +5425,11 @@ body{background-color:var(--page,var(--ground))}
 #tip,.m-card{background:var(--panel);color:var(--ink);border-color:var(--line2);border-radius:10px}
 .m-card{box-shadow:0 16px 50px rgba(0,0,0,.23)}
 .note{background:var(--panel);color:var(--ink);border-color:var(--line2);box-shadow:0 6px 24px var(--hs-paper-shadow)}
+/* every side note on the same pale card, the skill unlock too (owner, 11 Dec 2026: "some of the pop out notifications on
+   the right come with a dark background"); an error toast in dark red ink on its pale pill, not pale pink ("this isn't
+   visible enough") */
+.note.unlock{background:var(--panel)}
+.toast.bad{color:#8f1d14;border-color:#8f1d14;font-weight:600}
 .settings-navigation .btn{box-shadow:none}
 .settings-card h2{font-size:var(--fs-h3)}
 .letter-opts{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
@@ -24595,6 +24613,8 @@ UI.LOCKED_SHOWN = 5;
 UI.toGo = (label, sk, have) => { const m = /^Lv (\d+)$/.exec(String(label || '').trim()); if (!m) return label;
   const now = have != null ? have : sk ? (sk === 'combat' ? DQ.combatLvl() : DQ.lvl(sk)) : null; const gap = now == null ? 0 : +m[1] - now;
   return gap > 0 ? `Lv ${m[1]} · ${gap} to go` : label; };
+/* pages that read list → picked thing (left to right); keyed page/kind so one page's other lists keep their own layout */
+UI.LR_LIST = new Set(['fishing/fish', 'woodcutting/wood', 'mining/mine', 'thieving/thieve', 'sailing/sail', 'beastmastery/train', 'hunting/train']);
 UI.taskPanel = (key, title, kind, choices, verb) => {
   /* open choices first, then locked ones, keeping each group's own order (owner, 26 Nov 2026: nothing locked above
      something you can use, on any activity page); Array.prototype.sort is stable */
@@ -24630,6 +24650,15 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
   /* a choice that comes before the list (Smithing's Smelting, Bronze, Iron...) runs along the top of the page, above
      the list and the scene (owner, 7 Dec 2026: "should be either along the top or in an additional left-hand field") */
   const toolbar = kind === 'recipe' && UI.taskToolbar[key] ? `<section class="panel activity-toolbar">${UI.taskToolbar[key]}</section>` : '';
+  /* left to right (owner, 11 Dec 2026: "Apply the UI changes already implemented for Hunting across every skill ...
+     selecting something on the left opens its detail/actions to the right"): the list, then the picked thing as a large
+     picture with its detail and actions, and the work scene beside it only while it runs (css/journal.css .lr-list) */
+  if (UI.LR_LIST.has(key + '/' + kind)) {
+    const shut = choice.locked && !choice.revealed || choice.blackout, pid = choice.artId || choice.id;
+    const pic = choice.artKind === 'item' ? (D.ITEMS[pid] ? DQ.artImage('item', pid, 128, '', '') : '') : DQ.artImage(choice.artKind || kind, pid, 128, shut && ['thieve', 'fight'].includes(kind) ? 'sil' : '', '');
+    const portrait = pic ? `<div class="lr-portrait big ${shut ? 'blackout' : ''}" aria-hidden="true">${pic}</div>` : '';
+    return `<div class="activity-workspace task-panel lr-flow lr-list">${toolbar}${stage.replace('<div class="activity-caption">', `<div class="activity-caption">${portrait}`)}${cards}</div>`;
+  }
   return `<div class="activity-workspace task-panel">${toolbar}${stage}${cards}</div>`;
 };
 
@@ -52708,10 +52737,12 @@ const familyNav=()=>{
     you can afford, bought in one click (check-in plan, 7 Dec 2026; big spends still hold to confirm) */
  const cur=skills.find(f=>f.key===(UI.skillCommissionSelected||UI.shopToolFamily))||skills[0];
  const opts=skills.map(f=>({value:f.key,label:f.label,icon:Q.skillUnlocked(f.sk)?UI.activityIcon(f.sk):ico('lock'),note:!Q.skillUnlocked(f.sk)?'Not learned yet':f.ready?f.ready+' ready':''}));
- const READY_CAP=6; /* a shelf, not a wall: the first six in rail order, the rest counted */
+ void at;const READY_CAP=0; /* a shelf, not a wall: the first six in rail order, the rest counted */
  const readyNow=[...families.map(f=>{const id=f.ids.find(id=>!Q.toolUpgradeOwned(id));return id&&UI.shelfSkill(f.sk)&&Q.shopUpgradeState(id).ready?{sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buyupgrade" data-a="${id}" data-tip="item:${id}">${Q.itemIco(D.ITEMS[id])}<span>${esc(D.ITEMS[id].name)}</span>${UI.money(Q.buyPrice(id))}</button>`}:null;}),
   ...UI.shopSkillExtraNav().filter(f=>f.ready&&UI.shelfSkill(f.sk)).map(f=>{const st=Q.skillCommission(f.sk);return {sk:f.sk,html:`<button class="btn primary sm shop-ready-buy" data-do="buycommission" data-a="${f.sk}" data-tip="text:${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}: ${esc(f.label)} XP +${3*st.next}%">${UI.activityIcon(f.sk)}<span>${esc(D.SKILL_COMMISSIONS[f.sk].name)} ${st.next}</span>${UI.money(st.cost.coins)}</button>`};})].filter(Boolean).sort((a,b)=>at(a.sk)-at(b.sk));
- return `<div class="shop-skill-browser">${readyNow.length?`<div class="shop-ready-now" role="group" aria-label="Ready now"><b>Ready now</b>${readyNow.slice(0,READY_CAP).map(r=>r.html).join('')}${readyNow.length>READY_CAP?`<span class="shop-ready-more" data-tip="text:Also ready: ${esc(readyNow.slice(READY_CAP).map(r=>D.SK[r.sk].name).join(', '))}. Pick the skill below.">+${readyNow.length-READY_CAP} more</span>`:''}</div>`:''}<nav id="shop-skill-families" class="tool-families shop-skill-pick" aria-label="Skill upgrades">${UI.dropdown({id:'shopskill',label:'Skill',value:cur&&cur.key,options:opts,act:{do:'shopskillpick',a:''}})}</nav></div>`;
+ /* no one-click strip (owner, 11 Dec 2026: "I don't like the fact you can instantly buy ... I want people to be able to visit
+    every page in the shop"): every upgrade is bought from its own page, whose button is green when you can buy it */
+ return `<div class="shop-skill-browser"><nav id="shop-skill-families" class="tool-families shop-skill-pick" aria-label="Skill upgrades">${UI.dropdown({id:'shopskill',label:'Skill',value:cur&&cur.key,options:opts,act:{do:'shopskillpick',a:''}})}</nav></div>`;
 };
 /* acquired upgrades leave the shelf unless asked for (owner, 4 Dec: "have a tick 'show items already unlocked'") */
 UI.DO.shopskillpick=(a,key)=>{const f=families.find(f=>f.key===key),sk=f?f.sk:key;if(!Q.skillUnlocked(sk))return Q.toast('Learn '+D.SK[sk].name+' first',true);UI.skillCommissionRank=null;if(f)UI.DO.toolfamily(key);else UI.DO.skillcommission(key);};
@@ -52746,12 +52777,13 @@ UI.V.shop=()=>{
     Available only on, until the player picks another card or flips the switch */
  owned=Q.toolUpgradeOwned,all=F.ids.filter(id=>!owned(id)),only=UI.availOnly('tool:'+F.key,F.ids.some(owned)),had=F.ids.filter(owned),ids=[...(UI.showOwned()?had:[]),...(only?all.filter(id=>open(id)||id===UI.shopPinned):[...all].sort((a,b)=>Number(open(b))-Number(open(a))))],hidden=all.length-ids.filter(id=>!owned(id)).length,selected=ids.includes(UI.shopSelected.buy)?UI.shopSelected.buy:(ids.find(id=>!owned(id))||ids[0]);UI.shopSelected.buy=selected;
  const detail=selected&&owned(selected)?(()=>{const it=D.ITEMS[selected];return `<div class="phead"><h2>Tool upgrade</h2></div>${UI.shopPreview(selected)}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><p>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster ${esc(D.SK[F.sk].name)}.</p><p class="ok">✓ Owned. ${Q.toolTier(it.toolSkill)>it.tier?'A better tier has replaced it.':'This is the tool you work with now.'}</p><div class="shop-action"><button class="btn primary" disabled>Owned</button></div>`;})():selected?(()=>{const it=D.ITEMS[selected],state=Q.shopUpgradeState(selected);return `<div class="phead"><h2>Tool upgrade</h2></div>${UI.shopPreview(selected)}${UI.shopUpgradeCost({coins:Q.buyPrice(selected),...state.cost})}<p class="upgrade-purpose">${esc(it.purpose||'')}</p>${state.lock||!state.reachable?`<p class="dim">${state.lock?'Learn '+esc(D.SK[state.lock].name)+' first.':'Reach '+esc(D.TOWN[state.region].name)+' first.'}</p>`:''}<div class="shop-action"><button class="btn primary" data-do="buyupgrade" data-a="${selected}" ${state.ready?'':'disabled'}>Upgrade</button></div>`;})():all.length?'<h2>Nothing to make yet</h2>':'<h2>Every upgrade acquired</h2><p>Your best tool is already in use.</p>';
- const toggle=`<div class="shop-filter-row"><button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only}" data-do="shopavailonly" data-a="tool:${F.key}" data-b="${only?1:0}" data-tip="text:Show only what you can make right now: enough coins, materials and level"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Available only</span><b>${only?'On':'Off'}</b></button>${UI.ownedToggle(had.length)}${only&&hidden?`<small class="dim avail-hidden" data-tip="text:You can't make these yet. Turn off Available only to see them.">${hidden} ${hidden===1?'tier':'tiers'} hidden</small>`:''}</div>`;
+ const toggle='';
  return stableShop(`<div class="visual-shop shop-tools"><section class="panel shop-stock">${all.length||had.length?toggle:''}<div class="illustrated-choices">${ids.map(id=>{const it=D.ITEMS[id],state=Q.shopUpgradeState(id),have=owned(id);return `<button class="illustrated-card ${id===selected?'selected':''} ${have?'owned':''}" data-tool="${id}" data-do="shopselect" data-a="${id}" aria-pressed="${id===selected}"><span class="choice-art">${Q.itemIco(it)}</span><b>${esc(it.name)}</b><small>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster</small><span class="stock-price">${have?'':UI.shopCardCost(id)}</span><span class="choice-state ${have||state.ready?'ok':''}">${have?'✓ Owned':state.ready?'✓ Ready to upgrade':state.lock?'Skill required':!state.reachable?'Region required':'Supplies needed'}</span></button>`;}).join('')||(all.length?UI.emptyState('shelf','A shelf, dusted and waiting.','Nothing here you can make yet.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have acquired every upgrade in this family.','sm'))}</div></section><section class="panel shop-task">${detail}</section></div>`);
 };
 /* "Available only" per shelf family (Part C Task 23): ON by default until the hero owns something from that family, then
    whatever the player last chose; the choice is kept in settings.availOnly, so it lasts between sessions. */
-UI.availOnly=(fam,owns)=>{const m=Q.S.settings.availOnly||{};return fam in m?!!m[fam]:!owns;};
+/* every tier stays on the shelf (owner, 11 Dec 2026: "visit every page in the shop"); the old Available only switch is gone */
+UI.availOnly=()=>false;
 UI.setAvailOnly=(fam,on)=>{(Q.S.settings.availOnly=Q.S.settings.availOnly||{})[fam]=!!on;Q.save&&Q.save();};
 Object.assign(UI.DO,{
  shopcategory:id=>{if(!['tools','equipment','supplies'].includes(id))return;UI.shopTab='buy';UI.shopCategory=id;UI.shopSelected.buy=null;if(id==='tools'){const f=families.find(f=>f.ids.some(id=>Q.shopUpgradeState(id).ready));if(f){UI.shopToolFamily=f.key;selectReadyTool(f.key);}else{const skill=UI.shopSkillExtraNav().find(f=>f.ready);if(skill)return UI.DO.skillcommission(skill.key);}}UI.render(false);},
@@ -53195,7 +53227,8 @@ UI.DO.buycommission=sk=>spendOnce(()=>{if(Q.buySkillCommission(sk,UI.skillCommis
    or fewer); otherwise the button opens that skill's shelf. Big spends still hold to confirm (UI.money's data-coins). */
 const nextTool=sk=>{const t=D.TOOLS.find(t=>t[1]===sk);if(!t)return null;const id=D.TOOL_ORDER.map(n=>'tool_'+t[0]+'_'+n).find(id=>D.ITEMS[id]&&!Q.toolUpgradeOwned(id));return id&&Q.shopUpgradeState(id).ready?id:null;};
 const shopButton=sk=>`<button class="linkish skill-shop-link" data-do="skillupgrades" data-a="${sk}" aria-label="${esc(D.SK[sk].name)} upgrades" data-tip="text:Open ${esc(D.SK[sk].name)} shop upgrades">${ico('shop')}</button>`;
-const shortcut=sk=>{const id=nextTool(sk);if(!id)return shopButton(sk);const it=D.ITEMS[id];
+/* the skill page links to its shelf; it no longer buys in one click (owner, 11 Dec 2026) */
+const shortcut=sk=>{const id=null;void nextTool;if(!id)return shopButton(sk);const it=D.ITEMS[id];
  return `<button class="btn primary sm skill-upgrade-now" data-do="buyupgrade" data-a="${id}" aria-label="Upgrade to ${esc(it.name)}" data-tip="item:${id}">${Q.itemIco(it)}Upgrade ${UI.money(Q.buyPrice(id))}</button>${shopButton(sk)}`;};
 const taskPanel=UI.taskPanel;if(taskPanel)UI.taskPanel=(key,...args)=>{const raw=taskPanel(key,...args);return D.SK[key]?raw.replace(/(<section class="panel activity-choices"><div class="phead"><h2>.*?<\/h2>)/,'$1'+shortcut(key)):raw;};
 const hero=UI.skillHero;UI.skillHero=(sk,extra='')=>hero(sk,extra).replace('</h2>',`</h2>${shortcut(sk)}`);
@@ -53210,7 +53243,7 @@ UI.V.shop=()=>{
   const owned=S().skillUpgrades?.[sk]||0,selected=UI.skillCommissionRank||Math.min(3,owned+1),st=Q.skillCommission(sk,selected),label=D.SKILL_COMMISSIONS[sk].name,raw=shop(),t=document.createElement('template');t.innerHTML=raw;
   /* the shared "Available only" switch hides ranks whose level (or skill) you haven't reached; acquired ranks stay */
   const ranks=[1,2,3].filter(r=>r>owned),open=r=>r<=owned||Q.skillCommission(sk,r).ready,only=UI.availOnly('rank:'+sk,owned>0),shown=[1,2,3].filter(r=>r<=owned?UI.showOwned():!only||open(r)),hidden=ranks.length-shown.filter(r=>r>owned).length;
-  const availToggle=n=>n?`<div class="shop-filter-row"><button class="filter-toggle ${only?'on':''}" role="switch" aria-checked="${only}" data-do="shopavailonly" data-a="rank:${sk}" data-b="${only?1:0}" data-tip="text:Show only what you can make right now: enough coins, materials and level"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Available only</span><b>${only?'On':'Off'}</b></button>${UI.ownedToggle(owned)}${only&&hidden?`<small class="dim avail-hidden" data-tip="text:You can't make these yet. Turn off Available only to see them.">${hidden} ${hidden===1?'rank':'ranks'} hidden</small>`:''}</div>`:'';
+  const availToggle=()=>'';
   const requirements=`<div class="commission-prerequisites"><span class="${Q.lvl(sk)>=st.need?'ok':'bad'}">${UI.activityIcon(sk)}<span>${esc(D.SK[sk].name)}</span><b>${Q.lvl(sk)} / ${st.need}</b></span>${st.previous?`<span class="${owned>=st.previous?'ok':'bad'}" data-tip="text:${esc(label)} ${st.previous} must be acquired first">${UI.activityIcon(sk)}<span>${esc(label)} ${st.previous}</span><b>${owned>=st.previous?1:0} / 1</b></span>`:''}</div>`;
   const work=t.content.querySelector('.visual-shop'),nav=work?.querySelector('.shop-skill-browser')?.outerHTML||'';if(work)work.outerHTML=`<div class="visual-shop"><section class="panel shop-stock">${nav}<h2>${esc(D.SK[sk].name)} upgrades</h2>${availToggle(ranks.length||owned)}<div class="illustrated-choices commission-ranks">${shown.map(r=>`<button type="button" class="illustrated-card ${r===selected?'selected':''}" data-do="commissionrank" data-a="${sk}" data-b="${r}" aria-pressed="${r===selected}">${UI.activityIcon(sk)}<b>${esc(label)} ${r}</b><small>+${r*3}% ${esc(D.SK[sk].name)} XP</small><small>${r<=owned?'Acquired':'Level '+[0,5,25,50][r]}</small></button>`).join('')||(ranks.length?UI.emptyState('shelf','A shelf, dusted and waiting.','No rank here is open to you yet. Ranks appear as your level, coins and materials allow.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have acquired every rank here.','sm'))}</div></section><section class="panel shop-task"><div class="shop-detail-body"><h2>${esc(label)} ${selected}</h2><p>+${selected*3}% ${esc(D.SK[sk].name)} XP</p><p class="upgrade-purpose">${esc(D.SKILL_COMMISSIONS[sk].purpose)}</p><h3 class="commission-requirements-title">Requirements</h3>${requirements}${commissionLocks(sk)}${selected<=owned?'<p class="ok">Acquired</p>':UI.shopUpgradeCost(st.cost)}</div><div class="shop-detail-actions"><span></span><button class="btn primary" data-do="buycommission" data-a="${sk}" ${st.ready?'':'disabled'}>${selected<=owned?'Acquired':'Upgrade '+esc(label)+' '+selected}</button></div></section></div>`;return t.innerHTML;
  }
@@ -53291,7 +53324,7 @@ const view = () => {
   const open = (k, r) => !only || r <= owned(k) || Q.smithGear(k, r).ready;
   const hidden = ['anvil', 'hammer'].reduce((n, k) => n + METALS.filter((_, i) => !open(k, i + 1)).length, 0);
   const shelf = k => `<h3 class="smith-shelf-h">${esc(D.SMITH_GEAR[k].label)} <small>${esc(D.SMITH_GEAR[k].buff)}</small></h3><div class="illustrated-choices commission-ranks smith-gear">${METALS.map((_, i) => i + 1).filter(r => open(k, r)).map(r => card(k, r)).join('')}</div>`;
-  const toggle = `<div class="shop-filter-row"><button class="filter-toggle ${only ? 'on' : ''}" role="switch" aria-checked="${only}" data-do="shopavailonly" data-a="smith" data-b="${only ? 1 : 0}" data-tip="text:Show only what you can make right now: enough coins, materials and level"><span class="ft-track" aria-hidden="true"><span class="ft-knob"></span></span><span>Available only</span><b>${only ? 'On' : 'Off'}</b></button>${only && hidden ? `<small class="dim avail-hidden" data-tip="text:You can't make these yet. Turn off Available only to see them.">${hidden} ${hidden === 1 ? 'rank' : 'ranks'} hidden</small>` : ''}</div>`;
+  const toggle = '';
   const reqs = `<div class="commission-prerequisites"><span class="${Q.lvl('smithing') >= st.need ? 'ok' : 'bad'}">${UI.activityIcon('smithing')}<span>Smithing</span><b>${Q.lvl('smithing')} / ${st.need}</b></span>${st.previous ? `<span class="${have >= st.previous ? 'ok' : 'bad'}">${art(pick.kind, st.previous - 1, 32)}<span>${esc(Q.smithGearName(pick.kind, st.previous))}</span><b>${have >= st.previous ? 1 : 0} / 1</b></span>` : ''}</div>`;
   const detail = `<section class="panel shop-task"><div class="shop-detail-body"><div class="smith-gear-hero">${art(pick.kind, pick.rank - 1, 64)}<div><h2>${esc(name)}</h2><p>+${Math.round(st.value * 100)}% ${esc(g.buff)}${have && pick.rank > have ? ` <span class="dim">(now +${Math.round(g.per[have - 1] * 100)}%)</span>` : ''}</p></div></div><p class="upgrade-purpose">${esc(g.purpose(METALS[pick.rank - 1][1]))}</p><h3 class="commission-requirements-title">Requirements</h3>${reqs}${pick.rank <= have ? '<p class="ok">Acquired</p>' : UI.shopUpgradeCost(st.cost)}</div><div class="shop-detail-actions"><span></span><button class="btn primary" data-do="buysmithgear" data-a="${pick.kind}" data-b="${pick.rank}" ${st.ready ? '' : 'disabled'}>${pick.rank <= have ? 'Acquired' : 'Upgrade to ' + esc(name)}</button></div></section>`;
   return { shelf: `${toggle}${shelf('anvil')}${shelf('hammer')}`, detail };
@@ -65598,17 +65631,22 @@ UI.V.settings = (...a) => {
 matchMedia('(hover: hover) and (pointer: fine)').addEventListener?.('change', () => UI.applyCursor());
 
 /* ================= 15. Hold to confirm big spends ================= */
-const HOLD_MS = 600, SPENDS = new Set(['buy', 'sell', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'sellspare']);
+const HOLD_MS = 600, SPENDS = new Set(['buy', 'buyupgrade', 'localbuy', 'rarebuy', 'buycommission', 'buyplot', 'buypen', 'buyhouse', 'buildroom', 'grandopen', 'buysmithgear', 'decorbuy', 'buyanimal', 'buypet']);
 const SPEND_SEL = [...SPENDS].map(k => `button[data-do="${k}"]`).join(',');
 DQ.HOLD_MS = HOLD_MS;
-/* a spend is big at 10,000 coins, or at 1,000 when that is a quarter of what you hold */
-DQ.bigSpend = coins => coins >= 10000 || (coins >= 1000 && coins >= .25 * (S().coins || 0));
+/* only spends hold: a sale adds coins, and Sell spare shows its total before you confirm */
+/* hold to confirm only when a spend takes more than half your coins, everywhere (owner, 11 Dec 2026: "Only when the
+   purchase would get rid of more than half of their money do they need to hold down to buy something") */
+DQ.bigSpend = coins => coins > 0 && coins > .5 * (S().coins || 0);
 const valueOf = el => { let v = 0; el.querySelectorAll('.money[data-coins]').forEach(m => { v = Math.max(v, +m.dataset.coins || 0); }); return v; };
 const HINT = 'Big spend: press and hold to confirm. Letting go early cancels.';
 const hint = () => { if (document.getElementById('lw-hold-hint')) return; const h = document.createElement('span'); h.id = 'lw-hold-hint'; h.className = 'lw-sr'; h.textContent = HINT; document.body.appendChild(h); };
 const mark = () => {
   const list = document.querySelectorAll(SPEND_SEL); let any = false;
   for (const el of list) {
+    /* a purchase button is green exactly when it will buy (owner, 11 Dec 2026: "a visual identifier that the button is
+       green and clickable if they can make a purchase"); one you can't use sits flat */
+    if (/^buy|buy$/.test(el.dataset.do || '')) el.classList.toggle('primary', !el.disabled);
     const big = !el.disabled && DQ.bigSpend(valueOf(el));
     if (big === (el.dataset.hold === '1')) { any ||= big; continue; }
     if (big) { el.dataset.hold = '1'; el.classList.add('hold-confirm'); const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); if (!d.includes('lw-hold-hint')) el.setAttribute('aria-describedby', [...d, 'lw-hold-hint'].join(' ')); const t = el.dataset.tip; if (t && t.startsWith('text:') && !t.includes('hold to confirm')) el.dataset.tip = t + ' · hold to confirm'; any = true; }
