@@ -459,44 +459,78 @@
    animals, the one you picked, and the hunt itself, which only takes a column while it runs (js/hunt_stalk.js) ---- */
 @layer journal{
 @media (min-width:861px){
-:root:root:root #view>.activity-workspace.hunt-flow{grid-template-columns:220px 320px minmax(0,1fr)!important;align-items:stretch!important}
-:root:root.lw-1600 #view>.activity-workspace.hunt-flow{grid-template-columns:180px 300px minmax(0,1fr)!important}
-:root:root:root #view .hunt-flow>.hf-grounds{grid-column:1!important;grid-row:1!important;width:auto!important;justify-self:stretch!important;max-width:none!important;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-3) var(--sp-4);margin:0;min-height:0;overflow-y:auto;align-self:start}
-:root:root:root #view .hunt-flow>.workspace-options{grid-column:2!important;grid-row:1!important;min-width:0}
-:root:root:root #view .hunt-flow>.workspace-focus{grid-column:3!important;grid-row:1!important;min-width:0}
-:root:root:root #view .hf-grounds .phead{margin:0 0 var(--sp-1)!important}
-:root:root:root #view .hf-ground{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "lv c" "b b";gap:2px 8px;align-items:center;text-align:left;padding:8px 12px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);cursor:pointer;font:inherit}
-:root:root:root #view .hf-ground.on{background:var(--nav-on)}
-:root:root:root #view .hf-ground.locked{opacity:.72}
-:root:root:root #view .hf-ground .hf-g-name{grid-area:n;display:flex;align-items:center;gap:6px;font:400 var(--fs-ctl)/1.1 var(--f-px);white-space:nowrap}
-:root:root:root #view .hf-ground>small.mono{grid-area:lv;white-space:nowrap;font:400 var(--fs-tag)/1.2 var(--f-body)}
-:root:root:root #view .hf-ground .hf-g-count{grid-area:c;white-space:nowrap;font:400 var(--fs-tag)/1.2 var(--f-body);color:inherit}
-:root:root:root #view .hf-ground>.bar{grid-area:b;height:6px;margin-top:4px}
-:root:root:root #view .hf-ground .hf-dot{width:9px;height:9px;border-radius:50%;background:var(--go);box-shadow:0 0 0 2px var(--ctl-ink)}
-:root:root:root #view .hf-ground .hf-quest{display:inline-flex}
+:root:root:root #view>.activity-workspace.lr-flow{grid-template-columns:220px 320px minmax(0,1fr)!important;align-items:stretch!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-flow{grid-template-columns:180px 300px minmax(0,1fr)!important}
+:root:root:root #view .lr-flow>.lr-cats{grid-column:1!important;grid-row:1!important;width:auto!important;justify-self:stretch!important;max-width:none!important;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-3) var(--sp-4);margin:0;min-height:0;overflow-y:auto;align-self:start}
+:root:root:root #view .lr-flow>.workspace-options{grid-column:2!important;grid-row:1!important;min-width:0}
+:root:root:root #view .lr-flow>.workspace-focus{grid-column:3!important;grid-row:1!important;min-width:0}
+:root:root:root #view .lr-cats .phead{margin:0 0 var(--sp-1)!important}
+:root:root:root #view .lr-cat{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "lv c" "b b";gap:2px 8px;align-items:center;text-align:left;padding:8px 12px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);cursor:pointer;font:inherit}
+:root:root:root #view .lr-cat.on{background:var(--nav-on)}
+:root:root:root #view .lr-cat.locked{opacity:.72}
+:root:root:root #view .lr-cat .lr-c-name{grid-area:n;display:flex;align-items:center;gap:6px;font:400 var(--fs-ctl)/1.1 var(--f-px);white-space:nowrap}
+:root:root:root #view .lr-cat>small.mono{grid-area:lv;white-space:nowrap;font:400 var(--fs-tag)/1.2 var(--f-body)}
+:root:root:root #view .lr-cat .lr-c-count{grid-area:c;white-space:nowrap;font:400 var(--fs-tag)/1.2 var(--f-body);color:inherit}
+:root:root:root #view .lr-cat>.bar{grid-area:b;height:6px;margin-top:4px}
+:root:root:root #view .lr-cat .lr-dot{width:9px;height:9px;border-radius:50%;background:var(--go);box-shadow:0 0 0 2px var(--ctl-ink)}
+:root:root:root #view .lr-cat .lr-quest{display:inline-flex}
 /* the stage: the picked animal alone until you hunt it; then the scene takes the right-hand half */
-:root:root:root #view .hunt-flow .activity-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
-:root:root:root #view .hunt-flow .activity-stage>.activity-scene,:root:root:root #view .hunt-flow .activity-stage>.activity-under{display:none!important}
-:root:root:root #view .hunt-flow .activity-stage>.activity-caption{grid-column:1!important;grid-row:1!important}
-:root:root:root #view .hunt-flow .activity-stage.working{grid-template-columns:minmax(340px,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
-:root:root:root #view .hunt-flow .activity-stage.working>.activity-caption{grid-row:1/-1!important}
-:root:root:root #view .hunt-flow .activity-stage.working>.activity-scene{display:flex!important;grid-column:2!important;grid-row:1!important;width:100%!important;max-width:720px!important}
-:root:root:root #view .hunt-flow .activity-stage.working>.activity-under{display:flex!important;grid-column:2!important;grid-row:2!important}
-:root:root:root #view .hunt-flow .hf-portrait{display:flex;justify-content:center;align-items:flex-end;min-height:150px;padding:8px 0 14px;background:radial-gradient(ellipse 34% 8px at 50% calc(100% - 12px),rgb(0 0 0/.28),transparent 70%)}
-:root:root:root #view .hunt-flow .activity-stage.working .hf-portrait{display:none}
-:root:root:root #view .hunt-flow .hf-portrait.blackout img{filter:brightness(0) opacity(.45)}
-:root:root:root #view .hunt-flow .hf-portrait img{width:128px!important;height:128px!important;max-width:none!important;max-height:none!important;image-rendering:pixelated}
-:root:root:root #view .hunt-flow .hunt-track-steps{flex-wrap:wrap!important}
-:root:root:root #view .hunt-flow .hunt-track-steps li{flex:0 0 auto!important;width:auto!important;max-width:none!important;display:flex!important;align-items:center!important;gap:5px!important}
-:root:root:root #view .hunt-flow .hunt-track-steps li>span{flex:none!important;position:static!important}
-:root:root:root #view .hunt-flow .hunt-track-steps .ht-name{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
-:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked){grid-template-columns:64px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-content:center!important;height:auto!important;min-height:80px!important;max-height:none!important;row-gap:2px!important}
-:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>.choice-art{grid-column:1!important;grid-row:1/-1!important}
-:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>b{grid-column:2!important;grid-row:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>small{grid-column:2!important;grid-row:2!important;display:flex!important;align-items:center;gap:4px;white-space:nowrap}
-:root:root:root #view .hunt-flow .activity-choices .illustrated-card:not(.locked)>.choice-state{grid-column:2!important;grid-row:3!important;justify-self:start!important;text-align:left!important;position:static!important}
+:root:root:root #view .lr-flow .activity-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
+:root:root:root #view .lr-flow .activity-stage>.activity-scene,:root:root:root #view .lr-flow .activity-stage>.activity-under{display:none!important}
+:root:root:root #view .lr-flow .activity-stage>.activity-caption{grid-column:1!important;grid-row:1!important}
+:root:root:root #view .lr-flow .activity-stage.working{grid-template-columns:minmax(340px,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+:root:root:root #view .lr-flow .activity-stage.working>.activity-caption{grid-row:1/-1!important}
+:root:root:root #view .lr-flow .activity-stage.working>.activity-scene{display:flex!important;grid-column:2!important;grid-row:1!important;width:100%!important;max-width:720px!important}
+:root:root:root #view .lr-flow .activity-stage.working>.activity-under{display:flex!important;grid-column:2!important;grid-row:2!important}
+:root:root:root #view .lr-flow .lr-portrait{display:flex;justify-content:center;align-items:flex-end;min-height:150px;padding:8px 0 14px;background:radial-gradient(ellipse 34% 8px at 50% calc(100% - 12px),rgb(0 0 0/.28),transparent 70%)}
+:root:root:root #view .lr-flow .activity-stage.working .lr-portrait{display:none}
+:root:root:root #view .lr-flow .lr-portrait.blackout img{filter:brightness(0) opacity(.45)}
+:root:root:root #view .lr-flow .lr-portrait.big img{width:128px!important;height:128px!important;max-width:none!important;max-height:none!important;image-rendering:pixelated}
+:root:root:root #view .lr-flow .hunt-track-steps{flex-wrap:wrap!important}
+:root:root:root #view .lr-flow .hunt-track-steps li{flex:0 0 auto!important;width:auto!important;max-width:none!important;display:flex!important;align-items:center!important;gap:5px!important}
+:root:root:root #view .lr-flow .hunt-track-steps li>span{flex:none!important;position:static!important}
+:root:root:root #view .lr-flow .hunt-track-steps .ht-name{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+:root:root:root #view .lr-flow .activity-choices .illustrated-card:not(.locked){grid-template-columns:64px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-content:center!important;height:auto!important;min-height:80px!important;max-height:none!important;row-gap:2px!important}
+:root:root:root #view .lr-flow .activity-choices .illustrated-card:not(.locked)>.choice-art{grid-column:1!important;grid-row:1/-1!important}
+:root:root:root #view .lr-flow .activity-choices .illustrated-card:not(.locked)>b{grid-column:2!important;grid-row:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:root:root #view .lr-flow .activity-choices .illustrated-card:not(.locked)>small{grid-column:2!important;grid-row:2!important;display:flex!important;align-items:center;gap:4px;white-space:nowrap}
+:root:root:root #view .lr-flow .activity-choices .illustrated-card:not(.locked)>.choice-state{grid-column:2!important;grid-row:3!important;justify-self:start!important;text-align:left!important;position:static!important}
 }
-@media (max-width:860px){:root:root:root #view .hf-grounds{display:flex;flex-wrap:wrap;gap:8px;padding:10px}:root:root:root #view .hf-grounds>.phead{flex-basis:100%}:root:root:root #view .hf-ground{flex:1 1 140px;display:grid;text-align:left;padding:6px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift)}:root:root:root #view .hf-ground.on{background:var(--nav-on)}:root:root:root #view .hunt-flow .hf-portrait{display:none}}
+/* Smithing and Crafting (owner, 11 Dec 2026): the types under the chosen category, the section labels, Ready to make at
+   the foot; the item's uses and gear comparison stay under the picked recipe until it is being made */
+:root:root:root #view .lr-recipes>.lr-cats{align-self:stretch;max-height:100%}
+:root:root:root #view .lr-cats .lr-label{margin:var(--sp-2) 2px 0;font:400 var(--fs-tag)/1.2 var(--f-body);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+:root:root:root #view .lr-cats .lr-label:first-of-type{margin-top:0}
+:root:root:root #view .lr-recipes .lr-cat{grid-template-areas:"n" "c";grid-template-columns:minmax(0,1fr);padding:4px 10px 5px;gap:0 8px}
+:root:root:root #view .lr-recipes .lr-cats{gap:6px;padding-top:var(--sp-2)}
+:root:root:root #view .lr-recipes .lr-cats .lr-label{margin-top:4px}
+:root:root:root #view .lr-recipes .lr-cat .lr-c-count{padding-left:26px;display:flex;align-items:center;gap:6px}
+:root:root.lw-1600 #view>.activity-workspace.lr-recipes{grid-template-columns:200px 320px minmax(0,1fr)!important}
+:root:root:root #view .lr-cats .filter-toggle>b{display:none}
+:root:root:root #view .lr-recipes .lr-cat .lr-c-name{min-width:0;gap:8px}
+:root:root:root #view .lr-recipes .lr-cat .lr-c-name>span:not(.rc-art){overflow:hidden;text-overflow:ellipsis}
+:root:root:root #view .lr-cat .rc-art{display:inline-flex;flex:none}
+
+:root:root:root #view .lr-cats .lr-sub{padding:6px 10px}
+:root:root:root #view .lr-cats .lr-push{flex:1 1 auto;min-height:var(--sp-2)}
+:root:root:root #view .lr-cats .filter-toggle{align-self:stretch;white-space:nowrap;justify-content:flex-start;gap:8px}
+:root:root:root #view .lr-cats .filter-toggle>span:not(.ft-track){white-space:nowrap}
+:root:root:root #view .lr-recipes .activity-stage:not(.working){grid-template-rows:auto auto!important}
+:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-under{display:flex!important;grid-column:1!important;grid-row:2!important}
+:root:root:root #view .lr-recipes .phead.lr-named{display:flex;align-items:center;justify-content:flex-start!important;gap:var(--sp-3)}
+:root:root:root #view .lr-recipes .phead.lr-named>h2{margin:0!important;text-align:left}
+:root:root:root #view .lr-recipes .lr-portrait{flex:none;min-height:0;width:76px;height:76px;padding:6px;align-items:center;border-radius:var(--r-act);background:var(--slot);box-shadow:inset 0 0 0 2px var(--ink-line,rgb(0 0 0/.35))}
+:root:root:root #view .lr-recipes .lr-portrait img,:root:root:root #view .lr-recipes .lr-portrait .activity-item-art{width:64px!important;height:64px!important}
+:root:root:root #view .lr-recipes .activity-stage:not(.working){display:flex!important;flex-direction:column!important;gap:var(--sp-3)!important;overflow-y:auto!important}
+:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-caption,:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-under{flex:none!important}
+:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-caption{order:1}:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-under{order:2;align-self:stretch!important;width:auto!important}
+:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-caption{overflow:visible!important;height:auto!important;max-height:none!important}
+:root:root:root #view .lr-recipes .activity-stage:not(.working)>.activity-caption>*,:root:root:root #view .lr-recipes .activity-stage:not(.working) .activity-detail>*{flex-shrink:0!important;min-height:auto!important}
+:root:root:root #view .lr-recipes .activity-stage:not(.working) .activity-detail{overflow:visible!important;height:auto!important;max-height:none!important}
+:root:root:root #view .lr-recipes .activity-choices>.lr-subtabs{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:6px!important;padding:0 var(--sp-2) var(--sp-2)}
+:root:root:root #view .lr-recipes .activity-choices>.lr-subtabs>.rc-chip{flex:0 0 auto!important;width:auto!important;margin:0!important}
+:root:root:root #view .lr-recipes .activity-choices .illustrated-card:not(.locked)>b{white-space:normal!important;overflow:visible!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+@media (max-width:860px){:root:root:root #view .lr-cats{display:flex;flex-wrap:wrap;gap:8px;padding:10px}:root:root:root #view .lr-cats>.phead{flex-basis:100%}:root:root:root #view .lr-cat{flex:1 1 140px;display:grid;text-align:left;padding:6px 10px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift)}:root:root:root #view .lr-cat.on{background:var(--nav-on)}:root:root:root #view .lr-flow .lr-portrait{display:none}}
 }
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
@@ -24603,6 +24637,7 @@ UI.focusTask = (page, id, tab, sk) => {
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
 const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
+const LR_RECIPES=['smithing','crafting'];
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
@@ -24645,7 +24680,31 @@ UI.V.recipes = sk => {
     stateText:complete?'✓ Completed · kept':gate?gate:lvlLock?`🔒 ${D.SK[sk].name} ${r.lvl} (you are ${DQ.lvl(sk)})`:miss.length?`Missing ${miss.length===1?miss[0]:miss.length+' materials'}`:'',
     caption:`Lv ${r.lvl} · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${it&&it.heal?` · +${it.heal} HP`:''}`,
     info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p class="activity-metrics">${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${r.burn?` · ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${it&&it.heal?` · heals ${it.heal} health`:''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
-  return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,sk==='exploration'?'Start':sk==='cooking'?'Cook':sk==='smithing'||sk==='carpentry'?'Make':'Craft')+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
+  const verb=sk==='exploration'?'Start':sk==='cooking'?'Cook':sk==='smithing'||sk==='carpentry'?'Make':'Craft';
+  /* Smithing and Crafting read left to right (owner, 11 Dec 2026: "Do Crafting and Smithing like this next", Melvor's
+     flow, as Hunting): the categories in a column with their types under the chosen one, that category's recipes, the
+     picked recipe with its picture, and the work scene only while that recipe is being made (css/journal.css .lr-flow) */
+  if(LR_RECIPES.includes(sk)){
+    UI.taskToolbar[sk]='';
+    const cat=(x,y,on,act,b,cls)=>{const rs=list.filter(r=>inG(r,x,y)),ready=rs.filter(r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)).length,shut=rs.every(r=>!DQ.recipeDiscovered(r)&&!(r.secret&&DQ.recipeKnown(r.secret)));
+      const metalBar=!y&&sk==='smithing'&&METAL_BAR[x],pic=metalBar&&D.ITEMS[metalBar]?metalBar:x==='Tools'&&sk==='smithing'?'tool_pick_1':Object.keys((rs[0]||{out:{}}).out)[0];
+      const art=pic&&D.ITEMS[pic]?`<span class="rc-art ${shut?'blackout':''}">${DQ.itemIco(D.ITEMS[pic])}</span>`:'';
+      const working=DQ.act&&DQ.act.kind==='recipe'&&rs.some(r=>r.id===DQ.act.id);
+      return `<button class="lr-cat ${cls} ${on?'on':''}" role="tab" aria-selected="${on}" data-do="tab" data-a="${act}" data-b="${esc(b)}"><span class="lr-c-name">${art}<span>${esc(y||x)}</span></span>${working||!shut&&ready?`<small class="lr-c-count">${working?'<i class="lr-dot" title="Being made"></i>':''}${!shut&&ready?`${ready} ready`:''}</small>`:''}</button>`;};
+    const sectionOf=x=>sk==='smithing'?clusterOf(x):'';
+    let navBody='',last=null;
+    for(const x of groups){const sec=sectionOf(x);if(sec&&sec!==last){navBody+=`<span class="lr-label">${sec}</span>`;last=sec;}
+      navBody+=cat(x,null,x===g,sk,x,'');}
+    const subTabs=subs.length>1?`<div class="lr-subtabs" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y).replace(/<span class="rc-art[^"]*">.*?<\/span>(?=<span>)/,'')).join('')}</div>`:'';
+    const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Category"><div class="phead"><h2>${sk==='smithing'?'Forge':'Workbench'}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
+    const h=UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb),pc=choices.find(c=>c.id===UI.taskChoice[sk]),pid=pc&&pc.artId,shutP=pc&&pc.locked&&!pc.revealed;
+    const portrait=pid&&D.ITEMS[pid]?`<div class="lr-portrait ${shutP?'blackout':''}" aria-hidden="true">${DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(pid)?DQ.artImage('item',pid,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[pid])}</span>`}</div>`:'';
+    return h.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes">${nav}`)
+      .replace('<div class="activity-controls"><div class="phead">',`<div class="activity-controls"><div class="phead lr-named">${portrait}`)
+      .replace('<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
+      +`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
+  }
+  return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb)+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
 };
 
 /* ---------- Magic page ---------- */
@@ -56801,20 +56860,20 @@ const groundPage = () => {
      then the one you picked, then the hunt itself, which only appears while it runs */
   const sel = UI.taskChoice.hunting && animal(UI.taskChoice.hunting), pm = sel && sel.tier === UI.huntTier ? sel : Q.groundTier(UI.huntTier).find(m => L >= m.hl) || Q.groundTier(UI.huntTier)[0];
   const known = pm && (S().beast.kills[pm.id] || 0) > 0, pOpen = pm && (L >= pm.hl || Q.questWantsAnimal(pm.id));
-  const portrait = pm ? `<div class="hf-portrait ${pOpen ? '' : 'blackout'}" aria-hidden="true">${Q.monSprite(pm, 128, '')}</div>` : '';
+  const portrait = pm ? `<div class="lr-portrait big ${pOpen ? '' : 'blackout'}" aria-hidden="true">${Q.monSprite(pm, 128, '')}</div>` : '';
   return UI.taskPanel('hunting', `Hunting ground · ${T.name}`, 'hunt', choices, 'Hunt')
     .replace(`>${D.TOWN[S().town].name}</small>`, `>Hunting ${T.lo}–${T.hi}</small>`)
-    .replace('<div class="activity-workspace task-panel">', `<div class="activity-workspace task-panel hunt-flow">${groundsNav(L)}`)
+    .replace('<div class="activity-workspace task-panel">', `<div class="activity-workspace task-panel lr-flow">${groundsNav(L)}`)
     .replace('<div class="activity-caption">', `<div class="activity-caption">${portrait}`)
     .replace('<h2>Choose your quarry</h2>', `<h2>${esc(T.name)}</h2><small class="mono">Lv ${T.lo}–${T.hi}</small>`);
 };
 /* the first column: the five tiers, each with how many of its animals you have caught */
-const groundsNav = L => `<nav class="hunt-tiers hf-grounds panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Grounds</h2></div>${D.HUNT_TIERS.map((t, i) => {
+const groundsNav = L => `<nav class="hunt-tiers lr-cats panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Grounds</h2></div>${D.HUNT_TIERS.map((t, i) => {
   const ms = Q.groundTier(i), caught = ms.filter(m => (S().beast.kills[m.id] || 0) > 0).length, open = L >= t.lo, on = i === UI.huntTier;
   const here = Q.act && Q.act.kind === 'hunt' && ms.some(m => m.id === Q.act.id), quest = ms.some(m => Q.questWantsAnimal(m.id));
-  return `<button type="button" class="hf-ground ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="hunttier" data-a="${i}"${open ? '' : ` data-tip="text:Opens at Hunting ${t.lo}"`}>
-    <span class="hf-g-name">${open ? '' : ico('lock')}${esc(t.name)}${here ? '<i class="hf-dot" aria-label="Hunting here"></i>' : ''}${quest ? `<span class="hf-quest" aria-label="A quest wants an animal here">${ico('quest')}</span>` : ''}</span>
-    <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="hf-g-count" data-tip="text:${caught} of ${ms.length} caught">${caught}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(caught / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}</nav>`;
+  return `<button type="button" class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="hunttier" data-a="${i}"${open ? '' : ` data-tip="text:Opens at Hunting ${t.lo}"`}>
+    <span class="lr-c-name">${open ? '' : ico('lock')}${esc(t.name)}${here ? '<i class="lr-dot" aria-label="Hunting here"></i>' : ''}${quest ? `<span class="lr-quest" aria-label="A quest wants an animal here">${ico('quest')}</span>` : ''}</span>
+    <small class="mono">Lv ${t.lo}–${t.hi}</small><small class="lr-c-count" data-tip="text:${caught} of ${ms.length} caught">${caught}/${ms.length}</small><span class="bar"><i style="width:${ms.length ? Math.round(caught / ms.length * 100) : 0}%"></i></span></button>`; }).join('')}</nav>`;
 UI.V.hunting = () => {
   if (!Q.skillUnlocked('hunting')) return UI.lockedPage('hunting');
   if (UI.huntMode === 'quarry') UI.huntMode = 'ground';

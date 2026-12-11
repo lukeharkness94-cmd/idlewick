@@ -20,9 +20,9 @@ const { chromium } = require('playwright');
         try { Q.go(pg); UI.render(true); } catch (e) { continue; }
         check(pg);
         /* every recipe category and sub-type on this page */
-        const cats = [...document.querySelectorAll('#view .recipe-categories:not(.recipe-sub) [data-do="tab"]')].map(b => [b.dataset.a, b.dataset.b]);
+        const cats = [...document.querySelectorAll('#view .recipe-categories:not(.recipe-sub) [data-do="tab"], #view .lr-cats [data-do="tab"]')].map(b => [b.dataset.a, b.dataset.b]);
         for (const [a, g] of cats) { UI.tab[a] = g; UI.render(true); check(`${pg} › ${g}`);
-          for (const [a2, y] of [...document.querySelectorAll('#view .recipe-sub [data-do="tab"]')].map(b => [b.dataset.a, b.dataset.b])) { UI.tab[a2] = y; UI.render(true); check(`${pg} › ${g} › ${y}`); } } }
+          for (const [a2, y] of [...document.querySelectorAll('#view .recipe-sub [data-do="tab"], #view .lr-subtabs [data-do="tab"]')].map(b => [b.dataset.a, b.dataset.b])) { UI.tab[a2] = y; UI.render(true); check(`${pg} › ${g} › ${y}`); } } }
       return out; }, label);
     bad.push(...await sweep('fresh'));
     await p.evaluate(() => { const S = DQ.S, D = DQ.data; for (const s of D.SKILLS) { S.unlocked[s.id] = true; S.xp[s.id] = D.XPF[30]; }

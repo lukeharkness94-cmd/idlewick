@@ -39,9 +39,8 @@ dated line to the history file.
   `RESTORE=1 MIN=300 KITS=<kit> node scripts/review-opening.cjs`. Simulations and browser checks are evidence, not human
   playtests (docs/playtest-plan.md); say which you ran and what they can't tell you.
 - **Visual changes are delivered with screenshots** of the rebuilt game that you have looked at yourself, naming any
-  test fixture (granted levels, coins, items). Design the current game for desktop and laptop. Phones are not a
-  priority (owner, 7 Dec 2026: "We should absolutely focus on desktop"): mobile adaptation is outside this
-  version's layout scope, visual checks use desktop and laptop sizes, and a test's failing phone-size check is removed
+  test fixture (granted levels, coins, items). Design the game for desktop and laptop only (owner, 11 Dec 2026:
+  "STOP adjusting for phones. We're no longer working for mobile phones"): make no phone adjustments or phone rules, visual checks use desktop and laptop sizes, and a test's failing phone-size check is removed
   rather than fixed. Check short laptop windows and standard desktops.
   For major layout changes, also check QHD, ultrawide, 4K and Retina-style 2× device pixel density at representative
   Mac laptop viewport sizes. Record the browser viewport in CSS pixels separately from its device pixel density.
@@ -443,7 +442,11 @@ dated line to the history file.
   Keep conditions and records visually quieter in the activity catalogue.
 - **Category buttons** above a list name the category and nothing else, plus "N ready" when it has recipes you can
   make now. Every category opens, and the cards inside carry each recipe's requirement (owner, 29 Nov: "A bit of
-  exploration is fine"). Smithing's are in labelled rows: Smelting, Alloys, Other.
+  exploration is fine"). Smithing and Crafting read left to right like Hunting (owner, 11 Dec 2026: "Do Crafting and
+  Smithing like this next"; `.lr-flow`): the categories in a column (Smithing's under Smelting, Alloys and Other) with
+  Ready to make at its foot, then that category's recipes headed by its name with its types (Weapons, Armour, Leather…)
+  as tabs above them, then the picked recipe with its picture, inputs, uses and gear comparison, and the work scene in a
+  fourth column only while that recipe is being made.
 - **Workbench** (owner, 7 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
   thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
   that holds the scene (720 × 300, 420 × 240 on pages under 1600 wide), what it produces, and to its right the name,

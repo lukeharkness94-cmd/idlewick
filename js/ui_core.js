@@ -288,6 +288,7 @@ UI.focusTask = (page, id, tab, sk) => {
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
 const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
+const LR_RECIPES=['smithing','crafting'];
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
@@ -330,7 +331,31 @@ UI.V.recipes = sk => {
     stateText:complete?'✓ Completed · kept':gate?gate:lvlLock?`🔒 ${D.SK[sk].name} ${r.lvl} (you are ${DQ.lvl(sk)})`:miss.length?`Missing ${miss.length===1?miss[0]:miss.length+' materials'}`:'',
     caption:`Lv ${r.lvl} · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${it&&it.heal?` · +${it.heal} HP`:''}`,
     info:`${UI.recipeGateLinks?UI.recipeGateLinks(r):''}${r.note?`<p>${esc(r.note)}</p>`:''}<p class="activity-metrics">${(r.xp*DQ.xpMult(sk)).toFixed(1)} XP · ${(DQ.durFor('recipe',r.id)/1000).toFixed(1)}s${r.burn?` · ${Math.round(DQ.burnChance(r)*100)}% burn chance`:''}${it&&it.heal?` · heals ${it.heal} health`:''}${UI.floLine?UI.floLine(sk):''}</p>${UI.goalLine?UI.goalLine(sk):''}<div class="recipe-ingredients">${Object.entries(r.in).map(([id,n])=>UI.needTile(id,n,{live:true})).join('')}</div>`};});
-  return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,sk==='exploration'?'Start':sk==='cooking'?'Cook':sk==='smithing'||sk==='carpentry'?'Make':'Craft')+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
+  const verb=sk==='exploration'?'Start':sk==='cooking'?'Cook':sk==='smithing'||sk==='carpentry'?'Make':'Craft';
+  /* Smithing and Crafting read left to right (owner, 11 Dec 2026: "Do Crafting and Smithing like this next", Melvor's
+     flow, as Hunting): the categories in a column with their types under the chosen one, that category's recipes, the
+     picked recipe with its picture, and the work scene only while that recipe is being made (css/journal.css .lr-flow) */
+  if(LR_RECIPES.includes(sk)){
+    UI.taskToolbar[sk]='';
+    const cat=(x,y,on,act,b,cls)=>{const rs=list.filter(r=>inG(r,x,y)),ready=rs.filter(r=>DQ.recipeLvlOk(r)&&DQ.recipeDiscovered(r)&&DQ.canMake(r)).length,shut=rs.every(r=>!DQ.recipeDiscovered(r)&&!(r.secret&&DQ.recipeKnown(r.secret)));
+      const metalBar=!y&&sk==='smithing'&&METAL_BAR[x],pic=metalBar&&D.ITEMS[metalBar]?metalBar:x==='Tools'&&sk==='smithing'?'tool_pick_1':Object.keys((rs[0]||{out:{}}).out)[0];
+      const art=pic&&D.ITEMS[pic]?`<span class="rc-art ${shut?'blackout':''}">${DQ.itemIco(D.ITEMS[pic])}</span>`:'';
+      const working=DQ.act&&DQ.act.kind==='recipe'&&rs.some(r=>r.id===DQ.act.id);
+      return `<button class="lr-cat ${cls} ${on?'on':''}" role="tab" aria-selected="${on}" data-do="tab" data-a="${act}" data-b="${esc(b)}"><span class="lr-c-name">${art}<span>${esc(y||x)}</span></span>${working||!shut&&ready?`<small class="lr-c-count">${working?'<i class="lr-dot" title="Being made"></i>':''}${!shut&&ready?`${ready} ready`:''}</small>`:''}</button>`;};
+    const sectionOf=x=>sk==='smithing'?clusterOf(x):'';
+    let navBody='',last=null;
+    for(const x of groups){const sec=sectionOf(x);if(sec&&sec!==last){navBody+=`<span class="lr-label">${sec}</span>`;last=sec;}
+      navBody+=cat(x,null,x===g,sk,x,'');}
+    const subTabs=subs.length>1?`<div class="lr-subtabs" role="group" aria-label="Type">${subs.map(y=>chip(g,y,y===sub,sk+'sub',y).replace(/<span class="rc-art[^"]*">.*?<\/span>(?=<span>)/,'')).join('')}</div>`:'';
+    const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Category"><div class="phead"><h2>${sk==='smithing'?'Forge':'Workbench'}</h2></div>${navBody}<span class="lr-push" aria-hidden="true"></span>${toggle}</nav>`;
+    const h=UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb),pc=choices.find(c=>c.id===UI.taskChoice[sk]),pid=pc&&pc.artId,shutP=pc&&pc.locked&&!pc.revealed;
+    const portrait=pid&&D.ITEMS[pid]?`<div class="lr-portrait ${shutP?'blackout':''}" aria-hidden="true">${DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(pid)?DQ.artImage('item',pid,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[pid])}</span>`}</div>`:'';
+    return h.replace('<div class="activity-workspace task-panel">',`<div class="activity-workspace task-panel lr-flow lr-recipes">${nav}`)
+      .replace('<div class="activity-controls"><div class="phead">',`<div class="activity-controls"><div class="phead lr-named">${portrait}`)
+      .replace('<h2>Choose what to make</h2>',`<h2>${esc(g)}</h2>`).replace('<div class="illustrated-choices">',`${subTabs}<div class="illustrated-choices">`)
+      +`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
+  }
+  return UI.taskPanel(sk,D.SK[sk].name,'recipe',choices,verb)+`<section data-reference="true" class="panel reference-panel" id="${sk}-progress"><h3>Skill progress</h3>${UI.skillHero(sk)}</section>`;
 };
 
 /* ---------- Magic page ---------- */
