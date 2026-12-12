@@ -92,7 +92,13 @@ dated line to the history file.
   which looks best/most realistic and ensure the opposing view matches it like for like", for "absolutely every single
   creature, animal etc that has a front and side view", the hero's hair included): the more realistic view sets the
   pose, and the other matches it like for like, with the same pose, height, proportions, features, markings, held
-  things, colours and detail. **One pixel size for characters** (owner, 29 Nov:
+  things, colours and detail. **True anatomy** (owner, 12 Dec 2026: "redraw to make them more anatomically accurate -
+  dimensions, sizing, shape, skeletal structure"): every animal and creature is drawn on its real skeleton from the
+  references in `docs/anatomy/` (real animals from zoology, fictional ones from their tradition and the real animals each
+  part borrows, never a copy of a film's or game's design): true length to height, jointed legs that bend the right way,
+  real toplines and tail roots, heads at most about 15% larger than life so faces read; long, low animals sit low and long
+  in the box (the stage still shows them at real size). People and humanoids stay big-head chibis on a real body below
+  the chin (legs 61% of it, elbow at the waist, fingertips at mid-thigh). Bosses and mini-bosses have true profiles. **One pixel size for characters** (owner, 29 Nov:
   "all creatures, monsters and the main character should use the same pixel count ... I like the count for the
   creatures"; 5 Dec: the fine look everywhere, below): a figure shown much larger than its drawing gets a bigger drawing
   rather than bigger pixels. The hero is one hand-drawn 72 × 96 figure (owner, 5 Dec), in the polished style with soft light (owner, 6 Dec: "hair looks odd ... the character design [hasn't] been updated"), six hair styles (short, tousled, long, ponytail, bun, curly) and three figures, Male, Female and Neutral (owner, 6 Dec: "choose different hair styles ... pick between three genders"; `look.style`, `look.gender`, `js/pixel_hero_fine.js`, chosen on the reply's mirror), shown at 1× or 2× (the fight
