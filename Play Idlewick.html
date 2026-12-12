@@ -49816,6 +49816,147 @@ const PLANT = {
           for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const d = a * a + b * b; if (d > 10 || (a === 0 && b === 0)) continue; s.fix(x + a, y + b, d > 6 ? '#9a86b8' : (b < 0 || a < 0) ? '#ffffff' : '#e4dcf0'); }
           s.fix(x, y, '#ffd23a'); s.fix(x - 1, y, '#ffe680'); s.fix(x, y + 1, '#e0a020'); s.fix(x + 1, y, '#e0a020'); s.fix(x, y - 1, '#ffd23a');
         } })) } };
+
+/* ---------- shared shapes for the other crops ---------- */
+/* a tapering blade from its foot (x0, y0) to its tip, lit on its left; bend pulls the middle sideways */
+function blade(s, x0, y0, x1, y1, w, r, bend = 0) {
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.6);
+  for (let k = 0; k <= n; k++) { const t = k / n, b = bend * Math.sin(Math.PI * t), cx = x0 + (x1 - x0) * t + b, cy = y0 + (y1 - y0) * t, hw = Math.max(.5, w * (1 - t) ** .8);
+    for (let o = -hw; o <= hw; o += .5) s.tone(Math.round(cx + o - .5), Math.round(cy), r, o < -hw * .3 ? 3 : o > hw * .4 ? 1 : 2); }
+}
+/* a round, ribbed fruit (pumpkin, melon, gourd-tuber): sphere-lit, with darker ribs running top to bottom */
+function ribbed(s, cx, cy, rx, ry, r, ribs, stripe) {
+  for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+    const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry; if (u * u + v * v > 1) continue;
+    const w = Math.sqrt(Math.max(.01, 1 - v * v)), a = u / w, lv = sphere(u, v);
+    const rib = Math.abs(Math.sin((a + 1) * Math.PI * ribs / 2)) < .28 && Math.abs(v) < .86;
+    s.tone(x, y, stripe && rib ? stripe : r, rib ? Math.max(0, lv - (stripe ? 0 : 2)) : lv); }
+}
+/* a broad round leaf seen from above, notched at its stalk, with veins */
+function bigLeaf(s, cx, cy, rad, a, r, lobes = 5, sq = .82) {
+  rell(s, cx, cy, rad, rad * sq, a, r, [.13, lobes, a]);
+  for (let k = 0; k < 3; k++) { const b = a + (k - 1) * .9 + Math.PI / 2; for (let t = 1; t < rad * .8; t++) s.tone(Math.round(cx + Math.cos(b) * t * .9), Math.round(cy + Math.sin(b) * t * sq * .9), r, 1); }
+}
+const flower5 = (s, x, y, petal, mid, edge) => {
+  for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const d = a * a + b * b; if (d > 5 || !d) continue; s.fix(x + a, y + b, d > 3 ? edge : petal); }
+  s.fix(x, y, mid); s.fix(x + 1, y + 1, '#c88a18');
+};
+const tendril = (s, x, y, c) => { for (const [a, b] of [[0, 0], [1, -1], [2, -1], [3, 0], [3, 1], [2, 2], [1, 1]]) s.fix(x + a, y + b, c); };
+
+/* ---------- onion: three bulbs sitting half out of the row, tubular leaves; ready, they flop and yellow at the tips ---------- */
+const ONION_LEAF = rp('#6aa860');
+const onionLeaves = (s, ripe) => {
+  const sets = ripe ? [[16, 41, [[10, 22, -1], [19, 18, 1], [5, 36, -2]]], [32, 37, [[27, 10, -1], [36, 8, 1], [44, 22, 3]]], [48, 41, [[45, 20, -1], [54, 24, 1], [60, 38, 2]]]]
+    : [[19, 48, [[14, 26, -1], [22, 24, 1]]], [32, 48, [[28, 16, -1], [35, 14, 1], [40, 24, 2]]], [45, 48, [[42, 24, -1], [50, 28, 1]]]];
+  for (const [bx, by, tips] of sets) for (const [tx, ty, bend] of tips) blade(s, bx, by, tx, ty, 1.7, ONION_LEAF, bend);
+};
+const ONIONS = [[16, 48, 6, 5.2], [32, 46, 7.5, 6.8], [48, 48, 6, 5.2]];
+const onionBulbs = s => { const r = rp('#d8a456'); for (const [x, y, rx, ry] of ONIONS) { rell(s, x, y, rx, ry, 0, r); rell(s, x, y - ry - .5, 1.8, 2.2, 0, r); } };
+/* ---------- cabbage (and the rosehead): a rosette of round leaves; ready, a tight head inside wrapper leaves ---------- */
+const cabbage = (head, leaf, vein) => ({
+  young: () => layers(soil, s => { const g = rp(leaf);
+      for (const [x, y, a] of [[22, 42, -.5], [42, 42, .5], [32, 38, 0], [26, 46, -.2], [38, 46, .2]]) bigLeaf(s, x, y, 7, a, g, 4); },
+    loose(s => { soilBits(s); for (const [x, y] of [[22, 39], [32, 35], [42, 39]]) s.fix(x, y, vein); })),
+  ripe: () => layers(soil, s => { const g = rp(leaf); for (const [x, y, a] of [[14, 44, -.3], [50, 44, .3], [22, 34, -.6], [42, 34, .6], [32, 30, 0]]) bigLeaf(s, x, y, 10, a, g, 4); },
+    s => { const h = rp(head); rell(s, 32, 39, 13, 11, 0, h, [.04, 3, .5]);
+      /* the folded leaves of the head */
+      for (const [ox, a0, a1] of [[-4, 2.2, 4.0], [5, -.9, .9], [0, 3.6, 5.8]]) for (let t = a0; t <= a1; t += .08) s.tone(Math.round(32 + ox + Math.cos(t) * 8), Math.round(39 + Math.sin(t) * 7), h, 1); },
+    loose(s => { soilBits(s);
+      for (let k = 0; k < 6; k++) s.fix(32 + Math.round(Math.cos(k + .4) * 3), 33 + k, vein);
+      for (const [x, y] of [[8, 42], [10, 43], [55, 42], [53, 43]]) s.fix(x, y, vein); })) });
+/* ---------- wheat: a stand of grass; ready, golden stalks with bearded ears ---------- */
+const WHEAT_STALKS = [[12, -4], [18, -2], [24, -3], [29, 0], [35, 1], [40, 3], [46, 2], [52, 4]];
+const wheat = {
+  young: () => layers(soil, s => { const g = rp('#5ea640'), g2 = rp('#76b84c');
+      WHEAT_STALKS.forEach(([x, l], i) => blade(s, x + 1, 49, x + l * 2, 22 + (i * 7) % 9, 1.6, i % 2 ? g : g2, l > 0 ? 1 : -1)); }, loose(soilBits)),
+  ripe: () => layers(soil, s => { const st = rp('#c8a040'), lf = rp('#b89038');
+      WHEAT_STALKS.forEach(([x, l], i) => { const top = 13 + (i * 5) % 9; stem(s, [[x + 1, 49], [x + l + 1, top + 10]], st); if (i % 2) blade(s, x + 1, 44, x + 1 + (l > 0 ? 9 : -9), 34, 1.3, lf, 2); }); },
+    s => { const g = rp('#e8c860');
+      WHEAT_STALKS.forEach(([x, l], i) => { const top = 13 + (i * 5) % 9, ex = x + l + 1, nod = l > 0 ? .35 : -.35;
+        for (let k = 0; k < 5; k++) { const cx = ex + .5 + nod * (4 - k), cy = top + k * 2 + 1; rell(s, cx - .9, cy, 1.25, 1.5, -.4, g); rell(s, cx + .9, cy + 1, 1.25, 1.5, .4, g); } }); },
+    loose(s => { soilBits(s);
+      WHEAT_STALKS.forEach(([x, l], i) => { const top = 13 + (i * 5) % 9, ex = x + l + 1 + (l > 0 ? 1.4 : -1.4) | 0;
+        for (let k = 0; k < 3; k++) { s.fix(ex - 1 - k, top - 1 - k, '#f0dc98'); s.fix(ex + 2 + k, top - k, '#d8b860'); } }); })) };
+/* ---------- strawberry (and the honeyberry): three-leaved runners; ready, flowers and hanging berries ---------- */
+const trefoil = (s, x, y, k, r) => { for (const [a, d] of [[-1.57, 0], [-2.5, 1], [-.64, 1]]) { const cx = x + Math.cos(a) * 5 * k, cy = y + Math.sin(a) * 4 * k - d * k; rell(s, cx, cy, 4.2 * k, 3.4 * k, a + 1.57, r, [.12, 9, 0]); } };
+const berries = (berry, leaf, seed) => ({
+  young: () => layers(soil, s => { const g = rp(leaf), sg = rp('#4a8a34');
+      for (const [x, y] of [[20, 36], [32, 30], [44, 36]]) { stem(s, [[32 + (x - 32) * .3, 49], [x, y + 3]], sg); trefoil(s, x, y, .85, g); } }, loose(soilBits)),
+  ripe: () => layers(soil, s => { const g = rp(leaf), sg = rp('#4a8a34');
+      for (const [x, y] of [[14, 34], [26, 26], [38, 24], [50, 32], [32, 36]]) { stem(s, [[32 + (x - 32) * .3, 49], [x, y + 3]], sg); trefoil(s, x, y, 1.15, g); }
+      for (const [x, y] of [[12, 46], [22, 44], [42, 45], [52, 47]]) stem(s, [[x + (x < 32 ? 5 : -5), 38], [x, y - 3]], sg); },
+    s => { const b = rp(berry); for (const [x, y] of [[12, 47], [22, 45], [42, 46], [52, 48]]) rell(s, x, y, 3.4, 4.2, 0, b, [.1, 1, 1.57]); rell(s, 30, 46, 2.6, 3.2, 0, rp('#d8e8b0')); },
+    loose(s => { soilBits(s);
+      for (const [x, y] of [[12, 47], [22, 45], [42, 46], [52, 48]]) { s.fix(x - 1, y - 4, '#4a8a34'); s.fix(x, y - 5, '#6ab04a'); s.fix(x + 1, y - 4, '#4a8a34');
+        for (const [a, c] of [[-1, -1], [1, 0], [-1, 1], [1, 2], [0, 3]]) s.fix(x + a, y + c, seed); }
+      flower5(s, 20, 20, '#ffffff', '#ffd23a', '#c8c0d8'); flower5(s, 45, 18, '#ffffff', '#ffd23a', '#c8c0d8'); })) });
+/* ---------- the vines: pumpkin and moonmelon, broad leaves along a runner; ready, the fruit sits on the soil ---------- */
+const vine = (leaf, bloom) => layers(soil, s => { const g = rp(leaf), sg = rp('#4a8a34');
+    stem(s, [[8, 47], [20, 44], [34, 46], [50, 43], [56, 45]], sg);
+    for (const [x, y, a] of [[15, 38, -.25], [33, 35, 0], [49, 38, .25], [24, 42, -.1], [42, 43, .1]]) { stem(s, [[x + (x < 32 ? 2 : -2), 46], [x, y + 2]], sg); bigLeaf(s, x, y, 9, a, g, 5, .62); } },
+  loose(s => { soilBits(s); tendril(s, 24, 40, '#6ab04a'); tendril(s, 54, 38, '#6ab04a');
+    const [p, m, e] = bloom; flower5(s, 40, 42, p, m, e); }));
+const fruitOnVine = (leaf, fruit) => layers(soil, s => { const g = rp(leaf), sg = rp('#4a8a34');
+    stem(s, [[4, 46], [14, 43], [52, 44], [60, 46]], sg);
+    for (const [x, y, a] of [[10, 39, -.3], [54, 39, .3], [21, 31, -.15], [43, 30, .15]]) { stem(s, [[x + (x < 32 ? 2 : -2), 45], [x, y + 2]], sg); bigLeaf(s, x, y, 10, a, g, 5, .62); } },
+  fruit, loose(s => { soilBits(s); tendril(s, 6, 40, '#6ab04a'); tendril(s, 56, 38, '#6ab04a'); }));
+const PUMPKIN = rp('#ef8a3a'), MELON = rp('#a8c8ff');
+/* ---------- goldleaf: an upright herb with paired leaves; ready, the top leaves turn gold ---------- */
+const herb = ripe => layers(soil, s => { const g = rp('#5a9a3e'), gold = rp('#e8d050'), sg = rp('#4a7a30');
+    const stems = ripe ? [[16, 20, -.25], [24, 12, -.1], [32, 8, 0], [40, 12, .1], [48, 20, .25]] : [[22, 28, -.2], [32, 22, 0], [42, 28, .2]];
+    for (const [x, top, lean] of stems) { const fx = 32 + (x - 32) * .3; stem(s, [[fx, 49], [x, top]], sg);
+      for (let y = 44, k = 0; y > top; y -= 6, k++) { const t = (49 - y) / (49 - top), cx = fx + (x - fx) * t, up = y - top < 12, r = ripe && up ? gold : g, L = ripe ? 7 - k * .4 : 6 - k * .5;
+        leaflet(s, cx, y, -2.6 + lean, L, 2.6, r); leaflet(s, cx + 1, y, -.55 + lean, L, 2.6, r); }
+      leaflet(s, x, top + 2, -1.57 + lean, ripe ? 6 : 5, 2.2, ripe ? gold : g); } },
+  loose(s => { soilBits(s); if (ripe) for (const [x, y] of [[20, 12], [36, 4], [46, 14], [28, 9]]) { s.fix(x, y, '#fff6c0'); s.fix(x - 1, y, '#ffe680'); s.fix(x + 1, y, '#ffe680'); s.fix(x, y - 1, '#ffe680'); s.fix(x, y + 1, '#ffe680'); } }));
+/* ---------- sunbloom: a tall stalk with heart leaves and a bud; ready, a great flower face ---------- */
+const sunStalk = (s, top) => { const sg = rp('#4a8a34'), g = rp('#5a9a3e'); stem(s, [[32, 49], [31, top]], sg);
+  for (const [y, a] of [[42, -2.7], [40, -.45], [32, -2.5], [30, -.6]]) if (y > top + 4) leaflet(s, 32, y, a, 10, 4, g); };
+const sunbloom = {
+  young: () => layers(soil, s => { sunStalk(s, 16); rell(s, 31.5, 13, 3.6, 4.6, 0, rp('#6ab04a')); }, loose(s => { soilBits(s); s.fix(31, 9, '#ffd84a'); s.fix(32, 9, '#ffe680'); })),
+  ripe: () => layers(soil, s => sunStalk(s, 22),
+    s => { const p = rp('#ffd84a'); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 + .1; leaflet(s, 31 + Math.cos(a) * 5, 17 + Math.sin(a) * 5, a, 9, 2.6, p); } },
+    s => rell(s, 31, 17, 6.5, 6.5, 0, rp('#7a4a22')),
+    loose(s => { soilBits(s); for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) if (x * x + y * y < 22) s.fix(31 + x + (y & 2 ? 1 : 0), 17 + y, '#3a2210');
+      s.fix(28, 14, '#b07a3a'); s.fix(29, 13, '#b07a3a'); })) };
+/* ---------- starfruit: a little bush; ready, ribbed star fruit hang under the leaves ---------- */
+const bushTop = (s, ripe) => { const g = rp('#4e8e3a'), g2 = rp('#62a446'), tr = rp('#7a5634');
+  stem(s, [[31, 49], [31, 34]], tr); stem(s, [[31, 38], [22, 30]], tr); stem(s, [[31, 36], [41, 28]], tr);
+  const pts = ripe ? [[16, 24], [24, 16], [34, 12], [44, 18], [50, 25], [28, 24], [40, 26]] : [[22, 28], [30, 22], [40, 26], [26, 34], [38, 34]];
+  pts.forEach(([x, y], i) => { for (const a of [-2.4, -1.57, -.8, .3, 2.9]) leaflet(s, x, y, a + i * .3, ripe ? 6 : 5, 2.2, i % 2 ? g : g2); }); };
+const starShape = (s, x, y, r) => { const R = 5.4, rr = 2.5, pts = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, d = k % 2 ? rr : R; pts.push([x + Math.cos(a) * d, y + Math.sin(a) * d * 1.15]); } s.poly(pts, r); };
+const STARS = [[17, 37], [44, 38], [30, 33], [54, 33]];
+const starfruit = {
+  young: () => layers(soil, s => bushTop(s, false), loose(soilBits)),
+  ripe: () => layers(soil, s => bushTop(s, true), s => { const f = rp('#f2d44a'); for (const [x, y] of STARS) starShape(s, x, y, f); },
+    loose(s => { soilBits(s); for (const [x, y] of STARS) { s.fix(x - 1, y - 2, '#fff6c0'); s.fix(x - 2, y - 1, '#fff6c0'); s.fix(x, y, '#c89a20'); s.fix(x, y - 6, '#5a7a30'); s.fix(x, y - 7, '#5a7a30'); } })) };
+Object.assign(PLANT, {
+  onion: { young: () => layers(soil, s => onionLeaves(s, false), loose(s => { soilBits(s); for (const x of [19, 32, 45]) { s.fix(x - 1, 48, '#e0b878'); s.fix(x, 48, '#d0a060'); s.fix(x + 1, 48, '#b08040'); } })),
+    ripe: () => layers(soil, onionBulbs, s => onionLeaves(s, true),
+      loose(s => { soilBits(s);
+        /* the papery skin's lines and a root tuft */
+        for (const [x, y, rx, ry] of ONIONS) { for (const o of [-.45, .1, .55]) for (let k = -ry + 2; k < ry - 1; k++) s.fix(Math.round(x + o * rx * Math.sqrt(1 - (k / ry) ** 2)), y + k, '#a8742e');
+          s.fix(x - 2, y - 2, '#f6dcaa'); s.fix(x - 3, y - 1, '#f6dcaa'); for (const d of [-1, 0, 1]) s.fix(x + d, y + ry + 1, '#e8d8b0'); }
+        for (const [x, y] of [[5, 36], [6, 37], [60, 38], [59, 37], [44, 22], [45, 23]]) s.fix(x, y, '#d8c060'); })) },
+  cabbage: cabbage('#a8d878', '#6aaa4e', '#d8f0b8'),
+  wheat,
+  strawberry: berries('#e03a48', '#4e9a3c', '#ffe080'),
+  pumpkin: { young: () => vine('#4e9a3c', ['#ffc23a', '#e08a18', '#c88a18']),
+    ripe: () => fruitOnVine('#4e9a3c', s => { ribbed(s, 32, 43, 15, 10.5, PUMPKIN, 6); stem(s, [[31, 33], [32, 30]], rp('#6a6a30')); s.tone(33, 30, rp('#6a6a30'), 2); }) },
+  goldleaf: { young: () => herb(false), ripe: () => herb(true) },
+  sunbloom,
+  moonmelon: { young: () => vine('#6aa890', ['#e8f0ff', '#a8c8ff', '#98a8c8']),
+    ripe: () => layers(soil, s => { const g = rp('#6aa890'), sg = rp('#4a8a54'); stem(s, [[4, 46], [14, 43], [52, 44], [60, 46]], sg);
+        for (const [x, y, a] of [[10, 40, -.3], [54, 40, .3], [21, 33, -.15], [43, 32, .15]]) { stem(s, [[x + (x < 32 ? 2 : -2), 45], [x, y + 2]], sg); bigLeaf(s, x, y, 10, a, g, 5, .62); } },
+      s => ribbed(s, 32, 44, 16, 9, MELON, 4, rp('#6a8ad0')),
+      loose(s => { soilBits(s); tendril(s, 6, 40, '#7ac0a0'); for (const [x, y] of [[24, 39], [28, 37], [37, 40], [20, 44], [42, 38]]) s.fix(x, y, '#f4f8ff'); s.fix(25, 38, '#dce8ff'); })) },
+  starfruit,
+  /* the hybrids: a parent's shape in the cross's colours */
+  butterspud: { young: PLANT.potato.young,
+    ripe: () => layers(soil, s => { ribbed(s, 19, 52, 7.5, 5, rp('#e0a83a'), 3); ribbed(s, 44, 53, 6.5, 4.4, rp('#d8982e'), 3); }, s => potatoLeaves(s, true),
+      loose(s => { soilBits(s); for (const [x, y] of [[24, 15], [38, 13], [48, 22], [14, 24], [31, 24]]) flower5(s, x, y, '#ffd060', '#e08a18', '#c88a18'); })) },
+  rosehead: cabbage('#e07a98', '#6aaa4e', '#ffd0dc'),
+  honeyberry: berries('#f0b030', '#7aa83e', '#8a5a18') });
 const STAGE = { 0: () => layers(soil, loose(s => { soilBits(s); sown(s); })), 1: sprout };
 A.PLANT_BIG = PLANT;
 /* null where the crop has no big drawing yet: the plot then shows its small one */
