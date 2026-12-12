@@ -259,27 +259,27 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rat` | Giant rat | monsters / people (hand batch 1) | pixel_hand_1.js `rat` (own) | same | polished | pass 3d |
+| `rat` | Giant rat | monsters / people (hand batch 1) | pixel_hand_1.js `rat` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
 | `goblin` | Goblin | monsters / people (hand batch 1) | pixel_hand_1.js `goblin` (own) | same | polished | pass 3d |
-| `wolf` | Grey wolf | monsters / people (hand batch 1) | pixel_hand_1.js `wolf` (own) | same | polished | pass 3d |
-| `scarecrow` | Haunted scarecrow | monsters / people (hand batch 1) | pixel_hand_1.js `scarecrow` (own) | same | polished | pass 3d |
-| `brambleback` | Brambleback | monsters / people (hand batch 1) | pixel_hand_1.js `brambleback` (own) | same | polished | pass 3d |
-| `lanternmoth` | Lantern moth | monsters / people (hand batch 1) | pixel_hand_1.js `lanternmoth` (own) | same | polished | pass 3d |
-| `rilljaw` | Rilljaw | monsters / people (hand batch 1) | pixel_hand_1.js `rilljaw` (own) | same | polished | pass 3d |
-| `tattercap` | Tattercap | monsters / people (hand batch 1) | pixel_hand_1.js `tattercap` (own) | same | polished | pass 3d |
+| `wolf` | Grey wolf | monsters / people (hand batch 1) | pixel_hand_1.js `wolf` (own) | same | polished; views matched 12 Dec (both redrawn to one standing pose) | pass 3d |
+| `scarecrow` | Haunted scarecrow | monsters / people (hand batch 1) | pixel_hand_1.js `scarecrow` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `brambleback` | Brambleback | monsters / people (hand batch 1) | pixel_hand_1.js `brambleback` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `lanternmoth` | Lantern moth | monsters / people (hand batch 1) | pixel_hand_1.js `lanternmoth` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `rilljaw` | Rilljaw | monsters / people (hand batch 1) | pixel_hand_1.js `rilljaw` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `tattercap` | Tattercap | monsters / people (hand batch 1) | pixel_hand_1.js `tattercap` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
 | `rootbound` | The Rootbound | monsters / people (hand batch 1) | pixel_hand_1.js `rootbound` (own) | same | polished | pass 3d |
-| `goblin_slinger` | Goblin slinger | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_slinger` (own) | same | polished | pass 3d |
+| `goblin_slinger` | Goblin slinger | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_slinger` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
 | `thicket_spider` | Thicket spider | monsters / people (hand batch 1) | pixel_hand_1.js `thicket_spider` (own) | same | polished | pass 3d |
-| `goblin_hexer` | Goblin hexer | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_hexer` (own) | same | polished | pass 3d |
-| `goblin_brute` | Goblin brute | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_brute` (own) | same | polished | pass 3d |
-| `poacher` | Poacher | monsters / people (hand batch 1) | pixel_hand_1.js `poacher` (own) | same | polished | pass 3d |
+| `goblin_hexer` | Goblin hexer | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_hexer` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `goblin_brute` | Goblin brute | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_brute` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `poacher` | Poacher | monsters / people (hand batch 1) | pixel_hand_1.js `poacher` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
 | `mossback_spider` | Mossback spider | monsters / people (hand batch 1) | pixel_hand_1.js `mossback_spider` (own) | same | polished | pass 3d |
-| `barrow_ghoul` | Barrow ghoul | monsters / people (hand batch 1) | pixel_hand_1.js `barrow_ghoul` (own) | same | polished | pass 3d |
-| `grave_robber` | Grave robber | monsters / people (hand batch 1) | pixel_hand_1.js `grave_robber` (own) | same | polished | pass 3d |
-| `bramble_witch` | Bramble witch | monsters / people (hand batch 1) | pixel_hand_1.js `bramble_witch` (own) | same | polished | pass 3d |
-| `dire_wolf` | Dire wolf | monsters / people (hand batch 1) | pixel_hand_1.js `dire_wolf` (own) | same | polished | pass 3d |
-| `mudling` | Mudling | monsters / people (hand batch 1) | pixel_hand_1.js `mudling` (own) | same | polished | pass 3d |
-| `goblin_raider` | Goblin raider | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_raider` (own) | same | polished | pass 3d |
+| `barrow_ghoul` | Barrow ghoul | monsters / people (hand batch 1) | pixel_hand_1.js `barrow_ghoul` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `grave_robber` | Grave robber | monsters / people (hand batch 1) | pixel_hand_1.js `grave_robber` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `bramble_witch` | Bramble witch | monsters / people (hand batch 1) | pixel_hand_1.js `bramble_witch` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `dire_wolf` | Dire wolf | monsters / people (hand batch 1) | pixel_hand_1.js `dire_wolf` (own) | same | polished; views matched 12 Dec (front redrawn to the side; side eye made the milky scarred left eye) | pass 3d |
+| `mudling` | Mudling | monsters / people (hand batch 1) | pixel_hand_1.js `mudling` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `goblin_raider` | Goblin raider | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_raider` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
 
 ### Tower floors
 
