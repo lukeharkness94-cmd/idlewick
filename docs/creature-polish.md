@@ -259,27 +259,27 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rat` | Giant rat | monsters / people (hand batch 1) | pixel_hand_1.js `rat` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `goblin` | Goblin | monsters / people (hand batch 1) | pixel_hand_1.js `goblin` (own) | same | polished | pass 3d |
-| `wolf` | Grey wolf | monsters / people (hand batch 1) | pixel_hand_1.js `wolf` (own) | same | polished; views matched 12 Dec (both redrawn to one standing pose) | pass 3d |
-| `scarecrow` | Haunted scarecrow | monsters / people (hand batch 1) | pixel_hand_1.js `scarecrow` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `rat` | Giant rat | monsters / people (hand batch 1) | pixel_hand_1.js `rat` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (long low rat, body three times its height, tail on the ground, plantigrade hind feet) | pass 3d |
+| `goblin` | Goblin | monsters / people (hand batch 1) | pixel_hand_1.js `goblin` (own) | same | polished; anatomy redrawn 12 Dec (chibi body: legs 61% chin to sole with knees, neck, arms to mid-thigh) | pass 3d |
+| `wolf` | Grey wolf | monsters / people (hand batch 1) | pixel_hand_1.js `wolf` (own) | same | polished; views matched 12 Dec (both redrawn to one standing pose); anatomy redrawn 12 Dec (longer body, hocks and wrists, slim legs, brush to the hock) | pass 3d |
+| `scarecrow` | Haunted scarecrow | monsters / people (hand batch 1) | pixel_hand_1.js `scarecrow` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (crossbar narrows to its end in profile, forearm folds off the bar) | pass 3d |
 | `brambleback` | Brambleback | monsters / people (hand batch 1) | pixel_hand_1.js `brambleback` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `lanternmoth` | Lantern moth | monsters / people (hand batch 1) | pixel_hand_1.js `lanternmoth` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `rilljaw` | Rilljaw | monsters / people (hand batch 1) | pixel_hand_1.js `rilljaw` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `tattercap` | Tattercap | monsters / people (hand batch 1) | pixel_hand_1.js `tattercap` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `rootbound` | The Rootbound | monsters / people (hand batch 1) | pixel_hand_1.js `rootbound` (own) | same | polished | pass 3d |
-| `goblin_slinger` | Goblin slinger | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_slinger` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `thicket_spider` | Thicket spider | monsters / people (hand batch 1) | pixel_hand_1.js `thicket_spider` (own) | same | polished | pass 3d |
-| `goblin_hexer` | Goblin hexer | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_hexer` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `goblin_brute` | Goblin brute | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_brute` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `poacher` | Poacher | monsters / people (hand batch 1) | pixel_hand_1.js `poacher` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `mossback_spider` | Mossback spider | monsters / people (hand batch 1) | pixel_hand_1.js `mossback_spider` (own) | same | polished | pass 3d |
-| `barrow_ghoul` | Barrow ghoul | monsters / people (hand batch 1) | pixel_hand_1.js `barrow_ghoul` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `grave_robber` | Grave robber | monsters / people (hand batch 1) | pixel_hand_1.js `grave_robber` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `bramble_witch` | Bramble witch | monsters / people (hand batch 1) | pixel_hand_1.js `bramble_witch` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `dire_wolf` | Dire wolf | monsters / people (hand batch 1) | pixel_hand_1.js `dire_wolf` (own) | same | polished; views matched 12 Dec (front redrawn to the side; side eye made the milky scarred left eye) | pass 3d |
+| `lanternmoth` | Lantern moth | monsters / people (hand batch 1) | pixel_hand_1.js `lanternmoth` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (profile: abdomen joined to the thorax, six legs and head on the thorax, no neck) | pass 3d |
+| `rilljaw` | Rilljaw | monsters / people (hand batch 1) | pixel_hand_1.js `rilljaw` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (flat giant salamander: long and low, sprawled legs, finned tail, tiny teeth) | pass 3d |
+| `tattercap` | Tattercap | monsters / people (hand batch 1) | pixel_hand_1.js `tattercap` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (fly-agaric red cap, round warts, gills in profile, ring collar and bulb) | pass 3d |
+| `rootbound` | The Rootbound | monsters / people (hand batch 1) | pixel_hand_1.js `rootbound` (own) | same | polished; anatomy redrawn 12 Dec (one stoop in both views, tapering branch arms, root legs with knees, base wider than shoulders) | pass 3d |
+| `goblin_slinger` | Goblin slinger | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_slinger` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (chibi body with knees, a real throwing stance) | pass 3d |
+| `thicket_spider` | Thicket spider | monsters / people (hand batch 1) | pixel_hand_1.js `thicket_spider` (own) | same | polished; anatomy redrawn 12 Dec (orb-weaver: knees above the body, cephalothorax and round abdomen, eight legs from the front) | pass 3d |
+| `goblin_hexer` | Goblin hexer | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_hexer` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (chibi body under the robe, shanks and feet below the hem) | pass 3d |
+| `goblin_brute` | Goblin brute | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_brute` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (heavy build: column legs, barrel chest, fist hanging to the knee) | pass 3d |
+| `poacher` | Poacher | monsters / people (hand batch 1) | pixel_hand_1.js `poacher` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (boots and knees, wolf cap sized to the crown, hatchet clear of the face) | pass 3d |
+| `mossback_spider` | Mossback spider | monsters / people (hand batch 1) | pixel_hand_1.js `mossback_spider` (own) | same | polished; anatomy redrawn 12 Dec (tarantula: face end with eyes, fangs and palps, hairy legs with knees above the body) | pass 3d |
+| `barrow_ghoul` | Barrow ghoul | monsters / people (hand batch 1) | pixel_hand_1.js `barrow_ghoul` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (crouched biped with a long C spine, elbows below the shoulders) | pass 3d |
+| `grave_robber` | Grave robber | monsters / people (hand batch 1) | pixel_hand_1.js `grave_robber` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (spade over the shoulder, sack on the back, long coat, knees) | pass 3d |
+| `bramble_witch` | Bramble witch | monsters / people (hand batch 1) | pixel_hand_1.js `bramble_witch` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (aged stoop, shawl from the shoulders, feet under the hem) | pass 3d |
+| `dire_wolf` | Dire wolf | monsters / people (hand batch 1) | pixel_hand_1.js `dire_wolf` (own) | same | polished; views matched 12 Dec (front redrawn to the side; side eye made the milky scarred left eye); anatomy redrawn 12 Dec (heavier wolf, no back spikes, hackle ruff, size 1.0 m) | pass 3d |
 | `mudling` | Mudling | monsters / people (hand batch 1) | pixel_hand_1.js `mudling` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
-| `goblin_raider` | Goblin raider | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_raider` (own) | same | polished; views matched 12 Dec (front redrawn to the side) | pass 3d |
+| `goblin_raider` | Goblin raider | monsters / people (hand batch 1) | pixel_hand_1.js `goblin_raider` (own) | same | polished; views matched 12 Dec (front redrawn to the side); anatomy redrawn 12 Dec (creeping crouch on bent knees, sack on the shoulder) | pass 3d |
 
 ### Tower floors
 
