@@ -313,7 +313,7 @@ function districtFor(town, kind, key, o = {}) {
        (the work rig draws the dummy at the hero's scale), the weapon rack and water butt on the left, the sand pit on
        the right; the middle of the picture is left clear for the hero and the target */
     skyBand(P, T, st, rnd, 60); P.ridge(T.hills[0], 48, 4, town.length); backTown(P, T, st, rnd, 60); P.ridge(T.hills[1], 62, 2, town.length + 4);
-    const earth = mix(T.ground, '#9a7a56', .6), earthLt = mix(earth, '#f0dcb0', .3), earthDk = mix(earth, '#2a1a10', .25);
+    const earth = mix(T.ground, '#a8865e', .82), earthLt = mix(earth, '#f0dcb0', .3), earthDk = mix(earth, '#2a1a10', .25);
     f(earth, 0, 72, DW, DH - 72); f(mix(earth, '#ffffff', .15), 0, 72, DW, 1);
     const fc = mix(st.walls[0], '#5a3a26', .6); for (let q = 2; q < DW; q += 16) { f(fc, q, 58, 3, 16); f(mix(fc, '#ffffff', .2), q, 58, 1, 16); f(fc, q + 1, 56, 1, 2); } f(fc, 0, 61, DW, 2); f(fc, 0, 67, DW, 2); fenceFine(P, fc, 2, DW, 16, 58, 16, [[61, 2], [67, 2]]);
     ell(earthLt, 120, 93, 64, 5.5); ell(mix(earthLt, '#ffffff', .12), 120, 92.6, 44, 3.4);
@@ -326,7 +326,7 @@ function districtFor(town, kind, key, o = {}) {
     f(DPAL.woodDk, 58, 78, 9, 11); f(DPAL.wood, 58, 78, 9, 1); f(DPAL.iron, 58, 81, 9, 1); f(DPAL.iron, 58, 86, 9, 1); f('#3a4a5a', 59, 79, 7, 1);
     f('#d8b860', 66, 84, 14, 6); f('#f0d890', 66, 84, 14, 1); f('#8a6a30', 70, 84, 1, 6); f('#8a6a30', 76, 84, 1, 6);
     /* the sand pit: a raked oval in a board edging */
-    const sand = mix(T.ground, '#e0cc98', .7); f(DPAL.wood, 160, 85, 66, 2); f(DPAL.woodLt, 160, 85, 66, 1); ell(sand, 193, 92, 32, 5); f(DPAL.woodDk, 160, 97, 66, 2); f(DPAL.woodDk, 160, 85, 2, 14); f(DPAL.woodDk, 224, 85, 2, 14);
+    const sand = mix(T.ground, '#e8d4a0', .9); f(DPAL.wood, 160, 85, 66, 2); f(DPAL.woodLt, 160, 85, 66, 1); ell(sand, 193, 92, 32, 5); f(DPAL.woodDk, 160, 97, 66, 2); f(DPAL.woodDk, 160, 85, 2, 14); f(DPAL.woodDk, 224, 85, 2, 14);
     /* a pennant on the far fence post */ f(DPAL.woodDk, 210, 44, 1, 16); for (let j = 0; j < 4; j++) f(j % 2 ? '#b8483a' : '#c8584a', 211, 45 + j, 7 - j * 1.6, 1);
     if (P.K > 1) { const { hair, dot, grain, u } = P;
       /* packed earth: grit, scuffs and the circle of footprints round the pell */ grain([earthDk, earthLt, mix(earth, '#000000', .12)], 0, 73, DW, 27, 2200);
