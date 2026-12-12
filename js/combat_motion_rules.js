@@ -37,7 +37,7 @@ const BY_ID = {
   hollow_wight: 'spirit', ice_wight: 'spirit', yeti: 'giant', giant_eland: 'beast', bramble_witch: 'biped', bog_hag: 'biped', pirate_bosun: 'biped', sky_pirate: 'biped', pheasant: 'beast', magma_golem: 'giant', cloud_giant: 'giant', mudling: 'blob',
   gnarlroot: 'plant', rookmother: 'flier', brinemaw: 'swarm', lanternjack: 'biped', hoarfang: 'beast', cairnwarden: 'giant', bellringer: 'spirit',
   gallowmoth: 'flier', slagmaw: 'blob', ashmatriarch: 'flier', stormram: 'beast', cloudbreaker: 'flier',
-  tw_squeak: 'beast', tw_greenknight: 'biped', tw_keeper: 'biped', tw_rimebeard: 'giant', tw_abbot: 'biped', tw_ashka: 'biped', tw_bellringer: 'biped',
+  tw_squeak: 'biped', tw_greenknight: 'biped', tw_keeper: 'biped', tw_rimebeard: 'giant', tw_abbot: 'biped', tw_ashka: 'biped', tw_bellringer: 'biped',
   tw_shadow: 'spirit', walrus: 'crawler', elephant_seal: 'crawler'
 };
 /* by the data's body type, then by name: what a new creature falls into without anyone listing it */
