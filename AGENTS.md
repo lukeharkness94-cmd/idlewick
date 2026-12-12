@@ -41,7 +41,9 @@ dated line to the history file.
 - **Visual changes are delivered with screenshots** of the rebuilt game that you have looked at yourself, naming any
   test fixture (granted levels, coins, items). Design the game for desktop and laptop only (owner, 11 Dec 2026:
   "STOP adjusting for phones. We're no longer working for mobile phones"): make no phone adjustments or phone rules, visual checks use desktop and laptop sizes, and a test's failing phone-size check is removed
-  rather than fixed. Check short laptop windows and standard desktops.
+  rather than fixed. Design and check first at 1920 × 1080 and larger (owner, 12 Dec 2026: "We should be prioritising
+  1920x1080 and above screens. They're the most common"), then QHD 2560 × 1440; laptop windows only need to stay
+  usable, with nothing you act on cut off.
   For major layout changes, also check QHD, ultrawide, 4K and Retina-style 2× device pixel density at representative
   Mac laptop viewport sizes. Record the browser viewport in CSS pixels separately from its device pixel density.
 - **Integration gate** (owner, 16 Nov): before replacing or rebuilding a system, audit its connections (saves and earned

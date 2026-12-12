@@ -41,21 +41,19 @@ UI.render=fresh=>{
  const view=document.getElementById('view');if(!view)return;
  const skill=D.SKILLS.find(s=>s.page===UI.view);
  if(UI.view==='combat'){view.querySelector('.howfight')?.remove();}
- if((skill&&Q.skillUnlocked(skill.id)||UI.view==='combat')&&!view.querySelector('.locked-page')){
-  // Detailed descriptions are available on demand; first-use lessons remain inline.
-  view.querySelectorAll('.guidep').forEach(e=>e.remove());
-  const help=document.createElement('div');help.className='page-help';help.innerHTML=`<button class="btn sm" data-do="pagehelp">${ico('book')} How to use ${esc(skill?.name||'Combat')}</button>`;
-  // Full-height workspaces keep help in their header so it cannot cover the last option.
-  const magicTools=view.querySelector('.magic-shortcuts');
-  if(magicTools){
-   help.classList.add('in-head');
-   help.querySelector('button').setAttribute('aria-label','How to use Magic');
-   help.querySelector('button').innerHTML=`${ico('book')} Help`;
-   magicTools.append(help);
-  }else{
-   const farmHead=window.innerWidth>860&&view.querySelector('.farm-estate .estate-controls .phead');
-   if(farmHead){help.classList.add('in-head');farmHead.append(help);}else view.append(help);
-  }
- }
+ placeHelp(view,skill);
 };
+/* "How to use <skill>" lives in the top bar beside the bell (owner, 12 Dec 2026: no blank space; it took a row of its
+   own or floated over the page), shown only on a skill page or Combat. */
+function placeHelp(view=document.getElementById('view'),skill=D.SKILLS.find(s=>s.page===UI.view)){
+ const btns=document.querySelector('#hud .h-btns');btns?.querySelector('.hud-help')?.remove();
+ if(!view||!btns)return;
+ if((skill&&Q.skillUnlocked(skill.id)||UI.view==='combat')&&!view.querySelector('.locked-page')){
+  view.querySelectorAll('.guidep').forEach(e=>e.remove());
+  const name=`How to use ${skill?.name||'Combat'}`,b=document.createElement('button');
+  b.className='iconb hud-help';b.dataset.do='pagehelp';b.setAttribute('aria-label',name);b.dataset.tip='text:'+name;b.innerHTML=ico('book');
+  btns.insertBefore(b,btns.querySelector('.bellb')||btns.firstChild);
+ }
+}
+const hud=UI.renderHud;if(hud)UI.renderHud=(...a)=>{const r=hud(...a);placeHelp();return r;};
 })();

@@ -222,10 +222,12 @@ UI.inventoryPicker = () => '';
 UI.packGrid = () => {
   const ids = UI.packVisible();
   if (!ids.length) return UI.packSorted().length ? UI.emptyState('lens', 'You checked the side pocket too. Nothing.', 'No matches.', 'sm') : UI.emptyState('crate', 'Just crumbs, and a button you don’t remember losing.', 'Your backpack is empty.', 'sm');
-  return ids.map(id => { const spare = D.ITEMS[id].slot !== 'ammo' && S().equip[D.ITEMS[id].slot] === id; return `<button class="slot ${UI.sel === id && UI.selFrom === 'pack' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="pack" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().inv[id]} ${spare ? 'spare copies' : 'in backpack'}">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().inv[id])}</span>${spare ? '<span class="spare-tag">Spare</span>' : ''}${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`; }).join('');
+  /* the free slots show as empty cells while the whole pack is listed, so the grid shows the backpack's size (owner, 12 Dec 2026: no blank space) */
+  const free = ids.length === UI.packSorted().length ? Math.max(0, DQ.packMax() - DQ.packSlots()) : 0;
+  return ids.map(id => { const spare = D.ITEMS[id].slot !== 'ammo' && S().equip[D.ITEMS[id].slot] === id; return `<button class="slot ${UI.sel === id && UI.selFrom === 'pack' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="pack" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().inv[id]} ${spare ? 'spare copies' : 'in backpack'}">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().inv[id])}</span>${spare ? '<span class="spare-tag">Spare</span>' : ''}${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`; }).join('') + '<span class="slot-free" aria-hidden="true"></span>'.repeat(free);
 };
 UI.detail = (id, from) => {
-  if (!id || !DQ.have(id)) return `<div class="detail detail-empty"><span class="k">Item details</span><p class="dim">Select an item.</p></div>`;
+  if (!id || !DQ.have(id)) return `<div class="detail detail-empty">${UI.emptyState('lens', 'Nothing in hand yet.', 'Click an item to see what it does and use it.')}</div>`;
   const it = D.ITEMS[id], n = from === 'bank' ? (S().bank[id] || 0) : (S().inv[id] || 0), can = it.slot ? DQ.canEquip(id) : null;
   const btns = [];
   if (it.slot) btns.push(can.equipped ? '<span class="spare-explanation">Already equipped · this is a spare copy</span>' : `<button class="btn ${can.ok ? 'primary' : ''}" data-do="equip" data-a="${id}" ${can.ok ? '' : `data-tip="text:${esc(can.why)}"`}>Equip ${esc(it.name)}${can.ok ? '' : ' (locked)'}</button>`);
@@ -262,7 +264,7 @@ UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small clas
 UI.V.achievements = () => {
   const f = UI.achFilter || 'todo', done = D.ACH.filter(a => S().ach[a.id]).length;
   const list = D.ACH.filter(a => f === 'all' || (f === 'done' ? S().ach[a.id] : !S().ach[a.id])).sort((a, b) => (!!S().ach[b.id] - !!S().ach[a.id]) || (Math.min(1, b.val() / b.goal) - Math.min(1, a.val() / a.goal)));
-  const cut = f === 'todo' && !UI.achAll && list.length > 12, shown = cut ? list.slice(0, 12) : list;
+  const cut = f === 'todo' && !UI.achAll && innerWidth <= 860 && list.length > 12, shown = cut ? list.slice(0, 12) : list;
   return `<section class="panel shophead"><div><h2>${done} of ${D.ACH.length} earned</h2></div><div class="tabs">${[['all', 'All'], ['todo', 'In progress'], ['done', 'Earned']].map(([k, n]) => `<button class="tab ${f === k ? 'on' : ''}" data-do="achfilter" data-a="${k}">${n}</button>`).join('')}</div></section>
     <div class="achgrid">${shown.map(a => { const v = Math.min(a.goal, a.val() || 0), ok = !!S().ach[a.id]; return `<div class="ach ${ok ? 'ok' : ''}"><span class="ai">${ico(ok ? a.ic : a.ic)}</span><div><b>${a.name}</b><small>${a.desc}</small><span class="bar"><i style="width:${v / a.goal * 100}%"></i></span><small class="mono">${ok ? 'Earned' : `${fmtK(v)} / ${fmtK(a.goal)}`} · ${ico('coin')}${fmt(a.coins)}</small></div></div>`; }).join('') || (f === 'done' ? UI.emptyState('shelf', 'A shelf, dusted and waiting.', 'Achievements you earn will sit here.') : UI.emptyState('shelf', 'Nothing left to chase. The shelf is starting to sag.', 'Every achievement is earned.'))}</div>${cut ? `<div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn" data-do="achall">Show all ${list.length} in progress</button></div>` : ''}`;
 };
@@ -462,7 +464,6 @@ document.addEventListener('change', e => {
   if (input === 'research-choice') { UI.tab.researchChoice = t.value; UI.render(false); }
   if (input === 'farm-seed') UI.DO.seed(t.value);
   if (input === 'house-furniture') { UI.tab.houseFurniture = t.value; UI.render(false); }
-  if (input === 'hire-choice') { UI.tab.hireChoice = +t.value; UI.render(false); }
   if (input === 'settings-category') { UI.tab.settingsPanel = t.value; UI.render(false); }
   if (input === 'house-room') { UI.tab.houseRoom = t.value; UI.render(false); }
   if (input === 'worker-choice') { UI.tab.workerChoice = t.value; UI.render(false); }

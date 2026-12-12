@@ -219,8 +219,10 @@
   function shipyard() {
     const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0];
     const [id, name] = selected;
-    const fleet = D.BOATS.map(([boat, label]) =>
-      `<button class="btn ${id === boat ? 'on' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}">${Q.esc(label)}${Q.have(boat) ? ' ✓' : ''}</button>`).join('');
+    /* the five hulls are picture cards across the top, the chosen one's parts below (owner, 12 Dec 2026: use the
+       page's height; what you click is the biggest thing) */
+    const fleet = D.BOATS.map(([boat, label, tier, lvl, , , col]) => { const pic = Q.pixelArt.townBoat(tier, col), own = Q.have(boat), started = (Q.S.shipyard?.[boat] || []).some(n => n > 0);
+      return `<button class="yard-hull ${id === boat ? 'on' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}"><img src="${pic.toDataURL()}" width="${pic.width * 3}" height="${pic.height * 3}" alt=""><b>${Q.esc(label)}</b><small>${own ? 'Moored ✓' : started ? 'Under construction' : Q.lvl('sailing') >= lvl ? 'Not started' : `Sailing ${lvl}`}</small></button>`; }).join('');
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
       const available = Math.min(count - fitted, Q.have(item));
@@ -228,9 +230,9 @@
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
-    return `<section class="panel shipyard"><nav class="btnrow wrap" aria-label="Ships">${fleet}</nav>
+    return `<section class="panel shipyard"><nav class="yard-fleet" aria-label="Ships">${fleet}</nav>
       <div class="yard-details"><figure><img src="${drawing.toDataURL()}" width="${drawing.width * 3}" height="${drawing.height * 3}" alt="${Q.esc(name)}"></figure>
-      <div><h2>${Q.esc(name)}</h2><p>${Q.have(id) ? 'Moored' : 'Under construction'}</p>${rows}
+      <div><h2>${Q.esc(name)}</h2><p>${Q.have(id) ? 'Moored' : (Q.S.shipyard?.[id] || []).some(n => n > 0) ? 'Under construction' : 'Not started'}</p>${rows}
       <p class="sm">Voyages for this hull · ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
   }
   const sailing = UI.V.sailing;

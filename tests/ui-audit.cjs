@@ -40,7 +40,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.locator('.modal .m-act .btn').first().click();
  await p.waitForFunction(()=>!document.querySelector('.modal'),null,{timeout:5000});
  /* Help opens the same guide whenever the player wants it */
- await p.locator('.page-help [data-do="pagehelp"]').click();
+ await p.locator('[data-do="pagehelp"]').click();
  assert.match(await p.locator('.modal .m-body').innerText(),/Try this/);
  await p.evaluate(()=>{DQ.closeModal();DQ.go('overview');DQ.go('hunting');});await p.waitForTimeout(400);
  /* 6 Dec 2026: unlocks earned together wait their turn and show one after another (js/new_moment.js), so the others

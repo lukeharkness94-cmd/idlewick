@@ -85,7 +85,7 @@ const { chromium } = require('playwright');
     await page.evaluate(() => { DQ.go('magic'); });
     const help = page.getByRole('button', { name: 'How to use Magic' });
     await help.waitFor();
-    assert.ok(await help.evaluate(button => button.closest('.magic-shortcuts')), 'Help is in the header, clear of the spell list');
+    assert.ok(await help.evaluate(button => !!button.closest('#hud') && !button.closest('#view')), 'Help is in the top bar, clear of the spell list');
     await shot('idlewick-magic-help');
 
     await page.evaluate(() => {

@@ -119,17 +119,19 @@ UI.V.hirelings = () => {
       ${w.skill === 'farming' ? `<div class="btnrow"><button class="btn sm ${w.task ? '' : 'primary'}" data-do="assign" data-a="${w.id}" data-b="${w.task ? '' : 'farm'}">${w.task ? 'Stop tending' : 'Start tending the farm'}</button></div><small class="dim">Harvests and replants ripe crops and collects from your animals.</small>` : `<label class="page-picker" for="worker-task">Job${UI.choiceButtons(`<select id="worker-task" data-in="worker-task" data-a="${w.id}"><option value="" ${w.task ? '' : 'selected'}>Rest</option>${opts}</select>`)}</label>`}
       ${made ? `<div class="rws"><span class="k">Sent to bank</span>${made}</div>` : ''}</section>`;
   }).join('');
-  const selectedCandidate = Math.min(UI.tab.hireChoice || 0, S().hire.cands.length - 1);
-  const candidate = S().hire.cands[selectedCandidate];
-  const candidateSkill = candidate && D.SK[candidate.skill], trait = candidate && D.HIRE_TRAITS.find(t => t[0] === candidate.trait);
-  const canHire = candidate && S().coins >= candidate.fee && ws.length < slots;
-  const cands = candidate ? `<div class="cand" style="--c:${candidateSkill.col}"><span class="w-ic">${ico(candidate.skill)}</span><div><b>${esc(candidate.name)}</b><small data-tip="text:${candidateSkill.name} level ${candidate.lvl}">Lv ${candidate.lvl}</small><small><b>${trait[0]}</b> · ${trait[3]}</small><small class="mono" data-tip="text:Wage: ${candidate.wage} coins a minute">${ico('coin')}${candidate.wage}/min</small></div><button class="btn sm ${canHire ? 'primary' : ''}" data-do="hire" data-a="${selectedCandidate}" ${canHire ? '' : 'disabled'}>Hire · ${fmt(candidate.fee)}</button></div>` : '<p>No candidates right now.</p>';
+  /* every candidate on the board is a row with its own Hire button (owner, 12 Dec 2026: what people click is the most
+     prominent thing, and the board's height is used) */
+  const cands = S().hire.cands.length ? S().hire.cands.map((candidate, i) => {
+    const candidateSkill = D.SK[candidate.skill], trait = D.HIRE_TRAITS.find(t => t[0] === candidate.trait);
+    const canHire = S().coins >= candidate.fee && ws.length < slots;
+    return `<div class="cand" style="--c:${candidateSkill.col}"><span class="w-ic">${(DQ.workerArt && DQ.workerArt(candidate.skill)) || ico(candidate.skill)}</span><div><b>${esc(candidate.name)}</b><small>${candidateSkill.name} · level ${candidate.lvl}</small><small><b>${trait[0]}</b> · ${trait[3]}</small><small class="mono" data-tip="text:Wage: ${candidate.wage} coins a minute">${ico('coin')}${candidate.wage}/min</small></div><button class="btn ${canHire ? 'primary' : ''}" data-do="hire" data-a="${i}" ${canHire ? '' : `disabled data-tip="text:${ws.length >= slots ? 'Every bed is taken' : 'Not enough coins'}"`}>Hire · ${fmt(candidate.fee)}</button></div>`;
+  }).join('') : '<p>No candidates right now.</p>';
   const free = GT() - S().hire.at >= 600000;
   const hiring = UI.tab.workersView === 'hire' || !ws.length;
   return `<section class="panel shophead"><div><span class="k">Workers</span><h2>${ws.length} of ${slots} bed${slots > 1 ? 's' : ''} filled</h2><small class="dim">Items go to your bank · wages paid per minute</small></div></section>
     <div class="tabs worker-mobile-tabs"><button class="tab ${hiring ? '' : 'on'}" data-do="tab" data-a="workersView" data-b="team">Your team</button><button class="tab ${hiring ? 'on' : ''}" data-do="tab" data-a="workersView" data-b="hire">Hire</button></div>
     <div class="worker-panels"><div class="worker-team ${hiring ? 'mobile-hide' : ''}">${mine ? `<label class="panel page-picker" for="worker-choice">Worker${UI.choiceButtons(`<select id="worker-choice" data-in="worker-choice">${ws.map(w=>`<option value="${w.id}" ${w === selectedWorker ? 'selected' : ''}>${esc(w.name)} · ${D.SK[w.skill].name}</option>`).join('')}</select>`)}</label>${mine}` : `<section class="panel">${UI.emptyState('table', 'Two stools, one mug, no takers.', 'Your team is empty. Hire a worker to get started.')}</section>`}</div>
-    <section class="panel worker-board ${hiring ? '' : 'mobile-hide'}"><div class="phead"><h2>Hiring board</h2><span class="btnrow"><small class="mono" data-b="hirewait"></small><button class="btn sm" data-do="refreshboard">${free ? 'Refresh (free)' : 'Refresh · 100'}</button></span></div><label class="page-picker" for="hire-choice">Candidate${UI.choiceButtons(`<select id="hire-choice" data-in="hire-choice">${S().hire.cands.map((c,i)=>`<option value="${i}" ${i === selectedCandidate ? 'selected' : ''}>${esc(c.name)} · ${D.SK[c.skill].name}</option>`).join('')}</select>`)}</label><div class="cands">${cands}</div></section></div>`;
+    <section class="panel worker-board ${hiring ? '' : 'mobile-hide'}"><div class="phead"><h2>Hiring board</h2><span class="btnrow"><small class="mono" data-b="hirewait"></small><button class="btn sm" data-do="refreshboard">${free ? 'Refresh (free)' : 'Refresh · 100'}</button></span></div><div class="cands">${cands}</div></section></div>`;
 };
 
 /* ---------- Bestiary and creatures ---------- */

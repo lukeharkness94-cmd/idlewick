@@ -479,7 +479,9 @@ DQ.introWanted = ({ letter = false } = {}) => {
 /* replay from the Journal */
 if (UI && UI.V && UI.V.journal) {
   const j0 = UI.V.journal;
-  UI.V.journal = (...a) => `<div class="in-replay"><button class="btn sm" data-do="introreplay">${DQ.ico('candle')} Watch the opening again</button></div>` + j0(...a);
+  /* the replay sits with the journal's own buttons (owner, 12 Dec 2026: it floated on its own row over the backdrop) */
+  UI.V.journal = (...a) => { const h = j0(...a), b = `<button class="btn sm" data-do="introreplay">${DQ.ico('candle')} Watch the opening again</button>`, at = '<button class="btn sm" data-do="copystory">';
+    return h.includes(at) ? h.replace(at, b + at) : `<div class="in-replay">${b}</div>` + h; };
   UI.DO.introreplay = () => DQ.playIntro();
 }
 })();

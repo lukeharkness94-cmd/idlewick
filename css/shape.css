@@ -463,3 +463,141 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 /* the compact top bar: the pack's count is a small plate at the icon's corner, not lettering over the picture */
 html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{top:2px!important;right:2px!important;padding:1px 4px;border-radius:6px;background:#f6f6f3;color:#23272c;opacity:1!important}
 html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
+
+/* ── Pages fill the window (owner, 12 Dec 2026: "Check that there's no unnecessary blank space anywhere ... the vertical
+   space is taken up where possible"; designed first at 1920 × 1080). On desktop the page's last block reaches the
+   bottom of the window, side-by-side panels share that height, and a column's last panel takes what is left. What
+   the panel holds then uses the height (bigger pictures, more of the grid, a centred empty page), page by page below. */
+@media (min-width:861px){
+  :root:root #app>main>#view:not(:has(> .scholarship-grid)){display:flex;flex-direction:column}
+  :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
+  :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
+  :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
+  :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
+  /* a panel whose only content is an empty page shows it centred, at twice its size */
+  :root:root #view .panel:has(> .empty-state){display:flex;flex-direction:column}
+  :root:root #view .panel>.empty-state{flex:1 0 auto;justify-content:center}
+}
+/* Hero page (owner, 12 Dec 2026): three columns that reach the bottom. Equipment, then preparations and appearance
+   (both about what you wear) down the left; the backpack in the middle with every slot shown at the 64 px picture
+   size; the selected item's details and its buttons (equip, eat, sell) the full height of the right. */
+@media (min-width:861px){
+  :root:root #view>.character-layout{grid-template-columns:330px minmax(0,1fr) 400px!important;grid-template-rows:minmax(0,1fr) auto auto!important;align-items:stretch!important}
+  html.lw-1600:root #view>.character-layout{grid-template-columns:300px minmax(0,1fr) 340px!important}
+  :root:root #view>.character-layout>.col{display:contents!important}
+  :root:root #view>.character-layout>.paper{grid-column:1!important;grid-row:1!important}
+  :root:root #view>.character-layout>.col>.loadouts{grid-column:1!important;grid-row:2!important;margin:0!important}
+  :root:root #view>.character-layout>.col>.appearance-side{grid-column:1!important;grid-row:3!important}
+  :root:root #view>.character-layout>.col>section:first-child{grid-column:2!important;grid-row:1 / -1!important;min-height:0;overflow-y:auto}
+  :root:root #view>.character-layout>.col>#detailbox{grid-column:3!important;grid-row:1 / -1!important;position:static!important;min-height:0;overflow-y:auto}
+  :root:root #view #packgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:8px!important}
+  :root:root #view #packgrid>.slot>:first-child{width:64px!important;height:64px!important}
+  :root:root #view #packgrid>.slot-free{aspect-ratio:1;border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
+}
+@media (min-width:861px){
+  :root:root #view #detailbox:has(> .detail-empty){display:flex!important;flex-direction:column}
+  :root:root #view #detailbox>.detail-empty{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+  /* a team, hiring board or similar two-panel row: the empty side's picture sits centred in its full height */
+  :root:root #view .worker-panels>.panel{display:flex;flex-direction:column}
+  :root:root #view .worker-panels>.panel>.empty-state{flex:1 0 auto;justify-content:center}
+}
+@media (min-width:861px){
+  :root:root #view .worker-panels>.worker-team{display:flex;flex-direction:column;gap:var(--sp-3)}
+  :root:root #view .worker-panels>.worker-team>.panel:last-child{flex:1 0 auto;display:flex;flex-direction:column}
+  :root:root #view .worker-panels>.worker-team>.panel:last-child>.empty-state{flex:1 0 auto;justify-content:center}
+  :root:root #view .worker-board .cands{gap:var(--sp-3)}
+  :root:root #view .worker-board .cand{padding:var(--sp-3) var(--sp-4);gap:var(--sp-4)}
+  :root:root #view .worker-board .cand .w-ic{width:80px;height:80px;border-radius:var(--r-act)}
+  :root:root #view .worker-board .cand .w-ic img{width:64px!important;height:64px!important}
+  :root:root #view .worker-board .cand>div>b{font-size:var(--fs-h3)}
+}
+/* Tools: each tool is a tall card (its 64 px picture, name, speed, the ten upgrade pips, then a full-width Upgrade
+   button); the two panels share the page's height. House before it is bought: the cottage large, its needs and
+   the Buy button under it. */
+@media (min-width:861px){
+  :root:root #view>.toolsp{flex:1 0 auto!important;display:flex;flex-direction:column}
+  :root:root #view>.toolsp>.toolrows{flex:1 0 auto;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;grid-auto-rows:1fr;gap:var(--sp-3)!important}
+  :root:root #view>.toolsp .toolrow{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3)!important}
+  :root:root #view>.toolsp .toolrow>.ti{width:auto!important;height:auto!important;padding:6px;background:none!important}
+  :root:root #view>.toolsp .toolrow>.ti img{width:64px!important;height:64px!important}
+  :root:root #view>.toolsp .toolrow>.ti .ti-next{opacity:.45}
+  :root:root #view>.toolsp .toolrow>.ti>.ic,:root:root #view>.toolsp .toolrow>.ti>.pxi{width:64px!important;height:64px!important}
+  :root:root #view>.toolsp .toolrow>.tb{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none!important}
+  :root:root #view>.toolsp .toolrow>.tb>b{font-size:var(--fs-h3)}
+  :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-2);align-self:stretch;justify-content:center}
+  :root:root #view>.housebuy{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--sp-4)}
+  :root:root #view>.housebuy>div{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2)}
+  :root:root #view>.housebuy .btnrow,:root:root #view>.housebuy .needs{justify-content:center}
+}
+@media (min-width:861px){
+  :root:root #view>.toolsp .toolrow{justify-content:center!important}
+  :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-3)!important;align-self:center;min-width:200px}
+  :root:root #view>.toolsp .toolrow .tool-next{color:var(--mute);font-size:var(--fs-meta)}
+}
+/* Sailing's shipyard: full width, the hulls as picture cards, the chosen hull's parts beneath with their Fit buttons. */
+@media (min-width:861px){
+  :root:root #view>.shipyard{inline-size:auto!important;display:flex;flex-direction:column;gap:var(--sp-4)}
+  :root:root #view>.shipyard>.yard-fleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-3)}
+  :root:root #view>.shipyard .yard-hull{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;padding:var(--sp-3)}
+  :root:root #view>.shipyard .yard-hull img{image-rendering:pixelated;margin-bottom:var(--sp-2)}
+  :root:root #view>.shipyard .yard-hull>b{font:400 var(--fs-ctl) var(--f-px)}
+  :root:root #view>.shipyard .yard-hull>small{font:var(--fs-meta) var(--f-body);color:var(--ctl-ink,var(--ink));opacity:.8}
+  :root:root #view>.shipyard>.yard-details{grid-template-columns:minmax(0,1fr)!important;margin:0}
+  :root:root #view>.shipyard>.yard-details>figure{display:none}
+  :root:root #view>.shipyard .yard-part{padding:var(--sp-2) 0;border-bottom:1px solid var(--line)}
+  :root:root #view>.shipyard .yard-part>span{font-size:var(--fs-label)}
+  :root:root #view>.shipyard>.btn[data-do="perktrack"]{align-self:flex-start;margin-top:auto}
+  :root:root #view>.ranch-layout.no-side{grid-template-columns:minmax(0,1fr)!important}
+  :root:root #view>.ranch-layout>.ranch-main,:root:root #view>.ranch-layout>.ranch-main>.ranch-board{display:flex;flex-direction:column;flex:1 0 auto}
+  :root:root #view>.ranch-layout .ranch-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+}
+@media (min-width:861px){
+  :root:root #view>.ranch-layout.no-side .pen-grid{grid-template-columns:repeat(3,max-content)!important;justify-content:center}
+}
+/* Recipe pages: the list of choices runs to the bottom of the window beside the detail. Farming: the fields board
+   and the seeds column reach the bottom. Records: the skill cards share the page's height. Achievements: every card
+   is listed and only the grid scrolls, under its filter tabs. Settings: both columns reach the bottom. Village: the
+   chosen site's card runs the panel's height. */
+@media (min-width:861px){
+  :root:root #view>.activity-workspace.task-panel .workspace-options>.activity-choices{flex:1 1 0!important;min-height:0!important}
+  :root:root #view>.farm-estate .estate-layout{flex:1 1 auto!important;align-items:stretch!important;max-height:none!important}
+  :root:root #view>.farm-estate .estate-land{flex:1 1 auto!important;max-height:none!important}
+  :root:root #view>.farm-estate .estate-land>.estate-fields,:root:root #view>.farm-estate .estate-land>.estate-zones{flex:1 1 auto}
+  :root:root #view>.farm-estate .estate-fields>.plots{align-content:start}
+  :root:root #view>.skill-summary{display:flex;flex-direction:column}
+  :root:root #view>.skill-summary>.skill-summary-scroll{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  :root:root #view>.skill-summary .skl{flex:1 0 auto;grid-auto-rows:1fr;align-content:stretch}
+  :root:root #view>.skill-summary .skl>*{align-content:center}
+  :root:root #view>.achgrid{flex:1 1 0!important;min-height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;padding-bottom:var(--sp-2)}
+  :root:root #view>.settings-workspace{align-content:stretch!important;grid-template-rows:minmax(0,1fr)!important}
+  :root:root #view>.settings-workspace>.settings-col>.settings-card:last-child{flex:1 0 auto}
+  :root:root #view>.village-projects{align-items:stretch!important}
+  :root:root #view>.village-projects>.project-card>.project-detail{flex:1 0 auto}
+}
+@media (min-width:861px){
+  :root:root #view>.farm-estate .estate-zones{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr);align-content:stretch}
+  :root:root #view>.farm-estate .estate-supplies{align-self:stretch!important;max-height:none!important;height:auto!important}
+  :root:root #view>.farm-estate .estate-supplies>.btn:last-child{margin-top:auto}
+  :root:root #view>.activity-workspace.task-panel>.workspace-focus>.activity-stage{flex:1 1 auto}
+}
+@media (min-width:861px){
+  :root:root #view>.farm-estate .estate-fields .plot-wild{background:rgba(40,24,12,.18)!important;border:2px dashed rgba(240,214,160,.28)!important;box-shadow:none!important;min-height:152px;border-radius:var(--r-act);pointer-events:none}
+}
+@media (min-width:861px){
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(152px,1fr)!important;align-content:stretch!important;gap:var(--sp-2)!important;flex:1 1 auto!important;height:auto!important;max-height:none!important}
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots>.plot{height:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;gap:var(--sp-3)}
+}
+@media (min-width:861px){
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots>.plot>*{flex:none!important;margin-top:0!important;margin-bottom:0!important}
+}
+/* Every left-to-right activity page (gathering, hunting, the gauntlet, recipes): the category column, the chosen
+   task's panel and the list all run to the bottom of the window. */
+@layer journal{@media (min-width:861px){
+  :root:root:root:root #view>.lr-flow>.lr-cats{align-self:stretch!important}
+  :root:root:root:root #view>.lr-flow>.workspace-focus{align-self:stretch!important;max-height:none!important}
+  :root:root:root:root #view>.lr-flow>.workspace-focus>.activity-stage{flex:1 1 auto!important;max-height:none!important}
+}}
+@media (min-width:861px){
+  :root:root #view>.character-layout{flex:1 1 0!important;min-height:0!important}
+  :root:root #view>.character-layout>.paper{min-height:0;overflow-y:auto}
+}
