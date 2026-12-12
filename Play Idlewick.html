@@ -8474,6 +8474,38 @@ html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3
 @media (min-width:861px){#view .filter-toggle.shop-hide-locked{white-space:nowrap;flex:none}}
 /* the slide-out's Your fighter button keeps a gap between its bag and its words (wrap sweep, 12 Dec 2026) */
 html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
+/* short windows at the enlarged Interface sizes: the challenges panel packs its mini-bosses into rows (picture, name and
+   level, the button) and the boss card and page heading tighten, so the stage above keeps room for every creature in
+   Where to fight (owner, 12 Dec 2026: the portraits were cut off at Largest on a 1366 x 768 laptop) */
+@media (min-width:861px){
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-minis{grid-template-columns:minmax(0,1fr);gap:4px}
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-mini{grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;row-gap:0;padding:4px 6px;align-items:center;justify-items:start;text-align:left}
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-mini .wh-mini-art{grid-column:1;grid-row:1/3}
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-mini>b{grid-column:2;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-mini>small{grid-column:2;grid-row:2}
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-mini>.btn{grid-column:3;grid-row:1/3;width:auto;margin:0;min-height:32px;padding:4px 10px}
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .boss-foot{padding:6px 10px}
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .wh-mini>small{white-space:nowrap}
+  /* under 1300 page px the row gives its picture's room to the name and level */
+  html.short.ui-enlarged.lw-1300 #view .combat-x:not(.cw-fighting) .wh-mini{grid-template-columns:minmax(0,1fr) auto}
+  html.short.ui-enlarged.lw-1300 #view .combat-x:not(.cw-fighting) .wh-mini .wh-mini-art{display:none}
+  html.short.ui-enlarged.lw-1300 #view .combat-x:not(.cw-fighting) .wh-mini>:is(b,small){grid-column:1}
+  html.short.ui-enlarged.lw-1300 #view .combat-x:not(.cw-fighting) .wh-mini>.btn{grid-column:2}
+  /* with mini-boss rows below, the rows and the BOSS card name themselves: the panel's heading steps aside */
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .combat-hud>.cw-next:has(.wh-minis)>.kit-head{display:none!important}
+  /* the town's name sits beside the Where to fight ribbon, not above it */
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .cx-title{display:flex!important;align-items:center;gap:10px;flex:none!important;max-width:none!important}
+  html.short.ui-enlarged #view .combat-x:not(.cw-fighting) .cx-title small{overflow:visible}
+  /* a supply note shares its row with the Hunting ground button */
+  html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply){display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr) auto;column-gap:12px}
+  html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>*{grid-column:1/-1}
+  html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.fight-supply{grid-row:1;grid-column:1/3;flex-wrap:nowrap;min-width:0}
+  html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.cw-head{grid-row:1;grid-column:3;justify-self:end}
+  html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.cw-areas{grid-row:2}
+  html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.cw-selection{grid-row:3}
+  html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply):has(>.wanted-strip)>.cw-selection{grid-column:1}
+  html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.wanted-strip{grid-row:3;grid-column:2/4}
+}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
