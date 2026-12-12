@@ -9034,6 +9034,36 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 /* the shop's skill shelf: the picture clear of the button's edge and of its name */
 #shop-skill-families .btn{padding-left:10px!important;padding-right:10px!important;column-gap:8px!important;gap:8px!important}
 .nt-art:has(>img:is([data-do],[role=button])){width:auto!important;height:auto!important;min-width:34px;min-height:34px}
+
+/* ===== Logical type (owner, 12 Dec 2026: "apply a more logical font sizing to everything. Some look large, some look
+   small"). One size per kind of text, whatever page it is on:
+     page title      the page ribbon, Jersey 20
+     panel heading   Jersey 24, in its own case (never capitals)
+     the selected    its name heads its detail panel in Jersey 24; nothing repeats it underneath
+     section label   Rubik 14 capitals (.k, Smelting, Rewards, Main story)
+     card name       Rubik 16 semibold; a card's caption 14
+     detail facts    Rubik 16: what the selected thing gives, takes and how far along it is
+   ===== */
+:root:root #view :is(.step-h,.combat-x .step-h,.wt-title){text-transform:none!important;letter-spacing:normal!important}
+:root:root #view .combat-x .step-h{font:400 var(--fs-h2) var(--f-px)!important}
+:root:root.type-hearthside #view .journal-section{font:600 var(--fs-tag) var(--f-body)!important;letter-spacing:.08em!important;text-transform:uppercase}
+:root:root.type-hearthside #view .journal-section small{font:500 var(--fs-tag) var(--f-body)!important;letter-spacing:normal}
+:root:root #view .activity-detail .task-summary :is(p,p *:not(.dp-chip,.dp-chip *),.sk-goal,.sk-goal *),
+:root:root #view .activity-detail .mast-line :is(.mast-k,.mast-k b,.mast-next){font-size:var(--fs-label)!important}
+:root:root #view .tech .th>b{font-size:var(--fs-label)!important;font-weight:600}
+:root:root #view .tech>p{font-size:var(--fs-label)!important}
+:root:root #view .sh-next-btn>b{font-size:var(--fs-label)!important}
+/* the tool's own name heads the shop's upgrade panel, so the preview does not say it again */
+:root:root #view .shop-tools .shop-item-preview h3{display:none}
+/* a drop's framed picture sets its own size: a fixed box let it spill over the line below (Hunting, 12 Dec 2026) */
+:root:root #view .hunt-drops .cw-drop{width:auto!important;height:auto!important;border:0!important;background:none!important}
+/* a small label that goes with the page ribbon sits on its own line above it, never against it (Tower, 12 Dec 2026) */
+:root:root #view .tc-header>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+/* the cottage's line stands clear of its ribbon */
+:root:root #view .housebuy h2+p,:root:root #view .housebuy .phead+p{margin-top:10px!important}
+/* the compact top bar: the pack's count is a small plate at the icon's corner, not lettering over the picture */
+html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{top:2px!important;right:2px!important;padding:1px 4px;border-radius:6px;background:#f6f6f3;color:#23272c;opacity:1!important}
+html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 </style>
 
 </head>
@@ -31583,7 +31613,7 @@ UI.V.bestiary = () => { if (UI.beastTab === 'pets') return page0();
   const tools = `<div class="gf-tools"><button class="gf-chip ${F.near ? 'on' : ''}" data-do="guidefilt" data-a="near" aria-pressed="${!!F.near}">Near completion</button><button class="gf-chip ${F.undisc ? 'on' : ''}" data-do="guidefilt" data-a="undisc" aria-pressed="${!!F.undisc}">Undiscovered</button><input class="gf-search" type="search" placeholder="Search" aria-label="Search ${esc(topic.name)}" value="${esc(UI.guideQ[topic.id] || '')}" data-guide-search="${esc(topic.id)}">${F.region || narrowed ? `<button class="btn sm gf-clear" data-do="guideclear">Clear</button>` : ''}</div>`;
   const c = count(pool), empty = !body ? UI.emptyState('lens', 'Not a sausage.', 'Nothing here matches. Clear the filters to see the whole chapter.', 'sm') : '';
   const all = lists.flatMap(({ t, items: it }) => it.map(e => ({ t, e })));
-  return `<div class="guide-book gb2">${nextHtml(nextUp(all))}<nav class="panel guide-index" aria-label="Field guide chapters"><span class="k">Field guide</span>${index}<button class="btn sm gi-eggs" data-do="go" data-a="collection">Beast eggs</button></nav>
+  return `<div class="guide-book gb2">${nextHtml(nextUp(all))}<nav class="panel guide-index" aria-label="Field guide chapters">${index}<button class="btn sm gi-eggs" data-do="go" data-a="collection">Beast eggs</button></nav>
     <section class="panel guide-album"><div class="phead"><h2>${esc(topic.name)}</h2></div><p class="ga-count">${F.region ? `<b>${esc(townName(F.region))}</b> · ` : ''}${countLine(c)}</p><div class="gf-bar">${chips}${tools}</div>
       <div class="ga-body">${body || empty}</div></section>
     ${sel ? pageOf(sel) : ''}</div>`; };
@@ -52388,7 +52418,7 @@ UI.V.collection = () => { const pets = Q.collectiblePets ? Q.collectiblePets() :
   const body = tab === 'eggs' ? `<div class="col-list">${pets.map((p, i) => [p, i, near(p)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(x => petRow(x[0])).join('')}</div>`
     : tab === 'drops' ? `<div class="col-list">${dropRows()}</div>`
     : `<div class="col-list">${workRows()}</div><h3 class="col-sub">Legendary finds</h3><div class="col-list">${legendRows()}</div>`;
-  return `<section class="panel shophead col-head"><div><span class="k">Collection log</span><h2>${own} of ${pets.length} beasts at your ranch</h2></div><div class="tabs">${[['eggs', 'Beast eggs'], ['drops', 'Rare drops'], ['work', 'Lucky finds']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="coltab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel col-panel">${body}</section>`; };
+  return `<section class="panel shophead col-head"><div><h2>${own} of ${pets.length} beasts at your ranch</h2></div><div class="tabs">${[['eggs', 'Beast eggs'], ['drops', 'Rare drops'], ['work', 'Lucky finds']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="coltab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel col-panel">${body}</section>`; };
 UI.DO.coltab = a => { UI.colTab = a; UI.render(false); };
 })();
 
@@ -53612,7 +53642,7 @@ UI.V.shop=()=>{
     selection onto the next tier under a "Bought" label); a route to a tool keeps that tool on the shelf even with
     Available only on, until the player picks another card or flips the switch */
  owned=Q.toolUpgradeOwned,all=F.ids.filter(id=>D.ITEMS[id]&&!owned(id)),had=F.ids.filter(owned),ids=UI.shopHideLocked()?all.filter(id=>open(id)||id===UI.shopPinned):all,selected=ids.includes(UI.shopSelected.buy)?UI.shopSelected.buy:ids[0];UI.shopSelected.buy=selected;
- const detail=selected&&owned(selected)?(()=>{const it=D.ITEMS[selected];return `<div class="phead"><h2>Tool upgrade</h2></div>${UI.shopPreview(selected)}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><p>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster ${esc(D.SK[F.sk].name)}.</p><p class="ok">✓ Owned. ${Q.toolTier(it.toolSkill)>it.tier?'A better tier has replaced it.':'This is the tool you work with now.'}</p><div class="shop-action"><button class="btn primary" disabled>Owned</button></div>`;})():selected?(()=>{const it=D.ITEMS[selected],state=Q.shopUpgradeState(selected);return `<div class="phead"><h2>Tool upgrade</h2></div>${UI.shopPreview(selected)}${UI.shopUpgradeCost({coins:Q.buyPrice(selected),...state.cost})}<p class="upgrade-purpose">${esc(it.purpose||'')}</p>${state.lock||!state.reachable||!state.prevOwned?`<p class="dim">${state.lock?'Learn '+esc(D.SK[state.lock].name)+' first.':!state.reachable?'Reach '+esc(D.TOWN[state.region].name)+' first.':'Get the '+esc(D.ITEMS[state.prev].name)+' first.'}</p>`:''}<div class="shop-action"><button class="btn primary" data-do="buyupgrade" data-a="${selected}" ${state.ready?'':'disabled'}>Upgrade</button></div>`;})():all.length?'<h2>Nothing you can buy yet</h2>':'<h2>Every upgrade bought</h2><p>Your best tool is already in use.</p>';
+ const detail=selected&&owned(selected)?(()=>{const it=D.ITEMS[selected];return `<div class="phead"><h2>${esc(it.name)}</h2></div>${UI.shopPreview(selected)}<p class="upgrade-purpose">${esc(it.purpose||'')}</p><p class="ok">✓ Owned. ${Q.toolTier(it.toolSkill)>it.tier?'A better tier has replaced it.':'This is the tool you work with now.'}</p><div class="shop-action"><button class="btn primary" disabled>Owned</button></div>`;})():selected?(()=>{const it=D.ITEMS[selected],state=Q.shopUpgradeState(selected);return `<div class="phead"><h2>${esc(it.name)}</h2></div>${UI.shopPreview(selected)}${UI.shopUpgradeCost({coins:Q.buyPrice(selected),...state.cost})}<p class="upgrade-purpose">${esc(it.purpose||'')}</p>${state.lock||!state.reachable||!state.prevOwned?`<p class="dim">${state.lock?'Learn '+esc(D.SK[state.lock].name)+' first.':!state.reachable?'Reach '+esc(D.TOWN[state.region].name)+' first.':'Get the '+esc(D.ITEMS[state.prev].name)+' first.'}</p>`:''}<div class="shop-action"><button class="btn primary" data-do="buyupgrade" data-a="${selected}" ${state.ready?'':'disabled'}>Upgrade</button></div>`;})():all.length?'<h2>Nothing you can buy yet</h2>':'<h2>Every upgrade bought</h2><p>Your best tool is already in use.</p>';
  const toggle=all.length?UI.hideLockedToggle():'';
  return stableShop(`<div class="visual-shop shop-tools"><section class="panel shop-stock">${all.length||had.length?toggle:''}<div class="illustrated-choices">${ids.map(id=>{const it=D.ITEMS[id],state=Q.shopUpgradeState(id),have=owned(id);return `<button class="illustrated-card ${id===selected?'selected':''} ${have?'owned':''} ${state.ready?'can-buy':''}" data-tool="${id}" data-do="shopselect" data-a="${id}" aria-pressed="${id===selected}"><span class="choice-art">${Q.itemIco(it)}</span><b>${esc(it.name)}</b><small>${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster</small><span class="stock-price">${have?'':UI.shopCardCost(id)}</span><span class="choice-state ${state.ready?'ok':''}">${UI.toolStateText(id,state)}</span></button>`;}).join('')||(all.length?UI.emptyState('shelf','A shelf, dusted and waiting.','Nothing here you can buy yet. Turn off Only what I can buy to see the rest.','sm'):UI.emptyState('shelf','Every hook on this shelf is taken.','You have bought every upgrade here.','sm'))}</div></section><section class="panel shop-task">${detail}</section></div>`);
 };
@@ -53829,7 +53859,7 @@ U.gearPurpose=(it,full=true)=>{
  if(!it?.slot)return '';
  const type=it.slot==='weapon'?D.weaponKindOf(it):it.wtype;
  const w=D.WTYPES[type];
- return `${it.unique?U.uniqueLine(it,'gear-special',full):''}${w?`<small class="gear-purpose">${esc(w.note)} · ${(w.speed/1000).toFixed(2)}s base attack${w.dtype?' · '+esc(w.dtype):''}</small>`:''}`;
+ return `${it.unique?U.uniqueLine(it,'gear-special',full):''}${w?`<small class="gear-purpose">${esc(w.note)} · ${(w.speed/1000).toFixed(2)}s base attack${w.dtype&&!new RegExp('\\b'+w.dtype,'i').test(w.note||'')?' · '+esc(w.dtype):''}</small>`:''}`;
 };
 const compare=U.compareHtml;
 U.compareHtml=id=>{const html=compare(id),it=D.ITEMS[id];return html&&it?.slot?U.gearPurpose(it)+html:html;};
@@ -61314,8 +61344,7 @@ const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return '
   if (list.length > 1 && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'Method', value: cur.id, act: { do: 'depthmethod', a: sk },
     options: [...list.map(m => ({ value: m.id, label: m.name, icon: methodIcon(m), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
   const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${methodIcon(m)}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
-  const lock = soon ? `<button class="btn sm dp-m dp-soon" disabled data-tip="${esc(lockTip(sk, soon))}" aria-label="A new way to work at level ${soon.lvl}">${ico('lock')}<span><b>Lv ${soon.lvl}</b></span></button>` : '';
-  return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}${lock}</div>`; };
+  return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}</div>`; };
 /* weather and hour pictures, drawn in code (16 x 16) */
 const CONDPIC = {};
 /* k > 1: drawn at k times the detail for a box that shows it at k x (A.fineUrl) */
@@ -61361,7 +61390,9 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
   return bits.join(''); };
 /* the next mechanic within reach, as a dim slot (methods have theirs in the method row) */
 const SOON_ICON = { cond: 'sun', event: 'star', quality: 'trophy', record: 'trophy', commission: 'quest', legend: 'star', byproduct: 'bag', own: 'pin' };
-const soonHtml = sk => { const x = nextStep(sk); if (!x || x.kind === 'method' || (x.sys && x.sys.card)) return ''; return `<span class="dp-chip dp-soon" data-tip="${esc(lockTip(sk, x))}" aria-label="Something new at level ${x.lvl}">${x.kind === 'cond' ? condImg('cloud') : ico(SOON_ICON[x.kind] || 'star')}${ico('lock', 'dp-lk')}<b>Lv ${x.lvl}</b></span>`; };
+/* nothing stands in for a mechanic that is not open yet (owner, 12 Dec 2026: no tools a player can't use); the skill's
+   "Next · Lv N" line says what comes */
+const soonHtml = () => '';
 /* an order: who, what, how many, the pay, Deliver */
 const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = DQ.depthOrder(sk);
   if (!o) { const kill = (CFG[sk] || {}).comm === 'kill', why = !met().length ? 'Meet someone in town to get orders.' : kill ? 'Beat a creature in a town you can reach for bounties.' : (CFG[sk] || {}).comm === 'deliver' ? 'Make or find something people want.' : 'No order just now.';
@@ -61836,8 +61867,7 @@ UI.DO.depthpot = i => { const z = Z(), p = z.pots[+i]; if (!p) return; const n =
 UI.DO.depthpotset = spot => { if (DQ.potSet(spot)) { DQ.sfx && DQ.sfx('wood'); UI.render && UI.render(false); } };
 /* Woodcutting and Mining: the long goal, one card */
 const longHtml = (sk, key) => { const L = LONG[sk]; if (!L) return ''; const step = DQ.depthSysStep(sk, L.sys); if (!step) return '';
-  if (!longOn(sk)) { if (lvl(sk) < step.lvl - 10 || !(DQ.skillUnlocked ? DQ.skillUnlocked(sk) : true)) return '';
-    return `<span class="dp-chip dp-long dp-soon" data-dpk="long" data-tip="text:${esc(`${D.DEPTH_SKILL_NAME(sk)} ${step.lvl}: ${sk === 'mining' ? 'Deep shafts' : 'Ancient trees'}`)}" aria-label="Something new at level ${step.lvl}">${pic(sk === 'mining' ? 'shaft' : 'ancient')}${ico('lock', 'dp-lk')}<b>Lv ${step.lvl}</b></span>`; }
+  if (!longOn(sk)) return ''; /* nothing stands in for it before it opens (owner, 12 Dec 2026) */
   const top = DQ.depthTopNode(sk), g = DQ.depthLong(sk); if (!top || !g) return ''; const here = key === L.kind + ':' + top.id, what = L.what(top), pct = Math.min(100, Math.round(g.prog / g.need * 100));
   const tip = `${what}${g.size > 1 ? ` (size ${g.size})` : ''}: ${fmt(g.prog)} of ${fmt(g.need)} swings. Every swing at ${top.name} counts, away too. ${sk === 'mining' ? 'Breaking through' : 'Felling it'} gives about ${fmt(Math.round(g.need * .06))} ${lc(nm(top.item))}${g.n ? '' : ` and ${nm(L.heir)}`}, then a bigger one${sk === 'mining' ? ' opens' : ' grows back'}.${g.n ? ` Done ${g.n} time${g.n > 1 ? 's' : ''}; biggest size ${g.best}.` : ''}`;
   return `<span class="dp-chip dp-long ${here ? 'on' : ''}" data-dpk="long" data-tip="text:${esc(tip)}">${pic(sk === 'mining' ? 'shaft' : 'ancient')}<span class="dp-lt"><b>${esc(what)}</b><span class="bar dp-lbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(what)}"><i style="width:${pct}%"></i></span></span><span class="mono" data-b="depthlong:${sk}">${fmt(g.prog)}/${fmt(g.need)}</span></span>`; };
@@ -63132,7 +63162,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
     case 'exploration': {
       const town = D.RECIPES[id]?.town;
       if (!town) return '';
-      if (!Q.surveyKnown(town)) return lead('This survey records a chart and opens a repeatable search for local materials.');
+      if (!Q.surveyKnown(town)) return ''; /* the survey's own line says what it opens (Keep it short, 12 Dec 2026) */
       if (id === 'survey_' + town) {
         const material = D.SURVEYS.find(s => s.town === town).material;
         return lead(`Chart recorded. Follow the marked trail to bring back ${D.ITEMS[material].name.toLowerCase()}.`,
