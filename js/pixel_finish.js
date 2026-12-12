@@ -21,24 +21,31 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[
 const lum = v => (.299 * v[0] + .587 * v[1] + .114 * v[2]) / 255;
 /* shine: 2 metal, gem and glass (glints and a sparkle); 1 a little glint, no sparkle; 0 matte */
 const SHINE = { metal: 2, gem: 2, potion: 2, food: 0, cloth: 0, leather: 0, wood: 0, paper: 0 };
+/* parsed colours and written colours are cached: a big drawing repeats a few dozen colours over thousands of pixels */
+const PARSED = new Map(), HEXED = new Map();
+const parseC = c => { if (!c) return null; let p = PARSED.get(c); if (p === undefined) { p = parse(c); if (PARSED.size > 4096) PARSED.clear(); PARSED.set(c, p); } return p; };
+const hexC = v => { const r = Math.max(0, Math.min(255, Math.round(v[0]))), g = Math.max(0, Math.min(255, Math.round(v[1]))), b = Math.max(0, Math.min(255, Math.round(v[2]))),
+  a = v[3] < 255 ? Math.round(v[3]) : 256, k = ((r * 256 + g) * 256 + b) * 512 + a; let h = HEXED.get(k);
+  if (h === undefined) { h = hex(v); if (HEXED.size > 8192) HEXED.clear(); HEXED.set(k, h); } return h; };
 A.finishCols = (cols, w, h, shine) => {
-  const v = cols.map(parse), solid = i => v[i] && v[i][3] > 40, out = v.map(p => p && p.slice());
-  const edge = i => { const x = i % w, y = (i / w) | 0; return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X < 0 || Y < 0 || X >= w || Y >= h || !solid(Y * w + X); }); };
-  let n = 0, sum = 0; for (let i = 0; i < v.length; i++) if (solid(i)) { n++; sum += lum(v[i]); }
+  const len = cols.length, v = new Array(len), S = new Uint8Array(len);
+  let n = 0, sum = 0;
+  for (let i = 0; i < len; i++) { const p = parseC(cols[i]); v[i] = p; if (p && p[3] > 40) { S[i] = 1; n++; sum += lum(p); } }
   if (!n) return cols;
-  const mean = sum / n, inner = [];
-  for (let i = 0; i < v.length; i++) {
-    if (!solid(i)) continue; const p = v[i];
-    if (edge(i)) { out[i] = mix(p, OUT, lum(p) < .35 ? .45 : .6); continue; }
+  const solidAt = (X, Y) => X >= 0 && Y >= 0 && X < w && Y < h && S[Y * w + X] === 1;
+  const out = new Array(len), mean = sum / n, inner = [];
+  for (let i = 0; i < len; i++) {
+    const p = v[i]; if (!S[i]) { out[i] = p; continue; }
+    const x = i % w, y = (i / w) | 0;
+    if (!solidAt(x + 1, y) || !solidAt(x - 1, y) || !solidAt(x, y + 1) || !solidAt(x, y - 1)) { out[i] = mix(p, OUT, lum(p) < .35 ? .45 : .6); continue; }
     /* pull the bands apart around the drawing's own middle tone, and lift the colour a little */
     const L = lum(p), k = 1.5, g = (L - mean) * (k - 1) * 255, sat = 1.28, gr = L * 255;
-    out[i] = [0, 1, 2].map(c => gr + (p[c] - gr) * sat + g).concat(p[3]);
+    let o = [gr + (p[0] - gr) * sat + g, gr + (p[1] - gr) * sat + g, gr + (p[2] - gr) * sat + g, p[3]];
     /* form light from the top left: a shaded band inside the bottom-right edge, a lit rim inside the top-left one */
-    const x = i % w, y = (i / w) | 0, gone = (dx, dy) => { const X = x + dx, Y = y + dy; return X < 0 || Y < 0 || X >= w || Y >= h || !solid(Y * w + X); };
-    const sh = gone(1, 1) ? .55 : gone(2, 2) ? .62 : gone(3, 3) ? .74 : gone(4, 4) ? .86 : 1;
-    if (sh < 1) out[i] = mix(out[i], [12, 8, 16, 255], 1 - sh);
-    else if (gone(-1, -1)) out[i] = mix(out[i], WHITE, .3);
-    inner.push(i);
+    const sh = !solidAt(x + 1, y + 1) ? .55 : !solidAt(x + 2, y + 2) ? .62 : !solidAt(x + 3, y + 3) ? .74 : !solidAt(x + 4, y + 4) ? .86 : 1;
+    if (sh < 1) o = mix(o, [12, 8, 16, 255], 1 - sh);
+    else if (!solidAt(x - 1, y - 1)) o = mix(o, WHITE, .3);
+    out[i] = o; inner.push(i);
   }
   if (shine > 0 && inner.length) {
     const ls = inner.map(i => lum(out[i])).sort((a, b) => b - a), cut = Math.max(.66, ls[Math.floor(ls.length * (shine > 1 ? .06 : .025))]);
@@ -53,7 +60,7 @@ A.finishCols = (cols, w, h, shine) => {
       for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) put(x + dx, y + dy, SPARK);
     }
   }
-  return out.map((p, i) => p ? hex(p) : cols[i]);
+  const res = new Array(len); for (let i = 0; i < len; i++) { const p = out[i]; res[i] = p ? hexC(p) : cols[i]; } return res;
 };
 const finished = (s, shine) => {
   if (!s) return s; const b = s.big || s;
