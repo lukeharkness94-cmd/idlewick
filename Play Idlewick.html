@@ -5131,7 +5131,7 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
 .shop-upgrade-header{display:flex;flex-direction:column;gap:12px;margin:0}.shop-upgrade-header .phead{margin:0}.shop-upgrade-header h2{font-size:var(--fs-h2)}.shop-upgrade-header small{font-size:var(--fs-meta)}
 .shop-upgrade-header .upgrade-cue{justify-self:end;margin:0;font-size:var(--fs-tag);min-width:20px;height:20px}
 .tool-upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;min-height:0;align-content:start}.tool-upgrade{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin:0;padding:15px;min-height:275px}.tool-upgrade.ready{border-color:var(--good)}.tool-upgrade h3{font-size:var(--fs-h3);margin:0}.tool-upgrade p{font-size:var(--fs-body);margin:0}.tool-upgrade-art{height:64px;display:grid;place-items:center}.tool-upgrade-art img{width:64px!important;height:64px!important}.tool-upgrade>.btn{margin-top:auto}.tool-upgrade>small{font-size:var(--fs-meta)}.tool-upgrade .upgrade-cost{width:100%}.tool-upgrade .need-tiles{display:flex;justify-content:center}.tool-upgrade .need-tile{max-width:100%;font-size:var(--fs-meta)}
-.shop-mat-price{display:inline-flex;gap:6px;flex-wrap:wrap}.shop-mat-price>span{display:inline-flex;gap:3px;align-items:center}.shop-mat-price img{width:16px!important;height:16px!important}.shop-mat-price .ic{width:16px;height:16px}.shop-mat-price b{font-size:var(--fs-meta)}
+.shop-mat-price{display:inline-flex;gap:6px;flex-wrap:wrap}.shop-mat-price>span{display:inline-flex;gap:3px;align-items:center}.shop-mat-price img{width:16px!important;height:16px!important}.shop-mat-price .ic{width:16px!important;height:16px!important}.stock-price .money+.shop-mat-price{margin-left:6px}.shop-mat-price b{font-size:var(--fs-meta)}
 @media(min-width:861px){#view:has(>.tool-upgrade-grid){display:flex;flex-direction:column;overflow:hidden}.tool-upgrade-grid{overflow-y:auto;scrollbar-width:thin;flex:1}.tool-upgrade{min-height:270px}html.short .shop-upgrade-header{gap:8px;padding:12px}html.short .tool-upgrade{padding:12px;gap:8px}}
 @media(max-width:860px){.tool-upgrade-grid{grid-template-columns:1fr}.tool-families .btn{font-size:var(--fs-label)}.tool-upgrade{min-height:250px}.shop-upgrade-header .phead{flex-wrap:wrap}.shop-categories .btn{font-size:var(--fs-label)}}
 @media(min-width:861px){#view>.activity-workspace:has(.skill-hunting){grid-template-columns:minmax(360px,480px) minmax(0,1fr)}#view>.activity-workspace:has(.skill-hunting) .activity-caption{padding:12px}#view>.activity-workspace:has(.skill-hunting) .task-summary p{margin:6px 0}html.short #view>.activity-workspace:has(.skill-hunting) .activity-scene{height:160px}}
@@ -7167,7 +7167,9 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 :root[data-theme="dark"] :is(button.slot,button.eq) small{color:var(--slot-ink)!important}
 :root[data-theme="dark"] :is(button.slot,button.eq)>:is(b.mono,.n){color:#fbf1d6!important;background:rgba(24,14,6,.74);padding:0 3px;border-radius:2px;line-height:1.15;text-shadow:none!important;top:4px;left:4px}
 /* an empty place in the doll: a darker sunk cell with pale lettering */
-:root[data-theme="dark"] .eq.empty:not(button) small{color:#e4d3b4!important}
+:root[data-theme="dark"] .eq.empty:not(button) small{color:#4b5157!important}
+/* an empty slot shows a faded grey outline of what goes there, not the full-colour icon (polish run, 12 Dec 2026) */
+:root[data-theme="dark"] .eq.empty:not(button)>:is(svg,img,.ic){filter:grayscale(1);opacity:.45}
 /* recipe and requirement tiles you can't click: the tan cell with a category lip (css/shape.css, Materials by role) */
 /* the doll's figure stands in a sunk dark well (reference a's equipment window) */
 :root[data-theme="dark"] .paper-doll .dollc{background:var(--doll-well);border-radius:var(--r-panel);box-shadow:inset 3px 3px 0 #070504,inset -2px -2px 0 #3a2a1e}
@@ -9072,6 +9074,9 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
 @media (min-width:861px){
   :root:root #app>main>#view:not(:has(> .scholarship-grid)){display:flex;flex-direction:column}
   :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
+  /* pages that lock to the window and scroll only their list keep to the window's height (playtest 12 Dec 2026: the
+     Quests list could not scroll and the Shop's buy button sat below the fold) */
+  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell){flex:1 1 0;min-height:0}
   :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
   :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
   :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
@@ -23337,7 +23342,7 @@ function kill(m) {
   }
   if (extraCoins) DQ.addCoins(extraCoins);
   if (!DQ.sim.on) DQ.emit('loot', m, drops, c);
-  if (!DQ.sim.on) { DQ.log(`You defeat ${m.boss ? '' : 'the '}${m.name}.${loot.length ? ' ' + loot.join(', ') : ''}`, 'good'); DQ.floatAt(document.getElementById('av-foe'), loot.slice(0, 2).join(' · ') || 'Defeated', '#f3d58a'); DQ.emit('slain'); }
+  if (!DQ.sim.on) { DQ.log(`You defeat ${m.boss ? '' : 'the '}${m.name}.${loot.length ? ' ' + loot.join(', ') : ''}`, 'good'); if (loot.length) DQ.floatAt(document.getElementById('av-foe'), loot.slice(0, 2).join(' · '), '#f3d58a'); /* no loot: the stage's own caption names the fall */ DQ.emit('slain'); }
   else DQ.sim.kills++;
   DQ.qev('kill', m.id); DQ.recordKill(m, got);
   /* World Life hooks (hidden recipes, towers, the museum, events): never in forecasts */
@@ -24916,7 +24921,7 @@ UI.choiceButtons = html => {
 };
 UI.statNames = { atk: 'Accuracy', str: 'Attack', def: 'Defence', rng: 'Ranged', rngStr: 'Arrow power', mag: 'Spell power' }; /* the names gear uses everywhere (AGENTS: Accuracy and Power) */
 UI.statLine = b => Object.entries(b || {}).filter(([, v]) => v).map(([k, v]) => `${UI.statNames[k] || k} ${v}`).join(' · ');
-UI.rewards = r => [...Object.entries(r.xp || {}).map(([k, v]) => `<span class="rw" style="--c:${D.SK[k].col}">${ico(k)}${fmt(v)} XP</span>`), r.coins ? `<span class="rw" style="--c:#f3d58a">${ico('coin')}${fmt(r.coins)} coins</span>` : '', ...Object.entries(r.items || {}).map(([k, v]) => `<span class="rw" style="--c:${D.ITEMS[k].col}">${ico(D.ITEMS[k].ic)}${v > 1 ? v + '× ' : ''}${D.ITEMS[k].name}</span>`)].join('');
+UI.rewards = r => [...Object.entries(r.xp || {}).map(([k, v]) => `<span class="rw" style="--c:${D.SK[k].col}">${ico(k)}${fmt(v)} ${esc(D.SK[k].name)} XP</span>`), r.coins ? `<span class="rw" style="--c:#f3d58a">${ico('coin')}${fmt(r.coins)} coins</span>` : '', ...Object.entries(r.items || {}).map(([k, v]) => `<span class="rw" style="--c:${D.ITEMS[k].col}">${ico(D.ITEMS[k].ic)}${v > 1 ? v + '× ' : ''}${D.ITEMS[k].name}</span>`)].join('');
 UI.townOf = id => D.TOWN[id];
 
 /* ---------- Live binders ---------- */
@@ -31411,7 +31416,7 @@ Object.assign(lessons,{
    first go onto a new skill a lot easier to understand. Make it more visual and simple"): what you do, what it gives
    you, one thing to try. The longer text stays in Help. Each picture is [kind, id] for DQ.artImage. */
 const STEPS={
- fishing:[[['skill','fishing'],'Pick a spot. You keep fishing until you stop.'],[['item','raw_shrimp'],'Raw fish cooks into food for fights.'],[['icon','quest'],'Try this: catch 5 shrimp for Wren.']],
+ fishing:[[['skill','fishing'],'Pick a spot. You keep fishing until you stop.'],[['item','raw_shrimp'],'Raw fish cooks into food for fights.'],[['icon','quest'],'Try this: catch 5 shrimp for Mabel.']],
  woodcutting:[[['skill','woodcutting'],'Pick a tree. You keep chopping until you stop.'],[['item','log_normal'],'Logs build, craft and mend the village.'],[['icon','quest'],'Try this: cut 5 logs for First Steps.']],
  mining:[[['skill','mining'],'Pick a rock. You keep mining until you stop.'],[['item','ore_copper'],'Ore smelts into bars for gear and tools.'],[['icon','quest'],'Try this: mine copper and tin.']],
  thieving:[[['skill','thieving'],'Pick a mark. A slip costs a little health.'],[['icon','coin'],'Coins and odd bits come your way.'],[['icon','quest'],'Try this: start with the easiest mark.']],
@@ -31612,12 +31617,15 @@ UI.render=fresh=>{
 function placeHelp(view=document.getElementById('view'),skill=D.SKILLS.find(s=>s.page===UI.view)){
  const btns=document.querySelector('#hud .h-btns');btns?.querySelector('.hud-help')?.remove();
  if(!view||!btns)return;
- if((skill&&Q.skillUnlocked(skill.id)||UI.view==='combat')&&!view.querySelector('.locked-page')){
-  view.querySelectorAll('.guidep').forEach(e=>e.remove());
-  const name=`How to use ${skill?.name||'Combat'}`,b=document.createElement('button');
-  b.className='iconb hud-help';b.dataset.do='pagehelp';b.setAttribute('aria-label',name);b.dataset.tip='text:'+name;b.innerHTML=ico('book');
-  btns.insertBefore(b,btns.querySelector('.bellb')||btns.firstChild);
- }
+ const on=(skill&&Q.skillUnlocked(skill.id)||UI.view==='combat')&&!view.querySelector('.locked-page');
+ if(on)view.querySelectorAll('.guidep').forEach(e=>e.remove());
+ /* the button always holds its place, hidden where there is no guide, so the page menu beside it never shifts; the info
+    mark keeps it apart from the Journal's book (polish run, 12 Dec 2026) */
+ const name=`How to use ${skill?.name||'Combat'}`,b=document.createElement('button');
+ b.className='iconb hud-help';b.innerHTML=ico('info');
+ if(on){b.dataset.do='pagehelp';b.setAttribute('aria-label',name);b.dataset.tip='text:'+name;}
+ else{b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
+ btns.insertBefore(b,btns.querySelector('.bellb')||btns.firstChild);
 }
 const hud=UI.renderHud;if(hud)UI.renderHud=(...a)=>{const r=hud(...a);placeHelp();return r;};
 })();
@@ -31785,7 +31793,7 @@ const nextUp = all => { const pool = all.filter(x => !x.e.locked && Q.guideRoute
   const near = pool.filter(x => x.e.met && x.e.filled < x.e.total && x.e.pct >= 50).sort((a, b) => b.e.pct - a.e.pct).slice(0, 3);
   const fresh = pool.filter(x => !x.e.met && x.e.lvl > 0).sort((a, b) => a.e.lvl - b.e.lvl).slice(0, 5 - near.length > 2 ? 2 : 5 - near.length);
   return near.concat(fresh).slice(0, 5); };
-const nextHtml = list => list.length ? `<section class="panel guide-next" aria-label="Next up"><span class="k">Next up</span><div class="gn-row">${list.map(({ t, e }) => `<button class="gn" data-do="guidenext" data-a="${esc(t.id + '|' + e.kind + '|' + e.key)}" aria-label="${esc(e.met ? e.name : 'Not met yet')}: ${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}"><span class="gn-art">${e.kind !== 'creature' && e.itemId && D.ITEMS[e.itemId] ? Q.artImage('item', e.itemId, 32, '', e.met ? e.name : '') : e.art(32)}</span><b>${esc(e.met ? e.name : e.name === '???' ? 'Not met yet' : e.name)}</b><small>${e.met ? `${fmt(e.left)} to next entry` : e.town ? 'New · ' + esc(townName(e.town)) : 'New'}</small></button>`).join('')}</div></section>` : '';
+const nextHtml = list => list.length ? `<section class="panel guide-next" aria-label="Next up"><span class="k">Next up</span><div class="gn-row">${list.map(({ t, e }) => `<button class="gn" data-do="guidenext" data-a="${esc(t.id + '|' + e.kind + '|' + e.key)}" aria-label="${esc(e.met ? e.name : 'Not met yet')}: ${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}"><span class="gn-art">${e.kind !== 'creature' && e.itemId && D.ITEMS[e.itemId] ? Q.artImage('item', e.itemId, 32, '', e.met ? e.name : '') : e.art(32)}</span><b>${esc(e.met ? e.name : e.name === '???' ? 'Not met yet' : e.name)}</b><small>${e.met ? `${fmt(e.left)} to next entry` : ['New', e.lvl > 0 ? 'Lv ' + e.lvl : '', e.town ? esc(townName(e.town)) : ''].filter(Boolean).join(' · ') /* two unmet cards told apart by level (polish run, 12 Dec 2026) */}</small></button>`).join('')}</div></section>` : '';
 const pageOf = e => { const nextI = e.ladder.findIndex(l => !l.done), sq = e.quest;
   const rows = e.ladder.map((l, i) => `<li class="${l.done ? 'done' : i === nextI ? 'next' : 'later'}"><span class="gl-dot" aria-hidden="true">${l.done ? '✓' : i + 1}</span><div><b>${l.done || i === nextI ? esc(l.name) : '???'}</b>${l.done || i === nextI ? `<small>${esc(l.text)}</small>` : ''}${i === nextI && e.known ? `<span class="gl-prog"><span class="bar"><i style="width:${e.pct}%"></i></span><em class="mono">${fmt(e.n)} / ${fmt(l.at)}</em></span>` : ''}</div>${l.done || (i === nextI && e.known) ? '' : `<em class="gl-at mono">${fmt(l.at)}</em>`}</li>`).join('');
   const act = e.kind === 'creature' ? (`<button class="btn primary" data-do="guide" data-a="${e.key}">${sq ? `Read it for ${esc(sq.giver)}` : 'Read the full page'}</button>${e.m && e.m.hl ? `<button class="btn" data-do="guidemat" data-a="creature" data-b="${esc(e.key)}">Hunt it</button>` : ''}${e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : ''}`) : e.locked ? `<span class="tag">${ico('lock')} ${esc(e.need)}</span>` : `<button class="btn primary" data-do="guidemat" data-a="${e.kind}" data-b="${esc(e.key)}">${esc((Q.guideRoute(e.kind, e.key) || {}).label || 'Go there')}</button>`;
@@ -50999,7 +51007,7 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
     { n: 'Archivist Merrow', id: 'merrow', town: 'saltmere', role: 'Archivist', look: { skin: 'brown', hair: ['#1e2a40', 'long'], clothes: '#2e6a6a', glasses: '#c8c8d0', ink: 1 },
       notes: [['meet', 'Smells of seawater and old paper. Dries spellbook pages on a washing line along the quay.'], ['mq_magic', 'Reads the drowned pages aloud at night, in case the words forget how they sound.']] },
     { n: 'Elder Wren', id: 'wren', town: 'willowbrook', role: 'Village elder', look: { skin: 'light', hair: ['#c8c4bc', 'long'], clothes: '#5a7a4a', shawl: '#8a6a3a', old: 1 },
-      notes: [['meet', 'Has kept Willowbrook going through three bad winters and one very bad goblin chief. Knows everyone’s name, and their grandmother’s.'], ['first_steps', 'Fed you before she sent you anywhere. You cannot fix a well on an empty stomach, she says.'], ['wb_tattercaps', 'Sews tiny hats for the tattercaps she catches before letting them go. She thinks they are only copying the goblins.'], ['am_map', 'Knew the Bramble Mill miller when they were both young. Her hands were shaking when she turned the map over.']] },
+      notes: [['meet', 'Has kept Willowbrook going through three bad winters and one very bad goblin chief. Knows everyone’s name, and their grandmother’s.'], ['first_steps', 'Made sure you could cook before she sent you anywhere. You cannot fix a well on an empty stomach, she says.'], ['wb_tattercaps', 'Sews tiny hats for the tattercaps she catches before letting them go. She thinks they are only copying the goblins.'], ['am_map', 'Knew the Bramble Mill miller when they were both young. Her hands were shaking when she turned the map over.']] },
     { n: 'Sergeant Orrin', id: 'orrin', town: 'willowbrook', role: 'Village sergeant', look: { skin: 'light', hair: ['#6a4a2a', 'short'], beard: ['#6a4a2a', 'moustache'], hat: ['helmet', '#9aa4ac'], clothes: '#8a2a2a' },
       notes: [['meet', 'Willowbrook’s only soldier, and its only drill sergeant. Polishes his helmet every morning whether it needs it or not.'], ['goblin_menace', 'Cuts a notch into the east gatepost after every goblin raid. There are so many marks now that he is running out of room.'], ['chiefs_end', 'Fought Grubnash once, years ago, and lost. He told nobody until you came back from the hill fort.'], ['bl_orrin', 'Walked all the way to Saltmere to warn you. He had never seen the sea before and will not admit he liked it.']] },
     { n: 'Mabel the Cook', id: 'mabel', town: 'willowbrook', role: 'Cook', look: { skin: 'fair', hair: ['#c0602a', 'short'], hat: ['chef', '#f4f0e8'], clothes: '#e8e0d0', rosy: 1 },
@@ -52396,7 +52404,7 @@ const penHtml = (p, k, sel) => {
       ${st.k === 'ready' ? `<span class="pen-want" aria-hidden="true">♥</span>` : ''}
       <span class="pen-bond"><b>Bond ${lv}</b><span class="bar"><i style="width:${pct}%"></i></span></span></button>
     <div class="pen-name"><b>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</b><small class="ps-${st.k}">${note}</small></div></div>`; };
-const emptyPen = k => `<div class="pen-cell"><button class="pen empty" data-do="beastmode" data-a="${UI.captureView ? 'capture' : 'shed'}" style="--k:${k};width:${96 * k}px;height:${64 * k}px" aria-label="Empty pen. ${UI.captureView ? 'Capture a beast or hatch an egg' : 'Hatch an egg'} to fill it."><img class="pen-back" src="${A.penBackUrl('empty', '#9a9a9a')}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><img class="pen-front" src="${A.penFrontUrl()}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><span class="pen-sign">Empty pen<small>${UI.captureView ? 'Catch or hatch a beast' : 'Hatch an egg to fill it'}</small></span></button></div>`;
+const emptyPen = (k, hint = true) => `<div class="pen-cell"><button class="pen empty" data-do="beastmode" data-a="${UI.captureView ? 'capture' : 'shed'}" style="--k:${k};width:${96 * k}px;height:${64 * k}px" aria-label="Empty pen. ${UI.captureView ? 'Capture a beast or hatch an egg' : 'Hatch an egg'} to fill it."><img class="pen-back" src="${A.penBackUrl('empty', '#9a9a9a')}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><img class="pen-front" src="${A.penFrontUrl()}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><span class="pen-sign">Empty pen${hint ? `<small>${UI.captureView ? 'Catch or hatch a beast' : 'Hatch an egg to fill it'}</small>` : ''}</span></button></div>`;
 const shelf = () => { const f = foodsHeld(), cur = chosenFood();
   const tiles = f.length ? f.map(id => { const it = D.ITEMS[id]; return `<button class="shelf-food ${id === cur ? 'on' : ''}" data-do="beastfood" data-a="${id}" aria-pressed="${id === cur}" data-tip="item:${id}">${Q.itemIco(it)}<span><b>${esc(it.name)}</b><small>×${fmt(Q.have(id))} · +${it.heal}</small></span></button>`; }).join('')
     : `<span class="shelf-none">The shelf is bare. Cook fish in Cooking, or buy bread at the shop: each session uses 2 cooked food.</span>`;
@@ -52449,7 +52457,7 @@ const ranch = () => {
   const list = owned(), k = K(), per = PER(), pages = Math.max(1, Math.ceil(list.length / per)); UI.beastPenPage = Math.min(UI.beastPenPage, pages - 1);
   const sel = list.find(p => p.id === UI.beastSelected) || list.find(p => p.id === S().pets.active) || list[0];
   const slice = list.slice(UI.beastPenPage * per, UI.beastPenPage * per + per);
-  const cells = slice.map(p => penHtml(p, k, sel && p.id === sel.id)).join('') + (phone() ? '' : Array.from({ length: Math.max(0, per - slice.length) }, () => emptyPen(k)).join(''));
+  const cells = slice.map(p => penHtml(p, k, sel && p.id === sel.id)).join('') + (phone() ? '' : Array.from({ length: Math.max(0, per - slice.length) }, (_, i) => emptyPen(k, i === 0 && !slice.length)).join('') /* the how-to once, not on every empty pen (polish run, 12 Dec 2026) */);
   const nav = pages > 1 ? `<div class="pen-pages" role="group" aria-label="Pens">${Array.from({ length: pages }, (_, i) => `<button class="btn sm ${i === UI.beastPenPage ? 'on' : ''}" data-do="beastpenpage" data-a="${i}">${phone() ? (i + 1) + ' of ' + pages : i + 1}</button>`).join('')}</div>` : '';
   const board = `<section class="ranch-board" style="--k:${k}"><div class="ranch-strip" style="background-image:url(${A.ranchStripUrl()});--k:${k}" role="img" aria-label="Your ranch"><h2 class="ranch-sign">Your ranch</h2></div>
     ${list.length ? `<div class="pen-grid">${cells}</div>${nav}` : UI.captureView ? `<div class="ranch-empty"><p><b>The pens are empty.</b> Catch a mythical beast in Capture, or find an egg while you work and fight.</p><span class="btnrow"><button class="btn primary" data-do="beastmode" data-a="capture">Capture a beast</button><button class="btn" data-do="eggways">Where do eggs come from?</button></span></div>${phone() ? '' : `<div class="pen-grid">${cells}</div>`}` : `<div class="ranch-empty"><p><b>The pens are empty.</b> Every beast starts as an egg. Send a trap from the shed to bring home your first.</p><button class="btn primary" data-do="beastmode" data-a="shed">Open the Trapper's shed</button></div>`}${list.length ? shelf() : ''}</section>`;
@@ -53321,7 +53329,7 @@ UI.V.settings=()=>{
  const iface=get('Interface'),audio=get('Audio'),game=get('Gameplay'),save=get('Save data'),about=get('About');
  const name=take(iface,'.nameedit'),dev=take(about,'[data-do="devtog"]');
  const size=body(get('Interface size'));
- const notation = `<div class="settings-field"><h3>Number notation</h3><div class="btnrow wrap">${[['default','Default'],['suffix','Suffix · 1.2k'],['scientific','Scientific · 1.2e3']].map(([id, label]) => `<button class="btn" data-do="numbernotation" data-a="${id}" aria-pressed="${(Q.S.settings.numberNotation || 'default') === id}">${label}</button>`).join('')}</div></div>`;
+ const notation = `<div class="settings-field"><h3>Number notation</h3><div class="btnrow wrap">${[['default','Default'],['suffix','Suffix · 1.2k'],['scientific','Scientific · 1.2e3']].map(([id, label]) => `<button class="btn ${(Q.S.settings.numberNotation || 'default') === id ? 'on' : ''}" data-do="numbernotation" data-a="${id}" aria-pressed="${(Q.S.settings.numberNotation || 'default') === id}">${label}</button>`).join('')}</div></div>`;
  const display=[card('Appearance',`<div class="settings-field"><h3>Interface size</h3>${size}</div>${notation}`),card('Notifications & accessibility',body(iface))];
  /* Appearance and Town life share one column, so Lettering and Notifications get room to keep their labels on one line
     (text fit, 29 Nov 2026) */
@@ -54189,7 +54197,7 @@ const homeGlance = () => {
   <section class="panel journey home-next" data-home-unit="goal">
   ${board ? '<h2>Goal Board</h2>' : ''}
   ${show ? `${board ? '<b>Suggested</b>' : ''}<${board ? 'h3' : 'h2'}>${esc(goal?.name || (board ? next.title : 'Your next step'))}</${board ? 'h3' : 'h2'}>
-  ${goal ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
+  ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
   <div class="btnrow">${show ? button : ''}${board ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}">${show ? 'Dismiss suggestion' : 'Show suggestion'}</button>` : ''}</div>
@@ -54570,7 +54578,7 @@ Q.questSkillNeeds=q=>{
 for(const [sk,levels]of Object.entries(D.UNL))for(const [lv,names]of Object.entries(levels)){levels[lv]=names.filter(name=>!D.SECRET_RECIPES.some(r=>D.RECIPES[r.rec]?.name===name));if(!levels[lv].length)delete levels[lv];}
 // Live Guide progress: update only fills/pips, without rebuilding the activity or its controls.
 for(const key of ['mastBadge','mastLine']){const fn=Q[key];Q[key]=(kind,id)=>fn(kind,id).replace(/^<([a-z]+) /,`<$1 data-study-kind="${kind}" data-study-id="${id}" `);}
-Q.on('ui',()=>{for(const el of document.querySelectorAll('[data-study-kind]')){const m=Q.mastInfo(el.dataset.studyKind,el.dataset.studyId);el.style.setProperty('--p',m.pct+'%');el.classList.toggle('full',!m.next);el.classList.toggle('max',!m.next);el.classList.toggle('near',!!m.next&&m.pct>=90);const fill=el.querySelector('.bar>i');if(fill)fill.style.width=m.pct+'%';el.querySelectorAll('.mast-pips>i').forEach((p,i)=>p.classList.toggle('on',i<m.stars));el.dataset.tip='text:'+Q.mastTip(el.dataset.studyKind,el.dataset.studyId);if(el.classList.contains('mast-line'))el.setAttribute('aria-label',Q.mastTip(el.dataset.studyKind,el.dataset.studyId));}});
+Q.on('ui',()=>{for(const el of document.querySelectorAll('[data-study-kind]')){const m=Q.mastInfo(el.dataset.studyKind,el.dataset.studyId);el.style.setProperty('--p',m.pct+'%');el.classList.toggle('full',!m.next);el.classList.toggle('max',!m.next);el.classList.toggle('near',!!m.next&&m.pct>=90);const fill=el.querySelector('.bar>i');if(fill)fill.style.width=m.pct+'%';el.querySelectorAll('.mast-pips>i').forEach((p,i)=>p.classList.toggle('on',i<m.stars));el.dataset.tip='text:'+Q.mastTip(el.dataset.studyKind,el.dataset.studyId);if(el.classList.contains('mast-line')){el.setAttribute('aria-label',Q.mastTip(el.dataset.studyKind,el.dataset.studyId));/* the count and the next step follow the bar (playtest 12 Dec 2026: "Catch 25 more" stayed put while the bar filled) */const nx=el.querySelector('.mast-next'),t=Q.mastNext(el.dataset.studyKind,el.dataset.studyId);if(nx&&nx.textContent!==t)nx.textContent=t;const st=el.querySelector('.mast-k>b'),sv=m.stars+'/'+el.querySelectorAll('.mast-pips>i').length;if(st&&st.textContent!==sv)st.textContent=sv;}}});
 // Ordinary DPS is an estimate against the selected enemy, not a promise about abilities or boss phases.
 /* what deals each damage type: weapon kinds, spells and combat arts (read from the data, so new ones appear by themselves) */
 Q.dtypeSources=dt=>{const D0=D.DTYPES[dt];if(!D0)return'';const w=Object.values(D.WTYPES).filter(x=>x.dtype===dt).map(x=>x.plural||x.name+'s'),sp=(D.SPELLS||[]).filter(s=>D.SPELL_EL[s.id]===dt).map(s=>s.name+' (spell)'),ar=Object.entries(D.ARTS||{}).flatMap(([st,l])=>l.filter(a=>a.dtype===dt).map(a=>`${a.name} (${st==='melee'?'Melee technique':'Ranged shot'})`));return `${D0.name}: ${[...w,...sp,...ar].join(', ')||'nothing you have yet'}`;};
@@ -56631,7 +56639,7 @@ LIFE.robin = () => ({ x: -10, dir: 1, mode: 'away', wait: rand(5, 12), f: 0, t: 
     g.p(br, d > 0 ? x - 2 : x + 3, y - 3, 1, 1); g.p('#3a2a1e', x, y - 1); g.p('#3a2a1e', x + 1, y - 1); } });
 /* birds cross the sky now and then */
 LIFE.birds = (y0 = 52) => ({ x: -20, dir: 1, wait: rand(8, 20), on: false,
-  step(dt) { if (!this.on) { if ((this.wait -= dt) <= 0) { this.on = true; this.dir = Math.random() < .5 ? 1 : -1; this.x = this.dir > 0 ? 40 : 200; this.y = y0 + rand(-4, 4); this.n = 2 + Math.floor(rand(0, 2)); } return; }
+  step(dt) { if (!this.on) { if ((this.wait -= dt) <= 0) { this.on = true; this.dir = Math.random() < .5 ? 1 : -1; this.x = this.dir > 0 ? 40 : 200; this.y = y0 + rand(-4, 4); this.n = 2 + Math.floor(rand(0, 2)); this.t = 0; } return; }
     this.x += this.dir * 22 * dt; this.t = (this.t || 0) + dt; if (this.x < 30 || this.x > 210) { this.on = false; this.wait = rand(18, 40); } },
   draw(g, L) { if (!this.on) return; const c = L.dark > .5 ? '#1a1a2a' : '#3a3a44'; for (let i = 0; i < this.n; i++) { const x = this.x - this.dir * i * 6, y = this.y + (i % 2) * 2, f = Math.floor(this.t * 6 + i) % 2;
     if (fine()) { sprite(g, 'bird' + f, { o: c, d: mixc(c, '#8890a0', .35) }, Math.round(x) - 1.5 + U, Math.round(y) + (f ? 0 : 1), 1); continue; }
@@ -57665,7 +57673,7 @@ const shape = () => {
     arena && arena.classList.remove('cw-peeking');
     x.querySelector('.cw-foe')?.remove();
     body?.querySelector('.cw-route-fight')?.remove();
-    if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : 'Next boss';
+    if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : (S().towns[S().town] || {}).boss ? 'Town boss' : 'Next boss';
     if (where && body && !body.contains(where)) { if (where.querySelector('.wh-minis')) body.prepend(where); else where.remove(); }
     if (arena && !arena.querySelector('.cw-window') && !outro) arena.insertAdjacentHTML('beforeend', windowHtml());
     const title = x.querySelector('.cx-title'); if (title) title.innerHTML = `<small>${esc(D.TOWN[S().town].name)}</small><b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'}</b>`;
@@ -57682,7 +57690,8 @@ const shape = () => {
     if (label) label.textContent = 'Next boss';
   } else if (body) { body.querySelector('.empty-state')?.remove(); delete body.dataset.empty; }
   if (!act && (DQ.openingCombatNeed?.() || DQ.fightSupplyNeed())) {
-    for (const button of x.querySelectorAll('.cw-window [data-do="hunttrack"], .cw-window [data-do="huntarea"], .wh-mini [data-do="act"]')) button.disabled = true;
+    const need = DQ.openingCombatNeed?.() || DQ.fightSupplyNeed(); /* a greyed button says why (polish run, 12 Dec 2026) */
+    for (const button of x.querySelectorAll('.cw-window [data-do="hunttrack"], .cw-window [data-do="huntarea"], .wh-mini [data-do="act"]')) { button.disabled = true; if (need && need.title) button.dataset.tip = 'text:' + need.title; }
   }
   /* the left column: your fighter */
   const stepH = col.querySelector('.step-h'); if (stepH) stepH.textContent = 'Your fighter';
@@ -62776,7 +62785,7 @@ UI.DO.questcontinue = id => {
   if (id !== 'first_steps' || !stoolReady()) return continueQuest(id);
   const next = stoolStep();
   if (next.action === 'journeytask') return UI.DO.journeytask(next.a, next.b);
-  return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Wren could use a seat while he works on the well.</p>',
+  return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Wren could use a seat while she works on the well.</p>',
     actions: [{ label: 'Make stool with 5 logs', primary: true, fn: UI.DO.makeopeningstool }, { label: 'Close' }] });
 };
 const claim = Q.claimQuest;
@@ -63904,7 +63913,8 @@ UI.DO.grandopen = town => { if (Q.grandOpening(town)) { UI.mapSel = Q.gateState(
 UI.DO.gateview = town => { const n = nextOf(town); if (!n) return; UI.mapSel = n.id; Q.go('map'); };
 /* the map: the locked town's panel shows both routes; its words no longer say the boss is the only way */
 if (UI.V && UI.V.map) { const v0 = UI.V.map; UI.V.map = (...a) => { let h = v0(...a); if (typeof h !== 'string') return h;
-  h = h.replace(/Locked · defeat ([^<]*)<\/small>/g, 'Beat $1 or restore</small>');
+  h = h.replace(/Locked · defeat ([^<]*)<\/small>/g, (all, b) => { const gate = D.TOWNS.find(x => x.boss && D.MON[x.boss] && [D.MON[x.boss].name, D.MON[x.boss].boss && D.MON[x.boss].boss.short].map(n => n && esc(n)).includes(b));
+    return `Beat ${b} or restore ${gate ? esc(gate.name) : 'its town'}</small>`; });
   const sel = UI.mapSel || S().town, t = D.TOWN[sel], prev = t && D.TOWNS[t.idx - 1];
   if (t && prev && !Q.townUnlocked(sel) && Q.townUnlocked(prev.id)) { const at = h.indexOf('<p>Defeat <b>'), end = at < 0 ? -1 : h.indexOf('</div></section></div>', at);
     if (end > 0) h = h.slice(0, at) + UI.gateRoutes(prev.id) + h.slice(end); }
