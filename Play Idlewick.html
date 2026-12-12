@@ -8461,7 +8461,7 @@ html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3
 #view .yard-name b{font:400 var(--fs-label) var(--f-body)}
 #view .yard-name small,#view .yard-ready{font-size:var(--fs-meta);color:#4a3a28}
 #view .yard-ready{flex:1 1 auto;min-width:0}
-#view .yard-acts{display:flex;gap:6px;margin-left:auto}#view .yard-acts .btn{white-space:nowrap;flex:none}
+#view .yard-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}#view .yard-acts .btn{white-space:nowrap;flex:none}
 #view .yard-plot>img{filter:grayscale(.7) brightness(.82)}
 #view .yard-sign{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:90;display:grid;justify-items:center;gap:2px;padding:6px 14px;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-info,8px);box-shadow:0 0 0 2px #2a1a10,0 3px 0 2px #2a1a10}
 #view .yard-sign b{font:400 var(--fs-label) var(--f-body)}
@@ -8539,6 +8539,8 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
 :root .dp-chip:has(>.dp-text){padding:2px 4px 2px 8px}
 :root .dp-chip .dp-text{white-space:nowrap;color:var(--ink)}
 :root .dp-chip .dp-text b{font-weight:700!important;color:var(--ink)}
+/* a picture that ends the chip takes no item-art margin after it: the chip's own padding closes it */
+:root:root .dp-chip>.dp-ipic:last-child{margin-right:0}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -9159,7 +9161,7 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
   /* pages that lock to the window and scroll only their list keep to the window's height (playtest 12 Dec 2026: the
      Quests list could not scroll and the Shop's buy button sat below the fold) */
-  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell){flex:1 1 0;min-height:0}
+  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate){flex:1 1 0;min-height:0}
   :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
   :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
   :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
@@ -9270,6 +9272,13 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.farm-estate .estate-zones{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr);align-content:stretch}
   :root:root #view>.farm-estate .estate-supplies{align-self:stretch!important;max-height:none!important;height:auto!important}
   :root:root #view>.farm-estate .estate-supplies>.btn:last-child{margin-top:auto}
+  /* the farm keeps to the window too (12 Dec 2026): its two columns share one row of the window's height, the livestock
+     market scrolls inside its column, and the farm picture above it crops its sky (never its ground) when the column is
+     short, at its own 3x, down to the fence, the animals and the hero */
+  :root:root #view>.farm-estate .estate-layout{min-height:0!important;grid-template-rows:minmax(0,1fr)}
+  :root:root #view>.farm-estate .estate-supplies{min-height:0}
+  :root:root #view>.farm-estate .estate-supplies>.farm-work{flex:0 1 auto;min-height:168px;display:flex;flex-direction:column;justify-content:flex-end}
+  :root:root #view>.farm-estate .estate-supplies>.farm-work>.activity-scene{flex:none}
   :root:root #view>.activity-workspace.task-panel>.workspace-focus>.activity-stage{flex:1 1 auto}
 }
 @media (min-width:861px){
@@ -58394,11 +58403,16 @@ const place = (el, st, K) => { const img = el.firstElementChild, s = +(img && im
 const fit = () => { const host = document.querySelector('#view .farm-pens'); if (!host) return;
   /* the biggest whole-number scale at which the yards still sit side by side, else stacked at that scale */
   const avail = host.clientWidth, pens = [...host.querySelectorAll('.yard')], gap = 14, pad = 20, want = k => pens.reduce((t, e) => t + (+e.style.getPropertyValue('--yw') || 96) * k + pad, 0) + gap * (pens.length - 1);
-  /* 3x when the yards fit across, or stacked in rows that still fit the panel's height; else 2x */
-  const land = host.closest('.estate-land') || host.parentElement, availH = land ? land.getBoundingClientRect().bottom - host.getBoundingClientRect().top : 1e9, zoom = host.getBoundingClientRect().width / (avail || 1) || 1;
-  const rowsAt = k => { let rows = 1, x = 0; for (const e of pens) { const w = (+e.style.getPropertyValue('--yw') || 96) * k + pad; if (x && x + gap + w > avail) { rows++; x = w; } else x += (x ? gap : 0) + w; } return rows; };
-  const fits = k => rowsAt(k) * (60 * k + 24 + 96) + gap * (rowsAt(k) - 1) <= availH / zoom - 16;
-  let K = 3; if (!fits(3)) K = 2; if (K !== +host.style.getPropertyValue('--k')) host.style.setProperty('--k', K); UI.yardK = K;
+  /* 3x when the yards fit across, or stacked in rows that still fit the panel's height; else 2x. The room is the
+     pasture's own box (the farm keeps to the window, so it never grows to fit the yards), less what sits under the
+     yards; the yards are laid out at 3x and their real heights read (name, needs and buttons included), so the choice
+     neither guesses nor sticks at 2x (12 Dec 2026) */
+  if (+host.style.getPropertyValue('--k') !== 3) host.style.setProperty('--k', 3);
+  const hr = host.getBoundingClientRect(), zoom = hr.width / (avail || 1) || 1;
+  const zone = host.closest('.estate-zones') || host.closest('.estate-land') || host.parentElement, padB = parseFloat(getComputedStyle(host.parentElement).paddingBottom) || 0;
+  const availH = zone ? (zone.getBoundingClientRect().bottom - hr.top) / zoom - padB : 1e9;
+  const used = pens.length ? (Math.max(...pens.map(e => e.getBoundingClientRect().bottom)) - hr.top) / zoom : 0;
+  const K = used + 6 <= availH ? 3 : 2; if (K !== 3) host.style.setProperty('--k', K); UI.yardK = K;
   const F = S().farm;
   host.querySelectorAll('.farm-an').forEach(el => { const i = +el.dataset.i, a = F.animals[i], img = el.firstElementChild; if (!a || !img) return;
     const yard = el.closest('.yard'), W = D.PEN_KIND[+yard.dataset.pen].w, idx = [...yard.querySelectorAll('.farm-an')].indexOf(el), cnt = yard.querySelectorAll('.farm-an').length;
