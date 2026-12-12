@@ -308,6 +308,65 @@ function districtFor(town, kind, key, o = {}) {
       for (let q = 75; q < 82; q += .67) P.dot('#a89c80', q, 84.67 + ((q * 3) % 2 > 1 ? P.u : 0));
       for (const [bx, by, bc] of [[158, 90, '#b89858'], [168, 91, '#a88848'], [163, 85, '#c8a868']]) { P.ell(mix(bc, '#ffffff', .22), bx - 1.4, by - 1.6, 2.4, 1.2); P.ell(mix(bc, '#000000', .2), bx + .6, by + 2.6, 3.8, .8); for (let q = -3; q <= 3; q += .67) P.dot(mix(bc, '#3a2a1a', .4), bx + q, by + (q > 0 ? P.u : 0)); P.grain(mix(bc, '#000000', .12), bx - 4, by - 3, 8, 6, 14); }
       P.dot('#ffffff', 174.4, 90.4); P.grain(DPAL.stoneDk, 173, 91, 6, 3, 8); }
+  } else if (kind === 'drill' && key === 'melee') {
+    /* Melee's training yard: a fenced square of packed earth on the edge of town, worn pale where feet circle the pell
+       (the work rig draws the dummy at the hero's scale), the weapon rack and water butt on the left, the sand pit on
+       the right; the middle of the picture is left clear for the hero and the target */
+    skyBand(P, T, st, rnd, 60); P.ridge(T.hills[0], 48, 4, town.length); backTown(P, T, st, rnd, 60); P.ridge(T.hills[1], 62, 2, town.length + 4);
+    const earth = mix(T.ground, '#9a7a56', .6), earthLt = mix(earth, '#f0dcb0', .3), earthDk = mix(earth, '#2a1a10', .25);
+    f(earth, 0, 72, DW, DH - 72); f(mix(earth, '#ffffff', .15), 0, 72, DW, 1);
+    const fc = mix(st.walls[0], '#5a3a26', .6); for (let q = 2; q < DW; q += 16) { f(fc, q, 58, 3, 16); f(mix(fc, '#ffffff', .2), q, 58, 1, 16); f(fc, q + 1, 56, 1, 2); } f(fc, 0, 61, DW, 2); f(fc, 0, 67, DW, 2); fenceFine(P, fc, 2, DW, 16, 58, 16, [[61, 2], [67, 2]]);
+    ell(earthLt, 120, 93, 64, 5.5); ell(mix(earthLt, '#ffffff', .12), 120, 92.6, 44, 3.4);
+    for (let i = 0; i < 40; i++) f(i % 2 ? earthDk : earthLt, Math.floor(rnd() * DW), 74 + Math.floor(rnd() * 25), 2, 1);
+    /* the weapon rack: two uprights and a rail, wooden wasters and a spear leaning, a round shield hung on the end */
+    f(DPAL.woodDk, 14, 66, 2, 22); f(DPAL.woodDk, 46, 66, 2, 22); f(DPAL.wood, 13, 70, 36, 2); f(DPAL.woodLt, 13, 70, 36, 1); f(DPAL.wood, 13, 84, 36, 2);
+    for (const [wx, top, col] of [[19, 60, '#c8a070'], [25, 58, '#b8905a'], [31, 61, '#c8a070'], [37, 52, DPAL.woodLt]]) { f(col, wx, top, 2, 88 - top); f(mix(col, '#ffffff', .3), wx, top, 1, 88 - top); f(DPAL.woodDk, wx - 1, top + 7, 4, 1); }
+    f(DPAL.iron, 37, 49, 2, 4); f(DPAL.ironLt, 37, 49, 1, 3); ell('#7a3a2a', 50, 76, 5, 5); ell('#a84a36', 49, 75, 3.6, 3.6); ell(DPAL.ironLt, 50, 76, 1.4, 1.4);
+    /* the water butt with a dipper, a straw bale */
+    f(DPAL.woodDk, 58, 78, 9, 11); f(DPAL.wood, 58, 78, 9, 1); f(DPAL.iron, 58, 81, 9, 1); f(DPAL.iron, 58, 86, 9, 1); f('#3a4a5a', 59, 79, 7, 1);
+    f('#d8b860', 66, 84, 14, 6); f('#f0d890', 66, 84, 14, 1); f('#8a6a30', 70, 84, 1, 6); f('#8a6a30', 76, 84, 1, 6);
+    /* the sand pit: a raked oval in a board edging */
+    const sand = mix(T.ground, '#e0cc98', .7); f(DPAL.wood, 160, 85, 66, 2); f(DPAL.woodLt, 160, 85, 66, 1); ell(sand, 193, 92, 32, 5); f(DPAL.woodDk, 160, 97, 66, 2); f(DPAL.woodDk, 160, 85, 2, 14); f(DPAL.woodDk, 224, 85, 2, 14);
+    /* a pennant on the far fence post */ f(DPAL.woodDk, 210, 44, 1, 16); for (let j = 0; j < 4; j++) f(j % 2 ? '#b8483a' : '#c8584a', 211, 45 + j, 7 - j * 1.6, 1);
+    if (P.K > 1) { const { hair, dot, grain, u } = P;
+      /* packed earth: grit, scuffs and the circle of footprints round the pell */ grain([earthDk, earthLt, mix(earth, '#000000', .12)], 0, 73, DW, 27, 2200);
+      for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, fx = 120 + Math.cos(a) * (36 + (i % 3) * 6), fy = 93 + Math.sin(a) * 4; if (fx > 92 && fx < 140 && fy > 90) continue; hair(earthDk, fx, fy, 2, 1); hair(earthDk, fx + 1, fy + u * 2, 1, 1); }
+      for (let i = 0; i < 18; i++) { const sx = 4 + P.fr() * 232, sy = 76 + P.fr() * 22; hair(mix(earth, '#000000', .2), sx, sy, 3 + Math.floor(P.fr() * 5), 1); hair(earthLt, sx, sy - u, 2 + Math.floor(P.fr() * 4), 1); }
+      /* the rack's grain and pegs; the wasters' grips bound in leather; the shield's boss and planks */ grain(DPAL.woodDk, 13, 70, 36, 2, 30); for (const px of [15, 47]) { hair(mix(DPAL.woodDk, '#ffffff', .2), px - 1, 66, 1, 22 * P.K); dot('#c8c0b0', px - 1, 71); }
+      for (const wx of [19, 25, 31]) for (let y = 0; y < 3; y += 2 * u) hair('#5a3a22', wx, 76 + y, 2 * P.K, 1); for (let y = 49; y < 53; y += u) dot('#ffffff', 37 + u, y);
+      for (let q = -4; q <= 4; q += 2) hair('#6a2a1e', 50 + q, 71.5, 1, 9 * P.K); dot('#ffffff', 49.4, 75.4); hair('#d8c8a0', 46, 73, 1, 2);
+      /* the butt's staves, water lit, the dipper's handle; straw ends */ for (let q = 59; q < 67; q += 1.5) hair('#2a1a10', q, 79, 1, 10 * P.K); hair('#8ab0d0', 59, 79, 4 * P.K, 1); hair(DPAL.woodLt, 64, 74, 1, 5 * P.K); dot(DPAL.woodLt, 64.4, 74);
+      for (let i = 0; i < 40; i++) hair(i % 2 ? '#a88830' : '#fff0b0', 66 + P.fr() * 14, 85 + P.fr() * 5, 2 + Math.floor(P.fr() * 2), 1); for (const [x, y] of [[65, 86], [65, 88], [80, 85], [80, 89]]) hair('#f0d890', x, y, 2, 1);
+      /* sand: rake lines along the oval, grit, a footprint or two */ for (let r = 0; r < 4; r++) for (let q = -1; q <= 1; q += .01) { const a = q * Math.PI / 2, xx = 193 + Math.sin(a) * (29 - r * 7), yy = 92.5 - Math.cos(a) * (3.8 - r * .8); if (Math.abs(Math.sin(a * 30 + r)) < .85) dot(mix(sand, '#000000', .16), xx, yy); }
+      grain([mix(sand, '#ffffff', .25), mix(sand, '#000000', .1)], 164, 88, 58, 9, 500); for (const [x, y] of [[178, 93], [186, 91], [206, 94]]) { hair(mix(sand, '#000000', .28), x, y, 2, 1); hair(mix(sand, '#000000', .28), x + 1, y + 1, 1, 1); }
+      P.grain(DPAL.woodDk, 160, 85, 66, 2, 40); for (let q = 162; q < 224; q += 10) dot('#c8c0b0', q, 85.4);
+      /* the pennant's stitching */ hair('#e8b098', 211, 45, 6 * P.K, 1); }
+  } else if (kind === 'drill') {
+    /* Ranged's archery range: a mown meadow running away from the shooting line to a row of butts against the far
+       hedge, flags on poles to show the wind; a bench with a quiver and a bow rack by the line, spare bales; the
+       hero's own target (drawn by the work rig) stands in the middle, the far butts behind it */
+    skyBand(P, T, st, rnd, 56); P.ridge(T.hills[0], 46, 4, town.length); backTown(P, T, st, rnd, 56); P.ridge(T.hills[1], 60, 2, town.length + 5);
+    for (let q = -6; q < DW; q += 9) { ell(mix(st.leaf, '#000000', .25), q + 4, 66, 7, 5); ell(st.leaf, q + 3, 64, 5, 3.4); }
+    if (P.K > 1) { const lf = st.leaf, lt = mix(lf, '#ffffff', .25), dk = mix(lf, '#000000', .38), dd = mix(lf, '#000000', .5);
+      for (let i = 0; i < 1000; i++) { const hx = P.fr() * DW, hy = 60 + P.fr() * 10, c = hy < 63 ? (i % 3 ? lt : lf) : hy < 67 ? (i % 2 ? lf : dk) : (i % 2 ? dk : dd); P.dot(c, hx, hy); } }
+    grassy(P, T, st, rnd, 69);
+    /* mown lanes: paler stripes running away from the line */ for (let y = 73; y < DH; y += 6) f(mix(T.ground, '#ffffff', .08), 0, y, DW, 3);
+    /* the far butts against the hedge: small, with their faces, and flags at the ends */
+    for (const bx of [132, 154, 176, 198, 220]) { f('#d8b860', bx, 64, 8, 6); f('#f0d890', bx, 64, 8, 1); ell('#f0e6cc', bx + 4, 66.5, 2.4, 2.4); ell('#c8483c', bx + 4, 66.5, 1.2, 1.2); f(DPAL.woodDk, bx + 1, 70, 1, 2); f(DPAL.woodDk, bx + 6, 70, 1, 2); }
+    for (const px of [126, 232]) { f(DPAL.woodDk, px, 46, 1, 26); for (let j = 0; j < 4; j++) f(j % 2 ? '#c8584a' : '#b8483a', px + 1, 47 + j, 8 - j * 2, 1); }
+    /* the bench by the shooting line: a quiver of arrows, a bow on the rack */
+    f(DPAL.wood, 16, 82, 30, 2); f(DPAL.woodLt, 16, 82, 30, 1); f(DPAL.woodDk, 18, 84, 2, 6); f(DPAL.woodDk, 42, 84, 2, 6);
+    f('#8a5a36', 22, 72, 6, 10); f('#a86a40', 22, 72, 6, 1); for (const [ax, c] of [[23, '#c8483c'], [25, '#e8e0d0'], [27, '#4a7ac8']]) { f('#c8a070', ax, 66, 1, 6); f(c, ax, 66, 1, 2); }
+    f(DPAL.woodDk, 54, 64, 2, 26); f(DPAL.woodDk, 52, 66, 6, 1); for (let j = 0; j < 20; j++) f(DPAL.woodLt, 58 + Math.round(Math.sin(j / 19 * Math.PI) * 4), 67 + j, 1, 1); f('#e8e0d0', 58, 67, 1, 20);
+    /* spare bales and a basket of arrows on the right */ f('#d8b860', 196, 86, 16, 7); f('#f0d890', 196, 86, 16, 1); f('#d8b860', 212, 87, 14, 6); f('#f0d890', 212, 87, 14, 1); for (const x of [200, 208, 216, 222]) f('#8a6a30', x, 86, 1, 7);
+    f('#8a6a42', 172, 86, 10, 7); f('#a8845a', 172, 86, 10, 1); for (const ax of [174, 176, 178, 180]) { f('#c8a070', ax, 80, 1, 6); f(ax % 4 ? '#c8483c' : '#e8e0d0', ax, 80, 1, 2); }
+    if (P.K > 1) { const { hair, dot, grain, u } = P;
+      /* the far butts' straw and target rings, the flags' hems */ for (const bx of [132, 154, 176, 198, 220]) { grain(['#b8963a', '#f0d890'], bx, 65, 8, 5, 18); dot('#3a3a44', bx + 4, 64.4); dot('#4a7ac8', bx + 2.4, 66.4); dot('#4a7ac8', bx + 5.4, 66.4); dot('#f0c040', bx + 4, 66.4); }
+      for (const px of [126, 232]) { hair('#e8b098', px + 1, 47, 7 * P.K, 1); hair(mix(DPAL.woodDk, '#ffffff', .25), px, 46, 1, 26 * P.K); }
+      /* the bench's grain; the quiver's stitching and strap; the bow's grip and string */ grain(DPAL.woodDk, 16, 82, 30, 2, 24); for (let y = 73; y < 82; y += 2 * u) dot('#5a3a20', 22 + u, y); hair('#c8a070', 25, 72, 1, 10 * P.K); hair('#5a3a22', 60, 75, 2, 4 * P.K);
+      /* the basket's weave, the bales' twine and strands */ for (let y = 87; y < 93; y += 1.5) for (let x = 172; x < 182; x += 2) dot(y % 3 ? '#5a3a22' : '#c8a070', x + (y % 3 ? 0 : 1), y);
+      for (let i = 0; i < 70; i++) hair(i % 2 ? '#b8963a' : '#fff0b0', 196 + P.fr() * 30, 87 + P.fr() * 6, 2 + Math.floor(P.fr() * 2), 1);
+      /* a peg and the shooting-line rope at the hero's feet */ hair('#f4ecd8', 84, 96, 1, 2 * P.K); hair('#e8dcc0', 70, 97, 16 * P.K, 1); }
   } else if (kind === 'farm') {
     /* the farm (owner, 28 Nov 2026): the barn behind the hero, the field fence, a scarecrow, and the tilled plot the hero
        hoes; the crops themselves stand on it from the live save (js/farm_scene.js), so they grow while you watch */
