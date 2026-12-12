@@ -66,9 +66,9 @@ const table = () => { const mon = D.MON || {}, n = Object.keys(mon).length; if (
    own notes ("a fox no bigger than a teapot", "only the size of a fishing boat", "big enough to blot out the sun"). */
 /* the 30 mythical beasts (D.MYTHS; owned as wild_<id>) */
 const MYTH = {
-  thimblefox: .22, bellhare: .38, candletoad: [.12, .22], tideglass: [.14, .3], hearth_hare: .42, cockatrice: .62,
-  prismkite: .55, will_o_wisp: .35, chimehorn: 1.0, glassback: [.25, .9], kelpie: 2.1, moon_hare: .45, moonpearl_seal: [.6, 1.8],
-  storm_pegasus: 2.2, mirelight_stag: 1.95, fire_salamander: [.28, 1.1], nimbusgrazer: 2.4, kirin: 2.1, cinder_basilisk: [.4, 1.8],
+  thimblefox: .22, bellhare: .38, candletoad: [.12, .22], tideglass: [.09, .3], hearth_hare: .42, cockatrice: .62,
+  prismkite: .55, will_o_wisp: .35, chimehorn: 1.0, glassback: [.13, .9], kelpie: 2.1, moon_hare: .45, moonpearl_seal: [.6, 1.8],
+  storm_pegasus: 2.2, mirelight_stag: 1.95, fire_salamander: [.12, 1.1], nimbusgrazer: 2.4, kirin: 2.1, cinder_basilisk: [.25, .9],
   firebird: 1.0, twilight_unicorn: 2.05, griffin: 2.0, phoenix_hen: .5, sphinx_cub: .8, thunderbird: 2.6,
   star_stag: 2.0, kraken_calf: [1.5, 6.0], sun_phoenix: 1.6, celestial_unicorn: 2.2, eclipse_roc: 6.0
 };
