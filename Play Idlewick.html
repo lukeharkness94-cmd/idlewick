@@ -428,10 +428,10 @@
 :root #view .gb2 .gf-clear{margin-left:auto}
 /* a section: its name, its two counts and a thin bar for things met */
 :root #view .gb2 .gs{margin:0 0 14px}
-:root #view .gb2 .gs-head{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 12px;margin:0 0 8px;padding-bottom:4px}
+:root #view .gb2 .gs-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:0 0 8px;padding-bottom:4px}
 :root #view .gb2 .gs-head h3{margin:0;font:400 var(--fs-h3)/1.1 var(--f-px);color:var(--ink)}
-:root #view .gb2 .gs-count{justify-self:end;font-size:var(--fs-meta);color:var(--mute)}
-:root #view .gb2 .gs-head .bar{grid-column:1/-1;height:4px}
+:root #view .gb2 .gs-count{margin-left:auto;white-space:nowrap;font-size:var(--fs-meta);color:var(--mute)}
+:root #view .gb2 .gs-head .bar{flex:1 0 100%;height:4px}
 :root #view .gb2 .gs-head .bar i{background:var(--brass)}
 /* compact tiles: the 64 px picture, the name, entry pips and (in All) its region */
 :root #view .gb2 .guide-entry-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important;gap:12px!important;padding:3px 3px 6px}
@@ -2007,6 +2007,7 @@ select { min-width: 0; max-width: 100%; min-height: 40px; border: 1px solid var(
 .slot-comparison table { width: 100%; border-collapse: collapse; font-size: var(--fs-tag); }
 .slot-comparison th,.slot-comparison td{ padding: 7px 3px; text-align: right; border-bottom: 1px solid var(--line); }
 .slot-comparison th:first-child { text-align: left; }
+.slot-comparison th { white-space: nowrap; } /* headings and stat names on one line (wrap sweep, 12 Dec 2026) */
 .slot-comparison td { font-family: var(--f-mono); }
 .slot-comparison .up td:last-child { color: var(--good); }
 .slot-comparison .down td:last-child { color: var(--bad); }
@@ -3860,7 +3861,7 @@ button.rl-i{border:0;background:none;padding:0;cursor:pointer;font-family:inheri
 .ab-add .ic{width:24px;height:24px;flex:none}.ab-add span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ab-add:hover,.ab-tile.on:hover{border-color:var(--brass-hi)}
 .ab-next{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-meta)}.ab-next .bar{height:6px}
-.food-tiles{display:flex;flex-wrap:wrap;gap:6px}
+.food-tiles{display:flex;flex-wrap:wrap;gap:6px}#view .food-tile small{white-space:nowrap} /* "+25 HP each" on one line (wrap sweep, 12 Dec 2026) */
 .food-tile{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px 4px 4px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font:600 var(--fs-label) var(--f-ui);text-align:left;cursor:pointer}
 .food-tile>span{display:flex;flex-direction:column;line-height:1.15}.food-tile small{font:500 var(--fs-tag) var(--f-body);color:var(--good)}
 .food-tile .item-art{width:32px;height:32px}
@@ -4183,7 +4184,7 @@ html.short .bp-art{width:56px;height:56px}
 .pen-zz{position:absolute;left:58%;top:calc(14px * var(--k));z-index:3;font:700 var(--fs-read) var(--f-display);color:#e8f0ff;text-shadow:0 2px 0 #0008;animation:pen-zz 2.6s ease-in-out infinite}
 @keyframes pen-zz{0%{opacity:0;transform:translate(0,8px) scale(.8)}30%{opacity:1}100%{opacity:0;transform:translate(12px,-14px) scale(1.2)}}
 .pen.empty .pen-back,.pen.empty .pen-front{filter:grayscale(.55) brightness(.8)}.pen.empty:hover .pen-back,.pen.empty:hover .pen-front{filter:none}
-.pen-sign{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;gap:2px;padding:6px 12px;text-align:center;font:700 var(--fs-body) var(--f-display);color:#3a2410;background:linear-gradient(#f3dfa8,#d8bb78);border:2px solid #5a3e1e;border-radius:6px;box-shadow:0 3px 0 #2e2014}
+.pen-sign{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;gap:2px;padding:6px 12px;text-align:center;font:700 var(--fs-body) var(--f-display);color:#3a2410;background:linear-gradient(#f3dfa8,#d8bb78);border:2px solid #5a3e1e;border-radius:6px;box-shadow:0 3px 0 #2e2014}
 .pen-sign small{font:500 var(--fs-tag) var(--f-body)}
 .pen-name{display:grid;justify-items:center;text-align:center;color:#f6e6c0;line-height:1.2}.pen-name b{font:700 var(--fs-body) var(--f-display)}
 .pen-name small{font-size:var(--fs-meta);color:#e0cfa4}.pen-name small.ps-ready{color:#ffb0c0;font-weight:700}.pen-name small.ps-nap{color:#bcd0ff}.pen-name small.ps-max{color:#b8e6a0}.pen-name small.ps-wait{color:#ffd9a0}
@@ -5180,8 +5181,10 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
  html.short .combat-equipped-slot{height:38px;padding:2px 0}
  html.short .combat-equipped-slot>span{display:none}
  html.short #view .combat-x .wh-mini{grid-template-columns:32px minmax(0,1fr);gap:3px;padding:5px;align-items:center;text-align:left}
- html.short #view .combat-x .wh-mini .wh-mini-art{grid-column:1;grid-row:1/3}
- html.short #view .combat-x .wh-mini>b,html.short #view .combat-x .wh-mini>small{grid-column:2;font-size:var(--fs-tag);line-height:1.2}
+ html.short #view .combat-x .wh-mini .wh-mini-art{grid-column:1;grid-row:1}
+ /* the name takes the card's whole width under the picture and its level (wrap sweep, 12 Dec 2026: Cairn Warden wrapped) */
+ html.short #view .combat-x .wh-mini>small{grid-column:2;grid-row:1;font-size:var(--fs-tag);line-height:1.2}
+ html.short #view .combat-x .wh-mini>b{grid-column:1/-1;grid-row:2;font-size:var(--fs-tag);line-height:1.2;white-space:nowrap}
  html.short #view .combat-x .wh-mini>.btn{grid-column:1/-1;padding:4px;min-height:30px}
 }
 
@@ -7928,7 +7931,7 @@ html:not(.lw-1600):not(.short) #view .combat-x .cx-styles .ss-btn{grid-template-
 #view .combat-abils .cx-art-line.cx-spell.off{opacity:.75}
 @media(max-width:860px){.cb-row{grid-template-columns:1fr}}
 /* the three ladders (js/combat_trials.js): rank cards beside the chosen rank, a warm-up bar, the result's pips */
-.tr-card{min-height:118px}.tr-card .tr-rank{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);color:var(--mute)}.tr-card .tr-teach{color:var(--brass)}
+.tr-card{min-height:118px}.tr-card .tr-rank{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-tag);color:var(--mute)}.tr-card .tr-teach{color:var(--brass)}
 .tr-card.won .tr-rank{color:var(--good)}.tr-card.locked{filter:grayscale(1);opacity:.7}
 .tr-prep{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:10px 0}.tr-prep .bar{min-width:80px}
 .tr-go{width:100%}.tr-why{display:block;margin-top:6px}
@@ -8276,7 +8279,8 @@ html #view .combat-x.cwj .cwj-pane .combat-equipped .paper-doll{grid-template-co
 html #view .combat-x.cwj .cwj-pane .combat-equipped h3{margin:0 0 8px}
 html #view .combat-x.cwj .cwj-pane .combat-equipped-totals{position:static!important;margin:8px 0 0;flex-wrap:wrap!important;gap:4px 10px!important}
 /* under the stage: abilities get the most room */
-#view .combat-x.cwj .combat-hud{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr)!important}
+#view .combat-x.cwj .combat-hud{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)!important} /* the challenges panel holds two mini-boss names on one line each (wrap sweep, 12 Dec 2026) */
+#view .combat-x .wh-mini{padding:6px 3px}
 #view .combat-x.cwj .combat-abils .cb-open{white-space:nowrap;flex:none}
 /* a header that cannot fit the creature strip shows its reference buttons as icons */
 html #view .combat-x.cwj.cwj-tight .cx-tools .btn:not(.cwj-toggle) .cx-tl{display:none}
@@ -8436,7 +8440,7 @@ html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3
 #view .yard-name b{font:400 var(--fs-label) var(--f-body)}
 #view .yard-name small,#view .yard-ready{font-size:var(--fs-meta);color:#4a3a28}
 #view .yard-ready{flex:1 1 auto;min-width:0}
-#view .yard-acts{display:flex;gap:6px;margin-left:auto}
+#view .yard-acts{display:flex;gap:6px;margin-left:auto}#view .yard-acts .btn{white-space:nowrap;flex:none}
 #view .yard-plot>img{filter:grayscale(.7) brightness(.82)}
 #view .yard-sign{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:90;display:grid;justify-items:center;gap:2px;padding:6px 14px;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-info,8px);box-shadow:0 0 0 2px #2a1a10,0 3px 0 2px #2a1a10}
 #view .yard-sign b{font:400 var(--fs-label) var(--f-body)}
@@ -8458,6 +8462,18 @@ html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3
    paint every button (css/journal.css is declared first, so its !important wins over unlayered ones) */
 @layer journal{html:root:root:root:root body #view .yard .yard-scene button.farm-an[data-i],html:root:root:root:root body #view .yard .yard-scene button.farm-an[data-i]:is(:hover,:active,:focus,[aria-pressed]){position:absolute;outline-offset:2px;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-width:0!important;min-height:0!important;cursor:pointer;line-height:0;z-index:30;translate:none!important}}
 @media (max-width:860px){#view .yard{padding:6px;gap:4px}#view .yard-foot{gap:4px 8px}}
+/* at the enlarged interface sizes the top bar's groups sit 6px apart and the name block narrows, so the centred signboard
+   keeps its room beside the help button; under 1300 page px (a small laptop at Larger or Largest) the name block goes
+   and the portrait stands for the hero (wrap sweep, 12 Dec 2026: Home was cut to "ome" at Largest on a 1366 x 768 laptop) */
+@media (min-width:861px){
+  html.ui-enlarged body #hud.hud{column-gap:6px!important}
+  html.ui-enlarged body #hud .h-name{width:128px!important;flex:0 0 128px!important}
+  html.ui-enlarged.lw-1300 body #hud .h-name{display:none!important}
+}
+/* the shop's one switch keeps its words on one line (wrap sweep, 12 Dec 2026) */
+@media (min-width:861px){#view .filter-toggle.shop-hide-locked{white-space:nowrap;flex:none}}
+/* the slide-out's Your fighter button keeps a gap between its bag and its words (wrap sweep, 12 Dec 2026) */
+html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -9051,7 +9067,9 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 :root:root.type-hearthside #view .journal-section{font:600 var(--fs-tag) var(--f-body)!important;letter-spacing:.08em!important;text-transform:uppercase}
 :root:root.type-hearthside #view .journal-section small{font:500 var(--fs-tag) var(--f-body)!important;letter-spacing:normal}
 :root:root #view .activity-detail .task-summary :is(p,p *:not(.dp-chip,.dp-chip *),.sk-goal,.sk-goal *),
-:root:root #view .activity-detail .mast-line :is(.mast-k,.mast-k b,.mast-next){font-size:var(--fs-label)!important}
+:root:root #view .activity-detail .mast-line :is(.mast-k,.mast-k b){font-size:var(--fs-label)!important}
+/* the line under it is a caption (wrap sweep, 12 Dec 2026: "Practise 25 more · 2% faster" took two lines at Largest) */
+:root:root #view .activity-detail .mast-line .mast-next{font-size:var(--fs-meta)!important;white-space:nowrap}
 :root:root #view .tech .th>b{font-size:var(--fs-label)!important;font-weight:600}
 :root:root #view .tech>p{font-size:var(--fs-label)!important}
 :root:root #view .sh-next-btn>b{font-size:var(--fs-label)!important}
@@ -10933,7 +10951,7 @@ D.FURN = {}; D.ROOMS.forEach(r => r.furn.forEach(f => { f.room = r.id; D.FURN[f.
 /* ---------- Hirelings ---------- */
 D.HIRE = { adv: 22, skills: ['fishing', 'woodcutting', 'mining', 'farming'] };
 D.HIRE_NAMES = ['Ada', 'Bram', 'Cora', 'Dunstan', 'Elsie', 'Finn', 'Greta', 'Hob', 'Ivy', 'Jory', 'Kit', 'Linnet', 'Morrow', 'Nell', 'Oswin', 'Pip', 'Quinn', 'Rook', 'Saffi', 'Tamsin', 'Ulf', 'Vesna', 'Wren', 'Yara', 'Zeb', 'Marigold', 'Thatch', 'Bryony', 'Cobb', 'Hazel'];
-D.HIRE_TRAITS = [['Tireless', 'wspeed', .1, 'works 10% faster'], ['Lucky', 'dbl', .08, '8% chance of double yield'], ['Frugal', 'wage', .25, 'asks 25% less pay'], ['Quick study', 'xp', .3, 'levels up 30% faster'], ['Steady', null, 0, 'reliable, nothing special']];
+D.HIRE_TRAITS = [['Tireless', 'wspeed', .1, 'Speed +10%'], ['Lucky', 'dbl', .08, 'Double yields +8%'], ['Frugal', 'wage', .25, 'Wage −25%'], ['Quick study', 'xp', .3, 'XP +30%'], ['Steady', null, 0, 'No bonus']];
 })();
 
 </script>
@@ -25094,10 +25112,10 @@ UI.taskPanel = (key, title, kind, choices, verb) => {
     const requirementText=c.short?String(c.short).replace(/^Needs /,''):String(c.reason||'Not unlocked yet').replace(/^Requires [A-Za-z ]+? (\d+)/,'Lv $1').replace(/^Requires /,'');
     /* a long reason is shortened to what to do, never to a vague "Requirements not met" (owner, 26 Nov 2026: "not
        obvious why I can't craft Willowbrook field chart"): the missing ingredient, else the reason's first clause */
-    const shortReason=t=>{t=t.replace(/^Complete the (.+) first$/,'Make the $1');if(t.length<=34)return t;const r=kind==='recipe'&&D.RECIPES[c.id],d=r&&DQ.recipeDiscovery&&DQ.recipeDiscovery(r);if(d&&d.item&&D.ITEMS[d.item])return DQ.findVerb(d.item)+' '+D.ITEMS[d.item].name;const first=t.split(/ · |: |\. /)[0];return first.length<=34?first:first.slice(0,32).replace(/\s+\S*$/,'')+'…';};
+    const shortReason=t=>{t=t.replace(/^Complete the (.+) first$/,'Make the $1').replace(/^Make the (.+) field chart$/,"Make $1's chart");if(t.length<=34)return t;const r=kind==='recipe'&&D.RECIPES[c.id],d=r&&DQ.recipeDiscovery&&DQ.recipeDiscovery(r);if(d&&d.item&&D.ITEMS[d.item])return DQ.findVerb(d.item)+' '+D.ITEMS[d.item].name;const first=t.split(/ · |: |\. /)[0];return first.length<=34?first:first.slice(0,32).replace(/\s+\S*$/,'')+'…';};
     const requirementLabel=UI.toGo(shortReason(requirementText),D.SK[key]?key:null);
     return `<button data-task-id="${c.id}" class="illustrated-card ${working?'active':''} ${choice.id===c.id?'selected':''} ${c.locked?'locked':''} ${c.missing?'missing':''}" data-do="taskselect" data-a="${kind}" data-b="${c.id}" data-page="${key}" aria-pressed="${choice.id===c.id}" ${c.locked?`aria-disabled="true" data-tip="text:${esc(c.reason||'Not unlocked yet')}"`:''}>
-      <span class="choice-art">${art(c,96)}</span>${c.secret?'<span class="recipe-origin" title="Learned from a discovered recipe">'+ico('book')+' Found recipe</span>':''}${!c.locked && DQ.mastBadge ? DQ.mastBadge(kind, c.id) : ''}${!c.locked && DQ.gearMark ? (g => g && D.ITEMS[g] && D.ITEMS[g].slot ? DQ.gearMark(g) : '')(c.yieldId || (c.artKind === 'item' ? c.artId || c.id : null)) : ''}<b>${c.locked&&!c.revealed?'???':esc(c.name)}</b><small>${c.locked?`${ico('lock')}<span>${esc(requirementLabel)}</span>`:c.caption||esc(c.reason||'')}</small>${c.locked?'':`<span class="choice-state">${working?'● Working':c.stateText?c.stateText:c.locked?'Locked':c.away?'Travel required':''}</span>`}${working?`<span class="bar prog"><i data-prog="${kind}:${c.id}"></i></span>`:''}</button>`;
+      <span class="choice-art">${art(c,96)}</span>${c.secret?'<span class="recipe-origin" title="Learned from a discovered recipe">'+ico('book')+' Found recipe</span>':''}${!c.locked && DQ.mastBadge ? DQ.mastBadge(kind, c.id) : ''}${!c.locked && DQ.gearMark ? (g => g && D.ITEMS[g] && D.ITEMS[g].slot ? DQ.gearMark(g) : '')(c.yieldId || (c.artKind === 'item' ? c.artId || c.id : null)) : ''}<b>${c.locked&&!c.revealed?'???':esc(key==='exploration'?c.name.replace(/ field chart$/,''):c.name) /* a survey card is its town: the list is headed Surveys (wrap sweep, 12 Dec 2026) */}</b><small>${c.locked?`${ico('lock')}<span>${esc(requirementLabel)}</span>`:c.caption||esc(c.reason||'')}</small>${c.locked?'':`<span class="choice-state">${working?'● Working':c.stateText?c.stateText:c.locked?'Locked':c.away?'Travel required':''}</span>`}${working?`<span class="bar prog"><i data-prog="${kind}:${c.id}"></i></span>`:''}</button>`;
   }).join('') + more || UI.emptyState('lens', 'Not a recipe in sight.', 'No recipes match. Try another category.')}</div></section>`;
   if(kind==='fight')return `<section class="panel encounter-controls"><div class="phead"><h2>${esc(choice.name)}</h2><small>Combat <b data-b="combat"></b></small></div>${action}<div class="task-summary">${choice.info||''}</div></section>${cards}`;
   const stage = `<section class="panel activity-stage ${running?'working':''}" style="--c:${D.SK[key]?.col||'var(--brass)'};--work-beat:${Math.max(900,Math.min(1700,(DQ.act?.dur||3600)/3))}ms"><div class="activity-scene ${kind} skill-${key}" data-kind="${kind}" data-task="${choice.id}" style="${(land => `--landscape:url('${land}')${DQ.districtSky && DQ.districtSky(land) ? `;--sky:${DQ.districtSky(land)}` : ''}`)(DQ.districtUrl ? DQ.districtUrl(S().town, kind, key, choice) : DQ.sceneUrl ? DQ.sceneUrl(S().town) : '')}"><span class="scene-target">${art(choice, choice.artKind==='item' ? 48 : kind==='wood' ? 144 : kind==='train' ? 64 : 96, 'side')}</span>${choice.yieldId&&kind!=='fish'?`<span class="scene-yield"><small>Produces</small>${DQ.itemIco(D.ITEMS[choice.yieldId])}</span>`:''}${running?`<span class="scene-worker" aria-hidden="true"><img class="px" src="${DQ.heroWorkFigureUrl?DQ.heroWorkFigureUrl(S().look):DQ.heroFigureUrl(S().look)}" width="72" height="96" alt=""></span><span class="action-tool" aria-hidden="true">${(t => t ? DQ.itemIco(D.ITEMS[t]) : ico({wood:'woodcutting',mine:'mining',fish:'rod',thieve:'glove',recipe:{cooking:'cooking',smithing:'hammer',crafting:'crafting'}[key],alch:'staff'}[kind]||key))((k => { const n = k && DQ.toolTier(key); return n && D.ITEMS[`tool_${k}_${n}`] ? `tool_${k}_${n}` : null; })(DQ.toolKey && DQ.toolKey(key)))}</span><span class="work-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:''}</div>
@@ -29071,7 +29089,7 @@ UI.toolsPanel = () => {
     /* the tool you own at its 64 px picture; with none yet, the first one to buy, faded (owner, 12 Dec 2026) */
     const pic = own || next, art = pic && DQ.artImage ? DQ.artImage('item', pic.id, 64, own ? '' : 'ti-next', '') : ico(ic);
     return `<div class="toolrow ${open ? '' : 'locked'}" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${own ? own.name : `No ${label.toLowerCase()}`}</b>
-      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked · `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span>${next ? `<small class="tool-next">Next: ${esc(next.name)} · +${+(D.TOOL_SPEED[D.TOOL_ORDER.find(n=>n>t)]*100).toFixed(1)}% speed</small>` : ''}</div>
+      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked · `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span>${next ? `<small class="tool-next">Next: ${esc(next.name)}</small><small class="tool-next">+${+(D.TOOL_SPEED[D.TOOL_ORDER.find(n=>n>t)]*100).toFixed(1)}% speed</small>` : ''}</div>
       ${next ? `<button class="btn ${open && S().coins >= (DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy) ? 'primary' : ''}" data-do="go" data-a="shop" data-tip="text:${esc(next.name)}: ${fmt(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)} coins. Opens the shop.">Upgrade ${UI.money(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)}</button>` : '<span class="max">Best</span>'}</div>`;
   }).join('');
   return `<section data-reference="true" class="panel toolsp" id="inventory-tools"><h3>Gathering tools</h3><div class="toolrows">${rows}</div></section>`;
@@ -29093,7 +29111,7 @@ UI.compareHtml = id => {
   const v = DQ.gearVerdict && DQ.gearVerdict(id), net = c.cur ? c.itemRows.reduce((n, r) => n + r.d, 0) : null;
   const verdict = v === 'up' || v === 'down' ? `<p class="gear-verdict ${v}"><span class="gear-cmp ${v}">${v === 'up' ? '▲' : '▼'}</span> ${v === 'up' ? 'Higher total stats' : 'Lower total stats'}${net != null ? ` · stats ${sg(net)} in total` : ' · fills an empty slot'}</p>` : '';
   return `<div class="cmp slot-comparison"><div class="k">${esc(DQ.SLOT_NAMES[c.slot])} · equipped ${c.cur ? esc(c.cur.name) : 'nothing'}</div>${verdict}
-    <table><thead><tr><th>Stat</th><th>Equipped</th><th>This item</th><th>Change</th></tr></thead><tbody>${c.itemRows.map(r => `<tr class="${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}"><th>${UI.statNames[r.key]}</th><td>${r.a}</td><td>${r.b}</td><td>${r.d ? sg(r.d) : '—'}</td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>Stat</th><th>Worn</th><th>This</th><th>Change</th></tr></thead><tbody>${c.itemRows.map(r => `<tr class="${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}"><th>${UI.statNames[r.key]}</th><td>${r.a}</td><td>${r.b}</td><td>${r.d ? sg(r.d) : '—'}</td></tr>`).join('')}</tbody></table>
     ${c.styleChange ? `<p class="sm">Style ${c.styleChange[0]} → ${c.styleChange[1]}</p>` : ''}
     ${combat.length ? `<section data-reference="true"><h3>Combat impact</h3>${combat.map(r => `<div class="cmprow"><span>${r.n}</span><b>${r.delta ? '' : r.a + ' → ' + r.b}</b><em>${sg(r.d)}${r.unit || ''}</em></div>`).join('')}</section>` : ''}
     ${c.need.map(n => `<p class="bad sm">${esc(n)}</p>`).join('')}${c.unmet ? `<p class="bad sm">${esc(c.unmet)}</p>` : ''}</div>`;
@@ -30332,7 +30350,7 @@ UI.bundleLabel = item => {
   return needed ? `<span class="bundle-indicator" data-tip="text:${esc(needed.label)}">${ico('house')}<span class="bi-t"> ${esc(needed.label)}</span></span>` : '';
 };
 UI.bundleLinks = item => DQ.bundleNeeds(item).map(({ id, label, count }) =>
-  `<button class="btn sm" data-do="openproject" data-a="${id}">${ico('house')}${esc(label)} · ${fmt(count)} needed</button>`).join('');
+  `<button class="btn sm" data-do="openproject" data-a="${id}" data-tip="text:${fmt(count)} still needed for ${esc(D.PROJECTS[id].name)}">${ico('house')}${esc(label)} · ${fmt(count)}</button>`).join('');
 DQ.closestRestoration = () => DQ.projectsForTown(S().town).filter(([id, p]) => !S().projects[id] && !p.relic)
   .sort(([x], [y]) => missingValue(x) - missingValue(y))[0]?.[0];
 const missingValue = id => DQ.projectShortfall(id).reduce((sum, [item, n]) => sum + n * (D.ITEMS[item]?.val || 1), 0);
@@ -31785,7 +31803,7 @@ const section = (topic, name, list, sel, showTown, flat) => { const c = count(li
   /* the undiscovered fold into one row; the next one or two you can meet now lead it (owner, 7 Dec 2026) */
   const unmet = list.filter(e => !e.met), lead = unmet.filter(e => !e.locked).slice(0, 2), rest = unmet.filter(e => !lead.includes(e)), shown = list.filter(e => e.met || lead.includes(e));
   const open = UI.guideExpanded.has(key) || rest.includes(sel), next = rest.find(e => !e.locked) || rest[0];
-  const more = rest.length ? `<button class="btn gs-more" data-do="guidemore" data-a="${esc(key)}" aria-expanded="${open}">${open ? 'Hide the rest' : `${rest.length} still to discover here`}${!open && next && next.locked ? `<small>Next: ${esc(next.need)}</small>` : ''}</button>` : '';
+  const more = rest.length ? `<button class="btn gs-more" data-do="guidemore" data-a="${esc(key)}" aria-expanded="${open}">${open ? 'Hide the rest' : `${rest.length} still to discover here`}${!open && next && next.locked ? `<small>${esc(next.need)}</small>` : ''}</button>` : '';
   return `<section class="gs">${head}${shown.length ? `<div class="guide-entry-list">${shown.map(e => tile(e, e === sel, showTown)).join('')}</div>` : ''}${more}${open && rest.length ? `<div class="guide-entry-list gs-rest">${rest.map(e => tile(e, e === sel, showTown)).join('')}</div>` : ''}</section>`; };
 /* Next up: the few things you could do now that are nearest a new entry, then one or two not yet met (owner, 7 Dec
    2026: the check-in surface; no pop-ups, no badges) */
@@ -32345,7 +32363,7 @@ DQ.notify = o => { if (o && o.kind === 'death' && DQ.journal && mem('death')) DQ
     const nextSlot = '';
     const nxt = next ? (() => { const need = D.XPF[next.lvl] || 1, have = S().xp[next.skill] || 0; return `<div class="ab-next"><span>${ready.length ? 'Next' : 'First ability'}: <b>${esc(next.name)}</b> at ${esc(D.SK[next.skill].name)} ${next.lvl}</span><span class="bar"><i style="width:${Math.min(100, Math.round(have / need * 100))}%"></i></span></div>`; })() : '';
     return `<section class="panel combat-abils"><div class="kit-head"><span class="k"${slots < 4 ? ` data-tip="text:Slot ${slots + 1} opens at Combat ${slots < 3 ? 40 : 70}"` : ''}>Abilities <b class="mono">${on.length}/${slots}</b></span><button class="linkish" data-do="combatmore" data-a="abilities">Manage</button></div>
-      ${on.length ? `<div class="ab-slots">${slotHtml}</div>` : spare.length ? `<button class="btn sm ab-none" data-do="combatmore" data-a="abilities">${ico('star')}<span>${DQ.boardAuto && DQ.boardAuto() ? 'Auto picks abilities when a fight starts' : 'Choose abilities'}</span></button>` : ''}${nextSlot}${ready.length ? '' : nxt}</section>`;
+      ${on.length ? `<div class="ab-slots">${slotHtml}</div>` : spare.length ? `<button class="btn sm ab-none" data-do="combatmore" data-a="abilities">${ico('star')}<span>${DQ.boardAuto && DQ.boardAuto() ? 'Auto picks them each fight' : 'Choose abilities'}</span></button>` : ''}${nextSlot}${ready.length ? '' : nxt}</section>`;
   };
   const foodPanel = () => {
     const foods = (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0), heal = foodHeal(), at = S().settings.eatAt || 50;
@@ -32379,7 +32397,7 @@ UI.areaPanel = town => {
   const cards = areas.map(a => { const odds = DQ.encounterOdds(a), on = active === a.id, lv = odds.map(x => x.monster.cl);
     return `<article class="area-card wh-area ${on ? 'selected' : ''}"><div class="wh-area-h"><div><b>${esc(a.name)}</b><small>Level ${Math.min(...lv)}–${Math.max(...lv)}${on ? ' · exploring' : ''}</small></div><button class="btn sm ${on ? '' : 'primary'}" data-do="huntarea" data-a="${a.id}">${on ? 'Retreat' : 'Explore'}</button></div><div class="wh-heads encounter-list" role="group" aria-label="Creatures in ${esc(a.name)}">${odds.map(head).join('')}</div></article>`; }).join('');
   const tiles = minis.map(m => { const ok = DQ.combatLvl() >= m.mini.req, done = S().minis && S().minis[m.id], on = f && f.id === m.id, d = DQ.dangerOf ? DQ.dangerOf(m) : null;
-    return `<article class="wh-mini ${done ? 'done' : ''} ${on ? 'on' : ''} ${qt === m.id ? 'quest' : ''}" style="--c:${m.col}"><button type="button" class="wh-mini-art" data-do="guide" data-a="${m.id}" aria-label="${esc(m.name)}: open its field entry" data-tip="text:${esc(m.name)} · level ${m.cl}${d ? ' · ' + esc(d.label) : ''}">${DQ.monSprite(m, 48)}</button><b>${esc(m.name)}</b><small class="${ok ? 'ok' : 'bad'}">${done ? '✓ Defeated' : ok ? `Level ${m.cl}` : `Needs combat ${m.mini.req}`}</small><button class="btn sm ${ok && !on && !done ? 'primary' : ''}" ${ok ? `data-do="act" data-a="fight" data-b="${m.id}"` : 'disabled'}>${on ? 'Retreat' : done ? 'Again' : 'Challenge'}</button></article>`; }).join('');
+    return `<article class="wh-mini ${done ? 'done' : ''} ${on ? 'on' : ''} ${qt === m.id ? 'quest' : ''}" style="--c:${m.col}"><button type="button" class="wh-mini-art" data-do="guide" data-a="${m.id}" aria-label="${esc(m.name)}: open its field entry" data-tip="text:${esc(m.name)} · level ${m.cl}${d ? ' · ' + esc(d.label) : ''}">${DQ.monSprite(m, 48)}</button><b>${esc((m.mini.short || m.name).replace(/^the /i, ""))}</b><small class="${ok ? 'ok' : 'bad'}">${done ? '✓ Defeated' : ok ? `Level ${m.cl}` : `Combat ${m.mini.req}`}</small><button class="btn sm ${ok && !on && !done ? 'primary' : ''}" ${ok ? `data-do="act" data-a="fight" data-b="${m.id}"` : 'disabled'}>${on ? 'Retreat' : done ? 'Again' : 'Challenge'}</button></article>`; }).join('');
   return `<section class="panel activity-choices hunt-areas where"><div class="phead"><div><span class="k">Hunting</span><h2>Choose an area</h2></div><small>${esc(D.TOWN[town].name)}</small></div>
     ${quest}<div class="wh-areas">${cards}</div>${tiles ? `<div class="wh-minis-h k">Challenges</div><div class="wh-minis">${tiles}</div>` : ''}</section>`;
 };
@@ -52404,7 +52422,7 @@ const penHtml = (p, k, sel) => {
       ${st.k === 'ready' ? `<span class="pen-want" aria-hidden="true">♥</span>` : ''}
       <span class="pen-bond"><b>Bond ${lv}</b><span class="bar"><i style="width:${pct}%"></i></span></span></button>
     <div class="pen-name"><b>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</b><small class="ps-${st.k}">${note}</small></div></div>`; };
-const emptyPen = (k, hint = true) => `<div class="pen-cell"><button class="pen empty" data-do="beastmode" data-a="${UI.captureView ? 'capture' : 'shed'}" style="--k:${k};width:${96 * k}px;height:${64 * k}px" aria-label="Empty pen. ${UI.captureView ? 'Capture a beast or hatch an egg' : 'Hatch an egg'} to fill it."><img class="pen-back" src="${A.penBackUrl('empty', '#9a9a9a')}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><img class="pen-front" src="${A.penFrontUrl()}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><span class="pen-sign">Empty pen${hint ? `<small>${UI.captureView ? 'Catch or hatch a beast' : 'Hatch an egg to fill it'}</small>` : ''}</span></button></div>`;
+const emptyPen = k => `<div class="pen-cell"><button class="pen empty" data-tip="text:${UI.captureView ? 'Catch or hatch a beast to fill it' : 'Hatch an egg to fill it'}" data-do="beastmode" data-a="${UI.captureView ? 'capture' : 'shed'}" style="--k:${k};width:${96 * k}px;height:${64 * k}px" aria-label="Empty pen. ${UI.captureView ? 'Capture a beast or hatch an egg' : 'Hatch an egg'} to fill it."><img class="pen-back" src="${A.penBackUrl('empty', '#9a9a9a')}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><img class="pen-front" src="${A.penFrontUrl()}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><span class="pen-sign">Empty pen</span></button></div>`;
 const shelf = () => { const f = foodsHeld(), cur = chosenFood();
   const tiles = f.length ? f.map(id => { const it = D.ITEMS[id]; return `<button class="shelf-food ${id === cur ? 'on' : ''}" data-do="beastfood" data-a="${id}" aria-pressed="${id === cur}" data-tip="item:${id}">${Q.itemIco(it)}<span><b>${esc(it.name)}</b><small>×${fmt(Q.have(id))} · +${it.heal}</small></span></button>`; }).join('')
     : `<span class="shelf-none">The shelf is bare. Cook fish in Cooking, or buy bread at the shop: each session uses 2 cooked food.</span>`;
@@ -52457,7 +52475,7 @@ const ranch = () => {
   const list = owned(), k = K(), per = PER(), pages = Math.max(1, Math.ceil(list.length / per)); UI.beastPenPage = Math.min(UI.beastPenPage, pages - 1);
   const sel = list.find(p => p.id === UI.beastSelected) || list.find(p => p.id === S().pets.active) || list[0];
   const slice = list.slice(UI.beastPenPage * per, UI.beastPenPage * per + per);
-  const cells = slice.map(p => penHtml(p, k, sel && p.id === sel.id)).join('') + (phone() ? '' : Array.from({ length: Math.max(0, per - slice.length) }, (_, i) => emptyPen(k, i === 0 && !slice.length)).join('') /* the how-to once, not on every empty pen (polish run, 12 Dec 2026) */);
+  const cells = slice.map(p => penHtml(p, k, sel && p.id === sel.id)).join('') + (phone() ? '' : Array.from({ length: Math.max(0, per - slice.length) }, () => emptyPen(k)).join('') /* the how-to is the pen's tooltip (wrap sweep, 12 Dec 2026) */);
   const nav = pages > 1 ? `<div class="pen-pages" role="group" aria-label="Pens">${Array.from({ length: pages }, (_, i) => `<button class="btn sm ${i === UI.beastPenPage ? 'on' : ''}" data-do="beastpenpage" data-a="${i}">${phone() ? (i + 1) + ' of ' + pages : i + 1}</button>`).join('')}</div>` : '';
   const board = `<section class="ranch-board" style="--k:${k}"><div class="ranch-strip" style="background-image:url(${A.ranchStripUrl()});--k:${k}" role="img" aria-label="Your ranch"><h2 class="ranch-sign">Your ranch</h2></div>
     ${list.length ? `<div class="pen-grid">${cells}</div>${nav}` : UI.captureView ? `<div class="ranch-empty"><p><b>The pens are empty.</b> Catch a mythical beast in Capture, or find an egg while you work and fight.</p><span class="btnrow"><button class="btn primary" data-do="beastmode" data-a="capture">Capture a beast</button><button class="btn" data-do="eggways">Where do eggs come from?</button></span></div>${phone() ? '' : `<div class="pen-grid">${cells}</div>`}` : `<div class="ranch-empty"><p><b>The pens are empty.</b> Every beast starts as an egg. Send a trap from the shed to bring home your first.</p><button class="btn primary" data-do="beastmode" data-a="shed">Open the Trapper's shed</button></div>`}${list.length ? shelf() : ''}</section>`;
@@ -52912,9 +52930,9 @@ UI.museumSel = null;
    have not met; d is how far off it is, so the nearest three lead. Curiosities come only from events, so they never do. */
 const nextHow = (e, w) => { try {
   const cl = Q.combatLvl(), m = e.mon && D.MON[e.mon];
-  if (w.id === 'creatures' && m) { if (m.hl) { const L = Q.huntLevel ? Q.huntLevel() : Q.lvl('hunting'); return Q.skillUnlocked('hunting') && L >= m.hl ? { how: `Catch one on the hunting ground · Lv ${m.hl}`, d: L - m.hl } : null; }
-    return Q.townUnlocked(m.town) && m.cl <= cl + 5 ? { how: `Defeat one near ${D.TOWN[m.town].name} · Lv ${m.cl}`, d: Math.abs(m.cl - cl) } : null; }
-  if (w.id === 'trophies' && m) return Q.townUnlocked(m.town) && !m.tower ? { how: `Beat ${m.name} · Lv ${m.cl}`, d: Math.max(0, m.cl - cl) + 2 } : null;
+  if (w.id === 'creatures' && m) { if (m.hl) { const L = Q.huntLevel ? Q.huntLevel() : Q.lvl('hunting'); return Q.skillUnlocked('hunting') && L >= m.hl ? { how: `Hunt one · Lv ${m.hl}`, d: L - m.hl } : null; }
+    return Q.townUnlocked(m.town) && m.cl <= cl + 5 ? { how: `Defeat one in ${D.TOWN[m.town].name} · Lv ${m.cl}`, d: Math.abs(m.cl - cl) } : null; }
+  if (w.id === 'trophies' && m) return Q.townUnlocked(m.town) && !m.tower ? { how: `Beat ${m.boss ? m.boss.short || m.name : m.mini ? m.mini.short || m.name : m.name} · Lv ${m.cl}`, d: Math.max(0, m.cl - cl) + 2 } : null;
   if (w.id === 'beasts' && e.pet) { if (e.evolved) { const own = S().pets.owned[e.pet]; return own ? { how: `Raise ${D.PET[e.pet].name} to Bond 10`, d: 6 } : null; }
     const o = Q.petOdds ? Q.petOdds(e.pet) : null; if (!o || o.where === 'Unknown') return null;
     return o.price ? { how: `Buy at ${o.where.replace('Shop · ', '')} · ${fmt(o.price)} coins`, d: S().coins >= o.price ? 1 : 8 } : o.trap ? { how: `${o.where} · ${o.tracks}/5 tracks`, d: 5 - o.tracks } : o.p ? { how: `${o.where} · ${Q.chancePct(o.p)} chance per ${o.per}`, d: 12 } : null; }
@@ -58030,7 +58048,10 @@ let tab = null;
 const set = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = v; };
 UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
-UI.B.athgives = (e, a) => set(e, Q.athGives(a));
+/* the course button's short line (wrap sweep, 12 Dec 2026): the full sentence is the button's tooltip and the level-up log */
+Q.athShort = stat => { if (stat === 'recovery') return `Recover in ${Q.restWords(Q.defeatRest())}`;
+  const g = gain(stat); return g.endsWith('a level') ? g : `${stat === 'speed' ? 'To hit' : 'Dodge'} ${g}`; }; /* untrained: the stat's name above says what grows */
+UI.B.athgives = (e, a) => set(e, Q.athShort(a));
 UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
 const statRow = (k, cur) => { const C = D.ATH[k];
   return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };
@@ -62572,7 +62593,7 @@ UI.cwJournal = x => {
 
   /* the header: a way to open the journal on laptops, and the area's creatures one click away in a fight */
   const tools = x.querySelector('.cx-tools');
-  if (tools && !tools.querySelector('.cwj-toggle')) tools.insertAdjacentHTML('afterbegin', `<button type="button" class="btn sm cwj-toggle" data-do="cwjslide" data-a="1" aria-expanded="false">${ico('bag')}Your fighter</button>`);
+  if (tools && !tools.querySelector('.cwj-toggle')) tools.insertAdjacentHTML('afterbegin', `<button type="button" class="btn sm cwj-toggle" data-do="cwjslide" data-a="1" aria-expanded="false">${ico('bag')}<span>Your fighter</span></button>`);
   /* the gear chip in the header said what the Gear tab shows: gone where the journal is */
   x.querySelector('.cx-chips [data-do="combatgear"]')?.remove();
   const tg = tools && tools.querySelector('.cwj-toggle'); if (tg) { tg.setAttribute('aria-expanded', String(!!UI.cwjOpen)); tg.classList.toggle('on', !!UI.cwjOpen); }
@@ -63914,7 +63935,7 @@ UI.DO.gateview = town => { const n = nextOf(town); if (!n) return; UI.mapSel = n
 /* the map: the locked town's panel shows both routes; its words no longer say the boss is the only way */
 if (UI.V && UI.V.map) { const v0 = UI.V.map; UI.V.map = (...a) => { let h = v0(...a); if (typeof h !== 'string') return h;
   h = h.replace(/Locked · defeat ([^<]*)<\/small>/g, (all, b) => { const gate = D.TOWNS.find(x => x.boss && D.MON[x.boss] && [D.MON[x.boss].name, D.MON[x.boss].boss && D.MON[x.boss].boss.short].map(n => n && esc(n)).includes(b));
-    return `Beat ${b} or restore ${gate ? esc(gate.name) : 'its town'}</small>`; });
+    return `Beat ${b}</small><small>or restore ${gate ? esc(gate.name.replace(/ (Hold|Citadel)$/, '')) : 'its town'}</small>`; }); /* two short lines, never one wrapped one; Ironpeak Hold and Emberfall Citadel by their first word (wrap sweep, 12 Dec 2026) */
   const sel = UI.mapSel || S().town, t = D.TOWN[sel], prev = t && D.TOWNS[t.idx - 1];
   if (t && prev && !Q.townUnlocked(sel) && Q.townUnlocked(prev.id)) { const at = h.indexOf('<p>Defeat <b>'), end = at < 0 ? -1 : h.indexOf('</div></section></div>', at);
     if (end > 0) h = h.slice(0, at) + UI.gateRoutes(prev.id) + h.slice(end); }
