@@ -380,8 +380,10 @@ DQ.on('act', () => UI.packWarn(true));
     const floor = rows.length ? parseFloat(getComputedStyle(rows[0]).minHeight) || 0 : 0; /* a stylesheet's own floor for a row, when it has one */
     const minimum = Math.max(floor, document.documentElement.classList.contains('ui-enlarged') ? 28 : document.documentElement.classList.contains('short') ? 28 : 32);
     if (heads.length && Math.floor(avail / rows.length) < minimum) {
-      el.classList.add('dock-nohead');
+      /* the room the headings gave back, measured before they are hidden (12 Dec 2026: measured after, it counted only their
+         gaps and the rows came out two or three pixels short, leaving the rail well above the bottom on laptops) */
       const back = heads.reduce((height, element) => height + element.getBoundingClientRect().height / z + gap, 0);
+      el.classList.add('dock-nohead');
       /* the dock's own bottom padding counts too; a row may give up two more pixels here, its emblem and name still whole */
       const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
       return set(Math.max(minimum - 2, Math.min(64, Math.floor((avail + back - pad) / rows.length))));
