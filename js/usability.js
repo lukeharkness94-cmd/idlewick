@@ -5,7 +5,7 @@ U.gearPurpose=(it,full=true)=>{
  if(!it?.slot)return '';
  const type=it.slot==='weapon'?D.weaponKindOf(it):it.wtype;
  const w=D.WTYPES[type];
- return `${it.unique?U.uniqueLine(it,'gear-special',full):''}${w?`<small class="gear-purpose">${esc(w.note)} · ${(w.speed/1000).toFixed(2)}s base attack${w.dtype?' · '+esc(w.dtype):''}</small>`:''}`;
+ return `${it.unique?U.uniqueLine(it,'gear-special',full):''}${w?`<small class="gear-purpose">${esc(w.note)} · ${(w.speed/1000).toFixed(2)}s base attack${w.dtype&&!new RegExp('\\b'+w.dtype,'i').test(w.note||'')?' · '+esc(w.dtype):''}</small>`:''}`;
 };
 const compare=U.compareHtml;
 U.compareHtml=id=>{const html=compare(id),it=D.ITEMS[id];return html&&it?.slot?U.gearPurpose(it)+html:html;};

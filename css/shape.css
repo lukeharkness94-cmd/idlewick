@@ -433,3 +433,26 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 /* the shop's skill shelf: the picture clear of the button's edge and of its name */
 #shop-skill-families .btn{padding-left:10px!important;padding-right:10px!important;column-gap:8px!important;gap:8px!important}
 .nt-art:has(>img:is([data-do],[role=button])){width:auto!important;height:auto!important;min-width:34px;min-height:34px}
+
+/* ===== Logical type (owner, 12 Dec 2026: "apply a more logical font sizing to everything. Some look large, some look
+   small"). One size per kind of text, whatever page it is on:
+     page title      the page ribbon, Jersey 20
+     panel heading   Jersey 24, in its own case (never capitals)
+     the selected    its name heads its detail panel in Jersey 24; nothing repeats it underneath
+     section label   Rubik 14 capitals (.k, Smelting, Rewards, Main story)
+     card name       Rubik 16 semibold; a card's caption 14
+     detail facts    Rubik 16: what the selected thing gives, takes and how far along it is
+   ===== */
+:root:root #view :is(.step-h,.combat-x .step-h,.wt-title){text-transform:none!important;letter-spacing:normal!important}
+:root:root #view .combat-x .step-h{font:400 var(--fs-h2) var(--f-px)!important}
+:root:root.type-hearthside #view .journal-section{font:600 var(--fs-tag) var(--f-body)!important;letter-spacing:.08em!important;text-transform:uppercase}
+:root:root.type-hearthside #view .journal-section small{font:500 var(--fs-tag) var(--f-body)!important;letter-spacing:normal}
+:root:root #view .activity-detail .task-summary :is(p,p *:not(.dp-chip,.dp-chip *),.sk-goal,.sk-goal *),
+:root:root #view .activity-detail .mast-line :is(.mast-k,.mast-k b,.mast-next){font-size:var(--fs-label)!important}
+:root:root #view .tech .th>b{font-size:var(--fs-label)!important;font-weight:600}
+:root:root #view .tech>p{font-size:var(--fs-label)!important}
+:root:root #view .sh-next-btn>b{font-size:var(--fs-label)!important}
+/* the tool's own name heads the shop's upgrade panel, so the preview does not say it again */
+:root:root #view .shop-tools .shop-item-preview h3{display:none}
+/* a drop's framed picture sets its own size: a fixed box let it spill over the line below (Hunting, 12 Dec 2026) */
+:root:root #view .hunt-drops .cw-drop{width:auto!important;height:auto!important;border:0!important;background:none!important}

@@ -114,7 +114,7 @@ UI.V.bestiary = () => { if (UI.beastTab === 'pets') return page0();
   const tools = `<div class="gf-tools"><button class="gf-chip ${F.near ? 'on' : ''}" data-do="guidefilt" data-a="near" aria-pressed="${!!F.near}">Near completion</button><button class="gf-chip ${F.undisc ? 'on' : ''}" data-do="guidefilt" data-a="undisc" aria-pressed="${!!F.undisc}">Undiscovered</button><input class="gf-search" type="search" placeholder="Search" aria-label="Search ${esc(topic.name)}" value="${esc(UI.guideQ[topic.id] || '')}" data-guide-search="${esc(topic.id)}">${F.region || narrowed ? `<button class="btn sm gf-clear" data-do="guideclear">Clear</button>` : ''}</div>`;
   const c = count(pool), empty = !body ? UI.emptyState('lens', 'Not a sausage.', 'Nothing here matches. Clear the filters to see the whole chapter.', 'sm') : '';
   const all = lists.flatMap(({ t, items: it }) => it.map(e => ({ t, e })));
-  return `<div class="guide-book gb2">${nextHtml(nextUp(all))}<nav class="panel guide-index" aria-label="Field guide chapters"><span class="k">Field guide</span>${index}<button class="btn sm gi-eggs" data-do="go" data-a="collection">Beast eggs</button></nav>
+  return `<div class="guide-book gb2">${nextHtml(nextUp(all))}<nav class="panel guide-index" aria-label="Field guide chapters">${index}<button class="btn sm gi-eggs" data-do="go" data-a="collection">Beast eggs</button></nav>
     <section class="panel guide-album"><div class="phead"><h2>${esc(topic.name)}</h2></div><p class="ga-count">${F.region ? `<b>${esc(townName(F.region))}</b> · ` : ''}${countLine(c)}</p><div class="gf-bar">${chips}${tools}</div>
       <div class="ga-body">${body || empty}</div></section>
     ${sel ? pageOf(sel) : ''}</div>`; };

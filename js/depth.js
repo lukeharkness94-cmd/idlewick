@@ -874,8 +874,7 @@ const methodsHtml = sk => { const all = methodsOf(sk); if (!all.length) return '
   if (list.length > 1 && UI.dropdown) return `<div class="dp-methods" data-dpk="methods">${UI.dropdown({ id: 'method-' + sk, label: 'Method', value: cur.id, act: { do: 'depthmethod', a: sk },
     options: [...list.map(m => ({ value: m.id, label: m.name, icon: methodIcon(m), note: methodStat(sk, m), tip: methodTip(sk, m) })), ...(soon ? [{ value: 'soon', locked: true, lvl: soon.lvl }] : [])] })}</div>`;
   const b = m => `<button class="btn sm dp-m ${cur.id === m.id ? 'on' : ''}" data-dpk="method:${m.id}" data-do="depthmethod" data-a="${sk}" data-b="${m.id}" aria-pressed="${cur.id === m.id}" data-tip="text:${esc(methodTip(sk, m))}">${methodIcon(m)}<span><b>${esc(m.name)}</b><small>${esc(methodStat(sk, m))}</small></span></button>`;
-  const lock = soon ? `<button class="btn sm dp-m dp-soon" disabled data-tip="${esc(lockTip(sk, soon))}" aria-label="A new way to work at level ${soon.lvl}">${ico('lock')}<span><b>Lv ${soon.lvl}</b></span></button>` : '';
-  return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}${lock}</div>`; };
+  return `<div class="dp-methods" role="group" aria-label="Method">${list.map(b).join('')}</div>`; };
 /* weather and hour pictures, drawn in code (16 x 16) */
 const CONDPIC = {};
 /* k > 1: drawn at k times the detail for a box that shows it at k x (A.fineUrl) */
@@ -921,7 +920,9 @@ const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid =
   return bits.join(''); };
 /* the next mechanic within reach, as a dim slot (methods have theirs in the method row) */
 const SOON_ICON = { cond: 'sun', event: 'star', quality: 'trophy', record: 'trophy', commission: 'quest', legend: 'star', byproduct: 'bag', own: 'pin' };
-const soonHtml = sk => { const x = nextStep(sk); if (!x || x.kind === 'method' || (x.sys && x.sys.card)) return ''; return `<span class="dp-chip dp-soon" data-tip="${esc(lockTip(sk, x))}" aria-label="Something new at level ${x.lvl}">${x.kind === 'cond' ? condImg('cloud') : ico(SOON_ICON[x.kind] || 'star')}${ico('lock', 'dp-lk')}<b>Lv ${x.lvl}</b></span>`; };
+/* nothing stands in for a mechanic that is not open yet (owner, 12 Dec 2026: no tools a player can't use); the skill's
+   "Next · Lv N" line says what comes */
+const soonHtml = () => '';
 /* an order: who, what, how many, the pay, Deliver */
 const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = DQ.depthOrder(sk);
   if (!o) { const kill = (CFG[sk] || {}).comm === 'kill', why = !met().length ? 'Meet someone in town to get orders.' : kill ? 'Beat a creature in a town you can reach for bounties.' : (CFG[sk] || {}).comm === 'deliver' ? 'Make or find something people want.' : 'No order just now.';

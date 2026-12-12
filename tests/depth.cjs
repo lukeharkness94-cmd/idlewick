@@ -158,7 +158,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     assert.equal(await p.evaluate(() => document.querySelectorAll('select,details').length), 0);
     /* a mechanic shows only once it opens: no placeholders for later ones */
     const early = await p.evaluate(() => { DQ.S.xp.fishing = DQ.data.XPF[5]; DQ.ui.render(false); const d = document.querySelector('#view .activity-choices .depth'); const r = { methods: d ? d.querySelectorAll('[data-do="depthmethod"]').length : 0, cond: d ? d.querySelectorAll('.dp-cond').length : 0, own: d ? d.querySelectorAll('.dp-own').length : 0, rare: d ? d.querySelectorAll('.dp-rare').length : 0, soon: d ? d.querySelectorAll('.dp-soon').length : 0 }; DQ.S.xp.fishing = DQ.data.XPF[85]; return r; });
-    assert.deepEqual(early, { methods: 0, cond: 0, own: 0, rare: 1, soon: 1 }, 'at Fishing 5: the rare find (there from level 1) and one dim locked slot for what opens next');
+    assert.deepEqual(early, { methods: 0, cond: 0, own: 0, rare: 1, soon: 0 }, 'at Fishing 5: only the rare find (there from level 1); nothing stands in for what opens next (owner, 12 Dec 2026)');
     /* a level-up that opens a mechanic: it arrives with the unlock moment */
     const arrived = await p.evaluate(async () => {
       const D = DQ.data, wasPaused = DQ.paused;
