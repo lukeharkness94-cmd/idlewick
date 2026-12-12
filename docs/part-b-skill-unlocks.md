@@ -1,6 +1,6 @@
 # Part B · Starter skills and requirements
 
-The default desktop skill rail and phone picker show learned activities. Fishing, Woodcutting and Cooking are usable immediately. Cooking recipes still need their ingredients discovered and held. The Combat area is separate. The **Locked skills** button opens the separate Skills screen with one visible requirements group. **Skip onboarding** shows the regular skill order in navigation and skips guidance while still requiring earned skill access. This follows the owner's instruction to keep collapsed menus out of the game.
+The default desktop skill rail and phone picker show learned activities. Fishing, Woodcutting and Cooking are usable immediately. Cooking recipes still need their ingredients discovered and held. The Combat area is separate. The **Locked skills** button opens the separate Skills screen with one visible requirements group. Settings → Gameplay → Story & learning → **Hide the introduction** skips guidance while still requiring earned skill access. This follows the owner's instruction to keep collapsed menus out of the game.
 
 | Skill or activity | How it becomes usable | What it teaches |
 | --- | --- | --- |

@@ -74,9 +74,10 @@ const path = require('node:path');
     await returning.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     assert.equal(await returning.locator('#skilldock .dk[data-a="carpentry"]').count(), 1);
     assert.equal(await returning.locator('#skilldock .dk[data-a="beastmastery"]').count(), 1);
-    await returning.evaluate(() => DQ.go('skillsummary'));
-    await returning.locator('[data-do="skiponboarding"]').click();
+    /* the rail lists every skill, locked ones too; skipping the introduction is in Settings → Gameplay (owner, 12 Dec 2026) */
     assert.ok(await returning.locator('#skilldock .dk.locked').count() > 5);
+    await returning.evaluate(() => { DQ.S.tut.hidden = false; DQ.S.tut.done.intro = false; DQ.go('settings'); DQ.ui.DO.toggleguides(); });
+    assert.deepEqual(await returning.evaluate(() => [DQ.S.tut.hidden, DQ.S.tut.done.intro]), [true, true]);
     await returning.close();
     await page.setViewportSize({ width: 390, height: 844 });
     for (const view of ['combat', 'shop', 'fishing', 'quests', 'skillsummary']) {

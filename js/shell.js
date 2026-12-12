@@ -300,19 +300,11 @@ UI.V.skillsummary = () => {
   const open = skills.filter(skill => DQ.skillUnlocked(skill.id));
   const locked = skills.filter(skill => !DQ.skillUnlocked(skill.id));
   return `<section class="panel skill-summary"><div class="phead"><h2>Your skills</h2><small>Total level <b data-b="totlvl"></b></small>
-    <button class="btn sm" data-do="skiponboarding" aria-pressed="${!!S().tut.showLockedSkills}">${S().tut.showLockedSkills ? 'Onboarding skipped' : 'Skip onboarding'}</button></div>
+</div>
     <div class="skill-summary-scroll"><div class="skl">${skillSummaryRows(open)}</div>
     ${locked.length ? `<section class="skill-requirement-group"><h3>Locked skills · requirements</h3><div class="skl">${skillSummaryRows(locked)}</div></section>` : ''}</div></section>`;
 };
-UI.DO.skiponboarding = () => {
-  S().tut.showLockedSkills = !S().tut.showLockedSkills;
-  if (S().tut.showLockedSkills) {
-    S().tut.done.intro = true;
-    S().tut.hidden = true;
-  }
-  DQ.save();
-  UI.render(false);
-};
+/* skipping the introduction lives in Settings → Gameplay → Story & learning (owner, 12 Dec 2026) */
 UI.V.activity = () => `${UI.inboxPanel() || `<section class="panel inbox-empty">${UI.emptyState('table', 'No decisions waiting. The village is coping, somehow.', 'World events you leave for later wait here.', 'row')}</section>`}<section class="panel"><div class="phead"><h2>Activity</h2><small class="mono" id="xph"></small></div><ul class="log" id="loglist"></ul><div id="chart" aria-label="XP an hour"></div></section>`;
 let gAcc = 0;
 /* Up next refreshes quietly: if the same goals are showing, only the numbers and bars are updated in place, so nothing flickers or re-animates */
