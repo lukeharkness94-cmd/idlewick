@@ -7458,6 +7458,10 @@ html.calm :is(.depth,.activity-preparation) .just-unlocked{animation:none;box-sh
 .dp-farm{margin:6px 0 4px}
 .dp-farm .depth{margin:0}
 @media (min-width:861px){.estate-land>.dp-farm{flex:none;margin:8px 0 0}.dp-farm .depth{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}}
+/* the block is the chosen crop's (method, compost, its rare find and weather), so it stands with the fields only, as on a
+   phone: under the pasture its second row of chips pushed the land past a 1280 x 720 window, whose yards keep their
+   3x pictures and cannot give the height back (12 Dec 2026) */
+@media (min-width:861px){.farm-estate:is([data-section="pens"],[data-section="animals"]) .dp-farm{display:none}}
 /* the farm on a phone fits one screen: the method buttons only, on one line */
 @media (max-width:860px){.dp-farm{margin:2px 0 4px}.dp-farm .depth{padding:3px 8px}.dp-farm .depth>:not(.dp-methods){display:none}.dp-farm .dp-methods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.dp-farm .dp-methods .dp-m{flex:none}}
 /* the left column of an activity page fills its height: the details panel takes the room under the scene */
