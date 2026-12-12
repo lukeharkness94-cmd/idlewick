@@ -60,10 +60,12 @@ dated line to the history file.
   storage bridge and the save schema and file names; browser storage is a preview fallback. Read desktop/STEAM.md
   before touching persistence or packaging. Never claim Steam Cloud is active or native builds are validated without
   the real App ID and platform tests.
-- Ask the owner only at real decision points (a design choice, a consequential balance change); give options with a
-  recommendation. Otherwise act, then report. Obvious fixes you notice along the way (a generic icon where the real
-  sprite belongs, a mislabelled button, a clipped label) are made in the same change, not offered as follow-ups
-  (owner, 27 Nov).
+- **Plan every choice a player would notice with the owner first** (owner, 12 Dec 2026: "Every choice you need to make on
+  this game from now should be planned out with me first using the polling and recommendations options"). Before
+  changing anything a player would see, read or feel (layout, wording, art, sound, balance, rules, what to fix next,
+  and obvious fixes noticed along the way), ask through the question picker: a few options, the recommended one first
+  and marked, each saying what it changes; then act on the answer. Routine mechanics (running tests, rebuilding, git
+  steps, fixing a test's timing) go ahead and are reported.
 
 ## 2. Look and art
 
