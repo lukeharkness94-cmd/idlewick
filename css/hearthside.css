@@ -3037,3 +3037,11 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
   html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply):has(>.wanted-strip)>.cw-selection{grid-column:1}
   html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.wanted-strip{grid-row:3;grid-column:2/4}
 }
+/* the practice yards on short windows at Largest lay out like Fishing: the details take the wide column and the scene the
+   side one, cropped at its own pixel size (owner, 12 Dec 2026: the Practise button was cut off on 1366 x 768 and
+   1280 x 800 laptops); in the journal layer, whose !important rules set these columns */
+@layer journal{@media (min-width:861px){
+  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill){grid-template-columns:minmax(0,1fr) minmax(0,min(300px,38%))!important}
+  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-caption{grid-column:1!important;grid-row:1/-1!important}
+  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-scene{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:300px!important}
+}}

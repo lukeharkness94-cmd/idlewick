@@ -35,7 +35,7 @@
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');
     root.classList.toggle('scaled', desk); root.classList.toggle('short', desk && h < 1000);
-    root.classList.toggle('ui-enlarged', desk && pref > 1);
+    root.classList.toggle('ui-enlarged', desk && pref > 1); root.classList.toggle('ui-largest', desk && pref >= 1.3);
     /* between short and the full 1080 (a 1536 x 864 laptop at the 85% floor, a maximised browser at 1920): the combat
        column's paper doll gives up its slot labels so Abilities stays inside the window */
     root.classList.toggle('mid-h', desk && h >= 1000 && h < 1060);
