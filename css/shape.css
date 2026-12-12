@@ -299,20 +299,20 @@
    scene's look. */
 @layer shape {
   :root[data-theme="dark"] :where(button,[data-do],[role=button],[role=tab],[role=switch],a.btn,.btn,.tab,.stab):not(:where(.primary,.danger,.task-primary,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *)){
-    --ink:var(--ctl-ink);--mute:var(--ctl-mute);--brass:#8a5a12;--good:#2f6a26;--bad:#9a2f22;color:var(--ctl-ink)!important;text-shadow:none!important}
+    --ink:var(--ctl-ink);--mute:var(--ctl-mute);--brass:#2f5f8a;--good:#2f6a26;--bad:#9a2f22;color:var(--ctl-ink)!important;text-shadow:none!important}
   /* every control wears the parchment paint, whatever wood its older rule gave it; selected and current wear brass;
      the ones whose colour means something keep it (item slots, the main action, danger, HUD icons, toggles' tracks) */
   :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):not(:where(.primary,.danger,.task-primary,.slot,.eq,.need-tile,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.bellb,.pinchip,.ps-ready,.food-tile.low,.tog-track,.swatch,.portrait,.qp-cell,.map-pin,[style*="--cat"],.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true],:disabled)){
     background-color:var(--act-fill)!important;background-image:none!important}
   :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]):not(:where(.primary,.danger,.task-primary,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,svg *,#title *,#hud .iconb,#hud .h-hero,[role=switch],.tog)){
-    background-color:var(--nav-on)!important;background-image:none!important;--ink:var(--nav-ink);--mute:#3a2810;color:var(--nav-ink)!important}
-  /* a chosen card stays parchment, brighter, in a brass ring (a whole card in brass was too loud) */
+    background-color:var(--nav-on)!important;background-image:none!important;--ink:var(--nav-ink);--mute:#3a4450;color:var(--nav-ink)!important}
+  /* a chosen card stays white inside a steel-blue ring (a whole card in blue was too loud) */
   :root[data-theme="dark"] :is(.illustrated-card,.catalogue-card,.shop-card,.gt,.qrow,.guild-row):is(.selected,.sel,.on,.active,[aria-pressed=true],[aria-current=true]){
-    background-color:#f8ecc8!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important;
+    background-color:#f6f6f3!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important;
     box-shadow:0 0 0 2px var(--px-rim),0 0 0 6px var(--nav-on),0 0 0 8px var(--px-rim),0 6px 0 6px var(--px-rim)!important}
-  /* text fields are paper you write on: parchment with dark ink */
-  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search){background-color:#f6ead0!important;color:var(--ctl-ink)!important;caret-color:var(--ctl-ink)}
-  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search)::placeholder{color:#7a6448}
+  /* text fields are white with dark ink */
+  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search){background-color:#f6f6f3!important;color:var(--ctl-ink)!important;caret-color:var(--ctl-ink)}
+  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search)::placeholder{color:#6b7178}
   /* toggles are controls, not choices: parchment even when on (the track shows the state) */
   :root[data-theme="dark"] :is(.tog,.filter-toggle,[role=switch]):not(:disabled){background-color:var(--act-fill)!important;background-image:none!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important}
   /* small badges on the HUD and tabs: brass with dark ink */
@@ -324,7 +324,7 @@
   /* level figures in a skill's own colour: ink on parchment controls, cream on the oak */
   :root[data-theme="dark"] :is(button,[data-do]) b.mono[style*="color"],:root[data-theme="dark"] :is(.skrow,.ss-cl) :is(b,.mono){color:var(--ctl-ink)!important}
   :root[data-theme="dark"] .sk-lv,:root[data-theme="dark"] .towninfo h2{color:var(--ink)!important}
-  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#f6ead0!important}
+  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#ffffff!important}
 }
 
 /* Locked rows (the shop's skill shelf, Records' locked skills): flat, a shade dimmer than parchment, with full-strength

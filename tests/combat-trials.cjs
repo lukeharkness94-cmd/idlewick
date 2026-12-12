@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
       S.trials.magic = { rank: 2, prep: 0, best: {} }; const sp = Q.spellKnown(), e0 = Q.spellEvery(sp); S.abilities = ['attune']; out.attune = Q.spellEvery(sp) / e0;
       /* the pages */
       Q.ui.DO.styletab('melee', 'trial'); Q.go('melee'); await new Promise(res => setTimeout(res, 300));
-      out.tab = [...document.querySelectorAll('#view .style-page-tabs .btn')].map(e => e.textContent.trim()).join('|'); out.cards = document.querySelectorAll('#view .tr-card').length; out.wonCards = document.querySelectorAll('#view .tr-card.won').length;
+      out.tab = [...document.querySelectorAll('.style-page-tabs .btn')].map(e => e.textContent.trim()).join('|'); out.cards = document.querySelectorAll('#view .tr-card').length; out.wonCards = document.querySelectorAll('#view .tr-card.won').length;
       Q.ui.tab.magic = 'Examination'; Q.go('magic'); await new Promise(res => setTimeout(res, 300)); out.exam = document.querySelectorAll('#view .tr-card').length; out.examTab = !!document.querySelector('#view .magic-tabs .tab.on') && document.querySelector('#view .magic-tabs .tab.on').textContent.trim();
       return out; });
     assert.deepEqual(r.bad, []); assert.equal(r.fresh, 0, 'no ladder ability on a fresh hero'); assert.equal(r.announced, 0, 'ladder abilities are not level unlocks');

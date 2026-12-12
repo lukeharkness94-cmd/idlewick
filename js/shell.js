@@ -120,8 +120,16 @@ const menuTarget=pages=>pages.flatMap(page=>DQ.actionTargets?.(page)||[])[0];
 UI.DO.hub = a => { /* Shop from the top bar opens on an upgrade that is ready, as its Town tab did */ if (a === 'shop') { const t = menuTarget(['shop']); if (t && UI.openMenuAction(t)) return; } if (ALIAS[a]) return DQ.go(ALIAS[a][1]); const h=HUBS.find(x=>x.id===a);if(!h)return;const target=menuTarget(h.id==='town'?['projects']:h.pages);if(!UI.openMenuAction(target))DQ.go(hubDefault(h)); };
 const go0=UI.DO.go;UI.DO.go=(page,b,el)=>{if(el?.matches('.dk,.stab')&&UI.openMenuAction(menuTarget([page])))return;return go0(page,b,el);};
 const prevRender = UI.render;
+/* one row under the top bar (owner, 12 Dec 2026: "this doesn't need to be on two different levels"): on desktop a
+   page's own tabs (Surveys / Atlas, Ranch / Capture, a style's book and yard...) join the page bar after any group tabs,
+   with the pinned quest on the right, and nothing behind them */
+const PAGE_TABS = '.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs';
+const hoistTabs = () => { if (innerWidth <= 860) return; const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); if (!t) return;
+  /* a page tab that only opens a page the group tabs already offer (the style pages' Fight) is said once */
+  const have = new Set($$('.subnav [data-do="go"]', el).map(b => b.dataset.a)); $$('[data-do="go"]', t).forEach(b => { if (have.has(b.dataset.a)) b.remove(); });
+  t.classList.add('page-tabs'); el.appendChild(t); };
 UI.render = fresh => {
-  prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); UI.renderDock(); UI.renderPins(); UI.packWarn(true); UI.upd();
+  prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); hoistTabs(); UI.renderDock(); UI.renderPins(); UI.packWarn(true); UI.upd();
   const cur = topOf(UI.hubOf(UI.view).id); $$('.hub').forEach(b => b.classList.toggle('on', b.dataset.a === cur || (b.dataset.a === 'combat' && UI.hubOf(UI.view).id === 'combat')));
   const topCur = UI.view === 'shop' ? 'shop' : UI.view === 'character' ? 'character' : cur; /* the desktop top bar has its own Shop and Backpack entries */
   $$('#topnav .tnav').forEach(b => { const on = b.dataset.a === topCur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
