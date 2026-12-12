@@ -139,8 +139,10 @@ dated line to the history file.
   belong in the drawing. **The finish reaches every family** (owner, 12 Dec 2026, from a before/after survey of each:
   icons, emblems, trophies, world subjects, creatures, bosses, animals, beasts, the hero and townsfolk): `A.url` and
   `A.fineUrl` pass any drawing whose cache key names one of those families (`A.finishFamily`, the `FAMILY` table in
-  pixel_finish.js) through the same pass, at whatever detail it is drawn. Scenes (towns, fight backgrounds, work
-  districts) keep their own painting. Pure and seeded by nothing;
+  pixel_finish.js) through the same pass, at whatever detail it is drawn. The hero's arms and tools (the work rig's
+  frames, the fight stage's composite) take it too through `A.finishCanvas(c, 1, { keepThin: true })`: one-pixel strokes
+  such as a fishing line or a bowstring keep their colour, and blade trails and spell glows sit on layers of their own,
+  never finished. Scenes (towns, fight backgrounds, work districts) keep their own painting. Pure and seeded by nothing;
   `localStorage['idlewick.finish'] = '0'` shows the plain drawings.
 - **Every item and resource looks different**: no shared tool sprites, fish recolours, identical tree silhouettes or
   metal art on leather gear. `node tests/art-pixel.cjs` enforces it.
