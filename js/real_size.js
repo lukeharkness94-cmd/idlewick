@@ -27,13 +27,13 @@ const H = {
   brambleback: .6, lanternmoth: .55, rilljaw: [.25, 1.6], tattercap: 1.0, rootbound: 2.3, kelplantern: 1.3, wreckling: 1.7, snowcoil: 1.0, cairnmimic: 1.2,
   rimewing: 1.5, murkbell: 1.3, reedstalker: 2.1, siltmarionette: 1.9, ashveil: 1.9, cinderloom: 1.4, furnacemite: .6, thunderloom: 2.2, galehermit: 1.7,
   echohusk: 1.6, paleorbit: 1.3, threadsaint: 2.0, nullbloom: 1.6, goblin_slinger: 1.15, thicket_spider: .5, goblin_hexer: 1.15, goblin_brute: 1.6,
-  rabbit: .28, pheasant: .5, sheep: .9, poacher: 1.76, mossback_spider: .75, barrow_ghoul: 1.55, grave_robber: 1.74, bramble_witch: 1.7, dire_wolf: 1.0,
+  rabbit: .28, pheasant: .4, sheep: .9, poacher: 1.76, mossback_spider: .75, barrow_ghoul: 1.55, grave_robber: 1.74, bramble_witch: 1.7, dire_wolf: 1.0,
   red_deer: 1.9, tide_thief: 1.7, drowned_sailor: 1.78, pirate_bosun: 1.9, sea_hag: 1.6, reef_serpent: 1.6, seal: [.6, 1.9], kobold: 1.0,
-  ice_wight: 1.95, yeti: 2.7, mountain_goat: 1.1, woolly_yak: 1.9, giant_leech: [.5, 1.6], bog_hag: 1.6, fen_ghoul: 1.2, ash_cultist: 1.76, magma_golem: 3.1,
+  ice_wight: 1.95, yeti: 2.7, mountain_goat: 1.2, woolly_yak: 1.9, giant_leech: [.5, 1.6], bog_hag: 1.6, fen_ghoul: 1.2, ash_cultist: 1.76, magma_golem: 3.1,
   ember_wraith: 2.0, harpy: 1.6, sky_pirate: 1.8, storm_elemental: 2.7, cloud_giant: 4.2, void_stalker: 1.5, hollow_wight: 2.0,
-  rock_dove: .3, mallard: .4, greylag_goose: .75, red_grouse: .3, capercaillie: .7, turkey: .9, great_bustard: 1.0, brown_hare: .45, roe_deer: 1.1,
+  rock_dove: .3, mallard: .4, greylag_goose: .75, red_grouse: .3, capercaillie: .7, turkey: .9, great_bustard: 1.0, brown_hare: .45, roe_deer: 1.0,
   red_fox: .5, fallow_deer: 1.3, beaver: [.35, 1.15], ibex: 1.4, lynx: .7, black_bear: 1.0, reindeer: 1.6, wolverine: .45, elk: 2.3, musk_ox: 1.5,
-  aurochs: 1.9, moose: 2.3, brown_bear: 1.3, bison: 1.9, water_buffalo: 1.7, argali: 1.3, walrus: [1.1, 3.2], giant_eland: 1.9, cape_buffalo: 1.6,
+  aurochs: 1.9, moose: 2.3, brown_bear: 1.3, bison: 1.9, water_buffalo: 1.7, argali: 1.5, walrus: [1.1, 3.2], giant_eland: 1.9, cape_buffalo: 1.6,
   elephant_seal: [1.4, 4.5], gaur: 2.0, polar_bear: 1.5,
   mudling: .6, goblin_raider: 1.2, gnarlroot: 3.2, rookmother: 2.4, brinemaw: 2.8, lanternjack: 2.6, hoarfang: 2.0, cairnwarden: 3.6, bellringer: 2.6,
   gallowmoth: 2.6, slagmaw: 3.0, ashmatriarch: 4.2, stormram: 2.6, cloudbreaker: 3.8,
@@ -80,7 +80,7 @@ const PET = {
   bond_wolf: .8, bond_boar: .4, bond_owl: .5, bond_bear: 1.1
 };
 /* the farm's livestock (D.ANIMALS): a hen to the shin, a cow to the hero's chest, the hive on its stand to the hip */
-const LIVESTOCK = { hen: .45, cow: [1.5, 2.4], sheep: .95, pig: [.9, 1.5], goat: .9, bees: .75 };
+const LIVESTOCK = { hen: .45, cow: [1.5, 2.4], sheep: .95, pig: [.8, 1.7], goat: .9, bees: .75 };
 /* the work's targets: fish by length as they swim, trees by height (a full-grown tree is far taller than any stage, so
    it is capped by the frame), ore boulders about a metre high */
 const FISH = { shrimp: .08, minnow: .07, sardine: .2, perch: .3, herring: .3, mackerel: .35, grayling: .4, bogpuffer: .4, bream: .45, flounder: .45,

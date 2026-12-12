@@ -58,8 +58,10 @@ check('the polar bear and the elephant seal keep their 64 x 64 views, now polish
     const s = f(); assert.equal(s.w, 64, id + ' big ' + v); assert.notEqual(mask(s), mask(oldBig[id][v]()), `${id} big ${v} is a new drawing`); }
   for (const id of BATCH.filter(i => !BIG.includes(i))) assert.ok(!(A.BIG_VIEWS.front[id] && A.BIG_VIEWS.front[id].polish), id + ' gains no 64 x 64 view of its own');
 });
+/* 110, not 120 (12 Dec 2026, anatomy redraw): the seal now lies long and low as it really does (three times as long as it
+   stands), so seen end-on from the front it is a smaller blob than the old short, upright seal */
 check('every view draws at 1x without a gap: the card and menu size keeps a body', () => {
-  for (const id of BATCH) for (const v of ['front', 'side']) { const n = A.VIEWS[v][id]().render().filter(Boolean).length; assert.ok(n >= 120, `${id} ${v} at 1x has ${n} pixels`); }
+  for (const id of BATCH) for (const v of ['front', 'side']) { const n = A.VIEWS[v][id]().render().filter(Boolean).length; assert.ok(n >= 110, `${id} ${v} at 1x has ${n} pixels`); }
 });
 check('the roster marks every batch-1 row polished in pixel_polish_1.js, and no other row as batch 1 left to do', () => {
   const doc = fs.readFileSync(path.join(root, 'docs', 'creature-polish.md'), 'utf8');

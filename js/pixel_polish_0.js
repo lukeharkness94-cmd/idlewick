@@ -68,53 +68,97 @@ A.POLISH_3D = { form, bounce, cast, socket, pale, paleEdge };
    a pale muzzle, pillar forelegs and pale curved claws; fur in clumps, grizzled tips along the hump */
 const bearMats = s => mats(s, { fur: ['#6e4a2c', { lo: .4 }], head: ['#6e4a2c', { lo: .4 }], leg: ['#5a3a22', { lo: .4 }], legB: '#3e2818', muz: '#a8865e', ear: '#4a3020' });
 const NOSE = '#1a1214', CLAW = '#e8dcc0', LINE = '#2a1a14', BROW = '#3a2416';
-const bearFront = s => { const m = bearMats(s);
-  /* matched to the side (owner, 12 Dec 2026): the hump no higher than the side's, the head at the side's height and
-     size with its ears where the side has them, the muzzle's nose at the side's nose */
-  tube(s, [[14, 44], [13, 58]], 4.4, 4, m.legB); tube(s, [[50, 44], [51, 58]], 4.4, 4, m.legB); s.ell(13, 58.6, 5, 2, m.legB); s.ell(51, 58.6, 5, 2, m.legB);
-  s.ell(32, 41, 21, 12.4, m.fur); s.ell(32, 30, 14, 8.5, m.fur); s.ell(20, 35, 9, 9, m.fur); s.ell(44, 35, 9, 9, m.fur); soft(s, m.fur, 27, 28, 25, 20, { max: 3 });
-  /* solid form: the belly under the chest, each shoulder its own ball, the hump lit on its top plane */
-  form(s, m.fur, 32, 42, 22, 13.4, { spec: false, max: 3, hi: .5, mid: .06, clip: (px, py) => py > 37 }); form(s, m.fur, 20, 35, 10.5, 10.4, { spec: false, max: 3, reach: 1, hi: .56 }); form(s, m.fur, 44, 35, 10.5, 10.4, { spec: false, max: 3, reach: 1, hi: .56 });
-  form(s, m.fur, 31, 29.8, 14.6, 8.6, { spec: false, max: 3, reach: 1, hi: .5 });
-  tube(s, [[22, 40], [21, 50], [21.5, 57]], 5.6, 4.6, m.leg); tube(s, [[42, 40], [43, 50], [42.5, 57]], 5.6, 4.6, m.leg); relight(s, m.leg, 28, 40, 22, 20, { max: 3 }); contact(s, m.leg, m.fur, 1);
-  s.ell(21, 57.8, 6, 2.6, m.leg); s.ell(43, 57.8, 6, 2.6, m.leg);
-  form(s, m.leg, 21.4, 49, 6.4, 12, { spec: false, max: 3, clip: px => px < 32, hi: .5 }); form(s, m.leg, 42.6, 49, 6.4, 12, { spec: false, max: 3, clip: px => px > 32, lift: 0, mid: .26 });
-  grain(s, m.legB, (x, y, l) => (l === 0 ? null : Math.max(1, Math.min(l, 3) - 1))); cast(s, m.fur, m.leg, 1.6, .3); cast(s, m.fur, m.legB, 2.2, .3);
-  s.ell(24.6, 26.8, 3.2, 3, m.head); s.ell(39.4, 26.8, 3.2, 3, m.head); s.ell(24.6, 27.2, 1.6, 1.6, m.ear, { flat: 1 }); s.ell(39.4, 27.2, 1.6, 1.6, m.ear, { flat: 1 });
-  s.ell(32, 32.4, 9.6, 7.6, m.head); s.ell(26.4, 35.6, 4.4, 4.2, m.head); s.ell(37.6, 35.6, 4.4, 4.2, m.head); soft(s, m.head, 29.6, 30, 11, 9); contact(s, m.head, m.fur, 1);
-  s.ell(32, 38, 5, 3.6, m.muz); s.ell(32, 34.8, 2.6, 2.4, m.muz, { flat: 3 }); contact(s, m.head, m.fur, 0);
-  /* the head: the broad skull lit on its brow, the cheeks turning away, the dish of the face and the muzzle standing
-     forward as the nearest volume with the brightest light; sockets under the brow, the chin's shadow on the chest */
-  form(s, m.head, 31.4, 31.8, 10.4, 8.4, { spec: false }); form(s, m.head, 26.4, 36, 4.8, 4.4, { spec: false, reach: 1, max: 3 }); form(s, m.head, 37.6, 36, 4.8, 4.4, { spec: false, reach: 1, max: 2 });
-  form(s, m.muz, 31.6, 37.2, 5.4, 4.4, { spec: .05 }); paint(s, m.muz, m.muz, 3, (px, py) => py < 35.6 && Math.abs(px - 31.6) < 1.9, [28, 32, 36, 36]);
-  socket(s, m.head, 27.8, 31.4, 1.7, 1.5); socket(s, m.head, 36.2, 31.4, 1.7, 1.5);
-  cast(s, [m.head, m.muz], m.fur, 2.4, .5);
-  fur(s, m.fur, 1, [10, 28, 56, 54], .9, 3); fur(s, m.fur, 4, [18, 21, 46, 28], .7, 7); fur(s, m.leg, 1, [14, 40, 50, 56], .6, 5); fur(s, m.head, 1, [21, 36, 43, 41], .5, 9, x => x < 27 || x > 37);
-  bounce(s, [m.fur, m.head, m.leg]);
-  s.outline();
-  for (const cx of [17.5, 20, 22.5, 25]) stroke(s, cx, 58.5, cx - .3, 60.3, CLAW, .45);
-  for (const cx of [39, 41.5, 44, 46.5]) stroke(s, cx, 58.5, cx + .3, 60.3, CLAW, .45);
-  fe(s, 32, 36.6, 2.4, 1.5, NOSE); fe(s, 31.1, 36.2, .7, .4, '#6a5a5e'); stroke(s, 32, 38, 32, 39.6, LINE, .4); stroke(s, 32, 39.6, 30.2, 40.4, LINE, .4); stroke(s, 32, 39.6, 33.8, 40.4, LINE, .4);
-  eye(s, 27.8, 31.4, { rx: .9, ry: 1.2 }); eye(s, 36.2, 31.4, { rx: .9, ry: 1.2 });
-  stroke(s, 25.8, 29.2, 29.2, 29.8, BROW, .45); stroke(s, 38.2, 29.2, 34.8, 29.8, BROW, .45); };
-/* side, facing right: the hump high over the shoulders, the back sloping to a round rump, the head carried low with
-   the dish between brow and snout, near legs lit and far legs in shadow, the claws reaching forward */
-const bearSide = s => { const m = bearMats(s);
-  tube(s, [[21, 44], [23, 52], [22, 58]], 4, 3.6, m.legB); s.ell(23, 58.6, 4.6, 2, m.legB);
-  tube(s, [[45, 43], [47, 51], [46, 58]], 4, 3.6, m.legB); s.ell(47.5, 58.6, 4.8, 2, m.legB);
-  s.ell(17, 39, 11, 11, m.fur); s.ell(29, 40, 14, 11.5, m.fur); s.ell(35, 30, 9.5, 8.5, m.fur); s.ell(42, 37, 8, 10, m.fur); soft(s, m.fur, 26, 28, 26, 20, { max: 3 });
-  s.ell(14, 45, 7, 8, m.leg); tube(s, [[14, 47], [13, 53], [14, 57.4]], 4.6, 4, m.leg); s.ell(14.6, 58, 5.4, 2.3, m.leg);
-  tube(s, [[39, 40], [40, 50], [40, 57.2]], 5.4, 4.4, m.leg); s.ell(41.6, 58, 5.8, 2.4, m.leg); relight(s, m.leg, 24, 38, 28, 22, { max: 3 }); contact(s, m.leg, m.fur, 1);
-  /* the head: skull, a dip at the brow, the snout out front; a small round ear behind */
-  s.ell(44.5, 26.8, 2.9, 2.7, m.head); s.ell(44.6, 27.3, 1.4, 1.4, m.ear, { flat: 1 });
-  s.ell(48, 33, 8, 7.4, m.head); s.ell(53.5, 37.6, 5.6, 4.2, m.head); soft(s, m.head, 46, 30, 11, 10); contact(s, m.head, m.fur, 1);
-  s.ell(56.6, 38.6, 4, 3.1, m.muz); s.ell(55, 36.6, 2.4, 1.6, m.muz, { flat: 3 });
-  fur(s, m.fur, 1, [6, 28, 50, 52], .9, 3); fur(s, m.fur, 4, [24, 21, 42, 30], .7, 7); fur(s, m.leg, 1, [8, 40, 48, 56], .6, 5); fur(s, m.head, 1, [41, 34, 50, 40], .5, 9);
-  s.outline();
-  for (const cx of [43.5, 45.6]) stroke(s, cx, 59, cx + 1.6, 60.4, CLAW, .45);
-  for (const cx of [17, 19]) stroke(s, cx, 59, cx + 1.2, 60.4, CLAW, .42);
-  fe(s, 60.2, 37.4, 1.7, 1.5, NOSE); fe(s, 59.7, 36.8, .6, .4, '#6a5a5e'); stroke(s, 59.4, 40.6, 54, 41, LINE, .4);
-  eye(s, 51, 31.4, { rx: .9, ry: 1.2 }); stroke(s, 48.6, 29.2, 52.4, 29.6, BROW, .45); };
+/* the bears on their skeleton (owner, 12 Dec 2026: anatomy; docs/anatomy/mammals.md, Bears): head and body about
+   1.8 times the height, a deep barrel with the elbow and belly at 0.44 of the height, plantigrade: the forearm a
+   vertical column to a low wrist and a flat forefoot with its claws in front, the hind leg a long thigh to a low knee,
+   the shank back to the heel and the sole flat on the ground. The front: the forelegs straight columns under the
+   shoulders, close and toed in, never bowed. o: H (top of the figure), L (nose to rump), xr (the rump), sh and rh (the
+   withers' and rump's heights over H), hump, hy (the head's centre over H), hL (head length), neck (its reach), face
+   ('dish', 'straight', 'roman'), ear { r, tall, x, y }, foot (forefoot breadth), wide and headW (front widths over H) */
+const bearPaint = (o, mk) => {
+  const g = 58, H = o.H, L = o.L, xr = o.xr, yb = g - .44 * H, ysh = g - o.sh * H, yr = g - o.rh * H, xs = xr + L * .66, hL = o.hL;
+  const hx = xr + L - hL * .62, hy = g - o.hy * H, yw = g - .13 * H, ft = o.foot || 1, kx = xr + L * .25, hl = xr + L * .15;
+  const side = s => { const m = mk(s);
+    /* far legs in shadow, a step forward */
+    tube(s, [[xs + 3.4, yb - 4], [xs + 3.8, yw]], 3.4, 2.8, m.legB); s.ell(xs + 3.8 + 2 * ft, g - 1.3, 3.4 * ft, 1.9, m.legB);
+    tube(s, [[kx + 3, yb], [hl + 3, g - 2.4]], 3.2, 2.4, m.legB); s.ell(hl + 3 + .12 * H, g - 1.2, .15 * H, 1.7, m.legB);
+    /* the body: haunch under the rump, the deep barrel, the shoulder under the withers, the brown bear's hump on top */
+    const yrm = (yr + yb + 2) / 2, ysm = (ysh + yb) / 2, ym = ((yr + ysh) / 2 + yb + 1) / 2;
+    s.ell(xr + L * .18, yrm, L * .18, (yb + 2 - yr) / 2, m.fur); s.ell(xr + L * .42, ym, L * .28, (yb + 1 - (yr + ysh) / 2) / 2, m.fur);
+    s.ell(xs - 1.6, ysm, L * .15, (yb - ysh) / 2, m.fur);
+    if (o.hump) s.ell(xs - 3.4, ysh + 3.4, L * .13, 3.6, m.fur);
+    /* the neck forward from the shoulder to the head */
+    tube(s, [[xs, ysm - 1], [(xs + hx) / 2, (ysm + hy) / 2 - .4], [hx - hL * .3, hy]], (yb - ysh) * .36, hL * .3, m.fur);
+    soft(s, m.fur, xr + L * .35, ysh - 6, L * .7, H * .7, o.sleek ? { max: 4, min: 2 } : { max: 3 });
+    /* the near hind leg: thigh to the low knee, the shank back to the heel, the long sole flat on the ground */
+    s.ell(xr + L * .2, yb - 3, L * .12, .19 * H, m.fur); tube(s, [[kx, yb], [hl + .6, g - 2.6]], 3.8, 2.8, m.leg); s.ell(hl + .12 * H, g - 1.3, .15 * H, 1.9, m.leg);
+    /* the near foreleg: the upper arm to the elbow at the belly line, the forearm straight down to the wrist, the forefoot */
+    s.ell(xs - .6, yb - 3.6, 4.4, 6.4, m.fur); tube(s, [[xs, yb - 2], [xs + .4, yw]], 3.8, 3.1, m.leg); s.ell(xs + .4 + 2.2 * ft, g - 1.4, 3.8 * ft, 2, m.leg);
+    soft(s, m.fur, xr + L * .35, ysh - 6, L * .7, H * .7, o.sleek ? { max: 4, min: 2 } : { max: 3 });
+    relight(s, m.leg, xr, yb - 8, L, 22, o.sleek ? { max: 4, min: 2 } : { max: 3 }); contact(s, m.leg, m.fur, 1);
+    grain(s, m.legB, (x, y, l) => (l === 0 ? null : Math.max(1, Math.min(l, 3) - 1)));
+    /* the head: skull, the muzzle out in front; the brown bear's brow standing over a dished face, the polar bear's
+       Roman nose, the black bear's straight line from brow to nose */
+    s.ell(hx - hL * .16, hy, hL * .32, hL * .3, m.head);
+    tube(s, [[hx, hy + hL * .04], [hx + hL * .28, hy + hL * .1], [hx + hL * .44, hy + hL * .14]], hL * .22, hL * .16, m.head);
+    if (o.face === 'dish') s.ell(hx - hL * .06, hy - hL * .2, hL * .2, hL * .12, m.head);
+    if (o.face === 'roman') s.ell(hx + hL * .2, hy - hL * .02, hL * .22, hL * .14, m.head);
+    if (o.muz) s.ell(hx + hL * .38, hy + hL * .14, hL * .16, hL * .14, m.muz);
+    soft(s, m.head, hx - hL * .3, hy - hL * .3, hL * .8, hL * .7); contact(s, m.head, m.fur, 1);
+    const e = o.ears, ex = hx - hL * e.x, ey = hy - hL * e.y;
+    if (e.tall) { s.poly([[ex - e.r, ey + e.r], [ex - e.r * .2, ey - e.r * 1.6], [ex + e.r, ey + e.r * .6]], m.head); s.ell(ex, ey + e.r * .3, e.r * .45, e.r * .7, m.ear, { flat: 1 }); }
+    else { s.ell(ex, ey, e.r, e.r * .95, m.head); s.ell(ex, ey + .3, e.r * .5, e.r * .5, m.ear, { flat: 1 }); }
+    fur(s, m.fur, 1, [xr - 1, ysh - 6, hx, g - 4], o.sleek ? .5 : .9, 3); if (o.hump) fur(s, m.fur, 4, [xs - L * .2, ysh - 2, xs + 4, ysh + 6], .7, 7);
+    fur(s, m.leg, 1, [xr, yb - 8, xs + 8, g - 2], .6, 5);
+    s.outline();
+    /* the claws in front of each forefoot; behind, the hind toes */
+    const cx = xs + .4 + 5.4 * ft; for (const dx of [-1.6, 0]) stroke(s, cx + dx, g - 1.2, cx + dx + o.claw[1], g + .4, o.claw[0], .45);
+    for (const dx of [-1.4, .4]) stroke(s, hl + .26 * H + dx, g - 1, hl + .26 * H + dx + 1, g + .4, o.claw[0], .42);
+    const nx = hx + hL * .58, ny = hy + hL * .1;
+    fe(s, nx, ny, 1.5, 1.3, NOSE); fe(s, nx - .5, ny - .6, .55, .38, '#6a5a5e'); stroke(s, nx - .6, ny + 2.6, nx - hL * .4, ny + 3, LINE, .4);
+    eye(s, hx + hL * .1, hy - hL * .1, { rx: .85, ry: 1.1 }); if (o.face === 'dish') stroke(s, hx - hL * .1, hy - hL * .26, hx + hL * .2, hy - hL * .22, BROW, .45); };
+  const front = s => { const m = mk(s), gx = 32, W = o.wide * H / 2, lx = .17 * H, hw = o.headW * H / 2, r = .11 * H;
+    /* the hind legs behind, close under the haunches, their feet showing between and outside the forefeet */
+    for (const d of [-1, 1]) { tube(s, [[gx + d * (lx + 3.4), yb - 2], [gx + d * (lx + 3.2), g - 2]], r * .9, r * .8, m.legB); s.ell(gx + d * (lx + 3), g - 1.1, 3.4, 1.7, m.legB); }
+    /* the rump behind the shoulders: as high as the withers on the black bear, higher on the polar bear */
+    if (o.rh >= o.sh) s.ell(gx, yr + 4.6, W * .7, 5, m.fur);
+    s.ell(gx, (ysh + yb) / 2 + 1.4, W, (yb - ysh) / 2 + 1.6, m.fur); s.ell(gx, yb - 1, W * .84, 4.4, m.fur);
+    if (o.hump) s.ell(gx, ysh + 3.6, W * .62, 3.8, m.fur);
+    soft(s, m.fur, gx - 5, ysh - 2, W * 1.4, H * .6, { max: 3 });
+    form(s, m.fur, gx, (ysh + yb) / 2 + 2, W + 1, (yb - ysh) / 2 + 2, { spec: false, max: 3, hi: .5, mid: .06, clip: (px, py) => py > (ysh + yb) / 2 });
+    for (const d of [-1, 1]) form(s, m.fur, gx + d * (lx + 1), (ysh + yb) / 2, W * .48, (yb - ysh) / 2, { spec: false, max: d < 0 ? 3 : 2, reach: 1, hi: .56 });
+    if (o.hump) form(s, m.fur, gx - 1, ysh + 3.6, W * .64, 4, { spec: false, max: 3, reach: 1, hi: .5 });
+    /* the forelegs: straight columns under the shoulders, elbows against the chest, the forefeet turned a little in */
+    for (const d of [-1, 1]) { tube(s, [[gx + d * lx, yb - 4], [gx + d * lx, yw]], r, r * .86, m.leg); s.ell(gx + d * (lx - .6), g - 1.4, 3.6 * ft, 2.2, m.leg); }
+    relight(s, m.leg, gx - 6, yb - 4, 12, 20, { max: 3 }); contact(s, m.leg, m.fur, 1);
+    form(s, m.leg, gx - lx, yb + 6, r * 1.3, 12, { spec: false, max: 3, clip: px => px < gx, hi: .5 }); form(s, m.leg, gx + lx, yb + 6, r * 1.3, 12, { spec: false, max: 3, clip: px => px > gx, lift: 0, mid: .26 });
+    grain(s, m.legB, (x, y, l) => (l === 0 ? null : Math.max(1, Math.min(l, 3) - 1))); cast(s, m.fur, m.leg, 1.6, .3); cast(s, m.fur, m.legB, 2.2, .3);
+    /* the polar bear's thick neck, wider than its head */
+    if (o.neck > 0) s.ell(gx, (hy + ysh) / 2 + 2, hw * 1.25, 5.4, m.fur);
+    /* the head at the side's height: ears set as the side has them, the skull, the muzzle toward us */
+    const e = o.ears, ey = hy - hL * e.y, exo = hw * (e.tall ? .72 : .86);
+    for (const d of [-1, 1]) { if (e.tall) { s.poly([[gx + d * (exo - e.r), ey + e.r], [gx + d * (exo + e.r * .1), ey - e.r * 1.6], [gx + d * (exo + e.r), ey + e.r * .6]], m.head); s.ell(gx + d * exo, ey + e.r * .3, e.r * .45, e.r * .7, m.ear, { flat: 1 }); }
+      else { s.ell(gx + d * exo, ey, e.r, e.r * .95, m.head); s.ell(gx + d * exo, ey + .4, e.r * .5, e.r * .5, m.ear, { flat: 1 }); } }
+    s.ell(gx, hy, hw, hL * .3, m.head); s.ell(gx, hy + hL * .26, hw * .56, hL * .2, o.muz ? m.muz : m.head);
+    if (o.face === 'dish') { s.ell(gx - hw * .56, hy + hL * .2, hw * .44, hL * .2, m.head); s.ell(gx + hw * .56, hy + hL * .2, hw * .44, hL * .2, m.head); }
+    soft(s, m.head, gx - 2, hy - 3, hw * 1.2, hL * .6); contact(s, m.head, m.fur, 1);
+    form(s, m.head, gx - .6, hy - .2, hw + .8, hL * .34, { spec: false }); form(s, o.muz ? m.muz : m.head, gx - .4, hy + hL * .24, hw * .6, hL * .22, { spec: .05, reach: 1, min: 2 });
+    socket(s, m.head, gx - hw * .44, hy - hL * .1, 1.5, 1.4); socket(s, m.head, gx + hw * .44, hy - hL * .1, 1.5, 1.4);
+    cast(s, [m.head, m.muz], m.fur, 2.4, .5);
+    fur(s, m.fur, 1, [gx - W - 2, ysh - 4, gx + W + 2, g - 4], o.sleek ? .5 : .9, 3); if (o.hump) fur(s, m.fur, 4, [gx - W, ysh - 2, gx + W, ysh + 5], .7, 7); fur(s, m.leg, 1, [gx - W, yb - 4, gx + W, g - 2], .6, 5);
+    bounce(s, [m.fur, m.head, m.leg]);
+    s.outline();
+    /* claws on each forefoot, angled in with the toes */
+    for (const d of [-1, 1]) for (let i = 0; i < 4; i++) { const x = gx + d * (lx - .6) + (i - 1.5) * 1.7 * ft; stroke(s, x, g - .6, x - d * .5, g + 1.1, o.claw[0], .45); }
+    const ny = hy + hL * .22;
+    fe(s, gx, ny, 1.9, 1.3, NOSE); fe(s, gx - .8, ny - .4, .7, .4, '#6a5a5e'); stroke(s, gx, ny + 1.4, gx, ny + 2.8, LINE, .4); stroke(s, gx, ny + 2.8, gx - 1.6, ny + 3.5, LINE, .4); stroke(s, gx, ny + 2.8, gx + 1.6, ny + 3.5, LINE, .4);
+    eye(s, gx - hw * .44, hy - hL * .1, { rx: .85, ry: 1.1 }); eye(s, gx + hw * .44, hy - hL * .1, { rx: .85, ry: 1.1 });
+    if (o.face === 'dish') { stroke(s, gx - hw * .7, hy - hL * .26, gx - hw * .2, hy - hL * .2, BROW, .45); stroke(s, gx + hw * .7, hy - hL * .26, gx + hw * .2, hy - hL * .2, BROW, .45); } };
+  return { front, side }; };
+A.POLISH_BEAR = bearPaint;
+/* the brown bear: the hump the top of the figure, the back sloping to a lower rump, a dished face, small round ears
+   set wide, long pale claws in front of the forefeet */
+const BROWN = bearPaint({ H: 30, L: 55, xr: 4.4, sh: 1, rh: .86, hump: true, hy: .66, hL: 11.6, neck: 0, face: 'dish', ears: { r: 2.6, x: .42, y: .32 }, foot: 1, wide: .8, headW: .34, muz: true, claw: [CLAW, 1.6] }, bearMats);
 
 /* =============================== PHEASANT =============================== */
 /* game bird: a copper cock pheasant, the long barred tail behind, an iridescent green head with red face wattles and
@@ -124,49 +168,47 @@ const pheMats = s => mats(s, { copper: ['#b85a28', { hi: .32, gl: .6 }], wing: '
 const scallop = (s, m, x0, y0, x1, y1) => scallops(s, m.copper, m.dark, 1, [x0, y0, x1, y1], 4.4, 3.2, 1.25, .42);
 const fringe = (s, m, box) => scallops(s, m.wing, m.fringe, 3, box, 4.2, 3.4, 1.4, .42);
 const pheFront = s => { const m = pheMats(s);
-  /* the long tail streams straight back (owner, 12 Dec 2026: matched to the side), so from the front only its rising
-     tips show past the neck, at the side's height */
-  tube(s, [[34, 38], [37, 31], [38.6, 25]], 3, 1.1, m.tail); tube(s, [[35, 40], [40, 34.4], [42.6, 31.4]], 2.3, .9, m.tail);
-  bars(s, m.tail, m.bar, 1, .3, -.95, 2.4, .8);
-  tube(s, [[28, 50], [27, 58]], 1.2, 1, m.leg); tube(s, [[36, 50], [37, 58]], 1.2, 1, m.leg);
-  for (const [x, d] of [[27, -1], [37, 1]]) { s.line(x, 59, x - 3, 60, m.leg, 2); s.line(x, 59, x + 3, 60, m.leg, 2); s.line(x, 59, x + d * .5, 61, m.leg, 2); }
-  s.ell(32, 40, 12.5, 12.5, m.copper); soft(s, m.copper, 30, 38, 13, 14);
-  s.ell(22.5, 42, 4.2, 8.6, m.wing); s.ell(41.5, 42, 4.2, 8.6, m.wing); relight(s, m.wing, 28, 34, 18, 16, { max: 3 });
-  fringe(s, m, [16, 33, 48, 52]); contact(s, m.copper, m.wing, 0);
-  /* solid form: the breast a ball standing toward us, each folded wing turning away at its outer edge */
-  form(s, m.copper, 31, 39.4, 12.6, 12.8, { spec: .028 }); form(s, m.wing, 22.5, 41, 4.6, 9, { spec: false, max: 3, hi: .5 }); form(s, m.wing, 41.5, 41, 4.6, 9, { spec: false, max: 2 });
-  scallop(s, m, 22, 32, 42, 52);
-  tube(s, [[32, 30], [32, 22]], 4.6, 3.6, m.head); s.ell(32, 28.6, 6.4, 2, m.ring, { flat: 3 });
-  s.ell(32, 16.5, 5.8, 6, m.head); relight(s, m.head, 30, 14, 8, 12);
-  form(s, m.head, 31.4, 16.4, 6.2, 6.4, { spec: false, max: 3, clip: (px, py) => py < 22 }); form(s, m.head, 32, 25, 4.8, 6, { spec: false, max: 3, clip: (px, py) => py >= 22 });
-  form(s, m.ring, 31.4, 28.6, 6.6, 2.6, { spec: false, min: 2, hi: .4 }); cast(s, m.ring, m.copper, 1.6, .3); cast(s, m.head, m.ring, .8, .2, 2);
-  s.poly([[27.5, 12], [27.2, 9.4], [29.6, 11]], m.head); s.poly([[36.5, 12], [36.8, 9.4], [34.4, 11]], m.head);
-  s.ell(32, 11, 3, 1.6, m.crown, { flat: 3 });
-  s.ell(28.4, 16.6, 1.9, 2.2, m.wattle); s.poly([[26.8, 17], [30, 17], [29.6, 21], [28.6, 21]], m.wattle); s.ell(35.6, 16.6, 1.9, 2.2, m.wattle); s.poly([[34, 17], [37.2, 17], [35.4, 21], [34.4, 21]], m.wattle);
-  s.poly([[30.4, 18.6], [33.6, 18.6], [32.5, 22.6], [31.5, 22.6]], m.beak); s.edges(m.beak);
-  form(s, m.beak, 31.8, 20, 2, 3, { spec: .09 }); form(s, m.wattle, 28.4, 17.6, 2.4, 3.6, { spec: .08 }); form(s, m.wattle, 35.6, 17.6, 2.4, 3.6, { spec: false, max: 2 });
+  /* matched to the side (owner, 12 Dec 2026: anatomy): a narrow deep body about 0.4 of the height across, the wings
+     folded flat along the flanks inside the outline, short legs, the small head on an upright neck; the tail streams
+     straight back low, so only a sliver of it shows past the body */
+  tube(s, [[33.4, 43], [35.6, 40.4]], 1.6, .9, m.tail); bars(s, m.tail, m.bar, 1, .3, -.95, 2.4, .8);
+  tube(s, [[30.2, 50.4], [30, 57.4]], .9, .75, m.leg); tube(s, [[33.8, 50.4], [34, 57.4]], .9, .75, m.leg);
+  for (const [x, d] of [[30, -1], [34, 1]]) { s.line(x, 58.2, x - 1.8, 58.8, m.leg, 2); s.line(x, 58.2, x + 1.8, 58.8, m.leg, 2); s.line(x, 58.2, x + d * .3, 59.4, m.leg, 2); }
+  s.ell(32, 46, 5.8, 6.4, m.copper); soft(s, m.copper, 30, 42, 7, 8);
+  s.ell(27.8, 46.6, 1.7, 4.6, m.wing); s.ell(36.2, 46.6, 1.7, 4.6, m.wing); relight(s, m.wing, 26, 42, 12, 10, { max: 3 });
+  fringe(s, m, [24, 42, 40, 52]); contact(s, m.copper, m.wing, 0);
+  form(s, m.copper, 31.6, 45.6, 6, 6.8, { spec: .028 }); form(s, m.wing, 27.8, 46.4, 2, 5, { spec: false, max: 3, hi: .5 }); form(s, m.wing, 36.2, 46.4, 2, 5, { spec: false, max: 2 });
+  scallop(s, m, 28, 41, 36, 52);
+  tube(s, [[32, 41.4], [32, 35.6]], 2.4, 2, m.head); s.ell(32, 39.2, 2.8, .9, m.ring, { flat: 3 });
+  s.ell(32, 33.6, 2.6, 2.7, m.head); relight(s, m.head, 30, 31, 5, 6);
+  form(s, m.head, 31.8, 33.6, 2.8, 2.9, { spec: false, max: 3 }); form(s, m.ring, 31.8, 39.2, 3, 1.2, { spec: false, min: 2, hi: .4 }); cast(s, m.ring, m.copper, .8, .2);
+  s.poly([[29.8, 31.6], [29.6, 30.2], [30.8, 31.2]], m.head); s.poly([[34.2, 31.6], [34.4, 30.2], [33.2, 31.2]], m.head);
+  s.ell(30.4, 33.8, .9, 1.1, m.wattle); s.ell(33.6, 33.8, .9, 1.1, m.wattle);
+  s.poly([[31.3, 34.6], [32.7, 34.6], [32.2, 36.4], [31.8, 36.4]], m.beak);
   bounce(s, [m.copper, m.head, m.wing]);
   s.outline();
-  eye(s, 28.6, 16, { rx: .7, ry: .9, iris: '#e8c040' }); eye(s, 35.4, 16, { rx: .7, ry: .9, iris: '#e8c040' });
-  fe(s, 32, 19, 1.2, .45, '#fff4d0'); };
-/* side, facing right: the body a long egg, the barred tail streaming back and up to the left, the neck rising to the
-   green head with its red face, ear tuft and pale beak, the folded wing over the flank, one leg forward */
+  fe(s, 30.6, 33.3, .4, .45, '#1a1210'); fe(s, 33.4, 33.3, .4, .45, '#1a1210'); };
+/* side, facing right (owner, 12 Dec 2026: anatomy; docs/anatomy/birds-reptiles.md, Pheasant): long and low, the body
+   level and about twice as long as deep with its belly close to the ground; short legs, the knee hidden in the
+   feathers, about a fifth of the height showing; the barred tail more than half the length, carried low and raised a
+   little; the short upright neck with its white ring, the small green head with its red face and ear tuft, the
+   folded wing along the back */
 const pheSide = s => { const m = pheMats(s);
-  tube(s, [[22, 38], [12, 32], [4, 27], [0, 25]], 3.2, 1.1, m.tail); tube(s, [[22, 41], [12, 37], [3, 35]], 2.4, .9, m.tail);
+  tube(s, [[31, 44.6], [18, 42.4], [6, 40], [1.4, 39]], 2.2, .7, m.tail); tube(s, [[31, 46.4], [18, 44.6], [7, 43]], 1.7, .6, m.tail);
   bars(s, m.tail, m.bar, 1, -.9, -.45, 3.4, .9);
-  tube(s, [[30, 49], [28, 54], [29, 58]], 1.2, 1, m.leg); s.line(29, 59, 33, 59.6, m.leg, 2); s.line(29, 59, 26.4, 59.4, m.leg, 2);
-  tube(s, [[37, 49], [39, 54], [38.6, 58]], 1.2, 1, m.leg); s.line(38.6, 59, 42.6, 59.6, m.leg, 2); s.line(38.6, 59, 36, 59.5, m.leg, 2);
-  s.ell(34, 41, 13.5, 9.6, m.copper); s.ell(42, 37, 6.4, 7.4, m.copper); soft(s, m.copper, 32, 36, 15, 12);
-  tube(s, [[42, 33], [44, 25], [45.5, 19]], 4.4, 3.4, m.head); s.ell(43.5, 31.4, 4.6, 1.8, m.ring, { flat: 3 });
-  s.ell(46, 15.5, 5.2, 5, m.head); relight(s, m.head, 44, 13, 7, 10);
-  s.poly([[42.4, 11.6], [39.6, 9], [43.8, 10.6]], m.head); s.ell(46, 11, 2.6, 1.3, m.crown, { flat: 3 });
-  s.ell(48.4, 16.4, 2.4, 2.6, m.wattle); s.poly([[46.6, 17.4], [49.6, 17.4], [48.6, 21.4], [47.4, 21.4]], m.wattle);
-  s.poly([[50.4, 14.6], [54.6, 16.4], [50.6, 18.2]], m.beak); s.edges(m.beak);
-  s.poly([[22, 36], [30, 33.6], [40, 36], [41, 44], [34, 49], [24, 46]], m.wing); s.edges(m.wing); relight(s, m.wing, 30, 34, 16, 14, { max: 3 });
-  fringe(s, m, [22, 35, 42, 49]); contact(s, m.copper, m.wing, 0);
-  scallop(s, m, 38, 36, 50, 50);
+  tube(s, [[41.6, 51], [41.2, 54.4], [41.8, 57.6]], .9, .75, m.leg); s.line(41.8, 58.2, 44.2, 58.6, m.leg, 2); s.line(41.8, 58.2, 40, 58.5, m.leg, 2);
+  tube(s, [[45, 51], [45.4, 54.4], [45, 57.6]], .9, .75, m.leg); s.line(45, 58.2, 47.4, 58.6, m.leg, 2); s.line(45, 58.2, 43.4, 58.5, m.leg, 2); stroke(s, 45.1, 55.4, 44.2, 55.9, "#7a6a5a", .3);
+  s.ell(40.6, 46.4, 10.6, 5.6, m.copper); s.ell(47.4, 45, 4.6, 5.4, m.copper); soft(s, m.copper, 40, 42, 12, 8);
+  tube(s, [[48.6, 42.6], [50, 38.6], [50.8, 35.6]], 2.4, 1.9, m.head); s.ell(49.6, 40, 2.6, .9, m.ring, { flat: 3 });
+  s.ell(51.4, 33.6, 2.5, 2.3, m.head); relight(s, m.head, 50, 31, 4, 5);
+  s.poly([[49.8, 32], [48.2, 30.8], [50.6, 31.4]], m.head); s.ell(51.2, 31.6, 1.3, .6, m.crown, { flat: 3 });
+  s.ell(52.4, 33.9, 1.2, 1.3, m.wattle);
+  s.poly([[53.4, 33.2], [55.6, 34.2], [53.5, 35]], m.beak);
+  s.poly([[32, 43.4], [38, 41.4], [46, 42.4], [47, 46], [42, 49.4], [33, 47.6]], m.wing); s.edges(m.wing); relight(s, m.wing, 36, 41, 12, 8, { max: 3 });
+  fringe(s, m, [32, 41, 48, 50]); contact(s, m.copper, m.wing, 0);
+  scallop(s, m, 45, 42, 52, 52);
   s.outline();
-  eye(s, 47.6, 14.6, { rx: .7, ry: .9, iris: '#e8c040' }); fe(s, 52, 15.6, .9, .35, '#fff4d0'); };
+  fe(s, 51.8, 33.2, .4, .45, '#1a1210'); };
 
 /* =============================== BANDIT =============================== */
 /* plain humans: a coast-road bandit, a big-head chibi in a peaked hood and a red bandana over nose and mouth, a belted
@@ -220,57 +262,69 @@ const griMats = s => mats(s, { lion: ['#c89848', { lo: .38 }], lionB: '#8a6630',
   wing: '#a87038', prim: '#6a4a2a', primD: '#583c22', covert: '#d8b070', beak: ['#f0b830', { hi: .4, gl: .7 }], tal: '#e8b830', tuft: '#7a5228', tufE: '#a07848',
   featF: '#b8a688', talF: '#b88a28', wingF: '#7a5028', primF: '#4a3420', primFD: '#3e2c1c', covertF: '#a88850' });
 const TALON = '#2a2024', CLAWL = '#3a2a1e', BEAKL = '#a06818', GOLD = '#f0a020', IRIS_INK = '#2a1408', BROWG = '#6a5a48';
-const griFront = s => { const m = griMats(s);
+/* the eagle's head at its true size, about a fifth of the lion's body (owner, 12 Dec 2026: anatomy; it was twice that):
+   the old head's drawing scaled by k about its centre onto a longer feathered neck, the ears kept */
+const GRI_K = .6;
+const griFront = s => { const m = griMats(s), k = GRI_K, T = (x, y) => [32 + (x - 32) * k, 22.4 + (y - 21) * k], Tp = p => p.map(([x, y]) => T(x, y));
   wing(s, m, 23, 33, -1, .82); wing(s, m, 41, 33, 1, .82);
   tube(s, [[44, 48], [54, 50], [58, 44], [57, 38]], 1.4, 1.1, m.lionB); s.ell(56.5, 36, 2.6, 3.2, m.tuft);
-  tube(s, [[18, 46], [17, 58]], 3.8, 3.4, m.lionB); tube(s, [[46, 46], [47, 58]], 3.8, 3.4, m.lionB); s.ell(17, 58.6, 4.4, 2, m.lionB); s.ell(47, 58.6, 4.4, 2, m.lionB);
+  /* the lion's hind legs behind, the hips narrower than the eagle's breast */
+  tube(s, [[21, 46], [20.4, 58]], 3.4, 3, m.lionB); tube(s, [[43, 46], [43.6, 58]], 3.4, 3, m.lionB); s.ell(20.4, 58.6, 4, 1.9, m.lionB); s.ell(43.6, 58.6, 4, 1.9, m.lionB);
   s.ell(32, 44, 16, 10, m.lion); relight(s, m.lion, 28, 38, 18, 14);
   s.ell(32, 38, 10.5, 12, m.feath); relight(s, m.feath, 29, 33, 12, 13);
   scallops(s, m.feath, m.covert, 2, [20, 33, 44, 52], 4.4, 3.2, 1.3, .4);
   s.ell(25.5, 47.5, 3, 3.2, m.feath); s.ell(38.5, 47.5, 3, 3.2, m.feath);
-  tube(s, [[25.5, 50], [25, 58]], 1.8, 1.6, m.tal); tube(s, [[38.5, 50], [39, 58]], 1.8, 1.6, m.tal);
-  grain(s, m.tal, (x, y) => (y % 2 ? 1 : null));
-  s.poly([[24, 16], [20, 5], [28, 12]], m.tufE); s.poly([[40, 16], [44, 5], [36, 12]], m.tufE);
-  s.ell(32, 21, 9, 9, m.head); s.ell(32, 28, 6, 3.5, m.head); soft(s, m.head, 30, 20, 11, 12); contact(s, m.head, m.feath, 1);
-  s.poly([[28.5, 22], [35.5, 22], [35, 26], [33.5, 30.5], [32, 32], [31, 29], [29, 26]], m.beak); s.edges(m.beak);
+  /* the eagle's legs close under the chest, feathered (booted) down to the scaly toes */
+  tube(s, [[25.5, 50], [25.6, 56.4]], 2.2, 1.8, m.feath); tube(s, [[38.5, 50], [38.4, 56.4]], 2.2, 1.8, m.feath); s.ell(25.6, 57.6, 1.8, 1.2, m.tal); s.ell(38.4, 57.6, 1.8, 1.2, m.tal);
+  grain(s, m.tal, (x, y) => (y % 2 ? 1 : null)); fur(s, m.feath, 2, [22, 48, 42, 57], .9, 11);
+  tube(s, [[32, 31], [32, 25]], 5, 3.8, m.feath);
+  s.poly(Tp([[24, 16], [20, 5], [28, 12]]), m.tufE); s.poly(Tp([[40, 16], [44, 5], [36, 12]]), m.tufE);
+  s.ell(...T(32, 21), 9 * k, 9 * k, m.head); s.ell(...T(32, 28), 6 * k, 3.5 * k, m.head); soft(s, m.head, ...T(30, 20), 11 * k, 12 * k); contact(s, m.head, m.feath, 1);
+  s.poly(Tp([[28.5, 22], [35.5, 22], [35, 26], [33.5, 30.5], [32, 32], [31, 29], [29, 26]]), m.beak); s.edges(m.beak);
   /* solid form: the white head a ball with the beak its nearest point, the chest a second ball under its shadow, the
      lion's body behind, each foreleg a cylinder */
-  form(s, m.head, 31.2, 21.4, 9.6, 9.6, { spec: false, hi: .58 }); form(s, m.beak, 31.6, 26.4, 3.8, 5.6, { spec: .07 });
+  form(s, m.head, ...T(31.2, 21.4), 9.6 * k, 9.6 * k, { spec: false, hi: .58 }); form(s, m.beak, ...T(31.6, 26.4), 3.8 * k, 5.6 * k, { spec: .07 });
   form(s, m.feath, 31, 38.6, 11, 12.4, { spec: false, hi: .66 }); cast(s, [m.head, m.beak], m.feath, 2.4, .4);
   form(s, m.lion, 31, 43, 16.6, 10.6, { spec: false, max: 3, hi: .5 }); cast(s, m.feath, m.lion, 1.6, .4);
-  form(s, m.tal, 25, 54, 2.2, 6, { spec: false, max: 3 }); form(s, m.tal, 39, 54, 2.2, 6, { spec: false, max: 2 });
+  form(s, m.feath, 25, 53, 2.4, 6, { spec: false, max: 4, clip: (px, py) => py > 50 }); form(s, m.feath, 39, 53, 2.4, 6, { spec: false, max: 3, clip: (px, py) => py > 50 });
   bounce(s, [m.head, m.feath, m.lion]);
   s.outline();
   for (const [x, d] of [[25, -1], [39, 1]]) { stroke(s, x, 58.5, x - 3, 60.5, TALON, .55); stroke(s, x, 58.5, x + 3, 60.5, TALON, .55); stroke(s, x, 58.5, x + d * .6, 61, TALON, .55); }
-  for (const x of [15, 17, 19, 45, 47, 49]) fe(s, x, 60, .5, .5, CLAWL);
-  stroke(s, 30, 23.4, 31, 23.6, '#7a5010', .3); stroke(s, 34, 23.4, 33, 23.6, '#7a5010', .3); stroke(s, 32, 27, 32, 31, BEAKL, .3);
-  eye(s, 27.6, 20.6, { rx: 1.2, ry: 1.3, ink: IRIS_INK, iris: GOLD }); eye(s, 36.4, 20.6, { rx: 1.2, ry: 1.3, ink: IRIS_INK, iris: GOLD });
-  stroke(s, 25, 18.4, 30, 19.6, BROWG, .55); stroke(s, 39, 18.4, 34, 19.6, BROWG, .55); };
+  for (const x of [18.4, 20.4, 22.4, 41.6, 43.6, 45.6]) fe(s, x, 60, .5, .5, CLAWL);
+  stroke(s, ...T(30, 23.4), ...T(31, 23.6), '#7a5010', .3); stroke(s, ...T(34, 23.4), ...T(33, 23.6), '#7a5010', .3); stroke(s, ...T(32, 27), ...T(32, 31), BEAKL, .3);
+  eye(s, ...T(27.6, 20.6), { rx: .9, ry: 1, ink: IRIS_INK, iris: GOLD }); eye(s, ...T(36.4, 20.6), { rx: .9, ry: 1, ink: IRIS_INK, iris: GOLD });
+  stroke(s, ...T(25, 18.4), ...T(30, 19.6), BROWG, .5); stroke(s, ...T(39, 18.4), ...T(34, 19.6), BROWG, .5); };
 /* side, facing right: the lion's body level, its tufted tail curling up behind on the left, both wings raised over the
    back (the far one darker), the eagle's chest and taloned forelegs at the front, the white head with the hooked beak
    pointing right under a fierce brow, one gold eye */
-const griSide = s => { const m = griMats(s), far = { wing: m.wingF, prim: m.primF, primD: m.primFD, covert: m.covertF };
+const griSide = s => { const m = griMats(s), far = { wing: m.wingF, prim: m.primF, primD: m.primFD, covert: m.covertF }, k = GRI_K, T = (x, y) => [49.4 + (x - 45) * k, 21 + (y - 21) * k], Tp = p => p.map(([x, y]) => T(x, y));
   wing(s, far, 34, 31, -1, .72);
   tube(s, [[14, 42], [7, 46], [4, 41], [6, 35]], 1.4, 1.1, m.lionB); s.ell(6.6, 33, 2.6, 3.2, m.tuft);
-  tube(s, [[18, 45], [20, 52], [19, 58]], 3.2, 2.8, m.lionB); s.ell(20, 58.6, 3.8, 1.8, m.lionB);
-  s.ell(43.4, 46.6, 2.6, 3, m.featF); tube(s, [[43.4, 49], [44.4, 58]], 1.6, 1.4, m.talF); grain(s, m.talF, (x, y) => (y % 2 ? 1 : null));
+  tube(s, [[19, 45], [22, 50], [17.6, 53.4], [18.8, 58]], 3.2, 2.2, m.lionB); s.ell(20, 58.6, 3.8, 1.8, m.lionB);
+  s.ell(43.4, 46.6, 2.6, 3, m.featF); tube(s, [[43.4, 49], [41.8, 52.6], [43.6, 57]], 1.9, 1.4, m.featF); s.ell(44.6, 57.8, 1.8, 1, m.talF); grain(s, m.talF, (x, y) => (y % 2 ? 1 : null));
   s.ell(28, 42, 14, 8.6, m.lion); s.ell(17, 42, 7, 8, m.lion); relight(s, m.lion, 24, 36, 20, 14);
-  s.ell(16, 46, 6, 7, m.lion); tube(s, [[16, 50], [14, 54], [15, 58]], 3.2, 2.8, m.lion); s.ell(15.6, 58.4, 4, 2, m.lion); contact(s, m.lion, m.lionB, 1);
+  /* the lion's hind leg: the thigh forward to the stifle, the shank back to a clear hock, the foot straight down */
+  s.ell(16, 46, 6, 7, m.lion); tube(s, [[16, 48], [18.4, 50.4], [13.2, 53.4], [14.6, 57.6]], 3.4, 2.4, m.lion); s.ell(15.6, 58.4, 4, 2, m.lion); contact(s, m.lion, m.lionB, 1);
   s.ell(40, 38, 8.4, 10.4, m.feath); relight(s, m.feath, 37, 33, 11, 12);
   scallops(s, m.feath, m.covert, 2, [32, 32, 49, 49], 4.4, 3.2, 1.3, .4);
-  s.ell(38, 47.6, 3, 3.4, m.feath); tube(s, [[38, 50], [38.6, 58]], 1.8, 1.6, m.tal); grain(s, m.tal, (x, y) => (y % 2 ? 1 : null));
+  /* the feathered neck up at about 55 degrees from the breast */
+  tube(s, [[41.6, 32], [44.6, 27], [47.6, 23.4]], 5.2, 3.6, m.feath); scallops(s, m.feath, m.covert, 2, [40, 22, 50, 32], 4.4, 3.2, 1.1, .4);
+  /* the eagle's foreleg: the feathered drumstick, the joint bending backward as a bird's ankle does, the shank feathered
+     (booted) forward and down to the scaly toes and their talons */
+  s.ell(38, 47.6, 3.2, 3.6, m.feath); tube(s, [[38, 49.6], [36, 53], [38.2, 57]], 2.2, 1.6, m.feath); s.ell(39, 57.8, 2, 1.1, m.tal); grain(s, m.tal, (x, y) => (y % 2 ? 1 : null));
+  fur(s, m.feath, 2, [34, 48, 41, 57], .9, 11);
   wing(s, m, 30, 33, -1, .82);
-  s.poly([[42, 16.4], [34, 6], [44.6, 13]], m.tufE);
-  s.ell(45, 21, 8, 8.4, m.head); s.ell(44, 28.4, 5.6, 3.4, m.head); soft(s, m.head, 43, 19, 10, 11); contact(s, m.head, m.feath, 1);
-  s.poly([[49, 18.6], [54, 18.4], [57.6, 20.6], [59.2, 24.4], [58.6, 28.4], [57, 27], [56.6, 25], [53, 25.6], [49.4, 25]], m.beak); s.edges(m.beak);
+  s.poly(Tp([[42, 16.4], [34, 6], [44.6, 13]]), m.tufE);
+  s.ell(...T(45, 21), 8 * k, 8.4 * k, m.head); s.ell(...T(44, 28.4), 5.6 * k, 3.4 * k, m.head); soft(s, m.head, ...T(43, 19), 10 * k, 11 * k); contact(s, m.head, m.feath, 1);
+  s.poly(Tp([[49, 18.6], [54, 18.4], [57.6, 20.6], [59.2, 24.4], [58.6, 28.4], [57, 27], [56.6, 25], [53, 25.6], [49.4, 25]]), m.beak); s.edges(m.beak);
   s.outline();
   stroke(s, 38.6, 58.6, 42, 60.4, TALON, .55); stroke(s, 38.6, 58.6, 41.4, 61, TALON, .55); stroke(s, 38.6, 58.6, 36.4, 60.4, TALON, .5);
   stroke(s, 44, 58.6, 46.6, 60, TALON, .5);
   for (const x of [17, 19]) fe(s, x, 60, .5, .5, CLAWL); for (const x of [21.5, 23]) fe(s, x, 60, .45, .45, CLAWL);
-  fe(s, 53.4, 21, .6, .35, '#7a5010'); stroke(s, 49.6, 24.4, 56.6, 25.2, BEAKL, .32);
-  eye(s, 47.4, 19.8, { rx: 1.2, ry: 1.3, ink: IRIS_INK, iris: GOLD }); stroke(s, 44.4, 17.4, 50, 18.4, BROWG, .55); };
+  fe(s, ...T(53.4, 21), .5, .3, '#7a5010'); stroke(s, ...T(49.6, 24.4), ...T(56.6, 25.2), BEAKL, .3);
+  eye(s, ...T(47.4, 19.8), { rx: .9, ry: 1, ink: IRIS_INK, iris: GOLD }); stroke(s, ...T(44.4, 17.4), ...T(50, 18.4), BROWG, .5); };
 
-own('brown_bear', bearFront, bearSide);
+own('brown_bear', BROWN.front, BROWN.side);
 own('pheasant', pheFront, pheSide);
 own('bandit', banFront, banSide);
 own('griffin', griFront, griSide);
