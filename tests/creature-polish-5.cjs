@@ -83,7 +83,7 @@ check('the seventeen tower floors are their base creature in the tower\'s livery
 });
 check('the roster marks every batch-5 row polished in pixel_polish_5.js, and no other row as batch 5 left to do', () => {
   const doc = fs.readFileSync(path.join(root, 'docs', 'creature-polish.md'), 'utf8');
-  for (const id of [...BATCH, ...Object.keys(FLOORS)]) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_5\\.js[^\\n]*\\| polished \\| 5 \\|').test(doc), id + ' row');
+  for (const id of [...BATCH, ...Object.keys(FLOORS)]) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_5\\.js[^\\n]*\\| polished[^|\\n]* \\| 5 \\|').test(doc), id + ' row');
   assert.ok(!/\| needs polish \| 5 \|/.test(doc), 'a batch-5 row still needs polish');
 });
 console.log(checks + ' batch-5 polish checks passed');
