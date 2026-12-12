@@ -156,7 +156,8 @@ const composite = (P, W) => {
   const key = [lookKey(), W.move, q(P.hx, .5), q(P.hy, .5), q(P.a, 3), q(P.nx, .5), q(P.ny, .5), P.step, P.crouch, P.draw > .5 ? 1 : 0, q(P.glow, .25), P.smear > .5 ? 1 : 0, P.mouth > .5 ? 1 : 0, P.shield > .5 ? 1 : 0, P.arrow > .5 ? 1 : 0, P.blink ? 1 : 0, W.move === 'staff' || W.move === 'wand' ? spellCol() : ''].join('|');
   let c = comps.get(key); if (c) return c;
   const { layer, arm, TOOL, bowDraw, at, lookFor, PAL } = K, Spr = (w, h) => A.fineSpr(w, h, HERO_DETAIL), ramp = A.ramp, look = lookFor(S().look);
-  const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
+  /* trails and glows go on layers of their own, so the finish that the arms and the weapon take leaves them pale and bright */
+  const g = { front: layer(Spr(RW, RH)), back: layer(Spr(RW, RH)), fxb: layer(Spr(RW, RH)), fxf: layer(Spr(RW, RH)) }, dy = P.crouch >= 2 ? 6 : P.crouch >= 1 ? 3 : 0, H = [P.hx, P.hy], N = [P.nx, P.ny];
   const metal = ramp(W.col || '#cdd5dc', { gl: .75 });
   if (W.move === 'bow') {
     const drawn = P.draw > .5, wood = ramp(W.col || '#9b6a3e');
@@ -171,8 +172,8 @@ const composite = (P, W) => {
     /* one hand: a knife (until it is thrown) or a wand in the right hand, the shield (if any) on the near arm */
     if (W.move === 'throw') { if (P.arrow > .5) TOOL.knife(g.back, H, P.a, metal); }
     else { const tip = TOOL.wand(g.back, H, P.a, ramp(W.col || '#a07a4f'), ramp(spellCol(), { gl: .85 }));
-      if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .6 + P.glow * 1.4; g.front.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.front.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); } }
-    if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0'); for (let d = 8; d <= 56; d += 8) g.back.fix(at(H, P.a - d, 6), d > 32 ? dim.base : col.base); }
+      if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .6 + P.glow * 1.4; g.fxf.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.fxf.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); } }
+    if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0'); for (let d = 8; d <= 56; d += 8) g.fxb.fix(at(H, P.a - d, 6), d > 32 ? dim.base : col.base); }
     arm(g.back, 'far', H, look, dy);
     if (W.shield) { const m = ramp(W.shield, { gl: .7 }), sx = P.nx - 2 + P.shield * 2, sy = P.ny - 6 - P.shield * 2; g.front.poly([[sx, sy], [sx + 4, sy], [sx + 4, sy + 8], [sx + 2, sy + 11], [sx, sy + 8]], m); g.front.fix([sx, sy], m.gl); }
     if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
@@ -180,14 +181,14 @@ const composite = (P, W) => {
   } else if (W.move === 'staff') {
     const B = at(H, P.a, -9), orb = ramp(W.orb, { gl: .85 }); TOOL.staff(g.back, B, P.a, orb);
     const tip = at(B, P.a, 29);
-    if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .8 + P.glow * 1.8; g.front.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) g.front.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); }
+    if (P.glow > .05) { const sc = ramp(spellCol(), { gl: .9 }), r = .8 + P.glow * 1.8; g.fxf.ell(tip, r, r, sc); if (P.glow > .5) for (const [i, j] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) g.fxf.fix([tip[0] + i * P.glow, tip[1] + j * P.glow], '#ffffff'); }
     arm(g.back, 'far', H, look, dy); arm(g.front, 'near', N, look, dy);
   } else {
     const L = W.wt === 'dagger' ? 7.5 : W.wt === 'warhammer' ? 12 : 16;
     /* the blade's trail through the swing: a pale arc behind the edge (a thrust leaves a straight streak) */
     if (P.smear > .5) { const col = ramp('#f4ecd4'), dim = ramp('#b8b0a0');
-      if (W.move === 'stab') { for (let u = -9; u < 0; u++) g.back.fix(at(H, P.a, L + u, 0), u < -5 ? dim.base : col.base); }
-      else for (let d = 8; d <= 74; d += 6) { const a2 = P.a - d; g.back.fix(at(H, a2, L - 1), d > 40 ? dim.base : col.base); g.back.fix(at(H, a2, L - 2.5), d > 30 ? dim.base : col.lo); } }
+      if (W.move === 'stab') { for (let u = -9; u < 0; u++) g.fxb.fix(at(H, P.a, L + u, 0), u < -5 ? dim.base : col.base); }
+      else for (let d = 8; d <= 74; d += 6) { const a2 = P.a - d; g.fxb.fix(at(H, a2, L - 1), d > 40 ? dim.base : col.base); g.fxb.fix(at(H, a2, L - 2.5), d > 30 ? dim.base : col.lo); } }
     (TOOL[W.wt] || TOOL.sword)(g.back, H, P.a, metal); arm(g.back, 'far', H, look, dy);
     if (W.shield) { const m = ramp(W.shield, { gl: .7 }), sx = P.nx - 2 + P.shield * 2, sy = P.ny - 6 - P.shield * 2; g.front.poly([[sx, sy], [sx + 4, sy], [sx + 4, sy + 8], [sx + 2, sy + 11], [sx, sy + 8]], m); g.front.fix([sx, sy], m.gl); }
     if (P.mouth > .5) { const it = D.ITEMS[M.food] || {}; g.front.rect([P.nx - 1, P.ny - 2], 3, 2, ramp(it.col || '#c08a4a')); }
@@ -200,9 +201,12 @@ const composite = (P, W) => {
   const x = scratch.getContext('2d', { willReadFrequently: true });
   x.imageSmoothingEnabled = false;
   x.clearRect(0, 0, scratch.width, scratch.height);
-  x.drawImage(A.toCanvas(g.back.spr.big || g.back.spr), 0, 0);
+  const cv = l => A.toCanvas(l.spr.big || l.spr), fin = l => (A.finishCanvas ? A.finishCanvas(cv(l), 1, { keepThin: true }) : cv(l));
+  if (P.smear > .5) x.drawImage(cv(g.fxb), 0, 0);
+  x.drawImage(fin(g.back), 0, 0);
   x.drawImage(body, OX * HERO_DETAIL, OY * HERO_DETAIL, 24 * HERO_DETAIL, 32 * HERO_DETAIL); /* the body at its own size (a crouch or a kneel is its own drawing) */
-  x.drawImage(A.toCanvas(g.front.spr.big || g.front.spr), 0, 0);
+  if (P.glow > .05) x.drawImage(cv(g.fxf), 0, 0);
+  x.drawImage(fin(g.front), 0, 0);
   c = fromCanvas(scratch); c.bb = { x0: (OX + BODY_BACK) * HERO_DETAIL, y0: OY * HERO_DETAIL, x1: (OX + BODY_FRONT) * HERO_DETAIL, y1: (OY + 32) * HERO_DETAIL - 1 }; c.key = key;
   comps.set(key, c); return c;
 };

@@ -365,7 +365,9 @@ const drawFrame = (spec, ctx, i, wipe) => {
   const t = (i + .5) / FRAMES, tq = i / FRAMES, p = poseAt(spec, tq), pos = postureAt(spec, tq);
   const g = { front: layer(FSpr(RW, RH)), back: layer(FSpr(RW, RH)) };
   const contact = spec.draw(p, g, Object.assign({}, ctx, { wipe, posture: pos, t: tq }));
-  const out = { back: A.toCanvas(g.back.spr), front: A.toCanvas(g.front.spr), posture: pos, contact, t };
+  /* the arms and the tool take the bold finish like the body they belong to (owner, 12 Dec 2026); effects are page elements */
+  const fin = c => (A.finishCanvas ? A.finishCanvas(c, 1, { keepThin: true }) : c);
+  const out = { back: fin(A.toCanvas(g.back.spr)), front: fin(A.toCanvas(g.front.spr)), posture: pos, contact, t };
   cache.set(key, out); return out;
 };
 /* the contact point of a spec at its first strike, in body coordinates (for placing the hero and for tests) */

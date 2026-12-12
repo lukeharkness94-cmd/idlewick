@@ -27,40 +27,56 @@ const parseC = c => { if (!c) return null; let p = PARSED.get(c); if (p === unde
 const hexC = v => { const r = Math.max(0, Math.min(255, Math.round(v[0]))), g = Math.max(0, Math.min(255, Math.round(v[1]))), b = Math.max(0, Math.min(255, Math.round(v[2]))),
   a = v[3] < 255 ? Math.round(v[3]) : 256, k = ((r * 256 + g) * 256 + b) * 512 + a; let h = HEXED.get(k);
   if (h === undefined) { h = hex(v); if (HEXED.size > 8192) HEXED.clear(); HEXED.set(k, h); } return h; };
-A.finishCols = (cols, w, h, shine) => {
-  const len = cols.length, v = new Array(len), S = new Uint8Array(len);
-  let n = 0, sum = 0;
-  for (let i = 0; i < len; i++) { const p = parseC(cols[i]); v[i] = p; if (p && p[3] > 40) { S[i] = 1; n++; sum += lum(p); } }
-  if (!n) return cols;
+/* the pass itself, on numbers: px holds r, g, b, a for each pixel (a over 40 is solid); it writes the finished colours of
+   the solid pixels into out (same layout) and returns false when nothing is solid. One algorithm for colour lists
+   (finishCols) and painted canvases (finishCanvas). */
+const finishPx = (px, out, w, h, shine, keepThin = false) => {
+  const len = w * h, S = new Uint8Array(len); let n = 0, sum = 0;
+  const lumAt = (a, i) => (.299 * a[i * 4] + .587 * a[i * 4 + 1] + .114 * a[i * 4 + 2]) / 255;
+  for (let i = 0; i < len; i++) if (px[i * 4 + 3] > 40) { S[i] = 1; n++; sum += lumAt(px, i); }
+  if (!n) return false;
   const solidAt = (X, Y) => X >= 0 && Y >= 0 && X < w && Y < h && S[Y * w + X] === 1;
-  const out = new Array(len), mean = sum / n, inner = [];
+  const put = (i, r, g, b) => { out[i * 4] = r; out[i * 4 + 1] = g; out[i * 4 + 2] = b; out[i * 4 + 3] = px[i * 4 + 3]; };
+  const mixTo = (i, c, t) => put(i, out[i * 4] + (c[0] - out[i * 4]) * t, out[i * 4 + 1] + (c[1] - out[i * 4 + 1]) * t, out[i * 4 + 2] + (c[2] - out[i * 4 + 2]) * t);
+  const mean = sum / n, inner = [];
   for (let i = 0; i < len; i++) {
-    const p = v[i]; if (!S[i]) { out[i] = p; continue; }
-    const x = i % w, y = (i / w) | 0;
-    if (!solidAt(x + 1, y) || !solidAt(x - 1, y) || !solidAt(x, y + 1) || !solidAt(x, y - 1)) { out[i] = mix(p, OUT, lum(p) < .35 ? .45 : .6); continue; }
+    if (!S[i]) continue; const r = px[i * 4], g0 = px[i * 4 + 1], b = px[i * 4 + 2], x = i % w, y = (i / w) | 0, L = lumAt(px, i);
+    put(i, r, g0, b);
+    if (!solidAt(x + 1, y) || !solidAt(x - 1, y) || !solidAt(x, y + 1) || !solidAt(x, y - 1)) {
+      /* keepThin: a stroke one pixel across (a fishing line, a bowstring) keeps its own colour rather than turning to outline */
+      if (!(keepThin && ((!solidAt(x + 1, y) && !solidAt(x - 1, y)) || (!solidAt(x, y + 1) && !solidAt(x, y - 1))))) mixTo(i, OUT, L < .35 ? .45 : .6);
+      continue; }
     /* pull the bands apart around the drawing's own middle tone, and lift the colour a little */
-    const L = lum(p), k = 1.5, g = (L - mean) * (k - 1) * 255, sat = 1.28, gr = L * 255;
-    let o = [gr + (p[0] - gr) * sat + g, gr + (p[1] - gr) * sat + g, gr + (p[2] - gr) * sat + g, p[3]];
+    const k = 1.5, g = (L - mean) * (k - 1) * 255, sat = 1.28, gr = L * 255;
+    put(i, gr + (r - gr) * sat + g, gr + (g0 - gr) * sat + g, gr + (b - gr) * sat + g);
     /* form light from the top left: a shaded band inside the bottom-right edge, a lit rim inside the top-left one */
     const sh = !solidAt(x + 1, y + 1) ? .55 : !solidAt(x + 2, y + 2) ? .62 : !solidAt(x + 3, y + 3) ? .74 : !solidAt(x + 4, y + 4) ? .86 : 1;
-    if (sh < 1) o = mix(o, [12, 8, 16, 255], 1 - sh);
-    else if (!solidAt(x - 1, y - 1)) o = mix(o, WHITE, .3);
-    out[i] = o; inner.push(i);
+    if (sh < 1) mixTo(i, [12, 8, 16], 1 - sh);
+    else if (!solidAt(x - 1, y - 1)) mixTo(i, WHITE, .3);
+    inner.push(i);
   }
   if (shine > 0 && inner.length) {
-    const ls = inner.map(i => lum(out[i])).sort((a, b) => b - a), cut = Math.max(.66, ls[Math.floor(ls.length * (shine > 1 ? .06 : .025))]);
+    const ls = inner.map(i => lumAt(out, i)).sort((a, b) => b - a), cut = Math.max(.66, ls[Math.floor(ls.length * (shine > 1 ? .06 : .025))]);
     let best = -1, bestL = 0;
-    for (const i of inner) { const L = lum(out[i]); if (L >= cut) { out[i] = mix(out[i], WHITE, shine > 1 ? .75 : .45); const x = i % w, y = (i / w) | 0, s = L - (x + y) * .002; if (s > bestL) { bestL = s; best = i; } } }
+    for (const i of inner) { const L = lumAt(out, i); if (L >= cut) { mixTo(i, WHITE, shine > 1 ? .75 : .45); const x = i % w, y = (i / w) | 0, s = L - (x + y) * .002; if (s > bestL) { bestL = s; best = i; } } }
     /* one sparkle on the brightest top-left glint of a shiny thing, kept clear of the canvas edge */
     if (shine > 1 && best >= 0) {
       const x = Math.max(5, Math.min(w - 6, best % w)), y = Math.max(5, Math.min(h - 6, (best / w) | 0));
-      const put = (X, Y, c) => { const i = Y * w + X; out[i] = [...c, 255]; };
-      put(x, y, WHITE);
-      for (let r = 1; r <= 4; r++) { const c = r === 1 ? WHITE : SPARK; put(x + r, y, c); put(x - r, y, c); put(x, y + r, c); put(x, y - r, c); }
-      for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) put(x + dx, y + dy, SPARK);
+      const dot = (X, Y, c) => { const i = Y * w + X; out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2]; out[i * 4 + 3] = 255; S[i] = 2; };
+      dot(x, y, WHITE);
+      for (let r = 1; r <= 4; r++) { const c = r === 1 ? WHITE : SPARK; dot(x + r, y, c); dot(x - r, y, c); dot(x, y + r, c); dot(x, y - r, c); }
+      for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) dot(x + dx, y + dy, SPARK);
     }
   }
-  const res = new Array(len); for (let i = 0; i < len; i++) { const p = out[i]; res[i] = p ? hexC(p) : cols[i]; } return res;
+  return S;
+};
+A.finishCols = (cols, w, h, shine) => {
+  const len = cols.length, v = new Array(len), px = new Float64Array(len * 4);
+  for (let i = 0; i < len; i++) { const p = parseC(cols[i]); v[i] = p; if (p) { px[i * 4] = p[0]; px[i * 4 + 1] = p[1]; px[i * 4 + 2] = p[2]; px[i * 4 + 3] = p[3]; } }
+  const out = new Float64Array(len * 4), S = finishPx(px, out, w, h, shine); if (!S) return cols;
+  const res = new Array(len);
+  for (let i = 0; i < len; i++) res[i] = S[i] ? hexC([out[i * 4], out[i * 4 + 1], out[i * 4 + 2], out[i * 4 + 3]]) : v[i] ? hexC(v[i]) : cols[i];
+  return res;
 };
 const finished = (s, shine) => {
   if (!s) return s; const b = s.big || s;
@@ -97,10 +113,9 @@ const finishSpr = (s, shine) => { if (!s) return s; const b = s.big || s, render
 const url0 = A.url, fine0 = A.fineUrl;
 A.finishFamily = familyShine; A.finishSpr = finishSpr;
 /* a painted canvas (the quest givers' portraits) finished in place */
-A.finishCanvas = (c, shine = 0) => { const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data, n = c.width * c.height, cols = new Array(n);
-  for (let i = 0; i < n; i++) cols[i] = d[i * 4 + 3] > 40 ? '#' + [0, 1, 2].map(k => d[i * 4 + k].toString(16).padStart(2, '0')).join('') : null;
-  const out = A.finishCols(cols, c.width, c.height, shine);
-  for (let i = 0; i < n; i++) { const v = out[i]; if (!v || v === cols[i] || v[0] !== '#') continue; d[i * 4] = parseInt(v.slice(1, 3), 16); d[i * 4 + 1] = parseInt(v.slice(3, 5), 16); d[i * 4 + 2] = parseInt(v.slice(5, 7), 16); }
+A.finishCanvas = (c, shine = 0, o = {}) => { if (!c || !c.width || !c.height) return c; const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+  const out = new Float64Array(d.length), S = finishPx(d, out, c.width, c.height, shine, !!o.keepThin); if (!S) return c;
+  for (let i = 0; i < S.length; i++) if (S[i]) { const j = i * 4; d[j] = Math.round(out[j]); d[j + 1] = Math.round(out[j + 1]); d[j + 2] = Math.round(out[j + 2]); d[j + 3] = Math.round(out[j + 3]); }
   x.putImageData(im, 0, 0); return c; };
 A.url = (key, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? url0(key, make, o) : url0(key, () => finishSpr(make(), sh), o); };
 if (fine0) A.fineUrl = (key, k, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? fine0(key, k, make, o) : fine0(key, k, () => finishSpr(make(), sh), o); };
