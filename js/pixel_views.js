@@ -569,7 +569,7 @@ const fineCanvases = A.lru ? A.lru(24e6) : new Map();
 A.creatureFineCanvas = (id, k, n) => { k = A.fineK ? A.fineK(k) : 1; const c0 = String(id).replace(/^wild_/, ''); if (k < 2 || !A.hasCreature(c0)) return null;
   const key = c0 + ':' + k; let c = fineCanvases.get(key);
   if (!c) { const t0 = performance.now(); let w = 0, h = 0; const s = A.atScale(k, () => { const q = A.creatureSprite(c0); if (q) { w = q.w; h = q.h; } return q; }); if (!s) return null;
-    c = A.toCanvas(s); c.logical = [w, h]; fineCanvases.set(key, c); if (A.fineNote) A.fineNote({ what: 'creature-canvas', key, k, ms: +(performance.now() - t0).toFixed(1) }, c); }
+    c = A.toCanvas(A.finishSpr && A.finishFamily('creature:') >= 0 ? A.finishSpr(s, 0) : s); c.logical = [w, h]; fineCanvases.set(key, c); if (A.fineNote) A.fineNote({ what: 'creature-canvas', key, k, ms: +(performance.now() - t0).toFixed(1) }, c); }
   return n && n[0] && (c.logical[0] !== n[0] || c.logical[1] !== n[1]) ? null : c; };
 A.registerViews();
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', A.registerViews);

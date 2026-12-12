@@ -189,6 +189,7 @@
     F(shade(sk[0], .2), 16, 17, q, 2 - q); F(sk[2], 16 + 1 - q, 18 + 1 - q, q, q); /* the nose: lit down its left side, a shadow under the tip */
     if (!L.grin) { F(shade('#8a4434', -.3), 14 + q, 21 + q, 4 - 2 * q, q); F(shade('#8a4434', .35), 15, 22 - q, 2, q); } /* the lips: parted, the lower one catching the light */
     if (['short', 'braids', 'long', 'bun', 'wild'].includes(hs) && !(L.hat && ['hood', 'cowl', 'helmet', 'horned', 'chef', 'plume', 'minecap'].includes(L.hat[0]))) for (let i = 0; i < 5; i++) F(shade(hc, .45), 10 + i * 1.5 + q, 8 + (i % 2) * q); /* a fine sheen along the hair */
+    if (A && A.finishCanvas) A.finishCanvas(c, 0); /* the bold finish, as on the hero and the creatures (owner, 12 Dec 2026) */
     const u = c.toDataURL(); if (A && A.setLogical) A.setLogical(u, 32, 32); return u; };
   const cache = {};
   /* k: drawn at k times the detail, for a portrait shown at k times its size (folkPortrait picks it from the size) */

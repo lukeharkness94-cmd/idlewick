@@ -79,12 +79,22 @@ const FAMILY = [
   [/^item:/, key => shineOf(key.split(':')[1])], [/^(rock2?):/, 2],
   [/^(tree2?|treetall|plant2?|plantbig|fishnode|mark2|drillcard|course|coursecard):/, 0], [/^nodebig:(?!mine:)/, 0],
   [/^(furn2?|decor|hearthitem|chestitem|egg|empty|dg|depthcond):/, 0],
+  /* creatures, bosses, mini-bosses, hunting animals and mythical beasts, every view and size */
+  [/^(creature|creaturebig):/, 0],
+  /* the hero, every pose, detail and crop (the house's m-times drawings too) */
+  [/^(m\d+:)?hero[a-z0-9]*:/, 0],
 ];
 const familyShine = key => { if (typeof key !== 'string') return -1; for (const [re, sh] of FAMILY) if (re.test(key)) return typeof sh === 'function' ? sh(key) : sh; return -1; };
 const finishSpr = (s, shine) => { if (!s) return s; const b = s.big || s, render = o => A.finishCols(b.render(o), b.w, b.h, shine);
   return s.big ? { w: s.w, h: s.h, big: { w: b.w, h: b.h, render } } : { w: b.w, h: b.h, render }; };
 const url0 = A.url, fine0 = A.fineUrl;
-A.finishFamily = familyShine;
+A.finishFamily = familyShine; A.finishSpr = finishSpr;
+/* a painted canvas (the quest givers' portraits) finished in place */
+A.finishCanvas = (c, shine = 0) => { const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data, n = c.width * c.height, cols = new Array(n);
+  for (let i = 0; i < n; i++) cols[i] = d[i * 4 + 3] > 40 ? '#' + [0, 1, 2].map(k => d[i * 4 + k].toString(16).padStart(2, '0')).join('') : null;
+  const out = A.finishCols(cols, c.width, c.height, shine);
+  for (let i = 0; i < n; i++) { const v = out[i]; if (!v || v === cols[i] || v[0] !== '#') continue; d[i * 4] = parseInt(v.slice(1, 3), 16); d[i * 4 + 1] = parseInt(v.slice(3, 5), 16); d[i * 4 + 2] = parseInt(v.slice(5, 7), 16); }
+  x.putImageData(im, 0, 0); return c; };
 A.url = (key, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? url0(key, make, o) : url0(key, () => finishSpr(make(), sh), o); };
 if (fine0) A.fineUrl = (key, k, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? fine0(key, k, make, o) : fine0(key, k, () => finishSpr(make(), sh), o); };
 })();

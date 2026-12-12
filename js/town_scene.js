@@ -228,7 +228,7 @@ const folkLook = r => ({ skin: pick(Object.values(SKIN).slice(0, 5), r), hair: p
    (js/pixel_polish_4.js A.PEOPLE.folk) at the town's detail, the same 11 x 15 box and anchor; the painter below is the
    fallback when that file is not loaded */
 const folkSpr = (lk, frame, dir) => memo('f:' + JSON.stringify(lk) + frame + dir, () => { const PE = A.PEOPLE;
-  if (PE && A.toCanvas) { const c = A.toCanvas(PE.folk(lk, frame, dir, TK)); c.lw = 11; c.lh = 15; c.fineK = TK; return c; }
+  if (PE && A.toCanvas) { const f0 = PE.folk(lk, frame, dir, TK), c = A.toCanvas(A.finishSpr ? A.finishSpr(f0, 0) : f0); c.lw = 11; c.lh = 15; c.fineK = TK; return c; }
   const s = new Spr(11, 15), sk = s.mat(lk.skin || SKIN.light), hr = s.mat(lk.hair || '#3a2414'), cl = s.mat(lk.cloth || '#5e5e6a'), lg = s.mat('#3a3038'), k = s.mat(fixed('#141018'));
   const side = dir !== 0, F = frame === 1, cheer = frame === 'cheer', wave = frame === 'wave' || frame === 'wave2';
   /* legs and feet */
