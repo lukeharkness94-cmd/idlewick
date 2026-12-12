@@ -35,8 +35,8 @@ const H = {
   red_fox: .5, fallow_deer: 1.3, beaver: [.35, 1.15], ibex: 1.4, lynx: .7, black_bear: 1.0, reindeer: 1.6, wolverine: .45, elk: 2.3, musk_ox: 1.5,
   aurochs: 1.9, moose: 2.3, brown_bear: 1.3, bison: 1.9, water_buffalo: 1.7, argali: 1.5, walrus: [1.1, 3.2], giant_eland: 1.9, cape_buffalo: 1.6,
   elephant_seal: [1.4, 4.5], gaur: 2.0, polar_bear: 1.5,
-  mudling: .6, goblin_raider: 1.2, gnarlroot: 3.2, rookmother: 2.4, brinemaw: 2.8, lanternjack: 2.6, hoarfang: 2.0, cairnwarden: 3.6, bellringer: 2.6,
-  gallowmoth: 2.6, slagmaw: 3.0, ashmatriarch: 4.2, stormram: 2.6, cloudbreaker: 3.8,
+  mudling: .6, goblin_raider: 1.2, gnarlroot: 3.2, rookmother: 2.4, brinemaw: [1.6, 3.2], lanternjack: 2.6, hoarfang: 2.0, cairnwarden: 3.6, bellringer: 2.6,
+  gallowmoth: 1.1, slagmaw: [1.8, 3.2], ashmatriarch: 4.2, stormram: 2.6, cloudbreaker: [3.8, 16],
   tw_squeak: 1.0, tw_greenknight: 2.4, tw_keeper: 2.3, tw_rimebeard: 2.9, tw_abbot: 2.4, tw_ashka: 2.7, tw_bellringer: 2.5, tw_shadow: 3.4,
   ev_raider: 1.78, ev_bandits: 1.78
 };
