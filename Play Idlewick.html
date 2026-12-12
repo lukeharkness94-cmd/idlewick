@@ -105,8 +105,25 @@
 :root #skilldock{gap:2px!important}
 :root #skilldock .dk{padding:0 10px!important}
 :root #skilldock .dk-group{margin:0!important;padding:6px 0 0 8px!important;font-size:var(--fs-tag)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important;opacity:.9!important}
-/* ---- sub-tab strip: page tabs sit on their own oak strip ---- */
-:root #pagebar:has(.stab,.tab,button){background-color:#646b74!important;background-image:var(--paper-grain)!important;border-radius:12px!important;box-shadow:0 0 0 2px #22262b,0 5px 0 2px rgba(10,12,16,.4)!important;padding:var(--ctl-gap)!important;--ink:#f4f5f6!important;--mute:#e4e7ea!important}
+/* ---- the page bar: tabs and the pinned quest ---- */
+:root #pagebar{--ink:#f4f5f6!important;--mute:#e4e7ea!important}
+/* one row under the top bar, with nothing behind it (owner, 12 Dec 2026): group tabs, then the page's own tabs, then the
+   pinned quest on the right, straight on the page; the current tab is the pale steel chip */
+@media (min-width:861px){
+  :root #pagebar{flex-wrap:nowrap!important}
+  :root #pagebar>#subnav{flex:none!important}
+  :root #pagebar>#pins{flex:0 1 auto!important;min-width:220px!important}
+  :root #pagebar .pinstrip{min-width:0!important;flex:0 1 auto!important;overflow:visible!important}
+  :root #pagebar .pinchip{min-width:0!important;max-width:100%!important;flex:0 1 auto!important}
+}
+:root #pagebar>#subnav:has(.page-tabs){display:flex!important;align-items:center!important;flex-wrap:nowrap!important;min-width:0!important}
+:root #pagebar>#subnav>.subnav{flex-wrap:nowrap!important}
+:root #pagebar .page-tabs{display:flex!important;flex-wrap:nowrap!important;gap:var(--ctl-gap)!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+:root #pagebar .subnav+.page-tabs{margin-left:var(--ctl-gap)!important;padding-left:calc(var(--ctl-gap) * 2)!important;border-left:2px solid #646b74!important}
+:root #pagebar .page-tabs.page-tabs>.btn.btn.btn{height:38px!important;background:transparent!important;box-shadow:none!important;color:#eceef0!important;--ink:#eceef0!important;--ctl-ink:#eceef0!important;--mute:#d4d8dc!important}
+:root #pagebar .page-tabs.page-tabs>.btn.btn.btn:not(.on):hover{background:rgba(240,244,248,.10)!important}
+:root #pagebar .page-tabs.page-tabs>.btn.btn.btn.on{background:#d6e4f0!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important;--mute:#3a4450!important}
+:root #pagebar .page-tabs.page-tabs>.btn.btn.btn:disabled{opacity:.6!important}
 :root #pagebar :is(.stab,.tab){height:38px!important;background:transparent!important;box-shadow:none!important}
 :root #pagebar :is(.stab,.tab).on{background:#d6e4f0!important;box-shadow:none!important;color:#22262b!important;--ink:#22262b!important;--ctl-ink:#22262b!important}
 /* ---- workbench: choose | check | do ---- */
@@ -3385,7 +3402,7 @@ body,#view p,#view li,small,.sm,.hint,.dim,#tip,.m-body{font-weight:500}
 
 /* One page bar under the top bar: page tabs on the left, then a "Back to …" link, then pinned quests on the right. */
 #pagebar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 12px;min-width:0}
-#pagebar:not(:has(.stab,.returnbar,.pinchip,.project-pin,.pinstrip>*)){display:none}
+#pagebar:not(:has(.stab,.page-tabs,.returnbar,.pinchip,.project-pin,.pinstrip>*)){display:none}
 #pagebar>#subnav,#pagebar>#routebar,#pagebar>#pins{margin:0!important;min-width:0}
 #pagebar>#subnav:empty,#pagebar>#routebar:empty,#pagebar>#pins:empty{display:none}
 #pagebar>#pins{margin-left:auto!important;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -4157,8 +4174,8 @@ html.short .bp-art{width:56px;height:56px}
 .ranch-board{position:relative;overflow:hidden;border-radius:16px;border:3px solid #2e2014;background:linear-gradient(180deg,#6e4e2e,#4e361e);box-shadow:inset 0 2px 0 #96724a,inset 0 0 0 2px #3a2814,0 10px 30px -12px #000}
 .ranch-board::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 44px,#0000002e 44px 46px);mix-blend-mode:multiply}
 .ranch-strip{position:relative;height:calc(30px * var(--k));background-color:#a8d8ec;background-size:auto 100%;background-repeat:repeat-x;background-position:left top;image-rendering:pixelated;border-bottom:4px solid #2e2014}
-.ranch-sign{position:absolute;left:14px;top:10px;margin:0;padding:4px 14px;font:700 var(--fs-read) var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#3a2410;background:linear-gradient(#f3dfa8,#d8bb78);border:2px solid #5a3e1e;border-radius:6px;box-shadow:0 3px 0 #2e2014,inset 0 1px #fff8}
-.ranch-sign::before,.ranch-sign::after{content:"";position:absolute;top:-8px;width:3px;height:10px;background:#5a3e1e}.ranch-sign::before{left:10px}.ranch-sign::after{right:10px}
+.ranch-sign{position:absolute;left:14px;top:10px;margin:0;padding:4px 14px;font:700 var(--fs-read) var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 3px 0 #22262b}
+.ranch-sign::before,.ranch-sign::after{content:"";position:absolute;top:-8px;width:3px;height:10px;background:#22262b}.ranch-sign::before{left:10px}.ranch-sign::after{right:10px}
 .pen-grid{position:relative;display:grid;grid-template-columns:repeat(3,calc(96px * var(--k)));justify-content:center;gap:12px 22px;padding:14px 14px 4px}
 .pen-cell{display:grid;gap:4px;justify-items:center;min-width:0}
 .pen{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:6px;transition:transform .15s,filter .15s;display:block}
@@ -4174,7 +4191,7 @@ html.short .bp-art{width:56px;height:56px}
 @keyframes pen-nap{0%,100%{transform:translateX(-50%) scaleY(1)}50%{transform:translateX(-50%) scaleY(.97)}}
 .pen.training .pen-beast{animation:pen-hop .55s ease-out 4}
 @keyframes pen-hop{0%,100%{transform:translateX(-50%) translate(0,0)}35%{transform:translateX(-50%) translate(calc(-14px * var(--k)),calc(-9px * var(--k)))}65%{transform:translateX(-50%) translate(calc(-22px * var(--k)),0)}82%{transform:translateX(-50%) translate(calc(-11px * var(--k)),calc(-5px * var(--k)))}}
-.pen-flag{position:absolute;right:8px;top:8px;z-index:3;padding:2px 10px 2px 8px;font:700 var(--fs-meta) var(--f-ui);color:#3a2410;background:linear-gradient(#f6dc86,#d9a441);border:2px solid #5a3e1e;border-radius:3px 8px 8px 3px;box-shadow:0 2px 0 #2e2014}
+.pen-flag{position:absolute;right:8px;top:8px;z-index:3;padding:2px 10px 2px 8px;font:700 var(--fs-meta) var(--f-ui);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 2px 0 #22262b}
 .pen-bond{position:absolute;left:8px;top:8px;z-index:3;display:grid;gap:3px;min-width:70px;padding:3px 8px;color:#f6dc86;font:700 var(--fs-meta) var(--f-ui);background:#2e2014e0;border-radius:8px;text-align:left}
 .pen-bond .bar{height:5px;background:#0006}
 .pen-bowl{position:absolute;left:34%;bottom:calc(3px * var(--k));transform:translateX(-50%);z-index:3;display:grid;place-items:center;padding:1px 3px 3px;background:#8a6a42;border:2px solid #4a3220;border-radius:50% 50% 40% 40%;line-height:0} /* beside the beast, not over it: a small beast at its real size would hide behind a bowl at its feet (js/real_scale.js) */
@@ -4184,7 +4201,7 @@ html.short .bp-art{width:56px;height:56px}
 .pen-zz{position:absolute;left:58%;top:calc(14px * var(--k));z-index:3;font:700 var(--fs-read) var(--f-display);color:#e8f0ff;text-shadow:0 2px 0 #0008;animation:pen-zz 2.6s ease-in-out infinite}
 @keyframes pen-zz{0%{opacity:0;transform:translate(0,8px) scale(.8)}30%{opacity:1}100%{opacity:0;transform:translate(12px,-14px) scale(1.2)}}
 .pen.empty .pen-back,.pen.empty .pen-front{filter:grayscale(.55) brightness(.8)}.pen.empty:hover .pen-back,.pen.empty:hover .pen-front{filter:none}
-.pen-sign{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;gap:2px;padding:6px 12px;text-align:center;font:700 var(--fs-body) var(--f-display);color:#3a2410;background:linear-gradient(#f3dfa8,#d8bb78);border:2px solid #5a3e1e;border-radius:6px;box-shadow:0 3px 0 #2e2014}
+.pen-sign{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;gap:2px;padding:6px 12px;text-align:center;font:700 var(--fs-body) var(--f-display);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 3px 0 #22262b}
 .pen-sign small{font:500 var(--fs-tag) var(--f-body)}
 .pen-name{display:grid;justify-items:center;text-align:center;color:#f6e6c0;line-height:1.2}.pen-name b{font:700 var(--fs-body) var(--f-display)}
 .pen-name small{font-size:var(--fs-meta);color:#e0cfa4}.pen-name small.ps-ready{color:#ffb0c0;font-weight:700}.pen-name small.ps-nap{color:#bcd0ff}.pen-name small.ps-max{color:#b8e6a0}.pen-name small.ps-wait{color:#ffd9a0}
@@ -4192,23 +4209,23 @@ html.short .bp-art{width:56px;height:56px}
 .ranch-shelf{position:relative;display:flex;align-items:center;gap:12px;margin:10px 12px 0;padding:8px 12px;border-radius:10px;background:linear-gradient(#3e2a16,#32200f);border:2px solid #20140a;box-shadow:inset 0 2px #5a4026,0 3px 0 #1a1008}
 .shelf-label{font:700 var(--fs-meta) var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:#d8bb78;white-space:nowrap}
 .shelf-items{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
-.shelf-food{display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 12px 3px 6px;border-radius:9px;border:2px solid #6a4a2a;background:linear-gradient(#f3dfa8,#d8bb78);color:#3a2410;font:700 var(--fs-label) var(--f-ui);text-align:left;cursor:pointer}
-.shelf-food>span{display:grid;line-height:1.15}.shelf-food small{font:500 var(--fs-tag) var(--f-body);color:#5a3e1e}.shelf-food .item-art{width:32px;height:32px}
+.shelf-food{display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 12px 3px 6px;border-radius:9px;border:2px solid #22262b;background:#f6f6f3;color:#22262b;font:700 var(--fs-label) var(--f-ui);text-align:left;cursor:pointer}
+.shelf-food>span{display:grid;line-height:1.15}.shelf-food small{font:500 var(--fs-tag) var(--f-body);color:#575d64}.shelf-food .item-art{width:32px;height:32px}
 .shelf-food.on{border-color:#fff2b0;box-shadow:0 0 0 2px #f3d58a,0 0 14px #f3d58a88;background:linear-gradient(#fff0b8,#ecc972)}
 .shelf-none{font-size:var(--fs-label);color:#f0dcb0}
 .ranch-empty{position:relative;display:grid;gap:10px;justify-items:center;padding:28px;color:#f6e6c0;text-align:center}
 .ranch-side{display:grid;gap:12px;min-width:0}
-.ranch-sheet{display:grid;gap:8px;border:2px solid #5a3e1e;background:linear-gradient(#2a2118,#1e1912)}
+.ranch-sheet{display:grid;gap:8px}
 .rs-head{display:flex;gap:12px;align-items:center}.rs-head h2{margin:2px 0 0}.rs-art{width:104px;height:104px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(ellipse at 50% 90%,#6aa24455,#0000 70%)}
 .rs-passive{margin:0}.rs-xp{color:var(--mute)}.rs-cost{margin:0}.rs-with{align-self:center;color:var(--brass-hi);font-weight:700}
-.ranch-shedcard{display:grid;gap:6px;border:2px dashed #5a3e1e}.ranch-shedcard p{margin:0}
+.ranch-shedcard{display:grid;gap:6px}.ranch-shedcard p{margin:0}
 .ranch-float{font:700 var(--fs-read) var(--f-display);color:#fff;text-shadow:0 2px 0 #0009,0 0 8px #0006;white-space:nowrap}
 .ranch-float.xp{color:#ffe08a;font-size:var(--fs-h3)}.ranch-float.heart{color:#ff7a9a;font-size:var(--fs-h2)}.ranch-float.up{color:#9ad375;font-size:var(--fs-h2)}
 .beast-subpage.mode-shed .beast-focus,.beast-subpage.mode-shed .beast-owned-heading,.beast-subpage.mode-shed .beast-owned{display:none}
 .calm :is(.pen-beast,.pen-want,.pen-zz){animation:none}
 @media (prefers-reduced-motion:reduce){:is(.pen-beast,.pen-want,.pen-zz){animation:none!important}}
 @media (max-width:860px){.ranch-layout{grid-template-columns:minmax(0,1fr)}.pen-grid{grid-template-columns:repeat(1,calc(96px * var(--k)));padding:10px}.ranch-sign{font-size:var(--fs-label);left:8px;top:6px}.ranch-shelf{flex-wrap:wrap;margin:8px 8px 0}.rs-art{width:72px;height:72px}.ranch-sheet{padding:10px}}
-.pen-sign small{color:#5a3e1e}
+.pen-sign small{color:#575d64}
 
 /* Decisions (Nov 2026): straight after what you earned, equal choices that say what they do, and the deal for offers */
 .wb-decide{padding:12px 14px;border-radius:14px;border:1px solid var(--brass);background:color-mix(in srgb,var(--brass) 8%,var(--panel))}
@@ -6495,7 +6512,7 @@ html.calm .obj-pic .qp-cell.pop{animation:none}
 .village-scene .site-spot.ps-ready .site-mark{background:#2f8a3e;color:#fff;border:2px solid #d8ffc0;border-radius:999px;padding:5px 11px 5px 7px;box-shadow:0 0 0 4px #9ad37588,0 3px 10px #0008}
 .village-scene .site-spot.ps-can{outline:none}
 .village-scene .site-spot.ps-can .site-mark{background:#2a66b0;color:#fff;border:2px solid #cfe6ff;border-radius:999px;padding:3px 11px 3px 4px;box-shadow:0 3px 10px #0008}
-.village-scene .site-spot.ps-needs .site-mark{background:#efe6d2;color:#6a5a44;border:2px dashed #a8987a;border-radius:999px;padding:2px 9px 2px 4px;font-size:var(--fs-meta);box-shadow:0 2px 6px #0005;opacity:.92}
+.village-scene .site-spot.ps-needs .site-mark{background:#f6f6f3;color:#3a4450;border:2px dashed #8c9296;border-radius:999px;padding:2px 9px 2px 4px;font-size:var(--fs-meta);box-shadow:0 2px 6px #0005;opacity:.92}
 .village-scene .site-spot.ps-needs .site-mark .sm-item,.village-scene .site-spot.ps-needs .site-mark .ic{filter:grayscale(1) opacity(.55)}
 .village-scene .site-spot.on .site-mark{outline:3px solid var(--brass,#c8a04a);outline-offset:2px}
 html.calm .village-scene .site-spot.ps-ready{animation:none}
@@ -6505,7 +6522,7 @@ html.calm .village-scene .site-spot.ps-ready{animation:none}
 .site-legend .sl-sign{display:inline-block;font:700 var(--fs-meta) var(--f-ui);line-height:1;padding:4px 9px;border-radius:999px}
 .site-legend .ps-ready .sl-sign{background:#2f8a3e;color:#fff;border:2px solid #d8ffc0}
 .site-legend .ps-can .sl-sign{background:#2a66b0;color:#fff;border:2px solid #cfe6ff}
-.site-legend .ps-needs .sl-sign{background:#efe6d2;color:#6a5a44;border:2px dashed #a8987a}
+.site-legend .ps-needs .sl-sign{background:#f6f6f3;color:#3a4450;border:2px dashed #8c9296}
 
 /* Combat and creature levels are labels, not buttons: no ring (owner, 26 Nov 2026) */
 #view .lvchip,#view .lvchip.you{border:0!important;border-radius:4px!important;box-shadow:none!important;background:color-mix(in srgb,var(--ink,#3a2a1a) 10%,transparent)}
@@ -8964,20 +8981,20 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
    scene's look. */
 @layer shape {
   :root[data-theme="dark"] :where(button,[data-do],[role=button],[role=tab],[role=switch],a.btn,.btn,.tab,.stab):not(:where(.primary,.danger,.task-primary,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *)){
-    --ink:var(--ctl-ink);--mute:var(--ctl-mute);--brass:#8a5a12;--good:#2f6a26;--bad:#9a2f22;color:var(--ctl-ink)!important;text-shadow:none!important}
+    --ink:var(--ctl-ink);--mute:var(--ctl-mute);--brass:#2f5f8a;--good:#2f6a26;--bad:#9a2f22;color:var(--ctl-ink)!important;text-shadow:none!important}
   /* every control wears the parchment paint, whatever wood its older rule gave it; selected and current wear brass;
      the ones whose colour means something keep it (item slots, the main action, danger, HUD icons, toggles' tracks) */
   :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):not(:where(.primary,.danger,.task-primary,.slot,.eq,.need-tile,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.bellb,.pinchip,.ps-ready,.food-tile.low,.tog-track,.swatch,.portrait,.qp-cell,.map-pin,[style*="--cat"],.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true],:disabled)){
     background-color:var(--act-fill)!important;background-image:none!important}
   :root[data-theme="dark"] :where(button,[role=button],[role=tab],a.btn,.btn,.tab,.stab,[data-do]:is(button,a,div,span,li)):where(.on,.selected,.active,.sel,.current,[aria-pressed=true],[aria-selected=true],[aria-current=page],[aria-current=true]):not(:where(.primary,.danger,.task-primary,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,svg *,#title *,#hud .iconb,#hud .h-hero,[role=switch],.tog)){
-    background-color:var(--nav-on)!important;background-image:none!important;--ink:var(--nav-ink);--mute:#3a2810;color:var(--nav-ink)!important}
-  /* a chosen card stays parchment, brighter, in a brass ring (a whole card in brass was too loud) */
+    background-color:var(--nav-on)!important;background-image:none!important;--ink:var(--nav-ink);--mute:#3a4450;color:var(--nav-ink)!important}
+  /* a chosen card stays white inside a steel-blue ring (a whole card in blue was too loud) */
   :root[data-theme="dark"] :is(.illustrated-card,.catalogue-card,.shop-card,.gt,.qrow,.guild-row):is(.selected,.sel,.on,.active,[aria-pressed=true],[aria-current=true]){
-    background-color:#f8ecc8!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important;
+    background-color:#f6f6f3!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important;
     box-shadow:0 0 0 2px var(--px-rim),0 0 0 6px var(--nav-on),0 0 0 8px var(--px-rim),0 6px 0 6px var(--px-rim)!important}
-  /* text fields are paper you write on: parchment with dark ink */
-  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search){background-color:#f6ead0!important;color:var(--ctl-ink)!important;caret-color:var(--ctl-ink)}
-  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search)::placeholder{color:#7a6448}
+  /* text fields are white with dark ink */
+  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search){background-color:#f6f6f3!important;color:var(--ctl-ink)!important;caret-color:var(--ctl-ink)}
+  :root[data-theme="dark"] :is(input[type=text],input[type=search],input:not([type]),textarea,.search)::placeholder{color:#6b7178}
   /* toggles are controls, not choices: parchment even when on (the track shows the state) */
   :root[data-theme="dark"] :is(.tog,.filter-toggle,[role=switch]):not(:disabled){background-color:var(--act-fill)!important;background-image:none!important;--ink:var(--ctl-ink);--mute:var(--ctl-mute);--good:#2f6a26;color:var(--ctl-ink)!important}
   /* small badges on the HUD and tabs: brass with dark ink */
@@ -8989,7 +9006,7 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
   /* level figures in a skill's own colour: ink on parchment controls, cream on the oak */
   :root[data-theme="dark"] :is(button,[data-do]) b.mono[style*="color"],:root[data-theme="dark"] :is(.skrow,.ss-cl) :is(b,.mono){color:var(--ctl-ink)!important}
   :root[data-theme="dark"] .sk-lv,:root[data-theme="dark"] .towninfo h2{color:var(--ink)!important}
-  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#f6ead0!important}
+  :root[data-theme="dark"] :where(button,[data-do],.btn):where(:not(.primary,.danger)):hover:not(:disabled,.on,.selected,.active,.sel,.slot,.eq,.hearth-spot,.site-spot,.tc-room,.lw-poke,#av-foe,#av-foe *,svg *,#title *,#hud .iconb,#hud .h-hero,.tog,.filter-toggle,[role=switch],.portrait,.qp-cell,.map-pin){background-color:#ffffff!important}
 }
 
 /* Locked rows (the shop's skill shelf, Records' locked skills): flat, a shade dimmer than parchment, with full-strength
@@ -28712,8 +28729,16 @@ const menuTarget=pages=>pages.flatMap(page=>DQ.actionTargets?.(page)||[])[0];
 UI.DO.hub = a => { /* Shop from the top bar opens on an upgrade that is ready, as its Town tab did */ if (a === 'shop') { const t = menuTarget(['shop']); if (t && UI.openMenuAction(t)) return; } if (ALIAS[a]) return DQ.go(ALIAS[a][1]); const h=HUBS.find(x=>x.id===a);if(!h)return;const target=menuTarget(h.id==='town'?['projects']:h.pages);if(!UI.openMenuAction(target))DQ.go(hubDefault(h)); };
 const go0=UI.DO.go;UI.DO.go=(page,b,el)=>{if(el?.matches('.dk,.stab')&&UI.openMenuAction(menuTarget([page])))return;return go0(page,b,el);};
 const prevRender = UI.render;
+/* one row under the top bar (owner, 12 Dec 2026: "this doesn't need to be on two different levels"): on desktop a
+   page's own tabs (Surveys / Atlas, Ranch / Capture, a style's book and yard...) join the page bar after any group tabs,
+   with the pinned quest on the right, and nothing behind them */
+const PAGE_TABS = '.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs';
+const hoistTabs = () => { if (innerWidth <= 860) return; const el = $('#subnav'), t = el && $('#view') && $('#view').querySelector(PAGE_TABS); if (!t) return;
+  /* a page tab that only opens a page the group tabs already offer (the style pages' Fight) is said once */
+  const have = new Set($$('.subnav [data-do="go"]', el).map(b => b.dataset.a)); $$('[data-do="go"]', t).forEach(b => { if (have.has(b.dataset.a)) b.remove(); });
+  t.classList.add('page-tabs'); el.appendChild(t); };
 UI.render = fresh => {
-  prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); UI.renderDock(); UI.renderPins(); UI.packWarn(true); UI.upd();
+  prevRender(fresh); lastIn[UI.hubOf(UI.view).id] = UI.view; subnav(); hoistTabs(); UI.renderDock(); UI.renderPins(); UI.packWarn(true); UI.upd();
   const cur = topOf(UI.hubOf(UI.view).id); $$('.hub').forEach(b => b.classList.toggle('on', b.dataset.a === cur || (b.dataset.a === 'combat' && UI.hubOf(UI.view).id === 'combat')));
   const topCur = UI.view === 'shop' ? 'shop' : UI.view === 'character' ? 'character' : cur; /* the desktop top bar has its own Shop and Backpack entries */
   $$('#topnav .tnav').forEach(b => { const on = b.dataset.a === topCur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
