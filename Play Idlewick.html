@@ -8506,6 +8506,14 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
   html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply):has(>.wanted-strip)>.cw-selection{grid-column:1}
   html.short.ui-enlarged #view .combat-x .cw-window:has(>.fight-supply)>.wanted-strip{grid-row:3;grid-column:2/4}
 }
+/* the practice yards on short windows at Largest lay out like Fishing: the details take the wide column and the scene the
+   side one, cropped at its own pixel size (owner, 12 Dec 2026: the Practise button was cut off on 1366 x 768 and
+   1280 x 800 laptops); in the journal layer, whose !important rules set these columns */
+@layer journal{@media (min-width:861px){
+  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill){grid-template-columns:minmax(0,1fr) minmax(0,min(300px,38%))!important}
+  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-caption{grid-column:1!important;grid-row:1/-1!important}
+  html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-scene{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:300px!important}
+}}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -9540,7 +9548,7 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
     const h = innerHeight / z, w = innerWidth / z;
     root.style.setProperty('--vh', h / 100 + 'px'); root.style.setProperty('--vh100', h + 'px'); root.style.setProperty('--vw100', w + 'px');
     root.classList.toggle('scaled', desk); root.classList.toggle('short', desk && h < 1000);
-    root.classList.toggle('ui-enlarged', desk && pref > 1);
+    root.classList.toggle('ui-enlarged', desk && pref > 1); root.classList.toggle('ui-largest', desk && pref >= 1.3);
     /* between short and the full 1080 (a 1536 x 864 laptop at the 85% floor, a maximised browser at 1920): the combat
        column's paper doll gives up its slot labels so Abilities stays inside the window */
     root.classList.toggle('mid-h', desk && h >= 1000 && h < 1060);
@@ -29437,14 +29445,16 @@ DQ.fairLegends = () => D.MONLIST.filter(m => DQ.fairResearchRank(m) >= 6).length
 const pips = r => `<span class="rpips" aria-label="Research ${r.rank} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= r.rank ? 'on' : ''}"></i>`).join('')}</span>`;
 /* an animal on the hunting ground is caught, not defeated (6 Dec 2026) */
 const more = (m, n) => m && m.hl ? `${fmt(n)} more caught` : `${fmt(n)} more defeat${n > 1 ? 's' : ''}`;
-const nextLine = (m, r) => r.next == null ? 'Fully researched' : `${more(m, r.need)}: ${RANKS[r.rank][1]}`;
+/* the next entry leads, its count after; caught or defeats is in the tooltip (owner, 12 Dec 2026: "Sighted in 1 more") */
+const nextLine = (m, r) => r.next == null ? 'Fully researched' : `${RANKS[r.rank][1]} in ${fmt(r.need)} more`;
+const nextTip = (m, r) => r.next == null ? '' : ` data-tip="text:${more(m, r.need)}"`;
 const origBest = UI.V.bestiary;
 UI.V.bestiary = () => {
   if (UI.beastTab !== 'monsters') return origBest();
   const B = S().beast, tot = DQ.researchTotals(), stars = id => '★'.repeat(DQ.beastStars(id)) + '☆'.repeat(3 - DQ.beastStars(id));
   const groups = D.TOWNS.map(t => `<div class="sgroup"><div class="k">${DQ.townUnlocked(t.id) ? esc(t.name) : '???'}</div><div class="beasts">${D.MONLIST.filter(m => m.town === t.id).map(m => {
     const r = DQ.research(m), seen = r.rank >= 1;
-    return `<button class="beast ${seen ? '' : 'unk'} ${m.boss ? 'bossb' : ''}" style="--c:${m.col}" data-do="guide" data-a="${m.id}">${DQ.monSprite(m, 72, seen ? 'bob' : 'sil')}<div><b>${seen ? esc(m.name) : '???'}</b>${pips(r)}<small>${seen ? `Lv ${m.cl} · ${fmt(r.kills)} defeated · <span class="stars" data-tip="text:10 / 50 / 250 defeats: +4% damage each vs this creature · title at the last (bosses: trophy at 10, title at 50)">${stars(m.id)}</span>` : 'Defeat it to add it to the guide'}</small><small class="dim">${seen ? nextLine(m, r) : ''}</small></div></button>`;
+    return `<button class="beast ${seen ? '' : 'unk'} ${m.boss ? 'bossb' : ''}" style="--c:${m.col}" data-do="guide" data-a="${m.id}">${DQ.monSprite(m, 72, seen ? 'bob' : 'sil')}<div><b>${seen ? esc(m.name) : '???'}</b>${pips(r)}<small>${seen ? `Lv ${m.cl} · ${fmt(r.kills)} defeated · <span class="stars" data-tip="text:10 / 50 / 250 defeats: +4% damage each vs this creature · title at the last (bosses: trophy at 10, title at 50)">${stars(m.id)}</span>` : 'Defeat it to add it to the guide'}</small><small class="dim"${seen ? nextTip(m, r) : ''}>${seen ? nextLine(m, r) : ''}</small></div></button>`;
   }).join('')}</div></div>`).join('');
   const ladder = RANKS.map((x, i) => `<span class="lad" data-tip="text:${esc(x[2])}"><b>${i + 1}</b>${x[1]}<small>${D.RESEARCH.regular[i]} defeat${D.RESEARCH.regular[i] > 1 ? 's' : ''}</small></span>`).join('');
   return `<section class="panel shophead"><div><span class="k">Bestiary</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met · ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
@@ -29472,7 +29482,7 @@ UI.openGuide = id => {
   /* laid out across the width (Nov 2026): the creature and its research ladder on top, then three columns: what you
      know about fighting it, what it carries, and its story with your slayer goals */
   const ghead = `<div class="ghead" style="--c:${m.col}"><div class="gsprite">${DQ.monSprite(m, innerWidth <= 860 ? 128 : 192, seen ? 'bob' : 'sil')}</div><div class="gtitle"><h3>${seen ? esc(m.name) : '???'}</h3><small>${m.hl ? (seen ? `Hunting ground · Hunting ${m.hl}` : 'Not caught yet') : seen ? `${m.boss ? 'Boss · ' : ''}${esc(D.TOWN[m.town].name)} · Level ${m.cl}` : 'Not met yet'}</small>
-      <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : Math.round((r.kills - (r.rank ? T[r.rank - 1] : 0)) / (T[r.rank] - (r.rank ? T[r.rank - 1] : 0)) * 100)}%"></i></span><small class="mono">${fmt(r.kills)} ${m.hl ? 'caught' : 'defeated'}</small><small class="mono">${nextLine(m, r)}</small></div></div></div>`;
+      <div class="gprog"><span class="bar"><i style="width:${r.next == null ? 100 : Math.round((r.kills - (r.rank ? T[r.rank - 1] : 0)) / (T[r.rank] - (r.rank ? T[r.rank - 1] : 0)) * 100)}%"></i></span><small class="mono">${fmt(r.kills)} ${m.hl ? 'caught' : 'defeated'}</small><small class="mono"${nextTip(m, r)}>${nextLine(m, r)}</small></div></div></div>`;
   const gladder = `<ol class="gladder" aria-label="What each entry needs">${RANKS.map((x, i) => { const left = T[i] - r.kills, open = left <= 0 || i === 1 && DQ.knows(m, 'weak'); return `<li class="${open ? 'on' : ''}">${ico(open ? 'check' : 'lock')}<b>${x[1]}</b><small>${open ? 'Unlocked' : more(m, left)}</small></li>`; }).join('')}</ol>`;
   const know = `${seen ? sec(0, m.hl ? `<p>On the hunting ground from Hunting ${m.hl}.</p>` : `<p>Found around ${esc(D.TOWN[m.town].name)}. Level ${m.cl}${m.boss ? `, and it guards the road onward` : ''}.</p>`) : lock(0)}
     ${sec(1, `<div class="chips">${UI.weakChips(m)}</div><p class="sm dim" style="margin:6px 0 0">${esc(DQ.typeRuleText(m))}</p>`)}
