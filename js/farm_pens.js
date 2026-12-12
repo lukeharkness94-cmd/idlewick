@@ -124,11 +124,16 @@ const place = (el, st, K) => { const img = el.firstElementChild, s = +(img && im
 const fit = () => { const host = document.querySelector('#view .farm-pens'); if (!host) return;
   /* the biggest whole-number scale at which the yards still sit side by side, else stacked at that scale */
   const avail = host.clientWidth, pens = [...host.querySelectorAll('.yard')], gap = 14, pad = 20, want = k => pens.reduce((t, e) => t + (+e.style.getPropertyValue('--yw') || 96) * k + pad, 0) + gap * (pens.length - 1);
-  /* 3x when the yards fit across, or stacked in rows that still fit the panel's height; else 2x */
-  const land = host.closest('.estate-land') || host.parentElement, availH = land ? land.getBoundingClientRect().bottom - host.getBoundingClientRect().top : 1e9, zoom = host.getBoundingClientRect().width / (avail || 1) || 1;
-  const rowsAt = k => { let rows = 1, x = 0; for (const e of pens) { const w = (+e.style.getPropertyValue('--yw') || 96) * k + pad; if (x && x + gap + w > avail) { rows++; x = w; } else x += (x ? gap : 0) + w; } return rows; };
-  const fits = k => rowsAt(k) * (60 * k + 24 + 96) + gap * (rowsAt(k) - 1) <= availH / zoom - 16;
-  let K = 3; if (!fits(3)) K = 2; if (K !== +host.style.getPropertyValue('--k')) host.style.setProperty('--k', K); UI.yardK = K;
+  /* 3x when the yards fit across, or stacked in rows that still fit the panel's height; else 2x. The room is the
+     pasture's own box (the farm keeps to the window, so it never grows to fit the yards), less what sits under the
+     yards; the yards are laid out at 3x and their real heights read (name, needs and buttons included), so the choice
+     neither guesses nor sticks at 2x (12 Dec 2026) */
+  if (+host.style.getPropertyValue('--k') !== 3) host.style.setProperty('--k', 3);
+  const hr = host.getBoundingClientRect(), zoom = hr.width / (avail || 1) || 1;
+  const zone = host.closest('.estate-zones') || host.closest('.estate-land') || host.parentElement, padB = parseFloat(getComputedStyle(host.parentElement).paddingBottom) || 0;
+  const availH = zone ? (zone.getBoundingClientRect().bottom - hr.top) / zoom - padB : 1e9;
+  const used = pens.length ? (Math.max(...pens.map(e => e.getBoundingClientRect().bottom)) - hr.top) / zoom : 0;
+  const K = used + 6 <= availH ? 3 : 2; if (K !== 3) host.style.setProperty('--k', K); UI.yardK = K;
   const F = S().farm;
   host.querySelectorAll('.farm-an').forEach(el => { const i = +el.dataset.i, a = F.animals[i], img = el.firstElementChild; if (!a || !img) return;
     const yard = el.closest('.yard'), W = D.PEN_KIND[+yard.dataset.pen].w, idx = [...yard.querySelectorAll('.farm-an')].indexOf(el), cnt = yard.querySelectorAll('.farm-an').length;

@@ -475,7 +475,7 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
   /* pages that lock to the window and scroll only their list keep to the window's height (playtest 12 Dec 2026: the
      Quests list could not scroll and the Shop's buy button sat below the fold) */
-  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell){flex:1 1 0;min-height:0}
+  :root:root:root:root #app>main>#view>:is(.qlayout,.shop-shell,.farm-estate){flex:1 1 0;min-height:0}
   :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
   :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
   :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
@@ -586,6 +586,13 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.farm-estate .estate-zones{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr);align-content:stretch}
   :root:root #view>.farm-estate .estate-supplies{align-self:stretch!important;max-height:none!important;height:auto!important}
   :root:root #view>.farm-estate .estate-supplies>.btn:last-child{margin-top:auto}
+  /* the farm keeps to the window too (12 Dec 2026): its two columns share one row of the window's height, the livestock
+     market scrolls inside its column, and the farm picture above it crops its sky (never its ground) when the column is
+     short, at its own 3x, down to the fence, the animals and the hero */
+  :root:root #view>.farm-estate .estate-layout{min-height:0!important;grid-template-rows:minmax(0,1fr)}
+  :root:root #view>.farm-estate .estate-supplies{min-height:0}
+  :root:root #view>.farm-estate .estate-supplies>.farm-work{flex:0 1 auto;min-height:168px;display:flex;flex-direction:column;justify-content:flex-end}
+  :root:root #view>.farm-estate .estate-supplies>.farm-work>.activity-scene{flex:none}
   :root:root #view>.activity-workspace.task-panel>.workspace-focus>.activity-stage{flex:1 1 auto}
 }
 @media (min-width:861px){
