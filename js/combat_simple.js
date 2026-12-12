@@ -110,7 +110,7 @@
     const nextSlot = '';
     const nxt = next ? (() => { const need = D.XPF[next.lvl] || 1, have = S().xp[next.skill] || 0; return `<div class="ab-next"><span>${ready.length ? 'Next' : 'First ability'}: <b>${esc(next.name)}</b> at ${esc(D.SK[next.skill].name)} ${next.lvl}</span><span class="bar"><i style="width:${Math.min(100, Math.round(have / need * 100))}%"></i></span></div>`; })() : '';
     return `<section class="panel combat-abils"><div class="kit-head"><span class="k"${slots < 4 ? ` data-tip="text:Slot ${slots + 1} opens at Combat ${slots < 3 ? 40 : 70}"` : ''}>Abilities <b class="mono">${on.length}/${slots}</b></span><button class="linkish" data-do="combatmore" data-a="abilities">Manage</button></div>
-      ${on.length ? `<div class="ab-slots">${slotHtml}</div>` : spare.length ? `<button class="btn sm ab-none" data-do="combatmore" data-a="abilities">${ico('star')}<span>${DQ.boardAuto && DQ.boardAuto() ? 'Auto picks abilities when a fight starts' : 'Choose abilities'}</span></button>` : ''}${nextSlot}${ready.length ? '' : nxt}</section>`;
+      ${on.length ? `<div class="ab-slots">${slotHtml}</div>` : spare.length ? `<button class="btn sm ab-none" data-do="combatmore" data-a="abilities">${ico('star')}<span>${DQ.boardAuto && DQ.boardAuto() ? 'Auto picks them each fight' : 'Choose abilities'}</span></button>` : ''}${nextSlot}${ready.length ? '' : nxt}</section>`;
   };
   const foodPanel = () => {
     const foods = (DQ.foods ? DQ.foods() : []).filter(id => DQ.have(id) > 0), heal = foodHeal(), at = S().settings.eatAt || 50;

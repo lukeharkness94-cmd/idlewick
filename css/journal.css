@@ -421,10 +421,10 @@
 :root #view .gb2 .gf-clear{margin-left:auto}
 /* a section: its name, its two counts and a thin bar for things met */
 :root #view .gb2 .gs{margin:0 0 14px}
-:root #view .gb2 .gs-head{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 12px;margin:0 0 8px;padding-bottom:4px}
+:root #view .gb2 .gs-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:0 0 8px;padding-bottom:4px}
 :root #view .gb2 .gs-head h3{margin:0;font:400 var(--fs-h3)/1.1 var(--f-px);color:var(--ink)}
-:root #view .gb2 .gs-count{justify-self:end;font-size:var(--fs-meta);color:var(--mute)}
-:root #view .gb2 .gs-head .bar{grid-column:1/-1;height:4px}
+:root #view .gb2 .gs-count{margin-left:auto;white-space:nowrap;font-size:var(--fs-meta);color:var(--mute)}
+:root #view .gb2 .gs-head .bar{flex:1 0 100%;height:4px}
 :root #view .gb2 .gs-head .bar i{background:var(--brass)}
 /* compact tiles: the 64 px picture, the name, entry pips and (in All) its region */
 :root #view .gb2 .guide-entry-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important;gap:12px!important;padding:3px 3px 6px}

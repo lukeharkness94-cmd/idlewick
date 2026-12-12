@@ -97,5 +97,5 @@ D.FURN = {}; D.ROOMS.forEach(r => r.furn.forEach(f => { f.room = r.id; D.FURN[f.
 /* ---------- Hirelings ---------- */
 D.HIRE = { adv: 22, skills: ['fishing', 'woodcutting', 'mining', 'farming'] };
 D.HIRE_NAMES = ['Ada', 'Bram', 'Cora', 'Dunstan', 'Elsie', 'Finn', 'Greta', 'Hob', 'Ivy', 'Jory', 'Kit', 'Linnet', 'Morrow', 'Nell', 'Oswin', 'Pip', 'Quinn', 'Rook', 'Saffi', 'Tamsin', 'Ulf', 'Vesna', 'Wren', 'Yara', 'Zeb', 'Marigold', 'Thatch', 'Bryony', 'Cobb', 'Hazel'];
-D.HIRE_TRAITS = [['Tireless', 'wspeed', .1, 'works 10% faster'], ['Lucky', 'dbl', .08, '8% chance of double yield'], ['Frugal', 'wage', .25, 'asks 25% less pay'], ['Quick study', 'xp', .3, 'levels up 30% faster'], ['Steady', null, 0, 'reliable, nothing special']];
+D.HIRE_TRAITS = [['Tireless', 'wspeed', .1, 'Speed +10%'], ['Lucky', 'dbl', .08, 'Double yields +8%'], ['Frugal', 'wage', .25, 'Wage −25%'], ['Quick study', 'xp', .3, 'XP +30%'], ['Steady', null, 0, 'No bonus']];
 })();

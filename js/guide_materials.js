@@ -80,7 +80,7 @@ const section = (topic, name, list, sel, showTown, flat) => { const c = count(li
   /* the undiscovered fold into one row; the next one or two you can meet now lead it (owner, 7 Dec 2026) */
   const unmet = list.filter(e => !e.met), lead = unmet.filter(e => !e.locked).slice(0, 2), rest = unmet.filter(e => !lead.includes(e)), shown = list.filter(e => e.met || lead.includes(e));
   const open = UI.guideExpanded.has(key) || rest.includes(sel), next = rest.find(e => !e.locked) || rest[0];
-  const more = rest.length ? `<button class="btn gs-more" data-do="guidemore" data-a="${esc(key)}" aria-expanded="${open}">${open ? 'Hide the rest' : `${rest.length} still to discover here`}${!open && next && next.locked ? `<small>Next: ${esc(next.need)}</small>` : ''}</button>` : '';
+  const more = rest.length ? `<button class="btn gs-more" data-do="guidemore" data-a="${esc(key)}" aria-expanded="${open}">${open ? 'Hide the rest' : `${rest.length} still to discover here`}${!open && next && next.locked ? `<small>${esc(next.need)}</small>` : ''}</button>` : '';
   return `<section class="gs">${head}${shown.length ? `<div class="guide-entry-list">${shown.map(e => tile(e, e === sel, showTown)).join('')}</div>` : ''}${more}${open && rest.length ? `<div class="guide-entry-list gs-rest">${rest.map(e => tile(e, e === sel, showTown)).join('')}</div>` : ''}</section>`; };
 /* Next up: the few things you could do now that are nearest a new entry, then one or two not yet met (owner, 7 Dec
    2026: the check-in surface; no pop-ups, no badges) */

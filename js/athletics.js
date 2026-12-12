@@ -82,7 +82,10 @@ let tab = null;
 const set = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = v; };
 UI.B.athlvl = (e, a) => set(e, Q.athLvl(a));
 UI.B.athbar = (e, a) => { const w = Q.athPct(a).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; };
-UI.B.athgives = (e, a) => set(e, Q.athGives(a));
+/* the course button's short line (wrap sweep, 12 Dec 2026): the full sentence is the button's tooltip and the level-up log */
+Q.athShort = stat => { if (stat === 'recovery') return `Recover in ${Q.restWords(Q.defeatRest())}`;
+  const g = gain(stat); return g.endsWith('a level') ? g : `${stat === 'speed' ? 'To hit' : 'Dodge'} ${g}`; }; /* untrained: the stat's name above says what grows */
+UI.B.athgives = (e, a) => set(e, Q.athShort(a));
 UI.B.athbest = (e, a) => set(e, Q.athBest(a) ? 'Course record ' + secs(Q.athBest(a)) : 'No lap yet');
 const statRow = (k, cur) => { const C = D.ATH[k];
   return `<span class="ath-stat ${k === cur ? 'on' : ''}" style="--c:${C.col}" data-stat="${k}" data-tip="text:${esc(`${C.stat}, from ${C.name}. ${k === 'recovery' ? 'After a defeat you can’t fight for five minutes and other work goes at half speed. Each level takes 0.8% off that.' : k === 'speed' ? 'Each level adds 0.15% to your chance to hit.' : 'Each level makes enemies 0.15% more likely to miss you.'}`)}"><span class="ath-k">${esc(C.stat)} <b class="mono" data-b="athlvl:${k}"></b></span><span class="bar" role="img" aria-label="${esc(C.stat)} progress"><i data-b="athbar:${k}"></i></span><span class="ath-gives" data-b="athgives:${k}"></span></span>`; };

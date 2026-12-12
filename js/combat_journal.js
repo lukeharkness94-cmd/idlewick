@@ -91,7 +91,7 @@ UI.cwJournal = x => {
 
   /* the header: a way to open the journal on laptops, and the area's creatures one click away in a fight */
   const tools = x.querySelector('.cx-tools');
-  if (tools && !tools.querySelector('.cwj-toggle')) tools.insertAdjacentHTML('afterbegin', `<button type="button" class="btn sm cwj-toggle" data-do="cwjslide" data-a="1" aria-expanded="false">${ico('bag')}Your fighter</button>`);
+  if (tools && !tools.querySelector('.cwj-toggle')) tools.insertAdjacentHTML('afterbegin', `<button type="button" class="btn sm cwj-toggle" data-do="cwjslide" data-a="1" aria-expanded="false">${ico('bag')}<span>Your fighter</span></button>`);
   /* the gear chip in the header said what the Gear tab shows: gone where the journal is */
   x.querySelector('.cx-chips [data-do="combatgear"]')?.remove();
   const tg = tools && tools.querySelector('.cwj-toggle'); if (tg) { tg.setAttribute('aria-expanded', String(!!UI.cwjOpen)); tg.classList.toggle('on', !!UI.cwjOpen); }

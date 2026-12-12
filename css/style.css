@@ -1209,6 +1209,7 @@ select { min-width: 0; max-width: 100%; min-height: 40px; border: 1px solid var(
 .slot-comparison table { width: 100%; border-collapse: collapse; font-size: var(--fs-tag); }
 .slot-comparison th,.slot-comparison td{ padding: 7px 3px; text-align: right; border-bottom: 1px solid var(--line); }
 .slot-comparison th:first-child { text-align: left; }
+.slot-comparison th { white-space: nowrap; } /* headings and stat names on one line (wrap sweep, 12 Dec 2026) */
 .slot-comparison td { font-family: var(--f-mono); }
 .slot-comparison .up td:last-child { color: var(--good); }
 .slot-comparison .down td:last-child { color: var(--bad); }
@@ -3062,7 +3063,7 @@ button.rl-i{border:0;background:none;padding:0;cursor:pointer;font-family:inheri
 .ab-add .ic{width:24px;height:24px;flex:none}.ab-add span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ab-add:hover,.ab-tile.on:hover{border-color:var(--brass-hi)}
 .ab-next{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-meta)}.ab-next .bar{height:6px}
-.food-tiles{display:flex;flex-wrap:wrap;gap:6px}
+.food-tiles{display:flex;flex-wrap:wrap;gap:6px}#view .food-tile small{white-space:nowrap} /* "+25 HP each" on one line (wrap sweep, 12 Dec 2026) */
 .food-tile{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px 4px 4px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font:600 var(--fs-label) var(--f-ui);text-align:left;cursor:pointer}
 .food-tile>span{display:flex;flex-direction:column;line-height:1.15}.food-tile small{font:500 var(--fs-tag) var(--f-body);color:var(--good)}
 .food-tile .item-art{width:32px;height:32px}
@@ -3385,7 +3386,7 @@ html.short .bp-art{width:56px;height:56px}
 .pen-zz{position:absolute;left:58%;top:calc(14px * var(--k));z-index:3;font:700 var(--fs-read) var(--f-display);color:#e8f0ff;text-shadow:0 2px 0 #0008;animation:pen-zz 2.6s ease-in-out infinite}
 @keyframes pen-zz{0%{opacity:0;transform:translate(0,8px) scale(.8)}30%{opacity:1}100%{opacity:0;transform:translate(12px,-14px) scale(1.2)}}
 .pen.empty .pen-back,.pen.empty .pen-front{filter:grayscale(.55) brightness(.8)}.pen.empty:hover .pen-back,.pen.empty:hover .pen-front{filter:none}
-.pen-sign{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;gap:2px;padding:6px 12px;text-align:center;font:700 var(--fs-body) var(--f-display);color:#3a2410;background:linear-gradient(#f3dfa8,#d8bb78);border:2px solid #5a3e1e;border-radius:6px;box-shadow:0 3px 0 #2e2014}
+.pen-sign{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;gap:2px;padding:6px 12px;text-align:center;font:700 var(--fs-body) var(--f-display);color:#3a2410;background:linear-gradient(#f3dfa8,#d8bb78);border:2px solid #5a3e1e;border-radius:6px;box-shadow:0 3px 0 #2e2014}
 .pen-sign small{font:500 var(--fs-tag) var(--f-body)}
 .pen-name{display:grid;justify-items:center;text-align:center;color:#f6e6c0;line-height:1.2}.pen-name b{font:700 var(--fs-body) var(--f-display)}
 .pen-name small{font-size:var(--fs-meta);color:#e0cfa4}.pen-name small.ps-ready{color:#ffb0c0;font-weight:700}.pen-name small.ps-nap{color:#bcd0ff}.pen-name small.ps-max{color:#b8e6a0}.pen-name small.ps-wait{color:#ffd9a0}
@@ -4382,8 +4383,10 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
  html.short .combat-equipped-slot{height:38px;padding:2px 0}
  html.short .combat-equipped-slot>span{display:none}
  html.short #view .combat-x .wh-mini{grid-template-columns:32px minmax(0,1fr);gap:3px;padding:5px;align-items:center;text-align:left}
- html.short #view .combat-x .wh-mini .wh-mini-art{grid-column:1;grid-row:1/3}
- html.short #view .combat-x .wh-mini>b,html.short #view .combat-x .wh-mini>small{grid-column:2;font-size:var(--fs-tag);line-height:1.2}
+ html.short #view .combat-x .wh-mini .wh-mini-art{grid-column:1;grid-row:1}
+ /* the name takes the card's whole width under the picture and its level (wrap sweep, 12 Dec 2026: Cairn Warden wrapped) */
+ html.short #view .combat-x .wh-mini>small{grid-column:2;grid-row:1;font-size:var(--fs-tag);line-height:1.2}
+ html.short #view .combat-x .wh-mini>b{grid-column:1/-1;grid-row:2;font-size:var(--fs-tag);line-height:1.2;white-space:nowrap}
  html.short #view .combat-x .wh-mini>.btn{grid-column:1/-1;padding:4px;min-height:30px}
 }
 

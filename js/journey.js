@@ -122,7 +122,7 @@ UI.bundleLabel = item => {
   return needed ? `<span class="bundle-indicator" data-tip="text:${esc(needed.label)}">${ico('house')}<span class="bi-t"> ${esc(needed.label)}</span></span>` : '';
 };
 UI.bundleLinks = item => DQ.bundleNeeds(item).map(({ id, label, count }) =>
-  `<button class="btn sm" data-do="openproject" data-a="${id}">${ico('house')}${esc(label)} · ${fmt(count)} needed</button>`).join('');
+  `<button class="btn sm" data-do="openproject" data-a="${id}" data-tip="text:${fmt(count)} still needed for ${esc(D.PROJECTS[id].name)}">${ico('house')}${esc(label)} · ${fmt(count)}</button>`).join('');
 DQ.closestRestoration = () => DQ.projectsForTown(S().town).filter(([id, p]) => !S().projects[id] && !p.relic)
   .sort(([x], [y]) => missingValue(x) - missingValue(y))[0]?.[0];
 const missingValue = id => DQ.projectShortfall(id).reduce((sum, [item, n]) => sum + n * (D.ITEMS[item]?.val || 1), 0);

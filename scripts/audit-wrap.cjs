@@ -1,7 +1,7 @@
 /* Wrap sweep (owner, 29 Nov 2026: "Check everywhere where text might drop onto two lines and either make it smaller or
    readjust the whole area to fit better"). Opens every page (DQ.ui.V) and each of its tabs at 1920 x 1080, 1440 x 900,
    1280 x 720 and 390 x 844 with the overflow sweep's granted mid-game fixture, and reports short label text (a button,
-   chip, tag, name, heading, count or caption of up to 48 characters) that breaks onto a second line. Sentences may wrap.
+   chip, tag, name, heading, count or caption of up to 48 characters) that breaks onto a second line. Sentences (text ending in a full stop) may wrap.
    Usage: node scripts/audit-wrap.cjs [SIZES=1920x1080,390x844] [UISCALE=1.3] [PAGES=shop,combat] [EVIDENCE=out.json]; exits 1 when
    anything is found. */
 const { chromium } = require('playwright');
@@ -43,7 +43,7 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900,1280x720,390x844').split
         const out = [], seen = new Set();
         for (const e of document.querySelectorAll('#view *, #nowcard *, #skilldock *, #hud *, #pagebar *, #bottombar *')) {
           const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()); if (!own.length || !vis(e)) continue;
-          const text = e.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 48 || text.length < 2) continue;
+          const text = e.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 48 || text.length < 2 || /[.!?]$/.test(text)) continue; /* a sentence (it ends with a full stop) may wrap */
           if (e.closest(SENT) || e.closest('svg, canvas, .sr-only, .visually-hidden, [aria-hidden="true"]')) continue;
           const cs = getComputedStyle(e); if (cs.position === 'absolute' && cs.clip !== 'auto') continue;
           /* lines: the distinct line boxes of the element's own text */
@@ -82,7 +82,7 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900,1280x720,390x844').split
         const SENT = 'p, .es-line, blockquote, .story-line, .lead, .tip, .note, .desc, .lore, .blurb, .help-read, .ev-b p';
         const out = [], seen = new Set();
         for (const e of m.querySelectorAll('*')) { const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()); if (!own.length || !vis(e)) continue;
-          const text = e.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 48 || text.length < 2 || e.closest(SENT) || e.closest('svg, canvas, [aria-hidden="true"]')) continue;
+          const text = e.textContent.replace(/\s+/g, ' ').trim(); if (text.length > 48 || text.length < 2 || /[.!?]$/.test(text) || e.closest(SENT) || e.closest('svg, canvas, [aria-hidden="true"]')) continue;
           const tops = new Set(); for (const n of own) { const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1) tops.add(Math.round(q.top / 4)); }
           if (tops.size < 2) continue; const k = name(e) + '|' + text; if (seen.has(k)) continue; seen.add(k);
           out.push({ text, el: name(e), box: name(e.closest('button, .chip, .tag, h2, h3, .panel') || e), lines: tops.size, font: Math.round(parseFloat(getComputedStyle(e).fontSize)), w: Math.round(e.getBoundingClientRect().width) }); }

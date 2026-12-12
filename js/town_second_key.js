@@ -68,7 +68,7 @@ UI.DO.gateview = town => { const n = nextOf(town); if (!n) return; UI.mapSel = n
 /* the map: the locked town's panel shows both routes; its words no longer say the boss is the only way */
 if (UI.V && UI.V.map) { const v0 = UI.V.map; UI.V.map = (...a) => { let h = v0(...a); if (typeof h !== 'string') return h;
   h = h.replace(/Locked · defeat ([^<]*)<\/small>/g, (all, b) => { const gate = D.TOWNS.find(x => x.boss && D.MON[x.boss] && [D.MON[x.boss].name, D.MON[x.boss].boss && D.MON[x.boss].boss.short].map(n => n && esc(n)).includes(b));
-    return `Beat ${b} or restore ${gate ? esc(gate.name) : 'its town'}</small>`; });
+    return `Beat ${b}</small><small>or restore ${gate ? esc(gate.name.replace(/ (Hold|Citadel)$/, '')) : 'its town'}</small>`; }); /* two short lines, never one wrapped one; Ironpeak Hold and Emberfall Citadel by their first word (wrap sweep, 12 Dec 2026) */
   const sel = UI.mapSel || S().town, t = D.TOWN[sel], prev = t && D.TOWNS[t.idx - 1];
   if (t && prev && !Q.townUnlocked(sel) && Q.townUnlocked(prev.id)) { const at = h.indexOf('<p>Defeat <b>'), end = at < 0 ? -1 : h.indexOf('</div></section></div>', at);
     if (end > 0) h = h.slice(0, at) + UI.gateRoutes(prev.id) + h.slice(end); }

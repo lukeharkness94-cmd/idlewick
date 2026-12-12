@@ -86,7 +86,7 @@ const { chromium } = require('playwright');
       pics: q('#view .illustrated-card .choice-art img').every(i => i.getAttribute('src')), row: !!document.querySelector('#skilldock [data-skill="athletics"], #skilldock [data-a="athletics"]'),
       clipped: q('#view .ath-tabs .lr-c-name, #view .ath-stat .ath-k, #view .illustrated-card b, #view .task-primary').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30)), doc: document.documentElement.scrollHeight <= innerHeight + 1 }; });
     assert.deepEqual(page.tabs, ['The Bags', 'The Pendulum', 'The Haul']); assert.equal(page.on, 'The Bags');
-    assert.deepEqual(page.stats, ['Speed 21Chance to hit +3%', 'Dodge 12Enemies miss more +1.6%', 'Recovery 26Recover from a defeat in 4 min'], JSON.stringify(page.stats));
+    assert.deepEqual(page.stats, ['Speed 21To hit +3%', 'Dodge 12Dodge +1.6%', 'Recovery 26Recover in 4 min'], JSON.stringify(page.stats));
     assert.deepEqual(page.cards, ['Flour sack', 'Sand bag', 'Leather bag', '???', '???', '???'], 'open stations first, locked ones unnamed'); assert.ok(page.locked.every(t => /^\?\?\? ?Lv (45|60|80)( · \d+ to go)?$/.test(t)), 'a locked card shows only its level: ' + JSON.stringify(page.locked));
     assert.ok(page.pics && page.row, 'every card has its picture; the rail has its row'); assert.deepEqual(page.clipped, [], 'no clipped label'); assert.ok(page.doc, 'the page fits the window at 1280 x 720');
     /* a locked station tells nothing about itself when selected */

@@ -448,7 +448,9 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 :root:root.type-hearthside #view .journal-section{font:600 var(--fs-tag) var(--f-body)!important;letter-spacing:.08em!important;text-transform:uppercase}
 :root:root.type-hearthside #view .journal-section small{font:500 var(--fs-tag) var(--f-body)!important;letter-spacing:normal}
 :root:root #view .activity-detail .task-summary :is(p,p *:not(.dp-chip,.dp-chip *),.sk-goal,.sk-goal *),
-:root:root #view .activity-detail .mast-line :is(.mast-k,.mast-k b,.mast-next){font-size:var(--fs-label)!important}
+:root:root #view .activity-detail .mast-line :is(.mast-k,.mast-k b){font-size:var(--fs-label)!important}
+/* the line under it is a caption (wrap sweep, 12 Dec 2026: "Practise 25 more · 2% faster" took two lines at Largest) */
+:root:root #view .activity-detail .mast-line .mast-next{font-size:var(--fs-meta)!important;white-space:nowrap}
 :root:root #view .tech .th>b{font-size:var(--fs-label)!important;font-weight:600}
 :root:root #view .tech>p{font-size:var(--fs-label)!important}
 :root:root #view .sh-next-btn>b{font-size:var(--fs-label)!important}
