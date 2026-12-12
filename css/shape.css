@@ -482,16 +482,19 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
    (both about what you wear) down the left; the backpack in the middle with every slot shown at the 64 px picture
    size; the selected item's details and its buttons (equip, eat, sell) the full height of the right. */
 @media (min-width:861px){
-  :root:root #view>.character-layout{grid-template-columns:330px minmax(0,1fr) 400px!important;grid-template-rows:minmax(0,1fr) auto auto!important;align-items:stretch!important}
-  html.lw-1600:root #view>.character-layout{grid-template-columns:300px minmax(0,1fr) 340px!important}
+  :root:root #view>.character-layout{grid-template-columns:330px max-content minmax(400px,1fr)!important;grid-template-rows:minmax(0,1fr) auto auto!important;align-items:stretch!important}
+  html.lw-1600:root #view>.character-layout{grid-template-columns:300px max-content minmax(300px,1fr)!important}
   :root:root #view>.character-layout>.col{display:contents!important}
   :root:root #view>.character-layout>.paper{grid-column:1!important;grid-row:1!important}
   :root:root #view>.character-layout>.col>.loadouts{grid-column:1!important;grid-row:2!important;margin:0!important}
   :root:root #view>.character-layout>.col>.appearance-side{grid-column:1!important;grid-row:3!important}
   :root:root #view>.character-layout>.col>section:first-child{grid-column:2!important;grid-row:1 / -1!important;min-height:0;overflow-y:auto}
   :root:root #view>.character-layout>.col>#detailbox{grid-column:3!important;grid-row:1 / -1!important;position:static!important;min-height:0;overflow-y:auto}
-  :root:root #view #packgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:8px!important}
-  :root:root #view #packgrid>.slot>:first-child{width:64px!important;height:64px!important}
+  /* six columns of 88 px slots, each item at three times its 16 x 16 sprite (owner, 12 Dec 2026: "the items in the
+     backpack all seem a little large ... six columns"); the item's details take the width left over */
+  :root:root #view #packgrid{grid-template-columns:repeat(6,88px)!important;grid-auto-rows:88px!important;gap:8px!important;justify-content:start!important}
+  :root:root #view #packgrid>.slot{min-height:0!important;width:88px!important;height:88px!important}
+  :root:root #view #packgrid>.slot>:first-child{width:48px!important;height:48px!important}
   :root:root #view #packgrid>.slot-free{aspect-ratio:1;border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
 }
 @media (min-width:861px){
