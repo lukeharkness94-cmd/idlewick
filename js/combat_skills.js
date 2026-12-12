@@ -12,18 +12,28 @@ const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q;
 D.SK.melee.page = 'melee'; D.SK.ranged.page = 'ranged';
 D.DRILLS = {
   melee: [
-    { id: 'straw', name: 'Straw dummy', lvl: 1, mult: 1, art: 'crop_wheat', text: 'A sack of straw on a post. It never hits back.' },
-    { id: 'oak', name: 'Oak post', lvl: 20, mult: 1.1, art: 'plank_oak', text: 'A hardwood post that jars your arms properly.' },
-    { id: 'iron', name: 'Iron-bound dummy', lvl: 40, mult: 1.2, art: 'bar_iron', text: 'Swings back on a spring. Keep your guard up.' },
-    { id: 'runed', name: 'Runed dummy', lvl: 70, mult: 1.3, art: 'rune', text: 'Knows a little magic and a lot of footwork.' }
+    { id: 'straw', name: 'Straw dummy', lvl: 1, mult: 1, text: 'A sack of straw on a post. It never hits back.' },
+    { id: 'oak', name: 'Oak post', lvl: 20, mult: 1.1, text: 'A hardwood post that jars your arms properly.' },
+    { id: 'iron', name: 'Iron-bound dummy', lvl: 40, mult: 1.2, text: 'Swings back on a spring. Keep your guard up.' },
+    { id: 'runed', name: 'Runed dummy', lvl: 70, mult: 1.3, text: 'Knows a little magic and a lot of footwork.' }
   ],
   ranged: [
-    { id: 'butts', name: 'Hay-bale butts', lvl: 1, mult: 1, art: 'feather', text: 'Close targets on hay bales. The range provides practice arrows.' },
-    { id: 'swing', name: 'Swinging target', lvl: 20, mult: 1.1, art: 'log_oak', text: 'A target on a rope, swinging in the wind.' },
-    { id: 'long', name: 'Long range', lvl: 40, mult: 1.2, art: 'arrow_iron', text: 'Targets at the far end of the meadow.' },
-    { id: 'wind', name: 'Wind range', lvl: 70, mult: 1.3, art: 'storm_feather', text: 'On the cliff top, where every shot needs judging.' }
+    { id: 'butts', name: 'Hay-bale butts', lvl: 1, mult: 1, text: 'Close targets on hay bales. The range provides practice arrows.' },
+    { id: 'swing', name: 'Swinging target', lvl: 20, mult: 1.1, text: 'A target on a rope, swinging in the wind.' },
+    { id: 'long', name: 'Long range', lvl: 40, mult: 1.2, text: 'Targets at the far end of the meadow.' },
+    { id: 'wind', name: 'Wind range', lvl: 70, mult: 1.3, text: 'On the cliff top, where every shot needs judging.' }
   ]
 };
+/* the practice targets' own drawings (js/pixel_items_big_drills.js, owner 12 Dec 2026): the 64 x 64 on cards, the
+   selected target and the field guide, a 32 x 32 crop of it around the face you strike for small chips */
+const installDrillArt = () => { const A = Q.pixelArt; if (!A || !Q.artImage || Q.artImage._drill) return; const art0 = Q.artImage;
+  Q.artImage = (kind, id, size = 96, cls = '', alt = '', view = 'front') => { if (kind !== 'drill') return art0(kind, id, size, cls, alt, view);
+    /* the work scene: the yard's own drawing at the scene's pixel size (the dummies' taller ones), as the rig draws it at work */
+    const sc = view === 'side' && A.drillSceneUrl && A.drillSceneUrl(id); if (sc) return A.img(sc.url, sc.w, sc.h, Math.max(sc.w, sc.h), cls, alt || id);
+    const nb = size >= 64 && A.nodeBigUrl && A.nodeBigUrl('drill', id); if (nb) return A.img(nb, 64, 64, size, cls + ' px-big', alt || id);
+    const u = A.drillCardUrl && A.drillCardUrl(id); return u ? A.img(u, 32, 32, size, cls, alt || id) : ''; };
+  Q.artImage._drill = true; };
+installDrillArt();
 const drill = id => { const [st, d] = String(id).split(':'); const row = (D.DRILLS[st] || []).find(x => x.id === d); return row ? { st, row } : null; };
 const STYLE_WORD = { melee: 'a melee weapon', ranged: 'a bow' };
 Q.drillXp = id => { const x = drill(id); if (!x) return 0; const ps = Q.pstats(); const max = ps.style === x.st ? ps.max : 1; return Math.max(1, Math.round(.22 * max / (D.hitGrowth ? D.hitGrowth(Q.attackLvl()) : 1) * x.row.mult * 10) / 10); };
@@ -49,7 +59,7 @@ const page = st => () => {
   if (t === 'trial' && Q.trialPanel) return `${hero}${nav}${Q.trialPanel(st)}`;
   if (t === 'bounty' && UI.styleBountyPanel) return `${hero}${nav}${UI.styleBountyPanel(st)}`;
   const L = Q.lvl(st), holding = holdsPracticeWeapon(st);
-  const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'item', artId: r.art, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · 3s`, info: `<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
+  const choices = D.DRILLS[st].map(r => { const id = `${st}:${r.id}`, locked = L < r.lvl; return { id, name: r.name, artKind: 'drill', artId: id, yieldId: null, locked, blocked: locked || !holding, reason: locked ? `Requires ${D.SK[st].name} ${r.lvl}` : !holding ? `Equip ${STYLE_WORD[st]} to practise` : '', short: locked ? 'Lv ' + r.lvl : '', caption: `Lv ${r.lvl}`, stateText: locked ? 'Locked' : `${Q.drillXp(id)} XP · 3s`, info: `<p data-tip="text:${D.SK[st].name} XP only: no Health XP, loot or coins.${st === 'ranged' ? ' Practice needs a bow and uses no arrows.' : ''} Fights level you faster.">${esc(r.text)}</p>` }; });
   const h = UI.taskPanel(st, st === 'melee' ? 'Training yard' : 'Archery range', 'drill', choices, 'Practise');
   return `${hero}${nav}${h}`;
 };

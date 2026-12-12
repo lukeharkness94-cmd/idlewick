@@ -103,8 +103,11 @@ dated line to the history file.
   recoloured art, or sprite packs (reference images guide style only). Settings → Art showcase is the living reference.
 - **Every sprite is drawn on a 64 × 64 source** (owner, 1 Dec; 5 Dec: "Do a redraw so EVERYTHING is 64x64"): items
   (`A.ITEM_BIG`, js/pixel_items_big*.js) and gathering subjects (`A.NODE_BIG`: trees, ore rocks, thieving marks,
-  Athleticism's stations) each have a 64 × 64 drawing in the bosses' style, with real added detail, not a small sprite
-  scaled up. **Every card picture is shown at exactly 64 px** (1×), so every card on every page has one pixel size and
+  Athleticism's stations, the practice yards' targets) each have a 64 × 64 drawing in the bosses' style, with real added
+  detail, not a small sprite scaled up. The practice yards (owner, 12 Dec 2026; js/pixel_items_big_drills.js,
+  `tests/drill-art.cjs`) draw each target once on a geometry: the 64 × 64 for its card and guide entry, and a taller
+  drawing at the scene's pixel size for the yard itself (`A.drillScene`: dummies 1.5×, chest high or more; the butts 2×,
+  chest high; the range's frames 1.5×), which the work rig stands on the ground line in place of a painted station. **Every card picture is shown at exactly 64 px** (1×), so every card on every page has one pixel size and
   one picture size; a subject's real size is drawn inside its canvas (a minnow small, an oak filling it), never by
   enlarging the picture. Small slots (backpack, bank, chips) keep the 16 × 16 sprite. Reuse the same subject art
   wherever the view is the same, including Fishing and the Field Guide. Interface icons and full scene backgrounds have
@@ -1139,7 +1142,7 @@ dated line to the history file.
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
 `tests/regression.cjs` (Node only). Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
-`card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `art-pixel`, `creature-polish`. Systems:
+`card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `art-pixel`, `creature-polish`, `drill-art`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,

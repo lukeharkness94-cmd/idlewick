@@ -263,7 +263,7 @@ SPEC.pell = { lean: 'chop', beatMs: 1200, beats: [{ at: .4, sfx: 'wood', fx: 'ch
     return wt === 'warhammer' ? tip : at(B, p.a, wt === 'dagger' ? 6 : 12); } };
 /* Archery practice: side-on to the butt, the bow arm out at the target, the string drawn to the cheek, anchored a
    breath, loosed; the drawing hand follows back past the ear. */
-SPEC.butts = { lean: 'none', beatMs: 1400, beats: [{ at: .62, sfx: 'bow' }, { at: .74, sfx: 'stake', fx: 'dust' }], wipe: [.8, .95], contact: 'edge', station: 'butt', rest: .05,
+SPEC.butts = { lean: 'none', gap: 24 /* the archer stands a few paces off the butt (12 Dec 2026), the arrow flies the gap */, beatMs: 1400, beats: [{ at: .62, sfx: 'bow' }, { at: .74, sfx: 'stake', fx: 'dust' }], wipe: [.8, .95], contact: 'edge', station: 'butt', rest: .05,
   keys: [K(0, { bx: 16, by: 24, ba: -60, dx: 15, dy: 22, n: 0, f: 0 }), K(.15, { bx: 20, by: 16, ba: -90, dx: 20, dy: 16, n: 1, f: 0 }, 'io'), K(.45, { bx: 20, by: 16, ba: -90, dx: 15, dy: 11, n: 1, f: 0 }, 'io'), K(.62, { bx: 20, by: 16, ba: -90, dx: 14, dy: 11, n: 1, f: 0 }, 'lin'),
     K(.63, { bx: 20, by: 16, ba: -90, dx: 12, dy: 11, n: 0, f: 0 }, 'lin'), K(.74, { bx: 20, by: 16, ba: -90, dx: 11, dy: 12, n: 0, f: 1 }, 'out'), K(.85, { bx: 19, by: 18, ba: -80, dx: 13, dy: 18, n: 0, f: 1 }, 'io'), K(1, { bx: 16, by: 24, ba: -60, dx: 15, dy: 22, n: 0, f: 1 }, 'io')],
   draw(p, g, c) { const G = [p.bx, p.by], Nh = [p.dx, p.dy], drawn = p.n > .5; bowDraw(g.front, G, p.ba, c.bowLen, ramp(c.bowCol || '#9b6a3e'), drawn ? [p.dx + 1, p.dy] : null);
@@ -436,7 +436,15 @@ const STATION = {
   butt(s) { const h = ramp('#d8b860'); s.rect(-5, -12, 10, 12, h); s.rect(-5, -24, 10, 12, h); s.line(-5, -12, 4, -12, ramp('#a88a40'));
     s.ell(-1, -16, 3.5, 3.5, ramp('#f0e6cc')); s.ell(-1, -16, 2, 2, ramp('#c8483c')); s.fix(-1, -16, '#f0d060'); return null; }
 };
-const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); const hit = cache.get(key); if (hit) return hit; const spr = FSpr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
+const stationCanvas = (name, c) => { const key = 'st|' + name + '|' + JSON.stringify(c); const hit = cache.get(key); if (hit) return hit; 
+  /* the practice yards' own drawings (js/pixel_items_big_drills.js, owner 12 Dec 2026): the dummy or the target at the scene's
+     own pixel size, centred, its lowest drawn pixel on the ground line; the painted pell and butt below stay for the
+     chunky debug drawing */
+  const yard = (name === 'pell' || name === 'butt') && FK === PX && c.drill && A.drillScene && A.drillScene((name === 'pell' ? 'melee:' : 'ranged:') + c.drill);
+  if (yard) { const cv = document.createElement('canvas'); cv.width = SW * FK; cv.height = SH * FK; const d = yard.getContext('2d').getImageData(0, 0, yard.width, yard.height).data; let low = yard.height - 1;
+    while (low > 0 && ![...Array(yard.width).keys()].some(x => d[(low * yard.width + x) * 4 + 3])) low--;
+    cv.getContext('2d').drawImage(yard, Math.round((cv.width - yard.width) / 2), cv.height - 1 - low); const out = { canvas: cv, info: null }; cache.set(key, out); return out; }
+  const spr = FSpr(SW, SH), info = STATION[name](ST(spr), c) || null; const out = { canvas: A.toCanvas(spr), info }; cache.set(key, out); return out; };
 
 /* how big the thing being made sits on the anvil, bench or table: by what it really is, at a whole-number scale
    (1x = 16 css px, about 28 cm) */
@@ -515,8 +523,12 @@ const place = rig => {
       const gap = bottomGap(al); if (gap && tgt) tgt.style.marginBottom = (GROUND * PX - gap * k) + 'px'; /* stand the target's lowest pixel on the ground line */ }
     else if (img) { img.addEventListener('load', () => { if (rig.sc.isConnected) place(rig); }, { once: true }); }
     if (al) { const rows = al.h, hy = contact[1] - 32, row = spec.station ? (SH + Math.round(hy)) * FK : rows - 1 - Math.round(-hy * PX / k);
-      const ex = edgeAt(al, row); if (ex != null) { edgeX = left + ex * k / PX; bx = Math.round(edgeX - contact[0] + 1); } }
+      let ex = edgeAt(al, row);
+      /* a target lower than the contact (the archery butts): stand off its nearest edge at any height */
+      if (ex == null && spec.gap && spec.station) for (let r = 0; r < al.h; r++) { const e = edgeAt(al, r); if (e != null && (ex == null || e < ex)) ex = e; }
+      if (ex != null) { edgeX = left + ex * k / PX; bx = Math.round(edgeX - contact[0] + 1); } }
   }
+  if (spec.gap && edgeX != null) bx -= spec.gap;
   rig.bx = bx; rig.ctx.edgeX = edgeX != null ? edgeX - bx : null; /* butts: the arrow flies to the face (body coordinates) */
   if (spec.id === 'butts') { for (const k of [...cache.keys()]) if (k.startsWith(spec.id + '|')) cache.delete(k); rig.frame = -1; }
   rig.ctx.key = rig.ctx.key.replace(/\|bx-?\d+$/, '') + '|bx' + bx;

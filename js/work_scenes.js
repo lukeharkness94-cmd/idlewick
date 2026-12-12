@@ -195,13 +195,15 @@ const cool = (it, now) => { if (still() || !it.t) return it.col; const k = clamp
 /* ---------- the place: indoor or out, and where its lantern hangs ---------- */
 const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(/skill-([\w-]+)/) || [])[1] || '';
   const dk = kind === 'hunt' || kind === 'capture' ? 'train' : kind;
-  const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm', 'course'].includes(dk);
+  const out = ['wood', 'mine', 'fish', 'sail', 'thieve', 'train', 'farm', 'course', 'drill'].includes(dk);
   const magic = kind === 'alch' || key === 'magic' || key === 'enchanting';
   /* the workshop facade's windows (towns.js facade at x -4, top 20): glass 9 x 9 */
   const windows = out ? [] : [[18, 32], magic ? [92, 28] : [206, 32]];
   /* a lantern on a fence post, the mine's own lamp, the mooring post, the quay bollard, a wall bracket, a stake by the trap line: [x, y, the top of what holds it, already painted] */
   const LAMP = { wood: [163, 63, 66], mine: [151, 66, 0, true], fish: [151, 77, 80], sail: [115, 75, 78], thieve: [104, 60, 0], train: [160, 84, 96], farm: [48, 60, 0], course: [64, 59, 62] };
   const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50, course: 48 };
+  /* the practice yards (outdoors, 12 Dec 2026): a lantern on the training yard's fence post, on the archery range's bow rack */
+  if (dk === 'drill') return { kind, dk, key, out, magic, windows, lamp: key === 'ranged' ? [54, 61, 64] : [66, 55, 58], sky: key === 'ranged' ? 46 : 48 };
   return { kind, dk, key, out, magic, windows, lamp: LAMP[dk], sky: SKY[dk] || 0 }; };
 
 /* ---------- small life: one or two creatures or effects per workplace ---------- */
