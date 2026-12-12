@@ -111,7 +111,7 @@ const frontWeapon = (P, wpn, hx, hy) => {
    (pulled back, the tail behind), bun (pulled up into a bun) and curly. The figure, 'm', 'f' or 'n', changes the face
    and the build a little: brows, lashes and lips, the jaw, the shoulders; the joints the work rig and the stage use
    never move. */
-const HAIR_STYLES = ['short', 'tousled', 'long', 'ponytail', 'bun', 'curly'];
+const HAIR_STYLES = ['sides', 'short', 'tousled', 'long', 'ponytail', 'bun', 'curly'];
 const FIGURES = ['m', 'f', 'n'];
 const grooves = (P, hr, list, lv = 1) => { for (const [x0, y0, x1, y1] of list) P.tline(x0, y0, x1, y1, hr, lv); };
 const curls = (P, hr, HV, list) => { for (const [x, y, r] of list) { P.ell(x, y, r, r, hr, { vol: HV }); P.pts([[Math.round(x + r * .2), Math.round(y)], [Math.round(x + r * .2), Math.round(y + r * .5)]], hr.lo); } };
@@ -129,6 +129,18 @@ const hairFront = (P, st, hr, sk) => { const HV = [36, 20, 24, 19];
     for (const [x0, y0, x1, y1, w] of [[19.5, 14, 18, 27, 6.5], [24, 14, 23, 26, 7], [29, 14, 30, 25.5, 7], [34, 14, 36.5, 25, 7], [39.5, 14, 42.5, 24.5, 6.5], [45, 14, 48, 24, 6], [50, 15, 52.5, 25.5, 5.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
     grooves(P, hr, [[21.5, 16, 20.5, 24], [26.5, 16, 26.5, 23], [31.5, 16, 33, 22.5], [37, 16, 39.5, 22], [42.5, 16, 45, 21.5], [47.5, 16, 50, 22], [15.5, 18, 14.5, 31], [56.5, 18, 57.5, 29]]);
     grooves(P, hr, [[22, 9, 27, 6], [30, 5, 35, 3.5], [23, 13, 25, 11], [17, 17, 16, 22], [40, 4, 44, 5]], 4); return; }
+  if (st === 'sides') { /* short back and sides (owner, 12 Dec 2026): a textured top swept up at the front, the sides faded close */
+    /* the clipped sides: close, darker hair down to the tops of the ears, faded to skin just above them */
+    P.ell(36, 22, 20, 11, hr, { vol: HV, clip: (X, Y) => Y <= 28 });
+    for (const x of [15, 50]) { P.shade(x, 18, 7, 7, hr, 1, true); P.shade(x, 25, 7, 4, hr, 0, true); }
+    P.ell(36, 30, 18.6, 16.8, sk, { min: 2, clip: (X, Y) => (X < 22 || X > 50) && Y >= 25 && (Y >= 28 || ((X + Y) & 1) === 1) });
+    P.shade(22, 19, 28, 2, sk, 1);
+    P.ell(36, 14, 16, 7.5, hr, { vol: HV });
+    for (const [x0, y0, x1, y1, w] of [[23, 20, 26, 9, 6.5], [28, 20, 32, 6, 7.5], [33.5, 20, 39, 4, 8], [39.5, 20, 45.5, 5, 7.5], [45, 20.5, 50.5, 9, 6.5], [49.5, 21, 53, 13, 4.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+    P.lock(38, 6, 46, 1.5, 4.5, hr, HV);
+    grooves(P, hr, [[27.5, 18, 29.5, 10], [33, 18, 35.5, 8], [38.5, 18, 42, 8], [44, 18.5, 47.5, 10], [48.5, 19, 51, 13]]);
+    grooves(P, hr, [[26, 12, 28, 8], [31, 9, 34, 5.5], [37, 6, 41, 3.5], [19, 17, 20.5, 15]], 4);
+    grooves(P, hr, [[17.5, 21, 18.5, 25], [54.5, 21, 53.5, 25]], 1); return; }
   if (st === 'curly') {
     P.shade(19, 21, 34, 4, sk, 1);
     P.ell(36, 17, 21.5, 12, hr, { vol: HV });
@@ -164,6 +176,13 @@ const hairSide = (P, st, hr, sk, Y, part) => { const HV = [34, Y(20), 22, 19];
       for (const [x, y, rx, ry] of [[22, 10, 5, 4.5], [29, 6.5, 6, 4.5], [38, 5.5, 6.5, 4.5], [46, 9, 5.5, 4]]) P.ell(x, Y(y), rx, ry, hr, { vol: HV });
       P.lock(24, Y(12), 20, Y(36), 11, hr, HV); P.lock(29.5, Y(14), 25.5, Y(37), 8, hr, HV); P.lock(39, Y(6), 42.5, Y(1.5), 3.6, hr, HV);
       grooves(P, hr, [[22, Y(16), 20, Y(31)], [27, Y(17), 25.5, Y(32)]]); grooves(P, hr, [[25, Y(9), 31, Y(6)], [34, Y(5), 39, Y(4)], [21, Y(13), 22, Y(11)]], 4); return; }
+    if (st === 'sides') { /* the back cut close and dark down the nape, faded to skin at the neck */
+      P.ell(34.5, Y(20), 17, 13, hr, { vol: HV, clip: (X, Yy) => Yy <= Y(32) && (X <= 33 || Yy <= Y(17) || (X <= 38 && Yy <= Y(21))) });
+      P.shade(18, Y(18), 21, 9, hr, 1, true); P.shade(18, Y(27), 16, 6, hr, 0, true);
+      P.ell(36, Y(26.4), 15.9, 15.6, sk, { min: 2, clip: (X, Yy) => X < 34 && Yy >= Y(29) && (Yy >= Y(32) || ((X + Yy) & 1) === 1) });
+      P.ell(37, Y(12), 13.5, 6.8, hr, { vol: HV });
+      for (const [x0, y0, x1, y1, w] of [[25, Y(15), 29, Y(7), 6], [30, Y(14), 35, Y(5), 7], [35, Y(14), 41, Y(4), 7.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+      grooves(P, hr, [[29, Y(13), 31.5, Y(8)], [34, Y(13), 37, Y(7)]]); grooves(P, hr, [[30, Y(8), 34, Y(5.5)], [23, Y(14), 25, Y(11)]], 4); return; }
     if (st === 'curly') { P.ell(33, Y(16), 17.5, 11.5, hr, { vol: HV });
       curls(P, hr, HV, [[20, Y(30), 4.2], [18.5, Y(23), 4.6], [20, Y(15), 4.8], [26, Y(9), 5], [33.5, Y(6), 5.2], [41.5, Y(7), 5], [47.5, Y(11), 4.6], [24.5, Y(21), 4.2], [26, Y(29), 4]]);
       grooves(P, hr, [[26, Y(6), 31, Y(3.5)]], 4); return; }
@@ -179,6 +198,9 @@ const hairSide = (P, st, hr, sk, Y, part) => { const HV = [34, Y(20), 22, 19];
     return; }
   /* the front: the fringe and its shadow on the brow */
   if (st === 'ponytail' || st === 'bun') { P.shade(41, Y(16), 9, 3, sk, 1); P.lock(36, Y(11), 48, Y(16.5), 6, hr, HV); return; }
+  if (st === 'sides') { P.shade(41, Y(16), 10, 2, sk, 1);
+    for (const [x0, y0, x1, y1, w] of [[38, Y(14), 45, Y(4.5), 7.5], [42, Y(15.5), 50, Y(7), 6.5], [46, Y(16), 52.5, Y(11), 4.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+    grooves(P, hr, [[43, Y(14), 46.5, Y(8)], [47, Y(15), 50, Y(11)]]); grooves(P, hr, [[40, Y(9), 43, Y(5.5)]], 4); return; }
   if (st === 'curly') { P.shade(40, Y(18), 12, 3, sk, 1); curls(P, hr, HV, [[44, Y(15), 4.4], [49, Y(18), 3.8], [39, Y(13), 4.2]]); return; }
   if (st === 'short') { P.shade(40, Y(17), 12, 3, sk, 1); for (const [x0, y0, x1, y1, w] of [[36, 11, 46, 18.5, 7], [42, 11.5, 51.5, 17.5, 5.5]]) P.lock(x0, Y(y0), x1, Y(y1), w, hr, HV); grooves(P, hr, [[41, Y(14), 46, Y(17)]]); return; }
   P.shade(39, Y(19), 13, 4, sk, 1);

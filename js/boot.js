@@ -55,7 +55,7 @@ function showTitle() {
    lore"): the opening plays from Willowbrook's noon bell to Wren's letter under your door (js/intro.js, as a prelude),
    you write back (character creation, below), and the walk home and the well follow once the hero exists. Skip and
    Escape go to the letter. Without story scenes (or for automated browsers) the letter is read on its own. */
-const DEFAULT_LOOK = () => ({ skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright', style: 'short', gender: 'n' });
+const DEFAULT_LOOK = () => ({ skin: D.LOOKS.skin[0], hair: D.LOOKS.hair[1], tunic: D.LOOKS.tunic[0], face: 'bright', style: 'sides', gender: 'n' });
 function newHero() {
   const previous = DQ.S, draft = DQ.newState('', DEFAULT_LOOK()); draft.settings = { ...previous.settings }; DQ.S = draft;
   const reply = () => create(previous), back = () => { DQ.S = previous; showTitle(); };
@@ -85,11 +85,11 @@ function readWrenLetter(reply, back = showTitle) {
 const LOOK_NAMES = {
   hair: ['Dark brown', 'Chestnut', 'Blond', 'Copper', 'Silver'],
   tunic: ['Blue', 'Red', 'Green', 'Purple', 'Ochre', 'Slate'],
-  style: ['Short', 'Tousled', 'Long', 'Ponytail', 'Bun', 'Curly'],
+  style: ['Short back and sides', 'Short', 'Tousled', 'Long', 'Ponytail', 'Bun', 'Curly'],
   gender: ['Male', 'Female', 'Neutral']
 };
 /* how the reply describes each style: "My hair's copper and tied back these days" */
-const STYLE_WORDS = { short: 'short', tousled: 'a mess', long: 'long', ponytail: 'tied back', bun: 'up in a bun', curly: 'curly' };
+const STYLE_WORDS = { sides: 'short back and sides', short: 'short', tousled: 'a mess', long: 'long', ponytail: 'tied back', bun: 'up in a bun', curly: 'curly' };
 const PACK_STORY = { sword: 'a bronze sword', bow: 'a bow', staff: 'a staff' };
 const NAMES = ['Tamsin', 'Hob', 'Bryn', 'Odo', 'Petra', 'Wil', 'Mags', 'Cuthbert', 'Nell', 'Alder', 'Rook', 'Fen', 'Ottilie', 'Barnaby'];
 function create(previous = DQ.S) {
