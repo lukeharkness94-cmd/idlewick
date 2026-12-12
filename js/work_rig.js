@@ -165,6 +165,26 @@ SPEC.fish = { lean: 'cast', mode: 'action', ground: 8, beats: [{ at: .24, sfx: '
 SPEC.thieve = { lean: 'sidle', mode: 'action', beats: [{ at: .6, sfx: 'thieve', fx: 'glint', replaces: 'thieve' }], wipe: null, contact: 'edge', rest: .05,
   keys: [K(0, { hx: 13, hy: 22, ox: 13, oy: 23 }), K(.3, { hx: 16, hy: 21, ox: 13, oy: 23 }, 'io'), K(.55, { hx: 19, hy: 21, ox: 13, oy: 23 }, 'io'), K(.6, { hx: 19, hy: 21, ox: 13, oy: 23 }, 'hold'), K(.68, { hx: 18, hy: 19, ox: 13, oy: 23 }, 'out'), K(.88, { hx: 13, hy: 20, ox: 13, oy: 23 }, 'io'), K(1, { hx: 13, hy: 22, ox: 13, oy: 23 }, 'io')],
   draw(p, g, c) { const H = arm(g.back, 'far', [p.hx, p.hy], c.look, 0); if (!c.wipe) arm(g.front, 'near', [p.ox, p.oy], c.look, 0); if (p.hy < 20.5 && p.hx > 16) g.back.fix([H[0], H[1] - 1], '#e6b84a'); return [p.hx + 1, p.hy]; } };
+/* Burglary (owner, 12 Dec 2026): one room a go. For the first part of the go the hero walks there through the cutaway
+   (js/thieving_scene.js moves them and shows the stride; `walk` is that share); then works the room's own furniture at
+   its height: a drawer or a cupboard at the belt, a chest, sacks or a hoard on one knee, a shelf or a net overhead. A
+   hand pulls it open, rummages, and tucks the take into the belt (the chink). */
+const RIFLE = (y, dy) => [K(0, { nx: 13, ny: 22, fx: 12, fy: 21 }), K(.3, { nx: 13, ny: 22, fx: 12, fy: 21 }, 'hold'), K(.4, { nx: 19, ny: y - 1 + dy, fx: 15, fy: 21 }, 'out'), K(.48, { nx: 16, ny: y - 1 + dy, fx: 15, fy: 21 }, 'io'),
+  K(.58, { nx: 20, ny: y + dy, fx: 18, fy: y + 1 + dy }, 'io'), K(.68, { nx: 19, ny: y + 1 + dy, fx: 19, fy: y + dy }, 'io'), K(.78, { nx: 20, ny: y + dy, fx: 18, fy: y + 1 + dy }, 'io'), K(.9, { nx: 15, ny: 20 + dy, fx: 14, fy: 21 + dy }, 'in'), K(1, { nx: 13, ny: 22, fx: 12, fy: 21 }, 'io')];
+const rifleDraw = (p, g, c) => { const dy = A.WORK_POSTURE[c.posture].dy; arm(g.back, 'far', [p.fx, Math.min(31, p.fy)], c.look, dy); if (!c.wipe) arm(g.front, 'near', [p.nx, Math.min(31, p.ny)], c.look, dy);
+  if (c.t >= .86 && c.t < .98) g.front.fix([p.nx + 1, p.ny - 1], '#e6b84a'); return [p.nx, p.ny]; };
+const RIFLE_BEATS = [{ at: .4, sfx: 'creak' }, { at: .65, sfx: 'scratch' }, { at: .9, sfx: 'thieve', fx: 'glint', replaces: 'thieve' }];
+SPEC.rifle = { lean: 'none', mode: 'action', walk: .3, beats: RIFLE_BEATS, wipe: null, contact: 'free', stand: 30, rest: .05, keys: RIFLE(20, 0), draw: rifleDraw };
+SPEC.rifle_lo = { lean: 'none', mode: 'action', walk: .3, beats: RIFLE_BEATS, wipe: null, contact: 'free', stand: 30, rest: .05, keys: RIFLE(22, 4), draw: rifleDraw,
+  posture: t => t < .32 || t > .95 ? 'stand' : 'kneel' };
+SPEC.rifle_hi = { lean: 'none', mode: 'action', walk: .3, beats: RIFLE_BEATS, wipe: null, contact: 'free', stand: 30, rest: .05, keys: RIFLE(9, 0).map(([t, o, e]) => [t, t > .3 && t < .85 ? Object.assign({}, o, { ny: Math.min(o.ny, 10), fy: Math.min(o.fy, 12) }) : o, e]), draw: rifleDraw };
+/* Heists: the hero stands at the lock, one hand on the dial or the pick in the keyway, the other flat on the lock
+   feeling for the tumbler; each turn is left, right and a pause to listen, with a tick of the dial. The lock's own
+   picture turns the dial and lifts the pins (js/thieving_scene.js). */
+const CRACK = y => [K(0, { nx: 19, ny: y, fx: 17, fy: y + 2 }), K(.3, { nx: 20, ny: y - .5, fx: 17, fy: y + 2 }, 'io'), K(.5, { nx: 19, ny: y + .5, fx: 17, fy: y + 2 }, 'io'), K(.55, { nx: 19, ny: y, fx: 17, fy: y + 2 }, 'hold'), K(.85, { nx: 19, ny: y, fx: 17, fy: y + 1.5 }, 'io'), K(1, { nx: 19, ny: y, fx: 17, fy: y + 2 }, 'io')];
+const crackDraw = (p, g, c) => { arm(g.back, 'far', [p.fx, p.fy], c.look, 0); if (!c.wipe) arm(g.front, 'near', [p.nx, p.ny], c.look, 0); return [p.nx, p.ny]; };
+SPEC.crack = { lean: 'none', beatMs: 2600, beats: [{ at: .5, sfx: 'dial' }], wipe: null, contact: 'free', stand: 30, rest: .55, keys: CRACK(15), draw: crackDraw };
+SPEC.crack_hi = { lean: 'none', beatMs: 2600, beats: [{ at: .5, sfx: 'dial' }], wipe: null, contact: 'free', stand: 30, rest: .55, keys: CRACK(10), draw: crackDraw };
 /* Smithing: the anvil at the smith's hanging knuckles; tongs in the left hand hold the hot piece flat on the face, the
    hammer in the right rises from the elbow and falls square; it bounces up between blows and the piece is turned. The
    heat fades through the action and comes back with the next one (heat, hammer, reheat). */
@@ -334,6 +354,7 @@ SPEC.lift = { lean: 'pull', beatMs: 2200, beats: [{ at: .1, sfx: 'heave' }, { at
 /* which spec runs an activity */
 const specKey = act => {
   if (!act) return null; const k = act.kind;
+  if (k === 'thieve' && Q.thiefRigSpec) { const t = Q.thiefRigSpec(act); if (t) return t; } /* a burglary's room, a heist's lock (js/thieving_scene.js) */
   if (k === 'wood' || k === 'mine' || k === 'fish' || k === 'thieve' || k === 'hunt' || k === 'capture' || k === 'alch') return k;
   if (k === 'train') return 'stake';
   if (k === 'farm') return 'hoe';
@@ -482,6 +503,7 @@ const mount = (stage, act, spec) => {
   const sc = stage.querySelector('.activity-scene'), worker = sc && sc.querySelector('.scene-worker'), body = worker && worker.querySelector('img'); if (!worker || !body) return null;
   const ctx = ctxFor(spec, act), rig = { act, spec, ctx, sc, worker, body, frame: -1, wipe: false, posture: null, strikes: {}, t0: act.t0 };
   sc.classList.add('rigged', 'rig-' + spec.id); sc.querySelectorAll('.action-tool,.work-atmosphere').forEach(e => e.remove());
+  if (body.parentNode !== worker) worker.appendChild(body); /* a remount (a burglary's next room wants another reach): the body comes out of the old rig first */
   worker.querySelectorAll('.rig-body').forEach(e => e.remove());
   const wrap = document.createElement('span'); wrap.className = 'rig-body'; worker.insertBefore(wrap, body);
   rig.back = canvasEl('rig-back', RW * FK, RH * FK, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' }); rig.front = canvasEl('rig-front', RW * FK, RH * FK, { left: -OX * PX + 'px', width: RW * PX + 'px', height: RH * PX + 'px' });

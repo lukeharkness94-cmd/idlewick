@@ -204,7 +204,8 @@ const placeOf = sc => { const kind = sc.dataset.kind, key = (sc.className.match(
   const SKY = { wood: 50, mine: 34, fish: 52, sail: 50, thieve: 22, train: 48, farm: 50, course: 48 };
   /* the practice yards (outdoors, 12 Dec 2026): a lantern on the training yard's fence post, on the archery range's bow rack */
   if (dk === 'drill') return { kind, dk, key, out, magic, windows, lamp: key === 'ranged' ? [54, 61, 64] : [66, 55, 58], sky: key === 'ranged' ? 46 : 48 };
-  return { kind, dk, key, out, magic, windows, lamp: LAMP[dk], sky: SKY[dk] || 0 }; };
+  const inside = kind === 'thieve' && ((D.BURGLE_PLAN || {})[sc.dataset.task] || (D.HEIST_LOCK || {})[sc.dataset.task]); /* a burglary or a heist draws its own building (js/thieving_scene.js): no street lantern over it */
+  return { kind, dk, key, out, magic, windows, lamp: inside ? null : LAMP[dk], sky: SKY[dk] || 0 }; };
 
 /* ---------- small life: one or two creatures or effects per workplace ---------- */
 /* ---------- polished small life (owner, 5 Dec 2026: direction A, docs/creature-polish.md) ----------

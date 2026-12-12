@@ -47,7 +47,7 @@ const loop = () => {
   const spec = rig && act && act.dur && rig.specFor(act);
   if (!spec || !stage || document.hidden) { DQ.strikeLive = null; if (rig) rig.live = null; lastStage = null; return; }
   let r = stage._rig;
-  if (!r || r.act !== act || !r.worker.isConnected || !r.sc.isConnected) { r = rig.mount(stage, act, spec); if (!r) { DQ.strikeLive = null; rig.live = null; return; } r.last = {}; }
+  if (!r || r.act !== act || r.spec.id !== spec.id || !r.worker.isConnected || !r.sc.isConnected) { /* a burglary's next room may want another reach */ r = rig.mount(stage, act, spec); if (!r) { DQ.strikeLive = null; rig.live = null; return; } r.last = {}; }
   const c = DQ.workCycle(act, spec);
   /* (the engine re-bases act.t0 on every tick, so a new action shows as elapsed time starting again, never as a new t0:
      each strike counter falls back to -1 and the next swing plays) */

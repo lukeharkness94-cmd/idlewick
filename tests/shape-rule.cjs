@@ -37,11 +37,11 @@ const problems = [];
 /* the tooltip is a parchment card in its own dark rim, framed like a panel (Materials by role, 28 Nov 2026) */
 /* Open journal (7 Dec 2026): the oak sub-tab strips and #pagebar are frame, the page title wears the leather ribbon, the
    hunting tiers sit on a desk strip, and slot cells are framed by the item's rarity */
-const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.hunt-tiers,.slot,.eq,.need-tile,.ingredient,.qrv-tile,' +
+const FRAMED = '.panel,.sidebar,#hud,#tip,#pagebar,.page-ribbon,.style-page-tabs,.cross-tabs,.hunt-mode-tabs,.ranch-tabs,.sail-tabs,.thief-tabs,.hunt-tiers,.slot,.eq,.need-tile,.ingredient,.qrv-tile,' +
   /* things you read are cream cards in an ink outline */
   '.journal-reading,.detail-info,.help-read,.guide-ladder,.ranch-board';
 /* the rail's Now card buttons are rail rows: they sit on the oak frame without chrome */
-const STRIP = '.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn';
+const STRIP = '.now-go,.now-plan,.now-stop,.style-page-tabs>.btn,.cross-tabs>.btn,.hunt-mode-tabs>.btn,.ranch-tabs>.btn,.sail-tabs>.btn,.thief-tabs>.btn';
 
 const MODALS = {
   unlock: () => { localStorage.setItem('idlewick.reveals', '1'); const n = DQ.S.settings.notify; DQ.S.settings.notify = true; DQ.S.playtime = 10 * 60000; DQ.go('overview'); DQ.ui.render(true); DQ.notify({ kind: 'unlock', key: 'unlock:sailing', title: 'Sailing unlocked', text: 'Boats await.' }); DQ.S.settings.notify = n; localStorage.removeItem('idlewick.reveals'); },

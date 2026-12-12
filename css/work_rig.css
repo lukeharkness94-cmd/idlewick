@@ -81,3 +81,14 @@ html.calm .activity-scene.rigged .scene-worker,html.calm .activity-scene.rigged 
 
 /* the rest while a new tree or rock arrives (js/strike_sync.js): no lean */
 .activity-scene.rigged .scene-worker.wr-rest{animation:none!important}
+/* Thieving's burglaries and heists (js/thieving_scene.js): the cutaway building or the lock's room is one canvas at the
+   scene's 3x, its ground on the scene's ground line, cropped by the frame; the hero walks and works inside it */
+.activity-scene.thief-on{overflow:hidden}
+.activity-scene.thief-on>canvas.thief-set{position:absolute;bottom:0;z-index:1;image-rendering:pixelated;pointer-events:none;max-width:none}
+.activity-scene.thief-on>.scene-target,.activity-scene.thief-on>.work-life,.activity-scene.thief-on>.work-marks,.activity-scene.thief-on>.work-prog{visibility:hidden}
+.activity-scene.thief-on .scene-worker{animation:none!important}
+.activity-scene.thief-on .scene-worker[data-walking="1"] .rig-body{animation:none}
+.lock-pips{display:inline-flex;gap:3px;vertical-align:middle;margin-inline:4px}
+.lock-pips i{width:10px;height:10px;border-radius:2px;background:var(--ground);box-shadow:0 0 0 1px var(--ink)}
+.lock-pips i.on{background:var(--brass)}
+.thief-tabs .tab-lock{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-family:var(--f-body);font-size:var(--fs-tag);line-height:1;opacity:.85}

@@ -93,6 +93,10 @@ const SFX = {
   saw: () => paper(.3, { f: 2600, to: 1800, q: 1.6, v: .09, grain: 2.5 }),                                              /* the push stroke's rasp */
   sawback: () => paper(.24, { f: 1700, to: 2300, q: 1.4, v: .035, grain: 3 }),                                         /* the lighter return */
   bellows: () => noise(.32, { type: 'lowpass', f: 700, to: 260, v: .12 }),
+  /* burglary and heists (12 Dec 2026): a drawer or a lid giving, a dial's tick, a tumbler dropping into place */
+  creak: () => { tone(jit(180), .22, { type: 'sawtooth', v: .018 }); tone(jit(240), .16, { type: 'triangle', v: .02, at: .05 }); },
+  dial: () => { tone(jit(3200), .02, { type: 'square', v: .02 }); noise(.015, { f: 5200, v: .03 }); },
+  tumbler: () => { tone(jit(1400), .04, { type: 'triangle', v: .05 }); tone(jit(700), .08, { type: 'triangle', v: .04, at: .03 }); noise(.02, { f: 3000, v: .03 }); },
   chisel: () => { tone(jit(2600), .07, { type: 'triangle', v: .05 }); noise(.03, { f: 3800, v: .06 }); },
   scratch: () => paper(.12, { f: 4200, to: 3400, q: 3, v: .05, grain: 1.5 }),
   grind: () => paper(.22, { f: 900, to: 700, q: 1, v: .08, grain: 6 }),

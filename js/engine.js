@@ -474,14 +474,21 @@ function gatherDone(kind, n) {
 }
 function thieveDone(n) {
   const need = DQ.heistNeed && DQ.heistNeed(n); if (need) return DQ.stopAct(false, need);
+  /* a burglary's room or a heist's tumbler is a share of the target's own figures (js/thieving_jobs.js), worked out
+     before the roll; a pickpocket is the whole of them */
+  const st = (DQ.thiefStep && DQ.thiefStep(n)) || { xp: 1, coins: 1, loot: 1, pay: 0 };
   if (chance(DQ.riskFail(DQ.successChance('thieve', n)))) { if (DQ.act) DQ.act.count++;
-    const c = Math.round(rnd(n.cmin, n.cmax) * DQ.coinMult()); DQ.addCoins(c); DQ.petRoll('skill', 'thieving');
-    const x = DQ.addXp('thieving', n.xp); floatXp('thieving', x);
-    DQ.floatAt(document.querySelector('.card.active .own') || document.querySelector('.card.active'), `${ico('coin')}+${c} coins`, '#f3d58a');
-    S().stats.thieve++; DQ.qev('thieve', n.id); DQ.sfx('thieve'); DQ.heistPay && DQ.heistPay(n);
-    if (DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); DQ.addCoins(c); DQ.trickNote(`echo! +${c} coins`); }
-    if (n.loot && chance(Math.min(n.loot[1] * 2, n.loot[1] * (1 + Math.max(0, DQ.lvl('thieving') - n.lvl) * .02)))) { DQ.grant(n.loot[0]); DQ.log(`You also lift ${itemName(n.loot[0]).toLowerCase()}.`, 'good'); }
+    const c = st.coins ? Math.round(rnd(n.cmin, n.cmax) * st.coins * DQ.coinMult()) : 0; if (c) DQ.addCoins(c); DQ.petRoll('skill', 'thieving');
+    const x = DQ.addXp('thieving', n.xp * st.xp); floatXp('thieving', x);
+    if (c) DQ.floatAt(document.querySelector('.card.active .own') || document.querySelector('.card.active'), `${ico('coin')}+${c} coins`, '#f3d58a');
+    S().stats.thieve++; DQ.qev('thieve', n.id); DQ.sfx('thieve'); if (st.pay && DQ.heistPay) DQ.heistPay(n, st.pay);
+    if (c && DQ.trick && DQ.trick('echo') && chance(1 / 20)) { fxHit('echo'); DQ.addCoins(c); DQ.trickNote(`echo! +${c} coins`); }
+    if (n.loot && st.loot) { const q = st.loot * Math.min(n.loot[1] * 2, n.loot[1] * (1 + Math.max(0, DQ.lvl('thieving') - n.lvl) * .02)), k = Math.floor(q) + (chance(q - Math.floor(q)) ? 1 : 0);
+      if (k) { DQ.grant(n.loot[0], k); DQ.log(`You also lift ${k > 1 ? k + ' ' : ''}${itemName(n.loot[0]).toLowerCase()}.`, 'good'); } }
+    DQ.thiefDone && DQ.thiefDone(n, true);
   } else {
+    /* caught: a burglary starts again at the door; a heist's learned tumblers stay learned */
+    DQ.thiefDone && DQ.thiefDone(n, false);
     if (DQ.unattended?.()) return;
     if (DQ.trick && DQ.trick('paws') && (S().gameTime || 0) - (S().pets.paws ?? -1e12) >= 60000) { S().pets.paws = S().gameTime || 0; fxHit('paws'); DQ.trickNote('covered for you!'); return; }
     const d = Math.max(1, Math.round(rnd(1, n.dmg) * DQ.pace().risk)); S().hp -= d; DQ.sfx('hurt');
