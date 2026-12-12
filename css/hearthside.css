@@ -587,8 +587,6 @@ html.short .cw-foe{gap:5px;padding:7px!important}html.short .cw-foe-h img{width:
 .arts-page{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:16px;align-items:start;margin-top:14px}
 .arts-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:10px}
 .art-card{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;padding:12px 8px;text-align:center}
-.art-card .art-dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}
-.art-card .art-dot.plain{--c:var(--brass)}
 .art-card small{font-size:var(--fs-tag);color:var(--mute)}
 .art-card.locked{filter:grayscale(1);opacity:.7}
 .arts-focus h2{margin:4px 0}

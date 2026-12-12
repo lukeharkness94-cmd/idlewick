@@ -132,7 +132,10 @@ dated line to the history file.
   finishing pass (`js/pixel_finish.js`, `A.finishCols`): the outline pushed to a warm near-black, the light and shadow
   bands pulled apart with a little more colour, a shaded band inside the bottom-right edge and a lit rim inside the
   top-left, white glints on the brightest metal, gem and glass, and one sparkle on shiny things (`DQ.itemMaterial`
-  decides). New drawings are made for it: draw the design, let the pass add the finish; gold trim and painted details
+  decides). The combat moves (owner, 12 Dec 2026: "Are the melee techniques genuinely just coloured dots??!") each have a
+  64 × 64 drawing of the move on their book card (`js/pixel_items_big_arts.js`, `A.artBigUrl`, `DQ.movePic`): the
+  technique or shot on its tier's weapon, a spell as the magic itself, its edges softened to its own colour with a faint
+  glow ("soften some of the magic art a bit"). New drawings are made for it: draw the design, let the pass add the finish; gold trim and painted details
   belong in the drawing. Characters, creatures, trees and scenes keep their own style. Pure and seeded by nothing;
   `localStorage['idlewick.finish'] = '0'` shows the plain drawings.
 - **Every item and resource looks different**: no shared tool sprites, fish recolours, identical tree silhouettes or
