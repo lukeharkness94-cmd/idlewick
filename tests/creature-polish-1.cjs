@@ -63,7 +63,7 @@ check('every view draws at 1x without a gap: the card and menu size keeps a body
 });
 check('the roster marks every batch-1 row polished in pixel_polish_1.js, and no other row as batch 1 left to do', () => {
   const doc = fs.readFileSync(path.join(root, 'docs', 'creature-polish.md'), 'utf8');
-  for (const id of BATCH) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_1\\.js[^\\n]*\\| polished \\| 1 \\|').test(doc), id + ' row');
+  for (const id of BATCH) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_1\\.js[^\\n]*\\| polished[^|\\n]* \\| 1 \\|').test(doc), id + ' row');
   assert.ok(!/\| needs polish \| 1 \|/.test(doc), 'a batch-1 row still needs polish');
 });
 console.log(checks + ' batch-1 polish checks passed');

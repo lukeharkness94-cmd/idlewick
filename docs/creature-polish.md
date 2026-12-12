@@ -148,62 +148,62 @@ group's front and side at 96 and 128 px.
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
 | `chicken` | Chicken | birds | pixel_polish_2.js `chickenF` (A.POLISH.own) | pixel_polish_2.js `chickenS` (A.POLISH.own) | polished; views already matched 12 Dec (the farm's `hen` now shows this pair instead of its old profile in both views) | 2 |
-| `boar` | Wild boar | big game | pixel_polish_1.js `pigFront` (A.POLISH.own) | pixel_polish_1.js `pigSide` (A.POLISH.own) | polished | 1 |
+| `boar` | Wild boar | big game | pixel_polish_1.js `pigFront` (A.POLISH.own) | pixel_polish_1.js `pigSide` (A.POLISH.own) | polished; views matched 12 Dec (side redrawn, front to match: four legs on trotters, ham, shoulder, crest, disc and tusks in both) | 1 |
 | `rabbit` | Rabbit | small game | pixel_polish_2.js `lagF` (A.POLISH.own) | pixel_polish_2.js `lagS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
-| `pheasant` | Pheasant | birds | pixel_polish_0.js `pheasant` front (A.POLISH.own) | pixel_polish_0.js `pheasant` side (A.POLISH.own) | polished (exemplar) | 0 |
-| `sheep` | Wild sheep | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
+| `pheasant` | Pheasant | birds | pixel_polish_0.js `pheasant` front (A.POLISH.own) | pixel_polish_0.js `pheasant` side (A.POLISH.own) | polished (exemplar); views matched 12 Dec (front redrawn to the side: the tail streams back, only its tips show) | 0 |
+| `sheep` | Wild sheep | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head height) | 1 |
 | `red_deer` | Red deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
-| `seal` | Grey seal | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) | pixel_polish_1.js `sealSide` (A.POLISH.own) | polished | 1 |
-| `mountain_goat` | Mountain goat | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
-| `woolly_yak` | Wild yak | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
+| `seal` | Grey seal | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) | pixel_polish_1.js `sealSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: lying hauled out, not sitting up) | 1 |
+| `mountain_goat` | Mountain goat | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head height) | 1 |
+| `woolly_yak` | Wild yak | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head height and horn rise) | 1 |
 | `rock_dove` | Wood pigeon | birds | pixel_polish_2.js `pigeonF` (A.POLISH.own) | pixel_polish_2.js `pigeonS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
 | `mallard` | Mallard | birds | pixel_polish_2.js `mallardF` (A.POLISH.own) | pixel_polish_2.js `mallardS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
 | `brown_hare` | Brown hare | small game | pixel_polish_2.js `lagF` (A.POLISH.own) | pixel_polish_2.js `lagS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
 | `greylag_goose` | Greylag goose | birds | pixel_polish_2.js `gooseF` (A.POLISH.own) | pixel_polish_2.js `gooseS` (A.POLISH.own) | polished | 2 |
 | `red_grouse` | Red grouse | birds | pixel_polish_2.js `grouseF` (A.POLISH.own) | pixel_polish_2.js `grouseS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
-| `roe_deer` | Roe deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
+| `roe_deer` | Roe deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished; views matched 12 Dec (side redrawn to the front: the white chin) | 1 |
 | `red_fox` | Red fox | small game | pixel_polish_2.js `foxF` (A.POLISH.own) | pixel_polish_2.js `foxS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
 | `capercaillie` | Capercaillie | birds | pixel_polish_2.js `caperF` (A.POLISH.own) | pixel_polish_2.js `caperS` (A.POLISH.own) | polished | 2 |
-| `fallow_deer` | Fallow deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
+| `fallow_deer` | Fallow deer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: the flank spots) | 1 |
 | `beaver` | Beaver | small game | pixel_polish_2.js `beaverF` (A.POLISH.own) | pixel_polish_2.js `beaverS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
 | `turkey` | Wild turkey | birds | pixel_polish_2.js `turkeyF` (A.POLISH.own) | pixel_polish_2.js `turkeyS` (A.POLISH.own) | polished | 2 |
-| `ibex` | Ibex | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
+| `ibex` | Ibex | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head height and horn rise) | 1 |
 | `lynx` | Lynx | small game | pixel_polish_2.js `lynxF` (A.POLISH.own) | pixel_polish_2.js `lynxS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
-| `black_bear` | Black bear | big game | pixel_polish_1.js `bearFront` (A.POLISH.own) | pixel_polish_1.js `bearSide` (A.POLISH.own) | polished | 1 |
-| `reindeer` | Reindeer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
+| `black_bear` | Black bear | big game | pixel_polish_1.js `bearFront` (A.POLISH.own) | pixel_polish_1.js `bearSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head size and height, back line) | 1 |
+| `reindeer` | Reindeer | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished; views matched 12 Dec (side redrawn to the front: the pale ruff lit as in front) | 1 |
 | `great_bustard` | Great bustard | birds | pixel_polish_2.js `bustardF` (A.POLISH.own) | pixel_polish_2.js `bustardS` (A.POLISH.own) | polished | 2 |
 | `wolverine` | Wolverine | small game | pixel_polish_2.js `wolverineF` (A.POLISH.own) | pixel_polish_2.js `wolverineS` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 2 |
 | `elk` | Elk | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
 | `musk_ox` | Musk ox | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `aurochs` | Wild ox | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `moose` | Moose | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished | 1 |
-| `brown_bear` | Brown bear | big game | pixel_polish_0.js `brown_bear` front (A.POLISH.own) | pixel_polish_0.js `brown_bear` side (A.POLISH.own) | polished (exemplar) | 0 |
-| `bison` | Bison | big game | pixel_polish_1.js `bisonFront` (A.POLISH.own; third pass: its own front with a broad dark muzzle, nostrils and a chin shadow under the beard; the side's rump a darker, lower mass behind the hump) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `water_buffalo` | Water buffalo | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `argali` | Argali | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
-| `walrus` | Walrus | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) | pixel_polish_1.js `sealSide` (A.POLISH.own) | polished | 1 |
-| `giant_eland` | Giant eland | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `cape_buffalo` | Cape buffalo | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `elephant_seal` | Elephant seal | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_1.js `sealSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 1 |
-| `gaur` | Gaur | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `polar_bear` | Polar bear | big game | pixel_polish_1.js `bearFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_1.js `bearSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 1 |
+| `aurochs` | Wild ox | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head height and horn rise) | 1 |
+| `moose` | Moose | big game | pixel_polish_1.js `deerFront` (A.POLISH.own) | pixel_polish_1.js `deerSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head, face length, bell and antlers at the side's height) | 1 |
+| `brown_bear` | Brown bear | big game | pixel_polish_0.js `brown_bear` front (A.POLISH.own) | pixel_polish_0.js `brown_bear` side (A.POLISH.own) | polished (exemplar); views matched 12 Dec (front redrawn to the side: hump and head at the side's height and size) | 0 |
+| `bison` | Bison | big game | pixel_polish_1.js `bisonFront` (A.POLISH.own; third pass: its own front with a broad dark muzzle, nostrils and a chin shadow under the beard; the side's rump a darker, lower mass behind the hump) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: hump, mop and horns at the side's height) | 1 |
+| `water_buffalo` | Water buffalo | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished; views matched 12 Dec (side redrawn to the front: horn tips turn up; front horns to the same rise) | 1 |
+| `argali` | Argali | big game | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head height) | 1 |
+| `walrus` | Walrus | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) | pixel_polish_1.js `sealSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: lying hauled out, not sitting up) | 1 |
+| `giant_eland` | Giant eland | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head height and flank stripes) | 1 |
+| `cape_buffalo` | Cape buffalo | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished; views matched 12 Dec (side redrawn to the front: the horn droops and hooks up; front to the same depth) | 1 |
+| `elephant_seal` | Elephant seal | big game | pixel_polish_1.js `sealFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_1.js `sealSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished; views matched 12 Dec (front redrawn to the side: lying hauled out, head at the side's height) | 1 |
+| `gaur` | Gaur | big game | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: horn rise; far legs in stockings in both views) | 1 |
+| `polar_bear` | Polar bear | big game | pixel_polish_1.js `bearFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_1.js `bearSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished; views matched 12 Dec (front redrawn to the side: head size and height, back line) | 1 |
 
 ### Ordinary creatures drawn by the builders
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `bandit` | Bandit | people / humanoids | pixel_polish_0.js `bandit` front (A.POLISH.own) | pixel_polish_0.js `bandit` side (A.POLISH.own) | polished (exemplar) | 0 |
+| `bandit` | Bandit | people / humanoids | pixel_polish_0.js `bandit` front (A.POLISH.own) | pixel_polish_0.js `bandit` side (A.POLISH.own) | polished (exemplar); views matched 12 Dec (front redrawn to the side: knife held out in the same hand, purse at the left hip) | 0 |
 | `smuggler` | Smuggler | people / humanoids | pixel_polish_3.js `PEOPLE.smuggler` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.smuggler` side (people model) (A.POLISH.own) | polished | 3 |
 | `pirate` | Pirate | people / humanoids | pixel_polish_3.js `PEOPLE.pirate` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.pirate` side (people model) (A.POLISH.own) | polished | 3 |
 | `bat` | Cave bat | monsters | pixel_polish_5.js `batF` (A.POLISH.own) | pixel_polish_5.js `batS` (A.POLISH.own) | polished | 5 |
-| `icewolf` | Ice wolf | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished | 1 |
+| `icewolf` | Ice wolf | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: standing, not sitting) | 1 |
 | `raider` | Dwarf raider | people / humanoids | pixel_polish_3.js `PEOPLE.raider` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.raider` side (people model) (A.POLISH.own) | polished | 3 |
 | `zombie` | Bog zombie | people / humanoids | pixel_polish_3.js `PEOPLE.zombie` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.zombie` side (people model) (A.POLISH.own) | polished | 3 |
 | `skeleton` | Marsh skeleton | people / humanoids | pixel_polish_3.js `PEOPLE.skeleton` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.skeleton` side (people model) (A.POLISH.own) | polished | 3 |
 | `bogsnapper` | Bogsnapper | monsters | pixel_polish_5.js `snapF` (A.POLISH.own) | pixel_polish_5.js `snapS` (A.POLISH.own) | polished | 5 |
 | `wraith` | Fen wraith | monsters | pixel_polish_5.js `wraithF` (A.POLISH.own) | pixel_polish_5.js `wraithS` (A.POLISH.own) | polished | 5 |
 | `imp` | Fire imp | people / humanoids | pixel_polish_3.js `IMP` front (people model) (A.POLISH.own) | pixel_polish_3.js `IMP` side (people model) (A.POLISH.own) | polished | 3 |
-| `hound` | Lava hound | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished | 1 |
+| `hound` | Lava hound | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: standing, not upright like a jackal) | 1 |
 | `emberlord` | Cinder knight | people / humanoids | pixel_polish_3.js `KNIGHTS.emberlord` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.emberlord` side (people model) (A.POLISH.own) | polished | 3 |
 | `voidknight` | Void knight | people / humanoids | pixel_polish_3.js `KNIGHTS.voidknight` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.voidknight` side (people model) (A.POLISH.own) | polished | 3 |
 | `shade` | Hollow shade | monsters | pixel_polish_5.js `shadeF` (A.POLISH.own) | pixel_polish_5.js `shadeS` (A.POLISH.own) | polished | 5 |
@@ -376,7 +376,7 @@ group's front and side at 96 and 128 px.
 | `cinder_basilisk` | Basilisk hatchling | mythical beasts | pixel_polish_6.js `bsF` (A.POLISH.own) | pixel_polish_6.js `bsS` (A.POLISH.own) | polished | 6 |
 | `firebird` | Firebird | mythical beasts | pixel_polish_6.js `fbF` (A.POLISH.own) | pixel_polish_6.js `fbS` (A.POLISH.own) | polished | 6 |
 | `twilight_unicorn` | Unicorn | mythical beasts | pixel_polish_6.js `hqFront(TWI_U)` (A.POLISH.own) | pixel_polish_6.js `hqSide(TWI_U)` (A.POLISH.own) | polished | 6 |
-| `griffin` | Griffin | mythical beasts | pixel_polish_0.js `griffin` front (A.POLISH.own) | pixel_polish_0.js `griffin` side (A.POLISH.own) | polished (exemplar) | 0 |
+| `griffin` | Griffin | mythical beasts | pixel_polish_0.js `griffin` front (A.POLISH.own) | pixel_polish_0.js `griffin` side (A.POLISH.own) | polished (exemplar); views matched 12 Dec (front redrawn to the side: wings raised to the same height) | 0 |
 | `phoenix_hen` | Phoenix chick | mythical beasts | pixel_polish_6.js `phF` (A.POLISH.own) | pixel_polish_6.js `phS` (A.POLISH.own) | polished | 6 |
 | `sphinx_cub` | Sphinx cub | mythical beasts | pixel_polish_6.js `sxF` (A.POLISH.own) | pixel_polish_6.js `sxS` (A.POLISH.own) | polished | 6 |
 | `thunderbird` | Thunderbird | mythical beasts | pixel_polish_6.js `tbF` (A.POLISH.own) | pixel_polish_6.js `tbS` (A.POLISH.own) | polished | 6 |
@@ -416,9 +416,9 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cow` | Cow | farm/yard | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished | 1 |
-| `pig` | Pig | farm/yard | pixel_polish_1.js `pigFront` (A.POLISH.own) | pixel_polish_1.js `pigSide` (A.POLISH.own) | polished | 1 |
-| `goat` | Goat | farm/yard | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished | 1 |
+| `cow` | Cow | farm/yard | pixel_polish_1.js `cattleFront` (A.POLISH.own) | pixel_polish_1.js `cattleSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: the head patch on the same side) | 1 |
+| `pig` | Pig | farm/yard | pixel_polish_1.js `pigFront` (A.POLISH.own) | pixel_polish_1.js `pigSide` (A.POLISH.own) | polished; views matched 12 Dec (side redrawn, front to match: barrel, ham, shoulder, jowl, snout disc, flop ear, four legs, curly tail) | 1 |
+| `goat` | Goat | farm/yard | pixel_polish_1.js `capraFront` (A.POLISH.own) | pixel_polish_1.js `capraSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: head height, horn rise, saddle; side face given the front's brown and blaze) | 1 |
 | `bees` | Beehive | farm/yard | pixel_polish_2.js `hiveF` (A.POLISH.own) | pixel_polish_2.js `hiveS` (A.POLISH.own) | polished | 2 |
 
 ### Drawn by their own canvas painters
