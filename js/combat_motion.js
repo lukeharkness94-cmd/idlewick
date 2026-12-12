@@ -384,7 +384,10 @@ const burst = (x, y, cols, n, o = {}) => { if (calm() || quiet()) return; const 
   for (let i = 0; i < n; i++) { const h = hash(s, i), h2 = hash(i, s + 9), ang = (o.dir != null ? o.dir : -Math.PI / 2) + (h - .5) * (o.spread || 2.6), sp = (o.speed || 40) * (.5 + h2);
     fx.parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: o.g == null ? 90 : o.g, t0, life: (o.life || .42) * (.7 + .6 * h2), col: cols[i % cols.length], size: o.size || 1, rise: o.rise }); }
   fx.live = true; wake(); };
-const shoot = (kind, from, to, t0, t1, col) => { if (calm() || quiet()) return; fx.shots.push({ kind, from, to, t0, t1, col }); fx.live = true; wake(); };
+/* a projectile needs a creature on the stage to land on: none while its drawing is still being made (a cold first draw), it
+   is walking in or it has fallen. Display only: the engine's blow and number are unchanged. */
+const foeThere = () => { const f = F.foe; return !!(f && f.el && f.el.classList.contains('cm-ready')) && !['dead', 'approach'].includes(f.cur.state); };
+const shoot = (kind, from, to, t0, t1, col, atFoe = true) => { if (calm() || quiet() || (atFoe && !foeThere())) return; fx.shots.push({ kind, from, to, t0, t1, col }); fx.live = true; wake(); };
 const drawFx = now => { if (!fx.live || !fx.cv) return; const x = fx.x; x.clearRect(0, 0, fx.w, fx.h); let any = false;
   for (const p of fx.parts) { const t = (now - p.t0) / 1000; if (t < 0) { any = true; continue; } if (t > p.life) continue; any = true;
     const k = t / p.life, X = p.x + p.vx * t, Y = p.y + p.vy * t + .5 * p.g * t * t; x.globalAlpha = k > .6 ? 1 - (k - .6) / .4 : 1; x.fillStyle = p.col;
@@ -458,7 +461,7 @@ const foeAttack = (p, t0) => {
   const f = F.foe, h = F.hero; if (!f.el) return; const tm = f.times || CM.timesOf(f.arch || 'biped', f.tier || 'normal'), imp = t0 + p.impact * 1000;
   const start = Math.max(t0, imp - (tm.windup + tm.strike) * 1000); M.foeImpactAt = imp; M.stats.plans++;
   schedule(f, 'attack', start, { special: p.special, amp: p.special ? 1.3 : 1 });
-  if (f.kind === 'cast' || f.kind === 'sling') later(start + tm.windup * 1000, () => { const a = foeChest(), b = heroPoint(14, 16); if (!a || !b || !fx.cv) return; shoot(f.kind === 'sling' ? 'stone' : 'bolt', toFx(a[0] - 6, a[1]), toFx(b[0], b[1]), pnow(), imp, (f.m && f.m.col) || '#c8b0ff'); });
+  if (f.kind === 'cast' || f.kind === 'sling') later(start + tm.windup * 1000, () => { const a = foeChest(), b = heroPoint(14, 16); if (!a || !b || !fx.cv) return; shoot(f.kind === 'sling' ? 'stone' : 'bolt', toFx(a[0] - 6, a[1]), toFx(b[0], b[1]), pnow(), imp, (f.m && f.m.col) || '#c8b0ff', false); });
   if (p.hit) { expect('hurt', imp); schedule(h, p.react === 'block' ? 'block' : p.react, p.react === 'block' ? imp - T.hero.blockLead * 1000 : imp, { w: p.special ? 2.2 : Math.min(2.4, 1 + p.n / Math.max(1, heroCtx().maxHp) * 4) });
     later(imp, () => { const c = heroPoint(15, 17); if (c) burst(...toFx(c[0], c[1]), ['#ff8a6a', '#ffe0d0', '#d8403a'], p.special ? 10 : 6, { speed: p.special ? 60 : 42, dir: Math.PI * .85, spread: 2.2 });
       if (p.special && f.el) { const r = heroPoint(10, 32); if (r) burst(...toFx(r[0] + 20, r[1]), ['#d8c8a0', '#a89878'], 10, { speed: 50, dir: -Math.PI / 2, spread: 3, g: 120, life: .5 }); } }); }
