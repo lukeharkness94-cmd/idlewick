@@ -39131,11 +39131,11 @@ const pigeonF = s => { const m = pigMats(s);
   s.ell(22.6, 44, 3.6, 8.6, m.wing); s.ell(41.4, 44, 3.6, 8.6, m.wing); relight(s, m.wing, 28, 38, 16, 14, { max: 3 });
   paint(s, m.wing, m.prim, 1, (x, y) => y > 49, [18, 41, 46, 54]); paint(s, m.wing, m.patch, 3, (x, y) => Math.abs(y - 41.6) < .7, [18, 40, 46, 43]); contact(s, m.body, m.wing, 1);
   s.ell(32, 40, 7.6, 7.4, m.breast); relight(s, m.breast, 30, 37, 8, 8); contact(s, m.breast, m.body, 2);
-  tube(s, [[32, 34], [32, 28]], 5.4, 4.6, m.neck); cyl(s, m.neck, 27, 35); s.ell(27.6, 33, 1.8, 1.4, m.patch, { flat: 3 }); s.ell(36.4, 33, 1.8, 1.4, m.patch, { flat: 3 });
-  s.ell(32, 25.4, 5.4, 5.2, m.head); soft(s, m.head, 30, 24, 6, 7);
-  s.ell(32, 28.4, 1.4, 1.8, m.beak); s.ell(32, 26.8, 1.3, .8, m.cere, { flat: 3 });
+  tube(s, [[32, 35], [32, 29]], 5.2, 4.4, m.neck); cyl(s, m.neck, 28, 36); s.ell(27.8, 33.6, 1.8, 1.4, m.patch, { flat: 3 }); s.ell(36.2, 33.6, 1.8, 1.4, m.patch, { flat: 3 });
+  s.ell(32, 26.6, 5.2, 5, m.head); soft(s, m.head, 30, 25.2, 6, 7);
+  s.ell(32, 29.6, 1.4, 1.8, m.beak); s.ell(32, 28, 1.3, .8, m.cere, { flat: 3 });
   s.outline();
-  eye(s, 28.6, 24.6, { rx: .75, ry: .9, iris: '#e0c050' }); eye(s, 35.4, 24.6, { rx: .75, ry: .9, iris: '#e0c050' }); };
+  eye(s, 28.8, 25.8, { rx: .75, ry: .9, iris: '#e0c050' }); eye(s, 35.2, 25.8, { rx: .75, ry: .9, iris: '#e0c050' }); };
 const pigeonS = s => { const m = pigMats(s);
   tube(s, [[20, 41], [10, 42], [4, 43]], 3.8, 2.6, m.tail); band(s, m.tail, m.tailD, 1, 20, 41, 13, 17);
   tube(s, [[31, 51], [30.4, 58]], 1.3, 1.1, m.leg); tube(s, [[36, 51], [36.6, 58]], 1.3, 1.1, m.leg); toesS(s, m.leg, 30.4, 3.4); toesS(s, m.leg, 36.6, 3.4);
@@ -39159,12 +39159,12 @@ const mallardF = s => { const m = malMats(s);
   s.ell(23, 37, 3, 2.6, m.tail); s.ell(41, 37, 3, 2.6, m.tail);
   s.ell(32, 45, 13, 10, m.flank); soft(s, m.flank, 30, 40, 14, 12);
   s.ell(21, 44, 3.8, 6.6, m.wing); s.ell(43, 44, 3.8, 6.6, m.wing); paint(s, m.wing, m.spec, 3, (x, y) => y > 46 && y < 49, [16, 46, 49, 49]); relight(s, m.wing, 28, 38, 16, 14, { max: 3 }); contact(s, m.flank, m.wing, 1);
-  s.ell(32, 40, 8.6, 7.4, m.breast); relight(s, m.breast, 30, 37, 9, 8); contact(s, m.breast, m.flank, 1);
-  tube(s, [[32, 33], [32, 28]], 4.6, 4.2, m.head); s.ell(32, 32.6, 5, 1.3, m.ring, { flat: 3 });
-  s.ell(32, 22.4, 6.6, 6.2, m.head); soft(s, m.head, 30, 20, 8, 8);
-  s.ell(32, 27.6, 3.2, 2.6, m.bill); s.ell(32, 29.6, 1.4, .8, m.tail, { flat: 2 });
+  s.ell(32, 41, 8.6, 7, m.breast); relight(s, m.breast, 30, 38, 9, 8); contact(s, m.breast, m.flank, 1);
+  tube(s, [[32, 35], [32, 30]], 4.4, 4, m.head); s.ell(32, 34, 4.8, 1.2, m.ring, { flat: 3 });
+  s.ell(32, 25.6, 5.8, 5.4, m.head); soft(s, m.head, 30, 23.4, 7, 7);
+  s.ell(32, 29.6, 2.8, 2.4, m.bill); s.ell(32, 31.4, 1.2, .7, m.tail, { flat: 2 });
   s.outline();
-  eye(s, 27.6, 21.6, { rx: .8, ry: .9 }); eye(s, 36.4, 21.6, { rx: .8, ry: .9 }); fe(s, 30.8, 26.4, .5, .35, '#7a5a18'); fe(s, 33.2, 26.4, .5, .35, '#7a5a18'); };
+  eye(s, 28.2, 24.6, { rx: .8, ry: .9 }); eye(s, 35.8, 24.6, { rx: .8, ry: .9 }); fe(s, 31, 28.6, .5, .35, '#7a5a18'); fe(s, 33, 28.6, .5, .35, '#7a5a18'); };
 const mallardS = s => { const m = malMats(s);
   tube(s, [[30, 51], [30, 57.4]], 1.2, 1, m.leg); webS(s, m.leg, 30); tube(s, [[36, 51], [36.4, 57.4]], 1.2, 1, m.leg); webS(s, m.leg, 36.4);
   s.poly([[16, 39], [9, 40.6], [10, 44.6], [17, 46]], m.tail); s.edges(m.tail); s.poly([[10, 41], [12, 38.4], [14, 39]], m.tail);
@@ -39218,12 +39218,12 @@ const grouseF = s => { const m = grsMats(s);
   s.ell(32, 45, 13, 11.4, m.body); soft(s, m.body, 30, 40, 14, 14);
   s.ell(20.4, 45, 3.6, 7.4, m.wing); s.ell(43.6, 45, 3.6, 7.4, m.wing); relight(s, m.wing, 28, 38, 18, 14, { max: 3 }); contact(s, m.body, m.wing, 1);
   scallops(s, [m.body, m.wing], m.bar, 1, [14, 36, 50, 56], 3.4, 2.8, 1.2, .38);
-  s.ell(32, 31, 7.2, 6.8, m.body); soft(s, m.body, 30, 28, 8, 8, { min: 2 });
-  s.ell(27.4, 27.6, 2.4, 1.4, m.comb); s.ell(36.6, 27.6, 2.4, 1.4, m.comb);
-  s.poly([[30.2, 32], [33.8, 32], [32, 35.4]], m.beak);
+  s.ell(32, 33.4, 6.6, 6, m.body); soft(s, m.body, 30, 30.8, 8, 8, { min: 2 });
+  s.ell(28, 30, 2.2, 1.3, m.comb); s.ell(36, 30, 2.2, 1.3, m.comb);
+  s.poly([[30.4, 34.4], [33.6, 34.4], [32, 37.6]], m.beak);
   s.outline();
   for (const x of [26, 28, 30, 34, 36, 38]) fe(s, x, 60, .45, .45, '#5a4a40');
-  eye(s, 28, 30, { rx: .8, ry: .9 }); eye(s, 36, 30, { rx: .8, ry: .9 }); };
+  eye(s, 28.6, 32.4, { rx: .8, ry: .9 }); eye(s, 35.4, 32.4, { rx: .8, ry: .9 }); };
 const grouseS = s => { const m = grsMats(s);
   s.poly([[18, 41], [9, 43], [10, 47], [18, 47]], m.tail); s.edges(m.tail);
   s.ell(32, 56, 3, 3, m.foot); s.ell(34, 58.6, 3.6, 1.6, m.foot); s.ell(26, 56, 2.6, 2.8, m.foot); s.ell(27.6, 58.6, 3.2, 1.5, m.foot);
@@ -39360,23 +39360,29 @@ const stormS = s => { const m = stcMats(s);
 /* a rabbit: grey-brown, round and crouched, ears shorter than a hare's with pink insides, a white scut, a pale belly;
    the brown hare: tawny and long-limbed, longer ears with black tips, amber eyes, long hind feet, a black-topped tail */
 const lagMats = (s, hare) => mats(s, hare
-  ? { fur: ['#a8784a', { lo: .38 }], furD: '#7a5636', belly: ['#e8dcc4', { lo: .3 }], ear: '#b0805a', inner: '#d8a898', tip: '#2a1e18', tail: '#f0ece4' }
-  : { fur: ['#8a7c6c', { lo: .38 }], furD: '#665a4e', belly: ['#e2d8c8', { lo: .3 }], ear: '#948676', inner: '#e0a8a8', tip: '#665a4e', tail: '#f6f2ec' });
-const lagF = hare => s => { const m = lagMats(s, hare), eL = hare ? 4 : 8, iris = hare ? '#d89a30' : null;
-  for (const d of [-1, 1]) { tube(s, [[32 + d * 4, 24], [32 + d * 5.4, 14], [32 + d * 5, eL]], 2.8, 2.2, m.ear); paint(s, m.ear, m.inner, 2, (x, y) => Math.abs(x - (32 + d * 5.1)) < 1.1 && y > eL + 2 && y < 21);
-    if (hare) paint(s, m.ear, m.tip, 1, (x, y) => y < eL + 3.4); }
-  s.ell(21.6, 57, 5.4, 2.6, m.fur); s.ell(42.4, 57, 5.4, 2.6, m.fur);
-  s.ell(32, 46, 11.4, 11.4, m.fur); s.ell(23, 50, 5, 6.6, m.fur); s.ell(41, 50, 5, 6.6, m.fur); soft(s, m.fur, 29, 38, 15, 18);
-  s.ell(32, 47.6, 6.4, 8, m.belly); relight(s, m.belly, 30, 44, 8, 9);
-  tube(s, [[29, 50], [28.6, 57.6]], 2, 1.8, m.fur); tube(s, [[35, 50], [35.4, 57.6]], 2, 1.8, m.fur); contact(s, m.fur, m.belly, 1);
-  s.ell(32, 30, 8.6, 7.6, m.fur); soft(s, m.fur, 30, 28, 10, 9, { min: 2 });
-  s.ell(29.6, 34, 3, 2.4, m.belly); s.ell(34.4, 34, 3, 2.4, m.belly);
-  fur(s, m.fur, 1, [20, 38, 44, 56], .7, 3);
+  ? { fur: ['#a8784a', { lo: .38 }], head: ['#a8784a', { lo: .38 }], leg: ['#a8784a', { lo: .38 }], furD: '#7a5636', belly: ['#e8dcc4', { lo: .3 }], ear: '#b0805a', inner: '#d8a898', tip: '#2a1e18', tail: '#f0ece4' }
+  : { fur: ['#8a7c6c', { lo: .38 }], head: ['#8a7c6c', { lo: .38 }], leg: ['#8a7c6c', { lo: .38 }], furD: '#665a4e', belly: ['#e2d8c8', { lo: .3 }], ear: '#948676', inner: '#e0a8a8', tip: '#665a4e', tail: '#f6f2ec' });
+/* the front (views matched 12 Dec 2026, to the side): the same crouch head-on, the head forward and low between the
+   shoulders, the arched back rising round it, the forelegs straight down with the pale chest between them, the
+   haunches either side and the long hind feet pointing at us; the scut is hidden behind */
+const lagF = hare => s => { const m = lagMats(s, hare), lift = hare ? 3 : 0, hy = hare ? 31 : 35, iris = hare ? '#d89a30' : null, eT = hy - (hare ? 27 : 22.5);
+  s.ell(32, 46 - lift, 10, 10.4 + lift * .2, m.fur);
+  s.ell(23.6, 51, 5.4, 7.2, m.fur); s.ell(40.4, 51, 5.4, 7.2, m.fur); soft(s, m.fur, 29, 38 - lift, 14, 16);
+  s.ell(23.2, 57.8, 3.4, 1.8, m.furD); s.ell(40.8, 57.8, 3.4, 1.8, m.furD); contact(s, m.fur, m.furD, 1);
+  s.ell(32, hy + 13, 5.8, 7.6 + lift * .4, m.belly); relight(s, m.belly, 30.6, hy + 9, 6, 9);
+  fur(s, m.fur, 1, [17, 38 - lift, 47, 56], .7, 3);
+  tube(s, [[28.4, hy + 8], [28.2, 52], [28.2, 57.4]], 2, 1.7, m.leg); tube(s, [[35.6, hy + 8], [35.8, 52], [35.8, 57.4]], 2, 1.7, m.leg);
+  s.ell(28, 58, 2.4, 1.4, m.leg); s.ell(36, 58, 2.4, 1.4, m.leg); cyl(s, m.leg, hy + 6, 58); contact(s, m.leg, m.fur, 1); contact(s, m.leg, m.belly, 1);
+  for (const d of [-1, 1]) { tube(s, [[32 + d * 2.6, hy - 4], [32 + d * 4.2, hy - 13], [32 + d * 4, eT]], 2.6, 2, m.ear); paint(s, m.ear, m.inner, 2, (x, y) => Math.abs(x - (32 + d * 3.9)) < 1 && y > eT + 2.4 && y < hy - 6);
+    if (hare) paint(s, m.ear, m.tip, 1, (x, y) => y < eT + 3.4); }
+  /* the head over the chest, in the fur's colour as its own part so it casts onto the body below it */
+  s.ell(32, hy, 7.2, 6.4, m.head); soft(s, m.head, 30, hy - 2, 8, 8, { min: 2 }); contact(s, m.head, m.fur, 1);
+  s.ell(29.6, hy + 3.2, 3, 2.4, m.belly); s.ell(34.4, hy + 3.2, 3, 2.4, m.belly);
   s.outline();
-  eye(s, 26.6, 28.6, { rx: 1.3, ry: 1.6, iris }); eye(s, 37.4, 28.6, { rx: 1.3, ry: 1.6, iris });
-  fe(s, 32, 32.4, 1.4, .9, '#d08a8a'); stroke(s, 32, 33, 32, 34.4, '#5a4038', .3); stroke(s, 32, 34.4, 30.8, 35.2, '#5a4038', .3); stroke(s, 32, 34.4, 33.2, 35.2, '#5a4038', .3);
-  for (const d of [-1, 1]) { stroke(s, 32 + d * 3.4, 33.4, 32 + d * 9, 32.4, '#ece4d8', .25); stroke(s, 32 + d * 3.4, 34.4, 32 + d * 8.6, 35.4, '#ece4d8', .25); }
-  for (const x of [27.4, 29.6, 34.4, 36.6]) fe(s, x, 58.6, .4, .4, '#4a3a30'); };
+  eye(s, 27.6, hy - 1.2, { rx: 1.3, ry: 1.6, iris }); eye(s, 36.4, hy - 1.2, { rx: 1.3, ry: 1.6, iris });
+  fe(s, 32, hy + 1.8, 1.4, .9, '#d08a8a'); stroke(s, 32, hy + 2.4, 32, hy + 3.8, '#5a4038', .3); stroke(s, 32, hy + 3.8, 30.8, hy + 4.6, '#5a4038', .3); stroke(s, 32, hy + 3.8, 33.2, hy + 4.6, '#5a4038', .3);
+  for (const d of [-1, 1]) { stroke(s, 32 + d * 3.4, hy + 2.8, 32 + d * 9, hy + 1.8, '#ece4d8', .25); stroke(s, 32 + d * 3.4, hy + 3.8, 32 + d * 8.6, hy + 4.8, '#ece4d8', .25); }
+  for (const x of [27.6, 29.6, 34.4, 36.4]) fe(s, x, 59, .4, .4, '#4a3a30'); };
 const lagS = hare => s => { const m = lagMats(s, hare), lift = hare ? 3 : 0;
   s.ell(15, 44 - lift, 3.6, 3.6, m.tail); if (hare) s.ell(15.4, 41.6 - lift, 2.6, 1.8, m.tip);
   tube(s, [[38, 46 - lift], [39, 52], [38.6, 57.6]], 1.8, 1.6, m.furD); s.ell(40, 58, 2.6, 1.4, m.furD);
@@ -39395,23 +39401,26 @@ const lagS = hare => s => { const m = lagMats(s, hare), lift = hare ? 3 : 0;
 
 /* =============================== RED FOX =============================== */
 /* a red fox: russet coat, white bib, cheeks and tail tip, black stockings and ear backs, a narrow black-nosed muzzle
-   and amber eyes; sitting with the brush curled round in front, standing in profile with it streaming behind */
+   and amber eyes; standing, the brush streaming behind */
 const foxMats = s => mats(s, { fur: ['#d0682a', { lo: .38 }], head: ['#d0682a', { lo: .38 }], tail: ['#d0682a', { lo: .38 }], leg: ['#c0602a', { lo: .38 }], furD: '#9a4a1e', white: ['#f4eee2', { lo: .2 }], mask: ['#f4eee2', { lo: .2 }], sock: '#2a1e1c', ear: '#2a1e1c' });
+/* the front (views matched 12 Dec 2026, to the side): standing head-on as it stands in profile, the black-stockinged
+   forelegs straight under a white bib, the hind legs just showing behind them; the brush streams straight back, hidden
+   behind the body */
 const foxF = s => { const m = foxMats(s);
-  tube(s, [[40, 52], [50, 50], [55, 42], [54, 34]], 4.2, 3.6, m.tail); relight(s, m.tail, 46, 40, 12, 14, { min: 2 }); tube(s, [[54.6, 38], [54, 30.6]], 3.4, 2.2, m.white); soft(s, m.white, 53, 32, 4, 6, { min: 2 });
-  s.ell(32, 46, 11, 11, m.fur); soft(s, m.fur, 30, 40, 13, 14);
-  s.ell(24.6, 54, 5, 4.6, m.fur); s.ell(39.4, 54, 5, 4.6, m.fur);
-  s.poly([[26, 36], [38, 36], [35, 52], [29, 52]], m.white); soft(s, m.white, 29, 38, 9, 13, { min: 2 });
-  tube(s, [[28.4, 45], [28.2, 52]], 2.4, 2.2, m.leg); tube(s, [[35.6, 45], [35.8, 52]], 2.4, 2.2, m.leg); relight(s, m.leg, 30, 44, 9, 10, { max: 3 });
-  tube(s, [[28.2, 51], [28.2, 57.6]], 2.2, 2, m.sock); tube(s, [[35.8, 51], [35.8, 57.6]], 2.2, 2, m.sock); contact(s, m.leg, m.white, 1); s.ell(28, 58.2, 2.6, 1.4, m.sock); s.ell(36, 58.2, 2.6, 1.4, m.sock);
-  fur(s, m.fur, 1, [20, 38, 46, 58], .7, 3);
-  s.poly([[23, 26], [24, 12], [30.4, 22]], m.head); s.poly([[41, 26], [40, 12], [33.6, 22]], m.head); s.poly([[24.8, 23], [25, 15], [28.6, 22]], m.ear); s.poly([[39.2, 23], [39, 15], [35.4, 22]], m.ear);
-  s.ell(32, 27, 9.4, 7.4, m.head);
-  s.poly([[23, 28], [28, 32], [32, 37], [36, 32], [41, 28], [38, 35], [32, 39], [26, 35]], m.mask); soft(s, m.mask, 30, 31, 9, 7, { min: 2 });
-  s.poly([[29, 30], [35, 30], [32, 37.4]], m.head); soft(s, m.head, 30, 23, 11, 11, { min: 2 }); contact(s, m.head, m.white, 1);
+  tube(s, [[24.6, 46], [24.2, 52], [24.4, 57.4]], 1.8, 1.5, m.furD); tube(s, [[39.4, 46], [39.8, 52], [39.6, 57.4]], 1.8, 1.5, m.furD);
+  tube(s, [[24.3, 52.4], [24.4, 57.4]], 1.6, 1.5, m.sock); tube(s, [[39.7, 52.4], [39.6, 57.4]], 1.6, 1.5, m.sock); s.ell(24.2, 57.9, 2.2, 1.2, m.sock); s.ell(39.8, 57.9, 2.2, 1.2, m.sock);
+  s.ell(32, 41, 9.4, 7.2, m.fur); soft(s, m.fur, 29.6, 37, 11, 9);
+  fur(s, m.fur, 1, [22, 34, 42, 48], .6, 3);
+  s.poly([[26.6, 35], [37.4, 35], [35.4, 46.6], [32, 48], [28.6, 46.6]], m.white); soft(s, m.white, 30, 38, 7, 10, { min: 2 });
+  tube(s, [[28.6, 44], [28.4, 51], [28.4, 57.6]], 1.9, 1.6, m.sock); tube(s, [[35.4, 44], [35.6, 51], [35.6, 57.6]], 1.9, 1.6, m.sock);
+  s.ell(28.2, 58.2, 2.4, 1.3, m.sock); s.ell(35.8, 58.2, 2.4, 1.3, m.sock); relight(s, m.sock, 30, 44, 8, 14, { max: 3 }); contact(s, m.sock, m.white, 1);
+  s.poly([[23, 27.4], [24, 13.4], [30.4, 23.4]], m.head); s.poly([[41, 27.4], [40, 13.4], [33.6, 23.4]], m.head); s.poly([[24.8, 24.4], [25, 16.4], [28.6, 23.4]], m.ear); s.poly([[39.2, 24.4], [39, 16.4], [35.4, 23.4]], m.ear);
+  s.ell(32, 28.4, 9.4, 7.4, m.head);
+  s.poly([[23, 29.4], [28, 33.4], [32, 38.4], [36, 33.4], [41, 29.4], [38, 36.4], [32, 40.4], [26, 36.4]], m.mask); soft(s, m.mask, 30, 32.4, 9, 7, { min: 2 });
+  s.poly([[29, 31.4], [35, 31.4], [32, 38.8]], m.head); soft(s, m.head, 30, 24.4, 11, 11, { min: 2 }); contact(s, m.head, m.white, 1);
   s.outline();
-  fe(s, 32, 36.6, 1.3, .9, INK); eye(s, 27.6, 27.4, { rx: .9, ry: 1.1, iris: '#e0a030' }); eye(s, 36.4, 27.4, { rx: .9, ry: 1.1, iris: '#e0a030' });
-  stroke(s, 32, 37.4, 32, 38.4, INK, .3); };
+  fe(s, 32, 38, 1.3, .9, INK); eye(s, 27.6, 28.8, { rx: .9, ry: 1.1, iris: '#e0a030' }); eye(s, 36.4, 28.8, { rx: .9, ry: 1.1, iris: '#e0a030' });
+  stroke(s, 32, 38.8, 32, 39.8, INK, .3); };
 const foxS = s => { const m = foxMats(s);
   tube(s, [[18, 38], [10, 36], [4, 30]], 4, 4.6, m.fur); tube(s, [[6.4, 32], [2.6, 27]], 3.6, 2.6, m.white); relight(s, m.fur, 12, 30, 10, 8);
   tube(s, [[22, 42], [21, 50], [21.6, 57.6]], 1.8, 1.4, m.sock); tube(s, [[40, 43], [41, 50], [40.4, 57.6]], 1.7, 1.4, m.sock);
@@ -39430,21 +39439,25 @@ const foxS = s => { const m = foxMats(s);
 /* =============================== LYNX =============================== */
 /* a Eurasian lynx: long-legged and short-backed, grey-tawny with dark spots, a flared cheek ruff, tall ears tipped with
    black tufts, big furred paws and a short black-tipped bobtail */
-const lynMats = s => mats(s, { fur: ['#b89a72', { lo: .36 }], furD: '#8a7050', spot: '#5a4430', white: ['#ece4d4', { lo: .3 }], ear: '#3a2a20' });
+const lynMats = s => mats(s, { fur: ['#b89a72', { lo: .36 }], leg: ['#b89a72', { lo: .36 }], furD: '#8a7050', spot: '#5a4430', white: ['#ece4d4', { lo: .3 }], ear: '#3a2a20' });
 const lynxSpots = (s, m, box, seed) => paint(s, [m.fur, m.furD], m.spot, 1, (px, py) => { const gy = Math.round(py / 3.2), off = (gy % 2) * 1.8, gx = Math.round((px - off) / 3.6); return hash(gx + seed, gy * 7) < .45 && Math.hypot(px - gx * 3.6 - off, py - gy * 3.2) < .85; }, box);
+/* the front (views matched 12 Dec 2026, to the side): standing head-on as in profile, long forelegs on big furred paws
+   under a white chest, the hind legs showing behind them in shadow, the flared ruff and the tufted ears; the bobtail is
+   hidden behind */
 const lynxF = s => { const m = lynMats(s);
-  s.ell(32, 45, 11, 11.6, m.fur); soft(s, m.fur, 30, 39, 13, 15);
-  s.ell(24, 54, 5.4, 4.6, m.furD); s.ell(40, 54, 5.4, 4.6, m.furD);
-  s.poly([[27, 36], [37, 36], [35, 50], [29, 50]], m.white); relight(s, m.white, 30, 40, 8, 10);
-  tube(s, [[28.4, 44], [28, 57]], 2.6, 2.6, m.fur); tube(s, [[35.6, 44], [36, 57]], 2.6, 2.6, m.fur); s.ell(27.6, 57.6, 3.4, 2, m.fur); s.ell(36.4, 57.6, 3.4, 2, m.fur);
-  lynxSpots(s, m, [18, 38, 46, 56], 3); fur(s, m.fur, 1, [18, 38, 46, 56], .5, 7);
-  tube(s, [[25, 21], [23.6, 12]], 2.6, 1.6, m.fur); tube(s, [[39, 21], [40.4, 12]], 2.6, 1.6, m.fur); tube(s, [[23.6, 12.4], [23.2, 6.6]], .7, .5, m.ear); tube(s, [[40.4, 12.4], [40.8, 6.6]], .7, .5, m.ear);
-  s.poly([[22, 26], [18, 35], [24, 34], [26, 38], [32, 37], [38, 38], [40, 34], [46, 35], [42, 26]], m.white); relight(s, m.white, 28, 28, 14, 10);
-  s.ell(32, 26, 8.6, 7.6, m.fur); soft(s, m.fur, 30, 23, 10, 9, { min: 2 });
-  s.ell(32, 31.6, 4.6, 3.2, m.white); s.outline();
-  for (const d of [-1, 1]) { stroke(s, 32 + d * 6.6, 25.4, 32 + d * 8.6, 28.6, '#5a4430', .3); stroke(s, 32 + d * 1.4, 20, 32 + d * 2, 23, '#5a4430', .3); }
-  fe(s, 32, 30.4, 1.2, .8, '#7a4a3a'); stroke(s, 32, 31, 32, 32.4, INK, .3); stroke(s, 32, 32.4, 30.6, 33.2, INK, .3); stroke(s, 32, 32.4, 33.4, 33.2, INK, .3);
-  eye(s, 28.2, 25.8, { rx: 1, ry: 1.2, iris: '#c8a030' }); eye(s, 35.8, 25.8, { rx: 1, ry: 1.2, iris: '#c8a030' }); };
+  tube(s, [[23.4, 44], [23, 51], [23.4, 57.4]], 2.4, 2.1, m.furD); tube(s, [[40.6, 44], [41, 51], [40.6, 57.4]], 2.4, 2.1, m.furD); s.ell(23.2, 57.8, 3, 1.6, m.furD); s.ell(40.8, 57.8, 3, 1.6, m.furD);
+  s.ell(32, 39.4, 10, 7.6, m.fur); soft(s, m.fur, 29.6, 35, 12, 10);
+  s.poly([[27, 35], [37, 35], [35.4, 46.4], [32, 47.6], [28.6, 46.4]], m.white); relight(s, m.white, 30, 38, 7, 9);
+  tube(s, [[28, 42], [27.8, 50], [27.8, 57]], 2.5, 2.3, m.leg); tube(s, [[36, 42], [36.2, 50], [36.2, 57]], 2.5, 2.3, m.leg);
+  s.ell(27.6, 57.8, 3.4, 1.9, m.leg); s.ell(36.4, 57.8, 3.4, 1.9, m.leg); cyl(s, m.leg, 41, 57); contact(s, m.leg, m.white, 1); contact(s, m.leg, m.fur, 1); contact(s, m.fur, m.furD, 1);
+  lynxSpots(s, { fur: m.fur, furD: m.leg, spot: m.spot }, [18, 36, 46, 56], 3); lynxSpots(s, { fur: m.furD, furD: m.furD, spot: m.spot }, [18, 44, 46, 56], 6); fur(s, m.fur, 1, [20, 34, 44, 48], .5, 7);
+  tube(s, [[25, 22], [23.6, 13]], 2.6, 1.6, m.fur); tube(s, [[39, 22], [40.4, 13]], 2.6, 1.6, m.fur); tube(s, [[23.6, 13.4], [23.2, 8.2]], .7, .5, m.ear); tube(s, [[40.4, 13.4], [40.8, 8.2]], .7, .5, m.ear);
+  s.poly([[22, 27], [18, 36], [24, 35], [26, 39], [32, 38], [38, 39], [40, 35], [46, 36], [42, 27]], m.white); relight(s, m.white, 28, 29, 14, 10);
+  s.ell(32, 27, 8.6, 7.6, m.fur); soft(s, m.fur, 30, 24, 10, 9, { min: 2 });
+  s.ell(32, 32.6, 4.6, 3.2, m.white); s.outline();
+  for (const d of [-1, 1]) { stroke(s, 32 + d * 6.6, 26.4, 32 + d * 8.6, 29.6, '#5a4430', .3); stroke(s, 32 + d * 1.4, 21, 32 + d * 2, 24, '#5a4430', .3); }
+  fe(s, 32, 31.4, 1.2, .8, '#7a4a3a'); stroke(s, 32, 32, 32, 33.4, INK, .3); stroke(s, 32, 33.4, 30.6, 34.2, INK, .3); stroke(s, 32, 33.4, 33.4, 34.2, INK, .3);
+  eye(s, 28.2, 26.8, { rx: 1, ry: 1.2, iris: '#c8a030' }); eye(s, 35.8, 26.8, { rx: 1, ry: 1.2, iris: '#c8a030' }); };
 const lynxS = s => { const m = lynMats(s);
   tube(s, [[16, 34], [12, 33], [10, 35]], 2.4, 2, m.fur); s.ell(9.6, 35.4, 2, 2, m.ear);
   tube(s, [[22, 40], [24, 48], [22.4, 57.4]], 2.4, 2, m.furD); tube(s, [[39, 40], [40, 50], [39.6, 57.4]], 2.2, 2, m.furD); s.ell(23.6, 58, 3, 1.6, m.furD); s.ell(41, 58, 3, 1.6, m.furD);
@@ -39471,12 +39484,12 @@ const wolverineF = s => { const m = wvMats(s);
   paint(s, m.fur, m.band, 2, (x, y) => Math.abs(y - (40 + Math.abs(x - 32) * .25)) < 1.7 && Math.abs(x - 32) > 9);
   tube(s, [[25, 46], [24, 57]], 3.6, 3.2, m.fur); tube(s, [[39, 46], [40, 57]], 3.6, 3.2, m.fur); s.ell(23.6, 57.6, 4.4, 2.2, m.fur); s.ell(40.4, 57.6, 4.4, 2.2, m.fur);
   relight(s, m.fur, 30, 38, 18, 16); fur(s, m.fur, 1, [14, 36, 50, 56], .7, 3);
-  s.ell(23, 30, 3, 2.8, m.fur); s.ell(41, 30, 3, 2.8, m.fur);
-  s.ell(32, 37, 10, 8, m.face); soft(s, m.face, 30, 34, 11, 9); paint(s, m.face, m.band, 3, (x, y) => y > 31 && y < 33.6 && Math.abs(x - 32) > 2);
-  s.ell(32, 41, 4.6, 3.4, m.furD); s.outline();
+  s.ell(24, 34, 3, 2.8, m.fur); s.ell(40, 34, 3, 2.8, m.fur);
+  s.ell(32, 40.4, 10, 7.4, m.face); soft(s, m.face, 30, 37.4, 11, 9); paint(s, m.face, m.band, 3, (x, y) => y > 34.6 && y < 37 && Math.abs(x - 32) > 2);
+  s.ell(32, 44.2, 4.6, 3.2, m.furD); s.outline();
   for (const x of [20.6, 22.6, 24.6, 26.6, 37.4, 39.4, 41.4, 43.4]) stroke(s, x, 58.6, x + (x < 32 ? -.4 : .4), 60.4, CLAWW, .4);
-  fe(s, 32, 40, 1.8, 1.2, INK); stroke(s, 32, 41.2, 32, 42.6, '#1a1210', .3);
-  eye(s, 27.6, 35.6, { rx: .8, ry: .9 }); eye(s, 36.4, 35.6, { rx: .8, ry: .9 }); };
+  fe(s, 32, 43.2, 1.8, 1.2, INK); stroke(s, 32, 44.4, 32, 45.8, '#1a1210', .3);
+  eye(s, 27.6, 38.8, { rx: .8, ry: .9 }); eye(s, 36.4, 38.8, { rx: .8, ry: .9 }); };
 const wolverineS = s => { const m = wvMats(s);
   tube(s, [[12, 40], [6, 42], [3, 47]], 3.6, 3, m.furD); relight(s, m.furD, 8, 40, 6, 6);
   tube(s, [[20, 46], [22, 52], [21, 57]], 3, 2.8, m.furD); tube(s, [[40, 46], [41, 52], [40.6, 57]], 3, 2.6, m.furD); s.ell(22.6, 57.8, 3.6, 1.8, m.furD); s.ell(42.4, 57.8, 3.6, 1.8, m.furD);
@@ -39495,20 +39508,23 @@ const wolverineS = s => { const m = wvMats(s);
 /* =============================== BEAVER =============================== */
 /* a beaver: a round brown body in dense fur, a blunt head with small ears and long orange incisors, small handed
    forepaws, big webbed hind feet, and the flat scaly paddle of a tail lying on the ground behind */
-const bvMats = s => mats(s, { fur: ['#7a5234', { lo: .4 }], furD: '#5a3a24', muz: '#a07a5a', tail: ['#3e3a3a', { lo: .3 }], teeth: '#f0a030', foot: '#3a2a22' });
+const bvMats = s => mats(s, { fur: ['#7a5234', { lo: .4 }], head: ['#7a5234', { lo: .4 }], furD: '#5a3a24', muz: '#a07a5a', tail: ['#3e3a3a', { lo: .3 }], teeth: '#f0a030', foot: '#3a2a22' });
 const scales = (s, m) => grain(s, m, (x, y, l, fx, fy) => ((Math.round(fx * 1.4) + Math.round(fy * 1.4)) % 3 === 0 && l > 0 ? 1 : null));
+/* the front (views matched 12 Dec 2026, to the side): on all fours head-on, the blunt head low in front of the round
+   back, small ears, the long orange incisors, short forelegs on dark handed paws and the big webbed hind feet at either
+   side; the paddle lies flat behind, hidden by the body */
 const beaverF = s => { const m = bvMats(s);
-  s.ell(32, 57, 15, 3.4, m.tail); scales(s, m.tail);
-  s.ell(24, 56, 4.6, 2.6, m.foot); s.ell(40, 56, 4.6, 2.6, m.foot);
-  s.ell(32, 45, 13, 12.4, m.fur); soft(s, m.fur, 29, 38, 15, 15);
-  s.ell(22.6, 29.6, 2.6, 2.4, m.fur); s.ell(41.4, 29.6, 2.6, 2.4, m.fur);
-  s.ell(32, 36, 10.4, 8.6, m.fur); soft(s, m.fur, 30, 33, 12, 10, { min: 2 });
-  tube(s, [[24.6, 47.6], [28.6, 46.4]], 2.4, 2, m.furD); tube(s, [[39.4, 47.6], [35.4, 46.4]], 2.4, 2, m.furD); s.ell(29.6, 46.4, 2.2, 1.8, m.foot); s.ell(34.4, 46.4, 2.2, 1.8, m.foot);
-  s.ell(32, 40, 5, 3.6, m.muz); fur(s, m.fur, 1, [19, 30, 45, 56], .7, 4);
-  s.rect(30.6, 42, 2.8, 3.4, m.teeth, { flat: 3 });
+  s.ell(19.6, 57.6, 4.6, 2.2, m.foot); s.ell(44.4, 57.6, 4.6, 2.2, m.foot);
+  s.ell(32, 45, 14.4, 12.4, m.fur); soft(s, m.fur, 29, 37, 16, 15);
+  fur(s, m.fur, 1, [17, 33, 47, 56], .7, 4);
+  tube(s, [[26.4, 49], [26.2, 56.6]], 2.4, 2, m.furD); tube(s, [[37.6, 49], [37.8, 56.6]], 2.4, 2, m.furD); s.ell(26, 57.8, 3, 1.6, m.foot); s.ell(38, 57.8, 3, 1.6, m.foot);
+  s.ell(24.6, 36, 2.4, 2.2, m.head); s.ell(39.4, 36, 2.4, 2.2, m.head);
+  s.ell(32, 42, 8.6, 7.4, m.head); soft(s, m.head, 30, 39, 10, 9, { min: 2 }); contact(s, m.head, m.fur, 1);
+  s.ell(32, 46, 5, 3.4, m.muz); relight(s, m.muz, 31, 45, 5, 4);
+  s.rect(30.6, 48, 2.8, 3.2, m.teeth, { flat: 3 });
   s.outline();
-  stroke(s, 32, 42, 32, 45, '#a86a18', .25); fe(s, 32, 38.6, 1.8, 1.1, INK);
-  eye(s, 27.6, 33.6, { rx: .9, ry: 1 }); eye(s, 36.4, 33.6, { rx: .9, ry: 1 }); };
+  stroke(s, 32, 48, 32, 51, '#a86a18', .25); fe(s, 32, 44.4, 1.8, 1.1, INK);
+  eye(s, 27.8, 40, { rx: .9, ry: 1 }); eye(s, 36.2, 40, { rx: .9, ry: 1 }); };
 const beaverS = s => { const m = bvMats(s);
   s.poly([[18, 52], [4, 51], [2, 54.6], [4, 58], [18, 57.6]], m.tail); s.edges(m.tail); scales(s, m.tail);
   s.ell(22, 57.6, 5, 2.2, m.foot); s.ell(40, 57.8, 3.6, 1.8, m.foot);
@@ -39684,6 +39700,10 @@ own('cinder', cinderF, cinderS, { flies: true });
 own('bogwisp', bogF, bogS, { flies: true });
 own('bubbles', bubblesF, bubblesS, { flies: true });
 own('hollowling', holF, holS, { flies: true });
+/* the farm's hen (D.ANIMALS 'hen') is the chicken's drawing everywhere (docs/creature-polish.md, Farm animals); her own
+   view entries still held the old hen sprite for both views, a profile in each, so she takes the chicken's polished
+   pair: a true front-on front and the same hen in profile (views matched 12 Dec 2026) */
+A.VIEWS.front.hen = A.VIEWS.front.chicken; A.VIEWS.side.hen = A.VIEWS.side.chicken;
 })();
 
 </script>
@@ -43814,6 +43834,36 @@ own('bond_boar', bkF, bkS);
 own('bond_owl', syF, syS, { flies: true });
 own('bond_bear', hcF, hcS);
 A.POLISH6 = { owned: () => OWNED.slice() };
+})();
+
+</script>
+<script>
+/* js/pixel_boss_profiles.js - the town and tower bosses' (A.BIG in js/pixel_bosses.js) side profiles (owner, 12 Dec 2026: "decide which looks best/most realistic and
+   ensure the opposing view matches it like for like", then "Draw 28 profiles"). Each is a true profile facing right,
+   drawn on the 64 x 64 source with the bosses' painter (A.BossPainter, A.FORM) and matching the boss's front drawing
+   like for like: the same pose, height, proportions, features, held things, colours and detail. Registered in
+   A.BIG_VIEWS.side, which the fight stage prefers (js/combat_motion.js fineFoeUrl); the stage mirrors it to face the
+   hero. Pictures (cards, lists, the field guide) keep the front drawing. */
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt; if (!A || !A.BossPainter || !A.BIG_VIEWS) return;
+const PROFILES = {};
+for (const [id, f] of Object.entries(PROFILES)) { const g = () => A.fineFinish(f()); g.hand = true; g.profile = true; A.BIG_VIEWS.side[id] = g; }
+A.PROFILES_BOSS = () => Object.keys(PROFILES);
+})();
+
+</script>
+<script>
+/* js/pixel_miniboss_profiles.js - the mini-bosses' (js/pixel_minibosses.js) side profiles (owner, 12 Dec 2026: "decide which looks best/most realistic and
+   ensure the opposing view matches it like for like", then "Draw 28 profiles"). Each is a true profile facing right,
+   drawn on the 64 x 64 source with the bosses' painter (A.BossPainter, A.FORM) and matching the boss's front drawing
+   like for like: the same pose, height, proportions, features, held things, colours and detail. Registered in
+   A.BIG_VIEWS.side, which the fight stage prefers (js/combat_motion.js fineFoeUrl); the stage mirrors it to face the
+   hero. Pictures (cards, lists, the field guide) keep the front drawing. */
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt; if (!A || !A.BossPainter || !A.BIG_VIEWS) return;
+const PROFILES = {};
+for (const [id, f] of Object.entries(PROFILES)) { const g = () => A.fineFinish(f()); g.hand = true; g.profile = true; A.BIG_VIEWS.side[id] = g; }
+A.PROFILES_MINIBOSS = () => Object.keys(PROFILES);
 })();
 
 </script>
