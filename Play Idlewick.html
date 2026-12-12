@@ -36242,23 +36242,31 @@ const ratMats = s => ({ fur: mat(s, '#8a7e72', { lo: .4 }), head: mat(s, '#8a7e7
   cheese: mat(s, '#f2c94a', { hi: .42, gl: .7 }), rind: mat(s, '#d8902a') });
 const RAT_TOOTH = ['#f8d070', '#c8862a'];
 const ratFront = () => { const s = pane(), m = ratMats(s);
-  tube(s, [[20, 28], [25, 29], [28.5, 27], [28.5, 24], [26.5, 22]], 1.2, .7, m.pink); grain(s, m.pink, (x, y) => ((x + y) % 2 ? 1 : null));
-  s.ell(16, 23, 7, 6.5, m.fur); relight(s, m.fur, 15, 20, 8, 8); s.ell(16, 25.5, 4.4, 3.6, m.belly);
-  s.ell(11.5, 28.6, 2.6, 1.2, m.pink); s.ell(20.5, 28.6, 2.6, 1.2, m.pink);
-  s.ell(10.5, 9, 3, 3.2, m.head); s.ell(21.5, 9, 3, 3.2, m.head); s.ell(16, 13.5, 5.4, 4.6, m.head); relight(s, m.head, 15, 11, 7, 6);
-  s.ell(10.5, 9.5, 1.8, 2, m.pink, { flat: 2 }); s.ell(21.5, 9.5, 1.8, 2, m.pink, { flat: 2 }); s.ell(16, 16.4, 2.6, 1.8, m.belly);
-  /* the cheese: a wedge, its rind along the top, holes, a bite out of the point; front paws at both ends */
-  s.poly([[9, 23.5], [23, 18.5], [23, 23.5]], m.cheese); s.line(9, 23, 23, 18, m.rind, 3); s.line(23, 18, 23, 23, m.rind, 1);
-  s.set(9, 23, null); s.set(10, 23, null); s.set(10, 22, null);
+  /* on all fours as it is side-on, facing us: the head low and forward, the hunched back rising behind it, the tail
+     curling out past one haunch and the cheese on the ground under its near forepaw */
+  tube(s, [[10, 26], [5.5, 27.8], [3, 25.5], [3.2, 22], [5, 20.5]], 1.25, .6, m.pink); grain(s, m.pink, (x, y) => ((x + y) % 2 ? 1 : null));
+  s.ell(8.5, 28.7, 1.7, .9, m.pinkD); s.ell(23.5, 28.7, 1.7, .9, m.pinkD);
+  s.ell(16, 19.6, 8, 7, m.fur); relight(s, m.fur, 12, 13, 11, 10); s.ell(16, 25.4, 3.6, 2, m.belly);
+  tube(s, [[12.4, 23], [12, 26.5], [12.2, 28]], 1.4, 1.1, m.furD); tube(s, [[19.6, 23], [20, 26]], 1.4, 1.1, m.furD); contact(s, [m.furD, m.belly], m.fur);
+  s.ell(12.2, 28.6, 1.8, .9, m.pink);
+  /* the ears, then the head: a domed skull, the snout coming toward us, foreshortened */
+  s.ell(11, 15, 2.4, 2.8, m.head); s.ell(21, 15, 2.4, 2.8, m.head);
+  s.ell(16, 19, 4.4, 3.8, m.head); s.ell(16, 22.2, 2.7, 2.3, m.head); relight(s, m.head, 14.5, 17, 5.5, 6); contact(s, m.head, [m.fur, m.belly], 0);
+  s.ell(11, 15.4, 1.3, 1.7, m.pink, { flat: 2 }); s.ell(21, 15.4, 1.3, 1.7, m.pink, { flat: 2 });
+  A.FORM.vol(s, m.head, 15.4, 18.8, 4.8, 4.6, { lift: .18 }); A.FORM.vol(s, m.head, 15.6, 22, 2.8, 2.4, { lift: .25 });
+  A.FORM.cast(s, m.fur, 17, 22.5, 6.6, 4.6, 1); A.FORM.cast(s, m.fur, 16.6, 20.6, 5, 4, 0);
+  /* the cheese on the ground in front, the forepaw on it */
+  s.poly([[17, 29.5], [18.5, 26.5], [27, 27.8], [27, 29.5]], m.cheese); s.line(18.5, 26.5, 27, 27.8, m.rind, 3); s.line(27, 28, 27, 29, m.rind, 1);
+  s.set(26, 28, null); s.set(26, 27, null);
+  s.ell(20.2, 26.8, 1.6, .9, m.pink);
   s.outline();
-  dots(s, [[14, 22], [19, 21], [21, 22]], m.rind, 1); dots(s, [[17, 22], [12, 23]], m.cheese, 4);
-  dots(s, [[11, 21], [12, 21]], m.pink, 3); dots(s, [[21, 18], [22, 18]], m.pink, 3);
-  s.set(23, 6, null); s.set(23, 7, m.head, 0); s.set(22, 6, m.head, 0);
-  eye(s, 13, 12, { ink: '#1a0e12' }); eye(s, 18, 12, { ink: '#1a0e12' });
-  s.fix(15, 15, '#e07a80'); s.fix(16, 15, '#e07a80'); s.fix(15, 16, '#8a4a50'); s.fix(16, 16, '#8a4a50');
-  s.fix(15, 17, RAT_TOOTH[0]); s.fix(16, 17, RAT_TOOTH[0]); s.fix(15, 18, RAT_TOOTH[1]); s.fix(16, 18, RAT_TOOTH[1]);
-  glint(s, [[9, 15], [8, 14], [9, 17], [8, 18], [22, 15], [23, 14], [22, 17], [23, 18]], '#c8c0b8');
-  dots(s, [[13, 19], [18, 19], [11, 22]], m.fur, 4);
+  dots(s, [[21, 28], [24, 28], [22, 29]], m.rind, 1); dots(s, [[23, 28]], m.cheese, 4);
+  s.set(22, 12, null); s.set(22, 13, null); s.set(21, 13, m.head, 0); s.set(22, 14, m.head, 0);
+  dots(s, [[14, 13], [17, 13], [9, 18], [23, 18], [10, 21]], m.fur, 4);
+  eye(s, 13, 17, { ink: '#1a0e12' }); eye(s, 18, 17, { ink: '#1a0e12' });
+  s.fix(15, 22, '#e07a80'); s.fix(16, 22, '#e07a80'); s.fix(15, 23, '#a85a5e'); s.fix(16, 23, '#a85a5e');
+  s.fix(15, 24, RAT_TOOTH[0]); s.fix(16, 24, RAT_TOOTH[0]); s.fix(15, 25, RAT_TOOTH[1]); s.fix(16, 25, RAT_TOOTH[1]);
+  glint(s, [[11, 21], [10, 20], [11, 23], [10, 24], [20, 21], [21, 20], [20, 23], [21, 24]], '#c8c0b8');
   return s; };
 const ratSide = () => { const s = pane(), m = ratMats(s);
   tube(s, [[7, 24], [3.5, 26.8], [1.5, 24], [2, 20.5], [4.5, 18.5]], 1.25, .6, m.pink); grain(s, m.pink, (x, y) => ((x + y) % 2 ? 1 : null));
@@ -36298,12 +36306,14 @@ const mudBoot = (s, m, sx, sy, d) => { const X = x => sx + d * x;
   s.rect(Math.min(X(1), X(3)), sy - 2, 2, 2, m.buckle); };
 const mudFront = () => { const s = pane(), m = mudMats(s);
   s.ell(16, 28.6, 12.5, 1.6, m.mudD, { flat: 1 });
-  tube(s, [[16, 12], [15, 7], [12.5, 3.5]], 1, .5, m.reed); tube(s, [[17, 12], [19.5, 8], [22, 7]], .9, .5, m.reed); s.ell(12, 3.5, 1.4, 1, m.reed);
+  tube(s, [[15.5, 12], [14.8, 7.5], [13.5, 5]], 1, .5, m.reed); tube(s, [[17.5, 12], [18.2, 8.5], [18.6, 6]], .9, .5, m.reed); s.ell(13.2, 5, 1.4, 1, m.reed);
+  /* the boot it swallowed sticks out of its back, as side-on: from in front only the heel and the sole's edge show over
+     its shoulder, toe away from us */
+  s.poly([[7.5, 16], [8, 10], [12, 9.5], [12.5, 16]], m.boot); s.edges(m.boot); s.line(8, 9, 12, 8.6, m.sole, 3); s.line(8.5, 9.6, 11.5, 9.4, m.sole, 1);
   s.ell(16, 21, 10, 7.6, m.mud); s.ell(12, 15.5, 4.5, 3.6, m.mud); s.ell(19.5, 14.5, 4.6, 3.8, m.mud);
   s.ell(6.2, 23.5, 2.4, 2.6, m.mud); s.ell(25.5, 24, 2.4, 2.4, m.mud); relight(s, m.mud, 13, 15, 12, 11);
   /* drips running down */
   tube(s, [[8, 24], [8, 27]], 1, .7, m.mud, { flat: 2 }); tube(s, [[22, 26], [22.5, 28]], .9, .6, m.mud, { flat: 1 });
-  mudBoot(s, m, 25, 21, 1);
   for (const [x, y, r] of [[9, 19, 1.2], [21, 26, 1.1], [12, 25.5, 1]]) s.ell(x, y, r, r, m.peb);
   s.outline();
   dots(s, [[10, 14], [17, 12], [13, 17], [7, 21]], m.wet, 4); dots(s, [[18, 13], [11, 15], [20, 12]], m.wet, 3);
@@ -36401,11 +36411,12 @@ const slingArc = (s, cx, cy, r, a0, a1) => { for (let a = a0; a <= a1; a += .16)
 const slingFront = () => { const s = pane(), m = slingMats(s);
   s.rect(13, 24, 2, 4, m.skinD); s.rect(17, 24, 2, 4, m.skin); s.ell(13, 28.6, 2.6, 1.3, m.skinD); s.ell(19, 28.6, 2.6, 1.3, m.skin);
   slab(s, [[12, 15], [20, 15], [21, 24], [19, 25], [17, 24], [15, 25], [13, 24], [11, 24]], m.jerk); s.line(12, 16, 19, 22, m.strap, 2); s.rect(11, 21, 10, 1, m.belt);
-  /* the gravel pouch on its hip, the hand in it */
-  s.ell(10, 22.5, 2.6, 2.4, m.pouch); tube(s, [[11.5, 16], [10, 19], [10, 21]], 1.4, 1.2, m.skin); s.ell(10, 21, 1.5, 1.3, m.skin);
-  /* the sling arm up, the cord, the pebble flying round */
-  tube(s, [[20.5, 16], [23, 13], [24.5, 9.5]], 1.5, 1.2, m.skin); s.ell(24.5, 8.6, 1.6, 1.5, m.skin);
-  s.line(25, 7, 27, 3, m.cord, 2); s.ell(28, 2.5, 1.3, 1.2, m.peb);
+  /* as side-on: the sling whirling over its head in its right hand (our left), its left hand pointing at the target,
+     which is us; the gravel pouch on its hip */
+  s.ell(10, 22.5, 2.6, 2.4, m.pouch);
+  tube(s, [[11.5, 16], [9, 13], [7.5, 9.5]], 1.5, 1.2, m.skin); s.ell(7.5, 8.6, 1.6, 1.5, m.skin);
+  s.line(7, 7, 5, 3, m.cord, 2); s.ell(4, 2.5, 1.3, 1.2, m.peb);
+  tube(s, [[20.5, 16], [21.5, 18], [21, 19.5]], 1.5, 1.2, m.skin); s.ell(21, 19.8, 1.7, 1.6, m.skin); A.FORM.vol(s, m.skin, 20.8, 19.6, 1.8, 1.7, { lift: .2 });
   /* swept-back ears, the head, the headband and its feather */
   s.poly([[11, 8], [3.5, 6], [5, 8], [11, 11.5]], m.head); s.poly([[21, 8], [28.5, 6], [27, 8], [21, 11.5]], m.head);
   s.ell(16, 9.5, 6, 5.5, m.head); relight(s, m.head, 14, 7, 9, 7);
@@ -36413,7 +36424,7 @@ const slingFront = () => { const s = pane(), m = slingMats(s);
   s.outline();
   dots(s, [[8, 1], [7, 0]], m.band, 2); dots(s, [[9, 3], [10, 4]], m.feather, 1);
   dots(s, [[9, 22], [10, 23]], m.peb, 4); dots(s, [[11, 22]], m.peb, 3);
-  slingArc(s, 25, 6, 5.5, -3.5, -1.3);
+  slingArc(s, 7, 6, 5.5, -1.84, .36);
   gobFace(s, m, ['bbb...bb.', '.ss...Ee.', '......pe.', '....n....', '...NNs...', '.........', '..mmmr...'], 12, 7);
   return s; };
 const slingSide = () => { const s = pane(), m = slingMats(s);
@@ -36434,8 +36445,8 @@ const slingSide = () => { const s = pane(), m = slingMats(s);
 own1('goblin_slinger', slingFront, slingSide);
 
 /* ================= Goblin hexer (Willowbrook, Lv 7): read half a spellbook; green sparks and confident shouting ===== */
-/* a goblin in a patched violet robe and a stolen striped stocking for a wizard's hat, flopping over with a bobble; its
-   mouth wide open mid-shout, one hand flung up crackling with green sparks; signature: the half of a spellbook it
+/* a goblin in a patched violet robe and a stolen striped stocking for a wizard's hat, flopping back with a bobble; its
+   mouth wide open mid-shout, one hand thrust out crackling with green sparks; signature: the half of a spellbook it
    owns, held open, the back pages torn away */
 const hexMats = s => Object.assign(gobMats(s, '#7aa65a', '#5c3a6e'), { patch: mat(s, '#b0904a'), hat: mat(s, '#e2d4b4'), hatR: mat(s, '#b03a3a'), cover: mat(s, '#6a3a24'), page: mat(s, '#eee2c4'), rope: mat(s, '#a88a5a') });
 const SPARK = ['#f0ffb0', '#a8f060', '#5ac838'];
@@ -36444,8 +36455,6 @@ const hexFront = () => { const s = pane(), m = hexMats(s);
   s.ell(12.5, 29, 2.4, 1, m.skinD); s.ell(19.5, 29, 2.4, 1, m.skin);
   slab(s, [[11, 15], [21, 15], [23.5, 28.6], [21, 27.6], [18.5, 28.6], [16, 27.6], [13.5, 28.6], [11, 27.6], [8.5, 28.6]], m.jerk); s.line(16, 22, 15, 27, m.jerkD, 1);
   s.rect(18, 23, 3, 3, m.patch); s.rect(10, 20, 13, 1, m.rope);
-  /* the right hand flung up, fingers spread, sparks off it */
-  tube(s, [[21, 16], [24, 13], [25.5, 9.5]], 1.5, 1.2, m.jerk); s.ell(25.6, 8.4, 1.7, 1.6, m.skin); s.line(24, 7, 23.5, 6, m.skin, 3); s.line(27, 7, 28, 6, m.skin, 2);
   /* the book in the left hand: the front cover and its pages, the back half torn off at the spine */
   tube(s, [[11, 16], [9, 19], [9.5, 21]], 1.5, 1.2, m.jerk);
   s.poly([[3, 18], [9.5, 19.5], [9.5, 24.5], [3, 23]], m.cover); s.poly([[4, 18.5], [9.5, 19.7], [9.5, 23.5], [4, 22.2]], m.page); s.poly([[9.5, 19.5], [12, 18.6], [11, 20.5], [12.5, 21.5], [11, 23], [12, 24], [9.5, 24.5]], m.page);
@@ -36454,11 +36463,13 @@ const hexFront = () => { const s = pane(), m = hexMats(s);
   s.poly([[11, 10], [2.5, 9], [4, 11], [11, 13.5]], m.head); s.poly([[21, 10], [28.5, 11], [27, 12.5], [21, 13.5]], m.head);
   s.ell(16, 10.5, 6, 5.3, m.head); relight(s, m.head, 14, 8, 9, 7);
   /* the stocking hat: a band, the crown, the long tail flopped over to the right */
-  s.ell(16, 5, 6.4, 3.4, m.hat); tube(s, [[18, 3], [23.5, 2], [27, 4.5], [28, 8]], 2.2, 1.1, m.hat); s.rect(9.5, 6, 13, 2, m.hat); s.ell(28.4, 9.4, 1.8, 1.8, m.hatR);
-  swap(s, m.hat, m.hatR, (x, y) => (y === 6 || y === 7) ? false : ((x + y) >> 1) % 2 === 0);
+  s.ell(16, 5, 6.4, 3.4, m.hat); tube(s, [[14, 3], [8.5, 2], [5, 4.5], [4, 8]], 2.2, 1.1, m.hat); s.rect(9.5, 6, 13, 2, m.hat); s.ell(3.6, 9.4, 1.8, 1.8, m.hatR);
+  swap(s, m.hat, m.hatR, (x, y) => (y === 6 || y === 7) ? false : ((x - y) >> 1) % 2 === 0);
+  /* as side-on: its left hand (our right) thrust out at us at shoulder height, fingers spread, sparks off it */
+  tube(s, [[21, 16.5], [23.5, 16.5], [24.5, 15]], 1.5, 1.2, m.jerk); s.ell(24.8, 14.6, 1.8, 1.7, m.skin); s.line(24, 13, 23.6, 12, m.skin, 3); s.line(26.4, 13.2, 27.4, 12.4, m.skin, 2); s.line(26.6, 14.8, 27.8, 14.6, m.skin, 2);
   s.outline();
   dots(s, [[5, 20], [6, 20], [7, 21], [5, 22], [7, 22]], m.cover, 1); s.fix(6, 21, SPARK[2]);
-  sparks(s, [[25, 4, 0], [25, 3, 1], [24, 4, 1], [26, 4, 1], [25, 5, 2], [29, 3, 0], [29, 2, 2], [28, 3, 2], [30, 3, 2], [23, 2, 1], [27, 1, 2], [31, 5, 1], [22, 5, 2]]);
+  sparks(s, [[28, 11, 0], [28, 10, 1], [27, 11, 1], [29, 11, 1], [28, 12, 2], [29, 16, 0], [29, 17, 2], [30, 16, 2], [26, 9, 1], [24, 10, 2], [30, 14, 1], [28, 18, 1], [31, 18, 2]]);
   gobFace(s, m, ['b.......b', '.bb...bb.', '.Ee...Ee.', '.ep...pe.', '....n....', '...NNs...', '...mmm...', '..mtrtm..', '...mmm...'], 12, 7);
   return s; };
 const hexSide = () => { const s = pane(), m = hexMats(s);
@@ -36489,16 +36500,16 @@ const bruteMats = s => { const k = '#628f44'; return Object.assign(gobMats(s, k,
 const fieldGate = (s, m, x0, y0, w, h) => { for (let i = 0; i < w; i += 3) s.rect(x0 + i, y0, 2, h, m.gate); s.rect(x0, y0, w, 2, m.gate); s.rect(x0, y0 + h - 2, w, 2, m.gate);
   s.line(x0 + 1, y0 + h - 2, x0 + w - 2, y0 + 1, m.gateD, 2); s.line(x0 + 1, y0 + h - 3, x0 + w - 3, y0 + 1, m.gateD, 3); s.rect(x0 + w - 1, y0 + 2, 2, 2, m.iron); s.rect(x0 + w - 1, y0 + h - 4, 2, 2, m.iron); };
 const bruteFront = () => { const s = pane(), m = bruteMats(s);
-  /* the gate, upright behind its right shoulder, held at the bottom rail */
-  fieldGate(s, m, 20, 0, 11, 11);
+  /* as side-on: the gate swung up behind its right shoulder (our left) in its right hand, the left fist out at us */
+  fieldGate(s, m, 1, 0, 11, 11);
   s.rect(9, 23, 5, 5, m.leg); s.rect(18, 23, 5, 5, m.leg); s.ell(10.5, 28.6, 4, 1.4, m.leg); s.ell(21.5, 28.6, 4, 1.4, m.leg);
   /* the trunk in three masses, each its own volume */
   s.ell(16, 21, 7.4, 4.6, m.belly); s.ell(11.6, 15, 5.4, 4.4, m.pecL); s.ell(20.4, 15, 5.4, 4.4, m.pecR); contact(s, [m.pecL, m.pecR], m.belly); contact(s, m.pecL, m.pecR, 0);
   slab(s, [[10, 23], [22, 23], [21, 26.5], [18, 25.5], [16, 27], [14, 25.5], [11, 26.5]], m.jerk); s.rect(9, 22, 14, 2, m.rope); s.ell(19.5, 21.5, 2.4, 1.6, m.bread);
   s.line(9, 12, 21, 23, m.strap, 2);
-  /* arms like hams: the left down to a fist at the knee, the right up on the gate */
-  s.ell(5.8, 15, 3.4, 3.6, m.arm); tube(s, [[5.5, 17], [4.5, 21], [5, 23]], 2.6, 2.2, m.arm); s.ell(5.3, 24.6, 2.8, 2.5, m.arm); contact(s, m.arm, [m.pecL, m.belly]);
-  s.ell(26.4, 14.5, 3.4, 3.6, m.arm2); tube(s, [[27, 13], [28, 10.5], [26.5, 10]], 2.4, 2.1, m.arm2); s.ell(25.8, 10.6, 2.4, 2.2, m.arm2); contact(s, m.arm2, [m.pecR, m.gate]);
+  /* arms like hams: the right up on the gate, the left fist thrust out at us */
+  s.ell(5.6, 14.5, 3.4, 3.6, m.arm); tube(s, [[5, 13], [4, 10.5], [5.5, 10]], 2.4, 2.1, m.arm); s.ell(6.2, 10.6, 2.4, 2.2, m.arm); contact(s, m.arm, [m.pecL, m.gate]);
+  s.ell(26.2, 15, 3.4, 3.6, m.arm2); tube(s, [[26, 17], [25, 19.5], [23.6, 20]], 2.6, 2.2, m.arm2); s.ell(23.2, 20, 2.8, 2.6, m.arm2); A.FORM.vol(s, m.arm2, 22.8, 19.6, 3, 2.8, { lift: .2 }); contact(s, m.arm2, [m.pecR, m.belly]);
   /* the small head, sunk low; ears like cut corners */
   s.poly([[12, 7.5], [7.5, 6], [12, 10.5]], m.head); s.poly([[20, 7.5], [24.5, 6], [20, 10.5]], m.head);
   s.ell(16, 8, 4.6, 4.2, m.head); s.poly([[11.5, 9], [20.5, 9], [20, 13], [12, 13]], m.head); relight(s, m.head, 15, 6, 6, 6); contact(s, m.head, [m.pecL, m.pecR], 0);
@@ -36536,22 +36547,23 @@ own1('goblin_brute', bruteFront, bruteSide);
    slung over its shoulder, patched and roped, a brown-and-white calfskin hanging out of the neck */
 const raidMats = s => Object.assign(gobMats(s, '#7fae5c', '#8a3e2e'), { hood: mat(s, '#3e3428'), sack: mat(s, '#c8ae80', { lo: .38 }), sackD: mat(s, '#8a7048'), hide: mat(s, '#8a5232', { hi: .34 }), feather: mat(s, '#f4ece0'), tip: mat(s, '#b0602e'), rope: mat(s, '#5a3e24') });
 const raidFront = () => { const s = pane(), m = raidMats(s);
-  /* the sack over its left shoulder (our right), hanging to its knee */
-  s.ell(23, 17.5, 6.6, 8.6, m.sack); s.ell(21.5, 8.5, 3.4, 3, m.sack); relight(s, m.sack, 21, 12, 8, 11); s.rect(24, 19, 3, 3, m.sackD);
-  s.poly([[19, 4.5], [22.5, 2], [26.5, 2.5], [28.5, 5.5], [27, 8], [25, 6.5], [23, 8.5], [20.5, 7]], m.hide); s.edges(m.hide); s.rect(19, 9, 5, 2, m.rope);
+  /* the sack over its right shoulder (our left), hanging to its knee, held by the neck; the dagger low in its left
+     hand (our right), the hand that holds it out in profile */
+  s.ell(9, 17.5, 6.6, 8.6, m.sack); s.ell(10.5, 8.5, 3.4, 3, m.sack); relight(s, m.sack, 7, 12, 8, 11); s.rect(5, 19, 3, 3, m.sackD);
+  s.poly([[13, 4.5], [9.5, 2], [5.5, 2.5], [3.5, 5.5], [5, 8], [7, 6.5], [9, 8.5], [11.5, 7]], m.hide); s.edges(m.hide); s.rect(8, 9, 5, 2, m.rope);
   s.rect(12, 24, 3, 4, m.skinD); s.rect(17, 24, 3, 4, m.skin); s.ell(12.5, 28.6, 2.8, 1.3, m.skinD); s.ell(19.5, 28.6, 2.8, 1.3, m.skin);
-  slab(s, [[11, 15], [20, 15], [21, 24], [19, 25.5], [17, 24], [15, 25.5], [13, 24], [11, 25.5], [10, 24]], m.jerk); s.rect(10, 21, 11, 2, m.belt); s.line(11, 21, 20, 13, m.rope, 2);
-  tube(s, [[10.5, 16], [9, 20], [9, 22]], 1.6, 1.3, m.skin); s.ell(9, 23, 1.7, 1.5, m.skin); s.line(8, 24, 6, 28, m.knife, 3); s.line(9, 24, 7, 28, m.knife, 1);
-  tube(s, [[20, 16], [21, 13], [21, 11]], 1.5, 1.3, m.skin); s.ell(21, 10.5, 1.6, 1.4, m.skin);
+  slab(s, [[11, 15], [20, 15], [21, 24], [19, 25.5], [17, 24], [15, 25.5], [13, 24], [11, 25.5], [10, 24]], m.jerk); s.rect(10, 21, 11, 2, m.belt); s.line(20, 21, 12, 13, m.rope, 2);
+  tube(s, [[21, 16], [22.5, 20], [22.5, 22]], 1.6, 1.3, m.skin); s.ell(22.5, 23, 1.7, 1.5, m.skin); s.line(23.5, 24, 25.5, 28, m.knife, 3); s.line(22.5, 24, 24.5, 28, m.knife, 1);
+  tube(s, [[12, 16], [11, 13], [11, 11]], 1.5, 1.3, m.skin); s.ell(11, 10.5, 1.6, 1.4, m.skin);
   /* the cowl, the ears out through slits, the face in its shadow */
   s.poly([[11, 9], [3, 6], [5, 9], [11, 12]], m.head); s.poly([[20, 9], [27, 7], [25, 10], [20, 12]], m.head);
   s.ell(15.5, 9, 6.4, 6.4, m.hood); s.poly([[9.5, 9], [21.5, 9], [21.5, 15], [9.5, 15]], m.hood); relight(s, m.hood, 13, 5, 9, 9); contact(s, m.hood, m.sack, 0);
   s.ell(15.5, 10.5, 4.4, 4, m.head); relight(s, m.head, 15, 9, 6, 5); grain(s, m.head, (x, y, l) => (y <= 8 ? 1 : null));
-  tube(s, [[11.5, 4], [10, 0.5]], 1.3, .8, m.feather);
+  tube(s, [[19.5, 4], [21, 0.5]], 1.3, .8, m.feather);
   s.outline();
-  dots(s, [[9, 0], [10, 0]], m.tip, 2); dots(s, [[11, 2], [12, 3]], m.feather, 1);
-  for (const [x, y] of [[22, 4], [23, 4], [22, 5], [26, 5], [27, 5], [26, 6], [24, 3]]) s.fix(x, y, HIDE_SPOT_R);
-  dots(s, [[24, 19], [26, 21], [25, 20]], m.rope, 1);
+  dots(s, [[22, 0], [21, 0]], m.tip, 2); dots(s, [[20, 2], [19, 3]], m.feather, 1);
+  for (const [x, y] of [[9, 4], [8, 4], [9, 5], [5, 5], [4, 5], [5, 6], [7, 3]]) s.fix(x, y, HIDE_SPOT_R);
+  dots(s, [[7, 19], [5, 21], [6, 20]], m.rope, 1);
   gobFace(s, m, ['.........', '..bb.bb..', '..Ee.Ee..', '...n.....', '...Ns....', '..mmmmt..'], 11, 8);
   return s; };
 const HIDE_SPOT_R = '#ece4d4';
@@ -36583,17 +36595,19 @@ const canes = (s, m, cx, cy, rx, ry, n, side) => { s.ell(cx, cy, rx, ry, m.caneD
   for (let i = 0; i < n; i++) { const a = Math.PI * (1.08 + i * .84 / (n - 1)), x = cx + Math.cos(a) * rx * .78, y = cy + Math.sin(a) * ry * .78; const tx = x + Math.cos(a) * 3.4 + (side || 0), ty = y + Math.sin(a) * 3.4 - .6;
     tube(s, [[cx + Math.cos(a) * rx * .3, cy + Math.sin(a) * ry * .3], [x, y], [tx, ty]], 1.3, .6, m.cane); s.set(Math.round(tx + Math.cos(a)), Math.round(ty + Math.sin(a)), m.thorn, 2); } };
 const bramFront = () => { const s = pane(), m = bramMats(s);
+  /* low to the ground as it is side-on, the bramble back the same height, the face down in front with the snout
+     coming toward us and its dark nose on the end */
   s.ell(11.5, 28.6, 2.2, 1, m.fur); s.ell(20.5, 28.6, 2.2, 1, m.fur);
-  canes(s, m, 16, 20, 11, 8.6, 7, 0);
-  s.ell(16, 23, 6.6, 5.4, m.face); relight(s, m.face, 15, 20, 8, 7);
-  s.ell(16, 25.2, 2.6, 2, m.fur); s.ell(16, 26.2, 1.6, 1, m.nose);
+  canes(s, m, 16, 21, 10.6, 7.4, 7, 0);
+  s.ell(16, 23.4, 5.4, 4.4, m.face); relight(s, m.face, 15, 21, 7, 6);
+  s.ell(16, 26, 2.5, 1.9, m.face); A.FORM.vol(s, m.face, 15.6, 25.6, 2.6, 2, { lift: .2 }); s.ell(16, 25.6, 1.4, 1.1, m.nose);
   s.outline();
   /* berries and a flower in the canes */
-  for (const [x, y] of [[8, 15], [21, 12], [13, 11], [24, 17]]) { s.set(x, y, m.berry, 3); s.set(x + 1, y, m.berry, 2); s.set(x, y + 1, m.berry, 2); s.set(x + 1, y + 1, m.berry, 1); s.fix(x, y, '#c8a8e0'); }
-  for (const [x, y] of [[17, 11], [16, 10], [18, 10], [16, 12], [18, 12]]) s.set(x, y, m.petal, 3); s.fix(17, 11, '#f0c840');
-  eye(s, 13, 21, { ink: '#1e1214' }); eye(s, 19, 21, { ink: '#1e1214' });
-  s.fix(15, 26, '#6a4040'); s.fix(17, 26, '#6a4040'); dots(s, [[15, 28], [16, 28], [17, 28]], m.fur, 0);
-  glint(s, [[11, 24], [21, 24]], '#e8a090');
+  for (const [x, y] of [[8, 17], [21, 14], [12, 14], [24, 19]]) { s.set(x, y, m.berry, 3); s.set(x + 1, y, m.berry, 2); s.set(x, y + 1, m.berry, 2); s.set(x + 1, y + 1, m.berry, 1); s.fix(x, y, '#c8a8e0'); }
+  for (const [x, y] of [[17, 13], [16, 12], [18, 12], [16, 14], [18, 14]]) s.set(x, y, m.petal, 3); s.fix(17, 13, '#f0c840');
+  eye(s, 13, 21, { ink: '#1e1214' }); eye(s, 18, 21, { ink: '#1e1214' });
+  s.fix(15, 25, '#6a4040'); s.fix(17, 25, '#6a4040'); dots(s, [[15, 28], [16, 28], [17, 28]], m.fur, 0);
+  glint(s, [[12, 24], [20, 24]], '#e8a090');
   return s; };
 const bramSide = () => { const s = pane(), m = bramMats(s);
   s.ell(10, 28.6, 2.2, 1, m.fur); s.ell(19, 28.6, 2.2, 1, m.fur);
@@ -36616,21 +36630,24 @@ const mothMats = s => ({ wing: mat(s, '#c8a050', { lo: .42 }), wingB: mat(s, '#a
 const LIGHT_POOL = ['#5a4a2a', '#7a6430', '#9a8038'];
 const pool = (s, cx, w) => { for (let x = -w; x <= w; x++) { const k = Math.abs(x) / w; s.fix(cx + x, 30, LIGHT_POOL[k < .35 ? 2 : k < .7 ? 1 : 0]); if (k < .5) s.fix(cx + x, 29, LIGHT_POOL[k < .25 ? 1 : 0]); } };
 const mothFront = () => { const s = pane(), m = mothMats(s);
-  /* upper wings, then the smaller lower wings */
+  /* flying at us as it flies side-on: the wings raised in a V over its back, the legs hanging, the lantern abdomen
+     trailing behind and below the furry thorax, glowing under it */
   for (const d of [-1, 1]) { const X = x => 16 + d * x;
-    s.poly([[X(1), 9], [X(6), 4], [X(12), 3], [X(15), 6], [X(14), 11], [X(9), 15], [X(2), 15]], m.wing);
-    s.poly([[X(1), 15], [X(8), 15], [X(11), 19], [X(9), 23], [X(4), 23], [X(1), 20]], m.wingB);
-    s.line(X(2), 11, X(13), 5, m.vein, 1); s.line(X(2), 13, X(12), 11, m.vein, 1); s.line(X(2), 17, X(8), 21, m.vein, 1);
-    s.ell(X(9), 9, 2.4, 2.2, m.spot, { flat: 2 }); s.ell(X(9), 9, 1.2, 1, m.vein, { flat: 1 }); }
-  relight(s, m.wing, 11, 4, 16, 11, { max: 3 }); s.edges(m.wingB);
-  /* the lantern abdomen, ribbed, and the furry thorax */
-  s.ell(16, 20.5, 2.8, 4.6, m.lamp); s.ell(16, 13, 3.2, 3.2, m.fluff); s.ell(16, 9, 2.6, 2.2, m.body);
-  tube(s, [[15, 7], [13, 3], [10, 1.5]], .9, .6, m.feel); tube(s, [[17, 7], [19, 3], [22, 1.5]], .9, .6, m.feel);
+    s.poly([[X(1), 14], [X(6), 15], [X(10), 18], [X(8.5), 21.5], [X(3.5), 20.5], [X(1), 17]], m.wingB);
+    s.poly([[X(1), 13], [X(4), 7], [X(9), 2.5], [X(13.5), 2], [X(15), 5], [X(12.5), 10.5], [X(5), 15]], m.wing);
+    s.line(X(2), 12, X(12), 4, m.vein, 1); s.line(X(3), 13.5, X(13), 8, m.vein, 1); s.line(X(2), 16.5, X(7), 20, m.vein, 1);
+    s.ell(X(9.5), 6.5, 2.4, 2.2, m.spot, { flat: 2 }); s.ell(X(9.5), 6.5, 1.2, 1, m.vein, { flat: 1 }); }
+  relight(s, m.wing, 10, 2, 16, 12, { max: 3 }); s.edges(m.wingB);
+  /* the legs, the lantern behind, the thorax, the head */
+  s.ell(16, 21, 2.8, 3, m.lamp);
+  for (const d of [-1, 1]) for (const [x0, x1, y1] of [[2, 4.6, 21.5], [2.8, 6, 19.8], [2.4, 5.4, 22.6]]) s.line(16 + d * x0, 17, 16 + d * x1, y1, m.body, 1);
+  s.ell(16, 15.6, 3.3, 2.9, m.fluff); s.ell(16, 12.8, 2.5, 2.1, m.body);
+  tube(s, [[15, 11], [13, 7], [10.5, 5.5]], .9, .6, m.feel); tube(s, [[17, 11], [19, 7], [21.5, 5.5]], .9, .6, m.feel);
   s.outline();
-  for (const y of [18, 20, 22]) { s.set(14, y, m.lamp, 1); s.set(18, y, m.lamp, 1); s.set(16, y, m.lamp, 4); }
-  for (const [x, y] of [[12, 3], [11, 2], [20, 3], [21, 2], [13, 4], [19, 4]]) s.fix(x, y, '#e8d8b0');
-  eye(s, 14, 8, { kind: 'big', white: '#2a2a3a', ink: '#120e1a' }); eye(s, 17, 8, { kind: 'big', white: '#2a2a3a', ink: '#120e1a' }); s.fix(15, 8, '#3a3446'); s.fix(18, 8, '#3a3446');
-  for (const [x, y] of [[11, 22], [21, 22], [16, 26], [13, 25], [19, 25]]) s.fix(x, y, '#ffe08a'); s.fix(16, 27, '#c89a40');
+  for (const y of [20, 22]) { s.set(14, y, m.lamp, 1); s.set(18, y, m.lamp, 1); } s.set(16, 21, m.lamp, 4); s.set(16, 23, m.lamp, 4);
+  for (const [x, y] of [[12, 7], [11, 6], [20, 7], [21, 6], [13, 8], [19, 8]]) s.fix(x, y, '#e8d8b0');
+  eye(s, 14, 12, { kind: 'big', white: '#2a2a3a', ink: '#120e1a' }); eye(s, 17, 12, { kind: 'big', white: '#2a2a3a', ink: '#120e1a' }); s.fix(15, 12, '#3a3446'); s.fix(18, 12, '#3a3446');
+  for (const [x, y] of [[11, 24], [21, 24], [16, 26], [13, 25], [19, 25]]) s.fix(x, y, '#ffe08a'); s.fix(16, 27, '#c89a40');
   pool(s, 16, 7);
   return s; };
 const mothSide = () => { const s = pane(), m = mothMats(s);
@@ -36657,24 +36674,28 @@ own1('lanternmoth', mothFront, mothSide, { flies: true });
 const rillMats = s => ({ skin: mat(s, '#4f9c91', { lo: .4 }), head: mat(s, '#4f9c91', { lo: .4 }), belly: mat(s, '#b8d8b0'), fin: mat(s, '#e09048', { hi: .35 }), gill: mat(s, '#e86a5a'), leg: mat(s, '#3e7e76'), jaw: mat(s, '#3a7a72'), shrimp: mat(s, '#f08a7a') });
 const RILL_SPOT = '#2a5a54', RILL_MOUTH = '#2a1018', RILL_TOOTH = '#f4f0e0';
 const rillFront = () => { const s = pane(), m = rillMats(s);
-  /* splayed front legs, webbed feet */
-  tube(s, [[10, 21], [6, 24], [5, 28.4]], 1.6, 1.2, m.leg); tube(s, [[22, 21], [26, 24], [27, 28.4]], 1.6, 1.2, m.leg);
-  for (const [x, d] of [[5, -1], [27, 1]]) { s.line(x, 29, x + d * 3, 29, m.leg, 2); s.line(x, 29, x - d, 29, m.leg, 2); }
-  /* the fin crest behind the head, the gills fanned out */
-  s.poly([[13, 9], [16, 2], [19, 9]], m.fin); s.edges(m.fin);
-  for (const d of [-1, 1]) for (let i = 0; i < 3; i++) tube(s, [[16 + d * 7, 13 + i * 1.5], [16 + d * (10 + i), 10 + i * 3.2]], 1, .7, m.gill);
-  /* the body low behind, the broad flat head, the great jaw */
-  s.ell(16, 22, 8, 5, m.skin); s.ell(16, 24.5, 5, 2.4, m.belly);
-  s.ell(16, 13, 7.4, 4.6, m.head); relight(s, m.head, 14, 10, 9, 6);
-  s.poly([[8, 15], [24, 15], [23, 21], [9, 21]], m.jaw); s.edges(m.jaw); contact(s, m.jaw, m.skin, 0);
+  /* low on its four splayed legs as it is side-on, coming at us: the sail along its back seen end-on as a spiny crest
+     over its head, the frilly gills fanned out either side, the broad flat head and the great underslung jaw */
+  s.poly([[13.5, 18], [14, 12.5], [15, 14], [16, 10.5], [17, 14], [18, 12.5], [18.5, 18]], m.fin); s.edges(m.fin);
+  for (const x of [14, 16, 18]) s.line(x, x === 16 ? 11.5 : 13.5, x, 17, m.fin, 1);
+  /* the far (hind) legs in shadow, the body behind the head */
+  tube(s, [[11, 24], [9, 26.5], [9.5, 28.6]], 1.2, 1, m.jaw); tube(s, [[21, 24], [23, 26.5], [22.5, 28.6]], 1.2, 1, m.jaw);
+  s.ell(16, 22.5, 7, 4.2, m.skin); relight(s, m.skin, 13, 19, 9, 6); s.ell(16, 25.6, 5, 1.4, m.belly);
+  /* the near forelegs splayed out, webbed feet */
+  tube(s, [[10.5, 22], [7, 24.5], [6, 28.4]], 1.5, 1.1, m.leg); tube(s, [[21.5, 22], [25, 24.5], [26, 28.4]], 1.5, 1.1, m.leg);
+  s.line(4.5, 29, 7.5, 29, m.leg, 2); s.line(24.5, 29, 27.5, 29, m.leg, 2); s.line(8, 29, 11, 29, m.jaw, 1); s.line(21, 29, 24, 29, m.jaw, 1);
+  /* the gills behind the head, three frills a side */
+  for (const d of [-1, 1]) for (let i = 0; i < 3; i++) tube(s, [[16 + d * 4.5, 17.5 + i * 1.5], [16 + d * (8.2 + i * .4), 14 + i * 2.6]], 1, .7, m.gill);
+  /* the head: broad and flat, the eyes up on its corners */
+  s.ell(16, 18.4, 5.8, 3.2, m.head); s.ell(12.6, 16.4, 1.8, 1.4, m.head); s.ell(19.4, 16.4, 1.8, 1.4, m.head); relight(s, m.head, 14, 15.5, 7, 4);
+  s.poly([[10.5, 20.5], [21.5, 20.5], [21, 24.5], [11, 24.5]], m.jaw); s.edges(m.jaw); contact(s, m.jaw, m.skin, 0); contact(s, m.head, m.fin, 0);
   s.outline();
-  /* the gape: a dark mouth with needle teeth top and bottom, the shrimp hanging out of the corner */
-  for (let x = 10; x <= 22; x++) { s.set(x, 16, m.jaw, 0); s.set(x, 17, m.jaw, 0); }
-  for (let x = 10; x <= 22; x += 2) s.fix(x, 16, RILL_TOOTH); for (let x = 11; x <= 21; x += 2) s.fix(x, 17, RILL_TOOTH);
-  s.ell(22.5, 19, 1.4, 1.2, m.shrimp, { flat: 3 }); dots(s, [[23, 20], [24, 21], [24, 22]], m.shrimp, 2); s.fix(24, 23, '#c85a5a'); s.fix(22, 18, '#1a1018');
-  for (const [x, y] of [[11, 11], [20, 10], [9, 22], [22, 23], [16, 20]]) s.fix(x, y, RILL_SPOT);
-  eye(s, 12, 11, { kind: 'big', white: '#e8e070', ink: '#1a1418' }); eye(s, 19, 11, { kind: 'big', white: '#e8e070', ink: '#1a1418' });
-  glint(s, [[13, 9], [21, 9], [7, 20]], '#d8f4f0');
+  /* the gape: needle teeth top and bottom, the shrimp hanging out of the front */
+  for (let x = 11; x <= 21; x++) s.set(x, 21, m.jaw, 0); for (let x = 12; x <= 20; x += 2) { s.fix(x, 20, RILL_TOOTH); s.fix(x + 1, 21, RILL_TOOTH); }
+  s.ell(18, 23, .8, .8, m.shrimp); dots(s, [[17, 22], [18, 24], [19, 25], [19, 26]], m.shrimp, 2); s.fix(19, 27, '#c85a5a');
+  for (const [x, y] of [[9, 22], [22, 21], [14, 23], [20, 17], [11, 18]]) s.fix(x, y, RILL_SPOT);
+  eye(s, 12, 15, { kind: 'big', white: '#e8e070', ink: '#1a1418' }); eye(s, 19, 15, { kind: 'big', white: '#e8e070', ink: '#1a1418' });
+  glint(s, [[14, 16], [7, 21]], '#d8f4f0');
   return s; };
 const rillSide = () => { const s = pane(), m = rillMats(s);
   /* a paddle tail with a fin along it, the sail down the back */
@@ -36700,8 +36721,8 @@ own1('rilljaw', rillFront, rillSide);
 
 /* ================= Tattercap (Willowbrook, Lv 9): a mushroom imp that pulls washing off the lines ================ */
 /* a stubby cream stalk with gills under a wide mauve cap, the cap's edge torn into tatters with a hole through it and
-   pale spots; a wicked grin under the brim; signature: a wooden clothes peg clipped to its cap and a stolen striped sock
-   it waves like a flag (Wren sews the ones she catches tiny hats) */
+   pale spots; a wicked grin under the brim; signature: a wooden clothes peg clipped to the front of its cap's brim (on its left) and a stolen
+   striped sock it runs off with, trailing like a flag (Wren sews the ones she catches tiny hats) */
 const tatMats = s => ({ cap: mat(s, '#8e4470', { lo: .45, hi: .3, gl: .5 }), capU: mat(s, '#6e3858'), gill: mat(s, '#d8c0a0'), stalk: mat(s, '#ece0c6', { lo: .3 }), peg: mat(s, '#d8b07a'), pegD: mat(s, '#8a9098'), sock: mat(s, '#e8e4dc'), sockR: mat(s, '#5a8ac8') });
 const tatCap = (s, m, cx, w, tilt) => { /* dome, the torn hem, the hole */
   s.ell(cx, 11, w, 7.4, m.cap); s.rect(cx - w, 11, w * 2 + 1, 3, m.cap);
@@ -36710,15 +36731,17 @@ const tatCap = (s, m, cx, w, tilt) => { /* dome, the torn hem, the hole */
   relight(s, m.cap, cx - 1 + tilt, 10, w + 2, 9); for (const [a, b] of [[4, 7], [5, 7], [4, 8], [5, 8]]) s.set(cx + a, b, null); };
 const peg = (s, m, x, y) => { s.rect(x, y, 2, 7, m.peg); s.set(x, y + 3, m.pegD, 2); s.set(x + 1, y + 3, m.pegD, 2); s.line(x, y + 4, x + 1, y + 4, m.pegD, 1); };
 const tatFront = () => { const s = pane(), m = tatMats(s);
-  s.ell(12.5, 28.6, 2.6, 1.3, m.stalk); s.ell(19.5, 28.6, 2.6, 1.3, m.stalk);
+  /* running at us as it runs side-on: the sock flying out behind it in the hand swung back (its right, our left), its
+     left hand reaching forward toward us, one foot planted and the other knee up mid-stride */
+  s.poly([[11, 18], [6, 17], [2.5, 18], [1.5, 20.5], [4, 21.5], [10, 21]], m.sock); s.edges(m.sock); swap(s, m.sock, m.sockR, (x, y) => x % 3 === 0);
+  tube(s, [[11.5, 19], [9.5, 19.4]], 1.3, 1.1, m.stalk); s.ell(9.2, 19.4, 1.4, 1.3, m.stalk);
+  s.ell(12.5, 28.6, 2.6, 1.3, m.stalk);
   s.ell(16, 21.5, 5.4, 6.6, m.stalk); relight(s, m.stalk, 14, 18, 7, 8);
-  /* the sock, held up in the right hand and hanging */
-  tube(s, [[20.5, 19], [23, 17], [24, 15]], 1.3, 1.1, m.stalk); s.poly([[23, 14], [26, 14], [26.5, 22], [29, 24], [28.5, 26], [24.5, 25], [24, 18]], m.sock); s.edges(m.sock);
-  swap(s, m.sock, m.sockR, (x, y) => y % 3 === 0); s.ell(23.5, 14.5, 1.4, 1.3, m.stalk);
-  tube(s, [[11.5, 19], [9.5, 22], [9.5, 23.5]], 1.3, 1.1, m.stalk);
+  tube(s, [[18.5, 25.5], [19.5, 26.6]], 1.7, 1.5, m.stalk); s.ell(19.8, 27.4, 2.3, 1.4, m.stalk);
+  tube(s, [[20, 19.5], [21.4, 21]], 1.3, 1.2, m.stalk); s.ell(21.8, 21.6, 1.7, 1.6, m.stalk); A.FORM.vol(s, m.stalk, 21.6, 21.4, 1.8, 1.7, { lift: .2 }); A.FORM.cast(s, m.stalk, 20.8, 23.6, 1.6, .7, 1);
   s.ell(16, 14.6, 8, 2.2, m.gill, { flat: 2 });
   tatCap(s, m, 16, 12, 0);
-  peg(s, m, 5, 10);
+  peg(s, m, 21, 11);
   s.outline();
   for (let x = 9; x <= 23; x++) if (s.get(x, 15) === m.gill) s.set(x, 15, m.gill, x % 2 ? 1 : 2);
   for (const [x, y] of [[11, 6], [15, 4], [8, 10], [17, 9], [24, 11]]) { s.fix(x, y, '#f8ecf0'); s.fix(x + 1, y, '#e0c4d4'); s.fix(x, y + 1, '#d8b8cc'); }
@@ -36737,7 +36760,7 @@ const tatSide = () => { const s = pane(), m = tatMats(s);
   tube(s, [[19, 19], [22.5, 20], [24, 18.5]], 1.3, 1.1, m.stalk);
   s.ell(15.5, 14.8, 8, 2, m.gill, { flat: 2 });
   tatCap(s, m, 15, 12, -2);
-  peg(s, m, 24, 10);
+  peg(s, m, 17, 11);
   s.outline();
   for (let x = 8; x <= 22; x++) if (s.get(x, 15) === m.gill) s.set(x, 15, m.gill, x % 2 ? 1 : 2);
   for (const [x, y] of [[9, 7], [14, 4], [6, 10], [16, 9], [22, 11]]) { s.fix(x, y, '#f8ecf0'); s.fix(x + 1, y, '#e0c4d4'); s.fix(x, y + 1, '#d8b8cc'); }
@@ -36829,7 +36852,7 @@ own1('mossback_spider', mossFront, mossSide);
 /* ================= Haunted scarecrow (Mossbarrow, Lv 16): straw and old grudges; moves when you're not looking ===== */
 /* a burlap sack for a head with a stitched grin and a candle-glow behind the eye holes, a battered straw hat, a patched
    coat on a crossbar with straw bursting from the cuffs, hem and collar, stuck on its post; signature: the crow that
-   rides on its arm and won't leave */
+   rides on its hat brim and won't leave */
 const scareMats = s => ({ sack: mat(s, '#c8a878', { lo: .38 }), hat: mat(s, '#d8b860', { lo: .4 }), band: mat(s, '#8a3a2a'), coat: mat(s, '#7a4a3a', { lo: .38 }), patch: mat(s, '#6a7a4a'), straw: mat(s, '#e8c860'), post: mat(s, '#6a4e32'), coatF: mat(s, '#583428'), crow: mat(s, '#3e3c52', { hi: .45, gl: .7 }), beak: mat(s, '#e0a040'), stitch: mat(s, '#3a2418') });
 const GLOW = ['#fff2a0', '#ffb040', '#a84a10'];
 const straws = (s, m, pts) => pts.forEach(([x, y, dx, dy]) => { s.line(x, y, x + dx, y + dy, m.straw, 3); });
@@ -36837,21 +36860,25 @@ const crow = (s, m, x, y, d = 1) => { s.ell(x, y, 2.6, 2, m.crow); s.ell(x + d *
 const scareFront = () => { const s = pane(), m = scareMats(s);
   /* the post, then the legs dangling either side of it */
   s.rect(15, 22, 2, 8, m.post); s.rect(12, 24, 2, 4, m.coat); s.rect(18, 24, 2, 4, m.coat); straws(s, m, [[12, 28, -1, 1], [13, 28, 0, 1], [18, 28, 0, 1], [19, 28, 1, 1]]);
-  /* the crossbar arms, out straight, straw hands */
-  s.rect(3, 14, 26, 3, m.coat); straws(s, m, [[3, 15, -2, -1], [3, 16, -2, 1], [2, 15, -2, 0], [28, 15, 2, -1], [28, 16, 2, 1], [29, 15, 2, 0]]);
   /* the coat, patched, straw at the hem */
-  slab(s, [[11, 13], [21, 13], [22, 25], [10, 25]], m.coat); s.rect(18, 18, 3, 3, m.patch); s.rect(6, 14, 3, 3, m.patch); s.line(16, 14, 16, 24, m.coat, 1);
+  slab(s, [[11, 13], [21, 13], [22, 25], [10, 25]], m.coat); s.rect(18, 20, 3, 3, m.patch); s.line(16, 14, 16, 24, m.coat, 1);
   straws(s, m, [[11, 25, -1, 2], [13, 25, 0, 2], [20, 25, 1, 2], [17, 25, 0, 1]]);
+  /* off its crossbar as it is side-on, both arms reaching out at us: the sleeves come toward us end-on, its left (our
+     right) higher, straw fingers clawing out of the cuffs */
+  const cuff = (x, y, r, mm, k) => { for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + k; s.line(Math.round(x + Math.cos(a) * r * .5), Math.round(y + Math.sin(a) * r * .5), Math.round(x + Math.cos(a) * (r + 1.3)), Math.round(y + Math.sin(a) * (r + 1.2)), m.straw, 3); }
+    s.ell(x, y, r, r * .9, mm); A.HAND.relight(s, mm, x - r * .4, y - r * .5, r * 1.2, r * 1.2); s.ell(x + .2, y + .2, r * .5, r * .45, m.straw, { flat: 2 }); };
+  tube(s, [[11.4, 14.4], [10.4, 17.4]], 1.6, 1.8, m.coatF); cuff(10.2, 18.4, 1.9, m.coatF, .4);
+  tube(s, [[20.6, 14.2], [21.6, 15.4]], 1.7, 2, m.coat); cuff(21.8, 15.8, 2.3, m.coat, 0); contact(s, m.coat, m.coatF);
   /* the sack head tied at the neck, the hat */
   s.ell(16, 9, 5.4, 4.8, m.sack); s.rect(13, 13, 7, 1, m.stitch);
   s.ell(16, 3.5, 4, 2.4, m.hat); s.rect(7, 5, 18, 2, m.hat); s.rect(12, 4, 9, 1, m.band); s.set(9, 6, null); s.set(23, 5, null);
-  crow(s, m, 4.5, 11, 1);
+  crow(s, m, 9.5, 3, -1);
   s.outline();
   /* the face: two burnt holes with a glow behind, a stitched grin */
   s.fix(13, 9, GLOW[0]); s.fix(14, 9, GLOW[1]); s.fix(13, 10, GLOW[1]); s.fix(14, 10, GLOW[2]); s.fix(18, 9, GLOW[0]); s.fix(19, 9, GLOW[1]); s.fix(18, 10, GLOW[1]); s.fix(19, 10, GLOW[2]);
   for (let x = 12; x <= 20; x++) s.set(x, 12, m.stitch, x % 2 ? 0 : 2); for (const x of [13, 15, 17, 19]) s.set(x, 11, m.stitch, 0);
-  for (const [x, y] of [[19, 19], [20, 18]]) s.set(x, y, m.stitch, 0);
-  s.fix(6, 9, '#f0d040'); s.fix(7, 9, '#1a1418');
+  for (const [x, y] of [[19, 21], [20, 20]]) s.set(x, y, m.stitch, 0);
+  s.fix(7, 1, '#f0d040'); s.fix(6, 1, '#1a1418');
   for (const [x, y] of [[15, 13], [17, 13], [14, 13]]) s.fix(x, y, '#e8c860');
   return s; };
 const scareSide = () => { const s = pane(), m = scareMats(s);
@@ -36930,16 +36957,17 @@ const poachMats = s => ({ skin: mat(s, '#c89a74'), coat: mat(s, '#4e5434'), trou
   pelt: mat(s, '#857c70', { lo: .4 }), peltD: mat(s, '#5a5248'), pale: mat(s, '#d8d4cc'), wood: mat(s, '#7a5a36'), steel: mat(s, '#b8c0c8', { gl: .78 }), rab: mat(s, '#8a7058'), wire: mat(s, '#c8c8c0') });
 const STUBBLE = '#8a6650';
 const poachFront = () => { const s = pane(), m = poachMats(s);
-  s.rect(12, 23, 3, 5, m.trous); s.rect(17, 23, 3, 5, m.trous); s.ell(12.5, 28.6, 2.8, 1.3, m.boot); s.ell(19.5, 28.6, 2.8, 1.3, m.boot);
+  /* the stalking crouch of the side view, knees bent out, the hatchet raised over his shoulder ready */
+  tube(s, [[13, 22], [11, 25], [12, 28]], 1.6, 1.4, m.trous); tube(s, [[19, 22], [21, 25], [20, 28]], 1.6, 1.4, m.trous); s.ell(12, 28.6, 2.8, 1.3, m.boot); s.ell(20, 28.6, 2.8, 1.3, m.boot);
   /* the pelt cape behind his shoulders */
   s.poly([[9, 12], [23, 12], [25, 22], [21, 20], [16, 23], [11, 20], [7, 22]], m.pelt); relight(s, m.pelt, 12, 12, 10, 10);
   slab(s, [[11, 14], [21, 14], [21, 24], [11, 24]], m.coat); s.rect(11, 20, 10, 2, m.belt); s.fix(16, 20, '#c8a048');
   /* the rabbits on his left hip, hung by the feet */
   for (const x of [8, 10]) { s.ell(x, 23.5, 1.4, 2.8, m.rab); s.line(x, 26, x - 1, 28, m.rab, 2); }
   s.line(8, 20, 11, 20, m.belt, 2);
-  /* arms: the hatchet in his right fist */
-  tube(s, [[11, 15], [9.5, 19], [10, 21]], 1.5, 1.3, m.coat); tube(s, [[21, 15], [22.5, 19], [23, 21]], 1.5, 1.3, m.coat);
-  s.line(23, 25, 24.5, 13, m.wood, 2); s.poly([[23.5, 12], [28, 10.5], [28.5, 15], [24.5, 15.5]], m.steel); s.edges(m.steel); s.ell(23, 21.5, 1.6, 1.5, m.skin); s.ell(10, 21.5, 1.5, 1.4, m.skin);
+  /* arms: the hatchet up in his left fist (our right), the hand he walks it with in profile */
+  tube(s, [[11, 15], [9.5, 19], [10, 21]], 1.5, 1.3, m.coat); tube(s, [[21, 15], [24, 15.5], [24, 11.5]], 1.5, 1.3, m.coat);
+  s.line(23.5, 15, 25, 3.5, m.wood, 2); s.poly([[24.5, 2.5], [29, 1], [29.5, 5.5], [25.5, 6]], m.steel); s.edges(m.steel); s.ell(24.3, 11, 1.6, 1.5, m.skin); s.ell(10, 21.5, 1.5, 1.4, m.skin);
   /* the face under the wolf's jaw */
   s.ell(16, 11, 4.6, 4.2, m.skin); relight(s, m.skin, 15, 9, 6, 5);
   /* the wolf's head worn as a hood: ears up, its eyes on his crown, its upper jaw and fangs over his forehead, its
@@ -36956,7 +36984,7 @@ const poachFront = () => { const s = pane(), m = poachMats(s);
   s.fix(13, 12, '#2a1c1f'); s.fix(14, 12, '#f4efe4'); s.fix(18, 12, '#2a1c1f'); s.fix(19, 12, '#f4efe4'); dots(s, [[13, 11], [14, 11], [18, 11], [19, 11]], m.skin, 0);
   for (const [x, y] of [[13, 14], [15, 15], [17, 15], [19, 14], [14, 15], [18, 15]]) s.fix(x, y, STUBBLE); dots(s, [[15, 14], [16, 14], [17, 14]], m.skin, 0);
   for (const [x, y] of [[20, 19], [19, 18], [20, 17], [21, 18]]) s.fix(x, y, '#c8c8c0');
-  s.fix(25, 11, '#ffffff'); dots(s, [[8, 22], [10, 22]], m.rab, 4);
+  s.fix(26, 2, '#ffffff'); dots(s, [[8, 22], [10, 22]], m.rab, 4);
   return s; };
 const poachSide = () => { const s = pane(), m = poachMats(s);
   /* a stalking crouch, knees bent */
@@ -36996,22 +37024,22 @@ const ghoulFront = () => { const s = pane(), m = ghoulMats(s);
   /* long arms down to the ground, knuckles on it */
   tube(s, [[10, 12], [5.5, 18], [4.5, 27]], 1.7, 1.3, m.limbF); tube(s, [[22, 12], [26.5, 18], [27.5, 27]], 1.7, 1.3, m.limbF);
   for (const [x, d] of [[4.5, -1], [27.5, 1]]) for (const k of [-1, 0, 1]) s.line(x + k, 27, x + k + d * .5, 29, m.limbF, 1);
-  /* a narrow, hunched trunk: ribs, the shroud rags */
-  s.ell(16, 16.5, 6, 5.6, m.skin); relight(s, m.skin, 14, 13, 8, 7);
-  for (const y of [15, 17, 19]) { s.line(12, y, 15, y + 1, m.skin, 1); s.line(20, y, 17, y + 1, m.skin, 1); }
-  s.poly([[10, 20], [22, 20], [22, 23], [20, 26], [18, 23.5], [16, 27], [14, 23.5], [12, 26], [10, 23]], m.shroud); s.edges(m.shroud); s.line(12, 22, 20, 22, m.dirt, 1);
-  /* the head low between bony shoulders, hair hanging */
-  s.ell(9.5, 12, 2.4, 2, m.skin); s.ell(22.5, 12, 2.4, 2, m.skin);
-  s.ell(16, 10, 4.6, 4.8, m.head); s.poly([[12.5, 11], [19.5, 11], [18.5, 15], [13.5, 15]], m.head); relight(s, m.head, 15, 8, 6, 6);
-  for (const x of [11.5, 12.5, 19.5, 20.5]) s.line(x, 7, x + (x < 16 ? -.5 : .5), 14, m.hair, 1); s.ell(16, 6, 4.4, 1.6, m.hair);
-  /* the torc */
-  s.ell(16, 14.8, 4.2, 1.4, m.gold); s.set(16, 15, null); s.set(16, 14, null); s.set(15, 15, m.gold, 4); s.set(17, 15, m.gold, 4);
+  /* hunched as it is side-on: the curved back rising behind the head, bony shoulders up, ribs, the shroud rags */
+  s.ell(16, 15, 6.8, 6.2, m.skin); s.ell(9.8, 13.2, 2.6, 2.2, m.skin); s.ell(22.2, 13.2, 2.6, 2.2, m.skin); relight(s, m.skin, 13, 10, 9, 8);
+  for (const y of [17, 19, 21]) { s.line(10, y, 12, y + 1, m.skin, 1); s.line(22, y, 20, y + 1, m.skin, 1); }
+  s.poly([[10, 22.4], [22, 22.4], [22, 24.5], [20, 27], [18, 24.5], [16, 28], [14, 24.5], [12, 27], [10, 24.5]], m.shroud); s.edges(m.shroud); s.line(12, 24, 20, 24, m.dirt, 1);
+  /* the head thrust forward and low, in front of its chest; hair hanging */
+  s.ell(16, 15.6, 4.4, 4, m.head); s.poly([[12.6, 16], [19.4, 16], [18.4, 20.2], [13.6, 20.2]], m.head); relight(s, m.head, 15, 14, 6, 5); A.FORM.vol(s, m.head, 15.2, 15.4, 5, 5.2, { lift: .16 }); contact(s, m.head, m.skin, 0);
+  for (const x of [12, 20]) s.line(x, 13, x + (x < 16 ? -.5 : .5), 18.5, m.hair, 1); s.ell(16, 12.2, 3.8, 1.3, m.hair);
+  /* the torc at its throat, under the chin */
+  s.ell(16, 21, 3.6, 1.1, m.gold); s.set(16, 21, null);
   s.outline();
-  s.set(16, 15, m.skin, 1); s.set(16, 14, m.head, 2);
+  s.set(16, 21, m.skin, 1);
   /* sunken sockets, pinprick eyes, a lipless mouth of jagged teeth */
-  for (const [x, y] of [[13, 9], [14, 9], [13, 10], [14, 10], [18, 9], [19, 9], [18, 10], [19, 10]]) s.set(x, y, m.head, 0); s.fix(14, 10, GHOUL_EYE); s.fix(18, 10, GHOUL_EYE);
-  for (let x = 14; x <= 18; x++) s.set(x, 13, m.head, 0); for (const x of [14, 16, 18]) s.fix(x, 12, '#d8d0b0'); s.fix(15, 13, '#b8b090'); s.fix(17, 13, '#b8b090');
-  for (const [x, y, k] of [[11, 3, 0], [10, 1, 1], [21, 4, 0], [22, 2, 1], [16, 1, 1], [12, 0, 1]]) s.fix(x, y, WISP[k]);
+  for (const [x, y] of [[13, 15], [14, 15], [13, 16], [14, 16], [18, 15], [19, 15], [18, 16], [19, 16]]) s.set(x, y, m.head, 0); s.fix(14, 16, GHOUL_EYE); s.fix(18, 16, GHOUL_EYE);
+  for (let x = 14; x <= 18; x++) s.set(x, 19, m.head, 0); s.fix(15, 19, '#d8d0b0'); s.fix(17, 19, '#d8d0b0'); s.fix(16, 19, '#b8b090');
+  s.set(15, 21, m.gold, 4); s.set(17, 21, m.gold, 4);
+  for (const [x, y, k] of [[11, 6, 0], [10, 4, 1], [21, 7, 0], [22, 5, 1], [16, 5, 1], [13, 3, 1], [19, 2, 0]]) s.fix(x, y, WISP[k]);
   return s; };
 const ghoulSide = () => { const s = pane(), m = ghoulMats(s);
   /* the far limbs */
@@ -37039,8 +37067,8 @@ own1('barrow_ghoul', ghoulFront, ghoulSide);
 
 /* ================= Grave robber (Mossbarrow, Lv 15): digs up the barrows by night, swings the shovel at questions === */
 /* a lean figure in a dark coat and a flat cap, a red muffler pulled up over nose and mouth so only a pair of shifty eyes
-   show, a bulging sack on his back with a stolen gilt candlestick poking out; signature: the dirt-caked spade in one
-   hand and the shuttered lantern in the other, its light leaking out of the slot */
+   show, a bulging sack on his back with a stolen gilt candlestick poking out; signature: the dirt-caked spade raised in
+   both hands and the shuttered lantern on his belt, its light leaking out of the slot */
 const robMats = s => ({ coat: mat(s, '#3e3e4c', { lo: .3, hi: .34 }), coatD: mat(s, '#2c2c38'), cap: mat(s, '#4a4036'), scarf: mat(s, '#8a3434'), skin: mat(s, '#c89a7a'), boot: mat(s, '#241c18'),
   wood: mat(s, '#8a6a42'), spade: mat(s, '#8a929c', { gl: .7 }), dirt: mat(s, '#5a4632'), sack: mat(s, '#9a8460'), gold: mat(s, '#e0b440', { gl: .72 }), lamp: mat(s, '#3a342e'), glass: s.mat(['#5a2a08', '#c86a1a', '#f0a030', '#ffd860', '#fff6c0']) });
 const LAMP_LIGHT = ['#ffd860', '#c8801a'];
@@ -37050,11 +37078,11 @@ const robFront = () => { const s = pane(), m = robMats(s);
   s.rect(12, 23, 3, 5, m.coatD); s.rect(17, 23, 3, 5, m.coatD); s.ell(12.5, 28.6, 2.8, 1.3, m.boot); s.ell(19.5, 28.6, 2.8, 1.3, m.boot);
   /* the long coat */
   slab(s, [[11, 14], [21, 14], [22.5, 26], [9.5, 26]], m.coat); s.line(16, 15, 16, 25, m.coatD, 2); s.rect(10, 19, 12, 1, m.coatD);
-  /* the spade upright in his right hand, the lantern hung from his left */
-  s.line(24, 26, 24, 11, m.wood, 3); s.line(25, 26, 25, 11, m.wood, 1); s.rect(23, 9, 3, 2, m.wood); s.poly([[22.5, 26], [26.5, 26], [26.5, 29.5], [24.5, 30], [22.5, 29.5]], m.spade); s.edges(m.spade);
-  tube(s, [[21, 15], [23, 18.5], [23.5, 20]], 1.5, 1.3, m.coat); s.ell(24, 20.5, 1.6, 1.5, m.skin);
-  tube(s, [[11, 15], [9, 18.5], [8, 20]], 1.5, 1.3, m.coat); s.ell(8, 20.5, 1.5, 1.4, m.skin); s.line(8, 21, 8, 22, m.lamp, 1);
-  s.rect(6, 23, 5, 5, m.lamp); s.rect(7, 22, 3, 1, m.lamp); s.rect(7, 24, 3, 2, m.glass);
+  /* as side-on: the lantern hung on his belt, the spade raised across him in both hands, blade up by his left shoulder */
+  s.rect(17, 20, 4, 4, m.lamp); s.rect(18, 21, 2, 2, m.glass);
+  s.line(9, 25, 24, 8, m.wood, 3); s.line(10, 25, 25, 8, m.wood, 1); s.poly([[23, 7], [25.5, 2.5], [29, 4], [27.5, 9]], m.spade); s.edges(m.spade);
+  tube(s, [[11, 15], [10, 18.5], [12.5, 21]], 1.5, 1.3, m.coat); s.ell(12.8, 21.2, 1.5, 1.4, m.skin);
+  tube(s, [[21, 15], [20.5, 16.5], [18.5, 15.8]], 1.5, 1.3, m.coat); s.ell(18.4, 15.8, 1.6, 1.5, m.skin);
   /* the head: cap, muffler, a strip of face */
   s.ell(16, 9.6, 4.8, 4.6, m.skin); relight(s, m.skin, 15, 8, 6, 5);
   s.poly([[11, 10.5], [21, 10.5], [21.5, 15], [10.5, 15]], m.scarf); s.edges(m.scarf); s.poly([[17, 13], [21, 13], [22, 17], [19, 17]], m.scarf);
@@ -37062,8 +37090,8 @@ const robFront = () => { const s = pane(), m = robMats(s);
   s.outline();
   dots(s, [[13, 12], [15, 12], [17, 12], [19, 12], [14, 14], [18, 14]], m.scarf, 1);
   s.fix(13, 9, '#ffffff'); s.fix(14, 9, '#2a1c1f'); s.fix(18, 9, '#ffffff'); s.fix(19, 9, '#2a1c1f'); dots(s, [[13, 8], [14, 8], [18, 8], [19, 8]], m.skin, 1);
-  for (const [x, y] of [[23, 27], [25, 28], [24, 29]]) s.set(x, y, m.dirt, 2);
-  s.fix(8, 24, LAMP_LIGHT[0]); s.fix(9, 25, LAMP_LIGHT[0]); for (const [x, y] of [[5, 25], [4, 26], [11, 25], [12, 27], [5, 29]]) s.fix(x, y, LAMP_LIGHT[1]);
+  for (const [x, y] of [[25, 4], [27, 5], [26, 7]]) s.set(x, y, m.dirt, 2);
+  s.fix(18, 21, LAMP_LIGHT[0]); for (const [x, y] of [[22, 22], [16, 24], [22, 25]]) s.fix(x, y, LAMP_LIGHT[1]);
   s.fix(22, 3, '#ffe880');
   return s; };
 const robSide = () => { const s = pane(), m = robMats(s);
@@ -37103,17 +37131,17 @@ const witchFront = () => { const s = pane(), m = witchMats(s);
   for (let x = 7; x <= 25; x += 3) { s.set(x, 29, m.thorn, 2); s.set(x + 1, 28, m.leaf, 3); }
   /* the shawl over round shoulders */
   s.ell(16, 17.4, 7.6, 4, m.shawl); s.poly([[12, 18], [20, 18], [16, 23]], m.shawl); relight(s, m.shawl, 14, 15, 9, 6);
-  /* the switch in her left hand, the jam jar up in her right */
-  s.line(5, 26, 8, 14, m.switch, 2); for (const [x, y] of [[6, 21], [7, 17], [6, 24]]) s.set(x - 1, y, m.thorn, 3); s.ell(8, 19.5, 1.6, 1.5, m.skin);
-  tube(s, [[22, 15], [24.5, 12], [25, 9]], 1.5, 1.3, m.shawl); s.ell(25, 8.6, 1.6, 1.5, m.skin);
-  s.rect(23, 2, 5, 6, m.jar); s.rect(23, 1, 5, 1, m.lid); s.rect(22.5, 0, 6, 1, m.lid); s.line(23, 2, 27, 2, m.glass, 3);
+  /* as side-on: the jam jar wound up in her right hand (our left), the switch held out at us in her left */
+  tube(s, [[10, 15], [7.5, 12], [7, 9]], 1.5, 1.3, m.shawl); s.ell(7, 8.6, 1.6, 1.5, m.skin);
+  s.rect(4, 2, 5, 6, m.jar); s.rect(4, 1, 5, 1, m.lid); s.rect(3.5, 0, 6, 1, m.lid); s.line(4, 2, 8, 2, m.glass, 3);
+  tube(s, [[22, 15], [23.5, 18], [23, 19.5]], 1.5, 1.3, m.shawl); s.line(22, 23, 27, 11, m.switch, 2); for (const [x, y] of [[25, 15], [26, 13], [24, 18]]) s.set(x + 1, y, m.thorn, 3); s.ell(23.2, 19.6, 1.6, 1.5, m.skin);
   /* the face, the thicket of hair above it */
   s.ell(16, 11, 4.6, 4.2, m.skin); relight(s, m.skin, 15, 9, 6, 5);
   thicket(s, m, 16, 4.4, 8.8, 4.2); s.ell(10.5, 9, 2, 3.4, m.hair); s.ell(21.5, 9, 2, 3.4, m.hair);
   s.outline();
   for (const [x, y] of [[9, 4], [13, 1], [18, 2], [22, 5], [11, 6]]) { s.set(x, y, m.berry, 2); s.set(x + 1, y, m.berry, 2); s.set(x, y + 1, m.berry, 1); s.fix(x, y, BERRY_SHINE); }
   for (const [x, y] of [[16, 1], [8, 6], [20, 5], [15, 5]]) { s.set(x, y, m.leaf, 3); s.set(x + 1, y, m.leaf, 2); }
-  s.fix(23, 3, '#ffffff'); s.fix(25, 4, '#f8e0d8'); s.line(23, 1, 27, 1, null); s.fix(24, 1, '#8a6a48'); s.fix(26, 1, '#8a6a48');
+  s.fix(4, 3, '#ffffff'); s.fix(6, 4, '#f8e0d8'); s.fix(5, 1, '#8a6a48'); s.fix(7, 1, '#8a6a48');
   /* eyes like currants, a long nose and a wart, a gap-toothed grin */
   eye(s, 14, 9); eye(s, 18, 9); dots(s, [[13, 8], [14, 8], [18, 8], [19, 8]], m.skin, 1);
   dots(s, [[16, 10], [16, 11]], m.skin, 4); dots(s, [[17, 12], [16, 12]], m.skin, 3); s.fix(19, 12, '#8a6a5a');
@@ -37140,66 +37168,67 @@ const witchSide = () => { const s = pane(), m = witchMats(s);
 own1('bramble_witch', witchFront, witchSide);
 
 /* ================= Grey wolf (Mossbarrow, Lv 13): hunts at dusk and respects fire ================= */
-/* a lean grey wolf stalking with its head below its shoulders and its brush held low, hackles up along a dark saddle,
-   pale cheeks and throat, amber eyes, the lip lifted off its fangs; front-on it stands square, tall ears set wide and
-   pale ruffs flaring off its cheeks. (The Dire wolf below is drawn as its own, heavier animal.) */
+/* a lean grey wolf standing alert, the same animal and pose in both views (owner, 12 Dec 2026: the same pose front and
+   side): long legs with real joints, a deep chest and a tucked waist, the head carried at shoulder height, the brush
+   hanging low and dark-tipped, a dark saddle along the back, pale cheek ruffs, throat, belly and socks, amber eyes and
+   the lip lifted off its fangs. (The Dire wolf below is drawn as its own, heavier animal.) */
 const wolfMats = (s, o = {}) => { const f = o.fur || '#7c8290'; return { fur: mat(s, f, { lo: .4 }), head: mat(s, f, { lo: .4 }), leg: mat(s, f, { lo: .4 }), furD: mat(s, o.furD || '#636977'), saddle: mat(s, o.saddle || '#3a3e4a'),
   pale: mat(s, o.pale || '#d4cec2', { lo: .25 }), tail: mat(s, f, { lo: .4 }) }; };
 const WOLF_NOSE = '#22181c', WOLF_TOOTH = '#f4ecd8';
-const wolfFront = (o = {}) => { const s = pane(), m = wolfMats(s, o), ey = o.eye || '#f2b030';
-  /* the brush showing past its flank, the hind legs behind */
-  tube(s, [[21, 25], [25.5, 22], [27, 17]], 2.2, 1.3, m.tail); tube(s, [[10.4, 22], [10.2, 26], [10.6, 28.6]], 1.7, 1.3, m.furD); tube(s, [[21.6, 22], [21.8, 26], [21.4, 28.6]], 1.7, 1.3, m.furD); s.ell(10.4, 29, 1.9, .9, m.furD); s.ell(21.6, 29, 1.9, .9, m.furD);
-  /* the chest and ruff */
-  s.ell(16, 21, 6.6, 6, m.fur); relight(s, m.fur, 14, 17, 8, 8); contact(s, m.fur, m.tail);
-  s.poly([[12, 16], [20, 16], [16, 25]], m.pale, { flat: 3 }); grain(s, m.pale, (x, y) => (x >= 17 || y >= 23 ? 2 : null));
-  /* the forelegs, white socks */
-  tube(s, [[13.4, 21.5], [13.2, 25], [13.4, 27.6]], 1.9, 1.45, m.leg); tube(s, [[18.6, 21.5], [18.8, 25], [18.6, 27.6]], 1.9, 1.45, m.leg); contact(s, m.leg, [m.fur, m.pale]);
-  s.ell(13.3, 28.6, 2, 1.3, m.pale); s.ell(18.7, 28.6, 2, 1.3, m.pale); A.FORM.vol(s, m.leg, 14.6, 23, 5.6, 7.6); A.FORM.cast(s, m.leg, 16, 21.4, 6, 1.2); A.FORM.vol(s, m.pale, 16, 27.6, 5.4, 3, { lift: .1 });
-  /* the head: tall ears set wide, a wedge of a face narrowing to the muzzle, ruffs of pale fur flaring off the cheeks */
-  s.poly([[8.5, 8.5], [8.5, 0.5], [14, 5]], m.head); s.poly([[23.5, 8.5], [23.5, 0.5], [18, 5]], m.head);
-  s.poly([[11, 7], [6.5, 12.5], [9, 12], [8, 15], [12, 13.5], [13.5, 10]], m.pale); s.poly([[21, 7], [25.5, 12.5], [23, 12], [24, 15], [20, 13.5], [18.5, 10]], m.pale); grain(s, m.pale, (x, y) => (x > 16 && y < 16 ? 2 : x < 16 && y < 16 ? 3 : null));
-  s.ell(16, 8.5, 5.6, 4, m.head); s.poly([[11, 9], [21, 9], [18.5, 14], [13.5, 14]], m.head); relight(s, m.head, 14, 5, 8, 7);
-  s.poly([[14, 9], [18, 9], [18, 15.5], [14, 15.5]], m.head); grain(s, m.head, (x, y) => (x >= 14 && x <= 17 && y >= 10 && y <= 15 ? (x === 14 ? 4 : x === 15 ? 3 : 2) : null));
-  s.poly([[13.5, 14], [18.5, 14], [17.5, 17], [14.5, 17]], m.pale, { flat: 3 }); contact(s, [m.head, m.pale], [m.fur], 1);
-  s.ell(16, 4.8, 3.2, 1.6, m.saddle);
+const wolfFront = (o = {}) => { const s = pane(), m = wolfMats(s, o), ey = o.eye || '#f2b030', F = A.FORM;
+  /* standing square and facing us: the hind legs behind and just outside the forelegs, in shadow (the brush hangs
+     behind the body, out of sight) */
+  tube(s, [[11.4, 20], [11, 24.5], [11.3, 28.4]], 1.3, 1, m.furD); tube(s, [[20.6, 20], [21, 24.5], [20.7, 28.4]], 1.3, 1, m.furD); s.ell(11.2, 29, 1.5, .8, m.furD); s.ell(20.8, 29, 1.5, .8, m.furD);
+  /* the shoulders and back behind the head, narrow as a wolf's chest is, the dark saddle on top; the pale bib */
+  s.ell(16, 17.4, 5.8, 4.6, m.fur); relight(s, m.fur, 13.5, 14, 8, 7); swap(s, m.fur, m.saddle, (x, y) => y <= 14.2);
+  s.ell(16, 20, 3.6, 3, m.pale); relight(s, m.pale, 15, 18.5, 5, 4); contact(s, m.pale, m.fur);
+  /* the forelegs, straight under the chest, white socks */
+  tube(s, [[13.7, 20.5], [13.5, 25], [13.7, 28]], 1.5, 1.1, m.leg); tube(s, [[18.3, 20.5], [18.5, 25], [18.3, 28]], 1.5, 1.1, m.leg); relight(s, m.leg, 13, 21, 7, 9); contact(s, m.leg, [m.fur, m.pale]);
+  s.ell(13.6, 28.7, 1.8, 1, m.pale); s.ell(18.4, 28.7, 1.8, 1, m.pale);
+  /* the head: tall pricked ears, pale ruffs flaring off the cheeks, the muzzle coming toward us */
+  s.poly([[11.2, 10.5], [11.6, 4.4], [14.8, 8.6]], m.head); s.poly([[20.8, 10.5], [20.4, 4.4], [17.2, 8.6]], m.head);
+  s.poly([[12.5, 10.5], [10.2, 14.4], [11.6, 14.2], [11.4, 16.4], [13.6, 15.4]], m.pale); s.poly([[19.5, 10.5], [21.8, 14.4], [20.4, 14.2], [20.6, 16.4], [18.4, 15.4]], m.pale);
+  s.ell(16, 11.6, 4.3, 3.4, m.head); s.ell(16, 15, 2.6, 2.4, m.head); relight(s, m.head, 14.6, 10, 6, 6); F.vol(s, m.head, 16, 15.2, 2.6, 2.4, { lift: .18 });
+  s.ell(16, 17.2, 2, 1, m.pale, { flat: 2 }); contact(s, [m.head, m.pale], m.fur, 0); contact(s, m.head, m.pale);
   s.outline();
-  dots(s, [[9, 3], [9, 4], [9, 5], [10, 5], [10, 6]], m.saddle, 1); dots(s, [[23, 3], [23, 4], [23, 5], [22, 5], [22, 6]], m.saddle, 1);
-  dots(s, [[11, 7], [12, 7], [13, 8], [21, 7], [20, 7], [19, 8]], m.saddle, 0);
-  eye(s, 13, 9, { kind: 'glow', col: ey }); eye(s, 19, 9, { kind: 'glow', col: ey });
-  A.FORM.dab(s, 16, 14.3, 1.7, 1.05, WOLF_NOSE); A.FORM.dab(s, 15.4, 13.8, .6, .35, '#6a6068'); A.FORM.ink(s, 16, 15, 16, 15.8, WOLF_NOSE, .3);
-  A.FORM.ink(s, 14.2, 16.3, 17.8, 16.3, '#2a2228', .35); A.FORM.ink(s, 14.4, 16, 14.7, 17.1, WOLF_TOOTH, .3); A.FORM.ink(s, 17.6, 16, 17.3, 17.1, WOLF_TOOTH, .3);
-  for (const [x0, x1] of [[13.4, 13.2], [14.2, 14.2], [18, 18.2], [18.8, 18.8]]) A.FORM.ink(s, x0, 28.4, x1, 29.6, '#8a8278', .18);
+  dots(s, [[12, 6], [12, 7], [13, 8], [20, 6], [20, 7], [19, 8]], m.saddle, 2);
+  dots(s, [[13, 10], [14, 10], [18, 10], [19, 10]], m.saddle, 0);
+  eye(s, 13, 11, { kind: 'glow', col: ey }); eye(s, 18, 11, { kind: 'glow', col: ey });
+  /* the nose, the lip lifted at the corners off the fangs */
+  F.dab(s, 16, 14.6, 1.4, .9, WOLF_NOSE); F.dab(s, 15.5, 14.2, .5, .3, '#6a6068'); F.ink(s, 16, 15.4, 16, 16.2, WOLF_NOSE, .28);
+  F.ink(s, 14.4, 16.5, 17.6, 16.5, '#2a2228', .32); F.ink(s, 14.7, 16.4, 14.9, 17.4, WOLF_TOOTH, .28); F.ink(s, 17.3, 16.4, 17.1, 17.4, WOLF_TOOTH, .28);
+  for (const [x0, x1] of [[12.9, 12.7], [14.3, 14.5], [17.7, 17.5], [19.1, 19.3]]) F.ink(s, x0, 28.3, x1, 29.4, '#8a8278', .16);
   o.extra && o.extra(s, m, 'front');
   return s; };
-const wolfSide = (o = {}) => { const s = pane(), m = wolfMats(s, o), ey = o.eye || '#f2b030';
-  /* standing alert, side-on: a level back, long legs, the head carried at shoulder height and the tall ears of the
-     front view (seven pixels, the far one just showing behind) */
-  s.poly([[21.5, 9], [21.8, 2.5], [24, 7]], m.furD);
-  /* far legs in shadow */
-  tube(s, [[11, 19], [10.5, 23.5], [12, 26.5], [11.5, 28.6]], 1.5, 1.1, m.furD); tube(s, [[19.5, 19], [19.8, 28.6]], 1.5, 1.1, m.furD);
-  /* the brush, hanging low behind */
-  tube(s, [[6.5, 14], [4.2, 15.4], [2.8, 18.4], [2.4, 22.6]], 2.6, 1, m.tail); grain(s, m.tail, (x, y, l) => (y > 20 ? 0 : y > 18 && l > 0 ? 1 : null));
-  /* the body: rump, a lean waist, a deep chest */
-  s.ell(8.5, 16.5, 3.8, 3.6, m.fur); s.ell(14, 16.6, 7.5, 3.1, m.fur); s.ell(20, 16.8, 4, 4, m.fur);
-  /* the neck rising to the head */
-  s.poly([[18.5, 13.5], [22.5, 8.5], [26, 10.5], [24, 18]], m.fur); relight(s, m.fur, 14, 14, 11, 6); contact(s, m.tail, m.fur);
-  s.ell(13.5, 13.9, 6.5, 1.1, m.saddle); s.poly([[17, 13.6], [19.5, 11.2], [21.5, 10.8], [20, 13.4]], m.saddle);
-  s.ell(20.5, 19.2, 2.8, 1.6, m.pale, { flat: 3 }); s.ell(14.5, 19.5, 4.2, .9, m.pale, { flat: 2 });
-  s.ell(23.2, 15.6, 1.2, 2.4, m.pale, { flat: 3 });
-  /* near legs: the hind leg with its hock, a straight foreleg, white socks */
-  s.ell(9, 18, 3, 3.4, m.leg); tube(s, [[8.5, 20], [7.6, 23.5], [9.5, 26.2], [9.2, 28.6]], 1.7, 1.2, m.leg);
-  tube(s, [[21.5, 19], [22, 24.5], [22, 28.6]], 1.8, 1.3, m.leg); relight(s, m.leg, 9, 16, 16, 10); contact(s, m.leg, [m.fur, m.pale]);
-  s.rect(8, 28, 3, 2, m.pale); s.rect(21, 28, 3, 2, m.pale);
-  /* the head: a wedge narrowing to the nose, pale cheek ruff, the near ear tall and pricked */
-  s.ell(24.6, 10.2, 3.6, 3.2, m.head); s.poly([[25.5, 8.6], [31, 10.2], [31, 12.2], [26, 13]], m.head); relight(s, m.head, 24, 8, 6, 4);
-  s.poly([[26, 12.4], [30.5, 12.2], [29, 13.8], [26, 13.8]], m.pale); s.poly([[22.2, 10.5], [25.5, 11.5], [25, 14], [22.4, 13.6]], m.pale);
-  s.poly([[22.5, 8.6], [23.4, 1.6], [26, 7.6]], m.head); contact(s, [m.head, m.pale], m.fur);
+const wolfSide = (o = {}) => { const s = pane(), m = wolfMats(s, o), ey = o.eye || '#f2b030', F = A.FORM;
+  /* the far ear and the far legs in shadow */
+  s.poly([[22.4, 10.6], [23, 4.8], [25, 9.4]], m.furD);
+  tube(s, [[11.6, 18], [13, 21.6], [11, 25.2], [11.8, 28.4]], 1.5, 1, m.furD); s.ell(12.3, 29, 1.6, .8, m.furD);
+  tube(s, [[19.6, 19], [19.3, 24.5], [19.7, 28.4]], 1.4, 1, m.furD); s.ell(20.2, 29, 1.6, .8, m.furD);
+  /* the brush, hanging low behind, full in the middle, dark at the tip */
+  tube(s, [[7, 14.2], [4.6, 16.8]], 1.5, 2.1, m.tail); tube(s, [[4.6, 16.8], [3.2, 20.4], [3.6, 24]], 2.1, .9, m.tail); swap(s, m.tail, m.saddle, (x, y) => y >= 22);
+  /* the body: haunch, a tucked waist, a deep chest; the neck rising forward to a head carried at shoulder height */
+  s.ell(9.6, 16.4, 4.3, 3.9, m.fur); s.poly([[9, 13.2], [14, 12.8], [19.5, 12], [23, 14.6], [23.2, 19], [21.4, 21], [18, 20.8], [14.6, 18.6], [11, 19.4]], m.fur); s.ell(20.2, 17, 4, 4.1, m.fur);
+  s.poly([[18.6, 13.4], [22.6, 10.4], [26, 12], [25, 18], [21.6, 19.4]], m.fur); relight(s, m.fur, 13, 12, 12, 7); contact(s, m.tail, m.fur);
+  swap(s, m.fur, m.saddle, (x, y) => x > 6 && y <= 14.2 - Math.max(0, x - 19) * .9);
+  /* pale throat, chest and belly */
+  s.poly([[22.6, 14.8], [25.4, 15.4], [24.6, 18.6], [22.2, 19.2]], m.pale); s.ell(20.6, 19.6, 2.4, 1.3, m.pale, { flat: 3 }); s.ell(14.6, 19, 3.4, .8, m.pale, { flat: 2 });
+  /* the near legs: a muscled thigh, the stifle, the hock, a straight foreleg; white socks */
+  s.ell(10, 17.4, 3.4, 3.8, m.leg); tube(s, [[10, 19.8], [12, 22.4], [9, 25.6], [9.4, 28.2]], 1.9, 1.1, m.leg);
+  tube(s, [[21.6, 18], [22.2, 23], [21.8, 25.8], [22.2, 28.2]], 1.8, 1.15, m.leg); relight(s, m.leg, 10, 15, 14, 10); contact(s, m.leg, [m.fur, m.pale]);
+  s.ell(10, 28.8, 1.9, .9, m.pale); s.ell(22.8, 28.8, 1.9, .9, m.pale);
+  /* the head: a skull with a stop, the muzzle narrowing to the nose, the pale cheek ruff, the near ear tall and pricked */
+  s.ell(24.8, 12.8, 3.3, 2.9, m.head); s.poly([[25.8, 11.2], [31, 12.6], [31, 14.4], [26.4, 15.4]], m.head); relight(s, m.head, 24, 11, 6, 4);
+  s.poly([[22.2, 12.6], [25.4, 13.6], [24.8, 16.4], [22.4, 16]], m.pale); s.poly([[26.6, 14.6], [30.4, 14.4], [29, 15.8], [26.6, 15.8]], m.pale);
+  s.poly([[23.2, 11.2], [24.4, 4.8], [26.8, 10.2]], m.head); contact(s, [m.head, m.pale], m.fur);
   s.outline();
-  dots(s, [[23, 3], [23, 4], [23, 5], [24, 6]], m.saddle, 1);
-  s.fix(31, 10, WOLF_NOSE); s.fix(30, 10, '#3a3038');
-  dots(s, [[27, 12], [28, 12], [29, 12], [30, 12]], m.saddle, 0); s.fix(28, 13, WOLF_TOOTH); s.fix(30, 13, WOLF_TOOTH); s.fix(26, 12, '#a85a5e');
-  dots(s, [[25, 8], [26, 8], [27, 8]], m.saddle, 0);
-  eye(s, 26, 9, { kind: 'glow', col: ey });
+  /* fur: pale ticks in the ruff and along the flank, the coat combed back */
+  for (const [x, y] of [[21, 14.6], [22.4, 16.4], [18, 15.6], [15, 15.2], [12, 15.4], [7.4, 15.6]]) F.ink(s, x, y, x - 1.2, y + .7, '#a4a8b2', .16);
+  dots(s, [[24, 7], [24, 8], [25, 9]], m.saddle, 1); dots(s, [[25, 10], [26, 10], [27, 10]], m.saddle, 0);
+  s.fix(31, 12, WOLF_NOSE); s.fix(30, 12, '#3a3038');
+  F.ink(s, 27, 14.5, 30.4, 14.3, '#2a2228', .32); F.ink(s, 28.2, 14.6, 28.3, 15.5, WOLF_TOOTH, .26); F.ink(s, 29.8, 14.5, 29.8, 15.3, WOLF_TOOTH, .26); s.fix(27, 14, '#a85a5e');
+  eye(s, 26, 11, { kind: 'glow', col: ey });
+  for (const [x0, x1] of [[9.2, 9], [10.6, 10.8], [22, 21.8], [23.4, 23.6]]) F.ink(s, x0, 28.4, x1, 29.4, '#8a8278', .16);
   o.extra && o.extra(s, m, 'side');
   return s; };
 own1('wolf', () => wolfFront(), () => wolfSide());
@@ -37212,35 +37241,37 @@ const direMats = s => { const f = '#4e4e5a'; return { fur: mat(s, f, { hi: .3, g
   hackle: mat(s, '#26262e', { hi: .5, gl: .7 }), muzzle: mat(s, '#9a948e'), mouth: s.mat(['#1a0a0e', '#2a0e14', '#4a1a22', '#6a2a30', '#8a3a40']) }; };
 const DIRE_EYE = '#ff7a2a', SCAR = '#c8a8a0', FANG = '#f4ecd8', MILK = '#c8d0d0';
 const direFront = () => { const s = pane(), m = direMats(s), F = A.FORM;
-  /* the hind legs behind, in shadow */
-  tube(s, [[8.6, 21], [8.2, 25.5], [8.6, 28.6]], 2, 1.5, m.legF); tube(s, [[23.4, 21], [23.8, 25.5], [23.4, 28.6]], 2, 1.5, m.legF); s.ell(8.4, 29, 2.2, .9, m.legF); s.ell(23.6, 29, 2.2, .9, m.legF);
-  /* the shoulders, a great ruff of hackles */
-  s.ell(16, 18, 11, 7, m.fur);
-  for (let i = 0; i < 9; i++) { const x = 6 + i * 2.5, h = 4 - Math.abs(i - 4) * .4; s.poly([[x - 1.6, 14.4], [x + (x < 16 ? -1 : 1), 14 - h - 1.5], [x + 1.6, 14.4]], m.hackle); }
+  /* standing as it does side-on, facing us: the same heavy head carried level with the back, jaws a little open on its
+     fangs, the hump of hackles rising behind it, thick forelegs and the hind legs behind them in shadow; the scar, the
+     milky eye and the torn ear are its left (our right), the side that shows in profile */
+  tube(s, [[10, 19.5], [9.7, 24.5], [10, 28.4]], 1.8, 1.4, m.legF); tube(s, [[22, 19.5], [22.3, 24.5], [22, 28.4]], 1.8, 1.4, m.legF); s.ell(10, 29, 2, .9, m.legF); s.ell(22, 29, 2, .9, m.legF);
+  /* the great shoulders and the ruff of black hackles standing up behind the head */
+  s.ell(16, 17, 7.6, 5.6, m.fur);
+  for (let i = 0; i < 7; i++) { const x = 9.5 + i * 2.17, h = 4.8 - Math.abs(i - 3) * .5; s.poly([[x - 1.5, 13.4], [x + (x < 16 ? -.8 : x > 16 ? .8 : 0), 12.4 - h], [x + 1.5, 13.4]], m.hackle); }
   /* the forelegs, thick, on broad paws */
-  tube(s, [[12, 21], [11.6, 25], [11.8, 27.8]], 2.4, 1.9, m.leg); tube(s, [[20, 21], [20.4, 25], [20.2, 27.8]], 2.4, 1.9, m.leg); s.ell(11.8, 28.6, 2.7, 1.3, m.leg); s.ell(20.2, 28.6, 2.7, 1.3, m.leg);
-  /* the head, low between the shoulders: ears (the left one torn), a broad skull, a heavy grizzled muzzle, jaws open */
-  s.poly([[9.4, 12], [8.8, 5.2], [13.2, 9]], m.head); s.poly([[22.6, 12], [23.2, 5.2], [18.8, 9]], m.head);
-  s.ell(16, 12.4, 6.2, 4.6, m.head); s.ell(16, 16, 3.6, 2.6, m.muzzle); s.ell(16, 20.4, 3.4, 2.8, m.mouth); s.ell(16, 22.6, 3, 1.4, m.head);
+  tube(s, [[12.6, 19.5], [12.3, 24.5], [12.6, 28]], 2.2, 1.6, m.leg); tube(s, [[19.4, 19.5], [19.7, 24.5], [19.4, 28]], 2.2, 1.6, m.leg); s.ell(12.4, 28.9, 2.3, .9, m.legF); s.ell(19.6, 28.9, 2.3, .9, m.legF);
+  /* the head: tall ears (our right one torn), a broad skull, the grizzled muzzle toward us, the jaws parted */
+  s.poly([[11.6, 10.6], [11, 4], [14.6, 8.2]], m.head); s.poly([[20.4, 10.6], [21, 4], [17.4, 8.2]], m.head);
+  s.ell(16, 12, 4.6, 3.6, m.head); s.ell(16, 15.6, 2.9, 2.2, m.muzzle); s.ell(16, 17.9, 2.3, 1.1, m.mouth); s.ell(16, 19, 2, .9, m.muzzle);
   /* form */
-  F.vol(s, m.fur, 14, 15.6, 12, 8.4); F.vol(s, m.hackle, 13, 11, 11, 5, { max: 3 }); F.vol(s, m.head, 15.4, 11.4, 7, 5.6, { lift: .1 }); F.vol(s, m.head, 16, 22.6, 3.2, 1.6, { max: 2 });
-  F.vol(s, m.muzzle, 15.4, 15.4, 3.8, 2.8, { lift: .12 }); F.vol(s, m.mouth, 15.4, 19.6, 3.4, 3, { max: 2 });
-  F.vol(s, m.leg, 12.4, 24, 4, 7); F.vol(s, m.leg, 19.6, 24, 4, 7, { lift: -.05 }); F.cast(s, m.leg, 16, 21.2, 9, 1.4);
-  F.cast(s, m.fur, 16, 18.6, 6.6, 4.4); F.cast(s, m.head, 16, 9.2, 4, 1.1); F.cast(s, m.head, 10.6, 11.4, 1.2, 2.2); F.cast(s, m.head, 21.4, 11.4, 1.2, 2.2);
+  F.vol(s, m.fur, 14, 15, 9.6, 7.6, { max: 3 }); F.vol(s, m.hackle, 13, 10, 8, 4, { max: 3 }); F.vol(s, m.head, 15.4, 11.2, 5.4, 4.6, { lift: .1 });
+  F.vol(s, m.muzzle, 15.4, 15.2, 3.2, 2.6, { lift: .12 }); F.vol(s, m.muzzle, 16, 19, 2, 1, { max: 2 });
+  F.vol(s, m.leg, 12.4, 23.4, 3.4, 6.4); F.vol(s, m.leg, 19.6, 23.4, 3.4, 6.4, { lift: -.05 }); F.cast(s, m.leg, 16, 20.2, 7.6, 1.2);
+  F.cast(s, m.fur, 16, 18.4, 5, 3.6); F.cast(s, m.head, 16, 8.8, 3.4, .9); F.cast(s, m.head, 11.6, 11.2, 1, 1.8); F.cast(s, m.head, 20.4, 11.2, 1, 1.8);
   F.bounce(s, [m.fur, m.head, m.leg, m.legF, m.muzzle]);
-  s.outline(); s.set(9, 7, null); s.set(9, 6, null); s.set(10, 7, null);
-  /* grizzle: pale hairs combed down the ruff and the brow, strokes not dots */
-  for (const [x, y, a] of [[7.6, 17, -.5], [9.6, 15.6, -.3], [11.4, 17.6, -.2], [21.6, 16, .3], [23.6, 17.4, .5], [24.6, 19.6, .4], [8.6, 20.2, -.5], [13.6, 12.6, -.2], [18.4, 12.6, .2]]) F.ink(s, x, y, x + a, y + 1.6, '#8a8a94', .2);
-  /* the nose, wet and broad, the lips drawn back, a mouthful of fangs */
-  F.dab(s, 16, 14.8, 1.9, 1.1, '#16100e'); F.dab(s, 15.3, 14.4, .6, .3, '#5a5056'); F.ink(s, 16, 15.8, 16, 17, '#2a2226', .25);
-  F.ink(s, 12.8, 17.6, 14.6, 17.2, '#1a1014', .3); F.ink(s, 19.2, 17.6, 17.4, 17.2, '#1a1014', .3);
-  for (const [x, l] of [[13.4, 1.8], [14.8, 1], [16, .9], [17.2, 1], [18.6, 1.8]]) F.ink(s, x, 17.8, x + (x < 16 ? .15 : -.15), 17.8 + l, FANG, .32);
-  for (const x of [14, 18]) F.ink(s, x, 23, x, 21.4, FANG, .34); F.dab(s, 16, 21.8, 1.6, .7, '#a84a52');
-  /* the ember eye in its socket, and the scarred milky one; the scar runs from the torn ear over it to the cheek */
-  F.dab(s, 19.4, 12.4, 1.6, 1.2, '#26262e'); F.gaze(s, 19.4, 12.5, { rx: .95, ry: .8, col: DIRE_EYE, core: '#c84a18', light: '#ffe0a0' });
-  F.dab(s, 12.6, 12.4, 1.6, 1.2, '#26262e'); F.dab(s, 12.6, 12.5, .95, .8, MILK); F.dab(s, 12.9, 12.7, .4, .35, '#9aa4a4');
-  F.ink(s, 12.4, 13.4, 14.4, 12.8, '#16100e', .2); F.ink(s, 17.6, 11.4, 21, 11.2, '#16100e', .3); F.ink(s, 14.4, 11.4, 11, 11.2, '#16100e', .3);
-  F.ink(s, 11.8, 7.6, 12.2, 10.6, SCAR, .26); F.ink(s, 12.6, 13.8, 11.4, 16, SCAR, .26);
+  s.outline(); s.set(20, 6, null); s.set(20, 5, null); s.set(19, 6, null);
+  /* grizzle combed down the ruff and the shoulders */
+  for (const [x, y, a] of [[9, 16.4, -.5], [10.6, 18.6, -.4], [12.4, 15.6, -.2], [21.6, 15.6, .3], [23, 17.6, .5], [21, 18.8, .3], [14.4, 10.8, -.2], [17.6, 10.8, .2]]) F.ink(s, x, y, x + a, y + 1.6, '#8a8a94', .2);
+  /* the nose, the lips drawn back, the fangs in the parted jaws */
+  F.dab(s, 16, 14.6, 1.5, .95, '#16100e'); F.dab(s, 15.4, 14.2, .5, .28, '#5a5056'); F.ink(s, 16, 15.5, 16, 16.6, '#2a2226', .24);
+  F.ink(s, 13.6, 17.4, 14.6, 17, '#1a1014', .28); F.ink(s, 18.4, 17.4, 17.4, 17, '#1a1014', .28);
+  for (const [x, l] of [[14.4, 1.2], [15.4, .8], [16.6, .8], [17.6, 1.2]]) F.ink(s, x, 17.2, x + (x < 16 ? .1 : -.1), 17.2 + l, FANG, .3);
+  for (const x of [14.8, 17.2]) F.ink(s, x, 18.9, x, 18.2, FANG, .3);
+  /* the ember eye (its right, our left), the milky blind one under the scar that runs from the torn ear to the cheek */
+  F.dab(s, 13.4, 12, 1.4, 1.1, '#26262e'); F.gaze(s, 13.4, 12.1, { rx: .85, ry: .75, col: DIRE_EYE, core: '#c84a18', light: '#ffe0a0' });
+  F.dab(s, 18.6, 12, 1.4, 1.1, '#26262e'); F.dab(s, 18.6, 12.1, .85, .75, MILK); F.dab(s, 18.85, 12.3, .36, .32, '#9aa4a4');
+  F.ink(s, 11.4, 10.8, 14.6, 11, '#16100e', .3); F.ink(s, 17.4, 11, 20.6, 10.8, '#16100e', .3);
+  F.ink(s, 19.8, 7.4, 19.2, 10.6, SCAR, .26); F.ink(s, 19, 13.2, 19.8, 15.4, SCAR, .26);
   return s; };
 const direSide = () => { const s = pane(), m = direMats(s), F = A.FORM;
   /* the far ear, then the tail straight out behind, bristling */
@@ -37268,11 +37299,12 @@ const direSide = () => { const s = pane(), m = direMats(s), F = A.FORM;
   F.bounce(s, [m.fur, m.leg, m.legF, m.head, m.muzzle]);
   s.outline(); s.set(24, 6, null); s.set(24, 5, null);
   for (const [x, y] of [[7.6, 15], [10.4, 14.6], [13.4, 14.4], [16.4, 14], [19.4, 13.6], [12, 17.6], [15.6, 17.4], [19, 17.2]]) F.ink(s, x, y, x - .5, y + 1.6, '#8a8a94', .2);
-  /* the nose, the fangs in the open jaws, the ember eye under a heavy brow, the scar running over it */
+  /* the nose, the fangs in the open jaws, the milky blind left eye under a heavy brow, the scar running over it (its ember
+     right eye is on the far side, as the front shows) */
   F.dab(s, 31, 12.2, .9, .8, '#16100e'); F.dab(s, 30.7, 11.9, .3, .25, '#5a5056');
   for (const [x, d] of [[27.6, 1], [29, 1.2], [30.4, .9]]) F.ink(s, x, 14, x, 14 + d, FANG, .3); for (const x of [28.4, 29.8]) F.ink(s, x, 15.1, x, 14.2, FANG, .28);
   F.ink(s, 26.4, 14.4, 27.2, 14, '#1a0a0e', .3);
-  F.dab(s, 26.8, 11.2, 1.3, 1, '#26262e'); F.gaze(s, 27, 11.3, { rx: .8, ry: .7, col: DIRE_EYE, core: '#c84a18', light: '#ffe0a0' }); F.ink(s, 25.4, 10, 28.6, 10.2, '#16100e', .3);
+  F.dab(s, 26.8, 11.2, 1.3, 1, '#26262e'); F.dab(s, 27, 11.3, .8, .7, MILK); F.dab(s, 27.25, 11.5, .34, .3, '#9aa4a4'); F.ink(s, 25.4, 10, 28.6, 10.2, '#16100e', .3);
   F.ink(s, 25.8, 7.6, 27.4, 9.6, SCAR, .25); F.ink(s, 28, 12.4, 28.6, 13.4, SCAR, .25);
   return s; };
 own1('dire_wolf', direFront, direSide);
