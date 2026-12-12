@@ -136,7 +136,11 @@ dated line to the history file.
   64 × 64 drawing of the move on their book card (`js/pixel_items_big_arts.js`, `A.artBigUrl`, `DQ.movePic`): the
   technique or shot on its tier's weapon, a spell as the magic itself, its edges softened to its own colour with a faint
   glow ("soften some of the magic art a bit"). New drawings are made for it: draw the design, let the pass add the finish; gold trim and painted details
-  belong in the drawing. Characters, creatures, trees and scenes keep their own style. Pure and seeded by nothing;
+  belong in the drawing. **The finish reaches every family** (owner, 12 Dec 2026, from a before/after survey of each:
+  icons, emblems, trophies, world subjects, creatures, bosses, animals, beasts, the hero and townsfolk): `A.url` and
+  `A.fineUrl` pass any drawing whose cache key names one of those families (`A.finishFamily`, the `FAMILY` table in
+  pixel_finish.js) through the same pass, at whatever detail it is drawn. Scenes (towns, fight backgrounds, work
+  districts) keep their own painting. Pure and seeded by nothing;
   `localStorage['idlewick.finish'] = '0'` shows the plain drawings.
 - **Every item and resource looks different**: no shared tool sprites, fish recolours, identical tree silhouettes or
   metal art on leather gear. `node tests/art-pixel.cjs` enforces it.

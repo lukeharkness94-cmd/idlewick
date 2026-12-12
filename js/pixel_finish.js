@@ -69,4 +69,22 @@ if (A.nodeBigUrl) {
     return f && k.startsWith('mine:') ? A.url('nodebig:' + k, () => finished(f(), 1)) : node0(kind, id);
   };
 }
+/* the finish beyond items (owner, 12 Dec 2026, from a survey of every art family against the items: "Icons, emblems,
+   trophies", "World subjects", "Creatures, bosses, animals, beasts", "Hero and townsfolk"; scenes keep their own
+   painting): every drawing whose cache key names one of these families goes through the same pass on its way to the
+   canvas, whether drawn at 1x or at the detail of its display scale (A.url and A.fineUrl). Keys already finished
+   (itembig, the ore rocks, the combat moves) are left alone. shine: 2 metal and glass, 1 a little glint, 0 matte. */
+const FAMILY = [
+  [/^(icon2?|qicon):/, 1], [/^(emblem2?):/, 1], [/^(trophy2?):/, 1],
+  [/^item:/, key => shineOf(key.split(':')[1])], [/^(rock2?):/, 2],
+  [/^(tree2?|treetall|plant2?|plantbig|fishnode|mark2|drillcard|course|coursecard):/, 0], [/^nodebig:(?!mine:)/, 0],
+  [/^(furn2?|decor|hearthitem|chestitem|egg|empty|dg|depthcond):/, 0],
+];
+const familyShine = key => { if (typeof key !== 'string') return -1; for (const [re, sh] of FAMILY) if (re.test(key)) return typeof sh === 'function' ? sh(key) : sh; return -1; };
+const finishSpr = (s, shine) => { if (!s) return s; const b = s.big || s, render = o => A.finishCols(b.render(o), b.w, b.h, shine);
+  return s.big ? { w: s.w, h: s.h, big: { w: b.w, h: b.h, render } } : { w: b.w, h: b.h, render }; };
+const url0 = A.url, fine0 = A.fineUrl;
+A.finishFamily = familyShine;
+A.url = (key, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? url0(key, make, o) : url0(key, () => finishSpr(make(), sh), o); };
+if (fine0) A.fineUrl = (key, k, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? fine0(key, k, make, o) : fine0(key, k, () => finishSpr(make(), sh), o); };
 })();
