@@ -78,7 +78,7 @@ check('every view draws at 1x without a gap: the card and menu size keeps a body
 });
 check('the roster marks every batch-6 row polished in pixel_polish_6.js, and no batch-6 row is left to do', () => {
   const doc = fs.readFileSync(path.join(root, 'docs', 'creature-polish.md'), 'utf8');
-  for (const id of ALL) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_6\\.js[^\\n]*\\| polished \\| 6 \\|').test(doc), id + ' row');
+  for (const id of ALL) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_6\\.js[^\\n]*\\| polished[^|\\n]* \\| 6 \\|').test(doc), id + ' row');
   assert.ok(!/\| needs polish \| 6 \|/.test(doc), 'a batch-6 row still needs polish');
 });
 console.log(checks + ' batch-6 polish checks passed');
