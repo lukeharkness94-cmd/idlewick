@@ -93,7 +93,7 @@ const homeGlance = () => {
   <section class="panel journey home-next" data-home-unit="goal">
   ${board ? '<h2>Goal Board</h2>' : ''}
   ${show ? `${board ? '<b>Suggested</b>' : ''}<${board ? 'h3' : 'h2'}>${esc(goal?.name || (board ? next.title : 'Your next step'))}</${board ? 'h3' : 'h2'}>
-  ${goal ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
+  ${goal && next.action !== 'qstart' /* a quest not yet accepted has no progress to show (polish run, 12 Dec 2026) */ ? `<span>${esc(goal.label)} <b>${goal.have} / ${goal.need}</b></span><progress value="${goal.have}" max="${goal.need}" aria-label="${esc(goal.label)}"></progress>` : ''}
   ${next.checklist ? `<h3 class="bc-title">${esc(next.title)}</h3>${U.bossChecklistHtml(next)}` : ''}
   ${project ? `<span>${Object.entries(Q.projectNeed(project)).map(([id, n]) => `${Q.fmt(n)} ${id === 'coins' ? 'coins' : esc(D.ITEMS[id].name)}`).join(' · ')}</span>` : ''}` : ''}
   <div class="btnrow">${show ? button : ''}${board ? `<button class="btn sm" data-do="homesuggestion" data-a="${esc(key)}">${show ? 'Dismiss suggestion' : 'Show suggestion'}</button>` : ''}</div>

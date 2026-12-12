@@ -911,7 +911,7 @@ function kill(m) {
   }
   if (extraCoins) DQ.addCoins(extraCoins);
   if (!DQ.sim.on) DQ.emit('loot', m, drops, c);
-  if (!DQ.sim.on) { DQ.log(`You defeat ${m.boss ? '' : 'the '}${m.name}.${loot.length ? ' ' + loot.join(', ') : ''}`, 'good'); DQ.floatAt(document.getElementById('av-foe'), loot.slice(0, 2).join(' · ') || 'Defeated', '#f3d58a'); DQ.emit('slain'); }
+  if (!DQ.sim.on) { DQ.log(`You defeat ${m.boss ? '' : 'the '}${m.name}.${loot.length ? ' ' + loot.join(', ') : ''}`, 'good'); if (loot.length) DQ.floatAt(document.getElementById('av-foe'), loot.slice(0, 2).join(' · '), '#f3d58a'); /* no loot: the stage's own caption names the fall */ DQ.emit('slain'); }
   else DQ.sim.kills++;
   DQ.qev('kill', m.id); DQ.recordKill(m, got);
   /* World Life hooks (hidden recipes, towers, the museum, events): never in forecasts */

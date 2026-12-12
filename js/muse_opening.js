@@ -108,7 +108,7 @@ UI.DO.questcontinue = id => {
   if (id !== 'first_steps' || !stoolReady()) return continueQuest(id);
   const next = stoolStep();
   if (next.action === 'journeytask') return UI.DO.journeytask(next.a, next.b);
-  return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Wren could use a seat while he works on the well.</p>',
+  return Q.modal({ title: next.title, body: '<p>Brannoc shows you how to fit the legs. Wren could use a seat while she works on the well.</p>',
     actions: [{ label: 'Make stool with 5 logs', primary: true, fn: UI.DO.makeopeningstool }, { label: 'Close' }] });
 };
 const claim = Q.claimQuest;

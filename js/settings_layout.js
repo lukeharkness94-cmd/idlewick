@@ -14,7 +14,7 @@ UI.V.settings=()=>{
  const iface=get('Interface'),audio=get('Audio'),game=get('Gameplay'),save=get('Save data'),about=get('About');
  const name=take(iface,'.nameedit'),dev=take(about,'[data-do="devtog"]');
  const size=body(get('Interface size'));
- const notation = `<div class="settings-field"><h3>Number notation</h3><div class="btnrow wrap">${[['default','Default'],['suffix','Suffix · 1.2k'],['scientific','Scientific · 1.2e3']].map(([id, label]) => `<button class="btn" data-do="numbernotation" data-a="${id}" aria-pressed="${(Q.S.settings.numberNotation || 'default') === id}">${label}</button>`).join('')}</div></div>`;
+ const notation = `<div class="settings-field"><h3>Number notation</h3><div class="btnrow wrap">${[['default','Default'],['suffix','Suffix · 1.2k'],['scientific','Scientific · 1.2e3']].map(([id, label]) => `<button class="btn ${(Q.S.settings.numberNotation || 'default') === id ? 'on' : ''}" data-do="numbernotation" data-a="${id}" aria-pressed="${(Q.S.settings.numberNotation || 'default') === id}">${label}</button>`).join('')}</div></div>`;
  const display=[card('Appearance',`<div class="settings-field"><h3>Interface size</h3>${size}</div>${notation}`),card('Notifications & accessibility',body(iface))];
  /* Appearance and Town life share one column, so Lettering and Notifications get room to keep their labels on one line
     (text fit, 29 Nov 2026) */

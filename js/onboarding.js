@@ -38,7 +38,7 @@ Object.assign(lessons,{
    first go onto a new skill a lot easier to understand. Make it more visual and simple"): what you do, what it gives
    you, one thing to try. The longer text stays in Help. Each picture is [kind, id] for DQ.artImage. */
 const STEPS={
- fishing:[[['skill','fishing'],'Pick a spot. You keep fishing until you stop.'],[['item','raw_shrimp'],'Raw fish cooks into food for fights.'],[['icon','quest'],'Try this: catch 5 shrimp for Wren.']],
+ fishing:[[['skill','fishing'],'Pick a spot. You keep fishing until you stop.'],[['item','raw_shrimp'],'Raw fish cooks into food for fights.'],[['icon','quest'],'Try this: catch 5 shrimp for Mabel.']],
  woodcutting:[[['skill','woodcutting'],'Pick a tree. You keep chopping until you stop.'],[['item','log_normal'],'Logs build, craft and mend the village.'],[['icon','quest'],'Try this: cut 5 logs for First Steps.']],
  mining:[[['skill','mining'],'Pick a rock. You keep mining until you stop.'],[['item','ore_copper'],'Ore smelts into bars for gear and tools.'],[['icon','quest'],'Try this: mine copper and tin.']],
  thieving:[[['skill','thieving'],'Pick a mark. A slip costs a little health.'],[['icon','coin'],'Coins and odd bits come your way.'],[['icon','quest'],'Try this: start with the easiest mark.']],

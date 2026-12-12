@@ -1701,7 +1701,9 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
 :root[data-theme="dark"] :is(button.slot,button.eq) small{color:var(--slot-ink)!important}
 :root[data-theme="dark"] :is(button.slot,button.eq)>:is(b.mono,.n){color:#fbf1d6!important;background:rgba(24,14,6,.74);padding:0 3px;border-radius:2px;line-height:1.15;text-shadow:none!important;top:4px;left:4px}
 /* an empty place in the doll: a darker sunk cell with pale lettering */
-:root[data-theme="dark"] .eq.empty:not(button) small{color:#e4d3b4!important}
+:root[data-theme="dark"] .eq.empty:not(button) small{color:#4b5157!important}
+/* an empty slot shows a faded grey outline of what goes there, not the full-colour icon (polish run, 12 Dec 2026) */
+:root[data-theme="dark"] .eq.empty:not(button)>:is(svg,img,.ic){filter:grayscale(1);opacity:.45}
 /* recipe and requirement tiles you can't click: the tan cell with a category lip (css/shape.css, Materials by role) */
 /* the doll's figure stands in a sunk dark well (reference a's equipment window) */
 :root[data-theme="dark"] .paper-doll .dollc{background:var(--doll-well);border-radius:var(--r-panel);box-shadow:inset 3px 3px 0 #070504,inset -2px -2px 0 #3a2a1e}

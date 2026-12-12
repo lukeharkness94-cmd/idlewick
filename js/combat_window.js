@@ -161,7 +161,7 @@ const shape = () => {
     arena && arena.classList.remove('cw-peeking');
     x.querySelector('.cw-foe')?.remove();
     body?.querySelector('.cw-route-fight')?.remove();
-    if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : 'Next boss';
+    if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : (S().towns[S().town] || {}).boss ? 'Town boss' : 'Next boss';
     if (where && body && !body.contains(where)) { if (where.querySelector('.wh-minis')) body.prepend(where); else where.remove(); }
     if (arena && !arena.querySelector('.cw-window') && !outro) arena.insertAdjacentHTML('beforeend', windowHtml());
     const title = x.querySelector('.cx-title'); if (title) title.innerHTML = `<small>${esc(D.TOWN[S().town].name)}</small><b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'}</b>`;
@@ -178,7 +178,8 @@ const shape = () => {
     if (label) label.textContent = 'Next boss';
   } else if (body) { body.querySelector('.empty-state')?.remove(); delete body.dataset.empty; }
   if (!act && (DQ.openingCombatNeed?.() || DQ.fightSupplyNeed())) {
-    for (const button of x.querySelectorAll('.cw-window [data-do="hunttrack"], .cw-window [data-do="huntarea"], .wh-mini [data-do="act"]')) button.disabled = true;
+    const need = DQ.openingCombatNeed?.() || DQ.fightSupplyNeed(); /* a greyed button says why (polish run, 12 Dec 2026) */
+    for (const button of x.querySelectorAll('.cw-window [data-do="hunttrack"], .cw-window [data-do="huntarea"], .wh-mini [data-do="act"]')) { button.disabled = true; if (need && need.title) button.dataset.tip = 'text:' + need.title; }
   }
   /* the left column: your fighter */
   const stepH = col.querySelector('.step-h'); if (stepH) stepH.textContent = 'Your fighter';

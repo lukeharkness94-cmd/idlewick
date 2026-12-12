@@ -281,7 +281,7 @@ LIFE.robin = () => ({ x: -10, dir: 1, mode: 'away', wait: rand(5, 12), f: 0, t: 
     g.p(br, d > 0 ? x - 2 : x + 3, y - 3, 1, 1); g.p('#3a2a1e', x, y - 1); g.p('#3a2a1e', x + 1, y - 1); } });
 /* birds cross the sky now and then */
 LIFE.birds = (y0 = 52) => ({ x: -20, dir: 1, wait: rand(8, 20), on: false,
-  step(dt) { if (!this.on) { if ((this.wait -= dt) <= 0) { this.on = true; this.dir = Math.random() < .5 ? 1 : -1; this.x = this.dir > 0 ? 40 : 200; this.y = y0 + rand(-4, 4); this.n = 2 + Math.floor(rand(0, 2)); } return; }
+  step(dt) { if (!this.on) { if ((this.wait -= dt) <= 0) { this.on = true; this.dir = Math.random() < .5 ? 1 : -1; this.x = this.dir > 0 ? 40 : 200; this.y = y0 + rand(-4, 4); this.n = 2 + Math.floor(rand(0, 2)); this.t = 0; } return; }
     this.x += this.dir * 22 * dt; this.t = (this.t || 0) + dt; if (this.x < 30 || this.x > 210) { this.on = false; this.wait = rand(18, 40); } },
   draw(g, L) { if (!this.on) return; const c = L.dark > .5 ? '#1a1a2a' : '#3a3a44'; for (let i = 0; i < this.n; i++) { const x = this.x - this.dir * i * 6, y = this.y + (i % 2) * 2, f = Math.floor(this.t * 6 + i) % 2;
     if (fine()) { sprite(g, 'bird' + f, { o: c, d: mixc(c, '#8890a0', .35) }, Math.round(x) - 1.5 + U, Math.round(y) + (f ? 0 : 1), 1); continue; }
