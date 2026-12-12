@@ -33,7 +33,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
     style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
-    gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 1, penV: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
+    gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 1, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
     ath: { xp: { speed: 0, dodge: 0, recovery: 0 }, best: {} }, /* Athleticism's three stats and best lap times (js/athletics.js) */
     /* kill achievements count only defeats of creatures within 5 levels of your Combat level (owner, 5 Dec 2026):

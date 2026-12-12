@@ -110,9 +110,15 @@ const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 const PACE = { hen: [7, .6, 2.2], goat: [6, 1.5, 4.5], sheep: [4, 2, 6], pig: [4, 2, 5.5], cow: [3, 2.5, 6.5], bees: [0, 1, 1] };
 const life = new Map();        /* key -> { x, y, tx, ty, wait, n, face } in yard pixels; kept across redraws, never saved */
 const keyOf = (i, a) => `${a.pen}:${a.id}:${a.name}:${i}`;
-const spot = (st, W, n) => [8 + hash(st.key + ':x' + n) * (W - 16), BAND[0] + hash(st.key + ':y' + n) * (BAND[1] - BAND[0])];
+/* a tall beast keeps its feet low enough that its back and head stay inside the yard (owner, 12 Dec 2026: the cow's head
+   was cut off by the top of the pen): st.minY is its drawn height in yard pixels, measured once its picture loads */
+const lo = st => Math.min(BAND[1], Math.max(BAND[0], st.minY || 0));
+const spot = (st, W, n) => { const h = Math.min(W / 2 - 8, st.halfW || 0); return [8 + h + hash(st.key + ':x' + n) * (W - 16 - 2 * h), lo(st) + hash(st.key + ':y' + n) * (BAND[1] - lo(st))]; };
 const place = (el, st, K) => { const img = el.firstElementChild, s = +(img && img.dataset.realScale) || 0, b = s && Q.spriteBox ? Q.spriteBox(img) : null; if (!b) return false;
   const drop = (b.ch - 1 - b.y1) * s, mid = ((b.x0 + b.x1 + 1) / 2) * s;
+  /* its back stays below the yard's back fence (about 12 yard px down) and its body inside the side fences */
+  if (!st.minY) { st.minY = Math.ceil((b.y1 - b.y0 + 1) * s / K) + 12; st.halfW = (b.x1 - b.x0 + 1) * s / K / 2; const m = lo(st), W = st.W || 96, h = Math.min(W / 2 - 8, st.halfW);
+    if (st.y < m) st.y = m; if (st.ty < m) st.ty = m; st.x = Math.max(8 + h, Math.min(W - 8 - h, st.x)); st.tx = Math.max(8 + h, Math.min(W - 8 - h, st.tx)); }
   el.style.left = Math.round(st.x * K - mid) + 'px'; el.style.top = Math.round(st.y * K - b.ch * s + drop) + 'px'; el.style.zIndex = 2 + Math.round(st.y);
   el.classList.toggle('face-l', st.face < 0); el.style.setProperty('--mid', mid + 'px'); return true; };
 const fit = () => { const host = document.querySelector('#view .farm-pens'); if (!host) return;
