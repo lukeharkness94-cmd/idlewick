@@ -26,7 +26,11 @@ const mask = s => s.render().map(Boolean).join('');
 check('every batch-2 subject is polished in both views, from js/pixel_polish_2.js', () => {
   for (const id of IDS) { assert.ok(P.polished().includes(id), id); for (const v of ['front', 'side']) { const f = A.VIEWS[v][id]; assert.ok(f && f.polish, id + ' ' + v); } }
   const doc = fs.readFileSync(path.join(root, 'docs', 'creature-polish.md'), 'utf8');
-  for (const id of IDS) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_2\\.js[^\\n]*\\| polished \\| 2 \\|').test(doc), id + ' row names pixel_polish_2.js');
+  for (const id of IDS) assert.ok(new RegExp('\\| `' + id + '` \\|[^\\n]*pixel_polish_2\\.js[^\\n]*\\| polished[^|\\n]*\\| 2 \\|').test(doc), id + ' row names pixel_polish_2.js');
+});
+check('the farm\'s hen shows the chicken\'s polished pair, a true front-on front and the profile (views matched 12 Dec 2026)', () => {
+  for (const v of ['front', 'side']) assert.equal(A.VIEWS[v].hen, A.VIEWS[v].chicken, 'hen ' + v);
+  assert.notEqual(mask(A.VIEWS.front.hen()), mask(A.VIEWS.side.hen()), 'the hen\'s front is not her profile');
 });
 check('the sprites and shades hover and everything else stands on the ground', () => {
   for (const id of IDS) for (const v of ['front', 'side']) assert.equal(!!A.VIEWS[v][id].flies, HOVER.includes(id), `${id} ${v} flies`);
