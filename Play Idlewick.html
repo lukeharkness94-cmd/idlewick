@@ -9064,6 +9064,144 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 /* the compact top bar: the pack's count is a small plate at the icon's corner, not lettering over the picture */
 html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{top:2px!important;right:2px!important;padding:1px 4px;border-radius:6px;background:#f6f6f3;color:#23272c;opacity:1!important}
 html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
+
+/* ── Pages fill the window (owner, 12 Dec 2026: "Check that there's no unnecessary blank space anywhere ... the vertical
+   space is taken up where possible"; designed first at 1920 × 1080). On desktop the page's last block reaches the
+   bottom of the window, side-by-side panels share that height, and a column's last panel takes what is left. What
+   the panel holds then uses the height (bigger pictures, more of the grid, a centred empty page), page by page below. */
+@media (min-width:861px){
+  :root:root #app>main>#view:not(:has(> .scholarship-grid)){display:flex;flex-direction:column}
+  :root:root #app>main>#view>:nth-last-child(1 of :not(.page-help,[hidden],.character-mobile-tabs)){flex:1 0 auto}
+  :root:root #view>:is(.chargrid,.worker-panels,.settings-workspace,.setgrid,.ranch-layout,.home-activity-details){align-items:stretch!important}
+  :root:root #view>.chargrid:not(.character-layout)>.col,:root:root #view>.settings-workspace>.settings-col{display:flex!important;flex-direction:column;gap:var(--sp-3)}
+  :root:root #view>.chargrid:not(.character-layout)>.col>:last-child,:root:root #view>.settings-workspace>.settings-col>:last-child{flex:1 0 auto}
+  /* a panel whose only content is an empty page shows it centred, at twice its size */
+  :root:root #view .panel:has(> .empty-state){display:flex;flex-direction:column}
+  :root:root #view .panel>.empty-state{flex:1 0 auto;justify-content:center}
+}
+/* Hero page (owner, 12 Dec 2026): three columns that reach the bottom. Equipment, then preparations and appearance
+   (both about what you wear) down the left; the backpack in the middle with every slot shown at the 64 px picture
+   size; the selected item's details and its buttons (equip, eat, sell) the full height of the right. */
+@media (min-width:861px){
+  :root:root #view>.character-layout{grid-template-columns:330px minmax(0,1fr) 400px!important;grid-template-rows:minmax(0,1fr) auto auto!important;align-items:stretch!important}
+  html.lw-1600:root #view>.character-layout{grid-template-columns:300px minmax(0,1fr) 340px!important}
+  :root:root #view>.character-layout>.col{display:contents!important}
+  :root:root #view>.character-layout>.paper{grid-column:1!important;grid-row:1!important}
+  :root:root #view>.character-layout>.col>.loadouts{grid-column:1!important;grid-row:2!important;margin:0!important}
+  :root:root #view>.character-layout>.col>.appearance-side{grid-column:1!important;grid-row:3!important}
+  :root:root #view>.character-layout>.col>section:first-child{grid-column:2!important;grid-row:1 / -1!important;min-height:0;overflow-y:auto}
+  :root:root #view>.character-layout>.col>#detailbox{grid-column:3!important;grid-row:1 / -1!important;position:static!important;min-height:0;overflow-y:auto}
+  :root:root #view #packgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:8px!important}
+  :root:root #view #packgrid>.slot>:first-child{width:64px!important;height:64px!important}
+  :root:root #view #packgrid>.slot-free{aspect-ratio:1;border-radius:8px;background:rgb(0 0 0/.06);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08)}
+}
+@media (min-width:861px){
+  :root:root #view #detailbox:has(> .detail-empty){display:flex!important;flex-direction:column}
+  :root:root #view #detailbox>.detail-empty{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+  /* a team, hiring board or similar two-panel row: the empty side's picture sits centred in its full height */
+  :root:root #view .worker-panels>.panel{display:flex;flex-direction:column}
+  :root:root #view .worker-panels>.panel>.empty-state{flex:1 0 auto;justify-content:center}
+}
+@media (min-width:861px){
+  :root:root #view .worker-panels>.worker-team{display:flex;flex-direction:column;gap:var(--sp-3)}
+  :root:root #view .worker-panels>.worker-team>.panel:last-child{flex:1 0 auto;display:flex;flex-direction:column}
+  :root:root #view .worker-panels>.worker-team>.panel:last-child>.empty-state{flex:1 0 auto;justify-content:center}
+  :root:root #view .worker-board .cands{gap:var(--sp-3)}
+  :root:root #view .worker-board .cand{padding:var(--sp-3) var(--sp-4);gap:var(--sp-4)}
+  :root:root #view .worker-board .cand .w-ic{width:80px;height:80px;border-radius:var(--r-act)}
+  :root:root #view .worker-board .cand .w-ic img{width:64px!important;height:64px!important}
+  :root:root #view .worker-board .cand>div>b{font-size:var(--fs-h3)}
+}
+/* Tools: each tool is a tall card (its 64 px picture, name, speed, the ten upgrade pips, then a full-width Upgrade
+   button); the two panels share the page's height. House before it is bought: the cottage large, its needs and
+   the Buy button under it. */
+@media (min-width:861px){
+  :root:root #view>.toolsp{flex:1 0 auto!important;display:flex;flex-direction:column}
+  :root:root #view>.toolsp>.toolrows{flex:1 0 auto;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;grid-auto-rows:1fr;gap:var(--sp-3)!important}
+  :root:root #view>.toolsp .toolrow{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--sp-2);padding:var(--sp-4) var(--sp-3)!important}
+  :root:root #view>.toolsp .toolrow>.ti{width:auto!important;height:auto!important;padding:6px;background:none!important}
+  :root:root #view>.toolsp .toolrow>.ti img{width:64px!important;height:64px!important}
+  :root:root #view>.toolsp .toolrow>.ti .ti-next{opacity:.45}
+  :root:root #view>.toolsp .toolrow>.ti>.ic,:root:root #view>.toolsp .toolrow>.ti>.pxi{width:64px!important;height:64px!important}
+  :root:root #view>.toolsp .toolrow>.tb{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none!important}
+  :root:root #view>.toolsp .toolrow>.tb>b{font-size:var(--fs-h3)}
+  :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-2);align-self:stretch;justify-content:center}
+  :root:root #view>.housebuy{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--sp-4)}
+  :root:root #view>.housebuy>div{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2)}
+  :root:root #view>.housebuy .btnrow,:root:root #view>.housebuy .needs{justify-content:center}
+}
+@media (min-width:861px){
+  :root:root #view>.toolsp .toolrow{justify-content:center!important}
+  :root:root #view>.toolsp .toolrow>.btn,:root:root #view>.toolsp .toolrow>.max{margin-top:var(--sp-3)!important;align-self:center;min-width:200px}
+  :root:root #view>.toolsp .toolrow .tool-next{color:var(--mute);font-size:var(--fs-meta)}
+}
+/* Sailing's shipyard: full width, the hulls as picture cards, the chosen hull's parts beneath with their Fit buttons. */
+@media (min-width:861px){
+  :root:root #view>.shipyard{inline-size:auto!important;display:flex;flex-direction:column;gap:var(--sp-4)}
+  :root:root #view>.shipyard>.yard-fleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-3)}
+  :root:root #view>.shipyard .yard-hull{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;padding:var(--sp-3)}
+  :root:root #view>.shipyard .yard-hull img{image-rendering:pixelated;margin-bottom:var(--sp-2)}
+  :root:root #view>.shipyard .yard-hull>b{font:400 var(--fs-ctl) var(--f-px)}
+  :root:root #view>.shipyard .yard-hull>small{font:var(--fs-meta) var(--f-body);color:var(--ctl-ink,var(--ink));opacity:.8}
+  :root:root #view>.shipyard>.yard-details{grid-template-columns:minmax(0,1fr)!important;margin:0}
+  :root:root #view>.shipyard>.yard-details>figure{display:none}
+  :root:root #view>.shipyard .yard-part{padding:var(--sp-2) 0;border-bottom:1px solid var(--line)}
+  :root:root #view>.shipyard .yard-part>span{font-size:var(--fs-label)}
+  :root:root #view>.shipyard>.btn[data-do="perktrack"]{align-self:flex-start;margin-top:auto}
+  :root:root #view>.ranch-layout.no-side{grid-template-columns:minmax(0,1fr)!important}
+  :root:root #view>.ranch-layout>.ranch-main,:root:root #view>.ranch-layout>.ranch-main>.ranch-board{display:flex;flex-direction:column;flex:1 0 auto}
+  :root:root #view>.ranch-layout .ranch-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+}
+@media (min-width:861px){
+  :root:root #view>.ranch-layout.no-side .pen-grid{grid-template-columns:repeat(3,max-content)!important;justify-content:center}
+}
+/* Recipe pages: the list of choices runs to the bottom of the window beside the detail. Farming: the fields board
+   and the seeds column reach the bottom. Records: the skill cards share the page's height. Achievements: every card
+   is listed and only the grid scrolls, under its filter tabs. Settings: both columns reach the bottom. Village: the
+   chosen site's card runs the panel's height. */
+@media (min-width:861px){
+  :root:root #view>.activity-workspace.task-panel .workspace-options>.activity-choices{flex:1 1 0!important;min-height:0!important}
+  :root:root #view>.farm-estate .estate-layout{flex:1 1 auto!important;align-items:stretch!important;max-height:none!important}
+  :root:root #view>.farm-estate .estate-land{flex:1 1 auto!important;max-height:none!important}
+  :root:root #view>.farm-estate .estate-land>.estate-fields,:root:root #view>.farm-estate .estate-land>.estate-zones{flex:1 1 auto}
+  :root:root #view>.farm-estate .estate-fields>.plots{align-content:start}
+  :root:root #view>.skill-summary{display:flex;flex-direction:column}
+  :root:root #view>.skill-summary>.skill-summary-scroll{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  :root:root #view>.skill-summary .skl{flex:1 0 auto;grid-auto-rows:1fr;align-content:stretch}
+  :root:root #view>.skill-summary .skl>*{align-content:center}
+  :root:root #view>.achgrid{flex:1 1 0!important;min-height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;padding-bottom:var(--sp-2)}
+  :root:root #view>.settings-workspace{align-content:stretch!important;grid-template-rows:minmax(0,1fr)!important}
+  :root:root #view>.settings-workspace>.settings-col>.settings-card:last-child{flex:1 0 auto}
+  :root:root #view>.village-projects{align-items:stretch!important}
+  :root:root #view>.village-projects>.project-card>.project-detail{flex:1 0 auto}
+}
+@media (min-width:861px){
+  :root:root #view>.farm-estate .estate-zones{flex:1 1 auto!important;grid-auto-rows:minmax(0,1fr);align-content:stretch}
+  :root:root #view>.farm-estate .estate-supplies{align-self:stretch!important;max-height:none!important;height:auto!important}
+  :root:root #view>.farm-estate .estate-supplies>.btn:last-child{margin-top:auto}
+  :root:root #view>.activity-workspace.task-panel>.workspace-focus>.activity-stage{flex:1 1 auto}
+}
+@media (min-width:861px){
+  :root:root #view>.farm-estate .estate-fields .plot-wild{background:rgba(40,24,12,.18)!important;border:2px dashed rgba(240,214,160,.28)!important;box-shadow:none!important;min-height:152px;border-radius:var(--r-act);pointer-events:none}
+}
+@media (min-width:861px){
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(152px,1fr)!important;align-content:stretch!important;gap:var(--sp-2)!important;flex:1 1 auto!important;height:auto!important;max-height:none!important}
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots>.plot{height:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;gap:var(--sp-3)}
+}
+@media (min-width:861px){
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots>.plot>*{flex:none!important;margin-top:0!important;margin-bottom:0!important}
+}
+/* Every left-to-right activity page (gathering, hunting, the gauntlet, recipes): the category column, the chosen
+   task's panel and the list all run to the bottom of the window. */
+@layer journal{@media (min-width:861px){
+  :root:root:root:root #view>.lr-flow>.lr-cats{align-self:stretch!important}
+  :root:root:root:root #view>.lr-flow>.workspace-focus{align-self:stretch!important;max-height:none!important}
+  :root:root:root:root #view>.lr-flow>.workspace-focus>.activity-stage{flex:1 1 auto!important;max-height:none!important}
+}}
+@media (min-width:861px){
+  :root:root #view>.character-layout{flex:1 1 0!important;min-height:0!important}
+  :root:root #view>.character-layout>.paper{min-height:0;overflow-y:auto}
+}
 </style>
 
 </head>
@@ -24690,7 +24828,7 @@ UI.money = amount => `<span class="money" data-coins="${Math.round(+amount || 0)
 /* An empty page or list (27 Nov 2026, owner: polish): a small pixel picture drawn in code (js/pixel_feel.js), a dry
    one-liner in the game's voice and, when it helps, the plain line saying what fills it. Not clickable: no outline.
    size 'sm' uses the 2x picture where space is short; 'row' puts that picture beside the words in a tight panel. */
-UI.emptyState = (pic, line, sub = '', size = '') => `<div class="empty-state ${size === 'sm' || size === 'row' ? size : ''}" style="grid-column:1/-1">${DQ.emptyArt ? DQ.emptyArt(pic, size ? 48 : 72) : ''}<span class="es-words"><span class="es-line">${line}</span>${sub ? `<small class="es-sub">${sub}</small>` : ''}</span></div>`;
+UI.emptyState = (pic, line, sub = '', size = '') => `<div class="empty-state ${size === 'sm' || size === 'row' ? size : ''}" style="grid-column:1/-1">${DQ.emptyArt ? DQ.emptyArt(pic, size ? 48 : innerWidth > 860 ? 144 : 72) : ''}<span class="es-words"><span class="es-line">${line}</span>${sub ? `<small class="es-sub">${sub}</small>` : ''}</span></div>`;
 /* Render existing choice definitions as visible buttons, never native dropdowns.
    The select is parsed in an inert template only; it never enters the page. */
 /* Every button choice carries the same pixel icon the menus use, so options read at a glance. */
@@ -25430,10 +25568,12 @@ UI.inventoryPicker = () => '';
 UI.packGrid = () => {
   const ids = UI.packVisible();
   if (!ids.length) return UI.packSorted().length ? UI.emptyState('lens', 'You checked the side pocket too. Nothing.', 'No matches.', 'sm') : UI.emptyState('crate', 'Just crumbs, and a button you don’t remember losing.', 'Your backpack is empty.', 'sm');
-  return ids.map(id => { const spare = D.ITEMS[id].slot !== 'ammo' && S().equip[D.ITEMS[id].slot] === id; return `<button class="slot ${UI.sel === id && UI.selFrom === 'pack' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="pack" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().inv[id]} ${spare ? 'spare copies' : 'in backpack'}">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().inv[id])}</span>${spare ? '<span class="spare-tag">Spare</span>' : ''}${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`; }).join('');
+  /* the free slots show as empty cells while the whole pack is listed, so the grid shows the backpack's size (owner, 12 Dec 2026: no blank space) */
+  const free = ids.length === UI.packSorted().length ? Math.max(0, DQ.packMax() - DQ.packSlots()) : 0;
+  return ids.map(id => { const spare = D.ITEMS[id].slot !== 'ammo' && S().equip[D.ITEMS[id].slot] === id; return `<button class="slot ${UI.sel === id && UI.selFrom === 'pack' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="pack" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().inv[id]} ${spare ? 'spare copies' : 'in backpack'}">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().inv[id])}</span>${spare ? '<span class="spare-tag">Spare</span>' : ''}${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`; }).join('') + '<span class="slot-free" aria-hidden="true"></span>'.repeat(free);
 };
 UI.detail = (id, from) => {
-  if (!id || !DQ.have(id)) return `<div class="detail detail-empty"><span class="k">Item details</span><p class="dim">Select an item.</p></div>`;
+  if (!id || !DQ.have(id)) return `<div class="detail detail-empty">${UI.emptyState('lens', 'Nothing in hand yet.', 'Click an item to see what it does and use it.')}</div>`;
   const it = D.ITEMS[id], n = from === 'bank' ? (S().bank[id] || 0) : (S().inv[id] || 0), can = it.slot ? DQ.canEquip(id) : null;
   const btns = [];
   if (it.slot) btns.push(can.equipped ? '<span class="spare-explanation">Already equipped · this is a spare copy</span>' : `<button class="btn ${can.ok ? 'primary' : ''}" data-do="equip" data-a="${id}" ${can.ok ? '' : `data-tip="text:${esc(can.why)}"`}>Equip ${esc(it.name)}${can.ok ? '' : ' (locked)'}</button>`);
@@ -25470,7 +25610,7 @@ UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small clas
 UI.V.achievements = () => {
   const f = UI.achFilter || 'todo', done = D.ACH.filter(a => S().ach[a.id]).length;
   const list = D.ACH.filter(a => f === 'all' || (f === 'done' ? S().ach[a.id] : !S().ach[a.id])).sort((a, b) => (!!S().ach[b.id] - !!S().ach[a.id]) || (Math.min(1, b.val() / b.goal) - Math.min(1, a.val() / a.goal)));
-  const cut = f === 'todo' && !UI.achAll && list.length > 12, shown = cut ? list.slice(0, 12) : list;
+  const cut = f === 'todo' && !UI.achAll && innerWidth <= 860 && list.length > 12, shown = cut ? list.slice(0, 12) : list;
   return `<section class="panel shophead"><div><h2>${done} of ${D.ACH.length} earned</h2></div><div class="tabs">${[['all', 'All'], ['todo', 'In progress'], ['done', 'Earned']].map(([k, n]) => `<button class="tab ${f === k ? 'on' : ''}" data-do="achfilter" data-a="${k}">${n}</button>`).join('')}</div></section>
     <div class="achgrid">${shown.map(a => { const v = Math.min(a.goal, a.val() || 0), ok = !!S().ach[a.id]; return `<div class="ach ${ok ? 'ok' : ''}"><span class="ai">${ico(ok ? a.ic : a.ic)}</span><div><b>${a.name}</b><small>${a.desc}</small><span class="bar"><i style="width:${v / a.goal * 100}%"></i></span><small class="mono">${ok ? 'Earned' : `${fmtK(v)} / ${fmtK(a.goal)}`} · ${ico('coin')}${fmt(a.coins)}</small></div></div>`; }).join('') || (f === 'done' ? UI.emptyState('shelf', 'A shelf, dusted and waiting.', 'Achievements you earn will sit here.') : UI.emptyState('shelf', 'Nothing left to chase. The shelf is starting to sag.', 'Every achievement is earned.'))}</div>${cut ? `<div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn" data-do="achall">Show all ${list.length} in progress</button></div>` : ''}`;
 };
@@ -25670,7 +25810,6 @@ document.addEventListener('change', e => {
   if (input === 'research-choice') { UI.tab.researchChoice = t.value; UI.render(false); }
   if (input === 'farm-seed') UI.DO.seed(t.value);
   if (input === 'house-furniture') { UI.tab.houseFurniture = t.value; UI.render(false); }
-  if (input === 'hire-choice') { UI.tab.hireChoice = +t.value; UI.render(false); }
   if (input === 'settings-category') { UI.tab.settingsPanel = t.value; UI.render(false); }
   if (input === 'house-room') { UI.tab.houseRoom = t.value; UI.render(false); }
   if (input === 'worker-choice') { UI.tab.workerChoice = t.value; UI.render(false); }
@@ -26841,17 +26980,19 @@ UI.V.hirelings = () => {
       ${w.skill === 'farming' ? `<div class="btnrow"><button class="btn sm ${w.task ? '' : 'primary'}" data-do="assign" data-a="${w.id}" data-b="${w.task ? '' : 'farm'}">${w.task ? 'Stop tending' : 'Start tending the farm'}</button></div><small class="dim">Harvests and replants ripe crops and collects from your animals.</small>` : `<label class="page-picker" for="worker-task">Job${UI.choiceButtons(`<select id="worker-task" data-in="worker-task" data-a="${w.id}"><option value="" ${w.task ? '' : 'selected'}>Rest</option>${opts}</select>`)}</label>`}
       ${made ? `<div class="rws"><span class="k">Sent to bank</span>${made}</div>` : ''}</section>`;
   }).join('');
-  const selectedCandidate = Math.min(UI.tab.hireChoice || 0, S().hire.cands.length - 1);
-  const candidate = S().hire.cands[selectedCandidate];
-  const candidateSkill = candidate && D.SK[candidate.skill], trait = candidate && D.HIRE_TRAITS.find(t => t[0] === candidate.trait);
-  const canHire = candidate && S().coins >= candidate.fee && ws.length < slots;
-  const cands = candidate ? `<div class="cand" style="--c:${candidateSkill.col}"><span class="w-ic">${ico(candidate.skill)}</span><div><b>${esc(candidate.name)}</b><small data-tip="text:${candidateSkill.name} level ${candidate.lvl}">Lv ${candidate.lvl}</small><small><b>${trait[0]}</b> · ${trait[3]}</small><small class="mono" data-tip="text:Wage: ${candidate.wage} coins a minute">${ico('coin')}${candidate.wage}/min</small></div><button class="btn sm ${canHire ? 'primary' : ''}" data-do="hire" data-a="${selectedCandidate}" ${canHire ? '' : 'disabled'}>Hire · ${fmt(candidate.fee)}</button></div>` : '<p>No candidates right now.</p>';
+  /* every candidate on the board is a row with its own Hire button (owner, 12 Dec 2026: what people click is the most
+     prominent thing, and the board's height is used) */
+  const cands = S().hire.cands.length ? S().hire.cands.map((candidate, i) => {
+    const candidateSkill = D.SK[candidate.skill], trait = D.HIRE_TRAITS.find(t => t[0] === candidate.trait);
+    const canHire = S().coins >= candidate.fee && ws.length < slots;
+    return `<div class="cand" style="--c:${candidateSkill.col}"><span class="w-ic">${(DQ.workerArt && DQ.workerArt(candidate.skill)) || ico(candidate.skill)}</span><div><b>${esc(candidate.name)}</b><small>${candidateSkill.name} · level ${candidate.lvl}</small><small><b>${trait[0]}</b> · ${trait[3]}</small><small class="mono" data-tip="text:Wage: ${candidate.wage} coins a minute">${ico('coin')}${candidate.wage}/min</small></div><button class="btn ${canHire ? 'primary' : ''}" data-do="hire" data-a="${i}" ${canHire ? '' : `disabled data-tip="text:${ws.length >= slots ? 'Every bed is taken' : 'Not enough coins'}"`}>Hire · ${fmt(candidate.fee)}</button></div>`;
+  }).join('') : '<p>No candidates right now.</p>';
   const free = GT() - S().hire.at >= 600000;
   const hiring = UI.tab.workersView === 'hire' || !ws.length;
   return `<section class="panel shophead"><div><span class="k">Workers</span><h2>${ws.length} of ${slots} bed${slots > 1 ? 's' : ''} filled</h2><small class="dim">Items go to your bank · wages paid per minute</small></div></section>
     <div class="tabs worker-mobile-tabs"><button class="tab ${hiring ? '' : 'on'}" data-do="tab" data-a="workersView" data-b="team">Your team</button><button class="tab ${hiring ? 'on' : ''}" data-do="tab" data-a="workersView" data-b="hire">Hire</button></div>
     <div class="worker-panels"><div class="worker-team ${hiring ? 'mobile-hide' : ''}">${mine ? `<label class="panel page-picker" for="worker-choice">Worker${UI.choiceButtons(`<select id="worker-choice" data-in="worker-choice">${ws.map(w=>`<option value="${w.id}" ${w === selectedWorker ? 'selected' : ''}>${esc(w.name)} · ${D.SK[w.skill].name}</option>`).join('')}</select>`)}</label>${mine}` : `<section class="panel">${UI.emptyState('table', 'Two stools, one mug, no takers.', 'Your team is empty. Hire a worker to get started.')}</section>`}</div>
-    <section class="panel worker-board ${hiring ? '' : 'mobile-hide'}"><div class="phead"><h2>Hiring board</h2><span class="btnrow"><small class="mono" data-b="hirewait"></small><button class="btn sm" data-do="refreshboard">${free ? 'Refresh (free)' : 'Refresh · 100'}</button></span></div><label class="page-picker" for="hire-choice">Candidate${UI.choiceButtons(`<select id="hire-choice" data-in="hire-choice">${S().hire.cands.map((c,i)=>`<option value="${i}" ${i === selectedCandidate ? 'selected' : ''}>${esc(c.name)} · ${D.SK[c.skill].name}</option>`).join('')}</select>`)}</label><div class="cands">${cands}</div></section></div>`;
+    <section class="panel worker-board ${hiring ? '' : 'mobile-hide'}"><div class="phead"><h2>Hiring board</h2><span class="btnrow"><small class="mono" data-b="hirewait"></small><button class="btn sm" data-do="refreshboard">${free ? 'Refresh (free)' : 'Refresh · 100'}</button></span></div><div class="cands">${cands}</div></section></div>`;
 };
 
 /* ---------- Bestiary and creatures ---------- */
@@ -28869,9 +29010,11 @@ DQ.on('title', () => UI.renderHud());
 UI.toolsPanel = () => {
   const rows = D.TOOLS.map(([k, sk, ic, label]) => {
     const t = DQ.toolTier(sk), own = t ? D.ITEMS[`tool_${k}_${t}`] : null, next = D.ITEMS[`tool_${k}_${D.TOOL_ORDER.find(n=>n>t)}`] || null, open = DQ.skillUnlocked(sk), pct = +(D.TOOL_SPEED[t]*100).toFixed(1);
-    return `<div class="toolrow ${open ? '' : 'locked'}" style="--c:${D.SK[sk].col}"><span class="ti">${ico(ic)}</span><div class="tb"><b>${own ? own.name : `No ${label.toLowerCase()}`}</b>
-      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked · `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span></div>
-      ${next ? `<button class="btn sm" data-do="go" data-a="shop" data-tip="text:${esc(next.name)}: ${fmt(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)} coins. Opens the shop.">Upgrade ${UI.money(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)}</button>` : '<span class="max">Best</span>'}</div>`;
+    /* the tool you own at its 64 px picture; with none yet, the first one to buy, faded (owner, 12 Dec 2026) */
+    const pic = own || next, art = pic && DQ.artImage ? DQ.artImage('item', pic.id, 64, own ? '' : 'ti-next', '') : ico(ic);
+    return `<div class="toolrow ${open ? '' : 'locked'}" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${own ? own.name : `No ${label.toLowerCase()}`}</b>
+      <small data-tip="text:${D.SK[sk].name}${open ? ` level ${DQ.lvl(sk)}` : ' (locked)'}">${open ? '' : `${ico('lock')}Locked · `}${t ? `+${pct}% speed` : 'Base speed'}</small><span class="pips" aria-label="Upgrade ${D.TOOL_ORDER.indexOf(t)+1} of ${D.TOOL_ORDER.length}">${D.TOOL_ORDER.map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span>${next ? `<small class="tool-next">Next: ${esc(next.name)} · +${+(D.TOOL_SPEED[D.TOOL_ORDER.find(n=>n>t)]*100).toFixed(1)}% speed</small>` : ''}</div>
+      ${next ? `<button class="btn ${open && S().coins >= (DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy) ? 'primary' : ''}" data-do="go" data-a="shop" data-tip="text:${esc(next.name)}: ${fmt(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)} coins. Opens the shop.">Upgrade ${UI.money(DQ.buyPrice ? DQ.buyPrice(next.id) : next.buy)}</button>` : '<span class="max">Best</span>'}</div>`;
   }).join('');
   return `<section data-reference="true" class="panel toolsp" id="inventory-tools"><h3>Gathering tools</h3><div class="toolrows">${rows}</div></section>`;
 };
@@ -31397,23 +31540,21 @@ UI.render=fresh=>{
  const view=document.getElementById('view');if(!view)return;
  const skill=D.SKILLS.find(s=>s.page===UI.view);
  if(UI.view==='combat'){view.querySelector('.howfight')?.remove();}
- if((skill&&Q.skillUnlocked(skill.id)||UI.view==='combat')&&!view.querySelector('.locked-page')){
-  // Detailed descriptions are available on demand; first-use lessons remain inline.
-  view.querySelectorAll('.guidep').forEach(e=>e.remove());
-  const help=document.createElement('div');help.className='page-help';help.innerHTML=`<button class="btn sm" data-do="pagehelp">${ico('book')} How to use ${esc(skill?.name||'Combat')}</button>`;
-  // Full-height workspaces keep help in their header so it cannot cover the last option.
-  const magicTools=view.querySelector('.magic-shortcuts');
-  if(magicTools){
-   help.classList.add('in-head');
-   help.querySelector('button').setAttribute('aria-label','How to use Magic');
-   help.querySelector('button').innerHTML=`${ico('book')} Help`;
-   magicTools.append(help);
-  }else{
-   const farmHead=window.innerWidth>860&&view.querySelector('.farm-estate .estate-controls .phead');
-   if(farmHead){help.classList.add('in-head');farmHead.append(help);}else view.append(help);
-  }
- }
+ placeHelp(view,skill);
 };
+/* "How to use <skill>" lives in the top bar beside the bell (owner, 12 Dec 2026: no blank space; it took a row of its
+   own or floated over the page), shown only on a skill page or Combat. */
+function placeHelp(view=document.getElementById('view'),skill=D.SKILLS.find(s=>s.page===UI.view)){
+ const btns=document.querySelector('#hud .h-btns');btns?.querySelector('.hud-help')?.remove();
+ if(!view||!btns)return;
+ if((skill&&Q.skillUnlocked(skill.id)||UI.view==='combat')&&!view.querySelector('.locked-page')){
+  view.querySelectorAll('.guidep').forEach(e=>e.remove());
+  const name=`How to use ${skill?.name||'Combat'}`,b=document.createElement('button');
+  b.className='iconb hud-help';b.dataset.do='pagehelp';b.setAttribute('aria-label',name);b.dataset.tip='text:'+name;b.innerHTML=ico('book');
+  btns.insertBefore(b,btns.querySelector('.bellb')||btns.firstChild);
+ }
+}
+const hud=UI.renderHud;if(hud)UI.renderHud=(...a)=>{const r=hud(...a);placeHelp();return r;};
 })();
 
 </script>
@@ -31730,7 +31871,7 @@ UI.V.journal = () => {
   const J = (S().journal || []).slice().reverse(), shown = J.slice(0, UI.journalShown);
   const groups = []; for (const e of shown) { const d = day(e.t), g = groups[groups.length - 1]; if (g && g.d === d) g.e.push(e); else groups.push({ d, e: [e] }); }
   const art = e => e.kind === 'skill' && D.SK[e.icon] ? DQ.artImage('skill', e.icon, 32, 'jr-art', '') : D.ITEMS[e.icon] ? DQ.itemIco(D.ITEMS[e.icon]) : ico(e.icon || 'star');
-  return `<section class="panel journal"><div class="phead"><div><span class="k">${esc(S().name)}’s</span><h2>Adventure journal</h2></div><span class="btnrow"><small>${fmt(J.length)} entr${J.length === 1 ? 'y' : 'ies'}</small><button class="btn sm" data-do="copystory">Copy my story</button></span></div>
+  return `<section class="panel journal"><div class="phead"><h2>Adventure journal</h2><span class="btnrow"><small>${fmt(J.length)} entr${J.length === 1 ? 'y' : 'ies'}</small><button class="btn sm" data-do="copystory">Copy my story</button></span></div>
     ${groups.length ? groups.map(g => `<div class="jr-day"><div class="jr-date">Day ${g.d}</div><ol class="jr-list">${g.e.map(e => `<li class="jr-${e.kind}"><span class="jr-ic">${art(e)}</span><span><p>${esc(e.text)}</p><small>${esc(D.TOWN[e.town] ? D.TOWN[e.town].name : '')}${e.away ? ' · while away' : ''} · ${new Date(e.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></span></li>`).join('')}</ol></div>`).join('')
       : UI.emptyState('inkpot', 'A clean page. The ink is getting impatient.', 'Your first quest, your first boss and every discovery will be written here.')}
     ${J.length > shown.length ? `<button class="btn sm" data-do="journalmore">Show older entries</button>` : ''}</section>`;
@@ -51329,6 +51470,8 @@ UI.V.farming=()=>{
  const page=(list,index,size)=>{const items=[...list.children],pages=Math.max(1,Math.ceil(items.length/size)),p=Math.min(index,pages-1);items.forEach((e,i)=>{e.hidden=Math.floor(i/size)!==p;});return {p,pages};};
  const buyPlot=plots.querySelector('.buyplot'),buyPen=pens.querySelector('.buypen');for(const b of [buyPlot,buyPen])if(b){b.remove();b.className='btn sm estate-expand';}
  const fp=page(plots,UI.estateFieldPage,innerWidth<=860?4:innerWidth<=1440?6:12),pp=page(pens,UI.estatePenPage,innerWidth<=860?1:4);
+ /* on desktop the land not bought yet shows as faint unclaimed ground beside the plots, so the field reads as the whole farm (Dec 2026) */
+ if(innerWidth>860&&fp.p===fp.pages-1){const wild=Math.max(0,D.PLOT_PRICES.length-Q.S.farm.plotsBought);plots.insertAdjacentHTML('beforeend','<span class="plot-wild" aria-hidden="true"></span>'.repeat(wild));}
 
  const marketItems=[...(market?.querySelectorAll('.srow')||[])],mp=Math.min(UI.estateMarketPage||0,Math.max(0,Math.ceil(marketItems.length/(innerWidth<=860?3:6))-1));marketItems.forEach((e,i)=>e.hidden=Math.floor(i/(innerWidth<=860?3:6))!==mp);
  const pager=(kind,p,n)=>n>1?`<div class="estate-pages" role="group" aria-label="${kind} pages"><button class="btn sm" data-do="estatepage" data-a="${kind}" data-b="${p-1}" ${p?'':'disabled'} aria-label="Previous ${kind} page">Prev</button><span>${p+1} / ${n}</span><button class="btn sm" data-do="estatepage" data-a="${kind}" data-b="${p+1}" ${p+1<n?'':'disabled'} aria-label="Next ${kind} page">Next</button></div>`:'';
@@ -52237,8 +52380,10 @@ const ranch = () => {
   const cells = slice.map(p => penHtml(p, k, sel && p.id === sel.id)).join('') + (phone() ? '' : Array.from({ length: Math.max(0, per - slice.length) }, () => emptyPen(k)).join(''));
   const nav = pages > 1 ? `<div class="pen-pages" role="group" aria-label="Pens">${Array.from({ length: pages }, (_, i) => `<button class="btn sm ${i === UI.beastPenPage ? 'on' : ''}" data-do="beastpenpage" data-a="${i}">${phone() ? (i + 1) + ' of ' + pages : i + 1}</button>`).join('')}</div>` : '';
   const board = `<section class="ranch-board" style="--k:${k}"><div class="ranch-strip" style="background-image:url(${A.ranchStripUrl()});--k:${k}" role="img" aria-label="Your ranch"><h2 class="ranch-sign">Your ranch</h2></div>
-    ${list.length ? `<div class="pen-grid">${cells}</div>${nav}` : UI.captureView ? `<div class="ranch-empty"><p><b>The pens are empty.</b> Catch a mythical beast in Capture, or find an egg while you work and fight.</p><button class="btn primary" data-do="beastmode" data-a="capture">Capture a beast</button></div>` : `<div class="ranch-empty"><p><b>The pens are empty.</b> Every beast starts as an egg. Send a trap from the shed to bring home your first.</p><button class="btn primary" data-do="beastmode" data-a="shed">Open the Trapper's shed</button></div>`}${list.length ? shelf() : ''}</section>`;
-  return `<div class="ranch-layout"><div class="ranch-main">${board}</div><div class="ranch-side">${sel ? sheet(sel.id) : ''}${shedTeaser()}</div></div>`; };
+    ${list.length ? `<div class="pen-grid">${cells}</div>${nav}` : UI.captureView ? `<div class="ranch-empty"><p><b>The pens are empty.</b> Catch a mythical beast in Capture, or find an egg while you work and fight.</p><span class="btnrow"><button class="btn primary" data-do="beastmode" data-a="capture">Capture a beast</button><button class="btn" data-do="eggways">Where do eggs come from?</button></span></div>${phone() ? '' : `<div class="pen-grid">${cells}</div>`}` : `<div class="ranch-empty"><p><b>The pens are empty.</b> Every beast starts as an egg. Send a trap from the shed to bring home your first.</p><button class="btn primary" data-do="beastmode" data-a="shed">Open the Trapper's shed</button></div>`}${list.length ? shelf() : ''}</section>`;
+  /* with no beast to show, the empty pens fill the page and the eggs question sits under the message (owner, 12 Dec 2026) */
+  const side = sel ? sheet(sel.id) + shedTeaser() : (UI.captureView && !S().pets.expedition ? '' : shedTeaser());
+  return `<div class="ranch-layout ${side ? '' : 'no-side'}"><div class="ranch-main">${board}</div>${side ? `<div class="ranch-side">${side}</div>` : ''}</div>`; };
 UI.V.beastmastery = () => {
   if (!Q.skillUnlocked('beastmastery')) return page0();
   const v = view(); let h;
@@ -54219,7 +54364,7 @@ UI.V.tools = () => {
   const a = (S().smithGear || {}).anvil || 0, h = (S().smithGear || {}).hammer || 0, ranks = S().skillUpgrades || {};
   /* the next tier's coins sit on its Upgrade button, as on the gathering tools above (visual sweep, 7 Dec 2026) */
   const next = (k, n) => n < 6 ? D.SMITH_GEAR[k].cost(n).coins : null;
-  const row = (art, name, line, sk, price) => `<div class="toolrow" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${esc(name)}</b><small>${esc(line)}</small></div>${price === null ? '<span class="max">Best</span>' : `<button class="btn sm" data-do="skillupgrades" data-a="${sk}">Upgrade${price ? ' ' + UI.money(price) : ''}</button>`}</div>`;
+  const row = (art, name, line, sk, price) => `<div class="toolrow" style="--c:${D.SK[sk].col}"><span class="ti">${art}</span><div class="tb"><b>${esc(name)}</b><small>${esc(line)}</small></div>${price === null ? '<span class="max">Best</span>' : `<button class="btn ${price && S().coins >= price ? 'primary' : ''}" data-do="skillupgrades" data-a="${sk}">Upgrade${price ? ' ' + UI.money(price) : ''}</button>`}</div>`;
   const smith = [a ? row(UI.activityIcon('smithing'), Q.smithGearName('anvil', a), `+${Math.round(D.SMITH_GEAR.anvil.per[a - 1] * 100)}% faster Smithing`, 'smithing', next('anvil', a)) : row(UI.activityIcon('smithing'), 'No anvil upgrade', 'Base speed', 'smithing', next('anvil', a)),
     h ? row(UI.activityIcon('smithing'), Q.smithGearName('hammer', h), `+${Math.round(D.SMITH_GEAR.hammer.per[h - 1] * 100)}% chance to make two`, 'smithing', next('hammer', h)) : row(UI.activityIcon('smithing'), 'No hammer upgrade', 'One piece a make', 'smithing', next('hammer', h))];
   const others = Object.entries(ranks).filter(([sk, r]) => r > 0 && D.SK[sk] && D.SKILL_COMMISSIONS && D.SKILL_COMMISSIONS[sk] && sk !== 'smithing').map(([sk, r]) => row(UI.activityIcon(sk), `${D.SKILL_COMMISSIONS[sk].name} ${r}`, `+${r * 3}% ${D.SK[sk].name} XP`, sk));
@@ -55338,7 +55483,9 @@ DQ.introWanted = ({ letter = false } = {}) => {
 /* replay from the Journal */
 if (UI && UI.V && UI.V.journal) {
   const j0 = UI.V.journal;
-  UI.V.journal = (...a) => `<div class="in-replay"><button class="btn sm" data-do="introreplay">${DQ.ico('candle')} Watch the opening again</button></div>` + j0(...a);
+  /* the replay sits with the journal's own buttons (owner, 12 Dec 2026: it floated on its own row over the backdrop) */
+  UI.V.journal = (...a) => { const h = j0(...a), b = `<button class="btn sm" data-do="introreplay">${DQ.ico('candle')} Watch the opening again</button>`, at = '<button class="btn sm" data-do="copystory">';
+    return h.includes(at) ? h.replace(at, b + at) : `<div class="in-replay">${b}</div>` + h; };
   UI.DO.introreplay = () => DQ.playIntro();
 }
 })();
@@ -63491,8 +63638,10 @@ UI.DO.voyagefit = fit => {
   function shipyard() {
     const selected = boatFor(UI.tab.shipyardHull) || D.BOATS.find(([id]) => !Q.have(id)) || D.BOATS[0];
     const [id, name] = selected;
-    const fleet = D.BOATS.map(([boat, label]) =>
-      `<button class="btn ${id === boat ? 'on' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}">${Q.esc(label)}${Q.have(boat) ? ' ✓' : ''}</button>`).join('');
+    /* the five hulls are picture cards across the top, the chosen one's parts below (owner, 12 Dec 2026: use the
+       page's height; what you click is the biggest thing) */
+    const fleet = D.BOATS.map(([boat, label, tier, lvl, , , col]) => { const pic = Q.pixelArt.townBoat(tier, col), own = Q.have(boat), started = (Q.S.shipyard?.[boat] || []).some(n => n > 0);
+      return `<button class="yard-hull ${id === boat ? 'on' : ''}" aria-pressed="${id === boat}" data-do="yardhull" data-a="${boat}"><img src="${pic.toDataURL()}" width="${pic.width * 3}" height="${pic.height * 3}" alt=""><b>${Q.esc(label)}</b><small>${own ? 'Moored ✓' : started ? 'Under construction' : Q.lvl('sailing') >= lvl ? 'Not started' : `Sailing ${lvl}`}</small></button>`; }).join('');
     const rows = partsFor(id).map(({ item, name: part, count }, i) => {
       const fitted = Q.have(id) ? count : Q.S.shipyard?.[id]?.[i] || 0;
       const available = Math.min(count - fitted, Q.have(item));
@@ -63500,9 +63649,9 @@ UI.DO.voyagefit = fit => {
     }).join('');
     const drawing = Q.pixelArt.townBoat(selected[2], selected[6]);
     const destinations = D.VOYAGES.filter(v => v.boat === selected[2]).map(v => Q.esc(v.name)).join(' · ');
-    return `<section class="panel shipyard"><nav class="btnrow wrap" aria-label="Ships">${fleet}</nav>
+    return `<section class="panel shipyard"><nav class="yard-fleet" aria-label="Ships">${fleet}</nav>
       <div class="yard-details"><figure><img src="${drawing.toDataURL()}" width="${drawing.width * 3}" height="${drawing.height * 3}" alt="${Q.esc(name)}"></figure>
-      <div><h2>${Q.esc(name)}</h2><p>${Q.have(id) ? 'Moored' : 'Under construction'}</p>${rows}
+      <div><h2>${Q.esc(name)}</h2><p>${Q.have(id) ? 'Moored' : (Q.S.shipyard?.[id] || []).some(n => n > 0) ? 'Under construction' : 'Not started'}</p>${rows}
       <p class="sm">Voyages for this hull · ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
   }
   const sailing = UI.V.sailing;
