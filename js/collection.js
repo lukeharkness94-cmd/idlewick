@@ -46,6 +46,6 @@ UI.V.collection = () => { const pets = Q.collectiblePets ? Q.collectiblePets() :
   const body = tab === 'eggs' ? `<div class="col-list">${pets.map((p, i) => [p, i, near(p)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(x => petRow(x[0])).join('')}</div>`
     : tab === 'drops' ? `<div class="col-list">${dropRows()}</div>`
     : `<div class="col-list">${workRows()}</div><h3 class="col-sub">Legendary finds</h3><div class="col-list">${legendRows()}</div>`;
-  return `<section class="panel shophead col-head"><div><span class="k">Collection log</span><h2>${own} of ${pets.length} beasts at your ranch</h2></div><div class="tabs">${[['eggs', 'Beast eggs'], ['drops', 'Rare drops'], ['work', 'Lucky finds']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="coltab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel col-panel">${body}</section>`; };
+  return `<section class="panel shophead col-head"><div><h2>${own} of ${pets.length} beasts at your ranch</h2></div><div class="tabs">${[['eggs', 'Beast eggs'], ['drops', 'Rare drops'], ['work', 'Lucky finds']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="coltab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel col-panel">${body}</section>`; };
 UI.DO.coltab = a => { UI.colTab = a; UI.render(false); };
 })();

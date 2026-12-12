@@ -81,7 +81,7 @@ UI.skillFirstAction = (skill, kind, choice) => {
     case 'exploration': {
       const town = D.RECIPES[id]?.town;
       if (!town) return '';
-      if (!Q.surveyKnown(town)) return lead('This survey records a chart and opens a repeatable search for local materials.');
+      if (!Q.surveyKnown(town)) return ''; /* the survey's own line says what it opens (Keep it short, 12 Dec 2026) */
       if (id === 'survey_' + town) {
         const material = D.SURVEYS.find(s => s.town === town).material;
         return lead(`Chart recorded. Follow the marked trail to bring back ${D.ITEMS[material].name.toLowerCase()}.`,

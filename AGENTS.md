@@ -212,6 +212,12 @@ dated line to the history file.
   label and body tokens are registered without inheritance so a control's raised tokens stop at the control. Nothing
   visible under 14px and nothing in Jersey 15 under 18px; no literal px font size in css/; drawn lettering (canvas) and
   window-scaled sizes (clamp, calc) sit outside it (`tests/type-scale.cjs`).
+  **One size per kind of text** (owner, 12 Dec 2026: "apply a more logical font sizing to everything. Some look large,
+  some look small"; css/shape.css, Logical type): the page ribbon is Jersey 20; a panel heading, and the selected
+  thing's name heading its detail panel, Jersey 24 in its own case, never capitals; a section label is Rubik 14 in
+  capitals, on its own line (one that goes with the ribbon sits above it, never against it); a card's name is Rubik 16
+  semibold and its caption 14; facts about the selected thing (what it gives and takes, how far along it is) are 16.
+  A panel names its thing once.
 - **Open journal** (owner, 7 Dec 2026, chosen from three styles on the Workbench layout: "I prefer open journal"; it
   replaces the 29 Nov oak boards with parchment controls): an oak frame around parchment pages. `css/journal.css` is
   the top presentation layer (loaded first, in `@layer journal`, so it outranks every other sheet); the colour jobs,

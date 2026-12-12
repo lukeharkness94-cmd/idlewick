@@ -456,3 +456,10 @@ html.mid-h #view .combat-x .combat-equipped .paper-doll .eq small{display:none!i
 :root:root #view .shop-tools .shop-item-preview h3{display:none}
 /* a drop's framed picture sets its own size: a fixed box let it spill over the line below (Hunting, 12 Dec 2026) */
 :root:root #view .hunt-drops .cw-drop{width:auto!important;height:auto!important;border:0!important;background:none!important}
+/* a small label that goes with the page ribbon sits on its own line above it, never against it (Tower, 12 Dec 2026) */
+:root:root #view .tc-header>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+/* the cottage's line stands clear of its ribbon */
+:root:root #view .housebuy h2+p,:root:root #view .housebuy .phead+p{margin-top:10px!important}
+/* the compact top bar: the pack's count is a small plate at the icon's corner, not lettering over the picture */
+html.lw-1600 #hud .topnav>.tnav-pack .tnav-n{top:2px!important;right:2px!important;padding:1px 4px;border-radius:6px;background:#f6f6f3;color:#23272c;opacity:1!important}
+html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
