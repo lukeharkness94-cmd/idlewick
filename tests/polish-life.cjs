@@ -194,7 +194,7 @@ const canvasSum = () => { const c = document.querySelector('.lw-maplife'); if (!
     gd = await p.evaluate(() => DQ.life.debug().guide); assert.equal(gd.mode, null, 'a silhouette has no life');
     const ls = await sample(p, () => { const i = document.querySelector('#view .gp-art img'); return i.getAttribute('src') + '|' + i.style.translate + '|' + i.alt; });
     assert.equal(new Set(ls).size, 1, 'and never moves'); assert.match(ls[0], /\|Unknown creature$/, 'nor is it named in its alt text');
-    for (const [topic, mode, read] of [['fish', 'sway', () => document.querySelector('#view .gp-art img').style.translate], ['wood', 'rustle', () => document.querySelector('#view .gp-art img').getAttribute('src').length], ['mine', 'glint', () => document.querySelector('#view .gp-art .lw-spark').style.opacity]]) {
+    for (const [topic, mode, read] of [['fish', 'sway', () => document.querySelector('#view .gp-art img').style.translate], ['wood', 'rustle', () => { const u = document.querySelector('#view .gp-art img').getAttribute('src'); return u.length + ':' + u.slice(-24); }], ['mine', 'glint', () => document.querySelector('#view .gp-art .lw-spark').style.opacity]]) {
       await go(p, 'bestiary', 'topic:' + topic); await settle(p);
       assert.equal((await p.evaluate(() => DQ.life.debug().guide)).mode, mode, topic + ': ' + mode);
       const v = await sample(p, read, Array.from({ length: 40 }, (_, i) => i * .33)); assert.ok(new Set(v).size >= 2, topic + ' moves ' + [...new Set(v)].slice(0, 4).join(' '));
