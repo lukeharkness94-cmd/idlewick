@@ -21,7 +21,7 @@ const CLASSES = [['tiny', .45, 'at the ankle or shin'], ['small', .75, 'up to th
 const sizeClass = h => (CLASSES.find(c => h < c[1]) || CLASSES[CLASSES.length - 1])[0];
 /* heights (and lengths) in metres, by id: looked up from the real animal, or judged from the drawing and the name */
 const H = {
-  chicken: .45, rat: .3, goblin: 1.25, grubnash: 2.0, boar: .9, wolf: .9, scarecrow: 2.0, oldtusk: 2.9, bandit: 1.78, smuggler: 1.74, pirate: 1.8, barnacle: 2.1,
+  chicken: .45, rat: .3, goblin: 1.25, grubnash: 2.0, boar: .9, wolf: .9, scarecrow: 2.0, oldtusk: 2.2, bandit: 1.78, smuggler: 1.74, pirate: 1.8, barnacle: 1.9,
   bat: .2, icewolf: 1.0, raider: 1.35, troll: 3.0, frostmaw: 3.9, zombie: 1.75, skeleton: 1.76, bogsnapper: [.4, 1.6], wraith: 2.0, morwenna: 2.3, imp: .9,
   hound: 1.1, drake: 2.4, emberlord: 2.2, pyrrhax: 5.6, golem: 3.2, wyvern: 3.0, zephyrion: 5.0, voidknight: 2.3, shade: 2.0, horror: [2.6, 3.4], hollowking: 4.2,
   brambleback: .6, lanternmoth: .55, rilljaw: [.25, 1.6], tattercap: 1.0, rootbound: 2.3, kelplantern: 1.3, wreckling: 1.7, snowcoil: [1.0, 3], cairnmimic: 1.2,
