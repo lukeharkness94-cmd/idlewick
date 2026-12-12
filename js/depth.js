@@ -839,6 +839,8 @@ const pctTxt = v => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
 DQ.depthMethodLine = (m, sk) => m.id === 'standard' ? 'No trade-off' : DQ.depthMethodWords(sk || m.sk, m).join(' · ');
 const dateTxt = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
 const condWord = c => D.DEPTH_COND_WORD[c] || c;
+/* the condition's own name, for the chip's sentence ("Best time: Dawn"; owner, 12 Dec 2026) */
+const COND_NAME = { rain: 'Rain', mist: 'Mist', snow: 'Snow', cloud: 'Cloud', clear: 'Clear skies', dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' };
 /* Show, don't explain (owner, 29 Nov 2026): each mechanic is a small picture with a few words; the detail lives in its
    passive tooltip. The next mechanic within reach shows as a dim, locked slot with its level. */
 const MAKERS = new Set(['cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting']);
@@ -900,17 +902,17 @@ const condHtml = key => { const sk = skillOfKey(key), c = condOf(key); if (!c ||
   const n = DQ.depthNow(), on = condOn(key), isW = WEATHER.includes(c), verb = (CFG[sk] || {}).verb || 'Best';
   const off = isW && weatherOff() && c !== 'clear' ? ' Weather is off in Settings.' : !isW && alwaysDay() && c !== 'day' ? ' Always daytime is on in Settings.' : '';
   const bonus = sk === 'beastmastery' ? `${dblPhrase(sk)} +15%` : `${dblPhrase(sk)} +15%, ${rarePhrase(sk).toLowerCase()} ×3`;
-  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${verb} ${condWord(c)}. ${condWord(c)[0].toUpperCase() + condWord(c).slice(1)}: ${bonus[0].toLowerCase() + bonus.slice(1)}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}">${condImg(c)}<b>Best ${esc(condWord(c))}</b>${on ? '<i class="dp-on">now ✓</i>' : ''}</span>`; };
+  return `<span class="dp-chip dp-cond ${on ? 'on' : ''}" data-dpk="cond" data-tip="text:${esc(`${verb} ${condWord(c)}. ${condWord(c)[0].toUpperCase() + condWord(c).slice(1)}: ${bonus[0].toLowerCase() + bonus.slice(1)}. It is ${NOW_WORD[isW ? n.weather : n.phase] || ''} now.${off}`)}"><span class="dp-text">${isW ? 'Best weather' : 'Best time'}: <b>${esc(COND_NAME[c] || c)}</b></span>${on ? '<i class="dp-on">now ✓</i>' : ''}${condImg(c)}</span>`; };
 const eventHtml = key => { const ev = Z().event; if (!ev || (ev.key !== key && !(key === 'research' && ev.key === 'research'))) return '';
   const w = words(ev.sk);
   return `<span class="dp-event" data-dpk="event">${ico('star')}<b>${esc(ev.name)}!</b><span>Doubles your ${esc(w[0])} for ${ev.left} more ${esc(ev.left === 1 ? w[1].replace(/(es|s)$/, '') : w[1])}</span></span>`; };
 /* what a spot hides and keeps: its rare thing (a silhouette until found), records, the legend, its by-product */
-const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '') : ''}</span>`;
+const itemPic = (id, dim) => `<span class="activity-item-art dp-ipic ${dim ? 'blackout' : ''}" style="--art-size:32px">${DQ.itemIco ? DQ.itemIco(D.ITEMS[id]).replace(/data-tip="[^"]*"/, '').replace(/ alt="[^"]*"/, dim ? ' alt=""' : '$&') : ''}</span>`; /* a silhouette is never named, alt text included */
 const recordHtml = key => { const sk = skillOfKey(key), b = Z().best[key], rid = rareOfKey[key], z = Z(), bits = [], maker = key.startsWith('recipe:');
-  if (rid) { const f = z.found[rid]; bits.push(f ? `<span class="dp-chip dp-rare got" data-dpk="rare" data-tip="text:${esc(nm(rid))}, found ${esc(dateTxt(f.t))}${z.donated[rid] ? ' · in the museum' : ''}">${itemPic(rid)}${z.donated[rid] ? ico('museum') : ''}</span>`
-    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about 0.05% a try.">${itemPic(rid, true)}<b>Rare</b></span>`); }
+  if (rid) { const f = z.found[rid]; bits.push(f ? `<span class="dp-chip dp-rare got" data-dpk="rare" data-tip="text:${esc(nm(rid))}, found ${esc(dateTxt(f.t))}${z.donated[rid] ? ' · in the museum' : ''}"><span class="dp-text">Rare find: <b>${esc(nm(rid))}</b></span>${itemPic(rid)}${z.donated[rid] ? ico('museum') : ''}</span>`
+    : `<span class="dp-chip dp-rare" data-dpk="rare" data-tip="text:Something rare hides here. Chance of finding it: about 0.05% a try."><span class="dp-text">Rare find: <b>???</b></span>${itemPic(rid, true)}</span>`); }
   const [gw1, gw2] = gradeWords(sk);
-  if (b && b.kg) bits.push(`<span class="dp-chip dp-kg" data-dpk="size" data-tip="text:${esc(`Your heaviest ${nm(SPOT[key].item).toLowerCase()}: ${kgTxt(b.kg)}`)}">${condImg('scale')}<b>Best ${esc(kgTxt(b.kg))}</b></span>`);
+  if (b && b.kg) bits.push(`<span class="dp-chip dp-kg" data-dpk="size" data-tip="text:${esc(`Your heaviest ${nm(SPOT[key].item).toLowerCase()}: ${kgTxt(b.kg)}`)}"><span class="dp-text">Heaviest: <b>${esc(kgTxt(b.kg))}</b></span>${condImg('scale')}</span>`);
   if (key.startsWith('thieve:') && DQ.skillUnlocked('thieving')) { const v = alertOf(key.slice(7)), n = Math.round(v / 2);
     bits.push(`<span class="dp-chip dp-alert ${v >= 6 ? 'hot' : ''}" data-dpk="alert" data-tip="text:${esc(`${v < .5 ? 'Not watching you.' : v >= 6 ? 'Watching you closely: you will be caught more often.' : 'Getting wary of you.'} Picking someone else lets this one calm down.`)}">${condImg('eye')}${reached('thieving', 'signature') ? `<b>${Math.ceil(v)}/10</b>` : ''}<span class="dp-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>`); }
   if (recordsOn(sk) && b && (b.fine || b.prize || b.master || b.done)) bits.push(`<span class="dp-chip dp-rec" data-dpk="record" data-tip="text:${esc(maker ? `${b.master || 0} masterworks here` : key.startsWith('study:') ? `Finished ${b.done || 0} times` : `${b.fine || 0} ${gw1} and ${b.prize || 0} ${gw2} here`)}${b.first ? esc(` · first ${dateTxt(b.first)}`) : ''}">${ico('trophy')}<span>${maker ? `${fmt(b.master || 0)} masterwork${b.master === 1 ? '' : 's'}` : key.startsWith('study:') ? `${fmt(b.done || 0)} done` : `${fmt(b.fine || 0)} ${esc(gw1)}, ${fmt(b.prize || 0)} ${esc(gw2)}`}</span></span>`);

@@ -164,7 +164,7 @@ const shape = () => {
     if (label) label.textContent = x.querySelector('.wh-mini') ? 'Challenges and boss' : (S().towns[S().town] || {}).boss ? 'Town boss' : 'Next boss';
     if (where && body && !body.contains(where)) { if (where.querySelector('.wh-minis')) body.prepend(where); else where.remove(); }
     if (arena && !arena.querySelector('.cw-window') && !outro) arena.insertAdjacentHTML('beforeend', windowHtml());
-    const title = x.querySelector('.cx-title'); if (title) title.innerHTML = `<small>${esc(D.TOWN[S().town].name)}</small><b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'}</b>`;
+    const title = x.querySelector('.cx-title'); if (title) title.innerHTML = `<b>${UI.cwTab === 'hunt' ? 'Hunting ground' : 'Where to fight'} in ${esc(D.TOWN[S().town].name)}</b>`; /* one title, no loose caption above it (owner, 12 Dec 2026) */
     x.querySelector('.cx-go')?.remove();
   }
   if (boss && body && !body.contains(boss)) body.append(boss);

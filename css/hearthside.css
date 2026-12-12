@@ -2826,7 +2826,7 @@ html #view .combat-x.cwj .cwj-pane .combat-equipped-totals i{display:inline!impo
 @media (min-width:861px){
 /* step 2 and 3 of fitting the strip: the small "Fighting · area" line goes (the strip is the area), then the strip
    takes a row of its own */
-html #view .combat-x.cwj.cwj-tight2 .cx-head:has(.cwj-strip)>.cx-title small{display:none}
+html #view .combat-x.cwj.cwj-tight2 .cx-head:has(.cwj-strip)>.cx-title small{display:none}html #view .combat-x.cwj.cwj-tight2 .cx-head:has(.cwj-strip)>.cx-title .cx-area{display:none}
 html #view .combat-x.cwj.cwj-wrap .cx-head{flex-wrap:wrap!important;row-gap:6px!important}
 html #view .combat-x.cwj.cwj-wrap .cwj-strip{order:9;flex:1 0 100%}
 /* Where to fight over a running fight: the fight's own words and fighters stay under it */
@@ -3045,3 +3045,7 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
   html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-caption{grid-column:1!important;grid-row:1/-1!important}
   html.short.ui-largest #view .task-panel:not(.lr-flow) .activity-stage:has(>.activity-scene.drill)>.activity-scene{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:300px!important}
 }}
+/* a chip that reads as a sentence, its picture after the words: "Rare find: Petrified old-tree heart [picture]" (owner, 12 Dec 2026) */
+:root .dp-chip:has(>.dp-text){padding:2px 4px 2px 8px}
+:root .dp-chip .dp-text{white-space:nowrap;color:var(--ink)}
+:root .dp-chip .dp-text b{font-weight:700!important;color:var(--ink)}

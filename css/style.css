@@ -4472,3 +4472,5 @@ html.calm .stage-track i{transition:none}@media(prefers-reduced-motion:reduce){.
   .village-pan.fit{overflow:hidden;max-height:none;cursor:default}
   .village-pan.fit .village-scene>img.scene,.village-pan.fit .village-scene>canvas{image-rendering:auto}
 }
+/* the Produces tray names what the work makes beside its picture; the picture is not a control (owner, 12 Dec 2026) */
+html #view .scene-yield.yield-tray .yield-text{font-size:var(--fs-label)!important;font-weight:400!important;color:var(--ink);white-space:nowrap}html #view .scene-yield.yield-tray .yield-text b{font-weight:700!important}
