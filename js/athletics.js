@@ -32,7 +32,9 @@ Q.defeatRest = () => Math.round(REST * (1 - D.ATH_FX.recovery * (Q.athLvl('recov
 Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
 const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
 /* what a stat gives right now, in plain words */
-Q.athGives = stat => stat === 'speed' ? `Chance to hit +${pct(Q.athMult('speed') - 1)}` : stat === 'dodge' ? `Enemies miss more: +${pct(Q.athMult('dodge') - 1)}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
+/* at +0 the line says what a level gives, never a bare "+0%" (sweep, 12 Dec 2026) */
+const gain = stat => { const v = Q.athMult(stat) - 1; return v > 0 ? '+' + pct(v) : '+' + Math.round(D.ATH_FX[stat] * 10000) / 100 + '% a level'; };
+Q.athGives = stat => stat === 'speed' ? `Chance to hit ${gain('speed')}` : stat === 'dodge' ? `Enemies miss more ${gain('dodge')}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
 const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
 const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
   if (now > before) { Q.fxDirty && Q.fxDirty(); if (!Q.sim.on && !Q.forecasting) Q.log(`${D.ATH[stat].stat} ${now}: ${Q.athGives(stat).replace(/^[A-Z]/, c => c.toLowerCase())}.`, 'good'); } };

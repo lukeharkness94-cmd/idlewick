@@ -57,8 +57,8 @@ const OUT = (process.env.SHOT_DIR || os.tmpdir()) + path.sep; fs.mkdirSync(OUT, 
           const box = e.parentElement && e.parentElement.closest(BOX);
           if (box && vis(box) && !scroller(e, box)) { const bb = box.getBoundingClientRect(), cs = getComputedStyle(box);
             if ((r.right > bb.right + 3 || r.left < bb.left - 3 || r.bottom > bb.bottom + 3 || r.top < bb.top - 3) && cs.overflow === 'visible' && !box.classList.contains('site-spot')) out.push({ kind: 'icon-escapes', el: name(e), box: name(box), by: Math.round(Math.max(r.right - bb.right, bb.left - r.left, r.bottom - bb.bottom, bb.top - r.top)) }); }
-          if (e.tagName === 'IMG' && !e.classList.contains('pxscene') && e.naturalWidth && getComputedStyle(e).imageRendering === 'pixelated') { const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, k = e.getBoundingClientRect().width / z / e.naturalWidth;
-            if (Math.abs(k - Math.round(k)) > .02 && k > .9) out.push({ kind: 'px-fraction', el: name(e), text: `${e.naturalWidth}px drawn at ×${k.toFixed(2)}` }); }
+          if (e.tagName === 'IMG' && !e.classList.contains('pxscene') && e.naturalWidth && getComputedStyle(e).imageRendering === 'pixelated') { const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, ics = getComputedStyle(e), cw = parseFloat(ics.width), bw = cw + ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((t, q) => t + (parseFloat(ics[q]) || 0), 0), lg = window.DQ && DQ.pixelArt && DQ.pixelArt.logicalOf && DQ.pixelArt.logicalOf(e.src), nat = (lg && lg[0]) || e.naturalWidth, k = cw * (e.getBoundingClientRect().width / z / bw) / nat; /* the content box, not the padding the picture-buffer rule adds; the logical size, not the fine pixels */
+            if (Math.abs(k - Math.round(k)) > .02 && k > .9) out.push({ kind: 'px-fraction', el: name(e), text: `${nat}px drawn at ×${k.toFixed(2)}` }); }
         }
       }
       return out; });

@@ -25,7 +25,7 @@ const filled = (id, view) => { const key = id + ':' + view; if (cache.has(key)) 
 const fill = () => { for (const im of document.querySelectorAll('#view .illustrated-card[data-a="hunt"] .choice-art img[data-cre]')) {
   const id = im.dataset.cre, view = im.dataset.view || 'front';
   filled(id, view).then(r => { if (!r || !im.isConnected) return; const n = document.createElement('img'); n.className = 'card-fill'; n.src = r.src; n.alt = im.alt; n.draggable = false;
-    n.style.width = r.w + 'px'; n.style.height = r.h + 'px'; im.replaceWith(n); }); } };
+    n.style.setProperty('width', r.w + 'px', 'important'); n.style.setProperty('height', r.h + 'px', 'important'); n.style.objectFit = 'none'; im.replaceWith(n); /* beats the catalogue's 80 x 64 picture rule, which stretched it (sweep, 12 Dec 2026) */ }); } };
 const r0 = UI.render; if (r0) UI.render = (...a) => { const r = r0(...a); try { fill(); } catch (e) { /* the card keeps its plain drawing */ } return r; };
 Q.cardFill = { filled, BOX };
 })();
