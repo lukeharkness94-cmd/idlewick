@@ -54,7 +54,9 @@ DQ.addXp = (sk, base, o = {}) => {
 };
 function unlockText(sk, from, to) {
   const list = []; for (let l = from + 1; l <= to; l++) ((D.UNL[sk] || {})[l] || []).forEach(n => list.push(n));
-  return list.length ? 'Unlocked: ' + list.join(', ') + '.' : '';
+  if (!list.length) return '';
+  /* in plain sentences (owner, 12 Dec 2026): "You can now catch Trout. Nets: you fish 10% faster …" (js/plain_words.js) */
+  return DQ.unlockSay ? DQ.unlockSay(sk, list) : 'Unlocked: ' + list.join(', ') + '.';
 }
 /* a level-up note opens what it unlocked: the new recipe in its own category, or the new gathering spot, highlighted */
 function levelAction(sk, from, to) {
@@ -68,7 +70,7 @@ function onLevel(sk, from, to) {
   const sd = D.SK[sk];
   if (sk === 'hitpoints') S().hp += to - from;
   const perks = D.PERKS.filter(p => p.lvl > from && p.lvl <= to);
-  const details = [unlockText(sk, from, to), ...perks.map(p => `${p.name}: ${p.speed ? `${Math.round(p.speed * 100)}% faster actions` : `${Math.round(p.dbl * 100)}% chance of double yield`}.`) ].filter(Boolean);
+  const details = [unlockText(sk, from, to), ...perks.map(p => `${p.name}: ${p.speed ? `you work ${Math.round(p.speed * 100)}% faster` : `you are ${Math.round(p.dbl * 100)}% more likely to get a double yield`}.`) ].filter(Boolean);
   if(DQ.xpSource)details.unshift(DQ.xpSource+'.');
   const growth=DQ.combatGrowth?.(sk,from);if(growth)details.push(growth);
   const unlockedDetails = details.slice();
@@ -77,8 +79,8 @@ function onLevel(sk, from, to) {
     /* the same figure as the skill's "+N% XP" chip: the opening's slower pace is not a penalty to report (27 Nov 2026
        audit: a fresh hero read "Experience bonus is now +-66%") */
     const bon = Math.round(((DQ.xpBonusBase ? DQ.xpBonusBase(sk) : DQ.xpMult(sk)) / (DQ.earlyPace ? DQ.earlyPace(sk) : 1) - 1) * 100);
-    if (bon > 0) details.push(`Experience bonus is now +${bon}%.`);
-    if (next) { const short = DQ.ui && DQ.ui.unlockShort ? DQ.ui.unlockShort({ what: D.UNL[sk][next].join(', ') }) : ''; if (short) details.push(`Next at level ${next}: ${short}.`); }
+    if (bon > 0) details.push(`You now earn ${bon}% extra ${sd.name} XP.`);
+    if (next) { const short = DQ.ui && DQ.ui.unlockShort ? DQ.ui.unlockShort({ what: D.UNL[sk][next].join(', ') }) : ''; if (short) { const names = short.split(' · ').map(x => x.replace(/ \([^()]*\)$/, '')); details.push(`At level ${next} you unlock ${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]}.`); } }
   }
   if (DQ.sim.on) DQ.sim.levels.push([sk, to]);
   else { DQ.log(`${sd.name} level ${to} reached.`, 'quest'); DQ.emit('levelup', sk, to); }
@@ -101,7 +103,7 @@ function onAdv(from, to) {
   if (!DQ.sim.on) {
     DQ.log(`Hero level ${to} reached.`, 'quest'); DQ.emit('herolevel', from, to); /* live play only: js/weight.js answers it */
   }
-  DQ.notify({ kind: 'adv', key: 'adv', icon: 'star', col: '#d8a64a', title: `Hero level ${to}!`, text: (gains.length ? `Unlocked: ${gains.join(', ')}. ` : '') + `All experience now earns +${((to - 1) * .25).toFixed(1).replace(".0", "")}% bonus.`, sound: 'level', ttl: 14000, burst: true, from, to, gains: gains.slice() });
+  DQ.notify({ kind: 'adv', key: 'adv', icon: 'star', col: '#d8a64a', title: `Hero level ${to}!`, text: (gains.length ? `You've unlocked ${gains.length > 1 ? gains.slice(0, -1).join(', ') + ' and ' + gains[gains.length - 1] : gains[0]}. ` : '') + `You now earn ${((to - 1) * .25).toFixed(1).replace(".0", "")}% more XP in every skill.`, sound: 'level', ttl: 14000, burst: true, from, to, gains: gains.slice() });
   DQ.achDirty = true; checkQuests(); DQ.emit('lvl');
 }
 DQ.addCoins = (n, o = {}) => {
@@ -198,7 +200,7 @@ DQ.claimQuest = id => {
   if (id === 'boar_hunt') st.weaponStyle ||= DQ.weaponStyle();
   st.s = 'done'; const r = DQ.questReward(q);
   if (q.unlocks && !S().unlocked[q.unlocks]) { const s = D.SK[q.unlocks]; S().unlocked[q.unlocks] = true; DQ.sfx('unlock'); DQ.notify({ kind: 'unlock', key: 'unlock:' + s.id, icon: s.id, col: s.col, title: `${s.name} unlocked!`, text: `${q.giver} has taught you ${s.name.toLowerCase()}. ${s.blurb}`, action: { label: `Open ${s.name}`, fn: () => DQ.go(s.page) }, sound: false, ttl: 14000, burst: true }); DQ.emit('lvl'); }
-  const xpSource=DQ.xpSource;DQ.xpSource='Quest reward: '+q.name;
+  const xpSource=DQ.xpSource;DQ.xpSource='From the quest “'+q.name+'”';
   try{Object.entries(r.xp || {}).forEach(([k, v]) => DQ.addXp(k, v, { raw: true }));}finally{DQ.xpSource=xpSource;}
   DQ.addCoins(r.coins || 0); Object.entries(r.items || {}).forEach(([k, v]) => DQ.grant(k, v));
   DQ.log(`Quest complete: ${q.name}.`, 'quest');

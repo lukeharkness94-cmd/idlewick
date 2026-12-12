@@ -223,6 +223,18 @@ UI.compareHtml = id => {
     ${combat.length ? `<section data-reference="true"><h3>Combat impact</h3>${combat.map(r => `<div class="cmprow"><span>${r.n}</span><b>${r.delta ? '' : r.a + ' → ' + r.b}</b><em>${sg(r.d)}${r.unit || ''}</em></div>`).join('')}</section>` : ''}
     ${c.need.map(n => `<p class="bad sm">${esc(n)}</p>`).join('')}${c.unmet ? `<p class="bad sm">${esc(c.unmet)}</p>` : ''}</div>`;
 };
+/* the change one piece of gear makes, as chips: "+1 Accuracy" "−1 Attack" (skill pages, owner 12 Dec 2026) */
+UI.gearChange = id => {
+  const c = DQ.compareItem(id), it = D.ITEMS[id]; if (!c || !it) return '';
+  const chip = (d, label) => `<span class="gc ${d > 0 ? 'up' : 'down'}">${sg(d)} ${esc(label)}</span>`;
+  const vs = c.cur ? `Compared with your ${c.cur.name}` : `Your ${String(DQ.SLOT_NAMES[c.slot] || 'slot').toLowerCase()} slot is empty`;
+  let chips = '';
+  if (c.tool) chips = c.better ? c.rows.map(r => chip(r.d, `${r.n}`).replace(/(\d)( )/, '$1%$2')).join('') : `<span class="gc same">You already have one as good</span>`;
+  else if (c.same) chips = `<span class="gc same">You're wearing this</span>`;
+  else { const ch = c.itemRows.filter(r => r.d); chips = ch.length ? ch.map(r => chip(r.d, UI.statNames[r.key] || r.n)).join('') : `<span class="gc same">Same stats as your ${esc(c.cur ? c.cur.name : 'gear')}</span>`; }
+  const fx = it.unique ? `<span class="gc fx" data-tip="text:${esc(it.unique.name)}: ${esc(it.unique.text)}">★ ${esc(it.unique.name)}</span>` : '';
+  return `<div class="gear-change" data-tip="text:${esc(vs)}">${chips}${fx}</div>`;
+};
 UI.compareLine = id => {
   const c = DQ.compareItem(id); if (!c || c.tool) return '';
   if (c.same) return '<span class="dim">Currently equipped</span>';

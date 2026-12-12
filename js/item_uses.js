@@ -43,7 +43,9 @@ UI.render = function (...a) { const r = render0.apply(this, a);
        show you its stats if you were to smith it, let alone compared to your own") */
     const r = sc && sc.dataset.kind === 'recipe' ? D.RECIPES[sc.dataset.task] : sc && D.RECIPES[sc.dataset.task];
     const oid = r && Object.keys(r.out)[0], o = oid && D.ITEMS[oid];
-    if (box && o && (o.slot || o.type === 'tool') && !(Q.recipeDiscovery && Q.recipeDiscovery(r)) && UI.compareHtml && !box.querySelector('.recipe-gear')) { const c = UI.compareHtml(oid); if (c) box.insertAdjacentHTML('beforeend', `<div class="recipe-gear">${c}</div>`); }
+    /* only what changes, as chips (owner, 12 Dec 2026: "far too much information on the skills screens. The items just
+       need to show +1 health or something"); the full comparison stays in the shop and the item's own panel */
+    if (box && o && (o.slot || o.type === 'tool') && !(Q.recipeDiscovery && Q.recipeDiscovery(r)) && UI.gearChange && !box.querySelector('.recipe-gear')) { const c = UI.gearChange(oid); if (c) box.insertAdjacentHTML('afterbegin', `<div class="recipe-gear">${c}</div>`); }
   } catch (e) { /* the page is still usable without it */ }
   return r; };
 })();

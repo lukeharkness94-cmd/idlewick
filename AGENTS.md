@@ -653,14 +653,17 @@ dated line to the history file.
   comic: specific everyday detail, dry jokes, no epic register; let the heartfelt line land straight. Quest requests
   sound like a person speaking, with a clear referent and a truthful task, rendered once through `questVoice`. Character
   voices live in js/folk_personality.js. Boss quests keep their plain requirement sentence ("You need combat level 25.").
-- **Wording for RPG players**: short plain phrases that say what a thing does (owner, 29 Nov 2026: "'chance of finding a
-  rare x2' makes more sense. Use this tone of voice and writing style across the entire UI to more clearly explain
-  (only where necessary) what a different area or action does"): "Chance of finding a rare ×2", "Speed +20%", "Fish
-  bite best at night", "Doubles your catch for 6 more casts", "Mabel wants 27 raw shark", and for perks, flourishes,
-  wings and beasts "Chance of a double catch +1%", "2.5% chance to repeat", "Damage taken −0.2%", "Every task 1%
-  faster" (each skill's own noun: catch, logs, ore, harvest, brew); never bare tokens like "rare ×2", "+0.5% flourish",
-  "+3% double brew" or odds like "1 in 2,000". Explain only what the picture doesn't; numbers and detail go in tooltips
-  ("Lv 15" stays). All quest acceptance says **Accept quest**.
+- **Wording for RPG players**: explanations are short natural sentences that say what a thing does for you (owner, 12
+  Dec 2026: "we need to use more natural language when explaining things ... 'You've unlock nets' 'Nets allow you to
+  fish faster' ... naturally written but not too wordy"): "You can now fish for Trout.", "Nets: you fish 10% faster and
+  are 5% more likely to get a double catch, but earn 20% less XP and find fewer rare things.", "School spotter: you have
+  an 8.3% chance of catching two fish at once. The XP bonus grows as your bond with Bubbles deepens." Level-up notes,
+  unlock and companion notes, tooltips and the perk list say it this way through `js/plain_words.js` (`DQ.unlockSay`,
+  `DQ.perkSay`, `DQ.statSay`, `DQ.petSay`, `DQ.petBondSay`), which turns the compact unlock entries into sentences; a
+  new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next ·
+  Lv 30 New method: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
+  what is true (a companion's trick does not grow with the bond; its bonus does). Explain only what the picture doesn't;
+  numbers and detail go in tooltips. All quest acceptance says **Accept quest**.
 - **Keep it short** (owner, 6 Dec 2026: "Far too much info ... it repeats a lot. Simplify it. Apply across the entire
   UI - keep it simple for players to read"): a panel names the thing, says what it is or does in one short line, shows
   what it needs and gives its actions; nothing else. Nothing is said twice on one screen: a state a button, bar, sign or
@@ -853,7 +856,9 @@ dated line to the history file.
   copies beyond one (a worn piece is its one), after a sheet listing each thing, why and the total; never worn gear,
   ammo, tools, food, potions, materials, rare-or-better or named gear, inscribed copies, a weapon of another style,
   or anything a quest, recipe, bundle or restoration needs; big sales hold to confirm; a changed list is shown again. Gear arrows (`DQ.gearVerdict`/`gearMark`) sum stat changes against what is
-  worn, in the backpack, bank, shop, recipe cards (with the full comparison on the selected recipe) and tooltips.
+  worn, in the backpack, bank, shop, recipe cards and tooltips; the shop and the item's own panel give the full
+  comparison, while a skill page's selected recipe shows only what it changes as chips ("+1 Accuracy", "−1 Attack",
+  `UI.gearChange`; owner, 12 Dec 2026: "far too much information on the skills screens").
   `DQ.give` refuses ids that are not items. Rarity labels (`D.RARITY`) are bands of a drop's own chance; never change a
   chance to fix a label. **Named armour** (owner, 4 Dec): a boss's or mini-boss's helm, shield or body is about the
   smithed piece of its wear level, never a tier ahead; its worth is the look and the find. **Food is a strict

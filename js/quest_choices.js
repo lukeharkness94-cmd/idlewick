@@ -147,7 +147,7 @@ const owe = q => { const r = rec(q.id); if (!r || r.pick) return; r.owed = true;
 (DQ.inboxKinds = DQ.inboxKinds || {}).questpay = { resolve: (e, opt) => { const q = D.QM[e.q], r = q && rec(q.id), ch = q && DQ.questChoice(q), c = ch && ch.find(x => x.id === opt);
   if (!q || !r || !c || r.pick) return 'Already settled.';
   r.pick = opt; delete r.owed;
-  const src = DQ.xpSource; DQ.xpSource = 'Quest reward: ' + q.name;
+  const src = DQ.xpSource; DQ.xpSource = 'From the quest “' + q.name + '”';
   try { for (const [k, v] of Object.entries(c.xp || {})) DQ.addXp(k, v, { raw: true }); } finally { DQ.xpSource = src; }
   if (c.coins) DQ.addCoins(c.coins); for (const [k, v] of Object.entries(c.items || {})) DQ.grant(k, v);
   DQ.achDirty = true; DQ.emit && DQ.emit('quests');

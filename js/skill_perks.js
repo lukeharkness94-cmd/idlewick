@@ -124,26 +124,30 @@ DQ.mastTick = (a, ...rest) => { const r = tick0 ? tick0(a, ...rest) : undefined;
 
 /* ---------- the skill page says what is next ---------- */
 UI.floLine = sk => D.FLOURISH[sk] ? `<span class="flo-chance" title="${DQ.esc(`Each action has a ${floPct(sk)} chance of “${D.FLOURISH[sk]}”: its XP and output again`)}">✦ ${floPct(sk)} chance to repeat</span>` : '';
+/* the next level's perks in sentences, for tooltips (owner, 12 Dec 2026: natural language; js/plain_words.js) */
+const nextSay = nx => { const sh = UI.unlockShort ? UI.unlockShort(nx) : ''; if (!sh) return ''; const all = sh.split(' · ');
+  return `At ${D.SK[nx.sk] ? D.SK[nx.sk].name + ' ' : ''}level ${nx.lvl}: ${DQ.perkSay ? all.map(x => DQ.perkSay(x, nx.sk)).join(' ') : sh}`; };
+const fxSay = (fx, sk) => { const t = DQ.perkText(fx, sk); return DQ.statSay ? (s => s[0].toUpperCase() + s.slice(1) + '.')(DQ.statSay(t, sk)) : t; };
 UI.goalLine = sk => { const nx = UI.nextUnlock && UI.nextUnlock(sk); if (!nx) return ''; const short = UI.unlockBrief ? UI.unlockBrief(nx) : UI.unlockShort ? UI.unlockShort(nx) : nx.what;
-  return `<button class="sk-goal" data-do="perktrack" data-a="${sk}" title="${DQ.esc(`${D.SK[sk].name} Lv ${nx.lvl}${UI.unlockShort && UI.unlockShort(nx) ? ': ' + UI.unlockShort(nx) : ''} · every perk`)}"><span>Next · Lv ${nx.lvl}</span>${short ? ` <b>${DQ.esc(short)}</b>` : ''}</button>`; };
+  return `<button class="sk-goal" data-do="perktrack" data-a="${sk}" title="${DQ.esc(nextSay(nx) || `${D.SK[sk].name} level ${nx.lvl}`)}"><span>Next · Lv ${nx.lvl}</span>${short ? ` <b>${DQ.esc(short)}</b>` : ''}</button>`; };
 /* the whole ladder of a skill's perks: earned, next and ahead (reference detail, so it lives in a pop-up) */
 UI.DO = UI.DO || {};
 UI.DO.perktrack = sk => {
   const s = D.SK[sk], L = DQ.lvl(sk), list = D.SKILL_PERKS[sk] || [], now = DQ.skillPerkFx(sk), next = list.find(p => p.lvl > L);
-  const rows = list.map(p => `<li class="pk ${L >= p.lvl ? 'got' : p === next ? 'next' : ''}"><b class="mono">Lv ${p.lvl}</b><span>${DQ.esc(p.name)}</span><small>${DQ.esc(DQ.perkText(p.fx, sk))}</small></li>`).join('');
-  const fl = D.FLOURISH[sk] ? `<p class="pk-flo">✦ <b>${DQ.esc(D.FLOURISH[sk])}</b> ${floPct(sk)} chance each action to get its XP and output again${(S().flourish || {})[sk] ? ` · ${DQ.fmt(S().flourish[sk])} so far` : ''}</p>` : '';
+  const rows = list.map(p => `<li class="pk ${L >= p.lvl ? 'got' : p === next ? 'next' : ''}"><b class="mono">Lv ${p.lvl}</b><span>${DQ.esc(p.name)}</span><small>${DQ.esc(fxSay(p.fx, sk))}</small></li>`).join('');
+  const fl = D.FLOURISH[sk] ? `<p class="pk-flo">✦ <b>${DQ.esc(D.FLOURISH[sk])}</b> Each action has a ${floPct(sk)} chance to give its XP and output twice${(S().flourish || {})[sk] ? ` · ${DQ.fmt(S().flourish[sk])} so far` : ''}</p>` : '';
   const milestones = D.NONCOMBAT_LADDERS?.[sk];
   const ladder = milestones ? '<h3>Skill milestones</h3><ol class="skill-depth-path">'+milestones.map(step =>
     '<li class="'+(step.bespoke?'skill-decision':'')+'"><small>Lv '+step.lvl+'</small><b>'+DQ.esc(step.name)+'</b><span>'+DQ.esc(step.text)+'</span></li>'
   ).join('')+'</ol><h3>Level perks</h3>' : '';
-  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Now: ${DQ.esc(DQ.perkText(now, sk))}` : 'None yet'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
+  DQ.modal({ title: `${s.name} perks`, wide: true, body: `${ladder}<p class="pk-now">${Object.keys(now).length ? `Your perks so far: ${DQ.esc(fxSay(now, sk).replace(/^You/, 'you'))}` : 'No perks yet.'}</p>${fl}<ol class="pk-list">${rows}</ol>` });
 };
 if (UI && UI.skillHero) {
   const hero0 = UI.skillHero;
   UI.skillHero = (sk, extra = '') => {
     const h = hero0(sk, extra), i = h.lastIndexOf('</section>'), nx = UI.nextUnlock && UI.nextUnlock(sk), fl = (S().flourish || {})[sk] || 0;
     if (i < 0 || (!nx && !D.FLOURISH[sk])) return h;
-    const next = nx ? `<button class="sh-next-btn" data-do="perktrack" data-a="${sk}"${UI.unlockShort && UI.unlockShort(nx) ? ` data-tip="text:${DQ.esc(UI.unlockShort(nx))}"` : ''}><span class="sh-next-k">Next · Lv ${nx.lvl}</span>${(s => s ? ` <b>${DQ.esc(s)}</b>` : '')(UI.unlockBrief ? UI.unlockBrief(nx) : UI.unlockShort ? UI.unlockShort(nx) : '')}</button>` : '';
+    const next = nx ? `<button class="sh-next-btn" data-do="perktrack" data-a="${sk}"${nextSay(nx) ? ` data-tip="text:${DQ.esc(nextSay(nx))}"` : ''}><span class="sh-next-k">Next · Lv ${nx.lvl}</span>${(s => s ? ` <b>${DQ.esc(s)}</b>` : '')(UI.unlockBrief ? UI.unlockBrief(nx) : UI.unlockShort ? UI.unlockShort(nx) : '')}</button>` : '';
     const flo = D.FLOURISH[sk] ? `<span class="sh-flo" title="${DQ.esc(`Each action has a ${floPct(sk)} chance of “${D.FLOURISH[sk]}”, which repeats its XP and output${fl ? `. ${DQ.fmt(fl)} so far` : ''}`)}">✦ ${floPct(sk)} chance to repeat</span>` : '';
     return h.slice(0, i) + `<div class="sh-next">${next}${flo}</div>` + h.slice(i);
   };

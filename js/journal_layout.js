@@ -9,7 +9,7 @@ const Q = window.DQ, UI = Q && Q.ui; if (!UI || !UI.render) return;
 const gather = () => { const st = document.querySelector('#view .activity-stage'); if (!st) return;
   const sc = st.querySelector(':scope > .activity-scene'); if (!sc) return;
   let under = st.querySelector(':scope > .activity-under');
-  const parts = [st.querySelector(':scope > .yield-tray'), st.querySelector('.activity-detail .recipe-gear'), st.querySelector('.activity-detail .item-uses')].filter(Boolean);
+  const parts = [st.querySelector(':scope > .yield-tray'), st.querySelector('.activity-detail .item-uses')].filter(Boolean);
   if (!parts.length) { if (under && !under.children.length) under.remove(); return; }
   if (!under) { under = document.createElement('div'); under.className = 'activity-under'; sc.after(under); }
   for (const p of parts) under.appendChild(p); };
