@@ -18556,7 +18556,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     settings: { masterVol: 1, ambience: true, ambVol: .45, lettering: 'hearthside', snd: { ui: true, combat: true, rewards: true, room: true }, haptics: true, dev: false, sfx: true, music: true, muted: false, vol: .7, musicVol: .4, taskSounds: 'varied', notify: true, unlockReveals: undefined, digest: { loot: true, levels: true, discoveries: true, achievements: true, folk: true }, storyScenes: true, reduceFx: false, autoEat: true, autoRestock: true, eatAt: 50, tips: true },
     style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
-    gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 1, penV: 2, feed: 0, autoReplant: true, last: 'potato', next: null },
+    gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 1, feed: 0, autoReplant: true, last: 'potato', next: null },
     pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
     ath: { xp: { speed: 0, dodge: 0, recovery: 0 }, best: {} }, /* Athleticism's three stats and best lap times (js/athletics.js) */
     /* kill achievements count only defeats of creatures within 5 levels of your Combat level (owner, 5 Dec 2026):
@@ -37765,8 +37765,8 @@ const PALE_KEYS = ['fur', 'neck', 'head', 'leg', 'belly', 'rump', 'beard', 'ear'
 const lumOf = c => { const n = parseInt(c.slice(1, 7), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255); };
 const mats = (s, spec) => { const m = mats0(s, spec), P = A.POLISH_3D, ids = [];
   for (const k of PALE_KEYS) { const id = m[k]; if (id == null || ids.includes(id)) continue; const b = s.mats[id][2]; if (typeof b !== 'string' || lumOf(b) < 200) continue;
-    const n = parseInt(b.slice(1, 7), 16), blue = (n & 255) - (n >> 16) > 8; P.pale(s, id, blue ? { cool: '#5a6ab0', warm: '#a8a8a0', cream: .16 } : {}); ids.push(id); }
-  if (ids.length && !s.paleIds) { s.paleIds = ids; const o0 = s.outline.bind(s); s.outline = (...a) => { const r = o0(...a); P.paleEdge(s, s.paleIds); return r; }; }
+    const n = parseInt(b.slice(1, 7), 16), blue = (n & 255) - (n >> 16) > 8; P.pale(s, id, FARM_NOW ? FARM_PALE : blue ? { cool: '#5a6ab0', warm: '#a8a8a0', cream: .16 } : {}); ids.push(id); }
+  if (ids.length && !s.paleIds) { s.paleIds = ids; const edge = FARM_NOW ? FARM_EDGE : undefined, o0 = s.outline.bind(s); s.outline = (...a) => { const r = o0(...a); P.paleEdge(s, s.paleIds, edge); return r; }; }
   else if (ids.length) for (const id of ids) if (!s.paleIds.includes(id)) s.paleIds.push(id);
   return m; };
 /* settled on the ground line: the kit lifts a drawing whose feet reach below design row 61; a hoof or a flipper that
@@ -37776,7 +37776,13 @@ const settle = f => s => { f(s); const W = s.W, H = s.H; let low = -1; for (let 
   const dn = Math.ceil(62 * s.K) - 1 - low; if (!(dn > 0) || low < 0) return;
   for (let Y = H - 1; Y >= 0; Y--) for (let X = 0; X < W; X++) { const i = Y * W + X, j = (Y - dn) * W + X; s.m[i] = Y - dn >= 0 ? s.m[j] : null; s.l[i] = Y - dn >= 0 ? s.l[j] : 2; }
   const fx = new Map(); for (const [i, c] of s.fixed) { if (Math.floor(i / W) + dn < H) fx.set(i + dn * W, c); } s.fixed = fx; };
-const own = (id, front, side, o) => K.own(id, settle(front), settle(side), o);
+/* the farm's animals stand in a sunny yard, not on snow (owner, 12 Dec 2026: "the animals in the farm look very odd ...
+   more realistic looks"): their pale coats take warm earth-brown shadows and a warm reflected edge in place of the
+   blue-lilac a polar bear or a mountain goat wears, so a white cow reads as white, not lavender */
+const FARM = new Set(['cow', 'goat', 'sheep', 'pig']), FARM_PALE = { cool: '#7a6650', warm: '#c8ae86', cream: .18, lo: .42 }, FARM_EDGE = '#e6dcc4';
+let FARM_NOW = false;
+const farmWrap = (id, f) => FARM.has(id) ? s => { FARM_NOW = true; try { return f(s); } finally { FARM_NOW = false; } } : f;
+const own = (id, front, side, o) => K.own(id, settle(farmWrap(id, front)), settle(farmWrap(id, side)), o);
 const NOSE = '#1a1214', NOSE_L = '#5a4a50', LINE = '#2a1a14', HOOFL = '#140c0c';
 
 /* ---------- shared parts ---------- */
@@ -37974,7 +37980,7 @@ const CATTLE = {
     hornS: H([[0, 0], [1.4, -3], [3.2, -6], [3, -9]], 1.5, .55), hornF: H([[0, 0], [5, -2], [8, -6], [8, -10], [6, -12.4]], 1.5, .55) },
   musk_ox: { fur: '#3a2c22', head: '#2e2219', muz: '#8a7a6a', horn: ['#c8b890', { lo: .3 }], tip: '#4a3e30', leg: '#d8ccb0', hump: 5, ry: 10, skirt: '#2a1e18', saddle: '#9a8a70', boss: true, far: true,
     hornS: H([[0, 0], [-1.4, 2.6], [-.6, 6], [1.6, 7], [3.4, 5.4]], 2, .6), hornF: H([[0, 0], [4, .4], [6.4, 3], [6.6, 6.6], [8.6, 6.4]], 2, .6) },
-  cow: { fur: '#f2ece0', head: '#f2ece0', muz: '#e8b0a8', horn: '#e8dcc0', tip: '#a89070', leg: '#ece4d8', hump: 0, ry: 9.4, patches: '#2a2626', udder: '#e8b0a8',
+  cow: { fur: '#f2ece0', head: '#f2ece0', muz: '#e8b0a8', horn: '#e8dcc0', tip: '#a89070', leg: '#ece4d8', hump: 0, ry: 9.4, patches: ['#262222', { hi: .16 }], udder: '#d8a49a',
     hornS: H([[0, 0], [1.4, -1.4], [2.8, -2.2]], 1, .5), hornF: H([[0, 0], [3, -.8], [4.2, -2.8]], 1, .5) },
   giant_eland: { fur: '#b8864e', head: '#9a6a3e', muz: '#4a3424', horn: ['#3a2c22', { lo: .4 }], tip: '#2a2018', leg: '#a8784a', hump: 3, ry: 8.4, stripes: '#ecdcc0', dew: true, long: true, garter: '#2a2018',
     hornS: H([[0, 0], [-2.6, -4], [-5.4, -8.6], [-7.6, -12.4]], 1.4, .55), hornF: H([[0, 0], [1.6, -6], [3, -12]], 1.4, .55), spiral: true }
@@ -38013,7 +38019,8 @@ const cattleSide = o => s => { const m = cowMats(s, o), L = o.long ? 4 : 0, by =
     relight(s, m.skirt, bx - 6, by - 2, rx + 8, 18, { max: 3 }); fur(s, m.fur, 1, [bx - rx, by - ry - 4, bx + rx + 4, by + 2], 1.1, 6); }
   /* the tail */
   tube(s, [[bx - rx - .4, by - ry * .6], [bx - rx - 1.6, by + 2], [bx - rx - 1.2, by + 9]], 1.1, .8, m.fur); s.ell(bx - rx - 1.2, by + 10.4, 1.4, 2.2, o.wool ? m.wool : (o.skirt ? m.skirt : m.legB));
-  if (o.udder) s.ell(bx - 5, by + ry - .2, 3, 2.2, m.udder);
+  /* tucked up between the hind legs, a muted pink, not a ball under the belly */
+  if (o.udder) s.ell(bx - 6.6, by + ry + .2, 2.6, 1.8, m.udder);
   /* near legs */
   const lm = o.socks ? m.socks : m.leg, f1 = fore(s, lm, m.hoof, fx, by + ry - 2, 2.8, { hoof: .82, taper: .66 });
   tube(s, [[tx - 1.2, by + ry + 2.6 - L * .3], [tx - .8, 57]], 2.6, 1.8, lm); hoof(s, m.hoof, tx - .3, 57.8, 2.2); const h1 = [tx - .3, 57.8, 2.2];
@@ -38231,7 +38238,8 @@ own('musk_ox', muskFront, muskSide);
 /* a horn curling back, down and forward round the ear (side), or out and round (front, d the side) */
 const curl = (cx, cy, R, turns, d = 1, start = -Math.PI / 2) => { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = start - d * t * turns * 2 * Math.PI, r = R * (1 - t * .45); pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return pts; };
 const CAPRA = {
-  sheep: { fur: '#ece2cc', head: '#3a302c', leg: '#3a302c', horn: ['#c8a878', { lo: .32 }], fleece: true, ear: '#3a302c', build: 1, curl: [3, .7, 1.5, .6], muz: '#5a4a44' },
+  /* a farm ewe, Suffolk-like: no horns, a dark face and legs, the fleece over her neck (owner, 12 Dec 2026: more realistic) */
+  sheep: { fur: '#ece2cc', head: '#3a302c', leg: '#3a302c', horn: ['#c8a878', { lo: .32 }], fleece: true, ear: '#3a302c', build: 1, muz: '#5a4a44' },
   goat: { fur: '#ece6da', head: '#ece6da', leg: '#d8d0c0', horn: ['#9a8a70', { lo: .35 }], patch: '#8a5432', beard: '#d8d0c0', ear: '#ece6da', build: .92, droop: true, goatEye: '#d8b030', muz: '#e0b4a4',
     hornS: H([[0, 0], [-1.6, -3], [-4, -5.2], [-6, -5.4]], 1.2, .45), hornF: H([[0, 0], [1.4, -3], [2.6, -5.6], [3.4, -6.8]], 1.2, .45) },
   mountain_goat: { fur: ['#f4f0e6', { lo: .3, cool: '#5a6888' }], head: ['#f4f0e6', { lo: .3, cool: '#5a6888' }], leg: '#e8e2d4', horn: ['#2a2626', { lo: .4 }], beard: '#f4f0e6', ear: '#f4f0e6', build: 1.02, hump: true, shag: true, black: true, muz: '#e8e2d4',
@@ -38267,6 +38275,8 @@ const capraSide = o => s => { const m = capraMats(s, o), b = o.build, bx = 28, b
   relight(s, m.leg, bx - 8, by, 28, 24, { max: 3 }); contact(s, m.leg, m.fur, 1); darkFar(s, m);
   /* neck and head */
   tube(s, [[bx + rx * .6, by - 2], [hx - 2, hy + 5], [hx - 1, hy + 1]], 4.6 * b, 3.4, o.fleece ? m.fur : m.head);
+  /* the fleece runs up the neck to the face: the same locks there, not a smooth tube */
+  if (o.fleece) { scallops(s, m.fur, m.fur, 1, [bx + rx * .3, hy - 2, hx + 2, by + 2], 3, 2.6, 1.1, .36); scallops(s, m.fur, m.fur, 3, [bx + rx * .3, hy - 1, hx + 2, by + 2], 3, 2.6, .5, .3); }
   if (o.ruff) { s.ell(hx - 3.6, hy + 9, 3.6, 5, m.ruff); fur(s, m.ruff, 1, [hx - 8, hy + 4, hx, hy + 15], 1, 3); }
   if (o.hump && o.shag) s.ell(hx - 4, hy + 6, 4.6, 5.4, m.fur);
   s.ell(hx, hy, 3.8, 3.6, m.head); tube(s, [[hx + .6, hy + .4], [hx + 4.6, hy + 3.6], [hx + 6.2, hy + 5.2]], 2.8, 1.9, m.head); s.ell(hx + 5.6, hy + 4.8, 1.9, 1.7, m.muz);
@@ -56929,9 +56939,15 @@ const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 const PACE = { hen: [7, .6, 2.2], goat: [6, 1.5, 4.5], sheep: [4, 2, 6], pig: [4, 2, 5.5], cow: [3, 2.5, 6.5], bees: [0, 1, 1] };
 const life = new Map();        /* key -> { x, y, tx, ty, wait, n, face } in yard pixels; kept across redraws, never saved */
 const keyOf = (i, a) => `${a.pen}:${a.id}:${a.name}:${i}`;
-const spot = (st, W, n) => [8 + hash(st.key + ':x' + n) * (W - 16), BAND[0] + hash(st.key + ':y' + n) * (BAND[1] - BAND[0])];
+/* a tall beast keeps its feet low enough that its back and head stay inside the yard (owner, 12 Dec 2026: the cow's head
+   was cut off by the top of the pen): st.minY is its drawn height in yard pixels, measured once its picture loads */
+const lo = st => Math.min(BAND[1], Math.max(BAND[0], st.minY || 0));
+const spot = (st, W, n) => { const h = Math.min(W / 2 - 8, st.halfW || 0); return [8 + h + hash(st.key + ':x' + n) * (W - 16 - 2 * h), lo(st) + hash(st.key + ':y' + n) * (BAND[1] - lo(st))]; };
 const place = (el, st, K) => { const img = el.firstElementChild, s = +(img && img.dataset.realScale) || 0, b = s && Q.spriteBox ? Q.spriteBox(img) : null; if (!b) return false;
   const drop = (b.ch - 1 - b.y1) * s, mid = ((b.x0 + b.x1 + 1) / 2) * s;
+  /* its back stays below the yard's back fence (about 12 yard px down) and its body inside the side fences */
+  if (!st.minY) { st.minY = Math.ceil((b.y1 - b.y0 + 1) * s / K) + 12; st.halfW = (b.x1 - b.x0 + 1) * s / K / 2; const m = lo(st), W = st.W || 96, h = Math.min(W / 2 - 8, st.halfW);
+    if (st.y < m) st.y = m; if (st.ty < m) st.ty = m; st.x = Math.max(8 + h, Math.min(W - 8 - h, st.x)); st.tx = Math.max(8 + h, Math.min(W - 8 - h, st.tx)); }
   el.style.left = Math.round(st.x * K - mid) + 'px'; el.style.top = Math.round(st.y * K - b.ch * s + drop) + 'px'; el.style.zIndex = 2 + Math.round(st.y);
   el.classList.toggle('face-l', st.face < 0); el.style.setProperty('--mid', mid + 'px'); return true; };
 const fit = () => { const host = document.querySelector('#view .farm-pens'); if (!host) return;
