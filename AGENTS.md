@@ -164,7 +164,9 @@ dated line to the history file.
   size), chimneys, lamps, homes, yards, pens, ponds, water and lava in `A.sceneMeta` for it. Settings → Display → Town
   life (follow my clock / always daytime, weather). Under Reduce effects nothing moves; the hour's light stays.
 - **Activity backdrops**: each activity shows a close-up district (`districtFor`, 240 × 100) at 3× with the 3× hero
-  (72 × 96) and target on one ground line; the 17 skill workplaces are in skill_backdrops.js. Any new activity kind or
+  (72 × 96) and target on one ground line; on windows with the height for it (owner, 12 Dec 2026: "Do the rearrange with the scene full-width on
+  top") the scene runs the chosen task's panel's full width above its details, the district in the middle, its sides the
+  district mirrored and the frame above it the district's own sky, nothing redrawn or scaled (css/shape.css, end); the 17 skill workplaces are in skill_backdrops.js. Any new activity kind or
   recipe skill needs a district. Districts and backdrops pass through the one dusk grade (`A.dusk`, pixelart.js) so
   the scenery sits under the dark frames; heroes, targets and creatures are never graded. **Skill realism** (owner, 27 Nov; `js/work_rig.js`, docs/skill-realism.md): at work
   the hero stands side-on facing the job and the rig draws their arms and the tool in the right hand(s) (right-handed:

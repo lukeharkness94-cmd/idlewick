@@ -130,7 +130,8 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => DQ.workScenes && DQ.workScenes.live().mounted);
     const wl = await p.evaluate(() => { const c = [...document.querySelectorAll('#view .activity-scene > canvas.work-layer')], z = DQ.zoom || 1;
       return c.map(e => ({ wh: [e.width, e.height], per: +(e.getBoundingClientRect().width / z / e.width).toFixed(3) })); });
-    assert.ok(wl.length === 4 && wl.every(l => l.wh[0] === 720 && l.wh[1] === 300 && l.per === 1), 'the marks, life, sky and progress layers show one art pixel per design px ' + JSON.stringify(wl));
+    /* the sky (weather) layer is as wide and tall as the frame where the scene runs the panel's full width (owner, 12 Dec 2026) */
+    assert.ok(wl.length === 4 && wl.every(l => l.wh[0] >= 720 && l.wh[1] >= 300 && l.wh[0] % 3 === 0 && l.per === 1) && wl.filter(l => l.wh[0] === 720 && l.wh[1] === 300).length >= 3, 'the marks, life, sky and progress layers show one art pixel per design px ' + JSON.stringify(wl));
     await p.evaluate(() => DQ.stopAct(true));
 
     /* (4) the Village on desktop fits the screen, nothing to pan (owner, 6 Dec 2026; this replaced the 5 Dec

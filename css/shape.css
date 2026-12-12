@@ -601,3 +601,36 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.character-layout{flex:1 1 0!important;min-height:0!important}
   :root:root #view>.character-layout>.paper{min-height:0;overflow-y:auto}
 }
+/* The chosen task's panel on windows with the height for it (owner, 12 Dec 2026: "Do the rearrange with the scene
+   full-width on top"): the work scene runs across the top of the panel at its own 3x, the name, actions and numbers
+   below it on the left and what the work produces on the right. The district stays 720 x 300 in the middle on the
+   ground line; its sides continue as the district mirrored and the frame above it continues the district's own sky
+   (--sky, sampled from its top row by DQ.districtSky), so nothing is redrawn or scaled. The weather layer is as wide
+   as the frame (js/work_scenes.js). Short windows keep the side-by-side stage. Recipe pages already stack the scene over the task; there it runs the full
+   width too. */
+@layer journal{@media (min-width:861px){
+  :root:root:root:root:not(.short) #view>.lr-flow:not(.lr-recipes){flex:1 1 0!important;min-height:0!important}
+  :root:root:root:root #view .lr-flow .activity-scene canvas.work-layer{left:calc(50% - var(--sky-w,720px) / 2)!important;top:auto!important;bottom:0!important}
+  :root:root:root:root #view .lr-flow .activity-scene canvas.work-sky{width:var(--sky-w,720px)!important;height:var(--sky-h,300px)!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:has(>.activity-scene){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(300px,480px) max-content!important;align-content:start!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene{grid-column:1/-1!important;grid-row:1!important;align-self:stretch!important;width:auto!important;max-width:none!important;height:auto!important;min-height:300px!important;max-height:none!important;
+    background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::before,
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::before{right:calc(50% + 360px)}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-scene::after{left:calc(50% + 360px)}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-caption{grid-column:1!important;grid-row:2!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage>.activity-under{grid-column:2!important;grid-row:2!important;min-height:0!important;overflow-y:auto!important;align-self:start!important;max-height:100%!important}
+  /* nothing produced to show beside it (hunting, thieving, the gauntlet): the task's parts flow down two balanced
+     columns across the full width, in their own order (name and actions, preparation, numbers, field guide) */
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:not(:has(>.activity-under))>.activity-caption{grid-column:1/-1!important;display:block!important;columns:2!important;column-gap:var(--sp-5)!important;column-fill:balance!important;overflow-y:auto!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:not(:has(>.activity-under))>.activity-caption>.activity-detail{display:contents!important}
+  :root:root:root:root:not(.short) #view .lr-flow:not(.lr-recipes) .activity-stage:not(:has(>.activity-under))>.activity-caption :is(.activity-controls,.activity-detail>*){break-inside:avoid!important;margin:0 0 var(--sp-3)!important}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene{align-self:stretch!important;width:auto!important;max-width:none!important;flex:1 0 300px!important;height:auto!important;min-height:300px!important;max-height:480px!important;
+    background-color:var(--sky,#94aa76)!important;background-image:var(--landscape),linear-gradient(color-mix(in srgb,var(--sky,#94aa76) 78%,#141a30),var(--sky,#94aa76) 70%)!important;background-size:720px 300px,100% 100%!important;background-position:center bottom,0 0!important;background-repeat:no-repeat!important}
+  :root:root:root:root.short #view .lr-recipes .activity-stage>.activity-scene{flex:none!important;height:300px!important;max-height:300px!important}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::before,
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::after{content:"";position:absolute;bottom:0;width:720px;height:300px;background:var(--landscape) 0 0/720px 300px no-repeat;image-rendering:pixelated;transform:scaleX(-1);z-index:-1;pointer-events:none}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::before{right:calc(50% + 360px)}
+  :root:root:root:root #view .lr-recipes .activity-stage>.activity-scene::after{left:calc(50% + 360px)}
+}}

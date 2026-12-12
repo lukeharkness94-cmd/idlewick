@@ -418,10 +418,10 @@ const lifeFor = (spec, P) => { const id = spec.id;
 const tintOf = ({ dark, warm }) => { const sun = [255, 176, 120], night = [70, 84, 150];
   const a = [255, 255, 255].map((v, i) => v + (sun[i] - v) * warm * .45); return a.map((v, i) => Math.round(v + (night[i] - v) * dark * .72 * (1 - warm * .4))); };
 const SEASON = { autumn: ['#c8702a', '#b04a2a', '#d0a040'], spring: ['#f4c4d0', '#f8dce4', '#ffffff'] };
-const weatherStep = (L, dt) => { const wx = L.weather, want = wx === 'rain' ? 56 : wx === 'snow' ? 38 : 0, G = L.A ? L.A.B : 95;
-  if (L.drops.length < want) for (let i = 0; i < Math.min(4, want - L.drops.length); i++) L.drops.push({ x: rand(-10, DW + 20), y: rand(-DH * .6, 0), kind: wx, s: wx === 'rain' ? rand(120, 160) : rand(8, 14), p: rand(0, 6.28), big: Math.random() < .2 });
+const weatherStep = (L, dt) => { const wx = L.weather, ox = L.ox || 0, oy = L.oy || 0, want = Math.round((wx === 'rain' ? 56 : wx === 'snow' ? 38 : 0) * (L.sw || DW) / DW * (DH + (L.oy || 0)) / DH), G = L.A ? L.A.B : 95;
+  if (L.drops.length < want) for (let i = 0; i < Math.min(4, want - L.drops.length); i++) L.drops.push({ x: rand(-10 - ox, DW + 20 + ox), y: rand(-DH * .6 - oy, -oy), kind: wx, s: wx === 'rain' ? rand(120, 160) : rand(8, 14), p: rand(0, 6.28), big: Math.random() < .2 });
   L.drops = L.drops.filter(d => { if (d.kind === 'rain') { d.y += d.s * dt; d.x -= d.s * .18 * dt; } else { d.y += d.s * dt; d.x += Math.sin(L.t * 1.3 + d.p) * 4 * dt; }
-    if (d.y > DH) { if (L.drops.length > want) return false; d.y = -3; d.x = rand(-10, DW + 20); } return true; });
+    if (d.y > DH) { if (L.drops.length > want) return false; d.y = -3 - oy; d.x = rand(-10 - ox, DW + 20 + ox); } return true; });
   /* rain rings the puddles and the water; snow settles in flecks that fill in over a minute and a half, and melts when it stops */
   if (wx === 'rain' && Math.random() < dt * 9) L.rings.push({ x: rand(40, 200), y: rand(G - 1, 99), t: 0 });
   L.rings = L.rings.filter(r => (r.t += dt) < .5);
@@ -438,7 +438,7 @@ const drawLife = (L, g) => { g.x.clearRect(0, 0, DW, DH); for (const c of L.crit
   if (L.fall && (L.season === 'autumn' || L.season === 'spring')) for (const f of L.fall) { const c = SEASON[L.season][f.c], turn = Math.sin(L.t * 3 + f.p) > 0;
     if (FK > 1) { /* a leaf or petal with its vein, broadside or edge-on as it turns */ if (turn) { g.d(c, f.x + U, f.y, 4, 1); g.d(c, f.x, f.y + U, 6, 1); g.d(mixc(c, '#3a2418', .35), f.x + U, f.y + U, 4, 1); g.d(c, f.x + U, f.y + 2 * U, 3, 1); } else { g.d(c, f.x, f.y, 1, 4); g.d(mixc(c, '#ffffff', .25), f.x + U, f.y + U, 1, 2); } }
     else if (turn) { g.p(c, f.x, f.y, 2, 1); g.p(mixc(c, '#3a2418', .3), f.x + 1, f.y + 1); } else { g.p(c, f.x, f.y, 1, 2); g.p(mixc(c, '#ffffff', .2), f.x + 1, f.y, 1, 1); } } };
-const drawSky = (L, g) => { g.x.clearRect(0, 0, DW, DH); const P = L.P, dk = L.dark;
+const drawSky = (L, g) => { const ox = L.ox || 0; g.x.setTransform(1, 0, 0, 1, 0, 0); g.x.clearRect(0, 0, g.x.canvas.width, g.x.canvas.height); g.x.setTransform(FK, 0, 0, FK, ox * FK, (L.oy || 0) * FK); const P = L.P, dk = L.dark;
   if (P.out) {
     /* stars over the skyline after dark */
     if (dk > .45 && P.sky) for (const s of L.stars) if (s.y < P.sky) { const c = `rgba(255,250,232,${((dk - .45) / .55 * (.5 + .4 * Math.sin(L.t * 1.5 + s.p))).toFixed(2)})`; if (FK > 1) { g.d(c, s.x + U, s.y + U); if (s.p > 4.5) { g.d(c, s.x, s.y + U); g.d(c, s.x + 2 * U, s.y + U); g.d(c, s.x + U, s.y); g.d(c, s.x + U, s.y + 2 * U); } } else g.p(c, s.x, s.y); }
@@ -447,7 +447,7 @@ const drawSky = (L, g) => { g.x.clearRect(0, 0, DW, DH); const P = L.P, dk = L.d
       if (!painted) { g.p('#2a2a30', lx - 1, ly - 3, 3, 1); g.p('#2a2a30', lx, ly - 4, 1, 1); g.p(glow > 0 ? '#ffe7a0' : '#b8a888', lx - 1, ly - 2, 3, 3); g.p(glow > 0 ? '#fff6d0' : '#d8ccb0', lx, ly - 1, 1, 1); g.p('#2a2a30', lx - 1, ly + 1, 3, 1); if (pole) g.p('#4a3a2a', lx, ly + 2, 1, pole - ly - 2); else g.p('#2a2a30', lx + 1, ly - 4, 3, 1); }
       if (glow > 0) g.halo('#ffd27a', lx, ly - 1, 5, glow * (L.still ? 1 : .88 + .12 * Math.sin(L.t * 3))); }
     if (L.still) return;
-    if (L.weather === 'mist' || L.weather === 'cloud') { const top = L.weather === 'cloud' ? 26 : 56; for (let i = 0; i < 4; i++) { const y = top + i * 10 + Math.sin(L.t * .2 + i) * 2, off = (L.t * (4 + i) + i * 71) % (DW + 140) - 70;
+    if (L.weather === 'mist' || L.weather === 'cloud') { const top = L.weather === 'cloud' ? 26 : 56; for (let i = 0; i < 4; i++) { const y = top + i * 10 + Math.sin(L.t * .2 + i) * 2, off = (L.t * (4 + i) + i * 71) % (DW + 2 * ox + 140) - 70 - ox;
       g.x.fillStyle = L.weather === 'cloud' ? 'rgba(246,251,252,.45)' : 'rgba(228,234,238,.22)'; g.x.fillRect(rd(off), rd(y), 80, 4); g.x.fillRect(rd(off + 10), rd(y - 2), 56, 2); g.x.fillRect(rd(off - 70 + DW / 2), rd(y + 5), 96, 3); } }
     if (FK > 1) for (const d of L.drops) { if (d.kind === 'rain') { /* a thin slanted streak, brighter at its head */ g.d('rgba(206,222,242,.4)', d.x + 2 * U, d.y - 2, 1, 3); g.d('rgba(206,222,242,.6)', d.x + U, d.y - 1, 1, 3); g.d('rgba(226,236,250,.8)', d.x, d.y, 1, 3); }
       else if (d.big) { g.d('rgba(252,253,255,.95)', d.x + U, d.y, 1, 3); g.d('rgba(252,253,255,.95)', d.x, d.y + U, 3, 1); } else g.d('rgba(252,253,255,.95)', d.x, d.y, 2, 2); }
@@ -465,19 +465,22 @@ const drawSky = (L, g) => { g.x.clearRect(0, 0, DW, DH); const P = L.P, dk = L.d
     if (L.weather === 'mist' || L.weather === 'cloud') { g.x.fillStyle = 'rgba(232,238,242,.5)'; for (const [ox, oy] of [[0, 0], [5, 0], [0, 5], [5, 5]]) g.x.fillRect(wx + ox, wy + oy + 2, 4, 2); } } };
 
 /* ---------- mounting the layers on the live rig's scene ---------- */
-const canvas = (cls, z) => { const c = document.createElement('canvas'); c.width = DW * FK; c.height = DH * FK; if (FK > 1) { const x = c.getContext('2d'); x.scale(FK, FK); x.imageSmoothingEnabled = false; } c.className = 'work-layer ' + cls; c.setAttribute('aria-hidden', 'true'); if (z != null) c.style.zIndex = z; return c; };
+const canvas = (cls, z, lw = DW, lh = DH) => { const c = document.createElement('canvas'); c.width = lw * FK; c.height = lh * FK; if (FK > 1) { const x = c.getContext('2d'); x.scale(FK, FK); x.imageSmoothingEnabled = false; } c.className = 'work-layer ' + cls; c.setAttribute('aria-hidden', 'true'); if (z != null) c.style.zIndex = z; return c; };
 let L = null;
 const mount = r => {
   const sc = r.sc; sc.querySelectorAll(':scope > .work-layer, :scope > .work-tint').forEach(e => e.remove());
-  const marks = canvas('work-marks'), life = canvas('work-life'), sky = canvas('work-sky'), tint = document.createElement('div'); tint.className = 'work-tint'; tint.setAttribute('aria-hidden', 'true');
-  sc.prepend(marks, life); sc.append(tint, sky); /* the marks and the life behind the station, the companion and the hero; the wash and the weather over them */
+  /* the weather spans the whole frame: where the frame is wider than the district (the full-width scene on big windows,
+     its sides the district mirrored) the sky layer is as wide as the frame, the district's own 240 in its middle */
+  const wide = Math.max(DW, 2 * Math.ceil((sc.clientWidth || 0) / PX / 2)), ox = (wide - DW) / 2, tall = Math.max(DH, Math.ceil((sc.clientHeight || 0) / PX)), oy = tall - DH;
+  const marks = canvas('work-marks'), life = canvas('work-life'), sky = canvas('work-sky', null, wide, tall), tint = document.createElement('div'); tint.className = 'work-tint'; tint.setAttribute('aria-hidden', 'true');
+  if (wide > DW) sky.style.setProperty('--sky-w', wide * PX + 'px'); if (tall > DH) sky.style.setProperty('--sky-h', tall * PX + 'px'); sc.prepend(marks, life); sc.append(tint, sky); /* the marks and the life behind the station, the companion and the hero; the wash and the weather over them */
   /* the piece being worked (polish stage 9): over the station, under the hero */
   const prog = canvas('work-prog'); const stn = sc.querySelector(':scope > .work-station'); if (stn) stn.after(prog); else sc.prepend(prog);
   const P = placeOf(sc), seed = [...String(r.spec.id)].reduce((h, c) => h * 31 + c.charCodeAt(0) >>> 0, 7);
   let s = seed; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
   L = { r, sc, P, marks, life, sky, tint, prog, gp: pen(prog.getContext('2d')), pstep: -1, gm: pen(marks.getContext('2d')), gl: pen(life.getContext('2d')), gs: pen(sky.getContext('2d')),
-    critters: lifeFor(r.spec, P), drops: [], rings: [], snow: 0, t: 0, rev: -1, measured: 0, weather: 'clear', wxAt: 0, dark: 0, warm: 0,
-    stars: Array.from({ length: 26 }, () => ({ x: Math.floor(rnd() * DW), y: Math.floor(rnd() * 50), p: rnd() * 6.28 })),
+    critters: lifeFor(r.spec, P), drops: [], rings: [], snow: 0, t: 0, rev: -1, measured: 0, weather: 'clear', wxAt: 0, dark: 0, warm: 0, ox, oy, sw: wide,
+    stars: Array.from({ length: Math.round(26 * wide / DW) }, () => ({ x: Math.floor(rnd() * wide) - ox, y: Math.floor(rnd() * 50), p: rnd() * 6.28 })),
     /* where snow settles first: flecks over the ground in front, filling in as it lies deeper */
     spots: Array.from({ length: 260 }, () => ({ x: Math.floor(rnd() * DW), y: 0, f: rnd(), th: rnd() * .9, w: 1 + Math.floor(rnd() * 3) })) };
   sc._ws = L; ses && (ses.rev++); return L; };

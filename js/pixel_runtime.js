@@ -85,7 +85,12 @@ Q.districtUrl = (town, kind, key, choice) => { if (!A.districtFor) return Q.scen
   if (!districts[k]) { const fk = A.fineK ? A.fineK(3) : 1, t0 = performance.now(); /* fine detail: the district at its 3x display scale */
     const raw = fk > 1 ? A.atScale(fk, () => { const c = A.districtFor(town, kind, key, o); return { big: c }; }) : A.districtFor(town, kind, key, o);
     const c = A.dusk ? A.dusk(raw) : raw; districts[k] = (fk === 1 && A.scale2x ? A.scale2x(c) : c).toDataURL(); if (fk > 1 && A.setLogical) A.setLogical(districts[k], Math.round(c.width / fk), Math.round(c.height / fk));
+    try { /* the sky (or ceiling) colour along its top row, most common first: a frame taller than the district continues it upward */
+      const row = c.getContext('2d').getImageData(0, 0, c.width, 1).data, n = {}; let best = '', bn = 0;
+      for (let i = 0; i < row.length; i += 4) { const key = row[i] + ',' + row[i + 1] + ',' + row[i + 2]; if ((n[key] = (n[key] || 0) + 1) > bn) { bn = n[key]; best = key; } }
+      if (best) skyOf[districts[k]] = 'rgb(' + best + ')'; } catch (e) { /* the frame keeps its own colour */ }
     A.fineNote({ what: 'district', key: k, k: fk, w: c.width, h: c.height, ms: +(performance.now() - t0).toFixed(1) }, c); } return districts[k]; };
+const skyOf = {}; Q.districtSky = url => skyOf[url] || '';
 /* town scenes are not snapped to whole multiples (they would drop to 1x on most screens): the 640 x 360 drawing is
    doubled with Scale2x and fills its panel */
 /* k: the detail to draw at; Home and the Village pass the whole scale their picture was last fitted at (js/town_walkers.js

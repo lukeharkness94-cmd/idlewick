@@ -199,7 +199,7 @@ const fs=require('node:fs');
     for(const [k,key] of [['wood','woodcutting'],['mine','mining'],['fish','fishing'],['thieve','thieving'],['recipe','cooking'],['recipe','smithing'],['recipe','crafting'],['recipe','carpentry'],['alch','magic'],['sail','sailing'],['train','beastmastery']]){const d=A.districtFor(t,k,key,{island:'gull_rock',tier:2});if(L(d)[0]!==240||L(d)[1]!==100)out.push(t+' '+k);}}return out;});
   assert.deepEqual(scale,[],'town and district scenes');
   await page.evaluate(()=>{DQ.go('woodcutting');DQ.startAct('wood','normal',{quiet:true});DQ.ui.render(false);});await page.waitForTimeout(200);
-  const fig=await page.evaluate(()=>{const w=document.querySelector('.scene-worker img'),t=document.querySelector('.scene-target img'),sc=document.querySelector('.activity-scene');return {w:[w.offsetWidth,w.offsetHeight],t:[t.offsetWidth,t.offsetHeight],bg:getComputedStyle(sc).backgroundSize};});
+  const fig=await page.evaluate(()=>{const w=document.querySelector('.scene-worker img'),t=document.querySelector('.scene-target img'),sc=document.querySelector('.activity-scene');return {w:[w.offsetWidth,w.offsetHeight],t:[t.offsetWidth,t.offsetHeight],bg:getComputedStyle(sc).backgroundSize.split(',')[0].trim()/* the district first; a full-width frame adds its sky under it (12 Dec 2026) */};});
   assert.deepEqual(fig,{w:[72,96],t:[192,300],bg:'720px 300px'},'hero, tree (64 x 100, as tall as it stands) and district share one 3x scale');
   await page.evaluate(()=>{DQ.stopAct(true);});
   assert.deepEqual(errors,[]);
