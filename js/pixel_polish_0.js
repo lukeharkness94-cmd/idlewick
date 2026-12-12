@@ -217,43 +217,66 @@ const banMats = s => mats(s, { skin: '#d8a07a', skinD: '#a87050', hood: ['#55583
   mask: ['#9a3030', { hi: .3 }], belt: '#3a2818', buckle: '#d8b050', trou: '#4a4a54', trouD: '#34343c', boot: '#3a2a22', steel: ['#b8c0c8', { hi: .4, gl: .7 }],
   grip: '#5a3a24', sack: '#b8a070' });
 const SCOWL = '#3a2418', LID = '#f0e0c0';
+/* True anatomy (owner, 12 Dec 2026; docs/anatomy/humanoids.md Part 1, the chibi body): the hips at 61% of chin-to-sole,
+   legs with knees and boots below them, the arms from real shoulder corners to a wrist at mid-thigh, the profile torso
+   about 0.6 of the front's width; the hood's point flops back behind the crown in both views at the same height (the
+   kit's hood raised it 2.4 units higher in front), so the front draws its own cowl, as the people batch's hood does */
+const banHood = (s, m, cx, cy, r, pk) => {
+  s.poly([[cx - r * .5, cy - r * .9], [cx - r * (.1 + pk * .25), cy - r * 1.32], [cx + r * (.2 + pk * .3), cy - r * 1.2], [cx + r * .55, cy - r * .85]], m.hood);
+  s.ell(cx, cy, r * 1.18, r * 1.12, m.hood);
+  s.poly([[cx - r * 1.2, cy + r * .2], [cx - r * 1.12, cy + r * 1.22], [cx + r * 1.12, cy + r * 1.22], [cx + r * 1.2, cy + r * .2]], m.hood);
+  relight(s, m.hood, cx - r * .5, cy - r * .7, r * 1.7, r * 1.9);
+  s.ell(cx, cy + r * .12, r * .82, r * .78, m.skin); grain(s, m.skin, (x, y, l, fx, fy) => (fy < cy - r * .38 ? 1 : null)); contact(s, m.skin, m.hood, 0);
+  const L = cx - r * .86, R = cx + r * .86; s.poly([[L, cy + r * .1], [R, cy + r * .1], [R - r * .16, cy + r * .62], [cx, cy + r * .98], [L + r * .16, cy + r * .62]], m.mask); s.edges(m.mask); };
 const banFront = s => { const m = banMats(s);
-  s.rect(25, 46, 5, 9, m.trou); s.rect(34, 46, 5, 9, m.trou); s.ell(27, 57, 4.4, 3, m.boot); s.ell(37, 57, 4.4, 3, m.boot); s.rect(24, 53, 7, 3, m.boot); s.rect(33, 53, 7, 3, m.boot);
-  s.poly([[19, 27], [45, 27], [48, 47], [42, 45], [38, 48], [32, 45], [26, 48], [22, 45], [16, 47]], m.hoodD); s.edges(m.hoodD);
-  slab(s, [[22, 27], [42, 27], [43.5, 48], [20.5, 48]], m.tunic); s.line(32, 30, 32, 46, m.tunicD, 1);
-  s.rect(20.5, 40, 23, 3, m.belt); s.rect(30.5, 40, 3, 3, m.buckle); s.ell(41.2, 45, 2.4, 2.6, m.sack);
-  tube(s, [[21, 29], [18, 37], [18, 43]], 3, 2.6, m.tunic); s.ell(18, 44.5, 2.4, 2.2, m.skin);
+  /* the legs: thigh to a knee at 49, the shin into a boot that rises to just under the knee */
+  tube(s, [[28.8, 40], [28.6, 49], [28.4, 55]], 2.7, 2.2, m.trou); tube(s, [[35.2, 40], [35.4, 49], [35.6, 55]], 2.7, 2.2, m.trou);
+  tube(s, [[28.5, 51], [28.3, 57]], 2.5, 2.4, m.boot); tube(s, [[35.5, 51], [35.7, 57]], 2.5, 2.4, m.boot); s.ell(27.6, 58.4, 3.6, 1.8, m.boot); s.ell(36.4, 58.4, 3.6, 1.8, m.boot);
+  s.poly([[23, 27], [41, 27], [45, 50], [40, 48.4], [36, 50.4], [32, 48.4], [28, 50.4], [24, 48.4], [19, 50]], m.hoodD); s.edges(m.hoodD);
+  slab(s, [[25.4, 26.6], [38.6, 26.6], [39.8, 29.4], [38.8, 37], [40, 44.4], [24, 44.4], [25.2, 37], [24.2, 29.4]], m.tunic); s.line(32, 29, 32, 44, m.tunicD, 1);
+  s.rect(24.8, 36, 14.4, 2.6, m.belt); s.rect(30.6, 36, 2.8, 2.6, m.buckle); s.ell(39.6, 41, 2.3, 2.5, m.sack);
+  /* the free arm hangs from the shoulder corner to a wrist at mid-thigh */
+  tube(s, [[24.6, 28.8], [23, 35.8], [23.4, 41.2]], 2.5, 2.1, m.tunic); s.ell(23.6, 43, 2.2, 2.1, m.skin);
   /* the knife hand held out toward us at the side's height (owner, 12 Dec 2026: the same stance as the side), the
      blade foreshortened as it points our way */
-  tube(s, [[43, 29], [44.6, 33.4], [43, 36]], 3, 2.6, m.tunic); s.ell(42.6, 37.4, 2.5, 2.3, m.skin); knife(s, m, 43.2, 36.6, .55, -.7, 6.4);
+  tube(s, [[39.4, 28.8], [41.4, 33.6], [40.4, 36.4]], 2.5, 2.1, m.tunic); s.ell(40.4, 37.6, 2.3, 2.2, m.skin); knife(s, m, 41, 36.8, .55, -.7, 6.4);
   relight(s, m.tunic, 28, 28, 18, 18, { max: 3 });
   /* solid form: the tunic a barrel lit on its left, each arm and leg a cylinder with its own shadow side, the hood a
      dome with its brim shading the face, the cloak behind falling into shadow */
-  form(s, m.tunic, 30.6, 37, 12, 13, { spec: false, max: 3, clip: (px) => px > 20 && px < 44 }); form(s, m.tunic, 18.4, 36, 3.2, 8, { spec: false, max: 3, clip: px => px < 21 }); form(s, m.tunic, 44.4, 32.6, 3, 4.6, { spec: false, max: 2, clip: px => px > 41 });
-  form(s, m.trou, 27.4, 50, 3.2, 6, { spec: false, max: 3 }); form(s, m.trou, 36.4, 50, 3.2, 6, { spec: false, max: 2 }); form(s, m.hoodD, 32, 37, 16, 13, { spec: false, max: 2, hi: .9 });
+  form(s, m.tunic, 30.6, 35, 9, 11, { spec: false, max: 3, clip: (px) => px > 24 && px < 40 }); form(s, m.tunic, 23.6, 35, 2.8, 7, { spec: false, max: 3, clip: px => px < 25.4 }); form(s, m.tunic, 41.2, 32.6, 2.6, 4.4, { spec: false, max: 2, clip: px => px > 39 });
+  form(s, m.trou, 28.2, 46, 2.8, 7, { spec: false, max: 3 }); form(s, m.trou, 35, 46, 2.8, 7, { spec: false, max: 2 }); form(s, m.hoodD, 32, 37, 16, 13, { spec: false, max: 2, hi: .9 });
+  form(s, m.boot, 28, 54.6, 2.6, 4, { spec: false, max: 3 }); form(s, m.boot, 35.6, 54.6, 2.6, 4, { spec: false, max: 2 });
   cast(s, [m.tunic, m.belt], m.trou, 1.4, .3);
-  hoodHead(s, m, 32, 17, 9.6, { peak: .2 });
+  banHood(s, m, 32, 17, 9.6, .2);
   form(s, m.hood, 31, 16, 11.6, 11.8, { spec: false }); form(s, m.skin, 31.4, 17.4, 8, 7.6, { spec: .04 }); cast(s, m.hood, m.skin, 1.6, .3); cast(s, [m.hood, m.mask], m.tunic, 1.6, .4);
-  bounce(s, [m.hood, m.tunic, m.trou]);
+  bounce(s, [m.hood, m.tunic, m.trou, m.boot]);
   s.outline();
+  /* the knee: a lit cap over a crease on each trouser leg */
+  for (const x of [28.6, 35.4]) { fe(s, x - .4, 48.4, .9, .45, '#5c5c68'); fe(s, x, 49.8, .9, .3, '#2c2c34'); }
   eye(s, 28.2, 16.2, { rx: .85, ry: 1.25, light: LID }); eye(s, 35.8, 16.2, { rx: .85, ry: 1.25, light: LID });
   stroke(s, 26.2, 13.6, 29.8, 14.4, SCOWL, .5); stroke(s, 37.8, 13.6, 34.2, 14.4, SCOWL, .5);
-  fe(s, 41.2, 44, .6, .4, '#e8d8a0'); };
-/* side, facing right: the same chibi turned in profile, the hood's point flopping back, the face and bandana toward
-   the right with one eye, the cloak hanging behind, the near arm out front with the knife held forward, mid-stride */
+  fe(s, 39.6, 40, .6, .4, '#e8d8a0'); };
+/* side, facing right: the same chibi in true profile on the plumb line from the ear (x 29.4), the torso 0.6 of the
+   front's width with the chest forward and the back flat, the hood's point flopping back, the face and bandana toward
+   the right with one eye, the cloak hanging behind, the near arm out front with the knife held forward, mid-stride with
+   the knees bending forward */
 const banSide = s => { const m = banMats(s);
-  s.poly([[21, 26], [30, 25], [30, 47], [24, 45], [19, 48], [15, 46]], m.hoodD); s.edges(m.hoodD);
-  tube(s, [[29, 45], [25, 50], [24, 54]], 2.8, 2.5, m.trouD); s.ell(23.5, 57, 4, 2.8, m.boot); s.rect(20.5, 53, 6, 3, m.boot);
-  tube(s, [[25, 27], [21, 34], [21, 40]], 2.6, 2.3, m.tunicD); s.ell(21, 41.4, 2.1, 2, m.skinD);
-  slab(s, [[24, 27], [38, 27], [39.5, 47], [23, 47]], m.tunic); s.line(36, 30, 36.6, 45, m.tunicD, 1);
-  s.rect(23, 40, 16.5, 3, m.belt); s.rect(35, 40, 3, 3, m.buckle); s.ell(26, 44.6, 2.3, 2.5, m.sack);
-  tube(s, [[33, 45], [37, 50], [39, 54]], 2.9, 2.6, m.trou); s.ell(41, 57, 4.4, 2.9, m.boot); s.rect(36.5, 53, 6, 3, m.boot);
-  tube(s, [[33, 29], [37, 35], [43, 37]], 2.8, 2.5, m.tunic); s.ell(44.4, 37.2, 2.3, 2.2, m.skin); knife(s, m, 45, 37.4, 1, -.18, 10);
+  s.poly([[25, 26], [29.6, 25.6], [28, 48], [23, 49.6], [19.6, 47.6]], m.hoodD); s.edges(m.hoodD);
+  tube(s, [[29, 40], [26.8, 48.8], [25.2, 55]], 2.5, 2.1, m.trouD); tube(s, [[25.6, 51], [25, 57]], 2.4, 2.3, m.boot); s.ell(26.6, 58.4, 3.6, 1.7, m.boot);
+  tube(s, [[27.6, 28.8], [26.4, 35.6], [27, 41]], 2.3, 2, m.tunicD); s.ell(27.2, 42.6, 2, 1.9, m.skinD);
+  slab(s, [[26, 26.6], [32.4, 26.6], [34.2, 30], [33.4, 36.4], [34.6, 44.4], [25.2, 44.4], [25.8, 36.4], [25, 30]], m.tunic); s.line(32.6, 30, 33, 44, m.tunicD, 1);
+  s.rect(25.4, 36, 8.8, 2.6, m.belt); s.rect(31.2, 36, 2.6, 2.6, m.buckle); s.ell(25.4, 41, 2.2, 2.4, m.sack);
+  tube(s, [[30.4, 40], [33.6, 48.6], [32.8, 55]], 2.6, 2.2, m.trou); tube(s, [[33, 51], [32.8, 57]], 2.5, 2.4, m.boot); s.ell(35, 58.4, 3.8, 1.8, m.boot);
+  tube(s, [[30.4, 28.8], [32.6, 34.6], [38.6, 37]], 2.4, 2.1, m.tunic); s.ell(40, 37.2, 2.2, 2.1, m.skin); knife(s, m, 40.6, 37.4, 1, -.18, 10);
   relight(s, m.tunic, 28, 28, 18, 18, { max: 3 });
-  hoodHead(s, m, 30, 17, 9.6, { turn: 3.4, peak: .5 });
+  form(s, m.tunic, 29, 35, 6, 11, { spec: false, max: 3 }); form(s, m.trou, 32, 46, 2.8, 7, { spec: false, max: 3 }); form(s, m.boot, 33, 54.6, 2.6, 4, { spec: false, max: 3 });
+  cast(s, [m.tunic, m.belt], m.trou, 1.4, .3);
+  hoodHead(s, m, 30, 17, 9.6, { turn: 3.4, peak: .5, mantle: 1.22 });
+  bounce(s, [m.tunic, m.trou, m.boot]);
   s.outline();
+  fe(s, 34.4, 48.2, .5, .9, '#5c5c68');
   eye(s, 37, 16.2, { rx: .85, ry: 1.25, light: LID }); stroke(s, 35, 13.6, 38.8, 14.6, SCOWL, .5);
-  fe(s, 26, 44, .6, .4, '#e8d8a0'); };
+  fe(s, 25.4, 40, .6, .4, '#e8d8a0'); };
 
 /* =============================== GRIFFIN =============================== */
 /* mythical beast: an eagle's white head, hooked golden beak and swept-back ear tufts over a scalloped chest, feathered
