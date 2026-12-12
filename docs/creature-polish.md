@@ -193,22 +193,22 @@ group's front and side at 96 and 128 px.
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
 | `bandit` | Bandit | people / humanoids | pixel_polish_0.js `bandit` front (A.POLISH.own) | pixel_polish_0.js `bandit` side (A.POLISH.own) | polished (exemplar); views matched 12 Dec (front redrawn to the side: knife held out in the same hand, purse at the left hip) | 0 |
-| `smuggler` | Smuggler | people / humanoids | pixel_polish_3.js `PEOPLE.smuggler` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.smuggler` side (people model) (A.POLISH.own) | polished | 3 |
-| `pirate` | Pirate | people / humanoids | pixel_polish_3.js `PEOPLE.pirate` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.pirate` side (people model) (A.POLISH.own) | polished | 3 |
+| `smuggler` | Smuggler | people / humanoids | pixel_polish_3.js `PEOPLE.smuggler` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.smuggler` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
+| `pirate` | Pirate | people / humanoids | pixel_polish_3.js `PEOPLE.pirate` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.pirate` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `bat` | Cave bat | monsters | pixel_polish_5.js `batF` (A.POLISH.own) | pixel_polish_5.js `batS` (A.POLISH.own) | polished | 5 |
 | `icewolf` | Ice wolf | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: standing, not sitting) | 1 |
-| `raider` | Dwarf raider | people / humanoids | pixel_polish_3.js `PEOPLE.raider` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.raider` side (people model) (A.POLISH.own) | polished | 3 |
-| `zombie` | Bog zombie | people / humanoids | pixel_polish_3.js `PEOPLE.zombie` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.zombie` side (people model) (A.POLISH.own) | polished | 3 |
-| `skeleton` | Marsh skeleton | people / humanoids | pixel_polish_3.js `PEOPLE.skeleton` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.skeleton` side (people model) (A.POLISH.own) | polished | 3 |
+| `raider` | Dwarf raider | people / humanoids | pixel_polish_3.js `PEOPLE.raider` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.raider` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side; the side's horn and nasal to the front) | 3 |
+| `zombie` | Bog zombie | people / humanoids | pixel_polish_3.js `PEOPLE.zombie` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.zombie` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
+| `skeleton` | Marsh skeleton | people / humanoids | pixel_polish_3.js `PEOPLE.skeleton` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.skeleton` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `bogsnapper` | Bogsnapper | monsters | pixel_polish_5.js `snapF` (A.POLISH.own) | pixel_polish_5.js `snapS` (A.POLISH.own) | polished | 5 |
 | `wraith` | Fen wraith | monsters | pixel_polish_5.js `wraithF` (A.POLISH.own) | pixel_polish_5.js `wraithS` (A.POLISH.own) | polished | 5 |
-| `imp` | Fire imp | people / humanoids | pixel_polish_3.js `IMP` front (people model) (A.POLISH.own) | pixel_polish_3.js `IMP` side (people model) (A.POLISH.own) | polished | 3 |
+| `imp` | Fire imp | people / humanoids | pixel_polish_3.js `IMP` front (people model) (A.POLISH.own) | pixel_polish_3.js `IMP` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side; the side's feet to the front's claws) | 3 |
 | `hound` | Lava hound | big game | pixel_polish_1.js `dogFront` (A.POLISH.own) | pixel_polish_1.js `dogSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side: standing, not upright like a jackal) | 1 |
-| `emberlord` | Cinder knight | people / humanoids | pixel_polish_3.js `KNIGHTS.emberlord` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.emberlord` side (people model) (A.POLISH.own) | polished | 3 |
-| `voidknight` | Void knight | people / humanoids | pixel_polish_3.js `KNIGHTS.voidknight` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.voidknight` side (people model) (A.POLISH.own) | polished | 3 |
+| `emberlord` | Cinder knight | people / humanoids | pixel_polish_3.js `KNIGHTS.emberlord` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.emberlord` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
+| `voidknight` | Void knight | people / humanoids | pixel_polish_3.js `KNIGHTS.voidknight` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.voidknight` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `shade` | Hollow shade | monsters | pixel_polish_5.js `shadeF` (A.POLISH.own) | pixel_polish_5.js `shadeS` (A.POLISH.own) | polished | 5 |
 | `kelplantern` | Kelp lantern | monsters | pixel_polish_5.js `kelpF` (A.POLISH.own) | pixel_polish_5.js `kelpS` (A.POLISH.own) | polished | 5 |
-| `wreckling` | Wreckling | people / humanoids | pixel_polish_3.js `wreckFront` (A.POLISH.own) | pixel_polish_3.js `wreckSide` (A.POLISH.own) | polished | 3 |
+| `wreckling` | Wreckling | people / humanoids | pixel_polish_3.js `wreckFront` (A.POLISH.own) | pixel_polish_3.js `wreckSide` (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `snowcoil` | Snowcoil | monsters | pixel_polish_5.js `coilF` (A.POLISH.own) | pixel_polish_5.js `coilS` (A.POLISH.own) | polished | 5 |
 | `cairnmimic` | Cairn mimic | monsters | pixel_polish_5.js `cairnF` (A.POLISH.own) | pixel_polish_5.js `cairnS` (A.POLISH.own) | polished | 5 |
 | `rimewing` | Rimewing | monsters | pixel_polish_5.js `rimeF` (A.POLISH.own) | pixel_polish_5.js `rimeS` (A.POLISH.own) | polished | 5 |
@@ -219,39 +219,39 @@ group's front and side at 96 and 128 px.
 | `cinderloom` | Cinderloom | monsters | pixel_polish_5.js `cindF` (A.POLISH.own) | pixel_polish_5.js `cindS` (A.POLISH.own) | polished | 5 |
 | `furnacemite` | Furnace mite | monsters | pixel_polish_5.js `miteF` (A.POLISH.own) | pixel_polish_5.js `miteS` (A.POLISH.own) | polished | 5 |
 | `thunderloom` | Thunderloom | monsters | pixel_polish_5.js `thunF` (A.POLISH.own) | pixel_polish_5.js `thunS` (A.POLISH.own) | polished | 5 |
-| `galehermit` | Gale hermit | people / humanoids | pixel_polish_3.js `PEOPLE.galehermit` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.galehermit` side (people model) (A.POLISH.own) | polished | 3 |
+| `galehermit` | Gale hermit | people / humanoids | pixel_polish_3.js `PEOPLE.galehermit` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.galehermit` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `echohusk` | Echo husk | monsters | pixel_polish_5.js `echoF` (A.POLISH.own) | pixel_polish_5.js `echoS` (A.POLISH.own) | polished | 5 |
 | `paleorbit` | Pale orbit | monsters | pixel_polish_5.js `orbF` (A.POLISH.own) | pixel_polish_5.js `orbS` (A.POLISH.own) | polished | 5 |
 | `threadsaint` | Threadbare saint | monsters | pixel_polish_5.js `saintF` (A.POLISH.own) | pixel_polish_5.js `saintS` (A.POLISH.own) | polished | 5 |
 | `nullbloom` | Nullbloom | monsters | pixel_polish_5.js `nullF` (A.POLISH.own) | pixel_polish_5.js `nullS` (A.POLISH.own) | polished | 5 |
-| `tide_thief` | Tide thief | people / humanoids | pixel_polish_3.js `PEOPLE.tide_thief` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.tide_thief` side (people model) (A.POLISH.own) | polished | 3 |
-| `drowned_sailor` | Drowned sailor | people / humanoids | pixel_polish_3.js `PEOPLE.drowned_sailor` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.drowned_sailor` side (people model) (A.POLISH.own) | polished | 3 |
-| `pirate_bosun` | Pirate bosun | people / humanoids | pixel_polish_3.js `PEOPLE.pirate_bosun` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.pirate_bosun` side (people model) (A.POLISH.own) | polished | 3 |
+| `tide_thief` | Tide thief | people / humanoids | pixel_polish_3.js `PEOPLE.tide_thief` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.tide_thief` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side; the side's vest and pouch to the front) | 3 |
+| `drowned_sailor` | Drowned sailor | people / humanoids | pixel_polish_3.js `PEOPLE.drowned_sailor` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.drowned_sailor` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side; the side's kerchief and kelp to the front) | 3 |
+| `pirate_bosun` | Pirate bosun | people / humanoids | pixel_polish_3.js `PEOPLE.pirate_bosun` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.pirate_bosun` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `sea_hag` | Sea hag | monsters | pixel_polish_5.js `hagF` (A.POLISH.own) | pixel_polish_5.js `hagS` (A.POLISH.own) | polished | 5 |
 | `reef_serpent` | Reef serpent | monsters | pixel_polish_5.js `reefF` (A.POLISH.own) | pixel_polish_5.js `reefS` (A.POLISH.own) | polished | 5 |
-| `kobold` | Kobold miner | people / humanoids | pixel_polish_3.js `PEOPLE.kobold` front (people model) (A.POLISH.own; third pass: the candle shortened so its flame clears the top of the box) | pixel_polish_3.js `PEOPLE.kobold` side (people model) (A.POLISH.own) | polished | 3 |
+| `kobold` | Kobold miner | people / humanoids | pixel_polish_3.js `PEOPLE.kobold` front (people model) (A.POLISH.own; third pass: the candle shortened so its flame clears the top of the box) | pixel_polish_3.js `PEOPLE.kobold` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side; the side's feet to the front's claws) | 3 |
 | `ice_wight` | Ice wight | monsters | pixel_polish_5.js `wightF` (A.POLISH.own) | pixel_polish_5.js `wightS` (A.POLISH.own) | polished | 5 |
 | `giant_leech` | Giant leech | monsters | pixel_polish_5.js `leechF` (A.POLISH.own) | pixel_polish_5.js `leechS` (A.POLISH.own) | polished | 5 |
-| `bog_hag` | Bog hag | people / humanoids | pixel_polish_3.js `PEOPLE.bog_hag` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.bog_hag` side (people model) (A.POLISH.own) | polished | 3 |
+| `bog_hag` | Bog hag | people / humanoids | pixel_polish_3.js `PEOPLE.bog_hag` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.bog_hag` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side; the side's herbs and moss to the front) | 3 |
 | `fen_ghoul` | Fen ghoul | monsters | pixel_polish_5.js `ghoulF` (A.POLISH.own) | pixel_polish_5.js `ghoulS` (A.POLISH.own) | polished | 5 |
-| `ash_cultist` | Ash cultist | people / humanoids | pixel_polish_3.js `PEOPLE.ash_cultist` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.ash_cultist` side (people model) (A.POLISH.own) | polished | 3 |
+| `ash_cultist` | Ash cultist | people / humanoids | pixel_polish_3.js `PEOPLE.ash_cultist` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.ash_cultist` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `ember_wraith` | Ember wraith | monsters | pixel_polish_5.js `emberF` (A.POLISH.own) | pixel_polish_5.js `emberS` (A.POLISH.own) | polished | 5 |
 | `harpy` | Harpy | monsters | pixel_polish_5.js `harpyF` (A.POLISH.own) | pixel_polish_5.js `harpyS` (A.POLISH.own) | polished | 5 |
-| `sky_pirate` | Sky pirate | people / humanoids | pixel_polish_3.js `PEOPLE.sky_pirate` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.sky_pirate` side (people model) (A.POLISH.own) | polished | 3 |
+| `sky_pirate` | Sky pirate | people / humanoids | pixel_polish_3.js `PEOPLE.sky_pirate` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.sky_pirate` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `void_stalker` | Void stalker | monsters | pixel_polish_5.js `voidF` (A.POLISH.own) | pixel_polish_5.js `voidS` (A.POLISH.own) | polished | 5 |
-| `hollow_wight` | Hollow wight | people / humanoids | pixel_polish_3.js `KNIGHTS.hollow_wight` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.hollow_wight` side (people model) (A.POLISH.own) | polished | 3 |
+| `hollow_wight` | Hollow wight | people / humanoids | pixel_polish_3.js `KNIGHTS.hollow_wight` front (people model) (A.POLISH.own) | pixel_polish_3.js `KNIGHTS.hollow_wight` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 
 ### Creatures with 64 × 64 views (taller than the hero)
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `troll` | Mountain troll | people / giants | pixel_polish_3.js `trollFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `trollSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
+| `troll` | Mountain troll | people / giants | pixel_polish_3.js `trollFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `trollSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `drake` | Ember drake | mythical beasts (dragons) | pixel_polish_6.js `drakeFront(DRAKE)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | pixel_polish_6.js `drakeSide(DRAKE)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | polished | 6 |
-| `golem` | Sky golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: a body of lit boulders in dark joints) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
+| `golem` | Sky golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: a body of lit boulders in dark joints) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished; views matched 12 Dec (side redrawn to the front) | 3 |
 | `wyvern` | Cloud wyvern | mythical beasts (dragons) | pixel_polish_6.js `wyvFront(WYVERN)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | pixel_polish_6.js `wyvSide(WYVERN)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS) | polished | 6 |
 | `horror` | Abyssal horror | monsters | pixel_polish_5.js `horrorF` (A.POLISH.own); 64 x 64 the same drawing (big) | pixel_polish_5.js `horrorS` (A.POLISH.own); 64 x 64 the same drawing (big) | polished | 5 |
-| `yeti` | Yeti | people / giants | pixel_polish_3.js `yetiFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `yetiSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
-| `magma_golem` | Magma golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: basalt boulders in glowing lava joints) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
+| `yeti` | Yeti | people / giants | pixel_polish_3.js `yetiFront` (A.POLISH.own) (and its 64 x 64 view, `big`) | pixel_polish_3.js `yetiSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
+| `magma_golem` | Magma golem | people / giants | pixel_polish_3.js `golemFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: basalt boulders in glowing lava joints) | pixel_polish_3.js `golemSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished; views matched 12 Dec (side redrawn to the front) | 3 |
 | `storm_elemental` | Storm elemental | monsters | pixel_polish_5.js `stormF` (A.POLISH.own); 64 x 64 the same drawing (big) | pixel_polish_5.js `stormS` (A.POLISH.own); 64 x 64 the same drawing (big) | polished | 5 |
 | `cloud_giant` | Cloud giant | people / giants | pixel_polish_3.js `giantFront` (A.POLISH.own) (and its 64 x 64 view, `big`; third pass: hair with a lit crown, cool grey-blue shadow, a parting and strands, shared by `tw_skyreach_3`) | pixel_polish_3.js `giantSide` (A.POLISH.own) (and its 64 x 64 view, `big`) | polished | 3 |
 
@@ -295,11 +295,11 @@ group's front and side at 96 and 128 px.
 | `tw_mossbarrow_4` | Dire wolf of the tower | tower floors | pixel_polish_5.js `DYE`: pixel_hand_1.js `dire_wolf` re-dyed in Mossbarrow's green and wheat gold; 64 x 64 at twice the detail + floorGrain | same | polished | 5 |
 | `tw_saltmere_1` | Sea hag of the tower | tower floors | pixel_polish_5.js `FLOORS`: `hagF` with Saltmere's navy and gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `hagS` with Saltmere's navy and gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_saltmere_2` | Reef serpent of the tower | tower floors | pixel_polish_5.js `FLOORS`: `reefF` with Saltmere's navy and gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `reefS` with Saltmere's navy and gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
-| `tw_saltmere_3` | Pirate of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `pirate` views in the Old Lighthouse's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
-| `tw_saltmere_4` | Wreckling of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `wreckling` views in the Old Lighthouse's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
+| `tw_saltmere_3` | Pirate of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `pirate` views in the Old Lighthouse's livery (A.POLISH.own, and its 64 x 64 view) | same | polished; views matched 12 Dec (front redrawn to the side) | 3 |
+| `tw_saltmere_4` | Wreckling of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `wreckling` views in the Old Lighthouse's livery (A.POLISH.own, and its 64 x 64 view) | same | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `tw_ironpeak_1` | Cairn mimic of the tower | tower floors | pixel_polish_5.js `FLOORS`: `cairnF` with Ironpeak's ice and steel (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `cairnS` with Ironpeak's ice and steel (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
-| `tw_ironpeak_2` | Yeti of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `yeti` views in Frostspire's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
-| `tw_ironpeak_3` | Mountain troll of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `troll` views in Frostspire's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
+| `tw_ironpeak_2` | Yeti of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `yeti` views in Frostspire's livery (A.POLISH.own, and its 64 x 64 view) | same | polished; views matched 12 Dec (front redrawn to the side) | 3 |
+| `tw_ironpeak_3` | Mountain troll of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `troll` views in Frostspire's livery (A.POLISH.own, and its 64 x 64 view) | same | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `tw_ironpeak_4` | Rimewing of the tower | tower floors | pixel_polish_5.js `FLOORS`: `rimeF` with Ironpeak's ice and steel (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `rimeS` with Ironpeak's ice and steel (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_gloomfen_1` | Bogsnapper of the tower | tower floors | pixel_polish_5.js `FLOORS`: `snapF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `snapS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_gloomfen_2` | Fen ghoul of the tower | tower floors | pixel_polish_5.js `FLOORS`: `ghoulF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `ghoulS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
@@ -307,15 +307,15 @@ group's front and side at 96 and 128 px.
 | `tw_gloomfen_4` | Silt marionette of the tower | tower floors | pixel_polish_5.js `FLOORS`: `siltF` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `siltS` with Gloomfen's sage, fen teal and lamp gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_emberfall_1` | Ember drake of the tower | tower floors | pixel_polish_6.js `drakeFront(DRAKE_CINDER)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS), in the tower livery with the floor grain | pixel_polish_6.js `drakeSide(DRAKE_CINDER)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS), in the tower livery with the floor grain | polished | 6 |
 | `tw_emberfall_2` | Ember wraith of the tower | tower floors | pixel_polish_5.js `FLOORS`: `emberF` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `emberS` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
-| `tw_emberfall_3` | Cinder knight of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `emberlord` views in the Cinder Stack's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
+| `tw_emberfall_3` | Cinder knight of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `emberlord` views in the Cinder Stack's livery (A.POLISH.own, and its 64 x 64 view) | same | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `tw_emberfall_4` | Furnace mite of the tower | tower floors | pixel_polish_5.js `FLOORS`: `miteF` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `miteS` with Emberfall's charcoal and orange (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_skyreach_1` | Cloud wyvern of the tower | tower floors | pixel_polish_6.js `wyvFront(WYVERN_BELL)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS), in the tower livery with the floor grain | pixel_polish_6.js `wyvSide(WYVERN_BELL)` (A.POLISH.own); 64 x 64 the same drawing (A.BIG_VIEWS), in the tower livery with the floor grain | polished | 6 |
 | `tw_skyreach_2` | Thunderloom of the tower | tower floors | pixel_polish_5.js `FLOORS`: `thunF` with Skyreach's cream and gold (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `thunS` with Skyreach's cream and gold (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_skyreach_3` | Cloud giant of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `cloud_giant` views in the Bell Tower of the Winds's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
-| `tw_skyreach_4` | Gale hermit of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `galehermit` views in the Bell Tower of the Winds's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
+| `tw_skyreach_4` | Gale hermit of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `galehermit` views in the Bell Tower of the Winds's livery (A.POLISH.own, and its 64 x 64 view) | same | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `tw_hollow_1` | Abyssal horror of the tower | tower floors | pixel_polish_5.js `FLOORS`: `horrorF` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `horrorS` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 | `tw_hollow_2` | Threadbare saint of the tower | tower floors | pixel_polish_5.js `FLOORS`: `saintF` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `saintS` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
-| `tw_hollow_3` | Hollow wight of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `hollow_wight` views in the Hollow Spire's livery (A.POLISH.own, and its 64 x 64 view) | same | polished | 3 |
+| `tw_hollow_3` | Hollow wight of the tower | tower floors | pixel_polish_3.js `FLOORS`: the `hollow_wight` views in the Hollow Spire's livery (A.POLISH.own, and its 64 x 64 view) | same | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `tw_hollow_4` | Nullbloom of the tower | tower floors | pixel_polish_5.js `FLOORS`: `nullF` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | pixel_polish_5.js `FLOORS`: `nullS` with the Hollow's violet and pale glow (A.POLISH.own, big); 64 x 64 + floorGrain | polished | 5 |
 
 ### Bosses, mini-bosses and tower bosses
@@ -390,7 +390,7 @@ group's front and side at 96 and 128 px.
 
 | id | name | group | front today | side today | verdict | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| `biscuit` | Biscuit | companions | pixel_polish_3.js `PEOPLE.biscuit` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.biscuit` side (people model) (A.POLISH.own) | polished | 3 |
+| `biscuit` | Biscuit | companions | pixel_polish_3.js `PEOPLE.biscuit` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.biscuit` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `toast` | Toast | companions | pixel_polish_2.js `toastF` (A.POLISH.own) | pixel_polish_2.js `toastS` (A.POLISH.own) | polished | 2 |
 | `bubbles` | Bubbles | companions | pixel_polish_2.js `bubblesF` (A.POLISH.own) | pixel_polish_2.js `bubblesS` (A.POLISH.own) | polished | 2 |
 | `acorn` | Acorn | companions | pixel_polish_6.js `acF` (A.POLISH.own) | pixel_polish_6.js `acS` (A.POLISH.own) | polished | 6 |
@@ -399,10 +399,10 @@ group's front and side at 96 and 128 px.
 | `cinder` | Cinder | companions | pixel_polish_2.js `cinderF` (A.POLISH.own) | pixel_polish_2.js `cinderS` (A.POLISH.own) | polished | 2 |
 | `quill` | Quill | companions | pixel_polish_6.js `qlF` (A.POLISH.own) | pixel_polish_6.js `qlS` (A.POLISH.own) | polished | 6 |
 | `pudding` | Pudding | companions | pixel_polish_6.js `pdF` (A.POLISH.own) | pixel_polish_6.js `pdS` (A.POLISH.own) | polished | 6 |
-| `gobbo` | Gobbo | companions | pixel_polish_3.js `PEOPLE.gobbo` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.gobbo` side (people model) (A.POLISH.own) | polished | 3 |
+| `gobbo` | Gobbo | companions | pixel_polish_3.js `PEOPLE.gobbo` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.gobbo` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `tusky` | Bristle | companions | pixel_polish_6.js `tkF` (A.POLISH.own) | pixel_polish_6.js `tkS` (A.POLISH.own) | polished | 6 |
 | `bill` | Barnacle Bill | companions | pixel_polish_6.js `blF` (A.POLISH.own) | pixel_polish_6.js `blS` (A.POLISH.own) | polished | 6 |
-| `frostling` | Frostling | companions | pixel_polish_3.js `PEOPLE.frostling` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.frostling` side (people model) (A.POLISH.own) | polished | 3 |
+| `frostling` | Frostling | companions | pixel_polish_3.js `PEOPLE.frostling` front (people model) (A.POLISH.own) | pixel_polish_3.js `PEOPLE.frostling` side (people model) (A.POLISH.own) | polished; views matched 12 Dec (front redrawn to the side) | 3 |
 | `bogwisp` | Bogwisp | companions | pixel_polish_2.js `bogF` (A.POLISH.own) | pixel_polish_2.js `bogS` (A.POLISH.own) | polished | 2 |
 | `wyrmling` | Wyrmling | companions | pixel_polish_6.js `wyrmF` (A.POLISH.own) | pixel_polish_6.js `wyrmS` (A.POLISH.own) | polished | 6 |
 | `stormchick` | Stormchick | companions | pixel_polish_2.js `stormF` (A.POLISH.own) | pixel_polish_2.js `stormS` (A.POLISH.own) | polished | 2 |
