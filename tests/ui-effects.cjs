@@ -60,7 +60,7 @@ const fs=require('node:fs');
      if(mode==='forecast'){let f=null;/* chance effects (riposte) can miss in one short forecast now melee wins quickly: up to four forecasts; twelve since 4 Dec 2026, when the spell moved to its own slower timer and a per-cast chance (Aetherwell) got fewer rolls in one forecast */for(let i=0;i<12;i++){S.hp=Math.ceil(DQ.maxHp()/2);f=DQ.forecast(id);const h=window.__hits();if(!f||f.blocked||(h[key]||0)>0)break;}return {hits:window.__hits(),blocked:!f||f.blocked};}
      if(!DQ.startAct(kind,id,{quiet:true}))return {hits:{},blocked:true};
      /* lifesteal only shows when there is health to give back; a level-99 hero is rarely hurt by a wolf, so the fight starts wounded (4 Dec 2026: it passed or failed by chance) */if(key==='lifesteal'||key==='mend')S.hp=Math.ceil(DQ.maxHp()/2);
-     if(mode==='live'){for(let i=0;i<600;i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);}else DQ.simulate(DQ.offlineEff(3*3600e3),3*3600e3);
+     if(mode==='live'){/* until it fires, up to 6,000 s: Cloudwatch (keen) only shows on a blow it turned aside, and a level-99 hero is seldom hit by a troll at all, so 600 s passed or failed by chance (12 Dec 2026) */for(let i=0;i<6000&&!((window.__hits()||{})[key]>0&&i>=600);i++)DQ.advanceTime(1000,1000,DQ.act?DQ.act.progress||0:0);}else DQ.simulate(DQ.offlineEff(3*3600e3),3*3600e3);
      const h=window.__hits();DQ.stopAct(true);return {hits:h};};
     const live=run('live'),off=run('offline'),fc=run('forecast');
     /* removed: the same fight without the unique item */

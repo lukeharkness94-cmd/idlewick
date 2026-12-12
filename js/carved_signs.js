@@ -77,6 +77,7 @@ UI.DO.signmotif = m => { motif = m; open(); };
 UI.DO.signcarve = () => { if (DQ.carveSign(pick, motif)) { DQ.sceneDirty && DQ.sceneDirty(); open(); UI.renderHud && UI.renderHud(); } };
 /* the way in: one button on the Carpentry page, beside its categories */
 if (UI.V && UI.V.carpentry) { const v0 = UI.V.carpentry; UI.V.carpentry = (...a) => { const h = v0(...a); if (typeof h !== 'string' || !DQ.skillUnlocked || !DQ.skillUnlocked('carpentry')) return h;
-  const at = h.indexOf('<span class="filter-sep"'); if (at < 0) return h;
+  /* the left-to-right bench (lr-cats) puts it under the categories; the older toolbar before its filter switch */
+  let at = h.indexOf('<span class="lr-push"'); if (at < 0) at = h.indexOf('<span class="filter-sep"'); if (at < 0) return h;
   return h.slice(0, at) + `<button class="btn sm sg-open" data-do="signs" data-tip="text:Carve a sign for a building you have restored. It hangs outside in the town.">${DQ.ico ? DQ.ico('carpentry') : ''}Carve a sign</button>` + h.slice(at); }; }
 })();

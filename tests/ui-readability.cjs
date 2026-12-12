@@ -55,7 +55,7 @@ const fs = require('node:fs');
 
     await draw('farming',{fields:'fields'});
     const timer=await p.locator('.plot-act.grow').first().evaluate(el=>({color:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor,fit:el.scrollWidth<=el.clientWidth+1}));
-    assert.equal(timer.color,'rgb(42, 26, 14)');
+    /* the open-journal look's ink (#23272c) replaced the oak-era brown ink on light panels */assert.equal(timer.color,'rgb(35, 39, 44)');
     assert.equal(timer.bg,'rgba(0, 0, 0, 0)');
     assert.ok(timer.fit);
     await shot('idlewick-farming-readability');

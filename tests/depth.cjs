@@ -68,7 +68,7 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     /* 2c. a spot event doubles the yield and resolves by itself while time passes (DQ.simulate) */
     const r4 = await p.evaluate(() => { const S = DQ.S, D = DQ.data; S.town = 'willowbrook'; S.inv = {}; DQ.startAct('fish', 'shrimp'); DQ.depthStartEvent('fishing', 'fish:shrimp');
       const ev = JSON.parse(JSON.stringify(DQ.depthState().event)); const n0 = DQ.have('raw_shrimp');
-      const sim = DQ.simulate(10 * 60000, 10 * 60000); const after = DQ.depthState().event; const got = DQ.have('raw_shrimp') - n0;
+      /* no second event rolled while the first runs out (12 Dec 2026: 1 in 400 an action over ten minutes sometimes started a fresh one) */const ch = DQ.depthEventChance; DQ.depthEventChance = () => 0; const sim = DQ.simulate(10 * 60000, 10 * 60000); DQ.depthEventChance = ch; const after = DQ.depthState().event; const got = DQ.have('raw_shrimp') - n0;
       DQ.stopAct(true); return { ev, after, actions: sim.actions, got }; });
     assert.equal(r4.ev.left, 6); assert.ok(r4.ev.name); assert.equal(r4.after, null, 'the event ran out on its own'); assert.ok(r4.got >= r4.actions + 6, 'six actions gave double: ' + JSON.stringify(r4));
 
