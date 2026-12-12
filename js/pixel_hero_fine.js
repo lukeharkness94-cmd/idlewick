@@ -129,18 +129,20 @@ const hairFront = (P, st, hr, sk) => { const HV = [36, 20, 24, 19];
     for (const [x0, y0, x1, y1, w] of [[19.5, 14, 18, 27, 6.5], [24, 14, 23, 26, 7], [29, 14, 30, 25.5, 7], [34, 14, 36.5, 25, 7], [39.5, 14, 42.5, 24.5, 6.5], [45, 14, 48, 24, 6], [50, 15, 52.5, 25.5, 5.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
     grooves(P, hr, [[21.5, 16, 20.5, 24], [26.5, 16, 26.5, 23], [31.5, 16, 33, 22.5], [37, 16, 39.5, 22], [42.5, 16, 45, 21.5], [47.5, 16, 50, 22], [15.5, 18, 14.5, 31], [56.5, 18, 57.5, 29]]);
     grooves(P, hr, [[22, 9, 27, 6], [30, 5, 35, 3.5], [23, 13, 25, 11], [17, 17, 16, 22], [40, 4, 44, 5]], 4); return; }
-  if (st === 'sides') { /* short back and sides (owner, 12 Dec 2026): a textured top swept up at the front, the sides faded close */
+  if (st === 'sides') { /* short back and sides (owner, 12 Dec 2026): a textured top swept up at the front, the sides faded close;
+       the hairline sits high on the forehead so the brows show (owner: "the fringe ... is right above his eyes") */
     /* the clipped sides: close, darker hair down to the tops of the ears, faded to skin just above them */
-    P.ell(36, 22, 20, 11, hr, { vol: HV, clip: (X, Y) => Y <= 28 });
-    for (const x of [15, 50]) { P.shade(x, 18, 7, 7, hr, 1, true); P.shade(x, 25, 7, 4, hr, 0, true); }
+    P.ell(36, 22, 20, 11, hr, { vol: HV, clip: (X, Y) => (X < 23 || X > 49) ? Y <= 28 : Y <= 16 + Math.abs(X - 36) / 6 });
+    for (const x of [15, 50]) { P.shade(x, 16, 7, 9, hr, 1, true); P.shade(x, 25, 7, 4, hr, 0, true); }
     P.ell(36, 30, 18.6, 16.8, sk, { min: 2, clip: (X, Y) => (X < 22 || X > 50) && Y >= 25 && (Y >= 28 || ((X + Y) & 1) === 1) });
-    P.shade(22, 19, 28, 2, sk, 1);
-    P.ell(36, 14, 16, 7.5, hr, { vol: HV });
-    for (const [x0, y0, x1, y1, w] of [[23, 20, 26, 9, 6.5], [28, 20, 32, 6, 7.5], [33.5, 20, 39, 4, 8], [39.5, 20, 45.5, 5, 7.5], [45, 20.5, 50.5, 9, 6.5], [49.5, 21, 53, 13, 4.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
-    P.lock(38, 6, 46, 1.5, 4.5, hr, HV);
-    grooves(P, hr, [[27.5, 18, 29.5, 10], [33, 18, 35.5, 8], [38.5, 18, 42, 8], [44, 18.5, 47.5, 10], [48.5, 19, 51, 13]]);
-    grooves(P, hr, [[26, 12, 28, 8], [31, 9, 34, 5.5], [37, 6, 41, 3.5], [19, 17, 20.5, 15]], 4);
-    grooves(P, hr, [[17.5, 21, 18.5, 25], [54.5, 21, 53.5, 25]], 1); return; }
+    P.shade(24, 17, 24, 2, sk, 1);
+    P.ell(36, 12, 16, 7, hr, { vol: HV });
+    for (const [x0, y0, x1, y1, w] of [[23.5, 17.5, 26, 8, 6], [28, 17, 32, 5, 7.5], [33.5, 16.5, 39, 3, 8], [39.5, 16.5, 45.5, 4, 7.5], [45, 17, 50.5, 8, 6.5], [49.5, 18, 53, 12, 4.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+    P.lock(38, 5, 46, 0.5, 4.5, hr, HV);
+    grooves(P, hr, [[27.5, 15.5, 29.5, 9], [33, 15, 35.5, 7], [38.5, 15, 42, 7], [44, 15.5, 47.5, 9], [48.5, 16.5, 51, 12]]);
+    grooves(P, hr, [[26, 11, 28, 7], [31, 8, 34, 4.5], [37, 5, 41, 2.5], [19, 16, 20.5, 14]], 4);
+    grooves(P, hr, [[17.5, 20, 18.5, 25], [54.5, 20, 53.5, 25]], 1);
+    return; }
   if (st === 'curly') {
     P.shade(19, 21, 34, 4, sk, 1);
     P.ell(36, 17, 21.5, 12, hr, { vol: HV });
@@ -259,7 +261,7 @@ function front72(o = {}) {
     else if (down) { P.pts([[x, 31], [x + 1, 31], [x + 2, 31], [x, 32], [x + 1, 32], [x + 2, 32]], INK); P.pts([[x - 1, 29], [x, 29], [x + 1, 29], [x + 2, 29], [x + 3, 29]], sk.out); }
     else { for (let j = 28; j <= 32; j++) for (let i = 0; i < 3; i++) P.fix(x + i, j, INK); P.fix(x - 1, 28, INK); P.fix(x, 29, '#ffffff'); P.fix(x + 1, 29, '#ffffff'); P.fix(x, 30, '#ffffff'); P.fix(x + 2, 32, '#3a3a5a'); }
   }
-  if (face !== 'bright' || fg === 'm') { P.line(23, 25, 28, 25, hr.lo); P.line(42, 25, 47, 25, hr.lo); P.fix(23, 26, hr.lo); P.fix(47, 26, hr.lo); if (fg === 'm') { P.line(24, 24, 28, 24, hr.lo); P.line(42, 24, 46, 24, hr.lo); } }
+  if (face !== 'bright' || fg === 'm' || st === 'sides') { P.line(23, 25, 28, 25, hr.lo); P.line(42, 25, 47, 25, hr.lo); P.fix(23, 26, hr.lo); P.fix(47, 26, hr.lo); if (fg === 'm') { P.line(24, 24, 28, 24, hr.lo); P.line(42, 24, 46, 24, hr.lo); } }
   if (fg === 'f' && !shut) { P.pts([[23, 27], [22, 26], [24, 27]], INK); P.pts([[45, 27], [46, 26], [44, 27]], INK); }
   P.pts([[35, 36], [36, 36], [36, 37]], sk.lo);                                                                       /* the nose's shadow */
   if (face === 'bright') for (const x of [20, 47]) P.pts([[x, 35], [x + 1, 35], [x + 2, 35], [x + 3, 35], [x + 1, 36], [x + 2, 36]], blush(sk));
