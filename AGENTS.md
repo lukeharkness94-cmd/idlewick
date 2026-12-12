@@ -820,16 +820,32 @@ dated line to the history file.
   skill opens by level or by doing (`actionReq`; Smithing: hold 5 copper and 5 tin ore, Crafting: hold 10 flax fibres,
   Thieving: Hero 13 and a visit to Mossbarrow). A main quest may still teach its skill on hand-in if the hero has not
   learned it (`q.teaches`; `q.unlocks` reads as the skill only while it is locked), and never names itself as the way in.
-- **Thieving: three kinds of job** (owner, 11 Dec 2026: "let's have houses and heists unlock much earlier on - we want
-  the first 30 level of every skill to feel addictive"; `js/thieving_jobs.js`, the THIEF table in js/data.js, the heist
-  checks in `tests/depth-2a.cjs`): 29 targets, each on its own level, every one a picture of its own. Pickpocketing
-  (2.4 s) from level 1, burglaries (houses, shacks, stores; 7 s) from 6, heists (strongboxes, safes, vaults; 40 s) from
-  15, one of each kind in the first towns. A heist needs its kit (string and a bar or bread or runes), spent only when
-  it works, and brings back coins, three of its town's material (`D.QUEST_TOWN_MAT`) and now and then a gem; without
-  the kit it does not start and stops when the kit runs out, away too. No cooldown. Each kind has a standing approach
-  (`S.thiefWay`, used away): Quiet lane or Crowded square, Front door, Window or Roof, Your kit or a Hired crew (coins
-  instead of the kit); each trades speed for success and none is strictly better (`D.THIEF_WAYS`). XP per success
-  is about Mining's at the same level. There are no stolen goods and no fence.
+- **Thieving: three menus, rooms and locks** (owner, 12 Dec 2026: "I want burglaries and heists to be their own
+  separate menu options that unlock as you level up ... completely rethought ... consider actual house sizing!";
+  `js/thieving_jobs.js` the rules, `js/thieving_scene.js` the pictures, the THIEF table in js/data.js;
+  `tests/thieving-jobs.cjs`, the heist checks in `tests/depth-2a.cjs`): the Thieving page is three tabs in `#pagebar`,
+  Pickpocketing (1), Burglary (6) and Heists (15), each listing only its own targets; a locked tab shows its lock and
+  level, and opening one is announced like a new feature with its first-visit guide (the same words as Help). 29
+  targets, each on its own level. **A burglary is a building worked room by room** (`D.BURGLE_PLAN`, three to six
+  rooms each): every success empties the next room and pays that room's share of the coins and the find; caught, the
+  hero keeps what the done rooms paid, takes the damage and starts again at the door; the last room starts the next
+  job; the bar counts rooms ("Room 2 of 4 · Kitchen"). The way in is the standing approach (Front door, Window, Roof:
+  the roof takes the rooms top first). **A heist is one lock** (`D.HEIST_LOCK`, 3 tumblers on the first strongbox to 8
+  on the last vault): a try takes the heist's time, and a good one learns the next tumbler (two at ten levels over it),
+  shown after the roll and kept for good (`S.thief`); a bad one never loses a tumbler. When every tumbler is known the
+  lock opens and pays as a heist did (coins, three of its town's material, now and then a gem), the kit (string and a
+  bar or bread or runes, or a Hired crew's fee) spent only then; from then the combination is known: 30% quicker and
+  10% surer (`D.HEIST_KNOWN`), the kit and haul shared out so coins and XP an hour stay close to before. Learning tries
+  pay XP and no coins. Without the kit a heist does not start. No cooldown; time away uses the standing approach and
+  may learn; a forecast changes and learns nothing. XP and coins an hour are about what they were
+  (`node scripts/sim-thieving.cjs`), XP per success about Mining's at the same level. **Real size**: the work scene
+  is the hero's 3x, a metre 16.9 district px; buildings are cutaways with the front wall removed, doors 2 m, sills
+  0.9 m, storeys 2.6 m, a cottage's eaves 2.7 m and ridge 5.5 m, two storeys cropped at the roof, furniture at its
+  height (`DQ.REAL_SIZE.BUILDING` and `LOCK` in js/real_size.js: a strongbox 0.5 m on a 0.75 m table, a safe's dial at
+  chest height, a vault door 2.4 m); the hero walks in side-on and works each piece with the work rig (`rifle`,
+  `rifle_lo`, `rifle_hi`, `crack`); emptied rooms stay emptied until the job starts again; the lock's dial turns, its
+  tumbler pins light as they are learned and its door swings when it opens. A short scene crops, never shrinks. There
+  are no stolen goods and no fence.
 - **Starter kits**: character creation (three steps in the title card, `create()` in js/boot.js) picks Sword, Bow or
   Staff through the letter to Wren; never a class lock, never re-granted to loaded saves (`D.STARTER_KITS`).
 - **The first 30 levels of every skill hook you** (owner, 11 Dec 2026: "we want the first 30 level of every skill to
@@ -1169,5 +1185,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`. HANDOFF.md has the
 full list.

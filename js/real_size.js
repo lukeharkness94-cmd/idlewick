@@ -88,7 +88,15 @@ const FISH = { shrimp: .08, minnow: .07, sardine: .2, perch: .3, herring: .3, ma
   catfish: 1.5, bogray: 1.5, tuna: 2.0, basaltjaw: 2.0, voideel: 2.0, stormray: 2.5, swordfish: 3.0, shark: 3.5 };
 const TREE = { flax: 1.0, hazel: 5, elder: 5, normal: 9, mangrove: 8, birch: 15, willow: 12, yew: 12, cinderbark: 12, wraithbark: 12,
   maple: 15, magic: 15, palm: 15, gloomwood: 15, oak: 20, ash: 20, cedar: 25, pine: 25, windpine: 25 };
-const SIZES = { myth: MYTH, pet: PET, livestock: LIVESTOCK, fish: FISH, tree: TREE };
+/* Thieving's buildings and locks (owner, 12 Dec 2026: "consider actual house sizing!"; js/thieving_scene.js draws them
+   from these): a door 2 m high and 0.9 m wide, a window sill at 0.9 m, a storey 2.6 m floor to ceiling with a 0.24 m
+   floor between, walls 0.3 m thick, a single storey's eaves at 2.7 m and a cottage's ridge at 5.5 m, a table 0.75 m.
+   The locks by their height: a strongbox 0.5 m (on its table), a cash chest 0.4 m, a reliquary casket 0.45 m on its
+   plinth, a safe 1.5 m with its dial at chest height (1.25 m), a counting-house safe 2 m, a barred vault gate 2.2 m,
+   a vault door 2.4 m. */
+const BUILDING = { door: 2.0, doorW: .9, sill: .9, storey: 2.6, slab: .24, wall: .3, eaves: 2.7, ridge: 5.5, table: .75 };
+const LOCK = { box: .5, cashchest: .4, casket: .45, safe: 1.5, bigsafe: 2.0, gate: 2.2, vaultdoor: 2.4, lastdoor: 2.4, dial: 1.25 };
+const SIZES = { myth: MYTH, pet: PET, livestock: LIVESTOCK, fish: FISH, tree: TREE, building: BUILDING, lock: LOCK };
 const sized = (v, by) => { const s = pick(v); return { ...s, cls: sizeClass(s.h), by }; };
 const realSize = (kind, id) => {
   if (kind === 'hero') return { h: HERO_H, l: 0, cls: 'man', by: 'hero' };
@@ -97,6 +105,8 @@ const realSize = (kind, id) => {
   if (kind === 'fish') { const l = FISH[id] != null ? FISH[id] : .5; return { h: +(l * .3).toFixed(2), l, cls: sizeClass(l * .3), by: FISH[id] != null ? 'fish' : 'default' }; }
   if (kind === 'tree') return sized(TREE[id] != null ? TREE[id] : 12, TREE[id] != null ? 'tree' : 'default');
   if (kind === 'rock') return { h: 1.0, l: 0, cls: sizeClass(1), by: 'rock' };
+  if (kind === 'building') return BUILDING[id] != null ? { h: BUILDING[id], l: 0, cls: sizeClass(BUILDING[id]), by: 'building' } : { h: BUILDING.storey, l: 0, cls: sizeClass(BUILDING.storey), by: 'default' };
+  if (kind === 'lock') { const L = D.HEIST_LOCK && D.HEIST_LOCK[id], k = L ? L.kind : id; return LOCK[k] != null ? { h: LOCK[k], l: 0, cls: sizeClass(LOCK[k]), by: 'lock' } : { h: 1, l: 0, cls: sizeClass(1), by: 'default' }; }
   if (kind === 'beast' || kind === 'pet') { const p = D.PET && D.PET[id];
     if (PET[id] != null) return sized(PET[id], 'pet');
     const myth = String((p && (p.myth || p.mon)) || id).replace(/^wild_/, ''); if (MYTH[myth] != null) return sized(MYTH[myth], 'myth');
@@ -134,6 +144,6 @@ const realScale = ({ kind = 'creature', id, size, drawn, drawnW = 0, heroDrawn =
   const s = stageScale({ real: z.h, len: z.l, drawn, drawnW, heroDrawn, heroK, maxPx, maxW }), free = Math.max(minScale(heroK), Math.round(want));
   return { s, want: +want.toFixed(2), capped: s < free, wants64: want >= heroK * 10 / 3 || (s < free && want - s >= 2), size: z };
 };
-DQ.REAL_SIZE = { HERO_H, CLASSES, H, deriveSize, sizeClass, table, minScale, MYTH, PET, LIVESTOCK, FISH, TREE, SIZES, SCENES };
+DQ.REAL_SIZE = { HERO_H, CLASSES, H, deriveSize, sizeClass, table, minScale, MYTH, PET, LIVESTOCK, FISH, TREE, BUILDING, LOCK, SIZES, SCENES };
 DQ.realSize = realSize; DQ.sizeClass = sizeClass; DQ.stageScale = stageScale; DQ.realScale = realScale;
 })();

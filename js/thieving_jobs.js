@@ -180,7 +180,7 @@ const start0 = Q.startAct; Q.startAct = (kind, id, o = {}) => { const n = kind =
   const was = fresh && n.job === 'burgle' ? JSON.stringify(TS().burgle || null) : null; if (was) resetBurgle(id);
   const ok = start0(kind, id, o); if (was && ok === false) { const t = TS(); t.burgle = JSON.parse(was) || undefined; if (!t.burgle) delete t.burgle; } return ok; };
 const label0 = Q.actLabel; Q.actLabel = a => { a = a || Q.act; if (!a || a.kind !== 'thieve') return label0(a); const n = D.NODE['thieve:' + a.id]; if (!n) return label0(a);
-  const job = jobOf(n); return job === 'burgle' ? `Burgling the ${n.name.toLowerCase()}` : job === 'heist' ? `Working the ${(D.HEIST_LOCK[n.id] || n).name.toLowerCase()}` : label0(a); };
+  const job = jobOf(n), the = t => /^the /i.test(t) ? t.toLowerCase() : 'the ' + t.toLowerCase(); return job === 'burgle' ? `Burgling ${the(n.name)}` : job === 'heist' ? `Working ${the((D.HEIST_LOCK[n.id] || n).name)}` : label0(a); };
 
 /* ---------- words ---------- */
 Q.burgleLine = id => { const B = Q.burgleInfo(id); return B && B.room ? `Room ${B.step + 1} of ${B.n} · ${B.room.name}` : ''; };
@@ -216,7 +216,7 @@ const tabNow = () => { const sel = D.NODE['thieve:' + (UI.taskChoice || {}).thie
   return UI.thiefTab; };
 UI.thiefTabNow = tabNow;
 const tabsHtml = cur => `<nav class="btnrow thief-tabs" role="tablist" aria-label="Thieving">${TABS.map(job => { const J = D.THIEF_JOB[job], open = tabOpen(job);
-  return `<button class="btn ${job === cur ? 'on' : ''}" role="tab" aria-selected="${job === cur}" data-do="thieftab" data-a="${job}" ${open ? '' : `disabled data-tip="text:${esc(J.tab)} opens at Thieving ${J.lvl}"`}>${esc(J.tab)}${open ? '' : `<span class="tab-lock">${ico('lock')}Lv ${J.lvl}</span>`}</button>`; }).join('')}</nav>`;
+  return `<button class="btn ${job === cur ? 'on' : ''}" role="tab" aria-selected="${job === cur}" data-do="thieftab" data-a="${job}" ${open ? '' : `disabled data-tip="text:${esc(J.tab)} opens at Thieving ${J.lvl}"`}>${esc(J.tab)}${open ? "" : ` <span class="tab-lock">${ico('lock')}Lv ${J.lvl}</span>`}</button>`; }).join('')}</nav>`;
 UI.DO.thieftab = job => { if (!D.THIEF_JOB[job] || !tabOpen(job)) return; UI.thiefPick[UI.thiefTab] = (UI.taskChoice || {}).thieving; UI.thiefTab = job;
   UI.taskChoice.thieving = UI.thiefPick[job] || firstOf(job); UI.thiefPick[job] = UI.taskChoice.thieving; Q.sfx && Q.sfx('tab'); UI.render(true); tabGuide(job); };
 
@@ -225,7 +225,7 @@ const metrics = (n, extra) => `<p class="activity-metrics">${extra}</p>`;
 const infoFor = (c, n) => { const job = jobOf(n), sec = (Q.durFor('thieve', n.id) / 1000).toFixed(1), p = Math.round(Q.successChance('thieve', n) * 100), xp = n.xp * Q.xpMult('thieving');
   const flo = UI.floLine ? UI.floLine('thieving') : '', goal = UI.goalLine ? UI.goalLine('thieving') : '';
   if (job === 'burgle') { const B = Q.burgleInfo(n.id);
-    return `${UI.thiefJobHtml(n)}<p class="thief-progress" data-b="thiefroom:${n.id}">${esc(Q.burgleLine(n.id))}</p>${metrics(n, `${Math.round(xp)} XP a room · ${sec}s · ${p}% success${flo}`)}${metrics(n, `${B.n} rooms · ${n.cmin}–${n.cmax} coins a room · ${n.dmg} damage if caught`)}${goal}`; }
+    return `${UI.thiefJobHtml(n)}<p class="thief-progress" data-b="thiefroom:${n.id}">${esc(Q.burgleLine(n.id))}</p>${metrics(n, `${Math.round(xp)} XP a room · ${sec}s · ${p}% success${flo}`)}${metrics(n, `${n.cmin}–${n.cmax} coins a room · ${n.dmg} damage if caught`)}${goal}`; }
   if (job === 'heist') { const L = Q.lockInfo(n.id), K = D.HEIST_KNOWN, mat = D.QUEST_TOWN_MAT && D.QUEST_TOWN_MAT[n.town];
     const f = L.open ? Q.heistShare(n) : 1, pay = `${Math.round(n.cmin * f)}–${Math.round(n.cmax * f)} coins`;
     return `${UI.thiefJobHtml(n)}<p class="thief-progress thief-lock" data-b="thieflock:${n.id}">${pips(n.id)}<span>${esc(Q.lockLine(n.id))}</span></p>${metrics(n, `${sec}s a try · ${p}% success · ${n.dmg} damage if caught${flo}`)}${metrics(n, `Opens for ${pay}${mat && D.ITEMS[mat[0]] ? ` and ${esc(nm(mat[0]).toLowerCase())}` : ''}`)}${goal}`; }

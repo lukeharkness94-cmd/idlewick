@@ -21,7 +21,8 @@
 const Q = window.DQ, D = Q && Q.data, A = Q && Q.pixelArt; if (!A || !D || !D.BURGLE_PLAN) return;
 const { ramp, mix } = A;
 const MPX = 31 / 1.83; /* district px a metre */
-const STOREY = 2.6, SLAB = .24, WALL = .3, DOORH = 2.0, DOORW = .9, SILL = .9;
+const RB = (Q.REAL_SIZE && Q.REAL_SIZE.BUILDING) || {}, RL = (Q.REAL_SIZE && Q.REAL_SIZE.LOCK) || {}; /* js/real_size.js */
+const STOREY = RB.storey || 2.6, SLAB = RB.slab || .24, WALL = RB.wall || .3, DOORH = RB.door || 2.0, DOORW = RB.doorW || .9, SILL = RB.sill || .9, TABLE = RB.table || .75;
 const hh = (x, y, k = 0) => { let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(k | 0, 1442695041)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const rp = (c, o) => ramp(c, o);
 
@@ -306,20 +307,21 @@ const compose = (S, done) => { const key = done.join(','); if (S.cache.has(key))
 
 /* ---------- the locks ---------- */
 const LOCKW = { box: .9, cashchest: 1.0, safe: .9, gate: 1.8, casket: 1.1, bigsafe: 1.4, vaultdoor: 2.3, lastdoor: 2.4 };
-const LOCKH = { box: 1.07, cashchest: .95, safe: 1.5, gate: 2.2, casket: 1.25, bigsafe: 2.0, vaultdoor: 2.4, lastdoor: 2.4 };
+/* how tall each lock stands from the floor (its own height from js/real_size.js, on its table or plinth) */
+const LOCKH = { box: TABLE + .05 + (RL.box || .5), cashchest: .65 + (RL.cashchest || .4), casket: .86 + (RL.casket || .45), safe: RL.safe || 1.5, bigsafe: RL.bigsafe || 2.0, gate: RL.gate || 2.2, vaultdoor: RL.vaultdoor || 2.4, lastdoor: RL.lastdoor || 2.4 };
 /* the lock body (static) at x (left), floor y; returns the dial or keyhole centre and the door's box */
 const lockBody = (g, kind, x, y, open) => {
   const iron = rp('#4e5058', { gl: .75 }), dk = rp('#3a3a44'), brass = rp(BRASS, { gl: .85 });
-  if (kind === 'box' || kind === 'cashchest') { const tb = rp(kind === 'box' ? '#7a5030' : '#8a6a40'), tw = kind === 'box' ? .9 : 1.0, th = kind === 'box' ? .72 : .6; legs(g, x, y, tw, th, tb); g.box(x - .02, y + th, tw + .04, .05, tb);
-    const bx = x + (tw - .6) / 2, by = y + th + .05, bw = .6, bh = kind === 'box' ? .3 : .3, body = rp(kind === 'box' ? '#56606a' : '#5a7a58', { gl: .7 }); g.box(bx, by, bw, bh, body); for (const k of [.06, .48]) g.box(bx + k, by, .06, bh, iron);
-    if (open) { darkIn(g, bx + .04, by + bh - .05, bw - .08, .05); g.box(bx, by + bh, bw, .24, body); coinGlints(g, bx + .08, by + bh - .04, .4, 3, 5); } else g.poly([[bx - .02, by + bh], [bx + bw + .02, by + bh], [bx + bw, by + bh + .08], [bx, by + bh + .08]], body);
+  if (kind === 'box' || kind === 'cashchest') { const tb = rp(kind === 'box' ? '#7a5030' : '#8a6a40'), tw = kind === 'box' ? .9 : 1.0, th = kind === 'box' ? TABLE - .05 : .6; legs(g, x, y, tw, th, tb); g.box(x - .02, y + th, tw + .04, .05, tb);
+    const bx = x + (tw - .6) / 2, by = y + th + .05, bw = .6, bh = (kind === 'box' ? RL.box || .5 : RL.cashchest || .4) - .1, /* the body; the lid makes up the lock's height */ body = rp(kind === 'box' ? '#56606a' : '#5a7a58', { gl: .7 }); g.box(bx, by, bw, bh, body); for (const k of [.06, .48]) g.box(bx + k, by, .06, bh, iron);
+    if (open) { darkIn(g, bx + .04, by + bh - .05, bw - .08, .05); g.box(bx, by + bh, bw, .28, body); coinGlints(g, bx + .08, by + bh - .04, .4, 3, 5); } else g.poly([[bx - .02, by + bh], [bx + bw + .02, by + bh], [bx + bw, by + bh + .1], [bx, by + bh + .1]], body);
     const lx = bx + .2, ly = by + .14; if (!open) { g.box(lx - .07, ly - .08, .14, .14, brass); g.box(lx - .05, ly + .06, .1, .06, iron); } return { dial: [lx, ly], pins: [bx + bw - .16, by + bh + .16], plate: [lx - .07, ly - .08, .14, .14], door: null, top: by + bh + .1 }; }
   if (kind === 'casket') { const st = rp('#3a3046'); g.box(x, y, 1.1, .8, st); g.box(x - .05, y + .8, 1.2, .06, st); const cs = rp(GOLD, { gl: .9 }); g.box(x + .25, y + .86, .6, .32, cs); g.poly([[x + .23, y + 1.18], [x + .87, y + 1.18], [x + .8, y + 1.3], [x + .3, y + 1.3]], cs);
     if (open) darkIn(g, x + .3, y + 1.12, .5, .06); for (const cx of [.08, .98]) { g.box(x + cx, y + .86, .05, .25, rp('#e0d8c0')); g.fix(x + cx + .02, y + 1.13, '#c070ff'); } if (!open) g.box(x + .32, y + .94, .12, .14, rp(BRASS, { gl: .85 })); return { dial: [x + .38, y + 1.0], pins: [x + .55, y + 1.42], plate: [x + .32, y + .94, .12, .14], door: null, top: y + 1.3 }; }
   if (kind === 'safe' || kind === 'bigsafe') { const big = kind === 'bigsafe', w = big ? 1.4 : .9, h = big ? 2.0 : 1.5, body = rp(big ? '#3e4a44' : '#2e5a48', { gl: .7 }); g.box(x, y, w, h, body); g.box(x + .04, y, .1, .08, dk); g.box(x + w - .14, y, .1, .08, dk);
     const dx = x + .08, dy = y + .12, dw = w - .16, dh = h - .2; if (open) darkIn(g, dx, dy, dw, dh); else { g.box(dx, dy, dw, dh, rp(big ? '#4a5650' : '#3a6a56', { gl: .7 })); g.box(dx + .04, dy + .04, dw - .08, .03, rp(GOLD)); }
     if (open) { for (let i = 0; i < 3; i++) g.box(dx + .1 + i * .2, dy + .05, .15, .08, rp(GOLD, { gl: .9 })); g.poly([[x + w, dy], [x + w + .5, dy - .08], [x + w + .5, dy + dh + .1], [x + w, dy + dh]], rp(big ? '#4a5650' : '#3a6a56', { gl: .7 })); } /* the door swung open towards us */
-    return { dial: [x + (big ? .32 : .24), y + 1.25], pins: [x + w / 2, y + h + .12], plate: null, door: [dx, dy, dw, dh], top: y + h }; }
+    return { dial: [x + (big ? .32 : .24), y + (RL.dial || 1.25)], pins: [x + w / 2, y + h + .12], plate: null, door: [dx, dy, dw, dh], top: y + h }; }
   if (kind === 'gate') { const fr = rp('#5a5a62'), bars = rp('#3e3e46', { gl: .7 }); g.box(x, y, .14, 2.2, fr); g.box(x + 1.66, y, .14, 2.2, fr); g.box(x, y + 2.1, 1.8, .14, fr);
     if (!open) { for (let i = 0; i < 7; i++) g.box(x + .2 + i * .22, y, .05, 2.1, bars); for (const by of [.4, 1.6]) g.box(x + .14, y + by, 1.52, .06, bars); }
     g.box(x + .22, y + 1.1, .26, .3, rp('#4a4a54', { gl: .75 })); return { dial: [x + .35, y + 1.25], pins: [x + .9, y + 2.36], plate: null, door: [x + .14, y, 1.52, 2.1], top: y + 2.24 }; }
@@ -463,6 +465,6 @@ if (Q.strikesDone) { const sd0 = Q.strikesDone; Q.strikesDone = (act = Q.act, no
   return sd0(act, now); }; }
 /* for tests: the drawn geometry in metres and district px */
 Q.thiefScene = { MPX, STOREY, SLAB, WALL, DOORH, SILL, LOCKW, LOCKH, LOOKS, layoutOf, setFor, lockSetFor, lockInfoOf, card, FW, TALL,
-  meta: id => { const lay = layoutOf(id); if (lay) return { ridge: lay.ridge, eaves: lay.floorY(lay.two ? 1 : 0) + STOREY, door: DOORH, sill: SILL, width: lay.W, rooms: lay.rooms.map(R => ({ name: R.r.name, f: R.f, x: R.x, w: R.w, work: R.r.work, workX: R.workX, reach: R.reach })) };
+  meta: id => { const lay = layoutOf(id); if (lay) return { ridge: lay.ridge, eaves: lay.floorY(lay.two ? 1 : 0) + STOREY + .08, lift: lay.lift || 0, storeys: lay.two ? 2 : 1, door: DOORH, sill: SILL, width: lay.W, rooms: lay.rooms.map(R => ({ name: R.r.name, f: R.f, x: R.x, w: R.w, work: R.r.work, workX: R.workX, reach: R.reach })) };
     const Lk = D.HEIST_LOCK[id]; return Lk ? { kind: Lk.kind, w: LOCKW[Lk.kind], h: LOCKH[Lk.kind], dial: lockInfoOf(id).dial[1] } : null; } };
 })();

@@ -60,6 +60,16 @@ const { harness } = require('./engine-harness.cjs');
   assert.ok(h1('myth', 'eclipse_roc') > 2 * HERO, 'an eclipse roc is enormous');
   assert.ok(Q.realSize('fish', 'shrimp').l < .15 && Q.realSize('fish', 'shark').l > HERO, 'a shrimp a hand long, a shark longer than the hero');
   assert.ok(h1('tree', 'oak') > 5 * HERO, 'a tree is far taller than the hero');
+  /* Thieving's buildings and locks (owner, 12 Dec 2026: "consider actual house sizing!"; js/thieving_scene.js draws them
+     from these; tests/thieving-jobs.cjs checks the drawing) */
+  const bd = k => Q.realSize('building', k), lk = k => Q.realSize('lock', k);
+  for (const k of ['door', 'sill', 'storey', 'eaves', 'ridge', 'table']) assert.equal(bd(k).by, 'building', k + ' has a size');
+  assert.equal(bd('door').h, 2.0, 'a door is 2 m'); assert.ok(bd('door').h > HERO, 'the hero walks through a door');
+  assert.equal(bd('sill').h, .9, 'a window sill at 0.9 m'); assert.ok(bd('storey').h >= 2.4 && bd('storey').h <= 2.8, 'a storey of a house');
+  assert.equal(bd('eaves').h, 2.7, 'a single storey to its eaves'); assert.equal(bd('ridge').h, 5.5, 'a cottage ridge'); assert.equal(bd('table').h, .75, 'a table at the hip');
+  for (const k of ['box', 'cashchest', 'casket', 'safe', 'bigsafe', 'gate', 'vaultdoor', 'lastdoor']) assert.equal(lk(k).by, 'lock', k + ' has a size');
+  assert.equal(lk('box').h, .5, 'a strongbox half a metre'); assert.equal(lk('vaultdoor').h, 2.4, 'a vault door 2.4 m'); assert.ok(lk('safe').h < HERO && lk('bigsafe').h > HERO, 'a safe to the shoulder, the counting-house safe over the hero');
+  assert.ok(R.LOCK.dial > 1.1 && R.LOCK.dial < 1.4, 'a safe dial at chest height');
   /* a goblin whelp is not the size of Grubnash (the companion's own size wins over the creature it came from) */
   assert.ok(h1('beast', 'gobbo') < h1('creature', 'grubnash') / 2, 'a whelp, not the boss');
   /* an absurd multiple wants a bigger drawing */

@@ -9,8 +9,8 @@
    4 coppicing cuts coppice poles, which make fish pots and traps
    5 the ancient tree and the deep shaft count swings at your best spot, persist through save and load, and finish
      with a haul and an heirloom the museum takes
-   6 thieving: notoriety rises when caught and cools with time (time away too) and lowers success there; the fence
-     buys stolen goods atomically (a failed save changes nothing); a heist's odds on its button are the odds rolled
+   6 thieving: notoriety rises when caught and cools with time (time away too) and lowers success there; a heist's
+     lock is learned a tumbler at a time and the kit and haul wait for it to open (js/thieving_jobs.js)
    7 farming: every hybrid comes from two crops a hero can grow before it, a neighbouring harvest gives its seed, it
      grows and is used in Cooking; livestock raise young that inherit their trait, generation after generation
    8 the page at 1920 x 1080, 1280 x 720 and 390 x 844: the new pieces show, nothing scrolls sideways */
@@ -117,15 +117,20 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       for (const [id, k] of Object.entries(n.kit)) DQ.give(id, k * 2);
       const run = ok => { const r0 = DQ.riskFail; DQ.riskFail = () => ok ? 1 : 0; const hp = DQ.S.hp; try { DQ.advanceTime(dur + 5); } finally { DQ.riskFail = r0; DQ.S.hp = hp; } };
       const kit0 = Object.fromEntries(Object.keys(n.kit).map(id => [id, DQ.have(id)])), m0 = DQ.have(mat), c0 = DQ.S.coins;
-      const started = DQ.startAct('thieve', n.id) !== false; run(false); const failKept = Object.keys(n.kit).every(id => DQ.have(id) === kit0[id]);
-      run(true); const spent = Object.keys(n.kit).every(id => DQ.have(id) === kit0[id] - n.kit[id]), haul = DQ.have(mat) - m0, coins = DQ.S.coins - c0; DQ.stopAct(true);
+      const started = DQ.startAct('thieve', n.id) !== false; run(false); const failKept = Object.keys(n.kit).every(id => DQ.have(id) === kit0[id]), known0 = DQ.lockInfo(n.id).known;
+      /* the lock is learned a tumbler (two, ten levels over it) at a time; the kit and the haul wait for the lock to open */
+      run(true); const learned = DQ.lockInfo(n.id).known, keptWhileLearning = Object.keys(n.kit).every(id => DQ.have(id) === kit0[id]) && DQ.have(mat) === m0;
+      let guard = 0; while (!DQ.lockInfo(n.id).open && guard++ < 10) run(true);
+      const spent = Object.keys(n.kit).every(id => DQ.have(id) === kit0[id] - n.kit[id]), haul = DQ.have(mat) - m0, coins = DQ.S.coins - c0, quicker = DQ.durFor('thieve', n.id) < dur; DQ.stopAct(true);
       /* a hired crew: coins instead of the kit */
       DQ.setThiefWay('heist', 'crew'); const fee = DQ.crewCost(n); DQ.S.coins += fee * 2; const kit1 = Object.fromEntries(Object.keys(n.kit).map(id => [id, DQ.have(id)])); const c1 = DQ.S.coins;
       DQ.startAct('thieve', n.id); run(true); DQ.stopAct(true); const crewKit = Object.keys(n.kit).every(id => DQ.have(id) === kit1[id]), crewPaid = DQ.S.coins - c1;
       DQ.S.thiefWay = { heist: 'nonsense' }; const fallback = DQ.thiefWay('heist').id; DQ.S.thiefWay = {};
-      return { refused, started, failKept, spent, haul, coins, fee, crewKit, crewPaid, fallback, job: DQ.thiefJob(n), lvl: n.lvl }; });
+      return { refused, started, failKept, known0, learned, keptWhileLearning, T: DQ.lockInfo(n.id).T, spent, haul, coins, quicker, fee, crewKit, crewPaid, fallback, job: DQ.thiefJob(n), lvl: n.lvl }; });
     assert.ok(hs.refused, 'a heist without its kit does not start'); assert.ok(hs.started && hs.failKept, 'a failed heist keeps the kit: ' + JSON.stringify(hs));
-    assert.ok(hs.spent && hs.haul >= 3 && hs.coins > 0, 'a heist that works spends the kit and brings back coins and the town\'s material: ' + JSON.stringify(hs));
+    assert.ok(hs.known0 === 0 && hs.learned >= 1 && hs.learned < hs.T && hs.keptWhileLearning, 'a good try learns a tumbler and spends nothing: ' + JSON.stringify(hs));
+    assert.ok(hs.spent && hs.haul >= 3 && hs.coins > 0, 'the lock that opens spends the kit and brings back coins and the town\'s material: ' + JSON.stringify(hs));
+    assert.ok(hs.quicker, 'a known combination is quicker');
     assert.ok(hs.crewKit && hs.fee > 0, 'a hired crew uses no kit'); assert.equal(hs.fallback, 'kit', 'an unknown approach falls back quietly'); assert.equal(hs.job, 'heist');
 
     /* 7. farming: hybrids are reachable and grow; lines inherit */

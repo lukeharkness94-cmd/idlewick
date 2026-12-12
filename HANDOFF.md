@@ -1784,3 +1784,20 @@ levels; that needs play.
   coop, up to six the coop and paddock, and a hero who had paid for a third pen keeps the paddock.
 - Costs: `D.BUILD.pen` in js/build_costs.js. The economy sim never buys animals, so it says nothing about pens.
 - Test: `tests/farm-pens.cjs`. Phones show one yard per page.
+
+## Thieving: rooms and locks (12 Dec 2026)
+
+- Rules in `js/thieving_jobs.js`: `D.THIEF_JOB` (the three menus and their levels), `D.BURGLE_PLAN` (each burglary's
+  floors and rooms, the work piece and its dressing, walking order and each room's share of the time),
+  `D.THIEF_WORK` (the furniture kinds: time, coins and the rig's reach), `D.HEIST_LOCK` (each heist's lock: kind,
+  tumblers, dial height, look), `D.HEIST_KNOWN`. Saved in `S.thief` (`locks`, `open`, `burgle`), cleaned by
+  `DQ.thiefState` (unknown ids dropped). `DQ.thiefStep` says what a success pays (a room's share, a tumbler's XP, or an
+  opened lock's coins, kit and haul); `DQ.thiefDone` moves the job on after the roll; engine.js `thieveDone` calls both.
+- Balance: `node scripts/sim-thieving.cjs` works each burglary and heist for 8 game hours at its level and ten over and
+  prints XP, coins, finds and kit an hour (`--root <old js folder>` to compare with a checkout from before).
+- Pictures in `js/thieving_scene.js`: a metre-based painter (`MPX`, the hero's 31 rows over 1.83 m) for the cutaway
+  buildings, furniture (closed and emptied), the lock rooms and the 64 x 64 cards (`A.NODE_BIG['thieve:<id>']`); the
+  frame clock places the set behind the hero, walks the hero from room to room (stairs included), pans sideways and,
+  in a short scene, upwards; `DQ.thiefRigSpec` picks the rig spec per room or lock; `DQ.strikesDone` counts rooms or
+  tumblers for the bar. Sizes in `DQ.REAL_SIZE.BUILDING` and `LOCK`. Tests: `tests/thieving-jobs.cjs`,
+  `tests/real-scale.cjs`, `tests/depth-2a.cjs` (section 6).

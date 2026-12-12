@@ -62,8 +62,10 @@ with a few words and the detail in its tooltip; the long goals show a dim locked
 - **Thieving 40, notoriety**: each town remembers when you are caught there (+1, up to 10); it
   cools a point every 4 minutes of game time, away too, and lowers success at that town's marks by 1.5% a point. A
   wanted poster with five pips shows for the chosen mark's town; marks in another town don't know you.
-- **Thieving's jobs** (11 Dec 2026): the fence and the cased heists are gone. Burglaries (from 6) and heists (from 15,
-  a kit spent on success, no cooldown) are ordinary targets on the Thieving page (`js/thieving_jobs.js`, AGENTS.md).
+- **Thieving's jobs** (12 Dec 2026): the fence and the cased heists are gone. Burglary (from 6) and Heists (from 15)
+  are menus of their own on the Thieving page. A burglary is a building worked room by room, each room paying its share;
+  a heist is one lock whose tumblers are learned one try at a time and kept, the kit spent when it opens, quicker and
+  surer once the combination is known (`js/thieving_jobs.js`, `js/thieving_scene.js`, AGENTS.md).
 - **Farming 50, cross-breeding**: harvesting a crop while a different crop beside it (the plot before or after) is at
   least half grown can, one time in four, give a hybrid seed: Butterspud (potato × pumpkin, Farming 53), Rosehead
   cabbage (cabbage × strawberry, 57) and Honeyberry (strawberry × goldleaf, 61). Each is a real crop with its seed,
