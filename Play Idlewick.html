@@ -16245,283 +16245,403 @@ const hollowking = () => { const F = A.FORM, s = new P(64, 64), pl = s.mat('#6a5
   glint(s, [[10, 14], [55, 12], [6, 30], [58, 34], [52, 6], [12, 6]], '#b08aff'); glint(s, [[11, 13], [54, 11]], '#e0d0ff');
   return s; };
 
-/* ================= the tower bosses at 64 x 64: each the same character as its 32 x 32 sprite, drawn properly large ================= */
+/* ================= the tower bosses at 64 x 64, front on: the 32 x 32 card sprite is this drawing halved, and each one's true profile is in js/pixel_boss_profiles.js ================= */
 
-/* Old Squeak, King of Rats (the Old Granary): sat up on his haunches in a red cloak, a thimble for a crown, a dinner fork
-   for a sceptre and a wedge of stolen cheese */
-const tw_squeak = () => { const s = new P(64, 64), fur = s.mat('#9a8a70'), furD = s.mat('#6a5a48'), cream = s.mat('#d8c8b0'), pink = s.mat('#e0a0a0'), gold = s.mat('#e8c860'), cloak = s.mat('#b0383a'),
-    ermine = s.mat('#efe8dc', { cool: '#3a3a5a' }), fork = s.mat('#b8c0cc', { warm: '#ffffff' }), cheese = s.mat('#f0c040'), tooth = s.mat('#f4ecd8');
-  tube(s, [[20, 58], [9, 60], [3, 54], [4, 46], [10, 41]], 2.4, 1, pink);                                                                        /* the tail */
-  s.poly([[20, 24], [36, 22], [40, 58], [12, 59]], cloak); s.edges(cloak); s.rect(12, 56, 28, 3, ermine); for (const x of [15, 21, 27, 33]) s.dot(x, 57, s.mat('#1a1418'), 2);
-  s.ell(37, 60.5, 5, 2, pink, { flat: 1 });                                                                                                         /* far foot */
-  s.ell(30, 42, 12, 13, fur); s.ell(33, 46, 7, 9, cream);                                                                                        /* the pot belly */
-  s.ell(22, 50, 8, 7, fur); s.line(16, 55, 28, 56, fur, 1); s.ell(24, 60.5, 7, 2.2, pink); for (const x of [29, 31]) s.dot(x, 61, pink, 3);   /* the haunch and a long pink foot */
-  for (let i = 0; i <= 10; i++) s.dot(25 + i * 1.2, 30 + Math.sin(i / 10 * Math.PI) * 5, gold, i % 2 ? 1 : 3); s.ell(31, 36, 2.4, 2.4, gold); s.dot(31, 36, s.mat('#e0403a'), 3);                     /* a chain of office */
-  tube(s, [[25, 35], [21, 42], [25, 46]], 3.4, 2.8, fur); s.poly([[19, 43], [29, 40], [29, 48], [19, 48]], cheese); s.edges(cheese); for (const [x, y] of [[22, 45], [26, 43], [25, 47]]) s.dot(x, y, cheese, 1); s.ell(26, 45, 2.4, 2, pink);
-  /* the fork, held like a sceptre and stood on the floor */
-  s.line(47, 61, 47, 13, fork, 3); s.line(48, 61, 48, 13, fork, 1); s.rect(44, 11, 7, 2, fork); for (const x of [44, 46, 48, 50]) s.rect(x, 4, 1, 7, fork, { flat: x === 44 ? 4 : 3 });
-  tube(s, [[37, 34], [43, 38], [46, 35]], 3.4, 2.8, fur); s.ell(47, 34.5, 2.6, 2.4, pink);
-  /* the head: round ears, a long snout, buck teeth */
-  s.ell(27, 11, 6, 6.5, fur); s.ell(27, 11.5, 3.6, 4.4, pink); s.ell(37, 20, 9, 8, fur); s.poly([[40, 15], [55, 22], [53, 26], [40, 27]], fur); s.edges(fur); s.ell(42, 24, 4, 3.4, cream);
-  s.ell(54.5, 22.5, 2, 1.8, pink); s.rect(48, 26, 3, 3, tooth);
-  s.ell(39, 9, 5, 5.5, fur); s.ell(39, 9.5, 3, 3.6, pink);
+/* ================= Old Squeak, King of Rats (the Old Granary), front on (docs/anatomy/mammals.md tw_squeak; his profile
+   is in js/pixel_boss_profiles.js): a black rat reared up on his hind legs as rats do to look about, crowned and
+   cloaked. From the front a rat is a pear, widest at the haunches: the thighs bulge either side with the knees hidden in
+   the fur, the long plantigrade hind feet set heels down and splayed a little out (from the front they are short), the
+   small hands held at the chest (a rat's forelimbs reach only to its mouth): the right hugs his wedge of stolen cheese,
+   the left holds up the dinner fork he uses for a sceptre. The head a touch large, its snout coming at us (the nose and
+   buck teeth on the centre line, the eyes on the sides), the black rat's big round ears, the thimble for a crown; the
+   red cloak hangs behind him to the floor, and the naked tail props him up behind and curls round to one side. */
+const tw_squeak = () => { const F = A.FORM, s = new P(64, 64), fur = s.mat('#9a8a70'), furD = s.mat('#6a5a48'), cream = s.mat('#d8c8b0'), pink = s.mat('#e0a0a0'), gold = s.mat('#e8c860'), cloak = s.mat('#b0383a'),
+    ermine = s.mat('#efe8dc', { cool: '#3a3a5a' }), fork = s.mat('#b8c0cc', { warm: '#ffffff' }), cheese = s.mat('#f0c040'), tooth = s.mat('#f4ecd8'), lining = s.mat('#7a2228');
+  /* the tail, propping him up behind and curling round on the floor to his right */
+  tube(s, [[24, 56.4], [14, 58.4], [6, 57.6], [3, 53.4], [5.6, 50]], 2.2, .8, pink);
+  /* the cloak behind him, from the shoulders to the floor, its lining showing at the open front, an ermine hem */
+  s.poly([[23, 24], [41, 24], [49.6, 58.4], [14.4, 58.4]], cloak); s.poly([[25, 40], [39, 40], [43, 58.4], [21, 58.4]], lining); s.edges(cloak);
+  s.rect(14, 56, 36, 3, ermine); for (const x of [17, 23, 41, 47]) s.dot(x, 57, s.mat('#1a1418'), 2);
+  /* the hind legs: the thighs bulging out, the knees hidden in them, short shanks to the heels, the feet splayed */
+  s.ell(24, 49.6, 7.2, 7.8, fur); s.ell(40, 49.6, 7.2, 7.8, fur);
+  tube(s, [[24.4, 53], [23.4, 57]], 2.6, 2.2, fur); tube(s, [[39.6, 53], [40.6, 57]], 2.6, 2.2, fur);
+  s.poly([[20.4, 56.6], [26, 56.6], [26.4, 59.6], [17.8, 59.6]], pink); s.poly([[38, 56.6], [43.6, 56.6], [46.2, 59.6], [37.6, 59.6]], pink);
+  /* the body: a pear, the chest narrow under the head, the belly pale */
+  s.ell(32, 44.6, 11.6, 11.4, fur); s.ell(32, 33, 8.6, 8.6, fur); s.ell(32, 43, 6.6, 9.6, cream);
+  /* a chain of office across the chest */
+  for (let i = 0; i <= 10; i++) s.dot(26 + i * 1.2, 27.6 + Math.sin(i / 10 * Math.PI) * 4.6, gold, i % 2 ? 1 : 3); s.ell(32, 32.6, 2.2, 2.2, gold);
+  /* the arms: short, the elbows at the sides, the hands at the chest */
+  tube(s, [[25.6, 28.6], [22.6, 33], [26, 36.4]], 2.8, 2.4, fur); tube(s, [[38.4, 28.6], [41.2, 33.2], [44.2, 33]], 2.8, 2.4, fur); s.ell(45.6, 32.8, 2, 2.2, pink);
+  /* the cheese, hugged to the chest in his right hand */
+  s.poly([[23.4, 34.4], [33.6, 32.6], [33.6, 39], [23.4, 39]], cheese); s.edges(cheese); for (const [x, y] of [[26, 37], [30, 35.4], [31.4, 37.8]]) s.dot(x, y, cheese, 1); s.ell(27, 36.6, 2.2, 1.8, pink);
+  /* the head: big round ears, the skull, the snout coming at us, the nose and the buck teeth on the centre line */
+  s.ell(22.6, 9.4, 5, 5.4, fur); s.ell(41.4, 9.4, 5, 5.4, fur); s.ell(22.8, 9.8, 3.2, 3.6, pink); s.ell(41.2, 9.8, 3.2, 3.6, pink);
+  s.ell(32, 16.6, 8, 7.4, fur); s.ell(32, 21.4, 4.6, 4.2, fur); s.ell(32, 22.6, 3.2, 2.4, cream); s.ell(32, 23.2, 1.8, 1.3, pink);
+  s.rect(30.8, 25.4, 2.4, 2.6, tooth);
   /* the thimble, worn as a crown, a little too small */
-  s.rect(29, 6, 9, 7, gold); s.ell(33.5, 6, 4.5, 2.4, gold); s.rect(28, 12, 11, 2, gold, { flat: 1 }); grain(s, gold, (x, y, l) => (y >= 6 && y <= 11 && (x + y) % 2 === 0 && x % 2 === 0 ? Math.max(1, l - 1) : null));
-  /* form: the cloak falls as one volume, the pot belly is nearest us, the head and snout lit from the top left, the
-     head's shadow on the cloak and chain, the thimble a little cylinder; the reflected edge */
-  const F = A.FORM; F.vol(s, cloak, 25, 38, 16, 22, { max: 3 }); F.vol(s, cream, 32.6, 45, 7, 9, { lift: .15 }); F.vol(s, fur, 30, 42, 12, 13, { pad: .92 });
-  F.vol(s, fur, 38, 19, 9.6, 8.4, { pad: 1 }); F.cast(s, [fur, cloak, cream], 37, 29.6, 8, 2); F.cyl(s, gold, 29, 38, 5, 12); F.cast(s, fur, 33.4, 14.6, 5, 1.2);
-  F.bounce(s, [fur, cloak, cream, pink, cheese]);
+  s.rect(28, 3.6, 8, 6.4, gold); s.ell(32, 3.6, 4, 2, gold); s.rect(27, 9.2, 10, 2, gold, { flat: 1 }); grain(s, gold, (x, y, l) => (y >= 4 && y <= 8 && (x + y) % 2 === 0 && x % 2 === 0 ? Math.max(1, l - 1) : null));
+  /* the fork, held up in his left hand like a sceptre, in front of his ear */
+  s.line(45.4, 44, 45.4, 11, fork, 3); s.line(46.2, 44, 46.2, 11, fork, 1); s.rect(42.4, 9, 7, 2, fork); for (const x of [42.4, 44.4, 46.4, 48.4]) s.rect(x, 2.4, 1, 6.8, fork, { flat: x === 42.4 ? 4 : 3 }); s.ell(45.6, 32.8, 2, 2.2, pink);
+  /* form: the cloak falls behind as one volume, the pear of the body nearest us at the belly, the haunches round, the
+     head's shadow on the chest and chain, the thimble a little cylinder; the reflected edge */
+  F.vol(s, [cloak, lining], 32, 40, 18, 20, { max: 3 }); F.vol(s, fur, 32, 43, 11.6, 11.4, { pad: .95 }); F.vol(s, cream, 31, 41.4, 6.6, 9.6, { lift: .15 });
+  for (const x of [24, 40]) F.vol(s, fur, x - .6, 48.6, 7.2, 7.8, { pad: .95, lift: .05 });
+  F.vol(s, fur, 31, 15.6, 8.4, 7.6, { pad: 1 }); F.vol(s, fur, 31.4, 20.6, 4.6, 4.2, { lift: .2 }); F.cast(s, [fur, cream, cheese], 32, 25.8, 7, 1.8); F.cyl(s, gold, 28, 36, 2, 10); F.cast(s, fur, 32, 12, 6, 1.2);
+  F.bounce(s, [fur, cloak, cream, pink, cheese, lining]);
   s.outline();
-  F.dab(s, 45.4, 17.8, 1.8, 1.6, '#5a4a3a'); F.gaze(s, 45.5, 17.9, { rx: .95, ry: 1.15, col: '#1a1a1a', light: '#ffffff' });
-  s.line(42, 15, 47, 15, furD, 0); s.line(49, 29, 51, 29, s.mat('#3a1a1a'), 0);
-  for (const [y, d] of [[22, -1], [24, 0], [26, 1]]) glint(s, Array.from({ length: 6 }, (_, i) => [56 + i, y + Math.round(d * i / 2)]), '#d8c8b0');
-  s.dot(37, 9, s.mat('#e0403a'), 4);
+  for (const x of [26.4, 37.6]) { F.dab(s, x, 16, 1.7, 1.6, '#5a4a3a'); F.gaze(s, x, 16.1, { rx: .95, ry: 1.15, col: '#1a1a1a', light: '#ffffff' }); }
+  F.ink(s, 32, 23.8, 32, 24.8, '#3a1a1a', .25); F.ink(s, 32, 25.4, 32, 28, '#8a7a68', .2);
+  for (const [y, d] of [[21.4, -1.4], [22.8, 0], [24.2, 1.4]]) { F.ink(s, 37.4, y, 44.6, y + d, '#e8dcc8', .2); F.ink(s, 26.6, y, 19.4, y + d, '#e8dcc8', .2); }
+  s.dot(32, 32.6, s.mat('#e0403a'), 4);
   return s; };
 
-/* The Green Knight (the Watchtower in the Wood): green plate gone to leaf and vine, a mossy beard under the great helm,
-   a leaf-crested helm, an oak shield, and the greenwood greatsword that is still growing */
-const tw_greenknight = () => { const s = new P(64, 64), ar = s.mat('#3e7a4a', { warm: '#f0ffc8' }), arD = s.mat('#28543a'), leaf = s.mat('#9ad060'), leafD = s.mat('#5a9a34'), moss = s.mat('#6aa040'), wood = s.mat('#7a5a32'),
-    rim = s.mat('#a8b4a8'), gold = s.mat('#c8a040'), steel = s.mat('#c8d4c8', { warm: '#ffffff' }), hole = s.mat(['#0a120a', '#0a120a', '#101a10', '#101a10', '#101a10']), glow = s.mat(['#1a3010', '#6ac040', '#a8f070', '#e0ffc0', '#ffffff']);
-  const leafAt = (x, y, m = leaf, r = 1.8) => { s.ell(x, y, r, r * .62, m); };
-  /* the greatsword, upright in the right hand, vines climbing the blade */
-  s.poly([[50, 33], [50, 5], [52, 1], [54, 5], [54, 33]], steel); s.edges(steel); s.line(52, 5, 52, 32, steel, 1);
-  tube(s, [[51, 30], [53, 24], [51, 18], [53, 12], [51, 7]], .9, .6, leafD); for (const [x, y] of [[49, 24], [55, 19], [49, 13], [55, 8]]) leafAt(x, y);
-  /* legs, knee cops and sabatons */
-  for (const [a, m] of [[[[26, 47], [25, 57]], arD], [[[38, 47], [39, 57]], ar]]) { tube(s, a, 4.8, 4.4, m, { flat: 1 }); tube(s, a, 4, 3.6, m); } s.ell(25.5, 51, 3, 2.6, ar); s.ell(38.5, 51, 3, 2.6, ar); s.ell(24, 60, 5.8, 2.6, arD); s.ell(40, 60, 5.8, 2.6, ar);
-  /* a skirt of leaves over the faulds */
-  s.poly([[20, 42], [44, 42], [47, 51], [17, 51]], arD); s.edges(arD); for (const y of [45, 48]) s.line(19, y, 45, y, arD, 1); for (const x of [21, 32, 43]) leafAt(x, 51, leaf, 2.2);
-  /* the breastplate, vines across it */
-  s.ell(32, 32, 12, 11, ar); s.line(32, 24, 32, 40, ar, 1); s.line(33, 24, 33, 40, ar, 3); s.line(24, 23, 40, 23, gold, 3); s.rect(20, 41, 24, 2, gold, { flat: 3 });
-  tube(s, [[21, 27], [26, 32], [32, 30], [37, 35], [43, 31]], .9, .9, moss); for (const [x, y, m] of [[24, 28, leaf], [29, 33, leaf], [35, 31, leaf], [40, 36, leaf], [43, 29, leaf]]) leafAt(x, y, m, 2);
-  /* pauldrons sprouting leaves */
-  for (const x of [19, 45]) { s.ell(x, 24.5, 7, 6, ar); s.line(x - 6, 29, x + 6, 29, gold, 2); for (const [dx, dy, m] of [[-3, -5, leaf], [1, -6, leafD], [4, -4, leaf]]) leafAt(x + dx, 24 + dy, m, 2.2); }
-  /* right arm to the sword's grip */
-  tube(s, [[46, 30], [49, 35], [51, 38]], 4.6, 4, ar, { flat: 1 }); tube(s, [[46, 30], [49, 35], [51, 38]], 3.8, 3.2, ar);
-  s.rect(46, 33, 11, 2, gold); s.rect(51, 35, 2, 8, wood); s.ell(52, 39, 3.4, 3, arD); s.ell(52, 44.5, 1.8, 1.8, gold);
-  /* left arm behind a round oak shield bound in iron, a leaf on its face */
-  tube(s, [[19, 29], [15, 36]], 4, 3.6, arD); s.ell(13, 41, 9, 10, rim); s.ell(13, 41, 7.6, 8.6, wood); for (const x of [10, 16]) s.line(x, 33, x, 49, wood, 1);
-  s.poly([[13, 34], [18, 40], [13, 48], [8, 40]], leaf); s.line(13, 36, 13, 46, leafD, 1); s.edges(leaf);
-  /* a mossy beard spilling from under the great helm */
-  /* the great helm: flat-topped, a visor slit, breath holes, a crest of oak leaves */
-  s.rect(25, 7, 15, 13, ar); s.ell(32.5, 8, 7.5, 4, ar); s.rect(26, 12, 13, 2, hole, { flat: 2 }); for (const [x, y] of [[35, 15], [37, 15], [36, 17], [38, 17]]) s.dot(x, y, hole, 2); s.line(32, 4, 32, 19, ar, 3);
-  for (const [x, y, m, r] of [[32, 2, leaf, 3], [28, 3, leafD, 2.6], [36, 3, leafD, 2.6], [30, 0, leaf, 2], [34, 0, leaf, 2]]) leafAt(x, y, m, r);
-  grain(s, ar, (x, y, l) => (y < 20 && y > 4 ? A.sphere((x + .5 - 32.5) / 8, (y + .5 - 12) / 11) : null));
-  /* form: the helm's shadow on the gorget and breastplate, the breastplate and pauldrons as spheres, the shield a
-     shallow dome nearest us; the reflected edge */
-  const F = A.FORM; F.vol(s, ar, 31, 30.4, 12.4, 11.4, { pad: .98 }); F.cast(s, [ar, gold], 32.5, 21.6, 6, 1.6); F.vol(s, wood, 12, 39.6, 8.4, 9.4, { lift: .08 }); F.vol(s, rim, 12, 39.6, 9.6, 10.6, { pad: 1.02 });
-  F.bounce(s, [ar, arD, wood, rim, steel]);
+/* ================= The Green Knight (the Watchtower in the Wood), front on (owner, 12 Dec 2026: he follows the poem;
+   docs/anatomy/humanoids.md tw_greenknight): Sir Gawain and the Green Knight's "half a giant", green all over: green
+   skin, green hair to his shoulders and a beard like a bush on his chest, red eyes, and no helm, mail or shield. He is
+   dressed, not armoured: a straight green coat tight to his body, broad at the shoulders and chest and slim at the
+   waist under a gold belt, its skirt to mid-thigh; a mantle lined with pale fur hanging behind, its hood thrown back
+   on the shoulders; green hose clinging to his calves, gold spurs at the heels. In one hand the holly bough ("greatest in
+   green when groves are bare"), hanging at his side; in the other the great axe, its butt on the floor and the long
+   bearded head as high as his own, the haft bound in iron. A big man's body at three heads: the hips at 61% of the
+   body below the chin, thigh and shank equal with the knees shown, the elbows at the waist, the hands at the crotch. */
+const tw_greenknight = () => { const F = A.FORM, s = new P(64, 64), skin = s.mat('#b4dc86', { warm: '#f8ffe0' }), hair = s.mat('#3c7a28'), hairD = s.mat('#2a5a1a'), coat = s.mat('#2a7c56', { warm: '#e0ffc0' }), sleeve = s.mat('#2e8a5c'),
+    mantle = s.mat('#1c4a3a'), fur = s.mat('#e6ead8', { cool: '#2a3a4a' }), hose = s.mat('#3e7430'), shoe = s.mat('#264a24'), gold = s.mat('#e0b840', { warm: '#fff4c0' }), wood = s.mat('#6a5630'),
+    iron = s.mat('#6a7a6e'), steel = s.mat('#b8d0b8', { warm: '#ffffff' }), leaf = s.mat('#2e7a2e', { warm: '#d8ffb0' }), berry = s.mat('#d83030', { warm: '#ffd0c0' });
+  const holly = (x, y, a, L = 3.4) => { const c = Math.cos(a), sn = Math.sin(a), pts = [];
+    for (const [t, w] of [[0, 0], [.2, .9], [.35, .5], [.55, 1.1], [.72, .55], [.88, .9], [1, 0]]) pts.push([x + c * L * t - sn * w, y + sn * L * t + c * w]);
+    for (const [t, w] of [[.88, .9], [.72, .55], [.55, 1.1], [.35, .5], [.2, .9]]) pts.push([x + c * L * t + sn * w, y + sn * L * t - c * w]);
+    s.poly(pts, leaf); };
+  /* the mantle behind him, from the shoulders to the calves, its fur lining at the hem */
+  s.poly([[21, 22], [43, 22], [47.6, 52], [16.4, 52]], mantle); s.poly([[16.4, 50.4], [47.6, 50.4], [47.8, 52.6], [16.2, 52.6]], fur);
+  /* the great axe in his left hand: the butt on the floor, the haft bound in iron, the bearded head as high as his */
+  tube(s, [[48.2, 59.4], [48.2, 3]], 1.05, 1.05, wood); for (let y = 8; y < 58; y += 6.4) s.rect(47, y, 2.4, 1.2, iron, { flat: 2 });
+  s.poly([[49, 4], [52, 3.4], [55.4, .8], [58.4, 1.2], [60.4, 5], [61.2, 10], [60.6, 15], [58.6, 19.4], [55.6, 22.4], [53.4, 21.6], [53.2, 16.6], [51.6, 12.4], [49, 12]], steel); s.edges(steel);
+  s.poly([[47.6, 6.4], [43.4, 7.6], [47.6, 9.6]], steel); s.rect(46.8, 3.6, 3, 9.6, iron); s.line(54.6, 6.6, 56.6, 13.4, gold, 3); s.line(56.6, 13.4, 55.6, 18.6, gold, 3);
+  /* the legs in green hose: the right takes his weight, the left knee a little bent and its foot turned out */
+  tube(s, [[28.4, 36], [27.8, 47]], 3.6, 3, hose); tube(s, [[27.8, 47], [27.4, 57.6]], 3, 2, hose); s.ell(27.8, 47, 2.2, 1.8, hose);
+  tube(s, [[35.6, 36], [37, 46.6]], 3.6, 3, hose); tube(s, [[37, 46.6], [37.8, 57.6]], 3, 2, hose); s.ell(37, 46.6, 2.2, 1.8, hose);
+  s.poly([[24.6, 56.4], [30, 56.4], [30.4, 59.6], [22.4, 59.6]], shoe); s.poly([[35, 56.4], [40.4, 56.4], [42.6, 59.6], [35, 59.6]], shoe);
+  /* the hair, spread like a cape behind his shoulders, its locks ending in waves */
+  s.poly([[24.4, 8], [22.4, 18], [21.4, 25.4], [23.4, 26.6], [25, 25.4], [26.6, 26.8], [28.6, 25], [32, 24], [35.4, 25], [37.4, 26.8], [39, 25.4], [40.6, 26.6], [42.6, 25.4], [41.6, 18], [39.6, 8]], hair);
+  /* the coat: broad at the chest and shoulders, slim at the waist, the skirt flaring to mid-thigh */
+  s.poly([[25.4, 32.6], [38.6, 32.6], [42.8, 44.2], [21.2, 44.2]], coat); s.line(32, 34, 32, 43.6, coat, 1);
+  s.poly([[21.6, 23], [42.4, 23], [41.4, 28.6], [38.6, 33.2], [25.4, 33.2], [22.6, 28.6]], coat); s.edges(coat);
+  s.ell(23, 25, 3.8, 3.6, sleeve); s.ell(41, 25, 3.8, 3.6, sleeve);
+  s.rect(25, 32, 14, 2.2, gold); s.ell(32, 33.1, 1.8, 1.6, gold); for (let x = 22.4; x < 42; x += 2.4) s.dot(x, 43.4, gold, 3);
+  /* the hood thrown back: a roll of fur round the shoulders */
+  s.ell(32, 22.6, 11.6, 2.6, fur);
+  /* his right arm hanging, the holly bough in his hand, leaves and berries */
+  tube(s, [[23, 24.6], [21.6, 31.2]], 3.2, 2.8, sleeve); tube(s, [[21.6, 31.2], [20.8, 37.2]], 2.8, 2.4, sleeve); s.rect(18.4, 35.6, 5, 1.6, fur, { flat: 3 }); s.ell(20.8, 38.8, 1.8, 2, skin);
+  tube(s, [[20.2, 40], [15.4, 46.6], [12.6, 51.4]], .7, .45, wood); tube(s, [[16.4, 45.4], [18.6, 50.6]], .5, .4, wood); tube(s, [[14, 49], [9.6, 48.6]], .5, .4, wood);
+  for (const [x, y, a] of [[19, 41.6, 2.2], [17.2, 43, .6], [15, 44.6, 2.6], [15.6, 47.2, .3], [12.6, 47.2, 2.1], [17.6, 47.6, 1.3], [10.8, 49.6, 2.7], [13.6, 51, 1.6], [18.6, 50.6, 1.2], [9.4, 47.2, 3.6], [11.6, 52.8, 1.9]]) holly(x, y, a);
+  for (const [x, y] of [[16.2, 45.2], [17, 46], [15.4, 46.2], [12.8, 49.6], [13.6, 50.4], [18.2, 49.4]]) s.ell(x, y, .75, .75, berry);
+  /* his left arm, the hand round the haft */
+  tube(s, [[41, 24.6], [43, 31.2]], 3.2, 2.8, sleeve); tube(s, [[43, 31.2], [45.6, 36.8]], 2.8, 2.4, sleeve); s.poly([[43.4, 35.4], [47.4, 34.4], [48, 36], [44, 37]], fur, { flat: 3 }); s.ell(47.2, 37.8, 1.8, 2.2, skin);
+  /* the head: long green hair from a parting to the shoulders, a face of green skin, a beard like a bush on his chest */
+  s.ell(32, 9.4, 7.8, 7.2, hair); s.poly([[24.6, 9], [24, 20.6], [26.2, 22.4], [27.2, 13]], hair); s.poly([[39.4, 9], [40, 20.6], [37.8, 22.4], [36.8, 13]], hair);
+  s.ell(32, 12, 6.2, 7.4, skin); s.ell(25.8, 12.6, 1.1, 1.9, skin); s.ell(38.2, 12.6, 1.1, 1.9, skin);
+  s.poly([[26.4, 15], [37.6, 15], [38.6, 20.6], [36.6, 26.6], [32, 29.6], [27.4, 26.6], [25.4, 20.6]], hair); s.edges(hair); for (const x of [29, 32, 35]) s.line(x, 21, x + (x - 32) / 5, 28 - Math.abs(x - 32) / 2, hairD, 1);
+  s.ell(32, 16.8, 3.2, 1.8, skin); s.poly([[31, 10.6], [33, 10.6], [33.6, 15], [32, 15.8], [30.4, 15]], skin);
+  s.poly([[29, 15.6], [32, 14.8], [35, 15.6], [36.4, 18.4], [34.4, 17], [32, 16.4], [29.6, 17], [27.6, 18.4]], hairD);
+  s.poly([[25, 5.6], [32, 2], [39, 5.6], [36.6, 7.4], [32, 5], [27.4, 7.4]], hair);
+  /* form: the coat's chest a broad volume and the skirt below the belt, the beard's shadow on the chest, the hair a dome,
+     the face lit from the top left, the legs as columns with the knees as caps; the reflected edge */
+  F.vol(s, coat, 31, 27, 11, 7, { pad: 1.05 }); F.vol(s, coat, 31.4, 38.6, 11, 6.4); F.cast(s, [coat, fur], 32, 30.4, 6, 2); F.vol(s, mantle, 32, 38, 18, 16, { max: 2 });
+  F.vol(s, hair, 31, 8, 7.8, 7.2); F.vol(s, hair, 31.4, 21, 6.4, 8.6, { lift: .1 }); F.vol(s, skin, 31.2, 11.2, 6.2, 7.4, { pad: 1 }); F.cast(s, skin, 32, 8.6, 6, 1.2);
+  F.vol(s, [sleeve], 22, 30, 4, 8, { lift: .05 }); F.vol(s, [sleeve], 43, 30, 4, 8);
+  for (const [x0, x1] of [[24.4, 31.6], [33.6, 40.6]]) F.cyl(s, hose, x0, x1, 36, 58); for (const x of [27.8, 37]) F.vol(s, hose, x - .4, 46.4, 2.2, 1.8, { lift: .25 });
+  F.cast(s, hose, 32, 44.8, 8, 1, 1); F.cyl(s, wood, 47, 49.4, 3, 59); F.vol(s, steel, 54, 9, 7, 10, { lift: .05 }); F.vol(s, fur, 31, 22, 11, 2.6, { lift: .1 });
+  F.bounce(s, [skin, hair, coat, sleeve, mantle, hose, shoe, fur, leaf]);
   s.outline();
-  for (const x of [29.8, 35.8]) { F.dab(s, x, 12.9, 1.4, .8, '#6ac040'); F.dab(s, x - .2, 12.7, .7, .45, '#e0ffc0'); }
-  glint(s, [[12, 22], [58, 28], [6, 54], [56, 52]], '#a8e070');
+  for (const x of [29.2, 34.8]) { F.dab(s, x, 12.2, 1.6, 1.2, '#4a6e34'); F.gaze(s, x, 12.4, { rx: .85, ry: .95, col: '#d83a2a', core: '#901a14', light: '#fff0e0' }); }
+  F.ink(s, 26.8, 10, 30.6, 10.8, '#2a4a1a', .5); F.ink(s, 37.2, 10, 33.4, 10.8, '#2a4a1a', .5); F.ink(s, 30, 18.2, 34, 18.2, '#2a4a1a', .3);
+  for (const [x0, y0, x1, y1] of [[25.4, 10, 23.4, 24.6], [38.6, 10, 40.6, 24.6], [28, 4.4, 26, 9.6], [36, 4.4, 38, 9.6], [32, 2.6, 32, 4.6]]) F.ink(s, x0, y0, x1, y1, '#2a5a1a', .2);
+  for (const [x, y] of [[16.4, 45], [12.6, 49.4], [18, 49.2]]) F.dab(s, x - .2, y - .2, .25, .25, '#ffe0d0');
+  for (const [x, d] of [[22.4, -1], [41.6, 1]]) { F.dab(s, x + d * 1.4, 58.4, .8, .8, '#e0b840'); F.ink(s, x + d * 1.4, 58.4, x + d * 2.6, 58.4, '#e0b840', .2); }
   return s; };
 
-/* The Keeper of the Lamp (the Old Lighthouse): a stooped old keeper in a pea coat and peaked cap, a beard like sea foam,
-   the great lamp held high and blazing, an oil can in the other hand */
-const tw_keeper = () => { const s = new P(64, 64), coat = s.mat('#3a4a60'), coatD = s.mat('#283448'), skin = s.mat('#d8b8a0'), nose = s.mat('#e0907a'), beard = s.mat('#e8eaec', { cool: '#3a4a6a' }), cap = s.mat('#222a38'),
-    brass = s.mat('#c8983a'), boot = s.mat('#2a2420'), trouser = s.mat('#4a4a52'), lamp = s.mat(['#6a4a10', '#f4c860', '#f4e08a', '#fff4c0', '#ffffff']), pipe = s.mat('#6a4428');
-  /* legs and boots */
-  tube(s, [[27, 48], [26, 57]], 3.6, 3.4, trouser); tube(s, [[36, 48], [37, 57]], 3.6, 3.4, trouser); s.ell(25, 60, 5.6, 2.6, boot); s.ell(38.5, 60, 5.6, 2.6, boot);
-  /* the pea coat: long skirts, a round belly, two rows of brass buttons */
-  s.poly([[20, 23], [43, 23], [47, 53], [16, 53]], coat); s.edges(coat); s.ell(31, 38, 11, 11, coat); s.line(32, 30, 31, 52, coatD, 1);
-  for (const y of [31, 36, 41, 46]) { s.dot(28, y, brass, 4); s.dot(35, y, brass, 3); } s.rect(16, 52, 31, 1, coatD, { flat: 1 });
-  /* left arm down with the oil can, its spout dripping */
-  tube(s, [[21, 27], [17, 35], [17, 41]], 4.4, 3.6, coat, { flat: 1 }); tube(s, [[21, 27], [17, 35], [17, 41]], 3.6, 2.8, coat); s.ell(17, 43, 2.6, 2.4, skin);
-  s.ell(16, 48, 4.6, 3.8, brass); s.rect(13, 43, 6, 2, brass); tube(s, [[13, 47], [8, 42], [6, 41]], 1.2, .7, brass);
-  /* right arm raised, the lamp in its fist */
-  tube(s, [[42, 27], [47, 21], [49, 13]], 4.4, 3.6, coat, { flat: 1 }); tube(s, [[42, 27], [47, 21], [49, 13]], 3.6, 2.8, coat); s.ell(49.5, 11, 2.8, 2.6, skin);
-  s.rect(45, 13, 11, 13, brass); s.rect(47, 15, 7, 9, lamp, { flat: 3 }); s.ell(50.5, 19.5, 2.4, 3, lamp, { flat: 4 }); s.line(50, 15, 50, 23, brass, 2); s.rect(44, 25, 13, 2, brass); s.poly([[45, 13], [50.5, 8], [56, 13]], brass);
-  /* the head: a big red nose, bushy brows, a foam of beard, a short pipe */
-  s.ell(32, 15, 7.5, 7, skin); s.poly([[23, 17], [41, 17], [40, 26], [32, 31], [24, 26]], beard); s.edges(beard); s.ell(32, 20, 5, 2, beard);
-  s.ell(35.5, 17, 2.6, 2.2, nose); s.ell(28.5, 12, 3, 1.5, beard, { flat: 3 }); s.ell(36.5, 12, 3, 1.5, beard, { flat: 3 });
-  s.line(37, 22, 41, 23, pipe, 2); s.rect(41, 20, 2, 3, pipe);
+/* ================= The Keeper of the Lamp (the Old Lighthouse), front on (owner, 12 Dec 2026: he keeps his giant size,
+   2.3 m, drawn with a giant's proportions; docs/anatomy/humanoids.md tw_keeper and Part 1.4): a stout old lighthouse
+   keeper the size of a door, so his head is smaller to his body (about 3.2 heads, under the cap) and his build heavy:
+   the trapezius rising to the jaw so the beard sits on the shoulders, the barrel chest and the belly low over the
+   belt, column legs a little apart with the knees shown, the hips at 61% of the body below the chin. The double-
+   breasted pea coat to the hip with its two columns of brass buttons, the peaked cap and its badge, the beard like sea
+   foam, bushy brows, a red nose and a short pipe. His left arm is raised from a lifted shoulder, the elbow out and the
+   lamp held high over his head and blazing; his right hangs with the oil can, its spout dripping. */
+const tw_keeper = () => { const F = A.FORM, s = new P(64, 64), coat = s.mat('#3a4a60'), coatD = s.mat('#283448'), sleeve = s.mat('#40526a'), skin = s.mat('#d8b8a0'), nose = s.mat('#e0907a'), beard = s.mat('#e8eaec', { cool: '#3a4a6a' }), cap = s.mat('#222a38'),
+    brass = s.mat('#c8983a'), boot = s.mat('#2a2420'), trouser = s.mat('#4a4a52'), lamp = s.mat(['#6a4a10', '#f4c860', '#f4e08a', '#fff4c0', '#ffffff']), pipe = s.mat('#6a4428'), scarf = s.mat('#9a3a34');
+  /* the legs, heavy columns a little apart, the knees shown; the boots broad */
+  tube(s, [[27.4, 35.6], [26.8, 46.4]], 4.4, 3.8, trouser); tube(s, [[26.8, 46.4], [26.4, 56.6]], 3.8, 3.4, trouser); s.ell(26.8, 46.4, 2.6, 2, trouser);
+  tube(s, [[36.6, 35.6], [37.2, 46.4]], 4.4, 3.8, trouser); tube(s, [[37.2, 46.4], [37.6, 56.6]], 3.8, 3.4, trouser); s.ell(37.2, 46.4, 2.6, 2, trouser);
+  s.poly([[22, 54.4], [30.6, 54.4], [31, 59.6], [20.6, 59.6]], boot); s.poly([[33.4, 54.4], [42, 54.4], [43.4, 59.6], [33, 59.6]], boot);
+  /* the pea coat: broad across the shoulders, the barrel chest, the belly low and round, the skirt to the hip */
+  s.poly([[20.6, 22.4], [43.4, 22.4], [44.6, 32], [45.6, 42.6], [18.4, 42.6], [19.4, 32]], coat); s.ell(32, 34.6, 12, 8.6, coat); s.edges(coat);
+  s.poly([[26.6, 22.4], [32, 30.6], [37.4, 22.4], [40.6, 22.4], [32, 33.6], [23.4, 22.4]], coatD); s.line(32, 33, 32, 42, coatD, 1);
+  for (const y of [26.6, 30.6, 34.6, 38.6]) { s.ell(28.4, y, .9, .9, brass); s.ell(35.6, y, .9, .9, brass); } s.rect(18.6, 41.6, 27, 1.2, coatD, { flat: 1 });
+  /* the shoulders: the right low with the hanging arm, the left lifted with the raised one */
+  s.ell(22, 24.6, 4.4, 4, sleeve); s.ell(42.4, 23.4, 4.4, 4.2, sleeve);
+  /* his right arm hanging, the oil can in his fist, the spout dripping */
+  tube(s, [[21.4, 25], [19.6, 30.8]], 3.6, 3.2, sleeve); tube(s, [[19.6, 30.8], [19.2, 36.6]], 3.2, 2.8, sleeve); s.ell(19.4, 38.4, 2.4, 2.2, skin);
+  s.ell(18.8, 45, 4.4, 3.8, brass); s.rect(15.4, 40, 6.8, 2, brass); s.poly([[15.4, 40], [18.8, 38.4], [22.2, 40]], brass); tube(s, [[15.4, 44], [11, 40], [9, 39.2]], 1.1, .6, brass);
+  /* his left arm raised from the lifted shoulder: the elbow out, the forearm up, the lamp held high over his head */
+  tube(s, [[42.6, 23.2], [49, 18]], 3.6, 3.2, sleeve); tube(s, [[49, 18], [50.6, 11.6]], 3.2, 2.8, sleeve); s.ell(50.8, 10.2, 2.4, 2.2, skin);
+  s.rect(46.6, 7.6, 8.4, 1.6, brass); s.rect(47.2, 1.6, 7.2, 6, lamp, { flat: 3 }); s.ell(50.8, 4.6, 2, 2.4, lamp, { flat: 4 }); s.line(47, 1.4, 47, 7.6, brass, 2); s.line(54.6, 1.4, 54.6, 7.6, brass, 2);
+  s.poly([[46.4, 1.6], [50.8, -1.4], [55.2, 1.6]], brass); s.line(50.6, 1.6, 50.6, 7.6, brass, 2);
+  /* a scarf at the throat under the beard */
+  s.ell(32, 22, 7, 2, scarf);
+  /* the head, small for his size: brows, the red nose, the beard like sea foam over the shoulders, a short pipe */
+  s.ell(32, 12.6, 6.4, 6.8, skin); s.ell(25.6, 13.4, 1.2, 1.8, skin); s.ell(38.4, 13.4, 1.2, 1.8, skin);
+  s.poly([[25, 14.6], [39, 14.6], [40.6, 20.4], [38.4, 25.4], [32, 28.4], [25.6, 25.4], [23.4, 20.4]], beard); s.edges(beard); s.ell(32, 17.4, 4.2, 1.8, beard);
+  for (const x of [28.6, 32, 35.4]) s.line(x, 21, x + (x - 32) / 6, 26.6 - Math.abs(x - 32) / 2, beard, 1);
+  s.ell(32.6, 15.2, 2, 1.8, nose); s.ell(29, 10.8, 2.4, 1.1, beard, { flat: 3 }); s.ell(35, 10.8, 2.4, 1.1, beard, { flat: 3 });
+  s.line(34.4, 19, 38.4, 20.2, pipe, 2); s.rect(38, 17.2, 2, 3, pipe);
   /* the peaked cap with its brass badge */
-  s.ell(32, 7, 8.5, 3.6, cap); s.rect(24, 6, 17, 4, cap); s.poly([[23, 10], [41, 10], [44, 12], [25, 12]], coatD); s.ell(32, 8, 1.6, 1.4, brass);
-  column(s, cap, 32, 9);
+  s.ell(32, 6, 7.6, 3, cap); s.rect(24.6, 5.6, 14.8, 3.4, cap); s.poly([[24, 9], [40, 9], [42, 10.8], [22, 10.8]], coatD); s.ell(32, 7, 1.4, 1.2, brass);
+  column(s, cap, 32, 8);
   /* form: the coat as one stout volume with the belly nearest us, the arms their own tubes, the beard's shadow on the
-     chest, the cap's brim over the eyes, the lamp's warm light on the raised sleeve; the reflected edge */
-  const F = A.FORM; F.vol(s, coat, 30, 36, 15, 18, { pad: 1.2 }); F.vol(s, coat, 31, 37, 10, 10, { lift: .12, pad: 1 }); F.vol(s, beard, 31, 22, 9, 9, { lift: .1 }); F.vol(s, skin, 31, 13.6, 7.6, 6.8, { pad: 1 });
-  F.cast(s, coat, 32, 32, 7, 2.4); F.cast(s, skin, 32, 10.4, 8, 1.4); F.vol(s, brass, 15.4, 47, 5, 4.4); F.cast(s, coat, 18.6, 46, 4, 1.4);
-  F.bounce(s, [coat, coatD, trouser, boot, beard, brass, skin]);
+     chest, the cap's peak over the eyes, the lamp's warm light on the raised sleeve; the legs as columns */
+  F.vol(s, coat, 30, 32, 14, 13, { pad: 1.2 }); F.vol(s, coat, 31, 35, 11, 8.6, { lift: .12, pad: 1 }); F.vol(s, beard, 31, 20.6, 8.4, 8, { lift: .1 }); F.vol(s, skin, 31, 12, 6.4, 6.6, { pad: 1 });
+  F.cast(s, [coat, coatD, scarf], 32, 27.4, 7, 2.2); F.cast(s, skin, 32, 10.8, 7, 1.2); F.vol(s, brass, 18, 44, 5, 4.4); F.vol(s, sleeve, 21, 30, 4, 7); F.vol(s, sleeve, 47, 17, 6, 7, { lift: .15 });
+  for (const [x0, x1] of [[22.6, 31.4], [32.6, 41.6]]) F.cyl(s, trouser, x0, x1, 35, 55); for (const x of [26.8, 37.2]) F.vol(s, trouser, x - .4, 46.2, 2.6, 2, { lift: .2 });
+  F.cast(s, trouser, 32, 43.6, 10, 1, 1);
+  F.bounce(s, [coat, coatD, sleeve, trouser, boot, beard, brass, skin, scarf]);
   s.outline();
-  for (const x of [28.8, 35]) { F.dab(s, x, 14.4, 1.4, 1.2, '#b89078'); F.gaze(s, x, 14.6, { rx: .75, ry: .95, col: '#1e1418', light: '#ffffff' }); }
-  /* the beam: rays out of the glass, and smoke from the pipe */
-  for (const a of [-1.1, -.55, 0, .55, 1.1]) for (let r = 8; r <= 13; r++) { const x = Math.round(50.5 + Math.cos(a) * r), y = Math.round(19.5 + Math.sin(a) * r); if (x < 64 && s.get(x, y) == null) s.fix(x, y, r < 11 ? '#fff4b0' : '#e8c860'); }
-  glint(s, [[42, 18], [43, 16], [42, 14]], '#a8b0c0'); glint(s, [[6, 44], [6, 46]], '#6ab8e0');
+  for (const x of [29.2, 34.8]) { F.dab(s, x, 12.8, 1.3, 1.1, '#b89078'); F.gaze(s, x, 13, { rx: .7, ry: .9, col: '#1e1418', light: '#ffffff' }); }
+  for (const y of [26.6, 30.6, 34.6, 38.6]) { F.dab(s, 28.2, y - .2, .3, .3, '#fff0b0'); F.dab(s, 35.4, y - .2, .3, .3, '#fff0b0'); }
+  /* the beam: rays out of the glass, smoke from the pipe, a drip from the spout */
+  for (const a of [-2.6, -1.9, -1.2, -.5, .2]) for (let r = 6; r <= 10; r++) { const x = Math.round(50.8 + Math.cos(a) * r), y = Math.round(4.6 + Math.sin(a) * r); if (x < 64 && y >= 0 && s.get(x, y) == null) s.fix(x, y, r < 8 ? '#fff4b0' : '#e8c860'); }
+  glint(s, [[40, 15], [41, 13], [40, 11]], '#a8b0c0'); glint(s, [[9, 41], [9, 43]], '#6ab8e0');
   return s; };
 
-/* Jarl Rimebeard (Frostspire): a broad jarl in a horned helm and a shaggy fur mantle, his beard frozen into icicles,
-   a frost-rimed round shield on one arm and an axe of ice raised in the other */
-const tw_rimebeard = () => { const s = new P(64, 64), fur = s.mat('#8a7a6a'), furL = s.mat('#a89a88'), mail = s.mat('#5a6a7a'), skin = s.mat('#d8b8a0'), beard = s.mat('#d8ecf6', { cool: '#2a4a6a' }), ice = s.mat('#a8d8f0', { warm: '#ffffff' }),
-    steel = s.mat('#b8c4cc', { warm: '#ffffff' }), horn = s.mat('#e0d4c0'), wood = s.mat('#7a5232'), leather = s.mat('#4a3424'), gold = s.mat('#d8a840'), glow = s.mat(['#0a2a48', '#3aa8ff', '#6ac8ff', '#c8f0ff', '#ffffff']);
-  /* the axe: a long haft, a blade of clear ice */
-  s.line(54, 33, 54, 3, wood, 3); s.line(55, 33, 55, 3, wood, 1); s.poly([[56, 2], [62, 0], [63, 10], [58, 13], [56, 9]], ice); s.edges(ice); s.poly([[53, 4], [49, 5], [53, 8]], steel);
-  /* legs bound in fur boots */
-  tube(s, [[26, 47], [25, 56]], 4.6, 4.2, leather); tube(s, [[38, 47], [39, 56]], 4.6, 4.2, leather); s.ell(24, 59.5, 6.4, 3.2, fur); s.ell(40, 59.5, 6.4, 3.2, fur);
-  for (const x of [21, 25, 37, 41]) s.line(x, 57, x + 1, 61, fur, 1);
-  /* a mail shirt, a skirt, a heavy belt */
-  s.ell(32, 35, 14, 12, mail); s.poly([[19, 43], [45, 43], [47, 51], [17, 51]], mail); s.edges(mail); grain(s, mail, (x, y, l) => ((x + y * 2) % 4 === 0 ? Math.max(1, l - 1) : null));
-  s.rect(18, 42, 28, 3, leather); s.rect(30, 41, 5, 5, gold);
-  /* the right arm, bare to the shoulder, a gold ring on it, the fist on the haft */
-  tube(s, [[47, 29], [52, 24], [54, 17]], 5, 4.6, skin, { flat: 1 }); tube(s, [[47, 29], [52, 24], [54, 17]], 4.4, 3.8, skin); s.rect(49, 23, 6, 2, gold, { flat: 3 }); s.ell(54.5, 15, 3.6, 3.2, skin);
-  /* the round shield on the left arm, frost along its rim, icicles hanging */
-  s.ell(14, 40, 11, 11, steel); s.ell(14, 40, 9.4, 9.4, wood); for (const a of [0, 1, 2, 3]) { const r = a * Math.PI / 2 + .4; s.line(14, 40, 14 + Math.cos(r) * 9, 40 + Math.sin(r) * 9, s.mat('#a05a2a'), 2); }
-  s.ell(14, 40, 3.2, 3.2, steel); s.ell(10, 31, 6, 2.4, ice, { flat: 3 });
-  for (const [x, h] of [[8, 5], [11, 7], [15, 6], [19, 4]]) s.poly([[x - 1, 49], [x, 49 + h], [x + 1, 49]], ice);
-  /* the fur mantle over the shoulders */
-  s.ell(32, 24.5, 18, 7, fur); for (let i = 0; i < 9; i++) s.ell(15.5 + i * 4.1, 29.5 + (i % 2), 2.6, 3, i % 2 ? fur : furL);
-  /* the head under a horned helm with a nasal guard */
-  s.ell(32, 15, 7.5, 7.5, skin);
-  fineEach(s, 22, 3, 43, 13, (px, py, X, Y) => { const nx = (px - 32) / 9.6, ny = (py - 12.6) / 9.2; if (nx * nx + ny * ny <= 1) s.sf(X, Y, steel, A.sphere(nx, ny)); });
-  s.rect(22, 11, 21, 2, steel); s.rect(31, 11, 3, 7, steel); s.dot(32, 6, gold, 4);
-  tube(s, [[24, 9], [18, 7], [14, 1]], 2.6, 1, horn); tube(s, [[40, 9], [46, 7], [50, 1]], 2.6, 1, horn);
-  /* the frozen beard: braids and icicles */
-  s.poly([[23, 17], [41, 17], [42, 27], [37, 35], [32, 40], [27, 35], [22, 27]], beard); s.edges(beard); for (const x of [26, 32, 38]) s.line(x, 22, x, 34 - Math.abs(x - 32) / 2, beard, 1);
-  for (const [x, y, h] of [[26, 33, 5], [29, 37, 6], [32, 40, 7], [35, 37, 6], [38, 33, 5]]) s.poly([[x - 1, y], [x, y + h], [x + 1, y]], ice);
-  s.ell(32, 19.5, 6, 1.8, beard, { flat: 3 });
+/* ================= Jarl Rimebeard (Frostspire), front on (owner, 12 Dec 2026: a frost giant, 2.9 m, with heavy anatomy;
+   docs/anatomy/humanoids.md tw_rimebeard and Part 1.4): a jötunn jarl at about three heads with the heavy body's
+   rules: the head small and low between shoulders whose trapezius rises to the jaw, the barrel chest, the mass and the
+   centre of gravity low; the hips at under half his height, the legs short thick columns set wide with the knees shown,
+   the arms long (the fingertips would reach the knee). The round shield is held by its central grip in his left fist,
+   so it stands in front of his body with its boss at the fist, frost along the rim and icicles hanging off it; his right
+   hand holds Avalanche, his snow-packed maul, shouldered, its head over his right shoulder. A horned helm with a nasal,
+   the shaggy fur mantle over the shoulders, a mail shirt to mid-thigh under a heavy belt, fur boots; the beard frozen
+   into braids and icicles that point down. */
+const tw_rimebeard = () => { const F = A.FORM, s = new P(64, 64), fur = s.mat('#8a7a6a'), furL = s.mat('#a89a88'), mail = s.mat('#5a6a7a'), skin = s.mat('#c8b0a8', { cool: '#2a3a5a' }), beard = s.mat('#d8ecf6', { cool: '#2a4a6a' }), ice = s.mat('#a8d8f0', { warm: '#ffffff' }),
+    steel = s.mat('#b8c4cc', { warm: '#ffffff' }), horn = s.mat('#e0d4c0'), wood = s.mat('#7a5232'), leather = s.mat('#4a3424'), gold = s.mat('#d8a840'), snow = s.mat('#eef6fa', { cool: '#5a7a9a' }), paint = s.mat('#a05a2a'), iron = s.mat('#6a7480');
+  /* Avalanche, shouldered: the haft from his right fist up over the shoulder, the head packed with snow, ice hanging off it */
+  tube(s, [[22.6, 31.4], [10.4, 7.4]], 1.4, 1.3, wood);
+  s.poly([[3.4, 7.6], [11.6, 1.8], [17.4, 9.8], [9.2, 15.6]], iron); s.poly([[3, 6.8], [11.4, .8], [13.6, 3.4], [5.2, 9.2]], snow); s.edges(iron);
+  for (const [x, y, h] of [[5.4, 11.4, 4.6], [8, 13.8, 5.4], [10.6, 14.6, 4]]) s.poly([[x - 1, y], [x, y + h], [x + 1, y]], ice);
+  /* the legs: short thick columns set wide, the knees shown, fur boots wound with thongs */
+  tube(s, [[25.4, 34], [24.4, 46]], 5.4, 5, leather); tube(s, [[24.4, 46], [24, 55]], 4.8, 4.4, leather); s.ell(24.4, 46, 3, 2.2, leather);
+  tube(s, [[38.6, 34], [39.6, 46]], 5.4, 5, leather); tube(s, [[39.6, 46], [40, 55]], 4.8, 4.4, leather); s.ell(39.6, 46, 3, 2.2, leather);
+  s.ell(23.6, 57.6, 6.8, 3.4, fur); s.ell(40.4, 57.6, 6.8, 3.4, fur); for (const x of [19.6, 23.4, 27, 37, 40.6, 44.4]) s.line(x, 54.6, x + .8, 59.4, furL, 1);
+  /* the mail shirt over the barrel chest, the skirt to mid-thigh, the heavy belt low under the belly */
+  s.ell(32, 29.4, 14.4, 10.6, mail); s.poly([[18.4, 34], [45.6, 34], [47.4, 44.2], [16.6, 44.2]], mail); s.edges(mail);
+  s.rect(17.6, 36, 28.8, 3.2, leather); s.rect(29.6, 35.4, 4.8, 4.4, gold);
+  /* the fur mantle over the shoulders, the trapezius under it rising to the jaw */
+  s.ell(32, 22, 19, 6.4, fur); for (let i = 0; i < 10; i++) s.ell(14.6 + i * 3.86, 27 + (i % 2), 2.4, 3, i % 2 ? fur : furL);
+  /* his right arm, long: the upper arm down to the elbow, the forearm up, the fist on the haft at the chest */
+  tube(s, [[18.6, 24], [15.2, 33.4]], 5, 4.4, skin); tube(s, [[15.2, 33.4], [20.6, 28.2]], 4.4, 3.8, skin); s.ell(21.6, 29, 3.4, 3.2, skin); s.rect(13, 28.6, 5, 2.2, gold, { flat: 3 });
+  s.line(21, 30.6, 23.6, 26.4, wood, 2);
+  /* his left arm reaching forward behind the shield */
+  tube(s, [[45.4, 24], [48.4, 33]], 5, 4.4, skin); tube(s, [[48.4, 33], [44, 37.4]], 4.4, 3.8, skin);
+  /* the round shield, its boss at the fist, frost along the rim, icicles hanging */
+  s.ell(42, 38, 11, 11, steel); s.ell(42, 38, 9.4, 9.4, wood); for (const a of [0, 1, 2, 3]) { const r = a * Math.PI / 2 + .4; s.line(42, 38, 42 + Math.cos(r) * 9, 38 + Math.sin(r) * 9, paint, 2); }
+  s.ell(42, 38, 3.2, 3.2, steel); s.ell(37.4, 28.4, 6.4, 2.4, ice, { flat: 3 }); s.ell(47.6, 29.4, 3.6, 1.6, ice, { flat: 3 });
+  for (const [x, h] of [[35, 5], [38, 7], [42, 6.4], [46, 5], [49.4, 3.6]]) s.poly([[x - 1, 46.6 + Math.abs(x - 42) * -.2 + 1], [x, 47.6 + h], [x + 1, 46.6 + Math.abs(x - 42) * -.2 + 1]], ice);
+  /* the head, small and low between the shoulders, under a horned helm with a nasal guard */
+  s.ell(32, 14.2, 6.6, 7.6, skin);
+  A.fineEach(s, 23, 3, 41, 12.6, (px, py, X, Y) => { const nx = (px - 32) / 8.2, ny = (py - 11.4) / 8; if (nx * nx + ny * ny <= 1) s.sf(X, Y, steel, A.sphere(nx, ny)); });
+  s.rect(23.4, 10.6, 17.2, 2, steel); s.rect(31, 10.6, 2, 6.4, steel); s.dot(32, 5.6, gold, 4);
+  tube(s, [[24.6, 9], [19.4, 7.6], [16.4, 2]], 2.3, .9, horn); tube(s, [[39.4, 9], [44.6, 7.6], [47.6, 2]], 2.3, .9, horn);
+  /* the frozen beard: braids and icicles pointing down, over the chest */
+  s.poly([[24.4, 16.6], [39.6, 16.6], [40.6, 25], [36.6, 31.6], [32, 35], [27.4, 31.6], [23.4, 25]], beard); s.edges(beard); for (const x of [27, 32, 37]) s.line(x, 21, x, 31.6 - Math.abs(x - 32) / 2, beard, 1);
+  for (const [x, y, h] of [[27, 30.4, 4.4], [29.6, 33, 5], [32, 35, 6], [34.4, 33, 5], [37, 30.4, 4.4]]) s.poly([[x - 1, y], [x, y + h], [x + 1, y]], ice);
+  s.ell(32, 18.6, 5, 1.6, beard, { flat: 3 });
   /* form: the helm's brow shadow over the eyes, the beard's shadow on the mail, the mantle as one heavy roll, the shield
-     a shallow dome nearest us; the reflected edge */
-  const F = A.FORM; F.cast(s, skin, 32, 13.4, 7.4, 1.6); F.cast(s, mail, 32, 38, 7, 3); F.vol(s, [fur, furL], 31, 25, 19, 8, { max: 3 }); F.vol(s, wood, 13, 38.6, 9, 9, { lift: .08 });
-  F.vol(s, mail, 31, 33, 14, 12, { pad: .96 }); grain(s, mail, (x, y, l) => ((x + y * 2) % 4 === 0 ? Math.max(1, l - 1) : null));
-  F.bounce(s, [fur, furL, mail, skin, leather, wood, steel, beard]);
+     a shallow dome nearest us, the legs columns with the knees as caps; the reflected edge */
+  F.cast(s, skin, 32, 12.6, 6.6, 1.6); F.cast(s, mail, 32, 34, 8, 3); F.vol(s, [fur, furL], 31, 23.4, 20, 7, { max: 3 }); F.vol(s, wood, 41, 36.6, 9, 9, { lift: .1 });
+  F.vol(s, mail, 31, 29, 14.4, 11, { pad: .98 }); grain(s, mail, (x, y, l) => ((x + y * 2) % 4 === 0 ? Math.max(1, l - 1) : null));
+  F.vol(s, skin, 17, 29, 5, 6); F.cyl(s, leather, 19.6, 30, 34, 55); F.cyl(s, leather, 34, 44.4, 34, 55); for (const x of [24.4, 39.6]) F.vol(s, leather, x - .4, 45.8, 3, 2.2, { lift: .2 }); F.cast(s, leather, 32, 45, 12, 1.2, 1);
+  F.vol(s, snow, 8, 4, 5, 3, { lift: .1 });
+  F.bounce(s, [fur, furL, mail, skin, leather, wood, steel, beard, iron]);
   s.outline();
-  for (const x of [28.6, 36.6]) { F.dab(s, x, 14.8, 1.6, 1.2, '#3a2a28'); F.dab(s, x, 14.9, 1.1, .9, '#6ac8ff'); F.dab(s, x - .3, 14.6, .5, .45, '#ffffff'); }
-  s.line(27, 13, 30, 13, s.mat('#e8f4fa'), 4); s.line(35, 13, 38, 13, s.mat('#e8f4fa'), 4);
-  glint(s, [[5, 20], [60, 26], [3, 56], [59, 44], [47, 2]], '#e8f8ff');
+  for (const x of [28.8, 35.2]) { F.dab(s, x, 14.4, 1.5, 1.2, '#3a2a28'); F.dab(s, x, 14.5, 1, .9, '#6ac8ff'); F.dab(s, x - .3, 14.2, .45, .4, '#ffffff'); }
+  F.ink(s, 26.4, 12.6, 30, 13.2, '#e8f4fa', .55); F.ink(s, 37.6, 12.6, 34, 13.2, '#e8f4fa', .55);
+  glint(s, [[5, 22], [60, 20], [3, 52], [58, 54], [14, 1]], '#e8f8ff');
   return s; };
 
-/* The Drowned Abbot (the Sunken Belfry): a tall drowned churchman in a sodden cope and mitre, weed hanging off him,
-   barnacles on his cheek, a crozier in one hand and a censer whose smoke runs down, not up */
-const tw_abbot = () => { const s = new P(64, 64), robe = s.mat('#3a5a52'), robeD = s.mat('#223832'), cope = s.mat('#5a3a4a'), bone = s.mat('#c8d4c0', { cool: '#1a3a3a' }), weed = s.mat('#3a8a5a'),
-    gold = s.mat('#c8a848'), mitre = s.mat('#d8d0b0'), barn = s.mat('#e8e4d8'), hole = s.mat(['#081410', '#081410', '#0e1c18', '#0e1c18', '#0e1c18']), glow = s.mat(['#0a3028', '#3ac8a0', '#9af0d0', '#e0fff4', '#ffffff']);
-  /* the crozier, its crook curled at the top */
-  s.line(50, 61, 50, 8, gold, 3); s.line(51, 61, 51, 8, gold, 1); tube(s, [[50.5, 9], [51, 3], [55, 1], [58, 4], [57, 8], [55, 9]], 1.4, 1.1, gold);
-  /* the robe to the ground, a ragged hem with weed trailing from it, bony feet */
-  const hem = []; for (let x = 50, i = 0; x >= 14; x -= 3, i++) hem.push([x, i % 2 ? 58 : 61]); s.poly([[22, 20], [42, 20], [50, 61], ...hem, [14, 61]], robe); s.edges(robe);
-  for (const x of [24, 30, 36, 42]) s.line(x, 28, x + (x - 32) / 6, 58, robeD, 1);
-  s.ell(25, 61, 3.4, 1.6, bone); s.ell(38, 61, 3.4, 1.6, bone);
-  /* the cope over the shoulders, a gold border, a clasp */
-  s.poly([[21, 21], [43, 21], [46, 40], [32, 46], [18, 40]], cope); s.edges(cope); s.line(18, 40, 32, 46, gold, 3); s.line(32, 46, 46, 40, gold, 2); s.rect(30, 26, 4, 19, gold); s.line(30, 26, 30, 44, gold, 3); for (const y of [30, 35, 40]) s.dot(32, y, s.mat('#3a8a7a'), 3); s.ell(32, 25, 2.4, 2, gold);
-  /* weed hanging off everything */
-  for (const [x, y, l] of [[20, 38, 14], [27, 44, 12], [36, 44, 10], [44, 38, 16], [16, 50, 9]]) tube(s, [[x, y], [x + 1, y + l / 2], [x - 1, y + l]], .9, .5, weed);
-  /* right arm out to the crozier, a wide dripping sleeve */
-  tube(s, [[41, 24], [46, 30], [48, 34]], 3.6, 3.2, robe); s.ell(47, 35, 4, 3.4, robeD); s.ell(49.5, 34, 2.2, 2.2, bone);
-  /* left arm down holding the censer's chain */
-  tube(s, [[23, 24], [18, 31], [16, 37]], 3.6, 3.2, robe); s.ell(16, 38, 4, 3.4, robeD); s.ell(15, 40.5, 2.2, 2.2, bone);
-  for (let y = 42; y <= 46; y++) s.dot(14 + (y % 2), y, gold, 3);
-  s.ell(14, 50, 4.4, 3.8, gold); s.rect(11, 46, 7, 2, gold); s.poly([[11, 46], [14, 43], [17, 46]], gold); for (const x of [12, 14, 16]) s.dot(x, 50, hole, 2);
-  /* the cowl, the drowned face: sunken sockets, an open jaw, barnacles */
-  s.ell(32, 16, 9, 9, robeD); s.ell(32, 16, 6, 6.6, bone);
-  for (const [x, y] of [[27, 18], [26, 16], [37, 19]]) s.dot(x, y, barn, 4);
-  /* the mitre, two peaks, a gold band, a dripping lappet of weed */
-  s.poly([[25, 11], [25, 4], [31, -1], [32, 1], [33, -1], [39, 4], [39, 11]], mitre); s.edges(mitre); s.rect(25, 9, 15, 2, gold, { flat: 3 }); s.line(32, 1, 32, 9, gold, 2);
-  tube(s, [[38, 6], [41, 10], [40, 16]], .9, .6, weed);
-  /* form: the robe falls as one tall volume, the cope a rounded cape over the shoulders nearest us, the cowl's shadow on
-     the brow, the mitre a tall cylinder; the reflected edge */
-  const F = A.FORM; F.vol(s, robe, 30, 38, 16, 26); F.vol(s, cope, 30.6, 31, 13, 13, { lift: .08 }); F.vol(s, bone, 31.4, 15.4, 6.4, 7);
-  F.cast(s, bone, 32, 11.4, 6, 1.6); F.cast(s, [cope, gold], 32, 24.4, 6, 1.6); F.cyl(s, mitre, 25, 39, -1, 9); F.vol(s, robeD, 31.4, 15, 9, 9, { max: 2 });
-  F.bounce(s, [robe, robeD, cope, bone, mitre]);
+/* ================= The Drowned Abbot (the Sunken Belfry), front on (docs/anatomy/humanoids.md tw_abbot, Parts 1.5, 1.6
+   and drowned_sailor): an old abbot, drowned, about 2.5 heads under the mitre. The old body's posture: the upper back
+   rounded so the shoulders come forward and the head sits low and ahead between them, the knees a little bent under the
+   alb, his weight on the crozier in his left hand (its crook turned outward). The chasuble hangs from both shoulders in a
+   bell with the arms under it, its gold column down the front; the wet alb clings in a few tight folds and drips at a
+   ragged hem with weed trailing from it, pale wrinkled feet below. The mitre seen face-on shows one peak, its lappets
+   hanging behind; under it the drowned face: grey-green skin drawn to the bone, sunken sockets with a glow in them, the
+   jaw fallen open, barnacles on the cheek; the hump of his back rises behind the head. His right hand holds the censer, whose smoke runs down, not up. */
+const tw_abbot = () => { const F = A.FORM, s = new P(64, 64), robe = s.mat('#3a5a52'), robeD = s.mat('#223832'), cope = s.mat('#5a3a4a'), bone = s.mat('#b8c8b4', { cool: '#1a3a3a' }), weed = s.mat('#3a8a5a'),
+    gold = s.mat('#c8a848'), mitre = s.mat('#d8d0b0'), barn = s.mat('#e8e4d8'), hole = s.mat(['#081410', '#081410', '#0e1c18', '#0e1c18', '#0e1c18']), sleeve = s.mat('#44665c');
+  /* the crozier in his left hand, planted beside him, the crook turned outward */
+  tube(s, [[48.8, 59.6], [48.8, 6.4]], 1.1, 1, gold); tube(s, [[48.8, 7.4], [49.4, 2.6], [53, .6], [56.4, 2.6], [56.2, 6.6], [53.4, 7.6]], 1.4, 1.1, gold); s.ell(48.8, 9.6, 1.8, 1.2, gold);
+  /* pale wrinkled feet under the hem */
+  s.ell(26.6, 58.8, 3.4, 1.6, bone); s.ell(37.6, 58.8, 3.4, 1.6, bone);
+  /* the wet alb to the floor, clinging in a few tight folds over the bent knees, a ragged dripping hem */
+  const hem = []; for (let x = 47.6, i = 0; x >= 16.4; x -= 3.4, i++) hem.push([x, i % 2 ? 56.4 : 58.6]);
+  s.poly([[24.4, 26], [39.6, 26], [44.6, 44], [47.6, 58.6], ...hem, [16.4, 58.6], [19.4, 44]], robe); s.edges(robe);
+  for (const [x0, x1] of [[26, 25], [32, 32.2], [38, 39]]) s.line(x0, 46, x1, 56.4, robeD, 1); s.line(24, 48.6, 29, 47.6, robeD, 1); s.line(40, 48.6, 35, 47.6, robeD, 1);
+  /* the chasuble: a bell from both shoulders over the arms, the gold column down its front, weed hanging from its edge */
+  s.poly([[24, 23.4], [40, 23.4], [44.6, 30], [47.4, 45.6], [40, 48.4], [32, 49.4], [24, 48.4], [16.6, 45.6], [19.4, 30]], cope); s.edges(cope);
+  s.rect(29.8, 24.4, 4.4, 24.6, gold); s.line(29.8, 25, 29.8, 48.6, gold, 3); for (const y of [30, 36, 42]) s.dot(32, y, s.mat('#3a8a7a'), 3);
+  for (const [x, y, l] of [[18.6, 44.6, 11], [24.6, 47.4, 8], [39.6, 47.4, 9], [46, 44.6, 7]]) tube(s, [[x, y], [x + 1, y + l / 2], [x - 1, y + l]], .9, .5, weed);
+  /* his right hand from under the chasuble, the censer on its chain */
+  tube(s, [[20.4, 39], [18.6, 41.6]], 2.4, 2.2, sleeve); s.ell(17.8, 42.6, 2, 2, bone);
+  for (let y = 44; y <= 48; y++) s.dot(17 + (y % 2), y, gold, 3);
+  s.ell(17.4, 52, 4.2, 3.6, gold); s.rect(14.4, 48.2, 6, 2, gold); s.poly([[14.4, 48.2], [17.4, 45.4], [20.4, 48.2]], gold); for (const x of [15.4, 17.4, 19.4]) s.dot(x, 52, hole, 2);
+  /* his left hand from under the chasuble, round the crozier */
+  tube(s, [[43.6, 36], [46.4, 37.6]], 2.4, 2.2, sleeve); s.ell(48.4, 38, 2, 2.2, bone);
+  /* the head, low and ahead between the rounded shoulders: the amice behind it, the drowned face */
+  s.ell(32, 22, 9.4, 5.4, cope); s.poly([[26, 11], [24.4, 21.6], [26.2, 22.2], [27, 12]], mitre); s.poly([[38, 11], [39.6, 21.6], [37.8, 22.2], [37, 12]], mitre); s.ell(32, 23, 5, 1.6, robeD);
+  s.ell(32, 16, 6, 7, bone); s.ell(32, 21.4, 3.6, 2.4, bone);
+  for (const [x, y] of [[27, 18], [26.4, 16], [37, 19]]) s.dot(x, y, barn, 4);
+  /* the mitre face-on: one peak, the gold circlet and the band up its middle */
+  s.poly([[25.6, 11.6], [25.6, 4.6], [32, -.4], [38.4, 4.6], [38.4, 11.6]], mitre); s.edges(mitre); s.rect(25.6, 9.6, 12.8, 2, gold, { flat: 3 }); s.line(32, .6, 32, 9.6, gold, 2);
+  tube(s, [[37.6, 6.4], [40.6, 10], [40, 15.4]], .9, .6, weed);
+  /* form: the alb falls as one tall volume, the chasuble a rounded bell over the shoulders nearest us, the mitre's shadow on
+     the brow; the reflected edge */
+  F.vol(s, robe, 30, 44, 16, 18); F.vol(s, cope, 30.6, 34, 14, 15, { lift: .08 }); F.vol(s, bone, 31.4, 15.4, 6, 7);
+  F.cast(s, bone, 32, 12.6, 6, 1.6); F.cast(s, [cope, gold], 32, 25, 6, 1.8); F.cyl(s, mitre, 25.6, 38.4, -1, 11); F.vol(s, cope, 31, 20.6, 9.4, 5.4, { max: 2 }); F.vol(s, gold, 16.6, 51, 4.2, 3.6);
+  F.bounce(s, [robe, robeD, cope, bone, mitre, sleeve]);
   s.outline();
-  for (const x of [29.6, 34.6]) { F.dab(s, x, 14.4, 1.8, 1.7, '#0e1c18'); F.dab(s, x + .1, 14.8, .8, .95, '#3ac8a0'); F.dab(s, x - .2, 14.4, .45, .45, '#e0fff4'); }
-  F.dab(s, 32, 19.8, 2.4, 1.4, '#0e1c18'); F.dab(s, 31, 19.2, .5, .5, '#c8d4c0'); F.dab(s, 33, 19.2, .5, .5, '#c8d4c0');
-  /* the smoke going down, and bubbles going up */
-  glint(s, [[13, 55], [15, 56], [12, 57], [14, 58], [11, 59], [16, 59], [13, 60], [10, 61], [15, 61], [12, 62], [17, 62], [9, 62]], '#9ab8b0'); glint(s, [[14, 56], [13, 59], [12, 61]], '#c8dcd8');
-  for (const [x, y] of [[44, 14], [46, 9], [43, 4], [20, 8]]) glint(s, [[x, y - 1], [x - 1, y], [x + 1, y], [x, y + 1]], '#9af0d0');
-  glint(s, [[48, 39], [47, 42], [17, 44]], '#6ab8c8');
+  for (const x of [29.6, 34.4]) { F.dab(s, x, 15.4, 1.8, 1.7, '#0e1c18'); F.dab(s, x + .1, 15.8, .8, .95, '#3ac8a0'); F.dab(s, x - .2, 15.4, .45, .45, '#e0fff4'); }
+  F.dab(s, 32, 21.6, 2.2, 1.8, '#0e1c18'); F.dab(s, 31, 20.4, .5, .5, '#c8d4c0'); F.dab(s, 33, 20.4, .5, .5, '#c8d4c0'); F.ink(s, 31.6, 17, 32, 18.6, '#6a7a6a', .3);
+  /* the smoke going down, and bubbles going up; drips off the hem */
+  glint(s, [[16, 57], [18, 58], [15, 59], [17, 60], [14, 61], [19, 61], [16, 62], [13, 62], [18, 62]], '#9ab8b0'); glint(s, [[17, 58], [16, 60]], '#c8dcd8');
+  for (const [x, y] of [[44, 15], [46, 10], [43, 5], [20, 8]]) glint(s, [[x, y - 1], [x - 1, y], [x + 1, y], [x, y + 1]], '#9af0d0');
+  glint(s, [[22, 60], [41, 60], [47, 61]], '#6ab8c8');
   return s; };
 
-/* Forge-Mother Ashka (the Cinder Stack): a broad old smith with flame-red hair, goggles pushed up, a scorched leather
-   apron and arms like anvils, a sledge raised high and a white-hot billet held in her tongs */
-const tw_ashka = () => { const s = new P(64, 64), skin = s.mat('#8a4a3a', { warm: '#ffd0a0' }), hair = s.mat('#e0602a', { warm: '#ffe080' }), apron = s.mat('#6a4430'), shirt = s.mat('#a8a090'), trouser = s.mat('#4a3a34'),
-    boot = s.mat('#2e221c'), glove = s.mat('#3a2a20'), iron = s.mat('#5a5a66', { warm: '#d8e0ff' }), wood = s.mat('#7a5232'), brass = s.mat('#c8a04a'), lens = s.mat('#8ad0e0', { warm: '#ffffff' }),
+/* ================= Forge-Mother Ashka (the Cinder Stack), front on (docs/anatomy/humanoids.md tw_ashka, Part 1.4): a
+   fire giant's smith, a heavy woman of 2.7 m at three heads. Shoulders a head and a half wide and the hips as wide, a
+   deep chest and a strong belly, the legs a real length under the apron (the hips at 61% of the body below the chin,
+   thigh and shank equal, the knees shown), set wide. Her right arm is raised for the blow from a lifted shoulder, the
+   elbow above it and the fist up beside her head, choked up on the sledge so its head rides high and its haft hangs
+   behind the forearm; her left hangs forward with the tongs and the white-hot billet. The leather apron hangs from a
+   strap round her neck and ties at the waist, sagging across the chest between the straps and falling to the knee over
+   a shirt with the sleeves rolled up; flame-red hair rising in points like a fire, goggles pushed up on the brow. */
+const tw_ashka = () => { const F = A.FORM, s = new P(64, 64), skin = s.mat('#8a4a3a', { warm: '#ffd0a0' }), hair = s.mat('#e0602a', { warm: '#ffe080' }), apron = s.mat('#6a4430'), shirt = s.mat('#a8a090'), trouser = s.mat('#4a3a34'),
+    boot = s.mat('#2e221c'), glove = s.mat('#3a2a20'), iron = s.mat('#5a5a66', { warm: '#d8e0ff' }), wood = s.mat('#7a5232'), brass = s.mat('#c8a04a'), lens = s.mat('#8ad0e0', { warm: '#ffffff' }), strap = s.mat('#4a2e20'),
     hot = s.mat(['#6a1800', '#ff6a1a', '#ffb040', '#ffe080', '#ffffff']);
-  /* the sledge, raised: a long haft, a heavy head with one face glowing */
-  s.line(53, 26, 53, 6, wood, 3); s.line(54, 26, 54, 6, wood, 1); s.rect(45, 0, 16, 7, iron); s.rect(59, 1, 2, 5, hot, { flat: 3 }); s.rect(45, 0, 2, 7, iron, { flat: 1 });
-  /* legs and boots */
-  tube(s, [[26, 47], [25, 56]], 4.4, 4, trouser); tube(s, [[38, 47], [39, 56]], 4.4, 4, trouser); s.ell(24, 59.5, 6.2, 3, boot); s.ell(40, 59.5, 6.2, 3, boot);
-  /* a broad body in a rolled-sleeve shirt, the leather apron over it */
-  s.ell(32, 34, 13, 12, shirt); s.poly([[22, 26], [42, 26], [45, 55], [19, 55]], apron); s.edges(apron); s.rect(26, 40, 12, 7, apron, { flat: 1 }); s.line(26, 40, 37, 40, apron, 3);
-  for (const [x, y] of [[23, 27], [41, 27], [20, 52], [44, 52]]) s.dot(x, y, brass, 4); for (const [x, y] of [[30, 33], [34, 50], [23, 46], [40, 36]]) s.dot(x, y, apron, 0);
-  /* the left arm down and forward, tongs gripping a white-hot billet */
-  s.ell(19, 27, 6.4, 5.6, skin); tube(s, [[18, 30], [15, 38], [16, 43]], 4.8, 4.4, skin, { flat: 1 }); tube(s, [[18, 30], [15, 38], [16, 43]], 4.4, 3.8, skin); s.ell(16, 45, 3.6, 3.2, glove);
-  s.line(15, 47, 9, 52, iron, 2); s.line(17, 47, 11, 53, iron, 1); s.rect(3, 51, 9, 4, hot, { flat: 3 }); s.line(3, 51, 11, 51, hot, 4);
-  /* the right arm up, a biceps like a loaf, the glove on the haft */
-  s.ell(45, 27, 6.4, 5.6, skin); tube(s, [[46, 29], [51, 23], [53, 14]], 4.8, 4.4, skin, { flat: 1 }); tube(s, [[46, 29], [51, 23], [53, 14]], 4.4, 3.8, skin); s.ell(50, 23, 4, 3.6, skin); s.ell(53.5, 12, 3.8, 3.4, glove);
-  /* the head: wild flame hair, goggles up on the brow */
-  for (const [x, y, h] of [[23, 10, 9], [27, 7, 11], [32, 6, 12], [37, 7, 11], [41, 10, 9]]) s.poly([[x - 3, y + 3], [x + (x - 32) / 5, y - h + 3], [x + 3, y + 3]], hair);
-  s.ell(32, 11, 10, 6, hair); s.ell(32, 16, 7.4, 7.4, skin); s.rect(24, 10, 16, 2, s.mat('#3a2a20'));
-  s.ell(28.5, 10.5, 2.8, 2.4, brass); s.ell(35.5, 10.5, 2.8, 2.4, brass); s.ell(28.5, 10.5, 1.6, 1.4, lens); s.ell(35.5, 10.5, 1.6, 1.4, lens);
-  s.ell(25, 19, 1.6, 2.6, hair); s.ell(39, 19, 1.6, 2.6, hair);
-  /* form: the apron as a rounded front over the belly (nearest us), the shirt's chest under the chin's shadow, the
-     heavy arms their own volumes, the goggles' shadow on the brow; the reflected edge */
-  const F = A.FORM; F.vol(s, apron, 31, 40, 13, 16, { lift: .05 }); F.vol(s, shirt, 31, 32, 12, 10); F.cast(s, [shirt, apron], 32, 24.6, 7, 2.2); F.cast(s, skin, 32, 12.6, 7, 1.4);
-  F.vol(s, skin, 31, 14.6, 7.8, 7.8, { pad: 1 }); F.cast(s, skin, 23.6, 30, 1.6, 4); F.cast(s, skin, 40.4, 30, 1.6, 4);
+  /* the sledge, choked up in her raised right fist: the head high, the haft hanging behind the forearm */
+  tube(s, [[14.8, 6], [13.4, 25.6]], 1.1, 1.2, wood); s.rect(6, .6, 17, 6.4, iron); s.rect(6, 1.4, 2, 4.8, hot, { flat: 3 }); s.rect(21, .6, 2, 6.4, iron, { flat: 1 });
+  /* the legs, set wide, a real length under the apron; the knees shown; heavy boots */
+  tube(s, [[26.4, 35.4], [24.6, 46.4]], 4.6, 4.2, trouser); tube(s, [[24.6, 46.4], [23.4, 56.4]], 4, 3.4, trouser);
+  tube(s, [[37.6, 35.4], [39.4, 46.4]], 4.6, 4.2, trouser); tube(s, [[39.4, 46.4], [40.6, 56.4]], 4, 3.4, trouser);
+  s.poly([[18.6, 54.4], [27.4, 54.4], [27.8, 59.6], [16.6, 59.6]], boot); s.poly([[36.6, 54.4], [45.4, 54.4], [47.4, 59.6], [36.2, 59.6]], boot);
+  /* the body: the deep chest and the strong belly in the shirt, the shoulders a head and a half wide */
+  s.ell(32, 30.4, 12.4, 10.4, shirt); s.poly([[20.4, 24], [43.6, 24], [45, 37], [19, 37]], shirt);
+  /* the apron: the strap round the neck, the bib sagging across the chest, tied at the waist, to the knee */
+  s.poly([[24.6, 24.4], [39.4, 24.4], [41.4, 33], [46.6, 47.6], [17.4, 47.6], [22.6, 33]], apron); s.edges(apron);
+  s.line(24.6, 26.6, 39.4, 26.6, apron, 1); s.line(25.4, 29, 38.6, 29, apron, 3); s.rect(20.4, 33.4, 23.2, 1.8, strap); s.line(26.6, 18.6, 25, 24.6, strap, 2); s.line(37.4, 18.6, 39, 24.6, strap, 2);
+  s.rect(26.4, 38.6, 11.2, 5, apron, { flat: 1 }); s.line(26.4, 38.6, 37.4, 38.6, apron, 3);
+  for (const [x, y] of [[24.8, 25.2], [39.2, 25.2], [18.6, 46.4], [45.4, 46.4]]) s.dot(x, y, brass, 4); for (const [x, y] of [[30, 31], [34, 45], [22, 42], [40, 36]]) s.dot(x, y, apron, 0);
+  /* her left arm, massive, hanging forward with the tongs and the billet */
+  s.ell(45, 25.4, 5.6, 5.2, shirt); tube(s, [[45.6, 27.4], [47.4, 32.4]], 4.6, 4.2, skin); tube(s, [[47.4, 32.4], [46.4, 39]], 4.4, 3.8, skin); s.ell(46.4, 41, 3.4, 3, glove);
+  s.line(47, 43, 53.6, 49.4, iron, 2); s.line(45.4, 43.4, 51.6, 50.4, iron, 1); s.rect(52.4, 48.6, 9.6, 4, hot, { flat: 3 }); s.line(52.4, 48.6, 61.6, 48.6, hot, 4);
+  /* her right arm raised from the lifted shoulder: the elbow above it and out, the fist up beside the head */
+  s.ell(19.4, 23.4, 5.6, 5.4, shirt); tube(s, [[19, 22], [12.6, 15.6]], 4.8, 4.4, skin); s.ell(13.6, 17.6, 4, 3.6, skin); tube(s, [[12.6, 15.6], [14.6, 9]], 4.4, 3.8, skin); s.ell(14.8, 7.8, 3.4, 3, glove);
+  /* the head: flame hair rising in points, the goggles pushed up on the brow */
+  for (const [x, y, h] of [[24.4, 8, 7], [27.6, 5, 9], [32, 4, 10], [36.4, 5, 9], [39.6, 8, 7]]) s.poly([[x - 2.8, y + 3], [x + (x - 32) / 5, y - h + 3], [x + 2.8, y + 3]], hair);
+  s.ell(32, 9.4, 8.6, 5.4, hair); s.ell(32, 14, 6.6, 7.2, skin); s.rect(25, 8.2, 14, 1.8, strap);
+  s.ell(28.6, 8.8, 2.6, 2.2, brass); s.ell(35.4, 8.8, 2.6, 2.2, brass); s.ell(28.6, 8.8, 1.5, 1.3, lens); s.ell(35.4, 8.8, 1.5, 1.3, lens);
+  s.ell(25.4, 17, 1.4, 2.6, hair); s.ell(38.6, 17, 1.4, 2.6, hair);
+  /* form: the apron a rounded front over the belly nearest us, the chest under the chin's shadow, the arms their own
+     volumes, the goggles' shadow on the brow, the legs columns with the knees as caps; the reflected edge */
+  F.vol(s, apron, 31, 38, 13, 13, { lift: .05 }); F.vol(s, shirt, 31, 29, 13, 9); F.cast(s, [shirt, apron], 32, 24.4, 5, 1.4); F.cast(s, skin, 32, 10.8, 6.6, 1.2);
+  F.vol(s, skin, 31, 13, 6.6, 7.2, { pad: 1 }); F.vol(s, skin, 46, 34, 5, 8, { lift: .05 }); F.vol(s, skin, 14, 14, 5, 8, { lift: .15 }); F.vol(s, shirt, 18.6, 22.4, 5.6, 5.4, { lift: .1 }); F.vol(s, shirt, 44.4, 24.6, 5.6, 5.2);
+  for (const [x0, x1] of [[19.6, 30], [34, 44.6]]) F.cyl(s, trouser, x0, x1, 46, 56); F.cast(s, trouser, 32, 48.6, 12, 1, 1);
   F.bounce(s, [skin, apron, shirt, trouser, boot, glove, hair]);
   s.outline();
-  for (const x of [29, 35]) { F.dab(s, x, 15.6, 1.5, 1.3, '#5a2a20'); F.gaze(s, x, 15.7, { rx: .8, ry: 1, col: '#ffb030', core: '#c86a10', light: '#ffffff' }); } s.line(28, 14, 30, 13, s.mat('#3a1a10'), 0); s.line(36, 14, 34, 13, s.mat('#3a1a10'), 0);
-  s.line(30, 20, 34, 20, s.mat('#3a1a10'), 0); for (const [x, y] of [[27, 18], [37, 18], [33, 17]]) s.dot(x, y, skin, 1);
-  glint(s, [[1, 48], [4, 46], [8, 47], [2, 44], [12, 49], [6, 43], [62, 8], [61, 10]], '#ffd060'); glint(s, [[0, 50], [5, 45], [10, 46]], '#ffffff');
+  for (const x of [29.2, 34.8]) { F.dab(s, x, 13.8, 1.4, 1.2, '#5a2a20'); F.gaze(s, x, 14, { rx: .75, ry: .95, col: '#ffb030', core: '#c86a10', light: '#ffffff' }); }
+  F.ink(s, 27.4, 12, 30.4, 11.4, '#3a1a10', .45); F.ink(s, 36.6, 12, 33.6, 11.4, '#3a1a10', .45); F.ink(s, 30, 18.2, 34, 18.2, '#3a1a10', .3);
+  for (const [x, y] of [[27.4, 16.4], [36.6, 16.4], [33, 15.6]]) F.dab(s, x, y, .3, .3, '#6a3020');
+  glint(s, [[51, 46], [54, 45], [58, 46], [52, 43], [61, 47], [56, 42], [5, 3], [4, 5]], '#ffd060'); glint(s, [[50, 47], [55, 44], [60, 45]], '#ffffff');
   return s; };
 
-/* The Last Bellringer (the Bell Tower of the Winds): a small, ancient monk with a tonsure and a long white beard, one hand
-   cupped to his ear, the other holding up a brass bell nearly as big as he is, the peal ringing out in rings */
-const tw_bellringer = () => { const s = new P(64, 64), robe = s.mat('#b8a888'), robeD = s.mat('#8a7a5a'), skin = s.mat('#e0c8a8'), beard = s.mat('#f0ece0', { cool: '#4a4a6a' }), brass = s.mat('#d0a448', { warm: '#fff0b0' }),
-    iron = s.mat('#4a4a52'), wood = s.mat('#6a5a3a'), rope = s.mat('#a08050');
-  /* the robe, a cowl at the shoulders, a rope belt with a hanging knot, sandalled feet */
-  s.poly([[23, 24], [39, 24], [45, 60], [17, 60]], robe); s.edges(robe); for (const x of [26, 31, 36]) s.line(x, 32, x + (x - 31) / 3, 58, robeD, 1);
-  s.ell(24, 61, 4.4, 1.8, skin); s.ell(38, 61, 4.4, 1.8, skin); s.line(21, 60, 27, 60, wood, 2); s.line(35, 60, 41, 60, wood, 2);
-  s.line(21, 39, 41, 39, rope, 3); s.line(21, 40, 41, 40, rope, 1); tube(s, [[25, 40], [24, 46], [25, 50]], 1, .8, rope); s.ell(25, 51, 1.6, 1.6, rope);
-  s.ell(31, 24.5, 11, 4.2, robeD);
-  /* the left arm up, a hand cupped behind the ear */
-  tube(s, [[22, 26], [16, 27], [17, 20], [22, 16]], 3.4, 2.8, robe); s.ell(22.5, 15.5, 2.6, 2.6, skin);
-  /* the head: a bald crown with a white fringe, large ears, a long beard */
-  s.ell(31, 15, 7.6, 7.6, skin); s.ell(23.5, 15, 1.8, 2.8, skin); s.ell(38.5, 15, 1.8, 2.8, skin);
-  s.ell(25, 13, 2, 3, beard); s.ell(37, 13, 2, 3, beard); s.poly([[25, 18], [37, 18], [36, 29], [31, 36], [26, 29]], beard); s.edges(beard); s.ell(31, 19.5, 5, 1.8, beard);
-  for (const x of [28, 31, 34]) s.line(x, 22, x, 32 - Math.abs(x - 31), beard, 1);
-  s.ell(28, 12.5, 2.2, 1.2, beard, { flat: 3 }); s.ell(34, 12.5, 2.2, 1.2, beard, { flat: 3 });
-  /* the right arm up, the bell held by its wooden handle */
-  tube(s, [[39, 26], [46, 23], [50, 15]], 3.4, 2.8, robe); s.rect(49, 3, 4, 15, wood); s.ell(51, 3, 2.4, 2, wood); s.ell(50.5, 11.5, 3, 2.8, skin);
-  s.ell(51, 23, 7, 5, brass); s.poly([[44, 23], [58, 23], [60, 32], [63, 36], [39, 36], [42, 32]], brass); s.rect(39, 35, 25, 2, brass);
-  column(s, brass, 50.5, 12); s.line(39, 36, 63, 36, brass, 1); s.line(43, 28, 58, 28, brass, 1); s.ell(51, 39, 2.4, 2.2, iron);
-  /* form: the robe as one tall volume, the cowl's roll and the beard nearest us, the bald crown catching the light, the
-     beard's shadow on the robe; the reflected edge */
-  const F = A.FORM; F.vol(s, robe, 30, 40, 14, 22); F.vol(s, robeD, 31, 24, 11, 4.6, { max: 3 }); F.vol(s, skin, 30.4, 13.6, 7.8, 7.8, { pad: 1 }); F.vol(s, beard, 30.6, 24, 6.6, 10, { lift: .1 });
-  F.cast(s, robe, 31, 37, 5, 2); F.cast(s, skin, 31, 15.8, 5, .9);
-  F.bounce(s, [robe, robeD, skin, beard, brass]);
+/* ================= The Last Bellringer (the Bell Tower of the Winds), front on (owner, 12 Dec 2026: he keeps his giant
+   size, 2.5 m, drawn with a giant's proportions; docs/anatomy/humanoids.md tw_bellringer, Parts 1.4 and 1.5): an old
+   monk the size of a door, so his head is small to his body (about 3.2 heads) and his frame broad and heavy; the upper
+   back rounded so the shoulders come forward and the head sits low between them. The habit hangs from the shoulders to
+   the ankles over the bent knees, a rope belt and its knot at the waist, the cowl in a roll at the neck, sandals below;
+   a tonsure, large ears and a long white beard. His right arm is raised to cup a hand behind his ear, the elbow out and
+   below the hand, the wide sleeve fallen back to the elbow; his left holds up the great hand bell by its handle (it
+   is over half a metre across the lip), the peal ringing out in rings of wind. */
+const tw_bellringer = () => { const F = A.FORM, s = new P(64, 64), robe = s.mat('#b8a888'), robeD = s.mat('#8a7a5a'), skin = s.mat('#e0c8a8'), beard = s.mat('#f0ece0', { cool: '#4a4a6a' }), brass = s.mat('#d0a448', { warm: '#fff0b0' }),
+    iron = s.mat('#4a4a52'), wood = s.mat('#6a5a3a'), rope = s.mat('#a08050'), sleeve = s.mat('#c2b294');
+  /* the habit from the shoulders to the ankles, broad and heavy, folds over the bent knees, sandalled feet */
+  s.poly([[21, 22.4], [43, 22.4], [46.6, 40], [48.4, 57.4], [15.6, 57.4], [17.4, 40]], robe); s.edges(robe);
+  for (const [x0, x1] of [[24.4, 22.6], [32, 32], [39.6, 41.4]]) s.line(x0, 36, x1, 56.6, robeD, 1); s.line(23.6, 47, 29.6, 45.6, robeD, 1); s.line(40.4, 47, 34.4, 45.6, robeD, 1);
+  s.ell(25.6, 58.6, 4.4, 1.6, skin); s.ell(38.4, 58.6, 4.4, 1.6, skin); s.line(21.6, 58.6, 29.6, 58.6, wood, 2); s.line(34.4, 58.6, 42.4, 58.6, wood, 2);
+  s.rect(17.6, 31.8, 28.8, 2.2, rope); s.line(17.6, 32.4, 46.4, 32.4, rope, 3); tube(s, [[26, 34], [25, 41], [26, 46]], 1, .8, rope); s.ell(26, 47, 1.6, 1.6, rope);
+  /* the bell, held up in his left hand by its handle: the canon, the crown, the waist, the flared lip, the clapper */
+  s.rect(48.8, 2.4, 3.6, 13.6, wood); s.ell(50.6, 2.6, 2.2, 1.6, wood);
+  s.ell(50.6, 20.4, 6.6, 4.4, brass); s.poly([[44, 20.4], [57.2, 20.4], [58.6, 29], [62.4, 34.2], [38.8, 34.2], [42.6, 29]], brass); s.rect(38.6, 33.4, 24, 2, brass);
+  column(s, brass, 50.6, 12); s.line(38.8, 34.4, 62.2, 34.4, brass, 1); s.line(43, 26.4, 58.2, 26.4, brass, 1); s.ell(50.6, 37.2, 2.2, 2, iron);
+  /* his left arm, raised from the shoulder to the handle, the elbow below the hand */
+  s.ell(42.4, 24.4, 4.6, 4.4, sleeve); tube(s, [[42.4, 24.4], [46.4, 23.6]], 3.6, 3.4, sleeve); tube(s, [[46.4, 23.6], [49.4, 14.6]], 3.4, 2.6, sleeve); s.ell(50.6, 11.8, 2.8, 2.6, skin);
+  /* the cowl in a roll at the neck, the rounded back rising behind the low head */
+  s.ell(32, 22.4, 11.4, 4.6, robeD);
+  /* the head, small and low: a bald crown with a white fringe, large ears, a long beard */
+  s.ell(32, 12, 6.4, 6.8, skin); s.ell(25.2, 12.6, 1.6, 2.6, skin); s.ell(38.8, 12.6, 1.6, 2.6, skin);
+  s.ell(26.6, 10.4, 1.8, 2.8, beard); s.ell(37.4, 10.4, 1.8, 2.8, beard); s.poly([[26.4, 14.6], [37.6, 14.6], [37.2, 25.6], [32, 33], [26.8, 25.6]], beard); s.edges(beard); s.ell(32, 16.4, 4.4, 1.6, beard);
+  for (const x of [29.4, 32, 34.6]) s.line(x, 19, x, 29 - Math.abs(x - 32), beard, 1);
+  s.ell(29.4, 10, 2, 1, beard, { flat: 3 }); s.ell(34.6, 10, 2, 1, beard, { flat: 3 });
+  /* his right arm raised to cup a hand behind his ear: the wide sleeve hanging from the upper arm, the elbow out and
+     below the hand, the forearm bare */
+  s.ell(21.6, 24.4, 4.6, 4.4, sleeve); tube(s, [[21.6, 24.4], [15.6, 20.6]], 3.6, 3.4, sleeve); s.poly([[13, 19], [19.6, 20.6], [17.4, 28.4], [12.6, 26]], sleeve);
+  tube(s, [[15.4, 19.4], [22.6, 13.4]], 2.2, 1.8, skin); s.ell(23.8, 12.6, 1.8, 2.4, skin);
+  /* form: the habit as one broad volume, the cowl's roll and the beard nearest us, the bald crown catching the light, the
+     beard's shadow on the habit; the reflected edge */
+  F.vol(s, robe, 30, 40, 15, 19); F.vol(s, robeD, 31, 22, 11.4, 4.6, { max: 3 }); F.vol(s, skin, 31.4, 10.6, 6.6, 6.8, { pad: 1 }); F.vol(s, beard, 31, 23, 6, 9, { lift: .1 });
+  F.cast(s, robe, 32, 34.6, 5, 2); F.cast(s, skin, 32, 13.4, 5, .9); F.vol(s, sleeve, 20, 23, 6, 5, { lift: .1 }); F.vol(s, sleeve, 45, 22, 5, 5);
+  F.bounce(s, [robe, robeD, skin, beard, brass, sleeve]);
   s.outline();
-  for (const x of [28.2, 34]) { F.dab(s, x, 14.6, 1.4, 1.1, '#b89878'); F.gaze(s, x, 14.8, { rx: .75, ry: .9, col: '#3a5a8a', light: '#ffffff' }); } s.line(30, 19, 32, 19, s.mat('#6a4a3a'), 0);
+  for (const x of [29.6, 34.4]) { F.dab(s, x, 12.4, 1.2, 1, '#b89878'); F.gaze(s, x, 12.6, { rx: .65, ry: .85, col: '#3a5a8a', light: '#ffffff' }); } F.ink(s, 31, 16.8, 33, 16.8, '#6a4a3a', .25);
   /* the peal, in rings of wind */
-  const ring = (cx, cy, r, a0, a1) => { const p = []; for (let a = a0; a <= a1; a += .12) p.push([Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)]); glint(s, p, '#bfe8ff'); };
-  ring(51, 30, 13, -.9, .5); ring(51, 30, 17, -.6, .25); ring(51, 30, 13, 2.6, 3.4); ring(14, 16, 6, 2.4, 3.9);
+  const ring = (cx, cy, r, a0, a1) => { const p = []; for (let a = a0; a <= a1; a += .12) p.push([Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)]); glint(s, p.filter(([x, y]) => s.get(x, y) == null), '#bfe8ff'); };
+  ring(50.6, 30, 14, -.4, .9); ring(50.6, 30, 18, -.2, .6); ring(50.6, 30, 14, 2.4, 3.2); ring(10, 14, 6, 2.4, 3.9);
   return s; };
 
-/* The King's Shadow (the Hollow Spire): the Hollow King's shadow stood up on its own, taller and thinner, ringed in
-   violet light, crowned in jagged dark, an eclipse behind its head, a long shadow blade and a flame of night in its hand.
-   Its own ramp's darkest step is violet, so the outline glows instead of vanishing on the dark stage */
-const tw_shadow = () => { const s = new P(64, 64), sh = s.mat(['#9a7aff', '#211a38', '#3a2e5a', '#54447e', '#6e5aa0']), dk = s.mat(['#7a5ad8', '#120e20', '#1e1830', '#2c2446', '#3c3260']),
+/* ================= The King's Shadow (the Hollow Spire), front on (docs/anatomy/humanoids.md tw_shadow, Part 1.6): the
+   Hollow King's shadow stood up on its own, taller and thinner, a crowned shade at three heads with a body under its
+   cloth: a head with the crown ring, real shoulders (about 1.3 times the head's width) with the King's spiked pauldrons
+   in shadow, and the robe hanging from the shoulder points in long pipe folds that draw in at the waist and pool on the
+   floor in slack folds and tendrils. Its right arm is raised with a flame of night above the hand, the sleeve wound round
+   the forearm in spiral folds; its left hangs with the long thin shadow blade. An eclipse burns behind its head. Its own
+   ramp's darkest step is violet, so the outline glows instead of vanishing on the dark stage. */
+const tw_shadow = () => { const F = A.FORM, s = new P(64, 64), sh = s.mat(['#9a7aff', '#211a38', '#3a2e5a', '#54447e', '#6e5aa0']), dk = s.mat(['#7a5ad8', '#120e20', '#1e1830', '#2c2446', '#3c3260']),
     crown = s.mat(['#3a2a6a', '#5a4a8a', '#7a6ab0', '#b8a0f0', '#e8d8ff']), glow = s.mat(['#2a1050', '#8a4aff', '#b08aff', '#e0d0ff', '#ffffff']);
   /* the eclipse: a dark disc with a burning corona */
   fineEach(s, 18, 0, 48, 30, (px, py, X, Y) => { const d = Math.hypot(px - 32, py - 13); if (d <= 10) s.sf(X, Y, dk, 2); else if (d <= 11.6) s.ff(X, Y, d < 10.8 ? '#e0d0ff' : '#8a4aff'); });
-  /* a pool of shadow on the ground, the robe pouring down into it in tendrils */
-  s.ell(32, 61, 21, 2.2, dk, { flat: 1 });
-  s.poly([[25, 22], [39, 22], [46, 52], [49, 61], [43, 56], [39, 61], [35, 55], [31, 61], [27, 55], [22, 61], [19, 56], [14, 61], [18, 52]], sh); s.edges(sh);
-  for (const [x0, x1] of [[29, 27], [35, 37], [24, 20], [40, 44]]) s.line(x0, 28, x1, 54, dk, 2);
-  /* spiked pauldrons, the King's in shadow */
-  for (const [x, d] of [[22, -1], [42, 1]]) { s.poly([[x - 4, 25], [x + d * 6, 14], [x + 4, 24]], dk); s.ell(x, 25, 5.4, 4, sh); }
-  /* the left arm raised, a flame of night above its hand */
-  tube(s, [[22, 27], [15, 25], [11, 18]], 2.8, 2.2, sh); s.ell(10.5, 16.5, 2.2, 2.2, dk); s.ell(10, 10, 3.4, 3.8, glow); s.poly([[7, 9], [10, 1], [13, 9]], glow);
-  /* the right arm down, a long thin blade */
-  tube(s, [[42, 27], [47, 33], [49, 39]], 2.8, 2.2, sh); s.poly([[48, 40], [51, 38], [63, 60], [60, 61]], dk); s.edges(dk); s.rect(46, 39, 7, 2, crown); s.ell(49.5, 39, 2.2, 2, dk);
-  /* the head: smooth, featureless but for its eyes; a jagged crown */
-  s.ell(32, 14, 6.6, 7.4, dk); s.rect(25, 6, 14, 2, crown); for (const [x, h] of [[25, 5], [28, 3], [32, 7], [36, 3], [39, 5]]) s.poly([[x - 1.2, 7], [x, 7 - h], [x + 1.2, 7]], crown);
-  /* form: even a shadow has a shape: the robe as one tall volume, the pauldrons and the head as spheres lit by the
-     eclipse's rim, the head's shadow on the chest; the violet reflected edge */
-  const F = A.FORM; F.vol(s, sh, 31, 36, 15, 26); for (const x of [22, 42]) F.vol(s, sh, x - .6, 24.4, 5.4, 4, { lift: .1 }); F.vol(s, dk, 31, 13, 6.8, 7.6, { pad: 1 });
-  F.cast(s, sh, 32, 23.2, 6, 1.8); F.bounce(s, [sh, dk]);
+  /* the robe pooling on the floor in slack folds and tendrils */
+  s.ell(32, 60.4, 22, 2.4, dk, { flat: 1 });
+  s.poly([[15.4, 56], [48.6, 56], [54.6, 60.4], [50, 61.2], [46, 59], [42, 61.4], [37, 59.4], [32, 61.6], [27, 59.4], [22, 61.4], [18, 59], [14, 61.2], [9.4, 60.4]], sh);
+  /* the robe hanging from the shoulder points, drawn in at the waist, falling in long pipe folds */
+  s.poly([[24.2, 23.6], [39.8, 23.6], [41.6, 31], [40.2, 36.6], [44.6, 48], [48.6, 57], [15.4, 57], [19.4, 48], [23.8, 36.6], [22.4, 31]], sh); s.edges(sh);
+  for (const [x0, x1] of [[28, 25.4], [32, 32], [36, 38.6], [25.4, 20], [38.6, 44]]) s.line(x0, 37, x1, 57, dk, 2); s.line(24.6, 36.4, 39.4, 36.4, dk, 1);
+  /* the King's spiked pauldrons, in shadow, on the shoulder corners */
+  for (const [x, d] of [[23.4, -1], [40.6, 1]]) { s.poly([[x - 3.6, 25], [x + d * 5.6, 15], [x + 3.6, 24]], dk); s.ell(x, 25.4, 5, 3.8, sh); }
+  /* the right arm raised, the sleeve wound round the forearm, a flame of night above the hand */
+  tube(s, [[22.6, 26.4], [15.4, 24]], 3, 2.6, sh); tube(s, [[15.4, 24], [11.4, 16.6]], 2.6, 2.2, sh); for (const [y, x] of [[22.4, 13.6], [20, 12.6], [17.8, 11.8]]) s.line(x - 1.8, y + 1, x + 1.8, y - .6, dk, 1);
+  s.ell(10.8, 15, 2.2, 2.2, dk); s.ell(10.4, 8.6, 3.4, 3.8, glow); s.poly([[7.4, 7.6], [10.4, -.4], [13.4, 7.6]], glow);
+  /* the left arm hanging, the long thin blade from the hand */
+  tube(s, [[41.4, 26.4], [44, 32.6]], 3, 2.6, sh); tube(s, [[44, 32.6], [46.4, 38.4]], 2.6, 2.2, sh); s.poly([[45.6, 41], [48.6, 39], [63, 60.6], [60, 61.4]], dk); s.edges(dk); s.rect(43.6, 39.4, 7, 2, crown); s.ell(47, 39.4, 2.2, 2, dk);
+  /* the head: smooth, featureless but for its eyes; the jagged crown ring */
+  s.ell(32, 14, 6.2, 7.2, dk); s.rect(25.4, 6.4, 13.2, 2, crown); for (const [x, h] of [[25.4, 4.6], [28.6, 3], [32, 6.4], [35.4, 3], [38.6, 4.6]]) s.poly([[x - 1.2, 7.4], [x, 7.4 - h], [x + 1.2, 7.4]], crown);
+  /* form: even a shadow has a shape: the robe as one tall volume drawn in at the waist, the pauldrons and the head as
+     spheres lit by the eclipse's rim, the head's shadow on the chest; the violet reflected edge */
+  F.vol(s, sh, 31, 40, 15, 22); F.vol(s, sh, 31, 29, 9, 7, { lift: .05 }); for (const x of [23.4, 40.6]) F.vol(s, sh, x - .6, 24.6, 5, 3.8, { lift: .1 }); F.vol(s, dk, 31, 13, 6.4, 7.4, { pad: 1 });
+  F.cast(s, sh, 32, 23.4, 5.4, 1.8); F.bounce(s, [sh, dk]);
   s.outline();
-  for (const x of [29.6, 34.6]) { F.dab(s, x, 13.6, 1.5, 1.1, '#8a4aff'); F.dab(s, x, 13.5, .9, .65, '#e0d0ff'); F.dab(s, x - .3, 13.3, .4, .35, '#ffffff'); }
-  for (const x of [25, 32, 39]) s.dot(x, 7 - (x === 32 ? 6 : 4), glow, 4);
-  glint(s, [[6, 30], [58, 20], [8, 44], [56, 46], [14, 6], [4, 22]], '#b08aff'); glint(s, [[10, 4], [9, 7]], '#ffffff');
+  for (const x of [29.6, 34.4]) { F.dab(s, x, 13.8, 1.5, 1.1, '#8a4aff'); F.dab(s, x, 13.7, .9, .65, '#e0d0ff'); F.dab(s, x - .3, 13.5, .4, .35, '#ffffff'); }
+  for (const x of [25.4, 32, 38.6]) s.dot(x, 7.4 - (x === 32 ? 6.4 : 4.6), glow, 4);
+  glint(s, [[6, 30], [58, 20], [8, 44], [56, 46], [14, 4], [4, 22]], '#b08aff'); glint(s, [[10, 3], [9, 6]], '#ffffff');
   return s; };
 
 const BIG = { oldtusk, grubnash, frostmaw, barnacle, morwenna, pyrrhax, zephyrion, hollowking, tw_squeak, tw_greenknight, tw_keeper, tw_rimebeard, tw_abbot, tw_ashka, tw_bellringer, tw_shadow };
@@ -19744,7 +19864,7 @@ const BY_ID = {
   hollow_wight: 'spirit', ice_wight: 'spirit', yeti: 'giant', giant_eland: 'beast', bramble_witch: 'biped', bog_hag: 'biped', pirate_bosun: 'biped', sky_pirate: 'biped', pheasant: 'beast', magma_golem: 'giant', cloud_giant: 'giant', mudling: 'blob',
   gnarlroot: 'plant', rookmother: 'flier', brinemaw: 'swarm', lanternjack: 'biped', hoarfang: 'beast', cairnwarden: 'giant', bellringer: 'spirit',
   gallowmoth: 'flier', slagmaw: 'blob', ashmatriarch: 'flier', stormram: 'beast', cloudbreaker: 'flier',
-  tw_squeak: 'beast', tw_greenknight: 'biped', tw_keeper: 'biped', tw_rimebeard: 'giant', tw_abbot: 'biped', tw_ashka: 'biped', tw_bellringer: 'biped',
+  tw_squeak: 'biped', tw_greenknight: 'biped', tw_keeper: 'biped', tw_rimebeard: 'giant', tw_abbot: 'biped', tw_ashka: 'biped', tw_bellringer: 'biped',
   tw_shadow: 'spirit', walrus: 'crawler', elephant_seal: 'crawler'
 };
 /* by the data's body type, then by name: what a new creature falls into without anyone listing it */
@@ -46073,6 +46193,374 @@ PROFILES.hollowking = () => { const s = new P(64, 64), pl = s.mat('#6a5a90', { c
   F.dab(s, 39.4, 14.2, 1.5, 1.6, '#0e0a18'); F.dab(s, 39.6, 14.6, .75, .95, '#b08aff'); F.dab(s, 39.3, 14.2, .4, .4, '#ffffff'); F.dab(s, 41.4, 17.2, .5, .7, '#0e0a18');
   s.dot(32.4, 5, s.mat('#ff7ad0'), 4); s.dot(28, 5, s.mat('#7ad0ff'), 4); s.dot(36.8, 5, s.mat('#7ad0ff'), 4);
   glint(s, [[10, 14], [55, 12], [6, 30], [58, 34], [52, 6], [12, 6]], '#b08aff'); glint(s, [[11, 13], [54, 11]], '#e0d0ff');
+  return s; };
+
+/* ================= Old Squeak, King of Rats, in profile (docs/anatomy/mammals.md tw_squeak): a rat rearing on its hind
+   legs. The weight on the long plantigrade hind feet (a fifth of his height), heels down; the knee bent forward and hidden
+   in the thigh, the shank running back to the heel; the hips flexed so the trunk leans forward about twenty degrees in a
+   C-curve from the low pelvis; the tail on the floor behind as a prop. The forelimbs are short and held at the chest: the
+   near one hugs the cheese, the far one holds the fork up and a little forward. A long pointed head on a short neck, the
+   eye halfway between the nose and the big round ear, buck teeth under the snout; the thimble on his crown, the cloak
+   down his back to the floor. */
+PROFILES.tw_squeak = () => { const s = new P(64, 64), fur = s.mat('#9a8a70'), far = s.mat('#7e705a'), cream = s.mat('#d8c8b0'), pink = s.mat('#e0a0a0'), pinkD = s.mat('#c08080'), gold = s.mat('#e8c860'), cloak = s.mat('#b0383a'),
+    ermine = s.mat('#efe8dc', { cool: '#3a3a5a' }), fork = s.mat('#b8c0cc', { warm: '#ffffff' }), cheese = s.mat('#f0c040'), tooth = s.mat('#f4ecd8');
+  /* the tail, from the root under the rump down to the floor and back along it */
+  tube(s, [[16, 50.6], [11, 55.6], [5, 58.2], [.6, 58.4]], 2.4, .8, pink);
+  /* the cloak down his back to the floor, the ermine hem on the ground behind his heel */
+  s.poly([[27.4, 21.6], [33, 23.6], [27, 33], [21.4, 44], [21, 56], [24, 58.6], [6.6, 58.6], [11, 50], [16.6, 36], [22, 25.4]], cloak); s.edges(cloak);
+  s.poly([[6.6, 56.2], [21.6, 56.2], [24, 59], [5.4, 59]], ermine); for (const x of [10, 16]) s.dot(x, 57.4, s.mat('#1a1418'), 2);
+  /* the far hind foot, a little behind the near one */
+  s.poly([[21.6, 56.4], [25.6, 55.8], [31.6, 57.6], [33.2, 59.6], [21, 59.6]], pinkD);
+  /* the far arm and the fork it holds up, a little forward, behind the snout */
+  tube(s, [[33.4, 27.4], [37.6, 31.6], [41, 30.6]], 2.6, 2.2, far);
+  s.line(40, 44, 47.6, 10.4, fork, 3); s.line(41, 44, 48.6, 10.4, fork, 1); s.poly([[44.6, 10.6], [51.6, 12.2], [52, 10.2], [45, 8.6]], fork);
+  for (const [x, y] of [[45.6, 9], [47.4, 9.4], [49.2, 9.8], [51, 10.2]]) tube(s, [[x, y], [x + 1.4, y - 6.4]], .5, .45, fork);
+  s.ell(41.6, 30.6, 1.8, 2, pinkD);
+  /* the trunk leaning forward from the low pelvis: the hips, the belly, the chest under the head */
+  s.ell(25, 45.6, 8.6, 8.8, fur); s.ell(30.4, 34, 7.4, 8.6, fur); s.poly([[17.4, 44], [23.6, 27.4], [34, 23], [37.6, 30], [33.4, 47], [26, 54]], fur);
+  s.ell(32.4, 40, 3.4, 8.6, cream);
+  /* the near hind leg: the thigh with the knee forward inside it, the shank back to the heel, the long foot forward */
+  s.ell(27.4, 49.2, 7.6, 6.8, fur); tube(s, [[31.4, 51.6], [26.6, 56.6]], 2.8, 2.2, fur);
+  s.poly([[23.6, 56.2], [27.6, 55.6], [34, 57.4], [36.6, 59.6], [23, 59.6]], pink); for (const x of [34.4, 36]) s.dot(x, 59, pink, 3);
+  /* the chain of office down the chest */
+  for (let i = 0; i <= 6; i++) s.dot(33.2 + i * .5, 24.6 + i * 1.3, gold, i % 2 ? 1 : 3); s.ell(36.4, 33.6, 1.6, 2, gold);
+  /* the near arm, short: the elbow at the side, the hand at the chest hugging the cheese */
+  s.poly([[33.2, 34.2], [40.6, 33], [41.6, 38.8], [34, 39.6]], cheese); s.edges(cheese); for (const [x, y] of [[36, 37.6], [39, 35]]) s.dot(x, y, cheese, 1);
+  tube(s, [[31.4, 28.6], [32.4, 34.6], [36.4, 36.6]], 2.8, 2.3, fur); s.ell(37.4, 36.4, 1.9, 1.7, pink);
+  /* the head on a short neck: the big round ear at the back of the skull, the long snout, the buck teeth */
+  s.ell(31.6, 9.4, 4.2, 4.6, far);
+  s.ell(37.4, 17.2, 6.6, 6.2, fur); s.poly([[39, 12.2], [49.2, 17.6], [50.6, 20], [48.4, 22.2], [39.4, 23.2]], fur); s.edges(fur); s.ell(42, 21.4, 4, 2.4, cream);
+  s.ell(50.2, 19.6, 1.6, 1.4, pink); s.rect(45.6, 22, 1.8, 2.6, tooth);
+  s.ell(34.4, 9.4, 4.6, 5.2, fur); s.ell(34.8, 9.8, 3, 3.6, pink);
+  /* the thimble, a little too small, tipped back on the crown */
+  s.poly([[34, 4.4], [41.2, 3.6], [42.2, 10], [35, 10.8]], gold); s.ell(37.6, 4, 3.6, 1.4, gold); s.poly([[33.4, 9.8], [42.6, 8.8], [42.8, 10.8], [33.6, 11.8]], gold, { flat: 1 });
+  grain(s, gold, (x, y, l) => (y >= 4 && y <= 9 && (x + y) % 2 === 0 && x % 2 === 0 ? Math.max(1, l - 1) : null));
+  /* form: the cloak as one hanging volume, the pear of the body lit from the top left with the belly nearest us, the
+     thigh a ball, the head and snout lit, the head's shadow on the chest; the far side a step back; the reflected edge */
+  F.vol(s, cloak, 16, 40, 10, 20, { max: 3 }); F.vol(s, fur, 26, 42, 10, 13); F.vol(s, cream, 32, 38.6, 3.4, 8.6, { lift: .12 }); F.vol(s, fur, 26.8, 48.4, 7.6, 6.8, { lift: .08, pad: .95 });
+  F.vol(s, fur, 37, 16, 7, 6.6, { pad: 1 }); F.vol(s, fur, 44, 17.6, 6, 4, { lift: .1 }); F.cast(s, [fur, cream], 36, 25.4, 4, 1.8); F.cast(s, fur, 34.6, 13, 2.4, 2.6);
+  F.cyl(s, gold, 34, 42, 3, 11); F.cast(s, fur, 30.6, 47, 1.4, 5);
+  F.bounce(s, [fur, far, cloak, cream, pink, cheese]);
+  s.outline();
+  F.dab(s, 42.6, 15.4, 1.6, 1.5, '#5a4a3a'); F.gaze(s, 42.8, 15.5, { rx: .9, ry: 1.1, col: '#1a1a1a', light: '#ffffff' });
+  F.ink(s, 48.6, 21.6, 50.2, 21.2, '#3a1a1a', .25);
+  for (const [y, d] of [[19.2, -1.6], [20.6, 0], [22, 1.6]]) F.ink(s, 48.6, y, 57.4, y + d, '#e8dcc8', .2);
+  s.dot(36.4, 33.6, s.mat('#e0403a'), 4);
+  return s; };
+
+/* ================= The Green Knight, in profile (the poem; docs/anatomy/humanoids.md tw_greenknight): the big man in his
+   green coat at three heads, standing at ease: the chest deep and the waist slim, the spine's S (chest forward, the
+   small of the back hollow), the coat's skirt to mid-thigh, the mantle hanging down his back from the shoulders; the near
+   (right) arm hangs with the holly bough held forward of the thigh; the far (left) hand holds the great axe upright ahead
+   of him, its butt on the floor and its bearded blade facing forward as high as his head. The green hair falls down his
+   back, the beard juts forward over the chest; the near leg a half step ahead, the gold spurs at the heels. */
+PROFILES.tw_greenknight = () => { const s = new P(64, 64), skin = s.mat('#b4dc86', { warm: '#f8ffe0' }), hair = s.mat('#3c7a28'), hairD = s.mat('#2a5a1a'), coat = s.mat('#2a7c56', { warm: '#e0ffc0' }), sleeve = s.mat('#2e8a5c'), far = s.mat('#226446'),
+    mantle = s.mat('#1c4a3a'), fur = s.mat('#e6ead8', { cool: '#2a3a4a' }), hose = s.mat('#3e7430'), hoseF = s.mat('#2e5c24'), shoe = s.mat('#264a24'), gold = s.mat('#e0b840', { warm: '#fff4c0' }), wood = s.mat('#6a5630'),
+    iron = s.mat('#6a7a6e'), steel = s.mat('#b8d0b8', { warm: '#ffffff' }), leaf = s.mat('#2e7a2e', { warm: '#d8ffb0' }), berry = s.mat('#d83030', { warm: '#ffd0c0' });
+  const holly = (x, y, a, L = 3.4) => { const c = Math.cos(a), sn = Math.sin(a), pts = [];
+    for (const [t, w] of [[0, 0], [.2, .9], [.35, .5], [.55, 1.1], [.72, .55], [.88, .9], [1, 0]]) pts.push([x + c * L * t - sn * w, y + sn * L * t + c * w]);
+    for (const [t, w] of [[.88, .9], [.72, .55], [.55, 1.1], [.35, .5], [.2, .9]]) pts.push([x + c * L * t + sn * w, y + sn * L * t - c * w]);
+    s.poly(pts, leaf); };
+  /* the axe, upright ahead of him in the far hand, the blade forward */
+  tube(s, [[41.4, 59.4], [40.6, 3]], 1.05, 1.05, wood); for (let y = 8; y < 58; y += 6.4) s.rect(39.8, y, 2.4, 1.2, iron, { flat: 2 });
+  s.poly([[41.6, 4], [44.6, 3.4], [48, .8], [51, 1.2], [53, 5], [53.8, 10], [53.2, 15], [51.2, 19.4], [48.2, 22.4], [46, 21.6], [45.8, 16.6], [44.2, 12.4], [41.6, 12]], steel); s.edges(steel);
+  s.poly([[39.4, 6.4], [35.6, 7.6], [39.4, 9.6]], steel); s.rect(39.2, 3.6, 3, 9.6, iron); s.line(47.2, 6.6, 49.2, 13.4, gold, 3); s.line(49.2, 13.4, 48.2, 18.6, gold, 3);
+  /* the far arm: the forearm forward to the hand round the haft */
+  tube(s, [[30.6, 31], [38.6, 33.6]], 2.6, 2.3, far); s.ell(40.4, 34.2, 1.8, 2.2, skin);
+  /* the mantle down his back from the shoulders */
+  s.poly([[26.6, 21], [22.4, 22.6], [18.8, 34], [17, 52.6], [27, 52.6], [24.6, 40], [25.4, 30]], mantle); s.poly([[17, 50.8], [26.6, 50.8], [27, 53], [16.8, 53]], fur);
+  /* the far leg a little behind, carrying him */
+  tube(s, [[29.4, 36], [28, 47]], 3.5, 2.9, hoseF); tube(s, [[28, 47], [25.8, 57.6]], 2.9, 2, hoseF); s.poly([[23.2, 56.4], [27.8, 56.4], [31.8, 58.4], [31.6, 59.6], [23.2, 59.6]], shoe);
+  /* the trunk: the deep chest forward, the slim waist, the small of the back hollow; the skirt to mid-thigh */
+  s.poly([[27.4, 32.6], [34.2, 32.6], [37.4, 44.2], [23.6, 44.2]], coat);
+  s.poly([[25, 21.6], [33.4, 21], [36.6, 24.6], [36.2, 29.4], [34.2, 33.2], [27.4, 33.2], [26.2, 29.4], [24, 25.4]], coat); s.edges(coat);
+  s.rect(27, 32, 7.6, 2.2, gold); s.ell(34.4, 33.1, 1, 1.6, gold); for (let x = 24.4; x < 37; x += 2.4) s.dot(x, 43.4, gold, 3);
+  /* the near leg, a half step forward, the knee shown */
+  tube(s, [[31.4, 36.2], [34.2, 47]], 3.6, 3, hose); tube(s, [[34.2, 47], [33.8, 57.6]], 3, 2, hose); s.ell(35, 46.8, 1.6, 1.8, hose); s.ell(32.6, 51, 1.6, 3, hose);
+  s.poly([[31, 56.4], [35.8, 56.4], [40.2, 58.4], [40.2, 59.6], [31, 59.6]], shoe);
+  /* the hood thrown back on the shoulders */
+  s.ell(28.6, 22.4, 5.2, 2.8, fur);
+  /* the near arm hanging, the holly bough held forward of the thigh */
+  s.ell(30.4, 25, 3.6, 3.6, sleeve); tube(s, [[30.4, 25], [29.6, 31.2]], 3.2, 2.8, sleeve); tube(s, [[29.6, 31.2], [31.6, 37.2]], 2.8, 2.4, sleeve); s.poly([[29, 35.8], [33.2, 35], [33.6, 36.6], [29.4, 37.4]], fur, { flat: 3 }); s.ell(32.4, 38.8, 1.8, 2, skin);
+  tube(s, [[33.4, 39.6], [38.6, 45.6], [41.6, 50.6]], .7, .45, wood); tube(s, [[37.6, 44.4], [36.6, 49.8]], .5, .4, wood); tube(s, [[40, 48], [44.6, 48.6]], .5, .4, wood);
+  for (const [x, y, a] of [[34.6, 40.8, .2], [36.6, 42, 2.4], [38.6, 43.4, .5], [37.6, 46.4, 2], [40.6, 46.2, .9], [35.6, 47, 1.9], [42.6, 47.4, .1], [40.4, 50.2, 1.4], [36, 50, 1.5], [44, 50, .7], [42.8, 51.8, 1.2]]) holly(x, y, a);
+  for (const [x, y] of [[37.8, 44.6], [38.6, 45.4], [37, 45.6], [40.8, 48.8], [41.6, 49.6], [36.8, 48.8]]) s.ell(x, y, .75, .75, berry);
+  /* the head: the hair from the crown down the back to the shoulders, the face forward, the beard jutting over the chest */
+  s.ell(30.4, 9.4, 7, 7.2, hair); s.poly([[23.6, 9], [28, 4], [29, 14], [28, 20], [27.4, 24.8], [25.8, 23.6], [24.4, 25], [23, 23.4], [21.8, 24.2], [22.6, 16]], hair);
+  s.ell(32.8, 11.8, 5.2, 7.2, skin); s.poly([[36.6, 9.4], [39.4, 13.4], [37.2, 14.6]], skin); s.ell(30.2, 12.6, 1.3, 1.9, skin);
+  s.poly([[30.4, 15.4], [36.2, 15.4], [38.2, 18.6], [37.8, 23.6], [35.6, 28.4], [32, 29.4], [29.8, 23.6], [29.6, 18]], hair); s.edges(hair); for (const [x0, x1] of [[33.2, 32.8], [35.6, 35.2]]) s.line(x0, 20.6, x1, 27.6, hairD, 1);
+  s.ell(35.6, 16.8, 2, 1.6, skin); s.poly([[34.6, 15.6], [37.6, 15.2], [38.4, 18.2], [36.6, 17.2], [34.4, 17.2]], hairD);
+  s.poly([[26, 4.4], [31.6, 1.6], [37, 4.4], [35.6, 6.6], [31, 4.6], [27.6, 6.4]], hair);
+  /* form */
+  F.vol(s, coat, 30, 27, 7, 7, { pad: 1.05 }); F.vol(s, coat, 30.4, 38.6, 8, 6.4); F.cast(s, [coat, fur], 34.6, 30.4, 3, 2.4); F.vol(s, mantle, 22, 38, 6, 16, { max: 2 });
+  F.vol(s, hair, 29.4, 8, 7, 7.2); F.vol(s, hair, 33.4, 22, 4.6, 8, { lift: .1 }); F.vol(s, skin, 32.6, 10.8, 5.2, 7.2, { pad: 1 }); F.cast(s, skin, 33, 8.6, 5, 1.2);
+  F.vol(s, sleeve, 30, 30, 4, 8, { lift: .05 }); F.cyl(s, hose, 28, 36.6, 36, 58); F.vol(s, hose, 34.6, 46.6, 1.8, 1.8, { lift: .25 }); F.cast(s, [hose, hoseF], 30.6, 44.8, 7, 1, 1);
+  F.cyl(s, wood, 39.4, 42.4, 3, 59); F.vol(s, steel, 47, 9, 7, 10, { lift: .05 }); F.vol(s, fur, 28, 22, 5, 2.8, { lift: .1 });
+  F.bounce(s, [skin, hair, coat, sleeve, far, mantle, hose, hoseF, shoe, fur, leaf]);
+  s.outline();
+  F.dab(s, 35.4, 11.8, 1.4, 1.2, '#4a6e34'); F.gaze(s, 35.8, 12, { rx: .8, ry: .95, col: '#d83a2a', core: '#901a14', light: '#fff0e0' });
+  F.ink(s, 33.4, 9.8, 37.4, 10.4, '#2a4a1a', .5); F.ink(s, 35.6, 18.4, 38.2, 18, '#2a4a1a', .3);
+  for (const [x0, y0, x1, y1] of [[27, 8, 24, 23], [29, 5, 26, 10], [33, 3.6, 31, 6]]) F.ink(s, x0, y0, x1, y1, '#2a5a1a', .2);
+  for (const [x, y] of [[38.6, 45.2], [41.6, 49.4], [36.8, 48.6]]) F.dab(s, x - .2, y - .2, .25, .25, '#ffe0d0');
+  for (const x of [23.8, 31.6]) { F.dab(s, x - .6, 58.2, .8, .8, '#e0b840'); F.ink(s, x - .6, 58.2, x + .6, 58.2, '#e0b840', .2); }
+  return s; };
+
+/* ================= The Keeper of the Lamp, in profile (owner, 12 Dec 2026: his giant size and proportions;
+   docs/anatomy/humanoids.md tw_keeper, Part 1.4): the heavy old body in profile: the head small and carried a little
+   ahead of the shoulders with a slight stoop, the trapezius sloping from the back of the cap to the shoulder, the barrel
+   chest nearly as deep as it is wide and the belly forward and low; column legs, the near one a half step ahead. His far
+   (left) arm is raised forward of him, the elbow out ahead of the chest and the lamp held up before his face to light
+   the way; the near (right) arm hangs with the oil can. The pea coat to the hip, the cap's peak forward, the beard
+   jutting from the jaw, the pipe. */
+PROFILES.tw_keeper = () => { const s = new P(64, 64), coat = s.mat('#3a4a60'), coatD = s.mat('#283448'), sleeve = s.mat('#40526a'), far = s.mat('#324058'), skin = s.mat('#d8b8a0'), nose = s.mat('#e0907a'), beard = s.mat('#e8eaec', { cool: '#3a4a6a' }), cap = s.mat('#222a38'),
+    brass = s.mat('#c8983a'), boot = s.mat('#2a2420'), trouser = s.mat('#4a4a52'), trouserF = s.mat('#3c3c44'), lamp = s.mat(['#6a4a10', '#f4c860', '#f4e08a', '#fff4c0', '#ffffff']), pipe = s.mat('#6a4428'), scarf = s.mat('#9a3a34');
+  /* the far arm raised forward: the elbow ahead of the chest, the lamp held up before his face */
+  tube(s, [[30.6, 23.6], [39.2, 21]], 3.4, 3.1, far); tube(s, [[39.2, 21], [44.2, 16.4]], 3.1, 2.7, far); s.ell(45, 15.4, 2.3, 2.2, skin);
+  s.rect(40.8, 12.8, 8.4, 1.6, brass); s.rect(41.4, 6.8, 7.2, 6, lamp, { flat: 3 }); s.ell(45, 9.8, 2, 2.4, lamp, { flat: 4 }); s.line(41.2, 6.6, 41.2, 12.8, brass, 2); s.line(48.8, 6.6, 48.8, 12.8, brass, 2);
+  s.poly([[40.6, 6.8], [45, 3.8], [49.4, 6.8]], brass); s.line(44.8, 6.8, 44.8, 12.8, brass, 2);
+  /* the far leg a little behind, carrying him */
+  tube(s, [[29, 35.6], [28.2, 46.4]], 4.2, 3.6, trouserF); tube(s, [[28.2, 46.4], [27, 56.6]], 3.6, 3.2, trouserF); s.poly([[23.6, 54.4], [30, 54.4], [33.4, 57.4], [33.4, 59.6], [23.2, 59.6]], boot);
+  /* the coat: the back nearly straight with a slight stoop, the barrel chest and the belly forward and low, to the hip */
+  s.poly([[23.4, 22.6], [29.6, 20.2], [35.6, 22.4], [38.4, 28], [40.2, 34.6], [39.6, 42.6], [22.4, 42.6], [21.6, 32]], coat); s.ell(33.4, 35, 6.8, 7.6, coat); s.edges(coat);
+  s.poly([[33.6, 22.6], [36.6, 23.4], [37, 31], [35.4, 33.6]], coatD); for (const y of [26.6, 30.6, 34.6, 38.6]) s.ell(37.6 + (y > 30 ? 1.4 : 0), y, .9, .9, brass);
+  s.rect(22.4, 41.6, 17.4, 1.2, coatD, { flat: 1 });
+  /* the near leg a half step ahead, the knee shown; the boot broad */
+  tube(s, [[31.4, 35.6], [33, 46.4]], 4.4, 3.8, trouser); tube(s, [[33, 46.4], [32.6, 56.6]], 3.8, 3.4, trouser); s.ell(34, 46.2, 2, 2, trouser);
+  s.poly([[28.6, 54.4], [35.4, 54.4], [39.4, 57.2], [39.6, 59.6], [28.4, 59.6]], boot);
+  /* the near arm hanging, the oil can in his fist */
+  s.ell(29.4, 25, 4.2, 4, sleeve); tube(s, [[29.4, 25], [28.6, 30.8]], 3.6, 3.2, sleeve); tube(s, [[28.6, 30.8], [30, 36.6]], 3.2, 2.8, sleeve); s.ell(30.6, 38.4, 2.4, 2.2, skin);
+  s.ell(30.6, 45, 4.2, 3.8, brass); s.rect(27.2, 40, 6.8, 2, brass); s.poly([[27.2, 40], [30.6, 38.4], [34, 40]], brass); tube(s, [[34.4, 44], [38.8, 40.4], [40.8, 39.6]], 1.1, .6, brass);
+  /* the scarf, the head a little ahead of the shoulders: the cap's peak forward, the beard jutting from the jaw */
+  s.ell(32.6, 21.6, 4.6, 2, scarf);
+  s.ell(32.6, 12.6, 6, 6.8, skin); s.poly([[26.4, 8.6], [31, 8.6], [31.4, 12], [30.8, 17.6], [27.6, 18.4], [26.4, 14]], beard); s.ell(30.4, 13.4, 1.3, 1.8, skin); s.poly([[30.6, 15], [37.4, 14.4], [39.8, 18.4], [39, 23.6], [34.6, 27.4], [30.4, 25], [29.6, 19]], beard); s.edges(beard);
+  s.ell(37.4, 17.2, 2.6, 1.6, beard); s.ell(38.4, 14.4, 1.8, 1.7, nose); s.ell(35, 10.8, 2.6, 1, beard, { flat: 3 });
+  s.line(38, 18.6, 41.8, 19.8, pipe, 2); s.rect(41.4, 16.8, 2, 3, pipe);
+  s.ell(32, 6, 7, 3, cap); s.rect(25.4, 5.6, 13.6, 3.4, cap); s.poly([[37, 9], [42.4, 9.4], [41.8, 10.8], [36.6, 10.8]], coatD); s.ell(37.6, 7, .8, 1.2, brass);
+  /* form */
+  F.vol(s, coat, 30, 31, 9, 12, { pad: 1.2 }); F.vol(s, coat, 34, 35, 6.8, 7.6, { lift: .12, pad: 1 }); F.vol(s, beard, 34.4, 20.6, 5, 7, { lift: .1 }); F.vol(s, beard, 28.6, 12.6, 2.6, 5); F.vol(s, skin, 32, 12, 6, 6.6, { pad: 1 });
+  F.cast(s, [coat, coatD, scarf], 35, 25.4, 3.6, 2.4); F.cast(s, skin, 33, 10.8, 6, 1.2); F.vol(s, brass, 30, 44, 5, 4.4); F.vol(s, sleeve, 29, 30, 4, 7); F.vol(s, cap, 31, 6, 7, 3.4);
+  F.cyl(s, trouser, 28, 37, 35, 55); F.vol(s, trouser, 33.6, 46.2, 2, 2, { lift: .2 }); F.cast(s, [trouser, trouserF], 31, 43.6, 7, 1, 1);
+  F.bounce(s, [coat, coatD, sleeve, far, trouser, trouserF, boot, beard, brass, skin, scarf]);
+  s.outline();
+  F.dab(s, 35.8, 12.8, 1.2, 1.1, '#b89078'); F.gaze(s, 36, 13, { rx: .65, ry: .9, col: '#1e1418', light: '#ffffff' });
+  for (const y of [26.6, 30.6, 34.6, 38.6]) F.dab(s, 37.4 + (y > 30 ? 1.4 : 0), y - .2, .3, .3, '#fff0b0');
+  for (const a of [-1.6, -.9, -.2, .5]) for (let r = 6; r <= 10; r++) { const x = Math.round(45 + Math.cos(a) * r), y = Math.round(9.8 + Math.sin(a) * r); if (x < 64 && y >= 0 && s.get(x, y) == null) s.fix(x, y, r < 8 ? '#fff4b0' : '#e8c860'); }
+  glint(s, [[43, 15], [44, 13]], '#a8b0c0'); glint(s, [[41, 41], [41, 43]], '#6ab8e0');
+  return s; };
+
+/* ================= Jarl Rimebeard, in profile (owner, 12 Dec 2026: a frost giant with heavy anatomy;
+   docs/anatomy/humanoids.md tw_rimebeard, Part 1.4): the heavy body in profile: the head small, low and half a head
+   ahead of the shoulder, the trapezius rising from the back of the helm under the mantle, the barrel chest as deep as it
+   is wide and the belly low; the short column legs a little bent, the near one a half step ahead. The round shield is
+   held out ahead of him on the far fist, so it is seen nearly edge-on, a tall lens with its boss and the frost on its
+   rim; Avalanche lies over the near shoulder, the haft from the near fist at the chest, the snow-packed head behind
+   his back. The beard juts forward and hangs in icicles; the helm's horns sweep up and forward. */
+PROFILES.tw_rimebeard = () => { const s = new P(64, 64), fur = s.mat('#8a7a6a'), furL = s.mat('#a89a88'), mail = s.mat('#5a6a7a'), skin = s.mat('#c8b0a8', { cool: '#2a3a5a' }), far = s.mat('#a89090', { cool: '#2a3a5a' }), beard = s.mat('#d8ecf6', { cool: '#2a4a6a' }), ice = s.mat('#a8d8f0', { warm: '#ffffff' }),
+    steel = s.mat('#b8c4cc', { warm: '#ffffff' }), horn = s.mat('#e0d4c0'), wood = s.mat('#7a5232'), leather = s.mat('#4a3424'), leatherF = s.mat('#3a2a1e'), gold = s.mat('#d8a840'), snow = s.mat('#eef6fa', { cool: '#5a7a9a' }), iron = s.mat('#6a7480');
+  /* Avalanche's head behind his back, the haft over the near shoulder */
+  tube(s, [[38.4, 30.6], [17.6, 10.6]], 1.4, 1.3, wood);
+  s.poly([[10.6, 9.6], [17.4, 2.4], [24.4, 8.8], [17.6, 16]], iron); s.poly([[10, 8.8], [17.2, 1.4], [19.6, 3.6], [12.4, 11]], snow); s.edges(iron);
+  for (const [x, y, h] of [[13.2, 13.2, 4.4], [16, 15.6, 5.2], [19, 15.6, 3.6]]) s.poly([[x - 1, y], [x, y + h], [x + 1, y]], ice);
+  /* the far arm reaching forward, the shield on its fist seen nearly edge-on */
+  tube(s, [[30, 24.4], [36, 32]], 4.6, 4.2, far); tube(s, [[36, 32], [43.6, 35]], 4.2, 3.8, far);
+  /* the far leg a little behind */
+  tube(s, [[29, 34], [27.6, 46]], 5.2, 4.8, leatherF); tube(s, [[27.6, 46], [26.4, 55]], 4.6, 4.2, leatherF); s.ell(26.4, 57.6, 6.6, 3.4, fur);
+  /* the trunk: the mail over the barrel chest, the belly low, the skirt to mid-thigh, the belt under the belly */
+  s.ell(32, 30, 11.4, 10.4, mail); s.poly([[22, 34], [41.6, 34], [42.4, 44.2], [20.6, 44.2]], mail); s.edges(mail);
+  s.rect(21, 36, 21.6, 3.2, leather); s.rect(39.6, 35.4, 3.2, 4.4, gold);
+  /* the near leg, a half step ahead, the knee shown */
+  tube(s, [[33.4, 34], [35.4, 46]], 5.4, 5, leather); tube(s, [[35.4, 46], [35, 55]], 4.8, 4.4, leather); s.ell(36.6, 45.8, 2.6, 2.4, leather);
+  s.ell(36.4, 57.6, 7, 3.4, fur); for (const x of [31.6, 35, 38.6]) s.line(x, 54.6, x + .8, 59.4, furL, 1);
+  /* the fur mantle over the shoulders and down the back, the trapezius under it rising to the helm */
+  s.poly([[19.6, 22], [26, 15.6], [34.6, 16.6], [39.6, 21.4], [38.4, 26.6], [30, 28], [21.4, 30.6]], fur); for (let i = 0; i < 6; i++) s.ell(21.4 + i * 3.4, 28.4 - i * .4 + (i % 2), 2.4, 3, i % 2 ? fur : furL);
+  /* the near arm, long: the elbow down at the side, the forearm up to the fist on the haft at the chest */
+  s.ell(30.6, 25, 5.2, 4.8, skin); tube(s, [[30.6, 25.6], [31.6, 35.2]], 5, 4.4, skin); tube(s, [[31.6, 35.2], [37.4, 30.4]], 4.4, 3.8, skin); s.ell(38.6, 30.4, 3.4, 3.2, skin); s.rect(28.6, 30.6, 5.6, 2.2, gold, { flat: 3 });
+  s.line(38.2, 32.4, 40.2, 34.4, wood, 2);
+  /* the shield ahead of him, nearly edge-on: the rim, a sliver of its painted face, the boss, frost and icicles */
+  s.ell(46.6, 37, 3.4, 11, steel); s.ell(46, 37, 2.2, 9.6, wood); s.ell(48.6, 37, 2.4, 3, steel); s.ell(46.4, 26.8, 2.4, 1.6, ice, { flat: 3 });
+  for (const [x, h] of [[44.6, 5], [46.6, 6.4], [48.4, 4]]) s.poly([[x - 1, 47], [x, 47.4 + h], [x + 1, 47]], ice);
+  /* the head, small, low and ahead of the shoulder: the horned helm with its nasal, the beard jutting and frozen */
+  s.ell(36.4, 14.6, 6, 7.6, skin);
+  A.fineEach(s, 27, 3, 45, 12.6, (px, py, X, Y) => { const nx = (px - 36) / 7.6, ny = (py - 11.4) / 8; if (nx * nx + ny * ny <= 1) s.sf(X, Y, steel, A.sphere(nx, ny)); });
+  s.rect(28.4, 10.6, 15.6, 2, steel); s.poly([[42.4, 10.6], [44.2, 10.6], [43.8, 17], [42.6, 17]], steel); s.dot(36, 5.6, gold, 4);
+  tube(s, [[33.4, 8.6], [29.4, 4.6], [30, .8]], 2.2, .9, horn); tube(s, [[38.2, 7.4], [41.4, 3.2], [45.4, 1.6]], 2.3, .9, horn);
+  s.poly([[36, 16.6], [43, 16.2], [45.4, 20.6], [44.6, 27], [41, 32.4], [36.6, 33.6], [34.4, 25]], beard); s.edges(beard); for (const x of [39, 42]) s.line(x, 20.6, x - .6, 30.6, beard, 1);
+  for (const [x, y, h] of [[37.6, 32.6, 5.6], [40.4, 31.6, 5], [43, 28.6, 4.4]]) s.poly([[x - 1, y], [x, y + h], [x + 1, y]], ice);
+  s.ell(41.6, 18.4, 3, 1.4, beard, { flat: 3 });
+  /* form */
+  F.cast(s, skin, 37, 12.6, 6, 1.6); F.cast(s, mail, 38, 34, 5, 3); F.vol(s, [fur, furL], 28, 22, 12, 8, { max: 3 }); F.vol(s, mail, 31, 29.4, 11.4, 10.4, { pad: .98 });
+  grain(s, mail, (x, y, l) => ((x + y * 2) % 4 === 0 ? Math.max(1, l - 1) : null)); F.vol(s, wood, 45.6, 36, 2.4, 9, { lift: .05 });
+  F.vol(s, skin, 31, 30, 5, 7); F.cyl(s, leather, 30, 41, 34, 55); F.vol(s, leather, 36, 45.6, 2.6, 2.4, { lift: .2 }); F.cast(s, [leather, leatherF], 32, 45, 9, 1.2, 1);
+  F.vol(s, snow, 15, 5, 5, 3, { lift: .1 });
+  F.bounce(s, [fur, furL, mail, skin, far, leather, leatherF, wood, steel, beard, iron]);
+  s.outline();
+  F.dab(s, 40.6, 14.4, 1.4, 1.2, '#3a2a28'); F.dab(s, 40.8, 14.5, .95, .9, '#6ac8ff'); F.dab(s, 40.5, 14.2, .45, .4, '#ffffff');
+  F.ink(s, 38.4, 12.6, 42, 13.2, '#e8f4fa', .55);
+  glint(s, [[5, 22], [60, 20], [3, 52], [58, 54], [8, 1]], '#e8f8ff');
+  return s; };
+
+/* ================= The Drowned Abbot, in profile (docs/anatomy/humanoids.md tw_abbot, Parts 1.5 and 1.6): the old
+   body's posture: the upper back rounded into a hump, the head carried well ahead of the shoulders and low, the trunk
+   leaning forward from the hips, the knees a little bent, his weight on the crozier planted ahead of him in the far
+   (left) hand, the crook turned forward. The mitre seen side-on shows both its peaks, front and back, with the cleft
+   between them and the lappets hanging behind; the chasuble hangs from the hump and the shoulders, front and back, over
+   the arms; the wet alb to a dripping hem; the near (right) hand holds the censer out on its chain. */
+PROFILES.tw_abbot = () => { const s = new P(64, 64), robe = s.mat('#3a5a52'), robeD = s.mat('#223832'), cope = s.mat('#5a3a4a'), bone = s.mat('#b8c8b4', { cool: '#1a3a3a' }), weed = s.mat('#3a8a5a'),
+    gold = s.mat('#c8a848'), mitre = s.mat('#d8d0b0'), barn = s.mat('#e8e4d8'), hole = s.mat(['#081410', '#081410', '#0e1c18', '#0e1c18', '#0e1c18']), sleeve = s.mat('#44665c'), far = s.mat('#36564c');
+  /* the crozier planted ahead of him, the crook turned forward */
+  tube(s, [[47.4, 59.6], [46.4, 7.4]], 1.1, 1, gold); tube(s, [[46.4, 8.4], [46.8, 3.4], [50.4, 1.2], [54, 3], [54, 7], [51, 8]], 1.4, 1.1, gold); s.ell(46.4, 10.6, 1.8, 1.2, gold);
+  /* the far arm reaching forward from under the chasuble to the crozier */
+  tube(s, [[33.6, 31.6], [42, 32.6]], 2.4, 2.2, far); s.ell(46, 32.6, 2, 2.2, bone);
+  /* the feet: the far one behind, the near one ahead */
+  s.ell(26.4, 58.8, 3.4, 1.6, bone); s.ell(36.6, 58.8, 3.6, 1.6, bone);
+  /* the wet alb, the knees bent forward under it, to a ragged hem trailing a little behind */
+  const hem = []; for (let x = 41.4, i = 0; x >= 17.6; x -= 3.4, i++) hem.push([x, i % 2 ? 56.6 : 58.8]);
+  s.poly([[26, 27], [36, 27], [37.4, 40], [39.6, 47.6], [41.4, 58.8], ...hem, [17.6, 58.8], [21, 46], [22.4, 36]], robe); s.edges(robe);
+  for (const [x0, x1] of [[25, 23.4], [31, 31.6]]) s.line(x0, 48, x1, 56.6, robeD, 1); s.line(33.6, 45.4, 39.4, 48, robeD, 1);
+  /* the chasuble from the hump and the shoulder, falling front and back over the arms */
+  s.poly([[22.4, 26.6], [25.6, 21.4], [31.6, 20.4], [36.6, 23.6], [38.6, 30], [39.4, 44.6], [34, 47.6], [25.6, 47.4], [19.6, 45.6], [20.4, 34]], cope); s.edges(cope);
+  s.poly([[36.4, 24], [38.4, 30], [39.2, 44.6], [37, 45.6], [36.2, 30.6], [34.6, 25]], gold);
+  for (const [x, y, l] of [[21, 44.6, 10], [28, 47.4, 8], [36, 46.6, 9]]) tube(s, [[x, y], [x + 1, y + l / 2], [x - 1, y + l]], .9, .5, weed);
+  /* the near hand from under the chasuble, the censer held out on its chain */
+  tube(s, [[33.4, 38.6], [37.4, 40.6]], 2.4, 2.2, sleeve); s.ell(38.6, 41, 2, 2, bone);
+  for (let y = 43; y <= 47; y++) s.dot(39 + (y % 2), y, gold, 3);
+  s.ell(39.4, 51, 4.2, 3.6, gold); s.rect(36.4, 47.2, 6, 2, gold); s.poly([[36.4, 47.2], [39.4, 44.4], [42.4, 47.2]], gold); for (const x of [37.4, 39.4, 41.4]) s.dot(x, 51, hole, 2);
+  /* the lappets of the mitre hanging behind the neck */
+  tube(s, [[32.4, 12.6], [30.8, 18.6], [30.4, 23]], .9, .8, mitre); tube(s, [[33.6, 12.6], [32.4, 18], [32.6, 22]], .9, .8, weed);
+  /* the head, carried low and well ahead of the shoulders: the drowned face, the jaw fallen open */
+  s.ell(36.8, 17, 5.6, 6.8, bone); s.ell(40.4, 21.6, 2.8, 2.6, bone); s.poly([[40.6, 14.6], [43.4, 17.6], [41, 18.6]], bone);
+  for (const [x, y] of [[36.6, 19.4], [35, 17.4]]) s.dot(x, y, barn, 4);
+  /* the mitre side-on: both peaks, front and back, the cleft between, the circlet */
+  s.poly([[31.6, 12.6], [31.6, 7], [33.4, 2.2], [36.6, 6.4], [38.6, 1.6], [42, 7.2], [42, 12.6]], mitre); s.edges(mitre); s.rect(31.6, 10.6, 10.4, 2, gold, { flat: 3 });
+  s.line(33.4, 3.4, 33.2, 10.6, gold, 2); s.line(38.6, 2.8, 39.2, 10.6, gold, 2);
+  tube(s, [[41.4, 7.4], [43.6, 11], [43.2, 15.4]], .9, .6, weed);
+  /* form */
+  F.vol(s, robe, 28, 44, 12, 16); F.vol(s, cope, 28.6, 33, 11, 14, { lift: .08 }); F.vol(s, bone, 36.4, 16.4, 5.6, 6.8);
+  F.cast(s, bone, 37, 13.6, 5.6, 1.6); F.cast(s, cope, 35, 24, 3, 2); F.vol(s, mitre, 36.6, 7, 6, 6); F.vol(s, gold, 38.6, 50, 4.2, 3.6);
+  F.bounce(s, [robe, robeD, cope, bone, mitre, sleeve, far]);
+  s.outline();
+  F.dab(s, 39.6, 16, 1.6, 1.8, '#0e1c18'); F.dab(s, 39.8, 16.4, .75, .95, '#3ac8a0'); F.dab(s, 39.5, 16, .4, .45, '#e0fff4');
+  F.dab(s, 41.6, 22.4, 1.2, 1.6, '#0e1c18'); F.dab(s, 42.4, 21, .45, .5, '#c8d4c0');
+  glint(s, [[38, 56], [40, 57], [37, 58], [39, 59], [36, 60], [41, 60], [38, 61], [35, 61], [40, 62]], '#9ab8b0'); glint(s, [[39, 57], [38, 59]], '#c8dcd8');
+  for (const [x, y] of [[44, 17], [48, 13], [43, 3], [26, 8]]) glint(s, [[x, y - 1], [x - 1, y], [x + 1, y], [x, y + 1]], '#9af0d0');
+  glint(s, [[20, 60], [30, 60], [42, 61]], '#6ab8c8');
+  return s; };
+
+/* ================= Forge-Mother Ashka, in profile (docs/anatomy/humanoids.md tw_ashka, Part 1.4): the heavy smith in
+   profile: the chest deep, the belly forward under the apron, the back of the neck thick; the legs set in a wide
+   stance, the near one forward, the knees a little bent and shown. The near (right) arm is cocked for the blow from a
+   lifted shoulder: the elbow up and back above the shoulder, the fist up behind the head, choked up on the sledge with
+   its head high; the far (left) arm reaches forward and down with the tongs, the billet held out ahead of her. The apron
+   hangs from the neck strap and the waist tie; the flame hair rises from the crown and sweeps back. */
+PROFILES.tw_ashka = () => { const s = new P(64, 64), skin = s.mat('#8a4a3a', { warm: '#ffd0a0' }), far = s.mat('#743c30', { warm: '#ffc090' }), hair = s.mat('#e0602a', { warm: '#ffe080' }), apron = s.mat('#6a4430'), shirt = s.mat('#a8a090'), trouser = s.mat('#4a3a34'), trouserF = s.mat('#3a2e2a'),
+    boot = s.mat('#2e221c'), glove = s.mat('#3a2a20'), iron = s.mat('#5a5a66', { warm: '#d8e0ff' }), wood = s.mat('#7a5232'), brass = s.mat('#c8a04a'), lens = s.mat('#8ad0e0', { warm: '#ffffff' }), strap = s.mat('#4a2e20'),
+    hot = s.mat(['#6a1800', '#ff6a1a', '#ffb040', '#ffe080', '#ffffff']);
+  /* the far leg back, the far arm forward and down with the tongs, the billet held out ahead */
+  tube(s, [[29.4, 35.4], [26.4, 46.4]], 4.4, 4, trouserF); tube(s, [[26.4, 46.4], [23.6, 56.4]], 3.8, 3.2, trouserF); s.poly([[19, 54.4], [26.6, 54.4], [30, 57.4], [30, 59.6], [18.6, 59.6]], boot);
+  tube(s, [[33.4, 25], [38.6, 31]], 4.4, 4, far); tube(s, [[38.6, 31], [42.6, 36.4]], 4, 3.6, far); s.ell(44, 37.8, 3.2, 3, glove);
+  s.line(45, 39.4, 53, 43.6, iron, 2); s.line(44.4, 40.6, 52, 45, iron, 1); s.rect(51.6, 42, 10.4, 4, hot, { flat: 3 }); s.line(51.6, 42, 61.6, 42, hot, 4);
+  /* the body: the deep chest and the belly forward in the shirt, the broad back */
+  s.ell(31.4, 30.4, 8.6, 10, shirt); s.poly([[24, 23.6], [36, 22.6], [39.6, 30], [39.4, 37], [23.4, 37], [22.6, 30]], shirt);
+  /* the near leg forward, the knee shown */
+  tube(s, [[32.6, 35.4], [36.2, 46.2]], 4.6, 4.2, trouser); tube(s, [[36.2, 46.2], [36.4, 56.4]], 4, 3.4, trouser); s.ell(37.4, 46, 2.4, 2.2, trouser);
+  s.poly([[32.4, 54.4], [39.6, 54.4], [43.4, 57.4], [43.6, 59.6], [32, 59.6]], boot);
+  /* the apron: the strap from the neck, the bib over the chest, the tie at the waist, falling to the knee in front */
+  s.poly([[34.6, 23.6], [38.4, 24.4], [40.4, 31.4], [41.6, 36], [43.4, 47.6], [30.6, 47.6], [33.4, 36], [33.6, 28]], apron); s.edges(apron);
+  s.line(33, 18.4, 35, 24, strap, 2); s.rect(23.4, 33.4, 18.2, 1.8, strap); s.ell(23.6, 34.6, 1.6, 2.4, strap); s.dot(37, 24.6, brass, 4); s.dot(42.6, 46.4, brass, 4);
+  for (const [x, y] of [[37, 31], [39, 44], [35, 40]]) s.dot(x, y, apron, 0);
+  /* the near arm cocked for the blow: the elbow up and back above the shoulder, the fist up behind the head */
+  tube(s, [[28.6, 22.4], [23, 15.4]], 4.8, 4.4, skin); s.ell(23.6, 17.2, 4, 3.6, skin); tube(s, [[23, 15.4], [24.6, 8.6]], 4.4, 3.8, skin); s.ell(24.8, 7.4, 3.4, 3, glove);
+  tube(s, [[25, 5.6], [24, 25]], 1.1, 1.2, wood); s.rect(16.4, .4, 17, 6.4, iron); s.rect(31.4, 1.2, 2, 4.8, hot, { flat: 3 }); s.rect(16.4, .4, 2, 6.4, iron, { flat: 1 });
+  s.ell(29, 23.6, 4.4, 4, shirt);
+  /* the head: the flame hair rising from the crown and sweeping back, the goggles up on the brow, the strong jaw */
+  for (const [x, y, h, d] of [[27.4, 8, 8, -2], [31, 5, 9, -1], [34.6, 5, 8, 0], [37.4, 7.4, 6, .6]]) s.poly([[x - 2.6, y + 3], [x + d, y - h + 3], [x + 2.6, y + 3]], hair);
+  s.ell(31.6, 9.6, 7.4, 5.2, hair); s.ell(33.6, 14, 5.8, 7.2, skin); s.poly([[37.6, 12], [40.4, 15.2], [38.4, 16.4]], skin); s.ell(36, 19.6, 2.6, 1.6, skin); s.ell(29.6, 14.6, 1.4, 3.4, hair);
+  s.poly([[28, 8.4], [38.6, 7.4], [38.8, 9.2], [28.2, 10.2]], strap); s.ell(37.6, 8.4, 1.6, 2.2, brass); s.ell(38.2, 8.4, .8, 1.3, lens);
+  /* form */
+  F.vol(s, apron, 37, 38, 6, 12, { lift: .05 }); F.vol(s, shirt, 31, 29, 9, 9); F.cast(s, [shirt, apron], 36, 23.4, 3, 2); F.cast(s, skin, 34, 10.8, 5.8, 1.2);
+  F.vol(s, skin, 33, 13, 5.8, 7.2, { pad: 1 }); F.vol(s, skin, 24, 14, 5, 8, { lift: .15 }); F.vol(s, shirt, 28.4, 23, 4.4, 4, { lift: .1 });
+  F.cyl(s, trouser, 31.6, 41, 46, 56); F.vol(s, trouser, 37, 45.8, 2.4, 2.2, { lift: .2 }); F.cast(s, [trouser, trouserF], 32, 48.6, 8, 1, 1);
+  F.bounce(s, [skin, far, apron, shirt, trouser, trouserF, boot, glove, hair]);
+  s.outline();
+  F.dab(s, 36.6, 13.8, 1.3, 1.2, '#5a2a20'); F.gaze(s, 36.8, 14, { rx: .7, ry: .95, col: '#ffb030', core: '#c86a10', light: '#ffffff' });
+  F.ink(s, 35, 12, 38, 11.4, '#3a1a10', .45); F.ink(s, 37.2, 18.4, 39.2, 18.2, '#3a1a10', .3); F.dab(s, 35.4, 16.2, .3, .3, '#6a3020');
+  glint(s, [[50, 40], [53, 39], [57, 40], [51, 37], [61, 41], [55, 36], [15, 3], [14, 5]], '#ffd060'); glint(s, [[49, 41], [54, 38], [59, 39]], '#ffffff');
+  return s; };
+
+/* ================= The Last Bellringer, in profile (owner, 12 Dec 2026: his giant size and proportions;
+   docs/anatomy/humanoids.md tw_bellringer, Parts 1.4 and 1.5): the old body's posture on a giant's frame: the upper
+   back rounded into a hump, the head carried low and well ahead of the shoulders, the trunk leaning forward from the hips,
+   the knees a little bent under the habit, the near sandal a step ahead. The near (right) arm is raised to cup a hand
+   behind the ear, the upper arm out toward us and the elbow below the hand; the far (left) arm holds the great bell up
+   ahead of him by its handle. The beard hangs forward from the chin, the cowl lies in a roll over the hump. */
+PROFILES.tw_bellringer = () => { const s = new P(64, 64), robe = s.mat('#b8a888'), robeD = s.mat('#8a7a5a'), skin = s.mat('#e0c8a8'), beard = s.mat('#f0ece0', { cool: '#4a4a6a' }), brass = s.mat('#d0a448', { warm: '#fff0b0' }),
+    iron = s.mat('#4a4a52'), wood = s.mat('#6a5a3a'), rope = s.mat('#a08050'), sleeve = s.mat('#c2b294'), far = s.mat('#a49474');
+  const { column } = A.bossKit;
+  /* the far arm reaching forward and up to the bell's handle */
+  tube(s, [[33.4, 24], [40.6, 25]], 3.4, 3.2, far); tube(s, [[40.6, 25], [45.6, 16.6]], 3.2, 2.6, far); s.ell(46.6, 13.6, 2.8, 2.6, skin);
+  /* the bell, held up ahead of him by its handle */
+  s.rect(44.8, 4.4, 3.6, 13.6, wood); s.ell(46.6, 4.6, 2.2, 1.6, wood);
+  s.ell(46.6, 22.4, 6.6, 4.4, brass); s.poly([[40, 22.4], [53.2, 22.4], [54.6, 31], [58.4, 36.2], [34.8, 36.2], [38.6, 31]], brass); s.rect(34.6, 35.4, 24, 2, brass);
+  column(s, brass, 46.6, 12); s.line(34.8, 36.4, 58.2, 36.4, brass, 1); s.line(39, 28.4, 54.2, 28.4, brass, 1); s.ell(46.6, 39.2, 2.2, 2, iron);
+  /* the habit: from the hump and the shoulders, the trunk leaning forward, to the ankles; folds over the bent knees */
+  s.poly([[21.6, 25.4], [25.4, 19.6], [31.6, 19], [36, 23.4], [36.4, 32], [38.4, 44], [41, 57.4], [17, 57.4], [18.4, 44], [19.4, 34]], robe); s.edges(robe);
+  for (const [x0, x1] of [[23, 21.4], [29, 28.6]]) s.line(x0, 36, x1, 56.6, robeD, 1); s.line(33.4, 42, 38.6, 45, robeD, 1);
+  s.ell(25.4, 58.6, 4, 1.6, skin); s.line(21.6, 58.6, 29, 58.6, wood, 2); s.ell(36.4, 58.6, 4.4, 1.6, skin); s.line(32.4, 58.6, 40.8, 58.6, wood, 2);
+  s.poly([[19.2, 31.6], [36.4, 31.6], [36.4, 33.8], [19, 33.8]], rope); tube(s, [[35.6, 34], [37, 41], [36.4, 46]], 1, .8, rope); s.ell(36.4, 47, 1.6, 1.6, rope);
+  /* the cowl in a roll over the hump */
+  s.ell(27.6, 21.6, 7, 3.8, robeD);
+  /* the head, low and well ahead of the shoulders: the bald crown, the fringe, the ear, the beard hanging forward */
+  s.ell(34.4, 13.4, 6, 6.8, skin); s.ell(30.6, 12.4, 2.4, 3.4, beard); s.ell(31.6, 14, 1.6, 2.6, skin); s.poly([[38.6, 12], [41.4, 15.6], [39.4, 16.6]], skin);
+  s.poly([[33, 16.6], [39.6, 16.6], [41, 20.6], [40, 28.6], [37.6, 33.6], [34.8, 27], [33, 20.6]], beard); s.edges(beard); s.ell(38.4, 18.4, 2.6, 1.4, beard);
+  for (const x of [36.6, 38.6]) s.line(x, 21, x - .4, 29.6, beard, 1); s.ell(37, 11.6, 2, 1, beard, { flat: 3 });
+  /* the near arm raised to cup a hand behind the ear: the upper arm out toward us, the elbow below the hand, the wide
+     sleeve hanging from it, the forearm bare */
+  s.ell(29.4, 24.6, 4.4, 4.2, sleeve); tube(s, [[29.4, 24.4], [28.6, 22.2]], 3.6, 3.4, sleeve); s.poly([[25.4, 21.6], [32.4, 21.4], [31, 29.6], [26, 28]], sleeve);
+  tube(s, [[28.6, 21.6], [30.4, 14.6]], 2.2, 1.8, skin); s.ell(30.6, 13.2, 2, 2.4, skin);
+  /* form */
+  F.vol(s, robe, 27, 40, 11, 19); F.vol(s, robeD, 27, 21, 7, 3.8, { max: 3 }); F.vol(s, skin, 33.6, 12.4, 6, 6.8, { pad: 1 }); F.vol(s, beard, 37.4, 24, 4, 9, { lift: .1 });
+  F.cast(s, robe, 36, 34.6, 3, 2); F.vol(s, sleeve, 29, 24, 4, 6, { lift: .1 });
+  F.bounce(s, [robe, robeD, skin, beard, brass, sleeve, far]);
+  s.outline();
+  F.dab(s, 37.6, 13.2, 1.1, 1, '#b89878'); F.gaze(s, 37.8, 13.4, { rx: .6, ry: .85, col: '#3a5a8a', light: '#ffffff' }); F.ink(s, 39.2, 18, 40.6, 17.8, '#6a4a3a', .25);
+  const ring = (cx, cy, r, a0, a1) => { const p = []; for (let a = a0; a <= a1; a += .12) p.push([Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)]); glint(s, p.filter(([x, y]) => s.get(x, y) == null), '#bfe8ff'); };
+  ring(46.6, 32, 14, -.4, .9); ring(46.6, 32, 18, -.2, .6);
+  return s; };
+
+/* ================= The King's Shadow, in profile (docs/anatomy/humanoids.md tw_shadow, Part 1.6): the crowned shade
+   side-on: the head with its crown ring (one eye burning), the shoulder corner under a spiked pauldron, the chest and
+   back drawn in at the waist under the cloth, the robe falling from the shoulder in long pipe folds and pooling behind
+   it on the floor as a train of slack folds and tendrils. The near (right) arm is raised forward with the flame of night
+   above the hand, the sleeve wound round the forearm; the far (left) hand holds the long thin blade down and forward.
+   The eclipse burns behind its head. */
+PROFILES.tw_shadow = () => { const s = new P(64, 64), sh = s.mat(['#9a7aff', '#211a38', '#3a2e5a', '#54447e', '#6e5aa0']), dk = s.mat(['#7a5ad8', '#120e20', '#1e1830', '#2c2446', '#3c3260']),
+    crown = s.mat(['#3a2a6a', '#5a4a8a', '#7a6ab0', '#b8a0f0', '#e8d8ff']), glow = s.mat(['#2a1050', '#8a4aff', '#b08aff', '#e0d0ff', '#ffffff']), shF = s.mat(['#8a6af0', '#1a1430', '#2e2448', '#423866', '#544a80']);
+  const { fineEach } = A.bossKit;
+  /* the eclipse behind the head */
+  fineEach(s, 18, 0, 48, 30, (px, py, X, Y) => { const d = Math.hypot(px - 32, py - 13); if (d <= 10) s.sf(X, Y, dk, 2); else if (d <= 11.6) s.ff(X, Y, d < 10.8 ? '#e0d0ff' : '#8a4aff'); });
+  /* the far arm: the hand forward, the long thin blade held down and forward */
+  tube(s, [[30.6, 27], [35.4, 33]], 2.8, 2.4, shF); tube(s, [[35.4, 33], [39.6, 37]], 2.4, 2.2, shF);
+  s.poly([[39.6, 39.6], [42.6, 38.4], [54.6, 60.6], [51.6, 61.4]], dk); s.edges(dk); s.poly([[38.6, 37], [43.6, 39.6], [42.8, 41.2], [37.8, 38.6]], crown); s.ell(40.4, 38.4, 2, 1.8, dk);
+  /* the pool on the floor and the train of slack folds behind */
+  s.ell(30, 60.4, 22, 2.4, dk, { flat: 1 });
+  s.poly([[9, 55.6], [40, 56], [45.6, 60.4], [41, 61.2], [37, 59.4], [32, 61.4], [27, 59.4], [22, 61.4], [17, 59.4], [12, 61.2], [6, 61], [3, 59.2]], sh);
+  /* the robe from the shoulder: the chest and back drawn in at the waist, long pipe folds to the floor, the train behind */
+  s.poly([[26.4, 22.4], [35.6, 22.6], [37.2, 30], [35.6, 36.6], [38, 46], [40.6, 57], [9, 57], [16.4, 48], [22.6, 38], [26.2, 36.6], [25, 30]], sh); s.edges(sh);
+  for (const [x0, x1] of [[33, 36], [29.4, 29], [26, 20], [24, 13]]) s.line(x0, 38, x1, 57, dk, 2); s.line(26.4, 36.4, 35.4, 36.4, dk, 1);
+  /* the pauldron on the near shoulder, its spike swept back */
+  s.poly([[27, 25], [23, 15.4], [33.4, 24]], dk); s.ell(31, 25, 5, 3.8, sh);
+  /* the near arm raised forward, the sleeve wound round the forearm, the flame above the hand */
+  tube(s, [[31.4, 26.4], [37.6, 21.4]], 3, 2.6, sh); tube(s, [[37.6, 21.4], [41.6, 14.4]], 2.6, 2.2, sh); for (const [y, x] of [[19.6, 39], [17.4, 40.2]]) s.line(x - 1.8, y - .6, x + 1.8, y + 1, dk, 1);
+  s.ell(42.2, 13, 2.2, 2.2, dk); s.ell(42.6, 6.6, 3.4, 3.8, glow); s.poly([[39.6, 5.6], [42.6, -1.4], [45.6, 5.6]], glow);
+  /* the head, side-on: smooth, the crown ring, one eye */
+  s.ell(32.6, 14, 5.6, 7.2, dk); s.ell(36.4, 16.4, 2.4, 3, dk); s.rect(26.8, 6.4, 11.8, 2, crown); for (const [x, h] of [[27.4, 4], [30.4, 3], [33.4, 6.4], [36.6, 3.6]]) s.poly([[x - 1.2, 7.4], [x, 7.4 - h], [x + 1.2, 7.4]], crown);
+  /* form */
+  F.vol(s, sh, 27, 40, 13, 22); F.vol(s, sh, 30.4, 29, 6, 7, { lift: .05 }); F.vol(s, sh, 30.4, 24.4, 5, 3.8, { lift: .1 }); F.vol(s, dk, 32, 13, 5.6, 7.4, { pad: 1 });
+  F.cast(s, sh, 34, 23.4, 3, 1.8); F.bounce(s, [sh, dk, shF]);
+  s.outline();
+  F.dab(s, 36.2, 13.8, 1.3, 1.1, '#8a4aff'); F.dab(s, 36.3, 13.7, .8, .65, '#e0d0ff'); F.dab(s, 36, 13.5, .35, .35, '#ffffff');
+  for (const x of [27.4, 33.4]) s.dot(x, 7.4 - (x === 33.4 ? 6.4 : 4), glow, 4);
+  glint(s, [[6, 30], [58, 20], [8, 44], [56, 46], [48, 6], [4, 22]], '#b08aff'); glint(s, [[42, 0], [41, 3]], '#ffffff');
   return s; };
 
 for (const [id, f] of Object.entries(PROFILES)) { const g = () => A.fineFinish(f()); g.hand = true; g.profile = true; A.BIG_VIEWS.side[id] = g; }
