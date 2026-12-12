@@ -2973,7 +2973,7 @@ html.calm #view .combat-abils .cx-spell.cx-cast{box-shadow:0 0 0 2px #22262b,0 3
 #view .yard-name b{font:400 var(--fs-label) var(--f-body)}
 #view .yard-name small,#view .yard-ready{font-size:var(--fs-meta);color:#4a3a28}
 #view .yard-ready{flex:1 1 auto;min-width:0}
-#view .yard-acts{display:flex;gap:6px;margin-left:auto}#view .yard-acts .btn{white-space:nowrap;flex:none}
+#view .yard-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}#view .yard-acts .btn{white-space:nowrap;flex:none}
 #view .yard-plot>img{filter:grayscale(.7) brightness(.82)}
 #view .yard-sign{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:90;display:grid;justify-items:center;gap:2px;padding:6px 14px;background:var(--parch,#eadcb8);color:#2a1a10;border-radius:var(--r-info,8px);box-shadow:0 0 0 2px #2a1a10,0 3px 0 2px #2a1a10}
 #view .yard-sign b{font:400 var(--fs-label) var(--f-body)}
@@ -3051,3 +3051,5 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
 :root .dp-chip:has(>.dp-text){padding:2px 4px 2px 8px}
 :root .dp-chip .dp-text{white-space:nowrap;color:var(--ink)}
 :root .dp-chip .dp-text b{font-weight:700!important;color:var(--ink)}
+/* a picture that ends the chip takes no item-art margin after it: the chip's own padding closes it */
+:root:root .dp-chip>.dp-ipic:last-child{margin-right:0}
