@@ -74,8 +74,11 @@ Shield Bash on the special, with no burst to put on the wind-up). At 8 food ever
 
 Things to know:
 
-- **First hour** (`SEED=7 MIN=45 node scripts/play-first-hour.cjs`): Home's Before Grubnash steps put the new hero in
-  its bronze armour, switch it to the warhammer and slot Power Strike; Grubnash falls at minute 18 of play (15 before).
+- **First hour** (`SEED=7 MIN=45 node scripts/play-first-hour.cjs`, one seeded run each, main at ffb015a): main
+  challenges Grubnash at minute 15 and wins at 17. With the edge, Home's Before Grubnash steps keep the hero training
+  longer, then put them in bronze armour (16.5), switch them to the warhammer (21) and slot Power Strike (23); Grubnash
+  falls at minute 25.5, about eight minutes later, with no errors. If the first boss should stay a quick win, Grubnash's
+  edge is the one to drop (he would go back to about 100%).
 - **Mini-bosses and tower bosses are unchanged** in the game, but the sword hero shows two that the hammer hid: the
   Cairnwarden at 36% at its requirement (Ironpeak, resists slash; it was 100% with the hammer) and the Hollow tower's
   top floor at 50% (`TOWERS=1`). Slagmaw is 90%, every other mini-boss 97-100%; tower bosses elsewhere 99-100% at the

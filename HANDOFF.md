@@ -127,9 +127,9 @@ reproduce: docs/combat-balance.md.
 - `tests/boss-auto.cjs` compares 288 fights a row at the gate (REPS=12, GATE_ONLY=1), the two runs side by side, with
   10 points of slack: at 70% the old 96-fight rows moved by up to 14 points between runs. `tests/regression.cjs` checks
   Grubnash's hits stay a beginner's (max 3) and his health carries the edge.
-- First hour (`SEED=7 MIN=45 node scripts/play-first-hour.cjs`): Home's Before Grubnash steps put the new hero in its
-  bronze armour, switch it to the warhammer and slot Power Strike; Grubnash falls at minute 18 of play (15 before), the
-  Rookmother at 41, no errors.
+- First hour (`SEED=7 MIN=45 node scripts/play-first-hour.cjs`, on ffb015a): Home's Before Grubnash steps keep the
+  hero training longer, then put them in bronze armour, switch them to the warhammer and slot Power Strike; Grubnash
+  falls at minute 25.5 of play, against 17 on main, with no errors. Owner's call whether the first boss keeps his edge.
 - Ability triggers: with Auto near 70% at 15 food, the hand-set board's 10-point acceptance now reads at the gate. It
   holds at six bosses (+10 to +32) but not at Grubnash (+0: no ability is open at combat 8, so there is nothing to set)
   or Barnacle (+2: Brace and Shield Bash only, no burst for the wind-up). Left for the triggers owner to decide.
