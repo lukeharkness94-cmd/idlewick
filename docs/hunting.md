@@ -186,6 +186,44 @@ coins and 9 more logs."); the spend is atomic and rolls back if the save fails; 
 | Servants’ quarters | 20,000 | 10,000 coins + 25 willow planks + 20 iron bar |
 | Trophy hall | 40,000 | 20,000 coins + 30 maple planks + 15 steel bar |
 
+## Fighting areas (combat, not hunting)
+
+Each town has two fighting areas beside its hunting ground, built in `js/villains.js` from `D.ROSTER`
+(`js/creature_roster.js`); the number is each creature's weight, its share of the area's encounters
+(`D.ROSTER_WEIGHTS` by place in the list). No creature appears in both areas of one town (owner, 13 Dec 2026: six
+used to, and each now stays only where its weight was higher; `tests/creature-roster.cjs` checks it).
+
+#### Willowbrook
+- **Meadow Path**: Mudling (30), Brambleback (24), Lantern moth (18), Giant rat (13), Goblin slinger (9), Goblin (6)
+- **Goblin Thicket**: Thicket spider (30), Rilljaw (24), Goblin hexer (18), Goblin raider (13), Tattercap (9), Goblin brute (6)
+
+#### Mossbarrow
+- **Old Farmland**: Poacher (30), Mossback spider (24), Grave robber (18), Haunted scarecrow (13)
+- **Whispering Wood**: Grey wolf (30), Barrow ghoul (24), The Rootbound (18), Bramble witch (13), Dire wolf (9)
+
+#### Saltmere
+- **Rocky Shore**: Tide thief (30), Drowned sailor (24), Bandit (18), Kelp lantern (13)
+- **Smuggler Coves**: Smuggler (30), Pirate bosun (24), Sea hag (18), Reef serpent (13), Pirate (9), Wreckling (6)
+
+#### Ironpeak Hold
+- **Lower Caverns**: Cave bat (30), Kobold miner (24), Snowcoil (18), Dwarf raider (13), Cairn mimic (9)
+- **Frozen Pass**: Ice wolf (30), Ice wight (24), Yeti (18), Mountain troll (13), Rimewing (9)
+
+#### Gloomfen
+- **Sunken Road**: Bog zombie (30), Murkbell (24), Giant leech (18), Marsh skeleton (13), Reedstalker (9)
+- **Witchfen**: Bog hag (30), Bogsnapper (24), Fen ghoul (18), Fen wraith (13), Silt marionette (9)
+
+#### Emberfall Citadel
+- **Cinder Flats**: Fire imp (30), Ashveil (24), Ash cultist (18), Lava hound (13), Cinderloom (9)
+- **Wyrm Crags**: Magma golem (30), Ember drake (24), Ember wraith (18), Cinder knight (13), Furnace mite (9)
+
+#### Skyreach
+- **Cloud Gardens**: Harpy (30), Sky pirate (24), Sky golem (18), Storm elemental (13)
+- **Thunder Peaks**: Cloud wyvern (30), Thunderloom (24), Cloud giant (18), Gale hermit (13)
+
+#### The Hollow Crown
+- **Ruined Causeway**: Void knight (30), Echo husk (24), Hollow shade (18), Pale orbit (13)
+
 ## Verification
 
 `tests/hunt-stalk.cjs` (40 animals, tiers, levels, no overlap with beasts or combat, the lure gate, like/ignore

@@ -308,7 +308,9 @@ dated line to the history file.
   Feedback that travels (owner, 27 Nov; js/ui_feel.js, `tests/ui-feel.cjs`): items a work action yields fly from the
   work scene to the backpack chip (the Hero portrait on phones), which gulps, at most one flight per 0.6 s with bursts
   merged; work and fight XP drifts into its skill's rail row (the phone bar's Skills tab) after `UI.afterImpact`, and the
-  row's bar fills when it lands. None of it in simulations, forecasts, under a pop-up, calm or reduced motion.
+  row's bar fills when it lands: rail bars (the Combat group's too, short windows included) are drawn at the real XP
+  fraction, keep their width through redraws while XP is in the air and catch up as each flight lands, so in a fight
+  they move with every gain (13 Dec 2026). None of it in simulations, forecasts, under a pop-up, calm or reduced motion.
   **Polish pass** (owner, 28 Nov; docs/polish-pass.md is the standing reference for its eight stages): cosmetic only,
   never a menu or style change; particles only inside game pictures (work scenes, fight stage, hearth, town scenes,
   item art), never on interface chrome. Proved by stage 8's tests, which a new stage or moment joins:
@@ -691,7 +693,10 @@ dated line to the history file.
   new kind of unlock or stat phrase gets its rule there. Short labels on chips, cards and buttons stay compact ("Next ·
   Lv 30 New method: Nets", "+3 HP", "Lv 15"), and never bare tokens like "rare ×2" or odds like "1 in 2,000". Say only
   what is true (a companion's trick does not grow with the bond; its bonus does). Explain only what the picture doesn't;
-  numbers and detail go in tooltips. All quest acceptance says **Accept quest**.
+  numbers and detail go in tooltips. All quest acceptance says **Accept quest**. The creature book is the **Field
+  guide**, never the Bestiary (owner, 7 Dec 2026), and a line says what a thing does, never that it is "used
+  automatically" (a trap: "A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.";
+  `tests/ui-rules.cjs` R7).
 - **Keep it short** (owner, 6 Dec 2026: "Far too much info ... it repeats a lot. Simplify it. Apply across the entire
   UI - keep it simple for players to read"): a panel names the thing, says what it is or does in one short line, shows
   what it needs and gives its actions; nothing else. Nothing is said twice on one screen: a state a button, bar, sign or
@@ -713,6 +718,9 @@ dated line to the history file.
 - **Icon-first navigation**: recognisable activity/item icons with accessible labels instead of repeated Go/Find/Make
   captions (`UI.activityIcon`, `UI.routeChip`); routes select the exact target (even a locked card, with explicit
   travel and a way back where needed; `UI.revealCard` scrolls only the list) and never start, spend or claim anything.
+  A route goes only to a source the hero can work now (town reached, skill and level met); with none it is no route,
+  and the item says "No source you can reach yet" with the nearest unlock ("Mining 50", "Reach Gloomfen"), never the
+  locked spot's name (13 Dec 2026; by-products: `DQ.depthByproductSource`, `DQ.depthByproductLock`).
   Counts and destinations share `DQ.actionTargets(page)`; filters, tabs and list positions survive redraws.
 - **Beast vocabulary**: a *beast* is any animal you own or could own; your *companion* is the one with you; a
   *creature* is something you fight. Buttons say "Make companion".
@@ -786,7 +794,9 @@ dated line to the history file.
   (`settings.autoAbil`); abilities at 70/80/90/95, passive techniques every 5 levels (`D.TECHNIQUES`) and a fourth slot
   at Combat 70; every region from Mossbarrow to Skyreach has two mini-bosses (`js/minibosses.js`; a new region needs two
   with art, lore, weaknesses and a quest); combat XP counts damage up to the creature's remaining health; a first boss
-  victory ends the fight; damage types show what deals them (`DQ.dtypeSources`).
+  victory ends the fight; damage types show what deals them (`DQ.dtypeSources`). Each town's two fighting areas share
+  no creature (owner, 13 Dec 2026: "the overlap is removed"; `D.ROSTER`, the list in docs/hunting.md,
+  `tests/creature-roster.cjs`).
 - **The Wanted board** (owner, 7 Dec 2026: "someone wants you to kill 16 goblins ... then he'll give you a unique
   piece of loot", the pinned warrant, "a tiered thing ... one or two creatures from each fight area"; `js/wanted.js`,
   `tests/wanted.cjs`): from Combat 5 each fight area has two warrants (`D.WARRANTS`, built from the area's creatures:
@@ -893,6 +903,10 @@ dated line to the history file.
   at its real size and wanders the yard on `DQ.frame` (a hive stays put; still under calm). A click selects an animal
   for the panel on the right (Pet, Collect, Sell); each yard has its own Collect. An older save keeps every animal.
 - **Queue** unlocks at Hero 3; it asks how long with plain buttons.
+- **Daily errands** (v4 prompt, finished 13 Dec 2026; `js/daily.js` `D.DAILY_ERRANDS`, `tests/part-b-systems.cjs`): one
+  gathering, one making and one fighting or exploring errand a day, each picked from what the hero can do that day
+  (`DQ.dailyPick`); a kind with nothing open yet is left out, never filled from another kind, and the board says what
+  opens it. Coins only, no streak.
 - **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`).
 - **Gear and items**: equipped copies live outside the pack; keep spare-copy labels, conservation through swaps,
   unequips and bank moves, the guard against re-equipping an identical non-ammo item, and selling from both pack and

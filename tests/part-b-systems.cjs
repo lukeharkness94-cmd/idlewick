@@ -25,6 +25,11 @@ const { chromium } = require('playwright');
       const key = 'dashboard-quest-save-v2';
       const day = Date.now();
       const offers = Q.dailyOffers(day);
+      /* one gathering, one making and one fighting errand a day, from what the hero can do (13 Dec 2026) */
+      const kinds = offers.map(e => e.kind);
+      const allOpen = Array.from({ length: 40 }, (_, d) => Q.dailyPick(d, () => true).map(e => e.kind).join(','));
+      const varied = new Set(Array.from({ length: 40 }, (_, d) => Q.dailyPick(d, () => true).map(e => e.id).join(','))).size;
+      const page0 = (Q.go('quests'), U.tab.dailyErrands = true, U.render(true), document.querySelector('.daily-errands')?.textContent || ''); U.tab.dailyErrands = false;
       const coins = S.coins;
       const offer = offers[0];
       Q.qev(offer.event, offer.task, offer.target);
@@ -88,11 +93,15 @@ const { chromium } = require('playwright');
       const importedCoins = Q.S.coins;
       U.shopCategory = 'equipment';
       Q.go('shop');
-      return { systems: new Set(offers.map(e => e.skill)).size, earned, reward: offer.reward, fresh: nextOffers.every(o => !o.paid), balances, coins,
+      return { kinds, allOpen, varied, page0, earned, reward: offer.reward, fresh: nextOffers.every(o => !o.paid), balances, coins,
         bundlePay, contributed, duplicate, restored, savedRestoration: state.projects.well, proceeds, exact, oneShort, capacity, deltas, protectedLogs,
         protectedWeapon, protectedQuest, backup, recovered, imported, importedCoins };
     });
-    assert.equal(checks.systems, 3);
+    assert.equal(new Set(checks.kinds).size, checks.kinds.length, 'never two errands of one kind: ' + checks.kinds);
+    assert.deepEqual(checks.kinds, ['gather', 'make'], 'a fresh hero: a gathering and a making errand, fighting after the first win');
+    assert.match(checks.page0, /Fighting errands start after your first victory/);
+    assert.ok(checks.allOpen.every(k => k === 'gather,make,fight'), 'with everything open, one of each kind every day');
+    assert.ok(checks.varied >= 8, 'the errands turn over from day to day: ' + checks.varied);
     assert.equal(checks.earned, checks.reward);
     assert.equal(checks.balances, checks.coins + checks.reward);
     assert.ok(checks.fresh);

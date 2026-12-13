@@ -58,7 +58,7 @@ const MAKE_VERB={smithing:'Smith',cooking:'Cook',crafting:'Craft',herbalism:'Bre
 /* by-products with no recipe or spot of their own: burnt food comes off the cooking fire, coppice poles off the stools */
 const VERB_EXTRA={burnt:'Cook',coppice_pole:'Chop'};
 DQ.findVerb=id=>{try{const src=DQ.sourceOf(id);if(src){if(src.kind==='recipe'){const r=D.RECIPES[src.id];return r&&r.skill==='smithing'&&(r.id.startsWith('smelt_')||(D.ITEMS[id]||{}).ic==='bar')?'Smelt':(r&&MAKE_VERB[r.skill])||'Make';}return FIND_VERB[src.kind]||'Find';}const s=ingredient0(id);return (s&&s.verb)||VERB_EXTRA[id]||'Find';}catch(e){return 'Find';}};
-DQ.ingredientDiscovery=id=>{const src=DQ.sourceOf(id);if(!src)return ingredient0(id);
+DQ.ingredientDiscovery=id=>{const src=DQ.sourceOf(id);if(!src){const lock=DQ.depthByproductLock?.(id);return lock?{...ingredient0(id),label:'No source you can reach yet · '+lock,none:true}:ingredient0(id);}
  if(src.skill&&D.SK[src.skill])return {...src,level:src.lvl||1,label:D.SK[src.skill].name+' '+(src.lvl||1)};
  if(src.kind==='shop')return {...src,label:'Shop · '+(DQ.townUnlocked(src.town)?D.TOWN[src.town].name:'reach a later town')};
  if(src.kind==='fight')return {...src,label:'Combat · creature drop'};

@@ -72,6 +72,36 @@ const fresh = async (b, opts = {}) => {
     assert.deepEqual(calmFly, { f: 0, x: 0, flowed: false }, 'Reduce effects: no flights and the XP float stays where it was');
     await p.evaluate(() => DQ.stopAct(true));
 
+    /* the Combat group's bars in the rail start at the real XP fraction and move with every gain, also while gains
+       keep arriving in the air one after another as in a fight (owner bug list, 11 Dec 2026) */
+    const cg = await p.evaluate(async () => {
+      const D = DQ.data, S = DQ.S; DQ.paused = true; DQ.go('overview'); DQ.ui.render(true);
+      const span = D.XPF[DQ.lvl('melee') + 1] - D.XPF[DQ.lvl('melee')];
+      S.xp.melee = D.XPF[DQ.lvl('melee')] + Math.round(span * .1); DQ.ui.render(true);
+      const bar = () => document.querySelector('#combatnav [data-b="xpbar:melee"]'), real = () => DQ.pctNext('melee').toFixed(1) + '%';
+      const first = { shown: bar().style.width, real: real(), fill: getComputedStyle(bar()).backgroundColor, px: bar().getBoundingClientRect().width };
+      /* one gain in the air: a redraw keeps the width it showed */
+      const before = bar().style.width; S.xp.melee += Math.round(span * .05); const flowed = DQ.flowXp('melee', 5, document.querySelector('#view'));
+      DQ.ui.render(true); const redrawn = bar().style.width;
+      await new Promise(r => { const t = setInterval(() => { if (!document.querySelector('.xp-flow')) { clearInterval(t); r(); } }, 50); });
+      await new Promise(r => setTimeout(r, 120)); DQ.ui.upd(); const landed = { shown: bar().style.width, real: real() };
+      /* a run of gains 0.4 s apart: the flights overlap, and the bar still moves as each one lands */
+      const widths = new Set(); const sample = setInterval(() => { DQ.ui.upd(); widths.add(bar().style.width); }, 40);
+      for (let i = 0; i < 8; i++) { S.xp.melee += Math.round(span * .05); DQ.flowXp('melee', 5, document.querySelector('#view')); await new Promise(r => setTimeout(r, 400)); }
+      const during = widths.size; clearInterval(sample);
+      await new Promise(r => { const t = setInterval(() => { if (!document.querySelector('.xp-flow')) { clearInterval(t); r(); } }, 50); });
+      await new Promise(r => setTimeout(r, 120)); DQ.ui.upd();
+      return { first, flowed, before, redrawn, landed, during, end: { shown: bar().style.width, real: real() } };
+    });
+    assert.equal(parseFloat(cg.first.shown), parseFloat(cg.first.real), 'a Combat rail bar is drawn at the real XP fraction: ' + JSON.stringify(cg));
+    /* the fill is painted in the skill's colour (a self-referencing --c on the bar left it transparent) */
+    assert.ok(cg.first.fill !== 'rgba(0, 0, 0, 0)' && cg.first.px > 0, 'the Combat rail bar is visible: ' + JSON.stringify(cg.first));
+    assert.ok(cg.flowed, 'the XP flows to the Combat group');
+    assert.equal(cg.redrawn, cg.before, 'a redraw while XP is in the air keeps the bar where it was: ' + JSON.stringify(cg));
+    assert.equal(parseFloat(cg.landed.shown), parseFloat(cg.landed.real), 'and it fills when the XP lands');
+    assert.ok(cg.during >= 4, 'overlapping gains move the bar as each lands, not only at the end: ' + cg.during + ' widths');
+    assert.equal(parseFloat(cg.end.shown), parseFloat(cg.end.real), 'the bar ends at the real value');
+
     /* ---------- 4. the pixel pointer: the pointing hand everywhere (owner, 28 Nov 2026) ---------- */
     await p.evaluate(() => { DQ.paused = true; DQ.go('overview'); DQ.ui.render(true); });
     const cur = await p.evaluate(() => ({ on: document.documentElement.classList.contains('lw-cursor'), body: getComputedStyle(document.body).cursor, btn: getComputedStyle(document.querySelector('#topnav .tnav')).cursor }));

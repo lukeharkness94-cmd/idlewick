@@ -7,7 +7,9 @@ await p.goto(process.env.IDLEWICK_URL||'http://127.0.0.1:8765/index.html');await
 const data=await p.evaluate(()=>{const D=DQ.data,bad=[];
  for(const[t,as]of Object.entries(D.AREAS)){const hunt=as.filter(a=>a.hunt);if(hunt.length!==1)bad.push(t+' has '+hunt.length+' hunting grounds');
   for(const a of as)for(const e of a.monsters){const m=D.MON[e.id];if(!m)bad.push('missing '+e.id);else if(a.hunt&&!m.hl)bad.push('animal without Hunting level '+e.id);else if(!a.hunt&&m.hl)bad.push('animal in a combat area '+e.id);}
-  if(DQ.combatAreas(t).length<2)bad.push(t+' combat areas');}
+  if(DQ.combatAreas(t).length<2)bad.push(t+' combat areas');
+  /* 13 Dec 2026 (owner: "the overlap is removed"): no creature in both fighting areas of one town */
+  const seen={};for(const a of DQ.combatAreas(t))for(const e of a.monsters){if(seen[e.id])bad.push(t+': '+e.id+' in '+seen[e.id]+' and '+a.name);seen[e.id]=a.name;}}
  /* every ordinary creature lives somewhere; every kill objective's target can be reached */
  for(const m of D.MONLIST.filter(m=>!m.boss&&!m.mini&&!m.tower))if(!DQ.areaForMonster(m.id))bad.push('homeless '+m.id);
  for(const q of D.QUESTS)for(const o of q.obj)if(o.ev==='kill'&&D.MON[o.key]&&!D.MON[o.key].boss&&!D.MON[o.key].mini&&!D.MON[o.key].tower&&!DQ.areaForMonster(o.key))bad.push('quest '+q.id+' target '+o.key);

@@ -36,7 +36,7 @@ DQ.recordKill = (m, drops) => {
   for (let r = before + 1; r <= after; r++) {
     const coins = r >= 2 ? Math.round(40 * Math.pow(D.TOWN[m.town].idx + 1, 1.35) * r) : 0;
     if (coins) DQ.addCoins(coins, { noStat: true });
-    if (!DQ.sim.on && !DQ.forecasting && !m.event) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Bestiary: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
+    if (!DQ.sim.on && !DQ.forecasting && !m.event) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
   }
 };
 
@@ -74,7 +74,7 @@ UI.V.bestiary = () => {
     return `<button class="beast ${seen ? '' : 'unk'} ${m.boss ? 'bossb' : ''}" style="--c:${m.col}" data-do="guide" data-a="${m.id}">${DQ.monSprite(m, 72, seen ? 'bob' : 'sil')}<div><b>${seen ? esc(m.name) : '???'}</b>${pips(r)}<small>${seen ? `Lv ${m.cl} · ${fmt(r.kills)} defeated · <span class="stars" data-tip="text:10 / 50 / 250 defeats: +4% damage each vs this creature · title at the last (bosses: trophy at 10, title at 50)">${stars(m.id)}</span>` : 'Defeat it to add it to the guide'}</small><small class="dim"${seen ? nextTip(m, r) : ''}>${seen ? nextLine(m, r) : ''}</small></div></button>`;
   }).join('')}</div></div>`).join('');
   const ladder = RANKS.map((x, i) => `<span class="lad" data-tip="text:${esc(x[2])}"><b>${i + 1}</b>${x[1]}<small>${D.RESEARCH.regular[i]} defeat${D.RESEARCH.regular[i] > 1 ? 's' : ''}</small></span>`).join('');
-  return `<section class="panel shophead"><div><span class="k">Bestiary</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met · ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
+  return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met · ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
     <section class="panel"><div class="phead"><h2>Field guide</h2></div>${groups}
       <div class="ladder"><div class="k">How research works</div><p class="sm dim" style="margin:4px 0 8px">Each new entry pays a few coins. Bosses are studied faster.</p><div class="lads">${ladder}</div></div></section>`;
 };

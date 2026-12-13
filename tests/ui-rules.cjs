@@ -118,7 +118,7 @@ const SETUP = {
           if (nw && w) { const k = w / nw; if (Math.abs(k - Math.round(k)) > .02 && k > .98) r.push(['R6', `${im.className} (${(im.closest('[class]:not(img)')||{}).className}) drawn ${nw}px shown at ${k.toFixed(2)}×`]); }
         });
         /* R7 */
-        const words = [[/Bring along/i, 'Bring along'], [/reputation/i, 'reputation'], [/\bStrength (level|\d)/, 'Strength skill'] /* 4 Dec 2026: Attack is back as the base hit, an attribute; Strength stays gone */];
+        const words = [[/Bring along/i, 'Bring along'], [/reputation/i, 'reputation'], [/\bStrength (level|\d)/, 'Strength skill'] /* 4 Dec 2026: Attack is back as the base hit, an attribute; Strength stays gone */, [/bestiary/i, 'Bestiary (it is the Field guide, owner 7 Dec 2026)'], [/used automatically|automatically used/i, 'used automatically (say what it does, owner)']];
         for (const [re, w] of words) if (re.test(text) || re.test(tips)) r.push(['R7', w]);
         return r;
       }, { desktop: vw > 860 });

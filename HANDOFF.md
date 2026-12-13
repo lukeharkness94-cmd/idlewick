@@ -1836,3 +1836,21 @@ player queues up to three drills per beast (10 minutes each, paid in food at a f
   its real size and a second would overlap it or the target, and the fight stage (one companion fights).
 - Tests: `tests/beast-drills.cjs` (new, browser), `tests/beastmastery.cjs` (T7, T15, T16 and three new drill checks),
   `tests/ranch.cjs`, `tests/beastmastery-ui.cjs`, `tests/crosslinks.cjs`.
+## Loose ends (13 Dec 2026)
+
+- Rail XP bars: the Combat group's fill was invisible (`#combatnav .cg-tile .bar{--c:var(--c)}` in
+  css/hearthside.css made `--c` a self-reference, so the fill had no colour) and hidden on short windows
+  (css/journal.css; now laid along the foot of the name like the skill rows). `js/combat_skills.js` draws the bars at
+  `DQ.pctNext`; `js/ui_feel.js` holds a rail bar at its last width while XP flies (`shownW`) and sets it to the real
+  value as each flight lands, so overlapping fight gains still move it (`tests/ui-feel.cjs`).
+- Fighting areas: `D.ROSTER` (js/creature_roster.js) lists each creature in one area of its town only (wolf, barrow
+  ghoul, smuggler, ice wolf, bog hag and void stalker kept in the area where their weight was higher). The per-area
+  list is in docs/hunting.md; `tests/creature-roster.cjs` fails on any overlap. Warrants are rebuilt from the areas.
+- By-product routes (js/depth.js): `DQ.depthByproductSource` returns only a spot the hero can work (town reached,
+  skill and level); `DQ.depthByproductLock` gives the nearest unlock, which `DQ.ingredientDiscovery` (js/routes.js)
+  shows as "No source you can reach yet · Mining 50" (`tests/depth.cjs`).
+- Daily errands (js/daily.js): `D.DAILY_ERRANDS` has a kind per errand (gather, make, fight); `DQ.dailyPick(day, can)`
+  is the pure pick, one per open kind; rows are saved by errand `id` and `js/state.js` drops a day saved before this.
+  `tests/part-b-systems.cjs`.
+- Words: the Field guide note and header no longer say Bestiary; trap and bank lines no longer say "used
+  automatically"; `tests/ui-rules.cjs` R7 catches both.

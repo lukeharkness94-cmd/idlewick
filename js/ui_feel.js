@@ -131,11 +131,22 @@ const railRow = sk => {
   rows.push(document.querySelector('#rail .hub[data-a="skills"]')); /* phones: the bottom bar's Skills tab */
   return rows.find(shown) || null;
 };
-const xpbar0 = UI.B.xpbar;
-UI.B.xpbar = (e, sk, ...rest) => { if ((held.get(sk) || 0) > 0 && e.closest('#skilldock,#combatnav')) return; return xpbar0(e, sk, ...rest); };
+/* While XP is in the air the rail's bar keeps the width it last showed (a redrawn bar takes that width too) and
+   catches up as each flight lands, so in a long fight the bar moves with every landing, never only at the end. */
+const xpbar0 = UI.B.xpbar, railBars = sk => document.querySelectorAll(`#skilldock [data-b="xpbar:${sk}"],#combatnav [data-b="xpbar:${sk}"]`);
+const shownW = new Map();
+UI.B.xpbar = (e, sk, ...rest) => {
+  if ((held.get(sk) || 0) > 0 && e.closest('#skilldock,#combatnav')) { const w = shownW.get(sk); if (w && e.style.width !== w) e.style.width = w; return; }
+  return xpbar0(e, sk, ...rest);
+};
+const holdBar = sk => {
+  if (!held.get(sk)) { const bar = [...railBars(sk)].find(e => e.style.width); shownW.set(sk, bar ? bar.style.width : DQ.pctNext(sk).toFixed(1) + '%'); }
+  held.set(sk, (held.get(sk) || 0) + 1);
+};
 const release = sk => {
-  const n = (held.get(sk) || 1) - 1; if (n > 0) held.set(sk, n); else held.delete(sk);
-  if (!held.get(sk)) document.querySelectorAll(`#skilldock [data-b="xpbar:${sk}"],#combatnav [data-b="xpbar:${sk}"]`).forEach(e => xpbar0(e, sk));
+  const n = (held.get(sk) || 1) - 1; if (n > 0) held.set(sk, n); else { held.delete(sk); shownW.delete(sk); }
+  railBars(sk).forEach(e => xpbar0(e, sk));
+  if (held.get(sk)) shownW.set(sk, DQ.pctNext(sk).toFixed(1) + '%');
 };
 const arrive = row => { if (!row) return; row.classList.remove('xp-arrive'); void row.offsetWidth; row.classList.add('xp-arrive'); setTimeout(() => row.classList.remove('xp-arrive'), 620); };
 DQ.flowXp = (sk, amount, fromEl) => {
@@ -144,7 +155,7 @@ DQ.flowXp = (sk, amount, fromEl) => {
   const from = fromEl && shown(fromEl) ? fromEl : sceneSource(null), to = railRow(sk);
   if (!from || !to) return false;
   const fx = document.getElementById('fx'); if (!fx) return false;
-  held.set(sk, (held.get(sk) || 0) + 1); feel.flows++;
+  holdBar(sk); feel.flows++;
   let done = false; const finish = () => { if (done) return; done = true; release(sk); };
   const go = () => {
     if (!from.isConnected && !shown(to)) return finish();

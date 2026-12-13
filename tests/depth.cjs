@@ -115,6 +115,26 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       for (const by of ['fish_oil', 'resin', 'sap', 'ore_dust', 'sinew']) if (!Object.values(D.RECIPES).some(r => r.in[by])) bad.push(by + ' has no recipe');
       return { bad, n: spots.length, wing: !!D.WINGS.find(w => w.id === 'rarefinds'), entries: D.WINGS.find(w => w.id === 'rarefinds').entries().length }; });
     assert.deepEqual(r6.bad, []); assert.ok(r6.n >= 150, 'spots ' + r6.n); assert.ok(r6.wing); assert.ok(r6.entries > r6.n, 'every rare thing and legend is a museum entry');
+    /* by-product routes go only to a spot the hero can work (review Q5, 13 Dec 2026): never a locked town or a level
+       not reached; with none, no route and the label names the nearest unlock, never the spot */
+    const rBy = await p.evaluate(() => { const S = DQ.S, D = DQ.data, out = {}, xp0 = S.xp.mining, towns0 = JSON.stringify(S.towns);
+      const spots = Object.keys(D.NODE).filter(k => k.startsWith('mine:') && DQ.depthSpot(k) && DQ.depthSpot(k).lvl >= 50).map(k => ({ ...D.NODE[k], lvl: DQ.depthSpot(k).lvl })).sort((a, b) => a.lvl - b.lvl);
+      const first = spots[0]; out.firstTown = first.town;
+      S.xp.mining = D.XPF[99]; delete S.towns[first.town];
+      const src = DQ.depthByproductSource('ore_dust'); out.src = src && { id: src.id, town: src.town, lvl: src.lvl };
+      out.srcOk = !!src && src.town !== first.town && DQ.townUnlocked(src.town);
+      /* nothing reachable: every spot's town closed */
+      for (const n of spots) delete S.towns[n.town];
+      out.none = DQ.depthByproductSource('ore_dust'); out.lock = DQ.depthByproductLock('ore_dust');
+      out.label = DQ.sourceOf('ore_dust') ? null : DQ.ingredientDiscovery('ore_dust').label;
+      S.towns = JSON.parse(towns0); S.xp.mining = D.XPF[40];
+      out.lowNone = DQ.depthByproductSource('ore_dust'); out.lowLock = DQ.depthByproductLock('ore_dust');
+      out.names = spots.map(n => n.name); S.xp.mining = xp0; return out; });
+    assert.ok(rBy.srcOk, 'a locked first spot is skipped: ' + JSON.stringify(rBy.src) + ' first in ' + rBy.firstTown);
+    assert.equal(rBy.none, null, 'no reachable spot, no route'); assert.match(rBy.lock, /^Reach /, 'names the town to reach: ' + rBy.lock);
+    if (rBy.label !== null) assert.match(rBy.label, /^No source you can reach yet · Reach /);
+    assert.equal(rBy.lowNone, null, 'below the spot level, no route'); assert.match(rBy.lowLock, /^Mining \d+$/, 'names the level: ' + rBy.lowLock);
+    for (const nm of rBy.names) assert.ok(!(rBy.lock + rBy.lowLock + (rBy.label || '')).includes(nm), 'the spot stays unnamed');
     const r7 = await p.evaluate(() => { const S = DQ.S; S.inv.rare_fish_shrimp = 2; DQ.ui.sel = 'rare_fish_shrimp'; DQ.ui.selFrom = 'pack'; DQ.go('character'); const btn = !!document.querySelector('[data-do="depthdonate"][data-a="rare_fish_shrimp"]');
       DQ.ui.DO.depthdonate('rare_fish_shrimp'); return { btn, left: DQ.have('rare_fish_shrimp'), donated: !!DQ.depthState().donated.rare_fish_shrimp, museum: DQ.museumHas('d:rare_fish_shrimp'), again: DQ.depthDonate('rare_fish_shrimp'), uses: DQ.usesOf('rare_fish_shrimp').map(u => u.text).join('|') }; });
     assert.ok(r7.btn, 'Donate in the item detail'); assert.equal(r7.left, 1); assert.ok(r7.donated && r7.museum); assert.equal(r7.again, false, 'one of each'); assert.match(r7.uses, /museum/);

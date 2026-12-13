@@ -645,7 +645,7 @@ html.short #view .combat-x.cw-reorg .combat-targets .cx-stats>*{min-height:0!imp
 #combatnav .cg-tile .cg-t{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0}
 #combatnav .cg-tile .cg-t b{font:600 var(--fs-tag) var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #combatnav .cg-tile .cg-t small{font-size:var(--fs-tag);color:var(--mute)}
-#combatnav .cg-tile .bar{height:3px;--c:var(--c)}
+#combatnav .cg-tile .bar{height:3px}
 #combatnav .cg-tile .bar i{background:var(--c)}
 #combatnav .cg-tile.on{border-color:var(--c);box-shadow:inset 3px 0 var(--c)}
 #combatnav .cg-tile.working{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}

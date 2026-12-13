@@ -158,7 +158,7 @@ UI.V.bestiary = () => {
     }).join('')}</div>`;
   }
   const collection=DQ.collectiblePets?DQ.collectiblePets():D.PETS, known=D.MONLIST.filter(m=>B.kills[m.id]).length, pets=collection.filter(p=>S().pets.owned[p.id]).length;
-  return `<section class="panel shophead"><div><span class="k">Bestiary</span><h2>${known} of ${D.MONLIST.length} monsters · ${pets} of ${collection.length} beasts</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel">${body}</section>`;
+  return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${known} of ${D.MONLIST.length} monsters · ${pets} of ${collection.length} beasts</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel">${body}</section>`;
 };
 
 /* ---------- Actions ---------- */

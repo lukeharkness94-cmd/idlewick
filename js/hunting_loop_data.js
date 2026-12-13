@@ -4,8 +4,8 @@ const D=window.DQ.data;
 D.UNL.hunting=D.UNL.hunting||{};
 for(const [level,names]of Object.entries(D.UNL.beastmastery||{})){const moved=names.filter(n=>n.startsWith('Lay traps in '));D.UNL.beastmastery[level]=names.filter(n=>!n.startsWith('Lay traps in '));if(moved.length)(D.UNL.hunting[level]=D.UNL.hunting[level]||[]).push(...moved.map(n=>n.replace('Lay traps in ','Fieldwork in ')));}
 const add=(id,name,lvl,cost,val,sub)=>{D.ITEMS[id]={id,name,type:'craft',ic:'beastmastery',col:id==='live_trap'?'#b08d79':id==='precision_trap'?'#86a8b5':'#a6a3a0',val,trap:true,sub};const r={id:'craft_'+id,name,skill:'crafting',tab:'Tools',lvl,xp:lvl*5,t:3000,in:cost,out:{[id]:1},ev:'craft'};D.RECIPES[r.id]=r;(D.RLIST.crafting=D.RLIST.crafting||[]).push(r);};
-add('reinforced_trap','Reinforced field trap',12,{plank_oak:2,bar_iron:2,string:1},45,'Hunting 15. Automatically used for fieldwork; 8% break chance instead of 25%.');
-add('precision_trap','Precision field trap',35,{plank_maple:2,bar_steel:2,string:2},110,'Hunting 35. Automatically used for fieldwork; 2% break chance and an optional material focus.');
+add('reinforced_trap','Reinforced field trap',12,{plank_oak:2,bar_iron:2,string:1},45,'A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.');
+add('precision_trap','Precision field trap',35,{plank_maple:2,bar_steel:2,string:2},110,'A field trap for fieldwork from Hunting 35. Breaks 2% of the time and can be set for one material.');
 /* 28 Nov 2026: the live trap and rune trap are Beastmastery capture tools (hunt_tiers_data.js D.CAPTURE_TOOLS); the live
    trap is padded with the fur the hunting ground gives, the rune trap toggled with antler */
 add('live_trap','Padded live trap',20,{plank_oak:2,fur_pelt:3,string:2},55,'A capture trap for small beasts from Beastmastery 30.');D.ITEMS.live_trap.captureTool=true;delete D.ITEMS.live_trap.trap;

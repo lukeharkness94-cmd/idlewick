@@ -215,7 +215,10 @@
 :root #combatnav .cg-tile small{color:inherit!important}
 /* ---- short laptop windows: the rail's extra rows tighten instead of running off the window ---- */
 :root.short #combatnav .cg-tile{height:26px!important;grid-template-rows:auto!important}
-:root.short #combatnav .cg-tile .bar{display:none!important}
+/* the bar stays on short windows (owner bug list, 11 Dec 2026: the Combat bars must show and move), laid along the
+   foot of the name column so the row keeps its height */
+:root.short #combatnav .cg-tile :is(.cg-t,.bar){grid-column:2!important;grid-row:1!important}
+:root.short #combatnav .cg-tile .bar{align-self:end!important;height:3px!important;margin:0 0 -1px!important}
 :root.short #combatnav .combat-entry{height:32px!important}
 :root.short #skilldock .dk-group{padding-top:2px!important;line-height:1.15!important}
 :root .workspace-options{align-self:stretch!important;min-height:0!important;max-height:100%!important}

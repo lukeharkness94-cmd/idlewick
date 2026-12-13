@@ -452,21 +452,34 @@ DQ.depthReached = reached;
 
 // Ingredients use the same eligibility rule as the by-product roll.
 const byproductSpot = spot => spot && spot.lvl >= 50;
-DQ.depthByproductSource = id => {
+/* only a spot the hero can work now is a route (review Q5, 13 Dec 2026): its town reached (the hunting ground is the
+   same from every town), the skill learned and at the spot's level and the by-product step's. With none, there is no
+   route and DQ.depthByproductLock names the nearest unlock without naming the spot. */
+const byproductSpots = id => {
   const skill = Object.keys(CFG).find(key => CFG[key].by?.includes(id));
   const step = skill && stepAt(skill, 'byproduct');
   if (!step) return null;
-  const spots = Object.values(SPOT).filter(spot => spot.skill === skill && byproductSpot(spot))
-    .sort((a, b) => a.lvl - b.lvl);
+  const spots = Object.values(SPOT).filter(spot => spot.skill === skill && byproductSpot(spot)).sort((a, b) => a.lvl - b.lvl);
+  return { skill, step, spots };
+};
+const spotTownOk = spot => spot.kind === 'hunt' || !spot.town || DQ.townUnlocked(spot.town);
+const spotLvl = (b, spot) => Math.max(b.step.lvl, spot.lvl);
+DQ.depthByproductSource = id => {
+  const b = byproductSpots(id); if (!b) return null;
+  const { skill } = b, open = !DQ.skillUnlocked || DQ.skillUnlocked(skill);
+  const ok = b.spots.filter(spot => open && spotTownOk(spot) && lvl(skill) >= spotLvl(b, spot));
   const here = spot => spot.kind === 'hunt' || DQ.nodeHere(D.NODE[spot.key]);
-  const pick = spots.find(spot => here(spot) && lvl(skill) >= spot.lvl) ||
-    spots.find(here) || spots.find(spot => DQ.townUnlocked(spot.town)) || spots[0];
+  const pick = ok.find(here) || ok[0];
   if (!pick) return null;
-  const level = Math.max(step.lvl, pick.lvl);
-  const known = pick.kind === 'hunt'
-    ? DQ.monName(D.MON[pick.id])
-    : DQ.skillUnlocked(skill) && lvl(skill) >= pick.lvl ? pick.name : '???';
-  return { kind: pick.kind, id: pick.id, page: D.SK[skill].page, skill, lvl: level, town: pick.town, name: known };
+  const name = pick.kind === 'hunt' ? DQ.monName(D.MON[pick.id]) : pick.name;
+  return { kind: pick.kind, id: pick.id, page: D.SK[skill].page, skill, lvl: spotLvl(b, pick), town: pick.town, name };
+};
+DQ.depthByproductLock = id => {
+  const b = byproductSpots(id); if (!b || !b.spots.length || DQ.depthByproductSource(id)) return '';
+  const near = b.spots[0], need = [];
+  if (lvl(b.skill) < spotLvl(b, near) || (DQ.skillUnlocked && !DQ.skillUnlocked(b.skill))) need.push(`${D.SK[b.skill].name} ${spotLvl(b, near)}`);
+  if (!spotTownOk(near)) need.push(`Reach ${D.TOWN[near.town].name}`);
+  return need.join(' · ');
 };
 
 /* a skill's own system (stage 2): open once the step that carries it is reached */
