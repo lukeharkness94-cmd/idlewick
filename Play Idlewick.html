@@ -9912,11 +9912,14 @@ D.CROPS = [
   ['potato', 'Potato', '#c9a46a', 1, 45, [3, 6], 8, 12, 3, 4],
   ['onion', 'Onion', '#e0c070', 5, 70, [3, 6], 12, 18, 4, 6],
   ['cabbage', 'Cabbage', '#8fcf6a', 10, 100, [3, 5], 18, 26, 6, 10],
+  /* Farming 14 (owner, 13 Dec 2026: sunbloom seeds in Mossbarrow too, so the first Potion of Might comes about 4 to 5
+     hours in; scripts/sim-economy.cjs --herb). Its XP sits on this rung; it keeps its worth and Gloomfen's seed price,
+     so the late uses (spice rack, Skyreach's terraces, field wards) cost what they did. */
+  ['sunbloom', 'Sunbloom', '#ffd84a', 14, 420, [2, 5], 21, 30, 70, 200],
   ['wheat', 'Wheat', '#e8c860', 15, 130, [4, 8], 22, 32, 5, 14],
   ['strawberry', 'Strawberry', '#e8506a', 22, 180, [4, 8], 30, 45, 10, 25],
   ['pumpkin', 'Pumpkin', '#ef8a3a', 30, 260, [2, 4], 45, 70, 30, 60],
   ['goldleaf', 'Goldleaf herb', '#e8d050', 40, 320, [2, 5], 60, 95, 45, 110],
-  ['sunbloom', 'Sunbloom', '#ffd84a', 50, 420, [2, 5], 80, 130, 70, 200],
   ['moonmelon', 'Moonmelon', '#a8c8ff', 65, 540, [2, 4], 110, 180, 140, 420],
   ['starfruit', 'Starfruit', '#fff0a0', 80, 720, [2, 4], 150, 260, 300, 900],
 ].map(([id, name, col, lvl, secs, yld, pxp, hxp, sell, seed]) => {
@@ -10236,7 +10239,7 @@ const arrows = (...ts) => ts.map(i => 'arrow_' + TIERS[i].id);
 const seeds = (...ids) => ids.map(c => 'seed_' + c);
 D.SHOPS = {
   willowbrook: ['bread', 'feather', 'rune', 'feed', 'ore_copper', ...seeds('potato', 'onion'), ...tools(1), ...metal(0), ...arrows(0), ...bows(0), ...robes(0)],
-  mossbarrow:  ['bread', 'feather', 'rune', 'feed', ...seeds('potato', 'onion', 'cabbage', 'wheat', 'strawberry', 'pumpkin'), ...tools(1, 2), ...metal(0, 1), ...arrows(0, 1), ...bows(0, 1), ...robes(0)],
+  mossbarrow:  ['bread', 'feather', 'rune', 'feed', ...seeds('potato', 'onion', 'cabbage', 'sunbloom', 'wheat', 'strawberry', 'pumpkin'), ...tools(1, 2), ...metal(0, 1), ...arrows(0, 1), ...bows(0, 1), ...robes(0)],
   saltmere:    ['bread', 'feather', 'rune', 'feed', ...seeds('cabbage', 'wheat'), ...tools(1, 2), ...metal(1), ...arrows(0, 1), ...bows(1), ...robes(1)],
   ironpeak:    ['bread', 'feather', 'rune', 'feed', ...seeds('pumpkin', 'goldleaf'), ...tools(2, 3), ...metal(2), ...arrows(2), ...bows(2), ...robes(1, 2)],
   gloomfen:    ['bread', 'feather', 'rune', 'feed', ...seeds('goldleaf', 'sunbloom'), ...tools(3, 4), ...metal(3), ...arrows(3), ...bows(3, 4), ...robes(2, 3)],
@@ -10245,6 +10248,9 @@ D.SHOPS = {
   hollow:      ['bread', 'feather', 'rune', 'feed', ...seeds('starfruit'), ...tools(5), ...metal(6), ...arrows(6), ...bows(6), ...robes(3)],
 };
 Object.values(ITEMS).forEach(it => { if (!it.buy) it.buy = Math.max(1, Math.ceil(it.val * 2.5)); });
+/* a few wares cost more in one town than where they are grown (owner, 13 Dec 2026: Mossbarrow sells sunbloom seeds dearer
+   than Gloomfen); DQ.buyPrice reads it for the town you stand in */
+D.TOWN_PRICE = { mossbarrow: { seed_sunbloom: 300 } };
 
 /* ---------- Quests ---------- */
 const Q = (id, town, name, giver, adv, req, blurb, obj, reward) => ({ id, town, name, giver, adv, req, blurb, obj, reward });
@@ -10264,6 +10270,12 @@ D.QUESTS = [
     [{ ev: 'harvest', key: 'potato', n: 5, label: 'Harvest 5 potatoes' }], { xp: { farming: 300 }, coins: 200, items: { seed_onion: 6, feed: 20 } }),
   Q('egg_hunt', 'mossbarrow', 'Egg Hunt', 'Granny Bramble', 11, 'seeds_of_hope', 'The hens are laying well, dear. Would you collect the eggs for market and give the animals some fuss? Duchess behaves better when she feels important.',
     [{ ev: 'collect', key: 'egg', n: 5, label: 'Collect 5 eggs' }, { ev: 'pet', key: '*', n: 3, label: 'Pet your animals 3 times' }], { xp: { farming: 600 }, coins: 400 }),
+  /* inside the Herbalism gap (owner, 13 Dec 2026, docs/proposals.md §1): an errand paid in brewing crops, two of them
+     sunbloom, enough for one Potion of Might once War Brewing is studied */
+  ({ ...Q('mb_stillroom', 'mossbarrow', 'The Stillroom Shelf', 'Granny Bramble', 14, 'seeds_of_hope', 'My stillroom shelf is down to one jar, dear, and it’s pickled onions. Pull me some onions and blend a little reed bait for the pond. I’ll pay you in what I grow, including the sunbloom I keep for emergencies. You may count as one.',
+    [{ ev: 'harvest', key: 'onion', n: 2, label: 'Harvest 2 onion plots' }, { ev: 'brew', key: 'reed_bait', n: 2, label: 'Blend 2 batches of reed bait' }],
+    { xp: { herbalism: 400, farming: 300 }, coins: 250, items: { crop_onion: 6, crop_cabbage: 4, crop_sunbloom: 2 } }),
+    thanks: 'There. Onions for draughts, cabbage for the rest, and two sunbloom. With an iron bar and the right notes that’s one Potion of Might. Don’t drink it on an empty stomach. Or do. I’m not your mother.' }),
   Q('boar_hunt', 'mossbarrow', 'Tusks and Trouble', 'Hunter Wynn', 7, null, 'Boars flattened the field fence. Wolves follow them out of the woods. Cut logs for the fence, cook shrimp for the patrol. A boar turns slowly. A wolf won’t wait.',
     [{ ev: 'kill', key: 'boar', n: 10, label: 'Defeat 10 wild boars' }, { ev: 'kill', key: 'wolf', n: 6, label: 'Defeat 6 grey wolves' },
       { ev: 'chop', key: 'normal', n: 6, label: 'Cut 6 logs for the field fence' }, { ev: 'cook', key: 'shrimp', n: 4, label: 'Cook 4 shrimp for the patrol' }],
@@ -11503,8 +11515,8 @@ for(const a of D.ACH||[])a.coins=Math.round(a.coins*.35);
 /* Carpentry, Sailing and Beastmastery (Nov 2026): data. Art is in skills_new_art.js, behaviour and pages in
    skills_new.js.
    Each unlocks from something you have made, mid-game rather than at the end:
-   - Carpentry (artisan): smith a bronze handsaw. Saw logs into planks for house furniture, town projects and boats.
-   - Sailing (gathering): build a skiff and reach Saltmere. Voyages bring cloth, gems, exotic seeds and other
+   - Carpentry (artisan): smith a bronze handsaw. Saw logs into planks for house furniture, town projects and the ships built at Saltmere.
+   - Sailing (gathering): reach Saltmere and build a skiff on the ship screen. Voyages bring cloth, gems, exotic seeds and other
      regions' ores early; every Sailing level makes Fishing 0.3% faster.
    - Beastmastery (gathering): own 3 wooden traps (Crafting) and reach Combat 10. Lay traps to befriend each
      region's signature companion (the reliable route to them) and gather hides; train companions; every level makes
@@ -11512,7 +11524,7 @@ for(const a of D.ACH||[])a.coins=Math.round(a.coins*.35);
 (() => {
 const DQ = window.DQ, D = DQ.data;
 for (const s of [
-  { id: 'carpentry', name: 'Carpentry', col: '#c08a4a', group: 'artisan', page: 'carpentry', actionReq: { craft: 5, 'own:tool_handsaw': 1 }, blurb: 'Saw logs into planks for house fittings, town projects and boats.' },
+  { id: 'carpentry', name: 'Carpentry', col: '#c08a4a', group: 'artisan', page: 'carpentry', actionReq: { craft: 5, 'own:tool_handsaw': 1 }, blurb: 'Saw logs into planks for house fittings, town projects and ships.' },
   { id: 'sailing', name: 'Sailing', col: '#3f8fc8', group: 'gather', page: 'sailing', actionReq: { 'visit:saltmere': 1, 'own:boat_skiff': 1 }, blurb: 'Sail from Saltmere to far islands and bring back what you find.' },
   { id: 'beastmastery', name: 'Beastmastery', col: '#d08a5a', group: 'gather', page: 'beastmastery', actionReq: { 'skill:hunting': 3, 'own:wooden_trap': 3, combat: 10 }, blurb: 'Capture mythical beasts with crafted traps, nets and halters, hatch the eggs you find, keep them at your ranch and bond with one as your companion.' }
 ]) { D.SKILLS.push(s); D.SK[s.id] = s; }
@@ -11525,10 +11537,12 @@ D.RLIST.carpentry = D.RLIST.carpentry || [];
 const add = r => { r.t = r.t || 2400; D.RECIPES[r.id] = r; D.RLIST.carpentry.push(r); return r; };
 for (const [w, name, lvl, xp] of WOODS) {
   const log = D.ITEMS['log_' + w]; if (!log) continue;
-  item('plank_' + w, { name, col: log.col, val: Math.round(log.val * 1.15) + 1, buy: Math.round(log.buy * 2.4), wood: w, sub: `Sawn from ${log.name.toLowerCase()}. Boats are built from them.` });
+  item('plank_' + w, { name, col: log.col, val: Math.round(log.val * 1.15) + 1, buy: Math.round(log.buy * 2.4), wood: w, sub: `Sawn from ${log.name.toLowerCase()}. Ships are built from them.` });
   add({ id: 'saw_' + w, skill: 'carpentry', tab: 'Planks', name, lvl, xp, t: 2200, in: { ['log_' + w]: 1 }, out: { ['plank_' + w]: 1 }, ev: 'carve' });
 }
-/* boats: tier sets which islands you can reach; owned boats are moored, not carried (like tools) */
+/* boats: tier sets which islands you can reach; owned boats are moored, not carried (like tools). A ship is built
+   only on the ship screen (js/shipyard.js), part by part from these materials (owner, 13 Dec 2026: no Carpentry recipe
+   makes a whole boat). [id, name, tier, suggested Sailing level, -, materials, colour] */
 D.BOATS = [
   ['boat_skiff', 'Skiff', 1, 8, 120, { plank_normal: 12, string: 4 }, '#a07a4f'],
   ['boat_cog', 'Cog', 2, 25, 450, { plank_oak: 20, plank_willow: 10, cloth: 4, bar_iron: 6 }, '#b58a52'],
@@ -11536,10 +11550,8 @@ D.BOATS = [
   ['boat_caravel', 'Caravel', 4, 65, 3000, { plank_yew: 30, cloth: 12, bar_mithril: 8 }, '#5f9a5a'],
   ['boat_galleon', 'Galleon', 5, 85, 7000, { plank_magic: 30, plank_elder: 15, cloth: 20, bar_adamant: 10 }, '#8f7fe0']
 ];
-for (const [id, name, tier, lvl, xp, inp, col] of D.BOATS) {
-  item(id, { name, col, type: 'boat', ic: 'boat', tier, val: Object.entries(inp).reduce((v, [k, n]) => v + (D.ITEMS[k] ? D.ITEMS[k].val * n : 0), 0), sub: `A tier ${tier} boat. Moored at Saltmere; Sailing uses your largest.` });
-  add({ id: 'build_' + id.slice(5), skill: 'carpentry', tab: 'Boats', name, lvl, xp, t: 9000, in: inp, out: { [id]: 1 }, ev: 'carve' });
-}
+for (const [id, name, tier, , , inp, col] of D.BOATS)
+  item(id, { name, col, type: 'boat', ic: 'boat', tier, val: Object.entries(inp).reduce((v, [k, n]) => v + (D.ITEMS[k] ? D.ITEMS[k].val * n : 0), 0), sub: `A tier ${tier} ship, built on the ship screen and moored at Saltmere.` });
 
 /* the handsaw that opens Carpentry: smithed from a bronze bar and two logs, then kept with your tools */
 item('tool_handsaw', { name: 'Bronze handsaw', type: 'tool', ic: 'carpentry', col: '#c08a4a', val: 12, buy: 0, sub: 'Smithed from bronze and wood. With it you can learn Carpentry.' });
@@ -24165,7 +24177,7 @@ DQ.skillTeacher = sk => { const s = D.SK[sk]; if (!s) return ''; const q = s.que
      and locked chests found while away can be picked safely (DQ.pickChance);
    - Signature hauls: each target's special item turns up more often the further your level is above the target. */
 DQ.thiefLvl = () => DQ.skillUnlocked && DQ.skillUnlocked('thieving') ? DQ.lvl('thieving') : 0;
-DQ.buyPrice = id => { const it = D.ITEMS[id]; return it ? Math.max(1, Math.round(it.buy * (1 - .0015 * DQ.thiefLvl()))) : 0; };
+DQ.buyPrice = id => { const it = D.ITEMS[id]; if (!it) return 0; const base = ((D.TOWN_PRICE || {})[S().town] || {})[id] || it.buy; return Math.max(1, Math.round(base * (1 - .0015 * DQ.thiefLvl()))); };
 DQ.sellPrice = id => { const it = D.ITEMS[id]; return it ? Math.round((it.val || 0) * (1 + .002 * DQ.thiefLvl())) : 0; };
 DQ.pickChance = () => clamp(.45 + DQ.thiefLvl() * .01, .45, .97);
 DQ.buy = (id, qty = 1) => {
@@ -25397,7 +25409,7 @@ DQ.questRecipeCandidates = o => Object.values(D.RECIPES || {}).filter(r => r.ev 
   .sort((a,b) => a.lvl-b.lvl || a.id.localeCompare(b.id));
 DQ.questObjectiveTasks = o => {
   if (NODE_EV[o.ev]) return (D.NODES[NODE_EV[o.ev]]||[]).filter(n => o.key==='*'||n.id===o.key).map(n=>({kind:NODE_EV[o.ev],id:n.id,skill:n.skill,lvl:n.lvl})).sort((a,b)=>a.lvl-b.lvl);
-  if (['cook','smelt','smith','craft','carve','survey'].includes(o.ev)) return DQ.questRecipeCandidates(o).map(r=>({kind:'recipe',id:r.id,skill:r.skill,lvl:r.lvl}));
+  if (['cook','smelt','smith','craft','carve','survey','brew'].includes(o.ev)) return DQ.questRecipeCandidates(o).map(r=>({kind:'recipe',id:r.id,skill:r.skill,lvl:r.lvl}));
   if (o.ev==='harvest') return (D.CROPS||[]).filter(c=>o.key==='*'||c.id===o.key).map(c=>({kind:'farm',id:c.id,skill:'farming',lvl:c.lvl})).sort((a,b)=>a.lvl-b.lvl);
   return [];
 };
@@ -27564,7 +27576,7 @@ const boatName = tier => ((D.BOATS || []).find(b => b[2] === tier) || [, 'boat']
 
 /* ---------- labels for carpentry recipes ---------- */
 const label0 = DQ.actLabel;
-DQ.actLabel = a => { a = a || DQ.act; if (a && a.kind === 'recipe' && D.RECIPES[a.id] && D.RECIPES[a.id].skill === 'carpentry') { const r = D.RECIPES[a.id]; return (r.tab === 'Boats' ? 'Building a ' : 'Sawing ') + r.name.toLowerCase(); } return label0(a); };
+DQ.actLabel = a => { a = a || DQ.act; if (a && a.kind === 'recipe' && D.RECIPES[a.id] && D.RECIPES[a.id].skill === 'carpentry') { const r = D.RECIPES[a.id]; return 'Sawing ' + r.name.toLowerCase(); } return label0(a); };
 
 /* ---------- Sailing: voyages ---------- */
 const floatAt = (txt, col) => { if (!DQ.sim.on && DQ.floatAt) DQ.floatAt(document.querySelector('.scene-target') || document.querySelector('.card.active'), txt, col); };
@@ -27572,7 +27584,7 @@ DQ.KIND_EXT.sail = {
   skill: 'sailing', page: 'sailing',
   label: a => `Sailing to ${D.VOYAGE[a.id].name}`,
   dur: id => D.VOYAGE[id].t,
-  check: id => { const v = D.VOYAGE[id]; if (!v) return 'There is no such island'; if (DQ.lvl('sailing') < v.lvl) return `Requires Sailing ${v.lvl}`; if (DQ.boatTier() < v.boat) return `Needs a ${boatName(v.boat).toLowerCase()} or larger (Carpentry builds boats)`; return ''; },
+  check: id => { const v = D.VOYAGE[id]; if (!v) return 'There is no such island'; if (DQ.lvl('sailing') < v.lvl) return `Requires Sailing ${v.lvl}`; if (DQ.boatTier() < v.boat) return `Needs a ${boatName(v.boat).toLowerCase()} or larger (build one on the ship screen)`; return ''; },
   done: a => {
     const v = D.VOYAGE[a.id]; if (!v) return DQ.stopAct(true);
     if (DQ.act) DQ.act.count++;
@@ -27634,7 +27646,7 @@ UI.V.sailing = () => {
   const choices = D.VOYAGES.map(v => { const lvlLock = L < v.lvl, boatLock = DQ.canReachIsland ? !DQ.canReachIsland(v) : tier < v.boat, chartLock=!!v.chart&&!DQ.itemDiscovered(v.chart);
     return { id: v.id, name: v.name, artKind: 'island', locked: lvlLock||chartLock, blocked: lvlLock || boatLock||chartLock, reason: [chartLock?'Complete '+D.ITEMS[v.chart].name+' in Exploration':'',lvlLock ? `Requires Sailing ${v.lvl}` : '', boatLock ? `Needs a ${boatName(v.boat).toLowerCase()} or larger` : ''].filter(Boolean).join(' · '),
       short: chartLock?'Survey chart needed':lvlLock ? `Lv ${v.lvl}` : boatLock ? boatName(v.boat) : '', caption: `Level ${v.lvl} · ${boatName(v.boat)}`, stateText: boatLock && !lvlLock ? `Needs a ${boatName(v.boat).toLowerCase()}` : '',
-      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Selected ship: ${esc(DQ.sailingHullName?.() || boatName(tier))}.` : 'No boat yet.'} Carpentry builds bigger boats for farther islands.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Shallow-water refit active · 15% shorter base voyage</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP · ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage · ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
+      info: `${v.chart?`<p>${chartLock?'Survey needed: ':'Chart recorded: '}${esc(D.ITEMS[v.chart].name)} <button class="btn route-icon" data-do="crossrecipe" data-a="survey_${v.chart.slice(6)}" aria-label="Open the required survey">${UI.activityIcon('exploration')}</button></p>`:''}<p>${esc(v.blurb)}</p><p class="sm dim">${tier ? `Selected ship: ${esc(DQ.sailingHullName?.() || boatName(tier))}.` : 'No boat yet.'} Bigger ships, built on the ship screen, reach farther islands.</p>${(DQ.shallowRefitApplies ? DQ.shallowRefitApplies(v.id) : v.boat === 1 && DQ.itemDiscovered('shallow_refit')) ? '<p class="sm ok">Shallow-water refit active · 15% shorter base voyage</p>' : ''}<p>${(v.xp * DQ.xpMult('sailing')).toFixed(0)} XP · ${(DQ.durFor('sail', v.id) / 1000).toFixed(0)}s voyage · ${fmt(v.coins[0])}–${fmt(v.coins[1])} coins${UI.floLine ? UI.floLine('sailing') : ''}</p>${UI.goalLine ? UI.goalLine('sailing') : ''}<div class="voy-loot">${(DQ.voyageLoot?.(v.id) || v.loot).map(([k, , p]) => `<span class="voy-item" data-tip="item:${k}">${DQ.itemIco(D.ITEMS[k])}<small>${Math.round(p * 100)}%</small></span>`).join('')}</div>` }; });
   return UI.taskPanel('sailing', 'Sailing', 'sail', choices, 'Sail to');
 };
 /* one clear way to choose who comes with you: only one companion at a time gives its bonus */
@@ -30321,7 +30333,7 @@ D.TECHS = [
 
   T('herbalism', 'alch', 1, 'Healing draughts', 'Unlocks the Healing draught in the Brewery.', {}, { coins: 900, crop_onion: 10 }, 15),
   T('quickening', 'alch', 2, 'Quickening', 'Unlocks the Potion of Haste.', {}, { coins: 6000, feather: 20 }, 45, ['herbalism']),
-  T('warbrew', 'alch', 2, 'War Brewing', 'Unlocks the Potion of Might.', {}, { coins: 6000, bar_iron: 10 }, 45, ['herbalism']),
+  T('warbrew', 'alch', 1, 'War Brewing', 'Unlocks the Potion of Might.', {}, { coins: 6000, bar_iron: 10 }, 45, ['herbalism']) /* Tier I (owner, 13 Dec 2026: the Herbalism gap; scripts/sim-economy.cjs --herb) */,
   T('fortune', 'alch', 3, 'Fortune Lore', 'Brew 3 Potions of Fortune per batch: 3 hours of +50% drops.', {}, { coins: 45000, gem_sapphire: 5 }, 120, ['quickening']),
   T('scholar', 'alch', 4, 'Scholar’s Tonic', "Unlocks Scholar's tonic.", {}, { coins: 150000, gem_diamond: 2 }, 180, ['fortune']),
 
@@ -30551,7 +30563,7 @@ const herbGoals=()=>{const done=id=>DQ.techDone&&DQ.techDone(id),R=D.POTION_RECI
  return `<section class="panel herb-goals"><div class="phead"><h2>First goals</h2></div><ol class="herb-path">
   ${step(true,r1,'Research Herbalism',scholar?'In Scholarship: 900 coins and 10 onions.':`Learn Scholarship first: ${DQ.unlockHow('research')}.`,scholar?'<button class="btn sm" data-do="go" data-a="research">Open Scholarship</button>':'')}
   ${step(r1,DQ.have('potion_heal')>0,'Brew a Healing draught',`Heals 40%. Drunk for you once per fight when food runs out and health is low. <span class="rws">${mats(R)}</span>`)}
-  ${step(r1,false,'Next: War Brewing → Potion of Might','+15% damage for 20 min. For a boss you keep losing to. Scholarship, Tier II.')}
+  ${step(r1,false,'Next: War Brewing → Potion of Might','+15% damage for 20 min. For a boss you keep losing to. Scholarship, Tier I: 6,000 coins and 10 iron bars.')}
  </ol></section>`;};
 UI.V.brewery=()=>DQ.skillUnlocked('herbalism')?`${hero('herbalism')}${herbGoals()}${brewery()}`:UI.lockedPage('herbalism');
 })();
@@ -31570,7 +31582,7 @@ DQ.bossForecast = id => {
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, esc, ico } = DQ;
 const S = () => DQ.S;
 const PAGE = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' };
-const VERB = { fish: 'Fish', wood: 'Chop', mine: 'Mine', thieve: 'Steal', recipe: 'Make', farm: 'Grow', animal: 'Raise', fight: 'Fight', hunt: 'Hunt', shop: 'Buy' };
+const VERB = { fish: 'Fish', wood: 'Chop', mine: 'Mine', thieve: 'Steal', recipe: 'Make', ship: 'Build', farm: 'Grow', animal: 'Raise', fight: 'Fight', hunt: 'Hunt', shop: 'Buy' };
 
 /* Where an item comes from, cheapest/earliest source first. Null when it has no single obvious source. */
 /* a creature you have not defeated stays unnamed everywhere (the player's rule: locked things are blacked out) */
@@ -32148,8 +32160,8 @@ Object.assign(lessons,{
  exploration:{title:'Exploration',text:'Visiting a new region and discovering its creatures earns Exploration XP. Check this page when you want to see what you haven’t explored yet.',towards:'Exploration helps you keep track of the places and discoveries still waiting beyond your current route.',goal:'Look at the next region on the map and check what you need to open the road.',art:['skill','exploration']},
  herbalism:{title:'Herbalism',text:'Research a potion recipe in Scholarship, then bring its ingredients here to brew it. Each recipe shows what it makes and what supplies it needs.',towards:'Some potions restore health; others give a useful effect for a limited time. Read the effect before choosing one for your plans.',goal:'Find a potion recipe you can research, gather its ingredients and brew your first batch.',art:['skill','herbalism']},
  enchanting:{title:'Enchanting',text:'Choose an item you own, then use runes and a suitable gem to enchant it. Each rank adds to the item’s equipment bonuses.',towards:'Enchanting improves equipment you want to keep using, rather than replacing it with a different item.',goal:'Start with an item you use regularly and check the cost of its next enchantment.',art:['skill','enchanting']},
- carpentry:{title:'Carpentry',text:'Saw logs into planks, then use those planks to make useful things. Recipes become available as your Carpentry level grows.',towards:'Planks are needed for house fittings, village projects, traps and boats.',goal:'To begin Sailing, build a skiff. Its recipe needs twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
- sailing:{title:'Sailing',text:'Choose an island and send your boat on a voyage. It will return with supplies, then repeat the route while you leave the activity running. Larger boats can reach more distant islands.',towards:'Voyages can supply cloth, gems, seeds and ore. Developing Sailing also improves your Fishing speed.',goal:'A skiff can reach Gull Rock. Try that route first and see what comes back.',art:['skill','sailing']},
+ carpentry:{title:'Carpentry',text:'Saw logs into planks, then use those planks to make useful things. Recipes become available as your Carpentry level grows.',towards:'Planks are needed for house fittings, village projects, traps and the ships you build at Saltmere.',goal:'To begin Sailing, build a skiff on the ship screen at Saltmere: twelve ordinary planks and four lengths of string.',art:['skill','carpentry']},
+ sailing:{title:'Sailing',text:'Build your ship part by part on the ship screen, then send it on a voyage. It comes back with supplies and repeats the route while you leave it running. Bigger ships reach farther islands.',towards:'Voyages can supply cloth, gems, seeds and ore. Developing Sailing also improves your Fishing speed.',goal:'A skiff can reach Gull Rock. Try that route first and see what comes back.',art:['skill','sailing']},
  athletics:{title:'Athleticism',text:'The gauntlet has three courses. The Bags build Speed, the Pendulum builds Dodge and the Haul builds Recovery. Pick a station and run laps; harder stations open as your Athleticism level grows.',towards:'Speed raises your chance to hit, Dodge makes enemies miss you more, and Recovery shortens the rest after a defeat. Each lap also gets a time, and your best at each station is kept.',goal:'Run a few laps of each course, then stay on the one whose stat you want most.',art:['skill','athletics']},
  beastmastery:{title:'Beastmastery',text:'Capture mythical beasts and keep them at your ranch, or hatch the eggs you find while you work and fight. Each beast needs Beastmastery at its level, the trap, net or halter that suits it and a bait from Cooking. A beast starts wary: each try you read it and answer Calm, Call or Feed. A good read brings it closer, a bad one sets it back, and it never runs off. One beast goes with you as your companion.',towards:'Captures pay Beastmastery XP; the higher your level, the better your reads. Each species wants one answer when wary and one when curious; you learn them by trying, and your standing instruction is used while you are away. Your companion gains bond XP when you win fights, and feeding and training grow the bond.',goal:'Cook seed cake, carry a wooden trap and catch a thimblefox from Beastmastery → Capture.',art:['skill','beastmastery']}
 });
@@ -32181,8 +32193,8 @@ const STEPS={
  exploration:[[['skill','exploration'],'New places and creatures earn Exploration.'],[['icon','map'],'The map shows what’s still out there.'],[['icon','quest'],'Try this: look at the next town.']],
  herbalism:[[['skill','herbalism'],'Brew potions from recipes you’ve studied.'],[['item','potion_heal'],'Potions heal or help for a while.'],[['icon','quest'],'Try this: brew your first batch.']],
  enchanting:[[['item','rune'],'Use runes and a gem on gear you own.'],[['skill','enchanting'],'Each rank makes that piece better.'],[['icon','quest'],'Try this: enchant something you use.']],
- carpentry:[[['item','log_normal'],'Saw logs into planks.'],[['item','plank_normal'],'Planks build fittings, traps and boats.'],[['icon','quest'],'Try this: build a skiff for Sailing.']],
- sailing:[[['skill','sailing'],'Send your boat to an island.'],[['icon','chest'],'It comes back with supplies, again and again.'],[['icon','quest'],'Try this: a skiff to Gull Rock.']],
+ carpentry:[[['item','log_normal'],'Saw logs into planks.'],[['item','plank_normal'],'Planks build fittings, traps and boats.'],[['icon','quest'],'Try this: saw planks for the skiff at Saltmere.']],
+ sailing:[[['skill','sailing'],'Build the skiff on the ship screen, then sail it.'],[['icon','chest'],'It comes back with supplies, again and again.'],[['icon','quest'],'Try this: a skiff to Gull Rock.']],
  athletics:[[['skill','athletics'],'Run laps of the three courses.'],[['icon','star'],'Speed, Dodge and Recovery help in fights.'],[['icon','quest'],'Try this: a lap of each course.']],
  beastmastery:[[['skill','beastmastery'],'Win a beast’s trust with the right trap and bait.'],[['icon','paw'],'Keep it at the ranch, or take it along.'],[['icon','quest'],'Try this: the first beast on the list.']],
  house:[[['skill','woodcutting'],'Buy a home, then add rooms and fittings.'],[['icon','star'],'Fittings give lasting bonuses.'],[['icon','quest'],'Try this: a storage chest.']],
@@ -32420,7 +32432,7 @@ const RECIPE = {
     : r.tab === 'Travel meals' ? 'Provisions & feed' : r.tab === 'Lures' ? 'Hunting lures' : /bait/i.test(r.tab || '') ? 'Bait' : 'Farmhouse dishes',
   crafting: r => ({ Tools: 'Tools', Bows: 'Weapons', Staves: 'Weapons', Crossbows: 'Weapons', Wands: 'Weapons', Arrows: 'Weapons', Leather: 'Armour', Shields: 'Armour', Armour: 'Armour', Jewellery: 'Jewellery' })[r.tab] || 'Supplies & materials',
   smithing: r => ['Bars', 'Weapons', 'Armour', 'Tools'].includes(r.tab) ? r.tab : 'Other',
-  carpentry: r => /boat/i.test(r.tab || '') ? 'Boats' : r.tab || 'Recipes'
+  carpentry: r => r.tab || 'Recipes'
 };
 const ORDER = {
   creatures: FAMILIES.map(f => f[0]), fish: ['Freshwater', 'Coast', 'Deep water', 'Rare & strange'],
@@ -32429,7 +32441,7 @@ const ORDER = {
   'recipe:cooking': ['Fish', 'Roasts & game', 'Farmhouse dishes', 'Provisions & feed', 'Hunting lures', 'Bait'],
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
-  'recipe:carpentry': ['Planks', 'Boats', 'Workshop'], 'recipe:enchanting': ['Infusions', 'Field supplies'],
+  'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Infusions', 'Field supplies'],
   'recipe:herbalism': ['Decoctions', 'Field supplies'], 'recipe:exploration': ['Surveys', 'Observations'], 'recipe:magic': ['Runes']
 };
 /* which section an entry of a chapter goes in; e is the guide's entry (js/guide_materials.js) */
@@ -56382,6 +56394,7 @@ UI.DO.route=id=>{const src=Q.sourceOf(id);if(!src)return;if(UI.view!==src.page)U
  UI.routeSource={...src,item:id};
  if(src.kind==='hunt')UI.DO.huntground(src.id);
  else if(src.kind==='fight')Q.go('combat');
+ else if(src.kind==='ship'){UI.tab.sailingDock='yard';UI.tab.shipyardHull=src.id;Q.go('sailing');}
  else if(src.id)UI.focusTask(src.page,src.id,D.RECIPES[src.id]?.tab,src.skill);
  else Q.go(src.page);
  UI.render(false);
@@ -56782,7 +56795,7 @@ Object.assign(UI.DO, {
 <script>
 /* Why you need it, not just what it makes (Nov 2026). Seeds, fish, ore and planks said what they produce but not why
    you want them now. This reads the live save and names, in priority order, the real uses that apply to you today:
-   a project you could finish in this town, a hand-in for an active quest, a research step, the next boat you could
+   a project you could finish in this town, a hand-in for an active quest, a research step, the next ship you could
    build, or the recipe it feeds. Each use links straight to the place that uses it. Nothing is shown that is not true. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico, fmt } = Q;
@@ -56799,7 +56812,7 @@ Q.usesOf = id => {
   const tech = (D.TECHS || []).find(t => t.cost && t.cost[id] && !(Q.techDone && Q.techDone(t.id)) && (!t.req || t.req.every(r => Q.techDone(r))));
   if (tech) out.push({ k: 'research', text: `Needed for ${tech.name.replace(/ (I|II|III|IV)$/, '')} research (${fmt(Math.min(held(id), tech.cost[id]))}/${fmt(tech.cost[id])})`, go: { do: 'go', a: 'research', label: 'Scholarship' } });
   /* 4 the next boat you could build */
-  const boat = (D.BOATS || []).find(([bid]) => !Q.have(bid)); if (boat) { const r = D.RECIPES['build_' + boat[0].slice(5)]; if (r && r.in[id]) out.push({ k: 'boat', text: `Next boat: the ${boat[1].toLowerCase()} (${fmt(Math.min(held(id), r.in[id]))}/${fmt(r.in[id])})`, go: { do: 'go', a: 'carpentry', label: 'Carpentry' } }); }
+  const boat = (D.BOATS || []).find(([bid]) => !Q.have(bid)); if (boat) { const need = boat[5]; if (need[id]) out.push({ k: 'boat', text: `Next ship: the ${boat[1].toLowerCase()} (${fmt(Math.min(held(id), need[id]))}/${fmt(need[id])})`, go: { do: 'shipyardopen', a: boat[0], label: 'Ship screen' } }); }
   /* 5 a recipe you can already make with it */
   if (out.length < 3) { const r = Object.values(D.RECIPES).filter(r => r.in && r.in[id] && r.skill !== 'carpentry' && Q.skillUnlocked(r.skill) && Q.recipeLvlOk(r) && Q.recipeDiscovered(r)).sort((a, b) => b.lvl - a.lvl)[0];
     if (r) { const o = Object.keys(r.out)[0]; out.push({ k: 'recipe', text: `${{ cooking: 'Cooks into', smithing: 'Smelts or smiths into', crafting: 'Crafts into' }[r.skill] || 'Makes'} ${D.ITEMS[o] ? D.ITEMS[o].name.toLowerCase() : o}`, go: { do: 'go', a: D.SK[r.skill].page || r.skill, label: D.SK[r.skill].name } }); } }
@@ -58330,7 +58343,7 @@ UI.DO.questcontinue=qid=>{
  if(o.ev==='guildheal'){Q.go('combat');Q.toast('Food only counts when it restores missing health.');return;}
  if(o.ev==='study'){UI.tab.researchChoice=o.key;Q.go('research');return;}
  if(o.ev==='brew'){const r=D.POTION_RECIPES.find(r=>r.id===o.key);if(r&&!Q.canBrew(r)){UI.tab.researchChoice=r.tech;Q.go('research');Q.toast('Research '+D.TECH[r.tech].name+' to brew this potion.');return;}UI.tab.potionChoice=o.key;Q.go('brewery');return;}
- if(o.ev==='guildproof'){Q.go(o.key==='enchant'?'enchanting':'carpentry');return;}
+ if(o.ev==='guildproof'){if(o.key==='boat'&&UI.DO.shipyardopen)return UI.DO.shipyardopen('boat_skiff');Q.go(o.key==='enchant'?'enchanting':'carpentry');return;}
  if(o.ev==='carve'){const r=Object.values(D.RECIPES).find(r=>r.out[o.key]);if(r)return UI.focusTask('carpentry',r.id,r.tab,'carpentry');}
  if(o.ev==='sail'){UI.tab.sailing=o.key;UI.taskChoice.sailing=o.key;return UI.focusTask('sailing',o.key,null,'sailing');}
  if(o.ev==='train'){UI.beastSelected=o.key;UI.beastTarget=o.key;UI.beastMode=S().pets.owned[o.key]?'beasts':'shed';Q.go('beastmastery');return;}
@@ -58844,9 +58857,29 @@ const boardTracks = () => {
   ? `<button class="btn sm" data-do="openproject" data-a="${esc(S().pinnedProject)}">${esc(project.name)}</button>`
   : quest ? `<button class="btn sm" data-do="openquest" data-a="${esc(quest.id)}">${esc(quest.name)}</button>`
   : '<button class="btn sm" data-do="go" data-a="quests">Choose a quest to pin</button>';
- const trophies = Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length;
- const total = D.MONLIST.filter(monster => monster.boss || monster.mini).length;
- return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div><b>Long-term</b><button class="btn sm" data-do="go" data-a="museum">Trophy Hall · ${trophies} / ${total}</button></div></div>`;
+ const id = Q.goalLong(), t = LONG[id], c = t.count();
+ const pick = U.dropdown ? U.dropdown({ id: 'goal-long', label: 'Long-term', value: id, act: { do: 'goallong', a: '' },
+   options: Object.entries(LONG).map(([k, x]) => { const n = x.count(); return { value: k, label: x.label, icon: ico(x.ic), note: `${Q.fmt(n.have)} / ${Q.fmt(n.need)}` }; }) }) : `<b>Long-term</b>`;
+ return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div class="home-long">${pick}<button class="btn sm" data-do="go" data-a="${t.page}" aria-label="Open ${esc(t.label)}">${ico(t.ic)}${Q.fmt(c.have)} / ${Q.fmt(c.need)}</button></div></div>`;
+};
+/* the Goal Board's long-term slot (owner, review A4, 13 Dec 2026: "an achievement or collection track the player picks"):
+   each track is a real count read from the save and opens its own page; the pick is saved in S.goalLong, Trophy Hall
+   until the player chooses */
+const LONG = {
+ trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => m.boss || m.mini).length }) },
+ achievements: { label: 'Achievements', ic: 'medal', page: 'achievements', count: () => ({ have: D.ACH.filter(a => S().ach?.[a.id]).length, need: D.ACH.length }) },
+ wings: { label: 'Museum wings', ic: 'museum', page: 'museum', count: () => { const w = Q.museumProgress ? Q.museumProgress() : []; return { have: w.filter(x => x.done).length, need: w.length || (D.WINGS || []).length }; } },
+ beasts: { label: 'Beasts kept', ic: 'paw', page: 'collection', count: () => { const all = Q.collectiblePets ? Q.collectiblePets() : D.PETS.filter(p => p.collectible); return { have: all.filter(p => S().pets.owned[p.id]).length, need: all.length }; } },
+ guide: { label: 'Creatures met', ic: 'book', page: 'bestiary', count: () => { const all = D.MONLIST.filter(m => !m.tower && !(Q.isAnimal && Q.isAnimal(m.id))); return { have: all.filter(m => (S().beast.kills[m.id] || 0) > 0).length, need: all.length }; } }
+};
+Q.goalLongTracks = LONG;
+Q.goalLong = () => Object.hasOwn(LONG, S().goalLong || '') ? S().goalLong : 'trophies';
+U.DO.goallong = (_, value) => {
+ if (!Object.hasOwn(LONG, value) || !goalBoardUnlocked()) return;
+ const state = S(), old = state.goalLong;
+ state.goalLong = value;
+ if (!Q.save()) state.goalLong = old;
+ U.render(false);
 };
 const homeGlance = () => {
  const town = D.TOWN[S().town], main = Q.mainQuestProgress?.(), board = goalBoardUnlocked();
@@ -59377,7 +59410,7 @@ Q.itemNavigation=id=>{
  if(Object.values(D.BEAST_TRAPS||{}).some(t=>t.item===id))add(use,'beasts','beastmastery','page','beastmastery','Beastmastery',U.activityIcon('beastmastery'));
  if(Q.sellable(id))add(use,'sell','shop','sell',id,'Sell in the shop',ico('shop'));
  if(it.slot)add(use,'gear','character','page','character','Equipment',ico('bag'));
- for(const x of Q.usesOf(id)){const a=x.go,page=({project:'projects',quest:'quests',research:'research',boat:'carpentry',farm:'farming'})[x.k]||a?.a;if(a&&!use.some(r=>r.page===page))add(use,page,page,a.do==='openproject'?'project':'page',a.a,a.label,U.activityIcon(page));}
+ for(const x of Q.usesOf(id)){const a=x.go,page=({project:'projects',quest:'quests',research:'research',boat:'sailing',farm:'farming'})[x.k]||a?.a;if(a&&!use.some(r=>r.page===page))add(use,page,page,a.do==='openproject'?'project':'page',x.k==='boat'?'sailing':a.a,a.label,U.activityIcon(page));}
  if(Q.recoveryOffers?.().includes(id))add(get,'recovery','shop','recovery',id,'Buy back',ico('bag'));
  return {get,use};
 };
@@ -68971,12 +69004,12 @@ UI.skillFirstAction = (skill, kind, choice) => {
       const preview = Q.jewellerySetPreview(item);
       if (preview) return lead(preview);
       return id === 'craft_flax_string' ? lead('Use this string for fieldwork traps, or save it for your first boat.',
-        recipe('Make wooden traps', 'craft_trap'), recipe('Build a skiff', 'boat_skiff')) : '';
+        recipe('Make wooden traps', 'craft_trap'), action('Open the ship screen', 'shipyardopen', 'boat_skiff')) : '';
     }
     case 'carpentry':
       if (id === 'build_shallow_refit') return lead('Build this fitting once for your skiff. Its voyages take 15% less base time.');
 
-      return D.RECIPES[id]?.out.plank_normal ? lead('Turn your first planks into a boat to reach Gull Rock.', recipe('Build a skiff', 'boat_skiff')) : '';
+      return D.RECIPES[id]?.out.plank_normal ? lead('Twelve planks and four string build the skiff on the ship screen at Saltmere.', action('Open the ship screen', 'shipyardopen', 'boat_skiff')) : '';
     case 'herbalism': {
       const r = D.RECIPES[id], item = r && Object.keys(r.out)[0];
       if (item && Q.brewPreview) {
@@ -69114,7 +69147,10 @@ UI.DO.voyagefit = fit => {
 
 </script>
 <script>
-/* Shipbuilding shares the five Carpentry hull recipes and the boats already owned in a save. */
+/* Shipbuilding: the ship screen is the only place a ship is built (owner, 13 Dec 2026: "there is no completed ship to
+   simply sail ... building the ship bit by bit on one ship screen"). Each hull's parts are the materials in D.BOATS,
+   fitted as they arrive; Carpentry saws the planks and makes the fittings, but builds no whole boat. Ships already
+   owned in a save stay moored. */
 (() => {
   const Q = window.DQ, D = Q.data, UI = Q.ui;
   const boatFor = id => D.BOATS.find(([boat]) => boat === id);
@@ -69126,8 +69162,7 @@ UI.DO.voyagefit = fit => {
       { name: 'Oars', item: 'plank_normal', count: 4 },
       { name: 'Rigging', item: 'string', count: 4 }
     ];
-    const recipe = D.RECIPES['build_' + id.slice(5)];
-    return Object.entries(recipe.in).map(([item, count]) => ({
+    return Object.entries(boatFor(id)[5]).map(([item, count]) => ({
       name: item.startsWith('plank_') ? 'Timbers' : item === 'cloth' ? 'Sails' : 'Metal fittings',
       item, count
     }));
@@ -69155,15 +69190,9 @@ UI.DO.voyagefit = fit => {
     return false;
   };
 
-  // Completing a Carpentry recipe can moor this hull while its parts are still in the yard.
   const give = Q.give;
   Q.give = (id, n = 1) => {
     if (id === 'shallow_refit' && n > 0 && !Q.itemDiscovered(id)) Q.S.shipRefitVersion = 1;
-    const counts = Q.S.shipyard?.[id];
-    if (counts && n > 0 && boatFor(id)) {
-      delete Q.S.shipyard[id];
-      partsFor(id).forEach((part, i) => { if (counts[i]) give(part.item, counts[i]); });
-    }
     return give(id, n);
   };
 
@@ -69195,7 +69224,7 @@ UI.DO.voyagefit = fit => {
   const onCrew = key => !!Q.S.sailCrew?.[key];
 
   function fittingCost(id, key) {
-    const boat = boatFor(id), planks = Object.keys(D.RECIPES['build_' + id.slice(5)].in).find(k => k.startsWith('plank_'));
+    const boat = boatFor(id), planks = Object.keys(boat[5]).find(k => k.startsWith('plank_'));
     if (key === 'hold') return { [planks]: 4 * boat[2] };
     if (key === 'arms') return { [(['bar_bronze','bar_iron','bar_steel','bar_mithril','bar_adamant'])[boat[2]-1]]: 2 * boat[2] };
     return { cloth: boat[2] + 1, string: 2 * boat[2] };
@@ -69251,7 +69280,17 @@ UI.DO.voyagefit = fit => {
   UI.DO.yardcrew = (key,mode) => { if (changeCrew(key,mode==='hire')) UI.render(false); };
 
   const modes = { loot:'Loot', explore:'Explore', trade:'Trade' };
-  const modeFor = id => Q.S.voyageOrders?.[id] || 'loot';
+  /* the default order (owner, 13 Dec 2026): the last order the hero gave this ship, type and destination; before any,
+     a trading run to the nearest island. Departures, the queue and time away all read it. An island's own standing
+     order (Q.S.voyageOrders) still wins. */
+  const lastOrder = () => { const all = Q.S.shipLast || {}, own = all[hull()?.[0]];
+    return own || Object.values(all).filter(o => o && D.VOYAGE[o.id]).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; };
+  const nearest = () => D.VOYAGES.filter(v => !v.chart).sort((a, b) => coast(a.id) - coast(b.id) || a.lvl - b.lvl)[0];
+  Q.voyageDefault = () => { const o = lastOrder();
+    return { id: o && D.VOYAGE[o.id] ? o.id : nearest().id, mode: o && Object.hasOwn(modes, o.mode) ? o.mode : 'trade' }; };
+  const modeFor = id => Q.S.voyageOrders?.[id] || Q.voyageDefault().mode;
+  const remember = (id, mode) => { const ship = hull()?.[0]; if (!ship || !D.VOYAGE[id] || Q.forecasting || Q.sim.on) return;
+    (Q.S.shipLast ||= {})[ship] = { id, mode: mode || modeFor(id), at: Date.now() }; };
   const reach = v => {
     const tier = sailingTier();
     return v.boat <= tier || (fittings(hull()?.[0]).sails && v === D.VOYAGES.filter(other=>other.boat===tier+1).sort((a,b)=>a.lvl-b.lvl)[0]);
@@ -69297,7 +69336,7 @@ UI.DO.voyagefit = fit => {
   };
   UI.DO.voyagemode = (id,mode) => {
     if (!D.VOYAGE[id] || !Object.hasOwn(modes,mode) || sail.check(id) || Q.act?.kind==='sail'&&Q.act.id===id) return;
-    if (dockTransaction(()=>{(Q.S.voyageOrders ||= {})[id]=mode;})) UI.render(false);
+    if (dockTransaction(()=>{(Q.S.voyageOrders ||= {})[id]=mode; remember(id, mode);})) UI.render(false);
   };
   const returned = sail.done;
   sail.done = a => {
@@ -69351,9 +69390,13 @@ UI.DO.voyagefit = fit => {
       <div><h2>${Q.esc(name)}</h2><p>${Q.have(id) ? 'Moored' : (Q.S.shipyard?.[id] || []).some(n => n > 0) ? 'Under construction' : 'Not started'}</p>${rows}
       <p class="sm">Voyages for this hull · ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
   }
+  /* a voyage started by hand, from the queue or on load is the ship's latest order */
+  const start0 = Q.startAct;
+  Q.startAct = (kind, id, o) => { const r = start0(kind, id, o); if (r && kind === 'sail') remember(id); return r; };
   const sailing = UI.V.sailing;
   UI.V.sailing = () => {
     const yard = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !Q.skillUnlocked('sailing');
+    if (!yard && !UI.taskChoice.sailing && !(Q.act?.kind === 'sail')) UI.taskChoice.sailing = Q.voyageDefault().id;
     const tabs = [['yard', 'Shipyard'], ['depart', 'Departures']].map(([key, name]) =>
       `<button class="btn ${yard === (key === 'yard') ? 'on' : ''}" data-do="sailingdock" data-a="${key}" ${key === 'depart' && !Q.skillUnlocked('sailing') ? 'disabled title="Finish the skiff to sail"' : ''}>${name}</button>`).join('');
     return `<nav class="btnrow sail-tabs" role="tablist" aria-label="Sailing">${tabs}</nav>` + (yard ? shipyard() : sailing());
@@ -69362,6 +69405,14 @@ UI.DO.voyagefit = fit => {
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
   UI.DO.sailingdock = key => { UI.tab.sailingDock = key; UI.render(false); };
   UI.DO.yardhull = id => { UI.tab.shipyardHull = id; UI.render(false); };
+  /* every route to a ship (a quest, a first step, an item's uses, the Sailing unlock) opens its hull here */
+  UI.DO.shipyardopen = id => { UI.tab.sailingDock = 'yard'; if (boatFor(id)) UI.tab.shipyardHull = id; if (UI.view === 'sailing') UI.render(false); else Q.go('sailing'); };
+  const source0 = Q.sourceOf;
+  if (source0) Q.sourceOf = id => boatFor(id) ? { kind: 'ship', id, page: 'sailing', skill: 'sailing', lvl: 1, town: 'saltmere', name: 'the ship screen' } : source0(id);
+  const sources0 = Q.sourcesOf;
+  if (sources0) Q.sourcesOf = id => boatFor(id) ? [{ pic: Q.ico('boat'), text: 'Build: the ship screen at Saltmere', note: 'Fit its parts as the materials arrive', ok: dockOpen() }] : sources0(id);
+  const verb0 = Q.findVerb;
+  if (verb0) Q.findVerb = id => boatFor(id) ? 'Build' : verb0(id);
   UI.DO.yardfit = (id, index) => { if (Q.fitShipPart(id, Number(index))) { UI.tab.sailingDock = 'yard'; UI.tab.shipyardHull = id; UI.render(false); } };
 })();
 
@@ -70896,7 +70947,8 @@ if (wb0) UI.welcomeBody = (...a) => { const html = wb0(...a), n = Q.housesWaitin
 /* Idlewick: quest tiers and declared reward types (owner, 4 Dec 2026, the quest rewrite, stage 1 of 3).
    Every quest record declares what kind of reward it pays (`rtype`), and the build fails if one does not or if its
    reward does not match what it declares (scripts/check-quest-rewards.cjs, run by scripts/package-game.py).
-   The 63 base quests of js/data.js sit in three tiers: 15 Story, 24 Working, 24 Errands; the nine relic-chain quests
+   The 64 base quests of js/data.js sit in three tiers: 15 Story, 24 Working, 25 Errands (the 25th, mb_stillroom, added
+   13 Dec 2026 inside the Herbalism gap); the nine relic-chain quests
    are Story. Errands are quick jobs: their targets are half what they were (written into js/data.js) and each pays a
    little of its town's own material on top of its XP and coins.
    Stage 2 (js/quest_choices.js) gives the Working quests their twist and a choice of two rewards; stage 3 the Story quests, the town closers'
@@ -70917,7 +70969,8 @@ const TIER = {
     chiefs_end king_of_the_wood captains_bane frostmaw_hunt witchs_bane wyrm_slayer storm_breaker
     ip_frostpelt gf_lanterns ef_glass sr_feathers sr_golems sr_thunder hc_foundations hc_threads`),
   errand: list(`seeds_of_hope egg_hunt quick_fingers salt_cod forged_in_salt deep_vein frozen_catch dwarven_steel yew_planks swamp_supper
-    forge_of_embers shark_feast wb_tattercaps mb_silver sm_wreckers ip_chimes ip_gold ip_raiders gf_rivets gf_reeds ef_hounds ef_anglers sr_astral hc_echoes`)
+    forge_of_embers shark_feast wb_tattercaps mb_silver sm_wreckers ip_chimes ip_gold ip_raiders gf_rivets gf_reeds ef_hounds ef_anglers sr_astral hc_echoes
+    mb_stillroom`)
 };
 /* the base quests that pay XP, coins and a town material: every errand, and six plain-spoken early and late ones */
 const MATERIAL = new Set([...TIER.errand, ...list('first_steps crownfall hungry_cook miners_pick goblin_menace chiefs_end')]);
@@ -70956,7 +71009,7 @@ DQ.questRewardProblems = () => { const bad = [];
     if ((q.rtype === 'plain' || q.rtype === 'bounty') && items.some(gearLike)) bad.push(`${q.id}: declares XP and coins but also pays gear`);
   }
   const base = D.QUESTS.filter(q => q.tier && !q.wick && !/^(am_|al_|af_)/.test(q.id)), n = t => base.filter(q => q.tier === t).length;
-  if (n('story') !== 15 || n('working') !== 24 || n('errand') !== 24) bad.push(`tiers are ${n('story')} Story, ${n('working')} Working, ${n('errand')} Errands, not 15, 24 and 24`);
+  if (n('story') !== 15 || n('working') !== 24 || n('errand') !== 25) bad.push(`tiers are ${n('story')} Story, ${n('working')} Working, ${n('errand')} Errands, not 15, 24 and 25`);
   if (D.QUEST_LASTING) { const kinds = Object.keys(D.QUEST_LASTING).filter(id => id !== 'wick_rest').map(id => D.QUEST_LASTING[id].kind).sort().join(' '); if (kinds !== 'fitting item project recipe recipe title title trick') bad.push(`the town closers keep “${kinds}”, not two titles, two recipes, a project, an item, a trick and a fitting`); }
   return bad; };
 })();
@@ -71173,7 +71226,7 @@ if (UI.V && UI.V.quests) { const v0 = UI.V.quests; UI.V.quests = () => { DQ.ques
    The five main quests, Crownfall and the eight closers each ask who the work was for once it is done (a 'who' twist):
    the closing words change and the journal remembers, nothing is locked.
 
-   Questmaster: every tiered quest done (the 63 and the nine relic chapters) pays the old 25,000 coins through its
+   Questmaster: every tiered quest done (the 64 and the nine relic chapters) pays the old 25,000 coins through its
    achievement, earns the title "Questmaster of Idlewick", puts a cup on the hearth's shelf and opens a last chain of
    three, The Wick at Rest. */
 (() => {
