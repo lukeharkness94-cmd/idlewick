@@ -146,15 +146,15 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       const save0 = DQ.save; DQ.save = () => false; const failed = DQ.depthDeliver('cooking'); DQ.save = save0;
       const after = JSON.stringify({ coins: DQ.S.coins, xp: DQ.S.xp.cooking, n: DQ.have(o.item), comm: DQ.depthState().comm.cooking });
       const c0 = DQ.S.coins, ok = DQ.depthDeliver('cooking'); const paid = DQ.S.coins - c0, left = DQ.have(o.item), next = !!DQ.depthState().comm.cooking;
-      /* a swap waits 20 minutes of play */
-      const swapNow = DQ.depthNewOrder('cooking'); DQ.S.gameTime += 21 * 60000; const swapLater = DQ.depthNewOrder('cooking');
+      /* a swap waits 5 minutes of play (owner, 13 Dec 2026; was 20), and the row says so while it counts down */
+      const swapNow = DQ.depthNewOrder('cooking'); DQ.S.gameTime += 4 * 60000; const swapEarly = DQ.depthNewOrder('cooking'); DQ.S.gameTime += 61000; const swapLater = DQ.depthNewOrder('cooking');
       /* a bounty counts kills of its creature after it was given */
       const S2 = DQ.S; /* the failed save put a fresh copy of the save in place */ S2.beast.kills.goblin = (S2.beast.kills.goblin || 0) + 3; const oq = D.QUESTS.find(q => q.giver === 'Sergeant Orrin'); S2.q[oq.id] = { s: 'done', p: [] }; delete DQ.depthState().comm.melee;
       const bo = DQ.depthOrder('melee'), p0 = bo ? DQ.depthOrderProgress('melee', bo) : -1; if (bo) { /* style bounties count only wins with that style's weapon */ const w = ((S2.styleWins = S2.styleWins || {}).melee = S2.styleWins.melee || {}); w[bo.mon] = (w[bo.mon] || 0) + 2; } const p1 = bo ? DQ.depthOrderProgress('melee', bo) : -1;
-      return { o, giver: o.giver, failed, same: snap === after, ok, paid, left, next, swapNow, swapLater, bounty: bo && bo.type, p0, p1 }; });
+      return { o, giver: o.giver, failed, same: snap === after, ok, paid, left, next, swapNow, swapEarly, swapLater, bounty: bo && bo.type, p0, p1 }; });
     assert.ok(!r8.none, 'an order appears'); assert.equal(r8.failed, false); assert.ok(r8.same, 'a failed save changes nothing');
     assert.equal(r8.ok, true); assert.equal(r8.paid, r8.o.coins); assert.equal(r8.left, 0); assert.ok(r8.next, 'a fresh order follows');
-    assert.equal(r8.swapNow, false, 'no instant re-roll'); assert.equal(r8.swapLater, true); assert.equal(r8.bounty, 'kill'); assert.equal(r8.p0, 0); assert.equal(r8.p1, 2);
+    assert.equal(r8.swapNow, false, 'no instant re-roll'); assert.equal(r8.swapEarly, false, 'not before 5 minutes'); assert.equal(r8.swapLater, true); assert.equal(r8.bounty, 'kill'); assert.equal(r8.p0, 0); assert.equal(r8.p1, 2);
 
     /* 5. nothing changes in a forecast */
     const r9 = await p.evaluate(() => { const S = DQ.S; S.town = 'willowbrook'; DQ.depthStartEvent('fishing', 'fish:shrimp'); const before = JSON.stringify(S.depth), inv = JSON.stringify(S.inv), coins = S.coins;

@@ -813,7 +813,8 @@ DQ.styleWinsFor = winsFor;
   const c = st.depth && st.depth.comm; if (c && typeof c === 'object') for (const sk of Object.keys(STYLE_SK)) { const o = c[sk]; if (o && o.type === 'kill' && !o.sw) { o.start = (out[sk] || {})[o.mon] || 0; o.sw = 1; } } });
 DQ.depthOrderProgress = (sk, o) => { o = o || Z().comm[sk]; if (!o) return 0; if (o.type === 'deliver') return Math.min(o.n, DQ.have(o.item)); if (o.type === 'kill') return Math.min(o.n, Math.max(0, winsFor(sk, o.mon) - o.start)); return Math.min(o.n, o.done || 0); };
 DQ.depthOrderReady = sk => { const o = Z().comm[sk]; return !!o && DQ.depthOrderProgress(sk, o) >= o.n; };
-const ORDER_WAIT = 20 * MIN;
+/* a swap waits 5 minutes of play (owner, 13 Dec 2026; was 20), and the order row says so while it counts down */
+const ORDER_WAIT = D.DEPTH_ORDER_WAIT = 5 * MIN;
 DQ.depthOrderWait = sk => { const o = Z().comm[sk]; return o ? Math.max(0, (o.at || 0) + ORDER_WAIT - GT()) : 0; };
 /* count-type progress: clean lifts, finished studies, beast sessions */
 const orderTick = (sk, key) => { const o = Z().comm[sk]; if (!o || o.type !== 'count') return; if (sk === 'thieving' && !key.startsWith('thieve:')) return; o.done = Math.min(o.n, (o.done || 0) + 1); };
@@ -828,7 +829,7 @@ DQ.depthDeliver = sk => { if (DQ.forecasting || !S()) return false; const z = Z(
   if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('Could not save. Nothing was handed over; please try again.', true); return false; }
   say(`${o.giver} pays ${fmt(o.coins)} coins for the order.`, 'quest'); DQ.sfx && DQ.sfx('coin');
   DQ.depthOrder(sk); if (DQ.save) DQ.save(); return true; };
-/* swap an order for another, at most once every 20 minutes of play */
+/* swap an order for another, at most once every 5 minutes of play */
 DQ.depthNewOrder = sk => { if (DQ.forecasting || DQ.depthOrderWait(sk) > 0) return false; const z = Z(); z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.depthOrder(sk); if (z.comm[sk]) z.comm[sk].at = GT(); if (DQ.save) DQ.save(); return true; };
 
 /* ---------- own spot and museum donations ---------- */
@@ -947,7 +948,9 @@ const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = D
   const who = String(o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain)$/i.test(x))[0] || o.giver;
   const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${who} wants ${o.n} ${o.what}`;
   return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? ` · ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(o.coins)} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(o.coins) : ''}
-    <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button><button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" ${wait > 0 ? 'disabled' : ''} aria-label="Swap for another order" data-tip="text:Swap for another order (once every 20 minutes)">${wait > 0 ? `${Math.ceil(wait / MIN)}m` : '↻'}</button></div>`; };
+    <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${wait > 0 ? `<span class="dp-wait" data-dpk="orderwait" role="status" data-tip="text:You can swap an order for another once every ${ORDER_WAIT / MIN} minutes of play">Swaps every ${ORDER_WAIT / MIN} min · <b class="mono">${waitTxt(wait)}</b></span>` : `<button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" aria-label="Swap for another order" data-tip="text:Swap for another order (once every ${ORDER_WAIT / MIN} minutes)">↻</button>`}</div>`; };
+/* the swap's countdown: minutes, then seconds in the last minute */
+const waitTxt = ms => ms >= MIN ? `${Math.ceil(ms / MIN)}m` : `${Math.max(1, Math.ceil(ms / 1000))}s`;
 const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key, tip = sk === 'beastmastery' ? `${dblPhrase(sk)} +10%` : `${rarePhrase(sk).toLowerCase()} ×2, ${dblPhrase(sk).toLowerCase()} +10%`;
   return mine ? `<span class="dp-chip dp-own on" data-dpk="own" data-tip="text:Your own spot: ${tip}">${ico('pin')}<b>Yours</b></span>` : `<button class="btn sm dp-own" data-dpk="own" data-do="depthown" data-a="${sk}" data-b="${esc(key)}" data-tip="text:Make this yours: ${tip}${Z().own[sk] ? ` (now ${esc(keyName(Z().own[sk]))})` : ''}">${ico('pin')}Make mine</button>`; };
 /* the parts that change while you watch (the hour, an event, an order's count) */

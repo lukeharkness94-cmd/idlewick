@@ -17,7 +17,8 @@ The sixteen non-combat skills and the fighting skills (Melee, Ranged, Magic, Ath
   (1%, one more batch). **Records** per spot in `S.depth.best`.
 - **Commissions**: one order per skill from a townsperson you have met (`DQ.folkMet`), chosen without dice from what
   you can make or gather now; Fighting styles get bounties counted from `S.beast.kills`; Thieving, Scholarship and
-  Beastmastery count actions. Paid atomically (rolled back if the save fails); swapping waits 20 minutes of play.
+  Beastmastery count actions. Paid atomically (rolled back if the save fails); swapping waits 5 minutes of play (13 Dec 2026; was 20), and
+  the order row says so while it counts down ("Swaps every 5 min · 4m").
 - **Rare finds**: every fishing spot, tree, rock, thieving mark, hunting animal, crop, voyage and survey has its own
   curio (`rare_<kind>_<id>`, 1 in 2,000 an action, x method, x3 in its condition, x2 at your own spot), drawn from the
   spot's own picture in a new material. The museum's **Rare finds** wing takes them (Donate in the item detail).

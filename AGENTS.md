@@ -1219,7 +1219,8 @@ dated line to the history file.
   400 without one and certain by 800, `DQ.depthEventChance`; it never asks (owner, 11 Dec 2026): it is taken at
   once with a small note, double for the next six and half the time a by-product or a gem, and Welcome Back names those
   from time away; being there adds one rare roll), quality and
-  records, commissions and bounties from met townsfolk (atomic, 20-minute swap; Defence and Health's in the combat
+  records, commissions and bounties from met townsfolk (atomic; a swap every 5 minutes of play, the order row
+  saying so while it counts down; Defence and Health's in the combat
   header's Bounties; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
   only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to

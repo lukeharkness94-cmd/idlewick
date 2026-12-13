@@ -1956,6 +1956,8 @@ html.calm .unlock-moment .um-in>*,html.calm .unlock-moment .um-flash,html.calm b
 .dp-order .dp-ipic{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center}
 .dp-order .btn{min-height:30px;padding:2px 10px;font-size:var(--fs-tag)}
 .dp-order .dp-new{padding:2px 8px}
+.dp-order .dp-wait{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap;font:400 var(--fs-tag) var(--f-ui);color:var(--mute)}
+.dp-order .dp-wait b{color:var(--ink);font-weight:600}
 .dp-own.on{color:var(--brass-hi,#f4d69e);background:color-mix(in srgb,var(--brass) 22%,rgba(0,0,0,.2))}
 .btn.dp-own{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;font-size:var(--fs-tag)}
 /* a mechanic that just opened arrives with the game's unlock moment (js/unlock_moment.js keyframes) */
