@@ -149,6 +149,21 @@ const { chromium } = require('playwright');
       const text = box?.querySelector('.legend')?.textContent || ''; DQ.closeModal(); return text;
     }, kills);
     assert.equal(await legendText(1), 'Undiscovered');
+    /* an entry opened early through Understanding reads Unlocked on its chip, and the count still leads to the Legend */
+    const early = await page.evaluate(() => {
+      const D = DQ.data, m = D.MON.snowcoil, S = DQ.S, T = DQ.researchAt(m);
+      S.beast.kills.snowcoil = T[3] + 3; for (let i = 0; i < 5; i++) DQ.closeModal();
+      const r = DQ.research(m), u = DQ.understanding(m); DQ.ui.openGuide('snowcoil');
+      const chips = [...document.querySelectorAll('.modal .gladder li')].map(li => ({ name: li.querySelector('b').textContent, on: li.classList.contains('on'), text: li.querySelector('small').textContent }));
+      const notes = [...document.querySelectorAll('.modal .fguide .gsec')].find(sec => /Field notes/.test(sec.querySelector('.gh b')?.textContent || ''));
+      const out = { rank: r.rank, done: u.done, chips, notesOpen: !notes.classList.contains('locked'), next: document.querySelector('.modal .gprog small.mono:last-child')?.textContent, legendNeed: T[5] - r.kills };
+      DQ.closeModal(); return out;
+    });
+    assert.ok(early.done && early.rank === 5, 'Understanding opens Field notes a step early: ' + JSON.stringify(early));
+    assert.ok(early.notesOpen, 'the field notes show');
+    assert.deepEqual(early.chips.map(c => c.on), [true, true, true, true, true, false], JSON.stringify(early.chips));
+    assert.equal(early.chips[4].text, 'Unlocked');
+    assert.equal(early.next, `Legend in ${early.legendNeed} more`);
     assert.equal(await legendText(5000), (await page.evaluate(() => DQ.data.LORE.lanternmoth.legend)));
     assert.deepEqual(data.broken, []);
     assert.deepEqual(data.scent, ['blend_studied_scent', 'blend_trail_scent']);
