@@ -1258,7 +1258,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .card .ico.sprite{background:color-mix(in srgb,var(--c) 12%,var(--ground))}
 .card .ico.sprite img{width:34px;height:34px}
 .hud-pet{background:none;border:0;padding:0;margin-left:-14px;margin-right:-4px;align-self:flex-end}
-.hud-pet.hop{animation:hop .45s}
+.hud-pet.hop{animation:hop .45s}.hud-pet.hud-pet2{margin-left:-6px}
 
 
 .offline-note{margin:12px 0 0;font-size:var(--fs-meta);color:#a9d4ff;display:flex;gap:8px;align-items:flex-start}
@@ -1668,7 +1668,7 @@ img.px.sil{filter:brightness(0) opacity(.45)}
 .fig-stage{position:relative;display:flex;justify-content:center;align-items:flex-end;padding:14px 38px 6px;min-width:230px}
 .fig-stage::after{content:"";position:absolute;left:50%;bottom:2px;width:170px;height:22px;margin-left:-85px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.45),transparent 70%);z-index:0}
 .fig-img{position:relative;z-index:1;width:144px;height:192px;image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
-.fig-pet{position:absolute;right:0;bottom:8px;z-index:2;display:grid;place-items:end}
+.fig-pet{position:absolute;right:0;bottom:8px;z-index:2;display:grid;place-items:end}.fig-pet.fig-pet2{right:auto;left:0;place-items:end start} /* a second companion at the figure's other side (13 Dec 2026) */
 .fig-pet img,.fig-pet .px{image-rendering:pixelated}
 .fig-marks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .fig-mark{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;border:1px solid var(--brass);background:rgba(216,166,74,.12);color:var(--brass-hi);font:700 var(--fs-tag) var(--f-body)}
@@ -4187,8 +4187,8 @@ html.short .bp-art{width:56px;height:56px}
 .pen-beast{position:absolute;left:50%;bottom:calc(8px * var(--k));transform:translateX(-50%);z-index:1;line-height:0;filter:drop-shadow(0 calc(2px * var(--k)) 0 #0003);animation:pen-idle 2.6s ease-in-out infinite}
 .pen-cell:nth-child(2n) .pen-beast{animation-delay:-.9s}.pen-cell:nth-child(3n) .pen-beast{animation-delay:-1.7s}
 @keyframes pen-idle{0%,100%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(calc(-2px * var(--k)))}}
-.pen.ps-nap .pen-beast{animation:pen-nap 3.4s ease-in-out infinite;filter:brightness(.82) drop-shadow(0 calc(2px * var(--k)) 0 #0003)}
-@keyframes pen-nap{0%,100%{transform:translateX(-50%) scaleY(1)}50%{transform:translateX(-50%) scaleY(.97)}}
+.pen.ps-drill .pen-beast{animation:pen-drill 1.8s ease-in-out infinite} /* a drill runs: the beast trots to the hurdle and back (13 Dec 2026) */
+@keyframes pen-drill{0%,100%{transform:translateX(-50%) translate(0,0)}30%{transform:translateX(-50%) translate(calc(-10px * var(--k)),calc(-4px * var(--k)))}50%{transform:translateX(-50%) translate(calc(-14px * var(--k)),0)}80%{transform:translateX(-50%) translate(calc(-4px * var(--k)),calc(-2px * var(--k)))}}
 .pen.training .pen-beast{animation:pen-hop .55s ease-out 4}
 @keyframes pen-hop{0%,100%{transform:translateX(-50%) translate(0,0)}35%{transform:translateX(-50%) translate(calc(-14px * var(--k)),calc(-9px * var(--k)))}65%{transform:translateX(-50%) translate(calc(-22px * var(--k)),0)}82%{transform:translateX(-50%) translate(calc(-11px * var(--k)),calc(-5px * var(--k)))}}
 .pen-flag{position:absolute;right:8px;top:8px;z-index:3;padding:2px 10px 2px 8px;font:700 var(--fs-meta) var(--f-ui);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 2px 0 #22262b}
@@ -4198,13 +4198,11 @@ html.short .bp-art{width:56px;height:56px}
 .pen-bowl .item-art{width:32px;height:32px}
 .pen-want{position:absolute;left:50%;top:calc(14px * var(--k));z-index:3;transform:translateX(-50%);font-size:var(--fs-h2);color:#ff7a9a;text-shadow:0 2px 0 #0006;animation:pen-want 1.4s ease-in-out infinite}
 @keyframes pen-want{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-5px) scale(1.15)}}
-.pen-zz{position:absolute;left:58%;top:calc(14px * var(--k));z-index:3;font:700 var(--fs-read) var(--f-display);color:#e8f0ff;text-shadow:0 2px 0 #0008;animation:pen-zz 2.6s ease-in-out infinite}
-@keyframes pen-zz{0%{opacity:0;transform:translate(0,8px) scale(.8)}30%{opacity:1}100%{opacity:0;transform:translate(12px,-14px) scale(1.2)}}
 .pen.empty .pen-back,.pen.empty .pen-front{filter:grayscale(.55) brightness(.8)}.pen.empty:hover .pen-back,.pen.empty:hover .pen-front{filter:none}
 .pen-sign{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;gap:2px;padding:6px 12px;text-align:center;font:700 var(--fs-body) var(--f-display);color:#22262b;background:#f6f6f3;border:2px solid #22262b;border-radius:8px;box-shadow:0 3px 0 #22262b}
 .pen-sign small{font:500 var(--fs-tag) var(--f-body)}
-.pen-name{display:grid;justify-items:center;text-align:center;color:#f6e6c0;line-height:1.2}.pen-name b{font:700 var(--fs-body) var(--f-display)}
-.pen-name small{font-size:var(--fs-meta);color:#e0cfa4}.pen-name small.ps-ready{color:#ffb0c0;font-weight:700}.pen-name small.ps-nap{color:#bcd0ff}.pen-name small.ps-max{color:#b8e6a0}.pen-name small.ps-wait{color:#ffd9a0}
+.pen-name{display:grid;justify-items:center;text-align:center;color:var(--ink);line-height:1.2} /* theme tokens: the board sits on the panel, whatever its colour (13 Dec 2026: cream on the pale panel could not be read) */.pen-name b{font:700 var(--fs-body) var(--f-display)}
+.pen-name small{font-size:var(--fs-meta);color:var(--mute)}.pen-name small.ps-ready{color:var(--bad);font-weight:700}.pen-name small.ps-drill{color:var(--brass)}.pen-name small.ps-max{color:var(--good)}.pen-name small.ps-wait{color:var(--warn)}
 .pen-pages{display:flex;gap:6px;justify-content:center;margin:4px 0 0}
 .ranch-shelf{position:relative;display:flex;align-items:center;gap:12px;margin:10px 12px 0;padding:8px 12px;border-radius:10px;background:linear-gradient(#3e2a16,#32200f);border:2px solid #20140a;box-shadow:inset 0 2px #5a4026,0 3px 0 #1a1008}
 .shelf-label{font:700 var(--fs-meta) var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:#d8bb78;white-space:nowrap}
@@ -4217,13 +4215,14 @@ html.short .bp-art{width:56px;height:56px}
 .ranch-side{display:grid;gap:12px;min-width:0}
 .ranch-sheet{display:grid;gap:8px}
 .rs-head{display:flex;gap:12px;align-items:center}.rs-head h2{margin:2px 0 0}.rs-art{width:104px;height:104px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(ellipse at 50% 90%,#6aa24455,#0000 70%)}
-.rs-passive{margin:0}.rs-xp{color:var(--mute)}.rs-cost{margin:0}.rs-with{align-self:center;color:var(--brass-hi);font-weight:700}
+.rs-passive{margin:0}.rs-xp{color:var(--mute)}.rs-cost{margin:0}
+.rs-drills{margin:0;display:flex;align-items:center;gap:8px}.rs-pips{display:inline-flex;gap:5px}.rs-pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:transparent}.rs-pips i.on{background:var(--brass)}.rs-pips i.run{background:var(--good)}.rs-with{align-self:center;color:var(--brass-hi);font-weight:700}
 .ranch-shedcard{display:grid;gap:6px}.ranch-shedcard p{margin:0}
 .ranch-float{font:700 var(--fs-read) var(--f-display);color:#fff;text-shadow:0 2px 0 #0009,0 0 8px #0006;white-space:nowrap}
 .ranch-float.xp{color:#ffe08a;font-size:var(--fs-h3)}.ranch-float.heart{color:#ff7a9a;font-size:var(--fs-h2)}.ranch-float.up{color:#9ad375;font-size:var(--fs-h2)}
 .beast-subpage.mode-shed .beast-focus,.beast-subpage.mode-shed .beast-owned-heading,.beast-subpage.mode-shed .beast-owned{display:none}
-.calm :is(.pen-beast,.pen-want,.pen-zz){animation:none}
-@media (prefers-reduced-motion:reduce){:is(.pen-beast,.pen-want,.pen-zz){animation:none!important}}
+.calm :is(.pen-beast,.pen-want){animation:none}
+@media (prefers-reduced-motion:reduce){:is(.pen-beast,.pen-want){animation:none!important}}
 @media (max-width:860px){.ranch-layout{grid-template-columns:minmax(0,1fr)}.pen-grid{grid-template-columns:repeat(1,calc(96px * var(--k)));padding:10px}.ranch-sign{font-size:var(--fs-label);left:8px;top:6px}.ranch-shelf{flex-wrap:wrap;margin:8px 8px 0}.rs-art{width:72px;height:72px}.ranch-sheet{padding:10px}}
 .pen-sign small{color:#575d64}
 
@@ -19340,7 +19339,7 @@ DQ.newState = (name = 'Adventurer', look, starter = 'sword') => {
     style: { melee: 'aggressive', ranged: 'offense', magic: 'offense' }, spell: 'spark', spellOn: true,
     act: null, recoveryLeft: 0, lastTaskStop: null, log: [], tut: { done: {}, hidden: false },
     gameTime: 0, farm: { plots: [{ crop: null }, { crop: null }, { crop: null }], plotsBought: 3, animals: [], pensBought: 1, feed: 0, autoReplant: true, last: 'potato', next: null },
-    pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1 }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
+    pets: { owned: {}, active: null, tracks: {}, events: [], expedition: null, bondVersion: 1, drills: {} }, hunt: { area: null, target: null, encounters: 0, fieldFocus: null, loopVersion: 1, legacyFieldLevel: 0 }, enchants: {}, house: { owned: false, rooms: {}, furn: {}, wall: [] }, workers: [], hire: { cands: [], at: -1e9 }, beast: { kills: {}, drops: {} },
     ath: { xp: { speed: 0, dodge: 0, recovery: 0 }, best: {} }, /* Athleticism's three stats and best lap times (js/athletics.js) */
     /* kill achievements count only defeats of creatures within 5 levels of your Combat level (owner, 5 Dec 2026):
        n is the total (Slayer I-III), by the per-creature count (Legend Hunter); the ordinary kill counts are untouched */
@@ -27657,7 +27656,7 @@ UI.V.bestiary = () => {
       const hint = s.type === 'hunt' ? `Can join you while hunting ${D.MON[s.mon].name}` : s.type === 'shop' ? `Found in ${D.TOWN[s.town].name} for ${fmt(s.price)} coins` : s.type === 'boss' ? `Sometimes joins you after defeating ${D.MON[s.mon].name}` : s.type === 'harvest' ? 'Hides among ripe crops' : `Found while ${D.SK[s.skill].name.toLowerCase() === 'thieving' ? 'thieving' : 'training ' + D.SK[s.skill].name}`;
       const shopBtn = !own && s.type === 'shop' && DQ.townUnlocked(s.town) ? `<button class="btn sm ${S().coins >= s.price ? 'primary' : ''}" data-do="buypet" data-a="${p.id}">Adopt · ${fmt(s.price)}</button>` : '';
       const abilities=own&&DQ.creatureAbilities?DQ.creatureAbilities(p.id).map(a=>`<span class="creature-ability ${a.open?'open':'locked'}"><b>Lv ${a.lv} · ${a.name}</b><small>${a.open?a.text:'Locked'}</small></span>`).join(''):'';
-      return `<div class="petc ${own ? '' : 'unk'} ${act === p.id ? 'on' : ''}" style="--c:${p.col}">${DQ.petSprite(p, 64, own ? 'bob' : 'sil')}<b>${own ? p.name : '???'}</b><small>${own ? `${p.kind} · Level ${lv}` : hint}</small>${own ? `<small class="ok">${p.text}</small><div class="creature-abilities">${abilities}</div>${act === p.id ? '<span class="tag">★ Companion</span>' : `<button class="btn sm" data-do="setpet" data-a="${p.id}">Make companion</button>`}` : shopBtn}</div>`;
+      return `<div class="petc ${own ? '' : 'unk'} ${act === p.id ? 'on' : ''}" style="--c:${p.col}">${DQ.petSprite(p, 64, own ? 'bob' : 'sil')}<b>${own ? p.name : '???'}</b><small>${own ? `${p.kind} · Level ${lv}` : hint}</small>${own ? `<small class="ok">${p.text}</small><div class="creature-abilities">${abilities}</div>${act === p.id ? '<span class="tag">★ Companion</span>' : DQ.secondPet && DQ.secondPet() === p.id ? '<span class="tag">☆ Second companion</span>' : `<button class="btn sm" data-do="setpet" data-a="${p.id}">Make companion</button>`}` : shopBtn}</div>`;
     }).join('')}</div>`;
   }
   const collection=DQ.collectiblePets?DQ.collectiblePets():D.PETS, known=D.MONLIST.filter(m=>B.kills[m.id]).length, pets=collection.filter(p=>S().pets.owned[p.id]).length;
@@ -55511,7 +55510,7 @@ const render0 = UI.render; UI.render = (...a) => { apply(); return render0(...a)
     { n: 'Mabel the Cook', id: 'mabel', town: 'willowbrook', role: 'Cook', look: { skin: 'fair', hair: ['#c0602a', 'short'], hat: ['chef', '#f4f0e8'], clothes: '#e8e0d0', rosy: 1 },
       notes: [['meet', 'Feeds half the village from one small kitchen and somehow never runs out of pie.'], ['hungry_cook', 'Kept the burnt shrimp for herself and served you the best ones.'], ['wb_granary', 'Calls her best pie dish Gerald. She took the teeth marks very personally.']] },
     { n: 'Granny Bramble', id: 'bramble', town: 'mossbarrow', role: 'Farmer', look: { skin: 'light', hair: ['#d0ccc4', 'short'], hat: ['kerchief', '#b03a2a'], clothes: '#4a6a3a', rosy: 1, old: 1 },
-      notes: [['meet', 'Runs the oldest farm in Mossbarrow and calls everyone “dear”, the goats included.'], ['egg_hunt', 'Knows each hen by name. The fat speckled one is Duchess, and she gets the warm corner.'], ['mb_bellhares', 'Was born under a bellhare moon. She leaves a carrot at the edge of the field every year, just in case.'], ['am_box', 'The miller was her brother. She has never said so, but she kept his note.'], ['bl_ring', 'Cried when the bell rang again, then told everyone it was the wind.']] },
+      notes: [['meet', 'Runs the oldest farm in Mossbarrow and calls everyone “dear”, the goats included.'], ['egg_hunt', 'Knows each hen by name. The fat speckled one is Duchess, and she gets the warm corner.'], ['mb_bellhares', 'Was born under a bellhare moon. She leaves a carrot at the edge of the field every year, just in case.'], ['am_box', 'The miller was her brother. She has never said so, but she kept his note.'], ['bl_ring', 'Cried when the bell rang again, then told everyone it was the wind.'], ['room_for_one_more', 'Has kept two of everything since she was small: two hens on her lap, two cats by the stove, two goats who think they run the farm.']] },
     { n: 'Harbourmaster Ilsa', id: 'ilsa', town: 'saltmere', role: 'Harbourmaster', look: { skin: 'tan', hair: ['#e0c070', 'braids'], hat: ['tricorn', '#1e2a44'], clothes: '#2a3a5a', earring: 1 },
       notes: [['meet', 'Runs Saltmere harbour from memory: every ship, every berth, every debt.'], ['captains_bane', 'Lost her first ship to Barnacle’s crew. Its bell rope sits coiled on her desk.'], ['bl_ledger', 'Reads a smuggler’s ledger faster than a ballad, and out loud like one.'], ['bl_tide', 'Rang every recovered bell herself before sending it home. Her arms ached for a week and she was proud of it.']] },
     { n: 'Mother Silt', id: 'silt', town: 'saltmere', role: 'Smuggler queen', look: { skin: 'tan', hair: ['#9a948a', 'long'], hat: ['kerchief', '#3a2a4a'], clothes: '#3a3a2a', shawl: '#5a2a3a', earring: 1, old: 1 },
@@ -55898,14 +55897,19 @@ const go0 = DQ.go; DQ.go = (...a) => { if (a[0] !== 'quests') { reveal = null; U
 
 </script>
 <script>
-/* Ten-level bonds, deliberate training and wall-clock trap expeditions.
+/* Ten-level bonds, queued drills and wall-clock trap expeditions.
    No bell entries, daily obligations or offline decay. All saves remain version 2. */
 (() => {
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S,{esc,fmt}=Q;
 const finite=(v,f=0)=>Number.isFinite(v)&&v>=0?v:f, own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const record=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 Q.registerBondArt?.();
-const MAX=D.BOND_XP.length, COOLDOWN=45*60000;
+const MAX=D.BOND_XP.length;
+/* Queued drills (owner, 13 Dec 2026: "the 45-minute deliberate-training cooldown is deleted; training becomes queued
+   drills"): up to three a beast, ten minutes of game time each (live and away), one cooked food each, paid when queued.
+   A drill pays a third of the old session's bond XP, so a full queue of three is one old session in half an hour. */
+Q.DRILL={ms:10*60000,max:3,food:1,beastXp:7};
+const GT=()=>finite(S().gameTime);
 const oldLevel=Q.petLevel;
 Q.beastSpec=id=>D.BEAST_SPECIES[id]||(D.PET[id]?{name:D.PET[id].name,kind:D.PET[id].kind,town:D.MON[D.PET[id].mon]?.town||'willowbrook',hero:15,rarity:'rare',damage:.85,evolution:'True-bond '+D.PET[id].name,passive:'legacy',base:0}:null);
 Q.beastTargets=()=>D.PETS.filter(p=>D.BEAST_SPECIES[p.id]||(p.collectible&&p.id.startsWith('wild_')));
@@ -55916,13 +55920,15 @@ Q.prepareBeastSave=o=>{
  const next={...o},p=record(o.pets)?{...o.pets}:{};p.owned=record(p.owned)?{...p.owned}:{};
  for(const [id,v]of Object.entries(p.owned)){
   if(!D.PET[id]||!record(v)){delete p.owned[id];continue;}
-  p.owned[id]={...v};for(const k of ['xp','aff','bondXp','trainingUntil'])if(k in v)p.owned[id][k]=finite(v[k]);
+  p.owned[id]={...v};delete p.owned[id].trainingUntil;for(const k of ['xp','aff','bondXp'])if(k in v)p.owned[id][k]=finite(v[k]);
  }
  p.active=typeof p.active==='string'&&p.owned[p.active]?p.active:null;
  p.tracks=record(p.tracks)?Object.fromEntries(Object.entries(p.tracks).filter(([k])=>D.PET[k]).map(([k,v])=>[k,Math.min(5,Math.floor(finite(v)))])):{};
  p.events=Array.isArray(p.events)?p.events.filter(e=>record(e)&&typeof e.text==='string'&&Number.isFinite(e.t)).slice(-40):[];
  const j=p.expedition;
  p.expedition=record(j)&&D.PET[j.species]&&D.BEAST_TRAPS[j.tier]&&Number.isFinite(j.due)&&Number.isFinite(j.sent)&&j.due>=j.sent&&Number.isFinite(j.roll)&&j.roll>=0&&j.roll<1?{...j}:null;
+ /* drills: owned beasts only, at most three, each with a real end, the cooked food it was paid with and its bond XP */
+ p.drills=record(p.drills)?Object.fromEntries(Object.entries(p.drills).filter(([k,v])=>p.owned[k]&&Array.isArray(v)).map(([k,v])=>[k,v.filter(d=>record(d)&&Number.isFinite(d.ends)&&d.ends>=0&&Number.isFinite(d.xp)&&d.xp>0&&typeof d.food==='string'&&D.ITEMS[d.food]).slice(0,Q.DRILL.max).map(d=>({ends:d.ends,food:d.food,xp:d.xp}))]).filter(([,v])=>v.length)):{};
  next.pets=p;return next;
 };
 Q.migrateBeasts=st=>{
@@ -55937,7 +55943,7 @@ Q.migrateBeasts=st=>{
    o.bondXp=D.BOND_XP[lv-1];
    if(lv<table.length&&table[lv]>table[lv-1])o.bondXp+=(D.BOND_XP[lv]-D.BOND_XP[lv-1])*Math.min(.999,(x-table[lv-1])/(table[lv]-table[lv-1]));
   }
-  o.trainingUntil=finite(o.trainingUntil);o.evolved=Q.beastLevelFrom(o.bondXp)>=MAX;
+  delete o.trainingUntil;o.evolved=Q.beastLevelFrom(o.bondXp)>=MAX;
  }
  p.bondVersion=1;
 };
@@ -55981,12 +55987,25 @@ Q.beastGain=(id,xp)=>{if(Q.forecasting||!Number.isFinite(xp)||xp<=0||!S().pets.o
 Q.beastVictory=f=>{if(Q.forecasting||!f)return;const id=Q.beastActive();if(id)Q.beastGain(id,finite(f.heroXp)*.25);};
 /* Replace the old per-creature XP grant: combat now awards exactly 25% of actual hero combat XP on victory. */
 Q.creatureGainXp=()=>{};
-Q.beastTraining=(id,want)=>{const o=S().pets.owned[id];if(!o||!D.PET[id])return {ok:false,reason:'Choose an owned beast'};const lv=Q.petLevel(id),coins=30+lv*10,food=want&&D.ITEMS[want]?.heal>0&&Q.have(want)>=2?want:Q.foods().find(k=>D.ITEMS[k]?.heal>0&&Q.have(k)>=2),left=Math.max(0,finite(o.trainingUntil)-Date.now());
- const reason=!Q.skillUnlocked('beastmastery')?'Learn Beastmastery first':lv>=MAX?'Bond complete':left?`Ready in ${Q.fmtTime(left)}`:S().coins<coins?`Needs ${coins} coins`:!food?'Needs 2 cooked food':'';
- return {ok:!reason,reason,coins,food,foodCount:2,xp:150+lv*50,left};};
+Q.beastDrills=id=>{const q=S().pets.drills&&S().pets.drills[id];return Array.isArray(q)?q:[];};
+/* what queueing one more drill would cost and pay; `left` is the game time until the queue runs out */
+Q.beastTraining=(id,want)=>{const o=S().pets.owned[id];if(!o||!D.PET[id])return {ok:false,reason:'Choose an owned beast'};const lv=Q.petLevel(id),q=Q.beastDrills(id),n=Q.DRILL.food,food=want&&D.ITEMS[want]?.heal>0&&Q.have(want)>=n?want:Q.foods().find(k=>D.ITEMS[k]?.heal>0&&Q.have(k)>=n),left=q.length?Math.max(0,q[q.length-1].ends-GT()):0;
+ const reason=!Q.skillUnlocked('beastmastery')?'Learn Beastmastery first':lv>=MAX?'Bond complete':q.length>=Q.DRILL.max?`${Q.DRILL.max} drills queued`:!food?'Needs 1 cooked food':'';
+ return {ok:!reason,reason,coins:0,food,foodCount:n,xp:Math.round((150+lv*50)/3),left,queued:q.length,next:q.length?Math.max(0,q[0].ends-GT()):0};};
 const transaction=mutate=>{const before=JSON.parse(JSON.stringify(S()));mutate();Q.fxDirty();if(!Q.save()){Q.S=before;Q.fxDirty();return false;}return true;};
+/* queue one drill: the food is spent now, the bond XP comes when it ends; it starts when the one before it ends */
 Q.trainBeast=(id,want)=>{if(Q.forecasting)return false;ensure();const t=Q.beastTraining(id,want);if(!t.ok)return false;
- return transaction(()=>{S().coins-=t.coins;Q.take(t.food,2);S().pets.owned[id].trainingUntil=Date.now()+COOLDOWN;Q.beastGain(id,t.xp);Q.addXp('beastmastery',20);S().stats.train=(S().stats.train||0)+1;Q.qev('train',id);event('training',id,`${D.PET[id].name} trained beside you. +${t.xp} bond XP.`);});};
+ return transaction(()=>{const p=S().pets,q=(p.drills=record(p.drills)?p.drills:{})[id]=Q.beastDrills(id).slice(),from=q.length?Math.max(GT(),q[q.length-1].ends):GT();Q.take(t.food,t.foodCount);q.push({ends:from+Q.DRILL.ms,food:t.food,xp:t.xp});});};
+Q.queueDrill=Q.trainBeast;
+/* pay every drill that has ended by game time `now`: live, and while away (time away runs the same clock); never in a
+   forecast. A beast whose bond filled up, or that has gone, gets its food back instead. */
+Q.settleDrills=(now=GT())=>{if(Q.forecasting||!S()||!S().pets)return 0;const p=S().pets,all=p.drills;if(!all)return 0;let paid=0;
+ for(const id of Object.keys(all)){const q=all[id];if(!Array.isArray(q)){delete all[id];continue;}
+  while(q.length&&q[0].ends<=now){const d=q.shift();
+   if(!p.owned[id]||!D.PET[id]||Q.petLevel(id)>=MAX){Q.give(d.food,Q.DRILL.food);continue;}
+   Q.beastGain(id,d.xp);Q.addXp('beastmastery',Q.DRILL.beastXp);S().stats.train=(S().stats.train||0)+1;Q.qev('train',id);paid++;}
+  if(!q.length)delete all[id];}
+ return paid;};
 Q.beastTrapReason=(id,tier)=>{const s=Q.beastSpec(id),t=D.BEAST_TRAPS[tier];if(!s||!Q.beastTargets().some(p=>p.id===id)||!t)return 'Choose a beast and trap';if(!Q.skillUnlocked('beastmastery'))return 'Learn Beastmastery first';if(S().pets.owned[id])return 'Already hatched';if(S().pets.expedition)return 'A trap is already out';if(Q.advLvl()<s.hero)return `Requires Hero ${s.hero}`;if(!S().towns[s.town]?.visited)return `Visit ${D.TOWN[s.town].name} first`;if(t.item?!Q.have(t.item):S().coins<t.cost)return t.item?'Needs '+D.ITEMS[t.item].name:`Needs ${t.cost} coins`;return '';};
 Q.beastCaptureChance=(id,tier)=>D.BEAST_TRAPS[tier]?.[Q.beastSpec(id)?.rarity]||0;
 Q.sendBeastTrap=(id,tier)=>{if(Q.forecasting)return false;ensure();if(Q.beastTrapReason(id,tier))return false;const t=D.BEAST_TRAPS[tier],now=Date.now();return transaction(()=>{if(t.item)Q.take(t.item,1);else S().coins-=t.cost;S().pets.expedition={species:id,tier,sent:now,due:now+t.hours*3600000,roll:Math.random()};event('sent',id,`A ${t.name.toLowerCase()} waits for ${D.PET[id].name}; it returns in ${t.hours} hour${t.hours===1?'':'s'}.`,now);});};
@@ -55999,10 +56018,10 @@ Q.resolveBeastTrap=(now=Date.now())=>{if(Q.forecasting)return false;const p=ensu
 const simulate0=Q.simulate;
 Q.simulate=(ms,real=ms,options)=>{const p=ensure(),before=new Set(p.events.map(e=>JSON.stringify(e))),summary=simulate0(ms,real,options);if(!Q.forecasting){Q.resolveBeastTrap();summary.beastEvents=ensure().events.filter(e=>!before.has(JSON.stringify(e))&&e.kind!=='sent');}return summary;};
 const world0=Q.advanceWorld;let wallPoll=0;
-Q.advanceWorld=dt=>{world0(dt);if(!Q.sim.on&&!Q.forecasting&&(wallPoll+=dt)>=1000){wallPoll=0;if(Q.resolveBeastTrap()&&UI.view==='beastmastery')UI.render(false);}};
+Q.advanceWorld=dt=>{world0(dt);if(!Q.forecasting&&S()&&S().pets&&S().pets.drills&&Object.keys(S().pets.drills).length&&Q.settleDrills()&&!Q.sim.on&&UI.view==='beastmastery')UI.render(false);if(!Q.sim.on&&!Q.forecasting&&(wallPoll+=dt)>=1000){wallPoll=0;if(Q.resolveBeastTrap()&&UI.view==='beastmastery')UI.render(false);}};
 /* Training is a deliberate purchase, not an endlessly repeating paid task. Existing fieldwork lures are preserved. */
 const train0=Q.KIND_EXT.train;
-Q.KIND_EXT.train={...train0,check:id=>String(id).startsWith('lure:')?train0.check(id):'Use the Beast training button; sessions are deliberate purchases',done:a=>{if(String(a.id).startsWith('lure:'))return train0.done(a);Q.stopAct(true);}};
+Q.KIND_EXT.train={...train0,check:id=>String(id).startsWith('lure:')?train0.check(id):'Queue drills for a beast at the ranch',done:a=>{if(String(a.id).startsWith('lure:'))return train0.done(a);Q.stopAct(true);}};
 const resume0=Q.resumeAfterLoad;
 Q.resumeAfterLoad=()=>{ensure();if(S().act?.kind==='train'&&!String(S().act.id).startsWith('lure:'))S().act=null;if(S().queue)S().queue=S().queue.filter(a=>a.kind!=='train'||String(a.id).startsWith('lure:'));return resume0();};
 const set0=Q.setPet;Q.setPet=id=>{if(id&&(!D.PET[id]||!S().pets.owned[id]))return;set0(id);if(Q.fight){Q.fight.beastClock=0;Q.fight.beastId=id;}if(UI.view==='beastmastery')UI.render(false);};
@@ -56013,7 +56032,7 @@ const petSprite0=Q.petSprite;
 Q.petSprite=(p,size=48,cls='')=>S().pets.owned[p.id]?.evolved&&Q.pixelArt?.hasCreature('evolved:'+p.id)?Q.artImage('creature','evolved:'+p.id,size,cls,Q.beastSpec(p.id).evolution):petSprite0(p,size,cls);
 const return0=UI.returnExtras;
 UI.returnExtras=sum=>{const rows=Object.entries(sum.beasts||{}).map(([id,b])=>`<li>${esc(D.PET[id]?.name||id)}: +${fmt(b.xp)} bond XP${b.to>b.from?` · bond ${b.from} → ${b.to}`:''}</li>`),events=(sum.beastEvents||[]).filter(e=>['capture','return','evolution','milestone'].includes(e.kind));return (return0?return0(sum):'')+((rows.length||events.length)?`<section class="beast-return"><h3>Your beasts grew too</h3><ul>${rows.join('')}${events.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ul></section>`:'');};
-const activeCard=id=>{const p=D.PET[id],o=S().pets.owned[id],lv=Q.petLevel(id),next=D.BOND_XP[lv]||D.BOND_XP[MAX-1],xp=finite(o.bondXp),base=D.BOND_XP[lv-1],pct=lv===MAX?100:Math.min(100,100*(xp-base)/(next-base)),t=Q.beastTraining(id);return `<section class="panel beast-focus"><div class="beast-portrait">${Q.petSprite(p,96)}</div><div><span class="k">${S().pets.active===id?'Companion':'In its pen'} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved?Q.beastSpec(id).evolution:p.name)}</h2><p><b>Passive:</b> ${esc(Q.beastPassiveText(id))}</p><div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small>${lv===MAX?'Bond complete':`${fmt(xp)} / ${fmt(next)} bond XP`}</small><div class="beast-milestones">${D.BOND_MILESTONES.map(n=>`<span class="tag ${lv>=n?'ok':''}" data-tip="text:Bond ${n}: ${n===10?'evolves · final upgrade':'passive upgrade'}">${lv>=n?'✓':'◇'} ${n}</span>`).join('')}</div><p class="sm dim">Wins share 25% of your earned combat XP. Training uses 2 ${esc(D.ITEMS[t.food]?.name||'cooked food')} and ${t.coins} coins; ready again in 45 minutes.</p><div class="btnrow wrap">${S().pets.active!==id?`<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`:''}<button class="btn primary" data-do="beasttrain" data-a="${id}" ${t.ok?'':'disabled'}>${t.ok?`Train · +${t.xp} bond XP`:esc(t.reason)}</button></div></div></section>`;};
+const activeCard=id=>{const p=D.PET[id],o=S().pets.owned[id],lv=Q.petLevel(id),next=D.BOND_XP[lv]||D.BOND_XP[MAX-1],xp=finite(o.bondXp),base=D.BOND_XP[lv-1],pct=lv===MAX?100:Math.min(100,100*(xp-base)/(next-base)),t=Q.beastTraining(id);return `<section class="panel beast-focus"><div class="beast-portrait">${Q.petSprite(p,96)}</div><div><span class="k">${S().pets.active===id?'Companion':'In its pen'} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved?Q.beastSpec(id).evolution:p.name)}</h2><p><b>Passive:</b> ${esc(Q.beastPassiveText(id))}</p><div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small>${lv===MAX?'Bond complete':`${fmt(xp)} / ${fmt(next)} bond XP`}</small><div class="beast-milestones">${D.BOND_MILESTONES.map(n=>`<span class="tag ${lv>=n?'ok':''}" data-tip="text:Bond ${n}: ${n===10?'evolves · final upgrade':'passive upgrade'}">${lv>=n?'✓':'◇'} ${n}</span>`).join('')}</div><p class="sm dim">Wins share 25% of your earned combat XP. A drill takes 10 minutes and 1 ${esc(D.ITEMS[t.food]?.name||'cooked food')}; up to three queued.</p><div class="btnrow wrap">${S().pets.active!==id?`<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`:''}<button class="btn primary" data-do="beasttrain" data-a="${id}" ${t.ok?'':'disabled'}>${t.ok?`Queue a drill · +${t.xp} bond XP`:esc(t.reason)}</button></div></div></section>`;};
 UI.beastMode='beasts';UI.beastOwnedPage=0;UI.beastTargetPage=0;
 const oldPage=UI.V.beastmastery;
 UI.V.beastmastery=()=>{ensure();if(!Q.skillUnlocked('beastmastery'))return oldPage();const owned=D.PETS.filter(p=>S().pets.owned[p.id]),selected=owned.find(p=>p.id===UI.beastSelected)||owned.find(p=>p.id===S().pets.active)||owned[0],j=S().pets.expedition,tier=UI.beastTier||'basic',targets=Q.beastTargets(),sel=targets.find(p=>p.id===UI.beastTarget)||targets.find(p=>!S().pets.owned[p.id])||targets[0];
@@ -56023,7 +56042,7 @@ UI.V.beastmastery=()=>{ensure();if(!Q.skillUnlocked('beastmastery'))return oldPa
  const reason=Q.beastTrapReason(sel.id,tier),s=Q.beastSpec(sel.id),t=D.BEAST_TRAPS[tier];
  return nav+`<div class="beast-workspace" data-mode="${UI.beastMode}"><div class="beast-main">${selected?activeCard(selected.id):'<section class="panel"><h2>Hatch your first beast</h2><p>Every beast starts as an egg. Choose a species and send a trap: it comes back by itself while you do other things.</p></section>'}<section class="panel beast-expedition"><h3>Send a trap for an egg</h3>${status}<div class="btnrow wrap">${Object.entries(D.BEAST_TRAPS).map(([k,v])=>`<button class="btn ${tier===k?'on':''}" data-do="beasttier" data-a="${k}">${v.name} · ${v.cost?`${v.cost} coins`:'1 '+esc(D.ITEMS[v.item].name)} · ${v.hours}h</button>`).join('')}</div>${t.item?UI.needTiles({[t.item]:1}):''}<p><b>${esc(sel.name)}</b> · ${s.rarity} · ${Math.round(Q.beastCaptureChance(sel.id,tier)*100)}% capture · ${S().pets.tracks[sel.id]||0}/5 tracks</p><p class="sm dim">A miss returns ${t.consolation} coins and one species track. After five misses the next expedition is certain and uses those five tracks.</p><button class="btn primary" data-do="beastsend" data-a="${sel.id}" data-b="${tier}" ${reason?'disabled':''}>${reason?esc(reason):'Send trap'}</button></section></div><section class="panel beast-list"><h3 class="beast-owned-heading">Beasts ${Array.from({length:Math.ceil(owned.length/3)},(_,i)=>`<button class="btn sm" data-do="beastpage" data-a="owned" data-b="${i}">${i+1}</button>`).join('')}</h3><div class="beast-cards beast-owned">${owned.slice(UI.beastOwnedPage*3,UI.beastOwnedPage*3+3).map(p=>`<button class="beast-choice ${selected?.id===p.id?'on':''}" data-do="beastselect" data-a="${p.id}">${Q.petSprite(p,64)}<b>${esc(p.name)}</b><small>Bond ${Q.petLevel(p.id)}${p.id===S().pets.active?' · Companion':''}</small></button>`).join('')}</div><h3 class="beast-targets-heading">Find a beast ${Array.from({length:Math.ceil(targets.length/4)},(_,i)=>`<button class="btn sm ${UI.beastTargetPage===i?'on':''}" data-do="beastpage" data-a="targets" data-b="${i}">${i+1}</button>`).join('')}</h3><div class="beast-cards beast-targets">${targets.slice(UI.beastTargetPage*4,UI.beastTargetPage*4+4).map(p=>{const sp=Q.beastSpec(p.id),got=!!S().pets.owned[p.id];return `<button class="beast-choice ${sel.id===p.id?'on':''}" data-do="beasttarget" data-a="${p.id}">${Q.petSprite(p,64,got?'':'sil')}<b>${esc(p.name)}</b><small>${got?'Hatched':`Hero ${sp.hero} · ${esc(D.TOWN[sp.town].name)}`} · ${sp.rarity}</small></button>`;}).join('')}</div></section></div>`;
 };
-Object.assign(UI.DO,{beastmode:a=>{UI.beastMode=a;UI.render(false);},beastpage:(a,b)=>{UI[a==='owned'?'beastOwnedPage':'beastTargetPage']=+b;UI.render(false);},beastselect:a=>{UI.beastSelected=a;if(innerWidth<=860)UI.beastMode='beasts';UI.render(false);},beasttarget:a=>{UI.beastTarget=a;UI.render(false);},beasttier:a=>{if(D.BEAST_TRAPS[a])UI.beastTier=a;UI.render(false);},beasttrain:a=>{UI.beastStatus=Q.trainBeast(a)?'Training complete':Q.beastTraining(a).reason;UI.render(false);},beastsend:(a,b)=>{Q.sendBeastTrap(a,b);UI.render(false);}});
+Object.assign(UI.DO,{beastmode:a=>{UI.beastMode=a;UI.render(false);},beastpage:(a,b)=>{UI[a==='owned'?'beastOwnedPage':'beastTargetPage']=+b;UI.render(false);},beastselect:a=>{UI.beastSelected=a;if(innerWidth<=860)UI.beastMode='beasts';UI.render(false);},beasttarget:a=>{UI.beastTarget=a;UI.render(false);},beasttier:a=>{if(D.BEAST_TRAPS[a])UI.beastTier=a;UI.render(false);},beasttrain:a=>{UI.beastStatus=Q.trainBeast(a)?'Drill queued':Q.beastTraining(a).reason;UI.render(false);},beastsend:(a,b)=>{Q.sendBeastTrap(a,b);UI.render(false);}});
 /* Quiet in-place countdowns; no bell entries or ready popups. */
 let seconds=0;Q.on('ui',()=>{if(UI.view!=='beastmastery'||++seconds%4)return;const btn=document.querySelector('[data-do="beasttrain"]');if(btn&&btn.disabled&&Q.beastTraining(btn.dataset.a).ok){UI.render(false);return;}document.querySelectorAll('[data-beast-due]').forEach(e=>e.textContent=Q.fmtTime(Math.max(0,+e.dataset.beastDue-Date.now())));});
 })();
@@ -56867,10 +56886,10 @@ A.PEN_W = PW; A.PEN_H = PH;
 
 </script>
 <script>
-/* The Beastmastery ranch (Nov 2026). Your beasts live in pens. Pick a food from the shelf and feed a beast: that is
-   the training session (the same cost, cooldown and bond XP as before), shown as the food flying to the bowl, the
-   beast hopping the hurdle and the bond XP rising. A trained beast naps until its real cooldown ends. The companion
-   with you flies a flag. Capturing moves to the Trapper's shed and wooden-trap fieldwork keeps its own page, so the
+/* The Beastmastery ranch (Nov 2026). Your beasts live in pens. Pick a food from the shelf and feed a beast: that
+   queues a drill (13 Dec 2026: up to three a beast, ten minutes of game time each, one cooked food each; the old
+   45-minute nap is gone), shown as the food flying to the bowl and the beast hopping the hurdle; the bond XP comes
+   as each drill ends, live or away. The companion with you flies a flag, and so does a second companion. Capturing moves to the Trapper's shed and wooden-trap fieldwork keeps its own page, so the
    ranch is only about owning and caring for your beasts. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, A = Q.pixelArt, { esc, ico, fmt } = Q;
@@ -56885,28 +56904,29 @@ const owned = () => D.PETS.filter(p => S().pets.owned[p.id]);
 const foodsHeld = () => (Q.foods ? Q.foods() : []).filter(id => Q.have(id) > 0 && D.ITEMS[id] && D.ITEMS[id].heal > 0);
 const chosenFood = () => { const f = foodsHeld(); if (UI.beastFood && f.includes(UI.beastFood) && Q.have(UI.beastFood) >= 2) return UI.beastFood; return f.find(id => Q.have(id) >= 2) || f[0] || null; };
 const tabs = v => `<div class="beast-tabs btnrow ranch-tabs" role="tablist">${(UI.captureView ? [['ranch', 'Ranch'], ['capture', 'Capture']] : [['ranch', 'Ranch · beasts and eggs'], ['shed', 'Trapper · send for an egg'], ['field', 'Wooden traps · search a region']]).map(([k, l]) => `<button class="btn ${v === k ? 'on' : ''}" role="tab" aria-selected="${v === k}" data-do="beastmode" data-a="${k}">${l}</button>`).join('')}</div>`;
-const stateOf = id => { const t = Q.beastTraining(id, chosenFood()), o = S().pets.owned[id];
+const GT = () => +S().gameTime || 0;
+const stateOf = id => { const t = Q.beastTraining(id, chosenFood()), q = Q.beastDrills ? Q.beastDrills(id) : [];
   if (Q.petLevel(id) >= MAX) return { k: 'max', text: 'Fully bonded', t };
-  if (t.left > 0) return { k: 'nap', until: o.trainingUntil, t };
-  return t.ok ? { k: 'ready', text: 'Hungry for training', t } : { k: 'wait', text: t.reason, t }; };
+  if (q.length) return { k: 'drill', until: q[0].ends, n: q.length, t };
+  return t.ok ? { k: 'ready', text: 'Ready for a drill', t } : { k: 'wait', text: t.reason, t }; };
 const penHtml = (p, k, sel) => {
   const id = p.id, st = stateOf(id), lv = Q.petLevel(id), o = S().pets.owned[id], active = S().pets.active === id, food = chosenFood();
-  const note = st.k === 'nap' ? `Napping · ready in <span data-beast-due="${st.until}">${Q.fmtTime(Math.max(0, st.until - Date.now()))}</span>` : esc(st.text);
+  const note = st.k === 'drill' ? `Drilling · <span data-drill-end="${st.until}">${Q.fmtTime(Math.max(0, st.until - GT()))}</span>${st.n > 1 ? ` · ${st.n - 1} more` : ''}` : esc(st.text);
+  const second = Q.secondPet && Q.secondPet() === id;
   const base = D.BOND_XP[lv - 1], next = D.BOND_XP[lv] || base, pct = lv >= MAX ? 100 : Math.max(0, Math.min(100, 100 * (o.bondXp - base) / (next - base)));
-  return `<div class="pen-cell"><button class="pen ps-${st.k} ${sel ? 'sel' : ''} ${active ? 'active' : ''}" data-id="${id}" data-do="beastselect" data-a="${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}, bond ${lv}. ${active ? 'Companion. ' : ''}${esc(st.k === 'nap' ? 'Napping' : st.text)}" style="--k:${k};width:${96 * k}px;height:${64 * k}px">
+  return `<div class="pen-cell"><button class="pen ps-${st.k} ${sel ? 'sel' : ''} ${active ? 'active' : ''}" data-id="${id}" data-do="beastselect" data-a="${id}" aria-pressed="${sel}" aria-label="${esc(p.name)}, bond ${lv}. ${active ? 'Companion. ' : second ? 'Second companion. ' : ''}${esc(st.k === 'drill' ? 'Drilling' : st.text)}" style="--k:${k};width:${96 * k}px;height:${64 * k}px">
       <img class="pen-back" src="${A.penBackUrl(id, p.col)}" width="${96 * k}" height="${64 * k}" alt="" draggable="false">
       <span class="pen-beast">${Q.petSprite(p, 32 * k)}</span>
       <img class="pen-front" src="${A.penFrontUrl()}" width="${96 * k}" height="${64 * k}" alt="" draggable="false">
-      ${active ? `<span class="pen-flag">★ Companion</span>` : ''}
+      ${active ? `<span class="pen-flag">★ Companion</span>` : second ? `<span class="pen-flag second">☆ Second</span>` : ''}
       ${st.k === 'ready' && food ? `<span class="pen-bowl" aria-hidden="true">${Q.itemIco(D.ITEMS[food])}</span>` : ''}
-      ${st.k === 'nap' ? `<span class="pen-zz" aria-hidden="true">Zz</span>` : ''}
       ${st.k === 'ready' ? `<span class="pen-want" aria-hidden="true">♥</span>` : ''}
       <span class="pen-bond"><b>Bond ${lv}</b><span class="bar"><i style="width:${pct}%"></i></span></span></button>
     <div class="pen-name"><b>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</b><small class="ps-${st.k}">${note}</small></div></div>`; };
 const emptyPen = k => `<div class="pen-cell"><button class="pen empty" data-tip="text:${UI.captureView ? 'Catch or hatch a beast to fill it' : 'Hatch an egg to fill it'}" data-do="beastmode" data-a="${UI.captureView ? 'capture' : 'shed'}" style="--k:${k};width:${96 * k}px;height:${64 * k}px" aria-label="Empty pen. ${UI.captureView ? 'Capture a beast or hatch an egg' : 'Hatch an egg'} to fill it."><img class="pen-back" src="${A.penBackUrl('empty', '#9a9a9a')}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><img class="pen-front" src="${A.penFrontUrl()}" width="${96 * k}" height="${64 * k}" alt="" draggable="false"><span class="pen-sign">Empty pen</span></button></div>`;
 const shelf = () => { const f = foodsHeld(), cur = chosenFood();
   const tiles = f.length ? f.map(id => { const it = D.ITEMS[id]; return `<button class="shelf-food ${id === cur ? 'on' : ''}" data-do="beastfood" data-a="${id}" aria-pressed="${id === cur}" data-tip="item:${id}">${Q.itemIco(it)}<span><b>${esc(it.name)}</b><small>×${fmt(Q.have(id))} · +${it.heal}</small></span></button>`; }).join('')
-    : `<span class="shelf-none">The shelf is bare. Cook fish in Cooking, or buy bread at the shop: each session uses 2 cooked food.</span>`;
+    : `<span class="shelf-none">The shelf is bare. Cook fish in Cooking, or buy bread at the shop: each drill uses 1 cooked food.</span>`;
   return `<div class="ranch-shelf"><span class="shelf-label">Food shelf</span><div class="shelf-items">${tiles}</div></div>`; };
 /* pens produce (owner, 29 Nov 2026: "go with your picks"): a mythical beast kept in its pen, not at your side, makes its
    kind's material every 30 minutes, up to 12 batches stored, collected here; time away counts. Batches grow with tier. */
@@ -56930,21 +56950,25 @@ UI.DO.returnpet = id => {
   UI.renderHud();
   UI.render(false);
 };
+/* the drill queue: three pips (a drill running, queued, or a free place) and the time left on the one running */
+const drillRow = id => { const q = Q.beastDrills ? Q.beastDrills(id) : [], max = Q.DRILL ? Q.DRILL.max : 3;
+  return `<p class="sm rs-drills" aria-label="${q.length} of ${max} drills queued"><span class="rs-pips" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i === 0 && q.length ? 'run' : i < q.length ? 'on' : ''}"></i>`).join('')}</span>${q.length ? `Drill done in <span data-drill-end="${q[0].ends}">${Q.fmtTime(Math.max(0, q[0].ends - GT()))}</span>` : 'No drills queued'}</p>`; };
 const sheet = id => { const p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, food = chosenFood();
   const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.min(100, 100 * (o.bondXp - base) / (next - base));
   const passive = Q.beastPassiveText(id);
   const trick = p.trick;
   const remaining = trick ? passive.replace(trick.name + ': ' + trick.text + ' · ', '') : passive;
   const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
-  return `<section class="panel ranch-sheet"><div class="rs-head"><button class="rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? ' · ' + p.lore : ''))}">${Q.petSprite(p, 96)}</button><div><span class="k">${active ? 'Companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</h2></div></div>
+  return `<section class="panel ranch-sheet"><div class="rs-head"><button class="rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? ' · ' + p.lore : ''))}">${Q.petSprite(p, 96)}</button><div><span class="k">${active ? 'Companion' : Q.secondPet && Q.secondPet() === id ? 'Second companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name)}</h2></div></div>
     ${UI.beastJourney ? UI.beastJourney(id) : ''}
     <p class="rs-passive">${trick ? '<strong>' + esc(trick.name) + '</strong> · ' + esc(trick.text) + '<br>' : ''}${esc(remaining)}</p>
     <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <small class="rs-xp">${lv >= MAX ? 'Bond complete' : `${fmt(o.bondXp)} / ${fmt(next)} bond XP`}</small>
     <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · final upgrade' : 'passive upgrade'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div>
     ${penRow(id)}
-    <p class="sm dim rs-cost">${lv >= MAX ? 'This bond is complete.' : `${t.coins} coins + 2 ${esc(foodName)} → +${t.xp} bond XP · 45 min nap`}</p>
-    <div class="btnrow wrap"><button class="btn primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Feed & train · +${t.xp} bond XP` : esc(t.reason)}</button>${active ? `<button class="btn" data-do="returnpet" data-a="${id}">Return to pen</button>` : `<button class="btn" data-do="setpet" data-a="${id}">Work alongside me</button>`}${!active && Q.secondSlotOpen && Q.secondSlotOpen() ? (Q.secondPet() === id ? `<span class="rs-with">☆ Second companion</span>` : `<button class="btn" data-do="setpet2" data-a="${id}" title="From Beastmastery ${Q.SECOND_SLOT_LVL}: a second companion's bonus counts too">Second companion</button>`) : ''}</div></section>`; };
+    <p class="sm dim rs-cost">${lv >= MAX ? 'This bond is complete.' : `1 ${esc(foodName)} a drill → +${t.xp} bond XP · 10 min each`}</p>
+    ${lv >= MAX ? '' : drillRow(id)}
+    <div class="btnrow wrap"><button class="btn primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Queue a drill · +${t.xp} bond XP` : esc(t.reason)}</button>${active ? `<button class="btn" data-do="returnpet" data-a="${id}">Return to pen</button>` : `<button class="btn" data-do="setpet" data-a="${id}">Work alongside me</button>`}${!active && Q.secondSlotOpen && Q.secondSlotOpen() ? (Q.secondPet() === id ? `<span class="rs-with">☆ Second companion</span>` : `<button class="btn" data-do="setpet2" data-a="${id}" title="From Beastmastery ${Q.SECOND_SLOT_LVL}: a second companion's bonus counts too">Second companion</button>`) : ''}</div></section>`; };
 const shedTeaser = () => { const j = S().pets.expedition;
   /* captures replaced the Trapper (26 Nov 2026); an expedition sent before then still comes back by itself */
   /* the Capture tab and the empty pens already offer Capture; the card keeps only what is out and the eggs (Keep it short, 6 Dec 2026) */
@@ -56981,20 +57005,20 @@ const page = v => v / (Q.zoom || 1);
 const float = (x, y, text, cls = '') => { const e = document.createElement('div'); e.className = 'ranch-float ' + cls; e.textContent = text; e.style.cssText = `position:fixed;left:${page(x)}px;top:${page(y)}px;z-index:430;pointer-events:none`; document.body.appendChild(e); const a = e.animate([{ transform: 'translate(-50%,0)', opacity: 0 }, { transform: 'translate(-50%,-14px)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-64px)', opacity: 0 }], { duration: 1600, easing: 'ease-out' }); a.onfinish = () => e.remove(); };
 UI.DO.beastfeed = id => {
   const food = chosenFood(), t = Q.beastTraining(id, food); if (!t.ok) { Q.toast && Q.toast(t.reason, true); return; }
-  const chip = document.querySelector(`.shelf-food[data-a="${t.food}"]`), c = chip && chip.getBoundingClientRect(), lvBefore = Q.petLevel(id), icon = chip && chip.querySelector('.item-art');
-  const ok = Q.trainBeast(id, food); UI.beastStatus = ok ? 'Training complete' : t.reason; UI.render(false);
+  const chip = document.querySelector(`.shelf-food[data-a="${t.food}"]`), c = chip && chip.getBoundingClientRect(), icon = chip && chip.querySelector('.item-art');
+  const ok = Q.trainBeast(id, food); UI.beastStatus = ok ? 'Drill queued' : t.reason; UI.render(false);
   if (!ok || calm()) return;
   requestAnimationFrame(() => {
     const pen = document.querySelector(`.pen[data-id="${id}"]`); if (!pen) return; const r = pen.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height * .78;
     if (c && icon) { const g = icon.cloneNode(true); g.removeAttribute('data-snapped'); g.style.cssText = `position:fixed;left:${page(c.left + 8)}px;top:${page(c.top)}px;width:32px;height:32px;z-index:430;pointer-events:none`; document.body.appendChild(g);
       const a = g.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${page(tx - c.left) * .5}px,${page(ty - c.top) * .5 - 50}px) scale(1.25)`, opacity: 1, offset: .5 }, { transform: `translate(${page(tx - c.left - 8)}px,${page(ty - c.top)}px) scale(.5)`, opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' }); a.onfinish = () => g.remove(); }
     pen.classList.add('training'); setTimeout(() => pen.classList.remove('training'), 2200);
-    setTimeout(() => { float(tx, r.top + r.height * .45, `+${t.xp} bond XP`, 'xp'); for (let i = 0; i < 4; i++) setTimeout(() => float(tx + (i - 1.5) * 26, r.top + r.height * .5, '♥', 'heart'), i * 140); if (Q.petLevel(id) > lvBefore) setTimeout(() => float(tx, r.top + r.height * .25, `Bond ${Q.petLevel(id)}!`, 'up'), 500); }, 650);
+    setTimeout(() => { float(tx, r.top + r.height * .45, 'Drill queued', 'xp'); for (let i = 0; i < 4; i++) setTimeout(() => float(tx + (i - 1.5) * 26, r.top + r.height * .5, '♥', 'heart'), i * 140); }, 650);
   });
 };
 addEventListener('resize', () => { if (UI.view === 'beastmastery') UI.render(false); });
-/* a nap ends: refresh the pens once, quietly */
-let n = 0; Q.on('ui', () => { if (UI.view !== 'beastmastery' || ++n % 4 || view() !== 'ranch') return; const due = [...document.querySelectorAll('.pen.ps-nap [data-beast-due]')]; const now = Date.now(); if (due.some(e => +e.dataset.beastDue <= now)) UI.render(false); });
+/* drills count down on game time; the page redraws when one ends (beastmastery.js settles it) */
+let n = 0; Q.on('ui', () => { if (UI.view !== 'beastmastery' || ++n % 4 || view() !== 'ranch') return; const now = GT(); document.querySelectorAll('[data-drill-end]').forEach(e => { e.textContent = Q.fmtTime(Math.max(0, +e.dataset.drillEnd - now)); }); });
 })();
 
 </script>
@@ -64209,8 +64233,10 @@ Q.hearthKeep = () => { const st = S(), out = [];
     (D.CURIOS || []).filter(c => got['x:' + c.id]).map(c => ({ key: 'curio:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'museum:x:' + c.id] })),
     /* what quests leave in the house (js/quest_story.js): the last bloom, the Questmaster's cup */
     (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'quests:'] }))));
-  /* a basket for each beast you keep; the companion with you is on the rug */
-  const pets = st.pets || {}; put('bed', Object.keys(pets.owned || {}).filter(id => D.PET[id] && id !== pets.active).map(id => ({ key: 'bed:' + id, id, name: D.PET[id].name, label: `${D.PET[id].name} the ${String(D.PET[id].kind || 'beast').toLowerCase()} · asleep in its basket`, act: ['hearthgo', 'beast:' + id] })));
+  /* a basket for each beast you keep; the companion with you is on the rug. The rug holds one, so a second companion
+     (Beastmastery 75) has the first basket, by the rug, never in the "+N" (13 Dec 2026) */
+  const pets = st.pets || {}, two = Q.secondPet ? Q.secondPet() : null;
+  put('bed', Object.keys(pets.owned || {}).filter(id => D.PET[id] && id !== pets.active).sort((a, b) => (b === two) - (a === two)).map(id => ({ key: 'bed:' + id, id, name: D.PET[id].name, label: `${D.PET[id].name} the ${String(D.PET[id].kind || 'beast').toLowerCase()} · ${id === two ? 'your second companion, by the rug' : 'asleep in its basket'}`, act: ['hearthgo', 'beast:' + id] })));
   return out; };
 UI.DO.hearthgo = a => { const [k, ...r] = String(a || '').split(':'), id = r.join(':');
   if (k === 'guide' && UI.openGuide) return UI.openGuide(id);
@@ -71051,6 +71077,55 @@ Q.openLadder = openLadder;
 { const c0 = UI.DO && UI.DO.questcontinue; if (c0) UI.DO.questcontinue = qid => { const q = D.QM[qid]; if (!q || !q.ladder) return c0(qid); UI.returnTo = { page: 'quests', label: q.name }; openLadder(q.ladder); }; }
 /* the rule itself, for the test and for anyone adding a quest: which quests insist on one way of fighting */
 Q.styleBoundQuests = () => D.QUESTS.filter(q => (q.obj || []).some(o => o.ev === 'guildfight' && !/^defence:/.test(o.key)) || q.ladder).map(q => q.id);
+})();
+
+</script>
+<script>
+/* Idlewick: "Room for One More" (owner, 13 Dec 2026). From Beastmastery 75 a second companion's bonus and trick count
+   too (DQ.setPet2, js/systems.js). The slot has always opened by level alone, and it still does: no skill or feature
+   waits on a quest. This short side quest from Granny Bramble points at it and rewards using it: its one objective is
+   to have a second companion along, read from the save, so a hero who already has one hands it in at once. Like the
+   ladder stories it has no tier, so Questmaster does not count it; it pays plain XP and coins.
+   The second companion is also shown where the first one is: beside it in the companion cards (the ranch, the
+   beast card, the Collection, the paper doll on Hero, the HUD). The hearth's rug holds one beast, so the second sleeps
+   in the first basket by it; work scenes have no room for a second beside the hero (see docs/beastmastery.md). */
+(() => {
+const Q = window.DQ, D = Q.data, UI = Q.ui || (Q.ui = {}), S = () => Q.S, esc = Q.esc;
+if (!Q.setPet2 || D.QM.room_for_one_more) return;
+const LVL = Q.SECOND_SLOT_LVL || 75, ID = 'room_for_one_more';
+const q = { id: ID, town: 'mossbarrow', name: 'Room for One More', giver: 'Granny Bramble', adv: 1, req: null, spoken: true, beastSlot: true, rtype: 'plain',
+  blurb: 'You’ve one beast at your heel and a whole ranch looking jealous, dear. You know enough now to keep two by you. Pick a second and bring it along. The goats managed it; so can you.',
+  thanks: 'There, two of them, and neither sulking. Both count now: whatever the second one’s good at, you’re good at too. Swap it at the ranch whenever you like. The goats will want a turn. They won’t get one.',
+  obj: [{ ev: 'pet2', key: 'second', n: 1, label: 'Take a second companion along', guildPage: 'beastmastery' }],
+  reward: { xp: { beastmastery: 100000 }, coins: 2500 } };
+D.QUESTS.push(q); D.QM[ID] = q;
+const ready = () => Q.skillUnlocked('beastmastery') && Q.lvl('beastmastery') >= LVL;
+{ const u0 = Q.questUnlocked; Q.questUnlocked = x => (x && x.beastSlot ? ready() : true) && u0(x); }
+{ const b0 = Q.questBlockers; if (b0) Q.questBlockers = x => { const out = b0(x); if (x && x.beastSlot && !ready()) out.unshift(Q.skillUnlocked('beastmastery') ? `Beastmastery level ${LVL} (you: ${Q.lvl('beastmastery')})` : 'Learn Beastmastery'); return out; }; }
+/* the objective reads the save: a second companion at your side now */
+{ const p0 = Q.objProg; Q.objProg = (x, st, i) => { const o = x.obj[i]; if (o && o.ev === 'pet2') return st && Q.secondPet && Q.secondPet() ? 1 : st ? Math.min(o.n, st.p[i] || 0) : 0; return p0(x, st, i); }; }
+const nudge = () => { if (!Q.forecasting && !(Q.sim && Q.sim.on) && Q.secondPet && Q.secondPet()) Q.qev('pet2', 'second'); };
+{ const s0 = Q.setPet2; Q.setPet2 = id => { const r = s0(id); if (r && id) nudge(); return r; }; }
+{ const s0 = Q.startQuest; Q.startQuest = id => { const r = s0(id); if (id === ID) nudge(); return r; }; }
+/* Continue opens the ranch on a beast that could come along; it starts nothing */
+{ const c0 = UI.DO && UI.DO.questcontinue; if (c0) UI.DO.questcontinue = qid => { if (qid !== ID) return c0(qid);
+  const owned = Object.keys(S().pets.owned || {}).filter(id => D.PET[id] && id !== S().pets.active);
+  UI.returnTo = { page: 'quests', label: q.name }; UI.beastSelected = owned[0] || UI.beastSelected; UI.beastMode = 'beasts'; Q.go('beastmastery'); }; }
+/* its picture: the second companion once there is one, else the Beastmastery emblem */
+{ const p0 = Q.objectivePicture; if (p0) Q.objectivePicture = o => { if (!o || o.ev !== 'pet2') return p0(o); const A = Q.pixelArt || {}, id = Q.secondPet && Q.secondPet(), k = id && Q.petArtKey ? Q.petArtKey(id) : null;
+  return (k && A.hasCreature && A.hasCreature(k) ? { url: A.creatureUrl(k), w: 32, h: 32, mon: k } : null) || (A.emblemUrl && A.emblemUrl('beastmastery') ? { url: A.emblemUrl('beastmastery'), w: 32, h: 32 } : null); }; }
+
+/* ---------- the second companion beside the first ---------- */
+const second = () => (Q.secondPet ? Q.secondPet() : null);
+/* the HUD: the first companion's badge, then the second's */
+{ const b0 = UI.petBadge; if (b0) UI.petBadge = () => { const id = second(), p = id && D.PET[id]; return b0() + (p && S().pets.active ? `<button class="hud-pet hud-pet2" data-do="beastgo" data-a="${id}" aria-label="${esc(p.name)}, your second companion" data-tip="text:${esc(p.name)} the ${esc(String(p.kind).toLowerCase())}, your second companion. ${esc(p.text || '')}">${Q.petSprite(p, 34, 'bob')}</button>` : ''); }; }
+UI.DO = UI.DO || {};
+UI.DO.beastgo = id => { if (S().pets.owned[id]) UI.beastSelected = id; UI.beastMode = 'beasts'; Q.go('beastmastery'); };
+/* the paper doll on Hero: the second stands at the figure's other side */
+{ const f0 = UI.heroFigure; if (f0) UI.heroFigure = () => { const h = f0(), id = second(), p = id && D.PET[id]; if (!p || !S().pets.active) return h;
+  const at = h.lastIndexOf('</div></div>'); return at < 0 ? h : h.slice(0, at) + `<span class="fig-pet fig-pet2" data-tip="text:${esc(p.name)} the ${esc(String(p.kind).toLowerCase())}, your second companion">${Q.petSprite(p, 48)}</span>` + h.slice(at); }; }
+/* the beast card's label */
+{ const c0 = Q.beastCompare; if (c0) Q.beastCompare = id => (second() === id ? 'Your second companion: its bonus counts too.' : c0(id)); }
 })();
 
 </script>
