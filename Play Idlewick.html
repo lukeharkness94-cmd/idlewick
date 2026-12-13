@@ -8289,7 +8289,9 @@ html #view .combat-x.cwj.cwj-slide.cw-fighting .cx-head,html #view .combat-x.cwj
 #view .combat-x.cwj.cwj-slide .cx-tools{margin-left:auto;flex:none;flex-wrap:nowrap}
 #view .combat-x.cwj.cwj-slide .cx-tools .btn:not(.cwj-toggle) .cx-tl{display:none}
 #view .combat-x.cwj.cwj-slide .cx-tools .btn:not(.cwj-toggle){padding-inline:8px;min-width:44px;justify-content:center}
-#view .combat-x.cwj.cwj-slide .cx-title{max-width:200px;min-width:0}
+/* the title keeps its whole name; only a header that also carries the creature strip caps it (13 Dec 2026) */
+#view .combat-x.cwj.cwj-slide .cx-title{min-width:0}
+#view .combat-x.cwj.cwj-slide .cx-head:has(.cwj-strip)>.cx-title{max-width:200px}
 #view .combat-x.cwj.cwj-slide .cx-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (min-width:861px){html.short #view .combat-x.cwj .combat-abils .cb-open .muse-tactic-label{display:inline}}
@@ -8607,6 +8609,78 @@ html:is(.short,.lw-1600) .house-scene{--hk:3}
 .dp-guide .dp-gnext{font:400 var(--fs-tag) var(--f-ui);color:var(--mute)}
 .dp-guide .dp-gnext b{color:var(--ink);font-weight:600}
 .dp-guide .btn{flex:none;margin-left:40px}
+/* Combat: the road map drawer (13 Dec 2026, js/combat_roadmap.js): over the stage and the tray, the towns down the left,
+   the chosen town's stretch of road on the right, its stops along a dashed track */
+#view .combat-live.rm-host{position:relative}
+#view .rm-drawer{position:absolute;inset:0;z-index:35;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;margin:0;padding:12px 14px;border-radius:var(--r-panel);translate:0 calc(100% + 24px);visibility:hidden;transition:translate .22s ease-out,visibility 0s linear .22s}
+#view .rm-drawer.open{translate:0 0;visibility:visible;transition:translate .22s ease-out,visibility 0s}
+html.calm #view .rm-drawer{transition:none}
+@media (prefers-reduced-motion:reduce){#view .rm-drawer{transition:none}}
+.rm-head{display:flex;align-items:center;gap:12px;min-width:0}
+.rm-head h2{margin:0}
+.rm-head>small{font-size:var(--fs-meta);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rm-head .rm-close{margin-left:auto;flex:none}
+.rm-body{display:grid;grid-template-columns:226px minmax(0,1fr);gap:14px;min-height:0}
+.rm-towns{position:relative;display:flex;flex-direction:column;gap:6px;min-height:0;padding:2px 4px 6px 2px}
+.rm-c{border:0;font:inherit;color:var(--ctl-ink,#22262b);background:var(--act-fill);border-radius:var(--r-act);box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b;cursor:var(--cur-hand,pointer)}
+.rm-c:hover{background:#fbfbf9}
+.rm-c.on,.rm-c.sel{background:var(--nav-on)}
+.rm-c.closed{background:rgba(60,70,80,.10);box-shadow:inset 0 0 0 2px rgba(60,70,80,.16);color:#4b5157}
+.rm-town{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:2px;text-align:left;padding:6px 10px;min-height:0}
+.rm-town .rm-tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rm-town .rm-ts{display:flex;gap:8px;align-items:center;width:100%;white-space:nowrap}
+.rm-town small{font-size:var(--fs-tag);line-height:1.1}
+.rm-town .rm-st{margin-left:auto;display:inline-flex;align-items:center;gap:3px}
+.rm-town .rm-st .ic{width:16px;height:16px}
+.rm-region{position:relative;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.rm-road{position:relative;flex:1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),1fr);gap:26px 20px;align-items:center;padding:8px 6px;min-height:0}
+.rm-path{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rm-path path{fill:none;stroke:#8c9296;stroke-width:6;stroke-dasharray:2 14;stroke-linecap:round}
+.rm-node{position:relative;z-index:1;min-width:0}
+.rm-area{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:var(--r-act);background:#d3d6d7}
+.rm-pick{display:grid;justify-items:start;gap:2px;text-align:left;padding:6px 10px}
+.rm-mons{display:grid;grid-template-columns:repeat(3,52px);justify-content:center;gap:8px}
+.rm-mon{display:grid;place-items:center;width:52px;height:52px;padding:0}
+.rm-mon img{width:32px;height:32px}
+.rm-foe,.rm-tower,.rm-end{display:flex;align-items:center;gap:6px;text-align:left;padding:8px 10px;justify-content:flex-start;min-height:72px}
+.rm-node .rm-art{flex:none;display:grid;place-items:center;width:48px;height:52px}
+.rm-node .rm-art img{width:48px;height:48px}
+.rm-node .rm-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rm-node small{font-size:var(--fs-tag);line-height:1.15;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.rm-node small .ic{width:16px;height:16px}
+.rm-end.last{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 10px;border-radius:var(--r-act);background:#d3d6d7}
+.rm-end.last small{color:var(--mute)}
+.rm-gate{display:flex;flex-wrap:wrap;gap:4px}
+.rm-chip{font-size:var(--fs-tag);line-height:1.1;padding:3px 6px;border-radius:var(--r-info);background:rgba(60,70,80,.13);white-space:nowrap}
+.rm-you{position:absolute;top:-12px;right:8px;z-index:2;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-tag);line-height:1;padding:4px 7px;border-radius:var(--r-info);background:var(--nav-on);color:var(--nav-ink,#2a1a0e)}
+.rm-you .ic{width:16px;height:16px}
+.rm-bar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:var(--r-info);background:var(--px-well);color:var(--parch-ink,#2e2216);font-size:var(--fs-body)}
+.rm-bar>span{flex:1;min-width:0}
+.rm-bar .btn{flex:none}
+:root.type-hearthside #view .rm-drawer :is(.rm-t>b,.rm-pick>b,.rm-tn){font-family:var(--f-px)!important;font-size:var(--fs-ctl)!important;font-weight:400!important;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-flex;align-items:center;gap:4px}
+:root.type-hearthside #view .rm-drawer .rm-t>b .ic{width:16px;height:16px}
+#view .cw-next .kit-head .rm-open{margin-left:auto;flex:none;white-space:nowrap}
+.rm-flash{outline:3px solid var(--nav-on)!important;outline-offset:2px}
+html:not(.calm) .rm-flash{animation:rm-flash .5s ease-out 3}
+@keyframes rm-flash{50%{outline-color:transparent}}
+@media (max-width:860px){#view .rm-drawer{position:fixed;inset:8px;overflow:auto}.rm-body{grid-template-columns:1fr}.rm-road{grid-template-columns:1fr!important}.rm-road>*{grid-row:auto!important;grid-column:auto!important}.rm-path{display:none}}
+/* Champions (13 Dec 2026; js/champions.js): a button on its area's card in Where to fight, a medal on the road map,
+   a keepsake on its field guide page */
+#view .cw-area-h>.cw-area-choice{flex:1 1 auto;width:auto}
+#view .cw-area-h>.cw-champ{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:3px 10px;border:0;border-radius:var(--r-act);font-family:var(--f-px);font-size:var(--fs-ctl);font-weight:400;line-height:1;white-space:nowrap;color:#22262b;background:#f3e3b0;box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b;cursor:var(--cur-hand,pointer)}
+#view .cw-area-h>.cw-champ:hover{background:#f8ecc4}
+#view .cw-area-h>.cw-champ.on{background:var(--nav-on)}
+#view .cw-area-h>.cw-champ .ic{width:16px;height:16px}
+#view .cw-area-h>.cw-champ small{font-family:var(--f-ui);font-size:var(--fs-tag)}
+html.short #view .cw-window .cw-area-h>.cw-champ{min-height:32px}
+.rm-champ{align-self:center;display:inline-flex;align-items:center;gap:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-tag);line-height:1;padding:4px 7px;border-radius:var(--r-info);background:#f3e3b0;color:#2a1a0e}
+.rm-champ .ic{width:16px;height:16px;flex:none}
+.fguide .champ-line{margin:6px 0 0;font-size:var(--fs-body)}
+.fguide .champ-keep-row{display:flex;align-items:center;gap:12px}
+.fguide .champ-keep-row img{flex:none;width:64px;height:64px;image-rendering:pixelated}
+.fguide .champ-keep-row img.champ-keep-sil{filter:brightness(0) opacity(.3)}
+.fguide .champ-keep-row span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fguide .champ-keep-row small{font-size:var(--fs-meta)}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -25575,7 +25649,7 @@ D.WINGS = [
   { id: 'relics', name: 'Relic Room', bonus: { find: .02 }, gives: 'Chance of a lucky find +2%',
     entries: () => Object.values(D.ITEMS).filter(it => it.type === 'relic').map(it => ({ key: 'r:' + it.id, name: it.name, text: it.desc || '', item: it.id, have: () => held(it.id) || Object.entries(D.PROJECTS || {}).some(([pid, p]) => p.relic === it.id && S().projects[pid]) })) },
   { id: 'trophies', name: 'Trophy Hall', bonus: { dmg: .01 }, gives: 'Damage +1%',
-    entries: () => D.MONLIST.filter(m => m.boss || m.mini).sort((a, b) => a.cl - b.cl).map(m => ({ key: 't:' + m.id, name: m.name, text: (m.mini && m.mini.won) || lore(m.id), mon: m.id, tower: !!m.tower, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
+    entries: () => D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).sort((a, b) => a.cl - b.cl).map(m => ({ key: 't:' + m.id, name: m.name, text: (m.mini && m.mini.won) || lore(m.id), mon: m.id, tower: !!m.tower, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
   { id: 'curios', name: 'Curiosities', bonus: { speedAll: .01 }, gives: 'Every task 1% faster',
     entries: () => (D.CURIOS || []).map(c => ({ key: 'x:' + c.id, name: c.name, text: c.text, ic: c.ic, have: () => !!((S().museum || {}).curios || {})[c.id] })) },
 ];
@@ -27220,7 +27294,7 @@ if (A && A.CREATURE_SPECS) {
 }
 
 /* ---------- the Challenges strip on the hunting panel ---------- */
-const minisHere = town => D.MONLIST.filter(m => m.mini && !m.tower && m.town === town);
+const minisHere = town => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && m.town === town);
 const area0 = UI.areaPanel;
 if (area0) UI.areaPanel = town => {
   const h = area0(town), list = minisHere(town); if (!list.length) return h;
@@ -27498,6 +27572,85 @@ for (const [id, name, kind, L, mon, p, col, u, use, flavour] of W) {
 }
 /* tower bosses are built in towers.js; this file loads after it in the page. The simulators load it without towers,
    where Avalanche simply has no source. */
+})();
+
+</script>
+<script>
+/* Champions (13 Dec 2026; owner's A8: "Champions: named elite variants of ordinary monsters with a bespoke reward, one
+   per region"). Eight, one per town: each is a named, tougher one of an ordinary creature of its region, met once the
+   hero has beaten that creature 25 times (js/champions.js offers it; nothing new is saved: the count is
+   S.beast.kills). A champion is four levels above its creature and is challenged from the creature's own Combat level,
+   like a mini-boss: it fights as its creature does (archetype, size a fifth larger: js/real_size.js and
+   js/combat_motion_rules.js read m.base), every fourth blow is its signature move, and it drops what its creature drops
+   (named weapons aside), with more coins. The first win leaves a keepsake on the hearth's shelf, read from the save
+   (S.minis[id]), never an item. Nothing waits on a champion: no quest, town, recipe, achievement or wing needs one.
+   Stats are sized by scripts/sim-bosses.cjs (CHAMPS=1): a prepared hero at the creature's level wins most of the time. */
+(() => {
+const DQ = window.DQ, D = DQ.data;
+const K = (D.CHAMPION_RULE = Object.assign({ after: 25, above: 4, hp: 3, max: 2, k: 1.2, coins: [4, 5] }, D.CHAMPION_TUNE || {})); /* CHAMPION_TUNE: the sim's tuning runs */
+const LIST = [
+  ['champ_kettle', 'Big Kettle', 'goblin_brute', 'willowbrook:1',
+    'Wears the village’s biggest kettle as a helmet. Nobody in Willowbrook has had a cup of tea since.',
+    { every: 4, mult: 1.4, name: 'Kettle butt' }, { weak: ['crush', 'stab'], resist: ['slash'] },
+    'A goblin brute who took the kettle off Willowbrook’s green and kept it. Every fourth blow is a headbutt, and the kettle rings. Hammers and daggers find the gaps; blades skid off the tin.',
+    'The kettle was a wedding present. The couple have asked for it back. Politely, from a distance.',
+    'The kettle comes off at last. It still whistles.', ['The big kettle', 'Dented, sooty, and somehow still whistles.']],
+  ['champ_greymuzzle', 'Old Greymuzzle', 'dire_wolf', 'mossbarrow:1',
+    'Every hunter in Mossbarrow has put an arrow in him. He kept them all.',
+    { every: 4, mult: 1.4, name: 'Old bite' }, { weak: ['fire', 'slash'], resist: ['pierce'] },
+    'The oldest dire wolf in the Whispering Wood, grey to the eyes and wearing the hunters’ arrows like medals. Every fourth snap is the old bite, slow and very hard. Fire and blades move him; another arrow just adds to the collection.',
+    'Hunter Wynn says Greymuzzle once walked him home in the fog. He does not say it in the tavern.',
+    'Old Greymuzzle lies down in the bracken and lets you take the arrows.', ['Greymuzzle’s arrows', 'A fistful of other people’s arrows, tied with a bit of string.']],
+  ['champ_spratt', 'Captain Spratt', 'pirate', 'saltmere:1',
+    'Has been captain of eleven ships. Eight of them were someone else’s at the time.',
+    { every: 4, mult: 1.4, name: 'Boarding cut' }, { weak: ['storm', 'crush'], resist: ['slash'] },
+    'A pirate captain in a hat with more feather than brim. Every fourth swing is the boarding cut he learned on the first ship he took. Hammers and lightning knock the swagger out of him; blades he parries for a living.',
+    'The harbour keeps a list of Spratt’s ships. The list keeps a list.',
+    'Captain Spratt surrenders with a bow, and his spyglass.', ['Spratt’s spyglass', 'Brass, dented, and pointed at your neighbour’s washing.']],
+  ['champ_shackles', 'Old Shackles', 'troll', 'ironpeak:1',
+    'Broke out of the dwarves’ gaol and brought the door with him.',
+    { every: 4, mult: 1.5, name: 'Chain swing' }, { weak: ['fire', 'stab'], resist: ['crush'] },
+    'A mountain troll still wearing the cuffs from the dwarves’ gaol, chain and all. Every fourth swing brings the chain round. Fire and a point get through his hide; a hammer only annoys him.',
+    'Nobody remembers what he was locked up for. The dwarves have the paperwork. It is in the gaol.',
+    'Old Shackles sits down on the pass and lets you have the key.', ['The gaol key', 'The dwarves would like it back. They can ask.']],
+  ['champ_rattlesby', 'Sir Rattlesby', 'skeleton', 'gloomfen:0',
+    'Still on patrol for a lord who died four hundred years ago. Very keen on paperwork.',
+    { every: 4, mult: 1.4, name: 'Rusty riposte' }, { weak: ['crush'], resist: ['stab', 'pierce'] },
+    'A marsh skeleton in a rusted breastplate and a plume that has seen better centuries. Every fourth blow he parries and answers. Hammers rattle him apart; points slide between the ribs and out the other side.',
+    'Gravewarden Lysa has signed his patrol book every night for nine years. He checks the date.',
+    'Sir Rattlesby salutes, hands over his spur and stands down.', ['Sir Rattlesby’s spur', 'Rusted solid. Jingles anyway.']],
+  ['champ_cinderjaw', 'Cinderjaw', 'hound', 'emberfall:0',
+    'The cultists’ best dog. It ate the cultists’ second-best dog.',
+    { every: 4, mult: 1.5, name: 'Ember bite' }, { weak: ['frost'], resist: ['fire', 'slash'] },
+    'A lava hound in a spiked collar, with a scar that still glows. Every fourth snap is a bite full of embers. Frost cools it right down; fire is its dinner and blades skid on its hide.',
+    'Warden Ignis swears it once fetched a stick. The stick was on fire.',
+    'Cinderjaw sits. Somebody, somewhere, taught it that. The collar comes off.', ['Cinderjaw’s collar', 'Spiked, warm to the touch, a little too big for the cat.']],
+  ['champ_shriek', 'Old Shriek', 'harpy', 'skyreach:0',
+    'Steals anything that glints. Wears most of Skyreach’s teaspoons as a crown.',
+    { every: 4, mult: 1.4, name: 'Dive for the shiny' }, { weak: ['pierce', 'storm'], resist: ['crush'] },
+    'The oldest harpy on the abbey cliffs, crowned with stolen spoons. Every fourth pass she dives for whatever glints on you. Arrows and lightning bring her down; a hammer only meets air.',
+    'The monks stir their tea with their fingers now. They say it is good for humility.',
+    'Old Shriek drops her crown and flaps off, complaining.', ['A crown of teaspoons', 'The monks have counted. Eleven are theirs.']],
+  ['champ_stayed', 'The Knight Who Stayed', 'voidknight', 'hollow:0',
+    'Swore to hold the causeway until the king came home. The king is not coming. Nobody has the heart to tell him.',
+    { every: 4, mult: 1.5, name: 'Oath stroke' }, { weak: ['aether', 'crush'], resist: ['slash', 'stab'] },
+    'A void knight who has held the causeway under a faded banner since the castle fell. Every fourth stroke is sworn. Aether and hammers break his guard; blades and points he turns aside.',
+    'The banner was the queen’s colours once. He mends it with whatever the marsh leaves him.',
+    'The Knight Who Stayed kneels, lays down his banner and, for the first time in years, sits.', ['The tattered banner', 'Its colours ran long ago. It still means it.']]
+];
+/* three times its creature's health and a fifth more accuracy and defence; its biggest hit is set one by one, since
+   the creatures differ a lot at a given level: where the sim puts a plain hero at the champion's Combat requirement
+   near four wins in five (CHAMPS=1 node scripts/sim-bosses.cjs). The harpy is strong already, so hers is smaller. */
+const HP = { champ_kettle: 6, champ_greymuzzle: 2.4, champ_shriek: 1.6 }, MAX = { champ_kettle: 2.2, champ_greymuzzle: 1.75, champ_spratt: 2.7, champ_shackles: 1.7, champ_rattlesby: 3.1, champ_cinderjaw: 2.8, champ_shriek: 1.75, champ_stayed: 2.4 };
+D.CHAMPIONS = {};
+for (const [id, name, baseId, area, line, special, weak, note, legend, won, [keep, keepLine]] of LIST) { const b = D.MON[baseId]; if (!b) continue;
+  const drops = (b.drops || []).filter(d => !(D.ITEMS[d[0]] && D.ITEMS[d[0]].unique)).map(d => [d[0], d[1].slice(), d[2]]);
+  const m = { id, name, town: b.town, cl: b.cl + K.above, hp: Math.round(b.hp * ((K.by || {})[id] || HP[id] || K.hp)), max: Math.max(b.max + 1, Math.round(b.max * ((K.maxBy || {})[id] || MAX[id] || K.max))), att: Math.round(b.att * K.k) + 1, def: Math.round(b.def * K.k) + 1,
+    coins: [b.coins[0] * K.coins[0], b.coins[1] * K.coins[1]], col: b.col, drops, base: baseId, champ: { area, line, keep, keepLine },
+    mini: { short: name, req: b.cl, special, won: `${won} Kept on your shelf at home: ${keep.replace(/^(The|A) /, w => w.toLowerCase())}.` } };
+  if (b.attackMs) m.attackMs = b.attackMs;
+  D.MON[id] = m; D.MONLIST.push(m); D.CHAMPIONS[id] = m;
+  D.WEAK[id] = weak; if (D.LORE) D.LORE[id] = { note, legend }; }
 })();
 
 </script>
@@ -31604,7 +31757,7 @@ DQ.sourceOf = id => {
   const shop=shops.find(t=>t===S().town)||shops.find(t=>DQ.townUnlocked(t));
   if(shop)return {kind:'shop',page:'shop',town:shop,name:'Shop'};
   /* animals off the one hunting ground (26 Nov 2026) are no source: they cannot be hunted any more */
-  const monsters=D.MONLIST.filter(m=>(!m.hl||m.ground)&&((m.drops||[]).some(d=>d[0]===id)||m.first===id)).sort((a,b)=>Number(!!a.boss)-Number(!!b.boss)||a.cl-b.cl);
+  const monsters=D.MONLIST.filter(m=>(!m.hl||m.ground)&&!m.champ&&((m.drops||[]).some(d=>d[0]===id)||m.first===id)).sort((a,b)=>Number(!!a.boss)-Number(!!b.boss)||a.cl-b.cl);
   const fight=m=>({kind:'fight',id:m.id,page:'combat',town:m.town,name:DQ.monName(m)});
   const hunt = m => ({
     kind: 'hunt', id: m.id, page: 'hunting', skill: 'hunting',
@@ -32414,7 +32567,8 @@ const FAMILIES = [
   ['Constructs, giants & elementals', 'mudling wreckling cairnmimic siltmarionette cinderloom thunderloom storm_elemental golem magma_golem troll cloud_giant'],
   ['Mythic beasts', 'drake hound wyvern horror imp void_stalker'],
   ['Legends: bosses', 'grubnash oldtusk barnacle frostmaw morwenna pyrrhax zephyrion hollowking'],
-  ['Legends: challengers', 'gnarlroot rookmother brinemaw lanternjack hoarfang cairnwarden bellringer gallowmoth slagmaw ashmatriarch stormram cloudbreaker']
+  ['Legends: challengers', 'gnarlroot rookmother brinemaw lanternjack hoarfang cairnwarden bellringer gallowmoth slagmaw ashmatriarch stormram cloudbreaker'],
+  ['Legends: champions', 'champ_kettle champ_greymuzzle champ_spratt champ_shackles champ_rattlesby champ_cinderjaw champ_shriek champ_stayed']
 ];
 const FAM = {}; for (const [f, s] of FAMILIES) for (const id of ids(s)) FAM[id] = f;
 /* a creature added later without a row still lands somewhere sensible; the test insists on a row */
@@ -33133,7 +33287,7 @@ const questMon = () => { const id = DQ.questHuntTarget ? DQ.questHuntTarget() : 
 const rarity = pct => pct >= 45 ? 'Common' : pct >= 20 ? 'Uncommon' : 'Rare';
 UI.areaPanel = town => {
   const f = fighting(), active = f && f.area, qt = questMon(), areas = (DQ.combatAreas ? DQ.combatAreas(town) : D.AREAS[town] || []), focus = DQ.combatFocus ? DQ.combatFocus() : null;
-  const minis = D.MONLIST.filter(m => m.mini && !m.tower && m.town === town), qm = qt && D.MON[qt];
+  const minis = D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && m.town === town), qm = qt && D.MON[qt];
   const quest = qm ? `<div class="wh-quest"><span class="wh-q-art">${DQ.monSprite(qm, 32)}</span><span><small>Quest target</small><b>${esc(qm.name)}</b></span><button class="btn sm primary" data-do="huntquest" data-a="${qt}">${qm.mini ? 'Challenge' : 'Track'}</button></div>` : '';
   const head = (x) => { const m = x.monster, met = (S().beast.kills[x.id] || 0) > 0, nm = met ? m.name : 'Unknown creature', on = focus && focus.id === x.id;
     return `<button type="button" class="wh-head enc-row ${on ? 'on' : ''} ${qt === x.id ? 'quest' : ''}" data-do="guide" data-a="${x.id}" aria-pressed="${!!on}" aria-label="${esc(nm)}, level ${m.cl}, ${rarity(x.pct)}, ${x.pct}% of encounters. Open its field entry." data-tip="text:${esc(nm)} · level ${m.cl} · ${rarity(x.pct)} (${x.pct}%)${qt === x.id ? ' · quest target' : ''}${met ? (r => ` · field guide ${r.rank}/${r.T.length}${r.next ? `, next entry after ${r.need} more` : ''}`)(DQ.research(m)) : ''}">${DQ.monSprite(m, 32, met ? '' : 'sil')}<small>${x.pct}%</small>${(() => { if (!met || !DQ.studyBar) return ''; const r = DQ.research(m), prev = r.rank ? r.T[Math.min(r.rank, r.T.length) - 1] : 0; return DQ.studyBar(r.next ? (r.kills - prev) / Math.max(1, r.next - prev) * 100 : 100, !r.next); })()}</button>`; };
@@ -47309,6 +47463,144 @@ A.PROFILES_MINIBOSS = () => Object.keys(PROFILES);
 
 </script>
 <script>
+/* Champions' drawings (13 Dec 2026; js/champions.js). A champion is a named, tougher one of an ordinary creature of
+   its region, so its drawing is that creature's own polished drawing, front and side, with what makes it that one
+   painted on top in the same material style: Big Kettle's kettle helmet and stitched scar, Greymuzzle's white muzzle
+   and the arrows he kept, Captain Spratt's plumed hat, patch and epaulettes, and so on. Not a palette swap: every
+   addition changes the silhouette or adds a new material.
+
+   The additions are drawn in 64-unit design coordinates on the finished base painter (one design unit is W / 64 fine
+   pixels, so the same numbers draw the 32 x 32 view, its fine detail and the 64 x 64 view), each lit like the rest
+   (sphere-lit round parts, edge-lit flat ones, top-left light) and outlined one fine pixel in its own darkest colour,
+   with a one-pixel line where it sits on the body. Registered as the champion's A.VIEWS (32 x 32), A.BIG_VIEWS
+   (64 x 64: the base's own 64 x 64 drawing where it has one, else its view at twice the detail) and CREATURE_SPECS.
+   The keepsakes (A.itemSprite 'keep_<champion>') are 16 x 16 drawings in the items' painter, shown at the room's
+   scale on the hearth's shelf and at 64 px (4x the detail) on the field guide page and in the win note. */
+(() => {
+const Q = window.DQ, A = Q && Q.pixelArt; if (!A || !A.VIEWS || !A.BossPainter) return;
+const C = Q.data && Q.data.CHAMPIONS; if (!C) return;
+const ramp = A.bossRamp || A.ramp;
+
+/* ---------- a painter for additions, in design units on a finished drawing ---------- */
+const over = s => {
+  const W = s.W || s.w, H = s.H || s.h, u = W / 64, mine = new Uint8Array(W * H), mats = {};
+  const mat = c => mats[c] != null ? mats[c] : (mats[c] = s.mat(ramp(c)));
+  const put = (X, Y, m, l) => { if (X < 0 || Y < 0 || X >= W || Y >= H) return; const i = Y * W + X; s.m[i] = m; s.l[i] = l; s.fixed.delete(i); mine[i] = 1; };
+  const fix = (X, Y, c) => { if (X < 0 || Y < 0 || X >= W || Y >= H) return; const i = Y * W + X; if (s.m[i] == null) s.m[i] = -1; s.fixed.set(i, c); mine[i] = 2; };
+  /* every fine pixel whose centre is in the box, with its design position */
+  const each = (x0, y0, x1, y1, f) => { for (let Y = Math.max(0, Math.floor(y0 * u) - 1); Y <= Math.min(H - 1, Math.ceil(y1 * u) + 1); Y++) for (let X = Math.max(0, Math.floor(x0 * u) - 1); X <= Math.min(W - 1, Math.ceil(x1 * u) + 1); X++) f((X + .5) / u, (Y + .5) / u, X, Y); };
+  const seg = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / L)); const qx = a[0] + t * dx, qy = a[1] + t * dy; return { d: Math.hypot(px - qx, py - qy), nx: (px - qx), ny: (py - qy) }; };
+  const box = pts => [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+  const inPoly = (x, y, pts) => { let inside = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } return inside; };
+  const o = {
+    /* the top of the drawing at a design column (before anything is added): hats and crowns sit on it */
+    top(x) { const X = Math.max(0, Math.min(W - 1, Math.floor(x * u))); for (let Y = 0; Y < H; Y++) { const i = Y * W + X; if (s.m[i] != null && !mine[i]) return Y / u; } return 32; },
+    /* a sphere-lit oval */
+    ell(cx, cy, rx, ry, c, lv) { const m = mat(c); each(cx - rx, cy - ry, cx + rx, cy + ry, (x, y, X, Y) => { const nx = (x - cx) / rx, ny = (y - cy) / ry; if (nx * nx + ny * ny <= 1) put(X, Y, m, lv != null ? lv : A.sphere(nx, ny)); }); return o; },
+    /* a flat shape, lit along its top-left edges and shaded along the bottom-right */
+    poly(pts, c, lv = 2) { const m = mat(c), [x0, y0, x1, y1] = box(pts), hit = []; each(x0, y0, x1, y1, (x, y, X, Y) => { if (inPoly(x, y, pts)) { put(X, Y, m, lv); hit.push(Y * W + X); } });
+      for (const i of hit) { const X = i % W, Y = (i - X) / W, g = (a, b) => (a < 0 || b < 0 || a >= W || b >= H) ? null : s.m[b * W + a]; if (g(X, Y - 1) !== m || g(X - 1, Y) !== m) s.l[i] = Math.max(s.l[i], 3); else if (g(X, Y + 1) !== m || g(X + 1, Y) !== m) s.l[i] = Math.min(s.l[i], 1); } return o; },
+    rect(x, y, w, h, c) { return o.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], c); },
+    /* a round bar through the points: lit on its upper left side */
+    tube(pts, r, c) { const m = mat(c), [x0, y0, x1, y1] = box(pts); each(x0 - r, y0 - r, x1 + r, y1 + r, (x, y, X, Y) => { let best = null; for (let i = 1; i < pts.length; i++) { const q = seg(x, y, pts[i - 1], pts[i]); if (!best || q.d < best.d) best = q; }
+      if (best && best.d <= r) { const t = (best.nx + best.ny) / (r * 1.4142); put(X, Y, m, t < -.35 ? 3 : t > .45 ? 1 : 2); } }); return o; },
+    /* a painted mark of one colour (stitches, a glow, a strap): at least one fine pixel wide */
+    mark(pts, c, w = 1) { const [x0, y0, x1, y1] = box(pts), r = Math.max(w / 2, .5 / u); each(x0 - r, y0 - r, x1 + r, y1 + r, (x, y, X, Y) => { for (let i = 1; i < pts.length; i++) if (seg(x, y, pts[i - 1], pts[i]).d <= r) { fix(X, Y, c); return; } }); return o; },
+    spot(cx, cy, r, c) { each(cx - r, cy - r, cx + r, cy + r, (x, y, X, Y) => { if (Math.hypot(x - cx, y - cy) <= Math.max(r, .5 / u)) fix(X, Y, c); }); return o; },
+    /* repaint what is already drawn inside a shape, keeping its light (stripes of paint on skin) */
+    paint(pts, c, f = () => true) { const m = mat(c), [x0, y0, x1, y1] = box(pts); each(x0, y0, x1, y1, (x, y, X, Y) => { const i = Y * W + X; if (s.m[i] == null || s.m[i] < 0 || s.l[i] === 0 || !inPoly(x, y, pts) || !f(x, y)) return; s.m[i] = m; }); return o; },
+    /* the outline: empty pixels round an addition take its darkest colour; where it sits on the body, a line of it */
+    done() { const add = [];
+      for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] != null && !(s.m[i] < 0 && !s.fixed.has(i))) continue;
+        for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const x = X + a, y = Y + b; if (x < 0 || y < 0 || x >= W || y >= H) continue; const j = y * W + x; if (!mine[j]) continue;
+          add.push([i, s.m[j] >= 0 && !s.fixed.has(j) ? s.m[j] : null, s.fixed.get(j)]); break; } }
+      const ring = new Set(add.map(e => e[0]));
+      for (const [i, m, c] of add) { if (m != null) { s.m[i] = m; s.l[i] = 0; s.fixed.delete(i); } else { if (s.m[i] == null) s.m[i] = -1; s.fixed.set(i, A.mix(c || '#000000', '#140c10', .7)); } }
+      for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (mine[i] !== 1 || s.l[i] === 0) continue;
+        if ([[0, 1], [1, 0]].some(([a, b]) => { const x = X + a, y = Y + b; if (x >= W || y >= H) return false; const j = y * W + x; return s.m[j] != null && !mine[j] && !ring.has(j); })) s.l[i] = 1; }
+      return s; } };
+  return o; };
+
+/* ---------- the additions, front and side, for each champion ---------- */
+const IRON = '#5c616b', SOOT = '#474a52', BRASS = '#c9a24a', GOLD = '#e0b048', SHAFT = '#7a5a3a', FLETCH = '#e8e0d0';
+const arrow = (o, a, b, fl = FLETCH, broken = false) => { o.mark([a, b], SHAFT, 1.2); if (broken) { o.mark([[b[0] - .8, b[1] - .4], [b[0] + .8, b[1] + .4]], '#c8a878', 1); return; }
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux;
+  for (const k of [0, 1.6]) { const x = b[0] - ux * k, y = b[1] - uy * k; o.mark([[x + px * 1.6, y + py * 1.6], [x - px * 1.6, y - py * 1.6]], k ? '#b84a3a' : fl, 1.1); } };
+const stitches = (o, a, b, n) => { o.mark([a, b], '#c88078', 1.6); for (let i = 1; i < n; i++) { const t = i / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), px = -dy / L * 1.6, py = dx / L * 1.6; o.mark([[x - px, y - py], [x + px, y + py]], '#4a2226', .9); } };
+const chain = (o, x0, y0, x1, y1, n) => { for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; if (i % 2) o.ell(x, y, .9, 1.5, IRON); else o.ell(x, y, 1.5, .9, '#7a808a'); } };
+const spikes = (o, xs, y, up) => { for (const x of xs) o.poly(up ? [[x - 1.2, y], [x, y - 2.6], [x + 1.2, y]] : [[x - 1.2, y], [x, y + 2.6], [x + 1.2, y]], '#c8c4b8'); };
+const spoon = (o, x, y) => { o.mark([[x, y + 4.5], [x, y + 1]], '#b8bcc6', 1); o.ell(x, y, 1.3, 1.7, '#d8dce4'); };
+const ADD = {
+  champ_kettle: { base: 'goblin_brute',
+    front: o => { o.tube([[28, 5], [34, 1.6], [40, 5]], .9, IRON); o.ell(34, 8, 9.5, 5.5, SOOT).rect(20, 11, 24, 3, '#3a3d44').tube([[41, 9], [45, 6], [48.5, 3]], 1.6, SOOT).spot(48.6, 2.6, .8, '#22242a');
+      o.mark([[27, 6], [30, 5]], '#8a8e98', 1); stitches(o, [30, 27], [38, 33], 4); o.rect(43, 42, 8, 4, IRON).spot(45, 43.6, .6, '#c8ccd4').spot(49, 43.6, .6, '#c8ccd4'); },
+    side: o => { o.tube([[40, 10], [45, 7], [50, 10]], .9, IRON); o.ell(45, 14, 8.5, 5, SOOT).rect(36, 16, 18, 3, '#3a3d44').tube([[52, 14], [57, 10], [60, 6.5]], 1.6, SOOT).spot(60.2, 6, .8, '#22242a');
+      o.mark([[40, 11], [43, 10]], '#8a8e98', 1); stitches(o, [26, 26], [34, 33], 4); } },
+  champ_greymuzzle: { base: 'dire_wolf',
+    front: o => { o.paint([[27, 35], [37, 35], [36, 44], [28, 44]], '#c8c6be'); o.paint([[22, 22], [42, 22], [42, 30], [22, 30]], '#a8a8a4', (x, y) => (Math.floor(x * .7) + Math.floor(y * .5)) % 3 === 0); arrow(o, [26, 45], [22, 36]); arrow(o, [38, 44], [43, 37]); },
+    side: o => { o.paint([[52, 32], [64, 32], [64, 42], [52, 42]], '#c8c6be'); o.paint([[44, 24], [60, 24], [60, 34], [44, 34]], '#a8a8a4', (x, y) => (Math.floor(x * .7) + Math.floor(y * .5)) % 3 === 0);
+      arrow(o, [22, 32], [17, 22]); arrow(o, [28, 31], [26, 20]); arrow(o, [34, 31], [36, 26], FLETCH, true); o.mark([[24, 38], [30, 42]], '#d8c8c0', 1.2); } },
+  champ_spratt: { base: 'pirate',
+    front: o => { const y = o.top(36); o.tube([[34, y + 1], [39, y - 2], [45, y - 2.6], [49.5, y]], 1.1, '#c8483a').mark([[36, y - .4], [44, y - 2]], '#e8806a', .7).spot(49.8, y + .6, 1, '#f0e8d8'); o.mark([[18, 11], [46, 11]], GOLD, 1.2);
+      o.mark([[35, 17], [41, 13.5]], '#1e1418', 1); o.mark([[35, 17], [26, 14.5]], '#1e1418', 1); o.ell(35, 18.5, 2, 1.8, '#26201e', 2);
+      for (const x of [24, 42]) { o.ell(x, 27, 3.2, 1.7, GOLD); for (const d of [-2, 0, 2]) o.mark([[x + d, 28.6], [x + d, 30.4]], '#c89030', .9); } },
+    side: o => { const y = o.top(30); o.tube([[31, y + 1], [26, y - 2.4], [20, y - 2.6], [16, y - .6]], 1.1, '#c8483a').mark([[29, y - .8], [21, y - 2]], '#e8806a', .7).spot(15.6, y, 1, '#f0e8d8'); o.mark([[36, 17], [30, 14]], '#1e1418', 1); o.ell(37, 18.5, 2, 1.8, '#26201e', 2);
+      o.ell(30, 27, 3.2, 1.7, GOLD); for (const d of [-2, 0, 2]) o.mark([[30 + d, 28.6], [30 + d, 30.4]], '#c89030', .9); } },
+  champ_shackles: { base: 'troll',
+    front: o => { o.paint([[8, 27], [20, 27], [20, 37], [8, 37]], '#4a6a9a', (x, y) => ((x + y) % 5) < 1.6); o.rect(3, 43, 10, 3, IRON).spot(5, 44.4, .6, '#c8ccd4').spot(11, 44.4, .6, '#c8ccd4');
+      chain(o, 8, 47.5, 9, 57, 6); o.poly([[8, 58], [10.6, 58.4], [9.6, 60.4], [7.4, 59.6]], '#7a808a'); o.rect(49, 41, 11, 3, IRON).spot(51, 42.4, .6, '#c8ccd4').spot(58, 42.4, .6, '#c8ccd4'); },
+    side: o => { o.paint([[14, 23], [26, 23], [26, 33], [14, 33]], '#4a6a9a', (x, y) => ((x + y) % 5) < 1.6); o.rect(45, 42, 6, 4, IRON).spot(48, 43.6, .6, '#c8ccd4');
+      chain(o, 48, 47.5, 49, 56, 5); o.poly([[48, 57], [50.6, 57.4], [49.6, 59.4], [47.4, 58.6]], '#7a808a'); } },
+  champ_rattlesby: { base: 'skeleton',
+    front: o => { o.poly([[24, 26], [42, 26], [41, 36], [33, 39], [25, 36]], '#9a6a44'); o.paint([[24, 26], [42, 26], [41, 36], [33, 39], [25, 36]], '#7a4a30', (x, y) => (Math.floor(x * 1.3) * 7 + Math.floor(y * 1.3) * 3) % 11 === 0);
+      for (const [x, y] of [[26, 28], [40, 28], [33, 37]]) o.spot(x, y, .7, '#e0c090'); o.tube([[26, 27], [40, 36.5]], 1.3, '#a8383a'); const y = o.top(33); o.tube([[33, y + 1], [34.5, y - 2.5], [38, y - 4], [41, y - 3]], 1.1, '#c84a4a').mark([[34.6, y - 2], [37.6, y - 3.4]], '#f08a7a', .7); },
+    side: o => { o.poly([[24, 27], [36, 27], [38, 33], [34, 37], [25, 37]], '#9a6a44'); o.paint([[24, 27], [36, 27], [38, 33], [34, 37], [25, 37]], '#7a4a30', (x, y) => (Math.floor(x * 1.3) * 7 + Math.floor(y * 1.3) * 3) % 11 === 0);
+      o.spot(27, 29, .7, '#e0c090').spot(34, 30, .7, '#e0c090'); o.tube([[25, 28], [36, 35.5]], 1.3, '#a8383a'); const y = o.top(29); o.tube([[29, y + 1], [27, y - 2.5], [23, y - 4], [20, y - 3]], 1.1, '#c84a4a').mark([[27, y - 2], [23.6, y - 3.4]], '#f08a7a', .7); } },
+  champ_cinderjaw: { base: 'hound',
+    front: o => { o.rect(23, 41, 18, 3, '#3a2a24'); spikes(o, [25, 29, 33, 37, 40], 44, false); o.spot(32, 42.4, .9, '#c9a24a'); o.mark([[26, 26], [31, 33]], '#e05a20', 1.8); o.mark([[26, 26], [31, 33]], '#ffc060', .8); },
+    side: o => { o.poly([[38, 30], [42, 29], [45, 37], [41, 38]], '#3a2a24'); spikes(o, [40.5, 43.5], 38.2, false); o.mark([[14, 36], [22, 42]], '#e05a20', 1.8); o.mark([[14, 36], [22, 42]], '#ffc060', .8); } },
+  champ_shriek: { base: 'harpy',
+    front: o => { const y = o.top(33) + 1.2; for (const x of [26, 29.5, 33, 36.5, 40]) spoon(o, x, y - 4.6); o.rect(25, y, 16, 2, '#c8ccd4'); for (let x = 26; x <= 38; x += 2) o.spot(x, 30 + Math.abs(x - 32) * .12, .8, x % 4 ? GOLD : '#d8dce4'); },
+    side: o => { const y = o.top(33) + 1.2; for (const x of [28, 31.5, 35, 38.5]) spoon(o, x, y - 4.6); o.rect(27, y, 13, 2, '#c8ccd4'); } },
+  champ_stayed: { base: 'voidknight',
+    front: o => { o.tube([[14, 6], [14, 58]], .9, '#6a4a30'); o.spot(14, 5.4, 1.1, BRASS); o.poly([[15, 7], [27, 8], [26, 14], [23, 12], [21, 16], [18, 13], [15, 16]], '#9a5a5a'); o.paint([[15, 7], [27, 8], [26, 14], [15, 16]], '#c8b070', (x, y) => y > 9.4 && y < 11);
+      o.tube([[33, 1.5], [39, 1], [45, 3], [49, 7]], 1.5, '#8a6a9a'); },
+    side: o => { o.tube([[12, 6], [12, 58]], .9, '#6a4a30'); o.spot(12, 5.4, 1.1, BRASS); o.poly([[11, 7], [1, 8], [2, 14], [4, 12], [6, 16], [8, 13], [11, 16]], '#9a5a5a'); o.paint([[11, 7], [1, 8], [2, 14], [11, 16]], '#c8b070', (x, y) => y > 9.4 && y < 11);
+      o.tube([[28, 1.5], [22, 1.5], [16, 4], [13, 8]], 1.5, '#8a6a9a'); } }
+};
+const MADE = [];
+for (const [id, a] of Object.entries(ADD)) { const fF = A.VIEWS.front[a.base], fS = A.VIEWS.side[a.base]; if (!fF || !fS || !C[id]) continue;
+  const BV = A.BIG_VIEWS || (A.BIG_VIEWS = { front: {}, side: {} });
+  const view = (f, add) => { const g = () => { const s = f(); if (!s || !s.m) return s; const o = over(s); add(o); o.done(); return s; }; g.hand = true; g.champ = a.base; if (f.flies) g.flies = true; return g; };
+  const big = (f32, f64, add) => { const g = f64 ? () => { const s = f64(); if (!s || !s.m) return s; const o = over(s); add(o); o.done(); return s; }
+    : () => A.atScale(2, () => { const s = f32(); if (!s || !s.m) return s; const o = over(s); add(o); o.done(); return s; }); g.hand = true; g.fin = true; g.champ = a.base; return g; };
+  A.VIEWS.front[id] = view(fF, a.front); A.VIEWS.side[id] = view(fS, a.side);
+  BV.front[id] = big(fF, BV.front[a.base], a.front); BV.side[id] = big(fS, BV.side[a.base], a.side);
+  if (A.CREATURE_SPECS) A.CREATURE_SPECS[id] = () => A.VIEWS.front[id]();
+  MADE.push(id); }
+
+/* ---------- the keepsakes: 16 x 16 in the items' painter ---------- */
+const { Spr } = A, rp = c => A.ramp(c);
+const KEEP = {
+  champ_kettle: s => { const k = rp('#5c616b'); s.ell(8, 9, 5.6, 4.6, k); s.rect(3, 12, 11, 2, rp('#3a3d44')); s.line(12, 8, 14, 5, k); s.line(14, 5, 15, 4, rp('#3a3d44')); s.line(5, 5, 8, 3, rp('#8a8e98')); s.line(8, 3, 11, 5, rp('#8a8e98')); s.fix(6, 7, '#c8ccd4'); s.fix(9, 10, '#3a3d44'); s.fix(10, 9, '#3a3d44'); s.fix(15, 3, '#e8eef4'); s.fix(15, 1, '#e8eef4'); },
+  champ_greymuzzle: s => { for (const [x, d] of [[4, 0], [8, 1], [12, 0]]) { s.line(x, 15, x + 1, 4 + d, rp('#7a5a3a')); s.fix(x + 1, 3 + d, '#e8e0d0'); s.fix(x, 3 + d, '#e8e0d0'); s.fix(x + 2, 3 + d, '#e8e0d0'); s.fix(x + 1, 5 + d, '#b84a3a'); } s.rect(3, 11, 11, 2, rp('#9a7a4a')); s.fix(8, 11, '#e0c070'); },
+  champ_spratt: s => { const b = rp('#c9a24a'); s.rect(1, 6, 9, 4, b); s.rect(9, 5, 4, 6, b); s.rect(13, 4, 3, 8, rp('#a8822e')); s.line(1, 7, 9, 7, null, '#f0d890'); s.fix(15, 7, '#bfe0f0'); s.fix(15, 8, '#7ab0d0'); s.rect(4, 6, 1, 4, rp('#8a6a20')); s.rect(10, 5, 1, 6, rp('#8a6a20')); },
+  champ_shackles: s => { const i = rp('#7a808a'); s.ell(5, 5, 3.4, 3.4, i, { flat: true }); s.ell(5, 5, 1.6, 1.6, rp('#2a2c32'), { flat: true }); s.rect(7, 7, 8, 2, i); s.rect(12, 9, 2, 3, i); s.rect(10, 9, 1, 2, i); s.fix(3, 3, '#d8dce4'); s.fix(9, 7, '#d8dce4'); },
+  champ_rattlesby: s => { const r = rp('#9a6a44'); s.rect(2, 6, 7, 3, r); s.line(2, 9, 2, 13, r); s.ell(12, 7.5, 3.4, 3.4, rp('#b07a4a'), { flat: true }); s.ell(12, 7.5, 1.2, 1.2, rp('#5a3a22'), { flat: true }); for (const [x, y] of [[12, 3], [15, 7], [12, 12], [8, 7]]) s.fix(x, y, '#c88a50'); s.fix(4, 7, '#d8a878'); },
+  champ_cinderjaw: s => { const l = rp('#3a2a24'); s.ell(8, 8, 6.4, 6.4, l, { flat: true }); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (Math.hypot(x - 8, y - 8) < 4.4) s.erase(x, y);
+    for (const [x, y] of [[8, 0], [14, 4], [15, 10], [8, 15], [2, 11], [1, 5]]) s.fix(x, y, '#d8d4c8'); s.fix(4, 3, '#ffc060'); s.fix(12, 12, '#e05a20'); s.fix(13, 6, '#c9a24a'); },
+  champ_shriek: s => { s.rect(1, 10, 14, 3, rp('#c8ccd4')); for (const x of [2, 5, 8, 11, 14]) { s.line(x, 10, x, 5, rp('#b8bcc6')); s.ell(x, 3.5, 1.2, 1.8, rp('#d8dce4'), { flat: true }); s.fix(x, 3, '#ffffff'); } s.fix(5, 11, '#e0b048'); s.fix(11, 11, '#e0b048'); },
+  champ_stayed: s => { s.line(3, 1, 3, 15, rp('#6a4a30')); s.fix(3, 0, '#c9a24a'); s.poly([[4, 2], [15, 3], [14, 8], [12, 6], [10, 10], [8, 7], [4, 10]], rp('#9a5a5a')); s.line(4, 5, 14, 5, null, '#c8b070'); s.fix(9, 4, '#e8d8a0'); }
+};
+const it0 = A.itemSprite;
+if (it0) A.itemSprite = id => { const k = /^keep_(champ_\w+)$/.exec(String(id || '')); if (!k || !KEEP[k[1]]) return it0(id); const s = Spr(16, 16); KEEP[k[1]](s); return s; };
+/* the keepsake at 64 px for cards and notes: its 16 x 16 drawing at four times the detail */
+A.keepsakeUrl = id => KEEP[id] && A.fineUrl ? A.fineUrl('keepsake:' + id, 4, () => A.itemSprite('keep_' + id)) : null;
+A.CHAMPION_ART = { made: () => MADE.slice(), keeps: () => Object.keys(KEEP) };
+})();
+
+</script>
+<script>
 /* Idlewick pixel art: the hero, one hand-drawn 72 x 96 figure (owner, 5 Dec 2026: one pixel size everywhere, "the
    fine look of the 64 x 64 items"; the hero is drawn natively at three times the old 24 x 32 grid, never scaled up).
    Every hero picture is this drawing at 1 or 2 page px per art pixel: the paper doll, the work scenes (1x), the house
@@ -57308,7 +57600,7 @@ const petRow = p => { const own = S().pets.owned[p.id], egg = Q.eggOf && Q.eggOf
   const tries = counted ? `<small class="col-tries">${meter(o.tries, o.p)}</small>` : '';
   return `<article class="col-row ${own ? 'got' : egg ? 'egg' : ''}" style="--c:${p.col}"><span class="col-art">${art}</span><div class="col-t"><b>${own ? esc(p.name) : esc(kind.name)}</b><small>${own ? esc(p.text) : esc(o.where)}</small></div><div class="col-o">${state || (o.luck ? odds : counted ? `<b data-tip="text:${odds}. ${fmt(o.tries)} ${o.unit} so far"><span class="mono">${fmt(o.tries)}</span> ${o.unit}</b>` : `<b>${odds}</b>`)}${tries}</div></article>`; };
 const dropRows = () => { const out = [];
-  for (const m of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower).sort((a, b) => a.cl - b.cl)) { const kills = S().beast.kills[m.id] || 0, met = kills > 0 || Q.combatLvl() >= (m.boss || m.mini).req;
+  for (const m of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower && !m.champ).sort((a, b) => a.cl - b.cl)) { const kills = S().beast.kills[m.id] || 0, met = kills > 0 || Q.combatLvl() >= (m.boss || m.mini).req;
     for (const [id, , p] of m.drops) { const it = D.ITEMS[id]; if (!it || p >= .2 || !(it.slot || it.unique || it.rare)) continue; const found = !!(S().beast.drops || {})[m.id + ':' + id];
       out.push([found ? 2 : 1 - Math.min(1, kills * p), out.length, `<article class="col-row ${found ? 'got' : ''}" style="--c:${it.col}"><span class="col-art ${found || met ? '' : 'col-unk'}">${Q.itemIco(it)}</span><div class="col-t"><b>${found || met ? esc(it.name) : '???'}</b><small>${met ? esc(m.name) : `A challenge in ${esc(D.TOWN[m.town].name)}`}</small></div><div class="col-o">${found ? `<span class="tag ok">✓ Found</span>` : `<b>${oneIn(p)} per victory</b><small class="col-tries"><b class="mono">${fmt(kills)}</b> victories so far${meter(kills, p)}</small>`}</div></article>`]); } }
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).join(''); };
@@ -58866,7 +59158,7 @@ const boardTracks = () => {
    each track is a real count read from the save and opens its own page; the pick is saved in S.goalLong, Trophy Hall
    until the player chooses */
 const LONG = {
- trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => m.boss || m.mini).length }) },
+ trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).length }) },
  achievements: { label: 'Achievements', ic: 'medal', page: 'achievements', count: () => ({ have: D.ACH.filter(a => S().ach?.[a.id]).length, need: D.ACH.length }) },
  wings: { label: 'Museum wings', ic: 'museum', page: 'museum', count: () => { const w = Q.museumProgress ? Q.museumProgress() : []; return { have: w.filter(x => x.done).length, need: w.length || (D.WINGS || []).length }; } },
  beasts: { label: 'Beasts kept', ic: 'paw', page: 'collection', count: () => { const all = Q.collectiblePets ? Q.collectiblePets() : D.PETS.filter(p => p.collectible); return { have: all.filter(p => S().pets.owned[p.id]).length, need: all.length }; } },
@@ -62331,10 +62623,12 @@ const windowHtml = () => {
   const selected = area && (area.monsters.find(x => x.id === UI.cwCreature) || area.monsters.find(x => x.id === qt) || area.monsters[0]);
   const cards = areas.map(a => { const odds = DQ.encounterOdds(a), lv = odds.map(x => x.monster.cl), lo = Math.min(...lv), hi = Math.max(...lv), on = a === area;
     const heading = `<b>${esc(a.name)}</b>${UI.wantedStamp ? UI.wantedStamp(a.id) : ''}<small class="${tone(lo, hi)}" data-tip="text:Recommended combat level ${lo}–${hi}" aria-label="Recommended combat level ${lo} to ${hi}">${ico('sword')} ${lo}–${hi}</small>`;
-    return `<article class="cw-area ${on ? 'selected' : ''}"><div class="cw-area-h"><div class="cw-legacy-pick">${heading}</div><button type="button" class="btn primary cw-legacy-pick" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button><button type="button" class="cw-area-choice" data-do="cwchoose" data-a="${a.id}" aria-pressed="${on}">${heading}</button></div><div class="cw-mons">${odds.map(x => monTile(x, qt, a.id, on && selected?.id === x.id)).join('')}</div></article>`; }).join('');
+    return `<article class="cw-area ${on ? 'selected' : ''}"><div class="cw-area-h"><div class="cw-legacy-pick">${heading}</div><button type="button" class="btn primary cw-legacy-pick" data-do="huntarea" data-a="${a.id}">${ico('attack')}Explore</button><button type="button" class="cw-area-choice" data-do="cwchoose" data-a="${a.id}" aria-pressed="${on}">${heading}</button>${UI.champChip ? UI.champChip(a) : ''}</div><div class="cw-mons">${odds.map(x => monTile(x, qt, a.id, on && selected?.id === x.id)).join('')}</div></article>`; }).join('');
   const route = routedFight(), needsSupply = !!(DQ.openingCombatNeed?.() || DQ.fightSupplyNeed());
   const quest = route ? routedFightHtml(route) : qm ? `<button type="button" class="cw-quest" data-do="huntquest" data-a="${qt}" ${needsSupply && !(DQ.isAnimal?.(qt) && DQ.skillUnlocked('hunting')) ? 'disabled' : ''}>${DQ.monSprite(qm, 32)}<span><small>Quest${qm.mini ? ' · challenge' : ''}</small><b>${esc(qm.name)}</b></span></button>` : '';
-  const controls = selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '';
+  /* a champion picked on its area's card (js/champions.js) brings its own Challenge button */
+  const champ = UI.champControls ? UI.champControls(area, needsSupply) : '';
+  const controls = champ || (selected ? `<div class="cw-selection"><button type="button" class="btn primary" data-do="huntarea" data-a="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn" data-do="hunttrack" data-a="${selected.id}" data-b="${area.id}" ${needsSupply ? 'disabled' : ''}>${ico('paw')}Track ${esc(met(selected.id) ? D.MON[selected.id].name : 'unknown creature')}</button></div>` : '');
   return `<div class="cw-window" role="region" aria-label="Where to fight"><div class="cw-head">${quest}${wtabs}</div>${UI.scoutScene()}${UI.fightSupplyEntry()}<div class="cw-areas">${cards}</div>${UI.wantedStrip ? UI.wantedStrip() : ''}${controls}</div>`;
 };
 /* the creature the stage is showing: the engine rolls the next creature at once, but the stage (and its header) keep the
@@ -63752,7 +64046,7 @@ UI.DO.bossfood = () => { const r = Object.values(D.RECIPES).find(x => x.skill ==
 UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
 UI.DO.bossprepskip = id => { prep()[id || (boss() || {}).id] = 'skip'; Q.save && Q.save(); UI.render(false); };
 /* ---------- Next step: challenges on the way, then the checklist, then the boss ---------- */
-const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));
+const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));
 const beaten = m => !!(S().minis && S().minis[m.id]) || (S().beast.kills[m.id] || 0) > 0;
 /* the battle forecast a challenge needs before Home offers it: 35% everywhere (owner, 4 Dec 2026) */
 /* 4 Dec 2026 (owner, Muse's numbers): 35% everywhere, so a challenge can be tried, lost, learned from and prepared for
@@ -64413,7 +64707,9 @@ Q.hearthKeep = () => { const st = S(), out = [];
     Object.values(D.ITEMS).filter(it => it.type === 'relic' && got['r:' + it.id]).map(it => ({ key: 'relic:' + it.id, id: it.id, name: it.name, label: `${it.name} · in the museum since ${dayOf(got['r:' + it.id])}`, act: ['hearthgo', 'museum:r:' + it.id] })),
     (D.CURIOS || []).filter(c => got['x:' + c.id]).map(c => ({ key: 'curio:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'museum:x:' + c.id] })),
     /* what quests leave in the house (js/quest_story.js): the last bloom, the Questmaster's cup */
-    (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'quests:'] }))));
+    (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'quests:'] })),
+    /* what champions leave you (js/champions.js): their keepsakes, drawn from their own 16 x 16 pictures */
+    Q.champKeeps ? Q.champKeeps() : []));
   /* a basket for each beast you keep; the companion with you is on the rug. The rug holds one, so a second companion
      (Beastmastery 75) has the first basket, by the rug, never in the "+N" (13 Dec 2026) */
   const pets = st.pets || {}, two = Q.secondPet ? Q.secondPet() : null;
@@ -68257,6 +68553,189 @@ addEventListener('resize', () => { const x = UI.view === 'combat' && document.qu
 /* other pages' render hooks (the technique line, combat_arts.js) add to the page after combat_window's shape(): run the
    journal last of all, so what they add is placed too */
 setTimeout(() => { const r0 = DQ.ui.render; if (r0._cwj) return; DQ.ui.render = (...a) => { const r = r0(...a); try { const x = DQ.ui.view === 'combat' && document.querySelector('#view .combat-x'); if (x && DQ.ui.cwJournal) DQ.ui.cwJournal(x); } catch (e) { console.error(e); } return r; }; DQ.ui.render._cwj = true; }, 0);
+
+</script>
+<script>
+/* Combat: the road map (owner, 6 Dec 2026, of the combat layouts: "I like B3's road map"; the layout chosen then, option
+   3, had a tray item "Road map (opens B3's map as a drawer)"; built 13 Dec 2026). A "Road map" button in the tray under
+   the stage (the next-fight panel) opens a drawer over the stage and the tray: the eight towns down the left as stops
+   on one road (where you are, bosses beaten, roads still closed), and the chosen town's own stretch of road on the
+   right: its two fighting areas with their level ranges and creatures, its challenges, its boss, its trial tower and
+   the road on to the next town. A click picks: an area or a creature is selected in Where to fight (over the fight if
+   one is running), a challenge or the boss is shown in the panel under the stage, the tower opens the Trial tower. It
+   only ever selects: nothing here starts a fight. Things in another town wait for an explicit Travel. Locked content
+   follows the usual rule: creatures you have not met are silhouettes with no name; places, bosses, challenges and
+   towers are named. Read from the save only; nothing saved. tests/combat-roadmap.cjs. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, ico } = DQ;
+UI.rmOpen = false; UI.rmTown = null; UI.rmSel = null;
+const met = id => (S().beast.kills[id] || 0) > 0;
+const fightAct = () => DQ.act && DQ.act.kind === 'fight' ? DQ.act : null;
+const here = () => S().town;
+const reached = t => !!(S().towns[t] && S().towns[t].visited);
+const beaten = t => !!(S().towns[t] && S().towns[t].boss);
+const short = m => esc(((m.boss && m.boss.short) || (m.mini && m.mini.short) || m.name).replace(/^the /i, ''));
+const areasOf = t => DQ.combatAreas ? DQ.combatAreas(t) : [];
+const lvRange = a => { const lv = a.monsters.map(x => (D.MON[x.id] || {}).cl || 0); return [Math.min(...lv), Math.max(...lv)]; };
+/* the named fights of a town, in the order you meet them: its challenges (by their gate), then its boss */
+const challengesOf = t => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && m.town === t).sort((a, b) => (a.mini.req || 0) - (b.mini.req || 0));
+const bossOf = t => D.MON[(D.TOWN[t] || {}).boss];
+const nextTown = t => D.TOWNS[D.TOWN[t].idx + 1] || null;
+const townRange = t => { const lv = areasOf(t).flatMap(lvRange), b = bossOf(t); if (b) lv.push(b.cl); return lv.length ? [Math.min(...lv), Math.max(...lv)] : [0, 0]; };
+/* the area you are in: the one you are fighting in, else the one you last explored */
+const yourArea = () => (fightAct() && fightAct().area) || S().hunt.area || null;
+
+/* ---------- the drawer ---------- */
+const townRow = t => { const [lo, hi] = townRange(t.id), on = UI.rmTown === t.id, you = here() === t.id, open = DQ.townUnlocked(t.id);
+  const state = you ? `${ico('pin')}You are here` : beaten(t.id) ? '✓ Boss beaten' : open ? (reached(t.id) ? 'Road open' : 'Not visited yet') : `${ico('lock')}Road closed`;
+  return `<button type="button" class="rm-c rm-town ${on ? 'on' : ''} ${you ? 'you' : ''} ${open ? '' : 'closed'}" data-do="rmtown" data-a="${t.id}" aria-pressed="${on}" aria-label="${esc(t.name)}, levels ${lo} to ${hi}. ${state.replace(/<[^>]+>/g, '')}"><span class="rm-tn">${esc(t.name)}</span><span class="rm-ts"><small>Lv ${lo}–${hi}</small><small class="rm-st">${state}</small></span></button>`; };
+const monBtn = (x, a) => { const m = D.MON[x.id], k = met(m.id), nm = k ? m.name : 'Unknown creature', key = `mon:${a.id}:${m.id}`;
+  return `<button type="button" class="rm-c rm-mon ${UI.rmSel === key ? 'sel' : ''}" data-do="rmpick" data-a="${key}" aria-label="${esc(nm)}, level ${m.cl}" data-tip="text:${esc(nm)} · Lv ${m.cl}">${DQ.monSprite(m, 32, k ? '' : 'sil')}</button>`; };
+const areaNode = a => { const [lo, hi] = lvRange(a), key = 'area:' + a.id, you = here() === a.town && yourArea() === a.id;
+  return `<div class="rm-node rm-area ${UI.rmSel === key ? 'sel' : ''}" data-k="${key}">${you ? `<span class="rm-you">${ico('pin')}You</span>` : ''}<button type="button" class="rm-c rm-pick" data-do="rmpick" data-a="${key}" aria-label="${esc(a.name)}, levels ${lo} to ${hi}"><b>${esc(a.name)}</b><small>Lv ${lo}–${hi}</small></button><div class="rm-mons" role="group" aria-label="Creatures in ${esc(a.name)}">${DQ.encounterOdds(a).map(x => monBtn(x, a)).join('')}</div>${UI.rmAreaExtra ? UI.rmAreaExtra(a) : ''}</div>`; };
+const foeNode = (m, kind) => { const key = 'foe:' + m.id, done = kind === 'boss' ? beaten(m.town) : !!(S().minis && S().minis[m.id]), req = (m.boss || m.mini).req;
+  return `<button type="button" class="rm-c rm-node rm-foe ${kind} ${done ? 'done' : ''} ${UI.rmSel === key ? 'sel' : ''}" data-k="${key}" data-do="rmpick" data-a="${key}" aria-label="${esc(m.name)}, ${kind === 'boss' ? 'boss' : 'challenge'}, ${done ? 'beaten' : 'combat ' + req}"><span class="rm-art">${DQ.monSprite(m, 48)}</span><span class="rm-t"><b>${short(m)}</b><small>${kind === 'boss' ? 'Boss' : 'Challenge'} · ${done ? '✓ Beaten' : 'Combat ' + req}</small></span></button>`; };
+const towerNode = t => { const T = (D.TOWERS || {})[t]; if (!T) return ''; const key = 'tower:' + t, f = DQ.towerFloor ? DQ.towerFloor(t) : 0, n = T.floors.length;
+  return `<button type="button" class="rm-c rm-node rm-tower ${f >= n ? 'done' : ''} ${UI.rmSel === key ? 'sel' : ''}" data-k="${key}" data-do="rmpick" data-a="${key}" aria-label="${esc(T.name)}, trial tower, ${f >= n ? 'climbed' : `floor ${f} of ${n}`}"><span class="rm-t"><b>${esc(T.name)}</b><small>${ico('shield')}${f >= n ? 'Tower · ✓ Climbed' : f ? `Tower · Floor ${f + 1} of ${n}` : `Tower · Combat ${T.rec}`}</small></span></button>`; };
+const endNode = t => { const n = nextTown(t); if (!n) return `<div class="rm-node rm-end last"><b>The road ends here</b><small>No further to go. Mind the step.</small></div>`;
+  const g = DQ.gateState ? DQ.gateState(t) : null, open = DQ.townUnlocked(n.id), b = bossOf(t);
+  const how = open ? `<small>Next town · ${ico('check')}Road open</small>` : `<small>Next town</small><span class="rm-gate"><span class="rm-chip">Beat ${short(b)}</span><span class="rm-chip">or restore ${esc(D.TOWN[t].name)}${g ? ` · ${g.done} / ${g.sites}` : ''}</span></span>`;
+  return `<button type="button" class="rm-c rm-node rm-end ${open ? 'open' : 'closed'}" data-k="end:${t}" data-do="rmtown" data-a="${n.id}" aria-label="Road to ${esc(n.name)}, ${open ? 'open' : `closed: beat ${short(b)} or finish restoring ${esc(D.TOWN[t].name)}`}"><span class="rm-t"><b>${open ? '' : ico('lock')}${esc(n.name)}</b>${how}</span></button>`; };
+/* the selected stop's line, for something you cannot pick from where you stand */
+const barHtml = t => { const k = UI.rmSel; if (!k || !UI.rmBar) return '';
+  const name = UI.rmBar.name, inTown = UI.rmBar.town;
+  if (UI.rmBar.fight) return `<div class="rm-bar" role="status"><span><b>${esc(name)}</b>: challenge it once this fight is over.</span><button type="button" class="btn sm" data-do="guide" data-a="${UI.rmBar.id}">${ico('book')}Field guide</button></div>`;
+  if (inTown && inTown !== here()) { const open = DQ.townUnlocked(inTown), tn = D.TOWN[inTown].name;
+    return `<div class="rm-bar" role="status"><span><b>${esc(name)}</b> is in ${esc(tn)}.${open ? '' : ` The road there is closed.`}</span>${open ? `<button type="button" class="btn primary" data-do="rmtravel" data-a="${inTown}">${ico('map')}Travel to ${esc(tn)}</button>` : `<button type="button" class="btn sm" data-do="gateview" data-a="${D.TOWNS[D.TOWN[inTown].idx - 1].id}">${ico('map')}Map</button>`}</div>`; }
+  return ''; };
+const roadHtml = t => { const T = D.TOWN[t]; if (!T) return '';
+  const nodes = [...areasOf(t).map(areaNode), ...challengesOf(t).map(m => foeNode(m, 'mini')), bossOf(t) ? foeNode(bossOf(t), 'boss') : '', towerNode(t), endNode(t)].filter(Boolean);
+  /* a road that snakes, three stops a row: left to right, then back right to left */
+  const cols = 3, rows = Math.ceil(nodes.length / cols), cells = nodes.map((h, i) => { const r = Math.floor(i / cols), k = i % cols, c = r % 2 ? cols - k : k + 1; return h.replace(/^<(\w+) /, `<$1 style="grid-row:${r + 1};grid-column:${c}" data-i="${i}" `); });
+  return `<div class="rm-road" style="--cols:${cols};--rows:${rows}" role="group" aria-label="The road through ${esc(T.name)}"><svg class="rm-path" aria-hidden="true"></svg>${cells.join('')}</div>`; };
+const drawerHtml = (shown = false) => { const t = UI.rmTown || here();
+  return `<section class="panel rm-drawer${shown ? ' open' : ''}" role="dialog" aria-modal="false" aria-label="Road map"><div class="rm-head"><h2>The road</h2><small>${esc(D.TOWN[t].name)} · ${esc(D.TOWN[t].tag || '')}</small><button type="button" class="btn sm rm-close" data-do="rmclose">${ico('close')}Close</button></div>
+    <div class="rm-body"><nav class="rm-towns" aria-label="Towns on the road">${D.TOWNS.map(townRow).join('')}</nav><div class="rm-region">${roadHtml(t)}${barHtml(t)}</div></div></section>`; };
+/* the road behind the stops: a dashed track through their centres, in order */
+const drawPath = road => { const svg = road && road.querySelector('.rm-path'); if (!svg) return; const box = road.getBoundingClientRect(), z = DQ.zoom || 1;
+  const pts = [...road.querySelectorAll(':scope>[data-i]')].sort((a, b) => a.dataset.i - b.dataset.i).map(e => { const r = e.getBoundingClientRect(); return [(r.left + r.width / 2 - box.left) / z, (r.top + r.height / 2 - box.top) / z]; });
+  if (pts.length < 2) { svg.innerHTML = ''; return; }
+  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    const bend = x0 > box.width / z / 2 ? 70 : -70; /* a turn bulges out at the end of its row */
+    d += Math.abs(y1 - y0) < 4 ? ` L ${x1.toFixed(1)} ${y1.toFixed(1)}` : ` C ${(x0 + bend).toFixed(1)} ${y0.toFixed(1)} ${(x1 + bend).toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+  svg.setAttribute('viewBox', `0 0 ${(box.width / z).toFixed(1)} ${(box.height / z).toFixed(1)}`); svg.innerHTML = `<path d="${d}"/>`; };
+const sig = () => JSON.stringify([UI.rmTown, UI.rmSel, UI.rmBar && UI.rmBar.fight, here(), yourArea(), !!fightAct(), Object.keys(S().beast.kills).length, S().minis, Object.values(S().towns).map(x => x && x.boss), S().towers, UI.rmSig ? UI.rmSig() : '']);
+/* placed over the stage and the tray, kept across the page's redraws */
+const place = () => { const live = UI.view === 'combat' && document.querySelector('#view .combat-x .combat-live'); if (!live) return;
+  /* the tray's button: on the next-fight panel's heading */
+  const kh = live.querySelector('.combat-hud .cw-next .kit-head');
+  if (kh && !kh.querySelector('.rm-open')) kh.insertAdjacentHTML('beforeend', `<button type="button" class="btn sm rm-open" data-do="rmopen" aria-expanded="false" aria-label="Road map">${ico('map')}<span class="rm-ol">Road map</span></button>`);
+  const ob = kh && kh.querySelector('.rm-open'); if (ob) ob.setAttribute('aria-expanded', String(!!UI.rmOpen));
+  live.classList.add('rm-host');
+  let dr = live.querySelector(':scope>.rm-drawer');
+  if (!UI.rmOpen) { if (dr) { dr.classList.remove('open'); dr.inert = true; } return; }
+  const s = sig(); if (!dr || dr.dataset.sig !== s) { const was = dr && dr.querySelector('.rm-region'), scroll = was ? was.scrollTop : 0, f = document.activeElement && dr && dr.contains(document.activeElement) ? document.activeElement.dataset.a : null;
+    const html = drawerHtml(!!dr && dr.classList.contains('open')); if (dr) dr.outerHTML = html; else live.insertAdjacentHTML('beforeend', html); dr = live.querySelector(':scope>.rm-drawer'); dr.dataset.sig = s;
+    dr.querySelector('.rm-region').scrollTop = scroll; if (f) dr.querySelector(`[data-a="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); }
+  dr.inert = false; requestAnimationFrame(() => { dr.classList.add('open'); drawPath(dr.querySelector('.rm-road')); }); };
+UI.rmPlace = place;
+
+/* ---------- picking ---------- */
+const close = (focus = true) => { UI.rmOpen = false; UI.rmSel = null; UI.rmBar = null; place(); if (focus) document.querySelector('#view .rm-open')?.focus({ preventScroll: true }); };
+const flash = el => { if (!el) return; el.classList.remove('rm-flash'); void el.offsetWidth; el.classList.add('rm-flash'); setTimeout(() => el.classList.remove('rm-flash'), 1600); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); };
+/* what a key names: { kind, town, area, id, name } */
+const parse = key => { const p = String(key || '').split(':'), kind = p[0], a = kind === 'area' || kind === 'mon' ? p[1] + ':' + p[2] : p[1], b = p[3];
+  if (kind === 'area') { const ar = Object.values(D.AREAS).flat().find(x => x.id === a); return ar && { kind, town: ar.town, area: ar.id, name: ar.name }; }
+  if (kind === 'mon') { const ar = Object.values(D.AREAS).flat().find(x => x.id === a), m = D.MON[b]; return ar && m && { kind, town: ar.town, area: ar.id, id: m.id, name: met(m.id) ? m.name : 'An unknown creature' }; }
+  if (kind === 'foe') { const m = D.MON[a]; return m && { kind, town: m.town, id: m.id, name: (m.boss && m.boss.short) || (m.mini && m.mini.short) || m.name, boss: !!m.boss }; }
+  if (kind === 'tower') { const T = (D.TOWERS || {})[a]; return T && { kind, town: a, name: T.name }; }
+  return null; };
+/* do the pick in this town: Where to fight's selection, the challenge's tile, or the tower */
+const pickHere = p => {
+  if (p.kind === 'area' || p.kind === 'mon') { UI.cwArea = p.area; UI.cwCreature = p.kind === 'mon' ? p.id : null; UI.cwTab = 'areas'; close(false);
+    if (fightAct()) { UI.cwPeek = true; UI.render(false); } else if (document.querySelector('#view .cw-window')) UI.DO.cwchoose(p.area, UI.cwCreature); else UI.render(false);
+    const win = document.querySelector('#view .cw-window'), el = win && win.querySelector(`${p.kind === 'mon' ? '.cw-creature-choice' : '.cw-area-choice'}[aria-pressed="true"]`); if (el) el.focus({ preventScroll: true });
+    return true; }
+  if (p.kind === 'foe') { if (fightAct()) { UI.rmBar = { fight: true, id: p.id, name: p.name }; place(); return false; }
+    close(false); const el = p.boss ? document.querySelector('#view .combat-hud .boss-foot') : document.querySelector(`#view .combat-hud .wh-mini-art[data-a="${p.id}"]`)?.closest('.wh-mini')?.querySelector('.btn') || null;
+    flash(el || null); return true; }
+  if (p.kind === 'tower') { close(false); DQ.go('tower'); return true; }
+  return false; };
+UI.DO.rmopen = () => { UI.rmOpen = !UI.rmOpen; if (UI.rmOpen) { UI.rmTown = here(); UI.rmSel = null; UI.rmBar = null; } place();
+  if (UI.rmOpen) setTimeout(() => document.querySelector('#view .rm-drawer .rm-town.on')?.focus({ preventScroll: true }), 0); else document.querySelector('#view .rm-open')?.focus({ preventScroll: true }); };
+UI.DO.rmclose = () => close();
+UI.DO.rmtown = t => { if (!D.TOWN[t]) return; UI.rmTown = t; UI.rmSel = null; UI.rmBar = null; place(); document.querySelector(`#view .rm-drawer .rm-town[data-a="${t}"]`)?.focus({ preventScroll: true }); };
+UI.DO.rmpick = key => { const p = parse(key); if (!p) return; UI.rmSel = key;
+  if (p.town === here() && pickHere(p)) return;
+  UI.rmBar = UI.rmBar && UI.rmBar.fight && p.town === here() ? UI.rmBar : { town: p.town, name: p.name, id: p.id }; place(); };
+/* an explicit trip to the stop's town, then the pick there */
+UI.DO.rmtravel = t => { if (!DQ.townUnlocked(t) || t === here()) return; const key = UI.rmSel; DQ.travel(t); UI.render(false); const p = parse(key); UI.rmBar = null;
+  if (p && p.town === here()) pickHere(p); else { UI.rmTown = here(); place(); } };
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !UI.rmOpen || document.querySelector('.modal')) return; e.stopPropagation(); close(); }, true);
+addEventListener('resize', () => { if (UI.rmOpen) { const r = document.querySelector('#view .rm-drawer .rm-road'); drawPath(r); } });
+/* after every redraw of the combat page (and the journal, which runs after combat_window's shape) */
+setTimeout(() => { const r0 = UI.render; if (r0._rm) return; UI.render = (...a) => { const r = r0(...a); try { if (UI.view !== 'combat') { UI.rmOpen = false; } else place(); } catch (e) { console.error(e); } return r; }; UI.render._rm = true;
+  const u0 = UI.updateEncounter; if (u0 && !u0._rm) { UI.updateEncounter = (...a) => { const r = u0(...a); try { if (UI.view === 'combat') place(); } catch (e) {} return r; }; UI.updateEncounter._rm = true; } }, 0);
+DQ.on('act', () => { if (UI.view === 'combat') setTimeout(() => { try { place(); } catch (e) {} }, 0); });
+})();
+
+</script>
+<script>
+/* Champions in play (13 Dec 2026; data and rules in js/champions_data.js, drawings in js/pixel_champions.js).
+   A champion turns up once the hero has beaten its creature D.CHAMPION_RULE.after times: its area's card in Where to
+   fight gets a Champion button beside the area's name, which selects it (the stage's controls then read "Challenge
+   <name>"; nothing starts until that is pressed), and the road map marks it on the area. Until then it is never named
+   and cannot be fought. Its first win leaves a keepsake on the hearth's shelf and a line on its field guide page; both
+   are read from the save (S.minis[id], set by the engine for any first challenge win), so nothing new is saved.
+   Champions sit outside everything else that counts challenges: the Challenges strip, the Trophy Hall, the boss
+   checklist, Collection and item routes leave them out (their own filters), so nothing waits on one. */
+(() => {
+const DQ = window.DQ, D = DQ.data, UI = DQ.ui, S = () => DQ.S, { esc, ico } = DQ;
+const R = D.CHAMPION_RULE, all = () => Object.values(D.CHAMPIONS || {});
+const kills = id => ((S() && S().beast && S().beast.kills) || {})[id] || 0;
+DQ.champBeaten = id => !!(S() && S().minis && S().minis[id]);
+/* offered: its creature beaten often enough, or met already (a save that fought it keeps it) */
+DQ.champOffered = m => { m = typeof m === 'string' ? D.MON[m] : m; return !!(m && m.champ && S() && (kills(m.base) >= R.after || kills(m.id) > 0 || DQ.champBeaten(m.id))); };
+DQ.champsIn = areaId => all().filter(m => m.champ.area === areaId);
+DQ.champLeft = m => Math.max(0, R.after - kills(m.base));
+
+/* the name: only once it has turned up */
+const name0 = DQ.monName;
+if (name0) DQ.monName = m => m && m.champ ? (DQ.champOffered(m) ? m.name : 'Unknown creature') : name0(m);
+/* never fought before it turns up, whatever asks */
+const start0 = DQ.startAct;
+DQ.startAct = (kind, id, o) => { const m = kind === 'fight' && D.MON[id]; if (m && m.champ && !DQ.champOffered(m)) { if (!(o && o.quiet) && DQ.toast) DQ.toast('Nothing like that has turned up here yet.'); return false; } return start0(kind, id, o); };
+
+/* ---------- Where to fight: the champion button on its area's card ---------- */
+const selected = (area) => { const m = D.MON[UI.cwCreature]; return m && m.champ && m.champ.area === area.id ? m : null; };
+UI.champChip = (area) => DQ.champsIn(area.id).filter(DQ.champOffered).map(m => { const on = selected(area) === m, done = DQ.champBeaten(m.id);
+  return `<button type="button" class="cw-champ ${on ? 'on' : ''} ${done ? 'done' : ''}" data-do="cwchoose" data-a="${esc(area.id)}" data-b="${m.id}" aria-pressed="${on}" aria-label="Champion: ${esc(m.name)}, level ${m.cl}${done ? ', beaten' : ''}. Select it." data-tip="text:${esc(m.name)} · Level ${m.cl} · ${esc(m.champ.line)}">${ico('medal')}<span>${esc(m.name)}</span>${done ? '<small>✓</small>' : ''}</button>`; }).join('');
+UI.champControls = (area, needsSupply) => { const m = area && selected(area); if (!m) return '';
+  const ok = DQ.combatLvl() >= m.mini.req;
+  return `<div class="cw-selection"><button type="button" class="btn" data-do="huntarea" data-a="${esc(area.id)}" ${needsSupply ? 'disabled' : ''}>${ico('attack')}Explore ${esc(area.name)}</button><button type="button" class="btn primary cw-champ-go" ${ok && !needsSupply ? `data-do="act" data-a="fight" data-b="${m.id}"` : 'disabled'} ${ok ? '' : `data-tip="text:Challenge it from Combat ${m.mini.req}"`}>${ico('medal')}${ok ? `Challenge ${esc(m.name)}` : `Combat ${m.mini.req}`}</button></div>`; };
+/* picking the champion keeps focus on its button */
+const choose0 = UI.DO.cwchoose;
+if (choose0) UI.DO.cwchoose = (area, id) => { choose0(area, id); const m = D.MON[id]; if (m && m.champ) document.querySelector(`#view .cw-window .cw-champ[data-b="${id}"]`)?.focus({ preventScroll: true }); };
+
+/* ---------- the road map: a medal on the area's stop, and its name in the stop's creatures ---------- */
+UI.rmAreaExtra = area => DQ.champsIn(area.id).filter(DQ.champOffered).map(m => `<span class="rm-champ" data-tip="text:Champion: ${esc(m.name)} · Level ${m.cl}">${ico('medal')}${esc(m.name)}${DQ.champBeaten(m.id) ? ' ✓' : ''}</span>`).join('');
+UI.rmSig = () => all().map(m => (DQ.champOffered(m) ? 1 : 0) + (DQ.champBeaten(m.id) ? 1 : 0)).join('');
+
+/* ---------- keepsakes: on the hearth's shelf, opening the champion's page ---------- */
+DQ.champKeeps = () => all().filter(m => DQ.champBeaten(m.id)).map(m => ({ key: 'champ:' + m.id, id: 'keep_' + m.id, name: m.champ.keep, label: `${m.champ.keep} · ${m.champ.keepLine}`, act: ['hearthgo', 'guide:' + m.id] }));
+
+/* ---------- the field guide: what it is, and what it leaves you ---------- */
+const guide0 = UI.openGuide;
+if (guide0) UI.openGuide = id => { guide0(id); const m = D.MON[id]; if (!m || !m.champ) return;
+  const box = document.querySelector('.modal .fguide') || document.querySelector('.fguide'); if (!box) return;
+  const known = DQ.champOffered(m), done = DQ.champBeaten(m.id), area = Object.values(D.AREAS || {}).flat().find(a => a.id === m.champ.area);
+  /* what it is, under Sighted: the champion of which place, and the line it is known by */
+  const sighted = box.querySelector('.gcol-know .gsec:not(.locked) p');
+  if (known && sighted && !box.querySelector('.champ-line')) sighted.insertAdjacentHTML('afterend', `<p class="champ-line"><b>Champion${area ? ' of ' + esc(area.name) : ''}.</b> ${esc(m.champ.line)}</p>`);
+  const art = DQ.pixelArt && DQ.pixelArt.keepsakeUrl && DQ.pixelArt.keepsakeUrl(m.id);
+  const keep = `<div class="gsec champ-keep ${done ? 'got' : ''}"><div class="gh"><b>Keepsake</b><small>${done ? 'On your shelf at home' : 'Win once to keep it'}</small></div><div class="champ-keep-row">${art ? `<img class="px ${done ? '' : 'champ-keep-sil'}" src="${art}" width="64" height="64" alt="">` : ''}<span><b>${known ? esc(m.champ.keep) : '???'}</b><small>${known && done ? esc(m.champ.keepLine) : known ? 'Beat it once.' : `Beat its creature ${DQ.champLeft(m)} more time${DQ.champLeft(m) === 1 ? '' : 's'}.`}</small></span></div></div>`;
+  box.querySelector('.gcol-story .gcol-h')?.insertAdjacentHTML('afterend', keep); };
+})();
 
 </script>
 <script>
