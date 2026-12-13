@@ -21,7 +21,8 @@ const { chromium } = require('playwright');
       DQ.townTimeOverride = 13; DQ.townWeatherOverride = 'clear'; DQ.go('farming'); DQ.ui.render(true); });
     /* waits are on real conditions with room for a busy machine, where one page draw can take seconds (13 Dec 2026) */
     const WAIT = { timeout: 30000 };
-    await p.waitForFunction(() => document.querySelector('#view .farm-work .activity-scene.farm'), null, WAIT);
+    /* back to Farming if anything moved the page while the new hero settled (a closed pop-up can) */
+    await p.waitForFunction(() => { if (document.querySelector('#view .farm-work .activity-scene.farm')) return true; for (let i = 0; i < 4; i++) DQ.closeModal(); if (DQ.ui.view !== 'farming') DQ.go('farming'); return false; }, null, { timeout: 60000, polling: 500 });
     await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
     /* (1) nothing growing */

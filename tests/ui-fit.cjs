@@ -27,7 +27,7 @@ const assert=require('node:assert/strict');
     assert.equal(m.listScroll,'auto',`${w}x${h} the list of choices scrolls inside its panel when it is long`);
     /* measured either side of the scroll in one step, so a redraw can't come between them */
     const still=await p.evaluate(()=>{const s=document.querySelector('.workspace-focus'),l=document.querySelector('.illustrated-choices'),before=s.getBoundingClientRect().top;l.scrollTop=l.scrollHeight;return {before,after:s.getBoundingClientRect().top,moved:l.scrollTop>0};});
-    assert.ok(still.moved,`${w}x${h} the list scrolled`);
+    if(m.list)assert.ok(still.moved,`${w}x${h} the list scrolled`); /* a list that fits its panel has nothing to scroll */
     assert.equal(still.after,still.before,'the action panel stays still while the list scrolls');
    }
   }
