@@ -35,32 +35,42 @@ the sim's Grubnash hero combat 11.
 | Old Tusk | 1.8 / 1.25 | 2.3 / 1.25 |
 | Barnacle | 1 / 1.5 | 1.3 / 1.5 |
 | Frostmaw | 1 / 1.05 | 1.07 / 1.05 |
-| Morwenna | 1.15 / 1.28 | 1.8 / 1.28 |
+| Morwenna | 1.15 / 1.28 | 1.9 / 1.28 |
 | Pyrrhax | 1.25 / 1.3 | 1.2 / 1.3 (raised from 60% to 70%) |
 | Zephyrion | 1.2 / 1.25 | 1.55 / 1.25 |
-| Hollow King | 1.05 / 1.06 | 1.12 / 1.06 |
+| Hollow King | 1.05 / 1.06 | 1.14 / 1.06 |
 
-Win % at the gate. Plain and Auto (`AUTO=1`): 960 fights (`REPS=40`), then two runs of 96. Counter: the field guide's
-build (`COUNTER=1`), two runs of 96. Prepared: `COMPARE=1`'s alt row (Might and Haste, +3 enchantments, a companion, 25
-food). "Hammer" is the old sim hero with a warhammer (`WEAPON=hammer`, 384 fights). Before: main at b0f56f8 with the
-sword hero (384 fights; counter and prepared 96); the brief's 94-100% were the hammer hero's. After: main at f5578ed
-(champions, road map, Herbalism and Sailing changes) plus this branch.
+Win % at the gate. Plain and Auto (`AUTO=1`): 960 fights (`REPS=40`), then runs of 96 (plain twice, Auto once).
+Counter: the field guide's build (`COUNTER=1`, 96). Prepared: `COMPARE=1`'s alt row (Might and Haste, +3 enchantments,
+a companion, 25 food; 96). Before: main at b0f56f8 with the sword hero (384 fights; counter 96); the brief's 94-100%
+were the hammer hero's. After: main at ffb015a (champions, ability triggers and the Opening Move, the ranch and town
+plans) plus this branch.
 
-| Boss | Plain before | Plain after | Auto after | Counter before | Counter after | Prepared after | Hammer after | Fight after |
-|---|---|---|---|---|---|---|---|---|
-| Grubnash | 100 | 73 (74, 66) | 72 (75, 71) | 100 | 100, 100 | 100 | 100 | 115 s, 18 fish |
-| Old Tusk | 97 | 73 (74, 74) | 71 (71, 79) | 100 | 100, 100 | 100 | 70 | 148 s |
-| Barnacle | 93 | 74 (78, 71) | 79 (81, 80) | 100 | 99, 99 | 100 | 100 | 76 s |
-| Frostmaw | 80 | 72 (68, 67) | 69 (74, 72) | 99 | 100, 100 | 100 | 97 | 122 s |
-| Morwenna | 98 | 76 (77, 73) | 74 (78, 77) | 100 | 99, 98 | 99 | 78 | 77 s |
-| Pyrrhax | 60 | 69 (77, 75) | 71 (68, 69) | 100 | 100, 100 | 100 | 97 | 105 s |
-| Zephyrion | 94 | 72 (72, 71) | 70 (70, 73) | 100 | 100, 100 | 100 | 73 | 96 s |
-| Hollow King | 83 | 74 (60, 74) | 74 (78, 72) | 100 | 99, 98 | 100 | 85 | 115 s |
+| Boss | Plain before | Plain after | Auto after | Counter before | Counter after | Prepared after | Fight after |
+|---|---|---|---|---|---|---|---|
+| Grubnash | 100 | 74 (76, 66) | 74 (73) | 100 | 100 | 100 | 114 s, 18 fish |
+| Old Tusk | 97 | 70 (76, 72) | 70 (82) | 100 | 100 | 100 | 148 s |
+| Barnacle | 93 | 73 (75, 73) | 83 (77) | 100 | 99 | 100 | 77 s |
+| Frostmaw | 80 | 70 (68, 74) | 73 (76) | 99 | 100 | 100 | 123 s |
+| Morwenna | 98 | 70 (70, 63) | 69 (60) | 100 | 98 | 100 | 79 s |
+| Pyrrhax | 60 | 67 (79, 69) | 68 (68) | 100 | 100 | 100 | 106 s |
+| Zephyrion | 94 | 71 (63, 67) | 73 (69) | 100 | 100 | 100 | 95 s |
+| Hollow King | 83 | 70, 72 (68, 76) | 71 (74) | 100 | 100 | 100 | 116 s |
 
 Before, with the brief's hammer hero: plain 100, 95-98, 100, 98-99, 99, 94, 91-95, 91-94; Auto 100, 93, 100, 97, 98,
-96, 92, 92. `NO_PERKS=1` after: 74, 70, 77, 74, 84, 65, 72, 69 (the default's spread). Runs of 96 fights differ by up
-to 14 points at 70%; quote the 960-fight figure. Style parity (`PARITY=1`, weaknesses removed): every style 77-100% at
-every boss.
+96, 92, 92. `NO_PERKS=1` after (96): 72, 68, 78, 75, 73, 69, 74, 74 (the default's spread). Runs of 96 fights differ
+by up to 14 points at 70%; quote the 960-fight figure. The old hammer hero (`WEAPON=hammer`) wins 100% where crush is
+the weakness (Grubnash, Barnacle) and 70-97% elsewhere.
+
+Style parity (`PARITY=1`, weaknesses and resistances removed, 96): Melee, Ranged and Magic within 13 points of each
+other at every boss: 96-100% at all but Morwenna, where they are 68 / 73 / 60 (her edge is the largest of the late
+bosses, and the parity hero has nothing her weakness answers).
+
+The hand-set board (`HAND=1`, ability triggers, 15 food, 96 a cell): with Auto now near 70% at 15 food the triggers'
+acceptance (hand-set 10+ points over Auto) can be read at the gate itself. It holds at six bosses (Old Tusk +27,
+Frostmaw +22, Morwenna +32, Pyrrhax +10, Zephyrion +24, Hollow King +19; hand-set 88-100%). It does not at Grubnash
+(+0: at combat 8 no ability has opened, so the hand-set board is empty) or Barnacle (+2, 80%: its board is Brace and
+Shield Bash on the special, with no burst to put on the wind-up). At 8 food every boss is now 1-17% plain.
 
 Things to know:
 
@@ -112,7 +122,7 @@ What this cannot tell you: how the fights feel to a person, or whether a hand-se
 `HAND=1 node scripts/sim-bosses.cjs`: each boss at its gate, the same gear and food, three boards: plain (abilities as
 the game fills them), Auto (the board's Auto: the Balanced preset's triggers, no Opening Move) and hand-set (Auto's
 abilities, every burst on the special's wind-up, every answer on the special, Power Strike to open). At the gate's 15
-food Auto already wins 90%+ at every boss, so the owner's acceptance (hand-set at least 10 points over Auto wherever
+food Auto then won 90%+ at every boss (before the gates went back to about 70%, above), so the owner's acceptance (hand-set at least 10 points over Auto wherever
 Auto is under 90%) is read on a lean run, 8 food (`LEAN=8`), where it is not. Two runs (96 forecast fights a cell;
 rows move by up to about 10 points between runs):
 

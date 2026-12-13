@@ -113,9 +113,10 @@ Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, w
 ## Boss gates back to about 70% (13 Dec 2026, Claude Code)
 
 Owner: "Rebalance to ~70%". Each town boss has a health edge in `D.BOSS_EDGE` (js/data3.js; hits unchanged), Grubnash
-included for the first time: Grubnash 3.5, Old Tusk 2.3, Barnacle 1.3, Frostmaw 1.07, Morwenna 1.8, Pyrrhax 1.2 (down
-from 1.25: a sword hero was at 60%), Zephyrion 1.55, Hollow King 1.12. A plain sword hero at the gate now wins 69-76%
-(960 fights a boss), Auto 69-79%, the field guide's counter 98-100% and the prepared build 99-100%; fights last 76-148 s.
+included for the first time: Grubnash 3.5, Old Tusk 2.3, Barnacle 1.3, Frostmaw 1.07, Morwenna 1.9, Pyrrhax 1.2 (down
+from 1.25: a sword hero was at 60%), Zephyrion 1.55, Hollow King 1.14. On main at ffb015a (ability triggers included) a
+plain sword hero at the gate wins 67-74% (960 fights a boss), Auto 68-83%, the field guide's counter 98-100% and the
+prepared build 100%; fights last 77-148 s.
 Mini-bosses, towers and champions are unchanged (towers scale from the unedged numbers). Tables, caveats and how to
 reproduce: docs/combat-balance.md.
 
@@ -129,6 +130,9 @@ reproduce: docs/combat-balance.md.
 - First hour (`SEED=7 MIN=45 node scripts/play-first-hour.cjs`): Home's Before Grubnash steps put the new hero in its
   bronze armour, switch it to the warhammer and slot Power Strike; Grubnash falls at minute 18 of play (15 before), the
   Rookmother at 41, no errors.
+- Ability triggers: with Auto near 70% at 15 food, the hand-set board's 10-point acceptance now reads at the gate. It
+  holds at six bosses (+10 to +32) but not at Grubnash (+0: no ability is open at combat 8, so there is nothing to set)
+  or Barnacle (+2: Brace and Shield Bash only, no burst for the wind-up). Left for the triggers owner to decide.
 - Open: the sword hero shows the Cairnwarden mini-boss at 36% at its requirement (it resists slash) and the Hollow
   tower's top floor at 50%; neither changed, the hammer hid them. Whether they should be gates is a follow-up.
 
