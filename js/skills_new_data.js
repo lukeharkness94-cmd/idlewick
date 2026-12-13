@@ -23,7 +23,7 @@ D.RLIST.carpentry = D.RLIST.carpentry || [];
 const add = r => { r.t = r.t || 2400; D.RECIPES[r.id] = r; D.RLIST.carpentry.push(r); return r; };
 for (const [w, name, lvl, xp] of WOODS) {
   const log = D.ITEMS['log_' + w]; if (!log) continue;
-  item('plank_' + w, { name, col: log.col, val: Math.round(log.val * 1.15) + 1, buy: Math.round(log.buy * 2.4), wood: w, sub: `Sawn from ${log.name.toLowerCase()}. Ships are built from them.` });
+  item('plank_' + w, { name, col: log.col, val: Math.round(log.val * 1.15) + 1, buy: Math.round(log.buy * 2.4), wood: w, sub: 'Sawn and squared. Ships are built from them, and plenty else.' });
   add({ id: 'saw_' + w, skill: 'carpentry', tab: 'Planks', name, lvl, xp, t: 2200, in: { ['log_' + w]: 1 }, out: { ['plank_' + w]: 1 }, ev: 'carve' });
 }
 /* boats: tier sets which islands you can reach; owned boats are moored, not carried (like tools). A ship is built
@@ -37,10 +37,10 @@ D.BOATS = [
   ['boat_galleon', 'Galleon', 5, 85, 7000, { plank_magic: 30, plank_elder: 15, cloth: 20, bar_adamant: 10 }, '#8f7fe0']
 ];
 for (const [id, name, tier, , , inp, col] of D.BOATS)
-  item(id, { name, col, type: 'boat', ic: 'boat', tier, val: Object.entries(inp).reduce((v, [k, n]) => v + (D.ITEMS[k] ? D.ITEMS[k].val * n : 0), 0), sub: `A tier ${tier} ship, built on the ship screen and moored at Saltmere.` });
+  item(id, { name, col, type: 'boat', ic: 'boat', tier, val: Object.entries(inp).reduce((v, [k, n]) => v + (D.ITEMS[k] ? D.ITEMS[k].val * n : 0), 0), sub: `A tier ${tier} ship, moored at Saltmere.` });
 
 /* the handsaw that opens Carpentry: smithed from a bronze bar and two logs, then kept with your tools */
-item('tool_handsaw', { name: 'Bronze handsaw', type: 'tool', ic: 'carpentry', col: '#c08a4a', val: 12, buy: 0, sub: 'Smithed from bronze and wood. With it you can learn Carpentry.' });
+item('tool_handsaw', { name: 'Bronze handsaw', type: 'tool', ic: 'carpentry', col: '#c08a4a', val: 12, buy: 0, sub: 'Saws logs into planks. You need one to learn Carpentry.' });
 if (D.RLIST.smithing) { const r = { id: 'smith_handsaw', skill: 'smithing', tab: 'Tools', name: 'Bronze handsaw', lvl: 2, xp: 14, t: 2600, in: { bar_bronze: 1, log_normal: 2 }, out: { tool_handsaw: 1 }, ev: 'smith' }; D.RECIPES[r.id] = r; D.RLIST.smithing.push(r); }
 /* planks in the house: the second and third tier of every piece of furniture asks for planks instead of logs */
 for (const room of D.ROOMS || []) for (const f of room.furn || []) (f.costs || []).forEach((c, t) => { if (t < 1) return; for (const k of Object.keys(c)) if (k.startsWith('log_') && D.ITEMS['plank_' + k.slice(4)]) { c['plank_' + k.slice(4)] = c[k]; delete c[k]; } });

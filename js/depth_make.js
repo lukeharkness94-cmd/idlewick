@@ -21,7 +21,7 @@ preparation({
 });
 preparation({
   id: 'trail_lunch', name: 'Angler’s lunch', color: '#dbb85f', ic: 'food', group: 'meal',
-  effects: { mealCatch: 1.05 }, text: 'Gain 5 percentage points of extra-catch chance while Fishing for 20 minutes. Replaces your other travel meal.'
+  effects: { mealCatch: 1.05 }, text: 'Chance of an extra catch +5% while Fishing, for 20 minutes. Replaces your other travel meal.'
 }, (s, r) => {
   s.poly([[1, 9], [9, 3], [14, 6], [13, 12], [3, 14]], r('#e5b35a'));
   s.line(2, 10, 13, 8, r('#73984b'));
@@ -30,7 +30,7 @@ preparation({
 preparation({
   id: 'trail_decoction', name: 'Goodtrail decoction', color: '#7bab64', ic: 'bottle', group: 'decoction',
   effects: { trapCare: .88, bondTraining: 1.15 },
-  text: 'Field traps are 12% less likely to break and deliberate companion training gives 15% more bond XP for 20 minutes.'
+  text: 'For 20 minutes: field traps break 12% less often and companion training gives 15% more bond XP.'
 }, (s, r) => {
   const glass = r('#87ae9f');
   s.ell(8, 10, 5, 4.5, glass);
@@ -41,7 +41,7 @@ preparation({
   s.fix(9, 10, '#eac760');
 });
 addItem({ id: 'shallow_refit', name: 'Shallow-water refit', type: 'tool', ic: 'hammer', col: '#a88564',
-  desc: 'Fit a shallow keel to your skiff once. Its voyages take 15% less base time.' }, (s, r) => {
+  desc: 'A shallow keel for your skiff, fitted once. Its voyages take 15% less time.' }, (s, r) => {
   s.poly([[1, 6], [14, 4], [13, 9], [7, 12], [3, 11]], r('#9d714c'));
   s.line(2, 6, 14, 4, r('#e5bd86'));
   s.line(5, 12, 12, 10, r('#667f8f'));

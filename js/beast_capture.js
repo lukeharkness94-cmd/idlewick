@@ -173,7 +173,7 @@ if (uses0) Q.usesOf = id => { const out = uses0(id), it = D.ITEMS[id]; if (!it) 
   const list = it.captureTool ? toolBeasts(id) : D.CAPTURE_BAIT.includes(id) ? baitBeasts(id) : null; if (!list || !list.length) return out;
   const L = Q.lvl('beastmastery'), ready = list.filter(m => L >= m.bl), next = list.find(m => L < m.bl), seen = list.filter(m => Q.mythSeen(m.id)).map(m => m.name);
   const lo = Math.min(...list.map(m => m.bl)), hi = Math.max(...list.map(m => m.bl));
-  const what = it.captureTool ? `Capture tool for ${list.length} ${list.length > 1 ? 'beasts' : 'beast'} (Beastmastery ${lo}${hi > lo ? '–' + hi : ''}); used up on a keep` : `Capture bait for ${list.length} beasts (Beastmastery ${lo}–${hi}); one per try`;
+  const what = it.captureTool ? `Catches ${list.length} ${list.length > 1 ? 'beasts' : 'beast'} (Beastmastery ${lo}${hi > lo ? '–' + hi : ''}); used up when you keep one` : `Bait for ${list.length} beasts (Beastmastery ${lo}–${hi}); one per try`;
   const now = ready.length ? `${ready.length} in reach now${seen.length ? ': ' + seen.slice(0, 2).join(', ') : ''}` : next ? `first at Beastmastery ${next.bl}` : '';
   const tier = Math.max(0, D.HUNT_TIERS.findIndex(t => lo <= t.hi));
   return [{ k: 'capture', text: `${what}${now ? ' · ' + now : ''}`, go: { do: 'capturetier', a: String(tier), label: 'Beastmastery' } }, ...out].slice(0, 3); };

@@ -9,10 +9,10 @@ item('training_frame','Ash training frame','paw','#a77c55','tool');
 item('irrigation_frame','Cedar irrigation frame','hoe','#689e9d','tool');
 item('workshop_jig','Gloomwood fitting jig','hammer','#716c9d','tool');
 potion('reed_bait','Reed bait','fish','#87a46a','fishingBait',1.08,'Chance of an extra catch +8% while Fishing, for 20 minutes');
-potion('trap_blend','Trail scent blend','paw','#b6a66c','trapCare',.8,'Field traps break 20% less often for 20 minutes; egg odds unchanged');
-potion('calming_draught','Calming draught','bottle','#90bfa5','bondTraining',1.25,'Deliberate companion training gives 25% more bond XP for 20 minutes');
+potion('trap_blend','Trail scent blend','paw','#b6a66c','trapCare',.8,'Field traps break 20% less often for 20 minutes');
+potion('calming_draught','Calming draught','bottle','#90bfa5','bondTraining',1.25,'Companion training gives 25% more bond XP for 20 minutes');
 potion('field_ward','Field ward','shield','#a4a8d4','specialGuard',.9,'Boss and tower specials deal 10% less damage for 20 minutes');
-potion('trail_ration','Packed fish supper','food','#c59a65','sailingCargo',1.25,'Voyage cargo has a 25% chance to return an extra stack for 20 minutes');
+potion('trail_ration','Packed fish supper','food','#c59a65','sailingCargo',1.25,'25% chance of an extra cargo stack from voyages, for 20 minutes');
 recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'Runes',name:'Copper rune batch',note:'Inscribe copper over a charcoal fire. Mine copper and cut ordinary timber; no purchased runes or Crafting unlock is needed.'});
 recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,tab:'Runes',name:'Quartz rune batch',note:'Quartz holds more magic than copper, producing a larger batch from each inscription.'});
 /* arcane runes are made only in Magic, where they are spent (owner, 13 Dec 2026: "Fix all three"); Enchanting's
@@ -22,10 +22,10 @@ recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
 /* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */
 recipe('cook_bread','cooking',8,{crop_wheat:2},{bread:3},{xp:20,note:'A plain loaf from your own wheat. Bread goes into lures, bait, surveys and more.'});
-recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Kept permanently. Regional surveys finish 25% faster.'});
-recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Kept permanently. Deliberate training gives 20% more bond XP; the cooldown stays unchanged.'});
-recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Kept permanently. Unlocks a saved planting plan for each plot. Choose its next crop with the plot’s plan icon; seeds are spent only when replanting.'});
-recipe('craft_fitting_jig','carpentry',55,{log_gloomwood:8,bar_mithril:3},{workshop_jig:1},{once:true,note:'Kept permanently. Unlocks precise wood-and-metal field fittings, not an extra bonus on every recipe.'});
+recipe('craft_survey_frame','carpentry',5,{log_birch:6,string:2,bar_bronze:1},{survey_frame:1},{once:true,note:'Kept for good. Surveys finish 25% faster.'});
+recipe('craft_training_frame','carpentry',22,{log_ash:6,string:4,bar_iron:2},{training_frame:1},{once:true,note:'Kept for good. Companion training gives 20% more bond XP.'});
+recipe('craft_irrigation','carpentry',35,{log_cedar:8,bar_steel:3,string:2},{irrigation_frame:1},{once:true,note:'Kept for good. Each plot can keep a planting plan: pick its next crop from the plot’s plan icon.'});
+recipe('craft_fitting_jig','carpentry',55,{log_gloomwood:8,bar_mithril:3},{workshop_jig:1},{once:true,note:'Kept for good. Lets you fit precision traps four to a batch.'});
 recipe('blend_reed_bait','herbalism',1,{crop_onion:1,bread:1},{reed_bait:3},{xp:25});
 recipe('blend_trail_scent','herbalism',15,{crop_cabbage:2,feather:2},{trap_blend:2},{xp:50});
 recipe('brew_calming','herbalism',25,{crop_goldleaf:2,milk:1},{calming_draught:2},{xp:70});
@@ -36,7 +36,7 @@ recipe('fit_precision_trap','crafting',35,{log_gloomwood:1,bar_steel:4,string:4}
 D.SURVEYS=D.TOWNS.map((t,i)=>{
  const id='chart_'+t.id,lvl=[1,8,15,25,35,45,55,65][i],material=['ore_quartz','log_ash','ore_silver','log_cedar','log_gloomwood','ore_obsidian','ore_skyglass','ore_voidstone'][i];
  item(id,t.name+' field chart','map',t.col||'#b6a579','tool');
- recipe('survey_'+t.id,'exploration',lvl,{bread:1,feather:2},{[id]:1},{once:true,t:30000,xp:100+i*40,town:t.id,tab:'Surveys',note:'Made once and kept. Opens this town’s observations and lets fieldwork aim for its materials.'});
+ recipe('survey_'+t.id,'exploration',lvl,{bread:1,feather:2},{[id]:1},{once:true,t:30000,xp:100+i*40,town:t.id,tab:'Surveys',note:'Kept for good. Opens this town’s observations; fieldwork can aim for its materials.'});
  recipe('observe_'+t.id,'exploration',lvl,{bread:1},{[material]:2,feather:1},{t:20000,xp:Math.round(20*(6+lvl*.42)),town:t.id,chart:id,tab:'Observations',name:t.name+' observations',note:'A repeatable local survey walk. Food is consumed; materials return to your pack.'});
  return{id,town:t.id,lvl,material};
 });

@@ -101,7 +101,7 @@ UI.travelAnim = to => {
 };
 
 /* ---------- Shop ---------- */
-UI.itemSub = it => { const b = UI.statLine(it.b), r = Object.entries(it.req || {}).map(([sk, l]) => `<span class="${DQ.skillUnlocked(sk) && DQ.lvl(sk) >= l ? 'ok' : 'bad'}">${D.SK[sk].name} ${l}</span>`).join(' '); return [it.type === 'relic' ? `${esc(it.desc || '')} Keepsake: it cannot be sold.` : '', it.heal ? `Heals ${it.heal}` : '', it.type === 'tool' ? it.toolSkill?`${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster ${D.SK[it.toolSkill].name.toLowerCase()}`:esc(it.sub||'Kept tool') : '', b, r].filter(Boolean).join(' · '); };
+UI.itemSub = it => { const b = UI.statLine(it.b), r = Object.entries(it.req || {}).map(([sk, l]) => `<span class="${DQ.skillUnlocked(sk) && DQ.lvl(sk) >= l ? 'ok' : 'bad'}">${D.SK[sk].name} ${l}</span>`).join(' '); return [it.type === 'relic' ? `${esc(it.desc || '')} Keepsake: it cannot be sold.` : '', it.heal ? `+${it.heal} HP` : '', it.type === 'tool' ? it.toolSkill?`${+(D.TOOL_SPEED[it.tier]*100).toFixed(1)}% faster ${D.SK[it.toolSkill].name.toLowerCase()}`:esc(it.sub||'Kept tool') : '', b, r].filter(Boolean).join(' · '); };
 UI.shopSelected = {};
 let recentPurchase = null;
 UI.shopTabs = tab => `<div class="tabs">${[['buy','Buy'], ['rare','Rare wares'], ['sell','Sell']].map(([value, label]) => `<button class="tab ${tab === value ? 'on' : ''}" data-do="shoptab" data-a="${value}">${label}</button>`).join('')}</div>`;
@@ -112,7 +112,7 @@ DQ.itemReqs = id => { const it = D.ITEMS[id]; if (!it) return []; const out = Ob
 UI.reqChips = id => DQ.itemReqs(id).map(r => `<span class="req-chip ${r.ok ? 'ok' : 'bad'}">${r.ok ? '' : ico('lock')}${esc(D.SK[r.sk].name)} ${r.l}</span>`).join('');
 UI.shopPreview = id => {
   const it = D.ITEMS[id];
-  return `<div class="shop-item-preview"><span class="shop-item-art">${DQ.itemIco(it)}</span><div><h3>${esc(it.name)}</h3><p class="item-base-stats">${UI.statLine(it.b) || UI.itemSub(it)}</p>${DQ.have(id) || it.slot ? `<small>${[DQ.have(id) ? `${fmt(DQ.have(id))} owned` : '', it.slot ? DQ.SLOT_NAMES[it.slot] : ''].filter(Boolean).join(' · ')}</small>` : ''}${DQ.itemReqs(id).length ? `<p class="shop-req"${DQ.itemReqs(id).some(r => !r.ok) ? ` data-tip="text:${DQ.itemReqs(id).filter(r => !r.ok).map(r => `${D.SK[r.sk].name} ${r.l} (you are ${DQ.lvl(r.sk)})`).join(' and ')}"` : ''}>${DQ.itemReqs(id).every(r => r.ok) ? 'Requires' : 'You need'} ${UI.reqChips(id)}</p>` : ''}</div></div>`;
+  return `<div class="shop-item-preview"><span class="shop-item-art">${DQ.itemIco(it)}</span><div><h3>${esc(it.name)}</h3><p class="item-base-stats">${UI.statLine(it.b) || UI.itemSub(it) || esc(DQ.purposeOf ? DQ.purposeOf(id) : '')}</p>${DQ.have(id) || it.slot ? `<small>${[DQ.have(id) ? `${fmt(DQ.have(id))} owned` : '', it.slot ? DQ.SLOT_NAMES[it.slot] : ''].filter(Boolean).join(' · ')}</small>` : ''}${DQ.itemReqs(id).length ? `<p class="shop-req"${DQ.itemReqs(id).some(r => !r.ok) ? ` data-tip="text:${DQ.itemReqs(id).filter(r => !r.ok).map(r => `${D.SK[r.sk].name} ${r.l} (you are ${DQ.lvl(r.sk)})`).join(' and ')}"` : ''}>${DQ.itemReqs(id).every(r => r.ok) ? 'Requires' : 'You need'} ${UI.reqChips(id)}</p>` : ''}</div></div>`;
 };
 UI.inlineBuy = id => {
   const reason = DQ.shopBuyLock(id), max = DQ.buyMax(id), price = DQ.buyPrice(id);

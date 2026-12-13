@@ -144,18 +144,32 @@ SCENES.hollow = ['#2a1a4a', '#8a5ad8', `<circle cx="80" cy="40" r="16" fill="#e8
 UI.scene = (id, cls = '') => { const [a, b, body] = SCENES[id]; return `<svg class="scene ${cls}" viewBox="0 0 440 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="440" height="150" fill="url(#sk-${id})"/>${body}</svg>`; };
 
 /* ---------- Tooltips ---------- */
+/* what kind of thing an item is, in the tooltip's second line beside its rarity (writing pass, 13 Dec 2026: every item
+   says what it is; raw meat is not "Raw fish") */
+DQ.itemKind = id => { const it = D.ITEMS[id]; if (!it) return '';
+  if (it.type === 'gear') return it.slot ? ({ head: 'Head armour', body: 'Body armour', legs: 'Leg armour' }[it.slot] || DQ.cap(it.slot)) + (it.style ? ' · ' + DQ.cap(it.style) : '') : 'Gear';
+  if (it.type === 'curio') return Object.values(D.DEPTH_RARE || {}).some(r => r.legend && r.item === id) ? 'Legend' : 'Curio';
+  if (it.type === 'raw') return (D.NODES.fish || []).some(n => n.item === id) ? 'Raw fish' : 'Raw meat';
+  if (it.captureTool && !(D.FIELD_TRAPS || []).some(t => t.id === id)) return 'Capture tool';
+  if (it.type === 'craft') { const field = (D.FIELD_TRAPS || []).some(t => t.id === id);
+    return field ? (it.captureTool ? 'Trap' : 'Field trap') : it.lure ? 'Hunting lure' : it.bait ? 'Capture bait' : (D.FISH_BAITS || []).includes(id) ? 'Fishing bait' : id === 'fish_pot' ? 'Fishing gear' : 'Material'; }
+  return { ammo: 'Ammunition', food: 'Food', tool: 'Tool', resource: 'Material', gem: 'Gem', junk: 'Junk', supply: 'Supply', drop: 'Drop', seed: 'Seed', crop: 'Crop', produce: 'Farm produce', container: 'Container', boat: 'Ship', potion: 'Boost', relic: 'Keepsake' }[it.type] || ''; };
+/* what a shop pays, in words: one coin, nothing, or a keepsake that is not for sale */
+DQ.worthText = id => { const it = D.ITEMS[id]; if (!it) return '';
+  if (DQ.sellable && !DQ.sellable(id)) return 'Worth keeping: it can’t be sold';
+  return it.val > 0 ? `Worth ${fmt(it.val)} coin${it.val === 1 ? '' : 's'}` : 'Worth nothing to a shop'; };
 const reqLine = it => Object.entries(it.req || {}).map(([sk, l]) => { const ok = DQ.skillUnlocked(sk) && DQ.lvl(sk) >= l; return `<div class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${D.SK[sk].name} ${l}</div>`; }).join('');
 DQ.tips.item = id => {
   const it = D.ITEMS[id]; if (!it) return '';
-  const kind = { gear: it.slot ? DQ.cap(it.slot) + (it.style ? ' · ' + it.style : '') : 'Gear', ammo: 'Ammunition', food: 'Food', tool: 'Tool', raw: 'Raw fish', resource: 'Resource', gem: 'Gem', junk: 'Junk', supply: 'Supply', drop: 'Drop' }[it.type] || '';
+  const kind = DQ.itemKind(id);
   const bonus = UI.statLine(it.b);
   let extra = '';
-  if (it.heal) extra += `<div class="ok">+${it.heal} health</div>`;
+  if (it.heal) extra += `<div class="ok">+${it.heal} HP</div>`;
   if(it.type==='tool'&&!it.toolSkill&&it.sub)extra+=`<div>${esc(it.sub)}</div>`;
   if (it.type === 'tool' && it.toolSkill) extra += `<div>${Math.round(D.TOOL_SPEED[it.tier] * 100)}% faster ${D.SK[it.toolSkill].name.toLowerCase()}</div>`;
   if(it.type==='tool'&&it.purpose)extra+=`<div>${esc(it.purpose)}</div>`;
   const own = DQ.have(id);
-  return `<b style="color:${it.col}">${esc(it.name)}${it.rare ? ' ★' : ''}</b><em>${DQ.itemRarityName ? `<span class="tip-rar" data-rar="${DQ.itemRarity(id)}">${esc(DQ.itemRarityName(id))}</span>${kind ? ' · ' : ''}` : ''}${kind}</em>${bonus ? `<div class="stat-l">${bonus}</div>` : ''}${extra}${reqLine(it)}<div class="dim">Worth ${fmt(it.val)} coins${own ? ` · You have ${fmt(own)}` : ''}</div>`;
+  return `<b style="color:${it.col}">${esc(it.name)}${it.rare ? ' ★' : ''}</b><em>${DQ.itemRarityName ? `<span class="tip-rar" data-rar="${DQ.itemRarity(id)}">${esc(DQ.itemRarityName(id))}</span>${kind ? ' · ' : ''}` : ''}${kind}</em>${bonus ? `<div class="stat-l">${bonus}</div>` : ''}${extra}${reqLine(it)}<div class="dim">${DQ.worthText(id)}${own ? ` · You have ${fmt(own)}` : ''}</div>`;
 };
 DQ.tips.skill = sk => {
   const s = D.SK[sk], l = DQ.lvl(sk); if (!DQ.skillUnlocked(sk)) return `<b>${s.name}</b><div class="bad">${DQ.unlockHow(sk)} to learn it.</div>${s.quest ? `<div class="dim">${D.QM[s.quest].giver}, ${D.TOWN[D.QM[s.quest].town].name}</div>` : ''}`;

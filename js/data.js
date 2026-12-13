@@ -182,7 +182,7 @@ FISH.forEach(([id, name, col, town, lvl, xp, t, cl, cxp, heal, sell]) => {
   mk(id, { name, ic: 'fish', col, val: sell, type: 'food', heal });
   addNode('fish', { id, name, town, skill: 'fishing', lvl, xp, t, item: 'raw_' + id, col, ic: 'fishing' });
 });
-mk('burnt', { name: 'Burnt fish', ic: 'fish', col: '#6b625a', val: 0, type: 'junk' });
+mk('burnt', { name: 'Burnt fish', ic: 'fish', col: '#6b625a', val: 0, type: 'junk', sub: 'Too far gone to eat. Ground into animal feed, the livestock don’t complain.' });
 mk('bread', { name: 'Bread', ic: 'food', col: '#d9a85c', val: 3, type: 'food', heal: 5, buy: 8 });
 
 WOOD.forEach(([id, iname, name, col, town, lvl, xp, t, sell]) => {
@@ -201,15 +201,15 @@ THIEF.forEach(([id, name, town, lvl, xp, t, cmin, cmax, dmg, loot, job, kit]) =>
 
 /* Misc drops and supplies */
 mk('feather', { name: 'Feather', col: '#e8e2cf', val: 1, buy: 2, type: 'resource' });
-mk('rune', { name: 'Arcane rune', ic: 'rune', col: '#8f9bff', val: 2, buy: 5, type: 'supply' });
+mk('rune', { name: 'Arcane rune', ic: 'rune', col: '#8f9bff', val: 2, buy: 5, type: 'supply', sub: 'Your readied spell spends them each cast. Crafting uses them too.' });
 mk('cowhide', { name: 'Cowhide', ic: 'hide', col: '#b08a5e', val: 7, type: 'resource' });
 mk('frost_pelt', { name: 'Frost pelt', ic: 'hide', col: '#a8c8e0', val: 35, type: 'resource' });
 mk('bogscale', { name: 'Bogscale', ic: 'hide', col: '#6f9f6a', val: 80, type: 'resource' });
 mk('drakehide', { name: 'Drakehide', ic: 'hide', col: '#58c27e', val: 220, type: 'resource' });
-mk('old_bone', { name: 'Old bone', ic: 'bone', col: '#d8d4c6', val: 6, type: 'junk' });
-mk('troll_bone', { name: 'Troll bone', ic: 'bone', col: '#cdb88f', val: 45, type: 'junk' });
+mk('old_bone', { name: 'Old bone', ic: 'bone', col: '#d8d4c6', val: 6, type: 'junk', sub: 'Ground into animal feed. The livestock don’t ask whose.' });
+mk('troll_bone', { name: 'Troll bone', ic: 'bone', col: '#cdb88f', val: 45, type: 'junk', sub: 'A shop will take it. Nobody asks what for.' });
 mk('ember_core', { name: 'Ember core', ic: 'gem', col: '#ff8a4a', val: 480, type: 'gem', rare: 1 });
-mk('wyrm_scale', { name: 'Wyrm scale', ic: 'hide', col: '#ff6a3a', val: 1500, type: 'junk', rare: 1 });
+mk('wyrm_scale', { name: 'Wyrm scale', ic: 'hide', col: '#ff6a3a', val: 1500, type: 'junk', rare: 1, sub: 'Tough enough for the best thieving gloves. Still warm.' });
 
 /* Bars */
 const BAR_IN = [{ copper: 1, tin: 1 }, { iron: 1 }, { iron: 1, coal: 2 }, { mithril: 1, coal: 4 }, { adamant: 1, coal: 6 }, { runite: 1, coal: 8 }, { astralite: 1, coal: 10 }];
@@ -226,7 +226,7 @@ mk('bar_gold', { name: 'Gold bar', ic: 'bar', col: '#f0c75a', val: 90, type: 're
 addR({ id: 'smelt_gold', skill: 'smithing', tab: 'Bars', name: 'Gold bar', lvl: 40, xp: 22, t: 2600, in: { ore_gold: 1 }, out: { bar_gold: 1 }, ev: 'smelt' });
 
 /* Extra drops and boss trophies for the new towns */
-mk('boar_tusk', { name: 'Boar tusk', ic: 'bone', col: '#efe2c4', val: 12, type: 'junk' });
+mk('boar_tusk', { name: 'Boar tusk', ic: 'bone', col: '#efe2c4', val: 12, type: 'junk', sub: 'A shop will take it. The boar has stopped needing it.' });
 mk('wolf_pelt', { name: 'Wolf pelt', ic: 'hide', col: '#9aa0a8', val: 15, type: 'resource' });
 mk('tusk_charm', { name: 'Tusk charm', ic: 'amulet', col: '#efe2c4', val: 900, type: 'gear', slot: 'amulet', b: { str: 4, def: 4 }, rare: 1 });
 mk('storm_feather', { name: 'Storm feather', ic: 'bit', col: '#bfe8ff', val: 60000, type: 'gear', slot: 'ring', b: { atk: 8, str: 8, def: 8, rng: 8, mag: 8 }, rare: 1 });
@@ -269,7 +269,7 @@ D.ANIMALS = [
   return { id, name, col, lvl, price, prod: pid, secs, xp };
 });
 D.ANIMAL = Object.fromEntries(D.ANIMALS.map(a => [a.id, a]));
-mk('feed', { name: 'Animal feed', ic: 'pouch', col: '#c8a860', val: 1, buy: 3, type: 'supply' });
+mk('feed', { name: 'Animal feed', ic: 'pouch', col: '#c8a860', val: 1, buy: 3, type: 'supply', sub: 'Food for the livestock in your pens.' });
 D.PLOT_PRICES = [0, 0, 0, 600, 2500, 9000, 30000, 90000];      // plots 1-3 are free
 D.PEN_PRICES = [0, 3000, 25000];                              // the coop comes with the farm (11 Dec 2026)
 D.PEN_CAP = [2, 4, 6];                                         // coop, paddock, barnyard: animals each holds
@@ -373,7 +373,7 @@ JEW.forEach(([g, rl, al, rb, ab], i) => {
 mk('cloth', { name: 'Woollen cloth', ic: 'hide', col: '#efe8d8', val: 30, type: 'resource' });
 addR({ id: 'craft_cloth', skill: 'crafting', tab: 'Leather', name: 'Woollen cloth', lvl: 12, xp: 25, t: 2200, in: { wool: 2 }, out: { cloth: 1 }, ev: 'craft' });
 /* Leather string from a cowhide, then wooden traps: Fieldwork's first gear and Beastmastery's first capture trap. */
-mk('string', { name: 'Leather string', ic: 'bit', col: '#c8a070', val: 3, type: 'craft', sub: 'Cut from cowhide. Ties traps and strings bows.' });
+mk('string', { name: 'Leather string', ic: 'bit', col: '#c8a070', val: 3, type: 'craft', sub: 'Twisted from hide, flax or sinew. Holds traps, shields and crossbows together.' });
 mk('wooden_trap', { name: 'Wooden trap', ic: 'bit', col: '#a8784a', val: 9, type: 'craft', trap: true, sub: 'Fieldwork gear and the capture trap for small beasts.' });
 addR({ id: 'craft_string', skill: 'crafting', tab: 'Leather', name: 'Leather string', lvl: 1, xp: 6, t: 1800, in: { cowhide: 1 }, out: { string: 3 }, ev: 'craft' });
 addR({ id: 'craft_trap', skill: 'crafting', tab: 'Leather', name: 'Wooden trap', lvl: 2, xp: 12, t: 2400, in: { log_normal: 2, string: 1 }, out: { wooden_trap: 1 }, ev: 'craft' });
@@ -413,7 +413,7 @@ D.RECIPES.craft_pine_shield.in.wolf_pelt = 1; D.RECIPES.craft_wraithbark_shield.
 mk('chief_helm', { name: "Grubnash's war-helm", ic: 'helm', col: '#8fbf6a', val: 600, type: 'gear', slot: 'head', req: { defence: 5 }, b: { def: 2, str: 3 }, rare: 1 });
 mk('barnacle_cutlass', { name: "Barnacle's cutlass", ic: 'sword', col: '#6fc7d8', val: 2400, type: 'gear', slot: 'weapon', style: 'melee', req: { attack: 22 }, b: { atk: 26, str: 24 }, rare: 1 });
 /* Captain Hrod's watch-lamp: kept from Ironpeak's closing quest (js/quest_story.js), a little under Frostmaw's pendant */
-mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1 });
+mk('watch_lamp', { name: 'Long Night watch-lamp', ic: 'amulet', col: '#f0b848', val: 3000, type: 'gear', slot: 'amulet', b: { atk: 3, str: 3, def: 6, rng: 3, mag: 3 }, rare: 1, flavour: 'Captain Hrod left it on your mantel and pretends he forgot it.' });
 mk('frostmaw_pendant', { name: 'Frostmaw pendant', ic: 'amulet', col: '#bfe6ff', val: 6000, type: 'gear', slot: 'amulet', b: { atk: 7, str: 7, def: 8, rng: 5, mag: 5 }, rare: 1 });
 mk('witch_staff', { name: "Morwenna's bog staff", ic: 'staff', col: '#b79cff', val: 14000, type: 'gear', slot: 'weapon', style: 'magic', req: { magic: 38 }, b: { mag: 58 }, rare: 1 });
 mk('emberfang_bow', { name: 'Emberfang bow', ic: 'bow', col: '#ff8a4a', val: 45000, type: 'gear', slot: 'weapon', style: 'ranged', req: { ranged: 52 }, b: { rng: 84 }, rare: 1 });
@@ -492,8 +492,8 @@ mon('horror', 'Abyssal horror', 'hollow', 112, 380, 42, 112, 108, [1000, 2000], 
 mon('hollowking', 'The Hollow King', 'hollow', 126, 1065, 50, 104, 100, [25000, 40000], '#b08aff', [['ore_voidstone', [3, 6], 1], ['hollow_crown', [1, 1], .1]], { req: 97, first: 'hollow_crown', special: { every: 4, mult: 1.6, name: 'Crown of sorrow' }, short: 'The Hollow King' });
 
 /* ---------- Combat loot: every monster also rolls on its town's loot table ---------- */
-mk('coin_pouch', { name: 'Coin pouch', ic: 'pouch', col: '#f3d58a', val: 0, type: 'container' });
-mk('treasure_chest', { name: 'Treasure chest', ic: 'pouch', col: '#ffb84a', val: 0, type: 'container', rare: 1 });
+mk('coin_pouch', { name: 'Coin pouch', ic: 'pouch', col: '#f3d58a', val: 0, type: 'container', sub: 'Open it for coins. Tougher towns, fatter pouches.' });
+mk('treasure_chest', { name: 'Treasure chest', ic: 'pouch', col: '#ffb84a', val: 0, type: 'container', rare: 1, sub: 'Open it for coins, a gem or two and sometimes a piece of the town’s gear.' });
 /* rarity labels are bands of one number, a drop entry's own chance per kill (Part C Task 19): each creature carries many
    low-chance entries, so the bands were moved until the first hour's counts fall in name order (Common > Uncommon > Rare
    > Epic, Epic in single digits; scripts/audit-rarity.cjs, tests/rarity-tiers.cjs). Only the labels moved: no chance changed. */

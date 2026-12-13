@@ -754,8 +754,13 @@ dated line to the history file.
   count already shows is not repeated in words, and one fact has one place. Standing, per-delivery rewards, odds,
   history and other detail go in tooltips or behind the selected item; no padding sentences ("It has stood like this
   for years"). A restoration card is the place and state, a line of story, the benefit, a row per thing it needs
-  (count, Deliver or a route) and its buttons, which never scroll away. Every page is checked at 1280 × 720 and at a
-  Retina Mac's 1440 × 900 so nothing you act on is cut off.
+  (count, Deliver or a route) and its buttons, which never scroll away. An item (owner, 13 Dec 2026, the writing pass)
+  is its name, its kind beside its rarity (`DQ.itemKind`: Raw meat, Hunting lure, Capture tool, Curio...), one short
+  line of what it is or does (`DQ.purposeOf`: a charm's effect, its `sub` or `desc`, or what a raw catch cooks into;
+  gear keeps its `flavour`), its stats and its worth in words (`DQ.worthText`: "1 coin", "Worth nothing to a shop", a
+  keepsake that can't be sold); lines stay under about 100 characters, and the backpack's details below a gear
+  comparison drop what the comparison already shows (`tests/item-lines.cjs`). Every page is checked at 1280 × 720 and
+  at a Retina Mac's 1440 × 900 so nothing you act on is cut off.
 - **Say why it matters now**, from the live save, never generic text: item uses `DQ.usesOf`, sites `DQ.projectState`,
   food `DQ.expedition`, companion jobs `DQ.beastJob`. New items, sites or companions need a truthful entry there
   (`tests/ux-roles.cjs`).
@@ -1367,5 +1372,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `story-thread`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`, `item-lines`. HANDOFF.md has the
 full list.

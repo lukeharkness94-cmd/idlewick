@@ -77,7 +77,7 @@ const BY = [
   { id: 'resin', name: 'Resin', col: '#d88a2a', val: 7, skill: 'woodcutting', desc: 'Sticky amber tears from a cut trunk. Gets everywhere.' },
   { id: 'sap', name: 'Tree sap', col: '#a8c86a', val: 6, skill: 'woodcutting', desc: 'Thin and sweet. The bees think it is theirs.' },
   { id: 'ore_dust', name: 'Ore dust', col: '#8e8a94', val: 5, skill: 'mining', desc: 'Fine grit from deep rock. Swept up, it still smelts.' },
-  { id: 'sinew', name: 'Sinew', col: '#e6d2b0', val: 6, skill: 'hunting', desc: 'Dried tendon from big game. Strings a bow better than flax.' },
+  { id: 'sinew', name: 'Sinew', col: '#e6d2b0', val: 6, skill: 'hunting', desc: 'Dried tendon from big game. Twists into more string than flax does.' },
 ];
 for (const b of BY) if (!D.ITEMS[b.id]) D.ITEMS[b.id] = { id: b.id, name: b.name, type: 'resource', ic: 'bit', col: b.col, val: b.val, buy: 0, desc: b.desc, depthBy: b.skill };
 /* each by-product feeds another skill; levels are free ones in their category (unique-levels rule) */
@@ -480,7 +480,7 @@ const RARE_NAME = {
   survey: s => `Fossil from ${s.name.replace(/^The /, 'the ')}`,
 };
 const RARE_TXT = { fish: 'Caught once in a very long while. It looks back at you.', wood: 'Stone in the middle of a living trunk. Nobody can say how.', mine: 'Crack it open and the inside is full of tiny stars.',
-  thieve: 'A cameo somebody wore close for years. They have not noticed yet.', hunt: 'A trophy so fine the lodge would want it on the wall.', crop: 'Grew gold overnight. Do not eat it.', sail: 'Brought home from a long way off.', survey: 'Older than the town. Older than the hill, probably.' };
+  thieve: 'A cameo somebody wore close for years. They have not noticed yet.', hunt: 'A trophy so fine the lodge would want it on the wall.', crop: 'Grew gold overnight. Do not eat it.', sail: 'Brought home from a long way off, wrapped in a sock.', survey: 'Older than the town. Older than the hill, probably.' };
 D.DEPTH_RARE = {};
 const rareOfKey = {};
 const rareFor = s => { if (!s.rare) return; const id = 'rare_' + s.kind + '_' + s.id; const name = RARE_NAME[s.kind](s);

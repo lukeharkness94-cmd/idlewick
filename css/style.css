@@ -360,7 +360,7 @@ kbd{font:600 var(--fs-tag) var(--f-mono);padding:2px 8px;border-radius:6px;backg
 .toast.bad{border-color:#7a2f29;color:#ffb1a8}
 #tip{position:fixed;left:0;top:0;z-index:300;max-width:290px;pointer-events:none;opacity:0;transition:opacity .12s;background:linear-gradient(180deg,#2a2314,#1f1a0f);border:1px solid var(--brass-lo);border-radius:9px;padding:9px 12px;font-size:var(--fs-meta);color:#efe6cf;box-shadow:0 12px 30px -8px #000d;line-height:1.35}
 #tip.on{opacity:1}
-#tip b{display:block;font:700 var(--fs-body) var(--f-display)}#tip em{display:block;color:#a39a85;font-size:var(--fs-tag);margin-bottom:4px;text-transform:capitalize}
+#tip b{display:block;font:700 var(--fs-body) var(--f-display)}#tip em{display:block;color:#a39a85;font-size:var(--fs-tag);margin-bottom:4px}
 #tip .stat-l{font:600 var(--fs-tag) var(--f-mono);color:var(--brass-hi);margin:2px 0}#tip .ok{color:#8ad6a0}#tip .bad{color:#f08a7e}#tip .dim{color:#a39a85;font-size:var(--fs-tag);margin-top:3px}
 .modal{position:fixed;inset:0;z-index:250;background:#05090bcc;display:grid;place-items:center;padding:16px;animation:fade .2s}
 .modal.out{opacity:0;transition:opacity .2s}

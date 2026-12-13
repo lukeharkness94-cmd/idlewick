@@ -36,7 +36,7 @@ if (D.ITEMS.ivory) {
   mk('amulet_ivory', { name: 'Ivory amulet', ic: 'amulet', col: '#f4ecd6', val: 1500, type: 'gear', slot: 'amulet', b: { def: 10 } });
   addR({ id: 'craft_ring_ivory', skill: 'crafting', tab: 'Jewellery', name: 'Ivory ring', lvl: 84, xp: 260, in: { bar_gold: 1, ivory: 1 }, out: { ring_ivory: 1 }, ev: 'craft' }); unl('crafting', 84, 'Ivory ring');
   addR({ id: 'craft_amulet_ivory', skill: 'crafting', tab: 'Jewellery', name: 'Ivory amulet', lvl: 86, xp: 320, in: { bar_gold: 1, ivory: 2 }, out: { amulet_ivory: 1 }, ev: 'craft' }); unl('crafting', 86, 'Ivory amulet');
-  D.ITEMS.ivory.sub = 'A walrus tusk. Jewellers set it in gold for ivory rings and amulets.';
+  D.ITEMS.ivory.sub = 'A walrus tusk. Set in gold, it makes ivory rings and amulets.';
 }
 
 /* old bones and burnt food: animal feed from scraps */

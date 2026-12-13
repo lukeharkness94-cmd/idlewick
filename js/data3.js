@@ -190,11 +190,11 @@ const toolCols=['#d4723a','#b98d4e','#8b9096','#eef2f6','#8fa7c0','#f0c75a','#6c
 D.TOOL_MATERIAL=grades;
 const speeds=[.04,.08,.12,.16,.205,.25,.30,.35,.40,.45],prices=[60,120,290,700,1600,3500,7500,16000,32500,65000],levels=[1,6,16,31,40,51,60,71,80,86],counts=[2,3,4,6,8,12,16,22,28,36];
 D.TOOL_PURPOSE={
- rod:'Balanced fittings and controlled line retrieval reduce the time needed to land each catch.',
- axe:'A well-shaped cutting edge and secure handle remove wood efficiently with each stroke.',
- pick:'A durable point and balanced head break the ore-bearing rock with less wasted effort.',
- gloves:'Fitted fingers and reinforced cuffs give better control when handling pockets and locks.',
- hoe:'Better soil preparation improves root access to air and water, shortening crop growing time.'
+ rod:'A better rod brings each catch in sooner. The fish get no say.',
+ axe:'A keener edge takes more wood out with every swing.',
+ pick:'A harder point wastes fewer swings on the rock.',
+ gloves:'A better grip on pockets and locks. Nobody feels a thing.',
+ hoe:'Better-turned soil, so crops come up sooner. The worms approve.'
 };
 D.TOOL_COSTS={};
 for(const [key,sk,ic,label]of D.TOOLS)for(let i=0;i<10;i++){
@@ -225,7 +225,7 @@ for(const [family,ids]of Object.entries(families))for(let i=0;i<extra.length;i++
 
 /* Willowbrook's fibre route: gathering precedes the Crafting lesson. */
 (() => {const D=window.DQ.data;
-D.ITEMS.flax={id:'flax',name:'Flax fibres',type:'resource',ic:'woodcutting',col:'#78a58b',val:2,sub:'Gather at the Willowbrook woodland edge. Hettie teaches you to spin it into string.'};
+D.ITEMS.flax={id:'flax',name:'Flax fibres',type:'resource',ic:'woodcutting',col:'#78a58b',val:2,sub:'Spins into string. Hold ten and you can learn Crafting.'};
 const n={id:'flax',kind:'wood',name:'Wild flax',town:'willowbrook',skill:'woodcutting',lvl:2,xp:7,t:3000,item:'flax',col:'#78a58b',ic:'woodcutting'};D.NODES.wood.push(n);D.NODE['wood:flax']=n;
 const r={id:'craft_flax_string',name:'Flax string',skill:'crafting',tab:'Leather',lvl:1,xp:6,t:1800,in:{flax:2},out:{string:3},ev:'craft'};D.RECIPES[r.id]=r;D.RLIST.crafting.push(r);
 const q=D.QM.mq_crafting;q.town='willowbrook';q.adv=3;

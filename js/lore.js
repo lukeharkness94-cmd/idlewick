@@ -14,15 +14,15 @@ const W = {
   barnacle_cutlass: 'Saltbitten Cutlass', witch_staff: "Morwenna's Hexstaff", emberfang_bow: 'Emberfang, the Wyrm Bow',
 };
 D.WEAPON_NAMES = W;
-const FL_METAL = ['Plain and practical.', 'Issued to town guards.', "A knight's pride.", 'It hums faintly when drawn.', 'Cold and green as a deep pool.', 'Etched with old magic.', 'Forged from falling stars.'];
-const FL_WOOD = ['Cut from a roadside tree.', 'Strong and steady.', 'Supple and quick.', 'Fine-grained and sweet-smelling.', 'The longbow everyone trusts.', 'Wood that remembers spells.', 'Older than the towns.'];
+const FL_METAL = ['Plain and practical.', 'Issued to town guards.', 'What the guard would carry, if the town could afford it.', 'Half the weight of steel. You will still drop it on your foot.', 'Green, cold and nearly impossible to scratch. Smiths swear at it.', 'The runes along it are mostly the smith’s initials.', 'The metal fell out of the sky. Someone had to go and pick it up.'];
+const FL_WOOD = ['Cut from a roadside tree.', 'Heavy, honest oak. Hard to break, harder to carry.', 'Willow bends a long way before it complains.', 'Fine-grained and sweet-smelling.', 'Good yew is hard to find. The bowyers will tell you, at length.', 'The grain moves when you aren’t looking.', 'Cut from a tree older than the towns, which it mentions.'];
 const WOODS = ['normal', 'oak', 'willow', 'maple', 'yew', 'magic', 'elder'];
 /* every metal and wood weapon gets its flavour line; only the ids in W are renamed */
 const flavoured = Object.keys(D.ITEMS).filter(id => /^(bronze|iron|steel|mithril|adamant|rune|astral)_(sword|dagger|hammer)$|^(bow|staff)_(normal|oak|willow|maple|yew|magic|elder)$/.test(id) || W[id]);
 flavoured.forEach(id => {
   const it = D.ITEMS[id]; if (!it) return; if (W[id]) it.name = W[id];
   const m = id.match(/^(bronze|iron|steel|mithril|adamant|rune|astral)_/), w = id.match(/^(?:bow|staff)_(\w+)$/);
-  it.flavour = m ? FL_METAL[T.indexOf(m[1])] : w ? FL_WOOD[WOODS.indexOf(w[1])] : { barnacle_cutlass: 'A salt-stained cutlass with a worn grip. Its previous owner was not known for returning borrowed things.', witch_staff: 'The cauldron may have been involved.', emberfang_bow: 'The string is the colour of a sunset in a bad mood.' }[id];
+  it.flavour = m ? FL_METAL[T.indexOf(m[1])] : w ? FL_WOOD[WOODS.indexOf(w[1])] : { barnacle_cutlass: 'Salt-stained, with a worn grip. Its last owner was not known for returning borrowed things.', witch_staff: 'The cauldron may have been involved.', emberfang_bow: 'The string is the colour of a sunset in a bad mood.' }[id];
 });
 Object.values(D.RECIPES).forEach(r => { const out = Object.keys(r.out || {})[0]; if (W[out]) r.name = W[out]; });
 

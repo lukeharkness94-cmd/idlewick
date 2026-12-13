@@ -121,7 +121,7 @@ const mb0 = Q.mastBadge; if (mb0) Q.mastBadge = (kind, id) => kind === 'hunt' ? 
 const uses0 = Q.usesOf;
 if (uses0) Q.usesOf = id => { const out = uses0(id), l = D.HUNT_LURE && D.HUNT_LURE[id]; if (!l) return out;
   const fans = D.HUNT_GROUND.filter(k => Q.huntFavourite(k) === id).map(k => D.MON[k].name);
-  const text = fans.length ? `Lure on the hunting ground: ${fans.slice(0, 3).join(', ')}${fans.length > 3 ? ` and ${fans.length - 3} more` : ''} ${fans.length > 1 ? 'like' : 'likes'} it` : 'Lure on the hunting ground: one is laid on each hunt; try it to see who likes it';
+  const text = fans.length ? `Lure on the hunting ground: ${fans.slice(0, 3).join(', ')}${fans.length > 3 ? ` and ${fans.length - 3} more` : ''} ${fans.length > 1 ? 'like' : 'likes'} it` : 'Lure on the hunting ground: try it to see who likes it';
   return [{ k: 'hunt', text, go: { do: 'huntground', a: '', label: 'Hunting' } }, ...out].slice(0, 3); };
 /* the creature tooltip names what you know about its lures */
 const tipMon0 = Q.tips && Q.tips.mon;

@@ -162,12 +162,16 @@ DQ.sourcesOf = id => {
   if (qs.length) out.push({ pic: DQ.ico('quest'), text: 'Quest reward', note: qs.slice(0, 2).map(q => q.name).join(', ') });
   return out;
 };
-DQ.purposeOf = id => { const it = D.ITEMS[id]; if (!it) return ''; if (it.charm) { const n = it.charm.skill === 'research' ? 'Scholarship' : D.SK[it.charm.skill] ? D.SK[it.charm.skill].name : it.charm.skill; return it.charm.speed ? `While worn: ${n} is ${Math.round(it.charm.speed * 100)}% faster.` : `While worn: +${Math.round(it.charm.xp * 100)}% ${n} XP.`; } return it.sub || ''; };
+/* the item's one line: what a charm does while worn, else its own line (sub or desc), else what a raw catch cooks into */
+DQ.purposeOf = id => { const it = D.ITEMS[id]; if (!it) return ''; if (it.charm) { const n = it.charm.skill === 'research' ? 'Scholarship' : D.SK[it.charm.skill] ? D.SK[it.charm.skill].name : it.charm.skill; return it.charm.speed ? `While worn: ${n} ${Math.round(it.charm.speed * 100)}% faster` : `While worn: ${n} XP +${Math.round(it.charm.xp * 100)}%`; }
+  return it.sub || it.desc || (!it.heal && UI.effectShort ? UI.effectShort(id) : '') || ''; };
 const tipInfo0 = DQ.tips.item;
 DQ.tips.item = id => {
   const h = tipInfo0(id); if (!h) return h;
   const p = DQ.purposeOf(id), src = DQ.sourcesOf(id);
-  const add = `${p && !h.includes(esc(p)) ? `<div class="ok item-purpose">${esc(p)}</div>` : ''}${src.length ? `<div class="tt-k">How to get it</div><ul class="tt-list">${src.map(x => `<li class="${x.ok ? 'ok' : ''}"><span class="tt-pic">${x.pic}</span><span class="tt-l">${esc(x.text)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></li>`).join('')}</ul>` : ''}`;
-  return add ? h.replace(/<\/div>\s*$/, add + '</div>') : h;
+  const line = p && !h.includes(esc(p)) ? `<div class="item-purpose">${esc(p)}</div>` : '';
+  const add = src.length ? `<div class="tt-k">How to get it</div><ul class="tt-list">${src.map(x => `<li class="${x.ok ? 'ok' : ''}"><span class="tt-pic">${x.pic}</span><span class="tt-l">${esc(x.text)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
+  const withLine = line ? h.replace('<div class="dim">Worth', line + '<div class="dim">Worth') : h;
+  return add ? withLine.replace(/<\/div>\s*$/, add + '</div>') : withLine;
 };
 })();

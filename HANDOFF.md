@@ -2030,3 +2030,17 @@ levels, gates, mastery and guide topics, and change output (js/crosslinks_data.j
   "pieces" (`D.DEPTH_WORDS.enchanting`) and step 10 is Working grades.
 - Tests: `tests/crosslinks.cjs` (no rune recipe outside Magic, the new outputs), `tests/crosslinks-ui.cjs` (the whole
   build, the tab). Economy sim unchanged (it makes no runes).
+## Writing pass, area 1: items (13 Dec 2026, for the owner's approval)
+
+- Every item tooltip names its kind beside its rarity (`DQ.itemKind`, js/ui_core.js: Raw fish or Raw meat, Hunting
+  lure, Capture bait, Capture tool, Field trap, Curio, Legend, Keepsake, Boost, Ship...; `#tip em` no longer forces
+  capitals) and its worth in words (`DQ.worthText`: "Worth 1 coin", "Worth nothing to a shop", "Worth keeping: it
+  can’t be sold"). Keep the `<div class="dim">Worth` opening: several tooltip wrappers insert before it.
+- The item's one line (`DQ.purposeOf`, js/routes.js: a charm's effect, else `sub`, else `desc`, else what a raw catch
+  cooks into) sits just above the worth line; js/item_navigation.js no longer strips it (it had been removing it with
+  the old use list, so charms, traps, lures, curios and keepsakes said nothing). The shop preview falls back to it.
+- The backpack details under a gear comparison (js/ui_meta.js) drop the name, effect, attack line, stats, comparison
+  and requirement the comparison already shows; the flavour line is shown once; a stat-less charm gets no verdict or
+  empty table; unique effects lose "Compare the effect and stats..."; the retired egg-expedition use line is gone.
+- The rewritten lines (flavour, sub, desc, drink text, tool purposes, hunting use lines) and the old ones are listed in
+  the owner's review sheet for this pass. `tests/item-lines.cjs` (browser) checks every item.

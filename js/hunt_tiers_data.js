@@ -56,11 +56,11 @@ for (const [raw, rn, col, val, cooked, cn, lvl, xp, heal] of D.HUNT_MEATS) {
 item('fur_pelt', { name: 'Fur pelt', type: 'resource', ic: 'pelt', col: '#a8805a', val: 10, sub: 'A small soft pelt. Pads live traps.' });
 item('deer_hide', { name: 'Deer hide', type: 'resource', ic: 'pelt', col: '#b8875a', val: 24, sub: 'Supple hide. Halters for hoofed beasts.' });
 item('antler', { name: 'Antler', type: 'resource', ic: 'bone', col: '#e2d2b0', val: 20, sub: 'Shed or taken antler. Toggles for snares and halters.' });
-item('horn', { name: 'Horn', type: 'resource', ic: 'bone', col: '#5a4a3a', val: 22, sub: 'Hollow horn. Latches for cages.' });
+item('horn', { name: 'Horn', type: 'resource', ic: 'bone', col: '#5a4a3a', val: 22, sub: 'Hollow horn. Latches for cages and the backs of hornbows.' });
 item('bear_pelt', { name: 'Bear pelt', type: 'resource', ic: 'pelt', col: '#5a3e2a', val: 60, sub: 'A heavy pelt. Lines iron-jaw cages.' });
 item('tallow', { name: 'Tallow', type: 'resource', ic: 'bit', col: '#efe2b0', val: 8, sub: 'Rendered fat. Fish-oil and honey baits.' });
 item('down', { name: 'Down', type: 'resource', ic: 'bit', col: '#f4f0e6', val: 6, sub: 'Soft under-feathers. Fowling and starwoven nets.' });
-item('ivory', { name: 'Walrus ivory', type: 'resource', ic: 'bone', col: '#f4ecd6', val: 120, sub: 'A walrus tusk. Sells well; jewellers pay for it.' });
+item('ivory', { name: 'Walrus ivory', type: 'resource', ic: 'bone', col: '#f4ecd6', val: 120, sub: 'A walrus tusk. Set in gold, it makes ivory rings and amulets.' });
 item('salt', { name: 'Sea salt', type: 'supply', ic: 'pouch', col: '#e8eef2', val: 3, buy: 12, sub: 'Raked at Saltmere. Salt licks for the hunting ground.' });
 
 /* ---------- lures (Cooking → Lures): one is laid on every hunt ---------- */
@@ -75,7 +75,7 @@ D.HUNT_LURES = [
   ['fishoil_bait', 'Fish-oil bait', '#8aa0a8', 34, 60, { raw_herring: 2, tallow: 1 }, 'herring rendered down in fat'],
   ['honey_cake', 'Honey cake', '#e8a830', 46, 80, { honey: 1, crop_wheat: 2 }, 'honey baked into wheat']
 ].map(([id, name, col, lvl, xp, inp, smell]) => {
-  item(id, { name, type: 'craft', ic: 'bait', col, val: 2 + Math.round(lvl / 6), lure: true, sub: `A hunting lure: ${smell}. One is laid on each hunt.` });
+  item(id, { name, type: 'craft', ic: 'bait', col, val: 2 + Math.round(lvl / 6), lure: true, sub: `${DQ.cap(smell)}. One goes down on every hunt.` });
   recipe({ id: 'cook_' + id, skill: 'cooking', tab: 'Lures', name, lvl, xp, t: 2000, in: inp, out: { [id]: 10 }, ev: 'cook' });
   return { id, name, lvl, smell };
 });
@@ -95,7 +95,7 @@ item('honey_bait', { name: 'Honey bait', type: 'craft', ic: 'bait', col: '#e0a83
 item('smoked_lure', { name: 'Smoked bait', type: 'craft', ic: 'bait', col: '#8a5a4a', val: 22, bait: true });
 item('moonlit_lure', { name: 'Moonlit bait', type: 'craft', ic: 'bait', col: '#a8c0f0', val: 40, bait: true });
 D.CAPTURE_BAIT = BAIT_RECIPES.map(b => b[0]);
-BAIT_RECIPES.forEach(([id, lvl, xp, inp], i) => { D.ITEMS[id].sub = `Capture bait for ${D.HUNT_TIERS[i].name} beasts (Beastmastery ${D.HUNT_TIERS[i].lo}-${D.HUNT_TIERS[i].hi}). One is loaded into the tool on each try.`;
+BAIT_RECIPES.forEach(([id, lvl, xp, inp], i) => { D.ITEMS[id].sub = `For ${D.HUNT_TIERS[i].name} beasts (Beastmastery ${D.HUNT_TIERS[i].lo}–${D.HUNT_TIERS[i].hi}). One is used on every try.`;
   recipe({ id: 'cook_' + id, skill: 'cooking', tab: 'Bait', name: D.ITEMS[id].name, lvl, xp, t: 2400, in: inp, out: { [id]: 6 }, ev: 'cook' }); });
 
 /* ---------- capture tools (Crafting and Smithing): a beast is caught in the tool that suits it ----------
@@ -112,12 +112,12 @@ D.CAPTURE_TOOLS = {
 D.CAPTURE_KINDS = { small: 'Small beasts', winged: 'Winged beasts', hoofed: 'Hoofed beasts', fierce: 'Fierce beasts', spirit: 'Spirits' };
 D.captureToolFor = (kind, bl) => { const rows = D.CAPTURE_TOOLS[kind] || D.CAPTURE_TOOLS.small; let t = rows[0][0]; for (const [id, from] of rows) if (bl >= from) t = id; return t; };
 const tool = (id, name, col, val, sub) => item(id, { name, type: 'craft', ic: 'beastmastery', col, val, captureTool: true, sub });
-tool('fowling_net', 'Fowling net', '#c8b890', 40, 'A capture net for winged beasts below Beastmastery 60.');
-tool('rope_halter', 'Rope halter', '#b08a5a', 70, 'A capture halter for hoofed beasts below Beastmastery 60.');
-tool('warded_snare', 'Warded snare', '#8ab0c8', 90, 'A rune-warded snare for spirits below Beastmastery 60.');
-tool('mithril_halter', 'Mithril halter', '#6c7fe0', 260, 'A capture halter for hoofed beasts from Beastmastery 60.');
-item('ironjaw_cage', { name: 'Iron-jaw cage', type: 'craft', ic: 'beastmastery', col: '#8a8f98', val: 260, captureTool: true, sub: 'A capture cage for fierce beasts.' });
-item('starwoven_net', { name: 'Starwoven net', type: 'craft', ic: 'beastmastery', col: '#b8a8e8', val: 620, captureTool: true, sub: 'A capture net for winged beasts from Beastmastery 60.' });
+tool('fowling_net', 'Fowling net', '#c8b890', 40, 'For winged beasts, below Beastmastery 60.');
+tool('rope_halter', 'Rope halter', '#b08a5a', 70, 'For hoofed beasts, below Beastmastery 60.');
+tool('warded_snare', 'Warded snare', '#8ab0c8', 90, 'Rune-warded, for spirits below Beastmastery 60.');
+tool('mithril_halter', 'Mithril halter', '#6c7fe0', 260, 'For hoofed beasts, from Beastmastery 60.');
+item('ironjaw_cage', { name: 'Iron-jaw cage', type: 'craft', ic: 'beastmastery', col: '#8a8f98', val: 260, captureTool: true, sub: 'For fierce beasts. Mind your fingers.' });
+item('starwoven_net', { name: 'Starwoven net', type: 'craft', ic: 'beastmastery', col: '#b8a8e8', val: 620, captureTool: true, sub: 'For winged beasts, from Beastmastery 60.' });
 for (const k of ['ironjaw_cage', 'starwoven_net']) { delete D.ITEMS[k].trap; delete D.ITEMS[k].huntTrap; }
 recipe({ id: 'craft_fowling_net', name: 'Fowling net', skill: 'crafting', tab: 'Tools', lvl: 14, xp: 70, t: 3000, in: { string: 4, down: 2 }, out: { fowling_net: 1 }, ev: 'craft' });
 recipe({ id: 'craft_warded_snare', name: 'Warded snare', skill: 'crafting', tab: 'Tools', lvl: 24, xp: 105, t: 3000, in: { string: 3, rune: 10, antler: 1 }, out: { warded_snare: 1 }, ev: 'craft' });

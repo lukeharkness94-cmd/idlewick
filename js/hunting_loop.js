@@ -29,7 +29,7 @@ Q.KIND_EXT.train={...train0,
 // Companion use supplies a repeatable Beastmastery path after fieldwork moves to Hunting.
 const victory0=Q.beastVictory;
 Q.beastVictory=f=>{const assigned=Q.beastActive();victory0(f);if(!Q.forecasting&&assigned&&Q.skillUnlocked('beastmastery')&&Number.isFinite(f?.heroXp)&&f.heroXp>0)Q.addXp('beastmastery',f.heroXp*.25);};
-if(Q.usesOf){const uses0=Q.usesOf;Q.usesOf=id=>{const trap=D.FIELD_TRAPS.find(t=>t.id===id),use=trap?{k:'field',text:`Fieldwork gear: Hunting ${trap.lvl}, ${Math.round(trap.break*100)}% break chance${trap.focus?'; can be set for one material':''}. Fieldwork sets the best trap you own.`,go:{do:'go',a:'hunting',label:'Hunting'}}:id==='live_trap'||id==='rune_trap'?{k:'expedition',text:'Consumed when sending an egg expedition from the Trapper.',go:{do:'go',a:'beastmastery',label:'Beastmastery'}}:null;return use?[use,...uses0(id)].slice(0,3):uses0(id);};}
+if(Q.usesOf){const uses0=Q.usesOf;Q.usesOf=id=>{const trap=D.FIELD_TRAPS.find(t=>t.id===id),use=trap?{k:'field',text:`Fieldwork trap from Hunting ${trap.lvl}, breaks ${Math.round(trap.break*100)}% of the time${trap.focus?'; can aim for one material':''}. Fieldwork uses your best trap.`,go:{do:'go',a:'hunting',label:'Hunting'}}:null;return use?[use,...uses0(id)].slice(0,3):uses0(id);};}
 // Existing active fieldwork resumes with its original kind/id; earlier Beastmastery XP is untouched.
 const resume0=Q.resumeAfterLoad;
 Q.resumeAfterLoad=()=>{if(Q.isFieldHunt(S().act)&&S().unlocked.beastmastery)S().unlocked.hunting=true;return resume0();};

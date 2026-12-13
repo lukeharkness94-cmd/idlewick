@@ -13,10 +13,10 @@ DQ.discovered = id => !!disc()[id];
 const relic = (id, name, col, ic, desc) => { D.ITEMS[id] = { id, name, col, ic, val: 0, type: 'relic', desc }; };
 relic('weathered_map', 'Weathered map', '#c8a870', 'scroll', 'A bark-stained map of the old Bramble Mill.');
 relic('rusted_lantern', 'Rusted lantern', '#b0784a', 'fire', 'A miner’s lantern stamped with a lamplighter’s mark.');
-relic('star_shard', 'Star shard', '#bfe8ff', 'gem', 'A splinter of fallen starlight, cool to the touch.');
+relic('star_shard', 'Star shard', '#bfe8ff', 'gem', 'A splinter off a fallen star. Still cold, which seems wrong.');
 relic('millers_bell', 'The Miller’s Bell', '#d8b050', 'bell', 'It rang for every harvest at the Bramble Mill.');
 relic('lamplighter_lens', 'Lamplighter’s Lens', '#ffe08a', 'gem', 'A crystal lens that gathers light from nothing at all.');
-relic('star_heart', 'Star-heart', '#e2d4ff', 'star', 'The warm heart of a fallen star.');
+relic('star_heart', 'Star-heart', '#e2d4ff', 'star', 'The middle of a fallen star. Warm, like a loaf just out of the oven.');
 
 /* ---------- Discoveries ----------
    when(ev, key) decides eligibility; rate is the per-action chance; pity guarantees it after that many eligible actions. */
