@@ -146,7 +146,7 @@ const ROUTE = {
     return { label: 'Fight it', page: 'combat', key: 'combat', id, go: () => { UI.taskChoice.combat = id; open('combat'); } }; },
   recipe: id => { const r = D.RECIPES[id]; if (!r) return null; const sk = r.skill, page = D.SK[sk].page || sk;
     /* the shared recipe route (ux_update.js, crosslinks.js): its category and row, the page's recipe workspace
-       (Herbalism's Preparations, Enchanting's Inscribe & infuse, Exploration's Surveys) and the card itself */
+       (Herbalism's Preparations, Enchanting's Gems & infusions, Exploration's Surveys) and the card itself */
     return { label: 'Go there', page, key: sk, id, go: () => { UI.taskChoice[sk] = id; UI.focusTask(page, id); } }; },
   crop: id => ({ label: 'Go there', page: 'farming', key: 'seed', id, go: () => { UI.seed = id; UI.farmRoute = id; UI.estateTab = 'seeds'; UI.estateSection = 'seeds'; UI.tab.farmSection = 'crops';
     UI.estateSeedPage = farmPage(D.CROPS.filter(c => Q.have('seed_' + c.id)), id, innerWidth <= 860 ? 4 : 6); open('farming'); if (UI.estateSection !== 'seeds') { UI.estateSection = 'seeds'; UI.render(false); } } }),

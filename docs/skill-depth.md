@@ -362,13 +362,13 @@ Reward checkpoints in unlock order: 10 Cold steep · 20 Weather herbs · 30 Deco
 | 1 | Mark one worn piece | Skill decision | Choose the individual copy that should carry the inscription. |
 | 1 | Send it home | Skill decision | Choose Homeward to bank that copy when you take it off. |
 | 1 | Protect a keeper | Skill decision | Choose Merchant’s ward to protect that copy from bulk sales. Each inscription costs five runes and one sapphire. |
-| 10 | Rune grades | Shared | 1% of batches are masterworks: one extra. |
+| 10 | Working grades | Shared | 1% of batches are masterworks: one extra. |
 | 30 | Quiet hours | Shared | Each working takes best in one weather or at one hour: then you are 15% more likely to make two at once and make masterworks three times as often. |
-| 60 | Commissions | Shared | Orders for runes and infusions from people you know. |
+| 60 | Commissions | Shared | Orders for gems and infusions from people you know. |
 | 90 | Starmetal infusions | Shared | Starmetal gear, one piece a level from 90. |
 | 99 | Your sigil | Shared | Pick your working: when you make it you make masterworks twice as often and are 10% more likely to make two at once. |
 
-Reward checkpoints in unlock order: 10 Rune grades · 20 Slow inking · 30 Quiet hours · 40 Records · 50 Rune burning · 60 Commissions · 70 A humming rune · 80 First enchanter’s sigil · 90 Starmetal infusions · 99 Your sigil.
+Reward checkpoints in unlock order: 10 Working grades · 20 Slow inking · 30 Quiet hours · 40 Records · 50 Rune burning · 60 Commissions · 70 A humming rune · 80 First enchanter’s sigil · 90 Starmetal infusions · 99 Your sigil.
 
 ### Scholarship
 

@@ -15,7 +15,9 @@ potion('field_ward','Field ward','shield','#a4a8d4','specialGuard',.9,'Boss and 
 potion('trail_ration','Packed fish supper','food','#c59a65','sailingCargo',1.25,'Voyage cargo has a 25% chance to return an extra stack for 20 minutes');
 recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'Runes',name:'Copper rune batch',note:'Inscribe copper over a charcoal fire. Mine copper and cut ordinary timber; no purchased runes or Crafting unlock is needed.'});
 recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,tab:'Runes',name:'Quartz rune batch',note:'Quartz holds more magic than copper, producing a larger batch from each inscription.'});
-recipe('inscribe_runes','enchanting',25,{ore_quartz:2,ore_moonstone:1},{rune:60},{xp:90,study:'rune_patterns',note:'An advanced batch unlocked by a practical Scholarship study.'});
+/* arcane runes are made only in Magic, where they are spent (owner, 13 Dec 2026: "Fix all three"); Enchanting's
+   workings turn two of a common gem into one of the next, the gems its ranks ask for, and spend Magic's runes */
+recipe('inscribe_runes','enchanting',25,{gem_sapphire:2,ore_quartz:2,rune:10},{gem_emerald:1},{xp:90,tab:'Gems',study:'rune_patterns',name:'Quartz-bound emerald',note:'Two sapphires go in. One emerald comes out. Nobody asks where the blue went.'});
 recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
 /* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */
@@ -46,8 +48,8 @@ for(const [id,base,town,chart,lvl]of [['reed_inlet','gull_rock','saltmere','char
 }
 recipe('cook_curators_picnic','cooking',20,{sardine:2,crop_onion:1,milk:1},{trail_ration:3},{lead:'museum',name:'Curator’s picnic',note:'Optional alternative: finish any museum wing OR survey three regions.'});
 recipe('cook_tower_provisions','cooking',30,{salmon:2,crop_potato:1},{trail_ration:3},{lead:'tower',name:'Lighthouse provisions',note:'Optional alternative: clear Saltmere tower floor 3 OR complete the coastal survey.'});
-recipe('craft_route_supplies','crafting',15,{log_birch:2,ore_quartz:1},{rune:20},{lead:'plans',name:'Traveller’s inscription plan',note:'Optional plan: 25 merchant pickpockets OR the Mossbarrow survey. No theft is required.'});
-recipe('guild_rune_batch','enchanting',99,{ore_quartz:4,ore_moonstone:1},{rune:80},{lead:'guild',name:'Guild inscription batch',note:'Optional specialist batch after completing the Enchanting guild pursuit.'});
+recipe('craft_route_supplies','crafting',15,{log_birch:2,string:1},{wooden_trap:2},{lead:'plans',name:'Birch traps',note:'Birch is light, so one go makes two. Fieldwork goes through them.'});
+recipe('guild_rune_batch','enchanting',99,{gem_ruby:2,ore_moonstone:1,rune:40},{gem_diamond:1},{tab:'Gems',lead:'guild',name:'Guild diamond',note:'The guild’s own working: two rubies and a moonstone, pressed clear.'});
 })();
 
 (() => {

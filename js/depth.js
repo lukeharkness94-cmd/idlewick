@@ -98,7 +98,7 @@ const addRecipe = r => { if (D.RECIPES[r.id]) return; r.lvl = freeLvl(r); D.RECI
   const u = D.UNL[r.skill] = D.UNL[r.skill] || {}; (u[r.lvl] = u[r.lvl] || []).includes(r.name) || u[r.lvl].push(r.name); };
 DQ.depthAddRecipe = addRecipe;
 addRecipe({ id: 'cook_pressed_bait', skill: 'cooking', tab: 'Lures', name: 'Pressed fish-oil bait', lvl: 52, xp: 70, t: 2000, in: { fish_oil: 2, tallow: 1 }, out: { fishoil_bait: 10 }, ev: 'cook', depthBy: true });
-addRecipe({ id: 'enchant_resin_wash', skill: 'enchanting', tab: 'Field supplies', name: 'Resin rune wash', lvl: 52, xp: 80, t: 4000, in: { resin: 3, ore_quartz: 1 }, out: { rune: 30 }, ev: 'craft', depthBy: true, note: 'Resin seals the ink into the stone.' });
+addRecipe({ id: 'enchant_resin_wash', skill: 'enchanting', tab: 'Gems', name: 'Resin-warmed ruby', lvl: 52, xp: 80, t: 4000, in: { gem_emerald: 2, resin: 3, rune: 20 }, out: { gem_ruby: 1 }, ev: 'craft', depthBy: true, note: 'Warm resin turns the green to red. The bench smells of pine for a week.' });
 addRecipe({ id: 'brew_sap_draught', skill: 'herbalism', tab: 'Field supplies', name: 'Sap-sweetened draught', lvl: 52, xp: 75, t: 4000, in: { sap: 3 }, out: { calming_draught: 2 }, ev: 'brew', depthBy: true });
 addRecipe({ id: 'smelt_dust_iron', skill: 'smithing', tab: 'Bars', name: 'Sintered iron bar', lvl: 52, xp: 14, t: 2600, in: { ore_dust: 5 }, out: { bar_iron: 1 }, ev: 'smelt', depthBy: true });
 addRecipe({ id: 'craft_sinew_string', skill: 'crafting', tab: 'Leather', name: 'Sinew string', lvl: 57, xp: 10, t: 1800, in: { sinew: 1 }, out: { string: 4 }, ev: 'craft', depthBy: true });
@@ -293,12 +293,12 @@ D.DEPTH = {
     st(90, 'Panacea', 'legend', 'Cold steeping a blend in its own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(99, 'Your remedy', 'own', 'Pick your brew: when you make it you make masterworks twice as often and are 10% more likely to make two at once.')],
   enchanting: [
-    st(10, 'Rune grades', 'quality', '1% of batches are masterworks: one extra.'),
+    st(10, 'Working grades', 'quality', '1% of batches are masterworks: one extra.'),
     st(20, 'Slow inking', 'method', 'Slow inking: you earn 10% more XP and make masterworks twice as often, but work 15% slower.', 'slow_ink'),
     st(30, 'Quiet hours', 'cond', 'Each working takes best in one weather or at one hour: then you are 15% more likely to make two at once and make masterworks three times as often.'),
     st(40, 'Records', 'record', 'Your masterworks are kept per working.'),
     st(50, 'Rune burning', 'method', 'Rune burning: you work 15% faster, but earn 15% less XP and make fewer masterworks.', 'runeburn'),
-    st(60, 'Commissions', 'commission', 'Orders for runes and infusions from people you know.'),
+    st(60, 'Commissions', 'commission', 'Orders for gems and infusions from people you know.'),
     st(70, 'A humming rune', 'event', 'The stone hums: double for a few workings and a small gift.'),
     st(80, 'First enchanter’s sigil', 'legend', 'Slow inking in a working’s own weather or hour: a small chance of a legendary find, certain within 2,500 tries.'),
     st(90, 'Starmetal infusions', 'have', 'Starmetal gear, one piece a level from 90.', { unl: 'Starmetal dagger' }),
@@ -399,7 +399,7 @@ D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
 /* plain words for each skill: what a double gives, and what one action is called (owner: "Chance of finding a rare ×2",
    "Doubles your catch for 6 more casts") */
 D.DEPTH_WORDS = { fishing: ['catch', 'casts'], woodcutting: ['logs', 'swings'], mining: ['ore', 'swings'], thieving: ['coins', 'lifts'], farming: ['harvest', 'harvests'], hunting: ['drops', 'catches'],
-  cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['runes', 'workings'],
+  cooking: ['dishes', 'batches'], smithing: ['pieces', 'heats'], crafting: ['pieces', 'pieces'], carpentry: ['pieces', 'jobs'], herbalism: ['brews', 'batches'], enchanting: ['pieces', 'workings'],
   research: ['XP', 'studies'], sailing: ['loot', 'voyages'], exploration: ['finds', 'walks'], beastmastery: ['XP', 'sessions'], athletics: ['XP', 'laps'], melee: ['XP', 'drills'], ranged: ['XP', 'drills'], magic: ['XP', 'casts'] };
 const words = sk => D.DEPTH_WORDS[sk] || ['yield', 'actions'];
 const rarePhrase = sk => MAKERS_SET.has(sk) ? 'Chance of a masterwork' : 'Chance of finding a rare';
@@ -754,7 +754,7 @@ const deliverables = sk => { const L = lvl(sk), out = [];
   else if (sk === 'sailing') { for (const v of D.VOYAGES || []) { if (v.lvl > L || (DQ.KIND_EXT && DQ.KIND_EXT.sail && DQ.KIND_EXT.sail.check(v.id))) continue; const d = v.loot.find(x => x[2] >= .5 && doublable(x[0])); if (d) out.push({ item: d[0], each: (d[1][0] + d[1][1]) / 2 * d[2], xp: v.xp, lvl: v.lvl }); } }
   else if (sk === 'exploration') { for (const s of D.SURVEYS || []) { const r = D.RECIPES['observe_' + s.town]; if (!r || r.lvl > L || (DQ.recipeGate && DQ.recipeGate(r))) continue; out.push({ item: s.material, each: r.out[s.material] || 1, xp: r.xp, lvl: r.lvl }); } }
   else { for (const r of Object.values(D.RECIPES)) { if (r.skill !== sk || r.once || r.lvl > L || r.skill === 'exploration') continue; if (DQ.recipeDiscovered && !DQ.recipeDiscovered(r)) continue; if (DQ.recipeGate && DQ.recipeGate(r)) continue;
-      const o = Object.keys(r.out)[0], it = D.ITEMS[o]; if (!it || it.type === 'tool' || it.type === 'boat' || it.unique) continue; out.push({ item: o, each: r.out[o], xp: r.xp, lvl: r.lvl, gear: !!it.slot }); } }
+      const o = Object.keys(r.out)[0], it = D.ITEMS[o]; if (!it || it.type === 'tool' || it.type === 'boat' || it.unique) continue; out.push({ item: o, each: r.out[o], xp: r.xp, lvl: r.lvl, gear: !!it.slot || it.type === 'gem' }); } }
   /* the best few things for your level, by level */
   return out.sort((a, b) => b.lvl - a.lvl).slice(0, 6); };
 const killables = sk => { const cl = DQ.combatLvl ? DQ.combatLvl() : lvl(sk), kills = (S().beast || {}).kills || {}, taken = new Set(Object.entries(Z().comm).filter(([k, c]) => k !== sk && c.mon).map(([, c]) => c.mon));
@@ -770,6 +770,7 @@ const countJob = sk => sk === 'thieving' ? { what: 'clean lifts', n: 25 + Math.f
 const makeOrder = sk => { const c = CFG[sk]; if (!c || !c.comm) return null; const f = giverFor(sk); if (!f) return null; const z = Z(), done = z.orders[sk] || 0, L = lvl(sk);
   const base = { giver: f.n, at: GT(), done: 0 };
   if (c.comm === 'deliver') { const list = deliverables(sk); if (!list.length) return null; const d = list[(hash(sk) + done) % list.length];
+    /* gear and gems (Enchanting's workings eat two gems for one) are ordered a few at a time */
     const acts = d.gear ? 2 + Math.floor(L / 25) : 8 + Math.floor(L / 5), n = Math.max(1, Math.round(acts * d.each)), it = D.ITEMS[d.item];
     return Object.assign(base, { type: 'deliver', item: d.item, n, coins: Math.round(n * Math.max(1, it.val || 1) * 1.5 + 15 + L * 2), xp: Math.round(acts * d.xp * 1.25) }); }
   if (c.comm === 'count') { const j = countJob(sk); return Object.assign(base, { type: 'count', what: j.what, n: j.n, coins: Math.round(40 + L * 8), xp: Math.round(j.n * j.xpEach) }); }

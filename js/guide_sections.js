@@ -46,7 +46,7 @@ const ORDER = {
   'recipe:cooking': ['Fish', 'Roasts & game', 'Farmhouse dishes', 'Provisions & feed', 'Hunting lures', 'Bait'],
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
-  'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Infusions', 'Field supplies'],
+  'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Gems', 'Infusions'],
   'recipe:herbalism': ['Decoctions', 'Field supplies'], 'recipe:exploration': ['Surveys', 'Observations'], 'recipe:magic': ['Runes']
 };
 /* which section an entry of a chapter goes in; e is the guide's entry (js/guide_materials.js) */

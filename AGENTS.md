@@ -796,8 +796,11 @@ dated line to the history file.
   .65 × Attack. Old ids (attack, strength) alias to `melee`; old saves start Attack at their best style. Gear reads
   Accuracy, Attack, Defence and Spell power. Melee and Ranged pages have their book (techniques/shots, one chosen per
   style, power-neutral trade-offs) and a practice yard (drills: no Health XP, loot or kills); Magic has Spellbook
-  (opens first), Runes and Alchemy. A new art, spell or weapon must not add net power without re-running the boss and
-  PARITY sims (plain hero about 70% at a boss's gate, prepared about 95%).
+  (opens first), Runes and Alchemy. Arcane runes are made only on Magic's Runes tab (owner, 13 Dec 2026: "Fix all
+  three"); other skills spend them and never make them: Enchanting's Gems workings turn two of a gem into the next
+  (sapphires to emerald, emeralds to ruby, rubies to diamond) and Crafting's Birch traps recipe makes fieldwork traps.
+  A new art, spell or weapon must not add net power without re-running the boss and PARITY sims (plain hero about 70%
+  at a boss's gate, prepared about 95%).
 - **Defence and Health are attributes** (owner, 4 Dec 2026): neither has a rail row, a page or a stance. Every fight
   trains them (`D.ATTR_XP`, 4/3 a point of damage each, as the weapon's skill): Health is paid when the creature
   falls, Defence half on each blow turned aside and the rest for coming through the fight; a retreat or defeat pays

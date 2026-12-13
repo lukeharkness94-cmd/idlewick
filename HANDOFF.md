@@ -1988,3 +1988,19 @@ player queues up to three drills per beast (10 minutes each, paid in food at a f
 - New: docs/redundancy-matrix.md (each skill's one core and a verdict per overlapping pair; real overlaps found:
   Dodge and Defence, Speed and accuracy, arcane runes made in three skills, Ranged and Hunting in the player's head)
   and docs/handoff-trim-plan.md (a proposal; nothing trimmed until the owner picks).
+## Runes made in Magic only (13 Dec 2026)
+
+Owner: "Fix all three" (docs/redundancy-matrix.md). Arcane runes (`rune`) are made only by Magic → Runes (`craft_runes`
+Magic 1, `quartz_runes` Magic 10); every other skill spends them. The recipes that made them elsewhere keep their ids,
+levels, gates, mastery and guide topics, and change output (js/crosslinks_data.js, js/depth.js):
+
+- Enchanting's tab is now Gems & infusions (`U.tab['cross:enchanting']` is still `inscribe`); its three workings sit in
+  the Gems group and turn two of a gem into the next, the gems its ranks ask for: `inscribe_runes` Quartz-bound emerald
+  (25, the Practical rune patterns study; 2 sapphires + 2 quartz + 10 runes), `enchant_resin_wash` Resin-warmed ruby
+  (52, resin's by-product use; 2 emeralds + 3 resin + 20 runes), `guild_rune_batch` Guild diamond (99, guild lead;
+  2 rubies + 1 moonstone + 40 runes). Each eats more gem value than it makes, so gems stay as scarce as before.
+- Crafting's `craft_route_supplies` is now Birch traps (15, plans lead): 2 birch + 1 string → 2 wooden traps.
+- Enchanting commissions order gems a few at a time, like gear (`deliverables` in js/depth.js); the depth words say
+  "pieces" (`D.DEPTH_WORDS.enchanting`) and step 10 is Working grades.
+- Tests: `tests/crosslinks.cjs` (no rune recipe outside Magic, the new outputs), `tests/crosslinks-ui.cjs` (the whole
+  build, the tab). Economy sim unchanged (it makes no runes).
