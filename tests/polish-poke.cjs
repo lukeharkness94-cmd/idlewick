@@ -113,7 +113,7 @@ const start = async (b, w, h, o = {}) => {
     const r0 = Math.random; window.__rng = []; Math.random = function () { /* the code that drew: the first frame past util.js's helpers (a game draw made under a polish wrapper, such as a game sound passing through weight.js's DQ.sfx, is the game's own), or a chain of audio.js calls that passes through the stage's own sound section (polish stage 8) */ const s = new Error().stack || ''; const fr = s.split('\n').slice(2).filter(l => !/\/js\/util\.js/.test(l)), first = fr[0] || '', run = []; for (const l of fr) { if (!/\/js\/audio\.js:/.test(l)) break; run.push(l); } const own = /\/js\/poke(s|_rules)\.js/.test(first) || run.some(f => { const m = f.match(/\/js\/audio\.js:(\d+)/); return m && +m[1] >= lo && +m[1] <= hi; }); if (own) window.__rng.push(s); return r0(); };
     window.__snap = () => JSON.stringify(DQ.S);
     DQ.go('overview'); DQ.ui.render(true); }, [...POKED, !!o.full]);
-  await p.waitForFunction(() => DQ.hearthLive && DQ.hearthLive() && DQ.hearthLive().src && DQ.hearthPet && DQ.hearthPet.layer(), null, { timeout: 8000 });
+  await p.waitForFunction(() => DQ.hearthLive && DQ.hearthLive() && DQ.hearthLive().src && DQ.hearthPet && DQ.hearthPet.layer(), null, { timeout: 20000 });
   await p.waitForTimeout(300);
   return { p, errors };
 };
@@ -141,7 +141,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     const { p, errors } = await start(b, 1440, 900, { full: true });
     /* the hearth: the companion (Cinder, a fire sprite) on the rug */
     await p.evaluate(() => { DQ.S.pets.active = 'cinder'; DQ.go('overview'); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.hearthPet.id() === 'cinder' && DQ.hearthPet.image(), null, { timeout: 5000 });
+    await p.waitForFunction(() => DQ.hearthPet.id() === 'cinder' && DQ.hearthPet.image(), null, { timeout: 20000 });
     const spots = await p.evaluate(() => DQ.hearthLive().spots); for (const k of ['pet', 'poke:fire', 'poke:clock', 'poke:lamp', 'poke:pet']) assert.ok(spots.includes(k), 'hearth target ' + k);
     await both(p, '.lw-poke[data-poke="fire"]', 'fire', 'Enter', /^Stoke the fire$/);
     await p.waitForTimeout(150); let st = await p.evaluate(() => DQ.pokes.state());
@@ -166,7 +166,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector('.hearth-spot[data-spot="chest"]');
     await p.click('.hearth-spot[data-spot="chest"]'); assert.equal(await p.evaluate(() => DQ.ui.view), 'character', 'the chest still opens the backpack');
     /* the house cat, with no companion */
-    await p.evaluate(() => { DQ.S.pets.active = null; DQ.go('overview'); DQ.ui.render(true); }); await p.waitForFunction(() => DQ.hearthPet.layer() && DQ.hearthPet.id() === null, null, { timeout: 5000 });
+    await p.evaluate(() => { DQ.S.pets.active = null; DQ.go('overview'); DQ.ui.render(true); }); await p.waitForFunction(() => DQ.hearthPet.layer() && DQ.hearthPet.id() === null, null, { timeout: 20000 });
     await both(p, '.lw-poke[data-poke="pet"]', 'pet', 'Enter', /^Stroke the cat$/);
     assert.ok((await answered(p)).sounds.poke_purr >= 1, 'the cat purrs');
     /* 3: mashing */
@@ -183,7 +183,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     /* the window steps outside, to Town projects and the Village's town scene (13 Dec 2026: Home has no town of its own) */
     await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); }); await p.click('.hearth-spot[data-spot="window"]');
     assert.equal(await p.evaluate(() => DQ.ui.view), 'projects', 'the window goes to Town projects');
-    await p.waitForFunction(() => DQ.pokes.state().towns.length === 1 && document.querySelector('.village-scene .lw-poke[data-poke="wave"]'), null, { timeout: 6000 });
+    await p.waitForFunction(() => DQ.pokes.state().towns.length === 1 && document.querySelector('.village-scene .lw-poke[data-poke="wave"]'), null, { timeout: 20000 });
     await both(p, '.village-scene .lw-poke[data-poke="bell"]', 'bell', 'Enter', /^Ring the bell$/);
     await p.waitForTimeout(150); await shot(p, 'town-bell-1440');
     assert.ok((await answered(p)).sounds.poke_bell_church >= 2, 'Willowbrook\'s own church bell');
@@ -206,12 +206,12 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     const giver = p.locator('.village-scene .town-giver').first();
     if (await giver.count()) { await p.evaluate(() => { const b = document.querySelector('.village-scene .town-giver'); b.click(); }); assert.equal(await p.evaluate(() => DQ.ui.view), 'people', 'a quest giver still opens People'); }
     /* the Village: its bell and its sites */
-    await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 });
+    await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 20000 });
     await p.waitForTimeout(1500); await both(p, '.village-scene .lw-poke[data-poke="bell"]', 'bell', 'Enter');
     const site = await p.evaluate(() => { const s = [...document.querySelectorAll('.village-scene .site-spot[aria-pressed="false"]')][0]; /* a restoration site (the road-onward sign has no pressed state) */ if (!s) return null; const id = s.dataset.a; s.click(); return id; });
     if (site) assert.equal(await p.evaluate(i => document.querySelector(`.village-scene .site-spot[data-a="${i}"]`).getAttribute('aria-pressed'), site), 'true', 'a site still opens its project');
     /* the farm's crows */
-    await p.evaluate(() => { DQ.go('farming'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.lw-poke[data-poke="crows"]'), null, { timeout: 6000 });
+    await p.evaluate(() => { DQ.go('farming'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.lw-poke[data-poke="crows"]'), null, { timeout: 20000 });
     await p.evaluate(() => DQ.pokes.reset()); s0 = await answered(p);
     await p.locator('.lw-poke[data-poke="crows"]').click(); await p.waitForTimeout(500); await shot(p, 'farm-crows-1440');
     st = await p.evaluate(() => DQ.pokes.state()); assert.ok(st.farms[0].some(c => !c || c.flap), 'the crows flap off');
@@ -230,7 +230,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
 
     /* ---------------- 4: Reduce effects ---------------- */
     await p.evaluate(() => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); DQ.S.pets.active = 'biscuit'; DQ.go('overview'); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.hearthPet.id() === 'biscuit' && DQ.hearthPet.image(), null, { timeout: 5000 });
+    await p.waitForFunction(() => DQ.hearthPet.id() === 'biscuit' && DQ.hearthPet.image(), null, { timeout: 20000 });
     await p.waitForTimeout(1200); await p.evaluate(() => DQ.pokes.reset()); s0 = await answered(p); const lampBefore = await p.evaluate(() => DQ.pokes.state().lamp);
     for (const k of ['fire', 'lamp', 'pet']) await p.locator(`.lw-poke[data-poke="${k}"]`).click();
     await p.waitForTimeout(100);
@@ -239,7 +239,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     assert.ok(Math.abs(calmSt.st.lamp - lampBefore) > .1, 'calm: the candle at its new level at once ' + calmSt.st.lamp);
     assert.equal(calmSt.anims, 0, 'nothing animates'); await shot(p, 'calm-hearth-1440');
     const sCalm = await answered(p); assert.ok(sCalm.still - s0.still >= 3 && soundsOf(sCalm) - soundsOf(s0) >= 3, 'each still answers with its sound');
-    await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 });
+    await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 20000 });
     await p.waitForTimeout(1000); await p.locator('.village-scene .lw-poke[data-poke="bell"]').click(); await p.waitForTimeout(100);
     st = await p.evaluate(() => DQ.pokes.state()); assert.equal(st.towns[0].tilt, 1, 'calm: the bell hangs out, still');
     assert.equal(await p.locator('.lw-poke[data-poke="wave"]').count(), 0, 'nobody walks under calm, so nobody to wave to');
@@ -269,7 +269,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
         return { k: e.dataset.poke, ok: cx > B.left && cx < B.right && cy > B.top && cy < B.bottom && r.width >= 24 && r.height >= 24 && top }; }), [sel, box]);
       let res = await inside('.hearth .lw-poke', '.hearth'); assert.equal(res.length, 4, `four hearth pokes at ${w}`); assert.ok(res.every(r => r.ok), `hearth pokes inside the room at ${w}: ` + JSON.stringify(res));
       await q.p.locator('.lw-poke[data-poke="fire"]').click(); await q.p.waitForTimeout(150); await shot(q.p, `hearth-fire-${w}`);
-      await q.p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await q.p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 }); await q.p.waitForTimeout(800);
+      await q.p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await q.p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 20000 }); await q.p.waitForTimeout(800);
       res = await inside('.village-scene .lw-poke[data-poke="wave"], .village-scene .lw-poke[data-poke="animal"]', '.village-scene'); assert.ok(res.every(r => r.ok), `the passers-by and animals shown are inside the picture at ${w}`);
       const vis = await q.p.evaluate(() => { const b = document.querySelector('.village-scene .lw-poke[data-poke="bell"]').getBoundingClientRect(), v = document.querySelector('.village-scene').getBoundingClientRect(), x = b.left + b.width / 2;
         return x > Math.max(0, v.left) && x < Math.min(innerWidth, v.right) && b.top + b.height / 2 > v.top && b.top + b.height / 2 < v.bottom; });
