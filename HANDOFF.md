@@ -1995,7 +1995,7 @@ Magic 1, `quartz_runes` Magic 10); every other skill spends them. The recipes th
 levels, gates, mastery and guide topics, and change output (js/crosslinks_data.js, js/depth.js):
 
 - Enchanting's tab is now Gems & infusions (`U.tab['cross:enchanting']` is still `inscribe`); its three workings sit in
-  the Gems group and turn two of a gem into the next, the gems its ranks ask for: `inscribe_runes` Quartz-bound emerald
+  the Gems group and turn two of a gem into the next, the gems its ranks ask for: `inscribe_runes` Quartz emerald
   (25, the Practical rune patterns study; 2 sapphires + 2 quartz + 10 runes), `enchant_resin_wash` Resin-warmed ruby
   (52, resin's by-product use; 2 emeralds + 3 resin + 20 runes), `guild_rune_batch` Guild diamond (99, guild lead;
   2 rubies + 1 moonstone + 40 runes). Each eats more gem value than it makes, so gems stay as scarce as before.

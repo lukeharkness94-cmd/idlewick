@@ -17,7 +17,7 @@ recipe('craft_runes','magic',1,{ore_copper:2,log_normal:2},{rune:16},{xp:6,tab:'
 recipe('quartz_runes','magic',10,{ore_quartz:3,log_normal:4},{rune:40},{xp:24,tab:'Runes',name:'Quartz rune batch',note:'Quartz holds more magic than copper, producing a larger batch from each inscription.'});
 /* arcane runes are made only in Magic, where they are spent (owner, 13 Dec 2026: "Fix all three"); Enchanting's
    workings turn two of a common gem into one of the next, the gems its ranks ask for, and spend Magic's runes */
-recipe('inscribe_runes','enchanting',25,{gem_sapphire:2,ore_quartz:2,rune:10},{gem_emerald:1},{xp:90,tab:'Gems',study:'rune_patterns',name:'Quartz-bound emerald',note:'Two sapphires go in. One emerald comes out. Nobody asks where the blue went.'});
+recipe('inscribe_runes','enchanting',25,{gem_sapphire:2,ore_quartz:2,rune:10},{gem_emerald:1},{xp:90,tab:'Gems',study:'rune_patterns',name:'Quartz emerald',note:'Two sapphires go in. One emerald comes out. Nobody asks where the blue went.'});
 recipe('cook_feed','cooking',1,{crop_potato:2,crop_onion:1},{feed:12},{xp:18});
 recipe('cook_grain_feed','cooking',15,{crop_wheat:2},{feed:12},{xp:30});
 /* bread baked from your own wheat (owner, 29 Nov 2026: "why can't I MAKE bread?"; it went into 21 recipes and could only be bought) */

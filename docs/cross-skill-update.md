@@ -14,7 +14,7 @@ Implements the approved skill-connections review through existing recipes, quest
 | Meal → cargo | Cooking 20, packed fish supper | Optional 20-minute provision: 25% chance of an extra voyage cargo stack, no direct extra coins/XP. |
 | Charts → voyages | Sailing 18/68 with Saltmere/Skyreach charts and boats | Optional Reed Inlet/Cloud Shoal; original voyages preserved. |
 | Old enchantment → new equipment | Enchanting → Equipment | Move a higher enchantment rank to equipped gear for 75 coins + 5 runes per rank. Source loses its enchantment across every same-ID copy. |
-| Evidence → advanced production | Scholarship | Quartz Guide evidence unlocks rune patterns (Enchanting's Quartz-bound emerald since 13 Dec 2026); potato evidence unlocks field mixtures. Exact links select the research family/rank. |
+| Evidence → advanced production | Scholarship | Quartz Guide evidence unlocks rune patterns (Enchanting's Quartz emerald since 13 Dec 2026); potato evidence unlocks field mixtures. Exact links select the research family/rank. |
 | Restoration → commissions | Repaired forge, inn, Saltmere boathouse | Optional themed bronze-bar/provision batches. Essential ordinary recipes remain available. |
 | Existing achievements → alternatives | Museum, surveys, merchant Guide, Saltmere tower, Enchanting guild | Alternative picnic/provision/inscription recipes; cosmetic Field curator/Mapmaker titles. No essential collection power gate. |
 | Missing materials → finite work | Recipe input routes with eligible workers | Plan 1/5/10 batches of missing gatherable inputs, without automatic production or spending. |
