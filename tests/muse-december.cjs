@@ -131,14 +131,30 @@ const { chromium } = require('playwright');
         broken: Object.values(D.RECIPES).flatMap(recipe => [...Object.keys(recipe.in), ...Object.keys(recipe.out)].filter(id => !D.ITEMS[id])),
         scent: Object.values(D.RECIPES).filter(recipe => recipe.out.trap_blend).map(recipe => recipe.id).sort(),
         honeyCake: D.RECIPES.lure_honey_cake?.lvl ?? Object.values(D.RECIPES).find(recipe => recipe.out.honey_cake)?.lvl,
-        loreMissing: D.MONLIST.filter(monster => !D.LORE[monster.id]?.note || !D.LORE[monster.id]?.legend).length
+        /* every creature the field guide shows, towers, hunting animals, mini-bosses and bosses included, has its own
+           note and a legend that is not the note again (owner, 13 Dec 2026); the beasts on the capture page a note */
+        loreGaps: D.MONLIST.filter(monster => { const L = D.LORE[monster.id]; return !L || !L.note || !L.legend || L.legend === L.note; }).map(monster => monster.id),
+        loreCount: D.MONLIST.filter(monster => { const L = D.LORE[monster.id]; return L && L.note && L.legend && L.legend !== L.note; }).length,
+        monCount: D.MONLIST.length,
+        mythGaps: (D.MYTHS || []).filter(beast => !D.LORE[beast.id]?.note).map(beast => beast.id)
       };
     });
+    assert.deepEqual(data.loreGaps, [], 'every creature needs a field note and its own legend');
+    assert.equal(data.loreCount, data.monCount, 'lore coverage equals the creature count');
+    assert.deepEqual(data.mythGaps, [], 'every beast on the capture page needs a note');
+    /* an unearned legend reads Undiscovered; an earned one shows its story */
+    const legendText = async kills => page.evaluate(n => {
+      DQ.S.beast.kills.lanternmoth = n; DQ.ui.openGuide('lanternmoth');
+      const box = [...document.querySelectorAll('.modal .fguide .gsec')].find(sec => /Legend/.test(sec.querySelector('.gh b')?.textContent || ''));
+      const text = box?.querySelector('.legend')?.textContent || ''; DQ.closeModal(); return text;
+    }, kills);
+    assert.equal(await legendText(1), 'Undiscovered');
+    assert.equal(await legendText(5000), (await page.evaluate(() => DQ.data.LORE.lanternmoth.legend)));
     assert.deepEqual(data.broken, []);
     assert.deepEqual(data.scent, ['blend_studied_scent', 'blend_trail_scent']);
     assert.equal(data.honeyCake, 46);
     assert.deepEqual(errors, []);
-    console.log(`PASS goal board, story deadline, recipe identifiers and lure paths. ${data.loreMissing} lore pairs still missing.`);
+    console.log(`PASS goal board, story deadline, recipe identifiers, lure paths and lore for all ${data.monCount} creatures.`);
   } finally {
     await browser.close();
   }

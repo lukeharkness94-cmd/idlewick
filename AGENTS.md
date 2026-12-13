@@ -895,7 +895,11 @@ dated line to the history file.
 - **Field guide** (`js/guide_materials.js`, `js/mastery.js`; chapters and sections owner 7 Dec 2026, `js/guide_sections.js`, docs/field-guide-plan.md, `tests/guide-sections.cjs`): the rail lists chapters only (Creatures as one chapter, regions as chips inside it and the gathering chapters); each chapter has one kind of section (creatures by family with Legends for bosses and challengers, fish by habitat, trees by tier, rocks by kind, recipes by use as on the skill's page, practice by style or course), every entry in exactly one; chapters, sections and region chips count things met (the bar) and entries filled; a section's undiscovered fold into one "N still to discover here" row led by the next one or two you can meet now; near its next entry is a brass ring, not words; filters are only the region chips, Near completion, Undiscovered and a search that never matches an unmet name, and Clear resets them; a Next up strip of at most five things you can do now leads to the activity, with no pop-up or badge. a creature's full page shows it large and by itself on the
   page like a drawn plate, no frame or box (owner, 29 Nov: "a much larger view", then "I don't want them in a portrait. I
   want them by themselves like someone's taken a photo or drawn them"; 192 px on desktop, 128 px on phones, a
-  whole-number scale of its drawing, a soft ground shadow; `tests/guide-portrait.cjs`); creatures have six entries; every fish, tree, ore, pocket,
+  whole-number scale of its drawing, a soft ground shadow; `tests/guide-portrait.cjs`); creatures have six entries. Every
+  creature (hunting animals, mini-bosses, bosses and tower floors too) has its own field note of one or two sentences and
+  a legend of three or four, never the note again (owner, 13 Dec 2026; `D.LORE` in js/lore.js, the hunting animals'
+  legends in `D.HUNT_LEGENDS`, a tower floor's under the creature it grew from in `D.TOWER_FLOOR_LORE`); until it is
+  earned the legend's slot reads Undiscovered; a new creature needs both (`tests/muse-december.cjs`). Every fish, tree, ore, pocket,
   recipe, crop, animal, brew, voyage and training has five (25/100/300/750/1,500: 2% faster each, 5% and 10% double at 3
   and 5), counted in `S.mast`. Every guide page lists its entries left to right in unlock order (owner, 28 Nov;
   `tests/guide-order.cjs`); one near its next entry is marked where it stands, never moved to the front. A thin brass bar on the thing itself; under the action button a labelled line ("Field

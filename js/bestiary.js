@@ -105,8 +105,11 @@ UI.openGuide = id => {
     ${sec(1, `<div class="chips">${UI.weakChips(m)}</div><p class="sm dim" style="margin:6px 0 0">${esc(DQ.typeRuleText(m))}</p>`)}
     ${sec(2, `<p>Health <b class="mono">${m.hp}</b> · Hits up to <b class="mono">${m.max}</b> · Carries <b class="mono">${m.coins[1] ? `${m.coins[0]}-${m.coins[1]}` : 'no'}</b> coins</p>`)}`;
   const carries = `<div class="gsec ${r.rank > 3 ? '' : 'part'}"><div class="gh"><b>${RANKS[3][1]}</b><small>${RANKS[3][2]}</small></div><div class="gdrops">${dr}</div></div>`;
+  /* until it is earned the legend's slot reads Undiscovered, never blank (owner, 13 Dec 2026); the ladder above says
+     how many more it needs */
+  const legendLocked = `<div class="gsec locked"><div class="gh">${ico('lock')}<b>${RANKS[5][1]}</b><small>${RANKS[5][2]}</small></div><p class="legend dim">Undiscovered</p></div>`;
   const story = `${sec(4, `<p>${esc(lore.note || 'No notes yet.')}</p>`)}
-    ${sec(5, `<p class="legend">${esc(lore.legend || '')}</p>`)}
+    ${r.rank > 5 ? sec(5, `<p class="legend">${esc(lore.legend || 'Undiscovered')}</p>`) : legendLocked}
     ${seen ? UI.slayerHtml(m) : ''}<p class="sm dim gstars">Slayer stars: <span class="stars">${'★'.repeat(DQ.beastStars(id))}${'☆'.repeat(3 - DQ.beastStars(id))}</span> (+${DQ.beastStars(id) * 4}% damage against it)</p>`;
   const body = `<div class="fguide"><div class="ghero">${ghead}${gladder}</div><div class="gcols"><div class="gcol gcol-know"><div class="gcol-h">Know it</div>${know}</div><div class="gcol gcol-drops"><div class="gcol-h">What it carries</div>${carries}</div><div class="gcol gcol-story"><div class="gcol-h">Its story and your goals</div>${story}</div></div></div>`; UI.guideOpen = id;
   /* a hunting-ground animal is hunted, never fought (owner, 6 Dec 2026): its page opens Hunting with it selected

@@ -720,6 +720,15 @@ Stages are separate commits so each can be reverted on its own.
 ## Field guide entry across the width (Nov 2026)
 - The entry (`UI.openGuide`, js/bestiary.js) was a long single-column scroll. It is now a wide card (`.fguide`, up to 1240px): the creature and its six-step research ladder on top, then three columns: Know it (sighted, weak points, vitals, and an adventure giver's study notes), What it carries (drop table), Its story and your goals (field notes, legend, understanding, slayer goals and stars). It fits without scrolling at 1440 x 790 and 1920 x 1080; phones stack it in one column.
 
+## Lore for every creature (13 Dec 2026)
+- Owner (review P7): every creature has a field note (one or two sentences) and a legend (three or four). `D.LORE`
+  (js/lore.js) now covers all 178 creatures: the 22 newer regional ones from js/creatures_expanded.js, the 40 hunting
+  animals (notes stay in js/hunt_tiers_data.js, their own legends in `D.HUNT_LEGENDS`, real animals told the way the
+  towns tell them) and the 32 tower floors (`D.TOWER_FLOOR_LORE`, keyed by the creature a floor grew from and copied to
+  `tw_<town>_<n>` by js/towers.js, so a roster change that picks a new base shows up as a gap). The capture beasts keep
+  a note only (their page shows no legend). Until earned, the legend's slot in `UI.openGuide` reads Undiscovered.
+  `tests/muse-december.cjs` fails on any gap or a legend equal to its note, and checks the Undiscovered slot.
+
 ## November 10 — Beast bonds and UI continuity (current)
 
 This section supersedes historical notes above about top-right notifications and endlessly repeating owned-companion training. Full rules, significant choices, balance assumptions and tests: **docs/beastmastery.md**; measured support-DPS rows: **docs/beast-balance.json**.

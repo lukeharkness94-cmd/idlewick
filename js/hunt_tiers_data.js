@@ -291,7 +291,10 @@ D.HUNT_GROUND = L.map(a => a[0]).sort((a, b) => D.MON[a].hl - D.MON[b].hl);
    animal can still be fought before Hunting is learned and every animal has a home in the field guide */
 for (const [town, r] of Object.entries(D.ROSTER || {})) if (r.hunt) r.hunt[1] = D.HUNT_GROUND.filter(id => D.MON[id].town === town);
 for (const m of D.MYTHS) (D.MYTH_NOTES = D.MYTH_NOTES || {})[m.id] = m.note;
-/* field-guide notes in the house voice: the hunting ground's and the beasts' replace any older note under the id */
-const notes = () => { if (!D.LORE) return; for (const [id, note] of Object.entries({ ...D.HUNT_NOTES, ...D.MYTH_NOTES })) D.LORE[id] = { note, legend: note }; };
+/* field-guide notes in the house voice: the hunting ground's and the beasts' replace any older note under the id. Each
+   animal's legend is its own (D.HUNT_LEGENDS, lore.js; owner, 13 Dec 2026), never its note again. The beasts are no
+   creatures: their capture page shows the note and nothing reads a legend for them */
+const notes = () => { if (!D.LORE) return; for (const [id, note] of Object.entries(D.HUNT_NOTES || {})) D.LORE[id] = { note, legend: (D.HUNT_LEGENDS || {})[id] };
+  for (const [id, note] of Object.entries(D.MYTH_NOTES || {})) D.LORE[id] = { note }; };
 notes(); if (typeof document !== 'undefined' && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notes);
 })();
