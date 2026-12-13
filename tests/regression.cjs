@@ -1024,6 +1024,19 @@ test('Sailing defaults (13 Dec 2026): before any order a trading run to the near
     assert.equal(q.KIND_EXT.sail.check(d.id),'','the default voyage is open at Sailing '+lv);const x=S.xp.sailing;assert.ok(q.startAct('sail',d.id,{quiet:true}));q.simulate(D.VOYAGE[d.id].t*3);q.stopAct(true);
     assert.ok(S.xp.sailing>x,'and pays Sailing XP at '+lv);}
 });
+test('Herbalism gap (13 Dec 2026): War Brewing is Tier I research, and The Stillroom Shelf pays Herbalism materials for work the hero can do', () => {
+  const {q,load}=harness();load('quest_tiers');if(!q.data.RECIPES.blend_reed_bait){for(const f of ['skills_new_data','beastmastery_data','hunting_loop_data','crosslinks_data'])load(f);}const D=q.data,S=q.S;
+  assert.equal(D.TECH.warbrew.tier,1,'War Brewing (Potion of Might) is Tier I');assert.deepEqual([...D.TECH.warbrew.req],['herbalism'],'after Healing draughts');
+  assert.deepEqual({...D.TECH.warbrew.cost},{coins:6000,bar_iron:10},'its price is unchanged');
+  const qs=D.QM.mb_stillroom;assert.ok(qs,'the quest exists');assert.equal(qs.giver,'Granny Bramble');assert.equal(qs.tier,'errand');assert.equal(qs.rtype,'material');
+  const might=D.POTION_RECIPES.find(r=>r.id==='potion_might');assert.ok((qs.reward.items.crop_sunbloom||0)>=might.in.crop_sunbloom,'pays the sunbloom for one Might potion');
+  for(const k of ['crop_onion','crop_cabbage'])assert.ok(qs.reward.items[k]>0&&D.POTION_RECIPES.some(r=>r.in[k])||Object.values(D.RECIPES).some(r=>r.skill==='herbalism'&&r.in[k]),k+' is a Herbalism material');
+  for(const o of qs.obj)assert.ok(q.questObjectiveTasks(o).length,'objective "'+o.label+'" names a real task');
+  const blend=q.questObjectiveTasks(qs.obj[1]);assert.equal(blend[0].id,'blend_reed_bait');assert.equal(blend[0].skill,'herbalism');
+  S.q.seeds_of_hope={s:'done',p:[]};S.q.mb_stillroom={s:'active',p:[0,0]};
+  q.qev('harvest','onion');q.qev('harvest','onion');q.qev('brew','reed_bait');assert.equal(S.q.mb_stillroom.s,'active','not ready until both parts are done');
+  q.qev('brew','reed_bait');assert.equal(S.q.mb_stillroom.s,'ready','two onion harvests and two batches of reed bait finish it');
+});
 test('the new skills unlock from things you make, and each has a purpose: planks in projects and furniture, sea legs, befriending with traps', () => {
   const {q,load}=harness();load('creatures_expanded');load('lore');load('hunting');load('skills_new_data');load('skills_new');const D=q.data,S=q.S;for(const k of ['carpentry','sailing','beastmastery'])S.xp[k]=S.xp[k]||0;
   assert.equal(q.skillUnlocked('carpentry'),false);S.inv.tool_handsaw=1;S.stats.craft=5;assert.equal(q.skillUnlocked('carpentry'),true,'five crafts and a smithed handsaw open Carpentry');

@@ -5,9 +5,16 @@
    --houses (13 Dec 2026, js/houses.js): the bot also buys each reached town's house as soon as the purse covers its
    coins and the market value of its materials (bought in at their sale value, a stand-in for gathering them), and
    collects the rent every 30 minutes; the rows then show houses owned and rent an hour.
+   --herb (13 Dec 2026, docs/proposals.md §1): the Herbalism gap, the time from the Herbalism unlock to the first
+   Potion of Might. Scholarship and Herbalism count as open from Hero HERB_AT (default 12, Scholarship's own Hero gate;
+   Herbalism's Farming 10 is assumed reached by then). From then the bot keeps its study slots busy on the way to War
+   Brewing: Healing draughts first, then the Tier I study with the most XP it can pay for (field notes when none), then
+   War Brewing once Scholarship allows; coins come from its purse and materials are bought in at their sale value. The
+   potion also needs sunbloom (Farming 50, seeds sold from Gloomfen on), so the first Might is the later of War Brewing
+   done and Gloomfen reached plus one sunbloom crop. Coin rows then include what the studies cost.
    Deterministic (seeded random). No browser, no dependencies. Evidence for balancing only; it changes nothing. */
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
-const hours = Number(process.argv.find(a => /^\d+(\.\d+)?$/.test(a)) || 24), noEconomy = process.argv.includes('--no-economy'), withHouses = process.argv.includes('--houses');
+const hours = Number(process.argv.find(a => /^\d+(\.\d+)?$/.test(a)) || 24), noEconomy = process.argv.includes('--no-economy'), withHouses = process.argv.includes('--houses'), withHerb = process.argv.includes('--herb');
 const root = path.join(__dirname, '..', 'js');
 function boot() {
   let seed = 11; const math = Object.create(Math); math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -47,6 +54,21 @@ let rentIn = 0, housesSpent = 0; const matValue = cost => Object.entries(cost).r
 const houseTurn = () => { for (const t of D.TOWNS) { if (!S.towns[t.id] || q.houseOwned(t.id)) continue; const h = D.HOUSES[t.id], mv = matValue(h.cost);
     if (S.coins < h.cost.coins + mv) continue; const c0 = S.coins; S.coins -= mv; for (const [k, n] of Object.entries(h.cost)) if (k !== 'coins') q.give(k, n); if (q.houseBuy(t.id)) housesSpent += c0 - S.coins; else S.coins = c0; }
   for (const t of q.housesOwned()) rentIn += q.houseCollect(t); };
+/* the Herbalism gap (--herb): studies toward War Brewing, paid from the purse */
+const HERB_AT = Number(process.env.HERB_AT || 12), herb = { open: null, heal: null, warbrew: null, gloomfen: null, spent: 0 };
+const buyIn = cost => Object.entries(cost).reduce((n, [k, c]) => n + (k === 'coins' ? c : c * (D.ITEMS[k].val || 0)), 0);
+const study = t => { const c0 = S.coins, price = buyIn(t.cost); if (S.coins < price) return false; S.coins -= price - (t.cost.coins || 0);
+  for (const [k, n] of Object.entries(t.cost)) if (k !== 'coins') q.give(k, n); if (q.startResearch(t.id)) { herb.spent += c0 - S.coins; return true; } S.coins = c0; return false; };
+const herbTurn = m => {
+  if (q.advLvl() < HERB_AT) return; if (herb.open === null) { herb.open = m; S.unlocked.research = true; S.unlocked.herbalism = true; S.xp.research = S.xp.research || 0; q.fxDirty(); }
+  const R = S.research; if (herb.heal === null && q.techDone('herbalism')) herb.heal = m; if (herb.warbrew === null && q.techDone('warbrew')) herb.warbrew = m;
+  if (herb.gloomfen === null && S.towns.gloomfen) herb.gloomfen = m;
+  while (herb.warbrew === null && R.active.length < q.researchSlots()) {
+    const open = t => !q.techReason(t) && !R.active.some(a => a.id === t.id);
+    const next = [D.TECH.herbalism, D.TECH.warbrew].find(open) || D.TECHS.filter(t => t.tier === 1 && !t.repeatable && open(t) && S.coins >= buyIn(t.cost)).sort((a, b) => q.researchXp(b) - q.researchXp(a))[0] || D.TECH.field_notes;
+    if (!next || !open(next) || !study(next)) break;
+  }
+};
 let earned = 0; const sellAll = () => { for (const [id, n] of Object.entries({ ...S.inv })) { const it = D.ITEMS[id]; if (it && it.val > 0 && n > 0 && it.type !== 'tool') { const c = S.coins; q.sell(id, n, 'pack'); earned += S.coins - c; } } };
 const rows = [], marks = [0.5, 1, 2, 4, 8, 12, 16, 24, 36, 48].filter(h => h <= hours);
 let last = { t: 0, coins: 0 };
@@ -62,6 +84,7 @@ for (let m = 1; m <= hours * 60; m++) {
   q.simulate(60000);
   if (m % 30 === 0) sellAll();
   if (withHouses && m % 30 === 0) houseTurn();
+  if (withHerb) herbTurn(m);
   const h = m / 60;
   if (marks.includes(h)) { rows.push({ h, hero: q.advLvl(), town: S.town, coins: Math.round(S.coins), perHour: Math.round((S.coins - last.coins) / (h - last.t)), houses: withHouses ? q.housesOwned().length : 0, rent: withHouses ? q.housesRentHour() : 0, spent: housesSpent, rentIn }); last = { t: h, coins: S.coins }; }
 }
@@ -78,3 +101,14 @@ const goals = [
 ].filter(g => g[1]);
 console.log('\nFirst time the purse covers each price (spending nothing):');
 for (const [name, c] of goals) console.log('  ' + name.padEnd(46) + String(c).padStart(7) + '  ' + reach(c));
+if (withHerb) {
+  const sun = D.CROP && D.CROP.sunbloom, grow = sun ? Math.round(sun.secs / 60) : 0, fmtM = n => n === null ? 'not in ' + hours + 'h' : (n / 60).toFixed(1) + 'h';
+  const warb = D.TECH.warbrew, might = herb.warbrew === null || herb.gloomfen === null ? null : Math.max(herb.warbrew, herb.gloomfen + grow);
+  console.log(`\nHerbalism gap (War Brewing: Tier ${warb.tier}, Scholarship ${D.SCHOLAR_TIER[warb.tier]}, ${warb.cost.coins} coins${Object.entries(warb.cost).filter(([k]) => k !== 'coins').map(([k, n]) => ' + ' + n + ' ' + k).join('')}, ${warb.mins} min):`);
+  console.log(`  Scholarship and Herbalism open (Hero ${HERB_AT})   ${fmtM(herb.open)}`);
+  console.log(`  Healing draughts researched                ${fmtM(herb.heal)}`);
+  console.log(`  War Brewing researched                     ${fmtM(herb.warbrew)}   (${herb.open === null || herb.warbrew === null ? '-' : ((herb.warbrew - herb.open) / 60).toFixed(1) + 'h after the unlock'})`);
+  console.log(`  Gloomfen reached (sunbloom seeds)          ${fmtM(herb.gloomfen)}   (+ ${grow} min to grow one crop)`);
+  console.log(`  First Potion of Might                      ${fmtM(might)}   (${might === null || herb.open === null ? '-' : ((might - herb.open) / 60).toFixed(1) + 'h after the unlock'})`);
+  console.log(`  Spent on studies (coins, materials at sale value): ${herb.spent}`);
+}

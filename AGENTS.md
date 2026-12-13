@@ -1028,7 +1028,7 @@ dated line to the history file.
 - **Quests**: any number of main quests may be accepted at once (owner, 6 Dec 2026; Home shows the first active one in
   story order). One Current list (ready first, then active, then new), story index with Main/Side grouping, live counts
   and same-card rewards (`docs/quest-journal.md`). **Tiers and reward types** (owner, 4 Dec 2026; `js/quest_tiers.js`,
-  `tests/quest-tiers.cjs`): the 63 base quests are 15 Story, 24 Working and 24 Errands, and the nine relic quests are
+  `tests/quest-tiers.cjs`): the 64 base quests are 15 Story, 24 Working and 25 Errands, and the nine relic quests are
   Story. Errands are quick: half the old targets, paying XP, coins and a little of their town's material
   (`D.QUEST_TOWN_MAT`). Every quest record declares its reward type (`rtype`, one of `D.QUEST_RTYPES`) and
   `python3 scripts/package-game.py` refuses to build when one is missing or does not match what the quest pays
@@ -1053,7 +1053,7 @@ dated line to the history file.
   (worn as `quest:<id>`), two recipes, a Saltmere restoration done by Tolla's crew, the watch-lamp amulet, the
   companion's +1% XP trick and the last bloom on the hearth's shelf. Willowbrook's closer keeps its two approaches and
   its recipe (js/muse_side_stories.js). The main quests, Crownfall and the closers ask who the work was for (a `who`
-  twist). **Questmaster**: all 72 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
+  twist). **Questmaster**: all 73 tiered quests done pays the achievement's 25,000 coins, the title "Questmaster of
   Idlewick" and a cup on the hearth's shelf, and opens The Wick at Rest (three quests from Wren and Mabel, the last
   earning "Keeper of the Wick"). **Quest pictures**: `D.QUEST_PICTURES` and the reward-choice item give a quest its
   own picture, the objective rows remain the fallback, and docs/quest-pictures.md is the audit
@@ -1143,7 +1143,8 @@ dated line to the history file.
 - **Seasons** follow the real month (`DQ.season()`): autumn leaves, spring blossom, summer butterflies, winter snow in
   the lowland towns and seasonal touches in the hearth. Visual only; no seasonal recipes or balance without the owner.
 - **Connected systems** (docs/connected-systems.md, docs/cross-skill-update.md, docs/base-game-equipment.md): shop
-  tonic 30 min, one per 6 game hours; brewing 3 bottles × 60 min; refits cost 75 coins + 5 runes per rank and consume the
+  tonic 30 min, one per 6 game hours; brewing 3 bottles × 60 min; War Brewing (Potion of Might) is Tier I research
+  (owner, 13 Dec 2026), and Granny Bramble's errand The Stillroom Shelf pays Herbalism materials, two sunbloom among them; refits cost 75 coins + 5 runes per rank and consume the
   source enchantments; each tower has its own preparation profile (`js/preparation_roles.js`); secret recipes may output
   existing items and `DQ.migrateDiscoveries` grants ones earned by mastery; plots keep a saved next crop. Purchases,
   brewing, claims and choices save atomically and roll back on a failed save; forecasts never change anything.

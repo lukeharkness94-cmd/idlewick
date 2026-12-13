@@ -172,7 +172,7 @@ DQ.questRecipeCandidates = o => Object.values(D.RECIPES || {}).filter(r => r.ev 
   .sort((a,b) => a.lvl-b.lvl || a.id.localeCompare(b.id));
 DQ.questObjectiveTasks = o => {
   if (NODE_EV[o.ev]) return (D.NODES[NODE_EV[o.ev]]||[]).filter(n => o.key==='*'||n.id===o.key).map(n=>({kind:NODE_EV[o.ev],id:n.id,skill:n.skill,lvl:n.lvl})).sort((a,b)=>a.lvl-b.lvl);
-  if (['cook','smelt','smith','craft','carve','survey'].includes(o.ev)) return DQ.questRecipeCandidates(o).map(r=>({kind:'recipe',id:r.id,skill:r.skill,lvl:r.lvl}));
+  if (['cook','smelt','smith','craft','carve','survey','brew'].includes(o.ev)) return DQ.questRecipeCandidates(o).map(r=>({kind:'recipe',id:r.id,skill:r.skill,lvl:r.lvl}));
   if (o.ev==='harvest') return (D.CROPS||[]).filter(c=>o.key==='*'||c.id===o.key).map(c=>({kind:'farm',id:c.id,skill:'farming',lvl:c.lvl})).sort((a,b)=>a.lvl-b.lvl);
   return [];
 };

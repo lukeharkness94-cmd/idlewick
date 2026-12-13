@@ -589,6 +589,12 @@ D.QUESTS = [
     [{ ev: 'harvest', key: 'potato', n: 5, label: 'Harvest 5 potatoes' }], { xp: { farming: 300 }, coins: 200, items: { seed_onion: 6, feed: 20 } }),
   Q('egg_hunt', 'mossbarrow', 'Egg Hunt', 'Granny Bramble', 11, 'seeds_of_hope', 'The hens are laying well, dear. Would you collect the eggs for market and give the animals some fuss? Duchess behaves better when she feels important.',
     [{ ev: 'collect', key: 'egg', n: 5, label: 'Collect 5 eggs' }, { ev: 'pet', key: '*', n: 3, label: 'Pet your animals 3 times' }], { xp: { farming: 600 }, coins: 400 }),
+  /* inside the Herbalism gap (owner, 13 Dec 2026, docs/proposals.md §1): an errand paid in brewing crops, two of them
+     sunbloom, enough for one Potion of Might once War Brewing is studied */
+  ({ ...Q('mb_stillroom', 'mossbarrow', 'The Stillroom Shelf', 'Granny Bramble', 14, 'seeds_of_hope', 'My stillroom shelf is down to one jar, dear, and it’s pickled onions. Pull me some onions and blend a little reed bait for the pond. I’ll pay you in what I grow, including the sunbloom I keep for emergencies. You may count as one.',
+    [{ ev: 'harvest', key: 'onion', n: 2, label: 'Harvest 2 onion plots' }, { ev: 'brew', key: 'reed_bait', n: 2, label: 'Blend 2 batches of reed bait' }],
+    { xp: { herbalism: 400, farming: 300 }, coins: 250, items: { crop_onion: 6, crop_cabbage: 4, crop_sunbloom: 2 } }),
+    thanks: 'There. Onions for draughts, cabbage for the rest, and two sunbloom. With an iron bar and the right notes that’s one Potion of Might. Don’t drink it on an empty stomach. Or do. I’m not your mother.' }),
   Q('boar_hunt', 'mossbarrow', 'Tusks and Trouble', 'Hunter Wynn', 7, null, 'Boars flattened the field fence. Wolves follow them out of the woods. Cut logs for the fence, cook shrimp for the patrol. A boar turns slowly. A wolf won’t wait.',
     [{ ev: 'kill', key: 'boar', n: 10, label: 'Defeat 10 wild boars' }, { ev: 'kill', key: 'wolf', n: 6, label: 'Defeat 6 grey wolves' },
       { ev: 'chop', key: 'normal', n: 6, label: 'Cut 6 logs for the field fence' }, { ev: 'cook', key: 'shrimp', n: 4, label: 'Cook 4 shrimp for the patrol' }],

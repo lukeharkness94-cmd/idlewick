@@ -1,5 +1,5 @@
 /* Quest tiers and declared reward types (owner, 4 Dec 2026, the quest rewrite, stage 1; js/quest_tiers.js,
-   scripts/check-quest-rewards.cjs): the 63 base quests sit in 15 Story, 24 Working and 24 Errands and the nine relic
+   scripts/check-quest-rewards.cjs): the 64 base quests sit in 15 Story, 24 Working and 25 Errands (Herbalism-gap errand, 13 Dec 2026) and the nine relic
    quests are Story; every quest declares a reward type the checker accepts; a quest with none, or one whose reward
    does not match, is reported; errands ask for half what they did and pay a little of their town's material when
    handed in; no reward names a skill that no longer exists.
@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
       out.rewardText = typeof DQ.rewardText === 'function' ? DQ.rewardText(q) : null;
       out.eggReward = JSON.parse(JSON.stringify(q.reward)); out.matId = m[0];
       return out; });
-    assert.deepEqual(r.counts, [15, 24, 24], 'the base quests split 15 Story, 24 Working, 24 Errands');
+    assert.deepEqual(r.counts, [15, 24, 25], 'the base quests split 15 Story, 24 Working, 25 Errands');
     assert.ok(r.relicsStory, 'the nine relic quests are Story and declare a relic');
     assert.deepEqual(r.problems, [], 'the checker finds nothing wrong in the shipped quests');
     assert.ok(r.allDeclared, 'every quest declares a known reward type');
@@ -45,7 +45,7 @@ const assert = require('node:assert/strict');
     assert.deepEqual(r.eggs.filter(n => n).slice(0, 1), [5], 'Egg Hunt asks for five eggs');
     assert.ok(r.sharks.includes(15), 'Shark Feast asks for fifteen');
     assert.ok(r.labelsAgree, 'an errand’s label says the number it counts');
-    assert.equal(r.material, 30, 'thirty quests pay a town material');
+    assert.equal(r.material, 31, 'thirty-one quests pay a town material');
     assert.ok(r.errandsPay && r.matsReal, 'every errand pays its own town’s material, and each material is a real item');
     assert.ok(r.skillsReal, 'no reward pays XP to a skill that does not exist');
     assert.ok(r.eggReward.items[r.matId] > 0, 'Egg Hunt’s reward carries Mossbarrow’s material');

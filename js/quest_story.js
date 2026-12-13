@@ -11,7 +11,7 @@
    The five main quests, Crownfall and the eight closers each ask who the work was for once it is done (a 'who' twist):
    the closing words change and the journal remembers, nothing is locked.
 
-   Questmaster: every tiered quest done (the 63 and the nine relic chapters) pays the old 25,000 coins through its
+   Questmaster: every tiered quest done (the 64 and the nine relic chapters) pays the old 25,000 coins through its
    achievement, earns the title "Questmaster of Idlewick", puts a cup on the hearth's shelf and opens a last chain of
    three, The Wick at Rest. */
 (() => {

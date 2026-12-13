@@ -28,7 +28,7 @@ Also run regression, story engine, UI fit, targeted UI rules (Quests/People) and
 
 ## Tiers and reward types (4 December 2026, quest rewrite stage 1)
 
-- The 63 base quests are sorted in `js/quest_tiers.js`: 15 Story, 24 Working, 24 Errands. The nine relic-chain quests
+- The 64 base quests are sorted in `js/quest_tiers.js`: 15 Story, 24 Working, 25 Errands (the Herbalism-gap errand The Stillroom Shelf joined on 13 Dec 2026). The nine relic-chain quests
   are Story.
 - Errands are quick jobs: their targets are half the old figures (written into `js/data.js`, labels and the giver's
   words included) and each pays XP, coins and a little of its town's material (`D.QUEST_TOWN_MAT`).

@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
       DQ.startQuest('ladder_magic'); const act = JSON.stringify(S.act || null); DQ.ui.DO.questcontinue('ladder_magic'); out.page = S.page || DQ.page; out.tab = DQ.ui.tab.magic; out.started = JSON.stringify(S.act || null) !== act;
       return out; });
     assert.deepEqual(r.bound, [], 'ordinary quests asking for one style'); assert.deepEqual(r.levelBound, [], 'ordinary quests waiting on a fighting level'); assert.deepEqual(r.listed, []);
-    assert.ok(r.three, 'three ladder stories, untiered, plain reward'); assert.deepEqual(r.folk, [true, true, true]); assert.deepEqual(r.problems, []); assert.equal(r.goal, 72);
+    assert.ok(r.three, 'three ladder stories, untiered, plain reward'); assert.deepEqual(r.folk, [true, true, true]); assert.deepEqual(r.problems, []); assert.equal(r.goal, 73);
     assert.deepEqual(r.locked, [false, false, false]); assert.match(r.why, /Learn Ranged|Ranged level 20/); assert.deepEqual(r.townless, [true, false, false], 'each keeper is met in their own town'); assert.deepEqual(r.open, [true, true, true]);
     assert.equal(r.forecast, 0, 'a forecast counts nothing'); assert.equal(r.warm, '20,0'); assert.equal(r.lost, false); assert.equal(r.afterLoss, '20,0');
     assert.equal(r.won, true); assert.equal(r.state, 'ready'); assert.deepEqual(r.paid, [true, 400]); assert.equal(r.done, 'done');
