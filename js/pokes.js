@@ -131,7 +131,9 @@ const px = (x, c, X, Y, w = 1, h = 1) => { const k = x.getTransform ? x.getTrans
 const bellKind = town => { const B = D.TOWN_BELLS && D.TOWN_BELLS.towns; return (B && B[town] && B[town].kind) || 'church'; };
 /* the bell post at the corner of the square, in the outlined house style: two posts, a beam with a little roof, and the
    town's own bell (or gong, wooden block, chimes) hanging from it; tilt swings what hangs */
-const drawPost = (x, kind, tilt) => { const { x: X0, y: Y0 } = P.BELL_SPOT, wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', art = (P.BELLS[kind] || P.BELLS.church).art;
+/* where the post stands: the town's own plan (js/town_plans.js, A.townBell) or the corner of the square */
+const bellSpot = town => { const A = Q.pixelArt, b = A && A.townBell && A.townBell(town); return b || P.BELL_SPOT; };
+const drawPost = (x, kind, tilt, spot = P.BELL_SPOT) => { const { x: X0, y: Y0 } = spot, wood = '#6a4630', woodDk = '#3e2818', woodLt = '#8a6040', art = (P.BELLS[kind] || P.BELLS.church).art;
   /* ground shadow, posts, beam and its little roof */
   x.fillStyle = 'rgba(6,8,14,.4)'; x.fillRect(X0 + 1, Y0 + 22, 15, 2);
   for (const pxx of [X0 + 2, X0 + 12]) { px(x, INK, pxx - 1, Y0 + 5, 4, 19); px(x, wood, pxx, Y0 + 6, 2, 17); px(x, woodLt, pxx, Y0 + 6, 1, 17); }
@@ -159,7 +161,7 @@ const drawPost = (x, kind, tilt) => { const { x: X0, y: Y0 } = P.BELL_SPOT, wood
   if (art === 'cracked') { px(x, '#1a201a', cx + 1 + tilt, top + 4, 1, 1); px(x, '#1a201a', cx + tilt, top + 5, 1, 1); px(x, '#1a201a', cx + 1 + tilt, top + 6, 1, 1); } };
 const feathersOf = (f, s) => [0, 1, 2].map(i => ({ x: f.x + (i - 1) * (2 + s * 8) + Math.sin(s * 9 + i + f.seed) * 1.2, y: f.y - 2 + s * 7 + i, a: Math.max(0, 1 - s / T.animal.feathers) }));
 const drawTown = TL => { const x = TL.x, W = TL.cv.width, H2 = TL.cv.height, t = sec(); x.clearRect(0, 0, W, H2);
-  drawPost(x, TL.kind, P.bellTilt(t - TL.bellAt, TL.bellStill));
+  drawPost(x, TL.kind, P.bellTilt(t - TL.bellAt, TL.bellStill), bellSpot(TL.town));
   for (const f of TL.feathers) { const s = t - f.at; if (s < T.animal.feathers) for (const p of feathersOf(f, s)) { x.fillStyle = `rgba(244,240,232,${p.a.toFixed(2)})`; const k = TL.cv.fineK || 1; x.fillRect(Math.round(p.x * k) / k, Math.round(p.y * k) / k, k > 1 ? 1.5 : 2, k > 1 ? .5 : 1); if (k > 1) { x.fillStyle = `rgba(160,150,140,${p.a.toFixed(2)})`; x.fillRect(Math.round(p.x * k) / k + .5, Math.round(p.y * k) / k + .5, .5, .5); } } } };
 /* the picture's geometry, read once a frame before anything is written (no read-after-write thrash) */
 const geom = TL => { const img = TL.img, box = img.parentElement; return { s: img.offsetWidth / TL.W, ox: img.offsetLeft, oy: img.offsetTop, w: img.offsetWidth, h: img.offsetHeight, bw: box.clientWidth, bh: box.clientHeight }; };
@@ -198,7 +200,7 @@ const lifeLayer = TL => (Q.townLifeLayers ? Q.townLifeLayers() : []).find(L => L
 function followTowns() {
   for (const TL of [...towns.values()]) {
     if (!TL.img.isConnected) { dropTown(TL); continue; }
-    const G = (window.ResizeObserver && TL.G) || (TL.G = geom(TL)); fitCanvas(TL, G); const B = P.BELL_SPOT; putBtn(TL.bell, G, B.x, B.y, B.w, B.h, true);
+    const G = (window.ResizeObserver && TL.G) || (TL.G = geom(TL)); fitCanvas(TL, G); const B = bellSpot(TL.town); putBtn(TL.bell, G, B.x, B.y, B.w, B.h, true);
     /* passers-by (never the quest givers, who open People) */
     const WL = !calm() && walkerLayer(TL), seen = new Set();
     if (WL) WL.walkers.forEach((w, i) => { if (w.hidden || w.leave) return; let b = TL.walkers.get(w);

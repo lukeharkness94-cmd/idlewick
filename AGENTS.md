@@ -171,15 +171,27 @@ dated line to the history file.
   the collection keep their catalogue sizes. Activity backdrops have no bystanders.
 - **Towns seen from above** (owner, 28 Nov; `js/town_scene.js`): each town scene is 640 × 360 in three-quarter
   top-down view, painted at dusk (warm lamps and lit windows; town_life still sets the hour) in the outlined material
-  style: two cobbled streets (walkers' feet on rows 162 and 244), two lanes and a square, cottages with each town's
-  roofs and walls, and the town's own character (Willowbrook's fields, Mossbarrow's wheat and windmill, Saltmere's
-  harbour, Ironpeak's cliffs and mine, Gloomfen's fen, Emberfall's volcano and lava, Skyreach's monastery above the
-  clouds, the Hollow's graves and castle). One scale: townsfolk ~12px chibis (`A.townFolk`; yard hens and cats 4 px to
+  style. **Each town has its own layout, architecture and trade** (owner, 13 Dec 2026: "I want them to have unique
+  layouts, architecture and specialisms"; the trade is only what you see, never a gameplay effect): a town's plan in
+  `js/town_plans.js` (`A.TOWN_PLANS`) is data, its ground and water bands, stairs, walks (polylines of the walkers'
+  feet), rows and plots of its own kinds of building, business props, landmark, six site spots (below row 56, so their
+  signs fit), the house plot, the bell post, lamps, standing folk, its animals (`life`) and the ground nothing may stand
+  on (`clear`), drawn by its own painters (`A.TOWN_ART`: arch, props, ground, landmark), never recoloured cottages.
+  Saltmere climbs to the harbour in tall narrow whitewashed and tarred terraces on two walks joined by steps, the quay
+  with the fish market, chandler, tavern, net sheds and boatyard, the lighthouse on its rocks (gulls, harbour cats,
+  crabs, washing lines; no hens or dogs); Ironpeak is a cliff of three ledges with doors, windows and flues cut into
+  the rock, the great forge, the brewhouse and the mine mouth with its cart rails, the gong by the valley road (goats,
+  ravens, steam; no hens or dogs). The other six are still on the old painter through the same interface (two cobbled
+  streets on rows 162 and 244, two lanes and a square, cottages in each town's roofs and walls and its own character:
+  Willowbrook's fields, Mossbarrow's wheat and windmill, Gloomfen's fen, Emberfall's volcano and lava, Skyreach's
+  monastery above the clouds, the Hollow's graves and castle) until each gets its plan; a town without a plan draws
+  exactly as before (`tests/town-plans.cjs`). One scale: townsfolk ~12px chibis (`A.townFolk`; yard hens and cats 4 px to
   the head, sheep 5), homes two to three times
   that, restoration sites 32px among them (`A.siteLayout`, `A.stagePiece`: ruined, scaffolded, restored), landmarks two
   to three homes tall. Work and combat scenes stay side-on. Things you own appear in the scene (boats at Saltmere,
-  traps, crops); add them through `extras` and the scene cache key in pixel_runtime.js. Townsfolk walk the two streets
-  on the Village (`js/town_walkers.js`; more as the town is restored; off under Reduce effects); the quest givers
+  traps, crops); add them through `extras` and the scene cache key in pixel_runtime.js. Townsfolk walk each town's own
+  walks (`A.townWalks`: streets, stairs, quay, ledges) on the Village (`js/town_walkers.js`; more as the town is
+  restored; off under Reduce effects); the quest givers
   you have met walk their own town among them (portrait colours and hats on the chibi, name on hover, a click opens
   People), and finishing a restoration gathers a cheering crowd with confetti in front of its site for about a minute
   (owner 27 Nov). Towns live (`js/town_life.js`, owner 27 Nov): the player's clock sets dawn, day, dusk and night
@@ -1299,5 +1311,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `town-plans`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
 full list.

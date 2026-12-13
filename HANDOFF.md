@@ -260,6 +260,17 @@ fonts if not necessary". The AGENTS.md Pixel frames, Lettering and Shell rules c
 - Layout every town shares: streets on rows 150-172 and 232-254 (walkers' feet 162/244), lanes at x 100 and 522, the
   square at 266,174 (108 × 56; the well or cistern stands there), homes in three rows (bases 146, 228, 300), the
   back of the town above row 1 and the front below 304 in each town's own character. Site slots are `SLOTS`/`PREF`.
+- 13 Dec 2026 (owner: "unique layouts, architecture and specialisms", trade visual only): a town with a plan in
+  `js/town_plans.js` (`A.TOWN_PLANS`, loaded right after town_scene.js) is drawn by `planStage` in town_scene.js instead
+  of the shared layout: ground bands, stairs, rows of seeded buildings and fixed plots in the town's own kinds
+  (`A.TOWN_ART.arch`, reached through `A.townBuilding` by `style`), props, landmark, lamps, the house plot (`P.house`,
+  its look in the town's own kind), sites (`P.sites`), boats and traps, standing folk; `sceneMeta` adds `paths`,
+  `bell`, `clear` and `life` (and `roads` is null). `A.townWalks`, `A.townBell`, `A.townClear` and `A.townPlanOf` give
+  the same for every town (a town without a plan: its two streets, the square's bell post, streets, lanes and square).
+  town_walkers.js walks polylines by distance (`w.s`, `w.pl`; straight two-street towns keep the old x logic exactly),
+  pokes.js puts the bell post at `A.townBell`, town_life.js reads `meta.life` (no hens, cats along given spans, crabs,
+  goats, ravens, the gull count). Saltmere and Ironpeak are done; the six others are unchanged pixel for pixel until
+  the owner approves the look. `tests/town-plans.cjs`.
 - `A.sceneMeta[town]` now also has window sizes, `yards`, `pens`, `water`, `sea`, `lava`, the lighthouse `beam` and
   `topdown: true`; town_life uses them (no sky stars in a top-down town; the Hollow keeps its motes) and darkens night
   less (the base is painted at dusk). Hearth: same layout and hotspots in the darker palette with outlines; its window

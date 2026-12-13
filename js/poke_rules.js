@@ -87,16 +87,17 @@ const beastVoice = ({ kind = '', name = '', capture = '' } = {}) => {
   const c = BY_CAPTURE[capture]; return c ? { sound: 'poke_' + c[0], move: c[1] } : { sound: 'poke_squeak', move: 'hop' };
 };
 /* town animals: chickens scatter clucking (one in three just looks up), sheep look up and bleat, ducks paddle off,
-   the cat looks round and mews */
+   the cat looks round and mews, a mountain goat looks up and bleats; crabs and birds are left alone */
 const animalAnswer = (kind, seed = 0) => {
   const s = Math.abs(Math.floor(seed)) || 0;
   if (kind === 'chicken') return { how: s % 3 === 2 ? 'look' : 'scatter', sound: 'poke_cluck', feathers: s % 3 !== 2 };
   if (kind === 'sheep') return { how: 'look', sound: 'poke_baa', feathers: false };
   if (kind === 'duck') return { how: 'scatter', sound: 'poke_quack', feathers: false };
   if (kind === 'cat') return { how: 'look', sound: 'poke_mew', feathers: false };
+  if (kind === 'goat') return { how: 'look', sound: 'poke_baa', feathers: false }; /* Ironpeak's goats bleat like the sheep */
   return null;
 };
-const ANIMAL_LABEL = { chicken: 'Shoo the chickens', sheep: 'Call to the sheep', duck: 'Splash at the ducks', cat: 'Say hello to the cat' };
+const ANIMAL_LABEL = { chicken: 'Shoo the chickens', sheep: 'Call to the sheep', duck: 'Splash at the ducks', cat: 'Say hello to the cat', goat: 'Call to the goat' };
 
 /* ---------- the fire ---------- */
 /* how stoked the fire is s seconds after a poke: 0 (as it was) to 1 (the flare). Under calm it is simply brighter for

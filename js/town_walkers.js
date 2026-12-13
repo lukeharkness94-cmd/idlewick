@@ -2,7 +2,8 @@
    towns on the home screen and town projects?").
    The town scene (js/town_scene.js, top-down since 28 Nov 2026) is one still picture with its townsfolk painted in.
    This file lays a transparent canvas of the same pixel size over the Village scene and walks a few more
-   townsfolk along the two cobbled streets (feet on rows 162 and 244 in every town). They are drawn with the same small
+   townsfolk along the town's own walks (A.townWalks: a town with its own plan has its streets, stairs and quay; the
+   others their two cobbled streets, feet on rows 162 and 244). They are drawn with the same small
    outlined chibi as the painted townsfolk (A.townFolk), side-on as they walk and facing you when they stop, at the
    scene's own pixels, so they scale with the picture exactly as it does (whole scene pixels, never smoothed).
    Positions come from elapsed browser time, so a 144 Hz screen walks them no faster than a 60 Hz one; a hidden tab
@@ -23,19 +24,34 @@ const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>>
 const restoredShare = town => { const ids = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town && !D.PROJECTS[k].relic); return ids.length ? ids.filter(k => S().projects && S().projects[k]).length / ids.length : 0; };
 Q.townWalkerCount = town => 3 + Math.round(6 * restoredShare(town));
 
+/* each town's walks (owner, 13 Dec 2026: "unique layouts"): polylines in scene pixels from the town's plan
+   (js/town_plans.js, A.townWalks); a town on the old painter has its two streets, so its walkers are as before. A
+   walker on a polyline keeps its place as a distance along it (w.s) and its direction along it (w.dir); its x and y
+   follow, side-on along the flat and facing you on the way down a stair. */
+const walksOf = (town, W) => (A && A.townWalks && A.townWalks(town)) || ROADS.map(y => [[4, y], [W - 10, y]]);
+const lenOf = pl => { let n = 0; for (let i = 1; i < pl.length; i++) n += Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]); return n; };
+const straight = (pl, W) => pl.length === 2 && pl[0][1] === pl[1][1] && pl[0][0] === 4 && pl[1][0] === W - 10;
+/* a figure placed on path i % n: the old streets keep the old x and row; a town's own walks take the same draw as a
+   share of the walk */
+const onPath = (w, paths, i, W) => { const pl = paths[i % paths.length]; if (straight(pl, W)) { w.y = pl[0][1] + (w.y - ROADS[i % 2]); return w; }
+  const L = lenOf(pl), r = Math.max(0, Math.min(1, (w.x - 8) / (W - 24))); w.pl = pl; w.len = L; w.s = 2 + r * Math.max(0, L - 4); w.dy = 0; return place(w); };
+const place = w => { let s = Math.max(0, Math.min(w.len, w.s)); const pl = w.pl;
+  for (let i = 1; i < pl.length; i++) { const a = pl[i - 1], b = pl[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (s <= l || i === pl.length - 1) { const t = l ? Math.min(1, s / l) : 0, dx = (b[0] - a[0]) * w.dir, dy = (b[1] - a[1]) * w.dir;
+      w.x = a[0] + (b[0] - a[0]) * t; w.y = Math.round(a[1] + (b[1] - a[1]) * t) + w.dy;
+      w.fd = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? -1 : 1) : dy > 0 ? 0 : (w.fd || 1); return w; } s -= l; } return w; };
 /* one walker: a figure, a road, a direction, a pace (scene px per second) and the odd pause to chat */
 const SKINS = ['#f2c9a0', '#e8b98e', '#c98e5e', '#9a6640', '#6e4428'], STYLES = ['short', 'short', 'long', 'bun', 'bald'];
-const makeWalkers = (town, W, count) => { const rnd = seeded(hash(town)), n = count != null ? count : Q.townWalkerCount(town);
-  return Array.from({ length: n }, (_, i) => ({ x: 8 + rnd() * (W - 24), y: ROADS[i % 2] + (rnd() < .5 ? 0 : 1), dir: rnd() < .5 ? -1 : 1, pace: 5 + rnd() * 5,
+const makeWalkers = (town, W, count) => { const rnd = seeded(hash(town)), n = count != null ? count : Q.townWalkerCount(town), paths = walksOf(town, W);
+  return Array.from({ length: n }, (_, i) => onPath({ x: 8 + rnd() * (W - 24), y: ROADS[i % 2] + (rnd() < .5 ? 0 : 1), dir: rnd() < .5 ? -1 : 1, pace: 5 + rnd() * 5,
     rest: 0, cloth: CLOTH[Math.floor(rnd() * CLOTH.length)], hair: HAIR[Math.floor(rnd() * HAIR.length)], basket: rnd() < .25, walked: 0,
-    skin: SKINS[Math.floor(rnd() * SKINS.length)], hs: STYLES[Math.floor(rnd() * STYLES.length)] })); };
+    skin: SKINS[Math.floor(rnd() * SKINS.length)], hs: STYLES[Math.floor(rnd() * STYLES.length)] }, paths, i, W)); };
 /* the givers you have met who live in this town, in their portrait colours */
 const SKIN = { fair: '#f2c9a0', light: '#e8b98e', tan: '#c98e5e', brown: '#9a6640', deep: '#6e4428', pale: '#e6dccf', dwarf: '#e0a882' };
 const giversOf = town => (Q.folkMet ? Q.folkMet() : []).filter(f => f.town === town && !f.drifter); /* Rook keeps off the streets */
 const makeGivers = (town, W) => { const rnd = seeded(hash(town + ':givers'));
-  return giversOf(town).map((f, i) => ({ giver: f, x: 20 + rnd() * (W - 40), y: ROADS[i % 2] + (rnd() < .5 ? 0 : 1), dir: rnd() < .5 ? -1 : 1, pace: 3 + rnd() * 3, rest: 1 + rnd() * 4, walked: 0, cloth: f.look.clothes || '#6a6a74' })); };
+  const paths = walksOf(town, W); return giversOf(town).map((f, i) => onPath({ giver: f, x: 20 + rnd() * (W - 40), y: ROADS[i % 2] + (rnd() < .5 ? 0 : 1), dir: rnd() < .5 ? -1 : 1, pace: 3 + rnd() * 3, rest: 1 + rnd() * 4, walked: 0, cloth: f.look.clothes || '#6a6a74' }, paths, i, W)); };
 /* the chibi townsfolk (js/town_scene.js); the older flat figure below stays as a fallback */
-const chibi = (x, w, look, frame) => { if (!A || !A.townFolk) return false; if (w.hidden) return true; A.townFolk(x, w.x, w.y, look, w.pose || frame, w.rest > 0 ? (w.face || 0) : w.dir); if (w.carry) carry(x, w); return true; };
+const chibi = (x, w, look, frame) => { if (!A || !A.townFolk) return false; if (w.hidden) return true; A.townFolk(x, w.x, w.y, look, w.pose || frame, w.rest > 0 ? (w.face || 0) : w.fd != null ? w.fd : w.dir); if (w.carry) carry(x, w); return true; };
 /* what someone leaving town carries (the opening, js/intro.js): a bundle on a stick, the good frying pan, a stolen bell */
 const carry = (x, w) => { const f = (c, a, b, ww, hh) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), ww, hh); }, X = Math.round(w.x), Y = w.y, d = w.rest > 0 ? (w.face || 1) : w.dir, back = d < 0 ? X + 6 : X - 2;
   if (w.carry === 'bundle') { f('#141018', back - (d < 0 ? 0 : 3), Y - 16, 5, 5); f('#c8483a', back - (d < 0 ? -1 : 2), Y - 15, 3, 3); f('#e86a5a', back - (d < 0 ? -1 : 2), Y - 15, 1, 1); for (let i = 0; i < 6; i++) f('#5a3e26', back + (d < 0 ? -i * .6 : i * .6), Y - 12 + i, 1, 1); }
@@ -133,16 +149,18 @@ const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performan
         if (w.goal != null) { const gap = w.goal - w.x; if (Math.abs(gap) < .5) { w.x = w.goal; w.goal = null; w.rest = w.hold != null ? w.hold : 1e9; if (w.arrive) { const fn = w.arrive; w.arrive = null; fn(w); } }
           else { w.rest = 0; w.dir = gap < 0 ? -1 : 1; const d = Math.min(Math.abs(gap), w.pace * dt); w.x += w.dir * d; w.walked += d; } continue; }
         if (w.rest > 0) { w.rest -= dt; continue; }
-        const d = w.pace * dt; w.x += w.dir * d; w.walked += d;
+        const d = w.pace * dt; w.walked += d;
+        if (w.pl) { w.s += w.dir * d; if (w.s < 0) { w.s = 0; w.dir = 1; } else if (w.s > w.len) { w.s = w.len; w.dir = -1; } place(w); }
+        else w.x += w.dir * d;
         /* leaving town: off the edge of the picture and gone */
         if (w.leave) { if (w.x < -14 || w.x > L.W + 14) w.gone = true; continue; }
-        if (w.x < 4) { w.x = 4; w.dir = 1; } else if (w.x > L.W - 10) { w.x = L.W - 10; w.dir = -1; }
+        if (!w.pl) { if (w.x < 4) { w.x = 4; w.dir = 1; } else if (w.x > L.W - 10) { w.x = L.W - 10; w.dir = -1; } }
         if (w.script) continue;
         /* givers stop to chat more often, and for longer */
-        if (Math.random() < dt * (w.giver ? .1 : .06)) { w.rest = (w.giver ? 2 : 1) + Math.random() * (w.giver ? 5 : 3); if (Math.random() < .4) w.dir = -w.dir; } }
+        if (Math.random() < dt * (w.giver ? .1 : .06)) { w.rest = (w.giver ? 2 : 1) + Math.random() * (w.giver ? 5 : 3); if (Math.random() < .4) { w.dir = -w.dir; if (w.pl) place(w); } } }
       if (L.walkers.some(w => w.gone)) L.walkers = L.walkers.filter(w => !w.gone);
       const ch = cheerOf(L.img.dataset.town, t); L.cheer = ch ? { id: ch.id, t: Math.round(ch.el) } : null;
-      const key = L.walkers.concat(L.givers).map(w => w.hidden ? 'h' : Math.round(w.x) + ':' + (w.rest > 0 ? 0 : Math.floor(w.walked / 3) % 2) + w.dir + (w.rest > 0 ? 'f' + (w.face || 0) : '') + (w.pose || '') + (w.carry || '')).join(',') + (ch ? '|' + Math.floor(ch.el * 30) : '');
+      const key = L.walkers.concat(L.givers).map(w => w.hidden ? 'h' : Math.round(w.x) + ':' + w.y + ':' + (w.rest > 0 ? 0 : Math.floor(w.walked / 3) % 2) + w.dir + ':' + w.fd + (w.rest > 0 ? 'f' + (w.face || 0) : '') + (w.pose || '') + (w.carry || '')).join(',') + (ch ? '|' + Math.floor(ch.el * 30) : '');
       if (key !== L.key) { L.key = key; L.x.clearRect(0, 0, L.cv.width, L.cv.height); for (const w of L.walkers) draw(L.x, w); for (const w of L.givers) drawGiver(L.x, w); if (ch) drawCheer(L.x, ch); placeTags(L); } }
     if (!layers.size) { this.raf = 0; return false; } } };
 

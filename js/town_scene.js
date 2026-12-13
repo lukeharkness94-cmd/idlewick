@@ -94,7 +94,9 @@ const TD = {
 /* ---------------- buildings in three-quarter view ---------------- */
 /* o: w wall length, wh wall height, ns near slope, fs far slope, roof [kind, colour], wall [kind, colour], hip, lit, ruin,
    chimney 'l' | 'r', snow, stilts, sign colour, door position. Returns the canvas and where its windows, chimney and door are. */
-const bld = o => memo('b:' + JSON.stringify(o), () => {
+/* a town with its own architecture (js/town_plans.js A.TOWN_ART.arch) builds its own kinds of building through the
+   same call and returns the same record (canvas, logical size, base row, windows, chimney, door) */
+const bld = o => memo('b:' + JSON.stringify(o), () => { const own = o.style && A.TOWN_ART && A.TOWN_ART.arch[o.style]; if (own) return own(o);
   const w = o.w, wh = o.wh, ns = o.ns, fs = o.fs, ov = o.ov != null ? o.ov : 2, ch = o.chimney ? 7 : 0, st = o.stilts || 0, rw = w + ov * 2;
   const s = new Spr(rw + 2, 1 + ch + fs + ns + 1 + wh + st + 2), L = 1, wx = 1 + ov, top = 1 + ch, ridge = top + fs, eave = ridge + ns, base = eave + wh + 1, r = seeded(JSON.stringify(o));
   const roof = s.mat(o.roof[1]), wall = s.mat(o.wall[1]), frame = s.mat('#4a3020'), glass = s.mat(o.lit ? GLASS : DARK_GLASS), wood = s.mat('#6e4a2c'), stone = s.mat('#6a6a74'), hole = s.mat('#140e12'), snow = s.mat('#d8e2f0', { cool: '#3a4a7a' }), timber = s.mat('#5a3a24');
@@ -405,22 +407,74 @@ const landmarkArt = (kind, T) => memo('lm:' + kind, () => {
   return null; });
 
 /* ---------------- each town's layout ---------------- */
-/* the two streets (cobbled bands with the walkers' feet on rows 162 and 244), two lanes, the square between them */
+/* A town with a plan of its own (owner, 13 Dec 2026: "unique layouts, architecture and specialisms"; js/town_plans.js
+   A.TOWN_PLANS) is laid out from that plan: its ground in bands, its walks and stairs, its rows of buildings in its
+   own architecture, its trade, its six sites, its house plot, its bell post and the paths its townsfolk walk. A town
+   without one keeps the shared plan below: two cobbled streets (walkers' feet on rows 162 and 244), two lanes and the
+   square between them. */
+const planOf = town => (A.TOWN_PLANS && A.TOWN_PLANS[town]) || null;
 const STREETS = [[150, 22], [232, 22]], LANES = [[100, 16], [522, 16]], SQUARE = [266, 174, 108, 56];
+/* the shared plan's walks, its bell post (at the corner of the square) and what must stay clear */
+const CLASSIC = { walk: ROADS.map(y => [[4, y], [W - 10, y]]), bell: { x: 270, y: 166, w: 16, h: 24 },
+  clear: [[0, 150, W, 22], [0, 232, W, 22], [100, 0, 16, H], [522, 0, 16, H], SQUARE, [270, 166, 16, 24]] };
 /* restoration sites: 32 x 32, among the homes; the Village page puts a clickable spot over each one */
 const SLOTS = [[28, 196], [176, 268], [416, 196], [436, 268], [148, 114], [570, 196], [290, 268], [456, 114], [36, 268]];
 const PREF = { well: [304, 192], cistern: [304, 192], pond: null, jetty: [254, 300], salt_boathouse: null, fen_boardwalk: [180, 300], fen_eelweir: [430, 300], bridge: [300, 300] };
-const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town); let k = 0;
+const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town), P = planOf(town); let k = 0;
+  if (P) return sites.map((id, i) => { const at = P.sites[id] || P.sites[D.PROJECTS[id].art] || P.spare[k++ % P.spare.length]; return { id, i, X: at[0], Y: at[1] }; }).sort((a, b) => a.Y - b.Y);
   return sites.map((id, i) => { const p = PREF[D.PROJECTS[id].art || id] || PREF[id]; const [X, Y] = p || SLOTS[k++ % SLOTS.length]; return { id, i, X, Y }; }).sort((a, b) => a.Y - b.Y); };
-/* the house for sale (owner, 13 Dec 2026; js/houses.js): one plot in every town, in the middle row between the two
-   streets, left of the square and clear of every restoration slot. Drawn in the town's own walls and roof: boarded up
-   with a sign on a post while it is for sale, lit with your own small sign once it is yours. The plot is reserved in
-   both states, so buying it never moves another home. housePlot gives its hotspot box in scene pixels. */
+/* the town's walks (polylines of the townsfolk's feet), its bell post and the places nothing may stand on */
+const townWalks = town => (planOf(town) || CLASSIC).walk;
+const townBell = town => (planOf(town) || CLASSIC).bell;
+const townClear = town => { const P = planOf(town); return P ? P.clear : CLASSIC.clear; };
+/* the house for sale (owner, 13 Dec 2026; js/houses.js): one plot in every town, clear of every restoration slot, in the
+   town's own walls and roof (or its own kind of building, where it has a plan): boarded up with a sign on a post while
+   it is for sale, lit with your own small sign once it is yours. The plot is reserved in both states, so buying it never
+   moves another home. housePlot gives its hotspot box in scene pixels. */
 const HOUSE_AT = { x: 150, base: 228, w: 44 };
-const houseLook = (town, owned) => { const T = TD[town] || TD.willowbrook;
+const houseAt = town => { const P = planOf(town); return P ? P.house : HOUSE_AT; };
+const houseLook = (town, owned) => { const T = TD[town] || TD.willowbrook, P = planOf(town);
+  if (P) return Object.assign({ lit: !!owned, board: !owned }, P.house.look);
   return { w: HOUSE_AT.w, wh: 15, ns: 13, fs: 5, roof: T.roofs[0], wall: T.walls[0], hip: false, storeys: 1, lit: !!owned, board: !owned, chimney: 'r', snow: !!T.snow, stilts: T.stilts || 0, flowers: !!T.flowers && !!owned, halfbeam: true }; };
-const housePlot = town => { const T = TD[town] || TD.willowbrook, was = TK; TK = 1; let b; try { b = bld(houseLook(town, false)); } finally { TK = was; }
-  const st = T.stilts || 0, Y = HOUSE_AT.base - b.base - st; return { x: HOUSE_AT.x - 4, y: Y, w: HOUSE_AT.w + 18, h: HOUSE_AT.base - Y, base: HOUSE_AT.base }; };
+const housePlot = town => { const T = TD[town] || TD.willowbrook, at = houseAt(town), was = TK; TK = 1; let b; try { b = bld(houseLook(town, false)); } finally { TK = was; }
+  const st = planOf(town) ? 0 : T.stilts || 0, Y = at.base - b.base - st; return { x: at.x - 4, y: Y, w: at.w + 18, h: at.base - Y, base: at.base }; };
+
+/* ---------------- a town painted from its own plan (js/town_plans.js) ---------------- */
+/* K is the scene's kit (its fills, blits, shadows, water, the back-to-front queue, the seeded rolls and META). The
+   plan's ground goes down first, then everything that stands up joins the queue by its base row: rows of buildings in
+   the town's own architecture, its trade, its landmark, lamps, the house plot, the six sites, boats, traps and people. */
+function planStage(K, P, extras, drawHouse, drawSites) {
+  const ART = A.TOWN_ART, { put, blit, shadow, f, META, T, rnd, lived } = K;
+  for (const b of P.bands) ART.ground[b.k](K, b);
+  for (const s of P.stairs || []) ART.ground[s.k](K, s);
+  const place = (o, x0, base) => { const b = bld(o), X = x0 - b.wx, Y = base - b.base;
+    put(base, () => { if (!b.flat) shadow(x0 + o.w / 2 + 3, base, o.w / 2 + 4, 3); blit(b.c, X, Y); });
+    for (const [wx, wy, ww, wh] of b.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (b.chimney) META.chimneys.push([X + b.chimney[0], Y + b.chimney[1]]);
+    for (const [lx, ly, col] of b.lamps || []) META.lamps.push([X + lx, Y + ly, col]);
+    META.homes.push([x0, base, o.w, base - Y, !!o.lit]); };
+  /* rows: filled left to right with seeded widths, stepping over the plan's gaps (stairs, sites, the house plot) */
+  for (const row of P.rows || []) { let x = row.x0; const gaps = row.gaps || [];
+    while (x < row.x1 - row.w[0]) { const g = gaps.find(([a, b]) => x < b && x + row.w[0] > a); if (g) { x = g[1] + 1; continue; }
+      let w = row.w[0] + Math.floor(rnd() * (row.w[1] - row.w[0] + 1) / 2) * 2; const g2 = gaps.find(([a, b]) => x < b && x + w > a); if (g2) w = g2[0] - x - 1; if (x + w > row.x1) w = row.x1 - x;
+      if (w < row.w[0]) { x += 2; continue; }
+      const v = Math.floor(rnd() * 4096), st = row.st ? row.st[0] + Math.floor(rnd() * (row.st[1] - row.st[0] + 1)) : 1, on = rnd() < lived;
+      place({ style: row.t, w, st, v, gable: rnd() < .45, lit: on, board: !on }, x, row.base); x += w + (row.t === 'rock' ? 6 + Math.floor(rnd() * 10) : 0); } }
+  for (const o of P.plots || []) place(Object.assign({ style: o.t, lit: rnd() < Math.max(lived, .7), v: o.v || 0 }, o, { t: undefined, x: undefined, base: undefined }), o.x, o.base);
+  for (const p of P.props || []) ART.props[p.t](K, p);
+  if (P.landmark) { const L = P.landmark, a = ART.landmark[L.kind] ? ART.landmark[L.kind]() : landmarkArt(L.kind, T), X = Math.min(W - a.w, L.x), Y = L.base - a.h;
+    put(L.base, () => { if (L.kind !== 'mineportal') shadow(X + a.w / 2 + 6, L.base - 2, a.w / 2, 6); blit(a.c, X, Y); });
+    META.landmark = { kind: L.kind, x: X, y: Y, w: a.w, h: a.h, beam: a.beam ? [X + a.beam[0], Y + a.beam[1]] : null }; for (const [px, py] of a.lamps || []) META.lamps.push([X + px, Y + py, T.lamp]); }
+  for (const [lx, ly] of P.lamps || []) { put(ly, () => blit(lampArt(T.lamp), lx - 4, ly - 19)); META.lamps.push([lx + 1, ly - 15, T.lamp]); }
+  drawHouse(); drawSites();
+  /* the things you own: boats moored off the quay, traps where you lay them */
+  if (P.boats) { let bx = P.boats.x0; const boats = (extras.boats || []).length ? extras.boats : [1];
+    for (const t of boats) { const b = (D.BOATS || []).find(r => r[2] === t), cv = boatArt(t, b && (extras.boats || []).length ? b[6] : '#7a5a3a'), bX = bx, bY = P.boats.y - LH(cv) + 3; if (bx + LW(cv) > P.boats.x1) break;
+      put(P.boats.y, () => { K.x.fillStyle = 'rgba(4,12,24,.4)'; K.x.fillRect(bX + 2, P.boats.y, LW(cv) - 6, 2); blit(cv, bX, bY); }); bx += LW(cv) + 10; } }
+  if (extras.traps) for (const [tx, ty] of P.traps || []) put(ty, () => { f('#2a1c14', tx - 1, ty - 7, 11, 8); f('#8a6a42', tx, ty - 6, 9, 6); f('#a8845a', tx, ty - 6, 9, 1); f('#5a3e26', tx + 3, ty - 5, 1, 5); f('#5a3e26', tx + 6, ty - 5, 1, 5); f('#c8a070', tx + 9, ty - 11, 1, 8); f('#a8845a', tx + 9, ty - 11, 3, 1); f('#e0405a', tx + 10, ty - 1, 1, 1); });
+  /* townsfolk standing about, more as the town comes back */
+  const F = P.folk; if (F) { const n = Math.min(F.at.length, F.n[0] + Math.round((F.n[1] - F.n[0]) * lived)); for (let i = 0; i < n; i++) { const [sx, sy] = F.at[i], lk = folkLook(rnd), dir = pick([-1, 0, 1], rnd); put(sy, () => drawFolk(K.x, sx, sy, lk, 0, dir)); } }
+  /* what lives here (js/town_life.js reads it): no yards or pens unless the plan has them */
+  META.life = P.life; }
 
 let META = null;
 function sceneFor(town, stages = {}, extras = {}, k = 2) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(k) : 1; /* fine detail: k times (2 on Home and Village, 3 or more behind the page, js/backdrop.js) */
@@ -434,8 +488,60 @@ function sceneAt(town, stages, extras) {
   const blit = (cv, X, Y) => x.drawImage(cv, Math.round(X), Math.round(Y), LW(cv), LH(cv));
   const shadow = (sx, sy, rx, ry, a = .4) => { x.fillStyle = `rgba(6,8,14,${a})`; for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j += FQ) { const w = sn(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + .01)))); if (w > 0) x.fillRect(sn(sx - w), sn(sy + j), w * 2, FQ); } };
   const glowPool = (gx, gy, r, col, a = .05) => { const [R, G, B] = hex(col); for (let k = r; k > 3; k -= 4) { x.fillStyle = `rgba(${R},${G},${B},${a})`; x.beginPath(); x.ellipse(gx, gy, k, k * .62, 0, 0, 7); x.fill(); } };
-  META = { town, W, H, windows: [], chimneys: [], lamps: [], homes: [], ponds: [], water: [], yards: [], pens: [], lava: [], sea: null, sky: 0, style: { snow: !!T.snow, sea: T.front === 'harbour', swamp: !!T.fen, lava: !!T.ash, stars: !!T.haunted, fields: T.back === 'fields', clouds: T.front === 'clouds' }, topdown: true };
-  const ground = T.grass, g2 = mix(ground, '#1a1838', .22), g3 = mix(ground, '#fff2c8', .12);
+  META = { town, W, H, windows: [], chimneys: [], lamps: [], homes: [], ponds: [], water: [], yards: [], pens: [], lava: [], sea: null, sky: 0, style: { snow: !!T.snow, sea: T.front === 'harbour', swamp: !!T.fen, lava: !!T.ash, stars: !!T.haunted, fields: T.back === 'fields', clouds: T.front === 'clouds' }, topdown: true,
+    paths: townWalks(town), bell: townBell(town), clear: townClear(town) };
+  const P = planOf(town), ground = T.grass, g2 = mix(ground, '#1a1838', .22), g3 = mix(ground, '#fff2c8', .12);
+  const draws = []; /* everything that stands up is drawn back to front by its base row */
+  const put = (y, fn) => draws.push([y, fn]);
+  const water = (X, Y, w, h, col, foam = true) => { const lt = mix(col, '#c8f0ff', .3), dk = mix(col, '#0a0a20', .3); const t1 = TK > 1 ? FQ : 1; f(col, X, Y, w, h); for (let yy = Y + 2; yy < Y + h; yy += 4) for (let q = X + ((yy * 7) % 11); q < X + w - 6; q += 14 + ((q * 3) % 9)) { f(lt, q, yy, 4 + ((q + yy) % 5), t1); if (TK > 1) { f(mix(col, '#0a0a20', .15), q + FQ, yy + FQ, 3 + ((q + yy) % 5), FQ); f(mix(lt, '#ffffff', .4), q + 1, yy, FQ, FQ); } } for (let yy = Y + 4; yy < Y + h; yy += 7) f(dk, X, yy, w, t1);
+    if (TK > 1) for (let i = 0, n = Math.round(w * h / 14); i < n; i++) { const a = X + fg() * w, b = Y + 1 + fg() * (h - 1); f(fg() < .5 ? mix(col, '#c8f0ff', .18) : mix(col, '#0a0a20', .2), a, b, FQ * (2 + (fg() * 4 | 0)), FQ); } if (foam) { f(mix(col, '#ffffff', .45), X, Y, w, 1); f(dk, X, Y + 1, w, 1); } META.water.push([X, Y, w, h]); };
+  const sites = siteLayout(town), ids = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town && !D.PROJECTS[k].relic), restored = ids.filter(k => (stages[k] || 0) >= 4).length;
+  const lived = Math.min(1, .5 + .5 * restored / Math.max(1, ids.length)) - (T.ruined || 0) * (1 - restored / Math.max(1, ids.length));
+  /* the kit a plan's own ground, buildings and trade are painted with (js/town_plans.js A.TOWN_ART) */
+  const kit = { x, f, FQ, sn, fg, blit, shadow, glowPool, water, put, rnd, T, META, TK, W, H, town, lived, mix, hash2, drawFolk, folkLook, seeded, pick };
+  const blocks = [];
+  /* the house for sale, or yours (extras.house 'own'); reserved before the homes are laid out */
+  const drawHouse = () => { const own = extras.house === 'own', hb = bld(houseLook(town, own)), at = houseAt(town), st = P ? 0 : T.stilts || 0, hx = at.x, base = at.base, X = hx - hb.wx, Y = base - hb.base - st, w = at.w;
+    blocks.push([hx - 6, Y, w + 22, base - Y + 3]);
+    put(base, () => { if (st) { x.fillStyle = '#1e3a34'; x.beginPath(); x.ellipse(hx + w / 2, base - 1, w / 2 + 5, 4, 0, 0, 7); x.fill(); f('#2e5048', hx + 4, base - 3, w / 3, 1); }
+      if (!hb.flat) shadow(hx + w / 2 + 4, base, w / 2 + 5, 3.5); blit(hb.c, X, Y);
+      if (!own) { /* a sign on a post by the path: a pale board, a red band and two lines of lettering */
+        const sx = hx + (at.sign ? at.sign[0] : w + 4), sy = base - (at.sign ? at.sign[1] : 15); f('#1a1008', sx + 3, sy + 5, 3, 11); f('#6e4a2c', sx + 4, sy + 6, 1, 9);
+        f('#1a1008', sx - 1, sy - 1, 11, 8); f('#e8dcb8', sx, sy, 9, 6); f('#fff4d8', sx, sy, 9, 1); f('#b0402e', sx, sy + 1, 9, 2); f('#4a2a20', sx + 1, sy + 4, 5, 1); f('#4a2a20', sx + 1, sy + 5, 3, 1);
+        if (TK > 1) { f('#f0c860', sx + 1, sy + 1.5, 1, .5); f('#8a2a1e', sx, sy + 3 - .5, 9, .5); f('#a8845a', sx + 4, sy + 6, .5, 9); } }
+      else { /* your own small sign by the door: an oak board on a bracket with a brass key */
+        const dx = hx + (at.own ? at.own[0] : Math.floor((w - 5) / 2) + 6), sy = base - (at.own ? at.own[1] : 15) - st; f('#1a1008', dx, sy - 1, 7, 1); f('#1a1008', dx - 1, sy, 9, 7); f('#8a6038', dx, sy + 1, 7, 5); f('#a67a48', dx, sy + 1, 7, 1);
+        f('#e8b84a', dx + 1, sy + 3, 2, 2); f('#e8b84a', dx + 3, sy + 3, 3, 1); f('#e8b84a', dx + 5, sy + 4, 1, 1); if (TK > 1) { f('#fff0a0', dx + 1, sy + 3, .5, .5); f('#6a4a12', dx + 1.5, sy + 3.5, .5, .5); } } });
+    for (const [wx, wy, ww, wh] of hb.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (hb.chimney) META.chimneys.push([X + hb.chimney[0], Y + hb.chimney[1]]);
+    META.homes.push([hx, base, w, P ? base - Y : 15 + 13 + 5, own]); META.house = { ...housePlot(town), owned: own }; };
+  /* ---- 8 restoration sites: a worked plot each, the site at its stage; hidden relic sites are just grass ---- */
+  const drawSites = () => { for (const { id, X, Y } of sites) { if (extras.skip && extras.skip.includes(id)) continue; /* a site its caller draws itself (the opening's belfry, js/intro.js) */ const pj = D.PROJECTS[id], sg = stages[id] || 0;
+    /* a relic's plot waits as a little garden with a bench until the relic is brought home (nothing names it) */
+    if (pj.relic && sg < 4) { put(Y + 30, () => { shadow(X + 16, Y + 28, 14, 3, .25); f('#2a1c14', X + 3, Y + 21, 26, 9); f('#4a3220', X + 4, Y + 22, 24, 7); for (let q = 0; q < 6; q++) { f('#2e4a2a', X + 5 + q * 4, Y + 22, 3, 3); f(pick(['#c86a8a', '#d8c060', '#e8e0f0', '#8aa8e8'], () => hash2(q, X)), X + 6 + q * 4, Y + 22, 1, 1); }
+      f('#1a1008', X + 6, Y + 12, 20, 6); f('#6e4a2c', X + 7, Y + 12, 18, 3); f('#8a6040', X + 7, Y + 12, 18, 1); f('#3e2818', X + 8, Y + 15, 2, 3); f('#3e2818', X + 22, Y + 15, 2, 3); }); continue; }
+    put(Y + 32, () => { shadow(X + 16, Y + 30, 15, 3.5, sg >= 4 ? .3 : .45); const sp = stagePiece(pj.art || id, sg); blit(memo(`sitec:${pj.art || id}:${sg}`, () => sp.canvas()), X, Y);
+      if (sg >= 4 && /forge|smith|smelter|kiln|hearth|inn|library|archive|scriptorium|refuge|hall/.test(pj.art || id)) META.windows.push([X + 7, Y + 24, T.glow, 4, 3]);
+      if (sg < 4 && extras.crews?.includes(id)) {
+        const crew = seeded(id + ':salvage');
+        drawFolk(x, X + 32, Y + 31, folkLook(crew), 0, -1);
+        drawFolk(x, X + 25, Y + 34, folkLook(crew), 0, 1);
+        f('#785432', X - 3, Y + 33, 12, 2); f('#b88b55', X - 3, Y + 32, 12, 1);
+      }
+      if (sg > 0 && sg < 4) drawFolk(x, X - 6, Y + 32, folkLook(seeded(id + ':builder')), 0, 1);
+      /* a sign the player carved hangs from the restored building's corner (js/carved_signs.js) */
+      if (sg >= 4 && extras.signs && extras.signs[id] && A.signBoard) { const sb = A.signBoard(extras.signs[id]); if (sb) blit(sb, X + 23, Y + 9); }
+      if (sg >= 4) { const lr = seeded(town + ':' + id + ':folk'); drawFolk(x, X - 7, Y + 33, folkLook(lr), 0, 1); drawFolk(x, X + 32, Y + 34, folkLook(lr), 0, -1); } }); } };
+  const finish = () => {
+  /* ---- draw it all, back to front ---- */
+  draws.sort((a, b) => a[0] - b[0]); for (const [, fn] of draws) fn();
+  /* ---- 13 lamp light on the ground: dusk is the default, lamps and windows are already lit ---- */
+  for (const [lx, ly, col] of META.lamps) glowPool(lx, ly + 14, 22, col, .045);
+  for (const [wx, wy, col, ww] of META.windows) if (wy > 60) glowPool(wx + (ww || 4) / 2, wy + 12, 9, col, .03);
+  if (T.haunted) { x.fillStyle = 'rgba(40,20,70,.08)'; x.fillRect(0, 0, W, H); }
+  META.lived = lived; META.ruined = !!T.ruined; META.roads = P ? null : ROADS; (A.sceneMeta = A.sceneMeta || {})[town] = META; c.meta = META; META = null;
+  return c; };
+  /* a town with its own plan (js/town_plans.js) is painted from it, then gets the same house, sites and finish */
+  if (P) { planStage(kit, P, extras, drawHouse, drawSites); return finish(); }
   /* ---- 1 the ground ---- */
   f(ground, 0, 0, W, H);
   for (let i = 0; i < W * H / 22; i++) f(rnd() < .5 ? g3 : g2, rnd() * W, rnd() * H, 2, 1);
@@ -454,10 +560,6 @@ function sceneAt(town, stages, extras) {
       else if (T.ash) f(v < .6 ? '#1a1214' : '#4a3a36', a, b, FQ * (1 + (v * 3 | 0)), FQ);
       else if (T.sand) f(v < .5 ? '#7a7254' : '#4a4636', a, b, FQ, FQ);
       else { f(v < .55 ? lt : dk2, a, b, FQ, FQ * (1 + (v * 3 | 0))); if (v > .8) f(dk2, a + FQ, b + FQ * 2, FQ, FQ); } } }
-  const draws = []; /* everything that stands up is drawn back to front by its base row */
-  const put = (y, fn) => draws.push([y, fn]);
-  const water = (X, Y, w, h, col, foam = true) => { const lt = mix(col, '#c8f0ff', .3), dk = mix(col, '#0a0a20', .3); const t1 = TK > 1 ? FQ : 1; f(col, X, Y, w, h); for (let yy = Y + 2; yy < Y + h; yy += 4) for (let q = X + ((yy * 7) % 11); q < X + w - 6; q += 14 + ((q * 3) % 9)) { f(lt, q, yy, 4 + ((q + yy) % 5), t1); if (TK > 1) { f(mix(col, '#0a0a20', .15), q + FQ, yy + FQ, 3 + ((q + yy) % 5), FQ); f(mix(lt, '#ffffff', .4), q + 1, yy, FQ, FQ); } } for (let yy = Y + 4; yy < Y + h; yy += 7) f(dk, X, yy, w, t1);
-    if (TK > 1) for (let i = 0, n = Math.round(w * h / 14); i < n; i++) { const a = X + fg() * w, b = Y + 1 + fg() * (h - 1); f(fg() < .5 ? mix(col, '#c8f0ff', .18) : mix(col, '#0a0a20', .2), a, b, FQ * (2 + (fg() * 4 | 0)), FQ); } if (foam) { f(mix(col, '#ffffff', .45), X, Y, w, 1); f(dk, X, Y + 1, w, 1); } META.water.push([X, Y, w, h]); };
   /* ---- 2 the back of the town (north) ---- */
   const back = T.back;
   /* fields in plots behind hedges: wheat, greens, furrows, a pumpkin patch; Mossbarrow's are mostly wheat */
@@ -532,14 +634,12 @@ function sceneAt(town, stages, extras) {
   if (fr === 'graves') { for (let i = 0; i < 22; i++) { const gx = 20 + (i % 11) * 56 + rnd() * 16, gy = 318 + Math.floor(i / 11) * 20 + rnd() * 4; put(gy + 12, () => blit(graveArt(i % 3 === 0), gx, gy)); }
     put(316, () => { for (let q = 0; q < W; q += 5) { f('#1a1420', q, 306, 2, 10); f('#4a4058', q, 306, 1, 8); f('#1a1420', q, 305, 2, 1); } f('#3a3048', 0, 309, W, 1); }); }
   /* ---- 5 the landmark ---- */
-  const LM = { windmill: [548, 118], lighthouse: [588, 336], mine: [10, 108], citadel: [500, 128], monastery: [500, 128], castle: [490, 128] }, blocks = [];
+  const LM = { windmill: [548, 118], lighthouse: [588, 336], mine: [10, 108], citadel: [500, 128], monastery: [500, 128], castle: [490, 128] };
   if (T.landmark) { const a = landmarkArt(T.landmark, T), [lx, lb] = LM[T.landmark], X = Math.min(W - a.w, lx), Y = lb - a.h;
     put(lb, () => { shadow(X + a.w / 2 + 6, lb - 2, a.w / 2, 6); blit(a.c, X, Y); }); blocks.push([X - 4, Y + a.h * .4, a.w + 8, a.h * .6 + 4]);
     META.landmark = { kind: T.landmark, x: X, y: Y, w: a.w, h: a.h, beam: a.beam ? [X + a.beam[0], Y + a.beam[1]] : null };
     for (const [px, py] of a.lamps || []) META.lamps.push([X + px, Y + py, T.lamp]); }
   /* ---- 6 sites, the player's cottage, homes ---- */
-  const sites = siteLayout(town), ids = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town && !D.PROJECTS[k].relic), restored = ids.filter(k => (stages[k] || 0) >= 4).length;
-  const lived = Math.min(1, .5 + .5 * restored / Math.max(1, ids.length)) - (T.ruined || 0) * (1 - restored / Math.max(1, ids.length));
   for (const s of sites) blocks.push([s.X - 4, s.Y - 2, 40, 38]);
   blocks.push([SQUARE[0] - 2, SQUARE[1], SQUARE[2] + 4, SQUARE[3]]); for (const [lx, lw] of LANES) blocks.push([lx - 3, 0, lw + 6, H]);
   const cottage = town === 'willowbrook' ? { x: 286, base: 146 } : null;
@@ -548,20 +648,7 @@ function sceneAt(town, stages, extras) {
     for (const [wx, wy, ww, wh] of b.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (b.chimney) META.chimneys.push([X + b.chimney[0], Y + b.chimney[1]]);
     META.homes.push([cottage.x, cottage.base, 72, 47, true]);
     if (extras.farm) { for (let r = 0; r < 4; r++) { f('#2e1e14', 379, 115 + r * 7, 48, 6); f('#4a3220', 380, 116 + r * 7, 46, 4); for (let q = 0; q < 11; q++) { f('#24401e', 381 + q * 4, 114 + r * 7, 3, 4); f(r % 2 ? '#6aa04a' : '#4e8a3a', 382 + q * 4, 114 + r * 7, 2, 3); f('#8ac860', 382 + q * 4, 114 + r * 7, 1, 1); } } blocks.push([372, 104, 60, 44]); put(146, () => fenceH(f, 376, 430, 146, '#6a4a2c')); } }
-  /* the house for sale, or yours (extras.house 'own'); reserved before the homes are laid out */
-  { const own = extras.house === 'own', hb = bld(houseLook(town, own)), st = T.stilts || 0, hx = HOUSE_AT.x, base = HOUSE_AT.base, X = hx - hb.wx, Y = base - hb.base - st, w = HOUSE_AT.w;
-    blocks.push([hx - 6, Y, w + 22, base - Y + 3]);
-    put(base, () => { if (st) { x.fillStyle = '#1e3a34'; x.beginPath(); x.ellipse(hx + w / 2, base - 1, w / 2 + 5, 4, 0, 0, 7); x.fill(); f('#2e5048', hx + 4, base - 3, w / 3, 1); }
-      shadow(hx + w / 2 + 4, base, w / 2 + 5, 3.5); blit(hb.c, X, Y);
-      if (!own) { /* a sign on a post by the path: a pale board, a red band and two lines of lettering */
-        const sx = hx + w + 4, sy = base - 15; f('#1a1008', sx + 3, sy + 5, 3, 11); f('#6e4a2c', sx + 4, sy + 6, 1, 9);
-        f('#1a1008', sx - 1, sy - 1, 11, 8); f('#e8dcb8', sx, sy, 9, 6); f('#fff4d8', sx, sy, 9, 1); f('#b0402e', sx, sy + 1, 9, 2); f('#4a2a20', sx + 1, sy + 4, 5, 1); f('#4a2a20', sx + 1, sy + 5, 3, 1);
-        if (TK > 1) { f('#f0c860', sx + 1, sy + 1.5, 1, .5); f('#8a2a1e', sx, sy + 3 - .5, 9, .5); f('#a8845a', sx + 4, sy + 6, .5, 9); } }
-      else { /* your own small sign by the door: an oak board on a bracket with a brass key */
-        const dx = hx + Math.floor((w - 5) / 2) + 6, sy = base - 15 - st; f('#1a1008', dx, sy - 1, 7, 1); f('#1a1008', dx - 1, sy, 9, 7); f('#8a6038', dx, sy + 1, 7, 5); f('#a67a48', dx, sy + 1, 7, 1);
-        f('#e8b84a', dx + 1, sy + 3, 2, 2); f('#e8b84a', dx + 3, sy + 3, 3, 1); f('#e8b84a', dx + 5, sy + 4, 1, 1); if (TK > 1) { f('#fff0a0', dx + 1, sy + 3, .5, .5); f('#6a4a12', dx + 1.5, sy + 3.5, .5, .5); } } });
-    for (const [wx, wy, ww, wh] of hb.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (hb.chimney) META.chimneys.push([X + hb.chimney[0], Y + hb.chimney[1]]);
-    META.homes.push([hx, base, w, 15 + 13 + 5, own]); META.house = { ...housePlot(town), owned: own }; }
+  drawHouse();
   const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
   const free = r => !blocks.some(b => hit(r, b));
   const ROWS = [[146, 0, W, 58], [228, 0, W, 54], [300, 0, W, 44]], homes = [];
@@ -590,23 +677,7 @@ function sceneAt(town, stages, extras) {
     else if (sq === 'brazier' || sq === 'shrine' || sq === 'statue') put(sqc[1] + 8, () => { const col = sq === 'brazier' ? '#4e3436' : sq === 'shrine' ? '#9a9aa4' : '#5a5066'; f('#141018', sqc[0] - 12, sqc[1] + 2, 24, 6); f(col, sqc[0] - 11, sqc[1] + 2, 22, 4); f('#141018', sqc[0] - 5, sqc[1] - 20, 10, 23); f(col, sqc[0] - 4, sqc[1] - 19, 8, 21); f(mix(col, '#fff2c8', .25), sqc[0] - 4, sqc[1] - 19, 2, 21);
       if (sq === 'brazier') { f('#ff8a2a', sqc[0] - 5, sqc[1] - 25, 10, 6); f('#fff0a0', sqc[0] - 2, sqc[1] - 24, 4, 3); META.lamps.push([sqc[0], sqc[1] - 23, '#ff9a3a']); } else if (sq === 'shrine') { f('#d8a840', sqc[0] - 3, sqc[1] - 26, 6, 6); f('#fff0b0', sqc[0] - 1, sqc[1] - 25, 2, 2); META.lamps.push([sqc[0], sqc[1] - 23, '#ffd890']); } else { f('#141018', sqc[0] - 4, sqc[1] - 26, 6, 7); f(col, sqc[0] - 3, sqc[1] - 25, 4, 5); } });
     else put(sqc[1] + 8, () => { shadow(sqc[0], sqc[1] + 6, 16, 4); f('#2a2a34', sqc[0] - 14, sqc[1] - 6, 28, 12); f('#7a7a86', sqc[0] - 13, sqc[1] - 5, 26, 10); f('#244a6a', sqc[0] - 11, sqc[1] - 4, 22, 6); f('#4a8ab0', sqc[0] - 9, sqc[1] - 3, 10, 1); f('#2a2a34', sqc[0] - 2, sqc[1] - 16, 4, 12); f('#9a9aa4', sqc[0] - 1, sqc[1] - 15, 2, 10); f('#9ad0f0', sqc[0] - 3, sqc[1] - 18, 6, 2); }); }
-  /* ---- 8 restoration sites: a worked plot each, the site at its stage; hidden relic sites are just grass ---- */
-  for (const { id, X, Y } of sites) { if (extras.skip && extras.skip.includes(id)) continue; /* a site its caller draws itself (the opening's belfry, js/intro.js) */ const pj = D.PROJECTS[id], sg = stages[id] || 0;
-    /* a relic's plot waits as a little garden with a bench until the relic is brought home (nothing names it) */
-    if (pj.relic && sg < 4) { put(Y + 30, () => { shadow(X + 16, Y + 28, 14, 3, .25); f('#2a1c14', X + 3, Y + 21, 26, 9); f('#4a3220', X + 4, Y + 22, 24, 7); for (let q = 0; q < 6; q++) { f('#2e4a2a', X + 5 + q * 4, Y + 22, 3, 3); f(pick(['#c86a8a', '#d8c060', '#e8e0f0', '#8aa8e8'], () => hash2(q, X)), X + 6 + q * 4, Y + 22, 1, 1); }
-      f('#1a1008', X + 6, Y + 12, 20, 6); f('#6e4a2c', X + 7, Y + 12, 18, 3); f('#8a6040', X + 7, Y + 12, 18, 1); f('#3e2818', X + 8, Y + 15, 2, 3); f('#3e2818', X + 22, Y + 15, 2, 3); }); continue; }
-    put(Y + 32, () => { shadow(X + 16, Y + 30, 15, 3.5, sg >= 4 ? .3 : .45); const sp = stagePiece(pj.art || id, sg); blit(memo(`sitec:${pj.art || id}:${sg}`, () => sp.canvas()), X, Y);
-      if (sg >= 4 && /forge|smith|smelter|kiln|hearth|inn|library|archive|scriptorium|refuge|hall/.test(pj.art || id)) META.windows.push([X + 7, Y + 24, T.glow, 4, 3]);
-      if (sg < 4 && extras.crews?.includes(id)) {
-        const crew = seeded(id + ':salvage');
-        drawFolk(x, X + 32, Y + 31, folkLook(crew), 0, -1);
-        drawFolk(x, X + 25, Y + 34, folkLook(crew), 0, 1);
-        f('#785432', X - 3, Y + 33, 12, 2); f('#b88b55', X - 3, Y + 32, 12, 1);
-      }
-      if (sg > 0 && sg < 4) drawFolk(x, X - 6, Y + 32, folkLook(seeded(id + ':builder')), 0, 1);
-      /* a sign the player carved hangs from the restored building's corner (js/carved_signs.js) */
-      if (sg >= 4 && extras.signs && extras.signs[id] && A.signBoard) { const sb = A.signBoard(extras.signs[id]); if (sb) blit(sb, X + 23, Y + 9); }
-      if (sg >= 4) { const lr = seeded(town + ':' + id + ':folk'); drawFolk(x, X - 7, Y + 33, folkLook(lr), 0, 1); drawFolk(x, X + 32, Y + 34, folkLook(lr), 0, -1); } }); }
+  drawSites();
   /* ---- 9 trees, bushes and the small things in the gaps ---- */
   const tryPlace = (w, h, base, fn, n = 1) => { for (let t = 0; t < n; t++) { const tx = rnd() * (W - w), tb = base(); const r = [tx, tb - h * .45, w, h * .45]; if (free(r)) { blocks.push(r); put(tb, () => fn(tx, tb)); return true; } } return false; };
   const treeKind = T.tree, nTrees = { oak: 26, pine: 30, windpine: 18, palm: 12, fen: 24, charred: 12, dead: 20 }[treeKind] || 20;
@@ -630,19 +701,12 @@ function sceneAt(town, stages, extras) {
   const people = 6 + Math.round(10 * lived), spots = [];
   for (let i = 0; i < people; i++) { const sx = SQUARE[0] + 10 + rnd() * (SQUARE[2] - 20), sy = SQUARE[1] + 14 + rnd() * (SQUARE[3] - 16); if (i % 2) spots.push([sx, sy]); else spots.push([20 + rnd() * (W - 40), [188, 272, 210][i % 3]]); }
   for (const [sx, sy] of spots) { if (!free([sx - 2, sy - 12, 9, 12]) && !(sx > SQUARE[0] && sx < SQUARE[0] + SQUARE[2])) continue; const lk = folkLook(rnd), dir = pick([-1, 0, 1], rnd); put(sy, () => drawFolk(x, sx, sy, lk, 0, dir)); }
-  /* ---- draw it all, back to front ---- */
-  draws.sort((a, b) => a[0] - b[0]); for (const [, fn] of draws) fn();
-  /* ---- 13 lamp light on the ground: dusk is the default, lamps and windows are already lit ---- */
-  for (const [lx, ly, col] of META.lamps) glowPool(lx, ly + 14, 22, col, .045);
-  for (const [wx, wy, col, ww] of META.windows) if (wy > 60) glowPool(wx + (ww || 4) / 2, wy + 12, 9, col, .03);
-  if (T.haunted) { x.fillStyle = 'rgba(40,20,70,.08)'; x.fillRect(0, 0, W, H); }
-  META.lived = lived; META.ruined = !!T.ruined; META.roads = ROADS; (A.sceneMeta = A.sceneMeta || {})[town] = META; c.meta = META; META = null;
-  return c;
+  return finish();
 }
 
 /* a restoration site at a stage, drawn at k times the detail (the Village and the tests look at one by itself) */
 /* any town-painter drawing (A.townPx Spr) made at k times the detail: the opening's pieces (js/opening_art.js) */
 A.townAt = (k, make) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return make(); } finally { TK = was; } };
 const stageCanvas = (kind, stage, k = 2) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return memo(`sitec:${kind}:${stage}`, () => stagePiece(kind, stage).canvas()); } finally { TK = was; } };
-Object.assign(A, { sceneFor, stagePiece, stageCanvas, siteLayout, housePlot, houseLook, siteArt, TOWN_TD: TD, townBuilding: bld, townTree: treeArt, townPx: { Spr, ramp, mix, fixed, seeded, memo }, townBoat: boatArt, SCENE_W: W, SCENE_H: H, TOWN_ROADS: ROADS });
+Object.assign(A, { sceneFor, stagePiece, stageCanvas, siteLayout, housePlot, houseLook, siteArt, TOWN_TD: TD, townBuilding: bld, townTree: treeArt, townPx: { Spr, ramp, mix, fixed, seeded, memo, hash2, pick, GLASS, DARK_GLASS, LW, LH, tree: treeArt, rock: rockArt, barrel: barrelArt, crate: crateArt, lamp: lampArt, bush: bushArt, reed: reedArt }, townWalks, townBell, townClear, townPlanOf: planOf, townBoat: boatArt, SCENE_W: W, SCENE_H: H, TOWN_ROADS: ROADS });
 })();

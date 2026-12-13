@@ -46,13 +46,13 @@ const assert = require('node:assert/strict');
       const st = JSON.parse(JSON.stringify(S2)); delete st.houses; for (const f of DQ.saveChecks) f(st); out.noHouses = JSON.stringify(st.houses);
       const st2 = JSON.parse(JSON.stringify(S2)); st2.houses = { willowbrook: { at: 5, last: st2.gameTime + 9e9 }, atlantis: { at: 1, last: 0 }, saltmere: 'x' }; for (const f of DQ.saveChecks) f(st2);
       out.cleaned = Object.keys(st2.houses).join(','); out.clamped = st2.houses.willowbrook.last === st2.gameTime;
-      /* nothing overlaps in any town: sites, streets, lanes, the square, the bell post, the landmark */
+      /* nothing overlaps in any town: sites, the town's clear ground (streets, lanes, the square, stairs), the bell post, the landmark */
       const A = DQ.pixelArt, hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3], clash = [];
       for (const T of D.TOWNS) { DQ.sceneUrl(T.id); const m = A.sceneMeta[T.id], h = A.housePlot(T.id), box = [h.x, h.y, h.w, h.h];
         for (const s of A.siteLayout(T.id)) if (hit(box, [s.X - 2, s.Y - 2, 36, 36])) clash.push(T.id + ':' + s.id);
-        for (const y of [150, 232]) if (hit(box, [0, y, 640, 22])) clash.push(T.id + ':street' + y);
-        for (const x of [100, 522]) if (hit(box, [x, 0, 16, 360])) clash.push(T.id + ':lane' + x);
-        if (hit(box, [266, 174, 108, 56])) clash.push(T.id + ':square'); if (hit(box, [270, 166, 16, 24])) clash.push(T.id + ':bell');
+        /* the town's clear ground (streets, lanes, the square, stairs, the quay: A.townClear) and its bell post */
+        A.townClear(T.id).forEach((r, i) => { if (hit(box, r)) clash.push(T.id + ':clear' + i + '[' + r + ']'); });
+        const B = A.townBell(T.id); if (hit(box, [B.x, B.y, B.w, B.h])) clash.push(T.id + ':bell');
         if (m.landmark && hit(box, [m.landmark.x, m.landmark.y, m.landmark.w, m.landmark.h])) clash.push(T.id + ':landmark');
         if (!m.house) clash.push(T.id + ':not drawn'); }
       out.clash = clash.join(' ');
