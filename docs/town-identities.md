@@ -1,6 +1,6 @@
 # Town identities
 
-Approved by the owner on 13 Dec 2026 ("I want them to have unique layouts, architecture and specialisms"; the businesses are only what you see, never a gameplay effect). Saltmere and Ironpeak are built from plans in js/town_plans.js; the other six follow once the owner approves the look.
+Approved by the owner on 13 Dec 2026 ("I want them to have unique layouts, architecture and specialisms"; the businesses are only what you see, never a gameplay effect). All eight are built from their plans: Saltmere and Ironpeak in js/town_plans.js, the other six in js/town_plan_<town>.js (owner, 13 Dec: "Good, do the other six").
 
 Today every town is the same plan (two cobbled streets, a square, rows of the same cottage shape) with different
 colours, roof materials and a landmark. Proposal: each town gets its own building style, size, businesses and life,

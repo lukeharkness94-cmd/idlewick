@@ -12,7 +12,7 @@
    left, then a selective outline (each edge in its own material's darkest colour). Nothing traced or copied. */
 (() => {
 const DQ = window.DQ, D = DQ.data, A = DQ.pixelArt; if (!A) return;
-const W = 640, H = 360, ROADS = [162, 244];
+const W = 640, H = 360;
 
 /* ---------------- the pixel engine ---------------- */
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -381,12 +381,6 @@ const landmarkArt = (kind, T) => memo('lm:' + kind, () => {
     for (let y = 34; y < 96; y += 16) for (let j = 0; j < 7; j++) s.line(18 - (y + j - 26) * .043 + 0, y + j, 30 + (y + j - 26) * .043, y + j, rd, j === 0 ? 3 : j === 6 ? 1 : 2);
     s.rect(16, 22, 16, 4, iron); s.rect(18, 12, 12, 10, g, { flat: 2 }); s.dot(20, 14, gh); s.dot(21, 14, gh); for (const x of [18, 23, 29]) s.rect(x, 12, 1, 10, iron, { flat: 1 }); s.poly([[16, 12], [24, 3], [32, 12]], rd); s.rect(21, 84, 6, 12, iron);
     s.grain(rock, 8, .12).courses(wh, 4, 7, 15, 26, 33, 96); s.outline(); return { c: s.canvas(), w: LW(s), h: LH(s), beam: [24, 17] }; }
-  if (kind === 'mine') { const s = new Spr(110, 72), rock = s.mat('#5e6270'), rock2 = s.mat('#4a4e5a'), wood = s.mat('#6e4a2c'), dark = s.mat(fixed('#0c0a0e')), snow = s.mat('#d8e2f0', { cool: '#3a4a7a' }), iron = s.mat('#6a6e7a'), g = s.mat(fixed('#ffb050'));
-    s.poly([[0, 70], [6, 24], [24, 8], [48, 4], [72, 10], [94, 6], [108, 22], [110, 70]], rock); s.edges(rock); for (let i = 0; i < 14; i++) s.poly([[8 + i * 7, 20 + (i % 3) * 12], [14 + i * 7, 16 + (i % 3) * 12], [16 + i * 7, 26 + (i % 3) * 12]], rock2);
-    for (let x = 4; x < 108; x++) { const y = x < 24 ? 24 - x * .66 : x < 48 ? 8 - (x - 24) * .16 : x < 72 ? 4 + (x - 48) * .25 : x < 94 ? 10 - (x - 72) * .18 : 6 + (x - 94) * 1.1; for (let j = 0; j < 3 + (x % 5 ? 0 : 2); j++) s.set(x, y + j, snow, j ? 3 : 4); }
-    s.rect(38, 36, 30, 34, dark); s.ell(53, 36, 15, 8, dark); s.rect(34, 30, 4, 40, wood); s.rect(68, 30, 4, 40, wood); s.rect(32, 28, 42, 4, wood); s.dot(36, 36, g); s.dot(70, 36, g);
-    for (let y = 46; y < 70; y += 4) s.rect(44, y, 18, 1, wood, { flat: 1 }); s.rect(46, 44, 1, 26, iron, { flat: 3 }); s.rect(59, 44, 1, 26, iron, { flat: 3 });
-    s.grain(rock, 2, .12).grain(rock2, 3, .12).grain(wood, 4); s.outline(); return { c: s.canvas(), w: LW(s), h: LH(s), lamps: [[37, 37], [71, 37]] }; }
   if (kind === 'citadel') { const s = new Spr(118, 100), m = s.mat('#4e3436'), m2 = s.mat('#3a2628'), roof = s.mat('#2a1e22'), g = s.mat(GLASS), ban = s.mat('#a8302a'), gold = s.mat('#d8a040'), dark = s.mat(fixed('#120a0a'));
     s.rect(10, 40, 98, 56, m); s.edges(m); for (let x = 10; x < 108; x += 8) s.rect(x, 34, 5, 6, m); s.rect(4, 22, 20, 74, m2); s.rect(94, 22, 20, 74, m2); s.edges(m2); for (const x0 of [4, 94]) { for (let x = x0; x < x0 + 20; x += 6) s.rect(x, 16, 4, 6, m2); s.poly([[x0 - 2, 22], [x0 + 10, 4], [x0 + 22, 22]], roof); }
     s.rect(46, 14, 26, 30, m); s.edges(m); s.poly([[42, 16], [59, 0], [76, 16]], roof); s.ell(59, 84, 10, 10, dark); s.rect(49, 84, 20, 12, dark);
@@ -407,37 +401,27 @@ const landmarkArt = (kind, T) => memo('lm:' + kind, () => {
   return null; });
 
 /* ---------------- each town's layout ---------------- */
-/* A town with a plan of its own (owner, 13 Dec 2026: "unique layouts, architecture and specialisms"; js/town_plans.js
-   A.TOWN_PLANS) is laid out from that plan: its ground in bands, its walks and stairs, its rows of buildings in its
-   own architecture, its trade, its six sites, its house plot, its bell post and the paths its townsfolk walk. A town
-   without one keeps the shared plan below: two cobbled streets (walkers' feet on rows 162 and 244), two lanes and the
-   square between them. */
+/* Every town is laid out from a plan of its own (owner, 13 Dec 2026: "unique layouts, architecture and specialisms";
+   js/town_plans.js and js/town_plan_<town>.js, A.TOWN_PLANS): its ground in bands, its walks and stairs, its rows of
+   buildings in its own architecture, its trade, its six sites, its house plot, its bell post and the paths its
+   townsfolk walk. An id with no plan borrows Willowbrook's. */
 const planOf = town => (A.TOWN_PLANS && A.TOWN_PLANS[town]) || null;
-const STREETS = [[150, 22], [232, 22]], LANES = [[100, 16], [522, 16]], SQUARE = [266, 174, 108, 56];
-/* the shared plan's walks, its bell post (at the corner of the square) and what must stay clear */
-const CLASSIC = { walk: ROADS.map(y => [[4, y], [W - 10, y]]), bell: { x: 270, y: 166, w: 16, h: 24 },
-  clear: [[0, 150, W, 22], [0, 232, W, 22], [100, 0, 16, H], [522, 0, 16, H], SQUARE, [270, 166, 16, 24]] };
-/* restoration sites: 32 x 32, among the homes; the Village page puts a clickable spot over each one */
-const SLOTS = [[28, 196], [176, 268], [416, 196], [436, 268], [148, 114], [570, 196], [290, 268], [456, 114], [36, 268]];
-const PREF = { well: [304, 192], cistern: [304, 192], pond: null, jetty: [254, 300], salt_boathouse: null, fen_boardwalk: [180, 300], fen_eelweir: [430, 300], bridge: [300, 300] };
-const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town), P = planOf(town); let k = 0;
-  if (P) return sites.map((id, i) => { const at = P.sites[id] || P.sites[D.PROJECTS[id].art] || P.spare[k++ % P.spare.length]; return { id, i, X: at[0], Y: at[1] }; }).sort((a, b) => a.Y - b.Y);
-  return sites.map((id, i) => { const p = PREF[D.PROJECTS[id].art || id] || PREF[id]; const [X, Y] = p || SLOTS[k++ % SLOTS.length]; return { id, i, X, Y }; }).sort((a, b) => a.Y - b.Y); };
+const planFor = town => planOf(town) || planOf('willowbrook');
+/* restoration sites: 32 x 32, where the plan puts them (or its spare spots); the Village page puts a clickable spot over each one */
+const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town), P = planFor(town); let k = 0;
+  return sites.map((id, i) => { const at = P.sites[id] || P.sites[D.PROJECTS[id].art] || P.spare[k++ % P.spare.length]; return { id, i, X: at[0], Y: at[1] }; }).sort((a, b) => a.Y - b.Y); };
 /* the town's walks (polylines of the townsfolk's feet), its bell post and the places nothing may stand on */
-const townWalks = town => (planOf(town) || CLASSIC).walk;
-const townBell = town => (planOf(town) || CLASSIC).bell;
-const townClear = town => { const P = planOf(town); return P ? P.clear : CLASSIC.clear; };
+const townWalks = town => planFor(town).walk;
+const townBell = town => planFor(town).bell;
+const townClear = town => planFor(town).clear;
 /* the house for sale (owner, 13 Dec 2026; js/houses.js): one plot in every town, clear of every restoration slot, in the
-   town's own walls and roof (or its own kind of building, where it has a plan): boarded up with a sign on a post while
-   it is for sale, lit with your own small sign once it is yours. The plot is reserved in both states, so buying it never
-   moves another home. housePlot gives its hotspot box in scene pixels. */
-const HOUSE_AT = { x: 150, base: 228, w: 44 };
-const houseAt = town => { const P = planOf(town); return P ? P.house : HOUSE_AT; };
-const houseLook = (town, owned) => { const T = TD[town] || TD.willowbrook, P = planOf(town);
-  if (P) return Object.assign({ lit: !!owned, board: !owned }, P.house.look);
-  return { w: HOUSE_AT.w, wh: 15, ns: 13, fs: 5, roof: T.roofs[0], wall: T.walls[0], hip: false, storeys: 1, lit: !!owned, board: !owned, chimney: 'r', snow: !!T.snow, stilts: T.stilts || 0, flowers: !!T.flowers && !!owned, halfbeam: true }; };
-const housePlot = town => { const T = TD[town] || TD.willowbrook, at = houseAt(town), was = TK; TK = 1; let b; try { b = bld(houseLook(town, false)); } finally { TK = was; }
-  const st = planOf(town) ? 0 : T.stilts || 0, Y = at.base - b.base - st; return { x: at.x - 4, y: Y, w: at.w + 18, h: at.base - Y, base: at.base }; };
+   town's own kind of building: boarded up with a sign on a post while it is for sale, lit with your own small sign once
+   it is yours. The plot is reserved in both states, so buying it never moves another home. housePlot gives its hotspot
+   box in scene pixels. */
+const houseAt = town => planFor(town).house;
+const houseLook = (town, owned) => Object.assign({ lit: !!owned, board: !owned }, planFor(town).house.look);
+const housePlot = town => { const at = houseAt(town), was = TK; TK = 1; let b; try { b = bld(houseLook(town, false)); } finally { TK = was; }
+  const Y = at.base - b.base; return { x: at.x - 4, y: Y, w: at.w + 18, h: at.base - Y, base: at.base }; };
 
 /* ---------------- a town painted from its own plan (js/town_plans.js) ---------------- */
 /* K is the scene's kit (its fills, blits, shadows, water, the back-to-front queue, the seeded rolls and META). The
@@ -458,7 +442,7 @@ function planStage(K, P, extras, drawHouse, drawSites) {
       let w = row.w[0] + Math.floor(rnd() * (row.w[1] - row.w[0] + 1) / 2) * 2; const g2 = gaps.find(([a, b]) => x < b && x + w > a); if (g2) w = g2[0] - x - 1; if (x + w > row.x1) w = row.x1 - x;
       if (w < row.w[0]) { x += 2; continue; }
       const v = Math.floor(rnd() * 4096), st = row.st ? row.st[0] + Math.floor(rnd() * (row.st[1] - row.st[0] + 1)) : 1, on = rnd() < lived;
-      place({ style: row.t, w, st, v, gable: rnd() < .45, lit: on, board: !on }, x, row.base); x += w + (row.t === 'rock' ? 6 + Math.floor(rnd() * 10) : 0); } }
+      place(Object.assign({ style: row.t, w, st, v, gable: rnd() < .45, lit: on, board: !on }, row.o || {}), x, row.base); x += w + (row.t === 'rock' ? 6 + Math.floor(rnd() * 10) : row.space ? row.space[0] + Math.floor(rnd() * (row.space[1] - row.space[0] + 1)) : 0); } }
   for (const o of P.plots || []) place(Object.assign({ style: o.t, lit: rnd() < Math.max(lived, .7), v: o.v || 0 }, o, { t: undefined, x: undefined, base: undefined }), o.x, o.base);
   for (const p of P.props || []) ART.props[p.t](K, p);
   if (P.landmark) { const L = P.landmark, a = ART.landmark[L.kind] ? ART.landmark[L.kind]() : landmarkArt(L.kind, T), X = Math.min(W - a.w, L.x), Y = L.base - a.h;
@@ -473,7 +457,10 @@ function planStage(K, P, extras, drawHouse, drawSites) {
   if (extras.traps) for (const [tx, ty] of P.traps || []) put(ty, () => { f('#2a1c14', tx - 1, ty - 7, 11, 8); f('#8a6a42', tx, ty - 6, 9, 6); f('#a8845a', tx, ty - 6, 9, 1); f('#5a3e26', tx + 3, ty - 5, 1, 5); f('#5a3e26', tx + 6, ty - 5, 1, 5); f('#c8a070', tx + 9, ty - 11, 1, 8); f('#a8845a', tx + 9, ty - 11, 3, 1); f('#e0405a', tx + 10, ty - 1, 1, 1); });
   /* townsfolk standing about, more as the town comes back */
   const F = P.folk; if (F) { const n = Math.min(F.at.length, F.n[0] + Math.round((F.n[1] - F.n[0]) * lived)); for (let i = 0; i < n; i++) { const [sx, sy] = F.at[i], lk = folkLook(rnd), dir = pick([-1, 0, 1], rnd); put(sy, () => drawFolk(K.x, sx, sy, lk, 0, dir)); } }
-  /* what lives here (js/town_life.js reads it): no yards or pens unless the plan has them */
+  /* what lives here (js/town_life.js reads it): hens in the plan's yards, sheep in its pens, ducks on its ponds, sparks
+     over its lava, and the rest of its animals in life */
+  for (const k of ['yards', 'pens', 'ponds', 'lava', 'water']) for (const r of P[k] || []) META[k].push(r);
+  if (P.style) Object.assign(META.style, P.style);
   META.life = P.life; }
 
 let META = null;
@@ -490,7 +477,7 @@ function sceneAt(town, stages, extras) {
   const glowPool = (gx, gy, r, col, a = .05) => { const [R, G, B] = hex(col); for (let k = r; k > 3; k -= 4) { x.fillStyle = `rgba(${R},${G},${B},${a})`; x.beginPath(); x.ellipse(gx, gy, k, k * .62, 0, 0, 7); x.fill(); } };
   META = { town, W, H, windows: [], chimneys: [], lamps: [], homes: [], ponds: [], water: [], yards: [], pens: [], lava: [], sea: null, sky: 0, style: { snow: !!T.snow, sea: T.front === 'harbour', swamp: !!T.fen, lava: !!T.ash, stars: !!T.haunted, fields: T.back === 'fields', clouds: T.front === 'clouds' }, topdown: true,
     paths: townWalks(town), bell: townBell(town), clear: townClear(town) };
-  const P = planOf(town), ground = T.grass, g2 = mix(ground, '#1a1838', .22), g3 = mix(ground, '#fff2c8', .12);
+  const P = planFor(town);
   const draws = []; /* everything that stands up is drawn back to front by its base row */
   const put = (y, fn) => draws.push([y, fn]);
   const water = (X, Y, w, h, col, foam = true) => { const lt = mix(col, '#c8f0ff', .3), dk = mix(col, '#0a0a20', .3); const t1 = TK > 1 ? FQ : 1; f(col, X, Y, w, h); for (let yy = Y + 2; yy < Y + h; yy += 4) for (let q = X + ((yy * 7) % 11); q < X + w - 6; q += 14 + ((q * 3) % 9)) { f(lt, q, yy, 4 + ((q + yy) % 5), t1); if (TK > 1) { f(mix(col, '#0a0a20', .15), q + FQ, yy + FQ, 3 + ((q + yy) % 5), FQ); f(mix(lt, '#ffffff', .4), q + 1, yy, FQ, FQ); } } for (let yy = Y + 4; yy < Y + h; yy += 7) f(dk, X, yy, w, t1);
@@ -499,10 +486,8 @@ function sceneAt(town, stages, extras) {
   const lived = Math.min(1, .5 + .5 * restored / Math.max(1, ids.length)) - (T.ruined || 0) * (1 - restored / Math.max(1, ids.length));
   /* the kit a plan's own ground, buildings and trade are painted with (js/town_plans.js A.TOWN_ART) */
   const kit = { x, f, FQ, sn, fg, blit, shadow, glowPool, water, put, rnd, T, META, TK, W, H, town, lived, mix, hash2, drawFolk, folkLook, seeded, pick };
-  const blocks = [];
   /* the house for sale, or yours (extras.house 'own'); reserved before the homes are laid out */
-  const drawHouse = () => { const own = extras.house === 'own', hb = bld(houseLook(town, own)), at = houseAt(town), st = P ? 0 : T.stilts || 0, hx = at.x, base = at.base, X = hx - hb.wx, Y = base - hb.base - st, w = at.w;
-    blocks.push([hx - 6, Y, w + 22, base - Y + 3]);
+  const drawHouse = () => { const own = extras.house === 'own', hb = bld(houseLook(town, own)), at = houseAt(town), st = 0, hx = at.x, base = at.base, X = hx - hb.wx, Y = base - hb.base - st, w = at.w;
     put(base, () => { if (st) { x.fillStyle = '#1e3a34'; x.beginPath(); x.ellipse(hx + w / 2, base - 1, w / 2 + 5, 4, 0, 0, 7); x.fill(); f('#2e5048', hx + 4, base - 3, w / 3, 1); }
       if (!hb.flat) shadow(hx + w / 2 + 4, base, w / 2 + 5, 3.5); blit(hb.c, X, Y);
       if (!own) { /* a sign on a post by the path: a pale board, a red band and two lines of lettering */
@@ -513,7 +498,7 @@ function sceneAt(town, stages, extras) {
         const dx = hx + (at.own ? at.own[0] : Math.floor((w - 5) / 2) + 6), sy = base - (at.own ? at.own[1] : 15) - st; f('#1a1008', dx, sy - 1, 7, 1); f('#1a1008', dx - 1, sy, 9, 7); f('#8a6038', dx, sy + 1, 7, 5); f('#a67a48', dx, sy + 1, 7, 1);
         f('#e8b84a', dx + 1, sy + 3, 2, 2); f('#e8b84a', dx + 3, sy + 3, 3, 1); f('#e8b84a', dx + 5, sy + 4, 1, 1); if (TK > 1) { f('#fff0a0', dx + 1, sy + 3, .5, .5); f('#6a4a12', dx + 1.5, sy + 3.5, .5, .5); } } });
     for (const [wx, wy, ww, wh] of hb.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (hb.chimney) META.chimneys.push([X + hb.chimney[0], Y + hb.chimney[1]]);
-    META.homes.push([hx, base, w, P ? base - Y : 15 + 13 + 5, own]); META.house = { ...housePlot(town), owned: own }; };
+    META.homes.push([hx, base, w, base - Y, own]); META.house = { ...housePlot(town), owned: own }; };
   /* ---- 8 restoration sites: a worked plot each, the site at its stage; hidden relic sites are just grass ---- */
   const drawSites = () => { for (const { id, X, Y } of sites) { if (extras.skip && extras.skip.includes(id)) continue; /* a site its caller draws itself (the opening's belfry, js/intro.js) */ const pj = D.PROJECTS[id], sg = stages[id] || 0;
     /* a relic's plot waits as a little garden with a bench until the relic is brought home (nothing names it) */
@@ -538,175 +523,15 @@ function sceneAt(town, stages, extras) {
   for (const [lx, ly, col] of META.lamps) glowPool(lx, ly + 14, 22, col, .045);
   for (const [wx, wy, col, ww] of META.windows) if (wy > 60) glowPool(wx + (ww || 4) / 2, wy + 12, 9, col, .03);
   if (T.haunted) { x.fillStyle = 'rgba(40,20,70,.08)'; x.fillRect(0, 0, W, H); }
-  META.lived = lived; META.ruined = !!T.ruined; META.roads = P ? null : ROADS; (A.sceneMeta = A.sceneMeta || {})[town] = META; c.meta = META; META = null;
+  META.lived = lived; META.ruined = !!T.ruined; (A.sceneMeta = A.sceneMeta || {})[town] = META; c.meta = META; META = null;
   return c; };
-  /* a town with its own plan (js/town_plans.js) is painted from it, then gets the same house, sites and finish */
-  if (P) { planStage(kit, P, extras, drawHouse, drawSites); return finish(); }
-  /* ---- 1 the ground ---- */
-  f(ground, 0, 0, W, H);
-  for (let i = 0; i < W * H / 22; i++) f(rnd() < .5 ? g3 : g2, rnd() * W, rnd() * H, 2, 1);
-  if (!T.sand && !T.ash) for (let i = 0; i < 320; i++) { const a = rnd() * W, b = rnd() * H; f(mix(ground, '#fff2c8', .2), a, b, 1, 2); f(mix(ground, '#fff2c8', .2), a + 2, b - 1, 1, 3); f(g2, a + 1, b + 2, 2, 1); }
-  if (T.snow) for (let i = 0; i < 900; i++) f(i % 3 ? '#a8b4c8' : '#c8d2e2', rnd() * W, rnd() * H, 2 + Math.floor(rnd() * 3), 1);
-  if (T.ash) for (let i = 0; i < 260; i++) { const a = rnd() * W, b = rnd() * H; f('#1e1618', a, b, 3, 1); f('#3a2e2c', a, b - 1, 2, 1); }
-  /* soft patches: the ground is never one flat colour */
-  for (let i = 0; i < 46; i++) { const bx = rnd() * W, by = rnd() * H, rx = 14 + rnd() * 34, dark = rnd() < .55; x.fillStyle = dark ? 'rgba(10,14,30,.12)' : 'rgba(255,240,200,.05)'; for (let j = -Math.ceil(rx * .45); j <= Math.ceil(rx * .45); j += FQ) { const w = sn(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (rx * rx * .2)))); x.fillRect(sn(bx - w), sn(by + j), w * 2, FQ); } }
-  if (T.rocky) for (let i = 0; i < 120; i++) { const a = rnd() * W, b = rnd() * H; f('#2a3438', a, b, 4, 2); f('#7a8290', a, b, 3, 1); }
-  if (T.sand) for (let i = 0; i < 400; i++) f(rnd() < .5 ? '#6a6248' : '#4e4a3a', rnd() * W, rnd() * H, 2, 1);
-  if (T.flowers) for (let i = 0; i < 60; i++) { const a = rnd() * W, b = rnd() * H; f(pick(['#c86a8a', '#d8c060', '#8aa8e8', '#e8e0f0'], rnd), a, b); f(mix(ground, '#fff2c8', .2), a, b + 1, 1, 2); }
-  /* the fine grain (drawn at the scene's detail): grass blades, snow crust, ash cinders, sand grains, one fine pixel wide */
-  if (TK > 1) { const lt = mix(ground, '#fff2c8', .24), dk2 = mix(ground, '#1a1838', .34), n = Math.round(W * H / 9);
-    for (let i = 0; i < n; i++) { const a = fg() * W, b = fg() * H, v = fg();
-      if (T.snow) f(v < .5 ? '#d4dcea' : '#8e9ab0', a, b, FQ * (1 + (v * 4 | 0)), FQ);
-      else if (T.ash) f(v < .6 ? '#1a1214' : '#4a3a36', a, b, FQ * (1 + (v * 3 | 0)), FQ);
-      else if (T.sand) f(v < .5 ? '#7a7254' : '#4a4636', a, b, FQ, FQ);
-      else { f(v < .55 ? lt : dk2, a, b, FQ, FQ * (1 + (v * 3 | 0))); if (v > .8) f(dk2, a + FQ, b + FQ * 2, FQ, FQ); } } }
-  /* ---- 2 the back of the town (north) ---- */
-  const back = T.back;
-  /* fields in plots behind hedges: wheat, greens, furrows, a pumpkin patch; Mossbarrow's are mostly wheat */
-  if (back === 'farm' || back === 'fields') { const kinds = back === 'fields' ? ['wheat', 'wheat', 'furrow', 'wheat', 'greens', 'wheat'] : ['greens', 'wheat', 'furrow', 'pumpkin', 'greens', 'wheat'];
-    let px = -6; for (let k = 0; px < W; k++) { const pw = 88 + Math.floor(rnd() * 50), kind = kinds[k % kinds.length], y0 = 6 + (k % 2) * 4, ph = 74 - (k % 2) * 6;
-      f(mix(T.dirt, '#1a1838', .25), px, y0, pw, ph); f(T.dirt, px + 1, y0 + 1, pw - 2, ph - 2);
-      for (let r = y0 + 3; r < y0 + ph - 3; r += kind === 'wheat' ? 3 : 5) for (let q = px + 3; q < px + pw - 3; q += kind === 'wheat' ? FQ : 1) {
-        if (kind === 'wheat') { const v = hash2(Math.round(q * TK), r); f(v > .5 ? '#a48838' : '#86682a', q, r + (TK > 1 && v > .7 ? FQ : 0), FQ, 2 - (TK > 1 && v > .7 ? FQ : 0)); if (v > .86 || (TK > 1 && v < .08)) f('#c8aa5a', q, r - 1 + (v < .08 ? FQ : 0), FQ, v < .08 ? FQ : 1); }
-        else if (kind === 'greens') { if ((q - px) % 5 === 0) { f('#22381e', q - 1, r, 4, 3); f('#467a38', q, r, 3, 2); f('#6aa050', q, r, 1, 1); if (TK > 1) { f('#8ac060', q, r, FQ, FQ); f('#2e5228', q + 1.5, r + FQ, FQ, 1.5); f('#5a9046', q + 2, r + 1.5, 1, FQ); } } }
-        else if (kind === 'pumpkin') { if ((q - px) % 7 === 0) { f('#2a1c14', q - 1, r, 5, 4); f('#b05e26', q, r, 3, 3); f('#d8884a', q, r, 1, 1); f('#4a7a3a', q + 1, r - 1, 1, 1); if (TK > 1) { f('#8a4418', q + 1, r, FQ, 3); f('#8a4418', q + 2, r, FQ, 3); f('#f0a868', q + FQ, r + FQ, FQ, FQ); f('#2a1c14', q, r + 3 - FQ, FQ, FQ); f('#2a1c14', q + 3 - FQ, r, FQ, FQ); } } else if ((q + r) % 3 === 0) f('#3e6a34', q, r + 1, 1, 1); }
-        else if ((r - y0) % 5 === 3) f(mix(T.dirt, '#1a1838', .35), q, r, 1, 1); }
-      put(y0 + ph + 2, (() => { const hx = px, hw = pw, hy = y0 + ph; return () => { for (let q = hx; q < hx + hw; q += 9) blit(bushArt(mix(T.leaf, '#1a1838', .15)), q - 4, hy - 10); }; })());
-      if (kind === 'wheat' && rnd() < .7) { const hx = px + 10 + rnd() * (pw - 30), hy = y0 + 10 + rnd() * 30; put(hy + 11, () => blit(hayArt(), hx, hy)); }
-      px += pw + 10; }
-    f(mix(T.dirt, '#fff2c8', .08), 0, 86, W, 5); f(mix(T.dirt, '#1a1838', .3), 0, 91, W, 1); /* a cart track behind the houses */
-    META.yards.push([20, W - 20, 96, 108]); }
-  /* dunes with beach grass, and net racks drying */
-  if (back === 'dunes') { for (let i = 0; i < 9; i++) { const dx = i * 76 + rnd() * 30, dy = 14 + rnd() * 54, rx = 34 + rnd() * 20;
-      x.fillStyle = '#5a5238'; x.beginPath(); x.ellipse(dx + 3, dy + 3, rx, 12, 0, 0, 7); x.fill(); x.fillStyle = '#857a58'; x.beginPath(); x.ellipse(dx, dy, rx, 11, 0, 0, 7); x.fill(); x.fillStyle = '#9a8e68'; x.beginPath(); x.ellipse(dx - 8, dy - 4, rx * .6, 4, 0, 0, 7); x.fill();
-      for (let k = 0; k < 7; k++) { const gx = dx - rx * .7 + k * rx * .22, gy = dy - 8 + (k % 3) * 4; f('#2e3a26', gx, gy, 1, 5); f('#6a8a4a', gx + 1, gy - 1, 1, 5); f('#8aa860', gx + 2, gy + 1, 1, 3); } }
-    for (const [rx, ry] of [[40, 92], [596, 88], [250, 78]]) put(ry + 12, () => { for (let q = 0; q < 5; q++) { f('#2a1c14', rx + q * 8 - 1, ry, 3, 13); f('#6a4a2c', rx + q * 8, ry + 1, 1, 11); } f('#2a1c14', rx - 1, ry + 2, 36, 1); for (let q = 0; q < 33; q += 2) for (let j = 0; j < 6; j++) if ((q + j) % 3 === 0) f('#b8ac88', rx + q, ry + 3 + j, 1, 1); });
-    META.yards.push([20, W - 20, 96, 108]); }
-  /* the cliffs above Ironpeak, the peaks above Skyreach: strata, ledges and snow */
-  if (back === 'cliffs' || back === 'peaks') { const rock = back === 'cliffs' ? '#4a4e5c' : '#5a6070', hiC = mix(rock, '#fff2c8', .22), loC = mix(rock, '#1a1838', .4), edge = q => 74 + Math.round(Math.sin(q / 37) * 9 + Math.sin(q / 13 + 2) * 4);
-    const edgeF = TK > 1 ? q => 74 + sn(Math.sin(q / 37) * 9 + Math.sin(q / 13 + 2) * 4) : edge;
-    for (let q = 0; q < W; q += FQ) { const y = edgeF(q); f(rock, q, 0, FQ, y); f(loC, q, y - 4, FQ, 4); f(mix(loC, '#1a1838', .3), q, y - FQ, FQ, FQ); f(mix(ground, '#1a1838', .35), q, y, FQ, 2); }
-    for (let k = 0; k < 7; k++) { const sy = 10 + k * 9; for (let q = 0; q < W; q += FQ) { const qi = Math.round(q * TK), y = sy + (TK > 1 ? sn(Math.sin(q / 29 + k) * 3) : Math.round(Math.sin(q / 29 + k) * 3)); if (y < edge(q) - 6) { if (hash2(qi, k) > .25) f(loC, q, y, FQ, TK > 1 && hash2(qi, k + 3) > .6 ? 1 : FQ * TK); if (hash2(qi, k + 9) > .55) f(hiC, q, y - FQ * (TK > 1 ? 1 : 1), FQ, FQ); } } }
-    for (let i = 0; i < 26; i++) { const cx = rnd() * W, cy = rnd() * 50; for (let j = 0; j < 9; j += FQ) f(loC, cx + (TK > 1 ? sn(Math.sin(j) * 1.5) : Math.round(Math.sin(j) * 1.5)), cy + j, FQ, FQ); }
-    /* snow lying on a few ledges, in short drifts */
-    for (let i = 0; i < 18; i++) { const sx = rnd() * W, sy = 8 + rnd() * 52, len = 10 + rnd() * 26; for (let q = 0; q < len; q++) { const y = sy + Math.round(Math.sin((sx + q) / 9) * 1.5); if (y < edge(sx + q) - 8) { f('#c8d2e4', sx + q, y, 1, q > 2 && q < len - 3 ? 2 : 1); f('#e8eef8', sx + q, y, 1, 1); f(loC, sx + q, y + 2, 1, 1); } } }
-    /* Skyreach: the high peaks beyond, snow-capped */
-    if (back === 'peaks') for (const [px, ph, pw] of [[60, 50, 70], [200, 62, 90], [330, 44, 60], [440, 58, 80], [600, 48, 70]]) { x.fillStyle = mix(rock, '#1a1838', .2); x.beginPath(); x.moveTo(px - pw, 70); x.lineTo(px, 70 - ph); x.lineTo(px + pw, 70); x.fill(); x.fillStyle = hiC; x.beginPath(); x.moveTo(px - pw * .6, 70 - ph * .4); x.lineTo(px, 70 - ph); x.lineTo(px - 2, 70); x.fill();
-      x.fillStyle = '#dfe6f2'; x.beginPath(); x.moveTo(px - pw * .28, 70 - ph * .7); x.lineTo(px, 70 - ph); x.lineTo(px + pw * .28, 70 - ph * .7); x.lineTo(px + pw * .12, 70 - ph * .76); x.lineTo(px, 70 - ph * .68); x.lineTo(px - pw * .12, 70 - ph * .74); x.fill(); }
-    for (let q = 0; q < W; q += FQ) f('#d0dae8', q, 0, FQ, 1 + sn(hash2(Math.round(q * TK), 99) * 2)); }
-  if (back === 'marsh') { water(0, 0, W, 74, '#22362c', false); for (let i = 0; i < 9; i++) { const ix = i * 74 + rnd() * 30, iy = 18 + rnd() * 40; x.fillStyle = '#2c3a28'; x.beginPath(); x.ellipse(ix, iy, 22, 7, 0, 0, 7); x.fill(); x.fillStyle = '#3a4a30'; x.beginPath(); x.ellipse(ix - 4, iy - 2, 12, 3, 0, 0, 7); x.fill(); }
-    for (let i = 0; i < 34; i++) { const rx = rnd() * W, ry = 2 + rnd() * 70; put(ry + 12, () => blit(reedArt(), rx, ry)); } for (let q = 0; q < W; q += FQ) f(mix(ground, '#1a1838', .3), q, 74 + sn(Math.sin(q / 19) * 2), FQ, 2); }
-  /* the volcano behind Emberfall: a dark cone, the glow of its crater and two lava rivers running down */
-  if (back === 'volcano') { const top = 4; x.fillStyle = '#1a1214'; x.beginPath(); x.moveTo(110, 96); x.lineTo(268, top + 6); x.lineTo(372, top + 6); x.lineTo(540, 96); x.fill();
-    x.fillStyle = '#2a1e20'; x.beginPath(); x.moveTo(140, 96); x.lineTo(272, top + 10); x.lineTo(300, top + 10); x.lineTo(240, 96); x.fill();
-    f('#ff7a2a', 280, top, 80, 6); f('#ffd070', 296, top + 1, 48, 3); f('#c8401e', 276, top + 6, 88, 2);
-    for (const [sx, dir] of [[300, -1], [342, 1]]) { let px = sx, last = null; for (let y = top + 8; y < 100; y += FQ) { px += (dir * .9 + Math.sin(y / 7 + sx) * .6) * FQ; const w = 3 + Math.round((y - top) / 30); f('#5a1a10', px - w / 2 - 1, y, w + 2, FQ); f('#e0501e', px - w / 2, y, w, FQ); f('#ffb040', px - 1, y, 2, FQ); if (TK > 1) f('#ffd070', px - FQ, y, FQ, FQ); if (Math.round(y * TK) % (6 * TK) === 0) f('#fff0a0', px, y, TK > 1 ? FQ : 1, TK > 1 ? FQ : 1); last = [Math.round(px), Math.floor(y)]; } META.lava.push(last); }
-    for (let q = 0; q < W; q += FQ) f('#1a1214', q, 96 + sn(Math.sin(q / 31) * 3), FQ, 3);
-    x.fillStyle = 'rgba(255,110,40,.08)'; x.fillRect(0, 0, W, 100); }
-  if (back === 'deadwood') for (let i = 0; i < 30; i++) { const tx = rnd() * W, ty = rnd() * 64 - 12; put(ty + 30, () => blit(treeArt('dead', i % 3 === 0 ? 1 : 0, T.leaf), tx, ty)); }
-  /* ---- 3 streets, lanes and the square ---- */
-  const cob = (sx, sy, col) => { const dk = mix(col, '#0a0a14', .5); f(dk, sx, sy, 5, 4); f(col, sx, sy, 4, 3);
-    if (TK === 1) { f(mix(col, '#fff2c8', .22), sx, sy, 3, 1); return; }
-    /* at the fine detail: rounded corners, a thin lit top-left edge, a shaded underside and a speck of grit */
-    f(mix(col, '#fff2c8', .3), sx + FQ, sy, 3 - FQ, FQ); f(mix(col, '#fff2c8', .16), sx, sy + FQ, FQ, 2 - FQ); f(mix(col, '#fff2c8', .1), sx + FQ, sy + FQ, 2, FQ);
-    f(mix(col, '#1a1838', .28), sx + FQ, sy + 3 - FQ, 4 - FQ * 2, FQ); f(mix(col, '#1a1838', .2), sx + 4 - FQ, sy + FQ, FQ, 3 - FQ * 2);
-    for (const [a, b] of [[0, 0], [4 - FQ, 0], [0, 3 - FQ], [4 - FQ, 3 - FQ]]) f(dk, sx + a, sy + b, FQ, FQ);
-    const h = hash2(sx * 7 | 0, sy * 3 | 0); if (h > .55) f(mix(col, '#1a1838', .35), sx + 1 + (h * 20 % 2), sy + 1 + FQ, FQ, FQ); };
-  const cobArea = (X, Y, w, h, col) => { for (let yy = Y; yy < Y + h; yy += 4) for (let q = X - ((yy / 4) % 2 ? 2 : 0); q < X + w; q += 5) { const v = hash2(q, yy); cob(Math.max(X, q), yy, v > .8 ? mix(col, '#1a1838', .15) : v < .15 ? mix(col, '#fff2c8', .1) : col); } };
-  const kerb = (X, Y, w, h) => { f(mix(T.cob, '#0a0a14', .55), X, Y - 1, w, 1); f(mix(T.cob, '#0a0a14', .55), X, Y + h, w, 1); f(mix(T.cob, '#fff2c8', .15), X, Y + h + 1, w, 1); };
-  for (const [y, h] of STREETS) { cobArea(0, y, W, h, T.cob); kerb(0, y, W, h); }
-  for (const [lx, lw] of LANES) { cobArea(lx, STREETS[0][0] + STREETS[0][1], lw, STREETS[1][0] - STREETS[0][0] - STREETS[0][1], T.cob); cobArea(lx, STREETS[1][0] + STREETS[1][1], lw, 306 - STREETS[1][0] - STREETS[1][1], T.cob); f(mix(T.cob, '#0a0a14', .55), lx - 1, STREETS[0][0] + STREETS[0][1], 1, 306 - STREETS[0][0] - STREETS[0][1]); f(mix(T.cob, '#0a0a14', .55), lx + lw, STREETS[0][0] + STREETS[0][1], 1, 306 - STREETS[0][0] - STREETS[0][1]); }
-  const [sqx, sqy, sqw, sqh] = SQUARE; cobArea(sqx, sqy, sqw, sqh, mix(T.cob, '#fff2c8', .08));
-  /* ---- 4 the front of the town (south) ---- */
-  const fr = T.front;
-  if (fr === 'meadow') { for (let i = 0; i < 40; i++) f(pick(['#c86a8a', '#d8c060', '#e8e0f0'], rnd), rnd() * W, 322 + rnd() * 36, 1, 1);
-    for (const [a, b] of [[8, 96], [544, 632]]) { put(330, () => fenceH(f, a, b, 330)); put(358, () => fenceH(f, a, b, 359)); put(359, () => { for (const xx of [a, b - 3]) { f('#2a1c14', xx - 1, 322, 4, 38); f('#5a4030', xx, 323, 2, 36); } }); META.pens.push([a + 4, b - 12, 346]); }
-    META.yards.push([130, 510, 312, 324]); }
-  if (fr === 'harbour') { f('#4a4c56', 0, 304, W, 12); for (let q = 0; q < W; q += 9) { f('#5e606a', q, 305, 8, 4); f('#3a3c46', q + 8, 305, 1, 10); f('#6e707a', q, 305, 7, 1); f('#5a5c66', q + 4, 310, 8, 4); } f('#2a2c36', 0, 316, W, 2);
-    water(0, 318, W, H - 318, '#1e4a6a'); META.sea = [318, H]; for (let q = 6; q < W; q += 46) { f('#2a1c14', q, 312, 3, 8); f('#6a4a2c', q, 312, 2, 6); } }
-  if (fr === 'snowfield') { for (let i = 0; i < 18; i++) { const rx = rnd() * W, ry = 318 + rnd() * 30; put(ry + 10, () => blit(rockArt('#5e6270', i % 2), rx, ry)); } f('#4a4a52', 0, 340, W, 2); for (let q = 0; q < W; q += 6) f('#5a3e26', q, 338, 3, 6); f('#6a6e7a', 0, 339, W, 1); f('#6a6e7a', 0, 343, W, 1); META.yards.push([140, 500, 314, 330]); }
-  if (fr === 'fen') { water(0, 318, W, H - 318, '#1e3a34'); META.ponds.push([90, 336, 40], [540, 340, 46]); for (let i = 0; i < 26; i++) { const rx = rnd() * W, ry = 312 + rnd() * 40; put(ry + 11, () => blit(reedArt(), rx, ry)); }
-    for (let q = 160; q < 470; q += 3) { f('#2a1c14', q, 326, 3, 8); f(q % 6 ? '#7a5a38' : '#6a4a2c', q, 326, 2, 6); } }
-  if (fr === 'lava') { const y0 = 330; for (let q = 0; q < W; q += FQ) { const qi = Math.round(q * TK), y = y0 + sn(Math.sin(q / 40) * 5), cr = TK > 1 ? sn(Math.sin(q / 7) * .5 + Math.sin(q / 3.1) * .5) : 0; f('#1a1214', q, y - 3, FQ, 3); f('#c8401e', q, y, FQ, 14); f('#ff8a2a', q, y + 3 + cr, FQ, 7); if (TK > 1) { f('#ffc050', q, y + 5 + cr, FQ, 2 + sn(hash2(qi, 9))); if (hash2(qi, 11) > .8) f('#8a2a14', q, y + 1 + sn(hash2(qi, 12) * 2), FQ, FQ); } if (hash2(qi, 4) > .85) f('#fff0a0', q, y + 5, TK > 1 ? FQ : 1, TK > 1 ? FQ : 1); f('#1a1214', q, y + 14, FQ, 3); }
-    META.lava.push([60, 334], [200, 330], [340, 334], [480, 330], [600, 334]); x.fillStyle = 'rgba(255,120,40,.12)'; x.fillRect(0, 312, W, 48); }
-  if (fr === 'clouds') { for (let q = 0; q < W; q += FQ) { const y = 324 + sn(Math.sin(q / 23) * 4 + Math.sin(q / 9) * 2); f('#3e4452', q, y, FQ, 6); f('#5a6070', q, y, FQ, FQ); f('#2a2e3a', q, y + 6, FQ, H - y); }
-    for (let i = 0; i < 22; i++) { const cx = rnd() * W, cy = 336 + rnd() * 24, r = 10 + rnd() * 14; x.fillStyle = '#8a96b0'; x.beginPath(); x.ellipse(cx, cy, r * 1.6, r * .6, 0, 0, 7); x.fill(); x.fillStyle = '#b8c2d6'; x.beginPath(); x.ellipse(cx - r * .3, cy - r * .2, r, r * .35, 0, 0, 7); x.fill(); } }
-  if (fr === 'graves') { for (let i = 0; i < 22; i++) { const gx = 20 + (i % 11) * 56 + rnd() * 16, gy = 318 + Math.floor(i / 11) * 20 + rnd() * 4; put(gy + 12, () => blit(graveArt(i % 3 === 0), gx, gy)); }
-    put(316, () => { for (let q = 0; q < W; q += 5) { f('#1a1420', q, 306, 2, 10); f('#4a4058', q, 306, 1, 8); f('#1a1420', q, 305, 2, 1); } f('#3a3048', 0, 309, W, 1); }); }
-  /* ---- 5 the landmark ---- */
-  const LM = { windmill: [548, 118], lighthouse: [588, 336], mine: [10, 108], citadel: [500, 128], monastery: [500, 128], castle: [490, 128] };
-  if (T.landmark) { const a = landmarkArt(T.landmark, T), [lx, lb] = LM[T.landmark], X = Math.min(W - a.w, lx), Y = lb - a.h;
-    put(lb, () => { shadow(X + a.w / 2 + 6, lb - 2, a.w / 2, 6); blit(a.c, X, Y); }); blocks.push([X - 4, Y + a.h * .4, a.w + 8, a.h * .6 + 4]);
-    META.landmark = { kind: T.landmark, x: X, y: Y, w: a.w, h: a.h, beam: a.beam ? [X + a.beam[0], Y + a.beam[1]] : null };
-    for (const [px, py] of a.lamps || []) META.lamps.push([X + px, Y + py, T.lamp]); }
-  /* ---- 6 sites, the player's cottage, homes ---- */
-  for (const s of sites) blocks.push([s.X - 4, s.Y - 2, 40, 38]);
-  blocks.push([SQUARE[0] - 2, SQUARE[1], SQUARE[2] + 4, SQUARE[3]]); for (const [lx, lw] of LANES) blocks.push([lx - 3, 0, lw + 6, H]);
-  const cottage = town === 'willowbrook' ? { x: 286, base: 146 } : null;
-  if (cottage) { const b = bld({ w: 72, wh: 22, ns: 18, fs: 7, roof: ['thatch', '#b8903e'], wall: ['timber', '#dccaa0'], hip: true, lit: true, chimney: 'r', flowers: true, halfbeam: true, storeys: 2 });
-    const X = cottage.x - b.wx, Y = cottage.base - b.base; blocks.push([cottage.x - 8, Y, 88, b.h]); put(cottage.base, () => { shadow(cottage.x + 40, cottage.base, 44, 5); blit(b.c, X, Y); });
-    for (const [wx, wy, ww, wh] of b.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (b.chimney) META.chimneys.push([X + b.chimney[0], Y + b.chimney[1]]);
-    META.homes.push([cottage.x, cottage.base, 72, 47, true]);
-    if (extras.farm) { for (let r = 0; r < 4; r++) { f('#2e1e14', 379, 115 + r * 7, 48, 6); f('#4a3220', 380, 116 + r * 7, 46, 4); for (let q = 0; q < 11; q++) { f('#24401e', 381 + q * 4, 114 + r * 7, 3, 4); f(r % 2 ? '#6aa04a' : '#4e8a3a', 382 + q * 4, 114 + r * 7, 2, 3); f('#8ac860', 382 + q * 4, 114 + r * 7, 1, 1); } } blocks.push([372, 104, 60, 44]); put(146, () => fenceH(f, 376, 430, 146, '#6a4a2c')); } }
-  drawHouse();
-  const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
-  const free = r => !blocks.some(b => hit(r, b));
-  const ROWS = [[146, 0, W, 58], [228, 0, W, 54], [300, 0, W, 44]], homes = [];
-  for (const [base, x0, x1, maxH] of ROWS) { let hx = x0 + 4 + Math.floor(rnd() * 8);
-    while (hx < x1 - 36) { const two = base !== 300 && rnd() < .35, ns = 11 + Math.floor(rnd() * 5), fs = 4 + Math.floor(rnd() * 2); let placed = false;
-      /* the widest home that fits here, down to a small cottage */
-      for (const w of [(two ? 44 : 36) + Math.floor(rnd() * 4) * 4, 40, 36]) { const wh = two && w >= 44 ? 22 : 14 + Math.floor(rnd() * 2), tot = fs + ns + wh + 3 + (T.stilts || 0), rect = [hx - 3, base - tot, w + 6, tot + 1];
-        if (hx + w < x1 - 2 && free(rect) && tot <= maxH) { homes.push({ hx, base, w, wh, ns, fs, two: wh === 22 }); blocks.push(rect); hx += w + 5 + Math.floor(rnd() * 8); placed = true; break; } }
-      if (!placed) hx += 4; } }
-  /* street lamps on both kerbs of both streets (before anything else claims the spot) */
-  STREETS.forEach(([sy, sh], k) => [[sy - 1, 34], [sy + sh + 5, 108]].forEach(([ly, off]) => { for (let lx = off + k * 52; lx < W - 10; lx += 152) { const X = lx, r = [X - 3, ly - 6, 9, 7]; if (!free(r)) continue; blocks.push(r); put(ly, () => blit(lampArt(T.lamp), X - 4, ly - 19)); META.lamps.push([X + 1, ly - 15, T.lamp]); } }));
-  /* nothing grows on the streets */
-  blocks.push([0, STREETS[0][0] - 1, W, STREETS[0][1] + 3], [0, STREETS[1][0] - 1, W, STREETS[1][1] + 3]);
-  for (const h of homes) { const on = rnd() < lived, wl = pick(T.walls, rnd), rf = pick(T.roofs, rnd), ruin = !on && T.ruined && rnd() < .5;
-    const b = bld({ w: h.w, wh: h.wh, ns: h.ns, fs: h.fs, roof: rf, wall: wl, hip: rnd() < .4, storeys: h.two ? 2 : 1, dormer: !h.two && h.ns >= 13 && h.w >= 44 && rnd() < .6, lit: on, ruin, board: !on, chimney: rnd() < .8 ? (rnd() < .5 ? 'l' : 'r') : null, snow: !!T.snow, stilts: T.stilts || 0, flowers: !!T.flowers && on, halfbeam: rnd() < .5, sign: rnd() < .12 && on ? pick(['#b0402e', '#3a6ab0', '#c8a040'], rnd) : null });
-    const st = T.stilts || 0, X = h.hx - b.wx, Y = h.base - b.base - st; put(h.base, () => { if (st) { x.fillStyle = '#1e3a34'; x.beginPath(); x.ellipse(h.hx + h.w / 2, h.base - 1, h.w / 2 + 5, 4, 0, 0, 7); x.fill(); f('#2e5048', h.hx + 4, h.base - 3, h.w / 3, 1); } shadow(h.hx + h.w / 2 + 4, h.base, h.w / 2 + 5, 3.5); blit(b.c, X, Y); });
-    for (const [wx, wy, ww, wh] of b.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (b.chimney) META.chimneys.push([X + b.chimney[0], Y + b.chimney[1]]);
-    META.homes.push([h.hx, h.base, h.w, h.wh + h.ns + h.fs, on]); }
-  /* ---- 7 the square ---- */
-  const sqc = [SQUARE[0] + SQUARE[2] / 2, SQUARE[1] + SQUARE[3] / 2], siteInSquare = sites.some(s => s.X > SQUARE[0] && s.X < SQUARE[0] + SQUARE[2] && s.Y + 32 > SQUARE[1] && s.Y < SQUARE[1] + SQUARE[3]);
-  if (!siteInSquare) { const sq = T.square;
-    if (sq === 'market') for (const [mx, col] of [[sqc[0] - 40, '#b0402e'], [sqc[0] + 8, '#3a6ab0']]) put(sqc[1] + 6, () => { f('#2a1c14', mx - 1, sqc[1] - 12, 32, 20); f('#6e4a2c', mx, sqc[1] - 2, 30, 8); f('#8a6038', mx, sqc[1] - 2, 30, 2); for (let k = 0; k < 6; k++) { f(k % 2 ? '#e8e0cc' : col, mx + k * 5, sqc[1] - 11, 5, 8); f(mix(k % 2 ? '#e8e0cc' : col, '#1a1838', .3), mx + k * 5, sqc[1] - 4, 5, 1); } for (let k = 0; k < 6; k++) f(pick(['#e0405a', '#f0d060', '#7ab04a', '#e09040'], rnd), mx + 3 + k * 4, sqc[1] - 1, 3, 2); });
-    else if (sq === 'fish') put(sqc[1] + 6, () => { for (const k of [0, 1, 2]) blit(barrelArt(), sqc[0] - 30 + k * 12, sqc[1] - 6); blit(crateArt(), sqc[0] + 10, sqc[1] - 4); blit(crateArt(), sqc[0] + 22, sqc[1] - 6); f('#2a1c14', sqc[0] - 16, sqc[1] + 6, 30, 2); for (let k = 0; k < 5; k++) f('#9ab8c8', sqc[0] - 14 + k * 6, sqc[1] + 4, 4, 2); });
-    else if (sq === 'anvil') put(sqc[1] + 6, () => { f('#1a1418', sqc[0] - 9, sqc[1] - 4, 18, 9); f('#5a5e6a', sqc[0] - 8, sqc[1] - 3, 16, 3); f('#7a7e8a', sqc[0] - 8, sqc[1] - 3, 16, 1); f('#4a4e5a', sqc[0] - 3, sqc[1], 6, 5); for (const bx of [-30, 30]) { f('#1a1418', sqc[0] + bx - 5, sqc[1] - 10, 10, 14); f('#3a3a44', sqc[0] + bx - 4, sqc[1] - 6, 8, 9); f('#ff9a3a', sqc[0] + bx - 3, sqc[1] - 9, 6, 3); f('#fff0a0', sqc[0] + bx - 1, sqc[1] - 9, 2, 1); META.lamps.push([sqc[0] + bx, sqc[1] - 8, '#ff9a3a']); } });
-    else if (sq === 'pool') { const px = sqc[0], py = sqc[1]; x.fillStyle = '#1e3a34'; x.beginPath(); x.ellipse(px, py, 30, 12, 0, 0, 7); x.fill(); x.fillStyle = '#2e5048'; x.beginPath(); x.ellipse(px - 6, py - 3, 16, 4, 0, 0, 7); x.fill(); META.ponds.push([px, py, 28]); META.water.push([px - 26, py - 9, 52, 18]); }
-    else if (sq === 'brazier' || sq === 'shrine' || sq === 'statue') put(sqc[1] + 8, () => { const col = sq === 'brazier' ? '#4e3436' : sq === 'shrine' ? '#9a9aa4' : '#5a5066'; f('#141018', sqc[0] - 12, sqc[1] + 2, 24, 6); f(col, sqc[0] - 11, sqc[1] + 2, 22, 4); f('#141018', sqc[0] - 5, sqc[1] - 20, 10, 23); f(col, sqc[0] - 4, sqc[1] - 19, 8, 21); f(mix(col, '#fff2c8', .25), sqc[0] - 4, sqc[1] - 19, 2, 21);
-      if (sq === 'brazier') { f('#ff8a2a', sqc[0] - 5, sqc[1] - 25, 10, 6); f('#fff0a0', sqc[0] - 2, sqc[1] - 24, 4, 3); META.lamps.push([sqc[0], sqc[1] - 23, '#ff9a3a']); } else if (sq === 'shrine') { f('#d8a840', sqc[0] - 3, sqc[1] - 26, 6, 6); f('#fff0b0', sqc[0] - 1, sqc[1] - 25, 2, 2); META.lamps.push([sqc[0], sqc[1] - 23, '#ffd890']); } else { f('#141018', sqc[0] - 4, sqc[1] - 26, 6, 7); f(col, sqc[0] - 3, sqc[1] - 25, 4, 5); } });
-    else put(sqc[1] + 8, () => { shadow(sqc[0], sqc[1] + 6, 16, 4); f('#2a2a34', sqc[0] - 14, sqc[1] - 6, 28, 12); f('#7a7a86', sqc[0] - 13, sqc[1] - 5, 26, 10); f('#244a6a', sqc[0] - 11, sqc[1] - 4, 22, 6); f('#4a8ab0', sqc[0] - 9, sqc[1] - 3, 10, 1); f('#2a2a34', sqc[0] - 2, sqc[1] - 16, 4, 12); f('#9a9aa4', sqc[0] - 1, sqc[1] - 15, 2, 10); f('#9ad0f0', sqc[0] - 3, sqc[1] - 18, 6, 2); }); }
-  drawSites();
-  /* ---- 9 trees, bushes and the small things in the gaps ---- */
-  const tryPlace = (w, h, base, fn, n = 1) => { for (let t = 0; t < n; t++) { const tx = rnd() * (W - w), tb = base(); const r = [tx, tb - h * .45, w, h * .45]; if (free(r)) { blocks.push(r); put(tb, () => fn(tx, tb)); return true; } } return false; };
-  const treeKind = T.tree, nTrees = { oak: 26, pine: 30, windpine: 18, palm: 12, fen: 24, charred: 12, dead: 20 }[treeKind] || 20;
-  for (let i = 0; i < nTrees; i++) { const sz = Math.floor(rnd() * 3), tc = treeArt(treeKind, sz, i % 3 ? T.leaf : mix(T.leaf, '#1a1838', .15));
-    tryPlace(LW(tc), LH(tc), () => 90 + rnd() * 236, (tx, tb) => { shadow(tx + LW(tc) / 2 + 3, tb - 1, LW(tc) * .4, 3); blit(tc, tx, tb - LH(tc) + 2); }, 6); }
-  /* the edges of the picture: big trees framing it (nearer, so larger) */
-  if (fr !== 'harbour' && fr !== 'clouds') for (const [tx, tb] of [[-8, 362], [W - 34, 364], [-6, 120], [W - 30, 124]]) { const tc = treeArt(treeKind, 2, mix(T.leaf, '#1a1838', .2)); put(tb, () => blit(tc, tx, tb - LH(tc))); }
-  for (let i = 0; i < 26; i++) { const v = T.flowers ? i % 3 : 0, bc = T.ash ? rockArt('#3e3032', i % 2) : bushArt(T.fen ? '#34502e' : T.haunted ? '#3a3048' : T.snow ? '#3a5a50' : mix(T.leaf, '#1a1838', .1), v); tryPlace(LW(bc), LH(bc), () => 100 + rnd() * 220, (tx, tb) => blit(bc, tx, tb - LH(bc)), 4); }
-  if (!T.snow && !T.ash) for (let i = 0; i < 8; i++) tryPlace(9, 9, () => 110 + rnd() * 210, (tx, tb) => blit(shroomArt(), tx, tb - 9), 3);
-  for (let i = 0; i < 6; i++) tryPlace(14, 11, () => 110 + rnd() * 210, (tx, tb) => blit(T.snow || T.ash || T.rocky ? rockArt(T.snow ? '#6a6e7a' : T.ash ? '#3e3032' : '#7a8290', i % 2) : stumpArt(), tx, tb - 11), 3);
-  /* barrels and crates by the doors, a fence before some gardens */
-  homes.forEach((h, k) => { if (k % 3 === 0) put(h.base + 2, () => { blit(barrelArt(), h.hx + h.w + 2, h.base - 11); if (k % 2) blit(barrelArt(), h.hx + h.w + 10, h.base - 10); });
-    else if (k % 3 === 1 && h.base !== 146 && !T.fen) put(h.base + 9, () => fenceH(f, h.hx - 2, h.hx + h.w + 2, h.base + 9, T.haunted ? '#3a3048' : '#5a4030')); });
-  /* ---- 11 the things you own: boats, traps ---- */
-  if (fr === 'harbour') { let bx = 18; const boats = (extras.boats || []).length ? extras.boats : [1];
-    for (const t of boats) { const b = (D.BOATS || []).find(r => r[2] === t), cv = boatArt(t, b && (extras.boats || []).length ? b[6] : '#7a5a3a'); const bX = bx, bY = 352 - LH(cv) + 3; put(352, () => { x.fillStyle = 'rgba(4,12,24,.4)'; x.fillRect(bX + 2, 352, LW(cv) - 6, 2); blit(cv, bX, bY); f('#c8b890', bX + 4, 318, 1, bY + LH(cv) - 318 - 8); }); bx += LW(cv) + 12; if (bx > 540) break; }
-    for (let i = 0; i < 5; i++) put(316, () => { const cx = 360 + i * 34; blit(i % 2 ? crateArt() : barrelArt(), cx, 302); }); }
-  const trap = (tx, ty) => { f('#2a1c14', tx - 1, ty - 7, 11, 8); f('#8a6a42', tx, ty - 6, 9, 6); f('#a8845a', tx, ty - 6, 9, 1); f('#5a3e26', tx + 3, ty - 5, 1, 5); f('#5a3e26', tx + 6, ty - 5, 1, 5); f('#c8a070', tx + 9, ty - 11, 1, 8); f('#a8845a', tx + 9, ty - 11, 3, 1); f('#e0405a', tx + 10, ty - 1, 1, 1); };
-  if (extras.traps) for (const [tx, ty] of fr === 'harbour' ? [[574, 314], [600, 314], [626, 314]].map(([a, b]) => [a - 40, b]) : [[200, 350], [330, 354], [456, 348]]) put(ty, () => trap(tx, ty));
-  /* ---- 12 townsfolk standing about (the walkers come on top, js/town_walkers.js) ---- */
-  const people = 6 + Math.round(10 * lived), spots = [];
-  for (let i = 0; i < people; i++) { const sx = SQUARE[0] + 10 + rnd() * (SQUARE[2] - 20), sy = SQUARE[1] + 14 + rnd() * (SQUARE[3] - 16); if (i % 2) spots.push([sx, sy]); else spots.push([20 + rnd() * (W - 40), [188, 272, 210][i % 3]]); }
-  for (const [sx, sy] of spots) { if (!free([sx - 2, sy - 12, 9, 12]) && !(sx > SQUARE[0] && sx < SQUARE[0] + SQUARE[2])) continue; const lk = folkLook(rnd), dir = pick([-1, 0, 1], rnd); put(sy, () => drawFolk(x, sx, sy, lk, 0, dir)); }
-  return finish();
+  /* every town is painted from its own plan (js/town_plans.js, js/town_plan_<town>.js), then gets the house, sites and finish */
+  planStage(kit, P, extras, drawHouse, drawSites); return finish();
 }
 
 /* a restoration site at a stage, drawn at k times the detail (the Village and the tests look at one by itself) */
 /* any town-painter drawing (A.townPx Spr) made at k times the detail: the opening's pieces (js/opening_art.js) */
 A.townAt = (k, make) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return make(); } finally { TK = was; } };
 const stageCanvas = (kind, stage, k = 2) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return memo(`sitec:${kind}:${stage}`, () => stagePiece(kind, stage).canvas()); } finally { TK = was; } };
-Object.assign(A, { sceneFor, stagePiece, stageCanvas, siteLayout, housePlot, houseLook, siteArt, TOWN_TD: TD, townBuilding: bld, townTree: treeArt, townPx: { Spr, ramp, mix, fixed, seeded, memo, hash2, pick, GLASS, DARK_GLASS, LW, LH, tree: treeArt, rock: rockArt, barrel: barrelArt, crate: crateArt, lamp: lampArt, bush: bushArt, reed: reedArt }, townWalks, townBell, townClear, townPlanOf: planOf, townBoat: boatArt, SCENE_W: W, SCENE_H: H, TOWN_ROADS: ROADS });
+Object.assign(A, { sceneFor, stagePiece, stageCanvas, siteLayout, housePlot, houseLook, siteArt, TOWN_TD: TD, townBuilding: bld, townTree: treeArt, townPx: { Spr, ramp, mix, fixed, seeded, memo, hash2, pick, GLASS, DARK_GLASS, LW, LH, tree: treeArt, rock: rockArt, barrel: barrelArt, crate: crateArt, lamp: lampArt, bush: bushArt, reed: reedArt, hay: hayArt, grave: graveArt, stump: stumpArt, shroom: shroomArt, fence: fenceH, landmark: landmarkArt, folk: drawFolk, look: folkLook }, townWalks, townBell, townClear, townPlanOf: planOf, townBoat: boatArt, SCENE_W: W, SCENE_H: H });
 })();

@@ -288,7 +288,46 @@ const GROUND = {
     K.put(s.y1, () => { for (let y = s.y0 + 2; y < s.y1; y += 10) { f('#2a1c12', X + w, y, 2, 6); f('#6a4428', X + w, y, 1, 5); } for (let y = s.y0 + 3; y < s.y1 - 2; y++) f('#c8b890', X + w + 1 + Math.round(Math.sin((y - s.y0) / 10 * Math.PI)), y, 1, 1); }); }
 };
 
-A.TOWN_ART = { arch: ARCH, props: PROPS, ground: GROUND, landmark: LANDMARK };
+/* ground and small things every town may use: grass, a dirt lane, open water and a round pond; trees, bushes, hay,
+   fences, reeds, graves, stumps and mushrooms from the town painter's own small pieces */
+const TP = () => A.townPx;
+Object.assign(GROUND, {
+  grass: (K, b) => { const { f, FQ, TK, fg, rnd } = K, [X, Y, w, h] = band(K, b), c = b.col || '#2f5434', lt = mix(c, '#fff2c8', .18), dk = mix(c, '#1a1838', .3); f(c, X, Y, w, h);
+    for (let i = 0; i < w * h / 24; i++) f(rnd() < .5 ? lt : dk, X + rnd() * w, Y + rnd() * h, 2, 1);
+    for (let i = 0; i < w * h / 70; i++) { const a = X + rnd() * w, y = Y + rnd() * h; f(lt, a, y, 1, 2); f(dk, a + 1, y + 2, 2, 1); }
+    if (TK > 1) for (let i = 0, n = w * h / 9; i < n; i++) { const v = fg(); f(v < .55 ? mix(c, '#fff2c8', .24) : mix(c, '#1a1838', .34), X + fg() * w, Y + fg() * h, FQ, FQ * (1 + (v * 3 | 0))); }
+    if (b.flowers) for (let i = 0; i < w * h * b.flowers / 1000; i++) { const a = X + rnd() * w, y = Y + rnd() * h; f(['#c86a8a', '#d8c060', '#e8e0f0', '#8aa8e8'][i % 4], a, y, 1, 1); if (TK > 1) f('#fff6d8', a, y, FQ, FQ); } },
+  dirt: (K, b) => { const { f, FQ, TK, fg } = K, [X, Y, w, h] = band(K, b), c = b.col || '#6a5236', dk = mix(c, '#1a1838', .35), lt = mix(c, '#fff2c8', .18); f(dk, X, Y, w, h); f(c, X, Y + 1, w, h - 2);
+    for (const r of b.ruts || [.3, .7]) { f(dk, X, Y + Math.round(h * r), w, 1); f(lt, X, Y + Math.round(h * r) + 1, w, TK > 1 ? FQ : 1); }
+    if (b.verge) for (let q = X; q < X + w; q += 2) { const v = hash2(q, Y); f(b.verge, q, Y + Math.round(h / 2) - 1 + (v > .5 ? 0 : 1), 2, v > .7 ? 2 : 1); }
+    for (let i = 0; i < w * h / 30; i++) { const a = X + fg() * w, y = Y + 1 + fg() * (h - 2); f(fg() < .5 ? lt : dk, a, y, TK > 1 ? FQ * 2 : 1, TK > 1 ? FQ : 1); }
+    if (b.edge) { for (let q = X; q < X + w; q += FQ * 2) { const v = hash2(Math.round(q * 4), Y); if (v > .55) f(b.edge, q, Y - FQ, FQ * 2, FQ * 2); if (v < .3) f(b.edge, q, Y + h - FQ, FQ * 2, FQ * 2); } } },
+  water: (K, b) => { const [X, Y, w, h] = band(K, b); K.water(X, Y, w, h, b.col || '#1e3a4a', b.foam !== false); if (b.meta === false) K.META.water.pop(); }, /* meta false: the plan lists its open water itself */
+  pond: (K, p) => { const { f, FQ, TK } = K, col = p.col || '#24485a', dk = mix(col, '#0a0a20', .3), lt = mix(col, '#c8f0ff', .3), bank = p.bank || '#3e3424';
+    for (let y = -p.ry - 1; y <= p.ry + 1; y += FQ) { const k = 1 - (y * y) / ((p.ry + 1) * (p.ry + 1)); if (k <= 0) continue; const hw = (p.rx + 1) * Math.sqrt(k) + Math.sin(y * 1.3 + p.cx) * .8; f(bank, p.cx - hw, p.cy + y, hw * 2, FQ); }
+    for (let y = -p.ry; y <= p.ry; y += FQ) { const k = 1 - (y * y) / (p.ry * p.ry); if (k <= 0) continue; const hw = p.rx * Math.sqrt(k) + Math.sin(y * 1.3 + p.cx) * .8; f(y < -p.ry + 1.5 ? dk : col, p.cx - hw, p.cy + y, hw * 2, FQ);
+      if (Math.round(y * TK) % (4 * TK) === 0) for (let q = -hw + 3; q < hw - 6; q += 11 + (Math.abs(Math.round(q * 3 + y)) % 7)) f(lt, p.cx + q, p.cy + y, 3, TK > 1 ? FQ : 1); }
+    for (const [lx, ly] of p.lilies || []) { f('#2e5a2a', p.cx + lx - 1, p.cy + ly, 3, 2); f('#4e8a3e', p.cx + lx - 1, p.cy + ly, 2, 1); if (TK > 1) f('#f0e8f0', p.cx + lx + .5, p.cy + ly, FQ * 2, FQ * 2); }
+    K.META.water.push([p.cx - p.rx * .7, p.cy - p.ry * .6, p.rx * 1.4, p.ry * 1.2]); }
+});
+Object.assign(PROPS, {
+  trees: (K, p) => { for (const [x, b, sz] of p.at) { const t = TP().tree(p.kind || 'oak', sz || 0, p.leaf || K.T.leaf); K.put(b, () => { K.shadow(x + LW(t) / 2 + 2, b - 1, LW(t) * .4, 3); K.blit(t, x, b - LH(t) + 2); }); } },
+  bushes: (K, p) => { for (const [x, y, v] of p.at) { const t = TP().bush(p.leaf || K.T.leaf, v || 0); K.put(y, () => K.blit(t, x, y - LH(t))); } },
+  hay: (K, p) => { for (const [x, y] of p.at) K.put(y, () => { const t = TP().hay(); K.shadow(x + 7, y - 1, 6, 2); K.blit(t, x, y - LH(t)); }); },
+  fence: (K, p) => K.put(p.y + 1, () => TP().fence(K.f, p.x0, p.x1, p.y, p.col)),
+  reeds: (K, p) => { for (const [x, y] of p.at) K.put(y, () => K.blit(TP().reed(), x, y - 12)); },
+  graves: (K, p) => { for (const [x, y, v] of p.at) K.put(y, () => K.blit(TP().grave(!!v), x, y - 12)); },
+  stumps: (K, p) => { for (const [x, y] of p.at) K.put(y, () => K.blit(TP().stump(), x, y - 11)); },
+  shrooms: (K, p) => { for (const [x, y] of p.at) K.put(y, () => K.blit(TP().shroom(), x, y - 9)); }
+});
+/* a picture made of others laid side by side or one above another (a cottage and its garden, a hall and its oven) */
+const glue = (parts, w, h) => { const K = (parts[0] && parts[0][0].fineK) || 1, c = document.createElement('canvas'); c.width = w * K; c.height = h * K; c.lw = w; c.lh = h; c.fineK = K;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false; for (const [cv, X, Y] of parts) x.drawImage(cv, Math.round(X * K), Math.round(Y * K)); return c; };
+/* an ordinary building from the town painter's own drawing (A.townBuilding) with its record moved by dx, dy */
+const shift = (b, dx, dy) => ({ windows: b.windows.map(([a, c, w, h]) => [a + dx, c + dy, w, h]), chimney: b.chimney ? [b.chimney[0] + dx, b.chimney[1] + dy] : null, door: b.door ? [b.door[0] + dx, b.door[1] + dy] : null, lamps: (b.lamps || []).map(([a, c, col]) => [a + dx, c + dy, col]) });
+A.TOWN_ART = { arch: ARCH, props: PROPS, ground: GROUND, landmark: LANDMARK,
+  /* the painters' own tools, for the towns drawn in their own files (js/town_plan_<town>.js) */
+  kit: { glue, shift, rec, sash, door, wallFace, roofEave, roofGable, chimneyAt, spr, band, setts, rubble, shade, cellAt, rockPx, ROCK, washArt, potArt, stallArt, cartArt, anvilArt, troughArt, bannerArt } };
 
 /* ======================= the plans ======================= */
 const W = 640;

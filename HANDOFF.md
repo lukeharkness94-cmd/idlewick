@@ -257,20 +257,25 @@ fonts if not necessary". The AGENTS.md Pixel frames, Lettering and Shell rules c
   `A.stagePiece` (story.js's restoration card uses it), plus its own small material engine (`A.townPx`), the chibi
   townsfolk (`A.townFolk`), buildings (`A.townBuilding`), trees, boats and the restoration sites drawn top-down (45
   kinds, ruined / scaffolded stages / restored). `js/towns.js` keeps only the side-on districts and their STYLE.
-- Layout every town shares: streets on rows 150-172 and 232-254 (walkers' feet 162/244), lanes at x 100 and 522, the
-  square at 266,174 (108 × 56; the well or cistern stands there), homes in three rows (bases 146, 228, 300), the
-  back of the town above row 1 and the front below 304 in each town's own character. Site slots are `SLOTS`/`PREF`.
-- 13 Dec 2026 (owner: "unique layouts, architecture and specialisms", trade visual only): a town with a plan in
-  `js/town_plans.js` (`A.TOWN_PLANS`, loaded right after town_scene.js) is drawn by `planStage` in town_scene.js instead
-  of the shared layout: ground bands, stairs, rows of seeded buildings and fixed plots in the town's own kinds
-  (`A.TOWN_ART.arch`, reached through `A.townBuilding` by `style`), props, landmark, lamps, the house plot (`P.house`,
-  its look in the town's own kind), sites (`P.sites`), boats and traps, standing folk; `sceneMeta` adds `paths`,
-  `bell`, `clear` and `life` (and `roads` is null). `A.townWalks`, `A.townBell`, `A.townClear` and `A.townPlanOf` give
-  the same for every town (a town without a plan: its two streets, the square's bell post, streets, lanes and square).
-  town_walkers.js walks polylines by distance (`w.s`, `w.pl`; straight two-street towns keep the old x logic exactly),
-  pokes.js puts the bell post at `A.townBell`, town_life.js reads `meta.life` (no hens, cats along given spans, crabs,
-  goats, ravens, the gull count). Saltmere and Ironpeak are done; the six others are unchanged pixel for pixel until
-  the owner approves the look. `tests/town-plans.cjs`.
+- 13 Dec 2026 (owner: "unique layouts, architecture and specialisms", trade visual only; "Good, do the other six"):
+  every town is drawn from its own plan (`A.TOWN_PLANS`): `js/town_plans.js` (loaded right after town_scene.js) holds
+  the shared grounds and props (grass, dirt, water, pond, trees, bushes, hay, fence, reeds, graves, stumps, shrooms,
+  and the kit's `glue` and `shift` for composing a building from parts) with Saltmere and Ironpeak; each of the other
+  six has `js/town_plan_<town>.js` (willowbrook, mossbarrow, gloomfen, emberfall, skyreach, hollow), loaded after it.
+  `planStage` in town_scene.js draws ground bands, stairs, rows of seeded buildings (`row.o` options, `row.space`
+  gaps) and fixed plots in the town's own kinds (`A.TOWN_ART.arch`, reached through `A.townBuilding` by `style`),
+  props, landmark, lamps, the house plot (`P.house`, its look in the town's own kind), sites (`P.sites`), boats and
+  traps, standing folk; `sceneMeta` adds `paths`, `bell`, `clear` and `life`, and a plan's `yards`, `pens`, `ponds`,
+  `lava`, `water` and `style` merge into it. The old shared layout (two streets, two lanes and a square, `SLOTS`,
+  `PREF`, `TOWN_ROADS`, `meta.roads`) is gone; an unknown town id falls back to Willowbrook's plan. `A.townWalks`,
+  `A.townBell`, `A.townClear` and `A.townPlanOf` read the plan. Willowbrook keeps the opening's bones (walks on rows
+  162 and 244, the bell site at 570,196, the house at 150,228, the well and the inn where they were) so js/intro.js is
+  unchanged. town_walkers.js walks polylines by distance (`w.s`, `w.pl`); `townWalkersMake` (the opening's cast)
+  keeps rows 162/244. pokes.js puts the bell post at `A.townBell`; town_life.js reads `meta.life`: hens (false to
+  drop), cats along spans (a fourth value is the coat), crabs, goats, ravens, gulls, and now dogs `[x0, x1, y,
+  coat]`, geese, frogs, herons and cranes `[x, y]`, bees `[x, y]` (orbiting dots), bats and wisps (counts); geese
+  and frogs answer a poke (quack, croak), dogs, herons and cranes are left alone (there is no woof sound).
+  `tests/town-plans.cjs` checks every plan.
 - `A.sceneMeta[town]` now also has window sizes, `yards`, `pens`, `water`, `sea`, `lava`, the lighthouse `beam` and
   `topdown: true`; town_life uses them (no sky stars in a top-down town; the Hollow keeps its motes) and darkens night
   less (the base is painted at dusk). Hearth: same layout and hotspots in the darker palette with outlines; its window

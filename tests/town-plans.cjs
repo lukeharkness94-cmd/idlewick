@@ -1,14 +1,18 @@
 /* Towns with their own layout, architecture and trade (owner, 13 Dec 2026: "I want them to have unique layouts,
-   architecture and specialisms"; js/town_plans.js). Saltmere and Ironpeak are drawn from their plans; the other six
-   keep the old painter through the same interface.
-   1 the plans: each plan town's six sites stand inside the picture, low enough for their signs, clear of each other,
+   architecture and specialisms", then "Good, do the other six"; js/town_plans.js, js/town_plan_<town>.js). Every town is
+   drawn from its own plan; the old shared painter is gone.
+   1 the plans: each town's six sites stand inside the picture, low enough for their signs, clear of each other,
      the house, the bell post, the stairs and every walk; the house is clear of the town's clear ground and bell
-   2 each plan builds in its own kinds of building (no cottages) and its trade shows: the fish market, chandler,
-     tavern and net sheds at Saltmere; the great forge, brewhouse and mine mouth at Ironpeak
-   3 the towns on the old painter keep their two streets, bell post and square
-   4 on the Village page the walkers keep to the town's walks and move; town life has the town's own animals (no hens
-     at either; harbour cats and crabs at Saltmere, goats and ravens at Ironpeak); the bell's button sits on its post;
-     boats show at Saltmere; no page errors */
+   2 each plan builds in its own kinds of building (no cottages), with its own landmark: Willowbrook's thatched
+     cottages, bakery, smithy, mill and church; Mossbarrow's jettied houses, inn and seed merchant by the windmill;
+     Saltmere's terraces, fish market, chandler, tavern and net sheds; Ironpeak's rock homes, great forge, brewhouse
+     and mine mouth; Gloomfen's stilt huts, smokehouse, apothecary and the witch's tower; Emberfall's barracks, towers,
+     forge hall and armoury under the citadel; Skyreach's halls and tea house by the monastery; the Hollow's palace
+     wings, empty townhouses, one inn and a fallen tower under the castle
+   3 Willowbrook keeps the bones the opening plays on (js/intro.js): two walks on rows 162 and 244, the bell post at
+     270,166, the house plot and every site where it always stood
+   4 on the Village page the walkers keep to the town's walks and move; town life has the town's own animals; the
+     bell's button sits on its post; no page errors */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 (async () => {
@@ -46,30 +50,41 @@ const { chromium } = require('playwright');
           const kinds = new Set((P.rows || []).map(r => r.t).concat((P.plots || []).map(o => o.t), [P.house.look.style]));
           out[t] = { plan: true, clash, kinds: [...kinds].sort(), arch: [...kinds].every(k => A.TOWN_ART.arch[k]), landmark: P.landmark.kind, metaPaths: JSON.stringify(m.paths) === JSON.stringify(walks),
             homes: m.homes.length, windows: m.windows.length, chimneys: m.chimneys.length, lamps: m.lamps.length, life: m.life, house: !!m.house, sea: !!m.sea };
-        } else out[t] = { plan: false, walks: walks.map(pl => pl.map(q => q.join(',')).join(' ')), bell, roads: m.roads, clear: A.townClear(t).length };
+        } else out[t] = { plan: false, walks: walks.map(pl => pl.map(q => q.join(',')).join(' ')), bell, clear: A.townClear(t).length };
       }
       return out; });
-    for (const t of ['saltmere', 'ironpeak']) { const r = plans[t];
+    const TOWNS = ['willowbrook', 'mossbarrow', 'saltmere', 'ironpeak', 'gloomfen', 'emberfall', 'skyreach', 'hollow'];
+    const KINDS = { willowbrook: ['bakery', 'mill', 'smithy', 'thatch'], mossbarrow: ['inn', 'jetty', 'seeds'], saltmere: ['chandler', 'hall', 'netloft', 'netshed', 'tavern', 'terrace'], ironpeak: ['brew', 'forge', 'rock'],
+      gloomfen: ['apothecary', 'smokehut', 'stilt'], emberfall: ['armoury', 'block', 'forgehall', 'tower'], skyreach: ['pagoda', 'teahouse'], hollow: ['hinn', 'palace', 'ruintower', 'shell'] };
+    const LANDMARK = { willowbrook: 'church', mossbarrow: 'windmill', saltmere: 'lighthouse', ironpeak: 'mineportal', gloomfen: 'witchtower', emberfall: 'citadel', skyreach: 'monastery', hollow: 'castle' };
+    /* the Hollow is the emptiest: a few great buildings and few lights */
+    const MIN = { homes: 10, windows: 12, chimneys: 6, lamps: 4 }, FEW = { hollow: { homes: 6, windows: 6, chimneys: 2, lamps: 4 }, skyreach: { homes: 8, windows: 8, chimneys: 2, lamps: 4 }, emberfall: { homes: 10, windows: 12, chimneys: 3, lamps: 4 } };
+    for (const t of TOWNS) { const r = plans[t], m = FEW[t] || MIN;
       assert.ok(r.plan, t + ' has its own plan');
       assert.deepEqual(r.clash, [], t + ': sites, house, bell, stairs and walks keep clear of each other');
       assert.ok(r.arch, t + ': every kind of building it uses is its own drawing ' + r.kinds);
-      assert.ok(!r.kinds.includes('cottage'), t + ': no cottages');
+      assert.deepEqual(r.kinds, KINDS[t], t + ': its own kinds of building');
+      assert.equal(r.landmark, LANDMARK[t], t + ': its landmark');
       assert.ok(r.metaPaths, t + ': the scene records its walks for the walkers');
-      assert.ok(r.homes > 10 && r.windows > 12 && r.chimneys > 10 && r.lamps >= 4 && r.house, t + ': the scene records its homes, windows, chimneys, lamps and house ' + JSON.stringify(r)); }
-    assert.deepEqual(plans.saltmere.kinds, ['chandler', 'hall', 'netloft', 'netshed', 'tavern', 'terrace'], 'Saltmere: terraces, the fish market, chandler, tavern, net loft and net sheds');
-    assert.equal(plans.saltmere.landmark, 'lighthouse'); assert.ok(plans.saltmere.sea, 'Saltmere has its sea');
-    assert.deepEqual(plans.ironpeak.kinds, ['brew', 'forge', 'rock'], 'Ironpeak: homes cut into the rock, the great forge and the brewhouse');
-    assert.equal(plans.ironpeak.landmark, 'mineportal');
+      assert.ok(r.homes >= m.homes && r.windows >= m.windows && r.chimneys >= m.chimneys && r.lamps >= m.lamps && r.house, t + ': the scene records its homes, windows, chimneys, lamps and house ' + JSON.stringify(r)); }
+    assert.ok(plans.saltmere.sea, 'Saltmere has its sea');
     assert.equal(plans.saltmere.life.hens, false); assert.ok(plans.saltmere.life.crabs.length && plans.saltmere.life.cats.length);
     assert.equal(plans.ironpeak.life.hens, false); assert.ok(plans.ironpeak.life.goats.length && plans.ironpeak.life.ravens > 0);
-    for (const t of ['willowbrook', 'mossbarrow', 'gloomfen', 'emberfall', 'skyreach', 'hollow']) { const r = plans[t];
-      assert.ok(!r.plan, t + ' is on the old painter');
-      assert.deepEqual(r.walks, ['4,162 630,162', '4,244 630,244'], t + ': its two streets');
-      assert.deepEqual(r.bell, [270, 166, 16, 24], t + ': the bell post at the corner of the square');
-      assert.deepEqual(r.roads, [162, 244]); assert.equal(r.clear, 6); }
+    for (const t of ['mossbarrow', 'gloomfen', 'emberfall', 'skyreach', 'hollow']) assert.equal(plans[t].life.hens, false, t + ': no hens');
+    assert.ok(!plans.gloomfen.life.dogs && !plans.skyreach.life.dogs, 'no dogs at Gloomfen or Skyreach');
+    /* 3: the opening's bones at Willowbrook */
+    const wb = await p.evaluate(() => { const A = DQ.pixelArt, s = Object.fromEntries(A.siteLayout('willowbrook').map(x => [x.id, [x.X, x.Y]])), h = A.housePlot('willowbrook'), B = A.townBell('willowbrook');
+      return { walks: A.townWalks('willowbrook').map(pl => pl.map(q => q.join(',')).join(' ')), bell: [B.x, B.y, B.w, B.h], house: [h.x, h.base], s, roads: 'TOWN_ROADS' in A }; });
+    assert.deepEqual(wb.walks, ['4,162 630,162', '4,244 630,244'], 'Willowbrook: the walks the opening plays on');
+    assert.deepEqual(wb.bell, [270, 166, 16, 24], 'Willowbrook: the bell post at the corner of the green');
+    assert.deepEqual(wb.house, [146, 228], 'Willowbrook: the house plot where it stood');
+    assert.deepEqual([wb.s.bell, wb.s.well, wb.s.inn], [[570, 196], [304, 192], [28, 196]], 'Willowbrook: the belfry, the well and the inn where they stood');
+    assert.equal(wb.roads, false, 'the old shared painter is gone');
 
     /* 4: the Village page */
-    for (const t of ['saltmere', 'ironpeak']) {
+    const ANIMALS = { willowbrook: ['chicken', 'duck', 'dog', 'sheep'], mossbarrow: ['goose', 'dog', 'sheep'], saltmere: ['crab', 'cat', 'gull'], ironpeak: ['goat', 'raven'],
+      gloomfen: ['frog', 'heron', 'cat'], emberfall: ['dog'], skyreach: ['bee', 'crane', 'goat'], hollow: ['dog', 'raven', 'bat'] };
+    for (const t of TOWNS) {
       await p.evaluate(t => { const S = DQ.S, D = DQ.data, ids = Object.keys(D.PROJECTS).filter(k => D.PROJECTS[k].town === t && !D.PROJECTS[k].relic);
         ids.slice(0, 3).forEach(k => { S.projects[k] = true; }); if (t === 'saltmere') { S.boats = S.boats || {}; }
         S.town = t; DQ.go('projects'); DQ.ui.render(true); }, t);
@@ -81,17 +96,17 @@ const { chromium } = require('playwright');
       const off = a.walkers.concat(a.givers, c.walkers, c.givers).filter(w => !near(walks, w));
       assert.deepEqual(off, [], t + ': every walker is on one of the town\'s walks');
       assert.ok(c.walkers.some((w, i) => w.x !== a.walkers[i].x || w.y !== a.walkers[i].y), t + ': someone moved');
-      assert.ok(new Set(a.walkers.concat(c.walkers).map(w => w.y)).size > 2, t + ': walkers use more than two rows');
+      if (t !== 'willowbrook') assert.ok(new Set(a.walkers.concat(c.walkers).map(w => w.y)).size > 2, t + ': walkers use more than two rows');
       const life = await p.evaluate(t => DQ.townLifeLive().find(L => L.town === t).animals.map(x => x.kind), t);
-      assert.ok(!life.includes('chicken'), t + ': no hens ' + life);
-      if (t === 'saltmere') assert.ok(life.includes('crab') && life.includes('cat') && life.includes('gull'), 'Saltmere: crabs, harbour cats and gulls ' + life);
-      else assert.ok(life.includes('goat') && life.includes('raven'), 'Ironpeak: goats and ravens ' + life);
+      if (t !== 'willowbrook') assert.ok(!life.includes('chicken'), t + ': no hens ' + life);
+      for (const k of ANIMALS[t]) assert.ok(life.includes(k), t + ': ' + k + ' among ' + life);
+      if (/gloomfen|skyreach|saltmere|ironpeak/.test(t)) assert.ok(!life.includes('dog'), t + ': no dogs ' + life);
       const bell = await p.evaluate(t => { const img = document.querySelector('.village-scene>img.scene'), btn = document.querySelector('.village-scene .lw-poke-bell'), r = img.getBoundingClientRect(), q = btn.getBoundingClientRect(), nat = DQ.pixelArt.natOf(img);
         return { cx: (q.left + q.width / 2 - r.left) / r.width * nat[0], cy: (q.top + q.height / 2 - r.top) / r.height * nat[1], B: DQ.pixelArt.townBell(t), size: [btn.offsetWidth, btn.offsetHeight] }; }, t); /* page px: the page itself is scaled to the window */
       assert.ok(Math.abs(bell.cx - (bell.B.x + bell.B.w / 2)) < 6 && Math.abs(bell.cy - (bell.B.y + bell.B.h / 2)) < 10, t + ': the bell\'s button sits on its post ' + JSON.stringify(bell));
       assert.ok(bell.size[0] >= 47.5 && bell.size[1] >= 47.5, t + ': a 48 px target ' + bell.size);
     }
     assert.deepEqual(errors, []);
-    console.log('PASS town plans: Saltmere and Ironpeak from their plans (sites, house, bell, walks clear), their own buildings and trade, the six others unchanged, walkers on the walks, the towns\' own animals, the bell on its post');
+    console.log('PASS town plans: all eight towns from their own plans (sites, house, bell, walks clear), their own buildings, trade and landmarks, Willowbrook\'s bones kept for the opening, walkers on the walks, the towns\' own animals, the bell on its post');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -172,20 +172,28 @@ dated line to the history file.
 - **Towns seen from above** (owner, 28 Nov; `js/town_scene.js`): each town scene is 640 × 360 in three-quarter
   top-down view, painted at dusk (warm lamps and lit windows; town_life still sets the hour) in the outlined material
   style. **Each town has its own layout, architecture and trade** (owner, 13 Dec 2026: "I want them to have unique
-  layouts, architecture and specialisms"; the trade is only what you see, never a gameplay effect): a town's plan in
-  `js/town_plans.js` (`A.TOWN_PLANS`) is data, its ground and water bands, stairs, walks (polylines of the walkers'
-  feet), rows and plots of its own kinds of building, business props, landmark, six site spots (below row 56, so their
-  signs fit), the house plot, the bell post, lamps, standing folk, its animals (`life`) and the ground nothing may stand
-  on (`clear`), drawn by its own painters (`A.TOWN_ART`: arch, props, ground, landmark), never recoloured cottages.
-  Saltmere climbs to the harbour in tall narrow whitewashed and tarred terraces on two walks joined by steps, the quay
-  with the fish market, chandler, tavern, net sheds and boatyard, the lighthouse on its rocks (gulls, harbour cats,
-  crabs, washing lines; no hens or dogs); Ironpeak is a cliff of three ledges with doors, windows and flues cut into
-  the rock, the great forge, the brewhouse and the mine mouth with its cart rails, the gong by the valley road (goats,
-  ravens, steam; no hens or dogs). The other six are still on the old painter through the same interface (two cobbled
-  streets on rows 162 and 244, two lanes and a square, cottages in each town's roofs and walls and its own character:
-  Willowbrook's fields, Mossbarrow's wheat and windmill, Gloomfen's fen, Emberfall's volcano and lava, Skyreach's
-  monastery above the clouds, the Hollow's graves and castle) until each gets its plan; a town without a plan draws
-  exactly as before (`tests/town-plans.cjs`). One scale: townsfolk ~12px chibis (`A.townFolk`; yard hens and cats 4 px to
+  layouts, architecture and specialisms"; the trade is only what you see, never a gameplay effect): every town is
+  drawn from its own plan (`A.TOWN_PLANS`: `js/town_plans.js` with the shared grounds and props, Saltmere and
+  Ironpeak, and one `js/town_plan_<town>.js` for each of the other six), which is data: its ground and water bands,
+  stairs, walks (polylines of the walkers' feet), rows and plots of its own kinds of building, business props,
+  landmark, six site spots (below row 56, so their signs fit), the house plot, the bell post, lamps, standing folk, its
+  animals (`life`) and the ground nothing may stand on (`clear`), drawn by its own painters (`A.TOWN_ART`: arch, props,
+  ground, landmark), never recoloured cottages. There is no shared layout any more. Willowbrook is a lane through
+  fields: low thatched cottages with veg gardens, the bakery's oven, the smithy's lean-to, the mill wheel and the
+  church with its empty belfry (hens, ducks on the pond, a sheepdog), and it keeps the opening's bones (walks on rows
+  162 and 244, the bell site, the hero's house) so `js/intro.js` plays on it; Mossbarrow a crowded market square of
+  leaning half-timber with stalls, the inn and its sign, the seed merchant, a hay wagon, pens and the windmill (geese
+  and two dogs); Saltmere climbs to the harbour in tall narrow whitewashed and tarred terraces on two walks joined by
+  steps, the quay with the fish market, chandler, tavern, net sheds and boatyard, the lighthouse on its rocks (gulls,
+  harbour cats, crabs, washing lines); Ironpeak is a cliff of three ledges with doors, windows and flues cut into the
+  rock, the great forge, the brewhouse and the mine mouth with its cart rails, the gong by the valley road (goats,
+  ravens, steam); Gloomfen stilt huts on boardwalks over the water, the smokehouse, the apothecary, the ferry and the
+  witch's crooked tower (frogs, a heron, a black cat); Emberfall a walled grid with gates and battlements, banners,
+  lava channels crossed by bridges, the forge hall, the armoury and the drill yard (war hounds, ravens); Skyreach
+  buildings on separate peaks joined by rope bridges over the cloud, curved roofs, prayer flags, the teahouse, herb
+  beds and the apiary (cranes, goats, bees); the Hollow Crown vast and mostly empty palace stone, flooded courtyards,
+  collapsed towers and one lit inn (ravens, bats, wisps and one stray dog). Hens only at Willowbrook
+  (`tests/town-plans.cjs`). One scale: townsfolk ~12px chibis (`A.townFolk`; yard hens and cats 4 px to
   the head, sheep 5), homes two to three times
   that, restoration sites 32px among them (`A.siteLayout`, `A.stagePiece`: ruined, scaffolded, restored), landmarks two
   to three homes tall. Work and combat scenes stay side-on. Things you own appear in the scene (boats at Saltmere,

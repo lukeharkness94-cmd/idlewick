@@ -76,6 +76,12 @@ const ART = {
   goat: (x, X, Y, f, dir) => { px(x, '#d8d0c0', X, Y - 4, 6, 3); px(x, '#f0ece0', X + 1, Y - 4, 3, 1); px(x, '#a89c88', X, Y - 2, 6, 1); const hx = dir < 0 ? X - 2 : X + 6;
     px(x, '#c8bea8', hx, f ? Y - 4 : Y - 5, 2, 2); px(x, '#5a4a38', dir < 0 ? hx + 1 : hx, f ? Y - 5 : Y - 6); px(x, '#3a3028', X + 1, Y - 1); px(x, '#3a3028', X + 4, Y - 1); },
   crab: (x, X, Y, f) => { px(x, '#c8482a', X, Y - 2, 4, 2); px(x, '#e8784a', X + 1, Y - 2, 2, 1); px(x, '#7a2418', X - 1, Y - (f ? 2 : 1)); px(x, '#7a2418', X + 4, Y - (f ? 1 : 2)); px(x, '#7a2418', X, Y); px(x, '#7a2418', X + 3, Y); },
+  dog: (x, X, Y, f, dir, col) => { const c = col || '#2a2628', r = A.ramp(c), hx = dir < 0 ? X - 2 : X + 4; px(x, c, X, Y - 3, 5, 2); px(x, r.hi, X, Y - 3, 4, 1); px(x, c, hx, Y - 5, 2, 2); px(x, r.out, dir < 0 ? hx - 1 : hx + 2, Y - 4);
+    px(x, r.out, X, Y - 1, 1, 1); px(x, r.out, X + 4, Y - 1, 1, 1); px(x, r.lo, dir < 0 ? X + 5 : X - 1, Y - (f ? 3 : 4)); },
+  goose: (x, X, Y, f, dir) => { px(x, '#f2eee6', X, Y - 2, 4, 2); shade(x, X, Y - 1, 4, '#c0bab0'); const hx = dir < 0 ? X - 1 : X + 3; px(x, '#f2eee6', hx, f ? Y - 3 : Y - 5, 1, f ? 1 : 3); px(x, '#e08a30', dir < 0 ? hx - 1 : hx + 1, f ? Y - 3 : Y - 5); },
+  frog: (x, X, Y, f) => { px(x, '#4a8a3a', X, Y - (f ? 3 : 2), 3, 2); px(x, '#e8e060', X, Y - (f ? 3 : 2)); px(x, '#e8e060', X + 2, Y - (f ? 3 : 2)); },
+  heron: (x, X, Y, f, dir) => { px(x, '#8a96a8', X, Y - 5, 3, 2); px(x, '#e8ecf0', dir < 0 ? X : X + 2, f ? Y - 6 : Y - 8, 1, f ? 1 : 3); px(x, '#d8b040', dir < 0 ? X - 1 : X + 3, f ? Y - 6 : Y - 8); px(x, '#d8b040', X + 1, Y - 3, 1, 3); },
+  crane: (x, X, Y, f, dir) => { px(x, '#eceee8', X, Y - 5, 3, 2); px(x, '#3a3a40', dir < 0 ? X + 2 : X, Y - 4); px(x, '#f4f4ee', dir < 0 ? X : X + 2, f ? Y - 6 : Y - 8, 1, f ? 1 : 3); px(x, '#c83a2a', dir < 0 ? X : X + 2, f ? Y - 6 : Y - 8); px(x, '#3a3a40', X + 1, Y - 3, 1, 3); },
   bird: (x, X, Y, f, dir, col) => { px(x, col, X, Y); px(x, col, X - 1, Y - (f ? 1 : 0)); px(x, col, X + 1, Y - (f ? 1 : 0)); if (f) { px(x, col, X - 2, Y - 1); px(x, col, X + 2, Y - 1); } else { px(x, col, X - 2, Y + 1); px(x, col, X + 2, Y + 1); } }
 };
 
@@ -102,7 +108,28 @@ const FINE_ART = (() => { const H = .5, put = (x, X, Y, dir, w0) => (c, a, b, w 
   const CRAB = { o: '#4a1410', r: '#c8482a', l: '#e8784a', d: '#8a2a1a', e: '#141018' };
   const CRAB0 = ['.o......o.', 'ol.e..e.lo', '.orrrrrro.', 'olrlrrrrdo', '.oddddddo.', 'o.o....o.o'];
   const CRAB1 = ['ol......lo', '.o.e..e.o.', '.orrrrrro.', '.olrrrrdo.', 'ooddddddoo', '.o.o..o.o.'];
+  /* the towns' own animals (13 Dec 2026, docs/town-identities.md): a dog (Willowbrook's sheepdog, Mossbarrow's two, Emberfall's
+     war hounds, the Hollow's stray) a little taller than a cat; a goose, a duck's size and a neck longer; a frog at the
+     townsfolk's ankle; a heron or a crane standing to a chibi's chest */
+  const DOG0 = ['.........oo...', '........olbo..', '........obeboo', 'o.......obbbbk', 'ol.oooooowbbo.', '.oolhllbbwwo..', '..olbbbbbbbo..', '...oddddddo...', '...d.d..d.d...', '...d.d..d.d...'];
+  const DOG1 = ['.........oo...', '........olbo..', '........obeboo', '........obbbbk', '...oooooowbbo.', 'ooolhllbbwwo..', '..olbbbbbbbo..', '...oddddddo...', '..d..d..d..d..', '..d.....d.....'];
+  const GOOSE = { o: '#6a6458', w: '#f2eee6', l: '#ffffff', h: '#ffffff', d: '#c0bab0', e: '#141018', y: '#e08a30' };
+  const GOOSE0 = ['.......ooo..', '......ohweyy', '.......owo..', '.......owo..', 'o......owwo.', 'olooooowwwo.', 'owlwwwwwwdo.', '.odwwwwwddo.', '..oddddddo..', '....y..y....'];
+  const GOOSE1 = ['............', '............', 'o...........', 'olooooooo...', 'owlwwwwwwoo.', 'owwwwwwwwwwo', '.odwwwwwddoey', '..oddddddo.yy', '....y..y....'];
+  const FROG = { o: '#1e3a1a', g: '#4a8a3a', l: '#7ab85a', d: '#2e5a26', e: '#e8e060' };
+  const FROG0 = ['..oo.oo.', '.oeooeo.', 'olllgggo', 'oggggggo', '.oddddo.', 'o.o..o.o'];
+  const FROG1 = ['..oo.oo.', '.oeooeo.', '.olllgo.', 'ogggggggo', '.oddddo..', 'oo....oo.'];
+  const WADER0 = ['....ooo.....', '...okwwo....', 'kk.owweoyyyy', '....owwo....', '.....owo....', '.....owo....', '....owwo....', '..oooggwo...', '.oglgggwo...', 'olgggggwo...', '.oddggggo...', '..oodddo....', '....oyo.....', '....y.y.....', '....y.y.....', '....y.y.....'];
+  const WADER1 = ['............', '............', '............', '....ooo.....', '...okwwo....', 'kk.owweoyyyy', '....owwo....', '..oooggwo...', '.oglgggwo...', 'olgggggwo...', '.oddggggo...', '..oodddo....', '....oyo.....', '....y.y.....', '....y.y.....', '....y.y.....'];
+  const HERON = { o: '#2e3440', w: '#e8ecf0', g: '#8a96a8', l: '#b0bccc', d: '#5e6878', k: '#1a1e28', e: '#141018', y: '#d8b040' };
+  const CRANE = { o: '#3a3e44', w: '#f4f4ee', g: '#e8eae4', l: '#ffffff', d: '#b8bcb6', k: '#c83a2a', e: '#141018', y: '#3a3a40' };
   return {
+    dog: (x, X, Y, f, dir, col) => { const r = A.ramp(col || '#2a2628'), pal = { o: r.out, d: r.lo, b: col || '#2a2628', l: r.hi, h: r.gl, e: '#141018', k: '#141018', w: col === '#2a2628' ? '#ece6d8' : r.hi };
+      grid(put(x, X, Y, dir, 10), f ? DOG1 : DOG0, pal, -2, -1); },
+    goose: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 9), f ? GOOSE1 : GOOSE0, GOOSE, -1, -1),
+    frog: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 6), f ? FROG1 : FROG0, FROG, 0, f ? -2 : -1),
+    heron: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 9), f ? WADER1 : WADER0, HERON, -1, -1),
+    crane: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 9), f ? WADER1 : WADER0, CRANE, -1, -1),
     goat: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 12), f ? GOAT1 : GOAT0, GOAT, 0, -1),
     crab: (x, X, Y, f) => grid(put(x, X - 1, Y, 1, 10), f ? CRAB1 : CRAB0, CRAB, 0, 0),
     chicken: (x, X, Y, f, dir) => grid(put(x, X, Y, dir, 7), f ? HEN1 : HEN0, HEN, -1),
@@ -130,11 +157,20 @@ const build = (town, meta, share0) => { const rnd = seeded(hash(town + ':life'))
   if (!top && st.fields) for (let i = 0; i < 3 + Math.round(2 * share); i++) { const right = i % 2; L.animals.push({ kind: 'sheep', x: (right ? 450 : 10) + rnd() * 170, y: 116 + rnd() * 16, x0: right ? 444 : 4, x1: right ? 630 : 230, dir: rnd() < .5 ? -1 : 1, pace: 2, mode: 'idle', wait: rnd() * 5, f: 0 }); }
   /* a cat by the door of a lived-in home */
   const CATS = ['#e0a060', '#5a5050', '#f4f0e8'];
-  if (own && own.cats) for (const [a, b, y] of own.cats) L.animals.push({ kind: 'cat', x: a + rnd() * (b - a), y, x0: a, x1: b, dir: rnd() < .5 ? -1 : 1, pace: 3, mode: 'idle', wait: 2 + rnd() * 4, f: 0, col: CATS[Math.floor(rnd() * 3)] });
+  if (own && own.cats) for (const [a, b, y, c] of own.cats) L.animals.push({ kind: 'cat', x: a + rnd() * (b - a), y, x0: a, x1: b, dir: rnd() < .5 ? -1 : 1, pace: 3, mode: 'idle', wait: 2 + rnd() * 4, f: 0, col: c || CATS[Math.floor(rnd() * 3)] });
   /* crabs on the quay and goats on the ledges, more as the town comes back to life */
   if (own) for (const [a, b, y] of own.crabs || []) for (let i = 0; i < 2 + Math.round(2 * share); i++) L.animals.push({ kind: 'crab', x: a + rnd() * (b - a), y: y + rnd() * 3, x0: a, x1: b, dir: rnd() < .5 ? -1 : 1, pace: 5, mode: 'idle', wait: rnd() * 4, f: 0 });
   if (own && !meta.ruined) for (const [a, b, y] of own.goats || []) for (let i = 0; i < 1 + Math.round(share); i++) L.animals.push({ kind: 'goat', x: a + rnd() * (b - a - 8), y, x0: a, x1: b - 8, dir: rnd() < .5 ? -1 : 1, pace: 2, mode: 'idle', wait: rnd() * 5, f: 0 });
   if (own) for (let i = 0; i < (own.ravens || 0); i++) L.animals.push({ kind: 'raven', cx: 60 + rnd() * 520, cy: 22 + rnd() * 60, r: 12 + rnd() * 18, a: rnd() * 6.28, sp: (.3 + rnd() * .25) * (rnd() < .5 ? -1 : 1) });
+  /* the plan's own animals: dogs, geese and frogs that wander, herons and cranes that wade, bees about their hives, bats
+     and crows overhead, and the Hollow's wisps */
+  if (own) { for (const [a, b, y, col] of own.dogs || []) L.animals.push({ kind: 'dog', col: col || '#2a2628', x: a + rnd() * (b - a), y, x0: a, x1: b, dir: rnd() < .5 ? -1 : 1, pace: 7, mode: 'idle', wait: 1 + rnd() * 4, f: 0 });
+    if (!meta.ruined) for (const [a, b, y] of own.geese || []) for (let i = 0; i < 2 + Math.round(share); i++) L.animals.push({ kind: 'goose', x: a + rnd() * (b - a), y: y + rnd() * 4, x0: a, x1: b, dir: rnd() < .5 ? -1 : 1, pace: 4, mode: 'idle', wait: rnd() * 3, f: 0 });
+    for (const [a, b, y] of own.frogs || []) for (let i = 0; i < 2 + Math.round(share); i++) L.animals.push({ kind: 'frog', x: a + rnd() * (b - a), y: y + rnd() * 3, x0: a, x1: b, dir: rnd() < .5 ? -1 : 1, pace: 9, mode: 'idle', wait: 2 + rnd() * 6, f: 0 });
+    for (const k of ['heron', 'crane']) for (const [cx, y] of own[k + 's'] || []) L.animals.push({ kind: k, x: cx, y, x0: cx - 14, x1: cx + 14, dir: rnd() < .5 ? -1 : 1, pace: 2, mode: 'idle', wait: 4 + rnd() * 8, f: 0 });
+    for (const [cx, cy] of own.bees || []) for (let i = 0; i < 4 + Math.round(3 * share); i++) L.animals.push({ kind: 'bee', cx, cy: cy - 3 - rnd() * 4, r: 3 + rnd() * 5, a: rnd() * 6.28, sp: (2.4 + rnd() * 2) * (rnd() < .5 ? -1 : 1) });
+    for (let i = 0; i < (own.bats || 0); i++) L.animals.push({ kind: 'bat', cx: 60 + rnd() * 520, cy: 20 + rnd() * 70, r: 10 + rnd() * 14, a: rnd() * 6.28, sp: (1 + rnd() * .6) * (rnd() < .5 ? -1 : 1) });
+    L.wisps = Array.from({ length: own.wisps || 0 }, () => ({ x: 40 + rnd() * (W - 80), y: 120 + rnd() * (H - 160), p: rnd() * 6.28, s: .5 + rnd() * .5 })); }
   const homes = (meta.homes || []).filter(h => h[4]); if (homes.length && town !== 'hollow' && !(own && own.cats)) { const h = homes[Math.floor(rnd() * homes.length)]; L.animals.push({ kind: 'cat', x: h[0] + h[2] + 2, y: h[1] + 1, x0: h[0] - 6, x1: h[0] + h[2] + 8, dir: -1, pace: 3, mode: 'idle', wait: 4, f: 0, col: ['#e0a060', '#5a5050', '#f4f0e8'][Math.floor(rnd() * 3)], sits: true }); }
   for (const [cx, cy, rx] of meta.ponds || []) L.animals.push({ kind: 'duck', x: cx - rx * .4, y: cy + 1, x0: cx - rx * .7, x1: cx + rx * .6, dir: 1, pace: 3, mode: 'walk', wait: 0, f: 0 });
   const gullY = meta.sea ? meta.sea[0] + 8 : 70;
@@ -152,12 +188,12 @@ const build = (town, meta, share0) => { const rnd = seeded(hash(town + ':life'))
 /* ---------- moving everything on (dt in seconds) ---------- */
 const step = (L, dt) => { L.t += dt; const W = L.meta.W, H = L.meta.H, wx = L.weatherFn ? L.weatherFn() : Q.townWeather(L.town);
   for (const a of L.animals) {
-    if (a.kind === 'gull' || a.kind === 'raven') { a.a += a.sp * dt; continue; }
+    if (a.cx != null) { a.a += a.sp * dt; continue; } /* gulls, ravens, bats and bees go round and round */
     /* poked (js/pokes.js): held looking up for a moment, or rushing off at four times its pace */
     if (a.held > 0) { a.held -= dt; a.f = 0; continue; }
     if (a.rush > 0) { a.rush -= dt; const d = a.pace * 4 * dt; a.x = clamp(a.x + a.dir * d, a.x0, a.x1); a.f = Math.floor(L.t * 12) % 2; if (a.rush <= 0 || a.x <= a.x0 || a.x >= a.x1) { a.rush = 0; a.mode = 'idle'; a.wait = 3; } continue; }
     if (a.mode === 'idle') { a.wait -= dt; a.f = a.kind === 'chicken' ? (Math.sin(L.t * 7 + a.x) > .4 ? 1 : 0) : a.kind === 'cat' ? (Math.sin(L.t * 1.3 + a.x) > .6 ? 1 : 0) : (Math.sin(L.t * 2 + a.x) > .7 ? 1 : 0);
-      if (a.wait <= 0) { a.mode = 'walk'; a.goal = clamp(a.x + (Math.random() - .5) * (a.kind === 'sheep' ? 24 : 40), a.x0, a.x1); a.dir = a.goal < a.x ? -1 : 1; } }
+      if (a.wait <= 0) { a.mode = 'walk'; a.goal = clamp(a.x + (Math.random() - .5) * (a.kind === 'sheep' || a.kind === 'heron' || a.kind === 'crane' ? 24 : a.kind === 'frog' ? 10 : 40), a.x0, a.x1); a.dir = a.goal < a.x ? -1 : 1; } }
     else { const d = a.pace * dt; a.x += a.dir * d; a.f = Math.floor(L.t * 6) % 2;
       if (a.kind === 'duck') { if (a.x > a.x1 || a.x < a.x0) { a.dir = -a.dir; a.x = clamp(a.x, a.x0, a.x1); } continue; }
       if ((a.dir > 0 && a.x >= a.goal) || (a.dir < 0 && a.x <= a.goal)) { a.mode = 'idle'; a.wait = (a.kind === 'cat' ? 6 : 2) + Math.random() * (a.kind === 'sheep' ? 8 : 4); } } }
@@ -180,7 +216,8 @@ const drawUnder = (L, x, moving) => { const { W, H, style: st = {} } = L.meta; x
   for (const g of L.glints) { const a = (Math.sin(L.t * 1.7 + g.p) + 1) / 2; if (a < .45) continue; px(x, `rgba(240,250,255,${(a - .45) * 1.4})`, g.x + Math.sin(L.t * .4 + g.p) * 3, g.y, g.w, FK > 1 ? .5 : 1); if (FK > 1 && a > .8) px(x, 'rgba(255,255,255,.8)', g.x + Math.sin(L.t * .4 + g.p) * 3 + g.w / 2, g.y - .5, .5, .5); }
   /* chimney smoke above the painted wisps: a puff swells, drifts with the wind and thins out */
   for (const p of L.puffs) { const k = p.age / p.life, a = .42 * (1 - k) * Math.min(1, p.age * 2); if (a <= .02) continue; ell(x, `rgba(234,234,238,${a.toFixed(3)})`, p.cx + k * 14 * p.drift + Math.sin(p.age * 1.4) * 1.2, p.cy - k * 26, 1.6 + k * 2.6, 1.2 + k * 1.6); }
-  for (const a of L.animals) { if (a.kind === 'gull' || a.kind === 'raven') { art('bird')(x, a.cx + Math.cos(a.a) * a.r * 1.6, a.cy + Math.sin(a.a) * a.r * .5, Math.floor(L.t * 4 + a.r) % 2, 1, a.kind === 'raven' ? '#2a2630' : '#f8f8f8'); continue; } art(a.kind)(x, a.x, a.y, a.f, a.dir, a.col); }
+  for (const a of L.animals) { if (a.kind === 'bee') { const bx = a.cx + Math.cos(a.a) * a.r, by = a.cy + Math.sin(a.a * 1.7) * a.r * .4, q = FK > 1 ? .5 : 1; px(x, '#f0c838', bx, by, q, q); if (FK > 1) px(x, '#2a2018', bx + q, by, q, q); continue; }
+    if (a.cx != null) { const bat = a.kind === 'bat'; art('bird')(x, a.cx + Math.cos(a.a) * a.r * 1.6, a.cy + Math.sin(a.a) * a.r * .5 + (bat ? Math.sin(L.t * 9 + a.r) * 2 : 0), Math.floor(L.t * (bat ? 10 : 4) + a.r) % 2, 1, a.kind === 'raven' ? '#2a2630' : bat ? '#1c1622' : '#f8f8f8'); continue; } art(a.kind)(x, a.x, a.y, a.f, a.dir, a.col); }
   if (L.birds) for (let i = 0; i < L.birds.n; i++) art('bird')(x, L.birds.x - L.birds.dir * i * 6, L.birds.y + (i % 2) * 3 + Math.sin(L.t * 2 + i) * 1.5, Math.floor(L.t * 5 + i) % 2, L.birds.dir, st.stars ? '#2a2238' : '#3a3a44');
   /* the season */
   const LEAF = L.season === 'spring' ? ['#f4c4d0', '#f8dce4', '#ffffff'] : ['#d8782a', '#c8482a', '#e8b040'];
@@ -208,6 +245,8 @@ const drawOver = (L, x, light, moving) => { const { W, H, style: st = {} } = L.m
   if ((/gloomfen|willowbrook|mossbarrow/.test(L.town) && dk > .6) || L.town === 'gloomfen') for (const f of L.flies) { const a = (Math.sin(t * 2.2 * f.s + f.p) + 1) / 2; if (a < .5) continue; spark(x, `rgba(214,255,140,${((a - .5) * 1.6 * Math.max(dk, L.town === 'gloomfen' ? .5 : 0)).toFixed(3)})`, f.x + Math.sin(t * .5 * f.s + f.p) * 10, f.y + Math.cos(t * .4 * f.s + f.p) * 6);  }
   if (st.lava && (L.meta.lava || []).length) for (const [i, f] of L.flies.entries()) { const [lx, ly] = L.meta.lava[i % L.meta.lava.length], k = ((t * f.s * .18 + f.p) % 1); spark(x, `rgba(255,${150 + Math.round(60 * (1 - k))},70,${(.9 * (1 - k)).toFixed(3)})`, lx + (f.x % 60) - 30 + Math.sin(t + f.p) * 4, ly - k * 90);  }
   else if (st.lava) for (const f of L.flies) { const k = ((t * f.s * .18 + f.p) % 1), y = 132 - k * 110 + (f.y - 150) * .1; spark(x, `rgba(255,${150 + Math.round(60 * (1 - k))},70,${(.9 * (1 - k)).toFixed(3)})`, f.x + Math.sin(t + f.p) * 4, y);  }
+  for (const w of L.wisps || []) { const a = .55 + .45 * Math.sin(t * 1.1 * w.s + w.p), wx = w.x + Math.sin(t * .23 * w.s + w.p) * 30, wy = w.y + Math.cos(t * .31 * w.s + w.p) * 10;
+    px(x, `rgba(150,220,255,${(a * .18).toFixed(3)})`, wx - 2, wy - 2, 5, 5); px(x, `rgba(190,240,255,${(a * .4).toFixed(3)})`, wx - 1, wy - 1, 3, 3); spark(x, `rgba(235,252,255,${a.toFixed(3)})`, wx, wy); }
   if (st.stars) for (const f of L.flies) { const a = (Math.sin(t * 1.4 * f.s + f.p) + 1) / 2; if (a < .6) continue; spark(x, `rgba(200,168,255,${((a - .6) * 2).toFixed(3)})`, f.x + Math.sin(t * .3 + f.p) * 14, f.y - ((t * 4 * f.s) % 60));  } };
 
 /* ---------- layers over each scene image ---------- */
@@ -245,7 +284,7 @@ Q.townLifeScan = () => document.querySelectorAll('.village-scene>img.scene[data-
 Q.townLifeLayers = () => [...layers].filter(L => L.img.isConnected && !L.own);
 /* for tests: what each layer is showing right now */
 Q.townLifeLive = () => [...layers].filter(L => L.img.isConnected).map(L => ({ town: L.town, phase: L.tint.dataset.phase, tint: L.tint.style.backgroundColor, weather: L.weather, windows: (L.meta.windows || []).length, chimneys: (L.meta.chimneys || []).length,
-  animals: L.animals.map(a => ({ kind: a.kind, x: Math.round(a.kind === 'gull' || a.kind === 'raven' ? a.cx + Math.cos(a.a) * a.r * 1.6 : a.x) })), drops: L.drops.length }));
+  animals: L.animals.map(a => ({ kind: a.kind, x: Math.round(a.cx != null ? a.cx + Math.cos(a.a) * a.r * 1.6 : a.x) })), drops: L.drops.length }));
 
 const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performance.now(); this.raf = Q.frame.add((dt, t) => this.run(t)); } }, /* the shared animation clock (util.js) */
   run(t) { const dt = Math.min(.1, Math.max(0, (t - this.last) / 1000)); this.last = t; /* a hidden tab never catches up */

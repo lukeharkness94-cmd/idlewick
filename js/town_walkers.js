@@ -41,7 +41,7 @@ const place = w => { let s = Math.max(0, Math.min(w.len, w.s)); const pl = w.pl;
       w.fd = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? -1 : 1) : dy > 0 ? 0 : (w.fd || 1); return w; } s -= l; } return w; };
 /* one walker: a figure, a road, a direction, a pace (scene px per second) and the odd pause to chat */
 const SKINS = ['#f2c9a0', '#e8b98e', '#c98e5e', '#9a6640', '#6e4428'], STYLES = ['short', 'short', 'long', 'bun', 'bald'];
-const makeWalkers = (town, W, count) => { const rnd = seeded(hash(town)), n = count != null ? count : Q.townWalkerCount(town), paths = walksOf(town, W);
+const makeWalkers = (town, W, count, free) => { const rnd = seeded(hash(town)), n = count != null ? count : Q.townWalkerCount(town), paths = free ? ROADS.map(y => [[4, y], [W - 10, y]]) : walksOf(town, W);
   return Array.from({ length: n }, (_, i) => onPath({ x: 8 + rnd() * (W - 24), y: ROADS[i % 2] + (rnd() < .5 ? 0 : 1), dir: rnd() < .5 ? -1 : 1, pace: 5 + rnd() * 5,
     rest: 0, cloth: CLOTH[Math.floor(rnd() * CLOTH.length)], hair: HAIR[Math.floor(rnd() * HAIR.length)], basket: rnd() < .25, walked: 0,
     skin: SKINS[Math.floor(rnd() * SKINS.length)], hs: STYLES[Math.floor(rnd() * STYLES.length)] }, paths, i, W)); };
@@ -131,10 +131,12 @@ Q.townWalkersLive = () => [...layers].filter(L => L.cv.isConnected).map(L => ({ 
    told where to go (goal, face, hold, leave, carry, pose, hidden). Never on the Village scene. */
 Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected) return null; const W = o.W || natOf(img)[0] || (A && A.SCENE_W) || 640, H = o.H || natOf(img)[1] || (A && A.SCENE_H) || 360;
   const cv = sized(document.createElement('canvas'), W, H, o.W ? 1 : kOf(img)); cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true'); img.dataset.walkers = '1'; img.after(cv);
-  const L = { img, cv, x: cv.getContext('2d'), walkers: o.walkers || makeWalkers(o.town || 'willowbrook', W, o.count), givers: [], W, key: '', own: true, giverKey: 'own' };
+  const L = { img, cv, x: cv.getContext('2d'), walkers: o.walkers || makeWalkers(o.town || 'willowbrook', W, o.count, true), givers: [], W, key: '', own: true, giverKey: 'own' };
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); tick.start();
   return { L, remove: () => { L.ro && L.ro.disconnect(); cv.remove(); layers.delete(L); } }; };
-Q.townWalkersMake = (town, W, count) => makeWalkers(town, W, count);
+/* the opening's cast is told where to stand and where to go along rows 162 and 244 (js/intro.js), so it walks no town's
+   polylines: Willowbrook's plan keeps its lane and footpath on those rows */
+Q.townWalkersMake = (town, W, count) => makeWalkers(town, W, count, true);
 /* the Village layers (never the opening's), for things to poke (js/pokes.js): a passer-by waved at stops
    (rest), turns to you (face 0) and waves (pose 'wave' / 'wave2'), then walks on by itself */
 Q.townWalkersLayers = () => [...layers].filter(L => L.cv.isConnected && !L.own);
