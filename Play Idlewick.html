@@ -7446,6 +7446,9 @@ html.calm .unlock-moment .um-in>*,html.calm .unlock-moment .um-flash,html.calm b
 .dp-order .dp-ipic{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center}
 .dp-order .btn{min-height:30px;padding:2px 10px;font-size:var(--fs-tag)}
 .dp-order .dp-new{padding:2px 8px}
+.dp-order{flex-wrap:wrap}
+.dp-order .dp-wait{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap;font:400 var(--fs-tag) var(--f-ui);color:var(--mute)}
+.dp-order .dp-wait b{color:var(--ink);font-weight:600}
 .dp-own.on{color:var(--brass-hi,#f4d69e);background:color-mix(in srgb,var(--brass) 22%,rgba(0,0,0,.2))}
 .btn.dp-own{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;font-size:var(--fs-tag)}
 /* a mechanic that just opened arrives with the game's unlock moment (js/unlock_moment.js keyframes) */
@@ -8608,6 +8611,15 @@ html:is(.short,.lw-1600) .house-scene{--hk:3}
   #view>.houses-layout{height:100%}
 }
 @media (max-width:860px){.houses-layout{grid-template-columns:minmax(0,1fr)}}
+/* skill depth: an open system's first-use guide and the one waiting on it (js/depth_stages.js, 13 Dec 2026) */
+.dp-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 100%;min-width:0;padding:6px 10px;margin-bottom:6px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 16%,rgba(0,0,0,.22));color:var(--ink)}
+.dp-guide .dp-face{width:32px;height:32px;flex:none;image-rendering:pixelated}
+.dp-guide .dp-gtxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 160px}
+.dp-guide .dp-gtxt>b{font:600 var(--fs-label) var(--f-ui)}
+.dp-guide .dp-gsay{font:400 var(--fs-meta) var(--f-ui)}
+.dp-guide .dp-gnext{font:400 var(--fs-tag) var(--f-ui);color:var(--mute)}
+.dp-guide .dp-gnext b{color:var(--ink);font-weight:600}
+.dp-guide .btn{flex:none;margin-left:40px}
 </style>
 <style>/* World events full-screen (owner, 26 Nov 2026; js/world_events.js, js/world_ui.js). The scene itself is the away
    encounter's (.event-fullscreen / .encounter-moment in css/hearthside.css); this only adds the event's picture row,
@@ -22643,7 +22655,7 @@ DQ.NOTE_TIERS = [
   T_(BIG, /^(capture:|pet:)/, 'New companion'),
   T_(BIG, /^questmaster$/, 'Every quest done'),
   T_(BIG, /^qd:cosy:/, 'Quest complete'),
-  T_(BIG, /^lvlsys:/, 'Something new'),
+  T_(BIG, /^(lvlsys|sysopen):/, 'Something new'),
   /* toast: everyday news */
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
   T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:)/),
@@ -22656,8 +22668,11 @@ DQ.NOTE_TIERS = [
 ];
 const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
 /* a level that opens a skill's own Stage 2 system is that system's big moment (one treatment, not a level note too) */
+/* systems open one at a time (owner, 13 Dec 2026; js/depth_stages.js): a level that reaches one still waiting on the
+   one before it is an ordinary level note; a signature step is a system too */
+const sysIdOf = x => (x.sys && x.sys.id) || (x.kind === 'signature' && x.arg && x.arg.id) || null;
 const sysOpened = o => { if (o.kind !== 'level' || !o.skill || !Number.isFinite(o.to)) return null; const R = DQ.data.DEPTH_REWARDS && DQ.data.DEPTH_REWARDS[o.skill];
-  return (R || []).find(x => x.sys && x.lvl > (o.from || 0) && x.lvl <= o.to) || null; };
+  return (R || []).find(x => sysIdOf(x) && x.lvl > (o.from || 0) && x.lvl <= o.to && (!DQ.depthSysOpen || DQ.depthSysOpen(o.skill, sysIdOf(x)))) || null; };
 const keyOf = o => { const k = o.key || ''; if (sysOpened(o)) return 'lvlsys:' + o.skill; if (k.startsWith('qd:') && DQ.data.QM && (DQ.data.QM[k.slice(3)] || {}).cosy) return 'qd:cosy:' + k.slice(3);
   if (k.startsWith('depthrare:') && o.first) return 'depthrare1:' + k.slice(10); return k; };
 DQ.noteRow = o => { const k = keyOf(o); return k ? DQ.NOTE_TIERS.find(r => r.re.test(k)) || null : null; };
@@ -22807,7 +22822,7 @@ const notify = o => {
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }
     const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
-    const sys = sysOpened(o); if (sys && !o.sysName) { o.sysName = sys.name; o.name = sys.name; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; }
+    const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; }
     if (s.notify && DQ.unlockRevealsOn()) showUnlock(o); else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
     return;
   }
@@ -22858,6 +22873,7 @@ function inferActions(o) {
   const k = o.key || '', D = DQ.data, txt = (o.text || '') + ' ' + o.title;
   const skillPage = sk => D.SK[sk] ? D.SK[sk].page : 'overview';
   if (k.startsWith('unlock:')) return [{ label: `Open ${D.SK[k.slice(7)]?.name || 'skill'}`, fn: go(skillPage(k.slice(7))) }];
+  if (k.startsWith('sysopen:')) { const sk = k.split(':')[1]; return [{ label: `Open ${D.SK[sk]?.name || 'skill'}`, fn: go(skillPage(sk)) }]; }
   if (k.startsWith('lvl:') || k.startsWith('perk:')) { const sk = k.startsWith('lvl:') ? k.slice(4) : Object.keys(D.SK).find(s => k.startsWith('perk:' + s)); return [{ label: `Open ${D.SK[sk] ? D.SK[sk].name : 'skill'}`, fn: go(skillPage(sk)) }]; }
   if (k === 'adv') return [{ label: 'See your skills', fn: go('skillsummary') }];
   if (k.startsWith('ach')) return [{ label: 'View achievements', fn: go('achievements') }];
@@ -28089,7 +28105,7 @@ const hash = str => { let h = 2166136261; for (const c of String(str)) { h ^= c.
 const kindOf = o => /^unlock:/.test(o.key || '') ? 'skill' : o.key === 'feature:guide-first' ? 'guide' : 'feature';
 const RIBBON = { skill: 'New skill', feature: 'New feature', guide: 'Field guide' };
 /* the big name: the thing itself, never the ribbon's words again ("Legendary find!" names the find from its text) */
-const lineOf = o => { const n = nameOf(o), t = String(o.text || ''); return n && t.startsWith(n + '.') ? t.slice(n.length + 1).trim() : t; };
+const lineOf = o => { if (o.line) return String(o.line); const n = nameOf(o), t = String(o.text || ''); return n && t.startsWith(n + '.') ? t.slice(n.length + 1).trim() : t; };
 const nameOf = o => { const t = String(o.name || o.title || '');
   if (!o.name && /^(legendary|rare) find/i.test(t)) return String(o.text || t).split('.')[0].trim();
   return t.replace(/^(unique find|caught|quest complete):\s*/i, '').replace(/\s+unlocked!?$/i, '').replace(/!$/, '').trim(); };
@@ -66119,7 +66135,8 @@ DQ.styleWinsFor = winsFor;
   const c = st.depth && st.depth.comm; if (c && typeof c === 'object') for (const sk of Object.keys(STYLE_SK)) { const o = c[sk]; if (o && o.type === 'kill' && !o.sw) { o.start = (out[sk] || {})[o.mon] || 0; o.sw = 1; } } });
 DQ.depthOrderProgress = (sk, o) => { o = o || Z().comm[sk]; if (!o) return 0; if (o.type === 'deliver') return Math.min(o.n, DQ.have(o.item)); if (o.type === 'kill') return Math.min(o.n, Math.max(0, winsFor(sk, o.mon) - o.start)); return Math.min(o.n, o.done || 0); };
 DQ.depthOrderReady = sk => { const o = Z().comm[sk]; return !!o && DQ.depthOrderProgress(sk, o) >= o.n; };
-const ORDER_WAIT = 20 * MIN;
+/* a swap waits 5 minutes of play (owner, 13 Dec 2026; was 20), and the order row says so while it counts down */
+const ORDER_WAIT = D.DEPTH_ORDER_WAIT = 5 * MIN;
 DQ.depthOrderWait = sk => { const o = Z().comm[sk]; return o ? Math.max(0, (o.at || 0) + ORDER_WAIT - GT()) : 0; };
 /* count-type progress: clean lifts, finished studies, beast sessions */
 const orderTick = (sk, key) => { const o = Z().comm[sk]; if (!o || o.type !== 'count') return; if (sk === 'thieving' && !key.startsWith('thieve:')) return; o.done = Math.min(o.n, (o.done || 0) + 1); };
@@ -66134,7 +66151,7 @@ DQ.depthDeliver = sk => { if (DQ.forecasting || !S()) return false; const z = Z(
   if (DQ.save && !DQ.save()) { DQ.S = before; DQ.xpAliases && DQ.xpAliases(DQ.S); DQ.fxDirty && DQ.fxDirty(); DQ.invDirty = true; DQ.toast && DQ.toast('Could not save. Nothing was handed over; please try again.', true); return false; }
   say(`${o.giver} pays ${fmt(o.coins)} coins for the order.`, 'quest'); DQ.sfx && DQ.sfx('coin');
   DQ.depthOrder(sk); if (DQ.save) DQ.save(); return true; };
-/* swap an order for another, at most once every 20 minutes of play */
+/* swap an order for another, at most once every 5 minutes of play */
 DQ.depthNewOrder = sk => { if (DQ.forecasting || DQ.depthOrderWait(sk) > 0) return false; const z = Z(); z.orders[sk] = (z.orders[sk] || 0) + 1; delete z.comm[sk]; DQ.depthOrder(sk); if (z.comm[sk]) z.comm[sk].at = GT(); if (DQ.save) DQ.save(); return true; };
 
 /* ---------- own spot and museum donations ---------- */
@@ -66253,7 +66270,9 @@ const orderHtml = sk => { if (!reached(sk, 'commission')) return ''; const o = D
   const who = String(o.giver).split(' ').filter(x => !/^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain)$/i.test(x))[0] || o.giver;
   const what = o.type === 'deliver' ? `${who} wants ${o.n} ${nm(o.item).toLowerCase()}` : o.type === 'kill' ? `${who} wants ${o.n} ${(DQ.monName ? DQ.monName(m) : m.name).toLowerCase()} beaten${STYLE_SK[sk] ? ' with ' + ({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk] : ''}` : `${who} wants ${o.n} ${o.what}`;
   return `<div class="dp-order ${ready ? 'ready' : ''}" data-dpk="order" data-tip="text:${esc(`${o.giver}${o.type === 'deliver' && DQ.findVerb ? ` · ${DQ.findVerb(o.item)} ${nm(o.item)}` : ''}. Pays ${fmt(o.coins)} coins and ${fmt(o.xp)} ${D.DEPTH_SKILL_NAME(sk)} XP.`)}">${DQ.folkPortrait ? DQ.folkPortrait(o.giver, 32, 'dp-face') : ''}${pic}<span class="dp-otxt">${esc(what)} <span class="mono">${fmt(have)}/${fmt(o.n)}</span></span>${UI.money ? UI.money(o.coins) : ''}
-    <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button><button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" ${wait > 0 ? 'disabled' : ''} aria-label="Swap for another order" data-tip="text:Swap for another order (once every 20 minutes)">${wait > 0 ? `${Math.ceil(wait / MIN)}m` : '↻'}</button></div>`; };
+    <button class="btn sm ${ready ? 'primary' : ''}" data-do="depthdeliver" data-a="${sk}" ${ready ? '' : 'disabled'}>${o.type === 'deliver' ? 'Deliver' : 'Claim'}</button>${wait > 0 ? `<span class="dp-wait" data-dpk="orderwait" role="status" data-tip="text:You can swap an order for another once every ${ORDER_WAIT / MIN} minutes of play">Swaps every ${ORDER_WAIT / MIN} min · <b class="mono">${waitTxt(wait)}</b></span>` : `<button class="btn sm dp-new" data-do="depthneworder" data-a="${sk}" aria-label="Swap for another order" data-tip="text:Swap for another order (once every ${ORDER_WAIT / MIN} minutes)">↻</button>`}</div>`; };
+/* the swap's countdown: minutes, then seconds in the last minute */
+const waitTxt = ms => ms >= MIN ? `${Math.ceil(ms / MIN)}m` : `${Math.max(1, Math.ceil(ms / 1000))}s`;
 const ownHtml = (sk, key) => { if (!reached(sk, 'own') || !key) return ''; const mine = Z().own[sk] === key, tip = sk === 'beastmastery' ? `${dblPhrase(sk)} +10%` : `${rarePhrase(sk).toLowerCase()} ×2, ${dblPhrase(sk).toLowerCase()} +10%`;
   return mine ? `<span class="dp-chip dp-own on" data-dpk="own" data-tip="text:Your own spot: ${tip}">${ico('pin')}<b>Yours</b></span>` : `<button class="btn sm dp-own" data-dpk="own" data-do="depthown" data-a="${sk}" data-b="${esc(key)}" data-tip="text:Make this yours: ${tip}${Z().own[sk] ? ` (now ${esc(keyName(Z().own[sk]))})` : ''}">${ico('pin')}Make mine</button>`; };
 /* the parts that change while you watch (the hour, an event, an order's count) */
@@ -67673,6 +67692,166 @@ A.itemSprite = id => {
 
 </script>
 <script>
+/* Idlewick: skill depth, stage 2 systems open one at a time (owner, 13 Dec 2026, review group 22 C7: "Each Stage 2
+   system ... unlocks at its own town or level gate with a short guided first-use quest in a giver's voice, and the next
+   system does not unlock until the previous one has been used once"; docs/skill-depth.md).
+     systems    a skill's own systems are its steps with a `sys` or a signature (DQ.depthSys), in level order
+                (D.DEPTH_SYSTEMS[skill]). Their levels stay where they were.
+     staging    a system is open once its level is reached and every earlier system of that skill has been used once
+                (S.depth.used[id] = true). One whose level is reached while the one before it is still unused is
+                "next up": named, with what to do ("Set a fish pot once to open it"), never usable. DQ.depthSys answers
+                with the staging, so every system's own gate (pots, notoriety, cross-breeding, lines...) follows it;
+                a system's recipes are gated through DQ.recipeGate.
+     first use  one real use of the open system (one catch with bait, one pot set, one compost, one shared-heat batch...)
+                marks it used, recorded by the hooks below. Never in a forecast; time away counts only what really ran
+                there (a system that is not open never runs). Using one opens the next if its level is reached: an
+                unlock moment with the next guide's line.
+     guide      an open, unused system shows one short guide on its skill's page: the giver's face, the system's name,
+                one line in their voice and, for a recipe, a button to it; the next system waiting on it is named under
+                it. The level-up or first-use moment that opens a system carries the same line.
+     old saves  a save from before the rule (no S.depth.used) is seeded so nothing open closes: every system below the
+                highest one reached counts as used, and the highest too when the save shows it was (pots out, a
+                hybrid seed found ...). Fresh-start rule: never take away something earned.
+   Perks, flourishes, level-up lines and the pace of the first thirty levels are unchanged: only systems are staged. */
+(() => {
+const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
+const UI = DQ.ui || (DQ.ui = {});
+if (!DQ.depthState || !D.DEPTH_REWARDS) return;
+const esc = DQ.esc || (s => String(s));
+const lvl = sk => (DQ.lvl ? DQ.lvl(sk) : 1);
+const record = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const filled = v => record(v) && Object.keys(v).length > 0;
+
+/* ---------- the systems of each skill, in level order ---------- */
+const sysIdOf = x => (x.sys && x.sys.id) || (x.kind === 'signature' && x.arg && x.arg.id) || null;
+const ORDER = D.DEPTH_SYSTEMS = {};
+for (const [sk, steps] of Object.entries(D.DEPTH_REWARDS)) {
+  const list = (steps || []).filter(sysIdOf).map(x => ({ id: sysIdOf(x), sk, lvl: x.lvl, step: x })).sort((a, b) => a.lvl - b.lvl);
+  if (list.length) ORDER[sk] = list; }
+const SKILL_OF = {}; for (const [sk, list] of Object.entries(ORDER)) for (const s of list) SKILL_OF[s.id] = sk;
+DQ.depthSysSkill = id => SKILL_OF[id] || null;
+
+/* ---------- each system's name, its first use and its guide ----------
+   todo: what to do, in a few words (the next-up line and a gated recipe's card); say: one line in the giver's voice;
+   recipe: a recipe the guide points at (a button); seen(st): what an older save shows it has already done */
+const seenItem = (st, ...ids) => ids.some(id => (st.seen && st.seen.items && st.seen.items[id]) || (st.inv && st.inv[id] > 0) || (st.bank && st.bank[id] > 0));
+const z = st => (record(st.depth) ? st.depth : {});
+const pair = () => { const L = lvl('farming'), crop = id => (D.CROP && D.CROP[id]) || null;
+  const h = (D.HYBRIDS || []).find(x => crop(x.a) && crop(x.b) && crop(x.a).lvl <= L && crop(x.b).lvl <= L) || (D.HYBRIDS || [])[0];
+  return h && crop(h.a) && crop(h.b) ? `${crop(h.a).name.toLowerCase()} beside ${crop(h.b).name.toLowerCase()}` : 'two different crops side by side'; };
+const GUIDE = D.DEPTH_GUIDES = {
+  bait: { name: 'Bait', todo: 'Fish with bait once', say: () => 'Every fish has a favourite bait. Put some on the hook and see who bites.', seen: st => filled(z(st).baitKnown) },
+  pots: { name: 'Fish pots', todo: 'Set a fish pot once', say: () => 'A pot fishes while you don’t. Set one at a shrimp or minnow spot and come back later.', seen: st => Array.isArray(z(st).pots) && z(st).pots.length > 0 },
+  ancient: { name: 'The ancient tree', todo: 'Swing at the ancient tree once', say: () => 'There’s an old giant by your best tree. Hours of work, that one, so start swinging.', seen: st => record(z(st).long) && !!z(st).long.woodcutting },
+  shaft: { name: 'The deep shaft', todo: 'Dig the deep shaft once', say: () => 'Your best rock has a shaft under it. Dig, and see how deep it goes.', seen: st => record(z(st).long) && !!z(st).long.mining },
+  alertness: { name: 'Reading the mark', todo: 'Lift from a mark once', say: () => 'Watch their eyes. The number says how wary they are. Pick one who isn’t looking.', seen: st => filled(z(st).alert) },
+  notoriety: { name: 'Notoriety', todo: 'Get caught once', say: () => 'Get caught and the whole town remembers your face. Then you lie low somewhere else.', seen: st => filled(z(st).noto) },
+  soil: { name: 'Rich soil', todo: 'Compost a plot once', say: () => 'Tired soil grows tired turnips. Dig some compost into a plot.', seen: st => filled(z(st).soil) },
+  cross: { name: 'Cross-breeding', todo: 'Harvest beside a crossing crop once', say: () => `Grow ${pair()}, then harvest. Sometimes the two get ideas.`, seen: st => (D.HYBRIDS || []).some(h => seenItem(st, 'seed_' + h.id, 'crop_' + h.id)) },
+  lines: { name: 'Livestock lines', todo: 'Collect from your animals once', say: () => 'Keep collecting from your animals. Now and then they raise young, and the young take after them.', seen: st => ((st.farm && st.farm.animals) || []).some(a => a && (a.dpCol || a.dpGen)) },
+  seasoning: { name: 'Herb seasoning', todo: 'Pick herb seasoning once', say: () => 'A pinch of herbs and the food heals a bit more. Slower, mind. Pick Herbs under Seasoning.', seen: st => z(st).season === 'herbs' },
+  travel_meals: { name: 'Travel meals', todo: 'Cook a travel meal once', recipe: 'cook_watchman_supper', say: () => 'Cook a travel meal. One proper supper on the road beats three in the pot.', seen: st => seenItem(st, 'watchman_supper', 'trail_lunch') },
+  shared_heat: { name: 'Shared-heat steel', todo: 'Smelt shared-heat steel once', recipe: 'smelt_shared_heat', say: () => 'Three steel bars in one heat. Saves two coal and costs a bit of patience.', seen: st => !!(st.mast && st.mast['recipe:smelt_shared_heat']) },
+  jewellery_sets: { name: 'Jewellery sets', todo: 'Wear a matching ring and amulet', say: () => 'A ring and an amulet of the same gem get on better together. Wear a matching pair.', seen: st => { const e = st.equip || {}; return !!e.ring && /^ring_/.test(e.ring) && e.amulet === 'amulet_' + e.ring.slice(5); } },
+  shallow_refit: { name: 'Shallow-water refit', todo: 'Build the refit once', recipe: 'build_shallow_refit', say: () => 'Give the skiff a shallow keel and it stops scraping every sandbar. You only build it once.', seen: st => seenItem(st, 'shallow_refit') },
+  dual_decoction: { name: 'Goodtrail decoction', todo: 'Brew Goodtrail once', recipe: 'brew_goodtrail', say: () => 'One brew for your traps and your beasts both. Brew a Goodtrail decoction.', seen: st => seenItem(st, 'trail_decoction') },
+};
+/* a recipe that belongs to a system waits for it to open */
+const RECIPE_SYS = { cook_watchman_supper: 'travel_meals', cook_trail_lunch: 'travel_meals', smelt_shared_heat: 'shared_heat', build_shallow_refit: 'shallow_refit', brew_goodtrail: 'dual_decoction' };
+const RECIPE_USE = Object.assign({ cook_pond_lunch: 'travel_meals' }, RECIPE_SYS);
+const nameOf = id => (GUIDE[id] && GUIDE[id].name) || ((ORDER[SKILL_OF[id]] || []).find(s => s.id === id) || {}).step?.name || id;
+const todoOf = id => (GUIDE[id] && GUIDE[id].todo) || `Use ${nameOf(id).toLowerCase()} once`;
+DQ.depthSysName = nameOf;
+
+/* ---------- the saved first uses ---------- */
+const U = () => { const zz = DQ.depthState(); if (!record(zz.used)) zz.used = {}; return zz.used; };
+DQ.depthSysUsed = id => !!(S() && U()[id]);
+const seed = st => { const used = {}, xp = st.xp || {};
+  for (const [sk, list] of Object.entries(ORDER)) { const L = D.lvlOf ? D.lvlOf(+xp[sk] || 0) : 1, got = list.filter(s => L >= s.lvl);
+    got.forEach((s, i) => { let shown = false; try { shown = !!(GUIDE[s.id] && GUIDE[s.id].seen(st)); } catch (e) { shown = false; } if (i < got.length - 1 || shown) used[s.id] = true; }); }
+  return used; };
+DQ.depthSeedUsed = seed;
+(DQ.saveChecks = DQ.saveChecks || []).push(st => {
+  if (!record(st.depth)) st.depth = {};
+  const u = st.depth.used;
+  if (!record(u)) { st.depth.used = seed(st); return; }
+  for (const k of Object.keys(u)) if (!SKILL_OF[k] || u[k] !== true) delete u[k]; });
+
+/* ---------- open, next up, used ---------- */
+const at = (sk, id) => { const list = ORDER[sk] || [], i = list.findIndex(s => s.id === id); return i < 0 ? null : { list, i, s: list[i] }; };
+const levelIn = (sk, s) => (!DQ.skillUnlocked || DQ.skillUnlocked(sk)) && lvl(sk) >= s.lvl;
+const prevUsed = (sk, id) => { const p = at(sk, id); if (!p) return true; if (!S()) return false; const u = U(); return p.list.slice(0, p.i).every(x => u[x.id]); };
+const sys0 = DQ.depthSys;
+DQ.depthSys = (sk, id) => !!sys0(sk, id) && prevUsed(sk, id);
+DQ.depthSysOpen = DQ.depthSys;
+/* 'locked' (level not reached), 'next' (reached, waiting on the one before), 'open' (open, not used yet), 'used' */
+DQ.depthSysState = (sk, id) => { const p = at(sk, id); if (!p || !S() || !levelIn(sk, p.s)) return 'locked'; if (!prevUsed(sk, id)) return 'next'; return U()[id] ? 'used' : 'open'; };
+
+/* the giver: someone met who knows the skill (the skill's own townsfolk first), else the first of them */
+const TITLE = /^(the|Old|Elder|Sergeant|Seamstress|Hunter|Archivist|Harbourmaster|Mother|Granny|Foreman|Warden|Abbot|Smith|Captain|Fencing-master|Examiner|Fletcher|Brother|Sister|Father|Master|Mistress|Doctor|Herbalist|Chef|Cook)$/i;
+const giverOf = sk => { const pref = ((D.DEPTH_CFG || {})[sk] || {}).givers || [], met = DQ.folkMet ? DQ.folkMet() : [], all = D.FOLK || [];
+  return pref.map(id => met.find(f => f.id === id)).find(Boolean) || pref.map(id => all.find(f => f.id === id)).find(Boolean) || null; };
+const shortName = f => String(f.n).split(' ').filter(x => !TITLE.test(x))[0] || f.n;
+const sayOf = id => { const g = GUIDE[id]; try { return g ? g.say() : ''; } catch (e) { return ''; } };
+DQ.depthGuideLine = (sk, id) => { const t = sayOf(id); if (!t) return ''; const f = giverOf(sk); return f ? `${shortName(f)}: “${t}”` : `“${t}”`; };
+
+/* one real use: mark it, and open the next system if its level is reached */
+const use = (sk, id) => { if (DQ.forecasting || !S() || !sk) return false; if (DQ.depthSysState(sk, id) !== 'open') return false;
+  U()[id] = true;
+  const p = at(sk, id), nx = p && p.list[p.i + 1];
+  if (nx && DQ.depthSysState(sk, nx.id) === 'open' && DQ.notify) { const skd = D.SK[sk] || {}, line = DQ.depthGuideLine(sk, nx.id);
+    DQ.notify({ kind: 'unlock', key: `sysopen:${sk}:${nx.id}`, skill: sk, page: skd.page, icon: sk, col: skd.col, title: `${nameOf(nx.id)} is open`, name: nameOf(nx.id), ribbon: `New in ${skd.name || 'your skill'}`, text: line, line }); }
+  return true; };
+DQ.depthUse = (sk, id) => use(sk || SKILL_OF[id], id);
+
+/* ---------- the hooks that see a first use ---------- */
+const longMark = sk => { const g = ((DQ.depthState() || {}).long || {})[sk]; return g ? `${g.prog}:${g.n}` : ''; };
+{ const c0 = DQ.depthCycle; DQ.depthCycle = (a, made, extra) => {
+  const key = a && !DQ.forecasting && S() ? ((extra && extra.key) || DQ.depthKey(a)) : null;
+  const bait = key && key.startsWith('fish:') && DQ.depthBaitNow ? DQ.depthBaitNow() : null;
+  const lsk = key ? (key.startsWith('wood:') ? 'woodcutting' : key.startsWith('mine:') ? 'mining' : null) : null, long0 = lsk ? longMark(lsk) : '';
+  const noto = key && key.startsWith('thieve:') ? DQ.depthSys('thieving', 'notoriety') : false;
+  const r = c0(a, made, extra);
+  if (!key || DQ.forecasting || !S()) return r;
+  try {
+    if (bait && made > 0) use('fishing', 'bait');
+    if (lsk && longMark(lsk) !== long0) use(lsk, lsk === 'mining' ? 'shaft' : 'ancient');
+    if (key.startsWith('thieve:')) { if (noto && !made && !(DQ.unattended ? DQ.unattended() : DQ.sim && DQ.sim.on)) use('thieving', 'notoriety'); use('thieving', 'alertness'); }
+    if (key.startsWith('recipe:') && made > 0) { const id = RECIPE_USE[key.slice(7)]; if (id) use(SKILL_OF[id], id); }
+  } catch (e) { if (window.console) console.warn('depth stages', e); }
+  return r; }; }
+if (DQ.potSet) { const p0 = DQ.potSet; DQ.potSet = spot => { const r = p0(spot); if (r) use('fishing', 'pots'); return r; }; }
+if (DQ.depthCompost) { const c0 = DQ.depthCompost; DQ.depthCompost = (...a) => { const r = c0(...a); if (r !== false && r != null) use('farming', 'soil'); return r; }; }
+if (UI.DO && UI.DO.depthseason) { const s0 = UI.DO.depthseason; UI.DO.depthseason = (...a) => { const r = s0(...a); if (DQ.depthSeason && DQ.depthSeason().id === 'herbs') use('cooking', 'seasoning'); return r; }; }
+if (DQ.harvest) { const h0 = DQ.harvest; DQ.harvest = (i, o = {}) => { const p = S() && S().farm && S().farm.plots[i];
+  const can = !o.by && !DQ.forecasting && p && p.crop && DQ.plotRipe && DQ.plotRipe(p) && DQ.depthSys('farming', 'cross') && DQ.depthCrossAt && DQ.depthCrossAt(i, p.crop).length > 0;
+  const ok = h0(i, o); if (ok && can) use('farming', 'cross'); return ok; }; }
+if (DQ.collect) { const k0 = DQ.collect; DQ.collect = (i, o = {}) => { const on = !DQ.forecasting && DQ.depthSys('farming', 'lines'); const n = k0(i, o); if (n && on) use('farming', 'lines'); return n; }; }
+if (DQ.bonus) { const b0 = DQ.bonus; DQ.bonus = (...a) => { const b = b0(...a); const st = S();
+  if (st && !DQ.forecasting && !(DQ.sim && DQ.sim.on) && st.equip && !U().jewellery_sets && GUIDE.jewellery_sets.seen(st) && DQ.depthSys('crafting', 'jewellery_sets')) use('crafting', 'jewellery_sets');
+  return b; }; }
+/* a system's recipes wait for it (the level lock shows itself first) */
+{ const g0 = DQ.recipeGate; DQ.recipeGate = r => { const base = g0 ? g0(r) : ''; if (base || !r || !S()) return base || '';
+  const id = RECIPE_SYS[r.id], sk = id && SKILL_OF[id]; if (!sk || DQ.depthSysState(sk, id) !== 'next') return '';
+  const p = at(sk, id); return `${todoOf(p.list[p.i - 1].id)} first`; }; }
+
+/* ---------- the guide on the skill's page ---------- */
+const guideHtml = sk => { const list = ORDER[sk]; if (!list || !S() || (DQ.skillUnlocked && !DQ.skillUnlocked(sk))) return '';
+  const cur = list.find(s => DQ.depthSysState(sk, s.id) === 'open'); if (!cur) return '';
+  const g = GUIDE[cur.id] || {}, r = g.recipe && D.RECIPES[g.recipe];
+  if (r && lvl(r.skill) < r.lvl) return ''; /* the recipe itself waits a level or so: the guide comes with it */
+  const nx = list[list.indexOf(cur) + 1], waiting = nx && DQ.depthSysState(sk, nx.id) === 'next';
+  const f = giverOf(sk), face = f && DQ.folkPortrait ? DQ.folkPortrait(f.n, 32, 'dp-face') : '';
+  const btn = r && UI.DO && UI.DO.skillrecipe ? `<button class="btn sm" data-do="skillrecipe" data-a="${esc(r.id)}">${esc(r.name)}</button>` : '';
+  return `<div class="dp-guide" data-dpk="guide:${esc(cur.id)}" role="note" aria-label="${esc(`New: ${nameOf(cur.id)}`)}">${face}<span class="dp-gtxt"><b>New: ${esc(nameOf(cur.id))}</b><span class="dp-gsay">${esc(DQ.depthGuideLine(sk, cur.id))}</span>${waiting ? `<small class="dp-gnext">Next up: <b>${esc(nameOf(nx.id))}</b> · ${esc(todoOf(cur.id))} to open it</small>` : ''}</span>${btn}</div>`; };
+UI.depthGuideHtml = guideHtml;
+if (UI.depthBlock) { const db0 = UI.depthBlock; UI.depthBlock = (sk, key, o = {}) => { const h = db0(sk, key, o); if (o.part === 'choices') return h; const g = guideHtml(sk); if (!g) return h;
+  if (!h) return `<div class="depth ${o.cls || ''}" data-skill="${sk}">${g}</div>`;
+  const m = /^<div class="depth[^"]*" data-skill="[^"]*">/.exec(h); return m ? m[0] + g + h.slice(m[0].length) : g + h; }; }
+})();
+
+</script>
+<script>
 /* Player-selected combat preparation. One policy drives live play, forecasts and time away. */
 (() => {
 const Q = window.DQ, UI = Q.ui, S = () => Q.S;
@@ -68644,7 +68823,8 @@ UI.skillFirstAction = (skill, kind, choice) => {
         !S().projects.well ? action('View well project', 'openproject', 'well') : '', recipe('Make wooden traps', 'craft_trap'));
       return '';
     case 'cooking':
-      return lead('Pack a travel meal: eating one gives a 20-minute effect.',
+      /* travel meals open after herb seasoning has been used (js/depth_stages.js); their own guide says so first */
+      return Q.depthSysUsed && !Q.depthSysUsed('travel_meals') ? '' : lead('Pack a travel meal: eating one gives a 20-minute effect.',
         recipe('View travel meal', 'cook_trail_lunch'));
     case 'thieving':
       return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';
