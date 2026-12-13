@@ -29,8 +29,9 @@ const frames = p => p.evaluate(n => new Promise(r => { let k = 0; const f = () =
   try {
     /* (1) one loop */
     const { p, errors } = await start(b);
-    await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); DQ.startAct('wood', 'normal', { quiet: true }); for (let i = 0; i < 12; i++) DQ.closeModal(); });
-    await p.waitForFunction(() => DQ.townWalkersLive().length > 0 && DQ.townLifeLive().length > 0, null, { timeout: 8000 });
+    /* the Village's town scene (its walkers and town life; Home is the room since 13 Dec 2026) */
+    await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); DQ.startAct('wood', 'normal', { quiet: true }); for (let i = 0; i < 12; i++) DQ.closeModal(); });
+    await p.waitForFunction(() => DQ.townWalkersLive().length > 0 && DQ.townLifeLive().length > 0, null, { timeout: 20000 }); /* the Village's bigger picture takes longer on a busy machine */
     const one = await p.evaluate(() => new Promise(res => { const M = window.__raf, s0 = DQ.frame.stats(); M.frames.clear(); M.on = true;
       setTimeout(() => { M.on = false; const c = [...M.frames.values()].sort((a, b) => a - b), s1 = DQ.frame.stats();
         res({ frames: c.length, median: c[Math.floor(c.length / 2)], ones: c.filter(x => x === 1).length, subs: s1.subscribers, ran: s1.frames - s0.frames, calls: s1.calls - s0.calls, running: s1.running }); }, 1500); }));

@@ -236,7 +236,7 @@ async function play(b, mode, fixture) {
   await step('~close', () => window.__close(), null, 500);
 
   /* the hearth and every poke, then the town's bell post */
-  await step('~home', () => { DQ.go('overview'); DQ.ui.render(true); return DQ.homeView ? DQ.homeView() : null; }, null, 2000);
+  await step('~home', () => { DQ.go('overview'); DQ.ui.render(true); return null; }, null, 2000);
   /* the Home picture is the hearth with the opt-in and the town scene without it: each run pokes whatever it shows */
   const pokes = await p.evaluate(() => [...document.querySelectorAll('#view [data-do="poke"]')].map(b => b.dataset.a));
   log.push(['~pokes here', pokes]);

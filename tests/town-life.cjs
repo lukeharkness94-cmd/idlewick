@@ -1,5 +1,5 @@
 /* Living towns (owner, 27 Nov 2026: "moving town scenes, animated animals and characters ... cosy"), js/town_life.js:
-   1 the town scene records its lit windows and chimneys (A.sceneMeta) and Home gets the life layers over its picture
+   1 the town scene records its lit windows and chimneys (A.sceneMeta) and the Village gets the life layers over its picture (Home is the room since 13 Dec 2026)
    2 the light follows the hour: no tint by day, a dark blue one at night, a warm sky at dusk; windows glow only after dark
    3 animals move and smoke rises in normal play; weather falls when the town's weather says so
    4 under Reduce effects nothing moves, but the hour's light still shows
@@ -16,16 +16,16 @@ const { chromium } = require('playwright');
     await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); const S = DQ.S; S.settings.notify = false; DQ.paused = true; for (const t of ['willowbrook', 'mossbarrow']) S.towns[t] = Object.assign(S.towns[t] || {}, { visited: true, boss: true });
-      DQ.townTimeOverride = 13; DQ.townWeatherOverride = 'clear'; DQ.go('overview'); DQ.ui.render(true); });
+      DQ.townTimeOverride = 13; DQ.townWeatherOverride = 'clear'; DQ.go('projects'); DQ.ui.render(true); });
     await p.waitForFunction(() => DQ.townLifeLive().length > 0, null, { timeout: 8000 });
     /* 1 */
-    const meta = await p.evaluate(() => { const m = DQ.pixelArt.sceneMeta.willowbrook; return { windows: m.windows.length, chimneys: m.chimneys.length, layers: document.querySelectorAll('.home-scene canvas.town-life').length, tint: !!document.querySelector('.home-scene .town-tint') }; });
+    const meta = await p.evaluate(() => { const m = DQ.pixelArt.sceneMeta.willowbrook; return { windows: m.windows.length, chimneys: m.chimneys.length, layers: document.querySelectorAll('.village-scene canvas.town-life').length, tint: !!document.querySelector('.village-scene .town-tint') }; });
     assert.ok(meta.windows > 10 && meta.chimneys > 5, 'the scene records its windows and chimneys: ' + JSON.stringify(meta));
     assert.equal(meta.layers, 2); assert.ok(meta.tint);
     /* 2 */
     /* the light is applied on the next frame, late on a busy machine: wait for the phase the hour gives, then let the overlay draw */
-    const at = async (h, ph) => { await p.evaluate(h => { DQ.townTimeOverride = h; }, h); await p.waitForFunction(ph => { const t = document.querySelector('.home-scene .town-tint'); return t && t.dataset.phase === ph; }, ph, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(250); return p.evaluate(() => { const t = document.querySelector('.home-scene .town-tint'), cv = document.querySelector('.home-scene canvas.town-life-over'), m = DQ.pixelArt.sceneMeta.willowbrook, [wx, wy] = m.windows[0];
-      const k = cv.fineK || 1, lit = cv.getContext('2d').getImageData(wx * k, wy * k, 1, 1).data[3]; /* the layer is drawn at the scene's detail (k times its size) */ return { phase: t.dataset.phase, tint: t.style.backgroundColor, glow: document.querySelector('.home-scene .town-glow').style.background, lit }; }); };
+    const at = async (h, ph) => { await p.evaluate(h => { DQ.townTimeOverride = h; }, h); await p.waitForFunction(ph => { const t = document.querySelector('.village-scene .town-tint'); return t && t.dataset.phase === ph; }, ph, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(250); return p.evaluate(() => { const t = document.querySelector('.village-scene .town-tint'), cv = document.querySelector('.village-scene canvas.town-life-over'), m = DQ.pixelArt.sceneMeta.willowbrook, [wx, wy] = m.windows[0];
+      const k = cv.fineK || 1, lit = cv.getContext('2d').getImageData(wx * k, wy * k, 1, 1).data[3]; /* the layer is drawn at the scene's detail (k times its size) */ return { phase: t.dataset.phase, tint: t.style.backgroundColor, glow: document.querySelector('.village-scene .town-glow').style.background, lit }; }); };
     const day = await at(13, 'day'), night = await at(23.5, 'night'), dusk = await at(19, 'dusk');
     assert.equal(day.phase, 'day'); assert.match(day.tint, /rgb\(255, 255, 255\)/, 'no tint by day'); assert.equal(day.lit, 0, 'windows are not lit by day');
     assert.equal(night.phase, 'night'); const [r, g, bl] = night.tint.match(/\d+/g).map(Number); assert.ok(bl > r && r < 175, 'a blue tint at night (gentler since the towns are painted at dusk): ' + night.tint); assert.ok(night.lit > 150, 'windows glow at night: ' + night.lit);

@@ -180,34 +180,35 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     const soundsOf = s => Object.values(s.sounds).reduce((a, b) => a + b, 0);
     await p.evaluate(() => { for (let r = 0; r < 3; r++) for (const k of ['fire', 'clock', 'lamp', 'pet']) document.querySelector(`.lw-poke[data-poke="${k}"]`).click(); });
     s1 = await answered(p); assert.ok(soundsOf(s1) - soundsOf(s0) <= await p.evaluate(() => DQ.pokes.T.burst.n), 'many pokes: never a wall of sound');
-    /* the window steps outside (and Home's town scene) */
+    /* the window steps outside, to Town projects and the Village's town scene (13 Dec 2026: Home has no town of its own) */
     await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); }); await p.click('.hearth-spot[data-spot="window"]');
-    await p.waitForFunction(() => DQ.pokes.state().towns.length === 1 && document.querySelector('.lw-poke[data-poke="wave"]'), null, { timeout: 6000 });
-    await both(p, '.home-scene .lw-poke[data-poke="bell"]', 'bell', 'Enter', /^Ring the bell$/);
+    assert.equal(await p.evaluate(() => DQ.ui.view), 'projects', 'the window goes to Town projects');
+    await p.waitForFunction(() => DQ.pokes.state().towns.length === 1 && document.querySelector('.village-scene .lw-poke[data-poke="wave"]'), null, { timeout: 6000 });
+    await both(p, '.village-scene .lw-poke[data-poke="bell"]', 'bell', 'Enter', /^Ring the bell$/);
     await p.waitForTimeout(150); await shot(p, 'town-bell-1440');
     assert.ok((await answered(p)).sounds.poke_bell_church >= 2, 'Willowbrook\'s own church bell');
     await p.waitForTimeout(1500);
     /* a passer-by: by pointer, then the group's one keyboard stop */
     await p.evaluate(() => DQ.pokes.reset()); s0 = await answered(p);
-    await p.locator('.home-scene .lw-poke[data-poke="wave"]:visible').first().click();
+    await p.locator('.village-scene .lw-poke[data-poke="wave"]:visible').first().click();
     await p.waitForTimeout(250); st = await p.evaluate(() => DQ.pokes.state()); assert.equal(st.towns[0].says.length, 1, 'a hello');
     assert.match(st.towns[0].says[0], /Afternoon|Hello|Good day|Wet|Bring|Cold|Mind|Can’t|Thick/, 'for the hour (13:00 in a test browser): ' + st.towns[0].says[0]); await shot(p, 'town-wave-1440');
-    const stops = await p.evaluate(() => [...document.querySelectorAll('.home-scene .lw-poke[data-poke="wave"]')].filter(b => b.style.display !== 'none').map(b => b.tabIndex));
+    const stops = await p.evaluate(() => [...document.querySelectorAll('.village-scene .lw-poke[data-poke="wave"]')].filter(b => b.style.display !== 'none').map(b => b.tabIndex));
     assert.equal(stops.filter(t => t === 0).length, 1, 'the passers-by are one stop on the keyboard'); await p.waitForTimeout(1700);
-    await p.locator('.home-scene .lw-poke[data-poke="wave"][tabindex="0"]').focus(); await p.keyboard.press('ArrowRight');
+    await p.locator('.village-scene .lw-poke[data-poke="wave"][tabindex="0"]').focus(); await p.keyboard.press('ArrowRight');
     assert.equal(await p.evaluate(() => document.activeElement.dataset.poke), 'wave', 'the arrows move between them'); await p.keyboard.press('Enter');
     s1 = await answered(p); assert.equal((s1.answered.wave || 0) - (s0.answered.wave || 0), 2, 'a wave by keyboard too');
     /* animals */
-    const an = p.locator('.home-scene .lw-poke[data-poke="animal"]:visible').first(); assert.ok(await an.count(), 'an animal to poke');
+    const an = p.locator('.village-scene .lw-poke[data-poke="animal"]:visible').first(); assert.ok(await an.count(), 'an animal to poke');
     assert.match(await an.getAttribute('aria-label'), /chickens|sheep|ducks|cat/); s0 = await answered(p); await an.click();
     await p.waitForTimeout(200); await shot(p, 'town-animal-1440'); s1 = await answered(p); assert.equal(s1.answered.animal - (s0.answered.animal || 0), 1, 'the animals answer');
     /* a quest giver still opens People */
-    const giver = p.locator('.home-scene .town-giver').first();
-    if (await giver.count()) { await p.evaluate(() => { const b = document.querySelector('.home-scene .town-giver'); b.click(); }); assert.equal(await p.evaluate(() => DQ.ui.view), 'people', 'a quest giver still opens People'); }
+    const giver = p.locator('.village-scene .town-giver').first();
+    if (await giver.count()) { await p.evaluate(() => { const b = document.querySelector('.village-scene .town-giver'); b.click(); }); assert.equal(await p.evaluate(() => DQ.ui.view), 'people', 'a quest giver still opens People'); }
     /* the Village: its bell and its sites */
     await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 });
     await p.waitForTimeout(1500); await both(p, '.village-scene .lw-poke[data-poke="bell"]', 'bell', 'Enter');
-    const site = await p.evaluate(() => { const s = [...document.querySelectorAll('.village-scene .site-spot')].find(b => b.getAttribute('aria-pressed') !== 'true'); if (!s) return null; const id = s.dataset.a; s.click(); return id; });
+    const site = await p.evaluate(() => { const s = [...document.querySelectorAll('.village-scene .site-spot[aria-pressed="false"]')][0]; /* a restoration site (the road-onward sign has no pressed state) */ if (!s) return null; const id = s.dataset.a; s.click(); return id; });
     if (site) assert.equal(await p.evaluate(i => document.querySelector(`.village-scene .site-spot[data-a="${i}"]`).getAttribute('aria-pressed'), site), 'true', 'a site still opens its project');
     /* the farm's crows */
     await p.evaluate(() => { DQ.go('farming'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.lw-poke[data-poke="crows"]'), null, { timeout: 6000 });
@@ -228,7 +229,7 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     assert.equal(await p.evaluate(() => window.__rng.length), 0, 'no poke draws from Math.random: ' + (await p.evaluate(() => (window.__rng[0] || '').slice(0, 600))));
 
     /* ---------------- 4: Reduce effects ---------------- */
-    await p.evaluate(() => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); DQ.S.pets.active = 'biscuit'; DQ.go('overview'); DQ.S.settings.homeView = 'hearth'; DQ.ui.render(true); });
+    await p.evaluate(() => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); DQ.S.pets.active = 'biscuit'; DQ.go('overview'); DQ.ui.render(true); });
     await p.waitForFunction(() => DQ.hearthPet.id() === 'biscuit' && DQ.hearthPet.image(), null, { timeout: 5000 });
     await p.waitForTimeout(1200); await p.evaluate(() => DQ.pokes.reset()); s0 = await answered(p); const lampBefore = await p.evaluate(() => DQ.pokes.state().lamp);
     for (const k of ['fire', 'lamp', 'pet']) await p.locator(`.lw-poke[data-poke="${k}"]`).click();
@@ -238,13 +239,13 @@ const both = async (p, sel, id, key = 'Enter', label) => {
     assert.ok(Math.abs(calmSt.st.lamp - lampBefore) > .1, 'calm: the candle at its new level at once ' + calmSt.st.lamp);
     assert.equal(calmSt.anims, 0, 'nothing animates'); await shot(p, 'calm-hearth-1440');
     const sCalm = await answered(p); assert.ok(sCalm.still - s0.still >= 3 && soundsOf(sCalm) - soundsOf(s0) >= 3, 'each still answers with its sound');
-    await p.evaluate(() => { DQ.S.settings.homeView = 'town'; DQ.go('overview'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.home-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 });
-    await p.locator('.home-scene .lw-poke[data-poke="bell"]').click(); await p.waitForTimeout(100);
+    await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 });
+    await p.waitForTimeout(1000); await p.locator('.village-scene .lw-poke[data-poke="bell"]').click(); await p.waitForTimeout(100);
     st = await p.evaluate(() => DQ.pokes.state()); assert.equal(st.towns[0].tilt, 1, 'calm: the bell hangs out, still');
     assert.equal(await p.locator('.lw-poke[data-poke="wave"]').count(), 0, 'nobody walks under calm, so nobody to wave to');
     await p.evaluate(() => { DQ.go('farming'); DQ.ui.render(true); }); await p.waitForSelector('.lw-poke[data-poke="crows"]'); await p.locator('.lw-poke[data-poke="crows"]').click(); await p.waitForTimeout(100);
     st = await p.evaluate(() => DQ.pokes.state()); assert.ok(st.farms[0].every(c => c === null), 'calm: the crows simply gone a while');
-    await p.evaluate(() => { DQ.S.settings.reduceFx = false; document.documentElement.classList.remove('calm'); DQ.S.settings.homeView = 'hearth'; });
+    await p.evaluate(() => { DQ.S.settings.reduceFx = false; document.documentElement.classList.remove('calm'); });
     /* the clock under calm: wound for the first time, its hands moved at once */
     { const q = await start(b, 1440, 900); await q.p.evaluate(() => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); DQ.ui.render(true); });
       await q.p.waitForTimeout(400); assert.equal(await q.p.evaluate(() => DQ.pokes.state().clock), null, 'unwound: the clock stands at half past three, as painted');
@@ -268,12 +269,8 @@ const both = async (p, sel, id, key = 'Enter', label) => {
         return { k: e.dataset.poke, ok: cx > B.left && cx < B.right && cy > B.top && cy < B.bottom && r.width >= 24 && r.height >= 24 && top }; }), [sel, box]);
       let res = await inside('.hearth .lw-poke', '.hearth'); assert.equal(res.length, 4, `four hearth pokes at ${w}`); assert.ok(res.every(r => r.ok), `hearth pokes inside the room at ${w}: ` + JSON.stringify(res));
       await q.p.locator('.lw-poke[data-poke="fire"]').click(); await q.p.waitForTimeout(150); await shot(q.p, `hearth-fire-${w}`);
-      await q.p.evaluate(() => { DQ.S.settings.homeView = 'town'; DQ.go('overview'); DQ.ui.render(true); }); await q.p.waitForFunction(() => document.querySelector('.home-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 }); await q.p.waitForTimeout(800);
-      res = await inside('.home-scene .lw-poke[data-poke="bell"]', '.home-scene'); assert.ok(res.length === 1 && res[0].ok, `the bell inside Home's town at ${w}`);
-      await q.p.locator('.home-scene .lw-poke[data-poke="bell"]').click(); await q.p.waitForTimeout(150); await shot(q.p, `town-bell-${w}`);
-      const wv = q.p.locator('.home-scene .lw-poke[data-poke="wave"]:visible').first(); if (await wv.count()) { await q.p.waitForTimeout(1500); await wv.click(); await q.p.waitForTimeout(250); await shot(q.p, `town-wave-${w}`); }
-      res = await inside('.home-scene .lw-poke[data-poke="wave"], .home-scene .lw-poke[data-poke="animal"]', '.home-scene'); assert.ok(res.every(r => r.ok), `the passers-by and animals shown are inside the picture at ${w}`);
-      await q.p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await q.p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 }); await q.p.waitForTimeout(600);
+      await q.p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); }); await q.p.waitForFunction(() => document.querySelector('.village-scene .lw-poke[data-poke="bell"]'), null, { timeout: 6000 }); await q.p.waitForTimeout(800);
+      res = await inside('.village-scene .lw-poke[data-poke="wave"], .village-scene .lw-poke[data-poke="animal"]', '.village-scene'); assert.ok(res.every(r => r.ok), `the passers-by and animals shown are inside the picture at ${w}`);
       const vis = await q.p.evaluate(() => { const b = document.querySelector('.village-scene .lw-poke[data-poke="bell"]').getBoundingClientRect(), v = document.querySelector('.village-scene').getBoundingClientRect(), x = b.left + b.width / 2;
         return x > Math.max(0, v.left) && x < Math.min(innerWidth, v.right) && b.top + b.height / 2 > v.top && b.top + b.height / 2 < v.bottom; });
       assert.ok(vis, `the Village bell on screen at ${w}`);

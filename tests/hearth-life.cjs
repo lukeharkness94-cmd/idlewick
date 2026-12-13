@@ -79,8 +79,8 @@ const { chromium } = require('playwright');
     assert.equal(await p.evaluate(() => DQ.ui.museumSel), 'r:star_shard', 'the museum opens on that piece');
     await p.evaluate(() => DQ.closeModal());
 
-    /* 4 givers walk only once met */
-    const walk = await p.evaluate(() => { DQ.S.settings.homeView = 'town'; DQ.go('overview'); DQ.ui.render(true); return new Promise(r => setTimeout(() => r(DQ.townWalkersLive()[0]), 1200)); });
+    /* 4 givers walk only once met (on the Village: Home is the room since 13 Dec 2026) */
+    const walk = await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); return new Promise(r => setTimeout(() => r(DQ.townWalkersLive()[0]), 1200)); });
     const metHere = await p.evaluate(() => DQ.folkMet().filter(f => f.town === DQ.S.town).map(f => f.id).sort());
     assert.deepEqual(walk.givers.map(g => g.id).sort(), metHere, 'the givers you have met walk their town');
     assert.ok(!walk.givers.some(g => g.id === 'mabel'), 'Mabel is not met yet, so she stays indoors');
@@ -102,9 +102,9 @@ const { chromium } = require('playwright');
     assert.equal(gone, false, 'and go home after a minute');
 
     /* 5 calm */
-    await p.evaluate(() => { DQ.S.settings.reduceFx = true; DQ.S.settings.homeView = 'town'; DQ.go('overview'); DQ.ui.render(true); }); await p.waitForTimeout(300);
+    await p.evaluate(() => { DQ.S.settings.reduceFx = true; DQ.go('projects'); DQ.ui.render(true); }); await p.waitForTimeout(300);
     assert.equal(await p.locator('canvas.town-walkers').count(), 0, 'nothing walks under calm'); assert.equal(await p.locator('.town-giver').count(), 0, 'no giver targets under calm');
-    await p.evaluate(() => { DQ.S.settings.homeView = 'hearth'; DQ.go('overview'); DQ.ui.render(true); });
+    await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); });
     await p.waitForFunction(() => DQ.hearthLive() && DQ.hearthLive().src);
     assert.ok(await p.evaluate(() => DQ.hearthLive().spots.includes('trophy:grubnash')), 'the keepsakes stay under calm');
     assert.deepEqual(errors, []);

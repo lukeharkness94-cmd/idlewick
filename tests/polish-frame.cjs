@@ -52,8 +52,9 @@ const pct = (a, q) => { if (!a.length) return 0; const s = a.slice().sort((x, y)
 const f2 = x => x.toFixed(2);
 
 const SCREENS = {
-  'Home (town)': () => { DQ.S.settings.homeView = 'town'; DQ.go('overview'); DQ.ui.render(true); },
-  'Home (hearth)': () => { DQ.S.settings.homeView = 'hearth'; DQ.go('overview'); DQ.ui.render(true); },
+  /* Home is the hearth (13 Dec 2026: Step outside goes to Town projects, whose town scene is measured here) */
+  'Home (hearth)': () => { DQ.go('overview'); DQ.ui.render(true); },
+  'Town projects': () => { DQ.go('projects'); DQ.ui.render(true); },
   'work scene': () => { DQ.go('woodcutting'); DQ.startAct('wood', DQ.data.NODES.wood[0].id); DQ.ui.render(true); },
   fight: () => { DQ.go('combat'); DQ.startAct('fight', 'goblin'); DQ.ui.render(true); },
   'boss fight': () => { DQ.go('combat'); DQ.startAct('fight', 'grubnash'); if (DQ.fight) DQ.fight.hp = 1e6; DQ.ui.render(true); },
@@ -65,7 +66,8 @@ const SCREENS = {
 
 async function measure(b, name, on) {
   const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 } });
-  await ctx.addInitScript(instrument, { opt: on ? ['mood', 'transitions'] : [], polish: POLISH_FILES, skip: !on });
+  /* the living hearth in both (automated browsers hold it still otherwise, 13 Dec 2026), as before */
+  await ctx.addInitScript(instrument, { opt: on ? ['mood', 'transitions', 'hearth'] : ['hearth'], polish: POLISH_FILES, skip: !on });
   const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.stack || e.message));
   const cdp = await ctx.newCDPSession(p); await cdp.send('Performance.enable');
   await p.goto(URL); await p.locator('#t-new').click(); await p.locator('#cr-go').click();

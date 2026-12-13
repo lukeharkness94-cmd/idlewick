@@ -112,7 +112,7 @@ const { harness } = require('./engine-harness.cjs');
     assert.ok(got.griffin.h >= .9 * H, 'a griffin is horse-sized: ' + got.griffin.h);
     /* the hearth: the companion on the rug at the same size beside the hero as in Capture, within one step */
     for (const id of ['thimblefox', 'griffin']) {
-      await p.evaluate(id => { DQ.stopAct(); DQ.S.pets.owned['wild_' + id] = { bondXp: 0, evolved: false, trainingUntil: 0 }; DQ.setPet('wild_' + id); DQ.S.settings.homeView = 'hearth'; DQ.go('overview'); DQ.ui.render(true); }, id);
+      await p.evaluate(id => { DQ.stopAct(); DQ.S.pets.owned['wild_' + id] = { bondXp: 0, evolved: false, trainingUntil: 0 }; DQ.setPet('wild_' + id); DQ.go('overview'); DQ.ui.render(true); }, id);
       await p.waitForFunction(id => DQ.hearthPet && DQ.hearthPet.id() === 'wild_' + id && DQ.hearthPet.image() && DQ.hearthBeastScale(), id, { timeout: 8000 });
       const hs = await p.evaluate(() => DQ.hearthBeastScale()); assert.ok(Number.isInteger(hs.s) && Number.isInteger(hs.heroK), 'the rug: whole numbers ' + JSON.stringify(hs));
       if (!hs.capped) assert.ok(Math.abs(hs.s * 3 / hs.heroK - got[id].s) <= 1, `${id} on the rug matches Capture: ${hs.s} at ${hs.heroK}x vs ${got[id].s} at 3x`);

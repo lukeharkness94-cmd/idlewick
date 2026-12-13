@@ -1,7 +1,7 @@
 /* Idlewick: townsfolk walking about the town scene (owner, 26 Nov 2026: "could we have people moving around in the
    towns on the home screen and town projects?").
    The town scene (js/town_scene.js, top-down since 28 Nov 2026) is one still picture with its townsfolk painted in.
-   This file lays a transparent canvas of the same pixel size over the Home and Village scenes and walks a few more
+   This file lays a transparent canvas of the same pixel size over the Village scene and walks a few more
    townsfolk along the two cobbled streets (feet on rows 162 and 244 in every town). They are drawn with the same small
    outlined chibi as the painted townsfolk (A.townFolk), side-on as they walk and facing you when they stop, at the
    scene's own pixels, so they scale with the picture exactly as it does (whole scene pixels, never smoothed).
@@ -107,19 +107,19 @@ const attach = img => { if (img.dataset.walkers || img.classList.contains('scene
     img.after(cv); const L = { img, cv, x: cv.getContext('2d'), walkers: makeWalkers(img.dataset.town, W), givers: [], W, key: '' };
     if (window.ResizeObserver) { L.ro = new ResizeObserver(() => { fit(L); placeTags(L); }); L.ro.observe(img); } fit(L); syncGivers(L); layers.add(L); tick.start(); };
   if (img.complete) go(); else img.addEventListener('load', go, { once: true }); };
-Q.townWalkersScan = () => { if (still()) return; document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]').forEach(attach); for (const L of layers) if (L.cv.isConnected && !L.own) syncGivers(L); };
+Q.townWalkersScan = () => { if (still()) return; document.querySelectorAll('.village-scene>img.scene[data-town]').forEach(attach); for (const L of layers) if (L.cv.isConnected && !L.own) syncGivers(L); };
 Q.townWalkersLive = () => [...layers].filter(L => L.cv.isConnected).map(L => ({ town: L.img.dataset.town, walkers: L.walkers.map(w => ({ x: Math.round(w.x), y: w.y })),
   givers: L.givers.map(w => ({ id: w.giver.id, x: Math.round(w.x), y: w.y })), tags: (L.tags || []).filter(b => b.isConnected).length, cheer: L.cheer || null }));
 
 /* the opening (js/intro.js) walks its own cast over its own picture of the town: the same figures and the same clock,
-   told where to go (goal, face, hold, leave, carry, pose, hidden). Never on the Home or Village scenes. */
+   told where to go (goal, face, hold, leave, carry, pose, hidden). Never on the Village scene. */
 Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected) return null; const W = o.W || natOf(img)[0] || (A && A.SCENE_W) || 640, H = o.H || natOf(img)[1] || (A && A.SCENE_H) || 360;
   const cv = sized(document.createElement('canvas'), W, H, o.W ? 1 : kOf(img)); cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true'); img.dataset.walkers = '1'; img.after(cv);
   const L = { img, cv, x: cv.getContext('2d'), walkers: o.walkers || makeWalkers(o.town || 'willowbrook', W, o.count), givers: [], W, key: '', own: true, giverKey: 'own' };
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); tick.start();
   return { L, remove: () => { L.ro && L.ro.disconnect(); cv.remove(); layers.delete(L); } }; };
 Q.townWalkersMake = (town, W, count) => makeWalkers(town, W, count);
-/* the Home and Village layers (never the opening's), for things to poke (js/pokes.js): a passer-by waved at stops
+/* the Village layers (never the opening's), for things to poke (js/pokes.js): a passer-by waved at stops
    (rest), turns to you (face 0) and waves (pose 'wave' / 'wave2'), then walks on by itself */
 Q.townWalkersLayers = () => [...layers].filter(L => L.cv.isConnected && !L.own);
 /* a quest giver's chibi look, from their portrait (the opening's Wren) */
@@ -146,10 +146,8 @@ const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performan
       if (key !== L.key) { L.key = key; L.x.clearRect(0, 0, L.cv.width, L.cv.height); for (const w of L.walkers) draw(L.x, w); for (const w of L.givers) drawGiver(L.x, w); if (ch) drawCheer(L.x, ch); placeTags(L); } }
     if (!layers.size) { this.raf = 0; return false; } } };
 
-/* Home's town scene at a whole-number scale (27 Nov 2026 audit: object-fit:cover showed it at 2.36x, 1.78x and 0.56x;
-   the art rule allows a fitted scale only on the Village page). The picture takes the smallest whole scale that covers
-   the card's width (2x on desktop, 1x on phones), sits on the card's bottom edge and is cropped by it; any height left
-   above is filled with the scene's own sky colour, so nothing is shrunk or stretched. The walkers' canvas follows. */
+/* the scene's own sky colour, for what the phone's Village pan shows round the picture (Home has no town scene since
+   13 Dec 2026: Step outside goes to Town projects) */
 const sky = new Map();
 const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) return sky.get(k); let c = '';
   try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(img, Math.floor(img.naturalWidth / 2), 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { /* a tainted image keeps the panel colour */ }
@@ -160,7 +158,7 @@ function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, im
    the chibis (js/town_scene.js) come out in the town's fine pixels and every coordinate stays in scene pixels */
 function kOf(img) { const nat = img.naturalWidth || 0, lw = natOf(img)[0] || nat; return lw ? Math.max(1, Math.round(nat / lw)) : 1; }
 function sized(cv, W, H, K) { cv.width = W * K; cv.height = H * K; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(K, 0, 0, K, 0, 0); cv.fineK = K; return cv; }
-/* one pixel size (owner, 5 Dec 2026): Home's and the Village's town shown at k is drawn at k (DQ.sceneUrl's k). The
+/* one pixel size (owner, 5 Dec 2026): the Village's town shown at k is drawn at k (DQ.sceneUrl's k). The
    scale is known only once the card is laid out, so the first fit at a new scale swaps the picture for one drawn at it
    (its walkers and town life come back on the new one); later redraws ask for that scale from the start (Q.sceneK) */
 Q.sceneK = Q.sceneK || {};
@@ -168,17 +166,6 @@ const swapK = (img, k, which, refit) => { Q.sceneK[which] = k; if (!(A && A.FINE
   const n = img.cloneNode(false); for (const a of ['walkers', 'life', 'scale']) delete n.dataset[a]; n.removeAttribute('style'); n.dataset.swap = k;
   for (const L of [...layers]) if (L.img === img) { L.ro && L.ro.disconnect(); L.cv.remove(); for (const b of L.tags || []) b.remove(); layers.delete(L); }
   n.addEventListener('load', () => { refit(); Q.townWalkersScan(); if (Q.townLifeScan) Q.townLifeScan(); if (Q.pokesScan) Q.pokesScan(); }, { once: true }); n.src = Q.sceneUrl(img.dataset.town, k); img.replaceWith(n); return true; };
-const fitHome = () => { const img = document.querySelector('.home-scene img.scene'); if (!img || !img.naturalWidth) return; const box = img.parentElement;
-  img.removeAttribute('style'); box.style.height = ''; box.style.removeProperty('background-color');
-  const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
-  /* a top-down town (28 Nov 2026) has no sky to fill with, so it takes the smallest whole scale that covers the card */
-  const meta = A && A.sceneMeta && A.sceneMeta[img.dataset.town], [W, H] = natOf(img), k = Math.max(1, Math.ceil(bw / W), meta && meta.topdown ? Math.ceil(bh / H) : 1), w = W * k, h = H * k;
-  if (swapK(img, Math.min(5, k), 'home', fitHome)) return;
-  box.style.height = bh + 'px'; const c = skyOf(img); if (c) box.style.setProperty('background-color', c, 'important');
-  /* with priority: the page's stylesheets size this picture with !important (height:100%), which squashed it */
-  for (const [k2, v] of Object.entries({ position: 'absolute', 'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto', width: w + 'px', height: h + 'px', left: Math.round((bw - w) / 2) + 'px', top: (h <= bh ? bh - h : Math.round((bh - h) * .6)) + 'px', 'object-fit': 'fill' })) img.style.setProperty(k2, v, 'important');
-  img.dataset.scale = k; for (const L of layers) if (L.img === img) fit(L); };
-Q.fitHomeScene = fitHome;
 /* the Village (owner, 5 Dec 2026): the town at the smallest whole scale that fills the pan's width, cropped by the pan's
    height and panned (drag, wheel, scrollbars, or brought round to the selected site) so every building stays reachable.
    The pan keeps its place per town across redraws. */
@@ -223,11 +210,10 @@ const fitVillage = (centre) => { const sc = document.querySelector('.village-sce
     /* a site reached by keyboard comes into view */
     pan.addEventListener('focusin', e => { const b = e.target.closest('.site-spot'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); } };
 Q.fitVillageScene = fitVillage;
-let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => { fitHome(); fitVillage(); }); });
+let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitVillage()); });
 
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a);
-  try { const img = document.querySelector('.home-scene img.scene'); if (img) { if (img.complete) fitHome(); else img.addEventListener('load', fitHome, { once: true }); } } catch (e) { /* the scene keeps its CSS fit */ }
   try { const img = document.querySelector('.village-scene > img.scene'); if (img) { fitVillage(); if (!img.complete) img.addEventListener('load', () => fitVillage(), { once: true }); } } catch (e) { /* the scene keeps its CSS size */ }
   try { Q.townWalkersScan(); } catch (e) { /* the scene stays as painted */ } return r; };
 })();

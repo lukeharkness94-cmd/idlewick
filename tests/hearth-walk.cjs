@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
     await p.addInitScript(() => localStorage.setItem('idlewick.hearth', '1'));
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
-    await p.evaluate(() => { DQ.S.settings.notify = false; DQ.S.settings.homeView = 'hearth'; for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.go('home'); DQ.ui.render(true); });
+    await p.evaluate(() => { DQ.S.settings.notify = false; for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.go('home'); DQ.ui.render(true); });
     await p.waitForFunction(() => document.querySelector('.home-scene .hearth img.hearth-hero'), null, { timeout: 10000 });
     const spots0 = await p.evaluate(() => [...document.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot + '@' + b.style.left + ',' + b.style.top).join('|'));
     const hero = await p.evaluate(() => { const l = document.querySelector('img.hearth-hero'), cs = getComputedStyle(l); return { pe: cs.pointerEvents, src: !!l.getAttribute('src'), stop: l.dataset.stop }; });

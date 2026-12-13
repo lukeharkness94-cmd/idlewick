@@ -179,7 +179,7 @@ dated line to the history file.
   that, restoration sites 32px among them (`A.siteLayout`, `A.stagePiece`: ruined, scaffolded, restored), landmarks two
   to three homes tall. Work and combat scenes stay side-on. Things you own appear in the scene (boats at Saltmere,
   traps, crops); add them through `extras` and the scene cache key in pixel_runtime.js. Townsfolk walk the two streets
-  on Home and Village (`js/town_walkers.js`; more as the town is restored; off under Reduce effects); the quest givers
+  on the Village (`js/town_walkers.js`; more as the town is restored; off under Reduce effects); the quest givers
   you have met walk their own town among them (portrait colours and hats on the chibi, name on hover, a click opens
   People), and finishing a restoration gathers a cheering crowd with confetti in front of its site for about a minute
   (owner 27 Nov). Towns live (`js/town_life.js`, owner 27 Nov): the player's clock sets dawn, day, dusk and night
@@ -648,9 +648,10 @@ dated line to the history file.
   creatures'; a beast in a basket or on the rug whose feet are nearer the viewer covers them (the layer drops behind the
   beasts' layer); at home they blink every few seconds and, facing front at a stop, fidget once per stay (yawn,
   stretch, a look in the pack, a wipe of the brow), never while walking; under calm they stand still by the fire on the
-  same layer; chest, bookshelf, map, desk, companion and window open their pages; "Step outside" shows the town
-  scene with walking townsfolk, remembered in `settings.homeView`; automated browsers see the town unless
-  `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
+  same layer; chest, bookshelf, map, desk, companion and window open their pages; Home is only the room (owner, 13
+  Dec 2026: "Step outside = Town projects"): "Step outside" and the window go to Town → Town projects for the current
+  town, as the top bar's Town does, and Home has no town view; automated browsers see the room held still, as under
+  calm, unless `localStorage['idlewick.hearth'] = '1'`). The room fills up from the save (owner 27 Nov, `DQ.hearthKeep`): a trophy
   over the fire per boss beaten (dated from `S.trophies`), owned named weapons on a rack, finished museum wings, relics
   and curiosities on a shelf, a basket per beast kept (the companion stays on the rug); fixed slots, a full row ends in
   "+N", each one a hotspot that opens its page. **The world remembers** (polish stage 7, 29 Nov; js/remember_rules.js

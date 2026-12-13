@@ -272,7 +272,7 @@
 :root .pips i{border-radius:4px!important}
 :root .hfurn .pips i{border-radius:50%!important}
 /* scenes and the layers drawn over them follow their frame */
-:root img.scene,:root img.pxscene,:root .village-scene,:root .home-scene>img.scene{border-radius:8px!important}
+:root img.scene,:root img.pxscene,:root .village-scene{border-radius:8px!important}
 :root .village-scene{overflow:hidden}
 :root .work-tint,:root .town-tint,:root .town-glow,:root canvas.town-life{border-radius:inherit!important}
 /* navigation: no square places or tabs; where the signboard's places join, each is still rounded */

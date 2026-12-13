@@ -1,7 +1,7 @@
 /* Idlewick: living towns (owner, 27 Nov 2026: "moving town scenes, animated animals and characters, smoother and higher
    FPS animations ... cosy, logical and like a warm dashboard we can feel at home in").
    The town scene (js/towns.js) is one still picture; while it paints, it records where its lit windows, chimneys,
-   lanterns, homes, ponds and landmark are (A.sceneMeta[town]). This file lays three things over the Home and Village
+   lanterns, homes, ponds and landmark are (A.sceneMeta[town]). This file lays three things over the Village
    scenes, at the scene's own pixels so they scale with the picture exactly (whole scene pixels, never smoothed):
    - under the light: smoke rising from lived-in chimneys, the weather (rain, snow, sea mist, drifting cloud), animals
      (chickens pecking, sheep in their pens, a cat by a door, gulls over Saltmere, ducks on Gloomfen's ponds, birds
@@ -192,17 +192,16 @@ const drawOver = (L, x, light, moving) => { const { W, H, style: st = {} } = L.m
 
 /* ---------- layers over each scene image ---------- */
 const layers = new Set();
-const place = (el, img, cover) => { const cs = getComputedStyle(img), box = img.parentElement;
-  if (cover) Object.assign(el.style, { left: -box.clientLeft + 'px', top: -box.clientTop + 'px', width: box.offsetWidth + 'px', height: box.offsetHeight + 'px', borderRadius: getComputedStyle(box).borderRadius });
-  else Object.assign(el.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition, borderRadius: cs.borderRadius }); };
-const fit = L => { if (!L.img.isConnected) return; place(L.under, L.img); place(L.over, L.img); place(L.tint, L.img, L.home); place(L.glow, L.img, L.home); };
+const place = (el, img) => { const cs = getComputedStyle(img);
+  Object.assign(el.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition, borderRadius: cs.borderRadius }); };
+const fit = L => { if (!L.img.isConnected) return; place(L.under, L.img); place(L.over, L.img); place(L.tint, L.img); place(L.glow, L.img); };
 const attach = img => { if (img.dataset.life || img.classList.contains('scene-old') || !img.dataset.town || !img.isConnected) return;
   const go = () => { if (!img.isConnected || img.dataset.life) return; const town = img.dataset.town, meta = A.sceneMeta && A.sceneMeta[town]; if (!meta || !img.naturalWidth) return;
     img.dataset.life = '1'; const K = kOf(img), mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') sized(e, meta.W, meta.H, K); return e; };
     const under = mk('canvas', 'town-life town-life-under'), tint = mk('div', 'town-tint'), glow = mk('div', 'town-glow'), over = mk('canvas', 'town-life town-life-over');
     img.after(under, tint, glow, over);
-    const L = Object.assign(build(town, meta), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d'), home: !!img.closest('.home-scene') });
-    if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); if (L.home) L.ro.observe(img.parentElement); } fit(L); layers.add(L); paint(L, 0); requestAnimationFrame(() => tint.classList.add('eased')); tick.start(); };
+    const L = Object.assign(build(town, meta), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d') });
+    if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); paint(L, 0); requestAnimationFrame(() => tint.classList.add('eased')); tick.start(); };
   if (img.complete) go(); else img.addEventListener('load', go, { once: true }); };
 const paint = (L, dt) => { FK = L.under.fineK || 1; const moving = !still(); if (moving && dt) step(L, dt); const light = Q.townLight(L.hourFn ? ((L.hourFn() % 24) + 24) % 24 : Q.townHour()), [r, g, b] = tintOf(light); L.lightDark = light.dark;
   L.tint.style.backgroundColor = `rgb(${r},${g},${b})`; L.tint.dataset.phase = light.phase;
@@ -216,13 +215,13 @@ Q.townLifeMount = (img, o = {}) => { const meta = o.meta || (A.sceneMeta && A.sc
   const K = kOf(img), town = o.town || meta.town, mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') sized(e, meta.W, meta.H, K); return e; };
   const under = mk('canvas', 'town-life town-life-under'), tint = mk('div', 'town-tint'), glow = mk('div', 'town-glow'), over = mk('canvas', 'town-life town-life-over');
   img.dataset.life = '1'; img.after(under, tint, glow, over);
-  const L = Object.assign(build(town, meta, o.share), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d'), home: false, own: true, hourFn: o.hour || null, weatherFn: o.weather || null });
+  const L = Object.assign(build(town, meta, o.share), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d'), own: true, hourFn: o.hour || null, weatherFn: o.weather || null });
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); paint(L, 0); tick.start();
   return { L, repaint: () => paint(L, 0), remove: () => { L.ro && L.ro.disconnect(); [under, tint, glow, over].forEach(e => e.remove()); layers.delete(L); } }; };
 /* the colour the hour's light multiplies over a scene (the opening's road uses it, under the hero) */
 Q.townTint = h => tintOf(Q.townLight(((h % 24) + 24) % 24));
-Q.townLifeScan = () => document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]').forEach(attach);
-/* the Home and Village layers (never the opening's), for things to poke (js/pokes.js) */
+Q.townLifeScan = () => document.querySelectorAll('.village-scene>img.scene[data-town]').forEach(attach);
+/* the Village layers (never the opening's), for things to poke (js/pokes.js) */
 Q.townLifeLayers = () => [...layers].filter(L => L.img.isConnected && !L.own);
 /* for tests: what each layer is showing right now */
 Q.townLifeLive = () => [...layers].filter(L => L.img.isConnected).map(L => ({ town: L.town, phase: L.tint.dataset.phase, tint: L.tint.style.backgroundColor, weather: L.weather, windows: (L.meta.windows || []).length, chimneys: (L.meta.chimneys || []).length,

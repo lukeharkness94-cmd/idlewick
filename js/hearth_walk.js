@@ -45,7 +45,8 @@ const lifeAt = (seed, t, p) => { if (!p || p.walking) return { expr: null, rise:
 Q.HEARTH_WALK = { STOPS, T, ORDER, LIFE, stopAt, dwellAt, walkTime, poseAt, lifeAt };
 if (!Q.frame || !Q.ui) return;
 
-const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Q.S && Q.S.settings && Q.S.settings.reduceFx);
+/* still under calm, reduced motion and Reduce effects, and in automated browsers unless they ask for the living hearth (Q.hearthStill, js/hearth.js) */
+const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Q.S && Q.S.settings && Q.S.settings.reduceFx) || !!(Q.hearthStill && Q.hearthStill());
 const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hand-drawn 72 x 96 hero (js/pixel_hero_fine.js; owner, 5 Dec 2026: one pixel size), so a hero three times the

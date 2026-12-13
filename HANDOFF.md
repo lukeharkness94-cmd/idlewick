@@ -92,6 +92,17 @@ The equipped copy is stored separately from inventory. Equipping consumes exactl
 
 Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, with an accessible currency label. Do not restore "8 coins each" prose on cards. Buy/sell totals show quantity and the coin amount; rare offers and inventory selling use the same visual treatment. Locked/owned rare cards retain their visible prices.
 
+## Step outside goes to Town projects (13 Dec 2026, Claude Code)
+- Owner (polled): "Step outside = Town projects". Home's scene card is only the hearth: js/hearthside.js draws
+  `UI.hearth()` into `.home-scene.is-hearth` with one button, "Step outside" (`data-do="hub" data-a="town"`, the top
+  bar's Town), and the room's window does the same. The old town view on Home is gone: `DQ.homeView`,
+  `UI.DO.homeview`, hearth.js `swap()`, the town-name button, town_walkers.js `fitHome`/`DQ.fitHomeScene`, town_life.js's
+  Home cover layer and the `.home-scene img.scene` scans in town_walkers, town_life and pokes. An old save's
+  `settings.homeView` is dropped on the next render. Automated browsers see the room held still (`DQ.hearthStill`,
+  also read by hearth_walk.js) unless `localStorage['idlewick.hearth'] = '1'`. Tests that measured the town on Home now
+  measure the Village (hearth, hearth-life, polish-poke, town-walkers, town-life, fine-scale, motion-clock,
+  polish-frame); hearthside-ui checks the room's whole-number scale and Step outside.
+
 ## Stage 10, text fit and "do 2-5" (29 Nov 2026, Claude Code)
 - **One pixel size for characters.** The hero has a 48 × 64 fine drawing (`js/pixel_hero_fine.js`, `Q.heroFineUrl`)
   used in the house at half the small hero's 3x; thirteen big creatures have 64 × 64 side (`js/pixel_big_beasts.js`)
@@ -205,7 +216,7 @@ fonts if not necessary". The AGENTS.md Pixel frames, Lettering and Shell rules c
   `DQ.pokes` stats/log/state for tests), the `poke_*` sounds in audio.js `pokeSounds()` (Room filter in polish.js).
   hearth.js now draws the sleeper on its own layer (`canvas.hearth-pet`, `DQ.hearthPet`), passes `home` to its lights
   for the pokes' hooks and fits all its hotspots with `POKE.fitTargets`; town_scene.js has 'wave'/'wave2' frames;
-  town_walkers.js and town_life.js expose their Home/Village layers (animals take `held`/`rush`); personality.js exposes
+  town_walkers.js and town_life.js expose their Village layers (animals take `held`/`rush`); personality.js exposes
   `framesOf` and `hop`; ranch.js's sheet portrait is a poke button. Test: `tests/polish-poke.cjs`.
 
 ## Polish pass, stage 1: weighted moments (28 Nov 2026, Claude Code)

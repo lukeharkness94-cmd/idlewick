@@ -181,7 +181,7 @@ rules each stage adds; docs/rules-history.md has the decision.
   goal's completion, so the boots wear with the towns walked to, the pinned pages are the furthest along (highest
   level) rather than the latest, and the slips are the main story in its own order; no save field was added. The
   room: the best tool of each family hangs on a rail on the plaster over the window (the one wall space every framing
-  shows that covers nothing: the phone's Step outside button ends just above it), from its own item art at the room's
+  shows that covers nothing), from its own item art at the room's
   scale, on a peg with a cord; an upgrade swaps it, and the first time Home shows the new one it catches the light once
   (a sweep across the tool's own pixels on the light layer, 0.9 s after 0.25 s; the last look is kept in memory only);
   each opens Tools. Field-guide entries finished to their last entry are pinned under the window sill over the desk,

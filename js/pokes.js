@@ -7,7 +7,7 @@
      (its flame and the room's light shift a touch), pat the companion asleep on the rug (its own voice by kind and its own frames from
      js/personality.js: an ear flick, a hop, a bob or a wiggle, then it curls up again; its body keeps the way to its
      pen) or stroke the house cat (it lifts its head and purrs, then tucks its nose in).
-   - Town scenes, Home "Step outside" and Village (js/town_scene.js, js/town_walkers.js, js/town_life.js): ring the
+   - The Village's town scene (js/town_scene.js, js/town_walkers.js, js/town_life.js): ring the
      town's own bell on its post at the corner of the square (one stroke of D.TOWN_BELLS' sound for that town); wave to a
      passer-by (they stop, turn, wave and say hello for the hour; quest givers keep opening People); shoo the chickens,
      call to the sheep, splash at the ducks, say hello to the cat.
@@ -294,9 +294,9 @@ handlers.beast = (el, id) => { const p = D.PET[id]; if (!p) return; answer('beas
   if (!o.still && Q.personality && Q.personality.hop) { Q.personality.hop(artImg); Q.personality.hop(penImg); }
   popHeart(el, 3, o.still); if (pen) popHeart(pen.querySelector('.pen-beast') || pen, k, o.still); }); };
 
-/* ---------- finding the pictures after each render (only the Home and Village scenes, the farm and the ranch) ---------- */
+/* ---------- finding the pictures after each render (only the Village scene, the farm and the ranch) ---------- */
 const scan = () => {
-  for (const img of document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]')) { if (img.complete && img.naturalWidth) attachTown(img); else img.addEventListener('load', () => attachTown(img), { once: true }); }
+  for (const img of document.querySelectorAll('.village-scene>img.scene[data-town]')) { if (img.complete && img.naturalWidth) attachTown(img); else img.addEventListener('load', () => attachTown(img), { once: true }); }
   const sc = document.querySelector('#view .farm-work .activity-scene.farm'); if (sc) attachFarm(sc);
 };
 Q.pokesScan = scan; /* town_walkers.js calls it when it swaps a town picture for its finer drawing */

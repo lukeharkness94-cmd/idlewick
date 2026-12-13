@@ -2,8 +2,9 @@
    view of your own room). Home opens inside: your hero by the fire, your companion asleep on the rug, a notice board
    with today's goal pinned to it, a desk, a bookshelf, a chest, the map on the wall and a window onto the town as it is
    right now (the hour's light and weather from js/town_life.js). Every object is a way into its page: the note opens
-   Quests, the chest your backpack, the bookshelf the Guide, the map the World, the window steps outside to the town
-   scene (with its walking townsfolk), the companion its pen. The view is remembered in settings.homeView.
+   Quests, the chest your backpack, the bookshelf the Guide, the map the World, the window (and the Step outside
+   button) Town projects, the companion its pen. Home is only the room (owner, 13 Dec 2026: "Step outside = Town
+   projects"); the town scene with its walking townsfolk lives on the Village.
    Drawn in code in the house style at 320 x 240 room pixels, shown at a whole-number scale (3x on desktop, 1x on phones)
    and cropped by its card; the fire, the firelight and the candle move with elapsed time at native refresh; under
    Reduce effects and prefers-reduced-motion they hold still and the room keeps its light. tests/hearth.cjs.
@@ -19,17 +20,19 @@
    real size beside the hero (DQ.realScale, js/real_size.js): a brownie or a sprite at the hero's shin, a chimera
    dog-sized, a golem to the waist, a griffin as tall as the hero. A basket holds what fits in it. */
 (() => {
-const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, esc = Q.esc, ico = Q.ico;
+const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, esc = Q.esc;
 if (!A || !A.townPainter) return;
 const RW = 320, RH = 280, OY = 40, mix = A.mix; /* the room is drawn 240 tall, OY below a strip of upper wall and a hanging lantern */
-const still = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-/* automated browsers keep the town view (the suite measures it) unless a test asks for the hearth */
-Q.homeView = () => { const v = S() && S().settings && S().settings.homeView; if (v) return v; return navigator.webdriver && localStorage.getItem('idlewick.hearth') !== '1' ? 'town' : 'hearth'; };
+/* automated browsers see the room held still, as under calm, unless a test asks for the living hearth
+   (localStorage['idlewick.hearth'] = '1'): the suite measures Home without the fire and the hero moving */
+const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.hearth') !== '1'; } catch (e) { return !!navigator.webdriver; } };
+Q.hearthStill = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || automated();
+const still = Q.hearthStill;
 Q.season = (d = new Date()) => (Q.seasonOverride || ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][d.getMonth()]);
 
 /* where things stand in the room (room pixels); hotspots and the note use the same numbers */
 const SPOTS = {
-  window: { x: 206, y: 46, w: 96, h: 72, label: 'Step outside', act: ['homeview', 'town'] },
+  window: { x: 206, y: 46, w: 96, h: 72, label: 'Step outside', act: ['hub', 'town'] },
   board: { x: 152, y: 52, w: 46, h: 62, label: "Today's goal: open Quests", act: ['go', 'quests'] },
   shelf: { x: 6, y: 62, w: 40, h: 114, label: 'Bookshelf: the Guide', act: ['go', 'bestiary'] },
   map: { x: 6, y: 20, w: 40, h: 36, label: 'Map of the world', act: ['go', 'map'] },
@@ -449,14 +452,8 @@ const start = () => { st.H = document.querySelector('.home-scene .hearth'); plac
 Q.hearthRoomKey = () => st.key || ''; /* what the room on screen was drawn with (cheap: remember.js reads it each frame) */
 Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: H.querySelector('.hearth-note').innerText, src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };
 
-UI.DO.homeview = v => { if (!['hearth', 'town'].includes(v)) return; S().settings.homeView = v; Q.save && Q.save(); UI.render(true); };
-/* Home's scene card: the hearth or the town, with a way to the other */
-const swap = () => { const box = document.querySelector('#view .home-scene'); if (!box || box.dataset.hearthDone === Q.homeView()) return;
-  box.dataset.hearthDone = Q.homeView();
-  if (Q.homeView() === 'hearth') { box.querySelector('img.scene')?.remove(); box.querySelectorAll('canvas.town-walkers,canvas.town-life,.town-tint,.town-glow').forEach(e => e.remove()); box.insertAdjacentHTML('afterbegin', UI.hearth()); box.classList.add('is-hearth'); box.style.removeProperty('background-color');
-    box.insertAdjacentHTML('beforeend', `<button class="btn home-viewswap" data-do="homeview" data-a="town">${ico('map')}Step outside</button>`); }
-  else box.insertAdjacentHTML('beforeend', `<button class="btn home-viewswap" data-do="homeview" data-a="hearth">${ico('house')}Go inside</button>`); };
+/* Home's scene card is the room (js/hearthside.js draws UI.hearth into it); an old save's Home view choice is dropped */
 const render0 = UI.render;
-UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'overview') { swap(); if (document.querySelector('#view .hearth')) start(); } } catch (e) { console.error('hearth', e); } return r; };
+UI.render = (...a) => { const r = render0(...a); try { if (S() && S().settings) delete S().settings.homeView; if (UI.view === 'overview' && document.querySelector('#view .hearth')) start(); } catch (e) { console.error('hearth', e); } return r; };
 let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(place); });
 })();

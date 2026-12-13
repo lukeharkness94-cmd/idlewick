@@ -215,13 +215,14 @@ const { chromium } = require('playwright');
       assert.ok(r.ruined > .2 && r.restored > .2, t + ': finer than its blocks, ruined and restored ' + JSON.stringify(r));
       if (r.landmark) assert.ok(r.landmark[0] <= 130 && r.landmark[1] <= 110 && r.landmark[2], t + ': its landmark in scene pixels, inside the picture ' + JSON.stringify(r.landmark)); }
     for (const [kind, rows] of Object.entries(towns.sites)) rows.forEach(([w, f], st) => assert.ok(w === 64 && f > .2, `${kind} at stage ${st}: 32 x 32 drawn at 2x, finer than its blocks ${JSON.stringify(rows)}`));
-    await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); });
-    await p.waitForFunction(() => document.querySelector('.home-scene canvas.town-walkers') && document.querySelector('.home-scene canvas.town-life-under') && document.querySelector('.home-scene canvas.lw-poke-layer'), null, { timeout: 8000 });
-    const lay = await p.evaluate(() => { const img = document.querySelector('.home-scene img.scene'), k = Math.round(img.naturalWidth / DQ.pixelArt.natOf(img)[0]);
-      const cvs = ['town-walkers', 'town-life-under', 'town-life-over', 'lw-poke-layer'].map(c => { const cv = document.querySelector('.home-scene canvas.' + c); return [c, cv.width, cv.height, cv.getContext('2d').getTransform().a]; });
+    await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); });
+    await p.waitForFunction(() => document.querySelector('.village-scene canvas.town-walkers') && document.querySelector('.village-scene canvas.town-life-under') && document.querySelector('.village-scene canvas.lw-poke-layer'), null, { timeout: 8000 });
+    const lay = await p.evaluate(() => { const img = document.querySelector('.village-scene img.scene'), k = Math.round(img.naturalWidth / DQ.pixelArt.natOf(img)[0]);
+      const cvs = ['town-walkers', 'town-life-under', 'town-life-over', 'lw-poke-layer'].map(c => { const cv = document.querySelector('.village-scene canvas.' + c); return [c, cv.width, cv.height, cv.getContext('2d').getTransform().a]; });
       return { k, cvs, scale: +img.dataset.scale, feet: DQ.townWalkersLive()[0].walkers.map(w => w.y) }; });
-    /* tidy pass (5 Dec 2026): the town is drawn at the scale Home shows it (was 2x shown larger), its layers with it */
-    assert.ok(lay.k >= 2 && lay.k === Math.min(5, lay.scale), 'Home shows the town drawn at the scale it is shown ' + JSON.stringify([lay.k, lay.scale]));
+    /* tidy pass (5 Dec 2026): the town is drawn at the scale it is shown (was 2x shown larger), its layers with it; on the
+       Village since 13 Dec 2026 (Home is the room) */
+    assert.ok(lay.k >= 2 && lay.k === Math.min(5, lay.scale), 'the Village shows the town drawn at the scale it is shown ' + JSON.stringify([lay.k, lay.scale]));
     for (const [c, w, h, a] of lay.cvs) assert.deepEqual([w, h, a], [640 * lay.k, 360 * lay.k, lay.k], c + ' is drawn at the town\'s own detail');
     assert.ok(lay.feet.every(y => [162, 163, 244, 245].includes(y)), 'the walkers keep to the streets ' + lay.feet);
     const site = await p.evaluate(() => { const A = DQ.pixelArt, out = []; /* a restoration site at every stage, at the town's detail */
@@ -293,7 +294,7 @@ const { chromium } = require('playwright');
     assert.equal(home.pieces, 84, 'all 42 decor pieces at 4x and 6x');
     assert.deepEqual(home.low, [], 'the decor rooms, pieces and the opening\'s pieces at their detail');
     assert.ok(home.chest[0] === 128 && home.chest[2] > .2, 'the treasure chest at the scale it is shown ' + JSON.stringify(home.chest));
-    await p.evaluate(() => { const S = DQ.S; S.settings.homeView = 'hearth'; DQ.go('overview'); DQ.ui.render(true); });
+    await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); });
     await p.waitForFunction(() => { const i = document.querySelector('.home-scene img.hearth-room'); return i && i.complete && i.naturalWidth > 320; }, null, { timeout: 10000 });
     await p.waitForTimeout(600);
     const hearth = await p.evaluate(() => { const room = document.querySelector('.home-scene img.hearth-room'), lights = document.querySelector('.home-scene canvas.hearth-lights'), hero = document.querySelector('.home-scene img.hearth-hero');
