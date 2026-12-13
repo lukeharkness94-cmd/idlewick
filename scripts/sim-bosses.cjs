@@ -14,13 +14,14 @@ const ctx = vm.createContext({ console, Math: math, Date, JSON, performance: { n
   document: { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: el, body: el(), addEventListener() {} } });
 ctx.window = ctx;
 const load = n => vm.runInContext(fs.readFileSync(path.join(root, n + '.js'), 'utf8'), ctx, { filename: n });
-['util', 'data', 'creatures_expanded', 'skill_expansion_data', 'data2', 'data3', 'economy', 'state', 'audio'].forEach(load);
+['util', 'data', 'creatures_expanded', ...(process.env.CHAMPS ? ['creature_roster'] : []), 'skill_expansion_data', 'data2', 'data3', 'economy', 'state', 'audio'].forEach(load);
 const q = ctx.DQ; q.notify = q.pulse = q.floatAt = q.flash = q.burstAt = q.burstEl = q.toast = q.go = q.splat = () => {};
 ['engine', 'systems', 'plan', 'meta'].forEach(load);
 q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {}, tabState: () => null }; q.tips = { item: () => '' }; q.goals = () => [];
 ['research', 'journey'].forEach(load);
 /* the same gameplay systems the shipped page composes on top: field guide, enchantments, adventures, companion tricks */
-for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
+if (process.env.CHAMP_TUNE) q.data.CHAMPION_TUNE = JSON.parse(process.env.CHAMP_TUNE);
+for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'champions_data', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
 const D = q.data;
 /* AUTO=1: the board's Auto picks abilities (and a spell, with runes) for each boss; otherwise the loadouts below stand */
 { const ns = q.newState; q.newState = (...a) => { const s = ns(...a); s.settings.boardAuto = !!process.env.AUTO; return s; }; }
@@ -175,7 +176,12 @@ console.log('boss          req  combat lv  hp  food (heal)          win%  food/k
 if (process.env.TOWERS) { console.log('tower floor                      rec  win% at rec  food/kill  win% 10 under');
   for (const T of Object.values(D.TOWERS)) for (const id of T.floors) { const b = D.MON[id], a = run(b, 0), u = run(b, -10); console.log(`${(T.town + ' ' + b.tower.floor + (b.tower.floor === T.floors.length ? ' boss' : '')).padEnd(32)} ${String(T.rec).padEnd(4)} ${String(a.win).padEnd(12)} ${String(a.fpk).padEnd(10)} ${u.win}`); }
   process.exit(0); }
-for (const b of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower).sort((x, y) => x.cl - y.cl)) {
+/* CHAMPS=1: the champions (js/champions_data.js), each at its creature's level (where it is challenged from): the plain
+   hero as above, 3 levels on, and the field guide's counter build (prepared) */
+if (process.env.CHAMPS) { console.log('champion           req  lvl  hp/max     plain  +3    prepared  food/kill');
+  for (const b of D.MONLIST.filter(m => m.champ && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id)))) { const a = run(b, 0), c = run(b, 3), p = run(b, 0, true); console.log(`${b.id.padEnd(18)} ${String(b.mini.req).padEnd(4)} ${String(b.cl).padEnd(4)} ${(b.hp + '/' + b.max).padEnd(10)} ${String(a.win + '%').padEnd(6)} ${String(c.win + '%').padEnd(5)} ${String(p.win + '%').padEnd(9)} ${p.fpk}  (${p.how})`); }
+  process.exit(0); }
+for (const b of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower && !m.champ).sort((x, y) => x.cl - y.cl)) {
   const a = run(b, 0), c = run(b, 3);
   console.log(`${(b.mini ? '·' + b.id : b.id).padEnd(13)} ${String((b.boss || b.mini).req).padEnd(4)} ${String(a.combat).padEnd(6)} ${String(a.L).padEnd(3)} ${String(a.hp).padEnd(3)} ${(a.food + ' (' + a.heal + ')').padEnd(20)} ${String(a.win).padEnd(5)} ${String(a.fpk).padEnd(10)} ${a.t.padEnd(6)} ${c.win}%  ${process.env.GEAR ? a.gear : ""}`);
 }

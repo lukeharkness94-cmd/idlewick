@@ -1817,6 +1817,19 @@ levels; that needs play.
   a bar with Travel (`DQ.travel`) or, for a closed road, the map. Hooks for other files: `UI.rmAreaExtra(area)` (HTML
   inside an area's stop) and `UI.rmSig()` (redraw when it changes). Also: the Where to fight title's 200px cap on
   laptops applies only when the header carries the creature strip.
+- **Combat: champions** (13 Dec 2026; `js/champions_data.js` after rare_weapons.js, `js/pixel_champions.js` after
+  pixel_miniboss_profiles.js, `js/champions.js` after combat_roadmap.js; `tests/champions.cjs`): `D.CHAMPIONS[id]` are
+  ordinary `D.MON` records with `base` (their kind), `champ: {area, line, keep, keepLine}` and a `mini` block, so the
+  engine treats them as mini-bosses (foe level, special, first win in `S.minis`). Stats come from the base at load,
+  before `D.rescaleFoes`: level +4, health and max hit by per-champion factors, attack and defence ×1.2 + 1, coins ×4/×5.
+  `real_size.js` and `combat_motion_rules.js` read `m.base`, so they needed no change. `DQ.champOffered` (25 base kills,
+  or met, or beaten) gates `DQ.monName` and `DQ.startAct`; `UI.champChip`/`UI.champControls` feed combat_window.js,
+  `UI.rmAreaExtra`/`UI.rmSig` the road map, `DQ.champKeeps()` the hearth shelf, and a `UI.openGuide` wrapper adds the
+  champion line and the Keepsake section. `!m.champ` keeps them out of where.js, minibosses.js `minisHere`,
+  boss_checklist.js, museum.js, hearthside.js, collection.js and routes.js. Art: `over(s)` paints additions on the
+  base's own painter in 64-unit coordinates and outlines them in their own darkest colour; keepsakes are `keep_<id>`
+  item sprites. Sim: `CHAMPS=1 node scripts/sim-bosses.cjs` (with `AUTO=1`, `ONLY=`, `CHAMP_TUNE=`) prints each
+  champion's odds plain, +3 levels and prepared; the boss ladder skips champions.
 - **Field guide links** (6 Dec 2026, owner: "on a chicken it still says 'fight it' and takes you to the combat"; `DQ.guideRoute`
   in js/guide_materials.js, `scripts/audit-guide-links.cjs`, `tests/guide-links.cjs`): one table says where every entry's button
   goes and selects it there. Hunting-ground animals say Hunt it and open Hunting with the animal selected (their full

@@ -106,7 +106,9 @@ Q.hearthKeep = () => { const st = S(), out = [];
     Object.values(D.ITEMS).filter(it => it.type === 'relic' && got['r:' + it.id]).map(it => ({ key: 'relic:' + it.id, id: it.id, name: it.name, label: `${it.name} · in the museum since ${dayOf(got['r:' + it.id])}`, act: ['hearthgo', 'museum:r:' + it.id] })),
     (D.CURIOS || []).filter(c => got['x:' + c.id]).map(c => ({ key: 'curio:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'museum:x:' + c.id] })),
     /* what quests leave in the house (js/quest_story.js): the last bloom, the Questmaster's cup */
-    (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'quests:'] }))));
+    (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'quests:'] })),
+    /* what champions leave you (js/champions.js): their keepsakes, drawn from their own 16 x 16 pictures */
+    Q.champKeeps ? Q.champKeeps() : []));
   /* a basket for each beast you keep; the companion with you is on the rug. The rug holds one, so a second companion
      (Beastmastery 75) has the first basket, by the rug, never in the "+N" (13 Dec 2026) */
   const pets = st.pets || {}, two = Q.secondPet ? Q.secondPet() : null;

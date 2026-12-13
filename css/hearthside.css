@@ -3174,3 +3174,20 @@ html.calm #view .rm-drawer{transition:none}
 html:not(.calm) .rm-flash{animation:rm-flash .5s ease-out 3}
 @keyframes rm-flash{50%{outline-color:transparent}}
 @media (max-width:860px){#view .rm-drawer{position:fixed;inset:8px;overflow:auto}.rm-body{grid-template-columns:1fr}.rm-road{grid-template-columns:1fr!important}.rm-road>*{grid-row:auto!important;grid-column:auto!important}.rm-path{display:none}}
+/* Champions (13 Dec 2026; js/champions.js): a button on its area's card in Where to fight, a medal on the road map,
+   a keepsake on its field guide page */
+#view .cw-area-h>.cw-area-choice{flex:1 1 auto;width:auto}
+#view .cw-area-h>.cw-champ{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:3px 10px;border:0;border-radius:var(--r-act);font-family:var(--f-px);font-size:var(--fs-ctl);font-weight:400;line-height:1;white-space:nowrap;color:#22262b;background:#f3e3b0;box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b;cursor:var(--cur-hand,pointer)}
+#view .cw-area-h>.cw-champ:hover{background:#f8ecc4}
+#view .cw-area-h>.cw-champ.on{background:var(--nav-on)}
+#view .cw-area-h>.cw-champ .ic{width:16px;height:16px}
+#view .cw-area-h>.cw-champ small{font-family:var(--f-ui);font-size:var(--fs-tag)}
+html.short #view .cw-window .cw-area-h>.cw-champ{min-height:32px}
+.rm-champ{align-self:center;display:inline-flex;align-items:center;gap:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-tag);line-height:1;padding:4px 7px;border-radius:var(--r-info);background:#f3e3b0;color:#2a1a0e}
+.rm-champ .ic{width:16px;height:16px;flex:none}
+.fguide .champ-line{margin:6px 0 0;font-size:var(--fs-body)}
+.fguide .champ-keep-row{display:flex;align-items:center;gap:12px}
+.fguide .champ-keep-row img{flex:none;width:64px;height:64px;image-rendering:pixelated}
+.fguide .champ-keep-row img.champ-keep-sil{filter:brightness(0) opacity(.3)}
+.fguide .champ-keep-row span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fguide .champ-keep-row small{font-size:var(--fs-meta)}

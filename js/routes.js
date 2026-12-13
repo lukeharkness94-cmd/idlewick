@@ -27,7 +27,7 @@ DQ.sourceOf = id => {
   const shop=shops.find(t=>t===S().town)||shops.find(t=>DQ.townUnlocked(t));
   if(shop)return {kind:'shop',page:'shop',town:shop,name:'Shop'};
   /* animals off the one hunting ground (26 Nov 2026) are no source: they cannot be hunted any more */
-  const monsters=D.MONLIST.filter(m=>(!m.hl||m.ground)&&((m.drops||[]).some(d=>d[0]===id)||m.first===id)).sort((a,b)=>Number(!!a.boss)-Number(!!b.boss)||a.cl-b.cl);
+  const monsters=D.MONLIST.filter(m=>(!m.hl||m.ground)&&!m.champ&&((m.drops||[]).some(d=>d[0]===id)||m.first===id)).sort((a,b)=>Number(!!a.boss)-Number(!!b.boss)||a.cl-b.cl);
   const fight=m=>({kind:'fight',id:m.id,page:'combat',town:m.town,name:DQ.monName(m)});
   const hunt = m => ({
     kind: 'hunt', id: m.id, page: 'hunting', skill: 'hunting',

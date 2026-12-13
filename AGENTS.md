@@ -812,6 +812,19 @@ dated line to the history file.
   victory ends the fight; damage types show what deals them (`DQ.dtypeSources`). Each town's two fighting areas share
   no creature (owner, 13 Dec 2026: "the overlap is removed"; `D.ROSTER`, the list in docs/hunting.md,
   `tests/creature-roster.cjs`).
+- **Champions** (owner, 13 Dec 2026, A8: "named elite variants of ordinary monsters with a bespoke reward, one per
+  region"; `js/champions_data.js`, `js/champions.js`, `js/pixel_champions.js`, `tests/champions.cjs`): eight, one per
+  town, each a named elite of an ordinary creature of one fight area (Big Kettle, Old Greymuzzle, Captain Spratt, Old
+  Shackles, Sir Rattlesby, Cinderjaw, Old Shriek, the Knight Who Stayed). It stays unnamed and cannot be fought until
+  the hero has beaten its kind 25 times (`D.CHAMPION_RULE.after`); then a gold chip on its area in Where to fight and a
+  medal on the road map, and choosing it only selects ("Challenge <name>" starts it). Four levels above its kind,
+  challenged from its kind's level, mini-boss shaped (a special every few blows, a first win ends the fight, repeats
+  allowed), with its kind's archetype and 1.2× its real size, its own front and side drawings built on its kind's,
+  weaknesses, lore, a personality line and its kind's drops without named weapons. A first win keeps its keepsake (a
+  16 × 16 drawing, 64 × 64 on its guide page) on the hearth's shelf, read from `S.minis`; nothing else. It blocks
+  nothing and stays out of the mini-boss lists, the Trophy Hall, the boss checklist, the collection and routes. Sized so
+  a prepared hero at its level wins most fights (`CHAMPS=1 node scripts/sim-bosses.cjs`); a new champion needs a row in
+  each file and the sim.
 - **The Wanted board** (owner, 7 Dec 2026: "someone wants you to kill 16 goblins ... then he'll give you a unique
   piece of loot", the pinned warrant, "a tiered thing ... one or two creatures from each fight area"; `js/wanted.js`,
   `tests/wanted.cjs`): from Combat 5 each fight area has two warrants (`D.WARRANTS`, built from the area's creatures:

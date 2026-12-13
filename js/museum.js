@@ -16,7 +16,7 @@ D.WINGS = [
   { id: 'relics', name: 'Relic Room', bonus: { find: .02 }, gives: 'Chance of a lucky find +2%',
     entries: () => Object.values(D.ITEMS).filter(it => it.type === 'relic').map(it => ({ key: 'r:' + it.id, name: it.name, text: it.desc || '', item: it.id, have: () => held(it.id) || Object.entries(D.PROJECTS || {}).some(([pid, p]) => p.relic === it.id && S().projects[pid]) })) },
   { id: 'trophies', name: 'Trophy Hall', bonus: { dmg: .01 }, gives: 'Damage +1%',
-    entries: () => D.MONLIST.filter(m => m.boss || m.mini).sort((a, b) => a.cl - b.cl).map(m => ({ key: 't:' + m.id, name: m.name, text: (m.mini && m.mini.won) || lore(m.id), mon: m.id, tower: !!m.tower, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
+    entries: () => D.MONLIST.filter(m => (m.boss || m.mini) && !m.champ).sort((a, b) => a.cl - b.cl).map(m => ({ key: 't:' + m.id, name: m.name, text: (m.mini && m.mini.won) || lore(m.id), mon: m.id, tower: !!m.tower, have: () => (S().beast.kills[m.id] || 0) > 0 })) },
   { id: 'curios', name: 'Curiosities', bonus: { speedAll: .01 }, gives: 'Every task 1% faster',
     entries: () => (D.CURIOS || []).map(c => ({ key: 'x:' + c.id, name: c.name, text: c.text, ic: c.ic, have: () => !!((S().museum || {}).curios || {})[c.id] })) },
 ];

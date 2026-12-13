@@ -72,7 +72,7 @@ UI.DO.bossfood = () => { const r = Object.values(D.RECIPES).find(x => x.skill ==
 UI.DO.localroute = (id, n) => { UI.shopTab = 'local'; UI.localSupply = id; UI.localQty = +n || 1; UI.returnTo = { page: UI.view, label: 'Home' }; Q.go('shop'); };
 UI.DO.bossprepskip = id => { prep()[id || (boss() || {}).id] = 'skip'; Q.save && Q.save(); UI.render(false); };
 /* ---------- Next step: challenges on the way, then the checklist, then the boss ---------- */
-const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));
+const minisFor = town => D.MONLIST.filter(m => m.mini && !m.tower && !m.champ && m.town === town).sort((a, c) => (a.mini.req || 0) - (c.mini.req || 0));
 const beaten = m => !!(S().minis && S().minis[m.id]) || (S().beast.kills[m.id] || 0) > 0;
 /* the battle forecast a challenge needs before Home offers it: 35% everywhere (owner, 4 Dec 2026) */
 /* 4 Dec 2026 (owner, Muse's numbers): 35% everywhere, so a challenge can be tried, lost, learned from and prepared for

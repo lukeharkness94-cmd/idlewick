@@ -18,7 +18,8 @@ const FAMILIES = [
   ['Constructs, giants & elementals', 'mudling wreckling cairnmimic siltmarionette cinderloom thunderloom storm_elemental golem magma_golem troll cloud_giant'],
   ['Mythic beasts', 'drake hound wyvern horror imp void_stalker'],
   ['Legends: bosses', 'grubnash oldtusk barnacle frostmaw morwenna pyrrhax zephyrion hollowking'],
-  ['Legends: challengers', 'gnarlroot rookmother brinemaw lanternjack hoarfang cairnwarden bellringer gallowmoth slagmaw ashmatriarch stormram cloudbreaker']
+  ['Legends: challengers', 'gnarlroot rookmother brinemaw lanternjack hoarfang cairnwarden bellringer gallowmoth slagmaw ashmatriarch stormram cloudbreaker'],
+  ['Legends: champions', 'champ_kettle champ_greymuzzle champ_spratt champ_shackles champ_rattlesby champ_cinderjaw champ_shriek champ_stayed']
 ];
 const FAM = {}; for (const [f, s] of FAMILIES) for (const id of ids(s)) FAM[id] = f;
 /* a creature added later without a row still lands somewhere sensible; the test insists on a row */
