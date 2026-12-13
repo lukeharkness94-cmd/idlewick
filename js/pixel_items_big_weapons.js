@@ -362,10 +362,29 @@ Object.assign(ART, {
   /* a slim, light sabre forged in a storm: a gilded disc guard, the wind curling off its edge */
   gale_sabre: () => { const sp = swordSpec('steel', { blade: { r: metal('#8fd0e0'), W: 2.5, L: 47, curve: u => -4.4 * Math.sin(u / 47 * Math.PI * .9), fuller: false }, guard: { r: GOLD, half: 4.5, kind: 'ball' }, grip: { r: rp('#4a3a5a'), wrap: 'spiral', wr: rp('#7a6a9a') }, pommel: { r: GOLD, kind: 'ring' } });
     return bladed(sp, [s => s.ell(SWORD_G[0], SWORD_G[1], 4.6, 4.6, GOLD), loose(s => { for (const [cx, cy, a0] of [[46, 30, 0], [33, 20, 1.4], [54, 21, 2.6]]) for (let i = 0; i < 7; i++) { const a = a0 + i * .7; s.fix(Math.round(cx + Math.cos(a) * (3 - i * .3)), Math.round(cy + Math.sin(a) * (3 - i * .3)), i < 4 ? '#f4feff' : '#bfe6f0'); } gem(s, SWORD_G[0], SWORD_G[1], 1.6, '#bff4ff'); })]); },
-  /* a greatsword of living green wood, still growing: grain down the blade, a bark guard, leaves and a vine on it */
-  greenwood_blade: () => { const sp = swordSpec('steel', { blade: { r: metal('#5aa86a', { gl: .6 }), W: 4.8, shape: 'broad', fuller: false, tone: (u, a, off) => (hsh(Math.floor(u / 3), Math.round(off * 1.5)) % 5 === 0 ? 1 : null) }, guard: { r: rp('#6a4a30'), half: 9, kind: 'block' }, grip: { r: rp('#6a4a30'), wrap: 'spiral', wr: rp('#4a3a24'), len: 14 }, pommel: { r: rp('#6a4a30'), kind: 'cap' } });
-    return bladed(sp, [s => tube(s, rp('#4e8a3a'), { n: 120, P: t => at(SWORD_G, -12 + t * 22, 3.4 * Math.sin(t * Math.PI * 3)), w: () => .8 }),
-      s => { for (const [u, v, d] of [[18, -5.8, -1], [30, 6, 1], [40, -5, -1], [8, 6, 1]]) { const p = at(SWORD_G, u, v); leafAt(s, p[0], p[1], '#7ac85a', d); } }]); },
+  /* the Green Knight's greataxe (the poem's "ax" with its broad bit): a long haft of living wood rising from the lower
+     left, a broad bearded head of green steel hung on its upper left, the edge a long honed crescent, a short spike above
+     the socket; a vine winds up the haft and leaves sprout where the wood still grows */
+  greenwood_blade: () => { const O = [9, 58], m = metal('#5aa86a', { gl: .6 }), bark = rp('#6a4a30'), L = 63, uc = 50;
+    const UV = (x, y) => { const a = x - O[0], b = y - O[1]; return [(a - b) / (2 * SQ), (a + b) / (2 * SQ)]; };
+    /* the head in the haft's frame (u along it, v across, negative to the upper left): a narrow cheek at the socket, a
+       short top horn, a long convex edge and a beard sweeping back down toward the hand */
+    const HEAD = [[uc + 4, -2], [uc + 6, -9], [uc + 8.5, -17], [uc + 6, -21], [uc + 1, -23], [uc - 5, -23.5], [uc - 11, -22], [uc - 16, -19],
+      [uc - 18.5, -15.5], [uc - 14, -13.5], [uc - 9, -10], [uc - 5, -5.5], [uc - 4, -2]];
+    const inPoly = (u, v) => { let c = false; for (let i = 0, j = HEAD.length - 1; i < HEAD.length; j = i++) { const [ui, vi] = HEAD[i], [uj, vj] = HEAD[j]; if ((vi > v) !== (vj > v) && u < (uj - ui) * (v - vi) / (vj - vi) + ui) c = !c; } return c; };
+    const inSock = (u, v) => Math.abs(v) <= 3.8 && u >= uc - 5 && u <= uc + 5, inPoll = (u, v) => v >= 2.5 && v <= 6.5 && u >= uc - 3 && u <= uc + 3;
+    return layers(
+      s => tube(s, bark, { P: t => at(O, t * L), w: () => 2.7, tone: woodTone(5) }),
+      s => tube(s, rp('#4a3a24'), { P: t => at(O, 4 + t * 13), w: () => 3.1, tone: (t, a, off, u) => (u % 3) < 1.1 ? Math.max(1, cyl(a) - 1) : cyl(a) }),
+      s => { for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const [u, v] = UV(x + .5, y + .5);
+        if (inPoly(u, v)) { const toEdge = [1.5, 3.2].findIndex(k => !inPoly(u - k * .35, v - k));
+          s.tone(x, y, m, toEdge === 0 ? 4 : toEdge === 1 ? 3 : !inPoly(u + 1.6, v) ? 3 : !inPoly(u - 1.6, v) || v > -5 ? 1 : (hsh(Math.floor(u / 3), Math.floor(v / 3)) % 7 === 0 ? 3 : 2)); }
+        else if (inSock(u, v) || inPoll(u, v)) s.tone(x, y, m, v > 2 ? 1 : 2); } },
+      s => tube(s, m, { n: 60, P: t => at(O, uc + 5 + t * 7), w: t => 2.2 * (1 - t) + .4 }),
+      s => tube(s, rp('#4e8a3a'), { n: 140, P: t => at(O, 18 + t * 25, 3.1 * Math.sin(t * Math.PI * 4)), w: () => .8 }),
+      s => { for (const [u, v, d] of [[23, 4.4, 1], [31, -4.4, -1], [39, 4.4, 1], [58.5, 3.4, 1]]) { const p = at(O, u, v); leafAt(s, p[0], p[1], '#7ac85a', d); } },
+      loose(s => { for (const [u, v] of [[uc + 4, -18], [uc - 2, -21.5], [uc - 9, -20.5]]) s.fix(...R(at(O, u, v)), '#f4feff'); }));
+  },
   /* a plain, dented arming sword from the barrow: nicks in the edges, moss, a plain cross and a disc pommel */
   soldiers_blade: () => { const sp = swordSpec('iron', { blade: { r: metal('#9aa4b0', { gl: .45, hi: .18 }), W: 3.4, lo: (u, p) => p(u) - (u > 30 && u < 33 ? 1.6 : 0), hi: (u, p) => p(u) - (u > 18 && u < 20 ? 1.3 : 0) }, guard: { r: metal('#8a8f98'), kind: 'bar', half: 8.5, rivets: false }, grip: { r: rp('#7a5a3a'), wrap: 'bands', wr: rp('#5a4030') }, pommel: { r: metal('#8a8f98'), kind: 'disk' } });
     return bladed(sp, loose(s => { for (const [u, v, c] of [[12, 1, '#5f8a3a'], [13, 2, '#8ab04a'], [13, 1, '#6a9a3a'], [24, -1, '#5f8a3a'], [25, -2, '#8ab04a'], [6, 0, '#4a7a2a'], [36, 1, '#5f8a3a']]) { const p = R(at(SWORD_G, u, v)); s.fix(p[0], p[1], c); } })); },

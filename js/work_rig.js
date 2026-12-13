@@ -489,7 +489,7 @@ const ctxFor = (spec, act) => {
   const look = lookFor(S().look), eq = (S().equip) || {}, w = eq.weapon && D.ITEMS[eq.weapon];
   const c = { look, key: look.key, metal: toolMetal(act) };
   if (spec.id === 'forge') { const g = S().smithGear || {}; c.metal = ramp(Q.smithMetalCol ? Q.smithMetalCol('hammer') : '#b98d4e', { gl: .72 }); c.anvil = Q.smithMetalCol ? Q.smithMetalCol('anvil') : null; c.key += '|' + (g.hammer || 0); }
-  if (spec.id === 'pell') { const t = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : 'sword';
+  if (spec.id === 'pell') { const t = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : w.id === 'greenwood_blade' ? 'axe' : 'sword';
     c.weaponType = t; c.metal = ramp(w && w.col || '#cdd5dc', { gl: .75 }); c.shield = eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null; c.drill = String(act.id).split(':')[1]; c.key += '|' + t + (w ? w.col : '') + (c.shield || ''); }
   if (spec.id === 'butts') { c.bowLen = w && /long|yew|magic/.test(w.id) ? 30 : 24; c.bowCol = w && w.col; c.drill = String(act.id).split(':')[1]; c.key += '|' + c.bowLen + (c.bowCol || ''); }
   if (spec.id === 'jab' || spec.id === 'duck' || spec.id === 'lift') { const row = D.ATH_STATIONS && D.ATH_STATIONS[act.id]; c.course = row ? row.v : null; c.key += '|' + c.course; }

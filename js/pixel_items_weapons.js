@@ -329,11 +329,12 @@ const NAMED = {
     const [gx, gy] = blade(s, { r: m, base: 9, w: 2, curve: y => Math.round(Math.sin((9 - y) / 8 * Math.PI) * 1.4) });
     for (let y = 3; y <= 8; y += 2) { const r0 = [16 - y + Math.round(Math.sin((9 - y) / 8 * Math.PI) * 1.4) - 1, y]; s.fix(r0[0], y, '#f4feff'); }
     hilt(s, gx, gy, { r: GOLD, n: 1, kind: 'block' }, { r: rp('#4a3a5a'), wrap: rp('#7a6a9a') }, { r: GOLD, kind: 'ring' }); },
-  greenwood_blade: s => { const m = metal('#5aa86a', { gl: .6 }), bark = rp('#6a4a30'), leaf = rp('#7ac85a'); /* a greatsword of living green wood, still growing */
-    const [gx, gy] = blade(s, { r: m, base: 9, w: 4, shape: 'broad' });
-    for (const [x, y] of [[8, 6], [11, 3], [9, 4]]) s.fix(x, y, '#3a7a3a');
-    hilt(s, gx, gy, { r: bark, n: 2, kind: 'block' }, { r: bark, wrap: rp('#4a3a24') }, { r: bark });
-    T(s, 2, 8, leaf, 4); T(s, 3, 8, leaf, 2); T(s, 2, 9, leaf, 2); T(s, 8, 12, leaf, 3); T(s, 9, 12, leaf, 1); T(s, 8, 13, leaf, 2); T(s, 13, 1, leaf, 3); T(s, 14, 1, leaf, 2); },
+  greenwood_blade: s => { const m = metal('#5aa86a', { gl: .6 }), bark = rp('#6a4a30'), leaf = rp('#7ac85a'); /* the Green Knight's greataxe: a broad bearded head of green steel on a haft of living wood */
+    s.line(1, 15, 13, 3, bark); s.line(2, 15, 14, 3, bark); T(s, 14, 2, bark, 3);
+    const HEAD = { 1: '9:43', 2: '7:43222', 3: '5:4322222', 4: '4:4322222', 5: '3:4322', 6: '3:432', 7: '3:43', 8: '4:3' };
+    for (const y in HEAD) { const [x0, row] = HEAD[y].split(':'); [...row].forEach((c, i) => { s.dot(+x0 + i, +y, m); T(s, +x0 + i, +y, m, +c); }); }
+    for (const [x, y] of [[12, 3], [11, 4], [10, 5], [7, 5], [6, 6], [5, 7], [5, 8]]) { s.dot(x, y, m); T(s, x, y, m, 1); }
+    T(s, 4, 12, leaf, 3); T(s, 5, 12, leaf, 2); T(s, 4, 13, leaf, 2); T(s, 8, 9, leaf, 3); T(s, 9, 9, leaf, 2); T(s, 14, 1, leaf, 3); T(s, 15, 1, leaf, 2); },
   soldiers_blade: s => { const m = metal('#9aa4b0', { gl: .45, hi: .18 }), p = metal('#8a8f98'); /* a plain, dented arming sword, mossy from the barrow */
     const [gx, gy] = blade(s, { r: m, base: 9, w: 3 });
     s.erase(12, 2); T(s, 12, 3, m, 1); s.fix(7, 7, '#5f8a3a'); s.fix(8, 7, '#8ab04a'); s.fix(10, 4, '#5f8a3a');
