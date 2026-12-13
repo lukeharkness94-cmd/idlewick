@@ -3080,6 +3080,12 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
 #view .barber-dye{position:relative}
 #view .barber-action{margin-top:auto}
 #view .barber-action .btn{width:100%}
+/* the tailor (js/wardrobe.js, owner 13 Dec 2026): the barber's layout, a row of three kinds above the pieces, the switch
+   under the mirror */
+#view .tailor-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px}
+#view .tailor-kinds{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#view .tailor-row>.tog b{white-space:nowrap}
+#view .tailor-hid{margin:0;font-size:var(--fs-body)}
 /* Houses (owner, 13 Dec 2026; js/houses.js): the eight towns' houses on the left, the chosen one on the right: its
    interior at a whole-number scale (--hk: 6, or 3 on short and narrower windows, so the hand-drawn 72 x 96 hero lands
    on whole page pixels), the hero at their real size and the strongbox, then rent and Collect, or the price and Buy */

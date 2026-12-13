@@ -1747,6 +1747,10 @@ levels; that needs play.
   called Fittings and repriced by tier.
 - **Barber** (`js/barber.js`, `tests/barber.cjs`; 13 Dec 2026): a Barber category in every town's shop; eight town cuts
   (drawn in `js/pixel_hero_fine.js` `CUTS`) and eight dyes, bought once in their town, saved in `S.barber`.
+- **Tailor** (`js/wardrobe.js`, `tests/wardrobe.cjs`; 13 Dec 2026): a Tailor category beside the Barber; a hat, a tunic
+  and a cloak in every town (24, drawn in `js/pixel_hero_fine.js` `CLOTHES`, both views, every pose), bought once in
+  their town, worn from `S.look.wear`, owned in `S.wardrobe`; Show clothes over armour (`settings.clothesOver`) on the
+  Tailor page; `heroOpts` (js/pixel_runtime.js) decides what shows. A worn cloak replaces the skill cape.
 - **Town houses** (13 Dec 2026; `js/houses.js`, `tests/houses.cjs`): a house for sale in each reached town (coins and
   tier materials), rent an hour of game time into a 24-hour strongbox, a plot in each town scene and a Houses tab under
   Town; `node scripts/sim-economy.cjs 24 --houses` measures it.

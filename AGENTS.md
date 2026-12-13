@@ -1141,6 +1141,21 @@ dated line to the history file.
   and dyes are `S.barber` ({ cuts, dyes }); the save check drops unknown ids and counts what the hero already wears as
   owned. The figure, skin, face and tunic stay as created. Looks only: no stat, XP or unlock, nothing in a forecast or
   simulation. A new cut is drawn for every figure, front and side, in `CUTS`; a new dye needs a colour in `D.LOOKS.dyes`.
+- **The tailor** (owner, 13 Dec 2026, polled: "tunics, cloaks and hats" and "a switch to show clothes over armour";
+  `js/wardrobe.js`, the pieces in `js/pixel_hero_fine.js` `CLOTHES`, `tests/wardrobe.cjs`): a Tailor category in the
+  shop beside the Barber. Each town's tailor sells a hat, a tunic and a cloak in the town's own character (`D.WARDROBE`,
+  24 pieces in map order, 200 coins in Willowbrook rising to 4,000 at the Hollow Crown); a piece from a town not reached
+  yet is not shown. A piece is bought once in its town, spent and saved together or not at all (big spends hold to
+  confirm), then worn, swapped or taken off for nothing at any tailor; never a backpack item. Worn is `S.look.wear`
+  ({ hat, tunic, cloak }), owned `S.wardrobe.owned`; the save check drops unknown ids and counts a worn piece as owned.
+  The switch Show clothes over armour (`settings.clothesOver`, on the Tailor page) is off by default: armour shows as
+  before, a hat shows only with no helm and a tunic only with no body armour; on, they always show. A cloak always
+  shows, in place of the skill cape (`heroOpts` in js/pixel_runtime.js decides). Each piece is its own drawing in the
+  hero's style, front and side, in every pose (portrait, work rig and postures, fight stage, walk, house); a tunic's
+  sleeves dress the rig's arms, a cloak hangs behind the body and swings with the stride, a hat presses the hair under
+  it (`press`) and tucks a tall cut (bun, topknot, crown braid, flame crest), as helms and hoods now do. The paper doll's
+  slots are unchanged. Looks only: no stat, XP or unlock, nothing in a forecast or simulation. A new piece needs its
+  drawing in `CLOTHES` (both views), a row in `D.WARDROBE` and, for a hat, its press rows.
 - **Town houses** (owner, 13 Dec 2026: "Buy, then collect rent"; `js/houses.js`, `D.HOUSES`, `tests/houses.cjs`): one
   house for sale in each town, only in a town you have reached, bought with coins and logs, planks and bars matched to
   the town's tier (needs as held / required tiles with a source route, spent and saved together or not at all, held to
@@ -1211,5 +1226,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
 full list.

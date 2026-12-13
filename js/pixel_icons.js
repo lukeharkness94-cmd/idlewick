@@ -155,12 +155,15 @@ const I = {
   barber: s => { ln(s, 4, 10, 13, 1, M.steel); ln(s, 11, 10, 2, 1, M.steel);
     for (const x of [4, 11]) { s.ell(x, 12.5, 2.6, 2.4, M.red); s.erase(x, 12); s.erase(x, 13); }
     s.ell(7.5, 6.5, 1.2, 1.2, M.brass, { flat: true }); s.fix(12, 2, SHINE); s.fix(3, 2, SHINE); },
+  /* the tailor (13 Dec 2026): a spool of red thread on a wooden reel, a steel needle stood beside it, threaded */
+  tailor: s => { s.rect(2, 2, 9, 2, M.wood); s.rect(2, 12, 9, 2, M.wood); s.rect(3, 4, 7, 8, M.red); for (const y of [5, 8]) s.line(3, y, 9, y + 2, null, '#e8807a');
+    ln(s, 13, 1, 13, 14, M.steel, 1); s.erase(13, 2); s.line(12, 3, 9, 7, null, '#c8483c'); s.fix(13, 1, SHINE); },
   hammer: s => { s.rect(7, 6, 2, 8, M.wood); s.rect(3, 2, 10, 4, M.iron); s.rect(13, 3, 1, 2, M.iron); s.rect(2, 3, 1, 2, M.iron); s.fix(4, 2, SHINE); s.rect(6, 14, 4, 1, M.dark); }
 };
 /* the Skills hub had the generic star; the approved mockup shows the crossed pick and axe */
 if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
 /* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
-if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic'], ['barber', 'shop']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
+if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic'], ['barber', 'shop'], ['tailor', 'shop']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
 const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
 

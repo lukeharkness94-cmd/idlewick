@@ -106,40 +106,53 @@ const slotSpec = (slot, id) => { const it = id && D.ITEMS[id]; if (!it) return n
   if (slot === 'shield') return { col };
   if (slot === 'weapon') { const type = D.NEW_WKINDS && D.NEW_WKINDS.includes(it.wtype) ? it.wtype : it.style === 'ranged' ? 'bow' : it.style === 'magic' ? 'staff' : id === 'barnacle_cutlass' ? 'cutlass' : id === 'greenwood_blade' ? 'axe' : (it.wtype === 'dagger' || /dagger/.test(id)) ? 'dagger' : (it.wtype === 'hammer' || /hammer/.test(id)) ? 'hammer' : 'sword'; /* by weapon type, not the id: named daggers and hammers (Leechfang, Avalanche...) were held as swords */ return { type, col, orb: type === 'staff' || type === 'wand' ? (id === 'witch_staff' ? '#b79cff' : '#8fc0ff') : null }; }
   return null; };
+/* the tailor's clothes (js/wardrobe.js; S.look.wear = { hat, tunic, cloak }): a hat shows where no helm is worn, a tunic
+   where no body armour is, a cloak always (in place of the skill cape); with Show clothes over armour
+   (settings.clothesOver) the hat and tunic show over the armour too. extra.unarmoured: the hero in clothes alone (the
+   tailor's cards) */
+const dressed = (L, helm, body, unarmoured) => { const W = L && L.wear && typeof L.wear === 'object' ? L.wear : {}, C = A.HERO_CLOTHES || {};
+  const over = unarmoured || !!(Q.S && Q.S.settings && Q.S.settings.clothesOver), is = (id, k) => (typeof id === 'string' && C[id] === k ? id : null);
+  const hat = is(W.hat, 'hat'), garb = is(W.tunic, 'tunic'), cloak = is(W.cloak, 'cloak');
+  return { hat: hat && (over || !helm) ? hat : null, garb: garb && (over || !body) ? garb : null, cloak }; };
 const heroOpts = (look, extra = {}) => {
-  const o = Q.heroLook ? Q.heroLook(look || (Q.S && Q.S.look) || {}) : { eq: {} }, eq = o.eq || {}, L = look || (Q.S && Q.S.look) || {};
-  return Object.assign({ face: L.face || 'bright', style: L.style || 'tousled', gender: L.gender || 'n', skin: nearest(D.LOOKS.skin, o.skin), hair: nearest(D.LOOKS.hair.concat(D.LOOKS.dyes || []), o.hair), tunic: o.tunic || '#3f7fbf',
-    helm: slotSpec('head', eq.head), body: slotSpec('body', eq.body), legs: slotSpec('legs', eq.legs), shield: slotSpec('shield', eq.shield), weapon: slotSpec('weapon', eq.weapon), cape: o.cape ? o.cape.col : null }, extra);
+  const o = Q.heroLook ? Q.heroLook(look || (Q.S && Q.S.look) || {}) : { eq: {} }, L = look || (Q.S && Q.S.look) || {}, bareA = !!extra.unarmoured, eq = bareA ? {} : o.eq || {};
+  let helm = slotSpec('head', eq.head), body = slotSpec('body', eq.body); const w = dressed(L, helm, body, bareA);
+  if (w.hat) helm = null; if (w.garb) body = null; const x = Object.assign({}, extra); delete x.unarmoured;
+  const g = w.garb && D.WARDROBE_PIECE && D.WARDROBE_PIECE[w.garb], tunic = (g && g.sleeve) || o.tunic || '#3f7fbf';
+  return Object.assign({ face: L.face || 'bright', style: L.style || 'tousled', gender: L.gender || 'n', skin: nearest(D.LOOKS.skin, o.skin), hair: nearest(D.LOOKS.hair.concat(D.LOOKS.dyes || []), o.hair), tunic,
+    helm, body, legs: slotSpec('legs', eq.legs), shield: slotSpec('shield', eq.shield), weapon: slotSpec('weapon', eq.weapon), cape: !w.cloak && o.cape ? o.cape.col : null, hat: w.hat, garb: w.garb, cloak: w.cloak }, x);
 };
+/* the dress a picture is keyed by (the side views list their fields) */
+const dress = o => (o.hat || o.garb || o.cloak ? { hat: o.hat, garb: o.garb, cloak: o.cloak } : {});
 const heroUrl = (look, extra) => A.heroUrl(heroOpts(look, extra));
 Q.heroFigureUrl = look => heroUrl(look);
 /* at work the hero turns side-on to the job, armless: js/work_rig.js draws the arms and the tool (skill realism, 27 Nov
    2026). posture: stand (default), crouch, kneel or sit */
 const sideUrl = (look, extra = {}) => { const o = heroOpts(look, { shield: null, weapon: null }), p = extra.posture && extra.posture !== 'stand' ? extra.posture : null;
-  const k = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (p) k.posture = p; if (extra.expr) k.expr = extra.expr; return A.heroSideUrl(k); };
+  const k = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, ...dress(o) }; if (p) k.posture = p; if (extra.expr) k.expr = extra.expr; return A.heroSideUrl(k); };
 Q.heroWorkFigureUrl = (look, posture) => sideUrl(look, { posture });
 /* the hero where it is shown large (the house, the title card): since 5 Dec 2026 the one hand-drawn 72 x 96 hero
    (js/pixel_hero_fine.js), the same drawing as everywhere else; view 'front', 'side' (standing, facing right, the near
    arm at the side) or 'walk' with frame 0-3. `detail` is kept for callers: the drawing has one detail. */
 Q.heroFineUrl = (look, view = 'front', frame = 0, expr = null, m = 1) => { if (!A.heroFineUrl) return null; const o = heroOpts(look, expr ? { expr } : {}); /* m: drawn at m times the detail (the house) */
   if (view === 'front') return A.heroFineUrl(o, m);
-  const k = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape }; if (expr) k.expr = expr;
+  const k = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, ...dress(o) }; if (expr) k.expr = expr;
   return A.heroSideFineUrl(view === 'walk' ? Object.assign(k, { walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }) : Object.assign(k, { arm: true }), m); };
 /* the fight stage's body (js/combat_motion.js draws the arms and the weapon in hand): the side view without its near
    arm, standing or a step of the stride, blinking or not; the 72 x 96 drawing (24 x 32 logical) */
 Q.heroBattleUrl = (look, walk = -1, blink = false, posture = null) => { const o = heroOpts(look);
-  const body = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, noArm: true };
+  const body = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, ...dress(o), noArm: true };
   if (posture && posture !== 'stand') body.posture = posture; else if (walk >= 0) body.walk = walk; /* a crouch or a kneel stands still */
   if (blink) body.expr = 'blink';
   return A.FINE ? A.heroSideUrl(body) : A.url('battle-hero24:' + JSON.stringify(body), () => A.heroSide(body)); /* the debug switch: the small hero */
 };
 /* walking home in profile (the opening, js/intro.js): frame 0 to 3 of the stride, the weapon slung across the back */
 Q.heroWalkUrl = (look, frame = 0) => { const o = heroOpts(look);
-  return A.heroSideUrl({ face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }); };
+  return A.heroSideUrl({ face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, ...dress(o), walk: ((frame % 4) + 4) % 4, sling: o.weapon || null }); };
 /* a step of the stride without the near arm or the slung weapon: the fight stage (js/combat_motion.js) draws the arms
    and the weapon in hand while the feet step in and out */
 Q.heroStrideUrl = (look, frame = 0) => { const o = heroOpts(look);
-  return A.heroSideUrl({ face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, walk: ((frame % 4) + 4) % 4, noArm: true }); };
+  return A.heroSideUrl({ face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, ...dress(o), walk: ((frame % 4) + 4) % 4, noArm: true }); };
 /* the colours the work rig dresses the arms in: sleeves of the body armour (or the tunic) and the skin */
 Q.heroRigLook = look => { const o = heroOpts(look); return { skin: o.skin, sleeve: o.body ? o.body.col : o.tunic, sleeveType: o.body ? o.body.type : 'cloth' }; };
 /* the same figure with an idle-life expression (blink, yawn, stretch, pack, wipe; js/personality.js); no frame is the
@@ -155,9 +168,14 @@ Q.heroUrl = Q.heroBustUrl;
 Q.heroFaceUrl = look => A.heroFace72Url ? A.heroFace72Url(heroOpts(look)) : Q.heroBustUrl(look);
 /* the barber's mirror (js/barber.js): the hero bareheaded and empty-handed, so the hair shows; the 72 x 96 drawing
    front or side, and a 64 x 64 head and shoulders for the cut cards */
-const bare = look => heroOpts(look, { helm: null, shield: null, weapon: null });
+const bare = look => heroOpts(look, { helm: null, shield: null, weapon: null, hat: null });
 Q.heroMirrorUrl = (look, view = 'front') => { const o = bare(look); if (view === 'front') return A.heroFineUrl ? A.heroFineUrl(o) : A.heroUrl(o);
-  const k = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, body: o.body, legs: o.legs, cape: o.cape, arm: true }; return A.heroSideFineUrl ? A.heroSideFineUrl(k) : A.heroSideUrl(k); };
+  const k = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, body: o.body, legs: o.legs, cape: o.cape, ...dress(o), arm: true }; return A.heroSideFineUrl ? A.heroSideFineUrl(k) : A.heroSideUrl(k); };
+/* the tailor's mirror (js/wardrobe.js): the hero as they will look, armour shown or not by the switch, empty-handed;
+   and a 64 x 64 card of one piece on the hero in clothes alone (a hat on the head, a tunic on the body, a cloak from the side) */
+Q.heroWardrobeUrl = (look, view = 'front') => { const o = heroOpts(look, { shield: null, weapon: null }); if (view === 'front') return A.heroFineUrl ? A.heroFineUrl(o) : A.heroUrl(o);
+  const k = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, helm: o.helm, body: o.body, legs: o.legs, cape: o.cape, ...dress(o), arm: true }; return A.heroSideFineUrl ? A.heroSideFineUrl(k) : A.heroSideUrl(k); };
+Q.heroPieceUrl = (look, kind) => { const o = heroOpts(look, { unarmoured: true }); return A.heroCrop64Url ? A.heroCrop64Url(o, kind) : Q.heroBustUrl(look); };
 Q.heroHeadUrl = look => (A.heroHead64Url ? A.heroHead64Url(bare(look)) : Q.heroBustUrl(look));
 /* the bust in an idle-life frame (blink; polish stage 4, js/life.js: the hero's marker on the map) */
 Q.heroBustFrameUrl = (look, frame) => { if (!frame) return Q.heroBustUrl(look); const o = heroOpts(look, { expr: frame }); if (A.heroBust72Url) return A.heroBust72Url(o); const k = 'bust:' + JSON.stringify(o); return A.url(k, () => { const full = A.hero(o), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };

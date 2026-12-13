@@ -381,11 +381,251 @@ const styleOf = o => (HAIR_STYLES.includes(o.style) ? o.style : 'tousled');
 const figOf = o => (FIGURES.includes(o.gender) ? o.gender : 'n');
 const lipCol = sk => mix(sk.base, '#b0404a', .5);
 
+/* ---------- the tailor's clothes (owner, 13 Dec 2026: "tunics, cloaks and hats", js/wardrobe.js sells them) ----------
+   Looks only. Each piece is its own drawing for both views, in the hero's style: soft light from the top left, a
+   material ramp, the outline in its darkest colour. A hat sits above the brows (front) and over the ear (profile) and
+   tucks a tall cut under it (TUCK); a hood hides the hair it covers. A tunic is the body's cloth: the default tunic's
+   shape in its own colours, then its own make (a smock's gathers, a gansey's ribs, a robe to the ankles); its sleeve
+   colour dresses the arms the work rig and the fight stage draw. A cloak hangs behind the body: in front, its sides
+   show past the arms and between the boots, its collar over the shoulders; in profile it falls down the back from the
+   shoulder to the ground and swings with the stride. ctx = { sk, hr, br (the body's ramp), fg, Y (profile rows), dy,
+   wk (the stride, -1 standing) }. */
+const TUCK = new Set(['bun', 'topknot', 'crownbraid', 'flamecrest']);
+/* the hair a hat presses flat: every pixel of the hair above row y (art rows) goes, so nothing pokes through the crown */
+const pressHair = (P, hr, y) => { const s = P.s, top = Math.round(y * M); for (let Y = 0; Y < Math.min(top, s.h); Y++) for (let X = 0; X < s.w; X++) { const p = s.px[Y * s.w + X]; if (p && p.r === hr) s.px[Y * s.w + X] = null; } };
+const GOLD = R.gold, BRASS = ramp('#c89a3a'), WOODC = ramp('#8a6040'), CREAM = '#e8dcc0';
+/* a seeded hash for the texture flecks (never Math.random: a drawing is the same every time) */
+/* a lock's light volume around its own stroke (a tail of cloth, a scarf's end, a plume) */
+const V = (x0, y0, x1, y1, w) => [(x0 + x1) / 2 - w * .3, (y0 + y1) / 2 - w * .3, Math.abs(x1 - x0) / 2 + w, Math.abs(y1 - y0) / 2 + w];
+const hsh = (x, y, s = 0) => ((((x + 7) * 73856093) ^ ((y + 3) * 19349663) ^ (s * 83492791)) >>> 0) % 997;
+/* the cloak behind, front view: from the shoulders out to the hem, a fold down each side, the shadowed right */
+const cloakFront = (P, c, hem = 86, spread = 0) => { P.poly([[17, 44], [55, 44], [62 + spread, hem], [10 - spread, hem]], c);
+  P.shade(50, 46, 14 + spread, hem - 46, c, 1); P.shade(10 - spread, 52, 5, hem - 52, c, 3); P.tline(13 - spread / 2, 60, 11 - spread, hem - 1, c, 1); P.tline(59 + spread / 2, 60, 61 + spread, hem - 1, c, 0); P.tline(35, 66, 35, hem - 2, c, 1); };
+/* the cloak behind, profile: down the back from the shoulder, the hem trailing with the stride (contact steps trail more) */
+const cloakSide = (P, c, x, o = {}) => { const { Y, wk, dy } = x, sw = wk < 0 ? 0 : [3, 1, 3, 1][wk], hem = Math.min(93, (o.hem || 88) + dy), back = (o.back || 9) - sw;
+  P.poly([[22.5, Y(41)], [34, Y(41)], [32, hem], [back, hem - 1], [back + 2, hem - 12]], c);
+  P.shade(back, Y(50), 8, hem - Y(50), c, 1); P.tline(22, Y(48), back + 4, hem - 3, c, 1); P.tline(27, Y(52), back + 11, hem - 2, c, 1); P.tline(23, Y(44), 17, Y(60), c, 3); return { hem, back }; };
+/* the collar over the shoulders, front view, and its clasp */
+const collarFront = (P, c, clasp) => { P.poly([[19, 44], [53, 44], [56, 50.5], [16, 50.5]], c); P.line(17, 50, 55, 50, c.lo); P.tline(21, 45, 50, 45, c, 3);
+  if (clasp) { P.ell(36, 47.5, 2.6, 2.4, clasp); P.fix(35, 46, clasp.gl); } };
+/* the collar over the near shoulder, profile */
+const collarSide = (P, c, x, clasp) => { const { Y } = x; P.poly([[23.5, Y(41)], [40.5, Y(41)], [42, Y(46)], [24, Y(47.5)]], c); P.tline(25, Y(42), 39, Y(42), c, 3); P.tline(25, Y(47), 41, Y(46), c, 1);
+  if (clasp) { P.ell(41, Y(44), 2.2, 2.2, clasp); P.fix(40, Y(43), clasp.gl); } };
+const CLOTHES = {
+  /* ===== hats ===== */
+  /* Willowbrook: a straw hat, a round crown and a wide brim, a red band */
+  straw: { kind: 'hat', press: [15, 14],
+    front(P, x) { const s = ramp('#d8b860'), b = ramp('#a83a2a'); P.shade(20, 21, 32, 3, x.sk, 1);
+      P.ell(36, 17.5, 28, 5.2, s, { flat: 1 }); P.shade(9, 19, 54, 4, s, 1); for (let X = 11; X < 62; X += 3) P.tone(X, 17 + (X % 2), s, 1);
+      P.ell(36, 11, 14.5, 9.5, s, { clip: (X, Y) => Y <= 16 }); P.ell(36, 11, 14.5, 9.5, b, { flat: 1, clip: (X, Y) => Y >= 13 && Y <= 15 });
+      for (let Y = 4; Y < 13; Y += 3) for (let X = 25; X < 48; X += 4) P.tone(X + (Y % 2) * 2, Y, s, 1); P.fix(41, 14, b.gl); },
+    side(P, x) { const { Y } = x, s = ramp('#d8b860'), b = ramp('#a83a2a'); P.shade(38, Y(18), 14, 3, x.sk, 1);
+      P.ell(35, Y(15.5), 26, 3.8, s, { flat: 1 }); P.shade(10, Y(16), 52, 3, s, 1); for (let X = 12; X < 60; X += 3) P.tone(X, Y(15) + (X % 2), s, 1);
+      P.ell(33, Y(9.5), 13, 8.5, s, { clip: (X, Yy) => Yy <= Y(14) }); P.ell(33, Y(9.5), 13, 8.5, b, { flat: 1, clip: (X, Yy) => Yy >= Y(11) && Yy <= Y(13) });
+      for (let Yy = Y(3); Yy < Y(11); Yy += 3) for (let X = 24; X < 44; X += 4) P.tone(X + (Yy % 2) * 2, Yy, s, 1); P.lock(22, Y(12), 15, Y(19), 3, b, V(22, Y(12), 15, Y(19), 3)); } },
+  /* Mossbarrow: a market cap, soft tweed pulled over to the front, a short peak, a button on top */
+  flatcap: { kind: 'hat', press: [13, 12],
+    front(P, x) { const t = ramp('#7a5a3a'); P.shade(20, 21, 32, 3, x.sk, 1);
+      P.ell(36, 13, 22, 8.5, t, { clip: (X, Y) => Y <= 18 }); P.ell(36, 19, 16, 3.4, ramp('#5e4430'), { flat: 1, clip: (X, Y) => Y >= 17 });
+      for (let Y = 6; Y < 18; Y++) for (let X = 15; X < 58; X++) if (hsh(X, Y) % 9 === 0) P.tone(X, Y, t, (X + Y) % 2 ? 1 : 3);
+      P.tline(16, 17, 56, 17, t, 1); P.tline(30, 6, 22, 16, t, 1); P.tline(42, 6, 50, 16, t, 1); P.ell(36, 5, 1.8, 1.5, t); },
+    side(P, x) { const { Y } = x, t = ramp('#7a5a3a'), pk = ramp('#5e4430'); P.shade(40, Y(17), 12, 3, x.sk, 1);
+      P.ell(34, Y(11), 19, 8, t, { clip: (X, Yy) => Yy <= Y(16) }); P.poly([[42, Y(14)], [57, Y(16)], [56, Y(18)], [41, Y(17.5)]], pk);
+      for (let Yy = Y(4); Yy < Y(16); Yy++) for (let X = 15; X < 53; X++) if (hsh(X, Yy) % 9 === 0) P.tone(X, Yy, t, (X + Yy) % 2 ? 1 : 3);
+      P.tline(16, Y(15), 50, Y(15), t, 1); P.tline(33, Y(4), 46, Y(13), t, 1); P.ell(33, Y(3), 1.8, 1.5, t); } },
+  /* Saltmere: a sou'wester, yellow oilskin, a round crown, the brim long at the back to keep the rain off the neck */
+  souwester: { kind: 'hat', press: [15, 13],
+    front(P, x) { const o = ramp('#e0b028', { gl: .75 }); P.shade(20, 21, 32, 3, x.sk, 1);
+      P.poly([[9, 23], [14, 16], [58, 16], [63, 23], [55, 21], [17, 21]], o); P.ell(36, 11, 16.5, 10, o, { clip: (X, Y) => Y <= 17 });
+      P.tline(17, 20, 55, 20, o, 1); P.tline(20, 15, 52, 15, o, 1); P.tline(36, 2, 36, 14, o, 1); P.pts([[28, 5], [27, 6], [29, 5]], o.gl);
+      P.line(16, 23, 19, 40, '#5a4a2a'); P.line(56, 23, 53, 40, '#5a4a2a'); },
+    side(P, x) { const { Y } = x, o = ramp('#e0b028', { gl: .75 }); P.shade(40, Y(17), 12, 3, x.sk, 1);
+      P.poly([[13, Y(14)], [55, Y(14)], [58, Y(17)], [44, Y(18)], [24, Y(19)], [12, Y(28)], [9, Y(25)]], o); P.ell(33, Y(9), 14.5, 9.5, o, { clip: (X, Yy) => Yy <= Y(15) });
+      P.tline(14, Y(17), 54, Y(16), o, 1); P.tline(19, Y(13), 47, Y(13), o, 1); P.tline(33, Y(0), 33, Y(12), o, 1); P.pts([[25, Y(3)], [26, Y(3)], [24, Y(4)]], o.gl); P.line(41, Y(19), 43, Y(38), '#5a4a2a'); } },
+  /* Ironpeak: a fur-lined hood, oiled leather with a ruff of pale fur round the face */
+  furhood: { kind: 'hat', press: [16, 13], hood: true,
+    front(P, x) { const l = ramp('#6a4a30'), f = ramp('#d4c8b2'), face = (X, Y) => ((X + .5 - 36) / 15.5) ** 2 + ((Y + .5 - 32) / 14) ** 2 <= 1;
+      P.ell(36, 27, 25, 24, l, { clip: (X, Y) => Y >= 2 && Y <= 48 && !face(X, Y) }); P.tline(36, 4, 36, 14, l, 1); P.tline(20, 8, 14, 30, l, 3); P.tline(52, 8, 58, 30, l, 1);
+      for (let a = 0; a < 26; a++) { const t = a / 26 * Math.PI * 2, X = 36 + Math.cos(t) * 16.5, Y = 32 + Math.sin(t) * 15; if (Y > 45) continue; P.ell(X, Y, 2.6, 2.4, f, { vol: [30, 18, 24, 24] }); }
+      for (let a = 0; a < 26; a += 2) { const t = a / 26 * Math.PI * 2, X = 36 + Math.cos(t) * 18, Y = 32 + Math.sin(t) * 16.5; if (Y > 45) continue; P.tone(Math.floor(X), Math.floor(Y), f, 1); } },
+    side(P, x) { const { Y } = x, l = ramp('#6a4a30'), f = ramp('#d4c8b2');
+      P.ell(33.5, Y(24.5), 21, 22, l, { clip: (X, Yy) => Yy >= Y(2) && Yy <= Y(45) && !(X >= 40 && Yy >= Y(15) && Yy <= Y(44)) }); P.poly([[15, Y(13)], [5, Y(22)], [15.5, Y(27)]], l);
+      P.tline(20, Y(8), 14, Y(30), l, 3); P.tline(24, Y(20), 30, Y(40), l, 1);
+      for (let yy = 13; yy <= 44; yy += 2.6) { const X = 40 + Math.sin(yy * .7) * .8 - (yy > 36 ? (yy - 36) * .5 : 0) - (yy < 18 ? (18 - yy) * .6 : 0); P.ell(X, Y(yy), 2.6, 2.2, f, { vol: [36, Y(18), 10, 24] }); } } },
+  /* Gloomfen: a reed hat, a wide woven cone that sheds the fen's drizzle, tied under the chin */
+  reedcone: { kind: 'hat', press: [20, 17],
+    front(P, x) { const r = ramp('#a8a05a'); P.shade(20, 21, 32, 4, x.sk, 1);
+      P.poly([[6, 21], [36, 0], [66, 21], [60, 23], [12, 23]], r); P.shade(36, 3, 30, 20, r, 1); P.tline(6, 21, 66, 21, r, 3);
+      for (const k of [.3, .55, .8]) P.tline(36 - 30 * k, 21 * k, 36 + 30 * k, 21 * k, r, 1); for (let X = 12; X < 62; X += 5) P.tline(36, 2, X, 21, r, 1);
+      P.line(18, 23, 24, 42, '#5a5030'); P.line(54, 23, 48, 42, '#5a5030'); },
+    side(P, x) { const { Y } = x, r = ramp('#a8a05a'); P.shade(38, Y(18), 14, 4, x.sk, 1);
+      P.poly([[8, Y(18)], [34, Y(-1)], [61, Y(18)], [55, Y(20)], [14, Y(20)]], r); P.shade(34, Y(2), 28, 18, r, 1); P.tline(8, Y(18), 61, Y(18), r, 3);
+      for (const k of [.3, .55, .8]) P.tline(34 - 26 * k, Y(-1 + 19 * k), 34 + 27 * k, Y(-1 + 19 * k), r, 1); for (let X = 14; X < 58; X += 6) P.tline(34, Y(1), X, Y(18), r, 1); P.line(40, Y(20), 41, Y(38), '#5a5030'); } },
+  /* Emberfall: a headscarf, red cloth with ash-pale spots, knotted over the right ear with the tails hanging */
+  emberscarf: { kind: 'hat', press: [15, 13],
+    front(P, x) { const c = ramp('#b8462a'); P.shade(20, 21, 32, 3, x.sk, 1);
+      P.ell(36, 17, 21, 11.5, c, { clip: (X, Y) => Y <= 21 }); P.tline(16, 20, 56, 20, c, 1); P.tline(20, 21, 52, 21, c, 0);
+      for (let Y = 7; Y < 20; Y += 3) for (let X = 18; X < 56; X += 5) P.fix(X + (Y % 2) * 2, Y, '#e8c8a0');
+      P.ell(57, 19, 3.4, 3, c); P.lock(57, 21, 61, 33, 4.5, c, V(57, 21, 61, 33, 4.5)); P.lock(58, 21, 64, 30, 4, c, V(58, 21, 64, 30, 4)); P.tline(30, 8, 22, 18, c, 1); P.tline(44, 9, 52, 18, c, 1); },
+    side(P, x) { const { Y } = x, c = ramp('#b8462a'); P.shade(40, Y(17), 12, 3, x.sk, 1);
+      P.ell(34, Y(15), 17.5, 10.5, c, { clip: (X, Yy) => Yy <= Y(19) }); P.tline(17, Y(18), 50, Y(18), c, 1);
+      for (let Yy = Y(6); Yy < Y(18); Yy += 3) for (let X = 20; X < 50; X += 5) P.fix(X + (Yy % 2) * 2, Yy, '#e8c8a0');
+      P.ell(18, Y(17), 3.4, 3, c); P.lock(17, Y(19), 12, Y(31), 4.5, c, V(17, Y(19), 12, Y(31), 4.5)); P.lock(18, Y(19), 9, Y(28), 4, c, V(18, Y(19), 9, Y(28), 4)); } },
+  /* Skyreach: a pilgrim's hat, broad grey felt with the front brim turned up and a shell pinned to it */
+  pilgrim: { kind: 'hat', press: [15, 14],
+    front(P, x) { const f = ramp('#7a6e60'), sh = ramp('#ecdcc0'); P.shade(20, 21, 32, 3, x.sk, 1);
+      P.ell(36, 18, 27, 4.4, f, { flat: 1 }); P.shade(10, 19, 52, 3, f, 1); P.ell(36, 9, 13, 6, f, { clip: (X, Y) => Y <= 14 });
+      P.ell(36, 13, 18, 9, f, { clip: (X, Y) => Y >= 6 && Y <= 18 }); P.tline(20, 17, 52, 17, f, 1); P.tline(22, 9, 50, 9, f, 3);
+      P.ell(36, 12.5, 3.6, 3.2, sh); for (const d of [-2, 0, 2]) P.line(36, 15, 36 + d, 10.5, sh.lo); P.line(26, 16, 46, 16, '#5a3a2a'); },
+    side(P, x) { const { Y } = x, f = ramp('#7a6e60'), sh = ramp('#ecdcc0'); P.shade(38, Y(18), 14, 3, x.sk, 1);
+      P.ell(35, Y(15.5), 25, 3.4, f, { flat: 1 }); P.shade(10, Y(16), 50, 3, f, 1); P.ell(32, Y(10), 12.5, 6.5, f, { clip: (X, Yy) => Yy <= Y(14) });
+      P.poly([[50, Y(15)], [58, Y(5)], [61, Y(7)], [57, Y(15)]], f); P.ell(56.5, Y(9.5), 2.4, 2.4, sh); P.line(56, Y(11), 57, Y(8), sh.lo);
+      P.tline(14, Y(15), 55, Y(15), f, 1); P.line(20, Y(13), 48, Y(13), '#5a3a2a'); } },
+  /* the Hollow Crown: an old court hat, a slouched velvet cap gone dusty, a brooch and a long grey plume */
+  courthat: { kind: 'hat', press: [15, 13],
+    front(P, x) { const v = ramp('#5a3a6a'), pl = ramp('#d8d4cc'); P.shade(20, 21, 32, 3, x.sk, 1);
+      P.ell(32, 12, 22, 8.5, v, { clip: (X, Y) => Y <= 19 }); P.ell(13, 16, 6, 4, v); P.rect(17, 17, 39, 3, ramp('#3e2a4c')); P.tline(18, 17, 54, 17, v, 1);
+      P.tline(22, 6, 14, 14, v, 3); P.tline(38, 6, 46, 14, v, 1);
+      P.lock(48, 15, 64, 1, 5.5, pl, V(48, 15, 64, 1, 5.5)); P.lock(50, 15, 67, 6, 4, pl, V(50, 15, 67, 6, 4)); for (let i = 0; i < 6; i++) P.tline(50 + i * 2.4, 13 - i * 2, 52 + i * 2.4, 14 - i * 2, pl, 1);
+      P.ell(48, 16, 2.4, 2.2, GOLD); P.fix(47, 15, GOLD.gl); P.fix(48, 16, '#7a3ac8'); },
+    side(P, x) { const { Y } = x, v = ramp('#5a3a6a'), pl = ramp('#d8d4cc'); P.shade(40, Y(17), 12, 3, x.sk, 1);
+      P.ell(32, Y(10.5), 19, 7.5, v, { clip: (X, Yy) => Yy <= Y(16) }); P.ell(46, Y(12), 6, 4, v); P.rect(15, Y(15), 37, 3, ramp('#3e2a4c')); P.tline(22, Y(5), 14, Y(12), v, 3);
+      P.lock(22, Y(12), 6, Y(-1), 5.5, pl, V(22, Y(12), 6, Y(-1), 5.5)); P.lock(20, Y(13), 3, Y(4), 4, pl, V(20, Y(13), 3, Y(4), 4)); for (let i = 0; i < 6; i++) P.tline(20 - i * 2.4, Y(11 - i * 2), 18 - i * 2.4, Y(12 - i * 2), pl, 1);
+      P.ell(22, Y(14), 2.4, 2.2, GOLD); P.fix(21, Y(13), GOLD.gl); } },
+
+  /* ===== tunics (each its own make; the sleeves in `sleeve`) ===== */
+  /* Willowbrook: a farmhand's smock, loose oatmeal linen to mid-thigh, gathered across the chest, no belt */
+  smock: { kind: 'tunic', main: '#c8b48a', sleeve: '#c8b48a', belt: false,
+    front(P, x) { const c = x.br; P.poly([[20, 58], [52, 58], [55, 75], [17, 75]], c); P.shade(46, 58, 10, 17, c, 1); P.tline(17, 75, 55, 75, c, 1);
+      P.ell(36, 46, 5.5, 2.4, ramp('#a8946a'), { flat: 1 }); for (let X = 24; X <= 48; X += 2) for (let Y = 49; Y <= 54; Y += 2) P.tone(X + (Y % 4 ? 1 : 0), Y, c, 1);
+      for (const X of [26, 31, 41, 46]) P.tline(X, 57, X + (X - 36) * .15, 73, c, 1); },
+    side(P, x) { const { Y, dy } = x, c = x.br; P.poly([[24, 58 + dy], [46, 58 + dy], [48.5, Math.min(86, 75 + dy)], [21, Math.min(86, 75 + dy)]], c); P.shade(21, 60 + dy, 4, 15, c, 1, true);
+      for (let X = 31; X <= 42; X += 2) for (let Yy = Y(45); Yy <= Y(51); Yy += 2) P.tone(X + ((Yy - Y(45)) % 4 ? 1 : 0), Yy, c, 1); P.tline(29, 60 + dy, 27, Math.min(84, 73 + dy), c, 1); P.tline(40, 60 + dy, 42, Math.min(84, 73 + dy), c, 1); P.tline(21, Math.min(86, 75 + dy), 48, Math.min(86, 75 + dy), c, 1); } },
+  /* Mossbarrow: a market waistcoat, red over a cream shirt, brass buttons, a watch chain that has no watch */
+  waistcoat: { kind: 'tunic', main: '#e4dcc4', sleeve: '#e4dcc4',
+    front(P, x) { const w = ramp('#8a3a2a'); P.poly([[23, 45], [31, 45], [36, 56], [36, 62], [21, 62], [21, 49]], w); P.poly([[41, 45], [49, 45], [51, 49], [51, 62], [36, 62], [36, 56]], w);
+      P.shade(44, 46, 7, 16, w, 1); P.line(36, 50, 36, 61, w.out); for (const Y of [52, 55, 58]) { P.fix(34, Y, BRASS.base); P.fix(34, Y - 1, BRASS.gl); }
+      P.line(24, 57, 29, 57, w.lo); P.line(43, 57, 48, 57, w.lo); P.pts([[38, 54], [40, 55], [42, 55], [44, 56]], BRASS.hi); P.line(32, 45, 36, 49, '#a89a80'); P.line(40, 45, 36, 49, '#a89a80'); },
+    side(P, x) { const { Y, dy } = x, w = ramp('#8a3a2a'); P.poly([[28, Y(42)], [36, Y(42)], [44, Y(52)], [45.5, 60 + dy], [26, 60 + dy], [25, Y(48)]], w); P.shade(25, Y(47), 3, 14, w, 1, true);
+      P.line(39, Y(45), 44, Y(53), w.out); for (const yy of [50, 53, 56]) { P.fix(43, Y(yy), BRASS.base); } P.pts([[38, Y(53)], [36, Y(55)], [34, Y(55)]], BRASS.hi); P.line(28, Y(56), 33, Y(56), w.lo); } },
+  /* Saltmere: a fisher's gansey, navy wool knitted close, a rolled neck, ribs down and a band of diamonds across */
+  gansey: { kind: 'tunic', main: '#2e3e6a', sleeve: '#2e3e6a',
+    front(P, x) { const c = x.br; P.ell(36, 45.5, 8, 2.6, c, { flat: 1 }); P.tline(29, 45, 43, 45, c, 3);
+      for (let X = 23; X < 50; X += 2) P.tline(X, 54, X, 60, c, (X % 4) ? 1 : 3);
+      for (let X = 22; X < 51; X++) { const t = (X - 22) % 6, d = Math.min(t, 6 - t); P.tone(X, 51 - d * .5 | 0, c, 3); P.tone(X, 49 + d * .5 | 0, c, 3); } P.tline(22, 48, 50, 48, c, 1); P.tline(22, 53, 50, 53, c, 1);
+      for (let Y = 49; Y < 61; Y += 2) { P.tone(16, Y, c, 1); P.tone(55, Y, c, 1); } },
+    side(P, x) { const { Y, dy } = x, c = x.br; P.ell(38, Y(42.5), 6, 2.4, c, { flat: 1 }); P.tline(33, Y(42), 43, Y(42), c, 3);
+      for (let X = 27; X < 46; X += 2) P.tline(X, Y(53), X, 59 + dy, c, (X % 4) ? 1 : 3);
+      for (let X = 26; X < 46; X++) { const t = (X - 26) % 6, d = Math.min(t, 6 - t); P.tone(X, Y(50) - d * .5 | 0, c, 3); P.tone(X, Y(48) + d * .5 | 0, c, 3); } P.tline(26, Y(47), 45, Y(47), c, 1); P.tline(26, Y(52), 46, Y(52), c, 1); } },
+  /* Ironpeak: a miner's jerkin, oiled leather without sleeves over a grey shirt, laced up the front, two pockets */
+  jerkin: { kind: 'tunic', main: '#76767c', sleeve: '#76767c',
+    front(P, x) { const j = ramp('#6a4a30'); P.poly([[23, 45], [49, 45], [51, 49], [51, 66], [21, 66], [21, 49]], j); P.shade(45, 46, 6, 20, j, 1);
+      P.poly([[33, 45], [39, 45], [36, 49]], ramp('#58585e')); P.line(36, 49, 36, 65, j.out);
+      for (let Y = 50; Y < 62; Y += 3) { P.fix(34, Y, CREAM); P.fix(35, Y + 1, CREAM); P.fix(37, Y + 1, CREAM); P.fix(38, Y, CREAM); }
+      for (const X of [24, 41]) { P.rect(X, 52, 7, 6, j); P.line(X, 52, X + 6, 52, j.lo); P.line(X, 57, X + 6, 57, j.out); P.fix(X + 3, 53, '#c8c8cc'); }
+      for (const [X, Y] of [[22, 47], [50, 47], [22, 64], [50, 64]]) P.fix(X, Y, '#c8c8cc'); },
+    side(P, x) { const { Y, dy } = x, j = ramp('#6a4a30'); P.poly([[24.5, Y(42)], [41, Y(42)], [45.5, Y(54)], [45.5, 66 + dy], [24, 66 + dy]], j); P.shade(24, Y(44), 3, 22, j, 1, true);
+      for (let yy = 47; yy < 60; yy += 3) { P.fix(43, Y(yy), CREAM); P.fix(44, Y(yy + 1), CREAM); } P.rect(34, Y(51), 7, 6, j); P.line(34, Y(51), 40, Y(51), j.lo); P.line(34, Y(56), 40, Y(56), j.out); P.fix(37, Y(52), '#c8c8cc'); } },
+  /* Gloomfen: a marsh tunic, moss-dyed and patched, the hem cut ragged, a cord for a belt */
+  marsh: { kind: 'tunic', main: '#4a5a34', sleeve: '#4a5a34', belt: 'cord',
+    front(P, x) { const c = x.br, p = ramp('#6a5a3a'); for (let X = 19; X < 54; X += 3) P.poly([[X, 68], [X + 3, 68], [X + 1.5, 72 + (hsh(X, 1) % 3)]], c);
+      P.rect(26, 52, 6, 5, p); P.pts([[26, 52], [28, 52], [31, 52], [26, 56], [31, 56]], p.lo); P.rect(43, 56, 5, 4, ramp('#3a4a2a')); P.line(43, 56, 47, 56, '#8a7a5a');
+      for (let Y = 47; Y < 66; Y += 4) P.tone(23 + (Y % 3), Y, c, 3); P.poly([[33, 45], [39, 45], [36, 50]], ramp(c.lo)); },
+    side(P, x) { const { Y, dy } = x, c = x.br, p = ramp('#6a5a3a'); for (let X = 22; X < 46; X += 3) P.poly([[X, 68 + dy], [X + 3, 68 + dy], [X + 1.5, Math.min(88, 72 + dy + (hsh(X, 2) % 3))]], c);
+      P.rect(33, Y(49), 6, 5, p); P.pts([[33, Y(49)], [38, Y(49)], [33, Y(53)], [38, Y(53)]], p.lo); P.pts([[41, Y(43)], [40, Y(44)]], ramp(c.lo).base); } },
+  /* Emberfall: a smith's apron, scorched leather from the chest to the knee over a charcoal shirt */
+  apron: { kind: 'tunic', main: '#4a4a50', sleeve: '#4a4a50', belt: false,
+    front(P, x) { const a = ramp('#8a5230'); P.poly([[27, 48], [45, 48], [46, 60], [49, 61], [50, 80], [22, 80], [23, 61], [26, 60]], a); P.shade(44, 50, 6, 30, a, 1);
+      P.line(27, 48, 31, 45, a.lo); P.line(45, 48, 41, 45, a.lo); P.line(20, 61, 52, 61, ramp('#5a3a22').base); P.rect(30, 64, 12, 6, a); P.line(30, 64, 41, 64, a.lo);
+      for (const [X, Y] of [[33, 72], [41, 76], [28, 55], [44, 69], [36, 52]]) { P.fix(X, Y, '#3a2418'); P.fix(X + 1, Y, '#5a3420'); } P.fix(29, 73, '#e8783a'); },
+    side(P, x) { const { Y, dy } = x, a = ramp('#8a5230'); P.poly([[40, Y(45)], [45, Y(46)], [47, Y(54)], [47, 61 + dy], [49, Math.min(88, 80 + dy)], [40, Math.min(88, 80 + dy)], [40.5, 61 + dy]], a);
+      P.line(40, Y(45), 37, Y(42), a.lo); P.line(24, 61 + dy, 46, 61 + dy, ramp('#5a3a22').base); P.fix(43, 70 + dy, '#3a2418'); P.fix(44, 70 + dy, '#5a3420'); P.fix(44, Y(52), '#3a2418'); } },
+  /* Skyreach: a monk's robe, saffron to the ankles, a darker cloth over one shoulder, a rope at the waist */
+  monk: { kind: 'tunic', main: '#c8762a', sleeve: '#c8762a', belt: 'rope', long: true,
+    front(P, x) { const c = x.br, d = ramp('#9a4a1e'); P.poly([[21, 45], [51, 45], [56, 87], [16, 87]], c); P.shade(46, 48, 11, 39, c, 1);
+      P.poly([[20, 45], [30, 45], [52, 66], [52, 72], [44, 72], [20, 52]], d); P.tline(22, 46, 50, 70, d, 3);
+      for (const X of [24, 31, 41, 48]) P.tline(X, 66, X + (X - 36) * .2, 85, c, 1); P.tline(16, 87, 56, 87, c, 1); },
+    side(P, x) { const { Y, dy } = x, c = x.br, d = ramp('#9a4a1e'), hem = Math.min(88, 86 + dy); P.poly([[24, 60 + dy], [46.5, 60 + dy], [52, hem], [18, hem]], c); P.shade(18, 62 + dy, 5, hem - 62 - dy, c, 1, true);
+      P.poly([[25, Y(42)], [34, Y(42)], [46, Y(58)], [44, Y(62)], [24, Y(50)]], d); P.tline(27, Y(43), 44, Y(59), d, 3); P.tline(30, 64 + dy, 26, hem - 2, c, 1); P.tline(40, 64 + dy, 44, hem - 2, c, 1); } },
+  /* the Hollow Crown: a courtier's doublet, faded blue velvet slashed to show the gold lining, puffed at the shoulder */
+  doublet: { kind: 'tunic', main: '#3e5a6e', sleeve: '#3e5a6e',
+    front(P, x) { const c = x.br; P.poly([[20, 64], [52, 64], [55, 71], [17, 71]], c); P.tline(17, 70, 55, 70, c, 1);
+      for (const X of [25, 30, 42, 47]) { P.line(X, 49, X, 58, '#d8b048'); P.line(X + 1, 49, X + 1, 58, '#a8802a'); }
+      P.line(36, 46, 36, 60, GOLD.base); for (let Y = 48; Y < 60; Y += 3) P.fix(37, Y, GOLD.gl); P.ell(17.5, 48.5, 4.5, 3.5, c); P.ell(54.5, 48.5, 4.5, 3.5, c);
+      P.pts([[16, 48], [18, 47], [53, 48], [55, 47]], '#d8b048'); P.ell(36, 45.5, 6, 2, ramp('#e8e0d0'), { flat: 1 }); },
+    side(P, x) { const { Y, dy } = x, c = x.br; P.poly([[23, 64 + dy], [46, 64 + dy], [48.5, Math.min(86, 71 + dy)], [21, Math.min(86, 71 + dy)]], c);
+      for (const X of [29, 34, 39]) { P.line(X, Y(47), X, Y(56), '#d8b048'); P.line(X + 1, Y(47), X + 1, Y(56), '#a8802a'); } P.line(44, Y(44), 45, Y(58), GOLD.base); P.ell(32, Y(45), 5, 3.5, c); P.ell(39, Y(42.5), 4, 1.8, ramp('#e8e0d0'), { flat: 1 }); } },
+
+  /* ===== cloaks ===== */
+  /* Willowbrook: a homespun cloak, green wool, the hood down behind the neck, a wooden toggle */
+  homespun: { kind: 'cloak', col: '#4a6a3a',
+    behind(P) { const c = ramp('#4a6a3a'); cloakFront(P, c, 85); },
+    front(P) { const c = ramp('#4a6a3a'); P.ell(36, 44, 14, 3.4, c, { flat: 1 }); collarFront(P, c, null); P.rect(35, 46, 3, 5, WOODC); P.line(35, 46, 37, 46, WOODC.hi); P.line(33, 48, 39, 48, '#3a2a1a'); },
+    back(P, x) { const c = ramp('#4a6a3a'); cloakSide(P, c, x, { hem: 87 }); },
+    fore(P, x) { const { Y } = x, c = ramp('#4a6a3a'); P.ell(23, Y(40), 7, 5, c); P.tline(19, Y(38), 26, Y(37), c, 3); collarSide(P, c, x, null); P.rect(40, Y(43), 2, 4, WOODC); } },
+  /* Mossbarrow: a patchwork cloak, brown wool mended in every colour the market sells */
+  patchwork: { kind: 'cloak', col: '#7a5a40',
+    behind(P) { const c = ramp('#7a5a40'); cloakFront(P, c, 84);
+      for (const [X, Y, w, h, col] of [[11, 70, 5, 6, '#a8542a'], [57, 64, 4, 7, '#4a6a8a'], [12, 78, 4, 5, '#7a8a3a'], [56, 76, 5, 5, '#8a4a6a'], [34, 72, 5, 5, '#c8a050']]) { const p = ramp(col); P.rect(X, Y, w, h, p); P.pts([[X, Y], [X + w - 1, Y], [X, Y + h - 1]], p.lo); } },
+    front(P) { const c = ramp('#7a5a40'); collarFront(P, c, BRASS); P.rect(22, 45, 5, 4, ramp('#4a6a8a')); P.rect(45, 45, 5, 4, ramp('#a8542a')); },
+    back(P, x) { const { Y } = x, c = ramp('#7a5a40'), { hem, back } = cloakSide(P, c, x, { hem: 86 });
+      for (const [X, Yy, w, h, col] of [[14, hem - 14, 5, 6, '#a8542a'], [22, Y(52), 4, 6, '#4a6a8a'], [back + 2, hem - 6, 5, 4, '#7a8a3a'], [26, hem - 10, 4, 5, '#c8a050']]) { const p = ramp(col); P.rect(X, Yy, w, h, p); P.pts([[X, Yy], [X + w - 1, Yy]], p.lo); } },
+    fore(P, x) { const { Y } = x, c = ramp('#7a5a40'); collarSide(P, c, x, BRASS); P.rect(29, Y(42), 5, 4, ramp('#8a4a6a')); } },
+  /* Saltmere: an oilskin cloak, dark green and slick with wax, the light running down it in streaks */
+  oilskin: { kind: 'cloak', col: '#2e4a3e',
+    behind(P) { const c = ramp('#2e4a3e', { gl: .7 }); cloakFront(P, c, 86); for (const [x0, x1] of [[12, 10], [15, 13], [58, 60]]) P.tline(x0, 56, x1, 82, c, 4); P.tline(10, 86, 62, 86, c, 1); },
+    front(P) { const c = ramp('#2e4a3e', { gl: .7 }); collarFront(P, c, ramp('#9aa3ad')); P.tline(22, 45, 30, 45, c, 4); },
+    back(P, x) { const { Y } = x, c = ramp('#2e4a3e', { gl: .7 }), { hem, back } = cloakSide(P, c, x, { hem: 88 }); P.tline(21, Y(46), back + 3, hem - 4, c, 4); P.tline(24, Y(50), back + 8, hem - 6, c, 4); },
+    fore(P, x) { const c = ramp('#2e4a3e', { gl: .7 }); collarSide(P, c, x, ramp('#9aa3ad')); P.tline(26, x.Y(42), 34, x.Y(42), c, 4); } },
+  /* Ironpeak: a bearskin cloak, heavy fur to the boots, a ruff round the shoulders, the hem left ragged */
+  bearskin: { kind: 'cloak', col: '#5a4030',
+    behind(P) { const c = ramp('#5a4030'); cloakFront(P, c, 83, 1); for (let X = 9; X < 64; X += 3) P.poly([[X, 82], [X + 3, 82], [X + 1.5, 86 + hsh(X, 4) % 3]], c);
+      for (let Y = 50; Y < 82; Y += 3) for (const X of [11, 59]) P.tone(X + (hsh(X, Y) % 3), Y, c, (Y % 2) ? 1 : 3); },
+    front(P) { const f = ramp('#6a5040'); for (let X = 17; X <= 55; X += 3.2) P.ell(X, 46 + Math.abs(X - 36) * .08, 3.4, 3.4, f, { vol: [30, 40, 30, 12] }); P.tline(18, 49, 54, 49, f, 1); },
+    back(P, x) { const c = ramp('#5a4030'), { hem, back } = cloakSide(P, c, x, { hem: 85 }); for (let X = back; X < 32; X += 3) P.poly([[X, hem - 1], [X + 3, hem - 1], [X + 1.5, Math.min(95, hem + 2 + hsh(X, 5) % 3)]], c);
+      for (let Yy = x.Y(48); Yy < hem; Yy += 3) P.tone(back + 3 + (hsh(Yy, 3) % 4), Yy, c, (Yy % 2) ? 1 : 3); },
+    fore(P, x) { const { Y } = x, f = ramp('#6a5040'); for (let X = 22; X <= 40; X += 3.2) P.ell(X, Y(43.5), 3.4, 3.4, f, { vol: [28, Y(38), 18, 12] }); P.ell(20, Y(40), 4, 4, f, { vol: [18, Y(36), 8, 8] }); } },
+  /* Gloomfen: a reed cloak, rushes bound into a thatch that sheds the wet, the ends left loose */
+  reedcloak: { kind: 'cloak', col: '#7a8a4a',
+    behind(P) { const c = ramp('#7a8a4a'); cloakFront(P, c, 82); for (let X = 10; X < 63; X += 2) { P.tline(X, 52 + (X % 4), X - (X < 36 ? 1 : -1), 82, c, (X % 4) ? 1 : 3); P.cap(X, 82, X + (hsh(X, 6) % 3) - 1, 86 + hsh(X, 7) % 3, 1.6, c, 2); }
+      P.tline(11, 66, 61, 66, ramp('#5a4a2a'), 2); },
+    front(P) { const c = ramp('#7a8a4a'); collarFront(P, c, null); for (let X = 19; X < 54; X += 2) P.tone(X, 48 + (X % 3), c, 1); P.line(30, 49, 36, 52, '#5a4a2a'); P.line(42, 49, 36, 52, '#5a4a2a'); },
+    back(P, x) { const c = ramp('#7a8a4a'), { hem, back } = cloakSide(P, c, x, { hem: 84 }); for (let X = back + 1; X < 32; X += 2) { P.tline(X + 6, x.Y(50), X, hem - 1, c, (X % 4) ? 1 : 3); P.cap(X, hem, X - 1, Math.min(95, hem + 2 + hsh(X, 8) % 3), 1.6, c, 2); } },
+    fore(P, x) { const c = ramp('#7a8a4a'); collarSide(P, c, x, null); for (let X = 25; X < 41; X += 2) P.tone(X, x.Y(44) + (X % 3), c, 1); } },
+  /* Emberfall: an ashcloth cloak, charcoal outside and ember orange inside, the hem singed with sparks still in it */
+  ashcloth: { kind: 'cloak', col: '#3a3434',
+    behind(P) { const c = ramp('#3a3434'), l = ramp('#d0602a'); cloakFront(P, c, 86); P.poly([[13, 60], [15, 60], [14, 86], [11, 86]], l); P.poly([[57, 60], [59, 60], [61, 86], [58, 86]], l);
+      for (const X of [16, 22, 31, 40, 50, 56]) { P.fix(X, 85, '#e8783a'); P.fix(X + 1, 84, '#ffb860'); } P.tline(10, 86, 62, 86, c, 0); },
+    front(P) { const c = ramp('#3a3434'); collarFront(P, c, ramp('#c8602a')); P.line(19, 44, 53, 44, '#d0602a'); },
+    back(P, x) { const c = ramp('#3a3434'), l = ramp('#d0602a'), { hem, back } = cloakSide(P, c, x, { hem: 88 }); P.poly([[back, hem - 1], [back + 2, hem - 12], [back + 4, hem - 12], [back + 3, hem - 1]], l);
+      for (const X of [back + 6, 20, 27]) { P.fix(X, hem - 1, '#e8783a'); P.fix(X + 1, hem - 2, '#ffb860'); } },
+    fore(P, x) { const c = ramp('#3a3434'); collarSide(P, c, x, ramp('#c8602a')); P.line(24, x.Y(41), 40, x.Y(41), '#d0602a'); } },
+  /* Skyreach: a mountain cloak, cloud-white wool with a blue band near the hem, a silver clasp */
+  mountain: { kind: 'cloak', col: '#dcdcd4',
+    behind(P) { const c = ramp('#dcdcd4'), b = ramp('#3a5a8a'); cloakFront(P, c, 87); P.poly([[10.5, 79], [61.5, 79], [62, 83], [10, 83]], b); P.tline(10, 80, 62, 80, b, 3); },
+    front(P) { const c = ramp('#dcdcd4'); collarFront(P, c, ramp('#c8d0d8')); P.line(18, 50, 54, 50, '#3a5a8a'); },
+    back(P, x) { const c = ramp('#dcdcd4'), b = ramp('#3a5a8a'), { hem, back } = cloakSide(P, c, x, { hem: 89 }); P.poly([[back + 1, hem - 8], [32.5, hem - 8], [32.2, hem - 4], [back, hem - 4]], b); },
+    fore(P, x) { const c = ramp('#dcdcd4'); collarSide(P, c, x, ramp('#c8d0d8')); P.line(24, x.Y(47), 41, x.Y(46), '#3a5a8a'); } },
+  /* the Hollow Crown: a royal cloak, wine velvet gone thin, an ermine collar with its black tails, a frayed gold edge */
+  royal: { kind: 'cloak', col: '#6a2e4a',
+    behind(P) { const c = ramp('#6a2e4a'); cloakFront(P, c, 89, 2); P.line(8, 89, 64, 89, '#c8a040'); for (const X of [13, 29, 47, 60]) P.fix(X, 89, '#6a2e4a'); P.tline(10, 56, 8, 88, ramp('#c8a040'), 2); P.tline(62, 56, 64, 88, ramp('#c8a040'), 1); },
+    front(P) { const e = ramp('#ece6da'); P.poly([[17, 43], [55, 43], [58, 51], [14, 51]], e); P.tline(17, 50, 57, 50, e, 1);
+      for (const [X, Y] of [[19, 46], [25, 48], [31, 45], [41, 45], [47, 48], [53, 46], [36, 49]]) { P.fix(X, Y, '#1a1a22'); P.fix(X, Y + 1, '#1a1a22'); } P.ell(36, 47, 2.6, 2.4, GOLD); P.fix(35, 46, GOLD.gl); },
+    back(P, x) { const { Y } = x, c = ramp('#6a2e4a'), { hem, back } = cloakSide(P, c, x, { hem: 90, back: 7 }); P.line(back, hem, 32, hem, '#c8a040'); P.tline(22.5, Y(42), back + 2, hem - 12, ramp('#c8a040'), 2); },
+    fore(P, x) { const { Y } = x, e = ramp('#ece6da'); P.ell(23, Y(41), 6, 4, e); P.poly([[23, Y(40)], [41, Y(40)], [42.5, Y(47)], [23, Y(48)]], e);
+      for (const [X, yy] of [[26, 43], [32, 45], [38, 43], [22, 40]]) { P.fix(X, Y(yy), '#1a1a22'); P.fix(X, Y(yy + 1), '#1a1a22'); } P.ell(42, Y(44), 2.2, 2.2, GOLD); } }
+};
+const clothesOf = (o, kind) => { const c = o && CLOTHES[o[kind === 'tunic' ? 'garb' : kind]]; return c && c.kind === kind ? c : null; };
+/* under a hat or a helm a tall cut is tucked away: it is drawn as a close crop, the falls behind still show */
+const tuckOf = (st, covered) => (covered && TUCK.has(st) ? 'short' : st);
+
 /* ================= front ================= */
 function front72(o = {}) {
-  const sk = SKIN[o.skin ?? 0], hr = HAIR[o.hair ?? 1], tunic = ramp(o.tunic || '#3f7fbf'), pants = ramp('#5a4636'), boots = ramp('#3e2c22'), belt = ramp('#7a4e28');
-  const P = painter(), ex = o.expr || '', L = ex === 'stretch' ? -9 : 0, wipe = ex === 'wipe', st = styleOf(o), fg = figOf(o);
-  if (!spec(o.helm) || FALLS.has(st)) hairBehindFront(P, st, hr);
+  const hat = !spec(o.helm) ? clothesOf(o, 'hat') : null, garb = !spec(o.body) ? clothesOf(o, 'tunic') : null, cloak = clothesOf(o, 'cloak');
+  const sk = SKIN[o.skin ?? 0], hr = HAIR[o.hair ?? 1], tunic = ramp(garb ? garb.main : o.tunic || '#3f7fbf'), pants = ramp('#5a4636'), boots = ramp('#3e2c22'), belt = ramp('#7a4e28');
+  const P = painter(), ex = o.expr || '', L = ex === 'stretch' ? -9 : 0, wipe = ex === 'wipe', st = tuckOf(styleOf(o), !!(spec(o.helm) || hat)), fg = figOf(o), ctx = { sk, hr, fg };
+  if (cloak) cloak.behind(P, ctx);
+  if ((!spec(o.helm) && !(hat && hat.hood)) || FALLS.has(st)) hairBehindFront(P, st, hr);
   /* legs and boots: feet on rows 81-89, as the small hero's rows 27-29 */
   const legs = spec(o.legs), lt = legs ? (legs.type || 'plate') : null, lr = legs ? (lt === 'plate' ? metal(legs.col) : soft(legs.col)) : pants;
   for (const x of [25, 39]) { P.rect(x, 67, 9, 16, lr); P.line(x + 7, 69, x + 7, 81, lr.lo); }
@@ -405,12 +645,15 @@ function front72(o = {}) {
   else if (bt === 'vest') { P.line(35, 48, 35, 60, br.lo); P.line(36, 48, 36, 60, br.lo); for (let y = 48; y <= 59; y += 3) { P.fix(32, y, '#e8dcc0'); P.fix(39, y, '#e8dcc0'); } for (let y = 47; y < 66; y += 5) { P.fix(23, y, br.lo); P.fix(48, y + 2, br.lo); } }
   else if (bt === 'plate') { P.ell(21.75, 48.75, 6.9, 5.1, br); P.ell(50.25, 48.75, 6.9, 5.1, br); P.ell(36, 53.25, 10.5, 6.9, br); P.line(35, 48, 35, 62, br.lo); P.line(36, 48, 36, 62, br.hi);
     P.pts([[28, 50], [27, 51], [28, 52]], br.gl); for (const x of [24, 47]) P.fix(x, 57, mix(body.col, '#1a1838', .4)); }
+  else if (garb) { ctx.br = br; garb.front(P, ctx); }
   else { /* the tunic's neck opening and its lacing */
     P.poly([[32, 45], [40, 45], [36, 51]], ramp(tunic.lo)); P.line(32, 45, 36, 50, tunic.out); P.line(39, 45, 36, 50, tunic.out);
     P.pts([[34, 47], [37, 47], [35, 48], [36, 48]], '#e8dcc0'); for (let y = 51; y < 62; y += 4) { P.fix(25, y, tunic.lo); P.fix(46, y + 2, tunic.lo); } }
-  if (bt !== 'robe') { P.rect(21, 61, 30, 4, belt); P.line(21, 64, 50, 64, belt.lo); P.rect(33, 61, 6, 4, R.gold); P.pts([[35, 62], [36, 62], [35, 63], [36, 63]], '#8a5a1a'); P.fix(33, 61, R.gold.gl);
+  if (garb && typeof garb.belt === 'string') { const rp = ramp(garb.belt === 'rope' ? '#d8c088' : '#8a7a50'); P.cap(21, 62.5, 51, 62.5, 2.6, rp, 2); P.ell(31, 63, 2, 2, rp); P.cap(30.5, 64, 29, 72, 1.8, rp, 2); P.cap(32, 64, 33, 70, 1.8, rp, 2); }
+  else if (bt !== 'robe' && !(garb && garb.belt === false)) { P.rect(21, 61, 30, 4, belt); P.line(21, 64, 50, 64, belt.lo); P.rect(33, 61, 6, 4, R.gold); P.pts([[35, 62], [36, 62], [35, 63], [36, 63]], '#8a5a1a'); P.fix(33, 61, R.gold.gl);
     P.rect(42, 66, 6, 5, R.leather); P.line(42, 66, 47, 66, R.leather.lo); P.fix(44, 68, '#e6b84a'); }
-  if (o.cape) { const c = soft(o.cape); P.rect(18, 45, 36, 6, c); P.line(18, 50, 53, 50, c.lo); P.fix(18, 45, c.lo); P.fix(53, 45, c.lo); P.rect(33, 46, 6, 4, R.gold); P.fix(35, 47, '#8a5a1a'); P.fix(36, 48, '#8a5a1a'); }
+  if (cloak) cloak.front(P, ctx);
+  else if (o.cape) { const c = soft(o.cape); P.rect(18, 45, 36, 6, c); P.line(18, 50, 53, 50, c.lo); P.fix(18, 45, c.lo); P.fix(53, 45, c.lo); P.rect(33, 46, 6, 4, R.gold); P.fix(35, 47, '#8a5a1a'); P.fix(36, 48, '#8a5a1a'); }
   /* arms: sleeves and fists; the right one holds the weapon */
   const sleeve = body && bt !== 'vest' ? br : tunic;
   if (!wipe) { P.poly([[15, 47 + L], [21, 47 + L], [21, 63 + L], [14, 63 + L]], sleeve); P.line(14, 62 + L, 20, 62 + L, sleeve.lo); P.ell(17.25, 66.5 + L, 3.9, 3.6, sk); P.fix(18, 68 + L, sk.lo); P.fix(15, 65 + L, sk.hi); }
@@ -444,10 +687,10 @@ function front72(o = {}) {
     P.pts([[33, 40], [34, 40], [35, 40], [36, 40], [37, 40], [38, 40]], SHUT); for (const [x, y] of [[27, 43], [35, 46], [43, 43], [31, 45], [40, 45]]) P.tone(x, y, hr, 3); P.tline(30, 47, 41, 47, hr, 1); }
   else if (fg === 'f') { P.line(33, 41, 38, 41, mix(sk.out, '#b0404a', .35)); P.fix(32, 40, sk.lo); P.fix(39, 40, sk.lo); P.pts([[34, 42], [35, 42], [36, 42], [37, 42]], lipCol(sk)); }
   else { P.line(33, 41, 38, 41, sk.out); P.fix(32, 40, sk.lo); P.fix(39, 40, sk.lo); P.fix(35, 42, sk.lo); P.fix(36, 42, sk.lo); }
-  if (CUTS[st] && CUTS[st].over && !spec(o.helm)) CUTS[st].over(P, hr);                                           /* a lock across the face */
+  if (CUTS[st] && CUTS[st].over && !spec(o.helm) && !(hat && hat.hood)) CUTS[st].over(P, hr);                                           /* a lock across the face */
   /* headgear fitted to the big head; helmets are open-faced (the eyes always show) */
   const helm = spec(o.helm);
-  if (helm) { const t = helm.type || 'helm';
+  if (helm) { const t = helm.type || 'helm'; if (t !== 'crown') pressHair(P, hr, 10); /* nothing pokes through the top of a helm or hood */
     if (t === 'coif' || t === 'hood') { const c = soft(helm.col);
       P.ell(36, 27, 25.2, 24.6, c, { clip: (X, Y) => Y >= (t === 'hood' ? 0 : 6) && Y <= 47 && !(X >= 21 && X <= 50 && Y >= 24 && Y <= 44) });
       if (t === 'hood') { P.ell(35.5, 2, 3, 3, c); P.line(21, 46, 50, 46, R.gold.base); P.line(21, 23, 50, 23, c.lo); }
@@ -459,6 +702,7 @@ function front72(o = {}) {
       P.rect(12, 22, 48, 5, m); P.line(12, 26, 59, 26, m.lo); P.rect(12, 27, 6, 14, m); P.rect(54, 27, 6, 14, m);             /* dome, brim, cheek guards */
       P.line(35, 3, 35, 21, m.lo); P.line(36, 3, 36, 21, m.hi); for (const x of [15, 56]) for (const y of [24, 33]) P.fix(x, y, m.gl);
       if (t === 'horned') { const hh = ramp('#efe2c4'); P.poly([[15, 12], [3, -2], [7.5, -3], [21, 7.5]], hh); P.poly([[57, 12], [69, -2], [64.5, -3], [51, 7.5]], hh); P.line(8, 3, 14, 9, hh.lo); P.line(64, 3, 58, 9, hh.lo); } } }
+  else if (hat) { pressHair(P, hr, hat.press[0]); hat.front(P, ctx); }
   /* a shield on the left arm */
   const shield = spec(o.shield);
   if (shield) { const m = metal(shield.col), Y = L, face2 = ramp(mix(shield.col, '#c8483c', .45)), trim = mix(shield.col, '#f0e0a0', .4);
@@ -487,12 +731,15 @@ const slung = (P, sl, Y) => { const t = sl.type, col = sl.col || '#9a9aa4';
   else { const m = metal(col); P.cap(32.5, Y(27), 14, 73.5, 3.2, m); P.line(31, Y(28), 15, 73, m.gl); P.cap(27, Y(28.5), 37.5, Y(34.5), 2.4, ramp('#c8a050')); P.cap(33, Y(21), 30, Y(27), 2.6, ramp('#5a3e26')); } };
 
 function side72(o = {}) {
-  const sk = SKIN[o.skin ?? 0], hr = HAIR[o.hair ?? 1], tunic = ramp(o.tunic || '#3f7fbf'), pants = ramp('#5a4636'), boots = ramp('#3e2c22'), belt = ramp('#7a4e28');
-  const P = painter(), ex = o.expr || '', st = styleOf(o), fg = figOf(o);
+  const hat = !spec(o.helm) ? clothesOf(o, 'hat') : null, garb = !spec(o.body) ? clothesOf(o, 'tunic') : null, cloak = clothesOf(o, 'cloak');
+  const sk = SKIN[o.skin ?? 0], hr = HAIR[o.hair ?? 1], tunic = ramp(garb ? garb.main : o.tunic || '#3f7fbf'), pants = ramp('#5a4636'), boots = ramp('#3e2c22'), belt = ramp('#7a4e28');
+  const P = painter(), ex = o.expr || '', st = tuckOf(styleOf(o), !!(spec(o.helm) || hat)), fg = figOf(o);
   const wk = o.walk != null ? ((o.walk % 4) + 4) % 4 : -1, pose = wk < 0 && POSTURE[o.posture] ? o.posture : 'stand', dy = (POSTURE[pose] || POSTURE.stand).dy * KF;
   const hu = ex === 'stretch' || wk === 1 || wk === 3 ? -3 : 0, Y = y => y + dy + hu; /* the head and chest; a passing step lifts them, a stretch lifts the chin */
+  const ctx = { sk, hr, fg, Y, dy, wk };
+  if (cloak) cloak.back(P, ctx);
   if (wk >= 0 && o.sling) slung(P, o.sling, Y);
-  if (o.cape) P.poly([[24, Y(42)], [34.5, Y(42)], [28.5, 90], [12, 87]], soft(o.cape));
+  if (!cloak && o.cape) P.poly([[24, Y(42)], [34.5, Y(42)], [28.5, 90], [12, 87]], soft(o.cape));
   /* legs: the far leg a shade darker, drawn first; the near leg over it */
   const legsC = spec(o.legs), legT = legsC ? (legsC.type || 'plate') : null, lr = legsC ? (legT === 'plate' ? metal(legsC.col) : soft(legsC.col)) : pants;
   const far = legT === 'plate' ? metal(mix(lr.base, '#1a1838', .3)) : ramp(mix(lr.base, '#1a1838', .3)), farBoot = ramp(mix(boots.base, '#1a1838', .3));
@@ -527,8 +774,11 @@ function side72(o = {}) {
   if (bt === 'robe') { P.poly([[22.5, 60 + dy], [46.5, 60 + dy], [52.5, Math.min(86, 82 + dy)], [18, Math.min(86, 82 + dy)]], br); P.line(18, Math.min(85, 81 + dy), 51, Math.min(85, 81 + dy), R.gold.base); P.line(40.5, Y(45), 45, Math.min(84, 80 + dy), R.gold.base); }
   else if (bt === 'plate') { P.ell(31.5, Y(45.75), 6.6, 4.5, br); P.pts([[29, Y(43)], [28, Y(44)]], br.gl); P.line(44, Y(48), 44, Y(59), br.hi); P.ell(41.25, Y(54.75), 5.4, 6.6, br); P.fix(39, Y(51), br.gl); }
   else if (bt === 'vest') { for (let y = Y(46); y <= Y(58); y += 3) P.fix(42, y, '#e8dcc0'); P.line(41, Y(45), 41, Y(59), br.lo); }
+  else if (garb) { ctx.br = br; garb.side(P, ctx); }
   else { P.pts([[41, Y(43)], [40, Y(44)], [41, Y(44)]], tunic.out); P.fix(40, Y(45), tunic.lo); P.fix(41, Y(46), '#e8dcc0'); P.fix(27, Y(51), tunic.lo); P.fix(28, Y(57), tunic.lo); }
-  if (bt !== 'robe') { P.rect(24, 60 + dy, 22.5, 4, belt); P.line(24, 63 + dy, 45, 63 + dy, belt.lo); P.rect(40.5, 60 + dy, 5, 4, R.gold); P.fix(41, 60 + dy, R.gold.gl); P.fix(43, 61 + dy, '#8a5a1a'); P.rect(25.5, 63 + dy, 6, 6, R.leather); P.line(25.5, 63 + dy, 31, 63 + dy, R.leather.lo); }
+  if (garb && typeof garb.belt === 'string') { const rp = ramp(garb.belt === 'rope' ? '#d8c088' : '#8a7a50'); P.cap(24, 61.5 + dy, 46, 61.5 + dy, 2.6, rp, 2); P.ell(44.5, 62 + dy, 2, 2, rp); P.cap(45, 63 + dy, 46.5, 71 + dy, 1.8, rp, 2); }
+  else if (bt !== 'robe' && !(garb && garb.belt === false)) { P.rect(24, 60 + dy, 22.5, 4, belt); P.line(24, 63 + dy, 45, 63 + dy, belt.lo); P.rect(40.5, 60 + dy, 5, 4, R.gold); P.fix(41, 60 + dy, R.gold.gl); P.fix(43, 61 + dy, '#8a5a1a'); P.rect(25.5, 63 + dy, 6, 6, R.leather); P.line(25.5, 63 + dy, 31, 63 + dy, R.leather.lo); }
+  if (cloak) cloak.fore(P, ctx);
   /* the near arm: swinging against the near leg while walking, or hanging at the side (o.arm); the work rig draws its own */
   if ((wk >= 0 && !o.noArm) || (wk < 0 && o.arm && ex !== 'wipe')) { const sw = wk >= 0 ? [-1, 0, 1, 0][wk] : 0, hx = 35.25 + sw * 9, hy = Y(65.25) - Math.abs(sw) * 3;
     P.cap(33, Y(46), hx - .5, hy - 3, 7.5, br); P.ell(hx + .75, hy + 1, 3.9, 3.6, sk); P.fix(hx + 2, hy + 2, sk.lo); P.fix(hx, hy - 1, sk.hi); }
@@ -552,7 +802,7 @@ function side72(o = {}) {
   if (fg === 'm') P.rect(32, Y(39), 10, 2, sk);
   /* headgear fitted to the side view */
   const helm = spec(o.helm);
-  if (helm) { const t = helm.type || 'helm';
+  if (helm) { const t = helm.type || 'helm'; if (t !== 'crown') pressHair(P, hr, Y(9));
     if (t === 'coif' || t === 'hood') { const c = soft(helm.col);
       P.ell(34.5, Y(24.75), 20.4, 21.6, c, { clip: (X, Yy) => Yy >= (t === 'hood' ? Y(1) : Y(6)) && Yy <= Y(44) && !(X >= 39 && Yy >= Y(19.5) && Yy <= Y(42)) });
       if (t === 'hood') P.poly([[15, Y(15)], [6, Y(24)], [16.5, Y(27)]], c); for (let y = Y(20); y <= Y(42); y += 3) P.fix(39, y, c.lo);
@@ -564,6 +814,7 @@ function side72(o = {}) {
       P.rect(15, Y(21), 40.5, 4.5, m); P.line(15, Y(24), 55, Y(24), m.lo); P.rect(16.5, Y(25.5), 9, 13.5, m); P.fix(18, Y(27), m.gl); P.fix(18, Y(36), m.gl); P.fix(17, Y(27), m.hi);
       P.rect(48, Y(25.5), 2, 9, m);                                                                                 /* the nasal */
       if (t === 'horned') { const hh = ramp('#efe2c4'); P.poly([[21, Y(9)], [9, Y(-3)], [13.5, Y(-4.5)], [27, Y(4.5)]], hh); P.line(14, Y(-1), 20, Y(5), hh.lo); } } }
+  else if (hat) { pressHair(P, hr, Y(hat.press[1])); hat.side(P, ctx); }
   /* the brow wipe: the near arm up, the forearm across the forehead, a bead of sweat flicked off */
   if (ex === 'wipe') { P.cap(37.5, Y(49.5), 46.5, Y(37.5), 6.5, br); P.cap(46.5, Y(37.5), 47, Y(25.5), 6.5, br); P.ell(46.5, Y(21), 4.6, 3.2, sk); P.pts([[61, Y(13)], [62, Y(13)]], '#cfe8f2'); P.fix(63, Y(11), '#ffffff'); }
   return P.s;
@@ -582,17 +833,25 @@ const atM = (m, make) => () => { const was = M; M = m; try { const s = make(); i
 const drawM = (what, key, m, make) => { m = Math.max(1, Math.round(m) || 1); if (m === 1) return draw(what, key, make);
   const t0 = performance.now(), k = 'm' + m + ':' + key, u = A.fineUrl(k, KF * m, atM(m, make)); if (A.fineNote && !seen.has(k)) { seen.add(k); A.fineNote({ what, key: k.slice(0, 48), k: KF * m, ms: +(performance.now() - t0).toFixed(1) }); } return u; };
 /* the head and shoulders, 16 x 16 logical (48 x 48 art px) out of the front drawing: the portrait, the map's marker */
-const crop = (o, w, h, ox, oy) => { const full = front72(o), s = A.fineSpr(w, h, 1); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = full.px[(y + oy) * W + x + ox]; if (p) s.px[y * w + x] = p; } return s; };
+const crop = (o, w, h, ox, oy, make = front72) => { const full = make(o), s = A.fineSpr(w, h, 1); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = full.px[(y + oy) * W + x + ox]; if (p) s.px[y * w + x] = p; } return s; };
 const bustUrl = o => draw('herobust', 'herobust72:' + JSON.stringify(o), () => crop(o, 48, 48, 12, 0));
 /* a 32 x 32 crop round the face, shown 1:1 (the face swatches on the title card) */
 const faceUrl = o => A.url('heroface72:' + JSON.stringify(o), () => crop(o, 32, 32, 20, 14));
 /* a 64 x 64 head and shoulders, shown 1:1 on a card (the barber's cuts, js/barber.js) */
 const head64Url = o => A.url('herohead72:' + JSON.stringify(o), () => crop(o, 64, 64, 4, 0));
+/* a 64 x 64 card of one of the tailor's pieces on the hero (js/wardrobe.js): a hat on the head and shoulders, a tunic
+   from the chin to the boots, a cloak from the side, falling down the back */
+const CROP64 = { hat: [4, 0, front72], tunic: [4, 40, front72], cloak: [2, 36, o => side72(Object.assign({}, o, { arm: true }))] };
+const crop64Url = (o, kind) => { const [ox, oy, make] = CROP64[kind] || CROP64.hat; return A.url('herocrop72:' + kind + JSON.stringify(o), () => crop(o, 64, 64, ox, oy, make)); };
 
 A.HERO_STYLES = HAIR_STYLES; A.HERO_FIGURES = FIGURES;
+/* the tailor's pieces by kind (js/wardrobe.js sells them): hat, tunic, cloak */
+A.HERO_CLOTHES = Object.fromEntries(Object.entries(CLOTHES).map(([id, c]) => [id, c.kind]));
+/* the rows a hat presses the hair under, front and profile (tests/wardrobe.cjs checks nothing pokes through) */
+A.HERO_HAT_PRESS = Object.fromEntries(Object.entries(CLOTHES).filter(([, c]) => c.kind === 'hat').map(([id, c]) => [id, c.press]));
 A.hero72 = front72; A.heroSide72 = side72; A.HERO72 = { W, H, K: KF };
 A.heroFine = front72; A.heroSideFine = side72; /* the old names: the fine hero is now the one hero */
-if (FINE) { A.heroUrl24 = keep.heroUrl; A.heroSideUrl24 = keep.heroSideUrl; A.heroUrl = frontUrl; A.heroSideUrl = sideUrl; A.heroBust72Url = bustUrl; A.heroFace72Url = faceUrl; A.heroHead64Url = head64Url; }
+if (FINE) { A.heroUrl24 = keep.heroUrl; A.heroSideUrl24 = keep.heroSideUrl; A.heroUrl = frontUrl; A.heroSideUrl = sideUrl; A.heroBust72Url = bustUrl; A.heroFace72Url = faceUrl; A.heroHead64Url = head64Url; A.heroCrop64Url = crop64Url; }
 /* the fine hero's urls (the house, the title card): the same drawing */
 A.heroFineUrl = (o, m = 1) => (FINE ? drawM('hero', 'hero72:' + JSON.stringify(o), m, () => front72(o)) : A.url('herofine24:' + JSON.stringify(o), () => A.hero(o)));
 A.heroSideFineUrl = (o, m = 1) => (FINE ? drawM('heroside', 'heroside72:' + JSON.stringify(o), m, () => side72(o)) : A.url('herosidefine24:' + JSON.stringify(o), () => A.heroSide(o)));
