@@ -1745,6 +1745,8 @@ levels; that needs play.
   (`js/market_day.js`, `tests/market-day.cjs`; automated browsers need `localStorage['idlewick.market'] = '1'`).
 - **Decor and fittings** (`js/decor.js`, `tests/decor.cjs`): 42 cosmetic pieces, six spots a room; furniture is now
   called Fittings and repriced by tier.
+- **Barber** (`js/barber.js`, `tests/barber.cjs`; 13 Dec 2026): a Barber category in every town's shop; eight town cuts
+  (drawn in `js/pixel_hero_fine.js` `CUTS`) and eight dyes, bought once in their town, saved in `S.barber`.
 - **Legends listed** (`js/collection.js`, `tests/legend-list.cjs`): every legend under Collection → Lucky finds; Welcome
   Back reports counts and finds made while away.
 - **Near-level kill achievements and a saved bell** (5 Dec 2026; `js/engine.js` `kill()`, `js/state.js`, `js/fx.js`,

@@ -108,7 +108,7 @@ const slotSpec = (slot, id) => { const it = id && D.ITEMS[id]; if (!it) return n
   return null; };
 const heroOpts = (look, extra = {}) => {
   const o = Q.heroLook ? Q.heroLook(look || (Q.S && Q.S.look) || {}) : { eq: {} }, eq = o.eq || {}, L = look || (Q.S && Q.S.look) || {};
-  return Object.assign({ face: L.face || 'bright', style: L.style || 'tousled', gender: L.gender || 'n', skin: nearest(D.LOOKS.skin, o.skin), hair: nearest(D.LOOKS.hair, o.hair), tunic: o.tunic || '#3f7fbf',
+  return Object.assign({ face: L.face || 'bright', style: L.style || 'tousled', gender: L.gender || 'n', skin: nearest(D.LOOKS.skin, o.skin), hair: nearest(D.LOOKS.hair.concat(D.LOOKS.dyes || []), o.hair), tunic: o.tunic || '#3f7fbf',
     helm: slotSpec('head', eq.head), body: slotSpec('body', eq.body), legs: slotSpec('legs', eq.legs), shield: slotSpec('shield', eq.shield), weapon: slotSpec('weapon', eq.weapon), cape: o.cape ? o.cape.col : null }, extra);
 };
 const heroUrl = (look, extra) => A.heroUrl(heroOpts(look, extra));
@@ -153,6 +153,12 @@ Q.heroBustUrl = look => { if (A.heroBust72Url) return A.heroBust72Url(heroOpts(l
 Q.heroUrl = Q.heroBustUrl;
 /* the face alone (32 x 32 art px of the 72 x 96 drawing, shown 1:1: the face swatches at character creation) */
 Q.heroFaceUrl = look => A.heroFace72Url ? A.heroFace72Url(heroOpts(look)) : Q.heroBustUrl(look);
+/* the barber's mirror (js/barber.js): the hero bareheaded and empty-handed, so the hair shows; the 72 x 96 drawing
+   front or side, and a 64 x 64 head and shoulders for the cut cards */
+const bare = look => heroOpts(look, { helm: null, shield: null, weapon: null });
+Q.heroMirrorUrl = (look, view = 'front') => { const o = bare(look); if (view === 'front') return A.heroFineUrl ? A.heroFineUrl(o) : A.heroUrl(o);
+  const k = { face: o.face, style: o.style, gender: o.gender, skin: o.skin, hair: o.hair, tunic: o.tunic, body: o.body, legs: o.legs, cape: o.cape, arm: true }; return A.heroSideFineUrl ? A.heroSideFineUrl(k) : A.heroSideUrl(k); };
+Q.heroHeadUrl = look => (A.heroHead64Url ? A.heroHead64Url(bare(look)) : Q.heroBustUrl(look));
 /* the bust in an idle-life frame (blink; polish stage 4, js/life.js: the hero's marker on the map) */
 Q.heroBustFrameUrl = (look, frame) => { if (!frame) return Q.heroBustUrl(look); const o = heroOpts(look, { expr: frame }); if (A.heroBust72Url) return A.heroBust72Url(o); const k = 'bust:' + JSON.stringify(o); return A.url(k, () => { const full = A.hero(o), s = A.Spr(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const p = full.px[y * 24 + x + 4]; if (p) s.px[y * 16 + x] = p; } return s; }); };
 UI.portrait = (size = 48, cls = '') => `<span class="portrait px-portrait ${cls}" style="width:${size}px;height:${size}px"><img class="pxa" src="${Q.heroBustUrl(Q.S && Q.S.look)}" width="${size}" height="${size}" alt="Your hero"></span>`;

@@ -111,15 +111,177 @@ const frontWeapon = (P, wpn, hx, hy) => {
    (pulled back, the tail behind), bun (pulled up into a bun) and curly. The figure, 'm', 'f' or 'n', changes the face
    and the build a little: brows, lashes and lips, the jaw, the shoulders; the joints the work rig and the stage use
    never move. */
-const HAIR_STYLES = ['sides', 'short', 'tousled', 'long', 'ponytail', 'bun', 'curly'];
 const FIGURES = ['m', 'f', 'n'];
 const grooves = (P, hr, list, lv = 1) => { for (const [x0, y0, x1, y1] of list) P.tline(x0, y0, x1, y1, hr, lv); };
 const curls = (P, hr, HV, list) => { for (const [x, y, r] of list) { P.ell(x, y, r, r, hr, { vol: HV }); P.pts([[Math.round(x + r * .2), Math.round(y)], [Math.round(x + r * .2), Math.round(y + r * .5)]], hr.lo); } };
+
+/* ---------- the town barbers' cuts (owner, 13 Dec 2026: a barber in every town, one cut of its own each; js/barber.js
+   sells them). Drawn like the seven: one lit volume per head of hair, grooves between locks, a few lit strands, front
+   and profile matched like for like. Each cut has: behind (the front view, before the body), front (after the face's
+   skin), over (after the eyes: a lock across the face), line (its hairline on the brow), back and fore (the profile,
+   before and after the ear). ---------- */
+const SOOT = ramp('#3a302c'), TAR = ramp('#2c2622'), NAVY = ramp('#2e3e72'), TIE = ramp('#7a3a3a'), THONG = ramp('#7a4e28');
+/* a plait along a path: short strokes leaning one way then the other, each lit with the head (HV), a groove between */
+const plait = (P, hr, HV, pts, w = 7) => { const seg = []; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(L / 3.6));
+    for (let j = 0; j < n; j++) seg.push([ax + (bx - ax) * j / n, ay + (by - ay) * j / n, (bx - ax) / L, (by - ay) / L]); }
+  for (let i = 0; i < pts.length - 1; i++) P.cap(...pts[i], ...pts[i + 1], w, hr, 0);                      /* the band, in shadow between the strands */
+  /* the strands: each crosses the band on a slant, leaning one way then the other (the herringbone of a plait), each
+     with its own light on the upper edge and its shadow on the lower */
+  seg.forEach(([x, y, dx, dy], i) => { const s = i & 1 ? 1 : -1, nx = -dy * s, ny = dx * s, h = w * .5 - 2.2;
+    const ax = x + nx * h - dx * 1.2, ay = y + ny * h - dy * 1.2, bx = x - nx * h * .2 + dx * 2.2, by = y - ny * h * .2 + dy * 2.2;
+    P.cap(ax, ay, bx, by, 3.8, hr, 2); P.cap(ax - .6, ay - .8, bx - .6, by - .8, 1.6, hr, 3); P.tone(Math.floor(ax), Math.floor(ay - 1), hr, 4); }); };
+/* a wave: curls stepping down a line, swinging out and back (the king's cut) */
+const wave = (P, hr, HV, x, y0, y1, sw, r, dir = 1) => { const list = []; for (let y = y0, i = 0; y <= y1; y += r * 1.3, i++) list.push([x + (i & 1 ? sw : 0) * dir, y, r]); curls(P, hr, HV, list); };
+/* close-cropped stubble over skin: a sparse checker of the hair's shadow inside an ellipse */
+const stubble = (P, hr, sk, cx, cy, rx, ry, keep) => { const a = mix(sk.base, hr.lo, .3), b = mix(sk.lo, hr.lo, .35);
+  for (let Y = Math.floor(cy - ry); Y <= cy + ry; Y++) for (let X = Math.floor(cx - rx); X <= cx + rx; X++) {
+    const nx = (X + .5 - cx) / rx, ny = (Y + .5 - cy) / ry; if (nx * nx + ny * ny > 1 || !keep(X, Y)) continue; const h = (((X * 73856093) ^ (Y * 19349663)) >>> 0) % 9; if (h < 3) P.fix(X, Y, nx * -.6 + ny * -.7 > .1 ? a : b); } };
+const CUTS = {
+  /* Willowbrook: hat hair, permanently. A flat top where the hat sat, the band's dent round it, the sides kicked out */
+  hathair: {
+    front(P, hr, sk) { const HV = [36, 20, 24, 19]; P.shade(20, 21, 32, 3, sk, 1);
+      P.ell(36, 19, 21.5, 11, hr, { vol: HV, clip: (X, Y) => Y >= 9 }); P.ell(36, 13, 17, 5, hr, { vol: HV, clip: (X, Y) => Y >= 9 });
+      for (const [x0, y0, x1, y1, w] of [[20, 17, 9.5, 20.5, 7], [17.5, 21, 11, 27.5, 6], [52, 17, 62.5, 20.5, 7], [54.5, 21, 61, 27.5, 6]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+      for (const [x0, y0, x1, y1, w] of [[23, 16, 22, 22.5, 6.5], [28.5, 16, 29, 22, 7], [34, 16, 35.5, 21.5, 7], [40, 16, 42, 21.5, 6.5], [46, 16, 48.5, 22, 6]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+      P.tline(18, 15, 54, 15, hr, 1); P.tline(20, 16, 52, 16, hr, 0); P.tline(21, 10, 51, 10, hr, 4); P.tline(19, 14, 53, 14, hr, 3);
+      grooves(P, hr, [[26, 17, 25.5, 21], [31.5, 17, 32, 20.5], [37, 17, 38.5, 20.5], [43, 17, 45, 21], [14, 22, 12, 26], [58, 22, 60, 26]]);
+      grooves(P, hr, [[24, 11, 30, 11], [40, 11, 47, 11], [12, 19, 15, 18]], 4); },
+    line: { y: 21, x0: 21, jag: [0, 1, 0, 1.5] },
+    back(P, hr, sk, Y) { const HV = [34, Y(20), 22, 19];
+      P.ell(34, Y(17), 18, 10, hr, { vol: HV, clip: (X, Yy) => Yy >= Y(9) }); P.ell(33, Y(13), 14, 5, hr, { vol: HV, clip: (X, Yy) => Yy >= Y(9) });
+      P.lock(21, Y(17), 10.5, Y(19.5), 7.5, hr, HV); P.lock(21.5, Y(22), 12, Y(28.5), 6.5, hr, HV); P.cap(24, Y(18), 23, Y(30), 7, hr, { vol: HV });
+      P.tline(17, Y(15), 50, Y(15), hr, 1); P.tline(18, Y(16), 49, Y(16), hr, 0); P.tline(20, Y(10), 46, Y(10), hr, 4); P.tline(17, Y(14), 50, Y(14), hr, 3);
+      grooves(P, hr, [[16, Y(20), 13, Y(23)], [23, Y(21), 22, Y(28)]]); grooves(P, hr, [[24, Y(11), 32, Y(11)]], 4); },
+    fore(P, hr, sk, Y) { const HV = [34, Y(20), 22, 19]; P.shade(40, Y(18), 12, 3, sk, 1);
+      for (const [x0, y0, x1, y1, w] of [[38, 15, 45, 19.5, 6.5], [43, 15.5, 50.5, 19, 5.5], [48, 16, 54.5, 14, 4.5]]) P.lock(x0, Y(y0), x1, Y(y1), w, hr, HV);
+      P.tline(40, Y(15), 51, Y(15), hr, 1); grooves(P, hr, [[42, Y(17), 45, Y(19)]]); } },
+  /* Mossbarrow: the crown braid. Pulled back smooth, one plait laid round the head like a wreath */
+  crownbraid: {
+    front(P, hr, sk) { const HV = [36, 20, 24, 19]; pulledBack(P, hr, sk);
+      plait(P, hr, HV, [[15.5, 25], [17, 17], [22, 10.5], [29, 6.5], [36, 5.5], [43, 6.5], [50, 10.5], [55, 17], [56.5, 25]]); },
+    line: { y: 18, x0: 22 },
+    back(P, hr, sk, Y) { const HV = [34, Y(20), 22, 19]; pulledBackSide(P, hr, sk, Y);
+      plait(P, hr, HV, [[27, Y(30)], [25.5, Y(23)], [26.5, Y(16)], [30.5, Y(10)], [36, Y(6.5)], [42, Y(6)]]); },
+    fore(P, hr, sk, Y) { const HV = [34, Y(20), 22, 19]; P.shade(41, Y(16), 9, 3, sk, 1); P.lock(37, Y(11), 48, Y(16), 5.5, hr, HV); } },
+  /* Saltmere: the tarred pigtail. Slicked back, a stiff queue at the nape bound in tarred cord and a navy ribbon */
+  pigtail: {
+    behind(P, hr) { const QV = [57, 28, 8, 22]; P.lock(55, 17, 62.5, 49, 8, hr, QV); P.cap(61.3, 44.5, 62.5, 50, 3.2, TAR, 1);
+      for (const t of [.3, .62]) { const x = 55 + 7.5 * t, y = 17 + 32 * t; P.tline(x - 3, y - .5, x + 3, y + 1, TAR, 1); }
+      grooves(P, hr, [[57, 22, 60, 40]], 4); P.ell(52.5, 14, 2.6, 2.2, NAVY); P.ell(57, 13.5, 2.6, 2.2, NAVY); P.ell(55, 15.5, 1.8, 1.8, NAVY); P.fix(52, 13, NAVY.hi); },
+    front(P, hr, sk) { pulledBack(P, hr, sk); grooves(P, hr, [[27, 12, 33, 9], [45, 12, 39, 9]], 4); },
+    line: { y: 18, x0: 22 },
+    back(P, hr, sk, Y) { const QV = [16, Y(32), 8, 18]; pulledBackSide(P, hr, sk, Y);
+      P.lock(20.5, Y(19), 11, Y(51), 8.5, hr, QV); P.cap(12.5, Y(46), 11, Y(51), 3.2, TAR, 1);
+      for (const t of [.3, .62]) { const x = 20.5 - 9.5 * t, y = 19 + 32 * t; P.tline(x - 3.5, Y(y - 1), x + 3, Y(y + .5), TAR, 1); }
+      grooves(P, hr, [[18, Y(24), 14, Y(40)]], 4); grooves(P, hr, [[20, Y(25), 16, Y(42)]], 1);
+      P.ell(17, Y(15.5), 2.8, 2.4, NAVY); P.ell(16.5, Y(21.5), 2.8, 2.4, NAVY); P.ell(19.5, Y(18.5), 2, 2, NAVY); P.fix(16, Y(14.5), NAVY.hi); P.fix(19, Y(18), NAVY.hi); },
+    fore(P, hr, sk, Y) { const HV = [34, Y(20), 22, 19]; P.shade(41, Y(16), 9, 3, sk, 1); P.lock(36, Y(11), 48, Y(15.5), 5.5, hr, HV); P.tline(39, Y(11), 46, Y(13), hr, 4); } },
+  /* Ironpeak Hold: the miner's crop. Sides shaved to stubble, a strip on top pulled into a knot clear of the lamp */
+  topknot: {
+    front(P, hr, sk) { const HV = [36, 14, 18, 14];
+      P.ell(36, 23, 20, 11.5, sk, { min: 2, clip: (X, Y) => Y <= 28 }); P.shade(20, 22, 32, 2, sk, 1);
+      stubble(P, hr, sk, 36, 23, 20, 11.5, (X, Y) => Y <= 25 && (Y <= 20 || X < 22 || X > 50));
+      P.ell(36, 13, 11.5, 6.5, hr, { vol: HV });
+      for (const [x0, y0, x1, y1, w] of [[27, 19, 32.5, 7, 6], [32.5, 19, 35, 6, 6.5], [39.5, 19, 37, 6, 6.5], [45, 19, 39.5, 7, 6]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+      P.ell(36, 3.5, 5.5, 4, hr, { vol: [35, 2, 6, 5] }); P.rect(32, 6.5, 8, 2, THONG); P.fix(33, 6, THONG.hi); P.lock(37, 1, 41.5, 0, 3, hr, [35, 2, 6, 5]);
+      grooves(P, hr, [[30.5, 17, 33.5, 9], [36, 17, 36, 9], [41.5, 17, 38.5, 9], [34, 2, 37, 1]]); grooves(P, hr, [[29, 15, 31, 10], [33, 3, 34, 1]], 4); },
+    line: { y: 19, x0: 27 },
+    back(P, hr, sk, Y) { const HV = [36, Y(12), 14, 12];
+      P.ell(36, Y(20), 17, 12.5, sk, { min: 2, clip: (X, Yy) => Yy <= Y(32) }); stubble(P, hr, sk, 36, Y(20), 17, 12.5, (X, Yy) => Yy <= Y(17) || (X <= 36 && Yy <= Y(31)));
+      P.ell(37, Y(11), 11, 5.5, hr, { vol: HV });
+      for (const [x0, y0, x1, y1, w] of [[46, Y(15), 36, Y(6), 6], [39, Y(15), 33, Y(6), 6], [29, Y(13), 31, Y(5.5), 5.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+      P.ell(32, Y(3.5), 5, 4, hr, { vol: [31, Y(2), 6, 5] }); P.rect(34, Y(4), 2, 5, THONG); P.lock(29, Y(2), 25, Y(-.5), 3, hr, [31, Y(2), 6, 5]);
+      grooves(P, hr, [[42, Y(13), 35, Y(8)], [36, Y(13), 33, Y(8)]]); grooves(P, hr, [[40, Y(9), 44, Y(10)]], 4); },
+    fore() {} },
+  /* Gloomfen: lank fen hair, long and straight, one heavy lock over an eye */
+  fenlank: {
+    behind(P, hr) { const HV = [36, 26, 26, 32]; P.ell(36, 28, 22, 17, hr, { vol: HV }); P.rect(14, 28, 44, 26, hr);
+      for (const [x, y] of [[16, 56], [22, 58], [28, 55.5], [44, 55.5], [50, 58], [56, 56]]) P.cap(x, 50, x, y, 5.5, hr, { vol: HV }); },
+    front(P, hr, sk) { const HV = [36, 20, 24, 19]; P.shade(20, 22, 32, 3, sk, 1);
+      P.ell(36, 18, 20.5, 10, hr, { vol: HV }); P.ell(36, 12.5, 16.5, 7.5, hr, { vol: HV });
+      for (const [x0, y0, x1, y1, w] of [[37, 9, 24, 24, 8], [33, 10, 20.5, 21, 6]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+      P.cap(18, 14, 15.5, 54, 7.5, hr, { vol: HV }); P.cap(54, 14, 56.5, 54, 7.5, hr, { vol: HV }); P.cap(21, 20, 19.5, 44, 4.5, hr, { vol: HV });
+      grooves(P, hr, [[16.5, 22, 15.5, 50], [55.5, 22, 56, 50], [19, 26, 18.5, 46], [53, 25, 54, 47], [33, 12, 25, 21]]); grooves(P, hr, [[25, 9, 31, 6], [17, 18, 17, 30]], 4); },
+    over(P, hr) { const HV = [44, 20, 12, 18]; P.lock(39, 9, 47, 39, 10, hr, HV); P.lock(44, 10, 51, 35, 6, hr, HV);
+      grooves(P, hr, [[41.5, 14, 45, 33], [46, 15, 49, 31]]); P.tline(40, 12, 42, 24, hr, 4); },
+    line: { y: 21, x0: 22, jag: [0, 1, 0, 2] },
+    back(P, hr, sk, Y) { const HV = [34, Y(20), 22, 19];
+      P.ell(34, Y(16.5), 17.5, 10, hr, { vol: HV }); P.ell(32, Y(12), 14, 8.5, hr, { vol: HV });
+      P.lock(24, Y(12), 18, Y(57), 13, hr, HV); P.lock(30, Y(14), 26, Y(56), 9.5, hr, HV); P.cap(20, Y(50), 19, Y(57), 4, hr, { vol: HV });
+      grooves(P, hr, [[22, Y(18), 19, Y(50)], [27, Y(20), 25, Y(50)], [24.5, Y(24), 22.5, Y(52)]]); grooves(P, hr, [[25, Y(8), 32, Y(5)], [20, Y(20), 19, Y(34)]], 4); },
+    fore(P, hr, sk, Y) { const HV = [44, Y(22), 12, 16]; P.shade(40, Y(18), 12, 3, sk, 1);
+      P.lock(38, Y(10), 48.5, Y(35), 10.5, hr, HV); P.lock(43, Y(11), 50.5, Y(27), 6, hr, HV);
+      grooves(P, hr, [[41, Y(15), 45.5, Y(30)], [45, Y(15), 48.5, Y(23)]]); P.tline(39, Y(12), 42, Y(20), hr, 4); } },
+  /* Emberfall Citadel: the flame crest. Swept up and back into licks of flame, the tips singed black */
+  flamecrest: {
+    front(P, hr, sk) { const HV = [36, 18, 24, 20]; P.shade(20, 20, 32, 3, sk, 1);
+      P.ell(36, 18.5, 20.5, 10, hr, { vol: HV }); P.cap(18, 15, 16.5, 26, 5.5, hr, { vol: HV }); P.cap(54, 15, 55.5, 25, 5.5, hr, { vol: HV });
+      const licks = [[23, 18, 15, 3, 8], [30, 17, 26, 0, 8.5], [36, 17, 37.5, -1, 9], [42, 17, 47, 0, 8.5], [49, 18, 57, 3, 8]];
+      for (const [x0, y0, x1, y1, w] of licks) P.lock(x0, y0, x1, y1, w, hr, HV);
+      for (const [x0, y0, x1, y1, w] of [[27, 17, 21.5, 7, 5], [40, 16, 42, 4, 5], [46, 17.5, 52, 8, 4.5]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+      for (const [, , x1, y1] of licks) { const dx = Math.sign(x1 - 36); P.dot(x1, y1 + 1, SOOT); P.dot(x1 - dx, y1 + 2, SOOT); P.tone(x1 - dx, y1 + 3, SOOT, 3); }
+      grooves(P, hr, [[25, 17, 19, 6], [32, 16, 29, 4], [38.5, 16, 40, 4], [45, 16.5, 50, 5], [17, 18, 16.5, 24], [55, 18, 55.5, 23]]); grooves(P, hr, [[27, 12, 26, 6], [34, 10, 35, 3]], 4); },
+    line: { y: 20, x0: 22 },
+    back(P, hr, sk, Y) { const HV = [34, Y(18), 22, 20];
+      P.ell(34, Y(17), 17, 10, hr, { vol: HV }); P.cap(22.5, Y(14), 22, Y(30), 8, hr, { vol: HV });
+      const licks = [[46, 14, 41, 0, 8.5], [40, 13, 32, -1, 9], [33, 13, 23, 2, 8.5], [27, 15, 15, 8, 8]];
+      for (const [x0, y0, x1, y1, w] of licks) P.lock(x0, Y(y0), x1, Y(y1), w, hr, HV);
+      for (const [, , x1, y1] of licks) { P.dot(x1, Y(y1 + 1), SOOT); P.dot(x1 + 1, Y(y1 + 2), SOOT); P.tone(x1 + 1, Y(y1 + 3), SOOT, 3); }
+      grooves(P, hr, [[43, Y(12), 40, Y(3)], [36, Y(12), 31, Y(2)], [30, Y(13), 22, Y(5)], [23, Y(18), 22.5, Y(28)]]); grooves(P, hr, [[38, Y(8), 37, Y(3)]], 4); },
+    fore(P, hr, sk, Y) { const HV = [34, Y(18), 22, 20]; P.shade(41, Y(17), 10, 2, sk, 1);
+      P.lock(39, Y(16), 48, Y(4), 7, hr, HV); P.lock(45, Y(17), 52.5, Y(9), 4.5, hr, HV); P.dot(48, Y(5), SOOT); P.dot(47, Y(6), SOOT); P.dot(52, Y(10), SOOT);
+      grooves(P, hr, [[43, Y(15), 47, Y(7)]]); } },
+  /* Skyreach: the monk's tonsure. The crown shaved and shining, a ring of hair cut level all round */
+  tonsure: {
+    front(P, hr, sk) { const HV = [36, 20, 24, 14];
+      P.ell(36, 22, 19.5, 12, sk, { min: 2 }); P.pts([[28, 12], [29, 12], [30, 12], [28, 13]], sk.hi); P.fix(29, 11, '#fff6e8');
+      P.ell(36, 21, 21, 7.5, hr, { vol: HV, clip: (X, Y) => Y >= 16 - Math.abs(X - 36) * .12 });
+      P.cap(17.5, 17, 16.5, 28, 6, hr, { vol: HV }); P.cap(54.5, 17, 55.5, 28, 6, hr, { vol: HV });
+      grooves(P, hr, [[22, 19, 21.5, 23], [27, 18, 27, 23], [32, 18, 32, 23], [37, 18, 37, 23], [42, 18, 42, 23], [47, 18, 47.5, 23], [15, 20, 15, 26], [56, 20, 56.5, 26]]);
+      P.tline(21, 16, 51, 16, hr, 4); },
+    line: { y: 22, x0: 20 },
+    back(P, hr, sk, Y) { const HV = [34, Y(20), 22, 14];
+      P.ell(36, Y(21), 16.5, 11.5, sk, { min: 2 }); P.pts([[34, Y(11)], [35, Y(11)], [33, Y(12)]], sk.hi); P.fix(34, Y(10), '#fff6e8');
+      P.poly([[50, Y(15.5)], [36, Y(13.5)], [24, Y(15)], [18.5, Y(20)], [19.5, Y(33)], [26, Y(32)], [28, Y(21)], [50, Y(21)]], hr);
+      P.ell(30, Y(17), 12, 3.5, hr, { vol: HV }); P.cap(21.5, Y(18), 21.5, Y(31), 6.5, hr, { vol: HV });
+      grooves(P, hr, [[45, Y(16), 45, Y(20)], [40, Y(16), 40, Y(20)], [35, Y(15), 35, Y(20)], [29, Y(16), 28.5, Y(21)], [21, Y(21), 21, Y(29)]]); P.tline(26, Y(14.5), 48, Y(15.5), hr, 4); },
+    fore(P, hr, sk, Y) { const HV = [34, Y(20), 22, 14]; P.shade(41, Y(21.5), 10, 1, sk, 1); P.cap(44, Y(18), 50, Y(18.5), 5.5, hr, { vol: HV }); grooves(P, hr, [[47, Y(16.5), 47, Y(20)]]); } },
+  /* the Hollow Crown: the king's wave. Parted down the middle and set in deep waves to the shoulders, the ends curled */
+  kingswave: {
+    behind(P, hr) { const HV = [36, 26, 28, 30]; P.ell(36, 30, 24, 20, hr, { vol: HV }); P.rect(12, 30, 48, 20, hr);
+      curls(P, hr, HV, [[14, 51, 4.4], [21.5, 53, 4.6], [29.5, 53.5, 4.4], [42.5, 53.5, 4.4], [50.5, 53, 4.6], [58, 51, 4.4]]); },
+    front(P, hr, sk) { const HV = [36, 20, 24, 19]; P.shade(20, 22, 32, 4, sk, 1);
+      P.ell(36, 18.5, 21.5, 11, hr, { vol: HV }); P.ell(36, 12, 18, 9.5, hr, { vol: HV });
+      for (const [x0, y0, x1, y1, w] of [[35, 7, 20, 22, 9.5], [37, 7, 52, 22, 9.5], [27, 10, 17, 25, 6], [45, 10, 55, 25, 6]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+      wave(P, hr, HV, 15.5, 24, 49, 2.6, 4.4, -1); wave(P, hr, HV, 56.5, 24, 49, 2.6, 4.4, 1);
+      grooves(P, hr, [[36, 5, 36, 10], [31, 11, 24, 19], [41, 11, 48, 19]]); grooves(P, hr, [[25, 8, 32, 5], [40, 5, 46, 7.5], [20, 14, 23, 11]], 4); },
+    line: { y: 21, x0: 22, jag: [0, 1, 0, 1] },
+    back(P, hr, sk, Y) { const HV = [32, Y(22), 22, 22];
+      P.ell(34, Y(16.5), 18, 10.5, hr, { vol: HV }); P.ell(32, Y(12), 14.5, 8.5, hr, { vol: HV });
+      P.lock(25, Y(12), 19, Y(50), 15, hr, HV); P.cap(18, Y(20), 16, Y(40), 7, hr, { vol: HV }); curls(P, hr, HV, [[15, Y(44), 4.6], [17.5, Y(51), 5], [25, Y(51.5), 4.6], [29.5, Y(46), 3.8]]);
+      grooves(P, hr, [[19, Y(22), 17, Y(30)], [17, Y(31), 19.5, Y(40)], [25, Y(24), 22.5, Y(44)]]);
+      grooves(P, hr, [[23, Y(16), 21, Y(30)]]); grooves(P, hr, [[25, Y(8), 32, Y(5)], [38, Y(5), 44, Y(7.5)]], 4); },
+    fore(P, hr, sk, Y) { const HV = [34, Y(20), 22, 19]; P.shade(39, Y(19), 13, 4, sk, 1);
+      for (const [x0, y0, x1, y1, w] of [[35, 10, 44, 22, 8], [40, 10, 50, 22, 7], [46, 11.5, 52, 19, 5]]) P.lock(x0, Y(y0), x1, Y(y1), w, hr, HV);
+      curls(P, hr, HV, [[45, Y(22.5), 3.2]]); grooves(P, hr, [[39, Y(13), 42.5, Y(19.5)], [44, Y(13), 47.5, Y(19)]]); } },
+};
+/* the smooth pulled-back head the ponytail and bun share, for the cuts that start from it */
+const pulledBack = (P, hr, sk) => { const HV = [36, 20, 24, 19];
+  P.ell(36, 18.5, 21, 11, hr, { vol: HV }); P.ell(36, 12, 17.5, 9.5, hr, { vol: HV }); P.shade(21, 17, 30, 3, sk, 1);
+  for (const [x0, y0, x1, y1, w] of [[36, 8, 20, 19, 9], [36, 8, 52, 19, 9]]) P.lock(x0, y0, x1, y1, w, hr, HV);
+  P.cap(19, 14, 17.5, 24, 5, hr, { vol: HV }); P.cap(53, 14, 54.5, 24, 5, hr, { vol: HV });
+  grooves(P, hr, [[33, 9, 24, 15], [39, 9, 48, 15], [36, 9, 36, 13], [24, 16, 30, 8], [29, 16, 33, 7.5], [43, 16, 39, 7.5], [48, 16, 42, 8], [20, 17, 26, 10], [52, 17, 46, 10]]); };
+const pulledBackSide = (P, hr, sk, Y) => { const HV = [34, Y(20), 22, 19];
+  P.ell(34, Y(16.5), 17.5, 10.5, hr, { vol: HV }); P.ell(32, Y(12), 14, 8.5, hr, { vol: HV });
+  P.cap(22.5, Y(13), 22, Y(27), 8, hr, { vol: HV }); grooves(P, hr, [[44, Y(12), 26, Y(15)], [42, Y(16), 26, Y(19)]]); grooves(P, hr, [[27, Y(8), 34, Y(5.5)]], 4); };
+const HAIR_STYLES = ['sides', 'short', 'tousled', 'long', 'ponytail', 'bun', 'curly', ...Object.keys(CUTS)];
+/* the styles with something behind the head that a helm leaves showing */
+const FALLS = new Set(['long', 'ponytail', 'pigtail', 'fenlank', 'kingswave']);
 /* behind the head and body (drawn first): the long hair's fall, the ponytail */
-const hairBehindFront = (P, st, hr) => { const HV = [36, 24, 26, 30];
+const hairBehindFront = (P, st, hr) => { const HV = [36, 24, 26, 30]; if (CUTS[st]) { if (CUTS[st].behind) CUTS[st].behind(P, hr); return; }
   if (st === 'long') { P.ell(36, 30, 23, 20, hr, { vol: HV }); P.rect(13, 30, 46, 22, hr); P.ell(36, 52, 23, 4, hr, { vol: HV }); }
   if (st === 'ponytail') { P.lock(54, 12, 64.5, 46, 10, hr, [58, 24, 10, 24]); P.tline(58, 20, 62, 40, hr, 1); P.tline(56, 16, 59, 24, hr, 4); } };
-const hairFront = (P, st, hr, sk) => { const HV = [36, 20, 24, 19];
+const hairFront = (P, st, hr, sk) => { const HV = [36, 20, 24, 19]; if (CUTS[st]) return CUTS[st].front(P, hr, sk);
   if (st === 'tousled') {
     P.shade(19, 23, 34, 4, sk, 1);
     P.ell(36, 18, 21.5, 11.5, hr, { vol: HV });
@@ -172,7 +334,7 @@ const hairFront = (P, st, hr, sk) => { const HV = [36, 20, 24, 19];
   else P.rect(53, 12.5, 4, 3.5, ramp('#7a3a3a'));
 };
 /* in profile: before the ear (the crown and the back of the head) and after it (the fringe) */
-const hairSide = (P, st, hr, sk, Y, part) => { const HV = [34, Y(20), 22, 19];
+const hairSide = (P, st, hr, sk, Y, part) => { const HV = [34, Y(20), 22, 19]; if (CUTS[st]) return CUTS[st][part === 'back' ? 'back' : 'fore'](P, hr, sk, Y);
   if (part === 'back') {
     if (st === 'tousled') { P.ell(34, Y(16), 18, 11, hr, { vol: HV });
       for (const [x, y, rx, ry] of [[22, 10, 5, 4.5], [29, 6.5, 6, 4.5], [38, 5.5, 6.5, 4.5], [46, 9, 5.5, 4]]) P.ell(x, Y(y), rx, ry, hr, { vol: HV });
@@ -214,6 +376,7 @@ const hairSide = (P, st, hr, sk, Y, part) => { const HV = [34, Y(20), 22, 19];
    (the sides keep falling past it), jag a ragged edge for loose hair */
 const HAIRLINE = { short: { y: 20, x0: 22 }, tousled: { y: 20.5, x0: 21, jag: [0, 1.5, .5, 2, 1] }, long: { y: 20.5, x0: 22, jag: [0, 1, 0, 1.5] },
   ponytail: { y: 18, x0: 22 }, bun: { y: 18, x0: 22 }, curly: { y: 20, x0: 21, jag: [0, 1.5, 2, 1.5, 0, 1] } };
+for (const [id, c] of Object.entries(CUTS)) HAIRLINE[id] = c.line;
 const styleOf = o => (HAIR_STYLES.includes(o.style) ? o.style : 'tousled');
 const figOf = o => (FIGURES.includes(o.gender) ? o.gender : 'n');
 const lipCol = sk => mix(sk.base, '#b0404a', .5);
@@ -222,7 +385,7 @@ const lipCol = sk => mix(sk.base, '#b0404a', .5);
 function front72(o = {}) {
   const sk = SKIN[o.skin ?? 0], hr = HAIR[o.hair ?? 1], tunic = ramp(o.tunic || '#3f7fbf'), pants = ramp('#5a4636'), boots = ramp('#3e2c22'), belt = ramp('#7a4e28');
   const P = painter(), ex = o.expr || '', L = ex === 'stretch' ? -9 : 0, wipe = ex === 'wipe', st = styleOf(o), fg = figOf(o);
-  if (!spec(o.helm) || st === 'long' || st === 'ponytail') hairBehindFront(P, st, hr);
+  if (!spec(o.helm) || FALLS.has(st)) hairBehindFront(P, st, hr);
   /* legs and boots: feet on rows 81-89, as the small hero's rows 27-29 */
   const legs = spec(o.legs), lt = legs ? (legs.type || 'plate') : null, lr = legs ? (lt === 'plate' ? metal(legs.col) : soft(legs.col)) : pants;
   for (const x of [25, 39]) { P.rect(x, 67, 9, 16, lr); P.line(x + 7, 69, x + 7, 81, lr.lo); }
@@ -281,6 +444,7 @@ function front72(o = {}) {
     P.pts([[33, 40], [34, 40], [35, 40], [36, 40], [37, 40], [38, 40]], SHUT); for (const [x, y] of [[27, 43], [35, 46], [43, 43], [31, 45], [40, 45]]) P.tone(x, y, hr, 3); P.tline(30, 47, 41, 47, hr, 1); }
   else if (fg === 'f') { P.line(33, 41, 38, 41, mix(sk.out, '#b0404a', .35)); P.fix(32, 40, sk.lo); P.fix(39, 40, sk.lo); P.pts([[34, 42], [35, 42], [36, 42], [37, 42]], lipCol(sk)); }
   else { P.line(33, 41, 38, 41, sk.out); P.fix(32, 40, sk.lo); P.fix(39, 40, sk.lo); P.fix(35, 42, sk.lo); P.fix(36, 42, sk.lo); }
+  if (CUTS[st] && CUTS[st].over && !spec(o.helm)) CUTS[st].over(P, hr);                                           /* a lock across the face */
   /* headgear fitted to the big head; helmets are open-faced (the eyes always show) */
   const helm = spec(o.helm);
   if (helm) { const t = helm.type || 'helm';
@@ -422,11 +586,13 @@ const crop = (o, w, h, ox, oy) => { const full = front72(o), s = A.fineSpr(w, h,
 const bustUrl = o => draw('herobust', 'herobust72:' + JSON.stringify(o), () => crop(o, 48, 48, 12, 0));
 /* a 32 x 32 crop round the face, shown 1:1 (the face swatches on the title card) */
 const faceUrl = o => A.url('heroface72:' + JSON.stringify(o), () => crop(o, 32, 32, 20, 14));
+/* a 64 x 64 head and shoulders, shown 1:1 on a card (the barber's cuts, js/barber.js) */
+const head64Url = o => A.url('herohead72:' + JSON.stringify(o), () => crop(o, 64, 64, 4, 0));
 
 A.HERO_STYLES = HAIR_STYLES; A.HERO_FIGURES = FIGURES;
 A.hero72 = front72; A.heroSide72 = side72; A.HERO72 = { W, H, K: KF };
 A.heroFine = front72; A.heroSideFine = side72; /* the old names: the fine hero is now the one hero */
-if (FINE) { A.heroUrl24 = keep.heroUrl; A.heroSideUrl24 = keep.heroSideUrl; A.heroUrl = frontUrl; A.heroSideUrl = sideUrl; A.heroBust72Url = bustUrl; A.heroFace72Url = faceUrl; }
+if (FINE) { A.heroUrl24 = keep.heroUrl; A.heroSideUrl24 = keep.heroSideUrl; A.heroUrl = frontUrl; A.heroSideUrl = sideUrl; A.heroBust72Url = bustUrl; A.heroFace72Url = faceUrl; A.heroHead64Url = head64Url; }
 /* the fine hero's urls (the house, the title card): the same drawing */
 A.heroFineUrl = (o, m = 1) => (FINE ? drawM('hero', 'hero72:' + JSON.stringify(o), m, () => front72(o)) : A.url('herofine24:' + JSON.stringify(o), () => A.hero(o)));
 A.heroSideFineUrl = (o, m = 1) => (FINE ? drawM('heroside', 'heroside72:' + JSON.stringify(o), m, () => side72(o)) : A.url('herosidefine24:' + JSON.stringify(o), () => A.heroSide(o)));

@@ -218,7 +218,8 @@ const R = {
   potato: ramp('#c99a5a'), leafCrop: ramp('#6ea846'), flowerPink: ramp('#e48aa8'), flowerYellow: ramp('#f0d060'), sky: ramp('#9fd0e8'), path: ramp('#cdb07a')
 };
 const SKIN = ['#f0c49a', '#d49a6e', '#a8704a', '#6e4630'].map(c => ramp(c, { lo: .26 }));
-const HAIR = ['#3a2a1e', '#6a4228', '#d6b062', '#c24a2a', '#cfd3d8'].map(c => ramp(c));
+/* the five hair colours, then the town barbers' dyes (D.LOOKS.dyes, js/barber.js) in the same order */
+const HAIR = ['#3a2a1e', '#6a4228', '#d6b062', '#c24a2a', '#cfd3d8', ...((DQ && DQ.data && DQ.data.LOOKS && DQ.data.LOOKS.dyes) || [])].map(c => ramp(c));
 
 /* ---------- faces: the shared vocabulary for eyes (drawn last, on top of the lit shapes) ----------
    kind: 'dot' (a 1 x 2 dark eye), 'shine' (2 x 2 with a catch-light), 'glow' (a coloured eye with a bright core),

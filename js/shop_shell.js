@@ -2,7 +2,7 @@
    Every shelf (shop_upgrades.js, shop_skill_updates.js, smith_workshop.js, local_standing.js, shops.js) still draws its
    own cards and detail; this wraps the finished page: the header keeps the shop's name, town and market tag, a column of
    categories replaces the two rows of tabs (Buy: Skill upgrades, Equipment, Food, Supplies, Local supplies, Rare wares;
-   Sell: Sell, Buy back), and on Skill upgrades a second column lists the skills in the rail's groups and order, each with
+   Barber; Sell: Sell, Buy back), and on Skill upgrades a second column lists the skills in the rail's groups and order, each with
    its level (or lock) and how many upgrades it can buy now. Loaded after every shop wrapper. */
 (() => {
 const Q = window.DQ, D = Q.data, UI = Q.ui, S = () => Q.S, { esc, ico } = Q;
@@ -31,6 +31,7 @@ const catsNav = () => {
     + catBtn(buy && cat === 'supplies', 'shopcategory', 'supplies', ico('bag'), 'Supplies')
     + catBtn(tab === 'local', 'shoptab', 'local', ico('town'), 'Local supplies')
     + catBtn(tab === 'rare', 'shoptab', 'rare', ico('star'), 'Rare wares')
+    + catBtn(tab === 'barber', 'shoptab', 'barber', ico('barber'), 'Barber')
     + `<span class="lr-label">Sell</span>`
     + catBtn(tab === 'sell', 'shoptab', 'sell', ico('coin'), 'Sell')
     + catBtn(tab === 'recovery', 'shoprecovery', '', ico('bag'), 'Buy back')

@@ -3053,3 +3053,30 @@ html #view .combat-x .cx-tools .btn.cwj-toggle{gap:6px}
 :root .dp-chip .dp-text b{font-weight:700!important;color:var(--ink)}
 /* a picture that ends the chip takes no item-art margin after it: the chip's own padding closes it */
 :root:root .dp-chip>.dp-ipic:last-child{margin-right:0}
+
+/* ---------- the barber (js/barber.js, owner 13 Dec 2026): cuts on the left, the mirror, dyes and the one action on the
+   right. The mirror shows the 72 x 96 hero at 2x, front and side, cropped at the sides of the drawing (never shrunk) ---------- */
+#view .barber-shop{--catalogue-card-height:150px}
+#view .barber-stock{display:flex;flex-direction:column;min-height:0}
+#view .barber-says{margin:0 0 10px;font-size:var(--fs-body);font-style:italic;color:var(--mute)}
+#view .barber-stock>.barber-cuts{flex:1 1 auto;min-height:0;overflow:auto}
+#view .barber-task{display:flex;flex-direction:column;gap:12px}
+#view .barber-task>h2{margin:0}
+#view .barber-mirror{display:flex;justify-content:center;gap:12px;padding:10px 0;border-radius:var(--r-info);background:var(--ground)}
+#view .barber-fig{display:block;flex:none;width:112px;height:192px;overflow:hidden}
+#view .barber-fig img{display:block;width:144px;height:192px;max-width:none;image-rendering:pixelated}
+#view .barber-front img{margin-left:-16px}
+#view .barber-side img{margin-left:-12px}
+#view .barber-line,#view .barber-dye-name{margin:0;font-size:var(--fs-body);line-height:1.35}
+#view .barber-dye-name{min-height:1.35em;color:var(--mute)}
+#view .barber-dyes{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:8px;justify-content:start}
+#view .barber-dye{display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:var(--r-act);background:var(--act-fill);box-shadow:var(--act-lift);cursor:var(--cur-hand,pointer)}
+#view .barber-dye.selected{box-shadow:0 0 0 2px #22262b,0 0 0 5px var(--brass),0 0 0 7px #22262b}
+#view .barber-dye.locked{background:var(--stone)}
+#view .barber-swatch{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--sw);box-shadow:inset 0 0 0 2px rgb(0 0 0 / .55),inset 3px 3px 0 0 rgb(255 255 255 / .28);color:var(--ctl-ink,#22262b);font-size:var(--fs-tag)}
+#view .barber-swatch .ic{width:16px;height:16px}
+#view .barber-swatch.unseen{box-shadow:inset 0 0 0 2px rgb(0 0 0 / .3);font-weight:600}
+#view .barber-dye.worn::after{content:'';position:absolute;inset:auto 4px 3px auto;width:6px;height:6px;border-radius:50%;background:var(--good,#3c8a4a)}
+#view .barber-dye{position:relative}
+#view .barber-action{margin-top:auto}
+#view .barber-action .btn{width:100%}

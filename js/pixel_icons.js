@@ -151,12 +151,16 @@ const I = {
   levels: s => { s.rect(1, 14, 14, 1, M.dark); s.rect(2, 10, 3, 4, M.bronze); s.rect(6, 7, 3, 7, M.steel); s.rect(10, 3, 3, 11, M.gold); fixes(s, [[2, 10], [6, 7], [10, 3]], SHINE); s.poly([[13, 1], [15, 3], [13, 3]], M.green); },
   medal: s => { s.poly([[3, 1], [7, 1], [9, 6], [6, 7]], M.blue); s.poly([[13, 1], [9, 1], [7, 6], [10, 7]], M.red); s.ell(8, 10.3, 4.1, 4.1, M.gold); s.ell(8, 10.3, 2.7, 2.7, M.bronze);
     const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.1 : 2.6, a = -Math.PI / 2 + i * Math.PI / 5; p.push([8 + Math.cos(a) * r, 10.4 + Math.sin(a) * r]); } s.poly(p, M.white, { flat: true }); s.fix(6, 8, SHINE); },
+  /* the barber (13 Dec 2026): open shears, steel blades crossed at a brass pivot over red finger rings */
+  barber: s => { ln(s, 4, 10, 13, 1, M.steel); ln(s, 11, 10, 2, 1, M.steel);
+    for (const x of [4, 11]) { s.ell(x, 12.5, 2.6, 2.4, M.red); s.erase(x, 12); s.erase(x, 13); }
+    s.ell(7.5, 6.5, 1.2, 1.2, M.brass, { flat: true }); s.fix(12, 2, SHINE); s.fix(3, 2, SHINE); },
   hammer: s => { s.rect(7, 6, 2, 8, M.wood); s.rect(3, 2, 10, 4, M.iron); s.rect(13, 3, 1, 2, M.iron); s.rect(2, 3, 1, 2, M.iron); s.fix(4, 2, SHINE); s.rect(6, 14, 4, 1, M.dark); }
 };
 /* the Skills hub had the generic star; the approved mockup shows the crossed pick and axe */
 if (Q.ICONS && !('skills' in Q.ICONS)) Q.ICONS.skills = Q.ICONS.mining;
 /* the Journal's own pictures: registered so the page builds their .pxi rules (the SVG fallback reuses near shapes) */
-if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
+if (Q.ICONS) for (const [id, near] of [['guide', 'book'], ['story', 'quest'], ['chest', 'bag'], ['levels', 'star'], ['medal', 'trophy'], ['frost', 'star'], ['storm', 'magic'], ['barber', 'shop']]) if (!(id in Q.ICONS)) Q.ICONS[id] = Q.ICONS[near];
 const ALIAS = { scroll: 'quest', compass: 'exploration', sword: 'attack', melee: 'attack', rod: 'fishing', glove: 'thieving', hoe: 'farming', bottle: 'herbalism', rune: 'enchanting', health: 'hitpoints', heart: 'hitpoints', defense: 'defence' };
 const iconMine = id => { const f = I[id] || I[ALIAS[id]]; if (!f) return null; const s = prep(Spr(16, 16)); f(s); return done(s); };
 

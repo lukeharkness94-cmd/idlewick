@@ -839,5 +839,8 @@ D.LOOKS = {
   /* owner, 6 Dec 2026: hair styles and three figures, drawn by js/pixel_hero_fine.js */
   style: ['sides', 'short', 'tousled', 'long', 'ponytail', 'bun', 'curly'],
   gender: ['m', 'f', 'n'],
+  /* the town barbers' dyes (owner, 13 Dec 2026; js/barber.js), in map order: drawn with their own ramps after the five
+     (js/pixelart.js A.HAIR), never offered at character creation */
+  dyes: ['#e0809e', '#7e2c4e', '#3a9e86', '#6c737c', '#6e52b8', '#ee6a22', '#f0eee6', '#3a52b4'],
 };
 })();

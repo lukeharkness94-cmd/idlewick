@@ -1130,6 +1130,17 @@ dated line to the history file.
   waits on the Fittings tab. Saved in `S.decor` ({ owned, rooms: { roomId: [id or null × 6] } }); the save check drops
   unknown ids and second copies. Nothing in a forecast or simulation. The Home hearth room is a separate picture and
   takes no decor. A new piece needs its drawing and a line; a new room needs six spots and a room picture.
+- **The barber** (owner, 13 Dec 2026; `js/barber.js`, the cuts in `js/pixel_hero_fine.js` `CUTS`, `tests/barber.cjs`):
+  a Barber category in the shop of the town you stand in. Every barber offers the seven starting cuts, free, and its
+  town's own cut (`D.BARBER_CUTS`: one a town, 300 coins in Willowbrook rising to 4,000 at the Hollow Crown); each town
+  also sells one dye (`D.HAIR_DYES`, colours in `D.LOOKS.dyes`, each with its ramp in `A.HAIR`) beside the five
+  starting colours. A cut or dye is bought once in its town, spent and saved together or not at all (big spends hold to
+  confirm), then free to switch to at any barber. Other towns' cuts and dyes are cards naming their town; a town not
+  reached yet shows a silhouette and ???. Picking a card only previews it on the mirror (the hero bareheaded, front and
+  side at 2x); the one action buys or applies it. The cut is `S.look.style`, the colour `S.look.hair`; owned town cuts
+  and dyes are `S.barber` ({ cuts, dyes }); the save check drops unknown ids and counts what the hero already wears as
+  owned. The figure, skin, face and tunic stay as created. Looks only: no stat, XP or unlock, nothing in a forecast or
+  simulation. A new cut is drawn for every figure, front and side, in `CUTS`; a new dye needs a colour in `D.LOOKS.dyes`.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
 - **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): from the Carpentry page, Carve a
@@ -1185,5 +1196,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`. HANDOFF.md has the
 full list.
