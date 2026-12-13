@@ -118,5 +118,5 @@ A.finishCanvas = (c, shine = 0, o = {}) => { if (!c || !c.width || !c.height) re
   for (let i = 0; i < S.length; i++) if (S[i]) { const j = i * 4; d[j] = Math.round(out[j]); d[j + 1] = Math.round(out[j + 1]); d[j + 2] = Math.round(out[j + 2]); d[j + 3] = Math.round(out[j + 3]); }
   x.putImageData(im, 0, 0); return c; };
 A.url = (key, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? url0(key, make, o) : url0(key, () => finishSpr(make(), sh), o); };
-if (fine0) A.fineUrl = (key, k, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? fine0(key, k, make, o) : fine0(key, k, () => finishSpr(make(), sh), o); };
+if (fine0) A.fineUrl = (key, k, make, o, frac) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? fine0(key, k, make, o, frac) : fine0(key, k, () => finishSpr(make(), sh), o, frac); }; /* frac: the fight stage's fractional detail (pixelart.js fineUrl) */
 })();

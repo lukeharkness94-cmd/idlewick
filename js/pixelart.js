@@ -27,14 +27,22 @@ const sphere = (nx, ny) => { const d = nx * nx + ny * ny, nz = Math.sqrt(Math.ma
 /* drawn at k times the detail: inside atScale(k, fn) every Spr(w, h) is a (w*k) x (h*k) canvas that takes the same
    drawing calls in the original coordinates. Ellipses and polygons are rasterised afresh at the finer grid (smoother
    curves, sphere light, a one-pixel outline); dots and fixed pixels become k x k blocks. Used for the larger versions of
-   mini-bosses and tower bosses on the combat stage (pixel_bosses.js). */
+   mini-bosses and tower bosses on the combat stage (pixel_bosses.js).
+   The detail may be fractional (owner, 13 Dec 2026: "Paint each boss at its exact height"; only the fight stage asks
+   for it, fineUrl(.., frac)): a design pixel x is then the fine pixels whose centres fall in it, ceil(x*k - .5) up to
+   ceil((x+1)*k - .5) - 1 (fineEdge), so neighbouring blocks never overlap or leave a gap, and a canvas is
+   fineEdge(w) wide. At a whole-number k that is x*k to x*k + k - 1, as it always was. */
 let SCALE = 1;
-function Spr(w, h) { return SCALE > 1 ? fineSpr(w, h, SCALE) : rawSpr(w, h); }
+const fineEdge = (x, k) => Math.ceil(x * k - .5);
+/* the detail a painter made now works at: the running scale, a whole number unless the stage asked for a fraction */
+const detailNow = () => (Math.abs(SCALE - Math.round(SCALE)) > 1e-6 ? SCALE : Math.max(1, Math.round(SCALE)));
+function Spr(w, h) { const k = detailNow(); return k !== 1 ? fineSpr(w, h, k) : rawSpr(w, h); }
 function fineSpr(w, h, k) {
-  const b = rawSpr(w * k, h * k), blk = (x, y, f) => { x = (x | 0) * k; y = (y | 0) * k; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) f(x + i, y + j); };
+  const E = x => fineEdge(x, k), kb = Math.max(1, Math.round(k)); /* a stroke's width: one design pixel, in whole fine pixels */
+  const b = rawSpr(E(w), E(h)), blk = (x, y, f) => { x |= 0; y |= 0; const X1 = E(x + 1), Y1 = E(y + 1); for (let Y = E(y); Y < Y1; Y++) for (let X = E(x); X < X1; X++) f(X, Y); };
   const s = {
     w, h, big: b, fine: k, px: b.px,
-    at: (x, y) => b.at((x | 0) * k, (y | 0) * k),
+    at: (x, y) => b.at(E(x | 0), E(y | 0)),
     dot(x, y, r) { blk(x, y, (X, Y) => b.dot(X, Y, r)); },
     fix(x, y, c) { blk(x, y, (X, Y) => b.fix(X, Y, c)); },
     tone(x, y, r, lv) { blk(x, y, (X, Y) => b.tone(X, Y, r, lv)); },
@@ -44,12 +52,12 @@ function fineSpr(w, h, k) {
       for (let Y = Math.floor((Cy - RY) * k); Y <= Math.ceil((Cy + RY) * k); Y++) for (let X = Math.floor((Cx - RX) * k); X <= Math.ceil((Cx + RX) * k); X++) {
         const nx = ((X + .5) / k - Cx) / RX, ny = ((Y + .5) / k - Cy) / RY; if (nx * nx + ny * ny > 1) continue; lit ? b.tone(X, Y, r, sphere(nx, ny)) : b.dot(X, Y, r); }
       return s; },
-    line(x0, y0, x1, y1, r, fixC) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * k; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * k), Y = Math.round((y0 + (y1 - y0) * i / n) * k);
-      for (let j = 0; j < k; j++) for (let q = 0; q < k; q++) fixC ? b.fix(X + q, Y + j, fixC) : b.dot(X + q, Y + j, r); } return s; },
+    line(x0, y0, x1, y1, r, fixC) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * k); for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * k), Y = Math.round((y0 + (y1 - y0) * i / n) * k);
+      for (let j = 0; j < kb; j++) for (let q = 0; q < kb; q++) fixC ? b.fix(X + q, Y + j, fixC) : b.dot(X + q, Y + j, r); } return s; },
     poly(pts, r) { b.poly(pts.map(([x, y]) => [x * k, y * k]), r); return s; },
     grid(rows, map, ox = 0, oy = 0) { rows.forEach((row, j) => [...row].forEach((ch, i) => { const v = map[ch]; if (!v) return; typeof v === 'string' ? s.fix(ox + i, oy + j, v) : s.dot(ox + i, oy + j, v); })); return s; },
     mirrorX() { b.mirrorX(); return s; },
-    stamp(o, ox, oy) { if (o.big) b.stamp(o.big, ox * k, oy * k); else for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const p = o.px[y * o.w + x]; if (p) blk(ox + x, oy + y, (X, Y) => { if (X >= 0 && Y >= 0 && X < b.w && Y < b.h) b.px[Y * b.w + X] = p; }); } return s; },
+    stamp(o, ox, oy) { if (o.big) b.stamp(o.big, E(ox), E(oy)); else for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const p = o.px[y * o.w + x]; if (p) blk(ox + x, oy + y, (X, Y) => { if (X >= 0 && Y >= 0 && X < b.w && Y < b.h) b.px[Y * b.w + X] = p; }); } return s; },
     render: o => b.render(o)
   };
   return s;
@@ -176,12 +184,13 @@ const natOf = el => { if (!el) return [0, 0]; const src = el.currentSrc || el.sr
    size); fineCanvas gives a scene painter a k-times canvas with its context scaled. On by default;
    localStorage['idlewick.fine'] = '0' is a debug off-switch for comparing with the old chunky pixels. */
 const FINE = (() => { try { return !(typeof localStorage !== 'undefined' && localStorage.getItem('idlewick.fine') === '0'); } catch (e) { return true; } })();
-const fineK = k => (FINE && k > 1 ? Math.round(k) : 1);
-const fineUrl = (key, k, make, o) => { k = fineK(k); if (k === 1) return url(key, make, o);
+/* frac (the fight stage only): keep a fractional detail, to a 32nd, so a boss is painted at its exact height */
+const fineK = (k, frac) => (!FINE || !(k > 0) ? 1 : frac ? Math.max(.25, Math.round(k * 32) / 32) : k > 1 ? Math.round(k) : 1);
+const fineUrl = (key, k, make, o, frac) => { k = fineK(k, frac); if (k === 1) return url(key, make, o);
   const fk = 'fine' + k + ':' + key; if (cache.has(fk)) return cache.get(fk);
   const was = SCALE; SCALE = was * k; let s; try { s = make(); } finally { SCALE = was; }
   let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL(); const lw = s.big ? s.w : Math.round(c.width / k), lh = s.big ? s.h : Math.round(c.height / k); logical.set(u, [lw, lh]);
-    if (lw <= 64 && lh >= 20 && lh <= 64 && !boxes.has(u)) boxes.set(u, { fc: c, k }); }
+    if (Number.isInteger(k) && lw <= 64 && lh >= 20 && lh <= 64 && !boxes.has(u)) boxes.set(u, { fc: c, k }); }
   cache.set(fk, u); return u; };
 /* a least-recently-used cache of drawn canvases, held to a budget in bytes (fine drawings are k x k times bigger):
    get() refreshes an entry, set() evicts the oldest until the budget holds. bytesOf counts canvases at 4 bytes a pixel. */
@@ -586,7 +595,7 @@ const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, plat
 DQ.pixelArt = {
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
   EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
-  FINE, fineK, fineUrl, fineCanvas, fineness, setLogical, natOf, lru, fineLog, fineNote, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE,
+  FINE, fineK, fineUrl, fineCanvas, fineness, setLogical, natOf, lru, fineLog, fineNote, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE, detailNow, fineEdge,
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
   heroSideUrl: (o) => fineUrl('heroside:' + JSON.stringify(o), 3, () => heroSide(o)), /* shown at 3x in work scenes */

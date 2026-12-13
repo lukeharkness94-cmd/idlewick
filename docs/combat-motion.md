@@ -14,7 +14,11 @@ creatures should be barely up to his knee for example".
   and the plan that turns an engine splat into who moves and when the blow lands (`plan`).
 - `js/real_size.js` (`DQ.realSize(kind, id)`, `D.CREATURE_SIZE`, `DQ.stageScale`): real sizes in metres for the hero
   (1.83 m), every creature and companions, and the whole-number scale that shows a sprite at its real height beside the
-  hero. The skills and the home room use it too (`DQ.realScale`, docs/real-scale.md).
+  hero. The skills and the home room use it too (`DQ.realScale`, docs/real-scale.md). Bosses, mini-bosses and tower
+  floors are painted at their exact height instead (13 Dec 2026): `stageScale({ exact })` and `CM.foeDetail` give a
+  fractional detail, to a 32nd, at which their drawing is painted (`fineFoeUrl`), shown at the hero's art pixel; the
+  canvas is then laid out in the fine drawing's own pixels (`--cm-pk`, `--cm-pl`, `--cm-pb`, `--cm-pcw`, `--cm-pch`),
+  and the first painting of each is measured once and the detail trimmed for the one-fine-pixel outline (`TRIM`).
 - `js/combat_motion.js` (`DQ.combatMotion`): the drawing and wiring. The hero rig (the work rig's kit, `Q.workRig.kit`),
   the creature puppet, the stage layout, projectiles and particles inside the stage, sounds, outro hold, hit-stop.
 - `tests/combat-motion.cjs`.

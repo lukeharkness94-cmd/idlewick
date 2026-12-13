@@ -63,7 +63,7 @@ const contact = (s, front, back, lv = 1) => { const f = Array.isArray(front) ? f
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (s.m[y * W + x] !== back || s.l[y * W + x] === 0) continue;
   if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => f.includes(g(x + a, y + b)))) hit.push(y * W + x); } for (const i of hit) s.l[i] = Math.min(s.l[i], lv); }; /* a fine pixel's line */
 /* repaint some pixels of one material in another, keeping their light (stripes, patches, spots): f(x, y) */
-const swap = (s, m, m2, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] === m && s.l[i] > 0 && f(Math.floor(X / K), Math.floor(Y / K))) s.m[i] = m2; } }; /* the pattern at its designed size */
+const swap = (s, m, m2, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] === m && s.l[i] > 0 && f(Math.floor((X + .5) / K), Math.floor((Y + .5) / K))) s.m[i] = m2; } }; /* the pattern at its designed size (the logical pixel whose block holds the fine one, at any detail) */
 /* register a creature's two views (o.flies: it hovers, so its feet need not reach the ground line) */
 const own = (id, front, side, o = {}) => { const fin = f => { const g = () => A.fineFinish(f()); g.hand = true; if (o.flies) g.flies = true; return g; }; /* the fine finish (pixel_bosses.js) */
   A.VIEWS.front[id] = fin(front); A.VIEWS.side[id] = fin(side); };

@@ -12,6 +12,13 @@ The fight stage came first (docs/combat-motion.md). This page covers everywhere 
 - Everything beside them is drawn at the whole number nearest its real height (or 85% of its length, for long low
   things) beside the hero: `DQ.realScale({ kind, id, drawn, drawnW, heroK, maxPx, maxW })` in js/real_size.js, the same
   rule as `DQ.stageScale` on the fight stage.
+- On the fight stage, bosses, mini-bosses and tower floors are painted at their exact height (owner, 13 Dec 2026:
+  "Paint each boss at its exact height"): `DQ.stageScale({ ..., exact: true })` gives the scale unrounded, and
+  `CM.foeDetail` (js/combat_motion_rules.js) turns it into a fractional detail, to a 32nd, at which the drawing is
+  painted (pixelart.js `fineUrl(.., frac)`, the painters' blocks the fine pixels whose centres fall in each design
+  pixel). It is shown at the hero's art pixel, so the boss stands within a pixel or two of its true height (or 85% of
+  its length) unless the stage caps it; never painted under 0.75 of its design's detail. `tests/real-scale.cjs`
+  measures every one on the stage at 1920 × 1080 and 1280 × 720.
 - Never fractional, never under `minScale(heroK)` (a little under half the hero's scale: smaller and its pixels would be
   finer than the eye forgives, so a very small thing is shown a touch large), never taller than the scene's frame
   (`maxPx`) or wider than its room (`maxW`). Crop or cap; never shrink.

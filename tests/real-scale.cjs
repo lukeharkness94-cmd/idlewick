@@ -11,7 +11,10 @@
    Browser (fixture: a new hero, every skill at 99, lures, capture kits and seeds granted; beasts and livestock owned
    by the fixture): the same checks on what the scenes actually draw: hunting a chicken, a red deer, a moose and a
    walrus; capturing a thimblefox and a griffin; the companion on the hearth's rug; the ranch's pens; the farm's
-   livestock; every one at a whole-number multiple of its drawing, standing on the hero's ground line. */
+   livestock; every one at a whole-number multiple of its drawing, standing on the hero's ground line.
+   The fight stage (owner, 13 Dec 2026: "Paint each boss at its exact height"; same fixture, towers climbed): every boss,
+   mini-boss and tower floor, fought at 1920 x 1080 and 1280 x 720, stands within 3% of its real height (or 85% of its
+   length, whichever asks for more) beside the hero unless the stage caps it, and shows its pixels at the hero's size. */
 const assert = require('node:assert/strict');
 const { harness } = require('./engine-harness.cjs');
 
@@ -75,6 +78,14 @@ const { harness } = require('./engine-harness.cjs');
   /* an absurd multiple wants a bigger drawing */
   assert.ok(Q.realScale({ kind: 'myth', id: 'eclipse_roc', drawn: 29, heroK: 3 }).wants64, 'the eclipse roc wants a bigger drawing');
   assert.ok(!Q.realScale({ kind: 'creature', id: 'chicken', drawn: 28, heroK: 3 }).wants64, 'a chicken does not');
+  /* bosses painted at their exact height: the scale unrounded, the detail to a 32nd, the stage's cap still wins */
+  const CM = Q.COMBAT_MOTION;
+  assert.equal(Q.stageScale({ real: 2.2, drawn: 38, heroK: 6, exact: true }), 2.2 * 31 * 6 / 1.83 / 38, 'exact: the scale itself');
+  assert.equal(Q.stageScale({ real: 5.6, drawn: 53, heroK: 6, maxPx: 400, exact: true }), 400 / 53, 'exact: capped by the stage');
+  for (const k of [3, 6]) for (const s of [1.7, 2.71, 4.5, 9.99, 23.2]) { const d = CM.foeDetail(s, k, 60), u = CM.pixelUnit(k);
+    assert.ok(Number.isInteger(d * 32) && Math.abs(d * u - s) <= u / 64 + 1e-9, `${s} at ${k}x: detail ${d} to a 32nd`); }
+  assert.ok(CM.foeDetail(12, 6, 60, 500) * 2 * 60 <= 500, 'the detail stops at the stage\'s cap'); assert.equal(CM.foeDetail(.2, 6, 60), CM.DETAIL.min, 'never under the floor');
+  assert.ok(CM.exactTier({ boss: {} }) && CM.exactTier({ mini: {} }) && !CM.exactTier({ id: 'rat' }), 'bosses, mini-bosses and tower floors only');
   console.log('real-scale node: ok');
 }
 
@@ -134,6 +145,38 @@ const { harness } = require('./engine-harness.cjs');
     assert.ok(farm.hen.h <= .34 * H && farm.cow.h > .55 * H && farm.cow.h < 1.1 * H, 'a hen at the shin, a cow to the chest ' + JSON.stringify(farm));
     assert.equal(farm.hen.s, got.chicken.s, 'the hen is the size of the chicken on the hunting ground');
     assert.deepEqual(errors, [], 'no page errors');
+    await p.close();
+    /* the fight stage: every boss, mini-boss and tower floor at its exact height, at the hero's pixel */
+    for (const [vw, vh] of [[1920, 1080], [1280, 720]]) {
+      const q = await b.newPage({ viewport: { width: vw, height: vh } }); q.on('pageerror', e => errors.push(e.message));
+      await q.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await q.locator('#t-new').click(); await q.locator('#cr-go').click();
+      await q.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
+      const ids = await q.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S; for (let i = 0; i < 12; i++) Q.closeModal(); S.tut.hidden = true; S.tut.prepareCombat = false; Object.assign(S.settings, { notify: false, muted: true, storyScenes: false });
+        for (const sk of D.SKILLS) { S.unlocked[sk.id] = true; S.xp[sk.id] = D.XPF[99]; } S.towers = {}; for (const m of Object.values(D.MON)) if (m.tower) S.towers[m.tower.town] = 5; Q.fxDirty && Q.fxDirty(); S.hp = Q.maxHp();
+        Q.openingCombatNeed = () => null; Q.fightSupplyNeed = () => null; return Object.values(D.MON).filter(m => m.boss || m.mini).map(m => m.id); });
+      assert.ok(ids.length >= 60, 'the bosses, mini-bosses and tower floors: ' + ids.length);
+      const bad = [];
+      for (const id of ids) {
+        const on = await q.evaluate(id => { const Q = DQ, m = Q.data.MON[id]; if (m.town) { Q.S.towns[m.town] = { visited: true, boss: false }; Q.S.town = m.town; } Q.give('shrimp', 20); Q.paused = false; Q.stopAct(true);
+          Q.startAct('fight', id, { quiet: true }); if (Q.fight) { Q.fight.tracking = 0; Q.fight.hp = 1e6; } Q.paused = true; Q.go('combat'); Q.ui.render(true); return Q.fight && Q.fight.id; }, id);
+        if (on !== id) { bad.push(id + ': no fight (' + on + ')'); continue; }
+        /* the painted drawing is in place and settled: its own fine drawing is up at the detail it stands (a first painting
+           may be trimmed and painted again, sizeFoe), or it needs none */
+        await q.waitForFunction(id => { const f = DQ.combatMotion.fighters.foe, a = document.querySelector('#view .encounter-arena'); if (!a || f.id !== id || !f.ready || !document.querySelector('#av-foe .cm-foe.cm-ready')) return false;
+          const u = DQ.COMBAT_MOTION.pixelUnit(+getComputedStyle(a).getPropertyValue('--k')); return f.s === u || (!!f.fsrc && Math.abs(f.F * u - f.s) < 1e-9); }, id, { timeout: 30000 }).catch(() => {});
+        const r = await q.evaluate(id => { const f = DQ.combatMotion.fighters.foe, Z = DQ.zoom || 1, a = document.querySelector('#view .encounter-arena'), k = +getComputedStyle(a).getPropertyValue('--k');
+          const cv = document.querySelector('#av-foe canvas.cm-px'), hc = document.querySelector('#av-you canvas.cm-px'), px = cv.getBoundingClientRect().width / Z / cv.width, hpx = hc.getBoundingClientRect().width / Z / hc.width;
+          const src = f.fsrc || f.src, H = (src.bb.y1 - src.bb.y0 + 1) * px, W = (src.bb.x1 - src.bb.x0 + 1) * px, hero = 31 * k, z = DQ.realSize('creature', id);
+          const r = Math.min(H / (z.h / 1.83 * hero), z.l ? W / (.85 * z.l / 1.83 * hero) : Infinity), maxPx = a.getBoundingClientRect().height / Z * (innerWidth <= 860 ? .95 : 1.06);
+          return { id, r: +r.toFixed(3), px: +px.toFixed(3), hpx: +hpx.toFixed(3), capped: (f.src.bb.y1 - f.src.bb.y0 + 1) * f.s > maxPx - f.s, F: f.F, s: f.s, fine: !!f.fsrc, cw: cv.width }; }, id);
+        if (Math.abs(r.px - r.hpx) > .01) bad.push(`${id}: its pixel ${r.px} page px, the hero's ${r.hpx} ` + JSON.stringify(r));
+        if (!r.capped && Math.abs(r.r - 1) > .03) bad.push(`${id}: ${Math.round((r.r - 1) * 100)}% from its real size (detail ${r.F})`);
+        if (r.capped && r.r > 1.03) bad.push(`${id}: capped yet ${Math.round((r.r - 1) * 100)}% over its size`);
+      }
+      assert.deepEqual(bad, [], `the fight stage at ${vw} x ${vh}: every boss at its real size and the hero's pixel`);
+      await q.evaluate(() => { DQ.paused = false; DQ.stopAct(true); }); await q.close();
+    }
+    assert.deepEqual(errors, [], 'no page errors on the stage');
     console.log('real-scale browser: ok');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

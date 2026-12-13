@@ -621,7 +621,12 @@ dated line to the history file.
   they tower: `CM.closeUp`, `.cx-close`, owner 29 Nov) and each fighter is drawn at its own whole-number scale for its real height (`DQ.stageScale`: rats at the
   shin, goblins at the chest, wolves at the waist, trolls and bosses towering; never under 2× beside a 5× hero), on one
   ground line with its own contact shadow; a huge boss is cropped at its back or crown by the stage, never shrunk below
-  its size (a cap only at the stage's height). **The boss card** (owner, 11 Dec 2026: "SO much text and also doesn't pass
+  its size (a cap only at the stage's height). Bosses, mini-bosses and tower floors are painted at their exact height
+  (owner, 13 Dec 2026: "Paint each boss at its exact height"): instead of a whole step of scale, their drawing is painted
+  at a fractional detail (`CM.foeDetail`, a 32nd of a design pixel, `DQ.stageScale` with `exact`; the painters'
+  blocks are the fine pixels whose centres fall in the design pixel, `A.fineEdge`) and shown at the hero's art pixel, so
+  each stands within about 3% of its real height (or 85% of its length) unless the stage caps it
+  (`tests/real-scale.cjs`). **The boss card** (owner, 11 Dec 2026: "SO much text and also doesn't pass
   accessibility", "make Grubnash's photo much larger at the top and central and make the button layout more logical",
   "apply this to all boss screens"; `UI.bossReadiness`, `UI.bossActs`): every town boss and its rematch shows the boss
   large and centred (192 px, 128 on short windows), its name, one line on what beating it opens and the Combat level;

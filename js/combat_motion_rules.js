@@ -68,6 +68,16 @@ const heroStageK = cssK => ((+cssK || 4) < 4 ? 3 : 6);
 const pixelUnit = k => Math.max(1, Math.round((+k || HERO_UNIT) / HERO_UNIT));
 const snapFoeScale = (s, k, drawn = 0, maxPx = Infinity) => { const u = pixelUnit(k); let v = Math.max(u, Math.round(s / u) * u);
   if (v > s && drawn && v * drawn > maxPx) v -= u; return Math.max(u, v); };
+/* a boss painted at its exact height (owner, 13 Dec 2026: "Paint each boss at its exact height"): bosses, mini-bosses
+   and tower floors are not snapped to a whole step (one step moves a 60-row drawing by about a sixth); their drawing is
+   painted at a fractional detail instead, Fd fine pixels a design pixel, to a 32nd, and shown at the hero's pixel
+   (`unit` page px each), so it stands within a pixel or two of its real height. `s` is the wanted scale in page px a
+   design pixel (DQ.stageScale with exact); the stage's cap (maxPx) still wins, and Fd is never under DETAIL.min (a
+   drawing painted far coarser than its design would lose its face). */
+const DETAIL = { step: 32, min: .75 };
+const exactTier = m => tierOf(m) !== 'normal';
+const foeDetail = (s, k, drawn = 0, maxPx = Infinity) => { const u = pixelUnit(k), q = DETAIL.step; let d = Math.round((+s || u) / u * q) / q;
+  while (d > DETAIL.min && drawn && d * u * drawn > maxPx + 1e-9) d -= 1 / q; return Math.max(DETAIL.min, d); };
 const closeUp = (m, size) => !!m && tierOf(m) === 'normal' && !!size && size.h <= CLOSE.maxH;
 const archetypeOf = (m, data = D) => {
   if (!m) return { arch: 'biped', tier: 'normal', by: 'default' };
@@ -421,6 +431,6 @@ const plan = (side, text, kind = '', delay = 0, ctx = {}) => {
    decides crits and kills, this only turns its tier into how far the body is pushed */
 const hitWeight = tier => ({ normal: 1, big: 1.5, crit: 2, kill: 2.4, boss: 2.4 }[tier] || 1);
 
-DQ.COMBAT_MOTION = { CLOSE, closeUp, HERO_UNIT, heroStageK, pixelUnit, snapFoeScale, holdFor, ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
+DQ.COMBAT_MOTION = { CLOSE, closeUp, HERO_UNIT, heroStageK, pixelUnit, snapFoeScale, DETAIL, exactTier, foeDetail, holdFor, ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
   heroMove, heroPose, heroStill, heroImpact, heroLen, READY, plan, hitWeight, keyed, wob, attackClock, CONTACT };
 })();

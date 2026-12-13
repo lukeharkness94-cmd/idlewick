@@ -21,7 +21,8 @@ const limb = (s, x0, y0, x1, y1, m, w = 3) => { const n = Math.max(Math.abs(x1 -
 const tri = (s, x0, y0, x1, y1, x2, y2, m, lv) => s.poly([[x0, y0], [x1, y1], [x2, y2]], m, lv != null ? { flat: lv } : {});
 /* a coloured rim light down the right-hand edge of some materials (a lantern's glow, lava below) between columns x0 and x1 */
 const rim = (s, mats, y0, y1, x0, x1, c) => { const K = s.K || 1, W = s.W || s.w; /* one fine pixel down the edge */
-  for (let y = y0 * K; y < (y1 + 1) * K; y++) for (let x = (x1 + 1) * K - 1; x >= x0 * K; x--) { const i = y * W + x, m = s.m[i]; if (m != null && mats.includes(m) && s.l[i] > 0) { if (s.ff) s.ff(x, y, c); else s.fix(x, y, c); break; } } };
+  const E = v => Math.ceil(v * K - .5); /* a logical pixel's first fine pixel, at any detail (pixelart.js fineEdge) */
+  for (let y = E(y0); y < E(y1 + 1); y++) for (let x = E(x1 + 1) - 1; x >= E(x0); x--) { const i = y * W + x, m = s.m[i]; if (m != null && mats.includes(m) && s.l[i] > 0) { if (s.ff) s.ff(x, y, c); else s.fix(x, y, c); break; } } };
 /* a tapered horn or spine along a path, base width w at the first point, lit on its edges */
 const horn2 = (s, pts, w, m) => { const L = [], R = [], n = pts.length - 1; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, h = w * (1 - i / n) / 2 + .3;
   L.push([p[0] - dy / d * h, p[1] + dx / d * h]); R.push([p[0] + dy / d * h, p[1] - dx / d * h]); }); s.poly(L.concat(R.reverse()), m); s.edges(m); };

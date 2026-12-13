@@ -121,9 +121,13 @@ const realSize = (kind, id) => {
 /* a floor of a little under half the hero's scale (2x beside a 5x hero): smaller, and its pixels would be finer than
    the hero's by more than the eye forgives; a creature that small is shown a touch large instead */
 const minScale = heroK => Math.max(1, Math.round(heroK * .4));
-const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity, min = 0 } = {}) => {
+/* exact (the fight stage's bosses, mini-bosses and tower floors, owner 13 Dec 2026: "Paint each boss at its exact
+   height"): the scale itself, unrounded, capped the same way and floored only by `min`; the stage then paints the
+   drawing at that detail (js/combat_motion_rules.js foeDetail), so its pixels stay the hero's */
+const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity, min = 0, exact = false } = {}) => {
   const px = heroDrawn * heroK / HERO_H; /* page px per metre */
   let want = (real * px) / Math.max(1, drawn); if (len && drawnW) want = Math.max(want, .85 * (len * px) / drawnW);
+  if (exact) return Math.max(+min || 0, Math.min(want, maxPx / Math.max(1, drawn), drawnW ? maxW / drawnW : Infinity));
   const lo = Math.max(minScale(heroK), Math.round(min) || 0); /* `min`: a higher floor (the fight's close-up) */
   let s = Math.max(lo, Math.round(want));
   while (s > lo && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
