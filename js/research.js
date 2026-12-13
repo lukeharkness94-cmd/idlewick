@@ -129,29 +129,62 @@ DQ.brew = id => {
 /* ---------- the Research page ---------- */
 const costChips = c => UI.needTiles(c);
 const dur = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + m % 60 + 'm' : ''}` : `${m}m`;
-const techCard = t => {
-  const why = DQ.techReason(t), br = BR[t.br], act = R().active.find(a => a.id === t.id);
-  const state = why === 'done' ? 'done' : why === 'active' ? 'active' : why ? 'locked' : 'open';
-  const foot = state === 'done' ? `<span class="tdone">${ico('check')} Researched</span>` : state === 'active' ? `<span class="tbar"><b>Studying</b><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></span>` : state === 'locked' ? `<span class="tlock">${ico('lock')} ${esc(why)}</span>` : `<button class="btn sm ${DQ.techCanAfford(t) && R().active.length < DQ.researchSlots() ? 'primary' : ''}" data-do="rstart" data-a="${t.id}" ${DQ.techCanAfford(t) && R().active.length < DQ.researchSlots() ? '' : 'disabled'}>Start · ${dur(t.mins)}</button>`;
-  return `<div class="tech ${state}" data-study="${t.id}" style="--c:${br[1]}"><div class="th"><b>${esc(t.name)}</b></div><p>${esc(t.desc)}</p><small class="study-reward">+${fmt(Math.round(DQ.researchXp(t)*DQ.xpMult('research')))} Scholarship XP · Level ${D.SCHOLAR_TIER[t.tier]}</small>${state === 'done' || state === 'active' ? '' : `<div class="rws">${costChips(t.cost)}</div>`}<div class="tf">${foot}</div>${state==='open'&&!DQ.techCanAfford(t)?'':state==='open'&&R().active.length>=DQ.researchSlots()?'<small>All study slots are busy</small>':''}</div>`;
+/* Scholarship reads left to right (owner, 11 Dec 2026, "a left-to-right ethos of clicking"; 13 Dec: yes to Scholarship):
+   the tiers in a column with the study slots under them, that tier's studies, and the picked study's detail and Start
+   (css/journal.css .lr-study). UI.tab.researchChoice is the picked study and its tier follows it; UI.tab.researchTier
+   is the tier picked by hand. */
+const ROMAN = ['', 'I', 'II', 'III', 'IV'], TIERS = [1, 2, 3, 4];
+/* each study wears the emblem of what it helps, drawn at the card's 64 px (the emblems' fine 2x drawing): gathering,
+   the crafts, combat, brewing, travel */
+const BR_ART = { gather: 'woodcutting', craft: 'smithing', combat: 'melee', alch: 'herbalism', trade: 'exploration' };
+const studyArt = t => DQ.artImage('skill', BR_ART[t.br] || 'research', 64);
+const studyState = t => { const why = DQ.techReason(t); return why === 'done' ? 'done' : why === 'active' ? 'active' : why ? 'locked' : 'open'; };
+const tierOpen = n => DQ.lvl('research') >= D.SCHOLAR_TIER[n];
+const ORDER = { active: 0, open: 1, done: 2, locked: 3 };
+const tierStudies = n => D.TECHS.filter(t => t.tier === n).map((t, i) => ({ t, i, st: studyState(t) })).sort((a, b) => ORDER[a.st] - ORDER[b.st] || a.i - b.i);
+const slotFree = () => R().active.length < DQ.researchSlots();
+const studyCard = (t, st, on) => {
+  const lock = st === 'locked', why = lock ? DQ.techReason(t) : '', short = DQ.techCanAfford(t) ? '' : 'Missing materials';
+  const state = st === 'done' ? (t.repeatable ? '' : `${ico('check')} Studied`) : st === 'active' ? '' : short;
+  return `<button class="illustrated-card study-card ${on ? 'selected' : ''} ${lock ? 'locked' : ''} ${st === 'active' ? 'active' : ''} ${st === 'open' && short ? 'missing' : ''}" data-task-id="${t.id}" data-page="research" data-do="researchpick" data-a="${t.id}" aria-pressed="${on}" ${lock ? `data-tip="text:${esc(why)}"` : ''}><span class="choice-art ${lock ? 'blackout' : ''}"${lock ? ' aria-hidden="true"' : ''}>${studyArt(t)}</span><b>${lock ? '???' : esc(t.name)}</b><small>${lock ? `${ico('lock')}<span>${esc(why)}</span>` : `${dur(t.mins)} · +${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} XP`}</small>${lock ? '' : `<span class="choice-state">${state}</span>`}${st === 'active' ? `<span class="bar prog"><i data-b="rbar:${t.id}"></i></span>` : ''}</button>`;
+};
+const studyDetail = t => {
+  const st = studyState(t), can = st === 'open' && DQ.techCanAfford(t) && slotFree(), why = st === 'locked' ? DQ.techReason(t) : '';
+  const label = st === 'done' ? 'Studied' : st === 'active' ? 'Studying' : st === 'locked' ? 'Locked' : `Start · ${dur(t.mins)}`;
+  const note = st === 'locked' ? `<p class="locked-why">${ico('lock')} ${esc(why)}</p>` : st === 'open' && !slotFree() ? '<p class="bad">Every study slot is busy.</p>' : '';
+  const bar = st === 'active' ? `<span class="bar prog activity-progress"><i data-b="rbar:${t.id}"></i></span><small class="mono study-left" data-b="rleft:${t.id}"></small>` : '';
+  return `<section class="panel activity-stage study-stage" style="--c:${BR[t.br][1]}"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait ${why ? 'blackout' : ''}" aria-hidden="true">${studyArt(t)}</div><h2>${why ? '???' : esc(t.name)}</h2></div>${bar}<div class="activity-actions"><button class="btn primary task-primary" data-do="rstart" data-a="${t.id}" ${can ? '' : 'disabled'}>${label}</button></div></div><div class="activity-detail"><div class="task-summary">${why ? '' : `<p>${esc(t.desc)}</p>`}<p class="activity-metrics">+${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} Scholarship XP · ${dur(t.mins)}</p>${st === 'done' || st === 'active' ? '' : `<div class="recipe-ingredients">${Object.entries(t.cost).map(([k, n]) => UI.needTile(k, n, { live: true })).join('')}</div>`}${note}</div></div></div></section>`;
+};
+const studySlots = () => {
+  const slots = DQ.researchSlots(), A = R().active;
+  return `<div class="lr-sum study-slots" id="active-research"><span class="lr-label">Study slots · ${A.length} / ${slots}</span>${Array.from({ length: slots }, (_, i) => { const a = A[i], t = a && D.TECH[a.id];
+    return t ? `<button type="button" class="study-slot" data-do="researchpick" data-a="${t.id}" style="--c:${BR[t.br][1]}"><b>${esc(t.name)}</b><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></button>` : `<span class="study-slot empty">Free</span>`; }).join('')}</div>`;
+};
+const studyPage = () => {
+  const picked = D.TECH[UI.tab.researchChoice];
+  const tier = picked ? picked.tier : TIERS.includes(UI.tab.researchTier) ? UI.tab.researchTier : (TIERS.find(n => tierOpen(n) && tierStudies(n).some(x => x.st === 'open' && DQ.techCanAfford(x.t))) || 1);
+  const list = tierStudies(tier), pick = (picked && picked.tier === tier ? list.find(x => x.t === picked) : null) || list.find(x => x.st === 'active') || list.find(x => x.st === 'open' && DQ.techCanAfford(x.t)) || list.find(x => x.st === 'open') || list[0];
+  UI.tab.researchTier = tier; UI.tab.researchChoice = pick ? pick.t.id : null;
+  const tierBtn = n => { const ts = D.TECHS.filter(t => t.tier === n && !t.repeatable), done = ts.filter(t => DQ.techDone(t.id)).length, open = tierOpen(n), on = n === tier, here = R().active.some(a => D.TECH[a.id]?.tier === n);
+    return `<button type="button" class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="researchtier" data-a="${n}"${open ? '' : ` data-tip="text:Opens at Scholarship ${D.SCHOLAR_TIER[n]}"`}><span class="lr-c-name">${open ? '' : ico('lock')}Tier ${ROMAN[n]}${here ? '<i class="lr-dot" aria-label="Studying here"></i>' : ''}</span><small class="mono">Lv ${D.SCHOLAR_TIER[n]}</small><small class="lr-c-count" data-tip="text:${done} of ${ts.length} studied">${done}/${ts.length}</small><span class="bar"><i style="width:${ts.length ? Math.round(done / ts.length * 100) : 0}%"></i></span></button>`; };
+  const nav = `<nav class="lr-cats panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Tiers</h2></div>${TIERS.map(tierBtn).join('')}<span class="lr-push" aria-hidden="true"></span>${UI.studyLeads ? UI.studyLeads() : ''}${studySlots()}</nav>`;
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>Tier ${ROMAN[tier]}</h2></div><div class="illustrated-choices study-list">${list.map(x => studyCard(x.t, x.st, pick && x.t === pick.t)).join('') || UI.emptyState('scroll', 'Not a page turned.', 'No studies in this tier.')}</div></section>`;
+  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-study">${nav}${pick ? studyDetail(pick.t) : ''}${cards}</div><section data-reference="true" class="panel reference-panel" id="research-progress"><h3>Skill progress</h3>${UI.skillHero('research')}</section>`;
 };
 UI.B.rbar = (e, id) => { const a = R().active.find(x => x.id === id), t = D.TECH[id]; if (a) { const w = (100 - a.left / (t.mins * MIN) * 100).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; } };
 UI.B.rleft = (e, id) => { const a = R().active.find(x => x.id === id); UI.set(e, a ? `${DQ.fmtTime(Math.max(0, a.left))} left` : ''); };
 const researchPage = (potions = false) => {
-  const slots = DQ.researchSlots(), A = R().active;
-  const activeRows = Array.from({ length: slots }, (_, i) => { const a = A[i]; if (!a) return `<div class="aslot empty"><span class="k">Slot ${i + 1}</span><b>Free</b></div>`; const t = D.TECH[a.id]; return `<div class="aslot" style="--c:${BR[t.br][1]}"><span class="k">Slot ${i + 1}</span><b>${esc(t.name)}</b><span class="tbar"><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></span><small>${esc(t.desc)}</small></div>`; }).join('');
-  const done = D.TECHS.filter(t => DQ.techDone(t.id)).length;
-
   const unlocked = D.POTION_RECIPES.filter(DQ.canBrew);
   const selectedPotion = unlocked.find(r => r.id === UI.tab.potionChoice) || unlocked[0];
   const brewery = `<section class="panel brewery"><div class="phead"><h2>${ico('bottle')} Brewery</h2><small>${unlocked.length ? 'Brew potions, then drink them from your backpack' : 'Research Herbalism to open it'}</small></div>${unlocked.length ? `<label class="page-picker" for="potion-choice">Potion${UI.choiceButtons(`<select id="potion-choice" data-in="potion-choice">${unlocked.map(r=>`<option value="${r.id}" ${r === selectedPotion ? 'selected' : ''}>${esc(D.ITEMS[r.id].name)}</option>`).join('')}</select>`)}</label><div class="srows">${[selectedPotion].map(r => { const it = D.ITEMS[r.id], ok = S().coins >= r.coins && Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n); return `<div class="srow ${ok ? '' : 'cant'}">${UI.itm(r.id, DQ.have(r.id))}<div class="sr-t"><b>${esc(it.name)}</b><small>${esc(DQ.brewPreview?.(r.id,1) || it.drink.text)}${r.yield ? ` · Makes ${r.yield} bottles per batch` : ''}</small><span class="rws">${costChips(Object.assign({ coins: r.coins }, r.in))}</span></div><span class="btnrow"><button class="btn sm ${ok ? 'primary' : ''}" data-do="brew" data-a="${r.id}" ${ok ? '' : 'disabled'}>Brew</button>${DQ.have(r.id) ? `<button class="btn sm" data-do="drink" data-a="${r.id}">Drink (${DQ.have(r.id)})</button>` : ''}</span></div>`; }).join('')}</div>` : '<p class="dim" style="margin:0">Nothing to brew yet.</p>'}</section>`;
-  const selected = D.TECH[UI.tab.researchChoice] || D.TECHS.find(t => !DQ.techReason(t) && DQ.techCanAfford(t)) || D.TECHS[0];
   if (potions) return brewery;
-  return `${UI.skillHero('research')}<section class="panel scholarship-overview"><div class="phead"><h2 data-tip="text:Finish a study for Scholarship XP and its lasting benefit. Tier II opens at level 10, Tier III at 20 and Tier IV at 30. A second slot opens at Scholarship 20 (or Hero 40). Field notes can be repeated.">Discoveries</h2><small>${done} / ${D.TECHS.filter(t=>!t.repeatable).length} complete</small></div><section data-reference="true" id="active-research"><h3>Study slots · ${A.length} / ${slots}</h3><div class="aslots">${activeRows}</div></section></section><div class="scholarship-grid">${D.TECHS.map(techCard).join('')}</div>`;
+  return studyPage();
 };
 UI.V.research = () => researchPage();
 UI.V.brewery = () => researchPage(true);
-Object.assign(UI.DO, { rstart: a => { if (DQ.startResearch(a)) { UI.tab.researchChoice = a; UI.render(false); } }, brew: a => { if (DQ.brew(a)) UI.render(false); }, drink: a => { DQ.drink(a); UI.renderHud(); UI.render(false); } });
+Object.assign(UI.DO, { rstart: a => { if (DQ.startResearch(a)) { UI.tab.researchChoice = a; UI.render(false); } },
+  researchpick: a => { if (!D.TECH[a]) return; UI.tab.researchChoice = a; DQ.sfx && DQ.sfx('tab'); UI.render(false); },
+  researchtier: a => { UI.tab.researchTier = +a; UI.tab.researchChoice = null; UI.render(false); }, brew: a => { if (DQ.brew(a)) UI.render(false); }, drink: a => { DQ.drink(a); UI.renderHud(); UI.render(false); } });
 DQ.on('research', () => { if (['research', 'brewery'].includes(UI.view)) UI.refresh && UI.refresh(); });
 
 /* locked until the Research hall opens, with a preview */

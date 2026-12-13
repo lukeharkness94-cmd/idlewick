@@ -518,7 +518,14 @@ dated line to the history file.
   Smithing like this next"; `.lr-flow`): the categories in a column (Smithing's under Smelting, Alloys and Other) with
   Ready to make at its foot, then that category's recipes headed by its name with its types (Weapons, Armour, Leather…)
   as tabs above them, then the picked recipe with its picture, inputs, uses and gear comparison, and the work scene in a
-  fourth column only while that recipe is being made.
+  fourth column only while that recipe is being made. Every skill page reads the same way (owner, 11 Dec 2026: "a
+  left-to-right ethos of clicking. Things only open on the right-hand side as you select them"; 13 Dec: the last pages):
+  the gathering lists (`UI.LR_LIST`), the recipe skills with Enchanting's Inscribe & infuse (`LR_RECIPES`), Scholarship
+  (tiers with the study slots under them, that tier's studies, the picked study's detail and Start; js/research.js),
+  Enchanting's equipment (the worn gear, the picked piece's next rank, inscriptions and refits, the picked one's cost
+  and button; js/skill_expansion.js) and the farm (a click picks a plot, which says its state; its picture, state and
+  one action head the right-hand column under the farm scene, above the seeds; phones keep a click that acts;
+  js/ui_extra.js `UI.plotPickHtml`). The ranch's pens are next. `tests/lr-last-pages.cjs`.
 - **Workbench** (owner, 7 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
   thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
   that holds the scene (720 × 300, 420 × 240 on pages under 1600 wide), what it produces, and to its right the name,

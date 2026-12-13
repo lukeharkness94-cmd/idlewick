@@ -4,9 +4,11 @@
 (() => {
   const Q = window.DQ, D = Q.data, U = Q.ui;
   const effects = {
-    homeward: { name: 'Homeward', text: 'Returns this piece to your bank when you take it off.' },
-    ward: { name: 'Merchant’s ward', text: 'Protects this piece from bulk sales. You can still sell it individually.' }
+    homeward: { name: 'Homeward', short: 'Goes to the bank', text: 'Returns this piece to your bank when you take it off.' },
+    ward: { name: 'Merchant’s ward', short: 'Safe from bulk sales', text: 'Protects this piece from bulk sales. You can still sell it individually.' }
   };
+  /* Enchanting's equipment page lists them beside the piece's next rank (js/skill_expansion.js DQ.enchantChoices) */
+  Q.INSCRIPTIONS = effects;
   Q.validateGearInscriptions = state => {
     if (state.gearInscriptions === undefined) return;
     if (!Array.isArray(state.gearInscriptions)) throw Error('Invalid gear inscriptions');
@@ -104,22 +106,6 @@
     return true;
   };
 
-  const render = U.V.enchanting;
-  U.V.enchanting = () => {
-    let html = render();
-    if (!Q.skillUnlocked('enchanting') || U.tab['cross:enchanting']==='inscribe') return html;
-    const ids = Object.values(Q.S.equip).filter(id => D.ITEMS[id]?.type==='gear');
-    if (!ids.length) return html;
-    const id = ids.includes(U.tab.inscriptionItem) ? U.tab.inscriptionItem : ids[0];
-    const name = Q.esc(D.ITEMS[id].name), current = Q.wornInscription(id);
-    const ready = Q.have('rune')>=5 && Q.have('gem_sapphire')>=1;
-    const tabs = ids.map(i => '<button class="btn sm '+(i===id?'on':'')+'" data-do="inscriptionitem" data-a="'+i+'">'+Q.itemIco(D.ITEMS[i])+Q.esc(D.ITEMS[i].name)+'</button>').join('');
-    const choices = Object.entries(effects).map(([key,e]) => '<div><b>'+e.name+'</b><p>'+e.text+'</p><button class="btn sm" data-do="inscribepiece" data-a="'+id+'" data-b="'+key+'" '+(ready?'':'disabled')+'>Inscribe '+e.name+'</button></div>').join('');
-    const panel = '<section class="panel inscription-panel"><h3>Inscribe a worn piece</h3><nav class="btnrow wrap">'+tabs+'</nav>'+(current?'<p>'+name+' · '+current+'. This piece already bears an inscription.</p>':U.needTiles({rune:5,gem_sapphire:1})+'<div class="btnrow wrap">'+choices+'</div>')+'</section>';
-    const start = html.indexOf('<section',html.indexOf('Enchant equipped gear')+1);
-    return start<0 ? html+panel : html.slice(0,start)+panel+html.slice(start);
-  };
-  U.DO.inscriptionitem = id => { U.tab.inscriptionItem=id; U.render(false); };
   U.DO.inscribepiece = (id,key) => { if (Q.inscribePiece(id,key)) U.render(false); };
   U.copyOptions = (id, sources) => {
     if (!Q.hasStoredInscription(id) && !worn(id)) return '';

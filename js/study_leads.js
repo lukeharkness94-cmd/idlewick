@@ -28,14 +28,13 @@
   Q.questUnlocked = q => discovered(q) && unlocked(q);
   Q.questHidden = q => !discovered(q) || hidden(q);
   Q.questBlockers = q => discovered(q) ? blockers(q) : [...blockers(q),'Finish '+D.TECH[q.study].name+' in Scholarship'];
-  const research = U.V.research;
-  U.V.research = () => {
-    const html = research();
-    if (!Q.scholarOpen()) return html;
+  /* the leads sit under Scholarship's tiers (js/research.js studyPage), each one a way into its quest */
+  U.studyLeads = () => {
+    if (!Q.scholarOpen()) return '';
     const available = leads.filter(q => discovered(q) && ['new','active','ready'].includes(Q.questState(q)));
-    if (!available.length) return html;
-    return '<section class="panel"><h3>Leads from your studies</h3><div class="btnrow wrap">'+available.map(q =>
-      '<button class="btn" data-do="openquest" data-a="'+q.id+'">'+Q.ico('book')+Q.esc(q.name)+' · '+Q.esc(q.giver)+'</button>'
-    ).join('')+'</div></section>'+html;
+    if (!available.length) return '';
+    return '<div class="study-leads"><span class="lr-label">Leads</span>'+available.map(q =>
+      '<button class="btn sm" data-do="openquest" data-a="'+q.id+'" data-tip="text:'+Q.esc(q.giver)+'">'+Q.ico('book')+Q.esc(q.name)+'</button>'
+    ).join('')+'</div>';
   };
 })();

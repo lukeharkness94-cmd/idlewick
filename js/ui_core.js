@@ -300,7 +300,7 @@ UI.focusTask = (page, id, tab, sk) => {
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
 const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
-const LR_RECIPES=['smithing','crafting','cooking','carpentry','herbalism','exploration'],LR_BENCH={smithing:'Forge',crafting:'Workbench',cooking:'Kitchen',carpentry:'Workshop',herbalism:'Still room',exploration:'Chart table'};
+const LR_RECIPES=['smithing','crafting','cooking','carpentry','herbalism','exploration','enchanting'],LR_BENCH={smithing:'Forge',crafting:'Workbench',cooking:'Kitchen',carpentry:'Workshop',herbalism:'Still room',exploration:'Chart table',enchanting:'Rune table'};
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];

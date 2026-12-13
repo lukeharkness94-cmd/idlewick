@@ -1,7 +1,7 @@
 /* Overflow sweep (owner, 26 Nov 2026: "run through every UI element, make sure nothing like this happens" — an arrow's
    "3 Arrow power" spilled out of its backpack tile). Opens every page (DQ.ui.V) at 1440 × 900, 1280 × 720 and 390 × 844
    with a granted mid-game fixture and reports text that spills outside its box (button, tile, card, chip, panel) or is
-   clipped inside it. Usage: node scripts/audit-overflow.cjs [SIZES=1920x1080,1366x768] [UISCALE=1.3] [EVIDENCE=out.json]; exits 1 when anything is found. */
+   clipped inside it. Usage: node scripts/audit-overflow.cjs [SIZES=1920x1080,1366x768] [UISCALE=1.3] [PAGES=research,farming] [EVIDENCE=out.json]; exits 1 when anything is found. */
 const { chromium } = require('playwright');
 const fs = require('fs');
 const SIZES = (process.env.SIZES || '1440x900,1280x720,390x844').split(',').map(s => s.split('x').map(Number));
@@ -23,7 +23,8 @@ const SIZES = (process.env.SIZES || '1440x900,1280x720,390x844').split(',').map(
       return Object.keys(Q.ui.V); });
     /* UISCALE=1.3: the same sweep at a Settings → Interface size step (desktop) */
     if (+process.env.UISCALE) await p.evaluate(u => { DQ.S.settings.uiScale = u; DQ.applyScale(); DQ.ui.fitDock && DQ.ui.fitDock(); DQ.ui.render(true); }, +process.env.UISCALE);
-    for (const page of pages) {
+    const only = process.env.PAGES ? process.env.PAGES.split(',') : null;
+    for (const page of pages) { if (only && !only.includes(page)) continue;
       const r = await p.evaluate(async v => { for (let i = 0; i < 6; i++) DQ.closeModal(); try { DQ.go(v); DQ.ui.render(true); } catch (e) { return { err: String(e) }; }
         await new Promise(res => setTimeout(res, 120));
         const BOX = 'button, .slot, .illustrated-card, .chip, [class*="chip"], .card, .tile, .panel, li, .stock-item, .cw-chip, .pill, .badge, .tag';

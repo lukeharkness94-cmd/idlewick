@@ -82,14 +82,42 @@ DQ.bonus=()=>{const out=baseBonus();for(const [slot,id] of Object.entries(S().eq
 /* Enchanting: what the next rank adds to each worn item, what it costs, where the materials come from, and which item
    gains most from a first enchantment (the biggest share of its own bonus, weapon first on a tie). */
 DQ.enchantPlan=()=>Object.entries(S().equip).filter(([slot,id])=>slot!=='ammo'&&D.ITEMS[id]&&Object.keys(D.ITEMS[id].b||{}).length).map(([slot,id])=>{const it=D.ITEMS[id],r=S().enchants[id]||0,b=it.b||{},keys=Object.keys(b),total=keys.reduce((n,k)=>n+Math.abs(b[k]),0)+keys.length*r,need=gems[r],runes=5*(r+1);return {slot,id,it,rank:r,keys,gain:total?keys.length/total:0,need,runes,ready:r<5&&DQ.have('rune')>=runes&&DQ.have(need)>0};}).sort((a,b)=>b.gain-a.gain||(a.slot==='weapon'?-1:b.slot==='weapon'?1:0));
-UI.V.enchanting=()=>{const plan=DQ.enchantPlan(),best=plan.find(p=>p.rank<5),names=UI.statNames||{};
- /* each row shows what it needs as pictures (Nov 2026, from the player): rank pips, stat changes as before→after chips,
-    and the runes and gem as tiles that are green when you have enough and red, with how many are missing, when not */
- const pips=r=>`<span class="ench-pips" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
- const cost=(id,n)=>UI.needTile(id,n);
- const gains=p=>p.keys.map(k=>{const v=(p.it.b[k]||0)+p.rank;return `<span class="ench-gain"><small>${esc(names[k]||k)}</small><b>${v}</b><i>→</i><b class="up">${v+1}</b></span>`;}).join('');
- return `${hero('enchanting')}<section class="panel"><div class="phead"><h2 data-tip="text:Each rank adds 1 to every bonus the item has, up to +5">Enchant equipped gear</h2></div><div class="ench-list">${plan.map(p=>{const pct=Math.round(p.gain*100),max=p.rank>=5;
-  return `<div class="ench-row ${p===best?'recommended':''} ${p.ready?'ready':''} ${max?'max':''}"><span class="ench-item">${DQ.itemIco(p.it)}</span><span class="ench-main"><span class="ench-name"><b>${esc(p.it.name)} +${p.rank}</b>${pips(p.rank)}${p===best?' <span class="tag">Best first</span>':''}</span>${max?'<small>Fully enchanted</small>':`<span class="ench-gains">${gains(p)}<small class="dim">about ${pct}% stronger</small></span>`}</span>${max?'':`<span class="need-tiles ench-costs">${cost('rune',p.runes)}${p.need?cost(p.need,1):''}</span>`}<button class="btn ${p.ready?'primary':''}" data-do="enchant" data-a="${p.id}" ${max||!p.ready?'disabled':''}>${max?'Complete':p.ready?'Enchant':'Missing items'}</button></div>`;}).join('')||'<p>Equip a weapon or armour to enchant it.</p>'}</div></section>`;};
+/* Enchanting's equipment reads left to right (owner, 11 Dec 2026, "a left-to-right ethos of clicking"; 13 Dec: yes to
+   Enchanting): the worn gear in a column, what can be done to the picked piece (its next rank, an inscription, a refit
+   from an enchanted spare), then the picked enchantment with its cost and its one button (css/journal.css .lr-enchant).
+   UI.tab.enchantItem is the piece, UI.tab.enchantChoice the enchantment: 'rank', 'ins:<key>' or 'refit:<from item>'. */
+const bigArt=id=>D.ITEMS[id]?(DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(id)?DQ.artImage('item',id,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[id])}</span>`):'';
+const pips=r=>`<span class="ench-pips" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
+DQ.enchantChoices=id=>{const p=DQ.enchantPlan().find(x=>x.id===id),INS=DQ.INSCRIPTIONS||{},cur=DQ.wornInscription?DQ.wornInscription(id):'',insReady=DQ.have('rune')>=5&&DQ.have('gem_sapphire')>=1,out=[];
+ if(p)out.push({key:'rank',p,name:p.rank>=5?'Fully enchanted':`Enchant to +${p.rank+1}`,art:id,caption:p.rank>=5?'+5, the most it takes':'Every bonus +1',st:p.rank>=5?'done':p.ready?'open':'missing'});
+ for(const [k,e] of Object.entries(INS)){const mine=cur===e.name;out.push({key:'ins:'+k,ins:k,e,name:e.name,art:k==='ward'?'gem_sapphire':'rune',caption:e.short||e.text,st:mine?'done':cur?'locked':insReady?'open':'missing',why:cur&&!mine?`This piece bears ${cur}`:''});}
+ for(const o of (DQ.refitOptions?DQ.refitOptions():[]).filter(o=>o.to===id))out.push({key:'refit:'+o.from,o,name:`Refit from ${D.ITEMS[o.from].name}`,art:o.from,caption:`Moves its +${o.rank} here`,st:DQ.canAfford(o.cost)?'open':'missing'});
+ return out;};
+UI.V.enchanting=()=>{const names=UI.statNames||{},plan=DQ.enchantPlan(),best=plan.find(p=>p.rank<5);
+ const worn=Object.entries(S().equip).filter(([slot,id])=>slot!=='ammo'&&D.ITEMS[id]&&D.ITEMS[id].type==='gear').map(([slot,id])=>id);
+ const id=UI.tab.enchantItem=worn.includes(UI.tab.enchantItem)?UI.tab.enchantItem:(best&&best.id)||worn[0]||null;
+ const list=id?DQ.enchantChoices(id):[],ORDER={open:0,missing:1,done:2,locked:3},sorted=list.map((c,i)=>({c,i})).sort((a,b)=>ORDER[a.c.st]-ORDER[b.c.st]||a.i-b.i).map(x=>x.c);
+ const pick=sorted.find(c=>c.key===UI.tab.enchantChoice)||sorted.find(c=>c.key==='rank'&&c.st!=='done')||sorted.find(c=>c.st==='open')||sorted[0]||null;UI.tab.enchantChoice=pick&&pick.key;
+ const itemBtn=w=>{const p=plan.find(x=>x.id===w),r=S().enchants[w]||0,on=w===id,ins=DQ.wornInscription?DQ.wornInscription(w):'';
+  return `<button type="button" class="lr-cat ${on?'on':''}" role="tab" aria-selected="${on}" data-do="enchantitem" data-a="${w}"><span class="lr-c-name"><span class="rc-art">${DQ.itemIco(D.ITEMS[w])}</span><span>${esc(D.ITEMS[w].name)}</span>${p&&p.ready&&p.rank<5?'<i class="lr-dot" aria-label="Ready to enchant"></i>':''}</span><small class="mono">${p?`+${r}`:'No bonus'}</small><small class="lr-c-count">${p===best?'Best first':ins?esc(ins):''}</small>${p?`<span class="bar" data-tip="text:Rank ${r} of 5"><i style="width:${r*20}%"></i></span>`:''}</button>`;};
+ const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Worn gear"><div class="phead"><h2>Worn gear</h2></div>${worn.map(itemBtn).join('')||'<p class="dim">Nothing worn.</p>'}</nav>`;
+ const card=c=>{const on=pick&&c.key===pick.key,lock=c.st==='locked';
+  return `<button class="illustrated-card ench-card ${on?'selected':''} ${lock?'locked':''} ${c.st==='missing'?'missing':''}" data-task-id="${esc(c.key)}" data-page="enchanting" data-do="enchantpick" data-a="${esc(c.key)}" aria-pressed="${on}" ${lock?`data-tip="text:${esc(c.why)}"`:''}><span class="choice-art">${bigArt(c.art)}</span><b>${esc(c.name)}</b><small>${lock?`${ico('lock')}<span>${esc(c.name)} · ${esc(c.why)}</span>`:esc(c.caption)}</small>${lock?'':`<span class="choice-state">${c.st==='done'?ico('check')+(c.ins?' Inscribed':' Done'):c.st==='missing'?'Missing items':''}</span>`}</button>`;};
+ const cards=`<section class="panel activity-choices"><div class="phead"><h2>Enchantments</h2></div><div class="illustrated-choices ench-list">${sorted.map(card).join('')||UI.emptyState('shelf','Nothing to enchant but your hopes.','Wear a weapon or armour to enchant it.')}</div></section>`;
+ let detail='';
+ if(pick){let btn,body;
+  if(pick.key==='rank'){const p=pick.p,max=p.rank>=5;
+   btn=`<button class="btn primary task-primary" data-do="enchant" data-a="${id}" ${max||!p.ready?'disabled':''}>${max?'Fully enchanted':p.ready?`Enchant to +${p.rank+1}`:'Missing items'}</button>`;
+   body=`<p>${pips(p.rank)} <span data-tip="text:Each rank adds 1 to every bonus the item has, up to +5">Rank ${p.rank} of 5</span></p>${max?'':`<div class="ench-gains">${p.keys.map(k=>{const v=(p.it.b[k]||0)+p.rank;return `<span class="ench-gain"><small>${esc(names[k]||k)}</small><b>${v}</b><i>→</i><b class="up">${v+1}</b></span>`;}).join('')}<small class="dim">about ${Math.round(p.gain*100)}% stronger</small></div><div class="recipe-ingredients">${UI.needTile('rune',p.runes,{live:true})}${p.need?UI.needTile(p.need,1,{live:true}):''}</div>`}`;}
+  else if(pick.ins){const ready=pick.st==='open';
+   btn=`<button class="btn primary task-primary" data-do="inscribepiece" data-a="${id}" data-b="${pick.ins}" ${ready?'':'disabled'}>${pick.st==='done'?'Inscribed':pick.st==='locked'?'Already inscribed':ready?`Inscribe ${esc(pick.name)}`:'Missing items'}</button>`;
+   body=`<p>${esc(pick.e.text)}</p>${pick.st==='locked'?`<p class="locked-why">${ico('lock')} ${esc(pick.why)}</p>`:pick.st==='done'?'':`<div class="recipe-ingredients">${UI.needTile('rune',5,{live:true})}${UI.needTile('gem_sapphire',1,{live:true})}</div>`}`;}
+  else{const o=pick.o;
+   btn=`<button class="btn primary task-primary" data-do="refitenchant" data-a="${o.from}" data-b="${id}" ${DQ.canAfford(o.cost)?'':'disabled'}>${DQ.canAfford(o.cost)?`Refit +${o.rank}`:'Missing items'}</button>`;
+   body=`<p data-tip="text:The source loses its enchantment, including all spare copies of that same item.">Moves ${esc(D.ITEMS[o.from].name)}'s +${o.rank} to this piece. The ${esc(D.ITEMS[o.from].name.toLowerCase())} loses it.</p><div class="recipe-ingredients">${Object.entries(o.cost).map(([k,n])=>UI.needTile(k,n,{live:true})).join('')}</div>`;}
+  detail=`<section class="panel activity-stage ench-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${bigArt(id)}</div><h2>${esc(pick.name)}</h2></div><div class="activity-actions">${btn}</div></div><div class="activity-detail"><div class="task-summary">${body}</div></div></div></section>`;}
+ return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-enchant">${nav}${detail}${cards}</div><section data-reference="true" class="panel reference-panel" id="enchanting-progress"><h3>Skill progress</h3>${hero('enchanting')}</section>`;};
+Object.assign(UI.DO,{enchantitem:a=>{UI.tab.enchantItem=a;UI.tab.enchantChoice=null;DQ.sfx&&DQ.sfx('tab');UI.render(false);},enchantpick:a=>{UI.tab.enchantChoice=a;DQ.sfx&&DQ.sfx('tab');UI.render(false);}});
 Object.assign(UI.DO,{enchant:id=>{if(DQ.enchant(id))UI.render(false);}});
 const brewery=UI.V.brewery;
 /* Herbalism: a short path to the first useful potion, shown until Potion of Might is brewable */

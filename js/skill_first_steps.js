@@ -110,7 +110,7 @@ const studies = [
 D.TECHS.unshift(...studies);
 for (const t of studies) D.TECH[t.id] = t;
 const techReason = Q.techReason;
-Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Defeat a Willowbrook goblin first' : '');
+Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Beat a Willowbrook goblin' : '');
 
 Q.depthAddRecipe({
   id:'cook_pond_lunch', skill:'cooking', tab:'Travel meals', lvl:8, name:'Pond provisions',
@@ -120,20 +120,6 @@ Q.depthAddRecipe({
 const knows = Q.knows;
 Q.knows = (m, key) => knows(m, key) || key === 'weak' && m.id === 'goblin' && Q.techDone('goblin_counter');
 
-const researchPage = UI.V.research;
-UI.V.research = () => {
-  const html = researchPage();
-  if (!Q.scholarOpen()) return html;
-  const firstJobs = studies.map(t => {
-    const why = Q.techReason(t);
-    if (why === 'done') return t.id === 'goblin_counter' ? action('Read the goblin counter', 'skillgoblin', '') : recipe('Make Angler’s lunch', 'cook_pond_lunch');
-    const label = why === 'active' ? `${t.name} · in progress` : t.id === 'goblin_counter' ? 'Learn a creature counter' : 'Learn a fishing meal';
-    return action(label, 'crossstudy', t.id);
-  });
-  const choices = `<div class="first-study" aria-label="Practical studies">${firstJobs.join('')}</div>`;
-  if (innerWidth <= 860) return html;
-  return html.replace('<p>Complete a project', choices + '<p>Complete a project');
-};
 UI.DO.skillgoblin = () => UI.openGuide('goblin');
 
 /* A local side story closes part of the gap between the smokehouse and Barnacle. */

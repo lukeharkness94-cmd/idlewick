@@ -66,6 +66,20 @@ Two 180-minute Home-guided replays on main (`KITS=sword` and `KITS=staff`, kitch
 - For the defaults replay, start the repo preview and run `DEFAULTS_MODE=online KITS=sword MIN=600 EVIDENCE=/tmp/idlewick-online.json node scripts/review-opening.cjs`. Repeat with `DEFAULTS_MODE=offline` and a separate evidence file. The policy makes decisions at 30-second intervals. A ten-hour simulated run does not establish a ten-hour unattended human playthrough.
 - Latest results before promotion were **129 engine checks passed** and **430 layout combinations passed**. The broader in-scope run exercised **129 test files: 107 passed first time, 15 passed on retry, seven failed**. Two retries followed shipyard fixes. Task 0 exercised a different set of 133 files, with 124 first-time passes, one retry pass and eight failures. Dedicated combat checks were deferred for this pass. The outstanding defaults-only check and existing failures remain open on main.
 
+## The last pages read left to right (13 Dec 2026, Claude Code)
+
+Scholarship, Enchanting and the farm's plots follow the left-to-right flow of Hunting and the recipe skills (AGENTS.md
+§3, Category buttons). Scholarship (`js/research.js` `studyPage`): the four tiers with the study slots and study leads
+(`UI.studyLeads`, js/study_leads.js) under them, that tier's studies as cards (each wears the fine 64 px emblem of what
+it helps), and the picked study's detail and Start (a locked study is ??? over a blacked-out emblem, with what opens it); `UI.tab.researchChoice` is the pick and its tier follows it. The old
+family/rank regrouping (js/ux_update.js) and the dead first-study insert (js/skill_first_steps.js) are gone.
+Enchanting's equipment (`js/skill_expansion.js`, `DQ.enchantChoices`): the worn gear, then the picked piece's next rank,
+its inscriptions (`DQ.INSCRIPTIONS`, js/gear_inscriptions.js) and refits from enchanted spares (crosslinks.js
+`refitOptions`), then the picked one's cost and button; Inscribe & infuse joins `LR_RECIPES` as the Rune table.
+The farm (`js/ui_extra.js`): on desktop a plot click picks it (`UI.farmPlot`, `plotpick`) and `UI.plotPickHtml` puts
+its picture, state and action (`plot`: plant the chosen seed or harvest) under the farm scene; phones keep a click
+that acts. The ranch's pens (js/ranch.js) are not done yet. Test: `tests/lr-last-pages.cjs`.
+
 ## December review build
 
 The staged branch adds the offline taper, queue recovery, optional decision deferral, separate First Steps objectives and the post-Grubnash Goal Board (its long-term slot is the player's pick since 13 Dec 2026: `js/hearthside.js` `LONG`, `S.goalLong`, `DQ.goalLong`). Follow [the December review build notes](docs/muse-december-build.md) for scope, evidence and the remaining build order.

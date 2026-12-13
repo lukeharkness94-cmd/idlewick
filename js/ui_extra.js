@@ -8,10 +8,21 @@ const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 60
 const plotArt = (p, st) => { const c = p.crop && D.CROP[p.crop]; return c ? DQ.plantSprite(Math.max(0, st), c.col, 64) : DQ.plantSprite(0, '#000', 64); };
 const plotLabel = (p, st) => { const c = p.crop && D.CROP[p.crop]; return !c ? 'Empty plot: plant a seed' : st === 3 ? `${c.name}: ready to harvest` : `${c.name}: growing, ${Math.floor(DQ.plotPct(p) * 100)}%`; };
 /* what clicking a plot does, said on the plot itself (owner, 26 Nov 2026: "the farm to be clearer as harvesting, planting
-   etc in their buttons") */
+   etc in their buttons"). On desktop a click picks the plot and its action waits on the right (owner, 13 Dec 2026: the
+   farm reads left to right), so the plot says its state instead */
+const lrFarm = () => innerWidth > 860;
 const plotAction = (p, st) => { const c = p.crop && D.CROP[p.crop];
-  if (!c) { const sd = UI.seed && D.CROP[UI.seed]; return sd ? ['plant', `Plant ${sd.name}`] : ['none', 'Pick a seed']; }
-  return st === 3 ? ['harvest', 'Harvest'] : ['grow', `Growing · ${left(p.at + p.dur - GT())}`]; };
+  if (!c) { const sd = UI.seed && D.CROP[UI.seed]; return lrFarm() ? ['none', 'Empty'] : sd ? ['plant', `Plant ${sd.name}`] : ['none', 'Pick a seed']; }
+  return st === 3 ? ['harvest', lrFarm() ? 'Ripe' : 'Harvest'] : ['grow', `Growing · ${left(p.at + p.dur - GT())}`]; };
+/* the picked plot (desktop): first ripe, else first empty, else the first; kept across redraws */
+const pickedPlot = () => { const P = S().farm.plots; let i = UI.farmPlot; if (!Number.isInteger(i) || !P[i]) { i = P.findIndex(p => stageOf(p) === 3); if (i < 0) i = P.findIndex(p => !p.crop); if (i < 0) i = 0; }
+  return UI.farmPlot = P.length ? i : null; };
+/* the plot's own action under its picture on the right: plant the chosen seed, harvest, or wait */
+const plotButton = (p, st) => { const c = p.crop && D.CROP[p.crop], sd = UI.seed && D.CROP[UI.seed];
+  return !c ? [sd ? `Plant ${sd.name}` : 'Pick a seed', !sd] : st === 3 ? ['Harvest', false] : ['Growing', true]; };
+const plotState = (p, st) => { const c = p.crop && D.CROP[p.crop]; return !c ? 'Empty' : st === 3 ? `${c.name} · ripe` : `${c.name} · ${left(p.at + p.dur - GT())} left`; };
+UI.plotPickHtml = () => { const i = pickedPlot(); if (i == null) return ''; const p = S().farm.plots[i], st = stageOf(p), [label, off] = plotButton(p, st);
+  return `<div class="plot-pick" data-b="plotpick:${i}"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${plotArt(p, st)}</div><div class="pp-name"><b>Plot ${i + 1}</b><small class="pp-state">${esc(plotState(p, st))}</small></div></div><span class="bar pbar" aria-hidden="true"><i style="width:${p.crop ? DQ.plotPct(p) * 100 : 0}%"></i></span><div class="activity-actions"><button class="btn task-primary ${off ? '' : 'primary'}" data-do="plot" data-a="${i}" ${off ? 'disabled' : ''}>${esc(label)}</button></div></div>`; };
 const stageOf = p => !p.crop ? -1 : DQ.plotRipe(p) ? 3 : DQ.plotPct(p) < .08 ? 0 : DQ.plotPct(p) < .45 ? 1 : 2;
 const costChips = cost => UI.needTiles(cost);
 
@@ -38,6 +49,13 @@ Object.assign(UI.B, {
     const t = $('.ptime', e); if (t) set(t, !c ? 'Empty' : st === 3 ? 'Ripe' : left(p.at + p.dur - GT()));
     const pa = $('.plot-act', e), [k, txt] = plotAction(p, st); if (pa) { if (pa.textContent !== txt) pa.textContent = txt; pa.className = 'plot-act ' + k; }
   },
+  plotpick: (e, a) => {
+    const p = S().farm.plots[a]; if (!p) return; const st = stageOf(p), key = (p.crop || '') + ':' + st;
+    if (e._st !== key) { e._st = key; const art = $('.lr-portrait', e); if (art) art.innerHTML = plotArt(p, st); }
+    const t = $('.pp-state', e); if (t) set(t, plotState(p, st));
+    const bar = $('.pbar i', e); if (bar) { const w = (p.crop ? DQ.plotPct(p) * 100 : 0) + '%'; if (bar.style.width !== w) bar.style.width = w; }
+    const b = $('button[data-do="plot"]', e), [label, off] = plotButton(p, st); if (b) { if (b.textContent !== label) b.textContent = label; if (b.disabled !== off) b.disabled = off; b.classList.toggle('primary', !off); }
+  },
   pencount: (e, a) => { const an = S().farm.animals[a]; if (!an) return; set(e, an.stored); const btn = e.closest('button'); if (btn) btn.disabled = !an.stored; },
   pen: (e, a) => {
     const an = S().farm.animals[a]; if (!an) return; const per = DQ.animalPeriod(an);
@@ -56,12 +74,12 @@ Object.assign(UI.B, {
 
 /* ---------- Farm ---------- */
 UI.V.farming = () => {
-  const F = S().farm; DQ.syncPlots();
+  const F = S().farm; DQ.syncPlots(); pickedPlot();
   const seedIds = D.CROPS.filter(c => DQ.have('seed_' + c.id));
   if (!UI.seed || !DQ.have('seed_' + UI.seed)) UI.seed = (seedIds.find(c => c.id === F.next) || seedIds.find(c => c.id === F.last) || seedIds[0] || {}).id || null;
   const plots = F.plots.map((p, i) => {
     const c = p.crop && D.CROP[p.crop], st = stageOf(p);
-    return `<button class="plot ${c ? '' : 'empty'} ${st === 3 ? 'ripe' : ''}" data-i="${i}" data-b="plot:${i}" data-do="plot" data-a="${i}" aria-label="${esc(plotLabel(p, st))}" style="--c:${c ? c.col : '#7a5230'}">
+    return `<button class="plot ${c ? '' : 'empty'} ${st === 3 ? 'ripe' : ''} ${lrFarm() && i === UI.farmPlot ? 'selected' : ''}" data-i="${i}" data-b="plot:${i}" data-do="plotpick" data-a="${i}" aria-pressed="${lrFarm() && i === UI.farmPlot}" aria-label="${esc(plotLabel(p, st))}" style="--c:${c ? c.col : '#7a5230'}">
       <span class="pspr">${plotArt(p, st)}</span>
       <b>${c ? c.name : 'Empty plot'}</b><small class="ptime mono"></small><span class="bar pbar"><i></i></span><span class="plot-act ${plotAction(p, st)[0]}">${plotAction(p, st)[1]}</span></button>`;
   }).join('');
@@ -167,6 +185,7 @@ Object.assign(UI.DO, {
   seed: a => { UI.seed = a; if (D.CROP[a]) S().farm.next = a; DQ.sfx('tab'); R(); },
   farmmarket: a => { if (!DQ.townUnlocked('mossbarrow')) return DQ.toast('The livestock trader is in Mossbarrow, past Grubnash', true); const row = document.getElementById('buy-' + (a || 'hen')) || document.getElementById('livestock-market'); if (!row) return; row.scrollIntoView({ behavior: S().settings.reduceFx ? 'auto' : 'smooth', block: 'center' }); row.classList.remove('spotlight'); void row.offsetWidth; row.classList.add('spotlight'); const b = row.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); },
   openquest: a => { const st = DQ.questState(D.QM[a]); UI.questTab = st === 'new' ? 'available' : st === 'done' ? 'done' : st === 'locked' ? 'upcoming' : 'active'; UI.tab.questSelected = a; if (UI.view === 'quests') UI.render(false); else DQ.go('quests'); },
+  plotpick: a => { if (!lrFarm()) return UI.DO.plot(a); UI.farmPlot = +a; DQ.sfx('tab'); R(); },
   plot: a => { const p = S().farm.plots[a]; if (DQ.plotRipe(p)) DQ.harvest(+a); else if (!p.crop) { if (!UI.seed) return DQ.toast('Pick a seed to plant first. The shop sells them.', true); DQ.plant(+a, UI.seed); } else DQ.toast(`${D.CROP[p.crop].name} is still growing`); },
   plantall: () => { if (!UI.seed) return DQ.toast('Pick a seed to plant first', true); if (!DQ.plantAll(UI.seed)) DQ.toast('No empty plots, or no seeds left'); },
   harvestall: () => DQ.harvestAll(),

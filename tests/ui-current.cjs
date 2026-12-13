@@ -112,7 +112,7 @@ const fs=require('node:fs');
    assert.ok(await page.evaluate(id=>['active','ready'].includes(DQ.questState(DQ.data.QM[id])),id));
   }
   await page.evaluate(()=>{DQ.go('research');});
-  assert.ok(await page.evaluate(()=>document.querySelector('#active-research').compareDocumentPosition(document.querySelector('.scholarship-grid'))&Node.DOCUMENT_POSITION_FOLLOWING));
+  assert.ok(await page.evaluate(()=>document.querySelector('#active-research').compareDocumentPosition(document.querySelector('.study-list'))&Node.DOCUMENT_POSITION_FOLLOWING));
   assert.ok(await page.evaluate(()=>DQ.data.MONLIST.every(m=>{
    const template=document.createElement('template');template.innerHTML=DQ.battleFoe(m);
    /* every creature is a code-drawn pixel sprite that moves as a whole */

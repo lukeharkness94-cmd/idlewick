@@ -56,13 +56,15 @@ const { chromium } = require('playwright');
       Q.go('enchanting');Q.ui.render(true);
       return {id,legacyGear:legacy.equip.weapon, remaining:saved.gearInscriptions.length};
     });
-    await page.getByText('Inscribe a worn piece').waitFor();
+    /* Enchanting reads left to right (13 Dec 2026): the inscriptions are cards beside the piece's next rank */
+    await page.locator('#view .lr-enchant [data-do="enchantpick"][data-a="ins:homeward"]').waitFor();
     if(process.env.SHOT_DIR) await page.screenshot({animations:'disabled',path:path.join(process.env.SHOT_DIR,'Idlewick inscribed gear.png')});
     await page.evaluate(() => {
       const Q=DQ,id=Q.S.equip.weapon;
       Q.give(id,1);
       Q.ui.DO.equipcopy(id,'pack,0');
       Q.give('rune',5); Q.give('gem_sapphire',1);
+      Q.ui.tab.enchantItem=id; Q.ui.tab.enchantChoice='ins:homeward';
       Q.ui.render(true);
     });
     const apply=page.getByRole('button',{name:'Inscribe Homeward',exact:true});
