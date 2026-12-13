@@ -711,15 +711,18 @@ function combatRound() {
        monsters, so preparation matters without guaranteeing the fight (scripts/sim-bosses.cjs COUNTER=1) */
     let mult = weak ? DQ.typeMult(m, 'weak') : resist ? DQ.typeMult(m, 'resist') : 1; tag = weak ? 'weak' : resist ? 'resist' : '';
     let acc = ps.acc * W.acc * (weak ? 1.1 : 1), max = ps.max * W.dmg * mult * (1 + DQ.beastBonus(m.id)) * (m.boss || m.mini ? DQ.buffMult('boss') : 1), sure = false;
-    if (A('aimed') && (DQ.burstReady ? DQ.burstReady('aimed', 3) : f.pa % 3 === 0)) { sure = true; max *= 1.5; }
-    if (A('power') && (DQ.burstReady ? DQ.burstReady('power', 4) : f.pa % 4 === 0)) { max *= 2; tag = 'power'; }
+    /* ability triggers and the Opening Move (js/ability_triggers.js): OA asks whether an ability acts, slotted or opening */
+    const OA = id => A(id) || (DQ.opensWith ? DQ.opensWith(id) : false);
+    if (OA('aimed') && (DQ.burstReady ? DQ.burstReady('aimed', 3) : f.pa % 3 === 0)) { sure = true; max *= 1.5; }
+    if (OA('power') && (DQ.burstReady ? DQ.burstReady('power', 4) : f.pa % 4 === 0)) { max *= 2; tag = 'power'; }
     if (A('execute') && f.hp < mhp * .3) max *= 1.5;
     /* the ladders' abilities (js/combat_trials.js, 4 Dec 2026): alternatives to the level abilities, never stronger than the best of them */
-    if (A('feint') && f.pa % 4 === 0) sure = true;
-    if (A('steady') && f.pa === 1) { sure = true; max *= 2; }
+    if (OA('feint') && (DQ.burstReady ? DQ.burstReady('feint', 4) : f.pa % 4 === 0)) sure = true;
+    if (OA('steady') && f.pa === 1) { sure = true; max *= 2; if (DQ.opensWith && DQ.opensWith('steady')) DQ.planned('steady', 'open'); }
+    if (f.pa === 1 && DQ.opensWith && DQ.opensWith('bash')) { f.stun = 1; DQ.planned('bash', 'open'); }
     if (A('longshot') && f.hp > mhp * .7) max *= 1.25;
     if (A('counter') && f.turned) { max *= 1.5; f.turned = 0; }
-    if (A('overcharge') && (DQ.burstReady ? DQ.burstReady('overcharge', 5) : f.pa % 5 === 0)) { max *= 2; tag = 'power'; }
+    if (OA('overcharge') && (DQ.burstReady ? DQ.burstReady('overcharge', 5) : f.pa % 5 === 0)) { max *= 2; tag = 'power'; }
     if (A('bloodlust')) max *= 1 + .05 * Math.min(5, f.streak || 0);
     /* unique gear (data.js unique.key) */
     if (U.marked && f.pa <= 3) { sure = true; max *= 1.5; fxHit('marked'); }
@@ -740,7 +743,7 @@ function combatRound() {
     if (sure || Math.random() < hitChance(acc, mDef)) dealt = rnd(1, Math.max(1, Math.round(max)));
     if (dealt && A('deadeye')) dealt = Math.max(dealt, Math.ceil(max / 2));
     f.streak = dealt ? (f.streak || 0) + 1 : 0;
-    if (dealt && ((A('cleave') && (DQ.burstReady ? DQ.burstReady('cleave', 5) : f.pa % 5 === 0)) || (A('volley') && (DQ.burstReady ? DQ.burstReady('volley', 4) : f.pa % 4 === 0)))) { dealt += rnd(1, Math.max(1, Math.round(max))); tag += ' twin'; DQ.splat('foe', A('cleave') ? 'Cleave' : 'Volley', 'hit', 180); }
+    if (dealt && ((OA('cleave') && (DQ.burstReady ? DQ.burstReady('cleave', 5) : f.pa % 5 === 0)) || (OA('volley') && (DQ.burstReady ? DQ.burstReady('volley', 4) : f.pa % 4 === 0)))) { dealt += rnd(1, Math.max(1, Math.round(max))); tag += ' twin'; DQ.splat('foe', OA('cleave') ? 'Cleave' : 'Volley', 'hit', 180); }
     if (dealt && A('echo') && chance(.2)) { dealt += Math.max(1, Math.round(dealt * .5)); DQ.splat('foe', 'Echo', 'hit', 180); }
     if (dealt && A('pin')) f.pinned = 2;
     if (dealt && RX) {
@@ -814,14 +817,15 @@ function withdraw(reason) {
 }
 function monsterAttack(f, m, ps, sty) {
   const A = DQ.ability, U = DQ.uniqueFx(), RX = DQ.rareFx(), rx = k => RX && RX.fx === k; f.ma = (f.ma || 0) + 1;
+  const stagger = f.stagger; f.stagger = 0; /* a burst landed on its wind-up (js/ability_triggers.js) */
   if (f.chill > 0) f.chill--;
   if (f.dot && rx('dot')) { const pd = f.dot * Math.max(1, Math.round(ps.max * RX.per)); f.hp -= pd; DQ.splat('foe', pd, 'hit poison', 300); fxHit(RX.key); if (f.hp <= 0) { kill(m); return 'dead'; } }
   if (f.poison) { const pd = f.poison * Math.max(1, Math.round(ps.max * .12)); f.hp -= pd; DQ.splat('foe', pd, 'hit poison', 300); fxHit('poisontick'); if (f.hp <= 0) { kill(m); return 'dead'; } }
   if (f.stun) { f.stun = 0; DQ.splat('foe', 'Stunned', 'miss', 600); return; }
   if (U.roar && !f.roared) { f.roared = 1; fxHit('roar'); DQ.splat('you', 'Roar!', 'miss', 600); return; }
   const bm = m.boss || m.mini, special = bm && bm.special && f.ma % bm.special.every === 0, sp = special && bm.special;
-  if (special && A('bash') && f.ma - (f.lastBash || -99) >= 8) { f.lastBash = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Bash!', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your shield bash interrupts ${sp.name}!`, 'good'); return; }
-  if (special && A('ward') && f.ma - (f.lastWard || -99) >= 6) { f.lastWard = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Ward', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your ward absorbs ${sp.name}.`, 'good'); return; }
+  if (special && A('bash') && f.ma - (f.lastBash || -99) >= 8 && (!DQ.answerNow || DQ.answerNow('bash'))) { f.lastBash = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Bash!', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your shield bash interrupts ${sp.name}!`, 'good'); return; }
+  if (special && A('ward') && f.ma - (f.lastWard || -99) >= 6 && (!DQ.answerNow || DQ.answerNow('ward'))) { f.lastWard = f.ma; if (!DQ.forecasting) beastNote('answered', m.id); DQ.splat('you', 'Ward', 'miss', 600); if (!DQ.sim.on) DQ.log(`Your ward absorbs ${sp.name}.`, 'good'); return; }
   if (DQ.trick && DQ.trick('heckle') && !f.heckled && f.ma >= 2) { f.heckled = 1; fxHit('heckle'); DQ.splat('you', 'Oi!', 'miss', 600); if (!DQ.sim.on) DQ.trickNote('heckled it into missing!', document.getElementById('av-foe')); return; }
   if (!special && rx('parry') && chance(RX.p)) { fxHit(RX.key); DQ.splat('you', RX.name, 'miss', 600); return; }
   let acc = hitChance((m.att + 8) * (64 + m.att), ps.defRoll); if (f.pinned > 0) { acc *= .75; f.pinned--; } const acc0 = acc; if (U.keen) acc *= 1 - U.keen.miss;
@@ -833,16 +837,18 @@ function monsterAttack(f, m, ps, sty) {
       taken *= DQ.buffMult('specialGuard');
       if (m.id === 'oldtusk' && sty === 'ranged') taken *= .5;
       if (m.id === 'pyrrhax' && f.lastEl === 'frost') taken *= .5;
-      if (A('brace')) taken *= .5;
+      if (A('brace')) { taken *= .5; DQ.planned && DQ.planned('brace', 'tell'); }
+      if (stagger) taken *= 1 - DQ.TRIG_T.stagger;
       if (ps.tech && ps.tech.special) taken *= 1 - ps.tech.special;
       if (U.bulwark) { taken *= .65; fxHit('bulwark'); } else if (U.sovereign) { taken *= .8; fxHit('sovereign'); }
       if (DQ.trick && DQ.trick('cold')) { const saved=taken*.2;taken *= .8;fxHit('cold');f.companionGuard=(f.companionGuard||0)+saved;if(!f.guardShown&&!DQ.sim.on&&!DQ.forecasting){f.guardShown=true;DQ.log(`${D.PET[S().pets.active].name} softens the special attack.`, 'good');} }
       if(sp.frostMult&&f.lastEl==='frost')taken*=sp.frostMult;
       if(sp.rangedMult&&sty==='ranged')taken*=sp.rangedMult;
-      if(sp.freeze)f.frozen=sp.freeze;
-      if(sp.hex)f.hex=sp.hex;
-      if (m.id === 'frostmaw') f.frozen = 1;
-      if (m.id === 'morwenna') f.hex = 4;
+      /* a special knocked off its stride (stagger) leaves no freeze or hex behind */
+      if(sp.freeze&&!stagger)f.frozen=sp.freeze;
+      if(sp.hex&&!stagger)f.hex=sp.hex;
+      if (m.id === 'frostmaw' && !stagger) f.frozen = 1;
+      if (m.id === 'morwenna' && !stagger) f.hex = 4;
     } else { if (A('kite')) taken *= .7; if (A('fortress')) taken *= .85; if (U.hide) { taken *= .85; fxHit('hide'); } }
     if (f.curse) { taken *= 1 - .05 * f.curse; fxHit('cursed'); }
     if (rx('guard') && (f.guarded || 0) < RX.n) { f.guarded = (f.guarded || 0) + 1; taken *= 1 - RX.red; fxHit(RX.key); }

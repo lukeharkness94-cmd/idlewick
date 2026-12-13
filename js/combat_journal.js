@@ -78,7 +78,7 @@ UI.cwJournal = x => {
   const m = target(), sig = JSON.stringify([S().equip.weapon, Object.keys(S().inv || {}).length, m && m.id, DQ.myDtype && DQ.myDtype(), DQ.lvl('melee'), DQ.lvl('ranged'), DQ.lvl('magic')]);
   if (gear.dataset.sig !== sig) { gear.dataset.sig = sig; gear.querySelector('.cwj-weapons')?.remove(); gear.insertAdjacentHTML('beforeend', weaponsHtml(m));
     const ww = train && train.querySelector('.ss-weapon'); train?.querySelector('.cwj-tag')?.remove(); if (ww) ww.insertAdjacentHTML('afterend', weakTag(D.ITEMS[S().equip.weapon], m)); }
-  const tsig = JSON.stringify([DQ.boardAuto(), DQ.fightPace(), DQ.combatTactic && DQ.combatTactic(), DQ.lvl('hitpoints')]);
+  const tsig = JSON.stringify([DQ.boardAuto(), DQ.fightPace(), DQ.combatTactic && DQ.combatTactic(), DQ.lvl('hitpoints'), S().abilities, S().settings.abilTrig, DQ.openMove && DQ.openMove(), S().equip.shield]);
   if (tac.dataset.sig !== tsig && UI.boardSheet) { tac.dataset.sig = tsig; tac.innerHTML = `<section class="panel cwj-board">${UI.boardSheet(true)}</section>`; }
   for (const p of [gear, tac, st]) p.hidden = p.dataset.k !== UI.cwjTab;
   /* abilities go under the stage, between the next fight and your food; the board button heads them */

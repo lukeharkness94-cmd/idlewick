@@ -35,7 +35,8 @@ UI.DO = UI.DO || {};
 for (const k of ['abil', 'abilswap', 'spell', 'spelltoggle', 'artspell']) { const f0 = UI.DO[k]; if (f0) UI.DO[k] = (...a) => { manual(); return f0(...a); }; }
 
 /* ---------- the board button and its sheet ---------- */
-const TACTICS = () => [['automatic', 'Balanced', 'Abilities on their usual rhythm.'], ['finish', 'Finish strong', 'Hold bursts until the foe is below half health.'], ['guarded', 'Guarded', 'Leave if food is gone and health is below half.']];
+/* the presets are starting trigger sets (js/ability_triggers.js) */
+const TACTICS = () => [['automatic', 'Balanced', 'Bursts on their usual rhythm.'], ['finish', 'Finish strong', 'Bursts wait until the foe is below half.'], ['guarded', 'Guarded', 'Bursts land on its special. Leave with no food under half health.']];
 UI.tacticsButton = () => { const auto = Q.boardAuto(), p = D.PACE[Q.fightPace()].name, lab = `${auto ? 'Auto' : 'Custom'} · ${p}`;
   return `<button class="btn sm cb-open" data-do="board" aria-label="Your board: ${lab}" data-tip="text:Your board: ${auto ? 'Auto picks abilities and a spell for each foe' : 'you set abilities and spell yourself'} · ${p} pace">${ico('shield')}<span class="muse-tactic-label">${lab}</span></button>`; };
 const floorPct = k => Math.round(Q.RETREAT_FLOORS[k] * 100);
@@ -44,9 +45,10 @@ const sheet = inline => { const auto = Q.boardAuto(), pace = Q.fightPace(), W = 
   const now = `<div class="cb-now"><span>${W ? Q.itemIco(W) : ico('attack')}<b>${esc(W ? W.name : 'Bare hands')}</b></span><span>${ico('magic')}<b>${sp ? esc(sp.name) : 'No spell'}</b></span>${ab.map(a => `<span>${ico(a.ic)}<b>${esc(a.name)}</b></span>`).join('') || '<span><b>No abilities yet</b></span>'}</div>`;
   return `<div class="cb-sheet">${inline ? '' : now}
     <button class="tog cb-auto ${auto ? 'on' : ''}" data-do="boardauto" aria-pressed="${auto}"><span class="sw"></span>Auto</button>
-    <p class="cb-note">${auto ? 'Picks your abilities and spell for each foe.' : 'You pick abilities and spell. Empty slots still fill.'}</p>
+    <p class="cb-note">${auto ? 'Picks your abilities, their triggers and spell for each foe.' : 'You pick abilities, triggers and spell. Empty slots still fill.'}</p>
     <h3>Pace</h3><div class="cb-row" role="group" aria-label="Pace">${Object.keys(D.PACE).map(k => `<button class="btn muse-choice ${pace === k ? 'on' : ''}" data-do="boardpace" data-a="${k}" aria-pressed="${pace === k}"><b>${D.PACE[k].name}</b><span>${PACE_TEXT[k]} Retreats at ${floorPct(k)}% health.</span></button>`).join('')}</div>
     <h3>Abilities</h3><div class="cb-row" role="group" aria-label="How abilities are used">${TACTICS().map(([id, name, text]) => `<button class="btn muse-choice ${Q.combatTactic() === id ? 'on' : ''}" data-do="boardtactic" data-a="${id}" aria-pressed="${Q.combatTactic() === id}"><b>${name}</b><span>${text}</span></button>`).join('')}</div>
+    ${UI.trigRows ? UI.trigRows() : ''}
     <p class="cb-note" data-tip="text:While you are away your fighter also leaves before any lethal hit.">${Q.lvl('hitpoints') >= D.SECOND_WIND.lvl ? 'Second wind: once a fight you rally to half health instead of retreating.' : `Second wind arrives at Health ${D.SECOND_WIND.lvl}.`}</p></div>`; };
 const open = () => Q.modal({ title: 'Your board', wide: true, body: sheet() });
 UI.boardSheet = sheet;

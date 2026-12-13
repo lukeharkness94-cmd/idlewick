@@ -796,7 +796,23 @@ dated line to the history file.
   starts it slots both answers to a boss's special and then the hardest hitters the weapon can use, and the known,
   affordable spell that does most against what the hero knows of the creature (`DQ.autoBoard`); a choice made by hand
   turns it off, the sheet turns it back on. Auto alone must clear every boss at its gate at least as well as the plain
-  hero (`AUTO=1 node scripts/sim-bosses.cjs`, checked by `tests/boss-auto.cjs`). A slotted ability's tile says when it acts ("Every 4th attack").
+  hero (`AUTO=1 node scripts/sim-bosses.cjs`, checked by `tests/boss-auto.cjs`). **Triggers and the Opening Move**
+  (owner, 13 Dec 2026; `js/ability_triggers.js`, `tests/ability-triggers.cjs`): each slotted ability has a trigger,
+  set on the board with one `UI.dropdown` ("When: …") where it has several and a plain label where it has one. Bursts
+  (Power Strike, Aimed Shot, Feint, Volley, Cleave, Overcharge) earn a charge on their rhythm and spend it every Nth
+  attack (as before), on the first blow then the rhythm, once the foe is below half or a quarter, or on its special's
+  wind-up, which also staggers the special (`DQ.TRIG_T.stagger`, half its damage and no freeze or hex); charges wait,
+  two at most. Shield Bash and Arcane Ward answer a special on its wind-up or only below 75% or half health; Brace is
+  "Its special"; the rest are always on. The Opening Move is one burst, Steady Aim or Shield Bash (the foe loses its
+  first attack) used as the first action of every fight, slotted or not. The presets are starting trigger sets
+  (Balanced: the rhythm; Finish strong: below half; Guarded: on the wind-up). Auto picks the preset's triggers and no
+  Opening Move, so Auto and the plain hero fight as before; a trigger or Opening Move set by hand turns Auto off.
+  The same rules run live, away, in forecasts and simulations. A hand-set board must beat Auto by at least 10 points
+  per boss wherever Auto is under 90% (`HAND=1 node scripts/sim-bosses.cjs`: the gate's 15 food and lean, 8 food).
+  During a fight a triggered ability, an answer to a special and the Opening Move call out the plan on the stage
+  ("Your plan: Brace · special incoming", "Opening move: Power Strike"): one flat tinted line, after `UI.afterImpact`,
+  a still label under calm, never in a simulation or forecast; the plain rhythm calls out nothing. A slotted ability's
+  tile says when it acts ("Every 4th attack", "Foe below half"). Saved preparations keep the triggers and Opening Move.
 - **Athleticism** (owner, 4 Dec 2026: "athleticism should be its own skill with the gauntlet ... builds speed, dodge,
   recovery"; `js/athletics_data.js`, `js/athletics.js`, `tests/athletics.cjs`): a rail skill of its own, opened at
   Combat 5, never part of Combat level. The gauntlet is three courses, each training one stat: the Bags build Speed

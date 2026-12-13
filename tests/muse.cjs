@@ -47,10 +47,10 @@ const { chromium } = require('playwright');
    reset();Q.S.choices={openingPriority:'timber'};Q.S.q.first_steps={s:'active',p:[4,0,2,0],openingRoute:'timber'};
    Q.applyOpeningRoute();check('accepted legacy timber keeps its four objectives',D.QM.first_steps.obj.length===4&&Q.S.q.first_steps.p[2]===2);
    reset();grantLevel('melee',60);Q.S.abilities=['power'];Q.fight={id:'grubnash',hp:D.MON.grubnash.hp};
-   Q.S.settings.combatTactic='finish';check('finish preset holds burst',!Q.tacticalAbility('power'));
-   Q.fight.hp=1;check('finish preset releases burst',Q.tacticalAbility('power'));
-   Q.fight.pa=6;check('reserved burst releases when ready',Q.burstReady('power',4));Q.fight.pa=7;check('reserved burst respects cooldown',!Q.burstReady('power',4));
-   Q.S.settings.combatTactic='automatic';Q.fight.hp=D.MON.grubnash.hp;check('automatic preserves ability',Q.tacticalAbility('power'));
+   /* 13 Dec 2026: the presets are starting trigger sets (js/ability_triggers.js); Finish strong holds bursts as charges until half */
+   Q.S.settings.combatTactic='finish';Q.fight.pa=4;check('finish preset holds burst',!Q.burstReady('power',4));
+   Q.fight.hp=1;Q.fight.pa=6;check('finish preset releases the held burst',Q.burstReady('power',4));Q.fight.pa=7;check('held burst spent once',!Q.burstReady('power',4));
+   Q.S.settings.combatTactic='automatic';Q.fight={id:'grubnash',hp:D.MON.grubnash.hp,pa:8};check('automatic keeps the rhythm',Q.tacticalAbility('power')&&Q.burstReady('power',4));
    Q.fight=null;
 
    reset();grantLevel('hunting',20);Q.give('grain_mash',3);const quarry=D.HUNT_GROUND[0];

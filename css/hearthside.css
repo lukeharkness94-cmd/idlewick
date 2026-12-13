@@ -3191,3 +3191,24 @@ html.short #view .cw-window .cw-area-h>.cw-champ{min-height:32px}
 .fguide .champ-keep-row img.champ-keep-sil{filter:brightness(0) opacity(.3)}
 .fguide .champ-keep-row span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fguide .champ-keep-row small{font-size:var(--fs-meta)}
+/* ---------- ability triggers and the Opening Move (owner, 13 Dec 2026; js/ability_triggers.js): a row per slotted
+   ability on the board with its trigger, and the plan called out on the stage as a flat tinted label ---------- */
+.cb-trigs{display:grid;gap:6px}
+.cb-trig{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--r-info,8px);background:var(--ground)}
+.cb-trig-n{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.cb-trig-n b{font-weight:400;font-size:var(--fs-label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-trig-one{font-size:var(--fs-meta);padding:4px 10px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--ink) 12%,transparent);white-space:nowrap}
+.cb-trig .lw-dropdown{justify-self:end;max-width:100%}
+.cb-trig .lw-dd-btn{max-width:100%}
+#view .combat-x.cwj .cwj-board .cb-trig{grid-template-columns:minmax(0,1fr)}
+#view .combat-x.cwj .cwj-board .cb-trig .lw-dropdown{justify-self:stretch}
+#view .combat-x.cwj .cwj-board .cb-trig .lw-dd-btn{width:100%}
+.encounter-arena>.cw-plan{position:absolute;left:50%;top:30%;translate:-50% 0;z-index:3;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 32px);
+  padding:4px 12px;border-radius:var(--r-info,8px);background:color-mix(in srgb,#2a1a0c 82%,transparent);color:#ffe9a8;font:600 var(--fs-label)/1.2 var(--f-body);white-space:nowrap;pointer-events:none;opacity:0}
+.encounter-arena>.cw-plan span{overflow:hidden;text-overflow:ellipsis}
+.encounter-arena>.cw-plan.in{opacity:1;animation:cw-plan-in .22s ease-out both}
+.encounter-arena>.cw-plan.out{opacity:0;transition:opacity .24s ease-in}
+.encounter-arena>.cw-plan.still,.encounter-arena>.cw-plan.still.out{animation:none;transition:none}
+@keyframes cw-plan-in{from{opacity:0;translate:-50% -6px}to{opacity:1;translate:-50% 0}}
+html.calm .encounter-arena>.cw-plan{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.encounter-arena>.cw-plan{animation:none!important;transition:none!important}}

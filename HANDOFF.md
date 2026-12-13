@@ -1724,6 +1724,19 @@ Auto (`settings.boardAuto`, default on; `DQ.autoBoard` runs inside `startAct`, s
 tactics pop-up is the board sheet. Next: step 4, Athleticism (rail skill, three-course gauntlet: speed, dodge,
 recovery; best times; outside Combat level).
 
+## Ability triggers and the Opening Move (13 December)
+
+`js/ability_triggers.js` (loaded after `js/combat_board.js`; also in `scripts/sim-bosses.cjs`) owns `DQ.burstReady`,
+`DQ.answerNow`, `DQ.opensWith`, `DQ.abilTrig`, `DQ.openMove`, `DQ.trigOptions` and `DQ.TRIG_T` (`hold` 2 charges,
+`stagger` 0.5, callout `show` 2.2 s). Saved in `settings.abilTrig` ({ abilityId: trigger }) and `settings.openMove`;
+loadouts capture both. The engine (`js/engine.js` `combatRound`/`monsterAttack`) asks `OA(id)` (slotted or opening),
+gates Shield Bash and Arcane Ward through `DQ.answerNow`, and a staggered special (`f.stagger`, set by a burst on the
+wind-up) takes half and leaves no freeze or hex. The board sheet (modal and the journal's Tactics tab) lists a trigger
+row per slotted ability (`UI.trigRows`) and the Opening Move. The callout is `.cw-plan` on `.encounter-arena`, fed by
+the `abilplan` event. Evidence: `HAND=1 node scripts/sim-bosses.cjs` (docs/combat-balance.md). Limits: simulations,
+not playtests; the hand-set board in the sim is one sensible board (Auto's abilities, bursts on the wind-up, Power
+Strike to open), not the best possible one.
+
 ## Combat rework, step 4 of 8 (4 December)
 
 Athleticism (`js/athletics_data.js`, `js/athletics.js`): a rail skill opened at Combat 5, outside Combat level. Three

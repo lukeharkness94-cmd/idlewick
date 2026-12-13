@@ -7,6 +7,7 @@ Evidence from the game's own fight forecast (96 seeded fights per row). Reproduc
 - `COMPARE=1 node scripts/sim-bosses.cjs`: general / counter / extra preparation / +5 levels
 - `PARITY=1 node scripts/sim-bosses.cjs`: melee, ranged and magic at the same combat level
 - `node scripts/sim-uniques.cjs` (new): each unique against the regular gear it replaces
+- `HAND=1 node scripts/sim-bosses.cjs`: plain, Auto and a hand-set board (triggers and an Opening Move) at each gate, at 15 food and lean (`LEAN=8`)
 
 ## One Attack, equal weapons (4 Dec 2026, owner)
 
@@ -41,6 +42,33 @@ now slots both answers first.
 
 Prepared after step 1 (COUNTER=1): 88% to 100%. Morwenna and Pyrrhax's edges were raised (1.15/1.28 and 1.25/1.3) to hold them.
 What this cannot tell you: how the fights feel to a person, or whether a hand-set loadout beats these scripted ones.
+
+## Ability triggers and the Opening Move (13 Dec 2026, owner)
+
+`HAND=1 node scripts/sim-bosses.cjs`: each boss at its gate, the same gear and food, three boards: plain (abilities as
+the game fills them), Auto (the board's Auto: the Balanced preset's triggers, no Opening Move) and hand-set (Auto's
+abilities, every burst on the special's wind-up, every answer on the special, Power Strike to open). At the gate's 15
+food Auto already wins 90%+ at every boss, so the owner's acceptance (hand-set at least 10 points over Auto wherever
+Auto is under 90%) is read on a lean run, 8 food (`LEAN=8`), where it is not. Two runs (96 forecast fights a cell;
+rows move by up to about 10 points between runs):
+
+| Boss | 15 food: plain / Auto / hand | 8 food, run 1: plain / Auto / hand (+) | 8 food, run 2: plain / Auto / hand (+) |
+|---|---|---|---|
+| Grubnash | 100 / 100 / 100 | 100 / 100 / 100 (Auto 90+) | 100 / 100 / 100 (Auto 90+) |
+| Old Tusk | 97 / 97 / 100 | 28 / 36 / 64 (+28) | 27 / 35 / 57 (+22) |
+| Barnacle | 100 / 100 / 100 | 97 / 98 / 98 (Auto 90+) | 98 / 97 / 99 (Auto 90+) |
+| Frostmaw | 95 / 98 / 100 | 59 / 66 / 89 (+23) | 64 / 61 / 82 (+21) |
+| Morwenna | 98 / 99 / 100 | 77 / 70 / 100 (+30) | 67 / 78 / 99 (+21) |
+| Pyrrhax | 95 / 94 / 99 | 55 / 49 / 74 (+25) | 55 / 48 / 69 (+21) |
+| Zephyrion | 93 / 98 / 98 | 46 / 46 / 64 (+18) | 45 / 49 / 74 (+25) |
+| Hollow King | 91 / 90 / 98 | 30 / 30 / 58 (+28) | 34 / 44 / 56 (+12) |
+
+The first draft only re-timed bursts and fell short (a burst moved within a fight is the same damage): with the
+wind-up taking a quarter off the special, Morwenna was +0 and Pyrrhax −1. The wind-up now halves the special and
+leaves no freeze or hex (`DQ.TRIG_T.stagger`, `STAGGER=` in the sim to try others). Auto and the plain hero are unchanged:
+Balanced is the old rhythm and Auto takes no Opening Move (`tests/boss-auto.cjs`). What this cannot tell you: whether
+players find the wind-up trigger, how the callouts feel in a long fight, or whether the best hand-set boards (other
+abilities, below-a-quarter bursts with Executioner) are stronger than the one simulated.
 
 ## Boss edge (29 Nov 2026, owner: "go with your picks")
 

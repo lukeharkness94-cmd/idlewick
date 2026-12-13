@@ -21,10 +21,12 @@ q.ui = { V: {}, DO: {}, B: {}, homeSections: [], render() {}, tabState: () => nu
 ['research', 'journey'].forEach(load);
 /* the same gameplay systems the shipped page composes on top: field guide, enchantments, adventures, companion tricks */
 if (process.env.CHAMP_TUNE) q.data.CHAMPION_TUNE = JSON.parse(process.env.CHAMP_TUNE);
-for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'champions_data', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
+for (const n of ['secret_recipes', 'lore', 'hunting', 'minibosses', 'towers', 'champions_data', 'museum', 'bestiary', 'skill_expansion', 'adventures', 'companions', 'preparation_roles', 'muse_tactics', 'combat_board', 'ability_triggers', ...(process.env.NO_PERKS ? [] : ['skill_perks'])]) { try { load(n); } catch (e) { console.error('sim-bosses: could not load ' + n + ': ' + e.message); process.exit(1); } }
 const D = q.data;
 /* AUTO=1: the board's Auto picks abilities (and a spell, with runes) for each boss; otherwise the loadouts below stand */
-{ const ns = q.newState; q.newState = (...a) => { const s = ns(...a); s.settings.boardAuto = !!process.env.AUTO; return s; }; }
+/* HAND=1 runs each boss three ways (mode: plain, auto, hand); see the end of this file */
+let mode = null, leanFood = null;
+{ const ns = q.newState; q.newState = (...a) => { const s = ns(...a); s.settings.boardAuto = mode ? mode === 'auto' : !!process.env.AUTO; return s; }; }
 if (process.env.MELEE_K) D.STYLE_TUNE.meleeLevel = +process.env.MELEE_K;
 const cookLvl = id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return r ? r.lvl : 1; };
 const run = (boss, extra, useCounter) => {
@@ -41,7 +43,8 @@ const run = (boss, extra, useCounter) => {
   for (const id of gear) { const it = D.ITEMS[id]; if (!it || new RegExp(process.env.SKIP || "bow_|staff_|_dagger").test(id)) continue; S.inv[id] = (S.inv[id] || 0) + 1; if (!q.canEquip(id).ok) { delete S.inv[id]; continue; } const sc = (it.atk || 0) + (it.str || 0) + (it.def || 0); if (!slots[it.slot] || sc > slots[it.slot][1]) slots[it.slot] = [id, sc]; }
   Object.values(slots).forEach(([id]) => q.equipItem(id));
   const food = D.FISH_IDS.filter(id => cookLvl(id) <= L).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp';
-  S.inv[food] = 15; const how = useCounter ? counter(boss) : 'melee'; if (process.env.NOABIL) S.abilities = []; S.abilities = (S.abilities || []).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots()); if (!process.env.NOABIL) { q.fxDirty(); q.fillAbilities(); } S.hp = q.maxHp(); q.fxDirty();
+  S.inv[food] = leanFood != null ? leanFood : process.env.FOOD != null ? +process.env.FOOD : 15; const how = useCounter ? counter(boss) : 'melee'; if (process.env.NOABIL) S.abilities = []; S.abilities = (S.abilities || []).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots()); if (!process.env.NOABIL) { q.fxDirty(); q.fillAbilities(); } S.hp = q.maxHp(); q.fxDirty();
+  if (mode === 'hand') handBoard(boss);
   const fs4 = [0, 1, 2, 3].map(() => q.forecast(boss.id)), f = fs4[0] && { trials: 96, wins: fs4.reduce((n, x) => n + x.wins, 0), ms: fs4.reduce((n, x) => n + x.ms, 0), eaten: fs4.reduce((n, x) => n + x.eaten, 0) };
   if (f) { f.winRate = f.wins / f.trials; f.avgMs = f.wins ? f.ms / f.wins : null; f.foodPerKill = f.wins ? f.eaten / f.wins : null; }
   if (process.env.DEBUG === boss.id && !extra) console.log('run():', JSON.stringify(q.S.equip), q.S.abilities, Object.keys(q.S.inv).filter(k=>q.S.inv[k]), q.maxHp(), q.lvl('attack'), q.lvl('defence'));
@@ -155,6 +158,33 @@ const parity = boss => {
   D.WEAK[boss.id] = savedWeak; if (savedMech) D.HOLLOW_PHASES = savedMech;
   return out.join('\n');
 };
+/* HAND=1 (13 Dec 2026, ability triggers): the board three ways at each boss's gate, with the same gear and food:
+   plain  - the abilities as the game fills them, no Auto (the rows above)
+   auto   - the board's Auto (its abilities and spell, the Balanced preset's triggers, no Opening Move)
+   hand   - a hand-set board: Auto's abilities, each burst on the boss's special wind-up, each answer on its special,
+            and an Opening Move (HAND_OPEN, default the first burst the weapon has, else a shield bash)
+   Each at the gate's 15 food and lean (LEAN food, default 8), where Auto is not already at 90%+.
+   Acceptance (owner, 13 Dec 2026): hand-set at least 10 points over Auto wherever Auto is under 90%. */
+function handBoard(boss) {
+  const S = q.S, ab = q.boardAbilities(boss); if (ab.length) S.abilities = ab; S.settings.boardAuto = false; S.settings.abilTrig = {};
+  for (const id of S.abilities) { const o = q.trigOptions(id); S.settings.abilTrig[id] = o.includes(process.env.HAND_TRIG) ? process.env.HAND_TRIG : o.includes('tell') ? 'tell' : o[0]; }
+  const ops = q.openers().filter(q.openerFits), want = process.env.HAND_OPEN;
+  S.settings.openMove = want === 'none' ? null : ops.includes(want) ? want : ops.find(id => id !== 'bash' && id !== 'steady') || ops[0] || null;
+}
+if (process.env.HAND) {
+  if (process.env.STAGGER) q.TRIG_T.stagger = +process.env.STAGGER; /* tuning: how much a burst on the wind-up takes off the special */
+  const lean = process.env.LEAN != null ? +process.env.LEAN : 8, list = D.MONLIST.filter(m => m.boss && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id)));
+  console.log(`Board at each boss's gate, same gear and food (96 forecast fights a cell): win % plain / Auto / hand-set`);
+  console.log('boss          req  food 15: plain  auto  hand  (+)   | food ' + String(lean).padEnd(2) + ': plain  auto  hand  (+)   | hand-set board');
+  const cell = (b, food) => { leanFood = food; const r = {}; for (const md of ['plain', 'auto', 'hand']) { mode = md; r[md] = run(b, 0).win; } mode = null; leanFood = null; return r; };
+  for (const b of list) {
+    const g = cell(b, 15), l = cell(b, lean); mode = 'hand'; leanFood = 15; run(b, 0); mode = null; leanFood = null;
+    const desc = q.S.abilities.map(id => `${D.AB[id].name} (${q.trigName(id)})`).join(', ') + (q.S.settings.openMove ? `; opens with ${D.AB[q.S.settings.openMove].name}` : '');
+    const d = x => (x.hand - x.auto >= 0 ? '+' : '') + (x.hand - x.auto), ok = x => x.auto >= 90 ? 'auto 90+' : x.hand - x.auto >= 10 ? 'ok' : 'SHORT';
+    console.log(`${b.id.padEnd(13)} ${String(b.boss.req).padEnd(4)}          ${String(g.plain).padStart(3)}   ${String(g.auto).padStart(3)}   ${String(g.hand).padStart(3)}  ${d(g).padStart(4)} ${ok(g).padEnd(8)}|          ${String(l.plain).padStart(3)}   ${String(l.auto).padStart(3)}   ${String(l.hand).padStart(3)}  ${d(l).padStart(4)} ${ok(l).padEnd(8)}| ${desc}`);
+  }
+  process.exit(0);
+}
 if (process.env.PARITY) {
   console.log('Style parity at each boss requirement, against the boss with its weaknesses and resistances removed (96 forecast fights):');
   for (const b of D.MONLIST.filter(m => m.boss && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id)))) { console.log(`  ${b.id} (combat ${b.boss.req})`); console.log(parity(b)); }
