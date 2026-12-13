@@ -14,6 +14,8 @@ parser.add_argument("output", nargs="?", type=Path,
                     help="The playable HTML file to keep updated")
 parser.add_argument("--port", type=int, default=8765)
 parser.add_argument("--host", default="127.0.0.1", help="Use 0.0.0.0 when a cloud preview requires it")
+parser.add_argument("--no-rebuild", action="store_true",
+                    help="Serve the file as it is (built once if missing); for scripts/run-tests.cjs, which builds first")
 args = parser.parse_args()
 output = args.output.resolve()
 package = Path(__file__).with_name("package-game.py")
@@ -23,15 +25,24 @@ def rebuild():
     subprocess.run([sys.executable, str(package), str(output)], check=True, stdout=subprocess.DEVNULL)
 
 class Preview(SimpleHTTPRequestHandler):
-    def do_GET(self):
+    def route(self, build):
         if unquote(self.path.split("?")[0]) in ("/", "/" + output.name):
-            with lock:
-                rebuild()
+            if build and not args.no_rebuild:
+                with lock:
+                    rebuild()
             if self.path == "/":
                 self.path = "/" + output.name
+
+    def do_GET(self):
+        self.route(True)
         super().do_GET()
 
-rebuild()
+    def do_HEAD(self):
+        self.route(False)
+        super().do_HEAD()
+
+if not args.no_rebuild or not output.exists():
+    rebuild()
 server = ThreadingHTTPServer((args.host, args.port), partial(Preview, directory=str(output.parent)))
 print(f"Idlewick preview — http://127.0.0.1:{args.port}", flush=True)
 server.serve_forever()

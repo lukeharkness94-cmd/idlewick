@@ -42,7 +42,8 @@ const timesFile = path.join(os.tmpdir(), 'idlewick-test-times.json');
 let times = {}; try { times = JSON.parse(fs.readFileSync(timesFile, 'utf8')); } catch (e) { /* first run on this machine */ }
 
 const freePort = () => new Promise((res, rej) => { const s = net.createServer(); s.unref(); s.on('error', rej); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => res(port)); }); });
-const up = url => new Promise(res => { const req = http.get(url, r => { r.resume(); res(r.statusCode === 200); }); req.on('error', () => res(false)); req.setTimeout(3000, () => { req.destroy(); res(false); }); });
+// Readiness probe: a HEAD request never reads the 9 MB page or triggers a rebuild, so it answers quickly on a busy machine.
+const up = url => new Promise(res => { const req = http.request(url, { method: 'HEAD' }, r => { r.resume(); res(r.statusCode === 200); }); req.on('error', () => res(false)); req.setTimeout(5000, () => { req.destroy(); res(false); }); req.end(); });
 const fmt = ms => ms >= 60000 ? `${Math.floor(ms / 60000)}m ${Math.round(ms % 60000 / 1000)}s` : `${(ms / 1000).toFixed(1)}s`;
 
 let server = null; const running = new Set();
@@ -53,9 +54,13 @@ process.on('SIGINT', () => { cleanup(); process.exit(130); }); process.on('SIGTE
   const t0 = Date.now();
   if (!noBuild) { const b = spawnSync(python, ['scripts/package-game.py'], { cwd: ROOT, encoding: 'utf8' }); if (b.status !== 0) { console.error('Build failed:\n' + b.stdout + b.stderr); process.exit(2); } }
   const port = await freePort(), base = `http://127.0.0.1:${port}/`;
-  server = spawn(python, ['scripts/preview.py', '--port', String(port)], { cwd: ROOT, stdio: ['ignore', fs.openSync(path.join(logDir, '_preview.txt'), 'w'), fs.openSync(path.join(logDir, '_preview.txt'), 'a')] });
-  for (let i = 0; i < 60 && !(await up(base)); i++) await new Promise(r => setTimeout(r, 250));
-  if (!(await up(base))) { console.error(`Preview server did not start on port ${port}; see ${logDir}/_preview.txt`); cleanup(); process.exit(2); }
+  // --no-rebuild: the game was built just above, so the server serves that file as it is. Without it preview.py rebuilds
+  // on start and on every GET of /, which under load outlasted the probe's timeout (13 Dec 2026) and made every test's
+  // page load wait on a rebuild.
+  server = spawn(python, ['scripts/preview.py', '--port', String(port), '--no-rebuild'], { cwd: ROOT, stdio: ['ignore', fs.openSync(path.join(logDir, '_preview.txt'), 'w'), fs.openSync(path.join(logDir, '_preview.txt'), 'a')] });
+  const ready = Date.now() + 120000; let ok = false;
+  while (!(ok = await up(base)) && Date.now() < ready && server.exitCode === null) await new Promise(r => setTimeout(r, 250));
+  if (!ok) { console.error(`Preview server did not start on port ${port}; see ${logDir}/_preview.txt`); cleanup(); process.exit(2); }
   console.log(`Idlewick tests: ${picked.length} files, ${jobs} at a time, preview ${base}\nLogs: ${logDir}\n`);
 
   /* slowest first, so the run doesn't end waiting on one long test */
