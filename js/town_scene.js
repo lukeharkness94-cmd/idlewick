@@ -412,6 +412,15 @@ const SLOTS = [[28, 196], [176, 268], [416, 196], [436, 268], [148, 114], [570, 
 const PREF = { well: [304, 192], cistern: [304, 192], pond: null, jetty: [254, 300], salt_boathouse: null, fen_boardwalk: [180, 300], fen_eelweir: [430, 300], bridge: [300, 300] };
 const siteLayout = town => { const sites = Object.keys(D.PROJECTS || {}).filter(k => D.PROJECTS[k].town === town); let k = 0;
   return sites.map((id, i) => { const p = PREF[D.PROJECTS[id].art || id] || PREF[id]; const [X, Y] = p || SLOTS[k++ % SLOTS.length]; return { id, i, X, Y }; }).sort((a, b) => a.Y - b.Y); };
+/* the house for sale (owner, 13 Dec 2026; js/houses.js): one plot in every town, in the middle row between the two
+   streets, left of the square and clear of every restoration slot. Drawn in the town's own walls and roof: boarded up
+   with a sign on a post while it is for sale, lit with your own small sign once it is yours. The plot is reserved in
+   both states, so buying it never moves another home. housePlot gives its hotspot box in scene pixels. */
+const HOUSE_AT = { x: 150, base: 228, w: 44 };
+const houseLook = (town, owned) => { const T = TD[town] || TD.willowbrook;
+  return { w: HOUSE_AT.w, wh: 15, ns: 13, fs: 5, roof: T.roofs[0], wall: T.walls[0], hip: false, storeys: 1, lit: !!owned, board: !owned, chimney: 'r', snow: !!T.snow, stilts: T.stilts || 0, flowers: !!T.flowers && !!owned, halfbeam: true }; };
+const housePlot = town => { const T = TD[town] || TD.willowbrook, was = TK; TK = 1; let b; try { b = bld(houseLook(town, false)); } finally { TK = was; }
+  const st = T.stilts || 0, Y = HOUSE_AT.base - b.base - st; return { x: HOUSE_AT.x - 4, y: Y, w: HOUSE_AT.w + 18, h: HOUSE_AT.base - Y, base: HOUSE_AT.base }; };
 
 let META = null;
 function sceneFor(town, stages = {}, extras = {}, k = 2) { const was = TK, t0 = performance.now(); TK = A.fineK ? A.fineK(k) : 1; /* fine detail: k times (2 on Home and Village, 3 or more behind the page, js/backdrop.js) */
@@ -539,6 +548,20 @@ function sceneAt(town, stages, extras) {
     for (const [wx, wy, ww, wh] of b.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (b.chimney) META.chimneys.push([X + b.chimney[0], Y + b.chimney[1]]);
     META.homes.push([cottage.x, cottage.base, 72, 47, true]);
     if (extras.farm) { for (let r = 0; r < 4; r++) { f('#2e1e14', 379, 115 + r * 7, 48, 6); f('#4a3220', 380, 116 + r * 7, 46, 4); for (let q = 0; q < 11; q++) { f('#24401e', 381 + q * 4, 114 + r * 7, 3, 4); f(r % 2 ? '#6aa04a' : '#4e8a3a', 382 + q * 4, 114 + r * 7, 2, 3); f('#8ac860', 382 + q * 4, 114 + r * 7, 1, 1); } } blocks.push([372, 104, 60, 44]); put(146, () => fenceH(f, 376, 430, 146, '#6a4a2c')); } }
+  /* the house for sale, or yours (extras.house 'own'); reserved before the homes are laid out */
+  { const own = extras.house === 'own', hb = bld(houseLook(town, own)), st = T.stilts || 0, hx = HOUSE_AT.x, base = HOUSE_AT.base, X = hx - hb.wx, Y = base - hb.base - st, w = HOUSE_AT.w;
+    blocks.push([hx - 6, Y, w + 22, base - Y + 3]);
+    put(base, () => { if (st) { x.fillStyle = '#1e3a34'; x.beginPath(); x.ellipse(hx + w / 2, base - 1, w / 2 + 5, 4, 0, 0, 7); x.fill(); f('#2e5048', hx + 4, base - 3, w / 3, 1); }
+      shadow(hx + w / 2 + 4, base, w / 2 + 5, 3.5); blit(hb.c, X, Y);
+      if (!own) { /* a sign on a post by the path: a pale board, a red band and two lines of lettering */
+        const sx = hx + w + 4, sy = base - 15; f('#1a1008', sx + 3, sy + 5, 3, 11); f('#6e4a2c', sx + 4, sy + 6, 1, 9);
+        f('#1a1008', sx - 1, sy - 1, 11, 8); f('#e8dcb8', sx, sy, 9, 6); f('#fff4d8', sx, sy, 9, 1); f('#b0402e', sx, sy + 1, 9, 2); f('#4a2a20', sx + 1, sy + 4, 5, 1); f('#4a2a20', sx + 1, sy + 5, 3, 1);
+        if (TK > 1) { f('#f0c860', sx + 1, sy + 1.5, 1, .5); f('#8a2a1e', sx, sy + 3 - .5, 9, .5); f('#a8845a', sx + 4, sy + 6, .5, 9); } }
+      else { /* your own small sign by the door: an oak board on a bracket with a brass key */
+        const dx = hx + Math.floor((w - 5) / 2) + 6, sy = base - 15 - st; f('#1a1008', dx, sy - 1, 7, 1); f('#1a1008', dx - 1, sy, 9, 7); f('#8a6038', dx, sy + 1, 7, 5); f('#a67a48', dx, sy + 1, 7, 1);
+        f('#e8b84a', dx + 1, sy + 3, 2, 2); f('#e8b84a', dx + 3, sy + 3, 3, 1); f('#e8b84a', dx + 5, sy + 4, 1, 1); if (TK > 1) { f('#fff0a0', dx + 1, sy + 3, .5, .5); f('#6a4a12', dx + 1.5, sy + 3.5, .5, .5); } } });
+    for (const [wx, wy, ww, wh] of hb.windows) META.windows.push([X + wx, Y + wy, T.glow, ww, wh]); if (hb.chimney) META.chimneys.push([X + hb.chimney[0], Y + hb.chimney[1]]);
+    META.homes.push([hx, base, w, 15 + 13 + 5, own]); META.house = { ...housePlot(town), owned: own }; }
   const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
   const free = r => !blocks.some(b => hit(r, b));
   const ROWS = [[146, 0, W, 58], [228, 0, W, 54], [300, 0, W, 44]], homes = [];
@@ -621,5 +644,5 @@ function sceneAt(town, stages, extras) {
 /* any town-painter drawing (A.townPx Spr) made at k times the detail: the opening's pieces (js/opening_art.js) */
 A.townAt = (k, make) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return make(); } finally { TK = was; } };
 const stageCanvas = (kind, stage, k = 2) => { const was = TK; TK = A.fineK ? A.fineK(k) : 1; try { return memo(`sitec:${kind}:${stage}`, () => stagePiece(kind, stage).canvas()); } finally { TK = was; } };
-Object.assign(A, { sceneFor, stagePiece, stageCanvas, siteLayout, siteArt, TOWN_TD: TD, townBuilding: bld, townTree: treeArt, townPx: { Spr, ramp, mix, fixed, seeded, memo }, townBoat: boatArt, SCENE_W: W, SCENE_H: H, TOWN_ROADS: ROADS });
+Object.assign(A, { sceneFor, stagePiece, stageCanvas, siteLayout, housePlot, houseLook, siteArt, TOWN_TD: TD, townBuilding: bld, townTree: treeArt, townPx: { Spr, ramp, mix, fixed, seeded, memo }, townBoat: boatArt, SCENE_W: W, SCENE_H: H, TOWN_ROADS: ROADS });
 })();

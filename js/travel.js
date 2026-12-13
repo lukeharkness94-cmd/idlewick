@@ -233,6 +233,8 @@ const flowXp = (before, after, at) => {
 /* ---------- the gestures ---------- */
 ['equip', 'unequip', 'deposit', 'withdraw', 'depositall', 'loapply', 'loprev'].forEach(n => gesture(n));
 gesture('sell', { sale: true, sink: () => purse() });
+/* a house's rent: the coins leave its strongbox in the room picture (js/houses.js) for the purse */
+gesture('houserent', { coins: ctx => { const el = q1('#view .house-scene .hs-box'); return el && shown(el) ? { rect: box(el.getBoundingClientRect()) } : (ctx.press() ? { rect: ctx.press() } : null); } });
 let sinkI = 0;
 /* farm: what grew leaves the plot or pen for the pack; seeds go into the plots they were planted in */
 const plotState = () => (S().farm && S().farm.plots || []).map(p => p && p.crop || null);

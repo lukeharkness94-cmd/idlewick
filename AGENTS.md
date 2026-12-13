@@ -1141,6 +1141,21 @@ dated line to the history file.
   and dyes are `S.barber` ({ cuts, dyes }); the save check drops unknown ids and counts what the hero already wears as
   owned. The figure, skin, face and tunic stay as created. Looks only: no stat, XP or unlock, nothing in a forecast or
   simulation. A new cut is drawn for every figure, front and side, in `CUTS`; a new dye needs a colour in `D.LOOKS.dyes`.
+- **Town houses** (owner, 13 Dec 2026: "Buy, then collect rent"; `js/houses.js`, `D.HOUSES`, `tests/houses.cjs`): one
+  house for sale in each town, only in a town you have reached, bought with coins and logs, planks and bars matched to
+  the town's tier (needs as held / required tiles with a source route, spent and saved together or not at all, held to
+  confirm when big). Later towns cost more and pay more; each pays back its coins in 30 hours of rent (6,000 coins for
+  200 an hour at Willowbrook to 210,000 for 7,000 at the Hollow). Rent comes into the house's strongbox every whole hour
+  of game time (`S.gameTime`, so time away counts by the offline rules), at most 24 hours; one click collects it and the
+  coins fly to the purse. Saved in `S.houses` ({ townId: { at, last } }; rent worked out from elapsed game time, never
+  negative; unknown towns dropped on load); never in a forecast or simulation (`sim-economy.cjs --houses` counts them
+  on request). The town scene keeps one plot for it in the middle row (`A.housePlot`, clear of sites, streets, lanes, the
+  square and the bell): boarded with a sign on a post while for sale, lit with your own small sign once bought
+  (`extras.house`, in the scene's cache key); its hotspot opens the house's card on the Town page's Houses tab: the
+  town's own 144 × 48 side-on interior at a whole-number scale with the hero at their real size and the strongbox
+  showing how full it is, the rent an hour and Collect, or the price, needs and Buy. Welcome Back says when rent is
+  waiting; the Town menu shows a dot only when a strongbox is full. Nothing else comes with a house: no fittings,
+  decor or unlocks.
 - **Workers** take finite jobs through `DQ.assign` (`js/worker_jobs.js`); wages only for time worked; output never spent
   automatically.
 - **Carved signs** (owner, 4 Dec; `js/carved_signs.js`, `tests/carved-signs.cjs`): from the Carpentry page, Carve a
@@ -1196,5 +1211,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
 full list.

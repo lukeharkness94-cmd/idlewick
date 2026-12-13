@@ -1747,13 +1747,15 @@ levels; that needs play.
   called Fittings and repriced by tier.
 - **Barber** (`js/barber.js`, `tests/barber.cjs`; 13 Dec 2026): a Barber category in every town's shop; eight town cuts
   (drawn in `js/pixel_hero_fine.js` `CUTS`) and eight dyes, bought once in their town, saved in `S.barber`.
+- **Town houses** (13 Dec 2026; `js/houses.js`, `tests/houses.cjs`): a house for sale in each reached town (coins and
+  tier materials), rent an hour of game time into a 24-hour strongbox, a plot in each town scene and a Houses tab under
+  Town; `node scripts/sim-economy.cjs 24 --houses` measures it.
 - **Legends listed** (`js/collection.js`, `tests/legend-list.cjs`): every legend under Collection → Lucky finds; Welcome
   Back reports counts and finds made while away.
 - **Near-level kill achievements and a saved bell** (5 Dec 2026; `js/engine.js` `kill()`, `js/state.js`, `js/fx.js`,
   `tests/kills-bell.cjs`): Slayer I-III and Legend Hunter read `S.fairKills` (creatures no more than 5 below Combat level);
   the bell's newest 50 notes are saved as plain words in `S.bell` and restored on load.
 - Dropped (owner, 5 Dec 2026): a condition set for the companion's trick.
-<<<<<<< HEAD
 - **Rubik reading face and outlined floating text** (6 Dec 2026; `fonts/Rubik.woff2`, `fonts/fonts.css`,
   css/hearthside.css end): sentences and small labels are Rubik; Jersey 15 stays on controls. Floating numbers, XP, coins,
   the defeat line and tracking sit in a two-pixel ink outline (`--glyph-ring`) on no chip. Rubik sets wider, so a few
@@ -1766,7 +1768,6 @@ levels; that needs play.
   creature's weak spot (by the engine's own Attack + weapon attack × type rule), else names the kind with a route;
   weapons carry ×1.5 / ×0.5 tags. `combat_board.js` exports `UI.boardSheet(inline)` and only reopens its pop-up when one
   is open. ui-fit opens the journal on short windows before checking the Stats tab (rule change).
-=======
 - **Field guide links** (6 Dec 2026, owner: "on a chicken it still says 'fight it' and takes you to the combat"; `DQ.guideRoute`
   in js/guide_materials.js, `scripts/audit-guide-links.cjs`, `tests/guide-links.cjs`): one table says where every entry's button
   goes and selects it there. Hunting-ground animals say Hunt it and open Hunting with the animal selected (their full
@@ -1774,7 +1775,6 @@ levels; that needs play.
   Catch it (Capture); recipes use the shared recipe route (category, workspace tab, card); crops select their seed or
   route target; livestock opens the pens' market at its row; voyages open Departures on the voyage; potions open
   Researched potions. A new guide topic adds its kind to `ROUTE` and to the audit's expected pages.
->>>>>>> origin/claude/guide-links
 
 ## Farm pens (11 Dec 2026)
 

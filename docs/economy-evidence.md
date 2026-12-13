@@ -201,3 +201,16 @@ What the sim does not cover and what the rules imply instead:
   income came from expeditions, so purse milestones are unaffected.
 - **Sell all but 1** is a button; prices are unchanged.
 - Hunting's single ground (50 animals, five tiers) is not simulated; drop values per animal are unchanged.
+
+## Town houses (13 Dec 2026)
+
+`node scripts/sim-economy.cjs 24 --houses` (js/houses.js): the bot also buys each reached town's house as soon as the
+purse covers its coins and its materials' sale value (bought in, a stand-in for gathering them) and collects rent every
+30 minutes. Each house costs 30 hours of its rent in coins (materials add 1 to 3%). Rent an hour against the default
+run's income: 1,000 of about 11,000 at hour 4 (three houses), 2,000 of 19,400 at hour 8, 3,800 of 36,700 at hour 16,
+6,800 of 40,600 at hour 24 (six houses): about a tenth of a steady player's income, a sixth once Emberfall's is bought.
+By hour 24 the bot has spent 209,790 and collected 65,700, so it is 144,000 behind the run that buys nothing, with
+6,800 an hour coming in: it breaks even about 21 hours of play later, the 30-hour payback stretched by buying the next
+house as soon as it can. `--no-economy` gives the same shape (215,340 spent, 68,700 collected, 6,800 an hour). The
+default run without the flag is unchanged (24 h: 695,772 coins). Time away counts by the offline rules, so a day away
+brings 9 hours of rent (the 9 hours it credits), not 24.
