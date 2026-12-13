@@ -52,7 +52,7 @@ const assert = require('node:assert/strict');
       const other = ['melee', 'ranged', 'magic'].find(x => x !== style); out.otherNot = DQ.styleWinsFor(other, m.id) === 0;
       DQ.go(style === 'magic' ? 'magic' : style); DQ.ui.render(true);
       out.tab = style === 'magic' ? [...document.querySelectorAll('.magic-tabs .tab')].some(t => /Bounties/.test(t.textContent)) : !!document.querySelector('[data-do=styletab][data-b=bounty]');
-      out.notInHeader = !document.querySelector('.dp-cx') || !/Melee|Ranged|Magic/.test(DQ.ui.depthBountiesHtml());
+      out.notInHeader = !document.querySelector('.dp-cx');
       out.panel = /Only wins with/.test(DQ.ui.styleBountyPanel(style));
       return out; });
     /* the region pieces (js/wanted_pieces.js): one per region, a mix, given once when every warrant of the region is served */

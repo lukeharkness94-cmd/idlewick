@@ -39,7 +39,9 @@ DQ.depthState = Z;
   if (z.season !== undefined && typeof z.season !== 'string') delete z.season; if (z.rubble && typeof z.rubble !== 'object') z.rubble = null;
   if (z.event && (typeof z.event !== 'object' || !Number.isFinite(z.event.left))) z.event = null;
   if (!Number.isFinite(z.evCount) || z.evCount < 0) z.evCount = 0; else z.evCount = Math.min(D.DEPTH_EVENT_SURE || 800, Math.floor(z.evCount));
-  for (const [sk, c] of Object.entries(z.comm)) if (!c || typeof c !== 'object' || !Number.isFinite(c.n) || c.n < 1) delete z.comm[sk];
+  for (const [sk, c] of Object.entries(z.comm)) if (!c || typeof c !== 'object' || !Number.isFinite(c.n) || c.n < 1 || !(CFG[sk] && CFG[sk].comm)) delete z.comm[sk];
+  /* Defence and Health lost their depth (13 Dec 2026): their old bounties and counts are dropped quietly */
+  for (const sk of Object.keys(z.orders)) if (!(CFG[sk] && CFG[sk].comm)) delete z.orders[sk];
 });
 
 /* ---------- spots: every place a skill works ---------- */
@@ -157,12 +159,12 @@ const CFG = {
   melee: { comm: 'kill', givers: ['orrin', 'hrod', 'ignis'] },
   ranged: { comm: 'kill', givers: ['wynn', 'hrod', 'vess'] },
   magic: { comm: 'kill', givers: ['merrow', 'aldous', 'seren'] },
-  defence: { comm: 'kill', givers: ['orrin', 'hrod', 'ignis'] },
-  hitpoints: { comm: 'kill', givers: ['brunn', 'orrin', 'vess'] },
 };
 D.DEPTH_CFG = CFG;
 
 /* ---------- skill depth: ten steps per skill, at 10, 20 ... 90 and 99 ----------
+   Defence and Health are attributes (AGENTS.md, 4 Dec 2026): no page, no rail row and no depth of their own. Second
+   wind is automatic from Health 20 (D.SECOND_WIND); kill jobs for any weapon are the Wanted board's (js/wanted.js).
    kind 'have' names something the game already has at that level (arg.unl is checked against D.UNL[skill][lvl]). */
 const st = (l, name, kind, text, arg, sys) => ({ lvl: l, name, kind, text, arg: arg === undefined ? null : arg, sys: sys || null });
 /* stage 2 (js/depth_gather.js): a step may also open a skill's own system (sys: { id, line, card }) beside its layer */
@@ -389,29 +391,7 @@ D.DEPTH = {
     st(70, 'Overcharge', 'have', 'A new ability.', { unl: 'Ability: Overcharge' }),
     st(80, 'Kindled Runes', 'have', 'Technique: +3% spell damage.', { unl: 'Kindled Runes' }),
     st(90, 'Spell Echo', 'have', 'A new ability.', { unl: 'Ability: Spell Echo' }),
-    st(99, 'Magic mastery', 'have', 'You earn 3% more Magic XP.', { unl: 'Magic mastery' })],
-  defence: [
-    st(10, 'Iron armour', 'have', 'Iron helms, shields, legs and bodies.', { unl: 'Equip: Iron platebody' }),
-    st(20, 'Brace', 'have', 'A new ability, and steel armour.', { unl: 'Ability: Brace' }),
-    st(30, 'Mithril armour', 'have', 'Mithril armour.', { unl: 'Equip: Mithril platebody' }),
-    st(40, 'Adamant armour', 'have', 'Adamant armour.', { unl: 'Equip: Adamant platebody' }),
-    st(50, 'Runite armour', 'have', 'Runite armour.', { unl: 'Equip: Runite platebody' }),
-    st(60, 'Bounties', 'commission', 'A bounty from someone you know: defeat a number of one creature.'),
-    st(70, 'Kill tallies', 'record', 'How many of each creature you have defeated, with the most-fought first.'),
-    st(80, 'Fortress', 'have', 'A new ability.', { unl: 'Ability: Fortress' }),
-    st(90, 'Immovable', 'have', 'Technique: −2% damage taken, and starmetal armour.', { unl: 'Immovable' }),
-    st(99, 'Defence mastery', 'have', '+3% Defence XP.', { unl: 'Defence mastery' })],
-  hitpoints: [
-    st(10, 'Kill tallies', 'record', 'How many of each creature you have defeated, with the most-fought first.'),
-    st(20, 'Second wind', 'have', 'Once a fight you rally to half health instead of retreating.', { unl: 'Second wind' }),
-    st(30, 'Recovery between fights', 'have', 'Vigour III: +5% health regen.', { unl: 'Vigour III' }),
-    st(40, 'Recovery IV', 'have', 'Vigour IV: +5% health regen.', { unl: 'Vigour IV' }),
-    st(50, 'Recovery V', 'have', 'Vigour V: +5% health regen.', { unl: 'Vigour V' }),
-    st(60, 'Bounties', 'commission', 'A bounty from someone you know: defeat a number of one creature.'),
-    st(70, 'Recovery VII', 'have', 'Vigour VII: +5% health regen.', { unl: 'Vigour VII' }),
-    st(80, 'Recovery VIII', 'have', 'Vigour VIII: +5% health regen.', { unl: 'Vigour VIII' }),
-    st(90, 'Recovery IX', 'have', 'Vigour IX: +5% health regen.', { unl: 'Vigour IX' }),
-    st(99, 'Health mastery', 'have', '+15% health regen.', { unl: 'Health mastery' })],
+    st(99, 'Magic mastery', 'have', 'You earn 3% more Magic XP.', { unl: 'Magic mastery' })]
 };
 D.DEPTH_KINDS = ['method', 'cond', 'event', 'quality', 'record', 'commission', 'legend', 'byproduct', 'own', 'signature', 'have'];
 D.DEPTH_SKILL_NAME = sk => (D.SK[sk] || {}).name || sk;
@@ -801,7 +781,7 @@ DQ.depthOrder = sk => { if (!reached(sk, 'commission')) return null; const z = Z
   if (!o && !DQ.forecasting) { o = makeOrder(sk); if (o) z.comm[sk] = o; }
   return o || null; };
 /* Melee, Ranged and Magic bounties count only wins with that style's weapon in hand (owner, 7 Dec 2026: "required you
-   use a weapon in that field"): S.styleWins[style][creature], counted by a kill hook; Defence and Health count any win */
+   use a weapon in that field"): S.styleWins[style][creature], counted by a kill hook */
 const STYLE_SK = { melee: 1, ranged: 1, magic: 1 };
 const winsFor = (sk, mon) => STYLE_SK[sk] ? (((S().styleWins || {})[sk] || {})[mon] || 0) : (((S().beast || {}).kills || {})[mon] || 0);
 DQ.styleWinsFor = winsFor;
@@ -978,7 +958,7 @@ const unlockMoment = () => { try { if (typeof document === 'undefined') return; 
     dpSeen = { page, keys }; } catch (e) {} };
 DQ.depthUnlockMoment = unlockMoment;
 UI.DO = UI.DO || {};
-const rerender = () => { const m = typeof document !== 'undefined' && document.querySelector('.modal .dp-pop'); if (m) m.outerHTML = UI.depthBountiesHtml(); if (UI.render) UI.render(false); };
+const rerender = () => { if (UI.render) UI.render(false); };
 UI.DO.depthmethod = (sk, id) => { if (!D.DEPTH_METHODS[sk]) return; const m = id === 'standard' ? STD : methodsOf(sk).find(x => x.id === id); if (!m || !DQ.depthMethodOpen(sk, m)) return; Z().method[sk] = m.id;
   if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
 UI.DO.depthseason = (sk, id) => { if (!D.DEPTH_SEASONING.some(x => x.id === id && seasoningOpen(id)) || !DQ.skillUnlocked('cooking')) return; Z().season = id; DQ.fxDirty && DQ.fxDirty(); if (DQ.act && DQ.actDur) DQ.act.dur = DQ.actDur(DQ.act); DQ.sfx && DQ.sfx('tab'); DQ.save && DQ.save(); rerender(); };
@@ -1012,10 +992,6 @@ if (UI.skillHero) { const sh0 = UI.skillHero; UI.skillHero = (sk, extra = '') =>
 /* the farm: the seed you have chosen is the spot */
 const farmKey = () => { const F = S().farm || {}, c = (UI.seed && D.CROP[UI.seed]) ? UI.seed : D.CROP[F.next] ? F.next : D.CROP[F.last] ? F.last : null; return c ? 'crop:' + c : null; };
 if (UI.V && UI.V.farming) { const f0 = UI.V.farming; UI.V.farming = (...a) => { const h = f0(...a); if (!DQ.skillUnlocked || !DQ.skillUnlocked('farming')) return h; const at = h.indexOf('<div class="estate-actions">'); if (at < 0) return h; return h.slice(0, at) + `<div class="dp-farm">${UI.depthBlock('farming', farmKey(), { cls: 'in-farm' })}${UI.skillFirstAction?.('farming', 'crop', {}) || ''}</div>` + h.slice(at); }; }
-/* the combat page: once a fighting skill gives bounties, a Bounties button by Guide lists them (Defence and Health
-   have no page of their own); a dot when one is ready to claim */
-const COMBAT = ['defence', 'hitpoints'];
-const bountySkills = () => COMBAT.filter(sk => reached(sk, 'commission'));
 /* the style bounties have a tab on their own page, under the style's seal */
 const SEAL = { melee: '#b5453a', ranged: '#4f8a3f', magic: '#3e5a73' };
 UI.styleBountyOpen = sk => !!SEAL[sk] && reached(sk, 'commission');
@@ -1023,17 +999,11 @@ UI.styleBountyTab = (sk, on) => UI.styleBountyOpen(sk) ? `<button class="btn ${o
 UI.styleBountyPanel = sk => { const open = UI.styleBountyOpen(sk), o = open && DQ.depthOrder(sk);
   const why = !open ? `Bounties open at ${D.SK[sk].name} 60.` : o ? '' : !met().length ? 'Meet someone in town to get bounties.' : 'Beat a creature in a town you can reach, and a bounty for it turns up here.';
   return `<section class="panel style-bounty" style="--seal:${SEAL[sk]}"><div class="sb-head"><span class="sb-seal" aria-hidden="true">${esc(D.SK[sk].name[0])}</span><div><h2>${esc(D.SK[sk].name)} bounties</h2><small>Only wins with ${({ melee: 'a melee weapon', ranged: 'a bow, crossbow or knives', magic: 'a staff or wand' })[sk]} count · pays coins and ${esc(D.SK[sk].name)} XP</small></div></div>${o ? orderHtml(sk) : `<p class="sb-why">${esc(why)}</p>`}</section>`; };
-UI.depthBountiesHtml = () => `<div class="dp-pop dp-cpop">${bountySkills().map(sk => `<section class="dp-cskill"><h3>${ico(sk)}${esc(D.DEPTH_SKILL_NAME(sk))}</h3>${orderHtml(sk)}</section>`).join('')}</div>`;
-const bountyReady = () => bountySkills().some(sk => Z().comm[sk] && DQ.depthOrderReady(sk));
-UI.DO.depthbounties = () => { if (!DQ.modal || !bountySkills().length) return; DQ.modal({ title: 'Bounties', wide: true, body: UI.depthBountiesHtml(), actions: [{ label: 'Close' }] }); };
 /* the farm: on desktop the block moves under the fields, leaving the seed column and the farm scene their room */
 const soilPips = () => { try { if (UI.view !== 'farming' || !DQ.skillUnlocked('farming')) return; for (const el of document.querySelectorAll('#view .plot[data-i]')) { const i = +el.dataset.i, v = soilOf(i); el.querySelector('.dp-soilpips')?.remove();
     el.insertAdjacentHTML('beforeend', `<span class="dp-soilpips" data-tip="text:${v ? `Rich soil: ${v} extra crop${v > 1 ? 's' : ''} at the next harvest` : 'Plain soil'}" aria-label="Soil ${v} of ${SOIL_MAX}">${[0, 1, 2].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span>`); } } catch (e) {} };
 const farmPlace = () => { try { if (UI.view !== 'farming' || typeof document === 'undefined' || innerWidth <= 860) return; const f = document.querySelector('#view .dp-farm'), land = document.querySelector('#view .estate-land'); if (f && land && f.parentElement !== land) land.appendChild(f); } catch (e) {} };
-const combatButton = () => { try { if (UI.view === 'combat' && typeof document !== 'undefined' && bountySkills().length) { const row = document.querySelector('#view .cx-tools'); if (row && !row.querySelector('.dp-cx')) row.insertAdjacentHTML('afterbegin', `<button class="btn sm dp-cx" data-do="depthbounties" aria-label="Bounties">${ico('quest')}Bounties${bountyReady() ? '<i class="dp-dot" aria-label="A bounty is ready"></i>' : ''}</button>`); } } catch (e) {} };
-if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); combatButton(); farmPlace(); soilPips(); unlockMoment(); return r; }; }
-/* the header is redrawn on its own as the fight changes (js/combat_simple.js) */
-if (UI.updateCombatHeader) { const h0 = UI.updateCombatHeader; UI.updateCombatHeader = (...a) => { const r = h0(...a); combatButton(); return r; }; }
+if (UI.render) { const r0 = UI.render; UI.render = function (...a) { const r = r0.apply(this, a); farmPlace(); soilPips(); unlockMoment(); return r; }; }
 
 /* the backpack: a rare thing can go to the museum */
 if (DQ.openButtons) { const ob0 = DQ.openButtons; DQ.openButtons = (id, n, from, small) => { const h = ob0(id, n, from, small); if (!D.DEPTH_RARE[id]) return h;

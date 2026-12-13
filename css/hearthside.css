@@ -1949,7 +1949,7 @@ html.calm .unlock-moment .um-in>*,html.calm .unlock-moment .um-flash,html.calm b
    words, shown once they open; the next one within reach as a dim locked slot. Raised buttons for what you press
    (shape.css), flat tinted chips for what you read, the detail in passive tooltips. Labels 13px --f-ui. ---------- */
 .depth{display:flex;flex-direction:column;gap:6px;padding:6px 8px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 9%,transparent)}
-:is(.depth,.dp-pop) .ic{width:16px!important;height:16px!important;flex:none}
+.depth .ic{width:16px!important;height:16px!important;flex:none}
 .dp-methods{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
 .dp-m{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 10px 3px 7px;text-align:left}
 .dp-m>span{display:flex;flex-direction:column;line-height:1.05}
@@ -2048,12 +2048,6 @@ html.short .dp-heist .dp-hn{display:none}
 .dp-gline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;color:var(--brass)}
 .dp-gline small{flex-basis:100%;color:var(--mute);font-size:var(--fs-tag)}
 @media (max-width:860px){.dp-lt{min-width:96px}.dp-heist .dp-hn{white-space:normal}}
-/* the bounties pop-up from the combat header */
-.dp-cx{position:relative}
-.dp-cx .dp-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--good)}
-.dp-pop{display:flex;flex-direction:column;gap:12px}
-.dp-cskill{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:var(--r-info,8px);background:rgba(0,0,0,.14)}
-.dp-cskill h3{display:flex;align-items:center;gap:6px;margin:0;font:400 var(--fs-body) var(--f-ui)}
 /* in a skill header the methods sit on one short line: name and its effect side by side */
 .skillhero .depth.in-hero .dp-m{min-height:30px;padding:2px 9px 2px 6px}
 .skillhero .depth.in-hero .dp-m>span{flex-direction:row;align-items:baseline;gap:6px}

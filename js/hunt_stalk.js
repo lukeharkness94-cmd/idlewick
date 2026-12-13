@@ -67,7 +67,7 @@ Q.huntKitNeed = id => { const m = animal(id); if (!m || Q.questWantsAnimal(id)) 
   return Q.huntLure(id) ? '' : 'Needs a lure'; };
 const lootOf = m => { const got = [], out = [];
   for (const [id, [a, b], p] of m.drops || []) { const it = D.ITEMS[id]; if (!it || it.type === 'gear' || it.type === 'ammo' || id === 'coin_pouch' || id === 'treasure_chest') continue;
-    if (!Q.chance(Math.min(1, p * (Q.buffMult ? Q.buffMult('luck') : 1)))) continue;
+    if (!Q.chance(Math.min(1, p * Q.buffMult('luck')))) continue;
     const n = a + Math.floor(Math.random() * (b - a + 1)); Q.grant(id, n); got.push(id); out.push({ id, n, rar: D.rarityOf ? D.rarityOf(p) : null }); }
   return { got, out }; };
 const named = m => (S().beast.kills[m.id] || 0) > 0 ? m.name.toLowerCase() : 'animal';

@@ -60,7 +60,7 @@ Two 180-minute Home-guided replays on main (`KITS=sword` and `KITS=staff`, kitch
 
 ### Reproduce and verify
 
-- Use `python3 scripts/package-game.py` for the playable build. For non-combat ladder data changes, run `node scripts/document-depth.cjs` after packaging. The reviewed HTML contained all 228 scripts from the index in order.
+- Use `python3 scripts/package-game.py` for the playable build. After a change to `D.DEPTH` or `D.DEPTH_REWARDS`, run `node scripts/document-depth.cjs` (it loads the game in Node, no packaging needed; `tests/skill-depth-doc.cjs` fails when docs/skill-depth.md's tables are stale). The reviewed HTML contained all 228 scripts from the index in order.
 - Run `node tests/regression.cjs` and `node scripts/run-tests.cjs` for normal release QA. For a focused run, for example, use `node scripts/run-tests.cjs study-leads staged-ruins shipyard`. Set `CHROMIUM_PATH` if the machine needs a system Chromium. Browser fixtures and accelerated runs are separate from human playtests.
 - For the compatibility audit, export the original packaged HTML using `git show '126188b:Play Idlewick.html' > /tmp/idlewick-baseline.html` in a POSIX shell. Run `node scripts/check-depth-pass.cjs /tmp/idlewick-baseline.html /tmp/idlewick-evidence`. It produces per-skill comparisons and desktop screenshots. The reviewed old save retained inventory, quest and queue, resumed Fishing and produced two more shrimp.
 - For the defaults replay, start the repo preview and run `DEFAULTS_MODE=online KITS=sword MIN=600 EVIDENCE=/tmp/idlewick-online.json node scripts/review-opening.cjs`. Repeat with `DEFAULTS_MODE=offline` and a separate evidence file. The policy makes decisions at 30-second intervals. A ten-hour simulated run does not establish a ten-hour unattended human playthrough.
@@ -350,7 +350,7 @@ fonts if not necessary". The AGENTS.md Pixel frames, Lettering and Shell rules c
 
 ## Steam target and latest layout/motion work
 
-Steam on Windows x64 and macOS universal (Intel + Apple Silicon), with cross-platform Steam Cloud progression, is the release target. `desktop/` provides an isolated Electron host, Steamworks main-process initialization, account-scoped atomic JSON storage, final-save-on-close handling and platform packaging configuration. `js/state.js` and rolling backups use `DQ.storage`: the native bridge for desktop, the original localStorage keys for browser previews. `desktop/STEAM.md` documents Auto-Cloud path overrides and remaining release checks. The real Steam App ID is unset; Steam Cloud and signed target-platform builds are not yet enabled/verified. Tests exercise storage behavior, not a live Steam account.
+Steam on Windows x64 and macOS universal (Intel + Apple Silicon), with cross-platform Steam Cloud progression, is the release target. `desktop/` provides an isolated Electron host, Steamworks main-process initialization, account-scoped atomic JSON storage, final-save-on-close handling and platform packaging configuration. `js/state.js` and rolling backups use `DQ.storage`: the native bridge for desktop, the original localStorage keys for browser previews. `desktop/STEAM.md` documents Auto-Cloud path overrides and remaining release checks, every statement marked Verified (test), Verified (code) or Unchecked (audited 13 Dec 2026), and says how a browser hero moves to the desktop with the exportable save string (`DQ.exportSave`). The real Steam App ID is unset; Steam Cloud and signed target-platform builds are not yet enabled/verified. Tests exercise storage behavior, not a live Steam account.
 
 `js/battle_rig.js` splits equipped heroes and every enemy into articulated parts. Melee swings, bow draw/release, spellcasting, species-specific enemy attacks and recoil use independent joint poses rather than moving a single static sprite. `scene_motion.js` aligns projectiles and damage effects with release/impact phases. All visual timelines are continuous and follow native refresh rates (including 120 Hz where supported). Canvas particles and firefly drift use elapsed time. No display-specific performance guarantee has been measured in headless tests.
 
@@ -1963,3 +1963,23 @@ player queues up to three drills per beast (10 minutes each, paid in food at a f
   The board's look is the `.errand-card` block in css/hearthside.css. `tests/part-b-systems.cjs`, `tests/daily-errands.cjs`.
 - Words: the Field guide note and header no longer say Bestiary; trap and bank lines no longer say "used
   automatically"; `tests/ui-rules.cjs` R7 catches both.
+
+## Docs against code (13 Dec 2026)
+
+- **Defence and Health have no depth**: their `D.DEPTH` steps, the Combat page's Bounties button (their bounties) and
+  their kill-tally records are gone; the Wanted board already gives kill jobs for any weapon, and second wind stays
+  automatic. An old save's Defence or Health bounty is dropped on load (`js/depth.js` save check; `tests/depth.cjs`).
+- **docs/skill-depth.md's step tables are generated** from `D.DEPTH` and `D.DEPTH_REWARDS` by
+  `node scripts/document-depth.cjs`, which now loads the game in Node (`tests/page-harness.cjs`, every script in
+  index.html with a stand-in page) instead of a browser; `tests/skill-depth-doc.cjs` fails when they are stale. The
+  "still to build" list was checked against the code and split into built, still to build and dropped.
+- **Removing a script**: `tests/script-removal.cjs` leaves each non-core script out of index.html in turn and checks a
+  fresh hero still fishes and fights (core: util, data, data2, data3, state, engine). 17 removals still break it;
+  they are listed in the test's `KNOWN` with what each takes down, and the test fails on a new one or when a known one
+  is fixed. The pointless `buffMult` guards in `js/hunt_stalk.js` and `js/state.js` are gone. It takes about three
+  minutes with two workers.
+- **desktop/STEAM.md** is audited line by line (Verified by test, Verified by reading the code, or Unchecked) and
+  says how the exportable save string is used. Steam Cloud is not active.
+- New: docs/redundancy-matrix.md (each skill's one core and a verdict per overlapping pair; real overlaps found:
+  Dodge and Defence, Speed and accuracy, arcane runes made in three skills, Ranged and Hunting in the player's head)
+  and docs/handoff-trim-plan.md (a proposal; nothing trimmed until the owner picks).

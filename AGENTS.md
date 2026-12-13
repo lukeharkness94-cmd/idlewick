@@ -798,7 +798,9 @@ dated line to the history file.
   falls, Defence half on each blow turned aside and the rest for coming through the fight; a retreat or defeat pays
   neither. They show on the Combat page beside Attack. **Second wind** is automatic from Health 20 (`D.SECOND_WIND`):
   once a fight, at the retreat floor (Careful 40%, Steady 25%, Push 15%) with food unable to lift it, the hero rallies
-  to half health instead of retreating; it works away and in forecasts and takes no ability slot.
+  to half health instead of retreating; it works away and in forecasts and takes no ability slot. They have no depth of
+  their own (13 Dec 2026): no steps in `D.DEPTH`, no bounties and no kill tallies; kill jobs for any weapon are the
+  Wanted board's, and an old save's Defence or Health bounty is dropped on load.
 - **The board** (owner, 4 Dec 2026; `js/combat_board.js`, `tests/combat-board.cjs`): how the hero fights is one set of
   choices: the weapon, one spell (a slot in the Abilities panel with any weapon; its picker shows known spells with
   their hit and rune cost, unknown ones as ??? and a level, and No spell), the ability slots and the pace. The board
@@ -1314,8 +1316,7 @@ dated line to the history file.
   once with a small note, double for the next six and half the time a by-product or a gem, and Welcome Back names those
   from time away; being there adds one rare roll), quality and
   records, commissions and bounties from met townsfolk (atomic; a swap every 5 minutes of play, the order row
-  saying so while it counts down; Defence and Health's in the combat
-  header's Bounties; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
+  saying so while it counts down; Melee, Ranged and Magic each have a Bounties tab on their own page under their seal, counting
   only wins with that style's weapon, `S.styleWins`), legends, by-products with recipes, and your own spot at 99. Every gathering spot, hunting
   animal, crop, voyage and survey hides a rare curio (`D.DEPTH_RARE`, about 1 in 2,000) with its own art, donated to
   the museum's Rare finds wing. A skill's legend is a 1 in 2,000 chance per try and certain within 2,500 (`D.DEPTH_LEGEND_CHANCE`,
@@ -1347,7 +1348,7 @@ dated line to the history file.
 ## 6. Tests to know
 
 The runner covers everything; these are the ones to read when you touch an area. Engine and saves:
-`tests/regression.cjs` (Node only). Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
+`tests/regression.cjs` and `script-removal` (each non-core script left out in turn; Node only). Docs: `skill-depth-doc`. Layout and rules: `ui-fit`, `type-scale`, `ui-current`, `ui-rules`, `shape-rule`, `hearthside-ui`,
 `card-packing-ui`, `catalogue-cards-ui`, `menu-density-ui`, `scripts/audit-overflow.cjs`, `scripts/audit-wrap.cjs` (labels on two lines, pages and pop-ups), `scripts/audit-shadows.cjs` (shadows cut off). Art: `art-pixel`, `creature-polish`, `drill-art`. Systems:
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,

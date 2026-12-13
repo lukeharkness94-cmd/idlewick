@@ -22,8 +22,10 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       for (const sk of Object.keys(S.xp)) { S.xp[sk] = D.XPF[60]; S.unlocked[sk] = true; } for (const t of D.TOWNS) S.towns[t.id] = S.towns[t.id] || { visited: true }; S.coins = 50000; DQ.fxDirty(); });
 
     /* 1. the ten steps of each skill */
-    const r1 = await p.evaluate(() => { const D = DQ.data, bad = [], SK = ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting', 'research', 'sailing', 'exploration', 'beastmastery', 'athletics', 'melee', 'ranged', 'magic', 'defence', 'hitpoints'];
+    const r1 = await p.evaluate(() => { const D = DQ.data, bad = [], SK = ['fishing', 'woodcutting', 'mining', 'thieving', 'farming', 'hunting', 'cooking', 'smithing', 'crafting', 'carpentry', 'herbalism', 'enchanting', 'research', 'sailing', 'exploration', 'beastmastery', 'athletics', 'melee', 'ranged', 'magic'];
       const kinds = new Set();
+      /* Defence and Health are attributes with no depth of their own (AGENTS.md; 13 Dec 2026) */
+      for (const sk of ['defence', 'hitpoints']) if (D.DEPTH[sk] || D.DEPTH_REWARDS[sk] || D.DEPTH_CFG[sk] || Object.values(D.UNL[sk] || {}).flat().some(x => /Bounties|Kill tallies/.test(x))) bad.push(sk + ' still has depth');
       for (const sk of SK) { if (sk === 'sailing' && (D.DEPTH.sailing.length !== 8 || D.DEPTH.sailing.filter(s=>s.bespoke).length !== 3)) bad.push('Sailing ladder');
         const visible = D.NONCOMBAT_LADDERS[sk];
         if (visible && (visible.length!==8 || visible.filter(s=>s.bespoke).length!==3)) bad.push(sk+' visible milestones');
@@ -199,8 +201,10 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     });
     assert.equal(arrived, 'cond', 'Fishing 20 brings the weather-and-hour picture in with the unlock moment');
     await p.evaluate(() => DQ.go('melee')); assert.equal(await p.locator('#view .skillhero .depth .lw-dropdown[data-dd="method-melee"] .lw-dd-opt:not(.locked)').count(), 3, 'Melee shows its practice-yard methods in the skill header, as one Method dropdown (owner: one dropdown per choice category with several options)');
-    await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view .cx-tools [data-do="depthbounties"]').count(), 1, 'the combat page opens the bounties');
-    await p.locator('#view .cx-tools [data-do="depthbounties"]').click(); assert.equal(await p.locator('.modal .dp-cskill').count(), 2, 'Defence and Health bounties (the styles have their own page tabs)'); await p.evaluate(() => DQ.closeModal());
+    /* Defence and Health have no bounties of their own any more (the Wanted board takes any weapon); an old save's are dropped */
+    await p.evaluate(() => DQ.go('combat')); await p.waitForTimeout(300); assert.equal(await p.locator('#view [data-do="depthbounties"]').count(), 0, 'no Defence and Health bounties on the combat page');
+    const oldBounty = await p.evaluate(() => { const st = JSON.parse(JSON.stringify(DQ.S)); st.depth.comm.defence = { type: 'kill', mon: 'rat', n: 12, start: 0, coins: 50, xp: 10, at: 0 }; st.depth.orders.hitpoints = 3; for (const f of DQ.saveChecks) f(st); return { comm: 'defence' in st.depth.comm, orders: 'hitpoints' in st.depth.orders }; });
+    assert.deepEqual(oldBounty, { comm: false, orders: false }, 'an old Defence or Health bounty is dropped quietly on load');
     /* the owner, 29 Nov 2026: each skill simply has its own depth; the word "ladder" is not shown anywhere */
     for (const page of ['fishing', 'farming', 'research', 'melee', 'magic', 'combat', 'hunting', 'smithing']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(60);
       assert.doesNotMatch(await p.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('[data-tip],[aria-label]')].map(e => (e.dataset.tip || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' ')), /\bladders?\b/i, page + ' never says ladder'); }
@@ -208,6 +212,6 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
       for (const page of ['fishing', 'smithing', 'hunting', 'farming', 'research', 'melee', 'combat']) { await p.evaluate(v => { DQ.go(v); DQ.closeModal && DQ.closeModal(); }, page); await p.waitForTimeout(80);
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${page} at ${w}x${h}: no horizontal scroll`); } }
     assert.deepEqual(errors, []);
-    console.log('PASS skill depth: 21 skills with ten real steps each, methods as trade-offs, conditions, events in time away, quality, records, by-products, legends, own spots, rare finds with art and a museum wing, atomic orders and bounties, nothing in forecasts, and the page');
+    console.log('PASS skill depth: 20 skills with ten real steps each (none for Defence and Health), methods as trade-offs, conditions, events in time away, quality, records, by-products, legends, own spots, rare finds with art and a museum wing, atomic orders and bounties, nothing in forecasts, and the page');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
