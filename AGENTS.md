@@ -888,6 +888,12 @@ dated line to the history file.
   29 in `js/rare_weapons.js` (docs/named-weapons.md) each have hand-drawn art, a fitting source, stats a little under the
   smithed weapon of their level and a signature (`unique.fx` with its own numbers, applied through `DQ.rareFx`); a new
   one needs all four, a row in `tests/ui-effects.cjs` and `node scripts/sim-uniques.cjs` evidence.
+- **Sailing ships are built on the ship screen** (owner, 13 Dec 2026: "there is no completed ship to simply sail";
+  `js/shipyard.js`, `tests/shipyard.cjs`): each of the five hulls is built bit by bit on Sailing's one ship screen, its
+  named parts taking the materials other skills make (`D.BOATS`: planks, string, cloth, bars); no Carpentry recipe makes
+  a whole boat and every route to a boat opens its hull there. A voyage's default is the ship's last order, type and
+  destination (`S.shipLast`, `DQ.voyageDefault`); before any, a trading run to the nearest island. Departures, the queue
+  and time away use it, and a hero with only the skiff who always takes the default still levels Sailing to 99.
 - **Perks and flourishes** (`js/skill_perks.js`): every skill gets something new at least every five levels plus a 99
   capstone, written into `D.UNL`; effects go only through `DQ.extraXp`, `DQ.extraSpeed`, `DQ.dblChance`, `DQ.fx`,
   `DQ.researchRate`, `DQ.brew`. Flourishes (`D.FLOURISH`) repeat an action's XP and output, never in forecasts or for

@@ -28,11 +28,25 @@ const { chromium } = require('playwright');
       const duplicate = q.fitShipPart(id, 2);
       q.give('plank_oak', 5);
       q.fitShipPart('boat_cog', 0);
+      /* ships come only from the ship screen (owner, 13 Dec 2026): no Carpentry recipe builds a hull */
+      const boatRecipes = Object.values(q.data.RECIPES).filter(r => q.data.BOATS.some(([b]) => r.out[b])).length;
+      const carpentryTabs = [...new Set(q.data.RLIST.carpentry.map(r => r.tab))];
+      const src = q.sourceOf('boat_cog');
       q.give('boat_cog', 1);
       return { reloaded, rejected, before, rigged, duplicate, hulls:q.have(id), idle:!q.act,
-        refunded:q.have('plank_oak'), harbour:q.boatTier() };
+        yardOak:q.S.shipyard?.boat_cog?.[0] || 0, harbour:q.boatTier(), boatRecipes, boatsTab:carpentryTabs.includes('Boats'), route:src && src.page+':'+src.kind };
     });
-    assert.deepEqual(results,{reloaded:true,rejected:true,before:0,rigged:true,duplicate:false,hulls:1,idle:true,refunded:5,harbour:2});
+    assert.deepEqual(results,{reloaded:true,rejected:true,before:0,rigged:true,duplicate:false,hulls:1,idle:true,yardOak:5,harbour:2,boatRecipes:0,boatsTab:false,route:'sailing:ship'});
+    /* the default order: before any, a trading run to the nearest island, shown selected on Departures */
+    const defaults = await page.evaluate(() => {
+      const q = DQ; q.S.unlocked.sailing = true; q.fxDirty(); delete q.ui.taskChoice.sailing;
+      q.go('sailing'); q.ui.DO.sailingdock('depart'); q.ui.render(false);
+      const first = { ...q.voyageDefault() }, pick = q.ui.taskChoice.sailing;
+      const pressed = document.querySelector('[data-do="voyagemode"][aria-pressed="true"]')?.dataset.b;
+      q.ui.DO.route('boat_sloop');
+      return { first, pick, pressed, yard: q.ui.tab.sailingDock, hull: q.ui.tab.shipyardHull, view: q.ui.view };
+    });
+    assert.deepEqual(defaults, { first:{ id:'gull_rock', mode:'trade' }, pick:'gull_rock', pressed:'trade', yard:'yard', hull:'boat_sloop', view:'sailing' });
     await page.evaluate(() => {
       DQ.go('sailing'); DQ.ui.DO.sailingdock('yard'); DQ.ui.DO.yardhull('boat_sloop');
       DQ.give('plank_maple', 10); DQ.fitShipPart('boat_sloop',0); DQ.ui.render(false);
@@ -73,6 +87,6 @@ const { chromium } = require('playwright');
     assert.equal(trips.loot.weaponCargo,100); assert.equal(trips.trade.weaponCargo,0);
     assert.ok(trips.discovered>0); assert.equal(trips.rare,1/2000);
     console.log('100 returns per order, seed 7',JSON.stringify(trips));
-    console.log('PASS shipyard contributions, failed save rollback, skiff assembly, harbour default and Carpentry handover');
+    console.log('PASS shipyard contributions, failed save rollback, skiff assembly, ships only on the ship screen, default voyage order');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -20,6 +20,7 @@ UI.DO.route=id=>{const src=Q.sourceOf(id);if(!src)return;if(UI.view!==src.page)U
  UI.routeSource={...src,item:id};
  if(src.kind==='hunt')UI.DO.huntground(src.id);
  else if(src.kind==='fight')Q.go('combat');
+ else if(src.kind==='ship'){UI.tab.sailingDock='yard';UI.tab.shipyardHull=src.id;Q.go('sailing');}
  else if(src.id)UI.focusTask(src.page,src.id,D.RECIPES[src.id]?.tab,src.skill);
  else Q.go(src.page);
  UI.render(false);

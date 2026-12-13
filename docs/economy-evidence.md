@@ -171,11 +171,11 @@ Magic planks     lvl 68  XP/h 53018   value added/h 27818
 Elder planks     lvl 82  XP/h 61364   value added/h 45818
 
 Boats: materials value vs. the boat
-Skiff     carpentry 8   reaches tier 1 islands · materials worth 44 coins
-Cog       carpentry 25  reaches tier 2 islands · materials worth 350 coins
-Sloop     carpentry 45  reaches tier 3 islands · materials worth 904 coins
-Caravel   carpentry 65  reaches tier 4 islands · materials worth 2290 coins
-Galleon   carpentry 85  reaches tier 5 islands · materials worth 8530 coins
+Skiff     ship screen  reaches tier 1 islands · materials worth 44 coins
+Cog       ship screen  reaches tier 2 islands · materials worth 350 coins
+Sloop     ship screen  reaches tier 3 islands · materials worth 904 coins
+Caravel   ship screen  reaches tier 4 islands · materials worth 2290 coins
+Galleon   ship screen  reaches tier 5 islands · materials worth 8530 coins
 ```
 
 Sailing XP runs at roughly 75–110% of Fishing at the same level while the haul is worth about Fishing's value early and mid, less late. Plank sawing adds 1.6k–46k coins an hour of value over selling logs (it costs the logs and the time), so Carpentry pays mainly through what planks build. sim-economy milestones are unchanged: its simulated player does not train these skills.

@@ -55,12 +55,12 @@ UI.skillFirstAction = (skill, kind, choice) => {
       const preview = Q.jewellerySetPreview(item);
       if (preview) return lead(preview);
       return id === 'craft_flax_string' ? lead('Use this string for fieldwork traps, or save it for your first boat.',
-        recipe('Make wooden traps', 'craft_trap'), recipe('Build a skiff', 'boat_skiff')) : '';
+        recipe('Make wooden traps', 'craft_trap'), action('Open the ship screen', 'shipyardopen', 'boat_skiff')) : '';
     }
     case 'carpentry':
       if (id === 'build_shallow_refit') return lead('Build this fitting once for your skiff. Its voyages take 15% less base time.');
 
-      return D.RECIPES[id]?.out.plank_normal ? lead('Turn your first planks into a boat to reach Gull Rock.', recipe('Build a skiff', 'boat_skiff')) : '';
+      return D.RECIPES[id]?.out.plank_normal ? lead('Twelve planks and four string build the skiff on the ship screen at Saltmere.', action('Open the ship screen', 'shipyardopen', 'boat_skiff')) : '';
     case 'herbalism': {
       const r = D.RECIPES[id], item = r && Object.keys(r.out)[0];
       if (item && Q.brewPreview) {

@@ -20,7 +20,7 @@ The default desktop skill rail and phone picker show learned activities. Fishing
 | Scholarship | Hero 12 and 8 distinct creatures studied. | Apply discoveries made through encounters. |
 | Herbalism | Farming 10 and 20 harvests. | Develop crop production before brewing. |
 | Enchanting | 30 crafting actions and 20 smithing actions. | Improve an item after learning the two equipment disciplines. |
-| Sailing | Visit Saltmere and keep a skiff. | Use Carpentry to start voyages. |
+| Sailing | Visit Saltmere and keep a skiff. | Build the skiff on the ship screen from Carpentry's planks, then start voyages. |
 
 The opening assembly uses the selected kit without creating an extra tradeable weapon or changing its stats. Existing saves retain effective unlocks and resume their existing activities. An earned skill with positive XP is retained during validation even when its threshold changes. The starting preparation rule is stamped only when a player creates a new hero through the title screen.
 

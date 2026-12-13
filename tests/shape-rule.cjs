@@ -27,7 +27,9 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
    - .pen-bowl / .pen-flag / .pen-sign / .work-atmosphere / .tower-cutaway / .combat-projectile: drawn scene art and
      effects, whose dark edges are the pixel-art outline, not a frame
    Text fields count as clickable: they take the same 8px outlined shape. */
-const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe'];
+/* - .sk-goal: the skill detail's "Next · Lv N" chip is a flat label you can click to track the perk (7 Dec 2026, 2046d09:
+     "the Next chip is a flat label"); it showed on no fixture page until Carpentry's next unlock became a perk (13 Dec 2026) */
+const ALLOW_CLICK = ['.site-spot', '.tc-room', '.hearth-spot', 'svg', '.encounter-arena #av-foe', '.task-summary .sk-goal'];
 /* - .bar: progress bars are drawn pixel GUI pieces (a trough with brass end caps, owner's reference GUI, 28 Nov 2026) */
 const ALLOW_FLAT = ['.bar', 'svg', '.tc-room', '.pen-bowl', '.pen-flag', '.pen-sign', '.work-atmosphere', '.tower-cutaway', '.combat-projectile', '#title'];
 /* the menus you navigate with keep their outline (css/shape.css lists the same) */

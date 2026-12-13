@@ -5,7 +5,7 @@
 const DQ = window.DQ, D = DQ.data, UI = DQ.ui, { $, esc, ico } = DQ;
 const S = () => DQ.S;
 const PAGE = { fish: 'fishing', wood: 'woodcutting', mine: 'mining', thieve: 'thieving' };
-const VERB = { fish: 'Fish', wood: 'Chop', mine: 'Mine', thieve: 'Steal', recipe: 'Make', farm: 'Grow', animal: 'Raise', fight: 'Fight', hunt: 'Hunt', shop: 'Buy' };
+const VERB = { fish: 'Fish', wood: 'Chop', mine: 'Mine', thieve: 'Steal', recipe: 'Make', ship: 'Build', farm: 'Grow', animal: 'Raise', fight: 'Fight', hunt: 'Hunt', shop: 'Buy' };
 
 /* Where an item comes from, cheapest/earliest source first. Null when it has no single obvious source. */
 /* a creature you have not defeated stays unnamed everywhere (the player's rule: locked things are blacked out) */

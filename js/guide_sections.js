@@ -36,7 +36,7 @@ const RECIPE = {
     : r.tab === 'Travel meals' ? 'Provisions & feed' : r.tab === 'Lures' ? 'Hunting lures' : /bait/i.test(r.tab || '') ? 'Bait' : 'Farmhouse dishes',
   crafting: r => ({ Tools: 'Tools', Bows: 'Weapons', Staves: 'Weapons', Crossbows: 'Weapons', Wands: 'Weapons', Arrows: 'Weapons', Leather: 'Armour', Shields: 'Armour', Armour: 'Armour', Jewellery: 'Jewellery' })[r.tab] || 'Supplies & materials',
   smithing: r => ['Bars', 'Weapons', 'Armour', 'Tools'].includes(r.tab) ? r.tab : 'Other',
-  carpentry: r => /boat/i.test(r.tab || '') ? 'Boats' : r.tab || 'Recipes'
+  carpentry: r => r.tab || 'Recipes'
 };
 const ORDER = {
   creatures: FAMILIES.map(f => f[0]), fish: ['Freshwater', 'Coast', 'Deep water', 'Rare & strange'],
@@ -45,7 +45,7 @@ const ORDER = {
   'recipe:cooking': ['Fish', 'Roasts & game', 'Farmhouse dishes', 'Provisions & feed', 'Hunting lures', 'Bait'],
   'recipe:crafting': ['Tools', 'Weapons', 'Armour', 'Jewellery', 'Supplies & materials'],
   'recipe:smithing': ['Bars', 'Weapons', 'Armour', 'Tools', 'Other'],
-  'recipe:carpentry': ['Planks', 'Boats', 'Workshop'], 'recipe:enchanting': ['Infusions', 'Field supplies'],
+  'recipe:carpentry': ['Planks', 'Boat fittings', 'Workshop'], 'recipe:enchanting': ['Infusions', 'Field supplies'],
   'recipe:herbalism': ['Decoctions', 'Field supplies'], 'recipe:exploration': ['Surveys', 'Observations'], 'recipe:magic': ['Runes']
 };
 /* which section an entry of a chapter goes in; e is the guide's entry (js/guide_materials.js) */

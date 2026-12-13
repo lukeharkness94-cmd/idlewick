@@ -1,8 +1,8 @@
 /* Carpentry, Sailing and Beastmastery (Nov 2026): data. Art is in skills_new_art.js, behaviour and pages in
    skills_new.js.
    Each unlocks from something you have made, mid-game rather than at the end:
-   - Carpentry (artisan): smith a bronze handsaw. Saw logs into planks for house furniture, town projects and boats.
-   - Sailing (gathering): build a skiff and reach Saltmere. Voyages bring cloth, gems, exotic seeds and other
+   - Carpentry (artisan): smith a bronze handsaw. Saw logs into planks for house furniture, town projects and the ships built at Saltmere.
+   - Sailing (gathering): reach Saltmere and build a skiff on the ship screen. Voyages bring cloth, gems, exotic seeds and other
      regions' ores early; every Sailing level makes Fishing 0.3% faster.
    - Beastmastery (gathering): own 3 wooden traps (Crafting) and reach Combat 10. Lay traps to befriend each
      region's signature companion (the reliable route to them) and gather hides; train companions; every level makes
@@ -10,7 +10,7 @@
 (() => {
 const DQ = window.DQ, D = DQ.data;
 for (const s of [
-  { id: 'carpentry', name: 'Carpentry', col: '#c08a4a', group: 'artisan', page: 'carpentry', actionReq: { craft: 5, 'own:tool_handsaw': 1 }, blurb: 'Saw logs into planks for house fittings, town projects and boats.' },
+  { id: 'carpentry', name: 'Carpentry', col: '#c08a4a', group: 'artisan', page: 'carpentry', actionReq: { craft: 5, 'own:tool_handsaw': 1 }, blurb: 'Saw logs into planks for house fittings, town projects and ships.' },
   { id: 'sailing', name: 'Sailing', col: '#3f8fc8', group: 'gather', page: 'sailing', actionReq: { 'visit:saltmere': 1, 'own:boat_skiff': 1 }, blurb: 'Sail from Saltmere to far islands and bring back what you find.' },
   { id: 'beastmastery', name: 'Beastmastery', col: '#d08a5a', group: 'gather', page: 'beastmastery', actionReq: { 'skill:hunting': 3, 'own:wooden_trap': 3, combat: 10 }, blurb: 'Capture mythical beasts with crafted traps, nets and halters, hatch the eggs you find, keep them at your ranch and bond with one as your companion.' }
 ]) { D.SKILLS.push(s); D.SK[s.id] = s; }
@@ -23,10 +23,12 @@ D.RLIST.carpentry = D.RLIST.carpentry || [];
 const add = r => { r.t = r.t || 2400; D.RECIPES[r.id] = r; D.RLIST.carpentry.push(r); return r; };
 for (const [w, name, lvl, xp] of WOODS) {
   const log = D.ITEMS['log_' + w]; if (!log) continue;
-  item('plank_' + w, { name, col: log.col, val: Math.round(log.val * 1.15) + 1, buy: Math.round(log.buy * 2.4), wood: w, sub: `Sawn from ${log.name.toLowerCase()}. Boats are built from them.` });
+  item('plank_' + w, { name, col: log.col, val: Math.round(log.val * 1.15) + 1, buy: Math.round(log.buy * 2.4), wood: w, sub: `Sawn from ${log.name.toLowerCase()}. Ships are built from them.` });
   add({ id: 'saw_' + w, skill: 'carpentry', tab: 'Planks', name, lvl, xp, t: 2200, in: { ['log_' + w]: 1 }, out: { ['plank_' + w]: 1 }, ev: 'carve' });
 }
-/* boats: tier sets which islands you can reach; owned boats are moored, not carried (like tools) */
+/* boats: tier sets which islands you can reach; owned boats are moored, not carried (like tools). A ship is built
+   only on the ship screen (js/shipyard.js), part by part from these materials (owner, 13 Dec 2026: no Carpentry recipe
+   makes a whole boat). [id, name, tier, suggested Sailing level, -, materials, colour] */
 D.BOATS = [
   ['boat_skiff', 'Skiff', 1, 8, 120, { plank_normal: 12, string: 4 }, '#a07a4f'],
   ['boat_cog', 'Cog', 2, 25, 450, { plank_oak: 20, plank_willow: 10, cloth: 4, bar_iron: 6 }, '#b58a52'],
@@ -34,10 +36,8 @@ D.BOATS = [
   ['boat_caravel', 'Caravel', 4, 65, 3000, { plank_yew: 30, cloth: 12, bar_mithril: 8 }, '#5f9a5a'],
   ['boat_galleon', 'Galleon', 5, 85, 7000, { plank_magic: 30, plank_elder: 15, cloth: 20, bar_adamant: 10 }, '#8f7fe0']
 ];
-for (const [id, name, tier, lvl, xp, inp, col] of D.BOATS) {
-  item(id, { name, col, type: 'boat', ic: 'boat', tier, val: Object.entries(inp).reduce((v, [k, n]) => v + (D.ITEMS[k] ? D.ITEMS[k].val * n : 0), 0), sub: `A tier ${tier} boat. Moored at Saltmere; Sailing uses your largest.` });
-  add({ id: 'build_' + id.slice(5), skill: 'carpentry', tab: 'Boats', name, lvl, xp, t: 9000, in: inp, out: { [id]: 1 }, ev: 'carve' });
-}
+for (const [id, name, tier, , , inp, col] of D.BOATS)
+  item(id, { name, col, type: 'boat', ic: 'boat', tier, val: Object.entries(inp).reduce((v, [k, n]) => v + (D.ITEMS[k] ? D.ITEMS[k].val * n : 0), 0), sub: `A tier ${tier} ship, built on the ship screen and moored at Saltmere.` });
 
 /* the handsaw that opens Carpentry: smithed from a bronze bar and two logs, then kept with your tools */
 item('tool_handsaw', { name: 'Bronze handsaw', type: 'tool', ic: 'carpentry', col: '#c08a4a', val: 12, buy: 0, sub: 'Smithed from bronze and wood. With it you can learn Carpentry.' });

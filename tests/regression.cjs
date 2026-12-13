@@ -1002,12 +1002,27 @@ test('Carpentry, Sailing and Beastmastery: planks and boats, voyages that need a
   const {q,load}=harness();load('skills_new_data');load('skills_new');const D=q.data,S=q.S;for(const k of ['carpentry','sailing','beastmastery'])S.xp[k]=S.xp[k]||0;
   for(const k of ['woodcutting','hunting'])S.xp[k]=D.XPF[20];S.unlocked.carpentry=true;
   S.inv.log_normal=40;S.inv.string=8;assert.ok(q.startAct('recipe','saw_normal',{quiet:true}));q.simulate(60000);q.stopAct(true);assert.ok(q.have('plank_normal')>=12,'planks sawn');
-  S.xp.carpentry=D.XPF[10];assert.ok(q.startAct('recipe','build_skiff',{quiet:true}));q.simulate(30000);q.stopAct(true);assert.ok(q.have('boat_skiff')>=1,'a skiff built');
+  /* ships are built only on the ship screen (owner, 13 Dec 2026): no Carpentry recipe makes a whole boat */
+  assert.ok(!Object.values(D.RECIPES).some(r=>D.BOATS.some(([b])=>r.out[b])),'no recipe outputs a boat');
+  load('shipyard');S.towns.saltmere={visited:true};assert.ok([0,1,2].every(i=>q.fitShipPart('boat_skiff',i)),'the skiff is fitted part by part');assert.ok(q.have('boat_skiff')>=1,'a skiff built');
   assert.equal(q.isTool('boat_skiff'),true,'boats are moored, not carried');
   S.unlocked.sailing=true;assert.equal(q.startAct('sail','smugglers_cay',{quiet:true}),false,'a skiff cannot reach Smugglers’ Cay');
   assert.ok(q.startAct('sail','gull_rock',{quiet:true}));const c=S.coins;q.simulate(120000);q.stopAct(true);assert.ok(S.stats.voyage>=4&&S.coins>c&&S.xp.sailing>0,'voyages pay out');
   const pet=D.PETS[0].id;S.pets.owned[pet]={aff:0,found:1};S.unlocked.beastmastery=true;assert.ok(q.startAct('train',pet,{quiet:true}));q.simulate(180000);q.stopAct(true);
   assert.ok(q.petLevel(pet)>=2&&S.xp.beastmastery>0,'training raises the companion');S.xp.beastmastery=D.XPF[50];assert.ok(Math.abs(q.beastMult()-1.25)<.01,'Beastmastery 50: companion bonuses x1.25');
+});
+test('Sailing defaults (13 Dec 2026): before any order a trading run to the nearest island, then the ship\'s last order; a skiff-only hero on defaults keeps levelling', () => {
+  const {q,load}=harness();load('skills_new_data');load('skills_new');const D=q.data,S=q.S;for(const k of ['carpentry','sailing','beastmastery'])S.xp[k]=S.xp[k]||0;
+  load('shipyard');S.towns.saltmere={visited:true};S.inv.plank_normal=12;S.inv.string=4;[0,1,2].forEach(i=>q.fitShipPart('boat_skiff',i));S.unlocked.sailing=true;q.fxDirty();
+  assert.deepEqual({...q.voyageDefault()},{id:'gull_rock',mode:'trade'},'no order yet: trade at the nearest island');
+  S.xp.sailing=D.XPF[10];q.fxDirty();q.ui.DO.voyagemode('kelp_isle','loot');assert.ok(q.startAct('sail','kelp_isle',{quiet:true}));q.stopAct(true);
+  assert.deepEqual({...q.voyageDefault()},{id:'kelp_isle',mode:'loot'},'the ship remembers its last destination and order');
+  assert.ok(q.startAct('sail','gull_rock',{quiet:true}));q.stopAct(true);
+  assert.deepEqual({...q.voyageDefault()},{id:'gull_rock',mode:'loot'},'a new destination keeps the last order type');
+  /* the first ship and the default voyage alone: every level still pays, from 1 up to 98 */
+  for(const lv of [1,30,60,98]){S.xp.sailing=D.XPF[lv];delete S.shipLast;delete S.voyageOrders;q.fxDirty();const d=q.voyageDefault();
+    assert.equal(q.KIND_EXT.sail.check(d.id),'','the default voyage is open at Sailing '+lv);const x=S.xp.sailing;assert.ok(q.startAct('sail',d.id,{quiet:true}));q.simulate(D.VOYAGE[d.id].t*3);q.stopAct(true);
+    assert.ok(S.xp.sailing>x,'and pays Sailing XP at '+lv);}
 });
 test('the new skills unlock from things you make, and each has a purpose: planks in projects and furniture, sea legs, befriending with traps', () => {
   const {q,load}=harness();load('creatures_expanded');load('lore');load('hunting');load('skills_new_data');load('skills_new');const D=q.data,S=q.S;for(const k of ['carpentry','sailing','beastmastery'])S.xp[k]=S.xp[k]||0;

@@ -1,4 +1,7 @@
-/* Shipbuilding shares the five Carpentry hull recipes and the boats already owned in a save. */
+/* Shipbuilding: the ship screen is the only place a ship is built (owner, 13 Dec 2026: "there is no completed ship to
+   simply sail ... building the ship bit by bit on one ship screen"). Each hull's parts are the materials in D.BOATS,
+   fitted as they arrive; Carpentry saws the planks and makes the fittings, but builds no whole boat. Ships already
+   owned in a save stay moored. */
 (() => {
   const Q = window.DQ, D = Q.data, UI = Q.ui;
   const boatFor = id => D.BOATS.find(([boat]) => boat === id);
@@ -10,8 +13,7 @@
       { name: 'Oars', item: 'plank_normal', count: 4 },
       { name: 'Rigging', item: 'string', count: 4 }
     ];
-    const recipe = D.RECIPES['build_' + id.slice(5)];
-    return Object.entries(recipe.in).map(([item, count]) => ({
+    return Object.entries(boatFor(id)[5]).map(([item, count]) => ({
       name: item.startsWith('plank_') ? 'Timbers' : item === 'cloth' ? 'Sails' : 'Metal fittings',
       item, count
     }));
@@ -39,15 +41,9 @@
     return false;
   };
 
-  // Completing a Carpentry recipe can moor this hull while its parts are still in the yard.
   const give = Q.give;
   Q.give = (id, n = 1) => {
     if (id === 'shallow_refit' && n > 0 && !Q.itemDiscovered(id)) Q.S.shipRefitVersion = 1;
-    const counts = Q.S.shipyard?.[id];
-    if (counts && n > 0 && boatFor(id)) {
-      delete Q.S.shipyard[id];
-      partsFor(id).forEach((part, i) => { if (counts[i]) give(part.item, counts[i]); });
-    }
     return give(id, n);
   };
 
@@ -79,7 +75,7 @@
   const onCrew = key => !!Q.S.sailCrew?.[key];
 
   function fittingCost(id, key) {
-    const boat = boatFor(id), planks = Object.keys(D.RECIPES['build_' + id.slice(5)].in).find(k => k.startsWith('plank_'));
+    const boat = boatFor(id), planks = Object.keys(boat[5]).find(k => k.startsWith('plank_'));
     if (key === 'hold') return { [planks]: 4 * boat[2] };
     if (key === 'arms') return { [(['bar_bronze','bar_iron','bar_steel','bar_mithril','bar_adamant'])[boat[2]-1]]: 2 * boat[2] };
     return { cloth: boat[2] + 1, string: 2 * boat[2] };
@@ -135,7 +131,17 @@
   UI.DO.yardcrew = (key,mode) => { if (changeCrew(key,mode==='hire')) UI.render(false); };
 
   const modes = { loot:'Loot', explore:'Explore', trade:'Trade' };
-  const modeFor = id => Q.S.voyageOrders?.[id] || 'loot';
+  /* the default order (owner, 13 Dec 2026): the last order the hero gave this ship, type and destination; before any,
+     a trading run to the nearest island. Departures, the queue and time away all read it. An island's own standing
+     order (Q.S.voyageOrders) still wins. */
+  const lastOrder = () => { const all = Q.S.shipLast || {}, own = all[hull()?.[0]];
+    return own || Object.values(all).filter(o => o && D.VOYAGE[o.id]).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; };
+  const nearest = () => D.VOYAGES.filter(v => !v.chart).sort((a, b) => coast(a.id) - coast(b.id) || a.lvl - b.lvl)[0];
+  Q.voyageDefault = () => { const o = lastOrder();
+    return { id: o && D.VOYAGE[o.id] ? o.id : nearest().id, mode: o && Object.hasOwn(modes, o.mode) ? o.mode : 'trade' }; };
+  const modeFor = id => Q.S.voyageOrders?.[id] || Q.voyageDefault().mode;
+  const remember = (id, mode) => { const ship = hull()?.[0]; if (!ship || !D.VOYAGE[id] || Q.forecasting || Q.sim.on) return;
+    (Q.S.shipLast ||= {})[ship] = { id, mode: mode || modeFor(id), at: Date.now() }; };
   const reach = v => {
     const tier = sailingTier();
     return v.boat <= tier || (fittings(hull()?.[0]).sails && v === D.VOYAGES.filter(other=>other.boat===tier+1).sort((a,b)=>a.lvl-b.lvl)[0]);
@@ -181,7 +187,7 @@
   };
   UI.DO.voyagemode = (id,mode) => {
     if (!D.VOYAGE[id] || !Object.hasOwn(modes,mode) || sail.check(id) || Q.act?.kind==='sail'&&Q.act.id===id) return;
-    if (dockTransaction(()=>{(Q.S.voyageOrders ||= {})[id]=mode;})) UI.render(false);
+    if (dockTransaction(()=>{(Q.S.voyageOrders ||= {})[id]=mode; remember(id, mode);})) UI.render(false);
   };
   const returned = sail.done;
   sail.done = a => {
@@ -235,9 +241,13 @@
       <div><h2>${Q.esc(name)}</h2><p>${Q.have(id) ? 'Moored' : (Q.S.shipyard?.[id] || []).some(n => n > 0) ? 'Under construction' : 'Not started'}</p>${rows}
       <p class="sm">Voyages for this hull · ${destinations}</p>${harbourServices(id)}</div></div><button class="btn" data-do="perktrack" data-a="sailing">Sailing milestones</button></section>`;
   }
+  /* a voyage started by hand, from the queue or on load is the ship's latest order */
+  const start0 = Q.startAct;
+  Q.startAct = (kind, id, o) => { const r = start0(kind, id, o); if (r && kind === 'sail') remember(id); return r; };
   const sailing = UI.V.sailing;
   UI.V.sailing = () => {
     const yard = !Q.boatTier() || UI.tab.sailingDock === 'yard' || !Q.skillUnlocked('sailing');
+    if (!yard && !UI.taskChoice.sailing && !(Q.act?.kind === 'sail')) UI.taskChoice.sailing = Q.voyageDefault().id;
     const tabs = [['yard', 'Shipyard'], ['depart', 'Departures']].map(([key, name]) =>
       `<button class="btn ${yard === (key === 'yard') ? 'on' : ''}" data-do="sailingdock" data-a="${key}" ${key === 'depart' && !Q.skillUnlocked('sailing') ? 'disabled title="Finish the skiff to sail"' : ''}>${name}</button>`).join('');
     return `<nav class="btnrow sail-tabs" role="tablist" aria-label="Sailing">${tabs}</nav>` + (yard ? shipyard() : sailing());
@@ -246,5 +256,13 @@
   UI.lockedPage = sk => sk === 'sailing' && dockOpen() ? shipyard() : locked(sk);
   UI.DO.sailingdock = key => { UI.tab.sailingDock = key; UI.render(false); };
   UI.DO.yardhull = id => { UI.tab.shipyardHull = id; UI.render(false); };
+  /* every route to a ship (a quest, a first step, an item's uses, the Sailing unlock) opens its hull here */
+  UI.DO.shipyardopen = id => { UI.tab.sailingDock = 'yard'; if (boatFor(id)) UI.tab.shipyardHull = id; if (UI.view === 'sailing') UI.render(false); else Q.go('sailing'); };
+  const source0 = Q.sourceOf;
+  if (source0) Q.sourceOf = id => boatFor(id) ? { kind: 'ship', id, page: 'sailing', skill: 'sailing', lvl: 1, town: 'saltmere', name: 'the ship screen' } : source0(id);
+  const sources0 = Q.sourcesOf;
+  if (sources0) Q.sourcesOf = id => boatFor(id) ? [{ pic: Q.ico('boat'), text: 'Build: the ship screen at Saltmere', note: 'Fit its parts as the materials arrive', ok: dockOpen() }] : sources0(id);
+  const verb0 = Q.findVerb;
+  if (verb0) Q.findVerb = id => boatFor(id) ? 'Build' : verb0(id);
   UI.DO.yardfit = (id, index) => { if (Q.fitShipPart(id, Number(index))) { UI.tab.sailingDock = 'yard'; UI.tab.shipyardHull = id; UI.render(false); } };
 })();

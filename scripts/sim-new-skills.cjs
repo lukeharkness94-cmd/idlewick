@@ -18,4 +18,4 @@ console.log('\nCarpentry planks (per hour): XP and value added over selling the 
 for (const r of D.RLIST.carpentry.filter(r => r.tab === 'Planks')) { const n = 3600000 / r.t, log = Object.keys(r.in)[0], pl = Object.keys(r.out)[0];
   console.log(`${r.name.padEnd(16)} lvl ${String(r.lvl).padEnd(3)} XP/h ${String(Math.round(n * r.xp * XPM)).padEnd(7)} value added/h ${Math.round(n * (val(pl) - val(log)))}`); }
 console.log('\nBoats: materials value vs. the boat');
-for (const b of D.BOATS) console.log(`${b[1].padEnd(9)} carpentry ${String(b[3]).padEnd(3)} reaches tier ${b[2]} islands · materials worth ${Object.entries(b[5]).reduce((t, [k, n]) => t + val(k) * n, 0)} coins`);
+for (const b of D.BOATS) console.log(`${b[1].padEnd(9)} ship screen  reaches tier ${b[2]} islands · materials worth ${Object.entries(b[5]).reduce((t, [k, n]) => t + val(k) * n, 0)} coins`);
