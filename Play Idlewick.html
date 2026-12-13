@@ -685,6 +685,60 @@
 :root:root:root #view .cwj-slide .cwj-tabs .btn:not(.on){color:#23272c!important;--ink:#23272c!important;--ctl-ink:#23272c!important;background:var(--act-fill)!important;box-shadow:inset 0 0 0 1.5px var(--line2)!important}
 :root:root:root #view .cwj-slide .cwj-tabs{gap:var(--ctl-gap)!important;padding-inline:var(--ctl-gap)}
 }
+/* Scholarship and Enchanting read left to right too (owner, 13 Dec 2026, "a left-to-right ethos of clicking"): the
+   tiers or the worn gear in the first column with their level, count and bar as Hunting's grounds, that column's
+   list, then the picked study or enchantment with its action (js/research.js studyPage, js/skill_expansion.js) */
+@layer journal{@media (min-width:861px){
+:root:root:root:root #view :is(.lr-study,.lr-enchant) .lr-cat{grid-template-areas:"n n" "lv c" "b b";grid-template-columns:minmax(0,1fr) auto;padding:7px 12px 9px;gap:2px 8px}
+:root:root:root:root #view :is(.lr-study,.lr-enchant) .lr-cat .lr-c-count{padding-left:0}
+:root:root:root:root #view .lr-enchant .lr-cat .lr-c-name{white-space:normal;align-items:flex-start;line-height:1.05}
+:root:root:root #view .lr-study .study-slots,:root:root:root #view .lr-study .study-leads{display:flex;flex-direction:column;gap:6px}
+:root:root:root #view .lr-study .study-slot{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "b t";gap:4px 8px;align-items:center;text-align:left;padding:6px 10px 7px;border:0;border-radius:var(--r-act);background:var(--act-fill);color:var(--ctl-ink);box-shadow:var(--act-lift);font:inherit;cursor:pointer}
+:root:root:root #view .lr-study .study-slot>b{grid-area:n;font:400 var(--fs-label)/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:root:root #view .lr-study .study-slot>.bar{grid-area:b;height:6px}
+:root:root:root #view .lr-study .study-slot>small{grid-area:t;font:400 var(--fs-tag)/1.2 var(--f-body);white-space:nowrap}
+:root:root:root #view .lr-study .study-slot.empty{display:block;cursor:default;background:transparent;box-shadow:none;padding:2px 10px;color:var(--mute);font:400 var(--fs-meta)/1.2 var(--f-body)}
+:root:root:root #view .lr-study .study-leads>.btn{justify-content:flex-start;text-align:left;white-space:normal}
+:root:root:root #view :is(.lr-study,.lr-enchant) .activity-stage .study-left{display:block;margin-top:2px;font:400 var(--fs-meta)/1.2 var(--f-body)}
+}}
+/* the farm's plots (owner, 13 Dec 2026): a click picks a plot, which stays bright inside the chosen card's ring, and its
+   picture, state and one action head the right-hand column under the farm scene (js/ui_extra.js UI.plotPickHtml) */
+@layer journal{@media (min-width:861px){
+:root:root:root[data-theme] #view .plots .plot.selected{background-color:#f6f6f3!important;color:var(--ctl-ink)!important;box-shadow:0 0 0 2px var(--px-rim),0 0 0 6px var(--nav-on),0 0 0 8px var(--px-rim)!important;z-index:1}
+:root:root:root #view .estate-supplies>.plot-pick{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"h h a" "b b b";align-items:center;gap:6px 12px;margin:var(--sp-2) 0 0}
+:root:root:root #view .plot-pick>.phead{grid-area:h;display:flex;align-items:center;justify-content:flex-start!important;gap:var(--sp-3);margin:0!important;padding:0!important;min-width:0}
+:root:root:root #view .plot-pick .lr-portrait{flex:none;display:grid;place-items:end center;width:72px;height:72px;padding:4px;border-radius:var(--r-act);background:var(--slot);box-shadow:inset 0 0 0 2px var(--ink-line,rgb(0 0 0/.35))}
+:root:root:root #view .plot-pick .lr-portrait img{width:64px!important;height:64px!important}
+:root:root:root #view .plot-pick .pp-name{min-width:0;text-align:left}:root:root:root #view .plot-pick .pp-name>b{display:block;font:600 var(--fs-label)/1.2 var(--f-body)}
+:root:root:root #view .plot-pick .pp-name>small{display:block;font:400 var(--fs-meta)/1.2 var(--f-body);color:var(--mute)}
+:root:root:root #view .plot-pick>.activity-actions{grid-area:a;margin:0}
+:root:root:root #view .plot-pick>.pbar{grid-area:b;height:6px}
+}}
+/* the ranch reads left to right on desktop (13 Dec 2026; js/ranch.js ranchLR): the pens in the first column at 2x, a
+   pen (192 px) and its frame fit; the care cards; the picked beast with its one button */
+@layer journal{
+:root:root:root #view>.activity-workspace.lr-flow.lr-ranch{grid-template-columns:232px 300px minmax(0,1fr)!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-flow.lr-ranch{grid-template-columns:220px 264px minmax(0,1fr)!important}
+:root:root:root #view .lr-ranch>.ranch-pens{padding:var(--sp-2) 6px var(--sp-3)!important;overflow:hidden!important}
+:root:root:root #view .lr-ranch .ranch-pens>.pen-grid{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex!important;flex-direction:column;align-items:center;gap:10px!important;padding:4px 0 6px!important;scrollbar-width:thin}
+:root:root:root #view .lr-ranch .ranch-pens .pen-cell{flex:none;width:192px}
+:root:root:root #view .lr-ranch .ranch-pens>.phead{padding:0 8px!important}
+:root:root:root #view .lr-ranch .ranch-pens .pen.sel{box-shadow:0 0 0 2px var(--px-rim,#20140a),0 0 0 5px var(--nav-on)!important}
+:root:root:root #view .lr-ranch .ranch-eggs{flex:none;display:flex;flex-direction:column;gap:4px}
+:root:root:root #view .lr-ranch .ranch-eggs p{margin:0;font:400 var(--fs-meta)/1.2 var(--f-body)}
+:root:root:root #view .lr-ranch .ranch-hatchery{flex:none;margin:0!important;padding:8px!important}
+:root:root:root #view .lr-ranch .ranch-hatchery .hatch-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
+:root:root:root #view .lr-ranch .ranch-sheet{display:flex!important;gap:var(--sp-2)!important}
+:root:root:root #view .lr-ranch .rs-art.lw-poke{width:76px!important;height:76px!important;padding:6px}
+:root:root:root #view .lr-ranch .rs-art img{width:64px!important;height:64px!important}
+:root:root:root #view .lr-ranch .rs-title{min-width:0;display:grid;gap:2px}
+:root:root:root #view .lr-ranch .rs-title .k{font:400 var(--fs-meta)/1.2 var(--f-body);color:var(--mute)}
+:root:root:root #view .lr-ranch .ranch-sheet .task-summary>p{margin:0 0 6px}
+:root:root:root #view .lr-ranch .ranch-sheet .ranch-shelf{margin:8px 0 0!important;flex-wrap:wrap}
+:root:root:root #view .lr-ranch .ranch-info{display:grid;gap:6px;margin-top:var(--sp-3)}
+:root:root:root #view .lr-ranch .ranch-info .rs-passive{margin:0}
+:root:root:root #view .lr-ranch .ranch-empty{padding:var(--sp-3)}
+}
 </style>
 <style>/* Latin subsets of Alegreya SC, Alegreya Sans, Rubik and JetBrains Mono (SIL Open Font License). Rubik is the reading face
    (owner, 6 Dec 2026): one variable file, weights 300 to 700. */
@@ -9457,7 +9511,8 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.farm-estate .estate-fields .plot-wild{background:rgba(40,24,12,.18)!important;border:2px dashed rgba(240,214,160,.28)!important;box-shadow:none!important;min-height:152px;border-radius:var(--r-act);pointer-events:none}
 }
 @media (min-width:861px){
-  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(152px,1fr)!important;align-content:stretch!important;gap:var(--sp-2)!important;flex:1 1 auto!important;height:auto!important;max-height:none!important}
+  /* plot cards are the catalogue's production-card height (180 px, 152 at the least) and the rest of the field shows below them; when a guide takes the room, the field scrolls inside its frame (13 Dec 2026) */
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(152px,180px)!important;align-content:start!important;gap:var(--sp-2)!important;flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin;padding:8px!important;height:auto!important;max-height:none!important}
   :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots>.plot{height:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;gap:var(--sp-3)}
 }
 @media (min-width:861px){
@@ -26867,7 +26922,7 @@ UI.focusTask = (page, id, tab, sk) => {
 /* ---------- Recipe pages ---------- */
 /* recipe categories: first row by material or discipline, second row by type */
 const METAL_BAR={Bronze:'bar_bronze',Iron:'bar_iron',Steel:'bar_steel',Mithril:'bar_mithril',Adamant:'bar_adamant',Runite:'bar_rune',Astral:'bar_astral',Smelting:'ore_copper'},METAL={bronze:'Bronze',iron:'Iron',steel:'Steel',mithril:'Mithril',adamant:'Adamant',rune:'Runite',runite:'Runite',fine:null,astral:'Astral'},HIDE={leather:'Leather',frost:'Frostpelt',bog:'Bogscale',drake:'Drakehide'};
-const LR_RECIPES=['smithing','crafting','cooking','carpentry','herbalism','exploration'],LR_BENCH={smithing:'Forge',crafting:'Workbench',cooking:'Kitchen',carpentry:'Workshop',herbalism:'Still room',exploration:'Chart table'};
+const LR_RECIPES=['smithing','crafting','cooking','carpentry','herbalism','exploration','enchanting'],LR_BENCH={smithing:'Forge',crafting:'Workbench',cooking:'Kitchen',carpentry:'Workshop',herbalism:'Still room',exploration:'Chart table',enchanting:'Rune table'};
 DQ.recipeGroup = r => {
   if(r.secret)return {g:'Discovered recipes'};
   const out=Object.keys(r.out)[0],it=D.ITEMS[out]||{},m=out.split('_')[0];
@@ -28706,10 +28761,21 @@ const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 60
 const plotArt = (p, st) => { const c = p.crop && D.CROP[p.crop]; return c ? DQ.plantSprite(Math.max(0, st), c.col, 64) : DQ.plantSprite(0, '#000', 64); };
 const plotLabel = (p, st) => { const c = p.crop && D.CROP[p.crop]; return !c ? 'Empty plot: plant a seed' : st === 3 ? `${c.name}: ready to harvest` : `${c.name}: growing, ${Math.floor(DQ.plotPct(p) * 100)}%`; };
 /* what clicking a plot does, said on the plot itself (owner, 26 Nov 2026: "the farm to be clearer as harvesting, planting
-   etc in their buttons") */
+   etc in their buttons"). On desktop a click picks the plot and its action waits on the right (owner, 13 Dec 2026: the
+   farm reads left to right), so the plot says its state instead */
+const lrFarm = () => innerWidth > 860;
 const plotAction = (p, st) => { const c = p.crop && D.CROP[p.crop];
-  if (!c) { const sd = UI.seed && D.CROP[UI.seed]; return sd ? ['plant', `Plant ${sd.name}`] : ['none', 'Pick a seed']; }
-  return st === 3 ? ['harvest', 'Harvest'] : ['grow', `Growing · ${left(p.at + p.dur - GT())}`]; };
+  if (!c) { const sd = UI.seed && D.CROP[UI.seed]; return lrFarm() ? ['none', 'Empty'] : sd ? ['plant', `Plant ${sd.name}`] : ['none', 'Pick a seed']; }
+  return st === 3 ? ['harvest', lrFarm() ? 'Ripe' : 'Harvest'] : ['grow', `Growing · ${left(p.at + p.dur - GT())}`]; };
+/* the picked plot (desktop): first ripe, else first empty, else the first; kept across redraws */
+const pickedPlot = () => { const P = S().farm.plots; let i = UI.farmPlot; if (!Number.isInteger(i) || !P[i]) { i = P.findIndex(p => stageOf(p) === 3); if (i < 0) i = P.findIndex(p => !p.crop); if (i < 0) i = 0; }
+  return UI.farmPlot = P.length ? i : null; };
+/* the plot's own action under its picture on the right: plant the chosen seed, harvest, or wait */
+const plotButton = (p, st) => { const c = p.crop && D.CROP[p.crop], sd = UI.seed && D.CROP[UI.seed];
+  return !c ? [sd ? `Plant ${sd.name}` : 'Pick a seed', !sd] : st === 3 ? ['Harvest', false] : ['Growing', true]; };
+const plotState = (p, st) => { const c = p.crop && D.CROP[p.crop]; return !c ? 'Empty' : st === 3 ? `${c.name} · ripe` : `${c.name} · ${left(p.at + p.dur - GT())} left`; };
+UI.plotPickHtml = () => { const i = pickedPlot(); if (i == null) return ''; const p = S().farm.plots[i], st = stageOf(p), [label, off] = plotButton(p, st);
+  return `<div class="plot-pick" data-b="plotpick:${i}"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${plotArt(p, st)}</div><div class="pp-name"><b>Plot ${i + 1}</b><small class="pp-state">${esc(plotState(p, st))}</small></div></div><span class="bar pbar" aria-hidden="true"><i style="width:${p.crop ? DQ.plotPct(p) * 100 : 0}%"></i></span><div class="activity-actions"><button class="btn task-primary ${off ? '' : 'primary'}" data-do="plot" data-a="${i}" ${off ? 'disabled' : ''}>${esc(label)}</button></div></div>`; };
 const stageOf = p => !p.crop ? -1 : DQ.plotRipe(p) ? 3 : DQ.plotPct(p) < .08 ? 0 : DQ.plotPct(p) < .45 ? 1 : 2;
 const costChips = cost => UI.needTiles(cost);
 
@@ -28736,6 +28802,13 @@ Object.assign(UI.B, {
     const t = $('.ptime', e); if (t) set(t, !c ? 'Empty' : st === 3 ? 'Ripe' : left(p.at + p.dur - GT()));
     const pa = $('.plot-act', e), [k, txt] = plotAction(p, st); if (pa) { if (pa.textContent !== txt) pa.textContent = txt; pa.className = 'plot-act ' + k; }
   },
+  plotpick: (e, a) => {
+    const p = S().farm.plots[a]; if (!p) return; const st = stageOf(p), key = (p.crop || '') + ':' + st;
+    if (e._st !== key) { e._st = key; const art = $('.lr-portrait', e); if (art) art.innerHTML = plotArt(p, st); }
+    const t = $('.pp-state', e); if (t) set(t, plotState(p, st));
+    const bar = $('.pbar i', e); if (bar) { const w = (p.crop ? DQ.plotPct(p) * 100 : 0) + '%'; if (bar.style.width !== w) bar.style.width = w; }
+    const b = $('button[data-do="plot"]', e), [label, off] = plotButton(p, st); if (b) { if (b.textContent !== label) b.textContent = label; if (b.disabled !== off) b.disabled = off; b.classList.toggle('primary', !off); }
+  },
   pencount: (e, a) => { const an = S().farm.animals[a]; if (!an) return; set(e, an.stored); const btn = e.closest('button'); if (btn) btn.disabled = !an.stored; },
   pen: (e, a) => {
     const an = S().farm.animals[a]; if (!an) return; const per = DQ.animalPeriod(an);
@@ -28754,12 +28827,12 @@ Object.assign(UI.B, {
 
 /* ---------- Farm ---------- */
 UI.V.farming = () => {
-  const F = S().farm; DQ.syncPlots();
+  const F = S().farm; DQ.syncPlots(); pickedPlot();
   const seedIds = D.CROPS.filter(c => DQ.have('seed_' + c.id));
   if (!UI.seed || !DQ.have('seed_' + UI.seed)) UI.seed = (seedIds.find(c => c.id === F.next) || seedIds.find(c => c.id === F.last) || seedIds[0] || {}).id || null;
   const plots = F.plots.map((p, i) => {
     const c = p.crop && D.CROP[p.crop], st = stageOf(p);
-    return `<button class="plot ${c ? '' : 'empty'} ${st === 3 ? 'ripe' : ''}" data-i="${i}" data-b="plot:${i}" data-do="plot" data-a="${i}" aria-label="${esc(plotLabel(p, st))}" style="--c:${c ? c.col : '#7a5230'}">
+    return `<button class="plot ${c ? '' : 'empty'} ${st === 3 ? 'ripe' : ''} ${lrFarm() && i === UI.farmPlot ? 'selected' : ''}" data-i="${i}" data-b="plot:${i}" data-do="plotpick" data-a="${i}" aria-pressed="${lrFarm() && i === UI.farmPlot}" aria-label="${esc(plotLabel(p, st))}" style="--c:${c ? c.col : '#7a5230'}">
       <span class="pspr">${plotArt(p, st)}</span>
       <b>${c ? c.name : 'Empty plot'}</b><small class="ptime mono"></small><span class="bar pbar"><i></i></span><span class="plot-act ${plotAction(p, st)[0]}">${plotAction(p, st)[1]}</span></button>`;
   }).join('');
@@ -28865,6 +28938,7 @@ Object.assign(UI.DO, {
   seed: a => { UI.seed = a; if (D.CROP[a]) S().farm.next = a; DQ.sfx('tab'); R(); },
   farmmarket: a => { if (!DQ.townUnlocked('mossbarrow')) return DQ.toast('The livestock trader is in Mossbarrow, past Grubnash', true); const row = document.getElementById('buy-' + (a || 'hen')) || document.getElementById('livestock-market'); if (!row) return; row.scrollIntoView({ behavior: S().settings.reduceFx ? 'auto' : 'smooth', block: 'center' }); row.classList.remove('spotlight'); void row.offsetWidth; row.classList.add('spotlight'); const b = row.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); },
   openquest: a => { const st = DQ.questState(D.QM[a]); UI.questTab = st === 'new' ? 'available' : st === 'done' ? 'done' : st === 'locked' ? 'upcoming' : 'active'; UI.tab.questSelected = a; if (UI.view === 'quests') UI.render(false); else DQ.go('quests'); },
+  plotpick: a => { if (!lrFarm()) return UI.DO.plot(a); UI.farmPlot = +a; DQ.sfx('tab'); R(); },
   plot: a => { const p = S().farm.plots[a]; if (DQ.plotRipe(p)) DQ.harvest(+a); else if (!p.crop) { if (!UI.seed) return DQ.toast('Pick a seed to plant first. The shop sells them.', true); DQ.plant(+a, UI.seed); } else DQ.toast(`${D.CROP[p.crop].name} is still growing`); },
   plantall: () => { if (!UI.seed) return DQ.toast('Pick a seed to plant first', true); if (!DQ.plantAll(UI.seed)) DQ.toast('No empty plots, or no seeds left'); },
   harvestall: () => DQ.harvestAll(),
@@ -31440,29 +31514,62 @@ DQ.brew = id => {
 /* ---------- the Research page ---------- */
 const costChips = c => UI.needTiles(c);
 const dur = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + m % 60 + 'm' : ''}` : `${m}m`;
-const techCard = t => {
-  const why = DQ.techReason(t), br = BR[t.br], act = R().active.find(a => a.id === t.id);
-  const state = why === 'done' ? 'done' : why === 'active' ? 'active' : why ? 'locked' : 'open';
-  const foot = state === 'done' ? `<span class="tdone">${ico('check')} Researched</span>` : state === 'active' ? `<span class="tbar"><b>Studying</b><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></span>` : state === 'locked' ? `<span class="tlock">${ico('lock')} ${esc(why)}</span>` : `<button class="btn sm ${DQ.techCanAfford(t) && R().active.length < DQ.researchSlots() ? 'primary' : ''}" data-do="rstart" data-a="${t.id}" ${DQ.techCanAfford(t) && R().active.length < DQ.researchSlots() ? '' : 'disabled'}>Start · ${dur(t.mins)}</button>`;
-  return `<div class="tech ${state}" data-study="${t.id}" style="--c:${br[1]}"><div class="th"><b>${esc(t.name)}</b></div><p>${esc(t.desc)}</p><small class="study-reward">+${fmt(Math.round(DQ.researchXp(t)*DQ.xpMult('research')))} Scholarship XP · Level ${D.SCHOLAR_TIER[t.tier]}</small>${state === 'done' || state === 'active' ? '' : `<div class="rws">${costChips(t.cost)}</div>`}<div class="tf">${foot}</div>${state==='open'&&!DQ.techCanAfford(t)?'':state==='open'&&R().active.length>=DQ.researchSlots()?'<small>All study slots are busy</small>':''}</div>`;
+/* Scholarship reads left to right (owner, 11 Dec 2026, "a left-to-right ethos of clicking"; 13 Dec: yes to Scholarship):
+   the tiers in a column with the study slots under them, that tier's studies, and the picked study's detail and Start
+   (css/journal.css .lr-study). UI.tab.researchChoice is the picked study and its tier follows it; UI.tab.researchTier
+   is the tier picked by hand. */
+const ROMAN = ['', 'I', 'II', 'III', 'IV'], TIERS = [1, 2, 3, 4];
+/* each study wears the emblem of what it helps, drawn at the card's 64 px (the emblems' fine 2x drawing): gathering,
+   the crafts, combat, brewing, travel */
+const BR_ART = { gather: 'woodcutting', craft: 'smithing', combat: 'melee', alch: 'herbalism', trade: 'exploration' };
+const studyArt = t => DQ.artImage('skill', BR_ART[t.br] || 'research', 64);
+const studyState = t => { const why = DQ.techReason(t); return why === 'done' ? 'done' : why === 'active' ? 'active' : why ? 'locked' : 'open'; };
+const tierOpen = n => DQ.lvl('research') >= D.SCHOLAR_TIER[n];
+const ORDER = { active: 0, open: 1, done: 2, locked: 3 };
+const tierStudies = n => D.TECHS.filter(t => t.tier === n).map((t, i) => ({ t, i, st: studyState(t) })).sort((a, b) => ORDER[a.st] - ORDER[b.st] || a.i - b.i);
+const slotFree = () => R().active.length < DQ.researchSlots();
+const studyCard = (t, st, on) => {
+  const lock = st === 'locked', why = lock ? DQ.techReason(t) : '', short = DQ.techCanAfford(t) ? '' : 'Missing materials';
+  const state = st === 'done' ? (t.repeatable ? '' : `${ico('check')} Studied`) : st === 'active' ? '' : short;
+  return `<button class="illustrated-card study-card ${on ? 'selected' : ''} ${lock ? 'locked' : ''} ${st === 'active' ? 'active' : ''} ${st === 'open' && short ? 'missing' : ''}" data-task-id="${t.id}" data-page="research" data-do="researchpick" data-a="${t.id}" aria-pressed="${on}" ${lock ? `data-tip="text:${esc(why)}"` : ''}><span class="choice-art ${lock ? 'blackout' : ''}"${lock ? ' aria-hidden="true"' : ''}>${studyArt(t)}</span><b>${lock ? '???' : esc(t.name)}</b><small>${lock ? `${ico('lock')}<span>${esc(why)}</span>` : `${dur(t.mins)} · +${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} XP`}</small>${lock ? '' : `<span class="choice-state">${state}</span>`}${st === 'active' ? `<span class="bar prog"><i data-b="rbar:${t.id}"></i></span>` : ''}</button>`;
+};
+const studyDetail = t => {
+  const st = studyState(t), can = st === 'open' && DQ.techCanAfford(t) && slotFree(), why = st === 'locked' ? DQ.techReason(t) : '';
+  const label = st === 'done' ? 'Studied' : st === 'active' ? 'Studying' : st === 'locked' ? 'Locked' : `Start · ${dur(t.mins)}`;
+  const note = st === 'locked' ? `<p class="locked-why">${ico('lock')} ${esc(why)}</p>` : st === 'open' && !slotFree() ? '<p class="bad">Every study slot is busy.</p>' : '';
+  const bar = st === 'active' ? `<span class="bar prog activity-progress"><i data-b="rbar:${t.id}"></i></span><small class="mono study-left" data-b="rleft:${t.id}"></small>` : '';
+  return `<section class="panel activity-stage study-stage" style="--c:${BR[t.br][1]}"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait ${why ? 'blackout' : ''}" aria-hidden="true">${studyArt(t)}</div><h2>${why ? '???' : esc(t.name)}</h2></div>${bar}<div class="activity-actions"><button class="btn primary task-primary" data-do="rstart" data-a="${t.id}" ${can ? '' : 'disabled'}>${label}</button></div></div><div class="activity-detail"><div class="task-summary">${why ? '' : `<p>${esc(t.desc)}</p>`}<p class="activity-metrics">+${fmt(Math.round(DQ.researchXp(t) * DQ.xpMult('research')))} Scholarship XP · ${dur(t.mins)}</p>${st === 'done' || st === 'active' ? '' : `<div class="recipe-ingredients">${Object.entries(t.cost).map(([k, n]) => UI.needTile(k, n, { live: true })).join('')}</div>`}${note}</div></div></div></section>`;
+};
+const studySlots = () => {
+  const slots = DQ.researchSlots(), A = R().active;
+  return `<div class="lr-sum study-slots" id="active-research"><span class="lr-label">Study slots · ${A.length} / ${slots}</span>${Array.from({ length: slots }, (_, i) => { const a = A[i], t = a && D.TECH[a.id];
+    return t ? `<button type="button" class="study-slot" data-do="researchpick" data-a="${t.id}" style="--c:${BR[t.br][1]}"><b>${esc(t.name)}</b><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></button>` : `<span class="study-slot empty">Free</span>`; }).join('')}</div>`;
+};
+const studyPage = () => {
+  const picked = D.TECH[UI.tab.researchChoice];
+  const tier = picked ? picked.tier : TIERS.includes(UI.tab.researchTier) ? UI.tab.researchTier : (TIERS.find(n => tierOpen(n) && tierStudies(n).some(x => x.st === 'open' && DQ.techCanAfford(x.t))) || 1);
+  const list = tierStudies(tier), pick = (picked && picked.tier === tier ? list.find(x => x.t === picked) : null) || list.find(x => x.st === 'active') || list.find(x => x.st === 'open' && DQ.techCanAfford(x.t)) || list.find(x => x.st === 'open') || list[0];
+  UI.tab.researchTier = tier; UI.tab.researchChoice = pick ? pick.t.id : null;
+  const tierBtn = n => { const ts = D.TECHS.filter(t => t.tier === n && !t.repeatable), done = ts.filter(t => DQ.techDone(t.id)).length, open = tierOpen(n), on = n === tier, here = R().active.some(a => D.TECH[a.id]?.tier === n);
+    return `<button type="button" class="lr-cat ${on ? 'on' : ''} ${open ? '' : 'locked'}" role="tab" aria-selected="${on}" data-do="researchtier" data-a="${n}"${open ? '' : ` data-tip="text:Opens at Scholarship ${D.SCHOLAR_TIER[n]}"`}><span class="lr-c-name">${open ? '' : ico('lock')}Tier ${ROMAN[n]}${here ? '<i class="lr-dot" aria-label="Studying here"></i>' : ''}</span><small class="mono">Lv ${D.SCHOLAR_TIER[n]}</small><small class="lr-c-count" data-tip="text:${done} of ${ts.length} studied">${done}/${ts.length}</small><span class="bar"><i style="width:${ts.length ? Math.round(done / ts.length * 100) : 0}%"></i></span></button>`; };
+  const nav = `<nav class="lr-cats panel" role="tablist" aria-label="Tiers"><div class="phead"><h2>Tiers</h2></div>${TIERS.map(tierBtn).join('')}<span class="lr-push" aria-hidden="true"></span>${UI.studyLeads ? UI.studyLeads() : ''}${studySlots()}</nav>`;
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>Tier ${ROMAN[tier]}</h2></div><div class="illustrated-choices study-list">${list.map(x => studyCard(x.t, x.st, pick && x.t === pick.t)).join('') || UI.emptyState('scroll', 'Not a page turned.', 'No studies in this tier.')}</div></section>`;
+  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-study">${nav}${pick ? studyDetail(pick.t) : ''}${cards}</div><section data-reference="true" class="panel reference-panel" id="research-progress"><h3>Skill progress</h3>${UI.skillHero('research')}</section>`;
 };
 UI.B.rbar = (e, id) => { const a = R().active.find(x => x.id === id), t = D.TECH[id]; if (a) { const w = (100 - a.left / (t.mins * MIN) * 100).toFixed(1) + '%'; if (e.style.width !== w) e.style.width = w; } };
 UI.B.rleft = (e, id) => { const a = R().active.find(x => x.id === id); UI.set(e, a ? `${DQ.fmtTime(Math.max(0, a.left))} left` : ''); };
 const researchPage = (potions = false) => {
-  const slots = DQ.researchSlots(), A = R().active;
-  const activeRows = Array.from({ length: slots }, (_, i) => { const a = A[i]; if (!a) return `<div class="aslot empty"><span class="k">Slot ${i + 1}</span><b>Free</b></div>`; const t = D.TECH[a.id]; return `<div class="aslot" style="--c:${BR[t.br][1]}"><span class="k">Slot ${i + 1}</span><b>${esc(t.name)}</b><span class="tbar"><span class="bar"><i data-b="rbar:${t.id}"></i></span><small class="mono" data-b="rleft:${t.id}"></small></span><small>${esc(t.desc)}</small></div>`; }).join('');
-  const done = D.TECHS.filter(t => DQ.techDone(t.id)).length;
-
   const unlocked = D.POTION_RECIPES.filter(DQ.canBrew);
   const selectedPotion = unlocked.find(r => r.id === UI.tab.potionChoice) || unlocked[0];
   const brewery = `<section class="panel brewery"><div class="phead"><h2>${ico('bottle')} Brewery</h2><small>${unlocked.length ? 'Brew potions, then drink them from your backpack' : 'Research Herbalism to open it'}</small></div>${unlocked.length ? `<label class="page-picker" for="potion-choice">Potion${UI.choiceButtons(`<select id="potion-choice" data-in="potion-choice">${unlocked.map(r=>`<option value="${r.id}" ${r === selectedPotion ? 'selected' : ''}>${esc(D.ITEMS[r.id].name)}</option>`).join('')}</select>`)}</label><div class="srows">${[selectedPotion].map(r => { const it = D.ITEMS[r.id], ok = S().coins >= r.coins && Object.entries(r.in).every(([k, n]) => DQ.have(k) >= n); return `<div class="srow ${ok ? '' : 'cant'}">${UI.itm(r.id, DQ.have(r.id))}<div class="sr-t"><b>${esc(it.name)}</b><small>${esc(DQ.brewPreview?.(r.id,1) || it.drink.text)}${r.yield ? ` · Makes ${r.yield} bottles per batch` : ''}</small><span class="rws">${costChips(Object.assign({ coins: r.coins }, r.in))}</span></div><span class="btnrow"><button class="btn sm ${ok ? 'primary' : ''}" data-do="brew" data-a="${r.id}" ${ok ? '' : 'disabled'}>Brew</button>${DQ.have(r.id) ? `<button class="btn sm" data-do="drink" data-a="${r.id}">Drink (${DQ.have(r.id)})</button>` : ''}</span></div>`; }).join('')}</div>` : '<p class="dim" style="margin:0">Nothing to brew yet.</p>'}</section>`;
-  const selected = D.TECH[UI.tab.researchChoice] || D.TECHS.find(t => !DQ.techReason(t) && DQ.techCanAfford(t)) || D.TECHS[0];
   if (potions) return brewery;
-  return `${UI.skillHero('research')}<section class="panel scholarship-overview"><div class="phead"><h2 data-tip="text:Finish a study for Scholarship XP and its lasting benefit. Tier II opens at level 10, Tier III at 20 and Tier IV at 30. A second slot opens at Scholarship 20 (or Hero 40). Field notes can be repeated.">Discoveries</h2><small>${done} / ${D.TECHS.filter(t=>!t.repeatable).length} complete</small></div><section data-reference="true" id="active-research"><h3>Study slots · ${A.length} / ${slots}</h3><div class="aslots">${activeRows}</div></section></section><div class="scholarship-grid">${D.TECHS.map(techCard).join('')}</div>`;
+  return studyPage();
 };
 UI.V.research = () => researchPage();
 UI.V.brewery = () => researchPage(true);
-Object.assign(UI.DO, { rstart: a => { if (DQ.startResearch(a)) { UI.tab.researchChoice = a; UI.render(false); } }, brew: a => { if (DQ.brew(a)) UI.render(false); }, drink: a => { DQ.drink(a); UI.renderHud(); UI.render(false); } });
+Object.assign(UI.DO, { rstart: a => { if (DQ.startResearch(a)) { UI.tab.researchChoice = a; UI.render(false); } },
+  researchpick: a => { if (!D.TECH[a]) return; UI.tab.researchChoice = a; DQ.sfx && DQ.sfx('tab'); UI.render(false); },
+  researchtier: a => { UI.tab.researchTier = +a; UI.tab.researchChoice = null; UI.render(false); }, brew: a => { if (DQ.brew(a)) UI.render(false); }, drink: a => { DQ.drink(a); UI.renderHud(); UI.render(false); } });
 DQ.on('research', () => { if (['research', 'brewery'].includes(UI.view)) UI.refresh && UI.refresh(); });
 
 /* locked until the Research hall opens, with a preview */
@@ -31575,14 +31682,42 @@ DQ.bonus=()=>{const out=baseBonus();for(const [slot,id] of Object.entries(S().eq
 /* Enchanting: what the next rank adds to each worn item, what it costs, where the materials come from, and which item
    gains most from a first enchantment (the biggest share of its own bonus, weapon first on a tie). */
 DQ.enchantPlan=()=>Object.entries(S().equip).filter(([slot,id])=>slot!=='ammo'&&D.ITEMS[id]&&Object.keys(D.ITEMS[id].b||{}).length).map(([slot,id])=>{const it=D.ITEMS[id],r=S().enchants[id]||0,b=it.b||{},keys=Object.keys(b),total=keys.reduce((n,k)=>n+Math.abs(b[k]),0)+keys.length*r,need=gems[r],runes=5*(r+1);return {slot,id,it,rank:r,keys,gain:total?keys.length/total:0,need,runes,ready:r<5&&DQ.have('rune')>=runes&&DQ.have(need)>0};}).sort((a,b)=>b.gain-a.gain||(a.slot==='weapon'?-1:b.slot==='weapon'?1:0));
-UI.V.enchanting=()=>{const plan=DQ.enchantPlan(),best=plan.find(p=>p.rank<5),names=UI.statNames||{};
- /* each row shows what it needs as pictures (Nov 2026, from the player): rank pips, stat changes as before→after chips,
-    and the runes and gem as tiles that are green when you have enough and red, with how many are missing, when not */
- const pips=r=>`<span class="ench-pips" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
- const cost=(id,n)=>UI.needTile(id,n);
- const gains=p=>p.keys.map(k=>{const v=(p.it.b[k]||0)+p.rank;return `<span class="ench-gain"><small>${esc(names[k]||k)}</small><b>${v}</b><i>→</i><b class="up">${v+1}</b></span>`;}).join('');
- return `${hero('enchanting')}<section class="panel"><div class="phead"><h2 data-tip="text:Each rank adds 1 to every bonus the item has, up to +5">Enchant equipped gear</h2></div><div class="ench-list">${plan.map(p=>{const pct=Math.round(p.gain*100),max=p.rank>=5;
-  return `<div class="ench-row ${p===best?'recommended':''} ${p.ready?'ready':''} ${max?'max':''}"><span class="ench-item">${DQ.itemIco(p.it)}</span><span class="ench-main"><span class="ench-name"><b>${esc(p.it.name)} +${p.rank}</b>${pips(p.rank)}${p===best?' <span class="tag">Best first</span>':''}</span>${max?'<small>Fully enchanted</small>':`<span class="ench-gains">${gains(p)}<small class="dim">about ${pct}% stronger</small></span>`}</span>${max?'':`<span class="need-tiles ench-costs">${cost('rune',p.runes)}${p.need?cost(p.need,1):''}</span>`}<button class="btn ${p.ready?'primary':''}" data-do="enchant" data-a="${p.id}" ${max||!p.ready?'disabled':''}>${max?'Complete':p.ready?'Enchant':'Missing items'}</button></div>`;}).join('')||'<p>Equip a weapon or armour to enchant it.</p>'}</div></section>`;};
+/* Enchanting's equipment reads left to right (owner, 11 Dec 2026, "a left-to-right ethos of clicking"; 13 Dec: yes to
+   Enchanting): the worn gear in a column, what can be done to the picked piece (its next rank, an inscription, a refit
+   from an enchanted spare), then the picked enchantment with its cost and its one button (css/journal.css .lr-enchant).
+   UI.tab.enchantItem is the piece, UI.tab.enchantChoice the enchantment: 'rank', 'ins:<key>' or 'refit:<from item>'. */
+const bigArt=id=>D.ITEMS[id]?(DQ.pixelArt.hasItemBig&&DQ.pixelArt.hasItemBig(id)?DQ.artImage('item',id,64,'',''):`<span class="activity-item-art" style="--art-size:64px">${DQ.itemIco(D.ITEMS[id])}</span>`):'';
+const pips=r=>`<span class="ench-pips" aria-label="Rank ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`;
+DQ.enchantChoices=id=>{const p=DQ.enchantPlan().find(x=>x.id===id),INS=DQ.INSCRIPTIONS||{},cur=DQ.wornInscription?DQ.wornInscription(id):'',insReady=DQ.have('rune')>=5&&DQ.have('gem_sapphire')>=1,out=[];
+ if(p)out.push({key:'rank',p,name:p.rank>=5?'Fully enchanted':`Enchant to +${p.rank+1}`,art:id,caption:p.rank>=5?'+5, the most it takes':'Every bonus +1',st:p.rank>=5?'done':p.ready?'open':'missing'});
+ for(const [k,e] of Object.entries(INS)){const mine=cur===e.name;out.push({key:'ins:'+k,ins:k,e,name:e.name,art:k==='ward'?'gem_sapphire':'rune',caption:e.short||e.text,st:mine?'done':cur?'locked':insReady?'open':'missing',why:cur&&!mine?`This piece bears ${cur}`:''});}
+ for(const o of (DQ.refitOptions?DQ.refitOptions():[]).filter(o=>o.to===id))out.push({key:'refit:'+o.from,o,name:`Refit from ${D.ITEMS[o.from].name}`,art:o.from,caption:`Moves its +${o.rank} here`,st:DQ.canAfford(o.cost)?'open':'missing'});
+ return out;};
+UI.V.enchanting=()=>{const names=UI.statNames||{},plan=DQ.enchantPlan(),best=plan.find(p=>p.rank<5);
+ const worn=Object.entries(S().equip).filter(([slot,id])=>slot!=='ammo'&&D.ITEMS[id]&&D.ITEMS[id].type==='gear').map(([slot,id])=>id);
+ const id=UI.tab.enchantItem=worn.includes(UI.tab.enchantItem)?UI.tab.enchantItem:(best&&best.id)||worn[0]||null;
+ const list=id?DQ.enchantChoices(id):[],ORDER={open:0,missing:1,done:2,locked:3},sorted=list.map((c,i)=>({c,i})).sort((a,b)=>ORDER[a.c.st]-ORDER[b.c.st]||a.i-b.i).map(x=>x.c);
+ const pick=sorted.find(c=>c.key===UI.tab.enchantChoice)||sorted.find(c=>c.key==='rank'&&c.st!=='done')||sorted.find(c=>c.st==='open')||sorted[0]||null;UI.tab.enchantChoice=pick&&pick.key;
+ const itemBtn=w=>{const p=plan.find(x=>x.id===w),r=S().enchants[w]||0,on=w===id,ins=DQ.wornInscription?DQ.wornInscription(w):'';
+  return `<button type="button" class="lr-cat ${on?'on':''}" role="tab" aria-selected="${on}" data-do="enchantitem" data-a="${w}"><span class="lr-c-name"><span class="rc-art">${DQ.itemIco(D.ITEMS[w])}</span><span>${esc(D.ITEMS[w].name)}</span>${p&&p.ready&&p.rank<5?'<i class="lr-dot" aria-label="Ready to enchant"></i>':''}</span><small class="mono">${p?`+${r}`:'No bonus'}</small><small class="lr-c-count">${p===best?'Best first':ins?esc(ins):''}</small>${p?`<span class="bar" data-tip="text:Rank ${r} of 5"><i style="width:${r*20}%"></i></span>`:''}</button>`;};
+ const nav=`<nav class="lr-cats panel" role="tablist" aria-label="Worn gear"><div class="phead"><h2>Worn gear</h2></div>${worn.map(itemBtn).join('')||'<p class="dim">Nothing worn.</p>'}</nav>`;
+ const card=c=>{const on=pick&&c.key===pick.key,lock=c.st==='locked';
+  return `<button class="illustrated-card ench-card ${on?'selected':''} ${lock||c.st==='missing'?'missing':''}" data-task-id="${esc(c.key)}" data-page="enchanting" data-do="enchantpick" data-a="${esc(c.key)}" aria-pressed="${on}" ${lock?`data-tip="text:${esc(c.why)}"`:''}><span class="choice-art">${bigArt(c.art)}</span><b>${esc(c.name)}</b><small>${esc(lock?c.why:c.caption)}</small>${lock?'':`<span class="choice-state">${c.st==='done'?ico('check')+(c.ins?' Inscribed':' Done'):c.st==='missing'?'Missing items':''}</span>`}</button>`;};
+ const cards=`<section class="panel activity-choices"><div class="phead"><h2>Enchantments</h2></div><div class="illustrated-choices ench-list">${sorted.map(card).join('')||UI.emptyState('shelf','Nothing to enchant but your hopes.','Wear a weapon or armour to enchant it.')}</div></section>`;
+ let detail='';
+ if(pick){let btn,body;
+  if(pick.key==='rank'){const p=pick.p,max=p.rank>=5;
+   btn=`<button class="btn primary task-primary" data-do="enchant" data-a="${id}" ${max||!p.ready?'disabled':''}>${max?'Fully enchanted':p.ready?`Enchant to +${p.rank+1}`:'Missing items'}</button>`;
+   body=`<p>${pips(p.rank)} <span data-tip="text:Each rank adds 1 to every bonus the item has, up to +5">Rank ${p.rank} of 5</span></p>${max?'':`<div class="ench-gains">${p.keys.map(k=>{const v=(p.it.b[k]||0)+p.rank;return `<span class="ench-gain"><small>${esc(names[k]||k)}</small><b>${v}</b><i>→</i><b class="up">${v+1}</b></span>`;}).join('')}<small class="dim">about ${Math.round(p.gain*100)}% stronger</small></div><div class="recipe-ingredients">${UI.needTile('rune',p.runes,{live:true})}${p.need?UI.needTile(p.need,1,{live:true}):''}</div>`}`;}
+  else if(pick.ins){const ready=pick.st==='open';
+   btn=`<button class="btn primary task-primary" data-do="inscribepiece" data-a="${id}" data-b="${pick.ins}" ${ready?'':'disabled'}>${pick.st==='done'?'Inscribed':pick.st==='locked'?'Already inscribed':ready?`Inscribe ${esc(pick.name)}`:'Missing items'}</button>`;
+   body=`<p>${esc(pick.e.text)}</p>${pick.st==='locked'?`<p class="locked-why">${ico('lock')} ${esc(pick.why)}</p>`:pick.st==='done'?'':`<div class="recipe-ingredients">${UI.needTile('rune',5,{live:true})}${UI.needTile('gem_sapphire',1,{live:true})}</div>`}`;}
+  else{const o=pick.o;
+   btn=`<button class="btn primary task-primary" data-do="refitenchant" data-a="${o.from}" data-b="${id}" ${DQ.canAfford(o.cost)?'':'disabled'}>${DQ.canAfford(o.cost)?`Refit +${o.rank}`:'Missing items'}</button>`;
+   body=`<p data-tip="text:The source loses its enchantment, including all spare copies of that same item.">Moves ${esc(D.ITEMS[o.from].name)}'s +${o.rank} to this piece. The ${esc(D.ITEMS[o.from].name.toLowerCase())} loses it.</p><div class="recipe-ingredients">${Object.entries(o.cost).map(([k,n])=>UI.needTile(k,n,{live:true})).join('')}</div>`;}
+  detail=`<section class="panel activity-stage ench-stage"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><div class="lr-portrait" aria-hidden="true">${bigArt(id)}</div><h2>${esc(pick.name)}</h2></div><div class="activity-actions">${btn}</div></div><div class="activity-detail"><div class="task-summary">${body}</div></div></div></section>`;}
+ return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-enchant">${nav}${detail}${cards}</div><section data-reference="true" class="panel reference-panel" id="enchanting-progress"><h3>Skill progress</h3>${hero('enchanting')}</section>`;};
+Object.assign(UI.DO,{enchantitem:a=>{UI.tab.enchantItem=a;UI.tab.enchantChoice=null;DQ.sfx&&DQ.sfx('tab');UI.render(false);},enchantpick:a=>{UI.tab.enchantChoice=a;DQ.sfx&&DQ.sfx('tab');UI.render(false);}});
 Object.assign(UI.DO,{enchant:id=>{if(DQ.enchant(id))UI.render(false);}});
 const brewery=UI.V.brewery;
 /* Herbalism: a short path to the first useful potion, shown until Potion of Might is brewable */
@@ -57418,7 +57553,7 @@ UI.V.farming=()=>{
  const cnt=(n,t)=>n?`<em class="est-count" aria-label="${n} ${t}">${n}<i>${t}</i></em>`:'';
  const routeCrop=D.CROP[UI.farmRoute],routeSeed=routeCrop&&!Q.have('seed_'+routeCrop.id)?`<div class="estate-route-target" data-farm-target="${routeCrop.id}">${Q.itemIco(D.ITEMS['crop_'+routeCrop.id])}<b>${esc(routeCrop.name)}</b><small>Farming ${routeCrop.lvl} · needs seeds before planting</small><button class="btn" data-do="route" data-a="seed_${routeCrop.id}">Get ${esc(routeCrop.name.toLowerCase())} seeds</button></div>`:'';
  const bg=A?A.url('farm-estate',A.farmEstateSprite):'';
- return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pasture</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${actionRows}</div></section><div class="estate-layout"><section class="panel estate-land"><div class="estate-scenery" style="background-image:url('${bg}')" role="img" aria-label="Farmhouse, pond, tilled fields and fenced pasture"></div><div class="estate-zones"><div class="estate-fields"><h3><span>Fields · ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture · ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${pens.outerHTML}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&UI.farmSelHtml?UI.farmSelHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':'Livestock market'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds?.outerHTML||'<p>Buy seeds in the shop.</p>'}${settings?.outerHTML||''}<button class="btn" data-do="shopseeds">Buy seeds</button>`:`${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(innerWidth<=860?3:6)))}`}</section></div></div>`;
+ return `<div class="farm-estate" data-section="${UI.estateSection}"><section class="panel estate-controls"><div class="phead"><h2>Your farm</h2></div><div class="estate-section-tabs btnrow"><button class="btn ${['fields','seeds'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="fields" aria-pressed="${['fields','seeds'].includes(UI.estateSection)}">${Q.itemIco(D.ITEMS.crop_wheat)}<span><b>Crops & fields</b></span>${cnt(nRipe,'ripe')}</button><button class="btn ${['pens','animals'].includes(UI.estateSection)?'on':''}" data-do="estatesection" data-a="pens" aria-pressed="${['pens','animals'].includes(UI.estateSection)}">${Q.animalSprite(D.ANIMAL.cow,32)}<span><b>Livestock & pasture</b></span>${cnt(nProd,'to collect')}</button></div><div class="estate-mobile-tabs btnrow">${['fields','pens','seeds','animals'].map(k=>`<button class="btn sm ${UI.estateSection===k?'on':''}" data-do="estatesection" data-a="${k}" aria-pressed="${UI.estateSection===k}">${k==='animals'?Q.animalSprite(D.ANIMAL.cow,32):ico(({fields:'crop',pens:'barn',seeds:'seed'})[k])}${({fields:'Fields',pens:'Pens',seeds:'Seeds',animals:'Livestock'})[k]}${k==='fields'&&nRipe||k==='pens'&&nProd?`<em class="est-count">${k==='fields'?nRipe:nProd}</em>`:''}</button>`).join('')}</div><div class="estate-actions">${actionRows}</div></section><div class="estate-layout"><section class="panel estate-land"><div class="estate-scenery" style="background-image:url('${bg}')" role="img" aria-label="Farmhouse, pond, tilled fields and fenced pasture"></div><div class="estate-zones"><div class="estate-fields"><h3><span>Fields · ${Q.S.farm.plots.length} plots</span>${pager('fields',fp.p,fp.pages)}${buyPlot?.outerHTML||''}${buyPlot&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('plot'),{compact:true})}</span>`:''}</h3>${plots.outerHTML}</div><div class="estate-pasture"><h3><span>Pasture · ${Q.penCount()} of ${D.PEN_CAP.length} pens</span>${pager('pens',pp.p,pp.pages)}${buyPen?.outerHTML||''}${buyPen&&UI.buildMats?`<span class="build-needs">${UI.buildMats(Q.buildCost('pen'),{compact:true})}</span>`:''}</h3>${pens.outerHTML}</div></div></section><section class="panel estate-supplies">${UI.estateTab!=='seeds'&&UI.farmSelHtml?UI.farmSelHtml():''}${UI.estateTab==='seeds'&&innerWidth>860&&UI.plotPickHtml?UI.plotPickHtml():''}<h3 class="estate-supply-title">${UI.estateTab==='seeds'?'Seeds & planting':'Livestock market'}</h3><div class="btnrow estate-supply-tabs"><button class="btn ${UI.estateTab==='seeds'?'on':''}" data-do="estatetab" data-a="seeds">Seeds & planting</button><button class="btn ${UI.estateTab==='animals'?'on':''}" data-do="estatetab" data-a="animals">Livestock</button></div>${UI.estateTab==='seeds'?`${routeSeed}${seeds?.outerHTML||'<p>Buy seeds in the shop.</p>'}${settings?.outerHTML||''}<button class="btn" data-do="shopseeds">Buy seeds</button>`:`${market?.outerHTML||''}${pager('market',mp,Math.ceil(marketItems.length/(innerWidth<=860?3:6)))}`}</section></div></div>`;
 };
 /* Only the changing workspace transitions; task progress and the surrounding HUD keep running. */
 const switchSection=a=>{
@@ -57587,17 +57722,7 @@ Q.on('foedefeated',m=>{const show=()=>{if(UI.view!=='combat'||Q.sim.on)return;co
  /* the next creature fades in when it is drawn (UI.updateEncounter, after the hold) */
 };UI.afterImpact(show);
 });
-/* One Scholarship family card, with visible rank buttons and the selected rank's unchanged cost/action. */
-const research0=UI.V.research;UI.researchRanks={};
-UI.V.research=()=>{const h=research0();if(!h.includes('scholarship-grid'))return h;const box=document.createElement('template');box.innerHTML=h;const grid=box.content.querySelector('.scholarship-grid');if(!grid)return h;
- const cards=[...grid.children],groups=new Map();D.TECHS.forEach((t,i)=>{const base=t.name.replace(/\s+(I|II|III|IV)$/,'');const key=t.br+':'+base;if(!groups.has(key))groups.set(key,[]);groups.get(key).push({t,card:cards[i]});});
- grid.innerHTML='';for(const [key,rows]of groups){if(rows.length===1){if(rows[0].card)grid.appendChild(rows[0].card);continue;}
- const selected=rows.find(x=>x.t.id===UI.researchRanks[key])||rows.find(x=>S().research.active.some(a=>a.id===x.t.id))||rows.find(x=>!Q.techDone(x.t.id))||rows[rows.length-1];const family=document.createElement('section');family.className='tech-family';family.innerHTML=`<div class="tech-ranks" role="group" aria-label="${esc(key.split(':')[1])} ranks">${rows.map(({t})=>`<button class="btn sm ${t.id===selected.t.id?'on':''}" data-do="researchrank" data-a="${esc(key)}" data-b="${t.id}">${Q.techDone(t.id)?'✓ ':''}${esc(t.name.match(/\b(I|II|III|IV)$/)?.[1]||t.name)} · Tier ${t.tier}</button>`).join('')}</div>`;if(selected.card)family.appendChild(selected.card);grid.appendChild(family);}
- if(innerWidth<=860){const children=[...grid.children],page=Math.max(0,Math.min(UI.researchPhonePage||0,children.length-1));children.forEach((e,i)=>{e.hidden=i!==page;});const nav=document.createElement('div');nav.className='scholarship-phone-controls';nav.dataset.mode=UI.researchPhoneMode||'projects';nav.innerHTML=`<div class="btnrow"><button class="btn sm" data-do="researchphonemode" data-a="projects">Discoveries · Lv ${Q.lvl('research')}</button><button class="btn sm" data-do="researchphonemode" data-a="slots">Study slots ${S().research.active.length}/${Q.researchSlots()}</button></div><div class="btnrow"><button class="btn sm" data-do="researchphonepage" data-a="${page-1}" ${page?'':'disabled'}>Previous</button><span>${page+1} / ${children.length}</span><button class="btn sm" data-do="researchphonepage" data-a="${page+1}" ${page+1<children.length?'':'disabled'}>Next</button></div>`;grid.before(nav);}
- return box.innerHTML;};
 UI.DO.skillpicker=()=>Q.modal({title:'Choose a skill',body:`<div class="phone-skill-picker">${UI.skillDockVisible().map(s=>`<button class="btn" data-do="pickphoneskill" data-a="${s.page}">${Q.artImage('skill',s.id,32)}<span>${esc(s.name)}</span></button>`).join('')}${UI.lockedSkillsLink('pickphoneskill')}</div>`,actions:[{label:'Close'}]});UI.DO.pickphoneskill=page=>{Q.closeModal();Q.go(page);};
-UI.DO.researchphonemode=a=>{UI.researchPhoneMode=a;UI.render(false);};UI.DO.researchphonepage=a=>{UI.researchPhonePage=Math.max(0,+a);UI.render(false);};
-UI.DO.researchrank=(key,id)=>{UI.researchRanks[key]=id;UI.render(false);};
 /* Existing item requirement chips become direct routes, not dead text. */
 const render0=UI.render;
 UI.render=fresh=>{render0(fresh);document.documentElement.classList.toggle('compact-skill-navigation',innerWidth<=860&&UI.hubOf(UI.view).id==='skills');document.documentElement.classList.toggle('compact-hud',innerWidth<=860);const view=document.getElementById('view');if(!view)return;
@@ -58327,10 +58452,68 @@ const ranch = () => {
   /* with no beast to show, the empty pens fill the page and the eggs question sits under the message (owner, 12 Dec 2026) */
   const side = sel ? sheet(sel.id) + shedTeaser() : (UI.captureView && !S().pets.expedition ? '' : shedTeaser());
   return `<div class="ranch-layout ${side ? '' : 'no-side'}"><div class="ranch-main">${board}</div>${side ? `<div class="ranch-side">${side}</div>` : ''}</div>`; };
+/* left to right on desktop (owner, 11 Dec 2026: Hunting's left-to-right ethos on every skill; 13 Dec 2026): your beasts in
+   their pens on the left (a pen pixel is still a hero pixel, at 2x), the picked beast's care in the middle (a drill, going
+   along as a companion or the second one, its pen's yield), and on the right the picked one with its needs and its one
+   button. Phones keep the ranch board above the sheet. */
+const itemArt = id => A.hasItemBig && A.hasItemBig(id) ? Q.artImage('item', id, 64) : `<span class="activity-item-art" style="--art-size:64px">${Q.itemIco(D.ITEMS[id])}</span>`;
+UI.ranchChoice = null; let ranchFix = null;
+const careOf = id => { const p = D.PET[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, food = chosenFood(), q = Q.beastDrills ? Q.beastDrills(id) : [], max = Q.DRILL ? Q.DRILL.max : 3;
+  const active = S().pets.active === id, second = !!(Q.secondPet && Q.secondPet() === id), y = Q.penYieldOf(id), out = [];
+  out.push({ key: 'drill', name: 'Drill', art: food ? itemArt(food) : Q.artImage('skill', 'cooking', 64), cap: lv >= MAX ? 'Fully bonded' : `+${t.xp} bond XP`,
+    state: lv >= MAX ? 'Done' : q.length ? `${q.length} of ${max} queued` : '', st: lv >= MAX ? 'done' : t.ok ? 'open' : 'missing' });
+  out.push({ key: 'companion', name: active ? 'Companion' : 'Work alongside me', art: Q.petSprite(p, 64), cap: p.trick ? p.trick.name : 'Its bonus counts', state: active ? 'With you' : '', st: active ? 'done' : 'open' });
+  if (!active && Q.secondSlotOpen && Q.secondSlotOpen()) out.push({ key: 'second', name: 'Second companion', art: Q.artImage('skill', 'beastmastery', 64), cap: 'Its bonus counts too', state: second ? 'With you' : '', st: second ? 'done' : 'open' });
+  if (y) { const n = Q.penReady(id), out2 = active || second, nm = plural(y.n, D.ITEMS[y.item].name.toLowerCase());
+    out.push({ key: 'pen', name: 'Pen yield', art: itemArt(y.item), cap: `${y.n} ${nm} · 30 min`, state: out2 ? 'Not while out' : `${n} of ${Q.PEN_CAP} ready`, st: !out2 && n ? 'open' : 'missing' }); }
+  return out; };
+const careDetail = (id, c) => { const p = D.PET[id], lv = Q.petLevel(id), t = stateOf(id).t, food = chosenFood(), active = S().pets.active === id, second = !!(Q.secondPet && Q.secondPet() === id);
+  let btn = '', body = '';
+  if (c.key === 'drill') { const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
+    btn = lv >= MAX ? `<button class="btn primary task-primary" disabled>Fully bonded</button>` : `<button class="btn primary task-primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Queue a drill · +${t.xp} bond XP` : esc(t.reason)}</button>`;
+    body = lv >= MAX ? '<p>This bond is complete.</p>' : `<p class="sm rs-cost">1 ${esc(foodName)} a drill → +${t.xp} bond XP · 10 min each</p>${drillRow(id)}${shelf()}`; }
+  else if (c.key === 'companion') { btn = active ? `<button class="btn primary task-primary" data-do="returnpet" data-a="${id}">Return to pen</button>` : `<button class="btn primary task-primary" data-do="setpet" data-a="${id}">Work alongside me</button>`;
+    body = active ? '<p>It goes where you go, and its bonus counts.</p>' : `<p>${Q.beastCompare ? Q.beastCompare(id) : ''}</p>`; }
+  else if (c.key === 'second') { btn = `<button class="btn primary task-primary" data-do="setpet2" data-a="${id}" ${second ? 'disabled' : ''}>${second ? '☆ Second companion' : 'Make second companion'}</button>`;
+    body = `<p>From Beastmastery ${Q.SECOND_SLOT_LVL || 75} a second companion's bonus counts too.</p>`; }
+  else { const y = Q.penYieldOf(id), n = Q.penReady(id), nm = plural(y.n, D.ITEMS[y.item].name.toLowerCase()), out2 = active || second;
+    btn = `<button class="btn primary task-primary" data-do="pencollect" data-a="${id}" ${!out2 && n ? '' : 'disabled'}>${n && !out2 ? `Collect ${n * y.n}` : 'Nothing to collect'}</button>`;
+    body = `<p class="rs-pen">${out2 ? `In its pen it makes ${y.n} ${esc(nm)} every 30 min. Not while it is out with you.` : `${y.n} ${esc(nm)} every 30 min, up to ${Q.PEN_CAP} batches · ${n} of ${Q.PEN_CAP} ready`}</p>`; }
+  return { btn, body }; };
+const ranchLR = () => {
+  if (Q.migrateBeasts && Object.values(S().pets.owned).some(o => !Number.isFinite(o.bondXp))) Q.migrateBeasts(S());
+  const list = owned(), sel = list.find(p => p.id === UI.beastSelected) || list.find(p => p.id === S().pets.active) || list[0];
+  const j = S().pets.expedition, hatch = UI.hatcheryHtml ? UI.hatcheryHtml() : '';
+  const eggs = `<div class="ranch-eggs">${j && D.PET[j.species] ? `<p class="sm"><b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where eggs come from</button></div>`;
+  const nav = `<nav class="lr-cats panel ranch-pens" aria-label="Your beasts"><div class="phead"><h2>Your beasts</h2></div><div class="pen-grid">${list.map(p => penHtml(p, 2, sel && p.id === sel.id)).join('')}${emptyPen(2)}</div>${hatch}${eggs}</nav>`;
+  if (!sel) return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-ranch">${nav}<section class="panel activity-choices"><div class="phead"><h2>Care</h2></div><div class="ranch-empty">${UI.emptyState ? UI.emptyState('nest', 'The pens are empty.', 'Catch a mythical beast in Capture, or find an egg while you work and fight.') : '<p><b>The pens are empty.</b></p>'}<span class="btnrow"><button class="btn primary" data-do="beastmode" data-a="capture">Capture a beast</button></span></div></section></div>`;
+  const id = sel.id, p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, second = !!(Q.secondPet && Q.secondPet() === id);
+  const care = careOf(id), pick = care.find(c => c.key === UI.ranchChoice) || care.find(c => c.key === (lv >= MAX ? 'pen' : 'drill')) || care[0];
+  const name = o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name;
+  const card = c => { const on = c.key === pick.key; return `<button class="illustrated-card ranch-card ${on ? 'selected' : ''} ${c.st === 'missing' ? 'missing' : ''}" data-task-id="${id}:${c.key}" data-page="beastmastery" data-do="ranchpick" data-a="${c.key}" aria-pressed="${on}"><span class="choice-art">${c.art}</span><b>${esc(c.name)}</b><small>${esc(c.cap)}</small><span class="choice-state">${c.st === 'done' ? ico('check') + ' ' : ''}${esc(c.state)}</span></button>`; };
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>Care</h2></div><div class="illustrated-choices ranch-list">${care.map(card).join('')}</div></section>`;
+  const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.max(0, Math.min(100, 100 * (o.bondXp - base) / (next - base)));
+  const passive = Q.beastPassiveText(id), trick = p.trick, remaining = trick ? passive.replace(trick.name + ': ' + trick.text + ' · ', '') : passive;
+  const d = careDetail(id, pick);
+  const detail = `<section class="panel activity-stage ranch-stage ranch-sheet"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><button class="lr-portrait rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? ' · ' + p.lore : ''))}">${Q.petSprite(p, 64)}</button><div class="rs-title"><h2>${esc(name)}</h2><span class="k">${active ? 'Companion' : second ? 'Second companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''} · Bond ${lv}/${MAX}</span></div></div>
+    <div class="activity-actions">${d.btn}</div></div>
+    <div class="activity-detail"><div class="task-summary">${d.body}</div>
+    <div class="ranch-info">${UI.beastJourney ? UI.beastJourney(id) : ''}<p class="rs-passive">${trick ? '<strong>' + esc(trick.name) + '</strong> · ' + esc(trick.text) + '<br>' : ''}${esc(remaining)}</p>
+    <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <small class="rs-xp">${lv >= MAX ? 'Bond complete' : `${fmt(o.bondXp)} / ${fmt(next)} bond XP`}</small>
+    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · final upgrade' : 'passive upgrade'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div></div></div></div></section>`;
+  /* the list keeps its place across redraws (the page is rebuilt), and is brought round once to a newly picked beast (from a quest's Continue, say), never the page */
+  const was = document.querySelector('#view .ranch-pens .pen-grid'), pend = ranchFix;
+  ranchFix = { keep: was ? was.scrollTop : pend ? pend.keep : 0, reveal: (pend && pend.reveal) || UI.ranchShown !== id ? id : null }; UI.ranchShown = id;
+  if (!pend) requestAnimationFrame(() => { const f = ranchFix; ranchFix = null; const g = document.querySelector('#view .ranch-pens .pen-grid'); if (!g || !f) return; g.scrollTop = f.keep;
+    const e = f.reveal && g.querySelector(`.pen-cell:has(.pen[data-id="${CSS.escape(f.reveal)}"])`); if (!e) return; const r = e.getBoundingClientRect(), a = g.getBoundingClientRect(), z = Q.zoom || 1;
+    if (r.bottom > a.bottom) g.scrollTop += (r.bottom - a.bottom) / z + 6; else if (r.top < a.top) g.scrollTop -= (a.top - r.top) / z + 6; });
+  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-ranch">${nav}${detail}${cards}</div>`; };
+UI.DO.ranchpick = a => { UI.ranchChoice = a; Q.sfx && Q.sfx('tab'); UI.render(false); };
 UI.V.beastmastery = () => {
   if (!Q.skillUnlocked('beastmastery')) return page0();
   const v = view(); let h;
-  if (v === 'ranch') h = ranch();
+  if (v === 'ranch') h = phone() ? ranch() : ranchLR();
   /* the capture workspace sits directly in the view, like Hunting's, so only its list of animals scrolls */
   else if (v === 'capture') h = UI.captureView();
   else { const keep = UI.beastMode; UI.beastMode = v === 'shed' ? 'beasts' : 'field'; try { h = page0(); } finally { UI.beastMode = keep; } h = `<div class="beast-subpage mode-${v}">${h.replace(/<div class="beast-tabs[^>]*>[\s\S]*?<\/div>/, '')}</div>`; }
@@ -59884,7 +60067,7 @@ U.DO.collectiontitle=id=>{if(!Q.collectionTitleEligible(id))return;const before=
 /* the museum's side shows the next three to find (check-in plan item 5); a collection title appears there only once earned */
 if(U.V.museum){const museum0=U.V.museum;U.V.museum=()=>{const got=Object.entries(collectionTitles).filter(([id])=>Q.collectionTitleEligible(id));return got.length?museum0().replace('</aside>',`<div class="collection-titles"><h3>Titles</h3>${got.map(([id,label])=>`<button class="btn" data-do="collectiontitle" data-a="${id}" data-tip="text:${id==='curator'?'For finishing a museum wing':'For recording all eight regional surveys'}">${S().title==='collection:'+id?'Wearing ':''}${label}</button>`).join('')}</div></aside>`):museum0();};}
 // Both new skill workspaces reuse the normal recipe UI, exact source routes and finite-worker links.
-U.DO.crossstudy=id=>{const t=D.TECH[id];if(!t)return;U.tab.researchChoice=id;U.researchRanks=U.researchRanks||{};U.researchRanks[t.br+':'+t.name.replace(/\s+(I|II|III|IV)$/,'')]=id;Q.go('research');let el=document.querySelector('[data-study="'+id+'"]');if(innerWidth<=860&&el){const grid=el.closest('.scholarship-grid'),child=[...grid.children].find(e=>e===el||e.contains(el));U.researchPhoneMode='projects';U.researchPhonePage=[...grid.children].indexOf(child);U.render(false);el=document.querySelector('[data-study="'+id+'"]');}U.revealCard(el);};
+U.DO.crossstudy=id=>{const t=D.TECH[id];if(!t)return;U.tab.researchChoice=id;Q.go('research');U.revealCard(document.querySelector('#view .study-card[data-task-id="'+id+'"]'));};
 if(U.openMenuAction){const action0=U.openMenuAction;U.openMenuAction=t=>{if(t?.page==='research'){U.DO.crossstudy(t.id);return true;}return action0(t);};}
 U.DO.crossguild=()=>U.openGuild?.('enchanting');
 U.DO.crossmerchant=()=>U.focusTask('thieving','merchant',null,'thieving');
@@ -59896,7 +60079,7 @@ if(U.V.recipes){const explorer=U.V.exploration,herbs=U.V.brewery;U.DO.crossview=
  const recipeWorkspaces = {herbalism:['brewery','supplies'],exploration:['exploration','surveys'],enchanting:['enchanting','inscribe']};
  U.selectRecipeWorkspace = skill => { const workspace = recipeWorkspaces[skill]; if(workspace) U.tab['cross:'+workspace[0]]=workspace[1]; };
  const focus=U.focusTask;U.focusTask=(page,id,...rest)=>{const r=D.RECIPES[id];if(r?.town)U.routeSource={kind:'recipe',id,page,skill:r.skill,town:r.town,name:r.name};if(r){U.selectRecipeWorkspace(r.skill);if(r.skill==='herbalism')U.taskChoice.herbalism=id;}return focus(page,id,...rest);};
- const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']==='inscribe',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('rune')}Inscribe &amp; infuse</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h+`<section class="panel reference-panel refit-panel" data-reference="true"><h3 data-tip="text:Moves the source item’s entire rank to an equipped item. The source loses its enchantment, including all spare copies of that same item.">Refit an enchantment</h3>${Q.refitOptions().map(o=>`<div class="cross-refit"><span>${Q.itemIco(D.ITEMS[o.from])}${esc(D.ITEMS[o.from].name)} +${o.rank} → ${Q.itemIco(D.ITEMS[o.to])}${esc(D.ITEMS[o.to].name)}</span>${U.needTiles(o.cost)}<button class="btn" data-do="refitenchant" data-a="${o.from}" data-b="${o.to}" ${Q.canAfford(o.cost)?'':'disabled'}>Refit</button></div>`).join('')||'<p>Keep an enchanted spare item and equip its replacement to see a refit option.</p>'}</section>`;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
+ const enchant=U.V.enchanting;U.V.enchanting=()=>{const h=enchant();if(!Q.skillUnlocked('enchanting'))return h;const runes=U.tab['cross:enchanting']==='inscribe',tabs=`<nav class="btnrow cross-tabs"><button class="btn ${!runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="equipment">${ico('shield')}Equipment</button><button class="btn ${runes?'on':''}" data-do="crossview" data-a="enchanting" data-b="inscribe">${ico('rune')}Inscribe &amp; infuse</button></nav>`;if(runes)return tabs+U.V.recipes('enchanting');return tabs+h;};U.DO.refitenchant=(a,b)=>{if(Q.refitEnchantment(a,b))U.render(false);};
 }
 })();
 
@@ -70617,7 +70800,7 @@ const studies = [
 D.TECHS.unshift(...studies);
 for (const t of studies) D.TECH[t.id] = t;
 const techReason = Q.techReason;
-Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Defeat a Willowbrook goblin first' : '');
+Q.techReason = t => techReason(t) || (t.id === 'goblin_counter' && !(S().beast.kills.goblin > 0) ? 'Beat a Willowbrook goblin' : '');
 
 Q.depthAddRecipe({
   id:'cook_pond_lunch', skill:'cooking', tab:'Travel meals', lvl:8, name:'Pond provisions',
@@ -70627,20 +70810,6 @@ Q.depthAddRecipe({
 const knows = Q.knows;
 Q.knows = (m, key) => knows(m, key) || key === 'weak' && m.id === 'goblin' && Q.techDone('goblin_counter');
 
-const researchPage = UI.V.research;
-UI.V.research = () => {
-  const html = researchPage();
-  if (!Q.scholarOpen()) return html;
-  const firstJobs = studies.map(t => {
-    const why = Q.techReason(t);
-    if (why === 'done') return t.id === 'goblin_counter' ? action('Read the goblin counter', 'skillgoblin', '') : recipe('Make Angler’s lunch', 'cook_pond_lunch');
-    const label = why === 'active' ? `${t.name} · in progress` : t.id === 'goblin_counter' ? 'Learn a creature counter' : 'Learn a fishing meal';
-    return action(label, 'crossstudy', t.id);
-  });
-  const choices = `<div class="first-study" aria-label="Practical studies">${firstJobs.join('')}</div>`;
-  if (innerWidth <= 860) return html;
-  return html.replace('<p>Complete a project', choices + '<p>Complete a project');
-};
 UI.DO.skillgoblin = () => UI.openGuide('goblin');
 
 /* A local side story closes part of the gap between the smokehouse and Barnacle. */
@@ -72310,9 +72479,11 @@ if (wb0) UI.welcomeBody = (...a) => { const html = wb0(...a), n = Q.housesWaitin
 (() => {
   const Q = window.DQ, D = Q.data, U = Q.ui;
   const effects = {
-    homeward: { name: 'Homeward', text: 'Returns this piece to your bank when you take it off.' },
-    ward: { name: 'Merchant’s ward', text: 'Protects this piece from bulk sales. You can still sell it individually.' }
+    homeward: { name: 'Homeward', short: 'Goes to the bank', text: 'Returns this piece to your bank when you take it off.' },
+    ward: { name: 'Merchant’s ward', short: 'Safe from bulk sales', text: 'Protects this piece from bulk sales. You can still sell it individually.' }
   };
+  /* Enchanting's equipment page lists them beside the piece's next rank (js/skill_expansion.js DQ.enchantChoices) */
+  Q.INSCRIPTIONS = effects;
   Q.validateGearInscriptions = state => {
     if (state.gearInscriptions === undefined) return;
     if (!Array.isArray(state.gearInscriptions)) throw Error('Invalid gear inscriptions');
@@ -72410,22 +72581,6 @@ if (wb0) UI.welcomeBody = (...a) => { const html = wb0(...a), n = Q.housesWaitin
     return true;
   };
 
-  const render = U.V.enchanting;
-  U.V.enchanting = () => {
-    let html = render();
-    if (!Q.skillUnlocked('enchanting') || U.tab['cross:enchanting']==='inscribe') return html;
-    const ids = Object.values(Q.S.equip).filter(id => D.ITEMS[id]?.type==='gear');
-    if (!ids.length) return html;
-    const id = ids.includes(U.tab.inscriptionItem) ? U.tab.inscriptionItem : ids[0];
-    const name = Q.esc(D.ITEMS[id].name), current = Q.wornInscription(id);
-    const ready = Q.have('rune')>=5 && Q.have('gem_sapphire')>=1;
-    const tabs = ids.map(i => '<button class="btn sm '+(i===id?'on':'')+'" data-do="inscriptionitem" data-a="'+i+'">'+Q.itemIco(D.ITEMS[i])+Q.esc(D.ITEMS[i].name)+'</button>').join('');
-    const choices = Object.entries(effects).map(([key,e]) => '<div><b>'+e.name+'</b><p>'+e.text+'</p><button class="btn sm" data-do="inscribepiece" data-a="'+id+'" data-b="'+key+'" '+(ready?'':'disabled')+'>Inscribe '+e.name+'</button></div>').join('');
-    const panel = '<section class="panel inscription-panel"><h3>Inscribe a worn piece</h3><nav class="btnrow wrap">'+tabs+'</nav>'+(current?'<p>'+name+' · '+current+'. This piece already bears an inscription.</p>':U.needTiles({rune:5,gem_sapphire:1})+'<div class="btnrow wrap">'+choices+'</div>')+'</section>';
-    const start = html.indexOf('<section',html.indexOf('Enchant equipped gear')+1);
-    return start<0 ? html+panel : html.slice(0,start)+panel+html.slice(start);
-  };
-  U.DO.inscriptionitem = id => { U.tab.inscriptionItem=id; U.render(false); };
   U.DO.inscribepiece = (id,key) => { if (Q.inscribePiece(id,key)) U.render(false); };
   U.copyOptions = (id, sources) => {
     if (!Q.hasStoredInscription(id) && !worn(id)) return '';
@@ -72488,15 +72643,14 @@ if (wb0) UI.welcomeBody = (...a) => { const html = wb0(...a), n = Q.housesWaitin
   Q.questUnlocked = q => discovered(q) && unlocked(q);
   Q.questHidden = q => !discovered(q) || hidden(q);
   Q.questBlockers = q => discovered(q) ? blockers(q) : [...blockers(q),'Finish '+D.TECH[q.study].name+' in Scholarship'];
-  const research = U.V.research;
-  U.V.research = () => {
-    const html = research();
-    if (!Q.scholarOpen()) return html;
+  /* the leads sit under Scholarship's tiers (js/research.js studyPage), each one a way into its quest */
+  U.studyLeads = () => {
+    if (!Q.scholarOpen()) return '';
     const available = leads.filter(q => discovered(q) && ['new','active','ready'].includes(Q.questState(q)));
-    if (!available.length) return html;
-    return '<section class="panel"><h3>Leads from your studies</h3><div class="btnrow wrap">'+available.map(q =>
-      '<button class="btn" data-do="openquest" data-a="'+q.id+'">'+Q.ico('book')+Q.esc(q.name)+' · '+Q.esc(q.giver)+'</button>'
-    ).join('')+'</div></section>'+html;
+    if (!available.length) return '';
+    return '<div class="study-leads"><span class="lr-label">Leads</span>'+available.map(q =>
+      '<button class="btn sm" data-do="openquest" data-a="'+q.id+'" data-tip="text:'+Q.esc(q.giver)+'">'+Q.ico('book')+Q.esc(q.name)+'</button>'
+    ).join('')+'</div>';
   };
 })();
 
