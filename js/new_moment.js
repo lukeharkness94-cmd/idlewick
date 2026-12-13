@@ -25,7 +25,7 @@ const hash = str => { let h = 2166136261; for (const c of String(str)) { h ^= c.
 const kindOf = o => /^unlock:/.test(o.key || '') ? 'skill' : o.key === 'feature:guide-first' ? 'guide' : 'feature';
 const RIBBON = { skill: 'New skill', feature: 'New feature', guide: 'Field guide' };
 /* the big name: the thing itself, never the ribbon's words again ("Legendary find!" names the find from its text) */
-const lineOf = o => { const n = nameOf(o), t = String(o.text || ''); return n && t.startsWith(n + '.') ? t.slice(n.length + 1).trim() : t; };
+const lineOf = o => { if (o.line) return String(o.line); const n = nameOf(o), t = String(o.text || ''); return n && t.startsWith(n + '.') ? t.slice(n.length + 1).trim() : t; };
 const nameOf = o => { const t = String(o.name || o.title || '');
   if (!o.name && /^(legendary|rare) find/i.test(t)) return String(o.text || t).split('.')[0].trim();
   return t.replace(/^(unique find|caught|quest complete):\s*/i, '').replace(/\s+unlocked!?$/i, '').replace(/!$/, '').trim(); };

@@ -1956,6 +1956,7 @@ html.calm .unlock-moment .um-in>*,html.calm .unlock-moment .um-flash,html.calm b
 .dp-order .dp-ipic{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center}
 .dp-order .btn{min-height:30px;padding:2px 10px;font-size:var(--fs-tag)}
 .dp-order .dp-new{padding:2px 8px}
+.dp-order{flex-wrap:wrap}
 .dp-order .dp-wait{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap;font:400 var(--fs-tag) var(--f-ui);color:var(--mute)}
 .dp-order .dp-wait b{color:var(--ink);font-weight:600}
 .dp-own.on{color:var(--brass-hi,#f4d69e);background:color-mix(in srgb,var(--brass) 22%,rgba(0,0,0,.2))}
@@ -3120,3 +3121,12 @@ html:is(.short,.lw-1600) .house-scene{--hk:3}
   #view>.houses-layout{height:100%}
 }
 @media (max-width:860px){.houses-layout{grid-template-columns:minmax(0,1fr)}}
+/* skill depth: an open system's first-use guide and the one waiting on it (js/depth_stages.js, 13 Dec 2026) */
+.dp-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 100%;min-width:0;padding:6px 10px;margin-bottom:6px;border-radius:var(--r-info,8px);background:color-mix(in srgb,var(--brass) 16%,rgba(0,0,0,.22));color:var(--ink)}
+.dp-guide .dp-face{width:32px;height:32px;flex:none;image-rendering:pixelated}
+.dp-guide .dp-gtxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 160px}
+.dp-guide .dp-gtxt>b{font:600 var(--fs-label) var(--f-ui)}
+.dp-guide .dp-gsay{font:400 var(--fs-meta) var(--f-ui)}
+.dp-guide .dp-gnext{font:400 var(--fs-tag) var(--f-ui);color:var(--mute)}
+.dp-guide .dp-gnext b{color:var(--ink);font-weight:600}
+.dp-guide .btn{flex:none;margin-left:40px}

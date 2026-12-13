@@ -22,7 +22,9 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
     await p.goto(process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/'); await p.locator('#t-new').click(); await p.locator('#crname').fill('Depth Two'); await p.locator('#cr-go').click();
     await p.waitForTimeout(700);
     await p.evaluate(() => { const S = DQ.S, D = DQ.data; DQ.paused = true; Object.assign(S.settings, { muted: true, notify: false, storyScenes: false }); S.tut.hidden = true; for (let i = 0; i < 12; i++) DQ.closeModal && DQ.closeModal();
-      for (const sk of Object.keys(S.xp)) { S.xp[sk] = D.XPF[85]; S.unlocked[sk] = true; } for (const t of D.TOWNS) S.towns[t.id] = S.towns[t.id] || { visited: true }; S.coins = 50000; S.town = 'willowbrook'; DQ.fxDirty(); });
+      for (const sk of Object.keys(S.xp)) { S.xp[sk] = D.XPF[85]; S.unlocked[sk] = true; } for (const t of D.TOWNS) S.towns[t.id] = S.towns[t.id] || { visited: true }; S.coins = 50000; S.town = 'willowbrook';
+      /* the systems open one at a time (owner, 13 Dec 2026; js/depth_stages.js): this hero has used each earlier one once */
+      Object.assign(DQ.depthState().used = DQ.depthState().used || {}, { bait: true, alertness: true, soil: true, cross: true, seasoning: true }); DQ.fxDirty(); });
     /* a roll forced for one call: DQ.chance answers `yes` for p in the given range, else false */
     const withRolls = 'const force = (fn, pick) => { const c0 = DQ.chance; DQ.chance = p => pick(p); try { return fn(); } finally { DQ.chance = c0; } };';
 

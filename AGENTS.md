@@ -1232,7 +1232,14 @@ dated line to the history file.
   (catches weighed, shoring that can give way, wary marks, soil and compost per plot, seasoning). Stage 2 builds each
   skill's own systems in batches (owner, 30 Nov: about five skills a batch, each tested, merged and published on its
   own) behind the steps that already name them (a step's `sys`, `DQ.depthSys`; a step is reworded only to say what it
-  now does). Batch 1, the gathering skills (`js/depth_gather.js`): fine and prize fish, logs, ore and crops kept apart
+  now does). **Systems open one at a time** (owner, 13 Dec 2026, review C7; `js/depth_stages.js`, `tests/depth-stages.cjs`):
+  a skill's systems (its `sys` and signature steps, `D.DEPTH_SYSTEMS`) keep their levels, but each opens only once the
+  one before it in that skill has been used once for real (`S.depth.used[id]`: a catch with bait, a pot set, a compost,
+  a lift, herb seasoning picked, a shared-heat batch...; never in a forecast, and time away counts only what ran).
+  One whose level is reached while the one before is unused is "next up": not usable, named under the open one's guide
+  with what to do. An open, unused system shows a short first-use guide on its page (a met giver's face, one line in
+  their voice, a recipe button where there is one), and the level-up or first use that opens it is its unlock moment
+  with the same line. Older saves are seeded so nothing open closes. Perks, flourishes and level-up lines are unchanged. Batch 1, the gathering skills (`js/depth_gather.js`): fine and prize fish, logs, ore and crops kept apart
   (`S.depth.grade`, never more than held, pack and bank together) and used first by recipes for a better masterwork
   chance (fine +3 points, prize +8, at most +20); the bait each fish prefers (Fishing 10, replacing live bait; learned
   after the catch, ♥ ✗ ?, a toggle with one bait known, the Bait dropdown with two); fish pots (Fishing 30, three, a
@@ -1251,5 +1258,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `depth-stages`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
 full list.

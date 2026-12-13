@@ -1570,6 +1570,23 @@ scene far more immersive". The old opening (still town pictures with a slow pan 
   on its portrait's corner by design. Rerun the sweep with `scripts/audit-polish.cjs W H` (evidence, not a gate); the
   gates are `type-scale`, `ui-fit` and `scripts/audit-overflow.cjs`.
 
+## Skill depth: systems open one at a time; a 5-minute order swap (Claude, 13 Dec 2026)
+
+Owner, review group 22 C7. `js/depth_stages.js` (loaded after js/depth_make.js) stages each skill's systems (its `sys`
+and signature steps, `D.DEPTH_SYSTEMS`): a system's level is unchanged, but it opens only once the one before it in
+that skill has been used once (`S.depth.used[id]`, `DQ.depthSysState`: locked / next / open / used). It wraps
+`DQ.depthSys` (so pots, notoriety, cross-breeding and lines follow it), `DQ.recipeGate` (travel meals wait for herb
+seasoning) and the real actions that count as a first use (`DQ.depthCycle` for bait, long goals, lifts and recipes;
+`DQ.potSet`, `DQ.depthCompost`, `UI.DO.depthseason`, `DQ.harvest`, `DQ.collect`, `DQ.bonus` for a worn jewellery set).
+An open, unused system's guide (`UI.depthGuideHtml`, in `UI.depthBlock`'s notes) names it, quotes the skill's giver
+(`D.DEPTH_GUIDES`) and names the system waiting on it; using it raises a `sysopen:<skill>:<id>` unlock moment (fx.js
+tier row, inferActions, `o.line` in js/new_moment.js), and a level that reaches an open system carries the same line.
+Old saves are seeded on load (`DQ.depthSeedUsed`). The cooking "Pack a travel meal" lead waits until travel meals have
+been used, so it never points at a closed recipe. Orders: `D.DEPTH_ORDER_WAIT` is 5 minutes (was 20) and the order row
+shows "Swaps every 5 min · 4m" in place of the swap button while it waits; order rows wrap in narrow columns.
+Tests: `tests/depth-stages.cjs` (new), `tests/depth.cjs` (swap at 4 and 5 minutes), `tests/depth-2a.cjs` (its hero has
+used the earlier systems).
+
 ## Skill depth stage 2, batch 1: the gathering skills' own systems (Claude, 30 Nov 2026)
 
 - `js/depth_gather.js` (loaded after `js/depth.js`) builds Fishing, Woodcutting, Mining, Thieving and Farming's own

@@ -139,7 +139,7 @@ DQ.NOTE_TIERS = [
   T_(BIG, /^(capture:|pet:)/, 'New companion'),
   T_(BIG, /^questmaster$/, 'Every quest done'),
   T_(BIG, /^qd:cosy:/, 'Quest complete'),
-  T_(BIG, /^lvlsys:/, 'Something new'),
+  T_(BIG, /^(lvlsys|sysopen):/, 'Something new'),
   /* toast: everyday news */
   T_(TOAST, /^(lvl:|adv$|perk:|mastery$|creature:)/),
   T_(TOAST, /^(qr:|qo:|qnew$|qd:|qtw:|mq:|project:|house$|warrant:)/),
@@ -152,8 +152,11 @@ DQ.NOTE_TIERS = [
 ];
 const NOTE_KIND = { level: TOAST, adv: TOAST, perk: TOAST, quest: TOAST, boss: TOAST, death: TOAST, warn: TOAST, ach: TOAST, folk: TOAST, discovery: TOAST, event: TOAST, unlock: TOAST, loot: LOG, info: LOG };
 /* a level that opens a skill's own Stage 2 system is that system's big moment (one treatment, not a level note too) */
+/* systems open one at a time (owner, 13 Dec 2026; js/depth_stages.js): a level that reaches one still waiting on the
+   one before it is an ordinary level note; a signature step is a system too */
+const sysIdOf = x => (x.sys && x.sys.id) || (x.kind === 'signature' && x.arg && x.arg.id) || null;
 const sysOpened = o => { if (o.kind !== 'level' || !o.skill || !Number.isFinite(o.to)) return null; const R = DQ.data.DEPTH_REWARDS && DQ.data.DEPTH_REWARDS[o.skill];
-  return (R || []).find(x => x.sys && x.lvl > (o.from || 0) && x.lvl <= o.to) || null; };
+  return (R || []).find(x => sysIdOf(x) && x.lvl > (o.from || 0) && x.lvl <= o.to && (!DQ.depthSysOpen || DQ.depthSysOpen(o.skill, sysIdOf(x)))) || null; };
 const keyOf = o => { const k = o.key || ''; if (sysOpened(o)) return 'lvlsys:' + o.skill; if (k.startsWith('qd:') && DQ.data.QM && (DQ.data.QM[k.slice(3)] || {}).cosy) return 'qd:cosy:' + k.slice(3);
   if (k.startsWith('depthrare:') && o.first) return 'depthrare1:' + k.slice(10); return k; };
 DQ.noteRow = o => { const k = keyOf(o); return k ? DQ.NOTE_TIERS.find(r => r.re.test(k)) || null : null; };
@@ -303,7 +306,7 @@ const notify = o => {
       if (DQ.S.tut?.done) delete DQ.S.tut.done['lesson:' + id];
     }
     const row = DQ.noteRow(o); if (row && row.ribbon && !o.ribbon) o.ribbon = row.ribbon;
-    const sys = sysOpened(o); if (sys && !o.sysName) { o.sysName = sys.name; o.name = sys.name; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; }
+    const sys = sysOpened(o); if (sys && !o.sysName) { const id = sysIdOf(sys); o.sysName = DQ.depthSysName ? DQ.depthSysName(id) : sys.name; o.name = o.sysName; o.ribbon = `New in ${(DQ.data.SK[o.skill] || {}).name || 'your skill'}`; if (DQ.depthGuideLine) o.line = DQ.depthGuideLine(o.skill, id) || o.line; }
     if (s.notify && DQ.unlockRevealsOn()) showUnlock(o); else { markSilent(o); if (/^boss:/.test(k) && DQ.releaseBossHold) setTimeout(DQ.releaseBossHold, 0); }
     return;
   }
@@ -354,6 +357,7 @@ function inferActions(o) {
   const k = o.key || '', D = DQ.data, txt = (o.text || '') + ' ' + o.title;
   const skillPage = sk => D.SK[sk] ? D.SK[sk].page : 'overview';
   if (k.startsWith('unlock:')) return [{ label: `Open ${D.SK[k.slice(7)]?.name || 'skill'}`, fn: go(skillPage(k.slice(7))) }];
+  if (k.startsWith('sysopen:')) { const sk = k.split(':')[1]; return [{ label: `Open ${D.SK[sk]?.name || 'skill'}`, fn: go(skillPage(sk)) }]; }
   if (k.startsWith('lvl:') || k.startsWith('perk:')) { const sk = k.startsWith('lvl:') ? k.slice(4) : Object.keys(D.SK).find(s => k.startsWith('perk:' + s)); return [{ label: `Open ${D.SK[sk] ? D.SK[sk].name : 'skill'}`, fn: go(skillPage(sk)) }]; }
   if (k === 'adv') return [{ label: 'See your skills', fn: go('skillsummary') }];
   if (k.startsWith('ach')) return [{ label: 'View achievements', fn: go('achievements') }];

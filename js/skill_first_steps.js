@@ -28,7 +28,8 @@ UI.skillFirstAction = (skill, kind, choice) => {
         !S().projects.well ? action('View well project', 'openproject', 'well') : '', recipe('Make wooden traps', 'craft_trap'));
       return '';
     case 'cooking':
-      return lead('Pack a travel meal: eating one gives a 20-minute effect.',
+      /* travel meals open after herb seasoning has been used (js/depth_stages.js); their own guide says so first */
+      return Q.depthSysUsed && !Q.depthSysUsed('travel_meals') ? '' : lead('Pack a travel meal: eating one gives a 20-minute effect.',
         recipe('View travel meal', 'cook_trail_lunch'));
     case 'thieving':
       return Q.lvl(skill) < 20 ? lead('A watched mark grows wary. Switch to another while attention cools, and compare the success chance on each card.') : '';

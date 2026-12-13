@@ -96,6 +96,41 @@ New items each have code-drawn art (`tests/art-pixel.cjs`) and a use (`D.DEPTH_U
   depth steps once the intervening five-level rewards can be checked across all skills. Existing perk rates remain
   in this batch.
 
+## Stage 2 systems open one at a time (13 Dec 2026)
+
+Owner, review group 22 C7: each system opens with a short guided first use in a giver's voice, and the next waits
+until the one before it has been used once. `js/depth_stages.js`, `tests/depth-stages.cjs`.
+
+- **The systems** of a skill are its `sys` and signature steps, in level order (`D.DEPTH_SYSTEMS`). Their levels are
+  unchanged (the 11 Dec pace rule: levels, perks and level-up lines stay; only systems wait).
+
+| Skill | Systems in order (level) | First use |
+| --- | --- | --- |
+| Fishing | Bait (10), Fish pots (30) | a catch with bait laid; a pot set |
+| Woodcutting | The ancient tree (80) | a swing that notches it |
+| Mining | The deep shaft (80) | a swing that digs it |
+| Thieving | Reading the mark (10), Notoriety (40) | any lift; being caught |
+| Farming | Rich soil (10), Cross-breeding (50), Livestock lines (60) | a compost; a harvest beside a crossing crop; a collection |
+| Cooking | Herb seasoning (10), Travel meals (30) | picking Herbs; cooking a travel meal |
+| Smithing | Shared-heat steel (40) | one batch |
+| Crafting | Jewellery sets (30) | wearing a matching ring and amulet |
+| Carpentry | Shallow-water refit (20) | building it |
+| Herbalism | Goodtrail decoction (30) | one brew |
+
+- **States** (`DQ.depthSysState`): locked (level not reached), next (level reached, the one before unused), open
+  (usable, not used yet), used. `DQ.depthSys` answers with the staging, so every system's own gate follows it, and a
+  system's recipes wait through `DQ.recipeGate` ("Pick herb seasoning once first").
+- **First uses** are saved in `S.depth.used[id]`, marked by hooks on the real actions (`DQ.depthUse`); never in a
+  forecast, and time away counts only what ran there (a system that is not open never runs).
+- **The guide**: an open, unused system shows one panel on its skill page above the choices: the giver's face (the
+  skill's townsfolk, met ones first, `D.DEPTH_CFG[skill].givers`), "New: <name>", one line in their voice and, for a
+  recipe, a button to it; the waiting system is named under it ("Next up: Fish pots · Fish with bait once to open
+  it"). Using it opens the next one with an unlock moment (`sysopen:<skill>:<id>`) carrying the next guide's line; a
+  level that reaches an open system is that system's moment, one that reaches a waiting system is an ordinary level note.
+- **Older saves** without `S.depth.used` are seeded on load (`DQ.depthSeedUsed`): every system below the highest one
+  reached counts as used, and the highest too when the save shows it was (pots out, a hybrid seed found ...), so
+  nothing that was open closes.
+
 ## Stage 2, still to build (stood in for by the closest generic layer)
 
 Shoring collapse risk beyond stage 1's; trails tracked over sessions; seasoning beyond stage 1's, preserves
