@@ -104,8 +104,10 @@ Q.hearthKeep = () => { const st = S(), out = [];
     (D.CURIOS || []).filter(c => got['x:' + c.id]).map(c => ({ key: 'curio:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'museum:x:' + c.id] })),
     /* what quests leave in the house (js/quest_story.js): the last bloom, the Questmaster's cup */
     (Q.questFittings ? Q.questFittings() : []).map(c => ({ key: 'fitting:' + c.id, id: c.id, curio: true, name: c.name, label: `${c.name} · ${c.text}`, act: ['hearthgo', 'quests:'] }))));
-  /* a basket for each beast you keep; the companion with you is on the rug */
-  const pets = st.pets || {}; put('bed', Object.keys(pets.owned || {}).filter(id => D.PET[id] && id !== pets.active).map(id => ({ key: 'bed:' + id, id, name: D.PET[id].name, label: `${D.PET[id].name} the ${String(D.PET[id].kind || 'beast').toLowerCase()} · asleep in its basket`, act: ['hearthgo', 'beast:' + id] })));
+  /* a basket for each beast you keep; the companion with you is on the rug. The rug holds one, so a second companion
+     (Beastmastery 75) has the first basket, by the rug, never in the "+N" (13 Dec 2026) */
+  const pets = st.pets || {}, two = Q.secondPet ? Q.secondPet() : null;
+  put('bed', Object.keys(pets.owned || {}).filter(id => D.PET[id] && id !== pets.active).sort((a, b) => (b === two) - (a === two)).map(id => ({ key: 'bed:' + id, id, name: D.PET[id].name, label: `${D.PET[id].name} the ${String(D.PET[id].kind || 'beast').toLowerCase()} · ${id === two ? 'your second companion, by the rug' : 'asleep in its basket'}`, act: ['hearthgo', 'beast:' + id] })));
   return out; };
 UI.DO.hearthgo = a => { const [k, ...r] = String(a || '').split(':'), id = r.join(':');
   if (k === 'guide' && UI.openGuide) return UI.openGuide(id);

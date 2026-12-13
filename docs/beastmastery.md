@@ -5,6 +5,9 @@
 > beasts" at the end first, then "Capture is a trust loop" (4 December 2026), which replaces the capture odds and
 > steps given before it. "Captures and lucky eggs" (26 Nov) and the expedition rules above it are history where
 > they disagree. Bonds, training, evolution, companions and hatching are unchanged.
+>
+> **13 December 2026: training is queued drills.** The 45-minute cooldown below is gone; read "Queued drills and Room
+> for One More" at the end.
 
 Baseline: main at bc6d491b7a37fb8c471011795799e0e448d18a5a (8 November 2026). Changes are local; no publication or push.
 ## Decisions and tuning
@@ -267,3 +270,45 @@ hero who never changes a wrong instruction at either stage: four times the tries
 Verification: `tests/beast-capture.cjs` sections 3 to 5, 7 and 13 to 16 (stages, bait and tool use, XP share, what is
 learned and when, the instruction, a live answer, the read odds, time away on the instruction, forecasts) and the model
 script's `--check`. Scripted checks, not playtests: whether reading tells is fun or a chore needs players.
+
+## Queued drills and Room for One More (13 December 2026)
+
+Owner: "the 45-minute deliberate-training cooldown is deleted; training becomes queued drills — the player queues up to
+three drills per beast (10 minutes each, paid in food at a flat cost per drill)". The training described under
+"Decisions and tuning" (coins, two cooked food, a 45-minute wall-clock cooldown) is history.
+
+- **A drill** is queued by feeding a beast at the ranch: one cooked food, no coins, spent when queued. Up to three a
+  beast (`DQ.DRILL`: `ms` 10 minutes, `max` 3, `food` 1). They run one after another on game time (`S.gameTime`), live
+  and while away; the next starts when one ends. Saved as `S.pets.drills[id] = [{ ends, food, xp }]`.
+- **When a drill ends** (`DQ.settleDrills`, on the world clock) it pays the bond XP stored when it was queued (the
+  training frame and the calming draught still raise it), 7 Beastmastery XP, one `stats.train` and the `train` quest
+  event (the Gentle Hand guild counts drills). A beast whose bond is full, or that has gone, gets the food back.
+  Forecasts pay nothing and queue nothing.
+- **Pace.** A drill pays a third of the old session: `round((150 + 50 × bond level) / 3)` bond XP. A full queue of
+  three is one old session, in 30 minutes instead of a 45-minute wait. Training alone from bond 1 to 10:
+
+  | | Sessions or drills | Time | Food | Coins |
+  |---|---|---|---|---|
+  | Before (session, then 45 min cooldown) | 17 | at least 12 h of cooldowns | 34 cooked | 1,620 |
+  | Now (queue kept full) | 50 to 51 | about 8 h 30 min of drills | 50 to 51 cooked | none |
+
+  Chosen so the bond comes a little quicker for a player who tends the queue (the point of the change is the wait,
+  not the bond's length), while time away, which pays at most one full queue, still gives what one session per return
+  gave before. Paying the old session per drill would fill a bond in under three hours of drills, 4.5 times as fast.
+  Wins still share 25% of combat XP with the companion.
+- **Old saves** lose `trainingUntil` quietly and can drill at once; drill rows for beasts not owned, without a real
+  end, food item or XP are dropped, and a queue is cut to three.
+- **Room for One More** (`js/room_for_one_more.js`): from Beastmastery 75 Granny Bramble in Mossbarrow offers a short
+  side quest: have a second companion along (objective `pet2`, read from the save). The second slot still opens by
+  level alone; the quest only points at it and pays for using it (100,000 Beastmastery XP, 2,500 coins). No tier, so
+  Questmaster does not count it. Continue opens the ranch on a beast that could come along.
+- **The second companion is shown beside the first**: in the HUD, on Hero's paper doll (at the figure's other side),
+  on its ranch pen ("☆ Second companion"), on its Collection card, and in the first basket by the hearth's rug, never
+  hidden in "+N". The rug holds one beast. Work scenes keep the first only: the hero stands 12% into the scene and the
+  first companion fills that gap at its real size, so a second would stand on it or on the work. The fight stage keeps
+  the one companion that fights.
+
+Verification: `tests/beastmastery.cjs` (queueing, the cap, chaining, payment on game time, refunds, old saves, time
+away, forecasts, the pace), `tests/beast-drills.cjs` (the ranch's drills in the browser, the quest, the second
+companion's places), `tests/ranch.cjs`, `tests/beastmastery-ui.cjs`, `tests/crosslinks.cjs`. Scripted checks with
+granted levels and items; whether three ten-minute drills feel like tending beasts or like a chore needs players.

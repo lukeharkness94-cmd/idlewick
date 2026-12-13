@@ -960,10 +960,20 @@ dated line to the history file.
   ordinary animals are let go on load (owner, 28 Nov: "Get rid"). Every companion is mythical: the bond, skill and boss
   pets that were ordinary animals are creatures of fable with the same ids and bonuses (docs/beastmastery.md). Each mythical companion has its own trick from its lore (owner, 29 Nov: a skill's speed or XP, crop growth,
   gathering, healing, damage...; `TRICK` in js/beastmastery_data.js), sized by tier. From Beastmastery 75 a second
-  companion's bonus counts too (`DQ.setPet2`; the first stays at your side). A mythical beast kept in its pen makes its
+  companion's bonus and trick count too (`DQ.setPet2`; the first stays at your side), opened by level alone; Granny
+  Bramble's short side quest "Room for One More" (`js/room_for_one_more.js`, owner 13 Dec 2026: no tier, plain XP and
+  coins) is offered at 75 and is done by having a second companion along. The second shows beside the first in the
+  HUD, on Hero's paper doll, on its ranch pen and Collection card, and in the first basket by the hearth's rug (the rug
+  holds one); work scenes and the fight stage keep the first only. A mythical beast kept in its pen makes its
   kind's material every 30 minutes, up to 12 batches (`D.PEN_YIELD`, js/ranch.js). Eggs hatch the four bond beasts first,
-  then mythical beasts you could already catch. No bond XP from captures: deliberate paid training
-  (cooldown, no repeating training) stays the only repeating bond growth; ten bond levels as in docs/beastmastery.md.
+  then mythical beasts you could already catch. No bond XP from captures. **Drills** (owner, 13 Dec 2026: "the
+  45-minute deliberate-training cooldown is deleted; training becomes queued drills"): feeding a beast at the ranch
+  queues a drill, up to three a beast (`DQ.DRILL`, `S.pets.drills[id] = [{ ends, food, xp }]`), each ten minutes of
+  game time (live and away) and one cooked food, no coins, paid when queued; the next starts when one ends. A drill
+  pays a third of the old session's bond XP (a full queue is one old session, about 50 drills to a full bond) and a
+  little Beastmastery XP when it ends; a beast whose bond filled gets its food back; nothing in a forecast; time away
+  pays the drills that ended (`DQ.settleDrills`). Drills and wins stay the only bond growth; ten bond levels as in
+  docs/beastmastery.md.
 - **Eggs** are lucky finds: 1 in 2,000 skilling actions and 1 in 500 victories or catches (`D.EGG_DROP`), hatching at the
   ranch after 10/30/60 minutes; all older egg sources stay and hatch only companions that exist. Expeditions are
   retired: none can be sent; one already out resolves once. Only the assigned companion gives its bonus. Collection
@@ -1226,5 +1236,5 @@ The runner covers everything; these are the ones to read when you touch an area.
 `connected-systems`, `crosslinks`, `quest-progression`, `beastmastery`, `beast-capture`, `hunt-stalk`, `creature-roster`,
 `world-life`, `world-events-hindsight`, `story`, `combat-arts`, `base-gear`, `unique-levels`, `choice-order`, `real-scale`,
 `offline-ceiling`, `live-notes`, `music`, `motion-clock`, `hearth-life`, `ui-feel`, `polish-sound`, `polish-weight`, `polish-poke`, `polish-travel`, `polish-life`, `polish-mood`, `polish-remember`, `hearth-overlap`, `polish-purity`, `polish-frame`, `polish-peaks`, `polish-calm`, `depth`, `depth-2a`, `work-progress`, `hearth-walk`, `guide-portrait`, `skill-realism`, `combat-motion`, `backdrop-live`, `athletics`, `combat-board`,
-`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
+`combat-trials`, `combat-journal`, `new-moment`, `first-steps-gifts`, `ladder-stories`, `beast-drills`, `spot-events`, `legends-seven`, `item-rarity`, `carved-signs`, `quest-tiers`, `quest-choices`, `quest-story`, `market-day`, `town-second-key`, `fine-scale`, `decor`, `barber`, `wardrobe`, `legend-list`, `kills-bell`, `wanted`, `weapon-kinds`, `thieving-jobs`, `houses`. HANDOFF.md has the
 full list.

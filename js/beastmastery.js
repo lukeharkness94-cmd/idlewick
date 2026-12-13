@@ -1,11 +1,16 @@
-/* Ten-level bonds, deliberate training and wall-clock trap expeditions.
+/* Ten-level bonds, queued drills and wall-clock trap expeditions.
    No bell entries, daily obligations or offline decay. All saves remain version 2. */
 (() => {
 const Q=window.DQ,D=Q.data,UI=Q.ui,S=()=>Q.S,{esc,fmt}=Q;
 const finite=(v,f=0)=>Number.isFinite(v)&&v>=0?v:f, own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const record=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 Q.registerBondArt?.();
-const MAX=D.BOND_XP.length, COOLDOWN=45*60000;
+const MAX=D.BOND_XP.length;
+/* Queued drills (owner, 13 Dec 2026: "the 45-minute deliberate-training cooldown is deleted; training becomes queued
+   drills"): up to three a beast, ten minutes of game time each (live and away), one cooked food each, paid when queued.
+   A drill pays a third of the old session's bond XP, so a full queue of three is one old session in half an hour. */
+Q.DRILL={ms:10*60000,max:3,food:1,beastXp:7};
+const GT=()=>finite(S().gameTime);
 const oldLevel=Q.petLevel;
 Q.beastSpec=id=>D.BEAST_SPECIES[id]||(D.PET[id]?{name:D.PET[id].name,kind:D.PET[id].kind,town:D.MON[D.PET[id].mon]?.town||'willowbrook',hero:15,rarity:'rare',damage:.85,evolution:'True-bond '+D.PET[id].name,passive:'legacy',base:0}:null);
 Q.beastTargets=()=>D.PETS.filter(p=>D.BEAST_SPECIES[p.id]||(p.collectible&&p.id.startsWith('wild_')));
@@ -16,13 +21,15 @@ Q.prepareBeastSave=o=>{
  const next={...o},p=record(o.pets)?{...o.pets}:{};p.owned=record(p.owned)?{...p.owned}:{};
  for(const [id,v]of Object.entries(p.owned)){
   if(!D.PET[id]||!record(v)){delete p.owned[id];continue;}
-  p.owned[id]={...v};for(const k of ['xp','aff','bondXp','trainingUntil'])if(k in v)p.owned[id][k]=finite(v[k]);
+  p.owned[id]={...v};delete p.owned[id].trainingUntil;for(const k of ['xp','aff','bondXp'])if(k in v)p.owned[id][k]=finite(v[k]);
  }
  p.active=typeof p.active==='string'&&p.owned[p.active]?p.active:null;
  p.tracks=record(p.tracks)?Object.fromEntries(Object.entries(p.tracks).filter(([k])=>D.PET[k]).map(([k,v])=>[k,Math.min(5,Math.floor(finite(v)))])):{};
  p.events=Array.isArray(p.events)?p.events.filter(e=>record(e)&&typeof e.text==='string'&&Number.isFinite(e.t)).slice(-40):[];
  const j=p.expedition;
  p.expedition=record(j)&&D.PET[j.species]&&D.BEAST_TRAPS[j.tier]&&Number.isFinite(j.due)&&Number.isFinite(j.sent)&&j.due>=j.sent&&Number.isFinite(j.roll)&&j.roll>=0&&j.roll<1?{...j}:null;
+ /* drills: owned beasts only, at most three, each with a real end, the cooked food it was paid with and its bond XP */
+ p.drills=record(p.drills)?Object.fromEntries(Object.entries(p.drills).filter(([k,v])=>p.owned[k]&&Array.isArray(v)).map(([k,v])=>[k,v.filter(d=>record(d)&&Number.isFinite(d.ends)&&d.ends>=0&&Number.isFinite(d.xp)&&d.xp>0&&typeof d.food==='string'&&D.ITEMS[d.food]).slice(0,Q.DRILL.max).map(d=>({ends:d.ends,food:d.food,xp:d.xp}))]).filter(([,v])=>v.length)):{};
  next.pets=p;return next;
 };
 Q.migrateBeasts=st=>{
@@ -37,7 +44,7 @@ Q.migrateBeasts=st=>{
    o.bondXp=D.BOND_XP[lv-1];
    if(lv<table.length&&table[lv]>table[lv-1])o.bondXp+=(D.BOND_XP[lv]-D.BOND_XP[lv-1])*Math.min(.999,(x-table[lv-1])/(table[lv]-table[lv-1]));
   }
-  o.trainingUntil=finite(o.trainingUntil);o.evolved=Q.beastLevelFrom(o.bondXp)>=MAX;
+  delete o.trainingUntil;o.evolved=Q.beastLevelFrom(o.bondXp)>=MAX;
  }
  p.bondVersion=1;
 };
@@ -81,12 +88,25 @@ Q.beastGain=(id,xp)=>{if(Q.forecasting||!Number.isFinite(xp)||xp<=0||!S().pets.o
 Q.beastVictory=f=>{if(Q.forecasting||!f)return;const id=Q.beastActive();if(id)Q.beastGain(id,finite(f.heroXp)*.25);};
 /* Replace the old per-creature XP grant: combat now awards exactly 25% of actual hero combat XP on victory. */
 Q.creatureGainXp=()=>{};
-Q.beastTraining=(id,want)=>{const o=S().pets.owned[id];if(!o||!D.PET[id])return {ok:false,reason:'Choose an owned beast'};const lv=Q.petLevel(id),coins=30+lv*10,food=want&&D.ITEMS[want]?.heal>0&&Q.have(want)>=2?want:Q.foods().find(k=>D.ITEMS[k]?.heal>0&&Q.have(k)>=2),left=Math.max(0,finite(o.trainingUntil)-Date.now());
- const reason=!Q.skillUnlocked('beastmastery')?'Learn Beastmastery first':lv>=MAX?'Bond complete':left?`Ready in ${Q.fmtTime(left)}`:S().coins<coins?`Needs ${coins} coins`:!food?'Needs 2 cooked food':'';
- return {ok:!reason,reason,coins,food,foodCount:2,xp:150+lv*50,left};};
+Q.beastDrills=id=>{const q=S().pets.drills&&S().pets.drills[id];return Array.isArray(q)?q:[];};
+/* what queueing one more drill would cost and pay; `left` is the game time until the queue runs out */
+Q.beastTraining=(id,want)=>{const o=S().pets.owned[id];if(!o||!D.PET[id])return {ok:false,reason:'Choose an owned beast'};const lv=Q.petLevel(id),q=Q.beastDrills(id),n=Q.DRILL.food,food=want&&D.ITEMS[want]?.heal>0&&Q.have(want)>=n?want:Q.foods().find(k=>D.ITEMS[k]?.heal>0&&Q.have(k)>=n),left=q.length?Math.max(0,q[q.length-1].ends-GT()):0;
+ const reason=!Q.skillUnlocked('beastmastery')?'Learn Beastmastery first':lv>=MAX?'Bond complete':q.length>=Q.DRILL.max?`${Q.DRILL.max} drills queued`:!food?'Needs 1 cooked food':'';
+ return {ok:!reason,reason,coins:0,food,foodCount:n,xp:Math.round((150+lv*50)/3),left,queued:q.length,next:q.length?Math.max(0,q[0].ends-GT()):0};};
 const transaction=mutate=>{const before=JSON.parse(JSON.stringify(S()));mutate();Q.fxDirty();if(!Q.save()){Q.S=before;Q.fxDirty();return false;}return true;};
+/* queue one drill: the food is spent now, the bond XP comes when it ends; it starts when the one before it ends */
 Q.trainBeast=(id,want)=>{if(Q.forecasting)return false;ensure();const t=Q.beastTraining(id,want);if(!t.ok)return false;
- return transaction(()=>{S().coins-=t.coins;Q.take(t.food,2);S().pets.owned[id].trainingUntil=Date.now()+COOLDOWN;Q.beastGain(id,t.xp);Q.addXp('beastmastery',20);S().stats.train=(S().stats.train||0)+1;Q.qev('train',id);event('training',id,`${D.PET[id].name} trained beside you. +${t.xp} bond XP.`);});};
+ return transaction(()=>{const p=S().pets,q=(p.drills=record(p.drills)?p.drills:{})[id]=Q.beastDrills(id).slice(),from=q.length?Math.max(GT(),q[q.length-1].ends):GT();Q.take(t.food,t.foodCount);q.push({ends:from+Q.DRILL.ms,food:t.food,xp:t.xp});});};
+Q.queueDrill=Q.trainBeast;
+/* pay every drill that has ended by game time `now`: live, and while away (time away runs the same clock); never in a
+   forecast. A beast whose bond filled up, or that has gone, gets its food back instead. */
+Q.settleDrills=(now=GT())=>{if(Q.forecasting||!S()||!S().pets)return 0;const p=S().pets,all=p.drills;if(!all)return 0;let paid=0;
+ for(const id of Object.keys(all)){const q=all[id];if(!Array.isArray(q)){delete all[id];continue;}
+  while(q.length&&q[0].ends<=now){const d=q.shift();
+   if(!p.owned[id]||!D.PET[id]||Q.petLevel(id)>=MAX){Q.give(d.food,Q.DRILL.food);continue;}
+   Q.beastGain(id,d.xp);Q.addXp('beastmastery',Q.DRILL.beastXp);S().stats.train=(S().stats.train||0)+1;Q.qev('train',id);paid++;}
+  if(!q.length)delete all[id];}
+ return paid;};
 Q.beastTrapReason=(id,tier)=>{const s=Q.beastSpec(id),t=D.BEAST_TRAPS[tier];if(!s||!Q.beastTargets().some(p=>p.id===id)||!t)return 'Choose a beast and trap';if(!Q.skillUnlocked('beastmastery'))return 'Learn Beastmastery first';if(S().pets.owned[id])return 'Already hatched';if(S().pets.expedition)return 'A trap is already out';if(Q.advLvl()<s.hero)return `Requires Hero ${s.hero}`;if(!S().towns[s.town]?.visited)return `Visit ${D.TOWN[s.town].name} first`;if(t.item?!Q.have(t.item):S().coins<t.cost)return t.item?'Needs '+D.ITEMS[t.item].name:`Needs ${t.cost} coins`;return '';};
 Q.beastCaptureChance=(id,tier)=>D.BEAST_TRAPS[tier]?.[Q.beastSpec(id)?.rarity]||0;
 Q.sendBeastTrap=(id,tier)=>{if(Q.forecasting)return false;ensure();if(Q.beastTrapReason(id,tier))return false;const t=D.BEAST_TRAPS[tier],now=Date.now();return transaction(()=>{if(t.item)Q.take(t.item,1);else S().coins-=t.cost;S().pets.expedition={species:id,tier,sent:now,due:now+t.hours*3600000,roll:Math.random()};event('sent',id,`A ${t.name.toLowerCase()} waits for ${D.PET[id].name}; it returns in ${t.hours} hour${t.hours===1?'':'s'}.`,now);});};
@@ -99,10 +119,10 @@ Q.resolveBeastTrap=(now=Date.now())=>{if(Q.forecasting)return false;const p=ensu
 const simulate0=Q.simulate;
 Q.simulate=(ms,real=ms,options)=>{const p=ensure(),before=new Set(p.events.map(e=>JSON.stringify(e))),summary=simulate0(ms,real,options);if(!Q.forecasting){Q.resolveBeastTrap();summary.beastEvents=ensure().events.filter(e=>!before.has(JSON.stringify(e))&&e.kind!=='sent');}return summary;};
 const world0=Q.advanceWorld;let wallPoll=0;
-Q.advanceWorld=dt=>{world0(dt);if(!Q.sim.on&&!Q.forecasting&&(wallPoll+=dt)>=1000){wallPoll=0;if(Q.resolveBeastTrap()&&UI.view==='beastmastery')UI.render(false);}};
+Q.advanceWorld=dt=>{world0(dt);if(!Q.forecasting&&S()&&S().pets&&S().pets.drills&&Object.keys(S().pets.drills).length&&Q.settleDrills()&&!Q.sim.on&&UI.view==='beastmastery')UI.render(false);if(!Q.sim.on&&!Q.forecasting&&(wallPoll+=dt)>=1000){wallPoll=0;if(Q.resolveBeastTrap()&&UI.view==='beastmastery')UI.render(false);}};
 /* Training is a deliberate purchase, not an endlessly repeating paid task. Existing fieldwork lures are preserved. */
 const train0=Q.KIND_EXT.train;
-Q.KIND_EXT.train={...train0,check:id=>String(id).startsWith('lure:')?train0.check(id):'Use the Beast training button; sessions are deliberate purchases',done:a=>{if(String(a.id).startsWith('lure:'))return train0.done(a);Q.stopAct(true);}};
+Q.KIND_EXT.train={...train0,check:id=>String(id).startsWith('lure:')?train0.check(id):'Queue drills for a beast at the ranch',done:a=>{if(String(a.id).startsWith('lure:'))return train0.done(a);Q.stopAct(true);}};
 const resume0=Q.resumeAfterLoad;
 Q.resumeAfterLoad=()=>{ensure();if(S().act?.kind==='train'&&!String(S().act.id).startsWith('lure:'))S().act=null;if(S().queue)S().queue=S().queue.filter(a=>a.kind!=='train'||String(a.id).startsWith('lure:'));return resume0();};
 const set0=Q.setPet;Q.setPet=id=>{if(id&&(!D.PET[id]||!S().pets.owned[id]))return;set0(id);if(Q.fight){Q.fight.beastClock=0;Q.fight.beastId=id;}if(UI.view==='beastmastery')UI.render(false);};
@@ -113,7 +133,7 @@ const petSprite0=Q.petSprite;
 Q.petSprite=(p,size=48,cls='')=>S().pets.owned[p.id]?.evolved&&Q.pixelArt?.hasCreature('evolved:'+p.id)?Q.artImage('creature','evolved:'+p.id,size,cls,Q.beastSpec(p.id).evolution):petSprite0(p,size,cls);
 const return0=UI.returnExtras;
 UI.returnExtras=sum=>{const rows=Object.entries(sum.beasts||{}).map(([id,b])=>`<li>${esc(D.PET[id]?.name||id)}: +${fmt(b.xp)} bond XP${b.to>b.from?` · bond ${b.from} → ${b.to}`:''}</li>`),events=(sum.beastEvents||[]).filter(e=>['capture','return','evolution','milestone'].includes(e.kind));return (return0?return0(sum):'')+((rows.length||events.length)?`<section class="beast-return"><h3>Your beasts grew too</h3><ul>${rows.join('')}${events.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ul></section>`:'');};
-const activeCard=id=>{const p=D.PET[id],o=S().pets.owned[id],lv=Q.petLevel(id),next=D.BOND_XP[lv]||D.BOND_XP[MAX-1],xp=finite(o.bondXp),base=D.BOND_XP[lv-1],pct=lv===MAX?100:Math.min(100,100*(xp-base)/(next-base)),t=Q.beastTraining(id);return `<section class="panel beast-focus"><div class="beast-portrait">${Q.petSprite(p,96)}</div><div><span class="k">${S().pets.active===id?'Companion':'In its pen'} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved?Q.beastSpec(id).evolution:p.name)}</h2><p><b>Passive:</b> ${esc(Q.beastPassiveText(id))}</p><div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small>${lv===MAX?'Bond complete':`${fmt(xp)} / ${fmt(next)} bond XP`}</small><div class="beast-milestones">${D.BOND_MILESTONES.map(n=>`<span class="tag ${lv>=n?'ok':''}" data-tip="text:Bond ${n}: ${n===10?'evolves · final upgrade':'passive upgrade'}">${lv>=n?'✓':'◇'} ${n}</span>`).join('')}</div><p class="sm dim">Wins share 25% of your earned combat XP. Training uses 2 ${esc(D.ITEMS[t.food]?.name||'cooked food')} and ${t.coins} coins; ready again in 45 minutes.</p><div class="btnrow wrap">${S().pets.active!==id?`<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`:''}<button class="btn primary" data-do="beasttrain" data-a="${id}" ${t.ok?'':'disabled'}>${t.ok?`Train · +${t.xp} bond XP`:esc(t.reason)}</button></div></div></section>`;};
+const activeCard=id=>{const p=D.PET[id],o=S().pets.owned[id],lv=Q.petLevel(id),next=D.BOND_XP[lv]||D.BOND_XP[MAX-1],xp=finite(o.bondXp),base=D.BOND_XP[lv-1],pct=lv===MAX?100:Math.min(100,100*(xp-base)/(next-base)),t=Q.beastTraining(id);return `<section class="panel beast-focus"><div class="beast-portrait">${Q.petSprite(p,96)}</div><div><span class="k">${S().pets.active===id?'Companion':'In its pen'} · Bond ${lv}/${MAX}</span><h2>${esc(o.evolved?Q.beastSpec(id).evolution:p.name)}</h2><p><b>Passive:</b> ${esc(Q.beastPassiveText(id))}</p><div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small>${lv===MAX?'Bond complete':`${fmt(xp)} / ${fmt(next)} bond XP`}</small><div class="beast-milestones">${D.BOND_MILESTONES.map(n=>`<span class="tag ${lv>=n?'ok':''}" data-tip="text:Bond ${n}: ${n===10?'evolves · final upgrade':'passive upgrade'}">${lv>=n?'✓':'◇'} ${n}</span>`).join('')}</div><p class="sm dim">Wins share 25% of your earned combat XP. A drill takes 10 minutes and 1 ${esc(D.ITEMS[t.food]?.name||'cooked food')}; up to three queued.</p><div class="btnrow wrap">${S().pets.active!==id?`<button class="btn" data-do="setpet" data-a="${id}">Make companion</button>`:''}<button class="btn primary" data-do="beasttrain" data-a="${id}" ${t.ok?'':'disabled'}>${t.ok?`Queue a drill · +${t.xp} bond XP`:esc(t.reason)}</button></div></div></section>`;};
 UI.beastMode='beasts';UI.beastOwnedPage=0;UI.beastTargetPage=0;
 const oldPage=UI.V.beastmastery;
 UI.V.beastmastery=()=>{ensure();if(!Q.skillUnlocked('beastmastery'))return oldPage();const owned=D.PETS.filter(p=>S().pets.owned[p.id]),selected=owned.find(p=>p.id===UI.beastSelected)||owned.find(p=>p.id===S().pets.active)||owned[0],j=S().pets.expedition,tier=UI.beastTier||'basic',targets=Q.beastTargets(),sel=targets.find(p=>p.id===UI.beastTarget)||targets.find(p=>!S().pets.owned[p.id])||targets[0];
@@ -123,7 +143,7 @@ UI.V.beastmastery=()=>{ensure();if(!Q.skillUnlocked('beastmastery'))return oldPa
  const reason=Q.beastTrapReason(sel.id,tier),s=Q.beastSpec(sel.id),t=D.BEAST_TRAPS[tier];
  return nav+`<div class="beast-workspace" data-mode="${UI.beastMode}"><div class="beast-main">${selected?activeCard(selected.id):'<section class="panel"><h2>Hatch your first beast</h2><p>Every beast starts as an egg. Choose a species and send a trap: it comes back by itself while you do other things.</p></section>'}<section class="panel beast-expedition"><h3>Send a trap for an egg</h3>${status}<div class="btnrow wrap">${Object.entries(D.BEAST_TRAPS).map(([k,v])=>`<button class="btn ${tier===k?'on':''}" data-do="beasttier" data-a="${k}">${v.name} · ${v.cost?`${v.cost} coins`:'1 '+esc(D.ITEMS[v.item].name)} · ${v.hours}h</button>`).join('')}</div>${t.item?UI.needTiles({[t.item]:1}):''}<p><b>${esc(sel.name)}</b> · ${s.rarity} · ${Math.round(Q.beastCaptureChance(sel.id,tier)*100)}% capture · ${S().pets.tracks[sel.id]||0}/5 tracks</p><p class="sm dim">A miss returns ${t.consolation} coins and one species track. After five misses the next expedition is certain and uses those five tracks.</p><button class="btn primary" data-do="beastsend" data-a="${sel.id}" data-b="${tier}" ${reason?'disabled':''}>${reason?esc(reason):'Send trap'}</button></section></div><section class="panel beast-list"><h3 class="beast-owned-heading">Beasts ${Array.from({length:Math.ceil(owned.length/3)},(_,i)=>`<button class="btn sm" data-do="beastpage" data-a="owned" data-b="${i}">${i+1}</button>`).join('')}</h3><div class="beast-cards beast-owned">${owned.slice(UI.beastOwnedPage*3,UI.beastOwnedPage*3+3).map(p=>`<button class="beast-choice ${selected?.id===p.id?'on':''}" data-do="beastselect" data-a="${p.id}">${Q.petSprite(p,64)}<b>${esc(p.name)}</b><small>Bond ${Q.petLevel(p.id)}${p.id===S().pets.active?' · Companion':''}</small></button>`).join('')}</div><h3 class="beast-targets-heading">Find a beast ${Array.from({length:Math.ceil(targets.length/4)},(_,i)=>`<button class="btn sm ${UI.beastTargetPage===i?'on':''}" data-do="beastpage" data-a="targets" data-b="${i}">${i+1}</button>`).join('')}</h3><div class="beast-cards beast-targets">${targets.slice(UI.beastTargetPage*4,UI.beastTargetPage*4+4).map(p=>{const sp=Q.beastSpec(p.id),got=!!S().pets.owned[p.id];return `<button class="beast-choice ${sel.id===p.id?'on':''}" data-do="beasttarget" data-a="${p.id}">${Q.petSprite(p,64,got?'':'sil')}<b>${esc(p.name)}</b><small>${got?'Hatched':`Hero ${sp.hero} · ${esc(D.TOWN[sp.town].name)}`} · ${sp.rarity}</small></button>`;}).join('')}</div></section></div>`;
 };
-Object.assign(UI.DO,{beastmode:a=>{UI.beastMode=a;UI.render(false);},beastpage:(a,b)=>{UI[a==='owned'?'beastOwnedPage':'beastTargetPage']=+b;UI.render(false);},beastselect:a=>{UI.beastSelected=a;if(innerWidth<=860)UI.beastMode='beasts';UI.render(false);},beasttarget:a=>{UI.beastTarget=a;UI.render(false);},beasttier:a=>{if(D.BEAST_TRAPS[a])UI.beastTier=a;UI.render(false);},beasttrain:a=>{UI.beastStatus=Q.trainBeast(a)?'Training complete':Q.beastTraining(a).reason;UI.render(false);},beastsend:(a,b)=>{Q.sendBeastTrap(a,b);UI.render(false);}});
+Object.assign(UI.DO,{beastmode:a=>{UI.beastMode=a;UI.render(false);},beastpage:(a,b)=>{UI[a==='owned'?'beastOwnedPage':'beastTargetPage']=+b;UI.render(false);},beastselect:a=>{UI.beastSelected=a;if(innerWidth<=860)UI.beastMode='beasts';UI.render(false);},beasttarget:a=>{UI.beastTarget=a;UI.render(false);},beasttier:a=>{if(D.BEAST_TRAPS[a])UI.beastTier=a;UI.render(false);},beasttrain:a=>{UI.beastStatus=Q.trainBeast(a)?'Drill queued':Q.beastTraining(a).reason;UI.render(false);},beastsend:(a,b)=>{Q.sendBeastTrap(a,b);UI.render(false);}});
 /* Quiet in-place countdowns; no bell entries or ready popups. */
 let seconds=0;Q.on('ui',()=>{if(UI.view!=='beastmastery'||++seconds%4)return;const btn=document.querySelector('[data-do="beasttrain"]');if(btn&&btn.disabled&&Q.beastTraining(btn.dataset.a).ok){UI.render(false);return;}document.querySelectorAll('[data-beast-due]').forEach(e=>e.textContent=Q.fmtTime(Math.max(0,+e.dataset.beastDue-Date.now())));});
 })();

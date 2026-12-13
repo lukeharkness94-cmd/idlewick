@@ -713,7 +713,7 @@ Stages are separate commits so each can be reverted on its own.
 
 This section supersedes historical notes above about top-right notifications and endlessly repeating owned-companion training. Full rules, significant choices, balance assumptions and tests: **docs/beastmastery.md**; measured support-DPS rows: **docs/beast-balance.json**.
 
-Implemented ten-level passive bonds, deliberate food/coin training (45-minute per-beast cooldown), four distinctive species and evolved forms, three wall-clock expedition tiers, per-species pity tracks, quiet journal/return summaries and additive save migration. Existing companions and wooden-trap fieldwork remain. Fixed extended Sailing/lure task save validation/resume; old owned-training jobs stop safely on load. Failed new-system save transactions restore state for retry. No save version change.
+Implemented ten-level passive bonds, deliberate food/coin training (45-minute per-beast cooldown; replaced on 13 Dec 2026 by queued drills, see the end of this file), four distinctive species and evolved forms, three wall-clock expedition tiers, per-species pity tracks, quiet journal/return summaries and additive save migration. Existing companions and wooden-trap fieldwork remain. Fixed extended Sailing/lure task save validation/resume; old owned-training jobs stop safely on load. Failed new-system save transactions restore state for retry. No save version change.
 
 Scholarship ranks now share cards; notices rise from the bottom; missing-item routes focus exact recipes and clear conflicting filters, including locked previews. Required town travel animates then returns to the selected activity without starting it. Farming is an interactive code-drawn estate with fields, pens and bounded supply pages. Quest rewards stay in the same-size selected card; ready quests/projects have clearer actionable states. Enemy defeats now have a brief exit/caption, skill activity markers no longer cover levels, and mining output sits outside character art.
 
@@ -1807,3 +1807,32 @@ levels; that needs play.
   in a short scene, upwards; `DQ.thiefRigSpec` picks the rig spec per room or lock; `DQ.strikesDone` counts rooms or
   tumblers for the bar. Sizes in `DQ.REAL_SIZE.BUILDING` and `LOCK`. Tests: `tests/thieving-jobs.cjs`,
   `tests/real-scale.cjs`, `tests/depth-2a.cjs` (section 6).
+
+## Beasts: queued drills and "Room for One More" (13 Dec 2026)
+
+Owner, from their review: "the 45-minute deliberate-training cooldown is deleted; training becomes queued drills — the
+player queues up to three drills per beast (10 minutes each, paid in food at a flat cost per drill)", and yes to a
+"Room for One More" quest for the second companion slot.
+- Drills (`js/beastmastery.js`, `DQ.DRILL`, `DQ.beastTraining`, `DQ.trainBeast`/`DQ.queueDrill`, `DQ.settleDrills`):
+  feeding a beast at the ranch queues a drill for one cooked food (no coins); at most three a beast, chained ten
+  minutes of game time apart (`S.pets.drills[id] = [{ ends, food, xp }]`, `ends` in `S.gameTime`). The world clock's
+  wrapper pays every drill that has ended: its bond XP (stored when queued, so the training frame and the calming
+  draught count as before), 7 Beastmastery XP, `stats.train` and the `train` quest event. Time away runs the same clock,
+  so Welcome Back lists the bond XP; a forecast pays nothing. A drill for a beast whose bond filled, or that is gone,
+  gives its food back. Old saves lose `trainingUntil` quietly; bad drill rows are dropped (`DQ.prepareBeastSave`).
+- Pace: a drill pays a third of the old session (`round((150 + 50 × bond) / 3)`), so a full queue of three is one old
+  session in 30 minutes. Training alone to a full bond: before, 17 sessions, at least 12 hours of cooldowns (16 × 45
+  min), 34 cooked food and 1,620 coins; now 50 to 51 drills, about 8 h 30 min with the queue kept full, 50 to 51
+  cooked food and no coins. Time away pays at most one full queue, the same as one session per return before.
+- The ranch (`js/ranch.js`): the button reads "Queue a drill · +N bond XP"; the sheet shows three pips and the time
+  left on the running drill (game time); a drilling beast trots in its pen (still under calm). The nap state is gone.
+- "Room for One More" (`js/room_for_one_more.js`): Granny Bramble, Mossbarrow, offered at Beastmastery 75, no tier
+  (Questmaster still counts 72), `rtype: 'plain'` (100,000 Beastmastery XP, 2,500 coins). One objective, `pet2`,
+  read from the save, so a second companion already along counts. The slot still opens by level alone. Continue opens
+  the ranch on a beast that could come along. Bramble has a note for it in js/folk.js.
+- The second companion beside the first: HUD badge (`.hud-pet2`, opens its pen), Hero's paper doll (`.fig-pet2`), its
+  ranch pen's flag, its Collection card's tag, and the first basket by the hearth's rug (`DQ.hearthKeep` sorts it
+  first, so never in "+N"). Left out: work scenes, where the first companion already fills the gap left of the hero at
+  its real size and a second would overlap it or the target, and the fight stage (one companion fights).
+- Tests: `tests/beast-drills.cjs` (new, browser), `tests/beastmastery.cjs` (T7, T15, T16 and three new drill checks),
+  `tests/ranch.cjs`, `tests/beastmastery-ui.cjs`, `tests/crosslinks.cjs`.

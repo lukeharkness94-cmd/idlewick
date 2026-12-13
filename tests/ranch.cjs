@@ -13,12 +13,19 @@ assert.ok(await p.locator('.pen-flag').isVisible(),'companion pen is flagged');
 const s0=await p.evaluate(()=>({xp:DQ.S.pets.owned.bond_wolf.bondXp,coins:DQ.S.coins,food:Object.values(DQ.S.inv).reduce((a,b)=>a+b,0)}));
 await p.locator('.pen[data-id="bond_wolf"]').click();await p.waitForTimeout(200);
 await p.locator('[data-do="beastfeed"]').click();await p.waitForTimeout(500);
-const s1=await p.evaluate(()=>({xp:DQ.S.pets.owned.bond_wolf.bondXp,coins:DQ.S.coins,food:Object.values(DQ.S.inv).reduce((a,b)=>a+b,0),until:DQ.S.pets.owned.bond_wolf.trainingUntil}));
-assert.ok(s1.xp>s0.xp,'feeding raises bond XP');assert.ok(s1.coins<s0.coins,'training costs coins');assert.equal(s1.food,s0.food-2,'feeding uses two food');assert.ok(s1.until>Date.now(),'the beast naps afterwards');
-assert.ok(await p.locator('.pen.ps-nap[data-id="bond_wolf"]').count()===1,'pen shows napping');
-assert.ok(await p.locator('[data-do="beastfeed"]').isDisabled(),'cannot feed a napping beast again');
+const s1=await p.evaluate(()=>({xp:DQ.S.pets.owned.bond_wolf.bondXp,coins:DQ.S.coins,food:Object.values(DQ.S.inv).reduce((a,b)=>a+b,0),drills:(DQ.S.pets.drills.bond_wolf||[]).length}));
+/* queued drills (13 Dec 2026): feeding queues a drill for one cooked food; its bond XP comes when it ends */
+assert.equal(s1.xp,s0.xp,'nothing is paid until the drill ends');assert.equal(s1.coins,s0.coins,'drills cost no coins');assert.equal(s1.food,s0.food-1,'a drill uses one food');assert.equal(s1.drills,1,'one drill queued');
+assert.ok(await p.locator('.pen.ps-drill[data-id="bond_wolf"]').count()===1,'pen shows the drill running');
+assert.ok(await p.locator('.rs-drills [data-drill-end]').isVisible(),'the sheet counts the drill down');
+for(let i=0;i<2;i++){await p.locator('[data-do="beastfeed"]').click();await p.waitForTimeout(250);}
+assert.ok(await p.locator('[data-do="beastfeed"]').isDisabled(),'three drills fill the queue');
+await p.evaluate(()=>{DQ.advanceWorld(DQ.DRILL.ms+10);});await p.waitForTimeout(300);
+const s2=await p.evaluate(()=>({xp:DQ.S.pets.owned.bond_wolf.bondXp,drills:DQ.S.pets.drills.bond_wolf.length}));
+assert.ok(s2.xp>s0.xp,'the first drill pays when it ends');assert.equal(s2.drills,2,'the next drill starts');
+assert.ok(await p.locator('[data-do="beastfeed"]').isEnabled(),'a free place takes another drill');
 /* wooden-trap fieldwork moved from the ranch to Hunting (16 Nov Hunting/Crafting slice): the ranch keeps its shed tab only */
 /* captures replaced the Trapper's shed (26 Nov 2026): two tabs, Ranch and Capture */
 await p.locator('.ranch-tabs [data-a="capture"]').click();await p.waitForTimeout(300);assert.ok(await p.locator('#view .lr-cats .capture-head').isVisible(),'capture tab opens');assert.equal(await p.locator('.ranch-tabs [data-a="field"], .ranch-tabs [data-a="shed"]').count(),0,'no shed or fieldwork tab on the ranch');
 await p.locator('.ranch-tabs [data-a="ranch"]').click();await p.waitForTimeout(300);assert.ok(await p.locator('.pen-grid').isVisible(),'ranch tab returns');
-assert.deepEqual(errors,[]);await b.close();console.log('PASS ranch: pens, shelf, feeding trains and naps, ranch and capture tabs');})();
+assert.deepEqual(errors,[]);await b.close();console.log('PASS ranch: pens, shelf, feeding queues drills that pay as they end, ranch and capture tabs');})();
