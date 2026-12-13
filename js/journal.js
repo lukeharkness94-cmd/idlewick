@@ -40,7 +40,8 @@ const story = q => !!(q.adventure || q.unlocks || q.teaches || q.thanks || q.cho
 const claim0 = DQ.claimQuest;
 DQ.claimQuest = (id, ...rest) => {
   const q = D.QM[id], before = q && DQ.questState(q); const r = claim0(id, ...rest);
-  if (q && before === 'ready' && DQ.questState(q) === 'done' && story(q)) DQ.journal('quest', `Completed “${q.name}” for ${q.giver}.${q.thanks ? ` “${firstSentence(q.thanks)}”` : ''}`, 'quest');
+  if (q && before === 'ready' && DQ.questState(q) === 'done' && story(q)) { /* the first sentence, then the whole bell clue (D.QUEST_CLUES) when the quest has one */ const clue = DQ.questClue ? DQ.questClue(q) : '', first = q.thanks ? firstSentence(q.thanks) : '', said = [first, clue && !first.includes(clue) ? clue : ''].filter(Boolean).join(' ');
+    DQ.journal('quest', `Completed “${q.name}” for ${q.giver}.${said ? ` “${said}”` : ''}`, 'quest'); }
   return r;
 };
 const travel0 = DQ.travel;

@@ -40,7 +40,7 @@ const assert = require('node:assert/strict');
       /* a 'who' twist: asked when the work is done, changes the closing words */
       const k = D.QM.king_of_the_wood; S.q.king_of_the_wood = { s: 'active', p: k.obj.map(() => 0) }; DQ.questTwistSettle(); out.whoWaits = !DQ.questTwistPending('king_of_the_wood');
       S.q.king_of_the_wood.s = 'ready'; DQ.questTwistSettle(); out.whoAsked = DQ.questTwistPending('king_of_the_wood');
-      DQ.questTwistChoose('king_of_the_wood', 'b'); out.thanks = DQ.questThanks(k) === TW.king_of_the_wood.b.thanks;
+      DQ.questTwistChoose('king_of_the_wood', 'b'); out.thanks = DQ.questThanks(k) === [TW.king_of_the_wood.b.thanks, DQ.questClue(k)].filter(Boolean).join(' '); /* the twist's line, then the main line's bell clue (13 Dec 2026) */
       /* the reward: done first, owed, in the inbox, paid once */
       const ch = DQ.questChoice(k); out.choice = ch.map(c => [c.id, !!c.coins, Object.keys(c.xp || {}).length, Object.keys(c.items)]);
       out.before = DQ.rewardText(DQ.questReward(k), k);

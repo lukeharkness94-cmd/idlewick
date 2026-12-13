@@ -102,7 +102,7 @@ const B = (id, town, name, giver, adv, req, blurb, obj, reward, stage, extra) =>
     [{ ev: 'kill', key: 'pirate', n: 8, label: 'Defeat 8 pirates crewing the bell ship' }, { ev: 'cook', key: '*', n: 20, label: 'Cook 20 meals for the night watch' }, { ev: 'smith', key: '*', n: 10, label: 'Mend the harbour chain (smith 10 pieces)' }],
     { xp: { melee: 6000 }, coins: 1500 }, 4),
   B('bl_tide', 'saltmere', 'The Bells Below the Tide', 'Harbourmaster Ilsa', 26, 'bl_orrin', '',
-    [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle and open his hold' }],
+    [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle and open his hold', before: true }],
     { xp: { melee: 8000, defence: 4000 }, coins: 2500 }, 5),
   B('bl_ring', 'mossbarrow', 'Ring It Home', 'Granny Bramble', 28, 'bl_tide', 'The chapel bell’s back, dear, the right way up this time. Help with the harvest and make a new rope, and we’ll raise it. Some have forgotten how it sounds.',
     [{ ev: 'harvest', key: '*', n: 10, label: 'Bring in 10 harvests for the garlands' }, { ev: 'craft', key: '*', n: 5, label: 'Craft 5 items for a new bell rope and fittings' }],
@@ -133,26 +133,45 @@ vary('bl_orrin', {
 vary('bl_tide', {
   giver: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'Mother Silt' : 'Harbourmaster Ilsa',
   blurb: () => DQ.choiceOf('bl_ledger') === 'silt'
-    ? 'Barnacle robbed me too. Your bell’s in his hold with the rest. Beat him and take it home. Keep my knot on you; my people will know you’re with me.'
-    : 'Barnacle’s hold is full of stolen bells, and the ledger proves whose. Beat him and my wardens see them home. You won’t be carrying them all yourself.',
+    ? 'Barnacle robbed me too. Your bell’s in his hold with the rest. Beat him, if you haven’t, and take it home. Keep my knot on you; my people will know you’re with me.'
+    : 'Barnacle’s hold is full of stolen bells, and the ledger proves whose. Beat him, if you haven’t, and my wardens see them home. You won’t be carrying them all yourself.',
   reward: () => ({ xp: { melee: 8000, defence: 4000 }, coins: 2500, items: { [DQ.choiceOf('bl_ledger') === 'silt' ? 'smugglers_knot' : 'wardens_greathelm']: 1 } }),
   thanks: () => DQ.choiceOf('bl_ledger') === 'silt' ? 'There’s Mossbarrow’s bell, with my compliments. I’ll return the others, for a small handling fee. I said I was on your side, not retired.' : 'The bells are safe and the wardens are taking them home. Take this greathelm. You stood with the harbour; the harbour stands you a helmet.'
 });
 vary('bl_ring', {
-  thanks: () => `Listen to that, dear. The bell’s ringing and every dog in the valley is joining in. One more thing: the ledger names a buyer in Ironpeak, a pale stranger who paid in voidstone and signed with a faceless crown.${DQ.choiceOf('bl_ledger') === 'silt' ? ' Mother Silt says she knows more. Ask her.' : ' Ilsa sent the page to Captain Hrod. He’s expecting you.'}`
+  thanks: () => `Listen to that, dear. The bell’s ringing and every dog in the valley is joining in. One more thing: the ledger names a buyer in Ironpeak, a pale stranger who paid in voidstone and signed with a faceless crown.${DQ.choiceOf('bl_ledger') === 'silt' ? ' Mother Silt says the buyer paid her in voidstone too, and she’s only ever seen that up the mountain.' : ' Ilsa sent the page to Captain Hrod. He’s expecting you.'}`
 });
 /* earlier choices echo later */
 vary('chiefs_end', {
   blurb: () => `Grubnash has dug into the hill fort and decided that makes him a king. The raids start there. Get him out. You need combat level 8 to face him.${DQ.choiceOf('goblin_satchel') === 'orrin' ? ' Remember his note: a deep breath and a stamp come before the war cry.' : ' Take food. His war cry is there to rattle you.'}`
 });
-const lateThanks = {
-  frostmaw_hunt: () => `The pass is open and the carts are moving. ${qdone('bl_ring') ? 'Frostmaw’s den had stolen bells packed for a buyer up the mountain, paid in voidstone, like the ledger said.' : 'The troll was guarding something deeper in the ice. Now we can go and look.'}`,
-  witchs_bane: () => `The graves are staying shut. I’ve checked twice. ${qdone('bl_ring') ? 'Morwenna’s hut had a letter in the ledger’s hand, asking for bells and lights to be taken so the Crown can have silence.' : 'Her hut had a letter sealed with a faceless crown. She wasn’t working alone.'}`,
-  wyrm_slayer: () => `The wardens are coming home, and we can mend roofs without guessing which one burns next. ${DQ.choiceOf('ashen_anvil') === 'quench' ? 'That old anvil rang as the wyrm fell. Kael swears he wasn’t touching it.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? 'Kael’s apprentices are fitting a new banner with its scales. Your name’s on it.' : 'Listen to the citadel bells. Nobody’s rung them like that in a year.'}`,
-  storm_breaker: () => 'The bridges hold and the monks can cross again. I think the storms were fleeing the silence spreading from the Hollow Crown. Rest before you follow it.',
-  crownfall: () => `The King is gone. The bells can go home, and so can you. ${qdone('bl_ring') ? 'Mossbarrow will ring when you arrive. The others will follow.' : 'There is light in the throne room again. I had forgotten the windows.'}`
+/* The bells' thread through the main quests (owner, 13 Dec 2026: the main line follows one story). Each boss quest's
+   closing words end with its bell clue (D.QUEST_CLUES); a who-twist's line keeps its place and the clue follows it
+   (js/quest_choices.js), and the Journal keeps the whole clue (js/journal.js). */
+const begun = id => DQ.questState && D.QM[id] && S() && S().q && ['active', 'ready', 'done'].includes(DQ.questState(D.QM[id]));
+const rung = () => !!S() && !!S().q && qdone('bl_ring');
+D.QUEST_CLUES = {
+  chiefs_end: () => 'Our bucket was in the fort. The bell wasn’t. Whoever took that walked further than goblins bother to.',
+  king_of_the_wood: () => begun('bl_silence') ? '' : 'Granny Bramble’s been asking after you about the chapel bell. She’s asked twice. She doesn’t ask three times.',
+  frostmaw_hunt: () => rung() ? 'His den had bells in it, packed in straw for the ledger’s pale buyer. Paid in voidstone.' : 'His den had bells in it, packed in straw for somebody further up the road. Trolls don’t get paid in voidstone. This one was.',
+  witchs_bane: () => rung() ? 'Morwenna’s hut had a letter in the ledger’s hand, asking for bells and lights to be taken so the Crown can have silence.' : 'Her hut had a letter sealed with a faceless crown. She wasn’t working alone.',
+  wyrm_slayer: () => 'Listen: the citadel bells. The ones we wouldn’t sell.',
+  storm_breaker: () => 'I think the storms were fleeing the silence spreading from the Hollow Crown. Rest before you follow it.',
+  crownfall: () => `The bells can go home, and so can you.${rung() ? ' Mossbarrow will ring when you arrive. The others will follow.' : ''}`
 };
-for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: f });
+DQ.questClue = q => { const f = q && D.QUEST_CLUES[q.id]; try { return f ? f() : ''; } catch (e) { return ''; } };
+const lateThanks = {
+  chiefs_end: (d => () => d.get ? d.get() : d.value)(Object.getOwnPropertyDescriptor(D.QM.chiefs_end, 'thanks') || { value: '' }),
+  king_of_the_wood: () => 'Never thought I’d see those tusks this close. The woods will be quieter. Give me a minute. Then we’ll find somewhere to sit.',
+  frostmaw_hunt: () => 'The pass is open and the carts are moving.',
+  witchs_bane: () => 'The graves are staying shut. I’ve checked twice.',
+  wyrm_slayer: () => `The wardens are coming home, and we can mend roofs without guessing which one burns next.${DQ.choiceOf('ashen_anvil') === 'quench' ? ' That old anvil rang as the wyrm fell. Kael swears he wasn’t touching it.' : DQ.choiceOf('ashen_anvil') === 'citadel' ? ' Kael’s apprentices are fitting a new banner with its scales. Your name’s on it.' : ''}`,
+  storm_breaker: () => 'The bridges hold and the monks can cross again.',
+  crownfall: () => 'The King is gone. There is light in the throne room again. I had forgotten the windows.'
+};
+for (const [id, f] of Object.entries(lateThanks)) vary(id, { thanks: () => [f(), DQ.questClue(D.QM[id])].filter(Boolean).join(' ') });
+/* Hrod got Ilsa's page (bl_ring) */
+{ const t0 = D.QM.trollbane && D.QM.trollbane.blurb; if (t0) vary('trollbane', { blurb: () => `${rung() && DQ.choiceOf('bl_ledger') !== 'silt' ? 'Ilsa’s page came up with the post: a pale buyer, paying in voidstone. Carts first, then we talk. ' : ''}${t0}` }); }
 /* the anvil remembers: Kael pays the citadel path, the quenched anvil forges cores */
 vary('wyrm_slayer', { reward: (() => { const base = D.QM.wyrm_slayer && JSON.parse(JSON.stringify(D.QM.wyrm_slayer.reward || {})); return () => { const r = JSON.parse(JSON.stringify(base || {})); if (DQ.choiceOf('ashen_anvil') === 'quench') r.items = Object.assign({}, r.items, { ember_core: 3 }); else if (DQ.choiceOf('ashen_anvil') === 'citadel') r.coins = (r.coins || 0) + 15000; return r; }; })() });
 /* claiming a quest that asks for a decision */
@@ -188,7 +207,7 @@ DQ.questHidden = q => !!q.secret && !DQ.discovered(q.secret);
 
 /* ---------- Artefacts become village projects ---------- */
 Object.assign(D.PROJECTS, {
-  bell: { town: 'willowbrook', relic: 'millers_bell', name: 'Hang the Miller’s Bell', cost: { millers_bell: 1, coins: 100 }, reward: '+3% coins from every source.', story: 'The Miller’s Bell hangs on the green again and rings for every harvest.', fx: { coin: .03 } },
+  bell: { town: 'willowbrook', relic: 'millers_bell', name: 'Hang the Miller’s Bell', cost: { millers_bell: 1, coins: 100 }, reward: '+3% coins from every source.', story: 'The Miller’s Bell hangs where the noon bell used to and rings for every harvest. It’ll do until ours comes home.', fx: { coin: .03 } },
   lamps: { town: 'willowbrook', relic: 'lamplighter_lens', name: 'Light the village square', cost: { lamplighter_lens: 1, coins: 500 }, reward: 'Gathering is 2% faster.', story: 'Lamps with the lamplighter’s lens keep the square bright long after dusk.', fx: { gather: .02 } },
   star: { town: 'willowbrook', relic: 'star_heart', name: 'Raise the Star-heart above the well', cost: { star_heart: 1, coins: 2000 }, reward: '+3% XP to every skill.', story: 'The Star-heart glows softly above the well, and nobody in Willowbrook has a bad dream any more.', fx: { xpAll: .03 } }
 });

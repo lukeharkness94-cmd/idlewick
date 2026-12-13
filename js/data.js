@@ -616,7 +616,7 @@ D.QUESTS = [
     [{ ev: 'cook', key: '*', n: 10, label: 'Cook 10 fish' }], { xp: { cooking: 900 }, coins: 350 }),
   Q('forged_in_salt', 'saltmere', 'Forged in Salt', 'Smith Tolla', 11, 'mq_smithing', 'The boats need new fittings, and I can’t run the forge and every order alone. Bars first, then fittings. You’d be surprised how often I have to say that.',
     [{ ev: 'smelt', key: '*', n: 8, label: 'Smelt 8 bars' }, { ev: 'smith', key: '*', n: 4, label: 'Smith 4 items' }], { xp: { smithing: 1200 }, coins: 500 }),
-  Q('captains_bane', 'saltmere', "Captain's Bane", 'Harbourmaster Ilsa', 16, 'crab_cull', 'Barnacle demands payment from every ship entering the bay. Those that refuse never reach the quay. End it before the harbour empties. You need combat level 25 to challenge him.',
+  Q('captains_bane', 'saltmere', "Captain's Bane", 'Harbourmaster Ilsa', 16, 'crab_cull', 'Barnacle demands payment from every ship entering the bay. Those that refuse never reach the quay. End it before the harbour empties. His crew say his hold is full of something bell-shaped. You need combat level 25 to challenge him.',
     [{ ev: 'boss', key: 'barnacle', n: 1, label: 'Defeat Captain Barnacle' }], { xp: { melee: 5000, defence: 2500 }, coins: 1000 }),
 
   Q('deep_vein', 'ironpeak', 'The Deep Vein', 'Foreman Dagna', 22, null, 'We’re short of coal for the furnaces, and there’s gold in the old workings. Check the supports, take a sound lamp, and leave any passage that looks wrong.',
@@ -627,7 +627,7 @@ D.QUESTS = [
     [{ ev: 'smelt', key: 'bar_steel', n: 5, label: 'Smelt 5 steel bars' }, { ev: 'smith', key: '*', n: 5, label: 'Smith 5 items' }], { xp: { smithing: 3500 }, coins: 1000 }),
   Q('trollbane', 'ironpeak', 'Trollbane', 'Captain Hrod', 30, null, 'Trolls from the high pass are attacking the supply carts, and the drivers won’t take the road. Clear them off. Please spare the carts; they’re carrying our food.',
     [{ ev: 'kill', key: 'troll', n: 12, label: 'Defeat 12 mountain trolls' }], { xp: { melee: 4000, hitpoints: 2000 }, coins: 1200 }),
-  Q('frostmaw_hunt', 'ironpeak', 'The Frostmaw Hunt', 'Captain Hrod', 32, 'trollbane', 'Frostmaw has planted himself in the pass. No supplies, travellers or post get through. Shift him before the hold runs short. You need combat level 45 to face him.',
+  Q('frostmaw_hunt', 'ironpeak', 'The Frostmaw Hunt', 'Captain Hrod', 32, 'trollbane', 'Frostmaw has planted himself in the pass. No supplies, travellers or post get through. Shift him before the hold runs short. Trolls don’t usually get paid. This one has been. You need combat level 45 to face him.',
     [{ ev: 'boss', key: 'frostmaw', n: 1, label: 'Defeat Frostmaw the Ice Troll' }], { xp: { melee: 12000, defence: 6000 }, coins: 2500 }),
 
   Q('yew_planks', 'gloomfen', 'Lanterns and Yew', 'Boatwright Sorrel', 50, null, 'The fen is rotting the boats faster than I can mend them. Could you cut me some yew? The hull on the slip sinks whenever I look away.',
@@ -643,15 +643,15 @@ D.QUESTS = [
     [{ ev: 'mine', key: 'runite', n: 5, label: 'Mine 5 runite ore' }], { xp: { mining: 60000, smithing: 20000 }, coins: 9000 }),
   Q('shark_feast', 'emberfall', 'Shark Feast', 'Quartermaster Vess', 66, null, 'I’ve a garrison to feed and a gap on the supper list. Catch and cook sharks for the march. Yes, I’ve counted the portions. Several times.',
     [{ ev: 'catch', key: 'shark', n: 15, label: 'Catch 15 sharks' }, { ev: 'cook', key: 'shark', n: 15, label: 'Cook 15 sharks' }], { xp: { fishing: 60000, cooking: 60000 }, coins: 12000 }),
-  Q('drakehide_deal', 'emberfall', 'The Drakehide Deal', 'Quartermaster Vess', 70, 'mq_crafting', 'The drakes are crowding the supply routes. Drive them back and make equipment for the next patrol. Drakehide makes good ranger armour. I need dependable kit, not impressive mistakes.',
+  Q('drakehide_deal', 'emberfall', 'The Drakehide Deal', 'Quartermaster Vess', 70, null, 'The drakes are crowding the supply routes. Drive them back and make equipment for the next patrol. Drakehide makes good ranger armour. I need dependable kit, not impressive mistakes.',
     [{ ev: 'kill', key: 'drake', n: 25, label: 'Defeat 25 ember drakes' }, { ev: 'craft', key: '*', n: 10, label: 'Craft 10 items' }], { xp: { ranged: 80000, crafting: 40000 }, coins: 15000 }),
   Q('cloud_harvest', 'skyreach', 'Cloud Harvest', 'Brother Aldous', 78, null, 'Could you help with the terrace harvest? Starfruit for picking, skyfin for the kitchens. Watch the path with a full basket. The view will still be there.',
     [{ ev: 'harvest', key: 'starfruit', n: 15, label: 'Harvest 15 starfruit' }, { ev: 'catch', key: 'skyfin', n: 20, label: 'Catch 20 skyfin' }], { xp: { farming: 150000, fishing: 100000 }, coins: 30000 }),
-  Q('storm_breaker', 'skyreach', 'Stormbreaker', 'Abbot Seren', 82, 'cloud_harvest', 'Zephyrion tears at the bridges between the peaks; we mend one and by morning another’s gone. You need combat level 95 to face him. No hurry is worth falling for.',
+  Q('storm_breaker', 'skyreach', 'Stormbreaker', 'Abbot Seren', 82, 'cloud_harvest', 'Zephyrion tears at the bridges between the peaks; we mend one and by morning another’s gone. The storms come from the Hollow side now. So does the quiet. You need combat level 95 to face him. No hurry is worth falling for.',
     [{ ev: 'boss', key: 'zephyrion', n: 1, label: 'Defeat Zephyrion the Storm Roc' }], { xp: { melee: 400000, defence: 200000 }, coins: 80000 }),
   Q('crownfall', 'hollow', 'Crownfall', 'The Last Herald', 88, 'storm_breaker', 'The Hollow King keeps the missing bells in his flooded throne room, behind his void knights. You need combat level 97 for the King. People are waiting to hear them.',
     [{ ev: 'kill', key: 'voidknight', n: 20, label: 'Defeat 20 void knights' }, { ev: 'boss', key: 'hollowking', n: 1, label: 'Defeat the Hollow King' }], { xp: { melee: 800000, defence: 400000, hitpoints: 200000 }, coins: 250000 }),
-  Q('wyrm_slayer', 'emberfall', 'Wyrmslayer', 'Warden Ignis', 75, 'drakehide_deal', 'Pyrrhax has burned our homes, stores and banners. People deserve more than clearing up after a dragon. You need combat level 85. I can replace a banner. Not you.',
+  Q('wyrm_slayer', 'emberfall', 'Wyrmslayer', 'Warden Ignis', 75, 'drakehide_deal', 'Pyrrhax has burned our homes, stores and banners. He turned up the week after we wouldn’t sell our bells. People deserve more than clearing up after a dragon. You need combat level 85. I can replace a banner. Not you.',
     [{ ev: 'boss', key: 'pyrrhax', n: 1, label: 'Defeat Pyrrhax the Ember Wyrm' }], { xp: { melee: 200000, defence: 100000, hitpoints: 60000 }, coins: 40000 }),
 ];
 /* ---------- Main quests: each one teaches a new skill ---------- */
@@ -758,7 +758,7 @@ D.QUESTS.push(
   TQ('sr_feathers', 'skyreach', 'Feathers of the Gale', 'Brother Aldous', 84, 'cloud_harvest', 'Our prayer flags are wearing through. Bring bustard feathers and elder wood. I’ve promised to help hang them. Nobody mentioned the last pole is right by the drop.',
     [k('great_bustard', 25, 'Gather feathers from 25 great bustards'), act('chop', 'elder', 25, 'Chop 25 elder logs for flag poles')], { xp: { ranged: 180000, woodcutting: 140000 }, coins: 30000 },
     'The flags fly again. Listen. The wind sounds kinder already.'),
-  TQ('sr_astral', 'skyreach', 'Star Iron', 'Abbot Seren', 87, null, 'The storm cracked our bells, and astralite has fallen on the high terraces. Will you mine it and smelt the bars? I would like a clear note across these peaks.',
+  TQ('sr_astral', 'skyreach', 'Star Iron', 'Abbot Seren', 87, null, 'Whoever took our great bell left the small ones, and the storm cracked those. Astralite has fallen on the high terraces. Will you mine it and smelt the bars? I would like a clear note across these peaks.',
     [act('mine', 'astralite', 12, 'Mine 12 astralite'), act('smelt', 'bar_astral', 5, 'Smelt 5 astral bars')], { xp: { mining: 200000, smithing: 160000 }, coins: 34000 },
     'Hear them? High and clear, and the whole mountain listening. Star iron remembers where it fell from.'),
   TQ('sr_golems', 'skyreach', 'Golems of the Stair', 'Abbot Seren', 90, 'sr_astral', 'The golems on the thousand steps have forgotten the monks, and argali butt anyone higher up. Clear the stair to Zephyrion’s eyrie. We used to stop there to admire the view.',
@@ -772,7 +772,7 @@ D.QUESTS.push(
     'The hermits have answered. Up, they say, and into the wind. It has been waiting for someone to argue with.'),
 
   /* The Hollow Crown: Hero 90 to 98, towards the Hollow King */
-  TQ('hc_echoes', 'hollow', 'Echoes in the Dark', 'The Last Herald', 90, null, 'Echohusks repeat the voices of those the King took, and shades gather to them. Quiet them, and I will have written down the names. They will not be only echoes.',
+  TQ('hc_echoes', 'hollow', 'Echoes in the Dark', 'The Last Herald', 90, null, 'Echohusks repeat the voices of those the King silenced, and shades gather to them. Quiet them, and I will have written down the names. They will not be only echoes.',
     [k('echohusk', 10, 'Silence 10 echohusks'), k('shade', 8, 'Disperse 8 shades')], { xp: { defence: 350000, hitpoints: 200000 }, coins: 80000 },
     'I have written down every name I knew. Some I did not, but these will not be lost. Thank you for letting me listen.'),
   TQ('hc_foundations', 'hollow', 'Voidstone Foundations', 'The Last Herald', 93, 'hc_echoes', 'The road into the Crown crumbles into the dark, and nothing ordinary holds it. Bring voidstone and gloomwood. Whoever walks here next will have had a road beneath them.',

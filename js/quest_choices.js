@@ -94,8 +94,8 @@ DQ.questTwistSettle = () => { if (busy || !S() || !S().q || DQ.forecasting) retu
 if (DQ.qev) { const q0 = DQ.qev; DQ.qev = (...a) => { DQ.questTwistSettle(); return q0(...a); }; }
 if (DQ.startQuest) { const s0 = DQ.startQuest; DQ.startQuest = id => { const r = s0(id); DQ.questTwistSettle(); return r; }; }
 DQ.on && DQ.on('quests', () => DQ.questTwistSettle());
-/* the giver's closing words follow who got the goods */
-{ const th0 = DQ.questThanks; DQ.questThanks = q => { const p = q && DQ.questTwistPick(q.id), t = q && TW[q.id]; if (p && t && t[p].thanks) return t[p].thanks; return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
+/* the giver's closing words follow who got the goods; a main quest's bell clue follows them (D.QUEST_CLUES, js/adventures.js) */
+{ const th0 = DQ.questThanks; DQ.questThanks = q => { const p = q && DQ.questTwistPick(q.id), t = q && TW[q.id]; if (p && t && t[p].thanks) { const clue = DQ.questClue ? DQ.questClue(q) : ''; return clue ? `${t[p].thanks} ${clue}` : t[p].thanks; } return th0 ? th0(q) : (q.thanks || 'Thank you.'); }; }
 
 /* ---------- the choice of two rewards ---------- */
 /* the item that goes with the coins: something useful that is also made, found or sold elsewhere */

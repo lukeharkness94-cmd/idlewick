@@ -130,7 +130,8 @@ DQ.on('overflow', () => DQ.notify({ kind: 'info', key: 'overflow', icon: 'bank',
 DQ.townUnlocked = id => !!S().towns[id];
 DQ.questUnlocked = q => DQ.townUnlocked(q.town) && DQ.advLvl() >= q.adv && (!q.req || (S().q[q.req] && S().q[q.req].s === 'done'));
 DQ.questState = q => { const s = S().q[q.id]; return s ? s.s : DQ.questUnlocked(q) ? 'new' : 'locked'; };
-DQ.objProg = (q, st, i) => { const o = q.obj[i]; if (o.ev === 'level') return Math.min(DQ.lvl(o.key), o.n); if (!st) return 0; if (o.ev === 'deliver') return Math.min(DQ.have(o.key), o.n); if (o.ev === 'visit') return S().towns[o.key] && S().towns[o.key].visited ? 1 : 0; return st.p[i]; };
+DQ.objProg = (q, st, i) => { const o = q.obj[i]; if (o.ev === 'level') return Math.min(DQ.lvl(o.key), o.n); if (!st) return 0; if (o.ev === 'deliver') return Math.min(DQ.have(o.key), o.n); if (o.ev === 'visit') return S().towns[o.key] && S().towns[o.key].visited ? 1 : 0; if (o.ev === 'boss' && o.before && D.MON[o.key] && S().towns[D.MON[o.key].town] && S().towns[D.MON[o.key].town].boss) return o.n; return st.p[i]; };
+/* a boss objective marked `before` counts a win from before the quest (The Bells Below the Tide: Barnacle once is enough) */
 DQ.questBlockers = q => { const out = []; if (!DQ.townUnlocked(q.town)) { const t = D.TOWN[q.town], prev = D.TOWNS[t.idx - 1]; out.push(`Reach ${t.name}${prev ? ` (beat ${D.MON[prev.boss].boss.short} or finish restoring ${prev.name})` : ''}`); } if (DQ.advLvl() < q.adv) out.push(`Hero level ${q.adv} (you: ${DQ.advLvl()})`); if (q.req && !(S().q[q.req] && S().q[q.req].s === 'done')) out.push(`Finish “${D.QM[q.req].name}”`); return out; };
 
 /* One part of a multi-part quest is finished: say so and offer the next part (otherwise players keep repeating the finished one) */

@@ -198,9 +198,9 @@ Object.entries({
 D.BOSS_VOICES = {
   grubnash: ['Elder Wren', 'Listen, pet. No goblins shouting across the farms. We can hear ourselves talk again.', 'Sergeant Orrin hung Grubnash’s war-horn over the tavern door. Nobody is allowed to blow it.'],
   oldtusk: ['Granny Bramble', 'The farmers can get back to planting without Old Tusk tearing up the fields. I might try pumpkins this year, dear. It’ll be nice to worry about something ordinary.', 'The farmers left a sack of turnips on your step. Old Tusk ate their last ones.'],
-  barnacle: ['Harbourmaster Ilsa', 'Every ship in the bay rang its bell when he went down. Did you hear them?', 'The fishing boats sail out at dawn again. Ilsa says the harbour is louder than it has been in years.'],
-  frostmaw: ['Captain Hrod', 'The first supply cart has come through the pass. The drivers have put your name on a banner. I told them to thank you in person as well.', 'Hrod sent a dwarf-forged mug with your name on it. It is very heavy.'],
-  morwenna: ['Gravewarden Lysa', 'The dead are sleeping. I might sleep too, for the first time in a month.', 'Lysa planted marsh-lilies over Morwenna’s hut. They are already blooming.'],
+  barnacle: ['Harbourmaster Ilsa', 'Every ship in the bay rang its bell when he went down. Did you hear them?', 'The fishing boats sail out at dawn again. The harbour is louder than it has been in years.'],
+  frostmaw: ['Captain Hrod', 'The first supply cart has come through the pass. The drivers have put your name on a banner. I told them to thank you in person as well.', 'I’ve sent you a dwarf-forged mug with your name on it. It is very heavy. That’s how you know it’s good.'],
+  morwenna: ['Gravewarden Lysa', 'The dead are sleeping. I might sleep too, for the first time in a month.', 'I planted marsh-lilies over Morwenna’s hut. They are already blooming.'],
   pyrrhax: ['Warden Ignis', 'The banners can fly again. We will need to sew new ones; he burned all the old ones.', 'Emberfall’s new banners arrived. One of them has a very flattering picture of you.'],
   zephyrion: ['Abbot Seren', 'The sky bridges hold. The monks are already arguing about who crosses first.', 'The monks finished the first new sky bridge and named it after you, then argued about the spelling.'],
   hollowking: ['The Last Herald', 'The crown is empty and the bells are going home. So should you. They will want to hear it from you, probably several times.', 'Every bell on the road rang at noon today. Nobody had to ask why.']

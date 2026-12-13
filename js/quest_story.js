@@ -110,7 +110,7 @@ DQ.questmaster = () => !!S() && DQ.questmasterCount() >= DQ.questmasterGoal();
 { const a = (D.ACH || []).find(x => x.name === 'Questmaster'); if (a) { a.goal = DQ.questmasterGoal(); a.val = () => DQ.questmasterCount(); a.desc = `Complete all ${a.goal} story, working and errand quests.`; } }
 const W = (id, giver, town, name, req, blurb, obj, reward, thanks, host) => { if (D.QM[id]) return; const q = { id, town, name, giver, adv: 1, req, blurb, obj, reward, thanks, spoken: true, tier: 'story', wick: true, cosy: true }; if (host) q.host = host; D.QUESTS.push(q); D.QM[id] = q; };
 W('wick_supper', 'Elder Wren', 'willowbrook', 'The Wick at Rest: Supper for Wren', null,
-  'Every job is done, pet. Let me sit by your fire for once, and bring bread. I kept a copy of my first letter to you. I want to see how it turned out.',
+  'Every job is done, pet, and the noon bell’s home, dented. Let me sit by your fire for once, and bring bread. I kept a copy of my first letter to you. I want to see how it turned out.',
   [H('Elder Wren')], { xp: { cooking: 20000 }, coins: 5000 }, 'It turned out well. Better than the letter deserved. Mabel wants a word next. By a word, she means a table.',
   { item: 'bread', n: 3, lines: ['Elder Wren reads you the first letter aloud, the one that slid under your door. There are crossings-out you never saw.', '“I wrote ‘the village needs a hero’ and crossed it out. Too grand. Then ‘the village needs a hand’. That stayed.”', 'She eats the bread, folds the letter, and puts it on your mantel instead of back in her sleeve.'] });
 W('wick_table', 'Mabel the Cook', 'willowbrook', 'The Wick at Rest: The Long Table', 'wick_supper',

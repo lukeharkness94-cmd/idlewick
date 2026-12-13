@@ -85,7 +85,6 @@ const acknowledgements={
  seeds_of_hope:'Good potatoes, dear. The patch is yours. Keep a few back for seed and it’ll never stand empty.',
  egg_hunt:'Eggs for market and happy animals, dear. Duchess has stopped shouting at the gate, which is as near a compliment as she gets.',
  boar_hunt:'Farmers can get back to their fields. I put aside a weapon that suits how you fight. Take it. Old Tusk won’t have gone far.',
- king_of_the_wood:'Never thought I’d see those tusks this close. The woods will be quieter. Give me a minute. Then we’ll find somewhere to sit.',
  crab_cull:'Crew’s under the jetty and the repairs start before the tide turns. Losing a few posts was trouble enough without losing the whole pier.',
  quick_fingers:'You’re getting the hang of it. Keep some of those coins. Learning a trade ought to pay, this one especially.',
  salt_cod:'Ten plates, and not one complaint I am prepared to recognise. The harbour has had its supper. Splendid.',

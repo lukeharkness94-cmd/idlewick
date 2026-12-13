@@ -73,7 +73,7 @@ const NOTES = {
   ironpeak: [['Captain Hrod', 'Snow on the pass again. Bring a scarf.'], ['Foreman Dunmore', 'Found a nice seam of copper. Saved you a bucket.']],
   gloomfen: [['Gravewarden Lysa', 'The dead stayed put all night. Small mercies.']],
   emberfall: [['Magmasmith Kael', 'Forge is warm if you want to dry your socks.']],
-  skyreach: [['Abbot Seren', 'The bells rang on their own at dawn. A good sign.']],
+  skyreach: [['Abbot Seren', 'The wind chimes rang on their own at dawn. A good sign.']],
   hollow: [['The Last Herald', 'Even here, someone waits for you to come back.']]
 };
 const extras0 = UI.returnExtras;
