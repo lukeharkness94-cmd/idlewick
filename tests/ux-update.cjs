@@ -22,7 +22,8 @@ await p.evaluate(()=>{DQ.ui.DO.route('crop_cabbage');});assert.ok(await p.locato
 await p.evaluate(()=>{DQ.S.inv.log_normal=40;DQ.S.coins=10000;DQ.go('projects');});assert.ok(await p.locator('.site-spot.deliver-ready').count()>0);assert.match(await p.locator('.site-spot.deliver-ready').first().getAttribute('data-tip'),/Ready to finish/);
 // Scholarship ranks share one family while keeping their distinct costs and actions.
 /* 13 Dec 2026: Scholarship reads left to right: a tier, its studies, the picked study's detail and Start */
-await p.evaluate(()=>DQ.go('research'));assert.equal(await p.locator('#view .lr-study [data-do="researchtier"]').count(),4);await p.locator('[data-do="researchtier"][data-a="2"]').click();await p.locator('#view .study-card[data-task-id="sharper2"]').click();assert.match(await p.locator('#view .study-stage h2').innerText(),/Efficient Fieldwork II/);assert.equal(await p.locator('#view .study-stage [data-do="rstart"][data-a="sharper2"]').count(),1);
+/* the hero is Scholarship 35 here; a tier-2 study opens once its tier-1 study is done; a locked one is ??? (locked content is never named) */
+await p.evaluate(()=>{const S=DQ.S;S.research=S.research||{done:{},active:[]};S.research.done.sharper1=true;DQ.go('research');});assert.equal(await p.locator('#view .lr-study [data-do="researchtier"]').count(),4);await p.locator('[data-do="researchtier"][data-a="2"]').click();await p.locator('#view .study-card[data-task-id="sharper2"]').click();assert.match(await p.locator('#view .study-stage h2').innerText(),/Efficient Fieldwork II/);assert.equal(await p.locator('#view .study-stage [data-do="rstart"][data-a="sharper2"]').count(),1);
 // Mobile farm sections keep their planting/harvest/pen controls. (13 Dec 2026: whether each section fits above the phone
 // bar is no longer checked here: phone layout is outside this version's layout scope and planned separately, AGENTS.md
 // section 1; the pens' Collect sat 13 px under the bar.)
