@@ -434,7 +434,8 @@ test('boss preparation follows the battle forecast and caches it',()=>{
 });
 test('first boss: reachable gate and honest preparation advice from the real save',()=>{
  const {q}=harness();const S=q.S,D=q.data,m=D.MON.grubnash;
- assert.equal(m.boss.req,8,'Grubnash opens at combat 8 (scripts/sim-opening.cjs)');assert.ok(m.hp0<=24&&m.max<=3&&m.hp===Math.round(m.hp0*m.hs),'first boss stays a beginner fight');
+ assert.equal(m.boss.req,8,'Grubnash opens at combat 8 (scripts/sim-opening.cjs)');/* his hits stay a beginner's (max 3); since 13 Dec 2026 his health carries the boss edge, so a plain hero wins about 70% and food decides it */
+ assert.ok(m.unedged&&m.unedged.hp<=24&&m.max<=3&&m.hp0===Math.round(m.unedged.hp*D.BOSS_EDGE.grubnash.hp)&&m.hp===Math.round(m.hp0*m.hs),'first boss hits like a beginner fight, with the edge on his health');
  assert.match(D.QM.chiefs_end.blurb||D.QUESTS.find(x=>x.id==='chiefs_end').blurb||'',/combat level 8/);
  for(const k of ['attack','strength','defence'])S.xp[k]=D.XPF[8];S.xp.hitpoints=D.XPF[11];S.hp=4;S.coins=100;q.fxDirty();
  let adv=q.prepAdvice('grubnash');assert.equal(adv[0].key,'rest','low health comes first');

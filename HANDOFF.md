@@ -110,6 +110,28 @@ The equipped copy is stored separately from inventory. Equipping consumes exactl
 
 Shop prices use `UI.money(amount)`: a small visible coin and formatted amount, with an accessible currency label. Do not restore "8 coins each" prose on cards. Buy/sell totals show quantity and the coin amount; rare offers and inventory selling use the same visual treatment. Locked/owned rare cards retain their visible prices.
 
+## Boss gates back to about 70% (13 Dec 2026, Claude Code)
+
+Owner: "Rebalance to ~70%". Each town boss has a health edge in `D.BOSS_EDGE` (js/data3.js; hits unchanged), Grubnash
+included for the first time: Grubnash 3.5, Old Tusk 2.3, Barnacle 1.3, Frostmaw 1.07, Morwenna 1.8, Pyrrhax 1.2 (down
+from 1.25: a sword hero was at 60%), Zephyrion 1.55, Hollow King 1.12. A plain sword hero at the gate now wins 69-76%
+(960 fights a boss), Auto 69-79%, the field guide's counter 98-100% and the prepared build 99-100%; fights last 76-148 s.
+Mini-bosses, towers and champions are unchanged (towers scale from the unedged numbers). Tables, caveats and how to
+reproduce: docs/combat-balance.md.
+
+- `scripts/sim-bosses.cjs`: the plain hero holds a sword (since the gear was unified it had silently taken the first
+  weapon on the region's list, a warhammer, which has Grubnash's and Barnacle's weakness; `WEAPON=hammer` keeps that
+  hero), and Grubnash's hero is at combat 8 (only Health keeps the floor of 10). New options: `REPS`, `EDGE`, `ONLY` for
+  the ladder, `GATE_ONLY`.
+- `tests/boss-auto.cjs` compares 288 fights a row at the gate (REPS=12, GATE_ONLY=1), the two runs side by side, with
+  10 points of slack: at 70% the old 96-fight rows moved by up to 14 points between runs. `tests/regression.cjs` checks
+  Grubnash's hits stay a beginner's (max 3) and his health carries the edge.
+- First hour (`SEED=7 MIN=45 node scripts/play-first-hour.cjs`): Home's Before Grubnash steps put the new hero in its
+  bronze armour, switch it to the warhammer and slot Power Strike; Grubnash falls at minute 18 of play (15 before), the
+  Rookmother at 41, no errors.
+- Open: the sword hero shows the Cairnwarden mini-boss at 36% at its requirement (it resists slash) and the Hollow
+  tower's top floor at 50%; neither changed, the hammer hid them. Whether they should be gates is a follow-up.
+
 ## Step outside goes to Town projects (13 Dec 2026, Claude Code)
 - Owner (polled): "Step outside = Town projects". Home's scene card is only the hearth: js/hearthside.js draws
   `UI.hearth()` into `.home-scene.is-hearth` with one button, "Step outside" (`data-do="hub" data-a="town"`, the top
@@ -549,7 +571,7 @@ Approved roadmap stages are implemented in order. Research/Scholarship lives in 
 
 Read `docs/experience-assessment.md` first: the prioritised findings, the before and after evidence, the skill audit and the proposals awaiting approval.
 
-- **First boss**: Grubnash opens at combat 8 (level 12, 20 health, max hit 3, attack 7, defence 6). His mechanics and drops are unchanged. Evidence comes from `scripts/sim-opening.cjs` and `scripts/sim-bosses.cjs` (see `docs/economy-evidence.md`).
+- **First boss**: Grubnash opens at combat 8 (level 12, 20 health before the boss edge, 70 after it since 13 Dec 2026, max hit 3, attack 7, defence 6). His mechanics and drops are unchanged. Evidence comes from `scripts/sim-opening.cjs` and `scripts/sim-bosses.cjs` (see `docs/economy-evidence.md`).
 - **Preparation**: `DQ.prepAdvice(monId, forecast)` in `plan.js` gives concrete, honest steps from the real save. `UI.prepSteps` and `UI.specialLine` appear on the boss card. Forecast results say "Estimate … Not a guarantee". The Home objective uses the same advice.
 - **Level-ups**: `DQ.heroRevealWorthy` keeps the full Hero reveal for levels that unlock something and every fifth level. Other levels get a compact card that is always shown. Offline Hero levels merge into one card that keeps every unlock.
 - **Opening arc**: First Steps has a motive (the well's winch). `thanks` lines on four Willowbrook quests (in `journey.js`) are shown as a card. The `goblin_satchel` discovery (adventures.js, reliable within four goblins) offers XP or coins.

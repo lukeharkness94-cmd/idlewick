@@ -1,6 +1,6 @@
 /* Boss ladder check: node scripts/sim-bosses.cjs
    For each region boss, builds a hero standing exactly at the boss's combat requirement (even melee levels), wearing
-   the best melee set they can equip that drops in the region, carrying 15 of the best food they could cook, then runs
+   the region's melee armour with a sword of the region's metal (WEAPON=hammer or dagger for another kind), carrying 15 of the best food they could cook, then runs
    the game's own fight forecast. A second row adds 3 levels. Spikes show up as a sudden drop in the win rate.
    Deterministic (seeded). Evidence for balancing only; it changes nothing. */
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -28,11 +28,18 @@ const D = q.data;
 let mode = null, leanFood = null;
 { const ns = q.newState; q.newState = (...a) => { const s = ns(...a); s.settings.boardAuto = mode ? mode === 'auto' : !!process.env.AUTO; return s; }; }
 if (process.env.MELEE_K) D.STYLE_TUNE.meleeLevel = +process.env.MELEE_K;
+/* REPS=12: forecasts per row (24 fights each; 4 = 96 fights, the default) for a steadier figure while tuning */
+const REPS = +process.env.REPS || 4;
+/* The plain hero holds a sword (13 Dec 2026), the starter kit's weapon, of the metal of the region's first weapon. Every
+   kind of one tier has the same stats, so the gear loop above keeps the first on the region's list, a warhammer, which
+   already had Grubnash's and Barnacle's weakness. WEAPON=hammer (or dagger) holds that kind instead. */
+const plainWeapon = S => { const w = S.equip.weapon && S.equip.weapon.replace(/_[a-z]+$/, '_' + (process.env.WEAPON || 'sword')); if (!w || !D.ITEMS[w] || w === S.equip.weapon) return; const was = S.equip.weapon; S.inv[w] = 1; if (q.canEquip(w).ok) { q.equipItem(w); delete S.inv[was]; } else delete S.inv[w]; };
 const cookLvl = id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return r ? r.lvl : 1; };
 const run = (boss, extra, useCounter) => {
   q.S = q.newState(); const S = q.S; S.settings.combatTactic = process.env.TACTICS || 'automatic'; S.settings.notify = false; q.fxDirty();
   const req = (boss.tower ? D.TOWERS[boss.tower.town].rec : (boss.boss || boss.mini).req) + extra; let L = 1;
-  const setL = n => ['attack', 'strength', 'defence', 'hitpoints'].forEach(k => { S.xp[k] = D.XPF[Math.max(10, n)] || 0; });
+  /* a new hero starts with Health 10, so only Health has that floor: Grubnash's gate (combat 8) is Melee and Defence 7 */
+  const setL = n => ['attack', 'strength', 'defence', 'hitpoints'].forEach(k => { S.xp[k] = D.XPF[k === 'hitpoints' ? Math.max(10, n) : n] || 0; });
   while (L < 99) { setL(L); if (q.combatLvl() >= req) break; L++; }
   if (q.lvl('hitpoints') < 10) S.xp.hitpoints = D.XPF[10];
   if (process.env.MAGIC) { S.unlocked.magic = true; S.xp.magic = D.XPF[+process.env.MAGIC]; }
@@ -42,10 +49,11 @@ const run = (boss, extra, useCounter) => {
   const slots = {};
   for (const id of gear) { const it = D.ITEMS[id]; if (!it || new RegExp(process.env.SKIP || "bow_|staff_|_dagger").test(id)) continue; S.inv[id] = (S.inv[id] || 0) + 1; if (!q.canEquip(id).ok) { delete S.inv[id]; continue; } const sc = (it.atk || 0) + (it.str || 0) + (it.def || 0); if (!slots[it.slot] || sc > slots[it.slot][1]) slots[it.slot] = [id, sc]; }
   Object.values(slots).forEach(([id]) => q.equipItem(id));
+  plainWeapon(S);
   const food = D.FISH_IDS.filter(id => cookLvl(id) <= L).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp';
   S.inv[food] = leanFood != null ? leanFood : process.env.FOOD != null ? +process.env.FOOD : 15; const how = useCounter ? counter(boss) : 'melee'; if (process.env.NOABIL) S.abilities = []; S.abilities = (S.abilities || []).filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots()); if (!process.env.NOABIL) { q.fxDirty(); q.fillAbilities(); } S.hp = q.maxHp(); q.fxDirty();
   if (mode === 'hand') handBoard(boss);
-  const fs4 = [0, 1, 2, 3].map(() => q.forecast(boss.id)), f = fs4[0] && { trials: 96, wins: fs4.reduce((n, x) => n + x.wins, 0), ms: fs4.reduce((n, x) => n + x.ms, 0), eaten: fs4.reduce((n, x) => n + x.eaten, 0) };
+  const fs4 = Array.from({ length: REPS }, () => q.forecast(boss.id)), f = fs4[0] && { trials: 24 * REPS, wins: fs4.reduce((n, x) => n + x.wins, 0), ms: fs4.reduce((n, x) => n + x.ms, 0), eaten: fs4.reduce((n, x) => n + x.eaten, 0) };
   if (f) { f.winRate = f.wins / f.trials; f.avgMs = f.wins ? f.ms / f.wins : null; f.foodPerKill = f.wins ? f.eaten / f.wins : null; }
   if (process.env.DEBUG === boss.id && !extra) console.log('run():', JSON.stringify(q.S.equip), q.S.abilities, Object.keys(q.S.inv).filter(k=>q.S.inv[k]), q.maxHp(), q.lvl('attack'), q.lvl('defence'));
   if (process.env.ADVICE === boss.id && !extra) { q.S.hp = Math.ceil(q.maxHp() * .6); console.log(JSON.stringify(q.prepAdvice(boss.id, f).map(x => x.title + ' — ' + x.text), null, 1)); q.S.hp = q.maxHp(); }
@@ -76,6 +84,9 @@ const counter = boss => {
   return `melee, ${wpn || S.equip.weapon}`;
 };
 if (process.env.BOSS) Object.assign(D.MON.grubnash, JSON.parse(process.env.BOSS));
+/* EDGE='{"oldtusk":{"hp":2,"hit":1.4}}' tries a boss edge (D.BOSS_EDGE, js/data3.js) in place of the shipped one: it
+   scales the boss's health and hits from its unedged numbers, as data3.js does */
+if (process.env.EDGE) for (const [id, e] of Object.entries(JSON.parse(process.env.EDGE))) { const m = D.MON[id]; if (!m.unedged) m.unedged = { hp: m.hp, max: m.max }; m.edged = true; m.hp = Math.round(m.unedged.hp * (e.hp || 1)); m.max = Math.max(1, Math.round(m.unedged.max * (e.hit || 1))); D.BOSS_EDGE[id] = e; }
 /* BOSSES='{"oldtusk":{"max":8}}' overrides any boss's stats for tuning experiments */
 if (process.env.BOSSES) for (const [id, o] of Object.entries(JSON.parse(process.env.BOSSES))) { if (o.mult) { D.MON[id].boss.special.mult = o.mult; delete o.mult; } if (o.every) { D.MON[id].boss.special.every = o.every; delete o.every; } Object.assign(D.MON[id], o); }
 /* COMPARE=1: is preparation a real choice? For each boss, four builds at the requirement (96 forecast fights each):
@@ -90,17 +101,17 @@ const xpRate = (boss, setup, sk) => { q.S = q.newState(); const S = q.S; S.setti
 const compare = boss => {
   const rows = [], base = run(boss, 0, false);
   const L = q.lvl('attack');
-  const lv0 = Math.max(10, base.L), general = (S2, extraLv = 0) => { for (const k of ['attack', 'strength', 'defence', 'hitpoints']) S2.xp[k] = D.XPF[Math.min(99, lv0 + extraLv)] || 0; };
+  const lv0 = base.L, general = (S2, extraLv = 0) => { for (const k of ['attack', 'strength', 'defence', 'hitpoints']) S2.xp[k] = D.XPF[Math.min(99, (k === 'hitpoints' ? Math.max(10, lv0) : lv0) + extraLv)] || 0; };
   const res = (label, setupFn, costText) => {
     q.S = q.newState(); const S = q.S; S.settings.combatTactic = process.env.TACTICS || 'automatic'; S.settings.notify = false; q.fxDirty(); setupFn(S);
-    S.hp = q.maxHp(); q.fxDirty(); if (process.env.DEBUG === boss.id && label === 'general') console.log('general:', JSON.stringify(S.equip), S.abilities, Object.keys(S.inv).filter(k=>S.inv[k]), q.maxHp(), q.lvl('attack'), q.lvl('defence')); const fs4 = [0, 1, 2, 3].map(() => q.forecast(boss.id)); const w = fs4.reduce((n, x) => n + (x ? x.wins : 0), 0), e = fs4.reduce((n, x) => n + (x ? x.eaten : 0), 0);
-    rows.push(`    ${label.padEnd(9)} win ${String(Math.round(w / 96 * 100)).padStart(3)}%  food/win ${w ? (e / w).toFixed(1) : '-'}  | ${costText}`);
+    S.hp = q.maxHp(); q.fxDirty(); if (process.env.DEBUG === boss.id && label === 'general') console.log('general:', JSON.stringify(S.equip), S.abilities, Object.keys(S.inv).filter(k=>S.inv[k]), q.maxHp(), q.lvl('attack'), q.lvl('defence')); const fs4 = Array.from({ length: REPS }, () => q.forecast(boss.id)); const w = fs4.reduce((n, x) => n + (x ? x.wins : 0), 0), e = fs4.reduce((n, x) => n + (x ? x.eaten : 0), 0);
+    rows.push(`    ${label.padEnd(9)} win ${String(Math.round(w / (24 * REPS) * 100)).padStart(3)}%  food/win ${w ? (e / w).toFixed(1) : '-'}  | ${costText}`);
   };
   const town = S => { S.town = boss.town; D.TOWNS.slice(0, D.TOWN[boss.town].idx + 1).forEach(t => { S.towns[t.id] = { visited: true, boss: t.id !== boss.town }; }); };
   const gearUp = (S, extraIds = []) => {
     const gear = (D.TOWN_GEAR[boss.town] || []).concat(D.TOWN_GEAR[D.TOWNS[Math.max(0, D.TOWN[boss.town].idx - 1)].id] || []), slots = {};
     for (const id of gear) { const it = D.ITEMS[id]; if (!it || /bow_|staff_|_dagger/.test(id)) continue; S.inv[id] = 1; if (!q.canEquip(id).ok) { delete S.inv[id]; continue; } const sc = (it.b.atk || 0) + (it.b.str || 0) + (it.b.def || 0); if (!slots[it.slot] || sc > slots[it.slot][1]) slots[it.slot] = [id, sc]; }
-    Object.values(slots).forEach(([id]) => q.equipItem(id)); for (const id of extraIds) { S.inv[id] = 1; q.equipItem(id); }
+    Object.values(slots).forEach(([id]) => q.equipItem(id)); plainWeapon(S); for (const id of extraIds) { S.inv[id] = 1; q.equipItem(id); }
     S.abilities = ['power', 'brace', 'bash', 'second'].filter(a => D.AB[a] && q.abilUnlocked(D.AB[a])).slice(0, q.abilSlots());
   };
   const foodFor = (S, n) => { const ck = id => { const r = Object.values(D.RECIPES).find(r => r.out && r.out[id]); return r ? r.lvl : 1; }; const f = D.FISH_IDS.filter(id => ck(id) <= lv0).sort((a, b) => D.ITEMS[b].heal - D.ITEMS[a].heal)[0] || 'shrimp'; S.inv[f] = n; return f; };
@@ -211,7 +222,7 @@ if (process.env.TOWERS) { console.log('tower floor                      rec  win
 if (process.env.CHAMPS) { console.log('champion           req  lvl  hp/max     plain  +3    prepared  food/kill');
   for (const b of D.MONLIST.filter(m => m.champ && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id)))) { const a = run(b, 0), c = run(b, 3), p = run(b, 0, true); console.log(`${b.id.padEnd(18)} ${String(b.mini.req).padEnd(4)} ${String(b.cl).padEnd(4)} ${(b.hp + '/' + b.max).padEnd(10)} ${String(a.win + '%').padEnd(6)} ${String(c.win + '%').padEnd(5)} ${String(p.win + '%').padEnd(9)} ${p.fpk}  (${p.how})`); }
   process.exit(0); }
-for (const b of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower && !m.champ).sort((x, y) => x.cl - y.cl)) {
-  const a = run(b, 0), c = run(b, 3);
+for (const b of D.MONLIST.filter(m => (m.boss || m.mini) && !m.tower && !m.champ && (!process.env.ONLY || process.env.ONLY.split(',').includes(m.id))).sort((x, y) => x.cl - y.cl)) {
+  const a = run(b, 0), c = process.env.GATE_ONLY ? { win: '-' } : run(b, 3); /* GATE_ONLY=1 skips the +3 levels column */
   console.log(`${(b.mini ? '·' + b.id : b.id).padEnd(13)} ${String((b.boss || b.mini).req).padEnd(4)} ${String(a.combat).padEnd(6)} ${String(a.L).padEnd(3)} ${String(a.hp).padEnd(3)} ${(a.food + ' (' + a.heal + ')').padEnd(20)} ${String(a.win).padEnd(5)} ${String(a.fpk).padEnd(10)} ${a.t.padEnd(6)} ${c.win}%  ${process.env.GEAR ? a.gear : ""}`);
 }

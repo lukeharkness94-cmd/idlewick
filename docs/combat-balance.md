@@ -8,6 +8,70 @@ Evidence from the game's own fight forecast (96 seeded fights per row). Reproduc
 - `PARITY=1 node scripts/sim-bosses.cjs`: melee, ranged and magic at the same combat level
 - `node scripts/sim-uniques.cjs` (new): each unique against the regular gear it replaces
 - `HAND=1 node scripts/sim-bosses.cjs`: plain, Auto and a hand-set board (triggers and an Opening Move) at each gate, at 15 food and lean (`LEAN=8`)
+- `REPS=40 node scripts/sim-bosses.cjs`: 960 fights a row in place of 96 (any mode), for a steadier figure while tuning
+- `EDGE='{"oldtusk":{"hp":2.3,"hit":1.25}}' node scripts/sim-bosses.cjs`: try a boss edge in place of `D.BOSS_EDGE`;
+  `ONLY=oldtusk,barnacle` limits the ladder (and every mode) to those rows
+
+## Boss gates back to about 70% (13 Dec 2026, owner: "Rebalance to ~70%")
+
+The strict food ladder (4 Dec, below) had lifted the gates to 91-100% for the sim's plain hero. Each town boss now carries
+a health edge in `D.BOSS_EDGE` (js/data3.js); hits were left where they were, and Grubnash has an edge for the first
+time. Health was the knob because these fights are decided by food: a plain hero eats 15-18 of their 15 fish, a
+prepared one about 6-11, so a longer fight costs the plain hero the fight and the prepared one only food. Raising hits
+instead turned the low-hitting bosses (Grubnash 3, Old Tusk 5) into burst fights that more food could not fix:
+Grubnash at max hit 4 sat at 62% plain and 81% fully prepared.
+
+**The plain hero now holds a sword.** Since the gear was unified (every kind of one tier has the same stats) the sim's
+gear loop kept the first weapon on the region's list, a warhammer, so its "plain" hero already had Grubnash's and
+Barnacle's weakness (crush). Tuned to that hero, a starter-sword hero would have won 0% at Grubnash and Barnacle, 15% at
+Frostmaw and 11% at Pyrrhax. `scripts/sim-bosses.cjs` now gives the plain hero the sword of the same metal (the starter
+kit's weapon, and the "plain sword hero" of the 4 Dec table below); `WEAPON=hammer` gives the old hero. Grubnash's gate
+hero is now combat 8 too: only Health keeps the floor of 10 (Melee and Defence 7), where every skill used to, which made
+the sim's Grubnash hero combat 11.
+
+| Boss | Edge before (hp × / hit ×) | Edge after |
+|---|---|---|
+| Grubnash | none | 3.5 / 1 |
+| Old Tusk | 1.8 / 1.25 | 2.3 / 1.25 |
+| Barnacle | 1 / 1.5 | 1.3 / 1.5 |
+| Frostmaw | 1 / 1.05 | 1.07 / 1.05 |
+| Morwenna | 1.15 / 1.28 | 1.8 / 1.28 |
+| Pyrrhax | 1.25 / 1.3 | 1.2 / 1.3 (raised from 60% to 70%) |
+| Zephyrion | 1.2 / 1.25 | 1.55 / 1.25 |
+| Hollow King | 1.05 / 1.06 | 1.12 / 1.06 |
+
+Win % at the gate. Plain and Auto (`AUTO=1`): 960 fights (`REPS=40`), then two runs of 96. Counter: the field guide's
+build (`COUNTER=1`), two runs of 96. Prepared: `COMPARE=1`'s alt row (Might and Haste, +3 enchantments, a companion, 25
+food). "Hammer" is the old sim hero with a warhammer (`WEAPON=hammer`, 384 fights). Before: main at b0f56f8 with the
+sword hero (384 fights; counter and prepared 96); the brief's 94-100% were the hammer hero's. After: main at f5578ed
+(champions, road map, Herbalism and Sailing changes) plus this branch.
+
+| Boss | Plain before | Plain after | Auto after | Counter before | Counter after | Prepared after | Hammer after | Fight after |
+|---|---|---|---|---|---|---|---|---|
+| Grubnash | 100 | 73 (74, 66) | 72 (75, 71) | 100 | 100, 100 | 100 | 100 | 115 s, 18 fish |
+| Old Tusk | 97 | 73 (74, 74) | 71 (71, 79) | 100 | 100, 100 | 100 | 70 | 148 s |
+| Barnacle | 93 | 74 (78, 71) | 79 (81, 80) | 100 | 99, 99 | 100 | 100 | 76 s |
+| Frostmaw | 80 | 72 (68, 67) | 69 (74, 72) | 99 | 100, 100 | 100 | 97 | 122 s |
+| Morwenna | 98 | 76 (77, 73) | 74 (78, 77) | 100 | 99, 98 | 99 | 78 | 77 s |
+| Pyrrhax | 60 | 69 (77, 75) | 71 (68, 69) | 100 | 100, 100 | 100 | 97 | 105 s |
+| Zephyrion | 94 | 72 (72, 71) | 70 (70, 73) | 100 | 100, 100 | 100 | 73 | 96 s |
+| Hollow King | 83 | 74 (60, 74) | 74 (78, 72) | 100 | 99, 98 | 100 | 85 | 115 s |
+
+Before, with the brief's hammer hero: plain 100, 95-98, 100, 98-99, 99, 94, 91-95, 91-94; Auto 100, 93, 100, 97, 98,
+96, 92, 92. `NO_PERKS=1` after: 74, 70, 77, 74, 84, 65, 72, 69 (the default's spread). Runs of 96 fights differ by up
+to 14 points at 70%; quote the 960-fight figure. Style parity (`PARITY=1`, weaknesses removed): every style 77-100% at
+every boss.
+
+Things to know:
+
+- **First hour** (`SEED=7 MIN=45 node scripts/play-first-hour.cjs`): Home's Before Grubnash steps put the new hero in
+  its bronze armour, switch it to the warhammer and slot Power Strike; Grubnash falls at minute 18 of play (15 before).
+- **Mini-bosses and tower bosses are unchanged** in the game, but the sword hero shows two that the hammer hid: the
+  Cairnwarden at 36% at its requirement (Ironpeak, resists slash; it was 100% with the hammer) and the Hollow tower's
+  top floor at 50% (`TOWERS=1`). Slagmaw is 90%, every other mini-boss 97-100%; tower bosses elsewhere 99-100% at the
+  recommended level. Follow-up: decide whether the Cairnwarden should be a gate; they were never tuned to 70%.
+- What this cannot tell you: whether a two-minute first boss on 18 fish feels long to a person, or how a hero who
+  reaches a gate in the previous region's gear fares. Forecasts, not playtests.
 
 ## One Attack, equal weapons (4 Dec 2026, owner)
 

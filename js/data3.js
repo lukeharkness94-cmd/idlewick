@@ -232,11 +232,12 @@ const q=D.QM.mq_crafting;q.town='willowbrook';q.adv=3;
 q.blurb='I came to mend one coat, dear, and found half of Willowbrook queuing with theirs. Bring flax from the woodland edge and logs for a frame. We’ll start with string.';q.spoken=q.blurb;
 q.obj=[{ev:'deliver',key:'flax',n:10,label:'Bring Hettie 10 flax fibres'},{ev:'deliver',key:'log_normal',n:5,label:'Bring 5 logs for her frame'}];
 D.UNL.woodcutting[2]=[...(D.UNL.woodcutting[2]||[]),'Wild flax'];D.UNL.crafting[1]=[...(D.UNL.crafting[1]||[]),'Flax string'];
-/* boss edge (owner, 29 Nov 2026: "go with your picks"): a plain hero at a boss's requirement should win about 70%, a
-   prepared one (its weakness, its counter ability, good food) about 95%, so the Before-boss checklist matters. Each
-   main boss after Grubnash scales its health (hp) and its hits (hit); evidence: node scripts/sim-bosses.cjs and
-   COUNTER=1 node scripts/sim-bosses.cjs (docs/combat-balance.md). Mini-bosses and towers are unchanged. */
-D.BOSS_EDGE={oldtusk:{hp:1.8,hit:1.25},barnacle:{hp:1,hit:1.5},frostmaw:{hp:1,hit:1.05},morwenna:{hp:1.15,hit:1.28},pyrrhax:{hp:1.25,hit:1.3},zephyrion:{hp:1.2,hit:1.25},hollowking:{hp:1.05,hit:1.06}};
+/* boss edge (owner, 29 Nov 2026: "go with your picks"; 13 Dec 2026: "Rebalance to ~70%"): a plain hero at a boss's
+   requirement should win about 70%, a prepared one (its weakness, its counter ability, more food) about 95%, so the
+   Before-boss checklist matters. Each main boss scales its health (hp) and its hits (hit); on 13 Dec only health moved,
+   since the strict food ladder had lifted every gate to 91-100%. Evidence: node scripts/sim-bosses.cjs, COUNTER=1 and
+   COMPARE=1 (docs/combat-balance.md). Mini-bosses and towers are unchanged (towers scale from the unedged numbers). */
+D.BOSS_EDGE={grubnash:{hp:3.5,hit:1},oldtusk:{hp:2.3,hit:1.25},barnacle:{hp:1.3,hit:1.5},frostmaw:{hp:1.07,hit:1.05},morwenna:{hp:1.8,hit:1.28},pyrrhax:{hp:1.2,hit:1.3},zephyrion:{hp:1.55,hit:1.25},hollowking:{hp:1.12,hit:1.06}};
 for(const [id,e] of Object.entries(D.BOSS_EDGE)){const m=D.MON[id];if(!m||m.edged)continue;m.edged=true;m.unedged={hp:m.hp,max:m.max};/* towers scale from these, so the edge stays on the road boss */m.hp=Math.round(m.hp*e.hp);m.max=Math.max(1,Math.round(m.max*e.hit));}
 })();
 /* A quest that teaches a skill pays its XP to the work it asked for, not the skill it teaches, so the new skill
