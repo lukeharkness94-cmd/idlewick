@@ -2799,7 +2799,9 @@ html #view .combat-x.cwj.cwj-slide.cw-fighting .cx-head,html #view .combat-x.cwj
 #view .combat-x.cwj.cwj-slide .cx-tools{margin-left:auto;flex:none;flex-wrap:nowrap}
 #view .combat-x.cwj.cwj-slide .cx-tools .btn:not(.cwj-toggle) .cx-tl{display:none}
 #view .combat-x.cwj.cwj-slide .cx-tools .btn:not(.cwj-toggle){padding-inline:8px;min-width:44px;justify-content:center}
-#view .combat-x.cwj.cwj-slide .cx-title{max-width:200px;min-width:0}
+/* the title keeps its whole name; only a header that also carries the creature strip caps it (13 Dec 2026) */
+#view .combat-x.cwj.cwj-slide .cx-title{min-width:0}
+#view .combat-x.cwj.cwj-slide .cx-head:has(.cwj-strip)>.cx-title{max-width:200px}
 #view .combat-x.cwj.cwj-slide .cx-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (min-width:861px){html.short #view .combat-x.cwj .combat-abils .cb-open .muse-tactic-label{display:inline}}
@@ -3117,3 +3119,58 @@ html:is(.short,.lw-1600) .house-scene{--hk:3}
 .dp-guide .dp-gnext{font:400 var(--fs-tag) var(--f-ui);color:var(--mute)}
 .dp-guide .dp-gnext b{color:var(--ink);font-weight:600}
 .dp-guide .btn{flex:none;margin-left:40px}
+/* Combat: the road map drawer (13 Dec 2026, js/combat_roadmap.js): over the stage and the tray, the towns down the left,
+   the chosen town's stretch of road on the right, its stops along a dashed track */
+#view .combat-live.rm-host{position:relative}
+#view .rm-drawer{position:absolute;inset:0;z-index:35;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;margin:0;padding:12px 14px;border-radius:var(--r-panel);translate:0 calc(100% + 24px);visibility:hidden;transition:translate .22s ease-out,visibility 0s linear .22s}
+#view .rm-drawer.open{translate:0 0;visibility:visible;transition:translate .22s ease-out,visibility 0s}
+html.calm #view .rm-drawer{transition:none}
+@media (prefers-reduced-motion:reduce){#view .rm-drawer{transition:none}}
+.rm-head{display:flex;align-items:center;gap:12px;min-width:0}
+.rm-head h2{margin:0}
+.rm-head>small{font-size:var(--fs-meta);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rm-head .rm-close{margin-left:auto;flex:none}
+.rm-body{display:grid;grid-template-columns:226px minmax(0,1fr);gap:14px;min-height:0}
+.rm-towns{position:relative;display:flex;flex-direction:column;gap:6px;min-height:0;padding:2px 4px 6px 2px}
+.rm-c{border:0;font:inherit;color:var(--ctl-ink,#22262b);background:var(--act-fill);border-radius:var(--r-act);box-shadow:0 0 0 2px #22262b,0 2px 0 2px #22262b;cursor:var(--cur-hand,pointer)}
+.rm-c:hover{background:#fbfbf9}
+.rm-c.on,.rm-c.sel{background:var(--nav-on)}
+.rm-c.closed{background:rgba(60,70,80,.10);box-shadow:inset 0 0 0 2px rgba(60,70,80,.16);color:#4b5157}
+.rm-town{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:2px;text-align:left;padding:6px 10px;min-height:0}
+.rm-town .rm-tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rm-town .rm-ts{display:flex;gap:8px;align-items:center;width:100%;white-space:nowrap}
+.rm-town small{font-size:var(--fs-tag);line-height:1.1}
+.rm-town .rm-st{margin-left:auto;display:inline-flex;align-items:center;gap:3px}
+.rm-town .rm-st .ic{width:16px;height:16px}
+.rm-region{position:relative;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.rm-road{position:relative;flex:1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),1fr);gap:26px 20px;align-items:center;padding:8px 6px;min-height:0}
+.rm-path{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rm-path path{fill:none;stroke:#8c9296;stroke-width:6;stroke-dasharray:2 14;stroke-linecap:round}
+.rm-node{position:relative;z-index:1;min-width:0}
+.rm-area{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:var(--r-act);background:#d3d6d7}
+.rm-pick{display:grid;justify-items:start;gap:2px;text-align:left;padding:6px 10px}
+.rm-mons{display:grid;grid-template-columns:repeat(3,52px);justify-content:center;gap:8px}
+.rm-mon{display:grid;place-items:center;width:52px;height:52px;padding:0}
+.rm-mon img{width:32px;height:32px}
+.rm-foe,.rm-tower,.rm-end{display:flex;align-items:center;gap:6px;text-align:left;padding:8px 10px;justify-content:flex-start;min-height:72px}
+.rm-node .rm-art{flex:none;display:grid;place-items:center;width:48px;height:52px}
+.rm-node .rm-art img{width:48px;height:48px}
+.rm-node .rm-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rm-node small{font-size:var(--fs-tag);line-height:1.15;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.rm-node small .ic{width:16px;height:16px}
+.rm-end.last{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 10px;border-radius:var(--r-act);background:#d3d6d7}
+.rm-end.last small{color:var(--mute)}
+.rm-gate{display:flex;flex-wrap:wrap;gap:4px}
+.rm-chip{font-size:var(--fs-tag);line-height:1.1;padding:3px 6px;border-radius:var(--r-info);background:rgba(60,70,80,.13);white-space:nowrap}
+.rm-you{position:absolute;top:-12px;right:8px;z-index:2;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-tag);line-height:1;padding:4px 7px;border-radius:var(--r-info);background:var(--nav-on);color:var(--nav-ink,#2a1a0e)}
+.rm-you .ic{width:16px;height:16px}
+.rm-bar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:var(--r-info);background:var(--px-well);color:var(--parch-ink,#2e2216);font-size:var(--fs-body)}
+.rm-bar>span{flex:1;min-width:0}
+.rm-bar .btn{flex:none}
+:root.type-hearthside #view .rm-drawer :is(.rm-t>b,.rm-pick>b,.rm-tn){font-family:var(--f-px)!important;font-size:var(--fs-ctl)!important;font-weight:400!important;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-flex;align-items:center;gap:4px}
+:root.type-hearthside #view .rm-drawer .rm-t>b .ic{width:16px;height:16px}
+#view .cw-next .kit-head .rm-open{margin-left:auto;flex:none;white-space:nowrap}
+.rm-flash{outline:3px solid var(--nav-on)!important;outline-offset:2px}
+html:not(.calm) .rm-flash{animation:rm-flash .5s ease-out 3}
+@keyframes rm-flash{50%{outline-color:transparent}}
+@media (max-width:860px){#view .rm-drawer{position:fixed;inset:8px;overflow:auto}.rm-body{grid-template-columns:1fr}.rm-road{grid-template-columns:1fr!important}.rm-road>*{grid-row:auto!important;grid-column:auto!important}.rm-path{display:none}}

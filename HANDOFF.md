@@ -1809,6 +1809,14 @@ levels; that needs play.
   creature's weak spot (by the engine's own Attack + weapon attack × type rule), else names the kind with a route;
   weapons carry ×1.5 / ×0.5 tags. `combat_board.js` exports `UI.boardSheet(inline)` and only reopens its pop-up when one
   is open. ui-fit opens the journal on short windows before checking the Stats tab (rule change).
+- **Combat: the road map drawer** (13 Dec 2026; `js/combat_roadmap.js`, css/hearthside.css end,
+  `tests/combat-roadmap.cjs`): `place()` runs after every combat render and `UI.updateEncounter`, adds the Road map
+  button to `.cw-next .kit-head` and keeps `section.rm-drawer` absolutely over `.combat-live` (rebuilt only when its
+  `sig()` changes). Keys: `area:<areaId>`, `mon:<areaId>:<monId>`, `foe:<id>`, `tower:<town>`. A pick in the town you
+  are in sets `UI.cwArea`/`UI.cwCreature` (and `UI.cwPeek` in a fight) or flashes the challenge tile; elsewhere it shows
+  a bar with Travel (`DQ.travel`) or, for a closed road, the map. Hooks for other files: `UI.rmAreaExtra(area)` (HTML
+  inside an area's stop) and `UI.rmSig()` (redraw when it changes). Also: the Where to fight title's 200px cap on
+  laptops applies only when the header carries the creature strip.
 - **Field guide links** (6 Dec 2026, owner: "on a chicken it still says 'fight it' and takes you to the combat"; `DQ.guideRoute`
   in js/guide_materials.js, `scripts/audit-guide-links.cjs`, `tests/guide-links.cjs`): one table says where every entry's button
   goes and selects it there. Hunting-ground animals say Hunt it and open Hunting with the animal selected (their full

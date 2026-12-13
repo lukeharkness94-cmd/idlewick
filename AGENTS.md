@@ -597,7 +597,13 @@ dated line to the history file.
   route to one; the worn weapon and Other weapons carry "×1.5 vs <creature>" or "×0.5 vs <creature>" tags for the
   creature in view, and the strip marks met creatures that are weak to (✓) or resist (✗) your hits. Under the stage:
   **This fight** (the next fight or boss, challenges out of a fight), **Abilities** (headed by the spell, the board
-  button, which opens the Tactics tab, and Manage) and **Food** ("+N HP each", auto-eat). Level tags are flat labels. Phones stack Where to fight, Your
+  button, which opens the Tactics tab, and Manage) and **Food** ("+N HP each", auto-eat). **The road map** (owner, 6 Dec 2026: "I like
+  B3's road map"; `js/combat_roadmap.js`, `tests/combat-roadmap.cjs`): Road map on This fight's heading opens a drawer
+  over the stage and the tray: the eight towns down the left (where you are, boss beaten, road open or closed), and the
+  chosen town's stops along a dashed road, three a row: its two areas with their level range and creatures (unmet ones
+  silhouettes), its challenges, boss and tower, and the road on with both ways through. A click selects: an area or
+  creature in Where to fight (over a running fight), a challenge or the boss under the stage, the tower's page. It never
+  starts a fight; a stop in another town waits for an explicit Travel. Escape or Close puts it away. Level tags are flat labels. Phones stack Where to fight, Your
   fighter, then This fight and Food. **The fight is a real exchange of blows** (owner, 28 Nov:
   "I want combat to feel immersive and like I'm watching a real fight between myself and these creatures";
   `js/combat_motion_rules.js` pure rules and the timings table `DQ.COMBAT_MOTION.T`, `js/combat_motion.js` drawing and
