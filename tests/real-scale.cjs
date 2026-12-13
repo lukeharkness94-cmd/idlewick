@@ -12,7 +12,7 @@
    by the fixture): the same checks on what the scenes actually draw: hunting a chicken, a red deer, a moose and a
    walrus; capturing a thimblefox and a griffin; the companion on the hearth's rug; the ranch's pens; the farm's
    livestock; every one at a whole-number multiple of its drawing, standing on the hero's ground line.
-   The fight stage (owner, 13 Dec 2026: "Paint each boss at its exact height"; same fixture, towers climbed): every boss,
+   The fight stage (owner, 13 Dec 2026: "Paint each boss at its exact height"; same fixture, towers climbed, each champion offered): every boss,
    mini-boss and tower floor, fought at 1920 x 1080 and 1280 x 720, stands within 3% of its real height (or 85% of its
    length, whichever asks for more) beside the hero unless the stage caps it, and shows its pixels at the hero's size. */
 const assert = require('node:assert/strict');
@@ -153,7 +153,7 @@ const { harness } = require('./engine-harness.cjs');
       await q.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
       const ids = await q.evaluate(() => { const Q = DQ, D = Q.data, S = Q.S; for (let i = 0; i < 12; i++) Q.closeModal(); S.tut.hidden = true; S.tut.prepareCombat = false; Object.assign(S.settings, { notify: false, muted: true, storyScenes: false });
         for (const sk of D.SKILLS) { S.unlocked[sk.id] = true; S.xp[sk.id] = D.XPF[99]; } S.towers = {}; for (const m of Object.values(D.MON)) if (m.tower) S.towers[m.tower.town] = 5; Q.fxDirty && Q.fxDirty(); S.hp = Q.maxHp();
-        Q.openingCombatNeed = () => null; Q.fightSupplyNeed = () => null; return Object.values(D.MON).filter(m => m.boss || m.mini).map(m => m.id); });
+        Q.openingCombatNeed = () => null; Q.fightSupplyNeed = () => null; S.beast = S.beast || {}; S.beast.kills = S.beast.kills || {}; for (const m of Object.values(D.MON)) if (m.champ) S.beast.kills[m.base] = 25; return Object.values(D.MON).filter(m => m.boss || m.mini).map(m => m.id); });
       assert.ok(ids.length >= 60, 'the bosses, mini-bosses and tower floors: ' + ids.length);
       const bad = [];
       for (const id of ids) {
