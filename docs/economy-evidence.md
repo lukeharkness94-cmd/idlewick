@@ -4,6 +4,8 @@ Re-run: `node scripts/sim-economy.cjs 24` (current tuning) and `node scripts/sim
 (pre-tuning values). The bot is a steady, sensible player: it rotates Fishing, Woodcutting and Mining every 15 minutes
 on the best node in its town, sells everything every 30 minutes, never spends, and reaches new towns at Hero-level
 checkpoints standing in for combat progress (combat itself is not simulated). It measures supply, not fun.
+`node scripts/sim-economy.cjs 24 --herb` adds the Herbalism gap: War Brewing studies and a farm of three plots picked
+every `FARM_EVERY` minutes (default 15), up to the first Potion of Might; docs/proposals.md §1 has its numbers.
 
 ## Coins in the purse (24 hours of active play)
 

@@ -237,11 +237,14 @@ D.CROPS = [
   ['potato', 'Potato', '#c9a46a', 1, 45, [3, 6], 8, 12, 3, 4],
   ['onion', 'Onion', '#e0c070', 5, 70, [3, 6], 12, 18, 4, 6],
   ['cabbage', 'Cabbage', '#8fcf6a', 10, 100, [3, 5], 18, 26, 6, 10],
+  /* Farming 14 (owner, 13 Dec 2026: sunbloom seeds in Mossbarrow too, so the first Potion of Might comes about 4 to 5
+     hours in; scripts/sim-economy.cjs --herb). Its XP sits on this rung; it keeps its worth and Gloomfen's seed price,
+     so the late uses (spice rack, Skyreach's terraces, field wards) cost what they did. */
+  ['sunbloom', 'Sunbloom', '#ffd84a', 14, 420, [2, 5], 21, 30, 70, 200],
   ['wheat', 'Wheat', '#e8c860', 15, 130, [4, 8], 22, 32, 5, 14],
   ['strawberry', 'Strawberry', '#e8506a', 22, 180, [4, 8], 30, 45, 10, 25],
   ['pumpkin', 'Pumpkin', '#ef8a3a', 30, 260, [2, 4], 45, 70, 30, 60],
   ['goldleaf', 'Goldleaf herb', '#e8d050', 40, 320, [2, 5], 60, 95, 45, 110],
-  ['sunbloom', 'Sunbloom', '#ffd84a', 50, 420, [2, 5], 80, 130, 70, 200],
   ['moonmelon', 'Moonmelon', '#a8c8ff', 65, 540, [2, 4], 110, 180, 140, 420],
   ['starfruit', 'Starfruit', '#fff0a0', 80, 720, [2, 4], 150, 260, 300, 900],
 ].map(([id, name, col, lvl, secs, yld, pxp, hxp, sell, seed]) => {
@@ -561,7 +564,7 @@ const arrows = (...ts) => ts.map(i => 'arrow_' + TIERS[i].id);
 const seeds = (...ids) => ids.map(c => 'seed_' + c);
 D.SHOPS = {
   willowbrook: ['bread', 'feather', 'rune', 'feed', 'ore_copper', ...seeds('potato', 'onion'), ...tools(1), ...metal(0), ...arrows(0), ...bows(0), ...robes(0)],
-  mossbarrow:  ['bread', 'feather', 'rune', 'feed', ...seeds('potato', 'onion', 'cabbage', 'wheat', 'strawberry', 'pumpkin'), ...tools(1, 2), ...metal(0, 1), ...arrows(0, 1), ...bows(0, 1), ...robes(0)],
+  mossbarrow:  ['bread', 'feather', 'rune', 'feed', ...seeds('potato', 'onion', 'cabbage', 'sunbloom', 'wheat', 'strawberry', 'pumpkin'), ...tools(1, 2), ...metal(0, 1), ...arrows(0, 1), ...bows(0, 1), ...robes(0)],
   saltmere:    ['bread', 'feather', 'rune', 'feed', ...seeds('cabbage', 'wheat'), ...tools(1, 2), ...metal(1), ...arrows(0, 1), ...bows(1), ...robes(1)],
   ironpeak:    ['bread', 'feather', 'rune', 'feed', ...seeds('pumpkin', 'goldleaf'), ...tools(2, 3), ...metal(2), ...arrows(2), ...bows(2), ...robes(1, 2)],
   gloomfen:    ['bread', 'feather', 'rune', 'feed', ...seeds('goldleaf', 'sunbloom'), ...tools(3, 4), ...metal(3), ...arrows(3), ...bows(3, 4), ...robes(2, 3)],
@@ -570,6 +573,9 @@ D.SHOPS = {
   hollow:      ['bread', 'feather', 'rune', 'feed', ...seeds('starfruit'), ...tools(5), ...metal(6), ...arrows(6), ...bows(6), ...robes(3)],
 };
 Object.values(ITEMS).forEach(it => { if (!it.buy) it.buy = Math.max(1, Math.ceil(it.val * 2.5)); });
+/* a few wares cost more in one town than where they are grown (owner, 13 Dec 2026: Mossbarrow sells sunbloom seeds dearer
+   than Gloomfen); DQ.buyPrice reads it for the town you stand in */
+D.TOWN_PRICE = { mossbarrow: { seed_sunbloom: 300 } };
 
 /* ---------- Quests ---------- */
 const Q = (id, town, name, giver, adv, req, blurb, obj, reward) => ({ id, town, name, giver, adv, req, blurb, obj, reward });

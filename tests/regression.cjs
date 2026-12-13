@@ -1036,6 +1036,13 @@ test('Herbalism gap (13 Dec 2026): War Brewing is Tier I research, and The Still
   S.q.seeds_of_hope={s:'done',p:[]};S.q.mb_stillroom={s:'active',p:[0,0]};
   q.qev('harvest','onion');q.qev('harvest','onion');q.qev('brew','reed_bait');assert.equal(S.q.mb_stillroom.s,'active','not ready until both parts are done');
   q.qev('brew','reed_bait');assert.equal(S.q.mb_stillroom.s,'ready','two onion harvests and two batches of reed bait finish it');
+  /* sunbloom seeds in Mossbarrow too (owner, 13 Dec 2026): dearer there than in Gloomfen, and the crop grows from Farming 14 */
+  assert.equal(D.CROP.sunbloom.lvl,14,'sunbloom grows from Farming 14');
+  assert.equal(D.CROPS.filter(c=>c.lvl===D.CROP.sunbloom.lvl).length,1,'its level is its own on the crop ladder');
+  for(const t of ['mossbarrow','gloomfen'])assert.ok(D.SHOPS[t].includes('seed_sunbloom'),t+' sells sunbloom seeds');
+  S.coins=1000;S.town='gloomfen';const glo=q.buyPrice('seed_sunbloom');S.town='mossbarrow';const mos=q.buyPrice('seed_sunbloom');
+  assert.ok(mos>glo,'Mossbarrow asks more ('+mos+') than Gloomfen ('+glo+')');assert.ok(q.buy('seed_sunbloom',1));assert.equal(S.coins,1000-mos,'and charges what it asks');
+  S.town='gloomfen';assert.equal(q.buyPrice('seed_potato'),D.ITEMS.seed_potato.buy,'other wares keep one price');
 });
 test('the new skills unlock from things you make, and each has a purpose: planks in projects and furniture, sea legs, befriending with traps', () => {
   const {q,load}=harness();load('creatures_expanded');load('lore');load('hunting');load('skills_new_data');load('skills_new');const D=q.data,S=q.S;for(const k of ['carpentry','sailing','beastmastery'])S.xp[k]=S.xp[k]||0;

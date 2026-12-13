@@ -1007,7 +1007,7 @@ DQ.skillTeacher = sk => { const s = D.SK[sk]; if (!s) return ''; const q = s.que
      and locked chests found while away can be picked safely (DQ.pickChance);
    - Signature hauls: each target's special item turns up more often the further your level is above the target. */
 DQ.thiefLvl = () => DQ.skillUnlocked && DQ.skillUnlocked('thieving') ? DQ.lvl('thieving') : 0;
-DQ.buyPrice = id => { const it = D.ITEMS[id]; return it ? Math.max(1, Math.round(it.buy * (1 - .0015 * DQ.thiefLvl()))) : 0; };
+DQ.buyPrice = id => { const it = D.ITEMS[id]; if (!it) return 0; const base = ((D.TOWN_PRICE || {})[S().town] || {})[id] || it.buy; return Math.max(1, Math.round(base * (1 - .0015 * DQ.thiefLvl()))); };
 DQ.sellPrice = id => { const it = D.ITEMS[id]; return it ? Math.round((it.val || 0) * (1 + .002 * DQ.thiefLvl())) : 0; };
 DQ.pickChance = () => clamp(.45 + DQ.thiefLvl() * .01, .45, .97);
 DQ.buy = (id, qty = 1) => {

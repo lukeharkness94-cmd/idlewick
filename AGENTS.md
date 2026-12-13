@@ -1144,7 +1144,9 @@ dated line to the history file.
   the lowland towns and seasonal touches in the hearth. Visual only; no seasonal recipes or balance without the owner.
 - **Connected systems** (docs/connected-systems.md, docs/cross-skill-update.md, docs/base-game-equipment.md): shop
   tonic 30 min, one per 6 game hours; brewing 3 bottles × 60 min; War Brewing (Potion of Might) is Tier I research
-  (owner, 13 Dec 2026), and Granny Bramble's errand The Stillroom Shelf pays Herbalism materials, two sunbloom among them; refits cost 75 coins + 5 runes per rank and consume the
+  (owner, 13 Dec 2026), and Granny Bramble's errand The Stillroom Shelf pays Herbalism materials, two sunbloom among them;
+  sunbloom (the Might potion's crop) grows from Farming 14, and its seeds are sold in Mossbarrow at 300 coins as well as
+  Gloomfen and Emberfall at 200 (`D.TOWN_PRICE`; owner, 13 Dec 2026); refits cost 75 coins + 5 runes per rank and consume the
   source enchantments; each tower has its own preparation profile (`js/preparation_roles.js`); secret recipes may output
   existing items and `DQ.migrateDiscoveries` grants ones earned by mastery; plots keep a saved next crop. Purchases,
   brewing, claims and choices save atomically and roll back on a failed save; forecasts never change anything.
