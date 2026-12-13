@@ -68,7 +68,7 @@ Two 180-minute Home-guided replays on main (`KITS=sword` and `KITS=staff`, kitch
 
 ## December review build
 
-The staged branch adds the offline taper, queue recovery, optional decision deferral, separate First Steps objectives and the post-Grubnash Goal Board. Follow [the December review build notes](docs/muse-december-build.md) for scope, evidence and the remaining build order.
+The staged branch adds the offline taper, queue recovery, optional decision deferral, separate First Steps objectives and the post-Grubnash Goal Board (its long-term slot is the player's pick since 13 Dec 2026: `js/hearthside.js` `LONG`, `S.goalLong`, `DQ.goalLong`). Follow [the December review build notes](docs/muse-december-build.md) for scope, evidence and the remaining build order.
 
 ## Product direction — preserve these decisions
 

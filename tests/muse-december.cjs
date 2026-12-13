@@ -58,6 +58,15 @@ const { chromium } = require('playwright');
     const fit = await board.boundingBox();
     assert.ok(fit.x >= 0 && fit.x + fit.width <= 1280 && fit.y + fit.height <= 720, JSON.stringify(fit));
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'muse-goal-board-1280x720.png') });
+    /* the long-term slot is the player's pick (review A4, 13 Dec 2026): Trophy Hall by default, saved, its live count opens its page */
+    assert.equal(await page.evaluate(() => DQ.goalLong()), 'trophies');
+    await board.locator('[data-dd="goal-long"] .lw-dd-btn').click();
+    await page.locator('[data-dd="goal-long"] .lw-dd-opt[data-value="achievements"]').click();
+    const long = await page.evaluate(() => ({ saved: JSON.parse(DQ.storage.getItem('dashboard-quest-save-v2')).goalLong,
+      count: document.querySelector('.home-long [data-do="go"]')?.textContent.trim(), page: document.querySelector('.home-long [data-do="go"]')?.dataset.a,
+      want: DQ.data.ACH.filter(a => DQ.S.ach?.[a.id]).length + ' / ' + DQ.data.ACH.length }));
+    assert.deepEqual([long.saved, long.page, long.count], ['achievements', 'achievements', long.want]);
+    await page.evaluate(() => DQ.ui.DO.goallong('', 'trophies'));
     await board.getByRole('button', { name: 'Dismiss suggestion' }).click();
     await board.getByRole('button', { name: 'Show suggestion' }).waitFor();
     assert.ok(await page.evaluate(() => JSON.parse(DQ.storage.getItem('dashboard-quest-save-v2')).homeDismissedSuggestion));

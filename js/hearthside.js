@@ -60,9 +60,29 @@ const boardTracks = () => {
   ? `<button class="btn sm" data-do="openproject" data-a="${esc(S().pinnedProject)}">${esc(project.name)}</button>`
   : quest ? `<button class="btn sm" data-do="openquest" data-a="${esc(quest.id)}">${esc(quest.name)}</button>`
   : '<button class="btn sm" data-do="go" data-a="quests">Choose a quest to pin</button>';
- const trophies = Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length;
- const total = D.MONLIST.filter(monster => monster.boss || monster.mini).length;
- return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div><b>Long-term</b><button class="btn sm" data-do="go" data-a="museum">Trophy Hall · ${trophies} / ${total}</button></div></div>`;
+ const id = Q.goalLong(), t = LONG[id], c = t.count();
+ const pick = U.dropdown ? U.dropdown({ id: 'goal-long', label: 'Long-term', value: id, act: { do: 'goallong', a: '' },
+   options: Object.entries(LONG).map(([k, x]) => { const n = x.count(); return { value: k, label: x.label, icon: ico(x.ic), note: `${Q.fmt(n.have)} / ${Q.fmt(n.need)}` }; }) }) : `<b>Long-term</b>`;
+ return `<div class="home-board-tracks"><div><b>Pinned</b>${pin}</div><div class="home-long">${pick}<button class="btn sm" data-do="go" data-a="${t.page}" aria-label="Open ${esc(t.label)}">${ico(t.ic)}${Q.fmt(c.have)} / ${Q.fmt(c.need)}</button></div></div>`;
+};
+/* the Goal Board's long-term slot (owner, review A4, 13 Dec 2026: "an achievement or collection track the player picks"):
+   each track is a real count read from the save and opens its own page; the pick is saved in S.goalLong, Trophy Hall
+   until the player chooses */
+const LONG = {
+ trophies: { label: 'Trophy Hall', ic: 'trophy', page: 'museum', count: () => ({ have: Object.keys(S().museum?.got || {}).filter(key => key.startsWith('t:')).length, need: D.MONLIST.filter(m => m.boss || m.mini).length }) },
+ achievements: { label: 'Achievements', ic: 'medal', page: 'achievements', count: () => ({ have: D.ACH.filter(a => S().ach?.[a.id]).length, need: D.ACH.length }) },
+ wings: { label: 'Museum wings', ic: 'museum', page: 'museum', count: () => { const w = Q.museumProgress ? Q.museumProgress() : []; return { have: w.filter(x => x.done).length, need: w.length || (D.WINGS || []).length }; } },
+ beasts: { label: 'Beasts kept', ic: 'paw', page: 'collection', count: () => { const all = Q.collectiblePets ? Q.collectiblePets() : D.PETS.filter(p => p.collectible); return { have: all.filter(p => S().pets.owned[p.id]).length, need: all.length }; } },
+ guide: { label: 'Creatures met', ic: 'book', page: 'bestiary', count: () => { const all = D.MONLIST.filter(m => !m.tower && !(Q.isAnimal && Q.isAnimal(m.id))); return { have: all.filter(m => (S().beast.kills[m.id] || 0) > 0).length, need: all.length }; } }
+};
+Q.goalLongTracks = LONG;
+Q.goalLong = () => Object.hasOwn(LONG, S().goalLong || '') ? S().goalLong : 'trophies';
+U.DO.goallong = (_, value) => {
+ if (!Object.hasOwn(LONG, value) || !goalBoardUnlocked()) return;
+ const state = S(), old = state.goalLong;
+ state.goalLong = value;
+ if (!Q.save()) state.goalLong = old;
+ U.render(false);
 };
 const homeGlance = () => {
  const town = D.TOWN[S().town], main = Q.mainQuestProgress?.(), board = goalBoardUnlocked();
