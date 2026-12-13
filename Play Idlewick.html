@@ -7216,11 +7216,13 @@ body[data-hub="town"]{--hub-tab:var(--tab-town)}body[data-hub="journal"]{--hub-t
    docs/combat-motion.md). Each fighter is a box the size of its drawing at its own whole-number scale (--cm-k: the hero
    at the stage's scale, each creature by its real size beside a six-foot hero), a contact shadow, and a root that moves
    (transform only) holding a canvas drawn at the drawing's own pixels and shown pixelated at that whole-number scale.
-   The fighters face each other across a real gap (--cm-x, set by the layout), and hit numbers ride over each one's head. */
+   The fighters face each other across a real gap (--cm-x, set by the layout), and hit numbers ride over each one's head.
+   A boss painted at its exact height (13 Dec 2026) has a fractional --cm-k; its canvas is laid out in its own art
+   pixels instead (--cm-pk the hero's art pixel in page px, --cm-pl, --cm-pb, --cm-pcw, --cm-pch in art px). */
 #view .encounter-arena .avatar.cm-on::before{display:none!important}
 #view .encounter-arena .avatar .cm-fighter{position:relative!important;display:block!important;flex:none;width:calc(var(--cm-w) * var(--cm-k) * 1px)!important;height:calc(var(--cm-h) * var(--cm-k) * 1px)!important;line-height:0;overflow:visible;z-index:1}
 #view .encounter-arena .cm-fighter .cm-root{position:absolute;inset:0;display:block;pointer-events:none}
-#view .encounter-arena .cm-fighter .cm-px{position:absolute;display:block;left:calc(var(--cm-l) * var(--cm-k) * 1px);bottom:calc(var(--cm-b) * var(--cm-k) * 1px);width:calc(var(--cm-cw) * var(--cm-k) * 1px)!important;height:calc(var(--cm-ch) * var(--cm-k) * 1px)!important;max-width:none!important;image-rendering:pixelated;image-rendering:crisp-edges;visibility:hidden}
+#view .encounter-arena .cm-fighter .cm-px{position:absolute;display:block;left:calc(var(--cm-pl, var(--cm-l)) * var(--cm-pk, var(--cm-k)) * 1px);bottom:calc(var(--cm-pb, var(--cm-b)) * var(--cm-pk, var(--cm-k)) * 1px);width:calc(var(--cm-pcw, var(--cm-cw)) * var(--cm-pk, var(--cm-k)) * 1px)!important;height:calc(var(--cm-pch, var(--cm-ch)) * var(--cm-pk, var(--cm-k)) * 1px)!important;max-width:none!important;image-rendering:pixelated;image-rendering:crisp-edges;visibility:hidden}
 #view .encounter-arena .cm-fighter.cm-ready .cm-px{visibility:visible}
 #view .encounter-arena .cm-fighter .cm-fallback{position:absolute;left:0;bottom:0;width:calc(var(--cm-w, 24) * var(--cm-k, 5) * 1px)!important;height:calc(var(--cm-h, 32) * var(--cm-k, 5) * 1px)!important;max-width:none!important;image-rendering:pixelated}
 #view .encounter-arena .cm-foe .cm-fallback{transform:scaleX(-1);object-fit:contain}
@@ -13580,14 +13582,22 @@ const sphere = (nx, ny) => { const d = nx * nx + ny * ny, nz = Math.sqrt(Math.ma
 /* drawn at k times the detail: inside atScale(k, fn) every Spr(w, h) is a (w*k) x (h*k) canvas that takes the same
    drawing calls in the original coordinates. Ellipses and polygons are rasterised afresh at the finer grid (smoother
    curves, sphere light, a one-pixel outline); dots and fixed pixels become k x k blocks. Used for the larger versions of
-   mini-bosses and tower bosses on the combat stage (pixel_bosses.js). */
+   mini-bosses and tower bosses on the combat stage (pixel_bosses.js).
+   The detail may be fractional (owner, 13 Dec 2026: "Paint each boss at its exact height"; only the fight stage asks
+   for it, fineUrl(.., frac)): a design pixel x is then the fine pixels whose centres fall in it, ceil(x*k - .5) up to
+   ceil((x+1)*k - .5) - 1 (fineEdge), so neighbouring blocks never overlap or leave a gap, and a canvas is
+   fineEdge(w) wide. At a whole-number k that is x*k to x*k + k - 1, as it always was. */
 let SCALE = 1;
-function Spr(w, h) { return SCALE > 1 ? fineSpr(w, h, SCALE) : rawSpr(w, h); }
+const fineEdge = (x, k) => Math.ceil(x * k - .5);
+/* the detail a painter made now works at: the running scale, a whole number unless the stage asked for a fraction */
+const detailNow = () => (Math.abs(SCALE - Math.round(SCALE)) > 1e-6 ? SCALE : Math.max(1, Math.round(SCALE)));
+function Spr(w, h) { const k = detailNow(); return k !== 1 ? fineSpr(w, h, k) : rawSpr(w, h); }
 function fineSpr(w, h, k) {
-  const b = rawSpr(w * k, h * k), blk = (x, y, f) => { x = (x | 0) * k; y = (y | 0) * k; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) f(x + i, y + j); };
+  const E = x => fineEdge(x, k), kb = Math.max(1, Math.round(k)); /* a stroke's width: one design pixel, in whole fine pixels */
+  const b = rawSpr(E(w), E(h)), blk = (x, y, f) => { x |= 0; y |= 0; const X1 = E(x + 1), Y1 = E(y + 1); for (let Y = E(y); Y < Y1; Y++) for (let X = E(x); X < X1; X++) f(X, Y); };
   const s = {
     w, h, big: b, fine: k, px: b.px,
-    at: (x, y) => b.at((x | 0) * k, (y | 0) * k),
+    at: (x, y) => b.at(E(x | 0), E(y | 0)),
     dot(x, y, r) { blk(x, y, (X, Y) => b.dot(X, Y, r)); },
     fix(x, y, c) { blk(x, y, (X, Y) => b.fix(X, Y, c)); },
     tone(x, y, r, lv) { blk(x, y, (X, Y) => b.tone(X, Y, r, lv)); },
@@ -13597,12 +13607,12 @@ function fineSpr(w, h, k) {
       for (let Y = Math.floor((Cy - RY) * k); Y <= Math.ceil((Cy + RY) * k); Y++) for (let X = Math.floor((Cx - RX) * k); X <= Math.ceil((Cx + RX) * k); X++) {
         const nx = ((X + .5) / k - Cx) / RX, ny = ((Y + .5) / k - Cy) / RY; if (nx * nx + ny * ny > 1) continue; lit ? b.tone(X, Y, r, sphere(nx, ny)) : b.dot(X, Y, r); }
       return s; },
-    line(x0, y0, x1, y1, r, fixC) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * k; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * k), Y = Math.round((y0 + (y1 - y0) * i / n) * k);
-      for (let j = 0; j < k; j++) for (let q = 0; q < k; q++) fixC ? b.fix(X + q, Y + j, fixC) : b.dot(X + q, Y + j, r); } return s; },
+    line(x0, y0, x1, y1, r, fixC) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * k); for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * k), Y = Math.round((y0 + (y1 - y0) * i / n) * k);
+      for (let j = 0; j < kb; j++) for (let q = 0; q < kb; q++) fixC ? b.fix(X + q, Y + j, fixC) : b.dot(X + q, Y + j, r); } return s; },
     poly(pts, r) { b.poly(pts.map(([x, y]) => [x * k, y * k]), r); return s; },
     grid(rows, map, ox = 0, oy = 0) { rows.forEach((row, j) => [...row].forEach((ch, i) => { const v = map[ch]; if (!v) return; typeof v === 'string' ? s.fix(ox + i, oy + j, v) : s.dot(ox + i, oy + j, v); })); return s; },
     mirrorX() { b.mirrorX(); return s; },
-    stamp(o, ox, oy) { if (o.big) b.stamp(o.big, ox * k, oy * k); else for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const p = o.px[y * o.w + x]; if (p) blk(ox + x, oy + y, (X, Y) => { if (X >= 0 && Y >= 0 && X < b.w && Y < b.h) b.px[Y * b.w + X] = p; }); } return s; },
+    stamp(o, ox, oy) { if (o.big) b.stamp(o.big, E(ox), E(oy)); else for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const p = o.px[y * o.w + x]; if (p) blk(ox + x, oy + y, (X, Y) => { if (X >= 0 && Y >= 0 && X < b.w && Y < b.h) b.px[Y * b.w + X] = p; }); } return s; },
     render: o => b.render(o)
   };
   return s;
@@ -13729,12 +13739,13 @@ const natOf = el => { if (!el) return [0, 0]; const src = el.currentSrc || el.sr
    size); fineCanvas gives a scene painter a k-times canvas with its context scaled. On by default;
    localStorage['idlewick.fine'] = '0' is a debug off-switch for comparing with the old chunky pixels. */
 const FINE = (() => { try { return !(typeof localStorage !== 'undefined' && localStorage.getItem('idlewick.fine') === '0'); } catch (e) { return true; } })();
-const fineK = k => (FINE && k > 1 ? Math.round(k) : 1);
-const fineUrl = (key, k, make, o) => { k = fineK(k); if (k === 1) return url(key, make, o);
+/* frac (the fight stage only): keep a fractional detail, to a 32nd, so a boss is painted at its exact height */
+const fineK = (k, frac) => (!FINE || !(k > 0) ? 1 : frac ? Math.max(.25, Math.round(k * 32) / 32) : k > 1 ? Math.round(k) : 1);
+const fineUrl = (key, k, make, o, frac) => { k = fineK(k, frac); if (k === 1) return url(key, make, o);
   const fk = 'fine' + k + ':' + key; if (cache.has(fk)) return cache.get(fk);
   const was = SCALE; SCALE = was * k; let s; try { s = make(); } finally { SCALE = was; }
   let u = null; if (s) { const b = s.big || s, c = toCanvas(b, o); u = c.toDataURL(); const lw = s.big ? s.w : Math.round(c.width / k), lh = s.big ? s.h : Math.round(c.height / k); logical.set(u, [lw, lh]);
-    if (lw <= 64 && lh >= 20 && lh <= 64 && !boxes.has(u)) boxes.set(u, { fc: c, k }); }
+    if (Number.isInteger(k) && lw <= 64 && lh >= 20 && lh <= 64 && !boxes.has(u)) boxes.set(u, { fc: c, k }); }
   cache.set(fk, u); return u; };
 /* a least-recently-used cache of drawn canvases, held to a budget in bytes (fine drawings are k x k times bigger):
    get() refreshes an entry, set() evicts the oldest until the budget holds. bytesOf counts canvases at 4 bytes a pixel. */
@@ -14139,7 +14150,7 @@ const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, plat
 DQ.pixelArt = {
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
   EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
-  FINE, fineK, fineUrl, fineCanvas, fineness, setLogical, natOf, lru, fineLog, fineNote, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE,
+  FINE, fineK, fineUrl, fineCanvas, fineness, setLogical, natOf, lru, fineLog, fineNote, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE, detailNow, fineEdge,
   sprite: (name, ...args) => url(name + ':' + args.join(','), () => SPRITES[name](...args)),
   heroUrl: (o) => url('hero:' + JSON.stringify(o), () => hero(o)),
   heroSideUrl: (o) => fineUrl('heroside:' + JSON.stringify(o), 3, () => heroSide(o)), /* shown at 3x in work scenes */
@@ -15810,33 +15821,39 @@ const ramp = (base, o = {}) => { const cool = o.cool || '#1a1838', warm = o.warm
    bevels, edge light and the outline are rasterised on the fine grid (one fine pixel of outline, as on the 64 x 64
    items); set, dot and fix fill K x K blocks, so eyes and painted marks keep their designed size. Helpers that walk
    the grid use s.K, s.W, s.H, s.gf (fine read) and s.at(X, Y) (a fine pixel's logical coordinates). K = 1 is the
-   original painter, pixel for pixel. The result's .big is the fine drawing (A.toCanvas draws it). */
+   original painter, pixel for pixel. The result's .big is the fine drawing (A.toCanvas draws it).
+   K may be fractional (owner, 13 Dec 2026: "Paint each boss at its exact height"; only the fight stage asks for it): a
+   logical pixel x is then the fine pixels whose centres fall in it, E(x) = ceil(x*K - .5) up to E(x + 1) - 1 (blocks of
+   two or three fine pixels side by side, never overlapping), the grid is E(w) x E(h), and a stroke is round(K) wide. At
+   a whole-number K, E(x) = x*K: the painter is unchanged. */
 class P {
-  constructor(w, h) { const K = this.K = Math.max(1, Math.round(A.scaleNow ? A.scaleNow() : 1)); this.w = w; this.h = h; this.W = w * K; this.H = h * K;
+  constructor(w, h) { const K = this.K = A.detailNow ? A.detailNow() : Math.max(1, Math.round(A.scaleNow ? A.scaleNow() : 1)); this.w = w; this.h = h; this.W = this.E(w); this.H = this.E(h);
     this.m = new Array(this.W * this.H).fill(null); this.l = new Array(this.W * this.H).fill(2); this.mats = []; this.fixed = new Map();
-    if (K > 1) { const self = this; this.big = { w: this.W, h: this.H, render: () => self.renderFine() }; } }
+    if (K !== 1) { const self = this; this.big = { w: this.W, h: this.H, render: () => self.renderFine() }; } }
+  /* the first fine pixel of logical pixel x (pixelart.js fineEdge) */
+  E(x) { return Math.ceil(x * this.K - .5); }
   mat(base, o) { this.mats.push(Array.isArray(base) ? base : ramp(base, o)); return this.mats.length - 1; }
   sf(X, Y, m, l) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return; const i = Y * this.W + X; this.m[i] = m; this.l[i] = l; this.fixed.delete(i); }
   gf(X, Y) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return null; return this.m[Y * this.W + X]; }
-  at(X, Y) { return [Math.floor(X / this.K), Math.floor(Y / this.K)]; }
-  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const K = this.K; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) this.sf(x * K + i, y * K + j, m, l); }
-  get(x, y) { x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null; return this.m[y * this.K * this.W + x * this.K]; }
-  fix(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const K = this.K;
-    for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) { const i = (y * K + j) * this.W + x * K + q; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); } }
+  at(X, Y) { return [Math.floor((X + .5) / this.K), Math.floor((Y + .5) / this.K)]; }
+  set(x, y, m, l = 2) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const X1 = this.E(x + 1), Y1 = this.E(y + 1); for (let Y = this.E(y); Y < Y1; Y++) for (let X = this.E(x); X < X1; X++) this.sf(X, Y, m, l); }
+  get(x, y) { x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null; return this.m[Math.min(this.E(y), this.H - 1) * this.W + Math.min(this.E(x), this.W - 1)]; }
+  fix(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const X1 = this.E(x + 1), Y1 = this.E(y + 1);
+    for (let Y = this.E(y); Y < Y1; Y++) for (let X = this.E(x); X < X1; X++) { const i = Y * this.W + X; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); } }
   ff(X, Y, c) { if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return; const i = Y * this.W + X; if (this.m[i] == null) this.m[i] = -1; this.fixed.set(i, c); }
   ell(cx, cy, rx, ry, m, o = {}) { const K = this.K; for (let Y = Math.floor((cy - ry) * K); Y <= Math.ceil((cy + ry) * K); Y++) for (let X = Math.floor((cx - rx) * K); X <= Math.ceil((cx + rx) * K); X++) {
     const nx = ((X + .5) / K - cx) / rx, ny = ((Y + .5) / K - cy) / ry, d = nx * nx + ny * ny; if (d > 1) continue; this.sf(X, Y, m, o.flat != null ? o.flat : A.sphere(nx, ny)); } }
-  rect(x, y, w, h, m, o = {}) { const K = this.K; x = Math.round(x) * K; y = Math.round(y) * K; w = Math.round(w * K); h = Math.round(h * K);
+  rect(x, y, w, h, m, o = {}) { const K = this.K; x = this.E(Math.round(x)); y = this.E(Math.round(y)); w = Math.round(w * K); h = Math.round(h * K);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let lv = o.flat != null ? o.flat : 2; if (o.flat == null) { if (j === 0 || i === 0) lv = 3; if (j === h - 1 || i === w - 1) lv = 1; } this.sf(x + i, y + j, m, lv); } }
   poly(pts, m, o = {}) { const K = this.K, Pt = pts.map(([a, b]) => [a * K, b * K]), xs = Pt.map(p => p[0]), ys = Pt.map(p => p[1]); const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
     const n = Pt.length, PX = Pt.map(p => p[0]), PY = Pt.map(p => p[1]), lv = o.flat != null ? o.flat : 2;
     for (let y = y0; y <= y1; y++) { const yc = y + .5; for (let x = x0; x <= x1; x++) { let inside = false; for (let i = 0, j = n - 1; i < n; j = i++) { const xi = PX[i], yi = PY[i], xj = PX[j], yj = PY[j]; if ((yi > yc) !== (yj > yc) && x + .5 < (xj - xi) * (yc - yi) / (yj - yi) + xi) inside = !inside; }
       if (inside) this.sf(x, y, m, lv); } } }
-  /* a one-pixel stroke: K fine pixels wide, placed on the fine grid so diagonals step finely */
+  /* a one-pixel stroke: K fine pixels wide (round(K) at a fractional K), placed on the fine grid so diagonals step finely */
   line(x0, y0, x1, y1, m, lv = 2) { const K = this.K; if (K === 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, m, lv); return; }
-    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K; for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let j = 0; j < K; j++) for (let q = 0; q < K; q++) this.sf(X + q, Y + j, m, lv); } }
-  thick(x0, y0, x1, y1, m, w = 2) { const K = this.K, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K;
-    for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let a = 0; a < w * K; a++) for (let j = 0; j < K; j++) this.sf(X + a, Y + j, m, a === 0 ? 3 : a === w * K - 1 ? 1 : 2); } }
+    const kb = Math.max(1, Math.round(K)), n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K); for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let j = 0; j < kb; j++) for (let q = 0; q < kb; q++) this.sf(X + q, Y + j, m, lv); } }
+  thick(x0, y0, x1, y1, m, w = 2) { const K = this.K, kb = Math.max(1, Math.round(K)), wk = Math.max(1, Math.round(w * K)), n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K);
+    for (let i = 0; i <= n; i++) { const X = Math.round((x0 + (x1 - x0) * i / n) * K), Y = Math.round((y0 + (y1 - y0) * i / n) * K); for (let a = 0; a < wk; a++) for (let j = 0; j < kb; j++) this.sf(X + a, Y + j, m, a === 0 ? 3 : a === wk - 1 ? 1 : 2); } }
   dot(x, y, m, lv) { this.set(x, y, m, lv); }
   /* edge light for flat shapes: lit where open to the top left, shaded where open to the bottom right (one fine pixel) */
   edges(m) { for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) { if (this.gf(x, y) !== m) continue; const i = y * this.W + x;
@@ -15846,10 +15863,10 @@ class P {
     if (n.length) add.push([x, y, n[0]]); } for (const [x, y, m] of add) { this.m[y * this.W + x] = m; this.l[y * this.W + x] = 0; } }
   renderFine() { const out = new Array(this.W * this.H).fill(null); for (let i = 0; i < out.length; i++) { if (this.fixed.has(i)) out[i] = this.fixed.get(i); else if (this.m[i] != null && this.m[i] >= 0) out[i] = this.mats[this.m[i]][this.l[i]]; } return out; }
   /* at K = 1 the drawing itself; at K > 1 each logical pixel's top-left fine pixel (the fine drawing is .big) */
-  render() { const f = this.renderFine(); if (this.K === 1) return f; const out = new Array(this.w * this.h); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) out[y * this.w + x] = f[y * this.K * this.W + x * this.K]; return out; }
+  render() { const f = this.renderFine(); if (this.K === 1) return f; const out = new Array(this.w * this.h); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) out[y * this.w + x] = f[Math.min(this.E(y), this.H - 1) * this.W + Math.min(this.E(x), this.W - 1)]; return out; }
 }
 /* walk every fine pixel of material m: f(x, y, light) in logical coordinates, returning a new light step or null */
-const grainOf = (s, m, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] !== m) continue; const v = f(Math.floor(X / K), Math.floor(Y / K), s.l[i], (X + .5) / K - .5, (Y + .5) / K - .5); if (v != null) s.l[i] = v; } }; /* the last two: the fine pixel's own position, for lighting */
+const grainOf = (s, m, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] !== m) continue; const v = f(Math.floor((X + .5) / K), Math.floor((Y + .5) / K), s.l[i], (X + .5) / K - .5, (Y + .5) / K - .5); if (v != null) s.l[i] = v; } }; /* the last two: the fine pixel's own position, for lighting */
 A.bossGrain = grainOf;
 /* the fine finish (owner, 5 Dec 2026, one pixel size): what set, dot, fix and hand-placed rows paint fills whole
    K x K blocks, so eyes, teeth, studs and painted marks would still step in old-size stairs on a fine drawing. After
@@ -15858,19 +15875,21 @@ A.bossGrain = grainOf;
    block's top-left corner takes it on a 45-degree line, and so on), so stairs of blocks become fine diagonals; other
    convex corners (a lone eye, a glint, a stud, a tooth) are rounded off a little at K 3 and up. It only moves colours between neighbours: no new colour,
    palette or silhouette, and K = 1 (cards, menus, the 1x drawings) is untouched, pixel for pixel. */
-const smoothFine = (src, W, H, K) => { if (!(K > 1)) return src; const out = src.slice(), bw = Math.floor(W / K), bh = Math.floor(H / K), half = K / 2, dotR = K / 4, U = {};
+const smoothFine = (src, W, H, K) => { if (!(K > 1)) return src; const out = src.slice(), U = {}, E = x => Math.ceil(x * K - .5); /* a fractional K: blocks of uneven size (pixelart.js fineEdge) */
   const at = (X, Y) => (X < 0 || Y < 0 || X >= W || Y >= H) ? null : src[Y * W + X];
-  /* one colour along a run of K fine pixels, or U when it is mixed */
-  const run = (X, Y, dx, dy) => { const v = at(X, Y); for (let i = 1; i < K; i++) if (at(X + dx * i, Y + dy * i) !== v) return U; return v; };
-  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) { const X0 = bx * K, Y0 = by * K, c = src[Y0 * W + X0]; let one = true;
-    for (let j = 0; j < K && one; j++) for (let i = 0; i < K; i++) if (src[(Y0 + j) * W + X0 + i] !== c) { one = false; break; }
+  /* one colour along a run of n fine pixels, or U when it is mixed */
+  const run = (X, Y, dx, dy, n) => { const v = at(X, Y); for (let i = 1; i < n; i++) if (at(X + dx * i, Y + dy * i) !== v) return U; return v; };
+  for (let by = 0; E(by + 1) <= H; by++) for (let bx = 0; E(bx + 1) <= W; bx++) { const X0 = E(bx), Y0 = E(by), kw = E(bx + 1) - X0, kh = E(by + 1) - Y0, c = src[Y0 * W + X0]; let one = true;
+    if (kw < 2 || kh < 2) continue;
+    for (let j = 0; j < kh && one; j++) for (let i = 0; i < kw; i++) if (src[(Y0 + j) * W + X0 + i] !== c) { one = false; break; }
     if (!one) continue;
-    const n = run(X0, Y0 - 1, 1, 0), s = run(X0, Y0 + K, 1, 0), w = run(X0 - 1, Y0, 0, 1), e = run(X0 + K, Y0, 0, 1);
-    const cut = (v, f) => { for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) if (f(i, j)) out[(Y0 + j) * W + X0 + i] = v; };
+    const kk = (kw + kh) / 2, half = kk / 2, dotR = kk / 4;
+    const n = run(X0, Y0 - 1, 1, 0, kw), s = run(X0, Y0 + kh, 1, 0, kw), w = run(X0 - 1, Y0, 0, 1, kh), e = run(X0 + kw, Y0, 0, 1, kh);
+    const cut = (v, f) => { for (let j = 0; j < kh; j++) for (let i = 0; i < kw; i++) if (f(i, j)) out[(Y0 + j) * W + X0 + i] = v; };
     /* each corner: a full 45-degree cut where EPX takes it, else (K 3 and up) a small round-off of a convex corner */
-    const corner = (a, b, o1, o2, f) => { if (a === U || a !== b || a === c) return; cut(a, (i, j) => f(i, j) < (a !== o1 && b !== o2 ? half : K >= 3 ? dotR : 0)); };
-    corner(n, w, e, s, (i, j) => i + j); corner(n, e, w, s, (i, j) => (K - 1 - i) + j);
-    corner(s, w, e, n, (i, j) => i + (K - 1 - j)); corner(s, e, w, n, (i, j) => (K - 1 - i) + (K - 1 - j)); }
+    const corner = (a, b, o1, o2, f) => { if (a === U || a !== b || a === c) return; cut(a, (i, j) => f(i, j) < (a !== o1 && b !== o2 ? half : kk >= 3 ? dotR : 0)); };
+    corner(n, w, e, s, (i, j) => i + j); corner(n, e, w, s, (i, j) => (kw - 1 - i) + j);
+    corner(s, w, e, n, (i, j) => i + (kh - 1 - j)); corner(s, e, w, n, (i, j) => (kw - 1 - i) + (kh - 1 - j)); }
   return out; };
 /* finish a drawing: a painter's fine drawing (s.big, its own K) or a fine sprite of blocks K (floors drawn at 2x) */
 const finishFine = (s, K) => { if (!s) return s; const own = s.big && s.K > 1, t = own ? s.big : (K > 1 && s.render && s.w ? s : null), k = own ? s.K : K;
@@ -16778,7 +16797,8 @@ const limb = (s, x0, y0, x1, y1, m, w = 3) => { const n = Math.max(Math.abs(x1 -
 const tri = (s, x0, y0, x1, y1, x2, y2, m, lv) => s.poly([[x0, y0], [x1, y1], [x2, y2]], m, lv != null ? { flat: lv } : {});
 /* a coloured rim light down the right-hand edge of some materials (a lantern's glow, lava below) between columns x0 and x1 */
 const rim = (s, mats, y0, y1, x0, x1, c) => { const K = s.K || 1, W = s.W || s.w; /* one fine pixel down the edge */
-  for (let y = y0 * K; y < (y1 + 1) * K; y++) for (let x = (x1 + 1) * K - 1; x >= x0 * K; x--) { const i = y * W + x, m = s.m[i]; if (m != null && mats.includes(m) && s.l[i] > 0) { if (s.ff) s.ff(x, y, c); else s.fix(x, y, c); break; } } };
+  const E = v => Math.ceil(v * K - .5); /* a logical pixel's first fine pixel, at any detail (pixelart.js fineEdge) */
+  for (let y = E(y0); y < E(y1 + 1); y++) for (let x = E(x1 + 1) - 1; x >= E(x0); x--) { const i = y * W + x, m = s.m[i]; if (m != null && mats.includes(m) && s.l[i] > 0) { if (s.ff) s.ff(x, y, c); else s.fix(x, y, c); break; } } };
 /* a tapered horn or spine along a path, base width w at the first point, lit on its edges */
 const horn2 = (s, pts, w, m) => { const L = [], R = [], n = pts.length - 1; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, h = w * (1 - i / n) / 2 + .3;
   L.push([p[0] - dy / d * h, p[1] + dx / d * h]); R.push([p[0] + dy / d * h, p[1] - dx / d * h]); }); s.poly(L.concat(R.reverse()), m); s.edges(m); };
@@ -19995,6 +20015,16 @@ const heroStageK = cssK => ((+cssK || 4) < 4 ? 3 : 6);
 const pixelUnit = k => Math.max(1, Math.round((+k || HERO_UNIT) / HERO_UNIT));
 const snapFoeScale = (s, k, drawn = 0, maxPx = Infinity) => { const u = pixelUnit(k); let v = Math.max(u, Math.round(s / u) * u);
   if (v > s && drawn && v * drawn > maxPx) v -= u; return Math.max(u, v); };
+/* a boss painted at its exact height (owner, 13 Dec 2026: "Paint each boss at its exact height"): bosses, mini-bosses
+   and tower floors are not snapped to a whole step (one step moves a 60-row drawing by about a sixth); their drawing is
+   painted at a fractional detail instead, Fd fine pixels a design pixel, to a 32nd, and shown at the hero's pixel
+   (`unit` page px each), so it stands within a pixel or two of its real height. `s` is the wanted scale in page px a
+   design pixel (DQ.stageScale with exact); the stage's cap (maxPx) still wins, and Fd is never under DETAIL.min (a
+   drawing painted far coarser than its design would lose its face). */
+const DETAIL = { step: 32, min: .75 };
+const exactTier = m => tierOf(m) !== 'normal';
+const foeDetail = (s, k, drawn = 0, maxPx = Infinity) => { const u = pixelUnit(k), q = DETAIL.step; let d = Math.round((+s || u) / u * q) / q;
+  while (d > DETAIL.min && drawn && d * u * drawn > maxPx + 1e-9) d -= 1 / q; return Math.max(DETAIL.min, d); };
 const closeUp = (m, size) => !!m && tierOf(m) === 'normal' && !!size && size.h <= CLOSE.maxH;
 const archetypeOf = (m, data = D) => {
   if (!m) return { arch: 'biped', tier: 'normal', by: 'default' };
@@ -20348,7 +20378,7 @@ const plan = (side, text, kind = '', delay = 0, ctx = {}) => {
    decides crits and kills, this only turns its tier into how far the body is pushed */
 const hitWeight = tier => ({ normal: 1, big: 1.5, crit: 2, kill: 2.4, boss: 2.4 }[tier] || 1);
 
-DQ.COMBAT_MOTION = { CLOSE, closeUp, HERO_UNIT, heroStageK, pixelUnit, snapFoeScale, holdFor, ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
+DQ.COMBAT_MOTION = { CLOSE, closeUp, HERO_UNIT, heroStageK, pixelUnit, snapFoeScale, DETAIL, exactTier, foeDetail, holdFor, ARCH, LABEL, STATES, HERO_STATES, BY_ID, T, EASE, ZERO, archetypeOf, attackKind, BLOCKERS, timesOf, creaturePose, stillAt, stateLen,
   heroMove, heroPose, heroStill, heroImpact, heroLen, READY, plan, hitWeight, keyed, wob, attackClock, CONTACT };
 })();
 
@@ -20477,9 +20507,13 @@ const realSize = (kind, id) => {
 /* a floor of a little under half the hero's scale (2x beside a 5x hero): smaller, and its pixels would be finer than
    the hero's by more than the eye forgives; a creature that small is shown a touch large instead */
 const minScale = heroK => Math.max(1, Math.round(heroK * .4));
-const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity, min = 0 } = {}) => {
+/* exact (the fight stage's bosses, mini-bosses and tower floors, owner 13 Dec 2026: "Paint each boss at its exact
+   height"): the scale itself, unrounded, capped the same way and floored only by `min`; the stage then paints the
+   drawing at that detail (js/combat_motion_rules.js foeDetail), so its pixels stay the hero's */
+const stageScale = ({ real, len = 0, drawn, drawnW = 0, heroDrawn = 31, heroK = 5, maxPx = Infinity, maxW = Infinity, min = 0, exact = false } = {}) => {
   const px = heroDrawn * heroK / HERO_H; /* page px per metre */
   let want = (real * px) / Math.max(1, drawn); if (len && drawnW) want = Math.max(want, .85 * (len * px) / drawnW);
+  if (exact) return Math.max(+min || 0, Math.min(want, maxPx / Math.max(1, drawn), drawnW ? maxW / drawnW : Infinity));
   const lo = Math.max(minScale(heroK), Math.round(min) || 0); /* `min`: a higher floor (the fight's close-up) */
   let s = Math.max(lo, Math.round(want));
   while (s > lo && (s * drawn > maxPx || (drawnW && s * drawnW > maxW))) s--;
@@ -36649,7 +36683,7 @@ const contact = (s, front, back, lv = 1) => { const f = Array.isArray(front) ? f
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (s.m[y * W + x] !== back || s.l[y * W + x] === 0) continue;
   if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => f.includes(g(x + a, y + b)))) hit.push(y * W + x); } for (const i of hit) s.l[i] = Math.min(s.l[i], lv); }; /* a fine pixel's line */
 /* repaint some pixels of one material in another, keeping their light (stripes, patches, spots): f(x, y) */
-const swap = (s, m, m2, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] === m && s.l[i] > 0 && f(Math.floor(X / K), Math.floor(Y / K))) s.m[i] = m2; } }; /* the pattern at its designed size */
+const swap = (s, m, m2, f) => { const K = s.K || 1, W = s.W || s.w, H = s.H || s.h; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Y * W + X; if (s.m[i] === m && s.l[i] > 0 && f(Math.floor((X + .5) / K), Math.floor((Y + .5) / K))) s.m[i] = m2; } }; /* the pattern at its designed size (the logical pixel whose block holds the fine one, at any detail) */
 /* register a creature's two views (o.flies: it hovers, so its feet need not reach the ground line) */
 const own = (id, front, side, o = {}) => { const fin = f => { const g = () => A.fineFinish(f()); g.hand = true; if (o.flies) g.flies = true; return g; }; /* the fine finish (pixel_bosses.js) */
   A.VIEWS.front[id] = fin(front); A.VIEWS.side[id] = fin(side); };
@@ -54440,7 +54474,7 @@ A.finishCanvas = (c, shine = 0, o = {}) => { if (!c || !c.width || !c.height) re
   for (let i = 0; i < S.length; i++) if (S[i]) { const j = i * 4; d[j] = Math.round(out[j]); d[j + 1] = Math.round(out[j + 1]); d[j + 2] = Math.round(out[j + 2]); d[j + 3] = Math.round(out[j + 3]); }
   x.putImageData(im, 0, 0); return c; };
 A.url = (key, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? url0(key, make, o) : url0(key, () => finishSpr(make(), sh), o); };
-if (fine0) A.fineUrl = (key, k, make, o) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? fine0(key, k, make, o) : fine0(key, k, () => finishSpr(make(), sh), o); };
+if (fine0) A.fineUrl = (key, k, make, o, frac) => { const sh = familyShine(key); return sh < 0 || typeof make !== 'function' ? fine0(key, k, make, o, frac) : fine0(key, k, () => finishSpr(make(), sh), o, frac); }; /* frac: the fight stage's fractional detail (pixelart.js fineUrl) */
 })();
 
 </script>
@@ -71932,12 +71966,13 @@ const bboxOf = (px, w, h) => { let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y 
 const fromCanvas = c => { const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), px = new Uint32Array(d.data.buffer.slice(0)); return { w: c.width, h: c.height, px, bb: bboxOf(px, c.width, c.height), ready: true }; };
 const loadSrc = url => { let s = srcs.get(url); if (s) return s; s = { url, ready: false, wait: [] }; srcs.set(url, s); if (!url) return s;
   const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); Object.assign(s, fromCanvas(c)); s.wait.splice(0).forEach(f => f()); } catch (e) { s.failed = true; } };
-  im.src = url; return s; };
+  im.onerror = () => { s.failed = true; }; im.src = url; return s; };
 /* the stage's creature drawing: a boss's 64 x 64 side view where it has one, else the 32 x 32 one */
 /* fine detail: a creature's stage drawing at k times the detail (its side builder through atScale), or null */
+/* (k may be fractional: a boss painted at its exact height, pixelart.js fineUrl's frac) */
 const fineFoeUrl = (id, k) => { const c = String(id).replace(/^wild_/, ''), big = A.BIG_VIEWS && A.BIG_VIEWS.side && A.BIG_VIEWS.side[c], sm = A.VIEWS && A.VIEWS.side && A.VIEWS.side[c];
   if (!A.fineUrl) return null; const boss = !big && A.hasBig && A.hasBig(c) && A.bigSprite; /* a boss's own 64 x 64 painter (foeUrl's second choice) */
-  const t0 = performance.now(), u = big ? A.fineUrl('creaturebig:side:' + c, k, big) : boss ? A.fineUrl('creaturebig:' + c, k, () => A.bigSprite(c)) : sm ? A.fineUrl('creature:side:' + c, k, sm) : null;
+  const fr = !Number.isInteger(k), t0 = performance.now(), u = big ? A.fineUrl('creaturebig:side:' + c, k, big, undefined, fr) : boss ? A.fineUrl('creaturebig:' + c, k, () => A.bigSprite(c), undefined, fr) : sm ? A.fineUrl('creature:side:' + c, k, sm, undefined, fr) : null;
   if (u) A.fineNote({ what: 'foe', key: c, k, ms: +(performance.now() - t0).toFixed(1), src: big || boss ? 64 : 32 }); return u; };
 const foeUrl = id => { const k = String(id).replace(/^wild_/, ''); return (A.creatureBigViewUrl && A.creatureBigViewUrl(k, 'side')) || (A.creatureBigUrl && A.creatureBigUrl(k)) || A.creatureViewUrl(k, 'side') || (A.hasCreature && A.hasCreature(k) ? A.creatureUrl(k) : ''); };
 
@@ -72184,25 +72219,54 @@ const bindFoe = (el, arena) => {
   f.sil = !!el.dataset.sil; f.ready = false;
   const src = loadSrc(foeUrl(id)); const go = () => { if (f.el !== el) return; f.src = src; sizeFoe(f); f.ready = true; M.relayout = true; M.dirty = true; wake(); };
   if (src.ready) go(); else src.wait.push(go); };
-/* the creature's whole-number scale by its real size beside the hero; the canvas has room to lean, hop and fall */
+/* the creature's whole-number scale by its real size beside the hero; the canvas has room to lean, hop and fall.
+   Bosses, mini-bosses and tower floors stand their exact height (owner, 13 Dec 2026): their scale f.s is Fd x unit with
+   a fractional detail Fd (CM.foeDetail), and their drawing is painted at that detail, so one art pixel is still `unit`
+   page px, the hero's. */
 const sizeFoe = f => {
   const src = f.src, { x0, y0, x1, y1 } = src.bb, W = x1 - x0 + 1, HH = y1 - y0 + 1, k = kOf(f.arena), Z = Q.zoom || 1;
   const arH = f.arena.getBoundingClientRect().height / Z || 500;
-  const maxPx = arH * (innerWidth <= 860 ? .95 : 1.06);
-  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx, min: f.close ? k * CM.CLOSE.floor : 0 });
-  if (A.FINE) f.s = CM.snapFoeScale(f.s, k, HH, maxPx); /* a whole multiple of the hero's art pixel */
-  const unit = A.FINE ? CM.pixelUnit(k) : 1, Fd = Math.max(1, Math.round(f.s / unit)); /* its drawing's detail: one art px = `unit` page px, as the hero's */
+  const maxPx = arH * (innerWidth <= 860 ? .95 : 1.06), exact = !!(A.FINE && A.fineUrl && CM.exactTier(f.m));
+  f.s = Q.stageScale({ real: f.size.h, len: f.size.l, drawn: HH, drawnW: W, heroDrawn: 31, heroK: k, maxPx, min: f.close ? k * CM.CLOSE.floor : 0, exact });
+  const unit = A.FINE ? CM.pixelUnit(k) : 1; let Fd, rows = 0, tk = '';
+  /* the measure that sets its size: its height, or its length for a long, low creature (DQ.stageScale's rule) */
+  const ppm = 31 * k / 1.83, byLen = !!(f.size.l && .85 * f.size.l / W > f.size.h / HH);
+  if (exact) { rows = f.s * (byLen ? W : HH) / unit; /* the art pixels it should measure */ tk = f.id + '@' + CM.foeDetail(f.s, k, HH, maxPx); Fd = CM.foeDetail(f.s * (TRIM.get(tk) || 1), k, HH, maxPx); f.s = Fd * unit; } /* its drawing's detail: a 32nd of a design pixel, one art px = `unit` page px */
+  else { if (A.FINE) f.s = CM.snapFoeScale(f.s, k, HH, maxPx); /* a whole multiple of the hero's art pixel */ Fd = Math.max(1, Math.round(f.s / unit)); }
   const rear = HH + 4, front = Math.ceil(W * .45) + 6, top = Math.ceil(HH * .7) + 4, cw = rear + W + front, ch = top + HH + 2, ox = rear - x0, oy = top - y0;
   /* box = the drawing's own outline; the canvas, mirrored to face the hero, around it */
   setVars(f.el, { k: f.s, w: W, h: HH, l: -(cw - (ox + x1 + 1)), b: -(ch - (oy + y1 + 1)), cw, ch, sw: Math.max(6, W * .85), sl: W * .075 });
-  setupOut(f, cw, ch, ox, oy, true); f.F = 0; f.fsrc = null;
+  for (const n of FINE_VARS) f.el.style.removeProperty('--cm-' + n);
+  setupOut(f, cw, ch, ox, oy, true); f.F = 0; f.fsrc = null; f.fwait = 0;
   /* fine detail: the same drawing at the creature's own stage scale, warped at that detail, shown 1:1 */
-  const fu = A.FINE && Fd > 1 ? fineFoeUrl(f.id, Fd) : null;
-  if (fu) { const fs = loadSrc(fu), go = () => { if (F.foe !== f || !f.el || !fs.ready || !f.src || fs.w !== f.src.w * Fd) return; /* only when it is the same drawing */ f.fsrc = fs; f.F = Fd; setupOut(f, cw * Fd, ch * Fd, ox * Fd, oy * Fd, true); M.dirty = true; wake(); }; if (fs.ready) go(); else fs.wait.push(go); }
+  const fu = A.FINE && Fd !== 1 ? fineFoeUrl(f.id, Fd) : null;
+  /* a fractional scale is never shown in the coarse drawing (its pixels would be uneven): the creature waits for its
+     painted drawing however long a busy machine takes to decode it, and falls back to the coarse one only if it fails */
+  const gen = f.gen = (f.gen || 0) + 1; /* a later sizing (a resize, the trim below) wins over a drawing still loading */
+  if (fu) { const fs = loadSrc(fu); if (!Number.isInteger(Fd)) f.fwait = fs; const go = () => { if (F.foe !== f || !f.el || !f.src || f.gen !== gen) return; f.fwait = 0; M.dirty = true; wake();
+    if (!fs.ready || fs.w !== Math.ceil(f.src.w * Fd - .5)) return; /* only when it is the same drawing */
+    /* a fine drawing's outline is one fine pixel, not one design pixel, so it comes out a row or two shorter than the
+       design times its detail: measured once per creature, the detail is trimmed by that and the drawing painted again */
+    if (exact && !TRIM.has(tk)) { const got = byLen ? fs.bb.x1 - fs.bb.x0 + 1 : fs.bb.y1 - fs.bb.y0 + 1, t = got > 0 ? (Fd * (byLen ? W : HH)) / got : 1; TRIM.set(tk, t);
+      if (Math.abs(rows - got) > .75 && CM.foeDetail(f.s * t, k, HH, maxPx) !== Fd) { sizeFoe(f); return; } }
+    f.fsrc = fs; f.F = Fd;
+    if (Number.isInteger(Fd)) { setupOut(f, cw * Fd, ch * Fd, ox * Fd, oy * Fd, true); return; } /* (the fine vars were cleared above) */
+    /* a fractional detail: the canvas is laid out in the fine drawing's own pixels (whole numbers) around its own
+       outline, the same margins, its foot on the box's floor and its front at the box's front; shown at `unit` page px */
+    const b = fs.bb, Wf = b.x1 - b.x0 + 1, Hf = b.y1 - b.y0 + 1, rf = Math.round(rear * Fd), ff = Math.round(front * Fd), tf = Math.round(top * Fd), bf = Math.max(1, Math.round(2 * Fd));
+    const cwf = rf + Wf + ff, chf = tf + Hf + bf, oxf = rf - b.x0, oyf = tf - b.y0;
+    setVars(f.el, { pk: unit, pl: -(cwf - (oxf + b.x1 + 1)), pb: -bf, pcw: cwf, pch: chf });
+    setupOut(f, cwf, chf, oxf, oyf, true); };
+    if (fs.ready) go(); else fs.wait.push(go); }
   f.reach = null; f.from = Math.round(150 / f.s);
   /* fliers keep to the air at about chest height (big ones lower), spirits drift a hand above the ground */
-  const ppm = 31 * k / 1.83, hm = f.arch === 'flier' ? clamp(1.25 - .45 * f.size.h, .1, 1) : f.arch === 'spirit' ? .25 : 0; f.hover = hm * ppm / f.s;
+  const hm = f.arch === 'flier' ? clamp(1.25 - .45 * f.size.h, .1, 1) : f.arch === 'spirit' ? .25 : 0; f.hover = hm * ppm / f.s;
 };
+/* the canvas's own layout at a fractional detail (css/hearthside.css, Combat motion): page px an art px and the canvas
+   offsets and size in art px; absent, the canvas follows the box's --cm-k */
+const FINE_VARS = ['pk', 'pl', 'pb', 'pcw', 'pch'];
+/* per creature: how much finer its painted drawing must be to stand its rows (sizeFoe), learned from its first painting */
+const TRIM = new Map();
 
 /* ---------- placing the fighters: facing each other across a real gap, centred, a huge boss cropped at its back ---------- */
 const layout = () => {
@@ -72241,8 +72305,9 @@ const drawHero = (f, P) => { const comp = composite(P, f.W); if (!comp || !f.out
   f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
 const drawFoe = (f, P) => { if (!f.src || !f.out) return;
   const key = ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing', 'kneel'].map(n => kq(P, n, .5)).join(',') + '|' + kq(P, 'sx', .02) + ',' + kq(P, 'sy', .02) + ',' + kq(P, 'arm', 2) + ',' + kq(P, 'rot', 2) + ',' + (P.piv || 0) + ',' + (P.flip > .5 ? 1 : 0) + ',' + kq(P, 'alpha', .05) + ',' + kq(P, 'flash', .12) + ',' + kq(P, 'tint', .05) + ',' + kq(P, 'dissolve', .015) + ',' + kq(P, 'scatter', .015) + (f.sil ? 's' : '');
+  if (f.fwait && !f.fsrc) { if (!f.fwait.failed) return; f.fwait = 0; } /* its painted drawing is on its way (sizeFoe) */
   if (key === f.key) return; f.key = key; M.stats.draws++;
-  if (f.F > 1 && f.fsrc) { const Fk = f.F, Q2 = Object.assign({}, P); for (const n of ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing']) if (Q2[n]) Q2[n] *= Fk; render(f.fsrc, Q2, f.out, { sil: f.sil }); }
+  if (f.F && f.F !== 1 && f.fsrc) { const Fk = f.F, Q2 = Object.assign({}, P); for (const n of ['lean', 'hx', 'hy', 'legs', 'tx', 'ty', 'wing']) if (Q2[n]) Q2[n] *= Fk; render(f.fsrc, Q2, f.out, { sil: f.sil }); }
   else render(f.src, P, f.out, { sil: f.sil }); f.out.x.putImageData(f.out.img, 0, 0); if (!f.el.classList.contains('cm-ready')) f.el.classList.add('cm-ready'); };
 /* fine detail: the warp's cost per drawn frame (ms), for the hero and the creature on the stage now (tests, docs) */
 M.bench = (n = 60) => { const out = {}, h = F.hero, f = F.foe;
