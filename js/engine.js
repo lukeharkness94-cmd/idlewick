@@ -8,6 +8,17 @@ DQ.act = null; DQ.fight = null; DQ.hist = [{}];
 
 DQ.log = (m, k = '') => { if (DQ.sim.on) return; const L = S().log; L.unshift({ t: Date.now(), m, k }); if (L.length > 40) L.length = 40; DQ.emit('log'); };
 const townIdx = () => D.TOWN[S().town].idx;
+/* ---------- Bestiary: the kill count every quest, star and achievement reads (here, not in systems.js, so the count
+   survives that file going missing; tests/script-removal.cjs) ---------- */
+DQ.beastStars = id => { const k = (S().beast.kills[id] || 0); return k >= 250 ? 3 : k >= 50 ? 2 : k >= 10 ? 1 : 0; };
+DQ.beastBonus = id => DQ.beastStars(id) * .04;
+DQ.recordKill = (m, drops) => {
+  const b = S().beast, before = DQ.beastStars(m.id); b.kills[m.id] = (b.kills[m.id] || 0) + 1;
+  drops.forEach(id => b.drops[m.id + ':' + id] = 1);
+  const after = DQ.beastStars(m.id);
+  /* a world event's foe is not a creature you can look up: no field-guide notes for it */
+  if (after > before && !m.event) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to them now.`, sound: 'perk' });
+};
 const itemName = id => D.ITEMS[id].name;
 
 /* Include content added by later data files, especially farming and recipes. */
@@ -435,7 +446,9 @@ DQ.stopAct = (silent, why, done) => { /* done: a batch finished as planned, show
   if (!DQ.forecasting) DQ.emit('act');
 };
 
-const extraCoins = () => D.ECONOMY.gatherCoinScale * (D.ECONOMY.gatherTownScale[townIdx()] || 1);
+/* without economy.js (D.ECONOMY) the coins are unscaled and the lucky finds never come */
+const ECON = () => D.ECONOMY || { gatherCoinScale: 1, gatherTownScale: [] };
+const extraCoins = () => ECON().gatherCoinScale * (ECON().gatherTownScale[townIdx()] || 1);
 function floatItem(id, n) { const it = D.ITEMS[id]; DQ.floatAt(document.querySelector('.card.active .own') || document.querySelector('.card.active') || document.querySelector('.nowp'), `${DQ.ico(it.ic)}+${n} ${it.name.toLowerCase()}`, it.col); }
 /* the XP drifts into that skill's row in the rail when it can (js/ui_feel.js); otherwise it rises where it was earned */
 function floatXp(sk, x) { if (DQ.flowXp && DQ.flowXp(sk, x)) return; DQ.floatAt(document.querySelector('.card.active') || document.querySelector('.arena') || document.querySelector('.nowp'), `${DQ.ico(sk)}+${fmt(x)} XP`, D.SK[sk].col); }
@@ -454,8 +467,8 @@ function gatherDone(kind, n) {
   if (T('echo') && chance(1 / 20)) { fxHit('echo'); DQ.grant(n.item, qty); DQ.trickNote('echo! +' + qty); }
   DQ.sfx(kind); DQ.petRoll('skill', sk); const k = extraCoins() * DQ.coinMult();
   if (kind === 'fish') {
-    if (chance(D.ECONOMY.fishPouchChance * (1 + DQ.fx().find))) { const c = Math.max(1, Math.round(rnd(8, 25) * k * (T('comb') ? 1.5 : 1))); if (T('comb')) fxHit('comb'); DQ.addCoins(c); DQ.floatAt(document.querySelector('.card.active'), `${ico('pouch')}+${c} coins`, '#f3d58a'); DQ.log(`You fish up a sodden coin pouch (${c} coins).`, 'good'); DQ.sfx('coin'); }
-    if (chance(D.ECONOMY.fishChestChance * (1 + DQ.fx().find))) {
+    if (chance((ECON().fishPouchChance || 0) * (1 + DQ.fx().find))) { const c = Math.max(1, Math.round(rnd(8, 25) * k * (T('comb') ? 1.5 : 1))); if (T('comb')) fxHit('comb'); DQ.addCoins(c); DQ.floatAt(document.querySelector('.card.active'), `${ico('pouch')}+${c} coins`, '#f3d58a'); DQ.log(`You fish up a sodden coin pouch (${c} coins).`, 'good'); DQ.sfx('coin'); }
+    if (chance((ECON().fishChestChance || 0) * (1 + DQ.fx().find))) {
       const coins = Math.max(1, Math.round(rnd(120, 260) * k));
       const gem = DQ.weighted(D.GEM_WEIGHTS);
       DQ.addCoins(coins);
@@ -464,13 +477,13 @@ function gatherDone(kind, n) {
       DQ.log(`You haul up a sunken chest with ${coins} coins and ${itemName(gem).toLowerCase()}.`, 'good');
     }
   } else if (kind === 'wood') {
-    if (chance(D.ECONOMY.woodNestChance * (1 + DQ.fx().find) * (T('nuts') ? 2 : 1))) { if (T('nuts')) fxHit('nuts');
+    if (chance((ECON().woodNestChance || 0) * (1 + DQ.fx().find) * (T('nuts') ? 2 : 1))) { if (T('nuts')) fxHit('nuts');
       if (chance(.5)) { const c = Math.max(1, Math.round(rnd(15, 45) * k)); DQ.addCoins(c); DQ.log(`A bird's nest holds ${c} coins.`, 'good'); DQ.floatAt(document.querySelector('.card.active'), `${ico('nest')}+${c} coins`, '#f3d58a'); DQ.sfx('coin'); }
       else { const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`A bird's nest holds a ${itemName(g).toLowerCase()}.`, 'good'); DQ.sfx('gem'); }
     }
   } else if (kind === 'mine') {
-    if (chance(D.ECONOMY.mineGemChance * (1 + DQ.fx().find) * (T('seam') ? 2 : 1))) { if (T('seam')) fxHit('seam'); const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`You find an uncut ${itemName(g).toLowerCase()}!`, 'good'); DQ.floatAt(document.querySelector('.card.active .own'), `${ico('gem')}${itemName(g)}`, D.ITEMS[g].col); DQ.sfx('gem'); }
-    if (chance(D.ECONOMY.mineCoinChance * (1 + DQ.fx().find))) { const c = Math.max(1, Math.round(rnd(10, 30) * k)); DQ.addCoins(c); DQ.log(`You unearth old coins (${c}).`, 'good'); }
+    if (chance((ECON().mineGemChance || 0) * (1 + DQ.fx().find) * (T('seam') ? 2 : 1))) { if (T('seam')) fxHit('seam'); const g = DQ.weighted(D.GEM_WEIGHTS); DQ.grant(g); DQ.log(`You find an uncut ${itemName(g).toLowerCase()}!`, 'good'); DQ.floatAt(document.querySelector('.card.active .own'), `${ico('gem')}${itemName(g)}`, D.ITEMS[g].col); DQ.sfx('gem'); }
+    if (chance((ECON().mineCoinChance || 0) * (1 + DQ.fx().find))) { const c = Math.max(1, Math.round(rnd(10, 30) * k)); DQ.addCoins(c); DQ.log(`You unearth old coins (${c}).`, 'good'); }
   }
 }
 function thieveDone(n) {

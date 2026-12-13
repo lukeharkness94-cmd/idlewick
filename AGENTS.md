@@ -33,6 +33,11 @@ dated line to the history file.
   tests read `IDLEWICK_URL` and `SHOT_DIR`, use Playwright's bundled Chromium unless `CHROMIUM_PATH` is set, and never
   hard-code a machine's browser path, port or folder. A failing test written for an older rule is updated to the
   current rule in the same change, with the reason in the commit.
+- **Scripts fail safe** (owner, 13 Dec 2026: fix all the removals that broke the maths): every hook the engine or a
+  later script calls has a safe default in `js/util.js` or the core file that calls it (a no-op, a multiplier of 1, an
+  empty list), which the file that owns it replaces as it loads. Leaving any non-core script out of index.html leaves
+  its feature absent and fishing and combat whole (`tests/script-removal.cjs`, its `KNOWN` list empty). A new hook gets
+  its default there; a data table read by a core file is read with a fallback.
 - **Evidence for balance changes:** combat `node scripts/sim-bosses.cjs` (COUNTER=1, COMPARE=1, PARITY=1, TOWERS=1,
   NO_PERKS=1; see docs/combat-balance.md) and `node scripts/sim-uniques.cjs`; economy `node scripts/sim-economy.cjs 24`
   (`--no-economy` to compare; docs/economy-evidence.md); first hour `SEED=7 node scripts/play-first-hour.cjs`; long runs

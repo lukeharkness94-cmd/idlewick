@@ -25,6 +25,32 @@ DQ.pick = a => a[Math.floor(Math.random() * a.length)];
 DQ.clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 DQ.chance = p => Math.random() < p;
 DQ.buffMult = () => 1; // Planning installs the timed-buff calculation.
+/* Safe defaults for the hooks the engine and the later scripts call (tests/script-removal.cjs, 13 Dec 2026): the file
+   that owns each one replaces it as it loads, so with every script present nothing here runs. With one left out, its
+   feature is simply absent: no sound, no note, no bonus, no rule, and the fishing and combat maths stay whole. */
+DQ.fxBase = () => ({ regen: 0, xpAll: 0, coin: 0, burn: 0, heal: 0, pack: 0, dr: 0, gather: 0, grow: 0, animal: 0, plots: 0, workers: 0, wspeed: 0, wage: 0, trophy: 0, dmg: 0, speedAll: 0, find: 0, dbl: 0, study: 0, xp: {}, speed: {} });
+DQ.fx = () => DQ.fxBase();          // systems.js: the house, projects and research effects
+DQ.sfx = () => {};                  // audio.js
+DQ.notify = () => {};               // fx.js
+DQ.checkRule = () => {};            // plan.js: a queued task's stop rule
+DQ.itemBonusHtml = () => '';        // meta.js
+DQ.techDone = () => false;          // research.js
+DQ.beastActive = () => null;        // beastmastery.js: the companion at your side
+DQ.nextEncounter = () => null;      // hunting.js: the creature that walks in next
+DQ.beastVictory = () => {};         // beastmastery.js: the companion's share of a win
+DQ.abilUnlocked = () => false;      // plan.js: which combat abilities are open
+DQ.ability = () => false;           // plan.js: whether a slotted ability is in use
+DQ.pace = () => DQ.data.PACE.steady; // plan.js: the chosen pace (data3.js has the table)
+DQ.typeMult = () => 1;              // plan.js: the weak-point and resistance multipliers
+DQ.weakOf = () => ({ weak: [], resist: [] }); // plan.js: a creature's weak points and resistances
+DQ.fxDirty = () => {};              // systems.js: the effects cache
+DQ.coinMult = () => 1;              // systems.js: house and trophy coin bonuses
+DQ.extraXp = () => 1;               // systems.js: XP bonuses (a multiplier)
+DQ.extraSpeed = () => 0;            // systems.js: speed bonuses (taken off the action time)
+DQ.petRoll = () => {};              // systems.js: the chance of a companion egg
+DQ.advanceWorld = () => {};         // systems.js: the farm, the workers and everything else that runs with the clock
+/* fx.js: the floating numbers, pulses, toasts and tooltips */
+DQ.floatAt = () => {}; DQ.pulse = () => {}; DQ.flash = () => {}; DQ.toast = () => {}; DQ.noteItemGain = () => {}; DQ.awayNotes = () => {}; DQ.tips = {};
 DQ.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 DQ.cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 DQ.fmtTime = ms => {

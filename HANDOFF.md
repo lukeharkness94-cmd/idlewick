@@ -1974,9 +1974,14 @@ player queues up to three drills per beast (10 minutes each, paid in food at a f
   index.html with a stand-in page) instead of a browser; `tests/skill-depth-doc.cjs` fails when they are stale. The
   "still to build" list was checked against the code and split into built, still to build and dropped.
 - **Removing a script**: `tests/script-removal.cjs` leaves each non-core script out of index.html in turn and checks a
-  fresh hero still fishes and fights (core: util, data, data2, data3, state, engine). 17 removals still break it;
-  they are listed in the test's `KNOWN` with what each takes down, and the test fails on a new one or when a known one
-  is fixed. The pointless `buffMult` guards in `js/hunt_stalk.js` and `js/state.js` are gone. It takes about three
+  fresh hero still fishes and fights (core: util, data, data2, data3, state, engine). The 17 removals that broke it
+  were fixed on 13 Dec 2026 (AGENTS.md "Scripts fail safe"): `js/util.js` holds safe defaults for the hooks other
+  files own (`DQ.fx` from `DQ.fxBase()`, `sfx`, `notify`, `floatAt`, `pulse`, `toast`, `tips`, `checkRule`, `pace`,
+  `ability`, `abilUnlocked`, `weakOf`, `typeMult`, `coinMult`, `extraXp`, `extraSpeed`, `petRoll`, `advanceWorld`,
+  `nextEncounter`, `beastActive`, `beastVictory`, `techDone`, `itemBonusHtml`...), `UI` starts with `renderRail` and
+  `afterImpact` (ui_core.js) and `A.iconUrl` returns null (pixelart.js); the kill count (`DQ.recordKill`,
+  `beastStars`, `beastBonus`) lives in engine.js and `DQ.packMax` in state.js. `KNOWN` is empty: the test fails on any
+  removal that breaks the maths. The pointless `buffMult` guards in `js/hunt_stalk.js` and `js/state.js` are gone. It takes about three
   minutes with two workers.
 - **desktop/STEAM.md** is audited line by line (Verified by test, Verified by reading the code, or Unchecked) and
   says how the exportable save string is used. Steam Cloud is not active.

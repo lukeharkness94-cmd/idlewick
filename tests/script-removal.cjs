@@ -13,35 +13,26 @@
    out NaN or infinite, or when no shrimp is caught or no rat falls. The numbers may differ (a rules file left out
    changes them); only breakage counts.
 
-   KNOWN lists the removals that break the maths today (measured 13 Dec 2026), each with what it takes down. They are
-   real dependencies, not yet given safe defaults; the test fails when a new removal breaks the maths and when a known
-   one stops breaking it (then take it off the list), so the list stays true.
+   KNOWN lists removals that break the maths, each with what it takes down. The 17 measured on 13 Dec 2026 were all
+   given safe defaults the same day (util.js and the core files that call the hooks), so it is empty; a removal that
+   can only be made safe by a redesign goes here with the reason. The test fails when a new removal breaks the maths
+   and when a known one stops breaking it (then take it off the list), so the list stays true.
+
+   With every script present it also checks that each safe default has been replaced by the file that owns it, so the
+   defaults change nothing in the real game.
 
    LOAD_JOBS=N sets the worker count (default 2); ONLY=js/plan.js,js/depth.js checks just those removals. */
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const CORE = ['js/util.js', 'js/data.js', 'js/data2.js', 'js/data3.js', 'js/state.js', 'js/engine.js'];
-const KNOWN = {
-  'js/skill_expansion_data.js': 'skill data the level labels read',
-  'js/economy.js': 'D.ECONOMY, read by every gathering payout',
-  'js/athletics_data.js': 'the gauntlet stats read by DQ.pstats',
-  'js/secret_recipes.js': 'a later script stops loading, leaving UI.afterImpact unset',
-  'js/beastmastery_data.js': 'Q.beastActive, read on every win',
-  'js/pixel_world.js': 'A.iconUrl, read by the art routing on a win',
-  'js/audio.js': 'DQ.sfx, wrapped by later scripts',
-  'js/systems.js': 'DQ.fx, wrapped by later scripts',
-  'js/fx.js': 'DQ.notify, wrapped by later scripts',
-  'js/plan.js': 'DQ.checkRule, read at the end of every action',
-  'js/meta.js': 'DQ.itemBonusHtml, read by the loot log',
-  'js/hunting.js': 'DQ.nextEncounter, wrapped by later scripts',
-  'js/shell.js': 'UI.renderRail, wrapped by later scripts',
-  'js/research.js': 'Q.techDone, read by the quest checks',
-  'js/journey.js': 'the town sites the restoration checks read',
-  'js/beastmastery.js': 'Q.beastActive, read on every win',
-  'js/player_feedback.js': 'a later script stops loading, leaving UI.afterImpact unset',
-};
+const KNOWN = {};
 const { FILES, compilePage, loadPage } = require('./page-harness.cjs');
+const vm = require('node:vm');
+/* the hooks util.js gives a safe default (DQ.fxBase is the shared builder, not a default; DQ.tips is a table) */
+const DEFAULTS = ['fx', 'sfx', 'notify', 'checkRule', 'itemBonusHtml', 'techDone', 'beastActive', 'nextEncounter', 'beastVictory', 'abilUnlocked',
+  'ability', 'pace', 'typeMult', 'weakOf', 'fxDirty', 'coinMult', 'extraXp', 'extraSpeed', 'petRoll', 'advanceWorld', 'floatAt', 'pulse', 'flash',
+  'toast', 'noteItemGain', 'awayNotes'];
 
 function play(compiled, skip) {
   const { ctx, loadErrors } = loadPage(compiled, skip);
@@ -75,6 +66,18 @@ if (!isMainThread) {
   assert.deepEqual(base.loadErrors, [], 'every script loads in the stand-in page');
   assert.equal(base.error, undefined, 'the whole game: ' + base.error);
   console.log('PASS with every script: ' + JSON.stringify(base.out));
+  /* with every script present each safe default in util.js, ui_core.js and pixelart.js has been replaced by the file
+     that owns it, so the defaults change nothing in the real game (a reference check: a default still in place would
+     mean its owner stopped defining it) */
+  { const compiled = compile(), at = f => compiled.findIndex(([n]) => n === f);
+    compiled.splice(at('js/util.js') + 1, 0, ['snap util', new vm.Script('DQ.__d = Object.assign({}, DQ)')]);
+    compiled.splice(at('js/ui_core.js') + 1, 0, ['snap ui', new vm.Script('DQ.__u = Object.assign({}, DQ.ui)')]);
+    compiled.splice(at('js/pixelart.js') + 1, 0, ['snap art', new vm.Script('DQ.__a = Object.assign({}, DQ.pixelArt)')]);
+    const { ctx } = loadPage(compiled, null), DQ = ctx.DQ;
+    const still = [...DEFAULTS.map(k => DQ[k] === DQ.__d[k] && 'DQ.' + k), ...['renderRail', 'afterImpact'].map(k => DQ.ui[k] === DQ.__u[k] && 'UI.' + k),
+      DQ.pixelArt.iconUrl === DQ.__a.iconUrl && 'A.iconUrl'].filter(Boolean);
+    assert.deepEqual(still, [], 'every safe default is replaced when its owner loads');
+    console.log(`PASS with every script, all ${DEFAULTS.length + 3} safe defaults are replaced by their owners`); }
   const only = (process.env.ONLY || '').split(',').filter(Boolean);
   const skips = FILES.filter(f => !CORE.includes(f) && (!only.length || only.includes(f)));
   const jobs = Math.max(1, Math.min(+process.env.LOAD_JOBS || 2, skips.length));

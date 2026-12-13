@@ -593,6 +593,7 @@ function iconMining() { const s = Spr(16, 16); s.line(4, 14, 11, 5, R.wood); s.l
 /* ---------- public API ---------- */
 const SPRITES = { chicken, goblin, wolf, oak, pine, pike, carp, sword, bow, platebody, ore, log, gem, potato, cottage, iconFishing, iconWoodcutting, iconMining };
 DQ.pixelArt = {
+  iconUrl: () => null, // pixel_world.js and pixel_icons.js draw the icons; without them there are none
   ramp, mix, Spr, R, SKIN, HAIR, hero, heroSide, WORK_POSTURE, url, img, toCanvas, hires, scale2x, dusk, logicalOf, boxOf, boxOfCanvas, sprites: SPRITES, composeScene,
   EYES, sphere, INK, COOL, WARM, lum, atScale, detailSpr: (w, h) => fineSpr(w, h, 2),
   FINE, fineK, fineUrl, fineCanvas, fineness, setLogical, natOf, lru, fineLog, fineNote, fineSpr: (w, h, k) => (k > 1 ? fineSpr(w, h, k) : rawSpr(w, h)), scaleNow: () => SCALE, detailNow, fineEdge,

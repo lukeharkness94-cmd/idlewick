@@ -1,4 +1,4 @@
-/* Idlewick: farming, animals, pets, house bonuses, bestiary and hirelings. */
+/* Idlewick: farming, animals, pets, house bonuses and hirelings (the bestiary kill count is in engine.js). */
 (() => {
 const DQ = window.DQ, D = DQ.data, { rnd, chance, clamp, fmt, pick } = DQ;
 const S = () => DQ.S;
@@ -10,7 +10,7 @@ DQ.fxDirty = () => { fxCache = null; };
 DQ.petLevel = id => { const p = S().pets.owned[id]; if (!p) return 0; const modern=Number.isFinite(p.xp),x=modern?p.xp:(p.aff||0),levels=modern?(D.CREATURE_LEVELS||D.PET_LEVELS):D.PET_LEVELS;let l=1;levels.forEach((t,i)=>{if(x>=t)l=i+1;});return l; };
 DQ.fx = () => {
   if (fxCache) return fxCache;
-  const f = { regen: 0, xpAll: 0, coin: 0, burn: 0, heal: 0, pack: 0, dr: 0, gather: 0, grow: 0, animal: 0, plots: 0, workers: 0, wspeed: 0, wage: 0, trophy: 0, dmg: 0, speedAll: 0, find: 0, dbl: 0, study: 0, xp: {}, speed: {} };
+  const f = DQ.fxBase();
   const h = S().house || {};
   Object.entries(h.furn || {}).forEach(([id, tier]) => {
     const fu = D.FURN[id]; if (!fu || !tier) return;
@@ -47,7 +47,6 @@ DQ.extraSpeed = sk => { const f = DQ.fx(); return f.speedAll + (f.speed[sk] || 0
 /* a worn skilling charm (amulet slot) strengthens its one skill: faster gathering, or more XP when making */
 DQ.charmFor = sk => { const a = S().equip.amulet, it = a && D.ITEMS[a]; return it && it.charm && it.charm.skill === sk ? it.charm : null; };
 { const sp0 = DQ.extraSpeed, xp0 = DQ.extraXp; DQ.extraSpeed = sk => sp0(sk) + ((DQ.charmFor(sk) || {}).speed || 0); DQ.extraXp = sk => xp0(sk) + ((DQ.charmFor(sk) || {}).xp || 0); }
-DQ.packMax = () => DQ.PACK_SLOTS + DQ.fx().pack;
 DQ.coinMult = () => 1 + DQ.fx().coin + (DQ.uniqueFx && DQ.uniqueFx().fortune ? .05 : 0);
 
 /* ---------- Pets ---------- */
@@ -81,17 +80,6 @@ DQ.SECOND_SLOT_LVL = 75;
 DQ.secondSlotOpen = () => DQ.lvl('beastmastery') >= DQ.SECOND_SLOT_LVL;
 DQ.secondPet = () => { const id = S().pets && S().pets.second; return id && DQ.secondSlotOpen() && S().pets.owned[id] && id !== S().pets.active ? id : null; };
 DQ.setPet2 = id => { if (!DQ.secondSlotOpen() || (id && (!S().pets.owned[id] || id === S().pets.active))) return false; S().pets.second = id || null; DQ.fxDirty(); DQ.emit('pets'); return true; };
-
-/* ---------- Bestiary ---------- */
-DQ.beastStars = id => { const k = (S().beast.kills[id] || 0); return k >= 250 ? 3 : k >= 50 ? 2 : k >= 10 ? 1 : 0; };
-DQ.beastBonus = id => DQ.beastStars(id) * .04;
-DQ.recordKill = (m, drops) => {
-  const b = S().beast, before = DQ.beastStars(m.id); b.kills[m.id] = (b.kills[m.id] || 0) + 1;
-  drops.forEach(id => b.drops[m.id + ':' + id] = 1);
-  const after = DQ.beastStars(m.id);
-  /* a world event's foe is not a creature you can look up: no field-guide notes for it */
-  if (after > before && !m.event) DQ.notify({ kind: 'info', key: 'beast:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name} ${'★'.repeat(after)}`, text: `You deal ${after * 4}% more damage to them now.`, sound: 'perk' });
-};
 
 /* ---------- Farming ---------- */
 DQ.plotCount = () => Math.min(11, S().farm.plotsBought + DQ.fx().plots);

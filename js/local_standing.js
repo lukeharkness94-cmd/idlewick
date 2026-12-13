@@ -22,10 +22,10 @@ D.TOWN_RESTORED={
  skyreach:{fx:{xp_research:.08,xp_enchanting:.08},text:'+8% Scholarship and Enchanting XP'},
  hollow:{fx:{dmg:.03,dr:.03},text:'+3% damage · −3% damage taken'}
 };
-Q.townSites=town=>Object.entries(D.PROJECTS).filter(([,p])=>p.town===town&&!p.relic).map(([id])=>id);
+Q.townSites=town=>Object.entries(D.PROJECTS||{}).filter(([,p])=>p.town===town&&!p.relic).map(([id])=>id);
 Q.townRestored=town=>{const ids=Q.townSites(town);return ids.length>0&&ids.every(id=>S().projects[id]);};
 Q.townRewardActive=town=>Q.townRestored(town)&&!Q.townSites(town).some(id=>(S().damaged||{})[id]);
-Q.localStanding=(town=S().town)=>Object.entries(D.PROJECTS).filter(([id,p])=>p.town===town&&!p.relic&&S().projects[id]).length*10;
+Q.localStanding=(town=S().town)=>Object.entries(D.PROJECTS||{}).filter(([id,p])=>p.town===town&&!p.relic&&S().projects[id]).length*10;
 const stock={
  well:['potion_heal'],inn:['shrimp','bread'],forge:['bar_bronze'],garden:['seed_onion','feed'],library:['feather','rune'],watchtower:['arrow_bronze'],
  market:['wool'],moss_pond:['raw_carp'],moss_tannery:['cowhide','wolf_pelt'],moss_hall:['bread','milk'],moss_windmill:['crop_wheat','bread'],moss_granary:['seed_wheat','feed'],

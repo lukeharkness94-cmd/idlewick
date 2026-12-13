@@ -22,18 +22,19 @@ const Z = () => { const s = S(), z = s.ath; return z && z.xp && z.best && STATS.
 (Q.saveChecks = Q.saveChecks || []).push(st => { if (st) mend(st); });
 
 /* ---------- the three stats ---------- */
-Q.athXp = stat => (S() && D.ATH[stat] ? Z().xp[stat] : 0) || 0;
-Q.athLvl = stat => D.ATH[stat] ? D.lvlOf(Q.athXp(stat)) : 1;
+Q.athXp = stat => (S() && (D.ATH || {})[stat] ? Z().xp[stat] : 0) || 0;
+Q.athLvl = stat => (D.ATH || {})[stat] ? D.lvlOf(Q.athXp(stat)) : 1;
 Q.athPct = stat => { const l = Q.athLvl(stat); if (l >= 99) return 100; const a = D.XPF[l], b = D.XPF[l + 1]; return Math.max(0, Math.min(100, (Q.athXp(stat) - a) / (b - a) * 100)); };
 /* Speed and Dodge multiply the hero's accuracy and defence roll (js/engine.js DQ.pstats) */
-Q.athMult = stat => stat === 'speed' || stat === 'dodge' ? 1 + D.ATH_FX[stat] * (Q.athLvl(stat) - 1) : 1;
+const FX = () => D.ATH_FX || {}; // athletics_data.js; without it the stats give nothing
+Q.athMult = stat => stat === 'speed' || stat === 'dodge' ? 1 + (FX()[stat] || 0) * (Q.athLvl(stat) - 1) : 1;
 /* Recovery shortens the rest after a defeat (js/engine.js die()) */
-Q.defeatRest = () => Math.round(REST * (1 - D.ATH_FX.recovery * (Q.athLvl('recovery') - 1)) / 1000) * 1000;
+Q.defeatRest = () => Math.round(REST * (1 - (FX().recovery || 0) * (Q.athLvl('recovery') - 1)) / 1000) * 1000;
 Q.restWords = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
 const pct = v => { const p = Math.round(v * 1000) / 10; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
 /* what a stat gives right now, in plain words */
 /* at +0 the line says what a level gives, never a bare "+0%" (sweep, 12 Dec 2026) */
-const gain = stat => { const v = Q.athMult(stat) - 1; return v > 0 ? '+' + pct(v) : '+' + Math.round(D.ATH_FX[stat] * 10000) / 100 + '% a level'; };
+const gain = stat => { const v = Q.athMult(stat) - 1; return v > 0 ? '+' + pct(v) : '+' + Math.round((FX()[stat] || 0) * 10000) / 100 + '% a level'; };
 Q.athGives = stat => stat === 'speed' ? `Chance to hit ${gain('speed')}` : stat === 'dodge' ? `Enemies miss more ${gain('dodge')}` : `Recover from a defeat in ${Q.restWords(Q.defeatRest())}`;
 const lowest = () => STATS.reduce((a, b) => Q.athXp(b) < Q.athXp(a) ? b : a);
 const train = (stat, xp) => { const z = Z(), before = Q.athLvl(stat); z.xp[stat] = Math.min(CAP, z.xp[stat] + xp); const now = Q.athLvl(stat);
