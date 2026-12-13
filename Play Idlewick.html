@@ -279,7 +279,7 @@
 :root .pips i{border-radius:4px!important}
 :root .hfurn .pips i{border-radius:50%!important}
 /* scenes and the layers drawn over them follow their frame */
-:root img.scene,:root img.pxscene,:root .village-scene,:root .home-scene>img.scene{border-radius:8px!important}
+:root img.scene,:root img.pxscene,:root .village-scene{border-radius:8px!important}
 :root .village-scene{overflow:hidden}
 :root .work-tint,:root .town-tint,:root .town-glow,:root canvas.town-life{border-radius:inherit!important}
 /* navigation: no square places or tabs; where the signboard's places join, each is still rounded */
@@ -6315,7 +6315,6 @@ html.calm .activity-scene.hunt .scene-target,html.calm .activity-scene.hunt .hun
 
 .home-glance{display:grid;gap:12px;min-width:0;align-content:start}
 .home-scene{position:relative;padding:0;overflow:hidden}
-.home-scene .scene{display:block;width:100%;height:clamp(112px,30dvb,300px);object-fit:cover}
 .home-scene>.btn{position:absolute;left:12px;bottom:12px}
 .home-glance-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
 .home-state,.home-coins{display:flex;align-items:center;gap:8px;text-align:left}
@@ -6360,9 +6359,7 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:ha
  .home-glance .btnrow,.project-bundle,.daily-list{grid-template-columns:minmax(0,1fr)}
  .home-glance .btnrow>*{white-space:normal}
 }
-.home-scene .scene{position:static}
 @media(max-width:520px){
- .home-scene .scene{height:112px}
  .home-glance-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}
  .home-glance{gap:8px}
  .home-glance :is(.home-state,.home-coins,.home-next){padding:9px}
@@ -6390,12 +6387,11 @@ html:has(.home-glance) #hud .h-stats,html:has(.home-glance) #hud .h-task,html:ha
 #skilldock .dk.locked .bar.dk-req{display:block;opacity:.85}
 #skilldock .dk.locked .bar.dk-req i{background:color-mix(in srgb,var(--c) 55%,var(--mute))}
 
-/* Home fits the window on desktop (review 26 Nov): the village on the left, the running task, coins, the goal and any
+/* Home fits the window on desktop (review 26 Nov): the room on the left, the running task, coins, the goal and any
    flag on the right; nothing below the fold at 1440x900 or 1280x720. The picture is cropped, never stretched. */
 @media (min-width:861px){
  #view .home-glance{grid-template-columns:minmax(0,1fr) minmax(340px,440px);grid-template-rows:auto auto 1fr;align-items:start;height:calc(var(--vh100,100vh) - 190px);min-height:420px}
  #view .home-glance>.home-scene{grid-column:1;grid-row:1/-1;height:100%;align-self:stretch}
- #view .home-glance>.home-scene .scene{height:100%!important;aspect-ratio:auto!important;object-fit:cover;object-position:center 60%}
  #view .home-glance>:not(.home-scene){grid-column:2}
  #view .home-glance>.home-glance-row{grid-template-columns:minmax(0,1fr) auto}
  #view .home-glance>[data-home-unit="flag"]{align-self:start;min-height:0;overflow:hidden}
@@ -6605,7 +6601,7 @@ html.calm .petted,html.calm .petted img{animation:none}
 .qrow .state.ready::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#e07a6a 0 18%,#b8483a 40%,#7a221c 100%);box-shadow:0 1px 1px rgba(60,10,8,.45)}
 /* rows are parchment in the one dark theme, so the seal stays dark red (the pale pink it had read 1.7:1) */
 
-/* the town picture's frame: its sky colour stops at the padding, so no pale rim shows round the scene */
+/* the scene card's frame: its colour stops at the padding, so no pale rim shows round the room */
 .home-scene{background-clip:padding-box!important;background-image:none!important}
 
 /* the hearth (js/hearth.js): your room at a whole-number scale, cropped by Home's scene card; the objects are scene
@@ -6627,8 +6623,8 @@ html.calm .petted,html.calm .petted img{animation:none}
 .hearth-note:hover{translate:0 -1px}
 .home-scene>.home-viewswap{left:auto;right:12px;bottom:auto;top:12px;z-index:6}
 html.calm .hearth>.hearth-dim{transition:none}
-@media (max-width:860px){.hearth-note{font-size:var(--fs-tag);padding:5px 7px}.hearth-note b{font-size:var(--fs-tag)}.home-scene>.home-viewswap{top:auto;bottom:10px;right:12px}
- /* phones: the room keeps its floor (baskets, rug); the two buttons sit in a strip of paper below it */
+@media (max-width:860px){.hearth-note{font-size:var(--fs-tag);padding:5px 7px}.hearth-note b{font-size:var(--fs-tag)}.home-scene>.home-viewswap{top:auto;bottom:10px;left:12px;right:auto}
+ /* phones: the room keeps its floor (baskets, rug); Step outside (and a market tag) sit in a strip of paper below it */
  .home-scene.is-hearth{background-color:var(--panel)!important;min-height:340px}
  .home-scene.is-hearth>.hearth{bottom:62px;background:#3a2a1e;border-radius:12px 12px 0 0}
  .home-scene.is-hearth>.btn{bottom:10px}}
@@ -6833,8 +6829,6 @@ html[data-theme="dark"] body{background-color:var(--page);background-image:radia
 @media(max-width:860px){:root.type-hearthside:not(.type-classic) #view .btnrow{flex-wrap:wrap!important}}
 /* idle combat: the Where to fight window covers the stage; no scenery shows round its edge as a stray border */
 #view .combat-x.cw-idle .encounter-arena{background-image:none!important;background-color:var(--panel)!important}
-/* phones: Go inside / Step outside sit top right so the wider pixel town name at the bottom never runs under them */
-@media (max-width:860px){.home-scene>.home-viewswap{top:10px!important;bottom:auto!important;right:10px}}
 
 /* Fight stage at one pixel scale (owner, 28 Nov 2026: the hero, creatures and bosses must look like the pixel mockup).
    Every fighter is shown at the same whole-number multiple of the size it was drawn: hero 24 x 32, creatures 32 x 32,
@@ -8067,7 +8061,7 @@ html:is(.short,.lw-1600) .room-scene{--rk:4}
 /* on the Decor tab the catalogue has the column: the trophy wall waits on the Fittings tab */
 @media (min-width:861px){#view:has(.decor-grid)>:not(.house-layout){display:none!important}}
 .col-sub{margin:14px 0 8px;font-size:var(--fs-h3);font-family:var(--f-head,inherit);font-weight:400}
-/* market day on Home: a tag on the town picture beside its name (js/market_day.js) */
+/* market day on Home: a tag on the room's picture (js/market_day.js) */
 .home-scene>.market-tag{position:absolute;right:12px;bottom:12px;min-height:32px}
 .home-scene>.market-tag+.festival-tag{bottom:52px}
 .home-scene>.market-tag.else{background:var(--act-fill,#eadcb8);color:var(--ctl-ink,#2a1c0e);box-shadow:0 0 0 2px var(--ink-line,#2a1c0e)}
@@ -8364,27 +8358,18 @@ html:root #view .plots .plot .pspr img{width:64px!important;height:64px!importan
 #view .worker-beds .wb-beds{display:none}
 /* Hunting quarry cards: the animal cropped to fill the picture at a whole-number scale (js/card_fill.js, 7 Dec 2026) */
 #view .choice-art img.card-fill{image-rendering:pixelated;flex-shrink:0;max-width:none;max-height:none}
-/* Home on desktop (owner, 7 Dec 2026: "tighten those spaces or make others bigger"): the town scene takes the whole
-   width and the cards that sat in their own mostly empty column float over its right side, stacked from the top, in
-   their own order; "Go inside" moves to the bottom right so no card covers it. */
+/* Home on desktop (owner, 7 Dec 2026: "tighten those spaces or make others bigger"): the room is a fixed picture with
+   hotspots to its edges, so the cards keep their own column beside it, stacked from the top in their own order */
 @media (min-width:861px){
- #view .home-glance{grid-template-columns:minmax(0,1fr) minmax(340px,420px);grid-template-rows:repeat(6,auto) 1fr;row-gap:10px;column-gap:0}
- #view .home-glance>.home-scene{grid-column:1/-1;grid-row:1/-1}
- #view .home-glance>:not(.home-scene){grid-column:2;z-index:7;margin-right:14px;box-shadow:0 0 0 3px var(--ink-line,#1d1309),5px 6px 0 rgba(0,0,0,.45)}
- #view .home-glance>:not(.home-scene):nth-child(2){grid-row:1;margin-top:14px}
+ #view .home-glance{grid-template-columns:minmax(0,1fr) minmax(340px,420px);grid-template-rows:repeat(6,auto) 1fr;row-gap:10px;column-gap:12px}
+ #view .home-glance>.home-scene{grid-column:1;grid-row:1/-1}
+ #view .home-glance>:not(.home-scene){grid-column:2}
+ #view .home-glance>:not(.home-scene):nth-child(2){grid-row:1}
  #view .home-glance>:not(.home-scene):nth-child(3){grid-row:2}
  #view .home-glance>:not(.home-scene):nth-child(4){grid-row:3}
  #view .home-glance>:not(.home-scene):nth-child(5){grid-row:4}
  #view .home-glance>:not(.home-scene):nth-child(6){grid-row:5}
  #view .home-glance>:not(.home-scene):nth-child(7){grid-row:6}
- #view .home-glance>.home-scene>.home-viewswap{top:auto;bottom:12px;right:12px}
-}
-/* inside the house the room is a fixed picture with hotspots to the edges: there the cards keep their own column */
-@media (min-width:861px){
- #view .home-glance:has(>.home-scene.is-hearth){column-gap:12px}
- #view .home-glance:has(>.home-scene.is-hearth)>.home-scene{grid-column:1}
- #view .home-glance:has(>.home-scene.is-hearth)>:not(.home-scene){margin:0;box-shadow:revert-layer}
- #view .home-glance:has(>.home-scene.is-hearth)>.home-scene>.home-viewswap{top:12px;bottom:auto}
 }
 /* Where to fight (owner, 7 Dec 2026: "tighten those spaces or make others bigger"): where the stage has the height,
    each place's creatures sit three to a row at 96 px (3x their drawing) and fill the stage, in place of one row of
@@ -58734,9 +58719,11 @@ const homeGlance = () => {
    S().lastAway && !S().lastAway.gone ? '<button class="btn" data-do="go" data-a="activity">Welcome Back summary</button>' :
    local && local !== project ? `<button class="btn" data-do="openproject" data-a="${local}">${ico('house')}${esc(D.PROJECTS[local].name)}${Q.projectReady(local) ? ' · Ready' : ''}</button>` : '';
  /* kept short (owner, 6 Dec 2026): coins sit in the top bar, an idle hero's "Nothing running" on the rail and Activity in
-    the page tabs, so Home says none of them again; the running task keeps its card for its rate */
+    the page tabs, so Home says none of them again; the running task keeps its card for its rate. The scene is the
+    hearth (js/hearth.js); Step outside goes to Town projects as the top bar's Town does (owner, 13 Dec 2026: "Step
+    outside = Town projects"), so Home has no town picture of its own */
  return `<div class="home-glance">
-  <section class="panel home-scene" data-home-unit="scene">${U.scene(town.id, '', (Q.sceneK && Q.sceneK.home) || 2)}<button class="btn" data-do="go" data-a="projects">${ico('house')}${esc(town.name)}</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
+  <section class="panel home-scene is-hearth" data-home-unit="scene">${U.hearth ? U.hearth() : ''}<button class="btn home-viewswap" data-do="hub" data-a="town">${ico('map')}Step outside</button>${U.marketTag ? U.marketTag() : ''}${U.festivalTag ? U.festivalTag() : ''}</section>
   ${Q.act ? `<div class="home-glance-row"><button class="panel home-state" data-home-unit="activity" data-do="nowactivity" data-a="">${ico('clock')}<b data-b="homerate"></b></button></div>` : ''}
   <section class="panel journey home-next" data-home-unit="goal">
   ${board ? '<h2>Goal Board</h2>' : ''}
@@ -61709,7 +61696,8 @@ const lifeAt = (seed, t, p) => { if (!p || p.walking) return { expr: null, rise:
 Q.HEARTH_WALK = { STOPS, T, ORDER, LIFE, stopAt, dwellAt, walkTime, poseAt, lifeAt };
 if (!Q.frame || !Q.ui) return;
 
-const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Q.S && Q.S.settings && Q.S.settings.reduceFx);
+/* still under calm, reduced motion and Reduce effects, and in automated browsers unless they ask for the living hearth (Q.hearthStill, js/hearth.js) */
+const calm = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Q.S && Q.S.settings && Q.S.settings.reduceFx) || !!(Q.hearthStill && Q.hearthStill());
 const active = () => !calm();
 let seed = 'hearth', t0 = 0, on = false, layer = null, urls = { front: null, walk: [], key: '' };
 /* the hand-drawn 72 x 96 hero (js/pixel_hero_fine.js; owner, 5 Dec 2026: one pixel size), so a hero three times the
@@ -63664,7 +63652,7 @@ UI.bossChecklistHtml = step => {
 /* Idlewick: townsfolk walking about the town scene (owner, 26 Nov 2026: "could we have people moving around in the
    towns on the home screen and town projects?").
    The town scene (js/town_scene.js, top-down since 28 Nov 2026) is one still picture with its townsfolk painted in.
-   This file lays a transparent canvas of the same pixel size over the Home and Village scenes and walks a few more
+   This file lays a transparent canvas of the same pixel size over the Village scene and walks a few more
    townsfolk along the two cobbled streets (feet on rows 162 and 244 in every town). They are drawn with the same small
    outlined chibi as the painted townsfolk (A.townFolk), side-on as they walk and facing you when they stop, at the
    scene's own pixels, so they scale with the picture exactly as it does (whole scene pixels, never smoothed).
@@ -63770,19 +63758,19 @@ const attach = img => { if (img.dataset.walkers || img.classList.contains('scene
     img.after(cv); const L = { img, cv, x: cv.getContext('2d'), walkers: makeWalkers(img.dataset.town, W), givers: [], W, key: '' };
     if (window.ResizeObserver) { L.ro = new ResizeObserver(() => { fit(L); placeTags(L); }); L.ro.observe(img); } fit(L); syncGivers(L); layers.add(L); tick.start(); };
   if (img.complete) go(); else img.addEventListener('load', go, { once: true }); };
-Q.townWalkersScan = () => { if (still()) return; document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]').forEach(attach); for (const L of layers) if (L.cv.isConnected && !L.own) syncGivers(L); };
+Q.townWalkersScan = () => { if (still()) return; document.querySelectorAll('.village-scene>img.scene[data-town]').forEach(attach); for (const L of layers) if (L.cv.isConnected && !L.own) syncGivers(L); };
 Q.townWalkersLive = () => [...layers].filter(L => L.cv.isConnected).map(L => ({ town: L.img.dataset.town, walkers: L.walkers.map(w => ({ x: Math.round(w.x), y: w.y })),
   givers: L.givers.map(w => ({ id: w.giver.id, x: Math.round(w.x), y: w.y })), tags: (L.tags || []).filter(b => b.isConnected).length, cheer: L.cheer || null }));
 
 /* the opening (js/intro.js) walks its own cast over its own picture of the town: the same figures and the same clock,
-   told where to go (goal, face, hold, leave, carry, pose, hidden). Never on the Home or Village scenes. */
+   told where to go (goal, face, hold, leave, carry, pose, hidden). Never on the Village scene. */
 Q.townWalkersMount = (img, o = {}) => { if (still() || !img || !img.isConnected) return null; const W = o.W || natOf(img)[0] || (A && A.SCENE_W) || 640, H = o.H || natOf(img)[1] || (A && A.SCENE_H) || 360;
   const cv = sized(document.createElement('canvas'), W, H, o.W ? 1 : kOf(img)); cv.className = 'town-walkers'; cv.setAttribute('aria-hidden', 'true'); img.dataset.walkers = '1'; img.after(cv);
   const L = { img, cv, x: cv.getContext('2d'), walkers: o.walkers || makeWalkers(o.town || 'willowbrook', W, o.count), givers: [], W, key: '', own: true, giverKey: 'own' };
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); tick.start();
   return { L, remove: () => { L.ro && L.ro.disconnect(); cv.remove(); layers.delete(L); } }; };
 Q.townWalkersMake = (town, W, count) => makeWalkers(town, W, count);
-/* the Home and Village layers (never the opening's), for things to poke (js/pokes.js): a passer-by waved at stops
+/* the Village layers (never the opening's), for things to poke (js/pokes.js): a passer-by waved at stops
    (rest), turns to you (face 0) and waves (pose 'wave' / 'wave2'), then walks on by itself */
 Q.townWalkersLayers = () => [...layers].filter(L => L.cv.isConnected && !L.own);
 /* a quest giver's chibi look, from their portrait (the opening's Wren) */
@@ -63809,10 +63797,8 @@ const tick = { raf: 0, last: 0, start() { if (!this.raf) { this.last = performan
       if (key !== L.key) { L.key = key; L.x.clearRect(0, 0, L.cv.width, L.cv.height); for (const w of L.walkers) draw(L.x, w); for (const w of L.givers) drawGiver(L.x, w); if (ch) drawCheer(L.x, ch); placeTags(L); } }
     if (!layers.size) { this.raf = 0; return false; } } };
 
-/* Home's town scene at a whole-number scale (27 Nov 2026 audit: object-fit:cover showed it at 2.36x, 1.78x and 0.56x;
-   the art rule allows a fitted scale only on the Village page). The picture takes the smallest whole scale that covers
-   the card's width (2x on desktop, 1x on phones), sits on the card's bottom edge and is cropped by it; any height left
-   above is filled with the scene's own sky colour, so nothing is shrunk or stretched. The walkers' canvas follows. */
+/* the scene's own sky colour, for what the phone's Village pan shows round the picture (Home has no town scene since
+   13 Dec 2026: Step outside goes to Town projects) */
 const sky = new Map();
 const skyOf = img => { const k = img.currentSrc || img.src; if (sky.has(k)) return sky.get(k); let c = '';
   try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(img, Math.floor(img.naturalWidth / 2), 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { /* a tainted image keeps the panel colour */ }
@@ -63823,7 +63809,7 @@ function natOf(img) { return A && A.natOf ? A.natOf(img) : [img.naturalWidth, im
    the chibis (js/town_scene.js) come out in the town's fine pixels and every coordinate stays in scene pixels */
 function kOf(img) { const nat = img.naturalWidth || 0, lw = natOf(img)[0] || nat; return lw ? Math.max(1, Math.round(nat / lw)) : 1; }
 function sized(cv, W, H, K) { cv.width = W * K; cv.height = H * K; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(K, 0, 0, K, 0, 0); cv.fineK = K; return cv; }
-/* one pixel size (owner, 5 Dec 2026): Home's and the Village's town shown at k is drawn at k (DQ.sceneUrl's k). The
+/* one pixel size (owner, 5 Dec 2026): the Village's town shown at k is drawn at k (DQ.sceneUrl's k). The
    scale is known only once the card is laid out, so the first fit at a new scale swaps the picture for one drawn at it
    (its walkers and town life come back on the new one); later redraws ask for that scale from the start (Q.sceneK) */
 Q.sceneK = Q.sceneK || {};
@@ -63831,17 +63817,6 @@ const swapK = (img, k, which, refit) => { Q.sceneK[which] = k; if (!(A && A.FINE
   const n = img.cloneNode(false); for (const a of ['walkers', 'life', 'scale']) delete n.dataset[a]; n.removeAttribute('style'); n.dataset.swap = k;
   for (const L of [...layers]) if (L.img === img) { L.ro && L.ro.disconnect(); L.cv.remove(); for (const b of L.tags || []) b.remove(); layers.delete(L); }
   n.addEventListener('load', () => { refit(); Q.townWalkersScan(); if (Q.townLifeScan) Q.townLifeScan(); if (Q.pokesScan) Q.pokesScan(); }, { once: true }); n.src = Q.sceneUrl(img.dataset.town, k); img.replaceWith(n); return true; };
-const fitHome = () => { const img = document.querySelector('.home-scene img.scene'); if (!img || !img.naturalWidth) return; const box = img.parentElement;
-  img.removeAttribute('style'); box.style.height = ''; box.style.removeProperty('background-color');
-  const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
-  /* a top-down town (28 Nov 2026) has no sky to fill with, so it takes the smallest whole scale that covers the card */
-  const meta = A && A.sceneMeta && A.sceneMeta[img.dataset.town], [W, H] = natOf(img), k = Math.max(1, Math.ceil(bw / W), meta && meta.topdown ? Math.ceil(bh / H) : 1), w = W * k, h = H * k;
-  if (swapK(img, Math.min(5, k), 'home', fitHome)) return;
-  box.style.height = bh + 'px'; const c = skyOf(img); if (c) box.style.setProperty('background-color', c, 'important');
-  /* with priority: the page's stylesheets size this picture with !important (height:100%), which squashed it */
-  for (const [k2, v] of Object.entries({ position: 'absolute', 'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto', width: w + 'px', height: h + 'px', left: Math.round((bw - w) / 2) + 'px', top: (h <= bh ? bh - h : Math.round((bh - h) * .6)) + 'px', 'object-fit': 'fill' })) img.style.setProperty(k2, v, 'important');
-  img.dataset.scale = k; for (const L of layers) if (L.img === img) fit(L); };
-Q.fitHomeScene = fitHome;
 /* the Village (owner, 5 Dec 2026): the town at the smallest whole scale that fills the pan's width, cropped by the pan's
    height and panned (drag, wheel, scrollbars, or brought round to the selected site) so every building stays reachable.
    The pan keeps its place per town across redraws. */
@@ -63886,11 +63861,10 @@ const fitVillage = (centre) => { const sc = document.querySelector('.village-sce
     /* a site reached by keyboard comes into view */
     pan.addEventListener('focusin', e => { const b = e.target.closest('.site-spot'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); } };
 Q.fitVillageScene = fitVillage;
-let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => { fitHome(); fitVillage(); }); });
+let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitVillage()); });
 
 const render0 = UI.render;
 UI.render = (...a) => { const r = render0(...a);
-  try { const img = document.querySelector('.home-scene img.scene'); if (img) { if (img.complete) fitHome(); else img.addEventListener('load', fitHome, { once: true }); } } catch (e) { /* the scene keeps its CSS fit */ }
   try { const img = document.querySelector('.village-scene > img.scene'); if (img) { fitVillage(); if (!img.complete) img.addEventListener('load', () => fitVillage(), { once: true }); } } catch (e) { /* the scene keeps its CSS size */ }
   try { Q.townWalkersScan(); } catch (e) { /* the scene stays as painted */ } return r; };
 })();
@@ -63900,7 +63874,7 @@ UI.render = (...a) => { const r = render0(...a);
 /* Idlewick: living towns (owner, 27 Nov 2026: "moving town scenes, animated animals and characters, smoother and higher
    FPS animations ... cosy, logical and like a warm dashboard we can feel at home in").
    The town scene (js/towns.js) is one still picture; while it paints, it records where its lit windows, chimneys,
-   lanterns, homes, ponds and landmark are (A.sceneMeta[town]). This file lays three things over the Home and Village
+   lanterns, homes, ponds and landmark are (A.sceneMeta[town]). This file lays three things over the Village
    scenes, at the scene's own pixels so they scale with the picture exactly (whole scene pixels, never smoothed):
    - under the light: smoke rising from lived-in chimneys, the weather (rain, snow, sea mist, drifting cloud), animals
      (chickens pecking, sheep in their pens, a cat by a door, gulls over Saltmere, ducks on Gloomfen's ponds, birds
@@ -64091,17 +64065,16 @@ const drawOver = (L, x, light, moving) => { const { W, H, style: st = {} } = L.m
 
 /* ---------- layers over each scene image ---------- */
 const layers = new Set();
-const place = (el, img, cover) => { const cs = getComputedStyle(img), box = img.parentElement;
-  if (cover) Object.assign(el.style, { left: -box.clientLeft + 'px', top: -box.clientTop + 'px', width: box.offsetWidth + 'px', height: box.offsetHeight + 'px', borderRadius: getComputedStyle(box).borderRadius });
-  else Object.assign(el.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition, borderRadius: cs.borderRadius }); };
-const fit = L => { if (!L.img.isConnected) return; place(L.under, L.img); place(L.over, L.img); place(L.tint, L.img, L.home); place(L.glow, L.img, L.home); };
+const place = (el, img) => { const cs = getComputedStyle(img);
+  Object.assign(el.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', objectFit: cs.objectFit, objectPosition: cs.objectPosition, borderRadius: cs.borderRadius }); };
+const fit = L => { if (!L.img.isConnected) return; place(L.under, L.img); place(L.over, L.img); place(L.tint, L.img); place(L.glow, L.img); };
 const attach = img => { if (img.dataset.life || img.classList.contains('scene-old') || !img.dataset.town || !img.isConnected) return;
   const go = () => { if (!img.isConnected || img.dataset.life) return; const town = img.dataset.town, meta = A.sceneMeta && A.sceneMeta[town]; if (!meta || !img.naturalWidth) return;
     img.dataset.life = '1'; const K = kOf(img), mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') sized(e, meta.W, meta.H, K); return e; };
     const under = mk('canvas', 'town-life town-life-under'), tint = mk('div', 'town-tint'), glow = mk('div', 'town-glow'), over = mk('canvas', 'town-life town-life-over');
     img.after(under, tint, glow, over);
-    const L = Object.assign(build(town, meta), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d'), home: !!img.closest('.home-scene') });
-    if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); if (L.home) L.ro.observe(img.parentElement); } fit(L); layers.add(L); paint(L, 0); requestAnimationFrame(() => tint.classList.add('eased')); tick.start(); };
+    const L = Object.assign(build(town, meta), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d') });
+    if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); paint(L, 0); requestAnimationFrame(() => tint.classList.add('eased')); tick.start(); };
   if (img.complete) go(); else img.addEventListener('load', go, { once: true }); };
 const paint = (L, dt) => { FK = L.under.fineK || 1; const moving = !still(); if (moving && dt) step(L, dt); const light = Q.townLight(L.hourFn ? ((L.hourFn() % 24) + 24) % 24 : Q.townHour()), [r, g, b] = tintOf(light); L.lightDark = light.dark;
   L.tint.style.backgroundColor = `rgb(${r},${g},${b})`; L.tint.dataset.phase = light.phase;
@@ -64115,13 +64088,13 @@ Q.townLifeMount = (img, o = {}) => { const meta = o.meta || (A.sceneMeta && A.sc
   const K = kOf(img), town = o.town || meta.town, mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); if (tag === 'canvas') sized(e, meta.W, meta.H, K); return e; };
   const under = mk('canvas', 'town-life town-life-under'), tint = mk('div', 'town-tint'), glow = mk('div', 'town-glow'), over = mk('canvas', 'town-life town-life-over');
   img.dataset.life = '1'; img.after(under, tint, glow, over);
-  const L = Object.assign(build(town, meta, o.share), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d'), home: false, own: true, hourFn: o.hour || null, weatherFn: o.weather || null });
+  const L = Object.assign(build(town, meta, o.share), { img, under, tint, glow, over, ux: under.getContext('2d'), ox: over.getContext('2d'), own: true, hourFn: o.hour || null, weatherFn: o.weather || null });
   if (window.ResizeObserver) { L.ro = new ResizeObserver(() => fit(L)); L.ro.observe(img); } fit(L); layers.add(L); paint(L, 0); tick.start();
   return { L, repaint: () => paint(L, 0), remove: () => { L.ro && L.ro.disconnect(); [under, tint, glow, over].forEach(e => e.remove()); layers.delete(L); } }; };
 /* the colour the hour's light multiplies over a scene (the opening's road uses it, under the hero) */
 Q.townTint = h => tintOf(Q.townLight(((h % 24) + 24) % 24));
-Q.townLifeScan = () => document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]').forEach(attach);
-/* the Home and Village layers (never the opening's), for things to poke (js/pokes.js) */
+Q.townLifeScan = () => document.querySelectorAll('.village-scene>img.scene[data-town]').forEach(attach);
+/* the Village layers (never the opening's), for things to poke (js/pokes.js) */
 Q.townLifeLayers = () => [...layers].filter(L => L.img.isConnected && !L.own);
 /* for tests: what each layer is showing right now */
 Q.townLifeLive = () => [...layers].filter(L => L.img.isConnected).map(L => ({ town: L.town, phase: L.tint.dataset.phase, tint: L.tint.style.backgroundColor, weather: L.weather, windows: (L.meta.windows || []).length, chimneys: (L.meta.chimneys || []).length,
@@ -64152,8 +64125,9 @@ UI.render = (...a) => { const r = render0(...a); try { Q.townLifeScan(); } catch
    view of your own room). Home opens inside: your hero by the fire, your companion asleep on the rug, a notice board
    with today's goal pinned to it, a desk, a bookshelf, a chest, the map on the wall and a window onto the town as it is
    right now (the hour's light and weather from js/town_life.js). Every object is a way into its page: the note opens
-   Quests, the chest your backpack, the bookshelf the Guide, the map the World, the window steps outside to the town
-   scene (with its walking townsfolk), the companion its pen. The view is remembered in settings.homeView.
+   Quests, the chest your backpack, the bookshelf the Guide, the map the World, the window (and the Step outside
+   button) Town projects, the companion its pen. Home is only the room (owner, 13 Dec 2026: "Step outside = Town
+   projects"); the town scene with its walking townsfolk lives on the Village.
    Drawn in code in the house style at 320 x 240 room pixels, shown at a whole-number scale (3x on desktop, 1x on phones)
    and cropped by its card; the fire, the firelight and the candle move with elapsed time at native refresh; under
    Reduce effects and prefers-reduced-motion they hold still and the room keeps its light. tests/hearth.cjs.
@@ -64169,17 +64143,19 @@ UI.render = (...a) => { const r = render0(...a); try { Q.townLifeScan(); } catch
    real size beside the hero (DQ.realScale, js/real_size.js): a brownie or a sprite at the hero's shin, a chimera
    dog-sized, a golem to the waist, a griffin as tall as the hero. A basket holds what fits in it. */
 (() => {
-const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, esc = Q.esc, ico = Q.ico;
+const Q = window.DQ, D = Q.data, UI = Q.ui, A = Q.pixelArt, S = () => Q.S, esc = Q.esc;
 if (!A || !A.townPainter) return;
 const RW = 320, RH = 280, OY = 40, mix = A.mix; /* the room is drawn 240 tall, OY below a strip of upper wall and a hanging lantern */
-const still = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-/* automated browsers keep the town view (the suite measures it) unless a test asks for the hearth */
-Q.homeView = () => { const v = S() && S().settings && S().settings.homeView; if (v) return v; return navigator.webdriver && localStorage.getItem('idlewick.hearth') !== '1' ? 'town' : 'hearth'; };
+/* automated browsers see the room held still, as under calm, unless a test asks for the living hearth
+   (localStorage['idlewick.hearth'] = '1'): the suite measures Home without the fire and the hero moving */
+const automated = () => { try { return !!navigator.webdriver && localStorage.getItem('idlewick.hearth') !== '1'; } catch (e) { return !!navigator.webdriver; } };
+Q.hearthStill = () => document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || automated();
+const still = Q.hearthStill;
 Q.season = (d = new Date()) => (Q.seasonOverride || ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][d.getMonth()]);
 
 /* where things stand in the room (room pixels); hotspots and the note use the same numbers */
 const SPOTS = {
-  window: { x: 206, y: 46, w: 96, h: 72, label: 'Step outside', act: ['homeview', 'town'] },
+  window: { x: 206, y: 46, w: 96, h: 72, label: 'Step outside', act: ['hub', 'town'] },
   board: { x: 152, y: 52, w: 46, h: 62, label: "Today's goal: open Quests", act: ['go', 'quests'] },
   shelf: { x: 6, y: 62, w: 40, h: 114, label: 'Bookshelf: the Guide', act: ['go', 'bestiary'] },
   map: { x: 6, y: 20, w: 40, h: 36, label: 'Map of the world', act: ['go', 'map'] },
@@ -64599,15 +64575,9 @@ const start = () => { st.H = document.querySelector('.home-scene .hearth'); plac
 Q.hearthRoomKey = () => st.key || ''; /* what the room on screen was drawn with (cheap: remember.js reads it each frame) */
 Q.hearthLive = () => { const H = document.querySelector('.home-scene .hearth'); return H ? { scale: +H.dataset.scale, spots: [...H.querySelectorAll('.hearth-spot')].map(b => b.dataset.spot), key: st.key, note: H.querySelector('.hearth-note').innerText, src: !!H.querySelector('.hearth-room').getAttribute('src'), t: st.t } : null; };
 
-UI.DO.homeview = v => { if (!['hearth', 'town'].includes(v)) return; S().settings.homeView = v; Q.save && Q.save(); UI.render(true); };
-/* Home's scene card: the hearth or the town, with a way to the other */
-const swap = () => { const box = document.querySelector('#view .home-scene'); if (!box || box.dataset.hearthDone === Q.homeView()) return;
-  box.dataset.hearthDone = Q.homeView();
-  if (Q.homeView() === 'hearth') { box.querySelector('img.scene')?.remove(); box.querySelectorAll('canvas.town-walkers,canvas.town-life,.town-tint,.town-glow').forEach(e => e.remove()); box.insertAdjacentHTML('afterbegin', UI.hearth()); box.classList.add('is-hearth'); box.style.removeProperty('background-color');
-    box.insertAdjacentHTML('beforeend', `<button class="btn home-viewswap" data-do="homeview" data-a="town">${ico('map')}Step outside</button>`); }
-  else box.insertAdjacentHTML('beforeend', `<button class="btn home-viewswap" data-do="homeview" data-a="hearth">${ico('house')}Go inside</button>`); };
+/* Home's scene card is the room (js/hearthside.js draws UI.hearth into it); an old save's Home view choice is dropped */
 const render0 = UI.render;
-UI.render = (...a) => { const r = render0(...a); try { if (UI.view === 'overview') { swap(); if (document.querySelector('#view .hearth')) start(); } } catch (e) { console.error('hearth', e); } return r; };
+UI.render = (...a) => { const r = render0(...a); try { if (S() && S().settings) delete S().settings.homeView; if (UI.view === 'overview' && document.querySelector('#view .hearth')) start(); } catch (e) { console.error('hearth', e); } return r; };
 let fitRaf = 0; addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(place); });
 })();
 
@@ -72526,7 +72496,7 @@ M.foeShown = () => { const f = F.foe, el = f.el, cv = el && el.isConnected && el
      (its flame and the room's light shift a touch), pat the companion asleep on the rug (its own voice by kind and its own frames from
      js/personality.js: an ear flick, a hop, a bob or a wiggle, then it curls up again; its body keeps the way to its
      pen) or stroke the house cat (it lifts its head and purrs, then tucks its nose in).
-   - Town scenes, Home "Step outside" and Village (js/town_scene.js, js/town_walkers.js, js/town_life.js): ring the
+   - The Village's town scene (js/town_scene.js, js/town_walkers.js, js/town_life.js): ring the
      town's own bell on its post at the corner of the square (one stroke of D.TOWN_BELLS' sound for that town); wave to a
      passer-by (they stop, turn, wave and say hello for the hour; quest givers keep opening People); shoo the chickens,
      call to the sheep, splash at the ducks, say hello to the cat.
@@ -72813,9 +72783,9 @@ handlers.beast = (el, id) => { const p = D.PET[id]; if (!p) return; answer('beas
   if (!o.still && Q.personality && Q.personality.hop) { Q.personality.hop(artImg); Q.personality.hop(penImg); }
   popHeart(el, 3, o.still); if (pen) popHeart(pen.querySelector('.pen-beast') || pen, k, o.still); }); };
 
-/* ---------- finding the pictures after each render (only the Home and Village scenes, the farm and the ranch) ---------- */
+/* ---------- finding the pictures after each render (only the Village scene, the farm and the ranch) ---------- */
 const scan = () => {
-  for (const img of document.querySelectorAll('.home-scene img.scene[data-town], .village-scene>img.scene[data-town]')) { if (img.complete && img.naturalWidth) attachTown(img); else img.addEventListener('load', () => attachTown(img), { once: true }); }
+  for (const img of document.querySelectorAll('.village-scene>img.scene[data-town]')) { if (img.complete && img.naturalWidth) attachTown(img); else img.addEventListener('load', () => attachTown(img), { once: true }); }
   const sc = document.querySelector('#view .farm-work .activity-scene.farm'); if (sc) attachFarm(sc);
 };
 Q.pokesScan = scan; /* town_walkers.js calls it when it swaps a town picture for its finer drawing */
