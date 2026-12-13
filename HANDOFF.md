@@ -871,7 +871,7 @@ Menu: Home, Quests, World, Village, Hero, **Guide**, Shop. Left rail: Now card, 
 ### Current test list
 Run everything with `node scripts/run-tests.cjs` (own page server per run, several tests at once, summary of failures; see DEVELOPMENT.md). The list below is for finding the test that covers an area.
 
-`node tests/regression.cjs` (108), `tests/story.cjs`, `tests/beastmastery.cjs`, `tests/art-pixel.cjs`, `tests/desktop-storage.cjs`; with a preview server and `IDLEWICK_URL`: `ui-fit`, `type-scale`, `ui-current`, `ui-audit`, `ux-roles`, `ui-journeys`, `ui-adventure`, `ui-effects`, `ui-farming`, `ux-update`, `beastmastery-ui`, `ranch`, `beast-capture`, `hunt-stalk`, `creature-roster`. `tests/story-ui.cjs` has a known, older failure at the `bl_ledger` step. `shape-rule`, `css/shape.css`
+`node tests/regression.cjs` (108), `tests/story.cjs`, `tests/beastmastery.cjs`, `tests/art-pixel.cjs`, `tests/desktop-storage.cjs`; with a preview server and `IDLEWICK_URL`: `ui-fit`, `daily-errands`, `type-scale`, `ui-current`, `ui-audit`, `ux-roles`, `ui-journeys`, `ui-adventure`, `ui-effects`, `ui-farming`, `ux-update`, `beastmastery-ui`, `ranch`, `beast-capture`, `hunt-stalk`, `creature-roster`. `tests/story-ui.cjs` has a known, older failure at the `bl_ledger` step. `shape-rule`, `css/shape.css`
 
 
 ## World Life update (Dec 2026)
@@ -1955,7 +1955,11 @@ player queues up to three drills per beast (10 minutes each, paid in food at a f
   skill and level); `DQ.depthByproductLock` gives the nearest unlock, which `DQ.ingredientDiscovery` (js/routes.js)
   shows as "No source you can reach yet · Mining 50" (`tests/depth.cjs`).
 - Daily errands (js/daily.js): `D.DAILY_ERRANDS` has a kind per errand (gather, make, fight); `DQ.dailyPick(day, can)`
-  is the pure pick, one per open kind; rows are saved by errand `id` and `js/state.js` drops a day saved before this.
-  `tests/part-b-systems.cjs`.
+  is the pure pick, one per open kind; rows are saved by errand `id` and `js/state.js` drops a day saved before this; a
+  kind that opens later in the day is added to that day's rows in the kinds' order. `DQ.dailyTarget(errand)` gives the
+  card's target from the live save ({ page, id, name, art, go }: best open node by level, best makeable then best open
+  recipe of the errand's event and skill (a meal for Cook), the best open hunting animal, the strongest ordinary
+  creature here within Combat + 3); `UI.DO.dailyroute` sets Back to the board and calls its `go`, which only selects.
+  The board's look is the `.errand-card` block in css/hearthside.css. `tests/part-b-systems.cjs`, `tests/daily-errands.cjs`.
 - Words: the Field guide note and header no longer say Bestiary; trap and bank lines no longer say "used
   automatically"; `tests/ui-rules.cjs` R7 catches both.

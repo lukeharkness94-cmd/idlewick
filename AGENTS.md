@@ -988,10 +988,16 @@ dated line to the history file.
   at its real size and wanders the yard on `DQ.frame` (a hive stays put; still under calm). A click selects an animal
   for the panel on the right (Pet, Collect, Sell); each yard has its own Collect. An older save keeps every animal.
 - **Queue** unlocks at Hero 3; it asks how long with plain buttons.
-- **Daily errands** (v4 prompt, finished 13 Dec 2026; `js/daily.js` `D.DAILY_ERRANDS`, `tests/part-b-systems.cjs`): one
-  gathering, one making and one fighting or exploring errand a day, each picked from what the hero can do that day
-  (`DQ.dailyPick`); a kind with nothing open yet is left out, never filled from another kind, and the board says what
-  opens it. Coins only, no streak.
+- **Daily errands** (v4 prompt, finished 13 Dec 2026; `js/daily.js` `D.DAILY_ERRANDS`, `tests/part-b-systems.cjs`,
+  `tests/daily-errands.cjs`): one gathering, one making and one fighting or exploring errand a day, each picked from
+  what the hero can do that day (`DQ.dailyPick`); a kind with nothing open yet is never filled from another kind, and a
+  kind that opens during the day fills its slot that day. Coins only, no streak. The board (owner, 13 Dec 2026: "the
+  titles touch the card edges, there are no pictures, and most of the page is empty") is three cards, gathering,
+  making, fighting, in the choice cards' look, centred in the panel: the picture of the errand's target (`DQ.dailyTarget`:
+  the hero's best open spot, recipe, creature or animal, from the live save) at 64 px in a well, the errand in one line,
+  the count as done / needed, the pay, and one route button named for the target that selects it on its page without
+  starting it (Back returns to the board). A done errand turns green with a check and Paid; a kind not open yet is a
+  locked card (silhouette, ???, what opens it); unmet creatures and uncaught animals stay silhouettes and unnamed.
 - **Backpack and bank order** (owner, 6 Dec 2026): above the grid a Show dropdown (All, Armour, Weapons… with counts) and a Sort dropdown (Kind, Rarity, Value, Amount, Name; `settings.packSort`, shared by both), through `UI.dropdown`, then the search (`tests/pack-sort.cjs`).
 - **Gear and items**: equipped copies live outside the pack; keep spare-copy labels, conservation through swaps,
   unequips and bank moves, the guard against re-equipping an identical non-ammo item, and selling from both pack and

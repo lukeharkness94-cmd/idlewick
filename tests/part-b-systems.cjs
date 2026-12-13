@@ -99,7 +99,7 @@ const { chromium } = require('playwright');
     });
     assert.equal(new Set(checks.kinds).size, checks.kinds.length, 'never two errands of one kind: ' + checks.kinds);
     assert.deepEqual(checks.kinds, ['gather', 'make'], 'a fresh hero: a gathering and a making errand, fighting after the first win');
-    assert.match(checks.page0, /Fighting errands start after your first victory/);
+    assert.match(checks.page0, /Win your first fight/, 'the locked fighting slot says what opens it');
     assert.ok(checks.allOpen.every(k => k === 'gather,make,fight'), 'with everything open, one of each kind every day');
     assert.ok(checks.varied >= 8, 'the errands turn over from day to day: ' + checks.varied);
     assert.equal(checks.earned, checks.reward);
