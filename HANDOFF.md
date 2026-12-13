@@ -68,7 +68,7 @@ Two 180-minute Home-guided replays on main (`KITS=sword` and `KITS=staff`, kitch
 
 ## The last pages read left to right (13 Dec 2026, Claude Code)
 
-Scholarship, Enchanting and the farm's plots follow the left-to-right flow of Hunting and the recipe skills (AGENTS.md
+Scholarship, Enchanting, the farm's plots and the ranch follow the left-to-right flow of Hunting and the recipe skills (AGENTS.md
 §3, Category buttons). Scholarship (`js/research.js` `studyPage`): the four tiers with the study slots and study leads
 (`UI.studyLeads`, js/study_leads.js) under them, that tier's studies as cards (each wears the fine 64 px emblem of what
 it helps), and the picked study's detail and Start (a locked study is ??? over a blacked-out emblem, with what opens it); `UI.tab.researchChoice` is the pick and its tier follows it. The old
@@ -78,7 +78,11 @@ its inscriptions (`DQ.INSCRIPTIONS`, js/gear_inscriptions.js) and refits from en
 `refitOptions`), then the picked one's cost and button; Inscribe & infuse joins `LR_RECIPES` as the Rune table.
 The farm (`js/ui_extra.js`): on desktop a plot click picks it (`UI.farmPlot`, `plotpick`) and `UI.plotPickHtml` puts
 its picture, state and action (`plot`: plant the chosen seed or harvest) under the farm scene; phones keep a click
-that acts. The ranch's pens (js/ranch.js) are not done yet. Test: `tests/lr-last-pages.cjs`.
+that acts; plot cards stop at 180 px and the field scrolls inside its frame when a depth guide takes the room. The
+ranch (`js/ranch.js` `ranchLR`, desktop): the pens at 2x in the first column (the empty pen last, the hatchery and the
+eggs link under them), the picked beast's care cards (`careOf`: drill, companion, second companion, pen yield;
+`UI.ranchChoice`) and on the right the beast (its pat poke, job, bond) with the picked care's one button, the drill
+queue and the food shelf. Phones keep `ranch()`. Test: `tests/lr-last-pages.cjs`.
 
 ## December review build
 

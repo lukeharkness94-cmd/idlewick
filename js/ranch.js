@@ -99,10 +99,68 @@ const ranch = () => {
   /* with no beast to show, the empty pens fill the page and the eggs question sits under the message (owner, 12 Dec 2026) */
   const side = sel ? sheet(sel.id) + shedTeaser() : (UI.captureView && !S().pets.expedition ? '' : shedTeaser());
   return `<div class="ranch-layout ${side ? '' : 'no-side'}"><div class="ranch-main">${board}</div>${side ? `<div class="ranch-side">${side}</div>` : ''}</div>`; };
+/* left to right on desktop (owner, 11 Dec 2026: Hunting's left-to-right ethos on every skill; 13 Dec 2026): your beasts in
+   their pens on the left (a pen pixel is still a hero pixel, at 2x), the picked beast's care in the middle (a drill, going
+   along as a companion or the second one, its pen's yield), and on the right the picked one with its needs and its one
+   button. Phones keep the ranch board above the sheet. */
+const itemArt = id => A.hasItemBig && A.hasItemBig(id) ? Q.artImage('item', id, 64) : `<span class="activity-item-art" style="--art-size:64px">${Q.itemIco(D.ITEMS[id])}</span>`;
+UI.ranchChoice = null; let ranchFix = null;
+const careOf = id => { const p = D.PET[id], lv = Q.petLevel(id), st = stateOf(id), t = st.t, food = chosenFood(), q = Q.beastDrills ? Q.beastDrills(id) : [], max = Q.DRILL ? Q.DRILL.max : 3;
+  const active = S().pets.active === id, second = !!(Q.secondPet && Q.secondPet() === id), y = Q.penYieldOf(id), out = [];
+  out.push({ key: 'drill', name: 'Drill', art: food ? itemArt(food) : Q.artImage('skill', 'cooking', 64), cap: lv >= MAX ? 'Fully bonded' : `+${t.xp} bond XP`,
+    state: lv >= MAX ? 'Done' : q.length ? `${q.length} of ${max} queued` : '', st: lv >= MAX ? 'done' : t.ok ? 'open' : 'missing' });
+  out.push({ key: 'companion', name: active ? 'Companion' : 'Work alongside me', art: Q.petSprite(p, 64), cap: p.trick ? p.trick.name : 'Its bonus counts', state: active ? 'With you' : '', st: active ? 'done' : 'open' });
+  if (!active && Q.secondSlotOpen && Q.secondSlotOpen()) out.push({ key: 'second', name: 'Second companion', art: Q.artImage('skill', 'beastmastery', 64), cap: 'Its bonus counts too', state: second ? 'With you' : '', st: second ? 'done' : 'open' });
+  if (y) { const n = Q.penReady(id), out2 = active || second, nm = plural(y.n, D.ITEMS[y.item].name.toLowerCase());
+    out.push({ key: 'pen', name: 'Pen yield', art: itemArt(y.item), cap: `${y.n} ${nm} · 30 min`, state: out2 ? 'Not while out' : `${n} of ${Q.PEN_CAP} ready`, st: !out2 && n ? 'open' : 'missing' }); }
+  return out; };
+const careDetail = (id, c) => { const p = D.PET[id], lv = Q.petLevel(id), t = stateOf(id).t, food = chosenFood(), active = S().pets.active === id, second = !!(Q.secondPet && Q.secondPet() === id);
+  let btn = '', body = '';
+  if (c.key === 'drill') { const foodName = food ? D.ITEMS[food].name.toLowerCase() : 'cooked food';
+    btn = lv >= MAX ? `<button class="btn primary task-primary" disabled>Fully bonded</button>` : `<button class="btn primary task-primary" data-do="beastfeed" data-a="${id}" ${t.ok ? '' : 'disabled'}>${t.ok ? `Queue a drill · +${t.xp} bond XP` : esc(t.reason)}</button>`;
+    body = lv >= MAX ? '<p>This bond is complete.</p>' : `<p class="sm rs-cost">1 ${esc(foodName)} a drill → +${t.xp} bond XP · 10 min each</p>${drillRow(id)}${shelf()}`; }
+  else if (c.key === 'companion') { btn = active ? `<button class="btn primary task-primary" data-do="returnpet" data-a="${id}">Return to pen</button>` : `<button class="btn primary task-primary" data-do="setpet" data-a="${id}">Work alongside me</button>`;
+    body = active ? '<p>It goes where you go, and its bonus counts.</p>' : `<p>${Q.beastCompare ? Q.beastCompare(id) : ''}</p>`; }
+  else if (c.key === 'second') { btn = `<button class="btn primary task-primary" data-do="setpet2" data-a="${id}" ${second ? 'disabled' : ''}>${second ? '☆ Second companion' : 'Make second companion'}</button>`;
+    body = `<p>From Beastmastery ${Q.SECOND_SLOT_LVL || 75} a second companion's bonus counts too.</p>`; }
+  else { const y = Q.penYieldOf(id), n = Q.penReady(id), nm = plural(y.n, D.ITEMS[y.item].name.toLowerCase()), out2 = active || second;
+    btn = `<button class="btn primary task-primary" data-do="pencollect" data-a="${id}" ${!out2 && n ? '' : 'disabled'}>${n && !out2 ? `Collect ${n * y.n}` : 'Nothing to collect'}</button>`;
+    body = `<p class="rs-pen">${out2 ? `In its pen it makes ${y.n} ${esc(nm)} every 30 min. Not while it is out with you.` : `${y.n} ${esc(nm)} every 30 min, up to ${Q.PEN_CAP} batches · ${n} of ${Q.PEN_CAP} ready`}</p>`; }
+  return { btn, body }; };
+const ranchLR = () => {
+  if (Q.migrateBeasts && Object.values(S().pets.owned).some(o => !Number.isFinite(o.bondXp))) Q.migrateBeasts(S());
+  const list = owned(), sel = list.find(p => p.id === UI.beastSelected) || list.find(p => p.id === S().pets.active) || list[0];
+  const j = S().pets.expedition, hatch = UI.hatcheryHtml ? UI.hatcheryHtml() : '';
+  const eggs = `<div class="ranch-eggs">${j && D.PET[j.species] ? `<p class="sm"><b>An old trap is out:</b> ${esc(D.PET[j.species].name)} · <span data-beast-due="${j.due}">${Q.fmtTime(Math.max(0, j.due - Date.now()))}</span> left</p>` : ''}<button class="linkish ranch-eggs-link" data-do="eggways">Where eggs come from</button></div>`;
+  const nav = `<nav class="lr-cats panel ranch-pens" aria-label="Your beasts"><div class="phead"><h2>Your beasts</h2></div><div class="pen-grid">${list.map(p => penHtml(p, 2, sel && p.id === sel.id)).join('')}${emptyPen(2)}</div>${hatch}${eggs}</nav>`;
+  if (!sel) return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-ranch">${nav}<section class="panel activity-choices"><div class="phead"><h2>Care</h2></div><div class="ranch-empty">${UI.emptyState ? UI.emptyState('nest', 'The pens are empty.', 'Catch a mythical beast in Capture, or find an egg while you work and fight.') : '<p><b>The pens are empty.</b></p>'}<span class="btnrow"><button class="btn primary" data-do="beastmode" data-a="capture">Capture a beast</button></span></div></section></div>`;
+  const id = sel.id, p = D.PET[id], o = S().pets.owned[id], lv = Q.petLevel(id), job = Q.beastJob && Q.beastJob(id), active = S().pets.active === id, second = !!(Q.secondPet && Q.secondPet() === id);
+  const care = careOf(id), pick = care.find(c => c.key === UI.ranchChoice) || care.find(c => c.key === (lv >= MAX ? 'pen' : 'drill')) || care[0];
+  const name = o.evolved && Q.beastSpec(id) ? Q.beastSpec(id).evolution : p.name;
+  const card = c => { const on = c.key === pick.key; return `<button class="illustrated-card ranch-card ${on ? 'selected' : ''} ${c.st === 'missing' ? 'missing' : ''}" data-task-id="${id}:${c.key}" data-page="beastmastery" data-do="ranchpick" data-a="${c.key}" aria-pressed="${on}"><span class="choice-art">${c.art}</span><b>${esc(c.name)}</b><small>${esc(c.cap)}</small><span class="choice-state">${c.st === 'done' ? ico('check') + ' ' : ''}${esc(c.state)}</span></button>`; };
+  const cards = `<section class="panel activity-choices"><div class="phead"><h2>Care</h2></div><div class="illustrated-choices ranch-list">${care.map(card).join('')}</div></section>`;
+  const next = D.BOND_XP[lv] || D.BOND_XP[MAX - 1], base = D.BOND_XP[lv - 1], pct = lv >= MAX ? 100 : Math.max(0, Math.min(100, 100 * (o.bondXp - base) / (next - base)));
+  const passive = Q.beastPassiveText(id), trick = p.trick, remaining = trick ? passive.replace(trick.name + ': ' + trick.text + ' · ', '') : passive;
+  const d = careDetail(id, pick);
+  const detail = `<section class="panel activity-stage ranch-stage ranch-sheet"><div class="activity-caption"><div class="activity-controls"><div class="phead lr-named"><button class="lr-portrait rs-art hearth-spot lw-poke" data-poke="beast" data-do="poke" data-a="beast" data-b="${id}" aria-label="Pat ${esc(p.name)}" data-tip="text:${esc('Pat ' + p.name + (p.lore ? ' · ' + p.lore : ''))}">${Q.petSprite(p, 64)}</button><div class="rs-title"><h2>${esc(name)}</h2><span class="k">${active ? 'Companion' : second ? 'Second companion' : 'In its pen'}${job ? ' · ' + esc(job.role) : ''} · Bond ${lv}/${MAX}</span></div></div>
+    <div class="activity-actions">${d.btn}</div></div>
+    <div class="activity-detail"><div class="task-summary">${d.body}</div>
+    <div class="ranch-info">${UI.beastJourney ? UI.beastJourney(id) : ''}<p class="rs-passive">${trick ? '<strong>' + esc(trick.name) + '</strong> · ' + esc(trick.text) + '<br>' : ''}${esc(remaining)}</p>
+    <div class="bar" role="progressbar" aria-label="Bond progress" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <small class="rs-xp">${lv >= MAX ? 'Bond complete' : `${fmt(o.bondXp)} / ${fmt(next)} bond XP`}</small>
+    <div class="beast-milestones">${D.BOND_MILESTONES.map(n => `<span class="tag ${lv >= n ? 'ok' : ''}" data-tip="text:Bond ${n}: ${n === 10 ? 'evolves · final upgrade' : 'passive upgrade'}">${lv >= n ? '✓' : '◇'} ${n}</span>`).join('')}</div></div></div></div></section>`;
+  /* the list keeps its place across redraws (the page is rebuilt), and is brought round once to a newly picked beast (from a quest's Continue, say), never the page */
+  const was = document.querySelector('#view .ranch-pens .pen-grid'), pend = ranchFix;
+  ranchFix = { keep: was ? was.scrollTop : pend ? pend.keep : 0, reveal: (pend && pend.reveal) || UI.ranchShown !== id ? id : null }; UI.ranchShown = id;
+  if (!pend) requestAnimationFrame(() => { const f = ranchFix; ranchFix = null; const g = document.querySelector('#view .ranch-pens .pen-grid'); if (!g || !f) return; g.scrollTop = f.keep;
+    const e = f.reveal && g.querySelector(`.pen-cell:has(.pen[data-id="${CSS.escape(f.reveal)}"])`); if (!e) return; const r = e.getBoundingClientRect(), a = g.getBoundingClientRect(), z = Q.zoom || 1;
+    if (r.bottom > a.bottom) g.scrollTop += (r.bottom - a.bottom) / z + 6; else if (r.top < a.top) g.scrollTop -= (a.top - r.top) / z + 6; });
+  return `<div class="activity-workspace task-panel lr-flow lr-recipes lr-ranch">${nav}${detail}${cards}</div>`; };
+UI.DO.ranchpick = a => { UI.ranchChoice = a; Q.sfx && Q.sfx('tab'); UI.render(false); };
 UI.V.beastmastery = () => {
   if (!Q.skillUnlocked('beastmastery')) return page0();
   const v = view(); let h;
-  if (v === 'ranch') h = ranch();
+  if (v === 'ranch') h = phone() ? ranch() : ranchLR();
   /* the capture workspace sits directly in the view, like Hunting's, so only its list of animals scrolls */
   else if (v === 'capture') h = UI.captureView();
   else { const keep = UI.beastMode; UI.beastMode = v === 'shed' ? 'beasts' : 'field'; try { h = page0(); } finally { UI.beastMode = keep; } h = `<div class="beast-subpage mode-${v}">${h.replace(/<div class="beast-tabs[^>]*>[\s\S]*?<\/div>/, '')}</div>`; }

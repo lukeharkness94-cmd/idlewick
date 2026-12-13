@@ -707,3 +707,28 @@
 :root:root:root #view .plot-pick>.activity-actions{grid-area:a;margin:0}
 :root:root:root #view .plot-pick>.pbar{grid-area:b;height:6px}
 }}
+/* the ranch reads left to right on desktop (13 Dec 2026; js/ranch.js ranchLR): the pens in the first column at 2x, a
+   pen (192 px) and its frame fit; the care cards; the picked beast with its one button */
+@layer journal{
+:root:root:root #view>.activity-workspace.lr-flow.lr-ranch{grid-template-columns:232px 300px minmax(0,1fr)!important}
+:root:root.lw-1600 #view>.activity-workspace.lr-flow.lr-ranch{grid-template-columns:220px 264px minmax(0,1fr)!important}
+:root:root:root #view .lr-ranch>.ranch-pens{padding:var(--sp-2) 6px var(--sp-3)!important;overflow:hidden!important}
+:root:root:root #view .lr-ranch .ranch-pens>.pen-grid{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex!important;flex-direction:column;align-items:center;gap:10px!important;padding:4px 0 6px!important;scrollbar-width:thin}
+:root:root:root #view .lr-ranch .ranch-pens .pen-cell{flex:none;width:192px}
+:root:root:root #view .lr-ranch .ranch-pens>.phead{padding:0 8px!important}
+:root:root:root #view .lr-ranch .ranch-pens .pen.sel{box-shadow:0 0 0 2px var(--px-rim,#20140a),0 0 0 5px var(--nav-on)!important}
+:root:root:root #view .lr-ranch .ranch-eggs{flex:none;display:flex;flex-direction:column;gap:4px}
+:root:root:root #view .lr-ranch .ranch-eggs p{margin:0;font:400 var(--fs-meta)/1.2 var(--f-body)}
+:root:root:root #view .lr-ranch .ranch-hatchery{flex:none;margin:0!important;padding:8px!important}
+:root:root:root #view .lr-ranch .ranch-hatchery .hatch-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
+:root:root:root #view .lr-ranch .ranch-sheet{display:flex!important;gap:var(--sp-2)!important}
+:root:root:root #view .lr-ranch .rs-art.lw-poke{width:76px!important;height:76px!important;padding:6px}
+:root:root:root #view .lr-ranch .rs-art img{width:64px!important;height:64px!important}
+:root:root:root #view .lr-ranch .rs-title{min-width:0;display:grid;gap:2px}
+:root:root:root #view .lr-ranch .rs-title .k{font:400 var(--fs-meta)/1.2 var(--f-body);color:var(--mute)}
+:root:root:root #view .lr-ranch .ranch-sheet .task-summary>p{margin:0 0 6px}
+:root:root:root #view .lr-ranch .ranch-sheet .ranch-shelf{margin:8px 0 0!important;flex-wrap:wrap}
+:root:root:root #view .lr-ranch .ranch-info{display:grid;gap:6px;margin-top:var(--sp-3)}
+:root:root:root #view .lr-ranch .ranch-info .rs-passive{margin:0}
+:root:root:root #view .lr-ranch .ranch-empty{padding:var(--sp-3)}
+}

@@ -599,7 +599,8 @@ html.lw-1600 #hud .topnav>.tnav-pack:is(.full,.near) .tnav-n{color:#8a1f1f}
   :root:root #view>.farm-estate .estate-fields .plot-wild{background:rgba(40,24,12,.18)!important;border:2px dashed rgba(240,214,160,.28)!important;box-shadow:none!important;min-height:152px;border-radius:var(--r-act);pointer-events:none}
 }
 @media (min-width:861px){
-  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(152px,1fr)!important;align-content:stretch!important;gap:var(--sp-2)!important;flex:1 1 auto!important;height:auto!important;max-height:none!important}
+  /* plot cards are the catalogue's production-card height (180 px, 152 at the least) and the rest of the field shows below them; when a guide takes the room, the field scrolls inside its frame (13 Dec 2026) */
+  :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(152px,180px)!important;align-content:start!important;gap:var(--sp-2)!important;flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin;padding:8px!important;height:auto!important;max-height:none!important}
   :root:root #view>.farm-estate[data-section="fields"] .estate-fields>.plots>.plot{height:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;gap:var(--sp-3)}
 }
 @media (min-width:861px){

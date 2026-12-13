@@ -8,7 +8,10 @@
        from an enchanted spare), and the picked one's cost and button; Enchant and Inscribe act on the picked piece;
    (3) the farm: a click on a plot picks it (nothing planted), its picture, state and action head the right-hand column
        under the farm scene, the action plants the chosen seed and the pick survives a redraw; on phones a plot still
-       acts at once. */
+       acts at once; a plot card is no taller than a catalogue production card (180 px);
+   (4) the ranch: your beasts in their pens in the first column, the picked beast's care (a drill, going along, its pen's
+       yield) in the middle, and the picked one with its button on the right; a pen click picks its beast, Queue a drill
+       queues one on that beast (three at most), Work alongside me makes it the companion, Collect empties its pen. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 (async () => {
@@ -24,6 +27,7 @@ const { chromium } = require('playwright');
       S.coins = 200000; DQ.give('rune', 200); DQ.give('gem_sapphire', 6); DQ.give('gem_emerald', 4); DQ.give('log_normal', 40); DQ.give('log_oak', 60); DQ.give('feather', 40);
       for (const id of ['iron_sword', 'iron_helm', 'iron_body']) S.equip[D.ITEMS[id].slot] = id;
       DQ.give('bronze_sword', 1); S.enchants.bronze_sword = 2; DQ.fxDirty && DQ.fxDirty();
+      for (const id of ['bond_wolf', 'wild_griffin', 'wild_thimblefox']) S.pets.owned[id] = { bondXp: 300, evolved: false, trainingUntil: 0 }; DQ.give('bread', 30); DQ.setPet('bond_wolf');
       for (const c of D.CROPS.slice(0, 3)) DQ.give('seed_' + c.id, 4); S.farm.plotsBought = Math.max(S.farm.plotsBought || 0, 3); DQ.syncPlots();
       for (let i = 0; i < 12; i++) DQ.closeModal(); });
     const onScreen = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }, sel);
@@ -77,13 +81,35 @@ const { chromium } = require('playwright');
       await p.evaluate(() => DQ.ui.render(true));
       assert.equal(await p.locator('#view .plots .plot.selected').getAttribute('data-i'), '2', 'the pick survives a redraw');
       assert.match(await p.locator('#view .plot-pick').innerText(), /Growing/, 'a growing plot waits');
+      assert.ok(await p.evaluate(() => [...document.querySelectorAll('#view .plots .plot')].filter(e => e.offsetHeight).every(e => e.getBoundingClientRect().height / (DQ.zoom || 1) <= 181)), 'plot cards are no taller than 180 px');
+
+      /* (4) the ranch */
+      await p.evaluate(() => { const S = DQ.S; S.pets.drills = {}; DQ.setPet('bond_wolf'); DQ.ui.beastMode = 'beasts'; DQ.ui.beastSelected = null; DQ.ui.ranchChoice = null; S.pets.owned.wild_griffin.penAt = Date.now() - 2 * DQ.PEN_MS - 1000; DQ.go('beastmastery'); DQ.ui.render(true); });
+      assert.equal(await p.locator('#view .lr-ranch .ranch-pens .pen[data-id]').count(), 3, 'every beast has its pen in the first column');
+      await p.locator('#view .ranch-pens .pen[data-id="wild_griffin"]').click();
+      assert.equal(await p.evaluate(() => DQ.ui.beastSelected), 'wild_griffin', 'a pen click picks its beast');
+      assert.match(await p.locator('#view .ranch-sheet h2').innerText(), /Griffin/, 'the picked beast opens on the right');
+      assert.deepEqual(await p.locator('#view .lr-ranch .ranch-card').evaluateAll(es => es.map(e => e.dataset.a)), ['drill', 'companion', 'pen'], 'its care in the middle');
+      assert.ok(await onScreen('#view .ranch-sheet [data-do="beastfeed"]'), 'Queue a drill is on screen ' + w);
+      for (let i = 0; i < 3; i++) await p.locator('#view .ranch-sheet [data-do="beastfeed"][data-a="wild_griffin"]').click();
+      assert.equal(await p.evaluate(() => DQ.S.pets.drills.wild_griffin.length), 3, 'three drills queue on the picked beast');
+      assert.ok(await p.locator('#view .ranch-sheet [data-do="beastfeed"]').isDisabled(), 'then the button waits');
+      await p.locator('#view [data-do="ranchpick"][data-a="pen"]').click();
+      const bones = await p.evaluate(() => DQ.have(DQ.penYieldOf('wild_griffin').item));
+      await p.locator('#view .ranch-sheet [data-do="pencollect"][data-a="wild_griffin"]').click();
+      assert.ok(await p.evaluate(b => DQ.have(DQ.penYieldOf('wild_griffin').item) > b, bones), 'Collect empties the picked pen');
+      assert.equal(await p.locator('#view .ranch-card.selected').getAttribute('data-a'), 'pen', 'the pick survives a redraw');
+      await p.locator('#view [data-do="ranchpick"][data-a="companion"]').click();
+      await p.locator('#view .ranch-sheet [data-do="setpet"][data-a="wild_griffin"]').click();
+      assert.equal(await p.evaluate(() => DQ.S.pets.active), 'wild_griffin', 'Work alongside me makes it the companion');
+      assert.ok(await p.evaluate(() => { const l = document.querySelector('#view .ranch-pens .pen-grid'); return getComputedStyle(l).overflowY === 'auto' && document.scrollingElement.scrollHeight <= innerHeight + 2; }), 'only the pens scroll');
     }
     /* phones: a plot acts at once */
     await p.setViewportSize({ width: 390, height: 844 });
-    await p.evaluate(() => { DQ.S.farm.plots[0].crop = null; DQ.ui.render(true); });
+    await p.evaluate(() => { DQ.S.farm.plots[0].crop = null; DQ.go('farming'); DQ.ui.render(true); });
     await p.locator('.plots [data-do="plotpick"][data-a="0"]:visible').click();
     assert.ok(await p.evaluate(() => !!DQ.S.farm.plots[0].crop), 'on phones a plot still plants at once');
     assert.deepEqual(errors, []);
-    console.log('PASS left to right: Scholarship (tiers, studies, the picked study and Start), Enchanting (worn gear, its enchantments, the picked one and its button) and the farm (a plot picked, its action on the right; phones act at once)');
+    console.log('PASS left to right: Scholarship (tiers, studies, the picked study and Start), Enchanting (worn gear, its enchantments, the picked one and its button), the farm (a plot picked, its action on the right; phones act at once) and the ranch (pens, care, the picked one and its button)');
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

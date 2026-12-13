@@ -525,7 +525,11 @@ dated line to the history file.
   Enchanting's equipment (the worn gear, the picked piece's next rank, inscriptions and refits, the picked one's cost
   and button; js/skill_expansion.js) and the farm (a click picks a plot, which says its state; its picture, state and
   one action head the right-hand column under the farm scene, above the seeds; phones keep a click that acts;
-  js/ui_extra.js `UI.plotPickHtml`). The ranch's pens are next. `tests/lr-last-pages.cjs`.
+  js/ui_extra.js `UI.plotPickHtml`; plot cards are at most the production card's 180px and the field scrolls inside
+  its frame) and the ranch (your beasts in their pens at 2x in the first column, only that list scrolling; the picked
+  beast's care in the middle: a drill, going along as companion or second companion, its pen's yield; the picked beast
+  with its one button, the drill queue and the food shelf on the right; phones keep the board above the sheet;
+  js/ranch.js `ranchLR`). `tests/lr-last-pages.cjs`.
 - **Workbench** (owner, 7 Dec 2026): a page reads left to right: the rail (the menu you click into), the list (the
   thing to do in it), then the thing happening with its options. An activity page is a list of rows beside one panel
   that holds the scene (720 × 300, 420 × 240 on pages under 1600 wide), what it produces, and to its right the name,
