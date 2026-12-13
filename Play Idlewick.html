@@ -222,7 +222,10 @@
 :root #combatnav .cg-tile small{color:inherit!important}
 /* ---- short laptop windows: the rail's extra rows tighten instead of running off the window ---- */
 :root.short #combatnav .cg-tile{height:26px!important;grid-template-rows:auto!important}
-:root.short #combatnav .cg-tile .bar{display:none!important}
+/* the bar stays on short windows (owner bug list, 11 Dec 2026: the Combat bars must show and move), laid along the
+   foot of the name column so the row keeps its height */
+:root.short #combatnav .cg-tile :is(.cg-t,.bar){grid-column:2!important;grid-row:1!important}
+:root.short #combatnav .cg-tile .bar{align-self:end!important;height:3px!important;margin:0 0 -1px!important}
 :root.short #combatnav .combat-entry{height:32px!important}
 :root.short #skilldock .dk-group{padding-top:2px!important;line-height:1.15!important}
 :root .workspace-options{align-self:stretch!important;min-height:0!important;max-height:100%!important}
@@ -6132,7 +6135,7 @@ html.short #view .combat-x.cw-reorg .combat-targets .cx-stats>*{min-height:0!imp
 #combatnav .cg-tile .cg-t{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0}
 #combatnav .cg-tile .cg-t b{font:600 var(--fs-tag) var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #combatnav .cg-tile .cg-t small{font-size:var(--fs-tag);color:var(--mute)}
-#combatnav .cg-tile .bar{height:3px;--c:var(--c)}
+#combatnav .cg-tile .bar{height:3px}
 #combatnav .cg-tile .bar i{background:var(--c)}
 #combatnav .cg-tile.on{border-color:var(--c);box-shadow:inset 3px 0 var(--c)}
 #combatnav .cg-tile.working{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
@@ -10678,13 +10681,13 @@ for (const [town, ids] of Object.entries(ANIMALS)) for (const id of ids) {
 /* ---------- the grounds: two combat areas and one hunting ground per town, low levels listed first ---------- */
 D.ROSTER = {
   willowbrook: { areas: [['Meadow Path', ['mudling', 'brambleback', 'lanternmoth', 'rat', 'goblin_slinger', 'goblin']], ['Goblin Thicket', ['thicket_spider', 'rilljaw', 'goblin_hexer', 'goblin_raider', 'tattercap', 'goblin_brute']]], hunt: ['Farm fields', ['chicken', 'rabbit', 'pheasant', 'sheep', 'cow']] },
-  mossbarrow: { areas: [['Old Farmland', ['poacher', 'mossback_spider', 'wolf', 'barrow_ghoul', 'grave_robber', 'scarecrow']], ['Whispering Wood', ['wolf', 'barrow_ghoul', 'rootbound', 'bramble_witch', 'dire_wolf']]], hunt: ['Bramble glades', ['boar', 'mossglass', 'thimblefox', 'red_deer', 'bellhare']] },
-  saltmere: { areas: [['Rocky Shore', ['tide_thief', 'drowned_sailor', 'bandit', 'kelplantern', 'smuggler']], ['Smuggler Coves', ['smuggler', 'pirate_bosun', 'sea_hag', 'reef_serpent', 'pirate', 'wreckling']]], hunt: ['Seal rocks', ['crab', 'gull', 'tideglass', 'seal', 'brineback']] },
-  ironpeak: { areas: [['Lower Caverns', ['bat', 'kobold', 'snowcoil', 'icewolf', 'raider', 'cairnmimic']], ['Frozen Pass', ['icewolf', 'ice_wight', 'yeti', 'troll', 'rimewing']]], hunt: ['High pastures', ['mountain_goat', 'chimehorn', 'snow_hare', 'woolly_yak', 'ice_elk']] },
-  gloomfen: { areas: [['Sunken Road', ['zombie', 'murkbell', 'giant_leech', 'skeleton', 'reedstalker', 'bog_hag']], ['Witchfen', ['bog_hag', 'bogsnapper', 'fen_ghoul', 'wraith', 'siltmarionette']]], hunt: ['Reed beds', ['marsh_heron', 'fen_boar', 'mirelight_stag', 'candletoad', 'moss_tortoise']] },
+  mossbarrow: { areas: [['Old Farmland', ['poacher', 'mossback_spider', 'grave_robber', 'scarecrow']], ['Whispering Wood', ['wolf', 'barrow_ghoul', 'rootbound', 'bramble_witch', 'dire_wolf']]], hunt: ['Bramble glades', ['boar', 'mossglass', 'thimblefox', 'red_deer', 'bellhare']] },
+  saltmere: { areas: [['Rocky Shore', ['tide_thief', 'drowned_sailor', 'bandit', 'kelplantern']], ['Smuggler Coves', ['smuggler', 'pirate_bosun', 'sea_hag', 'reef_serpent', 'pirate', 'wreckling']]], hunt: ['Seal rocks', ['crab', 'gull', 'tideglass', 'seal', 'brineback']] },
+  ironpeak: { areas: [['Lower Caverns', ['bat', 'kobold', 'snowcoil', 'raider', 'cairnmimic']], ['Frozen Pass', ['icewolf', 'ice_wight', 'yeti', 'troll', 'rimewing']]], hunt: ['High pastures', ['mountain_goat', 'chimehorn', 'snow_hare', 'woolly_yak', 'ice_elk']] },
+  gloomfen: { areas: [['Sunken Road', ['zombie', 'murkbell', 'giant_leech', 'skeleton', 'reedstalker']], ['Witchfen', ['bog_hag', 'bogsnapper', 'fen_ghoul', 'wraith', 'siltmarionette']]], hunt: ['Reed beds', ['marsh_heron', 'fen_boar', 'mirelight_stag', 'candletoad', 'moss_tortoise']] },
   emberfall: { areas: [['Cinder Flats', ['imp', 'ashveil', 'ash_cultist', 'hound', 'cinderloom']], ['Wyrm Crags', ['magma_golem', 'drake', 'ember_wraith', 'emberlord', 'furnacemite']]], hunt: ['Ash plains', ['cinder_lizard', 'ember_stag', 'ashen_boar', 'glassback', 'firebird']] },
   skyreach: { areas: [['Cloud Gardens', ['harpy', 'sky_pirate', 'golem', 'storm_elemental']], ['Thunder Peaks', ['wyvern', 'thunderloom', 'cloud_giant', 'galehermit']]], hunt: ['Sky meadows', ['hawk', 'nimbusgrazer', 'prismkite', 'griffin', 'sky_stag']] },
-  hollow: { areas: [['Ruined Causeway', ['voidknight', 'echohusk', 'shade', 'paleorbit', 'void_stalker']], ['Shadow Court', ['void_stalker', 'horror', 'threadsaint', 'hollow_wight', 'nullbloom']]], hunt: ['Starfall glade', ['moon_hare', 'star_stag', 'shadow_lynx', 'eclipse_roc']] }
+  hollow: { areas: [['Ruined Causeway', ['voidknight', 'echohusk', 'shade', 'paleorbit']], ['Shadow Court', ['void_stalker', 'horror', 'threadsaint', 'hollow_wight', 'nullbloom']]], hunt: ['Starfall glade', ['moon_hare', 'star_stag', 'shadow_lynx', 'eclipse_roc']] }
 };
 D.ROSTER_WEIGHTS = [30, 24, 18, 13, 9, 6];
 })();
@@ -11762,8 +11765,8 @@ const D=window.DQ.data;
 D.UNL.hunting=D.UNL.hunting||{};
 for(const [level,names]of Object.entries(D.UNL.beastmastery||{})){const moved=names.filter(n=>n.startsWith('Lay traps in '));D.UNL.beastmastery[level]=names.filter(n=>!n.startsWith('Lay traps in '));if(moved.length)(D.UNL.hunting[level]=D.UNL.hunting[level]||[]).push(...moved.map(n=>n.replace('Lay traps in ','Fieldwork in ')));}
 const add=(id,name,lvl,cost,val,sub)=>{D.ITEMS[id]={id,name,type:'craft',ic:'beastmastery',col:id==='live_trap'?'#b08d79':id==='precision_trap'?'#86a8b5':'#a6a3a0',val,trap:true,sub};const r={id:'craft_'+id,name,skill:'crafting',tab:'Tools',lvl,xp:lvl*5,t:3000,in:cost,out:{[id]:1},ev:'craft'};D.RECIPES[r.id]=r;(D.RLIST.crafting=D.RLIST.crafting||[]).push(r);};
-add('reinforced_trap','Reinforced field trap',12,{plank_oak:2,bar_iron:2,string:1},45,'Hunting 15. Automatically used for fieldwork; 8% break chance instead of 25%.');
-add('precision_trap','Precision field trap',35,{plank_maple:2,bar_steel:2,string:2},110,'Hunting 35. Automatically used for fieldwork; 2% break chance and an optional material focus.');
+add('reinforced_trap','Reinforced field trap',12,{plank_oak:2,bar_iron:2,string:1},45,'A field trap for fieldwork from Hunting 15. Breaks 8% of the time, not 25%.');
+add('precision_trap','Precision field trap',35,{plank_maple:2,bar_steel:2,string:2},110,'A field trap for fieldwork from Hunting 35. Breaks 2% of the time and can be set for one material.');
 /* 28 Nov 2026: the live trap and rune trap are Beastmastery capture tools (hunt_tiers_data.js D.CAPTURE_TOOLS); the live
    trap is padded with the fur the hunting ground gives, the rune trap toggled with antler */
 add('live_trap','Padded live trap',20,{plank_oak:2,fur_pelt:3,string:2},55,'A capture trap for small beasts from Beastmastery 30.');D.ITEMS.live_trap.captureTool=true;delete D.ITEMS.live_trap.trap;
@@ -19417,10 +19420,12 @@ function candidateState(o) {
   }
   const result = merge(base, o);
   const daily = result.dailyErrands;
-  if (daily && (!Number.isSafeInteger(daily.day) || daily.day < 0 || !Array.isArray(daily.rows) || daily.rows.length !== 3 ||
-    new Set(daily.rows.map(row => row?.event)).size !== 3 ||
-    daily.rows.some(row => !record(row) || !['catch', 'chop', 'cook', 'mine', 'kill'].includes(row.event) ||
-      !Number.isSafeInteger(row.have) || row.have < 0 || row.have > 8 || typeof row.paid !== 'boolean'))) delete result.dailyErrands;
+  /* one errand of each kind (js/daily.js D.DAILY_ERRANDS); a day from before that rule is dropped and drawn again */
+  const errandOf = row => record(row) && (D.DAILY_ERRANDS || []).find(e => e.id === row.id);
+  if (daily && (!Number.isSafeInteger(daily.day) || daily.day < 0 || !Array.isArray(daily.rows) || daily.rows.length > 3 ||
+    new Set(daily.rows.map(row => errandOf(row)?.kind)).size !== daily.rows.length ||
+    daily.rows.some(row => !errandOf(row) || !Number.isSafeInteger(row.have) || row.have < 0 || row.have > errandOf(row).target ||
+      typeof row.paid !== 'boolean'))) delete result.dailyErrands;
   if (!Object.prototype.hasOwnProperty.call(o.xp,'research') && DQ.researchXp) {
     result.xp.research = Object.keys(result.research.done).reduce((sum,id)=>sum+(result.research.done[id]&&D.TECH[id]?DQ.researchXp(D.TECH[id]):0),0);
   }
@@ -26243,7 +26248,7 @@ UI.V.character = () => {
 /* ---------- Bank ---------- */
 const bankIds = () => Object.keys(S().bank).filter(id => !DQ.isTool(id) && inCat(id, UI.bankFilter) && D.ITEMS[id].name.toLowerCase().includes(UI.bankQ.toLowerCase())).sort(sorter(S().bank));
 UI.bankGrid = () => { const ids = bankIds(); return ids.length ? ids.map(id => `<button class="slot ${UI.sel === id && UI.selFrom === 'bank' ? 'sel' : ''}" style="--c:${D.ITEMS[id].col}" data-do="sel" data-a="${id}" data-b="bank" data-tip="item:${id}" aria-label="${esc(D.ITEMS[id].name)}, ${S().bank[id]} in bank">${DQ.itemIco(D.ITEMS[id])}<span class="n mono">${fmtK(S().bank[id])}</span>${DQ.gearMark ? DQ.gearMark(id) : ''}${UI.bundleLabel?.(id)||''}</button>`).join('') : (Object.keys(S().bank).length ? UI.emptyState('lens', 'Rummaged twice. Still nothing.', 'Nothing matches that filter.') : UI.emptyState('cobweb', 'Even the spiders moved out.', 'Your bank is empty. Overflow and deposits end up here.')); };
-UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small class="dim">Used automatically by tasks</small></div><button class="btn" data-do="depositall">${ico('bank')}Deposit backpack</button></section>
+UI.V.bank = () => `<section class="panel shophead"><div><h2>Bank</h2><small class="dim">Tasks take from here too</small></div><button class="btn" data-do="depositall">${ico('bank')}Deposit backpack</button></section>
   <div class="chargrid bank-layout"><section class="panel"><div class="phead bank-filters">${UI.storeControls(S().bank, UI.bankFilter, 'bank')}<input id="bankq" class="search" data-in="bankq" placeholder="Search" value="${esc(UI.bankQ)}" aria-label="Search bank"></div>${UI.inventoryPicker('bank')}<div class="slots big" id="bankgrid">${UI.bankGrid()}</div></section>
   <section class="panel" id="detailbox">${UI.detail(UI.sel, UI.selFrom)}</section></div>`;
 
@@ -27660,7 +27665,7 @@ UI.V.bestiary = () => {
     }).join('')}</div>`;
   }
   const collection=DQ.collectiblePets?DQ.collectiblePets():D.PETS, known=D.MONLIST.filter(m=>B.kills[m.id]).length, pets=collection.filter(p=>S().pets.owned[p.id]).length;
-  return `<section class="panel shophead"><div><span class="k">Bestiary</span><h2>${known} of ${D.MONLIST.length} monsters · ${pets} of ${collection.length} beasts</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel">${body}</section>`;
+  return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${known} of ${D.MONLIST.length} monsters · ${pets} of ${collection.length} beasts</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section><section class="panel">${body}</section>`;
 };
 
 /* ---------- Actions ---------- */
@@ -29952,7 +29957,7 @@ DQ.recordKill = (m, drops) => {
   for (let r = before + 1; r <= after; r++) {
     const coins = r >= 2 ? Math.round(40 * Math.pow(D.TOWN[m.town].idx + 1, 1.35) * r) : 0;
     if (coins) DQ.addCoins(coins, { noStat: true });
-    if (!DQ.sim.on && !DQ.forecasting && !m.event) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Bestiary: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
+    if (!DQ.sim.on && !DQ.forecasting && !m.event) DQ.notify({ kind: 'info', key: 'research:' + m.id, icon: 'book', col: '#d8a64a', title: `Field guide: ${m.name}`, text: `New entry: ${RANKS[r - 1][1]}. ${RANKS[r - 1][2]}.${coins ? ` +${fmt(coins)} coins.` : ''}`, action: { label: 'Open field guide', fn: () => UI.openGuide(m.id) }, sound: 'perk', ttl: 9000 });
   }
 };
 
@@ -29990,7 +29995,7 @@ UI.V.bestiary = () => {
     return `<button class="beast ${seen ? '' : 'unk'} ${m.boss ? 'bossb' : ''}" style="--c:${m.col}" data-do="guide" data-a="${m.id}">${DQ.monSprite(m, 72, seen ? 'bob' : 'sil')}<div><b>${seen ? esc(m.name) : '???'}</b>${pips(r)}<small>${seen ? `Lv ${m.cl} · ${fmt(r.kills)} defeated · <span class="stars" data-tip="text:10 / 50 / 250 defeats: +4% damage each vs this creature · title at the last (bosses: trophy at 10, title at 50)">${stars(m.id)}</span>` : 'Defeat it to add it to the guide'}</small><small class="dim"${seen ? nextTip(m, r) : ''}>${seen ? nextLine(m, r) : ''}</small></div></button>`;
   }).join('')}</div></div>`).join('');
   const ladder = RANKS.map((x, i) => `<span class="lad" data-tip="text:${esc(x[2])}"><b>${i + 1}</b>${x[1]}<small>${D.RESEARCH.regular[i]} defeat${D.RESEARCH.regular[i] > 1 ? 's' : ''}</small></span>`).join('');
-  return `<section class="panel shophead"><div><span class="k">Bestiary</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met · ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
+  return `<section class="panel shophead"><div><span class="k">Field guide</span><h2>${tot.sighted} of ${D.MONLIST.length} creatures met · ${tot.done} fully researched</h2></div><div class="tabs">${[['monsters', 'Field guide'], ['pets', 'Creatures']].map(([k, n]) => `<button class="tab ${UI.beastTab === k ? 'on' : ''}" data-do="beasttab" data-a="${k}">${n}</button>`).join('')}</div></section>
     <section class="panel"><div class="phead"><h2>Field guide</h2></div>${groups}
       <div class="ladder"><div class="k">How research works</div><p class="sm dim" style="margin:4px 0 8px">Each new entry pays a few coins. Bosses are studied faster.</p><div class="lads">${ladder}</div></div></section>`;
 };
@@ -31466,7 +31471,7 @@ const MAKE_VERB={smithing:'Smith',cooking:'Cook',crafting:'Craft',herbalism:'Bre
 /* by-products with no recipe or spot of their own: burnt food comes off the cooking fire, coppice poles off the stools */
 const VERB_EXTRA={burnt:'Cook',coppice_pole:'Chop'};
 DQ.findVerb=id=>{try{const src=DQ.sourceOf(id);if(src){if(src.kind==='recipe'){const r=D.RECIPES[src.id];return r&&r.skill==='smithing'&&(r.id.startsWith('smelt_')||(D.ITEMS[id]||{}).ic==='bar')?'Smelt':(r&&MAKE_VERB[r.skill])||'Make';}return FIND_VERB[src.kind]||'Find';}const s=ingredient0(id);return (s&&s.verb)||VERB_EXTRA[id]||'Find';}catch(e){return 'Find';}};
-DQ.ingredientDiscovery=id=>{const src=DQ.sourceOf(id);if(!src)return ingredient0(id);
+DQ.ingredientDiscovery=id=>{const src=DQ.sourceOf(id);if(!src){const lock=DQ.depthByproductLock?.(id);return lock?{...ingredient0(id),label:'No source you can reach yet · '+lock,none:true}:ingredient0(id);}
  if(src.skill&&D.SK[src.skill])return {...src,level:src.lvl||1,label:D.SK[src.skill].name+' '+(src.lvl||1)};
  if(src.kind==='shop')return {...src,label:'Shop · '+(DQ.townUnlocked(src.town)?D.TOWN[src.town].name:'reach a later town')};
  if(src.kind==='fight')return {...src,label:'Combat · creature drop'};
@@ -58255,7 +58260,7 @@ Q.KIND_EXT.train={...train0,
 // Companion use supplies a repeatable Beastmastery path after fieldwork moves to Hunting.
 const victory0=Q.beastVictory;
 Q.beastVictory=f=>{const assigned=Q.beastActive();victory0(f);if(!Q.forecasting&&assigned&&Q.skillUnlocked('beastmastery')&&Number.isFinite(f?.heroXp)&&f.heroXp>0)Q.addXp('beastmastery',f.heroXp*.25);};
-if(Q.usesOf){const uses0=Q.usesOf;Q.usesOf=id=>{const trap=D.FIELD_TRAPS.find(t=>t.id===id),use=trap?{k:'field',text:`Fieldwork gear: Hunting ${trap.lvl}, ${Math.round(trap.break*100)}% break chance${trap.focus?'; optional material focus':''}. Best qualifying owned trap is used automatically.`,go:{do:'go',a:'hunting',label:'Hunting'}}:id==='live_trap'||id==='rune_trap'?{k:'expedition',text:'Consumed when sending an egg expedition from the Trapper.',go:{do:'go',a:'beastmastery',label:'Beastmastery'}}:null;return use?[use,...uses0(id)].slice(0,3):uses0(id);};}
+if(Q.usesOf){const uses0=Q.usesOf;Q.usesOf=id=>{const trap=D.FIELD_TRAPS.find(t=>t.id===id),use=trap?{k:'field',text:`Fieldwork gear: Hunting ${trap.lvl}, ${Math.round(trap.break*100)}% break chance${trap.focus?'; can be set for one material':''}. Fieldwork sets the best trap you own.`,go:{do:'go',a:'hunting',label:'Hunting'}}:id==='live_trap'||id==='rune_trap'?{k:'expedition',text:'Consumed when sending an egg expedition from the Trapper.',go:{do:'go',a:'beastmastery',label:'Beastmastery'}}:null;return use?[use,...uses0(id)].slice(0,3):uses0(id);};}
 // Existing active fieldwork resumes with its original kind/id; earlier Beastmastery XP is untouched.
 const resume0=Q.resumeAfterLoad;
 Q.resumeAfterLoad=()=>{if(Q.isFieldHunt(S().act)&&S().unlocked.beastmastery)S().unlocked.hunting=true;return resume0();};
@@ -62514,7 +62519,7 @@ const GROUP = [['melee', 'melee'], ['ranged', 'ranged'], ['magic', 'magic']]; /*
 const SHORT = { hitpoints: 'Health' };
 const tiles = () => { const cur = UI.view, ap = Q.act && Q.actSkill ? Q.actSkill() : null;
   return `<div class="cg-tiles" role="group" aria-label="Combat skills">${GROUP.map(([sk, pg]) => { const s = D.SK[sk], lv = Q.lvl(sk), lock = !Q.skillUnlocked(sk);
-    return `<button class="cg-tile ${cur === pg && pg !== 'combat' ? 'on' : ''} ${ap === sk ? 'working' : ''} ${lock ? 'locked' : ''}" style="--c:${s.col}" data-do="go" data-a="${pg}" data-tip="rail:${sk}" aria-label="${esc(s.name)} ${lv}">${Q.artImage('skill', sk, 24, 'skill-emblem', s.name)}<span class="cg-t"><b>${esc(SHORT[sk] || s.name)}</b><small class="mono" data-b="lvl:${sk}">${lv}</small></span><span class="bar"><i data-b="xpbar:${sk}"></i></span></button>`; }).join('')}</div>`; };
+    return `<button class="cg-tile ${cur === pg && pg !== 'combat' ? 'on' : ''} ${ap === sk ? 'working' : ''} ${lock ? 'locked' : ''}" style="--c:${s.col}" data-do="go" data-a="${pg}" data-tip="rail:${sk}" aria-label="${esc(s.name)} ${lv}">${Q.artImage('skill', sk, 24, 'skill-emblem', s.name)}<span class="cg-t"><b>${esc(SHORT[sk] || s.name)}</b><small class="mono" data-b="lvl:${sk}">${lv}</small></span><span class="bar"><i data-b="xpbar:${sk}" style="width:${Q.pctNext(sk).toFixed(1)}%"></i></span></button>`; }).join('')}</div>`; };
 const rail0 = UI.renderRail;
 UI.renderRail = (...a) => { const r = rail0(...a); try { const box = document.getElementById('combatnav'); if (box && !box.querySelector('.cg-tiles')) box.insertAdjacentHTML('beforeend', tiles()); else if (box) box.querySelector('.cg-tiles').outerHTML = tiles(); UI.fitDock && requestAnimationFrame(UI.fitDock); } catch (e) {} return r; };
 /* Magic moves from the Skills list to the Combat group */
@@ -64833,38 +64838,57 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
 /* Optional daily errands use the quest event stream and carry no streak or completion bonus. */
 (() => {
   const Q = window.DQ, D = Q.data, UI = Q.ui, { esc, fmt } = Q;
-  const errands = [
-    { event: 'catch', skill: 'fishing', task: 'shrimp', label: 'Make 8 catches', target: 8, reward: 15 },
-    { event: 'chop', skill: 'woodcutting', task: 'normal', label: 'Gather 8 woodcutting resources', target: 8, reward: 15 },
-    { event: 'cook', skill: 'cooking', task: 'cook_shrimp', label: 'Cook 4 meals', target: 4, reward: 20 },
-    { event: 'mine', skill: 'mining', task: 'copper', label: 'Mine 8 ore', target: 8, reward: 20 },
-    { event: 'kill', skill: 'combat', task: null, label: 'Defeat 6 creatures', target: 6, reward: 25 },
+  /* One gathering, one making and one fighting or exploring errand a day (v4 prompt: "THREE daily quests per day,
+     drawn from three DIFFERENT systems"), each picked from what the hero can do that day. A kind with nothing open yet
+     is left out rather than filled from another kind, and the board says what opens it. */
+  const animal = id => Q.isAnimal ? Q.isAnimal(id) : !!(D.MON[id] && D.MON[id].hl);
+  const craftedBy = sk => key => Object.values(D.RECIPES).some(r => r.skill === sk && r.out && r.out[key]);
+  const errands = D.DAILY_ERRANDS = [
+    { id: 'fish', kind: 'gather', event: 'catch', skill: 'fishing', task: 'shrimp', label: 'Make 8 catches', target: 8, reward: 15 },
+    { id: 'chop', kind: 'gather', event: 'chop', skill: 'woodcutting', task: 'normal', label: 'Chop 8 logs', target: 8, reward: 15 },
+    { id: 'mine', kind: 'gather', event: 'mine', skill: 'mining', task: 'copper', label: 'Mine 8 ore', target: 8, reward: 20 },
+    { id: 'steal', kind: 'gather', event: 'thieve', skill: 'thieving', task: null, label: 'Steal 6 times', target: 6, reward: 20 },
+    { id: 'harvest', kind: 'gather', event: 'harvest', skill: 'farming', task: null, label: 'Harvest 2 crops', target: 2, reward: 20 },
+    { id: 'cook', kind: 'make', event: 'cook', skill: 'cooking', task: 'cook_shrimp', label: 'Cook 4 meals', target: 4, reward: 20 },
+    { id: 'smelt', kind: 'make', event: 'smelt', skill: 'smithing', task: null, label: 'Smelt 4 bars', target: 4, reward: 20 },
+    { id: 'smith', kind: 'make', event: 'smith', skill: 'smithing', task: null, label: 'Smith 3 pieces', target: 3, reward: 25 },
+    { id: 'craft', kind: 'make', event: 'craft', skill: 'crafting', task: null, label: 'Craft 3 things', target: 3, reward: 20, match: craftedBy('crafting') },
+    { id: 'carve', kind: 'make', event: 'carve', skill: 'carpentry', task: null, label: 'Carve 3 pieces', target: 3, reward: 25 },
+    { id: 'kill', kind: 'fight', event: 'kill', skill: 'combat', task: null, label: 'Defeat 6 creatures', target: 6, reward: 25, match: key => !animal(key) },
+    { id: 'hunt', kind: 'fight', event: 'kill', skill: 'hunting', task: null, label: 'Hunt 3 animals', target: 3, reward: 25, match: key => animal(key) },
+    { id: 'survey', kind: 'fight', event: 'survey', skill: 'exploration', task: null, label: 'Make 2 surveys', target: 2, reward: 25 },
   ];
+  const KINDS = ['gather', 'make', 'fight'];
+  const OPENS = { gather: 'Gathering errands start once you learn a gathering skill.', make: 'Making errands start once you learn Cooking, Smithing or Crafting.', fight: 'Fighting errands start after your first victory.' };
+  const BY_ID = Object.fromEntries(errands.map(e => [e.id, e]));
   const dayId = now => Math.floor(now / 86400000);
-  const available = e => e.skill === 'combat' ? !Q.openingCombatNeed() && Q.S.stats.kill > 0 : Q.skillUnlocked(e.skill);
+  const available = e => e.skill === 'combat' ? !(Q.openingCombatNeed && Q.openingCombatNeed()) && Q.S.stats.kill > 0 : Q.skillUnlocked(e.skill);
+  /* the pure pick: one per kind from what is open, each kind turning over by the day */
+  Q.dailyPick = (day, can = available) => KINDS.flatMap((kind, i) => {
+    const open = errands.filter(e => e.kind === kind && can(e));
+    return open.length ? [open[(day + i * 2) % open.length]] : [];
+  });
   const stateFor = now => {
     const day = dayId(now);
     if (!Q.S.dailyErrands || Q.S.dailyErrands.day < day) {
-      const eligible = errands.filter(available);
-      const start = day % eligible.length;
-      const rows = [...eligible.slice(start), ...eligible.slice(0, start)].slice(0, 3);
-      Q.S.dailyErrands = { day, rows: rows.map(e => ({ event: e.event, have: 0, paid: false })) };
+      Q.S.dailyErrands = { day, rows: Q.dailyPick(day).map(e => ({ id: e.id, have: 0, paid: false })) };
     }
     return Q.S.dailyErrands;
   };
   Q.dailyOffers = (now = Date.now()) => stateFor(now).rows.flatMap(row => {
-    const errand = errands.find(e => e.event === row.event);
+    const errand = BY_ID[row.id];
     return errand ? [{ ...errand, ...row }] : [];
   });
+  Q.dailyMissing = (now = Date.now()) => { const have = new Set(Q.dailyOffers(now).map(e => e.kind)); return KINDS.filter(k => !have.has(k)); };
 
   const questEvent = Q.qev;
   Q.qev = (event, key, count = 1) => {
     const result = questEvent(event, key, count);
     if (!Q.forecasting && Number.isSafeInteger(count) && count > 0) {
-      const errand = errands.find(e => e.event === event);
-      if (!errand) return result;
-      const row = stateFor(Date.now()).rows.find(r => r.event === event);
-      if (row && !row.paid) {
+      if (!errands.some(e => e.event === event)) return result;
+      for (const row of stateFor(Date.now()).rows) {
+        const errand = BY_ID[row.id];
+        if (!errand || row.paid || errand.event !== event || (errand.match && !errand.match(key))) continue;
         row.have = Math.min(errand.target, row.have + count);
         if (row.have === errand.target) {
           row.paid = true;
@@ -64880,9 +64904,9 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
     const daily = UI.tab.dailyErrands;
     const toggle = `<button class="btn" data-do="dailyerrands">${daily ? 'Quest journal' : 'Daily errands'}</button>`;
     if (!daily) return quests().replace('<nav class="tabs" aria-label="Quest status">', '<nav class="tabs" aria-label="Quest status">' + toggle);
-    return `<section class="panel daily-errands"><div class="phead"><h2>Daily errands</h2>${toggle}</div><p>Three optional jobs. Each pays when you finish it.</p><div class="daily-list">${Q.dailyOffers().map(e =>
+    return `<section class="panel daily-errands"><div class="phead"><h2>Daily errands</h2>${toggle}</div><p>One gathering, one making and one fighting job a day. Each pays when you finish it.${Q.dailyMissing().map(k => ' ' + OPENS[k]).join('')}</p><div class="daily-list">${Q.dailyOffers().map(e =>
       `<section class="panel"><h3>${esc(e.label)}</h3><p>${e.have} / ${e.target} · ${e.paid ? '✓ Paid' : fmt(e.reward) + ' coins'}</p><progress value="${e.have}" max="${e.target}" aria-label="${esc(e.label)}"></progress>${e.paid ? '' :
-        `<button class="btn" data-do="dailyroute" data-a="${e.event}">Open ${esc(D.SK[e.skill]?.name || 'Combat')}</button>`}</section>`).join('')}</div></section>`;
+        `<button class="btn" data-do="dailyroute" data-a="${e.id}">Open ${esc(D.SK[e.skill]?.name || 'Combat')}</button>`}</section>`).join('')}</div></section>`;
   };
   UI.DO.dailyerrands = () => { UI.tab.dailyErrands = !UI.tab.dailyErrands; UI.render(false); };
   const openQuest = UI.DO.openquest;
@@ -64890,10 +64914,10 @@ if (UI.DO && UI.DO.petpet) { const pp = UI.DO.petpet; UI.DO.petpet = (...a) => {
     UI.tab.dailyErrands = false;
     return openQuest(...args);
   };
-  UI.DO.dailyroute = event => {
-    const e = errands.find(row => row.event === event);
+  UI.DO.dailyroute = id => {
+    const e = BY_ID[id];
     if (!e) return;
-    if (!e.task) Q.go(e.skill);
+    if (!e.task) Q.go(D.SK[e.skill]?.page || e.skill);
     else UI.focusTask(e.skill, e.task);
   };
 })();
@@ -65734,21 +65758,34 @@ DQ.depthReached = reached;
 
 // Ingredients use the same eligibility rule as the by-product roll.
 const byproductSpot = spot => spot && spot.lvl >= 50;
-DQ.depthByproductSource = id => {
+/* only a spot the hero can work now is a route (review Q5, 13 Dec 2026): its town reached (the hunting ground is the
+   same from every town), the skill learned and at the spot's level and the by-product step's. With none, there is no
+   route and DQ.depthByproductLock names the nearest unlock without naming the spot. */
+const byproductSpots = id => {
   const skill = Object.keys(CFG).find(key => CFG[key].by?.includes(id));
   const step = skill && stepAt(skill, 'byproduct');
   if (!step) return null;
-  const spots = Object.values(SPOT).filter(spot => spot.skill === skill && byproductSpot(spot))
-    .sort((a, b) => a.lvl - b.lvl);
+  const spots = Object.values(SPOT).filter(spot => spot.skill === skill && byproductSpot(spot)).sort((a, b) => a.lvl - b.lvl);
+  return { skill, step, spots };
+};
+const spotTownOk = spot => spot.kind === 'hunt' || !spot.town || DQ.townUnlocked(spot.town);
+const spotLvl = (b, spot) => Math.max(b.step.lvl, spot.lvl);
+DQ.depthByproductSource = id => {
+  const b = byproductSpots(id); if (!b) return null;
+  const { skill } = b, open = !DQ.skillUnlocked || DQ.skillUnlocked(skill);
+  const ok = b.spots.filter(spot => open && spotTownOk(spot) && lvl(skill) >= spotLvl(b, spot));
   const here = spot => spot.kind === 'hunt' || DQ.nodeHere(D.NODE[spot.key]);
-  const pick = spots.find(spot => here(spot) && lvl(skill) >= spot.lvl) ||
-    spots.find(here) || spots.find(spot => DQ.townUnlocked(spot.town)) || spots[0];
+  const pick = ok.find(here) || ok[0];
   if (!pick) return null;
-  const level = Math.max(step.lvl, pick.lvl);
-  const known = pick.kind === 'hunt'
-    ? DQ.monName(D.MON[pick.id])
-    : DQ.skillUnlocked(skill) && lvl(skill) >= pick.lvl ? pick.name : '???';
-  return { kind: pick.kind, id: pick.id, page: D.SK[skill].page, skill, lvl: level, town: pick.town, name: known };
+  const name = pick.kind === 'hunt' ? DQ.monName(D.MON[pick.id]) : pick.name;
+  return { kind: pick.kind, id: pick.id, page: D.SK[skill].page, skill, lvl: spotLvl(b, pick), town: pick.town, name };
+};
+DQ.depthByproductLock = id => {
+  const b = byproductSpots(id); if (!b || !b.spots.length || DQ.depthByproductSource(id)) return '';
+  const near = b.spots[0], need = [];
+  if (lvl(b.skill) < spotLvl(b, near) || (DQ.skillUnlocked && !DQ.skillUnlocked(b.skill))) need.push(`${D.SK[b.skill].name} ${spotLvl(b, near)}`);
+  if (!spotTownOk(near)) need.push(`Reach ${D.TOWN[near.town].name}`);
+  return need.join(' · ');
 };
 
 /* a skill's own system (stage 2): open once the step that carries it is reached */
@@ -72749,11 +72786,22 @@ const railRow = sk => {
   rows.push(document.querySelector('#rail .hub[data-a="skills"]')); /* phones: the bottom bar's Skills tab */
   return rows.find(shown) || null;
 };
-const xpbar0 = UI.B.xpbar;
-UI.B.xpbar = (e, sk, ...rest) => { if ((held.get(sk) || 0) > 0 && e.closest('#skilldock,#combatnav')) return; return xpbar0(e, sk, ...rest); };
+/* While XP is in the air the rail's bar keeps the width it last showed (a redrawn bar takes that width too) and
+   catches up as each flight lands, so in a long fight the bar moves with every landing, never only at the end. */
+const xpbar0 = UI.B.xpbar, railBars = sk => document.querySelectorAll(`#skilldock [data-b="xpbar:${sk}"],#combatnav [data-b="xpbar:${sk}"]`);
+const shownW = new Map();
+UI.B.xpbar = (e, sk, ...rest) => {
+  if ((held.get(sk) || 0) > 0 && e.closest('#skilldock,#combatnav')) { const w = shownW.get(sk); if (w && e.style.width !== w) e.style.width = w; return; }
+  return xpbar0(e, sk, ...rest);
+};
+const holdBar = sk => {
+  if (!held.get(sk)) { const bar = [...railBars(sk)].find(e => e.style.width); shownW.set(sk, bar ? bar.style.width : DQ.pctNext(sk).toFixed(1) + '%'); }
+  held.set(sk, (held.get(sk) || 0) + 1);
+};
 const release = sk => {
-  const n = (held.get(sk) || 1) - 1; if (n > 0) held.set(sk, n); else held.delete(sk);
-  if (!held.get(sk)) document.querySelectorAll(`#skilldock [data-b="xpbar:${sk}"],#combatnav [data-b="xpbar:${sk}"]`).forEach(e => xpbar0(e, sk));
+  const n = (held.get(sk) || 1) - 1; if (n > 0) held.set(sk, n); else { held.delete(sk); shownW.delete(sk); }
+  railBars(sk).forEach(e => xpbar0(e, sk));
+  if (held.get(sk)) shownW.set(sk, DQ.pctNext(sk).toFixed(1) + '%');
 };
 const arrive = row => { if (!row) return; row.classList.remove('xp-arrive'); void row.offsetWidth; row.classList.add('xp-arrive'); setTimeout(() => row.classList.remove('xp-arrive'), 620); };
 DQ.flowXp = (sk, amount, fromEl) => {
@@ -72762,7 +72810,7 @@ DQ.flowXp = (sk, amount, fromEl) => {
   const from = fromEl && shown(fromEl) ? fromEl : sceneSource(null), to = railRow(sk);
   if (!from || !to) return false;
   const fx = document.getElementById('fx'); if (!fx) return false;
-  held.set(sk, (held.get(sk) || 0) + 1); feel.flows++;
+  holdBar(sk); feel.flows++;
   let done = false; const finish = () => { if (done) return; done = true; release(sk); };
   const go = () => {
     if (!from.isConnected && !shown(to)) return finish();
