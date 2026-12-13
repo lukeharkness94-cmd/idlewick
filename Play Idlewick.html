@@ -26999,7 +26999,7 @@ const DQ = window.DQ, D = DQ.data, S = () => DQ.S;
 const U = (key, name, text) => ({ key, name, text });
 const prize = (id, o) => { D.ITEMS[id] = Object.assign({ id, type: 'gear', rare: 1, tower: 1, val: 0, keepsake: true }, o); };
 prize('squeaks_crown', { name: 'Squeak’s crown', ic: 'helm', col: '#e8c860', slot: 'head', req: { defence: 5 }, b: { def: 2 }, unique: U('fortune', 'Rat king’s luck', '+25% drop chance · +5% coins'), flavour: 'Bent tin and a great deal of confidence.' });
-prize('greenwood_blade', { name: 'Greenwood greatsword', ic: 'sword', col: '#5aa86a', slot: 'weapon', wtype: 'sword', style: 'melee', req: { melee: 20 }, b: { atk: 24, str: 22 }, unique: U('lifesteal', 'Sap', '20% lifesteal'), flavour: 'It is still growing.' });
+prize('greenwood_blade', { name: 'Greenwood greataxe', ic: 'woodcutting', col: '#5aa86a', slot: 'weapon', wtype: 'sword', style: 'melee', req: { melee: 20 }, b: { atk: 24, str: 22 }, unique: U('lifesteal', 'Sap', '20% lifesteal'), flavour: 'Cut from the Green Knight’s own tree. It is still growing.' });
 prize('lamplight_staff', { name: 'Lamplight staff', ic: 'staff', col: '#f0d880', slot: 'weapon', wtype: 'staff', style: 'magic', req: { magic: 22 }, b: { mag: 30 }, unique: U('arc', 'Beam', '20% chance: extra hit for half damage'), flavour: 'The lamp at its head has never needed oil.' });
 prize('rimebeards_bulwark', { name: 'Rimebeard’s bulwark', ic: 'shield', col: '#a8d0e8', slot: 'shield', req: { defence: 40 }, b: { def: 20 }, unique: U('thorns', 'Frostbite', 'Reflects 35% of damage taken'), flavour: 'Cold enough to stick to.' });
 prize('abbots_censer', { name: 'Abbot’s censer', ic: 'amulet', col: '#8ab8a0', slot: 'amulet', b: { def: 8, mag: 8 }, unique: U('slow', 'Incense', 'Enemies attack 15% slower'), flavour: 'The smoke goes down, not up.' });
@@ -33722,11 +33722,12 @@ const NAMED = {
     const [gx, gy] = blade(s, { r: m, base: 9, w: 2, curve: y => Math.round(Math.sin((9 - y) / 8 * Math.PI) * 1.4) });
     for (let y = 3; y <= 8; y += 2) { const r0 = [16 - y + Math.round(Math.sin((9 - y) / 8 * Math.PI) * 1.4) - 1, y]; s.fix(r0[0], y, '#f4feff'); }
     hilt(s, gx, gy, { r: GOLD, n: 1, kind: 'block' }, { r: rp('#4a3a5a'), wrap: rp('#7a6a9a') }, { r: GOLD, kind: 'ring' }); },
-  greenwood_blade: s => { const m = metal('#5aa86a', { gl: .6 }), bark = rp('#6a4a30'), leaf = rp('#7ac85a'); /* a greatsword of living green wood, still growing */
-    const [gx, gy] = blade(s, { r: m, base: 9, w: 4, shape: 'broad' });
-    for (const [x, y] of [[8, 6], [11, 3], [9, 4]]) s.fix(x, y, '#3a7a3a');
-    hilt(s, gx, gy, { r: bark, n: 2, kind: 'block' }, { r: bark, wrap: rp('#4a3a24') }, { r: bark });
-    T(s, 2, 8, leaf, 4); T(s, 3, 8, leaf, 2); T(s, 2, 9, leaf, 2); T(s, 8, 12, leaf, 3); T(s, 9, 12, leaf, 1); T(s, 8, 13, leaf, 2); T(s, 13, 1, leaf, 3); T(s, 14, 1, leaf, 2); },
+  greenwood_blade: s => { const m = metal('#5aa86a', { gl: .6 }), bark = rp('#6a4a30'), leaf = rp('#7ac85a'); /* the Green Knight's greataxe: a broad bearded head of green steel on a haft of living wood */
+    s.line(1, 15, 13, 3, bark); s.line(2, 15, 14, 3, bark); T(s, 14, 2, bark, 3);
+    const HEAD = { 1: '9:43', 2: '7:43222', 3: '5:4322222', 4: '4:4322222', 5: '3:4322', 6: '3:432', 7: '3:43', 8: '4:3' };
+    for (const y in HEAD) { const [x0, row] = HEAD[y].split(':'); [...row].forEach((c, i) => { s.dot(+x0 + i, +y, m); T(s, +x0 + i, +y, m, +c); }); }
+    for (const [x, y] of [[12, 3], [11, 4], [10, 5], [7, 5], [6, 6], [5, 7], [5, 8]]) { s.dot(x, y, m); T(s, x, y, m, 1); }
+    T(s, 4, 12, leaf, 3); T(s, 5, 12, leaf, 2); T(s, 4, 13, leaf, 2); T(s, 8, 9, leaf, 3); T(s, 9, 9, leaf, 2); T(s, 14, 1, leaf, 3); T(s, 15, 1, leaf, 2); },
   soldiers_blade: s => { const m = metal('#9aa4b0', { gl: .45, hi: .18 }), p = metal('#8a8f98'); /* a plain, dented arming sword, mossy from the barrow */
     const [gx, gy] = blade(s, { r: m, base: 9, w: 3 });
     s.erase(12, 2); T(s, 12, 3, m, 1); s.fix(7, 7, '#5f8a3a'); s.fix(8, 7, '#8ab04a'); s.fix(10, 4, '#5f8a3a');
@@ -48646,10 +48647,29 @@ Object.assign(ART, {
   /* a slim, light sabre forged in a storm: a gilded disc guard, the wind curling off its edge */
   gale_sabre: () => { const sp = swordSpec('steel', { blade: { r: metal('#8fd0e0'), W: 2.5, L: 47, curve: u => -4.4 * Math.sin(u / 47 * Math.PI * .9), fuller: false }, guard: { r: GOLD, half: 4.5, kind: 'ball' }, grip: { r: rp('#4a3a5a'), wrap: 'spiral', wr: rp('#7a6a9a') }, pommel: { r: GOLD, kind: 'ring' } });
     return bladed(sp, [s => s.ell(SWORD_G[0], SWORD_G[1], 4.6, 4.6, GOLD), loose(s => { for (const [cx, cy, a0] of [[46, 30, 0], [33, 20, 1.4], [54, 21, 2.6]]) for (let i = 0; i < 7; i++) { const a = a0 + i * .7; s.fix(Math.round(cx + Math.cos(a) * (3 - i * .3)), Math.round(cy + Math.sin(a) * (3 - i * .3)), i < 4 ? '#f4feff' : '#bfe6f0'); } gem(s, SWORD_G[0], SWORD_G[1], 1.6, '#bff4ff'); })]); },
-  /* a greatsword of living green wood, still growing: grain down the blade, a bark guard, leaves and a vine on it */
-  greenwood_blade: () => { const sp = swordSpec('steel', { blade: { r: metal('#5aa86a', { gl: .6 }), W: 4.8, shape: 'broad', fuller: false, tone: (u, a, off) => (hsh(Math.floor(u / 3), Math.round(off * 1.5)) % 5 === 0 ? 1 : null) }, guard: { r: rp('#6a4a30'), half: 9, kind: 'block' }, grip: { r: rp('#6a4a30'), wrap: 'spiral', wr: rp('#4a3a24'), len: 14 }, pommel: { r: rp('#6a4a30'), kind: 'cap' } });
-    return bladed(sp, [s => tube(s, rp('#4e8a3a'), { n: 120, P: t => at(SWORD_G, -12 + t * 22, 3.4 * Math.sin(t * Math.PI * 3)), w: () => .8 }),
-      s => { for (const [u, v, d] of [[18, -5.8, -1], [30, 6, 1], [40, -5, -1], [8, 6, 1]]) { const p = at(SWORD_G, u, v); leafAt(s, p[0], p[1], '#7ac85a', d); } }]); },
+  /* the Green Knight's greataxe (the poem's "ax" with its broad bit): a long haft of living wood rising from the lower
+     left, a broad bearded head of green steel hung on its upper left, the edge a long honed crescent, a short spike above
+     the socket; a vine winds up the haft and leaves sprout where the wood still grows */
+  greenwood_blade: () => { const O = [9, 58], m = metal('#5aa86a', { gl: .6 }), bark = rp('#6a4a30'), L = 63, uc = 50;
+    const UV = (x, y) => { const a = x - O[0], b = y - O[1]; return [(a - b) / (2 * SQ), (a + b) / (2 * SQ)]; };
+    /* the head in the haft's frame (u along it, v across, negative to the upper left): a narrow cheek at the socket, a
+       short top horn, a long convex edge and a beard sweeping back down toward the hand */
+    const HEAD = [[uc + 4, -2], [uc + 6, -9], [uc + 8.5, -17], [uc + 6, -21], [uc + 1, -23], [uc - 5, -23.5], [uc - 11, -22], [uc - 16, -19],
+      [uc - 18.5, -15.5], [uc - 14, -13.5], [uc - 9, -10], [uc - 5, -5.5], [uc - 4, -2]];
+    const inPoly = (u, v) => { let c = false; for (let i = 0, j = HEAD.length - 1; i < HEAD.length; j = i++) { const [ui, vi] = HEAD[i], [uj, vj] = HEAD[j]; if ((vi > v) !== (vj > v) && u < (uj - ui) * (v - vi) / (vj - vi) + ui) c = !c; } return c; };
+    const inSock = (u, v) => Math.abs(v) <= 3.8 && u >= uc - 5 && u <= uc + 5, inPoll = (u, v) => v >= 2.5 && v <= 6.5 && u >= uc - 3 && u <= uc + 3;
+    return layers(
+      s => tube(s, bark, { P: t => at(O, t * L), w: () => 2.7, tone: woodTone(5) }),
+      s => tube(s, rp('#4a3a24'), { P: t => at(O, 4 + t * 13), w: () => 3.1, tone: (t, a, off, u) => (u % 3) < 1.1 ? Math.max(1, cyl(a) - 1) : cyl(a) }),
+      s => { for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const [u, v] = UV(x + .5, y + .5);
+        if (inPoly(u, v)) { const toEdge = [1.5, 3.2].findIndex(k => !inPoly(u - k * .35, v - k));
+          s.tone(x, y, m, toEdge === 0 ? 4 : toEdge === 1 ? 3 : !inPoly(u + 1.6, v) ? 3 : !inPoly(u - 1.6, v) || v > -5 ? 1 : (hsh(Math.floor(u / 3), Math.floor(v / 3)) % 7 === 0 ? 3 : 2)); }
+        else if (inSock(u, v) || inPoll(u, v)) s.tone(x, y, m, v > 2 ? 1 : 2); } },
+      s => tube(s, m, { n: 60, P: t => at(O, uc + 5 + t * 7), w: t => 2.2 * (1 - t) + .4 }),
+      s => tube(s, rp('#4e8a3a'), { n: 140, P: t => at(O, 18 + t * 25, 3.1 * Math.sin(t * Math.PI * 4)), w: () => .8 }),
+      s => { for (const [u, v, d] of [[23, 4.4, 1], [31, -4.4, -1], [39, 4.4, 1], [58.5, 3.4, 1]]) { const p = at(O, u, v); leafAt(s, p[0], p[1], '#7ac85a', d); } },
+      loose(s => { for (const [u, v] of [[uc + 4, -18], [uc - 2, -21.5], [uc - 9, -20.5]]) s.fix(...R(at(O, u, v)), '#f4feff'); }));
+  },
   /* a plain, dented arming sword from the barrow: nicks in the edges, moss, a plain cross and a disc pommel */
   soldiers_blade: () => { const sp = swordSpec('iron', { blade: { r: metal('#9aa4b0', { gl: .45, hi: .18 }), W: 3.4, lo: (u, p) => p(u) - (u > 30 && u < 33 ? 1.6 : 0), hi: (u, p) => p(u) - (u > 18 && u < 20 ? 1.3 : 0) }, guard: { r: metal('#8a8f98'), kind: 'bar', half: 8.5, rivets: false }, grip: { r: rp('#7a5a3a'), wrap: 'bands', wr: rp('#5a4030') }, pommel: { r: metal('#8a8f98'), kind: 'disk' } });
     return bladed(sp, loose(s => { for (const [u, v, c] of [[12, 1, '#5f8a3a'], [13, 2, '#8ab04a'], [13, 1, '#6a9a3a'], [24, -1, '#5f8a3a'], [25, -2, '#8ab04a'], [6, 0, '#4a7a2a'], [36, 1, '#5f8a3a']]) { const p = R(at(SWORD_G, u, v)); s.fix(p[0], p[1], c); } })); },
@@ -54242,7 +54262,7 @@ const slotSpec = (slot, id) => { const it = id && D.ITEMS[id]; if (!it) return n
   if (slot === 'body') return { type: /robe_/.test(id) ? 'robe' : (it.lth || /vest/.test(id)) ? 'vest' : 'plate', col };
   if (slot === 'legs') return { type: /robe_/.test(id) ? 'robe' : (it.lth || /chaps/.test(id)) ? 'chaps' : 'plate', col };
   if (slot === 'shield') return { col };
-  if (slot === 'weapon') { const type = D.NEW_WKINDS && D.NEW_WKINDS.includes(it.wtype) ? it.wtype : it.style === 'ranged' ? 'bow' : it.style === 'magic' ? 'staff' : id === 'barnacle_cutlass' ? 'cutlass' : (it.wtype === 'dagger' || /dagger/.test(id)) ? 'dagger' : (it.wtype === 'hammer' || /hammer/.test(id)) ? 'hammer' : 'sword'; /* by weapon type, not the id: named daggers and hammers (Leechfang, Avalanche...) were held as swords */ return { type, col, orb: type === 'staff' || type === 'wand' ? (id === 'witch_staff' ? '#b79cff' : '#8fc0ff') : null }; }
+  if (slot === 'weapon') { const type = D.NEW_WKINDS && D.NEW_WKINDS.includes(it.wtype) ? it.wtype : it.style === 'ranged' ? 'bow' : it.style === 'magic' ? 'staff' : id === 'barnacle_cutlass' ? 'cutlass' : id === 'greenwood_blade' ? 'axe' : (it.wtype === 'dagger' || /dagger/.test(id)) ? 'dagger' : (it.wtype === 'hammer' || /hammer/.test(id)) ? 'hammer' : 'sword'; /* by weapon type, not the id: named daggers and hammers (Leechfang, Avalanche...) were held as swords */ return { type, col, orb: type === 'staff' || type === 'wand' ? (id === 'witch_staff' ? '#b79cff' : '#8fc0ff') : null }; }
   return null; };
 const heroOpts = (look, extra = {}) => {
   const o = Q.heroLook ? Q.heroLook(look || (Q.S && Q.S.look) || {}) : { eq: {} }, eq = o.eq || {}, L = look || (Q.S && Q.S.look) || {};
@@ -60107,7 +60127,7 @@ const ctxFor = (spec, act) => {
   const look = lookFor(S().look), eq = (S().equip) || {}, w = eq.weapon && D.ITEMS[eq.weapon];
   const c = { look, key: look.key, metal: toolMetal(act) };
   if (spec.id === 'forge') { const g = S().smithGear || {}; c.metal = ramp(Q.smithMetalCol ? Q.smithMetalCol('hammer') : '#b98d4e', { gl: .72 }); c.anvil = Q.smithMetalCol ? Q.smithMetalCol('anvil') : null; c.key += '|' + (g.hammer || 0); }
-  if (spec.id === 'pell') { const t = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : 'sword';
+  if (spec.id === 'pell') { const t = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : w.id === 'greenwood_blade' ? 'axe' : 'sword';
     c.weaponType = t; c.metal = ramp(w && w.col || '#cdd5dc', { gl: .75 }); c.shield = eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null; c.drill = String(act.id).split(':')[1]; c.key += '|' + t + (w ? w.col : '') + (c.shield || ''); }
   if (spec.id === 'butts') { c.bowLen = w && /long|yew|magic/.test(w.id) ? 30 : 24; c.bowCol = w && w.col; c.drill = String(act.id).split(':')[1]; c.key += '|' + c.bowLen + (c.bowCol || ''); }
   if (spec.id === 'jab' || spec.id === 'duck' || spec.id === 'lift') { const row = D.ATH_STATIONS && D.ATH_STATIONS[act.id]; c.course = row ? row.v : null; c.key += '|' + c.course; }
@@ -70637,7 +70657,7 @@ const imgOf = url => { if (!url) return null; let i = bodyImgs.get(url); if (!i)
 const TWO_HANDS = new Set(['bow', 'staff', 'crossbow']);
 const SHOT = new Set(['bow', 'staff', 'throw', 'crossbow', 'wand']);
 const weaponInfo = () => { const eq = S().equip || {}, w = eq.weapon && D.ITEMS[eq.weapon], move = CM.heroMove(eq.weapon);
-  const wt = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : 'sword';
+  const wt = !w ? 'sword' : /dagger/.test(w.id) || w.wtype === 'dagger' ? 'dagger' : /hammer/.test(w.id) || w.wtype === 'hammer' ? 'warhammer' : w.id === 'barnacle_cutlass' ? 'cutlass' : w.id === 'greenwood_blade' ? 'axe' : 'sword';
   return { move, wt, col: w ? w.col : null, id: w ? w.id : '', shield: !TWO_HANDS.has(move) && eq.shield && D.ITEMS[eq.shield] ? D.ITEMS[eq.shield].col : null,
     bowLen: w && /long|yew|magic/.test(w.id) ? 30 : 24, orb: w && w.id === 'witch_staff' ? '#b79cff' : '#8fc0ff' }; };
 const SPELL_COL = { fire: '#f09a50', frost: '#9fdcec', storm: '#c8b8ff', aether: '#e2a8ff' };
