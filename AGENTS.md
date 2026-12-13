@@ -24,8 +24,8 @@ dated line to the history file.
 - **Merge early, then run the whole suite** (owner, 7 Dec 2026: "make commits and merge earlier too as the tests take
   a long time before I can test the game"). Commit each finished piece; merge it to `main` once `node
   tests/regression.cjs` and the tests for the systems it touches pass, then run the whole suite on `main` and fix
-  anything it finds in the next change, reporting it. `node scripts/run-tests.cjs` rebuilds the game, starts
-  its own preview server on a free port, runs every file in `tests/` several at a time (half the CPU cores, 2 to 4;
+  anything it finds in the next change, reporting it. `node scripts/run-tests.cjs` builds the game once, serves
+  it as built from its own server on a free port (no rebuild per request), runs every file in `tests/` several at a time (half the CPU cores, 2 to 4;
   `--jobs N` to change) and prints a summary;
   `node scripts/run-tests.cjs ui- shop` runs only matching files. Two runs on one machine no longer collide.
   Failures are rerun once by themselves; a test that only passes alone is reported as **flaky**: say so when you

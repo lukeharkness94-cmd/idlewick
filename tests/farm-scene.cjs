@@ -19,7 +19,10 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); const S = DQ.S, D = DQ.data; S.settings.notify = false; S.settings.storyScenes = false; S.settings.muted = true; S.tut.hidden = true;
       for (const s of D.SKILLS) { S.unlocked[s.id] = true; S.xp[s.id] = D.XPF[40]; } for (const c of D.CROPS) DQ.give('seed_' + c.id, 5); for (let i = 0; i < 12; i++) DQ.closeModal();
       DQ.townTimeOverride = 13; DQ.townWeatherOverride = 'clear'; DQ.go('farming'); DQ.ui.render(true); });
-    await p.waitForTimeout(600);
+    /* waits are on real conditions with room for a busy machine, where one page draw can take seconds (13 Dec 2026) */
+    const WAIT = { timeout: 30000 };
+    await p.waitForFunction(() => document.querySelector('#view .farm-work .activity-scene.farm'), null, WAIT);
+    await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
     /* (1) nothing growing */
     let st = await p.evaluate(() => ({ scene: !!document.querySelector('#view .farm-work .activity-scene.farm'), worker: !!document.querySelector('#view .farm-work .scene-worker'), live: !!DQ.workRig.live, crops: document.querySelectorAll('#view .farm-crop').length }));
@@ -27,7 +30,7 @@ const { chromium } = require('playwright');
 
     /* (2) two crops growing */
     await p.evaluate(() => { const D = DQ.data; DQ.plant(0, D.CROPS[0].id, { quiet: true }); DQ.plant(1, D.CROPS[1].id, { quiet: true }); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.spec.id === 'hoe', null, { timeout: 4000 });
+    await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.spec.id === 'hoe', null, WAIT);
     st = await p.evaluate(() => { const sc = document.querySelector('#view .farm-work .activity-scene'), r = sc.getBoundingClientRect(), k = r.height / sc.offsetHeight;
       const crops = [...sc.querySelectorAll('.farm-crop')].map(e => ({ st: e.dataset.st, gap: Math.round((r.bottom - e.getBoundingClientRect().bottom) / k) }));
       const w = sc.querySelector('.scene-worker'), feet = Math.round((r.bottom - w.getBoundingClientRect().bottom) / k);
@@ -39,7 +42,8 @@ const { chromium } = require('playwright');
     for (const c of st.crops) assert.equal(c.gap, st.feet, 'each crop stands on the hero\'s ground line ' + JSON.stringify(st));
     const log = await p.evaluate(() => new Promise(res => { const out = [], s0 = DQ.sfxStrike;
       DQ.sfxStrike = name => { const w = document.querySelector('#view .farm-work .scene-worker'), r = DQ.workRig.live; out.push({ name, frame: w ? +w.dataset.frame : null, want: r && r.lastStrike ? r.lastStrike.want : null }); };
-      setTimeout(() => { DQ.sfxStrike = s0; res(out); }, 3600); }));
+      /* at least three strokes (two complete gaps), or give up after 30 s */
+      const t0 = performance.now(), tick = () => { if (out.length >= 3 || performance.now() - t0 > 30000) { DQ.sfxStrike = s0; res(out); } else setTimeout(tick, 100); }; tick(); }));
     assert.ok(log.length >= 2 && log.every(e => e.name === 'hoe'), 'the hoe sounds on each stroke ' + JSON.stringify(log));
     assert.ok(log.every(e => e.frame === e.want), 'each hoe sound plays on the frame the blade bites ' + JSON.stringify(log));
     const ws = await p.evaluate(() => DQ.workScenes.live());
@@ -47,17 +51,18 @@ const { chromium } = require('playwright');
 
     /* (3) a running activity keeps its own scene on its own page */
     await p.evaluate(() => { DQ.ui.taskChoice.woodcutting = 'normal'; DQ.go('woodcutting'); DQ.startAct('wood', 'normal', { quiet: true }); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.spec.id === 'wood', null, { timeout: 4000 });
+    await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.spec.id === 'wood', null, WAIT);
     await p.evaluate(() => { DQ.go('farming'); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.spec.id === 'hoe', null, { timeout: 4000 });
+    await p.waitForFunction(() => DQ.workRig.live && DQ.workRig.live.spec.id === 'hoe', null, WAIT);
     assert.ok(await p.evaluate(() => DQ.act && DQ.act.kind === 'wood'), 'hoeing on the farm page leaves the running activity alone');
     await p.evaluate(() => DQ.stopAct(true));
 
     /* (4) weather and light; Reduce effects holds the frame */
     await p.evaluate(() => { DQ.townWeatherOverride = 'rain'; DQ.townTimeOverride = 22.5; });
-    await p.waitForFunction(() => { const l = DQ.workScenes.live(); return l.weather === 'rain' && l.outdoor && l.phase === 'night'; }, null, { timeout: 4000 });
+    await p.waitForFunction(() => { const l = DQ.workScenes.live(); return l.weather === 'rain' && l.outdoor && l.phase === 'night'; }, null, WAIT);
     await p.evaluate(() => { DQ.S.settings.reduceFx = true; document.documentElement.classList.add('calm'); });
-    await p.waitForTimeout(400);
+    /* the strike clock takes the calm pose on its next frame: let two frames pass before sampling */
+    await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 50)))));
     const frames = await p.evaluate(() => new Promise(res => { const w = () => document.querySelector('#view .farm-work .scene-worker'), seen = new Set([w().dataset.frame]); let n = 0;
       const t = setInterval(() => { seen.add(w().dataset.frame); if (++n >= 12) { clearInterval(t); res([...seen]); } }, 100); }));
     assert.equal(frames.length, 1, 'under Reduce effects the hoe holds one pose ' + JSON.stringify(frames));
@@ -65,8 +70,8 @@ const { chromium } = require('playwright');
     await p.evaluate(() => { DQ.S.settings.reduceFx = false; document.documentElement.classList.remove('calm'); });
 
     /* (5) phones */
-    await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => DQ.ui.render(true)); await p.waitForTimeout(500);
-    assert.equal(await p.evaluate(() => { const e = document.querySelector('#view .farm-work'); return e ? getComputedStyle(e).display : 'none'; }), 'none', 'no farm scene on phones');
+    await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => DQ.ui.render(true));
+    await p.waitForFunction(() => { const e = document.querySelector('#view .farm-work'); return !e || getComputedStyle(e).display === 'none'; }, null, WAIT); /* no farm scene on phones */
     assert.deepEqual(errors, []);
     console.log('PASS farm scene: no hero on an empty farm, the hero hoes between the real crops on one ground line with the sound on its frame, a running activity keeps its own scene, weather and night reach the farm, Reduce effects holds the pose, hidden on phones');
   } finally { await b.close(); }

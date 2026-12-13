@@ -126,7 +126,9 @@ const { chromium } = require('playwright');
       const main = document.querySelector('.home-glance');
       const inspect = () => ({ page: DQ.ui.view, gap: document.documentElement.scrollWidth - innerWidth,
         body: parseFloat(getComputedStyle(main).fontSize),
-        smallerTargets: [...main.querySelectorAll('button')].filter(b => b.offsetWidth < 48 || b.offsetHeight < (b.classList.contains('primary') ? 56 : 48)).length });
+        /* the hearth room's hotspots are spots in the picture, fitted to the gaps between neighbours, and Home's 48 px
+           button minimum does not reach them (AGENTS.md, Home): counted are Home's own buttons (13 Dec 2026) */
+        smallerTargets: [...main.querySelectorAll('button')].filter(b => !b.classList.contains('hearth-spot')).filter(b => b.offsetWidth < 48 || b.offsetHeight < (b.classList.contains('primary') ? 56 : 48)).length });
       const normal = inspect();
       main.style.fontSize = '200%';
       const raised = inspect();

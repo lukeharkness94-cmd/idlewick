@@ -26,13 +26,17 @@ const URL = process.env.IDLEWICK_URL || 'http://127.0.0.1:8765/';
     /* 2 the moment and its queue */
     await p.evaluate(() => { window.__rnd = 0; const r = Math.random; Math.random = (...a) => { if (/new_moment\.js/.test(new Error().stack || '')) window.__rnd++; return r(...a); }; });
     const unlock = id => p.evaluate(id => { const s = DQ.data.SK[id]; DQ.notify({ kind: 'unlock', key: 'unlock:' + id, icon: id, col: s.col, title: `${s.name} unlocked!`, text: s.blurb, action: { label: 'Open', fn: () => DQ.go(s.page) }, sound: false }); }, id);
-    await unlock('mining'); await unlock('cooking');
-    await p.waitForSelector('.unlock-moment .lr-unlock');
+    /* a click finishes it. The moment runs 1.5 s, and on a busy machine a click sent from the test after the checks
+       below could land after it had finished, which closes it (13 Dec 2026): the click is made in the page as the
+       moment opens, and the moment must still be on screen, at its end */
+    await p.evaluate(() => { window.__unlock = id => { const s = DQ.data.SK[id]; DQ.notify({ kind: 'unlock', key: 'unlock:' + id, icon: id, col: s.col, title: `${s.name} unlocked!`, text: s.blurb, action: { label: 'Open', fn: () => DQ.go(s.page) }, sound: false }); }; });
+    const finished = await p.evaluate(() => { __unlock('mining'); __unlock('cooking'); const el = document.querySelector('.unlock-moment'), early = !!el && !el.classList.contains('um-end');
+      el.click(); return { early, ended: el.classList.contains('um-end'), open: el.isConnected }; });
+    assert.ok(finished.early && finished.ended && finished.open, 'a click finishes it without closing it: ' + JSON.stringify(finished));
     assert.equal(await p.locator('.unlock-moment').count(), 1, 'one at a time');
     assert.equal(await p.locator('.um-ribbon').innerText(), 'New skill');
     assert.equal(await p.locator('.um-name').innerText(), 'Mining');
     assert.deepEqual(await p.evaluate(() => DQ.pendingUnlocks()), ['unlock:cooking'], 'the second waits');
-    await p.locator('.unlock-moment').click({ position: { x: 20, y: 20 } }); /* a click finishes it */
     await p.waitForSelector('.unlock-moment.um-over');
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'new-moment.png') });
     await p.locator('.um-later').click();

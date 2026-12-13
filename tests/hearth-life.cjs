@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     await p.locator('#t-new').click(); await p.locator('#cr-go').click();
     await p.waitForFunction(() => DQ.started && document.querySelector('#title').hidden);
     await p.evaluate(() => { for (let i = 0; i < 12; i++) DQ.closeModal(); DQ.S.settings.notify = false; DQ.paused = true; DQ.go('overview'); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.hearthLive() && DQ.hearthLive().src, null, { timeout: 8000 });
+    await p.waitForFunction(() => DQ.hearthLive() && DQ.hearthLive().src, null, { timeout: 30000 });
     const fresh = await p.evaluate(() => DQ.hearthLive().spots);
     assert.ok(!fresh.some(k => /^(trophy|rack|bed|wing|relic|curio):/.test(k)) && !fresh.includes('letter'), 'a new hero\'s room is bare: ' + fresh);
 
@@ -62,7 +62,7 @@ const { chromium } = require('playwright');
       for (const id of ['bubbles', 'acorn', 'whiskers']) S.pets.owned[id] = { bondXp: 0 }; S.pets.active = 'whiskers';
       DQ.give('star_shard', 1); DQ.museumCurio('star'); DQ.museumScan({ quiet: true });
       DQ.go('overview'); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.hearthLive() && DQ.hearthLive().key.includes('trophy:oldtusk'), null, { timeout: 8000 });
+    await p.waitForFunction(() => DQ.hearthLive() && DQ.hearthLive().key.includes('trophy:oldtusk'), null, { timeout: 30000 });
     const room = await p.evaluate(() => { const H = document.querySelector('.hearth'), tip = k => (H.querySelector(`.hearth-spot[data-spot="${k}"]`) || {}).dataset?.tip || '';
       return { spots: DQ.hearthLive().spots, tusk: tip('trophy:grubnash'), old: tip('trophy:oldtusk'), more: (H.querySelector('.hearth-spot[data-spot="rack:more"] .hearth-more') || {}).textContent, scale: DQ.hearthLive().scale }; });
     for (const k of ['trophy:grubnash', 'trophy:oldtusk', 'rack:more', 'bed:bubbles', 'bed:acorn', 'relic:star_shard', 'curio:star']) assert.ok(room.spots.includes(k), 'keepsake ' + k + ' in ' + room.spots);
@@ -72,16 +72,17 @@ const { chromium } = require('playwright');
     const opens = [];
     for (const [k, want] of [['trophy:grubnash', 'museum'] /* boss wins live in the Museum's Trophy Hall (owner, 29 Nov 2026) */, ['rack:more', 'character'], ['relic:star_shard', 'museum'], ['bed:acorn', 'beastmastery']]) {
       await p.evaluate(() => { DQ.closeModal(); DQ.go('overview'); DQ.ui.render(true); }); await p.waitForSelector(`.hearth-spot[data-spot="${k}"]`);
-      await p.click(`.hearth-spot[data-spot="${k}"]`); await p.waitForTimeout(150);
-      opens.push(await p.evaluate(w => w === 'modal' ? !!document.querySelector('.modal') : DQ.ui.view === w, want));
+      await p.click(`.hearth-spot[data-spot="${k}"]`);
+      opens.push(await p.waitForFunction(w => w === 'modal' ? !!document.querySelector('.modal') : DQ.ui.view === w, want, { timeout: 15000 }).then(() => true, () => false));
     }
     assert.deepEqual(opens, [true, true, true, true], 'each keepsake opens its page (museum, backpack, museum, pen)');
     assert.equal(await p.evaluate(() => DQ.ui.museumSel), 'r:star_shard', 'the museum opens on that piece');
     await p.evaluate(() => DQ.closeModal());
 
     /* 4 givers walk only once met (on the Village: Home is the room since 13 Dec 2026) */
-    const walk = await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); return new Promise(r => setTimeout(() => r(DQ.townWalkersLive()[0]), 1200)); });
     const metHere = await p.evaluate(() => DQ.folkMet().filter(f => f.town === DQ.S.town).map(f => f.id).sort());
+    await p.evaluate(() => { DQ.go('projects'); DQ.ui.render(true); });
+    const walk = await (await p.waitForFunction(n => { const l = DQ.townWalkersLive()[0]; return l && l.givers && l.givers.length >= n && l.tags >= n && l; }, metHere.length, { timeout: 30000 })).jsonValue();
     assert.deepEqual(walk.givers.map(g => g.id).sort(), metHere, 'the givers you have met walk their town');
     assert.ok(!walk.givers.some(g => g.id === 'mabel'), 'Mabel is not met yet, so she stays indoors');
     assert.equal(walk.tags, metHere.length, 'one hover target each');
@@ -89,23 +90,23 @@ const { chromium } = require('playwright');
     const tag = await p.evaluate(() => document.querySelector('.town-giver[data-a="Elder Wren"]')?.dataset.tip);
     assert.equal(tag, 'text:Elder Wren · Village elder');
     await p.evaluate(() => { DQ.S.q.hungry_cook = { s: 'active', p: DQ.data.QM.hungry_cook.obj.map(() => 0) }; });
-    await p.evaluate(() => DQ.ui.render(true)); await p.waitForTimeout(300);
-    assert.ok(await p.evaluate(() => DQ.townWalkersLive()[0].givers.some(g => g.id === 'mabel')), 'meeting Mabel brings her out');
+    await p.evaluate(() => DQ.ui.render(true));
+    assert.ok(await p.waitForFunction(() => DQ.townWalkersLive()[0]?.givers.some(g => g.id === 'mabel'), null, { timeout: 30000 }).then(() => true, () => false), 'meeting Mabel brings her out');
 
     /* 3 a finished restoration gathers a crowd */
     const cheer = await p.evaluate(() => { DQ.S.coins = Math.max(DQ.S.coins, 100); DQ.go('projects'); const ok = DQ.finishProject('well'); DQ.ui.render(true); return ok; });
     assert.ok(cheer, 'the well was finished');
-    await p.waitForFunction(() => DQ.townWalkersLive().some(l => l.cheer && l.cheer.id === 'well'), null, { timeout: 5000 });
+    await p.waitForFunction(() => DQ.townWalkersLive().some(l => l.cheer && l.cheer.id === 'well'), null, { timeout: 30000 }); /* a busy machine can take seconds to draw the page (13 Dec 2026) */
     const px = await p.evaluate(() => { const cv = document.querySelector('.village-scene canvas.town-walkers'), s = DQ.pixelArt.siteLayout(DQ.S.town).find(x => x.id === 'well'), k = cv.fineK || 1, d = cv.getContext('2d').getImageData((s.X - 14) * k, (s.Y + 22) * k, 64 * k, 24 * k).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n / (k * k); }); /* the layer is drawn at the scene's detail (k times its size): count in scene pixels */
     assert.ok(px > 60, 'townsfolk stand in front of the site: ' + px);
-    const gone = await p.evaluate(() => { DQ.townCheer.at -= 61000; return new Promise(r => setTimeout(() => r(DQ.townWalkersLive().some(l => l.cheer)), 300)); });
-    assert.equal(gone, false, 'and go home after a minute');
+    await p.evaluate(() => { DQ.townCheer.at -= 61000; });
+    assert.ok(await p.waitForFunction(() => !DQ.townWalkersLive().some(l => l.cheer), null, { timeout: 30000 }).then(() => true, () => false), 'and go home after a minute');
 
     /* 5 calm */
-    await p.evaluate(() => { DQ.S.settings.reduceFx = true; DQ.go('projects'); DQ.ui.render(true); }); await p.waitForTimeout(300);
-    assert.equal(await p.locator('canvas.town-walkers').count(), 0, 'nothing walks under calm'); assert.equal(await p.locator('.town-giver').count(), 0, 'no giver targets under calm');
+    await p.evaluate(() => { DQ.S.settings.reduceFx = true; DQ.go('projects'); DQ.ui.render(true); });
+    assert.ok(await p.waitForFunction(() => DQ.ui.view === 'projects' && !document.querySelector('canvas.town-walkers'), null, { timeout: 30000 }).then(() => true, () => false), 'nothing walks under calm'); assert.equal(await p.locator('.town-giver').count(), 0, 'no giver targets under calm');
     await p.evaluate(() => { DQ.go('overview'); DQ.ui.render(true); });
-    await p.waitForFunction(() => DQ.hearthLive() && DQ.hearthLive().src);
+    await p.waitForFunction(() => DQ.hearthLive() && DQ.hearthLive().src, null, { timeout: 30000 });
     assert.ok(await p.evaluate(() => DQ.hearthLive().spots.includes('trophy:grubnash')), 'the keepsakes stay under calm');
     assert.deepEqual(errors, []);
     console.log('PASS hearth-life: keepsakes from the save open their pages, letters keep their clock and cap, open and file in the Journal, a finished site draws a crowd, givers walk once met, calm holds still');

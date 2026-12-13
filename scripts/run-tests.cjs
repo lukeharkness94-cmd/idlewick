@@ -2,8 +2,9 @@
 /* Idlewick: run the whole test suite safely and quickly (26 Nov 2026).
    Why: the suite took over an hour one test at a time, and two runs on the same machine broke each other because every
    browser test talked to the one preview server on port 8765 (one run's rebuild or shutdown failed the other's tests).
-   This runner gives each run its own preview server on a free port, points every test at it through IDLEWICK_URL and
-   its own SHOT_DIR, and runs several test files at once.
+   This runner builds the game once, serves it from its own page server on a free port (13 Dec 2026: no rebuild per
+   request, so a busy machine can't stall the start), points every test at it through IDLEWICK_URL and its own
+   SHOT_DIR, and runs several test files at once.
 
    Usage:
      node scripts/run-tests.cjs                 every test in tests/ (helpers named *harness* are skipped)
@@ -19,7 +20,7 @@
    durations remembered from earlier runs on this machine (in the OS temp folder, never in the repository).
    Uses Node built-ins only; the browser tests use Playwright's bundled Chromium unless CHROMIUM_PATH is set. */
 const { spawn, spawnSync } = require('node:child_process');
-const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), net = require('node:net'), http = require('node:http');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), http = require('node:http');
 
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2), flag = (name, dflt) => { const i = args.indexOf(name); if (i < 0) return dflt; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -41,26 +42,41 @@ const shotDir = path.join(logDir, 'shots'); fs.mkdirSync(shotDir, { recursive: t
 const timesFile = path.join(os.tmpdir(), 'idlewick-test-times.json');
 let times = {}; try { times = JSON.parse(fs.readFileSync(timesFile, 'utf8')); } catch (e) { /* first run on this machine */ }
 
-const freePort = () => new Promise((res, rej) => { const s = net.createServer(); s.unref(); s.on('error', rej); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => res(port)); }); });
-// Readiness probe: a HEAD request never reads the 9 MB page or triggers a rebuild, so it answers quickly on a busy machine.
-const up = url => new Promise(res => { const req = http.request(url, { method: 'HEAD' }, r => { r.resume(); res(r.statusCode === 200); }); req.on('error', () => res(false)); req.setTimeout(5000, () => { req.destroy(); res(false); }); req.end(); });
+// Readiness probe: a HEAD request never reads the 9 MB page, so it answers quickly on a busy machine.
+const up = url => new Promise(res => { const req = http.request(url, { method: 'HEAD' }, r => { r.resume(); res(r.statusCode === 200); }); req.on('error', () => res(false)); req.setTimeout(60000, () => { req.destroy(); res(false); }); req.end(); });
 const fmt = ms => ms >= 60000 ? `${Math.floor(ms / 60000)}m ${Math.round(ms % 60000 / 1000)}s` : `${(ms / 1000).toFixed(1)}s`;
 
+/* the tests' page server (13 Dec 2026): the game is built once above and served as it stands, from this process. The
+   old preview.py rebuilt the game on every request for the page, so on a busy machine its first answer could take
+   longer than the readiness check allowed and the run never started. "/" is the built page, as preview.py served it;
+   every other path is a file under the checkout. */
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.cjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.wav': 'audio/wav', '.mp3': 'audio/mpeg' };
+const serve = (req, res) => {
+  let rel; try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400); res.end(); return; }
+  if (rel === '/' || rel === '') rel = '/Play Idlewick.html';
+  const file = path.resolve(ROOT, '.' + rel);
+  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
+  fs.stat(file, (err, st) => {
+    const target = !err && st.isDirectory() ? path.join(file, 'index.html') : file;
+    fs.readFile(target, (e, body) => {
+      if (e) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found'); return; }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(target).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : body);
+    });
+  });
+};
 let server = null; const running = new Set();
-const cleanup = () => { for (const c of running) { try { c.kill('SIGKILL'); } catch (e) { /* already gone */ } } if (server) { try { server.kill('SIGTERM'); } catch (e) { /* already gone */ } } };
+const cleanup = () => { for (const c of running) { try { c.kill('SIGKILL'); } catch (e) { /* already gone */ } } if (server) { try { server.close(); } catch (e) { /* already gone */ } } };
 process.on('SIGINT', () => { cleanup(); process.exit(130); }); process.on('SIGTERM', () => { cleanup(); process.exit(143); });
 
 (async () => {
   const t0 = Date.now();
   if (!noBuild) { const b = spawnSync(python, ['scripts/package-game.py'], { cwd: ROOT, encoding: 'utf8' }); if (b.status !== 0) { console.error('Build failed:\n' + b.stdout + b.stderr); process.exit(2); } }
-  const port = await freePort(), base = `http://127.0.0.1:${port}/`;
-  // --no-rebuild: the game was built just above, so the server serves that file as it is. Without it preview.py rebuilds
-  // on start and on every GET of /, which under load outlasted the probe's timeout (13 Dec 2026) and made every test's
-  // page load wait on a rebuild.
-  server = spawn(python, ['scripts/preview.py', '--port', String(port), '--no-rebuild'], { cwd: ROOT, stdio: ['ignore', fs.openSync(path.join(logDir, '_preview.txt'), 'w'), fs.openSync(path.join(logDir, '_preview.txt'), 'a')] });
-  const ready = Date.now() + 120000; let ok = false;
-  while (!(ok = await up(base)) && Date.now() < ready && server.exitCode === null) await new Promise(r => setTimeout(r, 250));
-  if (!ok) { console.error(`Preview server did not start on port ${port}; see ${logDir}/_preview.txt`); cleanup(); process.exit(2); }
+  if (!fs.existsSync(path.join(ROOT, 'Play Idlewick.html'))) { console.error('No Play Idlewick.html to test: run without --no-build'); process.exit(2); }
+  server = http.createServer(serve); server.keepAliveTimeout = 0;
+  const port = await new Promise((res, rej) => { server.once('error', rej); server.listen(0, '127.0.0.1', () => res(server.address().port)); });
+  const base = `http://127.0.0.1:${port}/`;
+  if (!(await up(base))) { console.error(`The page server did not answer on port ${port}`); cleanup(); process.exit(2); }
   console.log(`Idlewick tests: ${picked.length} files, ${jobs} at a time, preview ${base}\nLogs: ${logDir}\n`);
 
   /* slowest first, so the run doesn't end waiting on one long test */

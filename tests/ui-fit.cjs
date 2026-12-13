@@ -14,15 +14,21 @@ const assert=require('node:assert/strict');
    await p.setViewportSize({width:w,height:h});
    for(const running of [false,true]){
     await p.evaluate(r=>{DQ.go('mining');DQ.closeModal&&DQ.closeModal();if(r&&!DQ.act){const b=document.querySelector('#view [data-do="act"]');b&&b.click();}if(!r&&DQ.act)DQ.stopAct();DQ.ui.renderHud();},running);
-    await p.waitForTimeout(1300);
+    /* wait for the page to settle (13 Dec 2026: a fixed 1.3 s was too short on a busy machine, where a task's start
+       redraws the page again a second or more later): the mining page, the task in the state asked for, and the action
+       panel and list unchanged over five polls */
+    await p.waitForFunction(r=>{const s=document.querySelector('.workspace-focus'),l=document.querySelector('.illustrated-choices');if(DQ.ui.view!=='mining'||!s||!l||!!DQ.act!==r)return false;
+     const sig=[s.getBoundingClientRect().top,l.scrollHeight,innerWidth,innerHeight].join();if(window.__fitSig!==sig){window.__fitSig=sig;window.__fitN=0;return false;}return ++window.__fitN>=5;},running,{timeout:60000,polling:100});
     const m=await p.evaluate(()=>{const sb=document.querySelector('.sidebar'),list=document.querySelector('.illustrated-choices'),stage=document.querySelector('.workspace-focus');
      return {rows:document.querySelectorAll('#skilldock .dk').length,combat:document.querySelectorAll('#combatnav .cg-tile').length,side:sb.scrollHeight<=sb.clientHeight+1,doc:document.documentElement.scrollHeight<=innerHeight+1,list:list.scrollHeight>list.clientHeight,listScroll:getComputedStyle(list).overflowY,stageTop:stage.getBoundingClientRect().top};});
     assert.equal(m.rows,17,'every skill in the left column (Athleticism joined them, 4 Dec 2026)');assert.equal(m.combat,3,'Melee, Ranged and Magic in the Combat group; Defence and Health are attributes on the Combat page (4 Dec)');
     if(h>=720)assert.ok(m.side,`${w}x${h} left column fits without scrolling (running=${running})`);
     assert.ok(m.doc,`${w}x${h} the page itself does not scroll on an activity page`);
     assert.equal(m.listScroll,'auto',`${w}x${h} the list of choices scrolls inside its panel when it is long`);
-    const before=m.stageTop;await p.locator('.illustrated-choices').evaluate(e=>e.scrollTop=e.scrollHeight);
-    assert.equal(await p.locator('.workspace-focus').evaluate(e=>e.getBoundingClientRect().top),before,'the action panel stays still while the list scrolls');
+    /* measured either side of the scroll in one step, so a redraw can't come between them */
+    const still=await p.evaluate(()=>{const s=document.querySelector('.workspace-focus'),l=document.querySelector('.illustrated-choices'),before=s.getBoundingClientRect().top;l.scrollTop=l.scrollHeight;return {before,after:s.getBoundingClientRect().top,moved:l.scrollTop>0};});
+    assert.ok(still.moved,`${w}x${h} the list scrolled`);
+    assert.equal(still.after,still.before,'the action panel stays still while the list scrolls');
    }
   }
   await p.evaluate(()=>{DQ.stopAct(true);DQ.paused=true;});
